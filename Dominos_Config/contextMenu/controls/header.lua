@@ -9,6 +9,7 @@ local function create(parent)
     local text = header:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
     text:SetJustifyH('LEFT')
     text:SetPoint('TOPLEFT', 0, 1)
+
     text:SetText('X')
     text:SetHeight(text:GetStringHeight())
     header.Text = text
@@ -31,6 +32,7 @@ end
 local function refresh() end
 
 local function release(header)
+
     header.topPadding = nil
 end
 

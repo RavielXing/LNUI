@@ -13,11 +13,11 @@ if not T._FatalError then
         hideOnEscape = 1,
         showAlert = 1,
         preferredIndex = 3,
-    }; 
+    };
     T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
 
-if not T._LoadedFiles or not T._LoadedFiles["Dcr_lists.xml"] or not T._LoadedFiles["Dcr_lists.lua"] then 
+if not T._LoadedFiles or not T._LoadedFiles["Dcr_lists.xml"] or not T._LoadedFiles["Dcr_lists.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_lists.xml or Dcr_lists.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
     return;
@@ -25,7 +25,6 @@ end
 T._LoadedFiles["Dcr_DebuffsFrame.lua"] = false;
 
 local D   = T.Dcr;
-
 
 local L     = D.L;
 local LC    = D.LC;
@@ -65,8 +64,6 @@ function MicroUnitF:new(...)
     return instance;
 end
 
-
-
 MicroUnitF.ExistingPerUNIT          = {};
 MicroUnitF.UnitToMUF                = {};
 MicroUnitF.Number                   = 0;
@@ -74,7 +71,6 @@ MicroUnitF.UnitShown                = 0;
 MicroUnitF.UnitsDebuffedInRange     = 0;
 MicroUnitF.DraggingHandle           = false;
 D.ForLLDebuffedUnitsNum             = 0;
-
 
 local NORMAL                = DC.NORMAL;
 local ABSENT                = DC.ABSENT;
@@ -89,14 +85,12 @@ local EMPTY_TABLE           = DC.EMPTY_TABLE;
 
 local MF_colors = { };
 
-
-
-DC.MouseButtonsReadable = { 
-    ["*%s1"]        =   L["HLP_LEFTCLICK"],   
-    ["*%s2"]        =   L["HLP_RIGHTCLICK"],  
-    ["*%s3"]        =   L["HLP_MIDDLECLICK"], 
-    ["*%s4"]        =   L["HLP_MOUSE4"],      
-    ["*%s5"]        =   L["HLP_MOUSE5"],      
+DC.MouseButtonsReadable = {
+    ["*%s1"]        =   L["HLP_LEFTCLICK"],
+    ["*%s2"]        =   L["HLP_RIGHTCLICK"],
+    ["*%s3"]        =   L["HLP_MIDDLECLICK"],
+    ["*%s4"]        =   L["HLP_MOUSE4"],
+    ["*%s5"]        =   L["HLP_MOUSE5"],
     ["ctrl-%s1"]    =   L["CTRL"]  .. "-" .. L["HLP_LEFTCLICK"],
     ["ctrl-%s2"]    =   L["CTRL"]  .. "-" .. L["HLP_RIGHTCLICK"],
     ["ctrl-%s3"]    =   L["CTRL"]  .. "-" .. L["HLP_MIDDLECLICK"],
@@ -112,16 +106,15 @@ DC.MouseButtonsReadable = {
     ["alt-%s3"]     =   L["ALT"]   .. "-" .. L["HLP_MIDDLECLICK"],
     ["alt-%s4"]     =   L["ALT"]   .. "-" .. L["HLP_MOUSE4"],
     ["alt-%s5"]     =   L["ALT"]   .. "-" .. L["HLP_MOUSE5"],
-}; 
+};
 
-local AvailableModifier = { 
+local AvailableModifier = {
     "shift","ctrl","alt",
-} 
-
+}
 
 function MicroUnitF:Show()
     D.MFContainer:SetScale(D.profile.DebuffsFrameElemScale);
-    self:Place (); 
+    self:Place ();
     D.MFContainer:Show();
     D.profile.ShowDebuffsFrame = true;
     self:ResetAllPositions();
@@ -154,11 +147,11 @@ function MicroUnitF:GetFarthestVerticalMUF()
 
 end
 
-function MicroUnitF:ToString() 
+function MicroUnitF:ToString()
     return "Decursive Micro Unit Frame Object";
-end 
+end
 
-function MicroUnitF:Create(Unit, ID) 
+function MicroUnitF:Create(Unit, ID)
 
     if InCombatLockdown() then
         D:AddDelayedFunctionCall (
@@ -171,21 +164,18 @@ function MicroUnitF:Create(Unit, ID)
         return false;
     end
 
-
     self.ExistingPerUNIT[Unit] = self:new(D.MFContainer, Unit, self.Number + 1, ID);
 
     self.Number = self.Number + 1;
 
-
     return self.ExistingPerUNIT[Unit];
-end 
+end
 
-
-function MicroUnitF:MFUsableNumber () 
+function MicroUnitF:MFUsableNumber ()
     return ((self.MaxUnit > D.Status.UnitNum) and D.Status.UnitNum or self.MaxUnit);
-end 
+end
 
-function MicroUnitF:ResetAllPositions () 
+function MicroUnitF:ResetAllPositions ()
 
     D:ScheduleDelayedCall("Dcr_MicroUnitF_ResetAllPositions", function()
 
@@ -197,7 +187,7 @@ function MicroUnitF:ResetAllPositions ()
         end
 
         if self:MFsDisplay_Update () == false then
-            D:Debug("ResetAllPositions(): |cFFFFAA33We are not ready, let's call ourself back later...|r"); 
+            D:Debug("ResetAllPositions(): |cFFFFAA33We are not ready, let's call ourself back later...|r");
             self:ResetAllPositions();
             return false;
         end
@@ -219,11 +209,11 @@ function MicroUnitF:ResetAllPositions ()
 
     end, 0.5);
 
-end 
+end
 
 do
     local Anchor = { "BOTTOMLEFT", 0, 0, "BOTTOMLEFT" };
-    function MicroUnitF:GetMUFAnchor (ID) 
+    function MicroUnitF:GetMUFAnchor (ID)
 
         local RowNum, NumOnRow
 
@@ -242,7 +232,6 @@ do
 
         return Anchor;
     end
-
 
     function MicroUnitF:GetHelperAnchor (atBottom, withScale)
         local scale = withScale and self.Frame:GetEffectiveScale() / UIParent:GetEffectiveScale() or 1
@@ -263,14 +252,13 @@ do
 
 end
 
-
 function MicroUnitF:Delayed_MFsDisplay_Update ()
     if D.profile.ShowDebuffsFrame then
         D:ScheduleDelayedCall("Dcr_Delayed_MFsDisplay_Update", self.MFsDisplay_Update, 1.5, self);
     end
 end
 
-function MicroUnitF:MFsDisplay_Update () 
+function MicroUnitF:MFsDisplay_Update ()
 
     if (not D.profile.ShowDebuffsFrame) then
         return;
@@ -283,28 +271,23 @@ function MicroUnitF:MFsDisplay_Update ()
         return false;
     end
 
-    D:GetUnitArray(); 
-
+    D:GetUnitArray();
 
     local NumToShow = self:MFUsableNumber();
-
 
     if (self.Number < NumToShow) then
         self:Delayed_MFsDisplay_Update ();
         return false;
     end
 
-
     local MF = false;
     local i = 1;
     local Old_UnitShown = self.UnitShown;
-
 
     D:Debug("Update required: NumToShow = ", NumToShow);
 
     local Unit_Array_UnitToGUID = D.Status.Unit_Array_UnitToGUID;
     local Unit_Array            = D.Status.Unit_Array;
-
 
     local Updated = 0;
     for i, Unit in ipairs(Unit_Array) do
@@ -313,7 +296,7 @@ function MicroUnitF:MFsDisplay_Update ()
         if MF then
             MF.ID = i;
 
-            if not MF.Shown and i <= NumToShow then 
+            if not MF.Shown and i <= NumToShow then
 
                 MF.Shown = true;
                 self.UnitShown = self.UnitShown + 1;
@@ -330,12 +313,12 @@ function MicroUnitF:MFsDisplay_Update ()
 
     if self.UnitShown > NumToShow then
 
-        for Unit, MF in  pairs(self.ExistingPerUNIT) do 
+        for Unit, MF in  pairs(self.ExistingPerUNIT) do
 
-            if MF.Shown and (not Unit_Array_UnitToGUID[Unit] or MF.ID > NumToShow ) then 
+            if MF.Shown and (not Unit_Array_UnitToGUID[Unit] or MF.ID > NumToShow ) then
 
                 if D.UnitDebuffed[MF.CurrUnit] then
-                    D.UnitDebuffed[MF.CurrUnit] = false; 
+                    D.UnitDebuffed[MF.CurrUnit] = false;
                     D.ForLLDebuffedUnitsNum = D.ForLLDebuffedUnitsNum - 1;
                 end
 
@@ -343,7 +326,6 @@ function MicroUnitF:MFsDisplay_Update ()
                 MF.Debuff1Prio                  = false;
                 MF.PrevDebuff1Prio              = false;
                 D.Stealthed_Units[MF.CurrUnit]  = false;
-
 
                 MF.Shown = false;
                 self.UnitShown = self.UnitShown - 1;
@@ -360,8 +342,7 @@ function MicroUnitF:MFsDisplay_Update ()
     end
 
     return true;
-end 
-
+end
 
 function MicroUnitF:Delayed_Force_FullUpdate ()
     if (D.profile.ShowDebuffsFrame) then
@@ -369,7 +350,7 @@ function MicroUnitF:Delayed_Force_FullUpdate ()
     end
 end
 
-function MicroUnitF:Force_FullUpdate () 
+function MicroUnitF:Force_FullUpdate ()
     if (not D.profile.ShowDebuffsFrame) then
         return false;
     end
@@ -381,13 +362,13 @@ function MicroUnitF:Force_FullUpdate ()
         return false;
     end
 
-    D.Status.SpellsChanged = GetTime(); 
+    D.Status.SpellsChanged = GetTime();
 
-    D.MicroUnitF.UnitsDebuffedInRange = 0; 
+    D.MicroUnitF.UnitsDebuffedInRange = 0;
     local i = 1;
     for Unit, MF in  pairs(self.ExistingPerUNIT) do
 
-            MF.UnitStatus = 0; 
+            MF.UnitStatus = 0;
 
         MF.CenterFontString:SetTextColor(unpack(MF_colors["COLORCHRONOS"]));
 
@@ -398,14 +379,13 @@ function MicroUnitF:Force_FullUpdate ()
     end
 
     return true
-end 
-
+end
 
 do
     local UIScale = 0;
     local FrameScale = 0;
 
-    local function TestMUFCorner(x, y, margin) 
+    local function TestMUFCorner(x, y, margin)
 
         if not (x < 0 or x + margin > DC.ScreenWidth) then
             x = nil;
@@ -416,17 +396,17 @@ do
         end
 
         return x, y;
-    end 
+    end
 
-    function MicroUnitF.prototype:IsOnScreen(xDelta, yDelta) 
+    function MicroUnitF.prototype:IsOnScreen(xDelta, yDelta)
 
         local left, bottom, width, height = self.Frame:GetRect();
 
         return TestMUFCorner(left * FrameScale - xDelta, bottom * FrameScale - yDelta, width * FrameScale);
 
-    end 
+    end
 
-    function MicroUnitF:Place () 
+    function MicroUnitF:Place ()
 
         if self.UnitShown == 0 or self.DraggingHandle then return end
 
@@ -458,7 +438,6 @@ do
             D.profile.DebuffsFrameContainer_y = saved_y;
         end
 
-
         local Handle_x_offset = 0;
         local Handle_y_offset = 0;
         local StickToRightOffest = 0;
@@ -467,8 +446,7 @@ do
         local x_out_arrays = {};
         local y_out_arrays = {};
 
-
-        if D.profile.DebuffsFrameStickToRight then 
+        if D.profile.DebuffsFrameStickToRight then
             local FirstLineNum = 0;
             if not D.profile.DebuffsFrameVerticalDisplay then
                 if self.UnitShown > D.profile.DebuffsFramePerline then
@@ -481,8 +459,7 @@ do
             end
 
             StickToRightOffest = FrameScale * (FirstLineNum * (DC.MFSIZE + D.profile.DebuffsFrameXSpacing) - D.profile.DebuffsFrameXSpacing );
-        end 
-
+        end
 
         for i=1, self.UnitShown do
             local MF = self.ExistingPerUNIT[ Unit_Array[i] ];
@@ -495,12 +472,10 @@ do
         if #x_out_arrays then table.sort(x_out_arrays) end
         if #y_out_arrays then table.sort(y_out_arrays) end
 
-
         if (x_out_arrays[1] and x_out_arrays[1] < 0 and  (x_out_arrays[#x_out_arrays] > DC.ScreenWidth))
             or (y_out_arrays[1] and y_out_arrays[1] < 0 and  (y_out_arrays[#y_out_arrays] > DC.ScreenHeight)) then
             D:Print(D:ColorText("WARNING: Your Micro-Unit-Frames' window is too big to fit entirely on your screen, you should change MUFs display settings (scale and/or disposition)! (Type /Decursive)", "FFFF0000"));
         end
-
 
         if x_out_arrays[1] then
             if x_out_arrays[1] < 0 then
@@ -518,9 +493,6 @@ do
             end
         end
 
-
-
-
         saved_x = saved_x + Handle_x_offset - StickToRightOffest;
         saved_y = saved_y + Handle_y_offset;
 
@@ -531,7 +503,7 @@ do
         D.MFContainerHandle:ClearAllPoints();
         D.MFContainerHandle:SetPoint(self:GetHelperAnchor());
 
-        if floor(D.MFContainerHandle:GetTop() * FrameScale + 0.5) == floor(UIParent:GetTop() * UIScale + 0.5) then 
+        if floor(D.MFContainerHandle:GetTop() * FrameScale + 0.5) == floor(UIParent:GetTop() * UIScale + 0.5) then
 
             D.MFContainerHandle:ClearAllPoints();
             D.MFContainerHandle:SetPoint(self:GetHelperAnchor(true));
@@ -542,22 +514,18 @@ do
 
         return true
 
+    end
 
-    end 
-
-    function MicroUnitF:SavePos () 
+    function MicroUnitF:SavePos ()
 
         if self.UnitShown == 0 then return end
-
 
         if self.Frame:IsVisible() then
             D.profile.DebuffsFrameContainer_x = self.Frame:GetEffectiveScale() * self.Frame:GetLeft();
             D.profile.DebuffsFrameContainer_y = self.Frame:GetEffectiveScale() * self.Frame:GetBottom();
             D:Debug("MUF pos:", D.profile.DebuffsFrameContainer_x, D.profile.DebuffsFrameContainer_y);
 
-
-
-            if D.profile.DebuffsFrameStickToRight then 
+            if D.profile.DebuffsFrameStickToRight then
 
                 local FirstLineNum;
 
@@ -576,20 +544,20 @@ do
                 end
 
                 D.profile.DebuffsFrameContainer_x = D.profile.DebuffsFrameContainer_x + self.Frame:GetEffectiveScale() * (FirstLineNum * (DC.MFSIZE + D.profile.DebuffsFrameXSpacing) - D.profile.DebuffsFrameXSpacing);
-            end 
+            end
 
             D:Debug("MUF pos saved:", D.profile.DebuffsFrameContainer_x, D.profile.DebuffsFrameContainer_y);
         end
 
-    end 
+    end
 end
 
-function MicroUnitF:SetScale (NewScale) 
+function MicroUnitF:SetScale (NewScale)
 
     self.Frame:SetScale(NewScale);
     self:Place ();
 
-end 
+end
 
 function MicroUnitF:UpdateMUFUnit(Unitid, CheckStealth, o_auraUpdateInfo)
     if not D.profile.ShowDebuffsFrame then
@@ -613,12 +581,12 @@ function MicroUnitF:UpdateMUFUnit(Unitid, CheckStealth, o_auraUpdateInfo)
             D:ScheduleDelayedCall("Dcr_Update"..unit
                 , CheckStealth and MF.UpdateWithCS or MF.Update
                 , D.db.global.DebuffsFrameRefreshRate * (0.9 + D.DebuffUpdateRequest / D.db.global.DebuffsFramePerUPdate)
-                , MF 
+                , MF
             );
 
             D:Debug("Update scheduled for, ", unit, MF.ID);
 
-            return true; 
+            return true;
         end
     else
         D:Debug("No MUF found for ", unit, Unitid);
@@ -629,8 +597,8 @@ do
     local UnitGUID = _G.UnitGUID;
     local GetSpellInfo = _G.C_Spell and _G.C_Spell.GetSpellInfo or _G.GetSpellInfo;
     local GetSpellName = _G.C_Spell and _G.C_Spell.GetSpellName or function (spellId) return (GetSpellInfo(spellId)) end;
-    local ttHelpLines = {}; 
-    local TooltipUpdate = 0; 
+    local ttHelpLines = {};
+    local TooltipUpdate = 0;
     local ttNumLine = 2
     D.temp_tt_taint_debug = 0
 
@@ -649,8 +617,8 @@ do
 
         local playerLine = string.format("%s %s", icon or "", coloredUnitName)
 
-        tip:AddLine(playerLine) 
-        tip:AddLine(status) 
+        tip:AddLine(playerLine)
+        tip:AddLine(status)
 
         if debuffs[1] then
             for _, Debuff in ipairs(debuffs) do
@@ -676,19 +644,19 @@ do
         tip:Show()
         D.temp_tt_taint_debug = D.temp_tt_taint_debug + 1
 
-        if tip:GetTop() and floor(tip:GetTop() + 40) >= floor(UIParent:GetTop()) then 
+        if tip:GetTop() and floor(tip:GetTop() + 40) >= floor(UIParent:GetTop()) then
             tip:ClearAllPoints();
             tip:SetPoint(MicroUnitF:GetHelperAnchor(true, true));
         end
     end
 
-    function MicroUnitF:OnEnter(frame) 
+    function MicroUnitF:OnEnter(frame)
         D.Status.MouseOveringMUF = true;
 
         local MF = frame.Object;
         local Status;
 
-        local Unit = MF.CurrUnit; 
+        local Unit = MF.CurrUnit;
         local TooltipText = "";
 
         local unitguid = UnitGUID(Unit);
@@ -702,11 +670,11 @@ do
 
         end
 
-        MF:Update(false, false, true); 
-        MF:SetClassBorder(); 
+        MF:Update(false, false, true);
+        MF:SetClassBorder();
 
         if not Unit then
-            return; 
+            return;
         end
 
         if MF.Debuffs[1] then
@@ -772,8 +740,7 @@ do
             D:DisplayLQTGameTooltip(ttHelpLines, frame)
         end
 
-    end 
-
+    end
 
     local function cleanAndHideToolTip()
         tip:ClearLines()
@@ -785,11 +752,11 @@ do
         D.temp_tt_taint_debug = D.temp_tt_taint_debug - 1
     end
 
-    function MicroUnitF:OnLeave(frame) 
+    function MicroUnitF:OnLeave(frame)
         D.Status.MouseOveringMUF = false;
         cleanAndHideToolTip();
 
-    end 
+    end
 
     local keyTemplate = "|cFF11FF11%s|r-|cFF11FF11%s|r";
 
@@ -822,13 +789,12 @@ do
     end
 end
 
-
-function MicroUnitF:OnLoad(frame) 
+function MicroUnitF:OnLoad(frame)
     frame:SetScript("PreClick", self.OnPreClick);
     frame:SetScript("PostClick", self.OnPostClick);
 end
 
-function MicroUnitF.OnPreClick(frame, Button) 
+function MicroUnitF.OnPreClick(frame, Button)
     D:Debug("Micro unit Preclicked: ", Button);
 
     local RequestedPrio;
@@ -871,8 +837,7 @@ function MicroUnitF.OnPreClick(frame, Button)
 
     elseif (frame.Object.UnitStatus == AFFLICTED and frame.Object.Debuffs[1] and not frame.Object.Debuffs[1].secretMode) then
         local NeededPrio = D:GiveSpellPrioNum(frame.Object.Debuffs[1].Type);
-        local Unit = frame.Object.CurrUnit; 
-
+        local Unit = frame.Object.CurrUnit;
 
         if modifier and RequestedPrio and not D:tcheckforval(D.Status.CuringSpellsPrio, RequestedPrio) then
 
@@ -888,7 +853,7 @@ function MicroUnitF.OnPreClick(frame, Button)
             end
         end
 
-        if not DC.RESTRICTED_AURAS then 
+        if not DC.RESTRICTED_AURAS then
             if RequestedPrio and NeededPrio ~= RequestedPrio then
                 D:errln(L["HLP_WRONGMBUTTON"]);
                 if NeededPrio and MF_colors[NeededPrio] then
@@ -897,7 +862,7 @@ function MicroUnitF.OnPreClick(frame, Button)
             elseif RequestedPrio and D.Status.HasSpell then
                 D.Status.ClickCastingWIP = true;
                 D:Debug("ClickCastingWIP")
-                D.Status.ClickedMF = frame.Object; 
+                D.Status.ClickedMF = frame.Object;
                 D.Status.ClickedMF.SPELL_CAST_SUCCESS = false;
                 local spell = D.Status.CuringSpells[frame.Object.Debuffs[1].Type];
 
@@ -906,24 +871,19 @@ function MicroUnitF.OnPreClick(frame, Button)
             end
         end
     end
-end 
+end
 
 function MicroUnitF:OnPostClick(frame, button)
     D:Debug("Micro unit PostClicked");
     D.Status.ClickCastingWIP = false;
 end
 
-
-
-
-
-function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID) 
+function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
 
     D:Debug("Initializing MicroUnit object", Unit, "with FrameNum=", FrameNum, " and ID", ID);
 
-
     self.Parent             = Container;
-    self.ID                 = ID; 
+    self.ID                 = ID;
     self.FrameNum           = FrameNum;
     self.ToPlace            = true;
     self.Debuffs            = EMPTY_TABLE;
@@ -943,7 +903,7 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
     self.LastAttribUpdate   = 0;
     self.CenterText         = false;
     self.PrevCenterText     = false;
-    self.Shown              = false; 
+    self.Shown              = false;
     self.UpdateCD           = 0;
     self.RaidTargetIcon     = false;
     self.PrevRaidTargetIndex= false;
@@ -963,7 +923,6 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
         self.CooldownFrame:SetSwipeColor(0, 0, 0, 0.75)
         self.CooldownFrame:Show()
     end
-
 
     if DC.RESTRICTED_AURAS then
         self.auraContainer = CreateFrame("AuraContainer", nil, self.Frame, "CustomAuraContainerTemplate")
@@ -993,7 +952,6 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
     self.OuterTexture4 = self.Frame:CreateTexture(nil, "BORDER", nil, 1);
     self.OuterTexture4:SetPoint("TOPRIGHT", self.Frame, "TOPRIGHT", 0, -2);
     self.OuterTexture4:SetPoint("BOTTOMLEFT", self.Frame, "BOTTOMRIGHT", -2, 2);
-
 
     self.Texture = self.Frame:CreateTexture(nil, "BACKGROUND", nil, 2);
     self.Texture:SetPoint("CENTER",self.Frame ,"CENTER",0,0)
@@ -1055,7 +1013,6 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
         }
         )
 
-
         local filters = D:GetAuraCandidateFiltersByPrio(Unit, self.UnitClass)
         for prio = 7, 1, -1 do
             local slotPrio = prio
@@ -1096,7 +1053,6 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
     self.RaidIconTexture = self.Frame:CreateFontString(nil, "OVERLAY", "DcrMicroUnitRaidIconFont");
     self.RaidIconTexture:SetPoint("CENTER",self.Frame ,"CENTER",3,9)
 
-
     self.Frame.Object = self;
 
     self.Frame:RegisterForClicks("AnyUp");
@@ -1105,12 +1061,9 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
     self:UpdateAttributes(Unit);
 
     MicroUnitF:Delayed_MFsDisplay_Update();
-end 
-
+end
 
 function MicroUnitF.prototype:Update(SkipSetColor, SkipDebuffs, CheckStealth, o_auraUpdateInfo)
-
-
 
     local MF = self;
     local ActionsDone = 0;
@@ -1119,46 +1072,41 @@ function MicroUnitF.prototype:Update(SkipSetColor, SkipDebuffs, CheckStealth, o_
 
     if MF.CurrUnit == Unit and D.Status.Unit_Array_UnitToGUID[self.CurrUnit] ~= self.UnitGUID then
         if MF:SetClassBorder() then
-            ActionsDone = ActionsDone + 1; 
+            ActionsDone = ActionsDone + 1;
         end
         SkipSetColor = false; SkipDebuffs = false; CheckStealth = true;
     end
 
     if (D.Status.SpellsChanged ~= MF.LastAttribUpdate ) then
         if (MF:UpdateAttributes(Unit, true)) then
-            ActionsDone = ActionsDone + 1; 
-            SkipSetColor = false; SkipDebuffs = false; 
+            ActionsDone = ActionsDone + 1;
+            SkipSetColor = false; SkipDebuffs = false;
         end
     end
-
 
     if (not SkipSetColor) then
         if (not SkipDebuffs) then
             MF:SetDebuffs(o_auraUpdateInfo);
             if CheckStealth then
-                D.Stealthed_Units[MF.CurrUnit] = D:CheckUnitStealth(MF.CurrUnit); 
+                D.Stealthed_Units[MF.CurrUnit] = D:CheckUnitStealth(MF.CurrUnit);
             end
         end
 
         if (MF:SetColor()) then
-            ActionsDone = ActionsDone + 1; 
+            ActionsDone = ActionsDone + 1;
         end
     end
 
     return ActionsDone;
 end
 
-
 function MicroUnitF.prototype:UpdateWithCS(o_auraUpdateInfo)
-    self:Update(false, false, true, o_auraUpdateInfo); 
+    self:Update(false, false, true, o_auraUpdateInfo);
 end
 
 function MicroUnitF.prototype:UpdateSkippingSetBuf()
     self:Update(false, true);
 end
-
-
-
 
 do
     local ReturnValue = false;
@@ -1183,8 +1131,8 @@ do
         if InCombatLockdown() then
             if not DoNotDelay then
                 D:AddDelayedFunctionCall (
-                "MicroUnit_" .. Unit,                   
-                self.UpdateAttributes, self, Unit);     
+                "MicroUnit_" .. Unit,
+                self.UpdateAttributes, self, Unit);
             end
             return false;
         end
@@ -1202,7 +1150,6 @@ do
                 self.auraContainer:SetUnit(Unit)
             end
 
-
             MicroUnitF.UnitToMUF[Unit] = self;
             self.CurrUnit = Unit;
 
@@ -1212,7 +1159,7 @@ do
         end
 
         if (D.Status.SpellsChanged == self.LastAttribUpdate) then
-            return ReturnValue; 
+            return ReturnValue;
         end
 
         if self.auraContainer then
@@ -1234,8 +1181,7 @@ do
 )
         end
 
-
-        if self.LastAttribUpdate == 0 then 
+        if self.LastAttribUpdate == 0 then
             self.Frame:SetAttribute("*type1", "macro");
             self.Frame:SetAttribute("ctrl-type1", "macro");
             self.Frame:SetAttribute("alt-type1", "macro");
@@ -1264,10 +1210,8 @@ do
 
         local MouseButtons = D.db.global.MouseButtons;
 
-
         self:SetUnstableAttribute(MouseButtons[#MouseButtons - 1]:format("macrotext"), ("/target %s"):format(Unit));
         self:SetUnstableAttribute(MouseButtons[#MouseButtons    ]:format("macrotext"), ("/focus %s"):format(Unit));
-
 
         local FoundSpells = D.Status.FoundSpells;
         local ReversedCureOrder = D.Status.ReversedCureOrder;
@@ -1279,7 +1223,6 @@ do
             end
         end
 
-
         self:CleanDefuncUnstableAttributes();
 
         self.Debuff1Prio = false;
@@ -1287,9 +1230,9 @@ do
         self.LastAttribUpdate = D.Status.SpellsChanged;
         return self;
     end
-end 
+end
 
-function MicroUnitF.prototype:SetDebuffs(o_auraUpdateInfo) 
+function MicroUnitF.prototype:SetDebuffs(o_auraUpdateInfo)
 
     self.Debuffs, self.IsCharmed = D:UnitCurableDebuffs(self.CurrUnit);
 
@@ -1299,8 +1242,7 @@ function MicroUnitF.prototype:SetDebuffs(o_auraUpdateInfo)
         self.Debuff1Prio                = false;
         self.PrevDebuff1Prio            = false;
     end
-end 
-
+end
 
 function MicroUnitF.prototype:IsDebuffed()
     return self.Debuffs[1] and true or false;
@@ -1360,7 +1302,7 @@ do
         MF.NativeCooldownUpdate = Status.UpdateCooldown
     end
 
-    function MicroUnitF.prototype:SetColor() 
+    function MicroUnitF.prototype:SetColor()
 
         profile = D.profile;
         Status  = D.Status;
@@ -1377,8 +1319,6 @@ do
         PreviousStatus = self.UnitStatus;
 
         local debuff_1 = self.Debuffs[1]
-
-
 
         if not UnitExists(Unit) then
             if PreviousStatus ~= ABSENT then
@@ -1427,14 +1367,13 @@ do
             elseif debuff_1 then
                 DebuffType = debuff_1.Type;
 
-                self.Color = MF_colors[self.Debuff1Prio]; 
+                self.Color = MF_colors[self.Debuff1Prio];
                 if self.PrevDebuff1Prio ~= self.Debuff1Prio then
                     self.PrevDebuff1Prio = self.Debuff1Prio;
                     PrioChanged = true;
                 end
 
-
-                if Status.CuringSpells[DebuffType] then 
+                if Status.CuringSpells[DebuffType] then
                     SpellID = Status.FoundSpells[Status.CuringSpells[DebuffType]][2];
                     RangeStatus = SpellID > 0 and IsSpellInRange(Status.CuringSpells[DebuffType], Unit) or D:isItemUsable(-1 * SpellID) and IsItemInRange(-1 * SpellID, Unit);
                 else
@@ -1456,7 +1395,6 @@ do
                     self.UpdateCD = Time;
                 end
 
-
                 local centerAccess = canaccessvalue(self.CenterText)
 
                 if profile.CenterTextDisplay ~= '4_NONE' then
@@ -1470,7 +1408,7 @@ do
                         if Status.CenterTextDisplay == '2_TELAPSED' then
                             self.CenterText = floor(debuff_1.Duration - (debuff_1.ExpirationTime - Time));
 
-                            if self.CenterText ~= self.PrevCenterText then 
+                            if self.CenterText ~= self.PrevCenterText then
                                 self.CenterFontString:SetText( ((self.CenterText < 60) and self.CenterText or (floor(self.CenterText / 60) .. "\'") ));
                             end
                         elseif debuff_1.ExpirationTime > 0 then
@@ -1495,7 +1433,6 @@ do
                             or
                             (appAccess and self.CenterText > 0 and self.CenterText or "")
 
-
                         if not appAccess or self.CenterText ~= self.PrevCenterText then
                             self.CenterFontString:SetText(appCount);
                         end
@@ -1518,7 +1455,6 @@ do
                     self.RaidTargetIcon = -1
                     self.PrevRaidTargetIndex = -1
                 end
-
 
                 if (not RangeStatus or RangeStatus == 0) then
                     Alpha = 0.40;
@@ -1543,7 +1479,7 @@ do
                 end
 
                 if PreviousStatus == FAR then
-                    D.MicroUnitF:UpdateMUFUnit(self.CurrUnit, true); 
+                    D.MicroUnitF:UpdateMUFUnit(self.CurrUnit, true);
                 end
             end
         end
@@ -1551,8 +1487,6 @@ do
         if not profile.DebuffsFrameElemBorderShow then
             BorderAlpha = 0;
         end
-
-
 
         if self.BorderAlpha ~= BorderAlpha then
             self.OuterTexture1:SetAlpha(BorderAlpha);
@@ -1565,19 +1499,16 @@ do
             ReturnValue = true;
         end
 
-
         if self.IsCharmed then
             self.UnitStatus = bor(self.UnitStatus, CHARMED_STATUS);
         end
 
-        if not DebuffType then 
+        if not DebuffType then
             Alpha = self.Color[4] * profile.DebuffsFrameElemAlpha;
             self.PrevDebuff1Prio = false;
         end
 
-
         if self.UnitStatus ~= PreviousStatus or self.NormalAlpha ~= profile.DebuffsFrameElemAlpha or PrioChanged then
-
 
             if band(PreviousStatus, AFFLICTED)~=0 then
                 MicroUnitF.UnitsDebuffedInRange =  MicroUnitF.UnitsDebuffedInRange - 1;
@@ -1607,15 +1538,11 @@ do
                 self.Texture:SetColorTexture(color.r, color.g, color.b, Alpha);
             end
 
-
-
             if self.IsCharmed then
                 self.InnerTexture:Show();
             else
                 self.InnerTexture:Hide();
             end
-
-
 
             self.NormalAlpha = profile.DebuffsFrameElemAlpha;
             self.FirstDebuffType = DebuffType;
@@ -1625,15 +1552,15 @@ do
 
         return ReturnValue;
 
-    end 
+    end
 
-    function MicroUnitF.prototype:SetClassBorder() 
+    function MicroUnitF.prototype:SetClassBorder()
         ReturnValue = false;
         if (D.profile.DebuffsFrameElemBorderShow and (D.Status.Unit_Array_UnitToGUID[self.CurrUnit] ~= self.UnitGUID or (not self.UnitClass and UnitExists(self.CurrUnit)))) then
 
             self.UnitGUID = D.Status.Unit_Array_UnitToGUID[self.CurrUnit];
 
-            if self.UnitGUID then 
+            if self.UnitGUID then
                 local maybeSecretClass = select(2, UnitClass(self.CurrUnit))
                 Class = canaccessvalue(maybeSecretClass) and maybeSecretClass or false
             else
@@ -1651,7 +1578,6 @@ do
 
                 ReturnValue = true;
 
-
             elseif not Class and self.UnitClass then
                 self.UnitClass = false;
                 BorderAlpha = 0;
@@ -1666,27 +1592,22 @@ do
             end
         end
         return ReturnValue;
-    end 
+    end
 
-end 
-
-
-
-
+end
 
 do
-    local MicroFrameUpdateIndex = 1; 
+    local MicroFrameUpdateIndex = 1;
     local NumToShow, ActionsDone, Unit, MF, pass, UnitNum;
-    function D:DebuffsFrame_Update() 
+    function D:DebuffsFrame_Update()
 
         local Unit_Array = self.Status.Unit_Array;
         local UnitToGUID = self.Status.Unit_Array_UnitToGUID;
 
-        UnitNum = self.Status.UnitNum; 
+        UnitNum = self.Status.UnitNum;
         NumToShow = ((MicroUnitF.MaxUnit > UnitNum) and UnitNum or MicroUnitF.MaxUnit);
 
-        ActionsDone = 0; 
-
+        ActionsDone = 0;
 
         for pass = 1, self.db.global.DebuffsFramePerUPdate do
 
@@ -1711,7 +1632,6 @@ do
 
             if MF and MF.ToPlace ~= MicroFrameUpdateIndex and not InCombatLockdown() then
 
-
                 MF.ToPlace = MicroFrameUpdateIndex;
 
                 MF.Frame:SetPoint(unpack(MicroUnitF:GetMUFAnchor(MicroFrameUpdateIndex)));
@@ -1721,7 +1641,7 @@ do
                 end
 
                 if UnitToGUID[MF.CurrUnit] ~= MF.UnitGUID then
-                    MF.UpdateCountDown = 0; 
+                    MF.UpdateCountDown = 0;
                 end
 
                 ActionsDone = ActionsDone + 1;
@@ -1730,7 +1650,7 @@ do
             if MF and MicroFrameUpdateIndex <= NumToShow then
                 if not (MF.Debuffs[1] or MF.IsCharmed) and MF.UpdateCountDown ~= 0 then
                     MF.UpdateCountDown = MF.UpdateCountDown - 1;
-                else 
+                else
                     ActionsDone = ActionsDone + MF:Update(false, true);
                     MF.UpdateCountDown = 3;
                 end
@@ -1743,22 +1663,12 @@ do
             end
 
         end
-    end 
+    end
 end
 
-function D:GiveSpellPrioNum (Type) 
+function D:GiveSpellPrioNum (Type)
     return D.Status.CuringSpellsPrio[D.Status.CuringSpells[Type]];
-end 
-
-
-
-
-
-
-
-
-
-
+end
 
 function MicroUnitF:OnAttributeChanged(self, name, value)
     D:Debug("Micro unit", name, "AttributeChanged to", value);

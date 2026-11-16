@@ -3,7 +3,6 @@ local L = ns.locale
 
 local LibDD = LibStub:GetLibrary('LibUIDropDownMenu-4.0')
 
-
 local function Custom_UIDropDownMenu_AddSlider(info, level)
     local function format(v)
         if info.percentage then return FormatPercentage(v, true) end
@@ -24,7 +23,6 @@ local function Custom_UIDropDownMenu_AddSlider(info, level)
 
     LibDD:UIDropDownMenu_AddButton({customFrame = info.frame}, level)
 end
-
 
 local WorldMapOptionsButtonMixin = {}
 _G[ADDON_NAME .. 'WorldMapOptionsButtonMixin'] = WorldMapOptionsButtonMixin

@@ -1,20 +1,23 @@
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local GetArenaOpponentIndex = BattleGroundEnemies.GetArenaOpponentIndex
 local MyCreateFontString = BattleGroundEnemies.MyCreateFontString
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 
+local CreateColor = CreateColor
 local CreateFrame = CreateFrame
 local BackdropTemplateMixin = BackdropTemplateMixin
 local GetTime = GetTime
-
 
 local hasSpellDiminishAPI = C_SpellDiminish and C_SpellDiminish.GetSpellDiminishCategoryInfo
 local hasSpellDiminishEnums = Enum and Enum.SpellDiminishCategory
 
 local categoryEnumToKey = {}
-local categoryKeyToInfo = {} 
+
+local categoryKeyToInfo = {}
 
 local fallbackCategoryData = {
   { key = "root", name = "Root", enum = 0 },
@@ -40,6 +43,7 @@ if hasSpellDiminishEnums then
   }
   for _, entry in ipairs(enumTable) do
     categoryEnumToKey[entry.enum] = entry.key
+
     local info = hasSpellDiminishAPI and C_SpellDiminish.GetSpellDiminishCategoryInfo(entry.enum)
     if info then
       categoryKeyToInfo[entry.key] = {
@@ -54,22 +58,23 @@ end
 for _, fb in ipairs(fallbackCategoryData) do
   if not categoryKeyToInfo[fb.key] then
     categoryEnumToKey[fb.enum] = fb.key
+
     categoryKeyToInfo[fb.key] = {
       name = fb.name,
-      icon = nil, 
+      icon = nil,
       category = fb.enum,
     }
   end
 end
 
 local locTypeToDRCategory = {
-  STUN = "incap", 
-  STUN_MECHANIC = "stun", 
-  FEAR = "incap", 
-  FEAR_MECHANIC = "disorient", 
+  STUN = "incap",
+  STUN_MECHANIC = "stun",
+  FEAR = "incap",
+  FEAR_MECHANIC = "disorient",
   CHARM = "disorient",
-  PACIFYSILENCE = "disorient", 
-  CONFUSE = "incap", 
+  PACIFYSILENCE = "disorient",
+  CONFUSE = "incap",
   ROOT = "root",
   SILENCE = "silence",
   DISARM = "disarm",
@@ -79,7 +84,6 @@ local filterListValues = {}
 for key, info in pairs(categoryKeyToInfo) do
   filterListValues[key] = info.name
 end
-
 
 local generalDefaults = {
   Filtering_Enabled = false,
@@ -184,6 +188,7 @@ local options = function(location)
       order = 5,
       args = (function()
         local args = Data.AddCooldownSettings(location.Cooldown)
+
         args.ShowDRCountSpacer = {
           type = "description",
           name = " ",
@@ -203,10 +208,9 @@ local options = function(location)
   }
 end
 
-
 local dRstates = {
-  [1] = { 0, 1, 0, 1 }, 
-  [2] = { 1, 0, 0, 1 }, 
+  [1] = { 0, 1, 0, 1 },
+  [2] = { 1, 0, 0, 1 },
 }
 
 local function updateStatusCounter(drFrame, status)
@@ -246,7 +250,6 @@ local function drFrameUpdateStatusText(drFrame)
   updateStatusCounter(drFrame, status)
 end
 
-
 local flags = {
   HasDynamicSize = true,
 }
@@ -271,29 +274,61 @@ local dRTracking = BattleGroundEnemies:NewButtonModule({
   attachSettingsToButton = false,
 })
 
+local arenaDrBorderPieces = {
+  "TopLeftCorner",
+  "TopRightCorner",
+  "BottomLeftCorner",
+  "BottomRightCorner",
+  "TopEdge",
+  "BottomEdge",
+  "LeftEdge",
+  "RightEdge",
+}
+
+local arenaHalfDrColor = IsRetail and CreateColor(unpack(dRstates[1]))
+local arenaImmuneDrColor = IsRetail and CreateColor(unpack(dRstates[2]))
 
 local function createArenaDrRegions(drFrame)
   drFrame.ArenaCountdown = MyCreateFontString(drFrame)
   drFrame.ArenaCountdown:SetPoint("CENTER")
-  drFrame.ArenaImmunity = drFrame:CreateTexture(nil, "OVERLAY")
-  drFrame.ArenaImmunity:SetAtlas("GM-icon-role-tank")
-  drFrame.ArenaImmunity:SetSize(16, 16)
-  drFrame.ArenaImmunity:SetPoint("CENTER", drFrame, "TOP")
+
+  drFrame.ArenaImmuneText = drFrame.StatusBG:CreateFontString(nil, "OVERLAY")
+  drFrame.ArenaImmuneText:SetFont(drFrame.StatusText:GetFont())
+  drFrame.ArenaImmuneText:SetPoint("CENTER", drFrame.StatusText)
+  drFrame.ArenaImmuneText:SetText("2/2")
 end
 
 local function applyArenaDrFrameSettings(drFrame)
   if not drFrame.ArenaCountdown then
     createArenaDrRegions(drFrame)
   end
-  drFrame.ArenaCountdown:ApplyFontStringSettings(drFrame.Container.config.Cooldown, true)
+  local config = drFrame.Container.config
+  drFrame.ArenaCountdown:ApplyFontStringSettings(config.Cooldown, true)
+  drFrame.ArenaCountdown:SetTextColor(1, 1, 1, 1)
   drFrame.Cooldown:Hide()
-  drFrame.StatusBG:Hide()
   drFrame:SetBackdropBorderColor(0, 0, 0, 0)
-  local showNumber = drFrame.Container.config.Cooldown.ShowNumber
+
+  updateStatusCounter(drFrame, 1)
+  drFrame.ArenaImmuneText:SetShown(config.Cooldown.ShowDRCount == true)
+
+  local showNumber = config.Cooldown.ShowNumber
   if showNumber == nil then
     showNumber = BattleGroundEnemies.db.profile.Cooldown.ShowNumber
   end
   drFrame.ArenaCountdown:SetShown(showNumber)
+end
+
+local function updateArenaDrStyle(drFrame, isImmune)
+  drFrame.StatusText:SetAlphaFromBoolean(isImmune, 0, 1)
+  drFrame.ArenaImmuneText:SetAlphaFromBoolean(isImmune, 1, 0)
+
+  if drFrame.Container.config.DisplayType == "Frame" then
+    for _, piece in ipairs(arenaDrBorderPieces) do
+      drFrame[piece]:SetVertexColorFromBoolean(isImmune, arenaImmuneDrColor, arenaHalfDrColor)
+    end
+  else
+    drFrame.ArenaCountdown:SetVertexColorFromBoolean(isImmune, arenaImmuneDrColor, arenaHalfDrColor)
+  end
 end
 
 local function copyArenaDrDisplay(drFrame, source)
@@ -301,7 +336,7 @@ local function copyArenaDrDisplay(drFrame, source)
   local countdown = source.Cooldown:GetCountdownFontString()
   drFrame.ArenaCountdown:SetText(countdown:GetText())
   drFrame.ArenaCountdown:SetAlphaFromBoolean(countdown:IsShown(), 1, 0)
-  drFrame.ArenaImmunity:SetAlphaFromBoolean(source.ImmunityIndicator:IsShown(), 1, 0)
+  updateArenaDrStyle(drFrame, source.ImmunityIndicator:IsShown())
   drFrame:SetAlphaFromBoolean(source:IsShown(), 1, 0)
 end
 
@@ -357,6 +392,7 @@ local function createNewDrFrame(playerButton, container)
   drFrame.ApplyChildFrameSettings = function(self)
     self.Cooldown:ApplyCooldownSettings(container.config.Cooldown, true, { 0, 0, 0, 0.5 })
     self:SetDisplayType()
+
     if self.input and self.input.arenaSource then
       applyArenaDrFrameSettings(self)
       copyArenaDrDisplay(self, self.input.arenaSource)
@@ -417,7 +453,8 @@ local function setupDrFrame(container, drFrame, drDetails)
   drFrame.Cooldown:Show()
   if drFrame.ArenaCountdown then
     drFrame.ArenaCountdown:Hide()
-    drFrame.ArenaImmunity:SetAlpha(0)
+    drFrame.ArenaImmuneText:Hide()
+    drFrame.StatusText:SetAlpha(1)
   end
   drFrame:SetStatus()
 
@@ -438,7 +475,6 @@ local function setupDrFrame(container, drFrame, drDetails)
     end
   end
 end
-
 
 local function pollLoCForUnit(container, unitToken)
   if not C_LossOfControl or not C_LossOfControl.GetActiveLossOfControlDataByUnit then
@@ -468,7 +504,9 @@ local function pollLoCForUnit(container, unitToken)
           local input = container:FindInputByAttribute("drCat", catKey)
 
           if not container.locActiveCategories[catKey] then
+
             if not input then
+
               container:NewInput({
                 drCat = catKey,
                 status = 1,
@@ -478,24 +516,25 @@ local function pollLoCForUnit(container, unitToken)
               })
               container:Display()
             else
+
               if input.status < 2 then
                 input.status = input.status + 1
                 input.startTime = GetTime()
                 input.duration = 16
+
                 container:Display()
               end
             end
           end
+
         end
       end
     end
     index = index + 1
   end
 
-
   container.locActiveCategories = seenThisPoll
 end
-
 
 function dRTracking:AttachToPlayerButton(playerButton)
   local container = BattleGroundEnemies:NewContainer(playerButton, createNewDrFrame, setupDrFrame)
@@ -525,6 +564,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     else
       self:SetAlpha(0)
     end
+
     self:Show()
   end
 
@@ -599,6 +639,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     end
 
     if isImmune then
+
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -606,6 +647,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     elseif showCountdown then
+
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -613,6 +655,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     else
+
       if input and inputIdx then
         self:RemoveFromInput(inputIdx)
         self:Display()
@@ -624,12 +667,16 @@ function dRTracking:AttachToPlayerButton(playerButton)
   end
 
   function container:PeriodicUpdate(unitID)
+    if unitID == "player" then
+      return
+    end
     if (IsRetail and GetArenaOpponentIndex(playerButton)) then
       return
     end
     if self.diminishEventReceived then
       return
     end
+
     if BattleGroundEnemies.states.real.isInBattleground then
       return
     end
@@ -648,7 +695,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     end
   end
 
-  local TEST_MAX_ICONS = 3 
+  local TEST_MAX_ICONS = 3
 
   function container:OnTestmodeEnabled()
     self:Disable()
@@ -662,6 +709,9 @@ function dRTracking:AttachToPlayerButton(playerButton)
   end
 
   function container:OnTestmodeTick()
+    if not playerButton.PlayerIsEnemy then
+      return
+    end
     if (BattleGroundEnemies.Testmode.PlayerCountTestmode or 5) > 5 then
       if #self.inputs > 0 then
         self:Reset()
@@ -678,6 +728,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     local catKey = testCategories[math.random(1, #testCategories)]
     local input, inputIdx = self:FindInputByAttribute("drCat", catKey)
     if input then
+
       if input.status >= 2 then
         if inputIdx then
           self:RemoveFromInput(inputIdx)
@@ -688,6 +739,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
         input.duration = 16
       end
     else
+
       if #self.inputs < TEST_MAX_ICONS then
         self:NewInput({
           drCat = catKey,

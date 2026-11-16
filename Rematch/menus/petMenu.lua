@@ -59,7 +59,7 @@ rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
             local name = self.EditBox:GetText():trim()
             local canAccept = true
             local showWarning = false
-            if name:len()<2 then 
+            if name:len()<2 then
                 canAccept = false
             elseif name:len()>16 then
                 canAccept = false
@@ -93,7 +93,7 @@ rematch.events:Register(rematch.petMenu,"PLAYER_LOGIN",function(self)
             local speciesName = rematch.petInfo:Fetch(subject).speciesName
             self.Text:SetText(format(L["Are you sure you want to hide all versions of %s%s\124r?\n\n%sHidden pets will not show up in the pet list or searches. You can view or unhide these pets from the 'Other' pet filter."],C.HEX_WHITE,speciesName,C.HEX_GREY))
             self.CheckButton:SetText(L["Don't Ask When Hiding Pets"])
-            self.CheckButton:SetChecked(false) 
+            self.CheckButton:SetChecked(false)
         end,
         acceptFunc = function(self,info,subject)
             if self.CheckButton:GetChecked() then
@@ -207,11 +207,11 @@ end
 function rematch.petMenu:HideOrShowPetFunc(petID)
     local speciesID = rematch.petInfo:Fetch(petID).speciesID
     if speciesID then
-        if settings.HiddenPets[speciesID] then 
-            settings.HiddenPets[speciesID] = nil 
-        elseif not settings.DontConfirmHidePets then 
+        if settings.HiddenPets[speciesID] then
+            settings.HiddenPets[speciesID] = nil
+        elseif not settings.DontConfirmHidePets then
             rematch.dialog:ShowDialog("HidePetDialog",petID)
-            return 
+            return
         else
             settings.HiddenPets[speciesID] = true
         end
@@ -304,7 +304,6 @@ function rematch.petMenu:ShowNotes(petID)
     rematch.cardManager:ShowCard(rematch.notes,petID)
     rematch.notes:SetFocus()
 end
-
 
 function rematch.petMenu:PetCantLevel(petID)
     return not rematch.queue:PetIDCanLevel(petID)

@@ -3,19 +3,24 @@ local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
 
-
 Cell.defaults.partyTargets = {
     ["enabled"] = false,
+
     ["side"] = "right",
     ["spacing"] = 3,
+
     ["width"] = 0,
+
     ["colors"] = {
+
         ["quest"]      = {1, 0.5882353, 0.1607843},
-        ["tapped"]     = {0.4313725, 0.4313725, 0.4313725}, 
+
+        ["tapped"]     = {0.4313725, 0.4313725, 0.4313725},
         ["hostile"]    = {0.7294118, 0.1411765, 0.1686275},
         ["unfriendly"] = {1, 0.5058824, 0},
         ["neutral"]    = {0.8588236, 0.7176471, 0.3176471},
         ["friendly"]   = {0.2745098, 0.8862746, 0.3372549},
+
         ["boss"]       = {0.7372549, 0.1098039, 0},
         ["miniboss"]   = {0.5647059, 0, 0.7372549},
         ["caster"]     = {0, 0.6431373, 1},
@@ -32,6 +37,7 @@ Cell.partyTargetColorGroups = {
 
 local function UpdateTools(which)
     if not which or which == "partyTargets" then
+
         if F.UpdatePartyTargets then F.UpdatePartyTargets() end
     end
 end
@@ -39,6 +45,7 @@ Cell.RegisterCallback("UpdateTools", "PartyTargets_UpdateTools", UpdateTools)
 
 local ptPane, enabledCB, sideDD, spacingSlider, widthSlider
 local colorPickers = {}
+
 local RestoreDefaults
 
 local function Save(key, value)
@@ -62,6 +69,8 @@ local function CreatePane()
     sideDD = Cell.CreateDropdown(ptPane, 120)
     P.Point(sideDD, "TOPLEFT", enabledCB, "TOPLEFT", 0, -55)
     sideDD:SetItems({
+
+        --! translated as the MOUSE buttons ("左键" / "右键"), not as directions
         {["text"] = L["LEFT"], ["value"] = "left", ["onClick"] = function() Save("side", "left") end},
         {["text"] = L["RIGHT"], ["value"] = "right", ["onClick"] = function() Save("side", "right") end},
     })
@@ -91,6 +100,7 @@ local function CreatePane()
             local cp = Cell.CreateColorPicker(ptPane, L[key], false, function(r, g, b)
                 local c = CellDB["tools"]["partyTargets"]["colors"][key]
                 c[1], c[2], c[3] = r, g, b
+
                 Cell.Fire("UpdateTools", "partyTargets")
             end)
             colorPickers[key] = cp

@@ -1,7 +1,6 @@
 
 local _, Core = ...
 
-
 local SkinRoot = Core.SKIN_BASE
 
 local Settings = Core.TypeConfig.Default
@@ -10,8 +9,7 @@ local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, C
 
 local Skin_Mask = Core.Skin_Mask
 
-
-local BASE_BLEND = SkinRoot.BlendMode 
+local BASE_BLEND = SkinRoot.BlendMode
 local BASE_SIZE = SkinRoot.Size
 
 local STR_COLOR = "Color_"
@@ -22,7 +20,6 @@ local Store_Color = {
 	Highlight = true,
 	SlotHighlight = true,
 }
-
 
 function Core.SetColor_Texture(Layer, Region, Button, Skin, Color)
 	if Region then

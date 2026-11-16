@@ -12,7 +12,6 @@ WW:Font("CtlOptionFontNormalSmall", U1.CN and ChatFontNormal or GameFontNormal, 
 WW:Font3("CtlFontSmall", U1.CN and ChatFontNormal or GameFontNormal, U1.CN and 13 or 11, {{0.81, 0.65, 0.48},{1, .96, .63},{.5,.5,.5}}, nil, 1, -1);
 WW:Font3("CfgButtonFont", U1.CN and ChatFontNormal or GameFontNormal, 12, {{0.81, 0.65, 0.48},{1, .96, .63},{.5,.5,.5}}, nil, 1, -1);
 
-
 local base = {}
 function base:CtlSetEnabled(enabled)
     if(enabled) then self:CtlEnable(); else self:CtlDisable(); end
@@ -58,7 +57,6 @@ function CtlObtain(type)
     control._type = type;
     return control;
 end
-
 
 function CtlRegularAnchor(control, parent, cfg, last)
     control._cfg = cfg;
@@ -168,7 +166,6 @@ function CtlShowPage(addon, parent, anchor)
 			end
         end
     end
-
 
     if not info.subAddons then
         info.subAddons = {};

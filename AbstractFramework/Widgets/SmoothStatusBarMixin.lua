@@ -32,7 +32,7 @@ C_Timer.NewTicker(0, ProcessSmoothStatusBars)
 
 AF_SmoothStatusBarMixin = {}
 
-function AF_SmoothStatusBarMixin:ResetSmoothedValue(value) 
+function AF_SmoothStatusBarMixin:ResetSmoothedValue(value)
     local targetValue = g_updatingBars[self]
     if targetValue then
         g_updatingBars[self] = nil

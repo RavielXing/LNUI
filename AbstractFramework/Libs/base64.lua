@@ -4,10 +4,9 @@ if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 
-
-local extract = _G.bit32 and _G.bit32.extract 
+local extract = _G.bit32 and _G.bit32.extract
 if not extract then
-	if _G.bit then 
+	if _G.bit then
 		local shl, shr, band = _G.bit.lshift, _G.bit.rshift, _G.bit.band
 		extract = function( v, from, width )
 			return band( shr( v, from ), shl( 1, width ) - 1 )
@@ -25,13 +24,12 @@ if not extract then
 			end
 			return w
 		end
-	else 
+	else
 		extract = load[[return function( v, from, width )
 			return ( v >> from ) & ((1 << width) - 1)
 		end]]()
 	end
 end
-
 
 function lib.makeencoder( s62, s63, spad )
 	local encoder = {}

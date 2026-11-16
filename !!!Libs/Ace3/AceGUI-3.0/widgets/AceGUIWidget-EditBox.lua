@@ -61,7 +61,7 @@ local function EditBox_OnEnterPressed(frame)
 	local value = frame:GetText()
 	local cancel = self:Fire("OnEnterPressed", value)
 	if not cancel then
-		PlaySound(856) 
+		PlaySound(856)
 		HideButton(self)
 	end
 end

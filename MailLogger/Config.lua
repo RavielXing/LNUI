@@ -50,7 +50,7 @@ function SetWindow:Initialize()
     end
     f:Hide()
     self.background = f
-    do 
+    do
         local t = f:CreateTexture(nil, "ARTWORK")
         t:SetTexture("Interface/DialogFrame/UI-DialogBox-Header")
         t:SetWidth(360)
@@ -58,12 +58,12 @@ function SetWindow:Initialize()
         t:SetPoint("TOP", f, 0, 12)
         f.texture = t
     end
-    do 
+    do
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
         t:SetText(string.format("|cFFFF6633" .. AddonName .. "|r" .. " v" .. Addon.Version))
         t:SetPoint("TOP", f.texture, 0, -14)
     end
-    do 
+    do
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         b:SetWidth(130)
         b:SetHeight(25)
@@ -71,7 +71,7 @@ function SetWindow:Initialize()
         b:SetText(CLOSE)
         b:SetScript("OnClick", function() f:Hide() end)
     end
-    do 
+    do
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Enable |cFFBA55D3MailLogger|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
@@ -80,7 +80,7 @@ function SetWindow:Initialize()
         c:SetScript("OnShow", function(self) self:SetChecked(Config.EnableML) end)
         c:SetScript("OnClick", function(self) Config.EnableML = self:GetChecked() end)
     end
-    do 
+    do
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Enable |cFF00CD00Whisper|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
@@ -89,7 +89,7 @@ function SetWindow:Initialize()
         c:SetScript("OnShow", function(self) self:SetChecked(Config.EnableWhisper) end)
         c:SetScript("OnClick", function(self) Config.EnableWhisper = self:GetChecked() end)
     end
-    do 
+    do
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Send to |cFFF0F000Public|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
@@ -98,7 +98,7 @@ function SetWindow:Initialize()
         c:SetScript("OnShow", function(self) self:SetChecked(Config.SendToPublic) end)
         c:SetScript("OnClick", function(self) Config.SendToPublic = self:GetChecked() end)
     end
-    do 
+    do
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Show |cFF4169E1Minimap Button|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
@@ -122,7 +122,7 @@ function SetWindow:Initialize()
             end
         end)
     end
-    do 
+    do
         local t1 = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
         t1:SetText(L["Trade Log Days"])
         local t2 = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -184,7 +184,7 @@ function SetWindow:Initialize()
 			end
 		end)
     end
-	do	
+	do
 		local l = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         l:SetText("")
         l:SetHeight(2)
@@ -192,7 +192,7 @@ function SetWindow:Initialize()
         l:Disable()
 		l:SetPoint("TOPLEFT", 40, -147)
 	end
-	do	
+	do
 		local d = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
 		local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
 		t:SetText(L["Alt Name"])
@@ -236,9 +236,9 @@ function SetWindow:Initialize()
 		UIDropDownMenu_SetButtonWidth(d, 120)
 		d:SetPoint("LEFT", t, "RIGHT", 0, 0)
 
-		local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
-        local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
-        local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
+		local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
 		b:SetWidth(80)
 		b:SetHeight(25)
 		b:SetPoint("LEFT", d, "RIGHT", 0, 2)
@@ -301,7 +301,7 @@ function SetWindow:Initialize()
 		self.dropdownlist = d
 		self.dropdownbutton = b
 	end
-	do 
+	do
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         b:SetWidth(120)
         b:SetHeight(25)
@@ -317,10 +317,10 @@ function SetWindow:Initialize()
 			Addon:RefreshCalendar()
 		 end)
 	end
-	do	
-        local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
-        local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
-        local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
+	do
+        local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         b:SetWidth(80)
         b:SetHeight(25)
         b:SetPoint("TOPLEFT", 170, -200)
@@ -373,7 +373,7 @@ function SetWindow:Initialize()
             bn:Hide()
         end)
 	end
-	do	
+	do
 		local l = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         l:SetText("")
         l:SetHeight(2)
@@ -381,14 +381,14 @@ function SetWindow:Initialize()
         l:Disable()
 		l:SetPoint("TOPLEFT", 40, -238)
 	end
-	do	
+	do
         do
             local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
             t:SetText(L["Ignore Items List"])
             t:SetWidth(120)
             t:SetPoint("TOPLEFT", 40, -265)
         end
-        do 
+        do
             local t = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
             t:SetPoint("TOPLEFT", 40, -285)
             t:SetWidth(120)
@@ -526,7 +526,7 @@ function SetWindow:Initialize()
         end
         self.export:Disable()
 	end
-	do	
+	do
 		local l = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         l:SetText("")
         l:SetHeight(2)
@@ -534,12 +534,12 @@ function SetWindow:Initialize()
         l:Disable()
 		l:SetPoint("TOPLEFT", 40, -392)
 	end
-    do  
-        local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft") 
+    do
+        local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["|cFFFF33CCFeedback & Update: |r"])
         t:SetWidth(300)
         t:SetPoint("TOPLEFT", 40, -405)
-        local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate") 
+        local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
         e:SetWidth(295)
         e:SetHeight(25)
         e:SetAutoFocus(false)

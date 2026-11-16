@@ -119,7 +119,7 @@ function ShadowUF.UnitAuraBySpell(unit, spell, filter)
 		if( ok ) then auraData = data end
 	end
 	if( not auraData ) then return nil end
-	
+
 	return  auraData.name,
 			auraData.icon,
 			auraData.applications,
@@ -562,7 +562,7 @@ function ShadowUF:CheckUpgrade()
 			end
 		end
 	end
-	
+
 	if( revision <= 63 ) then
 		for unit, config in pairs(self.db.profile.units) do
 			if( config.auras ) then
@@ -572,7 +572,7 @@ function ShadowUF:CheckUpgrade()
 						local newFrame = {
 							enabled = oldAura.enabled,
 							temporary = (unit == "player"),
-							filter = "ALL", 
+							filter = "ALL",
 							perRow = oldAura.perRow or 10,
 							maxRows = oldAura.maxRows or 4,
 							size = oldAura.size or 16,
@@ -1515,12 +1515,12 @@ function ShadowUF:SafeFormatLargeNumber(number)
 	if( type(number) ~= "number" ) then
 		return number
 	end
-	
+
 	local success, result = pcall(ShadowUF.FormatLargeNumber, self, number)
 	if( success ) then
 		return result
 	end
-	
+
 	return tostring(number)
 end
 

@@ -1,11 +1,9 @@
 
 local _, Core = ...
 
-
 local L = Core.Locale
 
 local Hidden = Core._Hidden
-
 
 Core.AddSkin("Modern Enhanced", {
 	Shape = "Modern",

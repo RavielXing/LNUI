@@ -2,12 +2,10 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 
-
 rematch.layout.definitions = {
 
-
     {
-        mode=0,view="minimized", 
+        mode=0,view="minimized",
         width=C.PANEL_MINIMIZED_WIDTH,height=C.PANEL_MINIMIZED_HEIGHT,hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -15,7 +13,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=0,view="minimized",subview="target", 
+        mode=0,view="minimized",subview="target",
         width=C.PANEL_MINIMIZED_WIDTH,height=C.PANEL_MINIMIZED_HEIGHT+2+C.PANEL_SHORT_TARGET_HEIGHT,hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -24,9 +22,8 @@ rematch.layout.definitions = {
         }
     },
 
-
     {
-        mode=1,view="pets", 
+        mode=1,view="pets",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_PETS"],hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -35,7 +32,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=1,view="pets",subview="target", 
+        mode=1,view="pets",subview="target",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_PETS"],hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -45,7 +42,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=1,view="teams", 
+        mode=1,view="teams",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_TEAMS"],hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -54,7 +51,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=1,view="teams",subview="target", 
+        mode=1,view="teams",subview="target",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_TEAMS"],hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -64,7 +61,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=1,view="targets", 
+        mode=1,view="targets",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_TARGETS"],hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -73,7 +70,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=1,view="targets",subview="target", 
+        mode=1,view="targets",subview="target",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_TARGETS"],hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -83,7 +80,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=1,view="queue", 
+        mode=1,view="queue",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_QUEUE"],hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -92,7 +89,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=1,view="queue",subview="target", 
+        mode=1,view="queue",subview="target",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_QUEUE"],hasTempTarget=true,
         panels={
             {"LoadedTeamPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOPRIGHT",0,-C.PANEL_LOADEDTEAM_HEIGHT},
@@ -102,16 +99,15 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=1,view="options", 
+        mode=1,view="options",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_OPTIONS"],
         panels={
             {"OptionsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOMRIGHT",0,0}
         }
     },
 
-
     {
-        mode=2,view="pets", 
+        mode=2,view="pets",
         width=C.PANEL_WIDTH*2+2,height=C.PANEL_HEIGHT,tab=L["TAB_PETS"],
         panels={
             {"PetsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOM",-1,0},
@@ -121,7 +117,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=2,view="teams", 
+        mode=2,view="teams",
         width=C.PANEL_WIDTH*2+2,height=C.PANEL_HEIGHT,tab=L["TAB_TEAMS"],
         panels = {
             {"LoadedTargetPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOP",-1,-C.PANEL_TARGET_HEIGHT},
@@ -131,7 +127,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=2,view="targets", 
+        mode=2,view="targets",
         width=C.PANEL_WIDTH*2+2,height=C.PANEL_HEIGHT,tab=L["TAB_TARGETS"],
         panels = {
             {"LoadedTargetPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOP",-1,-C.PANEL_TARGET_HEIGHT},
@@ -141,7 +137,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=2,view="queue", 
+        mode=2,view="queue",
         width=C.PANEL_WIDTH*2+2,height=C.PANEL_HEIGHT,tab=L["TAB_QUEUE"],hasTempTarget=true,
         panels={
             {"PetsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOM",-1,0},
@@ -151,7 +147,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=2,view="queue",subview="target", 
+        mode=2,view="queue",subview="target",
         width=C.PANEL_WIDTH*2+2,height=C.PANEL_HEIGHT,tab=L["TAB_QUEUE"],hasTempTarget=true,
         panels = {
             {"PetsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOM",-1,0},
@@ -162,7 +158,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=2,view="options", 
+        mode=2,view="options",
         width=C.PANEL_WIDTH*2+2,height=C.PANEL_HEIGHT,tab=L["TAB_OPTIONS"],
         panels = {
             {"LoadedTargetPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","TOP",-1,-C.PANEL_TARGET_HEIGHT},
@@ -172,9 +168,8 @@ rematch.layout.definitions = {
         }
     },
 
-
     {
-        mode=3,view="teams", 
+        mode=3,view="teams",
         width=C.PANEL_WIDTH*3+4,height=C.PANEL_HEIGHT,tab=L["TAB_TEAMS"],
         panels = {
             {"PetsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOMLEFT",C.PANEL_WIDTH,0},
@@ -185,7 +180,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=3,view="targets", 
+        mode=3,view="targets",
         width=C.PANEL_WIDTH*3+4,height=C.PANEL_HEIGHT,tab=L["TAB_TARGETS"],
         panels = {
             {"PetsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOMLEFT",C.PANEL_WIDTH,0},
@@ -196,7 +191,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=3,view="queue", 
+        mode=3,view="queue",
         width=C.PANEL_WIDTH*3+4,height=C.PANEL_HEIGHT,tab=L["TAB_QUEUE"],
         panels = {
             {"PetsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOMLEFT",C.PANEL_WIDTH,0},
@@ -207,7 +202,7 @@ rematch.layout.definitions = {
         }
     },
     {
-        mode=3,view="options", 
+        mode=3,view="options",
         width=C.PANEL_WIDTH*3+4,height=C.PANEL_HEIGHT,tab=L["TAB_OPTIONS"],
         panels = {
             {"PetsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOMLEFT",C.PANEL_WIDTH,0},

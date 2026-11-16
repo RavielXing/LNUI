@@ -17,14 +17,14 @@ local EVENTS = {
     "BLACK_MARKET_ITEM_UPDATE",
     "BLACK_MARKET_OPEN",
     "CHAT_MSG_LOOT",
-    "GARRISON_HIDE_LANDING_PAGE",   
+    "GARRISON_HIDE_LANDING_PAGE",
     "GET_ITEM_INFO_RECEIVED",
     "GUILDBANKBAGSLOTS_CHANGED",
     "HOUSE_DECOR_ADDED_TO_CHEST",
     "ITEM_LOCK_CHANGED",
     "LOADING_SCREEN_DISABLED",
     "LOADING_SCREEN_ENABLED",
-    "LOOT_OPENED",  
+    "LOOT_OPENED",
     "MERCHANT_SHOW",
     "NEW_MOUNT_ADDED",
     "NEW_TOY_ADDED",
@@ -53,7 +53,6 @@ for i, event in pairs(EVENTS) do
     CanIMogIt.Events[event] = true
 end
 
-
 local ifNotBusyLimit = .008
 local ifNotBusyEvents = {}
 
@@ -63,12 +62,10 @@ local loadingScreenEvents = {
     ["ADDON_LOADED"] = true,
 }
 
-
 local function RunIfNotBusy(func, ...)
     local args = {...}
     table.insert(ifNotBusyEvents, {func, args})
 end
-
 
 local function RunIfNotBusyEvents()
     if #ifNotBusyEvents == 0 or loadingScreenEnabled then
@@ -87,16 +84,12 @@ local function RunIfNotBusyEvents()
     end
 end
 
-
 CanIMogIt.eventFrame:SetScript("OnUpdate", RunIfNotBusyEvents)
 CanIMogIt.eventFrame:Show();
 
-
 CanIMogIt.eventFrame.eventFunctions = {}
 
-
 CanIMogIt.eventFrame.smartEventFunctions = {}
-
 
 function CanIMogIt.eventFrame:AddSmartEvent(func, events)
     for i, event in ipairs(events) do
@@ -107,13 +100,11 @@ function CanIMogIt.eventFrame:AddSmartEvent(func, events)
     end
 end
 
-
 local function RunSmartEvent(event, ...)
     for i, func in ipairs(CanIMogIt.eventFrame.smartEventFunctions[event]) do
         RunIfNotBusy(func, event, ...)
     end
 end
-
 
 local function SmartEventHook(self, event, ...)
     if event == "LOADING_SCREEN_ENABLED" then
@@ -137,14 +128,12 @@ local function SmartEventHook(self, event, ...)
 end
 CanIMogIt.eventFrame:SetScript("OnEvent", SmartEventHook);
 
-
 function CanIMogIt.frame.AddonLoaded(event, addonName)
     if event == "ADDON_LOADED" and addonName == "CanIMogIt" then
         CanIMogIt.frame.Init()
     end
 end
 CanIMogIt.eventFrame:AddSmartEvent(CanIMogIt.frame.AddonLoaded, {"ADDON_LOADED"})
-
 
 local transmogEvents = {
     ["TRANSMOG_COLLECTION_SOURCE_ADDED"] = true,

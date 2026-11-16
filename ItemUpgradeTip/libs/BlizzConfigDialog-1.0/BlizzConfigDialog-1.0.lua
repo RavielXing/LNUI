@@ -50,7 +50,6 @@ local function GetSubOption(group, key)
 	return group.args[key]
 end
 
-
 local isInherited = {
 	set = true,
 	get = true,
@@ -203,7 +202,6 @@ local function BuildSortedOptionsTable(group, keySort, opts, options, path, appN
 	del(tempOrders)
 	del(tempNames)
 end
-
 
 local function CheckOptionHidden(option, options, path, appName)
 	local hidden = pickfirstset(option.dialogHidden, option.guiHidden)

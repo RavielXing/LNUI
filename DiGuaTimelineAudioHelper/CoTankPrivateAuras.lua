@@ -1,38 +1,38 @@
 
 local addonName, addonTable = ...
 
-local ICON_SIZE = 48            
-local ICON_SPACING = 10         
-local MAX_ICONS = 5             
-local ONLY_FOREIGN_DEBUFFS = true 
-local SHOW_STACKS = true        
-local SHOW_DISPEL_BORDER = true 
-local SHOW_SPELL_NAME = true    
-local REQUIRE_PLAYER_TANK = true 
+local ICON_SIZE = 48
+local ICON_SPACING = 10
+local MAX_ICONS = 5
+local ONLY_FOREIGN_DEBUFFS = true
+local SHOW_STACKS = true
+local SHOW_DISPEL_BORDER = true
+local SHOW_SPELL_NAME = true
+local REQUIRE_PLAYER_TANK = true
 
-local JUNK_SPELL_IDS = {    [57723] = true,  
-    [80354] = true,  
-    [57724] = true,  
-    [390435] = true, 
-    [264689] = true, 
-    [160455] = true, 
-    [95809] = true,  
-    [124255] = true, 
-    [71041] = true,  
-    [206151] = true,  
+local JUNK_SPELL_IDS = {    [57723] = true,
+    [80354] = true,
+    [57724] = true,
+    [390435] = true,
+    [264689] = true,
+    [160455] = true,
+    [95809] = true,
+    [124255] = true,
+    [71041] = true,
+    [206151] = true,
 }
 
 local container
-local HostFrame 
-local HOST_BASE_SIZE = 55 
-local MIN_SIZE_STEP = -2 
-local MAX_SIZE_STEP = 9  
+local HostFrame
+local HOST_BASE_SIZE = 55
+local MIN_SIZE_STEP = -2
+local MAX_SIZE_STEP = 9
 local coTankSizeStep = tonumber((DiGuaTimelineAudioHelper or {}).coTankSize) or 0
 if coTankSizeStep < MIN_SIZE_STEP then coTankSizeStep = MIN_SIZE_STEP
 elseif coTankSizeStep > MAX_SIZE_STEP then coTankSizeStep = MAX_SIZE_STEP end
 
 local function SizeFactor()
-    return 1 + coTankSizeStep * 0.1 
+    return 1 + coTankSizeStep * 0.1
 end
 
 local function ApplyCoTankSize()
@@ -81,8 +81,8 @@ function addonTable.SetCoTankGrowLeft(enabled)
 end
 
 HostFrame = CreateFrame("Frame", nil, UIParent)
-HostFrame:SetSize(HOST_BASE_SIZE, HOST_BASE_SIZE) 
-HostFrame:SetPoint("CENTER", UIParent, "CENTER", -400, 350) 
+HostFrame:SetSize(HOST_BASE_SIZE, HOST_BASE_SIZE)
+HostFrame:SetPoint("CENTER", UIParent, "CENTER", -400, 350)
 
 HostFrame:EnableMouse(false)
 HostFrame:SetMovable(false)
@@ -91,7 +91,7 @@ HostFrame:SetClampedToScreen(true)
 HostFrame.bg = HostFrame:CreateTexture(nil, "BACKGROUND")
 HostFrame.bg:SetAllPoints(HostFrame)
 HostFrame.bg:SetColorTexture(0, 1, 0, 0.4)
-HostFrame.bg:Hide() 
+HostFrame.bg:Hide()
 
 HostFrame.text = HostFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 HostFrame.text:SetPoint("CENTER", HostFrame, "CENTER", 0, 0)
@@ -101,7 +101,7 @@ HostFrame.text:SetJustifyH("CENTER")
 HostFrame.text:SetSpacing(2)
 HostFrame.text:Hide()
 
-local lastUnit 
+local lastUnit
 
 local function Warn(msg)
     print("|cffff4444[DiGua/副坦]|r " .. tostring(msg))
@@ -144,7 +144,7 @@ local function BuildContainer()
 
                 local icon = button:CreateTexture(nil, "BACKGROUND")
                 icon:SetAllPoints(button)
-                icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) 
+                icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
                 button:SetIcon(icon)
 
                 local cd = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
@@ -218,11 +218,10 @@ local function BuildContainer()
     end)
 
     container = c
-    ApplyCoTankSize() 
-    ApplyCoTankLayout() 
+    ApplyCoTankSize()
+    ApplyCoTankLayout()
     return c
 end
-
 
 local function FindCoTankUnit()
     if not IsInGroup() then return nil end
@@ -344,10 +343,10 @@ end)
 
 local EventListener = CreateFrame("Frame")
 EventListener:RegisterEvent("PLAYER_LOGIN")
-EventListener:RegisterEvent("GROUP_ROSTER_UPDATE")   
-EventListener:RegisterEvent("PLAYER_ROLES_ASSIGNED") 
+EventListener:RegisterEvent("GROUP_ROSTER_UPDATE")
+EventListener:RegisterEvent("PLAYER_ROLES_ASSIGNED")
 EventListener:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-EventListener:RegisterEvent("PLAYER_ENTERING_WORLD") 
+EventListener:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 EventListener:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then

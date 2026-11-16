@@ -42,10 +42,10 @@ mainFrame:EnableMouse(true)
 mainFrame:SetMovable(true)
 mainFrame:SetClampedToScreen(true)
 mainFrame:RegisterForDrag("LeftButton")
-mainFrame:SetScript("OnDragStart", function(self) 
-	if self:IsMovable() then 
-		self:StartMoving() 
-	end 
+mainFrame:SetScript("OnDragStart", function(self)
+	if self:IsMovable() then
+		self:StartMoving()
+	end
 end)
 mainFrame:SetScript("OnDragStop", function(self)
 	self:StopMovingOrSizing()
@@ -96,7 +96,7 @@ mainFrame.anim:SetLooping("NONE")
 mainFrame.anim.timer = mainFrame.anim:CreateAnimation()
 mainFrame.anim.timer:SetDuration(.25)
 mainFrame.anim.timer.main = mainFrame
-mainFrame.anim.timer:SetScript("OnUpdate", function(self,elapsed) 
+mainFrame.anim.timer:SetScript("OnUpdate", function(self,elapsed)
 	local p = self:GetProgress()
 	local cA = self.fA + (self.tA - self.fA) * p
 	self.cA = cA
@@ -133,7 +133,6 @@ function mainFrame:CheckAlpha()
 	self:SetAlpha(alpha)
 end
 
-
 mainFrame.edge = CreateFrame("Frame",nil,mainFrame, BackdropTemplateMixin and "BackdropTemplate")
 mainFrame.edge:SetPoint("TOPLEFT", 1, -1)
 mainFrame.edge:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -142,9 +141,9 @@ mainFrame.edge:SetBackdropColor(0,0,0,0)
 mainFrame.edge:SetBackdropBorderColor(0.6,0.6,0.6,1)
 
 local function MainFrameMarkButtonOnEnter(self)
-	if not ExRT.A.Marks then 
+	if not ExRT.A.Marks then
 		module.frame.markbuts[self._i]:SetBackdropBorderColor(0.7,0.7,0.7,1)
-		return 
+		return
 	end
 	local name = ExRT.A.Marks:GetName(self._i)
 	if not (name and ExRT.A.Marks.Enabled) then
@@ -152,9 +151,9 @@ local function MainFrameMarkButtonOnEnter(self)
 	end
 end
 local function MainFrameMarkButtonOnLeave(self)
-	if not ExRT.A.Marks then 
+	if not ExRT.A.Marks then
 		module.frame.markbuts[self._i]:SetBackdropBorderColor(0.4,0.4,0.4,1)
-		return 
+		return
 	end
 	local name = ExRT.A.Marks:GetName(self._i)
 	if not (name and ExRT.A.Marks.Enabled) then
@@ -206,7 +205,7 @@ do
 		frame:SetBackdrop(markbuts_backdrop)
 		frame:SetBackdropColor(0,0,0,0)
 		frame:SetBackdropBorderColor(0.4,0.4,0.4,1)
-	
+
 		local button_type = ExRT.isMN and "SecureActionButtonTemplate" or nil
 		frame.but = CreateFrame("Button",nil,frame,button_type)
 		frame.but:SetSize(20,20)
@@ -215,9 +214,9 @@ do
 		frame.but.t:SetTexture([[Interface\TargetingFrame\UI-RaidTargetingIcons]])
 		SetRaidTargetIconTexture(frame.but.t,i)
 		frame.but.t:SetAllPoints()
-		
+
 		frame.but._i = i
-	
+
 		frame.but:SetScript("OnEnter",MainFrameMarkButtonOnEnter)
 		frame.but:SetScript("OnLeave", MainFrameMarkButtonOnLeave)
 
@@ -263,20 +262,20 @@ do
 		frame:SetBackdrop(markbuts_backdrop)
 		frame:SetBackdropColor(0,0,0,0)
 		frame:SetBackdropBorderColor(0.4,0.4,0.4,1)
-	
+
 		frame.but = CreateFrame("Button",nil,frame,"SecureActionButtonTemplate")
 		frame.but:SetSize(20,20)
 		frame.but:SetPoint("TOPLEFT",  3, -3)
 		frame.but.t = frame.but:CreateTexture(nil, "BACKGROUND")
 		frame.but.t:SetAtlas(icons[i][1])
 		frame.but.t:SetAllPoints()
-		
+
 		frame.but._i = i
 		frame.but.cmd = icons[i][2]
-	
+
 		frame.but:SetScript("OnEnter", MainFramePingButtonOnEnter)
 		frame.but:SetScript("OnLeave", MainFramePingButtonOnLeave)
-	
+
 		frame.but:RegisterForClicks("RightButtonDown","LeftButtonDown")
 
 		frame.but:RegisterForClicks("AnyDown", "AnyUp")
@@ -291,10 +290,10 @@ mainFrame.start = CreateFrame("Button",nil,mainFrame, BackdropTemplateMixin and 
 mainFrame.start:SetBackdrop({bgFile = ExRT.F.barImg,edgeFile = ExRT.F.defBorder,tile = false,edgeSize = 6})
 mainFrame.start:SetBackdropColor(0,0,0,0)
 mainFrame.start:SetBackdropBorderColor(0.4,0.4,0.4,1)
-mainFrame.start:SetScript("OnEnter",function(self) 
+mainFrame.start:SetScript("OnEnter",function(self)
 	self:SetBackdropBorderColor(0.7,0.7,0.7,1)
-end)	
-mainFrame.start:SetScript("OnLeave", function(self)    
+end)
+mainFrame.start:SetScript("OnLeave", function(self)
 	self:SetBackdropBorderColor(0.4,0.4,0.4,1)
 end)
 
@@ -306,10 +305,10 @@ if ExRT.isMN then
 	end
 	mainFrame.start:SetAttribute("macrotext", format(SLASH_TARGET_MARKER1.." %d", 0))
 else
-	mainFrame.start:SetScript("OnClick", function(self)    
+	mainFrame.start:SetScript("OnClick", function(self)
 		module.db.clearnum = GetTime()
 		for i=1,8 do
-			SetRaidTarget("player", i) 
+			SetRaidTarget("player", i)
 		end
 	end)
 end
@@ -322,15 +321,14 @@ mainFrame.start.html:SetShadowOffset(1,-1)
 
 ELib:FixPreloadFont(mainFrame.start,mainFrame.start.html,ExRT.F.defFont, 10)
 
-
 mainFrame.del = CreateFrame("Button",nil,mainFrame, BackdropTemplateMixin and "SecureActionButtonTemplate,BackdropTemplate" or "SecureActionButtonTemplate")
 mainFrame.del:SetBackdrop({bgFile = ExRT.F.barImg,edgeFile = ExRT.F.defBorder,tile = false,edgeSize = 6})
 mainFrame.del:SetBackdropColor(0,0,0,0)
 mainFrame.del:SetBackdropBorderColor(0.4,0.4,0.4,1)
-mainFrame.del:SetScript("OnEnter",function(self) 
+mainFrame.del:SetScript("OnEnter",function(self)
 	self:SetBackdropBorderColor(0.7,0.7,0.7,1)
-end)	
-mainFrame.del:SetScript("OnLeave", function(self)    
+end)
+mainFrame.del:SetScript("OnLeave", function(self)
 	self:SetBackdropBorderColor(0.4,0.4,0.4,1)
 end)
 if ExRT.isMN then
@@ -338,7 +336,7 @@ if ExRT.isMN then
 	mainFrame.del:SetAttribute("type", "macro")
 	mainFrame.del:SetAttribute("macrotext", format(SLASH_TARGET_MARKER1.." %d", 0))
 else
-	mainFrame.del:SetScript("OnClick", function(self)    
+	mainFrame.del:SetScript("OnClick", function(self)
 		for i=1,8 do
 			local name = ExRT.A.Marks:GetName(i)
 			if name and UnitName(name) then
@@ -359,7 +357,6 @@ mainFrame.del.html:SetText(L.marksbardel)
 mainFrame.del.html:SetShadowOffset(1,-1)
 
 ELib:FixPreloadFont(mainFrame.del,mainFrame.del.html,ExRT.F.defFont, 10)
-
 
 mainFrame.edges[3] = CreateEdge(3,383)
 
@@ -388,15 +385,15 @@ mainFrame.wmarksbuts.bnum = MAX_WM_BUTTONS
 do
 	local wmarksbuts_backdrop = {bgFile = "",edgeFile = ExRT.F.defBorder,tile = false,edgeSize = 6}
 	for i=1,MAX_WM_BUTTONS do
-		local frame = CreateFrame("Button","MRT_MarksBar_WorldMarkers_Kind1_"..i,mainFrame.wmarksbuts,BackdropTemplateMixin and "SecureActionButtonTemplate,BackdropTemplate" or "SecureActionButtonTemplate")	
+		local frame = CreateFrame("Button","MRT_MarksBar_WorldMarkers_Kind1_"..i,mainFrame.wmarksbuts,BackdropTemplateMixin and "SecureActionButtonTemplate,BackdropTemplate" or "SecureActionButtonTemplate")
 		mainFrame.wmarksbuts[i] = frame
 		frame:SetSize(14,13)
 		frame:SetBackdrop(wmarksbuts_backdrop)
 		frame:SetBackdropColor(0,0,0,0)
 		frame:SetBackdropBorderColor(0.4,0.4,0.4,0)
-		frame:SetScript("OnEnter",MainFrameWMOnEnter)	
+		frame:SetScript("OnEnter",MainFrameWMOnEnter)
 		frame:SetScript("OnLeave",MainFrameWMOnLeave)
-		
+
 		if i < MAX_WM_BUTTONS then
 			frame:RegisterForClicks("AnyDown", "AnyUp")
 			if ExRT.isMN then
@@ -425,7 +422,7 @@ do
 				end)
 			end
 		end
-	
+
 		frame.t = frame:CreateTexture(nil, "BACKGROUND")
 		if i < MAX_WM_BUTTONS then
 			frame.t:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_"..module.db.worldMarksList[i])
@@ -462,7 +459,7 @@ mainFrame.wmarksbuts.b:SetScript("OnLeave",function()
 end)
 
 for i=1,MAX_WM_BUTTONS do
-	local frame = CreateFrame("Button","MRT_MarksBar_WorldMarkers_Kind2_"..i,mainFrame.wmarksbuts.b,"SecureActionButtonTemplate")	
+	local frame = CreateFrame("Button","MRT_MarksBar_WorldMarkers_Kind2_"..i,mainFrame.wmarksbuts.b,"SecureActionButtonTemplate")
 	mainFrame.wmarksbuts.b[i] = frame
 	frame:SetSize(18,18)
 	frame.t = frame:CreateTexture(nil, "BACKGROUND")
@@ -475,8 +472,8 @@ for i=1,MAX_WM_BUTTONS do
 	frame.t:SetPoint("TOPLEFT", 1, 0)
 	frame.t:SetVertexColor(module.db.wm_color[i].r,module.db.wm_color[i].g,module.db.wm_color[i].b,1)
 	frame._i = i
-	
-	frame:SetScript("OnEnter",MainFrameWMKind2OnEnter)	
+
+	frame:SetScript("OnEnter",MainFrameWMKind2OnEnter)
 	frame:SetScript("OnLeave", MainFrameWMKind2OnLeave)
 
 	if i < MAX_WM_BUTTONS then
@@ -517,13 +514,13 @@ mainFrame.readyCheck:SetPoint("TOPLEFT",mainFrame.edges[4],0,-4)
 mainFrame.readyCheck:SetBackdrop({bgFile = ExRT.F.barImg,edgeFile = ExRT.F.defBorder,tile = false,edgeSize = 6})
 mainFrame.readyCheck:SetBackdropColor(0,0,0,0)
 mainFrame.readyCheck:SetBackdropBorderColor(0.4,0.4,0.4,1)
-mainFrame.readyCheck:SetScript("OnEnter",function(self) 
+mainFrame.readyCheck:SetScript("OnEnter",function(self)
 	self:SetBackdropBorderColor(0.7,0.7,0.7,1)
-end)	
-mainFrame.readyCheck:SetScript("OnLeave", function(self)    
+end)
+mainFrame.readyCheck:SetScript("OnLeave", function(self)
 	self:SetBackdropBorderColor(0.4,0.4,0.4,1)
 end)
-mainFrame.readyCheck:SetScript("OnClick", function(self)    
+mainFrame.readyCheck:SetScript("OnClick", function(self)
 	if ExRT.isMN and C_ChatInfo.InChatMessagingLockdown() then
 		print("Not possible to do ready check during combat.")
 		return
@@ -546,13 +543,13 @@ mainFrame.pull:SetPoint("TOPLEFT",mainFrame.edges[4],0, -18)
 mainFrame.pull:SetBackdrop({bgFile = ExRT.F.barImg,edgeFile = ExRT.F.defBorder,tile = false,edgeSize = 6})
 mainFrame.pull:SetBackdropColor(0,0,0,0)
 mainFrame.pull:SetBackdropBorderColor(0.4,0.4,0.4,1)
-mainFrame.pull:SetScript("OnEnter",function(self) 
+mainFrame.pull:SetScript("OnEnter",function(self)
 	self:SetBackdropBorderColor(0.7,0.7,0.7,1)
-end)	
-mainFrame.pull:SetScript("OnLeave", function(self)    
+end)
+mainFrame.pull:SetScript("OnLeave", function(self)
 	self:SetBackdropBorderColor(0.4,0.4,0.4,1)
 end)
-mainFrame.pull:SetScript("OnMouseDown", function(self,button) 
+mainFrame.pull:SetScript("OnMouseDown", function(self,button)
 	ExRT.F:DoPull(button == "RightButton" and VMRT.MarksBar.pulltimer_right or VMRT.MarksBar.pulltimer)
 end)
 
@@ -585,7 +582,7 @@ do
 	frame.but.t:SetPoint("TOPLEFT",-1,1)
 	frame.but.t:SetPoint("BOTTOMRIGHT",1,-1)
 	frame.but.t:SetTexCoord(.1,.9,.1,.9)
-	
+
 	frame.but:SetScript("OnEnter",function(self) self:GetParent():SetBackdropBorderColor(0.7,0.7,0.7,1) end)
 	frame.but:SetScript("OnLeave",function(self) self:GetParent():SetBackdropBorderColor(0.4,0.4,0.4,1) end)
 
@@ -601,17 +598,17 @@ local function modifymarkbars()
 	local mainFrame = module.frame
 	if not VMRT.MarksBar.Vertical then
 		for i=1,8 do
-			mainFrame.markbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[1], VMRT.MarksBar.MarksReverse and (8-i)*28 or (i-1)*28, -4)		
+			mainFrame.markbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[1], VMRT.MarksBar.MarksReverse and (8-i)*28 or (i-1)*28, -4)
 		end
 		for i=1,#mainFrame.pingbuts do
 			mainFrame.pingbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[5], (i-1)*28, -4)
 		end
-		
+
 		mainFrame.start:SetSize(50,12)
 		mainFrame.start:SetPoint("TOPLEFT", mainFrame.edges[2], 0, -4)
 		mainFrame.del:SetSize(50,12)
 		mainFrame.del:SetPoint("TOPLEFT", mainFrame.edges[2], 0, -18)
-		
+
 		mainFrame.wmarksbuts:SetPoint("TOPLEFT", mainFrame.edges[3], 0, -4)
 		for i=1,mainFrame.wmarksbuts.bnum do
 			if VMRT.MarksBar.WMarksReverse then
@@ -625,7 +622,7 @@ local function modifymarkbars()
 				mainFrame.wmarksbuts[i]:SetPoint("TOPLEFT", floor((i-1)/2)*14, -((i-1)%2)*13)
 			end
 		end
-		
+
 		mainFrame.wmarksbuts.b:SetSize(123+19*(3),26)
 		mainFrame.wmarksbuts.b:SetPoint("TOPLEFT", mainFrame,"BOTTOMLEFT",20, 3)
 		for i=1,mainFrame.wmarksbuts.bnum do
@@ -635,15 +632,15 @@ local function modifymarkbars()
 				mainFrame.wmarksbuts.b[i]:SetPoint("TOPLEFT", 19*(i-1)+6, -4)
 			end
 		end
-		
+
 		mainFrame.readyCheck:SetSize(40,12)
 		mainFrame.readyCheck:SetPoint("TOPLEFT",mainFrame.edges[4],0,-4)
 		mainFrame.pull:SetSize(40,12)
 		mainFrame.pull:SetPoint("TOPLEFT",mainFrame.edges[4],0, -18)
-	
+
 		local posX = 4
 		local totalWidth = 8
-		
+
 		mainFrame.edges[1]:SetPoint("TOPLEFT",4,0)
 		if not VMRT.MarksBar.Show[1] then
 			for i=1,8 do
@@ -654,7 +651,7 @@ local function modifymarkbars()
 				mainFrame.markbuts[i]:Show()
 			end
 			local showExtraMarks = false
-			
+
 			posX = posX + 222 + (showExtraMarks and 224 or 0)
 			totalWidth = totalWidth + 222 + (showExtraMarks and 224 or 0)
 		end
@@ -663,13 +660,13 @@ local function modifymarkbars()
 		if ExRT.isClassic and not ExRT.isCata then
 			worldMarksBool = false
 		end
-	
+
 		mainFrame.edges[3]:SetPoint("TOPLEFT",posX,0)
 		if not worldMarksBool or not VMRT.MarksBar.wmKind then
 			mainFrame.wmarksbuts:Hide()
 		elseif worldMarksBool and VMRT.MarksBar.wmKind then
 			mainFrame.wmarksbuts:Show()
-			
+
 			posX = posX + 14*ceil(mainFrame.wmarksbuts.bnum / 2)
 			totalWidth = totalWidth + 14*ceil(mainFrame.wmarksbuts.bnum / 2)
 		end
@@ -695,11 +692,11 @@ local function modifymarkbars()
 			for i=1,#mainFrame.pingbuts do
 				mainFrame.pingbuts[i]:Show()
 			end
-			
+
 			posX = posX + 28 * #mainFrame.pingbuts
 			totalWidth = totalWidth + 28 * #mainFrame.pingbuts
 		end
-		
+
 		mainFrame.edges[2]:SetPoint("TOPLEFT",posX,0)
 		if not VMRT.MarksBar.Show[2] then
 			mainFrame.start:Hide()
@@ -707,11 +704,11 @@ local function modifymarkbars()
 		else
 			mainFrame.start:Show()
 			mainFrame.del:Show()
-			
+
 			posX = posX + 51
 			totalWidth = totalWidth + 51
 		end
-	
+
 		mainFrame.edges[4]:SetPoint("TOPLEFT",posX,0)
 		if not VMRT.MarksBar.Show[4] then
 			mainFrame.readyCheck:Hide()
@@ -719,7 +716,7 @@ local function modifymarkbars()
 		else
 			mainFrame.readyCheck:Show()
 			mainFrame.pull:Show()
-			
+
 			posX = posX + 40
 			totalWidth = totalWidth + 40
 		end
@@ -739,21 +736,21 @@ local function modifymarkbars()
 		else
 			mainFrame:Show()
 		end
-	
+
 		mainFrame:SetSize(totalWidth,34)
 	else
 		for i=1,8 do
-			mainFrame.markbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[1], 4, -( VMRT.MarksBar.MarksReverse and (8-i)*28 or (i-1)*28 ))		
+			mainFrame.markbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[1], 4, -( VMRT.MarksBar.MarksReverse and (8-i)*28 or (i-1)*28 ))
 		end
 		for i=1,#mainFrame.pingbuts do
-			mainFrame.pingbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[5], 4, -( (i-1)*28 ))		
+			mainFrame.pingbuts[i]:SetPoint("TOPLEFT", mainFrame.edges[5], 4, -( (i-1)*28 ))
 		end
-		
+
 		mainFrame.start:SetSize(26,12)
 		mainFrame.start:SetPoint("TOPLEFT", mainFrame.edges[2], 4, 0)
 		mainFrame.del:SetSize(26,12)
 		mainFrame.del:SetPoint("TOPLEFT", mainFrame.edges[2], 4, -14)
-		
+
 		mainFrame.wmarksbuts:SetPoint("TOPLEFT", mainFrame.edges[3], 4, 0)
 		for i=1,mainFrame.wmarksbuts.bnum do
 			if VMRT.MarksBar.WMarksReverse then
@@ -767,7 +764,7 @@ local function modifymarkbars()
 				mainFrame.wmarksbuts[i]:SetPoint("TOPLEFT", ((i-1)%2)*13, -floor((i-1)/2)*14)
 			end
 		end
-		
+
 		mainFrame.wmarksbuts.b:SetSize(26,123+19*(3))
 		mainFrame.wmarksbuts.b:SetPoint("TOPLEFT", mainFrame,"TOPRIGHT",-3,-20)
 		for i=1,mainFrame.wmarksbuts.bnum do
@@ -777,15 +774,15 @@ local function modifymarkbars()
 				mainFrame.wmarksbuts.b[i]:SetPoint("TOPLEFT", 4, -19*(i-1)-6)
 			end
 		end
-		
+
 		mainFrame.readyCheck:SetSize(26,12)
 		mainFrame.readyCheck:SetPoint("TOPLEFT",mainFrame.edges[4],4,0)
 		mainFrame.pull:SetSize(26,12)
 		mainFrame.pull:SetPoint("TOPLEFT",mainFrame.edges[4],4, -14)
-	
+
 		local posX = 4
 		local totalWidth = 8
-		
+
 		mainFrame.edges[1]:SetPoint("TOPLEFT",0,-posX)
 		if not VMRT.MarksBar.Show[1] then
 			for i=1,8 do
@@ -796,7 +793,7 @@ local function modifymarkbars()
 				mainFrame.markbuts[i]:Show()
 			end
 			local showExtraMarks = false
-			
+
 			posX = posX + 224 + (showExtraMarks and 224 or 0)
 			totalWidth = totalWidth + 224 + (showExtraMarks and 224 or 0)
 		end
@@ -805,17 +802,17 @@ local function modifymarkbars()
 		if ExRT.isClassic and not ExRT.isCata then
 			worldMarksBool = false
 		end
-	
+
 		mainFrame.edges[3]:SetPoint("TOPLEFT",0,-posX)
 		if not worldMarksBool or not VMRT.MarksBar.wmKind then
 			mainFrame.wmarksbuts:Hide()
 		elseif worldMarksBool and VMRT.MarksBar.wmKind then
 			mainFrame.wmarksbuts:Show()
-			
+
 			posX = posX + 14*ceil(mainFrame.wmarksbuts.bnum / 2)
 			totalWidth = totalWidth + 14*ceil(mainFrame.wmarksbuts.bnum / 2)
 		end
-	
+
 		mainFrame.edge:Show()
 		mainFrame:SetBackdropColor(0,0,0,0.8)
 		if not VMRT.MarksBar.wmKind and worldMarksBool then
@@ -837,11 +834,11 @@ local function modifymarkbars()
 			for i=1,#mainFrame.pingbuts do
 				mainFrame.pingbuts[i]:Show()
 			end
-			
+
 			posX = posX + 28 * #mainFrame.pingbuts
 			totalWidth = totalWidth + 28 * #mainFrame.pingbuts
 		end
-		
+
 		mainFrame.edges[2]:SetPoint("TOPLEFT",0,-posX)
 		if not VMRT.MarksBar.Show[2] then
 			mainFrame.start:Hide()
@@ -849,11 +846,11 @@ local function modifymarkbars()
 		else
 			mainFrame.start:Show()
 			mainFrame.del:Show()
-			
+
 			posX = posX + 26
 			totalWidth = totalWidth + 26
 		end
-	
+
 		mainFrame.edges[4]:SetPoint("TOPLEFT",0,-posX)
 		if not VMRT.MarksBar.Show[4] then
 			mainFrame.readyCheck:Hide()
@@ -861,7 +858,7 @@ local function modifymarkbars()
 		else
 			mainFrame.readyCheck:Show()
 			mainFrame.pull:Show()
-			
+
 			posX = posX + 26
 			totalWidth = totalWidth + 26
 		end
@@ -881,7 +878,7 @@ local function modifymarkbars()
 		else
 			mainFrame:Show()
 		end
-	
+
 		mainFrame:SetSize(34,totalWidth)
 	end
 	if VMRT.MarksBar.DisableOutsideRaid then
@@ -893,7 +890,7 @@ module.modifymarkbars = modifymarkbars
 function module:Enable()
 	VMRT.MarksBar.enabled = true
 	module.frame:Show()
-	if not ExRT.isMN then 
+	if not ExRT.isMN then
 		module:RegisterEvents('RAID_TARGET_UPDATE')
 	end
 	module:RegisterEvents('GROUP_ROSTER_UPDATE')
@@ -924,7 +921,7 @@ function module.options:Load()
 			module:Disable()
 		end
 	end)
-	
+
 	self.chkFix = ELib:Check(self,L.messagebutfix,VMRT.MarksBar.Fix):Point(15,-55):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.Fix = true
@@ -934,7 +931,7 @@ function module.options:Load()
 			module:Unlock()
 		end
 	end)
-	
+
 	self.chkVertical = ELib:Check(self,L.MarksBarVertical,VMRT.MarksBar.Vertical):Point(15,-80):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.Vertical = true
@@ -943,7 +940,7 @@ function module.options:Load()
 		end
 		modifymarkbars()
 	end)
-	
+
 	self.chkDisableInRaid = ELib:Check(self,L.MarksBarDisableInRaid,VMRT.MarksBar.DisableOutsideRaid):Point(15,-105):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.DisableOutsideRaid = true
@@ -981,7 +978,7 @@ function module.options:Load()
 		mainFrame:CheckAlpha()
 	end)
 
-	self.SliderShowOnHover= ELib:Slider(self,L.marksbaralpha):Size(200):Point("LEFT",self.chkShowOnHover,"RIGHT",250,0):Range(0,100):SetTo((VMRT.MarksBar.ShowOnHoverAlpha or 0)*100):OnChange(function(self,event) 
+	self.SliderShowOnHover= ELib:Slider(self,L.marksbaralpha):Size(200):Point("LEFT",self.chkShowOnHover,"RIGHT",250,0):Range(0,100):SetTo((VMRT.MarksBar.ShowOnHoverAlpha or 0)*100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.MarksBar.ShowOnHoverAlpha = event / 100
 		mainFrame:CheckAlpha()
@@ -996,13 +993,13 @@ function module.options:Load()
 			VMRT.MarksBar.ShowOnHoverAnimDisable = true
 		end
 	end)
-	
+
 	self.TabViewOptions = ELib:OneTab(self):Size(678,155):Point("TOP",0,-185)
 	ELib:Border(self.TabViewOptions,0)
 
 	ELib:DecorationLine(self):Point("BOTTOM",self.TabViewOptions,"TOP",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
 	ELib:DecorationLine(self):Point("TOP",self.TabViewOptions,"BOTTOM",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
-	
+
 	self.chkEnable1 = ELib:Check(self.TabViewOptions,L.marksbarshowmarks,VMRT.MarksBar.Show[1]):Point(5,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.Show[1]=true
@@ -1011,7 +1008,7 @@ function module.options:Load()
 		end
 		modifymarkbars()
 	end)
-	
+
 	self.reverseMarksOrderChk = ELib:Check(self.TabViewOptions,L.MarksBarReverse,VMRT.MarksBar.MarksReverse):Point(300,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.MarksReverse = true
@@ -1020,7 +1017,7 @@ function module.options:Load()
 		end
 		modifymarkbars()
 	end)
-	
+
 	self.chkEnable2 = ELib:Check(self.TabViewOptions,L.marksbarshowpermarks,VMRT.MarksBar.Show[2]):Point(5,-30):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.Show[2]=true
@@ -1029,7 +1026,7 @@ function module.options:Load()
 		end
 		modifymarkbars()
 	end)
-	
+
 	self.chkEnable3 = ELib:Check(self.TabViewOptions,L.marksbarshowfloor,VMRT.MarksBar.Show[3]):Point(5,-55):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.Show[3]=true
@@ -1038,24 +1035,23 @@ function module.options:Load()
 		end
 		modifymarkbars()
 	end)
-	
-	
+
 	self.chkEnable3kindhtml = ELib:Text(self.TabViewOptions,L.marksbarWMView,11):Size(100,20):Point(300,-55)
-	
-	self.chkEnable3kind1 = ELib:Radio(self.TabViewOptions,"1",VMRT.MarksBar.wmKind):Point(380,-63+5):OnClick(function(self) 
+
+	self.chkEnable3kind1 = ELib:Radio(self.TabViewOptions,"1",VMRT.MarksBar.wmKind):Point(380,-63+5):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.chkEnable3kind2:SetChecked(false)
 		VMRT.MarksBar.wmKind = true
 		modifymarkbars()
 	end)
-	
-	self.chkEnable3kind2 = ELib:Radio(self.TabViewOptions,"2",not VMRT.MarksBar.wmKind):Point(420,-63+5):OnClick(function(self) 
+
+	self.chkEnable3kind2 = ELib:Radio(self.TabViewOptions,"2",not VMRT.MarksBar.wmKind):Point(420,-63+5):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.chkEnable3kind1:SetChecked(false)
 		VMRT.MarksBar.wmKind = nil
 		modifymarkbars()
 	end)
-	
+
 	self.reverseWMMarksOrderChk = ELib:Check(self.TabViewOptions,L.MarksBarReverse,VMRT.MarksBar.MarksReverse):Point(480,-55):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.WMarksReverse = true
@@ -1064,7 +1060,7 @@ function module.options:Load()
 		end
 		modifymarkbars()
 	end)
-	
+
 	self.chkEnable4 = ELib:Check(self.TabViewOptions,L.marksbarshowrcpull,VMRT.MarksBar.Show[4]):Point(5,-80):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksBar.Show[4]=true
@@ -1091,34 +1087,32 @@ function module.options:Load()
 		end
 		modifymarkbars()
 	end)
-	
-	
+
 	self.htmlTimer = ELib:Text(self,L.marksbartmr,11):Size(150,20):Point("TOP",self.TabViewOptions,"BOTTOM",0,-5):Point("LEFT",self,15,0)
 
 	self.editBoxTimer = ELib:Edit(self,6,true):Size(120,20):Point("LEFT",self.htmlTimer,200,0):Text(VMRT.MarksBar.pulltimer or "10"):LeftText(L.MarksBarTimerLeftClick):OnChange(function(self)
 		VMRT.MarksBar.pulltimer = tonumber(self:GetText()) or 10
-	end)  
+	end)
 	self.editBoxTimer_right = ELib:Edit(self,6,true):Size(120,20):Point("LEFT",self.editBoxTimer,"RIGHT",80,0):Text(VMRT.MarksBar.pulltimer_right or "10"):LeftText(L.MarksBarTimerRightClick):OnChange(function(self)
 		VMRT.MarksBar.pulltimer_right = tonumber(self:GetText()) or 10
-	end)  
+	end)
 
-
-	self.SliderScale = ELib:Slider(self,L.marksbarscale):Size(660):Point("TOP",0,-390):Range(5,200):SetTo(VMRT.MarksBar.Scale or 100):OnChange(function(self,event) 
+	self.SliderScale = ELib:Slider(self,L.marksbarscale):Size(660):Point("TOP",0,-390):Range(5,200):SetTo(VMRT.MarksBar.Scale or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.MarksBar.Scale = event
 		ExRT.F.SetScaleFix(module.frame,event/100)
 		self.tooltipText = event
 		self:tooltipReload(self)
 	end)
-	
-	self.SliderAlpha = ELib:Slider(self,L.marksbaralpha):Size(660):Point("TOP",0,-420):Range(0,100):SetTo(VMRT.MarksBar.Alpha or 100):OnChange(function(self,event) 
+
+	self.SliderAlpha = ELib:Slider(self,L.marksbaralpha):Size(660):Point("TOP",0,-420):Range(0,100):SetTo(VMRT.MarksBar.Alpha or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.MarksBar.Alpha = event
 		module.frame:SetAlpha(event/100)
 		self.tooltipText = event
 		self:tooltipReload(self)
 	end)
-	
+
 	self.frameStrataDropDown = ELib:DropDown(self,275,8):Point(15,-450):Size(260):SetText(L.S_Strata)
 	local function FrameStrataDropDown_SetVaule(_,arg)
 		VMRT.MarksBar.Strata = arg
@@ -1137,15 +1131,15 @@ function module.options:Load()
 			func = FrameStrataDropDown_SetVaule,
 		}
 	end
-	
+
 	self.ButtonToCenter = ELib:Button(self,L.MarksBarResetPos):Size(260,22):Point(15,-475):Tooltip(L.MarksBarResetPosTooltip):OnClick(function()
 		VMRT.MarksBar.Left = nil
 		VMRT.MarksBar.Top = nil
 
 		module.frame:ClearAllPoints()
 		module.frame:SetPoint("CENTER",UIParent, "CENTER", 0, 0)
-	end) 
-	
+	end)
+
 	self.shtml1 = ELib:Text(self,L.MarksBarHelp,12):Size(670,200):Point(15,-505):Top()
 
 	if ExRT.isClassic then
@@ -1180,7 +1174,7 @@ function module.main:ADDON_LOADED()
 	VMRT.MarksBar.pulltimer = VMRT.MarksBar.pulltimer or 10
 	VMRT.MarksBar.pulltimer_right = VMRT.MarksBar.pulltimer_right or VMRT.MarksBar.pulltimer
 
-	if VMRT.MarksBar.Fix then 
+	if VMRT.MarksBar.Fix then
 		module:Lock()
 	else
 		module:Unlock()
@@ -1192,10 +1186,10 @@ function module.main:ADDON_LOADED()
 	if VMRT.MarksBar.ShowOnHover then
 		mainFrame:CheckAlpha()
 	end
-	
+
 	VMRT.MarksBar.Strata = VMRT.MarksBar.Strata or "HIGH"
 	module.frame:SetFrameStrata(VMRT.MarksBar.Strata)
-	
+
 	module:RegisterSlash()
 end
 

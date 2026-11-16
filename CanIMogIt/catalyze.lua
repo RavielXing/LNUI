@@ -14,13 +14,11 @@ local function OnTooltipSetInventoryItem(tooltip, unit, slot)
     DisplayCatalyzeTooltip(tooltip, itemLocation)
 end
 
-
 local function OnTooltipSetItem(tooltip, bag, slot)
     if CanIMogItOptions["showCatalizableItems"] == false then return end
     local itemLocation = ItemLocation:CreateFromBagAndSlot(bag, slot)
     DisplayCatalyzeTooltip(tooltip, itemLocation)
 end
-
 
 hooksecurefunc(GameTooltip, "SetInventoryItem", OnTooltipSetInventoryItem)
 hooksecurefunc(GameTooltip, "SetBagItem", OnTooltipSetItem)

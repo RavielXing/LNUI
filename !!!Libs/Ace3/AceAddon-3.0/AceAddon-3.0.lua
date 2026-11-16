@@ -2,14 +2,14 @@
 local MAJOR, MINOR = "AceAddon-3.0", 13
 local AceAddon, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceAddon then return end 
+if not AceAddon then return end
 
-AceAddon.frame = AceAddon.frame or CreateFrame("Frame", "AceAddon30Frame") 
-AceAddon.addons = AceAddon.addons or {} 
-AceAddon.statuses = AceAddon.statuses or {} 
-AceAddon.initializequeue = AceAddon.initializequeue or {} 
-AceAddon.enablequeue = AceAddon.enablequeue or {} 
-AceAddon.embeds = AceAddon.embeds or setmetatable({}, {__index = function(tbl, key) tbl[key] = {} return tbl[key] end }) 
+AceAddon.frame = AceAddon.frame or CreateFrame("Frame", "AceAddon30Frame")
+AceAddon.addons = AceAddon.addons or {}
+AceAddon.statuses = AceAddon.statuses or {}
+AceAddon.initializequeue = AceAddon.initializequeue or {}
+AceAddon.enablequeue = AceAddon.enablequeue or {}
+AceAddon.embeds = AceAddon.embeds or setmetatable({}, {__index = function(tbl, key) tbl[key] = {} return tbl[key] end })
 
 local tinsert, tconcat, tremove = table.insert, table.concat, table.remove
 local fmt, tostring = string.format, tostring
@@ -74,13 +74,12 @@ function AceAddon:NewAddon(objectorname, ...)
 	object.modules = {}
 	object.orderedModules = {}
 	object.defaultModuleLibraries = {}
-	Embed( object ) 
+	Embed( object )
 	self:EmbedLibraries(object, select(i,...))
 
 	tinsert(self.initializequeue, object)
 	return object
 end
-
 
 function AceAddon:GetAddon(name, silent)
 	if not silent and not self.addons[name] then
@@ -144,10 +143,10 @@ function NewModule(self, name, prototype, ...)
 	if type(prototype) == "table" then
 		local mt = getmetatable(module)
 		mt.__index = prototype
-		setmetatable(module, mt)  
+		setmetatable(module, mt)
 	end
 
-	safecall(self.OnModuleCreated, self, module) 
+	safecall(self.OnModuleCreated, self, module)
 	self.modules[name] = module
 	tinsert(self.orderedModules, module)
 
@@ -209,7 +208,6 @@ function SetEnabledState(self, state)
 	self.enabledState = state
 end
 
-
 local function IterateModules(self) return pairs(self.modules) end
 
 local function IterateEmbeds(self) return pairs(AceAddon.embeds[self]) end
@@ -248,7 +246,6 @@ function Embed(target, skipPMixins)
 	end
 end
 
-
 function AceAddon:InitializeAddon(addon)
 	safecall(addon.OnInitialize, addon)
 
@@ -280,7 +277,7 @@ function AceAddon:EnableAddon(addon)
 			self:EnableAddon(modules[i])
 		end
 	end
-	return self.statuses[addon.name] 
+	return self.statuses[addon.name]
 end
 
 function AceAddon:DisableAddon(addon)
@@ -303,7 +300,7 @@ function AceAddon:DisableAddon(addon)
 		end
 	end
 
-	return not self.statuses[addon.name] 
+	return not self.statuses[addon.name]
 end
 
 function AceAddon:IterateAddons() return pairs(self.addons) end

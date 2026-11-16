@@ -1,7 +1,7 @@
 
 local MAJOR, MINOR = "LibBadWords", 1
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
-if not lib then return end 
+if not lib then return end
 
 lib.callbacks = LibStub("CallbackHandler-1.0"):New(lib)
 if not lib.callbacks then error(MAJOR.." requires CallbackHandler") end

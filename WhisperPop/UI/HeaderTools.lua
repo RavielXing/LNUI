@@ -1,6 +1,3 @@
-------------------------------------------------------------
--- HeaderTools.lua — main window gear + search strip
-------------------------------------------------------------
 
 local IsShiftKeyDown = IsShiftKeyDown
 local strtrim = strtrim

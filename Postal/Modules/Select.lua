@@ -2,13 +2,14 @@ local Postal = LibStub("AceAddon-3.0"):GetAddon("Postal")
 local Postal_Select = Postal:NewModule("Select", "AceEvent-3.0", "AceHook-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 Postal_Select.description = L["Add check boxes to the inbox for multiple mail operations."]
-Postal_Select.description2 = L[ [[|cFFFFCC00*|r Selected mail will be batch opened or returned to sender by clicking Open or Return.
+Postal_Select.description2 = [[|cFFFFCC00*|r Selected mail will be batch opened or returned to sender by clicking Open or Return.
 |cFFFFCC00*|r You can Shift-Click 2 checkboxes to mass select every mail between the 2 checkboxes.
 |cFFFFCC00*|r You can Ctrl-Click a checkbox to mass select or unselect every mail from that sender.
 |cFFFFCC00*|r Select will never delete any mail (mail without text is auto-deleted by the game when all attached items and gold are taken).
 |cFFFFCC00*|r Select will skip CoD mails and mails from Blizzard.
-|cFFFFCC00*|r Disable the Verbose option to stop the chat spam while opening mail.]] ]
+|cFFFFCC00*|r Disable the Verbose option to stop the chat spam while opening mail.]]
 
+-- luacheck: globals InboxFrame
 
 local _G = getfenv(0)
 local currentMode = nil
@@ -54,14 +55,14 @@ local function updateMailCounts()
 end
 
 local function printTooMuchMail()
-	InboxTooMuchMail.Show = updateMailCounts	
+	InboxTooMuchMail.Show = updateMailCounts
 	updateMailCounts()
 
 	local cur,tot = GetInboxNumItems()
 
 	local timeLeft = lastRefill+60-GetTime()
-	if cur>=100 or 
-	   timeLeft<0 then	
+	if cur>=100 or
+	   timeLeft<0 then
 		Postal:Print(format(L["There are %i more messages not currently shown."], tot-cur))
 	else
 		Postal:Print(format(L["There are %i more messages not currently shown. More should become available in %i seconds."], tot-cur, timeLeft))
@@ -69,6 +70,7 @@ local function printTooMuchMail()
 
 end
 
+-- WoW 10.0 Release Show/Hide Frame Handlers
 function Postal_Select:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(eventName, ...)
 	local paneType = ...
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_Select:MAIL_SHOW() end
@@ -80,6 +82,7 @@ function Postal_Select:PLAYER_INTERACTION_MANAGER_FRAME_HIDE(eventName, ...)
 end
 
 function Postal_Select:OnEnable()
+	--create the open button
 	if not openButton then
 		openButton = CreateFrame("Button", "PostalSelectOpenButton", InboxFrame, "UIPanelButtonTemplate")
 		openButton:SetWidth(120)
@@ -90,6 +93,7 @@ function Postal_Select:OnEnable()
 		openButton:SetFrameLevel(openButton:GetFrameLevel() + 1)
 	end
 
+	--create the return button
 	if not returnButton then
 		returnButton = CreateFrame("Button", "PostalSelectReturnButton", InboxFrame, "UIPanelButtonTemplate")
 		returnButton:SetWidth(120)
@@ -100,12 +104,14 @@ function Postal_Select:OnEnable()
 		returnButton:SetFrameLevel(returnButton:GetFrameLevel() + 1)
 	end
 
+	--indent to make room for the checkboxes
 	MailItem1:SetPoint("TOPLEFT", "InboxFrame", "TOPLEFT", 29, -68)
 	for i = 1, 7 do
 		_G["MailItem"..i.."ExpireTime"]:SetPoint("TOPRIGHT", "MailItem"..i, "TOPRIGHT", 10, -4)
 		_G["MailItem"..i]:SetWidth(280)
 	end
 
+	--now create the checkboxes
 	for i = 1, 7 do
 		if not _G["PostalInboxCB"..i] then
 			local CB = CreateFrame("CheckButton", "PostalInboxCB"..i, _G["MailItem"..i], "InterfaceOptionsCheckButtonTemplate")
@@ -122,7 +128,10 @@ function Postal_Select:OnEnable()
 		end
 	end
 
-	self:RawHook("InboxFrame_Update", true)
+	-- 12.1.5: InboxFrame_Update 全局函数已移除，不再尝试 RawHook。
+	-- 改为监听 MAIL_INBOX_UPDATE 事件来刷新复选框状态。
+	self:RegisterEvent("MAIL_INBOX_UPDATE")
+
 	if Postal.WOWBCClassic then
 		self:RegisterEvent("MAIL_SHOW")
 	else
@@ -132,18 +141,22 @@ function Postal_Select:OnEnable()
 	InboxTooMuchMail.Show = printTooMuchMail
 	InboxTooMuchMail:Hide()
 
+	-- For enabling after a disable
 	openButton:Show()
 	returnButton:Show()
 	for i = 1, 7 do
 		_G["PostalInboxCB"..i]:Show()
 	end
+
+	-- 如果邮箱已经打开，主动刷新一次复选框
+	if InboxFrame and InboxFrame:IsVisible() then
+		self:InboxFrame_Update()
+	end
 end
 
 function Postal_Select:OnDisable()
 	self:Reset()
-	if self:IsHooked("InboxFrame_Update") then
-		self:Unhook("InboxFrame_Update")
-	end
+	-- 不再需要 Unhook InboxFrame_Update
 	openButton:Hide()
 	returnButton:Hide()
 	MailItem1:SetPoint("TOPLEFT", "InboxFrame", "TOPLEFT", 28, -80)
@@ -153,6 +166,7 @@ function Postal_Select:OnDisable()
 		_G["MailItem"..i]:SetWidth(305)
 	end
 	InboxTooMuchMail.Show = nil
+	self:UnregisterEvent("MAIL_INBOX_UPDATE")
 end
 
 function Postal_Select:MAIL_SHOW()
@@ -164,6 +178,9 @@ function Postal_Select:MAIL_SHOW()
 	self:RegisterEvent("PLAYER_LEAVING_WORLD", "Reset")
 	self:RegisterEvent("MAIL_INBOX_UPDATE")
 	self:BuildUniqueIDs()
+
+	-- 邮箱打开时也刷新一次
+	self:InboxFrame_Update()
 end
 
 function Postal_Select:MAIL_CLOSED()
@@ -244,9 +261,6 @@ function Postal_Select:HandleSelect(mode)
 	end
 
 	Postal:DisableInbox(1)
-	if self:IsHooked("InboxFrame_Update") then
-		self:Unhook("InboxFrame_Update")
-	end
 
 	for i = 1, 7 do
 		local index = i + (InboxFrame.pageNum-1) * 7
@@ -268,7 +282,6 @@ function Postal_Select:ProcessNext()
 		local msgSubject, msgMoney, msgCOD, _, msgItem, _, wasReturned, msgText, canReply, isGM = select(4, GetInboxHeaderInfo(mailIndex))
 
 		if currentMode == 1 then
-
 			if wait then
 				local attachCount, goldCount = Postal:CountItemsAndMoney()
 				if lastNumGold ~= goldCount then
@@ -276,7 +289,7 @@ function Postal_Select:ProcessNext()
 					selectedMail[mailIndex] = nil
 					mailIndex = mailIndex - 1
 					attachIndex = ATTACHMENTS_MAX_RECEIVE
-					return self:ProcessNext() 
+					return self:ProcessNext()
 				elseif lastNumAttach ~= attachCount then
 					wait = false
 					attachIndex = attachIndex - 1
@@ -285,7 +298,7 @@ function Postal_Select:ProcessNext()
 						selectedMail[mailIndex] = nil
 						mailIndex = mailIndex - 1
 						attachIndex = ATTACHMENTS_MAX_RECEIVE
-						return self:ProcessNext() 
+						return self:ProcessNext()
 					end
 				else
 					updateFrame:Show()
@@ -311,7 +324,7 @@ function Postal_Select:ProcessNext()
 				selectedMail[mailIndex] = nil
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() 
+				return self:ProcessNext()
 			end
 
 			while not GetInboxItemLink(mailIndex, attachIndex) and attachIndex > 0 do
@@ -322,7 +335,7 @@ function Postal_Select:ProcessNext()
 				local free = 0
 				for bag = 0, NUM_BAG_SLOTS do
 					local bagFree, bagFam
-						bagFree, bagFam = C_Container.GetContainerNumFreeSlots(bag)
+					bagFree, bagFam = C_Container.GetContainerNumFreeSlots(bag)
 					if bagFam == 0 then
 						free = free + bagFree
 					end
@@ -402,7 +415,7 @@ function Postal_Select:ProcessNext()
 				selectedMail[mailIndex] = nil
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() 
+				return self:ProcessNext()
 			end
 
 		else
@@ -419,7 +432,7 @@ function Postal_Select:ProcessNext()
 				Postal:Print(L["Skipping"].." "..mailIndex..": "..msgSubject)
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() 
+				return self:ProcessNext()
 			end
 		end
 
@@ -430,7 +443,7 @@ function Postal_Select:ProcessNext()
 end
 
 function Postal_Select:InboxFrame_Update()
-	self.hooks["InboxFrame_Update"]()
+	-- 保留原有函数供内部调用，但不再作为全局 Hook 的目标
 	for i = 1, 7 do
 		local index = i + (InboxFrame.pageNum-1)*7
 		local CB = _G["PostalInboxCB"..i]
@@ -483,14 +496,16 @@ function Postal_Select:MAIL_INBOX_UPDATE()
 	end
 	self:BuildUniqueIDs()
 
+	-- 在 Return 模式下，用事件驱动继续处理
 	if currentMode == 2 then
 		updateFrame:Show()
 	end
+
+	-- 同时刷新复选框状态
+	self:InboxFrame_Update()
 end
 
 function Postal_Select:Reset(event, ...)
-	if not self:IsHooked("InboxFrame_Update") then self:RawHook("InboxFrame_Update", true) end
-
 	updateFrame:Hide()
 	self:UnregisterEvent("UI_ERROR_MESSAGE")
 
@@ -568,4 +583,3 @@ function Postal_Select.ModuleMenu(self, level)
 		end
 	end
 end
-

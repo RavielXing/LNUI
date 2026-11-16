@@ -13,11 +13,9 @@ local methods = {
 		self:SetTitle("")
 	end,
 
-
 	["SetTitle"] = function(self,title)
 		self.titletext:SetText(title)
 	end,
-
 
 	["LayoutFinished"] = function(self, width, height)
 		if self.noAutoHeight then return end

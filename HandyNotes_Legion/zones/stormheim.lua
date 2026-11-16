@@ -18,21 +18,20 @@ local Path = ns.poi.Path
 local map = Map({id = 634, settings = true})
 local helheim = Map({id = 649, settings = true})
 
-
 map.nodes[45867740] = Rare({
     id = 91874,
     quest = 38431,
     rewards = {
-        Achievement({id = 11263, criteria = 33296}), 
-        Transmog({item = 129048, slot = L['cloth']}) 
+        Achievement({id = 11263, criteria = 33296}),
+        Transmog({item = 129048, slot = L['cloth']})
     }
-}) 
+})
 
 map.nodes[37914065] = Rare({
     id = 92599,
     quest = 38626,
     rewards = {
-        Achievement({id = 11263, criteria = 33300}) 
+        Achievement({id = 11263, criteria = 33300})
     },
     pois = {
         Path({
@@ -41,32 +40,32 @@ map.nodes[37914065] = Rare({
             39033898, 39583884, 39953846
         })
     }
-}) 
+})
 
 map.nodes[57984511] = Rare({
     id = 92685,
     quest = 38642,
     note = L['captain_brvet_note'],
     rewards = {
-        Achievement({id = 11263, criteria = 33303}) 
+        Achievement({id = 11263, criteria = 33303})
     }
-}) 
+})
 
 map.nodes[58437564] = Rare({
     id = 94313,
     quest = 39048,
     faction = 'Horde',
     rewards = {
-        Transmog({item = 129144, slot = L['leather']}) 
+        Transmog({item = 129144, slot = L['leather']})
     }
-}) 
+})
 
 map.nodes[76806253] = Rare({
     id = 94347,
     quest = 43343,
     faction = 'Alliance',
     rewards = {
-        Transmog({item = 130134, slot = L['mail']}) 
+        Transmog({item = 130134, slot = L['mail']})
     },
     pois = {
         Path({
@@ -76,55 +75,55 @@ map.nodes[76806253] = Rare({
             76026101, 75966040, 75536010, 75046021, 74536018
         })
     }
-}) 
+})
 
 map.nodes[41783414] = Rare({
     id = 98188,
     quest = 40068,
     note = L['in_small_cave'],
     rewards = {
-        Achievement({id = 11263, criteria = 33311}), 
-        Transmog({item = 132898, slot = L['plate']}) 
+        Achievement({id = 11263, criteria = 33311}),
+        Transmog({item = 132898, slot = L['plate']})
     },
     pois = {POI({41443215})}
-}) 
+})
 
 map.nodes[46838414] = Rare({
     id = 91803,
     quest = 38425,
     note = L['in_small_cave'],
     rewards = {
-        Achievement({id = 11263, criteria = 33295}) 
+        Achievement({id = 11263, criteria = 33295})
     },
     pois = {POI({46398309})}
-}) 
+})
 
 map.nodes[41546656] = Rare({
     id = 91529,
     quest = 38333,
     rewards = {
-        Achievement({id = 11263, criteria = 33293}), 
-        Transmog({item = 129291, slot = L['plate']}) 
+        Achievement({id = 11263, criteria = 33293}),
+        Transmog({item = 129291, slot = L['plate']})
     }
-}) 
+})
 
 map.nodes[78656117] = Rare({
     id = 98503,
     quest = 40113,
     rewards = {
-        Achievement({id = 11263, criteria = 33314}), 
-        Transmog({item = 138421, slot = L['mail']}) 
+        Achievement({id = 11263, criteria = 33314}),
+        Transmog({item = 138421, slot = L['mail']})
     }
-}) 
+})
 
 map.nodes[51607474] = Rare({
     id = 107926,
     quest = 42591,
     rewards = {
-        Achievement({id = 11263, criteria = 33315}), 
-        Transmog({item = 138417, slot = L['leather']}) 
+        Achievement({id = 11263, criteria = 33315}),
+        Transmog({item = 138417, slot = L['leather']})
     }
-}) 
+})
 
 map.nodes[41985771] = Rare({
     id = 92590,
@@ -132,63 +131,63 @@ map.nodes[41985771] = Rare({
     label = L['hook_and_sinker'],
     faction = 'Alliance',
     rewards = {
-        Transmog({item = 129109, slot = L['cloth']}) 
+        Transmog({item = 129109, slot = L['cloth']})
     }
-}) 
+})
 
 map.nodes[47165716] = Rare({
     id = 92951,
     quest = 38712,
     faction = 'Horde',
     rewards = {
-        Transmog({item = 129037, slot = L['cloth']}) 
+        Transmog({item = 129037, slot = L['cloth']})
     }
-}) 
+})
 
 map.nodes[63867429] = Rare({
     id = 90139,
     quest = 37908,
     note = L['in_small_cave'],
     rewards = {
-        Achievement({id = 11186, criteria = 32404}) 
+        Achievement({id = 11186, criteria = 32404})
     },
     pois = {POI({62577493})}
-}) 
+})
 
 map.nodes[62066046] = Rare({
     id = 94413,
     quest = 39120,
     rewards = {
-        Achievement({id = 11263, criteria = 33309}), 
-        Transmog({item = 129133, slot = L['mail']}) 
+        Achievement({id = 11263, criteria = 33309}),
+        Transmog({item = 129133, slot = L['mail']})
     }
-}) 
+})
 
 map.nodes[59806812] = Rare({
     id = 92751,
     quest = 39031,
     rewards = {
-        Achievement({id = 11263, criteria = 33304}) 
+        Achievement({id = 11263, criteria = 33304})
     }
-}) 
+})
 
 map.nodes[73474766] = Rare({
     id = 98421,
     quest = 40109,
     rewards = {
-        Achievement({id = 11263, criteria = 33313}), 
-        Transmog({item = 138419, slot = L['leather']}) 
+        Achievement({id = 11263, criteria = 33313}),
+        Transmog({item = 138419, slot = L['leather']})
     }
-}) 
+})
 
 map.nodes[72504993] = Rare({
     id = 93371,
     quest = 38837,
     rewards = {
-        Achievement({id = 11263, criteria = 33307}), 
-        Transmog({item = 129035, slot = L['cloak']}) 
+        Achievement({id = 11263, criteria = 33307}),
+        Transmog({item = 129035, slot = L['cloak']})
     }
-}) 
+})
 
 map.nodes[35601860] = Rare({
     id = 91780,
@@ -196,108 +195,106 @@ map.nodes[35601860] = Rare({
     faction = 'Horde',
     note = L['mother_clacker_note'],
     rewards = {
-        Transmog({item = 129040, slot = L['plate']}) 
+        Transmog({item = 129040, slot = L['plate']})
     }
-}) 
-
-
+})
 
 map.nodes[58413384] = Rare({
     id = 110363,
     quest = 43342,
     note = L['in_small_cave'],
     rewards = {
-        Achievement({id = 11263, criteria = 33316}), 
-        Transmog({item = 139387, slot = L['mail']}) 
+        Achievement({id = 11263, criteria = 33316}),
+        Transmog({item = 139387, slot = L['mail']})
     },
     pois = {POI({57773470})}
-}) 
+})
 
 map.nodes[54792939] = Rare({
     id = 107487,
     quest = 42437,
     rewards = {
-        Transmog({item = 130132, slot = L['leather']}) 
+        Transmog({item = 130132, slot = L['leather']})
     }
-}) 
+})
 
 map.nodes[60572649] = RareElite({
     id = 109994,
     note = L['stormtalon_note'],
     rewards = {
-        Achievement({id = 11178, criteria = 32332}) 
+        Achievement({id = 11178, criteria = 32332})
     }
-}) 
+})
 
 map.nodes[49547178] = Rare({
     id = 91795,
     quest = 38423,
     rewards = {
-        Achievement({id = 11263, criteria = 33294}), 
-        Transmog({item = 129110, slot = L['leather']}), 
-        Pet({item = 129208, id = 1721}) 
+        Achievement({id = 11263, criteria = 33294}),
+        Transmog({item = 129110, slot = L['leather']}),
+        Pet({item = 129208, id = 1721})
     }
-}) 
+})
 
 map.nodes[61454316] = Rare({
     id = 98268,
     quest = 40081,
     rewards = {
-        Achievement({id = 11263, criteria = 33312}) 
+        Achievement({id = 11263, criteria = 33312})
     }
-}) 
+})
 
 map.nodes[40657240] = Rare({
     id = 91892,
     quest = 38424,
     note = L['thane_irglov_note'],
     rewards = {
-        Achievement({id = 11263, criteria = 33297}), 
-        Toy({item = 129113}) 
+        Achievement({id = 11263, criteria = 33297}),
+        Toy({item = 129113})
     },
     pois = {POI({41877124})}
-}) 
+})
 
 map.nodes[67273972] = Rare({
     id = 92763,
     quest = 38685,
     note = L['nameless_king_note'],
     rewards = {
-        Achievement({id = 11263, criteria = 33305}), 
-        Transmog({item = 129041, slot = L['cloth']}) 
+        Achievement({id = 11263, criteria = 33305}),
+        Transmog({item = 129041, slot = L['cloth']})
     }
-}) 
+})
 
 map.nodes[47454992] = Rare({
     id = 93166,
     quest = 38774,
     rewards = {
-        Achievement({id = 11263, criteria = 33306}) 
+        Achievement({id = 11263, criteria = 33306})
     },
     pois = {
         Path({
             45884981, 46394982, 46934983, 47454992, 47944975, 48414994, 48815030
         })
     }
-}) 
+})
 
 map.nodes[64875181] = Rare({
     id = 93401,
     quest = 38847,
     rewards = {
-        Achievement({id = 11263, criteria = 33308}), 
-        Transmog({item = 129219, slot = L['cloth']}) 
+        Achievement({id = 11263, criteria = 33308}),
+        Transmog({item = 129219, slot = L['cloth']})
     }
-}) 
+})
 
 map.nodes[36505174] = Rare({
     id = 92152,
     quest = 38472,
     rewards = {
-        Achievement({id = 11263, criteria = 33299}), 
-        Transmog({item = 138418, slot = L['mail']}) 
+        Achievement({id = 11263, criteria = 33299}),
+        Transmog({item = 138418, slot = L['mail']})
     }
-}) 
+})
 
 map.nodes[44402286] = Rare({
     id = 92604,
@@ -305,10 +302,10 @@ map.nodes[44402286] = Rare({
     label = L['worgen_stalkers'],
     faction = 'Horde',
     rewards = {
-        Achievement({id = 11263, criteria = 33301}), 
-        Transmog({item = 129264, slot = L['plate']}) 
+        Achievement({id = 11263, criteria = 33301}),
+        Transmog({item = 129264, slot = L['plate']})
     }
-}) 
+})
 
 map.nodes[44182270] = Rare({
     id = 92631,
@@ -316,18 +313,15 @@ map.nodes[44182270] = Rare({
     label = L['forsaken_deathsquad'],
     faction = 'Alliance',
     rewards = {
-        Achievement({id = 11263, criteria = 33302}), 
-        Transmog({item = 129266, slot = L['plate']}) 
+        Achievement({id = 11263, criteria = 33302}),
+        Transmog({item = 129266, slot = L['plate']})
     }
-}) 
-
-
+})
 
 local TreasuresOfStormheim = Achievement({
     id = 11259,
     criteria = {id = 1, qty = true}
 })
-
 
 map.nodes[42473408] = Treasure({
     label = L['glimmering_treasure_chest'],
@@ -728,68 +722,66 @@ map.nodes[32064719] = Treasure({
     pois = {POI({32774795})}
 })
 
-
 map.nodes[62005200] = PetBattle({
     id = 105386,
     label = '{npc:105387}, {npc:105386}',
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31542})}
-}) 
+})
 
 map.nodes[38402740] = PetBattle({
     id = 105842,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31537})}
-}) 
+})
 
 map.nodes[62606740] = PetBattle({
     id = 105512,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31541})}
-}) 
+})
 
 map.nodes[48304480] = PetBattle({
     id = 99878,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31539})}
-}) 
+})
 
 map.nodes[78405720] = PetBattle({
     id = 98270,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['robert_craig_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31540}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 9, oneline = true}), 
-        Achievement({id = 9687, criteria = 9, oneline = true}), 
-        Achievement({id = 9688, criteria = 9, oneline = true}), 
-        Achievement({id = 9689, criteria = 9, oneline = true}), 
-        Achievement({id = 9690, criteria = 9, oneline = true}), 
-        Achievement({id = 9691, criteria = 9, oneline = true}), 
-        Achievement({id = 9692, criteria = 9, oneline = true}), 
-        Achievement({id = 9693, criteria = 9, oneline = true}), 
-        Achievement({id = 9694, criteria = 9, oneline = true}), 
-        Achievement({id = 9695, criteria = 9, oneline = true}) 
+        Achievement({id = 9686, criteria = 9, oneline = true}),
+        Achievement({id = 9687, criteria = 9, oneline = true}),
+        Achievement({id = 9688, criteria = 9, oneline = true}),
+        Achievement({id = 9689, criteria = 9, oneline = true}),
+        Achievement({id = 9690, criteria = 9, oneline = true}),
+        Achievement({id = 9691, criteria = 9, oneline = true}),
+        Achievement({id = 9692, criteria = 9, oneline = true}),
+        Achievement({id = 9693, criteria = 9, oneline = true}),
+        Achievement({id = 9694, criteria = 9, oneline = true}),
+        Achievement({id = 9695, criteria = 9, oneline = true})
     }
-}) 
+})
 
 map.nodes[56804620] = PetBattle({
     id = 105455,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['trapper_jarrun_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31538}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 10, oneline = true}), 
-        Achievement({id = 9687, criteria = 10, oneline = true}), 
-        Achievement({id = 9688, criteria = 10, oneline = true}), 
-        Achievement({id = 9689, criteria = 10, oneline = true}), 
-        Achievement({id = 9690, criteria = 10, oneline = true}), 
-        Achievement({id = 9691, criteria = 10, oneline = true}), 
-        Achievement({id = 9692, criteria = 10, oneline = true}), 
-        Achievement({id = 9693, criteria = 10, oneline = true}), 
-        Achievement({id = 9694, criteria = 10, oneline = true}), 
-        Achievement({id = 9695, criteria = 10, oneline = true}) 
+        Achievement({id = 9686, criteria = 10, oneline = true}),
+        Achievement({id = 9687, criteria = 10, oneline = true}),
+        Achievement({id = 9688, criteria = 10, oneline = true}),
+        Achievement({id = 9689, criteria = 10, oneline = true}),
+        Achievement({id = 9690, criteria = 10, oneline = true}),
+        Achievement({id = 9691, criteria = 10, oneline = true}),
+        Achievement({id = 9692, criteria = 10, oneline = true}),
+        Achievement({id = 9693, criteria = 10, oneline = true}),
+        Achievement({id = 9694, criteria = 10, oneline = true}),
+        Achievement({id = 9695, criteria = 10, oneline = true})
     }
-}) 
-
+})
 
 map.nodes[59805340] = ns.node.Safari.BlackFootedFoxKit({
     pois = {
@@ -853,7 +845,6 @@ map.nodes[55204600] = ns.node.Safari.TinyApparition({
     pois = {POI({54204300, 54603940, 54803960, 55204600, 57004360, 57804500})}
 })
 
-
 helheim.nodes[66254763] = ns.node.Node({
     label = L['to_stormheim'],
     scale = 2,
@@ -872,12 +863,12 @@ map.nodes[73543951] = ns.node.Node({
         if not InCombatLockdown() then C_Map.OpenWorldMap(helheim.id) end
     end,
     rewards = {
-        Achievement({id = 11263, criteria = 33298}), 
+        Achievement({id = 11263, criteria = 33298}),
         Achievement({
             id = 11259,
             criteria = {id = 1, qty = true},
             quest = {38383, 38503, 38510, 38516}
-        }), Pet({item = 129188, id = 1753}) 
+        }), Pet({item = 129188, id = 1753})
     },
     clabel = L['change_map']
 })
@@ -913,18 +904,18 @@ helheim.nodes[84914996] = Rare({
     quest = 38461,
     note = L['in_small_cave'],
     rewards = {
-        Achievement({id = 11263, criteria = 33298}) 
+        Achievement({id = 11263, criteria = 33298})
     },
     pois = {POI({82404422})}
-}) 
+})
 
 helheim.nodes[28576380] = Rare({
     id = 97630,
     quest = 39870,
     note = L['in_water'],
     rewards = {
-        Pet({item = 129188, id = 1753}) 
+        Pet({item = 129188, id = 1753})
     }
-}) 
+})
 
-helheim.nodes[27214235] = Rare({id = 115732, quest = 46949}) 
+helheim.nodes[27214235] = Rare({id = 115732, quest = 46949})

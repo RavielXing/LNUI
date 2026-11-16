@@ -1,3 +1,4 @@
+
 local _, Addon = ...
 
 local function numFormsPlus1()

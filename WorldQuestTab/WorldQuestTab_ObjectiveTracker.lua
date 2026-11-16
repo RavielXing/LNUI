@@ -32,7 +32,6 @@ local function UpdatePOIButtonStyle(poiButton)
 	SecureCall(poiButton.UpdateButtonStyle, poiButton);
 end
 
-
 local QUEST_POI_ROUND_ATLAS = "UI-QuestPoi-QuestNumber";
 local QUEST_POI_SUPER_TRACKED_ATLAS = "UI-QuestPoi-QuestNumber-SuperTracked";
 

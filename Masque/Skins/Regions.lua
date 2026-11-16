@@ -3,35 +3,28 @@ local _, Core = ...
 local WOW_RETAIL = Core.WOW_RETAIL
 local WOW_CLASSIC = not WOW_RETAIL
 
-
-
-
-
-
 local baseConfig = {
 
-
-	Backdrop = { 
+	Backdrop = {
 		CanHide = true,
 		Ignore = true,
 	},
 
-
-	Icon = { 
+	Icon = {
 		Key = "icon",
 		Name = "Icon",
 		Type = "Texture",
 		CanMask = true,
 		NoColor = true,
 		NoTexture = true,
-		Aura = { 
+		Aura = {
 			Key = "Icon",
 			Type = "Texture",
 			CanMask = true,
 			NoColor = true,
 			NoTexture = true,
 		},
-		Item = { 
+		Item = {
 			Key = "icon",
 			Name = "IconTexture",
 			Type = "Texture",
@@ -41,27 +34,24 @@ local baseConfig = {
 		},
 	},
 
-
-	Duration = { 
+	Duration = {
 		Key = "Duration",
 		Type = "FontString",
 		Iterate = true,
 		NoColor = true,
 	},
 
-
-	Shadow = { 
+	Shadow = {
 		CanHide = true,
 		Ignore = true,
 	},
 
-
-	Normal = { 
+	Normal = {
 		Func = "GetNormalTexture",
 		Name = "NormalTexture",
 		Type = "Texture",
 		CanHide = true,
-		Item = { 
+		Item = {
 			Func = "GetNormalTexture",
 			Key = (WOW_RETAIL and "NormalTexture") or nil,
 			Name = "NormalTexture",
@@ -69,21 +59,21 @@ local baseConfig = {
 			CanHide = true,
 		},
 	},
-	Disabled = { 
+	Disabled = {
 		Func = "GetDisabledTexture",
 		Type = "Texture",
 		CanHide = true,
 		Hide = true,
 		Iterate = true,
 	},
-	Pushed = { 
+	Pushed = {
 		Func = "GetPushedTexture",
 		Key = "PushedTexture",
 		Type = "Texture",
 		CanMask = true,
 		Iterate = true,
 		UseColor = true,
-		Item = { 
+		Item = {
 			Func = "GetPushedTexture",
 			Key = (WOW_RETAIL and "PushedTexture") or nil,
 			Type = "Texture",
@@ -92,22 +82,21 @@ local baseConfig = {
 			UseColor = true,
 		},
 	},
-	Checked = { 
+	Checked = {
 		Func = "GetCheckedTexture",
 		Key = "CheckedTexture",
 		Type = "Texture",
 		Iterate = true,
 	},
 
-
-	Flash = { 
+	Flash = {
 		Key = "Flash",
 		Name = "Flash",
 		Type = "Texture",
 		CanMask = true,
 		Iterate = true,
 		UseColor = true,
-		Item = { 
+		Item = {
 			Key = "flash",
 			Type = "Texture",
 			CanMask = true,
@@ -116,14 +105,13 @@ local baseConfig = {
 		},
 	},
 
-
-	Border = { 
+	Border = {
 		Key = "Border",
 		Name = "Border",
 		Type = "Texture",
 		Iterate = true,
 		NoColor = true,
-		Aura = { 
+		Aura = {
 			Key = "Border",
 			Name = "Border",
 			Type = "Texture",
@@ -131,71 +119,69 @@ local baseConfig = {
 			NoColor = true,
 		},
 	},
-	DebuffBorder = { 
+	DebuffBorder = {
 		Key = "DebuffBorder",
 		Type = "Texture",
 		Iterate = true,
 		NoColor = true,
 	},
-	EnchantBorder = { 
+	EnchantBorder = {
 		Key = "TempEnchantBorder",
 		Type = "Texture",
 		Iterate = true,
 		NoColor = true,
 	},
-	IconBorder = { 
+	IconBorder = {
 		Key = "IconBorder",
 		Type = "Texture",
 		NoColor = true,
 	},
 
-
-	NewAction = { 
+	NewAction = {
 		Key = "NewActionTexture",
 		Type = "Texture",
 		Iterate = true,
 	},
-	SpellHighlight = { 
+	SpellHighlight = {
 		Key = "SpellHighlightTexture",
 		Type = "Texture",
 		Iterate = true,
 	},
-	IconOverlay = { 
+	IconOverlay = {
 		Key = "IconOverlay",
 		Type = "Texture",
 		Iterate = true,
 		NoColor = true,
 		NoTexture = true,
 	},
-	UpgradeIcon = { 
+	UpgradeIcon = {
 		Key = "UpgradeIcon",
 		Type = "Texture",
 		Iterate = true,
 	},
-	Gloss = { 
+	Gloss = {
 		Ignore = true,
 		CanHide = true,
 	},
-	IconOverlay2 = { 
+	IconOverlay2 = {
 		Key = "IconOverlay2",
 		Type = "Texture",
 		Iterate = true,
 		NoColor = true,
 		NoTexture = true,
 	},
-	NewItem = { 
+	NewItem = {
 		Key = "NewItemTexture",
 		Type = "Texture",
 		NoColor = true,
 	},
-	QuestBorder = { 
+	QuestBorder = {
 		Key = (WOW_RETAIL and "IconQuestTexture") or nil,
 		Name = "IconQuestTexture",
 		Type = "Texture",
 	},
 
-
-	SearchOverlay = { 
+	SearchOverlay = {
 		Key = "searchOverlay",
 		Name = "SearchOverlay",
 		Type = "Texture",
@@ -204,29 +190,26 @@ local baseConfig = {
 		UseColor = true,
 	},
 
-
-	ContextOverlay = { 
+	ContextOverlay = {
 		Key = "ItemContextOverlay",
 		Type = "Texture",
 		CanMask = true,
 		Iterate = true,
 		UseColor = true,
 	},
-	JunkIcon = { 
+	JunkIcon = {
 		Key = "JunkIcon",
 		Type = "Texture",
 		Iterate = true,
 	},
 
-
-	SlotHighlight = { 
+	SlotHighlight = {
 		Key = "SlotHighlightTexture",
 		Type = "Texture",
 		Iterate = true,
 	},
 
-
-	Name = { 
+	Name = {
 		Key = "Name",
 		Name = "Name",
 		Type = "FontString",
@@ -234,8 +217,7 @@ local baseConfig = {
 		NoColor = true,
 	},
 
-
-	Highlight = { 
+	Highlight = {
 		Func = "GetHighlightTexture",
 		Key = "HighlightTexture",
 		Type = "Texture",
@@ -252,21 +234,20 @@ local baseConfig = {
 		},
 	},
 
-
-	Count = { 
+	Count = {
 		Key = "Count",
 		Name = "Count",
 		Type = "FontString",
 		Iterate = true,
 		NoColor = true,
-		Aura = { 
+		Aura = {
 			Key = "Count",
 			Type = "FontString",
 			Iterate = true,
 			NoColor = true,
 		},
 	},
-	HotKey = { 
+	HotKey = {
 		Key = "HotKey",
 		Name = "HotKey",
 		Type = "FontString",
@@ -274,27 +255,25 @@ local baseConfig = {
 		NoColor = true,
 	},
 
-
-	AutoCast_Frame = { 
+	AutoCast_Frame = {
 		Key = "AutoCastOverlay",
 		Type = "Frame",
 	},
-	AutoCast_Shine = { 
+	AutoCast_Shine = {
 		Key = "Shine",
 		Parent = "AutoCastOverlay",
 		Type = "Texture",
 	},
-	AutoCast_Mask = { 
+	AutoCast_Mask = {
 		Key = "Shine",
 		Parent = "AutoCastOverlay",
 		Type = "Texture",
 	},
-	AutoCast_Corners = { 
+	AutoCast_Corners = {
 		Key = "Shine",
 		Parent = "AutoCastOverlay",
 		Type = "Texture",
 	},
-
 
 	Cooldown = {
 		Key = "cooldown",
@@ -316,12 +295,11 @@ local baseConfig = {
 	},
 }
 
-
 local actionConfig = {
 	Backdrop = baseConfig.Backdrop,
 	Icon = baseConfig.Icon,
 	Normal = baseConfig.Normal,
-	Disabled = baseConfig.Disabled, 
+	Disabled = baseConfig.Disabled,
 	Pushed = baseConfig.Pushed,
 	Checked = baseConfig.Checked,
 	Flash = baseConfig.Flash,
@@ -341,46 +319,43 @@ local actionConfig = {
 	ChargeCooldown = baseConfig.ChargeCooldown,
 }
 
-
 local auraConfig = {
 	Icon = baseConfig.Icon.Aura,
 	Duration = baseConfig.Duration,
-	Normal = baseConfig.Normal, 
-	Disabled = baseConfig.Disabled, 
-	Pushed = baseConfig.Pushed, 
+	Normal = baseConfig.Normal,
+	Disabled = baseConfig.Disabled,
+	Pushed = baseConfig.Pushed,
 	Border = baseConfig.Border.Aura,
 	DebuffBorder = baseConfig.DebuffBorder,
 	EnchantBorder = baseConfig.EnchantBorder,
-	Highlight = baseConfig.Highlight, 
+	Highlight = baseConfig.Highlight,
 	Count = baseConfig.Count.Aura,
 	Cooldown = baseConfig.Cooldown,
 	ChargeCooldown = baseConfig.ChargeCooldown,
 }
-
 
 local itemConfig = {
 	Icon = baseConfig.Icon,
 	Normal = baseConfig.Normal.Item,
 	Disabled = baseConfig.Disabled,
 	Pushed = baseConfig.Pushed.Item,
-	Checked = baseConfig.Checked, 
-	Border = baseConfig.Border, 
+	Checked = baseConfig.Checked,
+	Border = baseConfig.Border,
 	IconBorder = baseConfig.IconBorder,
 	IconOverlay = baseConfig.IconOverlay,
 	UpgradeIcon = baseConfig.UpgradeIcon,
-	IconOverlay2 = (WOW_RETAIL and baseConfig.IconOverlay2) or nil, 
+	IconOverlay2 = (WOW_RETAIL and baseConfig.IconOverlay2) or nil,
 	NewItem = baseConfig.NewItem,
 	QuestBorder = baseConfig.QuestBorder,
 	SearchOverlay = baseConfig.SearchOverlay,
-	ContextOverlay = (WOW_RETAIL and baseConfig.ContextOverlay) or nil, 
+	ContextOverlay = (WOW_RETAIL and baseConfig.ContextOverlay) or nil,
 	JunkIcon = baseConfig.JunkIcon,
-	SlotHighlight = (WOW_RETAIL and baseConfig.SlotHighlight) or nil, 
+	SlotHighlight = (WOW_RETAIL and baseConfig.SlotHighlight) or nil,
 	Highlight = baseConfig.Highlight.Item,
 	Count = baseConfig.Count,
 	Cooldown = baseConfig.Cooldown.Item,
 	ChargeCooldown = baseConfig.ChargeCooldown,
 }
-
 
 local typeConfig = {
 	Default = baseConfig,
@@ -437,7 +412,6 @@ local isType = {
 	},
 }
 
-
 Core.TypeConfig = typeConfig
 
 Core.isBaseType = isBaseType
@@ -446,7 +420,6 @@ Core.isAuraType = isType.Aura
 Core.isItemType = isType.Item
 Core.isEmptyType = isEmptyType
 Core.isCustomType = isCustomType
-
 
 function Core.API:AddType(Name, List, BaseType)
 	if type(Name) ~= "string" or typeConfig[Name] then

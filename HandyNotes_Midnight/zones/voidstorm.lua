@@ -1,4 +1,6 @@
+
 local ADDON_NAME, ns = ...
+
 local L = ns.locale
 local Map = ns.Map
 
@@ -27,12 +29,10 @@ local Entrance = ns.poi.Entrance
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 2405, settings = true})
 local slr = Map({id = 2444, settings = true})
 
 local lop_b = Map({id = 2527, settings = true})
-
 
 map.nodes[29515008] = Rare({
     id = 244272,
@@ -316,7 +316,6 @@ map.nodes[24806780] = RareElite({
     pois = {Path({ns.poi.Circle({origin = 28857025, radius = 0.5})})}
 })
 
-
 map.nodes[49947936] = Treasure({
     quest = 93237,
     location = L['in_small_cave'],
@@ -457,7 +456,6 @@ map.nodes[24827001] = Treasure({
     }
 })
 
-
 map.nodes[40485863] = LoreObject({
     quest = 94395,
     rewards = {
@@ -497,7 +495,6 @@ map.nodes[50328768] = LoreObject({
         Reputation({id = 2699, gain = 250, quest = 94394})
     }
 })
-
 
 map.nodes[39686116] = Telescope({
     quest = 94551,
@@ -585,7 +582,6 @@ slr.nodes[62018352] =
 slr.nodes[61398512] =
     PT.Tailoring({quest = 89083, id = 238617, parent = map.id})
 
-
 map.nodes[51356271] = SkyridingGlyph({
     rewards = {Achievement({id = 61583, criteria = 110372})}
 })
@@ -631,7 +627,6 @@ map.nodes[49278746] = SkyridingGlyph({
     rewards = {Achievement({id = 61583, criteria = 110382})}
 })
 
-
 map.nodes[40803860] = Safari.DevouringRunt({
     pois = {POI({27807270, 33106600, 40245078, 40303720, 40803860})}
 })
@@ -642,7 +637,6 @@ map.nodes[31104390] = Safari.Blistercreepling({
     pois = {POI({26005122, 31104390, 48607830, 62806720})}
 })
 map.nodes[63307370] = Safari.RiftbladeFamiliar({})
-
 
 local maps = {
     ns.maps[2405]
@@ -670,7 +664,6 @@ local STORMARION_ASSAULT_AREA_POIS = {
 
 ns.hooks.areapoievent.Add(ns.groups.STORMARION_ASSAULT,
     STORMARION_ASSAULT_AREA_POIS)
-
 
 map.nodes[54646534] = RenownedBeast({
     label = '{npc:247096}',

@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 addonTable.Locales = CopyTable(COOLINATOR_LOCALES.enUS)
 for key, translation in pairs(COOLINATOR_LOCALES[GetLocale()]) do

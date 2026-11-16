@@ -92,7 +92,6 @@ local options = {
         end,
     },
 
-
     {
         var = 'gap',
         text = LOCALE_zhCN and '图标间隔' or '圖標間隔',
@@ -111,8 +110,8 @@ local options = {
         type = 'spin',
         var = 'scale',
         text = LOCALE_zhCN and '缩放' or '縮放',
-        range = { .2, 3, .05 }, 
-        default = function() return DefaultOf("layout.scale") / 100 end,   
+        range = { .2, 3, .05 },
+        default = function() return DefaultOf("layout.scale") / 100 end,
         getvalue = function() return LiteBuff:GetScale() / 100 end,
         callback = function(cfg, v, loading)
             if loading then return end
@@ -134,7 +133,7 @@ local options = {
                 db[b.key] = LiteBuff:IsButtonEnabled(b.key)
             end
             return db
-        end, 
+        end,
 
         callback = function(cfg, v, loading)
             if(loading) then return end
@@ -144,7 +143,7 @@ local options = {
                     LiteBuff:SetButtonEnabled(key, checked)
                 end
             end
-        end, 
+        end,
 
         options = function()
             list = list or {}

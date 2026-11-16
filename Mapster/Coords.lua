@@ -142,7 +142,7 @@ function MouseXY()
 	local left, top = WorldMapScrollChild:GetLeft(), WorldMapScrollChild:GetTop()
 	local width, height = WorldMapScrollChild:GetWidth(), WorldMapScrollChild:GetHeight()
 	local scale = WorldMapScrollChild:GetEffectiveScale()
-	if not left or not top then return end 
+	if not left or not top then return end
 
 	local x, y = GetCursorPosition()
 	local cx = (x/scale - left) / width

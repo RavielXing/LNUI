@@ -14,7 +14,7 @@ SELFAQ.clone = function(org)
             end
         end
     end
- 
+
     local res = {}
     copy(org, res)
     return res
@@ -57,7 +57,7 @@ SELFAQ.reverseId = function( id )
     if id == nil then
         return 0,0
     end
-    
+
     local order = math.floor(id/1000000)
     local rid = id%1000000
 
@@ -85,7 +85,7 @@ SELFAQ.reverseBagSlot = function( id )
 end
 
 SELFAQ.otherSlot = function(slot_id)
-    
+
     local other = 0
 
     if slot_id == 11 or slot_id == 12 then
@@ -115,7 +115,7 @@ SELFAQ.debug = function(t)
 
     if type(t) == "table" then
         for k,v in pairs(t) do
-            
+
             if type(v) == "table" then
                 print("@DEBUG: ",k)
                 SELFAQ.debug(v)

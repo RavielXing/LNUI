@@ -4,7 +4,6 @@ if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 
-
 local band = bit.band
 local bor = bit.bor
 local rshift = bit.rshift
@@ -41,12 +40,12 @@ lib.hash = function(message)
     local function preprocess(message)
         local len = #message
         local bitLen = len * 8
-        message = message .. "\128" 
+        message = message .. "\128"
 
         local zeroPad = (56 - (len + 1) % 64) % 64
         message = message .. rep("\0", zeroPad)
 
-        message = message .. char(0, 0, 0, 0) 
+        message = message .. char(0, 0, 0, 0)
 
         message = message .. char(
             band(rshift(bitLen, 24), 0xFF),

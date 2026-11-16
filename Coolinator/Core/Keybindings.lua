@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 local actionButtons = {
@@ -12,10 +12,10 @@ local actionButtons = {
   { prefix = "MULTIACTIONBAR6BUTTON", count = 12, start = 169},
 }
 local bonusActionButtons = {
-  { prefix = "ACTIONBUTTON", count = 12, start = 73}, -- Bonus bars
-  { prefix = "ACTIONBUTTON", count = 12, start = 85}, -- Bonus bars
-  { prefix = "ACTIONBUTTON", count = 12, start = 97}, -- Bonus bars
-  { prefix = "ACTIONBUTTON", count = 12, start = 109}, -- Bonus bars
+  { prefix = "ACTIONBUTTON", count = 12, start = 73},
+  { prefix = "ACTIONBUTTON", count = 12, start = 85},
+  { prefix = "ACTIONBUTTON", count = 12, start = 97},
+  { prefix = "ACTIONBUTTON", count = 12, start = 109},
   { prefix = "ACTIONBUTTON", count = 12, start = 121},
 }
 

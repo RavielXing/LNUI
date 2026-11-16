@@ -1,6 +1,5 @@
 local _, ns = ...
 
-
 ns.Class = function(name, parent, attrs)
     if type(name) ~= 'string' then error('name param must be a string') end
     if parent and not ns.IsClass(parent) then
@@ -61,7 +60,6 @@ ns.Class = function(name, parent, attrs)
 
     return Class
 end
-
 
 ns.IsClass = function(class)
     return type(class) == 'table' and class.getters and class.setters

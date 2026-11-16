@@ -3,16 +3,11 @@ local function addDoubleLine(tooltip, left_text, right_text)
     tooltip:AddDoubleLine(left_text, right_text)
 end
 
-
 local function addLine(tooltip, text)
     tooltip:AddLine(text, nil, nil, nil, true)
 end
 
-
-
-
 local VVDebug = false
-
 
 local function SafeGetName(tooltip)
     local ok, name = pcall(tooltip.GetName, tooltip)
@@ -26,7 +21,6 @@ function VVDebugPrint(tooltip, event)
         CanIMogIt:Print(SafeGetName(tooltip), event)
     end
 end
-
 
 local function printDebug(tooltip, itemLink, tooltipData)
 
@@ -195,9 +189,6 @@ local function printDebug(tooltip, itemLink, tooltipData)
     addLine(tooltip, '--------')
 end
 
-
-
-
 CanIMogIt.HookableTooltips = {
     GameTooltip = 1,
     ItemRefTooltip = 1,
@@ -260,7 +251,6 @@ local function addToTooltip(tooltip, itemLink, tooltipData)
     tooltip:Show()
 end
 
-
 local function CanIMogIt_AttachItemTooltip(tooltip, tooltipData)
     if tooltip.GetItem == nil then return end
     local link = select(2, tooltip:GetItem())
@@ -269,6 +259,5 @@ local function CanIMogIt_AttachItemTooltip(tooltip, tooltipData)
         VVDebugPrint(tooltip, "OnTooltipSetItem")
     end
 end
-
 
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, CanIMogIt_AttachItemTooltip)

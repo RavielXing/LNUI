@@ -129,7 +129,7 @@ end
 
 dialogPool = AF.CreateObjectPool(function()
     local dialog = AF.CreateBorderedFrame(AF.UIParent, nil, 200, 100)
-    dialog:Hide() 
+    dialog:Hide()
 
     AF.ShowNormalGlow(dialog, "shadow", 2)
     dialog:EnableMouse(true)
@@ -259,7 +259,7 @@ end
 
 messageDialogPool = AF.CreateObjectPool(function()
     local messageDialog = AF.CreateBorderedFrame(AF.UIParent, nil, 200, 100)
-    messageDialog:Hide() 
+    messageDialog:Hide()
 
     AF.ShowNormalGlow(messageDialog, "shadow", 2)
     messageDialog:EnableMouse(true)
@@ -411,9 +411,6 @@ local function CreateButtonHighlight(button, color1, color2)
     end)
 end
 
-
-
-
 local function CreateGlobalDialog()
     globalDialog = AF.CreateBorderedFrame(AF.UIParent, "AFGlobalDialog", 310)
     globalDialog:Hide()
@@ -474,7 +471,6 @@ local function CreateGlobalDialog()
     fadeOut:SetDuration(0.1)
     fadeOut:SetSmoothing("IN")
     fadeOut:SetOrder(1)
-
 
     local border = AF.CreateBorderedFrame(globalDialog, nil, nil, nil, "none", "accent")
     AF.SetOnePixelOutside(border, globalDialog)

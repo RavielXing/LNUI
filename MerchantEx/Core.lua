@@ -260,7 +260,7 @@ local function GetContainerItemCount(itemID)
                     local _, itemCount = GetContainerItemInfo(bag, slot)
                     slotCount = itemCount or 0
                 end
-                
+
 			    if slotItemID and slotItemID == itemID then
 				    count = count + slotCount
 			    end
@@ -272,13 +272,13 @@ end
 
 local function FindMerchatItem(targetID)
     if not targetID then return nil end
-    
+
 	for i = 1, GetMerchantNumItems() do
 		local link = GetMerchantItemLink(i)
         local name, texture, price, stackCount, numAvailable = GetMerchantItemInfo(i)
-        
+
         local itemID = link and addon:GetItemId(link)
-        
+
 		if itemID and itemID == targetID then
             if not stackCount or stackCount < 1 then
                 stackCount = 1
@@ -292,16 +292,16 @@ end
 
 local function BuyItem(id, qty)
     if not id or not qty or qty < 1 then return 0 end
-    
+
 	local needed = qty - GetContainerItemCount(id)
 	if needed < 1 then return 0 end
 
 	local idx, link, size, price, maxNum = FindMerchatItem(id)
 	if not idx then return 0 end
-    
+
     if not size or size < 1 then size = 1 end
     if not price then price = 0 end
-    
+
     if maxNum == 0 then return 0 end
     if maxNum and maxNum ~= -1 then
         needed = min(needed, maxNum)

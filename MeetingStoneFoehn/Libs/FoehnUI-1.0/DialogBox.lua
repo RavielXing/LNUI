@@ -1,6 +1,6 @@
--- 新版UI的对话框：警告、询问、输入、复制网址共用一张框。
+-- 对话框：警告、询问、输入、复制网址共用一张框。
 -- 外框是暴雪Dialog九宫格（菱形金属边），里面铺深色底；按钮、输入框都用暴雪控件。
--- 只在原生模式用；老UI还是Dialog.lua里那套StaticPopup。
+-- 暴雪件缺了时不用它，走Dialog.lua里那套StaticPopup。
 local UI = LibStub('FoehnUI-1.0')
 
 local select, type, unpack = select, type, unpack
@@ -98,7 +98,7 @@ function DialogBox:Constructor()
         self:Cancel()
     end)
     -- 这个输入框是多行模板，不接回车的话回车就是换行，备注里会存进换行符。
-    -- 输入框回车=确定（跟老UI的StaticPopup一样）；复制框里回车什么都不做。设了这个脚本以后回车不再插换行。
+    -- 输入框回车=确定（跟暴雪StaticPopup一样）；复制框里回车什么都不做。设了这个脚本以后回车不再插换行。
     edit:SetScript('OnEnterPressed', function()
         local request = self.request
         if request and request.kind == INPUT then

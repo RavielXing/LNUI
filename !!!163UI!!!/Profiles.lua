@@ -8,7 +8,6 @@ local format = format
 local wipe = wipe
 local pairs = pairs
 
-
 local function copyTable(src, dest)
 	if (type(dest) ~= "table") or (src == dest) then dest = {} end
 	if type(src) == "table" then
@@ -368,7 +367,6 @@ function P:RemoveProfile(index, ptype)
     return _origRemoveProfile(self, index, ptype)
 end
 
-
 local function _u1GetCharKey()
     return (UnitName'player' or '?') .. '-' .. (GetRealmName() or '?')
 end
@@ -408,7 +406,7 @@ function P:RestorePreSharedAddons()
 end
 
 local backup_type = 'auto'
-local backup_opts = { 
+local backup_opts = {
     u1dbaddons = true,
     u1dbconfigs = true,
 }

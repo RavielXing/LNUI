@@ -2,7 +2,7 @@
 local env = select(2, ...)
 WaypointUIAPI = WaypointUIAPI or {}
 
-do 
+do
     local MapPin = env.modules:Await("@\\MapPin")
     WaypointUIAPI.Navigation = {
         IsUserNavigationTracked   = MapPin.IsUserNavigationTracked,
@@ -23,7 +23,7 @@ do
     }
 end
 
-do 
+do
     local Setting = env.modules:Await("@\\Settings")
     WaypointUIAPI_OpenSettingsUI = Setting.OpenSettingsUI
     WaypointUIAPI.OpenSettingsUI = Setting.OpenSettingsUI

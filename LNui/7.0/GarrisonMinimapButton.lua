@@ -81,7 +81,7 @@ _G.U1_ProcessGarrisonLandingPageMMB = ProcessGarrisonLandingPageMMB
 
 local function hookUIPanel(frame, showOrHide)
     if frame and InCombatLockdown() then
-        if frame == SoulbindViewer or frame == GarrisonLandingPage then -- frame == CovenantRenownFrame not worked
+        if frame == SoulbindViewer or frame == GarrisonLandingPage then
             showOrHide(frame)
         end
     end

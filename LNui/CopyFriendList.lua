@@ -107,7 +107,6 @@ StaticPopupDialogs.U1_COPY_FRIEND_LIST_CONFIRM = {preferredIndex = 3,
 	whileDead = 1,
 }
 
-
 local function FRIENDLIST_UPDATE()
     U1DBG.friendlist[myself] = U1DBG.friendlist[myself] or {}
     local list = U1DBG.friendlist[myself]
@@ -123,7 +122,6 @@ local function FRIENDLIST_UPDATE()
         end
     end
 end
-
 
 local init = function()
     U1DBG = U1DBG or {}

@@ -1,6 +1,5 @@
 local AF = select(2, ...)
 
-
 function AF.CreateNetStatsPane(parent, anchorPoint, showBandwidth, showLatency, layout)
     anchorPoint = anchorPoint or "LEFT"
     anchorPoint = strupper(anchorPoint)

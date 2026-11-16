@@ -23,49 +23,47 @@ local Circle = ns.poi.Circle
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local NECROLORD = ns.covenants.NEC
 local NIGHTFAE = ns.covenants.FAE
 
 local map = Map({id = 1536, settings = true})
-local vos = Map({id = 1652}) 
-
+local vos = Map({id = 1652})
 
 map.nodes[52663542] = RareElite({
     id = 162727,
     quest = 58870,
     rewards = {
         Achievement({id = 14308, criteria = 48876}),
-        Transmog({item = 184290, slot = L['dagger']}), 
-        Transmog({item = 184154, slot = L['cloak']}), 
-        Toy({item = 184476}) 
+        Transmog({item = 184290, slot = L['dagger']}),
+        Transmog({item = 184154, slot = L['cloak']}),
+        Toy({item = 184476})
     }
-}) 
+})
 
 map.nodes[49012351] = Rare({
     id = 159105,
     quest = 58005,
     rewards = {
         Achievement({id = 14308, criteria = 48866}),
-        Achievement({id = 14833, criteria = 49919, covenant = NECROLORD}), 
-        Achievement({id = 14763, criteria = 49930}), 
-        Transmog({item = 184188, slot = L['1h_axe']}), 
-        Transmog({item = 184181, slot = L['1h_axe']}), 
-        Transmog({item = 184189, slot = L['1h_axe']}), 
-        Transmog({item = 184182, slot = L['1h_axe']}) 
+        Achievement({id = 14833, criteria = 49919, covenant = NECROLORD}),
+        Achievement({id = 14763, criteria = 49930}),
+        Transmog({item = 184188, slot = L['1h_axe']}),
+        Transmog({item = 184181, slot = L['1h_axe']}),
+        Transmog({item = 184189, slot = L['1h_axe']}),
+        Transmog({item = 184182, slot = L['1h_axe']})
     }
-}) 
+})
 
 map.nodes[26392633] = RareElite({
     id = 157058,
     quest = 58335,
     rewards = {
         Achievement({id = 14308, criteria = 48872}),
-        Achievement({id = 14833, criteria = 49919, covenant = NECROLORD}), 
-        Transmog({item = 184177, slot = L['1h_axe']}), 
-        Transmog({item = 184176, slot = L['warglaive']}) 
+        Achievement({id = 14833, criteria = 49919, covenant = NECROLORD}),
+        Transmog({item = 184177, slot = L['1h_axe']}),
+        Transmog({item = 184176, slot = L['warglaive']})
     }
-}) 
+})
 
 map.nodes[76835707] = Rare({
     id = 162711,
@@ -73,10 +71,10 @@ map.nodes[76835707] = Rare({
     rewards = {
         Achievement({id = 14308, criteria = 48851}),
         Achievement({id = 14833, criteria = 50558, covenant = NECROLORD}),
-        Transmog({item = 184280, slot = L['cloth']}), 
-        Pet({id = 2953, item = 181263}) 
+        Transmog({item = 184280, slot = L['cloth']}),
+        Pet({id = 2953, item = 181263})
     }
-}) 
+})
 
 map.nodes[46734550] = Rare({
     id = 162797,
@@ -84,19 +82,19 @@ map.nodes[46734550] = Rare({
     note = L['deepscar_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48852}),
-        Transmog({item = 182191, slot = L['1h_mace']}) 
+        Transmog({item = 182191, slot = L['1h_mace']})
     },
     pois = {POI({48125190, 53974548})}
-}) 
+})
 
 map.nodes[45052842] = Rare({
     id = 162669,
     quest = 58835,
     rewards = {
         Achievement({id = 14308, criteria = 48855}),
-        Transmog({item = 184178, slot = L['2h_sword']}) 
+        Transmog({item = 184178, slot = L['2h_sword']})
     }
-}) 
+})
 
 map.nodes[31603540] = Rare({
     id = 162741,
@@ -106,10 +104,10 @@ map.nodes[31603540] = Rare({
     note = L['gieger_note'],
     rewards = {
         Achievement({id = 14833, criteria = 49876, covenant = NECROLORD}),
-        Transmog({item = 184298, slot = L['offhand']}), 
-        Mount({item = 182080, id = 1411, covenant = NECROLORD}) 
+        Transmog({item = 184298, slot = L['offhand']}),
+        Mount({item = 182080, id = 1411, covenant = NECROLORD})
     }
-}) 
+})
 
 map.nodes[57795155] = Rare({
     id = 162588,
@@ -117,9 +115,9 @@ map.nodes[57795155] = Rare({
     note = L['gristlebeak_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48853}),
-        Transmog({item = 182196, slot = L['crossbow']}) 
+        Transmog({item = 182196, slot = L['crossbow']})
     }
-}) 
+})
 
 map.nodes[38794333] = Rare({
     id = 161105,
@@ -127,30 +125,30 @@ map.nodes[38794333] = Rare({
     note = L['schmitd_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48848}),
-        Achievement({id = 14751, criteria = 51474, covenant = NECROLORD}), 
-        Transmog({item = 182192, slot = L['plate']}) 
+        Achievement({id = 14751, criteria = 51474, covenant = NECROLORD}),
+        Transmog({item = 182192, slot = L['plate']})
     }
-}) 
+})
 
 map.nodes[72872891] = Rare({
     id = 174108,
     quest = 62369,
     rewards = {
         Achievement({id = 14308, criteria = 49724}),
-        Transmog({item = 181810, slot = L['cloak'], covenant = NECROLORD}) 
+        Transmog({item = 181810, slot = L['cloak'], covenant = NECROLORD})
     }
-}) 
+})
 
 map.nodes[66023532] = Rare({
     id = 162690,
     quest = 58851,
     rewards = {
         Achievement({id = 14308, criteria = 49723}),
-        Achievement({id = 14751, criteria = 51473, covenant = NECROLORD}), 
-        Transmog({item = 184179, slot = L['2h_sword']}), 
-        Mount({item = 182084, id = 1373}) 
+        Achievement({id = 14751, criteria = 51473, covenant = NECROLORD}),
+        Transmog({item = 184179, slot = L['2h_sword']}),
+        Mount({item = 182084, id = 1373})
     }
-}) 
+})
 
 map.nodes[50346328] = Rare({
     id = 161857,
@@ -158,19 +156,19 @@ map.nodes[50346328] = Rare({
     note = L['nirvaska_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48868}),
-        Transmog({item = 183700, slot = L['cloth']}), 
-        Transmog({item = 181811, slot = L['cloak'], covenant = NECROLORD}) 
+        Transmog({item = 183700, slot = L['cloth']}),
+        Transmog({item = 181811, slot = L['cloak'], covenant = NECROLORD})
     }
-}) 
+})
 
 map.nodes[53726132] = Rare({
     id = 162767,
     quest = 58875,
     rewards = {
         Achievement({id = 14308, criteria = 48849}),
-        Transmog({item = 182205, slot = L['mail']}) 
+        Transmog({item = 182205, slot = L['mail']})
     }
-}) 
+})
 
 map.nodes[53841877] = Rare({
     id = 159753,
@@ -178,10 +176,10 @@ map.nodes[53841877] = Rare({
     note = L['ravenomous_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48865}),
-        Transmog({item = 184184, slot = L['dagger']}), 
-        Pet({item = 181283, id = 2964}) 
+        Transmog({item = 184184, slot = L['dagger']}),
+        Pet({item = 181283, id = 2964})
     }
-}) 
+})
 
 map.nodes[51744439] = RareElite({
     id = 168147,
@@ -192,20 +190,20 @@ map.nodes[51744439] = RareElite({
     rewards = {
         Achievement({id = 14308, criteria = 48874}),
         Achievement({id = 14802, criteria = 48874}),
-        Mount({item = 181815, id = 1370, covenant = NECROLORD}) 
+        Mount({item = 181815, id = 1370, covenant = NECROLORD})
     }
-}) 
+})
 
 map.nodes[62107580] = RareElite({
     id = 158406,
     quest = 58006,
     rewards = {
         Achievement({id = 14308, criteria = 48857}),
-        Achievement({id = 14833, criteria = 49919, covenant = NECROLORD}), 
-        Transmog({item = 184287, slot = L['mail']}), 
-        Pet({item = 181267, id = 2957}) 
+        Achievement({id = 14833, criteria = 49919, covenant = NECROLORD}),
+        Transmog({item = 184287, slot = L['mail']}),
+        Pet({item = 181267, id = 2957})
     }
-}) 
+})
 
 map.nodes[55502361] = RareElite({
     id = 159886,
@@ -213,10 +211,10 @@ map.nodes[55502361] = RareElite({
     note = L['chelicerae_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48873}),
-        Transmog({item = 184289, slot = L['1h_sword']}), 
-        Pet({item = 181172, id = 2948}) 
+        Transmog({item = 184289, slot = L['1h_sword']}),
+        Pet({item = 181172, id = 2948})
     }
-}) 
+})
 
 map.nodes[42465345] = Rare({
     id = 162528,
@@ -224,11 +222,11 @@ map.nodes[42465345] = Rare({
     rewards = {
         Achievement({id = 14308, criteria = 48869}),
         Achievement({id = 14833, criteria = 50560, covenant = NECROLORD}),
-        Transmog({item = 184299, slot = L['leather']}), 
-        Pet({item = 181266, id = 2956}), 
-        Pet({item = 181265, id = 2955}) 
+        Transmog({item = 184299, slot = L['leather']}),
+        Pet({item = 181266, id = 2956}),
+        Pet({item = 181265, id = 2955})
     }
-}) 
+})
 
 map.nodes[44215132] = Rare({
     note = L['tahonta_note'],
@@ -236,10 +234,10 @@ map.nodes[44215132] = Rare({
     quest = 58783,
     rewards = {
         Achievement({id = 14308, criteria = 48850}),
-        Transmog({item = 182190, slot = L['leather']}), 
-        Mount({item = 182075, id = 1366, covenant = NECROLORD}) 
+        Transmog({item = 182190, slot = L['leather']}),
+        Mount({item = 182075, id = 1366, covenant = NECROLORD})
     }
-}) 
+})
 
 map.nodes[50562011] = Rare({
     id = 160059,
@@ -247,11 +245,11 @@ map.nodes[50562011] = Rare({
     note = L['taskmaster_xox_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48867}),
-        Transmog({item = 184186, slot = L['1h_axe']}), 
-        Transmog({item = 184192, slot = L['1h_axe']}), 
-        Transmog({item = 184187, slot = L['1h_axe']}) 
+        Transmog({item = 184186, slot = L['1h_axe']}),
+        Transmog({item = 184192, slot = L['1h_axe']}),
+        Transmog({item = 184187, slot = L['1h_axe']})
     }
-}) 
+})
 
 map.nodes[24184297] = Rare({
     id = 162180,
@@ -259,19 +257,19 @@ map.nodes[24184297] = Rare({
     note = L['leeda_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48870}),
-        Transmog({item = 184180, slot = L['cloth']}) 
+        Transmog({item = 184180, slot = L['cloth']})
     }
-}) 
+})
 
 map.nodes[33718016] = RareElite({
     id = 162819,
     quest = 58889,
     rewards = {
         Achievement({id = 14308, criteria = 48875}),
-        Transmog({item = 184288, slot = L['shield']}), 
-        Mount({item = 182085, id = 1372}) 
+        Transmog({item = 184288, slot = L['shield']}),
+        Mount({item = 182085, id = 1372})
     }
-}) 
+})
 
 map.nodes[28965138] = Rare({
     id = 157125,
@@ -280,13 +278,12 @@ map.nodes[28965138] = Rare({
     note = L['zargox_the_reborn_note'],
     rewards = {
         Achievement({id = 14308, criteria = 48864}),
-        Achievement({id = 14763, criteria = 49929}), 
-        Transmog({item = 184285, slot = L['plate']}), 
-        Transmog({item = 181804, slot = L['cloak'], covenant = NECROLORD}) 
+        Achievement({id = 14763, criteria = 49929}),
+        Transmog({item = 184285, slot = L['plate']}),
+        Transmog({item = 181804, slot = L['cloak'], covenant = NECROLORD})
     },
     pois = {POI({26314280})}
-}) 
-
+})
 
 local OOZE = '|T646670:0|t'
 local GOO = '|T136007:0|t'
@@ -305,50 +302,49 @@ map.nodes[57007421] = Rare({
                     id = 48858,
                     quest = 61721,
                     note = OOZE .. ' > ' .. GOO .. ' ' .. OIL
-                }, 
+                },
                 {
                     id = 48863,
                     quest = 61719,
                     note = GOO .. ' > ' .. OOZE .. ' ' .. OIL
-                }, 
+                },
                 {
                     id = 48854,
                     quest = 61718,
                     note = OIL .. ' > ' .. OOZE .. ' ' .. GOO
-                }, 
+                },
                 {
                     id = 48860,
                     quest = 61722,
                     note = '(' .. OOZE .. ' = ' .. GOO .. ') > ' .. OIL
-                }, 
+                },
                 {
                     id = 48862,
                     quest = 61723,
                     note = '(' .. OOZE .. ' = ' .. OIL .. ') > ' .. GOO
-                }, 
+                },
                 {
                     id = 48861,
                     quest = 61720,
                     note = '(' .. GOO .. ' = ' .. OIL .. ') > ' .. OOZE
-                }, 
+                },
                 {
                     id = 48859,
                     quest = 61724,
                     note = OOZE .. ' = ' .. GOO .. ' = ' .. OIL
-                } 
+                }
             }
-        }), Transmog({item = 184302, slot = L['mail'], note = '{npc:157308}'}), 
-        Transmog({item = 184175, slot = L['wand'], note = '{npc:157311}'}), 
-        Transmog({item = 184301, slot = L['leather'], note = '{npc:157309}'}), 
-        Transmog({item = 184300, slot = L['cloak'], note = '{npc:157312}'}), 
-        Transmog({item = 184156, slot = L['cloak'], note = '{npc:157312}'}), 
+        }), Transmog({item = 184302, slot = L['mail'], note = '{npc:157308}'}),
+        Transmog({item = 184175, slot = L['wand'], note = '{npc:157311}'}),
+        Transmog({item = 184301, slot = L['leather'], note = '{npc:157309}'}),
+        Transmog({item = 184300, slot = L['cloak'], note = '{npc:157312}'}),
+        Transmog({item = 184156, slot = L['cloak'], note = '{npc:157312}'}),
         ns.reward.Spacer(),
-        Pet({item = 181270, id = 2960, note = '{npc:157312}'}), 
-        Toy({item = 183903}), 
-        Mount({item = 182079, id = 1410, note = '{npc:157309}'}) 
+        Pet({item = 181270, id = 2960, note = '{npc:157312}'}),
+        Toy({item = 183903}),
+        Mount({item = 182079, id = 1410, note = '{npc:157309}'})
     }
 })
-
 
 map.nodes[50354728] = RareElite({
     id = 162853,
@@ -359,18 +355,17 @@ map.nodes[50354728] = RareElite({
         Achievement({
             id = 14802,
             criteria = {
-                50397, 
-                50398, 
-                50399, 
-                50400, 
-                50402, 
-                50403, 
-                48874 
+                50397,
+                50398,
+                50399,
+                50400,
+                50402,
+                50403,
+                48874
             }
-        }), Mount({item = 184062, id = 1437}) 
+        }), Mount({item = 184062, id = 1437})
     }
 })
-
 
 map.nodes[44083989] = Treasure({
     quest = 60368,
@@ -380,28 +375,27 @@ map.nodes[44083989] = Treasure({
     rewards = {
         Achievement({id = 14833, criteria = 49917, covenant = NECROLORD}),
         Achievement({id = 14833, criteria = 49922, covenant = NECROLORD}),
-        Transmog({item = 183619, slot = L['2h_axe']}), 
-        Transmog({item = 181800, slot = L['cloak'], covenant = NECROLORD}), 
-        Toy({item = 184318}) 
+        Transmog({item = 183619, slot = L['2h_axe']}),
+        Transmog({item = 181800, slot = L['cloak'], covenant = NECROLORD}),
+        Toy({item = 184318})
     }
-}) 
-
+})
 
 map.nodes[54011234] = Treasure({
     label = L['cache_of_eyes'],
     note = L['cache_of_eyes_note'],
     rewards = {
-        Pet({item = 181171, id = 2947}) 
+        Pet({item = 181171, id = 2947})
     },
     IsCompleted = function(self) return self:IsCollected() end
-}) 
+})
 
 map.nodes[48301630] = Treasure({
     quest = 59244,
     rewards = {
-        Achievement({id = 14312, criteria = 50070}), Item({item = 183696}) 
+        Achievement({id = 14312, criteria = 50070}), Item({item = 183696})
     }
-}) 
+})
 
 Map({id = 1649}).nodes[34565549] = Treasure({
     quest = 58710,
@@ -409,29 +403,29 @@ Map({id = 1649}).nodes[34565549] = Treasure({
     parent = map.id,
     rewards = {Achievement({id = 14312, criteria = 50069})},
     pois = {
-        POI({25815353}) 
+        POI({25815353})
     }
-}) 
+})
 
 map.nodes[41511953] = Treasure({
-    quest = 62602, 
+    quest = 62602,
     label = L['giant_cache_of_epic_treasure'],
     note = L['spinebug_note'],
     rewards = {
-        Pet({id = 3047}) 
+        Pet({id = 3047})
     }
-}) 
+})
 
 map.nodes[72895365] = Treasure({
     quest = 61484,
     note = L['glutharns_note'],
     rewards = {Achievement({id = 14312, criteria = 50072})}
-}) 
+})
 
 map.nodes[30792874] = Treasure({
     quest = 60730,
     rewards = {Achievement({id = 14312, criteria = 50065})}
-}) 
+})
 
 map.nodes[32742127] = Treasure({
     quest = 60587,
@@ -439,45 +433,45 @@ map.nodes[32742127] = Treasure({
     rewards = {
         Achievement({id = 14312, criteria = 50064}), Item({item = 180085})
     }
-}) 
+})
 
 map.nodes[62405997] = Treasure({
     quest = 60311,
     note = L['misplaced_supplies'],
     rewards = {Achievement({id = 14312, criteria = 50071})},
     pois = {
-        POI({61925851}) 
+        POI({61925851})
     }
-}) 
+})
 
 map.nodes[42382333] = Treasure({
     quest = 61470,
     note = L['necro_tome_note'],
     rewards = {
-        Achievement({id = 14312, criteria = 50068}), Toy({item = 182732}) 
+        Achievement({id = 14312, criteria = 50068}), Toy({item = 182732})
     },
     pois = {
-        POI({40693305}) 
+        POI({40693305})
     }
-}) 
+})
 
 map.nodes[47236216] = Treasure({
     quest = 59358,
     rewards = {
         Achievement({id = 14312, criteria = 50063}),
-        Transmog({item = 180749, slot = L['shield']}) 
+        Transmog({item = 180749, slot = L['shield']})
     }
-}) 
+})
 
 map.nodes[57667581] = Treasure({
     quest = 61474,
     note = L['plaguefallen_chest_note'],
     rewards = {
         Achievement({id = 14312, criteria = 50074}),
-        Pet({item = 183515, id = 3045}) 
+        Pet({item = 183515, id = 3045})
     },
     pois = {POI({62487656})}
-}) 
+})
 
 map.nodes[64672475] = Treasure({
     quest = 61514,
@@ -485,9 +479,9 @@ map.nodes[64672475] = Treasure({
     note = L['ritualists_cache_note'],
     rewards = {
         Achievement({id = 14312, criteria = 50075}),
-        Item({item = 183517, quest = 62372}) 
+        Item({item = 183517, quest = 62372})
     }
-}) 
+})
 
 map.nodes[31737004] = Treasure({
     quest = 61491,
@@ -495,19 +489,19 @@ map.nodes[31737004] = Treasure({
     note = L['runespeakers_trove_note'],
     rewards = {
         Achievement({id = 14312, criteria = 50073}),
-        Transmog({item = 183516, slot = L['cloth']}) 
+        Transmog({item = 183516, slot = L['cloth']})
     },
     pois = {POI({37867013})}
-}) 
+})
 
 local STOLEN_JAR = Treasure({
     quest = 61451,
     note = L['stolen_jar_note'],
     rewards = {
         Achievement({id = 14312, criteria = 50067}),
-        Item({item = 182618, quest = 62085}) 
+        Item({item = 182618, quest = 62085})
     }
-}) 
+})
 
 map.nodes[66135027] = STOLEN_JAR
 map.nodes[66145045] = STOLEN_JAR
@@ -518,164 +512,161 @@ map.nodes[55893897] = Treasure({
     label = '{npc:165037}',
     note = L['strange_growth_note'],
     rewards = {
-        Pet({item = 182606, id = 3013}) 
+        Pet({item = 182606, id = 3013})
     }
-}) 
+})
 
 map.nodes[59867906] = Treasure({
     quest = 61444,
     note = L['vat_of_slime_note'],
     rewards = {
-        Achievement({id = 14312, criteria = 50066}), Toy({item = 181825}) 
+        Achievement({id = 14312, criteria = 50066}), Toy({item = 181825})
     }
-}) 
+})
 
 map.nodes[51444848] = Treasure({
-    quest = {61127, 61128}, 
+    quest = {61127, 61128},
     questCount = true,
     note = L['oonar_sorrowbane_note'],
     rewards = {
         Achievement({id = 14626, criteria = 0}),
-        Pet({item = 181164, id = 2944}), 
-        Transmog({item = 180273, slot = L['2h_sword']}) 
+        Pet({item = 181164, id = 2944}),
+        Transmog({item = 180273, slot = L['2h_sword']})
     },
     pois = {
         POI({
-            37114699, 
-            53134131, 
-            53634792, 
-            76445672 
+            37114699,
+            53134131,
+            53634792,
+            76445672
         })
     }
-}) 
-
+})
 
 map.nodes[61907879] = PetBattle({
     id = 175784,
     rewards = {Achievement({id = 14881, criteria = 51054})}
-}) 
+})
 
 map.nodes[26482675] = PetBattle({
     id = 175786,
     rewards = {Achievement({id = 14881, criteria = 51056})}
-}) 
+})
 
 map.nodes[34005526] = PetBattle({
     id = 173263,
     note = L['rotgut_note'],
     rewards = {
         Achievement({id = 14625, criteria = 49412}), ns.reward.Spacer(),
-        Achievement({id = 14868, criteria = 4, oneline = true}), 
-        Achievement({id = 14869, criteria = 4, oneline = true}), 
-        Achievement({id = 14870, criteria = 4, oneline = true}), 
-        Achievement({id = 14871, criteria = 4, oneline = true}), 
-        Achievement({id = 14872, criteria = 4, oneline = true}), 
-        Achievement({id = 14873, criteria = 4, oneline = true}), 
-        Achievement({id = 14874, criteria = 4, oneline = true}), 
-        Achievement({id = 14875, criteria = 4, oneline = true}), 
-        Achievement({id = 14876, criteria = 4, oneline = true}), 
-        Achievement({id = 14877, criteria = 4, oneline = true}) 
+        Achievement({id = 14868, criteria = 4, oneline = true}),
+        Achievement({id = 14869, criteria = 4, oneline = true}),
+        Achievement({id = 14870, criteria = 4, oneline = true}),
+        Achievement({id = 14871, criteria = 4, oneline = true}),
+        Achievement({id = 14872, criteria = 4, oneline = true}),
+        Achievement({id = 14873, criteria = 4, oneline = true}),
+        Achievement({id = 14874, criteria = 4, oneline = true}),
+        Achievement({id = 14875, criteria = 4, oneline = true}),
+        Achievement({id = 14876, criteria = 4, oneline = true}),
+        Achievement({id = 14877, criteria = 4, oneline = true})
     }
-}) 
+})
 
 map.nodes[46865000] = PetBattle({
     id = 173257,
     note = L['maximillian_note'],
     rewards = {
         Achievement({id = 14625, criteria = 49413}), ns.reward.Spacer(),
-        Achievement({id = 14868, criteria = 6, oneline = true}), 
-        Achievement({id = 14869, criteria = 6, oneline = true}), 
-        Achievement({id = 14870, criteria = 6, oneline = true}), 
-        Achievement({id = 14871, criteria = 6, oneline = true}), 
-        Achievement({id = 14872, criteria = 6, oneline = true}), 
-        Achievement({id = 14873, criteria = 6, oneline = true}), 
-        Achievement({id = 14874, criteria = 6, oneline = true}), 
-        Achievement({id = 14875, criteria = 6, oneline = true}), 
-        Achievement({id = 14876, criteria = 6, oneline = true}), 
-        Achievement({id = 14877, criteria = 6, oneline = true}) 
+        Achievement({id = 14868, criteria = 6, oneline = true}),
+        Achievement({id = 14869, criteria = 6, oneline = true}),
+        Achievement({id = 14870, criteria = 6, oneline = true}),
+        Achievement({id = 14871, criteria = 6, oneline = true}),
+        Achievement({id = 14872, criteria = 6, oneline = true}),
+        Achievement({id = 14873, criteria = 6, oneline = true}),
+        Achievement({id = 14874, criteria = 6, oneline = true}),
+        Achievement({id = 14875, criteria = 6, oneline = true}),
+        Achievement({id = 14876, criteria = 6, oneline = true}),
+        Achievement({id = 14877, criteria = 6, oneline = true})
     }
-}) 
+})
 
 map.nodes[54062806] = PetBattle({
     id = 173274,
     rewards = {Achievement({id = 14625, criteria = 49410})}
-}) 
+})
 
 map.nodes[63234687] = PetBattle({
     id = 173267,
     note = L['dundley_note'],
     rewards = {
         Achievement({id = 14625, criteria = 49411}), ns.reward.Spacer(),
-        Achievement({id = 14868, criteria = 5, oneline = true}), 
-        Achievement({id = 14869, criteria = 5, oneline = true}), 
-        Achievement({id = 14870, criteria = 5, oneline = true}), 
-        Achievement({id = 14871, criteria = 5, oneline = true}), 
-        Achievement({id = 14872, criteria = 5, oneline = true}), 
-        Achievement({id = 14873, criteria = 5, oneline = true}), 
-        Achievement({id = 14874, criteria = 5, oneline = true}), 
-        Achievement({id = 14875, criteria = 5, oneline = true}), 
-        Achievement({id = 14876, criteria = 5, oneline = true}), 
-        Achievement({id = 14877, criteria = 5, oneline = true}) 
+        Achievement({id = 14868, criteria = 5, oneline = true}),
+        Achievement({id = 14869, criteria = 5, oneline = true}),
+        Achievement({id = 14870, criteria = 5, oneline = true}),
+        Achievement({id = 14871, criteria = 5, oneline = true}),
+        Achievement({id = 14872, criteria = 5, oneline = true}),
+        Achievement({id = 14873, criteria = 5, oneline = true}),
+        Achievement({id = 14874, criteria = 5, oneline = true}),
+        Achievement({id = 14875, criteria = 5, oneline = true}),
+        Achievement({id = 14876, criteria = 5, oneline = true}),
+        Achievement({id = 14877, criteria = 5, oneline = true})
     }
-}) 
-
+})
 
 local Kitten = Class('Kitten', Collectible, {
     sublabel = L['pet_cat'],
-    icon = 3732497, 
+    icon = 3732497,
     group = ns.groups.SLIME_CAT
 })
 
 map.nodes[65225065] = Kitten({
     id = 174224,
     rewards = {Achievement({id = 14634, criteria = 49428})}
-}) 
+})
 
 map.nodes[51002750] = Kitten({
     id = 174230,
     rewards = {Achievement({id = 14634, criteria = 49430})},
     note = L['lime']
-}) 
+})
 
 map.nodes[49461761] = Kitten({
     id = 174234,
     rewards = {Achievement({id = 14634, criteria = 49431})}
-}) 
+})
 
 map.nodes[34305310] = Kitten({
     id = 174237,
     rewards = {Achievement({id = 14634, criteria = 49433})}
-}) 
+})
 
 map.nodes[47533375] = Kitten({
     id = 174236,
     rewards = {Achievement({id = 14634, criteria = 49432})},
     note = L['moldstopheles']
-}) 
+})
 
 map.nodes[64802240] = Kitten({
     id = 174226,
     rewards = {Achievement({id = 14634, criteria = 49429})}
-}) 
+})
 
 map.nodes[50246027] = Kitten({
     id = 174223,
     rewards = {Achievement({id = 14634, criteria = 49427})},
     note = L['pus_in_boots']
-}) 
+})
 
 map.nodes[32005700] = Kitten({
     id = 174221,
     rewards = {Achievement({id = 14634, criteria = 49426})}
-}) 
+})
 
 Map({id = 1697, secret = true}).nodes[45203680] = Kitten({
     id = 174195,
     parent = map.id,
     rewards = {Achievement({id = 14634, criteria = 49425})},
     note = L['hairball']
-}) 
-
+})
 
 map.nodes[28805160] = Collectible({
     label = L['ashen_ink_label'],
@@ -685,11 +676,11 @@ map.nodes[28805160] = Collectible({
     requires = ns.requirement.Item(175841),
     group = ns.groups.CRYPT_COUTURE,
     rewards = {
-        Item({item = 183690, quest = 62404}), 
+        Item({item = 183690, quest = 62404}),
         Achievement({id = 14763, criteria = 49929})
     },
     pois = {POI({26314280})}
-}) 
+})
 
 map.nodes[49602360] = Collectible({
     label = L['jagged_bonesaw_label'],
@@ -698,34 +689,34 @@ map.nodes[49602360] = Collectible({
     note = L['jagged_bonesaw_note'],
     group = ns.groups.CRYPT_COUTURE,
     rewards = {
-        Item({item = 183692, quest = 62408}), 
+        Item({item = 183692, quest = 62408}),
         Achievement({id = 14763, criteria = 49930})
     }
-}) 
+})
 
 map.nodes[70402780] = Collectible({
     label = L['discarded_grimoire_label'],
     icon = 133737,
-    quest = 62297, 
+    quest = 62297,
     note = L['discarded_grimoire_note'],
     group = ns.groups.CRYPT_COUTURE,
     rewards = {
-        Item({item = 183394, quest = 62266}), 
+        Item({item = 183394, quest = 62266}),
         Achievement({id = 14763, criteria = 49931})
     }
-}) 
+})
 
 local sorcerersBlade = Collectible({
     label = L['sorcerers_blade_label'],
     icon = 463557,
-    quest = 62306, 
+    quest = 62306,
     note = L['sorcerers_blade_note'],
     group = ns.groups.CRYPT_COUTURE,
     rewards = {
-        Item({item = 183397, quest = 62306}), 
+        Item({item = 183397, quest = 62306}),
         Achievement({id = 14763, criteria = 49932})
     }
-}) 
+})
 
 map.nodes[70962857] = sorcerersBlade
 vos.nodes[46623172] = sorcerersBlade
@@ -737,26 +728,26 @@ map.nodes[64007000] = Collectible({
     note = L['mucosal_pigment_note'],
     group = ns.groups.CRYPT_COUTURE,
     rewards = {
-        Item({item = 183691, quest = 62405}), 
+        Item({item = 183691, quest = 62405}),
         Achievement({id = 14763, criteria = 49933})
     },
     pois = {
         Path({
-            Circle({origin = 64007000, radius = 5}) 
+            Circle({origin = 64007000, radius = 5})
         }), Path({
-            Circle({origin = 52663542, radius = 2}) 
+            Circle({origin = 52663542, radius = 2})
         })
     }
-}) 
+})
 
 map.nodes[71603280] = Collectible({
     label = L['amethystine_dye_label'],
     icon = 1385242,
-    quest = 62320, 
+    quest = 62320,
     note = L['amethystine_dye_note'],
     group = ns.groups.CRYPT_COUTURE,
     rewards = {
-        Item({item = 183401, quest = 62319}), 
+        Item({item = 183401, quest = 62319}),
         Achievement({id = 14763, criteria = 49934})
     },
     pois = {
@@ -765,20 +756,19 @@ map.nodes[71603280] = Collectible({
             68032986, 70183124, 71623558
         })
     }
-}) 
+})
 
 map.nodes[67803060] = Collectible({
     label = L['ritualists_mantle_label'],
     icon = 3087539,
-    quest = 62308, 
+    quest = 62308,
     note = L['ritualists_mantle_note'],
     group = ns.groups.CRYPT_COUTURE,
     rewards = {
-        Item({item = 183399, quest = 62311}), 
+        Item({item = 183399, quest = 62311}),
         Achievement({id = 14763, criteria = 49935})
     }
-}) 
-
+})
 
 map.nodes[49006010] = Squirrel({
     id = 167353,
@@ -794,7 +784,7 @@ map.nodes[49006010] = Squirrel({
             66003520, 68002860, 68802280, 69203060, 69402540, 69402660
         })
     }
-}) 
+})
 
 map.nodes[48506050] = Squirrel({
     id = 167354,
@@ -812,7 +802,7 @@ map.nodes[48506050] = Squirrel({
             55805460, 56003680, 64803480
         })
     }
-}) 
+})
 
 map.nodes[57806650] = Squirrel({
     id = 174650,
@@ -830,18 +820,16 @@ map.nodes[57806650] = Squirrel({
             69805040, 70804780, 71404980, 72805320
         })
     }
-}) 
-
+})
 
 map.nodes[45006500] = Soulshape({
     id = 182105,
     icon = 2399239,
     note = L['soulshape_saurid_note'],
     rewards = {
-        Item({item = 187878, quest = 64995, covenant = NIGHTFAE}) 
+        Item({item = 187878, quest = 64995, covenant = NIGHTFAE})
     }
-}) 
-
+})
 
 map.nodes[32406860] = Safari.AnimatedCruor({
     pois = {
@@ -865,7 +853,7 @@ map.nodes[32406860] = Safari.AnimatedCruor({
             58404140, 58404160
         })
     }
-}) 
+})
 
 map.nodes[61603260] = Safari.BleakSkitterer({
     pois = {
@@ -877,7 +865,7 @@ map.nodes[61603260] = Safari.BleakSkitterer({
             69002560, 72203620, 73403060
         })
     }
-}) 
+})
 
 map.nodes[30802760] = Safari.Clutch({
     pois = {
@@ -886,7 +874,7 @@ map.nodes[30802760] = Safari.Clutch({
             31802840, 31802860
         })
     }
-}) 
+})
 
 map.nodes[52606040] = Safari.Crawbat({
     pois = {
@@ -918,7 +906,7 @@ map.nodes[52606040] = Safari.Crawbat({
             58603940, 58603980
         })
     }
-}) 
+})
 
 map.nodes[63404740] = Safari.NecroraySpawnling({
     pois = {
@@ -943,7 +931,7 @@ map.nodes[63404740] = Safari.NecroraySpawnling({
             76004760, 76005260, 76204620, 76205240, 76404540, 76604540
         })
     }
-}) 
+})
 
 map.nodes[45205200] = Safari.PulsatingMaggot({
     pois = {
@@ -973,4 +961,4 @@ map.nodes[45205200] = Safari.PulsatingMaggot({
             57005300, 57205200, 57603520, 57604300, 58404580, 59004680
         })
     }
-}) 
+})

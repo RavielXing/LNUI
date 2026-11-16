@@ -1,5 +1,4 @@
 
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin = {}
@@ -7,8 +6,8 @@ BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin = {}
 function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:OnLoad()
   self.bankType = Enum.BankType.Character
 
-  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
-  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
+  addonTable.Utilities.AddBagSortManager(self)
+  addonTable.Utilities.AddBagTransferManager(self)
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -89,6 +88,8 @@ function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:OnLoad()
   end)
 
   self.ToggleAllCharacters:SetPoint("TOPLEFT", self, addonTable.Constants.ButtonFrameOffset, -1 + addonTable.Constants.ButtonFrameOffsetTop)
+
+  addonTable.Gamepad.LinkButtons(self.ToggleBagSlotsButton, "Right", self:GetParent().CustomiseButton)
 
   addonTable.Skins.AddFrame("Button", self.DepositReagentsButton)
 end
@@ -198,7 +199,6 @@ function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:RemoveSearc
   end)
 end
 
--- Used to ensure translated button text doesn't cause buttons to overlap
 function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:GetButtonsWidth(sideSpacing)
   return addonTable.Constants.ButtonFrameOffset + sideSpacing - 2
 end
@@ -278,6 +278,9 @@ function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:ShowTab(cha
 
   self.BagSlots:SetPoint("BOTTOMLEFT", self, "TOPLEFT", addonTable.Constants.ButtonFrameOffset, 0)
   self.BagSlots:Update(character, isLive)
+
+  addonTable.Gamepad.LinkButtons(self.ToggleAllCharacters, "Down", self:GetParent().SearchWidget.SearchBox)
+  addonTable.Gamepad.LinkButtons(self.ToggleBagSlotsButton, "Down", self:GetParent().SearchWidget.SearchBox)
 
   if self.BankMissingHint:IsShown() then
     for _, layout in ipairs(self.Container.Layouts) do

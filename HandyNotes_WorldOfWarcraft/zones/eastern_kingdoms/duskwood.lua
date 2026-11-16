@@ -11,18 +11,16 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 47, settings = true})
-
 
 local Lupos = Class('lupos', Rare, {
     id = 521,
     fgroup = 'lupos',
     rewards = {
-        Transmog({item = 3018, type = L['cloak']}), 
-        Transmog({item = 3227, type = L['staff']}) 
+        Transmog({item = 3018, type = L['cloak']}),
+        Transmog({item = 3227, type = L['staff']})
     }
-}) 
+})
 
 map.nodes[66202080] = Lupos()
 map.nodes[59592049] = Lupos()
@@ -30,23 +28,23 @@ map.nodes[71602300] = Lupos()
 
 map.nodes[07923371] = Rare({
     id = 45811,
-    rewards = {Transmog({item = 920, type = L['1h_mace']})} 
-}) 
+    rewards = {Transmog({item = 920, type = L['1h_mace']})}
+})
 
 map.nodes[86334757] = Rare({
     id = 574,
     location = L['in_small_cave'],
     rewards = {
-        Transmog({item = 4449, type = L['dagger']}), 
-        Transmog({item = 4448, type = L['mail']}) 
+        Transmog({item = 4449, type = L['dagger']}),
+        Transmog({item = 4448, type = L['mail']})
     }
-}) 
+})
 
 map.nodes[20904406] = Rare({
     id = 771,
     rewards = {
-        Transmog({item = 4464, type = L['mail']}), 
-        Transmog({item = 4465, type = L['mail']}) 
+        Transmog({item = 4464, type = L['mail']}),
+        Transmog({item = 4465, type = L['mail']})
     },
     pois = {
         ns.poi.Path({
@@ -56,13 +54,13 @@ map.nodes[20904406] = Rare({
             22633663, 22543820, 22173961, 21714105, 20954223, 20014332, 19214417
         })
     }
-}) 
+})
 
 map.nodes[60724050] = Rare({
     id = 507,
     rewards = {
-        Transmog({item = 4474, type = L['bow']}), 
-        Transmog({item = 6204, type = L['leather']}) 
+        Transmog({item = 4474, type = L['bow']}),
+        Transmog({item = 6204, type = L['leather']})
     },
     pois = {
         ns.poi.Path({
@@ -70,15 +68,15 @@ map.nodes[60724050] = Rare({
             61183379, 61623527, 61593664, 61403810, 60914024
         }), POI({63805160, 57903020})
     }
-}) 
+})
 
 local Lord_Malathrom = Class('lord_malathrom', Rare, {
     id = 503,
     location = L['in_crypt'],
     fgroup = 'malathrom',
-    rewards = {Transmog({item = 4462, type = L['cloak']})}, 
+    rewards = {Transmog({item = 4462, type = L['cloak']})},
     pois = {POI({23573520})}
-}) 
+})
 
 map.nodes[24203440] = Lord_Malathrom()
 map.nodes[20402700] = Lord_Malathrom()
@@ -87,31 +85,30 @@ map.nodes[74207800] = Rare({
     id = 534,
     location = L['in_small_cave'],
     rewards = {
-        Transmog({item = 4477, type = L['shield']}), 
-        Transmog({item = 4476, type = L['cloth']}) 
+        Transmog({item = 4477, type = L['shield']}),
+        Transmog({item = 4476, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[46304000] = ns.node.AnniversaryRare({
     id = 121913,
     quest = 47463,
     rewards = {
-        Transmog({item = 150416, type = L['cloth']}), 
-        Transmog({item = 150405, type = L['leather']}), 
-        Transmog({item = 150415, type = L['leather']}), 
-        Transmog({item = 150406, type = L['mail']}), 
-        Transmog({item = 150410, type = L['plate']}), 
+        Transmog({item = 150416, type = L['cloth']}),
+        Transmog({item = 150405, type = L['leather']}),
+        Transmog({item = 150415, type = L['leather']}),
+        Transmog({item = 150406, type = L['mail']}),
+        Transmog({item = 150410, type = L['plate']}),
         Spacer(), Section(L['shared_drops']), Spacer(),
-        Transmog({item = 150429, type = L['dagger']}), 
-        Transmog({item = 150412, type = L['1h_mace']}), 
-        Transmog({item = 150393, type = L['1h_sword']}), 
-        Transmog({item = 150403, type = L['crossbow']}), 
-        Transmog({item = 150408, type = L['staff']}), 
-        Transmog({item = 150411, type = L['cloak']}), 
-        Transmog({item = 150383, type = L['staff']}) 
+        Transmog({item = 150429, type = L['dagger']}),
+        Transmog({item = 150412, type = L['1h_mace']}),
+        Transmog({item = 150393, type = L['1h_sword']}),
+        Transmog({item = 150403, type = L['crossbow']}),
+        Transmog({item = 150408, type = L['staff']}),
+        Transmog({item = 150411, type = L['cloak']}),
+        Transmog({item = 150383, type = L['staff']})
     }
-}) 
-
+})
 
 map.nodes[21805340] = Safari.BlackRat({
     pois = {
@@ -121,7 +118,7 @@ map.nodes[21805340] = Safari.BlackRat({
             50606660, 68205120, 75205640, 78803380
         })
     }
-}) 
+})
 
 map.nodes[76205380] = Safari.Chicken({
     pois = {
@@ -130,7 +127,7 @@ map.nodes[76205380] = Safari.Chicken({
             77005520, 77804440, 78004820, 79804640, 79804660
         })
     }
-}) 
+})
 
 map.nodes[32205280] = Safari.DuskSpiderling({
     pois = {
@@ -158,7 +155,7 @@ map.nodes[32205280] = Safari.DuskSpiderling({
             65602660, 66602200, 68002340, 68002360
         })
     }
-}) 
+})
 
 map.nodes[59806080] = Safari.Mouse({
     pois = {
@@ -167,7 +164,7 @@ map.nodes[59806080] = Safari.Mouse({
             59806080, 74402480, 80405140, 81405060, 87203740
         })
     }
-}) 
+})
 
 map.nodes[50806060] = Safari.RatSnake({
     pois = {
@@ -199,7 +196,7 @@ map.nodes[50806060] = Safari.RatSnake({
             82604260, 84203580, 85603100, 87403720, 87603740, 90403060
         })
     }
-}) 
+})
 
 map.nodes[21004560] = Safari.Roach({
     pois = {
@@ -208,7 +205,7 @@ map.nodes[21004560] = Safari.Roach({
             38807340, 56202320, 64007420, 84203600
         })
     }
-}) 
+})
 
 map.nodes[65203500] = Safari.Skunk({
     pois = {
@@ -237,7 +234,7 @@ map.nodes[65203500] = Safari.Skunk({
             83401800, 83601820, 83601880
         })
     }
-}) 
+})
 
 map.nodes[15002280] = Safari.SmallFrog({
     pois = {
@@ -254,7 +251,7 @@ map.nodes[15002280] = Safari.SmallFrog({
             76201660, 79201620, 79601640
         })
     }
-}) 
+})
 
 map.nodes[44804100] = Safari.Squirrel({
     pois = {
@@ -263,7 +260,7 @@ map.nodes[44804100] = Safari.Squirrel({
             48404060, 62601660, 83001640
         })
     }
-}) 
+})
 
 map.nodes[32604940] = Safari.WidowSpiderling({
     pois = {
@@ -285,4 +282,4 @@ map.nodes[32604940] = Safari.WidowSpiderling({
             65403880, 65404300, 65604300, 65802500, 66002400, 67402260, 67602300
         })
     }
-}) 
+})

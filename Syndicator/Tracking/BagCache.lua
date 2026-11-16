@@ -44,7 +44,6 @@ local function GetInfo(slotInfo)
   }
 end
 
-
 function SyndicatorBagCacheMixin:OnLoad()
   FrameUtil.RegisterFrameForEvents(self, {
     "BAG_UPDATE",
@@ -431,7 +430,6 @@ function SyndicatorBagCacheMixin:OnUpdate()
       DoSlot(bagID, slotID, bagData)
     end
   end
-
 
   if not addonTable.Constants.CharacterBankTabsActive then
     local bank = SYNDICATOR_DATA.Characters[self.currentCharacter].bank

@@ -2,7 +2,7 @@ local DataVersion = 9004
 local AGSMW = LibStub:NewLibrary("AceGUISharedMediaWidgets-1.0", DataVersion)
 
 if not AGSMW then
-  return	
+  return
 end
 
 local AceGUI = LibStub("AceGUI-3.0")
@@ -231,7 +231,7 @@ do
 
 			frame.AddFrame = AddFrame
 			frame.ClearFrames = ClearFrames
-			frame.contentRepo = {} 
+			frame.contentRepo = {}
 
 			local slider = CreateFrame("Slider", nil, scrollframe, BackdropTemplateMixin and "BackdropTemplate")
 				slider:SetOrientation("VERTICAL")

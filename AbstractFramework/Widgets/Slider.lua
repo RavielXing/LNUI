@@ -1,6 +1,5 @@
 local AF = select(2, ...)
 
-
 local AF_SliderMixin = {}
 
 function AF_SliderMixin:GetValue()
@@ -71,9 +70,9 @@ function AF_SliderMixin:OnMouseWheel(delta)
     self.value = self.value or self.low
 
     local value
-    if delta == 1 then 
+    if delta == 1 then
         value = self.value + self.step
-    elseif delta == -1 then 
+    elseif delta == -1 then
         value = self.value - self.step
     end
     value = AF.Clamp(value, self.low, self.high)
@@ -112,7 +111,6 @@ local function Slider_OnLeave(self)
     self.thumb:SetColor(AF.GetColorTable(self.accentColor, 0.7))
     self.highlight:Hide()
 end
-
 
 local function Slider_OnDisable(self)
     self.label:SetColor("disabled")
@@ -156,7 +154,7 @@ local function Slider_EB_OnEnterPressed(self)
         end
 
         slider.value = value
-        slider:_SetValue(value) 
+        slider:_SetValue(value)
         eb:SetText(value * (slider.isPercentage and 100 or 1))
     else
         eb:SetText(slider.value * (slider.isPercentage and 100 or 1))
@@ -182,7 +180,7 @@ local function Slider_OnValueChanged(self, value, userChanged)
     value = AF.RoundToNearestMultiple(value, self.step)
     if self.value == value then return end
 
-    if userChanged then 
+    if userChanged then
         self.value = value
         if self.eb then
             self.eb:SetText(value * (self.isPercentage and 100 or 1))
@@ -339,7 +337,7 @@ local function VerticalSlider_OnValueChanged(self, value, userChanged)
     value = AF.RoundToNearestMultiple(self.high - value + self.low, self.step)
     if self.value == value then return end
 
-    if userChanged then 
+    if userChanged then
         self.value = value
         if self.onValueChanged then
             self.onValueChanged(value)

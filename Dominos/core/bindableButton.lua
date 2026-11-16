@@ -1,7 +1,7 @@
+
 local AddonName, Addon = ...
 local KeyBound = LibStub('LibKeyBound-1.0')
 local COMMAND_TEMPLATE = 'CLICK %s:HOTKEY'
-
 
 local function getButtonBindingAction(button)
     return button:GetAttribute("commandName")

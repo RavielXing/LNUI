@@ -64,8 +64,8 @@ local function ImagePane_Load(loader)
     if success and pane.mode == "flipbook" then
         rawW = AF.Round(rawW / pane.columns)
         rawH = AF.Round(rawH / pane.rows)
-        pane.animation.flipbook:SetFlipBookFrameWidth(rawW) 
-        pane.animation.flipbook:SetFlipBookFrameHeight(rawH) 
+        pane.animation.flipbook:SetFlipBookFrameWidth(rawW)
+        pane.animation.flipbook:SetFlipBookFrameHeight(rawH)
     end
 
     local convertedW, convertedH = AF.ConvertPixelsForRegion(rawW, pane), AF.ConvertPixelsForRegion(rawH, pane)
@@ -94,11 +94,11 @@ local function ImagePane_Load(loader)
             convertedH = convertedH * scale
             ImagePane_ApplySize(pane, convertedW, convertedH, padding)
 
-        else 
+        else
             local scale = math.min(maxW / convertedW, maxH / convertedH)
             ImagePane_ApplySize(pane, convertedW * scale, convertedH * scale, padding)
         end
-    else 
+    else
         if pane.expandable == "horizontal" then
             if convertedH > maxH then
                 local scale = maxH / convertedH
@@ -115,7 +115,7 @@ local function ImagePane_Load(loader)
             end
             ImagePane_ApplySize(pane, convertedW, convertedH, padding)
 
-        else 
+        else
             if convertedW > maxW or convertedH > maxH then
                 local scale = math.min(maxW / convertedW, maxH / convertedH)
                 ImagePane_ApplySize(pane, convertedW * scale, convertedH * scale, padding)

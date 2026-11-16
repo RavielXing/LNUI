@@ -25848,17 +25848,17 @@ local allIcons = {
     "4887539;inv_mace_1h_khazgorianhammer_b_01.blp",
 }
 
-local displayedIcons = {} 
-local lastSearch = "" 
+local displayedIcons = {}
+local lastSearch = ""
 
 function rematch.allIcons:GetIcons(search)
     if search then
         search = search:trim():lower()
         if search=="" then
-            search = nil 
+            search = nil
         end
     end
-    if search~=lastSearch then 
+    if search~=lastSearch then
         wipe(displayedIcons)
         for fileID in self:SearchIcons(search) do
             tinsert(displayedIcons,fileID)

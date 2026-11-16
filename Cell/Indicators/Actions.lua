@@ -1,12 +1,16 @@
 local _, Cell = ...
 local L = Cell.L
+
 local F = Cell.funcs
+
 local I = Cell.iFuncs
 
 local orientation, speed
 
-
-
+-- [15:10] SPELL_HEAL 秋静葉 秋静葉 6262 治疗石
+-- [15:10] SPELL_CAST_SUCCESS 秋静葉 nil 6262 治疗石
+-- [15:13] SPELL_HEAL 秋静葉 秋静葉 307192 灵魂治疗药水
+-- [15:13] SPELL_CAST_SUCCESS 秋静葉 nil 307192 灵魂治疗药水
 
 local function Display(b, ...)
     b.indicators.actions:Display(...)
@@ -23,6 +27,7 @@ end
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(self, event, unit, castGUID, spellID)
+
     local debugging = Cell.vars.actionsDebugModeEnabled
         and (IsGroupToken(unit) or (F.IsValueNonSecret(spellID) and Cell.vars.actions[spellID] ~= nil))
 
@@ -43,6 +48,7 @@ eventFrame:SetScript("OnEvent", function(self, event, unit, castGUID, spellID)
     local action = Cell.vars.actions[spellID]
 
     if action then
+
         local handled = F.HandleUnitButton("unit", unit, Display, unpack(action))
         if debugging then
             DebugPrint(unit, "|cFF00FF00" .. tostring(spellID) .. "|r " .. (F.GetSpellInfo(spellID) or "?")
@@ -54,7 +60,6 @@ eventFrame:SetScript("OnEvent", function(self, event, unit, castGUID, spellID)
             .. " -- reached the indicator, but this id is not in the list|r")
     end
 end)
-
 
 local animationPool = {}
 
@@ -74,6 +79,7 @@ local function CreateAnimationGroup_TypeA()
     local mask = canvas:CreateMaskTexture()
     mask:SetTexture(Cell.vars.whiteTexture, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(canvas)
+
     tex:AddMaskTexture(mask)
 
     local ag = f:CreateAnimationGroup()
@@ -162,6 +168,7 @@ local function CreateAnimationGroup_TypeB()
     local mask = canvas:CreateMaskTexture()
     mask:SetTexture(Cell.vars.whiteTexture, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(canvas)
+
     tex:AddMaskTexture(mask)
 
     local ag = f:CreateAnimationGroup()
@@ -177,7 +184,6 @@ local function CreateAnimationGroup_TypeB()
     t1.duration = 0.7
     t1:SetSmoothing("IN_OUT")
     t1:SetDuration(t1.duration)
-
 
     ag:SetScript("OnPlay", function()
         canvas:Show()
@@ -379,17 +385,16 @@ local function CreateAnimationGroup_TypeE()
     local mask = canvas:CreateMaskTexture()
     mask:SetTexture(Cell.vars.whiteTexture, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(canvas)
+
     tex:AddMaskTexture(mask)
 
     local ag = f:CreateAnimationGroup()
     canvas.ag = ag
 
-
     local t1 = ag:CreateAnimation("Translation")
     t1.duration = 0.8
     t1:SetSmoothing("IN_OUT")
     t1:SetDuration(t1.duration)
-
 
     ag:SetScript("OnPlay", function()
         canvas:Show()
@@ -569,6 +574,7 @@ local function Actions_SetSpeed(self, speed)
 end
 
 local function Actions_Display(self, animationType, color)
+
     if strfind(animationType, "^C") then
         local subType = strmatch(animationType, "%d")
         local canvas = animationPool.C:Acquire()

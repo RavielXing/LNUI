@@ -69,8 +69,8 @@ function KeystoneLootDungeonsFrameMixin:Refresh()
     self:SetWidth(DB:Get("settings.wideMode") and 728 or 500);
 
     local height = 0;
-    height = height + 60; 
-    height = height + 4;  
+    height = height + 60;
+    height = height + 4;
 
     local dungeons = Query:GetDungeons();
     local numDungeons = #dungeons;
@@ -80,15 +80,15 @@ function KeystoneLootDungeonsFrameMixin:Refresh()
         local isLastEntry = index == numDungeons;
         local lootTable = Query:GetDungeonItems(dungeon.challengeModeId);
 
-        height = height + (not isLastEntry and 54 or 53); 
+        height = height + (not isLastEntry and 54 or 53);
 
         local Frame = self.entryPool:Acquire();
         Frame:Init(index, dungeon, lootTable, isLastEntry);
         Frame:Show();
     end
 
-    height = height + 4;  
-    height = height + 24; 
+    height = height + 4;
+    height = height + 24;
 
     self:SetHeight(height);
     self.Container:Layout();

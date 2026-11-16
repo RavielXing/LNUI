@@ -11,98 +11,94 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 63, settings = true})
-
 
 map.nodes[72607100] = Rare({
     id = 3736,
     faction = 'Alliance',
     rewards = {
-        Transmog({item = 9781, type = L['leather']}) 
+        Transmog({item = 9781, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[53083751] = Rare({
     id = 3792,
     rewards = {
-        Transmog({item = 5753, type = L['leather']}), 
-        Transmog({item = 9809, type = L['leather']}), 
-        Transmog({item = 14177, type = L['cloth']}) 
+        Transmog({item = 5753, type = L['leather']}),
+        Transmog({item = 9809, type = L['leather']}),
+        Transmog({item = 14177, type = L['cloth']})
     },
     pois = {POI({75207100, 75207100})}
-}) 
+})
 
 map.nodes[25202680] = Rare({
     id = 10644,
     rewards = {
-        Transmog({item = 6575, type = L['cloak']}), 
-        Transmog({item = 6587, type = L['leather']}) 
+        Transmog({item = 6575, type = L['cloak']}),
+        Transmog({item = 6587, type = L['leather']})
     },
     pois = {POI({26201540})}
-}) 
+})
 
 map.nodes[12602980] = Rare({
     id = 10559,
     rewards = {
-        Transmog({item = 6576, type = L['mail']}), 
-        Transmog({item = 9781, type = L['leather']}), 
-        Transmog({item = 9812, type = L['cloak']}) 
+        Transmog({item = 6576, type = L['mail']}),
+        Transmog({item = 9781, type = L['leather']}),
+        Transmog({item = 9812, type = L['cloak']})
     },
     pois = {POI({15002420, 12001500})}
-}) 
+})
 
 map.nodes[25146023] = Rare({
     id = 3773,
     rewards = {
-        Transmog({item = 6569, type = L['cloth']}) 
+        Transmog({item = 6569, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[66605680] = Rare({
     id = 10647,
     rewards = {
-        Transmog({item = 6562, type = L['cloth']}) 
+        Transmog({item = 6562, type = L['cloth']})
     },
     pois = {POI({78604520, 81004920})}
-}) 
+})
 
 map.nodes[31452235] = Rare({
     id = 3735,
     faction = 'Alliance',
     rewards = {
-        Transmog({item = 9811, type = L['mail']}) 
+        Transmog({item = 9811, type = L['mail']})
     }
-}) 
+})
 
 map.nodes[37203390] = Rare({
     id = 10639,
     rewards = {
-        Transmog({item = 9817, type = L['mail']}) 
+        Transmog({item = 9817, type = L['mail']})
     }
-}) 
-
+})
 
 map.nodes[93604000] = ns.node.AnniversaryRare({
     id = 121911,
     quest = 47463,
     rewards = {
-        Transmog({item = 150394, slot = L['cloth']}), 
-        Transmog({item = 150395, slot = L['leather']}), 
-        Transmog({item = 150414, slot = L['mail']}), 
-        Transmog({item = 150390, slot = L['plate']}), 
-        Transmog({item = 150413, slot = L['plate']}), 
+        Transmog({item = 150394, slot = L['cloth']}),
+        Transmog({item = 150395, slot = L['leather']}),
+        Transmog({item = 150414, slot = L['mail']}),
+        Transmog({item = 150390, slot = L['plate']}),
+        Transmog({item = 150413, slot = L['plate']}),
         Spacer(), Section(L['shared_drops']), Spacer(),
-        Transmog({item = 150429, slot = L['dagger']}), 
-        Transmog({item = 150412, slot = L['1h_mace']}), 
-        Transmog({item = 150393, slot = L['1h_sword']}), 
-        Transmog({item = 150403, slot = L['crossbow']}), 
-        Transmog({item = 150408, slot = L['staff']}), 
-        Transmog({item = 150411, slot = L['cloak']}), 
-        Transmog({item = 150383, slot = L['staff']}) 
+        Transmog({item = 150429, slot = L['dagger']}),
+        Transmog({item = 150412, slot = L['1h_mace']}),
+        Transmog({item = 150393, slot = L['1h_sword']}),
+        Transmog({item = 150403, slot = L['crossbow']}),
+        Transmog({item = 150408, slot = L['staff']}),
+        Transmog({item = 150411, slot = L['cloak']}),
+        Transmog({item = 150383, slot = L['staff']})
     }
-}) 
-
+})
 
 map.nodes[72207220] = Safari.ForestMoth({
     pois = {
@@ -133,7 +129,7 @@ map.nodes[72207220] = Safari.ForestMoth({
             89004740, 90204860, 90806140
         })
     }
-}) 
+})
 
 map.nodes[69206280] = Safari.Frog({
     pois = {
@@ -154,7 +150,7 @@ map.nodes[69206280] = Safari.Frog({
             84806780, 86806840, 87006860, 91206380, 91406180, 91606560, 91806080
         })
     }
-}) 
+})
 
 map.nodes[20204020] = Safari.Maggot({
     pois = {
@@ -173,7 +169,7 @@ map.nodes[20204020] = Safari.Maggot({
             85007760, 88007820, 88207860, 88607860, 89007760, 89407680
         })
     }
-}) 
+})
 
 map.nodes[12003240] = Safari.Rat({
     pois = {
@@ -183,7 +179,7 @@ map.nodes[12003240] = Safari.Rat({
             72608020, 73008100, 73206000, 73606100, 87205280
         })
     }
-}) 
+})
 
 map.nodes[73606280] = Safari.Roach({
     pois = {
@@ -191,7 +187,7 @@ map.nodes[73606280] = Safari.Roach({
             46405920, 72608020, 73206000, 73206280, 73606280, 85806120, 88405660
         })
     }
-}) 
+})
 
 map.nodes[12201420] = Safari.RustySnail({
     pois = {
@@ -210,7 +206,7 @@ map.nodes[12201420] = Safari.RustySnail({
             15602080, 15602240, 15602260, 15602840, 15602860
         })
     }
-}) 
+})
 
 map.nodes[64608400] = Safari.Squirrel({
     pois = {
@@ -226,7 +222,7 @@ map.nodes[64608400] = Safari.Squirrel({
             75806520, 76207100, 77007260, 80805920, 82804920, 84004720
         })
     }
-}) 
+})
 
 map.nodes[73805200] = Safari.Toad({
     pois = {
@@ -245,8 +241,7 @@ map.nodes[73805200] = Safari.Toad({
             86806860, 91206380, 91406200, 91606560, 91806080
         })
     }
-}) 
-
+})
 
 map.nodes[08401350] = ns.node.ScavengerPool(3874)
 map.nodes[10401680] = ns.node.ScavengerPool(3874)

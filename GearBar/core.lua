@@ -12,7 +12,6 @@ local GetItemLink = SELFAQ.GetItemLink
 local chatInfo = SELFAQ.chatInfo
 local popupInfo = SELFAQ.popupInfo
 
-
 function SELFAQ.addonInit()
 
         SELFAQ.customSlots()

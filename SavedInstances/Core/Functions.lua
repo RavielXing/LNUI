@@ -47,7 +47,7 @@ do
         local regionID = GetCurrentRegion()
         portal = portal and ({ "US", "KR", "EU", "TW", "CN" })[regionID]
       end
-      if not portal or #portal ~= 2 then 
+      if not portal or #portal ~= 2 then
         portal = strmatch(SI.realmName or "", "%((%a%a)%)")
       end
       portal = portal and strupper(portal)

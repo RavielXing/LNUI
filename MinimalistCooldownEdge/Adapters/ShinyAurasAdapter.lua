@@ -96,6 +96,7 @@ function Adapter:Rebuild()
 end
 
 function Adapter:TryClaim(cooldown)
+
     if not MCE:IsShinyAurasAvailable() then
         return nil
     end

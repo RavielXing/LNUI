@@ -70,7 +70,7 @@ local function HelpTipBuilder()
         else
             tip.timer:Show()
             tip.timer:SetCooldownDuration(tip.closeHoldDuration)
-            tip.timer:Resume() 
+            tip.timer:Resume()
         end
     end)
 
@@ -148,7 +148,6 @@ local pos = {
     TOP = {"BOTTOM", 0, 12, "ArrowDown2", 16, 8, {0.171875, 0.8125, 0.390625, 0.703125}},
     BOTTOM = {"TOP", 0, -12, "ArrowUp2", 16, 8, {0.171875, 0.8125, 0.3125, 0.625}},
 }
-
 
 function AF.ShowHelpTip(info)
     assert(type(info) == "table", "Usage: ShowHelpTip({widget=Frame, position=\"LEFT\"|\"RIGHT\"|\"TOP\"|\"BOTTOM\", text=string, width=number, glow=boolean, closeHoldDuration=number, callback=function})")

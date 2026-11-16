@@ -2,7 +2,6 @@ local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
 
--- MethodInternal's checkbox: a square box whose border lights up on hover or when checked, filled with a solid square.
 local BOX = 18
 local FILL = 10
 local DISABLED_ALPHA = 0.5
@@ -24,13 +23,6 @@ local function applyLabel(self)
   end
 end
 
----@class MDT.UI.CheckboxSpec : MDT.UI.CommonSpec
----@field label string?
----@field userText boolean? a route name or other user-authored label: swaps to a fallback font when the client font lacks the glyphs
----@field value boolean?
----@field disabled boolean?
----@field onChange fun(value: boolean, self: MDT.UI.Control)?
----@class MDT.UI.CheckboxMethods : MDT.UI.Control
 local Methods = {}
 function Methods:GetValue() return self.kitProps.value end
 

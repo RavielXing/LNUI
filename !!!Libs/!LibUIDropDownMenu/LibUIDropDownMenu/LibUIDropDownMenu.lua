@@ -133,7 +133,7 @@ local function create_MenuButton(name, parent)
 				tooltip:Show();
 			end
 		end
-					
+
 		if ( self.mouseOverIcon ~= nil ) then
 			self.Icon:SetTexture(self.mouseOverIcon);
 			self.Icon:Show();
@@ -153,7 +153,7 @@ local function create_MenuButton(name, parent)
 		end
 
 		GetAppropriateTooltip():Hide();
-					
+
 		if ( self.mouseOverIcon ~= nil ) then
 			if ( self.icon ~= nil ) then
 				self.Icon:SetTexture(self.icon);
@@ -217,7 +217,7 @@ local function create_MenuButton(name, parent)
 		end
 		button_OnClick(buttonParent, button)
 	end
-	
+
 	local function icon_OnEnter(self)
 		local button = self:GetParent();
 		if not button then
@@ -241,16 +241,16 @@ local function create_MenuButton(name, parent)
 		end
 		button_OnEnter(button);
 	end
-	
+
 	local function icon_OnLeave(self)
 		local button = self:GetParent();
 		if not button then
 			return;
 		end
-		
+
 		button_OnLeave(button);
 	end
-	
+
 	local function icon_OnMouseUp(self, button)
 		if ( button == "LeftButton" ) then
 			icon_OnClick(self, button)
@@ -267,7 +267,7 @@ local function create_MenuButton(name, parent)
 	f.Highlight:SetBlendMode("ADD")
 	f.Highlight:SetAllPoints()
 	f.Highlight:Hide()
-	
+
 	f.Check = f:CreateTexture( name and (name.."Check") or nil, "ARTWORK")
 	f.Check:SetTexture("Interface\\Common\\UI-DropDownRadioChecks")
 	f.Check:SetSize(16, 16)
@@ -405,7 +405,7 @@ local function create_MenuButton(name, parent)
 		fnf:SetFrameLevel(100);
 		fnf:SetSize(1, 1);
 		fnf:Hide();
-		
+
 		f.NewFeature = fnf;
 	end
 
@@ -454,26 +454,26 @@ local function creatre_DropDownList(name, parent)
 		edgeSize = 16,
 		insets = { left = 5, right = 5, top = 5, bottom = 5 },
 	}
-	
+
 	local f = name and envTable[name] or CreateFrame("Button", name)
 	f:SetParent(parent or nil)
 	f:Hide()
 	f:SetFrameStrata("DIALOG")
 	f:EnableMouse(true)
-	
+
 	local fbd = name and envTable[name.."Backdrop"] or CreateFrame("Frame", name and (name.."Backdrop") or nil, f, BackdropTemplateMixin and "DialogBorderDarkTemplate" or nil)
 	fbd:SetAllPoints()
 	fbd.backdropInfo = BACKDROP_DIALOG_DARK
 	f.Backdrop = fbd
-	
+
 	local fmb = name and envTable[name.."MenuBackdrop"] or CreateFrame("Frame", name and (name.."MenuBackdrop") or nil, f, TooltipBackdropTemplateMixin and "TooltipBackdropTemplate" or nil)
 	fmb:SetAllPoints()
 	fmb.backdropInfo = BACKDROP_TOOLTIP_16_16_5555
 	fmb:SetBackdropBorderColor(TOOLTIP_DEFAULT_COLOR.r, TOOLTIP_DEFAULT_COLOR.g, TOOLTIP_DEFAULT_COLOR.b)
 	fmb:SetBackdropColor(TOOLTIP_DEFAULT_BACKGROUND_COLOR.r, TOOLTIP_DEFAULT_BACKGROUND_COLOR.g, TOOLTIP_DEFAULT_BACKGROUND_COLOR.b)
 	f.MenuBackdrop = fmb
-	
-	f.Button1 = name and envTable[name.."Button1"] or create_MenuButton(name and (name.."Button1") or nil, f) 
+
+	f.Button1 = name and envTable[name.."Button1"] or create_MenuButton(name and (name.."Button1") or nil, f)
 	f.Button1:SetID(1)
 	for index = 2, L_UIDROPDOWNMENU_MAXBUTTONS do
 		local button = name and envTable[name.."Button"..index] or create_MenuButton(name and (name.."Button"..index) or nil, f)
@@ -488,12 +488,11 @@ local function creatre_DropDownList(name, parent)
 			fnf:SetFrameLevel(100);
 			fnf:SetSize(1, 1);
 			fnf:Hide();
-			
+
 			f.Button1.NewFeature = fnf;
 		end
 	end
-	
-	
+
 	f:SetScript("OnClick", function(self)
 		self:Hide()
 	end)
@@ -567,7 +566,7 @@ local function creatre_DropDownList(name, parent)
 		lib:UIDropDownMenu_ClearCustomFrames(self);
 		EventRegistry:TriggerEvent("UIDropDownMenu.Hide");
 	end)
-	
+
 	return f
 end
 
@@ -579,33 +578,33 @@ local function create_DropDownMenu(name, parent)
 	else
 		f = CreateFrame("Frame", name, parent or nil)
 	end
-	
+
 	f:SetSize(40, 32)
-	
+
 	f.Left = f:CreateTexture( name and (name.."Left") or nil, "ARTWORK")
 	f.Left:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
 	f.Left:SetSize(25, 64)
 	f.Left:SetPoint("TOPLEFT", f, 0, 17)
 	f.Left:SetTexCoord(0, 0.1953125, 0, 1)
-	
+
 	f.Middle = f:CreateTexture( name and (name.."Middle") or nil, "ARTWORK")
 	f.Middle:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
 	f.Middle:SetSize(115, 64)
 	f.Middle:SetPoint("LEFT", f.Left, "RIGHT")
 	f.Middle:SetTexCoord(0.1953125, 0.8046875, 0, 1)
-	
+
 	f.Right = f:CreateTexture( name and (name.."Right") or nil, "ARTWORK")
 	f.Right:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
 	f.Right:SetSize(25, 64)
 	f.Right:SetPoint("LEFT", f.Middle, "RIGHT")
 	f.Right:SetTexCoord(0.8046875, 1, 0, 1)
-	
+
 	f.Text = f:CreateFontString( name and (name.."Text") or nil, "ARTWORK", "GameFontHighlightSmall")
 	f.Text:SetWordWrap(false)
 	f.Text:SetJustifyH("RIGHT")
 	f.Text:SetSize(0, 10)
 	f.Text:SetPoint("RIGHT", f.Right, -43, 2)
-	
+
 	f.Icon = f:CreateTexture( name and (name.."Icon") or nil, "OVERLAY")
 	f.Icon:Hide()
 	f.Icon:SetSize(16, 16)
@@ -615,25 +614,25 @@ local function create_DropDownMenu(name, parent)
 	f.Button:SetMotionScriptsWhileDisabled(true)
 	f.Button:SetSize(24, 24)
 	f.Button:SetPoint("TOPRIGHT", f.Right, -16, -18)
-	
+
 	f.Button.NormalTexture = f.Button:CreateTexture( name and (name.."NormalTexture") or nil)
 	f.Button.NormalTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
 	f.Button.NormalTexture:SetSize(24, 24)
 	f.Button.NormalTexture:SetPoint("RIGHT", f.Button, 0, 0)
 	f.Button:SetNormalTexture(f.Button.NormalTexture)
-	
+
 	f.Button.PushedTexture = f.Button:CreateTexture( name and (name.."PushedTexture") or nil)
 	f.Button.PushedTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
 	f.Button.PushedTexture:SetSize(24, 24)
 	f.Button.PushedTexture:SetPoint("RIGHT", f.Button, 0, 0)
 	f.Button:SetPushedTexture(f.Button.PushedTexture)
-	
+
 	f.Button.DisabledTexture = f.Button:CreateTexture( name and (name.."DisabledTexture") or nil)
 	f.Button.DisabledTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled")
 	f.Button.DisabledTexture:SetSize(24, 24)
 	f.Button.DisabledTexture:SetPoint("RIGHT", f.Button, 0, 0)
 	f.Button:SetDisabledTexture(f.Button.DisabledTexture)
-	
+
 	f.Button.HighlightTexture = f.Button:CreateTexture( name and (name.."HighlightTexture") or nil)
 	f.Button.HighlightTexture:SetTexture("Interface\\Buttons\\UI-Common-MouseHilight")
 	f.Button.HighlightTexture:SetSize(24, 24)
@@ -662,11 +661,11 @@ local function create_DropDownMenu(name, parent)
 			PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 		end
 	end)
-	
+
 	f:SetScript("OnHide", function(self)
 		lib:CloseDropDownMenus()
 	end)
-	
+
 	return f
 end
 
@@ -679,7 +678,7 @@ local function create_DropDownButtons()
 	L_DropDownList1:SetSize(180, 10)
 	local _, fontHeight, _ = envTable["L_DropDownList1Button1NormalText"]:GetFont()
 	L_UIDROPDOWNMENU_DEFAULT_TEXT_HEIGHT = fontHeight
-	
+
 	L_DropDownList2 = creatre_DropDownList("L_DropDownList2")
 	L_DropDownList2:SetToplevel(true)
 	L_DropDownList2:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -702,7 +701,7 @@ local function create_DropDownButtons()
 end
 
 do
-	if lib then 
+	if lib then
 		create_DropDownButtons()
 	end
 end
@@ -1113,7 +1112,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		end
 	end
 
-	if not info.notCheckable then 
+	if not info.notCheckable then
 		local check = envTable[listFrameName.."Button"..index.."Check"];
 		local uncheck = envTable[listFrameName.."Button"..index.."UnCheck"];
 		if ( info.disabled ) then
@@ -1132,11 +1131,11 @@ function lib:UIDropDownMenu_AddButton(info, level)
 			uncheck:SetSize(16,16);
 			normalText:SetPoint("LEFT", check, "RIGHT", 0, 0);
 		end
-		
+
 		if info.customCheckIconAtlas or info.customCheckIconTexture then
 			check:SetTexCoord(0, 1, 0, 1);
 			uncheck:SetTexCoord(0, 1, 0, 1);
-			
+
 			if info.customCheckIconAtlas then
 				check:SetAtlas(info.customCheckIconAtlas);
 				uncheck:SetAtlas(info.customUncheckIconAtlas or info.customCheckIconAtlas);
@@ -1189,7 +1188,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	if ((L_USE_MAINLINE_API) and button.NewFeature) then
 		button.NewFeature:SetShown(button.showNewLabel);
 	end
-	
+
 	local colorSwatch = envTable[listFrameName.."Button"..index.."ColorSwatch"];
 	if ( info.hasColorSwatch ) then
 		if (isAnyClassic) then
@@ -1225,7 +1224,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		end
 		listFrame:SetHeight(height);
 	else
-		listFrame:SetHeight((index * L_UIDROPDOWNMENU_BUTTON_HEIGHT) + (L_UIDROPDOWNMENU_BORDER_HEIGHT * 2));	
+		listFrame:SetHeight((index * L_UIDROPDOWNMENU_BUTTON_HEIGHT) + (L_UIDROPDOWNMENU_BORDER_HEIGHT * 2));
 	end
 
 	return button;
@@ -1309,7 +1308,7 @@ end
 
 function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 	local maxWidth = 0;
-	local somethingChecked = nil; 
+	local somethingChecked = nil;
 	if ( not dropdownLevel ) then
 		dropdownLevel = L_UIDROPDOWNMENU_MENU_LEVEL;
 	end
@@ -1497,7 +1496,7 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 	if (L_USE_MAINLINE_API) then
 		lib:UIDropDownMenu_ClearCustomFrames(listFrame);
 	end
-	
+
 	local tempFrame;
 	local point, relativePoint, relativeTo;
 	if ( not dropDownFrame ) then
@@ -1730,7 +1729,7 @@ end
 
 local function containsMouse()
 	local result = false
-	
+
 	for i = 1, L_UIDROPDOWNMENU_MAXLEVELS do
 		local dropdown = envTable["L_DropDownList"..i];
 		if dropdown:IsShown() and dropdown:IsMouseOver() then
@@ -1764,8 +1763,8 @@ end
 
 do
 	if lib and (L_USE_MAINLINE_API) then
-		hooksecurefunc("UIDropDownMenu_HandleGlobalMouseEvent", function(button, event) 
-			lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event) 
+		hooksecurefunc("UIDropDownMenu_HandleGlobalMouseEvent", function(button, event)
+			lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event)
 		end)
 
 	end
@@ -1784,7 +1783,7 @@ end
 function lib:UIDropDownMenu_MatchTextWidth(frame, minWidth, maxWidth)
 	local frameName = frame:GetName();
 	local newWidth = GetChild(frame, frameName, "Text"):GetUnboundedStringWidth() + L_UIDROPDOWNMENU_DEFAULT_WIDTH_PADDING;
-	
+
 	if minWidth or maxWidth then
 		newWidth = Clamp(newWidth, minWidth or newWidth, maxWidth or newWidth);
 	end
@@ -1895,7 +1894,7 @@ function lib:UIDropDownMenuButton_OpenColorPicker(self, button)
 	if (L_USE_MAINLINE_API or isProgressionClassic) then
 		ColorPickerFrame:SetupColorPickerAndShow(button);
 	else
-		lib:OpenColorPicker(button); 
+		lib:OpenColorPicker(button);
 	end
 end
 
@@ -1931,7 +1930,6 @@ end
 function lib:UIDropDownMenu_SetButtonClickable(level, id)
 	envTable["L_DropDownList"..level.."Button"..id]:SetDisabledFontObject(GameFontDisableSmallLeft);
 end
-
 
 function lib:UIDropDownMenu_DisableDropDown(dropDown)
 	lib:UIDropDownMenu_SetDropDownEnabled(dropDown, false, disabledtooltip);
@@ -2107,7 +2105,6 @@ function lib.UIDropDownCustomMenuEntryMixin:GetContextData()
 	return self.contextData;
 end
 
-
 lib.ColorSwatchMixin = {}
 
 function lib.ColorSwatchMixin:SetColor(color)
@@ -2136,7 +2133,7 @@ function lib:Create_UIDropDownCustomMenuEntry(name, parent)
 	f:SetScript("GetContextData", function(self)
 		return self.contextData
 	end)
-	
+
 	return f
 end
 

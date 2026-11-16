@@ -5,7 +5,7 @@ local settings = rematch.settings
 rematch.titlebar = rematch.frame.TitleBar
 rematch.frame:Register("titlebar")
 
-local collapseOnEscLists = {} 
+local collapseOnEscLists = {}
 
 rematch.events:Register(rematch.titlebar,"PLAYER_LOGIN",function(self)
     self.Title:SetText(L["Rematch"])
@@ -83,7 +83,7 @@ function rematch.titlebar.CloseButton:OnKeyDown(key)
     local propagate = true
     if key==GetBindingKey("TOGGLEGAMEMENU") then
         if settings.CollapseOnEsc then
-            if #collapseOnEscLists==0 then 
+            if #collapseOnEscLists==0 then
                 tinsert(collapseOnEscLists,rematch.optionsPanel.List)
                 tinsert(collapseOnEscLists,rematch.teamsPanel.List)
                 tinsert(collapseOnEscLists,rematch.targetsPanel.List)
@@ -99,7 +99,7 @@ function rematch.titlebar.CloseButton:OnKeyDown(key)
             if rematch.layout:GetMode(C.CURRENT)~=0 and not settings.LockDrawer then
                 rematch.frame:ToggleMinimized()
                 propagate = false
-            elseif not settings.LockWindow then 
+            elseif not settings.LockWindow then
                 rematch.frame:Hide()
                 propagate = false
             end

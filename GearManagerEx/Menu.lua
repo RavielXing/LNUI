@@ -175,7 +175,7 @@ EMPANEL:HookScript("OnShow", function(self)
 	end
 	managerPaneShown = 1
 	for i = 1, 20 do
-		local button = nil 
+		local button = nil
 		if button then
 			button:HookScript("OnMouseDown", GearSetButton_OnMouseDown)
 		end

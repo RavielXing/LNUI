@@ -1,6 +1,4 @@
 
-
-
 local function GetAuctionHouseItemLink(auctionHouseButton)
     local rowData = auctionHouseButton.rowData
     if rowData then
@@ -26,7 +24,6 @@ local function GetAuctionHouseItemLink(auctionHouseButton)
     end
 end
 
-
 function AuctionHouseFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -44,7 +41,6 @@ function AuctionHouseFrame_CIMIUpdateIcon(self)
         CIMI_SetIcon(self, AuctionHouseFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
     end
 end
-
 
 function AuctionHouseFrame_CIMIOnValueChanged(_, elapsed)
     if not CanIMogIt.FrameShouldUpdate("AuctionHouseOverlay", elapsed or 1) then return end
@@ -64,8 +60,6 @@ function AuctionHouseFrame_CIMIOnValueChanged(_, elapsed)
     end
 end
 
-
-
 local function HookOverlayAuctionHouse(event)
     if event ~= "AUCTION_HOUSE_SHOW" then return end
     if (IsRestrictedAccount() or IsTrialAccount() or IsVeteranTrialAccount()) then return end
@@ -75,7 +69,6 @@ local function HookOverlayAuctionHouse(event)
 end
 
 CanIMogIt.eventFrame:AddSmartEvent(HookOverlayAuctionHouse, {"AUCTION_HOUSE_SHOW"})
-
 
 local function AuctionHouseUpdateEvents(event, ...)
     if event ~= "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then return end

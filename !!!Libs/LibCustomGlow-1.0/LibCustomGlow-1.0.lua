@@ -747,8 +747,6 @@ table.insert(lib.glowList, "Action Button Glow")
 lib.startList["Action Button Glow"] = lib.ButtonGlow_Start
 lib.stopList["Action Button Glow"] = lib.ButtonGlow_Stop
 
-
-
 local function ProcGlowResetter(framePool, frame)
     frame:Hide()
     frame:ClearAllPoints()

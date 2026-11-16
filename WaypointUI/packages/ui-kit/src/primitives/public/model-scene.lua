@@ -20,7 +20,6 @@ local DEFAULT_CAMERA = {
     }
 }
 
-
 local ModelSceneMixin = {}
 
 local function GetCursorScale(frame)
@@ -97,7 +96,6 @@ function ModelSceneMixin:OnUpdate()
     local yaw = originYaw + (cursorX * GetCursorScale(self) - originX) * (math.pi / 360)
     actor:SetYaw(yaw)
 end
-
 
 function UIKit_Primitives_ModelScene.New(name, parent, template)
     name = name or "undefined"

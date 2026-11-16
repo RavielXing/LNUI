@@ -33,10 +33,8 @@ local function authorColor(createdBy)
   return { r, g, b }
 end
 
----The impure edge: everything SidebarModel.Build reads, gathered from db and the live state.
----@return MDT.SidebarContext
 function MDT:SidebarContext()
-  -- The map's pull labels ask for this too, and may do so before the sidebar is built.
+
   db = db or MDT:GetDB()
   local dungeonIdx = db.currentDungeonIdx
   local preset = MDT:GetCurrentPreset()
@@ -66,8 +64,6 @@ end
 local PREVIEW_RESET_DELAY = 0.35
 local previewResetTimer
 
----Paints the forces bar for `current` forces; the header total, or the running total up to a hovered pull.
----@param current number
 local function paintForces(current)
   local max = sidebar.state.header.forces.max
   local color = Theme.Rgba(BAR_TONES[Model.ForcesTone(current, max)])
@@ -75,7 +71,6 @@ local function paintForces(current)
   sidebar.forces:SetText(Model.FormatForcesTotal(current, max))
 end
 
----@param cumulative number? running total up to the hovered pull; nil ends the preview after a short delay
 local function previewForces(cumulative)
   if previewResetTimer then previewResetTimer:Cancel() end
   previewResetTimer = nil
@@ -100,7 +95,6 @@ local function refreshRoutes(ctx)
   sidebar.routes:SetItems(Model.RouteListItems(Model.RouteGroups(ctx or MDT:SidebarContext()), routeQuery))
 end
 
----The one impure refresh: rebuilds the header and the pull list from the current preset and paints the selection.
 function MDT:RefreshSidebar()
   if not sidebar then return end
   MDT:EnsureDBTables()
@@ -117,7 +111,6 @@ function MDT:RefreshSidebar()
   notifyRouteChanged(preset)
 end
 
----@param shown boolean
 function MDT:SetSidebarShown(shown)
   if not sidebar then return end
   sidebar.root:SetHidden(not shown)
@@ -127,7 +120,6 @@ function MDT:SetSidebarShown(shown)
   end
 end
 
----@param presetIdx integer
 function MDT:SwitchToPreset(presetIdx)
   db.currentPreset[db.currentDungeonIdx] = presetIdx
   MDT:UpdateMap()
@@ -154,7 +146,6 @@ local function commitLevelChange()
   end
 end
 
----@param level integer
 function MDT:SetDungeonLevel(level)
   level = math.max(MIN_LEVEL, math.min(MAX_LEVEL, level))
   if level ~= db.currentDifficulty then applyLevelChange(level) end
@@ -295,11 +286,6 @@ local function onContext(item, index, mods)
   return nil
 end
 
----Opens the pull menu for a pull, acting on the selection when the pull is part of it. The pull rows and the map's
----pull labels open it.
----@param owner table
----@param index integer
----@param title string? shown above the items
 function MDT:OpenPullMenu(owner, index, title)
   local ctx = { index = index, maxPulls = #MDT:GetPulls(), selection = CopyTable(MDT:GetSelection()) }
   local items = Model.PullMenuItems(ctx, pullActions, L)
@@ -307,20 +293,14 @@ function MDT:OpenPullMenu(owner, index, title)
   MDT:CreateContextMenu(owner, items)
 end
 
----Runs a pull action the way the pull menu does, sending the pulls to a live session.
----@param action string key of pullActions
 function MDT:RunPullAction(action, ...)
   pullActions[action](...)
 end
 
----Scrolls the pull list just far enough to show a pull's row, if it is out of view.
----@param index integer
 function MDT:ScrollSidebarToPull(index)
   if sidebar then sidebar.list:ScrollTo(index, "nearest") end
 end
 
----Shows the running total up to a pull on the forces bar, like hovering its row; nil goes back to the route's total.
----@param cumulative integer?
 function MDT:PreviewSidebarForces(cumulative)
   if sidebar and sidebar.state then previewForces(cumulative) end
 end
@@ -330,7 +310,6 @@ local function onReorder(keys, slot)
   sendPullsIfLive()
 end
 
----A route row dropped within its group; route item keys are preset indices.
 local function onRouteReorder(keys, slot)
   local items = sidebar.routes.kitProps.items
   local dragGroup
@@ -346,9 +325,9 @@ local function onRouteReorder(keys, slot)
 end
 
 local function onHover(item, index, row)
-  -- An enemy dragged across the list shows no cards.
+
   if item.kind ~= "pull" or MDT:IsEnemyDragging() then return end
-  -- An enemy card held by Ctrl stays the only card; the row shows its own once Ctrl is let go over it.
+
   if not (IsControlKeyDown() and MDT:IsEnemyHoverCardShown()) then MDT:ShowPullCardBesideRow(row, item) end
   row:kitWatchPortraits(true)
   previewForces(item.cumulative)
@@ -358,15 +337,12 @@ end
 local function onHoverEnd(item, index, row)
   if item.kind ~= "pull" then return end
   row:kitWatchPortraits(false)
-  -- An enemy card held by Ctrl stays; it closes itself once Ctrl is let go away from it.
+
   if IsControlKeyDown() then MDT:HidePullCardBesideRow(row) else MDT:HidePullListCards(row) end
   previewForces(nil)
   MDT:PullClickAreaOnLeave()
 end
 
----Runs a route action on any route: switches to it first, because the dialogs act on the current route.
----@param action string key of routeActions
----@param presetIdx integer
 function MDT:RunRouteAction(action, presetIdx)
   if presetIdx ~= db.currentPreset[db.currentDungeonIdx] then MDT:SwitchToPreset(presetIdx) end
   routeActions[action]()
@@ -378,9 +354,6 @@ local BLOCK_REASONS = {
   live = "Not needed during a live session, changes sync automatically",
 }
 
----Tooltip with a title and, when the action can't run right now, the reason in red. Evaluated on hover.
----@param title string
----@param reason fun(): string?
 local function explained(title, reason)
   return function(tooltip)
     tooltip:SetText(title, 1, 1, 1)
@@ -401,7 +374,6 @@ local function combatReason(text)
   return function() return InCombatLockdown() and L[text] or nil end
 end
 
----@param width number? fixed width; nil lets the button take the rest of the row
 local function actionButton(parent, id, icon, width, tooltip, onClick, onRightClick)
   return UI.Button(parent, {
     id = id, variant = "window", icon = MDT:GetIconPath(icon), iconSize = ACTION_ICON, width = width or 20, grow = not width and 1 or nil, height = ACTION_HEIGHT,
@@ -409,13 +381,10 @@ local function actionButton(parent, id, icon, width, tooltip, onClick, onRightCl
   })
 end
 
----Every route action for one route, in the order of the action row. Actions on another route switch to it first.
----@param idx integer
----@return MDT.UI.MenuItem[]
 local function routeMenuItems(idx)
   local a = sidebar.state.header.actions
   local preset = db.presets[db.currentDungeonIdx][idx]
-  -- A route added on top while the menu is open moves this one down, so the action looks it up again.
+
   local function run(action)
     return function()
       for index, candidate in ipairs(db.presets[db.currentDungeonIdx]) do
@@ -423,7 +392,7 @@ local function routeMenuItems(idx)
       end
     end
   end
-  -- The default route has no author, and a new uid would drop the live route out of its session.
+
   local canTakeOwnership = idx ~= 1 and not (a.liveActive and idx == a.livePresetIdx)
     and not Model.IsAuthoredBy(preset.createdBy, MDT:GetCurrentRouteAuthor())
   return {
@@ -444,8 +413,6 @@ local function routeMenuItems(idx)
   }
 end
 
----Builds the sidebar once on the side panel. Frames persist for the session; RefreshSidebar paints them.
----@param sidePanel table
 function MDT:MakeSidebar(sidePanel)
   db = MDT:GetDB()
   local root = UI.Stack(sidePanel, { gap = "sm", autoHeight = false })
@@ -453,7 +420,7 @@ function MDT:MakeSidebar(sidePanel)
   root:SetPoint("BOTTOMRIGHT", sidePanel, "BOTTOMRIGHT", -4, 30)
   local built = { root = root }
   root:Batch(function()
-    -- The search box ends where the third action button ends; the window buttons sit above the last one.
+
     local gap = Theme.Space("xs")
     local buttonWidth = math.floor((sidePanel:GetWidth() - 8 - gap * (ACTION_COUNT - 1)) / ACTION_COUNT)
     local top = UI.Row(root, { id = "top", height = TOP_HEIGHT, width = buttonWidth * (ACTION_COUNT - 1) + gap * (ACTION_COUNT - 2), valign = "center" })
@@ -495,9 +462,6 @@ function MDT:MakeSidebar(sidePanel)
   MDT:RefreshSidebar()
 end
 
----Test and dev-tool access to the sidebar's controls by id.
----@param id string
----@return MDT.UI.Control?
 function MDT:GetSidebarControl(id)
   return sidebar and sidebar.root:Find(id)
 end

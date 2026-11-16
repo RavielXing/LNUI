@@ -76,7 +76,7 @@ function Runes:UpdateUsable(frame, event, id, usable)
 		if( frame.runeBar.runes[i] ) then
 			local rune = frame.runeBar.runes[i]
 			local startTime, cooldown, cooled = GetRuneCooldown(i)
-			
+
 			if( cooled ~= nil ) then
 				if( not cooled ) then
 					rune.endTime = startTime + cooldown

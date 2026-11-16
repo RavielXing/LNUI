@@ -4,16 +4,15 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.sort = {}
 
-
 local activeSorts = {C.SORT_NAME,C.SORT_LEVEL,C.SORT_RARITY}
 local ascendingSorts = {true,true,true}
 local petInfoSorts = {"speciesName","level","rarity"}
 
 local favorites = {}
-local listFavoritesFirst = false 
+local listFavoritesFirst = false
 
-local searchRelevance 
-local sortRelevance = {} 
+local searchRelevance
+local sortRelevance = {}
 
 local sortValues = { {},{},{},{} }
 
@@ -28,9 +27,8 @@ local petInfoStats = {
     [C.SORT_TEAMS] = "numTeams",
 }
 
-
-local stickiedPetIDs = {} 
-local stickiedStaging = {} 
+local stickiedPetIDs = {}
+local stickiedStaging = {}
 
 function rematch.sort:PrepareSort()
     for _,v in ipairs(sortValues) do
@@ -38,16 +36,16 @@ function rematch.sort:PrepareSort()
     end
     wipe(favorites)
     wipe(sortRelevance)
-    local nameSorted = false 
+    local nameSorted = false
     for sortLevel=1,3 do
         local sort = rematch.filters:GetSort(sortLevel)
         activeSorts[sortLevel] = sort
-        if sort==C.SORT_NAME then 
-            nameSorted = true 
+        if sort==C.SORT_NAME then
+            nameSorted = true
             ascendingSorts[sortLevel] = not settings.Filters.Sort[-sortLevel]
         elseif sort==C.SORT_TYPE then
             ascendingSorts[sortLevel] = not settings.Filters.Sort[-sortLevel]
-        else 
+        else
             ascendingSorts[sortLevel] = settings.Filters.Sort[-sortLevel] or false
         end
         if sort==C.SORT_NAME and settings.SortByNickname then
@@ -107,7 +105,7 @@ end
 
 function rematch.sort:MoveStickiedPetsToTop(list)
     if #list<=1 then
-        return 
+        return
     end
     wipe(stickiedStaging)
     for i=#list,1,-1 do

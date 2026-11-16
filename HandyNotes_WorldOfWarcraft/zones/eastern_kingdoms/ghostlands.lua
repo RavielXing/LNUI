@@ -9,25 +9,22 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 95, settings = true})
-
 
 local Whitherlimb = Class('whitherlimb', Rare, {
     id = 22062,
     fgroup = 'whitherlimb',
     rewards = {
-        Transmog({item = 31270, type = L['wand']}), 
-        Transmog({item = 31269, type = L['1h_mace']}), 
-        Transmog({item = 31268, type = L['1h_axe']}) 
+        Transmog({item = 31270, type = L['wand']}),
+        Transmog({item = 31269, type = L['1h_mace']}),
+        Transmog({item = 31268, type = L['1h_axe']})
     }
-}) 
+})
 
 map.nodes[34314754] = Whitherlimb()
 map.nodes[40344988] = Whitherlimb()
 map.nodes[29268891] = Whitherlimb()
 map.nodes[35788914] = Whitherlimb()
-
 
 map.nodes[44003860] = Safari.Larva({
     pois = {
@@ -41,7 +38,7 @@ map.nodes[44003860] = Safari.Larva({
             60405800, 76803240, 78402140
         })
     }
-}) 
+})
 
 map.nodes[39203680] = Safari.Maggot({
     pois = {
@@ -54,7 +51,7 @@ map.nodes[39203680] = Safari.Maggot({
             39603260, 40202960, 40402200, 40402940
         })
     }
-}) 
+})
 
 map.nodes[28403360] = Safari.SmallFrog({
     pois = {
@@ -63,9 +60,9 @@ map.nodes[28403360] = Safari.SmallFrog({
             62805900, 68201900
         })
     }
-}) 
+})
 
-map.nodes[51405020] = Safari.Snake({pois = {POI({76200760, 76204360})}}) 
+map.nodes[51405020] = Safari.Snake({pois = {POI({76200760, 76204360})}})
 
 map.nodes[14604640] = Safari.SpiritCrab({
     pois = {
@@ -89,7 +86,7 @@ map.nodes[14604640] = Safari.SpiritCrab({
             22403380, 22603340, 22603360
         })
     }
-}) 
+})
 
 map.nodes[69401580] = Safari.Toad({
     pois = {
@@ -98,4 +95,4 @@ map.nodes[69401580] = Safari.Toad({
             73406300, 75602060
         })
     }
-}) 
+})

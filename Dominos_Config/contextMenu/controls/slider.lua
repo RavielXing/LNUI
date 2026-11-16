@@ -29,19 +29,9 @@ local function updateEnabled(control)
     end
 end
 
-local function refreshChecked(control)
-    local checked = not not control.menu:GetValue(control.def.check)
-
-    if control.checked ~= checked then
-        control.checked = checked
-        control.CheckButton:SetChecked(checked)
-        updateEnabled(control)
-    end
-end
-
 local function refresh(control)
     if control.CheckButton then
-        refreshChecked(control)
+        Addon:RefreshControlCheck(control)
     end
 
     if control.ValueInput:HasFocus() then
@@ -115,6 +105,7 @@ end
 
 local function step(control, direction)
     if control.def then
+
         local value = control.value + direction * (control.def.step or 1)
 
         trySetValue(control, tonumber(format('%.4f', value)), IsShiftKeyDown())
@@ -137,32 +128,6 @@ end
 
 local function onLeave(region)
     Addon:HideControlTooltip(region.control)
-end
-
-local function checkbox_OnClick(checkbox)
-    local control = checkbox.control
-
-    if control.def then
-        local checked = not not checkbox:GetChecked()
-
-        control.checked = checked
-        updateEnabled(control)
-        control.menu:SetValue(control.def.check, checked)
-    end
-end
-
-local function hitbox_OnClick(hitbox)
-    hitbox.control.CheckButton:Click()
-end
-
-local function hitbox_OnEnter(hitbox)
-    hitbox.control.CheckButton:LockHighlight()
-    onEnter(hitbox)
-end
-
-local function hitbox_OnLeave(hitbox)
-    hitbox.control.CheckButton:UnlockHighlight()
-    onLeave(hitbox)
 end
 
 local function slider_OnValueChanged(slider, value, isUserInput)
@@ -277,6 +242,7 @@ local function createHeader(control, withCheck)
 
     if not withCheck then
         label:SetJustifyV('BOTTOM')
+
         label:SetText('X')
         label:SetHeight(label:GetStringHeight())
         label:SetPoint('TOPLEFT', 2, -4)
@@ -286,31 +252,14 @@ local function createHeader(control, withCheck)
         return
     end
 
-    local checkbox = CreateFrame('CheckButton', nil, control, 'MinimalCheckboxTemplate')
+    local checkbox = Addon:AddControlCheck(control, label, updateEnabled)
     checkbox:SetPoint('TOPLEFT')
-    checkbox:SetScript('OnClick', checkbox_OnClick)
-    checkbox.control = control
-    control.CheckButton = checkbox
-
-    label:SetJustifyV('MIDDLE')
-    label:SetHeight(checkbox:GetHeight())
-    label:SetPoint('LEFT', checkbox, 'RIGHT', 3, 0)
 
     control.ValueInput = createInput(control)
+
     control.ValueInput:SetPoint('RIGHT', control, 'TOPRIGHT', -4, -checkbox:GetHeight() / 2)
 
     label:SetPoint('RIGHT', control.ValueInput, 'LEFT', -4, 0)
-
-    local hitbox = CreateFrame('Button', nil, control)
-    hitbox:SetPoint('TOPLEFT', checkbox)
-    hitbox:SetPoint('BOTTOM', checkbox)
-    hitbox:SetPoint('RIGHT', control.ValueInput, 'LEFT')
-    hitbox:SetFrameLevel(checkbox:GetFrameLevel() + 1)
-    hitbox:SetScript('OnClick', hitbox_OnClick)
-    hitbox:SetScript('OnEnter', hitbox_OnEnter)
-    hitbox:SetScript('OnLeave', hitbox_OnLeave)
-    hitbox.control = control
-    control.Hitbox = hitbox
 end
 
 local function create(parent, withCheck)
@@ -363,6 +312,7 @@ local function release(control)
 end
 
 local function getEditBox(control)
+
     if not isEnabled(control) then
         return nil
     end

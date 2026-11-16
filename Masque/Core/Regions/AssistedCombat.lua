@@ -1,15 +1,11 @@
 
 local _, Core = ...
 
-
 local error, type = error, type
-
 
 if not AssistedCombatManager then return end
 
-
 local GetFlipBookAnimation, GetTexCoords = Core.GetFlipBookAnimation, Core.GetTexCoords
-
 
 local BASE_ATLAS = "RotationHelper_Ants_Flipbook"
 local BASE_UID = "_uID_ACH"
@@ -22,7 +18,6 @@ local TYPE_TABLE = "table"
 local MSQ_COORDS = {0, 0.1640625, 0, 0.1640625}
 local MSQ_FRAME_SIZE = 84
 local MSQ_SIZE = 45
-
 
 local FlipBooks = {
 	["Circle"] = {
@@ -66,7 +61,6 @@ local FlipBooks = {
 		FrameHeight = MSQ_FRAME_SIZE,
 	},
 }
-
 
 local function FixGlitch(AnimGroup)
 	if AnimGroup and (not AnimGroup:IsPlaying()) then
@@ -122,7 +116,6 @@ local function Skin_AssistedCombatHighlight(Region, Button, Skin)
 	_mcfg:UpdateUID(BASE_UID)
 end
 
-
 local function Update_AssistedCombatHighlight(Region, Button)
 	if not Region then return end
 
@@ -151,7 +144,6 @@ end
 
 Core.Update_AssistedCombatHighlight = Update_AssistedCombatHighlight
 
-
 local function Hook_AssistedCombatHighlight(Parent, Button)
 	local Frame = Button.AssistedCombatHighlightFrame
 
@@ -165,7 +157,6 @@ local function Hook_AssistedCombatHighlight(Parent, Button)
 end
 
 hooksecurefunc(AssistedCombatManager, "SetAssistedHighlightFrameShown", Hook_AssistedCombatHighlight)
-
 
 local API = Core.API
 

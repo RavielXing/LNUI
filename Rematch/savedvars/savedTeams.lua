@@ -4,16 +4,15 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.savedTeams = {}
 
-
-Rematch5SavedTeams = {} 
+Rematch5SavedTeams = {}
 
 local metaTeams = {
-    empty = {teamID="empty",name="",pets={},tags={}}, 
-    sideline = {teamID="sideline",name="",pets={},tags={}}, 
-    loadonly = {teamID="loadonly",name=BATTLE_PET_SLOTS,pets={},tags={}}, 
-    temporary = {teamID="temporary",name="",pets={},tags={}}, 
-    original = {teamID="original",name="",pets={},tags={}}, 
-    counter = {teamID="counter",name=C.COUNTER_TEAM_NAME,pets={},tags={}}, 
+    empty = {teamID="empty",name="",pets={},tags={}},
+    sideline = {teamID="sideline",name="",pets={},tags={}},
+    loadonly = {teamID="loadonly",name=BATTLE_PET_SLOTS,pets={},tags={}},
+    temporary = {teamID="temporary",name="",pets={},tags={}},
+    original = {teamID="original",name="",pets={},tags={}},
+    counter = {teamID="counter",name=C.COUNTER_TEAM_NAME,pets={},tags={}},
 }
 
 local numPetsByTeamID = {}
@@ -22,20 +21,19 @@ local numTeams = 0
 
 dispatch = {}
 
-
 local function validateTeamStructure(team)
-    if not team or type(team)~="table" then 
+    if not team or type(team)~="table" then
         return false
-    elseif not team.teamID then 
+    elseif not team.teamID then
         return false
-    elseif not team.name then 
+    elseif not team.name then
         return false
-    elseif type(team.pets)~="table" then 
+    elseif type(team.pets)~="table" then
         return false
-    elseif type(team.tags)~="table" then 
+    elseif type(team.tags)~="table" then
         return false
     end
-    return true 
+    return true
 end
 
 local function copyTeam(source,dest)
@@ -45,14 +43,14 @@ local function copyTeam(source,dest)
     for k,v in pairs(dest) do
         if k=="teamID" then
         elseif k=="pets" or k=="tags" then
-            wipe(v) 
+            wipe(v)
         else
-            dest[k] = nil 
+            dest[k] = nil
         end
     end
     for k,v in pairs(source) do
         if k=="teamID" then
-        elseif type(v)=="table" then 
+        elseif type(v)=="table" then
             dest[k] = CopyTable(v)
         else
             dest[k] = v
@@ -74,27 +72,27 @@ end
 local function getter(self,key)
     if metaTeams[key] then
         return metaTeams[key]
-    else 
-        return Rematch5SavedTeams[key] 
+    else
+        return Rematch5SavedTeams[key]
     end
 end
 
 local function setter(self,key,value)
     if key=="empty" then
-        return 
-    elseif value==nil then 
-        if metaTeams[key] then 
+        return
+    elseif value==nil then
+        if metaTeams[key] then
             copyTeam(metaTeams.empty,metaTeams[key])
-        else 
+        else
             Rematch5SavedTeams[key] = nil
             tinsert(dispatch,{"REMATCH_TEAM_DELETED",key})
             rematch.savedTeams:TeamsChanged()
         end
-    elseif validateTeamStructure(value) then 
+    elseif validateTeamStructure(value) then
         value.name = value.name:trim()
-        if metaTeams[key] then 
+        if metaTeams[key] then
             copyTeam(value,metaTeams[key])
-        elseif Rematch5SavedTeams[key] then 
+        elseif Rematch5SavedTeams[key] then
             copyTeam(value,Rematch5SavedTeams[key])
             tinsert(dispatch,{"REMATCH_TEAM_UPDATED",key})
             rematch.savedTeams:TeamsChanged()
@@ -113,9 +111,9 @@ local function updatePets()
             if petID then
                 if type(petID)=="number" and ((i==2 and petID==team.pets[1]) or (i==3 and (petID==team.pets[1] or petID==team.pets[2]))) then
                 elseif not pets[petID] then
-                    pets[petID] = 1 
+                    pets[petID] = 1
                 else
-                    pets[petID] = pets[petID] + 1 
+                    pets[petID] = pets[petID] + 1
                 end
             end
         end
@@ -130,8 +128,8 @@ local function updateNames()
 end
 
 local function afterTeamsChanged()
-    rematch.savedTargets:Update() 
-    rematch.savedGroups:Update() 
+    rematch.savedTargets:Update()
+    rematch.savedGroups:Update()
     updatePets()
     updateNames()
     if #dispatch>0 then
@@ -145,7 +143,6 @@ local function afterTeamsChanged()
         rematch.frame:Update()
     end
 end
-
 
 function rematch.savedTeams:AllTeams()
     return next, Rematch5SavedTeams, nil
@@ -185,19 +182,19 @@ function rematch.savedTeams:MoveTeam(teamID,groupID)
     local moved = false
     if rematch.savedTeams:IsUserTeam(teamID) and groupID and rematch.savedGroups[groupID] then
         local team = rematch.savedTeams[teamID]
-        if groupID=="group:favorites" and groupID~=team.groupID then 
+        if groupID=="group:favorites" and groupID~=team.groupID then
             team.homeID = team.groupID
             team.favorite = true
             team.groupID = groupID
             moved = true
-        elseif team.groupID=="group:favorites" and groupID~=team.groupID then 
+        elseif team.groupID=="group:favorites" and groupID~=team.groupID then
             team.homeID = nil
             team.favorite = nil
             team.groupID = groupID
             moved = true
         end
     end
-    if moved then 
+    if moved then
         rematch.savedTeams:TeamsChanged()
     end
     return moved
@@ -207,10 +204,10 @@ function rematch.savedTeams:GetUniqueName(name)
     updateNames()
     name = (name or L["New Team"]):trim()
     if not teamIDsByName[tostring(name):lower()] then
-        return name 
+        return name
     end
-    name = name:trim():gsub(" %(%d+%)$","") 
-    local num = 1 
+    name = name:trim():gsub(" %(%d+%)$","")
+    local num = 1
     local newName
     repeat
         num = num + 1
@@ -243,7 +240,7 @@ end
 
 function rematch.savedTeams:TeamsChanged(now)
     if now then
-        afterTeamsChanged() 
+        afterTeamsChanged()
     else
         rematch.timer:Start(0,afterTeamsChanged)
     end

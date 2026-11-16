@@ -13,7 +13,6 @@ local MapPin = env.modules:Await("@\\MapPin")
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
-
 env.NAME = "Waypoint UI"
 env.LOGO = Path.Root .. "\\Art\\Icons\\Logo"
 env.LOGO_ALT = Path.Root .. "\\Art\\Icons\\Logo-White"
@@ -21,9 +20,7 @@ env.VERSION_STRING = "1.7.5"
 env.VERSION_NUMBER = 010705
 env.DEBUG_MODE = false
 
-
 local L = {}; env.L = L
-
 
 local Enum = {}; env.Enum = Enum
 do
@@ -73,7 +70,6 @@ do
     }
 end
 
-
 local Config = {}; env.Config = Config
 do
     Config.DBGlobal = nil
@@ -109,7 +105,7 @@ do
         WaypointAlpha                              = 1,
         WaypointBeam                               = true,
         WaypointBeamAlpha                          = 1,
-        WaypointDistanceTextFontFlags              = 1, 
+        WaypointDistanceTextFontFlags              = 1,
         WaypointDistanceText                       = true,
         WaypointShowDestinationName                = true,
         WaypointShowDistance                       = true,
@@ -117,7 +113,7 @@ do
         WaypointDistanceTextScale                  = 1,
         WaypointDistanceTextAlpha                  = 0.7,
         WaypointDistanceSubtextAlpha               = 0.7,
-        PinpointFontFlags                          = 1, 
+        PinpointFontFlags                          = 1,
         PinpointTextAlignment                      = 1,
         PinpointAllowInQuestArea                   = false,
         PinpointScale                              = 1,
@@ -429,11 +425,10 @@ do
     end
 end
 
-
 local SlashCmdRegister = {}
 do
     local Handlers = {}
-    do 
+    do
         local GetBestMapForUnit = C_Map.GetBestMapForUnit
 
         local INLINE_ADDON_ICON = Utils_InlineIcon.New(env.LOGO_ALT, 16, 16)
@@ -543,7 +538,7 @@ do
             MapPin.NewUserNavigationFromPin(pinID)
         end
     end
-    do 
+    do
         function Handlers.HandleSlashCmd_Waypoint(_, tokens)
             if #tokens >= 1 then
                 local firstToken = tokens[1]:lower()
@@ -575,7 +570,6 @@ do
     end
 end
 
-
 local SoundHandler = {}
 do
     local function UpdateMainSoundLayer()
@@ -594,7 +588,6 @@ do
         UpdateMainSoundLayer()
     end
 end
-
 
 local FontHandler = {}
 do
@@ -623,7 +616,6 @@ do
         UpdateFonts()
     end
 end
-
 
 local function LoadAddon()
     Config.LoadDB()

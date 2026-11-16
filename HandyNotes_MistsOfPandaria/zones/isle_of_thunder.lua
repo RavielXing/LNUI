@@ -33,230 +33,227 @@ map.nodes[62853236] = Node({
     fgroup = 'iot_portal'
 })
 
-
 map.nodes[49098962] = RareElite({
     id = 50358,
     rewards = {
-        Achievement({id = 8103, criteria = 22820}), 
+        Achievement({id = 8103, criteria = 22820}),
         Pet({item = 94124, id = 1178}), ritualstone
     },
     pois = {Path({48548747, 49098962, 50159104})}
-}) 
+})
 
 map.nodes[35116222] = RareElite({
     id = 69664,
     rewards = {
-        Achievement({id = 8103, criteria = 22821}), 
+        Achievement({id = 8103, criteria = 22821}),
         ritualstone
     }
-}) 
+})
 
 map.nodes[34608160] = RareElite({
     id = 69996,
     rewards = {
-        Achievement({id = 8103, criteria = 22822}), 
+        Achievement({id = 8103, criteria = 22822}),
         ritualstone
     },
     pois = {Path({33408160, 34608160, 36008180, 37608260})}
-}) 
+})
 
 map.nodes[51317128] = RareElite({
     id = 69997,
     rewards = {
-        Achievement({id = 8103, criteria = 22823}), 
+        Achievement({id = 8103, criteria = 22823}),
         ritualstone
     }
-}) 
+})
 
 map.nodes[35815321] = RareElite({
     id = 69998,
-    quest = 32610, 
+    quest = 32610,
     rewards = {
-        Achievement({id = 8103, criteria = 22824}), 
+        Achievement({id = 8103, criteria = 22824}),
         ritualstone
     }
-}) 
+})
 
 map.nodes[61504960] = RareElite({
     id = 69999,
     rewards = {
-        Achievement({id = 8103, criteria = 22825}), 
+        Achievement({id = 8103, criteria = 22825}),
         ritualstone
     }
-}) 
+})
 
 map.nodes[44742981] = RareElite({
     id = 70000,
     rewards = {
-        Achievement({id = 8103, criteria = 22826}), 
+        Achievement({id = 8103, criteria = 22826}),
         ritualstone
     }
-}) 
+})
 
 map.nodes[48582555] = RareElite({
     id = 70001,
     rewards = {
-        Achievement({id = 8103, criteria = 22827}), 
+        Achievement({id = 8103, criteria = 22827}),
         ritualstone
     }
-}) 
+})
 
 map.nodes[54343551] = RareElite({
     id = 70002,
     rewards = {
-        Achievement({id = 8103, criteria = 22828}), 
+        Achievement({id = 8103, criteria = 22828}),
         ritualstone
     }
-}) 
+})
 
 map.nodes[58543407] = RareElite({
     id = 70003,
     rewards = {
-        Achievement({id = 8103, criteria = 22829}), 
+        Achievement({id = 8103, criteria = 22829}),
         ritualstone
     },
     pois = {POI({62404037})}
-}) 
+})
 
 map.nodes[39488149] = Rare({
     id = 70530,
     rewards = {ritualstone},
     pois = {POI({40618017})}
-}) 
+})
 
 map.nodes[68913928] = RareElite({
     id = 70080,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 22759}), 
-        Transmog({item = 94709, slot = L['1h_sword']}) 
+        Achievement({id = 8101, criteria = 22759}),
+        Transmog({item = 94709, slot = L['1h_sword']})
     }
-}) 
+})
 
 map.nodes[48002597] = RareElite({
     id = 69749,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 22763}), 
-        Transmog({item = 94824, slot = L['staff']}) 
+        Achievement({id = 8101, criteria = 22763}),
+        Transmog({item = 94824, slot = L['staff']})
     }
-}) 
+})
 
 map.nodes[55188772] = RareElite({
     id = 69341,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 22812}), 
-        Transmog({item = 94708, slot = L['dagger']}) 
+        Achievement({id = 8101, criteria = 22812}),
+        Transmog({item = 94708, slot = L['dagger']})
     }
-}) 
+})
 
 map.nodes[57857922] = RareElite({
     id = 69396,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 22813}), 
-        Transmog({item = 94706, slot = L['dagger']}) 
+        Achievement({id = 8101, criteria = 22813}),
+        Transmog({item = 94706, slot = L['dagger']})
     },
     pois = {POI({58967964})}
-}) 
+})
 
 map.nodes[35676386] = RareElite({
     id = 69471,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 22814}), 
-        Transmog({item = 94707, slot = L['polearm']}) 
+        Achievement({id = 8101, criteria = 22814}),
+        Transmog({item = 94707, slot = L['polearm']})
     },
     pois = {POI({33436305})}
-}) 
+})
 
 map.nodes[30705857] = RareElite({
     id = 69633,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 22815}), 
-        Transmog({item = 94720, slot = L['1h_sword']}) 
+        Achievement({id = 8101, criteria = 22815}),
+        Transmog({item = 94720, slot = L['1h_sword']})
     }
-}) 
+})
 
 map.nodes[53114705] = RareElite({
     id = 69767,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 22817}), 
-        Transmog({item = 94826, slot = L['bow']}) 
+        Achievement({id = 8101, criteria = 22817}),
+        Transmog({item = 94826, slot = L['bow']})
     }
-}) 
+})
 
 map.nodes[44476103] = RareElite({
     id = 69339,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 23205}), 
-        Transmog({item = 94825, slot = L['1h_mace']}) 
+        Achievement({id = 8101, criteria = 23205}),
+        Transmog({item = 94825, slot = L['1h_mace']})
     }
-}) 
+})
 
 map.nodes[49942065] = RareElite({
     id = 69347,
     note = L['ritualstone_needed'],
     rewards = {
-        Achievement({id = 8101, criteria = 23206}), 
-        Transmog({item = 94823, slot = L['2h_axe']}) 
+        Achievement({id = 8101, criteria = 23206}),
+        Transmog({item = 94823, slot = L['2h_axe']})
     }
-}) 
-
+})
 
 map.nodes[35307020] = Lorewalker({
     rewards = {Achievement({id = 8049, criteria = 22708})}
-}) 
+})
 
 map.nodes[66024462] = Lorewalker({
     rewards = {Achievement({id = 8049, criteria = 22709})}
-}) 
+})
 
 map.nodes[36307035] = Lorewalker({
     rewards = {Achievement({id = 8049, criteria = 22710})}
-}) 
+})
 
 map.nodes[52654138] = Lorewalker({
     rewards = {Achievement({id = 8049, criteria = 22711})}
-}) 
+})
 
 map.nodes[40184075] = Lorewalker({
     rewards = {Achievement({id = 8050, criteria = 22714})}
-}) 
+})
 
 map.nodes[47075991] = Lorewalker({
     rewards = {Achievement({id = 8050, criteria = 22714})}
-}) 
+})
 
 map.nodes[34896559] = Lorewalker({
     rewards = {Achievement({id = 8050, criteria = 22715})},
     pois = {POI({35126190})}
-}) 
+})
 
 map.nodes[60756878] = Lorewalker({
     rewards = {Achievement({id = 8050, criteria = 22716})}
-}) 
+})
 
 map.nodes[35835471] = Lorewalker({
     rewards = {Achievement({id = 8051, criteria = 22717})}
-}) 
+})
 
 map.nodes[59292626] = Lorewalker({
     rewards = {Achievement({id = 8051, criteria = 22718})}
-}) 
+})
 
 map.nodes[49922035] = Lorewalker({
     rewards = {Achievement({id = 8051, criteria = 22719})}
-}) 
+})
 
 map.nodes[62533772] = Lorewalker({
     rewards = {Achievement({id = 8051, criteria = 22720})}
-}) 
-
+})
 
 local Kroshik = Class('Kroshik', Collectible,
     {icon = 458255, group = ns.groups.KROSHIK})
@@ -265,31 +262,31 @@ map.nodes[51307104] = Kroshik({
     id = 69907,
     note = L['kroshik_bow'],
     rewards = {
-        Achievement({id = 8108, criteria = 22832}) 
+        Achievement({id = 8108, criteria = 22832})
     },
     pois = {POI({49917575})}
-}) 
+})
 
 map.nodes[51227413] = Kroshik({
     id = 69908,
     note = L['kroshik_baby'],
     rewards = {
-        Achievement({id = 8108, criteria = 22833}) 
+        Achievement({id = 8108, criteria = 22833})
     }
-}) 
+})
 
 map.nodes[52828222] = Kroshik({
     id = 69218,
     note = L['kroshik_adult'],
     rewards = {
-        Achievement({id = 8108, criteria = 22834}) 
+        Achievement({id = 8108, criteria = 22834})
     }
-}) 
+})
 
 map.nodes[55078807] = Kroshik({
     id = 70226,
     note = L['kroshik_bow'],
     rewards = {
-        Achievement({id = 8108, criteria = 22835}) 
+        Achievement({id = 8108, criteria = 22835})
     }
-}) 
+})

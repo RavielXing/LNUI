@@ -2,13 +2,12 @@ local _,rematch = ...
 local C = rematch.constants
 local settings = rematch.settings
 
+local setView, populateList, handleSelect, setupSelect, getDataHeight, updateListSpeed
+local disableSearch = false
 
-local setView, populateList, handleSelect, setupSelect, getDataHeight, updateListSpeed 
-local disableSearch = false 
+local selectFrames = {}
 
-local selectFrames = {} 
-
-local allLists = {} 
+local allLists = {}
 
 RematchAutoScrollBoxMixin = {}
 
@@ -22,8 +21,8 @@ function RematchAutoScrollBoxMixin:Setup(definition)
         return
     end
 
-    Mixin(self,definition) 
-    self.displayData = {} 
+    Mixin(self,definition)
+    self.displayData = {}
 
     if self.allButton then
         self.allButton:SetScript("OnClick",function()
@@ -34,11 +33,11 @@ function RematchAutoScrollBoxMixin:Setup(definition)
 
     if self.searchBox then
         self.searchMask = ""
-        self.searchBox:SetScript("OnTextChanged",function(editBox) 
+        self.searchBox:SetScript("OnTextChanged",function(editBox)
             local text = editBox:GetText()
             local newMask
             if text and text:match(rematch.constants.PET_ID_PATTERN) then
-                newMask = text 
+                newMask = text
             else
                 newMask = rematch.utils:DesensitizeText(text)
             end
@@ -65,16 +64,16 @@ function RematchAutoScrollBoxMixin:Setup(definition)
 
     self.ScrollBox:RegisterCallback("OnScroll",function(...)
         local _,percent,_,extent = ...
-        if extent==0 then 
+        if extent==0 then
             self.ScrollToTopButton:SetToDisable()
             self.ScrollToBottomButton:SetToDisable()
-        elseif percent<0.00000001 then 
+        elseif percent<0.00000001 then
             self.ScrollToTopButton:SetToDisable()
             self.ScrollToBottomButton:SetToEnable()
-        elseif percent>0.99999999 then 
+        elseif percent>0.99999999 then
             self.ScrollToTopButton:SetToEnable()
             self.ScrollToBottomButton:SetToDisable()
-        else 
+        else
             self.ScrollToTopButton:SetToEnable()
             self.ScrollToBottomButton:SetToEnable()
         end
@@ -84,7 +83,7 @@ function RematchAutoScrollBoxMixin:Setup(definition)
         updateListSpeed(self)
     end)
 
-    setView(self) 
+    setView(self)
 
     self.ScrollBox:SetPanExtent(self.isCompact and self.compactHeight or self.normalHeight)
 
@@ -112,9 +111,9 @@ function RematchAutoScrollBoxMixin:Update()
     end
     if not self:IsScrollable() then
         local lastListButton = self:GetLastListButton()
-        if lastListButton then 
+        if lastListButton then
             self.CaptureButton:SetPoint("TOPLEFT",lastListButton,"BOTTOMLEFT")
-        else 
+        else
             self.CaptureButton:SetPoint("TOPLEFT",self,"TOPLEFT",5,-4)
         end
         self.CaptureButton:SetPoint("BOTTOMRIGHT",self,"BOTTOMRIGHT",-29,4)
@@ -188,7 +187,7 @@ end
 
 function RematchAutoScrollBoxMixin:SetCompactMode(isCompact)
     local newCompact = isCompact and true or false
-    if self:GetCompactMode()~=newCompact then 
+    if self:GetCompactMode()~=newCompact then
         self.isCompact = newCompact
         setView(self)
         self.ScrollBox:SetPanExtent(self.isCompact and self.compactHeight or self.normalHeight)
@@ -216,9 +215,9 @@ end
 
 function RematchAutoScrollBoxMixin:ToggleHeader(data)
     if self.expandedHeaders and not self:IsSearching() and not self:IsHeadersLocked() and self.headerCriteria(self,data) then
-        self.expandedHeaders[data] = not self.expandedHeaders[data] or nil 
+        self.expandedHeaders[data] = not self.expandedHeaders[data] or nil
         self:Update()
-        if self.expandedHeaders[data] then 
+        if self.expandedHeaders[data] then
             self:ScrollHeaderIntoView(data)
         end
     end
@@ -252,14 +251,14 @@ function RematchAutoScrollBoxMixin:CollapseAllButData(data)
     if self.expandedHeaders then
         local expandedCount = 0
         local expandedData
-        if rematch.utils:GetSize(self.expandedHeaders)==1 then 
+        if rematch.utils:GetSize(self.expandedHeaders)==1 then
             for _,atData in ipairs(self.displayData) do
-                if atData==data then 
-                    return 
+                if atData==data then
+                    return
                 end
             end
         end
-        wipe(self.expandedHeaders) 
+        wipe(self.expandedHeaders)
         local atHeader
         for _,atData in ipairs(self.allData) do
             if self.headerCriteria(self,atData) then
@@ -367,20 +366,20 @@ end
 
 function RematchAutoScrollBoxMixin:ScrollHeaderIntoView(data)
     if not data or not self.headerCriteria or not self.headerCriteria(self,data) then
-        return 
+        return
     end
-    local height = 0 
+    local height = 0
     local frameHeight = floor(self:GetHeight() + 0.5)
     local topOffset = floor(self.ScrollBox:GetDerivedScrollOffset() + 0.5)
     local bottomOffset = topOffset + frameHeight
     local headerOffset
     local contentHeight
     for index,atData in ipairs(self.displayData) do
-        if headerOffset and contentHeight then 
+        if headerOffset and contentHeight then
             break
         elseif atData==data then
             headerOffset = height
-        elseif headerOffset and self.headerCriteria(self,atData) then 
+        elseif headerOffset and self.headerCriteria(self,atData) then
             contentHeight = height - headerOffset
         end
         height = height + getDataHeight(self,atData)
@@ -397,9 +396,9 @@ function RematchAutoScrollBoxMixin:ScrollHeaderIntoView(data)
     contentHeight = contentHeight + self.headerHeight/2
     if contentHeight >= frameHeight then
         self.ScrollBox:ScrollToOffset(headerOffset,frameHeight)
-    else 
+    else
         local difference = headerOffset+contentHeight - bottomOffset + 8
-        if difference ~= 0 then 
+        if difference ~= 0 then
             self.ScrollBox:ScrollToOffset(topOffset+difference,frameHeight)
         end
     end
@@ -411,7 +410,7 @@ function RematchAutoScrollBoxMixin:ScrollDataIntoView(data)
         return
     end
     local found = false
-    local headerID 
+    local headerID
     for _,atData in ipairs(self.allData) do
         if self.headerCriteria and self.headerCriteria(self,atData) then
             headerID = atData
@@ -421,20 +420,20 @@ function RematchAutoScrollBoxMixin:ScrollDataIntoView(data)
         end
     end
     if not found then
-        return 
+        return
     end
     if headerID and not self.expandedHeaders[headerID] then
-        self:ToggleHeader(headerID) 
+        self:ToggleHeader(headerID)
     end
     if self:IsDataVisible(data) then
-        return 
+        return
     end
     local height = 0
     for index,atData in ipairs(self.displayData) do
         if atData==data then
             local frameHeight = floor(self:GetHeight()+0.5)
             self.ScrollBox:ScrollToOffset(height-frameHeight/2+getDataHeight(self,data),frameHeight)
-            return 
+            return
         end
         height = height + getDataHeight(self,atData)
     end
@@ -442,7 +441,7 @@ end
 
 function RematchAutoScrollBoxMixin:BlingData(data)
     if not self:IsDataVisible(data) then
-        self:ScrollDataIntoView(data) 
+        self:ScrollDataIntoView(data)
     end
     for _,frame in pairs(self.ScrollBox:GetFrames()) do
         if frame.data==data and frame:IsVisible() then
@@ -463,14 +462,14 @@ end
 function RematchAutoScrollBoxMixin:IsDataVisible(data)
     for _,frame in pairs(self.ScrollBox:GetFrames()) do
         if frame.data==data and frame:IsVisible() then
-            return true 
+            return true
         end
     end
-    return false 
+    return false
 end
 
 function RematchAutoScrollBoxMixin:IsDataInView(data)
-    local height = 0 
+    local height = 0
     local frameHeight = floor(self:GetHeight() + 0.5)
     local topOffset = floor(self.ScrollBox:GetDerivedScrollOffset() + 0.5)
     local bottomOffset = topOffset + frameHeight
@@ -481,7 +480,7 @@ function RematchAutoScrollBoxMixin:IsDataInView(data)
         height = height + getDataHeight(self,atData)
     end
     if height >= topOffset and (height + getDataHeight(self,data)) <= bottomOffset then
-        return true, height, topOffset 
+        return true, height, topOffset
     else
         return false, height, topOffset
     end
@@ -494,7 +493,6 @@ function RematchAutoScrollBoxMixin:GetDataFrame(data)
         end
     end
 end
-
 
 RematchAutoScrollBoxScrollToEndMixin = {}
 
@@ -523,7 +521,7 @@ function RematchAutoScrollBoxScrollToEndMixin:SetToEnable()
         self.isDisabled = false
         self:GetScript("OnMouseUp")(self)
         self:SetAlpha(1)
-        self:GetParent().ScrollBar[self.stepButton]:SetAlpha(1) 
+        self:GetParent().ScrollBar[self.stepButton]:SetAlpha(1)
         self.Highlight:SetAlpha(0.3)
     end
 end
@@ -532,12 +530,11 @@ function RematchAutoScrollBoxScrollToEndMixin:SetToDisable()
     if not self.isDisabled then
         self:GetScript("OnMouseUp")(self)
         self:SetAlpha(0.5)
-        self:GetParent().ScrollBar[self.stepButton]:SetAlpha(0.5) 
+        self:GetParent().ScrollBar[self.stepButton]:SetAlpha(0.5)
         self.Highlight:SetAlpha(0)
         self.isDisabled = true
     end
 end
-
 
 function populateList(self)
     wipe(self.displayData)
@@ -545,7 +542,7 @@ function populateList(self)
     local hasHeaders = self.expandedHeaders and self.headerTemplate and self.headerCriteria and true or false
     local hasSearch = self.searchHit and self:IsSearching()
     if hasHeaders and hasSearch then
-        wipe(self.expandedHeaders) 
+        wipe(self.expandedHeaders)
     end
     for index,data in ipairs(self.allData) do
         local add = false
@@ -562,17 +559,17 @@ function populateList(self)
             end
         elseif hasHeaders and hasSearch then
             if self.headerCriteria(self,data) then
-                add = true 
+                add = true
                 if index>1 then
                     local lastData = self.displayData[#self.displayData]
                     if self.headerCriteria(self,lastData) and not self.searchHit(self,self.searchMask,lastData) then
-                        tremove(self.displayData,#self.displayData) 
+                        tremove(self.displayData,#self.displayData)
                     end
                 end
                 skip = not self.searchHit(self,self.searchMask,data)
-            elseif not skip then 
+            elseif not skip then
                 add = true
-            elseif self.searchHit(self,self.searchMask,data) then 
+            elseif self.searchHit(self,self.searchMask,data) then
                 add = true
             end
         end
@@ -590,7 +587,7 @@ end
 
 function setView(self)
     if self.view then
-        self.view:Flush() 
+        self.view:Flush()
     end
     local isCompact = self.isCompact and type(self.compactFill)=="function" and type(self.compactTemplate)=="string"
     self.view = CreateScrollBoxListLinearView()
@@ -624,13 +621,13 @@ function setView(self)
     ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox,self.ScrollBar,self.view)
 
     if self.headerTemplate and self.headerCriteria then
-        disableSearch = true 
+        disableSearch = true
         self.dataProvider = CreateDataProvider()
         self.dataProvider:Insert("PrimeHeader")
         self.dataProvider:Insert("PrimeNonHeader")
         self.dataProvider:Insert("PrimePlaceholder")
         self.ScrollBox:SetDataProvider(self.dataProvider,ScrollBoxConstants.RetainScrollPosition)
-        self.dataProvider:RemoveIndexRange(1,2) 
+        self.dataProvider:RemoveIndexRange(1,2)
         disableSearch = false
     end
 end
@@ -638,13 +635,13 @@ end
 function handleSelect(self,button)
     if selectFrames[self] then
         for _,selectFrame in pairs(selectFrames[self]) do
-            if button.data and button.data==selectFrame.data then 
+            if button.data and button.data==selectFrame.data then
                 selectFrame:SetParent(button)
                 selectFrame:SetPoint("TOPLEFT",selectFrame.parentKey and button[selectFrame.parentKey] or button,"TOPLEFT")
                 selectFrame:SetPoint("BOTTOMRIGHT",selectFrame.parentKey and button[selectFrame.parentKey] or button,"BOTTOMRIGHT")
                 selectFrame:Show()
                 selectFrame.parent = button
-            elseif selectFrame.parent==button or not selectFrame.parent then 
+            elseif selectFrame.parent==button or not selectFrame.parent then
                 selectFrame:Hide()
                 selectFrame.parent = nil
             end
@@ -673,7 +670,7 @@ function updateListSpeed(list)
             wheelPanScalar = 1
         elseif speed==C.MOUSE_SPEED_NORMAL then
             wheelPanScalar = 2
-        else 
+        else
             local panExtent = max(scrollBox:GetPanExtent() or 0,1)
             local height = list:GetHeight()-panExtent
             if speed==C.MOUSE_SPEED_MEDIUM then

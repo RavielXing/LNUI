@@ -209,7 +209,6 @@ function Internal:TriggerEvent(event, ...)
 	return self.callbacks:Fire(event, ...)
 end
 
-
 local FILTER_PATTERN = ERR_CHAT_PLAYER_NOT_FOUND_S:format("(.+)")
 local lastFilteredLineID = nil
 
@@ -306,9 +305,9 @@ end
 
 local function CanExchangeWithGameAccount(account)
 	if not account.isOnline then
-		return false  
+		return false
 	elseif account.clientProgram ~= BNET_CLIENT_WOW then
-		return false  
+		return false
 	elseif not account.isInCurrentRegion then
 		return false
 	end
@@ -318,11 +317,11 @@ local function CanExchangeWithGameAccount(account)
 	local factionName   = account.factionName
 
 	if not characterName or characterName == "" or characterName == UNKNOWNOBJECT then
-		return false  
+		return false
 	elseif not realmName or realmName == "" then
-		return false  
+		return false
 	elseif Internal.SameRealm[realmName] and factionName == UnitFactionGroup("player") then
-		return false  
+		return false
 	else
 		return true
 	end
@@ -332,9 +331,9 @@ function Internal:UpdateBattleNetAccountData()
 	self.bnetGameAccounts = {}
 
 	if not BNFeaturesEnabledAndConnected() then
-		return  
+		return
 	elseif not IsLoggedIn() then
-		return  
+		return
 	end
 
 	for _, _, account in EnumerateFriendGameAccounts() do
@@ -350,9 +349,9 @@ end
 
 function Internal:GetBattleNetAccountName(senderAccountID)
 	if not BNFeaturesEnabledAndConnected() then
-		return nil  
+		return nil
 	elseif not self.bnetGameAccounts then
-		return nil  
+		return nil
 	end
 
 	for playerName, gameAccountID in pairs(self.bnetGameAccounts) do
@@ -366,11 +365,11 @@ end
 
 function Internal:GetBattleNetAccountID(targetName)
 	if not BNFeaturesEnabledAndConnected() then
-		return nil  
+		return nil
 	elseif not self.bnetGameAccounts then
-		return nil  
+		return nil
 	elseif UnitGUID(Ambiguate(targetName, "none")) then
-		return nil  
+		return nil
 	end
 
 	for playerName, gameAccountID in pairs(self.bnetGameAccounts) do

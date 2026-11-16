@@ -45,7 +45,7 @@ local function monitorFakeCast(self)
 		if( cast and cast.spellName ) then
 			Cast:EventStopCast(self.parent, "UNIT_SPELLCAST_STOP", unit, cast.castID, cast.spellID)
 		end
-		
+
 		self.durationObj = nil
 		self.spellName = nil
 		self.spellID = nil
@@ -59,7 +59,7 @@ local function monitorFakeCast(self)
 	else
 		if (UnitCastingDuration) then local dok; dok, durationObj = pcall(UnitCastingDuration, unit); if not dok then durationObj = nil end end
 	end
-	
+
 	if (durationObj and (not self.durationObj or self.durationObj ~= durationObj)) then
 		self.durationObj = durationObj
 		self.spellName = spell
@@ -125,7 +125,7 @@ function Cast:OnEnable(frame)
 	frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", self, "EventUpdateChannel")
 	frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", self, "EventStopCast")
 	frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_UPDATE", self, "EventDelayChannel")
-	
+
 	if( UnitEmpoweredChannelDuration ) then
 		frame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_START", self, "EventUpdateChannel")
 		frame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_STOP", self, "EventStopCast")
@@ -399,7 +399,7 @@ function Cast:DoCastsMatch(storedID, ...)
 	local numArgs = select("#", ...)
 	for i = 1, numArgs do
 		local arg = select(i, ...)
-		
+
 		if (_G.issecretvalue and _G.issecretvalue(arg)) then
 			if (storedID == "secret_cast") then return true end
 		else
@@ -412,11 +412,11 @@ end
 function Cast:EventStopCast(frame, event, unit, castID, spellID, ...)
 	local cast = frame.castBar.bar
 	local match = self:DoCastsMatch(cast.castID, castID, spellID, ...)
-	
-	if( event == "UNIT_SPELLCAST_CHANNEL_STOP" and not castID ) then 
+
+	if( event == "UNIT_SPELLCAST_CHANNEL_STOP" and not castID ) then
 		if (safeCastID(cast.spellID) == safeCastID(spellID)) then match = true end
 	end
-	
+
 	if( not match or ( event == "UNIT_SPELLCAST_FAILED" and cast.isChannelled ) ) then return end
 
 	if( cast.time.enabled ) then
@@ -426,11 +426,11 @@ function Cast:EventStopCast(frame, event, unit, castID, spellID, ...)
 	if( ShadowUF.db.profile.units[frame.unitType].castBar.autoHide ) then
 		ShadowUF.Layout:SetBarVisibility(frame, "castBar", true)
 	end
-	
+
 	if( cast.usingDurationObject ) then
 		cast.usingDurationObject = nil
 	end
-	
+
 	cast.spellName = nil
 	cast.spellID = nil
 	cast.important = false
@@ -446,7 +446,7 @@ end
 function Cast:EventInterruptCast(frame, event, unit, castID, spellID, ...)
 	local cast = frame.castBar.bar
 	local match = self:DoCastsMatch(cast.castID, castID, spellID, ...)
-	
+
 	if( not match ) then return end
 
 	setBarColor(cast, ShadowUF.db.profile.castColors.interrupted.r, ShadowUF.db.profile.castColors.interrupted.g, ShadowUF.db.profile.castColors.interrupted.b)
@@ -461,7 +461,7 @@ function Cast:EventInterruptCast(frame, event, unit, castID, spellID, ...)
 	if( cast.usingDurationObject ) then
 		cast.usingDurationObject = nil
 	end
-	
+
 	cast.spellID = nil
 	cast.important = false
 	cast.fadeElapsed = FADE_TIME + 0.20
@@ -475,7 +475,7 @@ end
 function Cast:EventCastSucceeded(frame, event, unit, castID, spellID, ...)
 	local cast = frame.castBar.bar
 	local match = self:DoCastsMatch(cast.castID, castID, spellID, ...)
-	
+
 	if( not cast.isChannelled and match ) then
 		setBarColor(cast, ShadowUF.db.profile.castColors.finished.r, ShadowUF.db.profile.castColors.finished.g, ShadowUF.db.profile.castColors.finished.b)
 	end
@@ -492,7 +492,7 @@ end
 function Cast:UpdateDelay(frame, spell, displayName, icon, startTime, endTime)
 	if( not spell or not frame.castBar.bar.startTime ) then return end
 	local cast = frame.castBar.bar
-	
+
 	if( cast.usingDurationObject ) then return end
 
 	startTime = startTime / 1000
@@ -542,10 +542,9 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 
 	cast.isChannelled = channelled
 	cast.usingDurationObject = nil
-	
-	
+
 	local hasSecretTimes = _G.issecretvalue and (_G.issecretvalue(startTime) or _G.issecretvalue(endTime))
-	
+
 	if (hasSecretTimes) then
 		local durationObj
 		if (channelled) then
@@ -554,17 +553,17 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 		else
 			if (UnitCastingDuration) then durationObj = UnitCastingDuration(frame.unitSUF) end
 		end
-		
+
 		if (durationObj and type(durationObj) == "userdata") then
 			cast.usingDurationObject = true
 			cast.durationObject = durationObj
-			
+
 			if (cast.SetTimerDuration) then
 				local direction = channelled and Enum.StatusBarTimerDirection.RemainingTime or Enum.StatusBarTimerDirection.ElapsedTime
 				cast:SetMinMaxValues(0, 1)
 				cast:SetTimerDuration(durationObj, Enum.StatusBarInterpolation.Immediate, direction)
 			end
-			
+
 			cast.startTime = GetTime()
 			cast.endTime = cast.startTime + 1
 			cast.endSeconds = 1
@@ -573,23 +572,23 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 	else
 		local startSeconds = startTime / 1000
 		local endSeconds = endTime / 1000
-	
+
 		cast.startTime = startSeconds
 		cast.endTime = endSeconds
 		cast.endSeconds = cast.endTime - cast.startTime
 		cast.elapsed = cast.isChannelled and cast.endSeconds or 0
 		cast.durationObject = nil
-		
+
 		cast:SetMinMaxValues(0, cast.endSeconds)
 		cast:SetValue(cast.elapsed)
 	end
-	
+
 	cast.spellName = spell
 	cast.spellID = spellID
 	cast.castID = safeCastID(channelled and spellID or castID)
 	cast.pushback = 0
 	cast.lastUpdate = cast.startTime
-	
+
 	cast:SetAlpha(ShadowUF.db.profile.bars.alpha)
 	cast:Show()
 
@@ -598,7 +597,7 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 	else
 		cast:SetScript("OnUpdate", castOnUpdate)
 	end
-	
+
 	cast.important = false
 	if( spellID ) then
 		cast.important = C_Spell.IsSpellImportant(spellID)

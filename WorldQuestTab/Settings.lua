@@ -9,12 +9,10 @@ local SETTING_SPACING = 2;
 local SETTINGS_PADDING_TOP = 5;
 local SETTINGS_PADDING_BOTTOM = 15;
 
-
 _M.WQT_SettingsBaseMixin = {};
 
 function _M.WQT_SettingsBaseMixin:OnLoad()
 	self.tooltipOffsetY = -self:GetHeight();
-
 
 	local baseLevel = self:GetFrameLevel();
 	if (self.DisabledOverlay) then
@@ -76,7 +74,7 @@ function _M.WQT_SettingsBaseMixin:Init(data)
 	if (self.Label) then
 		self.Label:SetText(data.label);
 	end
-	
+
 	if (self.NewFeature) then
 		self.NewFeature:SetShown(data.isNew);
 	end
@@ -121,12 +119,11 @@ function _M.WQT_SettingsBaseMixin:SetDisabled(value)
 	if (self.Label and not self.staticLabelFont) then
 		self.Label:SetFontObject(value and "GameFontDisable" or "GameFontNormal");
 	end
-	
+
 	if (self.DisabledOverlay) then
 		self.DisabledOverlay:SetShown(value);
 	end
 end
-
 
 _M.WQT_SettingsQuestListMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
@@ -174,7 +171,7 @@ function _M.WQT_SettingsQuestListMixin:OnLoad()
 	self.dummyQuestInfo.isValid = true;
 	self.dummyQuestInfo.passedFilter = true;
 	self.dummyQuestInfo.classification = Enum.QuestClassification.WorldQuest;
-	
+
 	self.dummyQuestInfo.time = { ["seconds"] = 291863; };
 	self.dummyQuestInfo.rewardList = {
 		{
@@ -236,7 +233,6 @@ function _M.WQT_SettingsQuestListMixin:UpdateState()
 	self.Preview:Update(self.dummyQuestInfo, true);
 end
 
-
 _M.WQT_SettingsCheckboxMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
 function _M.WQT_SettingsCheckboxMixin:OnLoad()
@@ -271,7 +267,6 @@ function _M.WQT_SettingsCheckboxMixin:SetDisabled(value)
 		self.CheckBox:Enable();
 	end
 end
-
 
 _M.WQT_SettingsSliderMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
@@ -352,7 +347,7 @@ end
 
 function _M.WQT_SettingsSliderMixin:OnValueChanged(value, userInput)
 	value = tonumber(value);
-	if (not value) then 
+	if (not value) then
 		self:UpdateState();
 		return;
 	end
@@ -363,7 +358,6 @@ function _M.WQT_SettingsSliderMixin:OnValueChanged(value, userInput)
 		_M.WQT_SettingsBaseMixin.OnValueChanged(self, value, userInput);
 	end
 end
-
 
 _M.WQT_SettingsColorMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
@@ -430,10 +424,10 @@ end
 
 function _M.WQT_SettingsColorMixin:StartPicking()
 	if (not self.getValueFunc) then return; end
-	
+
 	local color = self.getValueFunc(self.colorID);
 	local r, g, b = color:GetRGB();
-	
+
 	local colorInfo = {
 		["swatchFunc"] = function () self:UpdateFromPicker() end,
 		["cancelFunc"] = function () self:ResetColor(true); self:StopPicking(); end,
@@ -442,7 +436,7 @@ function _M.WQT_SettingsColorMixin:StartPicking()
 		["b"] = b,
 		["extraInfo"] = "test"
 	}
-	
+
 	self.Label:Hide();
 	self.ExampleText:Show();
 	self.ExampleRing:Show();
@@ -458,7 +452,6 @@ function _M.WQT_SettingsColorMixin:StopPicking()
 	self:UpdateState();
 end
 
-
 _M.WQT_SettingsDropDownMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
 function _M.WQT_SettingsDropDownMixin:OnLoad()
@@ -472,7 +465,7 @@ function _M.WQT_SettingsDropDownMixin:Init(data)
 
 	self.Dropdown.data = data;
 	self.Dropdown:SetupMenu(function(dropdown, rootDescription) self:DropdownSetup(dropdown, rootDescription) end);
-	
+
 	self:UpdateState();
 end
 
@@ -552,7 +545,6 @@ function _M.WQT_SettingFunctionalButtonMixin:OnMouseUp()
 	self.Label:AdjustPointsOffset(-1, 1);
 end
 
-
 _M.WQT_SettingsButtonMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
 function _M.WQT_SettingsButtonMixin:OnLoad()
@@ -574,7 +566,6 @@ function _M.WQT_SettingsButtonMixin:Init(data)
 	_M.WQT_SettingsBaseMixin.Init(self, data);
 	self:UpdateState();
 end
-
 
 _M.WQT_SettingsConfirmButtonMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
@@ -627,7 +618,6 @@ function _M.WQT_SettingsConfirmButtonMixin:SetPickingState(isPicking)
 	self:Layout();
 end
 
-
 _M.WQT_SettingsTextInputMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
 function _M.WQT_SettingsTextInputMixin:OnLoad()
@@ -676,8 +666,6 @@ function _M.WQT_SettingsTextInputMixin:OnValueChanged(value, userInput)
 	self:UpdateState();
 end
 
-
-
 _M.WQT_SettingsTextMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
 function _M.WQT_SettingsTextMixin:Init(data)
@@ -698,7 +686,6 @@ function _M.WQT_SettingsTextMixin:Init(data)
 	self:SetHeight(stringHeight + topPadding + bottomPadding);
 	self.Label:SetHeight(stringHeight);
 end
-
 
 _M.WQT_SettingsCategoryMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
@@ -742,8 +729,6 @@ function _M.WQT_SettingsCategoryMixin:SetExpanded(expanded)
 	WQT_CallbackRegistry:TriggerEvent("WQT.Settings.CategoryToggled", self.categoryID, self.isExpanded);
 end
 
-
-
 WQT_SettingElementDataMixin = {};
 
 function WQT_SettingElementDataMixin:Init(template, label, tooltip, categoryID, tag)
@@ -783,7 +768,7 @@ end
 
 function WQT_SettingElementDataMixin:SetIsVisibleFunction(func)
 	if (type(func) ~= "function") then error("'func' must be a function value"); end;
-	
+
 	self.elementData.data.isVisibleFunc = func;
 end
 
@@ -794,7 +779,6 @@ end
 function WQT_SettingElementDataMixin:MarkAsSuggestReload()
 	self.elementData.data.suggestReload = true;
 end
-
 
 WQT_SettingsCategoryDataMixin = {};
 
@@ -831,7 +815,6 @@ end
 function WQT_SettingsCategoryDataMixin:AddSubCategory(categoryID, label, expanded)
 	if (type(categoryID) ~= "string") then error("'categoryID' must be a string value"); return; end
 	local category = CreateAndInitFromMixin(WQT_SettingsCategoryDataMixin, categoryID, label, expanded, true);
-
 
 	table.insert(self.subCategories, category);
 	return category;
@@ -962,7 +945,6 @@ function WQT_SettingsCategoryDataMixin:ToggleExpanded()
 	self.elementData.data.expanded = not self.elementData.data.expanded;
 end
 
-
 WQT_SettingsDataContainerMixin = {};
 
 function WQT_SettingsDataContainerMixin:Init()
@@ -997,7 +979,6 @@ function WQT_SettingsDataContainerMixin:GetCategoryByID(categoryID)
 
 	return foundCategory;
 end
-
 
 _M.WQT_SettingsFrameMixin = {};
 
@@ -1084,7 +1065,7 @@ function _M.WQT_SettingsFrameMixin:Init()
 		self);
 
 	local CATEGORY_DEFAULT_EXPANDED = true;
-	do 
+	do
 		local changeLogCategory = self.dataContainer:AddCategory("CHANGELOG", _L:Get("WHATS_NEW"), not CATEGORY_DEFAULT_EXPANDED);
 
 		local ChangelogSections = {
@@ -1121,18 +1102,18 @@ function _M.WQT_SettingsFrameMixin:Init()
 			end
 		end
 
-		do 
+		do
 			StartVersionCategory("12.1.05");
 			AddSection(ChangelogSections.Intro, {
 				"12.1.5版本补丁更新";
 			});
 		end
-	end 
+	end
 
-	do 
+	do
 		local category = self.dataContainer:AddCategory("PROFILES", _L:Get("PROFILES"), not CATEGORY_DEFAULT_EXPANDED);
 
-		do 
+		do
 			local data = category:AddDropdown("CURRENT_PROFILE", _L:Get("CURRENT_PROFILE"), _L:Get("CURRENT_PROFILE_TT"), function() return WQT_Profiles:GetProfiles() end);
 			data:SetGetValueFunction(function() return WQT.db.char.activeProfile; end);
 			data:SetValueChangedFunction(function(value)
@@ -1141,46 +1122,46 @@ function _M.WQT_SettingsFrameMixin:Init()
 			end);
 		end
 
-		do 
+		do
 			local data = category:AddTextInput("PROFILE_NAME", _L:Get("PROFILE_NAME"), _L:Get("PROFILE_NAME_TT"));
 			data:SetGetValueFunction(function() return WQT_Profiles:GetActiveProfileName(); end);
 			data:SetValueChangedFunction(function(value) return WQT_Profiles:ChangeActiveProfileName(value); end);
 			data:SetIsVisibleFunction(function() return not WQT_Profiles:DefaultIsActive() end);
 		end
 
-		do 
+		do
 			local data = category:AddButton("CREATE_PROFILE", _L:Get("NEW_PROFILE"), _L:Get("NEW_PROFILE_TT"));
 			data:SetValueChangedFunction(function() return WQT_Profiles:CreateNew(); end);
 		end
 
-		do 
+		do
 			local data = category:AddConfirmButton("RESET_PROFILE", _L:Get("RESET_PROFILE"), _L:Get("RESET_PROFILE_TT"));
 			data:SetValueChangedFunction(function() return WQT_Profiles:ResetActive(); end);
 		end
 
-		do 
+		do
 			local data = category:AddConfirmButton("REMOVE_PROFILE", _L:Get("REMOVE_PROFILE"), _L:Get("REMOVE_PROFILE_TT"));
 			data:SetValueChangedFunction(function() return WQT_Profiles:Delete(WQT_Profiles:GetActiveProfileId()); end);
 			data:SetIsVisibleFunction(function() return not WQT_Profiles:DefaultIsActive() end);
 		end
-	end 
+	end
 
-	do 
+	do
 		local category = self.dataContainer:AddCategory("GENERAL", GENERAL, CATEGORY_DEFAULT_EXPANDED);
 
-		do 
+		do
 			local data = category:AddCheckbox("DEFAULT_TAB", _L:Get("DEFAULT_TAB"), _L:Get("DEFAULT_TAB_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.general.defaultTab; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.general.defaultTab = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("SAVE_FILTERS", _L:Get("SAVE_SETTINGS"), _L:Get("SAVE_SETTINGS_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.general.saveFilters; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.general.saveFilters = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("PRECISE_FILTERS", _L:Get("PRECISE_FILTER"), _L:Get("PRECISE_FILTER_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.general.preciseFilters; end);
 			data:SetValueChangedFunction(function(value)
@@ -1193,13 +1174,13 @@ function _M.WQT_SettingsFrameMixin:Init()
 			end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("AUTO_EMISARRY", _L:Get("AUTO_EMISARRY"), _L:Get("AUTO_EMISARRY_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.general.autoEmisarry; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.general.autoEmisarry = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("CUSTOM_TOOLTIP", _L:Get("CUSTOM_TOOLIP"), _L:Get("CUSTOM_TOOLIP_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.general.useCustomTooltip; end);
 			data:SetValueChangedFunction(function(value)
@@ -1209,92 +1190,92 @@ function _M.WQT_SettingsFrameMixin:Init()
 			data:MarkAsSuggestReload();
 		end
 
-		do 
+		do
 			local enumZoneQuests = addon.variables:GetZoneQuestsEnum();
 			local options = {
 				CreateDropdownOption(enumZoneQuests.zone, _L:Get("ZONE_QUESTS_ZONE"), _L:Get("ZONE_QUESTS_ZONE_TT"));
 				CreateDropdownOption(enumZoneQuests.neighbor, _L:Get("ZONE_QUESTS_VISIBLE"), _L:Get("ZONE_QUESTS_VISIBLE_TT"));
 				CreateDropdownOption(enumZoneQuests.expansion, _L:Get("ZONE_QUESTS_EXPANSION"), _L:Get("ZONE_QUESTS_EXPANSION_TT"));
 			};
-		
+
 			local data = category:AddDropdown("ZONE_QUESTS", _L:Get("ZONE_QUESTS"), _L:Get("ZONE_QUESTS_TT"), options);
 			data:SetGetValueFunction(function() return WQT.settings.general.zoneQuests; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.general.zoneQuests = value; end);
 		end
 
-		do 
+		do
 			local subCategory = category:AddSubCategory("GENERAL_OLDCONTENT", _L:Get("PREVIOUS_EXPANSIONS"), not CATEGORY_DEFAULT_EXPANDED);
 
-			do 
+			do
 				local data = subCategory:AddCheckbox("CALLINGS_BOARD", _L:Get("CALLINGS_BOARD"), _L:Get("CALLINGS_BOARD_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.general.sl_callingsBoard; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.general.sl_callingsBoard = value; end);
 			end
 
-			do 
+			do
 				local data = subCategory:AddCheckbox("GENERIC_ANIMA", _L:Get("GENERIC_ANIMA"), _L:Get("GENERIC_ANIMA_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.general.sl_genericAnimaIcons; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.general.sl_genericAnimaIcons = value; end);
 			end
-			
-			do 
+
+			do
 				local data = subCategory:AddCheckbox("BOUNTY_COUNTER", _L:Get("EMISSARY_COUNTER"), _L:Get("EMISSARY_COUNTER_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.general.bountyCounter; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.general.bountyCounter = value; end);
 			end
-			
-			do 
+
+			do
 				local data = subCategory:AddCheckbox("BOUNTY_REWARD", _L:Get("EMISSARY_REWARD"), _L:Get("EMISSARY_REWARD_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.general.bountyReward; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.general.bountyReward = value; end);
 			end
-			
-			do 
+
+			do
 				local data = subCategory:AddCheckbox("BOUNTY_SELECTED_ONLY", _L:Get("EMISSARY_SELECTED_ONLY"), _L:Get("EMISSARY_SELECTED_ONLY_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.general.bountySelectedOnly; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.general.bountySelectedOnly = value; end);
 			end
 		end
-	end 
+	end
 
-	do 
+	do
 		local category = self.dataContainer:AddCategory("QUESTLIST", _L:Get("QUEST_LIST"), not CATEGORY_DEFAULT_EXPANDED);
 
-		do 
+		do
 			category:AddCustomTemplate("WQT_SettingsQuestListPreviewTemplate", "QUEST_PREVIEW");
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_LIST_TYPE", _L:Get("SHOW_TYPE"), _L:Get("SHOW_TYPE_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.typeIcon; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.typeIcon = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_LIST_INDEX", _L:Get("TASK_NUMBER"), _L:Get("TASK_NUMBER_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.index; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.index = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_LIST_FACTION", _L:Get("SHOW_FACTION"), _L:Get("SHOW_FACTION_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.factionIcon; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.factionIcon = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_ZONE", _L:Get("SHOW_ZONE"), _L:Get("SHOW_ZONE_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.showZone; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.showZone = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_WARBAND", _L:Get("SETTINGS_WARBAND_ICON"), _L:Get("SETTINGS_WARBAND_ICON_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.warbandIcon; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.warbandIcon = value; end);
 		end
 
-		do 
+		do
 			local valueMin = 0;
 			local valueMax = 5;
 			local valueStep = 1;
@@ -1303,40 +1284,40 @@ function _M.WQT_SettingsFrameMixin:Init()
 			data:SetValueChangedFunction(function(value) WQT.settings.list.rewardNumDisplay = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_AMOUNT_COLORS", _L:Get("AMOUNT_COLORS"), _L:Get("AMOUNT_COLORS_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.amountColors; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.amountColors = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_TIME_COLORS", _L:Get("LIST_COLOR_TIME"), _L:Get("LIST_COLOR_TIME_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.colorTime; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.colorTime = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_FULL_TIME", _L:Get("LIST_FULL_TIME"), _L:Get("LIST_FULL_TIME_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.fullTime; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.fullTime = value; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_FAVORITES_AT_TOP", _L:Get("LIST_FAVORITES_AT_TOP"), _L:Get("LIST_FAVORITES_AT_TOP_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.favoritesAtTop; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.favoritesAtTop = value; end);
-			data:MarkAsNew(); 
+			data:MarkAsNew();
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("QUEST_FADE_PINS", _L:Get("PIN_FADE_ON_PING"), _L:Get("PIN_FADE_ON_PING_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.pin.fadeOnPing; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.fadeOnPing = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 		end
-	end 
+	end
 
-	do 
+	do
 		local category = self.dataContainer:AddCategory("MAPPINS", _L:Get("MAP_PINS"), not CATEGORY_DEFAULT_EXPANDED);
 		local enumPinColorType = addon.variables:GetPinColorType();
 
@@ -1348,28 +1329,28 @@ function _M.WQT_SettingsFrameMixin:Init()
 				CreateDropdownOption(enumPinColorType.rarity, _L:Get("PIN_RING_QUALITY"), _L:Get("PIN_RING_QUALITY_TT"));
 			};
 
-		do 
+		do
 			local data = category:AddCheckbox("PIN_DISABLE_CHANGES", _L:Get("PIN_DISABLE"), _L:Get("PIN_DISABLE_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.pin.disablePoI; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.disablePoI = value; end);
 			data:MarkAsSuggestReload();
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("PIN_FILTER", _L:Get("FILTER_PINS"), _L:Get("FILTER_PINS_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.pin.filterPoI; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.filterPoI = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("PIN_ELITE_RING", _L:Get("PIN_ELITE_RING"), _L:Get("PIN_ELITE_RING_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.pin.eliteRing; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.eliteRing = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("MINI_TRACKING_GLOW", _L:Get("PIN_TRACKING_GLOW"), _L:Get("PIN_TRACKING_GLOW_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.pin.trackingGlow; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.trackingGlow = value; end);
@@ -1380,28 +1361,28 @@ function _M.WQT_SettingsFrameMixin:Init()
 			category:AddSeparator("PIN_ICON_SEPARATOR");
 		end
 
-		do 
+		do
 			local enumPinCenterType = addon.variables:GetPinCenterTypeEnum();
 			local options = {
 				CreateDropdownOption(enumPinCenterType.blizzard, _L:Get("BLIZZARD"), _L:Get("PIN_BLIZZARD_TT"));
 				CreateDropdownOption(enumPinCenterType.reward, REWARD, _L:Get("PIN_REWARD_TT"));
 				CreateDropdownOption(enumPinCenterType.faction, FACTION, _L:Get("PIN_FACTION_TT"));
 			};
-			
+
 			local data = category:AddDropdown("PIN_CENTER_TYPE", _L:Get("PIN_CENTER"), _L:Get("PIN_CENTER_TT"), options);
 			data:SetGetValueFunction(function() return WQT.settings.pin.centerType; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.centerType = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 		end
 
-		do 
+		do
 			local data = category:AddDropdown("PIN_RING_TYPE", _L:Get("PIN_RING_TITLE"), _L:Get("PIN_RING_TT"), colorOptions);
 			data:SetGetValueFunction(function() return WQT.settings.pin.ringType; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.ringType = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 		end
 
-		do 
+		do
 			local minValue = 0.8;
 			local maxValue = 1.5;
 			local valueStep = 0.01;
@@ -1416,27 +1397,27 @@ function _M.WQT_SettingsFrameMixin:Init()
 		end
 
 		local enumPinLabel = addon.variables:GetPinLabelEnum();
-		do 
+		do
 			local options = {
 				CreateDropdownOption(enumPinLabel.none, NONE, _L:Get("PIN_LABEL_NONE_TT"));
 				CreateDropdownOption(enumPinLabel.time, _L:Get("PIN_TIME"), _L:Get("PIN_TIME_TT"));
 				CreateDropdownOption(enumPinLabel.amount, _L:Get("PIN_LABEL_REWARD"), _L:Get("PIN_LABEL_REWARD_TT"));
 			};
-		
+
 			local data = category:AddDropdown("PIN_LABEL", _L:Get("PIN_LABEL"), _L:Get("PIN_LABEL_TT"), options);
 			data:SetGetValueFunction(function() return WQT.settings.pin.label; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.label = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 		end
 
-		do 
+		do
 			local data = category:AddDropdown("PIN_RING_TYPE", _L:Get("PIN_LABEL_COLOR"), _L:Get("PIN_LABEL_COLOR_TT"), colorOptions);
 			data:SetGetValueFunction(function() return WQT.settings.pin.labelColorType; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.labelColorType = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.label == enumPinLabel.none; end);
 		end
 
-		do 
+		do
 			local minValue = 0.8;
 			local maxValue = 1.5;
 			local valueStep = 0.1;
@@ -1444,14 +1425,14 @@ function _M.WQT_SettingsFrameMixin:Init()
 			data:SetGetValueFunction(function() return WQT.settings.pin.labelScale; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.labelScale = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.label == enumPinLabel.none; end);
-			data:MarkAsNew(); 
+			data:MarkAsNew();
 		end
 
 		do
 			category:AddSeparator("PIN_VISIBILITY_SEPARATOR");
 		end
 
-		do 
+		do
 			local enumPinZone = addon.variables:GetPinZoneEnum();
 			local options = {
 				CreateDropdownOption(enumPinZone.none, NONE, _L:Get("PIN_VISIBILITY_NONE_TT"));
@@ -1465,67 +1446,67 @@ function _M.WQT_SettingsFrameMixin:Init()
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 		end
 
-		do 
+		do
 			local enumPinContinent = addon.variables:GetPinContinentEnum();
 			local options = {
 				CreateDropdownOption(enumPinContinent.none, NONE, _L:Get("PIN_VISIBILITY_NONE_TT"));
 				CreateDropdownOption(enumPinContinent.tracked, _L:Get("PIN_VISIBILITY_TRACKED"), _L:Get("PIN_VISIBILITY_TRACKED_TT"));
 				CreateDropdownOption(enumPinContinent.all, ALL, _L:Get("PIN_VISIBILITY_ALL_TT"));
 			};
-		
+
 			local data = category:AddDropdown("PIN_CONTINENT_VISIBILITY", _L:Get("PIN_VISIBILITY_CONTINENT"), _L:Get("PIN_VISIBILITY_CONTINENT_TT"), options);
 			data:SetGetValueFunction(function() return WQT.settings.pin.continentVisible; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.pin.continentVisible = value; end);
 			data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 		end
 
-		do 
+		do
 			local subCategory = category:AddSubCategory("MAPPINS_MINIICONS", _L:Get("MINI_ICONS"), not CATEGORY_DEFAULT_EXPANDED);
 
-			do 
+			do
 				local data = subCategory:AddCheckbox("MINI_ICON_PIN_TRACKING", _L:Get("PIN_TRACKING_ICON"), _L:Get("PIN_TRACKING_ICON_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.pin.trackingIcon; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.pin.trackingIcon = value; end);
 				data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 			end
 
-			do 
+			do
 				local data = subCategory:AddCheckbox("MINI_ICON_PIN_FAVORITE", _L:Get("PIN_FAVORITE_ICON"), _L:Get("PIN_FAVORITE_ICON_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.pin.favoriteIcon; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.pin.favoriteIcon = value; end);
 				data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
-				data:MarkAsNew(); 
+				data:MarkAsNew();
 			end
 
-			do 
+			do
 				local data = subCategory:AddCheckbox("MINI_ICON_PIN_TYPE", _L:Get("PIN_TYPE"), _L:Get("PIN_TYPE_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.pin.typeIcon; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.pin.typeIcon = value; end);
 				data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 			end
 
-			do 
+			do
 				local data = subCategory:AddCheckbox("MINI_ICON_RARITY", _L:Get("PIN_RARITY_ICON"), _L:Get("PIN_RARITY_ICON_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.pin.rarityIcon; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.pin.rarityIcon = value; end);
 				data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 			end
 
-			do 
+			do
 				local data = subCategory:AddCheckbox("MINI_ICON_TIME", _L:Get("PIN_TIME_ICON"), _L:Get("PIN_TIME_ICON_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.pin.timeIcon; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.pin.timeIcon = value; end);
 				data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 			end
 
-			do 
+			do
 				local data = subCategory:AddCheckbox("MINI_ICON_WARBAND", _L:Get("SETTINGS_WARBAND_ICON"), _L:Get("SETTINGS_WARBAND_ICON_TT"));
 				data:SetGetValueFunction(function() return WQT.settings.pin.warbandIcon; end);
 				data:SetValueChangedFunction(function(value) WQT.settings.pin.warbandIcon = value; end);
 				data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 			end
 
-			do 
+			do
 				local minValue = 0;
 				local maxValue = 3;
 				local valueStep = 1;
@@ -1535,12 +1516,12 @@ function _M.WQT_SettingsFrameMixin:Init()
 				data:SetIsDisabledFunction(function() return WQT.settings.pin.disablePoI; end);
 			end
 		end
-	end 
+	end
 
-	do 
+	do
 		local category = self.dataContainer:AddCategory("CUSTOM_COLORS", _L:Get("CUSTOM_COLORS"), not CATEGORY_DEFAULT_EXPANDED);
 
-		do 
+		do
 			local subCategory = category:AddSubCategory("CUSTOM_COLORS_TIME", _L:Get("TIME_COLORS"), CATEGORY_DEFAULT_EXPANDED);
 
 			subCategory:AddColorPicker("COLOR_TIME_CRITICAL", _L:Get("TIME_CRITICAL"), _L:Get("TIME_CRITICAL_TT"), "timeCritical", RED_FONT_COLOR);
@@ -1551,7 +1532,7 @@ function _M.WQT_SettingsFrameMixin:Init()
 			subCategory:AddColorPicker("COLOR_TIME_NONE", NONE, _L:Get("TIME_NONE_TT"), "timeNone", addon.variables:GetDefaultColor("rewardCurrency"));
 		end
 
-		do 
+		do
 			local subCategory = category:AddSubCategory("CUSTOM_COLORS_AMOUNT", _L:Get("REWARD_COLORS_AMOUNT"), not CATEGORY_DEFAULT_EXPANDED);
 
 			local defaultFontWhiteColor = addon.variables:GetDefaultColor("fontWhite");
@@ -1570,9 +1551,9 @@ function _M.WQT_SettingsFrameMixin:Init()
 			subCategory:AddColorPicker("COLOR_AMOUNT_RELIC", RELICSLOT, nil, "rewardTextRelic", defaultFontWhiteColor);
 		end
 
-		do 
+		do
 			local subCategory = category:AddSubCategory("CUSTOM_COLORS_RING", _L:Get("REWARD_COLORS_RING"), not CATEGORY_DEFAULT_EXPANDED);
-			
+
 			subCategory:AddColorPicker("COLOR_REWARD_NONE", NONE, nil, "rewardNone", addon.variables:GetDefaultColor("rewardNone"));
 			subCategory:AddColorPicker("COLOR_REWARD_WEAPON", WEAPON, nil, "rewardWeapon", addon.variables:GetDefaultColor("rewardWeapon"));
 			subCategory:AddColorPicker("COLOR_REWARD_ARMOR", ARMOR, nil, "rewardArmor", addon.variables:GetDefaultColor("rewardArmor"));
@@ -1588,7 +1569,7 @@ function _M.WQT_SettingsFrameMixin:Init()
 			subCategory:AddColorPicker("COLOR_REWARD_RELIC", RELICSLOT, nil, "rewardRelic", addon.variables:GetDefaultColor("rewardRelic"));
 			subCategory:AddColorPicker("COLOR_REWARD_MISSING", ADDON_MISSING, nil, "rewardMissing", addon.variables:GetDefaultColor("rewardMissing"));
 		end
-	end 
+	end
 end
 
 function _M.WQT_SettingsFrameMixin:Reconstruct()

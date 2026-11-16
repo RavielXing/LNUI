@@ -7,13 +7,13 @@ local sqrt = math.sqrt
 local pi = math.pi
 local HALF_PI = pi * 0.5
 
-do 
+do
     function UIAnim_Easing.Linear(t)
         return t
     end
 end
 
-do 
+do
     function UIAnim_Easing.SineIn(t)
         return 1 - cos(t * HALF_PI)
     end
@@ -27,7 +27,7 @@ do
     end
 end
 
-do 
+do
     function UIAnim_Easing.QuadIn(t)
         return t * t
     end
@@ -45,7 +45,7 @@ do
     end
 end
 
-do 
+do
     function UIAnim_Easing.CubicIn(t)
         return t * t * t
     end
@@ -64,7 +64,7 @@ do
     end
 end
 
-do 
+do
     function UIAnim_Easing.QuartIn(t)
         local t2 = t * t
         return t2 * t2
@@ -88,7 +88,7 @@ do
     end
 end
 
-do 
+do
     function UIAnim_Easing.QuintIn(t)
         local t2 = t * t
         return t2 * t2 * t
@@ -112,7 +112,7 @@ do
     end
 end
 
-do 
+do
     function UIAnim_Easing.ExpoIn(t)
         if t <= 0 then return 0 end
         return 2 ^ (10 * t - 10)
@@ -133,7 +133,7 @@ do
     end
 end
 
-do 
+do
     function UIAnim_Easing.CircIn(t)
         return 1 - sqrt(1 - t * t)
     end
@@ -153,7 +153,7 @@ do
     end
 end
 
-do 
+do
     local c1 = 1.70158
     local c2 = c1 * 1.525
     function UIAnim_Easing.BackIn(t)
@@ -175,7 +175,7 @@ do
     end
 end
 
-do 
+do
     local c4 = (2 * pi) / 3
     local c5 = (2 * pi) / 4.5
     function UIAnim_Easing.ElasticIn(t)
@@ -200,7 +200,7 @@ do
     end
 end
 
-do 
+do
     local function BounceOut(t)
         if t < 1 / 2.75 then
             return 7.5625 * t * t
@@ -232,7 +232,7 @@ do
     end
 end
 
-do 
+do
     function UIAnim_Easing.SmoothStep(t)
         return t * t * (3 - 2 * t)
     end

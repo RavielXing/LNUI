@@ -23,11 +23,11 @@ local function OnHighlightShow(source, row)
 
 	local questID = row and row.questID;
 	if (not questID or questID == highlightedQuestID) then return; end
-	
+
 	if (highlightedQuestID) then
 		WQT_CallbackRegistry:TriggerEvent("WQT.QuestListButtonMouseEnter", highlightedQuestID, not shouldHighlight);
 	end
-	
+
 	WQT_CallbackRegistry:TriggerEvent("WQT.QuestListButtonMouseEnter", row.questID, shouldHighlight);
 	highlightedQuestID = row.questID;
 end
@@ -47,7 +47,6 @@ local function OnSettinChanged(source, category, tag, value)
 		poiDisabled = value;
 	end
 end
-
 
 local _defaultSettings = {
 		enabled = true;

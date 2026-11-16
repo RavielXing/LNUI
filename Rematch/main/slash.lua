@@ -3,8 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
-
-
 SLASH_REMATCH1 = "/rematch"
 SlashCmdList["REMATCH"] = function(msg)
     msg = (msg or ""):trim():lower()
@@ -15,7 +13,7 @@ SlashCmdList["REMATCH"] = function(msg)
     end
 
     if rematch.loadTeam:LoadTeamByName(msg) then
-        return 
+        return
     end
 
     if msg=="reset everything" then
@@ -79,7 +77,7 @@ SlashCmdList["REMATCH"] = function(msg)
         for i=1,numPets do
             local petInfo = rematch.petInfo:Fetch("battle:2:"..i)
             local speed = petInfo.speed
-            if speed and petInfo.petType==3 then 
+            if speed and petInfo.petType==3 then
                 speed = speed/1.5
             end
             if petInfo.speciesID then
@@ -89,7 +87,7 @@ SlashCmdList["REMATCH"] = function(msg)
         result=result..format("}, -- %s, %s",mapName,npcName)
         if TinyPad then
             TinyPad.Insert(result)
-        else 
+        else
             rematch.utils:Write(result)
         end
         return

@@ -132,7 +132,7 @@ function AF_ScrollFrameMixin:UpdatePixels()
     AF.RePoint(self.scrollFrame)
     AF.ReBorder(self.scrollFrame)
 
-    AF.ReSize(self.scrollContent) 
+    AF.ReSize(self.scrollContent)
     self.scrollContent:SetWidth(self.scrollFrame:GetWidth())
 
     self:ResetScroll()
@@ -152,15 +152,14 @@ local function ScrollContent_OnSizeChanged(scrollContent)
 
     local p = scrollFrame:GetHeight() / scrollContent:GetHeight()
     p = tonumber(string.format("%.3f", p))
-    if p < 1 then 
+    if p < 1 then
         local height = max(scrollBar:GetHeight() * p, MIN_SCROLL_THUMB_HEIGHT)
-
 
         scrollThumb:SetHeight(height)
         ScrollFrame_UpdateScrollThumb(scrollFrame)
 
         scrollBar:Show()
-        scrollParent:SetScroll(scrollFrame:GetVerticalScroll()) 
+        scrollParent:SetScroll(scrollFrame:GetVerticalScroll())
     else
         scrollBar:Hide()
         scrollParent:SetScroll(0)
@@ -187,9 +186,8 @@ local function ScrollThumb_OnMouseDown(scrollThumb, button)
     local scrollFrame = scrollParent.scrollFrame
     local scrollBar = scrollParent.scrollBar
 
-
     local offsetY = select(5, scrollThumb:GetPoint(1))
-    local mouseY = select(2, GetCursorPosition()) 
+    local mouseY = select(2, GetCursorPosition())
     local scale = scrollThumb:GetEffectiveScale()
     local maxOffsetY = scrollBar:GetHeight() - scrollThumb:GetHeight()
 
@@ -197,9 +195,9 @@ local function ScrollThumb_OnMouseDown(scrollThumb, button)
         local newMouseY = select(2, GetCursorPosition())
         local newOffsetY = offsetY + (newMouseY - mouseY) / scale
 
-        if newOffsetY >= 0 then 
+        if newOffsetY >= 0 then
             newOffsetY = 0
-        elseif -newOffsetY >= maxOffsetY then 
+        elseif -newOffsetY >= maxOffsetY then
             newOffsetY = -maxOffsetY
         else
         end
@@ -214,9 +212,9 @@ local function ScrollThumb_OnMouseUp(scrollThumb)
 end
 
 local function ScrollParent_OnMouseWheel(self, delta)
-    if delta == 1 then 
+    if delta == 1 then
         self:VerticalScroll(AF.ConvertPixelsForRegion(-self.step, self))
-    elseif delta == -1 then 
+    elseif delta == -1 then
         self:VerticalScroll(AF.ConvertPixelsForRegion(self.step, self))
     end
 end
@@ -245,7 +243,6 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     scrollContent:SetWidth(scrollFrame:GetWidth())
     scrollFrame:SetScrollChild(scrollContent)
 
-
     local scrollBar = AF.CreateBorderedFrame(scrollParent, nil, 5, nil, color, borderColor)
     scrollParent.scrollBar = scrollBar
     AF.SetPoint(scrollBar, "TOPRIGHT")
@@ -257,7 +254,7 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     AF.SetPoint(scrollThumb, "TOP")
     scrollThumb:EnableMouse(true)
     scrollThumb:SetMovable(true)
-    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) 
+    scrollThumb:SetHitRectInsets(-5, -5, 0, 0)
 
     scrollThumb.r, scrollThumb.g, scrollThumb.b = AF.GetColorRGB(scrollParent.accentColor)
     scrollThumb:SetScript("OnEnter", ScorllThumb_OnEnter)
@@ -283,9 +280,9 @@ end
 
 local function ScrollRoot_OnMouseWheel(self, delta)
     if not self:CanScroll() then return end
-    if delta == 1 then 
+    if delta == 1 then
         self:SetScroll(self:GetScroll() - self.step)
-    elseif delta == -1 then 
+    elseif delta == -1 then
         self:SetScroll(self:GetScroll() + self.step)
     end
 end
@@ -295,7 +292,7 @@ local function ScrollRoot_OnMouseDown(self, button)
 
     local scale = self:GetEffectiveScale()
     local offsetY = select(5, self:GetPoint(1))
-    local mouseY = select(2, GetCursorPosition()) / scale 
+    local mouseY = select(2, GetCursorPosition()) / scale
 
     self:SetScript("OnUpdate", function(self)
         local newMouseY = select(2, GetCursorPosition()) / scale
@@ -328,7 +325,6 @@ end
 local function ScrollRoot_OnMouseUp(self)
     self:SetScript("OnUpdate", nil)
 end
-
 
 local AF_ScrollListMixin = {}
 
@@ -473,7 +469,7 @@ function AF_ScrollListMixin:Reset()
             s.widget = nil
             s.widgetIndex = nil
         end
-    else 
+    else
         for w in self.pool:EnumerateActive() do
             w:Hide()
             w._slotIndex = nil
@@ -508,7 +504,7 @@ function AF_ScrollListMixin:SetScroll(startIndex)
         to = total
 
     elseif total - startIndex + 1 < self.slotNum then
-        from = total - self.slotNum + 1 
+        from = total - self.slotNum + 1
         to = total
     end
 
@@ -540,7 +536,7 @@ function AF_ScrollListMixin:SetScroll(startIndex)
                 slotIndex = slotIndex + 1
             end
         end
-    else 
+    else
         for w in self.pool:EnumerateActive() do
             w:Hide()
             w._slotIndex = nil
@@ -565,9 +561,8 @@ function AF_ScrollListMixin:SetScroll(startIndex)
             slotIndex = slotIndex + 1
         end
 
-
         if self.mode == "button_group" then
-            self:Select() 
+            self:Select()
         end
     end
 
@@ -577,7 +572,7 @@ function AF_ScrollListMixin:SetScroll(startIndex)
     end
 
     if self:CanScroll() then
-        local offset = (from - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) 
+        local offset = (from - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange())
         self.scrollThumb:SetPoint("TOP", 0, -offset)
     end
 end
@@ -621,7 +616,7 @@ end
 function AF_ScrollListMixin:GetWidgets()
     if self.mode == "pre_created" then
         return self.widgets
-    else 
+    else
         return self.pool:GetAllActives()
     end
 end
@@ -766,7 +761,7 @@ function AF_ScrollListMixin:SetMultiSelect(enabled, checkGrayOut)
     self.multiSelect = enabled
 
     if checkGrayOut then
-        self:Select() 
+        self:Select()
     end
 end
 
@@ -859,7 +854,7 @@ function AF_ScrollListMixin:UpdatePixels()
     end
 
     if self:CanScroll() and self.slots[1].widgetIndex then
-        local offset = (self.slots[1].widgetIndex - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) 
+        local offset = (self.slots[1].widgetIndex - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange())
         self.scrollThumb:SetPoint("TOP", 0, -offset)
     end
 end
@@ -893,7 +888,7 @@ function AF.CreateScrollList(parent, name, verticalMargin, horizontalMargin, slo
     scrollThumb.r, scrollThumb.g, scrollThumb.b = AF.GetColorRGB(scrollList.accentColor)
     scrollThumb:EnableMouse(true)
     scrollThumb:SetMovable(true)
-    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) 
+    scrollThumb:SetHitRectInsets(-5, -5, 0, 0)
     scrollThumb:SetScript("OnEnter", ScorllThumb_OnEnter)
     scrollThumb:SetScript("OnLeave", ScorllThumb_OnLeave)
 
@@ -1086,7 +1081,7 @@ function AF_ScrollGridMixin:SetScroll(startRow)
     end
 
     if self:CanScroll() then
-        local offset = (startRow - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) 
+        local offset = (startRow - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange())
         self.scrollThumb:SetPoint("TOP", 0, -offset)
     end
 end
@@ -1140,7 +1135,7 @@ function AF_ScrollGridMixin:UpdatePixels()
     end
 
     if self:CanScroll() then
-        local offset = (self:GetScroll() - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange()) 
+        local offset = (self:GetScroll() - 1) * ((self.scrollBar:GetHeight() - self.scrollThumb:GetHeight()) / self:GetScrollRange())
         self.scrollThumb:SetPoint("TOP", 0, -offset)
     end
 end
@@ -1177,7 +1172,7 @@ function AF.CreateScrollGrid(parent, name, verticalMargin, horizontalMargin, slo
     scrollThumb.r, scrollThumb.g, scrollThumb.b = AF.GetColorRGB(scrollGrid.accentColor)
     scrollThumb:EnableMouse(true)
     scrollThumb:SetMovable(true)
-    scrollThumb:SetHitRectInsets(-5, -5, 0, 0) 
+    scrollThumb:SetHitRectInsets(-5, -5, 0, 0)
     scrollThumb:SetScript("OnEnter", ScorllThumb_OnEnter)
     scrollThumb:SetScript("OnLeave", ScorllThumb_OnLeave)
 

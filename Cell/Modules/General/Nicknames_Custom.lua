@@ -203,14 +203,11 @@ LoadList = function()
             customs[i].nickname:SetJustifyH("LEFT")
             customs[i].nickname:SetWordWrap(false)
 
-
-
         end
 
         local playerName, nickname = strsplit(":", v, 2)
         customs[i].playerName:SetText(playerName)
         customs[i].nickname:SetText(nickname)
-
 
         customs[i]:SetScript("OnClick", function(self, button)
             if IsShiftKeyDown() then

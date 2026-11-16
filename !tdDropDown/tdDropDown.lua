@@ -155,11 +155,11 @@ local function CreateDropDown(profile, short, move, click, over, short_hook)
 	tdDropDownDB[profile] = tdDropDownDB[profile] or {}
 
 	local name = editbox:GetName() or profile
-	local dropdown = LibDD:Create_UIDropDownMenu(name.."Dropdown", editbox) 
+	local dropdown = LibDD:Create_UIDropDownMenu(name.."Dropdown", editbox)
 
 	local width = editbox:GetWidth()
 	if short or short_hook then
-		editbox:SetWidth(width - 19) 
+		editbox:SetWidth(width - 19)
 	end
 	if short_hook then
 		hooksecurefunc(editbox, "SetWidth", hookSetWidth)

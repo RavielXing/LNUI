@@ -1,15 +1,12 @@
 
 local _, Core = ...
 
-
 local table_concat, tostring = table.concat, tostring
-
 
 local Setup = Core.Setup
 
-
-local COLOR_2 = "|cffa335ee" 
-local COLOR_3 = "|cff0070dd" 
+local COLOR_2 = "|cffa335ee"
+local COLOR_3 = "|cff0070dd"
 
 local Supporters = {
 	COLOR_2.."ElectricPulse|r",
@@ -21,7 +18,6 @@ local Supporters = {
 	COLOR_3.."S9th|r",
 	COLOR_3.."Stormseer|r",
 }
-
 
 function Setup.About(self)
 	local L = self.Locale

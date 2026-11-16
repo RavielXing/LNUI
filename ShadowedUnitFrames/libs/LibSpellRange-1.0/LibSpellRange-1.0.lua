@@ -20,8 +20,6 @@ Lib.updaterFrame:UnregisterAllEvents()
 
 if C_Spell.IsSpellInRange then
 
-
-
 	local IsSpellInRange = C_Spell.IsSpellInRange
 	local SpellHasRange = C_Spell.SpellHasRange
 
@@ -37,7 +35,6 @@ if C_Spell.IsSpellInRange then
 
 	return
 end
-
 
 local GetSpellBookItemInfo = _G.GetSpellBookItemInfo or _G.C_SpellBook.GetSpellBookItemType
 local GetSpellBookItemName = _G.GetSpellBookItemName or _G.C_SpellBook.GetSpellBookItemName
@@ -110,7 +107,6 @@ local actionsById_pet = Lib.actionsById_pet
 Lib.petSpellHasRange = Lib.petSpellHasRange or {}
 local petSpellHasRange = Lib.petSpellHasRange
 
-
 local GetNumSpellTabs = _G.GetNumSpellTabs or C_SpellBook.GetNumSpellBookSkillLines
 local GetSpellTabInfo = _G.GetSpellTabInfo or function(index)
 	local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(index);
@@ -138,13 +134,13 @@ local function UpdateBook(bookType)
 
 	local spellsByName = Lib["spellsByName_" .. bookType]
 	local spellsByID = Lib["spellsByID_" .. bookType]
-	
+
 	wipe(spellsByName)
 	wipe(spellsByID)
-	
+
 	for spellBookID = 1, max do
 		local type, baseSpellID = GetSpellBookItemInfo(spellBookID, book)
-		
+
 		if type == "SPELL" or type == "PETACTION" then
 			local currentSpellName, _, currentSpellID = GetSpellBookItemName(spellBookID, book)
 			if not currentSpellID then
@@ -152,14 +148,13 @@ local function UpdateBook(bookType)
 				currentSpellID = tonumber(link and link:gsub("|", "||"):match("spell:(%d+)"))
 			end
 
-			
 			if currentSpellName and not spellsByName[strlower(currentSpellName)] then
 				spellsByName[strlower(currentSpellName)] = spellBookID
 			end
 			if currentSpellID and not spellsByID[currentSpellID] then
 				spellsByID[currentSpellID] = spellBookID
 			end
-			
+
 			if type == "SPELL" then
 				local baseSpellName = GetSpellName(baseSpellID)
 				if baseSpellName and not spellsByName[strlower(baseSpellName)] then
@@ -212,7 +207,6 @@ end
 
 Lib.updaterFrame:SetScript("OnEvent", UpdateSpells)
 
-
 function Lib.IsSpellInRange(spellInput, unit)
 	if isNumber[spellInput] then
 		local spell = spellsByID_spell[spellInput]
@@ -225,7 +219,7 @@ function Lib.IsSpellInRange(spellInput, unit)
 				if petResult ~= nil then
 					return petResult
 				end
-				
+
 				local actionSlot = actionsById_pet[spellInput]
 				if actionSlot and (unit == "target" or UnitIsUnit(unit, "target")) then
 					return select(9, GetPetActionInfo(actionSlot)) and 1 or 0
@@ -239,7 +233,7 @@ function Lib.IsSpellInRange(spellInput, unit)
 		end
 	else
 		local spellInput = strlowerCache[spellInput]
-		
+
 		local spell = spellsByName_spell[spellInput]
 		if spell then
 			return IsSpellBookItemInRange(spell, playerBook, unit)
@@ -261,7 +255,6 @@ function Lib.IsSpellInRange(spellInput, unit)
 	end
 end
 
-
 function Lib.SpellHasRange(spellInput)
 	if isNumber[spellInput] then
 		local spell = spellsByID_spell[spellInput]
@@ -273,14 +266,14 @@ function Lib.SpellHasRange(spellInput)
 				return SpellBookHasRange(spell, petBook) or petSpellHasRange[spellInput] or false
 			end
 		end
-	
+
 		local name = GetSpellName(spellInput)
 		if name then
 			return SpellHasRange(name)
 		end
 	else
 		local spellInput = strlowerCache[spellInput]
-		
+
 		local spell = spellsByName_spell[spellInput]
 		if spell then
 			return SpellBookHasRange(spell, playerBook)

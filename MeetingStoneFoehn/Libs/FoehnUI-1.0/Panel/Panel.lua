@@ -1,31 +1,28 @@
--- 主窗：外框用暴雪的窗口模板（见Panel.xml），老UI是BasicFrameTemplate，新UI是PortraitFrameTemplate；
--- 中间一块内嵌底（Inset），底下一排页签。两个类共用下面这套方法。
+-- 主窗：外框用暴雪的PortraitFrameTemplate（见Panel.xml），中间一块内嵌底（Inset），底下一排页签。
 -- 各页面用RegisterPanel登记进来，点页签切换；每页可以有自己的上下留白（内嵌底跟着挪）。
 -- 只服务集合石：页签只有窗口底下这一种，页面登记只认业务用到的几种参数。
 local UI = LibStub('FoehnUI-1.0')
 
-local NATIVE_TEMPLATE = 'FoehnUIPanelNativeTemplate'
 local PanelMixin = UI:NewMixin('PanelMethods')
 
 local DEFAULT_TOP, DEFAULT_BOTTOM = 60, 26
 local DEFAULT_PADDING = 10
 -- 页签排在窗口底边下面：第一颗的左下角离窗口左下角(10, -30)。
 local TAB_LEFT, TAB_DROP = 10, -30
--- 标题字和关闭钮的位置按集合石一直以来的样子摆（暴雪模板里标题偏左6、关闭钮偏右2）。
+-- 模板整个缺了时自己补的标题字和关闭钮的位置。
 local TITLE_Y = -4
 local CLOSE_X = -1
 -- 暴雪模板把石头底放在BACKGROUND子层-1，比内嵌底的大理石底（-5）高，会把它盖住；压到-6，跟暴雪带内嵌底的窗口一样。
 local ROCK_SUBLEVEL = -6
 
--- 主窗靠的暴雪件（Art.lua里兜底为panel的那些）缺了时，整窗换成纯色：窗口底、标题条、1像素边、内嵌底。
--- 缺件时铺一层纯色；平时一张纹理都不多。
+-- 主窗靠的暴雪件（Art.lua里兜底为panelNative的那些）缺了时，整窗换成纯色：窗口底、标题条、1像素边、内嵌底。
+-- 建窗时就定，不会建到一半再换；平时一张纹理都不多。
 local SOLID_FRAME = { 0.045, 0.04, 0.035, 1 }
 local SOLID_TITLE = { 0.09, 0.085, 0.075, 1 }
 local SOLID_EDGE = { 0.28, 0.24, 0.18, 1 }
 local SOLID_INSET = { 0.02, 0.02, 0.025, 0.95 }
--- 要藏掉的暴雪件（BasicFrameTemplate里的子键）
-local FRAME_ART_KEYS = { 'Bg', 'TitleBg', 'TopTileStreaks', 'TopLeftCorner', 'TopRightCorner', 'TopBorder',
-    'BotLeftCorner', 'BotRightCorner', 'BottomBorder', 'LeftBorder', 'RightBorder' }
+-- 要藏掉的暴雪件（PortraitFrameTemplate里的子键）。头像圈也藏：边框没了它会悬在左上角，眼睛按钮回到窗口左上。
+local FRAME_ART_KEYS = { 'Bg', 'TopTileStreaks', 'NineSlice', 'PortraitContainer' }
 
 local function OnShow(self)
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
@@ -64,7 +61,7 @@ local function Edge(frame, point1, point2, x, y, vertical)
     end
 end
 
--- 换纯色：藏掉暴雪的件，铺自己的色块。模板整个缺了时连标题字和关闭钮都没有，补两个最简单的。
+-- 换纯色：藏掉暴雪的件，铺自己的色块。模板在（只是图集缺）就用它的标题字和关闭钮；两样都没有时补最简的。
 local function UseSolidArt(self)
     for _, key in ipairs(FRAME_ART_KEYS) do
         local region = self[key]
@@ -93,38 +90,35 @@ local function UseSolidArt(self)
     Edge(self, 'TOPRIGHT', 'BOTTOMRIGHT', 0, 0, true)
     Solid(inset, 'BACKGROUND', SOLID_INSET, -4):SetAllPoints(inset)
 
-    if not self.TitleText then
-        self.TitleText = self:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
+    local container = self.TitleContainer
+    if container and container.TitleText then
+        self.titleText = container.TitleText
+    else
+        local text = self:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
+        text:SetPoint('TOP', 0, TITLE_Y)
+        self.titleText = text
     end
     if not self.CloseButton then
         local close = CreateFrame('Button', nil, self)
         close:SetSize(24, 24)
         close:SetNormalFontObject('GameFontNormal')
         close:SetText('X')
+        close:SetPoint('TOPRIGHT', CLOSE_X, 0)
         self.CloseButton = close
     end
 end
 
 function PanelMixin:Constructor()
-    local native = self:GetInherit() == NATIVE_TEMPLATE
-    self.nativeUI = native
-
     self:EnableMouse(true)
     self:SetToplevel(true)
     self:SetSize(338, 424)
 
-    if not native and UI:IsArtMissing('panel') then
+    if UI:IsArtMissing('panelNative') then
         UseSolidArt(self)
     else
         self.Bg:SetDrawLayer('BACKGROUND', ROCK_SUBLEVEL)
-    end
-    if native then
         -- PortraitFrameTemplate把标题放在TitleContainer里，位置由暴雪摆好，别再动。
         self.titleText = self.TitleContainer.TitleText
-    else
-        self.titleText = self.TitleText
-        self.TitleText:SetPoint('TOP', 0, TITLE_Y)
-        self.CloseButton:SetPoint('TOPRIGHT', CLOSE_X, 0)
     end
     self.CloseButton:SetScript('OnClick', CloseOnClick)
 
@@ -240,11 +234,7 @@ end
 function PanelMixin:GetTab(index)
     local tab = self.tabs[index]
     if not tab then
-        local class = 'TabButton'
-        if self.nativeUI and not UI:IsArtMissing('tabNative') then
-            class = 'TabButtonNative'
-        end
-        tab = UI:GetClass(class):New(self.tabRow)
+        tab = UI:GetClass('TabButtonNative'):New(self.tabRow)
         tab:Bind(index, self.onPickTab)
         self.tabs[index] = tab
     end
@@ -347,6 +337,4 @@ function UI:RegisterUIPanel(frame)
     specialPanels[frame] = true
 end
 
--- 两个类只差外框模板，方法都在PanelMethods里；建窗时按设置选一个。
-UI:NewClass('Panel', 'Frame.FoehnUIPanelTemplate', 'PanelMethods')
 UI:NewClass('PanelNative', 'Frame.FoehnUIPanelNativeTemplate', 'PanelMethods')

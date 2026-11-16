@@ -1,21 +1,18 @@
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil;
 local CallbackRegistry = addon.CallbackRegistry;
 
-
 local MainFrame;
-
 
 local Def = {
 	TabButtonHeight = 32,
 	TabButtonTextOffset = 10,
 };
 
-
 local CreateTabButton;
-do  --TabButtonMixin
+do
 	local TabButtonMixin = {};
 
 	function TabButtonMixin:OnClick()
@@ -123,13 +120,12 @@ do  --TabButtonMixin
 	end
 end
 
-
 local CreateExpansionSelectButton;
-do  --Expansion Select
+do
 	local ExpansionSelectButtonMixin = {};
 
 	function ExpansionSelectButtonMixin:OnClick()
-		--We only have 2 expansions right now, click to switch directly
+
 		LandingPageUtil.PlayUISound("SwitchTab");
 		LandingPageUtil.SwitchExpansion();
 	end
@@ -209,7 +205,6 @@ do  --Expansion Select
 	end
 end
 
-
 do
 	PlumberExpansionLandingPageMixin = {};
 
@@ -235,23 +230,18 @@ do
 			NineSlice.Background:SetAtlas("thewarwithin-landingpage-background", false);
 			local a = 0.25;
 			NineSlice.Background:SetVertexColor(a, a, a);
-			--NineSlice.Background:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBackgroundMidnight");
-			--NineSlice.Background:SetTexCoord(0, 732/1024, 0, 550/1024);
+
 		end
 
 		local Divider = LandingPageUtil.CreateMajorDivider(self.RightSection.Header);
 		Divider:SetPoint("LEFT", self.RightSection.Header, "BOTTOMLEFT", 32, 0);
 		Divider:SetPoint("RIGHT", self.RightSection.Header, "BOTTOMRIGHT", -32, 0);
 
-		--self:InitLeftSection();
-
 		table.insert(UISpecialFrames, self:GetName());
 
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
 
-
-		--Events triggerd in ModuleRegistry.lua
 		CallbackRegistry:Register("LandingPage.UpdateNotification", self.UpdateNotification, self);
 	end
 
@@ -271,7 +261,7 @@ do
 			LandingPageUtil.SelectExpansion(LandingPageUtil.GetLastSelectedExpansion());
 		end
 
-		self:UpdateTabs();    --The selected tab will be created here
+		self:UpdateTabs();
 		LandingPageUtil.PlayUISound("LandingPageOpen");
 		if not self:IsUserPlaced() then
 			self:ResetPosition();
@@ -298,12 +288,11 @@ do
 		self:UpdateTabButtons();
 
 		local function Header_OnMouseWheel(_, delta)
-			--Scroll up will go the left tab
+
 			LandingPageUtil.SelectTabByDelta(-delta);
 			self:UpdateTabs();
 		end
 		buttonContainer:SetScript("OnMouseWheel", Header_OnMouseWheel);
-
 
 		local ExpansionSelectButton = CreateExpansionSelectButton(buttonContainer);
 		ExpansionSelectButton:SetPoint("RIGHT", buttonContainer, "RIGHT", -48, -12);
@@ -448,11 +437,11 @@ do
 			self.LeftSection.NineSlice.Background:SetAlpha(0.8);
 			self.RightSection.NineSlice.Background:SetAlpha(0.8);
 			self:EnableMouse(false);
-			--self:EnableDynamicTransparency(true);
+
 			return
 		end
 		local a = state and 0.25 or 0.4;
-		--local a = state and 0.5 or 1.0;
+
 		self.RightSection.NineSlice.Background:SetVertexColor(a, a, a);
 	end
 
@@ -527,10 +516,9 @@ do
 	end
 end
 
-
-do	--Open to Tab
+do
 	function PlumberExpansionLandingPageMixin:ShowPlayerPowerTab()
-		-- 12.0.7 Only?
+
 		if not self:IsShown() then
 			self:Show();
 		end
@@ -555,8 +543,7 @@ do	--Open to Tab
 	end
 end
 
-
-do	--Shared
+do
 	function LandingPageUtil.ShowLeftFrame(state)
 		MainFrame:ShowLeftFrame(state);
 	end
@@ -578,9 +565,6 @@ do	--Shared
 	local WidgetLevel = {};
 	local BlackOverlay;
 
-	--- Raise the widget frameLevel and darken the rest of the UI
-	--- @param widget any? If nil, hide the blackscreen.
-	--- @param highlighted boolean?
 	function LandingPageUtil.HighlightWidget(widget, highlighted)
 		for w, oldLevel in pairs(WidgetLevel) do
 			w:SetFrameLevel(oldLevel);

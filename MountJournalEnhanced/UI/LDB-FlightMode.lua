@@ -1,6 +1,5 @@
 local ADDON_NAME, ADDON = ...
 
-
 local function updateLDB(dataObject)
     local spellInfo = C_Spell.GetSpellInfo(ADDON.Api:IsDynamicFlight() and 404464 or 404468 )
     local label, name = string.match(spellInfo.name, "^(.*)\s*: (.*)$")
@@ -75,7 +74,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
     local ldbName = ADDON_NAME.." Flight Mode"
     local ldbData = { type = "data source", tooltip = tooltipProxy }
     updateLDB(ldbData)
-    local label = ldbData.label 
+    local label = ldbData.label
     ldbData.label = ldbName
     local dataObject = ldb:NewDataObject( ldbName, ldbData)
     C_Timer.After(0, function()

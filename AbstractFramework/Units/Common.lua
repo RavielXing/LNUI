@@ -33,7 +33,6 @@ local UnitIsBattlePetCompanion = UnitIsBattlePetCompanion
 local UnitBattlePetLevel = UnitBattlePetLevel
 local UnitFactionGroup = UnitFactionGroup
 
-
 function AF.GetNumSubgroupMembers(group)
     local n = 0
     for i = 1, GetNumGroupMembers() do
@@ -77,7 +76,7 @@ function AF.GetRaidInfoBySubgroupIndex(group, subgroupIndex)
                 return i, name, "raid" .. i, classFileName, role, rank
             end
         elseif subgroup > group and currentIndex ~= 0 then
-            return 
+            return
         end
     end
 end
@@ -235,11 +234,10 @@ end
 function AF.HasMarkerPermission()
     if IsInRaid() then
         return UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")
-    else 
+    else
         return true
     end
 end
-
 
 function AF.UnitIsPlayer(unit)
     return UnitIsPlayer(unit) or UnitInPartyIsAI(unit)
@@ -280,7 +278,6 @@ end
 function AF.IsVehicle(guid)
     return (guid and strfind(guid, "^Vehicle")) and true or false
 end
-
 
 function AF.UnitFullName(unit)
     if not unit then return end
@@ -338,19 +335,17 @@ function AF.IsConnectedRealm(name)
     return AF.connectedRealms[name] or false
 end
 
-
 function AF.IsSameFaction(unit1, unit2)
     local faction1 = UnitFactionGroup(unit1)
     local faction2 = UnitFactionGroup(unit2 or "player")
     return faction1 == faction2
 end
 
-
 function AF.IsMaxLevel(unit)
     unit = unit or "player"
     local level = UnitLevel(unit)
     local isMaxLevel = IsLevelAtEffectiveMaxLevel(level)
-    return isMaxLevel 
+    return isMaxLevel
 end
 
 function AF.GetLevelText(unit)

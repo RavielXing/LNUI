@@ -3,7 +3,6 @@ local Addon = LibStub('AceAddon-3.0'):NewAddon(AddonTable, AddonName, 'AceEvent-
 local ParentAddonName = C_AddOns.GetAddOnDependencies(AddonName)
 local ParentAddon = LibStub('AceAddon-3.0'):GetAddon(ParentAddonName)
 
-
 Addon.optionsMenuPanels = { }
 
 function Addon:OnEnable()
@@ -29,7 +28,6 @@ function Addon:OnEnable()
         end
     )
 
-
     ParentAddon.callbacks:Fire('OPTIONS_MENU_LOADED', self)
 end
 
@@ -52,7 +50,6 @@ function Addon:GetOptionsPanels()
     return ipairs(self.optionsMenuPanels)
 end
 
-
 function Addon:GetParent()
     return ParentAddon
 end
@@ -64,6 +61,5 @@ end
 function Addon:IsGameType(...)
     return ParentAddon:IsGameType(...)
 end
-
 
 ParentAddon.Options = Addon

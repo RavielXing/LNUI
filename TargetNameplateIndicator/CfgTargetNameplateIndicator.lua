@@ -104,7 +104,7 @@ end
 U1RegisterAddon("TargetNameplateIndicator", {
     title = LOCALE_zhCN and "目标姓名板标记" or "目標姓名板標記",
 	defaultEnable = 0,
-	load = "LOGIN",  
+	load = "LOGIN",
 
     tags = { TAG_COMBATINFO },
     icon = [[Interface\Icons\Ability_Hunter_MarkedForDeath]],

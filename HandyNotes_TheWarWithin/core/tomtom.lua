@@ -1,6 +1,5 @@
 local _, ns = ...
 
-
 local function AddSingleWaypoint(node, mapID, coord)
     local x, y = HandyNotes:getXY(coord)
     TomTom:AddWaypoint(mapID, x, y, {

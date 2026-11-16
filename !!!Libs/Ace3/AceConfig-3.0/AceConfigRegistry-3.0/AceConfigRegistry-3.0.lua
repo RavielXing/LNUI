@@ -16,15 +16,11 @@ local strfind, strmatch = string.find, string.match
 local type, tostring, select, pairs = type, tostring, select, pairs
 local error, assert = error, assert
 
-
-
 AceConfigRegistry.validated = {
 	cmd = {},
 	dropdown = {},
 	dialog = {},
 }
-
-
 
 local function err(msg, errlvl, ...)
 	local t = {}
@@ -33,7 +29,6 @@ local function err(msg, errlvl, ...)
 	end
 	error(MAJOR..":ValidateOptionsTable(): "..tconcat(t,".")..msg, errlvl+2)
 end
-
 
 local isstring={["string"]=true, _="string"}
 local isstringfunc={["string"]=true,["function"]=true, _="string or funcref"}
@@ -195,7 +190,7 @@ local function validateVal(v, oktypes, errlvl,...)
 	if not isok then
 		err(": expected a "..oktypes._..", got '"..tostring(v).."'", errlvl,...)
 	end
-	if type(isok)=="table" then		
+	if type(isok)=="table" then
 		if not isok[v] then
 			err(": did not expect "..type(v).." value '"..tostring(v).."'", errlvl,...)
 		end
@@ -248,12 +243,11 @@ local function validate(options,errlvl,...)
 	end
 end
 
-
 function AceConfigRegistry:ValidateOptionsTable(options,name,errlvl)
 	errlvl=(errlvl or 0)+1
 	name = name or "Optionstable"
 	if not options.name then
-		options.name=name	
+		options.name=name
 	end
 	validate(options,errlvl,name)
 end
@@ -263,29 +257,26 @@ function AceConfigRegistry:NotifyChange(appName)
 	AceConfigRegistry.callbacks:Fire("ConfigTableChange", appName)
 end
 
-
-
-
 local function validateGetterArgs(uiType, uiName, errlvl)
 	errlvl=(errlvl or 0)+2
 	if uiType~="cmd" and uiType~="dropdown" and uiType~="dialog" then
 		error(MAJOR..": Requesting options table: 'uiType' - invalid configuration UI type, expected 'cmd', 'dropdown' or 'dialog'", errlvl)
 	end
-	if not strmatch(uiName, "[A-Za-z]%-[0-9]") then	
+	if not strmatch(uiName, "[A-Za-z]%-[0-9]") then
 		error(MAJOR..": Requesting options table: 'uiName' - badly formatted or missing version number. Expected e.g. 'MyLib-1.2'", errlvl)
 	end
 end
 
 function AceConfigRegistry:RegisterOptionsTable(appName, options, skipValidation)
 	if type(options)=="table" then
-		if options.type~="group" then	
+		if options.type~="group" then
 			error(MAJOR..": RegisterOptionsTable(appName, options): 'options' - missing type='group' member in root group", 2)
 		end
 		AceConfigRegistry.tables[appName] = function(uiType, uiName, errlvl)
 			errlvl=(errlvl or 0)+1
 			validateGetterArgs(uiType, uiName, errlvl)
 			if not AceConfigRegistry.validated[uiType][appName] and not skipValidation then
-				AceConfigRegistry:ValidateOptionsTable(options, appName, errlvl)	
+				AceConfigRegistry:ValidateOptionsTable(options, appName, errlvl)
 				AceConfigRegistry.validated[uiType][appName] = true
 			end
 			return options
@@ -296,7 +287,7 @@ function AceConfigRegistry:RegisterOptionsTable(appName, options, skipValidation
 			validateGetterArgs(uiType, uiName, errlvl)
 			local tab = assert(options(uiType, uiName, appName))
 			if not AceConfigRegistry.validated[uiType][appName] and not skipValidation then
-				AceConfigRegistry:ValidateOptionsTable(tab, appName, errlvl)	
+				AceConfigRegistry:ValidateOptionsTable(tab, appName, errlvl)
 				AceConfigRegistry.validated[uiType][appName] = true
 			end
 			return tab
@@ -310,9 +301,6 @@ function AceConfigRegistry:IterateOptionsTables()
 	return pairs(AceConfigRegistry.tables)
 end
 
-
-
-
 function AceConfigRegistry:GetOptionsTable(appName, uiType, uiName)
 	local f = AceConfigRegistry.tables[appName]
 	if not f then
@@ -320,8 +308,8 @@ function AceConfigRegistry:GetOptionsTable(appName, uiType, uiName)
 	end
 
 	if uiType then
-		return f(uiType,uiName,1)	
+		return f(uiType,uiName,1)
 	else
-		return f	
+		return f
 	end
 end

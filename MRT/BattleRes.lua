@@ -2,7 +2,7 @@ local GlobalAddonName, ExRT = ...
 
 if ExRT.isClassic then
 	return
-end 
+end
 
 local VMRT = nil
 
@@ -14,7 +14,7 @@ local ELib,L = ExRT.lib,ExRT.L
 function module.options:Load()
 	self:CreateTilte()
 
-	self.enableChk = ELib:Check(self,L.Enable,VMRT.BattleRes.enabled):Point(15,-30):AddColorState():OnClick(function(self) 
+	self.enableChk = ELib:Check(self,L.Enable,VMRT.BattleRes.enabled):Point(15,-30):AddColorState():OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.BattleRes.enabled = true
 			module:Enable()
@@ -23,8 +23,8 @@ function module.options:Load()
 			module:Disable()
 		end
 	end)
-	
-	self.fixChk = ELib:Check(self,L.BattleResFix,VMRT.BattleRes.fix):Point(15,-55):OnClick(function(self) 
+
+	self.fixChk = ELib:Check(self,L.BattleResFix,VMRT.BattleRes.fix):Point(15,-55):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.BattleRes.fix = true
 			if VMRT.BattleRes.enabled then
@@ -46,26 +46,26 @@ function module.options:Load()
 			module.frame:SetMovable(true)
 		end
 	end)
-	
-	self.SliderScale = ELib:Slider(self,L.BattleResScale):Size(640):Point("TOP",0,-95):Range(5,200):SetTo(VMRT.BattleRes.Scale or 100):OnChange(function(self,event) 
+
+	self.SliderScale = ELib:Slider(self,L.BattleResScale):Size(640):Point("TOP",0,-95):Range(5,200):SetTo(VMRT.BattleRes.Scale or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.BattleRes.Scale = event
 		ExRT.F.SetScaleFix(module.frame,event/100)
 		self.tooltipText = event
 		self:tooltipReload(self)
 	end)
-	
-	self.SliderAlpha = ELib:Slider(self,L.BattleResAlpha):Size(640):Point("TOP",0,-130):Range(0,100):SetTo(VMRT.BattleRes.Alpha or 100):OnChange(function(self,event) 
+
+	self.SliderAlpha = ELib:Slider(self,L.BattleResAlpha):Size(640):Point("TOP",0,-130):Range(0,100):SetTo(VMRT.BattleRes.Alpha or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.BattleRes.Alpha = event
 		module.frame:SetAlpha(event/100)
 		self.tooltipText = event
 		self:tooltipReload(self)
 	end)
-	
+
 	self.shtml1 = ELib:Text(self,L.BattleResHelp,12):Size(650,0):Point("TOP",0,-165):Top()
-	
-	self.hideTimerChk = ELib:Check(self,L.BattleResHideTime,VMRT.BattleRes.HideTimer):Point(15,-200):Tooltip(L.BattleResHideTimeTooltip):OnClick(function(self) 
+
+	self.hideTimerChk = ELib:Check(self,L.BattleResHideTime,VMRT.BattleRes.HideTimer):Point(15,-200):Tooltip(L.BattleResHideTimeTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.BattleRes.HideTimer = true
 			module.frame.time:Hide()
@@ -123,11 +123,11 @@ function module.main:ADDON_LOADED()
 	end
 	if VMRT.BattleRes.Alpha then module.frame:SetAlpha(VMRT.BattleRes.Alpha/100) end
 	if VMRT.BattleRes.Scale then module.frame:SetScale(VMRT.BattleRes.Scale/100) end
-	
+
 	if VMRT.BattleRes.HideTimer then
 		module.frame.time:Hide()
 	end
-	
+
 	if VMRT.BattleRes.enabled then
 		module:Enable()
 	end
@@ -190,7 +190,7 @@ do
 				module.frame:Show()
 				stateHidden = false
 			end
-		
+
 			if maxCharges == charges then
 				module.frame.time:SetFormattedText("")
 				if chargesNow ~= charges then
@@ -203,7 +203,7 @@ do
 				end
 			else
 				local time = duration - (GetTime() - started)
-		
+
 				module.frame.time:SetFormattedText("%d:%02d", floor(time/60), time%60)
 				if chargesNow ~= charges then
 					module.frame.charge:SetText(charges)
@@ -241,28 +241,28 @@ do
 	frame:SetMovable(true)
 	frame:SetClampedToScreen(true)
 	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", function(self) 
-		if self:IsMovable() then 
-			self:StartMoving() 
-		end 
+	frame:SetScript("OnDragStart", function(self)
+		if self:IsMovable() then
+			self:StartMoving()
+		end
 	end)
 	frame:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
 		VMRT.BattleRes.Left = self:GetLeft()
 		VMRT.BattleRes.Top = self:GetTop()
 	end)
-	
+
 	frame.texture = frame:CreateTexture(nil, "BACKGROUND")
 	frame.texture:SetTexture(GetSpellTexture(20484))
 	frame.texture:SetAllPoints()
 	frame.texture:SetTexCoord(.1,.9,.1,.9)
-	
+
 	frame.backdrop = CreateFrame("Frame",nil,frame, BackdropTemplateMixin and "BackdropTemplate")
 	frame.backdrop:SetPoint("TOPLEFT",-3,3)
 	frame.backdrop:SetPoint("BOTTOMRIGHT",3,-3)
 	frame.backdrop:SetBackdrop({bgFile = "",edgeFile = "Interface\\AddOns\\"..GlobalAddonName.."\\media\\UI-Tooltip-Border_grey",tile = true,tileSize = 16,edgeSize = 16,insets = {left = 3,right = 3,top = 3,bottom = 3}})
 	frame.backdrop:SetBackdropBorderColor(.3,.3,.3)
-	
+
 	frame.cooldown = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
 	frame.cooldown:SetHideCountdownNumbers(true)
 	frame.cooldown:SetAllPoints()

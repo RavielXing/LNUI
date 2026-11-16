@@ -27,15 +27,15 @@ function CDDSettingsEditboxButtonControlMixin:OnLoad()
         editbox:SetTextColor(0.5, 0.5, 0.5)
     end)
 
-    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    
-    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   
+    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)
+    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)
 
     Mixin(self.Editbox, DefaultTooltipMixin)
-    
+
     self.Button = CreateFrame("Button", nil, self, "UIPanelButtonTemplate");
     self.Button:SetSize(100, 26);
     self.Button:SetPoint("LEFT", self.Editbox, "RIGHT", 5, 0);
-    
+
     Mixin(self.Button, DefaultTooltipMixin);
     DefaultTooltipMixin.OnLoad(self.Button);
 end
@@ -59,7 +59,7 @@ function CDDSettingsEditboxButtonControlMixin:Init(initializer)
         end
         self.cbrHandles:SetOnValueChangedCallback(setting:GetVariable(), OnEditboxSettingValueChanged)
     end
-    
+
     self.Button:SetText(initializer.data.buttonText);
     self.Button:SetScript("OnClick", function()
         initializer.data.OnButtonClick(self)

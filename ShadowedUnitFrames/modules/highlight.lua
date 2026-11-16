@@ -263,7 +263,6 @@ function Highlight:OnEnable(frame)
 	frame.highlight.left:SetWidth(ShadowUF.db.profile.units[frame.unitType].highlight.size)
 	frame.highlight.right:SetWidth(ShadowUF.db.profile.units[frame.unitType].highlight.size)
 
-
 	if( ShadowUF.db.profile.units[frame.unitType].highlight.aggro ) then
 		frame:RegisterUnitEvent("UNIT_THREAT_SITUATION_UPDATE", self, "UpdateThreat")
 		frame:RegisterUnitEvent("UNIT_FLAGS", self, "UpdateThreat")
@@ -374,5 +373,4 @@ function Highlight:UpdateClassification(frame)
 	frame.highlight.hasClassification = UnitClassification(frame.unitSUF)
 	self:Update(frame)
 end
-
 

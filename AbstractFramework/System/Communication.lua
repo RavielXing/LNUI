@@ -73,7 +73,7 @@ local function DoJoin(channelName)
     if channelID == 0 then
         JoinTemporaryChannel(channelName)
         C_Timer.After(1, function()
-            DoJoin(channelName) 
+            DoJoin(channelName)
         end)
     elseif registeredChannels[channelName] ~= channelID then
         registeredChannels[channelName] = channelID
@@ -101,7 +101,7 @@ local function DoLeave(channelName)
     if channelID ~= 0 then
         LeaveChannelByName(channelName)
         C_Timer.After(1, function()
-            DoLeave(channelName) 
+            DoLeave(channelName)
         end)
     else
         registeredChannels[channelName] = nil

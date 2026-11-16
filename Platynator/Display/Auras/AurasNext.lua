@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -569,6 +569,8 @@ function addonTable.Display.AurasManagerNextMixin:AcquireSlot(height, point, fil
     if not addonTable.Utilities.IsChangesRestricted() then
       frame.height = height
       frame:SetHeight(height)
+      frame:ClearAllPoints()
+      frame:SetPoint(unpack(point))
     end
     self.slots:SetAuraSlotEnabled(key, true)
     self.slots:SetAuraSlotFilterString(key, filterString)

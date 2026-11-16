@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.LayoutManagerSharedMixin = CreateFromMixins(addonTable.Display.BaseLayoutManagerMixin)

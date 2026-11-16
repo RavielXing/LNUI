@@ -79,7 +79,7 @@ local function Check()
     end
 
     local UI = LibStub and LibStub('FoehnUI-1.0', true)
-    if UI and UI.native and UI.CallMessageDialog then
+    if UI and UI.CallMessageDialog then
         UI:CallMessageDialog('|cffff2020' .. text.title .. '|r\n\n' .. text.body, function(accepted)
             if accepted then
                 ReloadUI()

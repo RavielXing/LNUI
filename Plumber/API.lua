@@ -22,8 +22,6 @@ local function Nop(...)
 end
 API.Nop = Nop;
 
-
---Midnight
 local issecretvalue = issecretvalue or function(_) return false end;
 local canaccessvalue = canaccessvalue or function(_) return true end;
 API.Secret_IsSecret = issecretvalue;
@@ -50,8 +48,7 @@ function API.Secret_CanAccessValues(...)
 	return true
 end
 
-
-do  -- Table
+do
 	local function Mixin(object, ...)
 		for i = 1, select("#", ...) do
 			local mixin = select(i, ...)
@@ -68,7 +65,6 @@ do  -- Table
 	end
 	API.CreateFromMixins = CreateFromMixins;
 
-
 	local function RemoveValueFromList(tbl, v)
 		for i = 1, #tbl do
 			if tbl[i] == v then
@@ -78,7 +74,6 @@ do  -- Table
 		end
 	end
 	API.RemoveValueFromList = RemoveValueFromList;
-
 
 	local function ReverseList(list)
 		if not list then return end;
@@ -93,7 +88,7 @@ do  -- Table
 	API.ReverseList = ReverseList;
 
 	local function CopyTable(tbl)
-		--Blizzard TableUtil.lua
+
 		if not tbl then return; end;
 		local copy = {};
 		for k, v in pairs(tbl) do
@@ -108,7 +103,7 @@ do  -- Table
 	API.CopyTable = CopyTable;
 end
 
-do  -- String
+do
 	local function GetCreatureIDFromGUID(guid)
 		local id = match(guid, "Creature%-0%-%d*%-%d*%-%d*%-(%d*)");
 		if id then
@@ -132,7 +127,6 @@ do  -- String
 		end
 	end
 	API.GetWaypointFromText = GetWaypointFromText;
-
 
 	local UnitGUID = UnitGUID;
 
@@ -176,16 +170,10 @@ do  -- String
 		return obj;
 	end
 
-	---Get object via string "_G.Key1.Key2..."
-	---@param objNameKey string "Key1.Key2..."
-	---@param showTrace boolean? If true, show where it fails
 	function API.GetGlobalObject(objNameKey, showTrace)
 		return GetObjectByKey(_G, objNameKey, showTrace);
 	end
 
-	---Get object via string "addon.Key1.Key2..."
-	---@param objNameKey string "Key1.Key2..."
-	---@param showTrace boolean? If true, show where it fails
 	function API.GetPrivateObject(objNameKey, showTrace)
 		return GetObjectByKey(addon, objNameKey, showTrace);
 	end
@@ -198,7 +186,6 @@ do  -- String
 		end
 	end
 	API.JoinText = JoinText;
-
 
 	function API.StringTrim(text)
 		if text then
@@ -225,11 +212,10 @@ do  -- String
 		end
 	end
 
-
 	API.StripHyperlinks = C_StringUtil and C_StringUtil.StripHyperlinks or StripHyperlinks;
 end
 
-do  -- DEBUG
+do
 	local function CreateSaveDB(key)
 		if not PlumberDevData then
 			PlumberDevData = {};
@@ -253,7 +239,7 @@ do  -- DEBUG
 	API.SaveDataUnderKey = SaveDataUnderKey;
 end
 
-do  -- Math
+do
 	local function Clamp(value, min, max)
 		if value > max then
 			return max
@@ -294,11 +280,11 @@ do  -- Math
 	API.DeltaLerp = DeltaLerp;
 end
 
-do  -- Color
+do
 	local ColorSwatches = {
 		SelectionBlue = {12, 105, 216},
 		SmoothGreen = {124, 197, 118},
-		WarningRed = {212, 100, 28}, --228, 13, 14  248, 81, 73
+		WarningRed = {212, 100, 28},
 	};
 
 	for _, swatch in pairs(ColorSwatches) do
@@ -316,8 +302,6 @@ do  -- Color
 	end
 	API.GetColorByName = GetColorByName;
 
-
-	-- Make Rare and Epic brighter (use the color in Narcissus)
 	local ITEM_QUALITY_COLORS = ITEM_QUALITY_COLORS;
 	local QualityColors = {};
 	QualityColors[1] = CreateColor(0.92, 0.92, 0.92, 1);
@@ -333,13 +317,11 @@ do  -- Color
 	end
 	API.GetItemQualityColor = GetItemQualityColor;
 
-
 	local function IsWarningColor(r, g, b)
-		--Used to determine if the tooltip fontstring is red, which indicates there is a requirement you don't meet
+
 		return (r > 0.99 and r <= 1) and (g > 0.1254 and g < 0.1255) and (b > 0.1254 and b < 0.1255)
 	end
 	API.IsWarningColor = IsWarningColor;
-
 
 	local function SetTextColorByGlobal(fontString, colorMixin)
 		local r, g, b;
@@ -353,7 +335,7 @@ do  -- Color
 	API.SetTextColorByGlobal = SetTextColorByGlobal;
 end
 
-do  -- Time
+do
 	local D_DAYS = D_DAYS or "%d |4Day:Days;";
 	local D_HOURS = D_HOURS or "%d |4Hour:Hours;";
 	local D_MINUTES = D_MINUTES or "%d |4Minute:Minutes;";
@@ -390,8 +372,7 @@ do  -- Time
 	end
 
 	local function SecondsToTime(seconds, abbreviated, partialTime, bakePluralEscapeSequence, colorized)
-		--partialTime: Stop processing if the remaining units don't really matter. e.g. to display the remaining time of an event when there are still days left
-		--bakePluralEscapeSequence: Convert EcsapeSequence like "|4Sec:Sec;" to its result so it can be sent to chat
+
 		local intialSeconds = seconds;
 		local timeString = "";
 		local isComplete = false;
@@ -469,7 +450,7 @@ do  -- Time
 		end
 
 		if colorized and partialTime and intialSeconds < COLOR_RED_BELOW_SECONDS and not bakePluralEscapeSequence then
-			--WARNING_FONT_COLOR
+
 			timeString = "|cffff4800"..timeString.."|r";
 		end
 
@@ -478,7 +459,7 @@ do  -- Time
 	API.SecondsToTime = SecondsToTime;
 
 	local function SecondsToClock(seconds, alwaysTwoDigits)
-		--Clock: 00:00
+
 		if seconds >= 3600 then
 			return format("%s:%02d:%02d", floor(seconds / 3600), floor((seconds - 3600 * floor(seconds / 3600)) / 60), floor(seconds % 60))
 		else
@@ -491,7 +472,6 @@ do  -- Time
 	end
 	API.SecondsToClock = SecondsToClock;
 
-	--Unix Epoch is in UTC
 	local MonthDays = {
 		31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
 	};
@@ -554,19 +534,19 @@ do  -- Time
 	end
 
 	local function ConvertCalendarTime(calendarTime)
-		--WoW's CalendarTime See https://warcraft.wiki.gg/wiki/API_C_DateAndTime.GetCurrentCalendarTime
+
 		local year = calendarTime.year;
 		local month = calendarTime.month;
 		local day = calendarTime.monthDay;
 		local hour = calendarTime.hour;
 		local minute = calendarTime.minute;
-		local second = calendarTime.second or 0;    --the original calendarTime does not contain second
+		local second = calendarTime.second or 0;
 
 		return {year, month, day, hour, minute, second}
 	end
 
 	local function GetCalendarTimeDifference(lhsCalendarTime, rhsCalendarTime)
-		--time = {year, month, day, hour, minute, second}
+
 		local time1 = ConvertCalendarTime(lhsCalendarTime);
 		local time2 = ConvertCalendarTime(rhsCalendarTime);
 		local second1 = GetNumSecondsToDate(unpack(time1));
@@ -574,7 +554,6 @@ do  -- Time
 		return second2 - second1
 	end
 	API.GetCalendarTimeDifference = GetCalendarTimeDifference;
-
 
 	local function WrapNumberWithBrackets(text)
 		text = gsub(text, "%%d%+", "%%d");
@@ -599,7 +578,6 @@ do  -- Time
 	end
 	API.TimeLeftTextToSeconds = ConvertTextToSeconds;
 
-
 	function API.SecondsToDate(seconds)
 		local timeString = date("%d %m %y", seconds);
 		local day, month, year = strsplit(" ", timeString);
@@ -609,10 +587,9 @@ do  -- Time
 	end
 end
 
-do  -- Item
+do
 	local C_Item = C_Item;
 	local GetItemSpell = C_Item.GetItemSpell;
-
 
 	local function ColorizeTextByQuality(text, quality, allowColorBlind)
 		if not (text and quality) then
@@ -629,7 +606,6 @@ do  -- Item
 	end
 	API.ColorizeTextByQuality = ColorizeTextByQuality;
 
-
 	local function GetColorizedItemName(itemID)
 		local name = C_Item.GetItemNameByID(itemID);
 		local quality = C_Item.GetItemQualityByID(itemID);
@@ -637,7 +613,6 @@ do  -- Item
 		return ColorizeTextByQuality(name, quality, true);
 	end
 	API.GetColorizedItemName = GetColorizedItemName;
-
 
 	function API.GetItemColor(itemID)
 		local quality = C_Item.GetItemQualityByID(itemID) or 1;
@@ -655,11 +630,9 @@ do  -- Item
 	end
 	API.GetItemSpellID = GetItemSpellID;
 
-
 	function API.IsToyItem(item)
 		return C_ToyBox.GetToyInfo(item) ~= nil
 	end
-
 
 	function API.GetItemSellPrice(item)
 		if item then
@@ -670,12 +643,10 @@ do  -- Item
 		end
 	end
 
-
 	function API.IsMountCollected(mountID)
 		local isCollected = select(11, C_MountJournal.GetMountInfoByID(mountID));
 		return isCollected
 	end
-
 
 	local InventorySlotName = {
 		"HEADSLOT",
@@ -690,10 +661,10 @@ do  -- Item
 		"WRISTSLOT",
 		"HANDSSLOT",
 
-		"FINGER0SLOT_UNIQUE",   --FINGER0SLOT
-		"FINGER1SLOT_UNIQUE",   --FINGER1SLOT
-		"TRINKET0SLOT_UNIQUE",  --TRINKET0SLOT
-		"TRINKET1SLOT_UNIQUE",  --TRINKET1SLOT
+		"FINGER0SLOT_UNIQUE",
+		"FINGER1SLOT_UNIQUE",
+		"TRINKET0SLOT_UNIQUE",
+		"TRINKET1SLOT_UNIQUE",
 		"BACKSLOT",
 
 		"MAINHANDSLOT",
@@ -712,7 +683,7 @@ do  -- Item
 	end
 end
 
-do  -- Tooltip Parser
+do
 	local GetInfoByHyperlink = C_TooltipInfo and C_TooltipInfo.GetHyperlink;
 
 	local function GetLineText(lines, index)
@@ -737,7 +708,6 @@ do  -- Tooltip Parser
 	end
 	API.GetCreatureName = GetCreatureName;
 
-
 	function API.LoadCreatureNameWithCallback(creatures, callback, fromRequery)
 		local failedCreatures;
 
@@ -757,7 +727,7 @@ do  -- Tooltip Parser
 				end
 			end
 		else
-			--when creatures is creatureID (number)
+
 			local name = GetCreatureName(creatures);
 			if name and name ~= "" then
 				callback(creatures, name);
@@ -774,9 +744,9 @@ do  -- Tooltip Parser
 	end
 end
 
-do  -- Holiday
+do
 	local CalendarTextureXHolidayKey = {
-		--Only the important ones :)
+
 		[235469] = "lunarfestival",
 		[235470] = "lunarfestival",
 		[235471] = "lunarfestival",
@@ -824,12 +794,12 @@ do  -- Holiday
 	end
 
 	function HolidayInfoMixin:GetEndTimeString()
-		--MM/DD 00:00
+
 		return self.endTimeString
 	end
 
 	function HolidayInfoMixin:GetRemainingTimeString()
-		--DD/HH/MM/SS
+
 		local seconds = self:GetRemainingSeconds();
 		return API.SecondsToTime(seconds, false, true);
 	end
@@ -849,13 +819,13 @@ do  -- Holiday
 		local holidayInfo;
 		local holidayKey, holidayName;
 		local endTimeString;
-		local eventEndTimeMixin;    --{}
-		local endTime;              --number time()
-		local activeHolidayData;    --{ {holiday1}, {holiday2} }
+		local eventEndTimeMixin;
+		local endTime;
+		local activeHolidayData;
 
-		for i = 1, C_Calendar.GetNumDayEvents(monthOffset, presentDay) do   --Need to request data first with C_Calendar.OpenCalendar()
+		for i = 1, C_Calendar.GetNumDayEvents(monthOffset, presentDay) do
 			holidayInfo = C_Calendar.GetHolidayInfo(monthOffset, presentDay, i);
-			--print(i, holidayInfo.name)
+
 			if holidayInfo and holidayInfo.texture and CalendarTextureXHolidayKey[holidayInfo.texture] then
 				holidayKey = CalendarTextureXHolidayKey[holidayInfo.texture];
 				holidayName = holidayInfo.name;
@@ -897,7 +867,7 @@ do  -- Holiday
 	API.GetActiveMajorHolidayInfo = GetActiveMajorHolidayInfo;
 end
 
-do  -- Fade Frame
+do
 	local abs = math.abs;
 	local wipe = wipe;
 
@@ -998,8 +968,7 @@ do  -- Fade Frame
 	end
 
 	function f:SimpleFade(frame, toAlpha, alterShownState, speedMultiplier)
-		--Use a constant fading speed: 1.0 in 0.25s
-		--alterShownState: if true, run Frame:Hide() when alpha reaches zero / run Frame:Show() at the beginning
+
 		speedMultiplier = speedMultiplier or 1;
 		local alpha = frame:GetAlpha();
 		local duration = abs(alpha - toAlpha) * 0.25 * speedMultiplier;
@@ -1038,15 +1007,11 @@ do  -- Fade Frame
 		f:Add(frame, duration, 0, 1, true, false);
 	end
 
-
-	API.UIFrameFade = UIFrameFade;       --from current alpha
-	API.UIFrameFadeIn = UIFrameFadeIn;   --from 0 to 1
+	API.UIFrameFade = UIFrameFade;
+	API.UIFrameFadeIn = UIFrameFadeIn;
 end
 
-do  -- Map
-	---- Create Module that will be activated in specific zones:
-	---- 1. Soridormi Auto-report
-	---- 2. Dreamseed
+do
 
 	local C_Map = C_Map;
 	local GetMapInfo = C_Map.GetMapInfo;
@@ -1162,8 +1127,6 @@ do  -- Map
 				end
 			end);
 
-			--Note: if the player enters an unmapped area like The Great Sea then re-enter a regular zone
-			--GetBestMapForUnit will still return the continent mapID when ZONE_CHANGED_NEW_AREA triggers
 			controller:RegisterEvent("ZONE_CHANGED_NEW_AREA");
 			controller:RegisterEvent("PLAYER_ENTERING_WORLD");
 		end
@@ -1189,8 +1152,6 @@ do  -- Map
 
 	API.CreateZoneTriggeredModule = CreateZoneTriggeredModule;
 
-
-	--Get Player Coord Less RAM cost
 	local UnitPosition = UnitPosition;
 	local GetPlayerMapPosition = C_Map.GetPlayerMapPosition;
 	local _posY, _posX, _data;
@@ -1232,12 +1193,11 @@ do  -- Map
 	end
 	API.GetPlayerMapCoord = GetPlayerMapCoord;
 
-
 	local function ConvertMapPositionToContinentPosition(uiMapID, x, y, poiID)
 		local info = GetMapInfo(uiMapID);
 		if not info then return end;
 
-		local continentMapID;   --uiMapID
+		local continentMapID;
 
 		while info do
 			if info.mapType == Enum.UIMapType.Continent then
@@ -1295,19 +1255,16 @@ do  -- Map
 	end
 	API.ConvertMapPositionToContinentPosition = ConvertMapPositionToContinentPosition;
 
-
 	function API.GetPlayerMap()
 		return GetBestMapForUnit("player");
 	end
 
-
-	--Calculate a list of map positions (cache data) and run callback
 	local Converter;
 
 	local function Converter_OnUpdate(self, elapsed)
 		self.t = self.t + elapsed;
 		if self.t > self.delay then
-			if self.t > 1 then  --The delay is always much shorter than 1s, thie line is to prevent error looping
+			if self.t > 1 then
 				self.t = nil;
 				self:SetScript("OnUpdate", nil);
 				return
@@ -1335,7 +1292,7 @@ do  -- Map
 	end
 
 	local function ConvertAndCacheMapPositions(positions, onCoordReceivedFunc, onFinishedFunc)
-		--Convert Zone position to Continent position
+
 		if not Converter then
 			Converter = CreateFrame("Frame");
 			print("Plumber Request ConvertAndCacheMapPositions");
@@ -1350,7 +1307,7 @@ do  -- Map
 		local calls, n, oldWaypoint;
 
 		if Converter.t then
-			--still processing
+
 			calls = Converter.calls;
 			n = #calls;
 			oldWaypoint = Converter.oldWaypoint;
@@ -1365,7 +1322,7 @@ do  -- Map
 		for _, data in ipairs(positions) do
 			local info = GetMapInfo(data.uiMapID);
 			if info then
-				local continentMapID;   --uiMapID
+				local continentMapID;
 
 				while info do
 					if info.mapType == MAPTYPE_CONTINENT then
@@ -1410,16 +1367,6 @@ do  -- Map
 							onCoordReceivedFunc(positionData)
 							C_Map.ClearUserWaypoint();
 
-							--Debug Save Position
-							--[[
-							if not PlumberDevData then
-								PlumberDevData = {};
-							end
-							if not PlumberDevData.Waypoints then
-								PlumberDevData.Waypoints = {};
-							end
-							PlumberDevData.Waypoints[poiID] = positionData;
-							--]]
 						end
 						Converter.t = 0.033;
 					end
@@ -1448,34 +1395,17 @@ do  -- Map
 	end
 	API.ConvertAndCacheMapPositions = ConvertAndCacheMapPositions;
 
-	--[[
-	function YeetPos()
-		local uiMapID = C_Map.GetBestMapForUnit("player");
-		local x, y = GetPlayerMapCoord(uiMapID);
-		print(x, y);
-
-		local position = C_Map.GetPlayerMapPosition(uiMapID, "player");
-		local x0, y0 = position:GetXY();
-
-		print(x0, y0);
-	end
-	--]]
-
 	local MARGIN_X = 0.02;
 	local MARGIN_Y = MARGIN_X * 1.42;
 
 	local function AreWaypointsClose(userX, userY, preciseX, preciseY)
-		--Examine if the left coords (user set) is roughly the same as the precise position
-		--We don't calculate the exact distance (e.g. in yards)
-		--We assume the user waypoint falls into a square around around their target, cuz manually placed pin cannot reach that precision
-		--The margin of Y is larger than that of X, due to map ratio
+
 		return (userX > preciseX - MARGIN_X) and (userX < preciseX + MARGIN_X) and (userY > preciseY - MARGIN_Y) and (userY < preciseY + MARGIN_Y)
 	end
 	API.AreWaypointsClose = AreWaypointsClose;
 
-
 	local MAP_PIN_HYPERLINK = MAP_PIN_HYPERLINK or "|A:Waypoint-MapPin-ChatIcon:13:13:0:0|a Map Pin Location";
-	local FORMAT_USER_WAYPOINT = "|cffffff00|Hworldmap:%d:%.0f:%.0f|h["..MAP_PIN_HYPERLINK.."]|h|r";    --Message will be blocked by the server if you changing the map pin's name
+	local FORMAT_USER_WAYPOINT = "|cffffff00|Hworldmap:%d:%.0f:%.0f|h["..MAP_PIN_HYPERLINK.."]|h|r";
 
 	local function CreateWaypointHyperlink(uiMapID, normalizedX, normalizedY)
 		if uiMapID and normalizedX and normalizedY then
@@ -1484,12 +1414,10 @@ do  -- Map
 	end
 	API.CreateWaypointHyperlink = CreateWaypointHyperlink;
 
-
 	local function GetZoneName(areaID)
 		return C_Map.GetAreaInfo(areaID) or ("Area:"..areaID)
 	end
 	API.GetZoneName = GetZoneName;
-
 
 	function API.GetMapName(uiMapID)
 		local info = GetMapInfo(uiMapID);
@@ -1504,7 +1432,7 @@ do  -- Map
 			local continentMapID;
 			local info = GetMapInfo(uiMapID);
 			while info do
-				if info.mapType == 2 then   --Enum.UIMapType.Continent
+				if info.mapType == 2 then
 					continentMapID = info.mapID;
 					break
 				elseif info.parentMapID then
@@ -1536,7 +1464,7 @@ do  -- Map
 	end
 end
 
-do  -- Instance -- Map
+do
 	local GetInstanceInfo = GetInstanceInfo;
 
 	local function GetMapID()
@@ -1545,7 +1473,6 @@ do  -- Instance -- Map
 	end
 	API.GetMapID = GetMapID;
 
-
 	function API.IsInPvP()
 		if C_PvP.IsActiveBattlefield and C_PvP.IsActiveBattlefield() then
 			return true
@@ -1553,7 +1480,6 @@ do  -- Instance -- Map
 		local _, instanceType = GetInstanceInfo();
 		return instanceType == "arena" or instanceType == "pvp"
 	end
-
 
 	function API.IsPlayerInInstance()
 		local _, instanceType = GetInstanceInfo();
@@ -1565,7 +1491,7 @@ do  -- Instance -- Map
 	end
 end
 
-do  -- Pixel
+do
 	local GetPhysicalScreenSize = GetPhysicalScreenSize;
 
 	local function GetPixelForScale(scale, pixelSize)
@@ -1598,7 +1524,7 @@ do  -- Pixel
 	end
 end
 
-do  -- Currency
+do
 	local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
 	local GetCurrencyContainerInfo = C_CurrencyInfo.GetCurrencyContainerInfo or Nop;
 
@@ -1639,14 +1565,13 @@ do  -- Currency
 	end
 
 	local HiddenDuplicateCurrencies = {
-		--No API exposes a currency's CategoryID, so hidden duplicates have to be hardcoded
-		--Midnight Season 2
-		[3437] = true,	--Adventurer Mistcrest
-		[3438] = true,	--Veteran Mistcrest
-		[3439] = true,	--Champion Mistcrest
-		[3440] = true,	--Hero Mistcrest
-		[3441] = true,	--Myth Mistcrest
-		[3513] = true,	--Nebulous Voidcore
+
+		[3437] = true,
+		[3438] = true,
+		[3439] = true,
+		[3440] = true,
+		[3441] = true,
+		[3513] = true,
 	};
 
 	function API.GetCurrencyDisplayInfo(currencyID)
@@ -1682,16 +1607,6 @@ do  -- Currency
 			end
 		end
 	end
-
-	-- This API is false
-	-- function API.IsCurrencyUnused(currencyID)
-	-- 	local info = GetCurrencyInfo(currencyID);
-	-- 	if info and not info.isTypeUnused then
-	-- 		return false;
-	-- 	else
-	-- 		return true;
-	-- 	end
-	-- end
 
 	function API.ClearUnusedCurrencyCache()
 		CurrencyDataProvider.unusedCurrency = nil;
@@ -1748,10 +1663,9 @@ do  -- Currency
 		end
 	end
 
-
 	local IGNORED_OVERFLOW_ID = {
-		[3068] = true,      --Delver's Journey
-		[3143] = true,      --Delver's Journey
+		[3068] = true,
+		[3143] = true,
 	};
 
 	local function WillCurrencyRewardOverflow(currencyID, rewardQuantity)
@@ -1794,14 +1708,13 @@ do  -- Currency
 	end
 
 	function API.GetCurrencyContainerInfo(currencyID, numItems, name, texture, quality)
-		--Used by Merchant UI
+
 		local entry = GetCurrencyContainerInfo(currencyID, numItems);
 		if entry then
 			return entry.name, entry.icon, entry.displayAmount, entry.quality
 		end
 		return name, texture, numItems, quality
 	end
-
 
 	CoinUtil.goldTextureFormat = "%s|TInterface\\MoneyFrame\\UI-GoldIcon:%s:%s:2:0|t";
 	CoinUtil.silverTextureFormat = "%s|TInterface\\MoneyFrame\\UI-SilverIcon:%s:%s:2:0|t";
@@ -1840,8 +1753,8 @@ do  -- Currency
 	end
 end
 
-do  -- Chat Message
-	--Check if the a rare spawn info has been announced by other players
+do
+
 	local function SearchChatHistory(searchFunc)
 		local pool = ChatFrame1 and ChatFrame1.fontStringPool;
 		if pool then
@@ -1858,7 +1771,6 @@ do  -- Chat Message
 		return false
 	end
 	API.SearchChatHistory = SearchChatHistory;
-
 
 	function API.HasActiveChatBox()
 		local activeWindow = ChatFrameUtil and ChatFrameUtil.GetActiveWindow();
@@ -1887,7 +1799,7 @@ do  -- Chat Message
 	end
 
 	function API.ChatForceLinkItem(itemID, itemLink)
-		--This set chat box focus
+
 		if not itemLink then
 			itemLink = select(2, C_Item.GetItemInfo(itemID));
 		end
@@ -1900,7 +1812,7 @@ do  -- Chat Message
 	end
 end
 
-do  -- Cursor Position
+do
 	local UI_SCALE_RATIO = 1;
 	local UIParent = UIParent;
 	local EL = CreateFrame("Frame");
@@ -1924,7 +1836,7 @@ do  -- Cursor Position
 	end
 end
 
-do  -- TomTom Compatibility
+do
 	local TomTomUtil = {};
 	addon.TomTomUtil = TomTomUtil;
 
@@ -1944,18 +1856,18 @@ do  -- TomTom Compatibility
 	end
 
 	function TomTomUtil:AddWaypoint(uiMapID, x, y, desc, plumberTag, plumberArg1, plumberArg2)
-		--x, y: 0-1
+
 		if self:IsTomTomAvailable() then
 			plumberTag = plumberTag or "plumber";
 
 			local opts = {
 				title = desc or "TomTom Waypoint via Plumber",
 				from = "Plumber",
-				persistent = false,     --waypoint will not be saved
+				persistent = false,
 				crazy = true,
 				cleardistance = 8,
 				arrivaldistance = 15,
-				world = false,          --don't show on WorldMap
+				world = false,
 				minimap = false,
 				plumberTag = plumberTag,
 				plumberArg1 = plumberArg1,
@@ -2016,14 +1928,14 @@ do  -- TomTom Compatibility
 	end
 end
 
-do  -- Game UI
+do
 	local function IsInEditMode()
 		return EditModeManagerFrame and EditModeManagerFrame:IsEditModeActive();
 	end
 	API.IsInEditMode = IsInEditMode;
 end
 
-do  -- Reputation
+do
 	local C_Reputation = C_Reputation;
 	local C_MajorFactions = C_MajorFactions;
 	local GetFriendshipReputation = C_GossipInfo.GetFriendshipReputation;
@@ -2035,7 +1947,7 @@ do  -- Reputation
 	local GetFactionDataByID;
 	if C_Reputation.GetFactionDataByID then
 		GetFactionDataByID = C_Reputation.GetFactionDataByID;
-	else    --Classic
+	else
 		function GetFactionDataByID(factionID)
 			local name, description, standingID, barMin, barMax, barValue = GetFactionInfoByID(factionID);
 			if name then
@@ -2115,10 +2027,10 @@ do  -- Reputation
 					maxValue = 1;
 				end
 
-				local zeroLevel = 4;    --Neutral
+				local zeroLevel = 4;
 				reaction = repInfo.reaction;
 				level = reaction - zeroLevel;
-				isFull = level >= 8; --TEMP DEBUG
+				isFull = level >= 8;
 			end
 		end
 
@@ -2139,7 +2051,7 @@ do  -- Reputation
 				maxValue = maxValue,
 				isFull = isFull,
 				name = name,
-				reputationType = reputationType,    --1:Standard, 2:Friendship
+				reputationType = reputationType,
 				rewardPending = hasRewardPending,
 				isUnlocked = isUnlocked,
 				reaction = reaction,
@@ -2150,11 +2062,10 @@ do  -- Reputation
 	end
 	API.GetReputationProgress = GetReputationProgress;
 
-
 	local function GetParagonValuesAndLevel(factionID)
 		local totalEarned, threshold = GetFactionParagonInfo(factionID);
 		if totalEarned and threshold and threshold ~= 0 then
-			local paragonLevel = floor(totalEarned / threshold);    --How many times the player has reached paragon
+			local paragonLevel = floor(totalEarned / threshold);
 			local currentValue = totalEarned - paragonLevel * threshold;
 			return currentValue, threshold, paragonLevel
 		end
@@ -2167,21 +2078,19 @@ do  -- Reputation
 	end
 	API.GetParagonValuesAndLevel = GetParagonValuesAndLevel;
 
-
 	local function GetReputationStandingText(reaction)
 		if type(reaction) == "string" then
-			--Friendship
+
 			return reaction
 		end
 		local gender = UnitSex("player");
-		local reputationStandingtext = GetText("FACTION_STANDING_LABEL"..reaction, gender);    --GetText: Game API that returns localized texts
+		local reputationStandingtext = GetText("FACTION_STANDING_LABEL"..reaction, gender);
 		return reputationStandingtext
 	end
 	API.GetReputationStandingText = GetReputationStandingText;
 
-
 	local function GetFactionStatusText(factionID, simplified, showFactionName)
-		--Derived from Blizzard ReputationFrame_InitReputationRow in ReputationFrame.lua
+
 		if not factionID then return end;
 		local factionName;
 		local p1, description, standingID, barMin, barMax, barValue = GetFactionDataByID(factionID);
@@ -2201,11 +2110,11 @@ do  -- Reputation
 		local repInfo = GetFriendshipReputation(factionID);
 
 		local isCapped;
-		local factionStandingtext;  --Revered/Junior/Renown 1
+		local factionStandingtext;
 		local cappedAlert;
 		local isFriendship;
 
-		if repInfo and repInfo.friendshipFactionID > 0 then --Friendship
+		if repInfo and repInfo.friendshipFactionID > 0 then
 			isFriendship = true;
 			factionStandingtext = repInfo.reaction;
 
@@ -2230,7 +2139,7 @@ do  -- Reputation
 				factionStandingtext = L["Renown Level Label"] .. majorFactionData.renownLevel;
 			end
 		elseif (standingID and standingID > 0) then
-			isCapped = standingID == 8;  --MAX_REPUTATION_REACTION
+			isCapped = standingID == 8;
 			factionStandingtext = GetReputationStandingText(standingID);
 		end
 
@@ -2239,7 +2148,7 @@ do  -- Reputation
 			if totalEarned and threshold and threshold ~= 0 then
 				local paragonLevel = floor(totalEarned / threshold);
 				local currentValue = totalEarned - paragonLevel * threshold;
-				--factionStandingtext = ("|cff00ccff"..L["Paragon Reputation"].."|r %d/%d"):format(currentValue, threshold);
+
 				factionStandingtext = "|cff00ccff"..L["Paragon Reputation"].."|r";
 				barMin = 0;
 				barValue = currentValue;
@@ -2255,7 +2164,7 @@ do  -- Reputation
 			end
 		end
 
-		local rolloverText; --(0/24000)
+		local rolloverText;
 		if barMin and barValue and barMax and (isParagon or (not isCapped)) then
 			rolloverText = format("(%s/%s)", barValue - barMin, barMax - barMin);
 			if simplified then
@@ -2298,7 +2207,6 @@ do  -- Reputation
 	end
 	API.GetFactionStatusText = GetFactionStatusText;
 
-
 	local function GetReputationChangeFromText(text)
 		local name, amount;
 		name, amount = match(text, L["Match Pattern Rep 1"]);
@@ -2314,7 +2222,6 @@ do  -- Reputation
 		end
 	end
 	API.GetReputationChangeFromText = GetReputationChangeFromText;
-
 
 	function API.GetMaxRenownLevel(factionID)
 		local renownLevelsInfo = C_MajorFactions.GetRenownLevels(factionID);
@@ -2333,7 +2240,7 @@ do  -- Reputation
 	end
 end
 
-do  -- Spell
+do
 	local GetSpellInfo_Table = C_Spell.GetSpellInfo;
 	local SPELL_INFO_KEYS = {"name", "rank", "iconID", "castTime", "minRange", "maxRange", "spellID", "originalIconID"};
 	local function GetSpellInfo_Flat(spellID)
@@ -2398,7 +2305,7 @@ do  -- Spell
 	end
 end
 
-do  -- System
+do
 	local GetMouseFoci = GetMouseFoci;
 
 	local function GetMouseFocus()
@@ -2407,14 +2314,12 @@ do  -- System
 	end
 	API.GetMouseFocus = GetMouseFocus;
 
-
 	local WorldFrame = WorldFrame;
 	function API.IsWorldFrameFocused()
-		--Some addons may create a frame with propagateMouseInput over the WorldFrame
+
 		local obj = GetMouseFocus();
 		return obj == nil or obj == WorldFrame or (obj:CanPropagateMouseMotion() or obj:CanPropagateMouseClicks())
 	end
-
 
 	local ModifierKeyName = {
 		LSHIFT = "Shift",
@@ -2423,7 +2328,7 @@ do  -- System
 	};
 
 	if IsMacClient and IsMacClient() then
-		--Mac OS
+
 		ModifierKeyName.LCTRL = "Command";
 		ModifierKeyName.LALT = "Option";
 	end
@@ -2437,7 +2342,6 @@ do  -- System
 			return ModifierKeyName[key]
 		end
 	end
-
 
 	function API.HandleModifiedItemClick(link, itemLocation)
 		if InCombatLockdown() then return false end;
@@ -2456,17 +2360,15 @@ do  -- System
 		end
 	end
 
-
 	function API.ToggleBlizzardTokenUIIfWarbandCurrency(currencyID)
 		if InCombatLockdown() then return end;
 
 		local info = currencyID and C_CurrencyInfo.GetCurrencyInfo(currencyID);
 		if not (info and info.isAccountTransferable) then return end;
 
-		local onlyShow = false;      --If true, don't hide the frame when shown
+		local onlyShow = false;
 		ToggleCharacter("TokenFrame", onlyShow);
 	end
-
 
 	function API.AddButtonToAddonCompartment(identifier, name, icon, onClickFunc, onEnterFunc, onLeaveFunc)
 		local f = AddonCompartmentFrame;
@@ -2490,7 +2392,6 @@ do  -- System
 		f:RegisterAddon(addonData)
 	end
 
-
 	function API.RemoveButtonFromAddonCompartment(identifier)
 		local f = AddonCompartmentFrame;
 		if not f then return end;
@@ -2504,8 +2405,7 @@ do  -- System
 		end
 	end
 
-
-	function API.TriggerExpansionMinimapButtonAlert(text) -- unused
+	function API.TriggerExpansionMinimapButtonAlert(text)
 		if ExpansionLandingPageMinimapButton then
 			ExpansionLandingPageMinimapButton:TriggerAlert(text);
 		end
@@ -2566,7 +2466,7 @@ do  -- System
 	end
 end
 
-do  -- Player
+do
 	local function GetPlayerMaxLevel()
 		local serverExpansionLevel = GetServerExpansionLevel();
 		local maxLevel = GetMaxLevelForExpansionLevel(serverExpansionLevel);
@@ -2574,14 +2474,12 @@ do  -- Player
 	end
 	API.GetPlayerMaxLevel = GetPlayerMaxLevel;
 
-
 	local function IsPlayerAtMaxLevel()
 		local maxLevel = GetPlayerMaxLevel();
 		local playerLevel = UnitLevel("player");
 		return playerLevel >= maxLevel
 	end
 	API.IsPlayerAtMaxLevel = IsPlayerAtMaxLevel;
-
 
 	function API.IsGreatVaultFeatureAvailable()
 		return IsPlayerAtMaxLevel() and C_WeeklyRewards ~= nil;
@@ -2593,21 +2491,7 @@ do  -- Player
 	end
 end
 
---[[
-do  -- Scenario
-	local SCENARIO_DELVES = addon.L["Scenario Delves"] or "Delves";
-
-	local GetScenarioInfo = C_ScenarioInfo.GetScenarioInfo;
-
-	local function IsInDelves()
-		local scenarioInfo = GetScenarioInfo();
-		return scenarioInfo and scenarioInfo.name == SCENARIO_DELVES
-	end
-	API.IsInDelves = IsInDelves;
-end
---]]
-
-do  -- ObjectPool
+do
 	local ObjectPoolMixin = {};
 
 	function ObjectPoolMixin:RemoveObject(obj)
@@ -2699,7 +2583,7 @@ do  -- ObjectPool
 	end
 
 	function ObjectPoolMixin:Object_Release()
-		--Override
+
 	end
 
 	function ObjectPoolMixin:GetActiveObjects()
@@ -2736,22 +2620,20 @@ do  -- ObjectPool
 	API.CreateObjectPool = CreateObjectPool;
 end
 
-do  -- Transmog
+do
 	if addon.IS_MODERN or addon.IsToCVersionEqualOrNewerThan(40000) then
 		local GetSourceInfo = C_TransmogCollection.GetSourceInfo;
 		local GetAllAppearanceSources = C_TransmogCollection.GetAllAppearanceSources;
 		local GetItemInfo = C_TransmogCollection.GetItemInfo;
 		local PlayerKnowsSource = C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance;
 
-
 		function API.IsUncollectedTransmogByItemInfo(itemInfo)
-			--C_TransmogCollection.PlayerHasTransmogByItemInfo isn't reliable
+
 			local visualID, sourceID = GetItemInfo(itemInfo);
 			if sourceID and sourceID ~= 0 and (not PlayerKnowsSource(sourceID)) then
 				return true
 			end
 		end
-
 
 		function API.IsAppearanceCollected(appearanceID)
 			local sources = GetAllAppearanceSources(appearanceID);
@@ -2789,7 +2671,7 @@ do  -- Transmog
 	end
 end
 
-do  -- Quest
+do
 	local GetRegularQuestTitle = C_QuestLog.GetTitleForQuestID or C_QuestLog.GetQuestInfo;
 	local RequestLoadQuest = C_QuestLog.RequestLoadQuestByID or Nop;
 	local GetLogIndexForQuestID = C_QuestLog.GetLogIndexForQuestID or GetQuestLogIndexByID or Nop;
@@ -2809,8 +2691,6 @@ do  -- Quest
 	API.GetQuestName = GetQuestName;
 
 	function API.IsQuestRewardCached(questID)
-		--We use this to query Faction Paragon rewards, so numQuestRewards should always > 0
-		--May be 0 during the first query
 
 		local numQuestRewards = GetNumQuestLogRewards(questID);
 		if numQuestRewards > 0 then
@@ -2829,7 +2709,7 @@ do  -- Quest
 	end
 
 	if addon.IS_CLASSIC then
-		--Classic
+
 		function API.GetQuestProgressPercent(questID, asText)
 			local value, max = 0, 0;
 			local questLogIndex = questID and GetLogIndexForQuestID(questID);
@@ -2839,7 +2719,7 @@ do  -- Quest
 				local text, objectiveType, finished, fulfilled, required;
 				for objectiveIndex = 1, numObjectives do
 					text, objectiveType, finished = GetQuestLogLeaderBoard(objectiveIndex, questLogIndex);
-					--print(questID, GetQuestName(questID), numObjectives, finished, fulfilled, required)
+
 					if objectiveType ~= "spell" and objectiveType ~= "log" then
 						fulfilled, required = match(text, "(%d+)/(%d+)");
 						if not (fulfilled and required) then
@@ -2918,10 +2798,8 @@ do  -- Quest
 		function API.SuperTrackQuestMapPin(questID)
 		end
 	else
-		--Retail
+
 		function API.GetQuestProgressPercent(questID, asText)
-			--Unify progression text and bar
-			--C_QuestLog.GetNumQuestObjectives
 
 			local value, max = 0, 0;
 			local questLogIndex = questID and GetLogIndexForQuestID(questID);
@@ -2931,7 +2809,7 @@ do  -- Quest
 				local text, objectiveType, finished, fulfilled, required;
 				for objectiveIndex = 1, numObjectives do
 					text, objectiveType, finished, fulfilled, required = GetQuestObjectiveInfo(questID, objectiveIndex, false);
-					--print(questID, GetQuestName(questID), numObjectives, finished, fulfilled, required)
+
 					if fulfilled > required then
 						fulfilled = required;
 					end
@@ -2942,7 +2820,7 @@ do  -- Quest
 					else
 						if not finished then
 							if fulfilled == required then
-								--"Complete the scenario Nightfall" fulfilled = required = 1 when accepting the quest
+
 								fulfilled = 0;
 							end
 						end
@@ -3083,9 +2961,7 @@ do  -- Quest
 		end
 	end
 
-
 	function API.GetQuestRewards(questID)
-		--Ignore XP, Money     --GetQuestLogRewardXP()
 
 		local rewards;
 		local missingData = false;
@@ -3237,41 +3113,12 @@ do  -- Quest
 		return rewards, missingData
 	end
 
-	--[[
-	function YeetQuestForMap(uiMapID)
-		--Only contains quests with visible marker on the map
-		if not uiMapID then
-			uiMapID = C_Map.GetBestMapForUnit("player");
-		end
-
-		local function PrintQuests(quests)
-			if not quests then return end;
-			local questID, name;
-			for k, v in ipairs(quests) do
-				questID = v.questID;
-				name = GetQuestName(questID);
-				if name then
-					print(questID, name);
-				else
-					CallbackRegistry:LoadQuest(questID, function(_questID)
-						print(questID, GetQuestName(questID));
-					end);
-				end
-			end
-		end
-
-		PrintQuests(C_TaskQuest.GetQuestsOnMap(uiMapID));
-		print(" ");
-		PrintQuests(C_QuestLog.GetQuestsOnMap(uiMapID));
-	end
-	--]]
 end
 
-do  -- Tooltip
+do
 	if C_TooltipInfo then
 		addon.TooltipAPI = C_TooltipInfo;
 	else
-		--For Classic where C_TooltipInfo doesn't exist:
 
 		local TooltipAPI = {};
 		local CreateColor = CreateColor;
@@ -3284,7 +3131,6 @@ do  -- Tooltip
 		TP:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 0, -128);
 		TP:Show();
 		TP:SetScript("OnUpdate", nil);
-
 
 		local UpdateFrame = CreateFrame("Frame");
 
@@ -3383,7 +3229,7 @@ do  -- Tooltip
 			if sellPrice then
 				n = n + 1;
 				lines[n] = {
-					leftText = "",  --this will be ignored by our tooltip
+					leftText = "",
 					price = sellPrice,
 				};
 			end
@@ -3421,7 +3267,6 @@ do  -- Tooltip
 		addon.TooltipAPI = TooltipAPI;
 	end
 
-
 	local function SetTooltipWithPostCall(tooltip, tooltipPostCall, getterName, ...)
 		local tooltipInfo = {
 			getterName = getterName,
@@ -3432,12 +3277,11 @@ do  -- Tooltip
 	end
 	API.SetTooltipWithPostCall = SetTooltipWithPostCall;
 
-
 	function API.GetDescriptionFromTooltip(questID)
 		if questID then
 			local hyperlink = "|Hquest:"..questID.."|h";
 			local data = addon.TooltipAPI.GetHyperlink(hyperlink);
-			if data then    --line3 is for unaccepeted quest
+			if data then
 				local index;
 				if C_QuestLog.IsOnQuest(questID) then
 					index = 4;
@@ -3448,7 +3292,6 @@ do  -- Tooltip
 			end
 		end
 	end
-
 
 	local PseudoTooltipInfoMixin = {};
 	do
@@ -3513,14 +3356,12 @@ do  -- Tooltip
 	end
 
 	function API.ConvertTooltipInfoToOneString(text, getterName, ...)
-		-- where ... are getterArgs
-		-- Ignore textures
 
 		local data = C_TooltipInfo[getterName](...)
 		if data and data.lines then
 			local lineText;
 			for i, line in ipairs(data.lines) do
-				--print(i, line.type, line.leftText);
+
 				lineText = line.leftText;
 				if i == 1 and lineText == "" then
 					lineText = nil;
@@ -3550,7 +3391,6 @@ do  -- Tooltip
 		end
 		return text
 	end
-
 
 	local TextureInfoTable = {
 		width = 14,
@@ -3601,11 +3441,10 @@ do  -- Tooltip
 		end
 	end
 
-
 	local AdditionalTooltip = {};
 
 	function API.SetExtraTooltipForCurrency(currencyID, line)
-		--line: string or function
+
 		AdditionalTooltip[currencyID] = line;
 	end
 
@@ -3618,11 +3457,9 @@ do  -- Tooltip
 	end
 end
 
-do  -- AsyncCallback
+do
 	local AsyncCallback = CreateFrame("Frame");
 
-	--LoadQuestAPI is not available in 60 Classic
-	--In this case we will run all callbacks when the time is up
 	AsyncCallback.WoWAPI_LoadQuest = C_QuestLog.RequestLoadQuestByID;
 	AsyncCallback.WoWAPI_LoadItem = C_Item.RequestLoadItemDataByID;
 	AsyncCallback.WoWAPI_LoadSpell = C_Spell.RequestLoadSpellData;
@@ -3743,7 +3580,6 @@ do  -- AsyncCallback
 		tinsert(self[key][id], callbackInfo);
 	end
 
-
 	function CallbackRegistry:LoadQuest(id, callback, oneTime)
 		AsyncCallback:AddCallback("questCallbacks", id, callback, oneTime);
 		if AsyncCallback.WoWAPI_LoadQuest then
@@ -3781,12 +3617,11 @@ do  -- AsyncCallback
 	end
 
 	function CallbackRegistry:LoadCreature(id, callback)
-		--Usually used to get npc name
+
 		AsyncCallback:AddCallback("creatureCallbacks", id, callback);
 		AsyncCallback.t = 0;
 		AsyncCallback:SetScript("OnUpdate", AsyncCallback.OnUpdate);
 	end
-
 
 	function API.GetAndCacheCreatureName(creatureID, allowSecret)
 		if CreatureNameCache[creatureID] then
@@ -3802,7 +3637,7 @@ do  -- AsyncCallback
 	end
 end
 
-do  -- Container Item Processor
+do
 	local GetItemCount = C_Item.GetItemCount;
 	local GetContainerNumSlots = C_Container.GetContainerNumSlots;
 	local GetContainerItemID = C_Container.GetContainerItemID;
@@ -3810,7 +3645,7 @@ do  -- Container Item Processor
 	local GetBagItem = C_TooltipInfo and C_TooltipInfo.GetBagItem;
 
 	local function GetItemBagPosition(itemID)
-		local count = GetItemCount(itemID); --unused arg2: Include banks
+		local count = GetItemCount(itemID);
 		if count and count > 0 then
 			for bagID = 0, 4 do
 				for slotID = 1, GetContainerNumSlots(bagID) do
@@ -3823,9 +3658,6 @@ do  -- Container Item Processor
 	end
 	API.GetItemBagPosition = GetItemBagPosition;
 
-	---@param predicate function predicate(itemID) return boolean
-	---@param maxMatches number? Stop once finding enough items
-	---@return table? itemIDs A list of itemID. Sorted.
 	function API.GetBagItemIDsByPredicate(predicate, maxMatches)
 		local items = {};
 		local numMatches = 0;
@@ -3937,7 +3769,6 @@ do  -- Container Item Processor
 	end
 
 	function API.InquiryOpenableItem(itemID, callback)
-		--Pre-exclude invalid item types
 
 		if OPENABLE_ITEM[itemID] == false then
 			return false
@@ -3970,7 +3801,7 @@ do  -- Container Item Processor
 	end
 end
 
-do  -- Chat Message
+do
 	local CM = {};
 	CM.iconMarkup = "|TInterface\\AddOns\\Plumber\\Art\\Logo\\PlumberLogo32:0:0|t";
 	CM.errorCounter = 0;
@@ -4023,24 +3854,7 @@ do  -- Chat Message
 	end
 end
 
-do  -- Custom Hyperlink ItemRef
-
-	--[[--Example
-		local CustomLink = {};
-
-		CustomLink.typeName = "Test";
-		CustomLink.colorCode = "66bbff";	--LINK_FONT_COLOR
-
-		function CustomLink.callback(arg1, arg2, arg3)
-			print(arg1, arg2, arg3);
-		end
-
-		API.AddCustomLinkType(CustomLink.typeName, CustomLink.callback, CustomLink.colorCode);
-
-		function CustomLink.GenerateLink(arg1, arg2, arg3)
-			return API.GenerateCustomLink(CustomLink.typeName, L["Click To See Details"], arg1, arg2, arg3);
-		end
-	--]]
+do
 
 	local CustomLinkUtil = {};
 
@@ -4069,12 +3883,11 @@ do  -- Custom Hyperlink ItemRef
 				end);
 			end
 
-			--|cffxxxxxx|Htype:payload|h[text]|h|r
 			local args = {...};
 			local link = "|Haddon:plumber:"..typeName;
 
 			if #args == 0 then
-				-- There must be at least 1 arg
+
 				args = {0};
 			end
 
@@ -4091,7 +3904,7 @@ do  -- Custom Hyperlink ItemRef
 	API.AddCustomLinkType("ReloadUI", C_UI.Reload);
 end
 
-do  -- 11.0 Menu Formatter
+do
 	function API.ShowBlizzardMenu(ownerRegion, schematic, contextData)
 		contextData = contextData or {};
 
@@ -4117,7 +3930,7 @@ do  -- 11.0 Menu Formatter
 					elementDescription = rootDescription:CreateButton(L["Pin Size"]);
 
 					local function IsSelected(index)
-						--Override
+
 						return false
 					end
 
@@ -4133,7 +3946,7 @@ do  -- 11.0 Menu Formatter
 					end
 				elseif info.type == "Radio" then
 					local function IsSelected(index)
-						--Override
+
 						return false
 					end
 
@@ -4156,8 +3969,7 @@ do  -- 11.0 Menu Formatter
 
 				if info.tooltip then
 					elementDescription:SetTooltip(function(tooltip, _elementDescription)
-						--GameTooltip_AddInstructionLine(tooltip, "Test Tooltip Instruction");
-						--GameTooltip_AddErrorLine(tooltip, "Test Tooltip Colored Line");
+
 						if info.DynamicTooltipFunc then
 							local text, r, g, b = info.DynamicTooltipFunc();
 							if text then
@@ -4222,7 +4034,7 @@ do  -- 11.0 Menu Formatter
 	end
 end
 
-do  -- Slash Commands
+do
 	local SlashCmdUtil = {};
 	SlashCmdUtil.functions = {};
 	SlashCmdUtil.alias = "plmr";
@@ -4279,7 +4091,7 @@ do  -- Slash Commands
 	end
 end
 
-do  -- Macro Util
+do
 	local WoWAPI = {
 		IsPlayerSpell = IsPlayerSpell,
 		PlayerHasToy = PlayerHasToy or Nop,
@@ -4287,7 +4099,7 @@ do  -- Macro Util
 		GetItemCount = C_Item.GetItemCount,
 		GetItemCraftedQualityByItemInfo = C_TradeSkillUI and C_TradeSkillUI.GetItemCraftedQualityByItemInfo or Nop,
 		GetItemReagentQualityByItemInfo = C_TradeSkillUI and C_TradeSkillUI.GetItemReagentQualityByItemInfo or Nop,
-		--IsConsumableItem = C_Item.IsConsumableItem or Nop,    --This is not what we thought it is
+
 		GetItemInfoInstant = C_Item.GetItemInfoInstant,
 		FindPetIDByName = C_PetJournal and C_PetJournal.FindPetIDByName or Nop,
 		GetPetInfoBySpeciesID = C_PetJournal and C_PetJournal.GetPetInfoBySpeciesID or Nop,
@@ -4302,10 +4114,6 @@ do  -- Macro Util
 			else
 				local _, _, _, _, _, classID, subClassID = WoWAPI.GetItemInfoInstant(arg1);
 
-				--always return true for conumable items in case player needs to restock
-				--if classID == 0 then
-				--    return true
-				--end
 				local isConsumable = classID == 0;
 
 				local count = WoWAPI.GetItemCount(arg1, true, true, true, true);
@@ -4313,7 +4121,7 @@ do  -- Macro Util
 			end
 		end
 
-		return true     --always return true for unrecognized action
+		return true
 	end
 
 	function API.GetItemCraftingQuality(item)
@@ -4327,8 +4135,7 @@ do  -- Macro Util
 	function API.GetPetNameAndUsability(speciesID, checkUsability)
 		local name = speciesID and WoWAPI.GetPetInfoBySpeciesID(speciesID);
 		if type(name) == "string" then
-			-- C_PetJournal.GetPetInfoBySpeciesID returns the function itself and the argument when no pet was found. WTF?
-			-- /dump C_PetJournal.GetPetInfoBySpeciesID(1) == C_PetJournal.GetPetInfoBySpeciesID
+
 			if checkUsability then
 				local _, petGUID = WoWAPI.FindPetIDByName(name);
 				return name, petGUID ~= nil
@@ -4339,8 +4146,7 @@ do  -- Macro Util
 	end
 end
 
-do  -- Professions
-	--/dump ProfessionsBook_GetSpellBookItemSlot(GetMouseFoci()[1]) --Used on ProfessionsBookFrame SpellButton
+do
 
 	local GetProfessions = GetProfessions;
 	local GetProfessionInfo = GetProfessionInfo;
@@ -4361,12 +4167,11 @@ do  -- Professions
 		local name, texture, rank, maxRank, numSpells, spellOffset, skillLine, rankModifier, specializationIndex, specializationOffset, skillLineName = GetProfessionInfo(index);
 		if not spellOffset then return end;
 
-		local buttonID = 1;     --PrimaryProfessionSpellButtonBottom
+		local buttonID = 1;
 		local slotIndex = spellOffset + buttonID;
-		local activeSpellBank = 0;  --Enum.SpellBookSpellBank.Player
+		local activeSpellBank = 0;
 		local itemType, actionID, spellID = GetSpellBookItemType(slotIndex, activeSpellBank);
 
-		--Classic
 		if not spellID then
 			spellID = actionID;
 		end
@@ -4384,21 +4189,21 @@ do  -- Professions
 	end
 
 	if C_TradeSkillUI and C_TradeSkillUI.OpenTradeSkill then
-		--Retail
+
 		function API.OpenProfessionFrame(professionOrderIndex)
 			local info = API.GetProfessionSpellInfo(professionOrderIndex);
 			if info then
 				local currBaseProfessionInfo = C_TradeSkillUI.GetBaseProfessionInfo();
 				if (not currBaseProfessionInfo) or (currBaseProfessionInfo.professionID ~= info.skillLine) then
 					C_TradeSkillUI.OpenTradeSkill(info.skillLine);
-					--C_SpellBook.CastSpellBookItem(info.slotIndex, info.activeSpellBank);
+
 				else
 					C_TradeSkillUI.CloseTradeSkill();
 				end
 			end
 		end
 	else
-		--Classic
+
 		function API.OpenProfessionFrame(professionOrderIndex)
 			local info = API.GetProfessionSpellInfo(professionOrderIndex);
 			if info then
@@ -4409,7 +4214,7 @@ do  -- Professions
 	PlumberGlobals.OpenProfessionFrame = API.OpenProfessionFrame;
 end
 
-do  -- Addon Skin
+do
 	local AddOnSkinHandler = {
 		ElvUI = {
 			global = "ElvUI",
@@ -4436,7 +4241,7 @@ do  -- Addon Skin
 	end
 end
 
-do  -- FrameUtil
+do
 	function API.RegisterFrameForEvents(frame, events)
 		for i, event in ipairs(events) do
 			frame:RegisterEvent(event);
@@ -4450,11 +4255,11 @@ do  -- FrameUtil
 	end
 end
 
-do  -- Locale-dependent API
+do
 	local locale = GetLocale();
 	if locale == "ruRU" then
 		function API.GetItemCountFromText(text)
-			--"r%s*[xх](%d+)" doesn't work
+
 			local count = match(text, "r%s*x(%d+)");
 			if not count then
 				count = match(text, "r%s*х(%d+)");
@@ -4519,22 +4324,14 @@ do  -- Locale-dependent API
 	end
 end
 
-do  -- Delves
+do
 	local function IsInDelves()
-		--See Blizzard InstanceDifficulty.lua
-		--[[    --This fails when relogging inside a delve
-		local _, _, _, mapID = UnitPosition("player");
-		local HasActiveDelve = C_DelvesUI and C_DelvesUI.HasActiveDelve or Nop;
-		return mapID and HasActiveDelve(mapID);
-		--]]
-		return C_PartyInfo.IsPartyWalkIn and C_PartyInfo.IsPartyWalkIn()    --See INSTANCE_WALK_IN_LEAVE
+
+		return C_PartyInfo.IsPartyWalkIn and C_PartyInfo.IsPartyWalkIn()
 	end
 	API.IsInDelves = IsInDelves;
 
 	function API.DisplayDelvesGreatVaultTooltip(owner, tooltip, index, level, id, progressDelta)
-		--Set the tooltip owner prior to this
-		--for Delves, level is the tier number
-
 
 		if level == 0 then
 			GameTooltip_SetTitle(tooltip, WEEKLY_REWARDS_UNLOCK_REWARD);
@@ -4633,7 +4430,7 @@ do  -- Delves
 		EL:RegisterEvent("PLAYER_ENTERING_WORLD");
 
 		function EL:UpdateInDelveStatus()
-			--print("IsInDelves", IsInDelves());
+
 			if IsInDelves() then
 				self:RegisterEvent("PLAYER_MAP_CHANGED");
 				self:RegisterEvent("PLAYER_ENTERING_WORLD");
@@ -4657,7 +4454,7 @@ do  -- Delves
 		function EL:OnUpdate(elapsed)
 			self.t = self.t + elapsed;
 			if self.t > 0.5 then
-				--Mandatory delay because IsPartyWalkIn still returns true the moment you leave a delve
+
 				self.t = 0;
 				self:SetScript("OnUpdate", nil);
 				self:UpdateInDelveStatus();
@@ -4672,7 +4469,7 @@ do  -- Delves
 	end
 end
 
-do  -- FocusSolver (Run something when being hovered long enough)
+do
 	local FocusSolverMixin = {};
 
 	function FocusSolverMixin:OnUpdate(elapsed)
@@ -4760,15 +4557,15 @@ do  -- FocusSolver (Run something when being hovered long enough)
 	end
 end
 
-do  -- Timerunning Remix
+do
 	function API.GetTimerunningSeason()
 		return PlayerGetTimerunningSeasonID and PlayerGetTimerunningSeasonID()
 	end
 end
 
-do  -- Plumber Settings
+do
 	local ModuleOptionFrames = {
-		--[frame] = "CloseMethod" (function)
+
 	};
 
 	addon.AddModuleOptionExitMethod = function(frame, method)
@@ -4776,7 +4573,7 @@ do  -- Plumber Settings
 	end
 
 	addon.CloseAllModuleOptions = function()
-		--return true: any closed
+
 		for frame, method in pairs(ModuleOptionFrames) do
 			if method(frame) then
 				return true
@@ -4794,29 +4591,3 @@ do  -- Plumber Settings
 	end
 end
 
-
---[[
-local DEBUG = CreateFrame("Frame");
-DEBUG:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", "player");
-DEBUG:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player");
-DEBUG:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player");
-
-DEBUG:SetScript("OnEvent", function(self, event, ...)
-	print(event);
-	if event == "UNIT_SPELLCAST_SUCCEEDED" then
-		local name, text, texture, startTime, endTime, isTradeSkill = UnitChannelInfo("player");
-		self.endTime = endTime;
-	elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
-		local t = GetTime();
-		t = t * 1000;
-		if self.endTime then
-			local diff = t - self.endTime;
-			if diff < 200 and diff > -200 then
-				print("Natural Complete")
-			else
-				print("Interrupted")
-			end
-		end
-	end
-end);
---]]

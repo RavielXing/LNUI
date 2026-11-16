@@ -3,8 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
-
-
 RematchFillPetMixin = {}
 
 function RematchFillPetMixin:FillPet(petID,dim)
@@ -68,7 +66,6 @@ function RematchFillPetMixin:FillPet(petID,dim)
     end
 end
 
-
 local function fillAbilitySlot(self,petID,abilityID,abilitySlot,showNumber)
     self.isUsable = false
     self.petID = petID
@@ -86,7 +83,7 @@ local function fillAbilitySlot(self,petID,abilityID,abilitySlot,showNumber)
 
         local abilityIndex = petInfo.abilityList and rematch.utils:GetIndexByValue(petInfo.abilityList,abilityID)
         local abilityLevel = abilityIndex and petInfo.levelList and petInfo.levelList[abilityIndex]
-        if showNumber then 
+        if showNumber then
             self.Number:SetText(abilityIndex and (abilityIndex<=3 and "1" or "2") or "")
         end
         self.Number:SetShown(showNumber)
@@ -108,18 +105,17 @@ local function fillAbilitySlot(self,petID,abilityID,abilitySlot,showNumber)
     end
 end
 
-
 RematchFillAbilityBarMixin = {}
 
 function RematchFillAbilityBarMixin:FillAbilityBar(petID,ability1,ability2,ability3)
     local showNumbers = settings.ShowAbilityNumbers and settings.ShowAbilityNumbersLoaded and ability1 and true or false
-    if showNumbers and self.horizontal then 
+    if showNumbers and self.horizontal then
         self.AbilitiesBorder:SetTexCoord(0.5,0.9375,0.15625,0.296875)
-    elseif showNumbers then 
+    elseif showNumbers then
         self.AbilitiesBorder:SetTexCoord(0.125,0.2265625,0.203125,0.5)
-    elseif self.horizontal then 
+    elseif self.horizontal then
         self.AbilitiesBorder:SetTexCoord(0.5,0.9375,0,0.140625)
-    else 
+    else
         self.AbilitiesBorder:SetTexCoord(0,0.1015625,0.203125,0.5)
     end
     fillAbilitySlot(self.Abilities[1],petID,ability1,1,showNumbers)
@@ -127,19 +123,18 @@ function RematchFillAbilityBarMixin:FillAbilityBar(petID,ability1,ability2,abili
     fillAbilitySlot(self.Abilities[3],petID,ability3,3,showNumbers)
 end
 
-
 RematchFillAbilityFlyoutMixin = {}
 
 function RematchFillAbilityFlyoutMixin:FillAbilityFlyout(petSlot,abilitySlot)
     local petID,ability1,ability2,ability3 = C_PetJournal.GetPetLoadOutInfo(petSlot)
     local showNumbers = settings.ShowAbilityNumbers
-    if showNumbers and self.horizontal then 
+    if showNumbers and self.horizontal then
         self.Border:SetTexCoord(0.703125,0.875,0.3125,0.62890625)
-    elseif showNumbers then 
+    elseif showNumbers then
         self.Border:SetTexCoord(0.25,0.44921875,0.390625,0.4921875)
-    elseif self.horizontal then 
+    elseif self.horizontal then
         self.Border:SetTexCoord(0.5,0.671875,0.3125,0.62890625)
-    else 
+    else
         self.Border:SetTexCoord(0.25,0.44921875,0.28125,0.3828125)
     end
     local petInfo = rematch.petInfo:Fetch(petID)

@@ -77,7 +77,6 @@ function AF_HeaderedFrameMixin:UpdatePixels()
     self.header.closeBtn:UpdatePixels()
 end
 
-
 function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata, frameLevel, notUserPlaced)
     local f = CreateFrame("Frame", name, parent, "BackdropTemplate")
     f:Hide()
@@ -121,12 +120,6 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
     header.tex = header:CreateTexture(nil, "ARTWORK")
     AF.SetOnePixelInside(header.tex, header)
     header.tex:SetColorTexture(r, g, b, 0.025)
-
-
-
-
-
-
 
     f._SetMovable = f.SetMovable
 
@@ -333,7 +326,6 @@ function AF.CreateCooldown(parent, name, texture, color, reverse)
 
     return cd
 end
-
 
 local AF_FlipBookMixin = {}
 

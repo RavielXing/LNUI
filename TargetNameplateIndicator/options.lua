@@ -110,7 +110,7 @@ local UNIT_INFO_INDEX = 2
 
 local function findProfileTableAndKey(info)
 	local tab = TNI.db.profile
-	local key = info[UNIT_INFO_INDEX] 
+	local key = info[UNIT_INFO_INDEX]
 
 	for i = UNIT_INFO_INDEX + 1, #info do
 		tab = tab[key]

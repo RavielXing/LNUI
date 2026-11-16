@@ -9,9 +9,7 @@ local Collectible = ns.node.Collectible
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
 
-
 ns.expansion = 11
-
 
 ns.groups.DELVE_REWARDS = Group('delve_rewards', 4203076, {
     defaults = ns.GROUP_HIDDEN,
@@ -43,7 +41,6 @@ ns.groups.WORLDSOUL_MEMORIES = Group('worldsoul_memories', 2967105, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 
 ns.groups.BACK_TO_THE_WALL = Group('back_to_the_wall', 236681, {
     defaults = ns.GROUP_HIDDEN,
@@ -194,7 +191,6 @@ ns.groups.RUNED_STORM_CHEST = Group('runed_storm_chest', 'chest_rd', {
     achievement = 41131
 })
 
-
 ns.groups.SECRETS_OF_AZEROTH = Group('secrets_of_azeroth', 'peg_gn', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
@@ -248,14 +244,12 @@ ns.groups.KARESH_LORE_HUNTER = Group('karesh_lore_hunter', 1723993, {
     achievement = 60890
 })
 
-
 local LoreObject = Class('LoreObject', Collectible, {
     icon = 4419344,
     group = ns.groups.KHAZ_ALGAR_LORE_HUNTER
 })
 
 ns.node.LoreObject = LoreObject
-
 
 local SkyridingGlyph = Class('SkyridingGlyph', Collectible, {
     icon = 4728198,
@@ -264,7 +258,6 @@ local SkyridingGlyph = Class('SkyridingGlyph', Collectible, {
 })
 
 ns.node.SkyridingGlyph = SkyridingGlyph
-
 
 ns.node.DisturbedEarth = Class('Disturbed_earth', ns.node.Node, {
     icon = 132386,
@@ -278,7 +271,6 @@ ns.node.DisturbedEarth = Class('Disturbed_earth', ns.node.Node, {
     }
 })
 
-
 local FlightMaster = Class('FlightMaster', Collectible, {
     icon = 'flight_point_y',
     scale = 2,
@@ -286,7 +278,6 @@ local FlightMaster = Class('FlightMaster', Collectible, {
 })
 
 ns.node.FlightMaster = FlightMaster
-
 
 local SuspiciousDocument = Collectible({
     label = L['suspicious_document_label'],
@@ -297,7 +288,6 @@ local SuspiciousDocument = Collectible({
 })
 
 ns.node.SuspiciousDocument = SuspiciousDocument
-
 
 local WORLDSOUL_AREA_POIS = {
     [7833] = {
@@ -362,41 +352,6 @@ end
 ns.node.WorldsoulMemory = WorldsoulMemory
 
 ns.hooks.areapoievent.Add(ns.groups.WORLDSOUL_MEMORIES, WORLDSOUL_AREA_POIS)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ns.hooks.worldquest.Add(ns.groups.RARE, {
     [81630] = {

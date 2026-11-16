@@ -58,7 +58,7 @@ function AF.Debug(arg, ...)
             print(AF.WrapTextInColor("[DEBUG]", "red") .. GetPrefix(), arg, ...)
         elseif type(arg) == "table" then
             if IsAddOnLoaded("TableExplorer") then
-                texplore(arg) 
+                texplore(arg)
             else
                 DevTools_Dump(arg)
             end
@@ -89,7 +89,7 @@ end
 
 function AF.RegisterAddon(addonFolderName, alias)
     AF.REGISTERED_ADDONS[addonFolderName] = alias or true
-    AF.SetAddonAccentColor(addonFolderName, "accent") 
+    AF.SetAddonAccentColor(addonFolderName, "accent")
 end
 
 function AF.RequireVersion(versionNum)

@@ -34,7 +34,7 @@ U1RegisterAddon("AbstractFramework", {
 
     {
         type = "text",
-        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",       
+        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",
     },
 
 	{
@@ -43,7 +43,7 @@ U1RegisterAddon("AbstractFramework", {
 			SlashCmdList["BFCRAFTSMAN"]()
 		end,
 	},
-	
+
 	{
 		text = "大脚黑市",
 		callback = function()

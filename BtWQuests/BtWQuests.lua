@@ -724,7 +724,7 @@ function BtWQuestsMixin:DisplayCurrentExpansion(scrollTo)
     end
     expansion:Load()
     local items = expansion:GetItemList(self:GetCharacter(), not categoryHeaders, filterCompleted, filterIgnored)
-    if #items == 0 then 
+    if #items == 0 then
         print(format(L["BTWQUESTS_NO_EXPANSION_ERROR"], "BtWQuests: The War Within"))
     end
     self:DisplayItemList(items, scrollTo)
@@ -759,7 +759,7 @@ function BtWQuestsMixin:DisplayCurrentChain(scrollTo, zoom)
             chain.Tooltip:SetPoint("TOPRIGHT", chain, "TOPLEFT", -5, -3)
         end
     else
-        chain.Tooltip:Hide() 
+        chain.Tooltip:Hide()
     end
 
     self:Show();
@@ -774,7 +774,7 @@ function BtWQuestsMixin:UpdateCurrentChain()
             chain.Tooltip:SetOwner(chain, "ANCHOR_PRESERVE")
             chain.Tooltip:SetChain(self:GetChain(), self:GetCharacter())
         else
-            chain.Tooltip:Hide() 
+            chain.Tooltip:Hide()
         end
     end
 end
@@ -814,7 +814,7 @@ function BtWQuestsMixin:OnLoad()
         self:RegisterEvent("QUEST_SESSION_JOINED")
         self:RegisterEvent("QUEST_SESSION_LEFT")
     end
-    
+
     self:RegisterEvent("MODIFIER_STATE_CHANGED")
 
     if self.TitleContainer then
@@ -839,7 +839,7 @@ function BtWQuestsMixin:OnLoad()
             self.NineSlice.TopLeftCorner:SetTexture("Interface\\Addons\\BtWQuests\\UI-Frame-Metal")
             self.NineSlice.TopLeftCorner:SetWidth(196)
             self.NineSlice.TopLeftCorner:SetTexCoord(0, 0.3828125, 0, 0.2578125)
-    
+
             self.NineSlice.TopRightCorner:SetTexture("Interface\\Addons\\BtWQuests\\UI-Frame-Metal")
             self.NineSlice.TopRightCorner:SetTexCoord(0, 0.51171875, 0.2578125, 0.515625)
             self.NineSlice.TopRightCorner:SetWidth(262)
@@ -876,7 +876,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
             BtWQuests_AutoLoad = BtWQuests_AutoLoad or {}
 
             for i=1,GetNumAddOns() do
-                if GetAddOnMetadata(i, "X-BtWQuests") and IsAddOnLoadOnDemand(i) and GetAddOnEnableState((UnitName("player")), i) ~= 0 and select(2, IsAddOnLoadable(i, (UnitName("player")))) ~= "INCOMPATIBLE" then 
+                if GetAddOnMetadata(i, "X-BtWQuests") and IsAddOnLoadOnDemand(i) and GetAddOnEnableState((UnitName("player")), i) ~= 0 and select(2, IsAddOnLoadable(i, (UnitName("player")))) ~= "INCOMPATIBLE" then
                     local name, title, notes, loadable, reason, security, newVersion = GetAddOnInfo(i)
                     local id = tonumber(GetAddOnMetadata(name, "X-BtWQuests-Expansion"))
 
@@ -961,7 +961,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
                         if value then
                             LoadAddOn("BtWQuestsEditor")
                         elseif BtWQuestsEditor then
-                            ReloadUI() 
+                            ReloadUI()
                         end
                     end
                 }
@@ -1056,7 +1056,7 @@ function BtWQuestsMixin:OnShow()
 
         self.navBar:EnableExpansions(BtWQuestsDatabase:HasMultipleExpansion())
 
-        if self:GetExpansion() == nil then 
+        if self:GetExpansion() == nil then
             local expansion = BtWQuestsDatabase:GetLoadedExpansion()
             if expansion then
                 self:SelectExpansion(expansion:GetID(), nil, true)
@@ -1209,8 +1209,6 @@ SlashCmdList["BTWQUESTS"] = function(msg)
         end
     end
 end
-
-
 
 local function ChatFrame_Filter(self, event, msg, ...)
     msg = msg:gsub("%[btwquests:([^:]+):(%d+):([^:]+):([^%]]+)%]","|c%3|Hgarrmission:btwquests:%1:%2|h[%4]|h|r"):gsub("https://www.btwquests.com/([^/]+)/(%d+)[-%w]*","|cffffff00|Hgarrmission:btwquests:%1:%2|h[%0]|h|r")

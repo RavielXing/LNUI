@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
-
 L['gem_cluster_note'] = 'The required item can be found at Renown 21 with the {faction:2507} in {object:Expedition Scout\'s Pack} and {object:Disturbed Dirt}.'
 
 L['options_icons_bonus_boss'] = 'Bonus Elites'
@@ -196,7 +195,6 @@ L['just_one_more_thing_note'] = 'Have to complete any world quest {wq:Research: 
 L['options_icons_just_one_more_thing'] = '{achievement:19792}'
 L['options_icons_just_one_more_thing_desc'] = 'Display progress for each criteria for {achievement:19792} achievement.'
 
-
 L['bisquis_note'] = 'Cook Legendary soup at the Community Feast in {location:Iskaara}, then defeat {npc:197557}.\n\n%s'
 L['blightfur_note'] = 'Talk to {npc:193633} to summon the rare.'
 L['brackenhide_rare_note'] = 'These rares spawn in a set rotation of {npc:197344} > {npc:197353} > {npc:197354} > {npc:197356} on a 10 minute timer.\n\n%s'
@@ -320,7 +318,6 @@ L['meat_storage_location_a'] = 'On the beach surrounded by {npc:96239s}.'
 L['meat_storage_location_b'] = 'Near a cave behind {npc:187192}.'
 L['meat_storage_location_c'] = 'In a small cave behind the {npc:197130} and {npc:186226}.'
 
-
 L['bag_of_enchanted_wind'] = 'Bag of Enchanted Wind'
 L['bag_of_enchanted_wind_note'] = 'Located up in the tower.'
 L['hessethiash_treasure'] = 'Hessethiash\'s Poorly Hidden Treasure'
@@ -328,7 +325,6 @@ L['lost_draconic_hourglass'] = 'Lost Draconic Hourglass'
 L['suspicious_bottle_treasure'] = 'Suspicious Bottle'
 L['mysterious_wand'] = 'Mysterious Wand'
 L['mysterious_wand_note'] = 'Pick up the {object:Crystal Key} and place it into the {object:Crystal Focus}.'
-
 
 L['in_dragonskull_island'] = 'Within {location:Dragonskull Island}.'
 L['in_froststone_vault'] = 'Within {location:Froststone Vault}.'
@@ -458,7 +454,6 @@ L['forgotten_fishing_pole_note'] = 'On the ground level.'
 L['overgrown_fishing_bench'] = 'Overgrown Fishing Bench'
 L['overgrown_fishing_bench_note'] = 'An overgrown rock, hard to see.'
 
-
 L['eaglemaster_niraak_note'] = 'Kill nearby {npc:186295s} and {npc:186299s} to spawn the rare.'
 L['hunter_of_the_deep_note'] = 'Click on the weapon rack and shoot fish until the rare spawns.'
 L['porta_the_overgrown_note'] = 'Find 5x {item:194426} at the bottom of the {location:Mirror of the Sky} on the west, then spread the soil at {npc:191953} to spawn the rare.'
@@ -568,7 +563,6 @@ L['prismatic_leaper_school_note'] = 'Speak with {npc:195935} in {location:Iskaar
 L['aylaag_spear'] = 'Aylaag Spear'
 L['dedication_plaquard'] = 'Dedication Plaquard'
 
-
 L['ancient_protector_note'] = 'Kill nearby {npc:193244} to get {item:197708}. Combine 5 {item:197708} to create a {item:197733} and use it to activate nearby {object:Titanic Reactors}.'
 L['blightpaw_note'] = 'Talk to {npc:193222} nearby and agree to help him.'
 L['corrupted_proto_dragon_note'] = 'Inspect the {object:Corrupted Dragon Egg} to spawn the rare.'
@@ -671,7 +665,6 @@ L['investigators_pocketwatch_note_c'] = '3. Quickly get to the waterfall and dri
 
 L['ominous_portal_label'] = 'Ominous Portal'
 L['ominous_portal_note'] = 'Every 30 minutes an {object:Ominous Portal} will spawn.\n\n5 minutes later {npc:214984} will spawn several bosses. Defeat {npc:215141}, {npc:215147}, and {npc:215146} for your chance at the rewards.\n\n{note:There is no daily loot lockout.}'
-
 
 L['brundin_the_dragonbane_note'] = 'The Qalashi War Party travels on their {npc:192737} to this tower.'
 L['captain_lancer_note'] = 'Spawns immediately after completing the {spell:388945} event.'
@@ -849,7 +842,6 @@ L['emptied_hourglass'] = 'Emptied Hourglass'
 L['rusted_signal_horn'] = 'Rusted Signal Horn'
 L['rusted_signal_horn_note'] = 'On the top floor.'
 
-
 L['in_deepflayer_nest'] = 'Within {location:Deepflayer Nest}'
 
 L['brulsef_the_stronk_note'] = 'Loot your rewards from the {object:Chest of Massive Gains}.\n\n{bug:Don\'t defeat him while he\'s channeling {spell:412495} or casting {spell:412492}, otherwise there will be no chest after defeating him.}'
@@ -925,7 +917,6 @@ L['rusted_dirt_pale_note'] = '{note:Dispearing after clicking the other {object:
 L['niffen_pickaxe'] = 'Niffen Pickaxe'
 L['chipped_grub_pot'] = 'Chipped Grub Pot'
 L['chipped_grub_pot_note'] = 'On the top of the tower.'
-
 
 L['options_icons_emerald_dream_safari'] = '{achievement:19401}'
 L['options_icons_emerald_dream_safari_desc'] = 'Display battle pet locations for the {achievement:19401} achievement.'
@@ -1103,7 +1094,6 @@ L['alarashinu_note_stage5'] = 'Imbue {npc:213308} with your fel flame.'
 L['alarashinu_note_stage6'] = 'Loot {npc:213381} and receive {item:210961}.'
 L['alarashinu_note_end'] = 'Return to {npc:213029}, and he has a bonus dialog after you get this warglaive.'
 
-
 L['soa_01_rlabel'] = '(Clue 1)'
 L['soa_01_golden_chalice_note'] = 'Place the {item:208056} in the {location:Valdrakken Treasury Hoard} in {location:Valdrakken}.'
 
@@ -1272,7 +1262,6 @@ In {location:Irontree Woods}, you will find a giant {npc:210417} and a {object:M
 Once the elemental sucks 4 people in, it will explode and drop {item:209781}! Anyone in the area can loot it.]]
 L['soa_mjj_part3_note'] = '{item:209055} will be waiting for you right in front of the {object:Dark Portal} in the {location:Blasted Lands}! Be careful of {npc:23082} and NPCs in the area, as it does take a 12-second cast to loot the part.'
 
-
 L['rumble_coin_bag'] = 'Rumble Coin Bag'
 L['rumble_foil_bag'] = 'Rumble Foil Bag'
 L['rumble_both_bags'] = 'Rumble Coin and Foil Bag'
@@ -1299,7 +1288,6 @@ L['wr_dur_foil_01'] = 'Behind some supply crates.'
 
 L['options_icons_warcraft_rumble'] = 'Warcraft Rumble'
 L['options_icons_warcraft_rumble_desc'] = 'Display {object:Rumble Coin Bag} and {object:Rumble Foil Bag} locations for the {object:Warcraft Rumble} crossover promotion.'
-
 
 L['kaldorei_backpack_label'] = 'Kaldorei Backpack'
 L['kaldorei_bag_label'] = 'Kaldorei Bag'

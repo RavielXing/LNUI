@@ -1,25 +1,3 @@
--- =============================================================
--- GuideRareAlert.lua   "That rare drops a mount you don't have"
---
--- Rares that drop mounts are worth stopping for; the rest aren't.  This
--- watches for one showing up and says so.
---
--- Two modes, chosen automatically:
---
---   STANDALONE   With no rare scanner installed, MCL sweeps the
---                minimap vignettes every few seconds (plus nameplates,
---                for rares that don't post a vignette) and announces
---                anything that drops a mount still missing from the
---                collection.
---
---   RARESCANNER  RareScanner already does the detecting, and doing it
---                twice would mean two alerts for the same rare.  So the
---                sweep switches off entirely and instead its alert
---                button gains a tag naming the mount on offer.
---
--- Either way a rare is only worth flagging if the mount is uncollected
--- and the rare hasn't already given its daily kill credit.
--- =============================================================
 
 local _, MCLcore = ...
 local L = MCLcore.L or {}
@@ -28,48 +6,36 @@ local Guide = MCL_GUIDE
 Guide.RareAlert = Guide.RareAlert or {}
 local Alert = Guide.RareAlert
 
-local SCAN_INTERVAL = 3     -- seconds between minimap sweeps
-local REALERT_AFTER = 300   -- don't repeat the same rare inside this
-local POI_RANGE     = 12    -- map units: roughly "in this part of the zone"
-local ARRIVE_YARDS  = 40    -- close enough that the arrow has done its job
+local SCAN_INTERVAL = 3
+local REALERT_AFTER = 300
+local POI_RANGE     = 12
+local ARRIVE_YARDS  = 40
 
--- Banner metrics.  A card with the rare's model standing on top of it,
--- feet on the upper edge - above the card, never clipping into it, so
--- the card's own layout stays intact whatever the model does.
-local BANNER_W       = 230   -- a notification, not a splash screen
-local MODEL_W        = 150   -- the rare, framed to the bust
+local BANNER_W       = 230
+local MODEL_W        = 150
 local MODEL_H        = 112
-local MODEL_SINK     = 0     -- the model stands on the card, never in it
-local PANEL_H        = 152   -- eyebrow + rules + name + line + reward + icons
+local MODEL_SINK     = 0
+local PANEL_H        = 152
 local MOUNT_ICON     = 38
 local MOUNT_ICON_GAP = 10
-local MOUNT_ICON_PAD = 12    -- breathing room under the icon row
-local CARD_PAD       = 14    -- inner margin: the card breathes
+local MOUNT_ICON_PAD = 12
+local CARD_PAD       = 14
 local MAX_MOUNT_ICONS = 4
-local DEFAULT_SCALE  = 1.0   -- already small; no need to shrink it
-local BANNER_LIFE    = 8     -- seconds on screen before it fades
+local DEFAULT_SCALE  = 1.0
+local BANNER_LIFE    = 8
 
-local lookup      = nil     -- lowercased rare name → mount entries
-local vigLookup   = nil     -- vignette ID → the same entries, in any language
-local lastAlert   = {}      -- lowercased rare name → GetTime() of last alert
+local lookup      = nil
+local vigLookup   = nil
+local lastAlert   = {}
 local scanTicker  = nil
-local trackTicker = nil     -- runs only while a waypoint is being tracked
+local trackTicker = nil
 local rsHooked    = false
 
--- Midnight added "secret values": some unit calls hand back a value that
--- can't be read or compared, and touching one in a conditional throws.
--- RareScanner guards every unit call this way, so we do too.
 local function plain(value)
     if issecretvalue and issecretvalue(value) then return nil end
     return value
 end
 
--- ─── What drops from what ───────────────────────────────────
--- Rare coords are the ones carrying a per-day kill credit, plus the
--- single-rare NPC drops that have no pool.
--- The game does not always spell a name the way the data does, even in
--- English: the client writes Oro’ohna with a typographic apostrophe
--- where the data has a plain one, and the two never compared equal.
 local function NameKey(name)
     return (name:lower():gsub("’", "'"))
 end
@@ -87,8 +53,7 @@ local function BuildLookup()
                     local key = NameKey(wp.n)
                     lookup[key] = lookup[key] or {}
                     table.insert(lookup[key], entry)
-                    -- wp.v is the rare's vignette: the same number on
-                    -- every realm and in every language.
+
                     if wp.v then
                         vigLookup[wp.v] = vigLookup[wp.v] or {}
                         table.insert(vigLookup[wp.v], entry)
@@ -106,12 +71,6 @@ local function IsCollected(spellId)
     return collected
 end
 
--- Names in the data have to match what the game calls the rare, exactly,
--- or the alert silently never fires - which is precisely what happened
--- with "Lockjaw" against the vignette's "Lockjaw the Snapper".  So a miss
--- falls back to a prefix match: a stored name that the sighted name
--- begins with, at a word boundary.  A shortened name still works; an
--- unrelated rare still doesn't.
 local function Entries(rareName)
     local key = NameKey(rareName)
     local hit = lookup[key]
@@ -128,14 +87,12 @@ local function Entries(rareName)
     return nil
 end
 
--- The mounts these entries can still give you, as
--- { {name=, icon=, mountID=}, ... }, or nil if there's nothing to stop for.
 local function MountsFromEntries(entries)
     if not entries then return nil end
 
     local out, seen
     for _, e in ipairs(entries) do
-        -- Already killed today means no loot today, so nothing to stop for.
+
         local _, doneToday = Guide:GetWaypointState(e.wp)
         if not doneToday and not IsCollected(e.spellId) then
             local mountID = Guide.spellToMount and Guide.spellToMount[e.spellId]
@@ -144,8 +101,7 @@ local function MountsFromEntries(entries)
                 local mName, _, mIcon = C_MountJournal.GetMountInfoByID(mountID)
                 name = mName or name
                 icon = mIcon
-                -- First return is the creature display info, which is what
-                -- a model frame wants.
+
                 displayID = C_MountJournal.GetMountInfoExtraByID(mountID)
             end
             if name then
@@ -162,29 +118,19 @@ local function MountsFromEntries(entries)
 end
 
 function Alert:MountsFrom(rareName)
-    -- The other door names come through, alongside CheckName: callers
-    -- pass UnitName straight in, and that can be a secret value.
+
     rareName = plain(rareName)
     if type(rareName) ~= "string" or rareName == "" then return nil end
     if not lookup then BuildLookup() end
     return MountsFromEntries(Entries(rareName))
 end
 
--- The one match that does not care what language the client is in.  A
--- name does: the data is English throughout, and a French client calls
--- Pterrock "Pterroche", Queen Lashtongue "Reine Fouettelangue".  Every
--- rare whose name is actually translated - rather than being an invented
--- word that survives translation intact - went unannounced because of
--- it.  The vignette ID is the same number everywhere.
 function Alert:MountsForVignette(vignetteID)
     if not vignetteID then return nil end
     if not lookup then BuildLookup() end
     return MountsFromEntries(vigLookup and vigLookup[vignetteID])
 end
 
--- Having been told by a vignette what this rare is called here, keep it.
--- The nameplate and area-POI sweeps have only a name to go on, and they
--- would otherwise go on missing the same rares all session.
 local function LearnName(name, entries)
     name = plain(name)
     if type(name) ~= "string" or name == "" or not entries then return end
@@ -193,9 +139,6 @@ local function LearnName(name, entries)
     if not lookup[key] then lookup[key] = entries end
 end
 
--- A unit under a player's control: their pet, their minion, anything
--- charmed.  Several ways to be one, and any of them means it isn't a
--- rare standing in the world waiting to be killed.
 local function IsSomeonesPet(unit)
     if not unit then return false end
     if UnitPlayerControlled and plain(UnitPlayerControlled(unit)) then return true end
@@ -204,14 +147,6 @@ local function IsSomeonesPet(unit)
     return false
 end
 
--- Ignoring is easy to do by accident and hard to notice afterwards - the
--- alert simply never comes again - so it asks first.  Un-ignoring needs
--- no confirmation: getting an alert back is self-announcing.
--- Adding a key to the table is fine; assigning the table itself is not.
--- `StaticPopupDialogs = StaticPopupDialogs or {}` writes to a Blizzard
--- global, which taints the variable for everyone who touches it after -
--- and Escape runs straight through it, so opening the game menu started
--- refusing SpellStopCasting and blaming MCL.
 StaticPopupDialogs["MCL_IGNORE_RARE"] = {
     text = "%s",
     button1 = YES,
@@ -219,7 +154,7 @@ StaticPopupDialogs["MCL_IGNORE_RARE"] = {
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
-    preferredIndex = 3,   -- keeps it clear of Blizzard's taint-prone indices
+    preferredIndex = 3,
     OnAccept = function(self, data)
         if not data then return end
         local ignored, shown = Alert:ToggleIgnore(data.name)
@@ -232,25 +167,16 @@ StaticPopupDialogs["MCL_IGNORE_RARE"] = {
     end,
 }
 
--- ─── Ignored rares ──────────────────────────────────────────
--- Tame a rare as a hunter pet and it walks around wearing its own name
--- for the rest of its life.  The pet check below handles that one, but
--- there are other reasons to want a particular rare to stop asking -
--- one you've given up on, or one that shares a name with something you
--- pass constantly.
 local function IgnoreList()
     if not MCL_GUIDE_SETTINGS then return {} end
     MCL_GUIDE_SETTINGS.rareIgnored = MCL_GUIDE_SETTINGS.rareIgnored or {}
     return MCL_GUIDE_SETTINGS.rareIgnored
 end
 
--- The settings panel shows this list, and had no way of knowing when it
--- changed - so it only ever looked right after a reload.  Anything that
--- edits the list calls this.
 local function IgnoreChanged()
     if Alert.OnIgnoreChanged then
         local ok, err = pcall(Alert.OnIgnoreChanged)
-        if not ok then Alert.OnIgnoreChanged = nil end   -- stale frame; stop calling it
+        if not ok then Alert.OnIgnoreChanged = nil end
     end
 end
 
@@ -260,7 +186,6 @@ function Alert:IsIgnored(rareName)
     return IgnoreList()[rareName:lower()] and true or false
 end
 
--- Returns the new state, so callers can report it without asking again.
 function Alert:ToggleIgnore(rareName)
     rareName = plain(rareName)
     if type(rareName) ~= "string" or rareName == "" then return nil end
@@ -272,7 +197,7 @@ function Alert:ToggleIgnore(rareName)
         IgnoreChanged()
         return false, rareName
     end
-    -- Stored with its display casing so the list reads properly later.
+
     list[key] = rareName
     IgnoreChanged()
     return true, rareName
@@ -292,9 +217,6 @@ function Alert:ClearIgnored()
     return n
 end
 
--- Diagnostics need to tell two very different silences apart: a rare we
--- have no record of at all, versus one we know whose mounts are already
--- collected or already looted today.  Both used to print "no mount".
 function Alert:Verdict(rareName)
     rareName = plain(rareName)
     if type(rareName) ~= "string" or rareName == "" then return "|cFF888888unnamed|r" end
@@ -305,23 +227,14 @@ function Alert:Verdict(rareName)
     return "|cFFFF6666not in MCL data|r"
 end
 
--- Just the names, for the places that only want text.
 local function MountNames(mounts)
     local names = {}
     for _, m in ipairs(mounts) do names[#names + 1] = m.name end
     return names
 end
 
--- ─── Sound ──────────────────────────────────────────────────
--- A rare scanner beeps for every rare it sees.  This is the "and that
--- one has a mount on it" cue, so it has to cut through that rather than
--- blend into it: short, sharp, and not a sound the game already uses
--- for something routine.  The default is the alarm clock every alert
--- addon reaches for, because it works.
 Alert.SOUNDS = {
-    -- MCL's own: a struck bell arpeggio rising A5-E6-A6.  Bright and
-    -- over in a second, so it reads as "something good is up" next to a
-    -- scanner's generic beep rather than competing with it.
+
     { key = "mcl",     label = "MCL Alert",    file = "Interface\\AddOns\\MCL\\mount_alert.ogg" },
     { key = "alarm",   label = "Alarm Clock",  id = SOUNDKIT and SOUNDKIT.ALARM_CLOCK_WARNING_3 or 12867 },
     { key = "ready",   label = "Ready Check",  id = SOUNDKIT and SOUNDKIT.READY_CHECK or 8960 },
@@ -352,8 +265,6 @@ function Alert:SetSound(key, audition)
     return self:GetSound()
 end
 
--- Step to the next sound and play it, so picking one is a matter of
--- listening rather than reading a list of names.
 function Alert:CycleSound()
     local key = self:GetSoundKey()
     local nextIndex = 1
@@ -376,30 +287,10 @@ function Alert:PlayCue(force)
     end
 end
 
--- ─── The banner ─────────────────────────────────────────────
--- Blizzard's raid warning is red Friz Quadrata in the middle of the
--- screen and looks nothing like the rest of MCL.  This instead reads
--- top to bottom as the rare, its name, and what it owes you:
---
---        [ rare model ]          floating, no panel
---   ================================
---        Warden of Weeds is up      the one solid element
---   ================================
---        [mount]  [mount]        centred as a group
---         name     name
---
--- Only the name carries a background; the models sit on the world.
 local banner, bannerTimer
-local unlocked = false   -- parked open for positioning
-local tracked  = nil     -- the rare our waypoint is pointing at
+local unlocked = false
+local tracked  = nil
 
--- Where to send you for a given rare, worked out fresh each time.
---
--- Everything is judged against the map you are standing on: a coord from
--- another zone's copy of the same name is worse than useless, and a live
--- vignette position is only meaningful on the map it was read from.  A
--- stored coord on your map wins, then a live position on your map, then
--- whatever we have as a last resort.
 local function ResolveRareSpot(name, live)
     local currentMap = Guide:GetCurrentMapID()
 
@@ -408,9 +299,7 @@ local function ResolveRareSpot(name, live)
         if entries then
             for _, e in ipairs(entries) do
                 if e.wp and e.wp.m == currentMap then
-                    -- Prefer the live position when it agrees about the
-                    -- map: same spot, but where it is rather than where
-                    -- it spawns.
+
                     if live and live.m == currentMap then return live end
                     return e.wp
                 end
@@ -427,8 +316,6 @@ local function ResolveRareSpot(name, live)
     return nil
 end
 
--- Only clear a waypoint we set, and only if it's still the one in
--- place — the player may well have pointed somewhere else since.
 local function ClearTrackedWaypoint()
     if not tracked then return end
 
@@ -479,9 +366,6 @@ local function GetBanner()
     f:SetAlpha(0)
     f:Hide()
 
-    -- ── Panel ──
-    -- Starts a full model-height down: the creature occupies the space
-    -- above it rather than intruding on the card.
     f.panel = CreateFrame("Frame", nil, f, "BackdropTemplate")
     f.panel:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(MODEL_H - MODEL_SINK))
     f.panel:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
@@ -491,19 +375,14 @@ local function GetBanner()
         edgeSize = MCL_PixelEdge(f.panel),
     })
     f.panel:SetBackdropColor(MCL_SHADE("SURFACE_SUNKEN", 0.96))
-    -- Muted edge, so the cyan reads as emphasis rather than outline.
+
     f.panel:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT_DIM", 0.95))
 
-    -- A soft drop shadow.  Against a night zone the 1px border alone is
-    -- all that separates near-black panel from near-black world.
     f.shadow = f:CreateTexture(nil, "BACKGROUND", nil, -1)
     f.shadow:SetPoint("TOPLEFT", f.panel, "TOPLEFT", -5, 5)
     f.shadow:SetPoint("BOTTOMRIGHT", f.panel, "BOTTOMRIGHT", 5, -5)
     f.shadow:SetColorTexture(MCL_SHADE("OVERLAY_SCRIM", 0.45))
 
-    -- A hairline above and below the name.  The title sits in its own
-    -- register that way, which is what carries the layout: everything
-    -- under the rules is detail, everything in them is the headline.
     local function Rule()
         local t = f.panel:CreateTexture(nil, "ARTWORK")
         t:SetHeight(1)
@@ -512,27 +391,17 @@ local function GetBanner()
     end
     f.ruleTop, f.ruleBottom = Rule(), Rule()
 
-    -- ── The rare, standing on the card ──
-    -- No frame, no ring: the model draws on transparency, so it reads as
-    -- the creature itself standing on the card rather than a portrait in
-    -- a box.
     f.rareModel = CreateFrame("PlayerModel", nil, f)
     f.rareModel:SetSize(MODEL_W, MODEL_H)
-    -- Anchored by its feet to the card's top edge, so every creature
-    -- stands on the card instead of floating at a fixed offset.
+
     f.rareModel:SetPoint("BOTTOM", f.panel, "TOP", 0, -MODEL_SINK)
 
-    -- Icon stand-in when the creature can't be modelled.
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.icon:SetSize(48, 48)
     f.icon:SetPoint("BOTTOM", f.rareModel, "BOTTOM", 0, 4)
     f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     f.icon:Hide()
 
-    -- ── Text block ──
-    -- The name is the headline, so the category goes above it as an
-    -- eyebrow.  It also gives the close control's band something to sit
-    -- against instead of a bare strip.
     f.eyebrow = f.panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.eyebrow:SetPoint("TOPLEFT", f.panel, "TOPLEFT", CARD_PAD, -7)
     f.eyebrow:SetText((L["Rare Sighting"] or "Rare Sighting"):upper())
@@ -558,8 +427,7 @@ local function GetBanner()
     f.sub = f.panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.sub:SetPoint("TOP", f.ruleBottom, "BOTTOM", 0, -8)
     f.sub:SetJustifyH("CENTER")
-    -- 10pt at 66% grey on near-black was the least readable thing on a
-    -- card whose whole job is to be read at a glance.
+
     f.sub:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     f.sub:SetText(L["Click for a waypoint"])
     local subFile, _, subFlags = f.sub:GetFont()
@@ -569,13 +437,10 @@ local function GetBanner()
     f.reward:SetPoint("TOP", f.sub, "BOTTOM", 0, -5)
     f.reward:SetJustifyH("CENTER")
     f.reward:SetTextColor(unpack(MCL_COLORS.TEXT_GOLD))
-    -- The reward is why you're being interrupted; at the same size as the
-    -- instruction it read as a footnote to it.
+
     local rwFile, _, rwFlags = f.reward:GetFont()
     f.reward:SetFont(rwFile, 14, rwFlags)
 
-    -- A dismiss control, because right-clicking to close is only
-    -- discoverable if somebody tells you about it.
     f.close = CreateFrame("Button", nil, f.panel)
     f.close:SetSize(20, 20)
     f.close:SetPoint("TOPRIGHT", f.panel, "TOPRIGHT", -2, -1)
@@ -590,9 +455,6 @@ local function GetBanner()
         f.fadeOut:Play()
     end)
 
-    -- The card leaves on its own after a few seconds.  A draining rule
-    -- along the bottom edge says how long is left, so it going is a thing
-    -- you watched happen rather than something you missed.
     f.life = f.panel:CreateTexture(nil, "OVERLAY")
     f.life:SetPoint("BOTTOMLEFT", f.panel, "BOTTOMLEFT", 1, 1)
     f.life:SetHeight(2)
@@ -601,18 +463,6 @@ local function GetBanner()
 
     f.mountIcons = {}
 
-    -- The whole panel is the click target, so targeting and marking work
-    -- from anywhere on it rather than one narrow bar.
-    -- Covers the text block only, not the icon row: the icons are their
-    -- own buttons for tooltips, and a button on top of a button means
-    -- clicks near them vanish instead of targeting.
-    -- A plain button.  This was a SecureActionButtonTemplate running
-    -- "/targetexact <name>", which is the only way an addon can target
-    -- something by name - and in Midnight the game refuses to run it,
-    -- reporting MCL for calling RunMacroText.  Targeting from an addon
-    -- is simply closed now, the way SetRaidTarget and readable GUIDs
-    -- closed before it.  Dropping the secure template also un-protects
-    -- hiding the banner, which is what made it linger after combat.
     f.bar = CreateFrame("Button", "MCL_RareAlertBar", f)
     f.bar:SetPoint("TOPLEFT", f.panel, "TOPLEFT", 1, -1)
     f.bar:SetPoint("BOTTOMRIGHT", f.panel, "BOTTOMRIGHT",
@@ -626,9 +476,6 @@ local function GetBanner()
     f.barHighlight:SetAllPoints()
     f.barHighlight:SetColorTexture(MCL_SHADE("HIGHLIGHT_WHITE", 0.05))
 
-    -- Right-click on the card: dismiss, or with shift, stop alerting for
-    -- this rare.  Shared with the parent frame's handler so the gesture
-    -- works anywhere on the alert, bar or not.
     local function RightClick(banner)
         local name = banner.rareName
         if IsShiftKeyDown() and name then
@@ -676,9 +523,7 @@ local function GetBanner()
     end)
 
     f.bar:SetScript("OnEnter", function(self)
-        -- Invisible means gone.  If the banner is ever left shown at zero
-        -- alpha it is still mouse-live, and answering the hover would put
-        -- a tooltip over empty screen.
+
         if f:GetAlpha() < 0.05 then return end
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:AddLine(f.rareName or "", 1, 1, 1)
@@ -693,8 +538,6 @@ local function GetBanner()
     f.unlockHint:SetText(MCL_HEX("TEXT_ACCENT") .. L["Drag to position"] .. "|r")
     f.unlockHint:Hide()
 
-    -- Model frames ignore parent alpha, so they're hidden outright when
-    -- the banner goes rather than left hanging in mid-air.
     function f:HideModels()
         if self.rareModel then
             self.rareModel:ClearModel()
@@ -705,14 +548,6 @@ local function GetBanner()
 
     function f:ShowChrome() end
 
-    -- A frame hidden while the cursor is on it never receives OnLeave, so
-    -- whatever tooltip it was showing stays on screen with nothing under
-    -- it - which reads as the alert still being there.  Cleanup hangs off
-    -- OnHide rather than the fade's OnFinished, so it runs no matter what
-    -- hid the banner: the fade, the close button, Lock(), or a reload.
-    -- Everything that has to stop when the alert goes, minus the actual
-    -- hiding.  Split out because in combat the hiding is the one part we
-    -- are not allowed to do.
     function f:Quiet()
         self:SetScript("OnUpdate", nil)
         if self.life then self.life:Hide() end
@@ -733,9 +568,6 @@ local function GetBanner()
         end
     end
 
-    -- Plain now that no secure button lives here.  Hiding a frame with a
-    -- secure child is protected in combat, which is what used to leave
-    -- the banner shown at zero alpha, still answering the mouse.
     function f:Dismiss()
         self:SetAlpha(0)
         self:Hide()
@@ -773,7 +605,6 @@ local function GetBanner()
     return f
 end
 
--- ─── Position and size ───
 function Alert:SetScale(scale)
     scale = math.max(0.4, math.min(scale or DEFAULT_SCALE, 2.0))
     MCL_GUIDE_SETTINGS.rareAlertScale = scale
@@ -793,8 +624,6 @@ function Alert:ResetPosition()
     end
 end
 
--- Unlocked, the banner stays put with a sample in it so it can be
--- dragged into place — the alerts themselves are too brief to aim.
 function Alert:IsUnlocked()
     return unlocked
 end
@@ -823,10 +652,6 @@ function Alert:ToggleUnlock()
     return unlocked
 end
 
--- The mounts on offer, as their own icons in a row.  Icons rather than
--- models: at this size a model is an unreadable smudge, whereas the
--- icon is the exact art the journal uses, and it can carry a real mount
--- tooltip on hover.
 local function LayoutMountIcons(f, mounts)
     local shown = 0
     for _, m in ipairs(mounts) do
@@ -837,9 +662,6 @@ local function LayoutMountIcons(f, mounts)
                 btn = CreateFrame("Button", nil, f.panel)
                 btn:SetSize(MOUNT_ICON, MOUNT_ICON)
 
-                -- A well rather than a bare icon: thin muted border, dark
-                -- interior, art inset a pixel.  Matches the card's edge
-                -- so the row reads as part of the panel.
                 btn.border = btn:CreateTexture(nil, "BACKGROUND")
                 btn.border:SetAllPoints()
                 btn.border:SetColorTexture(MCL_SHADE("DIVIDER", 1))
@@ -862,11 +684,10 @@ local function LayoutMountIcons(f, mounts)
                 btn:SetScript("OnEnter", function(self)
                     if f:GetAlpha() < 0.05 then return end
                     self.glow:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.35))
-                    -- The count summarises; hovering says which one.
+
                     if self.mountName then f.reward:SetText(self.mountName) end
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    -- The real mount tooltip when the client will give
-                    -- us one, the name in gold when it won't.
+
                     local shownTip = false
                     if self.spellID then
                         if GameTooltip.SetMountBySpellID then
@@ -907,7 +728,6 @@ local function LayoutMountIcons(f, mounts)
         f.mountIcons[i]:Hide()
     end
 
-    -- Centre the row as a group.
     local stride = MOUNT_ICON + MOUNT_ICON_GAP
     local firstX = -((shown - 1) * stride) / 2
     for i = 1, shown do
@@ -919,11 +739,6 @@ local function LayoutMountIcons(f, mounts)
     return shown
 end
 
--- The unit token for a rare that's actually in front of you, if there is
--- one.  SetUnit gives the creature exactly as it stands in the world -
--- right model, right size - where SetCreature only has an ID to work
--- from.  plain() first: unit API returns can be secret values in 12.x,
--- and a secret compared against a name is not a usable answer.
 local function UnitForRare(name)
     if not name then return nil end
     for _, u in ipairs({ "target", "mouseover", "focus" }) do
@@ -936,32 +751,20 @@ local function UnitForRare(name)
     return nil
 end
 
--- Showing the rare is best-effort.  SetUnit is exact but needs the rare
--- loaded nearby; SetCreature works from an ID alone but streams the model
--- in asynchronously and quietly draws nothing for some creatures.  So the
--- request is re-issued a few times before giving up, because settling
--- after a single tick is what put a mount icon where the rare should be.
 local function ShowRareModel(f, npcID, unit, rareName)
     local model = f.rareModel
     unit = unit or UnitForRare(rareName)
 
-    -- Each sighting gets a token; a stale retry from the previous rare
-    -- must not draw over the current one.
     f.modelToken = (f.modelToken or 0) + 1
     local token = f.modelToken
 
-    -- ClearModel does not always take hold before the next question is
-    -- asked, so the previous creature's file ID can still be sitting
-    -- there - and reading that as "the model has arrived" is what put
-    -- the last rare that popped on the new rare's alert.  Note what was
-    -- there beforehand, and only trust an ID once it is not that one.
     local staleID = model.GetModelFileID and model:GetModelFileID() or nil
     local loaded = false
 
     local function request()
         model:ClearModel()
         if model.GetModelFileID and model:GetModelFileID() == nil then
-            staleID = nil       -- cleared properly; any model now is ours
+            staleID = nil
         end
         if unit and plain(UnitExists(unit)) and model.SetUnit then
             if pcall(model.SetUnit, model, unit) then return true end
@@ -980,20 +783,11 @@ local function ShowRareModel(f, npcID, unit, rareName)
 
     local framed = false
     local function frame()
-        -- Once only.  Show() itself fires OnModelLoaded, and that handler
-        -- calls back in here - which recursed until the C stack blew.
+
         if framed then return end
         framed = true
         model:SetScript("OnModelLoaded", nil)
 
-        -- Portrait framing, pulled back to a bust.  It is the only
-        -- normalised framing the client offers: full body is scaled by
-        -- each creature's own bounding box, so a long-tailed wyrm ends up
-        -- a speck beside a humanoid, and the in-between values put the
-        -- camera inside the geometry of anything large.
-        -- Each call guarded: a camera API that has moved or gone in a
-        -- patch would otherwise throw before Show() ever runs, leaving a
-        -- blank box and, with error display off, no clue why.
         f.modelCam = pcall(function()
             model:SetPortraitZoom(1)
             model:SetCamDistanceScale(1.6)
@@ -1008,17 +802,14 @@ local function ShowRareModel(f, npcID, unit, rareName)
     local function fallback()
         model:ClearModel()
         model:Hide()
-        -- A rare marker, deliberately, not the mount's icon: the space
-        -- above the card is the creature, and a mount icon up there says
-        -- the wrong thing about what you're looking at.
+
         if not pcall(f.icon.SetAtlas, f.icon, "VignetteKill") then
             f.icon:SetTexture("Interface\\Icons\\Ability_Hunter_MarkedForDeath")
-            f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)   -- SetAtlas clears these
+            f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         end
         f.icon:Show()
     end
 
-    -- The model tells us when it's ready, which beats guessing.
     model:SetScript("OnModelLoaded", function()
         if f.modelToken ~= token then return end
         loaded = true
@@ -1045,10 +836,7 @@ local function ShowRareModel(f, npcID, unit, rareName)
         if arrived() then frame() return end
         i = i + 1
         if i > #delays then
-            -- Out of tries.  A model loaded at all is the one we asked
-            -- for - the same rare twice running reloads the same file
-            -- and fires no load event - so show it rather than dropping
-            -- to the marker.
+
             if model.GetModelFileID and model:GetModelFileID() ~= nil then
                 frame()
             else
@@ -1062,9 +850,6 @@ local function ShowRareModel(f, npcID, unit, rareName)
     C_Timer.After(delays[1], retry)
 end
 
--- Rare names run long, and a headline that truncates to "KARI'ZAH THE
--- FORGO..." has failed at the one job it has.  Shrink to fit instead: a
--- smaller headline still reads, an ellipsis doesn't.
 local function FitTitle(f)
     local file, _, flags = f.rare:GetFont()
     local maxW = BANNER_W - CARD_PAD * 2 - 4
@@ -1085,8 +870,6 @@ local function ShowBanner(rareName, mounts, npcID, unit, livePos)
     f.rare:SetText(rareName and rareName:upper() or "")
     FitTitle(f)
 
-    -- The reward line is the reason you're being interrupted, so it gets
-    -- its own line in gold rather than being inferred from the icons.
     local names = MountNames(mounts)
     if #names == 1 then
         f.rewardText = names[1]
@@ -1106,7 +889,6 @@ local function ShowBanner(rareName, mounts, npcID, unit, livePos)
     if bannerTimer then bannerTimer:Cancel(); bannerTimer = nil end
     if f.fadeOut:IsPlaying() then f.fadeOut:Stop() end
 
-    -- Showing puts the mouse back; OnHide takes it away.
     f.bar:EnableMouse(true)
     for _, btn in ipairs(f.mountIcons or {}) do btn:EnableMouse(true) end
     f:Show()
@@ -1140,13 +922,11 @@ local function ShowBanner(rareName, mounts, npcID, unit, livePos)
     end)
 end
 
--- ─── Announcing ─────────────────────────────────────────────
 local function Announce(rareName, mounts, npcID, livePos)
     local key = rareName:lower()
     local now = GetTime()
     if lastAlert[key] and (now - lastAlert[key]) < REALERT_AFTER then
-        -- Silence here looks identical to a detection failure, which is
-        -- exactly the confusion watch mode exists to clear up.
+
         if Alert.watching then
             print(("|cFF1FB7EBMCL|r [held] %s - alerted %.0fs ago, quiet for another %.0fs")
                 :format(rareName, now - lastAlert[key], REALERT_AFTER - (now - lastAlert[key])))
@@ -1162,15 +942,8 @@ local function Announce(rareName, mounts, npcID, livePos)
     Alert:PlayCue()
 end
 
--- ─── Standalone scanning ────────────────────────────────────
--- "Creature-0-1234-5678-9012-<npcID>-000ABC" — the sixth field is the
--- creature ID, which is what a model frame needs.
 local function NpcIDFromGUID(guid)
-    -- UnitGUID hands back a secret string in 12.x, and strsplit on one
-    -- throws rather than returning nothing.  Fired from nameplate and
-    -- target events, that is thousands of errors a session.  No GUID we
-    -- can read means no npcID; the model falls back to the icon and
-    -- everything else carries on off the name.
+
     guid = plain(guid)
     if type(guid) ~= "string" then return nil end
 
@@ -1182,30 +955,17 @@ local function NpcIDFromGUID(guid)
     return nil
 end
 
--- `unit` is set when the sighting came from a nameplate, a mouseover or
--- the target — the cases where we can act on it directly rather than
--- waiting for a click.
 local function CheckName(name, npcID, unit, livePos, vignetteID)
-    -- UnitName is a secret value for some units in 12.x, and every use
-    -- below is a string operation that would throw on one.  This is the
-    -- single door every detection path comes through, so the guard lives
-    -- here rather than at each of the four call sites.
+
     name = plain(name)
     if type(name) ~= "string" or name == "" then return end
-    -- A corpse is not an opportunity.  Anything already dead is skipped
-    -- outright, whether we found it on a nameplate or under the cursor.
+
     if unit and plain(UnitIsDead(unit)) then return end
 
-    -- Somebody's pet is not a rare, even when it used to be one.  A tamed
-    -- rare keeps its name, so without this a hunter who tamed Oro'ohna
-    -- gets told she's up every time her nameplate comes back.
     if unit and IsSomeonesPet(unit) then return end
 
     if Alert:IsIgnored(name) then return end
 
-    -- The vignette ID first, because it is the only identifier that
-    -- survives translation.  Matching on it also teaches the name
-    -- sweeps what this rare is called on this client.
     local mounts
     if vignetteID then
         if not lookup then BuildLookup() end
@@ -1221,9 +981,6 @@ local function CheckName(name, npcID, unit, livePos, vignetteID)
     Announce(name, mounts, npcID, livePos)
 end
 
--- Watch mode: report everything the sweep sees, matched or not, so a
--- late alert can be pinned on the right thing - either the source never
--- carried the rare, or it did and the name didn't match.
 local watchSeen = {}
 
 local function Watch(source, name, matched)
@@ -1255,8 +1012,6 @@ local function ScanVignettes()
                 (Alert:MountsForVignette(info.vignetteID)
                     or Alert:MountsFrom(info.name)) ~= nil)
 
-            -- The vignette knows where it is right now, which beats a
-            -- stored spawn point for anything that patrols.
             local livePos
             local mapID = Guide:GetCurrentMapID()
             if mapID and C_VignetteInfo.GetVignettePosition then
@@ -1274,10 +1029,6 @@ local function ScanVignettes()
     end
 end
 
--- Every nameplate currently up, not just ones that raised an event.
--- Events can be missed - the plate may already have existed when the
--- zone loaded, or when the alerts were switched on - and this is the
--- pass that puts a skull on a rare you simply walked up to.
 local function ScanNameplates()
     if not C_NamePlate or not C_NamePlate.GetNamePlates then return end
     for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
@@ -1289,9 +1040,6 @@ local function ScanNameplates()
     end
 end
 
--- Not every rare posts a vignette - Hisstara doesn't, even standing next
--- to it - but many are area POIs on the zone map, which is what puts
--- them on the minimap.  This is the source that gives warning at range.
 local function ScanAreaPOIs()
     if not C_AreaPoiInfo or not C_AreaPoiInfo.GetAreaPOIForMap then return end
     local mapID = Guide:GetCurrentMapID()
@@ -1300,9 +1048,6 @@ local function ScanAreaPOIs()
     local pois = C_AreaPoiInfo.GetAreaPOIForMap(mapID)
     if not pois then return end
 
-    -- POIs cover the whole map, and on a continent-sized one that means
-    -- rares in zones you aren't in.  Being told about something a flight
-    -- away is worse than not being told: check it's actually near you.
     local me = C_Map.GetPlayerMapPosition(mapID, "player")
     local px, py = me and me.x, me and me.y
 
@@ -1325,10 +1070,6 @@ local function ScanAreaPOIs()
     end
 end
 
--- Death, without the combat log.  Registering for it is protected now,
--- so instead: a rare whose daily credit has landed is one we just
--- killed, and a corpse on a nameplate is one someone else did.  Both
--- mean the waypoint is clutter and the alert should stay quiet.
 local function NoticeDeaths()
     if tracked and tracked.name and not Alert:MountsFrom(tracked.name) then
         ClearTrackedWaypoint()
@@ -1344,10 +1085,9 @@ local function NoticeDeaths()
         if unit and plain(UnitExists(unit)) and plain(UnitIsDead(unit)) then
             local name = plain(UnitName(unit))
             if name and lookup and lookup[name:lower()] then
-                lastAlert[name:lower()] = GetTime()   -- hush until it respawns
+                lastAlert[name:lower()] = GetTime()
             end
-            -- Somebody else's kill still ends the trip.  The daily credit
-            -- never lands in that case, so the corpse is the only signal.
+
             if name and tracked and tracked.name
                 and name:lower() == tracked.name:lower() then
                 ClearTrackedWaypoint()
@@ -1356,23 +1096,16 @@ local function NoticeDeaths()
     end
 end
 
--- Arriving is as good a reason to drop the waypoint as killing it: the
--- rare is in front of you and the arrow is pointing at your feet.
 local function NoticeArrival()
     if not tracked then return end
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareClearWaypoint == false then return end
 
-    -- The navigation distance is in yards and accounts for the route, so
-    -- it's the honest answer when the arrow is tracking our waypoint.
     local dist = C_Navigation and C_Navigation.GetDistance and C_Navigation.GetDistance()
     if type(dist) == "number" and dist > 0 then
         if dist <= ARRIVE_YARDS then ClearTrackedWaypoint() end
         return
     end
 
-    -- Without it, fall back to map coordinates.  Those are zone-relative
-    -- rather than yards, so the threshold has to be loose enough to work
-    -- in a large zone and is correspondingly generous in a small one.
     local map = Guide.GetCurrentMapID and Guide:GetCurrentMapID()
     if not map or map ~= tracked.m then return end
     local pos = C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(map, "player")
@@ -1385,9 +1118,6 @@ local function NoticeArrival()
     end
 end
 
--- Watching costs a distance check a second, and only while a waypoint of
--- ours is actually in place.  It can't ride on the sweep: with a rare
--- scanner installed the sweep doesn't run at all.
 function Alert:WatchTracked()
     if trackTicker then return end
     trackTicker = C_Timer.NewTicker(1, function()
@@ -1405,7 +1135,7 @@ local function Sweep()
     NoticeDeaths()
     NoticeArrival()
     ScanNameplates()
-    -- The target counts too: you may have clicked it before we ever saw it.
+
     if plain(UnitExists("target")) and not plain(UnitIsPlayer("target"))
         and not plain(UnitIsDead("target")) then
         CheckName(UnitName("target"), NpcIDFromGUID(UnitGUID("target")), "target")
@@ -1425,19 +1155,12 @@ local function StopScanning()
     end
 end
 
--- ─── RareScanner integration ────────────────────────────────
--- Their button already tells you a rare is up; all it's missing is
--- whether it's one you actually need.  Tag it when it is.
 local function HookRareScanner()
     if rsHooked then return false end
 
     local btn = _G["RARESCANNER_BUTTON"]
     if not btn or type(btn.ShowButton) ~= "function" then return false end
 
-    -- Their layout has the model above the button and the loot bar
-    -- directly below, so a floating tag would land on one or the other.
-    -- The description line inside the button is free real estate, and
-    -- ShowButton has already set it by the time this hook runs.
     hooksecurefunc(btn, "ShowButton", function(self)
         if not self.Description_text then return end
         if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareMountAlerts == false then return end
@@ -1445,17 +1168,11 @@ local function HookRareScanner()
         local mounts = Alert:MountsFrom(self.name)
         if not mounts then return end
 
-        -- RareScanner beeps for every rare it finds; this is the extra
-        -- cue that says this one is actually worth breaking off for.
         Alert:PlayCue()
 
-        -- Atlas markup rather than a unicode star: the description uses
-        -- GameFontWhiteTiny, which has no glyph for one and renders a box.
         local base = self.Description_text:GetText() or ""
         self.Description_text:SetText(base .. "  |A:PetJournal-FavoritesIcon:12:12|a|cFFFFD100" .. L["Mount"] .. "|r")
 
-        -- The names go on the tooltip rather than the button, where a
-        -- long mount name would overflow a 200px line.
         if not self.mclTooltipHooked then
             self.mclTooltipHooked = true
             self:HookScript("OnEnter", function(s)
@@ -1473,23 +1190,18 @@ local function HookRareScanner()
     return true
 end
 
--- ─── Wiring ─────────────────────────────────────────────────
--- Preview the banner without waiting for a rare to actually show up.
--- Uses a real rare you still need if there is one, so what you see is
--- what you'll get.
 function Alert:Preview()
     if not lookup then BuildLookup() end
     for rareName in pairs(lookup) do
         local mounts = self:MountsFrom(rareName)
         if mounts then
-            -- lookup keys are lowercased; take the display name off the coord
+
             local entry = lookup[rareName][1]
             ShowBanner(entry.wp.n or rareName, mounts)
             return true
         end
     end
-    -- Nothing outstanding: preview with whatever the player is looking
-    -- at, so the model frame still has something to draw.
+
     local haveTarget = plain(UnitExists("target"))
     local npcID = haveTarget and NpcIDFromGUID(UnitGUID("target")) or nil
     ShowBanner((haveTarget and plain(UnitName("target"))) or "Coin-Eye Skully",
@@ -1497,8 +1209,6 @@ function Alert:Preview()
     return false
 end
 
--- Detection is the part that can't be tested from outside the game, so
--- this reports exactly what the sweep can see right now.
 function Alert:Debug()
     if not lookup then BuildLookup() end
 
@@ -1524,7 +1234,6 @@ function Alert:Debug()
         end
     end
 
-    -- Area POIs: what puts a rare on the minimap when it has no vignette.
     local mapID = Guide:GetCurrentMapID()
     local pois = mapID and C_AreaPoiInfo and C_AreaPoiInfo.GetAreaPOIForMap
         and C_AreaPoiInfo.GetAreaPOIForMap(mapID)
@@ -1581,7 +1290,7 @@ function Alert:UsingRareScanner()
 end
 
 function Alert:Refresh()
-    lookup = nil    -- rebuilt lazily; collected state is read live
+    lookup = nil
 
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareMountAlerts == false then
         StopScanning()
@@ -1589,7 +1298,7 @@ function Alert:Refresh()
     end
 
     if self:UsingRareScanner() then
-        -- Let RareScanner do the finding, and don't double up on alerts.
+
         StopScanning()
         HookRareScanner()
     else
@@ -1597,10 +1306,6 @@ function Alert:Refresh()
     end
 end
 
--- Registered one at a time and guarded: Midnight has made some events
--- protected (COMBAT_LOG_EVENT_UNFILTERED among them), and a blocked
--- call throws out of the main chunk - taking every registration after
--- it with it, which silently disables the whole module.
 local events = CreateFrame("Frame")
 
 local function Listen(event)
@@ -1628,7 +1333,7 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
 
     if event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
-        -- RareScanner may load after us, so settle first.
+
         C_Timer.After(2, function() Alert:Refresh() end)
         return
     end
@@ -1640,18 +1345,11 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareMountAlerts == false then return end
     if Alert:UsingRareScanner() then return end
 
-    -- Plenty of rares announce themselves on spawn, which beats every
-    -- other source for warning: the yell carries further than the
-    -- minimap and lands the moment they appear.  arg2 is the speaker.
     if event == "CHAT_MSG_MONSTER_YELL" or event == "CHAT_MSG_MONSTER_EMOTE" then
         CheckName(arg2)
         return
     end
 
-    -- Unit-based paths: a nameplate appearing, something moused over, or
-    -- something targeted.  No classification test — the name being in the
-    -- rare table is a stronger check than UnitClassification, which not
-    -- every rare reports the way you'd expect.
     if event == "NAME_PLATE_UNIT_ADDED" or event == "UPDATE_MOUSEOVER_UNIT"
        or event == "PLAYER_TARGET_CHANGED" then
         local unit = arg1

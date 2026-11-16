@@ -4,9 +4,7 @@ if not Masque then return end
 
 local _, Core = ...
 
-
 local L = Core.Locale
-
 
 local API_VERSION = 120100
 
@@ -18,7 +16,6 @@ local Websites = {
 	"https://addons.wago.io/addons/masque-dominos",
 	"https://www.wowinterface.com/downloads/info26455",
 }
-
 
 Masque:AddSkin("Dominos", {
 	API_VERSION = API_VERSION,
@@ -42,6 +39,7 @@ Masque:AddSkin("Dominos", {
 		Height = 66,
 		UseStates = true,
 	},
+
 	AutoCast_Frame = {
 		Width = 37,
 		Height = 37,
@@ -73,6 +71,7 @@ Masque:AddSkin("Dominos", {
 			OffsetY = 0.5,
 		},
 	},
+
 	Cooldown = {
 		Texture = [[Interface\AddOns\Masque\Textures\Square\Mask]],
 		EdgeTexture = [[Interface\AddOns\Masque\Textures\Modern\Edge]],
@@ -86,6 +85,7 @@ Masque:AddSkin("Dominos", {
 		Width = 34,
 		Height = 34,
 	},
+
 	SpellAlert = {
 		Width = 44,
 		Height = 44,

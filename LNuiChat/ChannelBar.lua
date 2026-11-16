@@ -83,7 +83,7 @@ local SKIN_STYLES = {
         template = nil,
         backdrop = {
             bgFile = "Interface\\Buttons\\WHITE8x8",
-            edgeFile = "Interface\\Buttons\\WHITE8x8", 
+            edgeFile = "Interface\\Buttons\\WHITE8x8",
             tile = false, tileSize = 0, edgeSize = 1,
             insets = {left = 0, right = 0, top = 0, bottom = 0}
         },
@@ -98,7 +98,7 @@ local SKIN_STYLES = {
         template = nil,
         backdrop = {
             bgFile = "Interface\\Buttons\\WHITE8x8",
-            edgeFile = "Interface\\Buttons\\WHITE8x8", 
+            edgeFile = "Interface\\Buttons\\WHITE8x8",
             tile = false, tileSize = 0, edgeSize = 1,
             insets = {left = 0, right = 0, top = 0, bottom = 0}
         },
@@ -224,9 +224,8 @@ local function IsVisible(key)
     return db.visible[key]
 end
 
--- ==========================================
 -- 现代亮黑风格
--- ==========================================
+
 local function wowStyle2PickAtlas(btn)
     if btn._wow2Muted then return "common-dropdown-c-button-disabled" end
     if btn._wow2Default then return "common-dropdown-c-button-hover-1" end
@@ -318,25 +317,25 @@ local ALL_BUTTONS = {
             elseif DoReadyCheck then DoReadyCheck() end
         end)
         if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 就位确认失败") end
-    end, rightFunc=function() 
+    end, rightFunc=function()
         local ok = pcall(function()
             if C_PartyInfo and C_PartyInfo.DoCountdown then HandleCountdown(10, "Right") end
         end)
         if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败") end
     end, tooltip="左键：就位确认\n右键双击：离开队伍"},
-    {key="countdown", text="倒", func=function() 
+    {key="countdown", text="倒", func=function()
         local ok = pcall(function()
             if C_PartyInfo and C_PartyInfo.DoCountdown then HandleCountdown(5, "Left") end
         end)
         if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败") end
-    end, rightFunc=function() 
+    end, rightFunc=function()
         local ok = pcall(function()
             if C_PartyInfo and C_PartyInfo.DoCountdown then HandleCountdown(10, "Right") end
         end)
         if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败") end
     end, tooltip="左键：5秒倒计时\n右键：10秒倒计时"},
     {key="roll", text="骰", func=function() RandomRoll(1,100) end, rightFunc=function() if GroupLootHistoryFrame then GroupLootHistoryFrame:Show() end end, tooltip="左键：Roll点\n右键：掷骰记录"},
-    {key="copy", text="复", func=function() 
+    {key="copy", text="复", func=function()
         if BDCL_MainFrame and BDCL_MainFrame:IsShown() then BDCL_MainFrame:Hide()
         else if ChatCopy then ChatCopy:CopyFromFrame() end end
     end, rightFunc=function()
@@ -349,15 +348,14 @@ local ALL_BUTTONS = {
     end, rightFunc=function()
         if _G.LNuiChat_StatsReport then _G.LNuiChat_StatsReport.Report("PARTY") end
     end, tooltip="左键：属性通报到当前频道\n右键：属性通报到小队\nShift+左键：通报到团队\nShift+右键：通报到公会\nAlt+左键：密语当前目标\n中键：通报到大脚世界频道"},
-    {key="reload", text="重", func=function() ReloadUI() end, rightFunc=function() 
-        if not IsInInstance() then ResetInstances() 
+    {key="reload", text="重", func=function() ReloadUI() end, rightFunc=function()
+        if not IsInInstance() then ResetInstances()
         else print(LNicon .. "|cff19CCF9[老农聊天条]:|r 副本中无法重置副本！") end
     end, tooltip="左键双击：重载\n右键：重置副本"},
 }
 
--- ==========================================
 -- 按钮顺序管理 & 拖拽排序
--- ==========================================
+
 local function GetCfgByKey(key)
     for _, cfg in ipairs(ALL_BUTTONS) do
         if cfg.key == key then return cfg end
@@ -649,9 +647,8 @@ function HandleCountdown(seconds, trigger)
     end
 end
 
--- ==========================================
 -- 切换频道保留输入文字
--- ==========================================
+
 local function SafeSetChatType(editBox, chatType, channelTarget)
     local success = pcall(function()
         if chatType == "CHANNEL" and channelTarget then
@@ -767,9 +764,8 @@ local function OpenChatPreserveText(cmd, chatType, channelTarget, isCommunity, h
     end)
 end
 
--- ==========================================
 -- 按钮脚本函数
--- ==========================================
+
 local function BtnOnEnter_Dropdown(self)
     local cfg = self.cfg
     if cfg and cfg.tooltip then
@@ -845,9 +841,8 @@ local function WorldBtnOnLeave(self, skin, isElvUI, isTransparent, isDropdown)
     end
 end
 
--- ==========================================
 -- 大秘境环境检测
--- ==========================================
+
 local function IsInMythicPlus()
     if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
         return true
@@ -909,7 +904,7 @@ local function HandleNewbieButtonClick(button, cfg)
             return
         end
 
-        if not id then 
+        if not id then
             editBox:SetText("/join 新手聊天")
             securecall(ChatEdit_SendText, editBox, 1)
             Print("已加入新手聊天频道！")
@@ -944,11 +939,11 @@ local function HandleTradeButtonClick(button)
             return
         end
 
-        if not id then 
+        if not id then
             editBox:SetText("/join 交易")
             securecall(ChatEdit_SendText, editBox, 1)
             Print("已加入交易频道！")
-        else 
+        else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
@@ -979,7 +974,7 @@ local function HandleLFGButtonClick(button)
             return
         end
 
-        if not id then 
+        if not id then
             editBox:SetText("/join 寻求组队")
             securecall(ChatEdit_SendText, editBox, 1)
             Print("已加入寻求组队频道！")
@@ -1026,7 +1021,7 @@ local function HandleReadyButtonClick(btn, button)
             btn.lastRightClickTime = 0
             if btn.rightClickTimer then btn.rightClickTimer:Cancel(); btn.rightClickTimer = nil end
             local ok = pcall(function()
-                if IsInGroup() then 
+                if IsInGroup() then
                     if C_PartyInfo and C_PartyInfo.LeaveParty then C_PartyInfo.LeaveParty()
                     elseif LeaveParty then LeaveParty() end
                 else print(LNicon .. "|cff19CCF9[老农聊天条]:|r 不在队伍中！") end
@@ -1063,19 +1058,17 @@ local function HandleStatsButtonClick(button)
     end
 end
 
--- ==========================================
 -- 社区频道快捷按钮
--- ==========================================
+
 local communityInfoList = {}
 local communityNameById = {}   -- clubId -> 社区名（用于按钮首字与提示）
 
--- ==========================================
 -- secret 字符串安全工具
 -- 12.x 起，聊天限制期间（地下城/团本/大秘境/竞技场等）频道名、聊天文本等会是 secret 值，
 -- 插件（tainted）代码对它做任何字符串操作都会报
--- "attempt to perform string conversion on a secret string value"。
+
 -- 这里统一用 pcall 兜住：读不出来就当作"没有这个字符串"，绝不让异常抛到游戏。
--- ==========================================
+
 local function IsReadableString(v)
     if type(v) ~= "string" then return false end
     -- 用真正访问字符串内容的操作试探（len 只读长度，未必和 find/sub 一样被拦）
@@ -1581,9 +1574,8 @@ local function CreateButton(cfg, prevBtn)
     return btn
 end
 
--- ==========================================
 -- 智能默认频道金色幻化流光指示器
--- ==========================================
+
 local DROPDOWN_HOVER_EDGE = {
     size = 78,
     top = 15.5,

@@ -1,6 +1,5 @@
 local _, Cell = ...
 
-
 Cell.notices = {
 {
     id = "2026-08-12",

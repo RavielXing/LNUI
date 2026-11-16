@@ -91,7 +91,7 @@ U1PLUG["ExaltedPlus"] = function()
 
         -- 只查找一次监视条，缓存结果
         if not frame.watchbar or not frame.watchbar.GetParent then
-            for _, container in pairs(StatusTrackingBarManager.barContainers or {}) do 
+            for _, container in pairs(StatusTrackingBarManager.barContainers or {}) do
                 for _, bar in pairs(container.bars or {}) do
                     if bar.factionID then
                         frame.watchbar = bar

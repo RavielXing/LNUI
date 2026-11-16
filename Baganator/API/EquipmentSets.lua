@@ -1,6 +1,6 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
--- Blizzard Equipment sets (Wrath onwards)
+
 if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicator then
   local BlizzardSetTracker = CreateFrame("Frame")
   local EQUIPMENT_SETS_PATTERN = EQUIPMENT_SETS:gsub("%%s", "(.*)")
@@ -39,7 +39,6 @@ if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicat
     self:ScanEquipmentSets()
   end
 
-  -- Determine the GUID of all accessible items in an equipment set
   function BlizzardSetTracker:ScanEquipmentSets()
     local start = debugprofilestop()
 
@@ -49,7 +48,7 @@ if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicat
     local waiting = 0
     local loopComplete = false
     self.equipmentSetNames = {}
-    local namesRef = self.equipmentSetNames -- Skip if another callback was triggered
+    local namesRef = self.equipmentSetNames
 
     local function Finish()
       if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
@@ -66,8 +65,6 @@ if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicat
       table.insert(self.equipmentSetNames, name)
       local info = {name = name, iconTexture = iconTexture}
 
-      -- Check for invalid items as attempting to get their locations will cause
-      -- a crash on Max OS X
       local validItems = true
       if IsMacClient() then
         for _, itemID in pairs(C_EquipmentSet.GetItemIDs(setID)) do
@@ -78,8 +75,7 @@ if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicat
       end
 
       if validItems then
-        -- Uses or {} because a set might exist without any associated item
-        -- locations
+
         for _, locationID in pairs(C_EquipmentSet.GetItemLocations(setID) or {}) do
           if locationID ~= -1 and locationID ~= 0 and locationID ~= 1 then
             local player, bank, bags, _, slot, bag
@@ -113,7 +109,7 @@ if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicat
           end
         end
       else
-        -- API will crash, so we do a much more intensive tooltip scan of all possible items
+
         local matchingItemIDs = {}
         for _, itemID in pairs(C_EquipmentSet.GetItemIDs(setID)) do
           matchingItemIDs[itemID] = true
@@ -186,7 +182,6 @@ if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicat
   end
 end
 
--- ItemRack Classic
 if not addonTable.Constants.IsRetail then
   addonTable.Utilities.OnAddonLoaded("ItemRack", function()
     local equipmentSetInfo = {}
@@ -202,7 +197,7 @@ if not addonTable.Constants.IsRetail then
           local seenRefs = {}
           for _, itemRef in pairs(details.equip) do
             if itemRef ~= 0 then
-              if seenRefs[itemRef] then -- Some sets use 2 trinkets/rings, this adds a special key for that
+              if seenRefs[itemRef] then
                 itemRef = ";" .. itemRef
               end
               if not equipmentSetInfo[itemRef] then
@@ -253,8 +248,7 @@ if not addonTable.Constants.IsRetail then
     end)
 
     local guidToItemRef = {}
-    -- Elaborate routine to mimic ItemRack's selection of items that match the
-    -- set. Checks exact matches first, then inexact by item ID.
+
     local function RefreshSetItems()
       local start = debugprofilestop()
       local oldConversion = guidToItemRef
@@ -266,7 +260,7 @@ if not addonTable.Constants.IsRetail then
       end
       local characterData = Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter())
       local function DoLocation(location, slotInfo)
-        -- We check by inventory slot because some classic era trinkets are Trade Goods -> Devices
+
         if slotInfo.itemLink and select(4, C_Item.GetItemInfoInstant(slotInfo.itemLink)) ~= "INVTYPE_NON_EQUIP_IGNORE" and C_Item.DoesItemExist(location) then
           local runeSuffix = ""
           if ItemRack.AppendRuneID then

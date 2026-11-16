@@ -2,6 +2,7 @@ local addonName, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
+
 local A = Cell.animations
 
 local FADEFRAMES, FADEMANAGER = {}, CreateFrame('FRAME')
@@ -16,7 +17,7 @@ local function Fading(_, elapsed)
         for frame, info in next, FADEFRAMES do
             if frame:IsVisible() then
                 info.fadeTimer = (info.fadeTimer or 0) + (elapsed + FADEMANAGER.interval)
-            else 
+            else
                 info.fadeTimer = info.timeToFade + 1
             end
 
@@ -28,6 +29,7 @@ local function Fading(_, elapsed)
                 end
             else
                 frame:SetAlpha(info.endAlpha)
+
                 if frame and FADEFRAMES[frame] then
                     if frame.fade then
                         frame.fade.fadeTimer = nil
@@ -38,6 +40,7 @@ local function Fading(_, elapsed)
         end
 
         if not next(FADEFRAMES) then
+
             FADEMANAGER:SetScript('OnUpdate', nil)
         end
     end

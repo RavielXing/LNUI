@@ -34,10 +34,9 @@ function AutoTurnIn:PLAY_MOVIE(...)
     end
 end
 
-
 function AutoTurnIn:DEPRECATED_CinematickHooks()
     self:Print(L["CinematickHooks HOOKED"])
-   
+
     CinematicFrame:HookScript("OnShow", function()
         if ((AutoTurnIn.db.profile.skip_cinematics == 2 and IsInInstance()) or AutoTurnIn.db.profile.skip_cinematics == 3)
         	and CinematicFrame:IsShown()

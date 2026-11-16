@@ -1,7 +1,6 @@
 local _, ns = ...
 local Class = ns.Class
 
-
 ns.hooks = {
     areapoi = {},
     areapoievent = {},
@@ -63,7 +62,6 @@ for type, hookTable in pairs(ns.hooks) do
     end
 end
 
-
 local Vignette = Class('Vignette', Hook, {
     type = 'vignette',
     rewardsSpaceBefore = false,
@@ -82,7 +80,6 @@ function Vignette:Initialize(attrs)
         end
     end
 end
-
 
 local function renderTooltip(self, POI, tooltip)
     if not POI then return 'no-poi' end
@@ -167,7 +164,6 @@ local function HookAllPOIS()
         renderTooltip(self, hookInfo)
     end)
 
-
     hooksecurefunc(AreaPOIEventPinMixin, 'OnMouseEnter', function(self)
         local poi = ns.hooks['areapoievent'][self.poiInfo.areaPoiID]
         if not poi then return end
@@ -182,7 +178,6 @@ local function HookAllPOIS()
 
         renderTooltip(self, hookInfo)
     end)
-
 
     local function isSecret(value)
         if not issecretvalue then return false end
@@ -267,7 +262,6 @@ local function HookAllPOIS()
 
     hookWQTooltipFrame(GameTooltip)
 
-
     local function hookWorldQuestTracker()
         local wqt = _G.WorldQuestTrackerAddon or _G.WorldQuestTracker
         if wqt and type(wqt.ShowWorldQuestTooltip) == 'function' then
@@ -307,7 +301,6 @@ local function HookAllPOIS()
     end)
     C_Timer.After(3, hookWorldQuestTracker)
 
-
     hooksecurefunc(DelveEntrancePinMixin, 'OnMouseEnter', function(self)
         local poi = ns.hooks['delve'][self.poiInfo.areaPoiID]
         if not poi then return end
@@ -334,7 +327,6 @@ local function HookAllPOIS()
 
         renderTooltip(self, hookInfo)
     end)
-
 
     hooksecurefunc(DragonridingRacePinMixin, 'OnMouseEnter', function(self)
         local poitype = 'skyridingrace'
@@ -394,7 +386,6 @@ local function HookAllPOIS()
         renderTooltip(self, hookInfo)
     end)
 
-
     hooksecurefunc(EncounterJournalPinMixin, 'OnMouseEnter', function(self)
         local poi = ns.hooks.encounter[self.encounterID]
         if not poi then return end
@@ -407,7 +398,6 @@ local function HookAllPOIS()
 
         renderTooltip(self, hookInfo)
     end)
-
 
     local legendHandled = false
 
@@ -427,7 +417,6 @@ local function HookAllPOIS()
 
     hooksecurefunc(LegendHighlightablePoiPinMixin, 'OnLegendPinMouseLeave',
         function(self) legendHandled = false end)
-
 
     hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
         local hookInfo = ns.hooks.vignette[self.vignetteID]
@@ -458,7 +447,6 @@ local function HookAllPOIS()
         renderTooltip(self, hookInfo)
     end)
 end
-
 
 ns.HookAllPOIS = HookAllPOIS
 

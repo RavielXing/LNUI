@@ -26,14 +26,12 @@ local POI = ns.poi.POI
 
 local QuestStatus = ns.tooltip.QuestStatus
 
-
 local taz = Map({id = 2472, settings = true})
 local map = Map({id = 2371, settings = true})
 
 local tfc = Map({id = 2460, settings = false, secret = true})
 local wok = Map({id = 2465, settings = false, secret = true})
 local tmt = Map({id = 2463, settings = false, secret = true})
-
 
 local ReshiiWraps = Class('ReshiiWraps', ns.requirement.Requirement)
 
@@ -50,7 +48,6 @@ function ReshiiWraps:IsMet()
     local nInfo = C_Traits.GetNodeInfo(configID, self.nodeID)
     return nInfo and nInfo.ranksPurchased and nInfo.ranksPurchased > 0
 end
-
 
 taz.nodes[72948327] = Rare({
     id = 232098,
@@ -281,7 +278,6 @@ map.nodes[65144998] = Rare({
     }
 })
 
-
 map.nodes[71402760] = RareElite({
     id = 231229,
     note = L['translocated_gorger_note'],
@@ -371,7 +367,6 @@ taz.nodes[27507230] = RareElite({
     }
 })
 
-
 taz.nodes[71135712] = RareElite({
     id = 238540,
     parent = map.id,
@@ -454,7 +449,6 @@ taz.nodes[31155818] = RareElite({
         Transmog({item = 239455, slot = L['cloth']})
     }
 })
-
 
 map.nodes[76114526] = Treasure({
     note = L['gift_of_the_brothers_note'],
@@ -764,7 +758,6 @@ taz.nodes[65161472] = Treasure({
     }
 })
 
-
 map.nodes[61003870] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106183})}
 })
@@ -797,7 +790,6 @@ taz.nodes[55106750] = SkyridingGlyph({
 map.nodes[74003250] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106190})}
 })
-
 
 local KareshLore = Class('karesh_lore_hunter', Collectible,
     {group = ns.groups.KARESH_LORE_HUNTER, icon = 1723993})
@@ -893,7 +885,6 @@ map.nodes[48925715] = KareshLore({
     }
 })
 
-
 local Purrkins = Class('purrkins', Collectible, {
     group = ns.groups.PURRKINS,
     icon = 3742947,
@@ -935,7 +926,6 @@ map.nodes[47613738] = Purrkins({
     requires = ns.requirement.Spell(1214374),
     rewards = {Achievement({id = 42729, criteria = 106223})}
 })
-
 
 local PhaseOrb = Class('phaseorb', Collectible, {
     group = ns.groups.PHASE_LOST_AND_FOUND,
@@ -1033,7 +1023,6 @@ taz.nodes[56468678] = PhaseOrb({parent = map.id})
 taz.nodes[60415720] = PhaseOrb({parent = map.id})
 taz.nodes[61128910] = PhaseOrb({parent = map.id})
 taz.nodes[62132931] = PhaseOrb({parent = map.id})
-
 
 local Zoturu = Class('zotutu', Collectible, {
     id = 245344,

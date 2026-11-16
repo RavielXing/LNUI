@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
 
-
 L['bag'] = '背包'
 L['cloth'] = '布甲'
 L['leather'] = '皮甲'
@@ -33,7 +32,6 @@ L['ring'] = '戒指'
 L['neck'] = '項鍊'
 L['cloak'] = '披風'
 L['trinket'] = '飾品'
-
 
 L['activation_unknown'] = '啟動條件未知!'
 L['requirement_not_found'] = '所需位置未知!'
@@ -70,14 +68,12 @@ L['quest_repeatable'] = '可重複任務'
 L['achievement'] = '成就'
 L['decor_owned'] = '已擁有：%s'
 
-
 L['in_cave'] = '在洞穴.'
 L['in_small_cave'] = '在小洞穴.'
 L['in_water_cave'] = '在水下洞穴.'
 L['in_waterfall_cave'] = '在瀑布後面洞穴內.'
 L['in_water'] = '在水下.'
 L['in_building'] = '在建築內.'
-
 
 L['starts_in'] = '開始於：'
 L['time_remaining'] = '剩餘時間：'
@@ -90,7 +86,6 @@ L['time_format_12hrs'] = '%m/%d - %I:%M %p'
 L['time_format_24hrs'] = '%m/%d - %H:%M'
 L['local_time'] = '本機時間'
 L['server_time'] = '伺服器時間'
-
 
 L['decor'] = '房屋裝飾'
 L['heirloom'] = '傳家寶'
@@ -107,16 +102,13 @@ L['buff'] = '增益'
 L['transmog'] = '塑型'
 L['hunter_pet'] = '獵人寵物'
 
-
 L['follower_type_follower'] = '追隨者'
 L['follower_type_champion'] = '勇士'
 L['follower_type_companion'] = '夥伴'
 
-
 L['rep_honored'] = '尊敬'
 L['rep_revered'] = '崇敬'
 L['rep_exalted'] = '崇拜'
-
 
 L['sr_your_best_time'] = '你的最快時間：'
 L['sr_your_target_time'] = '目標時間：'
@@ -133,7 +125,6 @@ L['sr_vendor_note'] = '使用 {currency:2588} 交換飛龍觀察者手稿和塑�
 L['options_icons_skyriding_race'] = '天空騎術競速'
 L['options_icons_skyriding_race_desc'] = '顯示區域內所有天空騎術競速的位置.'
 
-
 L['context_menu_set_waypoint'] = '設定地圖路徑點'
 L['context_menu_add_tomtom'] = '加入到TomTom'
 L['context_menu_add_group_tomtom'] = '加入群組到TomTom'
@@ -142,7 +133,6 @@ L['context_menu_hide_node'] = '隱藏此節點'
 L['context_menu_restore_hidden_nodes'] = '恢復所有隱藏節點'
 
 L['map_button_text'] = '調整此地圖上的圖示顯示與否、透明度與縮放程度.'
-
 
 L['options_global'] = '整體'
 L['options_zones'] = '區域'
@@ -155,13 +145,11 @@ L['options_open_settings_panel'] = '打開設定面板…'
 L['options_open_world_map'] = '打開世界地圖'
 L['options_open_world_map_desc'] = '在世界地圖中開啟此區域'
 
-
 L['options_icon_settings'] = '圖示設定'
 L['options_scale'] = '縮放'
 L['options_scale_desc'] = '1 = 100%'
 L['options_opacity'] = '透明度'
 L['options_opacity_desc'] = '0 = 透明, 1 = 不透明'
-
 
 L['options_show_worldmap_button'] = '顯示世界地圖按鈕'
 L['options_show_worldmap_button_desc'] = '在世界地圖右上角新增一個快速切換內容的下拉式選單.'
@@ -229,7 +217,6 @@ L['options_icons_treasures'] = '寶藏'
 L['options_icons_vendors_desc'] = '顯示軍需官的位置.'
 L['options_icons_vendors'] = '軍需官'
 
-
 L['options_focus_settings'] = '興趣點'
 L['options_poi_color'] = '興趣點顏色'
 L['options_poi_color_desc'] = '設定被設為專注的興趣點圖示顏色.'
@@ -238,7 +225,6 @@ L['options_path_color_desc'] = '設定圖示被設為專注的路徑顏色.'
 L['options_reset_poi_colors'] = '重置顏色'
 L['options_reset_poi_colors_desc'] = '重置以上的顏色為預設值.'
 
-
 L['options_tooltip_settings'] = '工具提示'
 L['options_toggle_show_loot'] = '顯示戰利品'
 L['options_toggle_show_loot_desc'] = '在工具提示中加入戰利品資訊'
@@ -246,7 +232,6 @@ L['options_toggle_show_notes'] = '顯示註記'
 L['options_toggle_show_notes_desc'] = '在可用的工具提示中加入有用的註記'
 L['options_toggle_show_npc_id'] = '顯示 NPC ID'
 L['options_toggle_show_npc_id_desc'] = '顯示用於稀有搜尋插件的 NPC ID.'
-
 
 L['options_dev_settings'] = '開發'
 L['options_toggle_show_debug_currency'] = '偵錯通貨ID'

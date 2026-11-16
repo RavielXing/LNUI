@@ -38,7 +38,7 @@ local function Button_GetBuffStatus(self, unit)
 		end
 	else
 		cache.miss = 1
-		self.missings[unit] = true  
+		self.missings[unit] = true
 	end
 end
 

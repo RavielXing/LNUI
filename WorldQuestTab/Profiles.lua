@@ -10,14 +10,14 @@ local function ReferenceListSort(a, b)
 	if (a.id == 0 or b.id == 0) then
 		return a.id < b.id;
 	end
-	
+
 	if(a.label:lower() == b.label:lower()) then
 		if(a.label == b.label) then
 			return a.id < b.id;
 		end
 		return a.label < b.label;
 	end
-	
+
 	return a.label:lower() < b.label:lower();
 end
 
@@ -77,7 +77,7 @@ local function AddCategoryDefaults(category)
 	if (not WQT.settings[category]) then
 		WQT.settings[category] = {};
 	end
-	
+
 	CopyIfNil(WQT.settings[category], settingsCategory);
 end
 
@@ -182,7 +182,7 @@ function WQT_Profiles:InitSettings()
 		WQT.db.global.list = nil;
 		WQT.db.global.pin = nil;
 		WQT.db.global.filters = nil;
-		
+
 		WQT.db.global.profiles[0] = profile;
 		self:LoadProfileInternal(0, profile);
 	end
@@ -207,7 +207,7 @@ function WQT_Profiles:GetProfiles()
 			refProfile.label = profile.name;
 		end
 	end
-	
+
 	table.sort(_profileReferenceList, ReferenceListSort);
 
 	return _profileReferenceList;
@@ -218,13 +218,13 @@ function WQT_Profiles:CreateNew()
 	if (GetProfileById(id)) then
 		return;
 	end
-	
+
 	local currentSettings = WQT.db.global.profiles[WQT.db.char.activeProfile];
 
 	if (not currentSettings) then
 		return;
 	end
-	
+
 	local profile = {
 		["name"] = self:GetFirstValidProfileName()
 		,["colors"] = CopyTable(currentSettings.colors or {})
@@ -233,7 +233,7 @@ function WQT_Profiles:CreateNew()
 		,["pin"] = CopyTable(currentSettings.pin or {})
 		,["filters"] = CopyTable(currentSettings.filters or {})
 	}
-	
+
 	WQT.db.global.profiles[id] = profile;
 	AddProfileToReferenceList(id, profile.name);
 	self:Load(id);
@@ -241,12 +241,12 @@ end
 
 function WQT_Profiles:LoadIndex(index)
 	local profile = _profileReferenceList[index];
-	
+
 	if (profile) then
 		self:LoadDefault();
 		return;
 	end
-	
+
 	self:Load(profile.id);
 end
 
@@ -254,20 +254,19 @@ function WQT_Profiles:LoadProfileInternal(id, profile)
 
 	WQT.db.char.activeProfile = id;
 	WQT.settings = profile;
-	
+
 	AddCategoryDefaults("colors");
 	AddCategoryDefaults("general");
 	AddCategoryDefaults("list");
 	AddCategoryDefaults("pin");
 	AddCategoryDefaults("filters");
-	
-	
+
 	local externals = WQT.settings.external;
 	if (not externals) then
 		WQT.settings.external = {};
 		externals = WQT.settings.external
 	end
-	
+
 	for external, settings in pairs(self.externalDefaults) do
 		local externalSettings = externals[external];
 		if (not externalSettings) then
@@ -276,10 +275,9 @@ function WQT_Profiles:LoadProfileInternal(id, profile)
 		end
 		CopyIfNil(externalSettings, settings);
 	end
-	
+
 	WQT_Utils:LoadColors();
 end
-
 
 function WQT_Profiles:Load(id)
 	WQT_Profiles:ClearDefaultsFromActive();
@@ -290,7 +288,7 @@ function WQT_Profiles:Load(id)
 	end
 
 	local profile = WQT.db.global.profiles[id];
-	
+
 	if (not profile) then
 		self:LoadDefault();
 		return;
@@ -302,9 +300,9 @@ function WQT_Profiles:Delete(id)
 	if (not id or id == 0) then
 		return;
 	end
-	
+
 	local profile, index = GetProfileById(id);
-	
+
 	if (index) then
 		tremove(_profileReferenceList, index);
 		WQT.db.global.profiles[id] = nil;
@@ -322,7 +320,7 @@ function WQT_Profiles:DefaultIsActive()
 end
 
 function WQT_Profiles:IsValidProfileId(id)
-	if (not id or id == 0) then 
+	if (not id or id == 0) then
 		return false;
 	end
 	return WQT.db.global.profiles[id] and true or false;
@@ -330,22 +328,22 @@ end
 
 function WQT_Profiles:GetFirstValidProfileName(baseName)
 	if(not baseName) then
-		local playerName = UnitName("player"); 
+		local playerName = UnitName("player");
 		local realmName = GetRealmName();
 		baseName = ITEM_SUFFIX_TEMPLATE:format(playerName, realmName);
 	end
-	
+
 	if (ProfileNameIsAvailable(baseName)) then
 		return baseName;
 	end
 	local suffix = 2;
 	local combinedName = ITEM_SUFFIX_TEMPLATE:format(baseName, suffix);
-	
+
 	while (not ProfileNameIsAvailable(combinedName)) do
 		suffix = suffix + 1;
 		combinedName = ITEM_SUFFIX_TEMPLATE:format(baseName, suffix);
 	end
-	
+
 	return combinedName;
 end
 
@@ -355,7 +353,7 @@ function WQT_Profiles:ChangeActiveProfileName(newName)
 		return;
 	end
 	newName = WQT_Profiles:GetFirstValidProfileName(newName);
-	
+
 	local profile = GetProfileById(profileId);
 	if(profile) then
 		profile.label = newName;
@@ -372,9 +370,9 @@ function WQT_Profiles:GetActiveProfileName()
 	if(activeProfile == 0) then
 		return DEFAULT;
 	end
-	
+
 	local profile = WQT.db.global.profiles[activeProfile or 0];
-	
+
 	return profile and profile.name or "Invalid Profile";
 end
 
@@ -396,7 +394,7 @@ do
 		for external, settings in pairs(self.externalDefaults) do
 			ClearDefaults(externals[external], settings);
 		end
-		
+
 	end
 
 	function WQT_Profiles:ResetActive()
@@ -408,9 +406,9 @@ do
 			wipe(profile[category]);
 			profile[category]= CopyTable(_V:GetDefaultSettingsCategory(category));
 		end
-		
+
 		WQT_Utils:LoadColors();
-		
+
 		local externals = profile.external;
 		for external, settings in pairs(self.externalDefaults) do
 			if (externals[external]) then
@@ -427,9 +425,9 @@ function WQT_Profiles:RegisterExternalSettings(key, settings)
 		list = {};
 		self.externalDefaults[key] = list;
 	end
-	
+
 	CopyIfNil(list, settings);
 	self:Load(WQT.db.char.activeProfile);
-	
+
 	return WQT.settings.external[key];
 end

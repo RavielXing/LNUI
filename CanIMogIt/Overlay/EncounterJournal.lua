@@ -1,7 +1,4 @@
 
-
-
-
 function EncounterJournalFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -13,9 +10,6 @@ function EncounterJournalFrame_CIMIUpdateIcon(self)
     local itemLink = self:GetParent().link
     CIMI_SetIcon(self, EncounterJournalFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
 end
-
-
-
 
 function EncounterJournalFrame_CIMIOnValueChanged(_, elapsed)
     if not CanIMogIt.FrameShouldUpdate("EncounterJournal", elapsed or 1) then return end
@@ -29,9 +23,6 @@ function EncounterJournalFrame_CIMIOnValueChanged(_, elapsed)
         end
     end
 end
-
-
-
 
 local encounterJournalLoaded = false
 
@@ -64,9 +55,6 @@ C_Timer.After(5, function()
         SetupEncounterJournalHooks()
     end
 end)
-
-
-
 
 local function EncounterJournalOverlayEvents(event, ...)
     local _, loaded = C_AddOns.IsAddOnLoaded("Blizzard_EncounterJournal")

@@ -2,7 +2,6 @@ local _, MySlot = ...
 local L = MySlot.L
 local RegEvent = MySlot.regevent
 
-
 local f = CreateFrame("Frame", nil, UIParent)
 f.name = L["Myslot"]
 
@@ -22,7 +21,6 @@ RegEvent("ADDON_LOADED", function()
         t:SetText(L["Feedback"] .. "  farmer1992@gmail.com")
         t:SetPoint("TOPLEFT", f, 15, -50)
     end
-
 
     do
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")

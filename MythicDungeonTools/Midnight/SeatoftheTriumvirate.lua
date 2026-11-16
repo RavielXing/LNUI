@@ -12,10 +12,8 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 882, 903 },
-  subzoneAreaIDs = { 8703 }, -- The Seat of the Triumvirate
+  subzoneAreaIDs = { 8703 },
 })
-
-
 
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",

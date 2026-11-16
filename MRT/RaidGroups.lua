@@ -36,7 +36,7 @@ function module.options:Load()
 	local function EditOnDragStart(self)
 		if self:IsMovable() then
 			self:StartMoving()
-		end	  
+		end
 	end
 	local function EditOnDragStop(self)
 		self:StopMovingOrSizing()
@@ -56,9 +56,9 @@ function module.options:Load()
 			end
 		end
 
-		self:NewPoint("TOPLEFT",module.options,10+((self.index-1) % 10 < 5 and 0 or 165),-40-((self.index-1) % 5)*22-floor((self.index-1)/10)*132) 
+		self:NewPoint("TOPLEFT",module.options,10+((self.index-1) % 10 < 5 and 0 or 165),-40-((self.index-1) % 5)*22-floor((self.index-1)/10)*132)
 
-		self:ClearFocus() 
+		self:ClearFocus()
 	end
 	local function EditOnDragStopNotInList(self)
 		self:StopMovingOrSizing()
@@ -75,9 +75,9 @@ function module.options:Load()
 			end
 		end
 
-		self:NewPoint("TOPLEFT",module.options,355,-40-(self.index-1)*14) 
+		self:NewPoint("TOPLEFT",module.options,355,-40-(self.index-1)*14)
 
-		self:ClearFocus() 
+		self:ClearFocus()
 
 		module.options:UpdateNotInList()
 	end
@@ -166,7 +166,7 @@ function module.options:Load()
 	function self:UpdateNotInList()
 		local inList,notInList = {},{}
 		local scrollShow
-		for i=1,40 do 
+		for i=1,40 do
 			local name = module.options.edits[i]:GetText()
 			if name then
 				inList[name] = true
@@ -218,7 +218,7 @@ function module.options:Load()
 			if not edit then
 				edit = ELib:Edit(self):Size(120,12)
 				self.edits_notinlist[i] = edit
-		
+
 				edit.index = i
 				edit:Point("TOPLEFT",355,-40-(i-1)*14):OnChange(EditOnChange)
 
@@ -229,7 +229,7 @@ function module.options:Load()
 
 				edit:SetFont(edit:GetFont(),10,"")
 				edit:SetEnabled(false)
-		
+
 				edit:SetMovable(true)
 				edit:RegisterForDrag("LeftButton")
 				edit:SetScript("OnDragStart", EditOnDragStart)
@@ -250,7 +250,7 @@ function module.options:Load()
 			edit:SetCursorPosition(1)
 			edit:Show()
 		end
-		for i=#notInList+1,#self.edits_notinlist do 
+		for i=#notInList+1,#self.edits_notinlist do
 			self.edits_notinlist[i]:Hide()
 		end
 	end
@@ -272,9 +272,9 @@ function module.options:Load()
 		end)
 	end)
 
-	self.updateRoster = ELib:Button(self,L.RaidGroupsCurrentRoster):Size(ExRT.isClassic and not ExRT.isCata and 315 or 155,20):Point("TOPLEFT",10,-565):OnClick(function() 
+	self.updateRoster = ELib:Button(self,L.RaidGroupsCurrentRoster):Size(ExRT.isClassic and not ExRT.isCata and 315 or 155,20):Point("TOPLEFT",10,-565):OnClick(function()
 		module.options:ResetCurrentSave()
-	
+
 		local roster = {}
 		for i=1,8 do roster[i] = {} end
 		local secretlock = false
@@ -292,7 +292,7 @@ function module.options:Load()
 			print("Can't access raid names in combat")
 		end
 
-		for i=1,8 do 
+		for i=1,8 do
 			for j=1,5 do
 				local edit = module.options.edits[(i-1)*5+j]
 				edit:SetText(roster[i][j] or "")
@@ -301,9 +301,9 @@ function module.options:Load()
 		end
 
 		module.options:UpdateNotInList()
-	end) 
+	end)
 
-	self.splitRoster = ELib:Button(self,L.RaidGroupsSplitRoster):Size(135,20):Point("LEFT",self.updateRoster,"RIGHT",5,0):Shown(not ExRT.isClassic or ExRT.isCata):OnClick(function() 
+	self.splitRoster = ELib:Button(self,L.RaidGroupsSplitRoster):Size(135,20):Point("LEFT",self.updateRoster,"RIGHT",5,0):Shown(not ExRT.isClassic or ExRT.isCata):OnClick(function()
 		module.options:SplitRoster()
 	end)
 
@@ -423,7 +423,7 @@ function module.options:Load()
 
 		local roster = {}
 		local groups_opted_max = 0
-		for i=1,8 do 
+		for i=1,8 do
 			if GROUPS_OPT[i] then
 				groups_opted_max = groups_opted_max + 1
 				for j=1,5 do
@@ -462,7 +462,7 @@ function module.options:Load()
 
 		local splits = {}
 		local groups_opted_num = 0
-		for i=1,8 do 
+		for i=1,8 do
 			if GROUPS_OPT[i] then
 				groups_opted_num = groups_opted_num + 1
 				local split_num
@@ -477,7 +477,6 @@ function module.options:Load()
 				tinsert(splits[split_num].groups, i)
 			end
 		end
-
 
 		local pos = 1
 		for i=1,groups_opted_num*5 do
@@ -512,15 +511,15 @@ function module.options:Load()
 		module.options:UpdateNotInList()
 	end
 
-	self.processRoster = ELib:Button(self,L.RaidGroupsSetGroups):Size(315,30):Point("TOPLEFT",self.updateRoster,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.processRoster = ELib:Button(self,L.RaidGroupsSetGroups):Size(315,30):Point("TOPLEFT",self.updateRoster,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		local list = {}
 		for i=1,40 do
 			list[i] = module.options.edits[i]:GetText()
 		end
 		module:ApplyGroups(list)
-	end) 
+	end)
 
-	self.keepPosCheck = ELib:Check(self,L.RaidGroupsKeepPosInGroup,VMRT.RaidGroups.KeepPosInGroup):Point("BOTTOMLEFT",self.processRoster,"BOTTOMRIGHT",5,0):OnClick(function(self) 
+	self.keepPosCheck = ELib:Check(self,L.RaidGroupsKeepPosInGroup,VMRT.RaidGroups.KeepPosInGroup):Point("BOTTOMLEFT",self.processRoster,"BOTTOMRIGHT",5,0):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidGroups.KeepPosInGroup = true
 		else
@@ -555,7 +554,7 @@ function module.options:Load()
 	end)
 	self.presetList.ButtonRemove.i = self.presetList.ButtonRemove:CreateTexture()
 	self.presetList.ButtonRemove.i:SetPoint("CENTER")
-	self.presetList.ButtonRemove.i:SetSize(16,16)	
+	self.presetList.ButtonRemove.i:SetSize(16,16)
 	self.presetList.ButtonRemove.i:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128")
 	self.presetList.ButtonRemove.i:SetTexCoord(0.5,0.5625,0.5,0.625)
 	self.presetList.ButtonRemove.i:SetVertexColor(.8,0,0,1)
@@ -597,7 +596,7 @@ function module.options:Load()
 
 	function self.presetList:SetListValue(index)
 		local data = self.L[index][2]
-		for i=1,40 do 
+		for i=1,40 do
 			local edit = module.options.edits[i]
 			if data[i] then
 				edit:SetText(data[i])
@@ -614,7 +613,7 @@ function module.options:Load()
 		else
 			module.options.CURR_SAVE = data
 		end
-		module.options.presetList:Update()	
+		module.options.presetList:Update()
 	end
 	function self.presetList:HoverListValue(isEnter,index,obj)
 		if not isEnter then
@@ -668,7 +667,7 @@ function module.options:Load()
 		end
 
 		module.options:UpdateList()
-	end	
+	end
 
 	function self:UpdateList()
 		local list = {}
@@ -686,7 +685,7 @@ function module.options:Load()
 		local new = {
 			time = time(),
 		}
-		for i=1,40 do 
+		for i=1,40 do
 			local text = module.options.edits[i]:GetText()
 			if text and string.trim(text) ~= "" then
 				new[i] = text
@@ -715,20 +714,20 @@ function module.options:Load()
 			self:GetParent().OK:Enable()
 		else
 			self:GetParent().OK:Disable()
-		end	
+		end
 	end
 
-	self.chkSaveCurrent = ELib:Check(self,L.RaidGroupsSaveCurrent,VMRT.RaidGroups.SaveCurrent):Point("TOPLEFT",self.presetList,"BOTTOMLEFT",0,-5):Tooltip(L.RaidGroupsSaveCurrentTip):OnClick(function(self) 
+	self.chkSaveCurrent = ELib:Check(self,L.RaidGroupsSaveCurrent,VMRT.RaidGroups.SaveCurrent):Point("TOPLEFT",self.presetList,"BOTTOMLEFT",0,-5):Tooltip(L.RaidGroupsSaveCurrentTip):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidGroups.SaveCurrent = true
 		else
 			VMRT.RaidGroups.SaveCurrent = nil
 			module.options:ResetCurrentSave()
 		end
-	end)  
+	end)
 
-	self.presetListSave = ELib:Button(self,L.RaidGroupsSave):Size(192,20):Point("TOPLEFT",self.chkSaveCurrent,"BOTTOMLEFT",0,-5):OnClick(function(self) 
-		ExRT.F.ShowInput(L.RaidGroupsEnterName,SaveData,nil,nil,nil,SaveInputOnEdit)		
+	self.presetListSave = ELib:Button(self,L.RaidGroupsSave):Size(192,20):Point("TOPLEFT",self.chkSaveCurrent,"BOTTOMLEFT",0,-5):OnClick(function(self)
+		ExRT.F.ShowInput(L.RaidGroupsEnterName,SaveData,nil,nil,nil,SaveInputOnEdit)
 	end)
 
 	self.importWindow, self.exportWindow = ExRT.F.CreateImportExportWindows()
@@ -768,7 +767,7 @@ function module.options:Load()
 			self:SetDisabledTexture(self.DisabledTexture)
 
 			self:SetScript("OnClick",ButtonOnClick)
-		  
+
 			return self
 		end
 
@@ -836,7 +835,7 @@ function module.options:Load()
 			self:SetDisabledTexture(self.DisabledTexture)
 
 			self:SetScript("OnClick",ButtonOnClick)
-		  
+
 			return self
 		end
 
@@ -894,7 +893,7 @@ function module.options:Load()
 				StaticPopup_Show("EXRT_RAIDGROUP_IMPORT")
 				return
 			end
-	
+
 			module.options:TextToRecord(str:sub(headerLen+1),header:sub(headerLen,headerLen)=="0")
 		elseif self.importType == 1 then
 			local res = {}
@@ -974,7 +973,6 @@ function module.options:Load()
 		end
 	end
 
-
 	function self:TextToRecord(str,uncompressed)
 		local decoded = LibDeflate:DecodeForPrint(str)
 		local decompressed
@@ -987,7 +985,7 @@ function module.options:Load()
 
 		local _,tableData = strsplit(",",decompressed,2)
 		decompressed = nil
-	
+
 		local successful, res = pcall(ExRT.F.TextToTable,tableData)
 		if ExRT.isDev then
 			module.db.lastImportDB = res
@@ -1013,7 +1011,7 @@ function module.options:Load()
 
 	function self:RecordToText()
 		local new = {}
-		for i=1,40 do 
+		for i=1,40 do
 			local text = module.options.edits[i]:GetText()
 			if text and string.trim(text) ~= "" then
 				new[i] = text
@@ -1049,15 +1047,15 @@ function module.options:Load()
 			local strlist = ExRT.F.TableToText(new)
 			strlist[1] = "0,"..strlist[1]
 			local str = table.concat(strlist)
-	
+
 			local compressed
 			if #str < 1000000 then
 				compressed = LibDeflate:CompressDeflate(str,{level = 5})
 			end
 			local encoded = "MRTRGR"..(compressed and "1" or "0")..LibDeflate:EncodeForPrint(compressed or str)
-		
+
 			ExRT.F.dprint("Str len:",#str,"Encoded len:",#encoded)
-		
+
 			if ExRT.isDev then
 				module.db.exportTable = new
 			end
@@ -1066,14 +1064,13 @@ function module.options:Load()
 		exportWindow:Show()
 	end
 
-	self.butExport = ELib:Button(self,L.RaidGroupsExport):Size(192,20):Point("TOP",self.presetListSave,"BOTTOM",0,-5):OnClick(function(self) 
+	self.butExport = ELib:Button(self,L.RaidGroupsExport):Size(192,20):Point("TOP",self.presetListSave,"BOTTOM",0,-5):OnClick(function(self)
 		module.options:RecordToText()
 	end)
-	self.butImport = ELib:Button(self,L.Import):Size(192,20):Point("TOP",self.butExport,"BOTTOM",0,-5):OnClick(function(self) 
+	self.butImport = ELib:Button(self,L.Import):Size(192,20):Point("TOP",self.butExport,"BOTTOM",0,-5):OnClick(function(self)
 		module.options.importWindow:NewPoint("CENTER",UIParent,0,0)
-		module.options.importWindow:Show()			
+		module.options.importWindow:Show()
 	end)
-
 
 	self:UpdateList()
 	self.updateRoster:Click()
@@ -1117,7 +1114,7 @@ function module:ApplyGroups(list)
 
 	local RLName,_,RLGroup = GetRaidRosterInfo(1)
 	local isRLfound = false
-	for i=1,8 do 
+	for i=1,8 do
 		local pos = 1
 		for j=1,5 do
 			local name = list[(i-1)*5+j]
@@ -1176,7 +1173,7 @@ function module:ProcessRoster()
 		print("|cffff0000"..ERROR_CAPS..".|r "..L.RaidGroupsCombatStarted..": "..UnitsInCombat)
 
 		module.db.needGroup = nil
-	
+
 		if module.options.processRoster then
 			module.options.processRoster:Enable()
 		end
@@ -1210,7 +1207,6 @@ function module:ProcessRoster()
 		currentPos[name] = groupSize[subgroup]
 	end
 
-
 	if not module.db.groupsReady then
 		local WaitForGroup = false
 		for unit,group in pairs(needGroup) do
@@ -1219,10 +1215,10 @@ function module:ProcessRoster()
 				local needGroupUnit = needGroup[unit]
 				if groupSize[ needGroupUnit ] < 5 then
 					SetRaidSubgroup(nameToID[unit],needGroupUnit)
-	
+
 					groupSize[ currGroupUnit ] = groupSize[ currGroupUnit ] - 1
 					groupSize[ needGroupUnit ] = groupSize[ needGroupUnit ] + 1
-	
+
 					WaitForGroup = true
 				end
 			end
@@ -1230,13 +1226,13 @@ function module:ProcessRoster()
 		if WaitForGroup then
 			return
 		end
-	
+
 		local SetToSwap = {}
 		local WaitForSwap = false
 		for unit,group in pairs(needGroup) do
 			if not SetToSwap[unit] and currentGroup[unit] and currentGroup[unit] ~= group then
 				local currGroupUnit = currentGroup[unit]
-	
+
 				local unitToSwap
 				for unit2,group2 in pairs(currentGroup) do
 					if not SetToSwap[unit2] and group2 == group and needGroup[unit2] ~= group2 then
@@ -1244,10 +1240,10 @@ function module:ProcessRoster()
 						break
 					end
 				end
-	
+
 				if unitToSwap then
 					SwapRaidSubgroup(nameToID[unit], nameToID[unitToSwap])
-					
+
 					WaitForSwap = true
 					SetToSwap[unit] = true
 					SetToSwap[unitToSwap] = true
@@ -1270,7 +1266,7 @@ function module:ProcessRoster()
 			end
 			if not lockedUnit[unit] and currentPos[unit] and currentPos[unit] ~= pos and nameToID[unit] ~= 1 and not SetToSwap[unit] then
 				local currGroupUnit = currentGroup[unit]
-	
+
 				local unitToSwapBridge
 				for unit2,group2 in pairs(currentGroup) do
 					if group2 ~= currentGroup[unit] and nameToID[unit2] ~= 1 and not SetToSwap[unit2] then
@@ -1278,7 +1274,7 @@ function module:ProcessRoster()
 						break
 					end
 				end
-	
+
 				local unitToSwap
 				for unit2,pos2 in pairs(currentPos) do
 					if currentGroup[unit2] == currentGroup[unit] and pos2 == pos and nameToID[unit2] ~= 1 and not SetToSwap[unit2] then
@@ -1286,13 +1282,13 @@ function module:ProcessRoster()
 						break
 					end
 				end
-	
+
 				if unitToSwap and unitToSwapBridge then
 					lockedUnit[unit] = true
 					SwapRaidSubgroup(nameToID[unit], nameToID[unitToSwapBridge])
 					SwapRaidSubgroup(nameToID[unitToSwapBridge], nameToID[unitToSwap])
 					SwapRaidSubgroup(nameToID[unit], nameToID[unitToSwapBridge])
-					
+
 					WaitForSwap = true
 					SetToSwap[unit] = true
 					SetToSwap[unitToSwap] = true

@@ -23,10 +23,10 @@ local function OnTooltipSetUnit(tooltip)
 
 			local tiptext = _G["GameTooltipTextLeft6"]
 			if tiptext then
-				-- Replace tooltip line.
+
 				tiptext:SetText(text)
 			else
-				-- Add tooltip line.
+
 				tooltip:AddLine(text, 1, 1, 1)
 			end
 
@@ -153,12 +153,12 @@ function Mod:UNIT_DIED(unitGUID)
 	if not C_ChallengeMode.IsChallengeModeActive() then return end
 	if issecretvalue(unitGUID) then return end
 	if not playerGUIDs[unitGUID] then return end
-	
+
 	local unit = playerGUIDs[unitGUID]
 	if UnitIsPlayer(unit) and not UnitIsFeignDeath(unit) then
 		playerDeaths[unitGUID] = playerDeaths[unitGUID] and playerDeaths[unitGUID]+1 or 1
 	end
-		
+
 end
 
 function Mod:Blizzard_ObjectiveTracker()

@@ -78,7 +78,7 @@ RematchPetCardStatMixin = {}
 
 function RematchPetCardStatMixin:OnLoad()
     rematch.cardManager:AddClickableElementToCard(rematch.petCard,self)
-    self:EnableMouse(false) 
+    self:EnableMouse(false)
 end
 
 function RematchPetCardStatMixin:OnEnter()
@@ -92,7 +92,7 @@ function RematchPetCardStatMixin:OnEnter()
 
         if info.enter then
             info.enter(self,petInfo)
-        elseif info.altTooltip=="Breed" and (settings.PetCardMinimized or settings.PetCardHidePossibleBreeds) then 
+        elseif info.altTooltip=="Breed" and (settings.PetCardMinimized or settings.PetCardHidePossibleBreeds) then
             rematch.petCard:ShowBreedTable(self)
         else
             local tooltipTitle = rematch.utils:Evaluate(rematch.utils:Evaluate(info.tooltipTitle,rematch.petCard,petInfo))

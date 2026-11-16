@@ -2,21 +2,8 @@ local _, MDT = ...
 local UI = MDT.UI or {}
 MDT.UI = UI
 
----@class MDT.UI.LayoutMath
 local Layout = {}
 UI.Layout = Layout
-
----@class MDT.UI.LayoutItem
----@field w number? natural width; nil means "stretch" in a Stack
----@field h number natural height
----@field grow number? share of leftover space along the main axis
----@field hidden boolean? takes no space and no gap
-
----@class MDT.UI.LayoutRect
----@field x number offset from the left edge
----@field y number offset from the top edge, growing downward
----@field w number
----@field h number
 
 local function totalGrow(items)
   local sum = 0
@@ -26,10 +13,6 @@ local function totalGrow(items)
   return sum
 end
 
----Vertical stack. Children stretch to the inner width unless they bring a width.
----@param items MDT.UI.LayoutItem[]
----@param o {width: number, height: number?, gap: number?, pad: number?, align: "stretch"|"start"|"center"|"end"?}
----@return (MDT.UI.LayoutRect|false)[] rects, number totalHeight
 function Layout.Stack(items, o)
   local gap, pad = o.gap or 0, o.pad or 0
   local innerW = o.width - pad * 2
@@ -64,10 +47,6 @@ function Layout.Stack(items, o)
   return rects, total
 end
 
----Horizontal row with optional greedy wrapping. Items keep their natural width; grow shares line slack.
----@param items MDT.UI.LayoutItem[]
----@param o {width: number, gap: number?, pad: number?, wrap: boolean?, align: "start"|"center"|"end"|"spread"?, valign: "center"|"start"|"end"|"stretch"?, lineHeight: number?}
----@return (MDT.UI.LayoutRect|false)[] rects, number totalHeight
 function Layout.Row(items, o)
   local gap, pad = o.gap or 0, o.pad or 0
   local innerW = o.width - pad * 2
@@ -121,11 +100,6 @@ function Layout.Row(items, o)
   return rects, total
 end
 
----Column bands for a weighted split. The last column absorbs rounding.
----@param width number
----@param weights number[]
----@param gap number?
----@return {x: number, w: number}[]
 function Layout.Columns(width, weights, gap)
   gap = gap or 0
   local sum = 0

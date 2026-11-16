@@ -5,15 +5,12 @@ local Safari = ns.node.Safari
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 51, settings = true})
-
 
 map.nodes[49804140] = ns.node.Rare({
     id = 14448,
-    rewards = {ns.reward.Transmog({item = 5608, type = L['cloth']})} 
-}) 
-
+    rewards = {ns.reward.Transmog({item = 5608, type = L['cloth']})}
+})
 
 map.nodes[38804920] = Safari.HugeToad({
     pois = {
@@ -34,7 +31,7 @@ map.nodes[38804920] = Safari.HugeToad({
             82802440, 83203080, 87004280, 87403640
         })
     }
-}) 
+})
 
 map.nodes[38004460] = Safari.Moccasin({
     pois = {
@@ -58,7 +55,7 @@ map.nodes[38004460] = Safari.Moccasin({
             83606440, 84403560, 84603580
         })
     }
-}) 
+})
 
 map.nodes[39605060] = Safari.Parrot({
     pois = {
@@ -71,7 +68,7 @@ map.nodes[39605060] = Safari.Parrot({
             75002020, 75002060, 79407540, 79607580, 79803660, 79807540, 80003640
         })
     }
-}) 
+})
 
 map.nodes[88602920] = Safari.StrandCrab({
     pois = {
@@ -80,7 +77,7 @@ map.nodes[88602920] = Safari.StrandCrab({
             88603160, 90403900
         })
     }
-}) 
+})
 
 map.nodes[71403280] = Safari.SwampMoth({
     pois = {
@@ -95,7 +92,7 @@ map.nodes[71403280] = Safari.SwampMoth({
             83007340, 83207360, 85206740, 85206760, 86006280, 86206240
         })
     }
-}) 
+})
 
 map.nodes[53203560] = Safari.Toad({
     pois = {
@@ -104,7 +101,7 @@ map.nodes[53203560] = Safari.Toad({
             72803680, 75803960
         })
     }
-}) 
+})
 
 map.nodes[74603560] = Safari.WaterSnake({
     pois = {
@@ -126,8 +123,7 @@ map.nodes[74603560] = Safari.WaterSnake({
             84804400, 86003840, 87803640
         })
     }
-}) 
-
+})
 
 map.nodes[63604770] = ns.node.ScavengerPool(3876)
 map.nodes[63605880] = ns.node.ScavengerPool(3876)

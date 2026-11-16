@@ -34,7 +34,6 @@ end
 
 BtWQuestsExpansionItemMixin = {}
 
-
 BtWQuestsChainItemMixin = {}
 function BtWQuestsChainItemMixin:OnLoad()
     self.linePool = CreateFramePool("FRAME", self:GetParent(), "BtWQuestsLineTemplate");
@@ -86,7 +85,7 @@ function BtWQuestsChainItemMixin:Set(item, character)
     end
 
     if status == "complete" then
-        self.ForgottenAnimQuick:Play() 
+        self.ForgottenAnimQuick:Play()
     else
         self.Name:SetAlpha(1)
     end
@@ -441,7 +440,7 @@ function BtWQuestsChainViewMixin:SetChain(chainID, scrollTo, zoom)
             local hShift = -(rect.left) * CHAIN_GRID_HORIZONTAL_SIZE;
             local vShift = rect.top * CHAIN_GRID_VERTICAL_SIZE;
             for itemButton in self.itemPool:EnumerateActive() do
-                local x, y = select(4, itemButton:GetPoint(1)); 
+                local x, y = select(4, itemButton:GetPoint(1));
                 itemButton:SetPoint(
                     "CENTER", itemButton:GetParent(), "TOPLEFT",
                     x + hShift,
@@ -463,11 +462,9 @@ function BtWQuestsChainViewMixin:SetChain(chainID, scrollTo, zoom)
             self.scrollToButton = self.scrollToButtonAside
         end
 
-
-
         if self.scrollToButton then
             local scale = self:GetZoom()
-            local x, y = select(4, self.scrollToButton:GetPoint(1)); 
+            local x, y = select(4, self.scrollToButton:GetPoint(1));
 
             self:SetVerticalScroll(-y - (self:GetHeight() / scale) / 2)
         else
@@ -615,7 +612,6 @@ function BtWQuestsChainViewMixin:AddButtons(chainID, xOffset, yOffset, asideOver
 
                         lineContainer.Complete:SetStartPoint("CENTER", itemButton);
                         lineContainer.Complete:SetEndPoint("CENTER", connectionButton);
-
 
                         lineContainer.PulseAlpha:Stop()
 
@@ -1788,7 +1784,6 @@ function BtWQuestsTooltipMixin:SetQuest(id, character)
     self:ClearLines()
     self:SetText(quest:GetName())
 
-
     local objectives = C_QuestLog.GetQuestObjectives(id);
     if objectives then
         local addedTitle
@@ -1875,7 +1870,7 @@ BTWQUESTS_NUM_SEARCH_PREVIEWS = 5;
 BTWQUESTS_SHOW_ALL_SEARCH_RESULTS_INDEX = BTWQUESTS_NUM_SEARCH_PREVIEWS + 1;
 
 BtWQuestsSearchBoxMixin = {}
-function BtWQuestsSearchBoxMixin:GetViewFrame() 
+function BtWQuestsSearchBoxMixin:GetViewFrame()
     return self:GetParent()
 end
 function BtWQuestsSearchBoxMixin:GetPreviewFrame()
@@ -2161,9 +2156,9 @@ function BtWQuestsSearchResultsMixin:UpdateSearch()
 end
 
 BtWQuestsSearchResultMixin = {}
-function BtWQuestsSearchResultMixin:GetResultsFrame() 
+function BtWQuestsSearchResultMixin:GetResultsFrame()
 end
-function BtWQuestsSearchResultMixin:GetViewFrame() 
+function BtWQuestsSearchResultMixin:GetViewFrame()
 end
 function BtWQuestsSearchResultMixin:OnEnter()
     local viewFrame = self:GetViewFrame()
@@ -2186,10 +2181,10 @@ function BtWQuestsSearchResultMixin:OnClick()
 end
 
 BtWQuestsSearchResultPreviewMixin = {}
-function BtWQuestsSearchResultPreviewMixin:GetResultsFrame() 
+function BtWQuestsSearchResultPreviewMixin:GetResultsFrame()
     return self:GetParent()
 end
-function BtWQuestsSearchResultPreviewMixin:GetViewFrame() 
+function BtWQuestsSearchResultPreviewMixin:GetViewFrame()
     return self:GetParent():GetParent()
 end
 function BtWQuestsSearchResultPreviewMixin:OnEnter()
@@ -2198,9 +2193,9 @@ function BtWQuestsSearchResultPreviewMixin:OnEnter()
 end
 
 BtWQuestsSearchResultFullMixin = {}
-function BtWQuestsSearchResultFullMixin:GetResultsFrame() 
+function BtWQuestsSearchResultFullMixin:GetResultsFrame()
     return self:GetParent():GetParent():GetParent()
 end
-function BtWQuestsSearchResultFullMixin:GetViewFrame() 
+function BtWQuestsSearchResultFullMixin:GetViewFrame()
     return self:GetParent():GetParent():GetParent():GetParent()
 end

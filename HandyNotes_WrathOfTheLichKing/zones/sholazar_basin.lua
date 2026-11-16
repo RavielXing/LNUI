@@ -12,18 +12,16 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
-
 local map = Map({id = 119, settings = true})
-
 
 local LoqueNahak = Rare({
     id = 32517,
     fgroup = 'loquenahak',
     rewards = {
-        Achievement({id = 2257, criteria = 1}), 
+        Achievement({id = 2257, criteria = 1}),
         Transmog({item = 44687, slot = L['cloak']})
     }
-}) 
+})
 
 map.nodes[58602220] = LoqueNahak
 map.nodes[36003000] = LoqueNahak
@@ -36,8 +34,8 @@ map.nodes[71407160] = LoqueNahak
 map.nodes[46805500] = Rare({
     id = 32481,
     rewards = {
-        Achievement({id = 2257, criteria = 19}), 
-        Transmog({item = 44691, slot = L['plate']}) 
+        Achievement({id = 2257, criteria = 19}),
+        Transmog({item = 44691, slot = L['plate']})
     },
     pois = {
         POI({
@@ -45,12 +43,12 @@ map.nodes[46805500] = Rare({
             57606540, 54805180
         })
     }
-}) 
+})
 
 map.nodes[38952976] = Rare({
     id = 32485,
     rewards = {
-        Achievement({id = 2257, criteria = 20}) 
+        Achievement({id = 2257, criteria = 20})
     },
     pois = {
         Path({
@@ -58,14 +56,12 @@ map.nodes[38952976] = Rare({
             28336231, 29607163, 26467897
         })
     }
-}) 
-
+})
 
 map.nodes[27166055] = Squirrel({
     id = 28093,
     rewards = {Achievement({id = 2557, criteria = 11})}
-}) 
-
+})
 
 map.nodes[46005320] = Safari.Biletoad({
     pois = {
@@ -89,15 +85,15 @@ map.nodes[46005320] = Safari.Biletoad({
             53806500, 54006140, 54405840, 54405880, 54605840, 54605860
         })
     }
-}) 
+})
 
 map.nodes[41404820] = Safari.Snake({
     pois = {POI({22007000, 36408040, 41404820, 51803040, 57804500})}
-}) 
+})
 
 map.nodes[55004520] = Safari.Squirrel({
     pois = {POI({26408240, 52203020, 55004520, 64802860, 65007500})}
-}) 
+})
 
 map.nodes[28605140] = Safari.StuntedShardhorn({
     pois = {
@@ -122,4 +118,4 @@ map.nodes[28605140] = Safari.StuntedShardhorn({
             40604440, 40604460, 41004700, 42004960, 42204880
         })
     }
-}) 
+})

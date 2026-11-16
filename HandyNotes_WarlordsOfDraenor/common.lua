@@ -9,9 +9,7 @@ local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Transmog = ns.reward.Transmog
 
-
 ns.expansion = 6
-
 
 ns.groups.ANCIENT_NO_MORE = Group('ancient_no_more', 874578,
     {defaults = ns.GROUP_HIDDEN})
@@ -60,78 +58,72 @@ ns.groups.WRITING_IN_THE_SNOW = Group('writing_in_the_snow', 133680,
 ns.groups.YOU_HAVE_BEEN_RYLAKINATED = Group('you_have_been_rylakinated', 894222,
     {defaults = ns.GROUP_HIDDEN})
 
-
 ns.node.Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
     note = L['squirrels_note']
 })
 
-
-
-
-
 local WORLD_BOSS_ENCOUNTER_IDS = {
     [1291] = {
-        Achievement({id = 9423, criteria = 25768}), 
-        Achievement({id = 9838, criteria = 27652}), 
-        ns.reward.Spacer(), 
-        Transmog({item = 115425, slot = L['cloth']}), 
-        Transmog({item = 115429, slot = L['cloth']}), 
-        Transmog({item = 115426, slot = L['leather']}), 
-        Transmog({item = 115430, slot = L['leather']}), 
-        Transmog({item = 115427, slot = L['mail']}), 
-        Transmog({item = 115431, slot = L['mail']}), 
-        Transmog({item = 115428, slot = L['plate']}), 
-        Transmog({item = 115432, slot = L['plate']}) 
-    }, 
+        Achievement({id = 9423, criteria = 25768}),
+        Achievement({id = 9838, criteria = 27652}),
+        ns.reward.Spacer(),
+        Transmog({item = 115425, slot = L['cloth']}),
+        Transmog({item = 115429, slot = L['cloth']}),
+        Transmog({item = 115426, slot = L['leather']}),
+        Transmog({item = 115430, slot = L['leather']}),
+        Transmog({item = 115427, slot = L['mail']}),
+        Transmog({item = 115431, slot = L['mail']}),
+        Transmog({item = 115428, slot = L['plate']}),
+        Transmog({item = 115432, slot = L['plate']})
+    },
     [1211] = {
-        Achievement({id = 9423, criteria = 25767}), 
-        Achievement({id = 9838, criteria = 27651}), 
-        ns.reward.Spacer(), 
-        Transmog({item = 115425, slot = L['cloth']}), 
-        Transmog({item = 115429, slot = L['cloth']}), 
-        Transmog({item = 120091, slot = L['cloth']}), 
-        Transmog({item = 115426, slot = L['leather']}), 
-        Transmog({item = 115430, slot = L['leather']}), 
-        Transmog({item = 120088, slot = L['leather']}), 
-        Transmog({item = 115427, slot = L['mail']}), 
-        Transmog({item = 115431, slot = L['mail']}), 
-        Transmog({item = 120089, slot = L['mail']}), 
-        Transmog({item = 115428, slot = L['plate']}), 
-        Transmog({item = 115432, slot = L['plate']}), 
-        Transmog({item = 120090, slot = L['plate']}) 
-    }, 
-    [1452] = { 
-        Transmog({item = 127981, slot = L['cloth']}), 
-        Transmog({item = 127982, slot = L['leather']}), 
-        Transmog({item = 127983, slot = L['mail']}), 
-        Transmog({item = 127984, slot = L['plate']}), 
-        Transmog({item = 127971, slot = L['cloak']}), 
-        Transmog({item = 127972, slot = L['cloak']}), 
-        Transmog({item = 127973, slot = L['cloak']}), 
-        Transmog({item = 127974, slot = L['cloak']}), 
-        Transmog({item = 127975, slot = L['cloak']}) 
-    }, 
+        Achievement({id = 9423, criteria = 25767}),
+        Achievement({id = 9838, criteria = 27651}),
+        ns.reward.Spacer(),
+        Transmog({item = 115425, slot = L['cloth']}),
+        Transmog({item = 115429, slot = L['cloth']}),
+        Transmog({item = 120091, slot = L['cloth']}),
+        Transmog({item = 115426, slot = L['leather']}),
+        Transmog({item = 115430, slot = L['leather']}),
+        Transmog({item = 120088, slot = L['leather']}),
+        Transmog({item = 115427, slot = L['mail']}),
+        Transmog({item = 115431, slot = L['mail']}),
+        Transmog({item = 120089, slot = L['mail']}),
+        Transmog({item = 115428, slot = L['plate']}),
+        Transmog({item = 115432, slot = L['plate']}),
+        Transmog({item = 120090, slot = L['plate']})
+    },
+    [1452] = {
+        Transmog({item = 127981, slot = L['cloth']}),
+        Transmog({item = 127982, slot = L['leather']}),
+        Transmog({item = 127983, slot = L['mail']}),
+        Transmog({item = 127984, slot = L['plate']}),
+        Transmog({item = 127971, slot = L['cloak']}),
+        Transmog({item = 127972, slot = L['cloak']}),
+        Transmog({item = 127973, slot = L['cloak']}),
+        Transmog({item = 127974, slot = L['cloak']}),
+        Transmog({item = 127975, slot = L['cloak']})
+    },
     [1262] = {
-        Achievement({id = 9425}), 
-        Achievement({id = 9838, criteria = 27650}), 
-        ns.reward.Spacer(), 
-        Mount({id = 634, item = 116771}), 
-        ns.reward.Spacer(), 
-        Transmog({item = 120113, slot = L['mail']}), 
-        Transmog({item = 115435, slot = L['mail']}), 
-        Transmog({item = 120114, slot = L['plate']}), 
-        Transmog({item = 115433, slot = L['cloth']}), 
-        Transmog({item = 120111, slot = L['cloth']}), 
-        Transmog({item = 120112, slot = L['leather']}), 
-        Transmog({item = 115434, slot = L['leather']}), 
-        Transmog({item = 115436, slot = L['plate']}) 
-    } 
+        Achievement({id = 9425}),
+        Achievement({id = 9838, criteria = 27650}),
+        ns.reward.Spacer(),
+        Mount({id = 634, item = 116771}),
+        ns.reward.Spacer(),
+        Transmog({item = 120113, slot = L['mail']}),
+        Transmog({item = 115435, slot = L['mail']}),
+        Transmog({item = 120114, slot = L['plate']}),
+        Transmog({item = 115433, slot = L['cloth']}),
+        Transmog({item = 120111, slot = L['cloth']}),
+        Transmog({item = 120112, slot = L['leather']}),
+        Transmog({item = 115434, slot = L['leather']}),
+        Transmog({item = 115436, slot = L['plate']})
+    }
 }
 
 ns.hooks.encounter.Add(nil, WORLD_BOSS_ENCOUNTER_IDS)
-
 
 hooksecurefunc(EncounterJournalPinMixin, 'OnMouseEnter', function(self)
     if self and self.encounterID and self.encounterID == 1262 then

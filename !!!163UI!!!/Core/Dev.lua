@@ -101,7 +101,6 @@ function FindObjectPath(frame, justReturn)
     end
 end
 
-
 function GetMouseFocusGlobalName()
     local mf = GetMouseFocus()
     _G.mf = nil

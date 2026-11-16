@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
@@ -10,9 +11,7 @@ local Achievement = ns.reward.Achievement
 
 local Entrance = ns.poi.Entrance
 
-
 local map = Map({id = 2352, settings = true})
-
 
 map.nodes[52733748] = ns.node.NPC({
     id = 253596,
@@ -31,7 +30,6 @@ map.nodes[52733748] = ns.node.NPC({
 
 local _Riddle_ = Class('_Riddle_', Riddle,
     {devnote = 'Wowhead data, please confirm coordinates'})
-
 
 map.nodes[63203830] = Riddle({quest = 92437, item = 245375})
 map.nodes[55407150] = Riddle({quest = 92969, item = 242951})
@@ -118,7 +116,6 @@ map.nodes[66905700] = Riddle({
     quest = 92966,
     pois = {Entrance({64655751})}
 })
-
 
 map.nodes[52703870] = Souvenir({
     rewards = {Achievement({id = 63605, criteria = 118034})}

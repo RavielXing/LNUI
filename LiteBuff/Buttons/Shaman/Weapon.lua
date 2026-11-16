@@ -27,7 +27,6 @@ end
 button:SetFlyProtect("type1", "spell", "type2", "spell")
 RegisterWeaponByList()
 
-
 function button:OnSpellUpdate()
 	RegisterWeaponByList()
 end

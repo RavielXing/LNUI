@@ -2,7 +2,7 @@ local BFC = select(2, ...)
 local L = BFC.L
 local AF = _G.AbstractFramework
 
-local SYNC_INTERVAL = 5 * 60 
+local SYNC_INTERVAL = 5 * 60
 local BFC_PUBLISH_DELAY = 30
 local BFC_PUBLISH_PREFIX = "BFC_PUB"
 local BFC_UNPUBLISH_PREFIX = "BFC_UNPUB"
@@ -116,7 +116,7 @@ end
 
 function BFC.Publish()
     if BFC.channelID == 0 then return end
-    if AF.IsBlank(data[2]) then return end 
+    if AF.IsBlank(data[2]) then return end
     AF.SendCommMessage_Channel(BFC_PUBLISH_PREFIX, data, BFC.channelName)
 end
 

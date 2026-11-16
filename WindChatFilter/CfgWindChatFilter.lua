@@ -15,4 +15,3 @@ U1RegisterAddon("WindChatFilter", {
     },
 });
 
-

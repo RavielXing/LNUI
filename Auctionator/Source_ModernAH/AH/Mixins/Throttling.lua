@@ -1,6 +1,4 @@
--- Call the appropriate method before doing the action to ensure the throttle
--- state is set correctly
--- :SearchQueried()
+
 AuctionatorAHThrottlingFrameMixin = {}
 
 local THROTTLING_EVENTS = {

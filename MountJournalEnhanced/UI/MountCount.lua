@@ -76,7 +76,7 @@ local function CreateCharacterMountCount()
             else
                 local collectedFilter = 0
                 dataProvider:ForEach(function(data)
-                    if select(11, C_MountJournal.GetMountInfoByID(data.mountID)) then 
+                    if select(11, C_MountJournal.GetMountInfoByID(data.mountID)) then
                         collectedFilter = collectedFilter + 1
                     end
                 end)

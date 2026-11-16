@@ -25,7 +25,7 @@ function rematch.textureHighlight:Show(...)
         local texture = select(i,...)
         if texture then
             if not highlightPool[index] then
-                highlightPool[index] = highlightFrame:CreateTexture(nil,"ARTWORK") 
+                highlightPool[index] = highlightFrame:CreateTexture(nil,"ARTWORK")
             end
             local highlight = highlightPool[index]
             local drawLayer,textureSubLevel = texture:GetDrawLayer()

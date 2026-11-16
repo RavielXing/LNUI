@@ -9,7 +9,6 @@ local securecallfunction, error = securecallfunction, error
 local setmetatable, rawget = setmetatable, rawget
 local next, select, pairs, type, tostring = next, select, pairs, type, tostring
 
-
 local function Dispatch(handlers, ...)
 	local index, method = next(handlers)
 	if not method then return end
@@ -19,7 +18,6 @@ local function Dispatch(handlers, ...)
 	until not method
 end
 
-
 function CallbackHandler.New(_self, target, RegisterName, UnregisterName, UnregisterAllName)
 
 	RegisterName = RegisterName or "RegisterCallback"
@@ -27,8 +25,6 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 	if UnregisterAllName==nil then
 		UnregisterAllName = "UnregisterAllCallbacks"
 	end
-
-
 
 	local events = setmetatable({}, meta)
 	local registry = { recurse=0, events=events }
@@ -100,7 +96,6 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 			end
 		end
 
-
 		if events[eventname][self] or registry.recurse<1 then
 			events[eventname][self] = regfunc
 			if registry.OnUsed and first then
@@ -139,7 +134,6 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 				error("Usage: "..UnregisterAllName.."([whatFor]): supply a meaningful 'self' or \"addonId\"", 2)
 			end
 
-
 			for i=1,select("#",...) do
 				local self = select(i,...)
 				if registry.insertQueue then
@@ -163,6 +157,4 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 
 	return registry
 end
-
-
 

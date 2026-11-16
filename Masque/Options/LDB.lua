@@ -1,16 +1,12 @@
 
 local MASQUE, Core = ...
 
-
 local AOC_FRAME = AddonCompartmentFrame
 local InCombatLockdown = InCombatLockdown
 
-
 local LIB_DBI = Core.LIB_DBI
 
-
 local Setup = Core.Setup
-
 
 function Setup.LDB(self)
 	local LDB = LibStub("LibDataBroker-1.1", true)
@@ -22,7 +18,7 @@ function Setup.LDB(self)
 			type  = "launcher",
 			label = MASQUE,
 			icon  = "Interface\\Addons\\Masque\\Textures\\LDB",
-			tocname = MASQUE, 
+			tocname = MASQUE,
 			OnClick = function(Tip, Button)
 				if Button == "LeftButton" or Button == "RightButton" then
 					Core:ToggleOptions()
@@ -48,7 +44,6 @@ function Setup.LDB(self)
 
 	Setup.LDB = nil
 end
-
 
 function Core:UpdateIconPosition(Position)
 	if LIB_DBI then

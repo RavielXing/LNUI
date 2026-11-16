@@ -29,11 +29,11 @@ local Emissaries = {
 SI.Emissaries = Emissaries
 
 local _switching = {
-  [50605] = 50606, 
-  [50601] = 50602, 
-  [50599] = 50598, 
-  [50600] = 50603, 
-  [56119] = 56120, 
+  [50605] = 50606,
+  [50601] = 50602,
+  [50599] = 50598,
+  [50600] = 50603,
+  [56119] = 56120,
 }
 
 local switching = {}
@@ -90,8 +90,8 @@ function Module:QUEST_LOG_UPDATE()
         local numQuestRewards = GetNumQuestLogRewards(info.questID)
         local currencyRewards = C_QuestLog_GetQuestRewardCurrencies(info.questID)
         if title then
-          SI.db.Emissary.Cache[info.questID] = title 
-          local day = floor((timeleft - 1) / 1440) + 1 
+          SI.db.Emissary.Cache[info.questID] = title
+          local day = floor((timeleft - 1) / 1440) + 1
           if not currExpansion[day] then
             currExpansion[day] = {}
           end

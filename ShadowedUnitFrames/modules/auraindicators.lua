@@ -366,7 +366,6 @@ local function checkSpecificAura(frame, type, name, texture, count, auraType, du
 	if( ShadowUF.db.profile.auraIndicators.disabled[playerClass][name] or ShadowUF.db.profile.auraIndicators.disabled[playerClass][tostring(spellID)] ) then return end
 	if( ShadowUF.db.profile.units[frame.unitType].auraIndicators[auraConfig.group] ) then return end
 
-
 	local priority = auraConfig.priority
 	local color = auraConfig
 	if( not auraConfig.player and playerUnits[caster] ) then
@@ -543,7 +542,6 @@ function Indicators:DisableIndicatorSlots(frame)
 	pendingSlotBuilds[frame] = nil
 	retireIndicatorSlots(frame)
 end
-
 
 local MUTE_CANDIDATES = { includeDispelTypes = {} }
 

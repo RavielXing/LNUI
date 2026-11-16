@@ -1,6 +1,4 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -9,33 +7,22 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSMapOptions = private.NewLib("RareScannerMapOptions")
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 
--- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSWorldMap = private.ImportLib("RareScannerWorldMap")
 local RSRoute = private.ImportLib("RareScannerRoute")
 
 local options
 
------------------------------------------------------------------------
--- Types of animations
------------------------------------------------------------------------
-
 local ANIMATIONS_TYPE = {}
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_FOUND] = AL["MAP_ANIMATIONS_ON_FOUND"];
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_CLICK] = AL["MAP_ANIMATIONS_ON_CLICK"];
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_BOTH] = AL["MAP_ANIMATIONS_ON_BOTH"];
 
------------------------------------------------------------------------
--- Options tab: Map options
------------------------------------------------------------------------
-
-function RSMapOptions.GetMapOptions()	
+function RSMapOptions.GetMapOptions()
 	if (not options) then
 		options = {
 			type = "group",
@@ -435,7 +422,7 @@ function RSMapOptions.GetMapOptions()
 							width = "double",
 						},
 					}
-				}, 
+				},
 				waypoints = {
 					type = "group",
 					order = 7,
@@ -893,16 +880,15 @@ function RSMapOptions.GetMapOptions()
 				}
 			}
 		}
-		
-		-- load spawning spots panel
+
 		for i = 1, private.db.map.overlayMaxColours, 1 do
 			options.args.spawnSpots.args["colour"..i] = {}
 			options.args.spawnSpots.args["colour"..i].name = string.format(AL["MAP_SPAWN_SPOTS_COLOUR"], i)
 			options.args.spawnSpots.args["colour"..i].desc = string.format(AL["MAP_SPAWN_SPOTS_COLOUR"], i)
 			options.args.spawnSpots.args["colour"..i].order = i
 			options.args.spawnSpots.args["colour"..i].type = "color"
-			options.args.spawnSpots.args["colour"..i].get = function() 
-				return RSConfigDB.GetWorldMapOverlayColour(i) 
+			options.args.spawnSpots.args["colour"..i].get = function()
+				return RSConfigDB.GetWorldMapOverlayColour(i)
 			end
 			options.args.spawnSpots.args["colour"..i].set = function(_, r, g, b)
 				RSConfigDB.SetWorldMapOverlayColour(i, r, g, b)

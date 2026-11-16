@@ -1,9 +1,9 @@
+
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.message = {}
 
 local _M = ADDONSELF.luapb.message
-
 
 local error = error
 local assert = assert
@@ -23,21 +23,27 @@ local mod_parent_path = mod_path:match("(.*%.)[^.]*%.") or ''
 local utils = require(mod_parent_path .. "utils")
 local copy = utils.copy
 
-
 local basic_types = {
+
 int32 = true, int64 = true,
 uint32 = true, uint64 = true,
 sint32 = true, sint64 = true,
 bool = true,
+
 fixed64 = true, sfixed64 = true, double = true,
+
 string = true, bytes = true,
+
 fixed32 = true, sfixed32 = true, float = true,
 }
 
 local msg_tag = {}
 local function new_message(mt, data)
+
 	if data and data[msg_tag] == mt then return data end
+
 	local msg = setmetatable({ ['.data'] = {}}, mt)
+
 	if not data then return msg end
 
 	local fields = mt.fields
@@ -73,32 +79,43 @@ function _M.def(parent, name, ast)
 	methods = methods,
 	tags = tags,
 	extensions = copy(ast.extensions),
+
 	__metatable = false,
 	}
 
 	function mt.__index(msg, name)
 		local data = rawget(msg, '.data')
+
 		local value = data[name]
+
 		if value then return value end
+
 		local field = fields[name]
 		if field then return field.default end
+
 		local method = methods[name]
 		if method then return method end
+
 		if name == 'unknown_fields' then
+
 			value = new_unknown()
 			data.unknown_fields = value
 			return value
 		end
+
 		if name == msg_tag then
+
 			return mt
 		end
 		error("Invalid field:" .. name)
 	end
 	function mt.__newindex(msg, name, value)
 		local data = rawget(msg, '.data')
+
 		local field = fields[name]
 		if not field then error("Invalid field:" .. name) end
 		if value then
+
 			local new = field.new
 			if new then
 				value = new(value)
@@ -119,17 +136,23 @@ function _M.def(parent, name, ast)
 
 	for i=1,#fields do
 		local field = fields[i]
+
 		field['is_' .. field.rule] = true
+
 		if basic_types[field.ftype] then
+
 			field.is_basic = true
 		else
+
 			field.need_resolve = true
 		end
 	end
 
 	if is_group then
+
 		mt.tag = ast.tag
 	else
+
 		function methods:SerializePartial(format, depth)
 			format = format or 'binary'
 			local encode = mt.encode[format]
@@ -147,18 +170,25 @@ function _M.def(parent, name, ast)
 			return decode(self, data, off or 1, len or #data)
 		end
 		function methods:Serialize(format, depth)
+
 			local init, errmsg = self:IsInitialized()
 			if not init then return init, errmsg end
+
 			return self:SerializePartial(format, depth)
 		end
 		function methods:ParsePartial(data, format, off, len)
+
 			self:Clear()
+
 			return self:Merge(data, format, off, len)
 		end
 		function methods:Parse(data, format, off, len)
+
 			self:Clear()
+
 			local msg, off_err = self:Merge(data, format, off, len)
 			if not msg then return msg, off_err end
+
 			local init, errmsg = self:IsInitialized()
 			if not init then return init, errmsg end
 			return msg, off_err
@@ -168,16 +198,20 @@ function _M.def(parent, name, ast)
 	function methods:FileName()
 		return filename
 	end
+
 	function methods:FullName()
 		return fullname
 	end
+
 	function methods:Name()
 		return name
 	end
+
 	function methods:HasField(name)
 		local data = rawget(self, '.data')
 		return not not data[name]
 	end
+
 	function methods:Clear()
 		local data = rawget(self, '.data')
 		for i=1,#fields do
@@ -185,6 +219,7 @@ function _M.def(parent, name, ast)
 			data[field.name] = nil
 		end
 	end
+
 	function methods:IsInitialized()
 		local data = rawget(self, '.data')
 		for i=1,#fields do
@@ -192,6 +227,7 @@ function _M.def(parent, name, ast)
 			local name = field.name
 			local val = data[name]
 			if val ~= nil then
+
 				if field.is_complex then
 					local init, errmsg = val:IsInitialized()
 					if not init then return init, errmsg end
@@ -200,8 +236,10 @@ function _M.def(parent, name, ast)
 				return false, "Missing required field: " .. name
 			end
 		end
+
 		return true
 	end
+
 	function methods:MergeFrom(msg2)
 		local data = rawget(self, '.data')
 		for i=1,#fields do
@@ -209,21 +247,28 @@ function _M.def(parent, name, ast)
 			local name = field.name
 			local val2 = msg2[name]
 			if val2 then
+
 				if field.is_complex then
 					local val = data[name]
+
 					if not val then
 						val = field.new()
 						data[name] = val
 					end
+
 					val:MergeFrom(val2)
 				else
+
 					data[name] = val2
 				end
 			end
 		end
 	end
+
 	function methods:CopyFrom(msg2)
+
 		self:Clear()
+
 		self:MergeFrom(msg2)
 	end
 
@@ -234,9 +279,12 @@ function _M.compile(node, mt, fields)
 	local tags = mt.tags
 	for i=1,#fields do
 		local field = fields[i]
+
 		local tag = field.tag
+
 		local user_type_mt = field.user_type_mt
 		if user_type_mt then
+
 			field.new = user_type_mt.new
 			if field.is_group then
 				field.is_complex = true
@@ -248,10 +296,13 @@ function _M.compile(node, mt, fields)
 				field.is_complex = true
 			end
 		elseif field.is_packed then
+
 			field.is_basic = true
 		else
+
 			field.is_basic = true
 		end
+
 		if field.is_repeated then
 			field.new = new_repeated(field)
 			field.is_complex = true

@@ -1,12 +1,12 @@
 -- FoehnUI-1.0：集合石焚风版自己的界面库。
--- 类机制用LibClass-2.0（业务的Addon:NewClass也在用它）。本库不进插件命名空间、不读插件的全局变量，
+-- 类机制用FoehnClass-1.0（业务的Addon:NewClass也在用它）。本库不进插件命名空间、不读插件的全局变量，
 -- 要用插件的东西（缩放、文本、开关）一律由调用方传进来。
 local UI = LibStub:NewLibrary('FoehnUI-1.0', 1)
 if not UI then
     return
 end
 
-local Class = LibStub('LibClass-2.0')
+local Class = LibStub('FoehnClass-1.0')
 
 local type, pairs, select, error, tostring = type, pairs, select, error, tostring
 
@@ -46,7 +46,7 @@ function UI:Embed(target, ...)
     return target
 end
 
--- super跟LibClass一样：暴雪控件类型串（'Frame'、'Slider.某模板'）或者另一个类。
+-- super跟FoehnClass一样：暴雪控件类型串（'Frame'、'Slider.某模板'）或者另一个类。
 function UI:NewClass(name, super, ...)
     if self.classes[name] then
         error(('FoehnUI: class "%s" is already defined'):format(tostring(name)), 2)
@@ -75,4 +75,32 @@ function UI:GetClass(name)
         error(('FoehnUI: no class named "%s"'):format(tostring(name)), 2)
     end
     return class
+end
+
+-- 拖尺寸：玩家按住主窗右下角拖的那段时间里，窗口每帧都在变尺寸。这期间各控件只挪几何（框的大小、列宽），
+-- 要整轮重排的（量可见行数、重建设置项）先登记在这里，松手时统一跑一次。登记按框去重，后登记的覆盖先登记的。
+local sizingDeferred = {}
+UI.sizing = false
+
+function UI:IsSizing()
+    return self.sizing
+end
+
+function UI:DeferUntilSized(frame, func)
+    sizingDeferred[frame] = func
+end
+
+function UI:BeginSizing()
+    self.sizing = true
+end
+
+-- 松手：先清标记，再跑登记的重排（重排里再改尺寸就按平时的路走）。藏着的框不跑，等它显示时自己会重排。
+function UI:EndSizing()
+    self.sizing = false
+    for frame, func in pairs(sizingDeferred) do
+        sizingDeferred[frame] = nil
+        if frame:IsVisible() then
+            func(frame)
+        end
+    end
 end

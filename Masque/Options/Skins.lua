@@ -1,12 +1,9 @@
 
 local MASQUE, Core = ...
 
-
 local pairs = pairs
 
-
 local LIB_ACR = Core.LIB_ACR
-
 
 local CRLF = Core.CRLF
 
@@ -17,7 +14,6 @@ local Skins, SkinList, SkinOrder = Core.Skins, Core.SkinList, Core.SkinOrder
 local DEFAULT_SKIN_ID = Core.DEFAULT_SKIN_ID
 
 local Setup = Core.Setup
-
 
 local function GetOption(Info)
 	local Option = Info[#Info]
@@ -111,7 +107,6 @@ local function GetSorting(Info)
 
 	return Order
 end
-
 
 local function GetOptions(obj, Order)
 	local Addon, Group, Notes = obj.Addon, obj.Group, obj.Notes or nil
@@ -408,7 +403,6 @@ local function GetOptions(obj, Order)
 	}
 end
 
-
 function Setup.Skins(self)
 	local Options = {
 		type = "group",
@@ -457,7 +451,6 @@ function Setup.Skins(self)
 
 	Setup.Skins = nil
 end
-
 
 Core.GetOptions = GetOptions
 

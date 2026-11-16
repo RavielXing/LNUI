@@ -12,15 +12,13 @@
 --   where    我们哪个文件用（相对FoehnUI-1.0/）
 --   origin   12.1.5里的出处（文件:行），贴图文件没有
 --   fallback缺了怎么办：
---     panel       老主窗整个换纯色（Panel.lua）
---     panelNative新主窗缺件，整窗回老UI（MainPanel.lua建窗前问）
---     box         老候选框的底和框换纯色（AutoComplete.lua）
---     boxNative   新版候选框缺件，铺纯色（AutoComplete.lua）
---     tabNative   新版底部页签缺件，回老页签（Panel.lua）
---     dialogNative新版对话框缺件，回StaticPopup（Dialog.lua）
+--     panelNative主窗缺件，整窗换纯色（Panel.lua建窗时问）
+--     boxNative   候选框缺件铺纯色（AutoComplete.lua）；弹出菜单缺件换暴雪Backdrop文件底（Menu/DropMenu.lua）
+--     tabNative   底部页签缺件，换纯色（Panel/TabButtonNative.lua）
+--     dialogNative对话框缺件，回StaticPopup（Dialog.lua）
 --     checkNative  勾选框用的老图（Widget/CheckBox.lua）；原生皮肤已回退，没有代码再问这个组（组名和清单行留着）
 --     scrollNative原生滚动条皮肤已回退，没有代码再问这个组（组名留着）
---     menuNative   新版菜单高亮缺件，回老高亮（Menu/DropMenuItem.lua）
+--     menuNative   菜单高亮缺件，换任务标题那种高亮（Menu/DropMenuItem.lua、设置页左侧分类）
 --     inputNative  原生输入框皮肤已回退，没有代码再问这个组（组名留着）
 --     buttonNative原生按钮皮肤已回退，Widget/Button.lua已删，没有代码再问这个组（组名留着）
 --     select      候选框的选中条换纯色（AutoComplete.lua）
@@ -29,7 +27,6 @@
 local UI = LibStub('FoehnUI-1.0')
 
 local SHARED = 'Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml:'
-local BASIC = 'BasicFrameTemplate'
 local NATIVE = 'PortraitFrameTemplate'
 local NINESLICE = 'NineSlicePanelTemplate'
 local INSET = 'InsetFrameTemplate'
@@ -37,37 +34,8 @@ local CLOSE = 'UIPanelCloseButton'
 local CLOSE_DEFAULT = 'UIPanelCloseButtonDefaultAnchors'
 
 local ART = {
-    -- 主窗（Panel/Panel.xml）：外框整个是暴雪的BasicFrameTemplate，内嵌底是InsetFrameTemplate
-    { use = '主窗边框', kind = 'template', name = BASIC, where = 'Panel/Panel.xml', origin = 'Blizzard_UIPanelTemplates/Mainline/UIPanelTemplates.xml:575', fallback = 'panel' },
-    { use = '主窗边框', kind = 'file', name = [[Interface\FrameGeneral\UI-Background-Rock]], via = BASIC, fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = '_UI-Frame-TitleTileBg', via = BASIC, origin = SHARED .. '70', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = '_UI-Frame-TopTileStreaks', via = BASIC, origin = SHARED .. '76', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = 'UI-Frame-TopLeftCornerNoPortrait', via = BASIC, origin = SHARED .. '97', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = 'UI-Frame-TopCornerRight', via = BASIC, origin = SHARED .. '88', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = '_UI-Frame-TitleTile', via = BASIC, origin = SHARED .. '73', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = 'UI-Frame-BotCornerLeft', via = BASIC, origin = SHARED .. '109', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = 'UI-Frame-BotCornerRight', via = BASIC, origin = SHARED .. '118', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = '_UI-Frame-Bot', via = BASIC, origin = SHARED .. '61', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = '!UI-Frame-LeftTile', via = BASIC, origin = SHARED .. '47', fallback = 'panel' },
-    { use = '主窗边框', kind = 'atlas', name = '!UI-Frame-RightTile', via = BASIC, origin = SHARED .. '44', fallback = 'panel' },
-    { use = '主窗关闭钮', kind = 'template', name = CLOSE, via = BASIC, origin = SHARED .. '148', fallback = 'panel' },
-    { use = '主窗关闭钮', kind = 'atlas', name = 'RedButton-Exit', via = CLOSE, origin = SHARED .. '137', fallback = 'panel' },
-    { use = '主窗关闭钮', kind = 'atlas', name = 'RedButton-exit-pressed', via = CLOSE, origin = SHARED .. '138', fallback = 'panel' },
-    { use = '主窗关闭钮', kind = 'atlas', name = 'RedButton-Highlight', via = CLOSE, origin = SHARED .. '139', fallback = 'panel' },
-    { use = '主窗关闭钮', kind = 'atlas', name = 'RedButton-Exit-Disabled', via = CLOSE, origin = SHARED .. '136', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'template', name = INSET, where = 'Panel/Panel.xml', origin = SHARED .. '389', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'file', name = [[Interface\FrameGeneral\UI-Background-Marble]], via = INSET, fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'atlas', name = 'UI-Frame-InnerTopLeft', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:83', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'atlas', name = 'UI-Frame-InnerTopRight', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:84', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'atlas', name = 'UI-Frame-InnerBotLeftCorner', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:85', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'atlas', name = 'UI-Frame-InnerBotRight', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:86', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'atlas', name = '_UI-Frame-InnerTopTile', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:87', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'atlas', name = '_UI-Frame-InnerBotTile', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:88', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'atlas', name = '!UI-Frame-InnerLeftTile', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:89', fallback = 'panel' },
-    { use = '主窗内嵌底', kind = 'atlas', name = '!UI-Frame-InnerRightTile', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:90', fallback = 'panel' },
-
-    -- 新版主窗（PortraitFrameTemplate）：金属角、九宫格边、头像位、暴雪默认关闭钮。
-    -- 这套缺一件就整窗回老UI，不在这儿做纯色兜底（Panel.lua只给老模板铺纯色）。
+    -- 主窗（Panel/Panel.xml）：PortraitFrameTemplate，金属角、九宫格边、头像位、暴雪默认关闭钮；内嵌底是InsetFrameTemplate。
+    -- 这套缺一件就整窗换纯色（Panel.lua建窗时问）。
     { use = '主窗边框', kind = 'template', name = NATIVE, where = 'Panel/Panel.xml', origin = SHARED .. '631', fallback = 'panelNative' },
     { use = '主窗边框', kind = 'template', name = NINESLICE, via = NATIVE, origin = SHARED .. '381', fallback = 'panelNative' },
     { use = '主窗边框', kind = 'atlas', name = 'UI-Frame-PortraitMetal-CornerTopLeft', via = NINESLICE, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:20', fallback = 'panelNative' },
@@ -87,7 +55,7 @@ local ART = {
     { use = '主窗关闭钮', kind = 'atlas', name = 'RedButton-exit-pressed', via = CLOSE, origin = SHARED .. '138', fallback = 'panelNative' },
     { use = '主窗关闭钮', kind = 'atlas', name = 'RedButton-Highlight', via = CLOSE, origin = SHARED .. '139', fallback = 'panelNative' },
     { use = '主窗关闭钮', kind = 'atlas', name = 'RedButton-Exit-Disabled', via = CLOSE, origin = SHARED .. '136', fallback = 'panelNative' },
-    -- 内嵌底两套模板共用；新版缺了也同样回老UI。
+    -- 内嵌底缺了也同样整窗换纯色。
     { use = '主窗内嵌底', kind = 'template', name = INSET, where = 'Panel/Panel.xml', origin = SHARED .. '389', fallback = 'panelNative' },
     { use = '主窗内嵌底', kind = 'file', name = [[Interface\FrameGeneral\UI-Background-Marble]], via = INSET, fallback = 'panelNative' },
     { use = '主窗内嵌底', kind = 'atlas', name = 'UI-Frame-InnerTopLeft', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:83', fallback = 'panelNative' },
@@ -99,15 +67,7 @@ local ART = {
     { use = '主窗内嵌底', kind = 'atlas', name = '!UI-Frame-InnerLeftTile', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:89', fallback = 'panelNative' },
     { use = '主窗内嵌底', kind = 'atlas', name = '!UI-Frame-InnerRightTile', via = INSET, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:90', fallback = 'panelNative' },
 
-    -- 搜索候选框（Widget/AutoComplete.xml、.lua）：金边是暴雪的纹理模板，平铺由模板自己带
-    { use = '候选框边框', kind = 'file', name = [[Interface\FrameGeneral\UI-Background-Marble]], where = 'Widget/AutoComplete.xml', fallback = 'box' },
-    { use = '候选框边框', kind = 'template', name = 'UI-Frame-BotCornerLeft', atlas = 'UI-Frame-BotCornerLeft', where = 'Widget/AutoComplete.xml', origin = SHARED .. '109', fallback = 'box' },
-    { use = '候选框边框', kind = 'template', name = 'UI-Frame-BotCornerRight', atlas = 'UI-Frame-BotCornerRight', where = 'Widget/AutoComplete.xml', origin = SHARED .. '118', fallback = 'box' },
-    { use = '候选框边框', kind = 'template', name = '_UI-Frame-Bot', atlas = '_UI-Frame-Bot', where = 'Widget/AutoComplete.xml', origin = SHARED .. '61', fallback = 'box' },
-    { use = '候选框边框', kind = 'template', name = '!UI-Frame-LeftTile', atlas = '!UI-Frame-LeftTile', where = 'Widget/AutoComplete.xml', origin = SHARED .. '47', fallback = 'box' },
-    { use = '候选框边框', kind = 'template', name = '!UI-Frame-RightTile', atlas = '!UI-Frame-RightTile', where = 'Widget/AutoComplete.xml', origin = SHARED .. '44', fallback = 'box' },
-
-    -- 新版候选框（Widget/AutoComplete.lua）：跟下拉菜单同一套深色九宫格，缺件铺纯色
+    -- 搜索候选框（Widget/AutoComplete.lua）：跟下拉菜单同一套深色九宫格，缺件铺纯色
     { use = '候选框边框', kind = 'template', name = 'TooltipBackdropTemplate', where = 'Widget/AutoComplete.lua', fallback = 'boxNative' },
     { use = '候选框边框', kind = 'template', name = NINESLICE, via = 'TooltipBackdropTemplate', origin = SHARED .. '381', fallback = 'boxNative' },
     { use = '候选框边框', kind = 'atlas', name = 'Tooltip-NineSlice-CornerTopLeft', via = NINESLICE, origin = 'Blizzard_SharedXML/Mainline/NineSliceLayouts.lua:273', fallback = 'boxNative' },
@@ -125,12 +85,7 @@ local ART = {
     { use = '候选框行', kind = 'atlas', name = 'search-highlight', where = 'Widget/AutoComplete.lua', origin = 'Blizzard_GroupFinder/Mainline/LFGList.xml:138', fallback = 'blank' },
     { use = '候选框行', kind = 'atlas', name = '_search-rowbg', where = 'Widget/AutoComplete.lua', origin = 'Blizzard_GroupFinder/Mainline/LFGList.xml:136', fallback = 'blank' },
 
-    -- 底部页签（Panel/TabButton.lua）
-    { use = '底部页签', kind = 'file', name = [[Interface\PaperDollInfoFrame\UI-Character-InActiveTab]], where = 'Panel/TabButton.lua', fallback = 'blank' },
-    { use = '底部页签', kind = 'file', name = [[Interface\PaperDollInfoFrame\UI-Character-ActiveTab]], where = 'Panel/TabButton.lua', fallback = 'blank' },
-    { use = '底部页签', kind = 'file', name = [[Interface\PaperDollInfoFrame\UI-Character-Tab-RealHighlight]], where = 'Panel/TabButton.lua', fallback = 'blank' },
-
-    -- 新版底部页签（Panel/TabButtonNative.lua）：暴雪整颗页签模板，缺件回老页签
+    -- 底部页签（Panel/TabButtonNative.lua）：暴雪整颗页签模板，缺件换纯色
     { use = '底部页签', kind = 'template', name = 'PanelTabButtonTemplate', where = 'Panel/Panel.xml', fallback = 'tabNative' },
     { use = '底部页签', kind = 'atlas', name = 'uiframe-activetab-left', via = 'PanelTabButtonTemplate', fallback = 'tabNative' },
     { use = '底部页签', kind = 'atlas', name = 'uiframe-activetab-right', via = 'PanelTabButtonTemplate', fallback = 'tabNative' },
@@ -172,11 +127,6 @@ local ART = {
     { use = '菜单项', kind = 'file', name = [[Interface\ChatFrame\ChatFrameExpandArrow]], where = 'Menu/DropMenuItem.lua', fallback = 'blank' },
     { use = '菜单项', kind = 'file', name = [[Interface\Common\UI-TooltipDivider-Transparent]], where = 'Menu/DropMenuItem.lua', fallback = 'blank' },
     { use = '菜单项', kind = 'file', name = [[Interface\QuestFrame\UI-QuestTitleHighlight]], where = 'Menu/DropMenuItem.lua', fallback = 'blank' },
-    { use = '下拉框', kind = 'file', name = [[Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame]], where = 'Menu/Dropdown.lua', fallback = 'blank' },
-    { use = '下拉框', kind = 'file', name = [[Interface\ChatFrame\UI-ChatIcon-ScrollDown-Up]], where = 'Menu/Dropdown.lua', fallback = 'blank' },
-    { use = '下拉框', kind = 'file', name = [[Interface\ChatFrame\UI-ChatIcon-ScrollDown-Down]], where = 'Menu/Dropdown.lua', fallback = 'blank' },
-    { use = '下拉框', kind = 'file', name = [[Interface\ChatFrame\UI-ChatIcon-ScrollDown-Disabled]], where = 'Menu/Dropdown.lua', fallback = 'blank' },
-    { use = '下拉框', kind = 'file', name = [[Interface\Buttons\UI-Common-MouseHilight]], where = 'Menu/Dropdown.lua', fallback = 'blank' },
     { use = '下拉框', kind = 'template', name = 'UIMenuButtonStretchTemplate', where = 'Menu/Dropdown.lua', fallback = 'none' },
 
     -- 小控件（Widget/）
@@ -226,12 +176,12 @@ end
 local missingGroups
 -- 缺件的用途，按清单顺序、去重，报缺时用
 local missingUses
--- 同一个用途按兜底组再存一份：老UI和新UI报各自缺的那几件，别混在一起。
+-- 同一个用途按兜底组再存一份，可以只报某一组缺的那几件。
 local missingUsesByGroup
 
 local function Check()
     missingGroups, missingUses, missingUsesByGroup = {}, {}, {}
-    for _, group in ipairs({ 'panel', 'panelNative', 'box', 'boxNative', 'tabNative', 'dialogNative', 'checkNative', 'scrollNative', 'menuNative', 'inputNative', 'buttonNative', 'select', 'blank', 'none' }) do
+    for _, group in ipairs({ 'panelNative', 'boxNative', 'tabNative', 'dialogNative', 'checkNative', 'scrollNative', 'menuNative', 'inputNative', 'buttonNative', 'select', 'blank', 'none' }) do
         missingGroups[group] = false
     end
     local seenUse, seenGroupUse = {}, {}

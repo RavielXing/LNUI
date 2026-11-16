@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -11,9 +12,7 @@ local Transmog = ns.reward.Transmog
 local Arrow = ns.poi.Arrow
 local Entrance = ns.poi.Entrance
 
-
 local map = Map({id = 2599, settings = true})
-
 
 map.nodes[42605830] = Rare({
     id = 264866,
@@ -155,7 +154,6 @@ map.nodes[35905980] = RareElite({
         Transmog({item = 274865, type = L['1h_mace']})
     }
 })
-
 
 map.nodes[70508430] = Collectible({
     label = L['enchanted_hilt'],

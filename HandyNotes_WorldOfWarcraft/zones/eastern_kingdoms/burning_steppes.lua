@@ -5,9 +5,7 @@ local Safari = ns.node.Safari
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 36, settings = true})
-
 
 map.nodes[36002840] = Safari.Cockroach({
     pois = {
@@ -18,7 +16,7 @@ map.nodes[36002840] = Safari.Cockroach({
             74406560, 75403940, 77404000
         })
     }
-}) 
+})
 
 map.nodes[49805820] = Safari.AshViper({
     pois = {
@@ -43,7 +41,7 @@ map.nodes[49805820] = Safari.AshViper({
             77603860, 79205680
         })
     }
-}) 
+})
 
 map.nodes[39405240] = Safari.FireBeetle({
     pois = {
@@ -56,7 +54,7 @@ map.nodes[39405240] = Safari.FireBeetle({
             77003540, 77203600
         })
     }
-}) 
+})
 
 map.nodes[54803160] = Safari.LavaBeetle({
     pois = {
@@ -82,7 +80,7 @@ map.nodes[54803160] = Safari.LavaBeetle({
             68803640, 69004680
         })
     }
-}) 
+})
 
 map.nodes[42006260] = Safari.Scorpid({
     pois = {
@@ -97,4 +95,4 @@ map.nodes[42006260] = Safari.Scorpid({
             65202680, 69205380, 74603320, 74606540, 78805360, 79603060, 83005540
         })
     }
-}) 
+})

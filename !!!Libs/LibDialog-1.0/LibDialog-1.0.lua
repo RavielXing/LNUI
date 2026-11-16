@@ -823,7 +823,6 @@ function lib:Dismiss(reference, data)
     end
 end
 
-
 function dialog_prototype:Reset()
     self:SetWidth(DEFAULT_DIALOG_WIDTH)
     self:SetHeight(DEFAULT_DIALOG_HEIGHT)

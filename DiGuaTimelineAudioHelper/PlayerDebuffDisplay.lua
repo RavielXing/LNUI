@@ -2,13 +2,13 @@
 local addonName, addonTable = ...
 
 local container
-local HostFrame 
-local HOST_BASE_SIZE = 55 
+local HostFrame
+local HOST_BASE_SIZE = 55
 local MIN_SIZE_STEP = -2
 local MAX_SIZE_STEP = 9
 local sizeStep = 0
 local function SizeFactor()
-    return 1 + sizeStep * 0.1 
+    return 1 + sizeStep * 0.1
 end
 local function ApplyDebuffSize()
     local factor = SizeFactor()
@@ -46,7 +46,7 @@ HostFrame:SetClampedToScreen(true)
 
 HostFrame.bg = HostFrame:CreateTexture(nil, "BACKGROUND")
 HostFrame.bg:SetAllPoints(HostFrame)
-HostFrame.bg:SetColorTexture(0.8, 0.3, 0.6, 0.4) 
+HostFrame.bg:SetColorTexture(0.8, 0.3, 0.6, 0.4)
 HostFrame.bg:Hide()
 
 HostFrame.text = HostFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -117,7 +117,7 @@ local function BuildContainer()
             name:SetPoint("TOP", button, "BOTTOM", 0, -3)
             name:SetWidth(ICON_SIZE + 24)
             name:SetWordWrap(false)
-            name:SetTextColor(1, 1, 1) 
+            name:SetTextColor(1, 1, 1)
             button:SetSpellName(name)
         end,
         maxFrameCount = math.huge,
@@ -140,8 +140,8 @@ local function BuildContainer()
     pcall(c.SetAuraGroupLayout, c, "debuffs", { elementSpacing = 9, lineSpacing = 9 })
 
     container = c
-    c:SetScale(SizeFactor()) 
-    ApplyDebuffLayout() 
+    c:SetScale(SizeFactor())
+    ApplyDebuffLayout()
     return c
 end
 

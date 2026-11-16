@@ -1,5 +1,4 @@
 
-
 PawnGemQualityLevels = nil
 PawnMetaGemQualityLevels = nil
 PawnCogwheelQualityLevels = nil

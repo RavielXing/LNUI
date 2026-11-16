@@ -1,13 +1,13 @@
 local addonName, addonTable = ...
 
-addonTable.TimelineEventKeys = addonTable.TimelineEventKeys or {}        
-addonTable.CenterCountdownEvents = addonTable.CenterCountdownEvents or {}  
-addonTable.CenterEventInfoCache = addonTable.CenterEventInfoCache or {}  
+addonTable.TimelineEventKeys = addonTable.TimelineEventKeys or {}
+addonTable.CenterCountdownEvents = addonTable.CenterCountdownEvents or {}
+addonTable.CenterEventInfoCache = addonTable.CenterEventInfoCache or {}
 
-local THRESHOLD, INTERVAL, ROW_HEIGHT, ROW_GAP, MAX_ROWS = 5, 0.1, 26, 6, 5 
-local BASE_ICON_SIZE = 22                                                    
-local BASE_FONT_SIZE = 19                                                    
-local MAX_SIZE_STEP = 9                                                      
+local THRESHOLD, INTERVAL, ROW_HEIGHT, ROW_GAP, MAX_ROWS = 5, 0.1, 26, 6, 5
+local BASE_ICON_SIZE = 22
+local BASE_FONT_SIZE = 19
+local MAX_SIZE_STEP = 9
 
 local ENCOUNTER_SOURCE = Enum.EncounterTimelineEventSource and Enum.EncounterTimelineEventSource.Encounter or 0
 local HIDDEN = Enum.EncounterTimelineTrackType and Enum.EncounterTimelineTrackType.Hidden
@@ -50,13 +50,13 @@ end
 function addonTable.CustomEncounterBar(iconID, duration, name, unitKey, color)
     if color then name = "|cff" .. color .. (name or "未命名提示") .. "|r" end
     local id = C_EncounterTimeline.AddScriptEvent({
-        spellID = 0, 
-        iconFileID = iconID or 132117, 
+        spellID = 0,
+        iconFileID = iconID or 132117,
         duration = duration or 10,
-        overrideName = name or "未命名提示", 
-        icons = 0x1, 
-        severity = 2, 
-        maxQueueDuration = 0, 
+        overrideName = name or "未命名提示",
+        icons = 0x1,
+        severity = 2,
+        maxQueueDuration = 0,
         paused = false,
     })
     if id then
@@ -83,14 +83,14 @@ end
 
 local function IsBossEvent(info)
     if not info then return false end
-    if issecretvalue and issecretvalue(info.source) then return true end 
+    if issecretvalue and issecretvalue(info.source) then return true end
     return info.source == ENCOUNTER_SOURCE
 end
 
 local function IsHidden(id)
     local track = Safe(C_EncounterTimeline.GetEventTrack, id)
     if not track then return false end
-    if issecretvalue and issecretvalue(track) then return false end 
+    if issecretvalue and issecretvalue(track) then return false end
     if INDETERMINATE and track == INDETERMINATE then return true end
     local trackType = Safe(C_EncounterTimeline.GetTrackType, track)
     return HIDDEN and trackType and trackType == HIDDEN
@@ -149,7 +149,7 @@ Base:SetScript("OnMouseUp", function(self)
     print(string.format("|cff00ff00[DiGua]|r 剩余5秒倒计时新位置已保存 (X: %d, Y: %d)", x, y))
 end)
 
-local rows = {} 
+local rows = {}
 
 local function ApplyRowSize(row)
     local icon = CurrentIconSize()
@@ -166,7 +166,7 @@ local function CreateRow()
     row:SetSize(380, ROW_HEIGHT)
 
     row.Icon = row:CreateTexture(nil, "ARTWORK")
-    row.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) 
+    row.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
     row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     row.Text:SetWordWrap(false)
@@ -199,10 +199,10 @@ function addonTable.SetCenterCountdownEnabled(enabled)
 end
 
 local eventFrame = CreateFrame("Frame")
-eventFrame:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")   
-eventFrame:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED") 
-eventFrame:RegisterEvent("PLAYER_LEAVING_WORLD")              
-eventFrame:RegisterEvent("PLAYER_LOGIN")                      
+eventFrame:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
+eventFrame:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
+eventFrame:RegisterEvent("PLAYER_LEAVING_WORLD")
+eventFrame:RegisterEvent("PLAYER_LOGIN")
 
 eventFrame:SetScript("OnEvent", function(_, event, arg)
     if event == "ENCOUNTER_TIMELINE_EVENT_ADDED" then
@@ -210,7 +210,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg)
     elseif event == "ENCOUNTER_TIMELINE_EVENT_REMOVED" then
         cache[arg] = nil
     elseif event == "PLAYER_LEAVING_WORLD" then
-        wipe(cache) 
+        wipe(cache)
     elseif event == "PLAYER_LOGIN" then
         local db = DiGuaTimelineAudioHelper
         if db and db.centerCountdownX and db.centerCountdownY then
@@ -226,7 +226,7 @@ local monitor = CreateFrame("Frame")
 
 monitor:SetScript("OnUpdate", function(_, delta)
     elapsed = elapsed + delta
-    if elapsed < INTERVAL then return end 
+    if elapsed < INTERVAL then return end
     elapsed = 0
 
     if not Enabled() then

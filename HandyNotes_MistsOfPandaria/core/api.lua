@@ -1,6 +1,5 @@
 local _, ns = ...
 
-
 local GetFactionInfoByID = GetFactionInfoByID or function(factionID)
     if not factionID then return nil end
 

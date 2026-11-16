@@ -118,7 +118,7 @@ function JsonEncoder:new(options)
             keySeparator = ": "
         end
 
-        local keysetMap = {} 
+        local keysetMap = {}
         local keyset = {}
         local n = 0
 
@@ -202,8 +202,6 @@ function lib.encode_json(obj, options)
     end
 end
 
-
-
 local escape_char_map = {
     ["\\"] = "\\\\",
     ['"'] = '\\"',
@@ -214,7 +212,7 @@ local escape_char_map = {
     ["\t"] = "\\t"
 }
 
-local COMMONRANGE = "\127-\159" 
+local COMMONRANGE = "\127-\159"
 
 local function containsSequences(s, sequences)
     for _, v in ipairs(sequences) do if s:find(v) then return true end end
@@ -463,8 +461,6 @@ function lib.encode_hjson(obj, options)
     end
 end
 
-
-
 local DEFAULT_MAX_DEPTH = 1000
 
 local WHITESPACE = " \t\n\r"
@@ -509,7 +505,7 @@ local HjsonDecoder = {}
 function HjsonDecoder:new(options)
     if type(options) ~= "table" then
         options = {
-            strict = type(options) == "boolean" and options or true, 
+            strict = type(options) == "boolean" and options or true,
         }
     end
 
@@ -606,16 +602,16 @@ function HjsonDecoder:new(options)
             chunks = chunks .. content
 
             if terminator == exitCh then
-                return true 
+                return true
             elseif terminator == '"' or terminator == "'" then
                 chunks = chunks .. terminator
-                return 
+                return
             elseif terminator ~= "\\" then
                 if options.strict then
                     decodeError(s, begin, "Invalid control character " .. terminator)
                 else
                     chunks = chunks .. terminator
-                    return 
+                    return
                 end
             end
 

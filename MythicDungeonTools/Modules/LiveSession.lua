@@ -5,13 +5,13 @@ local twipe, tinsert = table.wipe, table.insert
 
 local timer
 local requestTimer
----LiveSession_Enable
+
 function MDT:LiveSession_Enable()
   if self.liveSessionActive then return end
   self.liveSessionActive = true
-  --check if there is other clients having live mode active
+
   self:LiveSession_RequestSession()
-  --set id here incase there is no other sessions
+
   self:SetUniqueID(self:GetCurrentPreset())
   self:EnsurePresetCreatedBy(self:GetCurrentPreset())
   self.livePresetUID = self:GetCurrentPreset().uid
@@ -35,7 +35,6 @@ function MDT:LiveSession_Enable()
   end)
 end
 
----LiveSession_Disable
 function MDT:LiveSession_Disable()
   self.liveSessionActive = false
   self.liveSessionAcceptingPreset = false
@@ -58,7 +57,6 @@ function MDT:ToggleLiveSession()
   end
 end
 
----Notify specific group member that my live session is active
 local lastNotify
 function MDT:LiveSession_NotifyEnabled()
   local now = GetTime()
@@ -69,10 +67,9 @@ function MDT:LiveSession_NotifyEnabled()
     local uid = self.livePresetUID
     MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.enabled, uid, distribution, nil, "ALERT")
   end
-  --self:SendToGroup(self:IsPlayerInGroup(),true,self:GetCurrentLivePreset())
+
 end
 
----Send a request to the group to send notify messages for active sessions
 function MDT:LiveSession_RequestSession()
   local distribution = self:IsPlayerInGroup()
   if (not distribution) or (not self.liveSessionActive) then return end
@@ -89,8 +86,7 @@ function MDT:LiveSession_SessionFound(fullName, uid)
   if (not self.liveSessionAcceptingPreset) and fullNamePlayer ~= fullName then
     if timer then timer:Cancel() end
     self.liveSessionAcceptingPreset = true
-    --request the preset from one client only after a short delay
-    --we have to delay a bit to catch all active clients
+
     requestTimer = C_Timer.NewTimer(0.5, function()
       if self.liveSessionActiveSessions[1][1] ~= fullNamePlayer then
         self.main_frame.SendingStatusBar:Show()
@@ -115,7 +111,7 @@ function MDT:LiveSession_SessionFound(fullName, uid)
       end
     end)
   end
-  --catch clients
+
   tinsert(self.liveSessionActiveSessions, { fullName, uid })
 end
 
@@ -125,9 +121,8 @@ function MDT:LiveSession_RequestPreset(fullName)
   MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.reqPre, fullName, distribution, nil, "ALERT")
 end
 
----Sends a map ping
 function MDT:LiveSession_SendPing(x, y, sublevel)
-  --only send ping if we are in the livesession preset
+
   if self:GetCurrentPreset().uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
     if distribution then
@@ -138,7 +133,6 @@ function MDT:LiveSession_SendPing(x, y, sublevel)
   end
 end
 
----Sends a preset object, preset defaults to the current preset
 function MDT:LiveSession_SendObject(obj, preset)
   if (preset or self:GetCurrentPreset()).uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
@@ -151,7 +145,6 @@ function MDT:LiveSession_SendObject(obj, preset)
   end
 end
 
----Sends updated object offsets (move object)
 function MDT:LiveSession_SendObjectOffsets(objIdx, x, y)
   if self:GetCurrentPreset().uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
@@ -162,7 +155,6 @@ function MDT:LiveSession_SendObjectOffsets(objIdx, x, y)
   end
 end
 
----Sends updated objects - instead of sending an update every time we erase a part of an object we send one message after mouse up
 function MDT:LiveSession_SendUpdatedObjects(changedObjects, preset)
   if (preset or self:GetCurrentPreset()).uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
@@ -173,7 +165,6 @@ function MDT:LiveSession_SendUpdatedObjects(changedObjects, preset)
   end
 end
 
----Sends various commands: delete all drawings, clear preset, undo, redo
 function MDT:LiveSession_SendCommand(cmd)
   if self:GetCurrentPreset().uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
@@ -183,7 +174,6 @@ function MDT:LiveSession_SendCommand(cmd)
   end
 end
 
----Sends a note text update
 function MDT:LiveSession_SendNoteCommand(cmd, noteIdx, text, y, preset)
   if (preset or self:GetCurrentPreset()).uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
@@ -195,7 +185,6 @@ function MDT:LiveSession_SendNoteCommand(cmd, noteIdx, text, y, preset)
   end
 end
 
----Sends a new preset to be used as the new live session preset
 function MDT:LiveSession_SendPreset(preset)
   local distribution = self:IsPlayerInGroup()
   if distribution then
@@ -210,7 +199,6 @@ function MDT:LiveSession_SendPreset(preset)
   end
 end
 
----Sends all pulls
 function MDT:LiveSession_SendPulls(pulls)
   local distribution = self:IsPlayerInGroup()
   if distribution then
@@ -219,7 +207,6 @@ function MDT:LiveSession_SendPulls(pulls)
   end
 end
 
----Sends current difficulty
 function MDT:LiveSession_SendDifficulty()
   local distribution = self:IsPlayerInGroup()
   if distribution then

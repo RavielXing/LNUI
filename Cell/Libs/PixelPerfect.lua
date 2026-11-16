@@ -1,3 +1,4 @@
+
 local _, addon = ...
 addon.pixelPerfectFuncs = {}
 
@@ -24,6 +25,7 @@ local Clamp = Clamp
 local P = addon.pixelPerfectFuncs
 
 function P.GetResolution()
+
     return GetPhysicalScreenSize()
 end
 
@@ -31,7 +33,7 @@ function P.GetPixelPerfectScale()
     local hRes, vRes = P.GetResolution()
     if vRes then
         return 768 / vRes
-    else 
+    else
         return 1
     end
 end
@@ -39,11 +41,11 @@ end
 function P.GetRecommendedScale()
     local pScale = P.GetPixelPerfectScale()
     local mult
-    if pScale >= 0.71 then 
+    if pScale >= 0.71 then
         mult = 1
-    elseif pScale >= 0.53 then 
+    elseif pScale >= 0.53 then
         mult = 1.2
-    else 
+    else
         mult = 1.7
     end
     return Clamp(Round(pScale / UIParent:GetScale() * mult, 2), 0.5, 2)
@@ -61,15 +63,9 @@ function P.PixelPerfectPoint(frame)
     frame:SetPoint("TOPLEFT", CellParent, "BOTTOMLEFT", math.floor(left + 0.5), math.floor(top + 0.5))
 end
 
-
-
-
-
-
-
-
 local scale = 1
 local mult = 1
+
 function P.SetRelativeScale(s)
     mult = 1 / s
     scale = s
@@ -82,7 +78,6 @@ end
 function P.SetEffectiveScale(frame)
     frame:SetScale(P.GetEffectiveScale())
 end
-
 
 local GetNearestPixelSize = PixelUtil.GetNearestPixelSize
 
@@ -196,11 +191,10 @@ function P.Repoint(frame)
     end
 end
 
-
-
 function P.SavePosition(frame, positionTable)
     wipe(positionTable)
     positionTable[1], positionTable[2], positionTable[3] = P.CalcPoint(frame)
+
 end
 
 function P.LoadPosition(frame, positionTable)

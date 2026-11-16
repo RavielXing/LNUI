@@ -68,7 +68,6 @@ function module:ClearNames()
 	end
 end
 
-
 function module.options:Load()
 	self:CreateTilte()
 
@@ -110,7 +109,7 @@ function module.options:Load()
 			self:SetText(L.Enable)
 		end
 	end)
-	
+
 	self.clearButton = ELib:Button(self,L.MarksClear):Size(632,20):Point("TOP",0,-265):OnClick(function ()
 		module:ClearNames()
 		for i=1,8 do

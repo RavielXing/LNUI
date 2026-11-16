@@ -141,7 +141,6 @@ privateTable.L.quests = {
 ["Tarenar's Talisman"]={donotaccept=true},
 ["Vex'tul's Armbands"]={donotaccept=true},
 
-
 ["More Feathers"]={item="Arakkoa Feather", amount=30, currency=false},
 ["More Marks of Kil'jaeden"]={item="Mark of Kil'jaeden", amount=10, currency=false},
 ["More Marks of Sargeras"]={item="Mark of Sargeras", amount=10, currency=false},

@@ -66,7 +66,7 @@ end
 
 local function GetPlayerFaction()
     local faction = UnitFactionGroup("player")
-    return faction or "Alliance" 
+    return faction or "Alliance"
 end
 
 local safeFontFile, safeFontHeight = SafeGetFont(ChatFontNormal)
@@ -93,8 +93,8 @@ local function U1CT_SetClassIcon()
         local factionIcon = FACTION_ICONS[faction] or FACTION_ICONS.Alliance
         U1CT.LeftFaction:SetTexture(factionIcon)
         U1CT.RightFaction:SetTexture(factionIcon)
-        U1CT.LeftFaction:SetTexCoord(0, 1, 0, 1) 
-        U1CT.RightFaction:SetTexCoord(0, 1, 0, 1) 
+        U1CT.LeftFaction:SetTexCoord(0, 1, 0, 1)
+        U1CT.RightFaction:SetTexCoord(0, 1, 0, 1)
         U1CT.LeftFaction:SetSize(22, 22)
         U1CT.RightFaction:SetSize(22, 22)
         U1CT.LeftFaction:Show()
@@ -118,14 +118,14 @@ local function U1CT_SetClassIcon()
                 if banner.LeftFaction then
                     banner.LeftFaction:SetTexture(texturePath)
                     local l, r, t, b = unpack(classCoords)
-                    banner.LeftFaction:SetTexCoord(l, r, t, b)        
+                    banner.LeftFaction:SetTexCoord(l, r, t, b)
                     banner.LeftFaction:SetWidth(banner.LeftFaction:GetHeight())
                     banner.LeftFaction:Show()
                 end
                 if banner.RightFaction then
                     banner.RightFaction:SetTexture(texturePath)
                     local l, r, t, b = unpack(classCoords)
-                    banner.RightFaction:SetTexCoord(r, l, t, b)       
+                    banner.RightFaction:SetTexCoord(r, l, t, b)
                     banner.RightFaction:SetWidth(banner.RightFaction:GetHeight())
                     banner.RightFaction:Show()
                 end
@@ -238,7 +238,7 @@ function U1CT_PlayBanner(enter)
         end
     end
 
-    if label and banner.BonusLabel then 
+    if label and banner.BonusLabel then
         banner.BonusLabel:SetText(label)
         banner.BonusLabel:SetTextColor(classColor.r, classColor.g, classColor.b)
         banner.BonusLabel:ClearAllPoints()
@@ -286,7 +286,7 @@ function U1CT_StartTimer(start)
         U1CT.Anim:Play()
     else
         U1CT.start = nil
-        U1CT.text:SetTextColor(1, 1, 0) 
+        U1CT.text:SetTextColor(1, 1, 0)
         U1CT:SetScript("OnUpdate", nil)
         U1CT.Anim:Stop()
         U1CT.LeftFaction:Show()
@@ -366,9 +366,9 @@ end)
 local initFrame = CreateFrame("Frame")
 initFrame:RegisterEvent("PLAYER_LOGIN")
 initFrame:SetScript("OnEvent", function()
-    GetClassColor() 
-    U1CT_SetClassIcon() 
-    U1CT_ApplyLockPosition() 
+    GetClassColor()
+    U1CT_SetClassIcon()
+    U1CT_ApplyLockPosition()
     -- lnui: 修复"关闭启用计时器后重载仍显示" — deepLoad 执行 Cfg 回调(CoreUIShowOrHide)时
     CoreUIShowOrHide(U1CT, U1GetCfgValue(addon, "timer", true))
     U1CT:RegisterEvent("PLAYER_REGEN_DISABLED")

@@ -1,12 +1,9 @@
 
 local MASQUE, Core = ...
 
-
 local pairs, tostring = pairs, tostring
 
-
 local LIB_ACR = Core.LIB_ACR
-
 
 local OLD_VERSION = Core.OLD_VERSION
 
@@ -14,7 +11,6 @@ local L = Core.Locale
 
 local CRLF = Core.CRLF
 local Setup = Core.Setup
-
 
 local UPDATED = "|cff00ff00"..L["Compatible"].."|r"
 local COMPATIBLE = "|cffffff00"..L["Compatible"].."|r"
@@ -37,7 +33,6 @@ local function GetStatus(Version)
 		return COMPATIBLE, L["This skin is outdated but is still compatible with Masque."]
 	end
 end
-
 
 local function GetInfoGroup(Skin, Title, Group)
 	local Order = (Group and Skin.Order) or nil
@@ -190,7 +185,6 @@ local function GetInfoGroup(Skin, Title, Group)
 
 	return Info
 end
-
 
 function Setup.Info(self)
 	if not self.OptionsLoaded then return end

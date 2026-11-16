@@ -40,6 +40,7 @@ local function CreateQuickAssistImportExportFrame()
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", P.Scale(1), 0)
     importBtn:SetScript("OnClick", function()
+
         importExportFrame:SetFrameLevel(Cell.frames.quickAssistTab:GetFrameLevel() + 25)
 
         local popup = Cell.CreateConfirmPopup(Cell.frames.quickAssistTab, 200, L["Overwrite Quick Assist"].."?", function(self)
@@ -57,15 +58,16 @@ local function CreateQuickAssistImportExportFrame()
             if isImport then
                 imported = {}
                 local text = eb:GetText()
+
                 local version, data = string.match(text, "^!CELL:(%d+):QUICKASSIST!(.+)$")
                 version = tonumber(version)
 
                 if version and data then
                     if version >= Cell.MIN_QUICKASSIST_VERSION then
                         local success
-                        data = LibDeflate:DecodeForPrint(data) 
-                        success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) 
-                        success, data = Serializer:Deserialize(data) 
+                        data = LibDeflate:DecodeForPrint(data)
+                        success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
+                        success, data = Serializer:Deserialize(data)
 
                         if success and data then
                             imported = data
@@ -74,7 +76,7 @@ local function CreateQuickAssistImportExportFrame()
                             title:SetText(L["Import"]..": |cffff2222"..L["Error"])
                             importBtn:SetEnabled(false)
                         end
-                    else 
+                    else
                         title:SetText(L["Import"]..": |cffff2222"..L["Incompatible Version"])
                         importBtn:SetEnabled(false)
                     end
@@ -105,10 +107,12 @@ local function CreateQuickAssistImportExportFrame()
         isImport = false
         exported = ""
         imported = {}
+
         Cell.frames.quickAssistTab.mask:Hide()
     end)
 
     importExportFrame:SetScript("OnShow", function()
+
         importExportFrame:SetFrameLevel(Cell.frames.quickAssistTab:GetFrameLevel() + 50)
         Cell.frames.quickAssistTab.mask:Show()
     end)
@@ -148,9 +152,9 @@ function F.ShowQuickAssistExportFrame(quickAssistTable)
 
     local prefix = "!CELL:"..Cell.versionNum..":QUICKASSIST!"
 
-    exported = Serializer:Serialize(quickAssistTable) 
-    exported = LibDeflate:CompressDeflate(exported, deflateConfig) 
-    exported = LibDeflate:EncodeForPrint(exported) 
+    exported = Serializer:Serialize(quickAssistTable)
+    exported = LibDeflate:CompressDeflate(exported, deflateConfig)
+    exported = LibDeflate:EncodeForPrint(exported)
     exported = prefix..exported
 
     textArea:SetText(exported)

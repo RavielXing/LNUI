@@ -1,6 +1,4 @@
 
-
-
 BINDING_HEADER_ACE3 = "Ace3"
 BINDING_NAME_RELOADUI = "ReloadUI"
 

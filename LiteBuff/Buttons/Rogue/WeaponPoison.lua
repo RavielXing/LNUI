@@ -10,10 +10,10 @@ local button1 = addon:CreateActionButton("RoguePoison1", L["damage poisons"], ni
 button1:SetFlyProtect()
 
 local spellIDs1 = {
-    315584, 
-    8679,   
-    2823,   
-    381664, 
+    315584,
+    8679,
+    2823,
+    381664,
 }
 function button1:OnSpellUpdate()
     wipe(spellList1)
@@ -27,8 +27,8 @@ end
 
 local spellList2 = {}
 local spellIDs2 = {
-    3408, 
-    5761, 381637, 
+    3408,
+    5761, 381637,
 }
 
 local button2 = addon:CreateActionButton("RoguePoison2", L["utility poisons"], nil, 3600, "PLAYER_AURA")

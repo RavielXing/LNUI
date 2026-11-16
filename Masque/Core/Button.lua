@@ -1,13 +1,10 @@
 
 local _, Core = ...
 
-
 local _G, pairs, type = _G, pairs, type
-
 
 local hooksecurefunc = hooksecurefunc
 local GetContainerNumSlots = ContainerFrame_GetContainerNumSlots or C_Container.GetContainerNumSlots
-
 
 local DEF_SKIN = Core.DEFAULT_SKIN
 
@@ -25,7 +22,6 @@ local Skin_Mask, Skin_NewItem, Skin_Normal = Core.Skin_Mask, Core.Skin_NewItem, 
 local Skin_QuestBorder, Skin_Shadow, Skin_Text = Core.Skin_QuestBorder, Core.Skin_Shadow, Core.Skin_Text
 local Skin_Texture, Update_SpellAlert, Update_AssistedCombatHighlight = Core.Skin_Texture, Core.Update_SpellAlert, Core.Update_AssistedCombatHighlight
 
-
 local Empty_Table = {}
 
 local IsBackground = {
@@ -34,7 +30,6 @@ local IsBackground = {
 	[4701874] = true,
 	["Interface\\ContainerFrame\\BagsItemSlot2x"] = true,
 }
-
 
 local function SetItemButtonTexture(Button, Limit)
 	local Region = Button.Icon or Button.icon or _G[Button:GetName().."IconTexture"]
@@ -117,7 +112,6 @@ local function UpdateTextures(Button, Limit)
 	end
 end
 
-
 local function Hook_SetItemButtonTexture(Button, Texture)
 	if Button._MSQ_Exit_SetItemButtonTexture then return end
 
@@ -173,7 +167,6 @@ local function Hook_UpdateTextures(Button)
 	UpdateTextures(Button)
 end
 
-
 local BaseSkin = {
 	["Blizzard Classic"] = true,
 	["Blizzard Modern"] = true,
@@ -227,7 +220,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Colors = Empty_Table
 	end
 
-
 	local Mask_Skin = Skin.Mask
 
 	if Mask_Skin then
@@ -238,10 +230,8 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_Mask(Button, Mask_Skin)
 	end
 
-
 	Backdrop = (Backdrop and Enabled) or nil
 	Skin_Backdrop(Backdrop, Button, Skin.Backdrop, Colors.Backdrop)
-
 
 	local Hide_Icon
 
@@ -260,11 +250,9 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_Icon(Icon, Button, Skin.Icon, Hide_Icon)
 	end
 
-
 	Shadow = (Shadow and Enabled) or nil
 
 	Skin_Shadow(Shadow, Button, Skin.Shadow, Colors.Shadow)
-
 
 	local Normal = Regions.Normal
 
@@ -272,17 +260,14 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_Normal(Normal, Button, Skin.Normal, Colors.Normal)
 	end
 
-
 	local IconBorder = Regions.IconBorder
 
 	if IconBorder then
 		Skin_IconBorder(IconBorder, Button, Skin.IconBorder)
 	end
 
-
 	Gloss = (Gloss and Enabled) or nil
 	Skin_Gloss(Gloss, Button, Skin.Gloss, Colors.Gloss)
-
 
 	local NewItem = Regions.NewItem
 
@@ -290,13 +275,11 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_NewItem(NewItem, Button, Skin.NewItem)
 	end
 
-
 	local QuestBorder = Regions.QuestBorder
 
 	if QuestBorder then
 		Skin_QuestBorder(QuestBorder, Button, Skin.QuestBorder)
 	end
-
 
 	local typeConfig = TypeConfig[subType] or TypeConfig.Default
 
@@ -315,7 +298,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		end
 	end
 
-
 	if Button.SetItemButtonTexture then
 		SetItemButtonTexture(Button, true)
 	end
@@ -327,7 +309,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 	if Button.UpdateTextures then
 		UpdateTextures(Button, true)
 	end
-
 
 	for Method, Hook in pairs(Hook_Methods) do
 		if Button[Method] then
@@ -348,7 +329,6 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		end
 	end
 
-
 	local Cooldown = Regions.Cooldown
 
 	if Cooldown then
@@ -357,17 +337,14 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 
 	if _mcfg.isActionType then
 
-
 		local CooldownLoC = Regions.CooldownLoC
 
 		if CooldownLoC then
 			Skin_Cooldown(CooldownLoC, Button, Skin.CooldownLoC, nil, nil, true)
 		end
 
-
 		Skin_AutoCast(Button, Skin)
 	end
-
 
 	local ChargeCooldown = Regions.ChargeCooldown or Button.chargeCooldown
 	local ChargeCooldown_Skin = Skin.ChargeCooldown
@@ -378,9 +355,7 @@ function Core.SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Color
 		Skin_Cooldown(ChargeCooldown, Button, ChargeCooldown_Skin)
 	end
 
-
 	Update_SpellAlert(Button)
-
 
 	local AssistedCombatHighlight = Button.AssistedCombatHighlightFrame
 

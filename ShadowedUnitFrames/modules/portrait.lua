@@ -87,10 +87,10 @@ function Portrait:UpdateFunc(frame)
 		local prev = frame.portrait.guid
 
 		local canCompare = false
-		
+
 		if (_G.canaccessvalue and _G.issecretvalue) then
-			canCompare = guid ~= nil and prev ~= nil and 
-						canaccessvalue(guid) and canaccessvalue(prev) and 
+			canCompare = guid ~= nil and prev ~= nil and
+						canaccessvalue(guid) and canaccessvalue(prev) and
 						(not issecretvalue(guid)) and (not issecretvalue(prev))
 		else
 			canCompare = type(guid) == "string" and type(prev) == "string"
@@ -156,7 +156,4 @@ function Portrait:Update(frame, event)
 		end
 	end
 end
-
-
-
 

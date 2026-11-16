@@ -68,15 +68,15 @@ local TIME_LEFT = "AUCTION_TIME_LEFT%d"
 local TIME_LEFT_DETAIL = "AUCTION_TIME_LEFT%d_DETAIL"
 
 local function GetTimeLeftColor(timeLeft)
-    if timeLeft == 0 then 
+    if timeLeft == 0 then
         return "darkgray"
-    elseif timeLeft == 1 then 
+    elseif timeLeft == 1 then
         return "firebrick"
-    elseif timeLeft == 2 then 
+    elseif timeLeft == 2 then
         return "orange"
-    elseif timeLeft == 3 then 
+    elseif timeLeft == 3 then
         return "sand"
-    else 
+    else
         return "white"
     end
 end
@@ -282,9 +282,9 @@ local function Comparator(a, b)
 
     if a.t.timeLeft ~= b.t.timeLeft then
         if a.t.timeLeft == 0 then
-            return false 
+            return false
         elseif b.t.timeLeft == 0 then
-            return true 
+            return true
         end
         return a.t.timeLeft < b.t.timeLeft
     end
@@ -348,7 +348,7 @@ function BFBM.UpdateCurrentItems(server, force)
     if currentFrame and currentFrame:IsShown() then
         local scroll = itemList:GetScroll()
         LoadItems(selectedServer)
-        itemList:SetScroll(scroll) 
+        itemList:SetScroll(scroll)
     else
         updateRequired = true
     end
@@ -358,7 +358,7 @@ function BFBM.OpenCurrentFrame(_, _, server, itemID)
     if not server then return end
 
     if not BFBMMainFrame:IsShown() then
-        BFBM.ToggleMainFrame() 
+        BFBM.ToggleMainFrame()
     end
 
     if not BFBM_DB.data.servers[server] then

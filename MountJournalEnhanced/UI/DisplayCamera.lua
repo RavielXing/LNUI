@@ -1,6 +1,5 @@
 local _, ADDON = ...
 
-
 ADDON:RegisterUISetting('unlockDisplayCamera', true, ADDON.L.SETTING_YCAMERA, function(flag)
     if ADDON.initialized then
         local cam = MountJournal.MountDisplay.ModelScene:GetActiveCamera()

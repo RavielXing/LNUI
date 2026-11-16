@@ -1,5 +1,5 @@
 local _G = _G
-local UIParent, pairs, string, select, type = 
+local UIParent, pairs, string, select, type =
       UIParent, pairs, string, select, type
 
 local MAJOR, MINOR = "LibStrataFix", 10000+tonumber(string.match("$Revision: 34 $","%d+"))
@@ -73,7 +73,7 @@ local function CheckOne(frame, parent, context, recurse)
     end
   end
   if recurse and (frame:GetNumChildren() ~= 0) then
-     local ok = pcall(CheckHelper,frame,context,frame:GetChildren()) 
+     local ok = pcall(CheckHelper,frame,context,frame:GetChildren())
      if not ok and lib.debug then
         debug("Skipped recursive check on "..name(frame).." in "..(context or "nil"))
      end
@@ -100,11 +100,11 @@ end
 
 function lib.CreateFrameHook(frameType, name, parent, template)
   local te = template and lib.templateExceptions[template]
-  if te then 
+  if te then
      if type(te) == "string" and _G[te] then
        te = _G[te]
      end
-     if type(te) == "table" and te.IsObjectType and te:IsObjectType("Frame") then 
+     if type(te) == "table" and te.IsObjectType and te:IsObjectType("Frame") then
        parent = te
      end
   end
@@ -129,7 +129,7 @@ function lib.SetParentHook(self,parent)
   if type(parent) == "string" then
     parent = _G[parent]
   end
-  if parent 
+  if parent
      and not parent:IsForbidden() then
     CheckOne(self, parent, "SetParent")
   end

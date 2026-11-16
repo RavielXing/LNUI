@@ -28,8 +28,6 @@ local function BLACK_MARKET_ITEM_UPDATE()
 
     local dataChanged
 
-
-
     for i = 1, numItems do
         local name, texture, quantity, itemType, usable, level, levelType, sellerName, minBid, minIncrement, currBid, youHaveHighBid, numBids, timeLeft, link, marketID, quality = GetItemInfoByIndex(i)
         local itemID = GetItemInfoInstant(link)
@@ -207,14 +205,10 @@ function BFBM.ShowChatAlerts(server)
     end
 end
 
-
 EventRegistry:RegisterCallback("SetItemRef", function(_, link)
     local linkType, addonName, server = strsplit(":", link)
     if linkType == "addon" and addonName == "BFBlackMarket" then
         BFBM.OpenCurrentFrame(nil, nil, server)
     end
 end)
-
-
-
 

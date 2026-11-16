@@ -111,7 +111,7 @@ function HelpDialog:OnLoad(owner)
         region:HookScript('OnEnter', function() showTooltip(slider) end)
         region:HookScript('OnLeave', function() hideTooltip(slider) end)
     end
-    
+
     self:Show()
 end
 
@@ -122,6 +122,5 @@ end
 function HelpDialog:OnDragStop()
     self:StopMovingOrSizing()
 end
-
 
 Addon.HelpDialog = HelpDialog

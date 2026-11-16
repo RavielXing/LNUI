@@ -2,14 +2,14 @@ local _, ns = ...
 local ycc = ns.ycc
 if(not ycc) then return end
 
-if WhoList_InitButton then --abyui10
+if WhoList_InitButton then
     hooksecurefunc("WhoList_InitButton", function(button, elementData)
         local info = elementData.info;
 
         --名字也用职业颜色
         if info.filename then
             local classTextColor = RAID_CLASS_COLORS[info.filename];
-            --button.Name:SetText(classTextColor:WrapTextInColorCode(info.fullName));
+
             button.Name:SetTextColor(classTextColor.r, classTextColor.g, classTextColor.b);
         end
 
@@ -17,7 +17,7 @@ if WhoList_InitButton then --abyui10
         button.Level:SetText(ycc.diffColor[info.level] .. info.level .. '|r');
 
         --地区/工会和玩家一样显示为绿色
-        -- local var_idx = UIDropDownMenu_GetSelectedID(WhoFrameDropDown)
+
         local variableColumnTable = { info.area, info.fullGuildName, info.raceStr };
         local variableText = variableColumnTable[var_idx];
         if var_idx == 1 and info.area == GetRealZoneText()

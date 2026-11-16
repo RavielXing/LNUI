@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -11,9 +12,7 @@ local Reputation = ns.reward.Reputation
 local Pet = ns.reward.Pet
 local Transmog = ns.reward.Transmog
 
-
 ns.expansion = 12
-
 
 ns.groups.DELVE_REWARDS = Group('delve_rewards', 4203076, {
     defaults = ns.GROUP_HIDDEN,
@@ -71,6 +70,7 @@ ns.groups.RENOWNED_BEAST = Group('renowned_beast', 5931379, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
+
         if not ns.professions.SKINNING:HasProfession() then return false end
         return ns.Group.IsEnabled(self)
     end
@@ -80,7 +80,6 @@ ns.groups.RITUAL_SITE = Group('ritual_site', 132299, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 
 ns.groups.RUNESTONE_RUSH = Group('runestone_rush', 134423, {
     defaults = ns.GROUP_HIDDEN,
@@ -106,7 +105,6 @@ ns.groups.MORE_THAN_JUST_THIER_ROOTS = Group('more_than_just_thier_roots',
         type = ns.group_types.ACHIEVEMENT,
         achievement = 62188
     })
-
 
 ns.groups.FROG_PRINCESS = Group('frog_princess', 2399262, {
     defaults = ns.GROUP_HIDDEN,
@@ -144,7 +142,6 @@ ns.groups.PUT_A_PIN_IN_IT = Group('put_a_pin_in_it', 5206188, {
     achievement = 62199
 })
 
-
 ns.groups.STUDENT_OF_HISSSTORY = Group('student_of_hissstory', 8032876, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
@@ -175,8 +172,6 @@ ns.groups.SOUVENIRS = Group('souvenirs', 8033179, {
     achievement = 63606
 })
 
-
-
 local SkyridingGlyph = Class('SkyridingGlyph', Collectible, {
     icon = 4728198,
     label = L['skyriding_glyph'],
@@ -184,7 +179,6 @@ local SkyridingGlyph = Class('SkyridingGlyph', Collectible, {
 })
 
 ns.node.SkyridingGlyph = SkyridingGlyph
-
 
 local Telescope = Class('Telescope', Collectible, {
     icon = 1723999,
@@ -205,14 +199,12 @@ local Telescope = Class('Telescope', Collectible, {
 
 ns.node.Telescope = Telescope
 
-
 local LoreObject = Class('LoreObject', Collectible, {
     icon = 4549135,
     group = ns.groups.MIDNIGHT_LORE_HUNTER
 })
 
 ns.node.LoreObject = LoreObject
-
 
 local StudentOfHissstory = Class('StudentOfHissstory', Collectible, {
     icon = 8032876,
@@ -221,12 +213,10 @@ local StudentOfHissstory = Class('StudentOfHissstory', Collectible, {
 
 ns.node.StudentOfHissstory = StudentOfHissstory
 
-
 local SoftUnderbelly = Class('SoftUnderbelly', Collectible,
     {icon = 134306, group = ns.groups.SOFT_UNDERBELLY})
 
 ns.node.SoftUnderbelly = SoftUnderbelly
-
 
 local RuneStone = Class('RuneStone', Collectible,
     {icon = 134423, group = ns.groups.RUNESTONE_RUSH})
@@ -237,7 +227,6 @@ function RuneStone:Initialize(criteria)
 end
 
 ns.node.RuneStoneRush = RuneStone
-
 
 local Painting = Class('Painting', Collectible,
     {icon = 7549082, group = ns.groups.EVER_PAINTING})
@@ -250,7 +239,6 @@ end
 
 ns.node.EverPainting = Painting
 
-
 local MoreThanJustThierRoots = Class('MoreThanJustThierRoots', Collectible, {
     icon = 236160,
     group = ns.groups.MORE_THAN_JUST_THIER_ROOTS
@@ -258,18 +246,15 @@ local MoreThanJustThierRoots = Class('MoreThanJustThierRoots', Collectible, {
 
 ns.node.MoreThanJustThierRoots = MoreThanJustThierRoots
 
-
 local FrogPrincess = Class('frog_princess', Collectible,
     {icon = 2399262, group = ns.groups.FROG_PRINCESS})
 
 ns.node.FrogPrincess = FrogPrincess
 
-
 local Songseeker = Class('Songseeker', Collectible,
     {icon = 6119037, group = ns.groups.SONG_SEEKER})
 
 ns.node.Songseeker = Songseeker
-
 
 local SpiritpawMarathon = Class('SpiritpawMarathon', Collectible, {
     icon = 4891426,
@@ -277,7 +262,6 @@ local SpiritpawMarathon = Class('SpiritpawMarathon', Collectible, {
 })
 
 ns.node.SpiritpawMarathon = SpiritpawMarathon
-
 
 local GnomeAlone = Class('GnomeAlone', Collectible,
     {icon = 133740, group = ns.groups.GNOME_ALONE})
@@ -289,12 +273,10 @@ local Hexmask = Class('Hexmask', Collectible,
 
 ns.node.Hexmask = Hexmask
 
-
 local HonoredDead = Class('HonoredDead', ns.node.Collectible,
     {icon = 133740, group = ns.groups.THE_HONORED_DEAD})
 
 ns.node.HonoredDead = HonoredDead
-
 
 local MysteriousMixing = Class('MysteriousMixing', ns.node.Collectible, {
     icon = 133778,
@@ -303,12 +285,10 @@ local MysteriousMixing = Class('MysteriousMixing', ns.node.Collectible, {
 
 ns.node.MysteriousMixing = MysteriousMixing
 
-
 local PutAPinInIt = Class('PutAPinInIt', Collectible,
     {icon = 5206188, group = ns.groups.PUT_A_PIN_IN_IT})
 
 ns.node.PutAPinInIt = PutAPinInIt
-
 
 local Moth = Class('Moth', Collectible, {
     label = L['glowing_moth'],
@@ -325,7 +305,6 @@ function Moth.getters:requires()
 end
 
 ns.node.Moth = Moth
-
 
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
@@ -578,7 +557,6 @@ local RenownedBeast = Class('RenownedBeast', ns.node.Node,
 
 ns.node.RenownedBeast = RenownedBeast
 
-
 local RitualCollectible = Class('RitualCollectible', Collectible, {
     icon = 132299,
     label = L['options_icons_ritual_site'],
@@ -586,8 +564,6 @@ local RitualCollectible = Class('RitualCollectible', Collectible, {
 })
 
 ns.node.RitualCollectible = RitualCollectible
-
-
 
 local Cragpine = {
     Transmog({item = 250456, slot = L['cloth']}),
@@ -626,7 +602,6 @@ local Thormbelan = {
     Transmog({item = 250455, slot = L['polearm']})
 }
 
-
 local Riddle = Class('Riddle', ns.node.Node, {
     label = L['neighborhood_riddle'],
     icon = 'peg_gn',
@@ -643,7 +618,6 @@ function Riddle.getters:rewards()
 end
 
 ns.node.Riddle = Riddle
-
 
 local Souvenir = Class('Souvenir', Collectible, {
     icon = 8033179,

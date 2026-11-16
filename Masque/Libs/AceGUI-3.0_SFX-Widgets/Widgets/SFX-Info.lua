@@ -1,16 +1,12 @@
 
-
 local Type, Version = "SFX-Info", 2
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
-
 local pairs = pairs
 
-
 local CreateFrame, UIParent = CreateFrame, UIParent
-
 
 local function Frame_OnEnter(self)
 	self.obj:Fire("OnEnter")
@@ -35,7 +31,6 @@ local function UpdateHeight(self)
 
 	self.resizing = nil
 end
-
 
 local Methods = {
 
@@ -94,7 +89,6 @@ local Methods = {
 	end,
 
 }
-
 
 local function Constructor()
 	local Frame = CreateFrame("Frame", nil, UIParent)

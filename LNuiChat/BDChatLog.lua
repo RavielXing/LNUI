@@ -1,18 +1,16 @@
 -- 作者: LengKu  更新日期: 0527
 -- 插件名称: BDChatlog 聊天日志
--- https://nga.178.com/read.php?tid=46478931
 
 local addonName = ...
 
--- ==========================================
 -- 配置
--- ==========================================
+
 local CL_Config = {
     OlderEntryCount     = 300,   -- 较早视图的日志条目数（500 → 300）
     RecentEntryCount    = 100,    -- 最近视图的日志条目数（150 → 100）
     MaxTotalEntries     = 400,   -- 单窗口硬性总上限（650 → 400）
 
-    EditBoxMinHeight    = 100, 
+    EditBoxMinHeight    = 100,
 
     LineSpacing         = 0,      -- 额外行间距，默认0。单位：像素
     ScrollLines         = 10,      -- 鼠标滚轮每次滚动的行数
@@ -29,10 +27,7 @@ local CL_Config = {
     },
 }
 
-
--- ==========================================
 -- 第一部分：登陆初始化与会话分割
--- ==========================================
 
 local frame = _G.LNuiChat_BDCLFrame
 if not frame then
@@ -102,7 +97,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
         LNuiChatDB[charKey] = LNuiChatDB[charKey] or {}
 
         self.ownCharDB    = LNuiChatDB[charKey]
-        self.viewedCharDB = self.ownCharDB 
+        self.viewedCharDB = self.ownCharDB
 
         -- 记录当前角色的标签页名称与数量
         self.ownCharDB["_tabs"] = {}
@@ -122,13 +117,13 @@ frame:SetScript("OnEvent", function(self, event, ...)
         frame.sessionStarted = true
         self:UnregisterEvent("PLAYER_LOGIN")
 
-        CL_RestoreDeferredQueue()  
+        CL_RestoreDeferredQueue()
 
         if _G.LNuiChat_CL_CompactAllLogs then
             C_Timer.After(0.5, _G.LNuiChat_CL_CompactAllLogs)
         end
 
-    elseif event == "PLAYER_LOGOUT" then   
+    elseif event == "PLAYER_LOGOUT" then
         CL_SaveDeferredQueue()
 
         if self.ownCharDB then
@@ -142,10 +137,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
     end)
 end
 
-
--- ==========================================
 -- 第二部分：信息工具函数
--- ==========================================
 
 -- ── 检测默认战斗记录标签页 ──────────────────────
 local function CL_IsCombatLogFrame(chatWindow)
@@ -159,7 +151,7 @@ local function CL_ResolveBNDisplayName(bnID)
     if ok1 and bninfo and bninfo.battleTag then
         return bninfo.battleTag:match("^(.-)#") or bninfo.battleTag
     end
-    return nil  
+    return nil
 end
 
 -- ── 写入战网昵称缓存 ─────────────────────────────
@@ -184,15 +176,15 @@ end
 
 -- 允许保存的超链接类型
 local CL_AllowedLogHLinks = {
-    item = true, spell = true, quest = true, achievement = true, currency = true, 
-    enchant = true, 
-    unit = true, journal = true, 
-    transmogappearance = true, transmogillusion = true, 
-    talent = true, pvptal = true, talentbuild = true, 
-    mount = true, mountequipment = true, battlepet = true, 
-    keystone = true, instancelock = true, dungeonscore = true, pvprating = true, 
+    item = true, spell = true, quest = true, achievement = true, currency = true,
+    enchant = true,
+    unit = true, journal = true,
+    transmogappearance = true, transmogillusion = true,
+    talent = true, pvptal = true, talentbuild = true,
+    mount = true, mountequipment = true, battlepet = true,
+    keystone = true, instancelock = true, dungeonscore = true, pvprating = true,
     garrmission = true, garrfollower = true, garrfollowerability = true,
-    worldmap = true, 
+    worldmap = true,
     perksactivity = true, initiativetask = true,
     housingdecor = true, warbandscene = true,
 }
@@ -406,11 +398,7 @@ local function CL_ScheduleLogRefresh(tabName)
     end)
 end
 
-
-
--- ==========================================
 -- 第三部分：正常消息处理
--- ==========================================
 
 -- ── 剥离消息开头的时间戳 ─────────────────────
 local function CL_StripTimestamp(text)
@@ -650,9 +638,7 @@ for i = 1, NUM_CHAT_WINDOWS do
     end
 end
 
--- ==========================================
 -- 第四部分：延迟消息获取
--- ==========================================
 
 local CL_deferQueue, CL_deferHead, CL_deferTail = {}, 1, 0   -- 待处理的延迟消息队列
 local CL_deferPollActive = false
@@ -781,7 +767,7 @@ end
 -- ── 按名字反查队伍成员职业 ───────────────────────────
 local function CL_GetClassFileByName(name)
     if not name or name == "" then return nil end
-    local shortName = CL_SafeAmbiguate(name)   
+    local shortName = CL_SafeAmbiguate(name)
     if UnitName("player") == shortName then
         local _, classFile = UnitClass("player")
         return classFile
@@ -1073,11 +1059,8 @@ CL_deferFrame:SetScript("OnEvent", function(self, event, ...)
 end)
 end
 
-
-
--- ==========================================
 -- 第五部分：面板通用函数
--- ==========================================
+
 local CL_InsertIntoMemo
 
 -- ── 保存数值四舍五入 ─────────────────────────────
@@ -1227,7 +1210,6 @@ local function CL_FormatLogLineForDisplay(msgData, overrideText, isSearch, times
     return string.format("%s|cff%02x%02x%02x%s|r", timePrefix, rr, gg, bb, text)
 end
 
-
 -- ── 超链接互动 ───────────────────────────────
 -- 记录鼠标按下位置，用于区分点击链接和拖拽选中文本
 local function CL_RecordHLinkMouseDown(self)
@@ -1328,11 +1310,7 @@ local function CL_EnableSafeHLinks(editBox)
     editBox:SetScript("OnHyperlinkLeave", CL_HideHLinkTooltip)
 end
 
-
-
--- ==========================================
 -- 第六部分：聊天日志面板
--- ==========================================
 
 local function CL_EnsureMainFrame()
 
@@ -1454,7 +1432,6 @@ local function CL_EnsureMainFrame()
         SaveMainFrameLayout()
     end)
 
-
     -- ── 右下角拖拽缩放按钮 ──────────────────────────────────
     local resizeBtn = CL_CreateResizeButton(MainFrame, 16, -4, 4)
     CL_AttachResizeBehavior(resizeBtn, MainFrame, 670, 240, {       --主面板最小尺寸
@@ -1483,7 +1460,6 @@ local function CL_EnsureMainFrame()
             end
         end,
     })
-
 
     -- ── 标题：当前标签页名称（由 RenderLog 动态更新）─────────────────────────
     local titleText = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
@@ -1613,7 +1589,6 @@ local function CL_EnsureMainFrame()
         charMenu:SetPoint("TOPLEFT", btnSwitchChar, "BOTTOMLEFT", 0, -2)
         charMenu:Show()
     end)
-
 
     -- ── 标签页切换按钮（< / >）──────────────────────────────────────────────
     local function SwitchTab(dir)
@@ -1926,7 +1901,7 @@ local function CL_EnsureMainFrame()
                 local sc, al = ag:CreateAnimation("Scale"), ag:CreateAnimation("Alpha")
                 sc:SetScale(2, 2) sc:SetDuration(0.2) sc:SetSmoothing("OUT")
                 al:SetFromAlpha(1) al:SetToAlpha(0) al:SetDuration(0.17) al:SetSmoothing("IN")
-                ag:SetScript("OnFinished", function() fx:Hide() end) 
+                ag:SetScript("OnFinished", function() fx:Hide() end)
                 ag:Play()
             end
             return
@@ -1956,7 +1931,6 @@ local function CL_EnsureMainFrame()
             end
         end
     end)
-
 
     -- ── 底部控制区：日志视图按钮 ─────────────────────────────────────────────────────────
     local btnOlder = CreateFrame("Button", nil, MainFrame)
@@ -2236,11 +2210,8 @@ local function CL_EnsureMainFrame()
     end)
 end
 
-
-
--- ==========================================
 -- 第七部分：备忘笔记面板
--- ==========================================
+
 local BDCL_MemoPopup = _G.BDCL_MemoPopup
 local CL_MEMO_MAX_LETTERS = 18000
 local CL_MEMO_WARN_LETTERS = 16000
@@ -2507,7 +2478,6 @@ local function CL_EnsureMemoPopup()
         CL_OpenAllowedHLink(link, text, button)
     end)
 
-
     editBox:SetScript("OnEnterPressed", function(self) self:Insert("\n") end)
     editBox:SetScript("OnEscapePressed", function(self)
         if self:HasFocus() then self:ClearFocus() end
@@ -2629,18 +2599,16 @@ CL_InsertIntoMemo = function(line)
     end)
 end
 
--- ==========================================
 -- 第八部分：入口按钮
--- ==========================================
 
 _G.LNuiChat_ToggleHistory = CL_EnsureMainFrame
 
-_G.ChatCopy = { 
-    CopyFromFrame = function() 
-        if _G.LNuiChat_ToggleHistory then 
-            _G.LNuiChat_ToggleHistory() 
-        end 
-    end 
+_G.ChatCopy = {
+    CopyFromFrame = function()
+        if _G.LNuiChat_ToggleHistory then
+            _G.LNuiChat_ToggleHistory()
+        end
+    end
 }
 
 -- 备忘录切换接口，供 ChannelBar 右键调用

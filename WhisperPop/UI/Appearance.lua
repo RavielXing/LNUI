@@ -1,18 +1,13 @@
-------------------------------------------------------------
--- Appearance.lua
--- UI style (classic / borderless) and backdrop colors.
-------------------------------------------------------------
 
 local type = type
 local tonumber = tonumber
 
 local addon = WhisperPop
 
--- Reset defaults (also used when SavedVars lack appearance* tables): hex RGB + alpha as opaque fraction.
 addon.APPEARANCE_COLOR_DEFAULTS = {
-	appearanceMain = { 0, 0, 0, 61 / 100 }, -- #000000, 61% opaque
-	appearancePreview = { 0, 0, 0, 61 / 100 }, -- #000000, 61% opaque
-	appearanceBorder = { 252 / 255, 252 / 255, 255 / 255, 55 / 100 }, -- #FCFCFF, 55% opaque
+	appearanceMain = { 0, 0, 0, 61 / 100 },
+	appearancePreview = { 0, 0, 0, 61 / 100 },
+	appearanceBorder = { 252 / 255, 252 / 255, 255 / 255, 55 / 100 },
 }
 
 local function copyAppearanceDefault(key)
@@ -25,8 +20,6 @@ end
 
 local DEFAULT_RGBA = { 1, 1, 1, 1 }
 
--- Classic: border only. Interior fill is a flat ColorTexture (wpAppearanceFill) so RGB matches
--- the color picker; dialog bg blp tiles are dark and multiply vertex color, so tint looked "broken".
 local backdropClassicEdge = {
 	edgeFile = addon.BORDER,
 	edgeSize = 16,
@@ -34,8 +27,6 @@ local backdropClassicEdge = {
 	insets = { left = 5, right = 5, top = 5, bottom = 5 },
 }
 
--- NineSlice border inner edge vs. our flat fill rarely matches the backdrop inset pixel-perfect;
--- a 1px outward nudge removes the hairline seam (classic UI only).
 local CLASSIC_FILL_INSET = 4
 
 local function clamp01(x)
@@ -81,7 +72,7 @@ function addon:IsUIStyleBorderless()
 	if s == self.UI_STYLE_BORDERLESS then
 		return true
 	end
-	--- numeric legacy
+
 	if s == 2 or s == "2" then
 		return true
 	end
@@ -187,9 +178,6 @@ function addon:ResetAppearanceColors()
 	self:ApplyAppearance()
 end
 
--- Retail ColorPickerFrame calls swatchFunc/opacityFunc from SimpleColorSelect's OnColorSelect.
--- In some builds, GetColorRGB() is not reliable inside those callbacks; OnColorSelect always
--- receives correct r,g,b — capture them here (one-time script wrap, no per-frame cost).
 local function whisperPopEnsureColorPickerRGBHook()
 	local cp = ColorPickerFrame
 	if not cp or not cp.Content or not cp.Content.ColorPicker then
@@ -308,7 +296,6 @@ function addon:ShowAppearanceColorPicker(dbKey)
 	ShowUIPanel(cp)
 end
 
--- Only the main list frame: message preview shows/hides often; re-applying there would spam OnAppearanceChanged.
 local function WhisperPop_HookAppearanceOnShow()
 	local fr = addon.frame
 	if not fr or fr.wpAppearanceOnShowHook then

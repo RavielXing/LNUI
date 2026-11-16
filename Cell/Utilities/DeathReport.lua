@@ -33,11 +33,12 @@ end
 
 local frame = CreateFrame("Frame")
 
-local reportedDead = {} 
+local reportedDead = {}
 
 local function OnUnitHealth(unit)
     if not unit then return end
     local guid = UnitGUID(unit)
+
     if F.IsSecretValue and F.IsSecretValue(guid) then return end
     if UnitIsDeadOrGhost(unit) and not UnitIsFeignDeath(unit) then
         if guid and not reportedDead[guid] then
@@ -47,6 +48,7 @@ local function OnUnitHealth(unit)
             Send(name)
         end
     else
+
         if guid then
             reportedDead[guid] = nil
         end
@@ -83,7 +85,7 @@ function frame:PLAYER_ENTERING_WORLD()
         else
             frame:UnregisterEvent("ENCOUNTER_START")
         end
-    elseif inInstance then 
+    elseif inInstance then
         inInstance = false
         frame:UnregisterEvent("ENCOUNTER_START")
     end
@@ -114,18 +116,18 @@ function frame:ENCOUNTER_START()
     count = 0
 end
 
-
 local enabled
 local function UpdateTools(which)
     if not which or which == "deathReport" then
         if CellDB["tools"]["deathReport"][1] then
             frame:RegisterEvent("PLAYER_ENTERING_WORLD")
             frame:RegisterEvent("GROUP_ROSTER_UPDATE")
+
             frame:RegisterEvent("UNIT_HEALTH")
 
             limit = CellDB["tools"]["deathReport"][2]
             count = 0
-            if not enabled and which == "deathReport" then 
+            if not enabled and which == "deathReport" then
                 frame:PLAYER_ENTERING_WORLD()
             end
             enabled = true

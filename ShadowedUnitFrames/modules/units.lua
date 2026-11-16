@@ -215,7 +215,7 @@ local function SetBlockColor(self, bar, key, r, g, b)
 	local alpha = ShadowUF.db.profile.bars.alpha
 	local bgAlpha = ShadowUF.db.profile.bars.backgroundAlpha
 	local tex = bar.GetStatusBarTexture and bar:GetStatusBarTexture() or nil
-	
+
 	bar:SetStatusBarColor(1, 1, 1, 1)
 
 	if( not unitCfg.invert ) then
@@ -464,7 +464,6 @@ function Units:CheckUnitStatus(frame)
 		end
 	end
 end
-
 
 function Units:CheckPetUnitUpdated(frame, event, unit)
 	if( unit == frame.unitRealOwner and UnitExists(frame.unitSUF) ) then
@@ -1341,7 +1340,6 @@ function Units:LoadZoneHeader(type)
 		self:Show()
 	]])
 
-
 	self:SetHeaderAttributes(headerFrame, type)
 	ShadowUF.Layout:AnchorFrame(UIParent, headerFrame, ShadowUF.db.profile.positions[type])
 
@@ -1716,7 +1714,7 @@ centralFrame:SetScript("OnEvent", function(self, event, unit, ...)
 	elseif( event == "PLAYER_LOGIN" ) then
 		self:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player", nil)
 		self:RegisterEvent("TRAIT_CONFIG_UPDATED")
-		
+
 		self:RegisterEvent("PLAYER_TARGET_CHANGED")
 		self:RegisterEvent("PLAYER_FOCUS_CHANGED")
 
@@ -1726,7 +1724,7 @@ centralFrame:SetScript("OnEvent", function(self, event, unit, ...)
 				frame:FullUpdate()
 			end
 		end
-		
+
 	elseif( event == "PLAYER_FOCUS_CHANGED" ) then
 		for frame in pairs(ShadowUF.Units.frameList) do
 			if( frame.unitSUF == "focus" and frame:IsVisible() ) then

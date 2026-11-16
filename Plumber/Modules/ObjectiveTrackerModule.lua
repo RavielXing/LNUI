@@ -1,16 +1,8 @@
--- Unused
 
 local _, addon = ...
 
 do
-	--[[
-	C_Timer.After(2, function()
-		PlumberObjectiveTracker.uiOrder = 128;
-		PlumberObjectiveTracker.ignoreInLayout = true;
-		ObjectiveTrackerManager:SetModuleContainer(PlumberObjectiveTracker, ObjectiveTrackerFrame);
-		--ObjectiveTrackerFrame:RemoveModule(PlumberObjectiveTracker);
-	end);
-	--]]
+
 	local UIParent = UIParent;
 	local f = CreateFrame("Frame", nil, UIParent, "ObjectiveTrackerModuleHeaderTemplate");
 	f:Hide();
@@ -77,5 +69,4 @@ do
 		end);
 	end
 
-	--/dump ObjectiveTrackerFrame.isCollapsed
 end

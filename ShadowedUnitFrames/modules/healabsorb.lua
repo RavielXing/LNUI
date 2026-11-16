@@ -19,7 +19,6 @@ function HealAbsorb:OnEnable(frame)
 	frame:RegisterUpdateFunc(self, "UpdateFrame")
 end
 
-
 function HealAbsorb:UpdateFrame(frame, event)
 	if( not frame.visibility[self.frameKey] or not frame.visibility.healthBar ) then return end
 

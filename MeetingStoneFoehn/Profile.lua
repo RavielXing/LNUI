@@ -380,7 +380,6 @@ function Profile:SaveGlobalOption(key, value)
         ['classIcoMsOnly']   = true,
         ['showWindClassIco'] = true,
         ['globalPanelPos']    = true,
-        ['enableNativeUI']    = true
     }
 
     self.gdb.global[key] = value

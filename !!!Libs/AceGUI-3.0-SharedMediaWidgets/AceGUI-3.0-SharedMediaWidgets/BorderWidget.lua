@@ -96,7 +96,6 @@ do
 		self.list = list or Media:HashTable("border")
 	end
 
-
 	local function SetText(self, text)
 		self.frame.text:SetText(text or "")
 		local border = self.list[text] ~= text and self.list[text] or Media:Fetch('border',text)

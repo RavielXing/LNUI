@@ -36,7 +36,7 @@ function AuctionatorRetailImportMoneyInputFrame_GetCopper(moneyFrame)
 	local copper = moneyFrame.copper:GetText();
 	local silver = moneyFrame.silver:GetText();
 	local gold = moneyFrame.gold:GetText();
-	
+
 	if ( copper ~= "" ) then
 		totalCopper = totalCopper + copper;
 	end
@@ -118,7 +118,7 @@ function AuctionatorRetailImportMoneyInputFrame_OnTextChanged(self)
 			self.texture:SetAlpha(1);
 			self.label:SetAlpha(1);
 		end
-	end	
+	end
 	if ( moneyFrame.onValueChangedFunc ) then
 		moneyFrame.onValueChangedFunc();
 	end
@@ -144,14 +144,14 @@ function AuctionatorRetailImportMoneyInputFrame_SetCompact(frame, width, expandO
 
 	local frameName = frame:GetName();
 	local coinFrame;
-	-- silver
+
 	coinFrame = CreateFrame("Frame", frameName.."FixedSilver", frame, "FixedCoinFrameTemplate");
 	coinFrame:SetPoint("LEFT", goldFrame, "RIGHT", 2, 0);
 	coinFrame.texture:SetTexture("Interface\\MoneyFrame\\UI-MoneyIcons");
 	coinFrame.texture:SetTexCoord(0.25, 0.5, 0, 1);
 	coinFrame.label:SetText(SILVER_AMOUNT_SYMBOL);
 	frame.fixedSilver = coinFrame;
-	-- copper
+
 	coinFrame = CreateFrame("Frame", frameName.."FixedCopper", frame, "FixedCoinFrameTemplate");
 	coinFrame:SetPoint("LEFT", frame.fixedSilver, "RIGHT", 2, 0);
 	coinFrame.texture:SetTexture("Interface\\MoneyFrame\\UI-MoneyIcons");
@@ -160,7 +160,6 @@ function AuctionatorRetailImportMoneyInputFrame_SetCompact(frame, width, expandO
 	frame.fixedCopper = coinFrame;
 end
 
--- Used to set the frames before the moneyframe when tabbing through
 function AuctionatorRetailImportMoneyInputFrame_SetPreviousFocus(moneyFrame, focus)
 	moneyFrame.previousFocus = focus;
 end
@@ -199,7 +198,7 @@ function AuctionatorRetailImportMoneyInputFrame_OnShow(moneyFrame)
 			moneyFrame.fixedCopper.texture:Show();
 			moneyFrame.fixedSilver.label:Hide();
 			moneyFrame.fixedCopper.label:Hide();
-		end		
+		end
 	end
 	if ( moneyFrame.goldOnly ) then
 		moneyFrame.copper.texture:Hide();
@@ -244,7 +243,7 @@ AuctionatorRetailImportLargeMoneyInputBoxMixin = {};
 
 function AuctionatorRetailImportLargeMoneyInputBoxMixin:OnLoad()
 	self:SetFontObject("ChatFontNormal");
-	
+
 	if self.iconAtlas then
 		self.Icon:SetAtlas(self.iconAtlas);
 	end
@@ -273,7 +272,7 @@ function AuctionatorRetailImportLargeMoneyInputFrameMixin:OnLoad()
 		self.CopperBox:Hide();
 		self.SilverBox:ClearAllPoints();
 		self.SilverBox:SetPoint("RIGHT", self.CopperBox, "RIGHT");
-	
+
 		self.GoldBox.nextEditBox = self.SilverBox;
 		self.SilverBox.previousEditBox = self.GoldBox;
 		self.SilverBox.nextEditBox = self.nextEditBox;
@@ -281,7 +280,7 @@ function AuctionatorRetailImportLargeMoneyInputFrameMixin:OnLoad()
 		self.GoldBox.nextEditBox = self.SilverBox;
 		self.SilverBox.previousEditBox = self.GoldBox;
 		self.SilverBox.nextEditBox = self.CopperBox;
-    ---XXX: Bugfix, had Gold instead of Silver in the following line
+
 		self.CopperBox.previousEditBox = self.SilverBox;
 		self.CopperBox.nextEditBox = self.nextEditBox;
 	end

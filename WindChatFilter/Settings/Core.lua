@@ -38,7 +38,7 @@ function W:BuildDatabase()
 	self.db = self.Database.profile
 	self.global = self.Database.global
 
-	if self.global.guidCache then 
+	if self.global.guidCache then
 		self.global.guidCache = nil
 	end
 end

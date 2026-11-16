@@ -76,7 +76,6 @@ function AceTimer:ScheduleRepeatingTimer(func, delay, ...)
 	return new(self, true, func, delay, ...)
 end
 
-
 function AceTimer:CancelTimer(id)
 	local timer = activeTimers[id]
 
@@ -96,7 +95,6 @@ function AceTimer:CancelAllTimers()
 		end
 	end
 end
-
 
 function AceTimer:TimeLeft(id)
 	local timer = activeTimers[id]

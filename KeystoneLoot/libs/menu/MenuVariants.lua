@@ -1,5 +1,4 @@
 
-
 KSLMenuVariants = {};
 
 KSLMenuVariants.GearButtonTexture = [[Interface\WorldMap\GEAR_64GREY]];

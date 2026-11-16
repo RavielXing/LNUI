@@ -123,12 +123,14 @@ pool = CreateObjectPool(creationFunc, resetterFunc)
 local function Display(b)
     local f = pool:Acquire()
     f:SetParent(b.widgets.indicatorFrame)
+
     f:SetPoint("CENTER", b, "BOTTOMLEFT")
 
     local size = max(min(b:GetHeight(), b:GetWidth()), 64)
     f:SetSize(size, size)
 
     f:Display(ceil(b:GetWidth()/2), ceil(b:GetHeight()/2))
+
 end
 
 local mvpPool = CreateObjectPool(function(pool)
@@ -256,7 +258,6 @@ local function Check()
     pool:ReleaseAll()
     mvpPool:ReleaseAll()
     goatPool:ReleaseAll()
-
 
     if IsInGroup() then
         for unit in F.IterateGroupMembers() do

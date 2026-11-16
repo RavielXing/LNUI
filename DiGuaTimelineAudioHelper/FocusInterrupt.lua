@@ -2,15 +2,15 @@ local addonName, addonTable = ...
 local frame = CreateFrame("Frame")
 
 local lastPlayTime, PLAY_DEBOUNCE = 0, 0.8
-local BAR_HEIGHT = 40 
-local BAR_WIDTH = 240 
-local BAR_FONT_SIZE = 20 
+local BAR_HEIGHT = 40
+local BAR_WIDTH = 240
+local BAR_FONT_SIZE = 20
 
 local castTimeFormatter = C_StringUtil and C_StringUtil.CreateNumericRuleFormatter and C_StringUtil.CreateNumericRuleFormatter()
 if castTimeFormatter then
     castTimeFormatter:SetBreakpoints({
-        { threshold = 0, step = 0.1, format = "%.1f" }, 
-        { threshold = 1, step = 1, format = "%d" },     
+        { threshold = 0, step = 0.1, format = "%.1f" },
+        { threshold = 1, step = 1, format = "%d" },
     })
 end
 
@@ -26,7 +26,7 @@ CastBar:SetBackdropColor(0, 0, 0, 0.7)
 CastBar:SetBackdropBorderColor(0.3, 0.3, 0.3, 0.9)
 
 local barFill = CreateFrame("StatusBar", nil, CastBar)
-barFill:SetPoint("LEFT", CastBar, "LEFT", 4 + (BAR_HEIGHT - 5) + 1, 0) 
+barFill:SetPoint("LEFT", CastBar, "LEFT", 4 + (BAR_HEIGHT - 5) + 1, 0)
 barFill:SetPoint("RIGHT", CastBar, "RIGHT", 0, 0)
 barFill:SetPoint("TOP", CastBar, "TOP", 0, -1)
 barFill:SetPoint("BOTTOM", CastBar, "BOTTOM", 0, 1)
@@ -35,13 +35,13 @@ barFill:GetStatusBarTexture():SetDrawLayer("BACKGROUND")
 barFill:SetStatusBarColor(0.35, 1, 0.35, 0.9)
 
 local barName = barFill:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-barName:SetFont(STANDARD_TEXT_FONT, BAR_FONT_SIZE, "OUTLINE") 
+barName:SetFont(STANDARD_TEXT_FONT, BAR_FONT_SIZE, "OUTLINE")
 barName:SetPoint("LEFT", CastBar, "LEFT", 42, 0)
 barName:SetJustifyH("LEFT")
 barName:SetTextColor(1, 1, 1, 1)
 
 local barTime = barFill:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-barTime:SetFont(STANDARD_TEXT_FONT, BAR_FONT_SIZE, "OUTLINE") 
+barTime:SetFont(STANDARD_TEXT_FONT, BAR_FONT_SIZE, "OUTLINE")
 barTime:SetPoint("RIGHT", CastBar, "RIGHT", -8, 0)
 barTime:SetJustifyH("RIGHT")
 barTime:SetTextColor(1, 1, 1, 1)
@@ -98,18 +98,18 @@ local function UpdateFocusCastBar()
         EndFocusCastDisplay()
         return
     end
-    barName:SetText(name or "") 
+    barName:SetText(name or "")
     if texture then barIcon:SetTexture(texture) end
     if barFill.SetTimerDuration then
-        barFill:SetTimerDuration(duration) 
+        barFill:SetTimerDuration(duration)
     else
         barFill:SetMinMaxValues(0, duration:GetTotalDuration())
         barFill:SetValue(duration:GetElapsedDuration())
     end
     if castTimeFormatter and duration.FormatRemainingDuration then
-        barTime:SetText(duration:FormatRemainingDuration(castTimeFormatter)) 
+        barTime:SetText(duration:FormatRemainingDuration(castTimeFormatter))
     else
-        barTime:SetText(duration:GetRemainingDuration()) 
+        barTime:SetText(duration:GetRemainingDuration())
     end
     barFill:SetStatusBarColor(0.35, 1, 0.35, 0.9)
 end
@@ -237,7 +237,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and UnitSpellTargetName("focus")
     then PlayFocusInterruptSound() return end
 
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2923
         and UnitLevel("focus") == UnitLevel("player")
@@ -247,7 +246,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and not UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
 
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2923
@@ -324,19 +322,17 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and C_ChallengeMode.GetActiveKeystoneInfo() >= 12
     then PlayFocusInterruptSound() return end
 
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
-        and select(8, GetInstanceInfo()) == 2825 
-        and IsIndoors() == false 
+        and select(8, GetInstanceInfo()) == 2825
+        and IsIndoors() == false
         and UnitLevel("focus") == UnitLevel("player")
         and UnitPowerType("focus") == 0
-        and UnitClassification("focus") == "elite" 
-        and not select(2, UnitCreatureFamily("focus")) 
-        and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == false 
-        and not UnitSpellTargetName("focus") 
+        and UnitClassification("focus") == "elite"
+        and not select(2, UnitCreatureFamily("focus"))
+        and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == false
+        and not UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
 
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2825
@@ -353,17 +349,17 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
     then PlayFocusInterruptSound() return end
 
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
-        and select(8, GetInstanceInfo()) == 2825 
-        and (C_Map.GetBestMapForUnit("player") or 0) == 2513 
-        and IsIndoors() == false 
+        and select(8, GetInstanceInfo()) == 2825
+        and (C_Map.GetBestMapForUnit("player") or 0) == 2513
+        and IsIndoors() == false
         and UnitLevel("focus") == UnitLevel("player")
         and UnitPowerType("focus") == 0
-        and UnitClassification("focus") == "elite" 
-        and not select(2, UnitCreatureFamily("focus")) 
-        and (C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false) == true 
-        and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == true 
-        and (C_ScenarioInfo.GetCriteriaInfo(3) and C_ScenarioInfo.GetCriteriaInfo(3).completed or false) == false 
-        and UnitSpellTargetName("focus") 
+        and UnitClassification("focus") == "elite"
+        and not select(2, UnitCreatureFamily("focus"))
+        and (C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false) == true
+        and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == true
+        and (C_ScenarioInfo.GetCriteriaInfo(3) and C_ScenarioInfo.GetCriteriaInfo(3).completed or false) == false
+        and UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
 

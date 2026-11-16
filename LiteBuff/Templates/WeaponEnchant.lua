@@ -16,7 +16,6 @@ local templates = addon.templates
 
 local VALID_SLOTS = { [16] = 2, [17] = 5, [18] = 8 }
 
-
 local function DisableEventFrame(frame)
 	if frame then
 		frame:UnregisterAllEvents()

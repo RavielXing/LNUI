@@ -12,9 +12,7 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 241, settings = true})
-
 
 map.nodes[53230777] = Rare({
     id = 50089,
@@ -38,74 +36,73 @@ map.nodes[53230777] = Rare({
         Transmog({item = 67150, slot = L['mail']})
     },
     pois = {Path({53230777, 52610873})}
-}) 
+})
 
 map.nodes[57933373] = Rare({
     id = 50085,
     rewards = {Transmog({item = 67244, slot = L['cloth']})}
-}) 
+})
 
 map.nodes[50798236] = Rare({
     id = 50086,
     note = L['in_cave'],
     rewards = {Transmog({item = 67245, slot = L['leather']})},
     pois = {POI({55508360})}
-}) 
+})
 
 local DragonmawDuty = Class('DragonmawDuty', Rare, {faction = 'Horde'})
 
 map.nodes[45803310] = DragonmawDuty({
     id = 46885,
     rewards = {Achievement({id = 5482, criteria = 15952})}
-}) 
+})
 
 map.nodes[45204315] = DragonmawDuty({
     id = 46376,
     rewards = {Achievement({id = 5482, criteria = 15954})}
-}) 
+})
 
 map.nodes[45903147] = DragonmawDuty({
     id = 47115,
     rewards = {Achievement({id = 5482, criteria = 15950})}
-}) 
+})
 
 map.nodes[46493720] = DragonmawDuty({
     id = 46378,
     rewards = {Achievement({id = 5482, criteria = 15953})}
-}) 
+})
 
 map.nodes[51902780] = DragonmawDuty({
     id = 46377,
     rewards = {Achievement({id = 5482, criteria = 15955})}
-}) 
+})
 
 map.nodes[52502810] = DragonmawDuty({
     id = 47171,
     rewards = {Achievement({id = 5482, criteria = 15951})}
-}) 
+})
 
 local WildhammerDuty = Class('WildhammerDuty', Rare, {faction = 'Alliance'})
 
 map.nodes[49073720] = WildhammerDuty({
     id = 46493,
     rewards = {Achievement({id = 5481, criteria = 15948})}
-}) 
+})
 
 map.nodes[45903148] = WildhammerDuty({
     id = 47115,
     rewards = {Achievement({id = 5481, criteria = 15950})}
-}) 
+})
 
 map.nodes[51203380] = WildhammerDuty({
     id = 46756,
     rewards = {Achievement({id = 5481, criteria = 15949})}
-}) 
+})
 
 map.nodes[52502811] = WildhammerDuty({
     id = 47171,
     rewards = {Achievement({id = 5481, criteria = 15951})}
-}) 
-
+})
 
 map.nodes[58802920] = Safari.Cockroach({
     pois = {
@@ -124,7 +121,7 @@ map.nodes[58802920] = Safari.Cockroach({
             64807740, 66408320
         })
     }
-}) 
+})
 
 map.nodes[68406980] = Safari.GrizzlySquirrel({
     pois = {
@@ -141,7 +138,7 @@ map.nodes[68406980] = Safari.GrizzlySquirrel({
             72806840, 73006860, 74406580, 74406940, 74406960
         })
     }
-}) 
+})
 
 map.nodes[20601460] = Safari.HighlandsMouse({
     pois = {
@@ -150,7 +147,7 @@ map.nodes[20601460] = Safari.HighlandsMouse({
             44804060, 45203780, 45204320, 46203380, 49403700, 50803240, 73605120
         })
     }
-}) 
+})
 
 map.nodes[69606860] = Safari.HighlandsSkunk({
     pois = {
@@ -168,7 +165,7 @@ map.nodes[69606860] = Safari.HighlandsSkunk({
             72207260, 72806840, 72806860, 74406580, 74406940, 74406960
         })
     }
-}) 
+})
 
 map.nodes[30202840] = Safari.HighlandsTurkey({
     pois = {
@@ -186,7 +183,7 @@ map.nodes[30202840] = Safari.HighlandsTurkey({
             53003460, 53403200, 53603120, 54202880, 54802660
         })
     }
-}) 
+})
 
 map.nodes[22601480] = Safari.HugeToad({
     pois = {
@@ -196,7 +193,7 @@ map.nodes[22601480] = Safari.HugeToad({
             57401280, 57601260
         })
     }
-}) 
+})
 
 map.nodes[53606160] = Safari.Rattlesnake({
     pois = {
@@ -241,7 +238,7 @@ map.nodes[53606160] = Safari.Rattlesnake({
             70404640, 70404660
         })
     }
-}) 
+})
 
 map.nodes[47602120] = Safari.Scorpid({
     pois = {
@@ -257,7 +254,7 @@ map.nodes[47602120] = Safari.Scorpid({
             62003860, 62803220, 63204160, 63604040, 66204940, 68604460
         })
     }
-}) 
+})
 
 map.nodes[73404440] = Safari.ShoreCrab({
     pois = {
@@ -268,7 +265,7 @@ map.nodes[73404440] = Safari.ShoreCrab({
             77007040, 77606180
         })
     }
-}) 
+})
 
 map.nodes[57805260] = Safari.TwilightFiendling({
     pois = {
@@ -287,7 +284,7 @@ map.nodes[57805260] = Safari.TwilightFiendling({
             62605340, 62605360, 63205140, 63205160
         })
     }
-}) 
+})
 
 map.nodes[59803420] = Safari.TwilightSpider({
     pois = {
@@ -316,7 +313,7 @@ map.nodes[59803420] = Safari.TwilightSpider({
             66807880, 69607300, 69807440, 69807460, 70607480
         })
     }
-}) 
+})
 
 map.nodes[20401960] = Safari.WaterSnake({
     pois = {
@@ -325,7 +322,7 @@ map.nodes[20401960] = Safari.WaterSnake({
             23401820, 23601800, 56201140, 57001080
         })
     }
-}) 
+})
 
 map.nodes[55801400] = Safari.WildhammerGryphonHatchling({
     faction = 'Alliance',
@@ -335,7 +332,7 @@ map.nodes[55801400] = Safari.WildhammerGryphonHatchling({
             56601540, 56601560
         })
     }
-}) 
+})
 
 map.nodes[53407160] = Safari.YellowBelliedMarmot({
     pois = {
@@ -369,13 +366,13 @@ map.nodes[53407160] = Safari.YellowBelliedMarmot({
             72807020, 73607200, 73806720, 73806880, 74006400, 74806540, 75206800
         })
     }
-}) 
+})
 
 map.nodes[50745830] = ns.node.Collectible({
     id = 46935,
     icon = 132334,
     rewards = {
-        Achievement({id = 4958, criteria = 3}), 
-        Achievement({id = 4960}) 
+        Achievement({id = 4958, criteria = 3}),
+        Achievement({id = 4960})
     }
-}) 
+})

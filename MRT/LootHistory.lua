@@ -11,9 +11,9 @@ local module = ExRT:New("LootHistory",ExRT.L.LootHistory)
 local ELib,L = ExRT.lib,ExRT.L
 
 module.db.allowedDiff = {
-	[14] = true,	
-	[15] = true,	
-	[16] = true,	
+	[14] = true,
+	[15] = true,
+	[16] = true,
 	[23] = true,
 	[8] = true,
 	[233] = true,
@@ -27,7 +27,7 @@ function module.main:ADDON_LOADED()
 	VMRT.LootHistory.list = VMRT.LootHistory.list or {}
 	VMRT.LootHistory.bossNames = VMRT.LootHistory.bossNames or {}
 	VMRT.LootHistory.instanceNames = VMRT.LootHistory.instanceNames or {}
-	
+
 	if not VMRT.LootHistory.disable then
 		module:Enable()
 	end
@@ -112,9 +112,9 @@ function module.main:LOOT_HISTORY_FULL_UPDATE()
 			end
 			if not currTime then
 				currTime = time()
-			
+
 				itemLinkShort = itemLink:match("(item:.-)|h")
-			
+
 				local _, _, itemRarity = GetItemInfo(itemLink)
 				if itemRarity and itemRarity < (ExRT.isFE and 3 or 4) then
 					currTime = nil
@@ -160,7 +160,6 @@ function module.main:LOOT_HISTORY_UPDATE_ENCOUNTER(encounterID)
 	for _, dropInfo in ipairs(drops) do
 		local lootListID = dropInfo.lootListID
 
-
 		local itemLink = dropInfo and dropInfo.itemHyperlink
 		if itemLink then
 			local rollID = (encounterID or "").."-"..(difficulty or 0).."-"..(lootListID or "0")
@@ -197,9 +196,9 @@ function module.main:LOOT_HISTORY_UPDATE_ENCOUNTER(encounterID)
 			end
 			if not currTime then
 				currTime = time()
-			
+
 				itemLinkShort = itemLink:match("(item:.-)|h")
-			
+
 				local _, _, itemRarity = GetItemInfo(itemLink)
 				if itemRarity and itemRarity < (ExRT.isFE and 3 or 4) then
 					currTime = nil
@@ -342,7 +341,6 @@ function module.options:Load()
 		end
 	end
 
-
 	local RollTypeToText = ExRT.isClassic and {
 		["0"] = "|r [pass]",
 		["1"] = "|r [need]",
@@ -366,7 +364,7 @@ function module.options:Load()
 
 			encounterID = tonumber(encounterID)
 			local encounterName =  VMRT.LootHistory.bossNames[encounterID] or L.bossName[encounterID]
-			if encounterID == 0 then 
+			if encounterID == 0 then
 				encounterName = ""
 			end
 
@@ -384,7 +382,7 @@ function module.options:Load()
 					local toAddNow = false
 
 					local searchText = module.options.search[i]
-	
+
 					if instanceName:lower():find(searchText) then
 						toAddNow = true
 					elseif dateRec:gsub(" .-$",""):find(searchText) then
@@ -400,7 +398,7 @@ function module.options:Load()
 					elseif (searchText == "pass" and rollType == "0") or (searchText == "need" and rollType == "1") or (searchText == "greed" and rollType == "2") then
 						toAddNow = true
 					else
-						local itemName = GetItemInfo(itemLink) 
+						local itemName = GetItemInfo(itemLink)
 						if itemName and itemName:lower():find(searchText) then
 							toAddNow = true
 						end
@@ -411,7 +409,7 @@ function module.options:Load()
 						break
 					end
 				end
-				
+
 			end
 
 			if toAdd then
@@ -420,9 +418,8 @@ function module.options:Load()
 		end
 
 		module.options.list.L = result
-		module.options.list:Update()		
+		module.options.list:Update()
 	end
-
 
 	self.searchEditBox = ELib:Edit(self):Point("BOTTOM",self.decorationLine,"TOP",0,5):Point("LEFT",self,10,0):Size(250,18):AddSearchIcon():OnChange(function (self,isUser)
 		if not isUser then
@@ -450,10 +447,10 @@ function module.options:Load()
 		self.scheduledUpdate = C_Timer.NewTimer(.3,function()
 			self.scheduledUpdate = nil
 			module.options:UpdatePage()
-		end)	
+		end)
 	end):Tooltip(SEARCH)
 
-	self.clearButton = ELib:Button(self,L.MarksClear):Size(100,20):Point("BOTTOM",self.decorationLine,"TOP",0,5):Point("RIGHT",self,-10,0):Tooltip(L.EncounterClear):OnClick(function() 
+	self.clearButton = ELib:Button(self,L.MarksClear):Size(100,20):Point("BOTTOM",self.decorationLine,"TOP",0,5):Point("RIGHT",self,-10,0):Tooltip(L.EncounterClear):OnClick(function()
 		StaticPopupDialogs["EXRT_LOOTHISTORY_CLEAR"] = {
 			text = L.EncounterClearPopUp,
 			button1 = L.YesText,
@@ -470,9 +467,9 @@ function module.options:Load()
 			preferredIndex = 3,
 		}
 		StaticPopup_Show("EXRT_LOOTHISTORY_CLEAR")
-	end) 
+	end)
 
-	self.chkEnable = ELib:Check(self,L.Enable,not VMRT.LootHistory.disable):Point("LEFT",self.clearButton,"LEFT",-100,0):Size(18,18):AddColorState():OnClick(function(self) 
+	self.chkEnable = ELib:Check(self,L.Enable,not VMRT.LootHistory.disable):Point("LEFT",self.clearButton,"LEFT",-100,0):Size(18,18):AddColorState():OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.LootHistory.disable = false
 			module:Enable()
@@ -484,6 +481,6 @@ function module.options:Load()
 
 	self.isWide = 900
 	function self:OnShow()
-		self:UpdatePage()	  
+		self:UpdatePage()
 	end
 end

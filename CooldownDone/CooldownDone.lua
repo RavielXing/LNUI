@@ -10,18 +10,18 @@ CooldownDone.pendingCooldownUpdates = {}
 CooldownDone.Locale = {}
 CooldownDone.specialSpellIdGroups = {
     [-1] = {
-        80353, 
-        2825, 
-        32182, 
-        264667, 
+        80353,
+        2825,
+        32182,
+        264667,
         466904,
-        390386, 
+        390386,
         444257,
     },
     [-2] = {
-        80354, 
-        57724, 
-        57723, 
+        80354,
+        57724,
+        57723,
         264689,
         390435,
     },

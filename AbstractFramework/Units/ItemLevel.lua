@@ -47,7 +47,6 @@ if GetTooltipData then
     local ITEM_LEVEL_PATTERN = ITEM_LEVEL:gsub("%%d", "(%%d+)")
     local ITEM_LEVEL_ALT_PATTERN = ITEM_LEVEL_ALT:gsub("%%d %(%%d%)", "%%d+ %%((%%d+)%%)")
 
-
     local function GetSlotInfo(unit, slot)
         local item = GetInventoryItemLink(unit, slot)
         if item then
@@ -85,7 +84,6 @@ if GetTooltipData then
         if slotData[guid] then return end
         slotData[guid] = {}
 
-
         local spec = GetInspectSpecialization(unit)
 
         for _, slot in pairs(SLOTS) do
@@ -101,7 +99,7 @@ if GetTooltipData then
             local total = 0
             local mainQuality, mainEquipLoc, mainClassId, mainSubClassId = GetSlotInfo(unit, INVSLOT_MAINHAND)
             if spec ~= 72 and mainEquipLoc and (mainQuality == Enum.ItemQuality.Artifact or TWO_HANDED[mainEquipLoc])
-                and not (mainClassId == 2 and mainSubClassId == 19) then 
+                and not (mainClassId == 2 and mainSubClassId == 19) then
                 total = total + max(mainLevel, offLevel) * 2
             else
                 total = total + mainLevel + offLevel
@@ -218,7 +216,6 @@ local queue = {}
 local function INSPECT_READY(_, _, guid)
     local unit = queue[guid] and queue[guid].unit
     if not unit then return end
-
 
     local correct_guid = UnitGUID(unit)
     if correct_guid == guid then

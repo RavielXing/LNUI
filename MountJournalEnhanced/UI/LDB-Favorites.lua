@@ -73,7 +73,7 @@ local function OpenMenu(anchorSource, generator)
             if not menu:IsMouseOver() then
                 menu:Close()
             end
-        end) 
+        end)
     end
 
     return menu
@@ -128,7 +128,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
     local ldbDataObject = ldb:NewDataObject( ldbName, {
         type = "data source",
         text = profileName,
-        label = ldbName, 
+        label = ldbName,
         value = count(),
         icon = "Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\mje.png",
         tooltip = tooltipProxy,

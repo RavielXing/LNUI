@@ -9,10 +9,15 @@ local fontObjects = setmetatable({}, {
         if fontPath then
             local font = CreateFont(('%sFonts%s'):format(AddonName, k))
 
-            font:SetFont(fontPath, 12, 'OUTLINE')
-            t[k] = font
+            local ok, loaded = pcall(font.SetFont, font, fontPath, 12, 'OUTLINE')
 
-            return font
+            if ok and loaded ~= false then
+                t[k] = font
+
+                return font
+            end
+
+            t[k] = false
         end
     end
 })
@@ -43,6 +48,11 @@ local function itemLabel(control, item)
     return control.menu:Localize(text, control.def.locale)
 end
 
+local function updateEnabled(control)
+    control.Dropdown:SetEnabled(control.checked)
+    control.Dropdown:SetAlpha(control.checked and 1 or 0.5)
+end
+
 local function registerDropdown(name, source)
     local function getValue(control)
         if source.getValue then
@@ -53,6 +63,10 @@ local function registerDropdown(name, source)
     end
 
     local function refresh(control)
+        if control.CheckButton then
+            Addon:RefreshControlCheck(control)
+        end
+
         local value = getValue(control)
 
         if not control.synced or control.value ~= value then
@@ -62,7 +76,7 @@ local function registerDropdown(name, source)
         end
     end
 
-    local function create(parent)
+    local function create(parent, withCheck)
         local control = CreateFrame('Button', nil, parent, 'ResizeLayoutFrame')
 
         control.leftPadding = 2
@@ -83,10 +97,20 @@ local function registerDropdown(name, source)
         label:SetSize(120, label:GetStringHeight())
         control.Label = label
 
+        local height = math.max(dropdown:GetHeight(), label:GetStringHeight())
+
+        if withCheck then
+            local checkbox = Addon:AddControlCheck(control, label, updateEnabled)
+
+            checkbox:SetPoint('LEFT', -control.leftPadding, 0)
+            label:SetWidth(120 - checkbox:GetWidth() - 3 + control.leftPadding)
+            height = math.max(height, checkbox:GetHeight())
+        end
+
         dropdown:SetPoint('LEFT', label, 'RIGHT', 5, 0)
         dropdown:SetPoint('RIGHT')
 
-        control:SetFixedHeight(math.max(dropdown:GetHeight(), label:GetStringHeight()))
+        control:SetFixedHeight(height)
         control:MarkDirty()
 
         control:SetScript('OnEnter', function()
@@ -144,6 +168,11 @@ local function registerDropdown(name, source)
 
         control.Label:SetText(control.menu:Localize(def.name, def.locale))
         control.synced = false
+        control.checked = nil
+
+        if control.CheckButton then
+            Addon:RefreshControlCheck(control)
+        end
 
         if not control.Dropdown:GetMenuDescription() then
             control.Dropdown:SetupMenu(generateMenu(control))
@@ -152,6 +181,7 @@ local function registerDropdown(name, source)
         elseif control:IsShown() then
             refresh(control)
         else
+
             control.synced = true
             control.value = getValue(control)
         end
@@ -164,13 +194,33 @@ local function registerDropdown(name, source)
 
         Addon:HideControlTooltip(control)
 
+        if control.CheckButton then
+            control.CheckButton:UnlockHighlight()
+        end
+
         control.synced = false
+        control.checked = nil
         control.value = nil
         control.items = nil
     end
 
+    local function createPlain(parent)
+        return create(parent, false)
+    end
+
+    local function createWithCheck(parent)
+        return create(parent, true)
+    end
+
     Addon:RegisterControlType(name, {
-        Create = create,
+        Create = createPlain,
+        Bind = bind,
+        Refresh = refresh,
+        Release = release
+    })
+
+    Addon:RegisterControlType(name .. 'WithCheck', {
+        Create = createWithCheck,
         Bind = bind,
         Refresh = refresh,
         Release = release
@@ -183,6 +233,22 @@ registerDropdown('dropdown', {
     end
 })
 
+local function mediaItems(mediaType)
+    return function(control)
+        local names = CopyTable(LSM:List(mediaType))
+
+        table.sort(names, function(a, b)
+            return a:lower() < b:lower()
+        end)
+
+        if control.def.default then
+            table.insert(names, 1, { value = false, text = control.def.default })
+        end
+
+        return names
+    end
+end
+
 local function validMedia(mediaType)
     return function(control)
         local value = control.menu:GetValue(control.def)
@@ -191,24 +257,30 @@ local function validMedia(mediaType)
             return value
         end
 
+        if control.def.default then
+            return false
+        end
+
         return LSM:GetDefault(mediaType)
     end
 end
 
 registerDropdown('texture', {
-    items = function()
-        return LSM:List('statusbar')
-    end,
+    items = mediaItems('statusbar'),
     getValue = validMedia('statusbar')
 })
 
+registerDropdown('border', {
+    items = mediaItems('border'),
+    getValue = validMedia('border')
+})
+
 registerDropdown('font', {
-    items = function()
-        return LSM:List('font')
-    end,
+    items = mediaItems('font'),
     getValue = validMedia('font'),
+
     initItem = function(button, fontID)
-        local font = fontObjects[fontID]
+        local font = fontID and fontObjects[fontID]
 
         if font then
             button.fontString:SetFontObject(font)

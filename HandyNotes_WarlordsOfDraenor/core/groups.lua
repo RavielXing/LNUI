@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.locale
 local Class = ns.Class
 
-
 local Group = Class('Group')
 
 function Group:Initialize(name, icon, attrs)
@@ -87,7 +86,6 @@ end
 function Group:SetAlpha(v, mapID) self:_SetOpt(self.alphaArg, v, mapID) end
 function Group:SetScale(v, mapID) self:_SetOpt(self.scaleArg, v, mapID) end
 function Group:SetDisplay(v, mapID) self:_SetOpt(self.displayArg, v, mapID) end
-
 
 ns.Group = Group
 

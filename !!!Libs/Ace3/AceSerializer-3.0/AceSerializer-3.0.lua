@@ -11,38 +11,36 @@ local tconcat = table.concat
 
 local inf = math.huge
 
-local serNaN  
+local serNaN
 local serInf, serInfMac = "1.#INF", "inf"
 local serNegInf, serNegInfMac = "-1.#INF", "-inf"
 
-
-
-local function SerializeStringHelper(ch)	
+local function SerializeStringHelper(ch)
 	local n = strbyte(ch)
-	if n==30 then           
+	if n==30 then
 		return "\126\122"
-	elseif n<=32 then 			
+	elseif n<=32 then
 		return "\126"..strchar(n+64)
-	elseif n==94 then		
+	elseif n==94 then
 		return "\126\125"
-	elseif n==126 then		
+	elseif n==126 then
 		return "\126\124"
-	elseif n==127 then		
+	elseif n==127 then
 		return "\126\123"
 	else
-		assert(false)	
+		assert(false)
 	end
 end
 
 local function SerializeValue(v, res, nres)
 	local t=type(v)
 
-	if t=="string" then		
+	if t=="string" then
 		res[nres+1] = "^S"
 		res[nres+2] = gsub(v,"[%c \94\126\127]", SerializeStringHelper)
 		nres=nres+2
 
-	elseif t=="number" then	
+	elseif t=="number" then
 		local str = tostring(v)
 		if tonumber(str)==v   then
 			res[nres+1] = "^N"
@@ -55,13 +53,13 @@ local function SerializeValue(v, res, nres)
 		else
 			local m,e = frexp(v)
 			res[nres+1] = "^F"
-			res[nres+2] = format("%.0f",m*2^53)	
+			res[nres+2] = format("%.0f",m*2^53)
 			res[nres+3] = "^f"
-			res[nres+4] = tostring(e-53)	
+			res[nres+4] = tostring(e-53)
 			nres=nres+4
 		end
 
-	elseif t=="table" then	
+	elseif t=="table" then
 		nres=nres+1
 		res[nres] = "^T"
 		for key,value in pairs(v) do
@@ -71,28 +69,26 @@ local function SerializeValue(v, res, nres)
 		nres=nres+1
 		res[nres] = "^t"
 
-	elseif t=="boolean" then	
+	elseif t=="boolean" then
 		nres=nres+1
 		if v then
-			res[nres] = "^B"	
+			res[nres] = "^B"
 		else
-			res[nres] = "^b"	
+			res[nres] = "^b"
 		end
 
-	elseif t=="nil" then		
+	elseif t=="nil" then
 		nres=nres+1
 		res[nres] = "^Z"
 
 	else
-		error(MAJOR..": Cannot serialize a value of type '"..t.."'")	
+		error(MAJOR..": Cannot serialize a value of type '"..t.."'")
 	end
 
 	return nres
 end
 
-
-
-local serializeTbl = { "^1" }	
+local serializeTbl = { "^1" }
 
 function AceSerializer:Serialize(...)
 	local nres = 1
@@ -102,7 +98,7 @@ function AceSerializer:Serialize(...)
 		nres = SerializeValue(v, serializeTbl, nres)
 	end
 
-	serializeTbl[nres+1] = "^^"	
+	serializeTbl[nres+1] = "^^"
 
 	return tconcat(serializeTbl, "", 1, nres+1)
 end
@@ -110,7 +106,7 @@ end
 local function DeserializeStringHelper(escape)
 	if escape<"~\122" then
 		return strchar(strbyte(escape,2,2)-64)
-	elseif escape=="~\122" then	
+	elseif escape=="~\122" then
 		return "\030"
 	elseif escape=="~\123" then
 		return "\127"
@@ -119,7 +115,7 @@ local function DeserializeStringHelper(escape)
 	elseif escape=="~\125" then
 		return "\94"
 	end
-	error("DeserializeStringHelper got called for '"..escape.."'?!?")  
+	error("DeserializeStringHelper got called for '"..escape.."'?!?")
 end
 
 local function DeserializeNumberHelper(number)
@@ -131,7 +127,6 @@ local function DeserializeNumberHelper(number)
 		return tonumber(number)
 	end
 end
-
 
 local function DeserializeValue(iter,single,ctl,data)
 
@@ -156,7 +151,7 @@ local function DeserializeValue(iter,single,ctl,data)
 		if not res then
 			error("Invalid serialized number: '"..tostring(data).."'")
 		end
-	elseif ctl=="^F" then     
+	elseif ctl=="^F" then
 		local ctl2,e = iter()
 		if ctl2~="^f" then
 			error("Invalid serialized floating-point number, expected '^f', not '"..tostring(ctl2).."'")
@@ -167,18 +162,18 @@ local function DeserializeValue(iter,single,ctl,data)
 			error("Invalid serialized floating-point number, expected mantissa and exponent, got '"..tostring(m).."' and '"..tostring(e).."'")
 		end
 		res = m*(2^e)
-	elseif ctl=="^B" then	
+	elseif ctl=="^B" then
 		res = true
-	elseif ctl=="^b" then   
+	elseif ctl=="^b" then
 		res = false
-	elseif ctl=="^Z" then	
+	elseif ctl=="^Z" then
 		res = nil
 	elseif ctl=="^T" then
 		res = {}
 		local k,v
 		while true do
 			ctl,data = iter()
-			if ctl=="^t" then break end	
+			if ctl=="^t" then break end
 			k = DeserializeValue(iter,true,ctl,data)
 			if k==nil then
 				error("Invalid AceSerializer table format (no table end marker)")
@@ -202,9 +197,9 @@ local function DeserializeValue(iter,single,ctl,data)
 end
 
 function AceSerializer:Deserialize(str)
-	str = gsub(str, "[%c ]", "")	
+	str = gsub(str, "[%c ]", "")
 
-	local iter = gmatch(str, "(^.)([^^]*)")	
+	local iter = gmatch(str, "(^.)([^^]*)")
 	local ctl,data = iter()
 	if not ctl or ctl~="^1" then
 		return false, "Supplied data is not AceSerializer data (rev 1)"
@@ -213,9 +208,7 @@ function AceSerializer:Deserialize(str)
 	return pcall(DeserializeValue, iter)
 end
 
-
-
-AceSerializer.internals = {	
+AceSerializer.internals = {
 	SerializeValue = SerializeValue,
 	SerializeStringHelper = SerializeStringHelper,
 }

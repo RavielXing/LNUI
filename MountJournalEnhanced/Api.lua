@@ -158,7 +158,7 @@ end
 function ADDON.Api:IsDynamicFlight()
     if C_MountJournal.IsDragonridingUnlocked() then
         local iconId = C_Spell.GetSpellTexture(C_MountJournal.GetDynamicFlightModeSpellID())
-        return iconId == 5142725 
+        return iconId == 5142725
     end
 
     return false

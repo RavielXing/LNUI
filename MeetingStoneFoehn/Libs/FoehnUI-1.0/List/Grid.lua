@@ -6,6 +6,7 @@
 local UI = LibStub('FoehnUI-1.0')
 
 local ipairs, error, tinsert = ipairs, error, table.insert
+local floor = math.floor
 
 -- 表头按钮
 local Header = UI:NewClass('ListHeaderButton', 'Button')
@@ -124,6 +125,9 @@ function DataGridView:Constructor()
     self:InitEngine()
     self.sortButtons = {}
     self.columnX = {}
+    -- 列定义里写的宽度之和（等比放大的基准），和上一次放大用的增量。
+    self.baseColumnTotal = 0
+    self.columnGrowth = 0
     -- 走单槽回调（跟旧库一样）：业务要是自己SetCallback了同名事件，就整个接管建格子、填格子。
     self:SetCallback('OnItemCreated', self.OnItemCreated)
     self:SetCallback('OnItemFormatted', self.OnItemFormatted)
@@ -137,6 +141,7 @@ function DataGridView:AddHeader(column, headerStyle)
     header:SetText(column.text)
     header.key = column.key
     header.width = column.width
+    header.baseWidth = column.width
     header.style = column.style
     header.class = column.class
     header.enableMouse = column.enableMouse
@@ -157,6 +162,7 @@ function DataGridView:AddHeader(column, headerStyle)
         self.columnX[1] = 0
     end
     tinsert(headers, header)
+    self.baseColumnTotal = self.baseColumnTotal + column.width
 end
 
 function DataGridView:InitHeader(columns, headerStyle)
@@ -198,6 +204,107 @@ function DataGridView:UpdateSortArrows()
     end
 end
 
+-- 列宽等比
+-- 主窗能往大拖（不能小于默认尺寸）。列表跟主窗等宽增减，所以“列表比默认宽了多少”就是主窗比默认宽了多少。
+-- 主窗是往上找第一个带defaultWidth的父框（UI:EnablePanelResize记的），找不到就当没放大，跟以前一样只有最后一格跟着行拉。
+local function FindResizablePanel(frame)
+    local parent = frame:GetParent()
+    while parent do
+        if parent.defaultWidth then
+            return parent
+        end
+        parent = parent:GetParent()
+    end
+end
+
+-- 找到了才记住；没找到不记，主窗晚一步装把手也能接上。
+function DataGridView:GetWidthGrowth()
+    local panel = self.resizablePanel
+    if not panel then
+        panel = FindResizablePanel(self)
+        if not panel then
+            return 0
+        end
+        self.resizablePanel = panel
+    end
+    local growth = panel:GetWidth() - panel.defaultWidth
+    -- 还没摆好的窗口宽度是0，只放大不缩小，算出负数就当没放大。
+    if growth < 0 then
+        return 0
+    end
+    return growth
+end
+
+-- 一格的左边和宽度。最后一格不设宽：它两头都钉在行上，跟着行宽走。
+local function PlaceCell(cell, x, width)
+    cell:SetPoint('TOPLEFT', x, 0)
+    cell:SetPoint('BOTTOMLEFT', x, 0)
+    if width then
+        cell:SetWidth(width)
+    end
+end
+
+local function PlaceRowCells(row, headers, columnX, count)
+    for i = 1, count do
+        local cell = row[headers[i].key]
+        if cell then
+            PlaceCell(cell, columnX[i], i < count and headers[i].width or nil)
+        end
+    end
+end
+
+-- 整张表头加宽growth，按各列原宽同一比例分：按累计右边取整，每列误差不超过1像素，零头都落在最后一列。
+-- 所以表头右边跟列表右边的相对位置不变（默认尺寸时growth是0，一个像素都不动）。
+-- 表头和已经造出来的行（滚动区、冻结条）一起改；之后新造的行按columnX建，自然对齐。
+function DataGridView:ApplyColumnWidths()
+    local growth = self:GetWidthGrowth()
+    if growth == self.columnGrowth then
+        return
+    end
+    local headers, columnX = self.sortButtons, self.columnX
+    local count = #headers
+    local base = self.baseColumnTotal
+    if count == 0 or base <= 0 then
+        return
+    end
+    self.columnGrowth = growth
+
+    local scale = (base + growth) / base
+    local sum, left = 0, 0
+    for i = 1, count do
+        local header = headers[i]
+        sum = sum + header.baseWidth
+        local right
+        if i == count then
+            right = base + growth
+        else
+            right = floor(sum * scale + 0.5)
+        end
+        header.width = right - left
+        header:SetWidth(header.width)
+        -- 相邻两列压1像素，跟AddHeader一样。
+        columnX[i] = left - (i - 1)
+        left = right
+    end
+
+    local rows = self.rows
+    for k = 1, #rows do
+        PlaceRowCells(rows[k], headers, columnX, count)
+    end
+    rows = self.frozenRows
+    for k = 1, #rows do
+        PlaceRowCells(rows[k], headers, columnX, count)
+    end
+
+    -- 窄列放大以后箭头可能不用再贴右了，按新宽度重摆。
+    for i = 1, count do
+        local header = headers[i]
+        if header.SortArrow:IsShown() then
+            PlaceSortArrow(header)
+        end
+    end
+end
+
 -- 行造好时（OnItemCreated）按列建格子：格子挂在row[key]上，最后一列拉到行的右边。
 function DataGridView:OnItemCreated(row)
     local headers, columnX = self.sortButtons, self.columnX
@@ -211,14 +318,11 @@ function DataGridView:OnItemCreated(row)
             cell = DefaultCell:New(row, column.style)
         end
         cell:EnableMouse(column.enableMouse)
-        cell:SetPoint('TOPLEFT', columnX[i], 0)
-        cell:SetPoint('BOTTOMLEFT', columnX[i], 0)
+        PlaceCell(cell, columnX[i], i < count and column.width or nil)
         cell:SetFrameLevel(row:GetFrameLevel() + 1)
         cell.key = column.key
         if i == count then
             cell:SetPoint('TOPRIGHT')
-        else
-            cell:SetWidth(column.width)
         end
         row[column.key] = cell
         self:Fire('OnGridCreated', cell, column.key)

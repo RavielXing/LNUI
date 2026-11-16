@@ -1,12 +1,12 @@
 BuildEnv(...)
 
--- 新UI（游戏原生样式）设置页：左分类、右单列滚动、顶上搜索、底栏按键。
--- 选项表、老UI的Ace三列、SettingPanel:OnInitialize在OptionPanel.lua；这里只管新UI怎么画，不改选项表。
+-- 设置页（游戏原生样式）：左分类、右单列滚动、顶上搜索、底栏按键。
+-- 选项表、SettingPanel:OnInitialize在OptionPanel.lua；这里只管怎么画，不改选项表。
 -- Module.xml里排在OptionPanel.lua后面：OnInitialize调BuildNativeOptions时这里的方法早已定义好。
 
 local NAV_WIDTH = 150
 local NAV_ITEM_HEIGHT = 32
--- 新UI自己的摆法：老UI的Ace三列还按options里的order排，不受影响。
+-- 不按order的摆法：
 -- NATIVE_FIRST：排到所在分类的最前面；NATIVE_PINNED：不进滚动列表、不进搜索，固定在设置页底栏。
 local NATIVE_FIRST = { ['col1.ui.uiScale'] = true }
 local NATIVE_PINNED = { ['col1.ui.key'] = true }
@@ -17,8 +17,8 @@ local KEY_BAR_LEFT = 20
 local KEY_BAR_BOTTOM = 4
 local KEY_BAR_GAP = 10
 
--- 原生设置页：左分类、右单列滚动。只换渲染，不改options表；老UI仍走OptionPanel.lua里的Ace三列。
--- prefix是这一组的路径（'col1.ui'）：NATIVE_FIRST里的项排最前，其余按order。只有新UI调这个函数。
+-- 左分类、右单列滚动。只管渲染，不改options表。
+-- prefix是这一组的路径（'col1.ui'）：NATIVE_FIRST里的项排最前，其余按order。
 local function SortedArgs(group, prefix)
     local list = {}
     for key, option in pairs(group.args or {}) do
@@ -514,7 +514,7 @@ function SettingPanel:CreateNativeKeyButton(option, path, parent)
             end
         end
         StopCapture()
-        -- 跟老UI一样：新键已经绑在别的功能上，先问要不要覆盖（选项表里的confirm），点确定才改。
+        -- 新键已经绑在别的功能上，先问要不要覆盖（选项表里的confirm），点确定才改。
         local confirm = option.confirm
         if type(confirm) == 'function' then
             confirm = confirm(path, k)
@@ -907,9 +907,17 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
             bar:SetValue(bar:GetValue() - delta * 24)
         end
     end)
-    scroll:SetScript('OnSizeChanged', function()
+    -- 开着设置页拖主窗时每帧都来：重建设置项太重，等松手再排一次。
+    local function Relayout()
         if self:IsVisible() then
             self:RefreshNative()
+        end
+    end
+    scroll:SetScript('OnSizeChanged', function()
+        if UI:IsSizing() then
+            UI:DeferUntilSized(scroll, Relayout)
+        else
+            Relayout()
         end
     end)
 
@@ -922,7 +930,7 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
     resetAllButton:SetText(L['恢复全部默认设置'])
     resetAllButton:SetSize(math.max(200, math.ceil(resetAllButton:GetFontString():GetStringWidth()) + 40), 22)
     resetAllButton:SetScript('OnClick', function()
-        UI:CallMessageDialog(L['所有设置恢复默认，最近搜索、最近创建和面板位置一起清掉，黑/白名单和最近玩友保留。点确定后界面会重载，不能撤销。'],
+        UI:CallMessageDialog(L['所有设置恢复默认，最近搜索、最近创建、面板位置和尺寸一起清掉，黑/白名单和最近玩友保留。点确定后界面会重载，不能撤销。'],
             function(accepted)
                 if accepted then
                     Profile:ResetAllAndReload()

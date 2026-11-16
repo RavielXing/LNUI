@@ -11,30 +11,26 @@ local Rare = ns.node.Rare
 local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
 
-
 ns.expansion = 1
-
 
 ns.groups.SAFARI = Group('safari', 4048818, {defaults = ns.GROUP_HIDDEN})
 
 ns.groups.CRAZYFORCATS = Group('crazyforcats', 656579,
     {defaults = ns.GROUP_HIDDEN})
 
-
-
 local function IsAnniversaryEvent()
     local day = C_DateAndTime.GetCurrentCalendarTime().monthDay
-    C_Calendar.SetMonth(0) 
+    C_Calendar.SetMonth(0)
 
     for i = 1, C_Calendar.GetNumDayEvents(0, day) do
         local event = C_Calendar.GetDayEvent(0, day, i)
 
         if event.calendarType == 'HOLIDAY' and (
-            event.title:match('WoW\'s %d%d%l%l Anniversary') or 
-            event.title:match('%d%d. Geburtstag von WoW') or 
-            event.title:match('%d%de anniversaire de Wo') or 
-            event.title:match('%d%d-я годовщина Wo') or 
-            event.title:match('魔兽世界.*周年') 
+            event.title:match('WoW\'s %d%d%l%l Anniversary') or
+            event.title:match('%d%d. Geburtstag von WoW') or
+            event.title:match('%d%de anniversaire de Wo') or
+            event.title:match('%d%d-я годовщина Wo') or
+            event.title:match('魔兽世界.*周年')
         ) then return true end
     end
 end
@@ -55,7 +51,6 @@ ns.node.AnniversaryNPC = Class('AnniversaryNPC', NPC, {
     end
 })
 
-
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
 
@@ -68,14 +63,14 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21509, oneline = true}),
             Pet({id = 635})
         }
-    }), 
+    }),
     AlpineChipmunk = Class('AlpineChipmunk', Safari, {
         id = 62189,
         rewards = {
             Achievement({id = 6585, criteria = 21728, oneline = true}),
             Pet({id = 487})
         }
-    }), 
+    }),
     AlpineHare = Class('AlpineHare', Safari, {
         id = 61690,
         rewards = {
@@ -104,7 +99,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21665, oneline = true}),
             Pet({id = 427})
         }
-    }), 
+    }),
     AshViper = Class('AshViper', Safari, {
         id = 61385,
         rewards = {
@@ -112,7 +107,7 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21624, oneline = true}),
             Pet({id = 425})
         }
-    }), 
+    }),
     BabyApe = Class('BabyApe', Safari, {
         id = 61324,
         rewards = {
@@ -150,7 +145,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21511, oneline = true}),
             Pet({id = 398})
         }
-    }), 
+    }),
     BlightedSquirrel = Class('BlightedSquirrel', Safari, {
         id = 61890,
         rewards = {
@@ -165,7 +160,7 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21674, oneline = true}),
             Pet({id = 449})
         }
-    }), 
+    }),
     Cat = Class('Cat', Safari, {
         id = 62019,
         rewards = {
@@ -200,7 +195,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21625, oneline = true}),
             Pet({id = 393})
         }
-    }), 
+    }),
     CoralSnake = Class('CoralSnake', Safari, {
         id = 62190,
         rewards = {
@@ -270,14 +265,14 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21630, oneline = true}),
             Pet({id = 396})
         }
-    }), 
+    }),
     ElfinRabbit = Class('ElfinRabbit', Safari, {
         id = 62178,
         rewards = {
             Achievement({id = 6585, criteria = 21713, oneline = true}),
             Pet({id = 479})
         }
-    }), 
+    }),
     EmeraldBoa = Class('EmeraldBoa', Safari, {
         id = 62127,
         rewards = {
@@ -321,14 +316,14 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21702, oneline = true}),
             Pet({id = 478})
         }
-    }), 
+    }),
     ForestSpiderling = Class('ForestSpiderling', Safari, {
         id = 61320,
         rewards = {
             Achievement({id = 6586, criteria = 21655, oneline = true}),
             Pet({id = 407})
         }
-    }), 
+    }),
     Frog = Class('Frog', Safari, {
         id = 62312,
         rewards = {
@@ -357,7 +352,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21616, oneline = true}),
             Pet({id = 430})
         }
-    }), 
+    }),
     GrasslandsCottontail = Class('GrasslandsCottontail', Safari, {
         id = 61704,
         rewards = {
@@ -371,7 +366,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21708, oneline = true}),
             Pet({id = 464})
         }
-    }), 
+    }),
     Hare = Class('Hare', Safari, {
         id = 61751,
         rewards = {
@@ -386,7 +381,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21715, oneline = true}),
             Pet({id = 483})
         }
-    }), 
+    }),
     HugeToad = Class('HugeToad', Safari, {
         id = 61368,
         rewards = {
@@ -526,7 +521,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21663, oneline = true}),
             Pet({id = 391})
         }
-    }), 
+    }),
     MountainSkunk = Class('MountainSkunk', Safari, {
         id = 61677,
         rewards = {
@@ -535,7 +530,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21688, oneline = true}),
             Pet({id = 633})
         }
-    }), 
+    }),
     Mouse = Class('Mouse', Safari, {
         id = 61143,
         rewards = {
@@ -611,7 +606,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21516, oneline = true}),
             Pet({id = 417})
         }
-    }), 
+    }),
     RatSnake = Class('RatSnake', Safari, {
         id = 61258,
         rewards = {
@@ -641,7 +636,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21651, oneline = true}),
             Pet({id = 452})
         }
-    }), 
+    }),
     RedridgeRat = Class('RedridgeRat', Safari, {
         id = 61168,
         rewards = {
@@ -664,7 +659,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21517, oneline = true}),
             Pet({id = 424})
         }
-    }), 
+    }),
     RoboChick = Class('RoboChick', Safari, {
         id = 62119,
         rewards = {
@@ -693,7 +688,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21703, oneline = true}),
             Pet({id = 496})
         }
-    }), 
+    }),
     SandKitten = Class('SandKitten', Safari, {
         id = 62257,
         rewards = {
@@ -733,7 +728,7 @@ ns.node.Safari = {
             Achievement({id = 6589, criteria = 21640, oneline = true}),
             Pet({id = 560})
         }
-    }), 
+    }),
     ShimmershellSnail = Class('ShimmershellSnail', Safari, {
         id = 62246,
         rewards = {
@@ -749,7 +744,7 @@ ns.node.Safari = {
             Achievement({id = 6589, criteria = 21706, oneline = true}),
             Pet({id = 388})
         }
-    }), 
+    }),
     Sidewinder = Class('Sidewinder', Safari, {
         id = 62523,
         rewards = {
@@ -780,7 +775,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21633, oneline = true}),
             Pet({id = 397})
         }
-    }), 
+    }),
     SmallFrog = Class('SmallFrog', Safari, {
         id = 61071,
         rewards = {
@@ -876,7 +871,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21522, oneline = true}),
             Pet({id = 379})
         }
-    }), 
+    }),
     Stinkbug = Class('Stinkbug', Safari, {
         id = 62256,
         rewards = {
@@ -906,7 +901,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21659, oneline = true}),
             Pet({id = 401})
         }
-    }), 
+    }),
     StripeTailedScorpid = Class('StripeTailedScorpid', Safari, {
         id = 61440,
         rewards = {
@@ -989,7 +984,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21660, oneline = true}),
             Pet({id = 405})
         }
-    }), 
+    }),
     TurquoiseTurtle = Class('TurquoiseTurtle', Safari, {
         id = 62121,
         rewards = {
@@ -1003,7 +998,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21700, oneline = true}),
             Pet({id = 469})
         }
-    }), 
+    }),
     TwilightIguana = Class('TwilightIguana', Safari, {
         id = 62255,
         rewards = {
@@ -1057,16 +1052,13 @@ ns.node.Safari = {
     })
 }
 
-
 ns.node.CrazyForCats = Class('CrazyForCats', Collectible,
     {icon = 656579, group = ns.groups.CRAZYFORCATS})
-
 
 ns.groups.SECRETS_OF_ZULGURUB = ns.Group('secrets_of_zulgurub', 132528, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 
 local ScavengerPool = ns.Class('scavengerpool', ns.node.Collectible,
     {icon = 132765})

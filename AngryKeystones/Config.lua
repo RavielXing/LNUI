@@ -37,13 +37,7 @@ setmetatable(Config, {
 			return Addon.ModulePrototype[key]
 		end
 	end,
-	-- __newindex = function(self, key, value)
-	-- 	if configDefaults[key] ~= nil then
-	-- 		self:Set(key, value)
-	-- 	else
-	-- 		self[key] = value
-	-- 	end
-	-- end,
+
 })
 
 function Config:Get(key)
@@ -138,10 +132,7 @@ local function Panel_OnSave(self)
 end
 
 local function Panel_OnCancel(self)
-	-- for key, value in pairs(panelOriginalConfig) do
-	-- 	if key == "disabledFilters" then AngryKeystones_Config["selectedFilters"] = nil end
-	-- 	Config:Set(key, value)
-	-- end
+
 	wipe(panelOriginalConfig)
 end
 
@@ -225,11 +216,11 @@ local function DropDown_Create(self)
 	DropDown_Index = DropDown_Index + 1
 	local dropdown = LibDD:Create_UIDropDownMenu(ADDON.."ConfigDropDown"..DropDown_Index, self)
 	_G[ADDON.."ConfigDropDown"..DropDown_Index.."Middle"]:SetWidth(200)
-	
+
 	local label = dropdown:CreateFontString(ADDON.."ConfigDropLabel"..DropDown_Index, "BACKGROUND", "GameFontNormal")
 	label:SetPoint("BOTTOMLEFT", dropdown, "TOPLEFT", 16, 3)
 	dropdown.Label = label
-	
+
 	return dropdown
 end
 
@@ -276,7 +267,7 @@ Panel_OnRefresh = function(self)
 		for i,key in ipairs(dropdowns_order) do
 			dropdowns[i] = DropDown_Create(self)
 			dropdowns[i].Label:SetText( Addon.Locale['config_'..key] )
-			dropdowns[i].configKey = key		
+			dropdowns[i].configKey = key
 			if i == 1 then
 				dropdowns[i]:SetPoint("TOPLEFT", checkboxes[#checkboxes], "BOTTOMLEFT", -13, -24)
 			else
@@ -286,9 +277,9 @@ Panel_OnRefresh = function(self)
 
 		panelInit = true
 	end
-	
+
 	charConfigCheckbox:SetChecked( Config:CharacterConfig() )
-	
+
 	for _, check in ipairs(checkboxes) do
 		CheckBox_Update(check)
 	end

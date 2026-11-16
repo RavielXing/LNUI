@@ -43,7 +43,6 @@ UIKit_Renderer_Cleaner.ACTION_POINT = ACTION_POINT
 UIKit_Renderer_Cleaner.ACTION_LAYOUT = ACTION_LAYOUT
 UIKit_Renderer_Cleaner.ACTION_SCROLLBAR = ACTION_SCROLLBAR
 
-
 local washTimer = LazyTimer.New()
 local cooldownTimer = LazyTimer.New()
 washTimer:SetAction(function() UIKit_Renderer_Cleaner.Wash() end)

@@ -1,9 +1,7 @@
 
 local _, Core = ...
 
-
 local L = Core.Locale
-
 
 Core.AddSkin("Zoomed", {
 	Shape = "Square",

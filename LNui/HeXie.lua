@@ -33,22 +33,21 @@ MAX_EQUIPMENT_SETS_PER_PLAYER = 100
 
 --装备面板显示当前等级和最高等级
 if PaperDollFrame_SetItemLevel then
-hooksecurefunc('PaperDollFrame_SetItemLevel', function(self, unit) 
-   if (unit ~= 'player') then return end 
+hooksecurefunc('PaperDollFrame_SetItemLevel', function(self, unit)
+   if (unit ~= 'player') then return end
 
-   local total, equip = GetAverageItemLevel() 
-   if (total > 0) then total = string.format('%.1f', total) end 
-   if (equip > 0) then equip = string.format('%.1f', equip) end 
+   local total, equip = GetAverageItemLevel()
+   if (total > 0) then total = string.format('%.1f', total) end
+   if (equip > 0) then equip = string.format('%.1f', equip) end
 
-   local ilvl = equip 
-   if (equip ~= total) then 
-      ilvl = equip .. ' / ' .. total 
-   end 
+   local ilvl = equip
+   if (equip ~= total) then
+      ilvl = equip .. ' / ' .. total
+   end
 
-   -- local ilvlLine = _G[self:GetName() .. 'StatText'] 
-   CharacterStatsPane.ItemLevelFrame.Value:SetText(ilvl) 
+   CharacterStatsPane.ItemLevelFrame.Value:SetText(ilvl)
 
-   self.tooltip =  "|cffffffff".. STAT_AVERAGE_ITEM_LEVEL .. ' ' .. ilvl 
+   self.tooltip =  "|cffffffff".. STAT_AVERAGE_ITEM_LEVEL .. ' ' .. ilvl
 end)
 end
 
@@ -268,7 +267,6 @@ WayPointContainer.CoordX:SetScript("OnTextChanged", SanitizeCoordInput)
 
 WayPointContainer:Hide()
 
-
 --屏蔽小地图插件数字
 AddonCompartmentFrame:HookScript("OnShow", AddonCompartmentFrame.Hide)
 AddonCompartmentFrame:Hide()
@@ -313,8 +311,6 @@ resizeMacroFrame:SetScript("OnEvent", function (self, event, a1, ...)
         self:UnregisterEvent("ADDON_LOADED")
     end
 end)
-
-
 
 --================================ 角色面板：修理费 ================================--
 do

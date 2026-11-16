@@ -1,6 +1,5 @@
 if not TalkingHeadFrame then return; end
 
-
 local AddonName, Addon = ...
 
 local L = LibStub("AceLocale-3.0"):GetLocale(AddonName)
@@ -91,6 +90,7 @@ function TalkingHeadBarModule:Unload()
 end
 
 function TalkingHeadBarModule:OnFirstLoad()
+
     TalkingHeadFrame.ignoreFramePositionManager = true
 
     hooksecurefunc(TalkingHeadFrame, 'PlayCurrent', function()

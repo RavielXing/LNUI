@@ -196,7 +196,6 @@ function AF_DragSorterMixin:SetWidgets(widgets, skipRefresh)
     end
 end
 
-
 function AF_DragSorterMixin:SetConfigTable(configTable)
     self.configTable = configTable
     self:Refresh()

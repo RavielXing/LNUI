@@ -95,7 +95,7 @@ do
 		self.frame:Hide()
 	end
 
-	local function SetValue(self, value) 
+	local function SetValue(self, value)
 		if self.list then
 			self:SetText(value or "")
 		end
@@ -106,29 +106,29 @@ do
 		return self.value
 	end
 
-	local function SetList(self, list) 
+	local function SetList(self, list)
 		self.list = list or Media:HashTable("sound")
 	end
 
-	local function SetText(self, text) 
+	local function SetText(self, text)
 		self.frame.text:SetText(text or "")
 	end
 
-	local function SetLabel(self, text) 
+	local function SetLabel(self, text)
 		self.frame.label:SetText(text or "")
 	end
 
-	local function AddItem(self, key, value) 
+	local function AddItem(self, key, value)
 		self.list = self.list or {}
 		self.list[key] = value
 	end
-	local SetItemValue = AddItem 
+	local SetItemValue = AddItem
 
-	local function SetMultiselect(self, flag) end 
+	local function SetMultiselect(self, flag) end
 	local function GetMultiselect() return false end
 	local function SetItemDisabled(self, key) end
 
-	local function SetDisabled(self, disabled) 
+	local function SetDisabled(self, disabled)
 		self.disabled = disabled
 		if disabled then
 			self.frame:Disable()
@@ -214,7 +214,6 @@ do
 		frame.dropButton:SetScript("OnClick",ToggleDrop)
 		frame:SetScript("OnHide", OnHide)
 
-
 		local soundbutton = CreateFrame("Button", nil, frame)
 			soundbutton:SetWidth(16)
 			soundbutton:SetHeight(16)
@@ -223,7 +222,6 @@ do
 			soundbutton.obj = self
 		self.soundbutton = soundbutton
 		frame.text:SetPoint("LEFT",soundbutton,"RIGHT",2,0)
-
 
 		local speaker = soundbutton:CreateTexture(nil, "BACKGROUND")
 			speaker:SetTexture("Interface\\Common\\VoiceChat-Speaker")

@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 
 local Class = ns.Class
@@ -19,6 +20,7 @@ local RenownedBeast = ns.node.RenownedBeast
 
 local Achievement = ns.reward.Achievement
 local Decor = ns.reward.Decor
+
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local Reputation = ns.reward.Reputation
@@ -29,11 +31,9 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 2395, settings = true})
 local smc = Map({id = 2393, settings = true})
 local iqd = Map({id = 2424, settings = true})
-
 
 map.nodes[51927380] = Rare({
     id = 246332,
@@ -240,6 +240,7 @@ iqd.nodes[55712913] = Rare({
     rewards = {
         Transmog({item = 267271, type = L['plate']}),
         Transmog({item = 267267, type = L['leather']})
+
     }
 })
 
@@ -248,6 +249,7 @@ iqd.nodes[37093830] = Rare({
     quest = 95010,
     rewards = {
         Transmog({item = 267268, type = L['cloth']})
+
     }
 })
 
@@ -429,7 +431,6 @@ smc.nodes[31796828] =
     PT.Tailoring({quest = 89084, id = 238618, parent = map.id})
 map.nodes[46363487] = PT.Tailoring({quest = 89080, id = 238614})
 
-
 smc.nodes[48320667] = SkyridingGlyph({
     rewards = {Achievement({id = 61576, criteria = 110335})},
     parent = map.id
@@ -475,7 +476,6 @@ map.nodes[43204636] = SkyridingGlyph({
     rewards = {Achievement({id = 61576, criteria = 110345})}
 })
 
-
 map.nodes[40411010] = Telescope({
     quest = 94537,
     achievement = 62288,
@@ -507,7 +507,6 @@ map.nodes[37414789] = Telescope({
     criteria = 111575,
     repfaction = 2710
 })
-
 
 map.nodes[47958820] = LoreObject({
     quest = 91841,
@@ -557,7 +556,6 @@ smc.nodes[38107699] = LoreObject({
     }
 })
 
-
 map.nodes[53967560] = Painting(111993)
 map.nodes[41805634] = Painting(112030)
 map.nodes[50764128] = Painting(112031)
@@ -566,13 +564,11 @@ map.nodes[46086429] = Painting(112033)
 map.nodes[39007822] = Painting(112034)
 map.nodes[42626263] = Painting(112035)
 
-
 map.nodes[47405860] = RuneStone(111480)
 map.nodes[38405580] = RuneStone(111481)
 map.nodes[61406280] = RuneStone(111482)
 map.nodes[41007380] = RuneStone(111483)
 map.nodes[40601360] = RuneStone(111484)
-
 
 map.nodes[39307950] = Safari.VibrantManaling({
     pois = {
@@ -599,14 +595,12 @@ iqd.nodes[51803150] = Safari.NetherFamiliar({
 })
 iqd.nodes[43303030] = Safari.WrathfulWyrm({pois = {POI({43303030, 49302230})}})
 
-
 map.nodes[42337962] = RenownedBeast({
     label = '{npc:245688}',
     quest = 88545,
     rewards = {ns.reward.Item({item = 238529}), ns.reward.Item({item = 238528})},
     requires = ns.requirement.Item(238652)
 })
-
 
 map.nodes[62957000] = Node({
     label = '{map:2647}',

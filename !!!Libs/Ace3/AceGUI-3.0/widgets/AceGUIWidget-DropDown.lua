@@ -35,8 +35,6 @@ do
 	local widgetType = "Dropdown-Pullout"
 	local widgetVersion = 5
 
-	
-
 	local backdrop = {
 		bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
 		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -54,8 +52,6 @@ do
 
 	local defaultWidth = 200
 	local defaultMaxHeight = 600
-
-	
 
 	local function OnEnter(item)
 		local self = item.pullout
@@ -77,8 +73,6 @@ do
 	local function OnSizeChanged(this)
 		this.obj:FixScroll()
 	end
-
-	
 
 	local function SetScroll(self, value)
 		local status = self.scrollStatus
@@ -156,7 +150,7 @@ do
 
 		local h = #self.items * 16
 		self.itemFrame:SetHeight(h)
-		self.frame:SetHeight(min(h + 34, self.maxHeight)) 
+		self.frame:SetHeight(min(h + 34, self.maxHeight))
 
 		item.frame:SetPoint("LEFT", self.itemFrame, "LEFT")
 		item.frame:SetPoint("RIGHT", self.itemFrame, "RIGHT")
@@ -171,7 +165,6 @@ do
 		local itemFrame = self.itemFrame
 
 		frame:SetPoint(point, relFrame, relPoint, x, y)
-
 
 		local height = 8
 		for i, item in pairs(items) do
@@ -212,7 +205,7 @@ do
 		if self.frame:GetHeight() > height then
 			self.frame:SetHeight(height)
 		elseif (self.itemFrame:GetHeight() + 34) < height then
-			self.frame:SetHeight(self.itemFrame:GetHeight() + 34) 
+			self.frame:SetHeight(self.itemFrame:GetHeight() + 34)
 		end
 	end
 
@@ -223,8 +216,6 @@ do
 	local function GetLeftBorderWidth(self)
 		return 6
 	end
-
-	
 
 	local function Constructor()
 		local count = AceGUI:GetNextWidgetNum(widgetType)
@@ -326,10 +317,6 @@ do
 	local widgetType = "Dropdown"
 	local widgetVersion = 36
 
-	
-
-	
-
 	local function Control_OnEnter(this)
 		this.obj.button:LockHighlight()
 		this.obj:Fire("OnEnter")
@@ -415,8 +402,6 @@ do
 			end
 		end
 	end
-
-	
 
 	local function OnAcquire(self)
 		local pullout = AceGUI:Create("Dropdown-Pullout")
@@ -549,9 +534,9 @@ do
 	local sortlist = {}
 	local function sortTbl(x,y)
 		local num1, num2 = tonumber(x), tonumber(y)
-		if num1 and num2 then 
+		if num1 and num2 then
 			return num1 < num2
-		else 
+		else
 			return tostring(x) < tostring(y)
 		end
 	end
@@ -602,8 +587,6 @@ do
 	local function SetPulloutWidth(self, width)
 		self.pulloutWidth = width
 	end
-
-	
 
 	local function Constructor()
 		local count = AceGUI:GetNextWidgetNum(widgetType)

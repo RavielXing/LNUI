@@ -1,25 +1,24 @@
--- ==========================================================================
+
 -- LNuiCompat.lua —— 客户端检测与功能门控（集中管理，唯一入口）
---
+
 -- 背景：
 --   LNuiChat 面向正式服 12.1.5 开发。无限服（WoW Forever）共享正式服主分支
 --   UI 架构与 12.1.5 的绝大部分 API，但继承了“至暗之夜”引入的插件限制
 --   （secret values、光环容器变更等），且其 WOW_PROJECT_ID 仍返回
 --   WOW_PROJECT_MAINLINE，无法用项目 ID 区分二者的运行环境。
---
+
 -- 设计原则：
 --   1. 客户端检测集中在本文件，各功能文件不得自行判断客户端类型；
 --   2. 功能开关集中在本文件 FEATURES 注册表，各功能文件只在“入口处”
 --      调用一次 IsFeatureAvailable() 查询，不散落 if IsForever() 判断；
 --   3. 正式服上所有查询恒返回“可用”，保证正式服行为与改造前完全一致；
 --   4. 检测信号未命中时一律按正式服处理（宁可漏判，不误伤正式服）。
---
+
 -- 手动覆盖（自动检测失灵时的保底手段，写入 SavedVariables 持久化）：
 --     /lncompat forever  —— 强制按无限服处理
 --     /lncompat retail   —— 强制按正式服处理
 --     /lncompat auto     —— 恢复自动检测
 --     /lncompat          —— 查看当前检测结果与各功能开关状态
--- ==========================================================================
 
 local print = print
 local type, ipairs, pairs, tostring = type, ipairs, pairs, tostring
@@ -36,11 +35,9 @@ local ICON = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[�
 local Compat = _G.LNuiChatCompat or {}
 _G.LNuiChatCompat = Compat
 
--- ==========================================================
 -- 一、检测信号配置
 -- 无限服客户端更新导致检测失灵时，只需维护下面三张表，
 -- 或让玩家用 /lncompat forever 手动指定，无需改动其它文件。
--- ==========================================================
 
 -- 信号 1：无限服客户端注入到全局表的专有标识（最可靠、优先级最高）。
 -- 请按无限服客户端实际注入的全局名增删；列了不存在的名字不会有任何副作用。
@@ -63,9 +60,8 @@ local FOREVER_BUILD_PREFIXES = {
     "1.60",
 }
 
--- ==========================================================
 -- 二、客户端检测
--- ==========================================================
+
 local detectValue = false   -- 当前判定：true=无限服
 local detectFinal = false   -- 是否已得出最终结论（得出后不再复检）
 
@@ -140,12 +136,11 @@ function Compat:GetClientName()
     return self:IsForeverClient() and "无限服" or "正式服"
 end
 
--- ==========================================================
 -- 三、功能门控注册表（集中一处）
 -- available：该功能在无限服上是否可用；正式服恒可用，不受此表影响。
 -- reason：  不可用原因，用于设置界面与 /lncompat 状态查询。
 -- 如实测某功能在无限服上其实可用，把 available 改回 true 即可。
--- ==========================================================
+
 local FEATURES = {
     TimestampCopy = {
         available = false,
@@ -186,9 +181,8 @@ function Compat:GetFeatureDesc(featureId)
     return f and f.desc or featureId
 end
 
--- ==========================================================
 -- 四、/lncompat 命令（登录时不做任何提示输出）
--- ==========================================================
+
 local function PrintMsg(msg)
     print(ICON .. msg)
 end

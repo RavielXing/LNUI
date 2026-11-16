@@ -15,18 +15,16 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 104, settings = true})
-
 
 map.nodes[71606180] = Rare({
     id = 18695,
     rewards = {
-        Achievement({id = 1312, criteria = 4504}), 
-        Transmog({item = 31225, slot = L['cloth']}), 
-        Transmog({item = 31224, slot = L['leather']}), 
-        Transmog({item = 31223, slot = L['mail']}), 
-        Transmog({item = 31221, slot = L['plate']}) 
+        Achievement({id = 1312, criteria = 4504}),
+        Transmog({item = 31225, slot = L['cloth']}),
+        Transmog({item = 31224, slot = L['leather']}),
+        Transmog({item = 31223, slot = L['mail']}),
+        Transmog({item = 31221, slot = L['plate']})
     },
     pois = {
         POI({
@@ -39,16 +37,16 @@ map.nodes[71606180] = Rare({
             68406200, 68805980, 68806180, 71006220
         })
     }
-}) 
+})
 
 map.nodes[73602900] = Rare({
     id = 18694,
     rewards = {
-        Achievement({id = 1312, criteria = 4508}), 
-        Transmog({item = 31220, slot = L['cloth']}), 
-        Transmog({item = 31219, slot = L['leather']}), 
-        Transmog({item = 31218, slot = L['mail']}), 
-        Transmog({item = 31217, slot = L['plate']}) 
+        Achievement({id = 1312, criteria = 4508}),
+        Transmog({item = 31220, slot = L['cloth']}),
+        Transmog({item = 31219, slot = L['leather']}),
+        Transmog({item = 31218, slot = L['mail']}),
+        Transmog({item = 31217, slot = L['plate']})
     },
     pois = {
         POI({
@@ -56,16 +54,16 @@ map.nodes[73602900] = Rare({
             55007120, 58807040, 59207060, 66602620, 67202320, 70602880, 73003020
         })
     }
-}) 
+})
 
 local Kraator = Class('kraator', Rare, {
     id = 18696,
     rewards = {
-        Achievement({id = 1312, criteria = 4515}), 
-        Transmog({item = 31216, slot = L['cloth']}), 
-        Transmog({item = 31215, slot = L['leather']}), 
-        Transmog({item = 31214, slot = L['mail']}), 
-        Transmog({item = 31213, slot = L['plate']}) 
+        Achievement({id = 1312, criteria = 4515}),
+        Transmog({item = 31216, slot = L['cloth']}),
+        Transmog({item = 31215, slot = L['leather']}),
+        Transmog({item = 31214, slot = L['mail']}),
+        Transmog({item = 31213, slot = L['plate']})
     },
     pois = {
         POI({
@@ -74,10 +72,9 @@ local Kraator = Class('kraator', Rare, {
             59404680, 59604640
         })
     }
-}) 
+})
 
-map.nodes[59834686] = Kraator() 
-
+map.nodes[59834686] = Kraator()
 
 map.nodes[61885948] = Quest({
     label = '{npc:22113}',
@@ -85,17 +82,17 @@ map.nodes[61885948] = Quest({
     quest = 10804,
     note = L['mordenai_note'],
     rewards = {
-        ns.reward.Quest({id = 10804}), 
-        ns.reward.Quest({id = 10811}), 
-        ns.reward.Quest({id = 10814}), 
-        ns.reward.Quest({id = 10836}), 
-        ns.reward.Quest({id = 10837}), 
-        ns.reward.Quest({id = 10854}), 
-        ns.reward.Quest({id = 10858}), 
-        ns.reward.Quest({id = 10866}), 
-        ns.reward.Quest({id = 10870}), 
-        ns.reward.Quest({id = 11012}), 
-        ns.reward.Quest({id = 11013}) 
+        ns.reward.Quest({id = 10804}),
+        ns.reward.Quest({id = 10811}),
+        ns.reward.Quest({id = 10814}),
+        ns.reward.Quest({id = 10836}),
+        ns.reward.Quest({id = 10837}),
+        ns.reward.Quest({id = 10854}),
+        ns.reward.Quest({id = 10858}),
+        ns.reward.Quest({id = 10866}),
+        ns.reward.Quest({id = 10870}),
+        ns.reward.Quest({id = 11012}),
+        ns.reward.Quest({id = 11013})
     },
     pois = {
         Path({
@@ -103,58 +100,57 @@ map.nodes[61885948] = Quest({
             60825848, 60615798, 60705850, 60275875, 59775872, 59245871
         })
     }
-}) 
+})
 
 map.nodes[71986485] = Quest({
     icon = 132526,
-    questDeps = {11013}, 
+    questDeps = {11013},
     quest = 11035,
     note = L['not_so_friendly_skies_note'],
     rewards = {
-        ns.reward.Quest({id = 11035}), 
-        ns.reward.Item({item = 32509}) 
+        ns.reward.Quest({id = 11035}),
+        ns.reward.Item({item = 32509})
     }
-}) 
+})
 
 map.nodes[71986485] = Quest({
     icon = 132526,
-    questDeps = {11013}, 
+    questDeps = {11013},
     quest = 11035,
     note = L['not_so_friendly_skies_note'],
     rewards = {
-        ns.reward.Quest({id = 11035}), 
-        ns.reward.Item({item = 32509}) 
+        ns.reward.Quest({id = 11035}),
+        ns.reward.Item({item = 32509})
     }
-}) 
+})
 
 map.nodes[65598595] = ns.node.Collectible({
     id = 23489,
     icon = 'peg_bl',
     scale = 2,
-    questDeps = {11013}, 
+    questDeps = {11013},
     requires = {
-        ns.requirement.Reputation(1015, 8) 
+        ns.requirement.Reputation(1015, 8)
     },
     rewards = {
-        Achievement({id = 9713, criteria = 26800}), 
-        Mount({item = 32857, id = 186}), 
-        Mount({item = 32858, id = 187}), 
-        Mount({item = 32859, id = 188}), 
-        Mount({item = 32860, id = 189}), 
-        Mount({item = 32861, id = 190}), 
-        Mount({item = 32862, id = 191}) 
+        Achievement({id = 9713, criteria = 26800}),
+        Mount({item = 32857, id = 186}),
+        Mount({item = 32858, id = 187}),
+        Mount({item = 32859, id = 188}),
+        Mount({item = 32860, id = 189}),
+        Mount({item = 32861, id = 190}),
+        Mount({item = 32862, id = 191})
     }
 })
-
 
 local NetherwingEgg = ns.Class('NetherwingEgg', Node, {
     label = L['netherwing_egg'],
     note = L['netherwing_egg_note'],
     icon = 'peg_gn',
-    questDeps = {11013}, 
+    questDeps = {11013},
     group = ns.groups.NETHERWING_EGGS,
     rewards = {
-        ns.reward.Item({item = 32506}) 
+        ns.reward.Item({item = 32506})
     },
     pois = {POI({66008647, color = 'Green'})}
 })
@@ -269,7 +265,6 @@ map.nodes[78867961] = NetherwingEgg()
 map.nodes[78888334] = NetherwingEgg()
 map.nodes[79588800] = NetherwingEgg()
 
-
 map.nodes[37203620] = Safari.AshViper({
     pois = {
         POI({
@@ -288,7 +283,7 @@ map.nodes[37203620] = Safari.AshViper({
             66606340, 67003740, 67203760, 69204460, 75808340
         })
     }
-}) 
+})
 
 map.nodes[46604580] = Safari.FelFlame({
     pois = {
@@ -316,7 +311,7 @@ map.nodes[46604580] = Safari.FelFlame({
             60804020, 61604100, 62404040, 62604040, 63804100
         })
     }
-}) 
+})
 
 map.nodes[45603180] = Safari.Scorpid({
     pois = {
@@ -329,7 +324,7 @@ map.nodes[45603180] = Safari.Scorpid({
             66404400, 70406700
         })
     }
-}) 
+})
 
 map.nodes[45005820] = Safari.TaintedCockroach({
     pois = {
@@ -342,4 +337,4 @@ map.nodes[45005820] = Safari.TaintedCockroach({
             61405660, 61406600, 62803660, 64203500, 66204400, 70406700
         })
     }
-}) 
+})

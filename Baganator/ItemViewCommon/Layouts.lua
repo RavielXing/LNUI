@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 local function GetNameFromLink(itemLink)
@@ -27,9 +27,8 @@ local function RegisterHighlightSimilarItems(self)
   end, self)
 end
 
--- Supplied by Syndicator
 local LibBattlePetTooltipLine = LibStub("LibBattlePetTooltipLine-1-0", true)
--- Used to ease adding to battle pet tooltip which doesn't have AddDoubleLine
+
 local function AddDoubleLine(tooltip, left, right, ...)
   if tooltip.AddDoubleLine then
     tooltip:AddDoubleLine(left, right, ...)
@@ -163,9 +162,16 @@ local function FlowButtonsRows(self, rowWidth)
     end
   end
   local iconPaddingScaled = iconPadding * 37 / iconSize
+  local buttonsByRow = {}
   for _, button in ipairs(self.buttons) do
+    buttonsByRow[rows] = buttonsByRow[rows] or {}
+    buttonsByRow[rows][cols] = button
     button:SetPoint("TOPLEFT", self, cols * (37 + iconPaddingScaled), - rows * (37 + iconPaddingScaled))
+
     button:SetScale(iconSize / 37)
+
+    button.position = {x = cols + 1, y = rows + 1}
+
     cols = cols + 1
     if cols >= rowWidth then
       cols = 0
@@ -185,9 +191,16 @@ local function FlowButtonsColumns(self, rowWidth)
   local rows, cols = 0, 0
 
   local iconPaddingScaled = iconPadding * 37 / iconSize
+  local buttonsByRow = {}
   for _, button in ipairs(self.buttons) do
+    buttonsByRow[rows] = buttonsByRow[rows] or {}
+    buttonsByRow[rows][cols] = button
     button:SetPoint("TOPLEFT", self, cols * (37 + iconPaddingScaled), - rows * (37 + iconPaddingScaled))
+
     button:SetScale(iconSize / 37)
+
+    button.position = {x = cols + 1, y = rows + 1}
+
     rows = rows + 1
     if rows >= columnHeight then
       rows = 0
@@ -351,7 +364,7 @@ function BaganatorCachedBagLayoutMixin:ShowBags(bagData, source, indexes, indexe
     local bagIndex = tIndexOf(indexes, bagID)
     if bagIndex ~= nil and bagData[bagIndex] and indexesToUse[bagIndex] then
       local bag = self.buttonsByBag[bagID]
-      -- bag may be nil due to past caching error (now fixed)
+
       if bag ~= nil then
         for index, slotInfo in ipairs(bagData[bagIndex]) do
           local button = bag[index]
@@ -831,8 +844,7 @@ function BaganatorLiveCategoryLayoutMixin:DeallocateUnusedButtons(cacheList)
     if not used[key] or used[key] < #list then
       for index = #list, 1, -1 do
         local button = list[index]
-        -- We match by bag and slot to avoid redrawing (and breaking clicks) on
-        -- existing items
+
         if matchingSlots[key] == nil or button.BGR.itemCount ~= matchingSlots[key][button:GetParent():GetID() .. "_" .. button:GetID()] then
           if not button.isDummy then
             self.buttonPool:Release(button)
@@ -913,6 +925,9 @@ function BaganatorLiveCategoryLayoutMixin:ShowGroup(cacheList, rowWidth, categor
       SetItemButtonDesaturated(newButton, (C_Item.DoesItemExist(itemLocation) and C_Item.IsLocked(itemLocation)) or (newButton.BGR and newButton.BGR.persistIconGrey))
     end
     table.insert(self.buttons, newButton)
+    if #self.buttons > 1 then
+      addonTable.Gamepad.LinkButtons(self.buttons[#self.buttons - 1], "Right", newButton)
+    end
   end
 
   self.buttonsByKey = {}

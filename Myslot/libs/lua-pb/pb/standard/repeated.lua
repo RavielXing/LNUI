@@ -23,9 +23,13 @@ local function new_message_repeated(field)
 	mt.__index = mt
 	setmetatable(mt,{
 	__call = function(mt, data)
+
 		if data and data[repeated_tag] == field then return data end
+
 		local self = setmetatable({}, mt)
+
 		if not data then return self end
+
 		for i=1,#data do
 			self[i] = new(data[i])
 		end
@@ -58,9 +62,12 @@ local function new_message_repeated(field)
 		local idx = #self
 		for i=1,#src do
 			local msg2 = src[i]
+
 			local val = new()
+
 			idx = idx + 1
 			self[idx] = val
+
 			val:MergeFrom(msg2)
 		end
 	end
@@ -82,9 +89,13 @@ local function new_basic_repeated(field)
 	mt.__index = mt
 	setmetatable(mt,{
 	__call = function(mt, data)
+
 		if data and data[repeated_tag] == field then return data end
+
 		local self = setmetatable({}, mt)
+
 		if not data then return self end
+
 		for i=1,#data do
 			self[i] = data[i]
 		end
@@ -98,6 +109,7 @@ local function new_basic_repeated(field)
 	end
 
 	function mt:IsInitialized()
+
 		return true
 	end
 
@@ -110,6 +122,7 @@ local function new_basic_repeated(field)
 	function mt:MergeFrom(src)
 		local idx = #self
 		for i=1,#src do
+
 			idx = idx + 1
 			self[idx] = src[i]
 		end
@@ -122,7 +135,6 @@ local function new_basic_repeated(field)
 
 	return mt
 end
-
 
 function _M.new(field)
 	if field.is_message then

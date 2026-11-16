@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- MessageFrame.lua
---
--- Abin
--- 2010-9-28
-------------------------------------------------------------
 
 local IsShiftKeyDown = IsShiftKeyDown
 local min = min
@@ -37,11 +31,9 @@ local MESSAGE_ADD_HEIGHT = 35
 
 local curButton, curData, curName
 
--- Forward declarations (assigned after `endButton` exists). Without this, `SetData` above would see a global `MessageList_*` = nil.
 local MessageList_UpdateEndFlash, MessageList_StopEndFlashTicker, MessageList_StartEndFlashTicker
 local endFlashTicker
 
--- Message frame
 local frame = addon.templates.CreateFrame("WhisperPopMessageFrame", addon.frame)
 addon.messageFrame = frame
 addon.templates.RegisterDelayHideFrame(frame)
@@ -70,7 +62,6 @@ protectCheck:SetPoint("LEFT", frame.icon, "RIGHT", 230, 0)
 local checkText = _G[protectCheck:GetName().."Text"]
 frame.protectCheckText = checkText
 
---- Only call from: (1) switching conversation PrepareConversation (2) protect checkbox OnClick (3) Core ApplyContentFontStyle after font change.
 local function MessageFrame_RefreshProtectLabel()
 	if protectCheck:GetChecked() then
 		checkText:SetText(L["protected"])
@@ -105,8 +96,6 @@ protectCheck:SetScript("OnClick", function(self)
 	end
 end)
 
--- Plain ScrollingMessageFrame (no ChatFrameTemplate): retail ChatFrameMixin:OnLoad
--- assumes ScrollToBottomButton, which only FloatingChatFrameTemplate provides.
 local list = CreateFrame("ScrollingMessageFrame", "WhisperPopScrollingMessageFrame", frame)
 list:SetPoint("TOPLEFT", frame.icon, "BOTTOMLEFT", 0, -6)
 list:SetWidth(LIST_WIDTH)
@@ -114,7 +103,7 @@ list:SetFontObject(ChatFontNormal)
 list:SetFading(false)
 list:SetMaxLines(addon.MAX_MESSAGES)
 list:SetJustifyH("LEFT")
--- Indented wrap keys off the first glyph; proportional fonts make wrapped lines look staggered.
+
 list:SetIndentedWordWrap(false)
 list:SetHyperlinksEnabled(true)
 list:SetScript("OnHyperlinkClick", function(self, link, text, button)
@@ -122,7 +111,6 @@ list:SetScript("OnHyperlinkClick", function(self, link, text, button)
 end)
 list:Show()
 
--- A hidden FontString to determine height of every message text
 local totalHeight = 0
 local testFont = list:CreateFontString(nil, "ARTWORK", "ChatFontNormal")
 frame.messageScrollList = list
@@ -212,7 +200,6 @@ function frame:AddMessage(text, inform, timeStamp, update)
 	end
 end
 
--- Split load: header + empty body immediately; heavy AddMessage loop can be debounced from MainFrame when hovering the list.
 function frame:PrepareConversation(button, data)
 	if curData == data then
 		return
@@ -320,7 +307,6 @@ end)
 frame.topClose:SetScript("OnEnter", StopCounting)
 frame.topClose:SetScript("OnLeave", StartCounting)
 
--- Message link hover tooltips (item / enchant / spell / …).
 local linkTypes = {
 	item = true,
 	enchant = true,
@@ -383,7 +369,6 @@ local function CreateScrollButton(name, parentFuncName)
 	return button
 end
 
--- Scroll buttons
 local endButton = CreateScrollButton("End", "ScrollToBottom")
 endButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -3, 12)
 
@@ -395,7 +380,6 @@ upButton:SetPoint("BOTTOM", downButton, "TOP", 0, -6)
 
 addon.templates.CreateFlash(endButton)
 
--- Scroll-end flash: avoid per-frame OnUpdate on the ScrollingMessageFrame; poll at low frequency while the panel is open.
 MessageList_UpdateEndFlash = function()
 	if list:AtBottom() then
 		endButton:StopFlash()

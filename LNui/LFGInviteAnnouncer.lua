@@ -101,7 +101,7 @@ f:SetScript("OnEvent", function(self, event, resultid, status, prevstatus, title
         end
 
         local msg = tostring(name) .. " - " .. tostring(msgTitle or "")  -- 移除了"已加入："提示
-        -- print("|cffb044a2[LFG]|r " .. msg)
+
         ShowAnnounce(msg)
     end)
 end)

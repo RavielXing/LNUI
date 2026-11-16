@@ -454,6 +454,5 @@ L["YOU"] = "你"
 L["YOU_COLUMN"] = "你？"
 L["YOUR_HISTORY"] = "你的历史"
 
-
   return L
 end

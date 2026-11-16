@@ -20,7 +20,7 @@ module.db.tableFood = not ExRT.isClassic and {
 						[185736]=5,
 [257413]=5,	[257418]=5,	[257408]=5,	[257422]=5,	[259449]=10,	[259452]=10,	[259448]=10,	[259453]=10,	[288074]=5,
 [257415]=10,	[257420]=10,	[257410]=10,	[257424]=10,	[259455]=14,	[259456]=14,	[259454]=14,	[259457]=10,	[288075]=10,
-								[290468]=10,	[290469]=10,	[290467]=10,	
+								[290468]=10,	[290469]=10,	[290467]=10,
 								[285719]=5,	[285720]=5,	[285721]=5,	[288074]=5,	[288075]=10,	[286171]=10,
 								[297117]=14,	[297118]=14,	[297116]=14,
 [297034]=14,	[297035]=14,	[297039]=14,	[297037]=14,							[297119]=14,	[297040]=14,
@@ -42,10 +42,9 @@ module.db.tableFood = not ExRT.isClassic and {
 	[57371]=true,	[57360]=true,	[57079]=true,	[57097]=true,	[57334]=true,	[57139]=true,	[57286]=true,	[57100]=true,
 	[57102]=true,	[57288]=true,	[53284]=true,	[57111]=true,	[57286]=true,	[57107]=true,	[57288]=true,
 
-
-	[95879]=true,	[91338]=true,	[87635]=true,	[87552]=true,	[87549]=true,	[87556]=true,	[87564]=true,	[87554]=true,	[87562]=true,	
-	[87550]=true,	[87699]=true,	[87548]=true,	[87551]=true,	[87561]=true,	[87563]=true,	[87634]=true,	[87555]=true,	[87557]=true,	
-	[87558]=true,	[87559]=true,	[87697]=true,	[87560]=true,	[100368]=true,	[100373]=true,	[100375]=true,	[100377]=true,	[87565]=true,	
+	[95879]=true,	[91338]=true,	[87635]=true,	[87552]=true,	[87549]=true,	[87556]=true,	[87564]=true,	[87554]=true,	[87562]=true,
+	[87550]=true,	[87699]=true,	[87548]=true,	[87551]=true,	[87561]=true,	[87563]=true,	[87634]=true,	[87555]=true,	[87557]=true,
+	[87558]=true,	[87559]=true,	[87697]=true,	[87560]=true,	[100368]=true,	[100373]=true,	[100375]=true,	[100377]=true,	[87565]=true,
 	[87546]=true,	[87547]=true,	[87545]=true,
 
 	[104283]=true,	[104280]=true,	[104277]=true,	[104275]=true,	[104272]=true,
@@ -57,7 +56,7 @@ module.db.tableFood = not ExRT.isClassic and {
 module.db.StaminaFood = {[201638]=true,[259457]=true,[288075]=true,[288074]=true,[297119]=true,[297040]=true,}
 
 module.db.tableFood_headers = ExRT.isClassic and {0,375} or {0,5,10,14}
-module.db.tableFlask = not ExRT.isClassic and {	
+module.db.tableFlask = not ExRT.isClassic and {
 	[1236763]=90,	[1239355]=90,	[1235057]=90,	[1239755]=90,	[1236767]=90,
 	[1235111]=90,	[1235110]=90,	[1235108]=90,
 
@@ -88,15 +87,15 @@ module.db.tableFlask = not ExRT.isClassic and {
 	[11406]=true,	[28496]=true,	[28489]=true,	[28515]=true,	[38910]=true,	[38927]=true,	[28511]=true,
 	[28537]=true,	[28513]=true,	[28512]=true,	[28536]=true,	[28538]=true,
 
-	[53760]=true,	[53755]=true,	[67019]=true,	[53758]=true,	[54212]=true,	[62380]=true,	[53752]=true,	[53760]=true,	
-	[53755]=true,	[53758]=true,	[54212]=true,	
+	[53760]=true,	[53755]=true,	[67019]=true,	[53758]=true,	[54212]=true,	[62380]=true,	[53752]=true,	[53760]=true,
+	[53755]=true,	[53758]=true,	[54212]=true,
 	[28497]=true,	[33721]=true,	[60347]=true,	[53749]=true,	[60346]=true,	[53746]=true,	[60345]=true,	[53764]=true,
 	[53748]=true,	[60344]=true,	[60341]=true,	[53763]=true,	[53751]=true,	[60340]=true,	[53747]=true,	[60343]=true,
-	[63729]=true,	
+	[63729]=true,
 
-	[79631]=true,	[109933]=true,	[79477]=true,	[79635]=true,	[79480]=true,	[79468]=true,	[79481]=true,	[79632]=true,	
+	[79631]=true,	[109933]=true,	[79477]=true,	[79635]=true,	[79480]=true,	[79468]=true,	[79481]=true,	[79632]=true,
 	[79474]=true,	[91722]=true,	[80532]=true,
-	[79471]=true,	[79470]=true,	[79472]=true,	[92731]=true,	[79469]=true,	[92729]=true,	[94160]=true,	[92730]=true,	
+	[79471]=true,	[79470]=true,	[79472]=true,	[92731]=true,	[79469]=true,	[92729]=true,	[94160]=true,	[92730]=true,
 	[92725]=true,
 
 	[1213886]=true,	[1213892]=true,	[1213901]=true,	[1213897]=true,
@@ -106,67 +105,66 @@ module.db.tableFlask = not ExRT.isClassic and {
 }
 module.db.tableFlask_headers = ExRT.isClassic and {0,1} or {0,70,90}
 module.db.tablePotion = ExRT.isMoP and {
-	[105702]=true,	
-	[105697]=true,	
-	[105706]=true,	
-	[105709]=true,	
-	[105701]=true,	
-	[105707]=true,	
-	[105698]=true,	
-	[105708]=true,	
-	[105704]=true,	
-	[125282]=true,	
+	[105702]=true,
+	[105697]=true,
+	[105706]=true,
+	[105709]=true,
+	[105701]=true,
+	[105707]=true,
+	[105698]=true,
+	[105708]=true,
+	[105704]=true,
+	[125282]=true,
 } or {
-	[188024]=true,	
-	[250871]=true,	
-	[252753]=true,	
-	[250872]=true,	
+	[188024]=true,
+	[250871]=true,
+	[252753]=true,
+	[250872]=true,
 
-	[279152]=true,	
-	[279151]=true,	
-	[279154]=true,	
-	[279153]=true,	
-	[251231]=true,	
+	[279152]=true,
+	[279151]=true,
+	[279154]=true,
+	[279153]=true,
+	[251231]=true,
 
-	[298152]=true,	
-	[298146]=true,	
-	[298153]=true,	
-	[298154]=true,	
-	[298155]=true,	
+	[298152]=true,
+	[298146]=true,
+	[298153]=true,
+	[298154]=true,
+	[298155]=true,
 
-	[298225]=true,	
-	[298317]=true,	
-	[300714]=true,	
-	[300741]=true,	
+	[298225]=true,
+	[298317]=true,
+	[300714]=true,
+	[300741]=true,
 
+	[251316]=true,
+	[269853]=true,
 
-	[251316]=true,	
-	[269853]=true,	
+	[250873]=true,
+	[250878]=true,
+	[251143]=true,
 
-	[250873]=true,	
-	[250878]=true,	
-	[251143]=true,	
+	[307159]=true,
+	[307162]=true,
+	[307163]=true,
+	[307164]=true,
+	[307160]=true,
 
-	[307159]=true,	
-	[307162]=true,	
-	[307163]=true,	
-	[307164]=true,	
-	[307160]=true,	
+	[307161]=true,
+	[307194]=true,
+	[307193]=true,
 
-	[307161]=true,	
-	[307194]=true,	
-	[307193]=true,	
-
-	[307497]=true,	
-	[307494]=true,	
-	[307496]=true,	
-	[307495]=true,	
-	[322302]=true,	
-	[344314]=true,	
-	[307199]=true,	
-	[342890]=true,	
-	[307196]=true,	
-	[307195]=true,	
+	[307497]=true,
+	[307494]=true,
+	[307496]=true,
+	[307495]=true,
+	[322302]=true,
+	[344314]=true,
+	[307199]=true,
+	[342890]=true,
+	[307196]=true,
+	[307195]=true,
 
 	[370607]=true,
 	[371028]=true,
@@ -365,12 +363,12 @@ if ExRT.isMoP then
 	}
 elseif ExRT.isCata then
 	module.db.classicBuffs = {
-		{"druid","5% Stats",136078,{[79061]=true,[90363]=true,[79063]=true}},	
-		{"int","Int",135932,{[79058]=true,[61316]=true,[54424]=true,[79038]=true}},	
+		{"druid","5% Stats",136078,{[79061]=true,[90363]=true,[79063]=true}},
+		{"int","Int",135932,{[79058]=true,[61316]=true,[54424]=true,[79038]=true}},
 		{"spd","SPD",135932,{[79058]=true,[61316]=true,[52109]=true,[77747]=true,[53646]=true,[79038]=true}},
-		{"str","Str+Agi",132333,{[57330]=true,[93435]=true,[8076]=true,[6673]=true}},	
-		{"ap","AP",136110,{[53138]=true,[19506]=true,[79102]=true,[30808]=true}},	
-		{"stamina","Stamina",135987,{[79105]=true,[90364]=true,[6307]=true,[469]=true}},	
+		{"str","Str+Agi",132333,{[57330]=true,[93435]=true,[8076]=true,[6673]=true}},
+		{"ap","AP",136110,{[53138]=true,[19506]=true,[79102]=true,[30808]=true}},
+		{"stamina","Stamina",135987,{[79105]=true,[90364]=true,[6307]=true,[469]=true}},
 		{"mp5","MP5",135908,{[79102]=true,[5677]=true,[54424]=true}},
 		{"crit","Crit",136112,{[24932]=true,[393387]=true,[51470]=true,[51701]=true,[90309]=true,[24604]=true}},
 		{"hastecast","Cast speed",136057,{[24907]=true,[49868]=true,[2895]=true}},
@@ -378,52 +376,52 @@ elseif ExRT.isCata then
 	}
 elseif ExRT.isLK then
 	module.db.classicBuffs = {
-		{"druid","Druid",136078,{[48470]=9,[26991]=8,[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,[26990]=8,[48469]=9,[69381]=9}},	
-		{"int","Int",135932,{[43002]=7,[27126]=6,[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5,[27127]=6,[42995]=7,[61316]=3,[61024]=7}},	
-		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,[2048]=8,[47436]=9}},	
-		{"spirit","Spirit",135946,{[27681]=4,[32999]=5,[48074]=6,[14752]=1,[14818]=2,[14819]=3,[27841]=4,[25312]=5,[48073]=6}},	
-		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,[25431]=7,[48040]=8,[48168]=9}},	
-		{"shadow","Shadow",136121,{[48170]=5,[25433]=4,[10958]=3,[976]=1,[10957]=2,[27683]=3,[39374]=4,[48169]=5}},	
-		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[25392]=7,[48162]=8,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,[25389]=7,[48161]=8}},	
+		{"druid","Druid",136078,{[48470]=9,[26991]=8,[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,[26990]=8,[48469]=9,[69381]=9}},
+		{"int","Int",135932,{[43002]=7,[27126]=6,[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5,[27127]=6,[42995]=7,[61316]=3,[61024]=7}},
+		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,[2048]=8,[47436]=9}},
+		{"spirit","Spirit",135946,{[27681]=4,[32999]=5,[48074]=6,[14752]=1,[14818]=2,[14819]=3,[27841]=4,[25312]=5,[48073]=6}},
+		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,[25431]=7,[48040]=8,[48168]=9}},
+		{"shadow","Shadow",136121,{[48170]=5,[25433]=4,[10958]=3,[976]=1,[10957]=2,[27683]=3,[39374]=4,[48169]=5}},
+		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[25392]=7,[48162]=8,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,[25389]=7,[48161]=8}},
 	}
 elseif ExRT.isBC then
 	module.db.classicBuffs = {
-		{"druid","Druid",136078,{[26991]=8,[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,[26990]=8,}},	
-		{"int","Int",135932,{[27126]=6,[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5,[27127]=6,}},	
-		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,[2048]=8,}},	
-		{"spirit","Spirit",135946,{[27681]=4,[32999]=5,[14752]=1,[14818]=2,[14819]=3,[27841]=4,[25312]=5,}},	
-		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,[25431]=7,}},	
-		{"shadow","Shadow",136121,{[25433]=4,[10958]=3,[976]=1,[10957]=2,[27683]=3,[39374]=4,}},	
-		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[25392]=7,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,[25389]=7,}},	
+		{"druid","Druid",136078,{[26991]=8,[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,[26990]=8,}},
+		{"int","Int",135932,{[27126]=6,[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5,[27127]=6,}},
+		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,[2048]=8,}},
+		{"spirit","Spirit",135946,{[27681]=4,[32999]=5,[14752]=1,[14818]=2,[14819]=3,[27841]=4,[25312]=5,}},
+		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,[25431]=7,}},
+		{"shadow","Shadow",136121,{[25433]=4,[10958]=3,[976]=1,[10957]=2,[27683]=3,[39374]=4,}},
+		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[25392]=7,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,[25389]=7,}},
 	}
 else
 	module.db.classicBuffs = {
-		{"druid","Druid",136078,{[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,}},	
-		{"int","Int",135932,{[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5}},	
-		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,}},	
-		{"spirit","Spirit",135946,{[27681]=4,[14752]=1,[14818]=2,[14819]=3,[27841]=4,}},	
-		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,}},	
-		{"shadow","Shadow",136121,{[10958]=3,[976]=1,[10957]=2,[27683]=3,}},	
-		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,}},	
+		{"druid","Druid",136078,{[21850]=7,[21849]=6,[1126]=1,[5232]=2,[5234]=4,[6756]=3,[8907]=5,[9884]=6,[9885]=7,}},
+		{"int","Int",135932,{[10157]=5,[10156]=4,[1461]=3,[1460]=2,[1459]=1,[23028]=5}},
+		{"ap","AP",132333,{[6673]=1,[5242]=2,[6192]=3,[11549]=4,[11550]=5,[11551]=6,[25289]=7,}},
+		{"spirit","Spirit",135946,{[27681]=4,[14752]=1,[14818]=2,[14819]=3,[27841]=4,}},
+		{"armor","Armor",135926,{[588]=1,[7128]=2,[602]=3,[1006]=4,[10951]=5,[10952]=6,}},
+		{"shadow","Shadow",136121,{[10958]=3,[976]=1,[10957]=2,[27683]=3,}},
+		{"stamina","Stamina",135987,{[1243]=1,[21562]=5,[21564]=6,[1244]=2,[1245]=3,[2791]=4,[10937]=5,[10938]=6,}},
 	}
 end
 if ExRT.isCata then
 
 elseif ExRT.isLK then
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[27140]=8,[48931]=9,[48932]=10,[25782]=6,[25916]=7,[27141]=8,[48933]=9,[48934]=10}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[27142]=7,[48935]=8,[48936]=9,[25894]=5,[25918]=6,[27143]=7,[48937]=8,[48938]=9}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,[69378]=1}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135911,{[25899]=1,[20911]=1}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[27140]=8,[48931]=9,[48932]=10,[25782]=6,[25916]=7,[27141]=8,[48933]=9,[48934]=10}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[27142]=7,[48935]=8,[48936]=9,[25894]=5,[25918]=6,[27143]=7,[48937]=8,[48938]=9}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,[69378]=1}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135911,{[25899]=1,[20911]=1}}
 elseif ExRT.isBC then
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[27140]=8,[25782]=6,[25916]=7,[27141]=8}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[27142]=7,[25894]=5,[25918]=6,[27143]=7,}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[27140]=8,[25782]=6,[25916]=7,[27141]=8}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[27142]=7,[25894]=5,[25918]=6,[27143]=7,}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}
 elseif (ExRT.isClassic and UnitFactionGroup("player") == "Alliance") or ExRT.isFE then
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[25782]=6,[25916]=7,}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[25894]=5,[25918]=6,}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}	
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}	
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[25782]=6,[25916]=7,}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[25894]=5,[25918]=6,}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}
+	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}
 end
 module.db.tableClassicBuff = {}
 if ExRT.isClassic or ExRT.isFE then
@@ -493,7 +491,7 @@ local function GetPotion(arg1)
 	local function toChat(h)
 		local chat_type = ExRT.F.chatType(true)
 		if arg1 == 2 then print(h) end
-		if arg1 == 1 then SendChatMessage(h,chat_type) end  
+		if arg1 == 1 then SendChatMessage(h,chat_type) end
 	end
 
 	table.sort(t,function(a,b) return a[2]>b[2] end)
@@ -530,7 +528,6 @@ local function GetHs(arg1)
 	end
 	toChat(h)
 end
-
 
 local function PublicResults(msg,chat_type)
 	if msg == "" or not msg then
@@ -683,7 +680,6 @@ local function GetVRunes(checkType)
 	end
 end
 
-
 local function GetFood(checkType)
 	if C_Secrets and C_Secrets.ShouldAurasBeSecret() then
 		return
@@ -713,16 +709,16 @@ local function GetFood(checkType)
 						if module.db.StaminaFood[spellId] and stats then
 							stats = ceil( stats / 1.5 )
 						end
-						stats = foodType or stats			
+						stats = foodType or stats
 						if module.db.tableFoodIsBest[spellId] then
 							stats = module.db.tableFoodIsBest[spellId]
 						end
 
-						if spellId == 201641 or spellId == 201640 or spellId == 201639 or spellId == 201638 then 
+						if spellId == 201641 or spellId == 201640 or spellId == 201639 or spellId == 201638 then
 							stats = foodType
-						elseif spellId == 201636 or spellId == 201634 or spellId == 201635 or spellId == 201637 then 
+						elseif spellId == 201636 or spellId == 201634 or spellId == 201635 or spellId == 201637 then
 							stats = foodType
-						elseif (spellId == 259449 or spellId == 259452 or spellId == 259448 or spellId == 259453) or (spellId == 259455 or spellId == 259456 or spellId == 259454 or spellId == 259457) then 
+						elseif (spellId == 259449 or spellId == 259452 or spellId == 259448 or spellId == 259453) or (spellId == 259455 or spellId == 259456 or spellId == 259454 or spellId == 259457) then
 							stats = foodType
 						elseif spellId == 185736 then
 							stats = foodType
@@ -986,7 +982,7 @@ local function GetRaidBuffs(checkType)
 			if f[k] > 0 and f[-k] then
 				isAnyBuff = false
 				result = result .. buffsList[k][1] .. " ("..f[k].."), "
-			elseif f[buffsListLen + k] > 0 and not f[-k] and (UnitLevel'player' == 50 and not (ExRT.isClassic or ExRT.isFE)) then	
+			elseif f[buffsListLen + k] > 0 and not f[-k] and (UnitLevel'player' == 50 and not (ExRT.isClassic or ExRT.isFE)) then
 				isAnyBuff = false
 				result = result .. buffsList[k][1] .. " ("..f[buffsListLen + k].."), "
 			end
@@ -1078,7 +1074,7 @@ local function GetOils(checkType)
 				end
 				if not anyOil then
 					local data2 = module.db.oil2[name] or module.db.oil2[shortName]
-					if data2 then 
+					if data2 then
 						anyOil = true
 						if data2.time + 600 < currTime then
 							anyOil = nil
@@ -1156,7 +1152,6 @@ local function GetScrolls(checkType)
 	end
 end
 
-
 module.GetRunes = GetRunes
 module.GetVRunes = GetVRunes
 module.GetFood = GetFood
@@ -1173,7 +1168,6 @@ function module.options:Load()
 	self.tab = ELib:Tabs(self,0,LANDING_PAGE_REPORT,L.raidcheckReadyCheck,L.RaidCheckConsum):Point(0,-36):Size(698,598):SetTo(1)
 	self.tab:SetBackdropBorderColor(0,0,0,0)
 	self.tab:SetBackdropColor(0,0,0,0)
-
 
 	self.food = ELib:Button(self.tab.tabs[1],L.raidcheckfood):Size(230,20):Point(15,-10):OnClick(function() GetFood(IsShiftKeyDown() and 3 or nil) end)
 	self.food.txt = ELib:Text(self.tab.tabs[1],"/rt food",10):Size(100,20):Point("LEFT",self.food,"RIGHT",5,0)
@@ -1209,7 +1203,7 @@ function module.options:Load()
 	self.level2optLine:SetPoint("TOPLEFT",10,-135)
 	self.level2optLine:SetSize(1,1)
 
-	self.chkSlak = ELib:Check(self.tab.tabs[1],L.raidcheckslak,VMRT.RaidCheck.ReadyCheck):Point("TOPLEFT",self.level2optLine,7,0):OnClick(function(self) 
+	self.chkSlak = ELib:Check(self.tab.tabs[1],L.raidcheckslak,VMRT.RaidCheck.ReadyCheck):Point("TOPLEFT",self.level2optLine,7,0):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.ReadyCheck = true
 		else
@@ -1217,7 +1211,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkOnAttack = ELib:Check(self.tab.tabs[1],L.RaidCheckOnAttack,VMRT.RaidCheck.OnAttack):Point("TOPLEFT",self.chkSlak,"TOPLEFT",25,-25):OnClick(function(self) 
+	self.chkOnAttack = ELib:Check(self.tab.tabs[1],L.RaidCheckOnAttack,VMRT.RaidCheck.OnAttack):Point("TOPLEFT",self.chkSlak,"TOPLEFT",25,-25):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.OnAttack = true
 		else
@@ -1225,7 +1219,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkSendSelf = ELib:Check(self.tab.tabs[1],L.RaidCheckSendSelf,VMRT.RaidCheck.SendSelf):Point("TOPLEFT",self.chkOnAttack,"TOPLEFT",0,-25):OnClick(function(self) 
+	self.chkSendSelf = ELib:Check(self.tab.tabs[1],L.RaidCheckSendSelf,VMRT.RaidCheck.SendSelf):Point("TOPLEFT",self.chkOnAttack,"TOPLEFT",0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.SendSelf = true
 		else
@@ -1233,7 +1227,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.disableLFR = ELib:Check(self.tab.tabs[1],L.RaidCheckDisableInLFR,VMRT.RaidCheck.disableLFR):Point("TOPLEFT",self.chkSendSelf,"TOPLEFT",0,-25):OnClick(function(self) 
+	self.disableLFR = ELib:Check(self.tab.tabs[1],L.RaidCheckDisableInLFR,VMRT.RaidCheck.disableLFR):Point("TOPLEFT",self.chkSendSelf,"TOPLEFT",0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.disableLFR = true
 		else
@@ -1241,7 +1235,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.disableNotInRaid = ELib:Check(self.tab.tabs[1],L.RaidCheckDisableNonRaid,VMRT.RaidCheck.disableNotInRaid):Point("TOPLEFT",self.disableLFR,"TOPLEFT",0,-25):OnClick(function(self) 
+	self.disableNotInRaid = ELib:Check(self.tab.tabs[1],L.RaidCheckDisableNonRaid,VMRT.RaidCheck.disableNotInRaid):Point("TOPLEFT",self.disableLFR,"TOPLEFT",0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.disableNotInRaid = true
 		else
@@ -1249,7 +1243,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkRunes = ELib:Check(self.tab.tabs[1],L.RaidCheckRunesEnable,VMRT.RaidCheck.RunesCheck):Point("TOPLEFT",self.level2optLine,7,-125):OnClick(function(self) 
+	self.chkRunes = ELib:Check(self.tab.tabs[1],L.RaidCheckRunesEnable,VMRT.RaidCheck.RunesCheck):Point("TOPLEFT",self.level2optLine,7,-125):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.RunesCheck = true
 		else
@@ -1257,7 +1251,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkBuffs = ELib:Check(self.tab.tabs[1],L.RaidCheckBuffsEnable,VMRT.RaidCheck.BuffsCheck):Point("TOPLEFT",self.chkRunes,0,-25):OnClick(function(self) 
+	self.chkBuffs = ELib:Check(self.tab.tabs[1],L.RaidCheckBuffsEnable,VMRT.RaidCheck.BuffsCheck):Point("TOPLEFT",self.chkRunes,0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.BuffsCheck = true
 		else
@@ -1265,7 +1259,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkKits = ELib:Check(self.tab.tabs[1],L.RaidCheckKitsEnable,VMRT.RaidCheck.KitsCheck):Point("TOPLEFT",self.chkBuffs,0,-25):Tooltip(L.RaidCheckNoAddonOptTooltip):OnClick(function(self) 
+	self.chkKits = ELib:Check(self.tab.tabs[1],L.RaidCheckKitsEnable,VMRT.RaidCheck.KitsCheck):Point("TOPLEFT",self.chkBuffs,0,-25):Tooltip(L.RaidCheckNoAddonOptTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.KitsCheck = true
 		else
@@ -1273,7 +1267,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkOils = ELib:Check(self.tab.tabs[1],L.RaidCheckOilsEnable,VMRT.RaidCheck.OilsCheck):Point("TOPLEFT",self.chkKits,0,-25):Tooltip(L.RaidCheckNoAddonOptTooltip):OnClick(function(self) 
+	self.chkOils = ELib:Check(self.tab.tabs[1],L.RaidCheckOilsEnable,VMRT.RaidCheck.OilsCheck):Point("TOPLEFT",self.chkKits,0,-25):Tooltip(L.RaidCheckNoAddonOptTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.OilsCheck = true
 		else
@@ -1281,61 +1275,57 @@ function module.options:Load()
 		end
 	end)
 
-
 	self.minFoodLevelText = ELib:Text(self.tab.tabs[1],L.RaidCheckMinFoodLevel,11):Point("TOPLEFT",self.chkOils,"TOPLEFT",3,-23):Size(0,25)
 
-	self.minFoodLevelAny = ELib:Radio(self.tab.tabs[1],L.RaidCheckMinFoodLevelAny,not VMRT.RaidCheck.FoodMinLevel):Point("LEFT",self.minFoodLevelText,"RIGHT", 15, 0):OnClick(function(self) 
+	self.minFoodLevelAny = ELib:Radio(self.tab.tabs[1],L.RaidCheckMinFoodLevelAny,not VMRT.RaidCheck.FoodMinLevel):Point("LEFT",self.minFoodLevelText,"RIGHT", 15, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.minFoodLevel100:SetChecked(false)
 		module.options.minFoodLevel125:SetChecked(false)
 		VMRT.RaidCheck.FoodMinLevel = nil
 	end)
 
-
-	self.minFoodLevel100 = ELib:Radio(self.tab.tabs[1],module.db.minFoodLevelToActual[100],VMRT.RaidCheck.FoodMinLevel == 100):Point("LEFT",self.minFoodLevelAny,"RIGHT", 75, 0):OnClick(function(self) 
+	self.minFoodLevel100 = ELib:Radio(self.tab.tabs[1],module.db.minFoodLevelToActual[100],VMRT.RaidCheck.FoodMinLevel == 100):Point("LEFT",self.minFoodLevelAny,"RIGHT", 75, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.minFoodLevelAny:SetChecked(false)
 		module.options.minFoodLevel125:SetChecked(false)
 		VMRT.RaidCheck.FoodMinLevel = 100
 	end)
 
-	self.minFoodLevel125 = ELib:Radio(self.tab.tabs[1],module.db.minFoodLevelToActual[125],VMRT.RaidCheck.FoodMinLevel == 125):Point("LEFT",self.minFoodLevel100,"RIGHT", 75, 0):OnClick(function(self) 
+	self.minFoodLevel125 = ELib:Radio(self.tab.tabs[1],module.db.minFoodLevelToActual[125],VMRT.RaidCheck.FoodMinLevel == 125):Point("LEFT",self.minFoodLevel100,"RIGHT", 75, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.minFoodLevelAny:SetChecked(false)
 		module.options.minFoodLevel100:SetChecked(false)
 		VMRT.RaidCheck.FoodMinLevel = 125
 	end)
 
-
 	self.minFlaskExpText = ELib:Text(self.tab.tabs[1],L.RaidCheckMinFlaskExp,11):Point("TOPLEFT",self.minFoodLevelText,"TOPLEFT",0,-22):Size(0,25)
 
-	self.minFlaskExpNo = ELib:Radio(self.tab.tabs[1],L.RaidCheckMinFlaskExpNo,VMRT.RaidCheck.FlaskExp == 0):Point("LEFT",self.minFlaskExpText,"RIGHT", 15, 0):OnClick(function(self) 
+	self.minFlaskExpNo = ELib:Radio(self.tab.tabs[1],L.RaidCheckMinFlaskExpNo,VMRT.RaidCheck.FlaskExp == 0):Point("LEFT",self.minFlaskExpText,"RIGHT", 15, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.minFlaskExp5min:SetChecked(false)
 		module.options.minFlaskExp10min:SetChecked(false)
 		VMRT.RaidCheck.FlaskExp = 0
 	end)
 
-	self.minFlaskExp5min = ELib:Radio(self.tab.tabs[1],"5 "..L.RaidCheckMinFlaskExpMin,VMRT.RaidCheck.FlaskExp == 1):Point("LEFT",self.minFlaskExpNo,"RIGHT", 75, 0):OnClick(function(self) 
+	self.minFlaskExp5min = ELib:Radio(self.tab.tabs[1],"5 "..L.RaidCheckMinFlaskExpMin,VMRT.RaidCheck.FlaskExp == 1):Point("LEFT",self.minFlaskExpNo,"RIGHT", 75, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.minFlaskExpNo:SetChecked(false)
 		module.options.minFlaskExp10min:SetChecked(false)
 		VMRT.RaidCheck.FlaskExp = 1
 	end)
 
-	self.minFlaskExp10min = ELib:Radio(self.tab.tabs[1],"10 "..L.RaidCheckMinFlaskExpMin,VMRT.RaidCheck.FlaskExp == 2):Point("LEFT",self.minFlaskExp5min,"RIGHT", 75, 0):OnClick(function(self) 
+	self.minFlaskExp10min = ELib:Radio(self.tab.tabs[1],"10 "..L.RaidCheckMinFlaskExpMin,VMRT.RaidCheck.FlaskExp == 2):Point("LEFT",self.minFlaskExp5min,"RIGHT", 75, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.minFlaskExpNo:SetChecked(false)
 		module.options.minFlaskExp5min:SetChecked(false)
 		VMRT.RaidCheck.FlaskExp = 2
 	end)
 
-	self.checkLQFlask = ELib:Check(self.tab.tabs[1],L.RaidCheckLQFlask,not VMRT.RaidCheck.FlaskLQ):Point("TOPLEFT",self.level2optLine,7,-270):OnClick(function(self) 
+	self.checkLQFlask = ELib:Check(self.tab.tabs[1],L.RaidCheckLQFlask,not VMRT.RaidCheck.FlaskLQ):Point("TOPLEFT",self.level2optLine,7,-270):OnClick(function(self)
 		VMRT.RaidCheck.FlaskLQ = not VMRT.RaidCheck.FlaskLQ
 	end)
 
-
-	self.chkPotion = ELib:Check(self.tab.tabs[1],L.raidcheckPotionCheck,VMRT.RaidCheck.PotionCheck):Point("TOPLEFT",self.level2optLine,7,-295):OnClick(function(self) 
+	self.chkPotion = ELib:Check(self.tab.tabs[1],L.raidcheckPotionCheck,VMRT.RaidCheck.PotionCheck):Point("TOPLEFT",self.level2optLine,7,-295):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.PotionCheck = true
 			module.options.potionToChat:Enable()
@@ -1363,11 +1353,9 @@ function module.options:Load()
 
 	self.hsToChat = ELib:Button(self.tab.tabs[1],L.raidcheckHSLastPullToChat):Size(230,20):Point("LEFT",self.hs,"RIGHT",71,0):OnClick(function() GetHs(1) end):Run(function(s,a) if a then s:Disable() end end,not VMRT.RaidCheck.PotionCheck)
 
-
-
 	ELib:Text(self.tab.tabs[2],L.RaidCheckChatComand..": |cffffffff/rt check|r",10):Point(15,-10)
 
-	self.chkReadyCheckFrameEnable = ELib:Check(self.tab.tabs[2],L.Enable,VMRT.RaidCheck.ReadyCheckFrame):Point(15,-25):AddColorState():OnClick(function(self) 
+	self.chkReadyCheckFrameEnable = ELib:Check(self.tab.tabs[2],L.Enable,VMRT.RaidCheck.ReadyCheckFrame):Point(15,-25):AddColorState():OnClick(function(self)
 		if self:GetChecked() then
 			module:RegisterEvents('READY_CHECK_FINISHED','READY_CHECK_CONFIRM')
 			VMRT.RaidCheck.ReadyCheckFrame = true
@@ -1377,7 +1365,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkReadyCheckFrameEnableRL = ELib:Check(self.tab.tabs[2],L.RaidCheckOnlyRL,VMRT.RaidCheck.ReadyCheckFrameOnlyRL):Point(15,-50):OnClick(function(self) 
+	self.chkReadyCheckFrameEnableRL = ELib:Check(self.tab.tabs[2],L.RaidCheckOnlyRL,VMRT.RaidCheck.ReadyCheckFrameOnlyRL):Point(15,-50):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.ReadyCheckFrameOnlyRL = true
 		else
@@ -1385,11 +1373,11 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkReadyCheckFrameButTest = ELib:Button(self.tab.tabs[2],L.raidcheckReadyCheckTest):Size(300,20):Point(15,-75):OnClick(function(self) 
+	self.chkReadyCheckFrameButTest = ELib:Button(self.tab.tabs[2],L.raidcheckReadyCheckTest):Size(300,20):Point(15,-75):OnClick(function(self)
 		module:ReadyCheckTest()
 	end)
 
-	self.chkReadyCheckFrameSliderScale = ELib:Slider(self.tab.tabs[2],L.raidcheckReadyCheckScale):Size(300):Point(15,-115):Range(5,200):SetTo(VMRT.RaidCheck.ReadyCheckFrameScale or 100):OnChange(function(self,event) 
+	self.chkReadyCheckFrameSliderScale = ELib:Slider(self.tab.tabs[2],L.raidcheckReadyCheckScale):Size(300):Point(15,-115):Range(5,200):SetTo(VMRT.RaidCheck.ReadyCheckFrameScale or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.RaidCheck.ReadyCheckFrameScale = event
 		ExRT.F.SetScaleFix(module.frame,event/100)
@@ -1397,8 +1385,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-
-	self.sliderFontSize = ELib:Slider(self.tab.tabs[2],""):Size(320):Point(200,-145):Range(10,80):SetTo(VMRT.RaidCheck.ReadyCheckFontSize or 12):OnChange(function(self,event) 
+	self.sliderFontSize = ELib:Slider(self.tab.tabs[2],""):Size(320):Point(200,-145):Range(10,80):SetTo(VMRT.RaidCheck.ReadyCheckFontSize or 12):OnChange(function(self,event)
 		event = floor(event + .5)
 		VMRT.RaidCheck.ReadyCheckFontSize = event
 		module.frame:UpdateFont()
@@ -1429,7 +1416,7 @@ function module.options:Load()
 		info.arg1 = ExRT.F.fontList[i]
 		info.func = dropDownFontSetValue
 		info.font = ExRT.F.fontList[i]
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 	for key,font in ExRT.F.IterateMediaData("font") do
 		local info = {}
@@ -1439,19 +1426,15 @@ function module.options:Load()
 		info.arg1 = font
 		info.func = dropDownFontSetValue
 		info.font = font
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
-
-
-
 
 	self.chkReadyCheckFrameEditBoxTimer = ELib:Edit(self.tab.tabs[2],6,true):Size(50,20):Point(350,-210):Text(VMRT.RaidCheck.ReadyCheckFrameTimerFade or "4"):OnChange(function(self)
 		VMRT.RaidCheck.ReadyCheckFrameTimerFade = tonumber(self:GetText()) or 4
 		if VMRT.RaidCheck.ReadyCheckFrameTimerFade < 2.5 then VMRT.RaidCheck.ReadyCheckFrameTimerFade = 2.5 end
 	end):LeftText(L.raidcheckReadyCheckTimerTooltip)
 
-
-	self.chkReadyCheckFrameClassSort = ELib:Check(self.tab.tabs[2],L.RaidCheckSortByClass,VMRT.RaidCheck.ReadyCheckSortClass):Point(15,-235):OnClick(function(self) 
+	self.chkReadyCheckFrameClassSort = ELib:Check(self.tab.tabs[2],L.RaidCheckSortByClass,VMRT.RaidCheck.ReadyCheckSortClass):Point(15,-235):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.ReadyCheckSortClass = true
 			VMRT.RaidCheck.ReadyCheckSortName = nil
@@ -1461,7 +1444,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkReadyCheckFrameClassName = ELib:Check(self.tab.tabs[2],L.RaidCheckSortByName,VMRT.RaidCheck.ReadyCheckSortName):Point(15,-260):OnClick(function(self) 
+	self.chkReadyCheckFrameClassName = ELib:Check(self.tab.tabs[2],L.RaidCheckSortByName,VMRT.RaidCheck.ReadyCheckSortName):Point(15,-260):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.ReadyCheckSortName = true
 			VMRT.RaidCheck.ReadyCheckSortClass = nil
@@ -1474,24 +1457,24 @@ function module.options:Load()
 	self.chkReadyCheckColDecLine = ELib:DecorationLine(self.tab.tabs[2]):Point("TOP",self.chkReadyCheckFrameClassName,"BOTTOM",0,-5):Size(0,1):Point("LEFT",0,0):Point("RIGHT",0,0)
 
 	self.chkReadyCheckColText = ELib:Text(self.tab.tabs[2],L.cd2Columns..":",12):Point("TOPLEFT",self.chkReadyCheckFrameClassName,"BOTTOMLEFT",0,-10)
-	
-	self.chkReadyCheckColSoulstone = ELib:Check(self.tab.tabs[2],GetSpellInfo(20707) or "Soulstone",VMRT.RaidCheck.ReadyCheckSoulstone):Point("TOPLEFT",self.chkReadyCheckFrameClassName,"BOTTOMLEFT",0,-30):OnClick(function(self) 
+
+	self.chkReadyCheckColSoulstone = ELib:Check(self.tab.tabs[2],GetSpellInfo(20707) or "Soulstone",VMRT.RaidCheck.ReadyCheckSoulstone):Point("TOPLEFT",self.chkReadyCheckFrameClassName,"BOTTOMLEFT",0,-30):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.ReadyCheckSoulstone = true
 		else
 			VMRT.RaidCheck.ReadyCheckSoulstone = nil
 		end
-	end)	
+	end)
 
-	self.chkReadyCheckColIlvl = ELib:Check(self.tab.tabs[2],STAT_AVERAGE_ITEM_LEVEL or "Item level",VMRT.RaidCheck.ReadyCheckIlvl):Point("TOPLEFT",self.chkReadyCheckColSoulstone,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkReadyCheckColIlvl = ELib:Check(self.tab.tabs[2],STAT_AVERAGE_ITEM_LEVEL or "Item level",VMRT.RaidCheck.ReadyCheckIlvl):Point("TOPLEFT",self.chkReadyCheckColSoulstone,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.ReadyCheckIlvl = true
 		else
 			VMRT.RaidCheck.ReadyCheckIlvl = nil
 		end
-	end)	
+	end)
 
-	self.chkReadyCheckConsumables = ELib:Check(self.tab.tabs[3],L.Enable,not VMRT.RaidCheck.DisableConsumables):Point(15,-10):AddColorState():OnClick(function(self) 
+	self.chkReadyCheckConsumables = ELib:Check(self.tab.tabs[3],L.Enable,not VMRT.RaidCheck.DisableConsumables):Point(15,-10):AddColorState():OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.RaidCheck.DisableConsumables = nil
 			module.consumables:Enable()
@@ -1501,17 +1484,15 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkReadyCheckConsumablesOnlyCuadFlask = ELib:Check(self.tab.tabs[3],L.RaidCheckOnlyCauldron,VMRT.RaidCheck.DisableNotCauldronFlask):Point("TOPLEFT",self.chkReadyCheckConsumables,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkReadyCheckConsumablesOnlyCuadFlask = ELib:Check(self.tab.tabs[3],L.RaidCheckOnlyCauldron,VMRT.RaidCheck.DisableNotCauldronFlask):Point("TOPLEFT",self.chkReadyCheckConsumables,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		VMRT.RaidCheck.DisableNotCauldronFlask = self:GetChecked()
 	end)
 
-	self.chkReadyCheckConsumablesDisableForRL = ELib:Check(self.tab.tabs[3],L.RaidCheckDisableForRL,VMRT.RaidCheck.ConsDisableForStarter):Point("TOPLEFT",self.chkReadyCheckConsumablesOnlyCuadFlask,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkReadyCheckConsumablesDisableForRL = ELib:Check(self.tab.tabs[3],L.RaidCheckDisableForRL,VMRT.RaidCheck.ConsDisableForStarter):Point("TOPLEFT",self.chkReadyCheckConsumablesOnlyCuadFlask,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		VMRT.RaidCheck.ConsDisableForStarter = self:GetChecked()
 	end)
 
-
-
-	self.chkReadyCheckOilItemID = ELib:Check(self.tab.tabs[3],L.RaidCheckOwnOilItem,VMRT.RaidCheck.OilOwnItemMode):Point("TOPLEFT",self.chkReadyCheckConsumablesDisableForRL,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkReadyCheckOilItemID = ELib:Check(self.tab.tabs[3],L.RaidCheckOwnOilItem,VMRT.RaidCheck.OilOwnItemMode):Point("TOPLEFT",self.chkReadyCheckConsumablesDisableForRL,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		VMRT.RaidCheck.OilOwnItemMode = self:GetChecked()
 	end)
 
@@ -1531,7 +1512,7 @@ function module.options:Load()
 		VMRT.RaidCheck.OilOwnItem[ExRT.SDB.charKey] = itemID
 	end):Tooltip(L.RaidCheckOwnOilItemTip):Text(VMRT.RaidCheck.OilOwnItem and VMRT.RaidCheck.OilOwnItem[ExRT.SDB.charKey] or "")
 
-	self.chkOnlyUnlimRune = ELib:Check(self.tab.tabs[3],L.RaidCheckOnlyUnlimRune,VMRT.RaidCheck.OnlyUnlimRune):Point("TOPLEFT",self.chkReadyCheckOilItemID,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkOnlyUnlimRune = ELib:Check(self.tab.tabs[3],L.RaidCheckOnlyUnlimRune,VMRT.RaidCheck.OnlyUnlimRune):Point("TOPLEFT",self.chkReadyCheckOilItemID,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		VMRT.RaidCheck.OnlyUnlimRune = self:GetChecked()
 	end)
 
@@ -1639,7 +1620,7 @@ end
 
 do
 	local KitSlots = {
-		5,	
+		5,
 	}
 	if not (ExRT.isClassic or ExRT.isFE) then
 		wipe(KitSlots)
@@ -1693,8 +1674,8 @@ end
 
 do
 	local OilSlots = {
-		16,	
-		17,	
+		16,
+		17,
 	}
 	local oilTypes = nil
 	function module:OilCheck()
@@ -1811,7 +1792,7 @@ local RCW_liveToClassicDiff = 0
 
 if ExRT.isClassic or ExRT.isFE then
 	local wideDiff = 0
-	for k,v in pairs(RCW_iconsListWide) do 
+	for k,v in pairs(RCW_iconsListWide) do
 		if v then
 			wideDiff = wideDiff - 1
 		end
@@ -1841,7 +1822,7 @@ if ExRT.isClassic or ExRT.isFE then
 	RCW_iconsListHeaders[#RCW_iconsList] = DURABILITY or "Durability"
 	RCW_iconsListDebugIcons[#RCW_iconsList] = 132281
 
-	for k,v in pairs(RCW_iconsListWide) do 
+	for k,v in pairs(RCW_iconsListWide) do
 		if v then
 			wideDiff = wideDiff + 1
 		end
@@ -1870,15 +1851,15 @@ module.frame:EnableMouse(true)
 module.frame:SetMovable(true)
 module.frame:RegisterForDrag("LeftButton")
 module.frame:SetClampedToScreen(true)
-module.frame:SetScript("OnDragStart", function(self) 
+module.frame:SetScript("OnDragStart", function(self)
 	self:StartMoving()
 end)
-module.frame:SetScript("OnDragStop", function(self) 
+module.frame:SetScript("OnDragStop", function(self)
 	self:StopMovingOrSizing()
 	VMRT.RaidCheck.ReadyCheckLeft = self:GetLeft()
 	VMRT.RaidCheck.ReadyCheckTop = self:GetTop()
 end)
-module.frame:SetScript("OnMouseDown", function(self,button) 
+module.frame:SetScript("OnMouseDown", function(self,button)
 	if button == "RightButton" then
 		self:Hide()
 	end
@@ -1894,8 +1875,8 @@ do
 			local h = ""
 			if module.db.RaidCheckReadyCheckTime then
 				local ctime_ = module.db.RaidCheckReadyCheckTime - GetTime()
-				if ctime_ > 0 then 
-					h = format(" (%d %s)",ctime_+1,L.raidcheckReadyCheckSec) 
+				if ctime_ > 0 then
+					h = format(" (%d %s)",ctime_+1,L.raidcheckReadyCheckSec)
 				end
 			end
 			self.headText:SetText("MRT: "..L.raidcheckReadyCheck..h)
@@ -1912,15 +1893,15 @@ module.frame.anim_frame:SetSize(1,1)
 
 module.frame.anim = module.frame.anim_frame:CreateAnimationGroup()
 module.frame.timer = module.frame.anim:CreateAnimation()
-module.frame.timer:SetScript("OnFinished", function() 
-	module.frame.anim:Stop() 
-	module.frame:Hide() 
+module.frame.timer:SetScript("OnFinished", function()
+	module.frame.anim:Stop()
+	module.frame:Hide()
 end)
 module.frame.timer:SetDuration(2)
-module.frame.timer:SetScript("OnUpdate", function(self,elapsed) 
+module.frame.timer:SetScript("OnUpdate", function(self,elapsed)
 	module.frame:SetAlpha(1-self:GetProgress())
 end)
-module.frame:SetScript("OnHide", function(self) 
+module.frame:SetScript("OnHide", function(self)
 	self:UnregisterAllEvents()
 	if module.frame.anim:IsPlaying() then
 		module.frame.anim:Stop()
@@ -1983,7 +1964,6 @@ do
 		end
 	end)
 
-
 	button.NormalTexture = button:CreateTexture(nil,"ARTWORK")
 	button.NormalTexture:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128")
 	button.NormalTexture:SetPoint("TOPLEFT")
@@ -2018,7 +1998,6 @@ module.frame.minimized:Hide()
 module.frame.maximized = CreateFrame('Frame',nil,module.frame)
 module.frame.maximized:SetPoint("TOPLEFT")
 module.frame.maximized:SetSize(1,1)
-
 
 module.frame.lines = {}
 module.frame.lines_mini = {}
@@ -2167,8 +2146,8 @@ function module.frame:UpdateCols()
 		elseif line["ilvl"] then
 			line["ilvl"]:Hide()
 		end
-		
-	end	
+
+	end
 	module.frame:SetWidth(430+60+30+((ExRT.isClassic or ExRT.isFE) and 30*RCW_liveToClassicDiff or 0)+RCW_liveToslDiff+colsAdd*30)
 end
 
@@ -2225,7 +2204,6 @@ function module.frame:Create()
 		line.classLeft:SetGradient("VERTICAL",CreateColor(.24,.25,.30,1), CreateColor(.27,.28,.33,1))
 
 		line:SetScript("OnUpdate",RCW_LineOnUpdate)
-
 
 		local line_mini = CreateFrame("FRAME",nil,module.frame.minimized)
 		module.frame.lines_mini[i] = line_mini
@@ -2297,7 +2275,7 @@ do
 		end
 	end
 	function module.main:ZONE_CHANGED_NEW_AREA()
-		if module.frame.isCreated then 
+		if module.frame.isCreated then
 			module:UnregisterEvents('ZONE_CHANGED_NEW_AREA')
 			return
 		end
@@ -2308,14 +2286,13 @@ do
 	end
 end
 
-
 do
 	local line = CreateFrame("Frame",nil,module.frame)
 	module.frame.timeLeftLine = line
 
-	local cR1,cG1,cB1 = 1,.2,.2	
-	local cR3,cG3,cB3 = .6,.6,.2	
-	local cR2,cG2,cB2 = .2,.7,.2	
+	local cR1,cG1,cB1 = 1,.2,.2
+	local cR3,cG3,cB3 = .6,.6,.2
+	local cR2,cG2,cB2 = .2,.7,.2
 
 	local WIDTH,WIDTH2 = 430+60+30,18
 
@@ -2335,7 +2312,7 @@ do
 
 	line.time = ELib:Text(module.frame.maximized,"40"):Point("TOPLEFT",line,5,-34):Font(ExRT.F.defFont,12):Color():Shadow()
 	line.time:Hide()
- 
+
  	local currR,currG,currB = 1,.2,.2
 
 	local stop = nil
@@ -2388,12 +2365,12 @@ do
 	line.anim_alpha = line:CreateAnimationGroup()
 	line.anim_alpha.color = line.anim_alpha:CreateAnimation()
 	line.anim_alpha.color:SetDuration(1)
-	line.anim_alpha.color:SetScript("OnUpdate", function(self,elapsed) 
+	line.anim_alpha.color:SetScript("OnUpdate", function(self,elapsed)
 		line:SetAlpha(1 - self:GetProgress())
 		line.time:SetAlpha(1 - self:GetProgress())
 	end)
-	line.anim_alpha.color:SetScript("OnFinished", function() 
-		line.anim_alpha:Stop() 
+	line.anim_alpha.color:SetScript("OnFinished", function()
+		line.anim_alpha:Stop()
 	end)
 
 	local cfR,cfG,cfB = 1,1,1
@@ -2402,7 +2379,7 @@ do
 	line.anim = line:CreateAnimationGroup()
 	line.anim.color = line.anim:CreateAnimation()
 	line.anim.color:SetDuration(1)
-	line.anim.color:SetScript("OnUpdate", function(self,elapsed) 
+	line.anim.color:SetScript("OnUpdate", function(self,elapsed)
 		local r,g,b = cfR - (cfR - ctR) * self:GetProgress(),cfG - (cfG - ctG) * self:GetProgress(),cfB - (cfB - ctB) * self:GetProgress()
 
 		line.back:SetColorTexture(r,g,b)
@@ -2443,7 +2420,6 @@ do
 		local r,g,b = fR - (fR - tR) * progress,fG - (fG - tG) * progress,fB - (fB - tB) * progress
 		self:Color(r,g,b)
 	end
-
 
 	local frame = CreateFrame("Frame",nil,module.frame)
 	frame:SetPoint("TOP")
@@ -2501,7 +2477,7 @@ function module.frame:UpdateLinesSize(large)
 	local size2 = large and 18 or 14
 	local size3 = large and 8 or 6
 	local size4 = large and 10 or 8
-	for i=1,#self.lines do 
+	for i=1,#self.lines do
 		local line = self.lines[i]
 		line:SetHeight(size1)
 		for i,key in pairs(RCW_iconsList) do
@@ -2517,7 +2493,7 @@ function module.frame:UpdateLinesSize(large)
 	end
 end
 
-local testRandomNames = {	
+local testRandomNames = {
 	"Dredd",
 	"Tygar","Lexk","Zoot","Creams","Critcapped","Dragonaut","Kimence","Raarticuno","Tek","Vodia","Waffles","Bovice","Katbus","Sassuke","Thriser","Variety","Xennov","Drshockalu","Illson","Ushnark","Angelista","Beezy","Blankies","Bujusima","Creamydee","Cutemeatball","Dmb","Garwyn","Sharoon","Shrode","Zhava",
 	"Inkline","Fog","Lukn","Vanq","Coziness","Detore","Mcdoogal","Scubastevee",
@@ -2566,7 +2542,7 @@ function module.frame:UpdateRoster()
 			name,_,subgroup,_,_,class = GetRaidRosterInfo(i)
 			unit = "raid"..i
 		end
-		if name and subgroup <= gMax then 
+		if name and subgroup <= gMax then
 			result[#result+1] = {
 				name = ExRT.F.delUnitNameServer(name),
 				unit = unit,
@@ -2618,7 +2594,7 @@ function module.frame:UpdateRoster()
 			RCW_UnitToLine[line.unit] = line
 		end
 	end
-	for i=count+1,#self.lines do 
+	for i=count+1,#self.lines do
 		local line = self.lines[i]
 		line.unit = nil
 		line:Hide()
@@ -2645,7 +2621,7 @@ function module.frame:UpdateData(onlyLine)
 	end
 	local total,totalResponced = 0,0
 	local currTime,currTime2 = time(),GetTime()
-	for i=1,#self.lines do 
+	for i=1,#self.lines do
 		local line = self.lines[i]
 		if line.unit then
 			total = total + 1
@@ -2680,7 +2656,7 @@ function module.frame:UpdateData(onlyLine)
 						line[key..j].subIcon:Hide()
 					end
 				end
-				if not C_Secrets or not C_Secrets.ShouldAurasBeSecret() then			
+				if not C_Secrets or not C_Secrets.ShouldAurasBeSecret() then
 					for i=1,60 do
 						local auraData = C_UnitAuras.GetAuraDataByIndex(line.unit, i,"HELPFUL")
 						if not auraData then
@@ -2688,10 +2664,10 @@ function module.frame:UpdateData(onlyLine)
 						elseif C_Secrets and C_Secrets.ShouldAurasBeSecret() then
 							break
 						elseif canaccessvalue and not canaccessvalue(auraData.spellId) then
-	
+
 						elseif module.db.tableFood[auraData.spellId] then
 							local val = module.db.tableFood[auraData.spellId]
-	
+
 							line.food.texture:SetTexture(136000)
 							if type(val)~="number" then
 								val = ""
@@ -2704,12 +2680,12 @@ function module.frame:UpdateData(onlyLine)
 							end
 							line.food.text:SetText(val)
 							line.food.tooltip = i
-	
+
 							if auraData.expirationTime and auraData.expirationTime - currTime2 < 600 and auraData.expirationTime ~= 0 then
 								line.food.subIcon:Show()
 								line.food.texture:SetAlpha(.6)
 							end
-	
+
 							buffCount = buffCount + 1
 						elseif auraData.icon == 134062 or auraData.icon == 132805 or auraData.icon == 133950 then
 							line.food.texture:SetTexture(134062)
@@ -2721,18 +2697,18 @@ function module.frame:UpdateData(onlyLine)
 							if val1 and val1 == 0 then val1 = nil end
 							line.food.text:SetText(val1 or "")
 							line.food.tooltip = i
-	
+
 							buffCount = buffCount + 1
 						elseif module.db.tableFlask[auraData.spellId] then
 							local val = module.db.tableFlask[auraData.spellId]
-	
+
 							local frame = line["flask"..(flaskCount == 1 and "" or tostring(flaskCount))]
 							line.flask:Point("CENTER",line.flaskpointer,"CENTER",-(line.flask.size or 18)*((flaskCount-1)/2),0)
 							flaskCount = flaskCount + 1
 							if flaskCount > 4 then
 								flaskCount = 4
 							end
-	
+
 							frame.texture:SetTexture(auraData.icon)
 							if type(val)=='number' then
 								if (UnitLevel'player' >= 60 and val >= 38) or (val >= 14) then
@@ -2745,25 +2721,25 @@ function module.frame:UpdateData(onlyLine)
 								frame.text:SetText("")
 							end
 							frame.tooltip = i
-	
+
 							if auraData.expirationTime and auraData.expirationTime - currTime2 < 600 and auraData.expirationTime ~= 0 then
 								frame.subIcon:Show()
 								frame.texture:SetAlpha(.6)
 							end
-	
+
 							frame:Show()
-	
+
 							buffCount = buffCount + 1
 						elseif module.db.tableScrolls[auraData.spellId] and ExRT.isBC then
 							local val = module.db.tableScrolls[auraData.spellId]
-	
+
 							local frame = line["scrolls"..(scrollCount == 1 and "" or tostring(scrollCount))]
 							line.scrolls:Point("CENTER",line.scrollspointer,"CENTER",-(line.scrolls.size or 18)*((scrollCount-1)/2),0)
 							scrollCount = scrollCount + 1
 							if scrollCount > 4 then
 								scrollCount = 4
 							end
-	
+
 							frame.texture:SetTexture(auraData.icon)
 							if type(val)=='number' then
 								if (UnitLevel'player' >= 60 and val >= 38) or (val >= 14) then
@@ -2776,31 +2752,31 @@ function module.frame:UpdateData(onlyLine)
 								frame.text:SetText("")
 							end
 							frame.tooltip = i
-	
+
 							if auraData.expirationTime and auraData.expirationTime - currTime2 < 180 and auraData.expirationTime ~= 0 then
 								frame.subIcon:Show()
 								frame.texture:SetAlpha(.6)
 							end
-	
+
 							frame:Show()
-	
+
 							buffCount = buffCount + 1
 						elseif module.db.tableVantus[auraData.spellId] then
 							local val = module.db.tableVantus[auraData.spellId]
-	
+
 							line.vantus.texture:SetTexture(auraData.icon)
 							line.vantus.text:SetTextColor(1,1,1)
 							line.vantus.text:SetText(val)
-	
+
 							line.vantus.tooltip = i
 						elseif auraData.name and not (ExRT.isClassic or ExRT.isFE) and vruneName and auraData.name:find(vruneName) then
 							line.vantus.texture:SetTexture(auraData.icon)
 							line.vantus.text:SetText("")
-	
+
 							line.vantus.tooltip = i
 						elseif module.db.tableRunes[auraData.spellId] and line.rune then
 							local val = module.db.tableRunes[auraData.spellId]
-	
+
 							line.rune.texture:SetTexture((auraData.spellId == 270058 or auraData.spellId == 317065) and 840006 or (auraData.spellId == 347901 and 134078) or (auraData.spellId == 367405 and 134078) or auraData.icon)
 							if val >= 18 then
 								line.rune.text:SetTextColor(0,1,0)
@@ -2812,45 +2788,45 @@ function module.frame:UpdateData(onlyLine)
 						elseif module.db.tableInt[auraData.spellId] and not (ExRT.isClassic or ExRT.isFE) then
 							line.int.texture:SetTexture(auraData.icon)
 							line.int.text:SetText("")
-	
+
 							buffCount = buffCount + 1
 						elseif module.db.tableAP[auraData.spellId] and not (ExRT.isClassic or ExRT.isFE) then
 							line.ap.texture:SetTexture(auraData.icon)
 							line.ap.text:SetText("")
-	
+
 							buffCount = buffCount + 1
 						elseif module.db.tableStamina[auraData.spellId] and not (ExRT.isClassic or ExRT.isFE) then
 							line.stam.texture:SetTexture(auraData.icon)
 							line.stam.text:SetText("")
-	
+
 							buffCount = buffCount + 1
 						elseif module.db.tableVers[auraData.spellId] and not (ExRT.isClassic or ExRT.isFE) then
 							line.vers.texture:SetTexture(auraData.icon)
 							line.vers.text:SetText("")
-	
+
 							buffCount = buffCount + 1
 						elseif module.db.tableMastery[auraData.spellId] and not (ExRT.isClassic or ExRT.isFE) then
 							line.mast.texture:SetTexture(auraData.icon)
 							line.mast.text:SetText("")
-	
+
 	 						buffCount = buffCount + 1
 						elseif module.db.tableMove[auraData.spellId] and not (ExRT.isClassic or ExRT.isFE) then
 							line.move.texture:SetTexture(auraData.icon)
 							line.move.text:SetText("")
-	
+
 						elseif (ExRT.isClassic or ExRT.isFE) and module.db.tableClassicBuff[auraData.spellId] then
 							local data = module.db.tableClassicBuff[auraData.spellId]
-	
+
 							for l=1,(data.multi and #data or 1) do
 								local bdata = data.multi and data[l] or data
-	
+
 								local key = bdata[1]
 								line[key].texture:SetTexture(auraData.icon)
-		
+
 								local val = bdata[4][auraData.spellId]
 								if type(val)=="boolean" then val = "" end
 								line[key].text:SetText(val or "")
-		
+
 								line[key].tooltip = "spell:"..auraData.spellId
 							end
 						elseif auraData.spellId == 20707 and line.ss then
@@ -2925,7 +2901,7 @@ function module.frame:UpdateData(onlyLine)
 						end
 					elseif kNow == "0" then
 						line.kit.bigText:SetText("")
-					end 
+					end
 
 					if not kNow or not kMax or kNow == kMax then
 						line.kit.bigText:SetTextColor(1,1,1)
@@ -2950,7 +2926,7 @@ function module.frame:UpdateData(onlyLine)
 						if oil == "320798" then texture = 463543
 						elseif oil == "321389" then texture = 463544
 						elseif oil == "322762" then texture = 3528422
-						elseif oil == "322763" then texture = 3528423 
+						elseif oil == "322763" then texture = 3528423
 						end
 						line.oil.texture:SetTexture(texture)
 						line.oil.tooltip = "spell:"..oil
@@ -2962,16 +2938,16 @@ function module.frame:UpdateData(onlyLine)
 								if oil2 == "320798" then texture = 463543
 								elseif oil2 == "321389" then texture = 463544
 								elseif oil2 == "322762" then texture = 3528422
-								elseif oil2 == "322763" then texture = 3528423 
+								elseif oil2 == "322763" then texture = 3528423
 								end
 								line.oil2.texture:SetTexture(texture)
 								line.oil2.tooltip = "spell:"..oil2
 								line.oil2:Show()
-	
+
 								local size = (line.oil.size or 18) - 4
 								line.oil:SetSize(size,size)
 								line.oil2:SetSize(size,size)
-								
+
 								line.oil:Point("CENTER",line.oilpointer,"CENTER",-size*(1/2),0)
 							end
 						end
@@ -3005,9 +2981,9 @@ function module.frame:UpdateData(onlyLine)
 						if ExRT.isBC and line.scrolls then
 							local scrollNum = self.testData[line.pos].scrollNum or math.random(0,4)
 							self.testData[line.pos].scrollNum = scrollNum
-	
+
 							line.scrolls:Point("CENTER",line.scrollspointer,"CENTER",-(line.scrolls.size or 18)*((scrollNum-1)/2),0)
-	
+
 							if scrollNum >= 1 then line.scrolls.texture:SetTexture(RCW_iconsListDebugIcons[3]) else line.scrolls.texture:SetTexture("") end
 							if scrollNum >= 2 then line.scrolls2.texture:SetTexture(RCW_iconsListDebugIcons[3]) line.scrolls2:Show() end
 							if scrollNum >= 3 then line.scrolls3.texture:SetTexture(RCW_iconsListDebugIcons[3]) line.scrolls3:Show() end
@@ -3095,7 +3071,6 @@ module.frame:SetScript("OnEvent",function(self,event,unit)
 	end
 end)
 
-
 local isLibDurabilityRegistered
 local function LibDurabilityCallback(percent, broken, pName, channel)
 	if not percent or not pName then
@@ -3127,7 +3102,6 @@ function module:LibDurability(onlyReg)
 		LD:RequestDurability()
 	end
 end
-
 
 function module:ReadyCheckWindow(starter,isTest,manual)
 	if manual and self.frame:IsShown() then
@@ -3162,7 +3136,7 @@ function module:ReadyCheckWindow(starter,isTest,manual)
 	self.frame:UpdateRoster()
 
 	if manual then
-		for i=1,#self.frame.lines do 
+		for i=1,#self.frame.lines do
 			self.frame.lines[i].rc_status = 4
 		end
 		if UnitLevel'player' >= 50 and (not (ExRT.isClassic or ExRT.isFE) or ExRT.isMoP) then
@@ -3177,7 +3151,7 @@ function module:ReadyCheckWindow(starter,isTest,manual)
 
 	if manual then
 		self.frame.timeLeftLine:Hide()
-	
+
 		self.frame.mimimize:Hide()
 	end
 	self.frame:SetMaximized()
@@ -3217,7 +3191,7 @@ function module.main:ADDON_LOADED()
 
 	if VMRT.RaidCheck.ReadyCheckLeft and VMRT.RaidCheck.ReadyCheckTop then
 		module.frame:ClearAllPoints()
-		module.frame:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",VMRT.RaidCheck.ReadyCheckLeft,VMRT.RaidCheck.ReadyCheckTop) 
+		module.frame:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",VMRT.RaidCheck.ReadyCheckLeft,VMRT.RaidCheck.ReadyCheckTop)
 	end
 	if VMRT.RaidCheck.ReadyCheckFrameScale then
 		module.frame:SetScale(VMRT.RaidCheck.ReadyCheckFrameScale/100)
@@ -3354,8 +3328,8 @@ do
 		module.main:READY_CHECK_FINISHED()
 	end
 	function module.main:READY_CHECK(starter,timer,isTest)
-		if not (isTest == "TEST") then 
-			isTest = nil 
+		if not (isTest == "TEST") then
+			isTest = nil
 		end
 		if issecretvalue and issecretvalue(timer) then return end
 		if VMRT.RaidCheck.ReadyCheck and not isTest and not (ExRT.isClassic or ExRT.isFE) then
@@ -3393,9 +3367,9 @@ end
 
 function module.main:READY_CHECK_CONFIRM(unit,response,isTest)
 	if issecretvalue and issecretvalue(unit) then return end
-	if not (isTest == "TEST") then 
-		unit = UnitName(unit) 
-		isTest = nil 
+	if not (isTest == "TEST") then
+		unit = UnitName(unit)
+		isTest = nil
 	end
 	if unit and RCW_UnitToLine[unit] then
 		local line = RCW_UnitToLine[unit]
@@ -3423,7 +3397,7 @@ module.db.prevReqAntispam = 0
 function module:addonMessage(sender, prefix, type, ver, ...)
 	if prefix == "raidcheck" then
 		if sender then
-			ver = max(tonumber(ver or "0") or 0,3910)	
+			ver = max(tonumber(ver or "0") or 0,3910)
 			if type == "DUR" then
 				local val = ...
 				val = tonumber(val or "100") or 100
@@ -3522,8 +3496,8 @@ local addonMsgAttack_AntiSpam = 0
 addonMsgFrame:SetScript("OnEvent",function (self, event, ...)
 	local prefix, message, channel, sender = ...
 	if message and (
-		(prefix == "BigWigs" and message:find("^T:BWPull")) or 
-		(prefix == "BigWigs" and message:find("^P^Pull")) or 
+		(prefix == "BigWigs" and message:find("^T:BWPull")) or
+		(prefix == "BigWigs" and message:find("^P^Pull")) or
 		(prefix == "D4" and message:find("^PT")) or
 		((prefix == "D5" or prefix == "D5WC" or prefix == "D5C") and message and select(3,strsplit("\t",message)) == "PT")
 	) then
@@ -3540,11 +3514,10 @@ addonMsgFrame:SetScript("OnEvent",function (self, event, ...)
 end)
 addonMsgFrame:RegisterEvent("CHAT_MSG_ADDON")
 
-
 if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 	local IS_DF = true
-	local IS_TWW = true	
-	local IS_MN = true	
+	local IS_TWW = true
+	local IS_MN = true
 
 	local consumables_size = 44
 
@@ -3561,7 +3534,7 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 		241320,241321,		241322,241323,		241324,241325,		241326,241327,
 	} or {
 		-212741,-212740,-212739,	-212747,-212746,-212745,	-212728,-212727,-212725,	-212731,-212730,-212729,	-212738,-212736,-212735,	-212734,-212733,-212732,
-		212283,212282,212281,		212301,212300,212299,		212271,212270,212269,		212274,212273,212272,		212280,212279,212278,		212277,212276,212275,		
+		212283,212282,212281,		212301,212300,212299,		212271,212270,212269,		212274,212273,212272,		212280,212279,212278,		212277,212276,212275,
 	}
 
 	local wenchants = {
@@ -3756,14 +3729,14 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 		else
 			button:SetPoint("LEFT",module.consumables.buttons[i-1],"RIGHT",0,0)
 		end
-	
+
 		button.texture = button:CreateTexture()
 		button.texture:SetAllPoints()
-	
+
 		button.statustexture = button:CreateTexture(nil,"OVERLAY")
 		button.statustexture:SetPoint("CENTER")
 		button.statustexture:SetSize(consumables_size/2,consumables_size/2)
-	
+
 		button.timeleft = button:CreateFontString(nil,"ARTWORK","GameFontWhite")
 		button.timeleft:SetPoint("BOTTOM",button,"TOP",0,1)
 		button.timeleft:SetFont(button.timeleft:GetFont(),8,"OUTLINE")
@@ -3783,13 +3756,13 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 			else
 				button.click:SetAttribute("type", "macro")
 			end
-	
+
 			button.click:SetScript("OnEnter",ButtonOnEnter)
 			button.click:SetScript("OnLeave",ButtonOnLeave)
-	
+
 			module.consumables.state:SetFrameRef("Button"..i, button.click)
 		end
-	
+
 		if i == 1 then
 			button.texture:SetTexture(136000)
 			module.consumables.buttons.food = button
@@ -3818,7 +3791,7 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 			button:Hide()
 		end
 	end
-	
+
 	function module.consumables:Enable()
 		self:RegisterEvent("READY_CHECK")
 		self:RegisterEvent("READY_CHECK_FINISHED")
@@ -3891,7 +3864,7 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 			if not auraData then
 				break
 			elseif issecretvalue(auraData.spellId) then
-				
+
 			elseif module.db.tableFood[auraData.spellId] or auraData.icon == 136000 then
 				self.buttons.food.statustexture:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
 				self.buttons.food.texture:SetDesaturated(false)
@@ -3944,8 +3917,6 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 		else
 			self.buttons.hs.count:SetText("0")
 		end
-
-
 
 		local flaskCount = 0
 		local flaskCanCount = 0
@@ -4004,7 +3975,6 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 				LCG.PixelGlow_Stop(self.buttons.flask)
 			end
 		end
-
 
 		if not IS_DF then
 			local kitCount = GetItemCount(172347,false,true)
@@ -4069,7 +4039,6 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 			end
 		end
 
-
 		local hasMainHandEnchant, mainHandExpiration, mainHandCharges, mainHandEnchantID, hasOffHandEnchant, offHandExpiration, offHandCharges, offHandEnchantID = GetWeaponEnchantInfo()
 		if hasMainHandEnchant then
 			self.buttons.oil.statustexture:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
@@ -4103,7 +4072,7 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 			local oilCount = GetItemCount(oilItemID,false,true)
 			self.buttons.oil.count:SetText(oilCount)
 			self.buttons.oiloh.count:SetText(oilCount)
-			if type(oilItemID) == 'number' and oilItemID < 0 then	
+			if type(oilItemID) == 'number' and oilItemID < 0 then
 				if not InCombatLockdown() then
 					local spellName = GetSpellInfo(-oilItemID)
 					self.buttons.oil.click:SetAttribute("spell", spellName)
@@ -4125,8 +4094,8 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 						self.buttons.oil.click:SetAttribute("item", itemName)
 						self.buttons.oil.click:Show()
 						self.buttons.oil.click.IsON = true
-						if 
-							mainHandExpiration and 
+						if
+							mainHandExpiration and
 							(oilItemID == 171285 or oilItemID == 171286) and
 							offhandItemID and not offhandCanBeEnchanted
 						then
@@ -4184,7 +4153,7 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 		if VMRT.RaidCheck.OnlyUnlimRune then
 			runeCount = 0
 		end
-		if runeUnlim and runeUnlim > 0 and (IS_TWW or VMRT.RaidCheck.OnlyUnlimRune) then	
+		if runeUnlim and runeUnlim > 0 and (IS_TWW or VMRT.RaidCheck.OnlyUnlimRune) then
 			self.buttons.rune.count:SetText("")
 			if not InCombatLockdown() then
 				self.buttons.rune.texture:SetTexture(rune_unlim_texture)
@@ -4228,7 +4197,6 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 			end
 		end
 
-
 		local isClassShamanEnh
 		if select(2,UnitClass("player")) == "SHAMAN" and GetSpecialization() == 2 then
 			isClassShamanEnh = true
@@ -4267,7 +4235,6 @@ if (not (ExRT.isClassic or ExRT.isFE)) and UnitLevel'player' >= 60 then
 				self.buttons.class.click.IsON = false
 			end
 		end
-
 
 		if not InCombatLockdown() then
 			self:SetWidth(consumables_size*totalButtons)

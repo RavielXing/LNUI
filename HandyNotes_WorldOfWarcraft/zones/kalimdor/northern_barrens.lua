@@ -10,29 +10,27 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 10, settings = true})
-local wc = ns.Map({id = 11, settings = true, secret = true}) 
-
+local wc = ns.Map({id = 11, settings = true, secret = true})
 
 wc.nodes[62204200] = Rare({
     id = 3652,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 5425, type = L['mail']}), 
-        Transmog({item = 5426, type = L['1h_axe']}) 
+        Transmog({item = 5425, type = L['mail']}),
+        Transmog({item = 5426, type = L['1h_axe']})
     },
     parent = {id = map.id, pois = {POI({38936911})}}
-}) 
+})
 
 local Boahn = Class('Boahn', Rare, {
     id = 3672,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 5423, type = L['2h_axe']}), 
-        Transmog({item = 5422, type = L['leather']}) 
+        Transmog({item = 5423, type = L['2h_axe']}),
+        Transmog({item = 5422, type = L['leather']})
     }
-}) 
+})
 
 wc.nodes[78404080] = Boahn({parent = {id = map.id, pois = {POI({38936911})}}})
 wc.nodes[68205900] = Boahn()
@@ -41,8 +39,8 @@ wc.nodes[74002560] = Boahn()
 map.nodes[63206340] = Rare({
     id = 5831,
     rewards = {
-        Transmog({item = 6548, type = L['mail']}), 
-        Transmog({item = 6557, type = L['leather']}) 
+        Transmog({item = 6548, type = L['mail']}),
+        Transmog({item = 6557, type = L['leather']})
     },
     pois = {
         Path({
@@ -53,22 +51,22 @@ map.nodes[63206340] = Rare({
             66016559, 65976491, 65496434, 64986383, 64486330, 63946286
         })
     }
-}) 
+})
 
 map.nodes[40007487] = Rare({
     id = 3398,
     location = L['in_water'],
     rewards = {
-        Transmog({item = 5182, type = L['2h_sword']}), 
-        Transmog({item = 5183, type = L['offhand']}) 
+        Transmog({item = 5182, type = L['2h_sword']}),
+        Transmog({item = 5183, type = L['offhand']})
     }
-}) 
+})
 
 map.nodes[63363660] = Rare({
     id = 5842,
     note = L['takk_note'],
     rewards = {
-        Transmog({item = 6266, type = L['cloth']}) 
+        Transmog({item = 6266, type = L['cloth']})
     },
     pois = {
         POI({
@@ -79,16 +77,16 @@ map.nodes[63363660] = Rare({
             61762588, 59992687, 58833345, 59793619, 63363660
         })
     }
-}) 
+})
 
 local Dishu = Class('Dishu', Rare, {
     id = 5865,
     fgroup = 'dishu',
     rewards = {
-        Transmog({item = 6266, type = L['cloth']}), 
-        Transmog({item = 6268, type = L['leather']}) 
+        Transmog({item = 6266, type = L['cloth']}),
+        Transmog({item = 6268, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[45403300] = Dishu()
 map.nodes[45205280] = Dishu()
@@ -97,21 +95,21 @@ map.nodes[48805180] = Dishu()
 map.nodes[42203840] = Rare({
     id = 3470,
     rewards = {
-        Transmog({item = 5111, type = L['cloak']}), 
-        Transmog({item = 5112, type = L['dagger']}), 
-        Transmog({item = 6546, type = L['mail']}) 
+        Transmog({item = 5111, type = L['cloak']}),
+        Transmog({item = 5112, type = L['dagger']}),
+        Transmog({item = 6546, type = L['mail']})
     }
-}) 
+})
 
 local Stonearm = Class('Stonearm', Rare, {
     id = 5837,
     fgroup = 'stonearm',
     rewards = {
-        Transmog({item = 1355, type = L['cloak']}), 
-        Transmog({item = 9763, type = L['mail']}), 
-        Transmog({item = 9747, type = L['cloth']}) 
+        Transmog({item = 1355, type = L['cloak']}),
+        Transmog({item = 9763, type = L['mail']}),
+        Transmog({item = 9747, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[40004560] = Stonearm()
 map.nodes[32004860] = Stonearm()
@@ -121,10 +119,10 @@ local Razorsnout = Class('Razorsnout', Rare, {
     id = 3270,
     fgroup = 'razorsnout',
     rewards = {
-        Transmog({item = 4768, type = L['cloth']}), 
-        Transmog({item = 4771, type = L['cloak']}) 
+        Transmog({item = 4768, type = L['cloth']}),
+        Transmog({item = 4771, type = L['cloak']})
     }
-}) 
+})
 
 map.nodes[58204960] = Razorsnout()
 map.nodes[56405160] = Razorsnout()
@@ -134,9 +132,9 @@ local Brokespear = Class('Brokespear', Rare, {
     id = 5838,
     fgroup = 'brokespear',
     rewards = {
-        Transmog({item = 7559, type = L['offhand']}) 
+        Transmog({item = 7559, type = L['offhand']})
     }
-}) 
+})
 
 map.nodes[52207580] = Brokespear()
 map.nodes[58607760] = Brokespear()
@@ -147,10 +145,9 @@ map.nodes[51408380] = Brokespear()
 map.nodes[25403320] = Rare({
     id = 5830,
     rewards = {
-        Transmog({item = 6553, type = L['leather']}) 
+        Transmog({item = 6553, type = L['leather']})
     }
-}) 
-
+})
 
 map.nodes[60403680] = Safari.Adder({
     pois = {
@@ -164,7 +161,7 @@ map.nodes[60403680] = Safari.Adder({
             67003540, 68202500, 68802100, 69001820
         })
     }
-}) 
+})
 
 map.nodes[51204820] = Safari.CheetahCub({
     pois = {
@@ -182,7 +179,7 @@ map.nodes[51204820] = Safari.CheetahCub({
             68002320, 69005900
         })
     }
-}) 
+})
 
 map.nodes[40807100] = Safari.EmeraldBoa({
     pois = {
@@ -199,7 +196,7 @@ map.nodes[40807100] = Safari.EmeraldBoa({
             55807620, 55808240, 56008300, 57208000, 57208100, 57407820
         })
     }
-}) 
+})
 
 map.nodes[54802080] = Safari.PrairieDog({
     pois = {
@@ -232,7 +229,7 @@ map.nodes[54802080] = Safari.PrairieDog({
             69201800, 69405720, 70001620, 70006000, 71606340, 71606360, 71606520
         })
     }
-}) 
+})
 
 map.nodes[40207260] = Safari.SmallFrog({
     pois = {
@@ -250,4 +247,4 @@ map.nodes[40207260] = Safari.SmallFrog({
             56607880, 56807680, 57208120, 57408000
         })
     }
-}) 
+})

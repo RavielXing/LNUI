@@ -23,33 +23,31 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 550, settings = true})
-
 
 map.nodes[23783861] = RareElite({
     id = 98200,
     quest = 40074,
-    rewards = {Pet({item = 129218, id = 1765})} 
-}) 
+    rewards = {Pet({item = 129218, id = 1765})}
+})
 
 map.nodes[25973472] = RareElite({
     id = 98198,
     quest = 40075,
-    rewards = {Pet({item = 129216, id = 1764})} 
-}) 
+    rewards = {Pet({item = 129216, id = 1764})}
+})
 
 map.nodes[28162964] = RareElite({
     id = 98199,
     quest = 40073,
-    rewards = {Pet({item = 129217, id = 1766})} 
-}) 
+    rewards = {Pet({item = 129217, id = 1766})}
+})
 
 map.nodes[34317690] = Rare({
     id = 79725,
     quest = 34727,
     rewards = {Transmog({item = 116809, slot = L['gun']}), Toy({item = 118244})}
-}) 
+})
 
 map.nodes[43857771] = Rare({
     id = 80122,
@@ -57,40 +55,40 @@ map.nodes[43857771] = Rare({
     note = L['in_cave'],
     rewards = {Currency({id = 824})},
     pois = {POI({42247854})}
-}) 
+})
 
 map.nodes[41485043] = Rare({
     id = 83409,
     quest = 35875,
     rewards = {Transmog({item = 116765, slot = L['cloth']})},
     pois = {Path({39094983, 40174996, 41485043, 42614986, 43554883, 45294753})}
-}) 
+})
 
 map.nodes[45641508] = Rare({
     id = 84435,
     quest = 36229,
     rewards = {Item({item = 118690}), Currency({id = 824})}
-}) 
+})
 
 map.nodes[47587036] = Rare({
     id = 83401,
     quest = 35865,
     rewards = {Pet({item = 116815, id = 1524}), Currency({id = 824})}
-}) 
+})
 
-map.nodes[52009000] = RareElite({id = 80370, quest = 37408}) 
+map.nodes[52009000] = RareElite({id = 80370, quest = 37408})
 
 map.nodes[52205580] = Rare({
     id = 82764,
     quest = 35715,
     rewards = {Currency({id = 824})}
-}) 
+})
 
 map.nodes[54686137] = Rare({
     id = 83634,
     quest = 35931,
     rewards = {Transmog({item = 116797, slot = L['1h_axe']})}
-}) 
+})
 
 map.nodes[58008396] = Rare({
     id = 83526,
@@ -98,20 +96,20 @@ map.nodes[58008396] = Rare({
     rewards = {
         Transmog({item = 118688, slot = L['plate']}), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[58191863] = Rare({
     id = 88208,
     quest = 37637,
     rewards = {Transmog({item = 120317, slot = L['cloak']})}
-}) 
+})
 
 map.nodes[60924770] = Rare({
     id = 83542,
     note = L['sean_whitesea_note'],
     quest = 35912,
     rewards = {Transmog({item = 116834, slot = L['leather']})}
-}) 
+})
 
 map.nodes[61776899] = Rare({
     id = 83680,
@@ -119,31 +117,31 @@ map.nodes[61776899] = Rare({
     rewards = {
         Transmog({item = 116800, slot = L['leather']}), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[64893911] = Rare({
     id = 83591,
     quest = 35920,
     rewards = {Transmog({item = 116814, slot = L['cloak']})}
-}) 
+})
 
 map.nodes[66695635] = Rare({
     id = 82778,
     quest = 35717,
     rewards = {Currency({id = 824})}
-}) 
+})
 
 map.nodes[66685132] = Rare({
     id = 82758,
     quest = 35714,
     rewards = {Transmog({item = 116795, slot = L['cloth']})}
-}) 
+})
 
 map.nodes[69814192] = Rare({
     id = 83483,
     quest = 35893,
     rewards = {Transmog({item = 116807, slot = L['shield']})}
-}) 
+})
 
 map.nodes[70532931] = Rare({
     id = 83428,
@@ -151,7 +149,7 @@ map.nodes[70532931] = Rare({
     rewards = {
         Transmog({item = 116808, slot = L['staff']}), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[73585798] = Rare({
     id = 82755,
@@ -160,7 +158,7 @@ map.nodes[73585798] = Rare({
     rewards = {
         Transmog({item = 118243, slot = L['fist']}), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[74801180] = Rare({
     id = 82975,
@@ -168,19 +166,19 @@ map.nodes[74801180] = Rare({
     note = L['fangler_note'],
     rewards = {Item({item = 116836})},
     pois = {POI({75301090})}
-}) 
+})
 
 map.nodes[75536536] = Rare({
     id = 80057,
     quest = 36128,
     rewards = {Transmog({item = 116806, slot = L['1h_sword']})}
-}) 
+})
 
 map.nodes[77006400] = Rare({
     id = 82826,
     quest = 35735,
     note = L['in_cave'] .. ' ' .. L['berserk_t_300_series_mark_ii_note']
-}) 
+})
 
 map.nodes[80573060] = Rare({
     id = 83603,
@@ -188,7 +186,7 @@ map.nodes[80573060] = Rare({
     rewards = {
         Transmog({item = 118245, slot = L['2h_mace']}), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[81115985] = Rare({
     id = 83643,
@@ -196,38 +194,38 @@ map.nodes[81115985] = Rare({
     rewards = {
         Transmog({item = 116796, slot = L['staff']}), Currency({id = 824})
     }
-}) 
+})
 
-map.nodes[81376037] = Rare({id = 81330, rewards = {Toy({item = 120276})}}) 
+map.nodes[81376037] = Rare({id = 81330, rewards = {Toy({item = 120276})}})
 
 map.nodes[82667639] = Rare({
     id = 79024,
     quest = 34645,
     rewards = {Transmog({item = 116805, slot = L['plate']})}
-}) 
+})
 
 map.nodes[84043681] = Rare({
     id = 84263,
     note = L['graveltooth_note'],
     quest = 36159,
     rewards = {Transmog({item = 118689, slot = L['leather']})}
-}) 
+})
 
-map.nodes[84605340] = Rare({id = 82899, quest = 35778}) 
+map.nodes[84605340] = Rare({id = 82899, quest = 35778})
 
 map.nodes[89467282] = Rare({
     id = 82912,
     quest = 35784,
     rewards = {Transmog({item = 118687, slot = L['cloak']})}
-}) 
+})
 
-map.nodes[87005500] = Rare({id = 78161, quest = 34862}) 
+map.nodes[87005500] = Rare({id = 78161, quest = 34862})
 
 map.nodes[89004120] = Rare({
     id = 82486,
     quest = 35623,
     rewards = {Item({item = 118679})}
-}) 
+})
 
 map.nodes[93092838] = Rare({
     id = 83509,
@@ -237,14 +235,14 @@ map.nodes[93092838] = Rare({
         Transmog({item = 116916, slot = L['leather']}), Currency({id = 824})
     },
     pois = {POI({94122635})}
-}) 
+})
 
 local Lukhok = Rare({
     id = 50981,
     note = L['multiple_spawn_note'],
     fgroup = 'lukhok',
     rewards = {
-        Mount({item = 116661, id = 614}) 
+        Mount({item = 116661, id = 614})
     }
 })
 
@@ -260,15 +258,14 @@ local Nakk = Rare({
     note = L['multiple_spawn_note'],
     fgroup = 'nakk',
     rewards = {
-        Mount({item = 116659, id = 612}) 
+        Mount({item = 116659, id = 612})
     }
-}) 
+})
 
 map.nodes[62801540] = Nakk
 map.nodes[64601960] = Nakk
 map.nodes[55003500] = Nakk
 map.nodes[50003440] = Nakk
-
 
 map.nodes[37717065] = Treasure({
     label = L['treasure_of_kullkrosh_treasure'],
@@ -279,7 +276,7 @@ map.nodes[37717065] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[38345873] = Treasure({
     label = L['goldtoes_plunder_treasure'],
@@ -291,7 +288,7 @@ map.nodes[38345873] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 114054})
     }
-}) 
+})
 
 map.nodes[43225755] = Treasure({
     label = L['genedar_debris_treasure'],
@@ -302,7 +299,7 @@ map.nodes[43225755] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[44696757] = Treasure({
     label = L['genedar_debris_treasure'],
@@ -313,7 +310,7 @@ map.nodes[44696757] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[45635201] = Treasure({
     label = L['adventurers_pack_treasure'],
@@ -324,7 +321,7 @@ map.nodes[45635201] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[45866629] = Treasure({
     label = L['fragment_of_oshugun_treasure'],
@@ -335,7 +332,7 @@ map.nodes[45866629] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 117981, slot = L['shield']})
     }
-}) 
+})
 
 map.nodes[47207423] = Treasure({
     label = L['goblin_pack_treasure'],
@@ -346,7 +343,7 @@ map.nodes[47207423] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[48076011] = Treasure({
     label = L['genedar_debris_treasure'],
@@ -357,7 +354,7 @@ map.nodes[48076011] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[48587277] = Treasure({
     label = L['genedar_debris_treasure'],
@@ -368,7 +365,7 @@ map.nodes[48587277] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[50026648] = Treasure({
     label = L['void_infused_crystal_treasure'],
@@ -379,7 +376,7 @@ map.nodes[50026648] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 118264, slot = L['2h_sword']})
     }
-}) 
+})
 
 map.nodes[50128228] = Treasure({
     label = L['steamwheedle_supplies_treasure'],
@@ -390,7 +387,7 @@ map.nodes[50128228] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[51716028] = Treasure({
     label = L['warsong_cache_treasure'],
@@ -401,7 +398,7 @@ map.nodes[51716028] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[52414439] = Treasure({
     label = L['warsong_helm_treasure'],
@@ -412,7 +409,7 @@ map.nodes[52414439] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 118250, slot = L['mail']})
     }
-}) 
+})
 
 map.nodes[52678008] = Treasure({
     label = L['steamwheedle_supplies_treasure'],
@@ -423,7 +420,7 @@ map.nodes[52678008] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[53416425] = Treasure({
     label = L['adventurers_pouch_treasure'],
@@ -436,7 +433,7 @@ map.nodes[53416425] = Treasure({
         })
     },
     pois = {POI({56486189})}
-}) 
+})
 
 Map({id = 553, settings = true}).nodes[66035760] = Treasure({
     quest = 36088,
@@ -447,7 +444,7 @@ Map({id = 553, settings = true}).nodes[66035760] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[55356820] = Treasure({
     label = L['genedar_debris_treasure'],
@@ -458,7 +455,7 @@ map.nodes[55356820] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[56577295] = Treasure({
     label = L['adventurers_pouch_treasure'],
@@ -469,7 +466,7 @@ map.nodes[56577295] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[57796205] = Treasure({
     label = L['pale_elixir_treasure'],
@@ -480,7 +477,7 @@ map.nodes[57796205] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118278})
     }
-}) 
+})
 
 map.nodes[58275249] = Treasure({
     label = L['golden_kaliri_egg_treasure'],
@@ -491,7 +488,7 @@ map.nodes[58275249] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118266})
     }
-}) 
+})
 
 map.nodes[58265952] = Treasure({
     label = L['pokkars_thirteenth_axe_treasure'],
@@ -502,7 +499,7 @@ map.nodes[58265952] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 116688, slot = L['1h_axe']})
     }
-}) 
+})
 
 map.nodes[61765747] = Treasure({
     label = L['lost_pendant_treasure'],
@@ -513,7 +510,7 @@ map.nodes[61765747] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[62546707] = Treasure({
     label = L['bag_of_herbs_treasure'],
@@ -524,7 +521,7 @@ map.nodes[62546707] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[64591760] = Treasure({
     label = L['steamwheedle_supplies_treasure'],
@@ -535,7 +532,7 @@ map.nodes[64591760] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[64773573] = Treasure({
     label = L['watertight_bag_treasure'],
@@ -546,7 +543,7 @@ map.nodes[64773573] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118235, note = L['bag']})
     }
-}) 
+})
 
 map.nodes[64706582] = Treasure({
     label = L['telaar_defender_shield_treasure'],
@@ -557,7 +554,7 @@ map.nodes[64706582] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[66961949] = Treasure({
     label = L['elemental_offering_treasure'],
@@ -568,7 +565,7 @@ map.nodes[66961949] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118234})
     }
-}) 
+})
 
 map.nodes[67384909] = Treasure({
     label = L['highmaul_sledge_treasure'],
@@ -579,7 +576,7 @@ map.nodes[67384909] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118252, note = L['ring']})
     }
-}) 
+})
 
 map.nodes[67655972] = Treasure({
     label = L['abandoned_cargo_treasure'],
@@ -590,7 +587,7 @@ map.nodes[67655972] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[69945239] = Treasure({
     label = L['adventurers_pack_treasure'],
@@ -601,7 +598,7 @@ map.nodes[69945239] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[70541385] = Treasure({
     label = L['mountain_climbers_pack_treasure'],
@@ -612,7 +609,7 @@ map.nodes[70541385] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[70601861] = Treasure({
     label = L['steamwheedle_supplies_treasure'],
@@ -623,7 +620,7 @@ map.nodes[70601861] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[72716092] = Treasure({
     label = L['polished_saberon_skull_treasure'],
@@ -634,7 +631,7 @@ map.nodes[72716092] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118254, note = L['ring']})
     }
-}) 
+})
 
 map.nodes[73071080] = Treasure({
     label = L['a_pile_of_dirt_treasure'],
@@ -645,7 +642,7 @@ map.nodes[73071080] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[72986214] = Treasure({
     label = L['goblin_pack_treasure'],
@@ -656,7 +653,7 @@ map.nodes[72986214] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[73047036] = Treasure({
     label = L['warsong_lockbox_treasure'],
@@ -667,7 +664,7 @@ map.nodes[73047036] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[73052154] = Treasure({
     label = L['freshwater_clam_treasure'],
@@ -678,7 +675,7 @@ map.nodes[73052154] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118233})
     }
-}) 
+})
 
 map.nodes[73067554] = Treasure({
     label = L['appropriated_warsong_supplies_treasure'],
@@ -689,7 +686,7 @@ map.nodes[73067554] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[73921406] = Treasure({
     label = L['adventurers_sack_treasure'],
@@ -700,7 +697,7 @@ map.nodes[73921406] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[75156494] = Treasure({
     label = L['saberon_stash_treasure'],
@@ -711,7 +708,7 @@ map.nodes[75156494] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[75236563] = Treasure({
     label = L['important_exploration_supplies_treasure'],
@@ -724,7 +721,7 @@ map.nodes[75236563] = Treasure({
         }), Item({item = 61986})
     },
     pois = {POI({74926591})}
-}) 
+})
 
 map.nodes[75374710] = Treasure({
     label = L['gamblers_purse_treasure'],
@@ -735,7 +732,7 @@ map.nodes[75374710] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118236})
     }
-}) 
+})
 
 map.nodes[75826201] = Treasure({
     label = L['adventurers_mace_treasure'],
@@ -746,7 +743,7 @@ map.nodes[75826201] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[76066988] = Treasure({
     label = L['warsong_spear_treasure'],
@@ -757,7 +754,7 @@ map.nodes[76066988] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118678})
     }
-}) 
+})
 
 map.nodes[77071662] = Treasure({
     label = L['bounty_of_the_elements_treasure'],
@@ -769,7 +766,7 @@ map.nodes[77071662] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[77312807] = Treasure({
     label = L['bone_carved_dagger_treasure'],
@@ -780,7 +777,7 @@ map.nodes[77312807] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 116760, slot = L['dagger']})
     }
-}) 
+})
 
 map.nodes[77835194] = Treasure({
     label = L['steamwheedle_supplies_treasure'],
@@ -791,7 +788,7 @@ map.nodes[77835194] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[78901556] = Treasure({
     label = L['elemental_shackles_treasure'],
@@ -802,7 +799,7 @@ map.nodes[78901556] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118251, note = L['ring']})
     }
-}) 
+})
 
 map.nodes[80656054] = Treasure({
     label = L['warsong_spoils_treasure'],
@@ -813,7 +810,7 @@ map.nodes[80656054] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[80967980] = Treasure({
     label = L['ogre_beads_treasure'],
@@ -824,7 +821,7 @@ map.nodes[80967980] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118255, note = L['ring']})
     }
-}) 
+})
 
 map.nodes[81083726] = Treasure({
     label = L['brilliant_dreampetal_treasure'],
@@ -835,7 +832,7 @@ map.nodes[81083726] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118262})
     }
-}) 
+})
 
 map.nodes[81461307] = Treasure({
     label = L['adventurers_staff_treasure'],
@@ -846,7 +843,7 @@ map.nodes[81461307] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 116640, slot = L['staff']})
     }
-}) 
+})
 
 map.nodes[82265659] = Treasure({
     label = L['adventurers_pack_treasure'],
@@ -857,7 +854,7 @@ map.nodes[82265659] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[85415347] = Treasure({
     label = L['burning_blade_cache_treasure'],
@@ -868,7 +865,7 @@ map.nodes[85415347] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) 
+})
 
 map.nodes[87107287] = Treasure({
     label = L['grizzlemaws_bonepile_treasure'],
@@ -879,7 +876,7 @@ map.nodes[87107287] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 118054})
     }
-}) 
+})
 
 map.nodes[87624498] = Treasure({
     label = L['hidden_stash_treasure'],
@@ -890,7 +887,7 @@ map.nodes[87624498] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[87602027] = Treasure({
     label = L['steamwheedle_supplies_treasure'],
@@ -901,7 +898,7 @@ map.nodes[87602027] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[88264262] = Treasure({
     label = L['steamwheedle_supplies_treasure'],
@@ -912,7 +909,7 @@ map.nodes[88264262] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[88901824] = Treasure({
     label = L['fungus_covered_chest_treasure'],
@@ -923,7 +920,7 @@ map.nodes[88901824] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[89073313] = Treasure({
     label = L['smugglers_cache_treasure'],
@@ -935,7 +932,7 @@ map.nodes[89073313] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[89406588] = Treasure({
     label = L['warsong_supplies_treasure'],
@@ -946,7 +943,7 @@ map.nodes[89406588] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
+})
 
 map.nodes[40346864] = Treasure({
     quest = 37435,
@@ -959,7 +956,7 @@ map.nodes[40346864] = Treasure({
         }), Currency({id = 824})
     },
     pois = {POI({41756824})}
-}) 
+})
 
 map.nodes[35475724] = Treasure({
     quest = 36846,
@@ -971,14 +968,12 @@ map.nodes[35475724] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) 
-
+})
 
 map.nodes[56200980] = PetBattle({
     id = 87110,
     rewards = {Achievement({id = 9724, criteria = 27015})}
-}) 
-
+})
 
 map.nodes[80185036] = Collectible({
     label = L['viking_pepe_treasure'],
@@ -989,8 +984,7 @@ map.nodes[80185036] = Collectible({
     rewards = {
         Achievement({id = 10053, criteria = 28184}), Item({item = 127865})
     }
-}) 
-
+})
 
 local highmaulPath = Path({
     31823445, 30463435, 30533354, 30813284, 29733211, 29083146, 28263070,
@@ -1012,11 +1006,11 @@ map.nodes[50304130] = Collectible({
     note = L['steamwheedle_note'] .. '\n\n' .. L['highmaul_farm_path'],
     group = ns.groups.STEAMWHEEDLE,
     rewards = {
-        Achievement({id = 9472}), 
-        Title({id = 284, pattern = '{title} {player}'}) 
+        Achievement({id = 9472}),
+        Title({id = 284, pattern = '{title} {player}'})
     },
     pois = {Path({50304130, 31823445}), highmaulPath}
-}) 
+})
 
 local SteamwheedleRare = Class('SteamwheedleRare', RareElite,
     {group = ns.groups.STEAMWHEEDLE})
@@ -1025,56 +1019,55 @@ map.nodes[62601680] = SteamwheedleRare({
     id = 86732,
     quest = 37211,
     rewards = {Item({item = 118655})}
-}) 
+})
 
 map.nodes[64203040] = SteamwheedleRare({
     id = 86743,
     quest = 37221,
     rewards = {Item({item = 118656})}
-}) 
+})
 
 map.nodes[60802780] = SteamwheedleRare({
     id = 86750,
     quest = 37225,
     rewards = {Item({item = 118660})}
-}) 
+})
 
 map.nodes[48152204] = SteamwheedleRare({
     id = 86771,
     quest = 37223,
     rewards = {Item({item = 118658})}
-}) 
+})
 
 map.nodes[41544466] = SteamwheedleRare({
     id = 86835,
     quest = 37226,
     rewards = {Item({item = 118661})}
-}) 
+})
 
 map.nodes[51001600] = SteamwheedleRare({
     id = 86774,
     quest = 37210,
     rewards = {Item({item = 118654})}
-}) 
+})
 
 map.nodes[60243866] = SteamwheedleRare({
     id = 86729,
     quest = 37222,
     rewards = {Item({item = 118657})}
-}) 
+})
 
 map.nodes[34055148] = SteamwheedleRare({
     id = 87666,
     quest = 37224,
     rewards = {Item({item = 118659})}
-}) 
+})
 
 map.nodes[37233899] = SteamwheedleRare({
     id = 88951,
     quest = 37520,
     rewards = {Item({item = 120172})}
-}) 
-
+})
 
 local BrokeBackPrecipiceRare = Class('BrokeBackPrecipiceRare', Collectible, {
     icon = 'peg_rd',
@@ -1085,7 +1078,7 @@ local BrokeBackPrecipiceRare = Class('BrokeBackPrecipiceRare', Collectible, {
 map.nodes[38001960] = BrokeBackPrecipiceRare({
     id = 87846,
     rewards = {Achievement({id = 9571, criteria = 26320})}
-}) 
+})
 
 map.nodes[38602240] = BrokeBackPrecipiceRare({
     id = 87788,
@@ -1093,7 +1086,7 @@ map.nodes[38602240] = BrokeBackPrecipiceRare({
         Achievement({id = 9571, criteria = 26318}),
         Transmog({item = 119405, slot = L['2h_mace']})
     }
-}) 
+})
 
 map.nodes[39581321] = BrokeBackPrecipiceRare({
     id = 87837,
@@ -1101,8 +1094,7 @@ map.nodes[39581321] = BrokeBackPrecipiceRare({
         Achievement({id = 9571, criteria = 26319}),
         Transmog({item = 119370, slot = L['mail']})
     }
-}) 
-
+})
 
 map.nodes[31823445] = Collectible({
     label = L['finding_your_waystones_label'],
@@ -1113,11 +1105,10 @@ map.nodes[31823445] = Collectible({
         Achievement({
             id = 9497,
             criteria = {id = 1, qty = true, suffix = L['ogre_waystones']}
-        }) 
+        })
     },
     pois = {highmaulPath}
-}) 
-
+})
 
 map.nodes[42093684] = Collectible({
     id = 87361,
@@ -1129,8 +1120,8 @@ map.nodes[42093684] = Collectible({
         Achievement({
             id = 9541,
             criteria = {
-                26142, 
-                26143 
+                26142,
+                26143
             }
         })
     },
@@ -1143,7 +1134,7 @@ map.nodes[45603480] = Collectible({
     scale = 1.5,
     group = ns.groups.SONG_OF_SILENCE,
     rewards = {Achievement({id = 9541, criteria = 26140})}
-}) 
+})
 
 map.nodes[43103640] = Collectible({
     id = 87234,
@@ -1151,8 +1142,7 @@ map.nodes[43103640] = Collectible({
     scale = 1.5,
     group = ns.groups.SONG_OF_SILENCE,
     rewards = {Achievement({id = 9541, criteria = 26141})}
-}) 
-
+})
 
 map.nodes[41703750] = Collectible({
     id = 87522,
@@ -1161,7 +1151,7 @@ map.nodes[41703750] = Collectible({
     group = ns.groups.BURIED_TREASURES,
     note = L['garroshs_shackles'],
     rewards = {Achievement({id = 9548, criteria = 26145})}
-}) 
+})
 
 map.nodes[45503680] = Collectible({
     id = 87524,
@@ -1171,7 +1161,7 @@ map.nodes[45503680] = Collectible({
     note = L['warsong_relics'],
     rewards = {Achievement({id = 9548, criteria = 26146})},
     pois = {POI({43003649, 45503680, 42703840})}
-}) 
+})
 
 map.nodes[42303450] = Collectible({
     id = 87526,
@@ -1181,7 +1171,7 @@ map.nodes[42303450] = Collectible({
     note = L['stolen_draenei_tome'],
     rewards = {Achievement({id = 9548, criteria = 26148})},
     pois = {POI({45303380, 45103820})}
-}) 
+})
 
 map.nodes[46203420] = Collectible({
     id = 87530,
@@ -1193,29 +1183,28 @@ map.nodes[46203420] = Collectible({
         Achievement({
             id = 9548,
             criteria = {
-                26147, 
-                26149, 
-                26150 
+                26147,
+                26149,
+                26150
             }
         })
     },
     pois = {POI({45603700, 43603880, 42603760, 42203760, 43203660, 44003420})}
 })
 
-
 local StablesTarget = Class('StablesTarget', Collectible, {
     icon = 'peg_bl',
     scale = 1.5,
     group = ns.groups.THE_STABLE_MASTER,
     requires = {
-        ns.requirement.Item(118469), 
-        ns.requirement.Item(118470) 
+        ns.requirement.Item(118469),
+        ns.requirement.Item(118470)
     },
     getters = {
         note = function(self)
-            local stableMaster = '{npc:86973}' 
+            local stableMaster = '{npc:86973}'
             if UnitFactionGroup('player') == 'Horde' then
-                stableMaster = '{npc:86979}' 
+                stableMaster = '{npc:86979}'
             end
             return string.gsub(L['stable_master_note'], '{stablemaster}',
                 stableMaster)
@@ -1226,42 +1215,41 @@ local StablesTarget = Class('StablesTarget', Collectible, {
                     id = 9539,
                     criteria = self.criteriaID,
                     faction = 'Alliance'
-                }), 
+                }),
                 Achievement({
                     id = 9705,
                     criteria = self.criteriaID,
                     faction = 'Horde'
-                }), 
+                }),
                 Achievement({
                     id = 9540,
                     criteria = self.criteriaID,
                     faction = 'Alliance'
-                }), 
+                }),
                 Achievement({
                     id = 9706,
                     criteria = self.criteriaID,
                     faction = 'Horde'
-                }), 
-                Mount({item = 116668, id = 621}), 
-                Mount({item = 116781, id = 644}), 
-                Title({id = 277, pattern = '{title} {player}'}) 
+                }),
+                Mount({item = 116668, id = 621}),
+                Mount({item = 116781, id = 644}),
+                Title({id = 277, pattern = '{title} {player}'})
             }
         end
     }
 })
 
-map.nodes[63008000] = StablesTarget({id = 87107, criteriaID = 1}) 
+map.nodes[63008000] = StablesTarget({id = 87107, criteriaID = 1})
 
-map.nodes[79007100] = StablesTarget({id = 87095, criteriaID = 2}) 
+map.nodes[79007100] = StablesTarget({id = 87095, criteriaID = 2})
 
-map.nodes[43006900] = StablesTarget({id = 87089, criteriaID = 3}) 
+map.nodes[43006900] = StablesTarget({id = 87089, criteriaID = 3})
 
-map.nodes[90002300] = StablesTarget({id = 87102, criteriaID = 4}) 
+map.nodes[90002300] = StablesTarget({id = 87102, criteriaID = 4})
 
-map.nodes[53007700] = StablesTarget({id = 87090, criteriaID = 5}) 
+map.nodes[53007700] = StablesTarget({id = 87090, criteriaID = 5})
 
-map.nodes[69003400] = StablesTarget({id = 87105, criteriaID = 6}) 
-
+map.nodes[69003400] = StablesTarget({id = 87105, criteriaID = 6})
 
 map.nodes[58201200] = Collectible({
     id = 88210,
@@ -1270,18 +1258,17 @@ map.nodes[58201200] = Collectible({
     group = ns.groups.MAKING_THE_CUT,
     note = L['making_the_cut_note'],
     rewards = {
-        Achievement({id = 9617}) 
+        Achievement({id = 9617})
     },
     pois = {POI({55401780, 58401600, 58601460, 59601700})}
 })
-
 
 local Voidtalon = Collectible({
     icon = 1094600,
     label = L['edge_of_reality'],
     note = L['edge_of_reality_note'],
     rewards = {
-        Mount({id = 682, item = 121815}) 
+        Mount({id = 682, item = 121815})
     }
 })
 
@@ -1289,22 +1276,21 @@ map.nodes[40534764] = Voidtalon
 map.nodes[44033082] = Voidtalon
 map.nodes[57262656] = Voidtalon
 
-
 map.nodes[40287611] = Collectible({
     id = 82453,
     icon = 236270,
     note = L['goldmane_follower_note'],
     group = ns.groups.GARRFOLLOWER,
     rewards = {Follower({id = 170, icon = 236270})}
-}) 
+})
 
 map.nodes[46371604] = Collectible({
-    label = '{quest:34466}', 
+    label = '{quest:34466}',
     icon = 135932,
     note = L['image_of_archmage_vargoth_follower_note'],
     group = ns.groups.GARRFOLLOWER,
     rewards = {Quest({id = 34466}), Follower({id = 190, icon = 135932})}
-}) 
+})
 
 map.nodes[67185601] = Collectible({
     id = 86293,
@@ -1312,19 +1298,18 @@ map.nodes[67185601] = Collectible({
     note = L['abugar_follower_note'],
     group = ns.groups.GARRFOLLOWER,
     requires = {
-        ns.requirement.Item(114245), 
-        ns.requirement.Item(114242), 
-        ns.requirement.Item(114243) 
+        ns.requirement.Item(114245),
+        ns.requirement.Item(114242),
+        ns.requirement.Item(114243)
     },
     rewards = {Follower({id = 209, icon = 135770})},
     pois = {
         POI({38354934, 65826115, 85423874}), Path({67185601, 38354934}),
         Path({67185601, 65826115}), Path({67185601, 85423874})
     }
-}) 
-
+})
 
 map.nodes[73584230] = ns.node.Squirrel({
     id = 83617,
     rewards = {Achievement({id = 14728, criteria = 15})}
-}) 
+})

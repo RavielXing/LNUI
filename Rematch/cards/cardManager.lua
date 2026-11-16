@@ -5,7 +5,6 @@ local settings = rematch.settings
 
 rematch.cardManager = {}
 
-
 local cardInfo = {}
 
 local anchorExceptions = {}
@@ -19,22 +18,22 @@ function rematch.cardManager:Register(cardname,frame,def)
     end
 
     cardInfo[frame] = {
-        cardname = cardname, 
-        update = def.update, 
-        lockUpdate = def.lockUpdate, 
-        pinUpdate = def.pinUpdate, 
-        shouldShow = def.shouldShow, 
-        noAnchor = def.noAnchor, 
-        noHide = def.noHide, 
-        noEscape = def.noEscape, 
-        clickableElements = {}, 
+        cardname = cardname,
+        update = def.update,
+        lockUpdate = def.lockUpdate,
+        pinUpdate = def.pinUpdate,
+        shouldShow = def.shouldShow,
+        noAnchor = def.noAnchor,
+        noHide = def.noHide,
+        noEscape = def.noEscape,
+        clickableElements = {},
         savedvarCanPin = cardname.."CanPin",
         savedvarIsPinned = cardname.."IsPinned",
         savedvarXPos = cardname.."XPos",
         savedvarYPos = cardname.."YPos",
         savedvarItemRefXPos = cardname.."ItemRefXPos",
         savedvarItemRefYPos = cardname.."ItemRefYPos",
-        timer = function() 
+        timer = function()
             if cardInfo[frame].enteredSubject then
                 frame:Show()
                 def.update(frame,cardInfo[frame].enteredSubject)
@@ -47,7 +46,7 @@ function rematch.cardManager:Register(cardname,frame,def)
     frame.escButton = CreateFrame("Button",nil,frame)
     frame.escButton:SetScript("OnKeyDown",function(self,key) rematch.cardManager.OnKeyDown(self,self:GetParent(),key) end)
 
-    rematch.cardManager:AddClickableElements(cardInfo[frame].clickableElements,frame) 
+    rematch.cardManager:AddClickableElements(cardInfo[frame].clickableElements,frame)
     rematch.cardManager:UnlockCard(frame,true)
 
     frame:HookScript("OnHide",function(self)
@@ -79,11 +78,11 @@ function rematch.cardManager:OnEnter(frame,relativeTo,subject)
         return
     end
 
-    info.enteredRelativeTo = relativeTo  
-    info.enteredSubject = subject 
+    info.enteredRelativeTo = relativeTo
+    info.enteredSubject = subject
 
     if rematch.utils:GetUIJustChanged() then
-        return 
+        return
     end
 
     local frameNotLocked = not (frame:IsVisible() and info.locked)
@@ -130,7 +129,7 @@ function rematch.cardManager:OnClick(frame,relativeTo,subject)
     local isVisible = frame:IsVisible()
 
     if frame==rematch.petCard and rematch.utils:HandleSpecialPetClicks(subject) then
-        return 
+        return
     end
 
     if not info or (info.shouldShow and not info.shouldShow(frame,subject)) then
@@ -221,7 +220,7 @@ function rematch.cardManager:OnMouseUp()
             settings[info.savedvarXPos] = xpos
             settings[info.savedvarYPos] = ypos
             settings[info.savedvarIsPinned] = true
-            info.pinUpdate(self) 
+            info.pinUpdate(self)
         end
     end
 end
@@ -267,7 +266,6 @@ function rematch.cardManager:Unpin(frame)
     end
 end
 
-
 function rematch.cardManager:IsCardLocked(frame)
     return cardInfo[frame].locked
 end
@@ -298,15 +296,15 @@ end
 function rematch.cardManager:AnchorCard(frame)
     local info = cardInfo[frame]
     if info.noAnchor then
-        return 
+        return
     end
     frame:ClearAllPoints()
-    if info.itemRefMode then 
+    if info.itemRefMode then
         local x,y = settings[info.savedvarItemRefXPos],settings[info.savedvarItemRefYPos]
         frame:SetPoint("CENTER",UIParent,(x and y) and "BOTTOMLEFT" or "CENTER",x or 0,y or 0)
     elseif rematch.cardManager:IsCardPinned(frame) and settings[info.savedvarXPos] and settings[info.savedvarYPos] then
-        frame:SetPoint("CENTER",UIParent,"BOTTOMLEFT",settings[info.savedvarXPos],settings[info.savedvarYPos]) 
-    else 
+        frame:SetPoint("CENTER",UIParent,"BOTTOMLEFT",settings[info.savedvarXPos],settings[info.savedvarYPos])
+    else
         if not info.enteredRelativeTo then
         end
         local relativeTo = info.locked and info.lockedRelativeTo or info.enteredRelativeTo
@@ -315,8 +313,8 @@ function rematch.cardManager:AnchorCard(frame)
         elseif relativeTo then
             local corner,opposite = rematch.utils:GetCorner(rematch.utils:GetFrameForReference(relativeTo),UIParent)
             frame:SetPoint(corner,relativeTo,opposite,0,(corner=="TOPLEFT" or corner=="TOPRIGHT") and 24 or 0)
-        else 
-            frame:SetPoint("CENTER") 
+        else
+            frame:SetPoint("CENTER")
         end
     end
 end
@@ -341,5 +339,5 @@ function rematch.cardManager:ShowCard(frame,subject)
     local info = cardInfo[frame]
     rematch.cardManager:HideCard(frame)
     info.lockedSubject = subject
-    rematch.cardManager:OnClick(frame,rematch.frame,subject) 
+    rematch.cardManager:OnClick(frame,rematch.frame,subject)
 end

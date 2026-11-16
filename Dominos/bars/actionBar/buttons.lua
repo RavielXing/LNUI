@@ -3,8 +3,8 @@ local ActionButtons = CreateFrame('Frame', nil, nil, 'SecureHandlerAttributeTemp
 
 local ACTION_BUTTON_NAME_TEMPLATE = AddonName .. "ActionButton%d"
 
-
 ActionButtons.ShowGridReasons = {
+
     GAME_EVENT = 2,
     SPELLBOOK_SHOWN = 4,
 
@@ -15,15 +15,14 @@ ActionButtons.ShowGridReasons = {
 ActionButtons.buttons = {}
 ActionButtons:Execute([[ ActionButtons = table.new() ]])
 
-
 function ActionButtons:Initialize()
+
     self:SetScript("OnEvent", function(f, event, ...) f[event](f, ...); end)
     self:RegisterEvent("ACTIONBAR_HIDEGRID")
     self:RegisterEvent("ACTIONBAR_SHOWGRID")
     self:RegisterEvent("PET_BAR_HIDEGRID")
     self:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
     self:RegisterEvent("PLAYER_ENTERING_WORLD")
-    self:RegisterEvent("PLAYER_LOGIN")
     self:RegisterEvent("SPELLS_CHANGED")
 
     Addon.RegisterCallback(self, "LAYOUT_LOADED")
@@ -93,6 +92,8 @@ function ActionButtons:Initialize()
         end)
     end
 
+    ActionButton1:SetAttribute("showgrid", 0)
+
     self.Initialize = nil
 end
 
@@ -118,11 +119,6 @@ end
 
 function ActionButtons:PLAYER_ENTERING_WORLD()
     self:ForAll("UpdateShown")
-end
-
-function ActionButtons:PLAYER_LOGIN()
-    ActionButton1:SetAttribute("showgrid", 0)
-    self:LAYOUT_LOADED()
 end
 
 function ActionButtons:SPELLS_CHANGED()
@@ -157,7 +153,6 @@ function ActionButtons:OnActionChanged(buttonName, action)
     end
 end
 
-
 local ActionButton_AttributeChanged = [[
     if name == "action" then
         local prevValue = ActionButtons[self]
@@ -165,6 +160,8 @@ local ActionButton_AttributeChanged = [[
             ActionButtons[self] = value
             control:CallMethod("OnActionChanged", self:GetName(), value, prevValue)
         end
+    elseif name == "showgrid" and type(value) == "number" and value % 2 == 1 then
+        self:SetAttribute("showgrid", value - 1)
     end
 ]]
 
@@ -189,22 +186,37 @@ local ActionButton_ReceiveDragAfter = [[
 local function GetActionButtonName(id)
     if id <= 0 then
         return
+
+    elseif id <= 12  then
+        if Addon:UsingBlizzardKeybindHandlers()  then
+            return ('ActionButton%d'):format(id)
+        end
+        return ACTION_BUTTON_NAME_TEMPLATE:format(id)
+
     elseif id <= 24 then
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
+
     elseif id <= 36 then
         return ("MultiBarRightButton%d"):format(id - 24)
+
     elseif id <= 48 then
         return ("MultiBarLeftButton%d"):format(id - 36)
+
     elseif id <= 60 then
         return ("MultiBarBottomRightButton%d"):format(id - 48)
+
     elseif id <= 72 then
         return ("MultiBarBottomLeftButton%d"):format(id - 60)
+
     elseif id <= 132 then
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
+
     elseif id <= 144 then
         return ("MultiBar5Button%d"):format(id - 132)
+
     elseif id <= 156 then
         return ("MultiBar6Button%d"):format(id - 144)
+
     elseif id <= 168 then
         return ("MultiBar7Button%d"):format(id - 156)
     end
@@ -220,10 +232,13 @@ local function SafeMixin(button, trait)
     end
 end
 
-function ActionButtons:GetOrCreateActionButton(id, parent)
-    local name = GetActionButtonName(id)
+function ActionButtons:GetOrCreateActionButton(id, parent, name)
     if name == nil then
-        error(("Invalid Action ID %q"):format(id))
+        name = GetActionButtonName(id)
+
+        if name == nil then
+            error(("Invalid Action ID %q"):format(id))
+        end
     end
 
     local button = _G[name]
@@ -231,16 +246,20 @@ function ActionButtons:GetOrCreateActionButton(id, parent)
 
     if button == nil then
         button = CreateFrame("CheckButton", name, parent, "ActionBarButtonTemplate")
+        button.isDominosButton = true
 
         SafeMixin(button, Addon.ActionButton)
 
         button:OnCreate(id)
         created = true
+
     elseif self.buttons[button] == nil then
+
         SafeMixin(button, Addon.ActionButton)
 
         button:SetParent(parent)
         button:SetID(0)
+
         button.bar = nil
 
         button:OnCreate(id)
@@ -248,10 +267,14 @@ function ActionButtons:GetOrCreateActionButton(id, parent)
     end
 
     if created then
+
         self:WrapScript(button, "OnAttributeChanged", ActionButton_AttributeChanged)
         self:WrapScript(button, "PostClick", ActionButton_PostClick)
         self:WrapScript(button, "OnReceiveDrag", ActionButton_ReceiveDragBefore, ActionButton_ReceiveDragAfter)
-        self:AddCastOnKeyPressSupport(button)
+
+        if not button:UsesBlizzardBindings() then
+            self:AddCastOnKeyPressSupport(button)
+        end
 
         self:SetFrameRef("add", button)
 
@@ -301,7 +324,8 @@ function ActionButtons:AddCastOnKeyPressSupport(button)
     bind:SetAttributeNoHandler("useparent-flyoutDirection", true)
     bind:SetAttributeNoHandler("useparent-pressAndHoldAction", true)
     bind:SetAttributeNoHandler("useparent-unit", true)
-    SecureHandlerSetFrameRef(bind, "owner", button)
+
+    bind:SetAttributeNoHandler("clickbutton", button)
 
     bind:EnableMouseWheel()
     bind:RegisterForClicks("AnyUp", "AnyDown")
@@ -310,24 +334,25 @@ function ActionButtons:AddCastOnKeyPressSupport(button)
 
     bind.SetOverrideBindings = bindButton_SetOverrideBindings
 
-    if Addon.SpellFlyout then
-        Addon.SpellFlyout:Register(bind)
-    else
-        self:WrapScript(bind, "OnClick", [[
-            if button == "HOTKEY" then
-                if GetActionInfo(self:GetEffectiveAttribute("action")) == "flyout" then
-                    return false
-                end
+    self:WrapScript(bind, "OnClick", [[
+        if button == "HOTKEY" then
+            if GetActionInfo(self:GetEffectiveAttribute("action")) == "flyout" then
+                self:SetAttribute("type", "click")
 
-                return "LeftButton"
+                return "LeftButton", "flyout"
             end
-        ]])
-    end
+
+            return "LeftButton"
+        end
+    ]], [[
+        if message == "flyout" then
+            self:SetAttribute("type", "action")
+        end
+    ]])
 
     button.bind = bind
     button:UpdateOverrideBindings()
 end
-
 
 function ActionButtons:SetShowGrid(show, reason, force)
     self:ForAll("SetShowGridInsecure", show, reason, force)
@@ -385,7 +410,6 @@ function ActionButtons:SetShowSpellAnimations(enable)
     end
 end
 
-
 function ActionButtons:ForAll(method, ...)
     for button in pairs(self.buttons) do
         button[method](button, ...)
@@ -403,7 +427,5 @@ end
 function ActionButtons:GetAll()
     return pairs(self.buttons)
 end
-
-ActionButtons:Initialize()
 
 Addon.ActionButtons = ActionButtons

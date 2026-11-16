@@ -1,17 +1,14 @@
 local L = CanIMogIt.L
 
-
 local default = {
     global = {
         setItems = {}
     }
 }
 
-
 function CanIMogIt:OnInitialize()
     self.db = default
 end
-
 
 function CanIMogIt:SetsDBAddSetItem(set, sourceID)
     if CanIMogIt.db.global.setItems == nil then
@@ -26,7 +23,6 @@ function CanIMogIt:SetsDBGetSetFromSourceID(sourceID)
 
     return CanIMogIt.db.global.setItems[sourceID]
 end
-
 
 local function GetAppearancesEvent(event, ...)
     if event == "PLAYER_LOGIN" then

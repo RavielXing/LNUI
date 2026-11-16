@@ -17,42 +17,42 @@ local timeToKillEnabled = nil
 
 module.db.classNames = ExRT.GDB.ClassList
 local defaultSpecTimers = {
-	[62] = 10,    
-	[63] = 10,    
-	[64] = 10,    
-	[65] = 10,    
-	[66] = 10,    
-	[70] = 10,    
-	[71] = 10,    
-	[72] = 10,    
-	[73] = 10,    
-	[102] = 10,   
-	[103] = 10, 
-	[104] = 10, 
-	[105] = 10, 
-	[250] = 10, 
-	[251] = 10, 
-	[252] = 10, 
-	[253] = 10, 
-	[254] = 10, 
-	[255] = 10, 
-	[256] = 10, 
-	[257] = 10, 
-	[258] = 10, 
-	[259] = 10, 
-	[260] = 10, 
-	[261] = 25, 
-	[262] = 16, 
-	[263] = 10, 
-	[264] = 10, 
-	[265] = 22, 
-	[266] = 10, 
-	[267] = 10, 
-	[268] = 10, 
-	[269] = 10, 
-	[270] = 10, 
-	[577] = 10, 
-	[581] = 10, 
+	[62] = 10,
+	[63] = 10,
+	[64] = 10,
+	[65] = 10,
+	[66] = 10,
+	[70] = 10,
+	[71] = 10,
+	[72] = 10,
+	[73] = 10,
+	[102] = 10,
+	[103] = 10,
+	[104] = 10,
+	[105] = 10,
+	[250] = 10,
+	[251] = 10,
+	[252] = 10,
+	[253] = 10,
+	[254] = 10,
+	[255] = 10,
+	[256] = 10,
+	[257] = 10,
+	[258] = 10,
+	[259] = 10,
+	[260] = 10,
+	[261] = 25,
+	[262] = 16,
+	[263] = 10,
+	[264] = 10,
+	[265] = 22,
+	[266] = 10,
+	[267] = 10,
+	[268] = 10,
+	[269] = 10,
+	[270] = 10,
+	[577] = 10,
+	[581] = 10,
 	[1467] = 10,
 	[1468] = 10,
 	[1473] = 10,
@@ -171,13 +171,13 @@ function module:timer(elapsed)
 		if not module.frame.encounter and IsEncounterInProgress() then
 			module.frame.encounter = true
 			module.frame.total = 0
-			
+
 			if VMRT.Timers.OnlyInCombat then
 				module.frame:Show()
 			end
 		elseif module.frame.encounter and not IsEncounterInProgress() then
 			module.frame.encounter = nil
-			
+
 			if VMRT.Timers.OnlyInCombat and not module.frame.inCombat then
 				module.frame:Hide()
 			end
@@ -339,22 +339,22 @@ function module.options:Load()
 
 	self.shtml1 = ELib:Text(self,L.timerstxt1,12):Size(650,200):Point(15,-20):Top()
 	self.shtml2 = ELib:Text(self,L.timerstxt2,12):Size(550,200):Point(115,-20):Top():Color()
-	
-	self.chkDisableRW = ELib:Check(self,L.TimerDisableRWmessage,VMRT.Timers.DisableRW):Point(15,-150):OnClick(function(self) 
+
+	self.chkDisableRW = ELib:Check(self,L.TimerDisableRWmessage,VMRT.Timers.DisableRW):Point(15,-150):OnClick(function(self)
 		VMRT.Timers.DisableRW = self:GetChecked()
 	end)
 
-	self.chkDisableRW = ELib:Check(self,L.TimerEnableBlizz,VMRT.Timers.BlizzTimer):Tooltip(L.TimerEnableBlizzTooltip):Point(15,-175):OnClick(function(self) 
+	self.chkDisableRW = ELib:Check(self,L.TimerEnableBlizz,VMRT.Timers.BlizzTimer):Tooltip(L.TimerEnableBlizzTooltip):Point(15,-175):OnClick(function(self)
 		VMRT.Timers.BlizzTimer = self:GetChecked()
 	end):Shown(not (ExRT.isClassic or ExRT.isFE))
-	
+
 	self.TabTimerFrame = ELib:OneTab(self):Size(678,155):Point("TOP",0,-205)
 	ELib:Border(self.TabTimerFrame,0)
 
 	ELib:DecorationLine(self):Point("BOTTOM",self.TabTimerFrame,"TOP",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
 	ELib:DecorationLine(self):Point("TOP",self.TabTimerFrame,"BOTTOM",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
-	
-	self.chkEnable = ELib:Check(self.TabTimerFrame,L.timerTimerFrame,VMRT.Timers.enabled):Point(5,-5):AddColorState():OnClick(function(self) 
+
+	self.chkEnable = ELib:Check(self.TabTimerFrame,L.timerTimerFrame,VMRT.Timers.enabled):Point(5,-5):AddColorState():OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Timers.enabled = true
 			module.frame:Show()
@@ -364,15 +364,15 @@ function module.options:Load()
 		else
 			VMRT.Timers.enabled = nil
 			VMRT.Timers.timeToKill = nil
-			module.frame:Hide() 
+			module.frame:Hide()
 			module.frame:SetScript("OnUpdate", nil)
 			module:UnregisterEvents('PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED')
 			module.options.chkTimeToKill:SetEnabled(false)
 			module.options.chkTimeToKill:SetChecked(nil)
 		end
 	end)
-	
-	self.chkOnlyInCombat = ELib:Check(self.TabTimerFrame,L.TimerOnlyInCombat,VMRT.Timers.OnlyInCombat):Point(5,-30):OnClick(function(self) 
+
+	self.chkOnlyInCombat = ELib:Check(self.TabTimerFrame,L.TimerOnlyInCombat,VMRT.Timers.OnlyInCombat):Point(5,-30):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Timers.OnlyInCombat = true
 			if not (module.frame.inCombat or module.frame.encounter) then
@@ -385,8 +385,8 @@ function module.options:Load()
 			end
 		end
 	end)
-	
-	self.chkFixate = ELib:Check(self.TabTimerFrame,L.cd2fix,VMRT.Timers.Lock):Point(339,-5):OnClick(function(self) 
+
+	self.chkFixate = ELib:Check(self.TabTimerFrame,L.cd2fix,VMRT.Timers.Lock):Point(339,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Timers.Lock = true
 			module.frame:SetMovable(false)
@@ -397,8 +397,8 @@ function module.options:Load()
 			module.frame:EnableMouse(true)
 		end
 	end)
-	
-	self.chkTimeToKill = ELib:Check(self.TabTimerFrame,L.TimerTimeToKill,VMRT.Timers.timeToKill):Point(339,-30):Tooltip(L.TimerTimeToKillHelp):Shown(not ExRT.isMN):OnClick(function(self) 
+
+	self.chkTimeToKill = ELib:Check(self.TabTimerFrame,L.TimerTimeToKill,VMRT.Timers.timeToKill):Point(339,-30):Tooltip(L.TimerTimeToKillHelp):Shown(not ExRT.isMN):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Timers.timeToKill = true
 			timeToKillEnabled = true
@@ -408,22 +408,22 @@ function module.options:Load()
 			module.frame.killTime:SetText("")
 		end
 	end)
-	
-	self.sliderTimeToKill = ELib:Slider(self.TabTimerFrame,L.TimerTimeToKillTime):Size(100):Point("LEFT",self.chkTimeToKill,"LEFT",180,2):Range(5,40):SetTo(VMRT.Timers.timeToKillAnalyze):Shown(not ExRT.isMN):OnChange(function(self,event) 
+
+	self.sliderTimeToKill = ELib:Slider(self.TabTimerFrame,L.TimerTimeToKillTime):Size(100):Point("LEFT",self.chkTimeToKill,"LEFT",180,2):Range(5,40):SetTo(VMRT.Timers.timeToKillAnalyze):Shown(not ExRT.isMN):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Timers.timeToKillAnalyze = event
 		self.tooltipText = event
 		self:tooltipReload(self)
 	end)
-	
+
 	self.ButtonToCenter = ELib:Button(self.TabTimerFrame,L.TimerResetPos):Size(324,20):Point(5,-80):Tooltip(L.TimerResetPosTooltip):OnClick(function()
 		VMRT.Timers.Left = nil
 		VMRT.Timers.Top = nil
 
 		module.frame:ClearAllPoints()
 		module.frame:SetPoint("CENTER",UIParent, "CENTER", 0, 0)
-	end) 
-	
+	end)
+
 	self.TimerFrameStrataDropDown = ELib:DropDown(self.TabTimerFrame,275,8):Point(338,-60):Size(324):SetText(L.S_Strata)
 	local function TimerFrameStrataDropDown_SetVaule(_,arg)
 		VMRT.Timers.Strata = arg
@@ -444,8 +444,8 @@ function module.options:Load()
 	end
 
 	self.setTypeText = ELib:Text(self.TabTimerFrame,TYPE..":",11):Point(5,-55):Size(0,25)
-	
-	self.setType1 = ELib:Radio(self.TabTimerFrame,"1",VMRT.Timers.Type == 1 or not VMRT.Timers.Type):Point("LEFT",self.setTypeText,"RIGHT", 15, 0):OnClick(function(self) 
+
+	self.setType1 = ELib:Radio(self.TabTimerFrame,"1",VMRT.Timers.Type == 1 or not VMRT.Timers.Type):Point("LEFT",self.setTypeText,"RIGHT", 15, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.setType2:SetChecked(false)
 		VMRT.Timers.Type = 1
@@ -453,8 +453,8 @@ function module.options:Load()
 			module.frame:SetScript("OnUpdate", module.frame.OnUpdateFunc)
 		end
 	end)
-	
-	self.setType2 = ELib:Radio(self.TabTimerFrame,"2",VMRT.Timers.Type == 2):Point("LEFT",self.setType1,"RIGHT", 75, 0):OnClick(function(self) 
+
+	self.setType2 = ELib:Radio(self.TabTimerFrame,"2",VMRT.Timers.Type == 2):Point("LEFT",self.setType1,"RIGHT", 75, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.setType1:SetChecked(false)
 		VMRT.Timers.Type = 2
@@ -463,16 +463,15 @@ function module.options:Load()
 		end
 	end)
 
-
-	self.SliderScale = ELib:Slider(self.TabTimerFrame,L.marksbarscale):Size(280):Point("TOP",-170,-120):Range(10,400):SetTo(VMRT.Timers.Scale or 100):OnChange(function(self,event) 
+	self.SliderScale = ELib:Slider(self.TabTimerFrame,L.marksbarscale):Size(280):Point("TOP",-170,-120):Range(10,400):SetTo(VMRT.Timers.Scale or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Timers.Scale = event
 		ExRT.F.SetScaleFix(module.frame,event/100)
 		self.tooltipText = event
 		self:tooltipReload(self)
 	end)
-	
-	self.SliderAlpha = ELib:Slider(self.TabTimerFrame,L.marksbaralpha):Size(280):Point("TOP",170,-120):Range(0,100):SetTo(VMRT.Timers.Alpha or 100):OnChange(function(self,event) 
+
+	self.SliderAlpha = ELib:Slider(self.TabTimerFrame,L.marksbaralpha):Size(280):Point("TOP",170,-120):Range(0,100):SetTo(VMRT.Timers.Alpha or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Timers.Alpha = event
 		module.frame:SetAlpha(event/100)
@@ -482,7 +481,7 @@ function module.options:Load()
 
 	local function dropDownFontButtonClick(self,arg1,arg2)
 		ELib:DropDownClose()
-		VMRT.Timers.Font = arg1 
+		VMRT.Timers.Font = arg1
 		module.frame:UpdateFont()
 	end
 
@@ -495,7 +494,7 @@ function module.options:Load()
 		info.arg2 = i
 		info.func = dropDownFontButtonClick
 		info.font = ExRT.F.fontList[i]
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 	for name,font in ExRT.F.IterateMediaData("font") do
 		local info = {}
@@ -505,10 +504,10 @@ function module.options:Load()
 		info.arg1 = font
 		info.func = dropDownFontButtonClick
 		info.font = font
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 
-	self.SliderFontSize = ELib:Slider(self.TabTimerFrame,L.NoteFontSize):Size(60):Point("LEFT",self.dropDownFont,"RIGHT",5,0):Range(6,48):SetTo(VMRT.Timers.FontSize or 16):OnChange(function(self,event) 
+	self.SliderFontSize = ELib:Slider(self.TabTimerFrame,L.NoteFontSize):Size(60):Point("LEFT",self.dropDownFont,"RIGHT",5,0):Range(6,48):SetTo(VMRT.Timers.FontSize or 16):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Timers.FontSize = event
 		module.frame:UpdateFont()
@@ -516,7 +515,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.SliderBoxSize = ELib:Slider(self.TabTimerFrame,HUD_EDIT_MODE_SETTING_CHAT_FRAME_WIDTH or "Width"):Size(60):Point("LEFT",self.SliderFontSize,"RIGHT",5,0):Range(40,300):SetTo(VMRT.Timers.BoxSize or 77):OnChange(function(self,event) 
+	self.SliderBoxSize = ELib:Slider(self.TabTimerFrame,HUD_EDIT_MODE_SETTING_CHAT_FRAME_WIDTH or "Width"):Size(60):Point("LEFT",self.SliderFontSize,"RIGHT",5,0):Range(40,300):SetTo(VMRT.Timers.BoxSize or 77):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Timers.BoxSize = event
 		module.frame:UpdateFont()
@@ -524,7 +523,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.SliderBoxHeight = ELib:Slider(self.TabTimerFrame,L.ReminderHeight):Size(60):Point("LEFT",self.SliderBoxSize,"RIGHT",5,0):Range(10,100):SetTo(VMRT.Timers.BoxHeight or 27):OnChange(function(self,event) 
+	self.SliderBoxHeight = ELib:Slider(self.TabTimerFrame,L.ReminderHeight):Size(60):Point("LEFT",self.SliderBoxSize,"RIGHT",5,0):Range(10,100):SetTo(VMRT.Timers.BoxHeight or 27):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Timers.BoxHeight = event
 		module.frame:UpdateFont()
@@ -541,17 +540,16 @@ function module.options:Load()
 		module.options.SliderFontSize:SetTo(16)
 		module.options.SliderBoxSize:SetTo(77)
 		module.options.SliderBoxHeight:SetTo(27)
-	end) 
+	end)
 
-	
-	self.chkDPT = ELib:Check(self,L.TimerUseDptInstead,VMRT.Timers.useDPT):Point(15,-370):OnClick(function(self) 
+	self.chkDPT = ELib:Check(self,L.TimerUseDptInstead,VMRT.Timers.useDPT):Point(15,-370):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Timers.useDPT = true
 		else
 			VMRT.Timers.useDPT = nil
 		end
 	end):Shown(not (ExRT.isClassic or ExRT.isFE) or ExRT.isCata)
-	
+
 	local function SpecsEditBoxTextChanged(self,isUser)
 		if not isUser then
 			return
@@ -568,7 +566,7 @@ function module.options:Load()
 		self:SetText(val)
 		VMRT.Timers.specTimes[spec] = val
 	end
-	
+
 	self.scrollFrame = ELib:ScrollFrame(self):Size(678,220):Point("TOP",0,-413):Height(700):Shown(not (ExRT.isClassic or ExRT.isFE) or ExRT.isCata)
 	ELib:Border(self.scrollFrame,0)
 	self.scrollFrameText = ELib:Text(self,L.TimerSpecTimerHeader,12):Size(620,30):Point("BOTTOMLEFT",self.scrollFrame,"TOPLEFT",5,1):Bottom():Shown(not (ExRT.isClassic or ExRT.isFE) or ExRT.isCata)
@@ -601,7 +599,7 @@ function module.options:Load()
 		local className = module.db.localizatedClassNames[class] or class
 		self.scrollFrame.C.classTitles[class] = ELib:Text(frame,"\124c"..ExRT.F.classColor(class)..className.."\124r",13):Size(200,20):Point(0,0 ):Top()
 		frame.icon = frame:CreateTexture(nil, "BACKGROUND")
-		
+
 		self.scrollFrame.C.classFrames[class].specFrames = {}
 		for specRow, spec in ipairs(module.db.specByClass[class]) do
 			local specFrame = CreateFrame("Frame", nil, frame)
@@ -626,8 +624,8 @@ function module.options:Load()
 				specFrame.specEditBox:SetText(VMRT.Timers.specTimes[spec])
 			end
 		end
-		
-	end) 
+
+	end)
 
 	if not VMRT.Timers.enabled then
 		self.chkTimeToKill:SetChecked(nil)
@@ -641,9 +639,9 @@ function module.main:ADDON_LOADED()
 		Type = 2,
 	}
 
-	if VMRT.Timers.Left and VMRT.Timers.Top then 
+	if VMRT.Timers.Left and VMRT.Timers.Top then
 		module.frame:ClearAllPoints()
-		module.frame:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",VMRT.Timers.Left,VMRT.Timers.Top) 
+		module.frame:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",VMRT.Timers.Left,VMRT.Timers.Top)
 	end
 
 	if VMRT.Timers.enabled then
@@ -651,9 +649,9 @@ function module.main:ADDON_LOADED()
 			module.frame:Show()
 		end
 		module.frame:SetScript("OnUpdate", module.frame.OnUpdateFunc)
-		module:RegisterEvents('PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED')		
+		module:RegisterEvents('PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED')
 	end
-	if VMRT.Timers.enabled and VMRT.Timers.timeToKill then 
+	if VMRT.Timers.enabled and VMRT.Timers.timeToKill then
 		timeToKillEnabled = true
 	end
 	if VMRT.Timers.Lock then
@@ -663,13 +661,13 @@ function module.main:ADDON_LOADED()
 	if not VMRT.Timers.specTimes then
 		VMRT.Timers.specTimes = tableCopy(defaultSpecTimers)
 	end
-	
+
 	VMRT.Timers.Strata = VMRT.Timers.Strata or "HIGH"
-	
+
 	VMRT.Timers.timeToKillAnalyze = tonumber(VMRT.Timers.timeToKillAnalyze or "?") or 15
-	
+
 	module.frame:SetFrameStrata(VMRT.Timers.Strata)
-	
+
 	module:RegisterTimer()
 	module:RegisterSlash()
 
@@ -680,7 +678,7 @@ function module.main:ADDON_LOADED()
 
 	ELib:FixPreloadFont(module.frame,function()
 		local defGameFont = GameFontWhite:GetFont()
-		
+
 		module.frame.txt:SetFont(defGameFont,10,"")
 		module.frame:UpdateFont()
 
@@ -690,11 +688,11 @@ function module.main:ADDON_LOADED()
 end
 
 function module.main:PLAYER_REGEN_DISABLED()
-	if not module.frame.encounter and module.frame.total >= 0 then 
-		module.frame.total = 0 
+	if not module.frame.encounter and module.frame.total >= 0 then
+		module.frame.total = 0
 	end
 	module.frame.inCombat = true
-	
+
 	if VMRT.Timers.OnlyInCombat then
 		module.frame:Show()
 	end
@@ -702,7 +700,7 @@ end
 
 function module.main:PLAYER_REGEN_ENABLED()
 	module.frame.inCombat = nil
-	
+
 	if VMRT.Timers.OnlyInCombat and not module.frame.encounter then
 		module.frame:Hide()
 	end
@@ -764,7 +762,7 @@ function module:UpdateView(t)
 		self.txt_s:Size(27,27):Point("LEFT",25,0):Left():Font(ExRT.F.defFont,20):Color():Shadow():Outline()
 		self.txt_ms:Size(0,27):Point("LEFT",45,-3):Left():Font(ExRT.F.defFont,12):Color():Shadow():Outline()
 		self.killTime:Size(77,27):Point("TOP",self,"BOTTOM",0,3):Top():Center():Font(ExRT.F.defFont,14):Color():Shadow():Outline()
-		
+
 	end
 end
 
@@ -788,7 +786,7 @@ do
 		elseif tmr2 > 0.05 then
 			tmr2 = 0
 		end
-		
+
 		if timeToKillEnabled and not ExRT.isMN then
 			tmr = tmr + elapsed
 			if tmr > 0.5 then
@@ -827,7 +825,7 @@ do
 						local diff = prevHP - nowHP
 						local time = timeSnapshots[ iSnapshot ] - timeSnapshots[ prevSnapshot ]
 						local dps = diff / time
-						
+
 						local t = dps ~= 0 and nowHP / dps or 0
 						if t <= 0 or t > 600 then
 							module.frame.killTime:SetText("")
@@ -855,7 +853,7 @@ do
 		elseif tmr2 > 0.05 then
 			tmr2 = 0
 		end
-		
+
 		if timeToKillEnabled and not ExRT.isMN then
 			tmr = tmr + elapsed
 			if tmr > 0.5 then
@@ -894,7 +892,7 @@ do
 						local diff = prevHP - nowHP
 						local time = timeSnapshots[ iSnapshot ] - timeSnapshots[ prevSnapshot ]
 						local dps = diff / time
-						
+
 						local t = dps ~= 0 and nowHP / dps or 0
 						if t <= 0 or t > 600 then
 							module.frame.killTime:SetText("")
@@ -910,7 +908,7 @@ do
 			end
 		end
 	end
-	
+
 	function module.frame.OnUpdateFunc(self,elapsed)
 		if not VMRT.Timers.Type or VMRT.Timers.Type == 1 then
 			module:UpdateView(1)

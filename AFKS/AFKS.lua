@@ -185,7 +185,7 @@ function AFKS:OnEvent(event, ...)
 		if event ~= "UPDATE_BATTLEFIELD_STATUS" or (GetBattlefieldStatus(arg1) == "confirm") then
 			self:SetAFK(false)
 		end
-		
+
 		if event == "PLAYER_REGEN_DISABLED" then
 			self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")
 			if self.isAFK then
@@ -195,7 +195,6 @@ function AFKS:OnEvent(event, ...)
 
 		return
 	end
-
 
 	if event == "TALKINGHEAD_REQUESTED" and self.isAFK then
 		self:SetAFK(false)
@@ -250,14 +249,14 @@ function AFKS:OnEvent(event, ...)
 			return
 		end
 	end
-	
+
 	for i = 1, _G.NUM_LE_LFG_CATEGORYS do
 		local list = GetLFGQueuedList(i)
 		if next(list) ~= nil then
 			return
 		end
 	end
-	
+
 	if UnitIsAFK("player") and not self.isAFK then
 		if wowVersion == "retail" and PVEFrame and PVEFrame:IsShown() or isCamp then return end
 		self:SetAFK(true)
@@ -362,7 +361,7 @@ local function GetCommunityName(clubId, streamId)
 		local clubInfo = GetClubInfo(clubId)
 		communityName = clubInfo and TruncateToMaxLength(clubInfo.shortName or clubInfo.name, 12) or ""
 	end
-	
+
 	return communityName
 end
 
@@ -376,12 +375,11 @@ local function MessageIsProtected(message)
 	return message and (message ~= gsub(message, "(:?|?)|K(.-)|k", canChangeMessage))
 end
 
-
 local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
 	local infotype = strsub(event, 10)
 	local info = _G.ChatTypeInfo[infotype]
 
-	local GetChatCategory = _G.ChatFrameUtil and _G.ChatFrameUtil.GetChatCategory or _G.Chat_GetChatCategory 
+	local GetChatCategory = _G.ChatFrameUtil and _G.ChatFrameUtil.GetChatCategory or _G.Chat_GetChatCategory
 	local GetDecoratedSenderName = _G.ChatFrameUtil and _G.ChatFrameUtil.GetDecoratedSenderName or _G.GetColoredName
 
 	local chatTarget
@@ -407,13 +405,13 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 		if AFKS.AFKMode.chatminbar.minimized then
 			AFKS.AFKMode.chatminbar.unreadbnet = AFKS.AFKMode.chatminbar.unreadbnet + 1
 		end
-	end 
-	
+	end
+
 	local isProtected = MessageIsProtected(arg1)
 	if not isProtected then
 		arg1 = gsub(arg1, "%%", "%%%%")
 		arg1 = RemoveExtraSpaces(arg1)
-	end 
+	end
 
 	local isMobile = arg14 and _G.ChatFrame_GetMobileEmbeddedTexture(info.r, info.g, info.b)
 	local message = format("%s%s", isMobile or "", arg1)
@@ -502,7 +500,7 @@ local function PlayAnimations()
 	else
 		option = animations[AFKS.options.animation]
 	end
-	
+
 	AFKSPlayerModel.curAnimation = option.name
 	AFKSPlayerModel.startTime = GetTime()
 	AFKSPlayerModel.duration = option.duration
@@ -796,7 +794,7 @@ local function SetSpecPanel()
 	else
 		yoffset = yoffset * 3.5
 	end
-	
+
 	local raceid = select(3, UnitRace("player"))
 
 	if needs_to_resize[raceid] then
@@ -958,7 +956,7 @@ local function SetSpecIcon()
 		else
 			local maxPoints = -1
 			local primaryTalent
-		
+
 			for i = 1, GetNumTalentTabs() do
 				local spentPoints = select(5, GetTalentTabInfo(i))
 				if spentPoints >= maxPoints then
@@ -1041,7 +1039,7 @@ local function GetCalendarSchedule(day, hour)
 			end
 			break
 		end
-	end                   
+	end
 end
 
 local function GetWoWLogo()
@@ -1110,13 +1108,13 @@ function AFKS:RenderOptions()
 	spin:SetChecked(self.options.spin)
 
 	local animationLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	animationLabel:SetPoint("TOPLEFT", panel.CheckButton, "TOPLEFT", 0, -30) 
+	animationLabel:SetPoint("TOPLEFT", panel.CheckButton, "TOPLEFT", 0, -30)
 	animationLabel:SetText(AFKS_ANIMATION_TEXT)
 
 	local function OnClick(value)
 		AFKS.options.animation = value
 	end
-	
+
 	local animation = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
 	animation:SetPoint("TOPLEFT", animationLabel, "TOPLEFT", 0, -20)
 	if wowVersion ~= "retail" and wowVersion ~= "forever" then
@@ -1173,7 +1171,7 @@ function AFKS:RenderOptions()
 			{AFKS_ANIMATION_FLEX, OnClick, 10}
 		)
 	end
-	
+
 	Settings.RegisterAddOnCategory(category)
 	AFKS.settingsCategory = category
 end
@@ -1334,7 +1332,7 @@ function AFKS:Init()
 	self.AFKMode.bottom.name:SetText(format("%s-%s", UnitName("player"), GetRealmName()))
 	self.AFKMode.bottom.name:SetPoint("TOPLEFT", self.AFKMode.bottom.faction, "TOPRIGHT", nameOffsetX, nameOffsetY)
 	self.AFKMode.bottom.name:SetTextColor(RAID_CLASS_COLORS[class].r, RAID_CLASS_COLORS[class].g, RAID_CLASS_COLORS[class].b)
-	
+
 	if wowVersion == "forever" then
 		local mainName, secondaryName = UnitName("player")
 		if IsGameRuleActive(Enum.GameRule.PvPRuleset) then

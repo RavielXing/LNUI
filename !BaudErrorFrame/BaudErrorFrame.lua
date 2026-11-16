@@ -1,6 +1,38 @@
 local Settings = Settings;
 local tostring = tostring;
 
+-- 12.x 暴雪"机密值(Secret Values)"安全机制：
+-- 受保护代码产生的错误消息是机密字符串，可以通过拼接/比较传递，
+-- 但在污染(插件)执行状态下传给 SetText 会被引擎拒绝。
+-- 此函数在入口处将其替换为普通字符串占位符。
+local issecretvalue = issecretvalue;
+local SecretPlaceholder = "|cffff7f00[受保护的错误信息(被暴雪安全机制隐藏)]|r";
+
+local function BaudIsSecretValue(Value)
+    if not issecretvalue then
+        return false;
+    end
+    local ok, result = pcall(issecretvalue, Value);
+    return ok and result == true;
+end
+
+local function BaudCleanString(Value)
+    if Value == nil then
+        return "";
+    end
+    if BaudIsSecretValue(Value) then
+        return SecretPlaceholder;
+    end
+    if type(Value) == "string" then
+        return Value;
+    end
+    local ok, str = pcall(tostring, Value);
+    if ok and type(str) == "string" then
+        return str;
+    end
+    return "";
+end
+
 local BaudErrorFrameOptionsCategory;
 local CategoryByName = {};
 
@@ -223,7 +255,6 @@ end
     local EmptyTable = {  };
     local Noop = function() end
 
-
     LibBugGrabber.RegisterCallback = Noop;
     LibBugGrabber.UnregisterCallback = Noop;
     LibBugGrabber.setupCallbacks = Noop;
@@ -248,9 +279,7 @@ end
     end
     LibBugGrabber.HandleBugLink = Noop;
 
-
     _G.BugGrabber = LibBugGrabber
-
 
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata;
 
@@ -259,12 +288,13 @@ do
     local secureCall = securecallfunction or securecall;
     function BaudSafeEditBoxSetText(editBox, text)
         if not editBox then return end
-        text = text or "";
+        text = BaudCleanString(text);
         local method = editBox.SetText;
         if method then
             local ok = pcall(secureCall, method, editBox, text);
             if not ok then
-                pcall(method, editBox, text);
+                -- 兜底：用空字符串重试，避免再次触发错误处理器形成循环
+                pcall(method, editBox, "");
             end
         end
     end
@@ -342,16 +372,11 @@ local function BaudErrorFrameShowError(Error)
     end
 end
 local function BaudErrorFrameAdd(Error, Retrace)
-    if type(Error) ~= "string" then
-        local ok, str = pcall(tostring, Error);
-        if not ok or type(str) ~= "string" then return end
-        Error = str;
-    end
-    if Error then
-        if Error:find("StaticPopup%.lua:[0-9]+: bad argument #2 to 'SetFormattedText' %(number expected, got nil%)") then return end
-        if Error:find("SetPoint would result in anchor family connection") then return end
-        if Error:find("BaudErrorFrame%.lua:[0-9]+: bad argument #1 to 'SetText'") and Error:find("Secret values are only allowed during untainted execution") then return end
-    end
+    Error = BaudCleanString(Error);
+    if Error == "" then return end
+    if Error:find("StaticPopup%.lua:[0-9]+: bad argument #2 to 'SetFormattedText' %(number expected, got nil%)") then return end
+    if Error:find("SetPoint would result in anchor family connection") then return end
+    if Error:find(": bad argument #%d+ to '[%?%a]+' %(Usage: self:SetText%(text%)%. Secret values") then return end
     for Key, Value in pairs(ErrorList)do
         if(Value.Error==Error)then
             if(Value.Count < 99)then
@@ -369,15 +394,15 @@ local function BaudErrorFrameAdd(Error, Retrace)
 
     local error = {Error=Error, Count=1, Stack="", locals={} }
     tinsert(ErrorList, error);
-    
+
     local ok, stack = pcall(debugstack, Retrace);
     if ok then
         error.Stack = "\n"..stack;
-        for i=Retrace, 100 do 
+        for i=Retrace, 100 do
             local ok2, info = pcall(debuglocals, i);
-            if ok2 and info and #info>0 then 
+            if ok2 and info and #info>0 then
                 error.locals[i-Retrace+1] = info;
-            end 
+            end
         end
         local line = 0;
         error.Stack = error.Stack:gsub("\n", function()
@@ -547,7 +572,6 @@ function BaudErrorFrame_OnLoad(self)
         end
     end);
 
-
     UIParent:UnregisterEvent("MACRO_ACTION_BLOCKED");
     UIParent:UnregisterEvent("ADDON_ACTION_BLOCKED");
     UIParent:UnregisterEvent("MACRO_ACTION_FORBIDDEN");
@@ -616,7 +640,7 @@ function BaudErrorFrameScrollBar_Update()
         ButtonText = _G[FrameName.."Entry"..Line.."Text"];
         if(Index <= Total)then
             Button:SetID(Index);
-            ButtonText:SetText(ErrorList[Index].Error);
+            ButtonText:SetText(BaudCleanString(ErrorList[Index].Error));
             Button:Show();
             if(Index==SelectedError)then
                 Highlight:SetPoint("TOP",Button);

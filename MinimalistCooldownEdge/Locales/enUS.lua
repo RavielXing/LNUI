@@ -1,3 +1,4 @@
+
 local L = LibStub("AceLocale-3.0"):NewLocale("MinimalistCooldownEdge", "enUS", true)
 if not L then return end
 
@@ -12,6 +13,8 @@ L["MYDRS_SWIPE_ALPHA_DESC"] = "0% = transparent, 100% = full dark. Replaces the 
 L["MINIAURAS_SWIPE_ALPHA_DESC"] = "0% = transparent, 100% = full dark. Applies to every MiniAuras module group; 80% matches the swipe MiniAuras draws itself."
 L["SHACKLED_SWIPE_ALPHA_DESC"] = "0% = transparent, 100% = full dark. Shackled draws a plain Blizzard-default swipe, so this simply re-shades it."
 
+L["Show login messages"] = true
+L["LOGIN_MESSAGES_DESC"] = "Show MiniCE's addon compatibility notices in chat at login or when an addon loads. Disabling these messages keeps conflict protection active."
 L["MiniAuras test command is unavailable."] = true
 L["MyDRs test command is unavailable."] = true
 L["Toggle MyDRs' built-in test icons using /mydrs test."] = true

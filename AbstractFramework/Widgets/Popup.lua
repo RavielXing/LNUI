@@ -94,7 +94,7 @@ local function HandleNext()
 end
 
 local function AddToHidingQueue(p)
-    if p.isInQueue then return end 
+    if p.isInQueue then return end
     p.isInQueue = true
     tinsert(hidingQueue, p)
     hidingHandler:Show()
@@ -122,7 +122,7 @@ local function OnPopupShow(p)
         p.iconTex:SetTexture(strgsub(p.icon, "^!", ""))
 
         if type(p.icon) == "number" then
-            AF.ApplyDefaultTexCoord(p.iconTex) 
+            AF.ApplyDefaultTexCoord(p.iconTex)
         else
             AF.ClearTexCoord(p.iconTex)
         end
@@ -359,7 +359,6 @@ local cpCreationFn = function()
     p:SetOnMouseUp(function(_, button)
         if button == "LeftButton" and p.onClick then p:onClick(button, unpack(p.onClickArgs)) end
     end)
-
 
     return p
 end

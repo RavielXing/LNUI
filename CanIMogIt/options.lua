@@ -10,12 +10,10 @@ StaticPopupDialogs["CANIMOGIT_NEW_DATABASE"] = {
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
-    preferredIndex = 3,  
+    preferredIndex = 3,
 }
 
-
 local DATABASE_MIGRATION = "Can I Mog It?" .. "\n\n" .. L["We need to update our database. This may freeze the game for a few seconds."]
-
 
 function CanIMogIt.CreateMigrationPopup(dialogName, onAcceptFunc)
     StaticPopupDialogs[dialogName] = {
@@ -26,14 +24,12 @@ function CanIMogIt.CreateMigrationPopup(dialogName, onAcceptFunc)
         timeout = 0,
         whileDead = true,
         hideOnEscape = true,
-        preferredIndex = 3,  
+        preferredIndex = 3,
     }
     StaticPopup_Show(dialogName)
 end
 
-
 CanIMogIt_OptionsVersion = "28"
-
 
 CanIMogItOptions_Defaults = {
     ["options"] = {
@@ -56,7 +52,6 @@ CanIMogItOptions_Defaults = {
         ["showDecorItems"] = true,
     },
 }
-
 
 local basic_options = {
     {
@@ -187,7 +182,6 @@ local options_ui = {
     },
 }
 
-
 CanIMogIt.frame = CreateFrame("Frame", "CanIMogItOptionsFrame", InterfaceOptionsFramePanelContainer);
 CanIMogIt.frame.name = "Can I Mog It?";
 local category = Settings.RegisterCanvasLayoutCategory(CanIMogIt.frame, CanIMogIt.frame.name)
@@ -195,7 +189,6 @@ CanIMogIt.settingsCategory = category
 Settings.RegisterAddOnCategory(category)
 
 local changesSavedStack = {}
-
 
 local function changesSavedText()
     local frame = CreateFrame("Frame", "CanIMogIt_ChangesSaved", CanIMogIt.frame)
@@ -211,7 +204,6 @@ local function changesSavedText()
     CanIMogIt.frame.changesSavedText = frame
 end
 
-
 local function hideChangesSaved()
     table.remove(changesSavedStack, #changesSavedStack)
     if #changesSavedStack == 0 then
@@ -219,13 +211,11 @@ local function hideChangesSaved()
     end
 end
 
-
 local function showChangesSaved()
     CanIMogIt.frame.changesSavedText:SetShown(true)
     table.insert(changesSavedStack, #changesSavedStack + 1)
     C_Timer.After(5, function () hideChangesSaved() end)
 end
-
 
 local function DrawCheckbox(parent, element)
     local checkbox = CreateFrame("CheckButton", "CanIMogItCheckbox_" .. element.var,
@@ -277,7 +267,6 @@ local function DrawCheckbox(parent, element)
     return checkbox
 end
 
-
 local function DrawLabel(parent, element)
     local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     label:SetText(element.text or "")
@@ -304,7 +293,6 @@ local function DrawLabel(parent, element)
 
     return label
 end
-
 
 local function DrawSlider(parent, element)
     print("DrawSlider not yet implemented for: " .. (element.label or "unnamed slider"))
@@ -459,7 +447,7 @@ function DrawBox(parent, element)
     local direction = element.direction or "vertical"
     local x, y = 0, 0
     local spacing = 5
-    local buffer = element.outline and 5 or 0  
+    local buffer = element.outline and 5 or 0
 
     for _, childElement in ipairs(element.children or {}) do
         childElement._parent = box
@@ -473,7 +461,7 @@ function DrawBox(parent, element)
                 else
                     childFrame:SetPoint("TOPLEFT", box, "TOPLEFT", x + buffer, y - buffer)
                 end
-            else 
+            else
                 if lastChild and lastChild._frame then
                     childFrame:SetPoint("TOPLEFT", lastChild._frame, "BOTTOMLEFT", 0, -spacing)
                 else
@@ -488,7 +476,6 @@ function DrawBox(parent, element)
     return box
 end
 
-
 function DrawElement(parent, element)
     if element.type == "box" then
         return DrawBox(parent, element)
@@ -502,7 +489,6 @@ function DrawElement(parent, element)
         return DrawRadioGrid(parent, element)
     end
 end
-
 
 local function createOptionsMenu()
     DrawElement(CanIMogIt.frame, options_ui)

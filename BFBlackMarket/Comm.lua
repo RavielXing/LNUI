@@ -123,13 +123,13 @@ local function ShouldProcess(server, lastUpdate, items)
 end
 
 local function DataReceived(data, sender)
-    if sender == AF.player.name then return end 
+    if sender == AF.player.name then return end
 
-    if AF.IsEmpty(data) then return end 
-    if type(data.version) ~= "number" or data.version < BFBM.minVersion then return end 
-    if type(data.server) ~= "string" then return end 
-    if type(data.lastUpdate) ~= "number" or not AF.IsToday(data.lastUpdate, true) then return end 
-    if type(data.items) ~= "table" or AF.IsEmpty(data.items) then return end 
+    if AF.IsEmpty(data) then return end
+    if type(data.version) ~= "number" or data.version < BFBM.minVersion then return end
+    if type(data.server) ~= "string" then return end
+    if type(data.lastUpdate) ~= "number" or not AF.IsToday(data.lastUpdate, true) then return end
+    if type(data.items) ~= "table" or AF.IsEmpty(data.items) then return end
 
     if AF.IsConnectedRealm(data.server) then
         data.server = AF.player.realm
@@ -140,7 +140,7 @@ local function DataReceived(data, sender)
         end
     end
 
-    if not ShouldProcess(data.server, data.lastUpdate, data.items) then return end 
+    if not ShouldProcess(data.server, data.lastUpdate, data.items) then return end
 
     itemLoadExecutor:Submit(AF.GetKeys(data.items), data)
 end
@@ -164,15 +164,6 @@ function BFBM.RequestDataNeedDecisionForTarget()
 
     AF.SendCommMessage_Whisper(BFBM_SEND_PREFIX, BFBM.dataForSend, fullname, nil, nil, nil, true)
 end
-
-
-
-
-
-
-
-
-
 
 if AF.isMists then
     BFBM:RegisterEvent("PLAYER_TARGET_CHANGED", BFBM.RequestDataNeedDecisionForTarget)

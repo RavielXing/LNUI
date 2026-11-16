@@ -1,26 +1,22 @@
 
 local _, Core = ...
 
-
 local hooksecurefunc = hooksecurefunc
-
 
 local SkinRoot = Core.SKIN_BASE
 
 local GetTexCoords, SetSkinPoint = Core.GetTexCoords, Core.SetSkinPoint
 
-
 local SkinBase = SkinRoot.IconBorder
 
-local BASE_BLEND = SkinRoot.BlendMode 
-local BASE_LAYER = SkinBase.DrawLayer 
-local BASE_LEVEL = SkinBase.DrawLevel 
-local BASE_SIZE = SkinRoot.Size 
-local BASE_RELIC = SkinBase.RelicTexture 
-local BASE_TEXTURE = SkinBase.Texture 
+local BASE_BLEND = SkinRoot.BlendMode
+local BASE_LAYER = SkinBase.DrawLayer
+local BASE_LEVEL = SkinBase.DrawLevel
+local BASE_SIZE = SkinRoot.Size
+local BASE_RELIC = SkinBase.RelicTexture
+local BASE_TEXTURE = SkinBase.Texture
 
 local HOOK_TEXTURE = "SetTexture"
-
 
 local function Hook_SetTexture(Region, Texture)
 	local Skin = Region._MSQ_Skin
@@ -45,7 +41,6 @@ local function Hook_SetTexture(Region, Texture)
 	Region:SetTexture(Skin_Texture)
 	Region._Exit_Hook = nil
 end
-
 
 function Core.Skin_IconBorder(Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG

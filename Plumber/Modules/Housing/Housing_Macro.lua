@@ -3,22 +3,18 @@ local L = addon.L;
 local API = addon.API;
 local Housing = addon.Housing;
 
-
 local IsInsideHouseOrPlot = C_Housing.IsInsideHouseOrPlot;
 local IsOnNeighborhoodMap = C_Housing.IsOnNeighborhoodMap;
-
 
 local function IsInHousingZone()
 	return IsInsideHouseOrPlot() or IsOnNeighborhoodMap()
 end
 
-
 local Flags = {};
 local Commands = {};
 
-
-do  --Teleport Home Macro    #plumber:home
-	local COMMAND_HOME = "home";    --Teleport Home
+do
+	local COMMAND_HOME = "home";
 
 	local function GetDynamicTeleportAction()
 		local icon, macro, tooltip;
@@ -86,7 +82,6 @@ do  --Teleport Home Macro    #plumber:home
 		return addon.AcquireCharacterMacro(COMMAND_HOME, Generator_home)
 	end
 
-
 	local function GetOverrideDrawerInfo()
 		local actionType = "teleportHome";
 
@@ -134,9 +129,8 @@ do  --Teleport Home Macro    #plumber:home
 	table.insert(Commands, TeleportHomeCommand);
 end
 
-
-do  --Toggle Torch Macro    #plumber:torch
-	local COMMAND_TORCH = "torch";    --Teleport Home
+do
+	local COMMAND_TORCH = "torch";
 	local GetUnitAuraBySpellID = C_UnitAuras.GetUnitAuraBySpellID;
 
 	local ItemInfo = {
@@ -161,7 +155,6 @@ do  --Toggle Torch Macro    #plumber:torch
 	end
 
 	local function ConditionFunc_torch()
-		--Return Action:   true(use torch)   false(cancel torch)    nil(don't change macro)
 
 		if IsInHousingZone() then
 			local aura = GetUnitAuraBySpellID("player", ItemInfo.spellID);
@@ -222,13 +215,11 @@ do  --Toggle Torch Macro    #plumber:torch
 	table.insert(Commands, ToggleTorchCommand);
 end
 
-
 addon.CallbackRegistry:Register("DBLoaded", function()
 	for _, command in ipairs(Commands) do
 		addon.AddPlumberMacro(command);
 	end
 end);
-
 
 local function HousingDashboard_OnLoaded(HousingDashboardFrame)
 	if not Flags.TeleportToHouseButton then
@@ -268,9 +259,8 @@ local function HousingDashboard_OnLoaded(HousingDashboardFrame)
 	end
 end
 
-
 local function EnableModule(state)
-	state = true;   --Always ON
+	state = true;
 	Housing.RequestUpdateHouseInfo();
 	Flags.macroEnabled = state;
 	if state then

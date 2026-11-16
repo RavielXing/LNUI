@@ -2,13 +2,12 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local CallbackRegistry = addon.CallbackRegistry;
-local LootUI = addon.LootUI; ---@class LootUISystem
+local LootUI = addon.LootUI;
 local Def = LootUI.Defination;
 local Formatter = LootUI.Formatter;
 local MainFrame = LootUI.MainFrame;
 local FastLoot = LootUI.FastLoot;
 local EventListeners = LootUI.EventListeners;
-
 
 local SampleItems = {
 	{icon = Def.IS_CLASSIC and 135331 or 4622270, name = L["Sample Item 4"], quality = 4, quantity = 1, owned = 99},
@@ -257,8 +256,6 @@ do
 	end
 end
 
-
-
 local OPTIONS_SCHEMATIC = {
 	title = L["Addon Name Colon"]..L["ModuleName LootUI"],
 	moduleDBKey = "LootUI",
@@ -340,7 +337,6 @@ function MainFrame:OnDragStop()
 	left = API.Round(left);
 	top = API.Round(top);
 
-	--Convert anchor and save position
 	DB.LootUI_PositionX = left;
 	DB.LootUI_PositionY = top;
 
@@ -360,8 +356,6 @@ function MainFrame:UpdateSampleItems()
 	end
 end
 
-
--- Callback Registery
 local function SettingChanged_ShowItemCount(state, userInput)
 	Def.SHOW_ITEM_COUNT = state;
 	if userInput then

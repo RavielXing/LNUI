@@ -71,9 +71,8 @@ local function SafeCopy(str)
     return "[Protected]"
 end
 
--- ========================================================================================================================
 -- 第一部分：聊天输入框位置调整
--- ========================================================================================================================
+
 function _G.LNuiChat_UpdateInputPosition(chatInput)
     if not chatInput then
         if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox and DEFAULT_CHAT_FRAME.editBox:IsVisible() then
@@ -149,9 +148,8 @@ local function AdjustChatInputPosition()
     _G.LNuiChat_UpdateInputPosition()
 end
 
--- ========================================================================================================================
 -- 第二部分：免ALT键查看输入记录
--- ========================================================================================================================
+
 local chatHistory = {}
 local chatHistoryIndex = 0
 local MAX_HISTORY = 20
@@ -231,9 +229,7 @@ function _G.LNuiChat_GetAltArrowMode()
     return db.altArrowMode
 end
 
--- ========================================================================================================================
 -- 第三部分：TAB频道切换功能
--- ========================================================================================================================
 
 local function IsInstanceChatUsable()
     local inInstance, instanceType = IsInInstance()
@@ -350,9 +346,7 @@ local function InitializeTabSwitch()
     end
 end
 
--- ========================================================================================================================
 -- 第四部分：聊天链接鼠标提示功能
--- ========================================================================================================================
 
 local function OnHyperlinkEnter(frame, link, button)
     if not link or type(link) ~= "string" then return end
@@ -388,9 +382,8 @@ local function InitializeChatLinkTooltip()
     LNRT.chatLinkTooltipHooked = true
 end
 
--- ========================================================================================================================
 -- 第五部分：聊天表情
--- ========================================================================================================================
+
 _G.LNuiChatEmote = _G.LNuiChatEmote or {}
 
 local emotes = {
@@ -606,9 +599,8 @@ function _G.LNuiChatEmote.Toggle()
     else EmoteTableFrame:Show() end
 end
 
--- ========================================================================================================================
 -- 第六部分：密语粘性设置
--- ========================================================================================================================
+
 local function InitializeWhisperSticky()
     C_Timer.After(0.1, function()
         if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
@@ -621,9 +613,8 @@ local function InitializeWhisperSticky()
     end)
 end
 
--- ========================================================================================================================
 -- 第七部分：表情动作
--- ========================================================================================================================
+
 _G.LNuiChatEmoteSearch = _G.LNuiChatEmoteSearch or {}
 
 local EmoteList = {
@@ -1024,9 +1015,8 @@ function _G.LNuiChatEmoteSearch.Toggle()
     end
 end
 
--- ========================================================================================================================
 -- 第八部分：智能默认频道
--- ========================================================================================================================
+
 local UnitName, GetRealmName = UnitName, GetRealmName
 
 local smartDefault = _G.LNuiChat_SmartState or {
@@ -1373,9 +1363,8 @@ if not smartEventFrame.lnuiRegistered then
     end)
 end
 
--- ========================================================================================================================
 -- 第九部分：统一初始化
--- ========================================================================================================================
+
 local addonName = "LNuiChat"
 
 local function InitializeAllFeatures()

@@ -1,8 +1,12 @@
 local _, Cell = ...
 local L = Cell.L
+
 local F = Cell.funcs
+
 local I = Cell.iFuncs
+
 local A = Cell.animations
+
 local P = Cell.pixelPerfectFuncs
 
 local LCG = Cell.MiliUIGlow
@@ -22,9 +26,9 @@ function I.Cooldowns_SetSize(self, width, height)
 end
 
 function I.Cooldowns_UpdateSize(self, iconsShown)
-    if not (self.width and self.height and self.orientation) then return end 
+    if not (self.width and self.height and self.orientation) then return end
 
-    if iconsShown then 
+    if iconsShown then
         for i = iconsShown + 1, #self do
             self[i]:Hide()
         end
@@ -49,9 +53,9 @@ function I.Cooldowns_UpdateSize(self, iconsShown)
 end
 
 function I.Cooldowns_UpdateSize_WithSpacing(self, iconsShown)
-    if not (self.width and self.height and self.orientation) then return end 
+    if not (self.width and self.height and self.orientation) then return end
 
-    if iconsShown then 
+    if iconsShown then
         for i = iconsShown + 1, #self do
             self[i]:Hide()
         end
@@ -258,6 +262,7 @@ end
 
 local function AnchorEffectFrame(cfr, parent, style, t)
     if style == "color" then
+
         local anchorTo = t["anchor"]
         local w = parent.widgets
         local target
@@ -271,7 +276,7 @@ local function AnchorEffectFrame(cfr, parent, style, t)
         cfr:ClearAllPoints()
         if target then
             cfr:SetAllPoints(target)
-        else 
+        else
             cfr:SetPoint("TOPLEFT", parent, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
             cfr:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
         end
@@ -282,7 +287,7 @@ local function AnchorEffectFrame(cfr, parent, style, t)
         cfr:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
         return true
     end
-    return false 
+    return false
 end
 
 local function EffectSpellColors(t)
@@ -305,12 +310,19 @@ local function GridOpts(opts, t)
     opts.anchor = type(pos) == "table" and type(pos[1]) == "string" and pos[1] or false
 end
 
+-- The 邊框顏色 option. A fixed colour also drops the dispel-school tint, and that tint is a
+
 local function RingOpts(opts, t, fallback)
     local fixed = I.GetFixedBorderColor(t.borderColor)
     opts.fixedRing = fixed and true or false
     opts.borderColor = fixed and { fixed[1], fixed[2] or 0, fixed[3] or 0, 1 } or fallback or false
 end
 
+-- useConfigColor: take the ring colour from the indicator's own 顏色 setting instead of
+
+-- fix from MiliUI: 永恆（WoW Forever）的法術每一階各有 spellID、容器只認 ID —— 把玩家法術書裡同名各階
+-- 補進集合（F.ExpandSpellRanks，Utils.lua 的永恆區塊；學到新的一階時那邊會重推指示器）。
+-- 正式服原表回傳，不複製。
 local function ExpandRanks(ids)
     if Cell.isForever and F.ExpandSpellRanks then
         return F.ExpandSpellRanks(ids)
@@ -325,17 +337,22 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
     local container = Cell.AuraDisplay.Create(parent, {
         mode = "buff",
         num = defaultNum or 2,
+
         border = 1.5,
+
         customStyle = customStyle,
     })
     if not container then return end
 
     indicator.container = container
+
     indicator:Hide()
 
     function indicator:ConfigureContainer(t)
         if not self.container then return end
+
         local cfr = self.container:GetFrame()
+
         if not AnchorEffectFrame(cfr, parent, customStyle, t) then
             local pos = t.position
             local rel = (pos and pos[2] == "healthBar" and parent.widgets and (parent.widgets.healthArea or parent.widgets.healthBar))
@@ -353,11 +370,16 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             spellIDs = ExpandRanks(getSpellIDs(t)),
             showDuration = t.showDuration,
             showStack = t.showStack,
+
             animationStyle = t.animationStyle,
             showAnimation = t.showAnimation,
             onlyMine = (t.castBy == "me") or nil,
             orientation = t.orientation,
         }
+        -- glow (發光): the style goes over as-is minus the colour (structural -- fresh
+
+        -- Glow timing (every indicator with a 發光 section; a layout the options page has not
+
         local g = t.glowOptions
         local timing = t.glowTiming
         if timing ~= "aura" and timing ~= "pandemic" and timing ~= "none" then
@@ -370,25 +392,33 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             opts.glowStyle = false
             opts.glowColor = false
         end
+
         opts.glowTiming = timing
+
         if not customStyle or customStyle == "bars" then GridOpts(opts, t) end
+
         if IsEffectStyle(customStyle) or customStyle == "bars" then
+
             self._effWantsClassColor = customStyle == "color"
                 and type(t["colors"]) == "table" and t["colors"][1] == "class-color"
             opts.effectColors = t["colors"]
             opts.effectThickness = t["thickness"]
             opts.effectTexture = t["texture"]
             if customStyle == "border" or customStyle == "bars" then
+
                 local perSpell, order = EffectSpellColors(t)
                 opts.effectSpellColors = perSpell
                 opts.effectSpellOrder = customStyle == "bars" and order or false
+
                 local first = t["auras"] and t["auras"][1]
                 opts.effectColors = (type(first) == "table" and first[2]) or t["colors"]
             end
             if customStyle == "rect" or customStyle == "bar" then
+
                 local pc = t["pandemicColor"]
                 opts.pandemicOn = type(pc) == "table" and pc[1] == true
                 opts.pandemicColor = type(pc) == "table" and pc[2] or nil
+
                 local c = t["colors"]
                 local bands = {}
                 if type(c) == "table" then
@@ -402,23 +432,28 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
                 end
                 opts.effectBands = (bands.pct or bands.sec) and bands or false
             elseif customStyle ~= "bars" then
+
                 opts.showDuration = false
                 opts.showStack = false
             end
         end
+
         if customStyle == "text" and opts.showDuration == nil then
             opts.showDuration = true
         end
         if customStyle == "text" then
+
             if type(t.font) == "table" then
                 opts.durationFont = t.font
             end
             opts.showStack = (t.stack and t.stack[1]) and true or false
         else
+
             if t.font then
                 opts.stackFont = t.font[1]
                 opts.durationFont = t.font[2]
             end
+
             if not customStyle then
                 local configColor
                 if useConfigColor and type(t.color) == "table" and type(t.color[1]) == "number" then
@@ -427,13 +462,15 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
                 RingOpts(opts, t, configColor)
             end
         end
+
         if customStyle == "block" and type(t.colors) == "table" then
             local c = t.colors
-            opts.borderColor = type(c[2]) == "table" and c[2] or nil        
+            opts.borderColor = type(c[2]) == "table" and c[2] or nil
             opts.blockBorderColor = type(c[5]) == "table" and c[5] or nil
             local pc = t["pandemicColor"]
             opts.pandemicOn = type(pc) == "table" and pc[1] == true
             opts.pandemicColor = type(pc) == "table" and pc[2] or nil
+
             local bands = {}
             if c[1] == "duration" then
                 local p, sb = c[3], c[4]
@@ -446,6 +483,7 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             end
             opts.effectBands = (bands.pct or bands.sec) and bands or false
         end
+
         if type(t.durationColor) == "table" and t.durationColor[1] then
             local d = t.durationColor
             local thresholds = {}
@@ -457,14 +495,17 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             end
             opts.durationColors = { base = d[2], thresholds = thresholds }
         else
+
             opts.durationColors = false
         end
         if t.size then opts.size = t.size[1]; opts.sizeH = t.size[2] end
         if t.num then opts.num = t.num end
+
         if self.container.SetContainerLevel then
             self.container:SetContainerLevel(self:GetFrameLevel())
         end
         if self._effWantsClassColor then
+
             self.container._effClassColor = ClassColorFor(parent)
         end
         self.container:SetOptions(opts)
@@ -475,19 +516,21 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
         if not self.container then return end
         self.container:SetUnit(unit)
         self.container:ReassertEnable()
+
         if self._effWantsClassColor and self.container.SetEffectClassColor then
             self.container:SetEffectClassColor(ClassColorFor(parent))
         end
     end
 
-    I.DiscardFallbackIcons(indicator) 
+    I.DiscardFallbackIcons(indicator)
     I.RegisterContainerIndicator(parent, indicator)
 end
-I.AttachBuffContainer = AttachBuffContainer 
+I.AttachBuffContainer = AttachBuffContainer
 
 function I.CreateDefensiveCooldowns(parent)
     local defensiveCooldowns = CreateFrame("Frame", parent:GetName().."DefensiveCooldownParent", parent.widgets.indicatorFrame)
     parent.indicators.defensiveCooldowns = defensiveCooldowns
+
     defensiveCooldowns:Hide()
 
     defensiveCooldowns._SetSize = defensiveCooldowns.SetSize
@@ -623,7 +666,7 @@ function I.CreateTankActiveMitigation(parent)
 
     function bar:SetCooldown(start, duration)
         if bar.cType == "class_color" then
-            if not parent.states.class then parent.states.class = F.Desecret(UnitClassBase(parent.states.unit)) end 
+            if not parent.states.class then parent.states.class = F.Desecret(UnitClassBase(parent.states.unit)) end
             tex:SetColorTexture(F.GetClassColor(parent.states.class))
         else
             tex:SetColorTexture(bar.cTable[1], bar.cTable[2], bar.cTable[3])
@@ -652,7 +695,7 @@ local function Debuffs_SetSize(self, width, height)
 end
 
 local function Debuffs_UpdateSize(self, iconsShown)
-    if not (self.width and self.height and self.orientation) then return end 
+    if not (self.width and self.height and self.orientation) then return end
 
     if iconsShown then
         for i = iconsShown + 1, #self do
@@ -666,7 +709,7 @@ local function Debuffs_UpdateSize(self, iconsShown)
             size = size + (self[i].width or self.width)
         end
     end
-    if size == 0 then return end 
+    if size == 0 then return end
 
     if self.orientation == "left-to-right" or self.orientation == "right-to-left" then
         self:_SetSize(P.Scale(size), P.Scale(self.height))
@@ -779,13 +822,16 @@ local function Debuffs_EnableBlacklistShortcut(debuffs, enabled)
             debuffs[i]:SetScript("OnMouseUp", function(self, button, isInside)
                 if button == "RightButton" and isInside and IsLeftAltKeyDown() and IsLeftControlKeyDown()
                     and self.spellId and not F.TContains(CellDB["debuffBlacklist"], self.spellId) then
+
                     local name, icon = F.GetSpellInfo(self.spellId)
                     if name and icon then
                         F.Print(L["Added |T%d:0|t|cFFFF3030%s(%d)|r into debuff blacklist."]:format(icon, name, self.spellId))
                     end
+
                     tinsert(CellDB["debuffBlacklist"], self.spellId)
                     Cell.vars.debuffBlacklist = F.ConvertTable(CellDB["debuffBlacklist"])
                     Cell.Fire("UpdateIndicators", Cell.vars.currentLayout, "", "debuffBlacklist")
+
                     F.ReloadIndicatorOptions(Cell.defaults.indicatorIndices.debuffs)
                 end
             end)
@@ -839,15 +885,16 @@ function I.CreateDebuffs(parent)
     local container = Cell.AuraDisplay.Create(parent, {
         mode = "debuff",
         num = 4,
-        border = 1.5, 
+        border = 1.5,
     })
     if not container then return end
 
     debuffs.container = container
-    debuffs:Show() 
+    debuffs:Show()
 
     function debuffs:ConfigureContainer(t)
         if not self.container then return end
+
         local cfr = self.container:GetFrame()
         local pos = t.position
         local rel = (pos and pos[2] == "healthBar" and parent.widgets and (parent.widgets.healthArea or parent.widgets.healthBar))
@@ -868,6 +915,7 @@ function I.CreateDebuffs(parent)
                     if it["enabled"] then
                         local rf = it["filters"] or {}
                         local function claimed(k) return rf[k] == nil or rf[k] and true or false end
+
                         local limited = rf["limit"] == true
                         excludeImportant = {
                             bossRole     = claimed("bossRole") and not limited,
@@ -890,8 +938,10 @@ function I.CreateDebuffs(parent)
             orientation = t.orientation,
             animationStyle = t.animationStyle,
             showAnimation = t.showAnimation,
+
             excludeSpellIDs = Cell.vars.debuffBlacklist,
         }
+
         GridOpts(opts, t)
         RingOpts(opts, t)
         if t.font then
@@ -933,7 +983,7 @@ local function Dispels_UpdateSize(self, iconsShown)
     if not (self.orientation and self.width and self.height) then return end
 
     local width, height = self.width, self.height
-    if iconsShown then 
+    if iconsShown then
         if self.orientation == "horizontal"  then
             width = self.width + (iconsShown - 1) * floor(self.width / 2)
             height = self.height
@@ -971,6 +1021,7 @@ local function Dispels_SetDispels(self, dispelTypes)
     for _, dispelType in ipairs(dispelOrder) do
         local showHighlight = dispelTypes[dispelType]
         if type(showHighlight) == "boolean" then
+
             if not found and self.highlightType ~= "none" and dispelType and showHighlight then
                 found = true
                 local r, g, b = I.GetDebuffTypeColor(dispelType)
@@ -986,6 +1037,7 @@ local function Dispels_SetDispels(self, dispelTypes)
                 end
                 self.highlight:Show()
             end
+
             if self.showIcons and self[i + 1] then
                 i = i + 1
                 self[i]:SetDispel(dispelType)
@@ -1016,7 +1068,7 @@ local function Dispels_SetIconStyle(self, style)
     for i = 1, #self do
         if style == "rhombus" then
             self[i].SetDispel = Dispels_SetDispel_Rhombus
-        else 
+        else
             self[i].SetDispel = Dispels_SetDispel_Blizzard
             self[i]:SetVertexColor(1, 1, 1, 1)
         end
@@ -1068,27 +1120,32 @@ local function Dispels_UpdateHighlight(self, highlightType)
     if highlightType == "none" then
         self.highlight:Hide()
     elseif highlightType == "gradient" then
+
         self.highlight:ClearAllPoints()
         self.highlight:SetAllPoints(self.parent.widgets.healthBar)
         self.highlight:SetTexture(Cell.vars.whiteTexture)
         self.highlight:SetDrawLayer("ARTWORK", 0)
     elseif highlightType == "gradient-half" then
+
         self.highlight:ClearAllPoints()
         self.highlight:SetPoint("BOTTOMLEFT", self.parent.widgets.healthBar)
         self.highlight:SetPoint("TOPRIGHT", self.parent.widgets.healthBar, "RIGHT")
         self.highlight:SetTexture(Cell.vars.whiteTexture)
         self.highlight:SetDrawLayer("ARTWORK", 0)
     elseif highlightType == "entire" then
+
         self.highlight:ClearAllPoints()
         self.highlight:SetAllPoints(self.parent.widgets.healthBar)
         self.highlight:SetTexture(Cell.vars.whiteTexture)
         self.highlight:SetDrawLayer("ARTWORK", 0)
     elseif highlightType == "current" then
+
         self.highlight:ClearAllPoints()
         self.highlight:SetAllPoints(self.parent.widgets.healthBar:GetStatusBarTexture())
         self.highlight:SetTexture(Cell.vars.texture)
         self.highlight:SetDrawLayer("ARTWORK", -7)
     elseif highlightType == "current+" then
+
         self.highlight:ClearAllPoints()
         self.highlight:SetAllPoints(self.parent.widgets.healthBar:GetStatusBarTexture())
         self.highlight:SetTexture(Cell.vars.texture)
@@ -1129,18 +1186,20 @@ function I.CreateDispels(parent)
     end
 
     if not IsPreviewButton(parent) and Cell.AuraDisplay and Cell.AuraDisplay.IsSupported() then
+
         local iconC = Cell.AuraDisplay.Create(dispels, {
             mode = "dispel",
             num = 3,
-            dispelIcon = true,   
+            dispelIcon = true,
         })
+
         local hlC = Cell.AuraDisplay.Create(parent.widgets.healthBar, {
             mode = "overlay",
             tintAlpha = 0.5,
         })
 
         if iconC or hlC then
-            dispels.container = iconC 
+            dispels.container = iconC
             dispels.highlightContainer = hlC
             if iconC then iconC:GetFrame():SetAllPoints(dispels) end
             if hlC then hlC:GetFrame():SetAllPoints(parent.widgets.healthBar) end
@@ -1148,6 +1207,7 @@ function I.CreateDispels(parent)
 
             function dispels:ConfigureContainer(t)
                 local f = t.filters or {}
+
                 local types
                 for _, k in ipairs({"Magic", "Curse", "Disease", "Poison", "Bleed"}) do
                     if f[k] then types = types or {}; types[k] = true end
@@ -1165,8 +1225,9 @@ function I.CreateDispels(parent)
                     self.highlightContainer:SetOptions({
                         dispelByMe = base.dispelByMe,
                         dispelTypes = base.dispelTypes,
-                        highlightStyle = t.highlightType,   
+                        highlightStyle = t.highlightType,
                     })
+
                     self.highlightContainer:SetEnabled(on and t.highlightType ~= "none")
                 end
             end
@@ -1201,6 +1262,7 @@ eventFrame:SetScript("OnEvent", function()
 end)
 
 local function CheckCondition(operator, checkedValue, currentValue)
+
     if issecretvalue and (issecretvalue(currentValue) or issecretvalue(checkedValue)) then return end
     if operator == "=" then
         if currentValue == checkedValue then return true end
@@ -1212,12 +1274,13 @@ local function CheckCondition(operator, checkedValue, currentValue)
         if currentValue < checkedValue then return true end
     elseif operator == "<=" then
         if currentValue <= checkedValue then return true end
-    else 
+    else
         if currentValue ~= checkedValue then return true end
     end
 end
 
 function I.GetDebuffOrder(spellName, spellId, count)
+
     if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
@@ -1225,7 +1288,7 @@ function I.GetDebuffOrder(spellName, spellId, count)
     local show
     if t["condition"][1] == "Stack" then
         show = CheckCondition(t["condition"][2], t["condition"][3], count)
-    else 
+    else
         show = true
     end
 
@@ -1233,6 +1296,7 @@ function I.GetDebuffOrder(spellName, spellId, count)
 end
 
 function I.GetDebuffGlow(spellName, spellId, count)
+
     if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
@@ -1254,6 +1318,7 @@ function I.GetDebuffGlow(spellName, spellId, count)
 end
 
 function I.IsDebuffUseElapsedTime(spellName, spellId)
+
     if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
@@ -1275,6 +1340,7 @@ local function RaidDebuffs_ShowGlow(self, glowType, glowOptions, noHiding)
             LCG.AutoCastGlow_Stop(self.parent)
             LCG.ProcGlow_Stop(self.parent)
         end
+
         LCG.PixelGlow_Start(self.parent, glowOptions[1], glowOptions[2], glowOptions[3], glowOptions[4], glowOptions[5])
     elseif glowType == "Shine" then
         if not noHiding then
@@ -1282,6 +1348,7 @@ local function RaidDebuffs_ShowGlow(self, glowType, glowOptions, noHiding)
             LCG.PixelGlow_Stop(self.parent)
             LCG.ProcGlow_Stop(self.parent)
         end
+
         LCG.AutoCastGlow_Start(self.parent, glowOptions[1], glowOptions[2], glowOptions[3], glowOptions[4])
     elseif glowType == "Proc" then
         if not noHiding then
@@ -1289,6 +1356,7 @@ local function RaidDebuffs_ShowGlow(self, glowType, glowOptions, noHiding)
             LCG.PixelGlow_Stop(self.parent)
             LCG.AutoCastGlow_Stop(self.parent)
         end
+
         LCG.ProcGlow_Start(self.parent, {color=glowOptions[1], duration=glowOptions[2], startAnim=false})
     else
         LCG.ButtonGlow_Stop(self.parent)
@@ -1368,12 +1436,15 @@ function I.CreateRaidDebuffs(parent)
     if not IsPreviewButton(parent) and Cell.AuraDisplay and Cell.AuraDisplay.IsSupported() then
         local container = Cell.AuraDisplay.Create(raidDebuffs, {})
         if container then
+
             container:GetFrame():SetPoint("CENTER", parent, "CENTER", 0, 3)
             raidDebuffs.container = container
+
             raidDebuffs:Show()
 
             function raidDebuffs:ConfigureContainer(t)
                 if not self.container then return end
+
                 local cfr = self.container:GetFrame()
                 cfr:ClearAllPoints()
                 local pos = t.position
@@ -1395,18 +1466,26 @@ function I.CreateRaidDebuffs(parent)
                     filterCrowdControl  = on("crowdControl"),
                     filterRaid          = on("raid"),
                     filterDispellable   = on("dispellable"),
+
                     filterShort         = f.short == true,
                     shortSeconds        = f.shortSeconds or secs.short,
+
                     importantMaxDuration = f.limit == true and (f.limitSeconds or secs.limit) or false,
+                    -- 首領技能驚嘆號. Absent = off, same as the options checkbox shows it;
+
                     bossBadge           = t.bossBadge == true,
+                    -- 可驅散加號: the schools THIS spec can dispel, or false (never nil -- a nil
+
                     dispelBadge         = t.dispelBadge == true
                         and Cell.AuraContainerCore.GetMyDispelTypes() or false,
+
                     showDuration        = t.showDuration,
                     orientation         = t.orientation,
                     animationStyle      = t.animationStyle,
                     showAnimation       = t.showAnimation,
                 }
                 RingOpts(opts, t)
+
                 if t.font then
                     opts.stackFont = t.font[1]
                     opts.durationFont = t.font[2]
@@ -1430,6 +1509,7 @@ function I.CreateRaidDebuffs(parent)
 end
 
 local function PrivateAuras_UpdatePrivateAuraAnchor(self, unit)
+
     if self.auraAnchorID then
         C_UnitAuras.RemovePrivateAuraAnchor(self.auraAnchorID)
         self.unit = nil
@@ -1437,6 +1517,9 @@ local function PrivateAuras_UpdatePrivateAuraAnchor(self, unit)
     end
 
     if unit then
+
+        -- number is shown centered ON the icon. (The separate below-icon "X秒" text is always
+
         local _showCountdownFrame, _showCountdownNumbers = true, true
 
         self.unit = unit
@@ -1457,6 +1540,7 @@ local function PrivateAuras_UpdatePrivateAuraAnchor(self, unit)
                     offsetX = 0,
                     offsetY = 0,
                 },
+
                 borderScale = self:GetWidth() / 16,
             },
         })
@@ -1484,6 +1568,7 @@ function I.CreatePrivateAuras(parent)
 end
 
 function I.CreatePlayerRaidIcon(parent)
+
     local playerRaidIcon = CreateFrame("Frame", parent:GetName().."PlayerRaidIcon", parent.widgets.indicatorFrame)
     parent.indicators.playerRaidIcon = playerRaidIcon
     playerRaidIcon.tex = playerRaidIcon:CreateTexture(nil, "ARTWORK")
@@ -1503,12 +1588,14 @@ end
 
 local font_name = CreateFont("CELL_FONT_NAME")
 font_name:SetFont(GameFontNormal:GetFont(), 13, "")
+
 font_name:SetTextColor(1, 1, 1, 1)
 font_name:SetShadowColor(0, 0, 0)
 font_name:SetShadowOffset(1, -1)
 
 local font_status = CreateFont("CELL_FONT_STATUS")
 font_status:SetFont(GameFontNormal:GetFont(), 11, "")
+
 font_status:SetTextColor(1, 1, 1, 1)
 font_status:SetShadowColor(0, 0, 0)
 font_status:SetShadowOffset(1, -1)
@@ -1569,16 +1656,18 @@ function I.CreateNameText(parent)
 
     nameText._SetPoint = nameText.SetPoint
     function nameText:SetPoint(point, relativeTo, relativePoint, x, y)
+
         nameText:_SetPoint(point, relativeTo, relativePoint, x, y)
 
         nameText.name:ClearAllPoints()
         nameText.name:SetPoint(point)
 
         local vp, _, vrp, _, vy = nameText.vehicle:GetPoint(1)
+
         if vp and vrp and vy and F.IsValueNonSecret(vp) and F.IsValueNonSecret(vrp) then
             if string.find(vp, "TOP") then
                 vp, vrp = "TOP", "BOTTOM"
-            else 
+            else
                 vp, vrp = "BOTTOM", "TOP"
             end
 
@@ -1587,7 +1676,7 @@ function I.CreateNameText(parent)
                 nameText.vehicle:SetPoint(vp.."LEFT", nameText.name, vrp.."LEFT", 0, vy)
             elseif string.find(point, "RIGHT") then
                 nameText.vehicle:SetPoint(vp.."RIGHT", nameText.name, vrp.."RIGHT", 0, vy)
-            else 
+            else
                 nameText.vehicle:SetPoint(vp, nameText.name, vrp, 0, vy)
             end
         end
@@ -1595,7 +1684,6 @@ function I.CreateNameText(parent)
 
     function nameText:UpdateName()
         local name
-
 
         if not F.IsValueNonSecret(parent.states.name) then
             name = parent.states.name
@@ -1635,6 +1723,7 @@ function I.CreateNameText(parent)
                     local raidIndex = UnitInRaid(parent.states.unit)
                     if raidIndex then
                         local subgroup = select(3, GetRaidRosterInfo(raidIndex))
+
                         nameText.name:SetText("|cffbbbbbb"..subgroup.."-|r"..nameText.name:GetText())
                     end
                 end
@@ -1642,6 +1731,7 @@ function I.CreateNameText(parent)
         end
 
         local nW, nH = nameText.name:GetWidth(), nameText.name:GetHeight()
+
         if F.IsValueNonSecret(nW) and F.IsValueNonSecret(nH) then
             nameText:SetSize(nW, nH)
         end
@@ -1657,7 +1747,7 @@ function I.CreateNameText(parent)
             p = "LEFT"
         elseif string.find(p, "RIGHT") then
             p = "RIGHT"
-        else 
+        else
             p = ""
         end
 
@@ -1670,7 +1760,7 @@ function I.CreateNameText(parent)
             nameText.vehicle:Show()
             nameText.vehicle:SetPoint("TOP"..p, nameText.name, "BOTTOM"..p, 0, pTable[2])
             nameText.vehicleEnabled = true
-        else 
+        else
             nameText.vehicle:Hide()
             nameText.vehicleEnabled = false
         end
@@ -1750,6 +1840,7 @@ local function StatusText_GetStatus(self)
 end
 
 local function StatusText_SetStatus(self, status)
+
     self.status = status
     if status and self.colors then
         self.text:SetText(L[status])
@@ -1830,9 +1921,10 @@ local function StatusText_ShowTimer(self)
         if showGuid and not startTimeCache[showGuid] then startTimeCache[showGuid] = GetTime() end
     end
 
+    -- UpdateStatusText 每次重繪都會再叫一次；已有 ticker 就沿用，否則舊的蓋掉後永遠取消不到、越疊越多
     if self.ticker then return end
     self.ticker = C_Timer.NewTicker(1, function()
-        if not self.parent.states.guid and self.parent.states.unit then 
+        if not self.parent.states.guid and self.parent.states.unit then
             self.parent.states.guid = UnitGUID(self.parent.states.unit)
         end
         local tickGuid = self.parent.states.guid
@@ -1852,6 +1944,7 @@ local function StatusText_HideTimer(self, reset)
         self.ticker = nil
     end
     if reset then
+
         local guid = self.parent.states.guid
         if guid and not (issecretvalue and issecretvalue(guid)) then
             startTimeCache[guid] = nil
@@ -1869,6 +1962,7 @@ function I.CreateStatusText(parent)
 
     statusText.bg = statusText:CreateTexture(nil, "ARTWORK")
     statusText.bg:SetTexture(Cell.vars.whiteTexture)
+
     statusText.bg:SetAllPoints(statusText)
 
     local text = statusText:CreateFontString(nil, "ARTWORK", "CELL_FONT_STATUS")
@@ -1993,7 +2087,6 @@ local function SafeTextWidth(fontString, fontSize)
     return w
 end
 
-
 local _pct01to100, _pct01toNeg100
 local function GetMidnightCurves()
     if _pct01to100 then return _pct01to100, _pct01toNeg100 end
@@ -2029,6 +2122,7 @@ local midnightFormatter = {
         if HideEmptyOrFull(hide, probe, calc) then return "" end
         return pattern:format(AbbreviateNumbers(calc:GetCurrentHealth()))
     end,
+
     health_percent = function(pattern, calc, hide, probe)
         if HideEmptyOrFull(hide, probe, calc) then return "" end
         local pos = GetMidnightCurves()
@@ -2077,6 +2171,7 @@ local midnightFormatter = {
         if not NonZero(probe, v) then return "" end
         return pattern:format(AbbreviateNumbers(v))
     end,
+
     shields_percent = function(pattern, calc, _, probe)
         local v = calc:GetTotalDamageAbsorbs()
         if not NonZero(probe, v) then return "" end
@@ -2125,6 +2220,7 @@ local function HealthText_SetFormat(self, format)
 end
 
 local function HealthText_SetValue(self, health, maxHealth, shields, healAbsorbs, calc)
+
     if Cell.isMidnight and calc and F.IsSecretValue and (F.IsSecretValue(health) or F.IsSecretValue(maxHealth)) then
         local f1 = midnightFormatter[self._health1_format or "none"] or midnightFormatter.none
         local f2 = midnightFormatter[self._health2_format or "none"] or midnightFormatter.none
@@ -2194,7 +2290,9 @@ local function HealthText_SetColor(self, r, g, b)
 end
 
 local function HealthText_UpdatePreviewColor(self, color)
+
         self.text:SetTextColor(F.GetClassColor(Cell.vars.playerClass))
+
 end
 
 function I.CreateHealthText(parent)
@@ -2223,7 +2321,6 @@ function I.CreateHealthText(parent)
     healthText.UpdatePreviewColor = HealthText_UpdatePreviewColor
 end
 
-
 local function SetPower_SecretWidth(self)
     local _, fontSize = self.text:GetFont()
     self:SetWidth(fontSize and fontSize * 4 or 60)
@@ -2231,6 +2328,7 @@ local function SetPower_SecretWidth(self)
 end
 
 local function SetPower_Percentage(self, current, max, unit)
+
     if unit and Cell.isMidnight and UnitPowerPercent and CurveConstants and CurveConstants.ScaleTo100 then
         local ok, pct = pcall(UnitPowerPercent, unit, nil, true, CurveConstants.ScaleTo100)
         if ok and type(pct) == "number" then
@@ -2241,6 +2339,7 @@ local function SetPower_Percentage(self, current, max, unit)
             return
         end
     end
+
     if Cell.isMidnight and F.IsSecretValue and (F.IsSecretValue(current) or F.IsSecretValue(max)) then
         self.text:SetText(AbbreviateNumbers and AbbreviateNumbers(current) or tostring(current))
         return SetPower_SecretWidth(self)
@@ -2272,6 +2371,7 @@ end
 
 local function SetPower_Number_Short(self, current, max)
     if Cell.isMidnight and F.IsSecretValue and (F.IsSecretValue(current) or F.IsSecretValue(max)) then
+
         self.text:SetText(AbbreviateNumbers and AbbreviateNumbers(current) or tostring(current))
         return SetPower_SecretWidth(self)
     end
@@ -2490,6 +2590,7 @@ end
 function I.CreateLeaderIcon(parent)
     local leaderIcon = parent.widgets.indicatorFrame:CreateTexture(parent:GetName().."LeaderIcon", "ARTWORK", nil, -7)
     parent.indicators.leaderIcon = leaderIcon
+
     leaderIcon:Hide()
 
     function leaderIcon:SetIcon(isLeader, isAssistant)
@@ -2510,7 +2611,6 @@ function I.CreateLeaderIcon(parent)
     end
 end
 
-
 local READY_CHECK_STATUS = {
     ready = {t = "Interface\\AddOns\\Cell\\Media\\Icons\\readycheck-ready", c = {0, 1, 0, 1}},
     waiting = {t = "Interface\\AddOns\\Cell\\Media\\Icons\\readycheck-waiting", c = {1, 1, 0, 1}},
@@ -2528,6 +2628,7 @@ function I.CreateReadyCheckIcon(parent)
 
     function readyCheckIcon:SetStatus(status)
         readyCheckIcon.tex:SetTexture(READY_CHECK_STATUS[status].t)
+
         readyCheckIcon:Show()
 
     end
@@ -2593,6 +2694,7 @@ end
 function I.CreateAggroBlink(parent)
     local aggroBlink = CreateFrame("Frame", parent:GetName().."AggroBlink", parent.widgets.indicatorFrame, "BackdropTemplate")
     parent.indicators.aggroBlink = aggroBlink
+
     aggroBlink:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
     aggroBlink:SetBackdropColor(1, 0, 0, 1)
     aggroBlink:SetBackdropBorderColor(0, 0, 0, 1)
@@ -2659,12 +2761,14 @@ local function ShieldBar_SetSecretValue(bar, value, maxValue)
 end
 
 local function ShieldBar_SetPoint(bar, point, anchorTo, anchorPoint, x, y)
+
     if point == "HEALTH_BAR" then
         bar:_SetPoint("TOPLEFT", bar.parentHealthBar, P.Scale(-1), P.Scale(1))
         bar:_SetPoint("BOTTOMLEFT", bar.parentHealthBar, P.Scale(-1), P.Scale(-1))
     else
         bar:_SetPoint(point, anchorTo, anchorPoint, x, y)
     end
+
     if not Cell.isMidnight then
         bar.SetValue = ShieldBar_SetHorizontalValue
     end
@@ -2673,6 +2777,7 @@ end
 function I.CreateShieldBar(parent)
     local shieldBar
     if Cell.isMidnight then
+
         shieldBar = CreateFrame("StatusBar", parent:GetName().."ShieldBar", parent.widgets.indicatorFrame)
         shieldBar:SetStatusBarTexture(Cell.vars.whiteTexture)
         shieldBar:GetStatusBarTexture():SetDrawLayer("BORDER", -7)
@@ -2685,6 +2790,7 @@ function I.CreateShieldBar(parent)
         end
     else
         shieldBar = CreateFrame("Frame", parent:GetName().."ShieldBar", parent.widgets.indicatorFrame, "BackdropTemplate")
+
         shieldBar:SetBackdrop({edgeFile=Cell.vars.whiteTexture, edgeSize=P.Scale(1)})
         shieldBar:SetBackdropBorderColor(0, 0, 0, 1)
 
@@ -2763,6 +2869,7 @@ function I.CreateHealthThresholds(parent)
         local list = Cell.vars.healthThresholds or {}
         local bar = parent.widgets.healthBar
         local horizontal = healthThresholds.orientation ~= "vertical"
+
         local extent = horizontal and bar:GetWidth() or bar:GetHeight()
         local sig = table.concat({tostring(healthThresholds.orientation), tostring(healthThresholds.thickness),
             tostring(extent), tostring(#list)}, "|")
@@ -2796,7 +2903,7 @@ function I.CreateHealthThresholds(parent)
                 tex:SetPoint("RIGHT")
                 tex:SetPoint("BOTTOM", 0, percent * extent)
             end
-            tex:SetAlpha(0) 
+            tex:SetAlpha(0)
             tex:Show()
 
             if C_CurveUtil and percent > prev then
@@ -2831,10 +2938,12 @@ function I.CreateHealthThresholds(parent)
             healthThresholds:Hide()
             return
         end
+
         healthThresholds.tex:SetAlpha(0)
         for i, tex in ipairs(mnTextures) do
             local curve = mnCurves[i]
             if curve then
+
                 local ok, alpha = pcall(calc.EvaluateCurrentHealthPercent, calc, curve)
                 if ok then
                     pcall(tex.SetAlpha, tex, alpha)
@@ -2867,6 +2976,7 @@ function I.CreateHealthThresholds(parent)
                 end
                 healthThresholds[i]:Show()
             end
+
             for i = #Cell.vars.healthThresholds+1, #healthThresholds do
                 if healthThresholds[i] then
                     healthThresholds[i]:Hide()
@@ -2881,6 +2991,8 @@ function I.UpdateHealthThresholds()
     F.Sort(Cell.vars.healthThresholds, 1, "ascending")
 end
 
+-- power word : shield 怀旧服API太落后，蛋疼！
+
 function I.CreatePowerWordShield(parent)
     local powerWordShield = CreateFrame("Frame", parent:GetName().."PowerWordShield", parent.widgets.indicatorFrame, "BackdropTemplate")
     parent.indicators.powerWordShield = powerWordShield
@@ -2890,9 +3002,11 @@ function I.CreatePowerWordShield(parent)
     powerWordShield:SetBackdropColor(0, 0, 0, 0.75)
 
     local shieldAmount = CreateFrame("Cooldown", parent:GetName().."PowerWordShieldAmount", powerWordShield)
+
     shieldAmount:SetSwipeTexture([[Interface\AddOns\Cell\Media\Shapes\circle_filled.tga]])
+
     shieldAmount:SetSwipeColor(1, 1, 0)
-    shieldAmount.noCooldownCount = true 
+    shieldAmount.noCooldownCount = true
     shieldAmount:SetHideCountdownNumbers(true)
 
     local innerBG = shieldAmount:CreateTexture(nil, "OVERLAY")
@@ -2902,11 +3016,12 @@ function I.CreatePowerWordShield(parent)
 
     local shieldCooldown = CreateFrame("Cooldown", parent:GetName().."PowerWordShieldDuration", powerWordShield)
     shieldCooldown:SetFrameLevel(shieldAmount:GetFrameLevel() + 1)
+
     shieldCooldown:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
     shieldCooldown:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
     shieldCooldown:SetSwipeTexture([[Interface\AddOns\Cell\Media\Shapes\circle_filled.tga]])
     shieldCooldown:SetSwipeColor(0, 1, 0)
-    shieldCooldown.noCooldownCount = true 
+    shieldCooldown.noCooldownCount = true
     shieldCooldown:SetHideCountdownNumbers(true)
     shieldCooldown:Hide()
     shieldCooldown:SetScript("OnCooldownDone", function()
@@ -2915,11 +3030,12 @@ function I.CreatePowerWordShield(parent)
 
     local weakendedSoulCooldown = CreateFrame("Cooldown", parent:GetName().."WeakenedSoulDuration", powerWordShield)
     weakendedSoulCooldown:SetFrameLevel(shieldAmount:GetFrameLevel() + 2)
+
     weakendedSoulCooldown:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
     weakendedSoulCooldown:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
     weakendedSoulCooldown:SetSwipeTexture([[Interface\AddOns\Cell\Media\Shapes\circle_filled.tga]])
     weakendedSoulCooldown:SetSwipeColor(1, 0, 0)
-    weakendedSoulCooldown.noCooldownCount = true 
+    weakendedSoulCooldown.noCooldownCount = true
     weakendedSoulCooldown:SetHideCountdownNumbers(true)
     weakendedSoulCooldown:Hide()
     weakendedSoulCooldown:SetScript("OnCooldownDone", function()
@@ -3030,6 +3146,7 @@ function I.CreateCrowdControls(parent)
     for i = 1, 3 do
         local frame = I.CreateAura_BorderIcon(parent:GetName().."CrowdControl"..i, crowdControls, 2)
         tinsert(crowdControls, frame)
+
     end
 end
 
@@ -3051,6 +3168,7 @@ function I.CreateCombatIcon(parent)
     combatIcon.flashTex = combatIcon:CreateTexture(nil, "ARTWORK", nil, -5)
     combatIcon.flashTex:SetAllPoints()
     combatIcon.flashTex:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\combat_glow", nil, nil, "TRILINEAR")
+
     combatIcon.flashTex:SetBlendMode("ADD")
 
     A.CreateBlinkAnimation(combatIcon.flashTex, nil, true)

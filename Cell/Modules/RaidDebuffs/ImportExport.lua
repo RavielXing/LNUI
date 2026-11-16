@@ -60,6 +60,7 @@ local function CreateDebuffsImportExportFrame()
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", 1, 0)
     importBtn:SetScript("OnClick", function()
+
         importExportFrame:SetFrameLevel(Cell.frames.raidDebuffsTab:GetFrameLevel() + 20)
 
         local text = L["This will overwrite your debuffs"].."\n"..
@@ -88,6 +89,7 @@ local function CreateDebuffsImportExportFrame()
             if isImport then
                 imported = {}
                 local text = eb:GetText()
+
                 local version, instanceId, bossId, data = string.match(text, "^!CELL:(%d+):DEBUFF:(%d+):(.+)!(.+)$")
 
                 local error
@@ -111,9 +113,9 @@ local function CreateDebuffsImportExportFrame()
                     if isValidBossId and instanceName then
                         if version >= Cell.MIN_DEBUFFS_VERSION then
                             local success
-                            data = LibDeflate:DecodeForPrint(data) 
-                            success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) 
-                            success, data = Serializer:Deserialize(data) 
+                            data = LibDeflate:DecodeForPrint(data)
+                            success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
+                            success, data = Serializer:Deserialize(data)
 
                             if success and data then
                                 local builtIn, custom = F.CalcRaidDebuffs(instanceId, bossId, data)
@@ -129,7 +131,7 @@ local function CreateDebuffsImportExportFrame()
                             else
                                 error = L["Error"]
                             end
-                        else 
+                        else
                             error = L["Incompatible Version"]
                         end
                     else
@@ -172,6 +174,7 @@ local function CreateDebuffsImportExportFrame()
     end)
 
     importExportFrame:SetScript("OnShow", function()
+
         importExportFrame:SetFrameLevel(Cell.frames.raidDebuffsTab:GetFrameLevel() + 50)
         Cell.frames.raidDebuffsTab.mask:Show()
     end)
@@ -200,7 +203,7 @@ end
 
 ShowData = function(instanceId, bossId)
     local data
-    if not bossId then 
+    if not bossId then
         if CellDB["raidDebuffs"][instanceId] then
             data = CellDB["raidDebuffs"][instanceId]
         end
@@ -215,9 +218,9 @@ ShowData = function(instanceId, bossId)
         title:SetText(L["Export"]..": ".."|cff90EE90"..builtIn.." "..L["built-in(s)"].."|r, |cffFFB5C5"..custom.." "..L["custom(s)"].."|r")
 
         local prefix = "!CELL:"..Cell.versionNum..":DEBUFF:"..instanceId..":"..(bossId or "all").."!"
-        exported = Serializer:Serialize(data) 
-        exported = LibDeflate:CompressDeflate(exported, deflateConfig) 
-        exported = LibDeflate:EncodeForPrint(exported) 
+        exported = Serializer:Serialize(data)
+        exported = LibDeflate:CompressDeflate(exported, deflateConfig)
+        exported = LibDeflate:EncodeForPrint(exported)
         exported = prefix..exported
     else
         title:SetText(L["Export"]..": ")

@@ -48,7 +48,7 @@ function KeystoneLootRaidsFrameMixin:SetAllRaids(raids)
 
     self:SetWidth(DB:Get("settings.wideMode") and 728 or 500);
 
-    local totalHeight = 80; 
+    local totalHeight = 80;
     local PrevBlock = nil;
 
     for _, raid in ipairs(raids) do

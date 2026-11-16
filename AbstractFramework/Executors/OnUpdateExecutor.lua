@@ -9,7 +9,7 @@ local STATUS_PROCESSING = "processing"
 local AF_OnUpdateExecutorMixin = {}
 
 function AF_OnUpdateExecutorMixin:Submit(tasks, useKey)
-    self:Hide() 
+    self:Hide()
     if useKey then
         for k in next, tasks do
             self.queue:push(k)
@@ -80,7 +80,6 @@ function AF_OnUpdateExecutorMixin:OnUpdate()
     end
 end
 
-
 function AF_OnUpdateExecutorMixin:OnShow()
     self.status = STATUS_READY
 end
@@ -88,7 +87,7 @@ end
 function AF_OnUpdateExecutorMixin:OnHide()
     if self.status == STATUS_READY and self.queue:size() == 0 then
         self.totalTasks = 0
-        self.queue:clear() 
+        self.queue:clear()
     end
     self.status = STATUS_IDLE
 end

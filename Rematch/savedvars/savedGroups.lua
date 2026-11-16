@@ -4,9 +4,7 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.savedGroups = {}
 
-
-Rematch5SavedGroups = {} 
-
+Rematch5SavedGroups = {}
 
 local function getNewUniqueGroupID()
     local groupID = 1
@@ -25,9 +23,9 @@ end
 local function setter(self,groupID,value)
     if groupID=="group:favorites" or groupID=="group:none" then
     elseif groupID and type(value)=="nil" then
-        Rematch5SavedGroups[groupID] = nil 
+        Rematch5SavedGroups[groupID] = nil
     elseif groupID and type(groupID)=="string" and type(value)=="table" and value.groupID==groupID then
-        Rematch5SavedGroups[groupID] = CopyTable(value) 
+        Rematch5SavedGroups[groupID] = CopyTable(value)
     end
 end
 
@@ -86,7 +84,7 @@ local function teamWinSort(e1,e2)
     elseif team1.winrecord and team2.winrecord then
         local wins1 = team1.winrecord.wins or 0
         local wins2 = team2.winrecord.wins or 0
-        if settings.AlternateWinRecord then 
+        if settings.AlternateWinRecord then
             if wins1~=wins2 then
                 return wins1>wins2
             end
@@ -105,7 +103,6 @@ local function teamWinSort(e1,e2)
     end
 end
 
-
 function rematch.savedGroups:AllGroups()
     return next, Rematch5SavedGroups, nil
 end
@@ -116,7 +113,7 @@ function rematch.savedGroups:Create(name)
     local groupID = getNewUniqueGroupID()
     local group = {name=name, groupID=groupID, teams={}, sortMode=C.GROUP_SORT_ALPHA, isExpanded=true}
     rematch.savedGroups[groupID] = group
-    tinsert(settings.GroupOrder,groupID) 
+    tinsert(settings.GroupOrder,groupID)
     return rematch.savedGroups[groupID]
 end
 
@@ -163,14 +160,14 @@ function rematch.savedGroups:Validate()
         settings.GroupOrder = {}
     end
     if not tContains(settings.GroupOrder,"group:favorites") then
-        tinsert(settings.GroupOrder,1,"group:favorites") 
+        tinsert(settings.GroupOrder,1,"group:favorites")
     end
     if not tContains(settings.GroupOrder,"group:none") then
-        tinsert(settings.GroupOrder,2,"group:none") 
+        tinsert(settings.GroupOrder,2,"group:none")
     end
 end
 
-local teamsInGroups = {} 
+local teamsInGroups = {}
 function rematch.savedGroups:Update()
 
     for groupID,group in rematch.savedGroups:AllGroups() do
@@ -219,7 +216,7 @@ function rematch.savedGroups:Update()
             if group.showTab and numShownTabs < C.MAX_TEAM_TABS then
                 numShownTabs = numShownTabs + 1
             elseif group.showTab then
-                group.showTab = nil 
+                group.showTab = nil
             end
         end
     end
@@ -229,11 +226,11 @@ end
 function rematch.savedGroups:Sort(groupID)
     local group = groupID and rematch.savedGroups[groupID]
     if group then
-        if group.sortMode==C.GROUP_SORT_ALPHA then 
+        if group.sortMode==C.GROUP_SORT_ALPHA then
             table.sort(group.teams,teamAlphaSort)
-        elseif group.sortMode==C.GROUP_SORT_WINS then 
+        elseif group.sortMode==C.GROUP_SORT_WINS then
             table.sort(group.teams,teamWinSort)
-        elseif group.sortMode==C.GROUP_SORT_CUSTOM then 
+        elseif group.sortMode==C.GROUP_SORT_CUSTOM then
         end
     end
 end

@@ -141,6 +141,7 @@ Controls.HeightSlider = {
 Controls.ShowPresetDropdown = {
     type = 'dropdown',
     name = L.Preset,
+
     items = function(bar)
         if getShowPreset(bar) == SHOW_PRESET_CUSTOM then
             local items = { unpack(SHOW_PRESET_ITEMS) }
@@ -168,6 +169,7 @@ Controls.ShowStatesText = {
     name = L.CustomConditions,
     tooltip = L.ShowStatesDescription,
     numLines = 3,
+
     validate = function(text)
         return text == '' or SecureCmdOptionParse(text .. ';_') ~= nil
     end,
@@ -275,6 +277,11 @@ Controls.ShowInPetBattleUICheck = {
     available = 'CanShowInPetBattleUI',
     get = 'ShowingInPetBattleUI',
     set = 'ShowInPetBattleUI'
+}
+
+Controls.BehaviorHeader = {
+    type = 'header',
+    name = 'Behavior'
 }
 
 Controls.DrawOrderHeader = {

@@ -1,6 +1,5 @@
 local _, ADDON = ...
 
-
 local helpTooltip
 local animationMenu
 local buttons = {}
@@ -53,16 +52,16 @@ end
 local function GetAnimationsOfCurrentMount()
     local animations = {
         ["stand"] = 1,
-        ["walk"] = 1132, 
-        ["walk_back"] = 4749, 
-        ["run"] = 603, 
-        ["fly_idle"] = 2015, 
-        ["fly"] = 3146, 
+        ["walk"] = 1132,
+        ["walk_back"] = 4749,
+        ["run"] = 603,
+        ["fly_idle"] = 2015,
+        ["fly"] = 3146,
     }
     if ADDON.isClassic then
         animations["walk_back"] = nil
         animations["fly_idle"] = nil
-        animations["fly"] = 1273 
+        animations["fly"] = 1273
     end
 
     local mountId = ADDON.Api:GetSelected()
@@ -80,7 +79,7 @@ local function PlayAnimationByType(type)
     local animations = GetAnimationsOfCurrentMount()
     local actor = MountJournal.MountDisplay.ModelScene:GetActorByTag("unwrapped")
     if actor then
-        actor:StopAnimationKit() 
+        actor:StopAnimationKit()
         actor:PlayAnimationKit(animations[type] or 1, true)
     end
 end
@@ -234,7 +233,7 @@ local function BuildCameraPanel()
     helpTooltip = CreateFrame("GameTooltip", "MJEDisplayHelpToolTip", container, "SharedNoHeaderTooltipTemplate")
 
     container.specialButton = BuildButton("/mountspecial")
-    container.specialButton.Icon:SetTexture("Interface/GossipFrame/CampaignGossipIcons") 
+    container.specialButton.Icon:SetTexture("Interface/GossipFrame/CampaignGossipIcons")
     if nil == container.specialButton.Icon:GetTexture() then
         container.specialButton.Icon:SetTexture("Interface/QuestTypeIcons")
         container.specialButton.Icon:SetTexCoord(0, 0.14285714285714285714285714285714, 0.275, 0.575)
@@ -245,13 +244,13 @@ local function BuildCameraPanel()
         local actor = MountJournal.MountDisplay.ModelScene:GetActorByTag("unwrapped")
         if actor then
             actor:PlayAnimationKit(1371)
-            actor:PlayAnimationKit(1371) 
-            ADDON.settings.ui.displayAnimation = "stand" 
+            actor:PlayAnimationKit(1371)
+            ADDON.settings.ui.displayAnimation = "stand"
         end
     end)
 
         container.animationButton = BuildButton(ANIMATION)
-        container.animationButton.Icon:SetTexture(516779) 
+        container.animationButton.Icon:SetTexture(516779)
         container.animationButton.Icon:SetDesaturated(true)
         container.animationButton.Icon:SetVertexColor(1, 0.8, 0)
         container.animationButton.Icon:SetSize(25,25)
@@ -270,7 +269,7 @@ local function BuildCameraPanel()
         container.togglePlayerButton = BuildCheckButton(MOUNT_JOURNAL_PLAYER, nil, function(self)
             PlayerPreviewToggle.OnShow(self)
         end)
-        container.togglePlayerButton.Icon:SetTexture(386865) 
+        container.togglePlayerButton.Icon:SetTexture(386865)
         container.togglePlayerButton.Icon:SetTexCoord(0.05, 0.2, 0.6, 0.9)
         container.togglePlayerButton.Icon:SetVertexColor(1, 0.7, 0)
         container.togglePlayerButton:HookScript("OnClick", function(self)
@@ -329,7 +328,7 @@ local function BuildCameraPanel()
     container.toggleAutoRotateButton = BuildCheckButton(ADDON.L.AUTO_ROTATE, nil, function(self)
         self:SetChecked(ADDON.settings.ui.autoRotateModel)
     end)
-    container.toggleAutoRotateButton.Icon:SetTexture("Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\rotate.png") 
+    container.toggleAutoRotateButton.Icon:SetTexture("Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\rotate.png")
     container.toggleAutoRotateButton:HookScript("OnClick", function(self)
         ADDON.settings.ui.autoRotateModel = self:GetChecked()
     end)
@@ -367,7 +366,7 @@ local function BuildCameraPanel()
         end)
     end
 
-    container:HookScript("OnShow", UpdateContainer) 
+    container:HookScript("OnShow", UpdateContainer)
     UpdateContainer()
 end
 

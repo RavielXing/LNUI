@@ -1,6 +1,6 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("HandyNotes_DungeonLocations", "ruRU")
 if not L then return end
- 
+
 L["Show on Zone"] = "Показать в зоне"
 L["Show icons on zone map"] = "Показывает иконки на карте мира"
 L["Allow left click to open journal to dungeon or raid"] = "Щёлкните ЛКМ, чтобы открыть страницу подземелья или рейда в Путеводителе по приключениям"

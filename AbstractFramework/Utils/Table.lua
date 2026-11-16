@@ -4,7 +4,6 @@ local select, type, tonumber = select, type, tonumber
 local next, pairs, ipairs = next, pairs, ipairs
 local tinsert, tremove, tsort, tconcat = table.insert, table.remove, table.sort, table.concat
 
-
 function AF.Getn(t)
     local count = 0
     for k, v in next, t do
@@ -298,7 +297,7 @@ local function CompareField(a, b, key, order)
     if a[key] ~= b[key] then
         if order == "ascending" then
             return a[key] < b[key]
-        else  
+        else
             return a[key] > b[key]
         end
     end
@@ -328,7 +327,6 @@ function AF.Sort(t, ...)
     end
     tsort(t, SortComparator(criteria))
 end
-
 
 function AF.Unpack2(t)
     return t[1], t[2]

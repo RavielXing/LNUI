@@ -4,7 +4,6 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.teamStrings = {}
 
-
 function rematch.teamStrings:ExportPreferences(preferences)
     if type(preferences)=="table" and settings.ExportIncludePreferences then
         return format("P:%s:%s:%s:%s:%s:%s:",preferences.minHP or "",preferences.allowMM and "1" or "",preferences.expectedDD or "",preferences.maxHP or "",preferences.minXP or "",preferences.maxXP or "")
@@ -50,7 +49,7 @@ function rematch.teamStrings:ExportPlainTextTeam(teamID)
         local targets = {}
         for _,npcID in ipairs(team.targets) do
             local name = rematch.targetInfo:GetNpcName(npcID)
-            if name and name~=team.name and name~=C.CACHE_RETRIEVING then 
+            if name and name~=team.name and name~=C.CACHE_RETRIEVING then
                 tinsert(targets,name)
             end
         end
@@ -65,7 +64,7 @@ function rematch.teamStrings:ExportPlainTextTeam(teamID)
         local petInfo = rematch.petInfo:Fetch(petID)
         local name = petInfo.speciesName or petInfo.name or UNKNOWN
         local abilities = petTag and petTag:match("^([012][012][012])")
-        if abilities and abilities~="000" then 
+        if abilities and abilities~="000" then
             name = name.." ("
             for j=1,3 do
                 local ability = string.sub(abilities,j,j)
@@ -160,16 +159,16 @@ function rematch.teamStrings:ExportAll()
 end
 
 function rematch.teamStrings:AnalyzeImport(import)
-    local numGroups = 0 
-    local numTeams = 0 
-    local numConflicts = 0 
-    local numBad = 0 
-    local foundFirst 
+    local numGroups = 0
+    local numTeams = 0
+    local numConflicts = 0
+    local numBad = 0
+    local foundFirst
 
     for line in ((import or "").."\n"):gmatch("(.-)\n") do
         local test = line:trim()
         local groupName = test:match("^__ (.-):*.* __$")
-        if groupName then 
+        if groupName then
             numGroups = numGroups + 1
             local existingGroupID = rematch.savedGroups:GetGroupIDByName(groupName)
             if existingGroupID and existingGroupID~="group:favorites" and existingGroupID~="group:none" then
@@ -180,15 +179,15 @@ function rematch.teamStrings:AnalyzeImport(import)
             end
         else
             local teamName = test:match("^([^\n]-):[%w,]*:%w*:%w*:%w*:")
-            if teamName then 
+            if teamName then
                 numTeams = numTeams + 1
                 if rematch.savedTeams:GetTeamIDByName(teamName) then
-                    numConflicts = numConflicts + 1 
+                    numConflicts = numConflicts + 1
                 end
                 if not foundFirst then
                     foundFirst = "team"
                 end
-            elseif test:len()>0 then 
+            elseif test:len()>0 then
                 numBad = numBad + 1
             end
         end
@@ -203,12 +202,12 @@ end
 
 function rematch.teamStrings:LoadOnly(import)
     if type(import)~="string" then
-        return 
+        return
     end
 
     local numGroups,numTeams = self:AnalyzeImport(import)
     if not numGroups or (numGroups>0 and numTeams~=1) then
-        return 
+        return
     end
 
     self:ImportTeam(import:trim(),"group:none",true)
@@ -219,7 +218,7 @@ end
 function rematch.teamStrings:Import(import)
 
     if type(import)~="string" then
-        return 
+        return
     end
 
     local numGroups,numTeams = self:AnalyzeImport(import)
@@ -252,7 +251,7 @@ function rematch.teamStrings:Import(import)
             if teamLine then
                 local teamID = self:ImportTeam(teamLine:trim(),groupID)
                 rematch.savedTeams:TeamsChanged(true)
-                if numTeams==1 then 
+                if numTeams==1 then
                     rematch.layout:SummonView("teams")
                     rematch.saveDialog:LoadAndBlingTeamID({teamID=teamID})
                 end
@@ -267,7 +266,7 @@ end
 
 local function findPetID(tag,excludePetIDs)
     local petID = rematch.petTags:FindPetID(tag,excludePetIDs)
-    if type(petID)=="string" and petID:match("^BattlePet") then 
+    if type(petID)=="string" and petID:match("^BattlePet") then
         excludePetIDs[petID] = true
     end
     return petID
@@ -296,13 +295,12 @@ end
 
 function rematch.teamStrings:SidelineTeamString(import,groupID)
     local teamString,extras = import:match("^([^\n]-:[%w,]*:%w*:%w*:%w*:)(.+)$")
-    if not teamString then 
+    if not teamString then
         teamString = import:match("^([^\n]-:[%w,]*:%w*:%w*:%w*:)$")
     end
     if not teamString then
-        return 
+        return
     end
-
 
     local name,npcIDs,pet1,pet2,pet3 = teamString:match("([^\n]-):([%w,]*):(%w*):(%w*):(%w*):$")
     name=name:trim()
@@ -354,11 +352,11 @@ function rematch.teamStrings:ImportTeam(import,groupID,loadOnly)
 
     local existingTeamID = rematch.savedTeams:GetTeamIDByName(rematch.savedTeams.sideline.name)
     local newTeamID
-    if loadOnly then 
+    if loadOnly then
         rematch.savedTeams.loadonly = rematch.savedTeams.sideline
         newTeamID = "loadonly"
     elseif existingTeamID then
-        if settings.ImportConflictOverwrite then 
+        if settings.ImportConflictOverwrite then
             rematch.events:Fire("REMATCH_TEAM_OVERWRITTEN",existingTeamID)
             rematch.savedTeams[existingTeamID] = rematch.savedTeams.sideline
             newTeamID = existingTeamID
@@ -367,7 +365,7 @@ function rematch.teamStrings:ImportTeam(import,groupID,loadOnly)
             rematch.savedTeams.sideline.name = rematch.savedTeams:GetUniqueName(rematch.savedTeams.sideline.name)
             newTeamID = rematch.savedTeams:Create().teamID
         end
-    else 
+    else
         newTeamID = rematch.savedTeams:Create().teamID
     end
 
@@ -403,7 +401,7 @@ function rematch.teamStrings:ImportGroup(import)
         groupName = import:match("^__ (.+) __$")
     end
     if not groupName then
-        return 
+        return
     end
 
     groupName = groupName:trim()
@@ -412,11 +410,11 @@ function rematch.teamStrings:ImportGroup(import)
         local group
         local existingGroupID = rematch.savedGroups:GetGroupIDByName(groupName)
         if existingGroupID=="group:favorites" or existingGroupID=="group:none" then
-            group = rematch.savedGroups[existingGroupID] 
+            group = rematch.savedGroups[existingGroupID]
         elseif existingGroupID and settings.ImportConflictOverwrite then
-            group = rematch.savedGroups[existingGroupID] 
+            group = rematch.savedGroups[existingGroupID]
         else
-            group = rematch.savedGroups:Create(groupName) 
+            group = rematch.savedGroups:Create(groupName)
         end
         group.sortMode = tonumber(sort) or C.GROUP_SORT_ALPHA
         group.icon = tonumber((icon or ""),32) or C.REMATCH_ICON
@@ -424,7 +422,7 @@ function rematch.teamStrings:ImportGroup(import)
         group.showTab = showTab~="" and true or nil
 
         if extras then
-            group.preferences = parseExtras(extras:trim()) 
+            group.preferences = parseExtras(extras:trim())
         end
 
         rematch.savedTeams:TeamsChanged()
@@ -434,13 +432,13 @@ function rematch.teamStrings:ImportGroup(import)
 end
 
 function rematch.teamStrings:SplitTeamStrings(teamID)
-    local teamString = self:ExportTeam(teamID) 
+    local teamString = self:ExportTeam(teamID)
     if not teamString then
-        return 
+        return
     end
     local results = {}
     local oldIncludePreferences = settings.ExportIncludePreferences
-    local oldIncludeNotes = settings.ExportIncludeNotes 
+    local oldIncludeNotes = settings.ExportIncludeNotes
     repeat
         tinsert(results,teamString:sub(1,253))
         teamString = teamString:sub(254)
@@ -478,7 +476,7 @@ function rematch.teamStrings:CheckForBackup()
                     settings.NoBackupReminder = self.CheckButton:GetChecked()
                 end,
                 acceptFunc = function(self,info,subject)
-                    rematch.timer:Start(0.1,function() 
+                    rematch.timer:Start(0.1,function()
                         rematch.dialog:ShowDialog("ExportMultipleTeams")
                     end)
                 end,

@@ -45,7 +45,7 @@ function AF.SplitString(sep, str)
 
     local ret = {strsplit(sep, str)}
     for i, v in ipairs(ret) do
-        ret[i] = tonumber(v) or ret[i] 
+        ret[i] = tonumber(v) or ret[i]
     end
     return unpack(ret)
 end
@@ -99,7 +99,7 @@ function AF.GetNumStringLines(str)
     local count = 0
     local i = 1
     while true do
-        local start = strfind(str, "\n", i, true) 
+        local start = strfind(str, "\n", i, true)
         if not start then break end
         count = count + 1
         i = start + 1
@@ -141,17 +141,17 @@ if AF.isRetail then
     local CreateAbbreviateConfig = CreateAbbreviateConfig
 
     local asianNumberAbbrevOptions = {
-        config = CreateAbbreviateConfig({ 
-            {breakpoint = 100000000, abbreviation = abbr_100000K, significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false}, 
-            {breakpoint = 10000, abbreviation = abbr_10K, significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false}, 
+        config = CreateAbbreviateConfig({
+            {breakpoint = 100000000, abbreviation = abbr_100000K, significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false},
+            {breakpoint = 10000, abbreviation = abbr_10K, significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false},
         })
     }
 
     local westernNumberAbbrevOptions = {
-        config = CreateAbbreviateConfig({ 
-            {breakpoint = 1000000000, abbreviation = "B", significandDivisor = 10000000, fractionDivisor = 100, abbreviationIsGlobal = false}, 
-            {breakpoint = 1000000, abbreviation = "M", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false}, 
-            {breakpoint = 1000, abbreviation = "K", significandDivisor = 100, fractionDivisor = 10, abbreviationIsGlobal = false}, 
+        config = CreateAbbreviateConfig({
+            {breakpoint = 1000000000, abbreviation = "B", significandDivisor = 10000000, fractionDivisor = 100, abbreviationIsGlobal = false},
+            {breakpoint = 1000000, abbreviation = "M", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false},
+            {breakpoint = 1000, abbreviation = "K", significandDivisor = 100, fractionDivisor = 10, abbreviationIsGlobal = false},
         })
     }
 
@@ -164,15 +164,14 @@ if AF.isRetail then
     end
 
     local percentageAbbrevOptions = {
-        config = CreateAbbreviateConfig({ 
-            {breakpoint = 0.0000000000001, abbreviation = "", significandDivisor = 0.1, fractionDivisor = 10, abbreviationIsGlobal = false}, 
+        config = CreateAbbreviateConfig({
+            {breakpoint = 0.0000000000001, abbreviation = "", significandDivisor = 0.1, fractionDivisor = 10, abbreviationIsGlobal = false},
         })
     }
 
     function AF.FormatSecretPercentage(n)
         return AbbreviateNumbers(n, percentageAbbrevOptions)
     end
-
 
 end
 
@@ -223,7 +222,6 @@ function AF.FormatMoney(copper, style, useCommas, goldOnly)
         end
     end
 end
-
 
 function AF.TruncateStringByLength(s, enChars, nonEnChars)
     if AF.IsBlank(s) then return s end

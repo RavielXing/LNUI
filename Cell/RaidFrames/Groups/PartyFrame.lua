@@ -13,7 +13,7 @@ header:SetAttribute("template", "CellUnitButtonTemplate")
 function header:UpdateButtonUnit(bName, unit)
     if not unit then return end
 
-    _G[bName].unit = unit 
+    _G[bName].unit = unit
 
     local petUnit, targetUnit
     if unit == "player" then
@@ -30,8 +30,6 @@ function header:UpdateButtonUnit(bName, unit)
         Cell.unitButtons.party.units[targetUnit] = _G[bName].targetButton
     end
 end
-
-
 
 header:SetAttribute("_initialAttributeNames", "refreshUnitChange")
 header:SetAttribute("_initialAttribute-refreshUnitChange", [[
@@ -92,6 +90,7 @@ header:SetAttribute("startingIndex", 1)
 for i, playerButton in ipairs(header) do
 
     local petButton = CreateFrame("Button", playerButton:GetName().."Pet", playerButton, "CellUnitButtonTemplate")
+
     petButton:SetIgnoreParentAlpha(true)
 
     petButton:SetAttribute("toggleForVehicle", false)
@@ -101,8 +100,11 @@ for i, playerButton in ipairs(header) do
 
     local targetButton = CreateFrame("Button", playerButton:GetName().."Target", playerButton, "CellUnitButtonTemplate")
     targetButton:SetIgnoreParentAlpha(true)
+
     targetButton:SetAttribute("toggleForVehicle", false)
+
     targetButton.isSpotlight = true
+
     targetButton.isPartyTarget = true
 
     playerButton.targetButton = targetButton
@@ -132,6 +134,7 @@ end
 local function SetPartyTargetSize(b, layout)
     local db = GetPartyTargetsDB()
     local width, height = unpack(layout["main"]["size"])
+
     local w = db and db["width"] or 0
     P.Size(b, w > 0 and w or width, height)
 end
@@ -149,6 +152,7 @@ local function SetPartyTargetPoint(b, playerButton, orientation)
             b:SetPoint("TOPLEFT", playerButton, "TOPRIGHT", spacing, 0)
         end
     else
+
         if side == "left" then
             b:SetPoint("BOTTOMLEFT", playerButton, "TOPLEFT", 0, spacing)
         else
@@ -164,8 +168,10 @@ local function WantPetChain(layout)
 
     local anchor = layout["main"]["anchor"]
     if layout["main"]["orientation"] == "vertical" then
+
         return side == (strfind(anchor, "LEFT$") and "right" or "left")
     end
+
     return side == (strfind(anchor, "^BOTTOM") and "top" or "bottom")
 end
 
@@ -197,7 +203,9 @@ function F.UpdatePartyTargets()
         local b = playerButton.targetButton
         SetPartyTargetSize(b, layout)
         SetPartyTargetPoint(b, playerButton, orientation)
+
         B.SetOrientation(b, layout["barOrientation"][1], layout["barOrientation"][2])
+
         B.SetPowerSize(b, 0)
 
         if not enabled then
@@ -221,6 +229,7 @@ function F.UpdatePartyTargets()
 end
 
 function PartyFrame_UpdateLayout(layout, which)
+
     if Cell.vars.groupType ~= "party" or Cell.vars.isHidden then
         UnregisterAttributeDriver(partyFrame, "state-visibility")
         partyFrame:Hide()
@@ -266,6 +275,7 @@ function PartyFrame_UpdateLayout(layout, which)
             header:SetAttribute("xOffset", 0)
             header:SetAttribute("yOffset", P.Scale(playerSpacing))
         else
+
             if anchor == "BOTTOMLEFT" then
                 point, playerAnchorPoint, petAnchorPoint = "BOTTOMLEFT", "BOTTOMRIGHT", "TOPLEFT"
                 headerPoint = "LEFT"
@@ -300,6 +310,7 @@ function PartyFrame_UpdateLayout(layout, which)
 
         for j = 1, 5 do
             header[j]:ClearAllPoints()
+
             header[j].petButton:ClearAllPoints()
             local petRel = petChainApplied and header[j].targetButton or header[j]
             if orientation == "vertical" then
@@ -307,6 +318,7 @@ function PartyFrame_UpdateLayout(layout, which)
             else
                 header[j].petButton:SetPoint(point, petRel, petAnchorPoint, 0, P.Scale(petSpacing))
             end
+
             SetPartyTargetPoint(header[j].targetButton, header[j], orientation)
         end
         header:SetAttribute("unitsPerColumn", 5)
@@ -344,7 +356,7 @@ function PartyFrame_UpdateLayout(layout, which)
                 else
                     B.SetPowerSize(petButton, layout["pet"]["powerSize"])
                 end
-                B.SetPowerSize(targetButton, 0) 
+                B.SetPowerSize(targetButton, 0)
             end
         end
     end
@@ -386,6 +398,4 @@ function PartyFrame_UpdateLayout(layout, which)
     end
 end
 Cell.RegisterCallback("UpdateLayout", "PartyFrame_UpdateLayout", PartyFrame_UpdateLayout)
-
-
 

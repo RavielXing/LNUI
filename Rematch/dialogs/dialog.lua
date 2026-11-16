@@ -4,13 +4,12 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.dialog = RematchDialog
 
-
 local dialogInfo = {}
-local openDialog 
-local openLayout 
-local lastLayout 
-local refreshHappening 
-local applyLayout 
+local openDialog
+local openLayout
+local lastLayout
+local refreshHappening
+local applyLayout
 
 rematch.events:Register(rematch.dialog,"PLAYER_LOGIN",function(self)
     self.InsetBg:SetPoint("BOTTOMRIGHT",-6,C.BOTTOMBAR_HEIGHT+6)
@@ -139,7 +138,7 @@ end
 
 function rematch.dialog:ChangeLayout(layoutName,firstRun)
     local info = dialogInfo[openDialog]
-    if info.layouts[layoutName] and (openLayout~=layoutName or firstRun) then 
+    if info.layouts[layoutName] and (openLayout~=layoutName or firstRun) then
         applyLayout(self,layoutName)
         if info.refreshFunc then
             refreshHappening = true
@@ -160,7 +159,7 @@ function rematch.dialog:Reset()
     for _,child in pairs({self.Canvas:GetChildren()}) do
         child:Hide()
         if type(child.Reset)=="function" then
-            child.Reset(child) 
+            child.Reset(child)
         end
     end
     self.MinimizeButton:Hide()
@@ -269,8 +268,8 @@ function rematch.dialog:Resize()
                 height = height + self.Canvas[parentKey]:GetHeight() + C.DIALOG_INNER_PADDING
             end
         end
-        height = height - C.DIALOG_INNER_PADDING 
-    else 
+        height = height - C.DIALOG_INNER_PADDING
+    else
         height = info.height or C.DIALOG_DEFAULT_HEIGHT
     end
     height = max(height,C.DIALOG_MIN_HEIGHT)
@@ -282,7 +281,7 @@ end
 
 function rematch.dialog:OnChange(force)
     if refreshHappening then
-        return 
+        return
     end
     local info = dialogInfo[openDialog]
     if not info then return end
@@ -297,5 +296,5 @@ end
 
 function rematch.dialog:StartRefresh()
     refreshHappening = true
-    rematch.timer:Start(0,finishRefresh) 
+    rematch.timer:Start(0,finishRefresh)
 end

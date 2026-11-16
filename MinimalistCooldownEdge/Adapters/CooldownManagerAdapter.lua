@@ -156,6 +156,7 @@ local function QueueBuffIconOwnerResync(owner)
 end
 
 local function ShouldHookBuffIconOwnerStateChanges()
+
     return MCE:IsCooldownManagerCenteredAvailable()
 end
 

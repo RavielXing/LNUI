@@ -1,4 +1,4 @@
-local AddOnFolderName = ... 
+local AddOnFolderName = ...
 local private = select(2, ...)
 
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
@@ -116,7 +116,7 @@ local SUBCOMMAND_FUNCS = {
         if settingsPanel:IsVisible() then
             settingsPanel:Hide()
         else
-            Settings.OpenToCategory(private.Preferences.OptionsFrame.ID) 
+            Settings.OpenToCategory(private.Preferences.OptionsFrame.ID)
         end
     end
 }
@@ -154,6 +154,6 @@ function ItemUpgradeTip_OnAddonCompartmentClick(addonName, button)
     if (button == "LeftButton") then
 		ItemUpgradeTip:ToggleView()
 	elseif (button == "RightButton") then
-        Settings.OpenToCategory(private.Preferences.OptionsFrame.ID) 
+        Settings.OpenToCategory(private.Preferences.OptionsFrame.ID)
 	end
 end

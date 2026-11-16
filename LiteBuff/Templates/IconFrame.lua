@@ -5,7 +5,6 @@ local CreateFrame = CreateFrame
 local _, addon = ...
 local templates = addon.templates
 
-
 local function IconFrame_UpdateCooldown(self)
 	local spell = self.data and self.data.id
 	if spell then

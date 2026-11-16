@@ -554,4 +554,3 @@ MSQ:AddSkin("Goldpaw's UI: Small Bright", {
 	}
 }, true)
 
-

@@ -1,4 +1,4 @@
-KSLMenuConstants = 
+KSLMenuConstants =
 {
 	VerticalLinearDirection = 1,
 	VerticalGridDirection = 2,
@@ -8,15 +8,13 @@ KSLMenuConstants =
 	PrintSecure = false;
 };
 
-KSLMenuResponse = 
+KSLMenuResponse =
 {
-	Open = 1, 
-	Refresh = 2, 
-	Close = 3, 
-	CloseAll = 4, 
+	Open = 1,
+	Refresh = 2,
+	Close = 3,
+	CloseAll = 4,
 };
-
-
 
 KSLMenuInputContext =
 {

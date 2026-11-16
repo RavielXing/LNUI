@@ -42,7 +42,7 @@ function AuctionatorListImportFrameMixin:OnCloseDialogClicked()
 end
 
 function AuctionatorListImportFrameMixin:OnImportClicked()
-  -- register finished event early as sometimes it fires immediately
+
   Auctionator.EventBus:Register(self, { Auctionator.Shopping.Events.ListImportFinished })
 
   local importString = self.EditBoxContainer:GetEditBox():GetText()
@@ -61,7 +61,6 @@ function AuctionatorListImportFrameMixin:OnImportClicked()
     waiting = false
   end
 
-  -- Only listen for the import finished event if a valid format was detected
   if not waiting then
     Auctionator.EventBus:Unregister(self, { Auctionator.Shopping.Events.ListImportFinished })
   end

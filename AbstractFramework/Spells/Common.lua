@@ -21,7 +21,7 @@ else
         local info = GetSpellInfo(spellId)
         if not info then return end
 
-        if not info.iconID then 
+        if not info.iconID then
             info.iconID = GetSpellTexture(spellId)
         end
 
@@ -46,7 +46,7 @@ function AF.RemoveInvalidSpells(t)
         local spellId
         if type(t[i]) == "number" then
             spellId = t[i]
-        else 
+        else
             spellId = t[i]["spellID"] or t[i][1]
         end
         if not AF.SpellExists(spellId) then
@@ -114,7 +114,6 @@ if AF.isWrath or AF.isTBC or AF.isVanilla then
             end
         end
 
-
         return maxRank
     end
 end
@@ -144,8 +143,8 @@ function AF.IsSpellReady(spellId)
     if start == 0 or duration == 0 then
         return true
     else
-        local _, gcd = AF.GetSpellCooldown(61304) 
-        if duration == gcd then 
+        local _, gcd = AF.GetSpellCooldown(61304)
+        if duration == gcd then
             return true
         else
             local cdLeft = start + duration - GetTime()

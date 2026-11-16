@@ -9,46 +9,46 @@ end
 
 local INTERRUPT_SPELLS = {
     WARRIOR = {
-        [6552] = false, 
+        [6552] = false,
     },
     PALADIN = {
-        [96231] = false, 
-        [31935] = true, 
+        [96231] = false,
+        [31935] = true,
     },
     HUNTER = {
-        [187707] = false, 
+        [187707] = false,
     },
     ROGUE = {
-        [1766] = false, 
+        [1766] = false,
     },
     PRIEST = {
-        [15487] = false, 
+        [15487] = false,
     },
     DEATHKNIGHT = {
-        [47528] = false, 
+        [47528] = false,
     },
     SHAMAN = {
-        [57994] = false, 
+        [57994] = false,
     },
     MAGE = {
-        [2139] = false, 
+        [2139] = false,
     },
     WARLOCK = {
-        [119910] = false, 
-        [119914] = false, 
+        [119910] = false,
+        [119914] = false,
     },
     MONK = {
-        [116705] = false, 
+        [116705] = false,
     },
     DRUID = {
-        [106839] = false, 
-        [78675] = false, 
+        [106839] = false,
+        [78675] = false,
     },
     DEMONHUNTER = {
-        [183752] = false, 
+        [183752] = false,
     },
     EVOKER = {
-        [351338] = false, 
+        [351338] = false,
     },
 }
 

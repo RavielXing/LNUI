@@ -1,4 +1,3 @@
------ AUTO GENERATED - DO NOT EDIT
 
 BtWQuestsDatabase:AddQuestsTable({
     [10339] = {
@@ -14,7 +13,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 40, 
+                            340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 40,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -22,7 +21,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45, 
+                            3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -49,7 +48,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 20, 
+                            170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 20,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -57,7 +56,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            1700, 1800, 1850, 1950, 2000, 2050, 2050, 1650, 1250, 825, 410, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25, 
+                            1700, 1800, 1850, 1950, 2000, 2050, 2050, 1650, 1250, 825, 410, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -84,7 +83,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 40, 
+                            340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 40,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -92,7 +91,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45, 
+                            3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -119,7 +118,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 40, 
+                            340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 40,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -127,7 +126,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45, 
+                            3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -154,7 +153,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 55, 
+                            525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 55,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -162,7 +161,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            5150, 5350, 5550, 5750, 5950, 6200, 6200, 4950, 3700, 2450, 1250, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 70, 
+                            5150, 5350, 5550, 5750, 5950, 6200, 6200, 4950, 3700, 2450, 1250, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 70,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -172,7 +171,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    237750, 253200, 268650, 284100, 299550, 315000, 
+                    237750, 253200, 268650, 284100, 299550, 315000,
                 },
                 minLevel = 25,
                 maxLevel = 30,
@@ -197,7 +196,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 40, 
+                            340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 340, 40,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -205,7 +204,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45, 
+                            3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -232,7 +231,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 55, 
+                            525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 55,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -240,7 +239,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            5150, 5350, 5550, 5750, 5950, 6200, 6200, 4950, 3700, 2450, 1250, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 70, 
+                            5150, 5350, 5550, 5750, 5950, 6200, 6200, 4950, 3700, 2450, 1250, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 70,
                         },
                         minLevel = 25,
                         maxLevel = 50,
@@ -250,7 +249,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    237750, 253200, 268650, 284100, 299550, 315000, 
+                    237750, 253200, 268650, 284100, 299550, 315000,
                 },
                 minLevel = 25,
                 maxLevel = 30,
@@ -275,7 +274,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25, 
+                            210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25,
                         },
                         minLevel = 15,
                         maxLevel = 50,
@@ -283,7 +282,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            2100, 2250, 2350, 2500, 2650, 2750, 2900, 3050, 3150, 3300, 3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45, 
+                            2100, 2250, 2350, 2500, 2650, 2750, 2900, 3050, 3150, 3300, 3450, 3600, 3700, 3850, 4000, 4100, 4100, 3300, 2450, 1650, 825, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 410, 45,
                         },
                         minLevel = 15,
                         maxLevel = 50,
@@ -316,7 +315,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 35, 
+                            310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 35,
                         },
                         minLevel = 15,
                         maxLevel = 50,
@@ -324,7 +323,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            3150, 3350, 3550, 3750, 3950, 4150, 4350, 4550, 4750, 4950, 5150, 5350, 5550, 5750, 5950, 6200, 6200, 4950, 3700, 2450, 1250, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 70, 
+                            3150, 3350, 3550, 3750, 3950, 4150, 4350, 4550, 4750, 4950, 5150, 5350, 5550, 5750, 5950, 6200, 6200, 4950, 3700, 2450, 1250, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 625, 70,
                         },
                         minLevel = 15,
                         maxLevel = 50,
@@ -357,7 +356,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 5, 
+                            55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 5,
                         },
                         minLevel = 15,
                         maxLevel = 50,
@@ -365,7 +364,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            525, 550, 600, 625, 650, 700, 725, 750, 800, 825, 850, 900, 925, 950, 1000, 1050, 1050, 825, 625, 410, 210, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 10, 
+                            525, 550, 600, 625, 650, 700, 725, 750, 800, 825, 850, 900, 925, 950, 1000, 1050, 1050, 825, 625, 410, 210, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 10,
                         },
                         minLevel = 15,
                         maxLevel = 50,
@@ -393,7 +392,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 30, 
+                            260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 30,
                         },
                         minLevel = 15,
                         maxLevel = 50,
@@ -401,7 +400,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            2600, 2800, 2950, 3100, 3300, 3450, 3650, 3800, 3950, 4150, 4300, 4450, 4650, 4800, 5000, 5150, 5150, 4100, 3100, 2050, 1050, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 55, 
+                            2600, 2800, 2950, 3100, 3300, 3450, 3650, 3800, 3950, 4150, 4300, 4450, 4650, 4800, 5000, 5150, 5150, 4100, 3100, 2050, 1050, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 525, 55,
                         },
                         minLevel = 15,
                         maxLevel = 50,
@@ -429,7 +428,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            625, 625, 625, 625, 625, 70, 
+                            625, 625, 625, 625, 625, 70,
                         },
                         minLevel = 45,
                         maxLevel = 50,
@@ -437,7 +436,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            6150, 6150, 4900, 3700, 2450, 140, 70, 
+                            6150, 6150, 4900, 3700, 2450, 140, 70,
                         },
                         minLevel = 45,
                         maxLevel = 51,
@@ -463,7 +462,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            625, 625, 625, 625, 625, 70, 
+                            625, 625, 625, 625, 625, 70,
                         },
                         minLevel = 45,
                         maxLevel = 50,
@@ -471,7 +470,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            6150, 6150, 4900, 3700, 2450, 140, 70, 
+                            6150, 6150, 4900, 3700, 2450, 140, 70,
                         },
                         minLevel = 45,
                         maxLevel = 51,
@@ -497,7 +496,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            625, 625, 625, 625, 625, 70, 
+                            625, 625, 625, 625, 625, 70,
                         },
                         minLevel = 45,
                         maxLevel = 50,
@@ -505,7 +504,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            6150, 6150, 4900, 3700, 2450, 140, 70, 
+                            6150, 6150, 4900, 3700, 2450, 140, 70,
                         },
                         minLevel = 45,
                         maxLevel = 51,
@@ -531,7 +530,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            625, 625, 625, 625, 625, 70, 
+                            625, 625, 625, 625, 625, 70,
                         },
                         minLevel = 45,
                         maxLevel = 50,
@@ -539,7 +538,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            6150, 6150, 4900, 3700, 2450, 140, 70, 
+                            6150, 6150, 4900, 3700, 2450, 140, 70,
                         },
                         minLevel = 45,
                         maxLevel = 51,
@@ -563,7 +562,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 60, 
+                    550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 60,
                 },
                 minLevel = 40,
                 maxLevel = 50,
@@ -581,7 +580,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 60, 
+                    550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 60,
                 },
                 minLevel = 40,
                 maxLevel = 50,
@@ -595,7 +594,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 60, 
+                    550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 60,
                 },
                 minLevel = 40,
                 maxLevel = 50,
@@ -703,7 +702,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            8150, 8150, 6550, 4900, 3250, 1650, 825, 
+                            8150, 8150, 6550, 4900, 3250, 1650, 825,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -711,7 +710,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            8150, 8150, 6550, 4900, 3250, 1650, 825, 
+                            8150, 8150, 6550, 4900, 3250, 1650, 825,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -751,7 +750,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -759,7 +758,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -801,7 +800,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            8150, 8150, 6550, 4900, 3250, 1650, 825, 
+                            8150, 8150, 6550, 4900, 3250, 1650, 825,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -809,7 +808,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            8150, 8150, 6550, 4900, 3250, 1650, 825, 
+                            8150, 8150, 6550, 4900, 3250, 1650, 825,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -851,7 +850,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            8150, 8150, 6550, 4900, 3250, 1650, 825, 
+                            8150, 8150, 6550, 4900, 3250, 1650, 825,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -859,7 +858,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            8150, 8150, 6550, 4900, 3250, 1650, 825, 
+                            8150, 8150, 6550, 4900, 3250, 1650, 825,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -901,7 +900,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -909,7 +908,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -943,7 +942,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -951,7 +950,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -985,7 +984,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            8150, 8150, 6550, 4900, 3250, 1650, 825, 
+                            8150, 8150, 6550, 4900, 3250, 1650, 825,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -993,7 +992,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            8150, 8150, 6550, 4900, 3250, 1650, 825, 
+                            8150, 8150, 6550, 4900, 3250, 1650, 825,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -1027,7 +1026,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -1035,7 +1034,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -1069,7 +1068,7 @@ BtWQuestsDatabase:AddQuestsTable({
                 variations = {
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -1077,7 +1076,7 @@ BtWQuestsDatabase:AddQuestsTable({
                     },
                     {
                         amounts = {
-                            1000, 1000, 825, 600, 410, 200, 100, 
+                            1000, 1000, 825, 600, 410, 200, 100,
                         },
                         minLevel = 60,
                         maxLevel = 66,
@@ -1163,7 +1162,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1171,7 +1170,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1189,7 +1188,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1197,7 +1196,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1223,7 +1222,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1231,7 +1230,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1249,7 +1248,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1257,7 +1256,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1279,7 +1278,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1297,7 +1296,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1305,7 +1304,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1323,7 +1322,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1331,7 +1330,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1349,7 +1348,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1357,7 +1356,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1375,7 +1374,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1383,7 +1382,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1401,7 +1400,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1409,7 +1408,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1427,7 +1426,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1435,7 +1434,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1453,7 +1452,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1461,7 +1460,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1479,7 +1478,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1487,7 +1486,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1505,7 +1504,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1513,7 +1512,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1531,7 +1530,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1539,7 +1538,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1561,7 +1560,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1575,7 +1574,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2400, 2400, 2450, 2500, 2500, 2550, 1450, 975, 480, 240, 
+                    2400, 2400, 2450, 2500, 2500, 2550, 1450, 975, 480, 240,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -1583,7 +1582,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    70225, 70900, 71600, 72300, 
+                    70225, 70900, 71600, 72300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -1601,7 +1600,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -1609,7 +1608,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -1627,7 +1626,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -1635,7 +1634,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -1653,7 +1652,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -1661,7 +1660,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -1687,7 +1686,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7150, 7250, 7350, 7450, 7550, 7650, 4350, 2900, 1450, 725, 
+                    7150, 7250, 7350, 7450, 7550, 7650, 4350, 2900, 1450, 725,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -1695,7 +1694,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    210675, 212700, 214800, 216900, 
+                    210675, 212700, 214800, 216900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -1721,7 +1720,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -1729,7 +1728,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -1759,7 +1758,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1777,7 +1776,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1785,7 +1784,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1803,7 +1802,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1811,7 +1810,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1829,7 +1828,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1837,7 +1836,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1855,7 +1854,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1863,7 +1862,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1881,7 +1880,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1889,7 +1888,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1907,7 +1906,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1915,7 +1914,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1933,7 +1932,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7950, 8050, 
+                    7950, 8050,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1941,7 +1940,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    227800, 230100, 232300, 
+                    227800, 230100, 232300,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1959,7 +1958,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7950, 8050, 
+                    7950, 8050,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -1967,7 +1966,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    227800, 230100, 232300, 
+                    227800, 230100, 232300,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -1989,7 +1988,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -1997,7 +1996,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2019,7 +2018,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2027,7 +2026,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2045,7 +2044,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2053,7 +2052,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2071,7 +2070,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2079,7 +2078,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2097,7 +2096,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2105,7 +2104,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2123,7 +2122,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2131,7 +2130,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2149,7 +2148,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2157,7 +2156,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2175,7 +2174,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2183,7 +2182,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2205,7 +2204,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2213,7 +2212,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2231,7 +2230,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2239,7 +2238,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2257,7 +2256,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2265,7 +2264,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2283,7 +2282,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2291,7 +2290,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2309,7 +2308,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2317,7 +2316,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2335,7 +2334,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2343,7 +2342,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2361,7 +2360,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2369,7 +2368,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2387,7 +2386,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2395,7 +2394,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2413,7 +2412,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2421,7 +2420,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2439,7 +2438,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2447,7 +2446,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2465,7 +2464,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2473,7 +2472,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2491,7 +2490,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2499,7 +2498,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2517,7 +2516,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2525,7 +2524,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2543,7 +2542,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2551,7 +2550,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2569,7 +2568,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2577,7 +2576,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2595,7 +2594,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2603,7 +2602,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2621,7 +2620,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2629,7 +2628,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2647,7 +2646,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2655,7 +2654,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2673,7 +2672,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2681,7 +2680,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2699,7 +2698,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2707,7 +2706,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2725,7 +2724,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2733,7 +2732,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2751,7 +2750,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2759,7 +2758,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2777,7 +2776,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -2785,7 +2784,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -2803,7 +2802,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -2811,7 +2810,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -2829,7 +2828,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -2837,7 +2836,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -2855,7 +2854,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -2863,7 +2862,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -2881,7 +2880,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -2889,7 +2888,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -2907,7 +2906,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2915,7 +2914,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2933,7 +2932,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2941,7 +2940,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2959,7 +2958,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2967,7 +2966,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -2985,7 +2984,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -2993,7 +2992,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -3011,7 +3010,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -3019,7 +3018,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -3041,7 +3040,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3049,7 +3048,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3067,7 +3066,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7650, 7750, 7850, 7950, 8050, 
+                    7650, 7750, 7850, 7950, 8050,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3075,7 +3074,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    221200, 223400, 225600, 227800, 
+                    221200, 223400, 225600, 227800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3101,7 +3100,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3109,7 +3108,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3127,7 +3126,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3135,7 +3134,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3161,7 +3160,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3169,7 +3168,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3187,7 +3186,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3195,7 +3194,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3221,7 +3220,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3229,7 +3228,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3255,7 +3254,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3263,7 +3262,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3281,7 +3280,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2550, 2600, 2600, 2650, 2700, 
+                    2550, 2600, 2600, 2650, 2700,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3289,7 +3288,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    73700, 74400, 75200, 75900, 
+                    73700, 74400, 75200, 75900,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3315,7 +3314,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3323,7 +3322,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3349,7 +3348,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3357,7 +3356,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3383,7 +3382,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    15300, 15500, 15700, 15900, 16100, 
+                    15300, 15500, 15700, 15900, 16100,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3391,7 +3390,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    885000, 893700, 902400, 911400, 
+                    885000, 893700, 902400, 911400,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3409,7 +3408,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3417,7 +3416,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3435,7 +3434,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3443,7 +3442,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3461,7 +3460,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3469,7 +3468,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3487,7 +3486,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3495,7 +3494,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3513,7 +3512,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3521,7 +3520,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3539,7 +3538,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3547,7 +3546,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3565,7 +3564,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3573,7 +3572,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3591,7 +3590,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3599,7 +3598,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3617,7 +3616,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3625,7 +3624,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3643,7 +3642,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    19850, 20100, 20400, 20650, 20900, 11900, 7950, 
+                    19850, 20100, 20400, 20650, 20900, 11900, 7950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3651,7 +3650,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    867900, 876300, 885000, 
+                    867900, 876300, 885000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -3683,7 +3682,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3691,7 +3690,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3709,7 +3708,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3717,7 +3716,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3735,7 +3734,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3743,7 +3742,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3769,7 +3768,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3777,7 +3776,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3803,7 +3802,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3811,7 +3810,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3837,7 +3836,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3845,7 +3844,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3863,7 +3862,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3871,7 +3870,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3889,7 +3888,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3897,7 +3896,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3923,7 +3922,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5100, 5150, 5250, 5300, 5350, 
+                    5100, 5150, 5250, 5300, 5350,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3931,7 +3930,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    147500, 148900, 150400, 151900, 
+                    147500, 148900, 150400, 151900,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3957,7 +3956,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -3965,7 +3964,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -3983,7 +3982,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7450, 7550, 7650, 7750, 7850, 4450, 3000, 
+                    7450, 7550, 7650, 7750, 7850, 4450, 3000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -3991,7 +3990,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    216900, 219000, 221200, 
+                    216900, 219000, 221200,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4009,7 +4008,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4017,7 +4016,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4043,7 +4042,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4051,7 +4050,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4069,7 +4068,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4077,7 +4076,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4095,7 +4094,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4103,7 +4102,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4129,7 +4128,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4137,7 +4136,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4155,7 +4154,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4163,7 +4162,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4189,7 +4188,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4197,7 +4196,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4223,7 +4222,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4231,7 +4230,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4257,7 +4256,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4265,7 +4264,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4291,7 +4290,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -4299,7 +4298,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -4317,7 +4316,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4325,7 +4324,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4343,7 +4342,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4351,7 +4350,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4369,7 +4368,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4377,7 +4376,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4395,7 +4394,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4403,7 +4402,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4421,7 +4420,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4429,7 +4428,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4455,7 +4454,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4463,7 +4462,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4489,7 +4488,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4497,7 +4496,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4515,7 +4514,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4523,7 +4522,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4549,7 +4548,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 950, 725, 480, 240, 120, 
+                    1200, 1200, 950, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 76,
@@ -4571,7 +4570,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 950, 725, 480, 240, 120, 
+                    1200, 1200, 950, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 76,
@@ -4593,7 +4592,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4750, 3800, 2850, 1900, 950, 480, 
+                    4750, 4750, 3800, 2850, 1900, 950, 480,
                 },
                 minLevel = 70,
                 maxLevel = 76,
@@ -4615,7 +4614,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 950, 725, 480, 240, 120, 
+                    1200, 1200, 950, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 76,
@@ -4645,7 +4644,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4653,7 +4652,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4671,7 +4670,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7150, 7250, 7350, 7450, 7550, 7650, 4350, 2900, 1450, 725, 
+                    7150, 7250, 7350, 7450, 7550, 7650, 4350, 2900, 1450, 725,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4679,7 +4678,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    210675, 212700, 214800, 216900, 
+                    210675, 212700, 214800, 216900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4705,7 +4704,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7150, 7250, 7350, 7450, 7550, 7650, 4350, 2900, 1450, 725, 
+                    7150, 7250, 7350, 7450, 7550, 7650, 4350, 2900, 1450, 725,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4713,7 +4712,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    210675, 212700, 214800, 216900, 
+                    210675, 212700, 214800, 216900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4731,7 +4730,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4739,7 +4738,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4765,7 +4764,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4773,7 +4772,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4791,7 +4790,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4799,7 +4798,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4817,7 +4816,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4825,7 +4824,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4843,7 +4842,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -4851,7 +4850,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -4869,7 +4868,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4877,7 +4876,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4895,7 +4894,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4903,7 +4902,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4921,7 +4920,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4929,7 +4928,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4947,7 +4946,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4955,7 +4954,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4973,7 +4972,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -4981,7 +4980,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -4999,7 +4998,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -5007,7 +5006,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -5025,7 +5024,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -5033,7 +5032,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -5051,7 +5050,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -5059,7 +5058,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -5077,7 +5076,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -5085,7 +5084,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -5103,7 +5102,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -5111,7 +5110,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -5129,7 +5128,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -5137,7 +5136,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -5155,7 +5154,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -5163,7 +5162,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -5181,7 +5180,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -5189,7 +5188,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -5207,7 +5206,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5215,7 +5214,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5233,7 +5232,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    14900, 15100, 15300, 15500, 15700, 8950, 5950, 
+                    14900, 15100, 15300, 15500, 15700, 8950, 5950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5241,7 +5240,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    867900, 876300, 885000, 
+                    867900, 876300, 885000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5259,7 +5258,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5267,7 +5266,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5285,7 +5284,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2500, 2500, 2550, 2600, 2600, 1500, 1000, 
+                    2500, 2500, 2550, 2600, 2600, 1500, 1000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5293,7 +5292,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    72300, 73000, 73700, 
+                    72300, 73000, 73700,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5311,7 +5310,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5319,7 +5318,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5337,7 +5336,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5345,7 +5344,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5363,7 +5362,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5371,7 +5370,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5389,7 +5388,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5397,7 +5396,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5411,7 +5410,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5419,7 +5418,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5433,7 +5432,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5441,7 +5440,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5455,7 +5454,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5463,7 +5462,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5481,7 +5480,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -5489,7 +5488,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -5507,7 +5506,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -5515,7 +5514,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -5533,7 +5532,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5541,7 +5540,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5567,7 +5566,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -5575,7 +5574,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -5593,7 +5592,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -5601,7 +5600,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -5619,7 +5618,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -5627,7 +5626,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -5645,7 +5644,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -5653,7 +5652,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5671,7 +5670,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -5679,7 +5678,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5705,7 +5704,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -5713,7 +5712,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5739,7 +5738,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -5747,7 +5746,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5765,7 +5764,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5773,7 +5772,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5791,7 +5790,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5100, 5150, 5250, 5300, 5350, 
+                    5100, 5150, 5250, 5300, 5350,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -5799,7 +5798,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    147500, 148900, 150400, 151900, 
+                    147500, 148900, 150400, 151900,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5895,7 +5894,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -5903,7 +5902,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5921,7 +5920,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -5929,7 +5928,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5955,7 +5954,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2550, 2600, 2600, 2650, 2700, 
+                    2550, 2600, 2600, 2650, 2700,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -5963,7 +5962,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    73700, 74400, 75200, 75900, 
+                    73700, 74400, 75200, 75900,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -5999,7 +5998,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -6007,7 +6006,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -6025,7 +6024,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -6033,7 +6032,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -6051,7 +6050,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -6059,7 +6058,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -6077,7 +6076,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -6085,7 +6084,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -6229,7 +6228,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -6237,7 +6236,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -6255,7 +6254,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -6263,7 +6262,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -6289,7 +6288,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -6297,7 +6296,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -6371,7 +6370,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -6379,7 +6378,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6401,7 +6400,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6423,7 +6422,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -6431,7 +6430,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6453,7 +6452,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6471,7 +6470,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -6479,7 +6478,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6505,7 +6504,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -6513,7 +6512,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6539,7 +6538,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -6547,7 +6546,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6573,7 +6572,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -6581,7 +6580,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6611,7 +6610,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6665,7 +6664,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7950, 8050, 
+                    7950, 8050,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -6673,7 +6672,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    227800, 230100, 232300, 
+                    227800, 230100, 232300,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -6747,7 +6746,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -6755,7 +6754,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -6773,7 +6772,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -6781,7 +6780,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -6813,7 +6812,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -6821,7 +6820,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -6839,7 +6838,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -6847,7 +6846,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -6865,7 +6864,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -6873,7 +6872,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -6891,7 +6890,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -6899,7 +6898,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -6953,7 +6952,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -6961,7 +6960,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -6979,7 +6978,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -6987,7 +6986,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7005,7 +7004,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5100, 5150, 5250, 5300, 5350, 
+                    5100, 5150, 5250, 5300, 5350,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -7013,7 +7012,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    147500, 148900, 150400, 151900, 
+                    147500, 148900, 150400, 151900,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7087,7 +7086,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -7095,7 +7094,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -7113,7 +7112,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2650, 2700, 
+                    2650, 2700,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -7121,7 +7120,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    75900, 76700, 77400, 
+                    75900, 76700, 77400,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -7139,7 +7138,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -7147,7 +7146,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -7165,7 +7164,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7173,7 +7172,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7191,7 +7190,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2500, 2500, 2550, 2600, 2600, 1500, 1000, 
+                    2500, 2500, 2550, 2600, 2600, 1500, 1000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7199,7 +7198,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    72300, 73000, 73700, 
+                    72300, 73000, 73700,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7217,7 +7216,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -7225,7 +7224,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -7243,7 +7242,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7251,7 +7250,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7265,7 +7264,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7450, 7550, 7650, 7750, 7850, 4450, 3000, 
+                    7450, 7550, 7650, 7750, 7850, 4450, 3000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7273,7 +7272,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    216900, 219000, 221200, 
+                    216900, 219000, 221200,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7291,7 +7290,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -7299,7 +7298,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -7495,7 +7494,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7503,7 +7502,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7521,7 +7520,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7529,7 +7528,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7547,7 +7546,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7555,7 +7554,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7573,7 +7572,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7581,7 +7580,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7599,7 +7598,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7607,7 +7606,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7625,7 +7624,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7633,7 +7632,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7651,7 +7650,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7659,7 +7658,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7677,7 +7676,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7685,7 +7684,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7703,7 +7702,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7711,7 +7710,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7729,7 +7728,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7737,7 +7736,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7755,7 +7754,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -7763,7 +7762,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -7799,7 +7798,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -7807,7 +7806,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7825,7 +7824,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7650, 7750, 7850, 7950, 8050, 
+                    7650, 7750, 7850, 7950, 8050,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -7833,7 +7832,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    221200, 223400, 225600, 227800, 
+                    221200, 223400, 225600, 227800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7851,7 +7850,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -7859,7 +7858,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7877,7 +7876,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -7885,7 +7884,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7903,7 +7902,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -7911,7 +7910,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7929,7 +7928,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7937,7 +7936,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7955,7 +7954,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7963,7 +7962,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -7981,7 +7980,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7650, 7750, 7850, 7950, 8050, 
+                    7650, 7750, 7850, 7950, 8050,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -7989,7 +7988,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    221200, 223400, 225600, 227800, 
+                    221200, 223400, 225600, 227800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -8007,7 +8006,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -8015,7 +8014,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -8033,7 +8032,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -8041,7 +8040,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -8067,7 +8066,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -8075,7 +8074,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -8121,7 +8120,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8129,7 +8128,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8187,7 +8186,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8195,7 +8194,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -8213,7 +8212,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8221,7 +8220,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -8239,7 +8238,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7150, 7250, 7350, 7450, 7550, 7650, 4350, 2900, 1450, 725, 
+                    7150, 7250, 7350, 7450, 7550, 7650, 4350, 2900, 1450, 725,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8247,7 +8246,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    210675, 212700, 214800, 216900, 
+                    210675, 212700, 214800, 216900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -8265,7 +8264,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8273,7 +8272,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -8291,7 +8290,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8299,7 +8298,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -8317,7 +8316,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8325,7 +8324,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -8343,7 +8342,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8351,7 +8350,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -8369,7 +8368,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8377,7 +8376,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -8391,7 +8390,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7450, 7550, 7650, 7750, 7850, 4450, 3000, 
+                    7450, 7550, 7650, 7750, 7850, 4450, 3000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8399,7 +8398,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    216900, 219000, 221200, 
+                    216900, 219000, 221200,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8435,7 +8434,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -8453,7 +8452,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8461,7 +8460,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8479,7 +8478,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -8487,7 +8486,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -8505,7 +8504,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -8513,7 +8512,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -8531,7 +8530,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -8539,7 +8538,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -8557,7 +8556,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8565,7 +8564,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8583,7 +8582,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8591,7 +8590,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8609,7 +8608,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8617,7 +8616,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8635,7 +8634,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8643,7 +8642,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8661,7 +8660,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8669,7 +8668,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8687,7 +8686,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8695,7 +8694,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8821,7 +8820,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8829,7 +8828,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8847,7 +8846,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8855,7 +8854,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8873,7 +8872,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8881,7 +8880,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8899,7 +8898,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8907,7 +8906,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8925,7 +8924,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8933,7 +8932,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8951,7 +8950,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -8959,7 +8958,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -8977,7 +8976,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -8985,7 +8984,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9003,7 +9002,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9011,7 +9010,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9029,7 +9028,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9037,7 +9036,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9055,7 +9054,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9063,7 +9062,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9081,7 +9080,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9089,7 +9088,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9107,7 +9106,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9115,7 +9114,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9133,7 +9132,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9141,7 +9140,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9159,7 +9158,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9167,7 +9166,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9185,7 +9184,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9193,7 +9192,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9211,7 +9210,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9219,7 +9218,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9237,7 +9236,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9245,7 +9244,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9263,7 +9262,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2650, 2700, 
+                    2650, 2700,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9271,7 +9270,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    75900, 76700, 77400, 
+                    75900, 76700, 77400,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9297,7 +9296,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9305,7 +9304,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9323,7 +9322,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9331,7 +9330,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9349,7 +9348,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9357,7 +9356,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9375,7 +9374,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9383,7 +9382,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9401,7 +9400,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9409,7 +9408,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9427,7 +9426,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9435,7 +9434,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9453,7 +9452,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -9461,7 +9460,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -9479,7 +9478,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -9487,7 +9486,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -9505,7 +9504,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -9513,7 +9512,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -9587,7 +9586,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -9595,7 +9594,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -9613,7 +9612,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9621,7 +9620,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9639,7 +9638,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9647,7 +9646,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9665,7 +9664,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9673,7 +9672,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9691,7 +9690,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2650, 2700, 
+                    2650, 2700,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9699,7 +9698,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    75900, 76700, 77400, 
+                    75900, 76700, 77400,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9721,7 +9720,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9739,7 +9738,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -9747,7 +9746,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -9765,7 +9764,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -9773,7 +9772,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9791,7 +9790,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -9799,7 +9798,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9817,7 +9816,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -9825,7 +9824,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9851,7 +9850,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9859,7 +9858,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9877,7 +9876,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -9885,7 +9884,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9903,7 +9902,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -9911,7 +9910,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9929,7 +9928,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -9937,7 +9936,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9963,7 +9962,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -9971,7 +9970,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -9997,7 +9996,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -10005,7 +10004,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -10023,7 +10022,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20400, 20650, 20900, 21200, 21450, 
+                    20400, 20650, 20900, 21200, 21450,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -10031,7 +10030,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    1180000, 1191600, 1203200, 1215200, 
+                    1180000, 1191600, 1203200, 1215200,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -10053,7 +10052,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10067,7 +10066,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    19050, 19300, 19550, 19850, 20100, 20400, 11600, 7700, 3850, 1950, 
+                    19050, 19300, 19550, 19850, 20100, 20400, 11600, 7700, 3850, 1950,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10075,7 +10074,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    1123600, 1134800, 1146000, 1157200, 
+                    1123600, 1134800, 1146000, 1157200,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10093,7 +10092,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -10101,7 +10100,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -10119,7 +10118,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -10127,7 +10126,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -10145,7 +10144,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -10153,7 +10152,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -10171,7 +10170,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -10179,7 +10178,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -10205,7 +10204,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -10213,7 +10212,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -10231,7 +10230,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10239,7 +10238,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10257,7 +10256,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10265,7 +10264,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10283,7 +10282,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10291,7 +10290,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10309,7 +10308,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10317,7 +10316,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10343,7 +10342,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10351,7 +10350,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10369,7 +10368,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10377,7 +10376,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10395,7 +10394,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10403,7 +10402,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10429,7 +10428,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10437,7 +10436,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10463,7 +10462,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10471,7 +10470,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10489,7 +10488,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10497,7 +10496,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10515,7 +10514,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10523,7 +10522,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10541,7 +10540,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10549,7 +10548,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10567,7 +10566,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10575,7 +10574,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10593,7 +10592,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10601,7 +10600,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10623,7 +10622,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10631,7 +10630,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10649,7 +10648,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10657,7 +10656,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10675,7 +10674,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10683,7 +10682,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10701,7 +10700,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10709,7 +10708,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10727,7 +10726,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10735,7 +10734,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10753,7 +10752,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -10761,7 +10760,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -10779,7 +10778,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10787,7 +10786,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10813,7 +10812,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10821,7 +10820,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10839,7 +10838,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -10847,7 +10846,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -10865,7 +10864,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10873,7 +10872,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10891,7 +10890,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10899,7 +10898,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10917,7 +10916,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10925,7 +10924,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10943,7 +10942,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -10951,7 +10950,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -10981,7 +10980,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -10989,7 +10988,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -11015,7 +11014,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11023,7 +11022,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11041,7 +11040,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -11049,7 +11048,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -11077,7 +11076,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11085,7 +11084,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -11103,7 +11102,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11111,7 +11110,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11129,7 +11128,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -11137,7 +11136,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -11155,7 +11154,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -11163,7 +11162,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -11181,7 +11180,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -11189,7 +11188,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -11249,7 +11248,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11257,7 +11256,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11275,7 +11274,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11283,7 +11282,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11301,7 +11300,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11309,7 +11308,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11327,7 +11326,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11335,7 +11334,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11353,7 +11352,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11361,7 +11360,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11379,7 +11378,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -11387,7 +11386,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -11405,7 +11404,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -11413,7 +11412,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -11431,7 +11430,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -11439,7 +11438,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -11457,7 +11456,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -11465,7 +11464,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -11483,7 +11482,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -11491,7 +11490,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -11509,7 +11508,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11517,7 +11516,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -11539,7 +11538,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 5150, 5250, 5300, 5350, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 5150, 5250, 5300, 5350,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11547,7 +11546,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 146000, 147500, 148900, 150400, 151900, 153400, 154900, 
+                    140450, 141800, 143200, 144600, 146000, 147500, 148900, 150400, 151900, 153400, 154900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11565,7 +11564,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -11573,7 +11572,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11591,7 +11590,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11599,7 +11598,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800, 
+                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11617,7 +11616,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -11625,7 +11624,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11643,7 +11642,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11651,7 +11650,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800, 
+                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11669,7 +11668,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -11677,7 +11676,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11695,7 +11694,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11703,7 +11702,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800, 
+                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11721,7 +11720,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11729,7 +11728,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800, 
+                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11747,7 +11746,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 5150, 5250, 5300, 5350, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 5150, 5250, 5300, 5350,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11755,7 +11754,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 146000, 147500, 148900, 150400, 151900, 153400, 154900, 
+                    140450, 141800, 143200, 144600, 146000, 147500, 148900, 150400, 151900, 153400, 154900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11773,7 +11772,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 12900, 13100, 13250, 13400, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11781,7 +11780,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 584200, 590000, 595800, 601600, 607600, 613600, 619600, 
+                    561800, 567400, 573000, 578600, 584200, 590000, 595800, 601600, 607600, 613600, 619600,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -11811,7 +11810,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11819,7 +11818,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11837,7 +11836,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11845,7 +11844,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11863,7 +11862,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11871,7 +11870,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11889,7 +11888,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11897,7 +11896,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11915,7 +11914,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7650, 7750, 7850, 7950, 8050, 
+                    7650, 7750, 7850, 7950, 8050,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -11923,7 +11922,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    221200, 223400, 225600, 227800, 
+                    221200, 223400, 225600, 227800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -11949,7 +11948,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11957,7 +11956,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -11979,7 +11978,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -11987,7 +11986,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -12005,7 +12004,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12013,7 +12012,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12045,7 +12044,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12053,7 +12052,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12079,7 +12078,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12087,7 +12086,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12105,7 +12104,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12113,7 +12112,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12131,7 +12130,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12139,7 +12138,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12157,7 +12156,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7450, 7550, 7650, 7750, 7850, 4450, 3000, 
+                    7450, 7550, 7650, 7750, 7850, 4450, 3000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12165,7 +12164,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    216900, 219000, 221200, 
+                    216900, 219000, 221200,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12183,7 +12182,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12191,7 +12190,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12209,7 +12208,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12217,7 +12216,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12235,7 +12234,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12243,7 +12242,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12261,7 +12260,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2500, 2500, 2550, 2600, 2600, 1500, 1000, 
+                    2500, 2500, 2550, 2600, 2600, 1500, 1000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12269,7 +12268,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    72300, 73000, 73700, 
+                    72300, 73000, 73700,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12295,7 +12294,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2500, 2500, 2550, 2600, 2600, 1500, 1000, 
+                    2500, 2500, 2550, 2600, 2600, 1500, 1000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12303,7 +12302,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    72300, 73000, 73700, 
+                    72300, 73000, 73700,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12321,7 +12320,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -12329,7 +12328,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -12351,7 +12350,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9500, 7600, 5700, 3800, 1900, 950, 
+                    9500, 9500, 7600, 5700, 3800, 1900, 950,
                 },
                 minLevel = 70,
                 maxLevel = 76,
@@ -12373,7 +12372,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12381,7 +12380,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12399,7 +12398,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12407,7 +12406,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12433,7 +12432,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12441,7 +12440,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12467,7 +12466,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12475,7 +12474,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12501,7 +12500,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12509,7 +12508,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12527,7 +12526,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12535,7 +12534,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12553,7 +12552,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12561,7 +12560,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12579,7 +12578,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12587,7 +12586,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12613,7 +12612,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12621,7 +12620,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12639,7 +12638,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12647,7 +12646,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -12679,7 +12678,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12687,7 +12686,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12715,7 +12714,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12723,7 +12722,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12741,7 +12740,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12749,7 +12748,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12771,7 +12770,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12789,7 +12788,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12797,7 +12796,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12815,7 +12814,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12823,7 +12822,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12841,7 +12840,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12849,7 +12848,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12867,7 +12866,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12875,7 +12874,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12893,7 +12892,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12901,7 +12900,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12919,7 +12918,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12927,7 +12926,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12945,7 +12944,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -12953,7 +12952,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -12981,7 +12980,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -12989,7 +12988,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13015,7 +13014,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13023,7 +13022,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13049,7 +13048,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13057,7 +13056,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13087,7 +13086,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13095,7 +13094,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13139,7 +13138,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13147,7 +13146,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13215,7 +13214,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13223,7 +13222,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13241,7 +13240,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2500, 2500, 2550, 2600, 2600, 1500, 1000, 
+                    2500, 2500, 2550, 2600, 2600, 1500, 1000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13249,7 +13248,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    72300, 73000, 73700, 
+                    72300, 73000, 73700,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13263,7 +13262,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13592,7 +13591,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13630,7 +13629,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13638,7 +13637,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800, 
+                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -13656,7 +13655,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13664,7 +13663,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800, 
+                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -13682,7 +13681,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13690,7 +13689,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800, 
+                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -13708,7 +13707,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13716,7 +13715,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800, 
+                    280900, 283700, 286500, 289300, 292100, 295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -13730,7 +13729,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20400, 20650, 20900, 21200, 21450, 
+                    20400, 20650, 20900, 21200, 21450,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -13738,7 +13737,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    1180000, 1191600, 1203200, 1215200, 1227200, 
+                    1180000, 1191600, 1203200, 1215200, 1227200,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -13756,7 +13755,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13764,7 +13763,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13778,7 +13777,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13792,7 +13791,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13806,7 +13805,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13828,7 +13827,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13850,7 +13849,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13858,7 +13857,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13880,7 +13879,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -13888,7 +13887,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -13906,7 +13905,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7950, 8050, 
+                    7950, 8050,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -13914,7 +13913,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    227800, 230100, 232300, 
+                    227800, 230100, 232300,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -13932,7 +13931,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -13940,7 +13939,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -13958,7 +13957,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -13966,7 +13965,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -13980,7 +13979,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -13988,7 +13987,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14006,7 +14005,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -14014,7 +14013,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -14042,7 +14041,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14060,7 +14059,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -14068,7 +14067,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14086,7 +14085,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -14094,7 +14093,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14112,7 +14111,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14130,7 +14129,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -14138,7 +14137,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14160,7 +14159,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14178,7 +14177,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -14186,7 +14185,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -14204,7 +14203,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -14212,7 +14211,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -14248,7 +14247,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2500, 2500, 2550, 2600, 2600, 1500, 1000, 
+                    2500, 2500, 2550, 2600, 2600, 1500, 1000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -14256,7 +14255,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    72300, 73000, 73700, 
+                    72300, 73000, 73700,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -14270,7 +14269,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14288,7 +14287,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -14296,7 +14295,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -14314,7 +14313,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -14322,7 +14321,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -14409,7 +14408,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -14417,7 +14416,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -14431,7 +14430,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -14439,7 +14438,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -14453,7 +14452,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14467,7 +14466,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14481,7 +14480,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14495,7 +14494,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14509,7 +14508,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14523,7 +14522,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14537,7 +14536,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14551,7 +14550,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14565,7 +14564,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14579,7 +14578,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14597,7 +14596,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14633,7 +14632,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14743,7 +14742,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -14751,7 +14750,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14791,7 +14790,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 950, 725, 480, 240, 120, 
+                    1200, 1200, 950, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 76,
@@ -14841,7 +14840,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -14849,7 +14848,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14867,7 +14866,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -14875,7 +14874,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14893,7 +14892,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -14901,7 +14900,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -14943,7 +14942,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14951,7 +14950,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -14979,7 +14978,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    19050, 19300, 19550, 19850, 20100, 20400, 20650, 20900, 21200, 21450, 
+                    19050, 19300, 19550, 19850, 20100, 20400, 20650, 20900, 21200, 21450,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -14987,7 +14986,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    1123600, 1134800, 1146000, 1157200, 1168400, 1180000, 1191600, 1203200, 1215200, 1227200, 
+                    1123600, 1134800, 1146000, 1157200, 1168400, 1180000, 1191600, 1203200, 1215200, 1227200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15019,7 +15018,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1250, 1250, 1300, 1300, 1300, 750, 500, 
+                    1250, 1250, 1300, 1300, 1300, 750, 500,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -15027,7 +15026,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28900, 29200, 29500, 
+                    28900, 29200, 29500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -15041,7 +15040,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15055,7 +15054,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15069,7 +15068,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15087,7 +15086,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15095,7 +15094,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 306800, 309800, 
+                    295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 75,
                 maxLevel = 80,
@@ -15113,7 +15112,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15121,7 +15120,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 30600, 30900, 
+                    29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 75,
                 maxLevel = 80,
@@ -15139,7 +15138,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15147,7 +15146,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 306800, 309800, 
+                    295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 75,
                 maxLevel = 80,
@@ -15165,7 +15164,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15173,7 +15172,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 306800, 309800, 
+                    295000, 297900, 300800, 303800, 306800, 309800,
                 },
                 minLevel = 75,
                 maxLevel = 80,
@@ -15191,7 +15190,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15199,7 +15198,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 613600, 619600, 
+                    590000, 595800, 601600, 607600, 613600, 619600,
                 },
                 minLevel = 75,
                 maxLevel = 80,
@@ -15215,7 +15214,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15233,7 +15232,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20400, 20650, 20900, 21200, 21450, 
+                    20400, 20650, 20900, 21200, 21450,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15241,7 +15240,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    17700000, 17874000, 18048000, 18228000, 18408000, 18588000, 
+                    17700000, 17874000, 18048000, 18228000, 18408000, 18588000,
                 },
                 minLevel = 75,
                 maxLevel = 80,
@@ -15259,7 +15258,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -15267,7 +15266,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -15293,7 +15292,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -15301,7 +15300,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -15341,7 +15340,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -15349,7 +15348,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -15363,7 +15362,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15377,7 +15376,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15399,7 +15398,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15407,7 +15406,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15425,7 +15424,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15433,7 +15432,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15451,7 +15450,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15459,7 +15458,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15477,7 +15476,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7650, 7750, 7850, 7950, 8050, 
+                    7650, 7750, 7850, 7950, 8050,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15485,7 +15484,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    221200, 223400, 225600, 227800, 
+                    221200, 223400, 225600, 227800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15503,7 +15502,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15511,7 +15510,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15529,7 +15528,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15537,7 +15536,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15555,7 +15554,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15563,7 +15562,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15581,7 +15580,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15589,7 +15588,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15607,7 +15606,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15615,7 +15614,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15633,7 +15632,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -15641,7 +15640,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -15663,7 +15662,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10200, 8150, 6100, 4100, 
+                    9900, 10050, 10200, 10200, 8150, 6100, 4100,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -15671,7 +15670,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -15689,7 +15688,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15721,7 +15720,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15739,7 +15738,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15753,7 +15752,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15767,7 +15766,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15813,7 +15812,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15827,7 +15826,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15841,7 +15840,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15855,7 +15854,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15869,7 +15868,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15883,7 +15882,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15897,7 +15896,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15911,7 +15910,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15925,7 +15924,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -15963,7 +15962,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -15971,7 +15970,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -15989,7 +15988,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -15997,7 +15996,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -16015,7 +16014,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -16023,7 +16022,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -16105,7 +16104,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16113,7 +16112,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -16131,7 +16130,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16147,7 +16146,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16161,7 +16160,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16179,7 +16178,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16187,7 +16186,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -16205,7 +16204,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16213,7 +16212,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -16231,7 +16230,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16239,7 +16238,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -16265,7 +16264,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -16273,7 +16272,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -16291,7 +16290,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -16299,7 +16298,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -16325,7 +16324,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7650, 7750, 7850, 7950, 8050, 
+                    7650, 7750, 7850, 7950, 8050,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -16333,7 +16332,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    221200, 223400, 225600, 227800, 
+                    221200, 223400, 225600, 227800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -16351,7 +16350,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -16359,7 +16358,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -16423,7 +16422,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16437,7 +16436,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16451,7 +16450,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16465,7 +16464,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16483,7 +16482,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    19050, 19300, 19550, 19850, 20100, 20400, 20650, 20900, 21200, 21450, 
+                    19050, 19300, 19550, 19850, 20100, 20400, 20650, 20900, 21200, 21450,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16491,7 +16490,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    1123600, 1134800, 1146000, 1157200, 1168400, 1180000, 1191600, 1203200, 1215200, 1227200, 
+                    1123600, 1134800, 1146000, 1157200, 1168400, 1180000, 1191600, 1203200, 1215200, 1227200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16511,7 +16510,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -16519,7 +16518,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -16561,7 +16560,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2400, 2400, 2450, 2500, 2500, 2550, 1450, 975, 480, 240, 
+                    2400, 2400, 2450, 2500, 2500, 2550, 1450, 975, 480, 240,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16569,7 +16568,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    70225, 70900, 71600, 72300, 
+                    70225, 70900, 71600, 72300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -16587,7 +16586,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16595,7 +16594,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -16613,7 +16612,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16621,7 +16620,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -16872,7 +16871,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100, 
+                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16880,7 +16879,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 584200, 590000, 595800, 601600, 607600, 613600, 619600, 
+                    561800, 567400, 573000, 578600, 584200, 590000, 595800, 601600, 607600, 613600, 619600,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -16898,7 +16897,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -16906,7 +16905,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -16924,7 +16923,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -16932,7 +16931,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -16950,7 +16949,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -16958,7 +16957,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -16976,7 +16975,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -16984,7 +16983,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -17013,7 +17012,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -17021,7 +17020,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -17039,7 +17038,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -17047,7 +17046,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -17065,7 +17064,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -17073,7 +17072,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -17091,7 +17090,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -17099,7 +17098,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -17117,7 +17116,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -17125,7 +17124,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -17147,7 +17146,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17155,7 +17154,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17173,7 +17172,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17181,7 +17180,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17207,7 +17206,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480, 
+                    4750, 4850, 4900, 4950, 5050, 5100, 2900, 1950, 975, 480,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17215,7 +17214,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    140450, 141800, 143200, 144600, 
+                    140450, 141800, 143200, 144600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17233,7 +17232,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17241,7 +17240,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17259,7 +17258,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17267,7 +17266,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17293,7 +17292,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17301,7 +17300,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17327,7 +17326,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17335,7 +17334,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17381,7 +17380,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -17389,7 +17388,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -17407,7 +17406,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12750, 12900, 13100, 13250, 13400, 
+                    12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -17415,7 +17414,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    590000, 595800, 601600, 607600, 
+                    590000, 595800, 601600, 607600,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -17433,7 +17432,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7650, 7750, 7850, 7950, 8050, 
+                    7650, 7750, 7850, 7950, 8050,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -17441,7 +17440,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    221200, 223400, 225600, 227800, 
+                    221200, 223400, 225600, 227800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -17459,7 +17458,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -17467,7 +17466,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -17485,7 +17484,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -17493,7 +17492,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -17511,7 +17510,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -17519,7 +17518,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -17541,7 +17540,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7650, 7750, 7850, 7950, 8050, 
+                    7650, 7750, 7850, 7950, 8050,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -17549,7 +17548,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    221200, 223400, 225600, 227800, 
+                    221200, 223400, 225600, 227800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -17567,7 +17566,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17575,7 +17574,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17597,7 +17596,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -17605,7 +17604,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -17623,7 +17622,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    2500, 2500, 2550, 2600, 2600, 1500, 1000, 
+                    2500, 2500, 2550, 2600, 2600, 1500, 1000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -17631,7 +17630,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    72300, 73000, 73700, 
+                    72300, 73000, 73700,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -17653,7 +17652,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -17661,7 +17660,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -17687,7 +17686,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -17695,7 +17694,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -17747,7 +17746,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    13250, 13400, 
+                    13250, 13400,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -17755,7 +17754,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    607600, 613600, 619600, 
+                    607600, 613600, 619600,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -17781,7 +17780,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17789,7 +17788,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17807,7 +17806,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17815,7 +17814,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17833,7 +17832,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 725, 480, 240, 120,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17841,7 +17840,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 
+                    28090, 28300, 28600, 28900,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17859,7 +17858,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975, 
+                    9500, 9650, 9800, 9900, 10050, 10200, 5800, 3850, 1950, 975,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17867,7 +17866,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    280900, 283700, 286500, 289300, 
+                    280900, 283700, 286500, 289300,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17885,7 +17884,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -17893,7 +17892,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -17953,7 +17952,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -17961,7 +17960,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -17997,7 +17996,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    19850, 20100, 20400, 20650, 20900, 21200, 21450, 
+                    19850, 20100, 20400, 20650, 20900, 21200, 21450,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -18005,7 +18004,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    1157200, 1168400, 1180000, 1191600, 1203200, 1215200, 1227200, 1239200, 
+                    1157200, 1168400, 1180000, 1191600, 1203200, 1215200, 1227200, 1239200,
                 },
                 minLevel = 73,
                 maxLevel = 80,
@@ -18493,7 +18492,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -18501,7 +18500,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -18519,7 +18518,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -18527,7 +18526,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -18559,7 +18558,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -18567,7 +18566,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -18585,7 +18584,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    12400, 12550, 12750, 12900, 13100, 7450, 4950, 
+                    12400, 12550, 12750, 12900, 13100, 7450, 4950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -18593,7 +18592,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    578600, 584200, 590000, 
+                    578600, 584200, 590000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -18611,7 +18610,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -18619,7 +18618,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -18637,7 +18636,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -18645,7 +18644,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -18677,7 +18676,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    4950, 5050, 5100, 5150, 5250, 3000, 2000, 
+                    4950, 5050, 5100, 5150, 5250, 3000, 2000,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -18685,7 +18684,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    144600, 146000, 147500, 
+                    144600, 146000, 147500,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -18871,7 +18870,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 12900, 13100, 13250, 13400, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 12900, 13100, 13250, 13400,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -18879,7 +18878,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 584200, 590000, 595800, 601600, 607600, 613600, 619600, 
+                    561800, 567400, 573000, 578600, 584200, 590000, 595800, 601600, 607600, 613600, 619600,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -18897,7 +18896,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -18905,7 +18904,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -19127,7 +19126,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -19135,7 +19134,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -19191,7 +19190,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -19199,7 +19198,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -19217,7 +19216,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10200, 10350, 10450, 10600, 10750, 
+                    10200, 10350, 10450, 10600, 10750,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -19225,7 +19224,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    295000, 297900, 300800, 303800, 
+                    295000, 297900, 300800, 303800,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -19257,7 +19256,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -19289,7 +19288,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -19325,7 +19324,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -19347,7 +19346,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    30300, 30600, 30900, 
+                    30300, 30600, 30900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -19365,7 +19364,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -19373,7 +19372,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -19391,7 +19390,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    9900, 10050, 10200, 10350, 10450, 5950, 3950, 
+                    9900, 10050, 10200, 10350, 10450, 5950, 3950,
                 },
                 minLevel = 73,
                 maxLevel = 79,
@@ -19399,7 +19398,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    289300, 292100, 295000, 
+                    289300, 292100, 295000,
                 },
                 minLevel = 73,
                 maxLevel = 75,
@@ -19427,7 +19426,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -19435,7 +19434,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -19453,7 +19452,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -19461,7 +19460,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -19479,7 +19478,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -19487,7 +19486,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -19505,7 +19504,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -19513,7 +19512,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -19531,7 +19530,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200, 
+                    11900, 12050, 12250, 12400, 12550, 12750, 7250, 4850, 2400, 1200,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -19539,7 +19538,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    561800, 567400, 573000, 578600, 
+                    561800, 567400, 573000, 578600,
                 },
                 minLevel = 70,
                 maxLevel = 73,
@@ -19983,7 +19982,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -19991,7 +19990,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20019,7 +20018,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -20027,7 +20026,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20041,7 +20040,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -20049,7 +20048,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20063,7 +20062,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -20071,7 +20070,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20085,7 +20084,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -20093,7 +20092,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20244,7 +20243,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -20252,7 +20251,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 30600, 30900, 
+                    29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 75,
                 maxLevel = 80,
@@ -20270,7 +20269,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7950, 8050, 
+                    7950, 8050,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -20278,7 +20277,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    227800, 230100, 232300, 
+                    227800, 230100, 232300,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -20312,7 +20311,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    7950, 8050, 
+                    7950, 8050,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -20320,7 +20319,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    227800, 230100, 232300, 
+                    227800, 230100, 232300,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -20338,7 +20337,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -20346,7 +20345,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -20364,7 +20363,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    10600, 10750, 
+                    10600, 10750,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -20372,7 +20371,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    303800, 306800, 309800, 
+                    303800, 306800, 309800,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -20390,7 +20389,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    5300, 5350, 
+                    5300, 5350,
                 },
                 minLevel = 78,
                 maxLevel = 79,
@@ -20398,7 +20397,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    151900, 153400, 154900, 
+                    151900, 153400, 154900,
                 },
                 minLevel = 78,
                 maxLevel = 80,
@@ -20528,7 +20527,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100, 
+                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20536,7 +20535,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    842700, 851100, 859500, 867900, 876300, 885000, 893700, 902400, 911400, 920400, 929400, 
+                    842700, 851100, 859500, 867900, 876300, 885000, 893700, 902400, 911400, 920400, 929400,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20550,7 +20549,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350, 
+                    1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1350,
                 },
                 minLevel = 70,
                 maxLevel = 78,
@@ -20558,7 +20557,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900, 
+                    28090, 28300, 28600, 28900, 29200, 29500, 29700, 30000, 30300, 30600, 30900,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20576,7 +20575,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100, 
+                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20584,7 +20583,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    842700, 851100, 859500, 867900, 876300, 885000, 893700, 902400, 911400, 920400, 929400, 
+                    842700, 851100, 859500, 867900, 876300, 885000, 893700, 902400, 911400, 920400, 929400,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20602,7 +20601,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100, 
+                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20610,7 +20609,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    842700, 851100, 859500, 867900, 876300, 885000, 893700, 902400, 911400, 920400, 929400, 
+                    842700, 851100, 859500, 867900, 876300, 885000, 893700, 902400, 911400, 920400, 929400,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20685,7 +20684,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100, 
+                    14300, 14500, 14700, 14900, 15100, 15300, 15500, 15700, 15900, 16100,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20693,7 +20692,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    842700, 851100, 859500, 867900, 876300, 885000, 893700, 902400, 911400, 920400, 929400, 
+                    842700, 851100, 859500, 867900, 876300, 885000, 893700, 902400, 911400, 920400, 929400,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20711,7 +20710,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350, 
+                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20719,7 +20718,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600, 
+                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20737,7 +20736,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350, 
+                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20745,7 +20744,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600, 
+                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20763,7 +20762,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350, 
+                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20771,7 +20770,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600, 
+                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20789,7 +20788,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350, 
+                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20797,7 +20796,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600, 
+                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -20815,7 +20814,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350, 
+                    57150, 57900, 58650, 59550, 60300, 61200, 61950, 62700, 63600, 64350,
                 },
                 minLevel = 70,
                 maxLevel = 79,
@@ -20823,7 +20822,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600, 
+                    3370800, 3404400, 3438000, 3471600, 3505200, 3540000, 3574800, 3609600, 3645600, 3681600, 3717600,
                 },
                 minLevel = 70,
                 maxLevel = 80,
@@ -21217,7 +21216,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 
+                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -21305,7 +21304,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    1300, 1300, 1300, 1350, 
+                    1300, 1300, 1300, 1350,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -21313,7 +21312,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    29500, 29700, 30000, 30300, 
+                    29500, 29700, 30000, 30300,
                 },
                 minLevel = 75,
                 maxLevel = 78,
@@ -22105,7 +22104,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 
+                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -22123,7 +22122,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 
+                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -22141,7 +22140,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 
+                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -22159,7 +22158,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 
+                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -23447,7 +23446,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25, 
+                    210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -23465,7 +23464,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25, 
+                    210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -23483,7 +23482,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25, 
+                    210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 210, 25,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -23515,7 +23514,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15, 
+                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -23533,7 +23532,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 10, 
+                    70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 10,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24085,7 +24084,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15, 
+                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24103,7 +24102,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15, 
+                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24587,7 +24586,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15, 
+                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24605,7 +24604,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 
+                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24619,7 +24618,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 20, 
+                    180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 20,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24633,7 +24632,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15, 
+                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24651,7 +24650,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15, 
+                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24669,7 +24668,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15, 
+                    140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 15,
                 },
                 minLevel = 10,
                 maxLevel = 50,
@@ -24957,7 +24956,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20400, 20650, 20900, 21200, 21450, 
+                    20400, 20650, 20900, 21200, 21450,
                 },
                 minLevel = 75,
                 maxLevel = 79,
@@ -24965,7 +24964,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "money",
                 amounts = {
-                    17700000, 17874000, 18048000, 18228000, 18408000, 18588000, 
+                    17700000, 17874000, 18048000, 18228000, 18408000, 18588000,
                 },
                 minLevel = 75,
                 maxLevel = 80,
@@ -26273,7 +26272,7 @@ BtWQuestsDatabase:AddQuestsTable({
             {
                 type = "experience",
                 amounts = {
-                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 
+                    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
                 },
                 minLevel = 10,
                 maxLevel = 50,

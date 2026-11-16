@@ -47,7 +47,6 @@ function CanIMogIt:EnsembleItemsKnown(itemLink)
     return knownAppearancesCount, totalAppearancesCount, knownSourcesCount, #setSources
 end
 
-
 function CanIMogIt:CalculateEnsembleText(itemLink)
     if not CanIMogItOptions["showEnsembleItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE

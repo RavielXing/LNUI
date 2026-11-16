@@ -15,7 +15,7 @@ local abs = math.abs
 
 local SNAP_THRESHOLD = 12
 
-do 
+do
     function SharedUtil:GetFrameDistanceFromCursor(frame)
         local frameX, frameY = frame:GetCenter()
         if not frameX or not frameY then return end
@@ -172,7 +172,7 @@ do
     end
 end
 
-do 
+do
     function SharedUtil:CalculateDistance(yds)
         if Config.DBGlobal:GetVariable("PrefMetric") then
             return math.ceil(yds * 0.9144)
@@ -191,7 +191,7 @@ do
     end
 end
 
-do 
+do
     function SharedUtil:GetContextIconScaleOffset()
         return env.Enum.ContextIconScaleOffset[Config.DBGlobal:GetVariable("ContextIconAppearance")]
     end

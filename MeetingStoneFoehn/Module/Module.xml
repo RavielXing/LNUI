@@ -2,6 +2,8 @@
     <Script file="MainPanel.lua"/>
     <Script file="Tooltips.lua"/>
     <Script file="BrowsePanel.lua"/>
+    <!-- 浏览页的申请操作（清空申请、满额替换）：只给BrowsePanel挂方法，加载在BrowsePanel之后 -->
+    <Script file="BrowseApply.lua"/>
     <Script file="BrowseSearchBox.lua"/>
     <Script file="AutoJoin.lua"/>
     <!-- 进组后本机聊天框记一行，跟自动进组相关但不依赖它，单独一个文件 -->
@@ -15,11 +17,15 @@
     <Script file="ApplicantAuto.lua"/>
     <Script file="RecentPanel.lua"/>
     <Script file="OptionPanel.lua"/>
-    <!-- 新UI设置页的渲染：OptionPanel.lua的OnInitialize要调它的方法，排在后面 -->
+    <!-- 设置页的渲染：OptionPanel.lua的OnInitialize要调它的方法，排在后面 -->
     <Script file="OptionPanelNative.lua"/>
     <Script file="DataBroker.lua"/>
     <Script file="BrowseFilter.lua"/>
-    <!-- 从BrowseFilter拆出来的：行右键菜单、粉丝图标。粉丝图标的加载门要排在BrowseFilter的后面 -->
+    <!-- 赛季和职业面板：只定义BrowsePanel的方法，加载门里才调，紧跟着BrowseFilter。SeasonLayout在BrowseSeasonPanel里定，它排第一 -->
+    <Script file="BrowseSeasonPanel.lua"/>
+    <Script file="BrowseSeasonSections.lua"/>
+    <Script file="BrowseGroupFilterRows.lua"/>
+    <!-- 行右键菜单、粉丝图标：粉丝图标的加载门要排在BrowseFilter的后面 -->
     <Script file="BrowseMenu.lua"/>
     <Script file="BrowseFanIcon.lua"/>
     <!-- 任务追踪栏“找组”接到浏览页：要BrowsePanel、MainPanel都建好 -->

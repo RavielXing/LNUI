@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhCN')
 if not L then return end
 
-
 L['ancient_sarco_note'] = '打开 {object:古代石棺} 来召唤数波 {npc:128181}。'
 L['beshol_note'] = '打开 {object:显然很安全的宝箱} 来召唤稀有。'
 L['cottontail_matron_note'] = '研究 {object:骇人的仪式颅骨} 来召唤稀有。'
@@ -53,7 +52,6 @@ L['options_icons_ember_relics'] = '{achievement:13082}'
 
 L['linda_deepwater_note'] = '要获得访问权限，必须完成就在 {location:安利港} 外面 {npc:136458} 的任务线。'
 
-
 L['avenger_note'] = '当 {npc:155254} 在 {location:锈栓镇}，击杀 {npc:151159}（在全地图跑）来出现。'
 L['beastbot_note'] = '在 {npc:150359} 制作一个 {item:168045} 来激活。'
 L['cogstar_note'] = '在任意区域内击 {npc:150667} 直到他传送来加强它们。'
@@ -103,7 +101,6 @@ L['mechagon_snooter_note'] = '{npc:154769}（非常稀有）和 {npc:154767} 共
 L['battlepet_secondary_only_note'] = '只能作为次要宠物找到。'
 L['mechagon_explode_note'] = '{note:当心，它可以 {spell:90096}，这会杀死它，将无法抓住它。}'
 
-
 L['naz_intro_note'] = '完成 {location:纳沙塔尔} 引导任务解锁稀有、宝藏及世界任务！'
 
 L['alga_note'] = '注意：隐形并有四个增援！'
@@ -142,7 +139,7 @@ L['arcane_chest_02'] = '在建筑內部的上层。'
 L['arcane_chest_03'] = '在第二层。'
 L['arcane_chest_04'] = '在瀑布上方的水中。'
 L['arcane_chest_05'] = '在废墟中。'
-L['arcane_chest_06'] = '' 
+L['arcane_chest_06'] = ''
 L['arcane_chest_07'] = '在洞穴的后面。入口位于 {location:赞齐尔海床} 东侧。'
 L['arcane_chest_08'] = '藏在一些海星下面。'
 L['arcane_chest_09'] = '在珠躯爬蟹后面一个洞穴里。'
@@ -223,7 +220,6 @@ L['options_icons_misc_nazj_desc'] = '显示 {location:莫洛戈藏身处} 以及
 L['options_icons_fabious'] = '{npc:65090}'
 L['options_icons_fabious_desc'] = '显示 {item:169201} 坐骑的 {npc:65090} 可能的位置。'
 
-
 L['captain_mukala_note'] = '尝试拾取 {object:诅咒宝箱} 来召唤 {npc:125232}。'
 L['enraged_water_note'] = '检查 {npc:134295} 来召唤 {npc:134294}。'
 L['lucille_note'] = '和 {npc:134297} 交谈来召唤稀有。'
@@ -255,7 +251,6 @@ L['hoppin_sad_53426'] = '一些树根下。'
 
 L['options_icons_hoppin_sad'] = '{achievement:13028}'
 L['options_icons_hoppin_sad_desc'] = '显示 {achievement:13028} 成就中 {npc:143317} 的位置。'
-
 
 L['in_basement'] = '在地下室。'
 L['jakala_note'] = '和 {npc:140925} 交谈。'
@@ -300,7 +295,6 @@ L['options_icons_tidesage_legends'] = '{achievement:13051}'
 L['options_icons_tidesage_legends_desc'] = '显示 {achievement:13051} 成就中古代卷轴的位置。'
 
 L['long_forgotten_rum_note'] = '要进入洞穴，必须完成位于 {location:死亡浅滩} 的 {npc:134710} 的 {quest:50697}。{location:德鲁斯瓦} 的 {npc:137040} 也出售。'
-
 
 L['honey_slitherer_note'] = '和 {npc:137176} 交谈来召唤稀有。'
 L['tempestria_note'] = '检查 {object:可疑的肉堆} 来召唤稀有。'
@@ -348,7 +342,6 @@ L['upright_citizens_node'] = [[
 ]]
 L['options_icons_upright_citizens'] = '{achievement:13285}'
 L['options_icons_upright_citizens_desc'] = '显示 {achievement:13285} 成就中 NPC 的位置。'
-
 
 L['uldum_intro_note'] = '完成 {location:奥丹姆} 引导任务解锁稀有、宝藏及突袭任务！'
 
@@ -412,7 +405,6 @@ L['raiding_fleet'] = '使用任务物品烧掉所有船只。'
 L['slave_camp'] = '打开周围所有奴隶笼子。'
 L['unsealed_tomb'] = '在几波怪中保护 {npc:152439}。'
 
-
 L['vale_intro_note'] = '完成 {location:锦绣谷} 引导任务解锁稀有、宝藏及突袭任务！'
 
 L['big_blossom_mine'] = '在 {location:繁盛矿洞} 里面，入口在东北方向。'
@@ -458,7 +450,6 @@ L['vault_of_souls'] = '打开宝库，摧毁所有雕像。'
 L['void_conduit'] = '点击虚空浮石后去踩眼睛。'
 L['war_banner'] = '燃烧战旗然后杀怪，直到指挥官出现。'
 L['weighted_artifact'] = '拾取 {object:沉得出奇的花瓶} 并迷宫返回到基座。被雕像晕住花瓶会掉。'
-
 
 L['colored_potion'] = '彩色药水'
 L['colored_potion_note'] = [[
@@ -533,7 +524,6 @@ L['options_icons_visions_mail_desc'] = '显示 {item:174653} 坐骑的邮箱位�
 L['options_icons_visions_misc'] = '杂项'
 L['options_icons_visions_misc_desc'] = '显示惊魂幻象内稀有，玩具，药水和虚灵的位置。'
 
-
 L['bloodwing_bonepicker_note'] = '拾取山顶的 {npc:136390} 来召唤秃鹫。'
 L['nezara_note'] = '切断拴在 {npc:128952} 上的绳子释放稀有。'
 L['vathikur_note'] = '击杀 {npc:126894} 召唤稀有。'
@@ -567,7 +557,6 @@ L['options_icons_scavenger_of_the_sands_desc'] = '显示 {achievement:13016} 成
 
 L['elusive_alpaca'] = '将 {item:161128} 喂给 {npc:162681} 以获得坐骑。一个位置存在10分钟，很长时间出现。'
 
-
 L['boulderfist_outpost'] = '进入 {location:石拳岗哨}（一个大洞穴）。入口在东北方。'
 L['burning_goliath_note'] = '击杀后，一个 {npc:141663} 将在 {npc:141668} 附近出现。'
 L['cresting_goliath_note'] = '击杀后，一个 {npc:141658} 将在 {npc:141668} 附近出现。'
@@ -575,7 +564,6 @@ L['rumbling_goliath_note'] = '击杀后，一个 {npc:141659} 将在 {npc:141668
 L['thundering_goliath_note'] = '击杀后，一个 {npc:141648} 将在 {npc:141668} 附近出现。'
 L['echo_of_myzrael_note'] = '一旦四个元素巨怪被击杀后，{npc:141668} 将出现。'
 L['frightened_kodo_note'] = '几分钟后会消失。服务器重启后肯定出现。'
-
 
 L['murderbeak_note'] = '把鱼饵扔进海里，然后击杀数只 {npc:134780} 直到 {npc:134782} 出现。'
 L['vukuba_note'] = '调查 {npc:134049}，然后击杀数波 {npc:134047} 直到 {npc:134048} 出现。'
@@ -619,7 +607,6 @@ L['azuresail_note'] = '与 {npc:135512} 和 {npc:135508} 共享短刷新计时�
 L['thunderfoot_note'] = '与 {npc:135510} 和 {npc:135508} 共享短刷新计时器。\n\n' .. shared_dinos
 L['options_icons_life_finds_a_way'] = '{achievement:13048}'
 L['options_icons_life_finds_a_way_desc'] = '显示 {achievement:13048} 成就中可怕恐龙的位置。'
-
 
 L['goramor_note'] = '从位于 {location:悲伤之地} 附近的小洞穴内的 {npc:126833} 购买一个 {item:163563} 并喂给 {npc:143644}。'
 L['makafon_note'] = '从位于 {location:鳞商驿站} 的 {npc:124034} 购买一个 {item:163564} 并喂给 {npc:130922}。'

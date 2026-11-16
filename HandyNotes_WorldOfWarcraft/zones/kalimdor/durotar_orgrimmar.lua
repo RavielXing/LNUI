@@ -4,11 +4,9 @@ local Safari = ns.node.Safari
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 1, settings = true})
 local orgrimmar = ns.Map({id = 85, settings = true})
 local valleyoftrials = ns.Map({id = 461, settings = true})
-
 
 map.nodes[44201980] = Safari.Adder({
     pois = {
@@ -22,9 +20,9 @@ map.nodes[44201980] = Safari.Adder({
             58407320, 59205000
         })
     }
-}) 
+})
 
-map.nodes[49404000] = Safari.Cockroach({pois = {POI({49404000, 49604020})}}) 
+map.nodes[49404000] = Safari.Cockroach({pois = {POI({49404000, 49604020})}})
 
 map.nodes[48202680] = Safari.CreepyCrawly({
     pois = {
@@ -41,7 +39,7 @@ map.nodes[48202680] = Safari.CreepyCrawly({
             55801760, 55803080, 55803780, 56602160, 58202420
         })
     }
-}) 
+})
 
 orgrimmar.nodes[50607940] = Safari.DungBeetle({
     parent = map.id,
@@ -72,7 +70,7 @@ orgrimmar.nodes[50607940] = Safari.DungBeetle({
             71204740, 71204760, 72404900, 72604980, 73800540, 73800600, 77004880
         })
     }
-}) 
+})
 
 map.nodes[52403440] = Safari.DungBeetle({
     pois = {
@@ -84,7 +82,7 @@ map.nodes[52403440] = Safari.DungBeetle({
             57201400, 57207880, 58004400, 58201600, 58602940, 59002420, 59002500
         })
     }
-}) 
+})
 
 map.nodes[42601740] = Safari.Hare({
     pois = {
@@ -120,7 +118,7 @@ map.nodes[42601740] = Safari.Hare({
             59405100, 60004340, 60404440
         })
     }
-}) 
+})
 
 valleyoftrials.nodes[34006300] = Safari.Hare({
     parent = map.id,
@@ -130,7 +128,7 @@ valleyoftrials.nodes[34006300] = Safari.Hare({
             56606660, 58402940
         })
     }
-}) 
+})
 
 orgrimmar.nodes[39608300] = Safari.RoboChick({
     parent = map.id,
@@ -139,7 +137,7 @@ orgrimmar.nodes[39608300] = Safari.RoboChick({
             38008660, 38208620, 39408240, 39608300, 39808220, 40008060, 40208000
         })
     }
-}) 
+})
 
 orgrimmar.nodes[47807600] = Safari.SpinyLizard({
     parent = map.id,
@@ -161,7 +159,7 @@ orgrimmar.nodes[47807600] = Safari.SpinyLizard({
             69801460, 70005080, 71004780, 71204740, 72204880
         })
     }
-}) 
+})
 
 map.nodes[59002500] = Safari.SpinyLizard({
     pois = {
@@ -172,7 +170,7 @@ map.nodes[59002500] = Safari.SpinyLizard({
             57401420, 57601560, 58602720, 58602940, 59002400, 59002500
         })
     }
-}) 
+})
 
 map.nodes[40804040] = Safari.Toad({
     pois = {
@@ -196,7 +194,7 @@ map.nodes[40804040] = Safari.Toad({
             45603880, 45604580, 45804100, 45804420, 46404220, 47004260
         })
     }
-}) 
+})
 
 orgrimmar.nodes[31606800] = Safari.Toad({
     parent = map.id,
@@ -211,7 +209,7 @@ orgrimmar.nodes[31606800] = Safari.Toad({
             73603700, 74404160, 74804140, 74804160
         })
     }
-}) 
+})
 
 map.nodes[40003700] = Safari.WaterSnake({
     pois = {
@@ -236,7 +234,7 @@ map.nodes[40003700] = Safari.WaterSnake({
             45604580, 45804100, 46004400, 46404220, 47004260
         })
     }
-}) 
+})
 
 orgrimmar.nodes[37407600] = Safari.WaterSnake({
     parent = map.id,
@@ -250,4 +248,4 @@ orgrimmar.nodes[37407600] = Safari.WaterSnake({
             73603720, 74604140, 74804160
         })
     }
-}) 
+})

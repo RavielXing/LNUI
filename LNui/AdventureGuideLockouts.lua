@@ -2,114 +2,114 @@ local ADDON_NAME, AddOn = ...
 
 AddOn.worldBosses = {
     {
-        instanceID = 322,                            -- Pandaria
+        instanceID = 322,
         encounters = {
-            { encounterID = 691, questID = 32099 },  -- Sha of Anger
-            { encounterID = 725, questID = 32098 },  -- Salyis's Warband
-            { encounterID = 814, questID = 32518 },  -- Nalak, The Storm Lord
-            { encounterID = 826, questID = 32519 },  -- Oondasta
-            { encounterID = nil, questID = 33117 },  -- The Four Celestials
-            { encounterID = 861, questID = 33118 }   -- Ordos, Fire-God of the Yaungol
+            { encounterID = 691, questID = 32099 },
+            { encounterID = 725, questID = 32098 },
+            { encounterID = 814, questID = 32518 },
+            { encounterID = 826, questID = 32519 },
+            { encounterID = nil, questID = 33117 },
+            { encounterID = 861, questID = 33118 }
         }
     },
     {
-        instanceID = 557,                            -- Draenor
+        instanceID = 557,
         encounters = {
-            { encounterID = 1291, questID = 37460 }, -- Drov the Ruiner
-            { encounterID = 1211, questID = 37462 }, -- Tarlna the Ageless
-            { encounterID = 1262, questID = 37464 }, -- Rukhmar
-            { encounterID = 1452, questID = 39380 }  -- Supreme Lord Kazzak
+            { encounterID = 1291, questID = 37460 },
+            { encounterID = 1211, questID = 37462 },
+            { encounterID = 1262, questID = 37464 },
+            { encounterID = 1452, questID = 39380 }
         }
     },
     {
-        instanceID = 822,                            -- Broken Isles
+        instanceID = 822,
         encounters = {
-            { encounterID = 1790, questID = 43512 }, -- Ana-Mouz
-            { encounterID = 1956, questID = 47061 }, -- Apocron
-            { encounterID = 1883, questID = 46947 }, -- Brutallus
-            { encounterID = 1774, questID = 43193 }, -- Calamir
-            { encounterID = 1789, questID = 43448 }, -- Drugon the Frostblood
-            { encounterID = 1795, questID = 43985 }, -- Flotsam
-            { encounterID = 1770, questID = 42819 }, -- Humongris
-            { encounterID = 1769, questID = 43192 }, -- Levantus
-            { encounterID = 1884, questID = 46948 }, -- Malificus
-            { encounterID = 1783, questID = 43513 }, -- Na'zak the Fiend
-            { encounterID = 1749, questID = 42270 }, -- Nithogg
-            { encounterID = 1763, questID = 42779 }, -- Shar'thos
-            { encounterID = 1885, questID = 46945 }, -- Si'vash
-            { encounterID = 1756, questID = 42269 }, -- The Soultakers
-            { encounterID = 1796, questID = 44287 }  -- Withered Jim
+            { encounterID = 1790, questID = 43512 },
+            { encounterID = 1956, questID = 47061 },
+            { encounterID = 1883, questID = 46947 },
+            { encounterID = 1774, questID = 43193 },
+            { encounterID = 1789, questID = 43448 },
+            { encounterID = 1795, questID = 43985 },
+            { encounterID = 1770, questID = 42819 },
+            { encounterID = 1769, questID = 43192 },
+            { encounterID = 1884, questID = 46948 },
+            { encounterID = 1783, questID = 43513 },
+            { encounterID = 1749, questID = 42270 },
+            { encounterID = 1763, questID = 42779 },
+            { encounterID = 1885, questID = 46945 },
+            { encounterID = 1756, questID = 42269 },
+            { encounterID = 1796, questID = 44287 }
         }
     },
     {
-        instanceID = 959,                            -- Invasion Points
+        instanceID = 959,
         encounters = {
-            { encounterID = 2010, questID = 49199 }, -- Matron Folnuna
-            { encounterID = 2011, questID = 48620 }, -- Mistress Alluradel
-            { encounterID = 2012, questID = 49198 }, -- Inquisitor Meto
-            { encounterID = 2013, questID = 49195 }, -- Occularus
-            { encounterID = 2014, questID = 49197 }, -- Sotanathor
-            { encounterID = 2015, questID = 49196 }  -- Pit Lord Vilemus
+            { encounterID = 2010, questID = 49199 },
+            { encounterID = 2011, questID = 48620 },
+            { encounterID = 2012, questID = 49198 },
+            { encounterID = 2013, questID = 49195 },
+            { encounterID = 2014, questID = 49197 },
+            { encounterID = 2015, questID = 49196 }
         }
     },
     {
-        instanceID = 1028,                           -- Azeroth
+        instanceID = 1028,
         encounters = {
-            { encounterID = 2139, questID = 52181 }, -- T'zane
-            { encounterID = 2141, questID = 52169 }, -- Ji'arak
-            { encounterID = 2197, questID = 52157 }, -- Hailstone Construct
-            { encounterID = nil , questID = nil   }, -- The Lion's Roar/Doom's Howl
-            { encounterID = 2199, questID = 52163 }, -- Azurethos, The Winged Typhoon
-            { encounterID = 2198, questID = 52166 }, -- Warbringer Yenajz
-            { encounterID = 2210, questID = 52196 }, -- Dunegorger Kraulok
-            { encounterID = nil , questID = nil   }, -- Ivus the Forest Lord/Ivus the Decayed
-            { encounterID = 2362, questID = 56057 }, -- Ulmath, the Soulbinder
-            { encounterID = 2363, questID = 56056 }, -- Wekemara
-            { encounterID = 2381, questID = 55466 }, -- Vuk'laz the Earthbreaker
-            { encounterID = 2378, questID = 58705 }  -- Grand Empress Shek'zara
+            { encounterID = 2139, questID = 52181 },
+            { encounterID = 2141, questID = 52169 },
+            { encounterID = 2197, questID = 52157 },
+            { encounterID = nil , questID = nil   },
+            { encounterID = 2199, questID = 52163 },
+            { encounterID = 2198, questID = 52166 },
+            { encounterID = 2210, questID = 52196 },
+            { encounterID = nil , questID = nil   },
+            { encounterID = 2362, questID = 56057 },
+            { encounterID = 2363, questID = 56056 },
+            { encounterID = 2381, questID = 55466 },
+            { encounterID = 2378, questID = 58705 }
         }
     },
     {
-        instanceID = 1192,                           -- Shadowlands
+        instanceID = 1192,
         encounters = {
-            { encounterID = 2430, questID = 61813 }, -- Valinor, the Light of Eons
-            { encounterID = 2431, questID = 61816 }, -- Mortanis
-            { encounterID = 2432, questID = 61815 }, -- Oranomonos the Everbranching
-            { encounterID = 2433, questID = 61814 }, -- Nurgash Muckformed
-            { encounterID = 2456, questID = 64531 }, -- Mor'geth, Tormentor of the Damned
-            { encounterID = 2468, questID = 65143 }  -- Antros
+            { encounterID = 2430, questID = 61813 },
+            { encounterID = 2431, questID = 61816 },
+            { encounterID = 2432, questID = 61815 },
+            { encounterID = 2433, questID = 61814 },
+            { encounterID = 2456, questID = 64531 },
+            { encounterID = 2468, questID = 65143 }
         }
     },
     {
-        -- TODO: Will show up on Blackrock Foundry.
-        instanceID = 1205,                           -- Dragon Isles
+
+        instanceID = 1205,
         encounters = {
-            { encounterID = 2515, questID = 69929 }, -- Strunraan, The Sky's Misery
-            { encounterID = 2506, questID = 69930 }, -- Basrikron, The Shale Wing
-            { encounterID = 2517, questID = 69927 }, -- Bazual, The Dreaded Flame
-            { encounterID = 2518, questID = 69928 }, -- Liskanoth, The Futurebane
-            { encounterID = 2531, questID = 74892 }, -- The Zaqali Elders
-            { encounterID = 2562, questID = 76367 }  -- Aurostor, The Hibernator
+            { encounterID = 2515, questID = 69929 },
+            { encounterID = 2506, questID = 69930 },
+            { encounterID = 2517, questID = 69927 },
+            { encounterID = 2518, questID = 69928 },
+            { encounterID = 2531, questID = 74892 },
+            { encounterID = 2562, questID = 76367 }
         }
     },
     {
-        instanceID = 1278,                           -- Khaz Algar
+        instanceID = 1278,
         encounters = {
-            { encounterID = 2625, questID = 81624 }, -- Orta, the Broken Mountain
-            { encounterID = 2635, questID = 82653 }, -- Aggregation of Horrors
-            { encounterID = 2636, questID = 81653 }, -- Shurrai, Atrocity of the Undersea
-            { encounterID = 2637, questID = 81630 }, -- Kordac, the Dormant Protector
-            { encounterID = 2683, questID = 85088 }, -- The Gobfather
-            { encounterID = 2762, questID = 87354 }  -- Reshanor, The Untethered
+            { encounterID = 2625, questID = 81624 },
+            { encounterID = 2635, questID = 82653 },
+            { encounterID = 2636, questID = 81653 },
+            { encounterID = 2637, questID = 81630 },
+            { encounterID = 2683, questID = 85088 },
+            { encounterID = 2762, questID = 87354 }
         }
     },
     {
-        instanceID = 1312,                           -- Midnight
+        instanceID = 1312,
         encounters = {
-            { encounterID = 2827, questID = 92560 }, -- Lu'ashal
-            { encounterID = 2782, questID = 92123 }, -- Cragpine
-            { encounterID = 2828, questID = 92636 }, -- Predaxas
-            { encounterID = 2829, questID = 92034 }  -- Thorm'belan
+            { encounterID = 2827, questID = 92560 },
+            { encounterID = 2782, questID = 92123 },
+            { encounterID = 2828, questID = 92636 },
+            { encounterID = 2829, questID = 92034 }
         }
     }
 }
@@ -153,7 +153,7 @@ function AddOn:GetSavedWorldBossEncounterInfo(instanceIndex, encounterIndex)
     local bossName
     local isKilled = C_QuestLog.IsQuestFlaggedCompleted(encounter.questID)
     if not encounter.encounterID then
-        bossName = select(2, GetAchievementInfo(7333)) -- Localize "The Four Celestials"
+        bossName = select(2, GetAchievementInfo(7333))
     else
         bossName = EJ_GetEncounterInfo(encounter.encounterID)
     end

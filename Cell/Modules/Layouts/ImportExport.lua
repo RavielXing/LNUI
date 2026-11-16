@@ -16,13 +16,13 @@ local function DoImport(overwriteExisting)
 
     local builtInFound = {}
     for i =  #layout["indicators"], 1, -1 do
-        if layout["indicators"][i]["type"] == "built-in" then 
+        if layout["indicators"][i]["type"] == "built-in" then
             local indicatorName = layout["indicators"][i]["indicatorName"]
             builtInFound[indicatorName] = true
             if not Cell.defaults.indicatorIndices[indicatorName] then
                 tremove(layout["indicators"], i)
             end
-        else 
+        else
             F.FilterInvalidSpells(layout["indicators"][i]["auras"])
         end
     end
@@ -45,14 +45,15 @@ local function DoImport(overwriteExisting)
         end
     end
 
-
     if overwriteExisting then
+
         CellDB["layouts"][name] = layout
         Cell.Fire("LayoutImported", name)
         if importExportFrame then
             importExportFrame:Hide()
         end
     else
+
         local i = 2
         repeat
             name = imported["name"].." "..i
@@ -90,6 +91,7 @@ local function CreateLayoutImportExportFrame()
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", P.Scale(1), 0)
     importBtn:SetScript("OnClick", function()
+
         importExportFrame:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 20)
 
         if CellDB["layouts"][imported["name"]] then
@@ -115,15 +117,16 @@ local function CreateLayoutImportExportFrame()
             if isImport then
                 imported = {}
                 local text = eb:GetText()
+
                 local version, name, data = string.match(text, "^!CELL:(%d+):LAYOUT:(.+)!(.+)$")
                 version = tonumber(version)
 
                 if name and version and data then
                     if version >= Cell.MIN_LAYOUTS_VERSION then
                         local success
-                        data = LibDeflate:DecodeForPrint(data) 
-                        success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) 
-                        success, data = Serializer:Deserialize(data) 
+                        data = LibDeflate:DecodeForPrint(data)
+                        success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
+                        success, data = Serializer:Deserialize(data)
 
                         if success and data then
                             title:SetText(L["Import"]..": "..(name == "default" and _G.DEFAULT or name))
@@ -134,7 +137,7 @@ local function CreateLayoutImportExportFrame()
                             title:SetText(L["Import"]..": |cffff2222"..L["Error"])
                             importBtn:SetEnabled(false)
                         end
-                    else 
+                    else
                         title:SetText(L["Import"]..": |cffff2222"..L["Incompatible Version"])
                         importBtn:SetEnabled(false)
                     end
@@ -165,10 +168,12 @@ local function CreateLayoutImportExportFrame()
         isImport = false
         exported = ""
         imported = {}
+
         Cell.frames.layoutsTab.mask:Hide()
     end)
 
     importExportFrame:SetScript("OnShow", function()
+
         importExportFrame:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 50)
         Cell.frames.layoutsTab.mask:Show()
     end)
@@ -206,15 +211,14 @@ function F.ShowLayoutExportFrame(layoutName, layoutTable)
 
     local prefix = "!CELL:"..Cell.versionNum..":LAYOUT:"..layoutName.."!"
 
-    exported = Serializer:Serialize(layoutTable) 
-    exported = LibDeflate:CompressDeflate(exported, deflateConfig) 
-    exported = LibDeflate:EncodeForPrint(exported) 
+    exported = Serializer:Serialize(layoutTable)
+    exported = LibDeflate:CompressDeflate(exported, deflateConfig)
+    exported = LibDeflate:EncodeForPrint(exported)
     exported = prefix..exported
 
     textArea:SetText(exported)
     textArea.eb:SetFocus(true)
 end
-
 
 function Cell.ImportLayout(layoutString, overwriteExisting)
     local version, name, data = string.match(layoutString, "^!CELL:(%d+):LAYOUT:(.+)!(.+)$")
@@ -223,9 +227,9 @@ function Cell.ImportLayout(layoutString, overwriteExisting)
     if name and version and data then
         if version >= Cell.MIN_LAYOUTS_VERSION then
             local success
-            data = LibDeflate:DecodeForPrint(data) 
-            success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) 
-            success, data = Serializer:Deserialize(data) 
+            data = LibDeflate:DecodeForPrint(data)
+            success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
+            success, data = Serializer:Deserialize(data)
 
             if success and data then
                 imported = {}

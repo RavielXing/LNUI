@@ -2,10 +2,8 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhCN')
 if not L then return end
 
-
 L['covenant_required'] = '需要%s盟约成员。'
 L['anima_channeled'] = '心能连接到%s。'
-
 
 L['squirrels_note'] = '必须使用表情 {emote:/爱}，{emote:/love} 给非战斗宠物的小动物。'
 L['options_icons_squirrels'] = '{achievement:14731}'
@@ -13,7 +11,6 @@ L['options_icons_squirrels_desc'] = '显示 {achievement:14731} 成就中小动�
 
 L['options_icons_safari'] = '{achievement:14867}'
 L['options_icons_safari_desc'] = '显示 {achievement:14867} 成就中战斗宠物的位置。'
-
 
 L['deifir_note'] = '骑上圈内的稀有并使用 {spell:319566} 和 {spell:319575} 使其减速和昏迷。'
 L['faeflayer_note'] = '瀑布后面隐藏的小洞穴内。'
@@ -141,7 +138,6 @@ L['soulshape_well_fed_cat_note'] = [[
 
 与 {npc:181582} 交谈时将立即可用吃饱的猫之魂选项。
 ]]
-
 
 L['aegeon_note'] = '杀死周围地区的敌人，直到 {npc:171009} 作为增援出现。'
 L['ascended_council_note'] = '与其他四名玩家，同时点击五个神庙的 {object:暮钟} 召唤 {location:候选者试练场} 的 {npc:170899}。'
@@ -281,7 +277,6 @@ L['zolla_note'] = '我们非常重视自身的防御。无论规模大小，我�
 
 L['soulshape_otter_soul'] = '目标为 {npc:181682} 并使用表情 {emote:/拥抱}，{emote:/hug}'
 
-
 L['carriage_crusher_note'] = '跟随 {npc:180182} 到 {location:噬渊} 并击败直到 {npc:180246} 进攻。'
 L['chamber_note'] = '在 {object:远古传送器} 使用从 {npc:178257} 得到的 {item:186718} 到达宝箱。'
 L['consumption_note'] = [[
@@ -364,7 +359,6 @@ L['options_icons_mawsworn_cache_desc'] = '显示 {object:渊誓之箱} 的位置
 L['options_icons_mawsworn_cache'] = '渊誓之箱'
 L['options_icons_nest_materials_desc'] = '显示 {object:异常材料之巢} 的位置。'
 L['options_icons_nest_materials'] = '异常材料之巢'
-
 
 L['chelicerae_note'] = '摧毁 {npc:159885} 后激活稀有。'
 L['deepscar_note'] = '可能出现在 {location:伤逝剧场} 的多个入口。'
@@ -475,7 +469,6 @@ L['options_icons_crypt_couture'] = '{achievement:14763}'
 L['options_icons_crypt_couture_desc'] = '{achievement:14763} 成就中通灵助祭伪装定制的位置。'
 
 L['soulshape_saurid_note'] = '小洞穴内。目标为 {npc:182105} 并使用表情 {emote:/鞠躬，{emote:/bow}'
-
 
 L['amalgamation_of_filth_note'] = '当世界任务 {wq:脏活累活：爆破计划} 可做时点击一个 {object:垃圾箱} 并使用 {spell:324115} 进入水里。'
 L['amalgamation_of_light_note'] = '移动全部三个 {object:镜子陷阱} 释放稀有。'
@@ -604,7 +597,6 @@ L['spectral_feed_note'] = [[
 
 {note:{item:187811} 显示10分钟并需60分钟刷新。}
 ]]
-
 
 L['return_to_the_maw'] = '重返 {location:噬渊}'
 L['maw_intro_note'] = '从 {npc:162804} 开始指引任务线以解锁 {location:噬渊} 的稀有和事件。'
@@ -804,7 +796,6 @@ L['kyrian_assault_note'] = '{item:185993} 可在突袭期间拾取'
 L['kyrian_assault_quantity_note1'] = '找到 {npc:179096}'
 L['kyrian_assault_quantity_note2'] = '熔炉附近 {emote:/跳舞}，{emote:/dance}'
 
-
 L['torghast_the_tower_of_the_damned'] = '托加斯特，罪魂之塔'
 L['torghast_reward_sublabel'] = '{note:大多数区域共享奖励}'
 L['torghast_boss_note'] = '{location:托加斯特，罪魂之塔} 各种首领掉落。'
@@ -843,7 +834,6 @@ L['many_many_things_section'] = '完成 |cffffff00[{achievement:15079}]|r'
 
 L['the_runecarver'] = '{npc:164937}'
 L['clearing_the_fog_suffix'] = '已解锁记忆'
-
 
 local HIDDEN_ALCOVE = [[
 访问 {location:%s凹室}：
@@ -886,7 +876,7 @@ L['hirukon_note'] = [[
 5. {npc:182194} 位于 {location:玛卓克萨斯} 的 {location:兵主之座} 的南边池塘。问她制作完成 {item:187923}。
 
 6. 使用 {item:187923}，可以让你在 {npc:180978} 附近看到 {object:元水母群} 渔点15分钟。在此钓鱼会召唤 {npc:180978} 到上面。
-]] 
+]]
 L['orixal_note'] = '与在该区域巡逻的 {npc:185487} 共享出现。'
 L['protector_first_ones_note'] = '需要两名玩家。将匹配的符文带到每个控制台（在周围区域找到）来打开屏障。'
 L['the_engulfer_note'] = '保护 {npc:183505} 直到 {npc:183516} 从裂隙中跳出。'

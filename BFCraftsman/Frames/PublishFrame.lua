@@ -20,10 +20,10 @@ local modeDropdown, currentServerCheckButton, taglineEditBox, craftingFeeEditBox
 local LoadCharacters, CreateAddButton
 
 local specialRecipes = {
-    [414564] = true, 
-    [414565] = true, 
-    [414566] = true, 
-    [414567] = true, 
+    [414564] = true,
+    [414565] = true,
+    [414566] = true,
+    [414567] = true,
 }
 
 local function CacheRecipes(prof)
@@ -380,7 +380,6 @@ CreateAddButton = function()
         BFC.ScheduleNextSync(true)
     end)
 end
-
 
 LoadCharacters = function()
     local widgets = {}

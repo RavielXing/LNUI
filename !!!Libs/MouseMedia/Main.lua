@@ -35,7 +35,6 @@ local BarBackgrounds = {
   ["MM: Bevelled Edge"] = {file = prefix .. "Assets/%s/BarBackgrounds/bevelled-edge.png", has4k = true},
   ["MM: Bevelled Edge (Inverted)"] = {file = prefix .. "Assets/%s/BarBackgrounds/bevelled-edge-inverted.png", has4k = true},
 
-
   ["MM: Fade Bottom"] = {file = prefix .. "Assets/%s/BarBackgrounds/fade-bottom.png", has4k = true},
   ["MM: Fade Top"] = {file = prefix .. "Assets/%s/BarBackgrounds/fade-top.png", has4k = true},
   ["MM: Fade Left"] = {file = prefix .. "Assets/%s/BarBackgrounds/fade-left.png", has4k = true},

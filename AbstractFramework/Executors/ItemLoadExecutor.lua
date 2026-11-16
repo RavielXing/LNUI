@@ -9,8 +9,6 @@ function AF_ItemLoadExecutorMixin:Submit(items, arg)
     self:ProcessNextBatch()
 end
 
-
-
 function AF_ItemLoadExecutorMixin:ProcessNextBatch()
     if not self.currentItems then
         local batch = self.queue:pop()

@@ -1,4 +1,6 @@
+
 local Data = select(2, ...)
+local print = Data.print
 
 if not Data.L then
   Data.L = setmetatable({}, {
@@ -65,7 +67,7 @@ do
   end
 end
 
-Data.CyrillicToRomanian = { 
+Data.CyrillicToRomanian = {
   ["А"] = "a",
   ["а"] = "a",
   ["Б"] = "b",
@@ -162,7 +164,7 @@ Data.DebuffTypes = {
     Curse = L.Curse,
   },
 }
-Data.RandomDebuffType = {} 
+Data.RandomDebuffType = {}
 
 do
   local i = 1
@@ -209,40 +211,40 @@ Data.VerticalDirections = {
 Data.SpellPriorities = {}
 
 Data.BattlegroundspezificBuffs =
-  { 
-    [1339] = { 
-      [0] = 156621, 
-      [1] = 156618, 
+  {
+    [1339] = {
+      [0] = 156621,
+      [1] = 156618,
     },
-    [1460] = { 
-      [0] = 301091, 
-      [1] = 301089, 
+    [1460] = {
+      [0] = 301091,
+      [1] = 301089,
     },
-    [112] = { 
-      [0] = 34976, 
-      [1] = 34976, 
+    [112] = {
+      [0] = 34976,
+      [1] = 34976,
     },
-    [1956] = { 
-      [0] = 34976, 
-      [1] = 34976, 
+    [1956] = {
+      [0] = 34976,
+      [1] = 34976,
     },
-    [397] = { 
-      [0] = 34976, 
-      [1] = 34976, 
+    [397] = {
+      [0] = 34976,
+      [1] = 34976,
     },
-    [206] = { 
-      [0] = 156621, 
-      [1] = 156618, 
+    [206] = {
+      [0] = 156621,
+      [1] = 156618,
     },
-    [2345] = { 
-      [0] = 434339, 
-      [1] = 434339, 
+    [2345] = {
+      [0] = 434339,
+      [1] = 434339,
     },
-    [417] = { 
-      [0] = 121164, 
-      [1] = 121175, 
-      [2] = 121176, 
-      [3] = 121177, 
+    [417] = {
+      [0] = 121164,
+      [1] = 121175,
+      [2] = 121176,
+      [3] = 121177,
     },
   }
 
@@ -254,63 +256,77 @@ else
 end
 
 Data.TrinketData = {
-  [195710] = { cd = 180 }, 
-  [42292] = { cd = trinketCD, itemID = 37865 }, 
-  [208683] = { cd = 120 }, 
-  [336126] = { cd = 120 }, 
-  [196029] = { cd = false }, 
-  [336128] = { cd = false }, 
-  [363117] = { cd = false }, 
+  [195710] = { cd = 180 },
+  [42292] = { cd = trinketCD, itemID = 37865 },
+  [208683] = { cd = 120 },
+  [336126] = { cd = 120 },
+
+  [196029] = { cd = false },
+  [336128] = { cd = false },
+  [363117] = { cd = false },
 }
 
 Data.Classes = {}
-Data.RolesToSpec = { HEALER = {}, TANK = {}, DAMAGER = {} } 
-Data.ClassList = {} 
+Data.RolesToSpec = { HEALER = {}, TANK = {}, DAMAGER = {} }
+Data.ClassList = {}
 
 do
   local specIdToRessource = {
-    [250] = "RUNIC_POWER", 
-    [251] = "RUNIC_POWER", 
-    [252] = "RUNIC_POWER", 
-    [577] = "FURY", 
-    [581] = "PAIN", 
-    [102] = "LUNAR_POWER", 
-    [103] = "ENERGY", 
-    [104] = "RAGE", 
-    [105] = "MANA", 
-    [1467] = "MANA", 
-    [1468] = "MANA", 
-    [1473] = "MANA", 
-    [253] = "FOCUS", 
-    [254] = "FOCUS", 
-    [255] = "FOCUS", 
-    [62] = "MANA", 
-    [63] = "MANA", 
-    [64] = "MANA", 
-    [268] = "ENERGY", 
-    [269] = "ENERGY", 
-    [270] = "MANA", 
-    [65] = "MANA", 
-    [66] = "MANA", 
-    [70] = "MANA", 
-    [256] = "MANA", 
-    [257] = "MANA", 
-    [258] = "INSANITY", 
-    [259] = "ENERGY", 
-    [260] = "ENERGY", 
-    [261] = "ENERGY", 
-    [262] = "MAELSTROM", 
-    [263] = "MAELSTROM", 
-    [264] = "MANA", 
-    [265] = "MANA", 
-    [266] = "MANA", 
-    [267] = "MANA", 
-    [71] = "RAGE", 
-    [72] = "RAGE", 
-    [73] = "RAGE", 
+
+    [250] = "RUNIC_POWER",
+    [251] = "RUNIC_POWER",
+    [252] = "RUNIC_POWER",
+
+    [577] = "FURY",
+    [581] = "PAIN",
+
+    [102] = "LUNAR_POWER",
+    [103] = "ENERGY",
+    [104] = "RAGE",
+    [105] = "MANA",
+
+    [1467] = "MANA",
+    [1468] = "MANA",
+    [1473] = "MANA",
+
+    [253] = "FOCUS",
+    [254] = "FOCUS",
+    [255] = "FOCUS",
+
+    [62] = "MANA",
+    [63] = "MANA",
+    [64] = "MANA",
+
+    [268] = "ENERGY",
+    [269] = "ENERGY",
+    [270] = "MANA",
+
+    [65] = "MANA",
+    [66] = "MANA",
+    [70] = "MANA",
+
+    [256] = "MANA",
+    [257] = "MANA",
+    [258] = "INSANITY",
+
+    [259] = "ENERGY",
+    [260] = "ENERGY",
+    [261] = "ENERGY",
+
+    [262] = "MAELSTROM",
+    [263] = "MAELSTROM",
+    [264] = "MANA",
+
+    [265] = "MANA",
+    [266] = "MANA",
+    [267] = "MANA",
+
+    [71] = "RAGE",
+    [72] = "RAGE",
+    [73] = "RAGE",
   }
 
-  local ClassRessources = { 
+  local ClassRessources = {
     WARRIOR = "RAGE",
     PALADIN = "MANA",
     HUNTER = "MANA",
@@ -326,21 +342,21 @@ do
     EVOKER = "MANA",
   }
 
-  for classID = 1, GetNumClasses() do 
+  for classID = 1, GetNumClasses() do
     local _, classToken = GetClassInfo(classID)
     if classToken then
-      Data.Classes[classToken] = { Ressource = ClassRessources[classToken] } 
+      Data.Classes[classToken] = { Ressource = ClassRessources[classToken] }
 
-      if GetNumSpecializationsForClassID and GetSpecializationInfoByID and GetSpecialization then 
+      if GetNumSpecializationsForClassID and GetSpecializationInfoByID and GetSpecialization then
         for i = 1, GetNumSpecializationsForClassID(classID) do
-          local specID, maleSpecName, _, icon, role = GetSpecializationInfoForClassID(classID, i, 2) 
+          local specID, maleSpecName, _, icon, role = GetSpecializationInfoForClassID(classID, i, 2)
 
           Data.Classes[classToken][maleSpecName] =
             { roleID = role, specID = specID, specIcon = icon, Ressource = specIdToRessource[specID] }
-          table.insert(Data.RolesToSpec[role], { classToken = classToken, specName = maleSpecName }) 
+          table.insert(Data.RolesToSpec[role], { classToken = classToken, specName = maleSpecName })
 
-          local _, specName = GetSpecializationInfoForClassID(classID, i, 3) 
-          if not Data.Classes[classToken][specName] then 
+          local _, specName = GetSpecializationInfoForClassID(classID, i, 3)
+          if not Data.Classes[classToken][specName] then
             Data.Classes[classToken][specName] = Data.Classes[classToken][maleSpecName]
           end
         end
@@ -350,3 +366,4 @@ do
     end
   end
 end
+

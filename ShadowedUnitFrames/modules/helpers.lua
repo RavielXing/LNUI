@@ -13,7 +13,6 @@ function BlockTimers:DisableTag(frame, fontString)
 	fontString.block.fontString = nil
 end
 
-
 ShadowUF.BlockTimers = BlockTimers;
 
 local DynamicBlocks = {}

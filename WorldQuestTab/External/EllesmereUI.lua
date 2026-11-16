@@ -19,9 +19,9 @@ local function ApplyColorToSetting(skinner, frame)
 end
 
 local function ApplySkin(skinner)
-	do 
-		
-		do 
+	do
+
+		do
 			local tab = WQT_QuestMapTab;
 			local icon = tab.Icon
 			local overlay = tab.IconOverlay
@@ -54,8 +54,7 @@ local function ApplySkin(skinner)
 			hov:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
 			hov:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", 0, 0)
 		end
-	
-	
+
 		local sort = WQT_ListContainer:GetSortDropdown();
 		skinner.Dropdown(sort);
 
@@ -103,8 +102,7 @@ local function ApplySkin(skinner)
 		skinner.Panel(WQT_WorldMapContainer);
 	end
 
-
-	do 
+	do
 		skinner.Font(WQT_SettingsFrame.TitleText);
 		skinner.White(WQT_SettingsFrame.TitleText);
 
@@ -113,7 +111,7 @@ local function ApplySkin(skinner)
 
 		local scrollBar = WQT_SettingsFrame.ScrollBar;
 		skinner.ScrollBar(scrollBar);
-	
+
 		local function UpdateCategoryExpandedTexture(frame)
 			if (not frame.collapseTex) then return; end
 			local expanded = frame.isExpanded;
@@ -192,16 +190,15 @@ local function ApplySkin(skinner)
 		scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedSettingFrame);
 	end
 
-	do 
+	do
 		skinner.Button(WQT_FlightMapContainerButton, { "Icon", "Arrow" });
-	
+
 		skinner.Shell(WQT_FlightMapContainer);
-		WQT_FlightMapContainer:HookScript("OnShow", function() 
+		WQT_FlightMapContainer:HookScript("OnShow", function()
 				WQT_FlightMapContainer:SetPoint("BOTTOMLEFT", FlightMapFrame, "BOTTOMRIGHT", -2, 0);
 			end)
 	end
 end
-
 
 local _defaultSettings = {
 		enabled = true;

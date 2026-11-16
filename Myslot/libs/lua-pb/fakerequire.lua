@@ -5,6 +5,7 @@ ADDONSELF.luapb.require = function(modname)
 	if modname == 'bit' then
 		return bit
 	elseif modname == 'struct' then
+
 		return {}
 	end
 

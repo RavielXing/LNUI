@@ -23,14 +23,14 @@ function module.main:ADDON_LOADED()
 end
 
 local bannedItems = {
-	["124442"] = true,	
+	["124442"] = true,
 }
 
 if ExRT.isClassic then
 	function module.options:Load()
 		self:CreateTilte()
-	
-		self.enableChk = ELib:Check(self,L.LootLinkEnable,VMRT.LootLink.enabled):Point(10,-30):AddColorState():OnClick(function(self) 
+
+		self.enableChk = ELib:Check(self,L.LootLinkEnable,VMRT.LootLink.enabled):Point(10,-30):AddColorState():OnClick(function(self)
 			if self:GetChecked() then
 				VMRT.LootLink.enabled = true
 				module:Enable()
@@ -39,15 +39,15 @@ if ExRT.isClassic then
 				module:Disable()
 			end
 		end)
-		
-		self.ilvlChk = ELib:Check(self,SHOW_ITEM_LEVEL,VMRT.LootLink.ilvl):Point(10,-55):OnClick(function(self) 
+
+		self.ilvlChk = ELib:Check(self,SHOW_ITEM_LEVEL,VMRT.LootLink.ilvl):Point(10,-55):OnClick(function(self)
 			if self:GetChecked() then
 				VMRT.LootLink.ilvl = true
 			else
 				VMRT.LootLink.ilvl = nil
 			end
 		end)
-		
+
 		self.shtml1 = ELib:Text(self,L.LootLinkSlashHelp,12):Size(650,0):Point("TOP",0,-95):Top()
 	end
 end
@@ -90,7 +90,7 @@ local function LootLink(linkAnyway)
 					if not itemID or not bannedItems[itemID] then
 						numLink = numLink + 1
 						local _, _, _, iLevel = GetItemInfo(itemLink)
-						iLevel = VMRT.LootLink.ilvl and iLevel or nil 
+						iLevel = VMRT.LootLink.ilvl and iLevel or nil
 						SendChatMessage(numLink..": "..itemLink..(iLevel and (" ("..iLevel..")") or ""),chat_type,nil,playerName)
 					end
 				end

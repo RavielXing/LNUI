@@ -1132,5 +1132,4 @@ L["Bar overlaid on the health bar with reverse fill, growing inward from the hea
 L["Bar fills missing health then overflows as reverse overlay on the health bar."] = "Bar fills missing health then overflows as reverse overlay on the health bar."
 L["Your buffs flagged to show on raid frames in combat."] = "Your buffs flagged to show on raid frames in combat."
 
-
 ShadowUF.L = L

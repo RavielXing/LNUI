@@ -3,21 +3,20 @@ local L = rematch.localization
 local C = rematch.constants
 rematch.targetInfo = {}
 
-
-local targetIndexes = {} 
-local targetNameCache = {} 
-local targetsToCache = {} 
-local reusedPets = {} 
+local targetIndexes = {}
+local targetNameCache = {}
+local targetsToCache = {}
+local reusedPets = {}
 
 local targetHistory = {}
-local targetHistoryLookup = {} 
-local wildPets = {} 
+local targetHistoryLookup = {}
+local wildPets = {}
 
-local testModel = CreateFrame("PlayerModel") 
+local testModel = CreateFrame("PlayerModel")
 testModel:Hide()
 
-rematch.targetInfo.recentTarget = nil 
-rematch.targetInfo.currentTarget = nil 
+rematch.targetInfo.recentTarget = nil
+rematch.targetInfo.currentTarget = nil
 
 rematch.events:Register(rematch.targetInfo,"PLAYER_LOGIN",function(self)
     for index,info in ipairs(rematch.targetData.notableTargets) do
@@ -67,7 +66,6 @@ end
 
 rematch.events:Register(rematch.targetInfo,"PLAYER_TARGET_CHANGED",rematch.targetInfo.PLAYER_TARGET_CHANGED)
 
-
 function rematch.targetInfo:SetRecentTarget(npcID)
     if not npcID then
         self.recentTarget = nil
@@ -93,10 +91,10 @@ function rematch.targetInfo:GetUnitNpcID(unit)
         if not issecretvalue(guid) then
             local npcID = tonumber((UnitGUID(unit) or ""):match(".-%-%d+%-%d+%-%d+%-%d+%-(%d+)"))
             if npcID and npcID~=0 then
-                if rematch.targetData.redirects[npcID] then 
-                    return rematch.targetData.redirects[npcID] 
+                if rematch.targetData.redirects[npcID] then
+                    return rematch.targetData.redirects[npcID]
                 else
-                    return npcID 
+                    return npcID
                 end
             end
         end
@@ -113,7 +111,7 @@ function rematch.targetInfo:GetNpcName(npcID,noDisplay)
     end
     if type(npcID)~="number" then
         return L["No Target"]
-    elseif targetNameCache[npcID] then 
+    elseif targetNameCache[npcID] then
         return targetNameCache[npcID]..subname
     else
         local tooltip = RematchTooltipScan or CreateFrame("GameTooltip","RematchTooltipScan",nil,"GameTooltipTemplate")
@@ -130,12 +128,12 @@ function rematch.targetInfo:GetNpcName(npcID,noDisplay)
         if not targetsToCache[npcID] then
             targetsToCache[npcID] = GetTime()
         end
-        if GetTime()-targetsToCache[npcID] < C.CACHE_TIMEOUT then 
-            if not noDisplay then 
-                rematch.timer:Start(C.CACHE_WAIT,rematch.frame.Update) 
+        if GetTime()-targetsToCache[npcID] < C.CACHE_TIMEOUT then
+            if not noDisplay then
+                rematch.timer:Start(C.CACHE_WAIT,rematch.frame.Update)
             end
             return C.CACHE_RETRIEVING
-        else 
+        else
             local name = format(L["%s (npc id %d)"],UNKNOWN,npcID)
             targetNameCache[npcID] = name
             targetsToCache[npcID] = nil
@@ -150,7 +148,6 @@ function rematch.targetInfo:GetNpcDisplayID(npcID)
         return testModel:GetDisplayInfo()
     end
 end
-
 
 function rematch.targetInfo:AllTargets()
     local i = 0
@@ -202,16 +199,16 @@ function rematch.targetInfo:GetNpcPets(npcID,numSlots)
         npcID = rematch.targetData.redirects[npcID]
     end
     wipe(reusedPets)
-    if targetIndexes[npcID] then 
+    if targetIndexes[npcID] then
         local info = rematch.targetData.notableTargets[targetIndexes[npcID]]
         for i=6,8 do
             if info[i] then
                 tinsert(reusedPets,info[i])
             end
         end
-    elseif wildPets[npcID] then 
+    elseif wildPets[npcID] then
         tinsert(reusedPets,wildPets[npcID])
-    else 
+    else
         tinsert(reusedPets,"unnotable:"..npcID)
     end
     if numSlots then
@@ -235,7 +232,7 @@ function rematch.targetInfo:GetNumPets(npcID)
     if targetIndexes[npcID] then
         return #rematch.targetData.notableTargets[targetIndexes[npcID]]-5
     elseif wildPets[npcID] then
-        return 1 
+        return 1
     else
         return 0
     end
@@ -269,7 +266,7 @@ function rematch.targetInfo:GetQuestName(npcID)
     local _,_,_,questID = rematch.targetInfo:GetNpcInfo(npcID)
     if questID then
         local name = C_TaskQuest.GetQuestInfoByQuestID(questID) or C_QuestLog.GetTitleForQuestID(questID)
-        return name 
+        return name
     end
 end
 
@@ -278,7 +275,7 @@ function rematch.targetInfo:GetExpansionID(npcID)
     return expansionID
 end
 
-local exploredIDs = {} 
+local exploredIDs = {}
 local function exploreMapID(mapID)
     local mapInfo = C_Map.GetMapInfo(mapID)
     if mapInfo and mapInfo.name and mapID~=946 and mapID~=947 then

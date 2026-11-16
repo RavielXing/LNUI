@@ -6,7 +6,6 @@ local Mixin = Mixin
 local tinsert = table.insert
 local tremove = table.remove
 
-
 local HitRectMixin = {}
 
 function HitRectMixin:AddOnEnter(callback)

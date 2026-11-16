@@ -7,7 +7,6 @@ ExRT.L = setmetatable({}, {__index=function (t, k)
 	return localization[k] or k
 end})
 
-
 local L = localization
 
 local GetClassInfo,GetSpecializationInfoByID,EJ_GetEncounterInfo,EJ_GetInstanceInfo = GetClassInfo,GetSpecializationInfoByID,EJ_GetEncounterInfo,EJ_GetInstanceInfo
@@ -176,7 +175,6 @@ L.raidtargeticon8_pt = "{branco}"
 L.YesText = YES
 L.NoText = NO
 
-
 local zoneEJids = {
 	S_ZoneT11_BH = 75,
 	S_ZoneT11_ToB = 72,
@@ -210,7 +208,7 @@ local zoneEJids = {
 	S_ZoneT34 = 1302,
 	S_ZoneT35KD = 1308,
 	S_ZoneT35D = 1314,
-	S_ZoneT35A = 1307,	
+	S_ZoneT35A = 1307,
 	S_ZoneT35S = 1305,
 	S_ZoneT36RG = 1317,
 	S_ZoneT36VA = 1320,
@@ -306,7 +304,6 @@ function L:bossName2(k)
 	return encounterIDtoEJidChache[k]
 end
 
-
 local instanceIDtoEJidChache = {
 }
 L.EJInstanceName = setmetatable({}, {__index=function (t, k)
@@ -315,7 +312,6 @@ L.EJInstanceName = setmetatable({}, {__index=function (t, k)
 	end
 	return instanceIDtoEJidChache[k]
 end})
-
 
 L.BossWatcherEnergyType0 = MANA
 L.BossWatcherEnergyType1 = POWER_TYPE_FURY

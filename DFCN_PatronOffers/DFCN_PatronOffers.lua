@@ -1412,8 +1412,8 @@ local function ApplyFinishingItemToCurrentOrder()
 		return false
 	end
 	local guestValue = GetOrderGuestMaterialsValue(order)
-	local threshold = DFCN_PatronOffersDB.finishingItemThreshold or (1500 * 10000)	
-	if not ShouldUseFinishingItem(order) then return false end	
+	local threshold = DFCN_PatronOffersDB.finishingItemThreshold or (1500 * 10000)
+	if not ShouldUseFinishingItem(order) then return false end
 	local schematicForm = orderView.OrderDetails and orderView.OrderDetails.SchematicForm
 	if not schematicForm or not schematicForm.transaction then return false end
 	local transaction = schematicForm.transaction
@@ -2030,7 +2030,7 @@ do
 			if not DFCN_PatronOffersDB.filters then DFCN_PatronOffersDB.filters = {} end
 			if DFCN_PatronOffersDB.filters.profitThreshold == nil then DFCN_PatronOffersDB.filters.profitThreshold = 0 end
 			local professionInfo = C_TradeSkillUI.GetBaseProfessionInfo()
-			local professionID = professionInfo and professionInfo.professionID or 0 
+			local professionID = professionInfo and professionInfo.professionID or 0
 			local enablePerSpec = (DFCN_PatronOffersDB.specEnabled or {})[professionID] or false
 			if ui.cbPerSpec then
 				local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
@@ -2678,7 +2678,7 @@ do
 			local thresholdText = string.format("%dG", thresholdGold)
 			local itemName = select(2, C_Item.GetItemInfo(FINISHING_ITEM_ID)) or L"Finishing Reagent"
 			local itemIcon = select(10, C_Item.GetItemInfo(FINISHING_ITEM_ID)) or 133004
-			local itemIconTag = string.format("|T%d:14:14|t", itemIcon)			
+			local itemIconTag = string.format("|T%d:14:14|t", itemIcon)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetText(string.format(L"Tip_AutoUseFinishing", thresholdText, itemIconTag, itemName), nil, nil, nil, nil, true)
 			GameTooltip:Show()
@@ -4441,7 +4441,7 @@ do
 				activeFilters = DFCN_PatronOffersDB.filters
 			end
 			RefreshHeaderFilterTexts(activeFilters)
-			
+
 			ui.lastShownProfId = currentProfId
 			C_Timer.After(0.1, function()
 				syncOrderList("profession-changed")

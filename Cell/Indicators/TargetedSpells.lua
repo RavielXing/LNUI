@@ -1,6 +1,8 @@
 local _, Cell = ...
 local L = Cell.L
+
 local F = Cell.funcs
+
 local I = Cell.iFuncs
 local LCG = Cell.MiliUIGlow
 
@@ -58,12 +60,12 @@ local function GetCastsOnUnit(guid)
     local inListFound
     for sourceGUID, castInfo in pairs(casts) do
         if guid == castInfo["targetGUID"] then
-            if castInfo["endTime"] > GetTime() then 
+            if castInfo["endTime"] > GetTime() then
                 local spellId = castInfo["spellId"]
                 if not castsOnUnit[guid][spellId] then
                     castsOnUnit[guid][spellId] = {["count"] = 0}
                 end
-                if not castsOnUnit[guid][spellId]["endTime"] or castsOnUnit[guid][spellId]["endTime"] > castInfo["endTime"] then 
+                if not castsOnUnit[guid][spellId]["endTime"] or castsOnUnit[guid][spellId]["endTime"] > castInfo["endTime"] then
                     castsOnUnit[guid][spellId]["startTime"] = castInfo["startTime"]
                     castsOnUnit[guid][spellId]["endTime"] = castInfo["endTime"]
                     castsOnUnit[guid][spellId]["icon"] = castInfo["icon"]
@@ -98,7 +100,6 @@ local function UpdateCastsOnUnit(guid)
     for spellId, castInfo in pairs(t) do
         tinsert(sortedCastsOnUnit[guid], castInfo)
 
-
     end
 
     local n = #sortedCastsOnUnit[guid]
@@ -117,11 +118,12 @@ local function CheckUnitCast(sourceUnit, isRecheck)
     if Cell.isMidnight then
         local isPlayerCast = (sourceUnit == "player" or sourceUnit == "pet" or sourceUnit == "vehicle")
         if not isPlayerCast and F.IsAuraRestricted and F.IsAuraRestricted() then
-            return 
+            return
         end
     end
 
     local sourceGUID = UnitGUID(sourceUnit)
+
     if Cell.isMidnight and issecretvalue and issecretvalue(sourceGUID) then return end
     local targetGUID
     local previousTarget, isChanneling
@@ -129,6 +131,7 @@ local function CheckUnitCast(sourceUnit, isRecheck)
     if casts[sourceGUID] then
         previousTarget = casts[sourceGUID]["targetGUID"]
         if casts[sourceGUID]["endTime"] <= GetTime() then
+
             casts[sourceGUID] = nil
             UpdateCastsOnUnit(previousTarget)
             previousTarget = nil
@@ -137,10 +140,10 @@ local function CheckUnitCast(sourceUnit, isRecheck)
 
     local name, _, texture, startTimeMS, endTimeMS, _, _, notInterruptible, spellId = UnitCastingInfo(sourceUnit)
     if not name then
+
         name, _, texture, startTimeMS, endTimeMS, _, notInterruptible, spellId = UnitChannelInfo(sourceUnit)
         isChanneling = true
     end
-
 
     if Cell.isMidnight and issecretvalue then
         if issecretvalue(spellId) or issecretvalue(startTimeMS) or issecretvalue(endTimeMS) or issecretvalue(texture) then
@@ -161,12 +164,13 @@ local function CheckUnitCast(sourceUnit, isRecheck)
                 ["spellId"] = spellId,
                 ["icon"] = texture,
                 ["isChanneling"] = isChanneling,
+
                 ["recheck"] = 0,
             }
         end
 
         local targetUnit = sourceUnit.."target"
-        targetUnit = F.GetTargetUnitID(targetUnit) 
+        targetUnit = F.GetTargetUnitID(targetUnit)
         if targetUnit then targetGUID = UnitGUID(targetUnit) end
 
         casts[sourceGUID]["targetUnit"] = targetUnit
@@ -205,6 +209,7 @@ eventFrame:SetScript("OnUpdate", function(self, elapsed)
                     empty = false
                     local recheckRequired = (not casts[guid]["targetUnit"] and UnitExists(unit.."target")) or (casts[guid]["targetUnit"] and not UnitIsUnit(unit.."target", casts[guid]["targetUnit"]))
                     if recheckRequired then
+
                         CheckUnitCast(unit, true)
                     end
                 end
@@ -236,6 +241,7 @@ eventFrame:SetScript("OnEvent", function(_, event, sourceUnit)
 
     elseif event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
         local sourceGUID = UnitGUID(sourceUnit)
+
         if issecretvalue and issecretvalue(sourceGUID) then return end
         if casts[sourceGUID] then
             previousTarget = casts[sourceGUID]["targetGUID"]
@@ -245,6 +251,7 @@ eventFrame:SetScript("OnEvent", function(_, event, sourceUnit)
 
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
         local sourceGUID = UnitGUID(sourceUnit)
+
         if issecretvalue and issecretvalue(sourceGUID) then return end
         if casts[sourceGUID] and not casts[sourceGUID]["nonNameplate"] then
             previousTarget = casts[sourceGUID]["targetGUID"]
@@ -292,16 +299,19 @@ local function ShowGlow(frame, glowType, color, arg1, arg2, arg3, arg4)
         LCG.ButtonGlow_Stop(frame.tsGlowFrame)
         LCG.AutoCastGlow_Stop(frame.tsGlowFrame)
         LCG.ProcGlow_Stop(frame.tsGlowFrame)
+
         LCG.PixelGlow_Start(frame.tsGlowFrame, color, arg1, arg2, arg3, arg4)
     elseif glowType == "Shine" then
         LCG.ButtonGlow_Stop(frame.tsGlowFrame)
         LCG.PixelGlow_Stop(frame.tsGlowFrame)
         LCG.ProcGlow_Stop(frame.tsGlowFrame)
+
         LCG.AutoCastGlow_Start(frame.tsGlowFrame, color, arg1, arg2, arg3)
     elseif glowType == "Proc" then
         LCG.ButtonGlow_Stop(frame.tsGlowFrame)
         LCG.PixelGlow_Stop(frame.tsGlowFrame)
         LCG.AutoCastGlow_Stop(frame.tsGlowFrame)
+
         LCG.ProcGlow_Start(frame.tsGlowFrame, {color=color, duration=arg1, startAnim=false})
     else
         LCG.ButtonGlow_Stop(frame.tsGlowFrame)
@@ -339,6 +349,7 @@ function I.CreateTargetedSpells(parent)
         local frame = I.CreateAura_BorderIcon(parent:GetName().."TargetedSpells"..i, targetedSpells, 2)
         tinsert(targetedSpells, frame)
         frame.SetCooldown = SetCooldown
+
         frame.cooldown:SetScript("OnCooldownDone", function()
             frame:Hide()
         end)
@@ -355,7 +366,6 @@ function I.EnableTargetedSpells(enabled)
         F.IterateAllUnitButtons(function(b)
             b.indicators.targetedSpells:Show()
         end, true)
-
 
         eventFrame:RegisterEvent("UNIT_SPELLCAST_START")
         eventFrame:RegisterEvent("UNIT_SPELLCAST_STOP")

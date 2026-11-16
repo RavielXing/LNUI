@@ -181,7 +181,7 @@ local function AddAllAndNone(root, settings)
             description:SetData(false)
             highlight:Hide()
         end)
-        fontString:SetMouseClickEnabled(false) 
+        fontString:SetMouseClickEnabled(false)
 
         local fontString2 = MenuVariants.CreateFontString(button);
         button.fontString2 = fontString2

@@ -30,13 +30,13 @@ SlashCmdList["MLC"] = function(Command)
     local commandModes = {
         all = "ALL",
         tradelog = "TRADE",
-        tl = "TRADE",  
+        tl = "TRADE",
         maillog = "MAIL",
-        ml = "MAIL",   
+        ml = "MAIL",
         sent = "SMAIL",
-        sm = "SMAIL", 
+        sm = "SMAIL",
         received = "RMAIL",
-        rm = "RMAIL"  
+        rm = "RMAIL"
     }
 
     local mode = commandModes[cmd]
@@ -44,8 +44,8 @@ SlashCmdList["MLC"] = function(Command)
     if cmd == "gui" then
         Addon.SetWindow.background:SetShown(not Addon.SetWindow.background:IsShown())
     elseif mode then
-        ShowUIElements(true)  
-        PrintAndRefresh(mode) 
+        ShowUIElements(true)
+        PrintAndRefresh(mode)
     else
         print(L["MAILLOGGER TIPS"])
     end

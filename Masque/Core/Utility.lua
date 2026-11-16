@@ -1,12 +1,9 @@
 
 local _, Core = ...
 
-
 local _G, ipairs, type = _G, ipairs, type
 
-
 local SkinRoot = Core.SKIN_BASE
-
 
 local BASE_POINT = SkinRoot.Point
 local BASE_RELPOINT = SkinRoot.RelPoint
@@ -21,7 +18,6 @@ local isValidFrame = {
 	Frame = true,
 }
 
-
 function Core.GetFlipBookAnimation(AnimGroup)
 	local FlipAnim = AnimGroup.FlipAnim
 
@@ -35,7 +31,6 @@ function Core.GetFlipBookAnimation(AnimGroup)
 	end
 end
 
-
 function Core.GetColor(Color, Alpha)
 	if type(Color) == "table" then
 		return Color[1] or 1, Color[2] or 1, Color[3] or 1, Alpha or Color[4] or 1
@@ -43,7 +38,6 @@ function Core.GetColor(Color, Alpha)
 		return 1, 1, 1, Alpha or 1
 	end
 end
-
 
 function Core.GetFrameType(Frame)
 	if type(Frame) == "table" and Frame.GetObjectType then
@@ -54,7 +48,6 @@ function Core.GetFrameType(Frame)
 		end
 	end
 end
-
 
 function Core.SetSkinPoint(Region, Button, Skin, SetAllPoints, Anchor, Default)
 	local Skin_Anchor = Skin and Skin.Anchor
@@ -95,7 +88,6 @@ function Core.SetSkinPoint(Region, Button, Skin, SetAllPoints, Anchor, Default)
 	Region:SetPoint(Point, Anchor, RelPoint, OffsetX, OffsetY)
 end
 
-
 function Core.GetTexCoords(Coords)
 	if type(Coords) == "table" then
 		return Coords[1] or 0, Coords[2] or 1, Coords[3] or 0, Coords[4] or 1
@@ -103,7 +95,6 @@ function Core.GetTexCoords(Coords)
 		return 0, 1, 0, 1
 	end
 end
-
 
 Core.Queue = {
 	Cache = {},
@@ -127,7 +118,6 @@ Core.Queue = {
 }
 
 setmetatable(Core.Queue, {__call = Core.Queue.Add})
-
 
 function Core.GetRegion(Button, Info)
 	local Key = Info.Key

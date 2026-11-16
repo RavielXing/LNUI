@@ -278,7 +278,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
                         itemEnchant = enchant
                     end
 
-                    itemEnchant = itemEnchant:gsub(".+ %- ", ""):gsub("[ \\+]", "") 
+                    itemEnchant = itemEnchant:gsub(".+ %- ", ""):gsub("[ \\+]", "")
                 end
             elseif line.type == Enum.TooltipDataLineType.GemSocket then
                 itemGemSocketCount = itemGemSocketCount + 1
@@ -440,7 +440,6 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
                                     IIOTooltip:AddLine(L["characterFrame.socket.displayMaxSockets.itemSource."..self.addSocketItemSource])
                                 end
 
-
                                 IIOTooltip:Show()
                             end
                             GameTooltip:Show()
@@ -598,7 +597,6 @@ function IIOCharacterFrameItemInfoOverlaySettingPreviewMixin:OnLoad()
     end)
 end
 
-
 function Module:CreateItemInfoOverlay(frame, slot)
     frame.ItemInfoOverlay = CreateFrame("Frame", nil, frame, "IIOCharacterFrameItemInfoOverlayTemplate")
 
@@ -632,7 +630,7 @@ local function GetItemInfoOverlayFromSlotID(slotID, isInspect)
 end
 
 function Module:UpdateAllAppearance()
-    Utils.InvalidateItemCaches()    
+    Utils.InvalidateItemCaches()
     for _, overlay in ipairs(itemInfoOverlayPool) do
         overlay:UpdateAppearance()
     end
@@ -668,12 +666,10 @@ function Module:UpdateItemLocation(itemLocation)
     end
 end
 
-
 hooksecurefunc(CharacterFrame, "Show", function(self)
     Module:UpdateAllCharacterSlot()
     Module:UpdateAllCharacterSlotDurability()
 end)
-
 
 local isLoaded = false
 

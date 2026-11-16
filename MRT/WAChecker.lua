@@ -21,32 +21,32 @@ local sync_db = {}
 
 function module.options:Load()
 	self:CreateTilte()
-	
+
 	local UpdatePage, UpdatePageView
 
 	local Filter
 
 	local errorNoWA = ELib:Text(self,L.WACheckerWANotFound):Point("TOP",0,-30)
 	errorNoWA:Hide()
-	
+
 	local PAGE_HEIGHT,PAGE_WIDTH = 520,680
 	local LINE_HEIGHT,LINE_NAME_WIDTH = 16,160
 	local VERTICALNAME_WIDTH = 20
 	local VERTICALNAME_COUNT = 24
-	
+
 	local mainScroll = ELib:ScrollFrame(self):Size(PAGE_WIDTH,PAGE_HEIGHT):Point("TOP",0,-80):Height(700)
 	ELib:Border(mainScroll,0)
 
 	ELib:DecorationLine(self):Point("BOTTOM",mainScroll,"TOP",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
 	ELib:DecorationLine(self):Point("TOP",mainScroll,"BOTTOM",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
-	
+
 	local prevTopLine = 0
 	local prevPlayerCol = 0
-	
+
 	mainScroll.ScrollBar:ClickRange(LINE_HEIGHT)
 	mainScroll.ScrollBar.slider:SetScript("OnValueChanged", function (self,value)
 		local parent = self:GetParent():GetParent()
-		parent:SetVerticalScroll(value % LINE_HEIGHT) 
+		parent:SetVerticalScroll(value % LINE_HEIGHT)
 		self:UpdateButtons()
 		local currTopLine = floor(value / LINE_HEIGHT)
 		if currTopLine ~= prevTopLine then
@@ -54,7 +54,7 @@ function module.options:Load()
 			UpdatePageView()
 		end
 	end)
-	
+
 	local raidSlider = ELib:Slider(self,""):Point("TOPLEFT",mainScroll,"BOTTOMLEFT",LINE_NAME_WIDTH + 15,-3):Range(0,25):Size(VERTICALNAME_WIDTH*VERTICALNAME_COUNT):SetTo(0):OnChange(function(self,value)
 		local currPlayerCol = floor(value)
 		if currPlayerCol ~= prevPlayerCol then
@@ -68,7 +68,6 @@ function module.options:Load()
 	raidSlider.Low.Show = raidSlider.Low.Hide
 	raidSlider.High.Show = raidSlider.High.Hide
 
-	
 	local icon5 = C_Texture.GetAtlasInfo("Islands-QuestBangDisable") or C_Texture.GetAtlasInfo("QuestTurnin")
 	local function SetIcon(self,type)
 		if self.texturechanged then
@@ -100,9 +99,9 @@ function module.options:Load()
 			if module.SetIconExtra then
 				module.SetIconExtra(self,type)
 			end
-		end		
+		end
 	end
-	
+
 	self.helpicons = {}
 	for i=0,3 do
 		local icon = self:CreateTexture(nil,"ARTWORK")
@@ -156,7 +155,6 @@ function module.options:Load()
 			local id = self:GetParent().db.data.id
 
 			local link = "[WeakAuras: "..fullName.." - "..id.."]"
-		
 
 			module:SendWA(id)
 		else
@@ -173,7 +171,7 @@ function module.options:Load()
 			module.ShareButtonHover(self)
 		end
 		self.background:SetVertexColor(1,1,0,1)
-	end	
+	end
 	local function LineName_ShareButton_OnLeave(self)
 		if module.ShareButtonLeave then
 			module.ShareButtonLeave(self)
@@ -186,7 +184,7 @@ function module.options:Load()
 		else
 			module.ShareButtonClick(self,...)
 		end
-	end	
+	end
 
 	local function LineName_Icon_OnEnter(self)
 		if self.HOVER_TEXT then
@@ -197,7 +195,7 @@ function module.options:Load()
 				module.IconHoverFunctions[i](self,true)
 			end
 		end
-	end	
+	end
 	local function LineName_Icon_OnLeave(self)
 		if self.HOVER_TEXT then
 			ELib.Tooltip.Hide()
@@ -207,7 +205,7 @@ function module.options:Load()
 				module.IconHoverFunctions[i](self,false)
 			end
 		end
-	end	
+	end
 
 	local lines = {}
 	self.lines = lines
@@ -217,10 +215,10 @@ function module.options:Load()
 		line:SetPoint("TOPLEFT",0,-(i-1)*LINE_HEIGHT)
 		line:SetPoint("TOPRIGHT",0,-(i-1)*LINE_HEIGHT)
 		line:SetSize(0,LINE_HEIGHT)
-		
+
 		line.name = ELib:Text(line,"",10):Point("LEFT",2,0):Size(LINE_NAME_WIDTH-LINE_HEIGHT/2,LINE_HEIGHT):Color(1,1,1):Tooltip("ANCHOR_LEFT",true)
 		line.name.TooltipFrame:SetScript("OnClick",LineName_OnClick)
-		
+
 		line.share = CreateFrame("Button",nil,line)
 		line.share:SetPoint("LEFT",line.name,"RIGHT",0,0)
 		line.share:SetSize(LINE_HEIGHT,LINE_HEIGHT)
@@ -228,14 +226,14 @@ function module.options:Load()
 		line.share:SetScript("OnLeave",LineName_ShareButton_OnLeave)
 		line.share:SetScript("OnClick",LineName_ShareButton_OnClick)
 		line.share:RegisterForClicks("LeftButtonUp","RightButtonUp")
-		
+
 		line.share.background = line.share:CreateTexture(nil,"ARTWORK")
 		line.share.background:SetPoint("CENTER")
 		line.share.background:SetSize(LINE_HEIGHT,LINE_HEIGHT)
 		line.share.background:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128")
 		line.share.background:SetTexCoord(0.125+(0.1875 - 0.125)*4,0.1875+(0.1875 - 0.125)*4,0.5,0.625)
 		line.share.background:SetVertexColor(1,1,1,0.7)
-		
+
 		line.icons = {}
 		local iconSize = min(VERTICALNAME_WIDTH,LINE_HEIGHT)
 		for j=1,VERTICALNAME_COUNT do
@@ -252,19 +250,19 @@ function module.options:Load()
 			icon.hoverFrame:SetScript("OnEnter",LineName_Icon_OnEnter)
 			icon.hoverFrame:SetScript("OnLeave",LineName_Icon_OnLeave)
 		end
-		
+
 		line.t=line:CreateTexture(nil,"BACKGROUND")
 		line.t:SetAllPoints()
 		line.t:SetColorTexture(1,1,1,.05)
 	end
-	
+
 	local function RaidNames_OnEnter(self)
 		local t = self.t:GetText()
 		if t ~= "" then
 			ELib.Tooltip.Show(self,"ANCHOR_LEFT",t)
 		end
 	end
-	
+
 	local raidNames = CreateFrame("Frame",nil,self)
 	for i=1,VERTICALNAME_COUNT do
 		raidNames[i] = ELib:Text(raidNames,"RaidName"..i,10):Point("BOTTOMLEFT",mainScroll,"TOPLEFT",LINE_NAME_WIDTH + 15 + VERTICALNAME_WIDTH*(i-1),0):Color(1,1,1)
@@ -275,7 +273,7 @@ function module.options:Load()
 		f:SetScript("OnEnter",RaidNames_OnEnter)
 		f:SetScript("OnLeave",ELib.Tooltip.Hide)
 		f.t = raidNames[i]
-		
+
 		local t=mainScroll:CreateTexture(nil,"BACKGROUND")
 		raidNames[i].t = t
 		t:SetPoint("TOPLEFT",LINE_NAME_WIDTH + 15 + VERTICALNAME_WIDTH*(i-1),0)
@@ -293,12 +291,12 @@ function module.options:Load()
 	rotation:SetOrigin('BOTTOMRIGHT', 0, 0)
 	rotation:SetDegrees(60)
 	group:Play()
-	
+
 	local highlight_y = mainScroll.C:CreateTexture(nil,"BACKGROUND",nil,2)
 	highlight_y:SetColorTexture(1,1,1,.2)
 	local highlight_x = mainScroll:CreateTexture(nil,"BACKGROUND",nil,2)
 	highlight_x:SetColorTexture(1,1,1,.2)
-	
+
 	local highlight_onupdate_maxY = (floor(PAGE_HEIGHT / LINE_HEIGHT) + 2) * LINE_HEIGHT
 	local highlight_onupdate_minX = LINE_NAME_WIDTH + 15
 	local highlight_onupdate_maxX = highlight_onupdate_minX + #raidNames * VERTICALNAME_WIDTH
@@ -308,7 +306,7 @@ function module.options:Load()
 			highlight_x:Hide()
 			highlight_y:Hide()
 			return
-		end	
+		end
 		local x,y = ExRT.F.GetCursorPos(self)
 		if y >= 0 and y <= highlight_onupdate_maxY then
 			y = floor(y / LINE_HEIGHT)
@@ -332,7 +330,7 @@ function module.options:Load()
 			highlight_y:Hide()
 		end
 	end)
-	
+
 	local UpdateButton = ELib:Button(self,UPDATE):Point("TOPLEFT",mainScroll,"BOTTOMLEFT",-2,-5):Size(130,20):OnClick(function(self)
 		module:SendReq2()
 	end)
@@ -340,13 +338,13 @@ function module.options:Load()
 	function self:ReqProgress(progress,parts)
 		if progress == parts then
 			UpdateButton:Enable()
-			UpdateButton:SetText(UPDATE)			
+			UpdateButton:SetText(UPDATE)
 		else
 			UpdateButton:Disable()
 			UpdateButton:SetText(UPDATE..format(" %d%%",progress/(parts or 1)*100))
 		end
 	end
-	
+
 	local function sortByName(a,b)
 		if a and b and a.name and b.name then
 			return a.name < b.name
@@ -459,7 +457,7 @@ function module.options:Load()
 			end
 			for j=1,VERTICALNAME_COUNT do
 				local pname = namesList2[j] or "-"
-				
+
 				local db
 				for name,DB in pairs(module.db.responces2) do
 					if name == pname or name:find("^"..pname) then
@@ -477,7 +475,7 @@ function module.options:Load()
 				end
 
 				local hoverText
-				
+
 				if not db then
 					SetIcon(line.icons[j],0)
 				elseif db.noWA then
@@ -514,7 +512,7 @@ function module.options:Load()
 			lines[i]:Hide()
 		end
 	end
-	
+
 	function UpdatePage()
 		if not WeakAurasSaved then
 			errorNoWA:Show()
@@ -578,7 +576,7 @@ function module.options:Load()
 		tinsert(sortedTable,1,{name="VERSION"})
 
 		mainScroll.ScrollBar:Range(0,max(0,#sortedTable * LINE_HEIGHT - 1 - PAGE_HEIGHT),nil,true)
-		
+
 		local namesList = {}
 		self.namesList = namesList
 		for _,name,_,class in ExRT.F.IterateRoster do
@@ -588,7 +586,7 @@ function module.options:Load()
 			}
 		end
 		sort(namesList,sortByName)
-		
+
 		if #namesList <= VERTICALNAME_COUNT then
 			raidSlider:Hide()
 			prevPlayerCol = 0
@@ -596,11 +594,11 @@ function module.options:Load()
 			raidSlider:Show()
 			raidSlider:Range(0,#namesList - VERTICALNAME_COUNT)
 		end
-		
+
 		UpdatePageView()
 	end
 	self.UpdatePage = UpdatePage
-	
+
 	function self:OnShow()
 		UpdatePage()
 	end
@@ -630,7 +628,6 @@ function module:SendReq(ownList)
 	local encoded = LibDeflate:EncodeForWoWAddonChannel(compressed)
 	encoded = encoded .. "##F##"
 	local parts = ceil(#encoded / 245)
-
 
 	for i=1,parts do
 		local msg = encoded:sub( (i-1)*245+1 , i*245 )
@@ -678,7 +675,6 @@ function module:SendResp()
 		ExRT.F.SendExMsg("wachk", ExRT.F.CreateAddonMsg("R",bufferStart,unpack(buffer)))
 	end
 end
-	
 
 local LONG = 2^31
 function module:hash(str)
@@ -688,8 +684,6 @@ function module:hash(str)
 	end
 	return h
 end
-
-
 
 local fieldsToClear = {
         load = true,
@@ -827,8 +821,8 @@ do
 		value = CopyTable(conditionKeep)
 	}
 	local changes = {}
-	for j=1,10 do 
-		tinsert(changes,changes_template) 
+	for j=1,10 do
+		tinsert(changes,changes_template)
 	end
         tinsert(fieldsToClear.conditions, {
 		changes = changes
@@ -862,10 +856,9 @@ function module:wa_clear(data)
 
 	ClearFields(data, fieldsToClear)
 	ClearBools(data)
-	
+
 	return data
 end
-
 
 function module:SendReq2(ownList)
 	if self.locked then return end
@@ -895,19 +888,19 @@ function module:SendReq2(ownList)
 			end
 		end
 		str = str:gsub("''$","")
-	
+
 		self.locked = false
 
 		if #str == 0 then
 			module.options:ReqProgress(1,1)
 			return
 		end
-	
+
 		local compressed = LibDeflate:CompressDeflate(str,{level = 7})
 		local encoded = LibDeflate:EncodeForWoWAddonChannel(compressed)
 		encoded = encoded .. "##F##"
 		local parts = ceil(#encoded / 245)
-		
+
 		local opt = {maxPer5Sec = 50}
 		for i=1,parts do
 			local msg = encoded:sub( (i-1)*245+1 , i*245 )
@@ -937,7 +930,7 @@ function module:SendResp2(reqTable)
 		local res = ""
 		local c = 0
 		for i,data in pairs(reqTable) do
-			if IsEncounterInProgress() then return end	
+			if IsEncounterInProgress() then return end
 			local wa_name, wa_hash = data[1],data[2]
 			c = c + 1
 
@@ -954,15 +947,14 @@ function module:SendResp2(reqTable)
 				coroutine.yield()
 			end
 		end
-	
+
 		if #res == 0 then return end
-	
+
 		local compressed = LibDeflate:CompressDeflate(res,{level = 7})
 		local encoded = LibDeflate:EncodeForWoWAddonChannel(compressed)
 		encoded = encoded .. "#F#"
 		local parts = ceil(#encoded / 245)
 
-		
 		for i=1,parts do
 			local msg = encoded:sub( (i-1)*245+1 , i*245 )
 			if i == 1 then
@@ -1010,17 +1002,17 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 			if not str1 then
 				return
 			end
-			
+
 			while str1:find("''") do
 				local wa_name,o = str1:match("^(.-)''(.*)$")
-			
+
 				module.db.lastReq[#module.db.lastReq + 1] = wa_name
-			
+
 				str1 = o
 			end
-			
+
 			module.db.lastReq[#module.db.lastReq + 1] = str1
-			
+
 			if not SendRespSch then
 				SendRespSch = C_Timer.NewTimer(1,module.SendResp)
 			end
@@ -1046,7 +1038,7 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 			module.db.responces[ sender ].noWA = nil
 			for j=2,select("#", ...) do
 				local res = tonumber(select(j, ...),nil)
-				
+
 				for i=1,32 do
 					if not module.db.lastReq[i + start] then
 						break
@@ -1056,10 +1048,10 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 						module.db.responces[ sender ][ module.db.lastReq[i + start] ] = false
 					end
 				end
-				
+
 				start = start + 32
 			end
-			
+
 			if module.options:IsVisible() and module.options.UpdatePage then
 				module.options.UpdatePage()
 			end
@@ -1090,7 +1082,7 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 			if module.db.syncStr2[ sender ]:find("#F#$") then
 				local str = module.db.syncStr2[ sender ]:sub(1,-4)
 				module.db.syncStr2[ sender ] = nil
-		
+
 				local decoded = LibDeflate:DecodeForWoWAddonChannel(str)
 				local decompressed = LibDeflate:DecompressDeflate(decoded)
 
@@ -1111,7 +1103,7 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 					end
 				end
 			end
-			
+
 			if module.options:IsVisible() and module.options.UpdatePage then
 				module.options.UpdatePage()
 			end
@@ -1152,7 +1144,6 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 					end
 				end
 
-
 				local link = "|Hgarrmission:weakauras|h|cFF8800FF["..playername.." |r|cFF8800FF- "..id.."]|h|r"
 				SetItemRef("garrmission:weakauras",link)
 
@@ -1180,20 +1171,20 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 			if module.db.syncStr:find("##F##$") then
 				local str = module.db.syncStr:sub(1,-6)
 				module.db.syncStr = nil
-		
+
 				local decoded = LibDeflate:DecodeForWoWAddonChannel(str)
 				local decompressed = LibDeflate:DecompressDeflate(decoded)
-		
+
 				while decompressed:find("''") do
 					local wa_name,o = decompressed:match("^(.-)''(.*)$")
-				
+
 					module.db.lastReq[#module.db.lastReq + 1] = wa_name
-				
+
 					decompressed = o
 				end
-				
+
 				module.db.lastReq[#module.db.lastReq + 1] = decompressed
-			
+
 				module:SendResp()
 			end
 		end
@@ -1218,7 +1209,7 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 			if sync_db.wac3_G_syncStr[sender]:find("##F##$") then
 				local str = sync_db.wac3_G_syncStr[sender]:sub(1,-6)
 				sync_db.wac3_G_syncStr[sender] = nil
-		
+
 				local decoded = LibDeflate:DecodeForWoWAddonChannel(str)
 				local decompressed = LibDeflate:DecompressDeflate(decoded)
 
@@ -1241,8 +1232,8 @@ function module:addonMessage(sender, prefix, prefix2, ...)
 					if not he then break end
 					pos = he + 1
 				end
-				
-				C_Timer.After(60,function() module.db.lastReq2[c] = 0 end)	
+
+				C_Timer.After(60,function() module.db.lastReq2[c] = 0 end)
 				module:SendResp2(module.db.lastReq2[c])
 			end
 		elseif prefix2 == "D" then
@@ -1408,5 +1399,5 @@ function module:SendWA(id)
 		ExRT.F.SendExMsgExt(opt,"wac3","D\t"..newIndex.."\t"..msg)
 	end
 	ExRT.F.SendExMsgExt({maxPer5Sec=50},"wachk", "SWA\t"..id.."\t"..fullName)
-	
+
 end

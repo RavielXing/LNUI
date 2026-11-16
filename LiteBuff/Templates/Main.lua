@@ -522,7 +522,6 @@ function addon:RefreshLiteBuffs()
 	end
 end
 
-
 local function NormalizeFlag(flag)
 	if type(flag) == "string" then
 		flag = strtrim(strupper(flag))
@@ -569,7 +568,6 @@ end
 function templates.GetRegisteredTemplate(flag)
 	return regTemplates[NormalizeFlag(flag)]
 end
-
 
 local function Button_OnTooltipRightText(self, tooltip, _, spell)
 	if spell then

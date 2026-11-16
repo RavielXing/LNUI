@@ -91,7 +91,6 @@ function Mapster:OnEnable()
 		self:SecureHook("HelpPlate_Button_AnimGroup_Show_OnFinished")
 	end
 
-
 	for pin in WorldMapFrame:EnumeratePinsByTemplate("GroupMembersPinTemplate") do
 		WorldMapUnitPin = pin
 		WorldMapUnitPinSizes = pin.dataProvider:GetUnitPinSizesTable()

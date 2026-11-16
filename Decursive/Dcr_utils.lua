@@ -12,7 +12,7 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     hideOnEscape = 1,
     showAlert = 1,
     preferredIndex = 3,
-    }; 
+    };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_LDB.lua"] then
@@ -65,8 +65,6 @@ local CreateColor       = _G.CreateColor
 local C_SpellBook       = _G.C_SpellBook
 local UnitClass         = _G.UnitClass;
 
-
-
 function D:SafeUnitClass2(unit)
     local internationalClass = select(2, UnitClass(unit))
 
@@ -95,7 +93,6 @@ D.IsSpellInRange = function (spellName, unit)
 
 end
 
-
 function D:ColorText (text, color)
     return "|c".. color .. text .. "|r";
 end
@@ -108,16 +105,16 @@ function D:RemoveColor (text)
     return str_sub(text, 11, -3);
 end
 
-function D:MakePlayerName (name) 
+function D:MakePlayerName (name)
     if not name then name = "NONAME" end
     return "|cFFFFAA22|Hplayer:" .. name .. "|h" .. str_upper(name) .. "|h|r";
-end 
+end
 
 function D:UnitIsPet (Unit)
     return (Unit:find('pet')) ~= nil;
 end
 
-function D:PetUnitName (Unit, Check) 
+function D:PetUnitName (Unit, Check)
     local Name = (self:UnitName(Unit));
 
     if not Name or canaccessvalue(Name) and Name == DC.UNKNOWN  then
@@ -131,7 +128,7 @@ function D:PetUnitName (Unit, Check)
 
     return Name;
 
-end 
+end
 
 function D:UnitName(Unit)
     local name, server = UnitName(Unit);
@@ -167,7 +164,7 @@ do
     local PPrintAntiLoopActive = false
     local printFailCount = 0
 
-    function D:PPrint( ... ) 
+    function D:PPrint( ... )
 
         local ok, errorM = pcall(self.Print, self, ...)
 
@@ -181,10 +178,10 @@ do
             PPrintAntiLoopActive = false
             printFailCount = printFailCount + 1
         end
-    end 
+    end
 end
 
-function D:Println( ... ) 
+function D:Println( ... )
 
     if D.profile.Print_ChatFrame then
         self:PPrint(D.Status.OutputWindow, UseFormatIfPresent(...));
@@ -192,7 +189,7 @@ function D:Println( ... )
     if D.profile.Print_CustomFrame then
         self:PPrint(DecursiveTextFrame, UseFormatIfPresent(...));
     end
-end 
+end
 
 function D:ColorPrint (r,g,b, ... )
 
@@ -217,12 +214,12 @@ function D:ColorPrint (r,g,b, ... )
 
 end
 
-function D:errln( ... ) 
+function D:errln( ... )
     if not D.db or D.profile.Print_Error then
         self:ColorPrint(1,0,0,...);
 
     end
-end 
+end
 
 do
     local timerStart = debugprofilestop();
@@ -250,9 +247,9 @@ do
             local arg = select(i, ...)
             n = n + 1
             if type(arg) == 'function' then
-                debug_args[n] = arg()  
+                debug_args[n] = arg()
             else
-                debug_args[n] = arg     
+                debug_args[n] = arg
             end
         end
 
@@ -265,8 +262,7 @@ do
     end
 end
 
-
-function D:tremovebyval(tab, val) 
+function D:tremovebyval(tab, val)
     for k,v in pairs(tab) do
         if(v==val) then
             t_remove(tab, k);
@@ -274,7 +270,7 @@ function D:tremovebyval(tab, val)
         end
     end
     return false;
-end 
+end
 
 function D:tMap(t, f)
     local mapped_t = {};
@@ -294,7 +290,7 @@ do
         end
     end
 
-    function D:tAsString(t, indent) 
+    function D:tAsString(t, indent)
         if type(t) ~= 'table' then
             return tostring(t)
         end
@@ -315,7 +311,7 @@ do
     end
 end
 
-function D:tcheckforval(tab, val) 
+function D:tcheckforval(tab, val)
     local k, v;
     if tab then
         for k,v in pairs(tab) do
@@ -325,9 +321,9 @@ function D:tcheckforval(tab, val)
         end
     end
     return false;
-end 
+end
 
-function D:tcopy(to, from)   
+function D:tcopy(to, from)
     if (type(from) ~= "table") then
         return error(("D:tcopy: bad argument #2 'from' must be a table, got '%s' instead"):format(type(from)),2);
     end
@@ -337,7 +333,7 @@ function D:tcopy(to, from)
     end
     for k,v in pairs(from) do
         if(type(v)=="table") then
-            to[k] = {}; 
+            to[k] = {};
             D:tcopy(to[k], v);
         else
             to[k] = v;
@@ -354,8 +350,7 @@ function D:tCount(t)
     return c
 end
 
-
-function D:tcopycallback(to, from, CallBack) 
+function D:tcopycallback(to, from, CallBack)
     if (type(from) ~= "table") then
         return error(("D:tcopycallback: bad argument #2 'from' must be a table, got '%s' instead"):format(type(from)),2);
     end
@@ -368,7 +363,7 @@ function D:tcopycallback(to, from, CallBack)
     end
     for k,v in pairs(from) do
         if(type(v)=="table") then
-            to[k] = {}; 
+            to[k] = {};
             D:tcopycallback(to[k], v, CallBack);
         else
             to[k] = CallBack(v);
@@ -422,14 +417,14 @@ function D:tSwap(t, i1, i2)
     local i2c= t[i2];
 
     if i1 <= i2 then
-        t_remove(t, i2) 
+        t_remove(t, i2)
         t_remove(t, i1)
-        t_insert(t, i1, i2c) 
+        t_insert(t, i1, i2c)
         t_insert(t, i2, i1c)
     else
-        t_remove(t, i1) 
+        t_remove(t, i1)
         t_remove(t, i2)
-        t_insert(t, i2, i1c) 
+        t_insert(t, i2, i1c)
         t_insert(t, i1, i2c)
     end
 
@@ -442,19 +437,19 @@ function D:tCall(t, f)
     end
 end
 
-function D:ThisSetText(frame, text) 
+function D:ThisSetText(frame, text)
     _G[frame:GetName().."Text"]:SetText(text);
-end 
+end
 
-function D:ThisSetParentText(frame, text) 
+function D:ThisSetParentText(frame, text)
     _G[frame:GetParent():GetName().."Text"]:SetText(text);
-end 
+end
 
-function D:DisplayTooltip(Message, RelativeTo, AnchorType, x, y) 
+function D:DisplayTooltip(Message, RelativeTo, AnchorType, x, y)
         DcrDisplay_Tooltip:SetOwner(RelativeTo, AnchorType or "ANCHOR_LEFT", x, y);
         DcrDisplay_Tooltip:SetText(Message);
         DcrDisplay_Tooltip:Show();
-end 
+end
 
 do
     local HeadFont
@@ -474,7 +469,7 @@ do
     end
 end
 
-do 
+do
     local LastMessageTable = nil
     function D:DisplayLQTGameTooltip(messageTable, ownerFrame)
         if not messageTable then
@@ -506,8 +501,7 @@ do
 
         return LQTtoolTip;
     end
-end 
-
+end
 
 function D:NumToHexColor(ColorTable)
         return str_format("%02x%02x%02x%02x", ColorTable[4] * 255, ColorTable[1] * 255, ColorTable[2] * 255, ColorTable[3] * 255)
@@ -535,7 +529,7 @@ function D:HexColorToNum(hexColor)
 
     if #t_color == 4 then
         t_color[4] = table.remove(t_color, 1);
-    else 
+    else
         t_color[4] = 1.0;
     end
 
@@ -592,12 +586,11 @@ do
         return DC.HexClassColor[EnglishClass];
     end
 
-
     function D:CreateClassColorTables ()
         if RAID_CLASS_COLORS then
             local class, colors;
             for class in pairs(RAID_CLASS_COLORS) do
-                if D.LC[class] then 
+                if D.LC[class] then
                     D:GetClassColor(class, true);
                     D:GetClassHexColor(class, true);
                 elseif not (DC.WOWC and NON_CLASSIC_CLASSES[class]) then
@@ -644,7 +637,6 @@ function D:GetSpellFromLink(link)
     return nil;
 end
 
-
 local IsUsableItem      = _G.C_Item and _G.C_Item.IsUsableItem or _G.IsUsableItem;
 local IsEquippableItem  = _G.C_Item and _G.C_Item.IsEquippableItem or _G.IsEquippableItem;
 local IsEquippedItem    = _G.C_Item and _G.C_Item.IsEquippedItem or _G.IsEquippedItem;
@@ -656,8 +648,7 @@ function D:isItemUsable(itemIDorName)
     return IsUsableItem(itemIDorName);
 end
 
-
-function D:GetSpellUsefulInfoIfKnown(spellIdentifier) 
+function D:GetSpellUsefulInfoIfKnown(spellIdentifier)
     if _G.GetSpellBookItemInfo then
         local spellType, spellID = GetSpellBookItemInfo(spellIdentifier);
 
@@ -679,7 +670,7 @@ local function hasPet()
     return UnitExists("pet") and not UnitIsDead("pet")
 end
 
-local function IsSpellKnownOrOverridesKnown(spellID, isPet) 
+local function IsSpellKnownOrOverridesKnown(spellID, isPet)
     local spellBank = isPet and Enum.SpellBookSpellBank.Pet or Enum.SpellBookSpellBank.Player;
     local includeOverrides = true;
     return C_SpellBook.IsSpellInSpellBook(spellID, spellBank, includeOverrides);
@@ -691,11 +682,11 @@ function D:isSpellReady(spellID, isPetAbility)
         return false
     end
 
-    if DC.WOWC and not DC.CATACLYSM and (isPetAbility or not IsSpellKnownOrOverridesKnown(spellID, isPetAbility)) then 
+    if DC.WOWC and not DC.CATACLYSM and (isPetAbility or not IsSpellKnownOrOverridesKnown(spellID, isPetAbility)) then
 
-        local spellName = GetSpellName(spellID); 
+        local spellName = GetSpellName(spellID);
 
-        if not DC.CATACLYSM then 
+        if not DC.CATACLYSM then
             local spellType, id
 
             if spellName then
@@ -719,7 +710,7 @@ function D:isSpellReady(spellID, isPetAbility)
         end
     end
 
-    return spellID and IsSpellKnownOrOverridesKnown(spellID, isPetAbility); 
+    return spellID and IsSpellKnownOrOverridesKnown(spellID, isPetAbility);
 end
 
 function D:GetItemFromLink(link)
@@ -742,7 +733,7 @@ function D:GetItemFromLink(link)
     return nil;
 end
 
-function D.GetSpellOrItemInfo(spellID) 
+function D.GetSpellOrItemInfo(spellID)
     if spellID > 0 then
         return GetSpellName(spellID);
     else
@@ -753,7 +744,6 @@ end
 local function BadLocalTest (localtest)
     D:PPrint(D.L[localtest]);
 end
-
 
 function D:MakeError(something)
 
@@ -776,7 +766,6 @@ end
 function D:NiceTime()
     return tonumber(("%.4f"):format(GetTime() - DC.StartTime));
 end
-
 
 do
 
@@ -824,20 +813,20 @@ do
     local Time = 0;
 
     local function Yielding ()
-        Time = GetTime(); 
+        Time = GetTime();
 
         TimersTotalExecs = TimersTotalExecs + 1;
 
-        if Time == CurrentRefreshID then 
+        if Time == CurrentRefreshID then
             CurrentNumInARow = CurrentNumInARow + 1;
 
             if CurrentNumInARow > LargestBatch then
                 LargestBatch = CurrentNumInARow;
             end
 
-            CurrentRefreshElapsed = CurrentRefreshElapsed + (debugprofilestop() - CurrentRefreshStart); 
+            CurrentRefreshElapsed = CurrentRefreshElapsed + (debugprofilestop() - CurrentRefreshStart);
 
-            if CurrentRefreshElapsed > 50 then 
+            if CurrentRefreshElapsed > 50 then
                 Yields = Yields + 1;
                 return true;
             end
@@ -846,8 +835,8 @@ do
                 LongestExecBesidesYields = CurrentRefreshElapsed;
             end
 
-        else 
-            CurrentRefreshID = Time; 
+        else
+            CurrentRefreshID = Time;
             CurrentRefreshElapsed = 0;
             CurrentNumInARow    = 0;
             CurrentRefreshStart = debugprofilestop();
@@ -864,12 +853,11 @@ do
         return DcrTimers[RefName] and DcrTimers[RefName][1] or false;
     end
 
-
     function D:ScheduleDelayedCall(RefName, FunctionRef, Delay, arg1, ...)
 
         argCount = select('#', ...);
 
-        if DcrTimers[RefName] and DcrTimers[RefName][1] then 
+        if DcrTimers[RefName] and DcrTimers[RefName][1] then
             if (argCount == 0 or argCount == 1 and  select(1, ...) == DcrTimers[RefName][2][2]) and arg1 == DcrTimers[RefName][2][1] then
                 return;
             end
@@ -877,7 +865,6 @@ do
                 self:AddDebugText("Timer cancellation failed in ScheduleDelayedCall() for", RefName);
             end
         end
-
 
         if Delay > 30 then
             self:AddDebugText("A delayed call for", RefName, "was requested with a very large timer:", Delay);
@@ -901,9 +888,9 @@ do
                 T._DebugTimerRefName = RefName;
                 DcrTimers[RefName][1] = false;
 
-                if not Yielding() then 
+                if not Yielding() then
                     FunctionRef(unpack(arg));
-                else 
+                else
                     self:ScheduleDelayedCall(RefName, FunctionRef, 0.01, unpack(arg));
                 end
 
@@ -917,9 +904,9 @@ do
                 T._DebugTimerRefName = RefName;
                 DcrTimers[RefName][1] = false;
 
-                if not Yielding() then 
+                if not Yielding() then
                     FunctionRef(arg);
-                else 
+                else
                     self:ScheduleDelayedCall(RefName, FunctionRef, 0.01, arg1);
                 end
 
@@ -993,12 +980,11 @@ end
 
 function D:GetOPtionPath(info)
     return table.concat(info, "->");
-end 
+end
 
 do
     local PlaySoundFile = _G.PlaySoundFile;
     T._PlayingASound = false;
-
 
     local testTime;
 
@@ -1035,8 +1021,7 @@ do
     function D:makeNoCasePattern (s)
         local nocase = "";
 
-        for pattern in s:gmatch("[^\n\r]+") do 
-
+        for pattern in s:gmatch("[^\n\r]+") do
 
             local placeholderTable = {}
             local placeholderCounter = 0
@@ -1078,8 +1063,7 @@ do
                 desc = L["OPT_BLEED_EFFECT_UNKNOWN_SPELL"]:format(spellID)
             end
 
-
-            if desc and desc ~= "" then 
+            if desc and desc ~= "" then
                 table[spellID] = desc;
             elseif not C_Spell.IsSpellDataCached(spellID) then
                 C_Spell.RequestLoadSpellData(spellID);
@@ -1090,7 +1074,7 @@ do
                     D:ScheduleDelayedCall("refreshBleedEffectList", function () LibStub("AceConfigRegistry-3.0"):NotifyChange(D.name) end, 2);
                 end
 
-            else 
+            else
                 desc = L["OPT_SPELL_DESCRIPTION_UNAVAILABLE"];
                 table[spellID] = desc;
             end
@@ -1106,7 +1090,6 @@ do
             return spellName;
         end
     });
-
 
 end
 

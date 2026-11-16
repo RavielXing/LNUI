@@ -4,7 +4,7 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.randomPets = {}
 
-local randomPetIDs = {} 
+local randomPetIDs = {}
 function rematch.randomPets:PickRandomPetID(info)
     if type(info)=="string" and info:match("^random:") then
         local petType = tonumber(info:match("^random:(%d+)"))
@@ -13,9 +13,9 @@ function rematch.randomPets:PickRandomPetID(info)
         end
     end
     if type(info)~="table" then
-        info = {} 
+        info = {}
     end
-    local bestWeight = 0 
+    local bestWeight = 0
     wipe(randomPetIDs)
     if not info.rules then
         info.rules = settings.RandomPetRules
@@ -45,7 +45,7 @@ function rematch.randomPets:GetPetIDWeight(petID,info)
     if petInfo.canBattle and not petInfo.isDead and petInfo.speciesID~=1426 and petInfo.isSummonable then
 
         if info.rules==C.RANDOM_RULES_STRICT and (petInfo.inTeams or petInfo.isInjured) then
-            return nil 
+            return nil
         end
 
         local weight = petInfo.health==petInfo.maxHealth and 2 or petInfo.health>0 and 1 or 0
@@ -63,7 +63,7 @@ function rematch.randomPets:GetPetIDWeight(petID,info)
                     end
                 end
             end
-            weight = weight + 100*ceil(strongCount/2) 
+            weight = weight + 100*ceil(strongCount/2)
         end
         if info.rules==C.RANDOM_RULES_LENIENT or not petInfo.inTeams then
             weight = weight + 1000
@@ -76,7 +76,7 @@ function rematch.randomPets:GetPetIDWeight(petID,info)
             if info.levelable and settings.QueueRandomWhenEmpty and not settings.QueueRandomMaxLevel then
                 if petInfo.isSummonable and rematch.queue:PetIDCanLevel(petID) then
                     levelWeight = rematch.preferences:IsPetPreferred(petID) and 25 or 1
-                else 
+                else
                     levelWeight = 0
                 end
             end
@@ -85,17 +85,17 @@ function rematch.randomPets:GetPetIDWeight(petID,info)
         if info.petType and tonumber(info.petType) and info.petType>=1 and info.petType<=10 then
             weight = weight + 10000000*(petInfo.petType==info.petType and 1 or 0)
         end
-        return weight 
+        return weight
     else
-        return nil 
+        return nil
     end
 end
 
-local toughCounts = {} 
-local counterAbilities = {} 
+local toughCounts = {}
+local counterAbilities = {}
 function rematch.randomPets:PickCounter(speciesID,info)
     local petInfo = rematch.petInfo:Fetch(speciesID)
-    if not petInfo.speciesID then 
+    if not petInfo.speciesID then
         local petID = rematch.randomPets:PickRandomPetID(info)
         return petID, rematch.petTags:Create(petID)
     end
@@ -103,7 +103,7 @@ function rematch.randomPets:PickCounter(speciesID,info)
     wipe(toughCounts)
     for _,abilityID in ipairs(petInfo.abilityList) do
         local _,_,_,_,_,_,abilityType,noHints = C_PetBattles.GetAbilityInfoByID(abilityID)
-        if not noHints and abilityType then 
+        if not noHints and abilityType then
             toughCounts[abilityType] = (toughCounts[abilityType] or 0)+1
         end
     end
@@ -112,8 +112,8 @@ function rematch.randomPets:PickCounter(speciesID,info)
         if count > toughMax then
             toughVs = abilityType
             toughMax = count
-        elseif count==toughMax and random(100)>50 then 
-            toughVs = abilityType 
+        elseif count==toughMax and random(100)>50 then
+            toughVs = abilityType
         end
     end
     if not info then
@@ -121,14 +121,14 @@ function rematch.randomPets:PickCounter(speciesID,info)
     end
     info.strongVs = strongVs
     info.toughVs = toughVs
-    info.rules = C.RANDOM_RULES_LENIENT 
+    info.rules = C.RANDOM_RULES_LENIENT
     local petID = self:PickRandomPetID(info)
     local petInfo = rematch.petInfo:Fetch(petID)
     wipe(counterAbilities)
     for i,abilityID in ipairs(petInfo.abilityList) do
         if petInfo.strongVs[abilityID]==strongVs then
             if i>3 then
-                if not counterAbilities[i-3] or random(100)>40 then 
+                if not counterAbilities[i-3] or random(100)>40 then
                     counterAbilities[i-3] = abilityID
                 end
             else
@@ -139,10 +139,10 @@ function rematch.randomPets:PickCounter(speciesID,info)
     return petID, rematch.petTags:Create(petID,counterAbilities[1] or 0,counterAbilities[2] or 0,counterAbilities[3] or 0)
 end
 
-local opponents = {} 
-local chosenPets = {} 
+local opponents = {}
+local chosenPets = {}
 function rematch.randomPets:BuildCounterTeam(npcID)
-    if not npcID then 
+    if not npcID then
         npcID = rematch.targetInfo.recentTarget
     end
     rematch.savedTeams:Reset("counter")
@@ -150,7 +150,7 @@ function rematch.randomPets:BuildCounterTeam(npcID)
     local team = rematch.savedTeams.counter
     team.name = C.COUNTER_TEAM_NAME
     if npcID then
-        team.targets = {npcID} 
+        team.targets = {npcID}
     end
     local numPets = rematch.targetInfo:GetNumPets(npcID)
     local opponents = rematch.targetInfo:GetNpcPets(npcID)

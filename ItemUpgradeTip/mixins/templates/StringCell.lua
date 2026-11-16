@@ -49,7 +49,7 @@ end
 
 function ItemUpgradeTipStringCellTemplateMixin:OnEnter()
     if ItemUpgradeTipCellMixin.OnEnter ~= nil then
-        ItemUpgradeTipCellMixin.OnEnter(self) 
+        ItemUpgradeTipCellMixin.OnEnter(self)
     end
 
     self:CancelContinuable()
@@ -59,7 +59,7 @@ end
 
 function ItemUpgradeTipStringCellTemplateMixin:OnLeave()
     if ItemUpgradeTipCellMixin.OnLeave ~= nil then
-        ItemUpgradeTipCellMixin.OnLeave(self) 
+        ItemUpgradeTipCellMixin.OnLeave(self)
     end
 
     self.UpdateTooltip = nil

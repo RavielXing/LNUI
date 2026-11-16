@@ -1,16 +1,12 @@
 
-
 local Type, Version = "SFX-Info-URL", 2
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
-
 local max, pairs = math.max, pairs
 
-
 local CreateFrame, UIParent = CreateFrame, UIParent
-
 
 local L = {
 	["Click to select this text."] = "Click to select this text.",
@@ -35,15 +31,12 @@ elseif Locale == "zhCN" then
 elseif Locale == "zhTW" then
 end
 
-
 local KEY_COPY = "|cffffcc00"..L["CTRL+C"].."|r"
 local KEY_EXIT = "|cffffcc00"..L["ESC"].."|r"
 local TXT_COPY = (L["Press %s to copy."]):format(KEY_COPY)
 local TXT_EXIT = (L["Press %s to cancel."]):format(KEY_EXIT)
 
-
 local Tooltip = CreateFrame("GameTooltip", "SFX-Widgets-Tooltip", UIParent, "GameTooltipTemplate")
-
 
 local EditBox
 
@@ -79,7 +72,6 @@ local function EditBox_OnTextChanged(self)
 	self:SetText(Text)
 	EditBox_OnFocusGained(self)
 end
-
 
 local Buttons = {}
 
@@ -117,7 +109,6 @@ local function Button_OnClick(self)
 
 	Info:Hide()
 end
-
 
 local Methods = {
 
@@ -230,7 +221,6 @@ local Methods = {
 	end,
 
 }
-
 
 local function Constructor()
 	local Frame = CreateFrame("Frame", nil, UIParent)

@@ -1,5 +1,5 @@
 -- 弹窗：确认（只有确定）、询问（确定/取消）、输入、复制。
--- 原生模式走DialogBox；老UI仍用暴雪StaticPopup，样子、Esc、超时、排队跟游戏里别的弹窗一致。
+-- 平时走DialogBox；对话框的暴雪件缺了（Art.lua里兜底为dialogNative）时用暴雪StaticPopup，样子、Esc、超时、排队跟游戏里别的弹窗一致。
 -- 前三种共用一张弹窗定义，同一时间只开得出一个，后来的顶掉先开的（先开的那个不回调）。
 -- 回调跟着每次请求走（放在弹窗的data里），不写进共用的定义表：定义表下一次请求就被改了，
 -- 回调要是挂在它上面，点旧弹窗会调到新请求的回调。
@@ -83,7 +83,7 @@ local function ShowConfirm(text, request, buttonCancel, showAlert)
 end
 
 local function UseCustomDialog()
-    return UI.native and not UI:IsArtMissing('dialogNative')
+    return not UI:IsArtMissing('dialogNative')
 end
 
 -- key只是调用方给的标记，记在请求上；同一时间只开一个框，同一个key重复请求跟不同key一样是后来的顶掉先开的。
@@ -105,7 +105,7 @@ function UI:CallMessageDialog(text, callback, key, ...)
     return ShowConfirm(text, request, CANCEL)
 end
 
--- 输入框60秒没人理就当取消。maxBytes是能输入的字数（暴雪弹窗按字数限），不给就32；width只老UI用，原生框统一占满。
+-- 输入框60秒没人理就当取消。maxBytes是能输入的字数（暴雪弹窗按字数限），不给就32；width只StaticPopup用，DialogBox统一占满。
 function UI:CallInputDialog(text, callback, key, default, maxBytes, width, ...)
     if UseCustomDialog() then
         return UI:GetDialogBox():ShowInput(text, callback, key, default, maxBytes, width, ...)

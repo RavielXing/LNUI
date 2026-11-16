@@ -78,7 +78,6 @@ local function CheckUnitInRaid(name,shortName)
 	return false
 end
 
-
 local function InviteBut()
 	local gplayers = GetNumGuildMembers() or 0
 	local t = GetTime()
@@ -137,7 +136,7 @@ local function InviteList(list,noNewList)
 end
 local function CreateInviteList(text)
 	local list = {}
-	if not text then 
+	if not text then
 		return list
 	end
 	for c in text:gmatch("[^\n;,\t ]+") do
@@ -294,7 +293,6 @@ function module.options:Load()
 		self.dropDown.Lines = #self.dropDown.List
 	end
 
-
 	self.butInv = ELib:Button(self,L.inviteinv):Size(200,20):Point(245,-30):OnClick(function() InviteBut() end)
 	self.butInv.txt = ELib:Text(self,"/rt inv",11):Size(100,20):Point("LEFT",self.butInv,"RIGHT",5,0)
 
@@ -307,7 +305,6 @@ function module.options:Load()
 	self.butListInv = ELib:Button(self,L.InviteListButton):Size(430,20):Point(15,-115):OnClick(function() self.listInvFrame:Show() end)
 	self.butListInv.txt = ELib:Text(self,"/rt invlist 1",11):Size(100,20):Point("LEFT",self.butListInv,"RIGHT",5,0)
 
-
 	self.listInvFrame = ELib:Popup(L.InviteListButton):Size(400,400)
 	self.listInvFrame.edit = ELib:MultiEdit(self.listInvFrame):Point("TOP",0,-60):Size(386,314):OnChange(function(_,isUser)
 		if not isUser then return end
@@ -315,7 +312,7 @@ function module.options:Load()
 	end)
 	self.listInvFrame.tip = ELib:Text(self.listInvFrame,L.InviteListTip,12):Point(15,-45)
 	for i=1,4 do
-		self.listInvFrame["butList"..i] = ELib:Button(self.listInvFrame,i):Size(390/4,20):Point(5+(i-1)*(390/4),-20):OnClick(function(self) 
+		self.listInvFrame["butList"..i] = ELib:Button(self.listInvFrame,i):Size(390/4,20):Point(5+(i-1)*(390/4),-20):OnClick(function(self)
 			for j=1,4 do self:GetParent()["butList"..j]:Enable() end
 			self:Disable()
 
@@ -330,8 +327,7 @@ function module.options:Load()
 		InviteList(CreateInviteList(VMRT.InviteTool["ListInv"..(self.listInvFrame.currList)]))
 	end)
 
-
-	self.chkInvByChat = ELib:Check(self,L.invitewords,VMRT.InviteTool.InvByChat):Point("TOPLEFT",self.butListInv,"BOTTOMLEFT",0,-15):OnClick(function(self) 
+	self.chkInvByChat = ELib:Check(self,L.invitewords,VMRT.InviteTool.InvByChat):Point("TOPLEFT",self.butListInv,"BOTTOMLEFT",0,-15):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.InviteTool.InvByChat = true
 			module:RegisterEvents('CHAT_MSG_WHISPER','CHAT_MSG_BN_WHISPER')
@@ -341,7 +337,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkOnlyGuild = ELib:Check(self,L.inviteguildonly,VMRT.InviteTool.OnlyGuild):Point("TOPLEFT",self.chkInvByChat,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkOnlyGuild = ELib:Check(self,L.inviteguildonly,VMRT.InviteTool.OnlyGuild):Point("TOPLEFT",self.chkInvByChat,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.InviteTool.OnlyGuild = true
 		else
@@ -349,7 +345,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkInvByChatSay = ELib:Check(self,L.invitewordssay,VMRT.InviteTool.InvByChatSay):Point("TOPLEFT",self.chkOnlyGuild,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkInvByChatSay = ELib:Check(self,L.invitewordssay,VMRT.InviteTool.InvByChatSay):Point("TOPLEFT",self.chkOnlyGuild,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.InviteTool.InvByChatSay = true
 			module:RegisterEvents('CHAT_MSG_SAY','CHAT_MSG_YELL')
@@ -359,13 +355,12 @@ function module.options:Load()
 		end
 	end)
 
-
 	self.wordsInput = ELib:Edit(self):Size(650,20):Point("TOPLEFT",self.chkInvByChatSay,"BOTTOMLEFT",0,-5):Tooltip(L.invitewordstooltip.."\n"..L.invitewordstooltipany):Text(VMRT.InviteTool.Words):OnChange(function(self)
 		VMRT.InviteTool.Words = self:GetText()
 		createInvWordsArray()
-	end) 
+	end)
 
-	self.chkAutoInvAccept = ELib:Check(self,L.inviteaccept,VMRT.InviteTool.AutoInvAccept):Point("TOPLEFT",self.wordsInput,"BOTTOMLEFT",0,-15):OnClick(function(self) 
+	self.chkAutoInvAccept = ELib:Check(self,L.inviteaccept,VMRT.InviteTool.AutoInvAccept):Point("TOPLEFT",self.wordsInput,"BOTTOMLEFT",0,-15):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.InviteTool.AutoInvAccept = true
 			module:RegisterEvents('PARTY_INVITE_REQUEST')
@@ -375,7 +370,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkAutoPromote = ELib:Check(self,L.inviteAutoPromote,VMRT.InviteTool.AutoPromote):Point("TOPLEFT",self.chkAutoInvAccept,"BOTTOMLEFT",0,-15):OnClick(function(self) 
+	self.chkAutoPromote = ELib:Check(self,L.inviteAutoPromote,VMRT.InviteTool.AutoPromote):Point("TOPLEFT",self.chkAutoInvAccept,"BOTTOMLEFT",0,-15):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.InviteTool.AutoPromote = true
 		else
@@ -406,16 +401,14 @@ function module.options:Load()
 		self.dropDownAutoPromote.Lines = #self.dropDownAutoPromote.List
 	end
 
-
 	self.autoPromoteInput = ELib:Edit(self):Size(650,20):Point("TOPLEFT",self.dropDownAutoPromote,"BOTTOMLEFT",0,-5):Tooltip(L.inviteAutoPromoteTooltip):Text(VMRT.InviteTool.PromoteNames):OnChange(function(self)
 		VMRT.InviteTool.PromoteNames = self:GetText()
 		createPromoteArray()
-	end) 
+	end)
 
 	self.butRaidDemote = ELib:Button(self,L.inviteRaidDemote):Size(430,20):Point("TOPLEFT",self.autoPromoteInput,"BOTTOMLEFT",0,-5):OnClick(function() demoteRaid() end)
 
-
-	self.chkRaidDiff = ELib:Check(self,L.InviteRaidDiffCheck,VMRT.InviteTool.AutoRaidDiff):Point("TOPLEFT",self.butRaidDemote,"BOTTOMLEFT",0,-15):OnClick(function(self) 
+	self.chkRaidDiff = ELib:Check(self,L.InviteRaidDiffCheck,VMRT.InviteTool.AutoRaidDiff):Point("TOPLEFT",self.butRaidDemote,"BOTTOMLEFT",0,-15):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.InviteTool.AutoRaidDiff = true
 		else
@@ -460,9 +453,7 @@ function module.options:Load()
 
 	self.dropDownRaidDiffText = ELib:Text(self,L.InviteRaidDiff,11):Size(150,20):Point("TOPLEFT",self.dropDownRaidDiff,-180,0)
 
-
-
-	self.chkEnableMasterLooter = ELib:Check(self,L.InviteMasterlootersEnable,VMRT.InviteTool.LootMethodEnabled):Point("TOPLEFT",self.dropDownRaidDiff,"BOTTOMLEFT",-175,-5):OnClick(function(self) 
+	self.chkEnableMasterLooter = ELib:Check(self,L.InviteMasterlootersEnable,VMRT.InviteTool.LootMethodEnabled):Point("TOPLEFT",self.dropDownRaidDiff,"BOTTOMLEFT",-175,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.InviteTool.LootMethodEnabled = true
 		else
@@ -507,15 +498,13 @@ function module.options:Load()
 		self.dropDownLootMethod:SetText( methodName or "" )
 	end
 	self.dropDownLootMethodText = ELib:Text(self,LOOT_METHOD..":",11):Size(175,20):Point("TOPLEFT",self.dropDownLootMethod,-175,0)
-	
-	
+
 	self.masterlotersInput = ELib:Edit(self):Size(250,20):Point("TOPLEFT",self.dropDownLootMethod,"BOTTOMLEFT",0,-5):Tooltip(L.InviteMasterlootersTooltip):Text(VMRT.InviteTool.MasterLooters):OnChange(function(self)
 		VMRT.InviteTool.MasterLooters = self:GetText()
 		createMastelootersArray()
-	end) 
+	end)
 	self.masterlotersInputText = ELib:Text(self,L.InviteMasterlooters,11):Size(175,20):Point("TOPLEFT",self.masterlotersInput,-175,0)
-	
-	
+
 	local LootThresholdDropDown = {
 		{2,"|c"..select(4,GetItemQualityColor(2))..ITEM_QUALITY2_DESC},
 		{3,"|c"..select(4,GetItemQualityColor(3))..ITEM_QUALITY3_DESC},
@@ -553,9 +542,6 @@ function module.options:Load()
 	end
 	self.dropDownLootThresholdText = ELib:Text(self,LOOT_THRESHOLD..":",11):Size(175,20):Point("TOPLEFT",self.dropDownLootThreshold,-175,0)
 
-
-
-
 	if ExRT.isClassic then
 		self.chkRaidDiff:Hide()
 		self.dropDownRaidDiff:Hide()
@@ -568,7 +554,6 @@ function module.options:Load()
 		self.dropDownLootThreshold:Hide()
 		self.dropDownLootThresholdText:Hide()
 	end
-
 
 	self.HelpPlate = {
 		FramePos = { x = 0, y = 0 },FrameSize = { width = 660, height = 615 },
@@ -611,7 +596,6 @@ function module.options:Load()
 	end
 	self.dropDownAutoPromote:UpdateText()
 end
-
 
 local promoteRosterUpdate
 do
@@ -766,7 +750,6 @@ end
 module.main.CHAT_MSG_SAY = module.main.CHAT_MSG_WHISPER
 module.main.CHAT_MSG_YELL = module.main.CHAT_MSG_WHISPER
 
-
 function module.main:CHAT_MSG_BN_WHISPER(msg,sender,_,_,_,_,_,_,_,_,_,_,senderBnetIDAccount)
 	if (issecretvalue and issecretvalue(sender)) then
 		return
@@ -775,15 +758,15 @@ function module.main:CHAT_MSG_BN_WHISPER(msg,sender,_,_,_,_,_,_,_,_,_,_,senderBn
 	if not ((msg and module.db.invWordsArray[msg]) or module.db.invWordsArray["ANYKEYWORD"]) then
 		return
 	end
-	if not IsInRaid() and GetNumGroupMembers() == 5 then 
+	if not IsInRaid() and GetNumGroupMembers() == 5 then
 		if not ExRT.isMN or not InCombatLockdown() then
 			C_PartyInfo_ConvertToRaid()
 		end
 	end
 
 	if not ExRT.isClassic then
-		local _,BNcount=BNGetNumFriends() 
-		for friendIndex=1,BNcount do 
+		local _,BNcount=BNGetNumFriends()
+		for friendIndex=1,BNcount do
 			if senderBnetIDAccount == BNGetFriendInfo(friendIndex) then
 				local numGameAccounts = C_BattleNet.GetFriendNumGameAccounts(friendIndex)
 				for accountIndex=1,numGameAccounts do
@@ -796,8 +779,8 @@ function module.main:CHAT_MSG_BN_WHISPER(msg,sender,_,_,_,_,_,_,_,_,_,_,senderBn
 			end
 		end
 	else
-		local _,BNcount=BNGetNumFriends() 
-		for i=1,BNcount do 
+		local _,BNcount=BNGetNumFriends()
+		for i=1,BNcount do
 			if senderBnetIDAccount == BNGetFriendInfo(i) then
 				local numGameAccounts = BNGetNumFriendGameAccounts(i)
 				for j=1,numGameAccounts do
@@ -821,7 +804,6 @@ local function IsRaidLeader()
 	end
 end
 
-
 local lootMethodToID = {
 	freeforall = 0,
 	group = 3,
@@ -833,7 +815,6 @@ local lootMethodToID = {
 local function TransitionLootMethodFromOpt(opt)
 	return lootMethodToID[opt]
 end
-
 
 local scheludedRaidUpdate = nil
 local function AutoRaidSetup()

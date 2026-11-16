@@ -1,5 +1,5 @@
-local _, ns = ...
 
+local _, ns = ...
 
 local function ItemStatus(itemID, numNeed, note, spacer)
     local txt
@@ -43,7 +43,6 @@ local function ReputationGain(value, factionID)
     return ns.status.LightBlue('+' .. value .. ' ' .. factionName)
 end
 
-
 local function RenderPinTooltip(pin)
     local x, _ = pin:GetCenter()
     local parentX, _ = pin:GetParent():GetCenter()
@@ -57,6 +56,7 @@ local function RenderPinTooltip(pin)
     ns.PrepareLinks(pin.note)
 
     C_Timer.After(0, function()
+
         GameTooltip:SetText(ns.RenderLinks(pin.label, true))
 
         if pin.location then

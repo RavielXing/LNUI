@@ -8,12 +8,12 @@ local default = {
     rowHeight = 20,
     columns = {
         {
-            label = "A", 
-            key = "A", 
+            label = "A",
+            key = "A",
             width = 50,
             justifyH = "CENTER",
             justifyV = "MIDDLE",
-            points = { 
+            points = {
                 {"BOTTOMLEFT", 2, 2},
                 {"BOTTOMRIGHT", -2, 2},
             },
@@ -78,8 +78,6 @@ end
 local function Cell_SetValue(self, value)
     self.text:SetText(value or "")
 end
-
-
 
 local function Row_OnEnter(row)
     if row.parent then row = row.parent end

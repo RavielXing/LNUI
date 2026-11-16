@@ -9,17 +9,17 @@ function rematch.loadoutPanel:Update()
     for i=1,3 do
         local petID,ability1,ability2,ability3,locked = C_PetJournal.GetPetLoadOutInfo(i)
 
-        self.Loadouts[i].petID = petID 
+        self.Loadouts[i].petID = petID
         self.Loadouts[i].Pet.petID = petID
         if C_PetBattles.IsInBattle() then
-            petID = "battle:1:"..i 
+            petID = "battle:1:"..i
         end
 
-        self:FillSpecial(self.Loadouts[i],self.Loadouts[i]:GetID()) 
-        self:FillLoadout(self.Loadouts[i],petID) 
-        self.Loadouts[i].AbilityBar:FillAbilityBar(petID,ability1,ability2,ability3) 
-        self:FillStatusBars(self.Loadouts[i],petID) 
-        self:FillModelScene(self.Loadouts[i],petID) 
+        self:FillSpecial(self.Loadouts[i],self.Loadouts[i]:GetID())
+        self:FillLoadout(self.Loadouts[i],petID)
+        self.Loadouts[i].AbilityBar:FillAbilityBar(petID,ability1,ability2,ability3)
+        self:FillStatusBars(self.Loadouts[i],petID)
+        self:FillModelScene(self.Loadouts[i],petID)
 
         self.Loadouts[i].AbilityBar:SetShown(not locked)
         self.Loadouts[i].LockOverlay.RequirementsText:SetShown(locked)
@@ -197,8 +197,8 @@ function rematch.loadoutPanel:OnShow()
     rematch.events:Register(self,"REMATCH_ABILITIES_CHANGED",self.Update)
     rematch.events:Register(self,"REMATCH_PET_PICKED_UP_ON_CURSOR",self.Update)
     rematch.events:Register(self,"REMATCH_PET_DROPPED_FROM_CURSOR",self.Update)
-    rematch.events:Register(self,"PET_BATTLE_HEALTH_CHANGED",self.Update) 
-    rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_TEAM_LOADED) 
+    rematch.events:Register(self,"PET_BATTLE_HEALTH_CHANGED",self.Update)
+    rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_TEAM_LOADED)
     self:UpdateGlow()
 end
 
@@ -222,7 +222,6 @@ function rematch.loadoutPanel:BlingLoadouts()
     end
 end
 
-
 function rematch.loadoutPanel:LoadoutOnEnter()
     self.Highlight:Show()
     rematch.cardManager:OnEnter(rematch.petCard,self,self.petID)
@@ -230,7 +229,7 @@ end
 
 function rematch.loadoutPanel:LoadoutOnLeave()
     self.Highlight:Hide()
-    if GetMouseFoci()[1]~=self.Pet then 
+    if GetMouseFoci()[1]~=self.Pet then
         rematch.cardManager:OnLeave(rematch.petCard,self,self.petID)
     end
 end
@@ -249,15 +248,15 @@ end
 
 function rematch.loadoutPanel:LoadoutOnClick(button)
     if rematch.utils:IsJournalLocked() then
-        rematch.cardManager:OnClick(rematch.petCard,self,self.petID) 
+        rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
     elseif button=="RightButton" then
         if rematch.petInfo:Fetch(self.petID).idType=="pet" then
             rematch.menus:Show("LoadoutMenu",self,{slot=self:GetID(),petID=self.petID},"cursor")
         end
     else
-        if rematch.utils:IsPetOnCursor() then 
+        if rematch.utils:IsPetOnCursor() then
             rematch.loadoutPanel.LoadoutOnReceiveDrag(self)
-        else 
+        else
             rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
         end
     end
@@ -286,12 +285,11 @@ function rematch.loadoutPanel:LoadoutOnReceiveDrag()
             ClearCursor()
             rematch.loadouts:SlotPet(self:GetID(),petID)
             rematch.petCard:Hide()
-            rematch.loadoutPanel.LoadoutOnEnter(self) 
+            rematch.loadoutPanel.LoadoutOnEnter(self)
             PlaySound(C.SOUND_DRAG_STOP)
         end
     end
 end
-
 
 function rematch.loadoutPanel:PetOnEnter()
     self:GetParent().Highlight:Show()
@@ -323,7 +321,7 @@ end
 
 function rematch.loadoutPanel:PetOnClick(button)
     if rematch.utils:IsJournalLocked() then
-        rematch.cardManager:OnClick(rematch.petCard,self,self.petID) 
+        rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
     elseif rematch.utils:IsPetOnCursor() then
         rematch.loadoutPanel.PetOnReceiveDrag(self)
     else
@@ -372,10 +370,9 @@ function rematch.loadoutPanel.AbilityFlyout:OnUpdate(elapsed)
     end
 end
 
-
 function rematch.loadoutPanel:SpecialOnEnter()
     rematch.textureHighlight:Show(self.Icon)
-    rematch.tooltip:ShowSimpleTooltip(self) 
+    rematch.tooltip:ShowSimpleTooltip(self)
 end
 
 function rematch.loadoutPanel:SpecialOnLeave()
@@ -400,7 +397,6 @@ function rematch.loadoutPanel:SpecialOnClick(button)
         rematch.menus:Show("SpecialMenu",self,{slot=self:GetParent():GetID()},"cursor")
     end
 end
-
 
 function rematch.loadoutPanel:LockOnEnter()
     rematch.textureHighlight:Show(self)

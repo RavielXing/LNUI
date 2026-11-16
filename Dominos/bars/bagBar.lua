@@ -259,7 +259,6 @@ BagBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
     }
 }
 
-
 local BagBarModule = Addon:NewModule('BagBar', 'AceEvent-3.0')
 
 function BagBarModule:Load()
@@ -416,6 +415,7 @@ function BagBarModule:RegisterKeyRingButton()
     end
 
     if Addon:IsGameType("vanilla", "tbc") then
+
         KeyRingButton:Hide()
 
         local keyring = CreateFrame('CheckButton', AddonName .. 'KeyRingButton', UIParent, 'ItemButtonTemplate')

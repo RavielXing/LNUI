@@ -7,7 +7,6 @@ local ARROW = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\arrow'
 local CIRCLE = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\circle'
 local LINE = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\line'
 
-
 local function ResetPin(pin)
     pin.texture:SetRotation(0)
     pin.texture:SetTexCoord(0, 1, 0, 1)
@@ -15,12 +14,11 @@ local function ResetPin(pin)
     pin.frameOffset = 0
     pin.rotation = nil
     pin:SetAlpha(1)
-    if pin.SetScalingLimits then 
+    if pin.SetScalingLimits then
         pin:SetScalingLimits(nil, nil, nil)
     end
     return pin.texture
 end
-
 
 local POI = Class('POI')
 
@@ -92,7 +90,6 @@ function POI:Draw(pin, xy)
     return HandyNotes:getXY(xy)
 end
 
-
 local Glow = Class('Glow', POI)
 
 function Glow:Draw(pin, xy)
@@ -114,14 +111,13 @@ function Glow:Draw(pin, xy)
     if self.r then t:SetVertexColor(self.r, self.g, self.b, self.a or 0.5) end
 
     pin.frameOffset = 1
-    if pin.SetScalingLimits then 
+    if pin.SetScalingLimits then
         pin:SetScalingLimits(1, 1.0, 1.2)
     end
     pin:SetAlpha(hn_alpha * self.alpha)
     pin:SetSize(size, size)
     return HandyNotes:getXY(xy)
 end
-
 
 local Path = Class('Path', POI)
 
@@ -178,7 +174,6 @@ function Path:Draw(pin, type, xy1, xy2)
     end
 end
 
-
 local function Circle(attrs)
     local coords = {}
     local origin = attrs.origin
@@ -195,7 +190,6 @@ local function Circle(attrs)
     return unpack(coords)
 end
 
-
 local function Square(attrs)
     local coords = {}
     local origin = attrs.origin
@@ -210,7 +204,6 @@ local function Square(attrs)
 
     return unpack(coords)
 end
-
 
 local Line = Class('Line', Path)
 
@@ -247,7 +240,6 @@ function Line:Render(map, template)
     end
 end
 
-
 local Arrow = Class('Arrow', Line)
 
 function Arrow:Render(map, template)
@@ -257,7 +249,7 @@ end
 
 function Arrow:Draw(pin, type, xy1, xy2)
     local x, y = Line.Draw(self, pin, type, xy1, xy2)
-    if x and y then return x, y end 
+    if x and y then return x, y end
 
     local head_length = pin.minimap and 40 or (pin.parentHeight * 0.04)
     local head_width = pin.minimap and 15 or (pin.parentHeight * 0.015)
@@ -284,7 +276,6 @@ function Arrow:Draw(pin, type, xy1, xy2)
     return x2, y2
 end
 
-
 local Entrance = Class('Entrance', POI)
 
 function Entrance:Initialize(attrs)
@@ -292,7 +283,6 @@ function Entrance:Initialize(attrs)
 
     self.label = L['poi_entrance_label']
 end
-
 
 ns.poi = {
     POI = POI,

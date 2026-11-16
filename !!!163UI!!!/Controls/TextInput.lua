@@ -35,7 +35,6 @@ function methods:CtlLoadValue(v)
     CoreScheduleTimer(false, .1, setAgain, self.edit)
 end
 
-
 function methods:CtlEnable()
     self._disabled = nil;
     self.title:SetTextColor(self.title:GetFontObject():GetTextColor());

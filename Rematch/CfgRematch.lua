@@ -43,6 +43,6 @@ U1RegisterAddon("Rematch", {
 
     {
         type = "text",
-        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",       
+        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",
     },
 });

@@ -8,7 +8,6 @@ local initSV = SELFAQ.initSV
 local loopSlots = SELFAQ.loopSlots
 local chatInfo = SELFAQ.chatInfo
 
-
 for k,v in pairs(SELFAQ.gearSlots) do
     _G["BINDING_NAME_GEARBAR_BUTTON"..v] = SELFAQ.slotToName[v]
 end
@@ -18,7 +17,6 @@ _G.BINDING_HEADER_GEARBAR_INVENTORYBAR_BUTTON = L["Equipment Bar Button"]
 _G.BINDING_HEADER_GEARBAR = "GearBar"
 
 SELFAQ.main = CreateFrame("Frame")
-
 
 function SELFAQ.mainInit()
 

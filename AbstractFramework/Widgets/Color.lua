@@ -21,14 +21,14 @@ local ACCENT_COLOR_ALT = {["hex"] = "ffff0066", ["t"] = {1, 0, 0.4, 1}, ["normal
 local COLORS = {
     ["accent"] = AF.Copy(ACCENT_COLOR),
 
-    ["blazing_tangerine"] = AF.Copy(ACCENT_COLOR), 
-    ["vivid_raspberry"] = AF.Copy(ACCENT_COLOR_ALT), 
+    ["blazing_tangerine"] = AF.Copy(ACCENT_COLOR),
+    ["vivid_raspberry"] = AF.Copy(ACCENT_COLOR_ALT),
 
     ["background"] = {["hex"] = "d91a1a1a", ["t"] = {0.1, 0.1, 0.1, 0.85}},
     ["background_lighter"] = {["hex"] = "d9333333", ["t"] = {0.2, 0.2, 0.2, 0.85}},
     ["border"] = {["hex"] = "ff000000", ["t"] = {0, 0, 0, 1}},
-    ["header"] = {["hex"] = "ff202020", ["t"] = {0.127, 0.127, 0.127, 1}}, 
-    ["widget"] = {["hex"] = "ff262626", ["t"] = {0.15, 0.15, 0.15, 1}}, 
+    ["header"] = {["hex"] = "ff202020", ["t"] = {0.127, 0.127, 0.127, 1}},
+    ["widget"] = {["hex"] = "ff262626", ["t"] = {0.15, 0.15, 0.15, 1}},
     ["widget_dark"] = {["hex"] = "ff202020", ["t"] = {0.127, 0.127, 0.127, 1}},
     ["widget_highlight"] = {["hex"] = "ff333333", ["t"] = {0.2, 0.2, 0.2, 1}},
     ["mask"] = {["hex"] = "b3333333", ["t"] = {0.2, 0.2, 0.2, 0.7}},
@@ -40,11 +40,11 @@ local COLORS = {
     ["font_shadow"] = {["hex"] = "ff000000", ["t"] = {0, 0, 0, 1}},
     ["tip"] = {["hex"] = "ffb2b2b2", ["t"] = {0.7, 0.7, 0.7, 1}},
     ["highlight"] = {["hex"] = "40ffffff", ["t"] = {1, 1, 1, 0.25}},
-    ["highlight_add"] = {["hex"] = "ff1a1a1a", ["t"] = {0.1, 0.1, 0.1, 1}}, 
+    ["highlight_add"] = {["hex"] = "ff1a1a1a", ["t"] = {0.1, 0.1, 0.1, 1}},
 
-    ["sheet_normal"] = {["t"] = {0.15, 0.15, 0.15, 0.9}}, 
-    ["sheet_normal2"] = {["t"] = {0.17, 0.17, 0.17, 0.9}}, 
-    ["sheet_highlight"] = {["t"] = {0.2, 0.2, 0.2, 0.9}}, 
+    ["sheet_normal"] = {["t"] = {0.15, 0.15, 0.15, 0.9}},
+    ["sheet_normal2"] = {["t"] = {0.17, 0.17, 0.17, 0.9}},
+    ["sheet_highlight"] = {["t"] = {0.2, 0.2, 0.2, 0.9}},
     ["sheet_cell_highlight"] = {["t"] = {0.3, 0.3, 0.3, 0.9}},
 
     ["red"] = {["hex"] = "ffff0000", ["t"] = {1, 0, 0, 1}},
@@ -139,7 +139,7 @@ local COLORS = {
     ["marker7"] = {["hex"] = "ffff2020", ["t"] = {1, 0.125, 0.125}},
     ["marker8"] = {["hex"] = "ffffffff", ["t"] = {1, 1, 1}},
 
-    ["MANA"] = {["hex"] = "ff007fff", ["t"] = {0, 0.5, 1}}, 
+    ["MANA"] = {["hex"] = "ff007fff", ["t"] = {0, 0.5, 1}},
     ["RAGE"] = {["hex"] = "ffff0000", ["t"] = {1, 0, 0}},
     ["FOCUS"] = {["hex"] = "ffff7f3f", ["t"] = {1, 0.50, 0.25}},
     ["ENERGY"] = {["hex"] = "ffffff00", ["t"] = {1, 1, 0}},
@@ -148,14 +148,14 @@ local COLORS = {
     ["RUNE_FROST"] = {["hex"] = "ff5798db", ["t"] = {0.34, 0.6, 0.86}},
     ["RUNE_UNHOLY"] = {["hex"] = "ff99d144", ["t"] = {0.6, 0.82, 0.27}},
     ["RUNIC_POWER"] = {["hex"] = "ff00d1ff", ["t"] = {0, 0.82, 1}},
-    ["SOUL_SHARDS"] = {["hex"] = "ff9482c9", ["t"] = {0.58, 0.51, 0.79}}, 
+    ["SOUL_SHARDS"] = {["hex"] = "ff9482c9", ["t"] = {0.58, 0.51, 0.79}},
     ["LUNAR_POWER"] = {["hex"] = "ff4c84e5", ["t"] = {0.30, 0.52, 0.90}},
-    ["HOLY_POWER"] = {["hex"] = "fff2e54d", ["t"] = {0.95, 0.9, 0.3}}, 
+    ["HOLY_POWER"] = {["hex"] = "fff2e54d", ["t"] = {0.95, 0.9, 0.3}},
     ["MAELSTROM"] = {["hex"] = "ff007fff", ["t"] = {0, 0.5, 1}},
-    ["INSANITY"] = {["hex"] = "ff9933ff", ["t"] = {0.6, 0.2, 1}}, 
+    ["INSANITY"] = {["hex"] = "ff9933ff", ["t"] = {0.6, 0.2, 1}},
     ["CHI"] = {["hex"] = "ffb5ffea", ["t"] = {0.71, 1, 0.92}},
     ["ESSENCE"] = {["hex"] = "FF76DFD1", ["t"] = {0.46, 0.87, 0.82}, ["start"] = {0.71, 0.82, 1}, ["end"] = {1, 0.75, 0.75}},
-    ["ARCANE_CHARGES"] = {["hex"] = "ff009eff", ["t"] = {0, 0.62, 1}}, 
+    ["ARCANE_CHARGES"] = {["hex"] = "ff009eff", ["t"] = {0, 0.62, 1}},
     ["FURY"] = {["hex"] = "ffc842fc", ["t"] = {0.788, 0.259, 0.992}},
     ["PAIN"] = {["hex"] = "ffff9c00", ["t"] = {1, 0.612, 0}},
     ["AMMOSLOT"] = {["hex"] = "ffcc9900", ["t"] = {0.80, 0.60, 0}},
@@ -165,15 +165,15 @@ local COLORS = {
     ["STAGGER_YELLOW"] = {["hex"] = "fffff9b7", ["t"] = {1, 0.98, 0.72}},
     ["STAGGER_RED"] = {["hex"] = "ffff6b6b", ["t"] = {1, 0.42, 0.42}},
 
-    ["Poor"] = {["hex"] = "ff9d9d9d", ["t"] = {0.615686297416687, 0.615686297416687, 0.615686297416687, 1}}, 
-    ["Common"] = {["hex"] = "ffffffff", ["t"] = {1, 1, 1, 1}}, 
-    ["Uncommon"] = {["hex"] = "ff1eff00", ["t"] = {0.1176470667123795, 1, 0, 1}}, 
-    ["Rare"] = {["hex"] = "ff0070dd", ["t"] = {0, 0.4392157196998596, 0.8666667342185974, 1}}, 
-    ["Epic"] = {["hex"] = "ffa335ee", ["t"] = {0.6392157077789307, 0.207843154668808, 0.9333333969116211, 1}}, 
-    ["Legendary"] = {["hex"] = "ffff8000", ["t"] = {1, 0.501960813999176, 0, 1}}, 
-    ["Artifact"] = {["hex"] = "ffe6cc80", ["t"] = {0.9019608497619629, 0.8000000715255737, 0.501960813999176, 1}}, 
-    ["Heirloom"] = {["hex"] = "ff00ccff", ["t"] = {0, 0.8000000715255737, 1, 1}}, 
-    ["WoWToken"] = {["hex"] = "ff00ccff", ["t"] = {0, 0.8000000715255737, 1, 1}}, 
+    ["Poor"] = {["hex"] = "ff9d9d9d", ["t"] = {0.615686297416687, 0.615686297416687, 0.615686297416687, 1}},
+    ["Common"] = {["hex"] = "ffffffff", ["t"] = {1, 1, 1, 1}},
+    ["Uncommon"] = {["hex"] = "ff1eff00", ["t"] = {0.1176470667123795, 1, 0, 1}},
+    ["Rare"] = {["hex"] = "ff0070dd", ["t"] = {0, 0.4392157196998596, 0.8666667342185974, 1}},
+    ["Epic"] = {["hex"] = "ffa335ee", ["t"] = {0.6392157077789307, 0.207843154668808, 0.9333333969116211, 1}},
+    ["Legendary"] = {["hex"] = "ffff8000", ["t"] = {1, 0.501960813999176, 0, 1}},
+    ["Artifact"] = {["hex"] = "ffe6cc80", ["t"] = {0.9019608497619629, 0.8000000715255737, 0.501960813999176, 1}},
+    ["Heirloom"] = {["hex"] = "ff00ccff", ["t"] = {0, 0.8000000715255737, 1, 1}},
+    ["WoWToken"] = {["hex"] = "ff00ccff", ["t"] = {0, 0.8000000715255737, 1, 1}},
 }
 
 AF.RegisterCallback("AF_LOADED", function()
@@ -198,7 +198,6 @@ function AF.GetColorRGB(color, alpha, factor)
         return AF.ConvertHEXToRGB(color)
     end
 
-
     if alpha or factor then
         factor = factor or 1
         alpha = alpha or COLORS[color]["t"][4] or 1
@@ -218,7 +217,6 @@ function AF.GetColorTable(color, alpha, factor)
         return {AF.ConvertHEXToRGB(color)}
     end
 
-
     factor = factor or 1
     alpha = alpha or COLORS[color]["t"][4] or 1
 
@@ -235,7 +233,6 @@ function AF.GetColorHex(color, alpha, factor)
             return color:gsub("#", "")
         end
     end
-
 
     if alpha or factor then
         local r, g, b, a = AF.GetColorRGB(color, alpha, factor)
@@ -420,11 +417,11 @@ end
 
 function AF.GetUnitClassColor(unit)
     local class
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then 
+    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then
         class = UnitClassBase(unit)
-    elseif AF.IsPet(unit) then 
+    elseif AF.IsPet(unit) then
         class = "PET"
-    elseif AF.IsVehicle(UnitGUID(unit)) then 
+    elseif AF.IsVehicle(UnitGUID(unit)) then
         class = "VEHICLE"
     else
         class = "NPC"
@@ -444,7 +441,7 @@ function AF.GetReactionColor(unit, alpha, factor)
 end
 
 function AF.GetUnitColor(unit)
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then 
+    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then
         local class = UnitClassBase(unit)
         return AF.GetClassColor(class)
     else
@@ -454,7 +451,7 @@ end
 
 function AF.GetUnitColorName(unit)
     local name
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then 
+    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then
         local class = UnitClassBase(unit)
         name = class
     else
@@ -489,7 +486,7 @@ function AF.GetPowerColor(power, unit, alpha, factor)
     factor = factor or 1
 
     if COLORS[power] then
-        if COLORS[power]["start"] then 
+        if COLORS[power]["start"] then
             return COLORS[power]["start"][1] * factor, COLORS[power]["start"][2] * factor, COLORS[power]["start"][3] * factor, alpha,
                 COLORS[power]["end"][1] * factor, COLORS[power]["end"][2] * factor, COLORS[power]["end"][3] * factor, alpha
         else

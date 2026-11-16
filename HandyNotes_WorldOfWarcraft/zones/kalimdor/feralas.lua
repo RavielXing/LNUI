@@ -11,54 +11,50 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 69, settings = true})
-
 
 map.nodes[53606460] = Rare({
     id = 90816,
     rewards = {
-        Transmog({item = 7489, type = L['mail']}), 
-        Transmog({item = 7475, type = L['cloth']}) 
+        Transmog({item = 7489, type = L['mail']}),
+        Transmog({item = 7475, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[49603060] = Rare({
     id = 43488,
     rewards = {
-        Transmog({item = 7407, type = L['leather']}) 
+        Transmog({item = 7407, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[49002080] = Rare({
     id = 5345,
     rewards = {
-        Transmog({item = 7461, type = L['mail']}) 
+        Transmog({item = 7461, type = L['mail']})
     }
-}) 
-
+})
 
 map.nodes[51601080] = ns.node.AnniversaryRare({
     id = 121912,
     quest = 47463,
     rewards = {
-        Transmog({item = 150391, slot = L['cloth']}), 
-        Transmog({item = 150397, slot = L['cloth']}), 
-        Transmog({item = 150396, slot = L['leather']}), 
-        Transmog({item = 150389, slot = L['mail']}), 
-        Transmog({item = 150387, slot = L['plate']}), 
-        Transmog({item = 150409, slot = L['offhand']}), 
+        Transmog({item = 150391, slot = L['cloth']}),
+        Transmog({item = 150397, slot = L['cloth']}),
+        Transmog({item = 150396, slot = L['leather']}),
+        Transmog({item = 150389, slot = L['mail']}),
+        Transmog({item = 150387, slot = L['plate']}),
+        Transmog({item = 150409, slot = L['offhand']}),
         Spacer(), Section(L['shared_drops']), Spacer(),
-        Transmog({item = 150429, slot = L['dagger']}), 
-        Transmog({item = 150412, slot = L['1h_mace']}), 
-        Transmog({item = 150393, slot = L['1h_sword']}), 
-        Transmog({item = 150403, slot = L['crossbow']}), 
-        Transmog({item = 150408, slot = L['staff']}), 
-        Transmog({item = 150411, slot = L['cloak']}), 
-        Transmog({item = 150383, slot = L['staff']}) 
+        Transmog({item = 150429, slot = L['dagger']}),
+        Transmog({item = 150412, slot = L['1h_mace']}),
+        Transmog({item = 150393, slot = L['1h_sword']}),
+        Transmog({item = 150403, slot = L['crossbow']}),
+        Transmog({item = 150408, slot = L['staff']}),
+        Transmog({item = 150411, slot = L['cloak']}),
+        Transmog({item = 150383, slot = L['staff']})
     }
-}) 
-
+})
 
 map.nodes[61003160] = Safari.NetherFaerieDragon({
     pois = {
@@ -74,7 +70,7 @@ map.nodes[61003160] = Safari.NetherFaerieDragon({
             64604440, 64604460
         })
     }
-}) 
+})
 
 map.nodes[53001060] = Safari.Snake({
     pois = {
@@ -93,7 +89,7 @@ map.nodes[53001060] = Safari.Snake({
             76404020, 78804340, 80604000, 80804460
         })
     }
-}) 
+})
 
 map.nodes[54005360] = Safari.Squirrel({
     pois = {
@@ -107,8 +103,7 @@ map.nodes[54005360] = Safari.Squirrel({
             72206300, 72403660, 72404640, 75803860, 80804460, 81204020, 84403860
         })
     }
-}) 
-
+})
 
 map.nodes[24304670] = ns.node.ScavengerPool(3875)
 map.nodes[29105570] = ns.node.ScavengerPool(3875)

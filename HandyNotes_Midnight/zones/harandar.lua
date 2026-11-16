@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -29,7 +30,6 @@ local Spacer = ns.reward.Spacer
 
 local map = Map({id = 2413, settings = true})
 local den = Map({id = 2576, settings = true})
-
 
 map.nodes[51164535] = Rare({
     id = 248741,
@@ -233,7 +233,6 @@ map.nodes[44201658] = RareElite({
     }
 })
 
-
 map.nodes[71683100] = Treasure({
     quest = 92424,
     rewards = {
@@ -397,7 +396,6 @@ map.nodes[61866750] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110371})}
 })
 
-
 map.nodes[49407592] = Telescope({
     quest = 94548,
     achievement = 62290,
@@ -460,8 +458,6 @@ map.nodes[68212379] = LoreObject({
         Reputation({id = 2704, gain = 250, quest = 93558})
     }
 })
-
-
 
 map.nodes[36354839] = Moth({quest = 92196, renown = 1})
 map.nodes[36112639] = Moth({quest = 92197, renown = 1})
@@ -592,7 +588,6 @@ map.nodes[41066735] = Moth({quest = 92314, renown = 9})
 map.nodes[69444898] = Moth({quest = 92315, renown = 9, location = L['in_cave']})
 map.nodes[75835015] = Moth({quest = 92316, renown = 9})
 
-
 map.nodes[66166169] = ns.node.NPC({
     icon = 1670851,
     id = 247220,
@@ -606,7 +601,6 @@ map.nodes[66166169] = ns.node.NPC({
         Achievement({id = 62331, criteria = 112548, oneline = true})
     }
 })
-
 
 local MoreThanJustThierRoots = ns.node.MoreThanJustThierRoots
 
@@ -677,7 +671,6 @@ val.nodes[46713541] = MoreThanJustThierRoots({
     rewards = {Achievement({id = 62188, criteria = 111950})}
 })
 
-
 map.nodes[72806790] = Safari.AzureSporebat({
     pois = {
         POI({
@@ -694,7 +687,6 @@ map.nodes[41506980] = Safari.Silkcrawler({
     pois = {POI({41506980, 57804410, 39403380, 61902720, 48455859, 50462682})}
 })
 map.nodes[61101950] = Safari.Waddles({})
-
 
 map.nodes[66694772] = RenownedBeast({
     label = '{npc:245690}',

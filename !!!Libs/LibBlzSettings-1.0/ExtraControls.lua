@@ -32,8 +32,8 @@ function LibBlzSettingsEditboxControlMixin:OnLoad()
         editbox:SetTextColor(0.5, 0.5, 0.5)
     end)
 
-    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    
-    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   
+    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)
+    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)
 end
 
 function LibBlzSettingsEditboxControlMixin:Init(initializer)
@@ -42,11 +42,10 @@ function LibBlzSettingsEditboxControlMixin:Init(initializer)
     local setting = self:GetSetting()
     local initTooltip = GenerateClosure(Settings.InitTooltip, initializer:GetName(), initializer:GetTooltip())
 
-
     self.Editbox:SetText(setting:GetValue())
     self.Editbox:SetTooltipFunc(initTooltip)
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-        if userInput and not IMECandidatesFrame:IsShown() then  
+        if userInput and not IMECandidatesFrame:IsShown() then
             self:OnEditboxValueChanged(editbox:GetText())
         end
     end)
@@ -144,8 +143,8 @@ function LibBlzSettingsCheckboxEditboxControlMixin:OnLoad()
         editbox:SetTextColor(0.5, 0.5, 0.5)
     end)
 
-    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    
-    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   
+    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)
+    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)
 
     Mixin(self.Editbox, DefaultTooltipMixin)
 
@@ -176,7 +175,7 @@ function LibBlzSettingsCheckboxEditboxControlMixin:Init(initializer)
     self.Editbox:SetTooltipFunc(initEditboxTooltip)
     self.Editbox:SetText(editboxSetting:GetValue())
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-        if userInput and not IMECandidatesFrame:IsShown() then  
+        if userInput and not IMECandidatesFrame:IsShown() then
             self:OnEditboxValueChanged(editbox:GetText())
         end
     end)

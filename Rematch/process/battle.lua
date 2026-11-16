@@ -7,9 +7,9 @@ rematch.battle = {}
 rematch.battle.NotesButton = CreateFrame("Button","RematchNotesMicroButton")
 
 rematch.events:Register(rematch.battle,"PLAYER_LOGIN",function(self)
-    if C_AddOns.IsAddOnLoaded("Blizzard_PetBattleUI") then 
+    if C_AddOns.IsAddOnLoaded("Blizzard_PetBattleUI") then
         self:Setup()
-    else 
+    else
         rematch.events:Register(self,"ADDON_LOADED",self.ADDON_LOADED)
     end
 end)
@@ -36,7 +36,7 @@ function rematch.battle:Setup()
     rematch.events:Register(self,"PET_BATTLE_FINAL_ROUND",self.PET_BATTLE_FINAL_ROUND)
     rematch.events:Register(self,"PET_BATTLE_CLOSE",self.PET_BATTLE_CLOSE)
     rematch.events:Register(self,"REMATCH_NOTES_CHANGED",self.REMATCH_NOTES_CHANGED)
-    rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_NOTES_CHANGED) 
+    rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_NOTES_CHANGED)
 
     local notesButton = self.NotesButton
     notesButton:SetParent(PetBattleFrame.BottomFrame.MicroButtonFrame)
@@ -108,7 +108,7 @@ function rematch.battle.NotesButton:Update()
         if rematch.savedTeams[teamID].notes then
             self.Icon:SetTexCoord(0,0.5,0,1)
             self.Highlight:SetTexCoord(0,0.5,0,1)
-        else 
+        else
             self.Icon:SetTexCoord(0.5,1,0,1)
             self.Highlight:SetTexCoord(0.5,1,0,1)
         end
@@ -122,12 +122,11 @@ function rematch.battle.NotesButton:Update()
     end
 end
 
-
 function rematch.battle:GetUnitPetID(petOwner,petIndex)
     if petOwner==Enum.BattlePetOwner.Ally and petIndex and C_PetBattles.GetNumPets(Enum.BattlePetOwner.Ally)==3 then
         return (rematch.loadouts:GetLoadoutInfo(petIndex))
     elseif petIndex then
-        return format("battle:%d:%d",petOwner,petIndex) 
+        return format("battle:%d:%d",petOwner,petIndex)
     end
 end
 

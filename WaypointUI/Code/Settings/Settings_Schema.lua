@@ -39,7 +39,7 @@ local RESET_PROMPT = {
     timeout      = 10
 }
 
-do 
+do
     local function CalculateDistance(yds) return function() return SharedUtil:CalculateDistance(yds) end end
     local function FormatDistance(value) return SharedUtil:FormatDistance(value) end
     local function FormatPercentage(value) return string.format("%0.0f", value * 100) .. "%" end

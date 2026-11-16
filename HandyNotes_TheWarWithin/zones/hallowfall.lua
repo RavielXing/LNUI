@@ -32,9 +32,7 @@ local Entrance = ns.poi.Entrance
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 2215, settings = true})
-
 
 local BeledarInterval = Class('BeledarInterval', ns.Interval, {
     initial = {},
@@ -68,7 +66,6 @@ local BeledarsSpawn = Class('BeledarsSpawn', RareElite, {
 })
 
 map.nodes[25004500] = BeledarsSpawn()
-
 
 map.nodes[65052965] = RareElite({
     id = 206514,
@@ -446,15 +443,12 @@ map.nodes[63782057] = Rare({
     fgroup = 'mycelium'
 })
 
-
-
 map.nodes[62090835] = Rare({
     id = 214905,
     quest = nil,
     pois = {Path({62880584, 62230644, 61870771, 62380853, 63490849})},
     fgroup = 'mycelium'
 })
-
 
 map.nodes[40035112] = Treasure({
     quest = 83298,
@@ -473,7 +467,6 @@ map.nodes[40035112] = Treasure({
         POI({48153959}), Path({Circle({origin = 48153959, radius = 2})})
     }
 })
-
 
 map.nodes[41795827] = Treasure({
     quest = 83263,
@@ -723,8 +716,6 @@ map.nodes[63990612] = Treasure({
     }
 })
 
-
-
 map.nodes[52436278] = ns.node.PetBattle({
     id = 223442,
     rewards = {
@@ -750,7 +741,6 @@ map.nodes[61066899] = ns.node.PetBattle({
     }
 })
 
-
 map.nodes[42645510] = PT.Alchemy({quest = 83844, id = 226269})
 map.nodes[41665584] = PT.Alchemy({quest = 83845, id = 226270})
 map.nodes[47586106] = PT.Blacksmithing({quest = 83852, id = 226280})
@@ -773,7 +763,6 @@ map.nodes[49366215] = PT.Skinning({quest = 83918, id = 226344})
 map.nodes[42295393] = PT.Skinning({quest = 83919, id = 226345})
 map.nodes[49326231] = PT.Tailoring({quest = 83926, id = 226352})
 map.nodes[40096813] = PT.Tailoring({quest = 83927, id = 226353})
-
 
 map.nodes[62855170] = SkyridingGlyph({
     rewards = {Achievement({id = 40704, criteria = 69255})}
@@ -814,7 +803,6 @@ map.nodes[45741243] = SkyridingGlyph({
 map.nodes[57616460] = SkyridingGlyph({
     rewards = {Achievement({id = 40704, criteria = 69264})}
 })
-
 
 local BibloBook = Class('BibloBook', Collectible,
     {icon = 5341597, group = ns.groups.BIBLO_ARCHIVIST})
@@ -873,7 +861,6 @@ map.nodes[52635999] = BibloBook({
     location = L['biblo_book_11_location'],
     rewards = {Achievement({id = 40622, criteria = 69729})}
 })
-
 
 local Momento = Class('Momento', Collectible, {
     icon = 4635200,
@@ -935,7 +922,6 @@ map.nodes[43974970] = Momento({
     requires = ns.requirement.Quest(82810),
     rewards = {Achievement({id = 40618, criteria = 68945})}
 })
-
 
 local MissingLynx = Class('MissingLynx', Collectible, {
     icon = 5689905,
@@ -1015,7 +1001,6 @@ map.nodes[42145371] = MissingLynx({
     rewards = {Achievement({id = 40625, criteria = 69010})}
 })
 
-
 map.nodes[62214557] = LoreObject({
     rewards = {
         Achievement({id = 40762, criteria = 69383}),
@@ -1050,7 +1035,6 @@ map.nodes[25723845] = LoreObject({
         Reputation({id = 2570, gain = 250})
     }
 })
-
 
 local MereldarMenace = Class('mereldar_menace', Collectible, {
     icon = 135232,
@@ -1131,7 +1115,6 @@ map.nodes[44685177] = MereldarMenace({
     }
 })
 
-
 local DisturbedEarth_coords = {
     25155531, 30336036, 35304999, 37645636, 37825901, 38295761, 39785362,
     41486045, 45365843, 46775590, 47646194, 48943269, 49043768, 49631997,
@@ -1143,7 +1126,6 @@ local DisturbedEarth_coords = {
 for _, coord in ipairs(DisturbedEarth_coords) do
     map.nodes[coord] = DisturbedEarth()
 end
-
 
 local BeaconOfHope = Class('beacon_of_hope', Collectible, {
     icon = 135922,
@@ -1249,7 +1231,6 @@ map.nodes[61501747] = BeaconOfHope({
     }
 })
 
-
 map.nodes[43205177] = Collectible({
     icon = 463526,
     quest = 79081,
@@ -1258,7 +1239,6 @@ map.nodes[43205177] = Collectible({
     group = ns.groups.FLAMEGARDS_HOPE,
     rewards = {Achievement({id = 20594, criteria = {id = 1, qty = true}})}
 })
-
 
 map.nodes[40457130] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68182})}
@@ -1292,7 +1272,6 @@ map.nodes[71365648] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68189})}
 })
 
-
 local HoldTheWall = Class('HoldTheWall', ns.node.SuspiciousDocument, {
     rewards = {Achievement({id = 41999, criteria = {5, 7}})}
 })
@@ -1323,7 +1302,6 @@ map.nodes[72404750] = EasternAssault()
 map.nodes[72704170] = EasternAssault()
 map.nodes[74804300] = EasternAssault()
 
-
 map.nodes[65762440] = Collectible({
     label = L['hallowfall_sparkfly_label'],
     icon = 5771176,
@@ -1339,7 +1317,6 @@ map.nodes[65762440] = Collectible({
     }
 })
 
-
 map.nodes[64593069] = Collectible({
     label = '{item:221546}',
     icon = 2027888,
@@ -1349,7 +1326,6 @@ map.nodes[64593069] = Collectible({
     },
     pois = {POI({63403105, 63002941, 65163340, 64103150})}
 })
-
 
 map.nodes[64451882] = Collectible({
     label = '{item:220782}',
@@ -1372,7 +1348,6 @@ map.nodes[64451882] = Collectible({
         POI({label = '{npc:222374}', points = {66702100}, color = 'Red'})
     }
 })
-
 
 map.nodes[46902323] = ns.node.WorldsoulMemory({areaPoiID = 7833})
 map.nodes[60586768] = ns.node.WorldsoulMemory({areaPoiID = 7834})

@@ -116,7 +116,6 @@ if not oldminor or oldminor < 3 then
     end
 end
 
-
 if not Lib.OnCallShowUIPanel then
     hooksecurefunc('ShowUIPanel', function(...)
         return Lib.OnCallShowUIPanel(...)

@@ -1,6 +1,4 @@
 
-
-
 function LootFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -15,9 +13,6 @@ function LootFrame_CIMIUpdateIcon(self)
     end
 end
 
-
-
-
 function UpdateLootButtons()
     for _, frame in next, LootFrame.ScrollBox.view.frames do
         if frame.Item then
@@ -31,15 +26,11 @@ function UpdateLootButtons()
 end
 CanIMogIt.eventFrame:AddSmartEvent(UpdateLootButtons, {"LOOT_OPENED"})
 
-
-
-
 local LOOT_ITEM_PATTERN = LOOT_ITEM_SELF:gsub("%%s", "(.+)")
 local LOOT_ITEM_PUSHED_PATTERN = LOOT_ITEM_PUSHED_SELF:gsub("%%s", "(.+)")
 local LOOT_ITEM_MULTIPLE_PATTERN = LOOT_ITEM_SELF_MULTIPLE:gsub("%%s", "(.+)")
 local LOOT_ITEM_PUSHED_MULTIPLE_PATTERN = LOOT_ITEM_PUSHED_SELF_MULTIPLE:gsub("%%s", "(.+)")
 local PLAYER_NAME = UnitName("player")
-
 
 local function ChatMessageLootEvent(event, message, _, _, _, target)
     if event ~= "CHAT_MSG_LOOT" then return end

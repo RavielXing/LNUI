@@ -17,7 +17,6 @@ local function formatPoiString(formattedText)
   return string.format(localizedString, unpack(formattedText, 2))
 end
 
---devMode
 local mechagonBotTypeIndexCounter = {
   [1] = 0,
   [2] = 0,
@@ -390,15 +389,13 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("Warfronts-BaseMapIcons-Empty-Workshop-Minimap-small")
     frame.Texture:SetAtlas("Warfronts-BaseMapIcons-Empty-Workshop-Minimap-small")
     local botOptions = {
-      [1] = { text = L["Welding Bot"], color = { r = 0, g = 1, b = 0, a = 0.8 }, spellId = 303952, textureId = 134952 }, --green
-      [2] = { text = L["Grease Bot"], color = { r = 1, g = 0, b = 0, a = 0.8 }, spellId = 303924, textureId = 252178 },  --red
-      [3] = { text = L["Shock Bot"], color = { r = 0, g = .8, b = 1, a = 0.8 }, spellId = 304063, textureId = 136099 },  --blue
+      [1] = { text = L["Welding Bot"], color = { r = 0, g = 1, b = 0, a = 0.8 }, spellId = 303952, textureId = 134952 },
+      [2] = { text = L["Grease Bot"], color = { r = 1, g = 0, b = 0, a = 0.8 }, spellId = 303924, textureId = 252178 },
+      [3] = { text = L["Shock Bot"], color = { r = 0, g = .8, b = 1, a = 0.8 }, spellId = 304063, textureId = 136099 },
     }
     frame.Texture:SetVertexColor(botOptions[poi.botType].color.r, botOptions[poi.botType].color.g,
       botOptions[poi.botType].color.b, botOptions[poi.botType].color.a)
-    -- if db.devMode and poi.botTypeIndex then
-    --     frame.Texture:SetVertexColor(0.45,0.45,0.45,0.6)
-    -- end
+
     frame.HighlightTexture:SetVertexColor(botOptions[poi.botType].color.r, botOptions[poi.botType].color.g,
       botOptions[poi.botType].color.b, botOptions[poi.botType].color.a)
 
@@ -1109,9 +1106,9 @@ local function POI_SetOptions(frame, type, poi)
     local formattedDescription
     if info.description then
       local localizedDescription = L[info.description]
-      -- count literal "%s" occurrences
+
       local _, count = localizedDescription:gsub("%%s", "")
-      -- build args (one "\n" per "%s")
+
       local args = {}
       for i = 1, count do
         args[i] = "\n"
@@ -1130,7 +1127,7 @@ local function POI_SetOptions(frame, type, poi)
         end
       end
       if formattedDescription then
-        -- text-only tooltips show the description directly below the title
+
         if info.spellId then
           MDTTooltip:AddLine(" ", 1, 1, 1, true)
         end
@@ -1214,7 +1211,7 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       local title = info.name and (L[info.name] or info.name) or ""
       if poi.index then
-        -- names containing %d place the index themselves, e.g. "Snitch %d Interrogated"
+
         if title:find("%d", 1, true) then
           title = title:format(poi.index)
         else
@@ -1223,7 +1220,7 @@ local function POI_SetOptions(frame, type, poi)
       end
       if info.spellId then
         MDTTooltip:SetSpellByID(info.spellId)
-        -- spell tooltips set their own title, so append the index to it
+
         local titleLine = _G[MDTTooltip:GetName().."TextLeft1"]
         if poi.index and titleLine and titleLine:GetText() then
           titleLine:SetText(titleLine:GetText().." "..poi.index)
@@ -1322,7 +1319,6 @@ local function POI_SetOptions(frame, type, poi)
     end)
   end
 
-  --fullscreen sizes
   local scale = MDT:GetScale()
   frame:SetSize(frame:GetWidth() * scale, frame:GetHeight() * scale)
   if frame.Texture then frame.Texture:SetSize(frame.Texture:GetWidth() * scale, frame.Texture:GetHeight() * scale) end
@@ -1334,15 +1330,12 @@ local function POI_SetOptions(frame, type, poi)
   if db.devMode then POI_SetDevOptions(frame, poi) end
 end
 
----POI_HideAllPoints
----Used to hide all POIs during scaling changes to the map
 function MDT:POI_HideAllPoints()
   for _, poiFrame in pairs(points) do
     poiFrame:Hide()
   end
 end
 
----POI_UpdateAll
 function MDT:POI_UpdateAll()
   twipe(points)
   db = MDT:GetDB()
@@ -1376,8 +1369,6 @@ function MDT:POI_GetFrameForPOI(poiIdx)
   end
 end
 
----Animated Lines
----Credit to Grimonja for this part
 local texturePool
 
 local function getPointAlongALine(parent, p1x, p1y, p2x, p2y, d)

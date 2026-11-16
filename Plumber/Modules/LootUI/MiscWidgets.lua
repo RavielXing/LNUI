@@ -1,16 +1,11 @@
--- ItemFrame code is long so we contain it in one file.
--- This file is for simple widgets like "Take All" button and close button.
-
 
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local LootUI = addon.LootUI; ---@class LootUISystem
+local LootUI = addon.LootUI;
 local Def = LootUI.Defination;
 local Formatter = LootUI.Formatter;
 
-
--- Generic UIButton (Hotkey Button)
 do
 	local UIButtonMixin = {};
 
@@ -39,7 +34,7 @@ do
 		local textWidth = self.Text:GetUnboundedStringWidth();
 		local scale = Formatter:GetPixelPerfectScale();
 		self.Text:ClearAllPoints();
-		local padding = 12;  --Hotkey Padding
+		local padding = 12;
 		local buttonHeight = Formatter.UI_BUTTON_HEIGHT;
 		local buttonWidth;
 		local minWidth = 2 * buttonHeight;
@@ -104,8 +99,6 @@ do
 	end
 end
 
-
--- TakeAllButton
 do
 	local TakeAllButtonMixin = {};
 
@@ -192,8 +185,6 @@ do
 	end
 end
 
-
--- CloseButton
 do
 	local CloseButtonMixin = {};
 
@@ -248,8 +239,6 @@ do
 	end
 end
 
-
--- ItemFrame Highlight
 do
 	local FrameHighlightMixin = {};
 
@@ -290,8 +279,6 @@ do
 	end
 end
 
-
--- Glow/Spike animation for special item
 do
 	local GLOW_COLORS = {
 		[1] = {0.8, 0.8, 0.8},
@@ -344,8 +331,6 @@ do
 	end
 end
 
-
--- MainFrame Background
 do
 	local function OnUpdate_Background(self, elapsed)
 		if self.toWidth then

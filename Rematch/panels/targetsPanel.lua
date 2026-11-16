@@ -5,7 +5,7 @@ local settings = rematch.settings
 rematch.targetsPanel = rematch.frame.TargetsPanel
 rematch.frame:Register("targetsPanel")
 
-local targetList = {} 
+local targetList = {}
 
 rematch.events:Register(rematch.targetsPanel,"PLAYER_LOGIN",function(self)
     self.Top.SearchBox.Instructions:SetText(L["Search Targets"])
@@ -38,9 +38,9 @@ function rematch.targetsPanel:PopulateTargetList(otable)
     local headerID
     if #otable==0 then
         tinsert(otable,"header:Recent Targets")
-        tinsert(otable,"placeholder:0") 
+        tinsert(otable,"placeholder:0")
         for _,info in ipairs(rematch.targetData.notableTargets) do
-            if headerID~=info[1] then 
+            if headerID~=info[1] then
                 tinsert(otable,"header:"..info[1])
                 headerID = info[1]
             end
@@ -49,10 +49,10 @@ function rematch.targetsPanel:PopulateTargetList(otable)
     end
     local index = 2
     while not self:IsHeader(otable[index]) do
-        index = index + 1 
+        index = index + 1
     end
     for i=index-1,2,-1 do
-        tremove(otable,i) 
+        tremove(otable,i)
     end
     local history = rematch.targetInfo:GetTargetHistory()
     if #history==0 then
@@ -79,10 +79,9 @@ end
 
 function rematch.targetsPanel:REMATCH_TARGET_CHANGED()
     if UnitExists("target") then
-        self:Update() 
+        self:Update()
     end
 end
-
 
 function rematch.targetsPanel:FillNormal(targetID)
     self:Fill(targetID)
@@ -114,7 +113,7 @@ function rematch.targetsPanel:SearchHit(mask,data)
         skipRecent = true
     elseif rematch.targetsPanel:IsHeader(data) then
         skipRecent = false
-        if rematch.utils:match(mask,rematch.targetInfo:GetHeaderName(data)) then 
+        if rematch.utils:match(mask,rematch.targetInfo:GetHeaderName(data)) then
             return true
         end
     elseif skipRecent then
@@ -141,9 +140,8 @@ function rematch.targetsPanel:SearchHit(mask,data)
             end
         end
     end
-    return false 
+    return false
 end
-
 
 function rematch.targetsPanel.List:HeaderOnClick(button)
     if button~="RightButton" then
@@ -153,7 +151,7 @@ function rematch.targetsPanel.List:HeaderOnClick(button)
 end
 
 function rematch.targetsPanel.List:TeamOnClick(button)
-    if button=="RightButton" and not self.noPickup then 
+    if button=="RightButton" and not self.noPickup then
         rematch.dialog:Hide()
         rematch.menus:Show("TargetMenu",self,self.targetID,"cursor")
     else

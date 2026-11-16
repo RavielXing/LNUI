@@ -4,8 +4,7 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.convert = {}
 
-
-local conversionHappened 
+local conversionHappened
 
 function rematch.convert:ConversionCheck()
     if RematchSaved and RematchSettings then
@@ -15,7 +14,7 @@ function rematch.convert:ConversionCheck()
         RematchSettings = nil
     end
     if rematch.utils:GetSize(Rematch5Settings)<=1 and Rematch4Settings then
-        rematch.convert:ImportSettings() 
+        rematch.convert:ImportSettings()
         rematch.events:Register(self,"REMATCH_PETS_LOADED",function()
             rematch.convert:ImportTeams()
             rematch.convert:ImportQueue()
@@ -101,11 +100,11 @@ function rematch.convert:ImportSettings()
     end
 end
 
-local teamUpgradeMap = {} 
+local teamUpgradeMap = {}
 local function upgradeTeam(key,team)
     local sideline = rematch.savedTeams.sideline
     rematch.savedTeams:Reset("sideline")
-    if type(key)=="number" then 
+    if type(key)=="number" then
         sideline.targets = {key}
         sideline.name = rematch.savedTeams:GetUniqueName(team.teamName)
     else
@@ -115,7 +114,7 @@ local function upgradeTeam(key,team)
         local petID,ability1,ability2,ability3 = unpack(team[i])
         local petInfo = rematch.petInfo:Fetch(petID)
         if not petInfo.isValid then
-            petID = team[i][5] 
+            petID = team[i][5]
         end
         sideline.pets[i] = petID
         local tag = rematch.petTags:Create(petID,ability1,ability2,ability3)
@@ -146,7 +145,7 @@ local function upgradeTeam(key,team)
         sideline.groupID = "group:favorites"
     end
     sideline.notes = team.notes
-    local newTeam = rematch.savedTeams:Create(sideline)  
+    local newTeam = rematch.savedTeams:Create(sideline)
     teamUpgradeMap[key] = newTeam.teamID
     settings.ConvertedTeams[key] = newTeam.teamID
 end
@@ -161,9 +160,9 @@ function rematch.convert:ImportTeams()
     wipe(Rematch5SavedTargets)
     wipe(settings.GroupOrder)
     wipe(settings.ExpandedGroups)
-    rematch.savedGroups:Validate() 
+    rematch.savedGroups:Validate()
 
-    settings.ConvertedTeams = {} 
+    settings.ConvertedTeams = {}
 
     for key,team in pairs(Rematch4Saved) do
         if type(key)=="number" then
@@ -181,8 +180,8 @@ function rematch.convert:ImportTeams()
 
     for index,oldGroup in ipairs(Rematch4Settings.TeamGroups) do
         local group = rematch.savedGroups["group:none"]
-        if index>1 then 
-            group = rematch.savedGroups:Create(oldGroup[1]) 
+        if index>1 then
+            group = rematch.savedGroups:Create(oldGroup[1])
         end
         group.icon = oldGroup[2]
         group.sortMode = oldGroup[5] and C.GROUP_SORT_WINS or oldGroup[3] and C.GROUP_SORT_CUSTOM or C.GROUP_SORT_ALPHA
@@ -201,13 +200,13 @@ function rematch.convert:ImportTeams()
         end
     end
 
-    wipe(teamUpgradeMap) 
+    wipe(teamUpgradeMap)
     rematch.savedTeams:TeamsChanged(true)
 
     rematch.events:Fire("REMATCH_TEAMS_CONVERTED",CopyTable(settings.ConvertedTeams))
     conversionHappened = true
 
-    settings.BackupCount = rematch.utils:GetSize(Rematch5SavedTeams) 
+    settings.BackupCount = rematch.utils:GetSize(Rematch5SavedTeams)
 
 end
 

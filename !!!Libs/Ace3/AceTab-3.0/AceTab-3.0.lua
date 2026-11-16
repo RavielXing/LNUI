@@ -2,7 +2,7 @@
 local ACETAB_MAJOR, ACETAB_MINOR = 'AceTab-3.0', 11
 local AceTab, oldminor = LibStub:NewLibrary(ACETAB_MAJOR, ACETAB_MINOR)
 
-if not AceTab then return end 
+if not AceTab then return end
 
 AceTab.registry = AceTab.registry or {}
 
@@ -54,8 +54,8 @@ local function hookFrame(f)
 	f.at3matches = {}
 end
 
-local fallbacks, notfallbacks = {}, {}  
-local pmolengths = {}  
+local fallbacks, notfallbacks = {}, {}
+local pmolengths = {}
 function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite)
 	if type(descriptor) ~= 'string' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'descriptor' - string expected.", 3) end
 	if prematches and type(prematches) ~= 'string' and type(prematches) ~= 'table' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'prematches' - string, table, or nil expected.", 3) end
@@ -85,12 +85,12 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 		end
 	end
 
-	if not listenframes then  
+	if not listenframes then
 		listenframes = {}
 		for i = 1, NUM_CHAT_WINDOWS do
 			listenframes[i] = _G["ChatFrame"..i.."EditBox"]
 		end
-	elseif type(listenframes) ~= 'table' or type(listenframes[0]) == 'userdata' and type(listenframes.IsObjectType) == 'function' then  
+	elseif type(listenframes) ~= 'table' or type(listenframes[0]) == 'userdata' and type(listenframes.IsObjectType) == 'function' then
 		listenframes = { listenframes }
 	end
 
@@ -140,20 +140,20 @@ local function gcbs(s1, s2)
 	end
 end
 
-local cursor  
+local cursor
 local previousLength, cMatch, matched, postmatch
 local function cycleTab(this)
-	cMatch = 0  
+	cMatch = 0
 	matched = false
 
 	for desc, compgrp in pairs(this.at3matches) do
 
 		for m, pm in pairs(compgrp) do
 			cMatch = cMatch + 1
-			if cMatch == this.at3curMatch then  
+			if cMatch == this.at3curMatch then
 				this.at3lastMatch = m
 				this.at3lastWord = pm
-				this.at3curMatch = cMatch + 1 
+				this.at3curMatch = cMatch + 1
 				matched = true
 				break
 			end
@@ -221,7 +221,7 @@ local function fillMatches(this, desc, fallback)
 						for i in pairs(matches) do matches[i] = nil end
 
 						for _, m in ipairs(cands) do
-							if strfind(strlower(m), strlower(text_pmendToCursor), 1, 1) == 1 then  
+							if strfind(strlower(m), strlower(text_pmendToCursor), 1, 1) == 1 then
 								hasNonFallback = hasNonFallback or (not fallback)
 								matches[m] = entry.postfunc and entry.postfunc(m, prematchEnd + 1, text_all) or m
 								numMatches = numMatches + 1

@@ -64,8 +64,7 @@ function AuctionatorBuyCurrentPricesFrameMixin:OnEvent(eventName, ...)
   if eventName == "PLAYER_MONEY" then
     self:UpdateButtons()
   elseif eventName == "AUCTION_OWNED_LIST_UPDATE" and self.lastCancelData ~= nil then
-    -- Determine how many of the auction are left after an attempted
-    -- cancellation
+
     self.lastCancelData.numStacks = CountOwnedAuctions(self.lastCancelData)
     Auctionator.Utilities.SetStacksText(self.lastCancelData)
     if self.lastCancelData.numStacks == 0 then
@@ -138,7 +137,7 @@ function AuctionatorBuyCurrentPricesFrameMixin:CancelFocussed()
   else
     Auctionator.EventBus:Fire(self, Auctionator.Cancelling.Events.RequestCancel, self.selectedAuctionData)
   end
-  self.lastCancelData = self.selectedAuctionData --Used to set amount left after cancelling
+  self.lastCancelData = self.selectedAuctionData
   self:LoadForCancelling()
 end
 

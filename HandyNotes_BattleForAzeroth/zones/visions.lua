@@ -15,7 +15,6 @@ local Toy = ns.reward.Toy
 
 local Path = ns.poi.Path
 
-
 local Buff = Class('Buff', Node, {group = ns.groups.VISIONS_BUFFS})
 
 local Crystal = Class('Crystal', Node, {
@@ -32,7 +31,7 @@ local MAIL = Node({
     label = L['mailbox'],
     note = L['mail_muncher'],
     rewards = {
-        Mount({id = 1315, item = 174653}) 
+        Mount({id = 1315, item = 174653})
     }
 })
 
@@ -56,13 +55,11 @@ local CHEST3 = Chest({
     sublabel = string.format(L['clear_sight'], 3)
 })
 
-
 local orgrimmar = Map({id = 1469, settings = true, secret = true})
 local stormwind = Map({id = 1470, settings = true, secret = true})
 
 ns.maps[2403] = orgrimmar
 ns.maps[2404] = stormwind
-
 
 orgrimmar.nodes[46927409] = CHEST1
 orgrimmar.nodes[48036506] = CHEST1
@@ -100,7 +97,6 @@ orgrimmar.nodes[66763903] = CHEST3
 orgrimmar.nodes[69164858] = CHEST3
 orgrimmar.nodes[69384572] = CHEST3
 
-
 orgrimmar.nodes[48708380] = Crystal({note = L['c_behind_bank_counter']})
 orgrimmar.nodes[49406870] = Crystal({note = L['c_hidden_boxes']})
 orgrimmar.nodes[53508200] = Crystal({note = L['c_inside_hut']})
@@ -125,45 +121,42 @@ orgrimmar.nodes[65805060] = Crystal({note = L['c_inside_cacti']})
 orgrimmar.nodes[67003740] = Crystal({note = L['c_inside_auction']})
 orgrimmar.nodes[68204290] = Crystal({note = L['c_underneath_bridge']})
 
-
 orgrimmar.nodes[39304900] = MAIL
 orgrimmar.nodes[39708030] = MAIL
 orgrimmar.nodes[52707580] = MAIL
 orgrimmar.nodes[60105130] = MAIL
 orgrimmar.nodes[67673924] = MAIL
 
-
 orgrimmar.nodes[32106430] = Buff({
     icon = 461119,
     label = '{spell:313670}',
     note = L['spirit_of_wind_note'] .. '\n\n' .. L['buffs_change']
-}) 
+})
 
 orgrimmar.nodes[44667697] = Buff({
     icon = 133044,
     label = '{spell:313770}',
     note = L['smiths_strength_note'] .. '\n\n' .. L['buffs_change']
-}) 
+})
 
 orgrimmar.nodes[54277833] = Buff({
     icon = 134991,
     label = '{spell:313749}',
     note = L['heroes_bulwark_note'] .. '\n\n' .. L['buffs_change']
-}) 
+})
 
 orgrimmar.nodes[57676513] = Buff({
     icon = 1717106,
     label = '{spell:313961}',
     note = L['ethereal_essence_note'] .. '\n\n' .. L['buffs_change']
-}) 
-
+})
 
 orgrimmar.nodes[54027044] = NPC({
     id = 162358,
     icon = 2823166,
     group = ns.groups.VISIONS_MISC,
     note = L['ethereal_note']
-}) 
+})
 
 orgrimmar.nodes[46828078] = Node({
     icon = 967522,
@@ -178,10 +171,9 @@ orgrimmar.nodes[39906120] = Collectible({
     group = ns.groups.VISIONS_MISC,
     note = L['shave_kit_note'],
     rewards = {
-        Toy({item = 174920}) 
+        Toy({item = 174920})
     }
 })
-
 
 stormwind.nodes[51955788] = CHEST1
 stormwind.nodes[55085027] = CHEST1
@@ -210,7 +202,6 @@ stormwind.nodes[73565625] = CHEST3
 stormwind.nodes[75286476] = CHEST3
 stormwind.nodes[76475374] = Clone(CHEST3, {note = L['inside_building']})
 
-
 stormwind.nodes[53005190] = Crystal({note = L['c_left_cathedral']})
 stormwind.nodes[54605940] = Crystal({note = L['c_behind_boxes']})
 stormwind.nodes[58405510] = Crystal({note = L['c_on_small_hill']})
@@ -235,45 +226,42 @@ stormwind.nodes[76655261] = Crystal({note = L['c_bar_upper']})
 stormwind.nodes[75606460] = Crystal({note = L['c_behind_mailbox']})
 stormwind.nodes[76506850] = Crystal({note = L['c_behind_stables']})
 
-
 stormwind.nodes[49688700] = MAIL
 stormwind.nodes[54635751] = MAIL
 stormwind.nodes[61687604] = MAIL
 stormwind.nodes[62073082] = MAIL
 stormwind.nodes[75716456] = MAIL
 
-
 stormwind.nodes[58404919] = Buff({
     icon = 132183,
     label = '{spell:312355}',
     note = L['bear_spirit_note'] .. '\n\n' .. L['buffs_change']
-}) 
+})
 
 stormwind.nodes[53545906] = Buff({
     icon = 1621334,
     label = '{spell:314203}',
     note = L['requited_bulwark_note'] .. '\n\n' .. L['buffs_change']
-}) 
+})
 
 stormwind.nodes[59553713] = Buff({
     icon = 133035,
     label = '{spell:314165}',
     note = L['empowered_note'] .. '\n\n' .. L['buffs_change']
-}) 
+})
 
 stormwind.nodes[63107740] = Buff({
     icon = 133784,
     label = '{spell:314087}',
     note = L['enriched_note'] .. '\n\n' .. L['buffs_change']
-}) 
-
+})
 
 stormwind.nodes[57204620] = NPC({
     id = 162358,
     icon = 2823166,
     group = ns.groups.VISIONS_MISC,
     note = L['ethereal_note']
-}) 
+})
 
 stormwind.nodes[51765852] = Node({
     icon = 967522,
@@ -288,7 +276,7 @@ stormwind.nodes[58905290] = Collectible({
     label = '{item:174921}',
     note = L['void_skull_note'],
     rewards = {
-        Toy({item = 174921}) 
+        Toy({item = 174921})
     }
 })
 
@@ -303,6 +291,6 @@ stormwind.nodes[59106390] = RareElite({
         })
     },
     rewards = {
-        Toy({item = 174926}) 
+        Toy({item = 174926})
     }
-}) 
+})

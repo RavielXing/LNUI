@@ -42,7 +42,7 @@ function Module:AcquireTooltip()
 
   tooltip = QTip:Acquire("SavedInstancesTooltip", 1, "LEFT")
   tooltip:SetHeaderFont(getHeaderFont())
-  tooltip.OnRelease = clearTooltip 
+  tooltip.OnRelease = clearTooltip
   return tooltip
 end
 
@@ -51,13 +51,13 @@ function Module:AcquireIndicatorTip(...)
   indicatorTip:Clear()
   indicatorTip:SetHeaderFont(getHeaderFont())
   indicatorTip:SetScale(SI.db.Tooltip.Scale)
-  indicatorTip.OnRelease = clearIndicatorTip 
+  indicatorTip.OnRelease = clearIndicatorTip
 
   if tooltip then
     indicatorTip:SetAutoHideDelay(0.1, tooltip)
     indicatorTip:SmartAnchorTo(tooltip)
   end
-  indicatorTip:SetFrameLevel(150) 
+  indicatorTip:SetFrameLevel(150)
 
   SI:SkinFrame(indicatorTip, "SavedInstancesIndicatorTooltip")
 
@@ -105,7 +105,7 @@ function Module:ShowDetached()
     local frame = CreateFrame("Frame", "SavedInstancesDetachHeader", UIParent, "BasicFrameTemplate, BackdropTemplate")
     frame:SetMovable(true)
     frame:SetFrameStrata("TOOLTIP")
-    frame:SetFrameLevel(100) 
+    frame:SetFrameLevel(100)
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
     frame:SetUserPlaced(true)

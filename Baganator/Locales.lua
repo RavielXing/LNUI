@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -116,6 +116,8 @@ L["DEVELOPMENT_IS_DONE_BY_A_HUMAN"] = "|cff04cca4Development is done by a hardwo
 L["DONATE"] = "Donate"
 L["LINK"] = "Link"
 
+L["NO_STACK_TO_SPLIT"] = "No stack to split"
+
 L["DEPOSIT_REAGENTS"] = "Deposit Reagents"
 L["BUY_REAGENT_BANK"] = "Buy Reagent Bank"
 
@@ -152,6 +154,7 @@ L["IGNORED_BANK_SLOTS"] = "Ignored bank slots (character specific)"
 L["SORT_ON_OPEN"] = "Sort on open"
 L["GUILD_BANK_SORT_METHOD"] = "Guild Bank Sort Method"
 L["CANNOT_YOU_ARE_IN_COMBAT"] = "Cannot: You are in combat"
+L["CANNOT_OPEN_BAGS_IN_COMBAT"] = "Cannot open bags in combat"
 
 L["SEARCH_TRY_X"] = "Search, try %s"
 
@@ -194,6 +197,7 @@ L["TRANSFER_MAIN_VIEW_GUILD_TOOLTIP_TEXT"] = "Move searched for items out from t
 L["TRANSFER_GUILD_VIEW_TOOLTIP_TEXT"] = "Move searched for items out from the guild bank into the bags.\n\nTransfers are slow due to the underlying guild bank being slow."
 
 L["CONFIRM_TRANSFER_ALL_ITEMS_FROM_BAG"] = "Do you want to transfer ALL items in your bags?"
+L["CONFIRM_TRANSFER_ITEMS"] = "Do you want to transfer the selected items?"
 L["CONFIRM_TRANSFER_ALL_ITEMS_FROM_BANK"] = "Do you want to transfer ALL items from the bank?"
 L["CONFIRM_TRANSFER_ALL_ITEMS_FROM_GUILD_BANK"] = "Do you want to transfer ALL items from the guild bank?"
 L["THE_MERCHANT_DOESNT_WANT_ANY_OF_THOSE_ITEMS"] = "The merchant doesn't want any of those items"
@@ -847,7 +851,6 @@ L["XS_BAGS"] = "%s 的背包"
 L["XS_BANK"] = "%s 的銀行"
 L["XS_BANK_AND_BAGS"] = "%s 的銀行和背包"
 L["XS_GUILD_BANK"] = "%s 的公會銀行"
-
 
 local L = Locales.zhCN
 L["ACCOUNT_GOLD_X"] = "帐号金币：%s"

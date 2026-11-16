@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 
 local Achievement = ns.reward.Achievement
@@ -92,10 +93,12 @@ local ABUNDANCE_REWARDS = {
 }
 
 local ABUNDANCE_AREA_POIS = {
+
     [8415] = ABUNDANCE_REWARDS['zul_aman'],
     [8416] = ABUNDANCE_REWARDS['eversong_forest'],
     [8417] = ABUNDANCE_REWARDS['voidstorm'],
     [8418] = ABUNDANCE_REWARDS['harandar'],
+
     [8525] = ABUNDANCE_REWARDS['zul_aman'],
     [8528] = ABUNDANCE_REWARDS['eversong_forest'],
     [8526] = ABUNDANCE_REWARDS['voidstorm'],

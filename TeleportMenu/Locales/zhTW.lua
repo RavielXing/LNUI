@@ -1,7 +1,7 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("TeleportMenu", "zhTW")
 if not L then return end
 
-L["AddonNamePrint"] = "\124cFFFF0000傳送選單：\124r " 
+L["AddonNamePrint"] = "\124cFFFF0000傳送選單：\124r "
 L["Common:Loading"] = "載入中"
 L["Not In Combat Tooltip"] = "\124cFFFF0000<戰鬥中不可用>\124r"
 L["Random Hearthstone"] = "隨機爐石"

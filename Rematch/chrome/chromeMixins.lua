@@ -3,7 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
-
 RematchPanelTabMixin = {}
 
 function RematchPanelTabMixin:OnLoad()
@@ -56,7 +55,7 @@ function RematchPanelTabMixin:Update()
     local yoff
     local layout = tabLayouts[self.isTopTab and "Top" or "Bottom"][self.isSelected and "Selected" or "Unselected"][self.isDown and "Down" or "Up"]
     local anchor,left,right,top,bottom,yoff = layout[1],layout[2],layout[3],layout[4],layout[5],layout[6]
-    if self.anchor~=anchor then 
+    if self.anchor~=anchor then
         self.anchor = anchor
         self.Back:ClearAllPoints()
         self.Highlight:ClearAllPoints()
@@ -72,7 +71,6 @@ function RematchPanelTabMixin:Update()
     self.Highlight:SetTexCoord(left,right,top,bottom)
     self.Text:SetPoint("CENTER",0,yoff)
 end
-
 
 RematchTeamTabMixin = {}
 
@@ -106,11 +104,11 @@ function RematchTeamTabMixin:OnMouseUp(button)
 end
 
 function RematchTeamTabMixin:OnClick(button)
-    if rematch.dragFrame:GetCursorInfo() then 
-        if self.groupID and rematch.dragFrame:GetCursorInfo()==C.CURSOR_TYPE_TEAM then 
+    if rematch.dragFrame:GetCursorInfo() then
+        if self.groupID and rematch.dragFrame:GetCursorInfo()==C.CURSOR_TYPE_TEAM then
             rematch.dragFrame:HandleReceiveDrag(self)
         else
-            rematch.dragFrame:ClearCursor() 
+            rematch.dragFrame:ClearCursor()
         end
         return
     elseif button=="RightButton" and self.groupID then
@@ -118,16 +116,16 @@ function RematchTeamTabMixin:OnClick(button)
         rematch.menus:Show("GroupMenu",self,self.groupID,"cursor")
     elseif self.groupID and rematch.savedGroups[self.groupID] then
         if rematch.layout:GetView()~="teams" then
-            rematch.layout:ChangeView("teams") 
+            rematch.layout:ChangeView("teams")
         end
         local wasSearching = rematch.teamsPanel.List:IsSearching()
         if rematch.teamsPanel.List:IsHeaderExpanded(self.groupID) and rematch.teamsPanel.List:IsDataInView(self.groupID) then
             rematch.teamsPanel.List:ToggleHeader(self.groupID)
-        else 
+        else
             rematch.teamsPanel.List:ExpandHeader(self.groupID,true)
             rematch.teamsPanel.List:BlingData(self.groupID)
         end
-        if wasSearching then 
+        if wasSearching then
             rematch.teamsPanel.Top.SearchBox.Clear:Click()
         end
         PlaySound(C.SOUND_HEADER_CLICK)

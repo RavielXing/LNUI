@@ -48,7 +48,7 @@ function DropMenuItem:Constructor()
 
     self:SetFontString(text)
     UI:SetButtonFonts(self, NORMAL_FONT, nil, DISABLED_FONT)
-    if UI.native and not UI:IsArtMissing('menuNative') then
+    if not UI:IsArtMissing('menuNative') then
         self:SetHighlightTexture(WHITE8X8, 'ADD')
         local highlight = self:GetHighlightTexture()
         highlight:SetVertexColor(0.85, 0.7, 0.25, 0.12)

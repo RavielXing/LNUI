@@ -1,7 +1,7 @@
 local _, ADDON = ...
 
 local MACRO_NAME = "MJE: Random Mount"
-local MACRO_BODY = "/cancelform [nocombat,noknown:15473]\n".. 
+local MACRO_BODY = "/cancelform [nocombat,noknown:15473]\n"..
         "/run C_MountJournal.SummonByID(0)"
 local MACRO_ICON = "achievement_guildperk_mountup"
 

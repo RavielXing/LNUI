@@ -2,20 +2,20 @@ local _, tpm = ...
 local push = table.insert
 
 tpm.Wormholes = {
-	[30542] = true, 
-	[18984] = true, 
-	[18986] = true, 
-	[30544] = true, 
-	[48933] = true, 
-	[87215] = true, 
-	[112059] = true, 
-	[151652] = true, 
-	[168807] = true, 
-	[168808] = true, 
-	[172924] = true, 
-	[198156] = true, 
-	[221966] = true, 
-	[248485] = true, 
+	[30542] = true,
+	[18984] = true,
+	[18986] = true,
+	[30544] = true,
+	[48933] = true,
+	[87215] = true,
+	[112059] = true,
+	[151652] = true,
+	[168807] = true,
+	[168808] = true,
+	[172924] = true,
+	[198156] = true,
+	[221966] = true,
+	[248485] = true,
 }
 
 function tpm:UpdateAvailableWormholes()

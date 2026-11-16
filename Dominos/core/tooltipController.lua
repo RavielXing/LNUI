@@ -52,6 +52,7 @@ function TooltipsModule:OnEnable()
 end
 
 function TooltipsModule:Register(frame)
+
     local mouseEnabled = frame:IsMouseEnabled()
 
     self.header:WrapScript(frame, 'OnEnter', frame_OnEnter)

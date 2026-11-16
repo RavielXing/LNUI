@@ -24,10 +24,6 @@ function AF.GetIconString(icon, height, width, addon)
     return AF.EscapeIcon(AF.GetIcon(icon, addon), height, width)
 end
 
-
-
-
-
 function AF.EscapeIcon(iconPath, height, width)
     if AF.IsBlank(iconPath) then return "" end
 

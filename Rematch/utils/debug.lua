@@ -13,7 +13,7 @@ local debugTypes = {
     teams = false,
 }
 
-rematch.debug.times = {} 
+rematch.debug.times = {}
 local profileStop
 
 function rematch.debug:CallerID()
@@ -23,7 +23,6 @@ function rematch.debug:CallerID()
     end
     return where:len()>0 and where or debugstack()
 end
-
 
 function rematch.debug:Write(debugType,...)
     if debugTypes[debugType] then

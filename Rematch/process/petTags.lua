@@ -4,28 +4,27 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.petTags = {}
 
-
-local tagInfo = {} 
+local tagInfo = {}
 
 function rematch.petTags:Create(petID,...)
    local petInfo = rematch.petInfo:Fetch(petID)
    if petInfo.speciesID and petInfo.isValid then
       wipe(tagInfo)
-      if select(1,...)=="Q" then 
+      if select(1,...)=="Q" then
          tinsert(tagInfo,"Q")
          tinsert(tagInfo,rematch.utils:ToBase32(petInfo.level or 0))
          tinsert(tagInfo,rematch.utils:ToBase32(petInfo.rarity or 0))
-      else 
+      else
          for i=1,3 do
             local abilityID = floor(select(i,...) or 0)
-            if abilityID>=0 and abilityID<3 then 
+            if abilityID>=0 and abilityID<3 then
                tinsert(tagInfo,abilityID)
-            else 
-               if abilityID==petInfo.abilityList[i] then 
+            else
+               if abilityID==petInfo.abilityList[i] then
                   tinsert(tagInfo,1)
-               elseif abilityID==petInfo.abilityList[i+3] then 
+               elseif abilityID==petInfo.abilityList[i+3] then
                   tinsert(tagInfo,2)
-               else 
+               else
                   tinsert(tagInfo,0)
                end
             end
@@ -35,15 +34,15 @@ function rematch.petTags:Create(petID,...)
       tinsert(tagInfo,rematch.utils:ToBase32(petInfo.speciesID))
       return table.concat(tagInfo,"")
    elseif petInfo.idType=="leveling" then
-      return "ZL" 
+      return "ZL"
    elseif petInfo.idType=="ignored" then
-      return "ZI" 
+      return "ZI"
    elseif petInfo.idType=="random" then
-      return "ZR"..(rematch.utils:ToBase32(petInfo.petType or 0)) 
+      return "ZR"..(rematch.utils:ToBase32(petInfo.petType or 0))
    elseif petInfo.idType=="unnotable" then
-      return "ZN"..(rematch.utils:ToBase32(petInfo.npcID or 0)) 
+      return "ZN"..(rematch.utils:ToBase32(petInfo.npcID or 0))
    end
-   return "ZU" 
+   return "ZU"
 end
 
 function rematch.petTags:GetAbilities(tag)
@@ -72,37 +71,37 @@ end
 function rematch.petTags:FindPetID(tag,excludePetIDs)
 
    if type(tag)~="string" then
-      return 
+      return
    elseif tag=="ZL" then
-      return 0 
+      return 0
    elseif tag=="ZI" then
-      return "ignored" 
+      return "ignored"
    elseif tag:match("^ZR%w") then
       return "random:"..tonumber(tag:match("^ZR(%w+)"),32)
-   else 
+   else
       local speciesID = rematch.petTags:GetSpecies(tag)
       if not speciesID then
          return
       end
       local petInfo = rematch.petInfo:Fetch(speciesID)
       if not petInfo.isValid then
-         return 
+         return
       elseif petInfo.count==0 then
-         return speciesID 
+         return speciesID
       elseif petInfo.count==1 then
          local speciesPetIDs = rematch.roster:GetSpeciesPetIDs(speciesID)
          local petID = speciesPetIDs and speciesPetIDs[1]
          if petID and (petID~=noPetID1 and petID~=noPetID1 and petID~=noPetID1) then
-            return petID 
+            return petID
          else
-            return speciesID 
+            return speciesID
          end
       end
       local minLevel = 0
       local minRarity = 0
       local maxLevel = 25
       local forQueue = false
-      if tag:sub(1,1)=="Q" then 
+      if tag:sub(1,1)=="Q" then
          minLevel = tonumber(tag:sub(2,2),32) or 0
          minRarity = tonumber(tag:sub(3,3),32) or 0
          maxLevel = 24
@@ -121,9 +120,9 @@ function rematch.petTags:FindPetID(tag,excludePetIDs)
                local rarityWeight = petInfo.rarity or 0
 
                local weight
-               if forQueue or settings.PrioritizeBreedOnImport then 
+               if forQueue or settings.PrioritizeBreedOnImport then
                   weight = breedWeight*1000 + levelWeight*10 + rarityWeight
-               else 
+               else
                   weight = levelWeight*100 + breedWeight*10 + rarityWeight
                end
 

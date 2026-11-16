@@ -61,7 +61,7 @@ function AF.CreateBlizzardStatusBar(parent, minValue, maxValue, width, height, c
     bar._SetMinMaxValues = bar.SetMinMaxValues
 
     Mixin(bar, AF_BaseWidgetMixin)
-    Mixin(bar, AF_SmoothStatusBarMixin) 
+    Mixin(bar, AF_SmoothStatusBarMixin)
     Mixin(bar, AF_BlizzardStatusBarMixin)
 
     bar:SetStatusBarTexture(AF.GetPlainTexture())
@@ -139,8 +139,6 @@ function AF_BaseStatusBarMixin:SetGradientUnfillColor(orientation, ...)
         self.unfill:SetGradient(orientation or "HORIZONTAL", CreateColor(r1, g1, b1, a1), CreateColor(r2, g2, b2, a2))
     end
 end
-
-
 
 function AF_BaseStatusBarMixin:SetBackgroundColor(r, g, b, a)
     self:SetBackdropColor(r, g, b, a)
@@ -365,7 +363,6 @@ function AF.CreateSimpleStatusBar(parent, name, noBackdrop)
     fill.mask = frame:CreateMaskTexture()
     fill.mask:SetTexture(AF.GetPlainTexture(), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
     fill:AddMaskTexture(fill.mask)
-
 
     local unfill = frame:CreateTexture(nil, "BORDER", nil, -1)
     frame.unfill = unfill

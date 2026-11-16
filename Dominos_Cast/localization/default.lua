@@ -1,4 +1,5 @@
-﻿local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-CastBar", "enUS", true)
+﻿
+local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-CastBar", "enUS", true)
 
 L.CastBarDisplayName = HUD_EDIT_MODE_CAST_BAR_LABEL
 L.Display_border = "Show Border"

@@ -165,7 +165,7 @@ function ListMixin:RenderElements()
         local element = self:GetElement(self.__elementPoolTypeIndex[typeKey], typeKey)
         element.__shouldShow = true
         element.__uk_poolElementType = typeKey
-        
+
         MoveFrameChildToEnd(self.uk_parent, element)
 
         if self.__onElementUpdateFunc then

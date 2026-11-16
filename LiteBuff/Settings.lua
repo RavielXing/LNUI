@@ -78,7 +78,7 @@ function addon:LoadPosition(key)
 	local pdb = addon:PositionDB()
 	local pos = pdb and pdb[key]
 	if not pos and pdb ~= addon.db and addon.db then
-		pos = addon.db[key]	
+		pos = addon.db[key]
 	end
 	return pos
 end

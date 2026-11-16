@@ -24,6 +24,8 @@ local function CreateTooltip(name, hasIcon)
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         icon:Hide()
 
+        -- fix from MiliUI: 永恆（WoW Forever）的 GameTooltip 沒有 SetSpellByID（NeeRgY fork 實測），
+        -- hooksecurefunc 對不存在的方法會直接報錯；正式服有這個方法，照舊掛勾
         if tooltip.SetSpellByID then
             hooksecurefunc(tooltip, "SetSpellByID", function(self, id, tex)
                 if tex then
@@ -36,24 +38,27 @@ local function CreateTooltip(name, hasIcon)
     end
 
     if Cell.isRetail then
+
         tooltip:HookScript("OnShow", function()
             tooltip:RegisterEvent("TOOLTIP_DATA_UPDATE")
         end)
         tooltip:SetScript("OnEvent", function(_, _, dataInstanceID)
             if Cell.isMidnight and InCombatLockdown() then return end
+
             if dataInstanceID and not tooltip:HasDataInstanceID(dataInstanceID) then return end
             tooltip:RefreshData()
         end)
     end
 
     tooltip:SetScript("OnTooltipCleared", function()
+
         tooltip:SetBackdropBorderColor(Cell.GetAccentColorRGB())
     end)
-
 
     tooltip:SetScript("OnHide", function()
         if Cell.isRetail then
             tooltip:UnregisterEvent("TOOLTIP_DATA_UPDATE")
+
             tooltip:ClearHandlerInfo()
         end
 
@@ -107,6 +112,7 @@ function F.ShowTooltips(anchor, tooltipType, unit, aura, filter)
     if tooltipType == "unit" then
         GameTooltip:SetUnit(unit)
     elseif tooltipType == "spell" and unit and aura then
+
         GameTooltip:SetUnitAura(unit, aura, filter)
     elseif tooltipType == "aura" and unit and aura then
         if filter == "HARMFUL" then

@@ -25,7 +25,6 @@ MSA_OPEN_DROPDOWNMENUS = {};
 lib.delegate = lib.delegate or CreateFrame("Frame");
 local MSA_DropDownMenuDelegate = lib.delegate;
 
-
 local function CreateDropDownMenuButton(name, parent)
     local DropDownMenuButton = CreateFrame("Button", name, parent or nil)
     DropDownMenuButton:SetWidth(100)
@@ -389,11 +388,9 @@ DropDownList2:SetID(2)
 DropDownList2:SetWidth(180)
 DropDownList2:SetHeight(10)
 
-
 function MSA_DropDownMenu_Create(name, parent)
     return CreateDropDownMenu(name, parent)
 end
-
 
 function MSA_DropDownMenuDelegate_OnAttributeChanged(self, attribute, value)
     if ( attribute == "createframes" and value == true ) then
@@ -518,7 +515,6 @@ function MSA_DropDownMenu_StopCounting(frame)
     end
 end
 
-
 local MSA_DropDownMenu_ButtonInfo = {};
 
 local wipe = table.wipe;
@@ -559,7 +555,7 @@ function MSA_DropDownMenu_AddSeparator(info, level)
     info.isTitle = true;
     info.isUninteractable = true;
     info.notCheckable = true;
-    info.leftPadding = nil;     
+    info.leftPadding = nil;
     info.iconOnly = true;
     info.icon = "Interface\\Common\\UI-TooltipDivider-Transparent";
     info.tCoordLeft = 0;
@@ -755,7 +751,7 @@ function MSA_DropDownMenu_AddButton(info, level)
     local frame = MSA_DROPDOWNMENU_OPEN_MENU;
     if ( frame and frame.displayMode == "MENU" ) then
         if ( not info.notCheckable ) then
-            xPos = xPos - 2;    
+            xPos = xPos - 2;
         end
     end
 
@@ -781,7 +777,6 @@ function MSA_DropDownMenu_AddButton(info, level)
             end
         end
     end
-
 
     if not info.notCheckable then
         if ( info.disabled ) then
@@ -1051,7 +1046,6 @@ function MSA_DropDownMenuButton_OnClick(self)
     if ( type (checked) == "function" ) then
         checked = checked(self);
     end
-
 
     if ( self.keepShownOnClick ) then
         if not self.notCheckable then
@@ -1533,7 +1527,6 @@ if WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC then
         ShowUIPanel(ColorPickerFrame);
     end
 end
-
 
 local function LoadSkin_ElvUI()
     if not IsAddOnLoaded("ElvUI") then return end

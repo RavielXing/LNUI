@@ -31,23 +31,22 @@ local LEVEL = LEVEL
 local RED_FONT_COLOR_CODE = RED_FONT_COLOR_CODE
 
 SI.diff_strings = {
-  D1 = DUNGEON_DIFFICULTY1, 
-  D2 = DUNGEON_DIFFICULTY2, 
-  D3 = DUNGEON_DIFFICULTY1 .. " (" .. GetDifficultyInfo(23) .. ")", 
+  D1 = DUNGEON_DIFFICULTY1,
+  D2 = DUNGEON_DIFFICULTY2,
+  D3 = DUNGEON_DIFFICULTY1 .. " (" .. GetDifficultyInfo(23) .. ")",
   R0 = EXPANSION_NAME0 .. " " .. LFG_TYPE_RAID,
-  R1 = RAID_DIFFICULTY1, 
-  R2 = RAID_DIFFICULTY2, 
-  R3 = RAID_DIFFICULTY3, 
-  R4 = RAID_DIFFICULTY4, 
-  R5 = GetDifficultyInfo(7), 
-  R6 = GetDifficultyInfo(14), 
-  R7 = GetDifficultyInfo(15), 
-  R8 = GetDifficultyInfo(16), 
+  R1 = RAID_DIFFICULTY1,
+  R2 = RAID_DIFFICULTY2,
+  R3 = RAID_DIFFICULTY3,
+  R4 = RAID_DIFFICULTY4,
+  R5 = GetDifficultyInfo(7),
+  R6 = GetDifficultyInfo(14),
+  R7 = GetDifficultyInfo(15),
+  R8 = GetDifficultyInfo(16),
 }
 
 local FONTEND = FONT_COLOR_CODE_CLOSE
 local GOLDFONT = NORMAL_FONT_COLOR_CODE
-
 
 function Config:OnInitialize()
   Config:SetupOptions()
@@ -56,25 +55,24 @@ end
 BINDING_NAME_SAVEDINSTANCES = L["Show/Hide the SavedInstances tooltip"]
 BINDING_HEADER_SAVEDINSTANCES = "SavedInstances"
 
-
 function SI:idtext(instance, diff, info)
   if instance.WorldBoss then
     return L["World Boss"]
   elseif info.ID < 0 then
-    return "" 
+    return ""
   elseif not instance.Raid then
     if diff == 23 then
       return SI.diff_strings["D3"]
     else
       return SI.diff_strings["D" .. diff]
     end
-  elseif instance.Expansion == 0 then 
+  elseif instance.Expansion == 0 then
     return SI.diff_strings.R0
-  elseif instance.Raid and diff >= 3 and diff <= 7 then 
+  elseif instance.Raid and diff >= 3 and diff <= 7 then
     return SI.diff_strings["R" .. (diff - 2)]
-  elseif diff >= 14 and diff <= 16 then 
+  elseif diff >= 14 and diff <= 16 then
     return SI.diff_strings["R" .. (diff - 8)]
-  elseif diff == 17 then 
+  elseif diff == 17 then
     return SI.diff_strings.R5
   else
     return ""
@@ -588,7 +586,7 @@ function Config:BuildOptions()
         type = "group",
         name = L["Indicators"],
         get = function(info)
-          if SI.db.Indicators[info[#info]] ~= nil then 
+          if SI.db.Indicators[info[#info]] ~= nil then
             return SI.db.Indicators[info[#info]]
           else
             return SI.defaultDB.Indicators[info[#info]]
@@ -835,7 +833,7 @@ function Config:BuildOptions()
                           return t.Order * 1000 + ord * 10 + 0
                         end,
                         name = SI:ClassColorToon(toon),
-                        desc = tn, 
+                        desc = tn,
                         descStyle = "tooltip",
                         type = "description",
                         width = "half",
@@ -907,7 +905,7 @@ function Config:BuildOptions()
       },
     },
   }
-  SI.Options = SI.Options or {} 
+  SI.Options = SI.Options or {}
   for k, v in pairs(opts) do
     SI.Options[k] = v
   end
@@ -936,7 +934,6 @@ function Config:BuildOptions()
     }
   end
 end
-
 
 local configFrameName, configCharactersFrameName
 function Config:ReopenConfigDisplay(frame)
@@ -980,11 +977,11 @@ local function ResetConfirmed()
       i[toon] = nil
     end
   end
-  wipe(SI.db.Toons) 
-  SI.PlayedTime = nil 
-  SI:toonInit() 
+  wipe(SI.db.Toons)
+  SI.PlayedTime = nil
+  SI:toonInit()
   SI:Refresh()
-  Config:BuildOptions() 
+  Config:BuildOptions()
   Config:ReopenConfigDisplay(configCharactersFrameName)
 end
 
@@ -999,7 +996,7 @@ local function DeleteCharacter(toon)
     i[toon] = nil
   end
   SI.db.Toons[toon] = nil
-  Config:BuildOptions() 
+  Config:BuildOptions()
   Config:ReopenConfigDisplay(configCharactersFrameName)
 end
 

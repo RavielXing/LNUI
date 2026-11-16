@@ -8,7 +8,6 @@ _G.WidgetWrapper = WW
 local SupportedTypes = {"Frame", "Button", "CheckButton", "ColorSelect", "Cooldown", "GameTooltip", "ScrollFrame", "SimpleHTML", "Slider", "StatusBar", "EditBox", "MessageFrame", "ScrollingMessageFrame", "Model", "PlayerModel", "DressUpModel", "TabardModel", "Minimap", "ArchaeologyDigSiteFrame", "MovieFrame", "QuestPOIFrame", }
 for i=1, #SupportedTypes do SupportedTypes[SupportedTypes[i]] = true end
 
-
 local CALLING_ARGS = {}
 local CALLING_ARGS_LEN = 0
 local function transferArgs(...)
@@ -26,7 +25,6 @@ end
 
 lib_meta.__index = function(lib, key)
     local func
-    
 
     if SupportedTypes[key] then
         func = function(self, ...)
@@ -99,8 +97,6 @@ end
 lib_meta.__call = WW.Wrap
 setmetatable(WW, lib_meta);
 
-
-
 wrapper_meta.__div = function(op1, op2)
     return op1._F;
 end
@@ -117,10 +113,10 @@ end
 wrapper_meta.__index = function(wrapper, key)
     assert(key~="_F", "this wrapper is clear and reused.");
     local func
-    
+
     func = wrapper_meta[key]
     if func then return func end
-    
+
     if SupportedTypes[key] then
         func = function(self, name, template, parentKey)
             local frame = CreateFrame(key, name, self._F, template)
@@ -134,7 +130,7 @@ wrapper_meta.__index = function(wrapper, key)
         wrapper_meta[key] = func
         return func
     end
-        
+
     if key=="CreateAnimation" or key=="CreateAnimationGroup" or key=="CreateFontString" or key=="CreateTexture" or key=="CreateControlPoint" then
         func = function(self, ...)
             local obj = self._F[key](self._F, ...)
@@ -206,14 +202,12 @@ function wrapper_meta:up()
     return wrapped;
 end
 
-
 function wrapper_meta:SetSize(width, height)
     self._F:SetWidth(width)
     self._F:SetHeight(height or width)
     return self
 end
 wrapper_meta.Size = wrapper_meta.SetSize
-
 
 function wrapper_meta:On(script, ...)
     self._F:GetScript("On"..script)(self._F, ...)
@@ -294,7 +288,6 @@ function wrapper_meta:AddToScroll(scroll)
     return self;
 end
 
-
 local abbr_points = {
     ["TL"] = "TOPLEFT",
     ["BL"] = "BOTTOMLEFT",
@@ -351,9 +344,6 @@ wrapper_meta.BL = wrapper_meta.BOTTOMLEFT
 wrapper_meta.BR = wrapper_meta.BOTTOMRIGHT
 function wrapper_meta:ALL(...) return self:SetAllPoints(...) end
 function wrapper_meta:CLEAR(...) return self:ClearAllPoints(...) end
-
-
-
 
 function wrapper_meta:SetButtonFont(font)
     if font then
@@ -414,7 +404,6 @@ function wrapper_meta:Set3Fonts(prefix)
     end
     return self
 end
-
 
 function wrapper_meta:SetFile(str_texture, ...)
     self:SetTexture(str_texture)

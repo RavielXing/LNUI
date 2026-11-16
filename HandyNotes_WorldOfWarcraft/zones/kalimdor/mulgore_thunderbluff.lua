@@ -11,15 +11,13 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 7, settings = true})
 local thunderbluff = Map({id = 88, settings = true})
-
 
 map.nodes[45604720] = Rare({
     id = 3068,
     rewards = {
-        Transmog({item = 4861, type = L['leather']}) 
+        Transmog({item = 4861, type = L['leather']})
     },
     pois = {
         Path({
@@ -27,16 +25,16 @@ map.nodes[45604720] = Rare({
             42804620, 45604720
         })
     }
-}) 
+})
 
 map.nodes[55582442] = Rare({
     id = 5807,
     rewards = {
-        Transmog({item = 68746, type = L['cloak']}), 
-        Transmog({item = 68745, type = L['leather']}), 
-        Transmog({item = 17922, type = L['leather']}), 
-        Transmog({item = 68743, type = L['cloak']}), 
-        Transmog({item = 68744, type = L['cloak']}) 
+        Transmog({item = 68746, type = L['cloak']}),
+        Transmog({item = 68745, type = L['leather']}),
+        Transmog({item = 17922, type = L['leather']}),
+        Transmog({item = 68743, type = L['cloak']}),
+        Transmog({item = 68744, type = L['cloak']})
     },
     pois = {
         Path({
@@ -46,20 +44,19 @@ map.nodes[55582442] = Rare({
             55802726, 55812590, 55582442
         })
     }
-}) 
+})
 
 local Hatelash = Class('Hatelash', Rare, {
     id = 5785,
     fgroup = 'hatelash',
     rewards = {
-        Transmog({item = 4772, type = L['cloak']}), 
-        Transmog({item = 68756, type = L['cloak']}) 
+        Transmog({item = 4772, type = L['cloak']}),
+        Transmog({item = 68756, type = L['cloak']})
     }
-}) 
+})
 
 map.nodes[32602400] = Hatelash()
 map.nodes[53001180] = Hatelash()
-
 
 map.nodes[45404440] = Safari.GazelleFawn({
     pois = {
@@ -83,7 +80,7 @@ map.nodes[45404440] = Safari.GazelleFawn({
             58405040, 58405060, 59602440, 61405800, 61605820, 62806600, 66606100
         })
     }
-}) 
+})
 
 map.nodes[45001140] = Safari.Mouse({
     pois = {
@@ -91,7 +88,7 @@ map.nodes[45001140] = Safari.Mouse({
             31202320, 41801320, 42801220, 45001140, 46601260, 51402060, 52401960
         })
     }
-}) 
+})
 
 thunderbluff.nodes[48604000] = Safari.PrairieDog({
     parent = map.id,
@@ -104,7 +101,7 @@ thunderbluff.nodes[48604000] = Safari.PrairieDog({
             62605620, 62805340, 62805440, 62805520, 74402360
         })
     }
-}) 
+})
 
 map.nodes[48001620] = Safari.PrairieDog({
     pois = {
@@ -114,4 +111,4 @@ map.nodes[48001620] = Safari.PrairieDog({
             53001740, 53402340, 57202200, 59206280
         })
     }
-}) 
+})

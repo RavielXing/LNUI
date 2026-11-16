@@ -131,15 +131,9 @@ function RecentPanel:OnInitialize()
     end
 
     local SearchInput
-    if UI.native then
-        SearchInput = UI:CreateNativeSearchBox(self)
-        SearchInput:SetSize(220, 26)
-        SearchInput:HookScript('OnTextChanged', UpdateFilter)
-    else
-        SearchInput = UI:GetClass('SearchBox'):New(self)
-        SearchInput:SetSize(150, 15)
-        SearchInput:SetCallback('OnTextChanged', UpdateFilter)
-    end
+    SearchInput = UI:CreateNativeSearchBox(self)
+    SearchInput:SetSize(220, 26)
+    SearchInput:HookScript('OnTextChanged', UpdateFilter)
     SearchInput:SetPoint('TOPLEFT', SearchLabel, 'BOTTOMLEFT', 0, -5)
 
     local BatchDeleteButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate') do
@@ -351,40 +345,6 @@ function RecentPanel:BatchDelete()
 end
 
 
-StaticPopupDialogs['MEETINGSTONEFOEHN_COPY_USERNAME'] = {
-    text = L['请按<|cff00ff00Ctrl+C|r>复制角色名称'],
-    button1 = OKAY,
-    timeout = 0,
-    exclusive = 1,
-    whileDead = 1,
-    hideOnEscape = 1,
-    hasEditBox = true,
-    editBoxWidth = 260,
-    -- 0是不限字数。弹窗框是共用的，12.1只在定义里带maxLetters时才设上限，不写就沿用上一个弹窗留下的。
-    maxLetters = 0,
-    -- 12.1的弹窗显示时不写输入框，得在这里按当前数据填，不然第一次打开是空框，之后显示的都是上一次的内容。
-    OnShow = function(dialog, url)
-        local editBox = dialog:GetEditBox()
-        editBox:SetText(url)
-        editBox:HighlightText()
-        editBox:SetCursorPosition(0)
-        editBox:SetFocus()
-    end,
-    EditBoxOnTextChanged = function(editBox, url)
-        -- 关弹窗时暴雪会清空输入框（StaticPopup_OnHide），也会进这里，框已经不显示了，别再写回去抢焦点。
-        if not editBox:IsVisible() then
-            return
-        end
-        if editBox:GetText() ~= url then
-            -- 上限靠maxLetters = 0放开，别在这里SetMaxBytes(nil)或SetMaxLetters(nil)，12.1不许传nil。
-            editBox:SetText(url)
-            editBox:HighlightText()
-            editBox:SetCursorPosition(0)
-            editBox:SetFocus()
-        end
-    end
-}
-
 function RecentPanel:ToggleUnitMenu(anchor, player)
     UI:ToggleMenu(anchor, {
         {
@@ -406,11 +366,7 @@ function RecentPanel:ToggleUnitMenu(anchor, player)
         {
             text = L['复制角色名称'],
             func = function()
-                if UI.native then
-                    UI:CallUrlDialog(player:GetName(), L['请按<|cff00ff00Ctrl+C|r>复制角色名称'])
-                else
-                    StaticPopup_Show('MEETINGSTONEFOEHN_COPY_USERNAME', nil, nil, player:GetName())
-                end
+                UI:CallUrlDialog(player:GetName(), L['请按<|cff00ff00Ctrl+C|r>复制角色名称'])
             end
         },
         {

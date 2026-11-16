@@ -8,8 +8,8 @@ end
 
 local missingReported = false
 
-Data.L = setmetatable({}, { 
-  __index = function(t, k) 
+Data.L = setmetatable({}, {
+  __index = function(t, k)
     if defaultLocale[k] then
       if gameLocale ~= "enUS" and not missingReported then
         C_Timer.After(3, function()
@@ -29,7 +29,7 @@ Data.L = setmetatable({}, {
   end,
 })
 
-local L = defaultLocale 
+local L = defaultLocale
 
 L["AddPoint"] = "Add Point"
 L["Allies"] = "Allies"

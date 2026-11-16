@@ -5,13 +5,10 @@ local Group = ns.Group
 local Map = ns.Map
 local NPC = ns.node.NPC
 
-
 ns.groups.MECH_BUFF = Group('mech_buffs')
-
 
 local map = Map({id = 1490, settings = true, secret = true})
 local nodes = map.nodes
-
 
 local Buff = Class('Buff', NPC, {group = ns.groups.MECH_BUFF, scale = 0.75})
 local GREASE = Buff({id = 155911, icon = 252178, note = L['grease_bot_note']})

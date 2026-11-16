@@ -71,6 +71,7 @@ C.MiniAurasFrameTypes = {
     RaidFrameAura = "raidframeaura",
     Portrait = "portrait",
     Overlay = "overlay",
+
     LegacyEnemyCD = "enemycd",
     LegacyFriendlyCD = "friendlycd",
 }
@@ -203,8 +204,10 @@ C.Defaults = {
         StackAnchor = C.Style.Anchors.BottomRight,
         StackOffsetX = 0,
         StackOffsetY = 0,
+
         OnlyMineDebuffs = true,
         OnlyMineBuffs = false,
+
         CastBarReposition = true,
     },
     PlayerAura = {
@@ -240,7 +243,9 @@ C.Defaults = {
     },
     MyDRs = {
         FontSize = 16,
+
         SwipeAlpha = 100,
+
         ReverseSwipe = true,
     },
     SArena = {
@@ -253,6 +258,7 @@ C.Defaults = {
     },
     Shackled = {
         FontSize = 18,
+
         SwipeAlpha = 80,
         ReverseSwipe = false,
     },
@@ -526,13 +532,17 @@ C.Adapter = {
         EnemyCooldownPattern = "^HealerCCEnemyIcon%d+Cooldown$",
     },
     MiniAuras = {
+
         MaxNamedFrameID = 20000,
         TrailingNamedFrameMissLimit = 128,
+
         DiscoveryProbesPerPass = 4000,
         DiscoveryClaimsPerPass = 150,
+
         NativeSwipeAlpha = 0.8,
     },
     MyDRs = {
+
         ContainerName = "MyDRsContainer",
         IconButtonPrefix = "MyDRsIconTracker",
         IconButtonPattern = "^MyDRsIconTracker%d+$",
@@ -547,6 +557,7 @@ C.Adapter = {
         CooldownNameFragment = "IconModule_CooldownSweepCooldown",
     },
     Shackled = {
+
         BarFrameName = "ShackledBar",
     },
     ShinyAuras = {
@@ -568,9 +579,11 @@ C.Styler = {
     AlphaPercentMax = 100,
     NumericComparisonEpsilon = 0.001,
     DurationCacheSweepThreshold = 10,
+
     DurationCacheMaxEntries = 400,
     DurationColorTickerInterval = 0.5,
     AuraRetryMinInterval = 0.25,
+
     SecretAuraRefreshInterval = 0.25,
     CooldownTextLayer = C.Style.Layers.Overlay,
     CooldownTextSubLevel = 7,

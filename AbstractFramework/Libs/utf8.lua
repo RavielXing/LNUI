@@ -1,7 +1,5 @@
 
-
 local _
-
 
 local function utf8charbytes (s, i)
     i = i or 1
@@ -85,7 +83,6 @@ local function utf8charbytes (s, i)
     end
 end
 
-
 local function utf8len (s)
     if type(s) ~= "string" then
         error("bad argument #1 to 'utf8len' (string expected, got ".. type(s).. ")")
@@ -106,7 +103,6 @@ end
 if not string.utf8len then
     string.utf8len = utf8len
 end
-
 
 local function utf8sub (s, i, j)
     j = j or -1
@@ -157,7 +153,6 @@ if not string.utf8sub then
     string.utf8sub = utf8sub
 end
 
-
 local function utf8replace (s, mapping)
     if type(s) ~= "string" then
         error("bad argument #1 to 'utf8replace' (string expected, got ".. type(s).. ")")
@@ -183,7 +178,6 @@ local function utf8replace (s, mapping)
     return newstr
 end
 
-
 local function utf8upper (s)
     return utf8replace(s, utf8_lc_uc)
 end
@@ -192,7 +186,6 @@ if not string.utf8upper and utf8_lc_uc then
     string.utf8upper = utf8upper
 end
 
-
 local function utf8lower (s)
     return utf8replace(s, utf8_uc_lc)
 end
@@ -200,7 +193,6 @@ end
 if not string.utf8lower and utf8_uc_lc then
     string.utf8lower = utf8lower
 end
-
 
 local function utf8reverse (s)
     if type(s) ~= "string" then

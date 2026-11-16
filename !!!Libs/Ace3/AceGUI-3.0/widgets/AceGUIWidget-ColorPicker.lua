@@ -44,7 +44,7 @@ local function ColorSwatch_OnClick(frame)
 		ColorPickerFrame:SetFrameLevel(frame:GetFrameLevel() + 10)
 		ColorPickerFrame:SetClampedToScreen(true)
 
-		if ColorPickerFrame.SetupColorPickerAndShow then 
+		if ColorPickerFrame.SetupColorPickerAndShow then
 			local r2, g2, b2, a2 = self.r, self.g, self.b, (self.a or 1)
 			if INVERTED_ALPHA then
 				a2 = 1 - a2
@@ -115,7 +115,6 @@ local methods = {
 		self:SetLabel(nil)
 	end,
 
-
 	["SetLabel"] = function(self, text)
 		self.text:SetText(text)
 	end,
@@ -156,7 +155,7 @@ local function Constructor()
 	local colorSwatch = frame:CreateTexture(nil, "OVERLAY")
 	colorSwatch:SetWidth(19)
 	colorSwatch:SetHeight(19)
-	colorSwatch:SetTexture(130939) 
+	colorSwatch:SetTexture(130939)
 	colorSwatch:SetPoint("LEFT")
 
 	local texture = frame:CreateTexture(nil, "BACKGROUND")
@@ -171,7 +170,7 @@ local function Constructor()
 	colorSwatch.checkers = checkers
 	checkers:SetWidth(14)
 	checkers:SetHeight(14)
-	checkers:SetTexture(188523) 
+	checkers:SetTexture(188523)
 	checkers:SetTexCoord(.25, 0, 0.5, .25)
 	checkers:SetDesaturated(true)
 	checkers:SetVertexColor(1, 1, 1, 0.75)
@@ -184,7 +183,6 @@ local function Constructor()
 	text:SetTextColor(1, 1, 1)
 	text:SetPoint("LEFT", colorSwatch, "RIGHT", 2, 0)
 	text:SetPoint("RIGHT")
-
 
 	local widget = {
 		colorSwatch = colorSwatch,

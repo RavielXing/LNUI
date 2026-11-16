@@ -13,9 +13,7 @@ local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
 local Transmog = ns.reward.Transmog
 
-
 ns.expansion = 8
-
 
 ns.groups.ASSAULT_EVENT = Group('assault_events', 'peg_yw')
 ns.groups.BOW_TO_YOUR_MASTERS = Group('bow_to_your_masters', 1850548, {
@@ -165,9 +163,6 @@ ns.groups.NAZJA_SAFARI = Group('nazja_safari', 2267049, {
     achievement = 13694
 })
 
-
-
-
 ns.addon:RegisterEvent('QUEST_ACCEPTED', function(_, _, id)
     if id == 56540 then
         ns.Debug('Vale assaults unlock detected')
@@ -190,7 +185,6 @@ ns.addon:RegisterEvent('UNIT_SPELLCAST_SUCCEEDED', function(...)
     end
 end)
 
-
 local TimedEvent = Class('TimedEvent', Quest, {
     icon = 'peg_yw',
     scale = 2,
@@ -203,8 +197,6 @@ function TimedEvent:PrerequisiteCompleted()
 end
 
 ns.node.TimedEvent = TimedEvent
-
-
 
 ns.node.Supply = Class('Supply', Node, {
     icon = 'star_chest_g',
@@ -230,7 +222,6 @@ ns.node.Coffer = Class('Coffer', Node, {
     group = ns.groups.COFFERS
 })
 
-
 local VisionsMap = Class('VisionsMap', Map)
 
 function VisionsMap:Prepare()
@@ -254,7 +245,6 @@ end
 
 ns.VisionsMap = VisionsMap
 
-
 local WarfrontMap = Class('WarfrontMap', Map)
 
 function WarfrontMap:CanDisplay(node, coord, minimap)
@@ -268,7 +258,6 @@ end
 
 ns.WarfrontMap = WarfrontMap
 
-
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
@@ -276,7 +265,6 @@ local Squirrel = Class('Squirrel', Collectible, {
 })
 
 ns.node.Squirrel = Squirrel
-
 
 local Battle_Safari = Class('Battle_Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.BATTLE_SAFARI})
@@ -652,131 +640,130 @@ ns.node.Safari = {
         })
 }
 
-
 ns.hooks.worldquest.Add(ns.groups.RARE, {
-    [52169] = { 
-        Transmog({item = 161388, slot = L['cloth']}), 
-        Transmog({item = 161401, slot = L['cloth']}), 
-        Transmog({item = 161390, slot = L['leather']}), 
-        Transmog({item = 161403, slot = L['leather']}), 
-        Transmog({item = 161394, slot = L['mail']}), 
-        Transmog({item = 161407, slot = L['mail']}), 
-        Transmog({item = 161371, slot = L['plate']}), 
-        Transmog({item = 161409, slot = L['plate']}), 
-        Transmog({item = 164384, slot = L['cloak']}) 
+    [52169] = {
+        Transmog({item = 161388, slot = L['cloth']}),
+        Transmog({item = 161401, slot = L['cloth']}),
+        Transmog({item = 161390, slot = L['leather']}),
+        Transmog({item = 161403, slot = L['leather']}),
+        Transmog({item = 161394, slot = L['mail']}),
+        Transmog({item = 161407, slot = L['mail']}),
+        Transmog({item = 161371, slot = L['plate']}),
+        Transmog({item = 161409, slot = L['plate']}),
+        Transmog({item = 164384, slot = L['cloak']})
     },
-    [52181] = { 
-        Transmog({item = 161389, slot = L['cloth']}), 
-        Transmog({item = 161387, slot = L['cloth']}), 
-        Transmog({item = 161392, slot = L['leather']}), 
-        Transmog({item = 161391, slot = L['leather']}), 
-        Transmog({item = 161393, slot = L['mail']}), 
-        Transmog({item = 161395, slot = L['mail']}), 
-        Transmog({item = 161396, slot = L['plate']}), 
-        Transmog({item = 161397, slot = L['plate']}), 
-        Transmog({item = 164383, slot = L['plate']}) 
+    [52181] = {
+        Transmog({item = 161389, slot = L['cloth']}),
+        Transmog({item = 161387, slot = L['cloth']}),
+        Transmog({item = 161392, slot = L['leather']}),
+        Transmog({item = 161391, slot = L['leather']}),
+        Transmog({item = 161393, slot = L['mail']}),
+        Transmog({item = 161395, slot = L['mail']}),
+        Transmog({item = 161396, slot = L['plate']}),
+        Transmog({item = 161397, slot = L['plate']}),
+        Transmog({item = 164383, slot = L['plate']})
     },
-    [52157] = { 
-        Transmog({item = 161361, slot = L['cloth']}), 
-        Transmog({item = 161362, slot = L['cloth']}), 
-        Transmog({item = 161366, slot = L['leather']}), 
-        Transmog({item = 161364, slot = L['leather']}), 
-        Transmog({item = 161367, slot = L['mail']}), 
-        Transmog({item = 161368, slot = L['mail']}), 
-        Transmog({item = 161370, slot = L['plate']}), 
-        Transmog({item = 161372, slot = L['plate']}), 
-        Transmog({item = 164386, slot = L['plate']}) 
+    [52157] = {
+        Transmog({item = 161361, slot = L['cloth']}),
+        Transmog({item = 161362, slot = L['cloth']}),
+        Transmog({item = 161366, slot = L['leather']}),
+        Transmog({item = 161364, slot = L['leather']}),
+        Transmog({item = 161367, slot = L['mail']}),
+        Transmog({item = 161368, slot = L['mail']}),
+        Transmog({item = 161370, slot = L['plate']}),
+        Transmog({item = 161372, slot = L['plate']}),
+        Transmog({item = 164386, slot = L['plate']})
     },
-    [52166] = { 
-        Transmog({item = 161351, slot = L['cloth']}), 
-        Transmog({item = 161349, slot = L['cloth']}), 
-        Transmog({item = 161354, slot = L['leather']}), 
-        Transmog({item = 161353, slot = L['leather']}), 
-        Transmog({item = 161355, slot = L['mail']}), 
-        Transmog({item = 161357, slot = L['mail']}), 
-        Transmog({item = 161358, slot = L['plate']}) 
+    [52166] = {
+        Transmog({item = 161351, slot = L['cloth']}),
+        Transmog({item = 161349, slot = L['cloth']}),
+        Transmog({item = 161354, slot = L['leather']}),
+        Transmog({item = 161353, slot = L['leather']}),
+        Transmog({item = 161355, slot = L['mail']}),
+        Transmog({item = 161357, slot = L['mail']}),
+        Transmog({item = 161358, slot = L['plate']})
     },
-    [52163] = { 
-        Transmog({item = 161350, slot = L['cloth']}), 
-        Transmog({item = 161363, slot = L['cloth']}), 
-        Transmog({item = 161365, slot = L['leather']}), 
-        Transmog({item = 161352, slot = L['leather']}), 
-        Transmog({item = 161369, slot = L['mail']}), 
-        Transmog({item = 161356, slot = L['mail']}), 
-        Transmog({item = 161360, slot = L['plate']}), 
-        Transmog({item = 161398, slot = L['plate']}) 
+    [52163] = {
+        Transmog({item = 161350, slot = L['cloth']}),
+        Transmog({item = 161363, slot = L['cloth']}),
+        Transmog({item = 161365, slot = L['leather']}),
+        Transmog({item = 161352, slot = L['leather']}),
+        Transmog({item = 161369, slot = L['mail']}),
+        Transmog({item = 161356, slot = L['mail']}),
+        Transmog({item = 161360, slot = L['plate']}),
+        Transmog({item = 161398, slot = L['plate']})
     },
-    [52196] = { 
-        Transmog({item = 161400, slot = L['cloth']}), 
-        Transmog({item = 161399, slot = L['cloth']}), 
-        Transmog({item = 161402, slot = L['leather']}), 
-        Transmog({item = 161404, slot = L['leather']}), 
-        Transmog({item = 161406, slot = L['mail']}), 
-        Transmog({item = 161405, slot = L['mail']}), 
-        Transmog({item = 161408, slot = L['plate']}), 
-        Transmog({item = 164385, slot = L['cloak']}) 
+    [52196] = {
+        Transmog({item = 161400, slot = L['cloth']}),
+        Transmog({item = 161399, slot = L['cloth']}),
+        Transmog({item = 161402, slot = L['leather']}),
+        Transmog({item = 161404, slot = L['leather']}),
+        Transmog({item = 161406, slot = L['mail']}),
+        Transmog({item = 161405, slot = L['mail']}),
+        Transmog({item = 161408, slot = L['plate']}),
+        Transmog({item = 164385, slot = L['cloak']})
     },
-    [52848] = { 
-        Transmog({item = 161454, slot = L['cloth']}), 
-        Transmog({item = 161455, slot = L['cloth']}), 
-        Transmog({item = 161456, slot = L['leather']}), 
-        Transmog({item = 161457, slot = L['leather']}), 
-        Transmog({item = 161453, slot = L['mail']}), 
-        Transmog({item = 161458, slot = L['mail']}), 
-        Transmog({item = 161460, slot = L['plate']}), 
-        Transmog({item = 161459, slot = L['plate']}) 
+    [52848] = {
+        Transmog({item = 161454, slot = L['cloth']}),
+        Transmog({item = 161455, slot = L['cloth']}),
+        Transmog({item = 161456, slot = L['leather']}),
+        Transmog({item = 161457, slot = L['leather']}),
+        Transmog({item = 161453, slot = L['mail']}),
+        Transmog({item = 161458, slot = L['mail']}),
+        Transmog({item = 161460, slot = L['plate']}),
+        Transmog({item = 161459, slot = L['plate']})
     },
-    [52847] = { 
-        Transmog({item = 161465, slot = L['cloth']}), 
-        Transmog({item = 161466, slot = L['cloth']}), 
-        Transmog({item = 161468, slot = L['leather']}), 
-        Transmog({item = 161467, slot = L['leather']}), 
-        Transmog({item = 161464, slot = L['mail']}), 
-        Transmog({item = 161469, slot = L['mail']}), 
-        Transmog({item = 161470, slot = L['plate']}), 
-        Transmog({item = 161471, slot = L['plate']}) 
+    [52847] = {
+        Transmog({item = 161465, slot = L['cloth']}),
+        Transmog({item = 161466, slot = L['cloth']}),
+        Transmog({item = 161468, slot = L['leather']}),
+        Transmog({item = 161467, slot = L['leather']}),
+        Transmog({item = 161464, slot = L['mail']}),
+        Transmog({item = 161469, slot = L['mail']}),
+        Transmog({item = 161470, slot = L['plate']}),
+        Transmog({item = 161471, slot = L['plate']})
     },
-    [54896] = { 
-        Transmog({item = 166685, slot = L['cloth']}), 
-        Transmog({item = 166684, slot = L['cloth']}), 
-        Transmog({item = 166689, slot = L['leather']}), 
-        Transmog({item = 166688, slot = L['leather']}), 
-        Transmog({item = 166692, slot = L['mail']}), 
-        Transmog({item = 166693, slot = L['mail']}), 
-        Transmog({item = 166697, slot = L['plate']}), 
-        Transmog({item = 166696, slot = L['plate']}) 
+    [54896] = {
+        Transmog({item = 166685, slot = L['cloth']}),
+        Transmog({item = 166684, slot = L['cloth']}),
+        Transmog({item = 166689, slot = L['leather']}),
+        Transmog({item = 166688, slot = L['leather']}),
+        Transmog({item = 166692, slot = L['mail']}),
+        Transmog({item = 166693, slot = L['mail']}),
+        Transmog({item = 166697, slot = L['plate']}),
+        Transmog({item = 166696, slot = L['plate']})
     },
-    [54895] = { 
-        Transmog({item = 166686, slot = L['cloth']}), 
-        Transmog({item = 166683, slot = L['cloth']}), 
-        Transmog({item = 166690, slot = L['leather']}), 
-        Transmog({item = 166687, slot = L['leather']}), 
-        Transmog({item = 166694, slot = L['mail']}), 
-        Transmog({item = 166691, slot = L['mail']}), 
-        Transmog({item = 166695, slot = L['plate']}), 
-        Transmog({item = 166698, slot = L['plate']}) 
+    [54895] = {
+        Transmog({item = 166686, slot = L['cloth']}),
+        Transmog({item = 166683, slot = L['cloth']}),
+        Transmog({item = 166690, slot = L['leather']}),
+        Transmog({item = 166687, slot = L['leather']}),
+        Transmog({item = 166694, slot = L['mail']}),
+        Transmog({item = 166691, slot = L['mail']}),
+        Transmog({item = 166695, slot = L['plate']}),
+        Transmog({item = 166698, slot = L['plate']})
     },
-    [56057] = { 
-        Transmog({item = 168603, slot = L['cloak']}), 
-        Transmog({item = 170093, slot = L['2h_sword']}), 
-        Transmog({item = 170095, slot = L['1h_mace']}), 
-        Transmog({item = 170090, slot = L['fist']}), 
-        Transmog({item = 170089, slot = L['staff']}), 
-        Transmog({item = 170091, slot = L['polearm']}), 
-        Transmog({item = 170092, slot = L['dagger']}), 
-        Transmog({item = 170094, slot = L['1h_sword']}), 
-        Transmog({item = 170088, slot = L['bow']}) 
+    [56057] = {
+        Transmog({item = 168603, slot = L['cloak']}),
+        Transmog({item = 170093, slot = L['2h_sword']}),
+        Transmog({item = 170095, slot = L['1h_mace']}),
+        Transmog({item = 170090, slot = L['fist']}),
+        Transmog({item = 170089, slot = L['staff']}),
+        Transmog({item = 170091, slot = L['polearm']}),
+        Transmog({item = 170092, slot = L['dagger']}),
+        Transmog({item = 170094, slot = L['1h_sword']}),
+        Transmog({item = 170088, slot = L['bow']})
     },
-    [58705] = { 
-        Transmog({item = 174234, slot = L['cloth']}), 
-        Transmog({item = 174243, slot = L['leather']}), 
-        Transmog({item = 174255, slot = L['mail']}), 
-        Transmog({item = 174264, slot = L['plate']}) 
+    [58705] = {
+        Transmog({item = 174234, slot = L['cloth']}),
+        Transmog({item = 174243, slot = L['leather']}),
+        Transmog({item = 174255, slot = L['mail']}),
+        Transmog({item = 174264, slot = L['plate']})
     },
-    [55466] = { 
-        Transmog({item = 174237, slot = L['cloth']}), 
-        Transmog({item = 174247, slot = L['leather']}), 
-        Transmog({item = 174250, slot = L['mail']}), 
-        Transmog({item = 174258, slot = L['plate']}) 
+    [55466] = {
+        Transmog({item = 174237, slot = L['cloth']}),
+        Transmog({item = 174247, slot = L['leather']}),
+        Transmog({item = 174250, slot = L['mail']}),
+        Transmog({item = 174258, slot = L['plate']})
     }
 })

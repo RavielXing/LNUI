@@ -25,7 +25,7 @@ rematch.events:Register(rematch.importDialog,"PLAYER_LOGIN",function(self)
             GroupPick = {"GroupPicker"}
         },
         conditions = {
-            CheckButton = function(self,info,subject) 
+            CheckButton = function(self,info,subject)
                 return rematch.breedInfo:GetBreedSource() and true or false
             end,
         },

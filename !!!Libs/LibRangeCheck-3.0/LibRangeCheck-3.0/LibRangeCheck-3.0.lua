@@ -100,7 +100,6 @@ local GetSpellTabInfo = GetSpellTabInfo or function(index)
   end
 end
 
-
 local UpdateDelay = 0.5
 local ItemRequestTimeout = 10.0
 
@@ -324,7 +323,6 @@ if not isEra and not isForever then
 end
 
 tinsert(PetSpells.WARLOCK, 755)
-
 
 local FriendItems
 if isEra or isForever then
@@ -3639,8 +3637,6 @@ for _, v in pairs(FriendSpells) do
   tinsert(v, 28880)
 end
 
-
-
 local pendingItemRequest = {}
 local itemRequestTimeoutAt = {}
 local foundNewItems
@@ -4040,7 +4036,6 @@ local minItemChecker = function(item)
   end
 end
 
-
 lib.checkerCache_Spell = lib.checkerCache_Spell or {}
 lib.checkerCache_Item = lib.checkerCache_Item or {}
 lib.miscRC = createCheckerList(nil, nil, DefaultInteractList)
@@ -4059,7 +4054,6 @@ lib.harmNoItemsRC = createCheckerList(nil, nil, DefaultInteractList)
 lib.harmNoItemsRCInCombat = {}
 
 lib.failedItemRequests = {}
-
 
 lib.CHECKERS_CHANGED = "CHECKERS_CHANGED"
 lib.MeleeRange = MeleeRange
@@ -4127,16 +4121,13 @@ function lib:GetFriendCheckersNoItems(inCombat)
   return rcIterator(inCombat and self.friendNoItemsRCInCombat or self.friendNoItemsRC)
 end
 
-
 function lib:GetHarmCheckers(inCombat)
   return rcIterator(inCombat and self.harmRCInCombat or self.harmRC)
 end
 
-
 function lib:GetHarmCheckersNoItems(inCombat)
   return rcIterator(inCombat and self.harmNoItemsRCInCombat or self.harmNoItemsRC)
 end
-
 
 function lib:GetMiscCheckers(inCombat)
   return rcIterator(inCombat and self.miscRCInCombat or self.miscRC)
@@ -4227,7 +4218,6 @@ function lib:GetRange(unit, checkVisible, noItems, maxCacheAge)
 end
 
 lib.getRange = lib.GetRange
-
 
 function lib:OnEvent(event, ...)
   if type(self[event]) == "function" then
@@ -4363,8 +4353,6 @@ function lib:scheduleAuraCheck()
   self.frame:Show()
 end
 
-
-
 function lib:activate()
   if not self.frame then
     local frame = CreateFrame("Frame")
@@ -4414,7 +4402,6 @@ function lib:activate()
   self:scheduleInit()
 end
 
-
 do
   lib.RegisterCallback = lib.RegisterCallback
     or function(...)
@@ -4424,6 +4411,5 @@ do
       return lib.RegisterCallback(...)
     end
 end
-
 
 lib:activate()

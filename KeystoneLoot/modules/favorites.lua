@@ -50,14 +50,14 @@ Favorites.TIER_NAME    = {
 local OTHER_SLOT       = 14;
 
 local CATALYST_SLOTS   = {
-    [0] = true, 
-    [2] = true, 
-    [3] = true, 
-    [4] = true, 
-    [5] = true, 
-    [6] = true, 
-    [8] = true, 
-    [9] = true, 
+    [0] = true,
+    [2] = true,
+    [3] = true,
+    [4] = true,
+    [5] = true,
+    [6] = true,
+    [8] = true,
+    [9] = true,
 };
 
 local TIER_SLOT_RULE   = {

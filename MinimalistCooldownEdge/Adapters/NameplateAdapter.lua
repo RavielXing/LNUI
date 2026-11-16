@@ -63,6 +63,7 @@ end
 
 local function ScanChildren(frame, depth)
     if depth > MAX_DEPTH or not MCE:CanUseFrameAsTableKey(frame) then return end
+
     if IsMiniAurasFrame(frame) then return end
 
     if IsObjectTypeSafe(frame, "Cooldown") then
@@ -106,6 +107,7 @@ function Adapter:NAME_PLATE_UNIT_ADDED(_, unit)
 end
 
 function Adapter:NAME_PLATE_UNIT_REMOVED()
+
 end
 
 function Adapter:Rebuild()
@@ -121,6 +123,7 @@ end
 function Adapter:TryClaim(cooldown)
     if MCE:IsBetterBlizzPlatesAvailable() then return nil end
     if not MCE:CanUseFrameAsTableKey(cooldown) then return nil end
+
     if IsMiniAurasFrame(cooldown) then return nil end
     local current = GetParentSafe(cooldown)
     for _ = 1, MAX_DEPTH do

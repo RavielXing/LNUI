@@ -1,6 +1,5 @@
 local AddonName, KeystoneLoot = ...;
 
-
 KeystoneLoot.UpgradeTrackData = {
     veteran = {
         trackId = 972,

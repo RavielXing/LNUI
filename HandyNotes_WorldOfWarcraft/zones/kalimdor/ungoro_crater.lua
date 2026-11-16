@@ -8,24 +8,21 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 78, settings = true})
-
 
 map.nodes[32007860] = Rare({
     id = 6583,
     rewards = {
-        Transmog({item = 45052, type = L['leather']}) 
+        Transmog({item = 45052, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[63001860] = Rare({
     id = 6585,
     rewards = {
-        Transmog({item = 10122, type = L['mail']}) 
+        Transmog({item = 10122, type = L['mail']})
     }
-}) 
-
+})
 
 map.nodes[48204860] = Safari.AshLizard({
     pois = {
@@ -41,7 +38,7 @@ map.nodes[48204860] = Safari.AshLizard({
             54004760, 54005420, 54604280, 55405740, 55605720, 56005780, 56204600
         })
     }
-}) 
+})
 
 map.nodes[64006520] = Safari.Beetle({
     pois = {
@@ -59,7 +56,7 @@ map.nodes[64006520] = Safari.Beetle({
             78206740, 79804520, 80004960
         })
     }
-}) 
+})
 
 map.nodes[48402460] = Safari.Cockroach({
     pois = {
@@ -69,7 +66,7 @@ map.nodes[48402460] = Safari.Cockroach({
             56606280, 65407220, 66606660, 69403960
         })
     }
-}) 
+})
 
 map.nodes[36606300] = Safari.DiemetradonHatchling({
     pois = {
@@ -88,7 +85,7 @@ map.nodes[36606300] = Safari.DiemetradonHatchling({
             41407620, 41806880, 42005900, 42007660, 42207640, 42405720
         })
     }
-}) 
+})
 
 map.nodes[66205840] = Safari.EmeraldBoa({
     pois = {
@@ -114,7 +111,7 @@ map.nodes[66205840] = Safari.EmeraldBoa({
             74204940, 74404700, 74404980, 74804840, 75205080
         })
     }
-}) 
+})
 
 map.nodes[51805420] = Safari.FireBeetle({
     pois = {
@@ -124,7 +121,7 @@ map.nodes[51805420] = Safari.FireBeetle({
             52604520, 52605620, 53405040
         })
     }
-}) 
+})
 
 map.nodes[47402000] = Safari.LongTailedMole({
     pois = {
@@ -133,7 +130,7 @@ map.nodes[47402000] = Safari.LongTailedMole({
             55406080, 65007200
         })
     }
-}) 
+})
 
 map.nodes[67207020] = Safari.Parrot({
     pois = {
@@ -147,11 +144,11 @@ map.nodes[67207020] = Safari.Parrot({
             71006180, 73806320, 79404500, 79804980
         })
     }
-}) 
+})
 
 map.nodes[34202860] = Safari.SilkyMoth({
     pois = {POI({30203060, 34202860, 47402860})}
-}) 
+})
 
 map.nodes[68604700] = Safari.SpottedBellFrog({
     pois = {
@@ -172,7 +169,7 @@ map.nodes[68604700] = Safari.SpottedBellFrog({
             74804840, 75405620
         })
     }
-}) 
+})
 
 map.nodes[58605320] = Safari.TreePython({
     pois = {
@@ -185,4 +182,4 @@ map.nodes[58605320] = Safari.TreePython({
             67405100, 68007640, 68007660, 71004600, 71408140, 72004040, 80005000
         })
     }
-}) 
+})

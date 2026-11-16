@@ -2,12 +2,12 @@ local ADDON, Addon = ...
 local Mod = Addon:NewModule('Gossip')
 
 local npcBlacklist = {
-	[107435] = true, [112697] = true, [112699] = true, -- Suspicous Noble
-	[101462] = true, -- Reaves
-	[166663] = true, -- Kyrian Steward
+	[107435] = true, [112697] = true, [112699] = true,
+	[101462] = true,
+	[166663] = true,
 }
 local npcWhitelist = {
-	[197300] = true, -- Azure Vault, Book of Translocation
+	[197300] = true,
 }
 
 local cosRumorNPC = 107486
@@ -56,18 +56,13 @@ function Mod:GOSSIP_SHOW()
 
 	local options = C_GossipInfo.GetOptions()
 	local numOptions = #options
-	if numOptions ~= 1 then return end -- only automate one gossip option
+	if numOptions ~= 1 then return end
 
 	local npcId = UnitCreatureID("npc")
-	if issecretvalue(npcId) then npcId = 0 end -- occasionally the npc is secret, hopefully blizzard fixes that, cause it's silly -.-
-
-	-- if Addon.Config.cosRumors and Addon.Locale:HasRumors() and npcId == cosRumorNPC and numOptions == 0 then
-	-- 	self:CoSRumor()
-	-- 	C_GossipInfo.CloseGossip()
-	-- end
+	if issecretvalue(npcId) then npcId = 0 end
 
 	if Addon.Config.autoGossip and not npcBlacklist[npcId] then
-		if npcWhitelist[npcId] or options[1].icon == 132053 or options[1].icon == 1019848 then -- the gossip icon, prevents auto-opening repair options etc
+		if npcWhitelist[npcId] or options[1].icon == 132053 or options[1].icon == 1019848 then
 			local popupWasShown = IsStaticPopupShown()
 			C_GossipInfo.SelectOption(options[1].gossipOptionID)
 			local popupIsShown = IsStaticPopupShown()
@@ -83,7 +78,7 @@ function Mod:GOSSIP_SHOW()
 				C_GossipInfo.CloseGossip()
 			end
 		end
-	end	
+	end
 end
 
 local function PlayCurrent()

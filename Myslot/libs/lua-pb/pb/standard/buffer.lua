@@ -32,12 +32,14 @@ end
 
 local cache
 function mt:release()
+
 	if #self < (32 * 1024) then
+
 		self:truncate(1)
+
 		cache = self
 	end
 end
-
 
 function _M.new()
 	if cache then

@@ -1,9 +1,7 @@
 
 local _, Core = ...
 
-
 local error, type = error, type
-
 
 local SkinRoot = Core.SKIN_BASE
 
@@ -11,17 +9,15 @@ local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, C
 
 local Skin_Mask = Core.Skin_Mask
 
-
 local SkinBase = SkinRoot.Backdrop
 
-local BASE_BLEND = SkinRoot.BlendMode 
-local BASE_COLOR = SkinBase.Color 
-local BASE_LAYER = SkinBase.DrawLayer 
-local BASE_LEVEL = SkinBase.DrawLevel 
-local BASE_SIZE = SkinRoot.Size 
-local BASE_TEXTURE = SkinBase.Texture 
-local BASE_TEXTURES = SkinBase.Textures 
-
+local BASE_BLEND = SkinRoot.BlendMode
+local BASE_COLOR = SkinBase.Color
+local BASE_LAYER = SkinBase.DrawLayer
+local BASE_LEVEL = SkinBase.DrawLevel
+local BASE_SIZE = SkinRoot.Size
+local BASE_TEXTURE = SkinBase.Texture
+local BASE_TEXTURES = SkinBase.Textures
 
 local function Add_Backdrop(Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
@@ -92,7 +88,6 @@ local function Remove_Backdrop(Button)
 	Region:Hide()
 end
 
-
 function Core.SetColor_Backdrop(Region, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 	Region = Region or _mcfg.Backdrop
@@ -120,7 +115,6 @@ function Core.Skin_Backdrop(Enabled, Button, Skin, Color)
 		Remove_Backdrop(Button)
 	end
 end
-
 
 function Core.API:GetBackdrop(Button)
 	if type(Button) ~= "table" then

@@ -47,7 +47,7 @@ function UIAnim_Processor.Apply(target, property, value)
             relativePoint = relativePoint or point
             offsetX = offsetX or 0
             offsetY = offsetY or 0
-            
+
             target:ClearAllPoints()
             if property == PROP_POSX then
                 target:SetPoint(point, relativeTo, relativePoint, value, offsetY)

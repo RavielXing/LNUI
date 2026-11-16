@@ -8,7 +8,6 @@ local base64 = MySlot.base64
 local pblua = MySlot.luapb
 local _MySlot = pblua.load_proto_ast(MySlot.ast)
 
-
 local MYSLOT_AUTHOR = "Boshi Lian <farmer1992@gmail.com>"
 
 local MYSLOT_VER = 42
@@ -19,12 +18,15 @@ local GetSpellInfo = C_Spell and C_Spell.GetSpellName or _G.GetSpellInfo
 local GetSpellLink = C_Spell and C_Spell.GetSpellLink or _G.GetSpellLink
 local PickupSpellBookItem = C_SpellBook and C_SpellBook.PickupSpellBookItem or _G.PickupSpellBookItem
 local GetAddOnMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) and C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata
+
 local GetFlyoutInfo = _G.GetFlyoutInfo or function() return nil end
+
 local MacroConsts = _G.Constants and _G.Constants.MacroConsts
 local MAX_ACCOUNT_MACROS = _G.MAX_ACCOUNT_MACROS
     or (MacroConsts and MacroConsts.MAX_ACCOUNT_MACROS) or 120
 local MAX_CHARACTER_MACROS = _G.MAX_CHARACTER_MACROS
     or (MacroConsts and MacroConsts.MAX_CHARACTER_MACROS) or 30
+
 local MYSLOT_LINE_SEP = IsWindowsClient() and "\r\n" or "\n"
 local MYSLOT_MAX_ACTIONBAR = 180
 
@@ -60,6 +62,7 @@ local MYSLOT_BIND_CUSTOM_FLAG = 0xFFFF
 local geterrorhandler = _G.geterrorhandler or function() return print end
 
 local function MaybeYield(progress)
+
     local co, isMain = coroutine.running()
     if co and not isMain then
         coroutine.yield(progress)
@@ -150,6 +153,7 @@ local function CreateSpellOverrideMap()
     local spellOverride = {}
 
     if C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines then
+
         for skillLineIndex = 1, C_SpellBook.GetNumSpellBookSkillLines() do
             local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(skillLineIndex)
             for i = 1, skillLineInfo.numSpellBookItems do
@@ -233,11 +237,11 @@ function MySlot:GetMacroInfo(macroId)
     return msg
 end
 
-
 function MySlot:GetActionInfo(slotId)
     local slotType, index, subType = GetActionInfo(slotId)
     local strindexOverride = nil
     if MySlot.SLOT_TYPE[slotType] == MYSLOT_EQUIPMENTSET then
+
         for i = 0, C_EquipmentSet.GetNumEquipmentSets() do
             if C_EquipmentSet.GetEquipmentSetInfo(i) == index then
                 index = i
@@ -245,6 +249,7 @@ function MySlot:GetActionInfo(slotId)
             end
         end
     elseif MySlot.SLOT_TYPE[slotType] == MYSLOT_OUTFIT then
+
         if C_TransmogOutfitInfo and C_TransmogOutfitInfo.GetOutfitInfo then
             local outfitInfo = C_TransmogOutfitInfo.GetOutfitInfo(index)
             if outfitInfo then
@@ -281,7 +286,6 @@ function MySlot:GetActionInfo(slotId)
     return msg
 end
 
-
 function MySlot:GetPetActionInfo(slotId)
     local name, _, isToken, _, _, _, spellID = GetPetActionInfo(slotId)
 
@@ -305,6 +309,7 @@ function MySlot:GetPetActionInfo(slotId)
 end
 
 local function KeyToByte(key, command)
+
     if not key then
         return nil
     end
@@ -317,7 +322,8 @@ local function KeyToByte(key, command)
 
     mod = mod or "NONE"
 
-    if not MySlot.MOD_KEYS[mod] then
+    local modCode, modMask = MySlot:EncodeModKey(mod)
+    if not modCode then
         MySlot:Print(L["[WARN] Ignore unsupported Key Binding [ %s ] , contact %s please"]:format(mod, MYSLOT_AUTHOR))
         return nil
     end
@@ -329,7 +335,8 @@ local function KeyToByte(key, command)
         msg.key = MySlot.KEYS["KEYCODE"]
         msg.keycode = key
     end
-    msg.mod = MySlot.MOD_KEYS[mod]
+    msg.mod = modCode
+    msg.modmask = modMask
 
     return msg
 end
@@ -355,6 +362,7 @@ function MySlot:IsBindingKeyIgnored(opt, key)
 end
 
 function MySlot:GetBindingInfo(index, opt)
+
     local _command = GetBinding(index, true)
     local allKeys = { select(3, GetBinding(index, true)) }
 
@@ -398,8 +406,8 @@ function MySlot:GetBindingInfo(index, opt)
     end
 end
 
-
 function MySlot:GetTalentString()
+
     if GetTalentTabInfo then
 
         if tonumber(select(3, GetTalentTabInfo(1)), 10) then
@@ -458,6 +466,7 @@ function MySlot:ParseTalentString(text)
                 guess = guess or value
             end
         elseif first ~= "@" and strtrim(line) ~= "" then
+
             break
         end
     end
@@ -465,8 +474,8 @@ function MySlot:ParseTalentString(text)
     return guess
 end
 
-
 local MYSLOT_TALENT_LOADOUT_NAME = "Myslot"
+
 local MYSLOT_TALENT_APPLY_TIMEOUT = 30
 
 local talentCodec
@@ -488,6 +497,7 @@ local function CurrentSpecID()
 end
 
 local pendingTalentApply
+
 local pendingTalentDelete
 
 local talentEventFrame
@@ -548,8 +558,10 @@ local function DeleteNextTalentLoadout(job)
                     DeleteNextTalentLoadout(job)
                 end
             end)
+
             return
         elseif requested then
+
             job.deleted = job.deleted + 1
         else
             job.failed = job.failed + 1
@@ -654,6 +666,7 @@ OnTalentEvent = function(_, event, ...)
         end
 
         pending.configID = configInfo.ID
+
         if not pending.hasRanks or C_ClassTalents.IsConfigPopulated(pending.configID) then
             OnTalentLoadoutReady(pending)
         end
@@ -689,6 +702,7 @@ local function DecodeTalentString(str)
     end
 
     local configID = C_ClassTalents.GetActiveConfigID()
+
     local configInfo = configID and C_Traits.GetConfigInfo(configID)
     local treeID = configInfo and configInfo.treeIDs and configInfo.treeIDs[1]
         or (configID and C_ClassTalents.GetTraitTreeForSpec(specID))
@@ -809,6 +823,7 @@ function MySlot:ApplyTalentString(str, onDone)
         specID = specID,
         entries = entries,
         hasRanks = #entries > 0,
+
         importString = warningOrErr ~= "outdated" and str or nil,
         onDone = onDone,
     }
@@ -825,6 +840,7 @@ function MySlot:ApplyTalentString(str, onDone)
 end
 
 do
+
     local names = {
         "autoLootDefault", "deselectOnClick", "interactOnLeftClick", "autoClearAFK",
         "autointeract", "cameraSmoothTrackingStyle", "cameraWaterCollision", "cameraSmoothStyle",
@@ -864,8 +880,10 @@ do
         local ok, value = r[1], r[2]
         if not ok then return nil, tostring(value), true end
         if type(value) ~= "string" then return nil, L["CVar not available on this client"] end
+
         local returned = count - 1
         local locked, secure, readOnly = r[6], r[7], r[8]
+
         if returned == 6 then readOnly = false end
         if returned < 6 or locked ~= false or secure ~= false or readOnly ~= false then
             return nil, L["CVar is protected or its permissions are unavailable"]
@@ -978,6 +996,7 @@ function MySlot:Export(opt)
     end
 
     msg.slot = {}
+
     local spellOverride = CreateSpellOverrideMap()
 
     for i = 1, MYSLOT_MAX_ACTIONBAR do
@@ -1093,6 +1112,7 @@ function MySlot:Export(opt)
     s = s .. MYSLOT_LINE_SEP .. "# END OF MYSLOT"
 
     return s
+
 end
 
 local function IsEmptyTable(t)
@@ -1170,8 +1190,11 @@ local function UnifyCRLF(text)
     return strtrim(text)
 end
 
-function MySlot:BuildMacroIndex()
-    local localMacro = {}
+function MySlot:BuildMacroIndex(into, noYield)
+    local localMacro = into or {}
+    for k in pairs(localMacro) do
+        localMacro[k] = nil
+    end
     for i = 1, MAX_ACCOUNT_MACROS + MAX_CHARACTER_MACROS do
         local name, _, body = GetMacroInfo(i)
         if name then
@@ -1179,11 +1202,25 @@ function MySlot:BuildMacroIndex()
             localMacro[name .. "_" .. body] = i
             localMacro[body] = i
         end
-        if i % 30 == 0 then
+        if not noYield and i % 30 == 0 then
             MaybeYield()
         end
     end
     return localMacro
+end
+
+local function LookupMacro(localMacro, name, body)
+    local idx = localMacro[name .. "_" .. body]
+    local needName = idx ~= nil
+    idx = idx or localMacro[body]
+    if not idx then
+        return nil
+    end
+    local curName, _, curBody = GetMacroInfo(idx)
+    if curName and UnifyCRLF(curBody) == body and (not needName or curName == name) then
+        return idx
+    end
+    return nil
 end
 
 function MySlot:FindMacro(macroInfo, localMacro)
@@ -1191,13 +1228,20 @@ function MySlot:FindMacro(macroInfo, localMacro)
         return
     end
 
-    localMacro = localMacro or MySlot:BuildMacroIndex()
+    local fresh = not localMacro
+    localMacro = localMacro or MySlot:BuildMacroIndex(nil, true)
 
     local name = macroInfo["name"]
     local body = macroInfo["body"]
     body = UnifyCRLF(body)
 
-    return localMacro[name .. "_" .. body] or localMacro[body]
+    local idx = LookupMacro(localMacro, name, body)
+    if not idx and not fresh then
+        MySlot:BuildMacroIndex(localMacro, true)
+        idx = LookupMacro(localMacro, name, body)
+    end
+
+    return idx
 end
 
 function MySlot:FindOrCreateMacro(macroInfo, localMacro)
@@ -1231,6 +1275,7 @@ function MySlot:FindOrCreateMacro(macroInfo, localMacro)
             end
             local newid = CreateMacro(name, icon, body, perchar >= 2)
             if newid then
+
                 localMacro[name .. "_" .. body] = newid
                 localMacro[body] = newid
                 return newid
@@ -1241,7 +1286,6 @@ function MySlot:FindOrCreateMacro(macroInfo, localMacro)
         return nil
     end
 end
-
 
 local function CreateFlyoutSpellbookMap()
     local flyouts = {}
@@ -1311,6 +1355,7 @@ local function OnCooldownLayoutDataSet(data)
     end
 
     if IsCooldownSettingsShown() then
+
         cooldownPendingBlob = nil
         MySlot:Print(L["You saved changes in the Cooldown Manager, so the layout Myslot saved earlier will not be applied."])
         return
@@ -1591,6 +1636,7 @@ local PET_CAPABLE_CLASSES = {
     WARLOCK = true,
     DEATHKNIGHT = true,
 }
+
 local MAGE_PET_MIN_INTERFACE = 30000
 function MySlot:IsPetActionBarSupported()
     local _, class = UnitClass("player")
@@ -1620,6 +1666,7 @@ function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
     local function byName(a, b)
         local na, nb = (exports[a].name or ""):lower(), (exports[b].name or ""):lower()
         if na == nb then
+
             return a < b
         end
         return na < nb
@@ -1631,6 +1678,7 @@ function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
         table.sort(order, function(a, b)
             local ca, cb = exports[a].class, exports[b].class
             if ca ~= cb then
+
                 if not ca then return false end
                 if not cb then return true end
                 return ca < cb
@@ -1638,6 +1686,7 @@ function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
             return byName(a, b)
         end)
     else
+
         for i = 1, math.floor(#order / 2) do
             order[i], order[#order - i + 1] = order[#order - i + 1], order[i]
         end
@@ -1659,6 +1708,7 @@ function MySlot:OrderLoadouts(exports, sort, filterClass, myClass)
 end
 
 function MySlot:RecoverData(msg, opt)
+
     local spellOverride = CreateSpellOverrideMap()
     local flyouts = CreateFlyoutSpellbookMap()
 
@@ -1730,7 +1780,7 @@ function MySlot:RecoverData(msg, opt)
         end
 
         if newid then
-            macroIdMap[macroId] = newid
+            macroIdMap[macroId] = info
             for _, slotId in pairs(macro[macroId] or {}) do
                 if not opt.actionOpt.ignoreActionBars[math.ceil(slotId / 12)] then
                     PickupMacro(newid)
@@ -1744,7 +1794,6 @@ function MySlot:RecoverData(msg, opt)
         macroProcessed = macroProcessed + 1
         MaybeYield(pct(macroProcessed))
     end
-
 
     local slotProcessed = 0
     for _, s in pairs(msg.slot or {}) do
@@ -1797,6 +1846,7 @@ function MySlot:RecoverData(msg, opt)
                         end
 
                         if not GetCursorInfo() then
+
                             local ok, fname = pcall(GetFlyoutInfo, index)
                             MySlot:Print(L["Ignore unlearned skill [flyoutid=%s], %s"]:format(index, (ok and fname) or ""))
                         end
@@ -1913,11 +1963,12 @@ function MySlot:RecoverData(msg, opt)
 
             for i = 1, table.maxn(keys) do
                 local k = keys[i]
-                if k then
-                    local mod, key = MySlot.R_MOD_KEYS[k.mod], MySlot.R_KEYS[k.key]
-                    if key == "KEYCODE" then
-                        key = k.keycode
-                    end
+                local mod = k and MySlot:DecodeModKey(k.mod, k.modmask)
+                local key = k and MySlot.R_KEYS[k.key]
+                if key == "KEYCODE" then
+                    key = k.keycode
+                end
+                if mod and key then
                     key = (mod ~= "NONE" and (mod .. "-") or "") .. key
                     if not self:IsBindingKeyIgnored(opt.actionOpt, key) then
                         SetBinding(key, command, bindingContext)
@@ -1932,7 +1983,6 @@ function MySlot:RecoverData(msg, opt)
         end
         SaveBindings(GetCurrentBindingSet())
     end
-
 
     if not opt.actionOpt.ignorePetActionBar and IsPetActive() then
         local pettoken = {}
@@ -1960,22 +2010,22 @@ function MySlot:RecoverData(msg, opt)
         end
     end
 
-
     if not opt.actionOpt.ignoreCooldownManager and msg.cooldownManager and msg.cooldownManager ~= ""
         and self:IsCooldownManagerSupported() then
         self:ImportCooldownManagerLayout(msg.cooldownManager)
     end
 
-
     if not opt.actionOpt.ignoreClickBindings and not IsEmptyTable(msg.clickBinding)
         and self:IsClickBindingSupported() then
+
         local MACRO_TYPE = (Enum and Enum.ClickBindingType and Enum.ClickBindingType.Macro) or 2
         local profile = {}
         for _, c in ipairs(msg.clickBinding) do
             local actionID = c.actionID
             local keep = true
             if c.type == MACRO_TYPE then
-                actionID = macroIdMap[c.actionID]
+                local info = macroIdMap[c.actionID]
+                actionID = info and self:FindMacro(info, localMacro)
                 keep = actionID ~= nil
             end
             if keep then
@@ -1989,7 +2039,6 @@ function MySlot:RecoverData(msg, opt)
         end
         C_ClickBindings.SetProfileByInfo(profile)
     end
-
 
     if opt.actionOpt.ignoreCVars == false and not IsEmptyTable(msg.cvar) then
         self:ApplyCVars(msg.cvar)
@@ -2020,6 +2069,7 @@ function MySlot:Clear(what, opt)
             end
         end
     elseif what == "BINDING" then
+
         for i = 1, GetNumBindings() do
             local action = GetBinding(i, true)
 
@@ -2040,10 +2090,12 @@ function MySlot:Clear(what, opt)
             self:Print(L["Could not clear the Cooldown Manager layout"])
         end
     elseif what == "CLICKBINDING" then
+
         if self:IsClickBindingSupported() and not InCombatLockdown() then
             C_ClickBindings.SetProfileByInfo({})
         end
     elseif what == "TALENTLOADOUT" then
+
         local found, err = self:DeleteTalentLoadouts(function(deleted, failed)
             self:Print(L["Deleted %d 'Myslot' talent loadout(s)"]:format(deleted))
             if failed > 0 then
@@ -2053,6 +2105,7 @@ function MySlot:Clear(what, opt)
         if not found then
             self:Print(err)
         elseif found > 0 and pendingTalentDelete then
+
             self:Print(L["Deleting %d 'Myslot' talent loadout(s)..."]:format(found))
         end
     end

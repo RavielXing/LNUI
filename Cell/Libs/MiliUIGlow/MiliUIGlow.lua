@@ -1,3 +1,38 @@
+--[[
+MiliUIGlow -- MiliUI 套組的發光引擎
+
+    ⚠ 這是 vendor 複製，不是 LibStub 函式庫。唯一 source 在
+      AddOns/MiliUI/Libs/MiliUIGlow/。要改就改 source 再同步全部 copy，
+      複製契約看同目錄的 README.md。
+
+來源：LibCustomGlow-1.0 v25（Hendrick "nevcairiel" Leppkes 的 LibButtonGlow-1.0 之後續）
+      https://www.wowace.com/projects/libcustomglow
+
+API 與 LibCustomGlow **完全相同**，所以抽換只要改綁定那一行：
+    local LCG = LibStub("LibCustomGlow-1.0")   -->   local LCG = <ns>.MiliUIGlow
+
+跟上游的差別只有四處，其餘逐字不動（動畫長相因此必然一致）：
+
+ 1. 不註冊到 LibStub，改掛在插件自己的私有表上。
+    LibStub 只留版本最高的那一份，而「哪一份贏」取決於全部插件載入完之後的結果 ——
+    也就是說改自己內附的那份，很可能根本不是實際在跑的那份。單體發佈更禁不起這種
+    不確定性：玩家只裝一支插件時，那支必須自己就是完整的。
+
+ 2. 三個各自的 OnUpdate 收成一支共用 driver，並且閘在 60fps。
+    上游對**每一個**發光各掛一個沒有節流的 OnUpdate，所以成本跟玩家的幀數成正比 ——
+    144fps 的機器付 60fps 機器的 2.4 倍，換到的畫面一模一樣。
+
+    driver 沒有訂閱者就自己隱藏（沒有發光時零成本），
+    **把累積的 dt 整份傳給原本的更新函式**，所以動畫速度跟逐幀版完全一致。
+
+ 3. 多一組 Attach API（檔尾），給 12.1 引擎光環按鈕（AuraButton）的子樹用：
+    caller 自備框、這裡只建全新貼圖、尺寸由 caller 給、動畫全是宣告式 AnimationGroup
+    （不經過上面的 driver，副本／戰鬥中秘密狀態下照樣動）。Start 系列的池化框 reparent
+    ＋ driver 推座標在那個子樹裡一條規矩都過不了。
+
+ 4. 多一組 BarGlow（檔尾最後一段）：長條（施法條）用的三款發光——光暈／流光／脈衝。同樣是
+    宣告式 AnimationGroup、對宿主只寫不讀，宿主的 alpha 可以是秘密值。
+]]
 
 local _, ns = ...
 if not ns then return end
@@ -10,6 +45,22 @@ ns.MiliUIGlow = lib
 
 local Masque = _G.LibStub and _G.LibStub("Masque", true)
 local AnimateTexCoords = (TextureUtil and TextureUtil.AnimateTexCoords) or _G.AnimateTexCoords
+
+--  共用動畫 driver
+
+--  一支 OnUpdate 跑全部發光，整個派送閘在 ~60fps。發光是「一圈點在跑」，60fps 以上
+--  肉眼分不出來，以下才會看得出在跳。
+
+--  ⚠ 累積的 dt 整份往下傳，而且累積器歸零（不是減掉 GATE）—— 傳出去的 dt 總和等於
+--    真實經過時間，動畫速度才會跟逐幀呼叫完全一樣。
+
+--  ⚠ 可見度閘是**還原**上游行為，不是新增的最佳化：原本一個發光各自掛 OnUpdate，
+--    frame 或它任何一層祖先被隱藏時就自動不跑了。共用 driver 沒有這個性質，要自己補。
+--    註冊留著不動，所以重新顯示時會自己接回去。
+
+--  ⚠ 可見度探測包 pcall：12.1 之後，位於引擎光環按鈕子樹裡的 frame 其可見度是秘密值，
+--    對它做布林測試會直接拋錯 —— 而一個會拋錯的訂閱者會讓**整輪派送**中斷，
+--    排在它後面的發光全部凍住。拋錯就永久踢掉（那個分割區不會恢復）。
 
 local GATE = 1 / 60
 
@@ -37,10 +88,15 @@ local function DriverOnUpdate(self, elapsed)
         return
     end
     _accum = 0
+    -- 走密集陣列。訂閱者可能在自己的更新裡把自己（或別人）移除，那是 swap-remove，
+    -- 會讓 _regCount 縮小並把別的項目搬進當前這格 —— 所以每一步重讀 _regCount，
+    -- 而且當前格被換掉時要重測同一格，不能往前進。
     local i = 1
     while i <= _regCount do
         local f = _reg[i]
         if f._glowBlind then
+            -- Attach 系列（引擎光環按鈕子樹）：可見度是秘密值，問都不能問，照推。
+            -- 隱藏時多算幾組座標而已；更新本身包 pcall，拋錯就踢掉，不讓整輪派送斷掉。
             local fn = _regFn[i]
             if fn and not pcall(fn, f, dt) then
                 DriverRemove(f)
@@ -51,7 +107,11 @@ local function DriverOnUpdate(self, elapsed)
         if not ok then
             DriverRemove(f)
         else
+            -- ⚠ issecretvalue 一定要問在前面。IsVisible 對身分受限單位的子樹可能回
+            -- **秘密布林**，而把秘密布林放進 if 判斷本身就是硬錯誤 —— 先用 vis 當條件
+            -- 再檢查它是不是秘密，等於錯誤已經發生了。秘密一律當作隱藏。
             if issecretvalue and issecretvalue(vis) then
+                -- 隱藏處理：跳過，註冊留著
             elseif vis then
                 local fn = _regFn[i]
                 if fn then fn(f, dt) end
@@ -78,11 +138,10 @@ local function DriverAdd(f, fn)
             _driver:Hide()
             _driver:SetScript("OnUpdate", DriverOnUpdate)
         end
-        _accum = 0          
+        _accum = 0          -- 閒置一段時間之後不要吃到一發過大的 dt
         _driver:Show()
     end
 end
-
 
 local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local textureList = {
@@ -219,6 +278,7 @@ local function addFrameAndTex(r,color,name,key,N,xOffset,yOffset,texture,texCoor
                 f.textures[i]:SetBlendMode("ADD")
             end
         end
+
         if type(color) == "table" and color.GetRGBA then
             f.textures[i]:SetVertexColor(color:GetRGBA())
         else
@@ -231,7 +291,6 @@ local function addFrameAndTex(r,color,name,key,N,xOffset,yOffset,texture,texCoor
         table.remove(f.textures)
     end
 end
-
 
 local pCalc1 = function(progress,s,th,p)
     local c
@@ -271,7 +330,7 @@ local  pUpdate = function(self,elapsed)
     local progress = self.timer
     local width,height
     if self.info.fixedW then
-        width,height = self.info.fixedW,self.info.fixedH   
+        width,height = self.info.fixedW,self.info.fixedH   -- Attach：尺寸是 caller 給的
     else
         width,height = self:GetSize()
     end
@@ -308,7 +367,7 @@ local  pUpdate = function(self,elapsed)
         }
     end
     if self._glowBlind or self:IsShown() then
-        if not self._glowBlind then   
+        if not self._glowBlind then   -- Attach：遮罩與底在掛上時就 Show 好，IsShown 不能問
         if not (self.masks[1]:IsShown()) then
             self.masks[1]:Show()
             self.masks[1]:SetPoint("TOPLEFT",self,"TOPLEFT",self.info.th,-self.info.th)
@@ -433,16 +492,15 @@ table.insert(lib.glowList, "Pixel Glow")
 lib.startList["Pixel Glow"] = lib.PixelGlow_Start
 lib.stopList["Pixel Glow"] = lib.PixelGlow_Stop
 
-
 local function acUpdate(self,elapsed)
     local width,height
     if self.info.fixedW then
-        width,height = self.info.fixedW,self.info.fixedH   
+        width,height = self.info.fixedW,self.info.fixedH   -- Attach：尺寸是 caller 給的
     else
         width,height = self:GetSize()
     end
     if width ~= self.info.width or height ~= self.info.height then
-        if width*height == 0 then return end 
+        if width*height == 0 then return end
         self.info.width = width
         self.info.height = height
         self.info.perimeter = 2*(width+height)
@@ -744,6 +802,9 @@ function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
         f:SetPoint("TOPLEFT", r, "TOPLEFT", -width * 0.2, height * 0.2)
         f:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", width * 0.2, -height * 0.2)
         f.ants:SetSize(width*1.4*0.85, height*1.4*0.85)
+        -- 換色重啟：不讀回貼圖的 GetAlpha 再換算——宿主（例如 Cell 的光環圖示）祖先鏈上有
+        -- 秘密 alpha 時，讀回來是秘密值、一做算術就炸。各貼圖在這個時間點的 alpha 本來就是
+        -- 已知的（OnFinished／OnPlay 照 f.color 寫死），所以先換 f.color 再讓它們重寫一次。
         f.color = color or false
         local alpha = color and color[4] or 1
         updateAlphaAnim(f, alpha)
@@ -814,6 +875,7 @@ end
 function lib.ButtonGlow_Stop(r)
     if r._ButtonGlow then
         if r._ButtonGlow.animOut:IsPlaying() then
+
         elseif r._ButtonGlow.animIn:IsPlaying() then
             r._ButtonGlow.animIn:Stop()
             ButtonGlowPool:Release(r._ButtonGlow)
@@ -828,8 +890,6 @@ end
 table.insert(lib.glowList, "Action Button Glow")
 lib.startList["Action Button Glow"] = lib.ButtonGlow_Start
 lib.stopList["Action Button Glow"] = lib.ButtonGlow_Stop
-
-
 
 local function ProcGlowResetter(framePool, frame)
     frame:Hide()
@@ -917,7 +977,7 @@ local function InitProcGlow(f)
 end
 
 local function SetupProcGlow(f, options)
-    f.key = "_ProcGlow" .. options.key 
+    f.key = "_ProcGlow" .. options.key
     f:SetScript("OnHide", function(self)
         if self.ProcStartAnim:IsPlaying() then
             self.ProcStartAnim:Stop()
@@ -929,6 +989,7 @@ local function SetupProcGlow(f, options)
     f:SetScript("OnShow", function(self)
         if self.startAnim then
             if not self.ProcStartAnim:IsPlaying() and not self.ProcLoopAnim:IsPlaying() then
+
                 local width, height = self:GetSize()
                 self.ProcStart:SetSize((width / 42 * 150) / 1.4, (height / 42 * 150) / 1.4)
                 self.ProcStart:Show()
@@ -1010,6 +1071,35 @@ table.insert(lib.glowList, "Proc Glow")
 lib.startList["Proc Glow"] = lib.ProcGlow_Start
 lib.stopList["Proc Glow"] = lib.ProcGlow_Stop
 
+--  Attach API：caller 自備框（第三處差別，2026-09-29；同日改成宣告式動畫組）
+
+--  12.1 引擎光環按鈕（AuraButton）的子樹規矩：region 只能在 initializeFrame 視窗內建；
+--  不能把既有的 widget reparent 進去；光環是秘密值時（副本／首領戰）子樹拒絕腳本——
+--  子樹裡的 OnUpdate 不跑，外部 driver 對子樹貼圖的 SetPoint／SetTexCoord 第一次就被拒。
+--  Start 系列全靠池化框 reparent ＋ driver 推座標，一條都過不了。Attach 系列反過來：
+
+--    - caller 在視窗內建好一個乾淨的子框 f（錨好、Show 好）交進來，這裡只在 f 底下建
+--      **全新**貼圖／遮罩／子框／動畫組，永遠不 reparent 任何東西，也不用池。
+--    - 尺寸由 caller 給（width／height ＝ f 自己的大小）。子樹裡 GetSize 讀回來可能是
+--      秘密值，秘密值進了座標算式就炸，所以一律不讀。
+--    - **會動的東西全是宣告式 AnimationGroup，沒有 driver。** 動畫組不是腳本：在視窗內
+--      建好、Play 一次、之後不再碰，引擎在 C 端一直播，秘密狀態下照樣動（DandersFrames
+--      v5.3.3 AuraContainer.lua 檔頭第 6 條；Border.lua 的 orbit／march／flipbook 同一招）。
+--        像素線、閃耀點：每顆貼圖一個 REPEAT 動畫組，Translation 分段繞周長（BuildLegLoop）
+--        一般的螞蟻線：REPEAT 的 FlipBook（取代 AnimateTexCoords）
+--        Proc 的循環：REPEAT 的 FlipBook，同樣自己播
+--        一般的入場閃光：一次性，回傳給 caller 交給引擎播（AddAuraShownAnimation 等），
+--        這裡不 Play
+
+--  重複呼叫（改顏色的 restyle）只改顏色；週期變了才 Stop→改 Duration→Play；幾何（尺寸、
+--  數量、線長、粗細、方向）變了才建新的動畫組（舊的 Stop 掉留在原處——動畫組刪不掉）。
+--  貼圖／子框／動畫組只在缺的時候建（視窗外建不了，會被 caller 的 pcall 吃掉）。
+--  Glow_Suspend／Resume 對 Attach 型是 no-op：停放的宿主底下動畫組照播，成本可忽略。
+
+--  f._glowEngineShown（caller 在 Attach **之前**設）：f 底下的貼圖**可能**被逐顆交給引擎
+--  控顯示（AddPandemicRegion 的退路；首選是整個 f 交出去，那樣貼圖的 Shown 仍歸這裡）。
+--  交出去的貼圖 Shown 是 secret aspect，所以旗標開著時一律不再 Show／Hide 貼圖，要「藏」
+--  改寫 alpha。要交哪些貼圖用 Glow_Regions(f) 取。
 
 local LOOP_EPS = 0.0001
 
@@ -1021,6 +1111,7 @@ local function AttachColor(t, color)
     end
 end
 
+-- parents：nil ＝ 全部建在 f 上；給陣列就依序輪流（像素線的橫／直兩個裁切框）
 local function AttachTextures(f, N, texture, texCoord, desaturated, color, parents)
     f.textures = f.textures or {}
     for i = 1, N do
@@ -1038,7 +1129,7 @@ local function AttachTextures(f, N, texture, texCoord, desaturated, color, paren
         end
         AttachColor(t, color)
         if f._glowEngineShown then
-            t:SetAlpha(1)   
+            t:SetAlpha(1)   -- 顯示歸引擎管（見上），這裡只收回 Detach 的 alpha 0
         else
             t:Show()
         end
@@ -1064,6 +1155,8 @@ local function AttachMask(f, idx, inset)
     return f.masks[idx]
 end
 
+-- f._glowAnims：這裡自己 Play 的動畫組（交給引擎播的不在裡面）
+-- f._glowTimed：{ anim, share, anim, share, ... }，Duration ＝ 週期 × share
 local function StopAnims(f)
     if f._glowAnims then
         for _, ag in ipairs(f._glowAnims) do ag:Stop() end
@@ -1072,13 +1165,15 @@ local function StopAnims(f)
 end
 
 local function PlayAnims(f)
-    if f._glowAnimOn then return end   
+    if f._glowAnimOn then return end   -- 播著就不碰：restyle 不該讓動畫跳回起點
     if f._glowAnims then
         for _, ag in ipairs(f._glowAnims) do ag:Play() end
     end
     f._glowAnimOn = true
 end
 
+-- 播放中改 Duration 何時生效沒把握，所以一律 Stop→改→（caller）Play。全部一起從起點
+-- 重來，同一條線的橫／直兩顆與各條線之間的相位都不會錯開。
 local function RetimeAnims(f, period)
     if f._glowPeriod == period then return end
     StopAnims(f)
@@ -1089,16 +1184,26 @@ local function RetimeAnims(f, period)
     f._glowPeriod = period
 end
 
+-- 同一顆 f 換類型（Cell 不會：類型是結構鍵、換了就是新按鈕；這裡只求不殘留）
 local function AttachKind(f, kind)
     if f._glowKind == kind then return end
     if f._glowKind then
         lib.Glow_Detach(f)
-        f.textures = nil   
+        f.textures = nil   -- 舊類型的貼圖已藏好，留在原處不再管
     end
     f._glowKind = kind
     f._glowAnims, f._glowTimed, f._glowGeo, f._glowPeriod = nil, nil, nil, nil
 end
 
+-- 一圈「腿」的 REPEAT 動畫組，DandersFrames Border.lua buildOrbitLoop 的推廣：
+--   legs[i] ＝ { 弧長, dx, dy, alpha（nil ＝ 不動 alpha） }，弧長合計 ＝ perimeter、
+--   位移合計 ＝ 0，所以 REPEAT 每圈回到錨點、永不漂移，不需要任何 Lua 重新對位。
+--   into ＝ t=0 時這顆貼圖在第一條腿起點之後多遠（弧長）。
+--   period < 0 ＝ 反方向繞（上游 frequency 可以是負的）：腿倒過來、位移取負。
+--   mult：這組的週期倍數（閃耀第 k 層是 k）。
+-- 從 into 所在那條腿的剩餘段開始、繞一整圈、收在同一條腿的前段。每段一個 Translation
+-- （等速，轉角不抽動）＋ 需要時同 order 的 Alpha 保持（from＝to，DF playStrobe 的方波）。
+-- 回傳 into 那一點相對第一條腿起點的位移，caller 拿來錨貼圖。
 local function BuildLegLoop(ag, legs, perimeter, period, into, timed, mult)
     mult = mult or 1
     if period < 0 then
@@ -1118,7 +1223,7 @@ local function BuildLegLoop(ag, legs, perimeter, period, into, timed, mult)
     end
     local cur = legs[leg]
     local frac = into / cur[1]
-    if frac > 1 then frac = 1 end   
+    if frac > 1 then frac = 1 end   -- 浮點誤差
     ox, oy = ox + cur[2] * frac, oy + cur[3] * frac
 
     ag:SetLooping("REPEAT")
@@ -1152,11 +1257,20 @@ local function BuildLegLoop(ag, legs, perimeter, period, into, timed, mult)
     return ox, oy
 end
 
+-- 上游的 frequency → period：0／nil 用預設，負的保留符號（反方向繞）
 local function PeriodOf(frequency, default)
     if frequency and (frequency > 0 or frequency < 0) then return 1 / frequency end
     return default
 end
 
+-- 跟 PixelGlow_Start 同一組參數（少了 offset／key／frameLevel，多了尺寸）；border 固定畫。
+
+-- 每條線 ＝ 一橫一直兩顆貼圖，各一個動畫組（週期相同、同一次呼叫裡 Play，所以永遠同相）：
+--   直的（th × L）在左邊往上、右邊往下走，整條離開框時 alpha 0、在框外橫移到對邊；
+--   橫的（L × th）在上邊往右、下邊往左走，整條離開框時 alpha 0、在框外直移到對邊。
+-- 超出框的部分由兩個裁切子框切掉：直的切在整框、橫的切在左右各內縮 th —— 轉角那一格
+-- 只歸直的畫，半透明的顏色不會疊兩次。轉過角時兩顆各露一截，合起來就是上游用遮罩切出
+-- 來的 L 形。
 function lib.PixelGlow_Attach(f, color, N, frequency, length, th, width, height)
     if not f then return end
     color = color or {0.95, 0.95, 0.32, 1}
@@ -1165,6 +1279,7 @@ function lib.PixelGlow_Attach(f, color, N, frequency, length, th, width, height)
     length = length or math.floor((width + height) * (2 / N - 0.1))
     length = min(length, min(width, height))
     th = th or 1
+    -- 藏著移到對邊的那條腿長 ＝ 短邊 − 線長，必須 > 0，所以線長嚴格小於短邊
     local short = min(width, height)
     if length >= short then length = short - 1 end
     if not (length > 0 and short > th) then return end
@@ -1181,6 +1296,7 @@ function lib.PixelGlow_Attach(f, color, N, frequency, length, th, width, height)
     f._pxClipH:SetPoint("TOPLEFT", f, "TOPLEFT", th, 0)
     f._pxClipH:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -th, 0)
 
+    -- 奇數號＝橫（建在 _pxClipH）、偶數號＝直（建在 _pxClipV）
     AttachTextures(f, 2 * N, textureList.white, {0, 1, 0, 1}, nil, color, {f._pxClipH, f._pxClipV})
     local bgMask = AttachMask(f, 2, th + 1)
     if not f.bg then
@@ -1190,7 +1306,7 @@ function lib.PixelGlow_Attach(f, color, N, frequency, length, th, width, height)
         f.bg:AddMaskTexture(bgMask)
     end
     if f._glowEngineShown then
-        f.bg:SetAlpha(1)   
+        f.bg:SetAlpha(1)   -- 顯示歸引擎管（見 Attach 開頭）
     else
         f.bg:Show()
     end
@@ -1200,21 +1316,24 @@ function lib.PixelGlow_Attach(f, color, N, frequency, length, th, width, height)
     if f._glowGeo ~= geo then
         StopAnims(f)
         local P = 2 * (w + h)
+        -- 弧長從左下角往上量、順時針（跟上游 pUpdate 的 progress 同原點同方向）
+        -- 直的：第一條腿的起點 ＝ 中心在弧長 −L/2（左邊、整條還在框下）
         local legsV = {
-            { h + L, 0, h + L, 1 },          
-            { w - L, w - th, 0, 0 },         
-            { h + L, 0, -(h + L), 1 },       
-            { w - L, -(w - th), 0, 0 },      
+            { h + L, 0, h + L, 1 },          -- 左邊往上，整條穿過
+            { w - L, w - th, 0, 0 },         -- 藏著，在框上方橫移到右邊
+            { h + L, 0, -(h + L), 1 },       -- 右邊往下
+            { w - L, -(w - th), 0, 0 },      -- 藏著，在框下方橫移回左邊
         }
+        -- 橫的：第一條腿的起點 ＝ 中心在弧長 h − L/2（上邊、整條還在框左）
         local legsH = {
-            { w + L, w + L, 0, 1 },          
-            { h - L, 0, -(h - th), 0 },      
-            { w + L, -(w + L), 0, 1 },       
-            { h - L, 0, h - th, 0 },         
+            { w + L, w + L, 0, 1 },          -- 上邊往右
+            { h - L, 0, -(h - th), 0 },      -- 藏著，在框右方直移到下邊
+            { w + L, -(w + L), 0, 1 },       -- 下邊往左
+            { h - L, 0, h - th, 0 },         -- 藏著，在框左方直移回上邊
         }
         local anims, timed = {}, {}
         for k = 1, N do
-            local s = P * (k - 1) / N   
+            local s = P * (k - 1) / N   -- 第 k 條線 t=0 時中心的弧長（上游的 step*(k-1)）
             local H, V = f.textures[2 * k - 1], f.textures[2 * k]
 
             local ag = H:CreateAnimationGroup()
@@ -1239,6 +1358,9 @@ function lib.PixelGlow_Attach(f, color, N, frequency, length, th, width, height)
     PlayAnims(f)
 end
 
+-- 跟 AutoCastGlow_Start 同一組參數（少了 offset／key／frameLevel，多了尺寸）。
+-- 每顆粒子一個動畫組繞周長（DF 的 orbit）：起點與方向照上游 acUpdate（左下角往上、
+-- 第 i 顆在 space*i，四層同起點），第 k 層一圈 period*k 秒。
 function lib.AutoCastGlow_Attach(f, color, N, frequency, scale, width, height)
     if not f then return end
     color = color or {0.95, 0.95, 0.32, 1}
@@ -1282,6 +1404,13 @@ function lib.AutoCastGlow_Attach(f, color, N, frequency, scale, width, height)
     PlayAnims(f)
 end
 
+-- ButtonGlow 的穩態（AnimIn_OnFinished 之後的長相）：outerGlow 整框、螞蟻線 0.85 框。
+-- 螞蟻線是 IconAlertAnts（256² 的檔案，48² 一格、5×5 用 22 格）上的 REPEAT FlipBook，
+-- 一圈 22 × throttle 秒，跟上游 AnimateTexCoords 同速；貼圖不先 SetTexCoord（FlipBook
+-- 自己切格，這張是檔案不是 atlas，所以格寬高給 48）。入場閃光另做成一個**沒有 script**
+-- 的動畫組回傳：spark 脹到 1.5 倍淡入、再縮回淡出，alpha 起點終點都是 0，所以不管引擎
+-- 播完有沒有回呼，畫面都收在穩態。width／height ＝ f 自己的大小（caller 照上游把 f 開成
+-- 按鈕的 1.4 倍）。
 function lib.ButtonGlow_Attach(f, color, frequency, width, height)
     if not f then return end
     local alpha = color and color[4] or 1
@@ -1323,7 +1452,7 @@ function lib.ButtonGlow_Attach(f, color, frequency, width, height)
         fb:SetFlipBookFrames(22)
         fb:SetFlipBookFrameWidth(48)
         fb:SetFlipBookFrameHeight(48)
-        f._antsAnims, f._antsTimed = { ag }, { fb, 22 }   
+        f._antsAnims, f._antsTimed = { ag }, { fb, 22 }   -- Duration 由下面的 RetimeAnims 設
     end
     f.spark:SetSize(width, height)
     f.outerGlow:SetSize(width, height)
@@ -1353,6 +1482,9 @@ function lib.ButtonGlow_Attach(f, color, frequency, width, height)
     return f.animIn
 end
 
+-- ProcGlow 的循環段（Cell 只用循環，startAnim=false）：REPEAT 的翻頁動畫組，這裡自己播
+-- （見函式尾）。ProcLoop 的 alpha 起點 0，動畫組第一步把它拉到 1 且 SetToFinalAlpha ——
+-- 沒播就什麼都看不到（失效方向是「沒有發光」，不是「卡一張定格」）。
 function lib.ProcGlow_Attach(f, color, duration, width, height)
     if not f then return end
     AttachKind(f, "proc")
@@ -1390,16 +1522,24 @@ function lib.ProcGlow_Attach(f, color, duration, width, height)
         f.ProcLoop:SetDesaturated(nil)
         f.ProcLoop:SetVertexColor(1, 1, 1, 1)
     end
+    -- 自己播，跟像素／閃耀／螞蟻線同一套（2026-09-29 之前交給引擎的 AddAuraShownAnimation
+    -- 播：引擎一 Stop，SetToFinalAlpha 把 alpha 留在 1、FlipBook 退回第一格 ⇒ 整張 5×6 圖集攤開
+    -- 畫成一格格的小點）。REPEAT 動畫組自己播就不會被停；顯不顯示交給按鈕／f 的可見度。
     f._glowAnims, f._glowTimed = { f.ProcLoopAnim }, { f.ProcLoopAnim.flipbookRepeat, 1 }
     RetimeAnims(f, duration or 1)
     PlayAnims(f)
-    return nil   
+    return nil   -- 沒有東西要交給引擎
 end
 
+-- 宿主停放／取回：Attach 型沒有 driver 可退訂，停放的宿主底下動畫組照播（引擎在 C 端
+-- 播，成本可忽略）。留成 no-op 是為了既有呼叫端；Start 系列從來不經過這兩支。
 function lib.Glow_Suspend() end
 
 function lib.Glow_Resume() end
 
+-- 這顆 f 上所有會畫東西的貼圖（MaskTexture、裁切子框不算），給 caller 逐顆交給引擎控
+-- 顯示（AuraButton:AddPandemicRegion 的退路；首選是整個 f 交出去）。只列已經建好的；
+-- 在 Attach 之後呼叫。
 function lib.Glow_Regions(f)
     local out = {}
     if not f then return out end
@@ -1414,6 +1554,10 @@ function lib.Glow_Regions(f)
     return out
 end
 
+-- 這顆按鈕不再發光（設定改成 None 之後的重套）：自己播的動畫組停掉（Alpha 保持動畫
+-- 播著時 alpha 寫不進去）、貼圖藏起來；框由 caller 管。交給引擎播的（入場閃光、Proc
+-- 循環）不碰。_glowEngineShown 的框：顯示歸引擎，藏改寫 alpha（跟 outerGlow／ants／
+-- ProcLoop 同法）。
 function lib.Glow_Detach(f)
     if not f then return end
     StopAnims(f)
@@ -1429,4 +1573,303 @@ function lib.Glow_Detach(f)
     if f.outerGlow then f.outerGlow:SetAlpha(0) end
     if f.ants then f.ants:SetAlpha(0) end
     if f.ProcLoop then f.ProcLoop:SetAlpha(0) end
+end
+
+--  BarGlow：長條（施法條這種扁長的框）用的三款發光。上游沒有。
+
+--  style ＝ "halo" 光暈（一圈柔光呼吸）｜"sweep" 流光（一道亮帶橫掃過整條）｜"pulse" 脈衝（光圈一波一波往外擴）
+--          （清單在 lib.BarGlowStyles；不認得的當 halo）
+
+--  opts  ＝ { edgeFile ＝ 柔邊貼圖（八格 backdrop edge 排法、白底、內緣不透明外緣透明；消費者自己帶一張，
+--                        這包不帶圖檔——路徑跟著插件資料夾走）,
+--             width／height ＝ host 的大小（流光的位移量、各款的粗細都從這裡算；**不讀 host 的幾何**）,
+--             px ＝ host 座標裡的一個實體像素（亮邊是 2 個實體像素；沒給當 1） }
+
+--  跟 Attach 系列同一條規矩：**對 host 只寫不讀、會動的全是宣告式 AnimationGroup**（不經過 driver）。
+--  所以 host 的 alpha 可以是秘密值——消費者把「要不要看得到」的秘密布林餵給 host 的 SetAlphaFromBoolean，
+--  發光本身永遠開著（專注目標施法條的「可斷法才亮」就是這樣用的）。host 是消費者自己的框（不是引擎光環按鈕的子樹：
+--  這裡會在自己建的框上掛 OnShow，祖先藏過再顯示時把動畫接回去）。
+--  同一個 host 一次只亮一款；重複 Start 同一款只在顏色／尺寸變了才重排（動畫從頭播）。框建了就留著（frame 刪不掉）。
+
+do
+    local SOLID = "Interface\\Buttons\\WHITE8X8"
+    local STYLES = { halo = true, sweep = true, pulse = true }
+    lib.BarGlowStyles = { "halo", "sweep", "pulse" }
+
+    -- 暴雪 Backdrop.lua 的 textureUVs（拉伸版）：SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy)
+    local CS, CE = 0.0625, 0.9375
+    local EDGE_UV = {
+        TopLeftCorner     = { 0.5078125, CS, 0.5078125, CE, 0.6171875, CS, 0.6171875, CE },
+        TopRightCorner    = { 0.6328125, CS, 0.6328125, CE, 0.7421875, CS, 0.7421875, CE },
+        BottomLeftCorner  = { 0.7578125, CS, 0.7578125, CE, 0.8671875, CS, 0.8671875, CE },
+        BottomRightCorner = { 0.8828125, CS, 0.8828125, CE, 0.9921875, CS, 0.9921875, CE },
+        TopEdge           = { 0.2578125, CE, 0.3671875, CE, 0.2578125, CS, 0.3671875, CS },
+        BottomEdge        = { 0.3828125, CE, 0.4921875, CE, 0.3828125, CS, 0.4921875, CS },
+        LeftEdge          = { 0.0078125, CS, 0.0078125, CE, 0.1171875, CS, 0.1171875, CE },
+        RightEdge         = { 0.1328125, CS, 0.1328125, CE, 0.2421875, CS, 0.2421875, CE },
+    }
+    local CORNER_POINT = { TopLeftCorner = "TOPLEFT", TopRightCorner = "TOPRIGHT",
+                           BottomLeftCorner = "BOTTOMLEFT", BottomRightCorner = "BOTTOMRIGHT" }
+    -- 直邊夾在兩個角之間：{ 自己的 TOPLEFT 錨到哪個角的哪一點, 自己的 BOTTOMRIGHT 錨到哪個角的哪一點 }
+    local EDGES = {
+        TopEdge    = { "TopLeftCorner", "TOPRIGHT", "TopRightCorner", "BOTTOMLEFT" },
+        BottomEdge = { "BottomLeftCorner", "TOPRIGHT", "BottomRightCorner", "BOTTOMLEFT" },
+        LeftEdge   = { "TopLeftCorner", "BOTTOMLEFT", "BottomLeftCorner", "TOPRIGHT" },
+        RightEdge  = { "TopRightCorner", "BOTTOMLEFT", "BottomRightCorner", "TOPRIGHT" },
+    }
+
+    local PULSE_PERIOD, PULSE_FADE, PULSE_STEP = 1.0, 0.45, 0.11
+    local PULSE_ALPHA = { 1, 0.8, 0.6 }
+
+    local function Soft(t)
+        if t.SetSnapToPixelGrid then
+            t:SetSnapToPixelGrid(false)
+            t:SetTexelSnappingBias(0)
+        end
+        return t
+    end
+
+    local function Clamp(v, lo, hi)
+        if v < lo then return lo elseif v > hi then return hi end
+        return v
+    end
+
+    -- 往白色靠 k：亮邊與光帶比光暈本身亮一階，疊起來才有「中心比較亮」的層次
+    local function Lighten(r, g, b, k)
+        return r + (1 - r) * k, g + (1 - g) * k, b + (1 - b) * k
+    end
+
+    -- 一圈柔光（八張貼圖、加亮混合）。位置與粗細在 PlaceRing
+    local function NewRing(parent, edgeFile)
+        local fr = CreateFrame("Frame", nil, parent)
+        local ring = { frame = fr, tex = {} }
+        for name, uv in pairs(EDGE_UV) do
+            local t = Soft(fr:CreateTexture(nil, "ARTWORK"))
+            if edgeFile then t:SetTexture(edgeFile) end
+            t:SetTexCoord(uv[1], uv[2], uv[3], uv[4], uv[5], uv[6], uv[7], uv[8])
+            t:SetBlendMode("ADD")
+            ring.tex[name] = t
+        end
+        for name, p in pairs(CORNER_POINT) do ring.tex[name]:SetPoint(p, fr, p, 0, 0) end
+        for name, a in pairs(EDGES) do
+            local t = ring.tex[name]
+            t:SetPoint("TOPLEFT", ring.tex[a[1]], a[2], 0, 0)
+            t:SetPoint("BOTTOMRIGHT", ring.tex[a[3]], a[4], 0, 0)
+        end
+        return ring
+    end
+
+    -- 這一圈佔 host 外面 outset ～ outset＋thick 那一帶（內緣最亮、往外淡掉）
+    local function PlaceRing(ring, host, outset, thick, r, g, b, a)
+        local fr, d = ring.frame, outset + thick
+        fr:ClearAllPoints()
+        fr:SetPoint("TOPLEFT", host, "TOPLEFT", -d, d)
+        fr:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", d, -d)
+        for name in pairs(CORNER_POINT) do ring.tex[name]:SetSize(thick, thick) end
+        for _, t in pairs(ring.tex) do t:SetVertexColor(r, g, b, a) end
+    end
+
+    -- 貼著 host 內緣的四條亮邊（上、下、左、右）
+    local function NewLines(parent)
+        local lines = {}
+        for i = 1, 4 do
+            local t = Soft(parent:CreateTexture(nil, "OVERLAY"))
+            t:SetTexture(SOLID)
+            lines[i] = t
+        end
+        return lines
+    end
+
+    local function PlaceLines(lines, host, th, r, g, b, a)
+        local top, bottom, left, right = lines[1], lines[2], lines[3], lines[4]
+        top:ClearAllPoints()
+        top:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+        top:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, 0)
+        top:SetHeight(th)
+        bottom:ClearAllPoints()
+        bottom:SetPoint("BOTTOMLEFT", host, "BOTTOMLEFT", 0, 0)
+        bottom:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 0, 0)
+        bottom:SetHeight(th)
+        left:ClearAllPoints()
+        left:SetPoint("TOPLEFT", host, "TOPLEFT", 0, -th)
+        left:SetPoint("BOTTOMLEFT", host, "BOTTOMLEFT", 0, th)
+        left:SetWidth(th)
+        right:ClearAllPoints()
+        right:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, -th)
+        right:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 0, th)
+        right:SetWidth(th)
+        for i = 1, 4 do lines[i]:SetVertexColor(r, g, b, a) end
+    end
+
+    local function StopGroups(g)
+        for _, ag in ipairs(g.groups) do ag:Stop() end
+    end
+
+    local function PlayGroups(g)
+        for _, ag in ipairs(g.groups) do
+            if not ag:IsPlaying() then ag:Play() end
+        end
+    end
+
+    -- 一款的框、貼圖、動畫組（每個 host 每款建一次）。位置、顏色、位移量在 Configure
+    local function Build(host, style, edgeFile)
+        local g = { style = style, groups = {}, on = false }
+        local root = CreateFrame("Frame", nil, host)
+        root:SetAllPoints(host)
+        root:Hide()
+        g.root = root
+        g.lineHost = CreateFrame("Frame", nil, root)
+        g.lineHost:SetAllPoints(root)
+        g.lines = NewLines(g.lineHost)
+
+        if style == "halo" then
+            -- 兩圈柔光（寬的一圈、貼身的一圈比較亮）一起呼吸；亮邊不跟著暗，條的輪廓一直在
+            g.breath = CreateFrame("Frame", nil, root)
+            g.breath:SetAllPoints(root)
+            g.rings = { NewRing(g.breath, edgeFile), NewRing(g.breath, edgeFile) }
+            local ag = g.breath:CreateAnimationGroup()
+            ag:SetLooping("BOUNCE")
+            local a = ag:CreateAnimation("Alpha")
+            a:SetFromAlpha(1)
+            a:SetToAlpha(0.35)
+            a:SetDuration(0.55)
+            a:SetSmoothing("IN_OUT")
+            g.groups[1] = ag
+        elseif style == "sweep" then
+            -- 一道亮帶（左半淡入、右半淡出的兩張漸層）從左掃到右，掃完停一下再來；裁在 host 的範圍裡。
+            -- 外面一圈貼身的柔光不動，亮帶不在的那一小段也看得出這條在亮
+            g.rings = { NewRing(root, edgeFile) }
+            g.clip = CreateFrame("Frame", nil, root)
+            g.clip:SetAllPoints(root)
+            g.clip:SetClipsChildren(true)
+            g.band = CreateFrame("Frame", nil, g.clip)
+            g.bandL = g.band:CreateTexture(nil, "OVERLAY")
+            g.bandL:SetTexture(SOLID)
+            g.bandL:SetBlendMode("ADD")
+            g.bandL:SetPoint("TOPLEFT", g.band, "TOPLEFT", 0, 0)
+            g.bandL:SetPoint("BOTTOMRIGHT", g.band, "BOTTOM", 0, 0)
+            g.bandR = g.band:CreateTexture(nil, "OVERLAY")
+            g.bandR:SetTexture(SOLID)
+            g.bandR:SetBlendMode("ADD")
+            g.bandR:SetPoint("TOPLEFT", g.band, "TOP", 0, 0)
+            g.bandR:SetPoint("BOTTOMRIGHT", g.band, "BOTTOMRIGHT", 0, 0)
+            local ag = g.band:CreateAnimationGroup()
+            ag:SetLooping("REPEAT")
+            g.move = ag:CreateAnimation("Translation")
+            g.move:SetDuration(0.75)
+            g.move:SetEndDelay(0.4)
+            g.groups[1] = ag
+        else
+            -- 三圈柔光由內往外依序亮起再淡掉（每圈各一個動畫組，總長一樣 ⇒ 一起循環）；亮邊跟著第一圈閃一下。
+            -- 圈平常的 alpha 是 0：動畫還沒輪到（起始延遲中）與淡完之後都看不到
+            g.rings = { NewRing(root, edgeFile), NewRing(root, edgeFile), NewRing(root, edgeFile) }
+            for i, ring in ipairs(g.rings) do
+                ring.frame:SetAlpha(0)
+                local delay = (i - 1) * PULSE_STEP
+                local ag = ring.frame:CreateAnimationGroup()
+                ag:SetLooping("REPEAT")
+                local a = ag:CreateAnimation("Alpha")
+                a:SetFromAlpha(1)
+                a:SetToAlpha(0)
+                a:SetStartDelay(delay)
+                a:SetDuration(PULSE_FADE)
+                a:SetEndDelay(PULSE_PERIOD - PULSE_FADE - delay)
+                a:SetSmoothing("OUT")
+                g.groups[#g.groups + 1] = ag
+            end
+            local ag = g.lineHost:CreateAnimationGroup()
+            ag:SetLooping("REPEAT")
+            local a = ag:CreateAnimation("Alpha")
+            a:SetFromAlpha(1)
+            a:SetToAlpha(0.4)
+            a:SetDuration(PULSE_FADE)
+            a:SetEndDelay(PULSE_PERIOD - PULSE_FADE)
+            a:SetSmoothing("OUT")
+            g.groups[#g.groups + 1] = ag
+        end
+
+        -- 祖先藏過再顯示（設定頁換頁、條被收起來又出現）：動畫組可能停了，接回去
+        root:SetScript("OnShow", function() if g.on then PlayGroups(g) end end)
+        return g
+    end
+
+    local function Configure(g, color, opts)
+        local r, gr, b, a = color[1] or 1, color[2] or 1, color[3] or 1, color[4] or 1
+        local W, H = tonumber(opts.width) or 200, tonumber(opts.height) or 20
+        local px = tonumber(opts.px) or 1
+        local lr, lg, lb = Lighten(r, gr, b, 0.55)
+        local root = g.root
+        PlaceLines(g.lines, g.lineHost, 2 * px, lr, lg, lb, a)
+        if g.style == "halo" then
+            local thick = Clamp(H * 0.7, 10, 18)
+            PlaceRing(g.rings[1], root, 0, thick, r, gr, b, 0.75 * a)
+            PlaceRing(g.rings[2], root, 0, thick * 0.45, lr, lg, lb, a)
+        elseif g.style == "sweep" then
+            PlaceRing(g.rings[1], root, 0, Clamp(H * 0.4, 6, 10), r, gr, b, 0.85 * a)
+            local bw = Clamp(H * 3, 36, 96)
+            if bw > W * 0.6 then bw = W * 0.6 end
+            g.band:ClearAllPoints()
+            g.band:SetSize(bw, H)
+            g.band:SetPoint("RIGHT", g.clip, "LEFT", 0, 0)        -- 起點：整道在左邊外面
+            local br, bg, bb = Lighten(r, gr, b, 0.75)
+            if g.bandL.SetGradient and CreateColor then
+                local clear, peak = CreateColor(br, bg, bb, 0), CreateColor(br, bg, bb, 0.9 * a)
+                g.bandL:SetGradient("HORIZONTAL", clear, peak)
+                g.bandR:SetGradient("HORIZONTAL", peak, clear)
+            else
+                g.bandL:SetVertexColor(br, bg, bb, 0.45 * a)
+                g.bandR:SetVertexColor(br, bg, bb, 0.45 * a)
+            end
+            g.move:SetOffset(W + bw, 0)                            -- 終點：整道在右邊外面
+        else
+            local step = Clamp(H * 0.28, 4, 7)
+            for i, ring in ipairs(g.rings) do
+                PlaceRing(ring, root, (i - 1) * step, step * 1.8, r, gr, b, PULSE_ALPHA[i] * a)
+            end
+        end
+    end
+
+    local function Off(g)
+        g.on = false
+        StopGroups(g)
+        g.root:Hide()
+    end
+
+    function lib.BarGlow_Start(host, style, color, opts)
+        if not host then return false end
+        if not STYLES[style] then style = "halo" end
+        color, opts = color or {}, opts or {}
+        local all = host._barGlow
+        if not all then
+            all = {}
+            host._barGlow = all
+        end
+        for st, o in pairs(all) do
+            if st ~= style and o.on then Off(o) end
+        end
+        local g = all[style]
+        if not g then
+            g = Build(host, style, opts.edgeFile)
+            all[style] = g
+        end
+        local sig = string.format("%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.4f", color[1] or 1, color[2] or 1, color[3] or 1,
+            color[4] or 1, tonumber(opts.width) or 200, tonumber(opts.height) or 20, tonumber(opts.px) or 1)
+        if g.sig ~= sig then
+            StopGroups(g)                  -- 位移量、粗細要在動畫停著時改
+            Configure(g, color, opts)
+            g.sig = sig
+        end
+        g.on = true
+        g.root:Show()
+        PlayGroups(g)
+        return true
+    end
+
+    function lib.BarGlow_Stop(host)
+        local all = host and host._barGlow
+        if not all then return end
+        for _, g in pairs(all) do
+            if g.on then Off(g) end
+        end
+    end
 end

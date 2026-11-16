@@ -2,7 +2,7 @@ local _, tpm = ...
 
 local AvailableHearthstones = {}
 local covenantsMaxed = nil
-local function GetCovenantData(id) 
+local function GetCovenantData(id)
 	if covenantsMaxed then
 		return covenantsMaxed[id]
 	end
@@ -14,20 +14,20 @@ local function GetCovenantData(id)
 end
 
 tpm.Hearthstones = {
-	[54452] = true, 
-	[64488] = true, 
-	[93672] = true, 
-	[142542] = true, 
-	[162973] = true, 
-	[163045] = true, 
-	[163206] = true, 
-	[165669] = true, 
-	[165670] = true, 
-	[165802] = true, 
-	[166746] = true, 
-	[166747] = true, 
-	[168907] = true, 
-	[172179] = true, 
+	[54452] = true,
+	[64488] = true,
+	[93672] = true,
+	[142542] = true,
+	[162973] = true,
+	[163045] = true,
+	[163206] = true,
+	[165669] = true,
+	[165670] = true,
+	[165802] = true,
+	[166746] = true,
+	[166747] = true,
+	[168907] = true,
+	[172179] = true,
 	[180290] = function()
 		if GetCovenantData(3) then
 			return true
@@ -64,33 +64,33 @@ tpm.Hearthstones = {
 			return true
 		end
 	end,
-	[188952] = true, 
-	[190196] = true, 
-	[190237] = true, 
-	[193588] = true, 
-	[200630] = true, 
-	[206195] = true, 
-	[208704] = true, 
-	[209035] = true, 
+	[188952] = true,
+	[190196] = true,
+	[190237] = true,
+	[193588] = true,
+	[200630] = true,
+	[206195] = true,
+	[208704] = true,
+	[209035] = true,
 	[210455] = function()
 		local _, _, raceId = UnitRace("player")
 		if raceId == 11 or raceId == 30 then
 			return true
 		end
 	end,
-	[212337] = true, 
-	[228940] = true, 
-	[236687] = true, 
-	[235016] = true, 
-	[245970] = true, 
-	[246565] = true, 
-	[257736] = true, 
-	[263489] = true, 
-	[263933] = true, 
-	[264367] = true, 
-	[265100] = true, 
-	[281136] = true, 
-	[281615] = true, 
+	[212337] = true,
+	[228940] = true,
+	[236687] = true,
+	[235016] = true,
+	[245970] = true,
+	[246565] = true,
+	[257736] = true,
+	[263489] = true,
+	[263933] = true,
+	[264367] = true,
+	[265100] = true,
+	[281136] = true,
+	[281615] = true,
 }
 
 function tpm:GetAvailableHearthstoneToys()
@@ -121,7 +121,6 @@ function tpm:UpdateAvailableHearthstones()
 	end
 	tpm.AvailableHearthstones = AvailableHearthstones
 end
-
 
 local RANDOM_EXCLUDED_KEY = "Teleports:Hearthstone:Random:Excluded"
 
@@ -172,10 +171,10 @@ do
 		end
 		if #pool == 1 then
 			return pool[1]
-		end 
+		end
 		local randomHs = pool[math.random(#pool)]
-		if lastRandomHearthstone == randomHs then 
-			randomHs = self:GetRandomHearthstone(true) 
+		if lastRandomHearthstone == randomHs then
+			randomHs = self:GetRandomHearthstone(true)
 		end
 		if not retry then
 			lastRandomHearthstone = randomHs

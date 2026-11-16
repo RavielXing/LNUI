@@ -1,15 +1,12 @@
 
 local _, Core = ...
 
-
 local error, rawget, setmetatable = error, rawget, setmetatable
 local table_insert, table_sort, type = table.insert, table.sort, type
-
 
 local Hidden = Core._Hidden
 
 local Layers = Core.TypeConfig.Default
-
 
 local STR_SQUARE = "Square"
 
@@ -24,7 +21,6 @@ local UniqueKeys = {
 	Description = true,
 	Version = true,
 }
-
 
 local function GetShape(Shape)
 	if type(Shape) ~= "string" then
@@ -101,7 +97,6 @@ local function AddSkin(SkinID, SkinData, IsCore, IsBase)
 		SkinData.Shape = GetShape(SkinData.Shape)
 		SkinData.API_VERSION = (SkinData.API_VERSION or SkinData.Masque_Version) or false
 
-
 		for Layer, Info in pairs(Layers) do
 			local Skin = rawget(SkinData, Layer)
 			local sType = type(Skin)
@@ -125,7 +120,6 @@ local function AddSkin(SkinID, SkinData, IsCore, IsBase)
 
 	Skins[SkinID] = SkinData
 
-
 	if not SkinData.Disable then
 		if IsCore then
 			table_insert(CoreSkins, SkinID)
@@ -139,12 +133,10 @@ local function AddSkin(SkinID, SkinData, IsCore, IsBase)
 	end
 end
 
-
 Core.AddSkin = AddSkin
 Core.Skins = Skins
 Core.SkinList = SkinList
 Core.SkinOrder = SkinOrder
-
 
 local API = Core.API
 

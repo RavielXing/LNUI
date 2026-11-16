@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 function addonTable.Help.GetKeywordGroups()
   local searchTerms = Syndicator.API.GetSearchKeywords()
@@ -57,6 +57,23 @@ function addonTable.Help.ShowSearchDialog()
     frame:StopMovingOrSizing()
     frame:SetUserPlaced(false)
   end)
+  if addonTable.Constants.IsGamepadInUse then
+    frame.layoutType = "ButtonFrameTemplateNoPortrait"
+    frame.FrameGlow = CreateFrame("Frame", nil, frame, "FrameGlowTemplate")
+  end
+  frame:SetScript("OnShow", function()
+    addonTable.Gamepad.AnnounceShow(frame, true)
+  end)
+  addonTable.Gamepad.AnnounceShow(frame, true)
+  frame:SetScript("OnHide", function()
+    addonTable.Gamepad.AnnounceHide(frame, true)
+  end)
+  function frame:StartFocus()
+    frame.FrameGlow:Show()
+  end
+  function frame:EndFocus()
+    frame.FrameGlow:Hide()
+  end
   frame.CloseButton:SetScript("OnClick", function()
     frame:Hide()
   end)
@@ -100,12 +117,12 @@ function addonTable.Help.ShowSearchDialog()
     local font, offsetY = "GameFontHighlight", -8
     local region
     if l.type == "copy_content" then
-      -- Allow copying keywords
+
       local editBox = CreateFrame("EditBox", nil, frame.ScrollBox.Content)
       editBox:SetFontObject(font)
       editBox:SetText(l.text)
       editBox:SetAutoFocus(false)
-      -- Keep the edit box's text the same
+
       editBox:SetScript("OnTextChanged", function()
         if editBox:GetText() ~= l.text then
           local pos = editBox:GetCursorPosition()
@@ -114,7 +131,7 @@ function addonTable.Help.ShowSearchDialog()
           editBox:ClearFocus()
         end
       end)
-      -- Automatically highlight the word clicked
+
       editBox:SetScript("OnEditFocusGained", function()
         editBox:SetScript("OnCursorChanged", function()
           local charPos = editBox:GetCursorPosition() + 1
@@ -122,7 +139,7 @@ function addonTable.Help.ShowSearchDialog()
           while startHighlight > 1 and l.text:sub(startHighlight - 1, startHighlight - 1) ~= "," do
             startHighlight = startHighlight - 1
           end
-          -- Highlight all of first word
+
           if startHighlight == 1 then
             startHighlight = 0
           end
@@ -187,13 +204,15 @@ function addonTable.Help.ShowSearchDialog()
   frame.ScrollBox.Content.OnCleaned = function()
     frame.ScrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately);
   end
-  -- Delay so EditBoxes can size correctly
+
   C_Timer.After(0, function()
     frame.ScrollBox.Content:MarkDirty()
   end)
 
-
   ScrollUtil.InitScrollBoxWithScrollBar(frame.ScrollBox, frame.ScrollBar, CreateScrollBoxLinearView(0, 20, 0, 0))
   frame.ScrollBox:SetPanExtent(50)
+  function frame:FocusGamepad()
+    addonTable.Gamepad.SetScrollBox(frame, frame.ScrollBox)
+  end
   frame:Raise()
 end

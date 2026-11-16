@@ -13,7 +13,7 @@ privateTable.L = setmetatable({
     ["dontlootfalse"]="Choisir la récompense la plus chère",
     ["dontloottrue"]="Ne pas rendre les quêtes à objets de récompense",
     ["resetbutton"]="Réinitialiser",
-    
+
     ["questTypeLabel"] = "Quêtes à prendre en compte",
     ["questTypeAll"] =  "Toutes",
     ["questTypeList"] = "journalières",
@@ -26,11 +26,11 @@ privateTable.L = setmetatable({
     ["lootTypeFalse"]="Ne pas rendre",
     ["lootTypeGreed"]="Vhoisir la récompense la plus chère",
     ["lootTypeNeed"]="choisir la récompense selon les paramètres",
-    
+
     ["tournamentLabel"]="Le tournoi d'Argent",
     ["tournamentWrit"]="Commission de champion",
     ["tournamentPurse"]="Bourse de champion",
-    
+
     ["DarkmoonTeleLabel"]="Sombrelune : téléporter au canon",
     ["ToDarkmoonLabel"]="Sombrelune : téléporter au île",
     ["DarkmoonFaireTeleport"]="Téléportologue Mélébou",
@@ -40,16 +40,16 @@ privateTable.L = setmetatable({
 
     ["ReviveBattlePetLabel"]="Soigner les mascottes de combat",
     ["ReviveBattlePetQ"]="I'd like to heal and revive my battle pets.",
-    ["ReviveBattlePetA"]="A small fee for supplies is required.",			
+    ["ReviveBattlePetA"]="A small fee for supplies is required.",
 
     ["DismissKyrianStewardLabel"]="Renvoyer Kyrian Steward.",
-	
+
     ["The Jade Forest"]="La forêt de Jade",
     ["Scared Pandaren Cub"]="Bébé pandaren apeuré",
 
     ["rewardtext"]="Écrire le texte de quête dans le chat",
     ["questlevel"]="Indiquer le niveau des quêtes",
-    ["watchlevel"]="Indiquer le niveau des quêtes en suivi",        
+    ["watchlevel"]="Indiquer le niveau des quêtes en suivi",
     ["autoequip"]="Équiper les objets de récompense",
     ["togglekey"]="Touche activer/désactiver",
 
@@ -70,7 +70,7 @@ privateTable.L = setmetatable({
     ["cantstopignore"]="Je ne peux pas arrêter d'ignorer ce personnage",
    },
    {__index = function(table, index) return index end})
-	
+
 privateTable.L.quests = {
 ['Faire amende honorable']={item="Etoffe runique", amount=40, currency=false},
 ['Combat naval']={item="Etoffe de tisse-mage", amount=40, currency=false},
@@ -115,8 +115,6 @@ privateTable.L.quests = {
 ["Le talisman de Tarenar"]={donotaccept=true},
 ["Les bracières de Vex'tul"]={donotaccept=true},
 ["L'huile d'arme de Gidwin"]={donotaccept=true},
-
-
 
 ["Plus de plumes"]={item="Plume d'arakkoa", amount=30, currency=false},
 ["De nouvelles marques de Kil'jaeden"]={item="Marque de Kil'jaeden", amount=10, currency=false},

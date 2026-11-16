@@ -1,9 +1,7 @@
 if not AlertFrame then return end
 
-
 local Dominos = LibStub("AceAddon-3.0"):GetAddon("Dominos")
 local L = LibStub('AceLocale-3.0'):GetLocale('Dominos')
-
 
 local AlertsBar = Dominos:CreateClass('Frame', Dominos.Frame)
 
@@ -40,7 +38,6 @@ function AlertsBar:RepositionChildFrame()
 	AlertFrame:ClearAllPoints()
 	AlertFrame:SetPoint('BOTTOM', self)
 end
-
 
 local AlertsBarModule = Dominos:NewModule('Alerts')
 local bar

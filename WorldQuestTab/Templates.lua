@@ -5,7 +5,6 @@ local _V = addon.variables;
 local _M = addon.mixins;
 local WQT_Profiles = addon.WQT_Profiles;
 
-
 _M.WQT_TooltipMixin = {};
 
 function _M.WQT_TooltipMixin:SetTooltip(func)
@@ -24,12 +23,11 @@ function _M.WQT_TooltipMixin:OnLeave()
 	WQT_ActiveGameTooltip:Hide();
 end
 
-
 _M.WQT_MiniIconMixin = {};
 
 function _M.WQT_MiniIconMixin:Reset()
 	self:Hide();
-	
+
 	self.Icon:Show();
 	self.Icon:SetTexture(nil);
 	self.Icon:SetScale(1);
@@ -37,13 +35,13 @@ function _M.WQT_MiniIconMixin:Reset()
 	self.Icon:SetTexCoord(0, 1, 0, 1);
 	self.Icon:SetVertexColor(1, 1, 1);
 	self.Icon:SetDesaturated(false);
-	
+
 	self.BG:Show();
 	self.BG:SetTexture("Interface/GLUES/Models/UI_MainMenu_Legion/UI_Legion_Shadow");
 	self.BG:SetScale(1);
 	self.BG:SetVertexColor(1, 1, 1);
 	self.BG:SetAlpha(0.75);
-	
+
 	self.texure = "";
 	self.scale = 1;
 	self.left = nil;
@@ -101,28 +99,28 @@ end
 
 function _M.WQT_MiniIconMixin:SetupIcon(texture, left, right, top, bottom)
 	self:Reset();
-	
+
 	if (not texture) then return; end
-	
+
 	self.texture = texture;
 	self.left = left;
 	self.right = right;
 	self.top = top;
 	self.bottom = bottom;
-	
+
 	self:Update();
 	self:Show();
 end
 
 function _M.WQT_MiniIconMixin:SetupRewardIcon(rewardType, subType)
 	self:Reset();
-	
+
 	local rewardTypeAtlas = _V:GetRewardIconAtlas(rewardType, subType);
 
 	if not (rewardTypeAtlas) then
 		return;
 	end
-	
+
 	self.texture = rewardTypeAtlas.texture;
 	self.left = rewardTypeAtlas.l;
 	self.right = rewardTypeAtlas.r;
@@ -132,7 +130,7 @@ function _M.WQT_MiniIconMixin:SetupRewardIcon(rewardType, subType)
 	if (rewardTypeAtlas.color) then
 		self.r, self.g, self.b = rewardTypeAtlas.color:GetRGB();
 	end
-	
+
 	self:Update();
 	self:Show();
 end
@@ -146,7 +144,7 @@ function _M.WQT_MiniIconMixin:Update()
 		self.Icon:SetAtlas(self.texture);
 	end
 	self.Icon:SetScale(self.scale);
-	
+
 	local r, g, b = 1, 1, 1;
 	self.Icon:SetDesaturated(false);
 	if (self.isDesaturated) then
@@ -165,7 +163,6 @@ function _M.WQT_MiniIconMixin:Update()
 	self.Icon:SetVertexColor(r, g, b);
 end
 
-
 _M.WQT_ContainerButtonMixin = {};
 
 function _M.WQT_ContainerButtonMixin:OnClick()
@@ -173,7 +170,7 @@ function _M.WQT_ContainerButtonMixin:OnClick()
 end
 
 function _M.WQT_ContainerButtonMixin:SetSelected(isSelected)
-	self.isSelected = isSelected;	
+	self.isSelected = isSelected;
 	if (self.container) then
 		self.container:SetShown(self.isSelected);
 		if (self.Arrow) then
@@ -217,7 +214,6 @@ _M.WQT_WorldMapContainerButtonMixin = CreateFromMixins(_M.WQT_ContainerButtonMix
 
 function _M.WQT_WorldMapContainerButtonMixin:Refresh() end
 
-
 _M.WQT_MiniIconOverlayMixin = {};
 
 function _M.WQT_MiniIconOverlayMixin:Init(anchor, startAngle, distance, spacingAngle)
@@ -246,9 +242,9 @@ function _M.WQT_MiniIconOverlayMixin:UpdatePlacement()
 	local numIcons = self.miniIconPool:GetNumActive();
 	local offsetAngle = self.spacingAngle;
 	local startAngle = self.startAngle;
-	
+
 	startAngle = startAngle - offsetAngle * (numIcons -1) /2
-	
+
 	for k, icon in ipairs(self.activeIcons) do
 		local x = cos(startAngle) * self.distance;
 		local y = sin(startAngle) * self.distance;
@@ -259,11 +255,9 @@ function _M.WQT_MiniIconOverlayMixin:UpdatePlacement()
 	end
 end
 
-
 local function IsLayoutFrame(frame)
 	return frame.IsLayoutFrame and frame:IsLayoutFrame();
 end
-
 
 local noTableGetLayoutChildrenMixin = {}
 
@@ -284,7 +278,6 @@ function noTableGetLayoutChildrenMixin:GetLayoutChildren()
 end
 
 _M.WQT_HorizontalLayoutMixin = CreateFromMixins(HorizontalLayoutMixin, noTableGetLayoutChildrenMixin);
-
 
 _M.WQT_GridLayoutMixin = CreateFromMixins(LayoutMixin, noTableGetLayoutChildrenMixin);
 
@@ -429,8 +422,6 @@ function _M.WQT_HorizontalFlexLayoutMixin:LayoutChildren(children, expandToWidth
 	return width, height, hasExpandableChild;
 end
 
-
-
 _M.WQT_VerticalFlexLayoutMixin = CreateFromMixins(flexLayoutFrame);
 
 function _M.WQT_VerticalFlexLayoutMixin:LayoutChildren(children, expandToWidth, expandToHeight)
@@ -468,7 +459,7 @@ function _M.WQT_VerticalFlexLayoutMixin:LayoutChildren(children, expandToWidth, 
 
 		if (child.expand) then
 			hasExpandableChild = true;
-			
+
 			if (expandToWidth) then
 				childWidth = expandToWidth - leftPadding - rightPadding - frameLeftPadding - frameRightPadding;
 				child:SetWidth(childWidth);
@@ -480,7 +471,7 @@ function _M.WQT_VerticalFlexLayoutMixin:LayoutChildren(children, expandToWidth, 
 		local flexSize = self:GetChildFlexSize(child);
 		if (flexSize > 0) then
 			childHeight = flexSize * flexSpaceChunk;
-			
+
 			child:SetHeight(childHeight);
 			if (IsLayoutFrame(child)) then
 				child:SetFixedHeight(childHeight);
@@ -510,8 +501,6 @@ function _M.WQT_VerticalFlexLayoutMixin:LayoutChildren(children, expandToWidth, 
 	return width, height, hasExpandableChild;
 end
 
-
-
 local cachedTypeData = {};
 
 local function stringVersionToNumber(s)
@@ -540,20 +529,20 @@ function WQT_Utils:GetSetting(...)
 	local settings =  WQT.settings;
 	local index = 1;
 	local param = select(index, ...);
-	
+
 	while (param ~= nil) do
-		if(settings[param] == nil) then 
-			return nil 
+		if(settings[param] == nil) then
+			return nil
 		end;
 		settings = settings[param];
 		index = index + 1;
 		param = select(index, ...);
 	end
-	
+
 	if (type(settings) == "table") then
-		return nil 
+		return nil
 	end;
-	
+
 	return settings;
 end
 
@@ -562,16 +551,16 @@ function WQT_Utils:GetCachedTypeIconData(questInfo)
 	if (questInfo.isBonusQuest or not tagInfo) then
 		return "Bonus-Objective-Star", 16, 16, false;
 	end
-	
+
 	local tagID = tagInfo.tagID or 0;
 	local cachedData = cachedTypeData[tagID];
-	if (not cachedData) then 
+	if (not cachedData) then
 		cachedData = {};
 		local atlasTexture, sizeX, sizeY = QuestUtil.GetWorldQuestAtlasInfo(questInfo.questID, tagInfo);
 		cachedData.texture = atlasTexture;
 		cachedData.x = sizeX;
 		cachedData.y = sizeY;
-		
+
 		cachedTypeData[tagID] = cachedData;
 	end
 
@@ -586,16 +575,16 @@ function WQT_Utils:GetQuestTimeString(questInfo, fullString, unabreviated)
 	local color = WQT_Utils:GetColor("timeNone");
 	local enumTimeRemaining = _V:GetTimeRemainingEnum();
 	local category = enumTimeRemaining.none;
-	
+
 	if (not questInfo or not questInfo.questID) then return timeLeftSeconds, timeString, color ,timeStringShort, timeLeftMinutes, category end
-	
+
 	if (questInfo:IsExpired()) then
 		timeString = RAID_INSTANCE_EXPIRES_EXPIRED;
 		timeStringShort = "Exp."
 		color = GRAY_FONT_COLOR;
 		return 0, timeString, color,timeStringShort , 0, enumTimeRemaining.expired;
 	end
-	
+
 	timeLeftMinutes = C_TaskQuest.GetQuestTimeLeftMinutes(questInfo.questID) or 0;
 	timeLeftSeconds = C_TaskQuest.GetQuestTimeLeftSeconds(questInfo.questID) or 0;
 	if ( timeLeftSeconds and timeLeftSeconds > 0) then
@@ -603,7 +592,7 @@ function WQT_Utils:GetQuestTimeString(questInfo, fullString, unabreviated)
 		if (displayTime < SECONDS_PER_HOUR  and displayTime >= SECONDS_PER_MIN ) then
 			displayTime = displayTime + SECONDS_PER_MIN ;
 		end
-	
+
 		if ( timeLeftSeconds < WORLD_QUESTS_TIME_CRITICAL_MINUTES * SECONDS_PER_MIN  ) then
 			color = WQT_Utils:GetColor("timeCritical");
 			timeString = SecondsToTime(displayTime, displayTime > SECONDS_PER_MIN and (not fullString) or false, unabreviated);
@@ -642,7 +631,7 @@ function WQT_Utils:GetQuestTimeString(questInfo, fullString, unabreviated)
 	if t and str then
 		timeStringShort = t..str;
 	end
-	
+
 	return timeLeftSeconds, timeString, color, timeStringShort ,timeLeftMinutes, category;
 end
 
@@ -659,7 +648,7 @@ do
 		local start = 0;
 		local timeLeft = seconds;
 		local total = 0;
-		
+
 		if (timeLeft > 0) then
 			local maxTime = SECONDS_PER_15_MINS;
 			local offset = 0;
@@ -671,8 +660,8 @@ do
 					maxTime = SECONDS_PER_7_DAYS;
 					offset = 0;
 				end
-				
-			elseif timeLeft >= SECONDS_PER_59_MINS then 
+
+			elseif timeLeft >= SECONDS_PER_59_MINS then
 				maxTime = SECONDS_PER_DAY;
 				offset = SECONDS_PER_HOUR;
 			elseif timeLeft >= SECONDS_PER_15_MINS then
@@ -703,7 +692,7 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 	if (not button.UpdateTooltip) then
 		button.UpdateTooltip = function() self:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset) end;
 	end
-	
+
 	WQT_ActiveGameTooltip:SetOwner(button, "ANCHOR_RIGHT", xOffset or 0, yOffset or 0);
 	if (not questInfo.questID or not HaveQuestData(questInfo.questID)) then
 		GameTooltip_SetTitle(WQT_ActiveGameTooltip, RETRIEVING_DATA, RED_FONT_COLOR);
@@ -717,13 +706,13 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 	local qualityColor = WORLD_QUEST_QUALITY_COLORS[tagInfo and tagInfo.quality or Enum.WorldQuestQuality.Common];
 
 	GameTooltip_SetTitle(WQT_ActiveGameTooltip, title, qualityColor.color, true);
-	
+
 	if (not style.hideType) then
 		if (tagInfo and tagInfo.worldQuestType) then
 			QuestUtils_AddQuestTypeToTooltip(WQT_ActiveGameTooltip, questInfo.questID, NORMAL_FONT_COLOR);
 		end
 	end
-	
+
 	if ( factionID ) then
 		local factionData = C_Reputation.GetFactionDataByID(factionID)
 		local factionName = factionData and factionData.name;
@@ -735,7 +724,7 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 			end
 		end
 	end
-	
+
 	local seconds, timeString, timeColor, _, _, category = WQT_Utils:GetQuestTimeString(questInfo, true, true);
 	local enumTimeRemaining = _V:GetTimeRemainingEnum();
 	if (seconds > 0 or category == enumTimeRemaining.expired) then
@@ -748,7 +737,7 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 		local numObjectives = C_QuestLog.GetNumQuestObjectives(questInfo.questID);
 		for objectiveIndex = 1, numObjectives do
 			local objectiveText, objectiveType, finished = GetQuestObjectiveInfo(questInfo.questID, objectiveIndex, false);
-	
+
 			if ( objectiveText and #objectiveText > 0 ) then
 				local objectiveColor = finished and GRAY_FONT_COLOR or HIGHLIGHT_FONT_COLOR;
 				WQT_ActiveGameTooltip:AddLine(QUEST_DASH .. objectiveText, objectiveColor.r, objectiveColor.g, objectiveColor.b, true);
@@ -759,7 +748,7 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 			end
 		end
 	end
-	
+
 	if (questInfo.reward.type == WQT_REWARDTYPE.missing) then
 		WQT_ActiveGameTooltip:AddLine(RETRIEVING_DATA, RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b);
 	elseif (questInfo:GetReward(1)) then
@@ -781,7 +770,7 @@ function WQT_Utils:HideQuestTooltip(button)
 	WQT:HideDebugTooltip();
 end
 
-function WQT_Utils:GetContinentForMap(mapId) 
+function WQT_Utils:GetContinentForMap(mapId)
 	local info = _V:GetCachedMapInfo(mapId);
 	if not info then return mapId; end
 	local parent = info.parentMapID;
@@ -793,14 +782,14 @@ end
 
 function WQT_Utils:GetMapWQProvider()
 	if WQT.mapWQProvider then return WQT.mapWQProvider; end
-	
-	for k in pairs(WorldMapFrame.dataProviders) do 
+
+	for k in pairs(WorldMapFrame.dataProviders) do
 		for k1 in pairs(k) do
-			if k1=="IsMatchingWorldMapFilters" then 
-				WQT.mapWQProvider = k; 
+			if k1=="IsMatchingWorldMapFilters" then
+				WQT.mapWQProvider = k;
 				break;
-			end 
-		end 
+			end
+		end
 	end
 	return WQT.mapWQProvider;
 end
@@ -808,7 +797,7 @@ end
 function WQT_Utils:GetFlightWQProvider()
 	if (WQT.FlightmapPins) then return WQT.FlightmapPins; end
 	if (not FlightMapFrame) then return nil; end
-	
+
 	local wqPinTemplate = FlightMap_WorldQuestDataProviderMixin:GetPinTemplate();
 
 	for k in pairs(FlightMapFrame.dataProviders) do
@@ -825,13 +814,13 @@ function WQT_Utils:QuestIncorrectlyCounts(questLogIndex)
 	if (not questInfo or questInfo.isHeader or questInfo.isTask or questInfo.isBounty) then
 		return false, questInfo.isHidden;
 	end
-	
+
 	local tagInfo = C_QuestLog.GetQuestTagInfo(questInfo.questID);
 
 	if (tagInfo and tagInfo.tagID == 102) then
 		return true, questInfo.isHidden;
 	end
-	
+
 end
 
 function WQT_Utils:QuestIsWatchedManual(questId)
@@ -943,7 +932,6 @@ function WQT_Utils:SecureCall(func, ...)
 	end
 end;
 
-
 do
 	local function AddInstructionTooltipToDropdownItem(item, text)
 		item:SetOnEnter(function(button)
@@ -984,7 +972,7 @@ do
 			end);
 		AddInstructionTooltipToDropdownItem(waypointBtn, _L:Get("SHORTCUT_WAYPOINT"));
 
-		do 
+		do
 			local checkbox = rootDescription:CreateCheckbox(
 				PROFESSIONS_FAVORITE,
 				function()
@@ -997,7 +985,7 @@ do
 			AddInstructionTooltipToDropdownItem(checkbox, _L:Get("SHORTCUT_FAVORITE"));
 		end
 
-		do 
+		do
 			local checkbox = rootDescription:CreateCheckbox(
 				_L:Get("UNINTERESTED"),
 				function()
@@ -1129,12 +1117,12 @@ function WQT_Utils:SetQuestDisliked(questID, isDisliked)
 	if (not isDisliked) then
 		isDisliked = nil;
 	end
-	
+
 	WQT.settings.general.dislikedQuests[questID] = isDisliked;
 	WQT.settings.general.favoriteQuests[questID] = nil;
-	
+
 	WQT_CallbackRegistry:TriggerEvent("WQT.FiltersUpdated");
-	
+
 	local soundID;
 	if (isDisliked) then
 		soundID = SOUNDKIT.UI_70_ARTIFACT_FORGE_APPEARANCE_LOCKED;
@@ -1152,12 +1140,12 @@ function WQT_Utils:SetQuestFavorite(questID, favorite)
 	if (not favorite) then
 		favorite = nil;
 	end
-	
+
 	WQT.settings.general.favoriteQuests[questID] = favorite;
 	WQT.settings.general.dislikedQuests[questID] = nil;
-	
+
 	WQT_CallbackRegistry:TriggerEvent("WQT.FiltersUpdated");
-	
+
 	local soundID;
 	if (favorite) then
 		soundID = SOUNDKIT.UI_70_ARTIFACT_FORGE_APPEARANCE_APPEARANCE_CHANGE;
@@ -1246,7 +1234,7 @@ function WQT_Utils:GetLocalizedAbbreviatedNumber(number)
 			return interval.format:format(floor(number/valueDivTen));
 		end
 	end
-	
+
 	return number;
 end
 
@@ -1270,7 +1258,6 @@ function WQT_Utils:GetDisplayRewardAmount(rewardInfo, warmode)
 	return display, amount;
 end
 
-
 local _Colors = {}
 
 local function ExtractColorValueFromHex(str, index)
@@ -1291,9 +1278,9 @@ function WQT_Utils:UpdateColor(colorID, r, g, b, a)
 		local hex = r;
 		a, r, g, b = ExtractColorValueFromHex(hex, 1), ExtractColorValueFromHex(hex, 3), ExtractColorValueFromHex(hex, 5), ExtractColorValueFromHex(hex, 7);
 	end
-	
+
 	color:SetRGBA(r, g, b, a);
-	
+
 	return color;
 end
 
@@ -1304,7 +1291,7 @@ end
 function WQT_Utils:GetRewardTypeColorIDs(rewardType)
 	local ring = "rewardItem";
 	local text = "rewardItem";
-	
+
 	if (rewardType == WQT_REWARDTYPE.none) then
 		ring = "rewardNone";
 	elseif (rewardType == WQT_REWARDTYPE.weapon) then
@@ -1349,8 +1336,7 @@ function WQT_Utils:GetRewardTypeColorIDs(rewardType)
 	elseif (rewardType == WQT_REWARDTYPE.missing) then
 		ring = "rewardMissing";
 	end
-	
+
 	return self:GetColor(ring), self:GetColor(text);
 end
-
 

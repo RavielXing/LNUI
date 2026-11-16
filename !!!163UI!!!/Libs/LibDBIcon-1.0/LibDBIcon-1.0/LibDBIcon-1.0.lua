@@ -89,7 +89,6 @@ local function onLeave(self)
 	end
 end
 
-
 local onDragStart, updatePosition
 
 do
@@ -121,7 +120,7 @@ do
             button.db = button.db or {}
             button.db.minimapPos = pos
         end
-        
+
 		local angle = rad(position or 225)
 		local x, y, q = cos(angle), sin(angle), 1
 		if x < 0 then q = q + 1 end

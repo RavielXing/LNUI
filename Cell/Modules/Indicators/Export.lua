@@ -75,6 +75,7 @@ local function CreateIndicatorsExportFrame()
         }
 
         for index in pairs(selectedIndicators) do
+
             if indicatorButtons[index].isBuiltIn then
                 builtIn = builtIn + 1
             else
@@ -97,6 +98,7 @@ local function CreateIndicatorsExportFrame()
             if name == "debuffs" then
                 data["related"]["debuffBlacklist"] = CellDB["debuffBlacklist"]
                 data["related"]["bigDebuffs"] = CellDB["bigDebuffs"]
+
             elseif name == "targetedSpells" then
                 data["related"]["targetedSpellsList"] = CellDB["targetedSpellsList"]
                 data["related"]["targetedSpellsGlow"] = CellDB["targetedSpellsGlow"]
@@ -109,9 +111,9 @@ local function CreateIndicatorsExportFrame()
 
         local prefix = "!CELL:"..Cell.versionNum..":INDICATOR:"..(builtIn+custom).."!"
 
-        local exported = Serializer:Serialize(data) 
-        exported = LibDeflate:CompressDeflate(exported, deflateConfig) 
-        exported = LibDeflate:EncodeForPrint(exported) 
+        local exported = Serializer:Serialize(data)
+        exported = LibDeflate:CompressDeflate(exported, deflateConfig)
+        exported = LibDeflate:EncodeForPrint(exported)
         exported = prefix..exported
 
         textArea:SetText(exported)
@@ -155,7 +157,7 @@ Validate = function()
 end
 
 Toggle = function(index, isSelect, unhighlight)
-    local b = indicatorButtons[index] 
+    local b = indicatorButtons[index]
     if isSelect then
         selectedIndicators[index] = true
         b:SetBackdropColor(unpack(b.hoverColor))

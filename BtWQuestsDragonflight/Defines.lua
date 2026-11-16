@@ -73,8 +73,8 @@ BtWQuests.Constant.Chain.Dragonflight = {
 
 BtWQuests.Constant.Restrictions.DragonflightToF = -100001;
 BtWQuests.Constant.Restrictions.NOTDragonflightToF = -100002;
-Database:AddCondition(BtWQuests.Constant.Restrictions.DragonflightToF, { type = "quest", id = 67030 }) 
-Database:AddCondition(BtWQuests.Constant.Restrictions.NOTDragonflightToF, { type = "quest", id = 67030, status = { "pending" } }) 
+Database:AddCondition(BtWQuests.Constant.Restrictions.DragonflightToF, { type = "quest", id = 67030 })
+Database:AddCondition(BtWQuests.Constant.Restrictions.NOTDragonflightToF, { type = "quest", id = 67030, status = { "pending" } })
 
 Database:AddExpansion(BtWQuests.Constant.Expansions.Dragonflight, {
     image = {

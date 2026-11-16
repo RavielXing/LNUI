@@ -2,9 +2,6 @@
 local function AddArkInventoryHooks()
     local ArkInventory = _G["ArkInventory"]
 
-
-
-
     function ArkInventoryItemButton_CIMIUpdateIcon(self)
         if not self or not self:GetParent() then return end
         local frame = self:GetParent()
@@ -28,9 +25,6 @@ local function AddArkInventoryHooks()
         CIMI_SetIcon(self, ArkInventoryItemButton_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink, bag, slot))
     end
 
-
-
-
     function CIMI_ArkInventoryAddFrame(frame,loc_id)
         C_Timer.After(.1, function() CIMI_AddToFrame(frame, ArkInventoryItemButton_CIMIUpdateIcon) end)
     end
@@ -40,9 +34,6 @@ local function AddArkInventoryHooks()
     for framename, frame in ArkInventory.API.ItemFrameLoadedIterate( ) do
         CIMI_ArkInventoryAddFrame(frame)
     end
-
-
-
 
     function CIMI_ArkInventoryUpdate()
         for framename, frame, loc_id in ArkInventory.API.ItemFrameLoadedIterate( ) do
@@ -70,7 +61,6 @@ local function AddArkInventoryHooks()
     end
     hooksecurefunc(CanIMogIt.eventFrame, "ItemOverlayEvents", CIMI_ArkInventoryEvents)
 end
-
 
 local function CheckAndLoadArkInventory()
     local _, _, _, loadable, _ = C_AddOns.GetAddOnInfo("ArkInventory")

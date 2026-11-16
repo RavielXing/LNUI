@@ -13,8 +13,8 @@ function RSLogger:CreateChatFrame(name)
 			FCF_Close(self.RARESCANNER_CHAT_FRAME);
 		end
 	end
-		
-	if (name) then		
+
+	if (name) then
 		local exists = false
 		for i = 1, NUM_CHAT_WINDOWS do
 			local chatName, _, _, _, _, _, shown, _, _, _ = GetChatWindowInfo(i);
@@ -31,7 +31,7 @@ function RSLogger:CreateChatFrame(name)
 				break
 			end
 		end
-		
+
 		if (not exists) then
 			self.RARESCANNER_CHAT_FRAME = FCF_OpenNewWindow(name)
 			ChatFrame_RemoveAllMessageGroups(self.RARESCANNER_CHAT_FRAME)
@@ -40,7 +40,7 @@ function RSLogger:CreateChatFrame(name)
 				FCF_SelectDockFrame(ChatFrame1)
 			end
 		end
-	else		
+	else
 		self.RARESCANNER_CHAT_FRAME = nil
 	end
 end
@@ -53,7 +53,7 @@ function RSLogger:PrintMessage(message)
 	else
 		printMessage = string.format("|cFFFFFF00%s", message)  --lnui
 	end
-	
+
 	if (self.RARESCANNER_CHAT_FRAME) then
 		self.RARESCANNER_CHAT_FRAME:AddMessage(printMessage)
 	else
@@ -64,7 +64,7 @@ end
 function RSLogger:PrintDebugMessage(message)
 	if (RSConstants.DEBUG_MODE) then
 		local printMessage = string.format("|cFFDC143C[RareScanner]: |cFFFFFFFF%s", tostring(message))
-	
+
 		if (self.RARESCANNER_CHAT_FRAME) then
 			self.RARESCANNER_CHAT_FRAME:AddMessage(printMessage)
 		else

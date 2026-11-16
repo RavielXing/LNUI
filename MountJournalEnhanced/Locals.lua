@@ -2,7 +2,7 @@
 
 local locale = GetLocale()
 
-ADDON.isMetric = (locale ~= "enUS") 
+ADDON.isMetric = (locale ~= "enUS")
 ADDON.L = {}
 local L = ADDON.L
 
@@ -617,7 +617,6 @@ L["Worm"] = "蠕虫"
 L["Wyverns"] = "双足飞龙"
 L["Yaks"] = "牦牛"
 L["Yetis"] = "雪人"
-
 
 elseif locale == "zhTW" then
     L["ANIMATION_FLY"] = "飛行"

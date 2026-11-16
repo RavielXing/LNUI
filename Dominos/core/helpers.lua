@@ -1,3 +1,4 @@
+
 local AddonName, Addon = ...
 
 function Addon:CreateHiddenFrame(...)
@@ -22,6 +23,51 @@ function Addon:CreateDisplayCheck(part)
 end
 
 do
+    local RGB_LENGTH = 6
+    local RGBA_LENGTH = 8
+    local colorsByHex = setmetatable({}, { __mode = 'v' })
+
+    function Addon:GetColorFromHex(hex)
+
+        local color = colorsByHex[hex]
+        if color then
+            return color
+        end
+
+        if type(hex) ~= 'string' or not hex:match('^%x+$') then
+            return
+        end
+
+        hex = hex:upper()
+
+        color = colorsByHex[hex]
+        if color then
+            return color
+        end
+
+        if #hex == RGBA_LENGTH then
+            color = CreateColorFromRGBAHexString(hex)
+        elseif #hex == RGB_LENGTH then
+            color = CreateColorFromRGBHexString(hex)
+        end
+
+        colorsByHex[hex] = color
+
+        return color
+    end
+
+    function Addon:GetHexFromColor(r, g, b, a)
+        return ('%02X%02X%02X%02X'):format(
+            Round(r * 255),
+            Round(g * 255),
+            Round(b * 255),
+            Round((a or 1) * 255)
+        )
+    end
+end
+
+do
+
     local function class_Extend(class, method, func)
         if not (type(method) == 'string' and type(func) == 'function') then
             error('Usage: Class:Extend("method", func)', 2)
@@ -49,6 +95,7 @@ do
         end
 
         class.Bind = function(_, object)
+
             local source = class
             local seen = {}
 
@@ -73,9 +120,6 @@ do
 end
 
 do
-    local function clouseEnough(value1, value2)
-        return _G.Round(value1 * 100) == _G.Round(value2 * 100)
-    end
 
     local function animation_OnPlay(self)
         self.start = _G.GetTime()
@@ -87,6 +131,8 @@ do
             self.alpha = nil
         end
     end
+
+    local sequences = {}
 
     local function sequence_Create(frame)
         local sequence = frame:CreateAnimationGroup()
@@ -111,39 +157,38 @@ do
             local sequence, animation
 
             local function func(toAlpha, delay, duration)
-                if clouseEnough(frame:GetAlpha(), toAlpha) then
-                    if sequence and sequence:IsPlaying() then
-                        sequence:Stop()
-                        return
-                    end
-                end
 
                 if not sequence then
+                    if ApproximatelyEqual(frame:GetAlpha(), toAlpha, 0.01) then
+                        return
+                    end
+
                     sequence, animation = sequence_Create(frame)
+                    sequences[frame] = sequence
                 end
 
                 local fromAlpha = frame:GetAlpha()
 
                 if animation:IsDelaying() then
                     delay = math.max(delay - (_G.GetTime() - animation.start), 0)
+
                 elseif animation:IsPlaying() then
+
                     delay = 0
 
-                    local delta = animation:GetFromAlpha() - animation:GetToAlpha()
-                    fromAlpha = animation:GetFromAlpha() + (delta * animation:GetSmoothProgress())
+                    local from = animation:GetFromAlpha()
+                    local to = animation:GetToAlpha()
+                    fromAlpha = from + (to - from) * animation:GetSmoothProgress()
                 end
 
-                if clouseEnough(fromAlpha, toAlpha) then
+                if ApproximatelyEqual(fromAlpha, toAlpha, 0.01) then
+                    Addon:StopFade(frame)
                     frame:SetAlpha(toAlpha)
-
-                    if sequence:IsPlaying() then
-                        sequence:Stop()
-                        return
-                    end
+                    return
                 end
 
                 sequence.alpha = toAlpha
-                animation:SetFromAlpha(frame:GetAlpha())
+                animation:SetFromAlpha(fromAlpha)
                 animation:SetToAlpha(toAlpha)
                 animation:SetStartDelay(delay)
                 animation:SetDuration(duration)
@@ -155,6 +200,14 @@ do
             return func
         end
     })
+
+    function Addon:StopFade(frame)
+        local sequence = sequences[frame]
+        if sequence then
+            sequence.alpha = nil
+            sequence:Stop()
+        end
+    end
 end
 
 function Addon:Debounce(func, delay, ...)

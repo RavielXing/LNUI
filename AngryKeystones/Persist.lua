@@ -73,7 +73,6 @@ local function LoadPersist()
 		local objectiveBlock = SCENARIO_TRACKER_MODULE:GetBlock();
 		local stageBlock = ScenarioStageBlock;
 
-		-- if sliding, ignore updates unless the stage changed
 		if ( BlocksFrame.slidingAction ) then
 			if ( BlocksFrame.currentStage == currentStage ) then
 				ObjectiveTracker_AddBlock(BlocksFrame);
@@ -108,10 +107,10 @@ local function LoadPersist()
 			ObjectiveTracker_AddBlock(ScenarioProvingGroundsBlock);
 			stageBlock:Hide();
 		else
-			-- add the stage block
+
 			ObjectiveTracker_AddBlock(stageBlock);
 			stageBlock:Show();
-			-- update if stage changed
+
 			if ( BlocksFrame.currentStage ~= currentStage or BlocksFrame.scenarioName ~= scenarioName ) then
 				SCENARIO_TRACKER_MODULE:FreeUnusedLines(objectiveBlock);
 				if ( bit.band(flags, SCENARIO_FLAG_SUPRESS_STAGE_TEXT) == SCENARIO_FLAG_SUPRESS_STAGE_TEXT ) then
@@ -137,7 +136,7 @@ local function LoadPersist()
 					end
 				end
 				if (not stageBlock.appliedAlready) then
-					-- Ugly hack to get around :IsTruncated failing if used during load
+
 					C_Timer.After(1, function() stageBlock.Stage:ApplyFontObjects(); end);
 					stageBlock.appliedAlready = true;
 				end
@@ -154,7 +153,6 @@ local function LoadPersist()
 				self:UpdateCriteria(numCriteria, objectiveBlock);
 				self:AddSpells(objectiveBlock, spellInfo);
 
-				-- add the objective block
 				objectiveBlock:SetHeight(objectiveBlock.height);
 				if ( ObjectiveTracker_AddBlock(objectiveBlock) ) then
 					if ( not BlocksFrame.slidingAction ) then
@@ -168,7 +166,6 @@ local function LoadPersist()
 		end
 		ScenarioSpellButtons_UpdateCooldowns();
 
-		-- add the scenario block
 		if ( BlocksFrame.currentBlock ) then
 			BlocksFrame.height = BlocksFrame.contentsHeight + 1;
 			BlocksFrame:SetHeight(BlocksFrame.contentsHeight + 1);
@@ -186,14 +183,14 @@ local function LoadPersist()
 					end
 				end
 				LevelUpDisplay_PlayScenario();
-				-- play sound if not the first stage
+
 				if ( currentStage > 1 and currentStage <= numStages ) then
 					PlaySound(31754);
 				end
 			elseif ( OBJECTIVE_TRACKER_UPDATE_REASON == OBJECTIVE_TRACKER_UPDATE_SCENARIO_SPELLS ) then
 				ScenarioSpells_SlideIn(objectiveBlock);
 			end
-			-- header
+
 			if ( inChallengeMode ) then
 				SCENARIO_CONTENT_TRACKER_MODULE.Header.Text:SetText(scenarioName);
 			elseif ( inProvingGrounds or ScenarioProvingGroundsBlock.timerID ) then

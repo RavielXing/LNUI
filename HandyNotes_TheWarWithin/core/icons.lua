@@ -1,6 +1,5 @@
 local ADDON_NAME, ns = ...
 
-
 local ICONS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\core\\artwork\\icons'
 local GLOWS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\core\\artwork\\glows'
 
@@ -75,7 +74,6 @@ ns.icons = {
     war_mode_flags = {Icon('war_mode_flags'), nil},
     war_mode_swords = {Icon('war_mode_swords'), nil},
 
-
     alliance = {Icon('alliance'), nil},
     horde = {Icon('horde'), nil},
 
@@ -93,7 +91,6 @@ ns.icons = {
     check_gy = {Icon('check_gray'), nil},
     check_yw = {Icon('check_yellow'), nil}
 }
-
 
 local function GetIconPath(name)
     if type(name) == 'number' then return name end

@@ -175,7 +175,6 @@ function AuctionatorCancellingDataProviderMixin:IsSoldAuction(auctionInfo)
   return auctionInfo.isSold and auctionInfo.stackPrice ~= 0
 end
 
-
 function AuctionatorCancellingDataProviderMixin:FilterAuction(auctionInfo)
   return self:GetParent():IsAuctionShown(auctionInfo)
 end
@@ -247,7 +246,6 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions()
   local results = {}
   for _, auction in ipairs(allAuctions) do
 
-    --Only display unsold and uncancelled (yet) auctions
     if self:IsValidAuction(auction)  then
       if self:FilterAuction(auction) then
         totalOnSale = totalOnSale + auction.stackPrice * auction.numStacks
@@ -282,7 +280,7 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions()
           unitPrice = auction.unitPrice,
           bidder = auction.bidder or "",
           bidAmount = auction.bidAmount,
-          itemLink = auction.itemLink, -- Used for tooltips
+          itemLink = auction.itemLink,
           timeLeft = auction.timeLeft,
           timeLeftPretty = Auctionator.Utilities.FormatTimeLeftBand(auction.timeLeft),
           undercut = undercutStatus,

@@ -28,8 +28,6 @@ local Red = ns.status.Red
 
 local QuestStatus = ns.tooltip.QuestStatus
 
-
-
 local function ProcessStorm(node)
     if not node.storm then return end
     if node._stormProcessed then return end
@@ -60,10 +58,8 @@ function StormMap:CanDisplay(node, coord, minimap)
     return Map.CanDisplay(self, node, coord, minimap)
 end
 
-
 local map = StormMap({id = 2369, patch = 110007, settings = true})
 local tfv = StormMap({id = 2375, patch = 110007, settings = false})
-
 
 map.nodes[45992076] = Collectible({
     clabel = L['change_map'],
@@ -86,8 +82,6 @@ map.nodes[45992076] = Collectible({
     },
     storm = 3
 })
-
-
 
 map.nodes[26206546] = RareElite({
     id = 229982,
@@ -126,7 +120,6 @@ local EXCAVATION_POIS = {
 }
 
 ns.hooks.areapoievent.Add(ns.groups.RARE, EXCAVATION_POIS)
-
 
 map.nodes[53283383] = RareElite({
     id = 228601,
@@ -193,7 +186,6 @@ tfv.nodes[28072475] = Rare({
     vignette = 6666
 })
 
-
 map.nodes[32457405] = RareElite({
     id = 227545,
     quest = 84792,
@@ -209,7 +201,6 @@ map.nodes[63948729] = RareElite({
     sublabel = L['vrykul_sublabel'],
     vignette = 6590
 })
-
 
 map.nodes[36147261] = RareElite({
     id = 228154,
@@ -235,7 +226,6 @@ map.nodes[56068410] = RareElite({
     vignette = 6582
 })
 
-
 map.nodes[66128495] = RareElite({
     id = 228583,
     quest = 84800,
@@ -258,7 +248,6 @@ map.nodes[60698921] = RareElite({
     sublabel = L['pirate_sublabel'],
     vignette = 6577
 })
-
 
 map.nodes[55968404] = Rare({
     id = 231356,
@@ -313,8 +302,6 @@ map.nodes[50005000] = Rare({
     vignette = 6524
 })
 
-
-
 map.nodes[36925304] = Treasure({
     label = '{item:233955}',
     quest = 87446,
@@ -354,7 +341,6 @@ tfv.nodes[26502340] = Treasure({
     }
 })
 
-
 map.nodes[57937837] = Treasure({
     label = '{item:232439}',
     note = L['flame_blessed_iron_item'],
@@ -368,7 +354,6 @@ map.nodes[60726280] = Treasure({
     quest = 84547,
     rewards = {Item({item = 228665, quest = 84547})}
 })
-
 
 map.nodes[67557351] = Treasure({
     label = L['unsolved_amethyst_runelock'],
@@ -404,7 +389,6 @@ map.nodes[68409440] = Treasure({
     rewards = {Transmog({item = 229181, slot = L['2h_mace']})}
 })
 
-
 map.nodes[69984855] = Vendor({
     id = 234390,
     note = L['soweezi_note'],
@@ -414,7 +398,6 @@ map.nodes[69984855] = Vendor({
         Pet({item = 234395, id = 4727, count = 750})
     }
 })
-
 
 local ThunderousFragmentItem = Class('TurbulentFragment', Item, {item = 232605})
 
@@ -502,8 +485,6 @@ tfv.nodes[31792774] = RunedStormChest({storm = 2})
 tfv.nodes[44406609] = RunedStormChest({storm = 2})
 tfv.nodes[64005061] = RunedStormChest({storm = 2})
 
-
-
 local Thrayir = Class('Thrayir', Collectible, {
     icon = 897087,
     label = '{item:232639}',
@@ -571,7 +552,6 @@ map.nodes[52393859] = TurbulentFragment({
     quest = 86435
 })
 
-
 local PristmaticSnapdragon = Class('PristmaticSnapdragon', Collectible, {
     icon = 2027958,
     quest = {
@@ -624,7 +604,6 @@ function PristmaticSnapdragon.getters:note()
 end
 
 map.nodes[71004862] = PristmaticSnapdragon()
-
 
 map.nodes[39305424] = Collectible({
     fgroup = 'marmaduke',

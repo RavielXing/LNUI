@@ -150,7 +150,7 @@ dragFrame:SetScript("OnDragStop", function(self)
     local y = math.floor(baseY + (cy - py) - (dragFromY or 0) + 0.5)
     SaveCurrentPosition(x, y)
     ApplySavedPosition()
-    LiteBuff_UpdateMissingDragFrame()   
+    LiteBuff_UpdateMissingDragFrame()
 end)
 
 local function GetButtonGlowLib()
@@ -207,7 +207,7 @@ local icons = {}
 local function UpdateDisplay(list)
     if #list == 0 then
         frame:Hide()
-        LiteBuff_UpdateMissingDragFrame()   
+        LiteBuff_UpdateMissingDragFrame()
         return
     end
 
@@ -402,7 +402,7 @@ end)
 
 function LiteBuff_UpdateMissingDragFrame()
     if IsLocked() or ShouldHide() or InCombatLockdown() then
-        dragFrame._dragging = nil   
+        dragFrame._dragging = nil
         dragFrame:Hide()
         return
     end

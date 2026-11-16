@@ -30,23 +30,44 @@ end
 
 -- 框架脚本（文件级函数，不现做闭包）
 -- 唯一的每帧回调：挂上就跑一次，进来先摘掉。跑的过程中有人再Refresh，会重新挂上，下一帧再跑。
+-- 三种活由重到轻：数据刷新包含重量，重量包含摆行，同一帧只跑最重的那一种。
 local function OnFrame(self)
     self:SetScript('OnUpdate', nil)
     if self.pendingData then
         self.pendingData = nil
+        self.pendingMeasure = nil
         self.pendingScroll = nil
         self:Update()
         self:Fire('OnRefresh')
         self:ReselectAfterRefresh()
+    elseif self.pendingMeasure then
+        self.pendingMeasure = nil
+        self.pendingScroll = nil
+        self:MeasureData()
+        self:LayoutRows()
     elseif self.pendingScroll then
         self.pendingScroll = nil
         self:LayoutRows()
     end
 end
 
+-- 尺寸变了只要重量：数据没变，不用排序、过滤。
+local function Remeasure(self)
+    self.pendingMeasure = true
+    self:SetScript('OnUpdate', OnFrame)
+end
+
+-- 玩家拖主窗时每帧都来：只挪几何（列表区宽度、列宽），可见行数和冻结条等松手再量。
 local function OnSizeChanged(self)
     self:UpdateContentSize()
-    self:Refresh()
+    if self.ApplyColumnWidths then
+        self:ApplyColumnWidths()
+    end
+    if UI:IsSizing() then
+        UI:DeferUntilSized(self, Remeasure)
+    else
+        self:Refresh()
+    end
 end
 
 local function OnShow(self)

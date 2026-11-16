@@ -1,16 +1,15 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil;
 
 local PlayerPowerTab;
 
 local ExpansionPlayerPowerSystem = {
 	[12] = {
-		{systemID = 48, treeID = 1186, name = RUNES_OF_POWER}, -- RUNES_OF_POWER_SYSTEM_ID
+		{systemID = 48, treeID = 1186, name = RUNES_OF_POWER},
 	},
 };
-
 
 local CreateSystemCard;
 do
@@ -68,7 +67,6 @@ do
 	end
 end
 
-
 local PlayerPowerTabMixin = {};
 do
 	function PlayerPowerTabMixin:OnShow()
@@ -80,8 +78,7 @@ do
 	end
 end
 
-
-do	--Event Handler
+do
 	local Frame = CreateFrame("Frame");
 
 	Frame.systemIDXName = {};
@@ -102,12 +99,10 @@ do	--Event Handler
 		end
 	end
 
-	---@diagnostic disable-next-line: duplicate-set-field
 	function LandingPageUtil.HasAnyPurchasableTrait()
 		return LandingPageUtil.GetPurchasableTraitSystem() ~= nil;
 	end
 
-	---@diagnostic disable-next-line: duplicate-set-field
 	function LandingPageUtil.HandleTraitTreeCurrencyChanged(treeID)
 		if (not treeID) or (treeID and Frame.watchedTreeID[treeID]) then
 			if not Frame.t then
@@ -125,7 +120,6 @@ do	--Event Handler
 		end
 	end
 
-
 	addon.CallbackRegistry:RegisterCallback("LandingPage.HasPurchasableTrait", function(hasPurchasableTrait)
 		if hasPurchasableTrait and (not InCombatLockdown()) then
 			if not PlumberExpansionLandingPage:IsShown() then
@@ -137,14 +131,13 @@ do	--Event Handler
 	end);
 end
 
-
 local function PlayerPowerTab_Init(tab)
 	API.Mixin(tab, PlayerPowerTabMixin);
 	PlayerPowerTab = tab;
 	tab:SetScript("OnShow", PlayerPowerTab.OnShow);
 	tab:SetScript("OnHide", PlayerPowerTab.OnHide);
 
-	local sytemInfo = ExpansionPlayerPowerSystem[12][1]; -- Just one Omnium Folio
+	local sytemInfo = ExpansionPlayerPowerSystem[12][1];
 	local Card1 = CreateSystemCard(sytemInfo.systemID, sytemInfo.name);
 	Card1:SetPoint("CENTER", tab, "CENTER", 0, 6);
 end

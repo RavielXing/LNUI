@@ -33,7 +33,7 @@ local function ShowMover(show)
         marksFrame:EnableMouse(true)
         marksFrame.moverText:Show()
         Cell.StylizeFrame(marksFrame, {0, 1, 0, 0.4}, {0, 0, 0, 0})
-        if not F.HasPermission(true) then 
+        if not F.HasPermission(true) then
             if strfind(CellDB["tools"]["marks"][3], "^target") then
                 marks:Show()
             elseif strfind(CellDB["tools"]["marks"][3], "^world") then
@@ -48,7 +48,7 @@ local function ShowMover(show)
         marksFrame:EnableMouse(false)
         marksFrame.moverText:Hide()
         Cell.StylizeFrame(marksFrame, {0, 0, 0, 0}, {0, 0, 0, 0})
-        if not F.HasPermission(true) then 
+        if not F.HasPermission(true) then
             if not (Cell.vars.groupType == "solo" and CellDB["tools"]["marks"][2]) then
                 marks:Hide()
             end
@@ -60,15 +60,15 @@ end
 Cell.RegisterCallback("ShowMover", "RaidMarks_ShowMover", ShowMover)
 
 local markColors = {
-    {1, 1, 0}, 
-    {1, 0.5, 0}, 
-    {0.5, 0, 1}, 
-    {0, 1, 0.2}, 
-    {0.5, 0.5, 0.5}, 
-    {0, 0.5, 1}, 
-    {1, 0, 0}, 
-    {1, 1, 1}, 
-    {1, 0.19, 0.19}, 
+    {1, 1, 0},
+    {1, 0.5, 0},
+    {0.5, 0, 1},
+    {0, 1, 0.2},
+    {0.5, 0.5, 0.5},
+    {0, 0.5, 1},
+    {1, 0, 0},
+    {1, 1, 1},
+    {1, 0.19, 0.19},
 }
 
 marks = Cell.CreateFrame("CellRaidMarksFrame_Marks", marksFrame, 196, 20, true)
@@ -77,12 +77,14 @@ marks:Hide()
 
 local markButtons = {}
 for i = 1, 9 do
+
     markButtons[i] = Cell.CreateButton(marks, "", "accent-hover", {20, 20}, false, false, nil, nil, "SecureActionButtonTemplate")
     markButtons[i].texture = markButtons[i]:CreateTexture(nil, "ARTWORK")
     P.Point(markButtons[i].texture, "TOPLEFT", markButtons[i], "TOPLEFT", 2, -2)
     P.Point(markButtons[i].texture, "BOTTOMRIGHT", markButtons[i], "BOTTOMRIGHT", -2, 2)
 
     if i == 9 then
+
         markButtons[i].texture:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
         markButtons[i]:RegisterForClicks("AnyDown", "AnyUp")
         markButtons[i]:SetAttribute("type", "raidtarget")
@@ -113,10 +115,11 @@ local worldMarkIndices = {5, 6, 3, 2, 7, 1, 4, 8}
 local worldMarkButtons = {}
 for i = 1, 9 do
     worldMarkButtons[i] = Cell.CreateButton(worldMarks, "", "accent-hover", {20, 20}, false, false, nil, nil, "SecureActionButtonTemplate")
-    worldMarkButtons[i]:RegisterForClicks("LeftButtonUp", "LeftButtonDown") 
+    worldMarkButtons[i]:RegisterForClicks("LeftButtonUp", "LeftButtonDown")
     worldMarkButtons[i].texture = worldMarkButtons[i]:CreateTexture(nil, "ARTWORK")
 
     if i == 9 then
+
         P.Point(worldMarkButtons[i].texture, "TOPLEFT", worldMarkButtons[i], "TOPLEFT", 2, -2)
         P.Point(worldMarkButtons[i].texture, "BOTTOMRIGHT", worldMarkButtons[i], "BOTTOMRIGHT", -2, 2)
         worldMarkButtons[i].texture:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
@@ -129,6 +132,8 @@ for i = 1, 9 do
         worldMarkButtons[i]:SetAttribute("type", "worldmarker")
         worldMarkButtons[i]:SetAttribute("marker", worldMarkIndices[i])
 
+        -- 12.1: IsRaidMarkerActive 回秘密布林，不能拿來 if；改用疊一層標記色邊框，
+        -- 交給 SetAlphaFromBoolean 決定亮不亮
         local n = P.Scale(1)
         local active = CreateFrame("Frame", nil, worldMarkButtons[i], "BackdropTemplate")
         active:SetAllPoints(worldMarkButtons[i])
@@ -136,6 +141,7 @@ for i = 1, 9 do
         active:SetBackdropBorderColor(markColors[i][1], markColors[i][2], markColors[i][3], 1)
         active:SetAlpha(0)
         worldMarkButtons[i].active = active
+
     end
 
     worldMarkButtons[i].bg:SetColorTexture(0.1, 0.1, 0.1, 0.7)
@@ -190,7 +196,7 @@ local function Rearrange(marksConfig)
             marks:Hide()
             P.ClearPoints(worldMarks)
             P.Point(worldMarks, "BOTTOMLEFT")
-        else 
+        else
             marksFrame:SetSize(width, P.Scale(60))
             P.ClearPoints(worldMarks)
             P.Point(worldMarks, "BOTTOMLEFT")
@@ -225,7 +231,7 @@ local function Rearrange(marksConfig)
             marks:Hide()
             P.ClearPoints(worldMarks)
             P.Point(worldMarks, "BOTTOMLEFT")
-        else 
+        else
             marksFrame:SetSize(P.Scale(40) + P.Scale(2), height + scaled20)
             P.ClearPoints(worldMarks)
             P.Point(worldMarks, "BOTTOMLEFT")
@@ -267,7 +273,7 @@ local function CheckPermission()
                     worldMarks:Hide()
                 end
 
-            else 
+            else
                 if marksFrame.moverText:IsShown() or Cell.vars.hasPartyMarkPermission then
                     marks:Show()
                     worldMarks:Show()
@@ -310,14 +316,15 @@ local function UpdateTools(which)
         end
     end
 
-    if not which then 
+    if not which then
         P.LoadPosition(marksFrame, CellDB["tools"]["marks"][4])
     end
 end
 Cell.RegisterCallback("UpdateTools", "RaidMarks_UpdateTools", UpdateTools)
 
 local function UpdatePixelPerfect()
-    P.Repoint(marks) 
+
+    P.Repoint(marks)
 
     for i = 1, 9 do
         markButtons[i]:UpdatePixelPerfect()

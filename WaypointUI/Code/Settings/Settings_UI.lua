@@ -6,7 +6,7 @@ local UIAnim = env.modules:Import("packages\\ui-anim")
 local UICCommon = env.modules:Import("packages\\uic-common")
 local Settings_Preload = env.modules:Import("@\\Settings\\Preload")
 
-do 
+do
     local name = Settings_Preload.FRAME_NAME
     local id = Settings_Preload.FRAME_NAME
 
@@ -61,7 +61,7 @@ do
     _G[name] = frame
 end
 
-do 
+do
     local name = Settings_Preload.FRAME_NAME
     local id = Settings_Preload.FRAME_NAME
 
@@ -76,7 +76,7 @@ do
     _G[Settings_Preload.FRAME_NAME].Prompt = frame
 end
 
-do 
+do
     local name = Settings_Preload.FRAME_NAME
     local id = Settings_Preload.FRAME_NAME
 

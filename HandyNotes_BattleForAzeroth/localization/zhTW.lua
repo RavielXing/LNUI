@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
 
-
 L['ancient_sarco_note'] = nil
 L['beshol_note'] = nil
 L['cottontail_matron_note'] = nil
@@ -44,7 +43,6 @@ L['options_icons_ember_relics_desc'] = nil
 L['options_icons_ember_relics'] = nil
 
 L['linda_deepwater_note'] = nil
-
 
 L['avenger_note'] = '當奧格索普‧奧布諾提斯是訪客時，殺死OOX-Fleetfoot/MG (區域滿地跑)來重生。'
 L['beastbot_note'] = '在帕斯卡K1N6型製作一個［野獸機器人動力包］來啟動。'
@@ -89,7 +87,6 @@ L['mechagon_snooter_note'] = nil
 L['battlepet_secondary_only_note'] = nil
 L['mechagon_explode_note'] = nil
 
-
 L['naz_intro_note'] = '完成入門任務鏈，解鎖Nazjatar上的rares，寶藏和世界任務。'
 
 L['alga_note'] = '注意: 被四個小怪遮掩！'
@@ -128,7 +125,7 @@ L['arcane_chest_02'] = '在建築內部的上層'
 L['arcane_chest_03'] = '在第二層。'
 L['arcane_chest_04'] = '在瀑布上方的水中。'
 L['arcane_chest_05'] = '在廢墟中。'
-L['arcane_chest_06'] = '' 
+L['arcane_chest_06'] = ''
 L['arcane_chest_07'] = '在洞穴的後面。入口位於贊季爾沙灘東邊。'
 L['arcane_chest_08'] = '藏在一些海星下面。'
 L['arcane_chest_09'] = '在珍珠殼爬行者(暫譯)後面的一個洞穴裡。'
@@ -209,7 +206,6 @@ L['options_icons_misc_nazj_desc'] = '顯示莫洛哥的洞穴以及瑪爾迪瓦�
 L['options_icons_fabious'] = '{npc:65090}'
 L['options_icons_fabious_desc'] = nil
 
-
 L['captain_mukala_note'] = nil
 L['enraged_water_note'] = nil
 L['lucille_note'] = nil
@@ -241,7 +237,6 @@ L['hoppin_sad_53426'] = nil
 
 L['options_icons_hoppin_sad'] = nil
 L['options_icons_hoppin_sad_desc'] = nil
-
 
 L['in_basement'] = nil
 L['jakala_note'] = nil
@@ -286,7 +281,6 @@ L['options_icons_tidesage_legends_desc'] = nil
 
 L['long_forgotten_rum_note'] = nil
 
-
 L['honey_slitherer_note'] = nil
 L['tempestria_note'] = nil
 L['twin_hearted_note'] = nil
@@ -319,7 +313,6 @@ L['options_icons_shanty_raid_desc'] = nil
 L['upright_citizens_node'] = nil
 L['options_icons_upright_citizens'] = nil
 L['options_icons_upright_citizens_desc'] = nil
-
 
 L['uldum_intro_note'] = '完成前置引導任務鏈，以解鎖奧丹姆中的稀有物品，寶藏和攻擊任務。'
 
@@ -383,7 +376,6 @@ L['raiding_fleet'] = '使用任務物品燃燒所有船隻。'
 L['slave_camp'] = '打開附近的所有籠子。'
 L['unsealed_tomb'] = '保護黑魯免遭怪物的襲擊。'
 
-
 L['vale_intro_note'] = '完成前置引導任務鏈，以解鎖恆春谷中的稀有物品，寶藏和攻擊任務。'
 
 L['big_blossom_mine'] = '在繁花礦坑內，入口在東北。'
@@ -429,7 +421,6 @@ L['vault_of_souls'] = '打開金庫，摧毀所有雕像。'
 L['void_conduit'] = '點擊虛空導管並擠壓觀察的眼睛。'
 L['war_banner'] = '燃燒戰旗並殺死小怪，直到指揮官出現。'
 L['weighted_artifact'] = '拿起古怪的重花瓶，穿越迷宮回到基座放置，中途如果被雕像打中花瓶會掉落。'
-
 
 L['colored_potion'] = '彩色藥水'
 L['colored_potion_note'] = [[
@@ -504,7 +495,6 @@ L['options_icons_visions_mail_desc'] = '顯示郵件咀嚼者坐騎的郵箱位�
 L['options_icons_visions_misc'] = '其他'
 L['options_icons_visions_misc_desc'] = '在驚懼幻象中顯示稀有、玩具、藥水和增強的位置。'
 
-
 L['bloodwing_bonepicker_note'] = nil
 L['nezara_note'] = nil
 L['vathikur_note'] = nil
@@ -538,7 +528,6 @@ L['options_icons_scavenger_of_the_sands_desc'] = nil
 
 L['elusive_alpaca'] = '餵羊駝濱海綜合綠色蔬菜以學習坐騎。 在一個位置出現10分鐘，然後很久才重生。'
 
-
 L['boulderfist_outpost'] = nil
 L['burning_goliath_note'] = nil
 L['cresting_goliath_note'] = nil
@@ -546,7 +535,6 @@ L['rumbling_goliath_note'] = nil
 L['thundering_goliath_note'] = nil
 L['echo_of_myzrael_note'] = nil
 L['frightened_kodo_note'] = nil
-
 
 L['murderbeak_note'] = nil
 L['vukuba_note'] = nil
@@ -585,7 +573,6 @@ L['azuresail_note'] = nil
 L['thunderfoot_note'] = nil
 L['options_icons_life_finds_a_way'] = nil
 L['options_icons_life_finds_a_way_desc'] = nil
-
 
 L['goramor_note'] = nil
 L['makafon_note'] = nil

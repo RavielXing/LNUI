@@ -1,8 +1,6 @@
--- mn 12.0.0 build 65727, from https://wago.tools/db2/SpellEffect?build=12.0.0.65727 with Effect = 6 (APPLY_AURA) and EffectAura = 78 (MOUNTED), converted to "Lua - Dictionary Table" by spellID with EffectMiscValue_0 as mountID with https://thdoan.github.io/mr-data-converter/
 
--- define table
 local TABLE_NAME = "LFF_SPELLID_TO_MOUNTID_LOOKUP";
-local TABLE_MINOR = 6; -- bump on changes (in all LFF_SPELLID_TO_MOUNTID_LOOKUP files)
+local TABLE_MINOR = 6;
 
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
@@ -10,7 +8,6 @@ if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then
 	return;
 end
 
--- create table
 LFF_SPELLID_TO_MOUNTID_LOOKUP = {};
 
 LibFroznFunctions:ChainTables(LFF_SPELLID_TO_MOUNTID_LOOKUP, {

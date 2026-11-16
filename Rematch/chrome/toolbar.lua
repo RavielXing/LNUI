@@ -50,15 +50,15 @@ function rematch.toolbar:Configure()
             local button = rematch.toolbar[layout[i]]
             button:SetPoint("RIGHT",xoff,0)
             button:Show()
-            button.Border:SetShown(i~=to or mode~=0) 
+            button.Border:SetShown(i~=to or mode~=0)
             xoff = xoff - C.TOOLBAR_BUTTON_SIZE
             leftMostButton = button
         end
     end
 
-    self.TotalsButton:SetShown(mode~=0) 
-    self.TotalsButton.Border:SetShown(mode>1) 
-    self.TotalsButton:SetPoint("LEFT",rematch.journal:IsActive() and 56 or 3,0) 
+    self.TotalsButton:SetShown(mode~=0)
+    self.TotalsButton.Border:SetShown(mode>1)
+    self.TotalsButton:SetPoint("LEFT",rematch.journal:IsActive() and 56 or 3,0)
 
     self.AchievementTotal:SetShown(mode>1)
     self.AchievementTotal:SetPoint("LEFT",self.TotalsButton,"RIGHT",2,0)
@@ -118,7 +118,7 @@ function rematch.toolbar:OnShow()
     rematch.events:Register(self,"BAG_UPDATE_DELAYED",self.BAG_UPDATE_DELAYED)
     rematch.events:Register(self,"PET_BATTLE_QUEUE_STATUS",self.PET_BATTLE_QUEUE_STATUS)
     rematch.events:Register(self,"REMATCH_LOADOUTS_CHANGED",self.REMATCH_LOADOUTS_CHANGED)
-    rematch.events:Unregister(self,"REMATCH_TEAM_LOADED") 
+    rematch.events:Unregister(self,"REMATCH_TEAM_LOADED")
     rematch.toolbar:SPELL_UPDATE_COOLDOWN()
 end
 
@@ -137,7 +137,6 @@ function rematch.toolbar:CacheSafariHat()
         rematch.timer:Start(0.1,rematch.toolbar.CacheSafariHat)
     end
 end
-
 
 function rematch.toolbar:SPELL_UPDATE_COOLDOWN()
     self:SetCooldown(self.HealButton.Cooldown,"spell",C.REVIVE_SPELL_ID)
@@ -177,7 +176,7 @@ end
 
 function rematch.toolbar:PET_BATTLE_QUEUE_STATUS()
     self.FindBattleButton.needsUpdate = true
-    rematch.frame:Update() 
+    rematch.frame:Update()
     self:Update(true)
 end
 
@@ -195,8 +194,8 @@ end
 function rematch.toolbar:PickBestStone(stoneList,defaultStone)
     local petID = C_PetJournal.GetSummonedPetGUID()
     local petInfo = rematch.petInfo:Fetch(petID)
-    local numTypes = C_PetJournal.GetNumPetTypes() 
-    if petInfo.isValid then 
+    local numTypes = C_PetJournal.GetNumPetTypes()
+    if petInfo.isValid then
         local itemID = stoneList[petInfo.petType]
         if itemID and C_Item.GetItemCount(itemID)>0 then
             return itemID
@@ -223,7 +222,6 @@ function rematch.toolbar:SetCooldown(cooldown,cooldownType,id)
     end
 end
 
-
 function rematch.toolbar.AchievementTotal:OnClick()
     ToggleAchievementFrame()
     if AchievementFrame:IsVisible() then
@@ -244,7 +242,6 @@ function rematch.toolbar.AchievementTotal:OnClick()
         end
     end
 end
-
 
 function rematch.toolbar.TotalsButton:OnEnter()
     self.Highlight:Show()
@@ -274,5 +271,4 @@ end
 function rematch.toolbar.TotalsButton:OnClick()
     rematch.dialog:ToggleDialog(settings.MinimizePetSummary and "PetSummaryMinimized" or "PetSummary")
 end
-
 

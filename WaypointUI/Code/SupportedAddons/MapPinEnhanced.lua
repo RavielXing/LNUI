@@ -21,7 +21,6 @@ function SupportedAddons_MapPinEnhanced.GetReferences()
     MPE_DATABASE = MapPinEnhancedDB
 end
 
-
 local function OnAddonLoad()
     local f = CreateFrame("Frame")
     f:RegisterEvent("SUPER_TRACKING_CHANGED")

@@ -27,7 +27,7 @@ U1RegisterAddon("LNui", {
 
 	{
 		type = "text",
-        text = "|cffFF2D2D启用/关闭相关功能后，需【重载界面】|r",       
+        text = "|cffFF2D2D启用/关闭相关功能后，需【重载界面】|r",
 	},
 
     {
@@ -118,7 +118,7 @@ U1RegisterAddon("LNui", {
             var = "3dportrait",
             default = true,
             text = LOCALE_zhCN and "3D头像显示" or "3D頭像顯示",
-            tip = LOCALE_zhCN and "说明`将玩家、目标、小队框架的2D平面头像替换为实时3D模型，单位不可见时自动回退2D头像。" or "說明`將玩家、目標、小隊框架的2D平面頭像替換為實時3D模型，單位不可見時自動回退2D頭像。",
+            tip = LOCALE_zhCN and "说明`将玩家、目标、小队、宠物框架的2D平面头像替换为实时3D模型，单位不可见时自动回退2D头像。" or "說明`將玩家、目標、小隊、寵物框架的2D平面頭像替換為實時3D模型，單位不可見時自動回退2D頭像。",
         },
         {
             var = "hidePlayerHitNumber",
@@ -215,7 +215,6 @@ U1RegisterAddon("LNui", {
         end,
         tip = LOCALE_zhCN and "说明`跳过所有过场动画。" or "說明`跳過所有過場動畫。",
     },
-
 
     {
         var = "shuangjikongge",
@@ -350,12 +349,12 @@ U1RegisterAddon("LNui", {
 
     {
         var = "OpenBags",
-        text = LOCALE_zhCN and "开启银行时打开全部背包" or "开启银行时打开全部背包",
+        text = LOCALE_zhCN and "开启银行/邮箱时打开全部背包" or "開啟銀行/郵箱時打開全部背包",
         default = true,
         callback = function(cfg, v, loading)
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
-        tip = LOCALE_zhCN and "开启银行时打开全部背包" or "开启银行时打开全部背包",
+        tip = LOCALE_zhCN and "说明`开启后，打开银行或邮箱时自动展开全部背包。" or "說明`開啟後，打開銀行或郵箱時自動展開全部背包。",
     },
 
     {

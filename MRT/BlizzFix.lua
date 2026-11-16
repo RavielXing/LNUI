@@ -9,7 +9,7 @@ if ExRT.isClassic then
 	end
 end
 
-if C_Spell and C_Spell.GetSpellInfo then	
+if C_Spell and C_Spell.GetSpellInfo then
 	ExRT.F.GetSpellInfo = function(spellID)
 		if not spellID then
 			return nil;

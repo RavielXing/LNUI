@@ -15,10 +15,8 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
-
 local map = Map({id = 198, settings = true})
-local mf = Map({id = 338, settings = true}) 
-
+local mf = Map({id = 338, settings = true})
 
 ns.groups.UNBEATABLE_PTERODACTYL = Group('unbeatable_pterodactyl', 132200, {
     defaults = ns.GROUP_HIDDEN,
@@ -117,7 +115,6 @@ ns.groups.DEATH_FROM_ABOVE = Group('death_from_above', 512904, {
     label = '{achievement:5874}'
 })
 
-
 local HyjalPhase = Class('HyjalPhase', ns.requirement.Requirement)
 
 function HyjalPhase:Initialize(phase) self.phase = phase end
@@ -137,13 +134,13 @@ end
 
 function HyjalPhase:IsMet()
     local qc = C_QuestLog.IsQuestFlaggedCompleted
-    if self.phase == 0 and qc(25372) then return true end 
-    if self.phase == 1 and qc(29389) then return true end 
-    if self.phase == 2 and qc(29198) then return true end 
-    if self.phase == 3 and qc(29201) then return true end 
-    if self.phase == 41 and qc(29182) then return true end 
-    if self.phase == 42 and qc(29215) then return true end 
-    if self.phase == 5 and qc(29182) and qc(29215) then return true end 
+    if self.phase == 0 and qc(25372) then return true end
+    if self.phase == 1 and qc(29389) then return true end
+    if self.phase == 2 and qc(29198) then return true end
+    if self.phase == 3 and qc(29201) then return true end
+    if self.phase == 41 and qc(29182) then return true end
+    if self.phase == 42 and qc(29215) then return true end
+    if self.phase == 5 and qc(29182) and qc(29215) then return true end
     return false
 end
 
@@ -151,23 +148,23 @@ map.nodes[19563787] = ns.node.Intro({
     note = L['hyjal_phase1_note'],
     quest = 29389,
     requires = HyjalPhase(0)
-}) 
+})
 
 map.nodes[27116281] = NPC({
-    id = 52135, 
+    id = 52135,
     note = L['hyjal_phase2_note'],
     icon = 513195,
     quest = 29198,
     requires = HyjalPhase(1)
-}) 
+})
 
 map.nodes[27116282] = NPC({
-    id = 52135, 
+    id = 52135,
     note = L['hyjal_phase3_note'],
     icon = 513195,
     quest = 29201,
     requires = HyjalPhase(2)
-}) 
+})
 
 mf.nodes[47039139] = NPC({
     id = 52135,
@@ -176,7 +173,7 @@ mf.nodes[47039139] = NPC({
     quest = {29182, 29215},
     requires = HyjalPhase(3),
     rewards = {Achievement({id = 5870, criteria = 17878})}
-}) 
+})
 
 mf.nodes[10001400] = ns.node.Node({
     label = L['hyjal_phase5'],
@@ -184,8 +181,7 @@ mf.nodes[10001400] = ns.node.Node({
     icon = 513195,
     quest = {29182, 29215},
     requires = {HyjalPhase(41), HyjalPhase(42)}
-}) 
-
+})
 
 map.nodes[50453327] = Rare({
     id = 50053,
@@ -197,7 +193,7 @@ map.nodes[50453327] = Rare({
             42583190, 41222983, 39912578, 38982323, 36162274, 34102488
         })
     }
-}) 
+})
 
 map.nodes[37107233] = Rare({
     id = 50056,
@@ -216,7 +212,7 @@ map.nodes[37107233] = Rare({
             40278044, 38927892, 38077817
         })
     }
-}) 
+})
 
 map.nodes[47795645] = Rare({
     id = 50057,
@@ -227,8 +223,7 @@ map.nodes[47795645] = Rare({
             50675482, 48075604, 47795645, 45805957, 43296079
         })
     }
-}) 
-
+})
 
 local FiresideChat = Class('FiresideChat', Collectible,
     {icon = 236450, group = ns.groups.FIRESIDE_CHAT})
@@ -237,13 +232,13 @@ map.nodes[27176257] = FiresideChat({
     id = 52669,
     requires = HyjalPhase(1),
     rewards = {Achievement({id = 5870, criteria = 17879})}
-}) 
+})
 
 map.nodes[27536251] = FiresideChat({
     id = 52986,
     requires = HyjalPhase(1),
     rewards = {Achievement({id = 5870, criteria = 17882})}
-}) 
+})
 
 mf.nodes[47458356] = FiresideChat({
     id = 52134,
@@ -255,32 +250,31 @@ mf.nodes[47458356] = FiresideChat({
             47458356, 47318695
         })
     }
-}) 
+})
 
-mf.nodes[10001000] = FiresideChat({ 
+mf.nodes[10001000] = FiresideChat({
     id = 52444,
     requires = HyjalPhase(41),
     rewards = {Achievement({id = 5870, criteria = 17883})}
-}) 
+})
 
-mf.nodes[11501000] = FiresideChat({ 
+mf.nodes[11501000] = FiresideChat({
     id = 53259,
     requires = HyjalPhase(41),
     rewards = {Achievement({id = 5870, criteria = 17884})}
-}) 
+})
 
-mf.nodes[13001000] = FiresideChat({ 
+mf.nodes[13001000] = FiresideChat({
     id = 52921,
     requires = HyjalPhase(41),
     rewards = {Achievement({id = 5870, criteria = 17886})}
-}) 
+})
 
 mf.nodes[45598583] = FiresideChat({
     id = 52921,
     requires = HyjalPhase(3),
     rewards = {Achievement({id = 5870, criteria = 17889})}
-}) 
-
+})
 
 local Ambassador = Class('Ambassador', Collectible, {
     icon = 236191,
@@ -291,47 +285,46 @@ map.nodes[13294490] = Ambassador({
     id = 52749,
     quest = 29162,
     requires = {
-        HyjalPhase(2), ns.requirement.Quest(29161, nil, true) 
+        HyjalPhase(2), ns.requirement.Quest(29161, nil, true)
     },
     rewards = {Achievement({id = 5869, criteria = 17829})}
-}) 
+})
 
 map.nodes[13184472] = Ambassador({
     id = 52649,
     quest = 29148,
     requires = {
-        HyjalPhase(2), ns.requirement.Quest(29147, nil, true) 
+        HyjalPhase(2), ns.requirement.Quest(29147, nil, true)
     },
     rewards = {Achievement({id = 5869, criteria = 17831})}
-}) 
+})
 
 map.nodes[41945604] = Ambassador({
     id = 52766,
     quest = 29165,
     requires = {
-        HyjalPhase(2), ns.requirement.Quest(29164, nil, true) 
+        HyjalPhase(2), ns.requirement.Quest(29164, nil, true)
     },
     rewards = {Achievement({id = 5869, criteria = 17832})}
-}) 
+})
 
 map.nodes[41795575] = Ambassador({
     id = 52399,
     quest = 19126,
     requires = {
-        HyjalPhase(2), ns.requirement.Quest(29125, nil, true) 
+        HyjalPhase(2), ns.requirement.Quest(29125, nil, true)
     },
     rewards = {Achievement({id = 5869, criteria = 17833})}
-}) 
+})
 
 map.nodes[24785525] = Ambassador({
     id = 52383,
     quest = 29122,
     requires = {
-        HyjalPhase(2), ns.requirement.Quest(29101, nil, true) 
+        HyjalPhase(2), ns.requirement.Quest(29101, nil, true)
     },
     rewards = {Achievement({id = 5869, criteria = 17834})}
-}) 
-
+})
 
 local FieryLord = Class('FieryLord', Collectible, {
     note = L['fiery_lords_note'],
@@ -344,12 +337,12 @@ map.nodes[35509781] = FieryLord({
     id = 53264,
     rewards = {Achievement({id = 5861, criteria = 17799})},
     pois = {Path({35509781, 31979504})}
-}) 
+})
 
 map.nodes[30528090] = FieryLord({
     id = 53265,
     rewards = {Achievement({id = 5861, criteria = 17800})}
-}) 
+})
 
 map.nodes[34649194] = FieryLord({
     id = 53267,
@@ -361,13 +354,12 @@ map.nodes[34649194] = FieryLord({
             32268927, 34649194, 36179395, 36599663, 36959928, 36269911
         })
     }
-}) 
+})
 
 map.nodes[30858706] = FieryLord({
     id = 53271,
     rewards = {Achievement({id = 5861, criteria = 17802})}
-}) 
-
+})
 
 local CritterRevenge = Class('CritterRevenge', Collectible, {
     icon = 132328,
@@ -379,12 +371,12 @@ map.nodes[40835715] = CritterRevenge({
     id = 52195,
     note = L['angry_little_squirrel_note'],
     rewards = {Achievement({id = 5868, criteria = 17824})}
-}) 
+})
 
 map.nodes[13184473] = CritterRevenge({
     id = 52649,
     rewards = {Achievement({id = 5868, criteria = 17826})}
-}) 
+})
 
 Achievement({id = 5868, criteria = 17826})
 
@@ -392,14 +384,13 @@ map.nodes[14303313] = CritterRevenge({
     id = 52688,
     note = L['hyjal_bear_cub_note'],
     rewards = {Achievement({id = 5868, criteria = 17825})}
-}) 
+})
 
 map.nodes[23285899] = CritterRevenge({
     id = 52688,
     note = L['child_of_tortolla_note'],
     rewards = {Achievement({id = 5868, criteria = 17827})}
-}) 
-
+})
 
 local dfa = Class('death_from_above', Collectible, {
     icon = 512904,
@@ -410,33 +401,32 @@ local dfa = Class('death_from_above', Collectible, {
 mf.nodes[10001200] = dfa({
     id = 54252,
     rewards = {Achievement({id = 5874, criteria = 17857})}
-}) 
+})
 
 mf.nodes[11501200] = dfa({
     id = 54254,
     rewards = {Achievement({id = 5874, criteria = 17859})}
-}) 
+})
 
 mf.nodes[13001200] = dfa({
     id = 54256,
     rewards = {Achievement({id = 5874, criteria = 17861})}
-}) 
+})
 
 mf.nodes[14501200] = dfa({
     id = 54253,
     rewards = {Achievement({id = 5874, criteria = 17858})}
-}) 
+})
 
 mf.nodes[16001200] = dfa({
     id = 54255,
     rewards = {Achievement({id = 5874, criteria = 17860})}
-}) 
+})
 
 mf.nodes[17501200] = dfa({
     id = 54257,
     rewards = {Achievement({id = 5874, criteria = 17862})}
-}) 
-
+})
 
 local MoltenFlowMaster = Class('MoltenFlowMaster', NPC, {
     icon = 135822,
@@ -449,19 +439,18 @@ mf.nodes[46005000] = MoltenFlowMaster({
     id = 53085,
     note = L['flamewaker_sentinel_note'],
     rewards = {Achievement({id = 5871, criteria = 17836})}
-}) 
+})
 
 mf.nodes[48005000] = MoltenFlowMaster({
     id = 53093,
     note = L['flamewaker_shaman_note'],
     rewards = {Achievement({id = 5871, criteria = 17835})}
-}) 
+})
 
 mf.nodes[50005000] = MoltenFlowMaster({
     id = 53143,
     rewards = {Achievement({id = 5871, criteria = 17837})}
-}) 
-
+})
 
 map.nodes[27495634] = ns.node.Node({
     label = L['portal_molten_front'],
@@ -481,7 +470,7 @@ map.nodes[27495634] = ns.node.Node({
         if not InCombatLockdown() then C_Map.OpenWorldMap(mf.id) end
     end,
     clabel = L['change_map']
-}) 
+})
 
 mf.nodes[54308550] = ns.node.Node({
     label = L['portal_mount_hyjal'],
@@ -499,12 +488,12 @@ map.nodes[37225618] = Collectible({
     icon = 132200,
     group = ns.groups.UNBEATABLE_PTERODACTYL,
     requires = {
-        HyjalPhase(1), 
+        HyjalPhase(1),
         ns.requirement.Quest(25560)
     },
     rewards = {Achievement({id = 5860, criteria = {id = 17798, qty = true}})},
     pois = {POI({39185826, icon = 'portal_bl'})}
-}) 
+})
 
 map.nodes[12003900] = Collectible({
     id = 40578,
@@ -515,7 +504,7 @@ map.nodes[12003900] = Collectible({
     requires = {HyjalPhase(3)},
     rewards = {Achievement({id = 5862})},
     pois = {Path({ns.poi.Circle({origin = 12003900, radius = 5})})}
-}) 
+})
 
 map.nodes[27336160] = Collectible({
     id = 53073,
@@ -528,7 +517,7 @@ map.nodes[27336160] = Collectible({
         Achievement({id = 5865, criteria = {17806, 17807, 17808, 17809, 17810}})
     },
     pois = {Path({26746181, 27336160, 27816159})}
-}) 
+})
 
 mf.nodes[66035682] = Collectible({
     label = '{achievement:5872}',
@@ -538,7 +527,7 @@ mf.nodes[66035682] = Collectible({
     requires = {HyjalPhase(3)},
     rewards = {Achievement({id = 5872})},
     pois = {Path({ns.poi.Circle({origin = 66035600, radius = 2.25})})}
-}) 
+})
 
 mf.nodes[50381958] = Collectible({
     label = '{achievement:5873}',
@@ -549,7 +538,7 @@ mf.nodes[50381958] = Collectible({
     rewards = {
         Achievement({id = 5873, criteria = {17840, 17841, 17842, 17843, 17844}})
     }
-}) 
+})
 
 mf.nodes[44004900] = Collectible({
     id = 52552,
@@ -558,7 +547,7 @@ mf.nodes[44004900] = Collectible({
     group = ns.groups.FLAWLESS_VICTORY,
     requires = {HyjalPhase(3)},
     rewards = {Achievement({id = 5867})}
-}) 
+})
 
 map.nodes[31007700] = Collectible({
     label = '{achievement:5864}',
@@ -567,8 +556,7 @@ map.nodes[31007700] = Collectible({
     group = ns.groups.GANG_WAR,
     requires = {HyjalPhase(3)},
     rewards = {Achievement({id = 5864})}
-}) 
-
+})
 
 map.nodes[72805900] = Safari.AshLizard({
     pois = {
@@ -596,7 +584,7 @@ map.nodes[72805900] = Safari.AshLizard({
             89805620, 91004820
         })
     }
-}) 
+})
 
 map.nodes[78204900] = Safari.CarrionRat({
     pois = {
@@ -607,7 +595,7 @@ map.nodes[78204900] = Safari.CarrionRat({
             78804900, 80204940, 80604920
         })
     }
-}) 
+})
 
 map.nodes[30603900] = Safari.DeathsHeadCockroach({
     pois = {
@@ -623,7 +611,7 @@ map.nodes[30603900] = Safari.DeathsHeadCockroach({
             60207720, 60608040
         })
     }
-}) 
+})
 
 map.nodes[58201660] = Safari.ElfinRabbit({
     pois = {
@@ -641,7 +629,7 @@ map.nodes[58201660] = Safari.ElfinRabbit({
             66202540, 66202560, 66402220, 66602820, 68002180, 68202300, 68202420
         })
     }
-}) 
+})
 
 map.nodes[48407340] = Safari.FireBeetle({
     pois = {
@@ -668,7 +656,7 @@ map.nodes[48407340] = Safari.FireBeetle({
             80404940, 80604940, 81606520, 83806320, 84605800, 88205020, 89405040
         })
     }
-}) 
+})
 
 map.nodes[54005280] = Safari.FireProofRoach({
     pois = {
@@ -709,7 +697,7 @@ map.nodes[54005280] = Safari.FireProofRoach({
             88605860, 89004940, 89205580, 89605620, 91005140
         })
     }
-}) 
+})
 
 map.nodes[63402760] = Safari.NordrassilWisp({
     pois = {
@@ -724,7 +712,7 @@ map.nodes[63402760] = Safari.NordrassilWisp({
             63802420, 63802760, 64202620, 64802440, 64802460
         })
     }
-}) 
+})
 
 map.nodes[40802980] = Safari.SilkyMoth({
     pois = {
@@ -738,7 +726,7 @@ map.nodes[40802980] = Safari.SilkyMoth({
             64002280, 65202340
         })
     }
-}) 
+})
 
 map.nodes[56808480] = Safari.TwilightBeetle({
     pois = {
@@ -750,4 +738,4 @@ map.nodes[56808480] = Safari.TwilightBeetle({
             57607020, 58608360, 58807980, 59608280, 59807080, 60008020, 60808020
         })
     }
-}) 
+})

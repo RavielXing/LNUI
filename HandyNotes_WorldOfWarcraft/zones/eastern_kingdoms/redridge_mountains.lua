@@ -9,41 +9,38 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 49, settings = true})
-
 
 map.nodes[68603580] = Rare({
     id = 947,
     rewards = {
-        Transmog({item = 4447, type = L['cloak']}), 
-        Transmog({item = 4446, type = L['dagger']}) 
+        Transmog({item = 4447, type = L['cloak']}),
+        Transmog({item = 4446, type = L['dagger']})
     }
-}) 
+})
 
 map.nodes[63406590] = Rare({
     id = 52146,
-    rewards = {Transmog({item = 3229, type = L['cloth']})} 
-}) 
+    rewards = {Transmog({item = 3229, type = L['cloth']})}
+})
 
 map.nodes[38003420] = Rare({
     id = 616,
-    rewards = {Transmog({item = 3229, type = L['cloth']})} 
-}) 
+    rewards = {Transmog({item = 3229, type = L['cloth']})}
+})
 
 map.nodes[25006940] = Rare({
     id = 147222,
-    rewards = {Pet({item = 165722, id = 2525})} 
-}) 
+    rewards = {Pet({item = 165722, id = 2525})}
+})
 
 map.nodes[34201200] = Rare({
     id = 584,
     rewards = {
-        Transmog({item = 3231, type = L['mail']}), 
-        Transmog({item = 2058, type = L['2h_mace']}) 
+        Transmog({item = 3231, type = L['mail']}),
+        Transmog({item = 2058, type = L['2h_mace']})
     }
-}) 
-
+})
 
 map.nodes[22204260] = Safari.Chicken({
     pois = {
@@ -51,7 +48,7 @@ map.nodes[22204260] = Safari.Chicken({
             20404300, 21004240, 21004300, 22204260, 22404240, 22604240, 22604280
         })
     }
-}) 
+})
 
 map.nodes[27003240] = Safari.FledglingBuzzard({
     pois = {
@@ -65,7 +62,7 @@ map.nodes[27003240] = Safari.FledglingBuzzard({
             36202860, 36403240, 36403260, 36603220, 36603260
         })
     }
-}) 
+})
 
 map.nodes[38606480] = Safari.MountainCottontail({
     pois = {
@@ -98,7 +95,7 @@ map.nodes[38606480] = Safari.MountainCottontail({
             73804280, 74404220, 76804960, 76805620, 78405740
         })
     }
-}) 
+})
 
 map.nodes[30206220] = Safari.RedridgeRat({
     pois = {
@@ -113,8 +110,8 @@ map.nodes[30206220] = Safari.RedridgeRat({
             68004300, 68004380, 68203500, 70203840, 70403740, 70603740, 73805220
         })
     }
-}) 
+})
 
 map.nodes[47403620] = Safari.Roach({
     pois = {POI({15805540, 26802720, 47403620, 47603860, 60403620, 68004340})}
-}) 
+})

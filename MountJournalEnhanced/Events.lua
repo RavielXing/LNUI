@@ -70,7 +70,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
     end)
 
     ADDON.Events:RegisterFrameEventAndCallback("UNIT_SPELLCAST_START", function(_, unit, _, spellId)
-        if InCombatLockdown() 
+        if InCombatLockdown()
             or (unit ~= "player" and unit ~= "target")
         then
             return
@@ -121,7 +121,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
 
     ADDON.Events:RegisterFrameEventAndCallback("NEW_MOUNT_ADDED", function(_, ...)
         local param1, param2, param3 = ...
-        C_Timer.After(1, function() 
+        C_Timer.After(1, function()
             ADDON:FilterMounts()
             ADDON.Events:TriggerEvent("OnNewMount", param1, param2, param3)
         end)

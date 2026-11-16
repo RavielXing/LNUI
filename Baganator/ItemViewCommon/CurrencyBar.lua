@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 BaganatorCurrencyWidgetMixin = {}
 
@@ -56,16 +56,17 @@ function BaganatorCurrencyWidgetMixin:OnLoad()
       addonTable.ShowGoldSummaryRealm(self.Money, "ANCHOR_TOP")
     end
   end
-  self.Money:SetScript("OnEnter", function()
+  self.MoneyButton:SetScript("OnEnter", function()
     UpdateMoneyDisplay()
     frame:RegisterEvent("MODIFIER_STATE_CHANGED")
     frame:SetScript("OnEvent", UpdateMoneyDisplay)
   end)
 
-  self.Money:SetScript("OnLeave", function()
+  self.MoneyButton:SetScript("OnLeave", function()
     frame:UnregisterEvent("MODIFIER_STATE_CHANGED")
     GameTooltip:Hide()
   end)
+  self.MoneyButton:SetAllPoints(self.Money)
 end
 
 function BaganatorCurrencyWidgetMixin:OnShow()
@@ -116,7 +117,7 @@ local function ShowCurrencies(self, character)
       fontString:SetText(currencyText)
 
       if GameTooltip.SetCurrencyByID then
-        -- Show retail currency tooltip
+
         fontString.button:SetScript("OnEnter", function()
           GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
           GameTooltip:SetCurrencyByID(details.currencyID)
@@ -128,8 +129,7 @@ local function ShowCurrencies(self, character)
           end
         end)
       else
-        -- SetCurrencyByID doesn't exist on classic, but we want to show the
-        -- other characters info via the tooltip anyway
+
         fontString.button:SetScript("OnEnter", function()
           GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
           Syndicator.Tooltips.AddCurrencyLines(GameTooltip, details.currencyID)
@@ -215,4 +215,17 @@ function BaganatorCurrencyWidgetMixin:UpdateCurrencies(character)
   if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
     addonTable.Utilities.DebugOutput("currency update", debugprofilestop() - start)
   end
+end
+
+function BaganatorCurrencyWidgetMixin:AddGamepadLeft(button)
+  local lastButton
+  for _, text in ipairs(self.activeCurrencyTexts) do
+    addonTable.Gamepad.LinkButtons(text.button, "Left", lastButton or button)
+    lastButton = text.button
+  end
+  addonTable.Gamepad.LinkButtons(self.MoneyButton, "Left", lastButton or button)
+end
+
+function BaganatorCurrencyWidgetMixin:AddGamepadUp(button)
+  addonTable.Gamepad.LinkButtons(self.MoneyButton, "Up", button)
 end

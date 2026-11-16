@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -6,7 +6,6 @@ local function GetColor(rgb, a)
   return {r = color.r, g = color.g, b = color.b, a = a}
 end
 
---- Generates default CDM layout for current spec
 function addonTable.Core.GenerateDefaultCDMLayout()
   if not C_CooldownViewer then
     return {

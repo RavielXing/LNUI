@@ -3,7 +3,6 @@ local AF = select(2, ...)
 local insert = table.insert
 local CreateObjectPool = CreateObjectPool
 
-
 local AF_ObjectPoolMixin = {}
 function AF_ObjectPoolMixin:GetAllActives()
     local actives = {}

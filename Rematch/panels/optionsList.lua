@@ -2,7 +2,6 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 
-
 rematch.optionsList = {
 	{type="header", group=1, text=L["Interaction Options"]},
 	{type="dropdown", group=1, text=L["On Target"], var="InteractOnTarget", func="InteractOnTarget", tooltip=L["Choose the action to take when you target an NPC with a saved team that's not already loaded."],

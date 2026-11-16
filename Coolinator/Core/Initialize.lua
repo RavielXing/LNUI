@@ -106,7 +106,7 @@ frame:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
 frame:RegisterEvent("TRAIT_CONFIG_UPDATED")
 frame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
 frame:RegisterEvent("LOADING_SCREEN_ENABLED")
-frame:RegisterEvent("PVP_MATCH_STATE_CHANGED") 
+frame:RegisterEvent("PVP_MATCH_STATE_CHANGED")
 frame:RegisterUnitEvent("UNIT_PET", "player")
 if C_EventUtils.IsEventValid("ACTIVE_TALENT_GROUP_CHANGED") then
   frame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")

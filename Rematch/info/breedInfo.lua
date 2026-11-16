@@ -4,14 +4,13 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.breedInfo = {}
 
-
-local breedSource 
-local breedSourceName 
-local breedLib 
+local breedSource
+local breedSourceName
+local breedLib
 local breedNames = {nil,nil,"B/B","P/P","S/S","H/H","H/P","P/S","H/S","P/B","S/B","H/B"}
 
 function rematch.breedInfo:GetBreedSource()
-    if breedSource==nil then 
+    if breedSource==nil then
         if settings.BreedSource=="BattlePetBreedID" and C_AddOns.IsAddOnLoaded("BattlePetBreedID") then
             breedSource = "BattlePetBreedID"
         elseif settings.BreedSource=="PetTracker" and C_AddOns.IsAddOnLoaded("PetTracker") and C_AddOns.GetAddOnMetadata("PetTracker","Version")~="10.2.7" then
@@ -28,7 +27,7 @@ function rematch.breedInfo:GetBreedSource()
         if breedSource then
             breedSourceName = C_AddOns.GetAddOnMetadata(breedSource,"Title")
         else
-            breedSource = false 
+            breedSource = false
         end
     end
     if breedSource~="PetTracker" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
@@ -72,7 +71,7 @@ end
 local breedTable = {}
 function rematch.breedInfo:GetBreedTable(speciesID)
     wipe(breedTable)
-    local petInfo = rematch.altInfo:Fetch(speciesID) 
+    local petInfo = rematch.altInfo:Fetch(speciesID)
     if petInfo.numPossibleBreeds then
         if breedSource=="BattlePetBreedID" then
             local data = BPBID_Arrays

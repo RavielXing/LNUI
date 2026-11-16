@@ -538,10 +538,10 @@ do
     }
 
     local INFO_COLORS = {
-        n = "|cFFFFD100",  
-        i = "|cFF00FF00",  
-        c = "|cFF4499FF",  
-        a = "|cFFEE8800",  
+        n = "|cFFFFD100",
+        i = "|cFF00FF00",
+        c = "|cFF4499FF",
+        a = "|cFFEE8800",
     }
 
     local function FormatInfo(str)

@@ -22,7 +22,7 @@ lib.events = lib.events or  LibStub("CallbackHandler-1.0"):New(lib)
 lib.frame = lib.frame or CreateFrame("Frame", MAJOR.."_Frame")
 
 LibInspectLessInterval = 0.5
-LibInspectLessTimeout = 1.0 
+LibInspectLessTimeout = 1.0
 LibInspectLessDebug = false
 
 SlashCmdList["INSPECTLESS"] = function(msg)
@@ -40,12 +40,12 @@ SLASH_INSPECTLESS1 = "/inspectless";
 SLASH_INSPECTLESS2 = "/lil";
 SLASH_INSPECTLESS3 = "/libinspectless";
 
-local waiting = 0 
-local timeout = 0 
+local waiting = 0
+local timeout = 0
 local BlockingAllForNextManual = false
 local ManualCalling = false
 local ShowResumeMessage = false
-local InspectLessLastGUID = nil  
+local InspectLessLastGUID = nil
 local InspectOtherRealmWarned = false
 
 function lib:debug(msg, r, g, b)
@@ -67,7 +67,7 @@ f:SetScript("OnUpdate", function(self,elapsed)
 			InspectLessLastGUID = nil
 			lib.unit = nil
 			lib.guid = nil
-			if elapsed < LibInspectLessTimeout then 
+			if elapsed < LibInspectLessTimeout then
 				lib:debug("timeout, fire InspectLess_Next");
 				lib.events:Fire("InspectLess_Next", false, true)
 			end
@@ -91,7 +91,6 @@ f:SetScript("OnUpdate", function(self,elapsed)
 		end
 	end
 end)
-
 
 lib.origins = lib.origins or {}
 lib.origins["NotifyInspect"] = NotifyInspect
@@ -196,7 +195,7 @@ function lib:INSPECT_READY(guid)
 	self.ready = true
 	self:debug("fired InspectReady "..guid);
 	self.events:Fire("InspectLess_InspectReady", lib:FindUnit(guid), guid, lib.done);
-	if after40300 then lib.CheckInspectItems(guid) end 
+	if after40300 then lib.CheckInspectItems(guid) end
 end
 
 function lib:ADDON_LOADED(addon)

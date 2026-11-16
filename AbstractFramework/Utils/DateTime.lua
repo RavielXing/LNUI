@@ -13,7 +13,6 @@ local months = {
     _G.MONTH_JULY, _G.MONTH_AUGUST, _G.MONTH_SEPTEMBER, _G.MONTH_OCTOBER, _G.MONTH_NOVEMBER, _G.MONTH_DECEMBER
 }
 
-
 function AF.FormatTime(sec, format)
     format = format or "%Y/%m/%d %H:%M:%S"
     return date(format, sec)
@@ -63,15 +62,15 @@ function AF.IsToday(sec, useServerTime)
     return today == dateStr
 end
 
-local SEC = _G.SPELL_DURATION_SEC 
-local MIN = _G.SPELL_DURATION_MIN 
-local HOURS = _G.SPELL_DURATION_HOURS 
-local DAYS = _G.SPELL_DURATION_DAYS 
+local SEC = _G.SPELL_DURATION_SEC
+local MIN = _G.SPELL_DURATION_MIN
+local HOURS = _G.SPELL_DURATION_HOURS
+local DAYS = _G.SPELL_DURATION_DAYS
 
-local INT_SEC = _G.INT_SPELL_DURATION_SEC 
-local INT_MIN = _G.INT_SPELL_DURATION_MIN 
-local INT_HOURS = _G.INT_SPELL_DURATION_HOURS 
-local INT_DAYS = _G.INT_SPELL_DURATION_DAYS 
+local INT_SEC = _G.INT_SPELL_DURATION_SEC
+local INT_MIN = _G.INT_SPELL_DURATION_MIN
+local INT_HOURS = _G.INT_SPELL_DURATION_HOURS
+local INT_DAYS = _G.INT_SPELL_DURATION_DAYS
 
 function AF.FormatDuration(sec)
     if sec > 86400 then

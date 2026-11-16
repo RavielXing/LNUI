@@ -1,7 +1,6 @@
 local _, _NS = ...
 local L = _NS.L
 
-
 local U1Profiles = _G.U1Profiles
 
 StaticPopupDialogs['U1PROFILE_RELOADUI'] = {preferredIndex = 3,
@@ -292,8 +291,6 @@ local _check_keys = {
     'u1dbaddons', 'u1dbconfigs',
 }
 
-
-
 do
     df.load = TplPanelButton(df, nil, 24):SetText(L["Load"]):AutoWidth():BL(df, 30, 20):SetScript('OnClick', function(self)
         local opts = f.detailframe:UpdateOptions()
@@ -312,7 +309,6 @@ do
     df.load.tooltipAnchorPoint = "ANCHOR_BOTTOMRIGHT"
     CoreUIEnableTooltip(df.load, "技巧", "按住ALT+CTRL+SHIFT点击, 可以'反向加载'，方便二分法定位问题。\n\n例如要加载的方案有15个插件, 当前启用了其中5个插件, '反向加载'会关闭当前这5个插件，然后加载方案里的另外10个。")
 end
-
 
 df.delete = TplPanelButton(df, nil, 24):SetText(L["Delete"]):AutoWidth():TL(df.load, 'TOPRIGHT', 10, 0):SetScript('OnClick', function()
     local index, ptype = f.detailframe:GetSelected()
@@ -493,7 +489,6 @@ f.btnReset:SetScript("OnClick", function(self)
 end)
 
 f.detailframe = detailframe
-
 
 return f()
 end

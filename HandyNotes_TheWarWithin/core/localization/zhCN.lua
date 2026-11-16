@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhCN')
 if not L then return end
 
-
 L['bag'] = '背包'
 L['cloth'] = '布甲'
 L['leather'] = '皮甲'
@@ -33,7 +32,6 @@ L['ring'] = '戒指'
 L['neck'] = '项链'
 L['cloak'] = '披风'
 L['trinket'] = '饰品'
-
 
 L['activation_unknown'] = '激活未知！'
 L['requirement_not_found'] = '所需位置未知！'
@@ -71,14 +69,12 @@ L['quest_repeatable'] = '可重复任务'
 L['achievement'] = '成就'
 L['decor_owned'] = '已拥有：'
 
-
 L['in_cave'] = '在洞穴。'
 L['in_small_cave'] = '在小洞穴。'
 L['in_water_cave'] = '在水下洞穴。'
 L['in_waterfall_cave'] = '瀑布后面洞穴中。'
 L['in_water'] = '在水中。'
 L['in_building'] = '在建筑里面。'
-
 
 L['starts_in'] = '距开始：'
 L['time_remaining'] = '剩余时间：'
@@ -91,7 +87,6 @@ L['time_format_12hrs'] = '%m/%d - %I:%M %p'
 L['time_format_24hrs'] = '%m/%d - %H:%M'
 L['local_time'] = '本地时间'
 L['server_time'] = '服务器时间'
-
 
 L['decor'] = '装饰'
 L['heirloom'] = '传家宝'
@@ -108,16 +103,13 @@ L['buff'] = '增益'
 L['transmog'] = '幻化'
 L['hunter_pet'] = '猎人宠物'
 
-
 L['follower_type_follower'] = '追随者'
 L['follower_type_champion'] = '勇士'
 L['follower_type_companion'] = '伙伴'
 
-
 L['rep_honored'] = '尊敬'
 L['rep_revered'] = '崇敬'
 L['rep_exalted'] = '崇拜'
-
 
 L['sr_your_best_time'] = '最快时间：'
 L['sr_your_target_time'] = '目标时间：'
@@ -134,7 +126,6 @@ L['sr_vendor_note'] = '用 {currency:2588} 兑换观龙者手稿和幻化。'
 L['options_icons_skyriding_race'] = '驭空术竞速'
 L['options_icons_skyriding_race_desc'] = '显示区域内全部驭空术竞速的位置。'
 
-
 L['context_menu_set_waypoint'] = '设置地图路径点'
 L['context_menu_add_tomtom'] = '添加到 TomTom'
 L['context_menu_add_group_tomtom'] = '添加组到 TomTom'
@@ -143,7 +134,6 @@ L['context_menu_hide_node'] = '隐藏此项'
 L['context_menu_restore_hidden_nodes'] = '恢复所有隐藏项'
 
 L['map_button_text'] = '调整此地图上的图标显示，透明度和缩放。'
-
 
 L['options_global'] = '全局'
 L['options_zones'] = '区域'
@@ -156,13 +146,11 @@ L['options_open_settings_panel'] = '打开设置面板…'
 L['options_open_world_map'] = '打开世界地图'
 L['options_open_world_map_desc'] = '打开此区域世界地图。'
 
-
 L['options_icon_settings'] = '图标设置'
 L['options_scale'] = '缩放'
 L['options_scale_desc'] = '1 = 100%'
 L['options_opacity'] = '透明度'
 L['options_opacity_desc'] = '0 = 透明，1 = 不透明'
-
 
 L['options_show_worldmap_button'] = '显示世界地图按钮'
 L['options_show_worldmap_button_desc'] = '在世界地图右上角添加一个快速切换下拉菜单。'
@@ -230,7 +218,6 @@ L['options_icons_treasures'] = '宝藏'
 L['options_icons_vendors_desc'] = '显示供应商位置。'
 L['options_icons_vendors'] = '供应商'
 
-
 L['options_focus_settings'] = '兴趣点'
 L['options_poi_color'] = '兴趣点颜色'
 L['options_poi_color_desc'] = '图标为焦点时设定兴趣点颜色。'
@@ -239,7 +226,6 @@ L['options_path_color_desc'] = '图标为焦点时设定路径颜色。'
 L['options_reset_poi_colors'] = '颜色重置'
 L['options_reset_poi_colors_desc'] = '重置上面的颜色为预设。'
 
-
 L['options_tooltip_settings'] = '提示'
 L['options_toggle_show_loot'] = '显示拾取'
 L['options_toggle_show_loot_desc'] = '在提示中加入拾取信息'
@@ -247,7 +233,6 @@ L['options_toggle_show_notes'] = '显示注释'
 L['options_toggle_show_notes_desc'] = '在提示中添加注释'
 L['options_toggle_show_npc_id'] = '显示 NPC ID'
 L['options_toggle_show_npc_id_desc'] = '显示 NPC ID 以供稀有扫描插件使用。'
-
 
 L['options_dev_settings'] = '开发'
 L['options_toggle_show_debug_currency'] = '除错货币 ID'

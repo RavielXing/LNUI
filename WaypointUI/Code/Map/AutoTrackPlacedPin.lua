@@ -33,7 +33,7 @@ CallbackRegistry.Add("Map.AutoTrackPlacedPin.SuppressNextUpdate", function()
     DelayTimer:Stop()
 end)
 
-do 
+do
     local function UpdateToMatchSetting()
         if IsModuleEnabled() then
             f:RegisterEvent("USER_WAYPOINT_UPDATED")

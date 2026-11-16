@@ -1,5 +1,5 @@
-local _, ns = ...
 
+local _, ns = ...
 
 local function AddSingleWaypoint(node, mapID, coord)
     local x, y = HandyNotes:getXY(coord)

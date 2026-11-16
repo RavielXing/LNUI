@@ -75,117 +75,117 @@ Database:AddChain(Chain.ThePathOfLight, {
         id = 89338,
     },
     items = {
-        { 
+        {
             type = "quest",
             id = 89193,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86837,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86838,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86839,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86840,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86841,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86842,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86843,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86844,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92136,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86902,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86845,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91000,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86846,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 89338,
             x = 0,
@@ -255,133 +255,133 @@ Database:AddChain(Chain.RegretsOfThePast, {
             id = 240747,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86822,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86823,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86824,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86825,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91391,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86827,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86826,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91842,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86828,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86831,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86830,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86829,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91726,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86832,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86833,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86903,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91787,
             aside = true,
@@ -415,7 +415,7 @@ Database:AddChain(Chain.OtherBoth, {
 })
 
 Database:AddCategory(CATEGORY_ID, {
-    name = { 
+    name = {
         type = "quest",
         id = 89193,
     },

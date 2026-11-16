@@ -34,11 +34,11 @@ function KeystoneLootRaidBlockMixin:SetRaid(raid)
     end
 
     local height = 0;
-    height = height + 4;                    
-    height = height + 4;                    
-    height = height + (numBosses * 54) - 1; 
-    height = height + 4;                    
-    height = height + 24;                   
+    height = height + 4;
+    height = height + 4;
+    height = height + (numBosses * 54) - 1;
+    height = height + 4;
+    height = height + 24;
 
     self:SetHeight(height);
     self.Container:Layout();

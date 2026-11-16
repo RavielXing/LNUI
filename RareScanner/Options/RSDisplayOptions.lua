@@ -1,6 +1,4 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -9,24 +7,17 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSDisplayOptions = private.NewLib("RareScannerDisplayOptions")
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
--- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSMap = private.ImportLib("RareScannerMap")
 
 local options
 
------------------------------------------------------------------------
--- Options tab: Display
------------------------------------------------------------------------
-
-function RSDisplayOptions.GetDisplayOptions()	
+function RSDisplayOptions.GetDisplayOptions()
 	if (not options) then
 		options = {
 			type = "group",
@@ -57,12 +48,11 @@ function RSDisplayOptions.GetDisplayOptions()
 					desc = AL["KEYBINDING_TARGET_DESC"],
 					get = function() return RSConfigDB.GetClickKeybinding() end,
 					set = function(_, value)
-						-- Unbind previous key
+
 						if (RSConfigDB.GetClickKeybinding()) then
 							SetBinding(RSConfigDB.GetClickKeybinding())
 						end
-						
-						-- Bind new key
+
 						RSConfigDB.SetClickKeybinding(value)
 						if (value) then
 							SetBindingClick(value, RSConstants.RS_BUTTON_NAME, "LeftButton")
@@ -72,12 +62,10 @@ function RSDisplayOptions.GetDisplayOptions()
 						if (value) then
 							local bindingAction = C_KeyBindings.GetBindingByKey(value);
 							if (bindingAction) then
-								-- Double check because if value includes modifiers (e.g. CTRL-DELETE), 
-								-- C_KeyBindings.GetBindingByKey falls back to returning the binding of the base key 
-								-- if no exact match for the combination is found.
+
 								local key1, key2 = GetBindingKey(bindingAction)
 								local isExactMatch = (key1 and key1:upper() == value:upper()) or (key2 and key2:upper() == value:upper())
-								
+
 								if (isExactMatch) then
 									if (not RSUtils.Contains(bindingAction, RSConstants.RS_BUTTON_NAME)) then
 										return string.format(AL["KEYBINDING_ERROR"], bindingAction)
@@ -87,7 +75,7 @@ function RSDisplayOptions.GetDisplayOptions()
 								end
 							end
 						end
-						
+
 						return true
 					end,
 					width = 0.7,
@@ -100,12 +88,11 @@ function RSDisplayOptions.GetDisplayOptions()
 					desc = AL["KEYBINDING_HIDE_DESC"],
 					get = function() return RSConfigDB.GetHideKeybinding() end,
 					set = function(_, value)
-						-- Unbind previous key
+
 						if (RSConfigDB.GetHideKeybinding()) then
 							SetBinding(RSConfigDB.GetHideKeybinding())
 						end
-						
-						-- Bind new key
+
 						RSConfigDB.SetHideKeybinding(value)
 						if (value) then
 							SetBindingClick(value, RSConstants.RS_BUTTON_NAME, "RightButton")
@@ -122,7 +109,7 @@ function RSDisplayOptions.GetDisplayOptions()
 								end
 							end
 						end
-						
+
 						return true
 					end,
 					width = 0.7,
@@ -287,7 +274,7 @@ function RSDisplayOptions.GetDisplayOptions()
 					get = function() return RSConfigDB.IsShowingMinimapButton() end,
 					set = function(_, value)
 						RSConfigDB.SetShowingMinimapButton(value)
-						RSMinimap.ToggleMinimapButton() 
+						RSMinimap.ToggleMinimapButton()
 					end,
 					width = "full",
 				},
@@ -299,7 +286,7 @@ function RSDisplayOptions.GetDisplayOptions()
 					get = function() return RSConfigDB.IsShowingWorldmapButton() end,
 					set = function(_, value)
 						RSConfigDB.SetShowingWorldmapButton(value)
-						RSMap.ToggleWorldmapButton() 
+						RSMap.ToggleWorldmapButton()
 					end,
 					width = "full",
 				},

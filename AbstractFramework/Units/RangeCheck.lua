@@ -6,8 +6,8 @@ local UnitInRange = UnitInRange
 local UnitCanAssist = UnitCanAssist
 local UnitCanAttack = UnitCanAttack
 local UnitCanCooperate = UnitCanCooperate
-local IsSpellInRange = C_Spell.IsSpellInRange 
-local IsItemInRange = C_Item.IsItemInRange 
+local IsSpellInRange = C_Spell.IsSpellInRange
+local IsItemInRange = C_Item.IsItemInRange
 local CheckInteractDistance = CheckInteractDistance
 local UnitIsDead = UnitIsDead
 local IsSpellKnownOrOverridesKnown = IsSpellKnownOrOverridesKnown
@@ -16,7 +16,6 @@ local IsSpellBookKnown = C_SpellBook.IsSpellKnown
 local function IsSpellKnown(spellId)
     return IsSpellKnownOrOverridesKnown(spellId) or IsSpellBookKnown(spellId)
 end
-
 
 local UnitInSamePhase
 if AF.isRetail then
@@ -30,18 +29,18 @@ end
 local playerClass = UnitClassBase("player")
 
 local friendSpells = {
-    ["DRUID"] = (AF.isWrath or AF.isVanilla) and 5185 or 8936, 
-    ["EVOKER"] = 355913, 
-    ["MAGE"] = 1459, 
-    ["MONK"] = 116670, 
-    ["PALADIN"] = AF.isRetail and 19750 or 635, 
-    ["PRIEST"] = (AF.isWrath or AF.isVanilla) and 2050 or 2061, 
-    ["SHAMAN"] = AF.isRetail and 8004 or 331, 
-    ["WARLOCK"] = 5697, 
+    ["DRUID"] = (AF.isWrath or AF.isVanilla) and 5185 or 8936,
+    ["EVOKER"] = 355913,
+    ["MAGE"] = 1459,
+    ["MONK"] = 116670,
+    ["PALADIN"] = AF.isRetail and 19750 or 635,
+    ["PRIEST"] = (AF.isWrath or AF.isVanilla) and 2050 or 2061,
+    ["SHAMAN"] = AF.isRetail and 8004 or 331,
+    ["WARLOCK"] = 5697,
 }
 
 local deadSpells = {
-    ["EVOKER"] = 361227, 
+    ["EVOKER"] = 361227,
 }
 
 local petSpells = {
@@ -49,39 +48,36 @@ local petSpells = {
 }
 
 local harmSpells = {
-    ["DEATHKNIGHT"] = 47541, 
-    ["DEMONHUNTER"] = 185123, 
-    ["DRUID"] = 5176, 
-    ["EVOKER"] = 362969, 
-    ["HUNTER"] = 75, 
-    ["MAGE"] = AF.isRetail and 116 or 133, 
-    ["MONK"] = 117952, 
-    ["PALADIN"] = 20271, 
-    ["PRIEST"] = AF.isRetail and 589 or 585, 
-    ["ROGUE"] = 1752, 
-    ["SHAMAN"] = AF.isRetail and 188196 or 403, 
-    ["WARLOCK"] = 234153, 
-    ["WARRIOR"] = 355, 
+    ["DEATHKNIGHT"] = 47541,
+    ["DEMONHUNTER"] = 185123,
+    ["DRUID"] = 5176,
+    ["EVOKER"] = 362969,
+    ["HUNTER"] = 75,
+    ["MAGE"] = AF.isRetail and 116 or 133,
+    ["MONK"] = 117952,
+    ["PALADIN"] = 20271,
+    ["PRIEST"] = AF.isRetail and 589 or 585,
+    ["ROGUE"] = 1752,
+    ["SHAMAN"] = AF.isRetail and 188196 or 403,
+    ["WARLOCK"] = 234153,
+    ["WARRIOR"] = 355,
 }
-
 
 local harmItems = {
-    ["DEATHKNIGHT"] = 28767, 
-    ["DEMONHUNTER"] = 28767, 
-    ["DRUID"] = 28767, 
-    ["EVOKER"] = 24268, 
-    ["HUNTER"] = 28767, 
-    ["MAGE"] = 28767, 
-    ["MONK"] = 28767, 
-    ["PALADIN"] = 835, 
-    ["PRIEST"] = 28767, 
-    ["ROGUE"] = 28767, 
-    ["SHAMAN"] = 28767, 
-    ["WARLOCK"] = 28767, 
-    ["WARRIOR"] = 28767, 
+    ["DEATHKNIGHT"] = 28767,
+    ["DEMONHUNTER"] = 28767,
+    ["DRUID"] = 28767,
+    ["EVOKER"] = 24268,
+    ["HUNTER"] = 28767,
+    ["MAGE"] = 28767,
+    ["MONK"] = 28767,
+    ["PALADIN"] = 835,
+    ["PRIEST"] = 28767,
+    ["ROGUE"] = 28767,
+    ["SHAMAN"] = 28767,
+    ["WARLOCK"] = 28767,
+    ["WARRIOR"] = 28767,
 }
-
-
 
 local rc = CreateFrame("Frame")
 rc:RegisterEvent("SPELLS_CHANGED")
@@ -141,7 +137,7 @@ function AF.IsInRange(unit, check)
         return inRange
 
     else
-        if UnitCanAssist("player", unit) then 
+        if UnitCanAssist("player", unit) then
             if not (UnitIsConnected(unit) and UnitInSamePhase(unit)) then
                 return false
             end
@@ -165,7 +161,7 @@ function AF.IsInRange(unit, check)
 
         elseif UnitCanAttack("player", unit) then
             if UnitIsDead(unit) then
-                return CheckInteractDistance(unit, 4) 
+                return CheckInteractDistance(unit, 4)
             elseif spell_harm then
                 return IsSpellInRange(spell_harm, unit)
             end
@@ -173,7 +169,7 @@ function AF.IsInRange(unit, check)
         end
 
         if not InCombatLockdown() then
-            return CheckInteractDistance(unit, 4) 
+            return CheckInteractDistance(unit, 4)
         end
 
         return true

@@ -25,13 +25,13 @@ module.db.glyphsIDs = {8,9,10,11,12,13}
 module.db.statsList = {'intellect','agility','strength','haste','mastery','crit','spellpower','multistrike','versatility','armor','leech','avoidance','speed','corruption'}
 module.db.statsListName = {L.InspectViewerInt,L.InspectViewerAgi,L.InspectViewerStr,L.InspectViewerHaste,L.InspectViewerMastery,L.InspectViewerCrit,L.InspectViewerSpd, L.InspectViewerMS, L.InspectViewerVer, L.InspectViewerBonusArmor, L.InspectViewerLeech, L.InspectViewerAvoidance, L.InspectViewerSpeed,ITEM_MOD_CORRUPTION}
 
-module.db.baseStats = {	
+module.db.baseStats = {
 	strength =  {	450,	450,	0,	0,	0,	450,	0,	0,	0,	0,	0,	0,	0},
 	agility =   {	0,	0,	450,	450,	0,	0,	450,	0,	0,	450,	450,	450,	0},
 	intellect = {	0,	450,	0,	0,	450,	0,	450,	450,	450,	450,	450,	0,	0},
 }
 module.db.raceList = {'Human','Dwarf','Night Elf','Orc','Tauren','Undead','Gnome','Troll','Blood Elf','Draenei','Goblin','Worgen','Pandaren'}
-module.db.raceStatsDiffs = {	
+module.db.raceStatsDiffs = {
 	strength =  {	0,	5,	-4,	3,	5,	-1,	-5,	1,	-3,	1,	-3,	3,	0,	},
 	agility =   {	0,	-4,	4,	-3,	-4,	-2,	2,	2,	2,	-3,	2,	2,	-2,	},
 	intellect = {	0,	-1,	0,	-3,	-4,	-2,	3,	-4,	3,	0,	3,	-4,	-1,	},
@@ -324,7 +324,6 @@ module.db.topEnchGems = IS_MN and {
 	[192979]=true,
 } or {
 
-
 	[6108]="Ring:Crit:60",
 	[6109]="Ring:Haste:60",
 	[6110]="Ring:Mastery:60",
@@ -354,7 +353,6 @@ module.db.topEnchGems = IS_MN and {
 	[3370]="DKWeapon:frost",
 	[3847]="DKWeapon:2h",
 
-
 	[153709]="Gem:int:80",
 	[153708]="Gem:agi:80",
 	[153707]="Gem:str:80",
@@ -363,7 +361,6 @@ module.db.topEnchGems = IS_MN and {
 	[168637]="Gem:agi:120",
 	[168636]="Gem:str:120",
 
-
 	[168642]="Gem:vers:50",
 	[168640]="Gem:mastery:50",
 	[168639]="Gem:crit:50",
@@ -371,108 +368,107 @@ module.db.topEnchGems = IS_MN and {
 	[169220]="Gem:movespeed:5",
 }
 
-
 module.db.achievementsList = {
 	{
 		L.S_ZoneT36VA.."/"..L.S_ZoneT36RG,
 		63530,63531,63532,63521,63523,63524,63525,63526,63527,63528,63529,63476,63683,63681,63682,
-	},{	
+	},{
 		L.S_ZoneT35S,
 		63237,63240,63241,
-	},{	
+	},{
 		L.S_ZoneT35KD..","..L.S_ZoneT35A..","..L.S_ZoneT35D,
 		61635,61636,61637,61366,61372,61373,61374,61375,61376,61377,61487,61489,61367,61378,61379,61626,61627,
-	},{	
+	},{
 		L.S_ZoneT34,
 		41601,41602,41603,41598,41604,41605,41606,41607,41608,41609,41610,41611,41624,41625,
-	},{	
+	},{
 		L.S_ZoneT33,
 		41222,41225,41226,41227,41228,41229,41230,41231,41232,41233,41234,41235,41236,41298,41297,
-	},{	
+	},{
 		L.S_ZoneT32,
 		40244,40247,40248,40249,40236,40237,40238,40239,40240,40241,40242,40243,40253,40254,
-	},{	
+	},{
 		L.S_ZoneT31,
 		19344,19345,19346,19347,19335,19336,19337,19338,19339,19340,19341,19342,19343,19350,19351,
-	},{	
+	},{
 		L.S_ZoneT30,
 		18160,18163,18164,18165,18167,18151,18152,18153,18154,18155,18156,18157,18158,18159,
-	},{	
+	},{
 		L.S_ZoneT29VotI,
 		17110,17111,17112,16343,16346,16347,16348,16349,16350,16351,16352,16353,17107,17108,
-	},{	
+	},{
 		L.S_ZoneT28SFO,
 		15493,15492,15416,15418,15478,15479,15480,15481,15482,15483,15484,15485,15486,15487,15488,15489,15470,15471,
-	},{	
+	},{
 		L.S_ZoneT27SoD,
 		15122,15123,15124,15125,15126,15112,15113,15114,15116,15115,15117,15118,15119,15120,15121,15128,15134,15135,
-	},{	
+	},{
 		L.S_ZoneT26CastleNathria,
 		14715,14717,14718,14356,14357,14360,14359,14358,14361,14362,14363,14364,14365,14460,14461,
-	},{	
+	},{
 		(EXPANSION_NAME8 or "SL")..": "..DUNGEONS,
 		14418,14409,14411,14413,14415,14199,14325,14368,14417,14531,14532,
-	},{	
+	},{
 		L.S_ZoneT25Nyalotha,
 		14193,14194,14195,14196,14041,14043,14044,14045,14050,14046,14051,14048,14049,14052,14054,14055,14068,
-	},{	
+	},{
 		L.S_ZoneT24Eternal,
 		13718,13719,13725,13726,13727,13728,13729,13730,13731,13732,13733,13784,13785,
-	},{	
+	},{
 		L.S_ZoneT23Storms,
 		13414,13416,13417,13418,13419,
-	},{	
+	},{
 		L.S_ZoneT23Siege,
 		13289,13290,13291,13292,13293,13295,13299,13300,13311,13312,13313,13314,13322,
-	},{	
+	},{
 		L.S_ZoneT22Uldir,
 		12521,12522,12523,12524,12526,12527,12529,12530,12531,12532,12533,12536,
-	},{	
+	},{
 		EXPANSION_NAME7..": "..DUNGEONS,
 		12807,12846,12826,12848,12502,12506,12847,12842,12833,12838,12488,13075,
-	},{	
+	},{
 		L.S_ZoneT21A,
 		11988,11989,11990,11991,11992,11993,11994,11995,11996,11997,11998,11999,12000,12001,12002,12110,
-	},{	
+	},{
 		L.S_ZoneT20ToS,
 		11787,11788,11789,11790,11767,11774,11775,11777,11778,11776,11779,11780,11781,11874,
-	},{	
+	},{
 		L.S_ZoneT19Suramar,
 		10829,10837,10838,10839,10840,10842,10843,10844,10848,10847,10846,10845,10849,10850,11195,
-	},{	
+	},{
 		L.S_ZoneT19ToV,
 		11426,11396,11397,11398,11581,
-	},{	
+	},{
 		L.S_ZoneT19Nightmare,
 		10818,10819,10820,10821,10822,10823,10824,10825,10826,10827,
 
-	},{	
+	},{
 		EXPANSION_NAME6..": "..DUNGEONS,
 		11164,10800,10806,10816,10785,10782,10789,10809,10797,10813,10803,11183,11184,11185,11162,
 
-	},{	
+	},{
 		EXPANSION_NAME6..": "..QUESTS_LABEL,
 		10617,11124,10877,10852,10746,
 
-	},{	
+	},{
 		L.RaidLootT18HC..":"..L.sencounterWODMythic,
 		10027,10032,10033,10034,10035,10253,10037,10040,10041,10038,10039,10042,10043,
 	},{
 		L.RaidLootT18HC,
 		10023,10024,10025,10020,10019,10044,
-	},{	
+	},{
 		L.RaidLootT17BF..":"..L.sencounterWODMythic,
 		8966,8967,8970,8968,8932,8971,8956,8969,8972,8973,
 	},{
 		L.RaidLootT17BF,
 		8989,8990,8991,8992,9444,
-	},{	
+	},{
 		L.RaidLootT17Highmaul..":"..L.sencounterWODMythic,
 		8949,8960,8962,8961,8963,8964,8965,
 	},{
 		L.RaidLootT17Highmaul,
 		8986,8987,8988,9441,
-	},{	
+	},{
 		EXPANSION_NAME4,
 		6954,7485,8246,7486,8248,7487,8249,8238,8260,8398,8400,8399,8401
 	},
@@ -480,75 +476,75 @@ module.db.achievementsList = {
 module.db.achievementsList_statistic = {
 	{
 		0,0,0,0,{63533,63534,63535,63536},{63537,63538,63539,63540},{63541,63552,63553,63554},{63547,63555,63556,63557},{63548,63558,63559,63560},{63549,63561,63562,63563},{63550,63564,63565,63566},{63551,63567,63568,63569},0,0,{63613,63614,63615,63616},
-	},{	
+	},{
 		0,0,{63233,63234,63235,63236},
-	},{	
+	},{
 		0,0,0,0,{61276,61277,61278,61279},{61280,61281,61282,61283},{61284,61285,61286,61287},{61288,61289,61290,61291},{61292,61293,61294,61295},{61296,61297,61298,61299},0,{61474,61475,61476,61477},0,{61300,61301,61302,61303},{61304,61305,61306,61307},
-	},{	
+	},{
 		0,0,0,0,{41633,41634,41635,41636},{41637,41638,41639,41640},{41641,41642,41643,41644},{41645,41646,41647,41648},{41649,41650,41651,41652},{41653,41654,41655,41656},{41657,41658,41659,41660},{41661,41662,41663,41664},
-	},{	
+	},{
 		0,0,0,0,0,{41299,41300,41301,41302},{41303,41304,41305,41306},{41307,41308,41309,41310},{41311,41312,41313,41314},{41315,41316,41317,41318},{41319,41320,41321,41322},{41323,41324,41325,41326},{41327,41328,41329,41330},
-	},{	
+	},{
 		0,0,0,0,{40267,40268,40269,40270},{40271,40272,40273,40274},{40275,40276,40277,40278},{40279,40280,40281,40282},{40283,40284,40285,40286},{40287,40288,40289,40290},{40291,40292,40293,40294},{40295,40296,40297,40298},
 	},{
 
-	},{	
+	},{
 
-	},{	
+	},{
 
-	},{	
+	},{
 
-	},{	
-		
-	},{	
+	},{
+
+	},{
 		0,0,0,{14422,14419,14420,14421},{14426,14423,14424,14425},{14438,14435,14436,14437},{14434,14431,14432,14433},{14430,14427,14428,14429},{14442,14439,14440,14441},{14446,14443,14444,14445},{14450,14447,14448,14449},{14454,14451,14452,14453},{14458,14455,14456,14457},
 	},{
 		0,{14387,14388,14389},{14390,14391,14392},{14393,14394,14395},{14396,14397,14398},{14201,14202,14205},{14399,14400,14401},{14402,14403,14404},{14405,14406,14407}
 	},{
 		0,0,0,0,{14078,14079,14080,14082},{14089,14091,14093,14094},{14095,14096,14097,14098},{14101,14102,14104,14105},{14123,14124,14125,14126},{14107,14108,14109,14110},{14127,14128,14129,14130},{14111,14112,14114,14115},{14117,14118,14119,14120},{14207,14208,14210,14211},{14131,14132,14133,14134},{14135,14136,14137,14138}
-	},{	
+	},{
 		0,0,0,{13587,13588,13589,13590},{13595,13596,13597,13598},{13591,13592,13593,13594},{13600,13601,13602,13603},{13604,13605,13606,13607},{13608,13609,13610,13611},{13612,13613,13614,13615},{13616,13617,13618,13619},
-	},{	
+	},{
 		0,{13404,13405,13406,13407},{13408,13411,13412,13413},
-	},{	
+	},{
 		0,0,0,{13328,13329,13330,13331},{13332,13333,13334,13336},{13354,13355,13356,13357},{13358,13359,13361,13362},{13363,13364,13365,13366},{13367,13368,13369,13370},{13371,13372,13373,13374},{13375,13376,13377,13378},{13379,13380,13381,13382},
-	},{	
+	},{
 		0,0,0,{12786,12787,12788,12789},{12790,12791,12792,12793},{12798,12799,12800,12801},{12802,12803,12804,12805},{12794,12795,12796,12797},{12808,12809,12810,12811},{12813,12814,12815,12816},{12817,12818,12819,12820},
-	},{	
+	},{
 		0,{12777,12778,12779},{12720,12748,12749},{12763},{12728,12729,12745},{12774,12775,12776},{12773},{12780,12781,12782},{12750,12751,12752},{12766,12767,12768},{12783,12784,12785},
-	},{	
+	},{
 
-	},{	
+	},{
 
-	},{	
+	},{
 		0,0,0,0,{10940,10941,10942,10943},{10944,10945,10946,10947},{10948,10949,10950,10951},{10952,10953,10954,10955},{10969,10970,10971,10972},{10965,10966,10967,10968},{10961,10962,10963,10964},{10956,10957,10959,10960},{10973,10974,10975,10976},{10977,10978,10979,10980},
-	},{	
+	},{
 		0,{11407,11408,11409,11410},{11411,11412,11413,11414},{11415,11416,11417,11418},
-	},{	
+	},{
 		0,0,0,{10911,10912,10913,10914},{10920,10921,10922,10923},{10924,10925,10926,10927},{10915,10916,10917,10918},{10928,10929,10930,10931},{10932,10933,10934,10935},{10936,10937,10938,10939},
-	},{	
+	},{
 		{10981,10982},{10890,10891,10892,10893,10894,10895},{10899,10900,10901},{10910},{10881,10882,10883},{10878,10879,10880},{10887,10888,10889},{10902,10903,10904},
 		{10884,10885,10886},{10907},{10896,10897,10898},nil,nil,nil,nil,
 
-	},{	
+	},{
 		nil,nil,nil,nil,nil,
 
-	},{	
+	},{
 		{10201,10202,10203,10204},{10205,10206,10207,10208},{10209,10210,10211,10212},{10213,10214,10215,10216},{10217,10218,10219,10220},{10221,10222,10223,10224},{10225,10226,10227,10228},
 		{10229,10230,10231,10232},{10241,10242,10243,10244},{10233,10234,10235,10236},{10237,10238,10239,10240},{10245,10246,10247,10248},{10249,10250,10251,10252},
 	},{
 		{-10201,-10202,-10203,-10205,-10206,-10207,-10209,-10210,-10211},{-10213,-10214,-10215,-10217,-10218,-10219,-10221,-10222,-10223},
 		{-10225,-10226,-10227,-10229,-10230,-10231,-10241,-10242,-10243},{-10233,-10234,-10235,-10237,-10238,-10239,-10245,-10246,-10247},{-10249,-10250,-10251},{-10251,-10252},
-	},{	
+	},{
 		{9316,9317,9318,9319},{9320,9321,9322,9323},{9343,9349,9351,9353},{9324,9327,9328,9329},{9330,9331,9332,9333},
 		{9354,9355,9356,9357},{9334,9336,9337,9338},{9339,9340,9341,9342},{9358,9359,9360,9361},{9362,9363,9364,9365},
 	},{
 		{-9316,-9317,-9318,-9320,-9321,-9322,-9343,-9349,-9351},{-9324,-9327,-9328,-9330,-9331,-9332,-9354,-9355,-9356},{-9334,-9336,-9337,-9339,-9340,-9341,-9358,-9359,-9360},{-9362,-9363,-9364},{-9364,-9365},
-	},{	
+	},{
 		{9280,9282,9284,9285},{9286,9287,9288,9289},{9295,9297,9298,9300},{9290,9292,9293,9294},{9301,9302,9303,9304},{9306,9308,9310,9311},{9312,9313,9314,9315},
 	},{
 		{-9280,-9282,-9284,-9286,-9287,-9288,-9295,-9297,-9298},{-9290,-9292,-9293,-9301,-9302,-9303,-9306,-9308,-9310},{-9312,-9313,-9314},{-9314,-9315},
-	},{	
+	},{
 		{6799,7926},{6800,7927},{6811,7963},{6812,7964},{6819,7971},{6820,7972},{8199,8200},{8202,8201},{8203,8256},{8635},{8637},{8636},{8638},
 	},
 }
@@ -733,7 +729,7 @@ function module.options:Load()
 
 	self.decorationLine = ELib:DecorationLine(self,true):Point("TOPLEFT",self,0,-16):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-36)
 
-	self.chkItemsTrack = ELib:Template("ExRTTrackingButtonModernTemplate",self)  
+	self.chkItemsTrack = ELib:Template("ExRTTrackingButtonModernTemplate",self)
 
 	do
 		local text_az = TOOLTIP_AZERITE_UNLOCK_LEVELS:gsub(" %(.*","")
@@ -890,39 +886,39 @@ function module.options:Load()
 	}
 
 	self.chkItemsTrackDropDown.List = {
-		{text = L.InspectViewerColorizeNoEnch,checkable = true,checkState = module.db.colorizeNoEnch, checkFunc = function(self,checked) 
+		{text = L.InspectViewerColorizeNoEnch,checkable = true,checkState = module.db.colorizeNoEnch, checkFunc = function(self,checked)
 			module.db.colorizeNoEnch = checked
 			VMRT.InspectViewer.ColorizeNoEnch = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
-		{text = L.InspectViewerColorizeNoGems,checkable = true,checkState = module.db.colorizeNoGems, checkFunc = function(self,checked) 
+		{text = L.InspectViewerColorizeNoGems,checkable = true,checkState = module.db.colorizeNoGems, checkFunc = function(self,checked)
 			module.db.colorizeNoGems = checked
 			VMRT.InspectViewer.ColorizeNoGems = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
-		{text = L.InspectViewerColorizeNoTopEnch,checkable = true,checkState = module.db.colorizeNoTopEnchGems, checkFunc = function(self,checked) 
+		{text = L.InspectViewerColorizeNoTopEnch,checkable = true,checkState = module.db.colorizeNoTopEnchGems, checkFunc = function(self,checked)
 			module.db.colorizeNoTopEnchGems = checked
 			VMRT.InspectViewer.ColorizeNoTopEnchGems = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick, subMenu=enchRankSubMenu},
-		{text = format(L.InspectViewerColorizeLowIlvl,colorizeLowIlvl630),checkable = true,checkState = module.db.colorizeLowIlvl, checkFunc = function(self,checked) 
+		{text = format(L.InspectViewerColorizeLowIlvl,colorizeLowIlvl630),checkable = true,checkState = module.db.colorizeLowIlvl, checkFunc = function(self,checked)
 			module.db.colorizeLowIlvl = checked
 			VMRT.InspectViewer.ColorizeLowIlvl = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
-		{text = format(L.InspectViewerColorizeLowIlvl,colorizeLowIlvl685),checkable = true,checkState = module.db.colorizeLowIlvl685, checkFunc = function(self,checked) 
+		{text = format(L.InspectViewerColorizeLowIlvl,colorizeLowIlvl685),checkable = true,checkState = module.db.colorizeLowIlvl685, checkFunc = function(self,checked)
 			module.db.colorizeLowIlvl685 = checked
 			VMRT.InspectViewer.ColorizeLowIlvl685 = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
-		{text = L.InspectViewerColorizeLowIlvlCustom,checkable = true,checkState = module.db.colorizeLowIlvlCustom, checkFunc = function(self,checked) 
+		{text = L.InspectViewerColorizeLowIlvlCustom,checkable = true,checkState = module.db.colorizeLowIlvlCustom, checkFunc = function(self,checked)
 			module.db.colorizeLowIlvlCustom = checked
 			VMRT.InspectViewer.ColorizeLowIlvlCustom = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
 		{
 			text = "",
-			isTitle = true,	
+			isTitle = true,
 			slider = {min = ExRT.isFE and 0 or 150, max = 500, val = module.db.colorizeLowIlvlCustomN, func = function(self,val)
 				val = floor(val + .5)
 				module.db.colorizeLowIlvlCustomN = val
@@ -935,8 +931,6 @@ function module.options:Load()
 			ELib:DropDownClose()
 		end},
 	}
-
-
 
 	self.chkItemsTrack:SetPoint("RIGHT", self.tab.tabs[1].button.Text, 0,0)
 	self.chkItemsTrack:SetScale(.8)
@@ -1040,7 +1034,7 @@ function module.options:Load()
 		{text = L.InspectViewerType, subMenu = {}},
 		{text = ROLE, subMenu = {}},
 		{text = EQUIPMENT_SETS_Fixed, subMenu = {}},
-		{text = L.InspectViewerHideInRaid,checkable = true, checkState = VMRT.InspectViewer.HideNotInRaid, checkFunc = function(self,checked) 
+		{text = L.InspectViewerHideInRaid,checkable = true, checkState = VMRT.InspectViewer.HideNotInRaid, checkFunc = function(self,checked)
 			VMRT.InspectViewer.HideNotInRaid = checked
 			module.options.ScrollBar:SetValue(1)
 			module.options.ReloadPage()
@@ -1090,7 +1084,7 @@ function module.options:Load()
 			ELib:DropDownClose()
 		end}
 	end
-	self.achievementsDropDown.List[ #self.achievementsDropDown.List + 1 ] = {text = ENABLE,checkable = true, checkState = VMRT.InspectViewer.EnableA4ivs, checkFunc = function(self,checked) 
+	self.achievementsDropDown.List[ #self.achievementsDropDown.List + 1 ] = {text = ENABLE,checkable = true, checkState = VMRT.InspectViewer.EnableA4ivs, checkFunc = function(self,checked)
 		VMRT.InspectViewer.EnableA4ivs = checked
 	end, func = ItemsTrackDropDownClick}
 	self.achievementsDropDown.List[ #self.achievementsDropDown.List + 1 ] = {text = L.minimapmenuclose,checkable = false,func = function()
@@ -1107,7 +1101,6 @@ function module.options:Load()
 
 		tremove(self.filterDropDown.List,3)
 	end
-
 
 	self.borderList = CreateFrame("Frame",nil,self)
 	self.borderList:SetSize(698,module.db.perPage*30)
@@ -1151,10 +1144,10 @@ function module.options:Load()
 					ench = tonumber(ench)
 
 					local enchLevel = module.db.topEnchGems[ench]
-					if 
-						not enchLevel or 
+					if
+						not enchLevel or
 						(
-						 type(enchLevel) == "number" and 
+						 type(enchLevel) == "number" and
 						 ((enchLevel + (not module.db.topEnchGemsCheap[ench] and 3 or 0)) < ((module.db.minEnchRank or 3) + (module.db.checkCheap and 0 or 3)))
 						)
 					then
@@ -1164,10 +1157,10 @@ function module.options:Load()
 				if gem ~= "0" and gem ~= "" then
 					gem = tonumber(gem)
 					local enchLevel = module.db.topEnchGems[gem]
-					if 
-						not enchLevel or 
+					if
+						not enchLevel or
 						(
-						 type(enchLevel) == "number" and 
+						 type(enchLevel) == "number" and
 						 ((enchLevel + (not module.db.topEnchGemsCheap[gem] and 3 or 0)) < ((module.db.minEnchRank or 3) + (module.db.checkCheap and 0 or 3)))
 						)
 					then
@@ -1187,7 +1180,7 @@ function module.options:Load()
 
 			if upgradeType == "4" and restLink then
 				local upgradeID = select((tonumber(numBonusIDs or "0") or 0) + 1,strsplit(":",restLink))
-				if upgradeID ~= "531" then 
+				if upgradeID ~= "531" then
 					isUpgraded = false
 				end
 			end
@@ -1227,8 +1220,8 @@ function module.options:Load()
 			local data = nowDB[i][2]
 			local isInRaid = (not VMRT.InspectViewer.HideNotInRaid) or (VMRT.InspectViewer.HideNotInRaid and data and UnitName( nowDB[i][1] ))
 			if (not module.db.filter or (data and (
-			  (module.db.filterType == 1 and module.db.filter == data.class) or 
-			  (module.db.filterType == 2 and module.db.filter == module.db.armorType[ data.class or "?" ]) or 
+			  (module.db.filterType == 1 and module.db.filter == data.class) or
+			  (module.db.filterType == 2 and module.db.filter == module.db.armorType[ data.class or "?" ]) or
 			  (module.db.filterType == 3 and module.db.roleBySpec[ data.spec or 0 ] and module.db.filter:find( module.db.roleBySpec[ data.spec or 0 ] )) or
 			  (module.db.filterType == 4 and module.db.filter:find( "_"..(data.class or "unknown") ))
 			))) and isInRaid then
@@ -1319,7 +1312,6 @@ function module.options:Load()
 					line.otherInfoTooltipFrame:Hide()
 
 					line.ilvl:SetText("")
-					
 
 					if module.db.page == 1 then
 						line.ilvl:SetText(ilvl_def)
@@ -1359,20 +1351,20 @@ function module.options:Load()
 									itemLevel = items_ilvl[slotID] or itemLevel
 									icon.text:SetText("|c"..(itemColor or "ffffffff")..(itemLevel or ""))
 
-									local isSlotForEnchant = 
-										(slotID == 2 and IS_LOW) or 	
-										slotID == 11 or 		
-										slotID == 12 or 		
-										(slotID == 16) or 		
-										(slotID == 17 and module.db.specHasOffhand[spec or 0]) or 	
-										(slotID == 15 and IS_SL and not IS_MN) or 	
-										(slotID == 8 and (IS_DF or (module:GetSpecMainStat(spec)=="agi" and IS_SL))) or 	
-										(slotID == 9 and (IS_DF or (module:GetSpecMainStat(spec)=="int" and IS_SL)) and not IS_MN) or 	
-										(slotID == 10 and ((module:GetSpecMainStat(spec)=="str" and IS_SL) and not IS_DF)) or 	
-										(slotID == 5 and IS_SL) or 	
-										(slotID == 7 and IS_DF)	or	
-										(slotID == 3 and IS_MN)	or	
-										(slotID == 1 and IS_MN)		
+									local isSlotForEnchant =
+										(slotID == 2 and IS_LOW) or
+										slotID == 11 or
+										slotID == 12 or
+										(slotID == 16) or
+										(slotID == 17 and module.db.specHasOffhand[spec or 0]) or
+										(slotID == 15 and IS_SL and not IS_MN) or
+										(slotID == 8 and (IS_DF or (module:GetSpecMainStat(spec)=="agi" and IS_SL))) or
+										(slotID == 9 and (IS_DF or (module:GetSpecMainStat(spec)=="int" and IS_SL)) and not IS_MN) or
+										(slotID == 10 and ((module:GetSpecMainStat(spec)=="str" and IS_SL) and not IS_DF)) or
+										(slotID == 5 and IS_SL) or
+										(slotID == 7 and IS_DF)	or
+										(slotID == 3 and IS_MN)	or
+										(slotID == 1 and IS_MN)
 
 									if isSlotForEnchant and isLemix then
 										isSlotForEnchant = false
@@ -1381,12 +1373,12 @@ function module.options:Load()
 									if not ExRT.isClassic and not ExRT.isFE and (
 										(enchantID == 0 and isSlotForEnchant and module.db.colorizeNoEnch) or
 										(items_ilvl[slotID] and items_ilvl[slotID] > 0 and items_ilvl[slotID] < colorizeLowIlvl630 and module.db.colorizeLowIlvl) or
-										(module.db.colorizeNoGems and ExRT.F.IsBonusOnItem(item,module.db.socketsBonusIDs) and IsItemHasNotGem(item)) or 
-										(module.db.colorizeNoGems and (slotID == 16 or slotID == 17) and itemQuality == 6 and IsArtifactItemHasNot3rdGem(item)) or 
+										(module.db.colorizeNoGems and ExRT.F.IsBonusOnItem(item,module.db.socketsBonusIDs) and IsItemHasNotGem(item)) or
+										(module.db.colorizeNoGems and (slotID == 16 or slotID == 17) and itemQuality == 6 and IsArtifactItemHasNot3rdGem(item)) or
 										(module.db.colorizeNoTopEnchGems and not IsTopEnchAndGems(item) and isSlotForEnchant) or
 										(items_ilvl[slotID] and items_ilvl[slotID] > 0 and items_ilvl[slotID] < colorizeLowIlvl685 and module.db.colorizeLowIlvl685) or
 										(module.db.colorizeLowIlvlCustom and items_ilvl[slotID] and items_ilvl[slotID] > 0 and items_ilvl[slotID] < module.db.colorizeLowIlvlCustomN)
-										
+
 									) then
 										icon.border:Show()
 									end
@@ -1405,7 +1397,6 @@ function module.options:Load()
 							local it = -1
 
 							local timeUpdate,tree = strsplit(":",data,2)
-
 
 							while tree do
 								local spellID,spellRanks,on = strsplit(":",tree,3)
@@ -1871,13 +1862,13 @@ function module.options:Load()
 				local data = nowDB[i][2]
 				local isInRaid = (not VMRT.InspectViewer.HideNotInRaid) or (VMRT.InspectViewer.HideNotInRaid and data and UnitName( nowDB[i][1] ))
 				if (not module.db.filter or (data and (
-				  (module.db.filterType == 1 and module.db.filter == data.class) or 
-				  (module.db.filterType == 2 and module.db.filter == module.db.armorType[ data.class or "?" ]) or 
+				  (module.db.filterType == 1 and module.db.filter == data.class) or
+				  (module.db.filterType == 2 and module.db.filter == module.db.armorType[ data.class or "?" ]) or
 				  (module.db.filterType == 3 and module.db.roleBySpec[ data.spec or 0 ] and module.db.filter:find( module.db.roleBySpec[ data.spec or 0 ] )) or
 				  (module.db.filterType == 4 and module.db.filter:find( "_"..(data.class or "unknown") ))
 				))) and isInRaid then
 					counter = counter + 1
-	
+
 					local name = nowDB[i][1]
 					local line = module.options.talentsScrollFrame.lines[counter]
 					if not line then
@@ -1886,14 +1877,14 @@ function module.options:Load()
 					line.name:SetText(name)
 					line.unit = name
 
-					for j=1,#line.talentsIcons do 
+					for j=1,#line.talentsIcons do
 						if line.talentsIcons[j]:IsShown() then
 							line.talentsIcons[j]:Hide()
 						else
 							break
 						end
 					end
-					for j=1,#line.talentsLines do 
+					for j=1,#line.talentsLines do
 						if line.talentsLines[j]:IsShown() then
 							line.talentsLines[j]:Hide()
 						else
@@ -1919,14 +1910,14 @@ function module.options:Load()
 						else
 							line.class.texture:SetTexture("Interface\\Icons\\INV_MISC_QUESTIONMARK")
 						end
-	
+
 						local spec = data.spec
 						local specIcon = module.db.specIcons[spec]
 						if not specIcon and VMRT and VMRT.ExCD2 and VMRT.ExCD2.gnGUIDs and VMRT.ExCD2.gnGUIDs[ name ] then
 							spec = VMRT.ExCD2.gnGUIDs[ name ]
 							specIcon = module.db.specIcons[spec]
 						end
-	
+
 						if specIcon then
 							line.spec.texture:SetTexture(specIcon)
 							line.spec.id = spec
@@ -1948,16 +1939,16 @@ function module.options:Load()
 								local node = tree[j]
 								local x = (node.x - tree.minX) / (tree.maxX - tree.minX) * (line.WIDTH - 16 - 20)
 								local y = (node.y - tree.minY) / (tree.maxY - tree.minY) * (line.HEIGHT - 16 - 10)
-	
+
 								local icon = line:GetTalentIcon(j,true)
 								icon:SetPoint("TOPLEFT",x+10,-y-5)
-	
+
 								local _,_,spellTexture = GetSpellInfo(node.spellID)
 								icon.texture:SetTexture(spellTexture)
 								icon.link = GetSpellLink(node.spellID)
 								icon.spellID = node.spellID
 								icon.needRank = node.max
-	
+
 								icon.texture:SetDesaturated(true)
 								icon:SetAlpha(0.5)
 
@@ -1965,7 +1956,7 @@ function module.options:Load()
 									icon:Hide()
 								end
 							end
-	
+
 							for j=1,1000 do
 								local spellID = data[j]
 								if not spellID then
@@ -1978,32 +1969,32 @@ function module.options:Load()
 										icon.texture:SetTexture(spellTexture)
 										icon.link = GetSpellLink(spellID)
 									end
-									
+
 									icon.texture:SetDesaturated(false)
 									icon:SetAlpha(1)
-		
+
 									if icon.needRank and data[-j] then
 										icon.text:SetText(data[-j])
 									end
 								end
 							end
-	
+
 							for j=1,#tree do
 								local node = tree[j]
 								if node.edges then
 									for k=1,#node.edges do
 										local l = line:GetTalentLine()
-	
+
 										local main = line:GetTalentIcon(j)
 										local target = line:GetTalentIcon(tree.nodeIDToNum[ node.edges[k] ])
-	
+
 										if main and target then
 											if main.texture:IsDesaturated() or target.texture:IsDesaturated() then
 												l:SetDesaturated(true)
 											else
 												l:SetDesaturated(false)
 											end
-		
+
 											l:SetStartPoint("CENTER",main,0,-8)
 											l:SetEndPoint("CENTER",target,0,8)
 										end
@@ -2077,7 +2068,7 @@ function module.options:Load()
 			end
 			item.texture:SetTexCoord(.1,.9,.1,.9)
 			item:SetFrameStrata("TOOLTIP")
-			item:SetScript("OnEnter",function(self) 
+			item:SetScript("OnEnter",function(self)
 				GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 				GameTooltip:SetAzeritePower(tonumber(self.azerite.itemID), select(4,GetItemInfo(self.azerite.itemLink)), self.azerite.id, self.azerite.itemLink)
 				GameTooltip:Show()
@@ -2238,7 +2229,7 @@ function module.options:Load()
 				self:SetAlpha(1)
 				module.options:showPage()
 			end)
-		end	  
+		end
 	end
 
 	local function Line_OnEnter(self)
@@ -2374,7 +2365,6 @@ function module.options:Load()
 		line:SetScript("OnLeave",Line_OnLeave)
 	end
 
-
 	local function Line_GetTalentLine(self)
 		local line
 		for i=1,#self.talentsLines do
@@ -2409,7 +2399,7 @@ function module.options:Load()
 			icon:SetScript("OnEnter",Lines_ItemIcon_OnEnter)
 			icon:SetScript("OnLeave",Lines_ItemIcon_OnLeave)
 			icon:SetScript("OnClick",Lines_ItemIcon_OnClick)
-			
+
 			icon:Hide()
 		end
 		if isFreshCall then
@@ -2507,8 +2497,7 @@ function module.options:Load()
 		end
 	end)
 
-
-	self.refreshAllButton = ELib:Button(self,L.InspectViewerRefreshAll):Size(120,20):Point("TOPRIGHT",self.borderList,"BOTTOMRIGHT",-1,1):OnClick(function() 
+	self.refreshAllButton = ELib:Button(self,L.InspectViewerRefreshAll):Size(120,20):Point("TOPRIGHT",self.borderList,"BOTTOMRIGHT",-1,1):OnClick(function()
 		for _, name in ExRT.F.IterateRoster do
 			parentModule:AddToQueue(name)
 		end
@@ -2573,8 +2562,8 @@ function module.options:Load()
 	end)
 	self.moreInfoWindow.textData  = ELib:Text(self.moreInfoWindow,"",11):Size(225,180):Point("TOP",0,-32):Top():Color()
 
-	self.buttonForce = ELib:Button(self,L.InspectViewerForce):Size(60,20):Point("RIGHT",self.moreInfoButton,"LEFT",-5,0):OnClick(function(self) 
-		parentModule:Force() 
+	self.buttonForce = ELib:Button(self,L.InspectViewerForce):Size(60,20):Point("RIGHT",self.moreInfoButton,"LEFT",-5,0):OnClick(function(self)
+		parentModule:Force()
 		self:SetEnabled(false)
 	end)
 

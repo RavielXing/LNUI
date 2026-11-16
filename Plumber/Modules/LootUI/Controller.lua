@@ -1,11 +1,10 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local LootUI = addon.LootUI; ---@class LootUISystem
+local LootUI = addon.LootUI;
 local Def = LootUI.Defination;
 local MainFrame = LootUI.MainFrame;
 local FastLoot = LootUI.FastLoot;
-
 
 local GetCurrencyDisplayInfo = API.GetCurrencyDisplayInfo;
 local GetCurrencyIDFromLink = C_CurrencyInfo.GetCurrencyIDFromLink;
@@ -27,14 +26,12 @@ local Secret_CanAccess = API.Secret_CanAccess;
 local StripHyperlinks = API.StripHyperlinks;
 local time = time;
 
-
 local EventListeners = {};
 LootUI.EventListeners = EventListeners;
 
+local OverflowWarningShown = {};
 
-local OverflowWarningShown = {};    --[currencyID] = true
-
-local ItemIDxQuestTypes = {};   --Cache
+local ItemIDxQuestTypes = {};
 
 local function CreateItemDataFromLink(link, slotIndex, icon, name, quantity, quality, locked, questType)
 	local id, _, _, _, texture, classID, subclassID = GetItemInfoInstant(link);
@@ -51,8 +48,7 @@ local function CreateItemDataFromLink(link, slotIndex, icon, name, quantity, qua
 	local craftQuality = GetItemCraftingQuality(link);
 
 	if not (name and quality) then
-		-- For quest item, always skip if you receive it outside the loot time window.
-		-- Example: If you fly past a World Quest area and receive a quest item, don't show it.
+
 		if classID == 12 then
 			if (not EventListeners.Primary.lootEventTime) or (time() - EventListeners.Primary.lootEventTime) > 2 then
 				return
@@ -157,10 +153,10 @@ end
 
 local function BuildSlotData(slotIndex)
 	local _, slotType, craftQuality, id, itemOverflow, classID, subclassID, questType, hideCount;
-	local icon, name, quantity, currencyID, quality, locked, isQuestItem, questID, isActive, isCoin = GetLootSlotInfo(slotIndex);   --the last 3 args are not presented in Classic/Cata
+	local icon, name, quantity, currencyID, quality, locked, isQuestItem, questID, isActive, isCoin = GetLootSlotInfo(slotIndex);
 	local link = GetLootSlotLink(slotIndex);
 	slotType = GetLootSlotType(slotIndex) or 0;
-	isCoin = isCoin or slotType == 2;	--Enum.LootSlotType.Money
+	isCoin = isCoin or slotType == 2;
 
 	local data;
 
@@ -170,7 +166,7 @@ local function BuildSlotData(slotIndex)
 		if slotType == Def.SLOT_TYPE_ITEM then
 			if questID and not isActive then
 				questType = Def.QUEST_TYPE_NEW;
-			elseif questID or isQuestItem then  --Quest Required Item doesn't have questID
+			elseif questID or isQuestItem then
 				questType = Def.QUEST_TYPE_ONGOING;
 			end
 			data = CreateItemDataFromLink(link, slotIndex, icon, name, quantity, quality, locked, questType);
@@ -195,14 +191,12 @@ local function ShouldRebuildSlotData(slotIndex, existingData)
 	end
 end
 
-
 local MerchantFrame = MerchantFrame;
 local MailFrame = MailFrame;
 local function IsMerchantFrameVisible()
-	--(when alwaysListenLootMsg is true) we don't want to show alert when interacting with vendor or mailbox
+
 	return MailFrame:IsVisible() or MerchantFrame:IsVisible();
 end
-
 
 local function ShouldAutoLoot(isAutoLoot)
 	if not isAutoLoot then
@@ -213,18 +207,16 @@ local function ShouldAutoLoot(isAutoLoot)
 	return isAutoLoot;
 end
 
-
--- Primary EventListener
 do
 	local EL = CreateFrame("Frame");
 	EventListeners.Primary = EL;
 
-	EL.msgListeningDuration = 1.5;         --Unregister ChatMSG x seconds after LOOT_CLOSED
+	EL.msgListeningDuration = 1.5;
 
 	local StaticEvents = {
 		"LOOT_OPENED", "LOOT_CLOSED", "LOOT_READY",
 		"UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED",
-		--"TRANSMOG_COLLECTION_SOURCE_ADDED",
+
 	};
 
 	local LootResponseEvents = {
@@ -316,7 +308,7 @@ do
 
 		for slotIndex = 1, numItems do
 			if LootSlotHasItem(slotIndex) then
-				--should
+
 				if (not self.currentLoot[slotIndex]) or ShouldRebuildSlotData(slotIndex, self.currentLoot[slotIndex]) then
 					local data = BuildSlotData(slotIndex);
 					self.currentLoot[slotIndex] = data;
@@ -409,7 +401,7 @@ do
 			MainFrame:DisplayPendingLoot();
 		else
 			if MainFrame.errorMode then
-				--LOOT_OPENED can keep re-firing after a failed attempt (e.g. bag full), so don't retry LootSlot() here or it'll spam the server (and DC you)
+
 				return
 			end
 
@@ -424,7 +416,7 @@ do
 			if isAutoLoot then
 				FastLoot:LOOT_OPENED(true);
 			else
-				-- Force auto loot
+
 				FastLoot:Start();
 			end
 		end
@@ -434,7 +426,7 @@ do
 		if state then
 			self:ListenDynamicEvents(false);
 			EventListeners.EmptyLootWatcher:StartWatching();
-			-- Clear any queued entries when entering Manual Mode
+
 			EventListeners.QueueFrame:WipeQueue();
 			self.overflowedCurrencies = nil;
 		else
@@ -450,8 +442,6 @@ do
 	end
 
 	function EL:OnLootReady(isAutoLoot)
-		-- If we loot too fast, sometimes LOOT_OPENED doesn't fire
-		-- Only LOOT_READY and LOOT_CLOSED
 
 		self.lootReady = true;
 		self.lootEventTime = time();
@@ -514,7 +504,7 @@ do
 			self.dynamicEventsRegistered = true;
 
 			if not self.playerGUID then
-				self.playerGUID = UnitGUID("player"); -- Never secret for "player" it seems
+				self.playerGUID = UnitGUID("player");
 			end
 
 			self:RegisterEvent("CHAT_MSG_LOOT");
@@ -538,7 +528,7 @@ do
 		else
 			return;
 		end
-		--print("ListenDynamicEvents", state);
+
 	end
 
 	function EL:RequestUnregisterDynamicEvents()
@@ -617,7 +607,7 @@ do
 	end
 
 	function EL:OnLootToast(typeIdentifier, itemLink, quantity, specID, sex, isPersonal, lootSource, lessAwesome, isUpgraded, isCorrupted)
-		--See Blizzard_FrameXML/Mainline/AlertFrames.lua
+
 		if typeIdentifier == "item" then
 			local itemName, _, itemRarity, _, _, _, _, _, _, itemTexture = GetItemInfo(itemLink);
 			local id, _, _, _, _, classID, subclassID = GetItemInfoInstant(itemLink);
@@ -685,38 +675,33 @@ do
 	end
 
 	function EL:OnEvent(event, ...)
-		--if string.find(event, "LOOT_") or event == "PLAYER_MONEY" then
-		--	print(event, GetTimePreciseSec(), ...); -- DEBUG
-		--end
 
 		if event == "LOOT_OPENED" then
 			self:OnLootOpened(...);
 		elseif event == "LOOT_READY" then
 			self:OnLootReady(...);
 		elseif event == "LOOT_CLOSED" then
-			--Usually fire two times in a row. In this case "GetNumLootItems" returns the re-looted value during the first trigger.
-			--Can fire only one time if player leaves the corpse fast. And "LOOT_SLOT_CLEARED" won't trigger. Items are fully looted and "GetNumLootItems" returns 0
+
 			self:OnLootClosed();
 		elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
 			MainFrame:OnUIScaleChanged();
 		elseif event == "UI_ERROR_MESSAGE" or event == "LOOT_BIND_CONFIRM" then
-			--ERR_INV_FULL, ERR_LOOT_CANT_LOOT_THAT, ERR_LOOT_CANT_LOOT_THAT_NOW, ERR_LOOT_ROLL_PENDING
+
 			if self.lootOpened or self.lootReady then
 				local errorType, message = ...
-				-- I'm not 100% certain which errorTypes are loot error so let's check everything
+
 				if true or errorType then
 					self:CheckRemainingLoot();
 				end
 			end
 		elseif event == "CHAT_MSG_LOOT" or event == "CHAT_MSG_CURRENCY" then
-			--This is the most robust way to determine what's been looted.
-			--Less responsive and more costly
+
 			if not IsMerchantFrameVisible() then
 				if event == "CHAT_MSG_LOOT" then
 					if self:IsMessageSenderPlayer(...) then
 						self:ProcessMessageItem(...);
 					end
-				elseif event == "CHAT_MSG_CURRENCY" and not Def.SHOW_ALL_CURRENCY_CHANGE then    --guid is nil. Appear later than other chat events (~0.8s delay)
+				elseif event == "CHAT_MSG_CURRENCY" and not Def.SHOW_ALL_CURRENCY_CHANGE then
 					self:ProcessMessageCurrency(...);
 				end
 			end
@@ -727,13 +712,11 @@ do
 		elseif event == "CURRENCY_DISPLAY_UPDATE" then
 			self:OnCurrencyDisplayUpdate(...);
 		elseif event == "LOOT_SLOT_CHANGED" then
-			--Can happen during AoE Loot
+
 			self:OnLootSlotChanged(...);
 		elseif event == "LOOT_SLOT_CLEARED" then
 			self:OnLootSlotCleared(...);
-		--elseif event == "SHOW_LOOT_TOAST" then
-			--not used. When this option is enabled, we'll listen chat loot events all the time instead of after looting
-		--    self:OnLootToast(...);
+
 		end
 	end
 
@@ -765,7 +748,7 @@ do
 	EL.IsMessageSenderPlayer = EL.IsMessageSenderPlayer_Retail;
 
 	function EL:IsMessageSenderPlayer_Classic(text, _, _, _, playerName)
-		--Payloads are different on Classic!
+
 		if not self.playerName then
 			self.playerName = UnitName("player");
 		end
@@ -783,23 +766,22 @@ do
 		table.insert(PlumberDevData.CurrencyMessages, text);
 	end
 
-
 	local tonumber = tonumber;
 	local match = string.match;
 	local find = string.find;
 	local ITEM_CHANGED = L["Item Changed"];
 
 	function EL:ProcessMessageItem(text)
-		--Do we need to use the whole itemlink?
+
 		local itemID = match(text, "item:(%d+)", 1);
 		if itemID then
 			itemID = tonumber(itemID);
 			if itemID then
-				--Debug_LogLootMessage(text)
+
 				local link, name = match(text, "|H(item:.+)|h%[(.+)%]|h");
 				if link then
 					if not find(text, ITEM_CHANGED) then
-						--Ignore item upgrade: Your %s was changed to %s.
+
 						local slotIndex = 0;
 						local quantity = GetItemCountFromText(text);
 						local data = CreateItemDataFromLink(link, slotIndex, nil, name, quantity);
@@ -819,7 +801,7 @@ do
 		local currencyID = match(text, "currency:(%d+)", 1);
 		if currencyID then
 			currencyID = tonumber(currencyID);
-			--Debug_LogLootMessage(text)
+
 			if currencyID then
 				local link, _name = match(text, "|H(currency:.+)|h%[(.+)%]|h");
 				local currencyInfo = link and GetCurrencyInfoFromLink(link);
@@ -862,11 +844,10 @@ do
 		end
 	end
 
-
 	local ModifiedCurrencyQuantity = {
-		--TEMP FIX: The two currencies return 100x the actual value when looted from chests or bodies for some reasons
-		[1602] = 0.01,	--Conquest
-		[2123] = 0.01,	--Bloody Tokens
+
+		[1602] = 0.01,
+		[2123] = 0.01,
 	};
 
 	function EL:OnCurrencyDisplayUpdate(currencyID, quantity, quantityChange, quantityGainSource, destroyReason)
@@ -883,7 +864,6 @@ do
 
 			local name, icon, quality = GetCurrencyDisplayInfo(currencyID);
 			if name then
-				--print(name, currencyID, quantity, quantityChange, quantityGainSource);    --debug
 
 				if quantityChange > 2000 and ModifiedCurrencyQuantity[currencyID] then
 					quantityChange = math.floor(quantityChange * 0.01);
@@ -928,16 +908,14 @@ do
 	addon.CallbackRegistry:Register("LOADING_SCREEN_DISABLED", EL.OnLoadingScreenDisabled, EL);
 end
 
-
--- Item Queue
 do
 	local QueueFrame = CreateFrame("Frame");
 	EventListeners.QueueFrame = QueueFrame;
 
 	local function OnUpdate_DisplayLootResult(self, elapsed)
-		--The response should be as swift as possible but we must count for event delay
+
 		self.t = self.t + elapsed;
-		if self.t > 0.15 then   --5/60
+		if self.t > 0.15 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
 			if not MainFrame:IsInMaualModeOrEditMode() then
@@ -949,7 +927,6 @@ do
 	function QueueFrame:QueueDisplayLoot(lootData)
 		if not (lootData and lootData.quantity) then return; end
 		if MainFrame:IsInMaualModeOrEditMode() then return; end
-
 
 		if not self.lootQueue then
 			self.lootQueue = {};
@@ -1008,7 +985,6 @@ do
 		LootUI.QueueDisplayLoot(data);
 	end
 
-
 	local function TooltipFunc_Reputation(tooltip, factionID)
 		local text, factionName = API.GetFactionStatusText(factionID, true, true);
 		if text and factionName then
@@ -1043,8 +1019,6 @@ do
 	end
 end
 
-
--- Money Change Listener
 do
 	local MoneyListener = CreateFrame("Frame");
 	EventListeners.MoneyListener = MoneyListener;
@@ -1075,15 +1049,15 @@ do
 	end
 
 	MoneyListener.interactionTypes = {
-		--Enum.PlayerInteractionType
-		3, 4,   --Gossip, QuestGiver
-		8, 10,  --Banker, GuildBanker
-		5, 12,  --Merchant, Vendor
-		17,     --MailInfo
+
+		3, 4,
+		8, 10,
+		5, 12,
+		17,
 	};
 
 	function MoneyListener:IsInteracting()
-		--Defer and merge changes when interacting with certain NPCs
+
 		for _, id in ipairs(self.interactionTypes) do
 			if IsInteractingWithNpcOfType(id) then
 				return true;
@@ -1124,11 +1098,7 @@ do
 	end
 end
 
-
--- Empty Loot Watcher
 do
-	-- After LOOT_OPENED, check if there is any loot every 1 s
-	-- If not, triggers a LOOT_CLOSED to close the MainFrame as a failsafe
 
 	local EmptyLootWatcher = CreateFrame("Frame");
 	EventListeners.EmptyLootWatcher = EmptyLootWatcher;
@@ -1154,7 +1124,6 @@ do
 		self:SetScript("OnUpdate", nil);
 	end
 end
-
 
 function EventListeners:Enable()
 	self.enabled = true;

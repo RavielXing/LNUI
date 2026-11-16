@@ -1,13 +1,12 @@
 local _,rematch = ...
 rematch.timer = {}
 
-
-local running = {} 
-local isRunning = {} 
-local times = {} 
-local arg1s = {} 
-local arg2s = {} 
-local arg3s = {} 
+local running = {}
+local isRunning = {}
+local times = {}
+local arg1s = {}
+local arg2s = {}
+local arg3s = {}
 
 local frame = CreateFrame("Frame")
 frame:Hide()

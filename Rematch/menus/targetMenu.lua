@@ -72,7 +72,6 @@ function rematch.targetMenu:HasNoTeam(targetID)
     return not rematch.savedTargets:GetTeams(targetID)
 end
 
-
 function rematch.targetMenu:BuildTeamSubMenu(targetID,menu,func)
     local def = rematch.menus:GetDefinition(menu)
     for i=#def,2,-1 do

@@ -7,7 +7,7 @@ local libVersion = 51
 if type(ELib)=='table' and type(ELib.V)=='number' and ELib.V > libVersion then return end
 
 local ELib = {}
-if isExRT then		
+if isExRT then
 	_G.ELib = ELib
 end
 ExRT.lib = ELib
@@ -31,7 +31,7 @@ do
 			return self
 		end
 
-		if arg5 then 
+		if arg5 then
 			self:SetPoint(arg1,arg2,arg3,arg4,arg5)
 		elseif arg4 then
 			self:SetPoint(arg1,arg2,arg3,arg4)
@@ -120,7 +120,6 @@ do
 	ELib.ModObjFuncs = Mod
 end
 
-
 local DEFAULT_FONT = ExRT.F and ExRT.F.defFont or "Interface\\AddOns\\"..GlobalAddonName.."\\media\\skurri.ttf"
 local DEFAULT_BORDER = ExRT.F and ExRT.F.defBorder or "Interface\\AddOns\\"..GlobalAddonName.."\\media\\border.tga"
 
@@ -176,7 +175,6 @@ end
 local UIDropDownMenu_StartCounting = UIDropDownMenu_StartCounting or ExRT.NULLfunc or function()end
 local UIDropDownMenu_StopCounting = UIDropDownMenu_StopCounting or ExRT.NULLfunc or function()end
 
-
 local Templates = {}
 
 function ELib:Template(name,parent)
@@ -229,10 +227,10 @@ end
 
 do
 	local ICONS = {
-		[1] = {{0.5,0.5625,0.5,0.625},{1,1,1,.7},{.8,0,0,1}},			
-		[2] = {{0.1875,0.25,0.5,0.625},{1,1,1,.7},{0.9,0.75,0,1}},		
-		[3] = {{0.25,0.3125,0.5,0.625},{1,1,1,.7},0,{1,1,1,1},{.3,.3,.3,.7}},	
-		[4] = {{0.3125,0.375,0.5,0.625},{1,1,1,.7},0,{1,1,1,1},{.3,.3,.3,.7}},	
+		[1] = {{0.5,0.5625,0.5,0.625},{1,1,1,.7},{.8,0,0,1}},
+		[2] = {{0.1875,0.25,0.5,0.625},{1,1,1,.7},{0.9,0.75,0,1}},
+		[3] = {{0.25,0.3125,0.5,0.625},{1,1,1,.7},0,{1,1,1,1},{.3,.3,.3,.7}},
+		[4] = {{0.3125,0.375,0.5,0.625},{1,1,1,.7},0,{1,1,1,1},{.3,.3,.3,.7}},
 		["blocks"] = {{0.1875,0.25,0.875,1},{1,1,1,.7},{0.9,0.75,0,1}},
 	}
 	function Templates:GUIcons(id,parent)
@@ -478,18 +476,18 @@ do
 		self.slider:SetPoint("TOPLEFT",2,-2)
 		self.slider:SetPoint("BOTTOMRIGHT",-2,2)
 		Templates:Border(self.slider,.22,.22,.3,1,1,2)
-		
+
 		self.slider.thumb = self.slider:CreateTexture(nil, "ARTWORK")
 		self.slider.thumb:SetColorTexture(.32,.32,.4,1)
 		self.slider.thumb:SetSize(28,10)
-		
+
 		self.slider:SetThumbTexture(self.slider.thumb)
 		self.slider:SetOrientation("HORIZONTAL")
 		self.slider:SetMinMaxValues(1,2)
 		self.slider:SetValue(1)
 		self.slider:SetValueStep(1)
 		self.slider:SetObeyStepOnDrag(true)
-		
+
 		self.slider.text = self.slider:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
 		self.slider.text:SetPoint("CENTER",0,0)
 
@@ -501,7 +499,7 @@ do
 		self.slider._SetValue = self.slider.SetValue
 
 		self.slider_create = nil
-	end	
+	end
 	local function OnEditChanged(self,isUser)
 		if not isUser then return end
 		if self:GetParent().editFunc then
@@ -724,7 +722,6 @@ do
 		return self
 	end
 end
-
 
 do
 	local function OnShow(self)
@@ -1071,7 +1068,7 @@ do
 		self.Middle:SetTexture("Interface\\Common\\Common-Input-Border")
 		self.Middle:SetTexCoord(0.0625,0.9375,0,0.625)
 
-		self:SetFontObject("GameFontWhite") 
+		self:SetFontObject("GameFontWhite")
 
 		self:SetScript("OnEscapePressed",OnEscapePressed)
 		self:SetScript("OnEditFocusLost",OnEditFocusLost)
@@ -1090,7 +1087,7 @@ do
 		self.Background:SetPoint("TOPLEFT")
 		self.Background:SetPoint("BOTTOMRIGHT")
 
-		self:SetFontObject("GameFontWhite") 
+		self:SetFontObject("GameFontWhite")
 
 		self:SetTextInsets(4, 4, 0, 0)
 
@@ -1408,7 +1405,6 @@ function Templates:ExRTRadioButtonModernTemplate(parent)
 	return self
 end
 
-
 function ELib.AddShadowComment(self,hide,moduleName,userComment,userFontSize,userOutline)
 	if self.moduleNameString then
 		if hide then
@@ -1640,8 +1636,8 @@ end
 
 do
 	local function SliderOnMouseWheel(self,delta)
-		if tonumber(self:GetValue()) == nil then 
-			return 
+		if tonumber(self:GetValue()) == nil then
+			return
 		end
 		if self.isVertical then
 			delta = -delta
@@ -1891,15 +1887,15 @@ do
 
 	local function Widget_SetHorizontal(self)
 		self.slider:SetOrientation("HORIZONTAL")
-		self.buttonUP:ClearAllPoints() 
-		self.buttonUP:SetPoint("LEFT",0,0) 
+		self.buttonUP:ClearAllPoints()
+		self.buttonUP:SetPoint("LEFT",0,0)
 		self.buttonUP.NormalTexture:SetTexCoord(0.4375,0.5,0.5,0.625)
 		self.buttonUP.HighlightTexture:SetTexCoord(0.4375,0.5,0.5,0.625)
 		self.buttonUP.PushedTexture:SetTexCoord(0.4375,0.5,0.5,0.625)
 		self.buttonUP.DisabledTexture:SetTexCoord(0.4375,0.5,0.5,0.625)
 
-		self.buttonDown:ClearAllPoints() 
-		self.buttonDown:SetPoint("RIGHT",0,0) 
+		self.buttonDown:ClearAllPoints()
+		self.buttonDown:SetPoint("RIGHT",0,0)
 		self.buttonDown.NormalTexture:SetTexCoord(0.375,0.4375,0.5,0.625)
 		self.buttonDown.HighlightTexture:SetTexCoord(0.375,0.4375,0.5,0.625)
 		self.buttonDown.PushedTexture:SetTexCoord(0.375,0.4375,0.5,0.625)
@@ -1946,7 +1942,7 @@ do
 				self.borderBottom:SetColorTexture(0.24,0.25,0.30,1)
 			end
 		end
-		
+
 		return self
 	end
 
@@ -1990,13 +1986,13 @@ do
 
 		self.buttonUP = ELib:Template(isOld and "UIPanelScrollUPButtonTemplate" or "ExRTButtonUpModernTemplate",self) or CreateFrame("Button",nil,self,isOld and "UIPanelScrollUPButtonTemplate" or "ExRTButtonUpModernTemplate")
 		self.buttonUP:SetSize(16,16)
-		self.buttonUP:SetPoint("TOP",0,0) 
+		self.buttonUP:SetPoint("TOP",0,0)
 		self.buttonUP:SetScript("OnClick",ScrollBarButtonUpClick)
 		self.buttonUP:SetScript("OnMouseDown",ScrollBarButtonUpMouseHoldDown)
 		self.buttonUP:SetScript("OnMouseUp",ScrollBarButtonUpMouseHoldUp)
 
 		self.buttonDown = ELib:Template(isOld and "UIPanelScrollDownButtonTemplate" or "ExRTButtonDownModernTemplate",self) or CreateFrame("Button",nil,self,isOld and "UIPanelScrollDownButtonTemplate" or "ExRTButtonDownModernTemplate")
-		self.buttonDown:SetPoint("BOTTOM",0,0) 
+		self.buttonDown:SetPoint("BOTTOM",0,0)
 		self.buttonDown:SetSize(16,16)
 		self.buttonDown:SetScript("OnClick",ScrollBarButtonDownClick)
 		self.buttonDown:SetScript("OnMouseDown",ScrollBarButtonDownMouseHoldDown)
@@ -2102,7 +2098,6 @@ do
 	function Tooltip:Edit_Click(linkData,link,button)
 		ExRT.F.LinkItem(nil,link)
 	end
-
 
 	local additionalTooltips = {}
 	local additionalTooltipBackdrop = {bgFile="Interface/Buttons/WHITE8X8",edgeFile="Interface/Tooltips/UI-Tooltip-Border",tile=false,edgeSize=14,insets={left=2.5,right=2.5,top=2.5,bottom=2.5}}
@@ -2427,8 +2422,8 @@ do
 		dropDownList[#dropDownList + 1] = {
 			text = ExRT.L.BossWatcherSelectFightClose,
 			notCheckable = true,
-			func = function() 
-				CloseDropDownMenus() 
+			func = function()
+				CloseDropDownMenus()
 			end,
 		}
 		if MenuUtil then
@@ -2466,7 +2461,7 @@ do
 			if not prev then
 				button:SetPoint("TOPLEFT", 10, 24)
 			else
-				button:SetPoint("LEFT", prev, "RIGHT", 0, 0)				
+				button:SetPoint("LEFT", prev, "RIGHT", 0, 0)
 			end
 			prev = button
 		end
@@ -2624,8 +2619,8 @@ do
 	end
 
 	function ELib:Text(parent,text,size,template)
-		if template == 0 then 
-			template = nil 
+		if template == 0 then
+			template = nil
 		elseif not template then
 			template = "ExRTFontNormal"
 		end
@@ -2752,7 +2747,6 @@ do
 		return self
 	end
 
-
 	local function BackgroundText_Check(self)
 		local text = self:GetText()
 		if (not text or text == "") and not self:HasFocus() then
@@ -2850,7 +2844,7 @@ do
 			self:SetFontObject(ExRTFontNormal)
 			self:SetTextColor(1,1,1,1)
 			self:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8",edgeFile = DEFAULT_BORDER,edgeSize = 8,tileSize = 0,insets = {left = 2.5,right = 2.5,top = 2.5,bottom = 2.5}})
-			self:SetBackdropColor(0, 0, 0, 0.8) 
+			self:SetBackdropColor(0, 0, 0, 0.8)
 			self:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
 			self:SetTextInsets(10,10,0,0)
 		end
@@ -2929,13 +2923,13 @@ do
 	end
 	local function ScrollFrameScrollBarValueChanged(self,value)
 		local parent = self:GetParent():GetParent()
-		parent:SetVerticalScroll(value) 
+		parent:SetVerticalScroll(value)
 		self:UpdateButtons()
 		CheckHideScroll(self)
 	end
 	local function ScrollFrameScrollBarValueChangedH(self,value)
 		local parent = self:GetParent():GetParent()
-		parent:SetHorizontalScroll(value) 
+		parent:SetHorizontalScroll(value)
 		self:UpdateButtons()
 	end
 	local function ScrollFrameChangeHeight(self,newHeight)
@@ -2988,7 +2982,7 @@ do
 			self.backdrop:SetBackdropColor(0,0,0,0)
 		end
 
-		self.content = CreateFrame("Frame", nil, self) 
+		self.content = CreateFrame("Frame", nil, self)
 		self:SetScrollChild(self.content)
 
 		self.isModern = not isOld
@@ -3043,7 +3037,7 @@ do
 	local function SliderBoxCreateButton(parent,text,diff)
 		local self = CreateFrame("Button",nil,parent, BackdropTemplateMixin and "BackdropTemplate")
 		self:SetBackdrop(SliderBackdropTable)
-		self:SetBackdropColor(0, 0, 0, 0.8) 
+		self:SetBackdropColor(0, 0, 0, 0.8)
 		self:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
 		self.text = self:CreateFontString(nil,"ARTWORK","GameFontNormal")
 		self.text:SetAllPoints()
@@ -3080,7 +3074,7 @@ do
 		local self = CreateFrame("Frame",nil,parent)
 		self.middle = CreateFrame("Frame",nil,self, BackdropTemplateMixin and "BackdropTemplate")
 		self.middle:SetBackdrop(SliderBackdropTable)
-		self.middle:SetBackdropColor(0, 0, 0, 0.8) 
+		self.middle:SetBackdropColor(0, 0, 0, 0.8)
 		self.middle:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
 
 		self.middle:SetScript("OnEnter",ELib.Tooltip.Std)
@@ -3114,12 +3108,12 @@ end
 
 do
 	local function ButtonOnEnter(self)
-		ELib.Tooltip.Show(self,"ANCHOR_TOP",self.tooltip,{type(self.tooltipText) == 'function' and self.tooltipText(self) or self.tooltipText,1,1,1,true}) 
+		ELib.Tooltip.Show(self,"ANCHOR_TOP",self.tooltip,{type(self.tooltipText) == 'function' and self.tooltipText(self) or self.tooltipText,1,1,1,true})
 	end
 	local function Widget_Tooltip(self,text)
 		self.tooltip = self:GetText()
-		if self.tooltip == "" or not self.tooltip then 
-			self.tooltip = text 
+		if self.tooltip == "" or not self.tooltip then
+			self.tooltip = text
 		else
 			self.tooltipText = text
 		end
@@ -3149,7 +3143,7 @@ do
 		self.Texture:SetGradient("HORIZONTAL",CreateColor(0.20,0.21,0.25,1), CreateColor(0.05,0.06,0.09,1))
 		self.TextObj = self:GetTextObj()
 		self.TextObj:SetPoint("CENTER",-5,0)
-		
+
 		local group = self:CreateAnimationGroup()
 		group:SetScript('OnFinished', function() group:Play() end)
 		local rotation = group:CreateAnimation('Rotation')
@@ -3179,7 +3173,7 @@ do
 		self:OnEnter(OnEnter):OnLeave(OnLeave)
 
 		return self
-	end	
+	end
 	local function Widget_IconSize(self,diff)
 		self.icon:ClearAllPoints()
 		self.icon:SetPoint("TOPLEFT",-diff,diff)
@@ -3210,7 +3204,7 @@ do
 		return self
 	end
 	function ELib.CreateButton(parent,width,height,relativePoint,x,y,text,isDisabled,tooltip,template)
-		local self = ELib:Button(parent,text,template or 0):Size(width,height):Point(relativePoint or "TOPLEFT",x,y) 
+		local self = ELib:Button(parent,text,template or 0):Size(width,height):Point(relativePoint or "TOPLEFT",x,y)
 		if tooltip then self:Tooltip(tooltip) end
 		if isDisabled then self:Disable() end
 		return self
@@ -3367,7 +3361,7 @@ do
 		elseif not template then
 			template = "ExRTCheckButtonModernTemplate"
 		end
-		local self = ELib:Template(template,parent) or CreateFrame("CheckButton",nil,parent,template)  
+		local self = ELib:Template(template,parent) or CreateFrame("CheckButton",nil,parent,template)
 		self.text:SetText(text or "")
 		self:SetChecked(state and true or false)
 		self:SetScript("OnEnter",CheckBoxOnEnter)
@@ -3432,7 +3426,7 @@ do
 			template = "ExRTRadioButtonModernTemplate"
 		end
 
-		local self = ELib:Template(template,parent) or CreateFrame("CheckButton",nil,parent,template)  
+		local self = ELib:Template(template,parent) or CreateFrame("CheckButton",nil,parent,template)
 		self.text:SetText(text or "")
 		self:SetChecked(checked and true or false)
 
@@ -3487,7 +3481,7 @@ do
 			self:SetFrameLevel(self.level)
 		else
 			HelpPlate.Hide(isUser)
-		end			
+		end
 
 		if self.shitInterface and HelpPlate_Hide then
 			for i=1,#HELP_PLATE_BUTTONS do
@@ -3512,7 +3506,7 @@ do
 			helpPlate = self.helpPlateArray
 		end
 		if helpPlate and HelpPlate and HelpPlate.Show and not HelpPlate.IsShowingHelpInfo(helpPlate) then
-			HelpPlate.Show(helpPlate, self.parent, self) 
+			HelpPlate.Show(helpPlate, self.parent, self)
 		elseif helpPlate and (not HelpPlate or not HelpPlate.Show) and not HelpPlate_IsShowing(helpPlate) then
 			HelpPlate_Show(helpPlate, self.parent, self, true)
 			self:SetFrameStrata( HelpPlate:GetFrameStrata() )
@@ -3549,7 +3543,7 @@ do
 	end
 	function ELib.CreateHelpButton(parent,helpPlateArray,isTab)
 		local self = CreateFrame("Button",nil,parent,"MainHelpPlateButton")
-		self:SetPoint("CENTER",parent,"TOPLEFT",0,0) 
+		self:SetPoint("CENTER",parent,"TOPLEFT",0,0)
 		self:SetScale(0.8)
 		local interfaceStrata = nil
 		interfaceStrata = "FULLSCREEN_DIALOG"
@@ -3588,7 +3582,7 @@ do
 				self.anim.timer:SetDuration(.25)
 				self.anim.timer.line = self
 				self.anim.timer.main = mainFrame
-				self.anim.timer:SetScript("OnUpdate", function(self,elapsed) 
+				self.anim.timer:SetScript("OnUpdate", function(self,elapsed)
 					local p = self:GetProgress()
 					local cR,cG,cB,cA = self.fR + (self.tR - self.fR) * p, self.fG + (self.tG - self.fG) * p, self.fB + (self.tB - self.fB)* p, self.fA + (self.tA - self.fA) * p
 					self.cR, self.cG, self.cB, self.cA = cR,cG,cB,cA
@@ -3847,7 +3841,7 @@ do
 		line.iconRight:SetSize(self.LINE_HEIGHT or 16,self.LINE_HEIGHT or 16)
 
 		if self.isCheckList then
-			line.chk = ELib:Template("ExRTCheckButtonModernTemplate",line)  
+			line.chk = ELib:Template("ExRTCheckButtonModernTemplate",line)
 			line.chk:SetSize(14,14)
 			line.chk:SetPoint("LEFT",4,0)
 			line.chk:SetScript("OnClick", ScrollList_Check_Click)
@@ -3871,7 +3865,7 @@ do
 
 	local function ScrollList_ScrollBar_OnValueChanged(self,value)
 		local parent = self:GetParent():GetParent()
-		parent:SetVerticalScroll(value % (parent:GetParent().LINE_HEIGHT or 16)) 
+		parent:SetVerticalScroll(value % (parent:GetParent().LINE_HEIGHT or 16))
 		self:UpdateButtons()
 
 		parent:GetParent():Update()
@@ -3882,7 +3876,7 @@ do
 		for i=val,#self.L do
 			j = j + 1
 			local line = self.List[j]
-			if not line then 
+			if not line then
 				line = ScrollList_AddLine(self,j)
 			end
 			if not self.T then
@@ -4114,7 +4108,6 @@ do
 	end
 end
 
-
 do
 	local function PopupFrameShow(self,anchor,notResetPosIfShown)
 		if self:IsShown() and notResetPosIfShown then
@@ -4171,11 +4164,11 @@ do
 		self:SetMovable(true)
 		self:RegisterForDrag("LeftButton")
 		self:SetDontSavePosition(true)
-		self:SetScript("OnDragStart", function(self) 
-			self:StartMoving() 
+		self:SetScript("OnDragStart", function(self)
+			self:StartMoving()
 		end)
-		self:SetScript("OnDragStop", function(self) 
-			self:StopMovingOrSizing() 
+		self:SetScript("OnDragStop", function(self)
+			self:StopMovingOrSizing()
 		end)
 		self:Hide()
 		self:SetScript("OnShow", PopupFrameOnShow)
@@ -4472,7 +4465,6 @@ do
 	end
 end
 
-
 ELib.ScrollDropDown = {}
 ELib.ScrollDropDown.List = {}
 local ScrollDropDown_Blizzard,ScrollDropDown_Modern = {},{}
@@ -4592,7 +4584,7 @@ do
 		else
 			button:SetPoint("TOPLEFT",18,-16 - (i-1) * 16)
 		end
-		button.NormalText:SetMaxLines(1) 
+		button.NormalText:SetMaxLines(1)
 
 		if dropDown.isModern then
 			button.checkButton = ELib:Template("ExRTCheckButtonModernTemplate",button)
@@ -4608,7 +4600,7 @@ do
 			button.checkButton:SetPoint("LEFT",-7,0)
 			button.checkButton:SetScale(.6)
 
-			button.radioButton = CreateFrame("CheckButton",nil,button)	
+			button.radioButton = CreateFrame("CheckButton",nil,button)
 		end
 		button.checkButton:SetScript("OnClick",CheckButtonClick)
 		button.checkButton:SetScript("OnEnter",CheckButtonOnEnter)
@@ -4742,7 +4734,7 @@ function ELib.ScrollDropDown:Reload(level)
 						button:SetEnabled(true)
 					end
 
-					if data.slider then	
+					if data.slider then
 						if button.slider_create then button:slider_create() end
 						button.slider:SetMinMaxValues(data.slider.min,data.slider.max)
 						button.slider:SetValueStep(data.slider.step or 1)
@@ -4790,7 +4782,7 @@ function ELib.ScrollDropDown:Reload(level)
 					end
 
 					button.subMenu = data.subMenu
-					button.Lines = data.Lines 
+					button.Lines = data.Lines
 
 					button.data = data
 
@@ -4928,7 +4920,7 @@ function ELib.ScrollDropDown.ToggleDropDownMenu(self,level,customList,customWidt
 	dropDown.MaxLines = max(dropDown.MaxLines,maxLinesNow)
 
 	local isSliderHidden = self.SliderHidden or max(count-maxLinesNow+1,1) == 1
-	if isModern then 
+	if isModern then
 		for i=1,maxLinesNow do
 			dropDown.Buttons[i]:SetSize(dropDownWidth - 16 - (isSliderHidden and 0 or 12),16)
 		end
@@ -4946,7 +4938,7 @@ function ELib.ScrollDropDown.ToggleDropDownMenu(self,level,customList,customWidt
 	dropDown:ClearAllPoints()
 	dropDown:SetPoint("TOPRIGHT",self,"BOTTOMRIGHT",-16,0)
 	dropDown.Slider:SetMinMaxValues(1,max(count-maxLinesNow+1,1))
-	if isModern then 
+	if isModern then
 		dropDown:SetSize(dropDownWidth,16 + 16 * maxLinesNow)
 		dropDown.Slider:SetHeight(maxLinesNow * 16)
 	else
@@ -5012,8 +5004,6 @@ function ELib.DropDownCloseIfOpened()
 	end
 end
 
-
-
 do
 	local function ListFrameToggleButton(self)
 		if self.OnClick then
@@ -5062,7 +5052,6 @@ do
 		return self
 	end
 end
-
 
 do
 	local Graph_DefColors = {
@@ -5435,10 +5424,10 @@ do
 
 		local result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.02)
 		if not result then
-			result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.04)			
+			result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.04)
 		end
 		if not result then
-			result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.08,true)		
+			result = GraphReload_BuildNodes(self,minX,minY,maxX,maxY,0.08,true)
 		end
 		if not result then
 			print("|cffff0000Method Raid Tools:|r Graph probably shows incorrect")
@@ -5896,11 +5885,11 @@ do
 
 	local Widget_AddSyntax
 	do
-		local LUA_COLOR1 = "f92672" 
-		local LUA_COLOR2 = "e6db74" 
-		local LUA_COLOR3 = "75715e" 
-		local LUA_COLOR4 = "5dffed" 
-		local LUA_COLOR5 = "ae81ff" 
+		local LUA_COLOR1 = "f92672"
+		local LUA_COLOR2 = "e6db74"
+		local LUA_COLOR3 = "75715e"
+		local LUA_COLOR4 = "5dffed"
+		local LUA_COLOR5 = "ae81ff"
 
 		local lua_str = {
 			["function"] = true,
@@ -6019,7 +6008,6 @@ do
 			coloredText:SetNonSpaceWrap(false)
 			coloredText:SetWordWrap(true)
 
-
 			textObj:SetAlpha(0.2)
 
 			if syntax == "lua" then
@@ -6077,7 +6065,6 @@ do
 			end
 			local len = #(text:match("[^\n]*$") or "") + 1
 
-
 			self.posText:SetText(line..":"..len)
 		end
 
@@ -6090,7 +6077,7 @@ do
 		self.EditBox = ELib:Edit(self.C,nil,nil,1):Point("TOPLEFT",self.C,0,0):Point("TOPRIGHT",self.C,0,0):OnChange(MultilineEditBoxOnTextChanged)
 
 		self.EditBox.Parent = self
-		self.EditBox:SetMultiLine(true) 
+		self.EditBox:SetMultiLine(true)
 		self.EditBox:SetBackdropColor(0, 0, 0, 0)
 		self.EditBox:SetBackdropBorderColor(0, 0, 0, 0)
 		self.EditBox:SetTextInsets(5,5,2,2)
@@ -6114,7 +6101,7 @@ do
 
 		return self
 	end
-	function ELib.CreateMultilineEditBox(parent,width,height,relativePoint,x,y)	
+	function ELib.CreateMultilineEditBox(parent,width,height,relativePoint,x,y)
 		return ELib:MultiEdit(parent):Size(width,height):Point(relativePoint or "TOPLEFT",x,y)
 	end
 
@@ -6263,7 +6250,6 @@ function ELib:FixPreloadFont(parent,fontObj,font,size,params)
 	end)
 end
 
-
 do
 	local function Widget_Size(self,width,height)
 		self.axisX:SetWidth(width-10)
@@ -6381,7 +6367,7 @@ do
 				end
 
 				media:SetPoint("TOP",self.axisX,"BOTTOMLEFT",(i-1)*per_col + per_col/2,-2)
-				local textX = self.TextX and self:TextX(i,d) or i 
+				local textX = self.TextX and self:TextX(i,d) or i
 				media:SetText(textX)
 				media:Show()
 
@@ -6481,7 +6467,7 @@ function ELib:DecorationLine(parent,isGradient,layer,layerCounter)
 	return self
 end
 
-do 
+do
 	local function Widget_SetSize(self,width,height)
 		self.Width = width - 16
 		self.Height = height
@@ -6698,7 +6684,7 @@ do
 		button:Point("TOP",0,-topStart):Size(objWidth,30)
 
 		local isUpdateReqPre = isUpdateReq
-		
+
 		isUpdateReq = isUpdateReq or (button.uid ~= button.prevUid) or CheckStateExpandChanged(self,uid,button.sub) or CheckStateExpandChangedChilds(self,uid,now.data)
 		if isUpdateReq then
 			button:SetText(now.name or "")
@@ -6708,11 +6694,11 @@ do
 			end
 		end
 		button:Show()
-	
+
 		local subTop = 0
 		if self.stateExpand[uid] then
 			subTop = 5
-	
+
 			local subData = now.data
 			local widthNow = 0
 			if subData then
@@ -6724,7 +6710,7 @@ do
 					elseif subNow == 1 then
 						widthNow = 0
 						subTop = subTop + BUTTON_HEIGHT + 5
-	
+
 						local line = GetLine(self,subNow..tostring(subData))
 						if isUpdateReq then
 							line:SetParent(button.sub)
@@ -6733,7 +6719,7 @@ do
 						line:Show()
 					elseif type(subNow) == "table" and subNow.isSubData then
 						widthNow = 0
-	
+
 						local expandHeight = UpdateT1Button(self,subNow,isUpdateReqPre,subTop,BUTTON_HEIGHT,GROUP_HEIGHT,buttonWidth-floor(10/(self.ButtonsInLine or 3)),button.sub)
 
 						subTop = subTop + 30 + expandHeight + 5
@@ -6742,7 +6728,7 @@ do
 							widthNow = 0
 							subTop = subTop + BUTTON_HEIGHT + 5
 						end
-	
+
 						local groupText = GetGroupText(self,subNow..tostring(subData))
 						if isUpdateReq then
 							groupText:SetParent(button.sub)
@@ -6750,7 +6736,7 @@ do
 							groupText:SetText(subNow)
 						end
 						groupText:Show()
-	
+
 						subTop = subTop + GROUP_HEIGHT + 5
 					else
 						local subUid = subNow.uid or subNow.name
@@ -6761,20 +6747,20 @@ do
 							subButton:Point("TOPLEFT",5+widthNow,-subTop):Size(buttonWidth,BUTTON_HEIGHT)
 							subButton:SetText(subNow.name or "")
 							subButton.data = subNow
-	
+
 							if subNow.drag then
 								subButton:SetMovable(true)
 								subButton:RegisterForDrag("LeftButton")
 							else
 								subButton:SetMovable(false)
 							end
-	
+
 							if self.ModButtonUpdate then
 								self:ModButtonUpdate(subButton,2)
 							end
 						end
 						subButton:Show()
-	
+
 						widthNow = widthNow + buttonWidth + 10
 						if widthNow >= objWidth then
 							widthNow = 0
@@ -6783,7 +6769,7 @@ do
 					end
 				end
 			end
-	
+
 			if isUpdateReq then
 				button.expandIcon.texture:SetTexCoord(0.25,0.3125,0.5,0.625)
 				button.sub:Show()
@@ -6799,7 +6785,7 @@ do
 
 		return subTop
 	end
-	
+
 	local function CalculateHeight(self,subData,BUTTON_HEIGHT,GROUP_HEIGHT,buttonWidth,isSubLevel)
 		local subTop = 5
 		local widthNow = 0
@@ -6827,7 +6813,7 @@ do
 					widthNow = 0
 					subTop = subTop + BUTTON_HEIGHT + 5
 				end
-	
+
 				subTop = subTop + GROUP_HEIGHT + 5
 			else
 				widthNow = widthNow + buttonWidth + 10
@@ -6938,7 +6924,7 @@ do
 	end
 	local function Widget_ScrollOnChange(self,value)
 		local parent = self:GetParent():GetParent()
-		parent:Update() 
+		parent:Update()
 		self:UpdateButtons()
 	end
 	local function Widget_ResetScrollPos(self)
@@ -6972,7 +6958,7 @@ end
 function ELib:ScrollFrameBackground(parent)
 	local self = CreateFrame("ScrollFrame", nil, parent)
 
-	self.content = CreateFrame("Frame", nil, self) 
+	self.content = CreateFrame("Frame", nil, self)
 	self:SetScrollChild(self.content)
 
 	self.C = self.content
@@ -7038,12 +7024,12 @@ do
 		if not NavLineF then
 			NavLineF = ELib:Frame(UIParent):Point("TOPLEFT",UIParent,0,0):Size(1,1)
 			NavLineF:Hide()
-			
+
 			NavLineF.line = NavLineF:CreateLine(nil, "ARTWORK")
 			NavLineF.line:SetTexture("Interface/AddOns/"..GlobalAddonName.."/media/lineGapped")
 			NavLineF.line:SetVertexColor(.44,1,.50,1)
 			NavLineF.line:SetThickness(10)
-			
+
 			NavLineF:SetScript("OnUpdate",function(self)
 				if not self.f then
 					return
@@ -7052,13 +7038,13 @@ do
 				if not l2 then print'notfund' return end
 				local s2 = self.f:GetEffectiveScale()
 				l2, t2 = l2*s2, t2*s2
-			
+
 				local s3 = UIParent:GetEffectiveScale()
 				l2, t2 = l2/s3, t2/s3
-			
+
 				self.line:SetStartPoint("BOTTOMLEFT", UIParent, 0, 0)
 				self.line:SetEndPoint("BOTTOMLEFT", UIParent, l2, t2)
-			
+
 				local t = GetTime() % 1
 				local d = 40/1024
 				self.line:SetTexCoord(d * t,(1 - d)+ t*d,0,1)

@@ -17,7 +17,7 @@ local function CreateCheckbox(name, parent, marginx, marginy, text)
 	end)
 	tinsert(parent.buttons, cb)
 	return cb
-end 
+end
 
 local function CreatePanel(name, text, w, h)
 	local panel = CreateFrame("Frame", O..name,  RewardPanel )
@@ -25,22 +25,22 @@ local function CreatePanel(name, text, w, h)
 	panel:SetHeight(h)
 	panel.buttons = {}
 	panel.config=config
-	function panel:ClearCheckBoxes() 
-		for k,v in ipairs(self.buttons) do 
+	function panel:ClearCheckBoxes()
+		for k,v in ipairs(self.buttons) do
 			v:SetChecked(false)
 		end
 	end
 	function panel:GetConfig()
-		if name == "StatPanel" then 
+		if name == "StatPanel" then
 			return ptable.TempConfig.stat
 		elseif name == "ArmorPanel" then
 			return ptable.TempConfig.armor
-		elseif name == "WeaponPanel" then 
+		elseif name == "WeaponPanel" then
 			return ptable.TempConfig.weapon
 		elseif name == "SecStatPanel" then
 			return ptable.TempConfig.secondary
 		end
-	end	
+	end
 	return panel
 end
 
@@ -69,7 +69,7 @@ UIDropDownMenu_Initialize(ArmorDropDown, function (self, level)
     for k, v in ipairs(ARMORCONST) do
         local info = UIDropDownMenu_CreateInfo()
 		info.text, info.value = v, k
-        info.func = function(self)			
+        info.func = function(self)
 						UIDropDownMenu_SetSelectedID(ArmorDropDown, self:GetID())
 						if ArmorDropDown.value > 1 then
 							ptable.TempConfig.armor[ARMORCONST[ArmorDropDown.value]] = nil
@@ -89,13 +89,13 @@ CreateCheckbox(C.armor[7], ArmorPanel, 402, -8)
 CreateCheckbox("Jewelry", ArmorPanel, 10, -40, L['Jewelry'] )
 CreateCheckbox('INVTYPE_HOLDABLE', ArmorPanel, 206, -40, INVTYPE_HOLDABLE)
 CreateCheckbox('INVTYPE_CLOAK', ArmorPanel, 402, -40, INVTYPE_CLOAK)
-	
-local StatPanel = CreatePanel("StatPanel", STAT_CATEGORY_ATTRIBUTES, 590, 40) 
+
+local StatPanel = CreatePanel("StatPanel", STAT_CATEGORY_ATTRIBUTES, 590, 40)
 CreateCheckbox('ITEM_MOD_STRENGTH_SHORT', StatPanel, 10, -8, SPELL_STAT1_NAME)
 CreateCheckbox('ITEM_MOD_AGILITY_SHORT', StatPanel, 152, -8, SPELL_STAT2_NAME)
 CreateCheckbox('ITEM_MOD_INTELLECT_SHORT', StatPanel, 292, -8, SPELL_STAT4_NAME)
 
-local SecStatPanel = CreatePanel("SecStatPanel", STAT_CATEGORY_ATTRIBUTES .. "-2", 590, 102) 
+local SecStatPanel = CreatePanel("SecStatPanel", STAT_CATEGORY_ATTRIBUTES .. "-2", 590, 102)
 CreateCheckbox('ITEM_MOD_CRIT_RATING_SHORT', SecStatPanel, 10, -8, ITEM_MOD_CRIT_RATING_SHORT)
 CreateCheckbox('ITEM_MOD_CR_LIFESTEAL_SHORT', SecStatPanel, 206, -8, ITEM_MOD_CR_LIFESTEAL_SHORT)
 CreateCheckbox('ITEM_MOD_HASTE_RATING_SHORT', SecStatPanel, 402, -8, ITEM_MOD_HASTE_RATING_SHORT)
@@ -105,13 +105,11 @@ CreateCheckbox('ITEM_MOD_VERSATILITY', SecStatPanel, 402, -40, ITEM_MOD_VERSATIL
 CreateCheckbox('ITEM_MOD_SPELL_POWER_SHORT', SecStatPanel, 10, -72, ITEM_MOD_SPELL_POWER_SHORT)
 CreateCheckbox('ITEM_MOD_SPIRIT_SHORT', SecStatPanel, 206, -72, ITEM_MOD_SPIRIT_SHORT)
 
-
 local GreedAfterNeed = CreateFrame("CheckButton", O.."Enable", RewardPanel, dragonflight and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
 _G[GreedAfterNeed:GetName().."Text"]:SetText(L["greedifnothing"])
 GreedAfterNeed:SetScript("OnClick", function(self)
 	ptable.TempConfig.greedifnothingfound = self:GetChecked()
 end)
-
 
 description:SetPoint("TOPLEFT", 16, -8)
 WeaponPanel:SetPoint("TOPLEFT", description, "BOTTOMLEFT", 0, -20)
@@ -119,7 +117,6 @@ ArmorPanel:SetPoint("TOPLEFT", WeaponPanel, "BOTTOMLEFT", 0, -20)
 StatPanel:SetPoint("TOPLEFT", ArmorPanel, "BOTTOMLEFT", 0, -20)
 SecStatPanel:SetPoint("TOPLEFT", StatPanel, "BOTTOMLEFT", 0, -20)
 GreedAfterNeed:SetPoint("TOPLEFT", SecStatPanel, "BOTTOMLEFT", 8, -16)
-
 
 RewardPanel.refresh = function()
 	WeaponPanel:ClearCheckBoxes()
@@ -134,28 +131,27 @@ RewardPanel.refresh = function()
 	end
 	for k,v in pairs(ptable.TempConfig.secondary) do
 		_G[SecStatPanel:GetName()..k]:SetChecked(v)
-	end	
+	end
 
 	for k,v in pairs(ptable.TempConfig.armor) do
 		local checkbox = _G[ArmorPanel:GetName()..k];
-		if (checkbox) then 
+		if (checkbox) then
 			_G[ArmorPanel:GetName()..k]:SetChecked(v)
 		end
-	end	
-		
+	end
+
 	GreedAfterNeed:SetChecked(ptable.TempConfig.greedifnothingfound )
 	ArmorDropDown.value = nil
-	
+
 	for index, armorName in ipairs(ARMORCONST) do
 		if ptable.TempConfig.armor[armorName] then
 			ArmorDropDown.value=index
 		end
 	end
-	
+
 	ArmorDropDown.value = ArmorDropDown.value and ArmorDropDown.value or 1
 	UIDropDownMenu_SetSelectedID(ArmorDropDown, ArmorDropDown.value)
 	UIDropDownMenu_SetText(ArmorDropDown, ARMORCONST[ArmorDropDown.value])
 end
-
 
 InterfaceOptions_AddCategory(AutoTurnIn.RewardPanel, true)

@@ -8,92 +8,89 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 65, settings = true})
-
 
 map.nodes[60006340] = Rare({
     id = 50343,
     rewards = {
-        Transmog({item = 9811, type = L['mail']}) 
+        Transmog({item = 9811, type = L['mail']})
     }
-}) 
+})
 
 map.nodes[55604480] = Rare({
     id = 4015,
     rewards = {
-        Transmog({item = 5751, type = L['cloak']}), 
-        Transmog({item = 5752, type = L['dagger']}) 
+        Transmog({item = 5751, type = L['cloak']}),
+        Transmog({item = 5752, type = L['dagger']})
     }
-}) 
+})
 
 map.nodes[44494946] = Rare({
     id = 50874,
     location = L['in_small_cave'],
     rewards = {
-        Transmog({item = 6612, type = L['cloth']}) 
+        Transmog({item = 6612, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[50204120] = Rare({
     id = 5928,
     rewards = {
-        Transmog({item = 9809, type = L['leather']}) 
+        Transmog({item = 9809, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[41207085] = Rare({
     id = 5930,
     rewards = {
-        Transmog({item = 6607, type = L['leather']}), 
-        Transmog({item = 9820, type = L['cloth']}) 
+        Transmog({item = 6607, type = L['leather']}),
+        Transmog({item = 9820, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[74607320] = Rare({
     id = 51062,
     rewards = {
-        Transmog({item = 10404, type = L['cloth']}) 
+        Transmog({item = 10404, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[44805580] = Rare({
     id = 50884,
     rewards = {
-        Transmog({item = 6615, type = L['cloth']}) 
+        Transmog({item = 6615, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[76009120] = Rare({
     id = 50825,
     rewards = {
-        Transmog({item = 9818, type = L['mail']}), 
-        Transmog({item = 9799, type = L['cloth']}) 
+        Transmog({item = 9818, type = L['mail']}),
+        Transmog({item = 9799, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[54607480] = Rare({
     id = 50759,
     rewards = {
-        Transmog({item = 6600, type = L['leather']}), 
-        Transmog({item = 9817, type = L['mail']}) 
+        Transmog({item = 6600, type = L['leather']}),
+        Transmog({item = 9817, type = L['mail']})
     }
-}) 
+})
 
 map.nodes[49206590] = Rare({
     id = 50812,
     rewards = {
-        Transmog({item = 6612, type = L['cloth']}) 
+        Transmog({item = 6612, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[64484572] = Rare({
     id = 5932,
     rewards = {
-        Transmog({item = 6590, type = L['mail']}) 
+        Transmog({item = 6590, type = L['mail']})
     }
-}) 
-
+})
 
 map.nodes[62206260] = Safari.AlpineChipmunk({
     pois = {
@@ -112,7 +109,7 @@ map.nodes[62206260] = Safari.AlpineChipmunk({
             76606060, 78608260, 78808700, 79808320, 80008500
         })
     }
-}) 
+})
 
 map.nodes[62205280] = Safari.CoralSnake({
     pois = {
@@ -132,7 +129,7 @@ map.nodes[62205280] = Safari.CoralSnake({
             75204840, 76004780, 76405500, 76605500
         })
     }
-}) 
+})
 
 map.nodes[63006240] = Safari.MountainSkunk({
     pois = {
@@ -143,7 +140,7 @@ map.nodes[63006240] = Safari.MountainSkunk({
             68008500, 68408620, 69405060, 69605060, 73208120, 78808700, 80008480
         })
     }
-}) 
+})
 
 map.nodes[65405740] = Safari.RabidNutVarmint5000({
     pois = {
@@ -153,7 +150,7 @@ map.nodes[65405740] = Safari.RabidNutVarmint5000({
             67005980, 68005900, 68205820, 68605920, 68805960, 69205800, 70405920
         })
     }
-}) 
+})
 
 map.nodes[56207200] = Safari.Spider({
     pois = {
@@ -162,7 +159,7 @@ map.nodes[56207200] = Safari.Spider({
             57007200, 57407420
         })
     }
-}) 
+})
 
 map.nodes[56607460] = Safari.VenomspitterHatchling({
     pois = {
@@ -177,4 +174,4 @@ map.nodes[56607460] = Safari.VenomspitterHatchling({
             58607360, 59007240, 59007260
         })
     }
-}) 
+})

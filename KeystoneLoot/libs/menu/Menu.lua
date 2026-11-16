@@ -48,7 +48,6 @@ local function TryHideTooltip(frame)
 	end
 end
 
-
 EventRegistry:RegisterCallback("UIEditor.EditorVisibilityChanged", function(o, show)
 	isEditorShown = show;
 end);
@@ -73,8 +72,7 @@ do
 	end);
 end
 
-
-local enableProxyReporting = false; 
+local enableProxyReporting = false;
 local Proxies = CreateProxyDirectory("Menu.lua", enableProxyReporting);
 
 MenuAttributeDelegate:SetScript("OnAttributeChanged", function(self, attribute, value)
@@ -173,7 +171,6 @@ local function CreateSharedMenuProperties(menuMixin)
 	properties:Init(menuMixin);
 	return properties;
 end
-
 
 local KSLBaseMenuDescriptionMixin = CreateFromMixinsPrivate(ProxyConvertablePrivateMixin);
 
@@ -429,7 +426,6 @@ function KSLBaseMenuDescriptionMixin:GetResetters()
 	return self.resetters;
 end
 
-
 local KSLRootMenuDescriptionMixin = CreateFromMixinsPrivate(KSLBaseMenuDescriptionMixin);
 KSLRootMenuDescriptionMixin.__index = KSLRootMenuDescriptionMixin;
 
@@ -454,7 +450,6 @@ end
 function KSLRootMenuDescriptionMixin:AddMenuReleasedCallback(callback)
 	self:GetSharedMenuProperties():AddMenuReleasedCallback(callback);
 end
-
 
 local KSLMenuElementDescriptionMixin = CreateFromMixinsPrivate(KSLBaseMenuDescriptionMixin);
 KSLMenuElementDescriptionMixin.__index = KSLMenuElementDescriptionMixin;
@@ -566,7 +561,6 @@ do
 
 	RootMenuDescriptionProxyMixin.ClearQueuedDescriptions = ClearQueuedDescriptions;
 	MenuElementDescriptionProxyMixin.ClearQueuedDescriptions = ClearQueuedDescriptions;
-
 
 	local function AddQueuedDescription(descriptionProxy, queuedDescriptionProxy)
 		if not descriptionProxy.queuedProxies then
@@ -836,13 +830,11 @@ do
 	function MenuElementDescriptionProxyMixin:Pick(menuInputContext, menuInputButtonName)
 		assert(menuInputContext, "MenuElementDescriptionProxyMixin:Pick() called without an input context.");
 
-		
 		local canSelect = securecallfunction(SecureCanSelect, self);
 		if not canSelect then
 			return false;
 		end
 
-		
 		local response = nil;
 		local willRespond = self.responder ~= nil;
 		if willRespond then
@@ -851,7 +843,6 @@ do
 				response = descriptionResponse;
 			end
 
-			
 			local description = Proxies:ToPrivate(self);
 			local overrideResponse = securecallfunction(SecureCallResponder, self, description, menuInputContext, menuInputButtonName);
 			if overrideResponse then
@@ -890,7 +881,6 @@ do
 	end
 end
 
-
 function KSLMenuMixin:SetClosedCallback(onCloseCallback)
 	self.onCloseCallback = function(...)
 		onCloseCallback(...);
@@ -902,7 +892,6 @@ local function MeasureExtents(regions)
 	for index, region in ipairs(regions) do
 		local left, bottom, width, height = region:GetRect();
 
-		
 		if left and bottom and width and height then
 			l = math.min(l, left);
 			r = math.max(r, left + width);
@@ -912,7 +901,6 @@ local function MeasureExtents(regions)
 	end
 	return r - l, t - b;
 end
-
 
 local function CallInitializers(frame, menu, compositor)
 	local templateInfo = MenuElementFactory:GetTemplateInfoCache():GetTemplateInfo(frame.frameTemplateOrFrameType);
@@ -963,7 +951,6 @@ local function ResetMenuElement(pool, frame, new)
 	if not new then
 		TryHideTooltip(frame);
 
-		
 		frame:SetScript("OnEnter", nil);
 		frame:SetScript("OnLeave", nil);
 		frame:SetParent(frameDummy);
@@ -987,7 +974,6 @@ local function InitializeElementDescription(menu, elementDescription, factory, f
 		return elementDescription:ToProxy();
 	end;
 
-	
 	if initializer then
 		local frontIndex = 1;
 		elementDescription:AddInitializer(initializer, frontIndex);
@@ -995,10 +981,10 @@ local function InitializeElementDescription(menu, elementDescription, factory, f
 end
 
 local function InitializeFrame(frame, menu)
-	
+
 	frame:ClearAllPoints();
-	frame:SetPoint("TOPLEFT"); 
-	frame:GetHeight(); 
+	frame:SetPoint("TOPLEFT");
+	frame:GetHeight();
 
 	CallInitializers(frame, menu);
 
@@ -1038,13 +1024,10 @@ function KSLMenuMixin:SetMenuDescription(menuDescription)
 
 			childFrame.frameTemplateOrFrameType = frameTemplateOrFrameType;
 
-			
 			childFrame.includeInLayout = true;
 
-			
 			childFrame.skipLayoutOnShow = true;
 
-			
 			childFrame:SetFrameLevel(menuFrame:GetFrameLevel() + 20);
 
 			self.frames:Insert(childFrame);
@@ -1058,9 +1041,7 @@ function KSLMenuMixin:SetMenuDescription(menuDescription)
 			securecallfunction(InitializeElementDescription, self, elementDescription, Factory, factoryArgs);
 		end
 	else
-		
 
-		
 		local function Factory(frameTemplateOrFrameType, initializer)
 			factoryArgs.initializer = initializer;
 		end;
@@ -1148,11 +1129,9 @@ local function SecureGetChildExtentPadding(menuFrame)
 end
 
 function KSLMenuMixin:PerformLayout()
-	
+
 	local menuFrame = self:ToProxy();
 	menuFrame:SetSize(1, 1);
-
-	
 
 	local finalColumns = 1;
 	local finalRows = nil;
@@ -1174,7 +1153,6 @@ function KSLMenuMixin:PerformLayout()
 			columns, rows = AutoCalculateColumnsAndRows(size);
 		end
 
-		
 		local compactionMargin = self.menuDescription:GetCompactionMargin();
 		if compactionMargin > 0 then
 			local maxMenuHeight = math.max(0, menuFrame:GetTop() - compactionMargin);
@@ -1184,7 +1162,6 @@ function KSLMenuMixin:PerformLayout()
 			finalColumns, finalRows = columns, rows;
 		end
 
-		
 		local recalculateSize = false;
 
 		for index, frame in self.frames:Enumerate() do
@@ -1204,7 +1181,6 @@ function KSLMenuMixin:PerformLayout()
 
 	local left, top, right, bottom = securecallfunction(SecureGetInset, menuFrame);
 
-	
 	local childWidth = childMaxWidth;
 	local minimumWidth = math.floor(self.menuDescription:GetMinimumWidth());
 	local maximumWidth = math.floor(self.menuDescription:GetMaximumWidth());
@@ -1224,7 +1200,7 @@ function KSLMenuMixin:PerformLayout()
 
 	if maximumWidth > 0 then
 		assert(maximumWidth >= minimumWidth, "Menu maximum width cannot be less than minimum width.");
-		
+
 		local interior = maximumWidth - (left + right);
 		if (childWidth * finalColumns) > interior then
 			childWidth = (interior / finalColumns);
@@ -1232,8 +1208,6 @@ function KSLMenuMixin:PerformLayout()
 			childWidth = math.min(childMaxWidth, interior);
 		end
 	end
-
-	
 
 	childWidth = Round(childWidth);
 	for index, frame in self.frames:Enumerate() do
@@ -1291,13 +1265,10 @@ function KSLMenuMixin:PerformLayout()
 		end
 	end
 
-	
 	menuFrame:Layout();
 
-	
 	self:FlipPositionIfOffscreen();
 
-	
 	menuFrame:SetClampedToScreen(true);
 end
 
@@ -1434,7 +1405,6 @@ function KSLMenuMixin:ReinitializeAll()
 end
 
 function KSLMenuMixin:DiscardChildFrames()
-	
 
 	local isCompositorEnabled = self.menuDescription:IsCompositorEnabled();
 	for index, frame in self.frames:Enumerate() do
@@ -1464,7 +1434,6 @@ function KSLMenuMixin:Close(closeReason)
 	menuFrame:SetScript("OnUpdate", nil);
 
 	menuFrame.ScrollBox:RemoveDataProvider();
-
 
 	if self.onCloseCallback then
 		self.onCloseCallback(menuFrame, closeReason);
@@ -1724,7 +1693,6 @@ function KSLMenuManagerMixin:RemoveMenu(menu, closeReason)
 		onReleased(proxy, closeReason);
 	end);
 
-	
 	menu:Close(closeReason);
 
 	Proxies:RemoveProxy(proxy);
@@ -1792,7 +1760,6 @@ function KSLMenuManagerMixin:EvaluateMenuOverflow(menu)
 	return overflowHorizontal, overflowVertical;
 end
 
-
 function KSLMenuManagerMixin:GenerateSubmenuInternal(menuDescription, level, relativeFrame)
 	local function SetMenuPosition(menu)
 		menu:SetPoint("TOPLEFT", relativeFrame, "TOPRIGHT");
@@ -1831,7 +1798,6 @@ end
 function KSLMenuManagerMixin:AcquireMenu(params)
 	local menuDescription = params.menuDescription;
 
-	
 	local proxy = securecallfunction(AcquireMenuFrame, self);
 	proxy:SetID(1000);
 
@@ -1920,7 +1886,6 @@ local function CanSubmenuProxyRespond(description)
 end
 
 function KSLMenuManagerMixin:AttributeRespond(menu, description, response)
-	
 
 	local canReinitializeHierarchy = true;
 	local parentMenu = menu.parentMenu;
@@ -2048,7 +2013,6 @@ function KSLMenuManagerMixin:GenerateMenuInternal(params)
 	menu.parentDescription = menuDescription;
 	menu.parentMenu = menuDescription.menu;
 
-
 	menuDescription:GetMenuAcquiredCallbacks():ExecuteRange(function(index, onAcquired)
 		onAcquired(menu:ToProxy());
 	end);
@@ -2094,7 +2058,6 @@ function KSLMenuManagerMixin:GenerateMenuInternal(params)
 		self:OnMenuLeave();
 	end);
 
-	
 	if ownerRegion and not params.ignoreOwner then
 		proxy:SetScript("OnUpdate", function(dt)
 			if not ownerRegion:IsVisible() then
@@ -2166,7 +2129,7 @@ function KSLMenuManagerMixin:OpenMenu(ownerRegion, menuDescription, anchor)
 end
 
 function KSLMenuManagerMixin:OpenContextMenu(ownerRegion, menuDescription)
-	
+
 	assert(ownerRegion, "KSLMenuManagerMixin:OpenContextMenu(ownerRegion, menuDescription): ownerRegion was not provided.");
 
 	local function SetMenuPosition(menuFrame)
@@ -2267,7 +2230,6 @@ do
 		return securecallfunction(SecureCreateMenuElementDescription);
 	end
 
-	
 	local generatedDescriptions = {};
 
 	local function SecureModifyMenu(ownerRegion, description, ...)

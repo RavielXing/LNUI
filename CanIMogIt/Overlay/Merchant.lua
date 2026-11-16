@@ -1,8 +1,5 @@
 
-
 local buttons = {}
-
-
 
 function MerchantFrame_CIMIUpdateIcon(self)
     if not self then return end
@@ -37,9 +34,6 @@ function MerchantFrame_CIMIUpdateBuybackIcon(self)
     end
 end
 
-
-
-
 function CIMI_UpdateMerchantFrame()
     for _, button in ipairs(buttons) do
         MerchantFrame_CIMIUpdateIcon(button.CanIMogItOverlay)
@@ -51,9 +45,6 @@ function CIMI_UpdateBuybackFrame()
         MerchantFrame_CIMIUpdateBuybackIcon(button.CanIMogItOverlay)
     end
 end
-
-
-
 
 local function HookOverlayMerchant(event)
     if event ~= "PLAYER_LOGIN" then return end
@@ -77,7 +68,7 @@ local function HookOverlayMerchant(event)
     if _G["MerchantFrame"] then
         _G["MerchantFrame"]:HookScript("OnMouseWheel", CIMI_UpdateMerchantFrame)
     end
-    
+
     if _G["MerchantFrameTab1"] then
         _G["MerchantFrameTab1"]:HookScript("OnClick", CIMI_UpdateMerchantFrame)
     end
@@ -88,7 +79,6 @@ end
 
 CanIMogIt.eventFrame:AddSmartEvent(HookOverlayMerchant, {"PLAYER_LOGIN"})
 CanIMogIt.eventFrame:AddSmartEvent(CIMI_UpdateMerchantFrame, {"MERCHANT_SHOW"})
-
 
 CanIMogIt:RegisterMessage("OptionUpdate", CIMI_UpdateMerchantFrame)
 CanIMogIt:RegisterMessage("ResetCache", CIMI_UpdateMerchantFrame)

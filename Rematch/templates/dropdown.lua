@@ -3,9 +3,7 @@ local L = rematch.localization
 local C = rematch.constants
 rematch.dropdown = {}
 
-
-local currentMenuID = 1 
-
+local currentMenuID = 1
 
 local function getMenu(self)
     return rematch.menus:GetDefinition(self.menuName)
@@ -18,7 +16,7 @@ local function setDropDownText(self,text,icon,iconCoords)
         self.Icon:SetTexture(icon)
         if iconCoords then
             self.Icon:SetTexCoord(iconCoords[1],iconCoords[2],iconCoords[3],iconCoords[4])
-        else 
+        else
             self.Icon:SetTexCoord(0.075,0.925,0.075,0.925)
         end
         self.Icon:Show()
@@ -33,25 +31,24 @@ local function postMenuItemOnClick(self,subject)
     subject.selectedValue = self.value
 end
 
-
 RematchDropDownMixin = {}
 
 function RematchDropDownMixin:BasicSetup(menu,func)
-    local dropdown = self 
-    local function dropdownFunc(self) if func then func(self.value) end end 
+    local dropdown = self
+    local function dropdownFunc(self) if func then func(self.value) end end
     local function dropdownHighlight(self)
-        if dropdown.forComboBox then 
+        if dropdown.forComboBox then
             return self.text==dropdown.Text:GetText()
-        else 
+        else
             return self.value==dropdown.selectedValue
         end
-    end 
+    end
     for i,info in ipairs(menu) do
         assert(info.value and info.text,"All dropdown menu entries must have a value and text. See templates\\dropdown.lua.")
         info.func = dropdownFunc
         info.highlight = dropdownHighlight
         if i==1 then
-            self.selectedValue = info.value 
+            self.selectedValue = info.value
         end
     end
 
@@ -61,7 +58,7 @@ function RematchDropDownMixin:BasicSetup(menu,func)
 end
 
 function RematchDropDownMixin:SetMenu(menu)
-    if not self.menuName then 
+    if not self.menuName then
         self.menuName = format("DropDownMenu%d",rematch.utils:GetNewMenuID())
     end
     for _,menuItem in ipairs(menu) do
@@ -71,7 +68,7 @@ function RematchDropDownMixin:SetMenu(menu)
 end
 
 function RematchDropDownMixin:SetSelection(key,value)
-    if value==nil then 
+    if value==nil then
         value = key
         key = "value"
     end
@@ -113,7 +110,7 @@ end
 function RematchDropDownMixin:OnClick(button)
     if self.menuName then
         local menu = getMenu(self)
-        if menu and menu[1] then 
+        if menu and menu[1] then
             menu[1].minWidth = self:GetWidth()-(C.MENU_FRAME_PADDING*2)
         end
         rematch.menus:Toggle(self.menuName,self,self,"TOPRIGHT",self,"BOTTOMRIGHT",0,2)

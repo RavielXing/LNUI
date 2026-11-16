@@ -37,22 +37,22 @@ privateTable.L = setmetatable({
 	["DarkmoonAutoLabel"]="Lunacupa: avviare il gioco!",
 	["Darkmoon Island"]="Isola di Lunacupa",
 	["Darkmoon Faire Mystic Mage"]="Maga Mistica di Lunacupa",
-	
+
 	["ReviveBattlePetLabel"]="Guarigione Mascotte da Combattimento",
 	["ReviveBattlePetQ"]="Vorrei resuscitare e curare le mie mascotte da combattimento",
 	["ReviveBattlePetA"]="Richiediamo un piccolo contributo per i reagenti",
-	
+
 	["DismissKyrianStewardLabel"]="Congeda Factotum",
-	
+
 	["The Jade Forest"]="Foresta di Giada",
 	["Scared Pandaren Cub"]="Cucciolo Pandaren Spaventato",
-	
+
 	["rewardtext"]="Mostra il testo di completamento della missione",
 	["questlevel"]="Mostra il livello della missione",
 	["watchlevel"]="Mostra livello missione tracciata",
 	["autoequip"]="Equipaggia ricompensa ricevuta",
 	["togglekey"]="Tasto di abilitazione/disabilitazione",
-	
+
 	['Gioielli']="Gioielli",
 	["rewardlootoptions"]="Condizioni di selezione ricompensa",
 	['greedifnothing']='Valore più alto se non viene trovato nulla',
@@ -70,7 +70,7 @@ privateTable.L = setmetatable({
 	["cantstopignore"]="Non riesco a smettere di ignorare questo personaggio",
 	},
 	{__index = function(table, index) return index end})
-	
+
 privateTable.L.quests = {
 ['Fare ammenda']={item="Tessuto di Telarunica", amount=40, currency=false},
 ['Guerra sul mare']={item="Tessuto di Telamagica", amount=40, currency=false},
@@ -114,7 +114,6 @@ privateTable.L.quests = {
 ["Pietra di Rimblat"]={donotaccept=true},
 ["Tarenar's Talisman"]={donotaccept=true},
 ["Vex'tul's Armbands"]={donotaccept=true},
-
 
 ["Ancora piume"]={item="Piuma di Arakkoa", amount=30, currency=false},
 ["Altri Contrassegni di Kil'jaeden"]={item="Contrassegno di Kil'jaeden", amount=10, currency=false},

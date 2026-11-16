@@ -1,7 +1,6 @@
 CanIMogIt.AppearanceData = {}
 CanIMogIt.AppearanceData.__index = CanIMogIt.AppearanceData
 
-
 function CanIMogIt.AppearanceData:new(itemLink, playerKnowsTransmogFromItem, playerKnowsTransmog, isValidAppearanceForCharacter, characterCanLearnTransmog)
     if itemLink == nil
         or playerKnowsTransmogFromItem == nil
@@ -21,7 +20,6 @@ function CanIMogIt.AppearanceData:new(itemLink, playerKnowsTransmogFromItem, pla
     return this
 end
 
-
 function CanIMogIt.AppearanceData.FromItemLink(itemLink)
     if itemLink == nil then return end
     local playerKnowsTransmogFromItem = CanIMogIt:PlayerKnowsTransmogFromItem(itemLink)
@@ -34,7 +32,6 @@ function CanIMogIt.AppearanceData.FromItemLink(itemLink)
     if characterCanLearnTransmog == nil then return end
     return CanIMogIt.AppearanceData:new(itemLink, playerKnowsTransmogFromItem, playerKnowsTransmog, isValidAppearanceForCharacter, characterCanLearnTransmog)
 end
-
 
 function CanIMogIt.AppearanceData:CalculateKnownStatus()
     local status
@@ -67,7 +64,7 @@ function CanIMogIt.AppearanceData:CalculateBindStateText(bindData)
         elseif isItemSoulbound then
             text = CanIMogIt.KNOWN
             unmodifiedText = CanIMogIt.KNOWN
-        else 
+        else
             text = CanIMogIt.KNOWN_BOE
             unmodifiedText = CanIMogIt.KNOWN_BOE
         end
@@ -78,7 +75,7 @@ function CanIMogIt.AppearanceData:CalculateBindStateText(bindData)
         elseif isItemSoulbound then
             text = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER
             unmodifiedText = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER
-        else 
+        else
             text = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER_BOE
             unmodifiedText = CanIMogIt.KNOWN_BY_ANOTHER_CHARACTER_BOE
         end
@@ -89,7 +86,7 @@ function CanIMogIt.AppearanceData:CalculateBindStateText(bindData)
         elseif isItemSoulbound then
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM
-        else 
+        else
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_BOE
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_BOE
         end
@@ -100,7 +97,7 @@ function CanIMogIt.AppearanceData:CalculateBindStateText(bindData)
         elseif isItemSoulbound then
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER
-        else 
+        else
             text = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER_BOE
             unmodifiedText = CanIMogIt.KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER_BOE
         end

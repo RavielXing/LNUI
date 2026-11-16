@@ -40,7 +40,7 @@ function AF_EditBoxMixin:SetConfirmButton(func, text, position, width, height)
 
         if func then func(value) end
 
-        self.value = value 
+        self.value = value
         self.confirmBtn:Hide()
         self:ClearFocus()
     end)
@@ -93,7 +93,6 @@ function AF_EditBoxMixin:SetMode(mode)
     mode = strlower(mode)
     self.mode = mode
 
-
     if mode == "multiline" then
         self:SetMultiLine(true)
         self.GetValue = function(self)
@@ -102,7 +101,7 @@ function AF_EditBoxMixin:SetMode(mode)
     elseif mode == "number" then
         self:SetNumeric(true)
         self.GetValue = function(self)
-            return tonumber(self:GetText()) 
+            return tonumber(self:GetText())
         end
     elseif mode == "decimal" then
         self.GetValue = function(self)
@@ -117,7 +116,7 @@ function AF_EditBoxMixin:SetMode(mode)
                 text = strsub(text, 1, firstDecimal) ..
                     strgsub(strsub(text, firstDecimal + 1), "%.", "")
             end
-            return tonumber(text) 
+            return tonumber(text)
         end
     elseif mode == "trim" then
         self.GetValue = function(self)
@@ -226,7 +225,7 @@ local function AF_EditBox_OnTextChanged(self, userChanged)
 
     if userChanged then
         if self.notUserChangable then
-            self:SetText(self.value or "") 
+            self:SetText(self.value or "")
             self:SetCursorPosition(0)
             return
         end
@@ -239,12 +238,12 @@ local function AF_EditBox_OnTextChanged(self, userChanged)
             end
         end
     else
-        self.value = value 
+        self.value = value
     end
 end
 
 local function AF_EditBox_OnHide(self)
-    self:SetText(self.value or "") 
+    self:SetText(self.value or "")
 end
 
 function AF.CreateEditBox(parent, label, width, height, mode, font)
@@ -279,7 +278,7 @@ function AF.CreateEditBox(parent, label, width, height, mode, font)
     AF.SetPoint(eb.highlight, "BOTTOMRIGHT", -1, 1)
     eb.highlight:Hide()
 
-    eb.value = "" 
+    eb.value = ""
 
     eb:SetScript("OnTextChanged", AF_EditBox_OnTextChanged)
     eb:SetScript("OnEditFocusGained", AF_EditBox_OnEditFocusGained)

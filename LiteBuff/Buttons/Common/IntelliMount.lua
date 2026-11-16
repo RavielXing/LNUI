@@ -58,49 +58,49 @@ button:SetAttribute('_onstate-combatstate', [[self:CallMethod('OnMountStateChang
 RegisterStateDriver(button, 'combatstate', '[combat] 1; 0')
 
 local utilityMounts = {
-    { id =  30174, underwater = 1 }, 
-    { id =  60424, passenger = 1 }, 
-    { id =  55531, passenger = 1 }, 
-    { id =  61447, passenger = 1, vendor = 1 }, 
-    { id =  61425, passenger = 1, vendor = 1 }, 
-    { id =  64731, underwater = 1 }, 
-    { id =  75973, passenger = 1 }, 
-    { id =  93326, passenger = 1 },  
-    { id =  98718, underwater = 1 }, 
-    { id = 121820, passenger = 1 }, 
-    { id = 122708, passenger = 1, transmog = 1, vendor = 1 }, 
-    { id = 457485, passenger = 1, transmog = 1, vendor = 1 }, 
-    { id = 1262886, surface = 1 }, 
-    { id = 424607, surface = 1 },  
-    { id = 42776, surface = 1 },  
-    { id = 42777, surface = 1 },  
-    { id = 473472, surface = 1 },  
-    { id = 440444, surface = 1 },  
-    { id = 1293028, surface = 1 },  
-    { id = 214791, underwater = 1 },  
-    { id = 223018, underwater = 1 },  
-    { id = 278979, underwater = 1 },  
-    { id = 300153, underwater = 1 },  
-    { id = 300151, underwater = 1 },  
-    { id = 253711, underwater = 1 },  
-    { id = 228919, underwater = 1 },  
-    { id = 278803, underwater = 1 },  
-    { id = 245725, passenger = 1 }, 
-    { id = 245723, passenger = 1 }, 
-    { id = 264058, auction = 1, vendor = 1, passenger = 1, }, 
-    { id = 465235, auction = 1, mail = 1, passenger = 1, }, 
-    { id = 142515, mail = 1, vendor = 1, }, 
-    { id = 1313788, auction = 1, mail = 1, passenger = 1, }, 
+    { id =  30174, underwater = 1 },
+    { id =  60424, passenger = 1 },
+    { id =  55531, passenger = 1 },
+    { id =  61447, passenger = 1, vendor = 1 },
+    { id =  61425, passenger = 1, vendor = 1 },
+    { id =  64731, underwater = 1 },
+    { id =  75973, passenger = 1 },
+    { id =  93326, passenger = 1 },
+    { id =  98718, underwater = 1 },
+    { id = 121820, passenger = 1 },
+    { id = 122708, passenger = 1, transmog = 1, vendor = 1 },
+    { id = 457485, passenger = 1, transmog = 1, vendor = 1 },
+    { id = 1262886, surface = 1 },
+    { id = 424607, surface = 1 },
+    { id = 42776, surface = 1 },
+    { id = 42777, surface = 1 },
+    { id = 473472, surface = 1 },
+    { id = 440444, surface = 1 },
+    { id = 1293028, surface = 1 },
+    { id = 214791, underwater = 1 },
+    { id = 223018, underwater = 1 },
+    { id = 278979, underwater = 1 },
+    { id = 300153, underwater = 1 },
+    { id = 300151, underwater = 1 },
+    { id = 253711, underwater = 1 },
+    { id = 228919, underwater = 1 },
+    { id = 278803, underwater = 1 },
+    { id = 245725, passenger = 1 },
+    { id = 245723, passenger = 1 },
+    { id = 264058, auction = 1, vendor = 1, passenger = 1, },
+    { id = 465235, auction = 1, mail = 1, passenger = 1, },
+    { id = 142515, mail = 1, vendor = 1, },
+    { id = 1313788, auction = 1, mail = 1, passenger = 1, },
 }
 
 local staticByMountID = {}
 
 local GROUND_TYPES = {
-	[230] = true, 
-	[241] = true, 
-	[284] = true, 
-	[408] = true, 
-	[269] = true, 
+	[230] = true,
+	[241] = true,
+	[284] = true,
+	[408] = true,
+	[269] = true,
 }
 for _, v in ipairs(utilityMounts) do
     local mountID = C_MountJournal.GetMountFromSpell(v.id)
@@ -118,7 +118,7 @@ local flyingModeOpenCacheTime = 0
 
 local function GetFlyingModeOpen()
     local now = GetTime()
-    if now - flyingModeOpenCacheTime > 2 then  
+    if now - flyingModeOpenCacheTime > 2 then
         flyingModeOpenCache = C_UnitAuras.GetPlayerAuraBySpellID(404464)
         flyingModeOpenCacheTime = now
     end
@@ -164,7 +164,7 @@ local function UpdateMountsData()
 
             if mountID == 1304 or mountID == 1442 or mountID == 1441 then
                 table.insert(maw, (isFavorite and -1 or 1) * mountID)
-            end 
+            end
         end
     end
 
@@ -202,7 +202,7 @@ eventFrame:RegisterEvent("MOUNT_JOURNAL_USABILITY_CHANGED")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:SetScript("OnEvent", function(self, event)
     if event == "PLAYER_ENTERING_WORLD" then
-        self:UnregisterEvent("PLAYER_ENTERING_WORLD")  
+        self:UnregisterEvent("PLAYER_ENTERING_WORLD")
     end
     UpdateMountsData()
 end)
@@ -267,8 +267,8 @@ function LBIntelliMountSummon(utility)
 
     if #chosen > 0 and IsFlyableArea() then
         local FlyingModeOpen = GetFlyingModeOpen()
-        local hasFlyer = false   
-        local hasDynamic = false 
+        local hasFlyer = false
+        local hasDynamic = false
 
         for _, id in ipairs(chosen) do
             local data = dynamicMountsData[id]

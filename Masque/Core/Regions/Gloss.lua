@@ -1,24 +1,20 @@
 
 local _, Core = ...
 
-
 local error, type = error, type
-
 
 local SkinRoot = Core.SKIN_BASE
 
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
-
 local SkinBase = SkinRoot.Gloss
 
-local BASE_BLEND = SkinRoot.BlendMode 
-local BASE_LAYER = SkinBase.DrawLayer 
-local BASE_LEVEL = SkinBase.DrawLevel 
-local BASE_SIZE = SkinRoot.Size 
+local BASE_BLEND = SkinRoot.BlendMode
+local BASE_LAYER = SkinBase.DrawLayer
+local BASE_LEVEL = SkinBase.DrawLevel
+local BASE_SIZE = SkinRoot.Size
 
 local TYPE_TABLE = "table"
-
 
 local function Add_Gloss(Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
@@ -63,7 +59,6 @@ local function Remove_Gloss(Button)
 	Region:Hide()
 end
 
-
 function Core.SetColor_Gloss(Region, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
 
@@ -86,7 +81,6 @@ function Core.Skin_Gloss(Enabled, Button, Skin, Color)
 		Remove_Gloss(Button)
 	end
 end
-
 
 function Core.API:GetGloss(Button)
 	if type(Button) ~= TYPE_TABLE then

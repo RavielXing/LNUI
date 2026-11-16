@@ -1,4 +1,5 @@
-﻿local VgerCoreThisVersion = 1.23
+﻿
+local VgerCoreThisVersion = 1.23
 
 local InitializeOrUpgrade = (not VgerCore) or (not VgerCore.Version) or (VgerCore.Version < VgerCoreThisVersion)
 
@@ -8,13 +9,13 @@ VgerCore = {}
 VgerCore.Version = VgerCoreThisVersion
 
 local BuildNumber = select(4, GetBuildInfo())
-VgerCore.IsMainline = BuildNumber >= 90000 
-VgerCore.IsClassic = (WOW_PROJECT_ID == WOW_PROJECT_CLASSIC) 
+VgerCore.IsMainline = BuildNumber >= 90000
+VgerCore.IsClassic = (WOW_PROJECT_ID == WOW_PROJECT_CLASSIC)
 VgerCore.IsForever = BuildNumber > 16000 and BuildNumber < 20000
-VgerCore.IsBurningCrusade = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and LE_EXPANSION_LEVEL_CURRENT == LE_EXPANSION_BURNING_CRUSADE) 
-VgerCore.IsWrath = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and LE_EXPANSION_WRATH_OF_THE_LICH_KING and LE_EXPANSION_LEVEL_CURRENT >= LE_EXPANSION_WRATH_OF_THE_LICH_KING) or (WOW_PROJECT_WRATH_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC) 
-VgerCore.IsCataclysm = (WOW_PROJECT_CATACLYSM_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC) 
-VgerCore.IsMists = (WOW_PROJECT_MISTS_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC) 
+VgerCore.IsBurningCrusade = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and LE_EXPANSION_LEVEL_CURRENT == LE_EXPANSION_BURNING_CRUSADE)
+VgerCore.IsWrath = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and LE_EXPANSION_WRATH_OF_THE_LICH_KING and LE_EXPANSION_LEVEL_CURRENT >= LE_EXPANSION_WRATH_OF_THE_LICH_KING) or (WOW_PROJECT_WRATH_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC)
+VgerCore.IsCataclysm = (WOW_PROJECT_CATACLYSM_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC)
+VgerCore.IsMists = (WOW_PROJECT_MISTS_CLASSIC and WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC)
 VgerCore.IsDraenor = BuildNumber >= 60000 and BuildNumber < 70000
 VgerCore.IsDraenorOrLater = BuildNumber >= 60000
 VgerCore.IsLegion = BuildNumber >= 70000 and BuildNumber < 80000
@@ -104,7 +105,6 @@ VgerCore.MoneyColor.Gold = "|cffecda90"
 VgerCore.MoneyColor.Silver = "|cffd7d5d8"
 VgerCore.MoneyColor.Copper = "|cffe2ad8e"
 
-
 function VgerCore.Message(Text)
 	if DEFAULT_CHAT_FRAME then
 		DEFAULT_CHAT_FRAME:AddMessage(VgerCore.Color.Orange .. tostring(Text))
@@ -132,6 +132,7 @@ function VgerCore.BigMessage(Text)
 end
 
 function VgerCore.Assert(Condition, Message)
+
 	if not Condition then VgerCore.Fail(Message) end
 end
 
@@ -142,14 +143,14 @@ end
 function VgerCore.HookInsecureFunction(arg1, arg2, arg3, arg4)
 	local TypeOfObject = type(arg1)
 	local OldFunction
-	if TypeOfObject == "table" then 
+	if TypeOfObject == "table" then
 		OldFunction = arg1[arg2]
 		if OldFunction then
 			arg1[arg2] = VgerCore.CreateHookFunction(OldFunction, arg3, arg4)
 		else
 			VgerCore.Fail("VgerCore.HookInsecureFunction: could not find member function '" .. arg2 .. "'.")
 		end
-	elseif TypeOfObject == "string" then 
+	elseif TypeOfObject == "string" then
 		OldFunction = getglobal(arg1)
 		if OldFunction then
 			local Environment = getfenv()
@@ -189,7 +190,7 @@ end
 function VgerCore.ExecuteChatCommand(Command)
 	local EditBox = DEFAULT_CHAT_FRAME.editBox
 	if not EditBox then return false end
-	
+
 	local _, _, SlashCommand = strfind(Command, "^(/%w+) ")
 	if SlashCommand then
 		if IsSecureCmd(SlashCommand) then
@@ -206,6 +207,7 @@ function VgerCore.ExecuteChatCommand(Command)
 end
 
 function VgerCore.RunMacro(MacroName)
+
 	local _, _, Script, _ = GetMacroInfo(MacroName)
 	if not Script then return false end
 
@@ -307,12 +309,14 @@ function VgerCore.ThrottleDelayCore(Duration, Immediate, Func, arg1)
 	end
 	local Throttled = function()
 		if (not Immediate) or (ThrottleUntil ~= nil and GetTime() < ThrottleUntil) then
+
 			if not WasThrottled then
 				if ThrottleUntil == nil then ThrottleUntil = GetTime() + Duration end
 				C_Timer.After(Duration, TimerCallback)
 				WasThrottled = true
 			end
 		else
+
 			ThrottleUntil = GetTime() + Duration
 			Func()
 		end
@@ -338,4 +342,4 @@ function VgerCore.IndexOf(Table, Item)
 	end
 end
 
-end 
+end

@@ -1,7 +1,7 @@
 U1PLUG["Focuser"] = function()
 
-local modifier = "shift" -- shift, alt or ctrl
-local mouseButton = "1" -- 1 = left, 2 = right, 3 = middle, 4 and 5 = thumb buttons if there are any
+local modifier = "shift"
+local mouseButton = "1"
 
 local function SetFocusHotkey(frame)
 	frame:SetAttribute(modifier.."-type"..mouseButton,"focus")

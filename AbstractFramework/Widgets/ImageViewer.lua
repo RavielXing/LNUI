@@ -187,37 +187,37 @@ local function ImageViewerPanel_OnMouseWheel(panel, delta)
         local pL, pR, pT, pB = panel:GetLeft(), panel:GetRight(), panel:GetTop(), panel:GetBottom()
         local iL, iR, iT, iB = panel.image:GetLeft(), panel.image:GetRight(), panel.image:GetTop(), panel.image:GetBottom()
 
-        if panel.image:GetWidth() < panel:GetWidth() then 
-            offsetX = -curX 
-        elseif iL > pL and iR > pR then 
-            if iL - pL < iR - pR then 
-                offsetX = -(iL - pL) 
+        if panel.image:GetWidth() < panel:GetWidth() then
+            offsetX = -curX
+        elseif iL > pL and iR > pR then
+            if iL - pL < iR - pR then
+                offsetX = -(iL - pL)
             else
-                offsetX = -curX 
+                offsetX = -curX
             end
-        elseif iR < pR and iL < pL then 
-            if pR - iR < pL - iL then 
-                offsetX = pR - iR 
+        elseif iR < pR and iL < pL then
+            if pR - iR < pL - iL then
+                offsetX = pR - iR
             else
-                offsetX = -curX 
+                offsetX = -curX
             end
         else
             offsetX = curX * scaleRatio - curX
         end
 
-        if panel.image:GetHeight() < panel:GetHeight() then 
-            offsetY = -curY 
-        elseif iB > pB and iT > pT then 
-            if iB - pB < iT - pT then 
-                offsetY = -(iB - pB) 
+        if panel.image:GetHeight() < panel:GetHeight() then
+            offsetY = -curY
+        elseif iB > pB and iT > pT then
+            if iB - pB < iT - pT then
+                offsetY = -(iB - pB)
             else
-                offsetY = -curY 
+                offsetY = -curY
             end
-        elseif iT < pT and iB < pB then 
-            if pT - iT < pB - iB then 
-                offsetY = pT - iT 
+        elseif iT < pT and iB < pB then
+            if pT - iT < pB - iB then
+                offsetY = pT - iT
             else
-                offsetY = -curY 
+                offsetY = -curY
             end
         else
             offsetY = curY * scaleRatio - curY
@@ -247,7 +247,6 @@ end
 local function GetMinMaxOffsets(panel)
     local pL, pR, pT, pB = panel:GetLeft(), panel:GetRight(), panel:GetTop(), panel:GetBottom()
     local iL, iR, iT, iB = panel.image:GetLeft(), panel.image:GetRight(), panel.image:GetTop(), panel.image:GetBottom()
-
 
     local minOffsetX, maxOffsetX, minOffsetY, maxOffsetY = 0, 0, 0, 0
 

@@ -169,8 +169,6 @@ function AF.CloseCascadingMenu()
     end
 end
 
-
-
 function AF.ShowCascadingMenu(parent, items, maxShownItems, point, relativePoint, x, y)
     owner = parent
     LoadItems(items, maxShownItems, 1)

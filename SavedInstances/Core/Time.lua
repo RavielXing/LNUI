@@ -19,13 +19,13 @@ do
 end
 
 function SI:GetServerOffset()
-  local serverDate = C_DateAndTime_GetCurrentCalendarTime() 
+  local serverDate = C_DateAndTime_GetCurrentCalendarTime()
   local serverWeekday, serverMinute, serverHour = serverDate.weekday - 1, serverDate.minute, serverDate.hour
   local localWeekday = tonumber(date("%w"))
   local localHour, localMinute = tonumber(date("%H")), tonumber(date("%M"))
-  if serverWeekday == (localWeekday + 1) % 7 then 
+  if serverWeekday == (localWeekday + 1) % 7 then
     serverHour = serverHour + 24
-  elseif localWeekday == (serverWeekday + 1) % 7 then 
+  elseif localWeekday == (serverWeekday + 1) % 7 then
     localHour = localHour + 24
   end
   local serverT = serverHour + serverMinute / 60
@@ -38,8 +38,8 @@ function SI:GetNextDailyResetTime()
   local resetTime = GetQuestResetTime()
   if
     not resetTime
-    or resetTime <= 0 
-    or resetTime > 24 * 60 * 60 + 30 
+    or resetTime <= 0
+    or resetTime > 24 * 60 * 60 + 30
   then
     return
   end
@@ -63,7 +63,7 @@ do
     local firstSunday = ((firstWeekday == 1) and 1) or (9 - firstWeekday)
     darkmoonEnd.year = monthInfo.year
     darkmoonEnd.month = monthInfo.month
-    darkmoonEnd.day = firstSunday + 7 
+    darkmoonEnd.day = firstSunday + 7
     return time(darkmoonEnd) - SI:GetServerOffset() * 3600
   end
 end

@@ -5,13 +5,12 @@ local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes", false)
 local HBD = LibStub("HereBeDragons-2.0")
 local PIN_DRAG_SCALE = 1.2
 
-
 local WoWMainline = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
 local db
 local dbdata
 local defaults = {
 	global = {
-		["*"] = {},  
+		["*"] = {},
 	},
 	profile = {
 		icon_scale         = 1.0,
@@ -23,16 +22,15 @@ local next = next
 local wipe = wipe
 local GameTooltip = GameTooltip
 
-
 HN.icons = {
-	[1] = {text = RAID_TARGET_1, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0, tCoordBottom = 0.25}, 
-	[2] = {text = RAID_TARGET_2, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0, tCoordBottom = 0.25}, 
-	[3] = {text = RAID_TARGET_3, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.5, tCoordRight = 0.75, tCoordTop  = 0, tCoordBottom = 0.25}, 
-	[4] = {text = RAID_TARGET_4, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.75, tCoordRight = 1, tCoordTop  = 0, tCoordBottom = 0.25}, 
-	[5] = {text = RAID_TARGET_5, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0.25, tCoordBottom = 0.5}, 
-	[6] = {text = RAID_TARGET_6, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0.25, tCoordBottom = 0.5}, 
-	[7] = {text = RAID_TARGET_7, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.5, tCoordRight = 0.75, tCoordTop  = 0.25, tCoordBottom = 0.5}, 
-	[8] = {text = RAID_TARGET_8, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.75, tCoordRight = 1, tCoordTop  = 0.25, tCoordBottom = 0.5}, 
+	[1] = {text = RAID_TARGET_1, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0, tCoordBottom = 0.25},
+	[2] = {text = RAID_TARGET_2, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0, tCoordBottom = 0.25},
+	[3] = {text = RAID_TARGET_3, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.5, tCoordRight = 0.75, tCoordTop  = 0, tCoordBottom = 0.25},
+	[4] = {text = RAID_TARGET_4, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.75, tCoordRight = 1, tCoordTop  = 0, tCoordBottom = 0.25},
+	[5] = {text = RAID_TARGET_5, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0.25, tCoordBottom = 0.5},
+	[6] = {text = RAID_TARGET_6, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0.25, tCoordBottom = 0.5},
+	[7] = {text = RAID_TARGET_7, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.5, tCoordRight = 0.75, tCoordTop  = 0.25, tCoordBottom = 0.5},
+	[8] = {text = RAID_TARGET_8, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.75, tCoordRight = 1, tCoordTop  = 0.25, tCoordBottom = 0.5},
 	[9] = {text = MINIMAP_TRACKING_AUCTIONEER, icon = "Interface\\Minimap\\Tracking\\Auctioneer"},
 	[10] = {text = MINIMAP_TRACKING_BANKER, icon = "Interface\\Minimap\\Tracking\\Banker"},
 	[11] = {text = MINIMAP_TRACKING_BATTLEMASTER, icon = "Interface\\Minimap\\Tracking\\BattleMaster"},
@@ -58,12 +56,10 @@ HN.icons = {
 	[28] = {text = L["Portal"], icon = "Interface\\Icons\\Spell_Arcane_PortalDalaran"},
 }
 
-
-
 local HNHandler = {}
 
 function HNHandler:OnEnter(mapID, coord)
-	if ( self:GetCenter() > UIParent:GetCenter() ) then 
+	if ( self:GetCenter() > UIParent:GetCenter() ) then
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 	else
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -95,7 +91,7 @@ local function editPin(button, mapID, coord)
 	HNEditFrame.x, HNEditFrame.y = HandyNotes:getXY(coord)
 	HNEditFrame.coord = coord
 	HNEditFrame.mapID = mapID
-	HNEditFrame:Hide() 
+	HNEditFrame:Hide()
 	HNEditFrame:Show()
 end
 
@@ -265,13 +261,13 @@ do
 		local data = dbdata[zone]
 		local state, value
 		while zone do
-			if data then 
+			if data then
 				state, value = next(data, prestate)
-				while state do 
-					if value.cont or zone == t.contId then 
+				while state do
+					if value.cont or zone == t.contId then
 						return state, zone, HN.icons[value.icon], db.icon_scale, db.icon_alpha
 					end
-					state, value = next(data, state) 
+					state, value = next(data, state)
 				end
 			end
 			t.Z = next(t.C, t.Z)
@@ -284,7 +280,7 @@ do
 	end
 
 	function HNHandler:GetNodes2(uiMapId, minimap)
-		local C = HandyNotes:GetContinentZoneList(uiMapId) 
+		local C = HandyNotes:GetContinentZoneList(uiMapId)
 		if C then
 			local tbl = next(tablepool) or {}
 			tablepool[tbl] = nil
@@ -292,7 +288,7 @@ do
 			tbl.Z = next(C)
 			tbl.contId = uiMapId
 			return iterCont, tbl, nil
-		else 
+		else
 			local tbl = next(tablepool) or {}
 			tablepool[tbl] = nil
 			tbl.data = dbdata[uiMapId]
@@ -300,8 +296,6 @@ do
 		end
 	end
 end
-
-
 
 function HN.OnCanvasClicked(mapCanvas, button, cursorX, cursorY)
 	local self = HN
@@ -315,7 +309,7 @@ function HN.OnCanvasClicked(mapCanvas, button, cursorX, cursorY)
 		HNEditFrame.y = y
 		HNEditFrame.coord = coord
 		HNEditFrame.mapID = mapCanvas:GetMapID()
-		HNEditFrame:Hide() 
+		HNEditFrame:Hide()
 		HNEditFrame:Show()
 
 		return true
@@ -350,7 +344,7 @@ function HN:CreateNoteHere(arg1)
 		HNEditFrame.y = y
 		HNEditFrame.coord = coord
 		HNEditFrame.mapID = mapID
-		HNEditFrame:Hide() 
+		HNEditFrame:Hide()
 		HNEditFrame:Show()
 	else
 		self:Print(L["ERROR_CREATE_NOTE1"])
@@ -391,8 +385,6 @@ local options = {
 	},
 }
 
-
-
 function HN:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("HandyNotes_HandyNotesDB", defaults)
 	db = self.db.profile
@@ -427,7 +419,6 @@ function HN:OnInitialize()
 	HNData = dbdata
 
 	HandyNotes:RegisterPluginDB("HandyNotes", HNHandler, options)
-
 
 	if WoWMainline then
 		self.ClickHandlerFrame = CreateFrame("Frame", nil, WorldMapFrame.ScrollContainer)

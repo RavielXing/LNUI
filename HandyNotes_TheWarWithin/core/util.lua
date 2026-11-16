@@ -1,6 +1,5 @@
 local ADDON_NAME, ns = ...
 
-
 local NameResolver = {cache = {}, persisted = {}, prepared = {}}
 
 function NameResolver:Load(db)
@@ -63,7 +62,6 @@ function NameResolver:Resolve(link, refresh, quiet)
     return name
 end
 
-
 local activeCalenderEvents = {}
 local function UpdateActiveCalendarEvents()
     local current = C_DateAndTime.GetCurrentCalendarTime()
@@ -87,7 +85,6 @@ end
 local function IsCalendarEventActive(eventID)
     return activeCalenderEvents[eventID] and true or false
 end
-
 
 local function PrepareLinks(str)
     if not str then return end
@@ -255,7 +252,6 @@ local function PreloadSecretNPCs(refresh)
     end
 end
 
-
 local function PlayerHasItem(item, count)
     return C_Item.GetItemCount(item, true) >=
                (count and count > 1 and count or 1)
@@ -269,7 +265,6 @@ local function PlayerHasProfession(skillID)
     return false
 end
 
-
 local function GetDatabaseTable(...)
     local db = _G[ADDON_NAME .. 'DB']
     for _, key in ipairs({...}) do
@@ -278,8 +273,6 @@ local function GetDatabaseTable(...)
     end
     return db
 end
-
-
 
 local AceLocale = LibStub('AceLocale-3.0')
 local LOCALES = {}
@@ -299,7 +292,6 @@ local function NewLocale(locale)
     return wrapper
 end
 
-
 local function AsTable(value, class)
     if type(value) == 'nil' then return end
     if type(value) ~= 'table' then return {value} end
@@ -317,7 +309,6 @@ local function AsIDTable(value)
     return value
 end
 
-
 local REP_LEVELS = {3000, 6000, 12000, 21000}
 
 local function FormatReputation(amount)
@@ -327,7 +318,6 @@ local function FormatReputation(amount)
     end
     return tostring(amount)
 end
-
 
 ns.AsIDTable = AsIDTable
 ns.AsTable = AsTable

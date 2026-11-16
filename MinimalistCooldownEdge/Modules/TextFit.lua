@@ -1,19 +1,31 @@
+
 local _, addon = ...
 local metrics = {}
 local watched = setmetatable({}, addon.weakMeta)
 local pending = setmetatable({}, addon.weakMeta)
 local measure
+
 local samples = { "88", "8.8", "8m", "8h", "8d" }
 
 local function ReadDimension(frame, method)
     return frame[method](frame)
 end
 
+local function IsReadable(value)
+    if addon.IsSecretValue(value) then return false end
+    return canaccessallvalues == nil or addon.CanAccessAllValues(value)
+end
+
+local function IsUsableDimension(value)
+    return value == value and value > 0 and value ~= math.huge
+end
+
 local function PublicDimension(frame, method)
-    if not frame or addon.IsSecretValue(frame) then return nil end
+    if not frame or not IsReadable(frame) then return nil end
     local ok, value = pcall(ReadDimension, frame, method)
-    if not ok or addon.IsSecretValue(value) or type(value) ~= "number"
-        or value ~= value or value <= 0 or value == math.huge then return nil end
+    if not ok or type(value) ~= "number" or not IsReadable(value) then return nil end
+    local checked, usable = pcall(IsUsableDimension, value)
+    if not checked or not usable then return nil end
     return value
 end
 
@@ -41,6 +53,7 @@ function addon.GetFittedFontSize(frame, font, size, flags, enabled)
         metric = { width = sampleWidth, height = sampleHeight }
         metrics[key] = metric
     end
+
     local insetX = math.min(2, width * 0.05)
     local insetY = math.min(2, height * 0.05)
     return math.max(1, math.min(size, size * (width - 2 * insetX) / metric.width,

@@ -80,10 +80,10 @@ function AF.CalcTexCoordPreCrop(crop, targetAspectRatio, originalAspectRatio, an
     anchor = anchor and anchor:upper() or "CENTER"
 
     local texCoord = {
-        crop, crop,          
-        crop, 1 - crop,      
-        1 - crop, crop,      
-        1 - crop, 1 - crop   
+        crop, crop,
+        crop, 1 - crop,
+        1 - crop, crop,
+        1 - crop, 1 - crop
     }
 
     targetAspectRatio = targetAspectRatio or 1

@@ -15,13 +15,13 @@ if locale == "zhCN" then
 	L.ShowList = "<左键> 打开列表"
 	L.ClearInput = "<右键> 清空文字"
 elseif locale == "zhTW" then
-	L.Add = "|cff00ff00添加: |r%s" 
-	L.Del = "|cffff0000刪除: |r%s" 
+	L.Add = "|cff00ff00添加: |r%s"
+	L.Del = "|cffff0000刪除: |r%s"
     L.DelAll = "|cffff0000刪除全部選項!|r"
 	L.Search = "搜索"
-	L.Next = "下一頁" 
-	L.Num = "列表中共有|cff00ff00%d|r條記錄。" 
-	L.ShowList = "<左鍵> 打開列表" 
+	L.Next = "下一頁"
+	L.Num = "列表中共有|cff00ff00%d|r條記錄。"
+	L.ShowList = "<左鍵> 打開列表"
 	L.ClearInput = "<右鍵> 清空文字"
 else
 	L.Add = "|cff00ff00Add: |r%s"

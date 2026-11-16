@@ -55,51 +55,67 @@ local function get_root(node)
 	if parent then
 		return get_root(parent)
 	end
+
 	return node
 end
 
 local function find_type(node, name)
 	local _type
+
 	_type = node[name]
 	if _type then return _type end
+
 	for part in name:gmatch("([^.]+)") do
 		_type = node[part]
 		if not _type then
+
 			return nil
 		end
+
 		node = _type
 	end
 	return _type
 end
 
 local function check_package_prefix(node, name)
+
 	local package = node['.package']
 	if package then
 		package = package .. '.'
 		local plen = #package
 		if name:sub(1, plen) == package then
+
 			return true, name:sub(plen + 1)
 		end
+
 		return false, name
 	end
+
 	return false, name
 end
 
 local function resolve_type_internal(node, name)
+
 	local _type = find_type(node, name)
 	if _type then return _type end
+
 	local parent = node['.parent']
 	if parent then
 		return resolve_type_internal(parent, name)
 	else
+
 		local prefixed, sub_name = check_package_prefix(node, name)
 		if prefixed then
+
 			return resolve_type_internal(node, sub_name)
 		end
+
 		local imports = node['.imports']
+
 		if imports then
 			for i=1,#imports do
 				local import = imports[i].proto
+
 				_type = resolve_type_internal(imports[i].proto, name)
 				if _type then return _type end
 			end
@@ -109,8 +125,10 @@ local function resolve_type_internal(node, name)
 end
 
 local function resolve_type(node, name)
+
 	if name:sub(1,1) == '.' then
 		name = name:sub(2)
+
 		node = get_root(node)
 	end
 	return resolve_type_internal(node, name)
@@ -119,7 +137,9 @@ end
 local function resolve_fields(node, fields)
 	for i=1,#fields do
 		local field = fields[i]
+
 		if field.need_resolve then
+
 			local user_type = resolve_type(node, field.ftype)
 			field.user_type_mt = pub_to_mt(user_type)
 			field.need_resolve = nil
@@ -131,13 +151,16 @@ local function resolve_types(parent, types)
 	for i=1,#types do
 		local ast = types[i]
 		local node = parent[ast.name]
+
 		local mt = pub_to_mt(node)
 		if mt then
+
 			local fields = mt.fields
 			if fields then
 				resolve_fields(node, fields)
 			end
 		end
+
 		local types = ast.types
 		if types then
 			resolve_types(node, types)
@@ -149,13 +172,16 @@ local function compile_types(parent, types)
 	for i=1,#types do
 		local ast = types[i]
 		local node = parent[ast.name]
+
 		local mt = pub_to_mt(node)
 		if mt then
+
 			local fields = mt.fields
 			if fields then
 				compile_message(node, mt, fields)
 			end
 		end
+
 		local types = ast.types
 		if types then
 			compile_types(node, types)
@@ -191,16 +217,20 @@ function defines.message(parent, name, ast)
 	['.filename'] = parent['.filename'],
 	['.fullname'] = mt.fullname,
 	},{
+
 	__call = function(tab, data)
 		return new_message(mt, data)
 	end,
 	__index = function(tab, key)
+
 		if key == mt_tag then return mt end
 	end,
+
 	__metatable = false,
 	})
 
 	define_types(pub, ast.types)
+
 	parent[name] = pub
 
 	return pub
@@ -229,11 +259,13 @@ function defines.enum(parent, name, ast)
 	__index = function(tab, key)
 		local val = values[key]
 		if val then return val end
+
 		if key == mt_tag then return mt end
 	end,
 	__newindex = function()
 		error("ENUM read-only can't add/modify ENUM values.")
 	end,
+
 	__metatable = false,
 	})
 
@@ -246,8 +278,10 @@ local function check_extension(extensions, tag)
 	for i=1,#extensions do
 		local extension = extensions[i]
 		if type(extension) == 'number' then
+
 			if extension == tag then return true end
 		else
+
 			local first, last = extension[1], extension[2]
 			if first <= tag and tag <= last then return true end
 		end
@@ -260,22 +294,28 @@ local function sort_tags(f1, f2)
 end
 
 function defines.extend(parent, name, ast)
+
 	local message = resolve_type(parent, name)
+
 	assert(message, "Can't find extended 'message' " .. name)
 	assert(message['.type'] == 'message', "Only 'message' types can be extended.")
+
 	local m_mt = pub_to_mt(message)
 	local extensions = m_mt.extensions
 	assert(extensions, "Extended 'message' type has no extensions, can't extend it.")
 	local fields = ast.fields
+
 	for i=1,#fields do
 		local field = fields[i]
 		if not check_extension(extensions, field.tag) then
+
 			error(sformat("Missing extension for field '%s' in extend '%s'", field.name, name))
 		end
 	end
 
 	local extend = defines.message(parent, name, ast)
 	local mt = pub_to_mt(extend)
+
 	local m_fields = m_mt.fields
 	local fields = mt.fields
 	local tags = mt.tags
@@ -283,9 +323,11 @@ function defines.extend(parent, name, ast)
 	for i=1,#m_fields do
 		local field = m_fields[i]
 		local name = field.name
+
 		fcount = fcount + 1
 		fields[fcount] = field
 		fields[name] = field
+
 		tags[field.tag] = field
 		tags[field.tag_type] = field
 	end
@@ -294,15 +336,17 @@ function defines.extend(parent, name, ast)
 	return extend
 end
 
-
 function _M.compile(ast)
 	local proto = {
 		['.package'] = ast.package,
 		['.imports'] = ast.imports,
 		['.filename'] = ast.filename,
 	}
+
 	define_types(proto, ast.types)
+
 	resolve_types(proto, ast.types)
+
 	compile_types(proto, ast.types)
 	return proto
 end

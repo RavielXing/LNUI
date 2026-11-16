@@ -22,7 +22,6 @@ local textLines = {}
 local worldPosition = CreateVector2D(0, 0)
 local APRWaypointInfo = { name = nil, mapID = nil, x = nil, y = nil }
 
-
 local function HandleAccept()
 	SupportedAddons_APR.PlaceWaypointAtSession()
 end
@@ -42,7 +41,6 @@ local REPLACE_PROMPT_INFO = {
 	hideOnEscape = true,
 	timeout      = 10
 }
-
 
 local function ResetWaypointInfo(clearMapPin)
 	lastWaypointInfo.mapID = nil
@@ -336,7 +334,6 @@ local function RefreshSessionWaypoint()
 		WUISharedPrompt:Open(REPLACE_PROMPT_INFO, name)
 	end
 end
-
 
 function SupportedAddons_APR.PlaceWaypointAtSession()
 	if not APRWaypointInfo.mapID or not APRWaypointInfo.x or not APRWaypointInfo.y then return end

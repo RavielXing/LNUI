@@ -30,10 +30,8 @@ local POI = ns.poi.POI
 
 local ItemStatus = ns.tooltip.ItemStatus
 
-
 local map = Map({id = 2346, patch = 110100, settings = true})
 local trd = ns.maps[2214]
-
 
 map.nodes[68508078] = Rare({
     id = 230931,
@@ -359,7 +357,6 @@ map.nodes[40209190] = RareElite({
     }
 })
 
-
 map.nodes[48474307] = Treasure({
     location = L['unexploded_fireworks_location'],
     quest = 85683,
@@ -483,7 +480,6 @@ map.nodes[42308231] = Treasure({
     }
 })
 
-
 local BreakneckCustomization = Class('BreakneckCustomization', Item,
     {type = L['breakneck_customization']})
 
@@ -561,7 +557,6 @@ map.nodes[24606320] = Vendor({
         Transmog({item = 231738, count = 475})
     }
 })
-
 
 map.nodes[39152219] = Vendor({
     id = 231406,
@@ -655,7 +650,6 @@ map.nodes[30723890] = Vendor({
     }
 })
 
-
 local function GetScrapRewards(criteriaID)
     return {
         Achievement({id = 41593, criteria = criteriaID}),
@@ -696,7 +690,6 @@ map.nodes[67482929] = ScrapHeap({criteriaID = 103187})
 ns.hook.Vignette({group = ns.groups.SCRAP_REWARDS, vignetteID = 6687})
 ns.hook.Vignette({group = ns.groups.SCRAP_REWARDS, vignetteID = 6757})
 
-
 local gorillion = {
     [23804538] = {quest = 85072, item = 234427},
     [56665546] = {quest = 85116, item = 234432},
@@ -735,7 +728,6 @@ end
 for coords, part in pairs(gorillion) do
     map.nodes[coords] = MuffsAutoLocker({quest = part.quest})
 end
-
 
 local UndermineLoreBook = Class('UndermineLoreBook', Collectible, {
     icon = 4549129,
@@ -786,7 +778,6 @@ map.nodes[65611420] = UndermineLoreBook({
     rewards = {Achievement({id = 41588, criteria = 103112})}
 })
 
-
 local YoureMyFriendNow = Class('youre_my_friend_now', Collectible, {
     icon = 6351952,
     group = ns.groups.YOURE_MY_FRIEND_NOW,
@@ -806,7 +797,6 @@ map.nodes[35958563] = YoureMyFriendNow({
 })
 map.nodes[65268826] = YoureMyFriendNow({id = 239249})
 map.nodes[65864395] = YoureMyFriendNow({id = 239251})
-
 
 local DiscardedCan = Class('DiscardedCan', Collectible, {
     group = ns.groups.CAN_DO_ATTITUDE,
@@ -840,11 +830,8 @@ map.nodes[41524238] = DiscardedCan()
 map.nodes[41313863] = DiscardedCan()
 map.nodes[48995316] = DiscardedCan()
 
-
 map.nodes[43251438] = WorldsoulMemory({areaPoiID = 8200})
 map.nodes[58196864] = WorldsoulMemory({areaPoiID = 8201})
-
-
 
 map.nodes[33085816] = Collectible({
     label = L['sewer_cheese_label'],
@@ -870,7 +857,6 @@ map.nodes[63231691] = Collectible({
     rewards = {Transmog({item = 237130})}
 })
 
-
 map.nodes[38058868] = Collectible({
     label = L['undermine_clam_chowder_label'],
     icon = 'peg_bl',
@@ -886,7 +872,6 @@ map.nodes[38058868] = Collectible({
         Recipe({item = 235800, profession = 185})
     }
 })
-
 
 local HunterPetNode = Class('HunterPetNode', Node,
     {icon = 'peg_gn', scale = 2.0, class = 'HUNTER'})

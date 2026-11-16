@@ -63,10 +63,10 @@ local function HandleItemLink(itemLink)
         elseif classID == Enum.ItemClass.Tradegoods and subclassID == 11 then
             displayType = PROFESSIONS_MODIFIED_CRAFTING_REAGENT_BASIC
         elseif (
-            (classID == Enum.ItemClass.Consumable and subclassID == Enum.ItemConsumableSubclass.Other) or                                           
-            (classID == Enum.ItemClass.Gem and subclassID ~= Enum.ItemGemSubclass.Artifactrelic) or                                                 
-            classID == Enum.ItemClass.ItemEnhancement or                                                                                            
-            (classID == Enum.ItemClass.Miscellaneous and subclassID == Enum.ItemMiscellaneousSubclass.Junk and itemQuality > Enum.ItemQuality.Poor) 
+            (classID == Enum.ItemClass.Consumable and subclassID == Enum.ItemConsumableSubclass.Other) or
+            (classID == Enum.ItemClass.Gem and subclassID ~= Enum.ItemGemSubclass.Artifactrelic) or
+            classID == Enum.ItemClass.ItemEnhancement or
+            (classID == Enum.ItemClass.Miscellaneous and subclassID == Enum.ItemMiscellaneousSubclass.Junk and itemQuality > Enum.ItemQuality.Poor)
         ) then
             displayType = itemType
         else
@@ -77,7 +77,7 @@ local function HandleItemLink(itemLink)
             classID == Enum.ItemClass.Weapon or
             classID == Enum.ItemClass.Armor or
             classID == Enum.ItemClass.Profession or
-            (classID == Enum.ItemClass.Miscellaneous and Enum.ItemMiscellaneousSubclass.Junk and itemQuality >= Enum.ItemQuality.Epic)  
+            (classID == Enum.ItemClass.Miscellaneous and Enum.ItemMiscellaneousSubclass.Junk and itemQuality >= Enum.ItemQuality.Epic)
         ) then
             if bonding == 7 then
                 displayType = "|cffffffff装绑|r||"..displayType--lnui
@@ -103,11 +103,11 @@ local function HandleItemLink(itemLink)
     if C_Item.IsCosmeticItem(itemLink) then
         color = "ffff80ff"
     elseif
-        bonding == Enum.TooltipDataItemBinding.Account or                   
-        bonding == Enum.TooltipDataItemBinding.BnetAccount or               
-        bonding == Enum.TooltipDataItemBinding.BindToBnetAccount or         
-        bonding == Enum.TooltipDataItemBinding.AccountUntilEquipped or      
-        bonding == Enum.TooltipDataItemBinding.BindToAccountUntilEquipped   
+        bonding == Enum.TooltipDataItemBinding.Account or
+        bonding == Enum.TooltipDataItemBinding.BnetAccount or
+        bonding == Enum.TooltipDataItemBinding.BindToBnetAccount or
+        bonding == Enum.TooltipDataItemBinding.AccountUntilEquipped or
+        bonding == Enum.TooltipDataItemBinding.BindToAccountUntilEquipped
     then
         color = "ff00ccff"
     elseif not canUse then
@@ -115,11 +115,11 @@ local function HandleItemLink(itemLink)
     end
 
     if Module:GetConfig(CONFIG_CHAT_HYPERLINK_ENHANCE_DISPLAY_ITEM_LEVEL) and (
-        classID == Enum.ItemClass.Weapon or                                                                                                         
-        classID == Enum.ItemClass.Armor or                                                                                                          
-        classID == Enum.ItemClass.Profession or                                                                                                     
-        (classID == Enum.ItemClass.Gem and subclassID == Enum.ItemGemSubclass.Artifactrelic) or                                                     
-        (classID == Enum.ItemClass.Miscellaneous and subclassID == Enum.ItemMiscellaneousSubclass.Junk and itemQuality >= Enum.ItemQuality.Epic)    
+        classID == Enum.ItemClass.Weapon or
+        classID == Enum.ItemClass.Armor or
+        classID == Enum.ItemClass.Profession or
+        (classID == Enum.ItemClass.Gem and subclassID == Enum.ItemGemSubclass.Artifactrelic) or
+        (classID == Enum.ItemClass.Miscellaneous and subclassID == Enum.ItemMiscellaneousSubclass.Junk and itemQuality >= Enum.ItemQuality.Epic)
     ) and not C_Item.IsCosmeticItem(itemLink) then
         displayItemName = itemLevel..":"..displayItemName
     end
@@ -138,7 +138,7 @@ local function HandleItemLink(itemLink)
 end
 
 local function chatFilter(chatFrame, event, message, ...)
-    if SanluliUtils then return end 
+    if SanluliUtils then return end
     if not Module:GetConfig(CONFIG_CHAT_HYPERLINK_ENHANCE) then return end
     local newMessage = message:gsub("\124c[\\a-zA-Z0-9:]+\124Hitem:[^\124]+\124h%b[]\124h\124r", HandleItemLink
     ):gsub("(\124c[\\a-zA-Z0-9:]+\124Hkeystone:([0-9]+):[^\124]+\124h(%b[])\124h\124r)", function(link, itemIDStr, keystoneName)
@@ -179,27 +179,27 @@ local function chatFilter(chatFrame, event, message, ...)
 
     return false, newMessage, ...
 end
-ChatFrame_AddMessageEventFilter("CHAT_MSG_SAY", chatFilter)                     
-ChatFrame_AddMessageEventFilter("CHAT_MSG_EMOTE", chatFilter)                   
-ChatFrame_AddMessageEventFilter("CHAT_MSG_YELL", chatFilter)                    
-ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD", chatFilter)                   
-ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER", chatFilter)                 
-ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER_INFORM", chatFilter)          
-ChatFrame_AddMessageEventFilter("CHAT_MSG_BN_WHISPER", chatFilter)              
-ChatFrame_AddMessageEventFilter("CHAT_MSG_BN_WHISPER_INFORM", chatFilter)       
-ChatFrame_AddMessageEventFilter("CHAT_MSG_PARTY", chatFilter)                   
-ChatFrame_AddMessageEventFilter("CHAT_MSG_PARTY_LEADER", chatFilter)            
-ChatFrame_AddMessageEventFilter("CHAT_MSG_RAID", chatFilter)                    
-ChatFrame_AddMessageEventFilter("CHAT_MSG_RAID_LEADER", chatFilter)             
-ChatFrame_AddMessageEventFilter("CHAT_MSG_INSTANCE_CHAT", chatFilter)           
-ChatFrame_AddMessageEventFilter("CHAT_MSG_INSTANCE_CHAT_LEADER", chatFilter)    
-ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL", chatFilter)                 
-ChatFrame_AddMessageEventFilter("CHAT_MSG_LOOT", chatFilter)                    
-ChatFrame_AddMessageEventFilter("CHAT_MSG_CURRENCY", chatFilter)                
-ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD_ITEM_LOOTED", chatFilter)       
+ChatFrame_AddMessageEventFilter("CHAT_MSG_SAY", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_EMOTE", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_YELL", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER_INFORM", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_BN_WHISPER", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_BN_WHISPER_INFORM", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_PARTY", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_PARTY_LEADER", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_RAID", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_RAID_LEADER", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_INSTANCE_CHAT", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_INSTANCE_CHAT_LEADER", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_LOOT", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_CURRENCY", chatFilter)
+ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD_ITEM_LOOTED", chatFilter)
 
 hooksecurefunc("GuildNewsButton_SetText", function(button, text_color, text, text1, text2, ...)
-    if SanluliUtils then return end 
+    if SanluliUtils then return end
     if not Module:GetConfig(CONFIG_CHAT_HYPERLINK_ENHANCE_APPLY_TO_GUILD_NEWS) then return end
 
     if true and (text2 and type(text2) == "string") then

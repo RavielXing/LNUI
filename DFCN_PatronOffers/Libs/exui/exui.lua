@@ -169,7 +169,7 @@ local AddObjectMethods, CallObjectScript do
 		return proto
 	end
 end
-do -- ObjectGroup
+do
 	local mcache = {}
 	local function genMethod(t, k)
 		if type(k) == "string" and type(t[1][k]) == "function" then

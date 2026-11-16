@@ -4,9 +4,7 @@ local Safari = ns.node.Safari
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 50, settings = true})
-
 
 map.nodes[49004340] = Safari.Beetle({
     parent = 224,
@@ -25,7 +23,7 @@ map.nodes[49004340] = Safari.Beetle({
             63402920, 63402960, 63403120
         })
     }
-}) 
+})
 
 map.nodes[41804000] = Safari.CrimsonMoth({
     parent = 224,
@@ -40,7 +38,7 @@ map.nodes[41804000] = Safari.CrimsonMoth({
             43603940, 43803960, 43804320, 44004220, 44204060, 44604360
         })
     }
-}) 
+})
 
 map.nodes[63603400] = Safari.ForestSpiderling({
     parent = 224,
@@ -51,7 +49,7 @@ map.nodes[63603400] = Safari.ForestSpiderling({
             56206200, 58403200, 58406040, 61003900, 63003760, 63603400
         })
     }
-}) 
+})
 
 map.nodes[53602540] = Safari.LizardHatchling({
     parent = 224,
@@ -80,7 +78,7 @@ map.nodes[53602540] = Safari.LizardHatchling({
             79202700, 82004720, 84002600
         })
     }
-}) 
+})
 
 map.nodes[48404500] = Safari.Polly({
     parent = 224,
@@ -112,7 +110,7 @@ map.nodes[48404500] = Safari.Polly({
             62603120, 62603840, 62603860, 64206460, 64406440, 64805580, 65203800
         })
     }
-}) 
+})
 
 map.nodes[44602040] = Safari.StrandCrab({
     parent = 224,
@@ -136,7 +134,7 @@ map.nodes[44602040] = Safari.StrandCrab({
             54403200, 54403600, 54603540, 54603560
         })
     }
-}) 
+})
 
 map.nodes[53002040] = Safari.TreePython({
     parent = 224,
@@ -175,8 +173,7 @@ map.nodes[53002040] = Safari.TreePython({
             87602320, 88602940, 89202540
         })
     }
-}) 
-
+})
 
 map.nodes[12102850] = ns.node.ScavengerPool(3873)
 map.nodes[12103180] = ns.node.ScavengerPool(3873)

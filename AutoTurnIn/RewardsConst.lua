@@ -28,7 +28,6 @@ C.ITEMS = {
 	['Staff'] 			  = C.weapon[10],
 	['Daggers'] 		  = C.weapon[15],
 	['Crossbows'] 		  = C.weapon[18],
-	
 
 	['Cloth'] = C.armor[1],
 	['Leather'] = C.armor[2],
@@ -48,8 +47,8 @@ C.SLOTS = {
 	["INVTYPE_LEGS"]={"LegsSlot"},
 	["INVTYPE_FEET"]={"FeetSlot"},
 	["INVTYPE_WRIST"]={"WristSlot"},
-	["INVTYPE_HAND"]={"HandsSlot"}, 
-	["INVTYPE_FINGER"]={"Finger0Slot", "Finger1Slot"}, 
+	["INVTYPE_HAND"]={"HandsSlot"},
+	["INVTYPE_FINGER"]={"Finger0Slot", "Finger1Slot"},
 	["INVTYPE_TRINKET"]={"Trinket0Slot", "Trinket1Slot"},
 	["INVTYPE_CLOAK"]={"BackSlot"},
 
@@ -57,11 +56,9 @@ C.SLOTS = {
 	["INVTYPE_2HWEAPON"]={"MainHandSlot"},
 	["INVTYPE_RANGED"]={"MainHandSlot"},
 	["INVTYPE_RANGEDRIGHT"]={"MainHandSlot"},
-	["INVTYPE_WEAPONMAINHAND"]={"MainHandSlot"}, 
+	["INVTYPE_WEAPONMAINHAND"]={"MainHandSlot"},
 	["INVTYPE_SHIELD"]={"SecondaryHandSlot"},
 	["INVTYPE_WEAPONOFFHAND"]={"SecondaryHandSlot"},
 	["INVTYPE_HOLDABLE"]={"SecondaryHandSlot"}
 }
-
-
 

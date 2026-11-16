@@ -1,3 +1,4 @@
+
 local BattleGroundEnemies = BattleGroundEnemies
 local After = C_Timer.After
 
@@ -78,5 +79,6 @@ function BattleGroundEnemies:UpgradeProfile(profile, profileName)
 end
 
 function BattleGroundEnemies:UpgradeProfiles(db)
+
   self:UpgradeProfile(db.profile, db:GetCurrentProfile())
 end

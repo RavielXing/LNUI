@@ -95,11 +95,11 @@ local function UpdateButton(button, treeline, selected, canExpand, isExpanded)
 
 	if canExpand then
 		if not isExpanded then
-			toggle:SetNormalTexture(130838) 
-			toggle:SetPushedTexture(130836) 
+			toggle:SetNormalTexture(130838)
+			toggle:SetPushedTexture(130836)
 		else
-			toggle:SetNormalTexture(130821) 
-			toggle:SetPushedTexture(130820) 
+			toggle:SetNormalTexture(130821)
+			toggle:SetPushedTexture(130820)
 		end
 		toggle:Show()
 	else
@@ -312,7 +312,7 @@ local methods = {
 		button.toggle.button = button
 		button.toggle:SetScript("OnClick",Expand_OnClick)
 
-		button.text:SetHeight(14) 
+		button.text:SetHeight(14)
 
 		return button
 	end,
@@ -380,7 +380,7 @@ local methods = {
 
 		local treeframe = self.treeframe
 
-		status.scrollToSelection = status.scrollToSelection or scrollToSelection	
+		status.scrollToSelection = status.scrollToSelection or scrollToSelection
 
 		self:BuildLevel(tree, 1)
 
@@ -414,7 +414,7 @@ local methods = {
 			first, last = status.scrollvalue+1, status.scrollvalue + maxlines
 			if scrollToSelection and status.selected then
 				local show
-				for i,line in ipairs(lines) do	
+				for i,line in ipairs(lines) do
 					if line.uniquevalue==status.selected then
 						show=i
 					end
@@ -611,7 +611,7 @@ local function Constructor()
 	treeframe:SetBackdropColor(0.1, 0.1, 0.1, 0.5)
 	treeframe:SetBackdropBorderColor(0.4, 0.4, 0.4)
 	treeframe:SetResizable(true)
-	if treeframe.SetResizeBounds then 
+	if treeframe.SetResizeBounds then
 		treeframe:SetResizeBounds(100, 1, 400, 1600)
 	else
 		treeframe:SetMinResize(100, 1)

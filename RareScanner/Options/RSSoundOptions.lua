@@ -1,6 +1,4 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -9,17 +7,11 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSSoundOptions = private.NewLib("RareScannerSoundOptions")
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 
 local options
-
------------------------------------------------------------------------
--- Sound channels
------------------------------------------------------------------------
 
 private.CHANNELS = {
 	["Master"] = AL["CHANNEL_MASTER"],
@@ -29,31 +21,25 @@ private.CHANNELS = {
 	["Dialog"] = AL["CHANNEL_DIALOG"],
 }
 
------------------------------------------------------------------------
--- Functions
------------------------------------------------------------------------
-
 local function GetSoundList()
-	local defaultList = {} 
-	
-	-- Add internal sounds
+	local defaultList = {}
+
 	for name, file in pairs (RSConstants.DEFAULT_SOUNDS) do
 		defaultList[name] = file
 	end
-	
-	-- Add custom sounds
+
 	if (RSConfigDB.GetCustomSounds()) then
 		for name, file in pairs (RSConfigDB.GetCustomSounds()) do
 			defaultList[name] = string.format(RSConstants.EXTERNAL_SOUND_FOLDER, RSConfigDB.GetCustomSoundsFolder(), file)
 		end
 	end
-	
+
 	return defaultList;
 end
 
 local function AddNewSound(name)
 	RSConfigDB.AddCustomSound(name)
-	
+
 	options.args[name] = {
 		type = "group",
 		name = name,
@@ -99,13 +85,12 @@ local function AddNewSound(name)
 				desc = function()
 					return string.format(AL["SOUND_CUSTOM_FILE_DESC"], RSConfigDB.GetCustomSoundsFolder())
 				end,
-				get = function(_, value) 
+				get = function(_, value)
 					return RSConfigDB.GetCustomSound(name)
 				end,
 				set = function(_, value)
 					RSConfigDB.AddCustomSound(name, value)
-					
-					-- Refresh lists
+
 					options.args.soundPlayed.values = GetSoundList()
 					options.args.soundObjectPlayed.values = GetSoundList()
 				end,
@@ -119,8 +104,7 @@ local function AddNewSound(name)
 				func = function()
 					options.args[name] = nil
 					RSConfigDB.DeleteCustomSound(name)
-					
-					-- Refresh lists
+
 					options.args.soundPlayed.values = GetSoundList()
 					options.args.soundObjectPlayed.values = GetSoundList()
 				end,
@@ -152,12 +136,8 @@ local function AddNewSound(name)
 	}
 end
 
------------------------------------------------------------------------
--- Options tab: Sound
------------------------------------------------------------------------
-
-function RSSoundOptions.GetSoundOptions()	
-	if (not options) then		
+function RSSoundOptions.GetSoundOptions()
+	if (not options) then
 		options = {
 			type = "group",
 			order = 1,
@@ -263,7 +243,7 @@ function RSSoundOptions.GetSoundOptions()
 						if (not value or value == '') then
 							return false
 						end
-						
+
 						return true
 					end,
 					disabled = function() return RSConfigDB.IsPlayingSound() and RSConfigDB.IsPlayingObjectsSound() end,
@@ -283,15 +263,14 @@ function RSSoundOptions.GetSoundOptions()
 						if (not value or value == '') then
 							return false
 						end
-						
+
 						return true
 					end,
 					disabled = function() return RSConfigDB.IsPlayingSound() and RSConfigDB.IsPlayingObjectsSound() end,
 				},
 			},
 		}
-		
-		-- Preload already added custom sounds
+
 		if (RSConfigDB.GetCustomSounds()) then
 			for name, _ in pairs (RSConfigDB.GetCustomSounds()) do
 				AddNewSound(name)

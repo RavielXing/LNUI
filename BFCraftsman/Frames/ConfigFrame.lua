@@ -40,7 +40,6 @@ local function CreateConfigFrame()
         .. AF.WrapTextInColor("[r] ", "yellow") .. L["recipe name"] .. "\n"
         .. AF.WrapTextInColor("[c] ", "yellow") .. L["crafter name"])
 
-
     local resetPane = AF.CreateTitledPane(configFrame, L["Reset"], nil, 170)
     AF.SetPoint(resetPane, "TOPLEFT", whisperTemplatePane, "BOTTOMLEFT", 0, -20)
     AF.SetPoint(resetPane, "RIGHT")

@@ -107,7 +107,7 @@ end
 
 function MDT:OnPan(cursorX, cursorY)
   local scrollFrame = MDTScrollFrame
-  --a pan can start on a map text, which may be redrawn before it gets the mouse up
+
   if scrollFrame.panning and not IsMouseButtonDown() then scrollFrame.panning = false end
   local scale = MDTMapPanelFrame:GetScale() / 1.5
   local deltaX = (scrollFrame.cursorX - cursorX) / scale
@@ -353,7 +353,6 @@ function MDT:MouseDownHook()
 
 end
 
----Handles mouse-down events on the map scrollframe
 MDT.OnMouseDown = function(self, button)
   local scrollFrame = MDT.main_frame.scrollFrame
   if button == "LeftButton" then MDT:ClearPresetTextSelection() end
@@ -368,7 +367,6 @@ MDT.OnMouseDown = function(self, button)
   MDT:MouseDownHook()
 end
 
----handles mouse-up events on the map scrollframe
 MDT.OnMouseUp = function(self, button)
   local scrollFrame = MDT.main_frame.scrollFrame
   if scrollFrame.panning then scrollFrame.panning = false end
@@ -376,8 +374,6 @@ MDT.OnMouseUp = function(self, button)
     MDT:DungeonEnemies_StopBoxSelection()
   end
 
-  --play minimap ping on right click at cursor position
-  --only ping if we didnt pan
   if scrollFrame.oldX == scrollFrame.cursorX or scrollFrame.oldY == scrollFrame.cursorY then
     if button == "RightButton" then
       local x, y = MDT:GetCursorPosition()
@@ -388,32 +384,18 @@ MDT.OnMouseUp = function(self, button)
   end
 end
 
----Pings the map
 function MDT:PingMap(x, y)
-  -- self.ping:ClearAllPoints()
-  -- self.ping:SetPoint("CENTER", self.main_frame.mapPanelTile1, "TOPLEFT", x, y)
-  -- self.ping:SetModel("interface/minimap/ping/minimapping.m2")
-  -- local mainFrame = MDTMapPanelFrame
-  -- local mapScale = mainFrame:GetScale()
-  -- self:SetPingOffsets(mapScale)
-  -- self.ping:Show()
-  -- UIFrameFadeOut(self.ping, 2, 1, 0)
-  -- self.ping:SetSequence(0)
+
 end
 
 function MDT:SetPingOffsets(mapScale)
-  --local scale = 0.35
-  --local offset = (10.25 / 1000) * mapScale
-  ---@diagnostic disable-next-line: redundant-parameter
-  --self.ping:SetTransform(CreateVector3D(offset, offset, 0), CreateVector3D(0, 0, 0), scale)
+
 end
 
----Sets the sublevel of the currently active preset, need to UpdateMap to reflect the change in UI
 function MDT:SetCurrentSubLevel(sublevel)
   MDT:GetCurrentPreset().value.currentSublevel = sublevel
 end
 
----Returns the sublevel of the currently active preset
 function MDT:GetCurrentSubLevel()
   return MDT:GetCurrentPreset().value.currentSublevel
 end
@@ -428,15 +410,13 @@ function MDT:MakeMapTexture(frame)
     func = frame.contextDropdown:Hide()
   })
 
-  -- Scroll Frame
   if frame.scrollFrame == nil then
     frame.scrollFrame = CreateFrame("ScrollFrame", "MDTScrollFrame", frame)
     frame.scrollFrame:ClearAllPoints()
     frame.scrollFrame:SetSize(sizex * db.scale, sizey * db.scale)
-    --frame.scrollFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+
     frame.scrollFrame:SetAllPoints(frame)
 
-    -- Enable mousewheel scrolling
     frame.scrollFrame:EnableMouseWheel(true)
     local lastModifiedScroll
     frame.scrollFrame:SetScript("OnMouseWheel", function(self, delta)
@@ -455,11 +435,9 @@ function MDT:MakeMapTexture(frame)
       end
     end)
 
-    --PAN
     frame.scrollFrame:EnableMouse(true)
     frame.scrollFrame:SetScript("OnMouseDown", MDT.OnMouseDown)
     frame.scrollFrame:SetScript("OnMouseUp", MDT.OnMouseUp)
-
 
     frame.scrollFrame:SetScript("OnUpdate", function(self, elapsed)
       local x, y = GetCursorPosition()
@@ -471,15 +449,14 @@ function MDT:MakeMapTexture(frame)
       frame.mapPanelFrame = CreateFrame("frame", "MDTMapPanelFrame", nil)
       frame.mapPanelFrame:ClearAllPoints()
       frame.mapPanelFrame:SetSize(sizex * db.scale, sizey * db.scale)
-      --frame.mapPanelFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+
       frame.mapPanelFrame:SetAllPoints(frame)
     end
 
-    --create the 12 tiles and set the scrollchild
     for i = 1, 12 do
       frame["mapPanelTile"..i] = frame.mapPanelFrame:CreateTexture("MDTmapPanelTile"..i, "BACKGROUND", nil, 0)
       frame["mapPanelTile"..i]:SetDrawLayer(canvasDrawLayer, 0)
-      --frame["mapPanelTile"..i]:SetAlpha(0.3)
+
       frame["mapPanelTile"..i]:SetSize(frame:GetWidth() / 4 + (5 * db.scale), frame:GetWidth() / 4 + (5 * db.scale))
     end
     frame.mapPanelTile1:SetPoint("TOPLEFT", frame.mapPanelFrame, "TOPLEFT", 0, 0)
@@ -495,7 +472,6 @@ function MDT:MakeMapTexture(frame)
     frame.mapPanelTile11:SetPoint("TOPLEFT", frame.mapPanelTile10, "TOPRIGHT")
     frame.mapPanelTile12:SetPoint("TOPLEFT", frame.mapPanelTile11, "TOPRIGHT")
 
-    --create the 150 large map tiles
     for i = 1, 10 do
       for j = 1, 15 do
         frame["largeMapPanelTile"..i..j] = frame.mapPanelFrame:CreateTexture("MDTLargeMapPanelTile"..i..j, "BACKGROUND")
@@ -503,13 +479,13 @@ function MDT:MakeMapTexture(frame)
         tile:SetDrawLayer(canvasDrawLayer, 5)
         tile:SetSize(frame:GetWidth() / 15, frame:GetWidth() / 15)
         if i == 1 and j == 1 then
-          --to mapPanel
+
           tile:SetPoint("TOPLEFT", frame.mapPanelFrame, "TOPLEFT", 0, 0)
         elseif j == 1 then
-          --to tile above
+
           tile:SetPoint("TOPLEFT", frame["largeMapPanelTile"..(i - 1)..j], "BOTTOMLEFT", 0, 0)
         else
-          --to tile to the left
+
           tile:SetPoint("TOPLEFT", frame["largeMapPanelTile"..i..(j - 1)], "TOPRIGHT", 0, 0)
         end
         tile:SetColorTexture(i / 10, j / 10, 0, 1)
@@ -551,7 +527,7 @@ function MDT:UpdateMap(ignoreSetSelection, ignoreHullRedraw, _, async)
   if preset.difficulty then db.currentDifficulty = preset.difficulty end
   if not MDT:AreFramesInitialized() then coroutine.yield() end
   local textureInfo = MDT.dungeonMaps[db.currentDungeonIdx][preset.value.currentSublevel]
-  if type(textureInfo) == "string" then --textures from blizzard files
+  if type(textureInfo) == "string" then
     local path = "Interface\\WorldMap\\"..mapName.."\\"
     local tileFormat = MDT:GetTileFormat(db.currentDungeonIdx, preset.value.currentSublevel)
     if not MDT:AreFramesInitialized() then coroutine.yield() end
@@ -580,7 +556,7 @@ function MDT:UpdateMap(ignoreSetSelection, ignoreHullRedraw, _, async)
         end
       end
     end
-  elseif type(textureInfo) == "table" then --textures from custom files
+  elseif type(textureInfo) == "table" then
     local sublevel = preset.value.currentSublevel
     for i = 1, 12 do
       if frame["mapPanelTile"..i] then
@@ -620,7 +596,6 @@ function MDT:UpdateMap(ignoreSetSelection, ignoreHullRedraw, _, async)
   end, "UpdateMap", true)
 end
 
----Updates the map to the specified dungeon
 function MDT:UpdateToDungeon(dungeonIdx, ignoreUpdateMap, init)
   initializeDB()
   if dungeonIdx == db.currentDungeonIdx then return end
@@ -632,19 +607,13 @@ function MDT:UpdateToDungeon(dungeonIdx, ignoreUpdateMap, init)
   MDT:CloseEnemyInfo()
   if not ignoreUpdateMap then MDT:UpdateMap() end
   MDT:ZoomMapToDefault()
-  --Colors the first pull in "Default" presets
+
   if db.currentPreset[db.currentDungeonIdx] == 1 then MDT:ColorPull() end
   MDT:RefreshSidebar()
 end
 
---contains zoneIds to auto swap to corresponding dungeon when opening the AddOn
---ids are added in each dungeon file
---https://warcraft.wiki.gg/wiki/UiMapID
 MDT.zoneIdToDungeonIdx = {}
----@class DungeonLocation
----@field dungeonIdx number
----@field subzoneAreaIDs? number[]
----@type table<number, DungeonLocation[]>
+
 local dungeonLocationsByZone = {}
 local autoSelectedZoneId
 
@@ -672,8 +641,6 @@ local function hasHigherPriority(candidateIdx, currentIdx)
   return candidateList < currentList or (candidateList == currentList and candidateOrder < currentOrder)
 end
 
----@param dungeonIdx number
----@param location {zoneIds: number[], subzoneAreaIDs?: number[]}
 function MDT:RegisterDungeonLocation(dungeonIdx, location)
   local registeredLocation = {
     dungeonIdx = dungeonIdx,
@@ -689,10 +656,6 @@ function MDT:RegisterDungeonLocation(dungeonIdx, location)
   end
 end
 
----@param zoneId number
----@param subzoneText? string
----@return number? dungeonIdx
----@return boolean? isSubzoneMatch
 function MDT:GetDungeonIdxForZone(zoneId, subzoneText)
   local locations = dungeonLocationsByZone[zoneId]
   if locations and subzoneText and subzoneText ~= "" then
@@ -705,9 +668,6 @@ function MDT:GetDungeonIdxForZone(zoneId, subzoneText)
   return MDT.zoneIdToDungeonIdx[zoneId]
 end
 
----@return number? dungeonIdx
----@return number? zoneId
----@return boolean? isSubzoneMatch
 function MDT:GetDungeonIdxForCurrentLocation()
   local zoneId = C_Map.GetBestMapForUnit("player")
   if not zoneId then return end
@@ -715,7 +675,6 @@ function MDT:GetDungeonIdxForCurrentLocation()
   return dungeonIdx, zoneId, isSubzoneMatch
 end
 
----true for outdoor zones like Eversong Woods, false for dungeon maps and entrance areas
 local function isWorldZone(zoneId)
   local mapInfo = C_Map.GetMapInfo(zoneId)
   return mapInfo ~= nil and mapInfo.mapType <= Enum.UIMapType.Zone
@@ -726,7 +685,7 @@ function MDT:CheckCurrentZone(init)
   if C_ChallengeMode.IsChallengeModeActive() then return end
   local dungeonIdx, zoneId, isSubzoneMatch = MDT:GetDungeonIdxForCurrentLocation()
   if not dungeonIdx or zoneId == autoSelectedZoneId then return end
-  --anywhere else in an outdoor zone only switch to dungeons of the latest season
+
   local isLatestSeason = tContains(MDT.dungeonSelectionToIndex[1] or {}, dungeonIdx)
   if not isSubzoneMatch and isWorldZone(zoneId) and not isLatestSeason then return end
   autoSelectedZoneId = zoneId
@@ -735,7 +694,7 @@ function MDT:CheckCurrentZone(init)
 end
 
 function MDT:SetMapSublevel(pull)
-  --set map sublevel
+
   local shouldResetZoom = false
   local lastSubLevel
   for enemyIdx, clones in pairs(db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.pulls[

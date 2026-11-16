@@ -1,30 +1,23 @@
 AuctionatorSearchProviderMixin = {}
 
--- Derive
 function AuctionatorSearchProviderMixin:OnSearchEventReceived(eventName, ...)
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:CreateSearchTerm(term)
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:GetSearchProvider()
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:RegisterProviderEvents()
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:UnregisterProviderEvents()
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:HasCompleteTermResults()
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:GetCurrentEmptyResult()
 end
 

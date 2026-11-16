@@ -13,18 +13,16 @@ local Pet = ns.reward.Pet
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 109, settings = true})
-
 
 local Lorthander = Class('lorthander', Rare, {
     id = 18697,
     fgroup = 'lorthander',
     rewards = {
-        Achievement({id = 1312, criteria = 4506}), 
-        Transmog({item = 31201, slot = L['cloak']}) 
+        Achievement({id = 1312, criteria = 4506}),
+        Transmog({item = 31201, slot = L['cloak']})
     }
-}) 
+})
 
 map.nodes[59306600] = Lorthander({
     note = L['lorhtander_note_manaforge'],
@@ -52,9 +50,9 @@ local EverCore = Class('evercore', Rare, {
     id = 18698,
     fgroup = 'evercore',
     rewards = {
-        Achievement({id = 1312, criteria = 4511}) 
+        Achievement({id = 1312, criteria = 4511})
     }
-}) 
+})
 
 map.nodes[64104821] = EverCore({
     pois = {
@@ -90,13 +88,13 @@ local Nuramoc = Class('nuramoc', Rare, {
     id = 20932,
     fgroup = 'nuramoc',
     rewards = {
-        Achievement({id = 1312, criteria = 4519}), 
-        Transmog({item = 31212, slot = L['cloth']}), 
-        Transmog({item = 31211, slot = L['leather']}), 
-        Transmog({item = 31210, slot = L['mail']}), 
-        Transmog({item = 31209, slot = L['plate']}) 
+        Achievement({id = 1312, criteria = 4519}),
+        Transmog({item = 31212, slot = L['cloth']}),
+        Transmog({item = 31211, slot = L['leather']}),
+        Transmog({item = 31210, slot = L['mail']}),
+        Transmog({item = 31209, slot = L['plate']})
     }
-}) 
+})
 
 map.nodes[36572305] = Nuramoc({
     pois = {
@@ -137,7 +135,6 @@ map.nodes[57206020] = Nuramoc({
     pois = {POI({54205980, 56405880, 57206020, 63605880, 65605820})}
 })
 
-
 map.nodes[48407820] = Safari.FledglingNetherRay({
     pois = {
         POI({
@@ -163,7 +160,7 @@ map.nodes[48407820] = Safari.FledglingNetherRay({
             67404640, 67404660, 67406540, 67604640, 67604660, 67606540, 68604500
         })
     }
-}) 
+})
 
 map.nodes[35006480] = Safari.NetherRoach({
     pois = {
@@ -197,8 +194,7 @@ map.nodes[35006480] = Safari.NetherRoach({
             67606440, 68204060, 69804520
         })
     }
-}) 
-
+})
 
 map.nodes[43523526] = ns.node.Collectible({
     id = 20980,
@@ -211,4 +207,4 @@ map.nodes[43523526] = ns.node.Collectible({
         Pet({item = 29363, id = 136}), Pet({item = 29364, id = 137}),
         Pet({item = 29902, id = 139}), Pet({item = 29958, id = 145})
     }
-}) 
+})

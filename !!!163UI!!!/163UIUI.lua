@@ -15,7 +15,7 @@ UUI.DropDownItems = U1_QuickMenus or {}
 
 UUI.URL = "https://github.com/aby-ui/repo-base";
 UUI.DEFAULT_ICON = "Interface\\HelpFrame\\HelpIcon-CharacterStuck"
-UUI.PICS_ADDON = "!!!163UI!!!\\Images"
+UUI.PICS_ADDON = "!!!163UI!!!\\Textures\\Images"
 
 UUI.MAX_COL = 5
 UUI.BUTTON_W = 192
@@ -304,7 +304,6 @@ function UUI.SetAddonTooltip(addonName, tip)
         tip:AddLine(info.title or info.name)
     end
 
-
     if info.parent then
         if(info.author)then
             if info.modifier then
@@ -440,10 +439,8 @@ end
 function UUI.Left.Create(main)
     local left = main:Frame(nil, nil, "left"):TL(0, -UUI.TOP_HEIGHT-1):BR(main, "BL", UUI.LEFT_WIDTH, 0);
 
-
     left:Button():Key("btn163"):Size(115,29):TL(-5,-5):Set3Fonts("U1FBannerHei"):SetText(L[" 爱不易整合 "])
     :Texture(nil, nil, UUI.Tex'UI2-banner', 0,1,0,0.5):ToTexture("Normal"):ALL():up():un()
-
 
     left:Button():Key("btnSingle"):Size(115,29):BL(-5,14):Set3Fonts("U1FBannerHei"):SetText(UI163_USER_MODE and L["　其他插件　"] or L["　单体插件　"])
     :Texture(nil, nil, UUI.Tex'UI2-banner', 0,1,0.5,1):ToTexture("Normal"):TL(0,-1):BR(0,-1):up()
@@ -647,7 +644,6 @@ function UUI.Top.Create(main)
     end)
     local hint = TplGlowHint(main.reload, "$parentReloadHint", 240):Key("hint"):BOTTOM("$parent", "TOP", 0, 20):Hide():un()
     hint.text:SetText(L["请双击按钮（防止误操作）"]);
-
 
     main.collect = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
     :SetScript("OnClick", function(self) U1SelectAddon("163UI_MoreOptions") UUI.Right.TabChange(1) end)
@@ -1731,14 +1727,14 @@ function UUI.OnShow(self)
     CoreUIShowOrHide(self.search.hint, U1DBG and U1DBG.hintSearch == nil)
 
     if self.mmbct then self.mmbct:Show(); end
-    
+
     if self:GetLeft() > GetScreenWidth() - UUI.BORDER_WIDTH
             or self:GetBottom() > GetScreenHeight() - UUI.BORDER_WIDTH
             or self:GetRight() < UUI.BORDER_WIDTH
             or self:GetTop() < UUI.BORDER_WIDTH then
         self:ClearAllPoints()
         self:SetPoint("CENTER")
-    end    
+    end
 end
 
 function UUI:CURRENT_TAGS_UPDATED(...)
@@ -1856,7 +1852,6 @@ function UUI.CreateUI()
             U1SelectAddon(U1GetCurrentAddOnInfo(1), nil)
         end
     end
-
 
     UUI.Right.Create(main)
 

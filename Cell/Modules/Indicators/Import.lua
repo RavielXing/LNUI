@@ -38,6 +38,7 @@ local function CreateIndicatorsImportFrame()
     importBtn:SetPoint("BOTTOMLEFT", 5, 5)
     importBtn:SetEnabled(false)
     importBtn:SetScript("OnClick", function()
+
         importFrame:SetFrameLevel(Cell.frames.indicatorsTab:GetFrameLevel() + 20)
 
         local text = L["Import"].." > "..Cell.GetAccentColorString()..toLayoutName.."|r\n"
@@ -46,24 +47,27 @@ local function CreateIndicatorsImportFrame()
 
         local popup = Cell.CreateConfirmPopup(Cell.frames.indicatorsTab, 250, text, function(self)
             local toLayoutTable = CellDB["layouts"][toLayout]
+
             local lastIndex
             local last = #toLayoutTable["indicators"]
             lastIndex = last - Cell.defaults.builtIns
 
-
             for i, t in pairs(imported.indicators) do
                 if t["type"] == "built-in" then
+
                     if Cell.defaults.indicatorIndices[t.indicatorName] then
+
                         toLayoutTable.indicators[Cell.defaults.indicatorIndices[t.indicatorName]] = t
                     end
                 else
+
                     lastIndex = lastIndex + 1
                     t["indicatorName"] = "indicator"..lastIndex
+
                     F.FilterInvalidSpells(t["auras"])
                     tinsert(toLayoutTable["indicators"], t)
                 end
             end
-
 
             for k, v in pairs(imported.related) do
                 if k ~= "cleuGlow" and k ~= "targetedSpellsGlow" then
@@ -82,6 +86,7 @@ local function CreateIndicatorsImportFrame()
                     I.UpdateExternals(CellDB[k])
                 elseif k == "offensives" then
                     I.UpdateOffensives(CellDB[k])
+
                 elseif k == "targetedSpellsList" then
                     Cell.vars.targetedSpellsList = F.ConvertTable(CellDB[k])
                 elseif k == "targetedSpellsGlow" then
@@ -119,6 +124,7 @@ local function CreateIndicatorsImportFrame()
         if userChanged then
             listFrame.scrollFrame:Reset()
             local text = eb:GetText()
+
             local version, count, data = string.match(text, "^!CELL:(%d+):INDICATOR:(%d+)!(.+)$")
             version = tonumber(version)
             count = tonumber(count)
@@ -126,11 +132,12 @@ local function CreateIndicatorsImportFrame()
             if version and count and data then
                 if version >= Cell.MIN_INDICATORS_VERSION then
                     local success
-                    data = LibDeflate:DecodeForPrint(data) 
-                    success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) 
-                    success, data = Serializer:Deserialize(data) 
+                    data = LibDeflate:DecodeForPrint(data)
+                    success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
+                    success, data = Serializer:Deserialize(data)
 
                     if success and data then
+
                         local builtIn, custom = 0, 0
                         for i, t in pairs(data["indicators"]) do
                             if t["type"] == "built-in" then
@@ -192,7 +199,7 @@ local function CreateIndicatorsImportFrame()
                     else
                         Failed(L["Error"])
                     end
-                else 
+                else
                     Failed(L["Incompatible Version"])
                 end
             else
@@ -220,6 +227,7 @@ local function CreateIndicatorsImportFrame()
     end)
 
     importFrame:SetScript("OnShow", function()
+
         importFrame:SetFrameLevel(Cell.frames.indicatorsTab:GetFrameLevel() + 50)
         Cell.frames.indicatorsTab.mask:Show()
     end)

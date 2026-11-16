@@ -10,9 +10,8 @@ local FONT_CONFIG = {
     shadow = "OUTLINE"
 }
 
--- ==========================================
 -- 新增：检测是否在PVP实例中
--- ==========================================
+
 local function IsInPVPInstance()
     local _, instanceType = IsInInstance()
     if instanceType == "pvp" or instanceType == "arena" then
@@ -27,9 +26,7 @@ local function IsInPVPInstance()
     return false
 end
 
--- ==========================================
 -- 辅助函数：获取各种框架引用
--- ==========================================
 
 local function GetTargetHealthBar()
     if TargetFrameHealthBar then return TargetFrameHealthBar end
@@ -97,10 +94,10 @@ end
 local function GetTargetTargetHealthBar()
     if TargetFrameToTHealthBar then return TargetFrameToTHealthBar end
     if TargetFrame then
-        local contextual = TargetFrame.TargetFrameContent and 
+        local contextual = TargetFrame.TargetFrameContent and
                           TargetFrame.TargetFrameContent.TargetFrameContentContextual
         if contextual and contextual.TargetTargetFrame then
-            return contextual.TargetTargetFrame.HealthBar or 
+            return contextual.TargetTargetFrame.HealthBar or
                    contextual.TargetTargetFrame.healthbar
         end
         if TargetFrameToT then
@@ -152,9 +149,7 @@ end
 -- 前置声明：小队框架文字显示设置
 local SetupPartyFrameText
 
--- ==========================================
 -- 字体设置函数
--- ==========================================
 
 local function SetStatusBarTextFont(statusBar)
     if not statusBar then return end
@@ -174,20 +169,20 @@ local function ApplyFontToAllFrames()
     if PlayerFrameHealthBar then SetStatusBarTextFont(PlayerFrameHealthBar) end
     local playerMana = GetPlayerManaBar()
     if playerMana then SetStatusBarTextFont(playerMana) end
-    
+
     local targetHealth = GetTargetHealthBar()
     local targetMana = GetTargetManaBar()
     if targetHealth then SetStatusBarTextFont(targetHealth) end
     if targetMana then SetStatusBarTextFont(targetMana) end
-    
+
     local focusHealth = GetFocusHealthBar()
     local focusMana = GetFocusManaBar()
     if focusHealth then SetStatusBarTextFont(focusHealth) end
     if focusMana then SetStatusBarTextFont(focusMana) end
-    
+
     local totBar = GetTargetTargetHealthBar()
     if totBar then SetStatusBarTextFont(totBar) end
-    
+
     -- 小队框架
     if PartyFrame and PartyFrame.PartyMemberFramePool then
         for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
@@ -213,7 +208,7 @@ if not AbbreviateNumbers then
         if number >= 100000000 then
             return string.format("%.2f亿", number / 100000000)
         elseif number >= 10000 then
-            return string.format("%.1f万", number / 10000)
+            return string.format("%.2f万", number / 10000)
         else
             return tostring(number)
         end
@@ -304,9 +299,9 @@ local function UpdateTargetFrameSpecialEffects()
     if InCombatLockdown() then return end
     local unit = "target"
     if not TargetFrame then return end
-    local healthBar = TargetFrame.TargetFrameContent and 
-                      TargetFrame.TargetFrameContent.TargetFrameContentMain and 
-                      TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer and 
+    local healthBar = TargetFrame.TargetFrameContent and
+                      TargetFrame.TargetFrameContent.TargetFrameContentMain and
+                      TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer and
                       TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar
     if not healthBar then return end
 
@@ -331,7 +326,7 @@ local function ColorUnitHealthBar(unit)
             bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
             SetStatusBarTextFont(bar)
         end
-        
+
     elseif unit == "target" then
         local bar = TargetFrame.healthbar or TargetFrame.HealthBar
         local color = GetClassColor("target")
@@ -352,7 +347,7 @@ local function ColorUnitHealthBar(unit)
             end
         end
         UpdateTargetFrameSpecialEffects()
-        
+
     elseif unit == "focus" then
         local bar = FocusFrame.healthbar or FocusFrame.HealthBar
         local color = GetClassColor("focus")
@@ -372,7 +367,7 @@ local function ColorUnitHealthBar(unit)
                 SetStatusBarTextFont(bar)
             end
         end
-        
+
     elseif unit == "targettarget" then
         local bar = GetTargetTargetHealthBar()
         if not bar then return end
@@ -392,7 +387,7 @@ local function ColorUnitHealthBar(unit)
                 bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
             end
         end
-        
+
     elseif unit and unit:match("^party%d$") then
         local bar = GetPartyHealthBar(unit)
         if not bar then return end
@@ -409,7 +404,7 @@ local function ColorUnitHealthBar(unit)
             SetStatusBarTextFont(bar)
         end
     end
-    
+
     local bar
     if unit == "player" then
         bar = PlayerFrame.healthbar
@@ -435,7 +430,7 @@ end
 -- === 添加职业图标及点击交易功能 ===
 local function AddTradeIconToTargetFrame()
     if not TargetFrame then return end
-    
+
     local function CreateClassIcon(parent, scale, ap, rp, x, y)
         local icon = CreateFrame("Button", nil, parent)
         icon:Hide()
@@ -458,7 +453,7 @@ local function AddTradeIconToTargetFrame()
 
         return icon
     end
-    
+
     TargetFrame.icon = CreateClassIcon(TargetFrame, 1, "TOPRIGHT", "TOPRIGHT", -14, -5)
 
     TargetFrame.icon:SetScript("OnClick", function()
@@ -470,7 +465,7 @@ local function AddTradeIconToTargetFrame()
             InspectUnit("target")
         end
     end)
-    
+
     TargetFrame.icon:EnableMouse(true)
 
     TargetFrame.icon:SetScript("OnEnter", function(self)
@@ -495,7 +490,7 @@ local function AddTradeIconToTargetFrame()
             self.icon:Hide()
             return
         end
-        
+
         if UnitExists(self.unit) and UnitIsPlayer(self.unit) then
             local classID = select(3, UnitClass(self.unit))
             local coord = classID and GetClassIconCoordsByID()[classID]
@@ -565,15 +560,13 @@ local function HookMouseEvents(frame)
     end)
 end
 
--- ==========================================
 -- 3D 头像
--- ==========================================
 
 local TX3D_SETTLE_SECONDS     = 0.05  -- 模型连续稳定渲染多久才交接
 local TX3D_FAST_WAIT_SECONDS  = 3     -- 快轮询窗口（秒）
 local TX3D_SLOW_WAIT_SECONDS  = 2     -- 慢等待间隔上限
 local TX3D_MAX_LAYOUT_RETRIES = 12    -- 框体布局未就绪时的重试次数
-local TX3D_BINDING_RETRIES    = 3     -- SetUnit 返回 false 时的重试次数
+local TX3D_BINDING_RETRIES    = 3     -- 旧版 SetUnit 返回 false 的重试额度（现在只认报错，保留兜底）
 local TX3D_PORTRAIT_ZOOM      = 1     -- 1 = 头部特写，0 = 全身
 local TX3D_PORTRAIT_HOOKED    = false -- 是否已挂上 SetPortraitTexture 后的补压
 local TX3D_TOT_INSET          = 2     -- 目标的目标/焦点的目标 叠加层向内收的像素（别盖住圆框描边）
@@ -668,6 +661,16 @@ local function ShouldShowClassIconInsteadOf3D(unit)
         return IsPortraitClassIconEnabled("ReplaceOtherPlayerPortraits")
             or IsPortraitClassIconEnabled("ReplaceOtherPlayerPortrait")
     end
+    return false
+end
+
+-- 判断一个非玩家单位是不是玩家的宠物/召唤物（猎人宠物、术士宠物、死骑食尸鬼、图腾等）
+local function IsPlayerPetUnit(unit)
+    if type(unit) ~= "string" or unit == "" then return false end
+    if txRead(UnitIsUnit, unit, "pet") == true then return true end
+    if txRead(UnitIsPlayer, unit) == true then return false end
+    -- 宠物/守护/图腾都由玩家控制；副本里的普通 NPC 不是
+    if txRead(UnitPlayerControlled, unit) == true then return true end
     return false
 end
 
@@ -788,7 +791,10 @@ local function ResolvePortraitWidgets(spec, frame)
         if txWidget(c) then container = c; break end
     end
     local port
-    if container then
+    if spec.resolvePortrait then
+        port = spec.resolvePortrait(frame, container)
+    end
+    if not port and container then
         for _, key in ipairs(spec.portraits) do
             local p = container[key]
             if txIsObject(p, "Texture") then port = p; break end
@@ -802,6 +808,9 @@ local function ResolvePortraitWidgets(spec, frame)
             local m = container[key]
             if txIsObject(m, "MaskTexture") then mask = m; break end
         end
+    end
+    if not mask and spec.resolveMask then
+        mask = spec.resolveMask(frame, port)
     end
     if not mask then
         mask = FindPortraitMaskTexture(frame, port, spec.maskAtlas)
@@ -839,9 +848,21 @@ local function RectsOverlap(l1, b1, w1, h1, l2, b2, w2, h2)
     return not (r1 <= l2 or r2 <= l1 or t1 <= b2 or t2 <= b1)
 end
 
--- ==========================================
 -- 单位规格表
--- ==========================================
+
+-- 暴雪的 PetFrame / TargetofTarget 系列框体都把头像和遮罩直接挂在框体上
+-- （parentKey = Portrait / PortraitMask），显式取，避免递归扫描挑到同名的装饰贴图
+local function ResolveFramePortrait(frame)
+    local p = frame.Portrait
+    if txIsObject(p, "Texture") then return p end
+    return nil
+end
+
+local function ResolveFramePortraitMask(frame)
+    local m = frame.PortraitMask
+    if txIsObject(m, "MaskTexture") then return m end
+    return nil
+end
 
 local TX3D_SPEC = {
     player = {
@@ -881,8 +902,12 @@ local TX3D_SPEC = {
         containers = {},
         portraits = { "Portrait" },
         masks = { "PortraitMask" },
+        resolvePortrait = ResolveFramePortrait,
+        resolveMask = ResolveFramePortraitMask,
         maskAtlas = "CircleMask",
         onTop = true,
+        -- 目标的目标显示的是玩家宠物（猎人/术士/死骑等）时，副本里也照常出 3D
+        allowPet = true,
         events = { "PLAYER_TARGET_CHANGED", "UNIT_TARGET", "GROUP_ROSTER_UPDATE" },
     },
     focustarget = {
@@ -892,14 +917,45 @@ local TX3D_SPEC = {
         containers = {},
         portraits = { "Portrait" },
         masks = { "PortraitMask" },
+        resolvePortrait = ResolveFramePortrait,
+        resolveMask = ResolveFramePortraitMask,
         maskAtlas = "CircleMask",
         onTop = true,
+        -- 焦点的目标显示的是玩家宠物时，同样出 3D
+        allowPet = true,
         events = { "PLAYER_FOCUS_CHANGED", "UNIT_TARGET", "GROUP_ROSTER_UPDATE" },
+    },
+    -- 玩家宠物框（猎人宠物、术士宠物、死亡骑士食尸鬼等）
+    -- PetFrame 的控件：PetPortrait（parentKey = Portrait）、PortraitMask（CircleMask）
+    -- 头像由 UnitFramePortrait_Update 通过 SetPortraitTexture 写入，现有 alpha guard 可直接接管
+    pet = {
+        suffix = "Pet",
+        -- 载具状态下暴雪的宠物框会临时改为显示玩家单位，这里跟随框体自身的 unit，避免模型和头像对不上
+        unit = function()
+            local frame = PetFrame
+            local u = frame and frame.unit
+            if type(u) == "string" and u ~= "" then return u end
+            return "pet"
+        end,
+        frame = function() return PetFrame end,
+        -- PetFrame.Portrait（贴图名 PetPortrait）、PetFrame.PortraitMask（CircleMask）
+        resolvePortrait = ResolveFramePortrait,
+        resolveMask = ResolveFramePortraitMask,
+        containers = {},
+        portraits = {},
+        masks = {},
+        maskAtlas = "CircleMask",
+        -- 宠物框本身在 LOW 层，3D 层跟随它的层、压在本框贴图下面一层；
+        -- 若沿用玩家框的 BACKGROUND，模型会被丢到所有底层窗口后面，宠物框这么小几乎看不见
+        hostStrata = "container",
+        -- 玩家自己的单位，不属于副本里“非玩家单位不做 3D”的限制范围
+        ownUnit = true,
+        events = { "UNIT_PET", "PET_UI_UPDATE" },
     },
 }
 
-local TX3D_UNITS = {}   -- [unitKey] = controller
-local TX3D_PARTY = {}   -- [partyFrame] = controller
+local TX3D_UNITS = {}
+local TX3D_PARTY = {}
 local TX3D_ALL = {}     -- 全部 controller（含小队），用于统一刷新遮挡状态
 local TX3D_PARTY_RETRY = 0   -- 池帧刚分配、unit 还没写入时的重试计数
 
@@ -1001,7 +1057,11 @@ local function CreatePortraitUnit(spec)
             if exists == false then return false end
             local visible = txRead(UnitIsVisible, unit)
             if visible == false then return false end
-            if txRead(UnitIsPlayer, unit) == false and IsInInstanceContent() then
+            -- 玩家自己的宠物属于自家单位，和小队里的 NPC 不同，副本里也照常显示 3D；
+            -- 目标的目标 / 焦点的目标 这类叠加层如果显示的是玩家宠物（猎人/术士/死骑），同样放行
+            if txRead(UnitIsPlayer, unit) == false and IsInInstanceContent()
+               and not spec.ownUnit
+               and not (spec.allowPet and IsPlayerPetUnit(unit)) then
                 return false
             end
         end
@@ -1073,11 +1133,16 @@ local function CreatePortraitUnit(spec)
         clearModel()
         modelRequested = true
         local ok, success = pcall(model.SetUnit, model, unit, false)
-        if not ok then
-            ok, success = pcall(model.SetUnit, model, unit)
+        -- 部分生物模型（宠物）在 blend=false 的调用上会直接返回 false，不能就此放弃，换默认参数再绑一次
+        if not ok or success == false then
+            local okRetry = pcall(model.SetUnit, model, unit)
+            if not okRetry and not ok then return nil end
         end
-        if not ok then return nil end
-        return success
+        -- SetUnit 对生物模型（宠物 / NPC / 图腾 / 守护）常常返回 false 甚至 nil，但模型其实已经绑上；
+        -- 暴雪自己的框体也只靠 OnModelLoaded 判断，拿返回值一票否决会把宠物整块判死。
+        -- 这里只保证“调用没有抛错”，模型是否真就绪交给 resourcesReady / OnModelLoaded 继续等。
+        pcall(model.SetPosition, model, 0, 0, 0)
+        return true
     end
 
     local function mutePortrait()
@@ -1109,7 +1174,9 @@ local function CreatePortraitUnit(spec)
             hostBaseLevel = level + 6
             hostEscalated = true
         else
-            pcall(host.SetFrameStrata, host, "BACKGROUND")
+            -- 个别框体（宠物框）需要跟父框同层，否则模型会被同层的其它窗口压住
+            local inherit = spec.hostStrata == "container" and type(strata) == "string"
+            pcall(host.SetFrameStrata, host, inherit and strata or "BACKGROUND")
             hostBaseLevel = math.max(level - 1, 0)
             hostEscalated = false
         end
@@ -1262,7 +1329,9 @@ local function CreatePortraitUnit(spec)
             end
         end
 
-        if not eligible() then return false end
+        -- 几何量必须提前算好：宠物框 / 目标的目标 / 焦点的目标 常常是战斗中才第一次出现，
+        -- 那时不能再 configure，所以这里只校验 3D 开关，不要求单位存在或框体可见
+        if suspended or not Is3DPortraitEnabled() then return false end
 
         host:ClearAllPoints()
         if not applyHostLayer() then return false, "layout" end
@@ -1394,7 +1463,8 @@ local function CreatePortraitUnit(spec)
             end
             if not cameraReady then
                 if not pcall(model.SetPortraitZoom, model, TX3D_PORTRAIT_ZOOM) then
-                    accepted = false; fallback(); return
+                    -- 生物类模型不一定支持头像特写镜头：退默认镜头继续跑，别因为这一步整块放弃 3D
+                    pcall(model.SetPortraitZoom, model, 0)
                 end
                 if not pcall(model.SetAlpha, model, 1) then
                     accepted = false; fallback(); return
@@ -1455,6 +1525,14 @@ local function CreatePortraitUnit(spec)
 
     refresh = function()
         if not events then return end
+        -- 宠物框 / 目标的目标 / 焦点的目标 常常是在战斗中才第一次出现，
+        -- 而框体布局不能在战斗中改（configure 会直接拒绝执行），
+        -- 所以脱战期间只要还没建过渲染层就先把 host 建好，战斗中只走 tryCombatRebind 显示
+        if not txInCombat() and not host then
+            configuring = true
+            pcall(configure)
+            configuring = false
+        end
         if txInCombat() then
             if savedAlpha ~= nil and sameIdentity() and retainDisplayed() then return end
             accepted = false
@@ -1725,12 +1803,47 @@ local function HookToTFrameRefresh(parentFrame, parentName, key)
     frame:HookScript("OnHide", resync)
 end
 
+-- 宠物框：只在 PetFrame 真正存在时才注册，避免框体没加载出来就把控制器判成 layout 失败
+-- PetFrame 由 Blizzard_UnitFrame 创建，正常都比本插件早；万一晚到，由 Init3DPortraits 里的补注册兜住
+local function EnsurePetPortrait()
+    if not txWidget(PetFrame) then return false end
+    if TX3D_UNITS.pet then return true end
+    local controller = RegisterUnit("pet")
+    if not PetFrame._tx3dPetRefreshHooked then
+        PetFrame._tx3dPetRefreshHooked = true
+        local function resync()
+            local c = TX3D_UNITS.pet
+            if c then c.apply() end
+        end
+        PetFrame:HookScript("OnShow", resync)
+        PetFrame:HookScript("OnHide", resync)
+    end
+    if controller and controller.reset then controller.reset() end
+    return true
+end
+
+local function InitPetPortraitWithRetry(attempt)
+    attempt = attempt or 0
+    if EnsurePetPortrait() then
+        local controller = TX3D_UNITS.pet
+        if controller then controller.apply() end
+        return
+    end
+    -- PetFrame 由暴雪 UI 创建，偶发晚于本插件；多补几次，避免只等一次就放弃
+    if attempt < 8 then
+        C_Timer.After(0.25, function()
+            InitPetPortraitWithRetry(attempt + 1)
+        end)
+    end
+end
+
 local function Init3DPortraits()
     RegisterUnit("player")
     RegisterUnit("target")
     RegisterUnit("focus")
     RegisterUnit("targettarget")
     RegisterUnit("focustarget")
+    InitPetPortraitWithRetry()
     HookToTFrameRefresh(TargetFrame, "TargetFrame", "targettarget")
     HookToTFrameRefresh(FocusFrame, "FocusFrame", "focustarget")
     for _, controller in ipairs(TX3D_ALL) do
@@ -1887,9 +2000,7 @@ if previousInstance then
     pcall(Init3DOcclusion)
 end
 
--- ==========================================
 -- 主事件处理框架
--- ==========================================
 
 local mainFrame = CreateFrame("Frame")
 mainFrame:RegisterEvent("PLAYER_LOGIN")
@@ -1905,12 +2016,12 @@ mainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 mainFrame:SetScript("OnEvent", function(self, event, ...)
     local unit = ...
-    
+
     if event == "PLAYER_LOGIN" then
         Init3DPortraits()
         Init3DOcclusion()
         AddTradeIconToTargetFrame()
-        
+
         if TargetFrame then
             local bgFrame = CreateFrame("Frame", nil, TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar)
             targetBackgroundTexture = bgFrame:CreateTexture(nil, "BACKGROUND")
@@ -1919,7 +2030,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             targetBackgroundTexture:SetColorTexture(1, 1, 1, 1)
             bgFrame:SetFrameLevel(TargetFrame:GetFrameLevel()-1)
         end
-        
+
         C_Timer.After(1, function()
             ColorUnitHealthBar("player")
             if UnitExists("target") then ColorUnitHealthBar("target") end
@@ -1932,11 +2043,11 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             end
             HookPartyFrames()
             SetupPartyFrameText()
-            
+
             ApplyFontToAllFrames()
             RefreshAll3DPortraits()
         end)
-        
+
     elseif event == "PLAYER_TARGET_CHANGED" then
         ColorUnitHealthBar("target")
         ColorUnitHealthBar("targettarget")
@@ -1948,7 +2059,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
         if targetMana then SetStatusBarTextFont(targetMana) end
         local totBar = GetTargetTargetHealthBar()
         if totBar then SetStatusBarTextFont(totBar) end
-        
+
     elseif event == "PLAYER_FOCUS_CHANGED" then
         ColorUnitHealthBar("focus")
         local focusHealth = GetFocusHealthBar()
@@ -1957,7 +2068,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
         if focusMana then SetStatusBarTextFont(focusMana) end
         Refresh3DUnit("focus")
         Refresh3DUnit("focustarget")
-        
+
     elseif event == "GROUP_ROSTER_UPDATE" or event == "PARTY_MEMBER_ENABLE" then
         C_Timer.After(0.3, function()
             for i = 1, 5 do
@@ -1973,17 +2084,17 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             Refresh3DUnit("targettarget")
             Refresh3DUnit("focustarget")
         end)
-        
+
     elseif event == "UNIT_NAME_UPDATE" then
         if unit and unit:match("^party%d$") then
             ColorUnitHealthBar(unit)
         end
-        
+
     elseif event == "UNIT_FACTION" then
         if unit == "target" or unit == "focus" or unit == "targettarget" or (unit and unit:match("^party%d$")) then
             ColorUnitHealthBar(unit)
         end
-        
+
     elseif (event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH") then
         if unit == "player" or unit == "target" or unit == "focus" or unit == "targettarget" then
             local bar
@@ -2005,10 +2116,10 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
                     end
                 end
             end
-            
+
             ColorUnitHealthBar(unit)
         end
-        
+
         if unit and unit:match("^party%d$") then
             ColorUnitHealthBar(unit)
         end
@@ -2019,7 +2130,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             RefreshAll3DPortraits()
             Init3DOcclusion()
             RefreshAll3DOcclusion()
-            
+
             if TargetFrame and TargetFrame.icon then
                 if IsInPVPInstance() then
                     TargetFrame.icon:Hide()
@@ -2058,40 +2169,42 @@ HookMouseEvents(TargetFrame)
 HookMouseEvents(FocusFrame)
 
 -- 血量/能量文字格式化（万/亿简写）
+-- 单位 = significandDivisor × fractionDivisor（万 = 1e4，亿 = 1e8）
+-- 小数位 = log10(fractionDivisor)：1 = 0 位，10 = 1 位，100 = 2 位
 local numberFormatConfig = CreateAbbreviateConfig({
     {
-        breakpoint = 1e10,
-        abbreviation = LOCALE_zhCN and "亿" or "億",
-        significandDivisor = 1e8,
-        fractionDivisor = 1,
-        abbreviationIsGlobal = false
-    },
-    {
-        breakpoint = 1e9,
-        abbreviation = LOCALE_zhCN and "亿" or "億",
-        significandDivisor = 1e7,
-        fractionDivisor = 10,
-        abbreviationIsGlobal = false
-    },
-    {
-        breakpoint = 1e8,
+        breakpoint = 1e10,--123.46亿
         abbreviation = LOCALE_zhCN and "亿" or "億",
         significandDivisor = 1e6,
         fractionDivisor = 100,
         abbreviationIsGlobal = false
     },
     {
-        breakpoint = 1e7,
-        abbreviation = LOCALE_zhCN and "万" or "萬",
-        significandDivisor = 1e4,
-        fractionDivisor = 1,
+        breakpoint = 1e9,--12.35亿
+        abbreviation = LOCALE_zhCN and "亿" or "億",
+        significandDivisor = 1e6,
+        fractionDivisor = 100,
         abbreviationIsGlobal = false
     },
     {
-        breakpoint = 1e4,
+        breakpoint = 1e8,--1.23亿
+        abbreviation = LOCALE_zhCN and "亿" or "億",
+        significandDivisor = 1e6,
+        fractionDivisor = 100,
+        abbreviationIsGlobal = false
+    },
+    {
+        breakpoint = 1e7,--1234.57万
         abbreviation = LOCALE_zhCN and "万" or "萬",
-        significandDivisor = 1e3,
-        fractionDivisor = 10,
+        significandDivisor = 1e2,
+        fractionDivisor = 100,
+        abbreviationIsGlobal = false
+    },
+    {
+        breakpoint = 1e4,--1.23万
+        abbreviation = LOCALE_zhCN and "万" or "萬",
+        significandDivisor = 1e2,
+        fractionDivisor = 100,
         abbreviationIsGlobal = false
     },
     {
@@ -2324,12 +2437,12 @@ local function UpdateTargetFrame()
     local manaBar = GetTargetManaBar()
     if healthBar then UpdateHealthText(healthBar); SetStatusBarTextFont(healthBar) end
     if manaBar then UpdatePowerText(manaBar); SetStatusBarTextFont(manaBar) end
-    
+
     local focusHealth = GetFocusHealthBar()
     local focusMana = GetFocusManaBar()
     if focusHealth then UpdateHealthText(focusHealth); SetStatusBarTextFont(focusHealth) end
     if focusMana then UpdatePowerText(focusMana); SetStatusBarTextFont(focusMana) end
-    
+
     local totBar = GetTargetTargetHealthBar()
     if totBar then UpdateHealthText(totBar); SetStatusBarTextFont(totBar) end
 end
@@ -2359,44 +2472,44 @@ healthTextFrame:SetScript("OnEvent", function(self, event, unit)
         if manaBar then HookPowerBar(manaBar, "target") end
         local totBar = GetTargetTargetHealthBar()
         if totBar then HookHealthBar(totBar, "targettarget") end
-        
+
     elseif event == "PLAYER_FOCUS_CHANGED" then
         local healthBar = GetFocusHealthBar()
         local manaBar = GetFocusManaBar()
         if healthBar then HookHealthBar(healthBar, "focus") end
         if manaBar then HookPowerBar(manaBar, "focus") end
-        
+
     elseif event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED" then
         local playerManaBar = GetPlayerManaBar()
-        if playerManaBar then 
+        if playerManaBar then
             HookPowerBar(playerManaBar, "player")
             UpdatePowerText(playerManaBar)
         end
-        
+
     elseif event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" or event == "UNIT_POWER_UPDATE" then
         if unit == "target" then
             local healthBar = GetTargetHealthBar()
             local manaBar = GetTargetManaBar()
             if healthBar then UpdateHealthText(healthBar) end
             if manaBar then UpdatePowerText(manaBar) end
-            
+
         elseif unit == "focus" then
             local healthBar = GetFocusHealthBar()
             local manaBar = GetFocusManaBar()
             if healthBar then UpdateHealthText(healthBar) end
             if manaBar then UpdatePowerText(manaBar) end
-            
+
         elseif unit == "targettarget" then
             local totBar = GetTargetTargetHealthBar()
             if totBar then UpdateHealthText(totBar) end
-            
+
         elseif unit == "player" then
-            if PlayerFrameHealthBar then 
-                UpdateHealthText(PlayerFrameHealthBar) 
+            if PlayerFrameHealthBar then
+                UpdateHealthText(PlayerFrameHealthBar)
             end
             local playerManaBar = GetPlayerManaBar()
-            if playerManaBar then 
-                UpdatePowerText(playerManaBar) 
+            if playerManaBar then
+                UpdatePowerText(playerManaBar)
             end
         end
     end
@@ -2407,18 +2520,18 @@ local initFrame = CreateFrame("Frame")
 initFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 initFrame:SetScript("OnEvent", function(self, event)
     C_Timer.After(2, function()
-        if PlayerFrameHealthBar then 
-            HookHealthBar(PlayerFrameHealthBar, "player") 
+        if PlayerFrameHealthBar then
+            HookHealthBar(PlayerFrameHealthBar, "player")
         end
-        
+
         local playerManaBar = GetPlayerManaBar()
-        if playerManaBar then 
-            HookPowerBar(playerManaBar, "player") 
+        if playerManaBar then
+            HookPowerBar(playerManaBar, "player")
             UpdatePowerText(playerManaBar)
         end
-        
+
         UpdateTargetFrame()
-        
+
         if UnitExists("target") then
             local healthBar = GetTargetHealthBar()
             local manaBar = GetTargetManaBar()
@@ -2427,18 +2540,18 @@ initFrame:SetScript("OnEvent", function(self, event)
             local totBar = GetTargetTargetHealthBar()
             if totBar then HookHealthBar(totBar, "targettarget") end
         end
-        
+
         if UnitExists("focus") then
             local healthBar = GetFocusHealthBar()
             local manaBar = GetFocusManaBar()
             if healthBar then HookHealthBar(healthBar, "focus") end
             if manaBar then HookPowerBar(manaBar, "focus") end
         end
-        
+
         ApplyFontToAllFrames()
         SetupPartyFrameText()
     end)
-    
+
     initFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
 end)
 

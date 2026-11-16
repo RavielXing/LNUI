@@ -4,7 +4,6 @@ if not L then return end
 
 local Gold = ns.color.Gold
 
-
 L['commander_texlaz_note'] = '不再需要 {quest:48831} 世界任务来激活。使用绿色传送门。'
 L['doomcaster_suprax_note'] = '不再需要三名玩家。只要站到符文上召唤 {npc:127703}。'
 L['mother_rosula_note'] = '从 {npc:126073} 收集100个 {item:152999} 并组合成为 {item:153013}。在她的邪能池子使用 {item:153013}。'
@@ -23,7 +22,6 @@ L['legion_war_supplies_note'] = '有9个独特的 {object:军团战争物资} �
 L['options_icons_legion_war_supplies'] = '军团战争物资'
 L['options_icons_legion_war_supplies_desc'] = '显示 {object:军团战争物资} 的可能位置（每日宝箱）。'
 
-
 L['drops_fel_spotted_egg'] = '掉落 {item:153190}'
 L['fel_spotted_egg_contains'] = '{item:153190} 可包含'
 
@@ -31,7 +29,6 @@ L['goblin_glider_treasure_note'] = '使用 {item:109076} 滑翔到宝藏。'
 L['lightforged_warframe_treasure_note'] = '登上 {npc:126426} 在 {npc:121365} 激活 {item:152098}。\n\n使用 {item:152098} 和 {spell:250434} 融化岩石并找到宝藏。'
 L['lights_judgement_treasure_note'] = '登上 {npc:126426} 在 {npc:121365} 激活 {item:151830}。\n\n使用 {item:151830} 炸开岩石并找到宝藏。'
 L['shroud_of_arcane_echoes_treasures_note'] = '登上 {npc:126426} 在 {npc:121365} 激活 {item:151912}。\n\n使用 {item:151912} 解锁宝藏。\n\n{note:“只对拥有与奥古雷相呼应的力量的人开放。”}'
-
 
 L['arcavellus_note'] = '击杀 {npc:90242} 和 {npc:90243} 直到稀有出现。'
 L['beacher_note'] = '当世界任务 {wq:海拉加尔登陆战：灰色浅滩} 激活时不出现。'
@@ -75,7 +72,6 @@ L['higher_dimensional_learning_disclaimer'] = '{note:传送到书本位置并不
 L['options_icons_higher_dimensional_learning'] = '{achievement:11175}'
 L['options_icons_higher_dimensional_learning_desc'] = '显示 {achievement:11175} 成就中书的位置。'
 
-
 L['bringing_home_the_beacon_note'] = '{npc:127264} 下面，你将有 {spell:240640} 增益。\n\n击杀恶魔拾取各种 |cFFFFFD00森提纳克斯信标|r。'
 
 L['options_icons_bringing_home_the_beacon'] = '{achievement:11802}'
@@ -98,7 +94,6 @@ L['sentinax_rare_note'] = [[
 传送门随后会出现精英怪物有更高几率掉落 {item:%d}。
 ]]
 
-
 local tz = ({
     '太平洋标准时间', '韩国标准时间', '欧洲中部时间',
     '中国标准时间', '中国标准时间'
@@ -113,7 +108,6 @@ L['amalia_note'] = '你别光说不练啊。'
 L['tiffany_nelson_note'] = '放马过来吧！'
 L['bohdi_sunwayver_note'] = '太阳出来啦！宠物们，出击吧！'
 
-
 L['kaara_the_pale_note'] = '{npc:126860} 不再掉落 {item:153190}'
 L['turek_the_lucid_note'] = '在 {location:奥罗纳尔陷坑} 内'
 
@@ -126,7 +120,6 @@ L['options_icons_ancient_eredar_cache'] = '上古艾瑞达宝箱'
 L['options_icons_ancient_eredar_cache_desc'] = '显示 {object:上古艾瑞达宝箱} 的可能位置（每日宝箱）。'
 L['options_icons_void_seeped_cache'] = '浸透虚空的宝箱'
 L['options_icons_void_seeped_cache_desc'] = '显示 {object:浸透虚空的宝箱} 的可能位置（每日宝箱）。'
-
 
 L['odrogg_note'] = '你以为你能击败我的蜗牛？'
 L['grixis_tinypop_note'] = '这完全是小菜一碟！'
@@ -146,7 +139,6 @@ L['devouring_darkness_note'] = '熄灭所有 {npc:97543} 以召唤 {npc:100495}�
 L['totally_safe_treasure_chest'] = '完全安全的宝箱'
 L['rocfeather_kite_note'] = '将 {item:131809}，{item:131926}，{item:131927}，{item:131810} 组合得到 {item:131811}。'
 
-
 L['eredar_war_supplies'] = '艾瑞达战争物资'
 L['eredar_war_supplies_note'] = '有7个独特的 {object:艾瑞达战争物资} 可以出现位置组中。'
 
@@ -159,7 +151,7 @@ L['to_helheim'] = '传送到冥狱深渊'
 L['trapper_jarrun_note'] = '保护好你自己吧，凡人。'
 L['robert_craig_note'] = '消灭他们！'
 L['stormtalon_note'] = '尽量不要一击必杀，否则将无法骑上他。'
-L['going_up_note'] = '登上位于 {location:风暴峡湾} 的 {location:纳沙尔岗哨} 的顶端。' 
+L['going_up_note'] = '登上位于 {location:风暴峡湾} 的 {location:纳沙尔岗哨} 的顶端。'
 L['nameless_king_note'] = '使用 {object:祭坛} 召唤 {npc:92763}。'
 L['captain_brvet_note'] = '使用 {object:冥口号角} 召唤 {npc:92685}。'
 L['mother_clacker_note'] = '与 {npc:92343} 交谈并击杀 {npc:92349} 召唤 {npc:91780}。'
@@ -168,7 +160,6 @@ L['thane_irglov_note'] = '击败勇士使他可被攻击。'
 L['hook_and_sinker'] = '{npc:92590} 与 {npc:92591}'
 L['forsaken_deathsquad'] = '被遗忘者敢死队'
 L['worgen_stalkers'] = '狼人追猎者'
-
 
 L['varenne_note'] = '我必须回去做菜了！'
 L['master_tamer_flummox_note'] = '弗鲁莫斯不需要宠物！弗鲁莫斯要吃了它们！'
@@ -181,7 +172,6 @@ L['inside_falanaar_tunnels'] = '{location:法兰纳尔隧道} 内。'
 L['ancient_mana_chunk'] = '远古魔力碎块'
 L['dusty_coffer'] = '尘封的保险箱'
 L['protected_treasure_chest'] = '受保护的宝箱'
-
 
 L['anthydas_note'] = '建筑物二楼的水槽旁边拾取宝箱。'
 L['elandris_note'] = '当军团入侵世界任务 {wq:恐惧之谷} 激活时不出现。'
@@ -211,7 +201,6 @@ L['grumpy_note'] = '燃烧的建筑物楼上。'
 
 L['xorvasc_note'] = '我就是你最可怕的梦魇。'
 L['durian_strongfruit_note'] = '那好吧……'
-
 
 L['in_house'] = '房屋内。'
 L['in_small_cottage'] = '小木屋内。'

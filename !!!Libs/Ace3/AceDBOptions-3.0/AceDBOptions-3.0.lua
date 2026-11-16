@@ -1,7 +1,7 @@
 local ACEDBO_MAJOR, ACEDBO_MINOR = "AceDBOptions-3.0", 17
 local AceDBOptions = LibStub:NewLibrary(ACEDBO_MAJOR, ACEDBO_MINOR)
 
-if not AceDBOptions then return end 
+if not AceDBOptions then return end
 
 local pairs, next = pairs, next
 
@@ -9,7 +9,6 @@ local UnitClass = UnitClass
 
 AceDBOptions.optionTables = AceDBOptions.optionTables or {}
 AceDBOptions.handlers = AceDBOptions.handlers or {}
-
 
 local L = {
 	choose = "Existing Profiles",
@@ -269,7 +268,7 @@ function OptionsHandlerPrototype:ListProfiles(info)
 		profiles = getProfileList(self.db, true, nil)
 	elseif arg == "nocurrent" then
 		profiles = getProfileList(self.db, nil, true)
-	elseif arg == "both" then 
+	elseif arg == "both" then
 		profiles = getProfileList(self.db, (not self.noDefaultProfiles) and true, true)
 	else
 		profiles = getProfileList(self.db)

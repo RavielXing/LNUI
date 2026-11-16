@@ -17,7 +17,6 @@ local tinsert = table.insert
 local tremove = table.remove
 local huge = math.huge
 
-
 UIKit_Primitives_Frame.FrameProps = {}
 
 local dummy = CreateFrame("Frame"); dummy:Hide()
@@ -27,7 +26,6 @@ local Method_SetHeight = getmetatable(dummy).__index.SetHeight
 local Method_SetPropagateMouseClicks = getmetatable(dummy).__index.SetPropagateMouseClicks
 local Method_SetPropagateMouseMotion = getmetatable(dummy).__index.SetPropagateMouseMotion
 local Method_SetPropagateKeyboardInput = getmetatable(dummy).__index.SetPropagateKeyboardInput
-
 
 local cachedMetas = {}
 local sharedHandlers = {}

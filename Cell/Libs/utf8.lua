@@ -1,9 +1,8 @@
 
-
 local _
 
-
 local function utf8charbytes (s, i)
+
 	i = i or 1
 
 	if type(s) ~= "string" then
@@ -16,9 +15,11 @@ local function utf8charbytes (s, i)
 	local c = s:byte(i)
 
 	if c > 0 and c <= 127 then
+
 		return 1
 
 	elseif c >= 194 and c <= 223 then
+
 		local c2 = s:byte(i + 1)
 
 		if not c2 then
@@ -32,6 +33,7 @@ local function utf8charbytes (s, i)
 		return 2
 
 	elseif c >= 224 and c <= 239 then
+
 		local c2 = s:byte(i + 1)
 		local c3 = s:byte(i + 2)
 
@@ -54,6 +56,7 @@ local function utf8charbytes (s, i)
 		return 3
 
 	elseif c >= 240 and c <= 244 then
+
 		local c2 = s:byte(i + 1)
 		local c3 = s:byte(i + 2)
 		local c4 = s:byte(i + 3)
@@ -85,8 +88,8 @@ local function utf8charbytes (s, i)
 	end
 end
 
-
 local function utf8len (s)
+
 	if type(s) ~= "string" then
 		error("bad argument #1 to 'utf8len' (string expected, got ".. type(s).. ")")
 	end
@@ -107,8 +110,8 @@ if not string.utf8len then
 	string.utf8len = utf8len
 end
 
-
 local function utf8sub (s, i, j)
+
 	j = j or -1
 
 	if type(s) ~= "string" then
@@ -157,8 +160,8 @@ if not string.utf8sub then
 	string.utf8sub = utf8sub
 end
 
-
 local function utf8replace (s, mapping)
+
 	if type(s) ~= "string" then
 		error("bad argument #1 to 'utf8replace' (string expected, got ".. type(s).. ")")
 	end
@@ -183,7 +186,6 @@ local function utf8replace (s, mapping)
 	return newstr
 end
 
-
 local function utf8upper (s)
 	return utf8replace(s, utf8_lc_uc)
 end
@@ -191,7 +193,6 @@ end
 if not string.utf8upper and utf8_lc_uc then
 	string.utf8upper = utf8upper
 end
-
 
 local function utf8lower (s)
 	return utf8replace(s, utf8_uc_lc)
@@ -201,8 +202,8 @@ if not string.utf8lower and utf8_uc_lc then
 	string.utf8lower = utf8lower
 end
 
-
 local function utf8reverse (s)
+
 	if type(s) ~= "string" then
 		error("bad argument #1 to 'utf8reverse' (string expected, got ".. type(s).. ")")
 	end

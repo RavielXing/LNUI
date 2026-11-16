@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 BaganatorCategoryViewBackpackViewMixin = CreateFromMixins(BaganatorItemViewCommonBackpackViewMixin)
@@ -61,7 +61,7 @@ function BaganatorCategoryViewBackpackViewMixin:OnLoad()
 end
 
 function BaganatorCategoryViewBackpackViewMixin:NotifyBagUpdate(updatedBags)
-  --self.LayoutManager:NotifyBagUpdate(updatedBags.bags)
+
 end
 
 function BaganatorCategoryViewBackpackViewMixin:OnEvent(eventName)
@@ -80,11 +80,10 @@ end
 function BaganatorCategoryViewBackpackViewMixin:OnShow()
   BaganatorItemViewCommonBackpackViewMixin.OnShow(self)
   if addonTable.NewItems:ClearNewItemsForTimeout() then
-    self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true -- Change to more relevant refresh state
+    self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
   end
 end
 
--- Clear new item status on items that are hidden as part of a stack
 function BaganatorCategoryViewBackpackViewMixin:OnHide()
   BaganatorItemViewCommonBackpackViewMixin.OnHide(self)
 end
@@ -179,7 +178,7 @@ function BaganatorCategoryViewBackpackViewMixin:UpdateForCharacter(character, is
   local bagTypes = addonTable.CategoryViews.Utilities.GetBagTypes(characterData, "bags", Syndicator.Constants.AllBagIndexes)
   local bagWidth = addonTable.Config.Get(addonTable.Config.Options.BAG_VIEW_WIDTH)
 
-  self.LayoutManager:Layout(characterData.bags, bagWidth, bagTypes, Syndicator.Constants.AllBagIndexes, sideSpacing, topSpacing, function(maxWidth, maxHeight)
+  self.LayoutManager:Layout(characterData.bags, bagWidth, bagTypes, Syndicator.Constants.AllBagIndexes, sideSpacing, topSpacing, function(maxWidth, maxHeight, firstVisible, lastVisible)
     self.Container:SetSize(
       math.max(addonTable.CategoryViews.Utilities.GetMinWidth(bagWidth), maxWidth),
       maxHeight
@@ -216,6 +215,15 @@ function BaganatorCategoryViewBackpackViewMixin:UpdateForCharacter(character, is
     end
 
     self.refreshState = {}
+
+    self.SearchWidget:LinkDown(firstVisible)
+    self.CurrencyWidget:AddGamepadUp(lastVisible)
+
+    addonTable.CategoryViews.ComputeGamepadGrid(self.activeLayouts, self.SearchWidget.SearchBox, {self.CurrencyButton}, function(b)
+      self.CurrencyWidget:AddGamepadUp(b)
+    end)
+
+    self.CurrencyWidget:AddGamepadLeft(self.CurrencyButton)
 
     addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
   end)

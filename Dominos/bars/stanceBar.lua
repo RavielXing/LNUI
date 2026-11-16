@@ -20,7 +20,6 @@ if not ({
     return
 end
 
-
 local StanceButtons = setmetatable({}, {
     __index = function(self, index)
         local button = CreateFrame('CheckButton', ('%sStanceButton%d'):format(AddonName, index), nil, 'StanceButtonTemplate', index)
@@ -44,7 +43,6 @@ local StanceButtons = setmetatable({}, {
         return button
     end
 })
-
 
 local DominosStanceBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
@@ -148,7 +146,6 @@ DominosStanceBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
 }
 
 Addon.StanceBar = DominosStanceBar
-
 
 local StanceBarModule = Addon:NewModule('StanceBar', 'AceEvent-3.0')
 

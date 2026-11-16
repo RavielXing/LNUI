@@ -16,7 +16,7 @@ local UIDEF = {
     UICheckButtonChecked_Disabled    = UICCommonPreload.ATLAS{ left = 145/1024, right = 192/1024, top = 192/512, bottom = 239/512 }
 }
 
-do 
+do
     local CheckButtonMixin = CreateFromMixins(UICSharedMixin.CheckButtonMixin)
 
     function CheckButtonMixin:OnLoad()

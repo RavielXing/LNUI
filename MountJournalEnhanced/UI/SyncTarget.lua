@@ -50,7 +50,7 @@ local function BuildToggle()
 
     button.texture = button:CreateTexture(nil, "ARTWORK")
     button.texture:SetAllPoints()
-    button.texture:SetTexture(132177) 
+    button.texture:SetTexture(132177)
     UpdateTexture(button)
 
     local ElvSkin = ADDON.UI:GetElvUI('Skins')

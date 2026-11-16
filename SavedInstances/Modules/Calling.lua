@@ -41,7 +41,7 @@ function Module:COVENANT_CALLINGS_UPDATED(_, callings)
   local nextReset = SI:GetNextDailyResetTime()
   if not nextReset then
     return
-  end 
+  end
 
   for i = 1, 3 do
     if not t.Calling[i] then
@@ -53,7 +53,7 @@ function Module:COVENANT_CALLINGS_UPDATED(_, callings)
 
   for _, data in ipairs(callings) do
     local timeLeft = C_TaskQuest_GetQuestTimeLeftMinutes(data.questID)
-    local day = tonumber(floor((timeLeft or 0) / 1440) + 1) 
+    local day = tonumber(floor((timeLeft or 0) / 1440) + 1)
     if not timeLeft or not day or not t.Calling[day] then
       C_CovenantCallings_RequestCallings()
       return

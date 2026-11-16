@@ -4,7 +4,6 @@ local HideUIPanel = LibShowUIPanel.HideUIPanel
 
 local IconScale = 1.0
 
-
 local InCombatLockdown = InCombatLockdown
 local IsInInstance = IsInInstance
 local GetInstanceInfo = GetInstanceInfo
@@ -20,7 +19,7 @@ local C_AddOns = C_AddOns
 local flightMapFrame = FlightMapFrame
 FlightMapFrame = WorldMapFrame
 
-local MapSizeCache = {} 
+local MapSizeCache = {}
 
 local MAP_CACHE_LIMIT = 40
 local function PruneMapCache()
@@ -95,7 +94,7 @@ local function GetMapSize(uiMapID, noLoop)
 	return mapSize
 end
 
-local TaxiNodeCache = {} 
+local TaxiNodeCache = {}
 
 local function GetCachedTaxiNodes(mapID)
 	local nodes = TaxiNodeCache[mapID]
@@ -118,9 +117,9 @@ function WorldFlightMapProvider:OnAdded(...)
 	self:RegisterEvent('ADDON_LOADED')
 end
 
-local PinArrows = setmetatable({}, {__mode = 'k'}) 
+local PinArrows = setmetatable({}, {__mode = 'k'})
 
-local function BounceAnimation(self) 
+local function BounceAnimation(self)
 	local tx, parent, bounce = self.tx, self.parent, self.bounce
 	tx:ClearAllPoints()
 	if self.up then
@@ -379,7 +378,7 @@ function WorldFlightMapProvider:RemoveAllData()
 end
 
 function WorldFlightMapProvider:HighlightRouteToPin(pin)
-	if self.playerContinent == 905 then return end 
+	if self.playerContinent == 905 then return end
 
 	if not self.linePool then
 		self.linePool = CreateLinePool(pin, 'BACKGROUND', -2)

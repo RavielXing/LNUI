@@ -88,7 +88,7 @@ HNEditFrame.descscrollframe:SetWidth(269)
 HNEditFrame.descscrollframe:SetHeight(59)
 HNEditFrame.descscrollframe:SetPoint("TOPLEFT", 5, -4)
 HNEditFrame.descinputbox = CreateFrame("EditBox", nil, HNEditFrame)
-HNEditFrame.descinputbox:SetWidth(269) 
+HNEditFrame.descinputbox:SetWidth(269)
 HNEditFrame.descinputbox:SetMaxLetters(512)
 HNEditFrame.descinputbox:SetNumeric(false)
 HNEditFrame.descinputbox:SetAutoFocus(false)
@@ -208,8 +208,6 @@ HNEditFrame.descinputbox:SetScript("OnTabPressed", function(self)
 end)
 tinsert(UISpecialFrames, "HNEditFrame")
 
-
-
 HNEditFrame:SetScript("OnShow", function(self)
 	local data = HN.db.global[self.mapID][self.coord]
 	if data then
@@ -233,8 +231,6 @@ HNEditFrame:SetScript("OnShow", function(self)
 		self:SetFrameLevel(10)
 	end
 end)
-
-
 
 HNEditFrame.okbutton:SetScript("OnClick", function(self)
 	local data = HN.db.global[HNEditFrame.mapID][HNEditFrame.coord]

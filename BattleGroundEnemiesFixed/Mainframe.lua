@@ -20,8 +20,8 @@ local math_random = math.random
 local table_insert = table.insert
 local table_remove = table.remove
 
-
 local testEvents = {
+
   function(mainFrame, playerButton)
     if playerButton.isDead then
       return
@@ -37,32 +37,38 @@ local testEvents = {
     mainFrame.Testmode.holdsFlag = playerButton
     mainFrame.Testmode.hasFlag = true
   end,
+
   function(mainFrame, playerButton)
     if playerButton.isDead then
       return
     end
+
     if (BattleGroundEnemies.Testmode.PlayerCountTestmode or 5) > 5 then
       return
     end
+
     if playerButton.Trinket and playerButton.Trinket.TrinketCheck and BattleGroundEnemies.Testmode.RandomTrinkets then
       local randomTrinket =
         BattleGroundEnemies.Testmode.RandomTrinkets[math_random(1, #BattleGroundEnemies.Testmode.RandomTrinkets)]
       playerButton.Trinket:TrinketCheck(randomTrinket)
     end
   end,
+
   function(mainFrame, playerButton)
     if playerButton.isDead then
       return
     end
+
     local scp = playerButton.SpecClassPriority
     if scp and scp.config and scp.config.showHighestPriority then
+
       local testCCSpells = {
-        { spellId = 118, duration = 8, priority = 7 }, 
-        { spellId = 853, duration = 6, priority = 8 }, 
-        { spellId = 5782, duration = 8, priority = 7 }, 
-        { spellId = 408, duration = 6, priority = 8 }, 
-        { spellId = 8122, duration = 8, priority = 7 }, 
-        { spellId = 15487, duration = 4, priority = 5 }, 
+        { spellId = 118, duration = 8, priority = 7 },
+        { spellId = 853, duration = 6, priority = 8 },
+        { spellId = 5782, duration = 8, priority = 7 },
+        { spellId = 408, duration = 6, priority = 8 },
+        { spellId = 8122, duration = 8, priority = 7 },
+        { spellId = 15487, duration = 4, priority = 5 },
       }
       local cc = testCCSpells[math_random(1, #testCCSpells)]
       local icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(cc.spellId)
@@ -81,22 +87,25 @@ local testEvents = {
       end
     end
   end,
+
   function(mainFrame, playerButton)
     playerButton:UNIT_POWER_FREQUENT()
     if playerButton.isDead then
       return
     end
   end,
+
   function(mainFrame, playerButton)
     playerButton:UNIT_HEALTH()
   end,
+
   function(mainFrame, playerButton)
     if playerButton.Target then
       playerButton:IsNoLongerTarging(playerButton.Target)
     end
 
     local oppositeMainFrame = playerButton:GetOppositeMainFrame()
-    if oppositeMainFrame then 
+    if oppositeMainFrame then
       local randomPlayer = GetRandomTableValue(oppositeMainFrame.Players)
 
       if randomPlayer then
@@ -104,6 +113,7 @@ local testEvents = {
       end
     end
   end,
+
   function(mainFrame, playerButton)
     playerButton:UpdateRaidTargetIcon(math_random(1, 8))
   end,
@@ -168,11 +178,11 @@ local function CreateMainFrame(playerType)
 	]]
   )
 
-  mainframe.Players = {} 
-  mainframe.PlayerList = {} 
-  mainframe.CurrentPlayerOrder = {} 
-  mainframe.InactivePlayerButtons = {} 
-  mainframe.NewPlayersDetails = {} 
+  mainframe.Players = {}
+  mainframe.PlayerList = {}
+  mainframe.CurrentPlayerOrder = {}
+  mainframe.InactivePlayerButtons = {}
+  mainframe.NewPlayersDetails = {}
   mainframe.PlayerType = playerType
   mainframe.PlayerSources = {}
   mainframe.NumPlayers = 0
@@ -183,6 +193,7 @@ local function CreateMainFrame(playerType)
   }
 
   mainframe:SetScript("OnEvent", function(self, event, ...)
+
     if not BattleGroundEnemies:IsInPvPInstance() then
       return
     end
@@ -198,6 +209,7 @@ local function CreateMainFrame(playerType)
   mainframe:InitializeAllPlayerSources()
 
   function mainframe:RemoveAllPlayersFromAllSources()
+
     self:InitializeAllPlayerSources()
     self.RealPlayerCount = nil
     self:AfterPlayerSourceUpdate()
@@ -218,6 +230,7 @@ local function CreateMainFrame(playerType)
         return
       end
     else
+
       if not playerT.additionalData then
         return
       end
@@ -268,7 +281,7 @@ local function CreateMainFrame(playerType)
 
   function mainframe:AfterPlayerSourceUpdate()
 
-    local newPlayers = {} 
+    local newPlayers = {}
     if self.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies then
       if BattleGroundEnemies:IsTestmodeActive() then
         newPlayers = self.PlayerSources[BattleGroundEnemies.consts.PlayerSources.FakePlayers]
@@ -277,6 +290,7 @@ local function CreateMainFrame(playerType)
         local numScoreboardEnemies = #scoreboardEnemies
         local addScoreBoardPlayers = false
         if BattleGroundEnemies:GetActiveStates().isInArena then
+
           local arenaEnemies = self.PlayerSources[BattleGroundEnemies.consts.PlayerSources.ArenaPlayers]
           local numArenaEnemies = #arenaEnemies
 
@@ -298,8 +312,9 @@ local function CreateMainFrame(playerType)
             end
           else
             addScoreBoardPlayers = true
+
           end
-        else 
+        else
           if numScoreboardEnemies > 0 then
             addScoreBoardPlayers = true
           end
@@ -312,44 +327,48 @@ local function CreateMainFrame(playerType)
               raceName = scoreboardEnemy.raceName,
               classToken = scoreboardEnemy.classToken,
               specName = scoreboardEnemy.talentSpec,
-              realmName = scoreboardEnemy.realmName, 
+              realmName = scoreboardEnemy.realmName,
               additionalData = {
-                className = scoreboardEnemy.className, 
-                roleAssigned = scoreboardEnemy.roleAssigned, 
-                faction = scoreboardEnemy.faction, 
+                className = scoreboardEnemy.className,
+                roleAssigned = scoreboardEnemy.roleAssigned,
+                faction = scoreboardEnemy.faction,
                 honorLevel = scoreboardEnemy.honorLevel,
+
                 level = scoreboardEnemy.level or 0,
                 sex = scoreboardEnemy.sex,
                 guid = scoreboardEnemy.guid,
                 englishRace = scoreboardEnemy.englishRace,
-                realmName = scoreboardEnemy.realmName, 
+                realmName = scoreboardEnemy.realmName,
               },
             })
           end
         end
       end
-    else 
+    else
       local groupMembers = self.PlayerSources[BattleGroundEnemies.consts.PlayerSources.GroupMembers]
       local numGroupMembers = #groupMembers
       local addWholeGroup = false
       if BattleGroundEnemies:IsTestmodeActive() then
+
         local fakeAllies = self.PlayerSources[BattleGroundEnemies.consts.PlayerSources.FakePlayers]
         for i = 1, #fakeAllies do
           table.insert(newPlayers, fakeAllies[i])
         end
         if type(BattleGroundEnemies.UserButton) == "table" and BattleGroundEnemies.UserButton.PlayerDetails then
-          table.insert(newPlayers, groupMembers[numGroupMembers]) 
+          table.insert(newPlayers, groupMembers[numGroupMembers])
         end
       else
         addWholeGroup = true
       end
       if addWholeGroup then
+
         for i = 1, numGroupMembers do
           table.insert(newPlayers, groupMembers[i])
         end
       end
     end
     self:BeforePlayerUpdate()
+
     for i = 1, #newPlayers do
       local newPlayer = newPlayers[i]
       local name = newPlayer.name
@@ -363,7 +382,6 @@ local function CreateMainFrame(playerType)
 
     self:SetPlayerCount(#newPlayers)
     self:CreateOrRemovePlayerButtons()
-
 
     if not BattleGroundEnemies:IsTestmodeActive() then
       if #newPlayers == 0 then
@@ -428,6 +446,7 @@ local function CreateMainFrame(playerType)
       BattleGroundEnemies:CheckForArenaEnemies()
     end
     self.enabled = true
+
     if (self.NumPlayers or 0) > 0 then
       self:Show()
     end
@@ -471,7 +490,7 @@ local function CreateMainFrame(playerType)
         )
     )
 
-    self:SortPlayers(true) 
+    self:SortPlayers(true)
 
     self:UpdatePlayerCountText()
     self:CheckEnableState()
@@ -484,19 +503,24 @@ local function CreateMainFrame(playerType)
     if BattleGroundEnemies:IsTestmodeActive() then
       maxNumPlayers = BattleGroundEnemies.Testmode.PlayerCountTestmode or 10
     elseif BattleGroundEnemies.states.real.isInArena then
+
       maxNumPlayers = math_max(self.RealPlayerCount or 0, self.NumPlayers or 0)
     elseif BattleGroundEnemies.states.real.isInBattleground then
+
       local instanceMaxPlayers = BattleGroundEnemies:GetCorrectedMaxPlayers()
       if instanceMaxPlayers and instanceMaxPlayers > 0 then
         if instanceMaxPlayers > 40 then
+
           maxNumPlayers = 40
         else
           maxNumPlayers = instanceMaxPlayers
         end
       else
+
         return self:NoActivePlayercountProfile()
       end
     else
+
       return self:NoActivePlayercountProfile()
     end
     if not maxNumPlayers then
@@ -530,6 +554,7 @@ local function CreateMainFrame(playerType)
 
     if #foundProfilesForPlayerCount == 0 then
       self:NoActivePlayercountProfile()
+
       if
         self.playerTypeConfig.Enabled
         and self.playerTypeConfig.CustomPlayerCountConfigsEnabled
@@ -637,6 +662,7 @@ local function CreateMainFrame(playerType)
   end
 
   function mainframe:GetPlayerbuttonByUnitID(unitID, requestedPlayerType)
+
     return BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID, requestedPlayerType)
   end
 
@@ -650,10 +676,11 @@ local function CreateMainFrame(playerType)
 
   function mainframe:SetupButtonForNewPlayer(playerDetails)
     local playerButton = self.InactivePlayerButtons[#self.InactivePlayerButtons]
-    if playerButton then 
+    if playerButton then
       table_remove(self.InactivePlayerButtons, #self.InactivePlayerButtons)
-      playerButton.MyTarget:Hide() 
-      playerButton.MyFocus:Hide() 
+
+      playerButton.MyTarget:Hide()
+      playerButton.MyFocus:Hide()
 
       for moduleName, moduleFrameOnButton in pairs(BattleGroundEnemies.ButtonModules) do
         if playerButton[moduleName] and playerButton[moduleName].Reset then
@@ -668,7 +695,7 @@ local function CreateMainFrame(playerType)
         playerButton:UpdateTargetIndicators()
         playerButton:DeleteActiveUnitID()
       end
-    else 
+    else
       self.buttonCounter = (self.buttonCounter or 0) + 1
       playerButton = BattleGroundEnemies:CreatePlayerButton(self, self.buttonCounter)
     end
@@ -686,7 +713,8 @@ local function CreateMainFrame(playerType)
     self.Target = nil
 
     local TimeSinceLastOnUpdate = 0
-    local UpdatePeriod = 0.3 
+
+    local UpdatePeriod = 0.3
 
     if playerButton.PlayerIsEnemy then
       playerButton:SetAlpha(0.55)
@@ -713,6 +741,7 @@ local function CreateMainFrame(playerType)
           TimeSinceLastOnUpdate = TimeSinceLastOnUpdate + elapsed
           if TimeSinceLastOnUpdate > UpdatePeriod then
             if BattleGroundEnemies.states.userIsAlive and not BattleGroundEnemies.betweenRounds then
+
               playerButton:UpdateAll()
             end
             TimeSinceLastOnUpdate = 0
@@ -729,21 +758,20 @@ local function CreateMainFrame(playerType)
     end
     table_insert(self.PlayerList, playerButton)
 
-
     return playerButton
   end
 
   function mainframe:RemovePlayer(playerButton)
     if playerButton == BattleGroundEnemies.UserButton then
+
       if self:ShouldBeEnabled() then
         return
       end
       BattleGroundEnemies.UserButton = false
-    end 
-
+    end
 
     local targetEnemyButton = playerButton.Target
-    if targetEnemyButton then 
+    if targetEnemyButton then
       playerButton:IsNoLongerTarging(targetEnemyButton)
     end
 
@@ -758,6 +786,7 @@ local function CreateMainFrame(playerType)
       playerButton:Hide()
     end
 
+    playerButton.position = nil
     table_insert(self.InactivePlayerButtons, playerButton)
     local pname = playerButton.PlayerDetails and playerButton.PlayerDetails.PlayerName
     if pname then
@@ -814,17 +843,18 @@ local function CreateMainFrame(playerType)
     return newTargetIndex, self.CurrentPlayerOrder[newTargetIndex]
   end
 
-  function mainframe:SetUpBindings()
-    local maxPlayers = #self.CurrentPlayerOrder
+  function mainframe:SetUpBindings(orderedPlayers)
+    local maxPlayers = #orderedPlayers
     self:SetAttribute("maxUnits", maxPlayers)
-    for j = 1, #self.CurrentPlayerOrder do
-      local pname = self.CurrentPlayerOrder[j].PlayerDetails.PlayerName
+    for j = 1, maxPlayers do
+      local pname = orderedPlayers[j].PlayerDetails.PlayerName
       self:SetAttribute("playerName" .. j, pname or nil)
     end
 
     self:SetAttribute("playerIndex", 1)
 
     if BattleGroundEnemies.db.profile.EnableMouseWheelPlayerTargeting then
+
       mainframe:EnableMouseWheel(true)
       mainframe:SetAttribute(
         "_onenter",
@@ -833,6 +863,7 @@ local function CreateMainFrame(playerType)
 				self:SetBindingClick(true, "MOUSEWHEELDOWN",self:GetName(), "Button5")
 			]]
       )
+
       mainframe:SetAttribute(
         "_onleave",
         [[
@@ -842,14 +873,13 @@ local function CreateMainFrame(playerType)
     else
       mainframe:EnableMouseWheel(false)
       mainframe:SetAttribute("_onenter", nil)
+
       mainframe:SetAttribute("_onleave", nil)
     end
 
   end
 
-  function mainframe:ButtonPositioning()
-    local orderedPlayers = self.CurrentPlayerOrder
-
+  function mainframe:ButtonPositioning(orderedPlayers, forceRepositioning)
     local config = self.playerCountConfig
     if not config then
       return
@@ -889,8 +919,7 @@ local function CreateMainFrame(playerType)
 
     for i = 1, playerCount do
       local playerButton = orderedPlayers[i]
-      if playerButton then 
-        playerButton.position = i
+      if playerButton then
         if column > 1 then
           offsetX = (column - 1) * (barWidth + horizontalSpacing) * offsetDirectionX
         else
@@ -902,14 +931,17 @@ local function CreateMainFrame(playerType)
         playerButton:ClearAllPoints()
         playerButton:SetPoint(point, self, point, offsetX, offsetY)
 
-        playerButton:ApplyButtonSettings()
+        if forceRepositioning or not playerButton.position or playerButton.playerCountConfig ~= config then
+          playerButton:ApplyButtonSettings()
+        end
+        playerButton.position = i
         local buttonHeight = playerButton:GetHeight()
         firstButtonHeight = firstButtonHeight or buttonHeight
         hasVariableHeights = hasVariableHeights or buttonHeight ~= firstButtonHeight
         maxColumnHeight = math.max(maxColumnHeight, columnHeight + buttonHeight)
 
         if row < rowsPerColumn then
-          columnHeight = columnHeight + playerButton:GetHeight() + verticalSpacing
+          columnHeight = columnHeight + buttonHeight + verticalSpacing
           row = row + 1
         else
           column = column + 1
@@ -942,6 +974,7 @@ local function CreateMainFrame(playerType)
 
   function mainframe:BeforePlayerUpdate()
     wipe(self.NewPlayersDetails)
+
     for i = 1, #self.PlayerList do
       self.PlayerList[i].status = 2
     end
@@ -950,6 +983,7 @@ local function CreateMainFrame(playerType)
   function mainframe:CreateOrUpdatePlayerDetails(name, race, classToken, specName, realmName, additionalData)
     local spec = false
     if specName then
+
       if (issecretvalue and issecretvalue(specName)) or specName ~= "" then
         spec = specName
       end
@@ -965,23 +999,26 @@ local function CreateMainFrame(playerType)
     local playerName = BattleGroundEnemies:CanonicalName(name)
     local arenaSlot = additionalData and additionalData.PlayerArenaUnitID
     if arenaSlot and name == arenaSlot then
+
       playerName = arenaSlot
     end
 
     local playerDetails = {
+
       PlayerName = playerName,
-      PlayerClass = string.upper(classToken), 
+      PlayerClass = string.upper(classToken),
       PlayerClassColor = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[classToken] or { r = 0.5, g = 0.5, b = 0.5 },
-      PlayerRace = race or "Unknown", 
-      PlayerSpecName = spec, 
+      PlayerRace = race or "Unknown",
+      PlayerSpecName = spec,
+
       PlayerSpecNameScoreboard = spec,
-      PlayerRole = (specData and specData.roleID) 
-        or (additionalData and additionalData.groupRole) 
-        or (additionalData and additionalData.roleAssigned), 
+      PlayerRole = (specData and specData.roleID)
+        or (additionalData and additionalData.groupRole)
+        or (additionalData and additionalData.roleAssigned),
       PlayerLevel = false,
-      isFakePlayer = false, 
-      PlayerArenaUnitID = nil, 
-      realmName = realmName, 
+      isFakePlayer = false,
+      PlayerArenaUnitID = nil,
+      realmName = realmName,
     }
     if additionalData then
       Mixin(playerDetails, additionalData)
@@ -989,12 +1026,15 @@ local function CreateMainFrame(playerType)
 
     local playerButton
     if name then
+
       local btn = self.Players[playerName]
+
       if btn and btn.status ~= 1 then
         playerButton = btn
       end
     end
     if not playerButton and arenaSlot and self.PlayerList then
+
       for i = 1, #self.PlayerList do
         local btn = self.PlayerList[i]
         if btn.status ~= 1 and btn.PlayerDetails and btn.PlayerDetails.PlayerArenaUnitID == arenaSlot then
@@ -1003,8 +1043,10 @@ local function CreateMainFrame(playerType)
         end
       end
     end
+
     if playerButton and playerButton.PlayerDetails then
       local pd = playerButton.PlayerDetails
+
       local oldArenaSlot = pd.PlayerArenaUnitID
       local exactArenaSlotStillOwnsRow = BattleGroundEnemies.states.real.isInArena
         and oldArenaSlot
@@ -1024,6 +1066,7 @@ local function CreateMainFrame(playerType)
         and BattleGroundEnemies.db.global.PlayerHistory
         and BattleGroundEnemies.db.global.PlayerHistory[playerDetails.PlayerName]
       if history then
+
         local specStillEmpty = playerDetails.PlayerSpecName == nil
           or playerDetails.PlayerSpecName == false
           or (issecretvalue and issecretvalue(playerDetails.PlayerSpecName))
@@ -1044,7 +1087,7 @@ local function CreateMainFrame(playerType)
       end
     end
 
-    if playerButton then 
+    if playerButton then
       local currentDetails = playerButton.PlayerDetails
       local detailsChanged = false
 
@@ -1069,6 +1112,7 @@ local function CreateMainFrame(playerType)
           end
         end
       end
+
       local oldName = currentDetails and currentDetails.PlayerName
       local newName = playerDetails.PlayerName
       if oldName and self.Players[oldName] == playerButton and oldName ~= newName then
@@ -1094,7 +1138,7 @@ local function CreateMainFrame(playerType)
         playerButton:PlayerDetailsChanged()
       end
 
-      playerButton.status = 1 
+      playerButton.status = 1
 
     else
       table.insert(self.NewPlayersDetails, playerDetails)
@@ -1105,19 +1149,20 @@ local function CreateMainFrame(playerType)
   function mainframe:CreateOrRemovePlayerButtons()
     local inCombat = InCombatLockdown()
     local existingPlayersCount = 0
+
     local snapshot = {}
     for i = 1, #self.PlayerList do
       snapshot[i] = self.PlayerList[i]
     end
     for i = 1, #snapshot do
       local playerButton = snapshot[i]
-      if playerButton.status == 2 then 
+      if playerButton.status == 2 then
         if inCombat then
           return BattleGroundEnemies:QueueForUpdateAfterCombat(self, "AfterPlayerSourceUpdate")
         else
           self:RemovePlayer(playerButton)
         end
-      else 
+      else
         playerButton.status = 2
         existingPlayersCount = existingPlayersCount + 1
       end
@@ -1137,8 +1182,8 @@ local function CreateMainFrame(playerType)
 
   do
     local BlizzardsSortOrder = {}
-    for i = 1, #CLASS_SORT_ORDER do 
-      BlizzardsSortOrder[CLASS_SORT_ORDER[i]] = i 
+    for i = 1, #CLASS_SORT_ORDER do
+      BlizzardsSortOrder[CLASS_SORT_ORDER[i]] = i
     end
 
     local function buildRoleTiers()
@@ -1162,6 +1207,7 @@ local function CreateMainFrame(playerType)
           tiers.DAMAGER = t
         end
       end
+
       t = t + 1
       tiers.NONE = t
       return tiers
@@ -1183,7 +1229,7 @@ local function CreateMainFrame(playerType)
       return "NONE"
     end
 
-    local function PlayerSortingByRoleClassName(playerA, playerB, tiers) 
+    local function PlayerSortingByRoleClassName(playerA, playerB, tiers)
       local detailsA = playerA.PlayerDetails
       local detailsB = playerB.PlayerDetails
 
@@ -1237,7 +1283,7 @@ local function CreateMainFrame(playerType)
       return tostring(playerA) < tostring(playerB)
     end
 
-    local function PlayerSortingByArenaUnitID(playerA, playerB) 
+    local function PlayerSortingByArenaUnitID(playerA, playerB)
       if not (playerA and playerB) then
         return
       end
@@ -1251,7 +1297,7 @@ local function CreateMainFrame(playerType)
       end
     end
 
-    local function CRFSort_Group_(playerA, playerB) 
+    local function CRFSort_Group_(playerA, playerB)
       if not (playerA and playerB) then
         return
       end
@@ -1260,14 +1306,14 @@ local function CreateMainFrame(playerType)
       if not (detailsPlayerA.unitID and detailsPlayerB.unitID) then
         if detailsPlayerA.PlayerName < detailsPlayerB.PlayerName then
           return true
-        end 
+        end
       end
       if detailsPlayerA.unitID == "player" then
         return true
       elseif detailsPlayerB.unitID == "player" then
         return false
       else
-        return detailsPlayerA.unitID < detailsPlayerB.unitID 
+        return detailsPlayerA.unitID < detailsPlayerB.unitID
       end
     end
 
@@ -1299,6 +1345,7 @@ local function CreateMainFrame(playerType)
           end)
         end
       elseif BattleGroundEnemies.states.real.isInArena then
+
         local allHaveSlots = true
         for i = 1, #newPlayerOrder do
           if not newPlayerOrder[i].PlayerDetails.PlayerArenaUnitID then
@@ -1312,8 +1359,10 @@ local function CreateMainFrame(playerType)
       end
 
       local orderChanged = false
-      for i = 1, math_max(#newPlayerOrder, #self.CurrentPlayerOrder) do 
-        if newPlayerOrder[i] ~= self.CurrentPlayerOrder[i] then
+      for i = 1, math_max(#newPlayerOrder, #self.CurrentPlayerOrder) do
+        local playerButton = newPlayerOrder[i]
+        local needsInitialLayout = self.playerCountConfig and playerButton and not playerButton.position
+        if playerButton ~= self.CurrentPlayerOrder[i] or needsInitialLayout then
           orderChanged = true
           break
         end
@@ -1324,9 +1373,9 @@ local function CreateMainFrame(playerType)
         if inCombat then
           return BattleGroundEnemies:QueueForUpdateAfterCombat(self, "AfterPlayerSourceUpdate")
         end
+        self:ButtonPositioning(newPlayerOrder, forceRepositioning)
+        self:SetUpBindings(newPlayerOrder)
         self.CurrentPlayerOrder = newPlayerOrder
-        self:ButtonPositioning()
-        self:SetUpBindings()
       end
     end
   end
@@ -1363,6 +1412,7 @@ function BattleGroundEnemies.Allies:GetAllyButtonByUnitID(unitID)
   if not unitID then
     return nil
   end
+
   local isPlayer = UnitIsPlayer(unitID)
   if isPlayer == false then
     return nil
@@ -1445,8 +1495,9 @@ function BattleGroundEnemies.Allies:AddGroupMember(name, isLeader, isAssistant, 
   end
 
   if name and raceName and classToken then
+
     local specName = BattleGroundEnemies.scoreboardSpecByName[BattleGroundEnemies:CanonicalName(name)]
-    local groupRole = UnitGroupRolesAssigned(unitID) 
+    local groupRole = UnitGroupRolesAssigned(unitID)
 
     self:AddPlayerToSource(BattleGroundEnemies.consts.PlayerSources.GroupMembers, {
       name = name,
@@ -1458,7 +1509,8 @@ function BattleGroundEnemies.Allies:AddGroupMember(name, isLeader, isAssistant, 
         isGroupAssistant = isAssistant,
         GUID = GUID,
         unitID = unitID,
-        groupRole = groupRole, 
+        groupRole = groupRole,
+
         raidRole = raidRole,
       },
     })
@@ -1473,6 +1525,7 @@ function BattleGroundEnemies.Allies:AddGroupMember(name, isLeader, isAssistant, 
 end
 
 function BattleGroundEnemies.Allies:UpdateAllUnitIDs()
+
   wipe(self.tokenToButton)
   for allyName, allyButton in pairs(self.Players) do
     if allyButton then
@@ -1480,20 +1533,22 @@ function BattleGroundEnemies.Allies:UpdateAllUnitIDs()
       local targetUnitID
       if allyButton.PlayerDetails.PlayerName ~= BattleGroundEnemies.UserDetails.PlayerName then
         local unit = allyButton.PlayerDetails.unitID
+
         if unit then
           unitID = unit
           targetUnitID = unitID .. "target"
-
 
           if allyButton.unit ~= unitID then
 
             local targetButton = allyButton.Target
             if targetButton then
+
               targetButton:IsNoLongerTarging(targetButton)
               targetButton:IsNowTargeting(targetButton)
             end
 
-            if InCombatLockdown() then 
+            if InCombatLockdown() then
+
               BattleGroundEnemies:QueueForUpdateAfterCombat(
                 BattleGroundEnemies[allyButton.PlayerType],
                 "UpdateAllUnitIDs"
@@ -1506,31 +1561,36 @@ function BattleGroundEnemies.Allies:UpdateAllUnitIDs()
           end
 
           allyButton:UpdateUnitID(unitID, targetUnitID)
+
           if C_PvP.RequestCrowdControlSpell and unitID then
             C_PvP.RequestCrowdControlSpell(unitID)
           end
+
           local cached = BattleGroundEnemies._ccSpellCache and BattleGroundEnemies._ccSpellCache[unitID]
           if cached and allyButton.Trinket then
             allyButton.Trinket:DisplayTrinket(cached.spellId, cached.itemID)
           end
         elseif allyButton.SpecClassPriority then
+
           allyButton.SpecClassPriority:SetLiveCCUnit(nil)
         end
+
       else
         unitID = "player"
         targetUnitID = "target"
         BattleGroundEnemies.UserButton = allyButton
 
-
         if allyButton.unit ~= unitID then
 
           local targetButton = allyButton.Target
           if targetButton then
+
             targetButton:IsNoLongerTarging(targetButton)
             targetButton:IsNowTargeting(targetButton)
           end
 
-          if InCombatLockdown() then 
+          if InCombatLockdown() then
+
             BattleGroundEnemies:QueueForUpdateAfterCombat(
               BattleGroundEnemies[allyButton.PlayerType],
               "UpdateAllUnitIDs"
@@ -1569,7 +1629,7 @@ function BattleGroundEnemies.Enemies:CreateArenaEnemies()
     opponentCount = (GetNumArenaOpponents and GetNumArenaOpponents()) or 0
   end
   if opponentCount == 0 then
-    return 
+    return
   end
   self:SetRealPlayerCount(opponentCount)
   if not self:ShouldBeEnabled() then
@@ -1582,7 +1642,7 @@ function BattleGroundEnemies.Enemies:CreateArenaEnemies()
   for i = 1, opponentCount do
     local unitID = "arena" .. i
     local name = BattleGroundEnemies:GetCanonicalUnitName(unitID)
-    local displayName = UnitName(unitID) 
+    local displayName = UnitName(unitID)
     local _, classToken = UnitClass(unitID)
     local classTokenIsSecret = issecretvalue and issecretvalue(classToken)
     local classColor
@@ -1618,6 +1678,7 @@ function BattleGroundEnemies.Enemies:UNIT_NAME_UPDATE(unitID)
 end
 
 function BattleGroundEnemies.Enemies:NAME_PLATE_UNIT_ADDED(unitID)
+
   if not BattleGroundEnemies.IsEnemyUnit(unitID) then
     return
   end
@@ -1630,6 +1691,7 @@ function BattleGroundEnemies.Enemies:NAME_PLATE_UNIT_ADDED(unitID)
   if enemyButton then
     enemyButton:UpdateEnemyUnitID("Nameplate", unitID)
   else
+
     local enemies = self
     C_Timer.After(0.1, function()
       if UnitExists(unitID) and BattleGroundEnemies.IsEnemyUnit(unitID) then
@@ -1643,6 +1705,7 @@ function BattleGroundEnemies.Enemies:NAME_PLATE_UNIT_ADDED(unitID)
 end
 
 function BattleGroundEnemies.Enemies:NAME_PLATE_UNIT_REMOVED(unitID)
+
   if self.PlayerList then
     for i = 1, #self.PlayerList do
       local btn = self.PlayerList[i]
@@ -1661,8 +1724,7 @@ local function UpdateUnitIDForToken(self, tokenKey, unitID)
 
   local button = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
 
-
-  local previousButtonKey = tokenKey .. "Button" 
+  local previousButtonKey = tokenKey .. "Button"
 
   if self[previousButtonKey] and self[previousButtonKey] ~= button then
     self[previousButtonKey]:UpdateEnemyUnitID(tokenKey, nil)
@@ -1676,10 +1738,12 @@ local function UpdateUnitIDForToken(self, tokenKey, unitID)
 end
 
 function BattleGroundEnemies.Enemies:PLAYER_FOCUS_CHANGED()
+
   UpdateUnitIDForToken(self, "FocusTarget", "focustarget")
 end
 
 function BattleGroundEnemies.Enemies:UPDATE_MOUSEOVER_UNIT()
+
   UpdateUnitIDForToken(self, "Mouseover", "mouseover")
 end
 
@@ -1706,6 +1770,7 @@ function BattleGroundEnemies.Enemies:RemoveGroupTarget(button, sourceUnit)
   self.GroupTargetMap[button][sourceUnit] = nil
 
   local nextUnitID = next(self.GroupTargetMap[button]) and select(2, next(self.GroupTargetMap[button]))
+
   button:UpdateEnemyUnitID("GroupTarget", nextUnitID, true)
 end
 
@@ -1724,6 +1789,7 @@ function BattleGroundEnemies.Enemies:RemoveNameplateTarget(button, sourceUnit)
   self.NameplateTargetMap[button][sourceUnit] = nil
 
   local nextUnitID = next(self.NameplateTargetMap[button]) and select(2, next(self.NameplateTargetMap[button]))
+
   button:UpdateEnemyUnitID("NameplateTarget", nextUnitID, true)
 end
 
@@ -1742,6 +1808,7 @@ function BattleGroundEnemies.Enemies:RemoveArenaTarget(button, sourceUnit)
   self.ArenaTargetMap[button][sourceUnit] = nil
 
   local nextUnitID = next(self.ArenaTargetMap[button]) and select(2, next(self.ArenaTargetMap[button]))
+
   button:UpdateEnemyUnitID("ArenaTarget", nextUnitID, true)
 end
 
@@ -1760,10 +1827,12 @@ function BattleGroundEnemies.Enemies:RemoveGroupPetTarget(button, sourceUnit)
   self.GroupPetTargetMap[button][sourceUnit] = nil
 
   local nextUnitID = next(self.GroupPetTargetMap[button]) and select(2, next(self.GroupPetTargetMap[button]))
+
   button:UpdateEnemyUnitID("GroupPetTarget", nextUnitID, true)
 end
 
 function BattleGroundEnemies.Enemies:UNIT_TARGET(unitID)
+
   if unitID == "target" then
     UpdateUnitIDForToken(self, "TargetTarget", "targettarget")
     return

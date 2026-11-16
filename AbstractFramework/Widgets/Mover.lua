@@ -21,7 +21,6 @@ local function CreateLine(key, color, alpha, x, y, w, h, subLevel)
     AF.SetPoint(lines[key], "CENTER", x, y)
 end
 
-
 local function UpdateLines()
 
     local width, height = alignmentGrid:GetSize()
@@ -194,7 +193,6 @@ function AF.CalcPoint(owner)
 
         local width = AF.UIParent:GetRight()
         width = width / scale
-
 
         if y >= centerY then
             point = "TOP"
@@ -514,7 +512,7 @@ local function GetMinMaxOffsets(owner)
     elseif strfind(point, "^TOP") then
         minY = -(height - owner:GetHeight())
         maxY = 0
-    else 
+    else
         minY = -((height - owner:GetHeight()) / 2)
         maxY = (height - owner:GetHeight()) / 2
     end
@@ -525,7 +523,7 @@ local function GetMinMaxOffsets(owner)
     elseif strfind(point, "RIGHT$") then
         minX = -(width - owner:GetWidth())
         maxX = 0
-    else 
+    else
         minX = -((width - owner:GetWidth()) / 2)
         maxX = (width - owner:GetWidth()) / 2
     end
@@ -591,7 +589,7 @@ function AF.CreateMover(owner, group, text, save)
 
     mover:SetScript("OnMouseUp", function(self, button)
         if button == "RightButton" then
-            if IsShiftKeyDown() then 
+            if IsShiftKeyDown() then
                 if positionEditorFrame and positionEditorFrame.owner == owner and positionEditorFrame:IsShown() then
                     positionEditorFrame.owner = nil
                     positionEditorFrame:Hide()

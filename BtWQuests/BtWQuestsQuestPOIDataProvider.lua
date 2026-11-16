@@ -84,7 +84,7 @@ function BtWQuestsQuestPOIDataProviderMixin:RefreshAllData(fromOnShow)
                                             points[#points+1] = point[1] - x
                                             points[#points+1] = point[2] - y
                                         end
-                                    
+
                                         local pin = self:GetMap():AcquirePin("BtWQuestsQuestPOITemplate", questID, index, "area", points);
                                         pin:SetPosition(x, y);
                                         pin:Show();
@@ -291,7 +291,7 @@ function BtWQuestsQuestPOIMixin:OnMouseEnter()
 end
 function BtWQuestsQuestPOIMixin:OnMouseLeave()
     self:SetScript("OnUpdate", nil)
-    
+
     local tooltip = WorldMapTooltip or GameTooltip
 	tooltip:Hide();
 end

@@ -1,5 +1,5 @@
-local _, ns = ...
 
+local _, ns = ...
 
 ns.professions = {
     ALCHEMY = {
@@ -87,9 +87,7 @@ ns.professions = {
     }
 }
 
-
 ns.professionsBySkillID = {}
-
 
 local function GetName(self)
     return C_TradeSkillUI.GetTradeSkillDisplayName(self.skillID)
@@ -103,7 +101,6 @@ for name, profession in pairs(ns.professions) do
 
     ns.professionsBySkillID[profession.skillID] = profession
 end
-
 
 local function getProfessionBySkillID(skillID)
     return ns.professionsBySkillID[skillID]

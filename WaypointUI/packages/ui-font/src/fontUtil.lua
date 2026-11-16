@@ -2,7 +2,6 @@ local addonName = select(1, ...)
 local env = select(2, ...)
 local UIFont_FontUtil = env.modules:New("packages\\ui-font\\font-util")
 
-
 local FontObjectMixin = {}
 
 function FontObjectMixin:SetFontFile(path)
@@ -19,7 +18,6 @@ function FontObjectMixin:SetFontFlags(flags)
     local path, height, _ = self:GetFont()
     self:SetFont(path, height, flags)
 end
-
 
 local undefinedFontId = 0
 function UIFont_FontUtil:CreateFontObject(name)

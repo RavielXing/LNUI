@@ -688,7 +688,6 @@ local function CreateComboBox(self, text, horizontal, disableInCombat, textColor
 	frame.text = frame:CreateFontString(name.."Label", "ARTWORK", "GameFontNormalLeft")
 	frame.text:SetText(text)
 
-
 	if type(horizontal) == "number" and horizontal > 10 then
 		frame.text:SetWidth(horizontal)
 	end

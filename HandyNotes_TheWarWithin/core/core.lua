@@ -14,7 +14,6 @@ ns.maps = {}
 
 _G[ADDON_NAME] = Addon
 
-
 local DropdownMenu = LibDD:Create_UIDropDownMenu(ADDON_NAME .. 'DropdownMenu')
 DropdownMenu.displayMode = 'MENU'
 local function InitializeDropdownMenu(level, mapID, coord)
@@ -106,7 +105,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
     end
 end
 
-
 function Addon:OnEnter(mapID, coord)
     local map = ns.maps[mapID]
     local node = map.nodes[coord]
@@ -192,7 +190,6 @@ function Addon:OnInitialize()
     ns.world_map_button = LibStub('Krowi_WorldMapButtons-1.4'):Add(template,
         'DROPDOWNTOGGLEBUTTON')
 end
-
 
 function Addon:RegisterWithHandyNotes()
     do

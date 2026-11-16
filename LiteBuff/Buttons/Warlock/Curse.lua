@@ -19,9 +19,9 @@ local function RegisterCurseByList()
 	wipe(curseNames)
 	wipe(spellList)
 	local curseList = {
-		334275, 
-		702, 
-		1714, 
+		334275,
+		702,
+		1714,
 	}
 	for _, spellId in next, curseList do
 		if (IsSpellKnown(spellId)) then
@@ -36,7 +36,6 @@ RegisterCurseByList()
 local button = addon:CreateActionButton("WARLOCKCurses", "诅咒", nil, 60, "DUAL")
 button:SetFlyProtect()
 button:SetScrollable(spellList, "spell1")
-
 
 function button:OnSpellUpdate()
 	RegisterCurseByList()

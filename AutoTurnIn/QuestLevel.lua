@@ -1,14 +1,14 @@
--- =============================================================================
+
 -- 【目标追踪器（ObjectiveTrackerFrame）taint 约定，勿破坏】
 -- 12.1.x 里暴雪追踪器每次排版都会走 ShouldShowMawBuffs()，它内部直接调用
 -- C_UnitAuras.GetAuraDataByIndex("player", 1, "MAW")。追踪器的执行一旦被插件污染，
 -- 就会反复抛 "Auras cannot be accessed when secret while tainted by '...'"，
 -- LayoutContents 中断，任务进度卡住（WoWUIBugs #882）。
---
+
 -- 因此本文件对追踪器只做「读」：读 module.usedBlocks / block.HeaderText 的位置，
 -- 绝不写入追踪器或它的模块，不把任何框体挂进它的框体树，也不 hook 它的任何函数。
 -- 等级标签全部画在我们自己的 trackerOverlay 上（父框体是 UIParent）。
--- =============================================================================
+
 AutoTurnIn.QuestLevelFormat = "[%d] %s"
 AutoTurnIn.WatchFrameLevelFormat = "[%d%s%s]"
 AutoTurnIn.QuestTypesIndex = {
@@ -80,6 +80,11 @@ local function HookTitleText(fontString, getQuestID)
 	hookedText[fontString] = true
 	local updating, previousQuestID, previousText, previousResult
 	hooksecurefunc(fontString, "SetText", function(_, text)
+		-- 秘文光环阶段（副本/场景战役）里不要回写暴雪的任务日志标题：
+		-- 这时的 SetText/等级数据都可能被 secret 挡住，硬写只会制造新的污染。
+		if AutoTurnIn:ShouldHoldTrackerWork() then
+			return
+		end
 		if updating or IsSecret(text) or type(text) ~= "string" or text == "" then
 			return
 		end
@@ -197,6 +202,14 @@ function AutoTurnIn:UpdateQuestLevelOverlay()
 
 	local overlayScale = trackerOverlay:GetEffectiveScale()
 	if not IsReadableNumber(overlayScale) or overlayScale <= 0 then
+		return
+	end
+
+	-- 秘文光环阶段（副本/场景战役/地下堡）里暴雪追踪器的排版本来就脆弱，
+	-- 这时候连它的数据都不要去碰：读取过程中任何一个 secret 值都可能把
+	-- 这条链弄脏，进而让 ShouldShowMawBuffs() 报错（WoWUIBugs #882）。
+	-- 等级标签是静态信息，等脱离该状态后下一帧自然就补上了。
+	if AutoTurnIn:ShouldHoldTrackerWork() then
 		return
 	end
 

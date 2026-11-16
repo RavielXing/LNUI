@@ -7,7 +7,6 @@ local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local ipairs = ipairs
 local tonumber = tonumber
 
-
 local EDGE_TYPE = {
     Travel     = 1000,
     Flightpath = 1001,
@@ -25,7 +24,6 @@ local NON_DIRECT_EDGE_TYPES = {
     [EDGE_TYPE.Zeppelin]   = true,
     [EDGE_TYPE.Spell]      = true
 }
-
 
 local function CreateStepMetadata(navigationMethod, itemID)
     return {
@@ -92,7 +90,6 @@ local function BuildPathStep(stepData, edge)
         completionNormalizedY = completionPos and completionPos.y or nil
     }
 end
-
 
 function Navigation_FarstriderLib.IsAvailable()
     return IsAddOnLoaded("FarstriderLib") and FarstriderLib_API and type(FarstriderLib_API.FindTrailTo) == "function"

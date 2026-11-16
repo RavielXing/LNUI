@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -9,10 +10,8 @@ local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local POI = ns.poi.POI
 
-
 local map = Map({id = 2585, settings = true, secret = true})
 local zulaman = ns.maps[2437]
-
 
 map.nodes[55803880] = RitualCollectible({
     icon = 7263309,
@@ -46,7 +45,6 @@ map.nodes[45806480] = RitualCollectible({
     pois = {POI({49507830, label = L['updraft']})}
 })
 
-
 map.nodes[55804960] = RitualCollectible({
     icon = 7523130,
     label = '{spell:1286634}',
@@ -55,7 +53,6 @@ map.nodes[55804960] = RitualCollectible({
         Pet({item = 269836, id = 5019})
     }
 })
-
 
 map.nodes[40906760] = RitualCollectible({
     icon = 7390433,
@@ -71,7 +68,6 @@ map.nodes[40906760] = RitualCollectible({
         })
     }
 })
-
 
 zulaman.nodes[29567930] = Node({
     label = L['ritual_site_broken_throne'],

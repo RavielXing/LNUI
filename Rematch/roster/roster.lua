@@ -2,16 +2,15 @@ local _,rematch = ...
 local settings = rematch.settings
 rematch.roster = {}
 
-
 local allPets = {}
 local allSpecies = {}
 local speciesPetIDs = {}
 local journalBackup = { search="", collected=nil, notCollected=nil, types={}, sources={} }
 
-local isUpdatingRoster 
-local uniqueOwnedCount = 0 
+local isUpdatingRoster
+local uniqueOwnedCount = 0
 
-local waitingForFirstUpdate = true 
+local waitingForFirstUpdate = true
 
 rematch.events:Register(rematch.roster,"PLAYER_LOGIN",function(self)
     rematch.events:Register(rematch.roster,"NEW_PET_ADDED",rematch.roster.NEW_PET_ADDED)
@@ -23,35 +22,35 @@ rematch.events:Register(rematch.roster,"PLAYER_LOGIN",function(self)
 end)
 
 function rematch.roster:UPDATE_SUMMONPETS_ACTION(...)
-    rematch.events:Unregister(rematch.roster,"UPDATE_SUMMONPETS_ACTION") 
-    rematch.events:Register(rematch.roster,"PET_JOURNAL_LIST_UPDATE",rematch.roster.PET_JOURNAL_LIST_UPDATE) 
-    C_PetJournal.ClearSearchFilter() 
+    rematch.events:Unregister(rematch.roster,"UPDATE_SUMMONPETS_ACTION")
+    rematch.events:Register(rematch.roster,"PET_JOURNAL_LIST_UPDATE",rematch.roster.PET_JOURNAL_LIST_UPDATE)
+    C_PetJournal.ClearSearchFilter()
 end
 
 function rematch.roster:NEW_PET_ADDED(...)
     if settings.StickyNewPets then
         rematch.sort:AddStickiedPetID(...)
     end
-    rematch.timer:Start(0,rematch.roster.Update) 
+    rematch.timer:Start(0,rematch.roster.Update)
 end
 
 function rematch.roster:PET_JOURNAL_PET_DELETED(...)
-    rematch.timer:Start(0,rematch.roster.Update) 
+    rematch.timer:Start(0,rematch.roster.Update)
 end
 
 function rematch.roster:PET_JOURNAL_LIST_UPDATE(...)
-    rematch.events:Unregister(rematch.roster,"PET_JOURNAL_LIST_UPDATE") 
-    rematch.timer:Start(0,rematch.roster.Update) 
+    rematch.events:Unregister(rematch.roster,"PET_JOURNAL_LIST_UPDATE")
+    rematch.timer:Start(0,rematch.roster.Update)
 end
 
 function rematch.roster:Update()
     if isUpdatingRoster or not rematch.main:IsPlayerInWorld() then
-        return 
+        return
     end
     rematch.roster:StartUpdatingRoster()
     local isAnyFilterUsed = rematch.roster:IsAnyFilterUsed()
 
-    if isAnyFilterUsed then 
+    if isAnyFilterUsed then
         rematch.roster:ExpandJournal()
     end
     uniqueOwnedCount = 0
@@ -83,7 +82,7 @@ function rematch.roster:Update()
         rematch.roster:RestoreJournal()
     end
 
-    rematch.filters:ForceUpdate() 
+    rematch.filters:ForceUpdate()
     rematch.timer:Start(0,rematch.roster.FinishUpdatingRoster)
 end
 
@@ -99,7 +98,6 @@ function rematch.roster:FinishUpdatingRoster()
     end
     rematch.events:Fire("REMATCH_PETS_CHANGED")
 end
-
 
 function rematch.roster:GetNumPets()
     return #allPets
@@ -120,7 +118,6 @@ end
 function rematch.roster:GetSpeciesPetIDs(speciesID)
     return speciesID and speciesPetIDs[speciesID]
 end
-
 
 hooksecurefunc(C_PetJournal,"SetSearchFilter",function(search)
 	if not isUpdatingRoster then
@@ -163,27 +160,26 @@ end
 
 function rematch.roster:IsAnyFilterUsed()
     if journalBackup.search~="" then
-        return true 
+        return true
     end
     if not C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED) then
-        return true 
+        return true
     end
     if not C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_NOT_COLLECTED) then
-        return true 
+        return true
     end
     for i=1,C_PetJournal.GetNumPetTypes() do
         if not C_PetJournal.IsPetTypeChecked(i) then
-            return true 
+            return true
         end
     end
     for i=1,C_PetJournal.GetNumPetSources() do
         if not C_PetJournal.IsPetSourceChecked(i) then
-            return true 
+            return true
         end
     end
     return false
 end
-
 
 function rematch.roster:AllPets()
     local i = 0

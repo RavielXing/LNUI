@@ -15,10 +15,6 @@ DEFAULT_CONFIG = {
             VoiceSoft = nil,
         },
         globalPanelPos    = false,
-        -- 新界面（2.0）开关，true=新界面，默认开；设置里显示成反过来的“使用旧版集合石UI”。/reload生效。
-        -- 存档库只存跟默认不一样的值：默认开着时存档里只会出现false（选了旧版），没这个键=新界面。
-        -- MainPanel.lua建窗时直接读存档（WantsNativeUI），没这个键要按这里的默认算，别只认==true。
-        enableNativeUI    = true,
         showclassico      = true,
         showspecico       = true,
         showSmRoleIco     = true,
@@ -200,7 +196,7 @@ local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local DisableAddOn = C_AddOns.DisableAddOn
 
 
-Addon = LibStub('AceAddon-3.0'):NewAddon('MeetingStone', 'AceEvent-3.0', 'LibModule-1.0', 'LibClass-2.0', 'AceHook-3.0')
+Addon = LibStub('AceAddon-3.0'):NewAddon('MeetingStone', 'AceEvent-3.0', 'FoehnModule-1.0', 'FoehnClass-1.0', 'AceHook-3.0')
 
 UI = LibStub('FoehnUI-1.0')
 

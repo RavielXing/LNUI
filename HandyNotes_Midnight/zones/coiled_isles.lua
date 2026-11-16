@@ -1,9 +1,11 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
 
 local StudentOfHissstory = ns.node.StudentOfHissstory
+
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local CoiledIsleSafari = ns.node.CoiledIsleSafari
@@ -27,7 +29,6 @@ local Spacer = ns.reward.Spacer
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 2512, settings = true})
 local vault_map =
     Map({id = 2509, settings = true, parent = 2512, secret = true})
@@ -38,7 +39,6 @@ local vault_map2 = Map({
     secret = true
 })
 local lost_priest = Map({id = 2642, settings = true, parent = 2512})
-
 
 map.nodes[53777204] = Rare({
     id = 264854,
@@ -200,7 +200,6 @@ map.nodes[52053229] = Rare({
     }
 })
 
-
 local CurseSurge = Class('CurseSurge', RareElite, {})
 
 function CurseSurge.getters:note()
@@ -277,8 +276,6 @@ map.nodes[46906220] = CurseSurge({
         Mount({item = 276549, id = 3051})
     }
 })
-
-
 
 map.nodes[71886666] = Treasure({
     quest = 94569,
@@ -499,7 +496,6 @@ map.nodes[43902654] = Treasure({
     }
 })
 
-
 map.nodes[37416053] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115491})}
 })
@@ -543,7 +539,6 @@ map.nodes[42883059] = SkyridingGlyph({
 map.nodes[43824419] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115776})}
 })
-
 
 map.nodes[42436502] = StudentOfHissstory({
     quest = 96946,
@@ -625,8 +620,6 @@ map.nodes[32566366] = StudentOfHissstory({
     }
 })
 
-
-
 map.nodes[57404870] = MysteriousMixing({
     id = 254599,
     quest = 97016,
@@ -654,7 +647,6 @@ map.nodes[57404870] = MysteriousMixing({
         })
     }
 })
-
 
 vault_map.nodes[49505659] = HonoredDead({
     quest = 98029,
@@ -716,7 +708,6 @@ vault_map.nodes[56492288] = HonoredDead({
     rewards = {Achievement({id = 63610, criteria = 116418})}
 })
 
-
 map.nodes[71836484] = CoiledIsleSafari.PoisonedParasite({
     pois = {POI({71836484, 67924206, 43263985, 65404980})}
 })
@@ -744,7 +735,6 @@ map.nodes[72375502] = CoiledIsleSafari.SteadyCroakfrog({
 map.nodes[66306260] = CoiledIsleSafari.AutumnSnapling({
     pois = {POI({66306260, 50297265})}
 })
-
 
 vault_map.nodes[47301120] = Node({
     label = C_Map.GetMapInfo(vault_map2.id).name,

@@ -12,7 +12,7 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     hideOnEscape = 1,
     showAlert = 1,
     preferredIndex = 3,
-    }; 
+    };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_Raid.lua"] then
@@ -46,18 +46,14 @@ local GetNetStats       = _G.GetNetStats;
 local canaccessvalue    = _G.canaccessvalue or function(_) return true; end
 local _;
 
-
-
-function D:Show_Cure_Order() 
+function D:Show_Cure_Order()
     self:Println("printing cure order:");
     for index, unit in ipairs(self.Status.Unit_Array) do
         self:Println( unit, " - ", self:MakePlayerName((self:UnitName(unit))) , " Index: ", index);
     end
-end 
+end
 
-
-
-function D:ShowHideLiveList(hide) 
+function D:ShowHideLiveList(hide)
 
     if not D.DcrFullyInitialized then
         return;
@@ -76,9 +72,9 @@ function D:ShowHideLiveList(hide)
         D:ScheduleRepeatedCall("Dcr_LLupdate", D.LiveList.Update_Display, D.profile.ScanTime, D.LiveList);
     end
 
-end 
+end
 
-function D:HideBar(hide) 
+function D:HideBar(hide)
 
     if not D.DcrFullyInitialized then
         return;
@@ -106,9 +102,9 @@ function D:HideBar(hide)
     end
 
     LibStub("AceConfigRegistry-3.0"):NotifyChange(D.name);
-end 
+end
 
-function D:ShowHidePriorityListUI() 
+function D:ShowHidePriorityListUI()
 
     if not D.DcrFullyInitialized then
         return;
@@ -119,9 +115,9 @@ function D:ShowHidePriorityListUI()
     else
         DecursivePriorityListFrame:Show();
     end
-end 
+end
 
-function D:ShowHideSkipListUI() 
+function D:ShowHideSkipListUI()
 
     if not D.DcrFullyInitialized then
         return;
@@ -132,9 +128,9 @@ function D:ShowHideSkipListUI()
     else
         DecursiveSkipListFrame:Show();
     end
-end 
+end
 
-function D:ShowHideButtons(UseCurrentValue) 
+function D:ShowHideButtons(UseCurrentValue)
 
     if not D.DcrFullyInitialized then
         return;
@@ -143,7 +139,6 @@ function D:ShowHideButtons(UseCurrentValue)
     if not D.profile then
         return;
     end
-
 
     local DcrFrame = "DecursiveMainBar";
     local buttons = {
@@ -171,11 +166,9 @@ function D:ShowHideButtons(UseCurrentValue)
 
     end
 
-end 
+end
 
-
-
-function D:ResetWindow() 
+function D:ResetWindow()
 
     DecursiveMainBar:ClearAllPoints();
     DecursiveMainBar:SetPoint("CENTER", UIParent);
@@ -200,10 +193,9 @@ function D:ResetWindow()
     DecursiveAnchor:ClearAllPoints();
     DecursiveAnchor:SetPoint("TOP", UIErrorsFrame, "BOTTOM", 0, 0);
 
-end 
+end
 
-
-function D:PlaySound (UnitID, Caller) 
+function D:PlaySound (UnitID, Caller)
     if self.profile.PlaySound and not self.Status.SoundPlayed then
         local Debuffs, IsCharmed = self:UnitCurableDebuffs(UnitID, true);
         if Debuffs[1] or IsCharmed then
@@ -218,18 +210,15 @@ function D:PlaySound (UnitID, Caller)
 
         end
     end
-end 
+end
 
-
-
-
-function D:PlaceLL () 
+function D:PlaceLL ()
     local UIScale       = UIParent:GetEffectiveScale()
     local FrameScale    = DecursiveMainBar:GetEffectiveScale();
     local x, y = D.profile.MainBarX, D.profile.MainBarY;
 
     if x and y and (x + 10 > UIParent:GetWidth() * UIScale or x < 0 or (-1 * y + 10) > UIParent:GetHeight() * UIScale or y > 0) then
-        x = false; 
+        x = false;
         T._FatalError("Decursive's bar position reset to default");
     end
 
@@ -245,13 +234,12 @@ function D:PlaceLL ()
     DecursiveMainBar:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x/FrameScale , y/FrameScale);
     DcrLiveList:ClearAllPoints();
     DcrLiveList:SetPoint("TOPLEFT", DecursiveMainBar, "BOTTOMLEFT");
-end 
+end
 
-function D:SaveLLPos () 
+function D:SaveLLPos ()
     if self.profile and DecursiveMainBar:IsVisible() then
         self.profile.MainBarX = DecursiveMainBar:GetEffectiveScale() * DecursiveMainBar:GetLeft();
         self.profile.MainBarY = DecursiveMainBar:GetEffectiveScale() * DecursiveMainBar:GetTop() - UIParent:GetHeight() * UIParent:GetEffectiveScale();
-
 
         if self.profile.MainBarX < 0 then
             self.profile.MainBarX = 0;
@@ -264,26 +252,23 @@ function D:SaveLLPos ()
         D:Debug("LL pos Saved:", self.profile.MainBarX, self.profile.MainBarY);
 
     end
-end 
+end
 
-function D:SetLLScale (NewScale) 
+function D:SetLLScale (NewScale)
 
     D:SaveLLPos ();
     DecursiveMainBar:SetScale(NewScale);
     DcrLiveList:SetScale(NewScale);
     D:PlaceLL ();
 
-end 
-
-
-
+end
 
 do
    local iterator = 1;
    local DebuffHistHashTable = {};
 
    function D:Debuff_History_Add(DebuffName, DebuffType, spellID)
-       if not (canaccessvalue(DebuffName) and canaccessvalue(DebuffType) and canaccessvalue(spellID)) then  
+       if not (canaccessvalue(DebuffName) and canaccessvalue(DebuffType) and canaccessvalue(spellID)) then
           return
        end
 
@@ -338,7 +323,6 @@ do
 
 end
 
-
 do
 
     local D                 = D;
@@ -371,7 +355,7 @@ do
         DC.RESTRICTED_AURAS and auraData.auraInstanceID or nil;
     end
 
-    D.UnitDebuff = UnitDebuff 
+    D.UnitDebuff = UnitDebuff
 
     local UnitIsCharmed     = _G.UnitIsCharmed;
     local UnitCanAttack     = _G.UnitCanAttack;
@@ -386,8 +370,8 @@ do
     };
 
     local Name, Texture, Applications, TypeName, Duration, ExpirationTime, _, SpellID, secretMode, auraInstanceID;
-    local function GetUnitDebuff  (Unit, i) 
-        if D.LiveList.TestItemDisplayed and UnitExists(Unit) then 
+    local function GetUnitDebuff  (Unit, i)
+        if D.LiveList.TestItemDisplayed and UnitExists(Unit) then
             if i == 1 then
                 Name, Texture, Applications, TypeName, Duration, ExpirationTime, SpellID = "Test item", "Interface\\AddOns\\Decursive\\iconON.tga", 2, DC.TypeNames[D.Status.ReversedCureOrder[1]], 70, (D.LiveList.TestItemDisplayed + 70), 0;
                 return true;
@@ -409,14 +393,13 @@ do
         else
             return false;
         end
-    end 
+    end
 
     local DebuffUnitCache = {};
 
     local Type, i, StoredDebuffIndex, CharmFound, IsCharmed;
 
-    local DcrC = T._C; 
-
+    local DcrC = T._C;
 
     local function checkSpellIDForBleed()
         if not SpellID or D.Status.t_CheckBleedDebuffsActiveIDs[SpellID] ~= nil
@@ -446,8 +429,7 @@ do
         return not UnTrustedUnitIDs[Unit] and UnitCanAttack("player", Unit)
     end
 
-
-    function D:GetUnitDebuffAll (Unit) 
+    function D:GetUnitDebuffAll (Unit)
 
         if not DebuffUnitCache[Unit] then
             DebuffUnitCache[Unit] = {};
@@ -455,10 +437,9 @@ do
 
         local ThisUnitDebuffs = DebuffUnitCache[Unit];
 
-        i = 1;                  
-        StoredDebuffIndex = 1;  
-        CharmFound = false;     
-
+        i = 1;
+        StoredDebuffIndex = 1;
+        CharmFound = false;
 
         if D:IsUnitCharmed(Unit) then
             IsCharmed = true;
@@ -485,17 +466,16 @@ do
 
             local isSpellIDScret = not canaccessvalue(SpellID)
 
-
             local s_color = auraInstanceID and (not D:AurasRestricted()) and C_UnitAuras.GetAuraDispelTypeColor(Unit, auraInstanceID, D.Status.dsCurve)
 
             if not secretMode then
                 if TypeName and TypeName ~= "" then
                     Type = DC.NameToTypes[TypeName];
-                elseif not isSpellIDScret and DC.IS_OMNI_DEBUFF[SpellID] then 
+                elseif not isSpellIDScret and DC.IS_OMNI_DEBUFF[SpellID] then
                     TypeName = DC.TypeNames[self.Status.ReversedCureOrder[1]];
                     Type = DC.NameToTypes[TypeName]
                 elseif not isSpellIDScret and self.Status.CuringSpells[DC.BLEED] then
-                    checkSpellIDForBleed(); 
+                    checkSpellIDForBleed();
                     if D.Status.t_CheckBleedDebuffsActiveIDs[SpellID] then
                         Type = DC.NameToTypes["Bleed"]
                         TypeName = DC.TypeNames[DC.BLEED];
@@ -505,7 +485,7 @@ do
                 else
                     Type = false;
                 end
-            elseif s_color then 
+            elseif s_color then
                 TypeName = DC.TypeNames[self.Status.ReversedCureOrder[1]];
                 Type = DC.NameToTypes[TypeName]
             else
@@ -516,8 +496,8 @@ do
                 if (Type == DC.MAGIC and self.Status.CuringSpells[DC.ENEMYMAGIC]) then
                     Type = DC.ENEMYMAGIC;
 
-                else 
-                    Type = DC.CHARMED; 
+                else
+                    Type = DC.CHARMED;
                     TypeName = DC.TypeNames[DC.CHARMED];
                 end
                 CharmFound = true;
@@ -561,17 +541,14 @@ do
             StoredDebuffIndex = StoredDebuffIndex + 1;
         end
 
-
         return ThisUnitDebuffs, IsCharmed;
-    end 
+    end
 end
-
 
 do
     local ManagedDebuffUnitCache = D.ManagedDebuffUnitCache;
 
-
-    local continue_; 
+    local continue_;
     local D = D;
     local _;
     local CureOrder;
@@ -596,22 +573,21 @@ do
 
     local function UnitFilteringTest(unit, filterValue)
 
-
         if not filterValue then
             return nil;
         end
 
-        if filterValue==1 and unit ~= 'player' then 
+        if filterValue==1 and unit ~= 'player' then
             return true;
-        elseif filterValue==2 and NotRaidOrParty[unit] then 
+        elseif filterValue==2 and NotRaidOrParty[unit] then
             return true;
         end
 
     end
 
-    D.UnitFilteringTest = UnitFilteringTest; 
+    D.UnitFilteringTest = UnitFilteringTest;
 
-    function D:UnitCurableDebuffs (Unit, JustOne) 
+    function D:UnitCurableDebuffs (Unit, JustOne)
 
         if not Unit then
             D:AddDebugText("No unit supplied to UnitCurableDebuffs()");
@@ -624,15 +600,15 @@ do
             ManagedDebuffUnitCache[Unit] = {};
         end
 
-        local ManagedDebuffs = ManagedDebuffUnitCache[Unit]; 
+        local ManagedDebuffs = ManagedDebuffUnitCache[Unit];
 
         if ManagedDebuffs[1] then
             t_wipe(ManagedDebuffs);
         end
 
-        local AllUnitDebuffs, IsCharmed = self:GetUnitDebuffAll(Unit); 
+        local AllUnitDebuffs, IsCharmed = self:GetUnitDebuffAll(Unit);
 
-        local Spells    = self.Status.CuringSpells; 
+        local Spells    = self.Status.CuringSpells;
 
         for _, Debuff in ipairs(AllUnitDebuffs) do
 
@@ -645,25 +621,22 @@ do
 
             local nameAccessible = canaccessvalue(Debuff.Name)
 
-
             if UnitFilteringTest(Unit, self.Status.UnitFilteringTypes[Debuff.Type]) then
-                continue_ = false; 
+                continue_ = false;
             end
 
             if nameAccessible and self.profile.DebuffsToIgnore[Debuff.Name] then
-                break; 
+                break;
             end
 
             if nameAccessible and self.profile.BuffDebuff[Debuff.Name] then
-                continue_ = false; 
+                continue_ = false;
             end
 
             if self.Status.Combat or nameAccessible and self.profile.DebuffAlwaysSkipList[Debuff.Name] then
                 local _, EnUClass = UnitClass(Unit);
                 if canaccessvalue(EnUClass) and self.profile.skipByClass[EnUClass] then
                     if  nameAccessible and self.profile.skipByClass[EnUClass][Debuff.Name] then
-
-
 
                         if not self.profile.DebuffAlwaysSkipList[Debuff.Name] then
                             self:AddDelayedFunctionCall("ReScan"..Unit, D.MicroUnitF.UpdateMUFUnit, D.MicroUnitF, Unit);
@@ -675,15 +648,11 @@ do
                 end
             end
 
-
-
             if continue_ then
-
 
                 if Spells[Debuff.Type] and CureOrder[Debuff.Type] then
 
                     if Spells[Debuff.Type] then
-
 
                         ManagedDebuffs[#ManagedDebuffs + 1] = Debuff;
 
@@ -693,7 +662,7 @@ do
                     end
                 end
             end
-        end 
+        end
 
         if ManagedDebuffs[1] then
 
@@ -711,12 +680,12 @@ do
                 D.UnitDebuffed[Unit] = false;
                 D.ForLLDebuffedUnitsNum = D.ForLLDebuffedUnitsNum - 1;
             end
-            return DC.EMPTY_TABLE, false; 
+            return DC.EMPTY_TABLE, false;
         end
 
         return ManagedDebuffs, IsCharmed;
 
-    end 
+    end
 
     local GetTime               = _G.GetTime;
     local Debuffs               = DC.EMPTY_TABLE; local IsCharmed = false; local Unit; local MUF; local IsDebuffed = false; local IsMUFDebuffed = false; local CheckStealth = false;
@@ -731,7 +700,6 @@ do
         local UnitArray = self.Status.Unit_Array; local i = 1;
         local CheckStealth = self.profile.Show_Stealthed_Status;
 
-
         while UnitArray[i] do
             Unit = UnitArray[i];
             MUF = self.MicroUnitF.UnitToMUF[Unit];
@@ -740,10 +708,10 @@ do
                 IsMUFDebuffed = MUF.Debuffs[1] and true or band(MUF.UnitStatus, DC.CHARMED_STATUS) == DC.CHARMED_STATUS;
                 local MUFDebuffName = MUF.Debuffs[1] and MUF.Debuffs[1].Name
 
-                Debuffs, IsCharmed = self:UnitCurableDebuffs(Unit, true); 
+                Debuffs, IsCharmed = self:UnitCurableDebuffs(Unit, true);
 
                 if CheckStealth then
-                    self.Stealthed_Units[Unit] = self:CheckUnitStealth(Unit); 
+                    self.Stealthed_Units[Unit] = self:CheckUnitStealth(Unit);
                 end
 
                 IsDebuffed = (Debuffs[1] and true) or IsCharmed;
@@ -774,10 +742,9 @@ do
 
             i = i + 1;
         end
-        self.Status.delayedDebuffReportDisabled = false; 
+        self.Status.delayedDebuffReportDisabled = false;
 
     end
-
 
     function D:tests()
 
@@ -802,9 +769,8 @@ do
 
 end
 
-
 do
-    local G_UnitBuff = _G.UnitBuff; 
+    local G_UnitBuff = _G.UnitBuff;
     local GetAuraDataBySpellName = C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName or nil;
     local buffName;
     local GetCVarBool = _G.GetCVarBool
@@ -832,7 +798,7 @@ do
         return false
     end
 
-    function D:CheckUnitForBuffs(unit, BuffNamesToCheck) 
+    function D:CheckUnitForBuffs(unit, BuffNamesToCheck)
 
         if DC.RESTRICTED_AURAS then
             D:Debug("12.1: CheckUnitForBuffs was called!", debugstack(2))
@@ -852,19 +818,16 @@ do
         end
 
         return false;
-    end 
+    end
 end
 
-
 function D:CheckUnitStealth(unit)
-    if not DC.RESTRICTED_AURAS then 
+    if not DC.RESTRICTED_AURAS then
         return self:CheckUnitForBuffs(unit, DC.IS_STEALTH_BUFF)
     else
         return false
     end
 end
-
-
 
 T._LoadedFiles["Decursive.lua"] = "2.9.0-RC4";
 

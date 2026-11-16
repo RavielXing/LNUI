@@ -16,7 +16,6 @@ if not GetContainerItemInfo then
     UseContainerItem = UseContainerItem or C_Container.UseContainerItem
 end
 
-
 local InCombatLockdown = InCombatLockdown
 local GetContainerItemLink = C_Container.GetContainerItemLink
 local GetInventoryItemLink = GetInventoryItemLink
@@ -52,34 +51,34 @@ if not EquipmentManager_UnpackLocation then
         if not location or location <= 0 then
             return nil, nil, nil, nil, nil, nil, nil, nil
         end
-        
+
         local bitlib = bit32 or bit
         if not bitlib then
             return nil, nil, nil, nil, nil, nil, nil, nil
         end
-        
+
         local ITEM_INVENTORY_LOCATION_PLAYER = 0x1
         local ITEM_INVENTORY_LOCATION_BANK = 0x2
         local ITEM_INVENTORY_LOCATION_BAGS = 0x4
         local ITEM_INVENTORY_LOCATION_VOIDSTORAGE = 0x8
-        
+
         local player = bitlib.band(location, ITEM_INVENTORY_LOCATION_PLAYER) ~= 0
         local bank = bitlib.band(location, ITEM_INVENTORY_LOCATION_BANK) ~= 0
         local bags = bitlib.band(location, ITEM_INVENTORY_LOCATION_BAGS) ~= 0
         local voidStorage = bitlib.band(location, ITEM_INVENTORY_LOCATION_VOIDSTORAGE) ~= 0
-        
+
         local slot = bitlib.band(bitlib.rshift(location, 4), 0xFFF)
         if slot == 0 then slot = nil end
-        
+
         local bag = bitlib.band(bitlib.rshift(location, 16), 0xFF)
         if bag == 0 then bag = nil end
-        
+
         local voidTab = bitlib.band(bitlib.rshift(location, 24), 0x3F)
         if voidTab == 0 then voidTab = nil end
-        
+
         local voidSlot = bitlib.band(bitlib.rshift(location, 30), 0x3F)
         if voidSlot == 0 then voidSlot = nil end
-        
+
         return player, bank, bags, voidStorage, slot, bag, voidTab, voidSlot
     end
 end
@@ -88,7 +87,7 @@ local addonName, addon = ...
 _G["GearManagerEx"] = addon
 addon.version = GetAddOnMetadata(addonName, "Version") or "1.0"
 addon.name = LOCALE_zhCN and "一键换装" or "一鍵換裝"
-addon.db = { stripped = {}, showHelms = {}, showCloaks = {}, toolbar = {} } 
+addon.db = { stripped = {}, showHelms = {}, showCloaks = {}, toolbar = {} }
 
 local L = addon.L
 local callbacks = {}
@@ -212,8 +211,8 @@ function addon:GetActiveSet()
     end
 end
 
-local BANKS = { -1, 5, 6, 7, 8, 9, 10, 11 } 
-local BAGS = { 0, 1, 2, 3, 4 } 
+local BANKS = { -1, 5, 6, 7, 8, 9, 10, 11 }
+local BAGS = { 0, 1, 2, 3, 4 }
 function addon:BankSet(name, deposit)
     if addon.bankOpened and type(name) == "string" then
         local setids = GetEquipmentSetItemIDs(name)
@@ -409,7 +408,6 @@ frame:SetScript("OnEvent", function(self, event, id)
 
         addon.db = GearManagerExDB
 
-
         if type(addon.db.showHelms) ~= "table" then
             addon.db.showHelms = {}
         end
@@ -456,7 +454,7 @@ frame:SetScript("OnEvent", function(self, event, id)
         needCheck = "login"
         self:Show()
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
-        needCheck = 1 
+        needCheck = 1
     elseif event == "EQUIPMENT_SETS_CHANGED" then
         local name
         for name in pairs(addon.db.showHelms) do
@@ -494,7 +492,6 @@ hooksecurefunc("GearSetButton_OnEnter", function(self)
         GameTooltip:Show()
     end
 end)
-
 
 BINDING_HEADER_GEARMANAGEREX_TITLE = addon.name
 BINDING_NAME_GEARMANAGEREX_QUICKSTRIP = L["quick strip"]
@@ -576,7 +573,7 @@ do
                 local player, bank, bags, void, slot, bag = EquipmentManager_UnpackLocation(loc);
                 if bags and bag and slot then
                     if GetContainerItemLink(bag, slot) == nil then
-                        local cbag, cslot, foundlink = findInBag(curr) 
+                        local cbag, cslot, foundlink = findInBag(curr)
                         if cbag and cslot then
                             PickupContainerItem(cbag, cslot)
                             PickupContainerItem(bag, slot)

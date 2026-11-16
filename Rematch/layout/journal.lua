@@ -6,11 +6,10 @@ rematch.journal = {}
 
 local enteringCombat = false
 
-
 rematch.events:Register(rematch.journal,"PLAYER_LOGIN",function(self)
-    if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then 
+    if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
         rematch.events:Register(rematch.journal,"ADDON_LOADED",rematch.journal.ADDON_LOADED)
-    else 
+    else
         rematch.journal:ADDON_LOADED("Blizzard_Collections")
     end
     rematch.events:Register(rematch.journal,"PLAYER_REGEN_DISABLED",rematch.journal.PLAYER_REGEN_DISABLED)
@@ -46,7 +45,7 @@ end
 function rematch.journal:PLAYER_REGEN_ENABLED()
     if PetJournal and PetJournal:IsVisible() then
         rematch.journal.UseRematchCheckButton:Enable()
-        rematch.journal:PetJournalOnShow() 
+        rematch.journal:PetJournalOnShow()
     end
 end
 
@@ -86,9 +85,9 @@ function rematch.journal:ADDON_LOADED(addon)
         button:SetText(L["Rematch"])
         button:SetPoint("LEFT",PetJournalSummonButton,"RIGHT",0,-1)
         button:SetScript("OnClick",function(self)
-            self:SetChecked(false) 
+            self:SetChecked(false)
             rematch.settings.UseDefaultJournal = false
-            rematch.journal.PetJournalOnShow(rematch.journal) 
+            rematch.journal.PetJournalOnShow(rematch.journal)
         end)
         button.tooltipTitle = L["Use Rematch In Journal"]
         button.tooltipBody = L["Check this to restore Rematch to the journal.\n\nYou can always use Rematch in its standalone window, accessed via key binding, /rematch command or from the Minimap button if enabled in options."]
@@ -125,7 +124,7 @@ function rematch.journal:IsActive()
 end
 
 function rematch.journal:DisablePriorUseRematchCheckButtons()
-    if UseRematchButton and not UseRematchButton.overriden then 
+    if UseRematchButton and not UseRematchButton.overriden then
         UseRematchButton:Hide()
         UseRematchButton:HookScript("OnShow",function(self) self:Hide() end)
         UseRematchButton.overriden = true

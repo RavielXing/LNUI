@@ -1,23 +1,17 @@
--- create addon
+
 local MOD_NAME = ...;
 local PARENT_MOD_NAME = "TipTac";
 local TipTac = _G[PARENT_MOD_NAME];
 TipTacLayouts = {};
 
--- get libs
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 local LibSerialize = LibStub:GetLibrary("LibSerialize");
 local LibDeflate = LibStub:GetLibrary("LibDeflate");
 
--- set config
 local configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config");
 
---------------------------------------------------------------------------------------------------------
---                                           Layout Presets                                           --
---------------------------------------------------------------------------------------------------------
-
 local layout_presets = {
-	-- TipTac Layout (New)
+
 	["TipTac New Style"] = {
 		showTarget = "last",
 		targetYouText = "<<你>>",
@@ -67,7 +61,7 @@ local layout_presets = {
 		manaBar = false,
 		powerBar = false,
 	},
-	-- TipTac Layout (Old)
+
 	["TipTac Old Style"] = {
 		showTarget = "belowNameRealm",
 		targetYouText = "<<你>>",
@@ -111,7 +105,7 @@ local layout_presets = {
 		manaBar = false,
 		powerBar = false,
 	},
-	-- TipBuddy Layout
+
 	["TipBuddy"] = {
 		showTarget = "afterName",
 		targetYouText = "[你]",
@@ -151,7 +145,7 @@ local layout_presets = {
 		manaBar = false,
 		powerBar = false,
 	},
-	-- TinyTip Layout
+
 	["TinyTip"] = {
 		showTarget = "last",
 		targetYouText = "<<你>>",
@@ -182,7 +176,7 @@ local layout_presets = {
 		manaBar = false,
 		powerBar = false,
 	},
-	-- Solid Border Layout
+
 	["Solid Border"] = {
 		showTarget = "last",
 		targetYouText = "|cffff0000<<你>>",
@@ -200,7 +194,7 @@ local layout_presets = {
 		colorNameByClass = false,
 		classColoredBorder = true,
 	},
-	-- Solid Border Layout
+
 	["Blizzard"] = {
 		colorGuildByReaction = true,
 		colorSameGuild = { 1, 0.2, 1, 1 },
@@ -306,12 +300,11 @@ function TipTacLayouts.CreateProfile_SelectValue(self, var, value, noBuildCatego
 end
 
 function TipTacLayouts.ExportSettings_SelectValue(self, option)
-	-- build export string with current config
+
 	local serializedConfig = LibSerialize:Serialize(cfg.__GetLinkedTable);
 	local compressedConfig = LibDeflate:CompressDeflate(serializedConfig);
 	local encodedConfig = LibDeflate:EncodeForPrint(compressedConfig);
 
-	-- open popup with export string with current config
 	if (encodedConfig) then
 		LibFroznFunctions:ShowPopupWithTextAndEditBox({
 			prompt = "复制当前配置导出的字符串:",
@@ -320,7 +313,7 @@ function TipTacLayouts.ExportSettings_SelectValue(self, option)
 			iconTexCoord = { 0.924316, 0.942871, 0.000976562, 0.0361328 },
 			acceptButtonText = "关闭",
 			onShowHandler = function(self, data)
-				-- fix icon position
+
 				local alertIcon = (self.AlertIcon or _G[self:GetName() .. "AlertIcon"]);
 
 				if (not alertIcon) then
@@ -329,7 +322,7 @@ function TipTacLayouts.ExportSettings_SelectValue(self, option)
 
 				alertIcon:ClearAllPoints();
 
-				if (self.Resize) then -- GameDialogMixin:Resize() available since tww 11.2.0
+				if (self.Resize) then
 					alertIcon:SetPoint("LEFT", 24, 6);
 				else
 					alertIcon:SetPoint("LEFT", 24, 3);
@@ -340,7 +333,7 @@ function TipTacLayouts.ExportSettings_SelectValue(self, option)
 end
 
 function TipTacLayouts.ImportSettings_SelectValue(self, option)
-	-- open popup to get import string with new config
+
 	LibFroznFunctions:ShowPopupWithTextAndEditBox({
 		prompt = "粘贴导出的字符串作为新的配置文件:",
 		iconFile = "Interface\\AddOns\\" .. PARENT_MOD_NAME .. "\\media\\Talents",
@@ -348,7 +341,7 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 		acceptButtonText = "导入",
 		cancelButtonText = "取消",
 		onShowHandler = function(self, data)
-			-- fix icon position
+
 			local alertIcon = (self.AlertIcon or _G[self:GetName() .. "AlertIcon"]);
 
 			if (not alertIcon) then
@@ -357,15 +350,15 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 
 			alertIcon:ClearAllPoints();
 
-			if (self.Resize) then -- GameDialogMixin:Resize() available since tww 11.2.0
+			if (self.Resize) then
 				alertIcon:SetPoint("LEFT", 24, 7);
 			else
 				alertIcon:SetPoint("LEFT", 24, 4);
 			end
 		end,
 		onAcceptHandler = function(self, data)
-			-- import export string with new config
-			local editBox = (self.GetEditBox and self:GetEditBox() or self.editBox); -- acccessor method GetEditBox() available since tww 11.2.0
+
+			local editBox = (self.GetEditBox and self:GetEditBox() or self.editBox);
 			local encodedConfig = editBox:GetText();
 			local compressedConfig = LibDeflate:DecodeForPrint(encodedConfig);
 
@@ -392,13 +385,8 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 				return;
 			end
 
-			-- apply new config
 			LibFroznFunctions:MixinWholeObjects(cfg, newCfg);
 
-			-- inform group that the config has been loaded
-			-- LibFroznFunctions:FireGroupEvent(PARENT_MOD_NAME, "OnConfigLoaded", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-
-			-- apply config
 			TipTac:ApplyConfig();
 			local TipTacOptions = _G[PARENT_MOD_NAME .. "Options"];
 			TipTacOptions:BuildCategoryPage(true);
@@ -412,8 +400,6 @@ end
 function TipTacLayouts.ResetProfile_SelectValue(self, option)
 	configDb:ResetProfile();
 
-	-- inform group that the config has been loaded
-	-- LibFroznFunctions:FireGroupEvent(PARENT_MOD_NAME, "OnConfigFullyResetted", TT_CacheForFrames, cfg, TT_ExtendedConfig);
 	TipTac:ClearAllPoints();
 	TipTac:SetPoint("CENTER");
 

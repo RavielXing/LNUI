@@ -74,7 +74,7 @@ local function UpdateQuestsDistance()
 
     local nearestIdx = orderedIndexes[1]
     local nearest = nearestIdx and questsDis[nearestIdx]
-    
+
     if nearest and nearest > 0 then
         local questID, questLogTitle, questLogIndex = SafeGetQuestWatchInfo(nearestIdx)
         if questID and GetTime() > protectionTime and questID ~= GetSuperTrackedQuestID() then

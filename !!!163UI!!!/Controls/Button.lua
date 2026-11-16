@@ -26,7 +26,7 @@ local function OnClick(self)
 end
 
 local creator = function()
-    
+
     local btn = TplPanelButton():Set3Fonts("CfgButtonFont");
     btn:SetWidth(150);
     btn.icon = btn:Button():LEFT(btn, "RIGHT", 3, -1):SetSize(btn:GetHeight()-2)

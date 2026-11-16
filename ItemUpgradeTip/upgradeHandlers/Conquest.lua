@@ -1,4 +1,4 @@
-local AddOnFolderName = ... 
+local AddOnFolderName = ...
 local private = select(2, ...)
 
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
@@ -13,7 +13,6 @@ private.Preferences.DisabledIntegrations.Conquest = {
     order = 140,
     width = "double",
 }
-
 
 local conquestBonusIds = {
     [9426] = { itemLevel = 408, upgradeLevel = 1, maxUpgradeLevel = 9},

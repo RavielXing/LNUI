@@ -9,105 +9,105 @@ addon.version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMeta
 
 addon.DEFAULTS = {
 	layout = {
-		growh = true,            
-		gap = 4,                 
-		spacing = 4,             
-		scale = 80,              
-		anchor = { "BOTTOM", 600, 150 }, 
+		growh = true,
+		gap = 4,
+		spacing = 4,
+		scale = 80,
+		anchor = { "BOTTOM", 600, 150 },
 	},
 	behavior = {
-		lock = false,            
+		lock = false,
 	},
 	alerts = {
-		alertMissing = false,    
-		missingLock = true,      
-		iconSize = 42,           
-		iconSpacing = 52,        
+		alertMissing = false,
+		missingLock = true,
+		iconSize = 42,
+		iconSpacing = 52,
 		pos = { x = 300, y = 0 },
 	},
 	scrollIndex = 1,
 
 	enabledButtons = {
-		common = {                              
-			CommonRefreshment     = false,      
-			TalentSwitch          = false,      
-			IntelliMount          = true,       
-			CommonFood            = true,       
-			LightforgedRune       = true,       
-			CommonAlchemyFlask    = true,       
-			CommonAlchemyStoneOil = true,       
+		common = {
+			CommonRefreshment     = false,
+			TalentSwitch          = false,
+			IntelliMount          = true,
+			CommonFood            = true,
+			LightforgedRune       = true,
+			CommonAlchemyFlask    = true,
+			CommonAlchemyStoneOil = true,
 		},
-		WARRIOR     = {                         
+		WARRIOR     = {
 			WarriorStances        = false,
 			WarriorShouts         = true,
 		},
-		PALADIN     = {                         
+		PALADIN     = {
 			PaladinBeaconOfLight  = false,
 			PaladinBeaconOfLight2 = false,
 			PALADINStances        = false,
 		},
-		HUNTER      = {                         
+		HUNTER      = {
 			HunterTraps           = false,
 			HunterPets            = true,
 			HUNTERFunction        = true,
 		},
-		DEATHKNIGHT = {                         
+		DEATHKNIGHT = {
 			DeathKnightGhoul      = true,
 			DeathKnightHornOfWinter = true,
 			DeathKnightPresences  = true,
 		},
-		DRUID       = {                         
+		DRUID       = {
 			DruidShapeShift       = false,
 			DruidMarkOfTheWild    = true,
 			DRUIDPORTAL           = true,
 		},
-		MAGE        = {                         
+		MAGE        = {
 			MageArcaneBrilliance  = true,
 			MagePortal            = true,
 			MageConjureRefreshment = true,
 			MageFunction          = true,
 		},
-		PRIEST      = {                         
+		PRIEST      = {
 			PriestFortitude       = true,
 			ShadowStance          = true,
 			PRIESTFunction        = true,
 		},
-		ROGUE       = {                         
+		ROGUE       = {
 			RoguePoison1          = true,
 			RoguePoison2          = true,
 		},
-		WARLOCK     = {                         
+		WARLOCK     = {
 			WarlockPets           = true,
 			WarlockHealthstone    = true,
 			DemonicCircle         = true,
 			WARLOCKCurses         = false,
 		},
-		MONK        = {                         
+		MONK        = {
 			MONKFUNCTION          = true,
 			MONKTeleport          = true,
 			MONKPORTAL            = true,
 			MonkOxStatue          = false,
 		},
-		SHAMAN      = {                         
+		SHAMAN      = {
 			SHAMANTotems          = false,
 			ShamanBuff            = false,
 			WaterWalk             = false,
 			ShamanShields1        = true,
 			SHAMANWeapon          = true,
 		},
-		EVOKER      = { EvokerBuff           = true },  
-		DEMONHUNTER = { DEMOHUNTERFunction   = false }, 
+		EVOKER      = { EvokerBuff           = true },
+		DEMONHUNTER = { DEMOHUNTERFunction   = false },
 	},
 }
 
 addon.TUNING = {
-	iconSize       = 45,   
-	eventThrottle  = 0.2,  
-	textRefresh    = 0.5,  
-	auraScanMax    = 40,   
-	spellCacheMax  = 500,  
-	scaleMin       = 20,   
-	scaleMax       = 300,  
+	iconSize       = 45,
+	eventThrottle  = 0.2,
+	textRefresh    = 0.5,
+	auraScanMax    = 40,
+	spellCacheMax  = 500,
+	scaleMin       = 20,
+	scaleMax       = 300,
 }
 
 local defaultEnabledFlat

@@ -2,32 +2,44 @@ local _, Addon = ...
 local ActionButton = {}
 
 local function GetActionButtonCommand(id)
+
     if id <= 0 then
         return
+
     elseif id <= 12 then
         return "ACTIONBUTTON" .. id
+
     elseif id <= 24 then
         return
+
     elseif id <= 36 then
         return "MULTIACTIONBAR3BUTTON" .. (id - 24)
+
     elseif id <= 48 then
         return "MULTIACTIONBAR4BUTTON" .. (id - 36)
+
     elseif id <= 60 then
         return "MULTIACTIONBAR2BUTTON" .. (id - 48)
+
     elseif id <= 72 then
         return "MULTIACTIONBAR1BUTTON" .. (id - 60)
+
     elseif id <= 132 then
         return
+
     elseif id <= 144 then
         return "MULTIACTIONBAR5BUTTON" .. (id - 132)
+
     elseif id <= 156 then
         return "MULTIACTIONBAR6BUTTON" .. (id - 144)
+
     elseif id <= 168 then
         return "MULTIACTIONBAR7BUTTON" .. (id - 156)
     end
 end
 
 function ActionButton:OnCreate(id)
+
     self:SetAttributeNoHandler("action", 0)
     self:SetAttributeNoHandler("commandName", GetActionButtonCommand(id) or ("CLICK %s:HOTKEY"):format(self:GetName()))
     self:SetAttributeNoHandler("showgrid", 0)
@@ -38,9 +50,8 @@ function ActionButton:OnCreate(id)
     self:EnableMouseWheel()
     self:RegisterForClicks("AnyUp", "AnyDown")
 
-    self:SetAttributeNoHandler('_childupdate-offset', [[
-        local offset = message or 0
-        local id = self:GetAttribute('index') + offset
+    self:SetAttributeNoHandler('_childupdate-state', [[
+        local id = self:GetAttribute('action-' .. message) or self:GetAttribute('action-base')
 
         if self:GetAttribute('action') ~= id then
             self:SetAttribute('action', id)
@@ -54,6 +65,17 @@ function ActionButton:OnCreate(id)
                 self:Hide(true)
             end
         end
+    ]])
+
+    self:SetAttributeNoHandler('_childupdate-overrideoffset', [[
+        local index = self:GetAttribute('index')
+        local id = 0
+
+        if index <= PageLength then
+            id = index + message
+        end
+
+        self:SetAttribute('action-override', id)
     ]])
 
     self:SetAttributeNoHandler("SetShowGrid", [[
@@ -84,10 +106,6 @@ function ActionButton:OnCreate(id)
     ]])
 
     Addon.BindableButton:AddQuickBindingSupport(self)
-
-    if Addon.SpellFlyout then
-        Addon.SpellFlyout:Register(self)
-    end
 end
 
 function ActionButton:OnSlotChanged()
@@ -104,8 +122,12 @@ function ActionButton:OnSlotChanged()
     self:UpdateShown()
 end
 
+function ActionButton:UsesBlizzardBindings()
+    return Addon:UsingBlizzardKeybindHandlers() and not self.isDominosButton
+end
+
 function ActionButton:UpdateOverrideBindings()
-    if InCombatLockdown() then return end
+    if InCombatLockdown() or self:UsesBlizzardBindings() then return end
 
     if C_HouseEditor and C_HouseEditor.IsHouseEditorActive() then
         ClearOverrideBindings(self.bind)
@@ -123,12 +145,10 @@ function ActionButton:UpdateShown()
     )
 end
 
-
 function ActionButton:SetFlyoutDirectionInsecure(direction)
     if InCombatLockdown() then return end
 
     self:SetAttribute("flyoutDirection", direction)
-    self:UpdateFlyout()
 end
 
 function ActionButton:SetShowBindingText(show)

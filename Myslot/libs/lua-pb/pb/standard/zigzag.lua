@@ -1,9 +1,9 @@
+
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 
 ADDONSELF.luapb.zigzag = {}
 local _M = ADDONSELF.luapb.zigzag
-
 
 local assert = assert
 local print = print
@@ -21,7 +21,6 @@ local bxor = bit.bxor
 local lshift = bit.lshift
 local arshift = bit.arshift
 
-
 local fmts = {
 	'>I1', '>I2', '>I3',
 	'>I4', '>I5', '>I6',
@@ -35,8 +34,10 @@ local function normalize_number(num)
 	if len < 8 then
 		if len <= 6 then
 			if len == 0 then return 0 end
+
 			return sunpack(fmts[len], num), 'number'
 		end
+
 		num = '\0' .. num
 	end
 	return num, 'string'
@@ -71,7 +72,6 @@ local function zigzag32(num)
 	return bxor(lshift(num, 1), arshift(num, 31))
 end
 
-
 local function unzigzag_raw64(num)
 	local h,l = sunpack('>I4I4', num)
 	if l % 2 == 1 then
@@ -81,6 +81,7 @@ local function unzigzag_raw64(num)
 		end
 		l = 0xFFFFFFFF - l
 		if h == 0 then
+
 			h = -1
 		else
 			h = -h
@@ -98,6 +99,7 @@ end
 
 local function unzigzag_cdata64(num)
 	local high_bit = false
+
 	if num < 0 then
 		high_bit = true
 		num = 0x8000000000000000 + num
@@ -128,7 +130,6 @@ end
 local function unzigzag32(num)
 	return bxor(arshift(num, 1), -band(num, 1))
 end
-
 
 _M.normalize_number = normalize_number
 

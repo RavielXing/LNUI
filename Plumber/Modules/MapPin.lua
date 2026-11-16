@@ -11,22 +11,20 @@ local C_UIWidgetManager = C_UIWidgetManager;
 
 local PIN_TEMPLATE_NAME = "PlumberWorldMapPinTemplate";
 
-local PinController = CreateFrame("Frame");     --Events driven, updates Pin
+local PinController = CreateFrame("Frame");
 addon.MapPinController = PinController;
-local MapTracker = CreateFrame("Frame");        --Attach to WorldMapFrame to monitor changes to map, scale...
+local MapTracker = CreateFrame("Frame");
 MapTracker:Hide();
 local WorldMapDataProvider = CreateFromMixins(MapCanvasDataProviderMixin);
 local BlizzardUIUtil = {};
 
-
-do  --BlizzardUIUtil
+do
 	local QuestDetailsFrame = QuestMapFrame and QuestMapFrame.DetailsFrame;
 
 	function BlizzardUIUtil:IsViewingQuestDetails()
 		return QuestDetailsFrame and QuestDetailsFrame:IsVisible();
 	end
 
-	--Map Filter Menu
 	function BlizzardUIUtil:HookIntoMenu()
 		if not self.isMenuHooked then
 			self.isMenuHooked = true;
@@ -45,7 +43,7 @@ do  --BlizzardUIUtil
 					rootDescription:CreateDivider();
 					rootDescription:CreateTitle("Plumber");
 					for _, option in ipairs(options) do
-						--rootDescription:CreateButton("Button", function() print("Text here!" end);
+
 						local function IsSelected()
 							return GetDBValue(option.dbKey);
 						end
@@ -96,8 +94,7 @@ do  --BlizzardUIUtil
 	end
 end
 
-
-do  --PinController
+do
 	PinController.pins = {};
 	PinController.mapDataProviders = {};
 	PinController.dbKeyXdataprovider = {};
@@ -209,7 +206,7 @@ do  --PinController
 				end
 				n = n + 1;
 				options[n] = dataProvider.OptionData;
-				--option = {name=, iconSetupFunc=, enabled=}
+
 			end
 			return options
 		end
@@ -225,7 +222,7 @@ do  --PinController
 	end
 
 	function PinController:RequestUpdate()
-		--Called by sub module when data is recieved
+
 		self.t = 0;
 		self:SetScript("OnUpdate", self.OnUpdate);
 	end
@@ -252,10 +249,8 @@ do  --PinController
 
 	end
 
-
-	--Custom Pin Size
 	local PinSizeIndexSizeScale = {
-		--[pinSizeIndex] = scale,
+
 		[1] = 1.0,
 		[2] = 1.25,
 		[3] = 1.5,
@@ -289,8 +284,6 @@ do  --PinController
 	end
 	addon.CallbackRegistry:Register("SettingChanged.WorldMapPin_Size", PinController.SetPinSizeIndex, PinController);
 
-
-	--Generic Map Triggers
 	function PinController:AddMapProcessor(processor)
 		if not self.mapProcessors then
 			self.mapProcessors = {};
@@ -337,8 +330,7 @@ do  --PinController
 	end
 end
 
-
-do  --WorldMapDataProvider
+do
 	function WorldMapDataProvider:GetPinTemplate()
 		return PIN_TEMPLATE_NAME
 	end
@@ -352,8 +344,7 @@ do  --WorldMapDataProvider
 	end
 
 	function WorldMapDataProvider:OnEvent(event, ...)
-		--This significantly increase RAM usage count
-		--So we monitor Events using another frame (PinController)
+
 	end
 
 	function WorldMapDataProvider:RemoveAllIfNeeded()
@@ -385,11 +376,10 @@ do  --WorldMapDataProvider
 	end
 
 	function WorldMapDataProvider:OnCanvasScaleChanged()
-		--Fires multiple times when opening WorldMapFrame
+
 		PinController:UpdatePinScale();
 	end
 end
-
 
 do
 	local MapScrollContainer = WorldMapFrame.ScrollContainer;
@@ -530,7 +520,6 @@ do
 	end
 end
 
-
 do
 	PlumberWorldMapPinMixin = CreateFromMixins(MapCanvasPinMixin);
 
@@ -538,7 +527,7 @@ do
 	end
 
 	function PlumberWorldMapPinMixin:OnCreated()
-		--When frame being created
+
 		self.originalSetPassThroughButtons = self.SetPassThroughButtons;
 		self.SetPassThroughButtons = Dummy_SetPassThroughButtons;
 		self:AllowPassThroughRightButton(true);
@@ -546,16 +535,15 @@ do
 	end
 
 	function PlumberWorldMapPinMixin:OnLoad()
-		--newPin (see MapCanvasMixin:AcquirePin)
+
 		self:SetScalingLimits(1, 1.0, 1.2);
-		self.pinFrameLevelType = "PIN_FRAME_LEVEL_GROUP_MEMBER";    --PIN_FRAME_LEVEL_VIGNETTE  PIN_FRAME_LEVEL_AREA_POI   PIN_FRAME_LEVEL_WAYPOINT_LOCATION  PIN_FRAME_LEVEL_GROUP_MEMBER
+		self.pinFrameLevelType = "PIN_FRAME_LEVEL_GROUP_MEMBER";
 		self.pinFrameLevelIndex = 1;
 		self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Empty-Distant");
 	end
 
 	function PlumberWorldMapPinMixin:AllowPassThroughRightButton(unpackedPrimitiveType)
-		--Original "SetPassThroughButtons" (see SimpleScriptRegionAPI for details) has chance to taint when called
-		--So we overwrite it
+
 		if (not self.isRightButtonAllowed) and (not InCombatLockdown()) then
 			self.isRightButtonAllowed = true;
 			if self.originalSetPassThroughButtons then
@@ -577,7 +565,7 @@ do
 	end
 
 	function PlumberWorldMapPinMixin:OnMouseLeave()
-		--BaseMapPoiPinMixin.OnMouseLeave(self);
+
 		TooltipFrame:Hide();
 	end
 
@@ -642,7 +630,6 @@ do
 	function PlumberWorldMapPinMixin:AttachWidgetSetToTooltip(tooltip, widgetSetID, textRule)
 		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(widgetSetID);
 
-		--We only show TextWithState
 		if widgets then
 			for _, info in ipairs(widgets) do
 				if info.widgetType == 8 then
@@ -668,8 +655,6 @@ do
 		end
 	end
 
-
-	--Overwrite by module
 	function PlumberWorldMapPinMixin:PostMouseEnter()
 
 	end
@@ -687,33 +672,7 @@ do
 	end
 end
 
-
---Disabled. We only have one map pin module "PlayerPing" now
---[[
 do
-	local function EnableMapPinSystem(state)
-		PinController:RequestLoadSettings();
-	end
-
-	local moduleData = {
-		name = addon.L["ModuleName WorldMapPin_TWW"],
-		dbKey = "WorldMapPin_TWW",
-		description = string.format(L["ModuleDescription WorldMapPin_TWW"], L["Bountiful Delve"], L["Special Assignment"]);
-		toggleFunc = EnableMapPinSystem,
-		categoryID = 1,
-		uiOrder = 1101,
-		moduleAddedTime = 1721730000,
-		categoryKeys = {
-			"Map",
-		},
-	};
-
-	addon.ControlCenter:AddModule(moduleData);
-end
---]]
-
-
-do  --Dev Tool
 	local DevTool;
 
 	local function SavePOIPosition(poiData)

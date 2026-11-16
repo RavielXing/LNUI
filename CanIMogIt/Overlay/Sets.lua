@@ -1,7 +1,4 @@
 
-
-
-
 function CIMI_AddToFrameSets(parentFrame, funcUpdateText)
     if parentFrame and not parentFrame.CanIMogItOverlay then
         local frame = CreateFrame("Frame", "CIMIOverlayFrame_"..tostring(parentFrame:GetName()), parentFrame)
@@ -22,9 +19,6 @@ function CIMI_AddToFrameSets(parentFrame, funcUpdateText)
     end
 end
 
-
-
-
 function WardrobeCollectionFrame_CIMIOnValueChanged(_, elapsed)
     if _G["WardrobeCollectionFrame"] == nil then return end
     if not CanIMogIt.FrameShouldUpdate("WardrobeSets", elapsed or 1) then return end
@@ -40,11 +34,6 @@ function WardrobeCollectionFrame_CIMIOnValueChanged(_, elapsed)
         end
     end
 end
-
-
-
-
-
 
 CanIMogIt.eventFrame:HookScript("OnEvent", function (self, event, addonName)
     if event == "ADDON_LOADED" and addonName == "Blizzard_Collections" then

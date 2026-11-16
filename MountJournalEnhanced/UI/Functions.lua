@@ -2,7 +2,6 @@ local _, ADDON = ...
 
 ADDON.UI = {}
 
-
 local savedPoints = {}
 
 function ADDON.UI:SavePoint(frame, savePoint)
@@ -34,8 +33,6 @@ function ADDON.UI:RestorePoint(frame, savePoint)
     end
 end
 
-
-
 local savedSize = {}
 
 function ADDON.UI:SaveSize(frame)
@@ -50,14 +47,12 @@ function ADDON.UI:RestoreSize(frame)
     end
 end
 
-
 function ADDON.UI:CenterDropdownButton(elementData)
     elementData:AddInitializer(function(button)
         button.fontString:ClearAllPoints()
         button.fontString:SetPoint("CENTER")
     end)
 end
-
 
 local callbacks = {}
 function ADDON.UI:RegisterUIOverhaulCallback(func)
@@ -98,7 +93,6 @@ local function refreshInitialDataTexts()
     local _ = DT and DT:LoadDataTexts()
 end
 ADDON.Events:RegisterCallback("AfterLogin", refreshInitialDataTexts, "ElvUI DataTexts")
-
 
 function ADDON.UI.OpenContextMenu(owner, anchor, generator, ...)
     local elementDescription = MenuUtil.CreateRootMenuDescription(MenuVariants.GetDefaultContextMenuMixin());

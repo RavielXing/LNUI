@@ -4,8 +4,6 @@ local Class = ns.Class
 local HBD = LibStub('HereBeDragons-2.0')
 local HBDPins = LibStub('HereBeDragons-Pins-2.0')
 
-
-
 local Map = Class('Map', nil, {
     id = 0,
     intro = nil,
@@ -170,7 +168,6 @@ end
 function Map:IsFocused(coord) return self.focused[coord] end
 function Map:IsHovered(coord) return self.hovered[coord] end
 
-
 local MinimapPinsKey = ADDON_NAME .. 'MinimapPins'
 local MinimapDataProvider = CreateFrame('Frame', ADDON_NAME .. 'MinimapDP')
 local MinimapPinTemplate = ADDON_NAME .. 'MinimapPinTemplate'
@@ -306,7 +303,6 @@ ns.addon:RegisterEvent('CVAR_UPDATE', function(_, varname)
     if varname == 'ROTATE_MINIMAP' then MinimapDataProvider:RefreshAllData() end
 end)
 
-
 local WorldMapDataProvider = CreateFromMixins(MapCanvasDataProviderMixin)
 local WorldMapPinTemplate = ADDON_NAME .. 'WorldMapPinTemplate'
 local WorldMapPinMixin = CreateFromMixins(MapCanvasPinMixin)
@@ -399,8 +395,6 @@ end
 
 function WorldMapPinMixin:OnMouseLeave() GameTooltip:Hide() end
 
-
-
 local OnEnable = HandyNotes.OnEnable
 local OnDisable = HandyNotes.OnDisable
 
@@ -416,7 +410,6 @@ function HandyNotes:OnDisable()
         WorldMapFrame:RemoveDataProvider(WorldMapDataProvider)
     end
 end
-
 
 ns.Map = Map
 ns.MinimapDataProvider = MinimapDataProvider

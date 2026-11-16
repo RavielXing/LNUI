@@ -8,5 +8,5 @@ U1RegisterAddon("MailLogger", {
     pics = 1,
 
     { text = LOCALE_zhCN and "主界面设置" or "主界面設置", callback = function(cfg, v, loading) SlashCmdList["ml"]("gui") end },
-	
+
 });

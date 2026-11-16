@@ -46,7 +46,24 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月13日更新内容][616版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月16日更新内容][617版]：|r
+1.老农工具箱(LNui)升级到20261115
+2.拍卖小助手(Auctionator)升级到347
+3.背包增强插件(Baganator)升级到857
+4.技能冷却计时(MinimalistCooldownEdge)升级到4.7.5
+5.地图标记(HandyNotes)各模块升级到171
+6.全职业天赋汇总(MurlokExport) 升级到20261115.105604
+7.装备比较评分(Pawn)升级到2.14.3
+8.姓名板助手(Platynator)升级到546
+9.属性统计提示(StatDiminishing)升级到1.9
+10.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.6
+11.技能栏保存(Myslot)升级到6.3.1
+12.Cell团队框架(Cell)升级到318_MiliUI
+13.多米诺动作条(Dominos)升级到12.0.1
+14.集合石(MeetingStoneFoehn)升级到2.1.0
+15.进一步优化和修复一些已知问题
+
+|cff19CCF9[2026年11月13日更新内容][616版]：|r
 1.自动交接任务(AutoTurnIn)完善解决任务列表卡进度的污染问题
 2.鼠标提示增强(TipTac)升级到26.11.11
 3.大米计时增强(AngryKeystones)升级到0.33.2

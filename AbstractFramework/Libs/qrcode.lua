@@ -120,7 +120,7 @@ local function get_mode( str )
     else
         return 4
     end
-    assert(false,"never reached") 
+    assert(false,"never reached")
     return nil
 end
 
@@ -157,7 +157,7 @@ local function get_version_eclevel(len,mode,requested_ec_level)
     for ec_level=min,max do
         for version=1,#capacity do
             bits = capacity[version][ec_level] * 8
-            bits = bits - 4 
+            bits = bits - 4
             if version < 10 then
                 digits = tab[1][local_mode]
             elseif version < 27 then
@@ -166,11 +166,11 @@ local function get_version_eclevel(len,mode,requested_ec_level)
                 digits = tab[3][local_mode]
             end
             modebits = bits - digits
-            if local_mode == 1 then 
+            if local_mode == 1 then
                 c = math.floor(modebits * 3 / 10)
-            elseif local_mode == 2 then 
+            elseif local_mode == 2 then
                 c = math.floor(modebits * 2 / 11)
-            elseif local_mode == 3 then 
+            elseif local_mode == 3 then
                 c = math.floor(modebits * 1 / 8)
             else
                 c = math.floor(modebits * 1 / 13)
@@ -225,12 +225,12 @@ local function get_version_eclevel_mode_bistringlength(str,requested_ec_level,mo
 end
 
 local asciitbl = {
-        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  
-    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  
-    36, -1, -1, -1, 37, 38, -1, -1, -1, -1, 39, 40, -1, 41, 42, 43,  
-     0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 44, -1, -1, -1, -1, -1,  
-    -1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,  
-    25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, -1, -1, -1, -1, -1,  
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    36, -1, -1, -1, 37, 38, -1, -1, -1, -1, 39, 40, -1, 41, 42, 43,
+     0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 44, -1, -1, -1, -1, -1,
+    -1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, -1, -1, -1, -1, -1,
   }
 
 local function encode_string_numeric(str)
@@ -329,7 +329,7 @@ local alpha_int = {
 }
 
 local int_alpha = {
-    [0] = 256, 
+    [0] = 256,
     0,   1,  25,   2,  50,  26, 198,   3, 223,  51, 238,  27, 104, 199,  75,   4,
     100, 224,  14,  52, 141, 239, 129,  28, 193, 105, 248, 200,   8,  76, 113,   5,
     138, 101,  47, 225,  36,  15,  33,  53, 147, 142, 218, 240,  18, 130,  69,  29,
@@ -362,7 +362,6 @@ local generator_polynomial = {
     [26] = { 70, 218, 145, 153, 227,  48, 102,  13, 142, 245,  21, 161,  53, 165,  28, 111, 201, 145,  17, 118, 182, 103,   2, 158, 125, 173,   0},
     [28] = {123,   9,  37, 242, 119, 212, 195,  42,  87, 245,  43,  21, 201, 232,  27, 205, 147, 195, 190, 110, 180, 108, 234, 224, 104, 200, 223, 168,   0},
     [30] = {180, 192,  40, 238, 216, 251,  37, 156, 130, 224, 193, 226, 173,  42, 125, 222,  96, 239,  86, 110,  48,  50, 182, 179,  31, 216, 152, 145, 173, 41, 0}}
-
 
 local function convert_bitstring_to_bytes(data)
     local msg = {}
@@ -429,7 +428,6 @@ local function calculate_error_correction(data,num_ec_codewords)
     while highest_exponent >= num_ec_codewords do
         gp_alpha = get_generator_polynominal_adjusted(num_ec_codewords,highest_exponent)
 
-
         local exp = mp_alpha[highest_exponent]
         for i=highest_exponent,highest_exponent - num_ec_codewords,-1 do
             if exp ~= 256 then
@@ -448,7 +446,6 @@ local function calculate_error_correction(data,num_ec_codewords)
 
         gp_int = convert_to_int(gp_alpha)
         mp_int = convert_to_int(mp_alpha)
-
 
         tmp = {}
         for i=highest_exponent,0,-1 do
@@ -629,12 +626,12 @@ local function add_timing_pattern(tab_x)
 end
 
 local alignment_pattern = {
-  {},{6,18},{6,22},{6,26},{6,30},{6,34}, 
-  {6,22,38},{6,24,42},{6,26,46},{6,28,50},{6,30,54},{6,32,58},{6,34,62}, 
-  {6,26,46,66},{6,26,48,70},{6,26,50,74},{6,30,54,78},{6,30,56,82},{6,30,58,86},{6,34,62,90}, 
-  {6,28,50,72,94},{6,26,50,74,98},{6,30,54,78,102},{6,28,54,80,106},{6,32,58,84,110},{6,30,58,86,114},{6,34,62,90,118}, 
-  {6,26,50,74,98 ,122},{6,30,54,78,102,126},{6,26,52,78,104,130},{6,30,56,82,108,134},{6,34,60,86,112,138},{6,30,58,86,114,142},{6,34,62,90,118,146}, 
-  {6,30,54,78,102,126,150}, {6,24,50,76,102,128,154},{6,28,54,80,106,132,158},{6,32,58,84,110,136,162},{6,26,54,82,110,138,166},{6,30,58,86,114,142,170} 
+  {},{6,18},{6,22},{6,26},{6,30},{6,34},
+  {6,22,38},{6,24,42},{6,26,46},{6,28,50},{6,30,54},{6,32,58},{6,34,62},
+  {6,26,46,66},{6,26,48,70},{6,26,50,74},{6,30,54,78},{6,30,56,82},{6,30,58,86},{6,34,62,90},
+  {6,28,50,72,94},{6,26,50,74,98},{6,30,54,78,102},{6,28,54,80,106},{6,32,58,84,110},{6,30,58,86,114},{6,34,62,90,118},
+  {6,26,50,74,98 ,122},{6,30,54,78,102,126},{6,26,52,78,104,130},{6,30,56,82,108,134},{6,34,60,86,112,138},{6,30,58,86,114,142},{6,34,62,90,118,146},
+  {6,30,54,78,102,126,150}, {6,24,50,76,102,128,154},{6,28,54,80,106,132,158},{6,32,58,84,110,136,162},{6,26,54,82,110,138,166},{6,30,58,86,114,142,170}
 }
 
 local function add_alignment_pattern( tab_x )
@@ -770,7 +767,7 @@ local function get_pixel_with_mask( mask, x,y,value )
     x = x - 1
     y = y - 1
     local invert = false
-    if mask == -1 then 
+    if mask == -1 then
     elseif mask == 0 then
         if math.fmod(x + y,2) == 0 then invert = true end
     elseif mask == 1 then
@@ -873,7 +870,7 @@ local function calculate_penalty(matrix)
     local size = #matrix
     local number_of_dark_cells = 0
 
-    local last_bit_blank 
+    local last_bit_blank
     local is_blank
     local number_of_consecutive_bits
     for x=1,size do
@@ -990,7 +987,7 @@ local function get_matrix_with_lowest_penalty(version,ec_level,data)
     return tab_min_penalty
 end
 
-local function qrcode( str, ec_level, _mode ) 
+local function qrcode( str, ec_level, _mode )
     local arranged_data, version, data_raw, mode, len_bitstring
     version, ec_level, data_raw, mode, len_bitstring = get_version_eclevel_mode_bistringlength(str,ec_level)
     data_raw = data_raw .. len_bitstring
@@ -1007,7 +1004,7 @@ end
 
 local function matrix_to_string(tab, padding, padding_char, white_pixel, black_pixel)
     local padding_string
-    local str_tab = {} 
+    local str_tab = {}
 
     padding_string = string.rep(padding_char,padding)
     for i=1,#tab + 2*padding do

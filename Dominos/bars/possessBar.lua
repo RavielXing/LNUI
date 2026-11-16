@@ -1,11 +1,9 @@
 if not PossessActionBar then return end
 
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 
 local POSSESS_CANCEL_SLOT = POSSESS_CANCEL_SLOT or 2
-
 
 local function possessButton_OnClick(self)
     self:SetChecked(false)
@@ -70,7 +68,6 @@ local function getOrCreatePossessButton(id)
 
     return button
 end
-
 
 local DominosPossessBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
@@ -154,7 +151,6 @@ function DominosPossessBar:Update()
 end
 
 Addon.PossessBar = DominosPossessBar
-
 
 local PossessBarModule = Addon:NewModule('PossessBar', 'AceEvent-3.0')
 

@@ -4,11 +4,11 @@ do
 	local Version = 1
 	local playerSpells = {}
 	local frame
-	
+
 	local function spellFilter(self, spellID)
 		return playerSpells[spellID]
 	end
-	
+
 	local function loadPlayerSpells(self)
 		table.wipe(playerSpells)
 
@@ -16,7 +16,7 @@ do
 			local offset = select(3, GetSpellTabInfo(tab))
 			for i=1, offset do
 				self.tooltip:SetSpell(i + offset, tab)
-				
+
 				local spellName, spellID = self.tooltip:GetSpell()
 				if( spellName ) then
 					playerSpells[spellID] = true
@@ -24,7 +24,7 @@ do
 			end
 		end
 	end
-	
+
 	local function Constructor()
 		local self = AceGUI:Create("Predictor_Base")
 		self.spellFilter = spellFilter
@@ -34,12 +34,12 @@ do
 			frame:RegisterEvent("SPELLS_CHANGED")
 			frame:SetScript("OnEvent", loadPlayerSpells)
 			frame.tooltip = self.tooltip
-			
+
 			loadPlayerSpells(frame)
 		end
 
 		return self
 	end
-	
+
 	AceGUI:RegisterWidgetType(Type, Constructor, Version)
 end

@@ -10,7 +10,6 @@ function SetOrHookScript(target,eventName,func)
 	end
 end
 
-
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -248,7 +247,7 @@ function CoreLeaveCombatCall(key, message, func)
 end
 
 local eventFuncs = {}
-local eventBucket, checkBucket = {}, false 
+local eventBucket, checkBucket = {}, false
 core.frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 core.frame:SetScript("OnEvent", function(self, event, ...)
     if event=="PLAYER_REGEN_ENABLED" then
@@ -274,9 +273,9 @@ core.frame:SetScript("OnEvent", function(self, event, ...)
             local timer = v[3]
             if timer == nil then
                 safecall(v[1], event)
-                v[3] = v[2] 
+                v[3] = v[2]
             else
-                v[4] = 1 
+                v[4] = 1
             end
         end
     end
@@ -293,7 +292,7 @@ CoreScheduleTimer(true, 0.2, function()
                     if v[4] then
                         safecall(v[1], event);
                         v[4] = nil;
-                        timer = v[2]; 
+                        timer = v[2];
                     else
                         timer = nil
                     end
@@ -383,7 +382,7 @@ function CoreUIShowTooltip(self, anchor, tip)
             if(type(self.tooltipLines)=="table" and #self.tooltipLines > 0)then
                 tip:AddLine(self.tooltipLines[1],1,1,1)
                 for i=2, #self.tooltipLines do
-                    tip:AddLine(self.tooltipLines[i],nil,nil,nil,true); 
+                    tip:AddLine(self.tooltipLines[i],nil,nil,nil,true);
                 end
             end
         else
@@ -393,7 +392,7 @@ function CoreUIShowTooltip(self, anchor, tip)
         if(type(self._tooltipText)=="function") then
             self._tooltipText(self, tip);
         else
-            tip:AddLine(self.tooltipText,nil,nil,nil,true); 
+            tip:AddLine(self.tooltipText,nil,nil,nil,true);
         end
 
         tip:Show();
@@ -401,21 +400,21 @@ function CoreUIShowTooltip(self, anchor, tip)
 end
 
 local pattern = "^%+([0-9,]+) ([^ ]+)$"
-local patternMore = "%+([0-9,]+) ([^ ]-)\124?r?$" 
+local patternMore = "%+([0-9,]+) ([^ ]-)\124?r?$"
 
 local ATTRS = {
-    [STAT_CRITICAL_STRIKE]  = 1, 
-    [STAT_HASTE]            = 2, 
-    [STAT_VERSATILITY]      = 3, 
-    [STAT_MASTERY]          = 4, 
-    [ITEM_MOD_STRENGTH_SHORT] = 5, 
-    [ITEM_MOD_AGILITY_SHORT] = 6, 
-    [ITEM_MOD_INTELLECT_SHORT] = 8, 
-    [STAT_AVOIDANCE] = 11, 
-    [STAT_LIFESTEAL] = 12, 
-    [STAT_SPEED] = 13, 
+    [STAT_CRITICAL_STRIKE]  = 1,
+    [STAT_HASTE]            = 2,
+    [STAT_VERSATILITY]      = 3,
+    [STAT_MASTERY]          = 4,
+    [ITEM_MOD_STRENGTH_SHORT] = 5,
+    [ITEM_MOD_AGILITY_SHORT] = 6,
+    [ITEM_MOD_INTELLECT_SHORT] = 8,
+    [STAT_AVOIDANCE] = 11,
+    [STAT_LIFESTEAL] = 12,
+    [STAT_SPEED] = 13,
 
-    CONDUIT_TYPE = 9, 
+    CONDUIT_TYPE = 9,
 }
 local CONDUIT_TYPES = {
     [CONDUIT_TYPE_POTENCY] = 1,
@@ -468,7 +467,7 @@ function U1GetItemStats(link, slot, tbl, includeGemEnchant, classID, specID)
                     end
                 end
             elseif not attr and includeGemEnchant then
-                txt = txt:gsub("，%+2%% (.*)$", "") 
+                txt = txt:gsub("，%+2%% (.*)$", "")
                 _, _, value, attr = txt:find(patternMore)
                 if attr and ATTRS[attr] then
                     local value = tonumber((value:gsub(",", "")))

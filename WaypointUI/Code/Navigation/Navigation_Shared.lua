@@ -14,9 +14,7 @@ local tonumber = tonumber
 local math_abs = math.abs
 local type = type
 
-
 local PATH_STEP_COMPLETION_DISTANCE = 55
-
 
 function Navigation_Shared.IsPathProviderAddonEnabled(addonName)
     if not addonName then return true end

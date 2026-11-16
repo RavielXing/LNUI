@@ -12,7 +12,7 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     hideOnEscape = 1,
     showAlert = 1,
     preferredIndex = 3,
-    }; 
+    };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
 if not T._LoadedFiles or not T._LoadedFiles["DCR_init.lua"] then
@@ -32,7 +32,6 @@ local icon    = LibStub("LibDBIcon-1.0");
 T._CatchAllErrors = 'LibQTip';
 local LibQTip = LibStub('LibQTip-1.0');
 
-
 T._CatchAllErrors = 'LibDataBroker';
 local LDB = LibStub("LibDataBroker-1.1"):NewDataObject("Decursive", {
         type = "launcher",
@@ -48,14 +47,10 @@ local LDB = LibStub("LibDataBroker-1.1"):NewDataObject("Decursive", {
 
 T._CatchAllErrors = false;
 
-
-
-
 local function ShowToolTip (frame)
     if not D.DcrFullyInitialized then
         return;
     end
-
 
     local HeadFont = D:CreateLQTHFonts();
 
@@ -67,7 +62,6 @@ local function ShowToolTip (frame)
     local x, y;
     x, y = tooltip:AddLine();
     tooltip:SetCell(x,y,'Decursive', HeadFont,"CENTER",2);
-
 
     tooltip:AddLine(    ("|cFF00FF00%s-%s|r: "):format(D.L["ALT"],      D.L["HLP_RIGHTCLICK"]),
                             D.L["BINDING_NAME_DCRSHOWOPTION"]);
@@ -127,8 +121,6 @@ LDB.OnLeave = function(frame)
     frame.tooltip = nil
 
 end
-
-
 
 function D:SetIcon (icon)
     LDB.icon = icon;

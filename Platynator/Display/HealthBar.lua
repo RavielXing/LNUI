@@ -1,10 +1,10 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.HealthBarMixin = {}
 
 function addonTable.Display.HealthBarMixin:PostInit()
-  if self.details.background.applyColor then -- Apply tint to colours
+  if self.details.background.applyColor then
     self.modColors = addonTable.Display.Utilities.TintAutoColors(self.details.autoColors, self.details.background.color)
   end
 
@@ -15,7 +15,7 @@ end
 function addonTable.Display.HealthBarMixin:SetUnit(unit)
   self.unit = unit
   if self.unit then
-    -- Disable animation for initial setup
+
     local animate = self.animate
     self.animate = nil
     local currentState = addonTable.Cache:Get(self.unit, "health")

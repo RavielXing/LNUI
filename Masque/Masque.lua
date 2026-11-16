@@ -3,16 +3,12 @@ local MASQUE, Core = ...
 
 assert(LibStub, MASQUE.." requires LibStub.")
 
-
 local print = print
-
 
 local LIB_DBI = LibStub("LibDBIcon-1.0", true)
 local LIB_LDS = LibStub("LibDualSpec-1.0", true)
 
-
 local L = Core.Locale
-
 
 local Masque = LibStub("AceAddon-3.0"):NewAddon(MASQUE)
 
@@ -20,7 +16,6 @@ local API_VERSION = 120001
 
 local WOW_VERSION = select(4, GetBuildInfo()) or 0
 local WOW_RETAIL = ((WOW_VERSION > 110000) and true) or nil
-
 
 local function UpdateDB()
 	local db = Core.db.profile
@@ -31,7 +26,6 @@ local function UpdateDB()
 	Core:UpdateIconPosition()
 	Core.Debug = db.Developer.Debug
 end
-
 
 Core.LIB_DBI = LIB_DBI
 Core.LIB_LDS = LIB_LDS
@@ -84,7 +78,6 @@ function Core:UpdateProfile()
 
 	self.Setup("Info")
 end
-
 
 function Masque:OnInitialize()
 	local Defaults = {
@@ -195,11 +188,9 @@ function Masque:SetProfile(Name)
 	Core.db:SetProfile(Name)
 end
 
-
 local function NoOp() end
 
 Core.NoOp = NoOp
 Core.HasSecrets = _G.hasanysecretvalues or NoOp
-
 
 Core.API.Register = NoOp

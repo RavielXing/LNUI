@@ -12,7 +12,6 @@ local SHACKLED = C.Adapter.Shackled
 
 local Registry
 
-
 local function GetShackledIcon(cooldown)
     local icon = GetParentSafe(cooldown)
     if not icon then return nil end
@@ -24,7 +23,6 @@ local function GetShackledIcon(cooldown)
 
     return icon
 end
-
 
 function Adapter:OnEnable()
     Registry = MCE:GetModule("TargetRegistry")

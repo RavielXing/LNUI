@@ -77,7 +77,6 @@ tokens.TOKEN_COLORCODE_STOP = 38
 tokens.TOKEN_HASH = 39
 tokens.TOKEN_PERCENT = 40
 
-
 local bytes = {}
 lib.bytes = bytes
 bytes.BYTE_LINEBREAK_UNIX = stringbyte("\n")
@@ -115,7 +114,6 @@ bytes.BYTE_r = stringbyte("r")
 bytes.BYTE_c = stringbyte("c")
 bytes.BYTE_HASH = stringbyte("#")
 bytes.BYTE_PERCENT = stringbyte("%")
-
 
 local linebreakCharacters = {}
 lib.linebreakCharacters = linebreakCharacters
@@ -450,7 +448,6 @@ local function nextToken(text, pos)
         return nextIdentifier(text, pos + 1)
     end
 end
-
 
 local noIndentEffect = {0, 0}
 local indentLeft = {-1, 0}

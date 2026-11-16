@@ -12,7 +12,7 @@ local MaxFontSize = 30
 local MinRangeLimit = 0
 local MaxRangeLimit = 200
 
-local lastConfiguredUd 
+local lastConfiguredUd
 local fakeUdForProfiles = {}
 
 local _
@@ -55,7 +55,7 @@ function RangeDisplay:openConfigDialog(ud)
   if ud then
     InterfaceOptionsFrame_OpenToCategory(ud.opts)
   else
-    InterfaceOptionsFrame_OpenToCategory(self.profiles) 
+    InterfaceOptionsFrame_OpenToCategory(self.profiles)
     InterfaceOptionsFrame_OpenToCategory(self.opts)
   end
 end
@@ -204,7 +204,7 @@ do
       args = {
         enabled = {
           type = 'toggle',
-          name = "", 
+          name = "",
           desc = (not isDefault) and L["Enable this color section"] or nil,
           disabled = (not isDefault) and "isUnitDisabled" or false,
           set = isDefault and dummy or nil,
@@ -520,7 +520,6 @@ do
     ACR:RegisterOptionsTable(appName, opts)
     return ACD:AddToBlizOptions(appName, opts.name or name, self.AppName)
   end
-
 
   self.optionsLoaded = true
 

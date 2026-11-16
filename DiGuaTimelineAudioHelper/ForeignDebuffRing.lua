@@ -1,96 +1,88 @@
 
 local addonName, addonTable = ...
 
-local RING_PATH = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Ring_20px.tga" 
-local RING_SIZE = 120   
-local RING_OFFSET_X = 0 
+local RING_PATH = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Ring_20px.tga"
+local RING_SIZE = 120
+local RING_OFFSET_X = 0
 local RING_OFFSET_Y = 0
-local RING_COLOR = { 0.4, 1, 0.8, 0.85 }    
-local RING_TRACK_COLOR = { 0, 0, 0, 0.3 }   
+local RING_COLOR = { 0.4, 1, 0.8, 0.85 }
+local RING_TRACK_COLOR = { 0, 0, 0, 0.3 }
 
 local SHOW_RULES = {
 
-
     {
         name = "M9",
-        encounterIDs = { [3379] = true }, 
+        encounterIDs = { [3379] = true },
         difficultyIDs = { [16] = true, [17] = true },
-        roles = { HEALER = true, DAMAGER = true },  
-        maxDuration = 6,                
+        roles = { HEALER = true, DAMAGER = true },
+        maxDuration = 6,
     },
-
 
     {
         name = "M2",
-        encounterIDs = { [3445] = true }, 
-        roles = { HEALER = true, DAMAGER = true },  
-        maxDuration = 9,                
+        encounterIDs = { [3445] = true },
+        roles = { HEALER = true, DAMAGER = true },
+        maxDuration = 9,
     },
-
 
     {
         name = "洞穴",
         instanceIDs = { [2825] = true },
-        encounterIDs = { [3209] = true }, 
-        roles = { HEALER = true, DAMAGER = true },  
-        maxDuration = 7,                
+        encounterIDs = { [3209] = true },
+        roles = { HEALER = true, DAMAGER = true },
+        maxDuration = 7,
     },
 
     {
         name = "红玉老3前小怪",
         instanceIDs = { [2521] = true },
-        encounterIDs = { [0] = true },   
-        bossProgress = { [2] = true },   
-        roles = { HEALER = true, DAMAGER = true },  
-        maxDuration = 7,                
+        encounterIDs = { [0] = true },
+        bossProgress = { [2] = true },
+        roles = { HEALER = true, DAMAGER = true },
+        maxDuration = 7,
     },
-
 
     {
         name = "红玉老2",
         instanceIDs = { [2521] = true },
-        encounterIDs = { [2606] = true }, 
-        roles = { HEALER = true, DAMAGER = true },  
-        maxDuration = 7,                
+        encounterIDs = { [2606] = true },
+        roles = { HEALER = true, DAMAGER = true },
+        maxDuration = 7,
     },
-
-
 
     {
         name = "神庙",
         instanceIDs = { [1877] = true },
-        roles = { HEALER = true, DAMAGER = true },  
-        bossProgress = { [1] = true },   
-        maxDuration = 7,                
+        roles = { HEALER = true, DAMAGER = true },
+        bossProgress = { [1] = true },
+        maxDuration = 7,
     },
-
 
     {
         name = "切骨者",
-        encounterIDs = { [3458] = true }, 
-        maxDuration = 7.5,                
+        encounterIDs = { [3458] = true },
+        maxDuration = 7.5,
     },
-
 
     {
         name = "虚无喷发",
-        instanceIDs = { [2923] = true },  
-        bossProgress = { [1] = false },   
-        maxDuration = 4.5,                
+        instanceIDs = { [2923] = true },
+        bossProgress = { [1] = false },
+        maxDuration = 4.5,
     },
 
     {
         name = "钉锤风暴 虚空光束 疯狂尖啸",
-        instanceIDs = { [2923] = true },  
-        bossProgress = { [1] = true },   
-        maxDuration = 7,                
+        instanceIDs = { [2923] = true },
+        bossProgress = { [1] = true },
+        maxDuration = 7,
     },
 
     {
         name = "虚无喷发 钉锤风暴 虚空光束 疯狂尖啸",
-        instanceIDs = { [2923] = true },  
-        bossProgress = { [2] = true },   
-        maxDuration = 7,                
+        instanceIDs = { [2923] = true },
+        bossProgress = { [2] = true },
+        maxDuration = 7,
     },
 
 }
@@ -237,7 +229,7 @@ local function BuildContainer()
             end)
             if not okInit then Warn("initializeFrame 内部出错 → " .. tostring(errInit)) end
         end,
-        maxFrameCount = math.huge, 
+        maxFrameCount = math.huge,
         sortMethod = AuraContainerSortMethod.Expiration,
         sortDirection = AuraContainerSortDirection.Normal,
     }
@@ -340,14 +332,14 @@ local function GetHereInfo()
     local bossCompleted = {}
     for i = 1, MAX_BOSS_INDEX do bossCompleted[i] = BossCompleted(i) end
     return {
-        subZone = CallText("GetSubZoneText"),      
-        miniZone = CallText("GetMinimapZoneText"), 
-        zone = CallText("GetZoneText"),            
-        realZone = CallText("GetRealZoneText"),    
+        subZone = CallText("GetSubZoneText"),
+        miniZone = CallText("GetMinimapZoneText"),
+        zone = CallText("GetZoneText"),
+        realZone = CallText("GetRealZoneText"),
         mapID = CurrentMapID(),
-        role = CurrentPlayerRole(),                 
+        role = CurrentPlayerRole(),
         instanceID = SafeNumber(instanceID),
-        encounterID = CurrentEncounterID,          
+        encounterID = CurrentEncounterID,
         instanceName = SafeText(instanceName),
         instanceType = SafeText(instanceType),
         difficultyID = SafeNumber(difficultyID),
@@ -385,7 +377,7 @@ local function MatchRule(rule, info)
 
     if rule.instanceIDs and not rule.instanceIDs[info.instanceID] then return false end
     if rule.encounterIDs and not rule.encounterIDs[info.encounterID] then return false end
-    local roleCfg = rule.roles or rule.role     
+    local roleCfg = rule.roles or rule.role
     if roleCfg then
         local set = NormalizeRoleSet(roleCfg)
         if set and not set[info.role] then return false end
@@ -401,7 +393,7 @@ local function MatchRule(rule, info)
     if rule.indoor ~= nil and info.indoor ~= rule.indoor then return false end
     if rule.bossProgress then
         for index, want in pairs(rule.bossProgress) do
-            if info.bossCompleted[index] ~= want then return false end 
+            if info.bossCompleted[index] ~= want then return false end
         end
     end
     return true
@@ -420,7 +412,7 @@ local function ShouldShowHere()
 
     for index, rule in ipairs(SHOW_RULES) do
         if MatchRule(rule, info) then
-            return true, "命中显示规则 #" .. index .. RuleLabel(rule), rule 
+            return true, "命中显示规则 #" .. index .. RuleLabel(rule), rule
         end
     end
     return false, "没有任何显示规则命中", nil
@@ -428,7 +420,7 @@ end
 
 local function IsRingEnabled()
     local db = DiGuaTimelineAudioHelper
-    if type(db) ~= "table" then return true end 
+    if type(db) ~= "table" then return true end
     return db.ringEnabled ~= false
 end
 
@@ -444,7 +436,7 @@ local function ApplyShowGate()
 
     local show, _, rule = ShouldShowHere()
     if show then
-        ApplyAuraFilters(rule) 
+        ApplyAuraFilters(rule)
         pcall(c.SetEnabled, c, true)
         pcall(c.UpdateAllAuras, c)
         c:Show()
@@ -464,25 +456,25 @@ addonTable.RefreshForeignDebuffRing = function()
         if container then pcall(container.SetEnabled, container, false) ; container:Hide() end
         return
     end
-    Enable() 
+    Enable()
 end
 addonTable.IsForeignDebuffRingEnabled = IsRingEnabled
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
-f:RegisterEvent("ZONE_CHANGED")          
+f:RegisterEvent("ZONE_CHANGED")
 f:RegisterEvent("ZONE_CHANGED_INDOORS")
-f:RegisterEvent("ZONE_CHANGED_NEW_AREA") 
-f:RegisterEvent("SCENARIO_CRITERIA_UPDATE") 
-f:RegisterEvent("CRITERIA_UPDATE")          
-f:RegisterEvent("BOSS_KILL")                
+f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+f:RegisterEvent("SCENARIO_CRITERIA_UPDATE")
+f:RegisterEvent("CRITERIA_UPDATE")
+f:RegisterEvent("BOSS_KILL")
 f:RegisterEvent("ENCOUNTER_START")
 f:RegisterEvent("ENCOUNTER_END")
 f:RegisterUnitEvent("UNIT_AURA", "player")
 f:SetScript("OnEvent", function(_, event, arg1)
     if event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
-        Enable() 
+        Enable()
     elseif event == "ENCOUNTER_START" then
         CurrentEncounterID = tonumber(arg1) or 0
         ApplyShowGate()
@@ -492,6 +484,6 @@ f:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "UNIT_AURA" then
         if container and IsRingEnabled() then pcall(container.UpdateAllAuras, container) end
     else
-        ApplyShowGate() 
+        ApplyShowGate()
     end
 end)

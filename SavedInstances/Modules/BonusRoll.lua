@@ -1,11 +1,11 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("BonusRoll", "AceEvent-3.0")
 
-local BonusFrame 
-local MAX_BONUS_ROLL_RECORD_LIMIT = 25 
-local BONUS_ROLL_REQUIRED_CURRENCY = 1580 
+local BonusFrame
+local MAX_BONUS_ROLL_RECORD_LIMIT = 25
+local BONUS_ROLL_REQUIRED_CURRENCY = 1580
 local ignoreItem = {
-  [163827] = true, 
+  [163827] = true,
 }
 
 local _G = _G
@@ -66,7 +66,7 @@ end
 hooksecurefunc("BonusRollFrame_StartBonusRoll", BonusRollShow)
 
 function Module:OnEnable()
-  BonusRollShow() 
+  BonusRollShow()
   self:RegisterEvent("BONUS_ROLL_RESULT")
   self:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 end
@@ -75,7 +75,7 @@ function Module:CHAT_MSG_MONSTER_YELL(event, msg, bossname)
   local t = SI.db.Toons[SI.thisToon]
   local now = time()
   if bossname and t then
-    bossname = tostring(bossname) 
+    bossname = tostring(bossname)
     local diff = select(4, GetInstanceInfo())
     if diff and #diff > 0 then
       bossname = bossname .. ": " .. diff
@@ -101,7 +101,7 @@ function Module:BONUS_ROLL_RESULT(event, rewardType, rewardLink, rewardQuantity,
   end
   if not rewardType then
     return
-  end 
+  end
   t.BonusRoll = t.BonusRoll or {}
   local now = time()
   local bossname
@@ -133,10 +133,10 @@ function Module:BONUS_ROLL_RESULT(event, rewardType, rewardLink, rewardQuantity,
       bossname = nil
     end
     if not bossname and t.lastbossyell and now < (t.lastbossyelltime or 0) + 10 * 60 then
-      bossname = t.lastbossyell 
+      bossname = t.lastbossyell
     end
     if not bossname then
-      bossname = GetSubZoneText() or GetRealZoneText() 
+      bossname = GetSubZoneText() or GetRealZoneText()
     end
   end
   local roll = {
@@ -194,7 +194,7 @@ function SI:BossRecord(toon, bossname, difficultyID, soft)
   if soft and soft == false and (not bossname or now <= (t.lastbosstime or 0) + 120) then
     return
   end
-  bossname = tostring(bossname) 
+  bossname = tostring(bossname)
   local difficultyName = GetDifficultyInfo(difficultyID)
   if difficultyName and #difficultyName > 0 then
     bossname = bossname .. ": " .. difficultyName

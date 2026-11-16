@@ -42,8 +42,11 @@ local function CreateTextureSelector()
     addBtn:SetPoint("TOPLEFT", addEB, "TOPRIGHT", -1, 0)
     addBtn:SetScript("OnClick", function()
         local path = strtrim(addEB:GetText())
+
         if path ~= "" and not F.TContains(CellDB["customTextures"], path) then
+
             tinsert(CellDB["customTextures"], path)
+
             LoadTextures()
         end
     end)
@@ -123,7 +126,9 @@ LoadTextures = function()
                 b:GetScript("OnLeave")(b)
             end)
             b.delBtn:SetScript("OnClick", function()
+
                 F.TRemove(CellDB["customTextures"], b.path)
+
                 LoadTextures()
             end)
         end

@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -15,10 +16,8 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Entrance = ns.poi.Entrance
 
-
 local map = Map({id = 2600, settings = true})
 local vcr = Map({id = 2646, settings = true})
-
 
 vcr.nodes[73608340] = Rare({
     id = 264569,
@@ -158,7 +157,6 @@ map.nodes[48804740] = RareElite({
     }
 })
 
-
 vcr.nodes[52905730] = Collectible({
     label = L['ancient_crypt_reliquary'],
     note = L['multiple_spawns'],
@@ -202,7 +200,6 @@ map.nodes[61507180] = SquirmingMollusk()
 map.nodes[72603130] = SquirmingMollusk()
 map.nodes[76205070] = SquirmingMollusk()
 map.nodes[78406880] = SquirmingMollusk()
-
 
 map.nodes[68255161] = Collectible({
     label = '{npc:267910}',

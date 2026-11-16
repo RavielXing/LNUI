@@ -2,20 +2,9 @@ local _, MDT = ...
 local UI = MDT.UI or {}
 MDT.UI = UI
 
----@class MDT.UI.ListMath
 local ListMath = {}
 UI.ListMath = ListMath
 
----@class MDT.UI.DropRow
----@field top number offset from the content top, growing downward
----@field height number
----@field draggable boolean
----@field dragged boolean? part of the moving set
-
----Prefix sums. tops[i] is the content offset of item i; total is the content height.
----@param heights number[]
----@param gap number?
----@return number[] tops, number total
 function ListMath.Offsets(heights, gap)
   gap = gap or 0
   local tops, y = {}, 0
@@ -26,13 +15,6 @@ function ListMath.Offsets(heights, gap)
   return tops, y
 end
 
----Indices whose rows intersect the viewport, widened by `overscan` rows on each side.
----@param tops number[]
----@param heights number[]
----@param offset number scroll offset
----@param viewH number
----@param overscan integer?
----@return integer first, integer last first > last when nothing is visible
 function ListMath.VisibleRange(tops, heights, offset, viewH, overscan)
   local n = #tops
   if n == 0 or viewH <= 0 then return 1, 0 end
@@ -50,11 +32,6 @@ function ListMath.VisibleRange(tops, heights, offset, viewH, overscan)
   return math.max(1, first - overscan), math.min(n, last + overscan)
 end
 
----Insert-before slot among draggable rows (1..n+1), the indicator offset, and whether the drop would change nothing.
----Non-draggable rows map to the draggable boundary above them, so a drop past the last draggable row appends.
----@param y number cursor offset from the content top
----@param rows MDT.UI.DropRow[]
----@return integer slot, number indicatorY, boolean noop
 function ListMath.DropSlot(y, rows)
   local ordinal, slot, indicatorY = 0, nil, 0
   local firstDragged, lastDragged, draggedCount = nil, nil, 0
@@ -78,12 +55,6 @@ function ListMath.DropSlot(y, rows)
   return slot, indicatorY, noop
 end
 
----Scroll speed in content units per second. Negative scrolls up. Ramps inside `edge` of either border and saturates beyond the viewport.
----@param cursorY number cursor offset from the viewport top, growing downward
----@param viewH number
----@param edge number
----@param maxSpeed number
----@return number delta
 function ListMath.AutoScroll(cursorY, viewH, edge, maxSpeed)
   if edge <= 0 then return 0 end
   if cursorY < edge then
@@ -95,11 +66,6 @@ function ListMath.AutoScroll(cursorY, viewH, edge, maxSpeed)
   return 0
 end
 
----Moves `movingKeys` (in their current relative order) so the block starts at `insertIndex` (insert-before, 1..n+1).
----@param order any[] keys in their current order
----@param movingKeys any[]
----@param insertIndex integer
----@return any[] newOrder, boolean changed
 function ListMath.Reorder(order, movingKeys, insertIndex)
   local moving = {}
   for _, key in ipairs(movingKeys) do moving[key] = true end
@@ -123,14 +89,6 @@ function ListMath.Reorder(order, movingKeys, insertIndex)
   return newOrder, changed
 end
 
----Scroll offset that brings item `index` into view.
----@param tops number[]
----@param heights number[]
----@param offset number
----@param viewH number
----@param index integer
----@param align "nearest"|"top"|"center"?
----@return number
 function ListMath.ScrollTo(tops, heights, offset, viewH, index, align)
   local top, h = tops[index], heights[index]
   if not top then return offset end

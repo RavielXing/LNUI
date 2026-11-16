@@ -6,6 +6,11 @@ LfgService = Addon:NewModule('LfgService', 'AceEvent-3.0', 'AceBucket-3.0', 'Ace
 
 -- 一帧最多处理多少条结果变化。攒批会把开销挤进一帧，攒完要摊开做，不然单帧尖峰反而更高。
 local UPDATES_PER_FRAME = 10
+-- 单条更新只改了列表看不见的东西（年龄；同职业同职责换人这类成员构成没变的）时不整屏刷新，
+-- 但最多压这么多秒：之后再来一批，不管变没变都刷一次，年龄过滤、成员名字（粉丝标记）跟上。
+local HIDDEN_CHANGE_MAX_DELAY = 10
+-- 成员缓存的安全门间隔：同职业同职责换人成员构成不变，Update不换成员版本号，靠这个定时作废兜底。
+local ROSTER_SAFETY_INTERVAL = 10
 
 function LfgService:OnInitialize()
     self.activityHash = {}
@@ -20,6 +25,14 @@ function LfgService:OnInitialize()
     self.deferredUpdates = {}
     -- 最近一次收下的整轮结果里有哪些ID（含申请），单条更新靠它判断一条不在列表里的队伍该不该补进来。
     self.roundResultIds = {}
+
+    -- 性能诊断计数：只加整数，正式逻辑不读；PerfProbe 通过 GetUpdateStats 取。
+    self.perf = { shown = 0, hidden = 0, removed = 0, skip = 0, notify = 0, held = 0, flush = 0, rosterBump = 0, rosterSkip = 0, rosterSafety = 0 }
+    -- 成员缓存安全门上次生效的时间；第一次通知不额外抬，缓存本来就是新的。
+    self.rosterSafetyAt = GetTime()
+    -- 安全门要作废的队伍：单条更新读到了、但成员构成没变（没换成员版本号）的那些。同职业同职责换人一定伴着
+    -- 这支队伍的单条更新，没来更新的队伍客户端那份成员数据也没变，重读读到的还是一样的。弱键，对象丢了自动清。
+    self.rosterSuspects = setmetatable({}, { __mode = 'k' })
 
     self:RegisterEvent('LFG_LIST_SEARCH_RESULTS_RECEIVED')
     -- 失败事件单独接，为了拿它带的原因（throttled＝搜得太勤被服务端节流）；处理还是走收到结果那一个函数，只多带原因。
@@ -126,6 +139,7 @@ end
 
 function LfgService:UpdateActivity(id)
     if self:IsActivityRemoved(id) then
+        self.perf.skip = self.perf.skip + 1
         return
     end
 
@@ -141,10 +155,12 @@ function LfgService:UpdateActivity(id)
             local _, appStatus, pendingStatus = C_LFGList.GetApplicationInfo(id)
             if not issecretvalue(appStatus) and not issecretvalue(pendingStatus)
                 and (appStatus == nil or appStatus == 'none') and not pendingStatus then
+                self.perf.skip = self.perf.skip + 1
                 return
             end
             -- 这里没收进来不记成已删除：之后真申请了这支队伍，申请状态的更新还要能把它补进来。
             if not self:_CacheActivity(id, true) then
+                self.perf.skip = self.perf.skip + 1
                 return
             end
         end
@@ -155,7 +171,23 @@ function LfgService:UpdateActivity(id)
         local itemLevelWasValid = activity:GetItemLevel() and activity:IsItemLevelValid()
 		-- Update是三态（见Activity.lua顶部），只有== false才是队伍真没了。
 		-- 别写not：会把读不到也当删除，受限场景一进来整屏被清空。
-		if activity:Update() == false then
+        local oldRoster = activity:GetRosterVersion()
+        local result, shown = activity:Update()
+        -- 只数真读到了的：删掉的、读不到的本来就不碰成员缓存。
+        if result == true then
+            if activity:GetRosterVersion() ~= oldRoster then
+                self.perf.rosterBump = self.perf.rosterBump + 1
+            else
+                self.perf.rosterSkip = self.perf.rosterSkip + 1
+            end
+            -- 只要这次读到了、成员版本号没换，就可能是同职业同职责换人。
+            -- 不能只在 shown=false 时记：这次同时改了标题/评分/申请状态的话，shown 为真也照样没有换号。
+            if activity:GetRosterVersion() == oldRoster then
+                self.rosterSuspects[activity] = true
+            end
+        end
+        if result == false then
+            self.perf.removed = self.perf.removed + 1
             self:RemoveActivity(id)
         elseif itemLevelWasValid and not activity:IsItemLevelValid()
             and not (activity:IsApplication() and not activity:IsApplicationFinished()) then
@@ -163,10 +195,20 @@ function LfgService:UpdateActivity(id)
             -- 跟刷新后的样子一致。记成已删除，这一轮里它后面的更新不会再把它加回来。
             -- 只认“从够变成不够”：本来就不够、却在整轮结果里的队伍（PvP装等口径不同之类）保持原样。
             -- 正在申请的不动，申请状态还要显示。
+            self.perf.removed = self.perf.removed + 1
             self:RemoveActivity(id)
+        elseif shown then
+            -- 版本号在这里加，别等队列清空：客户端每0.2秒推一批，队列几乎清不空，人数、申请状态会一直显示旧值。
+            self.perf.shown = self.perf.shown + 1
+            self:BumpListVersion()
+        elseif result == true then
+            -- 只变了列表看不见的（年龄等）：不涨版本号，记下从什么时候开始压着，见NotifyListUpdated。
+            self.perf.hidden = self.perf.hidden + 1
+            self.hiddenChangeSince = self.hiddenChangeSince or GetTime()
+        else
+            -- 读不到、也没有申请状态要落：对象一个字段都没动，没有要压着等刷的东西。
+            self.perf.skip = self.perf.skip + 1
         end
-        -- 版本号在这里加，别等队列清空：客户端每0.2秒推一批，队列几乎清不空，年龄、人数会一直显示旧值。
-        self:BumpListVersion()
     end
 end
 
@@ -179,12 +221,19 @@ end
 -- onlyApplication：只收正在进行的申请（单条更新带来的、这一轮结果里没有的队伍，见UpdateActivity）。
 function LfgService:_CacheActivity(id, onlyApplication)
     -- 复用前几轮的对象，省掉建表开销，Update会把状态刷成新的。
-    local activity = self.activityPool[id] or Activity:New(id)
+    local pooled = self.activityPool[id]
+    local activity = pooled or Activity:New(id)
     -- 只有队伍真没了才放掉池里的对象，受限场景读不到时留在池里等下一轮。
-    if activity:Update() == false then
+    local result = activity:Update()
+    if result == false then
         self.activityPool[id] = nil
         self.activityPoolSeen[id] = nil
         return
+    end
+    -- 复用的对象这次真读到了，成员缓存也作废：Update只在队长或构成变了时换成员版本号，
+    -- 同职业同职责换了人的话，用户点刷新也还是旧名单。读不到（UNSET）的不换，换了成员缓存会去读secret的成员表。
+    if pooled and result == true then
+        activity:BumpRosterVersion()
     end
     self.activityPool[id] = activity
     self.activityPoolSeen[id] = self.activityPoolGen
@@ -245,6 +294,8 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
 
     self.activityPoolGen = self.activityPoolGen + 1
     self:BumpListVersion()
+    -- 整轮搜索会给读到的复用对象都换成员版本号（_CacheActivity），之前记的嫌疑一并清掉。
+    table.wipe(self.rosterSuspects)
 
     self.inSearch = false
     local applications = C_LFGList.GetApplications()
@@ -344,8 +395,7 @@ function LfgService:StartUpdateDrain()
             if next(pending) == nil then
                 frame:Hide()
                 -- 这一批处理完才通知列表刷新。
-                self:BumpListVersion()
-                self:SendMessage('MEETINGSTONE_ACTIVITIES_RESULT_UPDATED')
+                self:NotifyListUpdated()
             end
         end)
     end
@@ -354,6 +404,51 @@ function LfgService:StartUpdateDrain()
     end
 end
 
+-- 一批单条更新处理完：列表版本号从上次通知后变过才通知面板刷新（面板拿版本号当令牌，没变的通知只会白排一个定时器）。
+-- 没变、但压着看不见的变化超过HIDDEN_CHANGE_MAX_DELAY秒了，涨一次版本号照样通知，整屏重画一次把它们带上。
+-- 整屏刷新会把可见行全部重画、所有队伍重跑过滤，所以通知一发出去，之前压着的就都跟上了。
+function LfgService:NotifyListUpdated()
+    local version = self:GetListVersion()
+    if version == self.notifiedVersion then
+        local since = self.hiddenChangeSince
+        if not since or GetTime() - since < HIDDEN_CHANGE_MAX_DELAY then
+            self.perf.held = self.perf.held + 1
+            return
+        end
+        self.perf.flush = self.perf.flush + 1
+        self:BumpListVersion()
+        version = self:GetListVersion()
+    end
+    self.notifiedVersion = version
+    self.hiddenChangeSince = nil
+    self.perf.notify = self.perf.notify + 1
+    -- 安全门：每ROSTER_SAFETY_INTERVAL秒让这段时间里来过更新、成员构成却没变的队伍成员缓存失效一次，
+    -- 同职业同职责换人最多陈旧这么久。别全量抬：全部队伍一起作废，下一次刷新要把每支队伍的成员重读一遍。
+    local now = GetTime()
+    if now - self.rosterSafetyAt >= ROSTER_SAFETY_INTERVAL then
+        local suspects = self.rosterSuspects
+        for activity in pairs(suspects) do
+            activity:BumpRosterVersion()
+        end
+        table.wipe(suspects)
+        self.rosterSafetyAt = now
+        self.perf.rosterSafety = self.perf.rosterSafety + 1
+    end
+    self:SendMessage('MEETINGSTONE_ACTIVITIES_RESULT_UPDATED')
+end
+
+-- 性能诊断：看得见/只隐藏/删除/跳过，以及通知发/压/超时发。只给探针读。
+function LfgService:GetUpdateStats()
+    local p = self.perf
+    return p.shown, p.hidden, p.removed, p.skip, p.notify, p.held, p.flush, p.rosterBump, p.rosterSkip, p.rosterSafety
+end
+
+function LfgService:ResetUpdateStats()
+    local p = self.perf
+    p.shown, p.hidden, p.removed, p.skip = 0, 0, 0, 0
+    p.notify, p.held, p.flush = 0, 0, 0
+    p.rosterBump, p.rosterSkip, p.rosterSafety = 0, 0, 0
+end
 
 -- advancedFilter、activityIDsFilter是C_LFGList.Search的第6、第7个参数，由面板层按设置拼好传进来（这里不碰界面和存档），nil就是不传。
 -- 接口当场把表拷走，不用在这留引用。
@@ -391,8 +486,9 @@ function LfgService:AdoptSearch(activityId)
     self.dirty = false
 end
 
--- 列表内容的版本号，任何会让列表变样的事都加1，屏蔽名单这类外部变更由面板层再调一次。
--- 列表每150毫秒刷一轮，多数时候什么都没变，视图层只在版本号变了时才跑整条刷新链。
+-- 列表内容的版本号，任何会让列表变样的事都加1；面板拿它当变化令牌。屏蔽名单、过滤条件这类外部变更不进版本号，
+-- 面板层直接调列表的Refresh()。列表刷新不是定时轮询：一批单条更新处理完（NotifyListUpdated）才通知面板，
+-- 面板等0.15秒再刷，所以“只变了年龄”这种列表看不见的更新别涨它，不然每条都是一次整屏重画。
 function LfgService:BumpListVersion()
     self.listVersion = (self.listVersion or 0) + 1
 end

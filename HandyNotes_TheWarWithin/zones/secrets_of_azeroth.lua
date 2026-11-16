@@ -15,7 +15,6 @@ local Path = ns.poi.Path
 
 local QuestStatus = ns.tooltip.QuestStatus
 
-
 local tanaris = ns.maps[71] or Map({id = 71, settings = false})
 local zuldazar = ns.maps[862] or Map({id = 862, settings = false})
 local desolace = ns.maps[66] or Map({id = 66, settings = false})
@@ -33,7 +32,6 @@ local maldraxxus = ns.maps[1536] or Map({id = 1536, settings = false})
 
 local dornogal = ns.maps[2339] or Map({id = 2339, settings = true})
 
-
 local SecretOfAzeroth = Class('SecretOfAzeroth', Collectible, {
     icon = 'peg_gn',
     scale = 2,
@@ -41,7 +39,6 @@ local SecretOfAzeroth = Class('SecretOfAzeroth', Collectible, {
 })
 
 local START_QUEST = 84617
-
 
 local CELEBRATION_CRATES = {
     [1] = {
@@ -169,7 +166,6 @@ for num, crate in ipairs(CELEBRATION_CRATES) do
     })
 end
 
-
 thousandNeedles.nodes[64938438] = SecretOfAzeroth({
     label = '{item:228768}',
     note = L['water_resistant_receipt_note'],
@@ -183,7 +179,6 @@ thousandNeedles.nodes[64938438] = SecretOfAzeroth({
     }
 })
 
-
 ashenvale.nodes[47903840] = SecretOfAzeroth({
     label = '{spell:463368}',
     note = L['8_mildewed_celebration_crate'],
@@ -192,7 +187,6 @@ ashenvale.nodes[47903840] = SecretOfAzeroth({
         Buff({id = 463368})
     }
 })
-
 
 ahnQiraj.nodes[44559008] = SecretOfAzeroth({
     label = '{item:228772}',
@@ -203,7 +197,6 @@ ahnQiraj.nodes[44559008] = SecretOfAzeroth({
         Item({item = 228772, bag = true})
     }
 })
-
 
 local Alyx = Class('Alyx', SecretOfAzeroth, {
     label = '{npc:226683}',

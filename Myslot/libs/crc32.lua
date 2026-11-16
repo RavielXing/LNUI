@@ -56,6 +56,7 @@ local function enc(t)
     local crc, l = 0xFFFFFFFF, #t
     for i = 1, l do
         crc = bit_bxor(bit_rshift(crc, 8), consts[bit_band(bit_bxor(crc, t[i]), 0xFF) + 1])
+
         if i % 1024 == 0 then
             local co, isMain = co_running()
             if co and not isMain then co_yield() end

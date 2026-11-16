@@ -6,7 +6,6 @@ local max, select, pairs = math.max, select, pairs
 
 local CreateFrame, UIParent = CreateFrame, UIParent
 
-
 local function UpdateImageAnchor(self)
 	if self.resizing then return end
 	local frame = self.frame
@@ -67,7 +66,6 @@ local methods = {
 		self.resizing = nil
 		UpdateImageAnchor(self)
 	end,
-
 
 	["OnWidthSet"] = function(self, width)
 		UpdateImageAnchor(self)

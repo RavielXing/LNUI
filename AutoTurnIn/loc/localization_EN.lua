@@ -8,7 +8,7 @@ local replaceTable = {
 		["zhTW"]=true,
 		["ptBR"]=true,
 		["zhCN"]=true }
-		
+
 if (replaceTable[GetLocale()])  then
 privateTable.L = setmetatable({
 	["global settings"]="Global settings",
@@ -24,7 +24,7 @@ privateTable.L = setmetatable({
 	["dontlootfalse"]="loot most expensive reward",
 	["dontloottrue"]="do not complete quests with rewards",
 	["resetbutton"]="reset",
-	
+
 	["questTypeLabel"] = "Quests to handle",
 	["questTypeAll"] = "all",
     ["questTypeList"] = "daily",
@@ -37,33 +37,33 @@ privateTable.L = setmetatable({
 	["lootTypeFalse"]="don't turn in",
 	["lootTypeGreed"]="loot most expensive reward",
 	["lootTypeNeed"]="loot by parameters",
-	
+
 	["tournamentLabel"]="Argent Tournament",
 	["tournamentWrit"]="Champion's Writ",
 	["tournamentPurse"]="Champion's Purse",
-	
+
 	["DarkmoonTeleLabel"]="Darkmoon: teleport to the cannon",
 	["ToDarkmoonLabel"]="Darkmoon: teleport to island",
 	["DarkmoonFaireTeleport"]="Teleportologist Fozlebub",
 	["DarkmoonAutoLabel"]="Darkmoon: start the game!",
 	["Darkmoon Island"]="Darkmoon Island",
 	["Darkmoon Faire Mystic Mage"]="Darkmoon Faire Mystic Mage",
-	
+
 	["ReviveBattlePetLabel"]="Heal battle pets",
 	["ReviveBattlePetQ"]="I'd like to heal and revive my battle pets.",
 	["ReviveBattlePetA"]="A small fee for supplies is required.",
-	
+
 	["DismissKyrianStewardLabel"]="Dismiss Kyrian Steward.",
 	["CovenantSwapGossipCompletion"]="Complete Covenant Swap Dialog",
 	["The Jade Forest"]="The Jade Forest",
     ["Scared Pandaren Cub"]="Scared Pandaren Cub",
-	
+
 	["rewardtext"]="Print quest competition text",
 	["questlevel"]="Show quest level",
 	["watchlevel"]="Show watched quest level",
 	["autoequip"]="Equip received reward",
 	["togglekey"]="Enable/disable key",
-	
+
 	['Jewelry']="Jewelry",
 	["rewardlootoptions"]="Reward loot rules",
 	['greedifnothing']='Greed if nothing found',
@@ -81,7 +81,7 @@ privateTable.L = setmetatable({
 	["cantstopignore"]="Can't stop ignoring this NPC",
 	},
 	{__index = function(table, index) return index end})
-	
+
 privateTable.L.quests = {
 ['Making Amends']={item="Runecloth", amount=40, currency=false},
 ['War at Sea']={item="Mageweave Cloth", amount=40, currency=false},
@@ -125,7 +125,6 @@ privateTable.L.quests = {
 ["Rimblat's Stone"]={donotaccept=true},
 ["Tarenar's Talisman"]={donotaccept=true},
 ["Vex'tul's Armbands"]={donotaccept=true},
-
 
 ["More Feathers"]={item="Arakkoa Feather", amount=30, currency=false},
 ["More Marks of Kil'jaeden"]={item="Mark of Kil'jaeden", amount=10, currency=false},

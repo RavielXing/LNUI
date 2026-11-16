@@ -1,6 +1,4 @@
--- Shows all Auctionator shopping lists and their search terms, and includes
--- buttons to register a callback to (for example) do search, edit and delete
--- commands
+
 AuctionatorShoppingTabListsContainerMixin = {}
 
 RowType = {
@@ -15,49 +13,38 @@ local buttonSpacing = 60
 local buttonHeight = 20
 local draggingTermAlpha = 0.5
 
--- Callbacks to add wanted behaviour, e.g. editing a list or searching for a
--- search term
--- When a list is expanded to show its search terms
 function AuctionatorShoppingTabListsContainerMixin:SetOnListExpanded(func)
   self.onListExpanded = func
 end
 
--- When a list is collapsed by an explicit button press to hide its search terms
 function AuctionatorShoppingTabListsContainerMixin:SetOnListCollapsed(func)
   self.onListCollapsed = func
 end
 
--- When the search button is clicked on a particular list
 function AuctionatorShoppingTabListsContainerMixin:SetOnListSearch(func)
   self.onListSearch = func
 end
 
--- When the edit button is clicked on a particular list
 function AuctionatorShoppingTabListsContainerMixin:SetOnListEdit(func)
   self.onListEdit = func
 end
 
--- When the delete button is clicked on a particular list
 function AuctionatorShoppingTabListsContainerMixin:SetOnListDelete(func)
   self.onListDelete = func
 end
 
--- When the edit button is clicked on a particular search term in a list
 function AuctionatorShoppingTabListsContainerMixin:SetOnSearchTermEdit(func)
   self.onSearchTermEdit = func
 end
 
--- When the delete button is clicked on a particular search term in a list
 function AuctionatorShoppingTabListsContainerMixin:SetOnSearchTermDelete(func)
   self.onSearchTermDelete = func
 end
 
--- When the search term is just clicked
 function AuctionatorShoppingTabListsContainerMixin:SetOnSearchTermClicked(func)
   self.onSearchTermClicked = func
 end
 
--- When a search term is dragged to a different position
 function AuctionatorShoppingTabListsContainerMixin:SetOnListItemDrag(func)
   self.onListItemDrag = func
 end
@@ -139,7 +126,6 @@ end
 function AuctionatorShoppingTabListsContainerMixin:OnShow()
   self:Populate()
 
-  -- Listen to events to make sure the lists view is up to date
   Auctionator.EventBus:Register(self, {
     Auctionator.Shopping.Events.ListMetaChange,
     Auctionator.Shopping.Events.ListItemChange,

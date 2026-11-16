@@ -7,14 +7,13 @@ end
 
 function AF.GetBestScale()
 
-
     local factor = AF.GetPixelFactor()
     local mult
-    if factor >= 0.71 then 
+    if factor >= 0.71 then
         mult = 1
-    elseif factor >= 0.53 then 
+    elseif factor >= 0.53 then
         mult = 1.15
-    else 
+    else
         mult = 1.7
     end
     return AF.Clamp(AF.RoundToDecimal(factor * mult, 2), 0.5, 1.5)
@@ -41,7 +40,6 @@ function AF.GetNearestPixelSize(uiUnitSize, layoutScale, minPixels)
 
     return numPixels * uiUnitFactor / layoutScale
 end
-
 
 function AF.ConvertPixels(desiredPixels)
     return AF.GetNearestPixelSize(desiredPixels, AF.UIParent:GetEffectiveScale())
@@ -194,7 +192,6 @@ function AF.SetSize(region, width, height)
     if height then AF.SetHeight(region, height) end
 end
 
-
 function AF.SetPoint(region, ...)
     if not region._points then region._points = {} end
     local point, relativeTo, relativePoint, offsetX, offsetY
@@ -203,15 +200,15 @@ function AF.SetPoint(region, ...)
     if n == 1 then
         point = ...
     elseif n == 2 then
-        if type(select(2, ...)) == "number" then 
+        if type(select(2, ...)) == "number" then
             point, offsetX = ...
-        else 
+        else
             point, relativeTo = ...
         end
     elseif n == 3 then
-        if type(select(2, ...)) == "number" then 
+        if type(select(2, ...)) == "number" then
             point, offsetX, offsetY = ...
-        else 
+        else
             point, relativeTo, relativePoint = ...
         end
     elseif n == 4 then
@@ -431,10 +428,6 @@ function AF.DefaultUpdatePixels(frame)
     DefaultUpdatePixels(frame)
 end
 
-
-
-
-
 local InCombatLockdown = InCombatLockdown
 local queue = AF.NewQueue()
 
@@ -525,7 +518,7 @@ function AF.AddToPixelUpdater_OnShow(r, target, fn, combatSafeOnly)
     if not onShowHooks[target] then
         onShowHooks[target] = function(self)
             if not lastPixelUpdateTime or (lastOnShows[self] == lastPixelUpdateTime) then
-                return 
+                return
             end
             lastOnShows[self] = lastPixelUpdateTime
 
@@ -844,8 +837,8 @@ function AF.GetAnchorPoints_Complex(arrangement, spacingX, spacingY)
 end
 
 function AF.GetAnchorPoints_GroupHeader(arrangement, spacingX, spacingY)
-    local point, relativePoint, x, y 
-    local headerPoint, columnAnchorPoint, columnSpacing 
+    local point, relativePoint, x, y
+    local headerPoint, columnAnchorPoint, columnSpacing
 
     if arrangement == "bottom_to_top_then_left" then
         point = "BOTTOMRIGHT"

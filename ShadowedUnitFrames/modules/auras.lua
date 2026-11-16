@@ -204,7 +204,6 @@ function Auras:DisableContainers(frame)
 	end
 end
 
-
 local function getAuraSpacing()
 	return ShadowUF.db.profile.auras.spacingH or 2, ShadowUF.db.profile.auras.spacingV or 2
 end
@@ -326,7 +325,6 @@ local function positionButton(id, group, config)
 		position.initialAnchor(button, 0)
 	end
 end
-
 
 local function positionAllButtonsDynamic(group, config)
 	local position = positionData[getPositionKey(config, group.forcedGrowH, group.forcedGrowV)]
@@ -453,7 +451,7 @@ local function updateButton(id, group, config)
 	button:Hide()
 
 	positionButton(id, group, config)
-	
+
 	Auras:UpdateCooldownText(button, config)
 end
 
@@ -542,7 +540,6 @@ function Auras:UpdateStackText(record, config, buttonSize)
 end
 
 Auras.updateButton = updateButton
-
 
 local pendingRebuilds = {}
 local regenWatcher, rebuildAnnounced
@@ -1851,9 +1848,6 @@ function Auras:UpdateFilter(frame)
 	end
 end
 
-
-
-
 local function renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, durationObject, caster, isRemovable, nameplateShowPersonal, spellID, canApplyAura, isPlayerAura, auraInstanceID)
 
 	frame.totalAuras = frame.totalAuras + 1
@@ -1909,7 +1903,7 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 	button.filter = filter
 	button.unit = frame.parent.unitSUF
 	button.icon:SetTexture(texture)
-	
+
 	if( button.stack ) then
 		if( ShadowUF.db.profile.auras.disableStacks ) then
 			button.stack:SetText("")
@@ -1923,10 +1917,9 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		end
 		button.stack:Show()
 	end
-	
+
 	button:Show()
 end
-
 
 local configTestTextures = {
 	buffs = {"Interface\\Icons\\Spell_Nature_Rejuvenation", "Interface\\Icons\\Spell_Holy_PowerWordShield", "Interface\\Icons\\Spell_Nature_Regeneration", "Interface\\Icons\\Spell_Holy_FlashHeal", "Interface\\Icons\\Spell_Nature_LightningShield", "Interface\\Icons\\Spell_Holy_DevotionAura"},
@@ -2186,6 +2179,6 @@ function Auras:Update(frame)
 			end
 		end
 	end
-	
+
 	self:UpdateBossDebuffs(frame)
 end

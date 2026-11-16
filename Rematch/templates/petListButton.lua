@@ -3,7 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
-
 RematchCommonPetListButtonMixin = {}
 
 function RematchCommonPetListButtonMixin:OnEnter()
@@ -22,7 +21,7 @@ end
 
 function RematchCommonPetListButtonMixin:OnLeave()
     rematch.textureHighlight:Hide()
-    if GetMouseFoci()[1]~=self.Icon then 
+    if GetMouseFoci()[1]~=self.Icon then
         rematch.cardManager:OnLeave(rematch.petCard,self,self.petID)
     end
     SetCursor(nil)
@@ -41,22 +40,22 @@ function RematchCommonPetListButtonMixin:OnMouseUp(button)
 end
 
 function RematchCommonPetListButtonMixin:OnClick(button)
-    if rematch.petHerder:IsTargeting() then 
+    if rematch.petHerder:IsTargeting() then
         if button=="RightButton" then
             rematch.dialog:Hide()
         else
             rematch.petHerder:HerdPetID(self.petID)
         end
-    elseif rematch.petInfo:Fetch(self.petID).needsFanfare then 
+    elseif rematch.petInfo:Fetch(self.petID).needsFanfare then
         if settings.PetCardMinimized then
             settings.PetCardMinimized = false
             rematch.petCard:Configure()
             rematch.petCard:Update()
         end
         rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
-    elseif button=="RightButton" and not self.noPickup then 
+    elseif button=="RightButton" and not self.noPickup then
         rematch.menus:Show("PetMenu",self,self.petID,"cursor")
-    else 
+    else
         rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
     end
 end
@@ -81,7 +80,6 @@ function RematchCommonPetListButtonMixin:OnDragStart()
         C_PetJournal.PickupPet(self.petID)
     end
 end
-
 
 RematchNormalPetListButtonMixin = {}
 
@@ -116,15 +114,15 @@ function RematchNormalPetListButtonMixin:Fill(petID,dim)
         self.Breed:SetFontObject(settings.LargerBreedText and "GameFontNormal" or "GameFontNormalSmall")
         self.Breed:SetText(petInfo.breedName)
         self.Breed:Show()
-        breedWidth = 28 
+        breedWidth = 28
     else
         self.Breed:Hide()
     end
 
-    local badgeXoff = -1-notesWidth 
+    local badgeXoff = -1-notesWidth
     local badgesWidth = rematch.badges:AddBadges(self.Badges,"pets",petID,"TOPRIGHT",self,"TOPRIGHT",badgeXoff,-8,-1)
 
-    local left = 50 
+    local left = 50
     local right = -(4 + max(notesWidth+badgesWidth,breedWidth))
 
     self.PetName:SetPoint("TOPLEFT",left,-2)
@@ -155,13 +153,12 @@ function RematchNormalPetListButtonMixin:Fill(petID,dim)
     end
 end
 
-
 RematchCompactPetListButtonMixin = {}
 
 function RematchCompactPetListButtonMixin:Fill(petID,dim)
     local petInfo = rematch.petInfo:Fetch(petID)
     self.petID = petID
-    local right = -37 
+    local right = -37
     local tint = dim and "grey" or petInfo.tint
 
     self.petID = petID
@@ -195,7 +192,7 @@ function RematchCompactPetListButtonMixin:Fill(petID,dim)
         self.Badges[1]:SetPoint("RIGHT",right,0)
     end
 
-    local badgeXoff = right 
+    local badgeXoff = right
     local badgesWidth = rematch.badges:AddBadges(self.Badges,"pets",petID,"TOPRIGHT",self,"TOPRIGHT",badgeXoff,-7,-1)
 
     right = right - badgesWidth
@@ -214,7 +211,6 @@ function RematchCompactPetListButtonMixin:Fill(petID,dim)
     end
 end
 
-
 RematchPetPickupIconMixin = {}
 
 function RematchPetPickupIconMixin:OnEnter()
@@ -224,7 +220,7 @@ end
 
 function RematchPetPickupIconMixin:OnLeave()
     rematch.textureHighlight:Hide()
-    if GetMouseFoci()[1]~=self:GetParent() then 
+    if GetMouseFoci()[1]~=self:GetParent() then
         rematch.cardManager:OnLeave(rematch.petCard,self:GetParent(),self.petID)
     end
     if rematch.textureDrag:IsDragging() and not GetCursorInfo() then
@@ -261,7 +257,7 @@ function RematchPetPickupIconMixin:OnMouseUp(button)
             end
         end
 
-        if button=="RightButton" and not self.noPickup then 
+        if button=="RightButton" and not self.noPickup then
             rematch.menus:Show(self:GetParent().forQueue and "QueueListMenu" or "PetMenu",self,petID,"cursor")
         elseif petInfo.isOwned and petInfo.idType=="pet" and not self:GetParent().noPickup then
             if rematch.utils:HandleSpecialPetClicks(petID) then

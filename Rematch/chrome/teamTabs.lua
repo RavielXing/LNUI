@@ -30,7 +30,7 @@ function rematch.teamTabs:Update()
                 self.Tabs[tabIndex].groupID = groupID
                 tabIndex = tabIndex + 1
             else
-                group.showTab = nil 
+                group.showTab = nil
             end
         end
     end
@@ -43,7 +43,7 @@ function rematch.teamTabs:Update()
     for i=tabIndex,#self.Tabs do
         self.Tabs[i]:Hide()
     end
-    local numTabs = rematch.savedGroups:GetNumTeamTabs() 
+    local numTabs = rematch.savedGroups:GetNumTeamTabs()
     local scale, yoff
     if numTabs<=11 then
         scale,yoff = 1,-64

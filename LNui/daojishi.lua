@@ -41,7 +41,7 @@ local function SetProposalTimerText(dialog, secs)
         container:SetWidth(dialog:GetWidth() - 16)
         container:SetHeight(22)
         container:SetFrameLevel(dialog:GetFrameLevel() + 1)
-        
+
         container:SetBackdrop({
             bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
             edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -52,14 +52,14 @@ local function SetProposalTimerText(dialog, secs)
         })
         container:SetBackdropColor(0, 0, 0, 0.8)
         container:SetBackdropBorderColor(1, 1, 1, 1)
-        
+
         dialog.bqtProgressBarContainer = container
 
         local bar = CreateFrame("StatusBar", nil, container)
         bar:SetPoint("TOPLEFT", container, "TOPLEFT", 6, -6)
         bar:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -6, 6)
         bar:SetStatusBarTexture("Interface\\AddOns\\LNui\\Media\\123.tga") -- 材质
-        
+
         bar:SetMinMaxValues(0, secs)
         bar:SetValue(secs)
         bar:SetFrameLevel(container:GetFrameLevel() + 1)

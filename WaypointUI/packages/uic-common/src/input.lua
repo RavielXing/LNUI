@@ -17,7 +17,7 @@ local UIDEF = {
     UIInputCaret     = UIKit.Define.Texture{ path = Path.Root .. "\\Art\\Primitives\\Box" }
 }
 
-do 
+do
     local TEXT_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
     local CARET_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
     local PLACEHOLDER_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.5 }

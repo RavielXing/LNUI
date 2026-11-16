@@ -30,15 +30,14 @@ local function Hex(r, g, b)
 	if(type(r) == 'table') then
 		if(r.r) then r, g, b = r.r, r.g, r.b else r, g, b = unpack(r) end
 	end
-	
+
 	if(not r or not g or not b) then
 		r, g, b = 1, 1, 1
 	end
-	
+
 	return format('|cff%02x%02x%02x', r*255, g*255, b*255)
 end
 
--- http://www.wowwiki.com/ColorGradient
 local function ColorGradient(perc, ...)
 	if perc >= 1 then
 		local r, g, b = select(select('#', ...) - 2, ...)
@@ -47,7 +46,7 @@ local function ColorGradient(perc, ...)
 		local r, g, b = ...
 		return r, g, b
 	end
-	
+
 	local num = select('#', ...) / 3
 
 	local segment, relperc = math.modf(perc*(num-1))
@@ -56,8 +55,6 @@ local function ColorGradient(perc, ...)
 	return r1 + (r2-r1)*relperc, g1 + (g2-g1)*relperc, b1 + (b2-b1)*relperc
 end
 
---GuildControlGetNumRanks()
---GuildControlGetRankName(index)
 ycc.guildRankColor = setmetatable({}, {
 	__index = function(t, i)
 		if i then
@@ -94,7 +91,6 @@ ycc.classColor = setmetatable({}, {
 	end
 })
 
-
 local WHITE = {1,1,1}
 ycc.classColorRaw = setmetatable({}, {
     __index = function(t, i)
@@ -104,7 +100,6 @@ ycc.classColorRaw = setmetatable({}, {
         return c
     end
 })
-
 
 if CUSTOM_CLASS_COLORS then
 	CUSTOM_CLASS_COLORS:RegisterCallback(function()

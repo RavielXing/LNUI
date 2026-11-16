@@ -131,7 +131,6 @@ function AF.UpdateFont(fontObj, font, size, outline)
     size = size or _size
     outline = outline or _flags
 
-
     if type(size) == "string" then
         size = tonumber(size) + _size
     end

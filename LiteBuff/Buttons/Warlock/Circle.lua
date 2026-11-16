@@ -16,10 +16,7 @@ button:RequireSpell(48018)
 button:SetAttribute("spell", transmitSpell.spell)
 button:SetAttribute("spell2", ceateSpell.spell)
 
-
 function button:OnTooltipRightText(tooltip)
 	tooltip:AddLine(L["right click"]..ceateSpell.spell, 1, 1, 1, 1)
 end
-
-
 

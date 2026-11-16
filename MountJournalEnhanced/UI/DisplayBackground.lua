@@ -1,6 +1,6 @@
 local _, ADDON = ...
 
-local doStrip = false 
+local doStrip = false
 
 ADDON:RegisterUISetting('displayBackground', "original", ADDON.L.SETTING_DISPLAY_BACKGROUND, function(value)
     if ADDON.initialized then

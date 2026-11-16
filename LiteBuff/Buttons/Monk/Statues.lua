@@ -20,7 +20,7 @@ function button:OnUpdateTimer()
         if issecretvalue and issecretvalue(st) then st = 0 end
         if issecretvalue and issecretvalue(du) then du = 0 end
     end
-    
+
     if st > 0 and du > 0 then
         return "NONE", st + du
     end

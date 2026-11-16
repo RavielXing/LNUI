@@ -3,7 +3,6 @@ local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
 
-
 local changelogsFrame
 local init
 

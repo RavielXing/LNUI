@@ -1,4 +1,4 @@
-local AddOnFolderName = ... 
+local AddOnFolderName = ...
 local private = select(2, ...)
 
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
@@ -13,7 +13,6 @@ private.Preferences.DisabledIntegrations.Honor = {
     order = 130,
     width = "double",
 }
-
 
 local honorBonusIds = {
     [9421] = { itemLevel = 366, upgradeLevel = 1, maxUpgradeLevel = 5},

@@ -97,7 +97,7 @@ db.L_UPLOAD = "Upload your Blueprint online!"
 db.L_ONLY_INCOMPLETE = "Only Incomplete Vendors"
 db.L_CRAFTABLE = "(%d craftable)"
 
-if GetLocale() == "zhCN" then 
+if GetLocale() == "zhCN" then
   db.L_LOADING_ITEM = "正在加载物品..."
   db.L_LOADING_VENDOR = "正在加载商人..."
   db.L_LOADING_QUEST = "正在加载任务..."
@@ -194,7 +194,7 @@ if GetLocale() == "zhCN" then
   db.L_UPLOAD = "在线上传您的蓝图！"
   db.L_ONLY_INCOMPLETE = "仅未完成的商人"
   db.L_CRAFTABLE = "(%d 可制作)"
-elseif GetLocale() == "zhTW" then 
+elseif GetLocale() == "zhTW" then
   db.L_LOADING_ITEM = "正在載入物品..."
   db.L_LOADING_VENDOR = "正在載入商人..."
   db.L_LOADING_QUEST = "正在載入任務..."

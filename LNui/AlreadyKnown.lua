@@ -25,7 +25,6 @@ local _G = _G
 	AlreadyKnownSettings = initDB(AlreadyKnownSettings, dbDefaults)
 	local db = AlreadyKnownSettings
 
-
 	local function Debug(text, ...)
 		if (not db) or (not db.debug) then return end
 
@@ -53,38 +52,36 @@ local _G = _G
 	local knownTable = {}
 
 	local questItems = {
-				[128491] = 39359, -- Alliance
-				[128251] = 39359, -- Horde
-				[128250] = 39358, -- Alliance
-				[128489] = 39358, -- Horde
-				[181313] = 62420, -- Snapper Soul
-				[181314] = 62421, -- Gulper Soul
-				[182165] = 62422, -- Ardenmoth Soul
-				[182166] = 62423, -- Ursine soul
-				[182168] = 62424, -- Crane Soul
-				[182169] = 62425, -- Veilwing Soul
-				[182170] = 62426, -- Gryphon Soul
-				[182171] = 62427, -- Hippogryph Soul
-				[182172] = 62428, -- Equine Soul
-				[182174] = 62429, -- Leonine Soul
-				[182175] = 62430, -- Moose Soul
-				[182176] = 62431, -- Shadowstalker Soul
-				[182177] = 62432, -- Owlcat Soul
-				[182178] = 62433, -- Raptor Soul
-				[182179] = 62434, -- Runestag Soul
-				[182180] = 62435, -- Stag Soul
-				[182181] = 62437, -- Tiger soul
-				[182182] = 62438, -- Lupine Soul
-				[182183] = 62439, -- Wolfhawk Soul
-				[182184] = 62440, -- Wyvern Soul
-				[182185] = 62436, -- Shrieker Soul
+				[128491] = 39359,
+				[128251] = 39359,
+				[128250] = 39358,
+				[128489] = 39358,
+				[181313] = 62420,
+				[181314] = 62421,
+				[182165] = 62422,
+				[182166] = 62423,
+				[182168] = 62424,
+				[182169] = 62425,
+				[182170] = 62426,
+				[182171] = 62427,
+				[182172] = 62428,
+				[182174] = 62429,
+				[182175] = 62430,
+				[182176] = 62431,
+				[182177] = 62432,
+				[182178] = 62433,
+				[182179] = 62434,
+				[182180] = 62435,
+				[182181] = 62437,
+				[182182] = 62438,
+				[182183] = 62439,
+				[182184] = 62440,
+				[182185] = 62436,
 	}
-
 
 	local specialItems = {
 				[152964] = { 141605, 11, 269 }
 	}
-
 
 	local containerItems = {
 			[21740] = {
@@ -107,7 +104,7 @@ local _G = _G
 				21734,
 				21735
 			},
-		-- WoD
+
 			[128319] = {
 				128318
 			}
@@ -463,7 +460,7 @@ hooksecurefunc("MerchantFrame_UpdateMerchantInfo", _hookMerchant)
 		button1 = OKAY,
 		showAlert = true,
 		hasEditBox = true,
-		editBoxWidth = 260, --350,
+		editBoxWidth = 260,
 		OnShow = function (self, data)
 			self:GetEditBox():SetText("Something went wrong!")
 		end,
@@ -615,7 +612,7 @@ hooksecurefunc("MerchantFrame_UpdateMerchantInfo", _hookMerchant)
 					local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
 					line = line .. "\n" .. _debugTooltipData(tooltipData)
 				end
-				local dialog = StaticPopup_Show("ALREADYKNOWN_DEBUG", tostring(itemLink)) -- Send to dialog for easy copy&paste for end user
+				local dialog = StaticPopup_Show("ALREADYKNOWN_DEBUG", tostring(itemLink))
 					if dialog then
 		 			dialog.data = line
 		 		end
@@ -626,7 +623,6 @@ hooksecurefunc("MerchantFrame_UpdateMerchantInfo", _hookMerchant)
 			Print("%s No item under mouse?", RED_FONT_COLOR:WrapTextInColorCode("!!!"))
 		end
 	end
-
 
 	local function _RGBToHex(r, g, b)
 		r = r <= 255 and r >= 0 and r or 0
@@ -670,7 +666,6 @@ hooksecurefunc("MerchantFrame_UpdateMerchantInfo", _hookMerchant)
 		}
 		ColorPickerFrame:SetupColorPickerAndShow(options)
 	end
-
 
 	SLASH_ALREADYKNOWN1 = "/alreadyknown"
 	SLASH_ALREADYKNOWN2 = "/ak"

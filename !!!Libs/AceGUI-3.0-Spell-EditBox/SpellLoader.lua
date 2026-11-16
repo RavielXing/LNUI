@@ -36,14 +36,14 @@ function SpellLoader:StartLoading()
 		["Interface\\Icons\\Trade_Tailoring"] = true,
 		["Interface\\Icons\\Temp"] = true,
 	}
-		
+
 	local timeElapsed, totalInvalid, currentIndex = 0, 0, 0
 	self.loader = CreateFrame("Frame")
 	self.loader:SetScript("OnUpdate", function(self, elapsed)
 		timeElapsed = timeElapsed + elapsed
 		if( timeElapsed < TIMER_THROTTLE ) then return end
 		timeElapsed = timeElapsed - TIMER_THROTTLE
-		
+
 		if( totalInvalid >= 5000 ) then
 			self:Hide()
 			return
@@ -51,19 +51,19 @@ function SpellLoader:StartLoading()
 
 		for spellID=currentIndex + 1, currentIndex + SPELLS_PER_RUN do
 			local name, rank, icon = GetSpellInfo(spellID)
-			
+
 			if( name and not blacklist[icon] and rank ~= SPELL_PASSIVE ) then
 				name = string.lower(name)
-				
+
 				SpellLoader.spellsLoaded = SpellLoader.spellsLoaded + 1
 				spells[spellID] = string.lower(name)
-				
+
 				totalInvalid = 0
 			else
 				totalInvalid = totalInvalid + 1
 			end
 		end
-		
+
 		if( currentIndex % 5000 == 0 ) then
 			for predictor in pairs(predictors) do
 				if( predictor:IsVisible() ) then
@@ -72,7 +72,6 @@ function SpellLoader:StartLoading()
 			end
 		end
 
-		
 		currentIndex = currentIndex + SPELLS_PER_RUN
 	end)
 end

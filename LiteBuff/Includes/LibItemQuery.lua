@@ -1,12 +1,11 @@
 
-
 local type = type
 local InCombatLockdown = InCombatLockdown
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local pairs = pairs
 local next = next
 
-local VERSION = 1.02  
+local VERSION = 1.02
 local LIBNAME = "LibItemQuery"
 
 local lib = _G[LIBNAME]

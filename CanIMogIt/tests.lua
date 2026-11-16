@@ -129,7 +129,7 @@ local testsBriarlynn = {
         ["expected"] = CanIMogIt.UNKNOWN,
     },
     ["Warbound items hide with Show Non Transmoggable off"] = {
-        ["itemID"] = 220304, 
+        ["itemID"] = 220304,
         ["expected"] = CanIMogIt.NOT_TRANSMOGABLE_WARBOUND,
         ["textExpected"] = "",
         ["options"] = {
@@ -143,7 +143,6 @@ local tests = {
     ["Kamadyn"] = testsKamadyn,
     ["Briarlynn"] = testsBriarlynn,
 }
-
 
 function CanIMogIt.Tests:RunTests(characterName, verbose)
     if characterName == nil then
@@ -232,7 +231,6 @@ function CanIMogIt.Tests:RunTest(testName, test, verbose)
     return true
 end
 
-
 local currentOptions = {}
 
 function CanIMogIt.Tests:SetOptions(options)
@@ -249,7 +247,6 @@ function CanIMogIt.Tests:ResetOptions()
     currentOptions = {}
 end
 
-
 function CanIMogIt.Tests:EnableSkipTimer()
     CanIMogIt:Print("Skip Timer enabled")
 
@@ -262,7 +259,7 @@ function CanIMogIt.Tests:EnableSkipTimer()
 
     local lastTime = GetTime()
 
-    local threshold = 0.05  
+    local threshold = 0.05
 
     CanIMogIt.Tests.frame:SetScript("OnUpdate", function(self, elapsed)
         local currentTime = GetTime()

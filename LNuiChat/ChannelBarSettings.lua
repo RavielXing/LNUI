@@ -56,9 +56,8 @@ local function GetChannelBar()
     return cbRef
 end
 
--- ==========================================
 -- 初始化聊天条所有设置
--- ==========================================
+
 local function ResetAllChatBarSettings()
     local db = _G.LNuiChatDB
     if not db then return end
@@ -81,9 +80,8 @@ local function ResetAllChatBarSettings()
     db.inputAttachTo     = nil
 end
 
--- ==========================================
 -- 自定义确认框
--- ==========================================
+
 local initConfirmFrame
 
 local function HideInitConfirm()
@@ -175,9 +173,8 @@ local function ShowInitConfirm(onConfirm)
     initConfirmFrame:Show()
 end
 
--- ==========================================
 -- 设置面板刷新
--- ==========================================
+
 function _G.LNuiChatSettings_Update()
     local panel = _G.LNuiChatSettingsPanel
     if not panel or not panel.boxes then return end
@@ -319,9 +316,9 @@ local function CreatePanel()
     none:SetText("全不选")
 
     f:SetScript("OnShow", function()
-        if f.created then 
+        if f.created then
             _G.LNuiChatSettings_Update()
-            return 
+            return
         end
         f.created = true
 
@@ -335,7 +332,7 @@ local function CreatePanel()
             for _, cfg in ipairs(configs) do
                 if cb.SetButtonVisible then cb:SetButtonVisible(cfg.key, true) end
             end
-            for _, box in pairs(f.boxes) do 
+            for _, box in pairs(f.boxes) do
                 if box and box.SetChecked then box:SetChecked(true) end
             end
         end)
@@ -344,7 +341,7 @@ local function CreatePanel()
             for _, cfg in ipairs(configs) do
                 if cb.SetButtonVisible then cb:SetButtonVisible(cfg.key, false) end
             end
-            for _, box in pairs(f.boxes) do 
+            for _, box in pairs(f.boxes) do
                 if box and box.SetChecked then box:SetChecked(false) end
             end
         end)
@@ -1013,9 +1010,8 @@ local function CreatePanel()
     return f
 end
 
--- ==========================================
 -- 小地图设置按钮
--- ==========================================
+
 local function CreateMinimapButton()
     if _G.LNuiChatMinimapBtn then return end
 

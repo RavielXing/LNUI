@@ -13,8 +13,8 @@ privateTable.L = setmetatable({
 	["dontlootfalse"]="завершать задания с выбором наград, брать самый дорогой предмет",
 	["dontloottrue"]="не завершать задания, где есть выбор наград",
 	["resetbutton"]="Сброс",
-	
-	["questTypeLabel"] = "Задания", 
+
+	["questTypeLabel"] = "Задания",
 	["questTypeAll"] = "все",
     ["questTypeList"] = "ежедневные",
     ["questTypeExceptDaily"] = "кроме ежедневных",
@@ -26,33 +26,33 @@ privateTable.L = setmetatable({
 	["lootTypeFalse"]="не сдавать",
 	["lootTypeGreed"]="взять самую дорогую",
 	["lootTypeNeed"]="взять самую нужную",
-	
-	["tournamentLabel"]="Серебряный Турнир", 
+
+	["tournamentLabel"]="Серебряный Турнир",
 	["tournamentWrit"]="Удостоверение чемпиона",
 	["tournamentPurse"]="Кошелек чемпиона",
-	
+
 	["DarkmoonTeleLabel"]="Ярмарка Новолуния: телепортация к пушке",
 	["ToDarkmoonLabel"]="Ярмарка Новолуния: телепортация на остров",
 	["DarkmoonFaireTeleport"]="Телепортолог Фоцлебульб",
-	["DarkmoonAutoLabel"]="Ярмарка Новолуния: начинать игру",	
+	["DarkmoonAutoLabel"]="Ярмарка Новолуния: начинать игру",
 	["Darkmoon Island"]="Остров Новолуния",
 	["Darkmoon Faire Mystic Mage"]="Гадалка ярмарки Новолуния",
-	
+
 	["ReviveBattlePetLabel"]="Лечение боевых питомцев",
 	["ReviveBattlePetQ"]="Мне бы хотелось воскресить и исцелить моих боевых питомцев.",
 	["ReviveBattlePetA"]="За это надо бы и заплатить немножко.",
-	
+
 	["DismissKyrianStewardLabel"]="Dismiss Kyrian Steward.",
-	
+
 	["The Jade Forest"]="Нефритовый лес",
 	["Scared Pandaren Cub"]="Испуганный юный пандарен",
-	
+
 	["rewardtext"]="Показывать финальный текст задания",
 	["questlevel"]="Уровни заданий в журнале",
 	["watchlevel"]="Уровни отслеживаемых заданий",
 	["autoequip"]="Надеть полученную награду",
 	["togglekey"]="клавиша разового включения/отключения",
-	
+
 	['Jewelry']="Ювелирные украшения",
 	["rewardlootoptions"]="Правила выбора награды",
 	["greedifnothing"]="Взять самую дорогую, если ничего не нашлось",
@@ -88,7 +88,7 @@ privateTable.L.quests = {
 ["Галлон крови"]={donotaccept=true},
 ["Локолар Владыка Льда"]={donotaccept=true},
 ["Небо зовет – флот Мааши"]={donotaccept=true},
-["Небо зовет – флот Маэстра"]={donotaccept=true}, 
+["Небо зовет – флот Маэстра"]={donotaccept=true},
 ["Небо зовет – флот Смуггла"]={donotaccept=true},
 ["Больше добычи!"]={donotaccept=true},
 ["Вражеский трофей"]={donotaccept=true},
@@ -114,8 +114,6 @@ privateTable.L.quests = {
 ['Счастливый талисман Фионы']={donotaccept=true},
 ['Талисман Таренара']={donotaccept=true},
 ['Шестеренка Бизила']={donotaccept=true},
-
-
 
 ["Больше перьев"]={item="Перо араккоа", amount=30, currency=false},
 ["Больше знаков Кил'джедена"]={item="Знак Кил'джедена", amount=10, currency=false},

@@ -11,21 +11,19 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 107, settings = true})
-
 
 local Goretooth = Class('goretooth', Rare, {
     id = 17144,
     fgroup = 'goretooth',
     rewards = {
-        Achievement({id = 1312, criteria = 4513}), 
-        Transmog({item = 31192, slot = L['cloth']}), 
-        Transmog({item = 31191, slot = L['leather']}), 
-        Transmog({item = 31189, slot = L['mail']}), 
-        Transmog({item = 31188, slot = L['plate']}) 
+        Achievement({id = 1312, criteria = 4513}),
+        Transmog({item = 31192, slot = L['cloth']}),
+        Transmog({item = 31191, slot = L['leather']}),
+        Transmog({item = 31189, slot = L['mail']}),
+        Transmog({item = 31188, slot = L['plate']})
     }
-}) 
+})
 
 map.nodes[76207800] = Goretooth({
     pois = {POI({74607600, 75807560, 76007960, 76008080})}
@@ -51,11 +49,11 @@ map.nodes[44004700] = Goretooth({pois = {POI({41404140, 44804040})}})
 map.nodes[39607280] = Rare({
     id = 18683,
     rewards = {
-        Achievement({id = 1312, criteria = 4522}), 
-        Transmog({item = 31199, slot = L['cloth']}), 
-        Transmog({item = 31198, slot = L['leather']}), 
-        Transmog({item = 31197, slot = L['mail']}), 
-        Transmog({item = 31195, slot = L['plate']}) 
+        Achievement({id = 1312, criteria = 4522}),
+        Transmog({item = 31199, slot = L['cloth']}),
+        Transmog({item = 31198, slot = L['leather']}),
+        Transmog({item = 31197, slot = L['mail']}),
+        Transmog({item = 31195, slot = L['plate']})
     },
     pois = {
         ns.poi.Path({
@@ -65,10 +63,9 @@ map.nodes[39607280] = Rare({
             39756940, 39116776
         })
     }
-}) 
+})
 
-
-map.nodes[27204180] = Safari.Adder({pois = {POI({27204180, 47802700})}}) 
+map.nodes[27204180] = Safari.Adder({pois = {POI({27204180, 47802700})}})
 
 map.nodes[65404760] = Safari.ClefthoofRunt({
     pois = {
@@ -106,11 +103,11 @@ map.nodes[65404760] = Safari.ClefthoofRunt({
             72404140, 72406000, 72604140, 72605940, 72606020, 72804160
         })
     }
-}) 
+})
 
-map.nodes[52403140] = Safari.PrairieDog({pois = {POI({52403140, 63803680})}}) 
+map.nodes[52403140] = Safari.PrairieDog({pois = {POI({52403140, 63803680})}})
 
-map.nodes[73206840] = Safari.Rat({pois = {POI({43202200, 73206840, 75007120})}}) 
+map.nodes[73206840] = Safari.Rat({pois = {POI({43202200, 73206840, 75007120})}})
 
 map.nodes[58803620] = Safari.Squirrel({
     pois = {
@@ -120,7 +117,7 @@ map.nodes[58803620] = Safari.Squirrel({
             70804820, 72404660
         })
     }
-}) 
+})
 
 map.nodes[60202500] = Safari.Toad({
     pois = {
@@ -132,4 +129,4 @@ map.nodes[60202500] = Safari.Toad({
             71805460, 72404900, 75805500
         })
     }
-}) 
+})

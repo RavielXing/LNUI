@@ -15,11 +15,11 @@ if not T._FatalError then
         hideOnEscape = 1,
         showAlert = 1,
         preferredIndex = 3,
-    }; 
+    };
     T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
 
-if not T._LoadedFiles or not T._LoadedFiles["Dcr_DebuffsFrame.xml"] or not T._LoadedFiles["Dcr_DebuffsFrame.lua"] then 
+if not T._LoadedFiles or not T._LoadedFiles["Dcr_DebuffsFrame.xml"] or not T._LoadedFiles["Dcr_DebuffsFrame.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_DebuffsFrame.xml or Dcr_DebuffsFrame.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
     return;
@@ -31,7 +31,6 @@ function D:Schedule_MN_SoundsRegistration(delay)
         D:ScheduleDelayedCall("12.1RegisterSounds", D.Refresh12_1AuraSounds, delay or 1, D)
     end
 end
-
 
 if not DC.RESTRICTED_AURAS or not C_UnitAuras or type(C_UnitAuras.AddAuraSound) ~= "function" then
     return
@@ -49,7 +48,7 @@ local SPELLS_BY_TYPE = {
         1226031, 1289258, 1263971, 267273, 271564, 1298104, 1306763,
         263957, 272699, 273563, 1308100, 1308148, 267027,
         1301800, 1306906,
-        11918 
+        11918
     },
     [DC.DISEASE] = {
         1296069, 1302867, 1245456, 267763, 269686,
@@ -66,7 +65,6 @@ local SPELLS_BY_TYPE = {
     },
 }
 
-
 local allSpells = {}
 
 for k, s in pairs(SPELLS_BY_TYPE) do
@@ -74,7 +72,6 @@ for k, s in pairs(SPELLS_BY_TYPE) do
         allSpells[id] = k
     end
 end
-
 
 local expectedCount = (
         #SPELLS_BY_TYPE[DC.MAGIC]
@@ -147,7 +144,7 @@ local function buildDesiredRegistrations()
     end
 
     local curingSpells = D.Status.CuringSpells
-    local cureOrder = D:GetCureOrderTable() 
+    local cureOrder = D:GetCureOrderTable()
     local soundFile = D.profile.SoundFile or DC.AfflictionSound
 
     for _, unit in ipairs(D.Status.Unit_Array) do
@@ -214,6 +211,5 @@ function D:Refresh12_1AuraSounds()
     D:Debug("|cFF00FF0012.1 aura sounds registered:|r", handleCount, ", Added:", addedCount, ", Removed:", removedCount, ", CacheMiss:", cacheMissCount)
     return true
 end
-
 
 T._LoadedFiles["Dcr_12_1_Sounds.lua"] = "2.9.0-RC4";

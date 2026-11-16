@@ -34,7 +34,6 @@ function ItemUpgradeTipDataProviderMixin:Reset()
     self:SetDirty()
 end
 
-
 function ItemUpgradeTipDataProviderMixin:GetTableLayout()
     return {}
 end

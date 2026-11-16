@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 616
+    local version = 617
     local minVersion = 1.0
 
     local function InitDB()
@@ -100,10 +100,7 @@
                 self.timer:Cancel()
                 self.timer = nil
             end
-
-            if self.logoFrame then
-                self.logoFrame:Hide()
-            end
+            -- lnui: 徽标已挂在窗口本体下，随窗口自动隐藏，这里不再手动 Hide
         end)
 
         if frame.SetTitle then
@@ -182,10 +179,8 @@
 
         local insetParent = frame.Inset or frame
 
-        local logoFrame = CreateFrame("Frame", nil, UIParent)
-        -- lnui: 徽标不再单独挂 TOOLTIP/999，改为跟窗口同一层级、只压在本窗口之上，避免它去盖别的提示框
-        logoFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-        logoFrame:SetFrameLevel(frame:GetFrameLevel() + 1)
+        -- lnui: 徽标改为窗口的子框，随窗口一起显示/隐藏；层级单独算，始终压在本窗口（含其所有内部子框）之上
+        local logoFrame = CreateFrame("Frame", nil, frame)
         logoFrame:SetSize(110, 110)
         logoFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", -50, 65)
         logoFrame:EnableMouse(false)
@@ -195,9 +190,30 @@
         logo:SetAllPoints(logoFrame)
         logo:SetDrawLayer("OVERLAY", 7)
 
-        frame:HookScript("OnShow", function() logoFrame:Show() end)
-        frame:HookScript("OnHide", function() logoFrame:Hide() end)
-        logoFrame:Show()
+        -- lnui: 之前只取创建时的 frame level + 1，窗口随后 Raise() 层级升高，徽标就被正文压住了；改为每次显示都重算一次
+        local function MaxDescendantLevel(f)
+            local maxLevel = f:GetFrameLevel() or 0
+            if not f.GetNumChildren then return maxLevel end
+            for i = 1, f:GetNumChildren() do
+                local child = select(i, f:GetChildren())
+                if child and child ~= logoFrame then
+                    local childLevel = MaxDescendantLevel(child)
+                    if childLevel > maxLevel then maxLevel = childLevel end
+                end
+            end
+            return maxLevel
+        end
+
+        local function SyncLogoLayer()
+            logoFrame:SetFrameStrata(frame:GetFrameStrata())
+            logoFrame:SetFrameLevel(MaxDescendantLevel(frame) + 1)
+        end
+        SyncLogoLayer()
+
+        frame:HookScript("OnShow", function()
+            logoFrame:Show()
+            SyncLogoLayer()
+        end)
         frame.logoFrame = logoFrame
 
         local confirmBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
@@ -230,15 +246,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月13日更新内容][616版]：|r
-1.自动交接任务(AutoTurnIn)完善解决任务列表卡进度的污染问题
-2.鼠标提示增强(TipTac)升级到26.11.11
-3.大米计时增强(AngryKeystones)升级到0.33.2
-4.背包增强插件(Baganator)升级到847
-5.冷却管理器(Coolinator)升级到171
-6.客人订单助手(DFCN_PatronOffers)修复制造列别对CanIMogIt不生效问题
-7.集合石(MeetingStoneFoehn)升级到2.0.2
-|cff959697  -- 新增“老农粉丝队伍”专属流光效果，让互助更有爱|r
+        content:SetText([[|cff19CCF9[2026年11月16日更新内容][617版]：|r
+1.老农工具箱(LNui)升级到20261115
+2.拍卖小助手(Auctionator)升级到347
+3.背包增强插件(Baganator)升级到857
+4.技能冷却计时(MinimalistCooldownEdge)升级到4.7.5
+5.地图标记(HandyNotes)各模块升级到171
+6.全职业天赋汇总(MurlokExport) 升级到20261115.105604
+7.装备比较评分(Pawn)升级到2.14.3
+8.姓名板助手(Platynator)升级到546
+9.属性统计提示(StatDiminishing)升级到1.9
+10.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.6
+11.技能栏保存(Myslot)升级到6.3.1
+12.Cell团队框架(Cell)升级到318_MiliUI
+13.多米诺动作条(Dominos)升级到12.0.1
+14.集合石(MeetingStoneFoehn)升级到2.1.0
+15.进一步优化和修复一些已知问题
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 
@@ -299,11 +322,13 @@
         frame:Show()
         -- lnui: 布局落定后再校准一次正文尺寸，避免 OnShow 时滚动区宽度还没算出来
         C_Timer.After(0, SyncContentSize)
-
-        -- lnui: 显示后再抬一次，确保排在同时弹出的其它提示框之前
+        -- lnui: 显示后再抬一次，确保排在同时弹出的其它提示框之前；抬完必须重新对齐徽标层级，否则徽标又被压在窗口下面
         if not InCombatLockdown() then
             frame:Raise()
+            SyncLogoLayer()
         end
+        -- lnui: 等这一帧彻底结束（模板/子框层级都补齐）后再对齐一次，双保险
+        C_Timer.After(0, SyncLogoLayer)
 
         -- lnui: 真正弹出后才记为已看过，避免排队等待期间重载/小退导致更新说明以后都不再弹
         VC_DB.lastShownVersion = version
@@ -385,12 +410,4 @@
         VC_DB.enableSound = not VC_DB.enableSound
     end
 
-    -- SLASH_VERSIONCHECK1 = "/vc"
-    -- SLASH_VERSIONCHECK2 = "/versioncheck"
-    -- SlashCmdList["VERSIONCHECK"] = function(msg)
-        -- msg = msg and msg:lower() or ""
-        -- if msg == "sound" then
-            -- VC:ToggleSound()
-        -- end
-    -- end
 end

@@ -10,7 +10,7 @@ Chain.TheCultWithin = 120001
 Chain.RageOfTheRendorei = 120010
 
 Database:AddChain(Chain.TheCultWithin, {
-    name = { 
+    name = {
         type = "quest",
         id = 90764,
     },
@@ -35,80 +35,80 @@ Database:AddChain(Chain.TheCultWithin, {
     items = {
         {
             variations = {
-                { 
+                {
                     type = "quest",
                     id = 90764,
                     restrictions = 923,
                 },
-                { 
+                {
                     type = "quest",
                     id = 90759,
                 },
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
             variations = {
-                { 
+                {
                     type = "quest",
                     id = 90761,
                     restrictions = 923,
                 },
-                { 
+                {
                     type = "quest",
                     id = 90760,
                 },
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
             variations = {
-                { 
+                {
                     type = "quest",
                     id = 90763,
                     restrictions = 923,
                 },
-                { 
+                {
                     type = "quest",
                     id = 90762,
                 },
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90765,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90766,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90767,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90768,
             x = 0,
@@ -116,7 +116,7 @@ Database:AddChain(Chain.TheCultWithin, {
     },
 })
 Database:AddChain(Chain.RageOfTheRendorei, {
-    name = { 
+    name = {
         type = "achievement",
         id = 61916,
     },
@@ -154,26 +154,26 @@ Database:AddChain(Chain.RageOfTheRendorei, {
             id = 248153,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92630,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92631,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92632,
             x = 0,

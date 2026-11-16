@@ -41,7 +41,7 @@ U1.TAGS = {
         filter = function(name) return not U1AddonHasTag(name, "BETA") and not U1IsAbyUIVendor(name) end,
         hide = 1,
     },
-	
+
     NOTAGS = {
         order = -1,
         filter = function(name)
@@ -79,7 +79,6 @@ U1.TAGS = {
 
     HUNTER = hide, WARLOCK = hide, PRIEST = hide, PALADIN = hide, MAGE = hide, ROGUE = hide, DRUID = hide, SHAMAN = hide, WARRIOR = hide, DEATHKNIGHT = hide, MONK = hide, DEMONHUNTER = hide, EVOKER = hide,
 }
-
 
 TAG_BETA = "BETA"
 TAG_TRADING = "TRADING"

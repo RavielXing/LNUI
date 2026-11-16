@@ -1,13 +1,5 @@
 
-
 local resetDelay = .3
-
-
-
-
-
-
-
 
 function CIMI_CheckOverlayIconEnabled()
     if not CanIMogItOptions["showItemIconOverlay"] then
@@ -15,7 +7,6 @@ function CIMI_CheckOverlayIconEnabled()
     end
     return true
 end
-
 
 function CIMI_SetIcon(frame, updateIconFunc, text, unmodifiedText)
     frame.text = tostring(text)
@@ -34,7 +25,6 @@ function CIMI_SetIcon(frame, updateIconFunc, text, unmodifiedText)
     end
     frame.shown = frame.CIMIIconTexture:IsShown()
 end
-
 
 local ICON_MIN_SIZE = 5
 local ICON_SIZE = 13
@@ -68,7 +58,6 @@ function CIMI_AddToFrame(parentFrame, updateIconFunc, frameSuffix, overrideIconL
     end
 end
 
-
 function CIMIOnUpdateFuncMaker(func)
     function CIMIOnUpdate(self, elapsed)
         self.timeSinceCIMIIconCheck = self.timeSinceCIMIIconCheck + elapsed
@@ -80,20 +69,11 @@ function CIMIOnUpdateFuncMaker(func)
     return CIMIOnUpdate
 end
 
-
-
-
-
-
-
-
 local function HookItemOverlay(event)
     if event ~= "PLAYER_LOGIN" then return end
 end
 
 CanIMogIt.eventFrame:AddSmartEvent(HookItemOverlay, {"PLAYER_LOGIN"})
-
-
 
 CanIMogIt.eventFrame.itemOverlayEventFunctions = {}
 
@@ -107,7 +87,6 @@ end
 function CanIMogIt.eventFrame:AddOverlayEventFunction(func)
     table.insert(CanIMogIt.eventFrame.itemOverlayEventFunctions, func)
 end
-
 
 local timers = {}
 local refreshDelay = 0.1

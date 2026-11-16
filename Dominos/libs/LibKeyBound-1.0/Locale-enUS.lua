@@ -83,3 +83,4 @@ if not LibKeyBoundLocale10 then
 else
 	setmetatable(LibKeyBoundLocale10, {__index = LibKeyBoundBaseLocale10})
 end
+

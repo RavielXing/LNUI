@@ -19,10 +19,10 @@ local function RegisterTotemByList()
 	wipe(totemNames)
 	wipe(spellList)
 	local totemList = {
-		192077, 
-		192058, 
-		2484, 
-		8143, 
+		192077,
+		192058,
+		2484,
+		8143,
 	}
 	for _, spellId in next, totemList do
 		if (IsSpellKnown(spellId)) then

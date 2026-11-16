@@ -15,147 +15,147 @@ local GetSpellInfo = ExRT.F.GetSpellInfo or GetSpellInfo
 local GetItemInfo, GetItemInfoInstant, GetItemQualityColor = C_Item and C_Item.GetItemInfo or GetItemInfo, C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant, C_Item and C_Item.GetItemQualityColor or GetItemQualityColor
 
 module.db.spellsCoins = {
-	[250541] = L.bossName[2076], 
-	[250574] = L.bossName[2074], 
-	[250575] = L.bossName[2064], 
-	[250576] = L.bossName[2070], 
-	[250577] = L.bossName[2075], 
-	[250578] = L.bossName[2082], 
-	[250579] = L.bossName[2069], 
-	[250580] = L.bossName[2088], 
-	[250581] = L.bossName[2073], 
-	[250582] = L.bossName[2063], 
-	[250583] = L.bossName[2092], 
-	
-	[247484] = "Seat of the Triumverate - Boss 01",	
-	[247485] = "Seat of the Triumverate - Boss 02",	
-	[247486] = "Seat of the Triumverate - Boss 03",	
-	[247487] = "Seat of the Triumverate - Boss 04",	
-	
+	[250541] = L.bossName[2076],
+	[250574] = L.bossName[2074],
+	[250575] = L.bossName[2064],
+	[250576] = L.bossName[2070],
+	[250577] = L.bossName[2075],
+	[250578] = L.bossName[2082],
+	[250579] = L.bossName[2069],
+	[250580] = L.bossName[2088],
+	[250581] = L.bossName[2073],
+	[250582] = L.bossName[2063],
+	[250583] = L.bossName[2092],
+
+	[247484] = "Seat of the Triumverate - Boss 01",
+	[247485] = "Seat of the Triumverate - Boss 02",
+	[247486] = "Seat of the Triumverate - Boss 03",
+	[247487] = "Seat of the Triumverate - Boss 04",
+
 	[244168] = "7.2.5 World Boss",
 	[244170] = "7.2.5 World Boss",
 	[244171] = "7.2.5 World Boss",
 	[244185] = "7.2.5 World Boss",
 	[244186] = "7.2.5 World Boss",
 	[244187] = "7.2.5 World Boss",
-	
-	[244777] = "Cathedral of Eternal Night - Boss 01",	
-	[244778] = "Cathedral of Eternal Night - Boss 02",	
-	[244779] = "Cathedral of Eternal Night - Boss 03",	
-	[244781] = "Cathedral of Eternal Night - Boss 04",	
 
-	[240641] = L.bossName[2032], 
-	[240643] = L.bossName[2048], 
-	[240644] = L.bossName[2036], 
-	[240645] = L.bossName[2037], 
-	[240646] = L.bossName[2050], 
-	[240647] = L.bossName[2054], 
-	[240648] = L.bossName[2052], 
-	[240650] = L.bossName[2038], 
-	[240651] = L.bossName[2051], 
-	
+	[244777] = "Cathedral of Eternal Night - Boss 01",
+	[244778] = "Cathedral of Eternal Night - Boss 02",
+	[244779] = "Cathedral of Eternal Night - Boss 03",
+	[244781] = "Cathedral of Eternal Night - Boss 04",
+
+	[240641] = L.bossName[2032],
+	[240643] = L.bossName[2048],
+	[240644] = L.bossName[2036],
+	[240645] = L.bossName[2037],
+	[240646] = L.bossName[2050],
+	[240647] = L.bossName[2054],
+	[240648] = L.bossName[2052],
+	[240650] = L.bossName[2038],
+	[240651] = L.bossName[2051],
+
 	[242965] = "7.2 World Boss",
 	[242966] = "7.2 World Boss",
 	[242967] = "7.2 World Boss",
 	[242968] = "7.2 World Boss",
-	
+
 	[240051] = "Arena (10v10)",
 	[240041] = "Arena (2v2)",
 	[240047] = "Arena (3v3)",
 
-	[232424] = L.bossName[1849], 
-	[232426] = L.bossName[1865], 
-	[232427] = L.bossName[1867], 
-	[232428] = L.bossName[1871], 
-	[232429] = L.bossName[1862], 
-	[232430] = L.bossName[1842], 
-	[232431] = L.bossName[1886], 
-	[232432] = L.bossName[1863], 
-	[232433] = L.bossName[1872], 
-	[232434] = L.bossName[1866], 
+	[232424] = L.bossName[1849],
+	[232426] = L.bossName[1865],
+	[232427] = L.bossName[1867],
+	[232428] = L.bossName[1871],
+	[232429] = L.bossName[1862],
+	[232430] = L.bossName[1842],
+	[232431] = L.bossName[1886],
+	[232432] = L.bossName[1863],
+	[232433] = L.bossName[1872],
+	[232434] = L.bossName[1866],
 
-	[221037] = L.bossName[1853], 
-	[221039] = L.bossName[1873], 
-	[221040] = L.bossName[1876], 
-	[221041] = L.bossName[1841], 
-	[221042] = L.bossName[1854], 
-	[221044] = L.bossName[1877], 
-	[221045] = L.bossName[1864], 
-	
-	[232462] = L.bossName[1958], 
-	[232463] = L.bossName[1962], 
-	[232464] = L.bossName[2008], 
+	[221037] = L.bossName[1853],
+	[221039] = L.bossName[1873],
+	[221040] = L.bossName[1876],
+	[221041] = L.bossName[1841],
+	[221042] = L.bossName[1854],
+	[221044] = L.bossName[1877],
+	[221045] = L.bossName[1864],
 
-	[232088] = "Karazhan - Boss 01", 
-	[232089] = "Karazhan - Boss 02", 
-	[232090] = "Karazhan - Boss 03", 
-	[232091] = "Karazhan - Boss 04", 
-	[232092] = "Karazhan - Boss 05", 
-	[232093] = "Karazhan - Boss 06", 
-	[232094] = "Karazhan - Boss 07", 
-	[232095] = "Karazhan - Boss 08", 
-	[232096] = "Karazhan - Boss 09", 
-	[232097] = "Karazhan - Boss 10", 
-	[232098] = "Karazhan - Boss 11", 
-	
-	[226523] = "Darkheart Thicket - Boss 01", 
-	[226524] = "Darkheart Thicket - Boss 02", 
-	[226525] = "Darkheart Thicket - Boss 03", 
-	[226526] = "Darkheart Thicket - Boss 04", 
-	[226533] = "Black Rook Hold - Boss 01", 
-	[226535] = "Black Rook Hold - Boss 02", 
-	[226536] = "Black Rook Hold - Boss 03", 
-	[226538] = "Black Rook Hold - Boss 04", 
-	[226550] = "Court of Stars - Boss 01", 
-	[226552] = "Court of Stars - Boss 02", 
-	[226553] = "Court of Stars - Boss 03", 
-	[226555] = "Eye of Azshara - Boss 05", 
-	[226557] = "Eye of Azshara - Boss 02", 
-	[226558] = "Eye of Azshara - Boss 03", 
-	[226560] = "Eye of Azshara - Boss 04", 
-	[226564] = "Eye of Azshara - Boss 01", 
-	[226565] = "Halls of Valor - Boss 01", 
-	[226566] = "Halls of Valor - Boss 02", 
-	[226567] = "Halls of Valor - Boss 03", 
-	[226568] = "Halls of Valor - Boss 04", 
-	[226569] = "Halls of Valor - Boss 05", 
-	[226570] = "Maw of Souls - Boss 01", 
-	[226571] = "Maw of Souls - Boss 02", 
-	[226572] = "Maw of Souls - Boss 03", 
-	[226573] = "Neltharion's Lair - Boss 01", 
-	[226574] = "Neltharion's Lair - Boss 02", 
-	[226575] = "Neltharion's Lair - Boss 03", 
-	[226576] = "Neltharion's Lair - Boss 04", 
-	[226577] = "The Arcway - Boss 01", 
-	[226578] = "The Arcway - Boss 02", 
-	[226579] = "The Arcway - Boss 03", 
-	[226580] = "The Arcway - Boss 04", 
-	[226581] = "The Arcway - Boss 05", 
-	[226582] = "Vault of the Wardens - Boss 01", 
-	[226583] = "Vault of the Wardens - Boss 02", 
-	[226584] = "Vault of the Wardens - Boss 03", 
-	[226585] = "Vault of the Wardens - Boss 04", 
-	[226586] = "Vault of the Wardens - Boss 05", 
-	[226587] = "Violet Hold - Boss 01", 
-	[226588] = "Violet Hold - Boss 02", 
-	[226589] = "Violet Hold - Boss 03", 
-	[226590] = "Violet Hold - Boss 04", 
-	[226591] = "Violet Hold - Boss 05", 
-	[226592] = "Violet Hold - Boss 06", 
-	[226593] = "Violet Hold - Boss 07", 
-	[226594] = "Violet Hold - Boss 08", 
-	
-	[227117] = "World Boss Bonus Roll", 
-	[227118] = "World Boss Bonus Roll", 
-	[227119] = "World Boss Bonus Roll", 
-	[227120] = "World Boss Bonus Roll", 
-	[227121] = "World Boss Bonus Roll", 
-	[227122] = "World Boss Bonus Roll", 
-	[227123] = "World Boss Bonus Roll", 
-	[227124] = "World Boss Bonus Roll", 
-	[227125] = "World Boss Bonus Roll", 
-	[227126] = "World Boss Bonus Roll", 
-	[227127] = "World Boss Bonus Roll", 
+	[232462] = L.bossName[1958],
+	[232463] = L.bossName[1962],
+	[232464] = L.bossName[2008],
+
+	[232088] = "Karazhan - Boss 01",
+	[232089] = "Karazhan - Boss 02",
+	[232090] = "Karazhan - Boss 03",
+	[232091] = "Karazhan - Boss 04",
+	[232092] = "Karazhan - Boss 05",
+	[232093] = "Karazhan - Boss 06",
+	[232094] = "Karazhan - Boss 07",
+	[232095] = "Karazhan - Boss 08",
+	[232096] = "Karazhan - Boss 09",
+	[232097] = "Karazhan - Boss 10",
+	[232098] = "Karazhan - Boss 11",
+
+	[226523] = "Darkheart Thicket - Boss 01",
+	[226524] = "Darkheart Thicket - Boss 02",
+	[226525] = "Darkheart Thicket - Boss 03",
+	[226526] = "Darkheart Thicket - Boss 04",
+	[226533] = "Black Rook Hold - Boss 01",
+	[226535] = "Black Rook Hold - Boss 02",
+	[226536] = "Black Rook Hold - Boss 03",
+	[226538] = "Black Rook Hold - Boss 04",
+	[226550] = "Court of Stars - Boss 01",
+	[226552] = "Court of Stars - Boss 02",
+	[226553] = "Court of Stars - Boss 03",
+	[226555] = "Eye of Azshara - Boss 05",
+	[226557] = "Eye of Azshara - Boss 02",
+	[226558] = "Eye of Azshara - Boss 03",
+	[226560] = "Eye of Azshara - Boss 04",
+	[226564] = "Eye of Azshara - Boss 01",
+	[226565] = "Halls of Valor - Boss 01",
+	[226566] = "Halls of Valor - Boss 02",
+	[226567] = "Halls of Valor - Boss 03",
+	[226568] = "Halls of Valor - Boss 04",
+	[226569] = "Halls of Valor - Boss 05",
+	[226570] = "Maw of Souls - Boss 01",
+	[226571] = "Maw of Souls - Boss 02",
+	[226572] = "Maw of Souls - Boss 03",
+	[226573] = "Neltharion's Lair - Boss 01",
+	[226574] = "Neltharion's Lair - Boss 02",
+	[226575] = "Neltharion's Lair - Boss 03",
+	[226576] = "Neltharion's Lair - Boss 04",
+	[226577] = "The Arcway - Boss 01",
+	[226578] = "The Arcway - Boss 02",
+	[226579] = "The Arcway - Boss 03",
+	[226580] = "The Arcway - Boss 04",
+	[226581] = "The Arcway - Boss 05",
+	[226582] = "Vault of the Wardens - Boss 01",
+	[226583] = "Vault of the Wardens - Boss 02",
+	[226584] = "Vault of the Wardens - Boss 03",
+	[226585] = "Vault of the Wardens - Boss 04",
+	[226586] = "Vault of the Wardens - Boss 05",
+	[226587] = "Violet Hold - Boss 01",
+	[226588] = "Violet Hold - Boss 02",
+	[226589] = "Violet Hold - Boss 03",
+	[226590] = "Violet Hold - Boss 04",
+	[226591] = "Violet Hold - Boss 05",
+	[226592] = "Violet Hold - Boss 06",
+	[226593] = "Violet Hold - Boss 07",
+	[226594] = "Violet Hold - Boss 08",
+
+	[227117] = "World Boss Bonus Roll",
+	[227118] = "World Boss Bonus Roll",
+	[227119] = "World Boss Bonus Roll",
+	[227120] = "World Boss Bonus Roll",
+	[227121] = "World Boss Bonus Roll",
+	[227122] = "World Boss Bonus Roll",
+	[227123] = "World Boss Bonus Roll",
+	[227124] = "World Boss Bonus Roll",
+	[227125] = "World Boss Bonus Roll",
+	[227126] = "World Boss Bonus Roll",
+	[227127] = "World Boss Bonus Roll",
 
 	[188958] = "6.2 Raid Bonus Roll Loot - Boss 01",
 	[188959] = "6.2 Raid Bonus Roll Loot - Boss 02",
@@ -264,7 +264,7 @@ module.db.classNames = ExRT.GDB.ClassList
 local function deformat(str)
 	str = str:gsub("%.","%%.")
 	str = str:gsub("%%s","(.+)")
-	
+
 	return str
 end
 
@@ -273,9 +273,9 @@ function module.main:ADDON_LOADED()
 	VMRT.Coins = VMRT.Coins or {}
 	VMRT.Coins.list = VMRT.Coins.list or {}
 	VMRT.Coins.itemlink = VMRT.Coins.itemlink or {}
-	
+
 	module:RegisterEvents('ENCOUNTER_END','ENCOUNTER_START','BOSS_KILL')
-	
+
 	module.db.bonusLootChat = deformat(LOOT_ITEM_BONUS_ROLL)
 	module.db.bonusLootChatSelf = deformat(LOOT_ITEM_BONUS_ROLL_SELF)
 end
@@ -293,7 +293,7 @@ do
 		end
 		if encounterID == 1594 then
 			module:UnregisterEvents('CHAT_MSG_MONSTER_YELL')
-		end	
+		end
 	end
 	function module.main:BOSS_KILL(encounterID)
 		ExRT.F.Timer(module.main.ENCOUNTER_END, .5, module.main, encounterID, 0, 0, 0, 1, true)
@@ -313,7 +313,7 @@ function module.main:CHAT_MSG_LOOT(msg, ...)
 		if itemID and itemID ~= "144297" and itemID ~= "147581" then
 			VMRT.Coins.list[#VMRT.Coins.list + 1] = "!"..ExRT.F.tohex(class or 0,1)..unitName..time()
 			VMRT.Coins.itemlink[#VMRT.Coins.list] = itemLink
-		end	
+		end
 	elseif msg:find(module.db.bonusLootChat) then
 		local unitName = msg:match(module.db.bonusLootChat)
 		local itemID = msg:match("|Hitem:(%d+)")
@@ -330,7 +330,7 @@ function module.main:CHAT_MSG_LOOT(msg, ...)
 			VMRT.Coins.list[#VMRT.Coins.list + 1] = "!"..ExRT.F.tohex(class or 0,1)..unitName..time()
 			VMRT.Coins.itemlink[#VMRT.Coins.list] = itemLink
 		end
-	end	
+	end
 end
 
 function module.main:ENCOUNTER_START(encounterID,encounterName,difficultyID,groupSize)
@@ -342,7 +342,7 @@ end
 function module.main:CHAT_MSG_MONSTER_YELL(msg, ...)
 	if msg:find(L.CoinsSpoilsOfPandariaWinTrigger) then
 		module.main:ENCOUNTER_END(1594,nil,nil,nil,1)
-	end	
+	end
 end
 
 do
@@ -353,7 +353,7 @@ do
 			if name then
 				local _,className,class = UnitClass(unitID)
 				VMRT.Coins.list[#VMRT.Coins.list + 1] = ExRT.F.tohex(class or 0,1)..spellID..name..time()
-				
+
 				if VMRT.Coins.ShowMessage then
 					local msg = L.CoinsMessage
 					print( msg:format( "|c"..ExRT.F.classColor( className or "?" )..name.."|r" ) )
@@ -365,17 +365,16 @@ end
 
 function module.options:Load()
 	local historyBoxUpdate = nil
-	
-	self:CreateTilte()
 
+	self:CreateTilte()
 
 	local LINES_COUNT = 50
 	local FONT_SIZE = 11
 	local currFilter = nil
-	
+
 	self.shtml1 = ELib:Text(self,L.CoinsHelp,11):Size(550,200):Point(10,-30):Top()
-	
-	self.clearButton = ELib:Button(self,L.MarksClear):Size(100,20):Point("TOPRIGHT",-5,-30):Tooltip(L.CoinsClear):OnClick(function() 
+
+	self.clearButton = ELib:Button(self,L.MarksClear):Size(100,20):Point("TOPRIGHT",-5,-30):Tooltip(L.CoinsClear):OnClick(function()
 		StaticPopupDialogs["EXRT_COINS_CLEAR"] = {
 			text = L.CoinsClearPopUp,
 			button1 = L.YesText,
@@ -395,13 +394,13 @@ function module.options:Load()
 			preferredIndex = 3,
 		}
 		StaticPopup_Show("EXRT_COINS_CLEAR")
-	end) 
-	
+	end)
+
 	local function OptionsScheduledItemInfoEventCancel()
 		module.options.GET_ITEM_INFO_RECEIVED_cancel = nil
 		module.options:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
 	end
-	
+
 	local function HandleString(str,itemLink)
 		local unitClass,spellID,unitName,timestamp = str:match("^([^!])(%d+)([^0-9]+)(%d+)")
 		if spellID and unitClass and unitName and timestamp then
@@ -450,14 +449,14 @@ function module.options:Load()
 						isMatchFilter = true
 					end
 				end
-				
+
 				if isMatchFilter then
 					count = count + 1
 					if count >= val and timestamp then
 						historyBoxUpdateTable [#historyBoxUpdateTable + 1] = timestamp.."|c"..classColor..unitName.."|r: "..(spellOrLink or "???")
 					end
 				end
-			
+
 				if #historyBoxUpdateTable >= LINES_COUNT then
 					break
 				end
@@ -472,36 +471,36 @@ function module.options:Load()
 						isMatchFilter = true
 					end
 				end
-				
+
 				if isMatchFilter and timestamp then
 					historyBoxUpdateTable [#historyBoxUpdateTable + 1] = timestamp.."|c"..classColor..unitName.."|r: "..(spellOrLink or "???")
 				end
-			
+
 				if #historyBoxUpdateTable >= LINES_COUNT then
 					break
 				end
 			end
 		end
-		
+
 		if #historyBoxUpdateTable > 0 then
 			module.options.textList:SetText(strjoin("\n",unpack(historyBoxUpdateTable)))
 		elseif not currFilter then
 			module.options.textList:SetText(L.CoinsEmpty)
-		else 
+		else
 			module.options.textList:SetText(BROWSE_NO_RESULTS)
 		end
 	end
-	
+
 	local function OptionsScheduledItemInfoEventUpdate()
 		self.GET_ITEM_INFO_RECEIVED = nil
-		historyBoxUpdate( floor(module.options.textList.ScrollBar:GetValue() / FONT_SIZE) + 1 ) 
+		historyBoxUpdate( floor(module.options.textList.ScrollBar:GetValue() / FONT_SIZE) + 1 )
 	end
 	self:SetScript("OnEvent",function ()
 		if not self.GET_ITEM_INFO_RECEIVED then
 			self.GET_ITEM_INFO_RECEIVED = ExRT.F.ScheduleTimer(OptionsScheduledItemInfoEventUpdate, 0.1)
 		end
 	end)
-	
+
 	local function historyBoxShow()
 		module.options.textList.ScrollBar:Range(1,max((#VMRT.Coins.list - 40) * FONT_SIZE,1))
 		if module.options.textList.ScrollBar:GetValue() == 1 then
@@ -511,7 +510,7 @@ function module.options:Load()
 		end
 		module.options.textList.ScrollBar:UpdateButtons()
 	end
-	
+
 	self.filterEditBox = ELib:Edit(self):Size(678,16):Point("TOP",0,-60):Tooltip(FILTER):OnChange(function (self)
 		local text = self:GetText()
 		local count
@@ -542,17 +541,17 @@ function module.options:Load()
 				end
 			end
 		end
-		
+
 		module.options.textList.ScrollBar:Range(1,max((count-40) * FONT_SIZE,1))
 		historyBoxUpdate(1)
 	end)
-	
+
 	self.textList = ELib:MultiEdit2(self):Size(690,510):Point("TOP",0,-85):Font('x',FONT_SIZE):Hyperlinks()
 	self.textList.ScrollBar:Range(1,1)
 	self.textList.wheelRange = FONT_SIZE
 
 	ELib:Border(self.textList,0)
-	
+
 	self.textList.ScrollBar:SetScript("OnShow",historyBoxShow)
 	self.textList.ScrollBar:SetScript("OnValueChanged",function (self,val)
 		module.options.textList:SetVerticalScroll((val % FONT_SIZE))
@@ -560,8 +559,8 @@ function module.options:Load()
 		self:UpdateButtons()
 		historyBoxUpdate(val)
 	end)
-	
-	self.showMessageChk = ELib:Check(self,L.CoinsShowMessage,VMRT.Coins.ShowMessage):Point("TOPLEFT",self.textList,"BOTTOMLEFT",2,-7):OnClick(function(self,event) 
+
+	self.showMessageChk = ELib:Check(self,L.CoinsShowMessage,VMRT.Coins.ShowMessage):Point("TOPLEFT",self.textList,"BOTTOMLEFT",2,-7):OnClick(function(self,event)
 		if self:GetChecked() then
 			VMRT.Coins.ShowMessage = true
 		else
@@ -569,7 +568,7 @@ function module.options:Load()
 		end
 	end)
 	self.showMessageChk:Hide()
-	
+
 	self.buttonExport = ELib:Button(self,L.Export):Point("TOPRIGHT",self.textList,"BOTTOMRIGHT",-3,-7):Size(100,20):OnClick(function()
 		local text = ""
 		local pos = 1
@@ -581,7 +580,7 @@ function module.options:Load()
 				if isItem then
 					pos = pos - 1
 				end
-				
+
 				local itemStr = nil
 				if VMRT.Coins.list[pos+1] then
 					local timestamp2,classColor2,unitName2,spellOrLink2,itemIDorSpellID2,isItem2 = HandleString(VMRT.Coins.list[pos+1],VMRT.Coins.itemlink[pos+1])
@@ -611,11 +610,11 @@ function module.options:Load()
 							end
 							itemStr = '=hyperlink("http://wowhead.com/item='..itemIDorSpellID2..bonus..'";"'..itemName..'")'
 						end
-						
+
 						pos = pos + 1
 					end
 				end
-				
+
 				if isMatchFilter then
 					local className = nil
 					for classN,data in pairs(RAID_CLASS_COLORS) do
@@ -637,6 +636,6 @@ function module.options:Load()
 		end
 		ExRT.F:Export(text)
 	end)
-	
+
 	historyBoxShow()
 end

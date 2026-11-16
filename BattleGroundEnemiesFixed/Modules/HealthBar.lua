@@ -1,4 +1,6 @@
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local LSM = LibStub("LibSharedMedia-3.0")
 local L = Data.L
@@ -144,6 +146,7 @@ local healthBar = BattleGroundEnemies:NewButtonModule({
   generalOptions = generalOptions,
   events = { "UpdateHealth", "ArenaOpponentShown", "ArenaOpponentHidden" },
   flags = {
+
     HiddenFromPerPlayerCountUI = true,
   },
   enabledInThisExpansion = true,
@@ -159,7 +162,7 @@ local healthBarText = BattleGroundEnemies:NewButtonModule({
   events = { "UpdateHealth" },
   enabledInThisExpansion = true,
   attachSettingsToButton = false,
-  order = 1.1, 
+  order = 1.1,
 })
 
 function healthBar:AttachToPlayerButton(playerButton)
@@ -235,6 +238,7 @@ function healthBar:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.healthBar:UpdateHealth(unitID, health, healthMissing, healthPercent, maxHealth)
+
     if not health and unitID then
       health = UnitHealth(unitID)
     end
@@ -326,6 +330,7 @@ function healthBar:AttachToPlayerButton(playerButton)
   function playerButton.healthBar:Reset()
     self:SetMinMaxValues(0, 1)
     self:SetValue(1)
+
     self._rangeBasisTok = nil
     self._rangeSetAt = nil
     self._rangeDirty = nil
@@ -358,6 +363,7 @@ function healthBar:AttachToPlayerButton(playerButton)
     end
     local config = self.config
     self:SetStatusBarTexture(LSM:Fetch("statusbar", config.Texture))
+
     self.predictionAnchorsSet = nil
     self.Background:SetVertexColor(unpack(config.Background))
     if not config.HealthPrediction_Enabled then
@@ -392,7 +398,7 @@ end
 function healthBarText:AttachToPlayerButton(playerButton)
   local container = CreateFrame("Frame", nil, playerButton)
   container:SetSize(60, 20)
-  container:SetFrameLevel(playerButton:GetFrameLevel() + 20) 
+  container:SetFrameLevel(playerButton:GetFrameLevel() + 20)
 
   container.fs = BattleGroundEnemies.MyCreateFontString(container)
   container.fs:SetWordWrap(false)
@@ -433,6 +439,7 @@ function healthBarText:AttachToPlayerButton(playerButton)
     end
 
     if not health or not maxHealth then
+
       return
     end
 
@@ -469,6 +476,7 @@ function healthBarText:AttachToPlayerButton(playerButton)
 
     local oldBarConfig = playerButton.healthBar and playerButton.healthBar.config
     if oldBarConfig and oldBarConfig.HealthText and not self.hasMigrated then
+
       if config.FontSize == healthTextDefaultSettings.FontSize then
         Mixin(config, oldBarConfig.HealthText)
         self.hasMigrated = true

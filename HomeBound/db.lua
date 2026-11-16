@@ -3,7 +3,6 @@ local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local PFG = UnitFactionGroup("player") == "Alliance" and 1 or 2
 
-
 db.modelPositions = {
   [1573324] = { model_x = 0.00, model_z = 4.62, camera_y = 14.00, zoom = 13.4 },
   [8198437] = { model_x = 0.00, model_z = 0.16, camera_y = 4.98, zoom = 4.2 },
@@ -727,8 +726,6 @@ db.vendorItems = {
   [274291] = {284134, 284132, 284130, 284128, 284126, 284124, 284122, 284120, 284118, 284116, 284114, 284112, 284110, 284108, 284106},
   [143244] = {284384},
 }
-
-
 
 db.decorItem = {
   [263026] = {decorID = 14815, rarity = 9.1952, cost = {gold = 500}},
@@ -4212,7 +4209,7 @@ db.collections = {
     }
   },
   {
-    name = "经典旧世", 
+    name = "经典旧世",
     achievements = {
       { id = 114, type = "quest", itemID = 253527, model3D = 936454, title = "闪金镇衣橱", icon = ALLIANCE_ICON_TEXTURE },
       { id = 54, type = "quest", itemID = 248798, model3D = 950755, title = "北郡桶", icon = ALLIANCE_ICON_TEXTURE },
@@ -4223,14 +4220,14 @@ db.collections = {
     }
   },
   {
-    name = "巫妖王之怒", 
+    name = "巫妖王之怒",
     achievements = {
       { id = 11566, type = "quest", itemID = 258220, model3D = 1091581, title = "鱼人浮木小屋" },
       { id = 12227, type = "quest", itemID = 248622, model3D = 1048173, title = "木制厕所", icon = ALLIANCE_ICON_TEXTURE },
     }
   },
   {
-    name = "大地的裂变", 
+    name = "大地的裂变",
     achievements = {
       { id = 28337, type = "quest", itemID = 256903, model3D = 304626, title = "吉尔尼斯箍边箱", icon = ALLIANCE_ICON_TEXTURE },
       { id = 14402, type = "quest", note = db.L_QUEST_RACE_WORGEN, itemID = 245620, model3D = 321660, title = "小狼的厕所", icon = ALLIANCE_ICON_TEXTURE },
@@ -4254,7 +4251,7 @@ db.collections = {
     }
   },
   {
-    name = "熊猫人之谜", 
+    name = "熊猫人之谜",
     achievements = {
       { id = 30000, type = "quest", itemID = 264362, model3D = 576300, title = "金色熊猫人私密屏风" },
       { id = 30612, type = "quest", itemID = 264349, model3D = 7508746, title = "昆莱喷漆人力车" },
@@ -4263,7 +4260,7 @@ db.collections = {
     }
   },
   {
-    name = "德拉诺之王", 
+    name = "德拉诺之王",
     achievements = {
       { id = 33256, type = "quest", itemID = 251654, model3D = 7273284, title = "大型卡拉波喷泉", icon = ALLIANCE_ICON_TEXTURE },
       { id = 33470, type = "quest", itemID = 244320, model3D = 996200, title = "幼崽的骏马玩具", icon = HORDE_ICON_TEXTURE },
@@ -4291,7 +4288,7 @@ db.collections = {
     }
   },
   {
-    name = "军团再临", 
+    name = "军团再临",
     achievements = {
       { id = 30526, type = "quest", itemID = 248663, model3D = 955690, title = "木制狗舍" },
       { id = 37470, type = "quest", itemID = 246864, model3D = 4298560, title = "失落巨龙之书" },
@@ -4328,7 +4325,7 @@ db.collections = {
     }
   },
   {
-    name = "争霸艾泽拉斯", 
+    name = "争霸艾泽拉斯",
     achievements = {
       { id = 51364, type = "quest", itemID = 283343, model3D = 1674721, title = "华丽的狐人篷车", icon = HORDE_ICON_TEXTURE },
       { id = 49676, type = "quest", itemID = 283269, model3D = 3154166, title = "狐人战旗", icon = HORDE_ICON_TEXTURE },
@@ -4366,7 +4363,7 @@ db.collections = {
     }
   },
   {
-    name = "暗影国度", 
+    name = "暗影国度",
     achievements = {
       { id = 57982, type = "quest", itemID = 284500, model3D = 3307174, title = "玛卓克萨斯防护晶格" },
       { id = 60778, type = "quest", itemID = 283341, model3D = 3024728, title = "休眠灵种" },
@@ -4375,7 +4372,7 @@ db.collections = {
     }
   },
   {
-    name = "巨龙时代", 
+    name = "巨龙时代",
     achievements = {
       { id = 66001, type = "quest", itemID = 246863, model3D = 4298559, title = "翻开的巨龙奉献之书" },
       { id = 67047, type = "quest", itemID = 246706, model3D = 4201172, title = "优雅龙希尔的茶杯" },
@@ -4392,7 +4389,7 @@ db.collections = {
     }
   },
   {
-    name = "地心之战", 
+    name = "地心之战",
     achievements = {
       { id = 78642, type = "quest", itemID = 258264, model3D = 5169939, title = "狗头人蜡烛三联组" },
       { id = 78759, type = "quest", itemID = 253166, model3D = 4906199, title = "芙原喷泉" },
@@ -4418,7 +4415,7 @@ db.collections = {
     }
   },
   {
-    name = "至暗之夜", 
+    name = "至暗之夜",
     achievements = {
       { id = 88941, type = "quest", itemID = 251914, model3D = 6051300, title = "奢华浆果馅饼", icon = ALLIANCE_ICON_TEXTURE },
       { id = 88942, type = "quest", itemID = 246458, model3D = 6427293, title = "宏伟以太充能水晶", icon = HORDE_ICON_TEXTURE },

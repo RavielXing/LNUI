@@ -9,7 +9,6 @@ local select = select
 local assert = assert
 local hooksecurefunc = hooksecurefunc
 
-
 local dummy = CreateFrame("EditBox"); dummy:Hide()
 local Method_SetFont = getmetatable(dummy).__index.SetFont
 

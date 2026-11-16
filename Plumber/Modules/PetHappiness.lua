@@ -4,21 +4,18 @@ if not addon.API.IsPlayerClass("HUNTER") then return; end
 
 local L = addon.L;
 
-
 local SpellFlyout = addon.InsecureSpellFlyout;
 local GetBagItemIDsByPredicate = addon.API.GetBagItemIDsByPredicate;
 local CanPetEatItem = C_PetInfo.CanPetEatItem;
 
-
 local Def = {
 	FeedPetSpellID = 6991,
 	SpellFlyoutTag = "PetFood",
-	MaxItems = 12, -- Stop searching after finding this many items
+	MaxItems = 12,
 	BuffIconSize = 23,
 	BuffIconOffsetX = 25,
-	BuffWatchWindow = 25, -- Only enable the AuraContainer for 25 s after casting the spell
+	BuffWatchWindow = 25,
 };
-
 
 local HappinessButton = CreateFrame("Button");
 HappinessButton:Hide();
@@ -40,9 +37,6 @@ function HappinessButton:Attach()
 		self:Show();
 		self:InitAuraContainer();
 
-		-- Certain UI addons hide Blizzard's Happiness Frame
-		-- We could add our button to the Pet's context menu, but it doesn't feel very natural or time-saving
-		--self:ModifyMenu();
 	else
 		self:Detach();
 	end
@@ -149,7 +143,7 @@ function HappinessButton:ShowTooltip(tooltipFrame)
 			local spellName = self:GetFeedPetSpellName();
 			tooltip:AddLine(L["Not Learned Spell Format"]:format(spellName), 1, 0.82, 0, true);
 		elseif not C_Spell.IsSpellUsable(Def.FeedPetSpellID) then
-			-- Can be unusable if not learned or in combat
+
 			local spellName = self:GetFeedPetSpellName();
 			tooltip:AddLine(L["Not Usable Spell Format"]:format(spellName), 1, 0.125, 0.125, true);
 		else
@@ -280,7 +274,7 @@ function HappinessButton:ToggleFlyout(owner)
 						id = itemID,
 						icon = C_Item.GetItemIconByID(itemID),
 						macroText = string.format("/cast %s\n/use \"item:%d\"", spellName, itemID);
-						--macroText = "/cast "..spellName; -- for testing
+
 						usable = true,
 						extraTooltip = extraTooltip,
 					};

@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -10,10 +11,8 @@ local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local POI = ns.poi.POI
 
-
 local map = Map({id = 2594, settings = true, secret = true})
 local eversong = ns.maps[2395]
-
 
 map.nodes[55103870] = RareElite({
     id = 259971,
@@ -22,7 +21,6 @@ map.nodes[55103870] = RareElite({
         Pet({item = 269999, id = 5020})
     }
 })
-
 
 map.nodes[30006310] = RitualCollectible({
     icon = 2766227,
@@ -59,7 +57,6 @@ map.nodes[55804560] = RitualCollectible({
     pois = {POI({55804560, 68704770, 71605030})}
 })
 
-
 map.nodes[41804970] = RitualCollectible({
     icon = 7390433,
     label = L['rustling_bush'],
@@ -74,7 +71,6 @@ map.nodes[41804970] = RitualCollectible({
         })
     }
 })
-
 
 eversong.nodes[37586750] = Node({
     label = L['ritual_site_daggerspine_point'],

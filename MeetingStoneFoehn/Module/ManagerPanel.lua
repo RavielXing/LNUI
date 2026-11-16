@@ -32,11 +32,7 @@ function ManagerPanel:OnInitialize()
         FullBlocker:SetPoint('TOPLEFT', -3, 3)
         FullBlocker:SetPoint('BOTTOMRIGHT', 3, -3)
         FullBlocker:SetStyle('CIRCLE')
-        if UI.native then
-            FullBlocker:SetBackgroundColor(0.01, 0.01, 0.015, 0.95)
-        else
-            FullBlocker:SetBackground([[Interface\DialogFrame\UI-DialogBox-Background-Dark]])
-        end
+        FullBlocker:SetBackgroundColor(0.01, 0.01, 0.015, 0.95)
         FullBlocker:Hide()
     end
 

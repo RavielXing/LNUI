@@ -1,5 +1,4 @@
 
-
 local function GetItemLinkForQuests(rewardType, id)
     local questInfoFrame = _G["QuestInfoFrame"]
     if questInfoFrame.questLog then
@@ -9,15 +8,12 @@ local function GetItemLinkForQuests(rewardType, id)
     end
 end
 
-
 local function GetRewardButtons()
     local questInfoFrame = _G["QuestInfoFrame"]
     if questInfoFrame and questInfoFrame.rewardsFrame then
         return questInfoFrame.rewardsFrame.RewardButtons
     end
 end
-
-
 
 local function QuestFrameUpdateIcon(self)
     if not self then return end
@@ -41,18 +37,12 @@ local function QuestFrameUpdateIcon(self)
     end
 end
 
-
-
-
-
-
 local function AddIndexInfoToCIMIFrame(cimiFrame, rewardButton)
     cimiFrame.id = rewardButton:GetID()
     cimiFrame.rewardType = rewardButton.type
     cimiFrame.objectType = rewardButton.objectType
     return index
 end
-
 
 local function AddAndUpdateQuestFrames()
     local rewardButtons = GetRewardButtons()
@@ -69,7 +59,6 @@ local function AddAndUpdateQuestFrames()
     end
 end
 
-
 local function HookOverlayQuest(event)
     if event ~= "PLAYER_LOGIN" then return end
 
@@ -85,8 +74,6 @@ end
 
 CanIMogIt.eventFrame:AddSmartEvent(HookOverlayQuest, {"PLAYER_LOGIN"})
 
-
-
 local function QuestOverlayEvents(event, ...)
     local rewardButtons = GetRewardButtons()
     if rewardButtons then
@@ -97,5 +84,4 @@ local function QuestOverlayEvents(event, ...)
         end
     end
 end
-
 

@@ -1,4 +1,6 @@
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local LSM = LibStub("LibSharedMedia-3.0")
 local L = Data.L
@@ -9,7 +11,7 @@ local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local ArenaUnitExists = IsRetail and ArenaUtil.UnitExists
 local After = C_Timer.After
 
-local PowerBarColor = PowerBarColor 
+local PowerBarColor = PowerBarColor
 local UnitPowerPercent = UnitPowerPercent
 local UnitPowerType = UnitPowerType
 local math_random = math.random
@@ -42,6 +44,7 @@ local function powerUpdateImpl(self, unitID, powerToken)
     if BattleGroundEnemies.states.testmodeActive then
       self:SetValue(math_random(0, 100) / 100)
     else
+
       if self.powerToken and fullByDefault[self.powerToken] then
         self:SetMinMaxValues(0, 1)
         self:SetValue(1)
@@ -136,6 +139,7 @@ end
 if IsRetail then
   power:RegisterEvent("ARENA_OPPONENT_UPDATE")
   power:SetScript("OnEvent", function(_, _, unitID)
+
     After(0, function()
       refreshArenaPowerVisibility(unitID)
     end)
@@ -154,6 +158,7 @@ function power:AttachToPlayerButton(playerButton)
     if not powerToken then
       return
     end
+
     if self.classConfirmedToken then
       return
     end
@@ -169,6 +174,7 @@ function power:AttachToPlayerButton(playerButton)
 
   function playerButton.Power:UnitIdUpdate(unitID)
     if unitID then
+
       local _, powerToken = UnitPowerType(unitID)
       if not powerToken then
         return
@@ -180,6 +186,7 @@ function power:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.Power:UpdatePower(unitID, powerToken)
+
     pcall(powerUpdateImpl, self, unitID, powerToken)
   end
 
@@ -198,11 +205,12 @@ function power:AttachToPlayerButton(playerButton)
     if not self.config then
       return
     end
-    self.classConfirmedToken = nil 
+    self.classConfirmedToken = nil
+
     self:SetHeight(self.config.Height or 0.01)
     self:UpdateArenaVisibility()
 
-    self:SetStatusBarTexture(LSM:Fetch("statusbar", self.config.Texture)) 
+    self:SetStatusBarTexture(LSM:Fetch("statusbar", self.config.Texture))
     self.Background:SetVertexColor(unpack(self.config.Background))
     local playerDetails = playerButton.PlayerDetails
     if not playerDetails then

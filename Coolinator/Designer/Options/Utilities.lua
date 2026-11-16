@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 addonTable.Designer.Options.pixelStep = 0.5
@@ -79,10 +79,10 @@ function addonTable.Designer.Options.UpdateWidgetPointsBar(preview, w, snapping,
 
   if math.abs(widgetCenter.y - previewCenter.y) < snapping then
     point = point
-  elseif widgetCenter.y < previewCutoff1.y then -- Bottom aligned
+  elseif widgetCenter.y < previewCutoff1.y then
     point = "BOTTOM" .. point
     y = widgetRect.bottom - previewRect.bottom
-  elseif widgetCenter.y <= previewCutoff2.y then -- Centralised
+  elseif widgetCenter.y <= previewCutoff2.y then
     point = point
     y = widgetCenter.y - previewCenter.y
   else
@@ -92,10 +92,10 @@ function addonTable.Designer.Options.UpdateWidgetPointsBar(preview, w, snapping,
 
   if math.abs(widgetCenter.x - previewCenter.x) < snapping then
     point = point
-  elseif widgetCenter.x < previewCutoff1.x then -- Left aligned
+  elseif widgetCenter.x < previewCutoff1.x then
     point = point .. "LEFT"
     x = widgetRect.left - previewRect.left
-  elseif widgetCenter.x <= previewCutoff2.x then -- Centralised
+  elseif widgetCenter.x <= previewCutoff2.x then
     point = point
     x = widgetCenter.x - previewCenter.x
   else

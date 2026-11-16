@@ -1,6 +1,6 @@
 ﻿local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 --[重載命令] 
-SlashCmdList["RELOADUI"] = function() ReloadUI() end 
+SlashCmdList["RELOADUI"] = function() ReloadUI() end
 SLASH_RELOADUI1 = "/rl"
 SLASH_RELOADUI2 = "/aa"
 
@@ -9,14 +9,14 @@ hooksecurefunc(StaticPopupDialogs["DELETE_GOOD_ITEM"],"OnShow",function(s) s:Get
 hooksecurefunc(StaticPopupDialogs["DELETE_GOOD_QUEST_ITEM"],"OnShow",function(s) s:GetEditBox():SetText(DELETE_ITEM_CONFIRM_STRING) end)
 
 --[網格界面校正] 
-SLASH_EA1 = "/ab" 
+SLASH_EA1 = "/ab"
 local f
 SlashCmdList["EA"] = function()
 	if f then
 		f:Hide()
-		f = nil		
+		f = nil
 	else
-		f = CreateFrame('Frame', nil, UIParent) 
+		f = CreateFrame('Frame', nil, UIParent)
 		f:SetAllPoints(UIParent)
 		local w = GetScreenWidth() / 64
 		local h = GetScreenHeight() / 36
@@ -39,7 +39,7 @@ SlashCmdList["EA"] = function()
 			end
 			t:SetPoint('TOPLEFT', f, 'TOPLEFT', 0, -i * h + 1)
 			t:SetPoint('BOTTOMRIGHT', f, 'TOPRIGHT', 0, -i * h - 1)
-		end	
+		end
 	end
 end
 

@@ -1,11 +1,12 @@
+
 local AddonName, AddonTable = ...
 local Addon = LibStub('AceAddon-3.0'):NewAddon(AddonTable, AddonName, 'AceEvent-3.0', 'AceConsole-3.0')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 local KeyBound = LibStub('LibKeyBound-1.0')
 
 local ADDON_VERSION = C_AddOns.GetAddOnMetadata(AddonName, 'Version')
+local ADDON_WEBSITE = C_AddOns.GetAddOnMetadata(AddonName, 'X-Website') or AddonName
 local CONFIG_ADDON_NAME = AddonName .. '_Config'
-local DB_SCHEMA_VERSION = 2
 local BINDINGS_VERSION = 3
 
 Addon.callbacks = LibStub('CallbackHandler-1.0'):New(Addon)
@@ -31,9 +32,15 @@ else
     GAME_TYPE = 'unknown'
 end
 
-
 function Addon:OnInitialize()
     if C_InputInterfaceStyle and C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad then
+        self:DisableForSession()
+        return
+    end
+
+    local problem = self:GetSavedVariablesProblem()
+    if problem then
+        self:DisableForSession(problem)
         return
     end
 
@@ -50,28 +57,13 @@ function Addon:OnEnable()
     self:MigrateBindings()
     self:RegisterEvent('UPDATE_BINDINGS')
     self:RegisterEvent("GAME_PAD_ACTIVE_CHANGED", "UPDATE_BINDINGS")
+    self:RegisterEvent('PLAYER_REGEN_ENABLED')
 
     if C_HouseEditor then
-        self:RegisterEvent('HOUSE_EDITOR_MODE_CHANGED')
+        self:RegisterEvent('HOUSE_EDITOR_MODE_CHANGED', 'UpdateOverrideBindings')
     end
 
     self:Load()
-end
-
-function Addon:OnUpgradeDatabase(oldVersion, newVersion)
-    if oldVersion and oldVersion < 2 then
-        for _, profile in pairs(self.db.profiles) do
-            local mainBar = profile.frames and profile.frames[1]
-
-            if mainBar then
-                for _, pages in pairs(mainBar.pages) do
-                    if pages.dragonriding == nil then
-                        pages.dragonriding = 10
-                    end
-                end
-            end
-        end
-    end
 end
 
 function Addon:OnUpgradeAddon(oldVersion, newVersion)
@@ -80,15 +72,21 @@ end
 
 function Addon:UPDATE_BINDINGS()
     self.Frame:ForEach('ForButtons', 'UpdateHotkeys')
+    self:UpdateOverrideBindings()
+end
 
-    if not InCombatLockdown() then
+function Addon:UpdateOverrideBindings()
+    if InCombatLockdown() then
+        self.overrideBindingsPending = true
+    else
+        self.overrideBindingsPending = nil
         self.Frame:ForEach('ForButtons', 'UpdateOverrideBindings')
     end
 end
 
-function Addon:HOUSE_EDITOR_MODE_CHANGED()
-    if not InCombatLockdown() then
-        self.Frame:ForEach('ForButtons', 'UpdateOverrideBindings')
+function Addon:PLAYER_REGEN_ENABLED()
+    if self.overrideBindingsPending then
+        self:UpdateOverrideBindings()
     end
 end
 
@@ -127,15 +125,7 @@ function Addon:OnProfileShutdown(msg, db, name)
     self:Unload()
 end
 
-
-local initializedModules = {}
-
 function Addon:Load()
-    if self.db.profile.showgrid ~= nil then
-        self.db.profile.showEmptyButtons = self.db.profile.showgrid
-        self.db.profile.showgrid = nil
-    end
-
     self.callbacks:Fire('LAYOUT_LOADING')
 
     local function module_load(module, id)
@@ -143,16 +133,13 @@ function Addon:Load()
             return
         end
 
-        if not initializedModules[module] then
-            local f = module.OnFirstLoad
-            if type(f) == 'function' then
-                f(module)
-            end
-
-            initializedModules[module] = true
+        local f = module.OnFirstLoad
+        if type(f) == 'function' then
+            f(module)
+            module.OnFirstLoad = nil
         end
 
-        local f = module.Load
+        f = module.Load
         if type(f) == 'function' then
             f(module)
         end
@@ -200,6 +187,36 @@ function Addon:Reload()
     self:Load()
 end
 
+function Addon:GetSavedVariablesProblem()
+    if not self.savedVariablesMigrated then
+        return L.SavedVariablesNotMigrated:format(ADDON_WEBSITE)
+    end
+
+    local sv = _G[AddonName .. 'DB']
+    local version = type(sv) == 'table' and type(sv.global) == 'table' and sv.global.configVersion
+
+    if type(version) ~= 'number' then
+        return
+    elseif version < self.DB_SCHEMA_VERSION then
+        return L.SavedVariablesNotMigrated:format(ADDON_WEBSITE)
+    elseif version > self.DB_SCHEMA_VERSION then
+        return L.SavedVariablesTooNew
+    end
+end
+
+function Addon:DisableForSession(message)
+    self:SetEnabledState(false)
+
+    self.defaultModuleState = false
+
+    for _, module in self:IterateModules() do
+        module:SetEnabledState(false)
+    end
+
+    if message then
+        print(('|cffff2020%s:|r %s'):format(AddonName, message))
+    end
+end
 
 function Addon:CreateDatabase()
     local dbName = AddonName .. 'DB'
@@ -227,6 +244,7 @@ function Addon:GetDatabaseDefaults()
     return {
         profile = {
             possessBar = self:IsGameType("vanilla") and "pet" or 1,
+
             applyButtonTheme = true,
             sticky = true,
             linkedOpacity = false,
@@ -242,7 +260,9 @@ function Addon:GetDatabaseDefaults()
             useOverrideUI = not self:IsGameType('vanilla'),
 
             ab = {
-                count = self.ACTION_BUTTON_COUNT / NUM_ACTIONBAR_BUTTONS,
+
+                count = 8,
+                length = NUM_ACTIONBAR_BUTTONS,
                 rightClickUnit = "player"
             },
 
@@ -259,15 +279,20 @@ function Addon:GetDatabaseDefaults()
             },
 
             modules = { ['**'] = true }
+        },
+
+        global = {
+            showActionBookWithSpellbook = true,
+
+            useBlizzardKeybindHandlers = true
         }
     }
 end
 
 function Addon:UpgradeDatabase()
-    local configVersion = self.db.global.configVersion
-    if configVersion ~= DB_SCHEMA_VERSION then
-        self:OnUpgradeDatabase(configVersion, DB_SCHEMA_VERSION)
-        self.db.global.configVersion = DB_SCHEMA_VERSION
+
+    if self.db.global.configVersion == nil then
+        self.db.global.configVersion = self.DB_SCHEMA_VERSION
     end
 
     local addonVersion = self.db.global.addonVersion
@@ -311,7 +336,6 @@ function Addon:MigrateBindings()
 
     self.db[dbIndex].bindingsVersion = BINDINGS_VERSION
 end
-
 
 function Addon:SaveProfile(name)
     local toCopy = self.db:GetCurrentProfile()
@@ -380,7 +404,6 @@ function Addon:MatchProfile(name)
     return match
 end
 
-
 function Addon:ShowOptionsFrame()
     if not self:IsConfigAddonEnabled() then
         return false
@@ -404,6 +427,24 @@ function Addon:ShowContextMenu(bar)
     end
 end
 
+function Addon:ShowActionBook(anchor)
+    if self:IsConfigAddonEnabled() and self:LoadConfigAddon() then
+        self.Options:ShowActionBook(anchor)
+    end
+end
+
+function Addon:HideActionBook(anchor)
+    if self.Options then
+        self.Options:HideActionBook(anchor)
+    end
+end
+
+function Addon:ToggleActionBook()
+    if self:IsConfigAddonEnabled() and self:LoadConfigAddon() then
+        self.Options:ToggleActionBook()
+    end
+end
+
 function Addon:IsConfigAddonEnabled()
     local player = UnitName('player')
 
@@ -417,8 +458,6 @@ function Addon:LoadConfigAddon()
 
     return true
 end
-
-
 
 function Addon:SetFrameSets(id, sets)
     id = tonumber(id) or id
@@ -449,22 +488,24 @@ function Addon:ToggleBindingMode()
     self:SetBindingMode(not self:IsBindingModeEnabled())
 end
 
+function Addon:SetActionBarSize(count, length)
+    length = Clamp(floor(length), 1, self.ACTION_BUTTON_COUNT)
+    count = Clamp(floor(count), 1, floor(self.ACTION_BUTTON_COUNT / length))
 
-function Addon:SetNumBars(count)
-    count = Clamp(count, 1, self.ACTION_BUTTON_COUNT)
-
-    if count ~= self:NumBars() then
-        self.db.profile.ab.count = count
+    local ab = self.db.profile.ab
+    if count ~= ab.count or length ~= ab.length then
+        ab.count = count
+        ab.length = length
         self.callbacks:Fire('ACTIONBAR_COUNT_UPDATED', count)
     end
 end
 
-function Addon:SetNumButtons(count)
-    self:SetNumBars(self.ACTION_BUTTON_COUNT / count)
-end
-
 function Addon:NumBars()
     return self.db.profile.ab.count
+end
+
+function Addon:GetActionBarLength()
+    return self.db.profile.ab.length
 end
 
 function Addon:ScaleFrames(...)
@@ -559,7 +600,6 @@ function Addon:SetClickThroughForFrames(...)
         self.Frame:ForFrame(select(i, ...), 'SetClickThrough', tonumber(enable) == 1)
     end
 end
-
 
 function Addon:SetShowBindingText(enable)
     enable = enable and true
@@ -674,7 +714,6 @@ function Addon:ThemingButtons()
     return self.db.profile.applyButtonTheme
 end
 
-
 function Addon:SetOverrideBar(id)
     local prevBar = self:GetOverrideBar()
 
@@ -699,7 +738,6 @@ end
 function Addon:UsingOverrideUI()
     return self.db.profile.useOverrideUI and not self:IsGameType('vanilla')
 end
-
 
 Addon.locked = true
 
@@ -748,6 +786,18 @@ function Addon:ShowingMinimap()
     return not self.db.profile.minimap.hide
 end
 
+function Addon:SetShowActionBookWithSpellbook(enable)
+    self.db.global.showActionBookWithSpellbook = enable and true or false
+end
+
+function Addon:ShowingActionBookWithSpellbook()
+    return self.db.global.showActionBookWithSpellbook
+end
+
+function Addon:UsingBlizzardKeybindHandlers()
+    return self.db.global.useBlizzardKeybindHandlers
+end
+
 function Addon:SetLinkedOpacity(enable)
     self.db.profile.linkedOpacity = enable and true
 
@@ -778,10 +828,10 @@ function Addon:GetAlignmentGridSize()
 end
 
 function Addon:GetAlignmentGridScale()
+
     local gridScale = GetScreenHeight() / (Addon:GetAlignmentGridSize() * 2)
     return gridScale, gridScale
 end
-
 
 function Addon:PrintVersion()
     self:Printf('%s-%s', ADDON_VERSION, GAME_TYPE)

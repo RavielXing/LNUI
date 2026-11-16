@@ -29,7 +29,6 @@ function DurationColor:OnEnable()
     Registry = MCE:GetModule("TargetRegistry")
 end
 
-
 local durationColoredFrames = setmetatable({}, weakMeta)
 local activeDurationFrames  = setmetatable({}, weakMeta)
 local hookedCooldowns       = setmetatable({}, weakMeta)
@@ -37,7 +36,7 @@ local activeDurationFrameCount = 0
 local durationCacheSweepCounter = 0
 local durationColorTicker = nil
 local durationColorCurve = nil
-local clearListScratch = {}  
+local clearListScratch = {}
 local nativeDurationFormatters = {}
 local nativeFlatColorCurves = {}
 
@@ -48,6 +47,7 @@ local function PurgeExpiredDurationObjects()
     local now = GetTime()
     local remaining = 0
     for endTime in pairs(durationObjectCache) do
+
         if endTime <= now then
             durationObjectCache[endTime] = nil
         else
@@ -107,13 +107,13 @@ local function CreateUncachedDurationObject(endTime, duration, modRate)
     return object
 end
 
-
 local function StopTicker()
     if durationColorTicker then
         durationColorTicker:Cancel()
         durationColorTicker = nil
     end
     durationCacheSweepCounter = 0
+
     PurgeExpiredDurationObjects()
 end
 
@@ -131,8 +131,7 @@ local function RemoveActiveDurationFrame(cdFrame)
     end
 end
 
-
-local StartTicker  
+local StartTicker
 
 local function OnTrackedCooldownShow(cooldown)
     if not cooldown or StyleEngine.IsSecretValue(cooldown) or MCE:IsForbiddenCached(cooldown) then return end
@@ -160,6 +159,7 @@ function DurationColor:EnsureCooldownLifecycleHooks(cooldown)
 
     local state = frameState[cooldown]
     if state and state.unitFrameCustomAura == true then
+
         hookedCooldowns[cooldown] = true
         return
     end
@@ -169,7 +169,6 @@ function DurationColor:EnsureCooldownLifecycleHooks(cooldown)
     cooldown:HookScript(STYLER_CONSTANTS.CooldownLifecycleEvents.OnDone, OnTrackedCooldownDone)
     hookedCooldowns[cooldown] = true
 end
-
 
 function DurationColor:CreateDurationFromEndTime(endTime, duration, modRate)
     return GetOrCreateDurationObject(endTime, duration, modRate or 1)
@@ -288,6 +287,7 @@ function DurationColor:GetFallbackDurationObject(cdFrame)
 
     local parentOk, parent = pcall(getParent, cdFrame)
     if not parentOk or not parent or MCE:IsForbiddenCached(parent) then
+
         return nil
     end
 
@@ -313,8 +313,10 @@ function DurationColor:GetFallbackDurationObject(cdFrame)
     if shouldUseAura then
         local auraOwner = fs.auraInstanceOwner ~= false and fs.auraInstanceOwner or nil
         local unitOwner = fs.auraUnitOwner ~= false and fs.auraUnitOwner or nil
+
         local auraInstanceID = auraOwner and StyleEngine:GetFrameAuraInstanceIDValue(auraOwner)
         local unitToken = unitOwner and StyleEngine:GetFrameUnitToken(unitOwner)
+
         if not unitToken and category == CATEGORY.CooldownManager then
             unitToken = "player"
         end
@@ -405,7 +407,6 @@ local function GetCooldownDurationObject(cdFrame, sourceKey)
     return GetStoredDurationObject(cdFrame, true)
 end
 
-
 local function BuildColorCurve(durationConfig)
     local thresholds = durationConfig.thresholds
     if not thresholds or #thresholds == 0 then return nil end
@@ -455,7 +456,6 @@ local function GetColorCurve()
     return durationColorCurve
 end
 
-
 local function GetDurationTextSourceConfig(sourceKey)
     local categories = MCE.db and MCE.db.profile and MCE.db.profile.categories
     return categories and categories[sourceKey] or nil
@@ -463,6 +463,7 @@ end
 
 local function IsThresholdColorAllowedForSource(sourceKey, config)
     if not config then return false end
+
     if sourceKey == CATEGORY.HealerCC or sourceKey == CATEGORY.MiniAuras
        or sourceKey == CATEGORY.Nameplate then
         return false
@@ -616,6 +617,7 @@ function DurationColor:NeedsDurationUpdate(cdFrame, sourceKey, categoryIsActive)
 end
 
 function DurationColor:NeedsDurationCapture(cdFrame, sourceKey, needsDurationUpdate)
+
     if needsDurationUpdate == nil then
         needsDurationUpdate = self:NeedsDurationUpdate(cdFrame, sourceKey)
     end
@@ -777,7 +779,6 @@ function DurationColor:RefreshNativeUnitFrameDurationText(cdFrame, sourceKey, co
     return true
 end
 
-
 local function ApplyCooldownDurationColor(cdFrame, sourceKey, config, curve)
     if not cdFrame or MCE:IsForbiddenCached(cdFrame) then return false end
     if not IsCooldownVisibleSafe(cdFrame) then return false end
@@ -799,6 +800,7 @@ local function ApplyCooldownDurationColor(cdFrame, sourceKey, config, curve)
 
     local colorOk, color = pcall(evalFn, duration, curve)
     if colorOk and color then
+
         local rgbaOk, r, g, b, a = pcall(GetColorRGBA, color)
         if rgbaOk then
             return StyleEngine:ApplyRGBAColorToCooldownRegions(cdFrame, r, g, b, a)
@@ -808,7 +810,6 @@ local function ApplyCooldownDurationColor(cdFrame, sourceKey, config, curve)
     StyleEngine:ResetCountdownTextColor(cdFrame, config)
     return false
 end
-
 
 function DurationColor:IsTracked(cdFrame)
     return durationColoredFrames[cdFrame] ~= nil
@@ -837,6 +838,7 @@ end
 
 function DurationColor:RefreshTrackedDurationColor(cdFrame, sourceKey, config)
     local fs = frameState[cdFrame]
+
     if fs and fs.miniAurasNativeDurationText == true then
         self:ClearTrackedDurationColor(cdFrame)
         return false
@@ -875,7 +877,6 @@ function DurationColor:RefreshTrackedDurationColor(cdFrame, sourceKey, config)
     StyleEngine:ResetCountdownTextColor(cdFrame, GetDurationResetConfig(cdFrame, sourceKey, config))
     return false
 end
-
 
 local function UpdateDurationColors()
     local curve = GetColorCurve()
@@ -945,7 +946,6 @@ StartTicker = function()
     durationColorTicker = NewTicker(STYLER_CONSTANTS.DurationColorTickerInterval, UpdateDurationColors)
 end
 
-
 function DurationColor:HandleCooldownDurationUpdate(cooldown, durationObject)
     if not cooldown or MCE:IsForbiddenCached(cooldown) or StyleEngine.IsSecretValue(cooldown) then return end
 
@@ -1001,7 +1001,6 @@ function DurationColor:HandleCooldownDurationUpdate(cooldown, durationObject)
         end
     end
 end
-
 
 function DurationColor:Reset()
     StopTicker()

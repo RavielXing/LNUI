@@ -15,25 +15,25 @@ local warfronts = {
   {
     Alliance = {
       id = 116,
-      scenario = { 53414, 56136 }, 
-      boss = 52847, 
+      scenario = { 53414, 56136 },
+      boss = 52847,
     },
     Horde = {
       id = 11,
-      scenario = { 53416, 56137 }, 
-      boss = 52848, 
+      scenario = { 53416, 56137 },
+      boss = 52848,
     },
   },
   {
     Alliance = {
       id = 117,
-      scenario = { 53992, 57960 }, 
-      boss = 54895, 
+      scenario = { 53992, 57960 },
+      boss = 54895,
     },
     Horde = {
       id = 118,
-      scenario = { 53955, 57959 }, 
-      boss = 54896, 
+      scenario = { 53955, 57959 },
+      boss = 54896,
     },
   },
 }

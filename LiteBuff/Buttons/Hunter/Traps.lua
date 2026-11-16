@@ -24,8 +24,8 @@ local function RegisterTrap(id, duration, trapType, auraFlag)
 	trapNames[data.spell] = data
 end
 
-RegisterTrap(187650, 30, "frost", "single") 
-RegisterTrap(187698, 30, "frost", "aoe") 
+RegisterTrap(187650, 30, "frost", "single")
+RegisterTrap(187698, 30, "frost", "aoe")
 
 local button = addon:CreateActionButton("HunterTraps", L["traps"], nil, 60, "DUAL")
 button:SetFlyProtect()

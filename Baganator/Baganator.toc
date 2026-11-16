@@ -8,7 +8,7 @@
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## ExcludeLoadGameType: wowhack
-## Version: 847
+## Version: 857
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
@@ -24,6 +24,7 @@ Core\Config.lua
 Core\Utilities.lua
 Core\SlashCmd.lua
 Core\Welcome.lua
+Core\Gamepad.lua
 Core\Dialogs.lua
 Core\Initialize.lua
 
@@ -92,10 +93,12 @@ ItemViewCommon\BagTransfers.lua
 ItemViewCommon\NewItemsTracking.lua
 ItemViewCommon\AnchorSetter.lua
 ItemViewCommon\ShowBlizzardBagPreferences.lua
-ItemViewCommon\GamepadTrap.lua
+ItemViewCommon\LinkGamepadGrid.lua
+ItemViewCommon\GamepadMenu.lua
 ItemViewCommon\Initialize.lua
 
 SingleViews\Pools.lua
+SingleViews\ComputeGamepadGrid.lua
 SingleViews\BankViewCharacterView.lua
 SingleViews\BankViewCharacterView.xml
 SingleViews\BankViewCharacterTabsView.lua
@@ -121,6 +124,7 @@ CategoryViews\CategoryGrouping.lua
 CategoryViews\CategorySort.lua
 CategoryViews\ItemsPreparation.lua
 CategoryViews\SpecialisedSplitting.lua
+CategoryViews\ComputeGamepadGrid.lua
 CategoryViews\Components.lua
 CategoryViews\Components.xml
 CategoryViews\BankViewCharacterView.lua

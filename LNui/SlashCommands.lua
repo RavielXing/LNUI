@@ -1,21 +1,10 @@
 U1PLUG["SlashCommands"] = function()
 
---[[------------------------------------------------------------
-/tele           LFGTeleport to dungeon
-
-/in 5 /say hi   ACE3IN
----------------------------------------------------------------]]
-
 SLASH_SLASHTELE1 = '/tele'
 function SlashCmdList.SLASHTELE()
     local inInstance, instanceType = IsInInstance()
     LFGTeleport(instanceType and instanceType == 'party')
 end
-
---[[
-    /in 5 /say hi
-    yleaf (yaroot@gmail.com)
-]]
 
 local AceTimer = LibStub and LibStub('AceTimer-3.0')
 if not AceTimer then return end
@@ -59,7 +48,6 @@ local function slash_in(msg)
 
     AceTimer:ScheduleTimer(execute, seconds, strjoin(' ', command, args))
 end
-
 
 SLASH_ACE3IN1 = '/in'
 SlashCmdList['ACE3IN'] = slash_in

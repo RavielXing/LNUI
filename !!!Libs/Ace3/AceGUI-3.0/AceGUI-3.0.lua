@@ -1,7 +1,7 @@
 local ACEGUI_MAJOR, ACEGUI_MINOR = "AceGUI-3.0", 41
 local AceGUI, oldminor = LibStub:NewLibrary(ACEGUI_MAJOR, ACEGUI_MINOR)
 
-if not AceGUI then return end 
+if not AceGUI then return end
 
 local tinsert, wipe = table.insert, table.wipe
 local select, pairs, next, type = select, pairs, next, type
@@ -73,9 +73,6 @@ do
 		objPools[widgetType][obj] = true
 	end
 end
-
-
-
 
 function AceGUI:Create(widgetType)
 	if WidgetRegistry[widgetType] then
@@ -152,8 +149,6 @@ function AceGUI:IsReleasing(widget)
 	return false
 end
 
-
-
 function AceGUI:SetFocus(widget)
 	if self.FocusedWidget and self.FocusedWidget ~= widget then
 		safecall(self.FocusedWidget.ClearFocus, self.FocusedWidget)
@@ -161,14 +156,12 @@ function AceGUI:SetFocus(widget)
 	self.FocusedWidget = widget
 end
 
-
 function AceGUI:ClearFocus()
 	if self.FocusedWidget then
 		safecall(self.FocusedWidget.ClearFocus, self.FocusedWidget)
 		self.FocusedWidget = nil
 	end
 end
-
 
 do
 	local WidgetBase = AceGUI.WidgetBase
@@ -218,7 +211,6 @@ do
 			self:OnHeightSet(height)
 		end
 	end
-
 
 	WidgetBase.IsVisible = function(self)
 		return self.frame:IsVisible()
@@ -287,7 +279,6 @@ do
 			self.width = nil
 		end
 	end
-
 
 	local WidgetContainerBase = AceGUI.WidgetContainerBase
 
@@ -380,7 +371,6 @@ do
 
 	setmetatable(WidgetContainerBase, {__index=WidgetBase})
 
-
 	function AceGUI:RegisterAsContainer(widget)
 		widget.children = {}
 		widget.userdata = {}
@@ -405,10 +395,6 @@ do
 		return widget
 	end
 end
-
-
-
-
 
 function AceGUI:RegisterWidgetType(Name, Constructor, Version)
 	assert(type(Constructor) == "function")
@@ -453,8 +439,6 @@ end
 function AceGUI:GetWidgetVersion(widgetType)
 	return WidgetVersions[widgetType]
 end
-
-
 
 AceGUI:RegisterLayout("List",
 	function(content, children)

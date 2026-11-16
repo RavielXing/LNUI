@@ -197,7 +197,6 @@ local function QueryAddonLoaded(addonName)
     return C_AddOns.IsAddOnLoaded(addonName) == true
 end
 
-
 local function checkForbidden(frame)
     return frame:IsForbidden()
 end
@@ -637,6 +636,7 @@ function MCE:Print(...)
 end
 
 function MCE:WarnBetterBlizzFramesUnitFrameConflict()
+    if self.db and self.db.profile.showLoginMessages == false then return end
     if self.betterBlizzFramesUnitFrameConflictWarned then return end
 
     self.betterBlizzFramesUnitFrameConflictWarned = true
@@ -644,6 +644,7 @@ function MCE:WarnBetterBlizzFramesUnitFrameConflict()
 end
 
 function MCE:WarnBetterBlizzPlatesNameplateConflict()
+    if self.db and self.db.profile.showLoginMessages == false then return end
     if self.betterBlizzPlatesNameplateConflictWarned then return end
 
     self.betterBlizzPlatesNameplateConflictWarned = true
@@ -819,7 +820,6 @@ function MCE:EnsureOptionsCloseHooks()
 
     self.optionsCloseHooksInstalled = true
 end
-
 
 local function CategoryDefaults(categoryKey, enabled, fontSize)
     local defaults = C.Defaults.Category
@@ -1251,6 +1251,7 @@ shackledDefaults.reverseSwipe = C.Defaults.Shackled.ReverseSwipe
 
 MCE.defaults = {
     profile = {
+        showLoginMessages = true,
         abbrevThreshold = C.Options.DefaultAbbrevThreshold,
         countdownMillisecondsThreshold = C.Options.DefaultMillisecondsThreshold,
         shinyAurasAdapterEnabled = true,
@@ -1357,7 +1358,6 @@ function MCE:ADDON_LOADED(_, loadedAddonName)
         self:HandleBetterBlizzPlatesNameplateConflict()
     end
 end
-
 
 function MCE:OnInitialize()
     self:RegisterEvent("ADDON_LOADED")

@@ -9,7 +9,7 @@ local FogClear
 local GetNumMapOverlays = GetNumMapOverlays
 
 local db
-local defaults = { 
+local defaults = {
 	profile = {
 		hideTextures = false,
 	}

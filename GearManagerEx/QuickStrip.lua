@@ -21,9 +21,9 @@ local UIErrorsFrame = UIErrorsFrame
 
 local _, addon = ...
 local L = addon.L
-local DURASLOTS = { 16, 17, 18, 5, 7, 1, 3, 8, 10, 6, 9 } 
+local DURASLOTS = { 16, 17, 18, 5, 7, 1, 3, 8, 10, 6, 9 }
 local DURASLOTS_MAP = {} for _,v in ipairs(DURASLOTS) do DURASLOTS_MAP[v] = true end
-local lastOpt = 0 
+local lastOpt = 0
 
 local function IsEquippableSlot(slot)
     return slot > 15 or not InCombatLockdown()

@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhCN')
 if not L then return end
 
-
 L['gem_cluster_note'] = '所需物品需要 {faction:2507} 声望到达21级可以从 {object:探险队斥候的背包} 和 {object:翻动过的泥土} 中找到。'
 
 L['options_icons_bonus_boss'] = '奖励精英'
@@ -196,7 +195,6 @@ L['just_one_more_thing_note'] = '需要完成任一世界任务 {wq:研究：…
 L['options_icons_just_one_more_thing'] = '{achievement:19792}'
 L['options_icons_just_one_more_thing_desc'] = '显示 {achievement:19792} 的成就子项进度。'
 
-
 L['bisquis_note'] = '在 {location:伊斯卡拉} 的社区盛宴烹饪出传说品质的汤，然后击败 {npc:197557}。\n\n%s'
 L['blightfur_note'] = '和 {npc:193633} 交谈开始召唤稀有。'
 L['brackenhide_rare_note'] = '这些稀有以10分钟计时按固定轮次 {npc:197344} > {npc:197353} > {npc:197354} > {npc:197356} 出现。\n\n%s'
@@ -320,7 +318,6 @@ L['meat_storage_location_a'] = '在被 {npc:96239} 包围的海滩上。'
 L['meat_storage_location_b'] = '靠近 {npc:187192} 后面的一个洞穴。'
 L['meat_storage_location_c'] = '在 {npc:197130} 和 {npc:186226} 后面的一个小洞穴里。'
 
-
 L['bag_of_enchanted_wind'] = '魔风之袋'
 L['bag_of_enchanted_wind_note'] = '位于塔顶。'
 L['hessethiash_treasure'] = '赫瑟赛亚什拙劣地隐藏起来的宝藏'
@@ -328,7 +325,6 @@ L['lost_draconic_hourglass'] = '失落的巨龙沙漏'
 L['suspicious_bottle_treasure'] = '可疑的瓶子'
 L['mysterious_wand'] = '神秘的魔杖'
 L['mysterious_wand_note'] = '拾取 {object:水晶钥匙} 并将其放入 {object:水晶法器}。'
-
 
 L['in_dragonskull_island'] = '位于 {location:龙颅岛}。'
 L['in_froststone_vault'] = '位于 {location:霜石宝库}。'
@@ -458,7 +454,6 @@ L['forgotten_fishing_pole_note'] = '在最底层。'
 L['overgrown_fishing_bench'] = '长满杂草的钓鱼椅'
 L['overgrown_fishing_bench_note'] = '覆满青苔的岩石，不大显眼。'
 
-
 L['eaglemaster_niraak_note'] = '击杀附近的 {npc:186295} 和 {npc:186299} 直到稀有出现。'
 L['hunter_of_the_deep_note'] = '单击武器架并射击鱼直到稀有出现。'
 L['porta_the_overgrown_note'] = '从西侧的 {location:镜天湖} 湖底找到5个 {item:194426}，然后撒在 {npc:191953} 后稀有出现。'
@@ -568,7 +563,6 @@ L['prismatic_leaper_school_note'] = '与 {location:伊斯卡拉} 的 {npc:195935
 L['aylaag_spear'] = '艾拉格长矛'
 L['dedication_plaquard'] = '专心标牌'
 
-
 L['ancient_protector_note'] = '击杀附近的 {npc:193244} 以获得 {item:197708}。将5个 {item:197708} 组合成一个 {item:197733} 并用它来激活附近的 {object:泰坦反应堆}。'
 L['blightpaw_note'] = '与附近的 {npc:193222} 交谈并同意帮助他。'
 L['corrupted_proto_dragon_note'] = '调查 {object:腐化的龙蛋} 后稀有出现。'
@@ -671,7 +665,6 @@ L['investigators_pocketwatch_note_c'] = '3. 快速到达瀑布并喝 {item:20844
 
 L['ominous_portal_label'] = '{npc:214985}'
 L['ominous_portal_note'] = '每30分钟就会出现一个 {npc:214985}。\n\n5分钟后 {npc:214984} 将出现多个首领。击败 {npc:215141}、{npc:215147} 和 {npc:215146}，就有机会获得奖励。\n\n{note:没有每日拾取锁定。}'
-
 
 L['brundin_the_dragonbane_note'] = '卡拉希战队乘坐他们的 {npc:192737} 前往这座塔。'
 L['captain_lancer_note'] = '完成 {spell:388945} 事件之后立刻出现。'
@@ -849,7 +842,6 @@ L['emptied_hourglass'] = '空荡荡的沙漏'
 L['rusted_signal_horn'] = '生锈的传信号角'
 L['rusted_signal_horn_note'] = '在顶层。'
 
-
 L['in_deepflayer_nest'] = '位于 {location:深岩剥石者之巢}'
 
 L['brulsef_the_stronk_note'] = '从 {object:丰盛收获宝箱} 拾取奖励。\n\n{bug:当他引导 {spell:412495} 或施放 {spell:412492} 时不要击败他，否则打败他没有宝箱。}'
@@ -925,7 +917,6 @@ L['rusted_dirt_pale_note'] = '{note:在点击本区域的其他 {object:满载�
 L['niffen_pickaxe'] = '鼹鼠人矿锄'
 L['chipped_grub_pot'] = '有缺口的虫锅'
 L['chipped_grub_pot_note'] = '在塔顶。'
-
 
 L['options_icons_emerald_dream_safari'] = '{achievement:19401}'
 L['options_icons_emerald_dream_safari_desc'] = '显示 {achievement:19401} 成就中战斗宠物的位置。'
@@ -1103,7 +1094,6 @@ L['alarashinu_note_stage5'] = '用邪能火焰灌注 {npc:213308}。'
 L['alarashinu_note_stage6'] = '拾取 {npc:213381} 并获得 {item:210961}。'
 L['alarashinu_note_end'] = '返回 {npc:213029}，在获得这把战刃后，他会出现一个奖励对话框。'
 
-
 L['soa_01_rlabel'] = '（线索一）'
 L['soa_01_golden_chalice_note'] = '将 {item:208056} 放入 {location:瓦德拉肯} 的 {location:瓦德拉肯藏宝库} 中。'
 
@@ -1128,7 +1118,7 @@ L['soa_03_erugosa_note_d'] = '从 {location:查拉雷克洞窟} 的 {location:�
 L['soa_03_clinkyclick_note_a'] = '与 {npc:185548} 交谈得到 {item:207814}。需要：'
 L['soa_03_clinkyclick_note_b'] = '从 {location:瓦德拉肯} 的 {location:脆烤山羊旅店} 中的 {npc:185556} 处获得10个 {item:207956}。'
 L['soa_03_gryffin_note_a'] = '与 {npc:197781} 交谈得到 {item:207813}。需要收集：'
-L['soa_03_gryffin_note_b'] = '通过击杀 {location:瓦德拉肯} 的 {location:飞瀑之缘} 中的 {npc:191451} 来拾取1个 {item:207812}。' 
+L['soa_03_gryffin_note_b'] = '通过击杀 {location:瓦德拉肯} 的 {location:飞瀑之缘} 中的 {npc:191451} 来拾取1个 {item:207812}。'
 L['soa_03_shakey_note_a'] = '与 {npc:198586} 交谈得到 {item:207816}。'
 L['soa_03_shakey_note_b'] = '在 {location:瓦德拉肯} 的 {location:巨龙宝藏} 支付 {npc:198586} 的酒吧费用。'
 L['soa_03_shakey_note_c'] = '通过 {location:脆烤山羊旅店} 后面的 {object:奇怪的雕像} 秘密入口处使用表情 {emote:/鞠躬}，{emote:/bow} 进入 {location:The 巨龙宝藏}。'
@@ -1272,7 +1262,6 @@ L['soa_mjj_part2_note'] = [[{note:完成此部分，周围至少需要4人。}
 一旦元素吸入4个人，它就会爆炸并掉落 {item:209781}！该地区的任何人都可以拾取它。]]
 L['soa_mjj_part3_note'] = '{item:209055} 在 {location:诅咒之地} 的 {object:黑暗之门} 前面等你！小心该区域的 {npc:23082} 和 NPC，因为需要12秒的施法才能拾取该零件。'
 
-
 L['rumble_coin_bag'] = '魔兽游戏币袋'
 L['rumble_foil_bag'] = '魔兽游戏箔纸袋'
 L['rumble_both_bags'] = '魔兽游戏币袋和箔纸袋'
@@ -1299,7 +1288,6 @@ L['wr_dur_foil_01'] = '在一些补给箱后面。'
 
 L['options_icons_warcraft_rumble'] = '魔兽游戏机'
 L['options_icons_warcraft_rumble_desc'] = '显示 {object:魔兽游戏币袋} 和 {object:魔兽游戏箔纸袋} 的位置以进行 {object:魔兽游戏机} 跨界促销。'
-
 
 L['kaldorei_backpack_label'] = '卡多雷背包'
 L['kaldorei_bag_label'] = '卡多雷袋子'

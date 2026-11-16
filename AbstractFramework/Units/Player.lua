@@ -21,8 +21,6 @@ end
 AF.player = {}
 AF.player.localizedClass, AF.player.class, AF.player.classID = UnitClass("player")
 
-
-
 local function PLAYER_LOGIN()
     local battleTag = select(2, BNGetInfo())
     AF.player.battleTagMD5 = AF.MD5(battleTag or "")

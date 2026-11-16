@@ -12,6 +12,7 @@ local anchors = {
     ["solo"] = CellSoloFramePlayer,
     ["party"] = CellPartyFrameHeaderUnitButton1Pet,
     ["raid"] = CellNPCFrameAnchor,
+
     ["partyTarget"] = CellPartyFrameHeaderUnitButton1Target,
 }
 
@@ -123,9 +124,6 @@ for i = 1, 8 do
 
     button:SetAttribute("unit", "boss"..i)
 
-
-
-
     npcFrame:SetFrameRef("button"..i, button)
 
     button.helper = CreateFrame("Frame", nil, button, "SecureHandlerShowHideTemplate")
@@ -153,7 +151,7 @@ for i = 6, 8 do
     events:SetScript("OnEvent", function(_, event)
         if event == "UNIT_AURA" then
             B.UpdateAuras(button)
-        else 
+        else
             B.UpdateHealth(button)
         end
     end)
@@ -193,10 +191,14 @@ for i = 6, 8 do
 
         if button.helper.elapsed >= 0.25 then
             local guid = UnitGUID(button.states.unit)
-            if guid and boss678_buttonToGuid[i] ~= guid then 
+
+            if guid and boss678_buttonToGuid[i] ~= guid then
+
                 boss678_guidToButton[boss678_buttonToGuid[i] or ""] = nil
+
                 boss678_buttonToGuid[i] = guid
                 boss678_guidToButton[guid] = button
+
                 B.UpdateAll(button)
             end
             button.helper.elapsed = 0
@@ -393,6 +395,7 @@ local function PartyAnchor()
 end
 
 local function NPCFrame_UpdateLayout(layout, which)
+
     if Cell.vars.isHidden then
         UnregisterAttributeDriver(npcFrame, "state-visibility")
         npcFrame:Hide()
@@ -438,6 +441,7 @@ local function NPCFrame_UpdateLayout(layout, which)
         npcFrame:ClearAllPoints()
 
         local orientation, anchor, spacingX, spacingY = GetNPCArrangement(layout)
+
         local targetsOnSide = PartyTargetsOnNPCSide(orientation, anchor)
         npcFrame:SetAttribute("partyTargets", targetsOnSide)
 
@@ -473,13 +477,14 @@ local function NPCFrame_UpdateLayout(layout, which)
             end
 
             if not layout["npc"]["separate"] then
+
                 if groupType == "raid" then
                     npcFrame:SetPoint(point, anchors["raid"])
 
                 elseif groupType == "party" then
                     npcFrame:SetPoint(point, PartyAnchor(), groupAnchorPoint, P.Scale(groupSpacing), 0)
 
-                else 
+                else
                     npcFrame:SetPoint(point, anchors["solo"], groupAnchorPoint, P.Scale(groupSpacing), 0)
                 end
             end
@@ -503,13 +508,14 @@ local function NPCFrame_UpdateLayout(layout, which)
             end
 
             if not layout["npc"]["separate"] then
+
                 if groupType == "raid" then
                     npcFrame:SetPoint(point, anchors["raid"])
 
                 elseif groupType == "party" then
                     npcFrame:SetPoint(point, PartyAnchor(), groupAnchorPoint, 0, P.Scale(groupSpacing))
 
-                else 
+                else
                     npcFrame:SetPoint(point, anchors["solo"], groupAnchorPoint, 0, P.Scale(groupSpacing))
                 end
             end
@@ -552,18 +558,23 @@ local function NPCFrame_UpdateLayout(layout, which)
 
     if not which or which == "npc" then
         if layout["npc"]["enabled"] then
+
             for i, b in ipairs(Cell.unitButtons.npc) do
                 RegisterAttributeDriver(b, "state-visibility", "[@boss"..i..", help] show; hide")
+
             end
             if layout["npc"]["separate"] then
                 UnregisterStateDriver(npcFrame, "groupstate")
                 UnregisterStateDriver(npcFrame, "petstate")
+
                 P.LoadPosition(separateAnchor, layout["npc"]["position"])
             else
+
                 RegisterStateDriver(npcFrame, "groupstate", "[@raid1,exists] raid;[@party1,exists] party;solo")
                 RegisterStateDriver(npcFrame, "petstate", "[@pet,exists] pet; [@partypet1,exists] pet1; [@partypet2,exists] pet2; [@partypet3,exists] pet3; [@partypet4,exists] pet4; nopet")
             end
         else
+
             for _, b in ipairs(Cell.unitButtons.npc) do
                 UnregisterAttributeDriver(b, "state-visibility")
                 b:Hide()

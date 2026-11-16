@@ -95,7 +95,6 @@ local _, _, _, tocversion = GetBuildInfo();
 
 local restrictionsCheckNeeded = tocversion >= 120000
 
-
 local Frame_Children_Cache = setmetatable({}, {__index =
 function(t, frame)
 
@@ -214,13 +213,11 @@ do
     end
 end
 
-
 function LNR_Private.RawGetPlateType (frame)
 
     local unitToken = LNR_Private:GetUnitTokenFromPlate(frame);
 
     local reaction = UnitReaction('player', unitToken) or 3;
-
 
     if reaction > 4 then
         reaction = 'FRIENDLY';
@@ -232,10 +229,8 @@ function LNR_Private.RawGetPlateType (frame)
 
     local unitType = UnitPlayerControlled(unitToken) and 'PLAYER' or 'NPC';
 
-
     return reaction, unitType;
 end
-
 
 do
 
@@ -252,7 +247,7 @@ do
 
     local Getters = {
         ['name'] =  function (plateFrame) return (UnitName(LNR_Private:GetUnitTokenFromPlate(plateFrame))) end,
-        ['reaction'] = LNR_Private.RawGetPlateType, 
+        ['reaction'] = LNR_Private.RawGetPlateType,
         ['type'] = function (plateFrame) return select(2, LNR_Private.RawGetPlateType(plateFrame)); end,
         ['GUID'] = IsGUIDValid,
     };
@@ -377,7 +372,6 @@ function LNR_Private:PLAYER_REGEN_ENABLED()
     self:Enable();
 end
 
-
 function LNR_Private:PLAYER_TARGET_CHANGED()
 
     Debug(INFO, 'Target Changed');
@@ -401,7 +395,7 @@ function LNR_Private:UPDATE_MOUSEOVER_UNIT()
 
     local unitName = "";
     local mouseoverNameplate, data;
-    if  GetMouseFocus and GetMouseFocus() == WorldFrame or GetMouseFoci and GetMouseFoci()[1] == WorldFrame then 
+    if  GetMouseFocus and GetMouseFocus() == WorldFrame or GetMouseFoci and GetMouseFoci()[1] == WorldFrame then
 
         if UnitExists("mouseover") then
             mouseoverNameplate = GetNamePlateForUnit("mouseover");
@@ -471,7 +465,6 @@ function LNR_Public:GetPlateRegion (plateFrame, internalRegionNormalizedName)
     return region;
 end
 
-
 do
     local CurrentPlate;
     local Data, Name;
@@ -519,7 +512,6 @@ LNR_Private.EventFrame = LNR_Private.EventFrame or CreateFrame("Frame");
 LNR_Private.EventFrame:Hide();
 LNR_Private.EventFrame:SetScript("OnEvent", LNR_Private.OnEvent);
 
-
 local TimerDivisor = 0
 function LNR_Private.Ticker()
 
@@ -542,7 +534,6 @@ function LNR_Private.callbacks:OnUsed(target, eventname)
         LNR_Private:Enable();
     end
 
-
 end
 
 function LNR_Private.callbacks:OnUnused(target, eventname)
@@ -552,7 +543,6 @@ function LNR_Private.callbacks:OnUnused(target, eventname)
     if LNR_Private.UsedCallBacks == 0 then
         LNR_Private:Disable();
     end
-
 
 end
 
@@ -609,7 +599,6 @@ function LNR_Private:Enable()
 
 end
 
-
 function LNR_Private:Disable()
     Debug(INFO2, "Disable", debugstack(1,2,0));
 
@@ -657,7 +646,6 @@ function LNR_Public:Quit(reason)
 
 end
 LNR_Private.Quit = LNR_Public.Quit;
-
 
 function LNR_Private:FatalIncompatibilityError(icompatibilityType)
     LNR_ENABLED = false;

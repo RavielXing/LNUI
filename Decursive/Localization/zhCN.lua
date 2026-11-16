@@ -1,6 +1,4 @@
 
-
-
 local addonName, T = ...;
 if not T._FatalError then
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
@@ -14,7 +12,7 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     hideOnEscape = 1,
     showAlert = 1,
     preferredIndex = 3,
-    }; 
+    };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
 if not T._LoadedFiles or not T._LoadedFiles["enUS.lua"] then
@@ -477,7 +475,5 @@ L["TOO_MANY_ERRORS_ALERT"] = [=[你的用户界面（%d）有太多的 Lua 错�
 L["TOOFAR"] = "太远"
 L["UNITSTATUS"] = "单位状态："
 L["UNSTABLERELEASE"] = "不稳定版本"
-
-
 
 T._LoadedFiles["zhCN.lua"] = "2.9.0-RC4";

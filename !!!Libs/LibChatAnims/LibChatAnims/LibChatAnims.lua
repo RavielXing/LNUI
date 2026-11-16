@@ -1,9 +1,9 @@
-local MAJOR, MINOR = "LibChatAnims", 7 
+local MAJOR, MINOR = "LibChatAnims", 7
 local LCA = LibStub:NewLibrary(MAJOR, MINOR)
-if not LCA then return end 
+if not LCA then return end
 
-LCA.animations = LCA.animations or {} 
-LCA.alerting = LCA.alerting or {} 
+LCA.animations = LCA.animations or {}
+LCA.alerting = LCA.alerting or {}
 local anims = LCA.animations
 local alerting = LCA.alerting
 
@@ -14,11 +14,8 @@ function LCA:IsAlerting(tab)
 end
 
 if WOW_PROJECT_ID == 1 or WOW_PROJECT_ID == 18 then
-	return 
+	return
 end
-
-
-
 
 local issecretvalue = issecretvalue or function() return false end
 FCF_StartAlertFlash = function(chatFrame)
@@ -72,14 +69,13 @@ FCF_StartAlertFlash = function(chatFrame)
 	anims[chatTab.glow]:Play()
 	alerting[chatTab] = true
 
-
 	local mouseOverAlpha, noMouseAlpha = 0, 0
 	if not chatFrame.isDocked or chatFrame == FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK) then
-		mouseOverAlpha = 1.0 
-		noMouseAlpha = 0.4 
+		mouseOverAlpha = 1.0
+		noMouseAlpha = 0.4
 	else
-		mouseOverAlpha = 1.0 
-		noMouseAlpha = 1.0 
+		mouseOverAlpha = 1.0
+		noMouseAlpha = 1.0
 	end
 	if chatFrame.hasBeenFaded then
 		chatTab:SetAlpha(mouseOverAlpha)
@@ -112,11 +108,11 @@ FCF_StopAlertFlash = function(chatFrame)
 
 	local mouseOverAlpha, noMouseAlpha = 0, 0
 	if not chatFrame.isDocked or chatFrame == FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK) then
-		mouseOverAlpha = 1.0 
-		noMouseAlpha = 0.4 
+		mouseOverAlpha = 1.0
+		noMouseAlpha = 0.4
 	else
-		mouseOverAlpha = 0.6 
-		noMouseAlpha = 0.2 
+		mouseOverAlpha = 0.6
+		noMouseAlpha = 0.2
 	end
 	if chatFrame.hasBeenFaded then
 		chatTab:SetAlpha(mouseOverAlpha)
@@ -126,7 +122,7 @@ FCF_StopAlertFlash = function(chatFrame)
 
 end
 
-if WOW_PROJECT_ID == 1 then 
+if WOW_PROJECT_ID == 1 then
 	LCA.dedicatedWindows = LCA.dedicatedWindows or {}
 
 	local function FCFManager_GetToken(chatType, chatTarget)

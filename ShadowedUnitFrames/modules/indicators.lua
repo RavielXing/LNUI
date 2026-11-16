@@ -324,7 +324,6 @@ function Indicators:SummonPending(frame)
 	end
 end
 
-
 function Indicators:UpdateMasterLoot(frame)
 	if( not frame.indicators.masterLoot or not frame.indicators.masterLoot.enabled ) then return end
 

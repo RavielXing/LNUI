@@ -4,13 +4,11 @@ local Safari = ns.node.Safari
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 80, settings = true})
-
 
 map.nodes[40206920] = Safari.SilkyMoth({
     pois = {POI({37806220, 40206920, 62204560})}
-}) 
+})
 
 map.nodes[40806380] = Safari.Squirrel({
     pois = {
@@ -19,4 +17,4 @@ map.nodes[40806380] = Safari.Squirrel({
             41204080, 41806080, 48006300, 48403140, 50406320
         })
     }
-}) 
+})

@@ -50,7 +50,6 @@ U1EnableAddOn = function(name)
 	end
 end
 
-
 local f01 = CreateFrame("Frame")
 f01:RegisterEvent("VARIABLES_LOADED")
 f01:SetScript("OnEvent", function(self)
@@ -97,7 +96,6 @@ f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
 f:RegisterEvent("PLAYER_LOGOUT")
 U1.eventframe = f
-
 
 function normalize(num, min, max)
     return (num < min and min) or (num > max and max) or num;
@@ -171,11 +169,7 @@ PlaySoundFile = function(file, channel, ...)
     end
 end
 
-
-
-
 if not oisv then return end
-
 
 local function checkActionBarButtonEventsFrame(test)
     for k, frame in pairs(ActionBarButtonEventsFrame.frames) do

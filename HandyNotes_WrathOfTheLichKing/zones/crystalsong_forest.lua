@@ -5,13 +5,11 @@ local Safari = ns.node.Safari
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 127, settings = true})
-
 
 map.nodes[36605620] = Safari.Mouse({
     pois = {POI({21804180, 35405200, 36605620, 38405780, 40404520, 46204380})}
-}) 
+})
 
 map.nodes[40603840] = Safari.Squirrel({
     pois = {
@@ -25,4 +23,4 @@ map.nodes[40603840] = Safari.Squirrel({
             52605460, 54004620, 54204660, 56006020, 61806060, 61806640, 66806880
         })
     }
-}) 
+})

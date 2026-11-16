@@ -93,7 +93,6 @@ function AF.CreateColorPicker(parent, label, alphaEnabled, onChange, onConfirm)
         cp.label:SetColor("white")
     end)
 
-
     Mixin(cp, AF_ColorPickerMixin)
     Mixin(cp, AF_BaseWidgetMixin)
 
@@ -321,7 +320,7 @@ local function CreateEB(label, width, height, isNumeric, group)
                 H, S, B = h_EB:GetNumber(), s_EB:GetNumber() / 100, b_EB:GetNumber() / 100
                 UpdateAll("hsb", H, S, B, A, true, true)
 
-            else 
+            else
                 if aEB:GetNumber() > 100 then
                     aEB:SetText(100)
                 end
@@ -331,7 +330,7 @@ local function CreateEB(label, width, height, isNumeric, group)
                 UpdateAll("hsb", H, S, B, A)
             end
 
-        else 
+        else
             local text = strtrim(hexEB:GetText())
             if strlen(text) ~= 6 or not strmatch(text, "^[0-9a-fA-F]+$") then
                 hexEB:SetText(hexEB.oldText)
@@ -530,13 +529,13 @@ local function CreateColorPickerFrame()
             local newX = x + (newMouseX - mouseX) / scale
             local newY = y + (newMouseY - mouseY) / scale
 
-            if newX < 0 then 
+            if newX < 0 then
                 newX = 0
-            elseif newX > saturationBrightnessPane:GetWidth() then 
+            elseif newX > saturationBrightnessPane:GetWidth() then
                 newX = saturationBrightnessPane:GetWidth()
             end
 
-            if newY < 0 then 
+            if newY < 0 then
                 newY = 0
             elseif newY > saturationBrightnessPane:GetHeight() then
                 newY = saturationBrightnessPane:GetHeight()
@@ -662,7 +661,6 @@ local function CreateColorPickerFrame()
     function colorPickerFrame:UpdatePixels()
         colorPickerFrame:_UpdatePixels()
 
-
         AF.RePoint(saturationBrightnessPane)
 
         currentPane:UpdatePixels()
@@ -714,7 +712,6 @@ function AF.ShowColorPicker(owner, callback, onConfirm, hasAlpha, r, g, b, a)
 
     colorPickerFrame:SetFrameStrata("DIALOG")
     colorPickerFrame:SetToplevel(true)
-
 
     hueSlider.prev = nil
     alphaSlider.prev = nil

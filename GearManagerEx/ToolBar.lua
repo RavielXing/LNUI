@@ -92,7 +92,6 @@ local function CreateToolButton(id)
     button.icon = icon
     button:RegisterForClicks("AnyUp", "LeftButtonDown")
 
-
     button:RegisterForDrag("LeftButton")
 
     button:SetScript("OnDragStart", function(self)
@@ -289,7 +288,6 @@ end
 
 addon:RegisterCallback(UpdateButtonsChecked)
 
-
 local checkFrame = CreateFrame("Frame", "GearManagerExToolBarCheckFrame", PaperDollFrame.EquipmentManagerPane, "BackdropTemplate")
 checkFrame:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", tile = true, tileSize = 16, edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16, insets = {left = 5, right = 5, top = 5, bottom = 5 } })
 checkFrame:SetPoint("TOPLEFT", PaperDollFrame.EquipmentManagerPane, "BOTTOMLEFT", -4, -25)
@@ -351,7 +349,7 @@ function frame:OnInitialize(moduleDB)
 
     UpdateCheckText()
 
-    if PlayerFrameGroupIndicator then 
+    if PlayerFrameGroupIndicator then
         PlayerFrameGroupIndicator:HookScript("OnShow", function()
             PlayerFrameGroupIndicatorLeft:SetAlpha(0);
             PlayerFrameGroupIndicatorRight:SetAlpha(0);
@@ -373,7 +371,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
         UpdateTooltip()
     end
 end)
-
 
 local menu = CreateFrame("Button", frame:GetName().."Menu", UIParent, "UIDropDownMenuTemplate")
 frame.menu = menu
@@ -561,7 +558,7 @@ GearManagerEx_OnMenuHide = function(v)
 	if InCombatLockdown() then
 		addon:Print(ERR_NOT_IN_COMBAT, 1, 0, 0);
 		return
-	end	
+	end
     if db.hide then
         frame:Hide()
     else

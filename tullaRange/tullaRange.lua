@@ -3,7 +3,6 @@ local AddonName, Addon = ...
 
 Addon.Name = AddonName
 
-
 EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonName)
     self.frame = CreateFrame("Frame", nil, SettingsPanel)
     self.frame.owner = self
@@ -47,7 +46,6 @@ EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonN
         print(addonName, " - Unable to enable for World of Warcraft version", (GetBuildInfo()))
     end
 end, Addon))
-
 
 local DB_KEY = "TULLARANGE_COLORS"
 
@@ -112,7 +110,6 @@ function Addon:GetDefaultSettings()
         unusable = { 0.4, 0.4, 0.4, 1, desaturate = false }
     }
 end
-
 
 function Addon:GetUpdateDelay()
     return self.sets.updateDelay

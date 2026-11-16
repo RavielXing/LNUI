@@ -2,7 +2,7 @@ local MAJOR, MINOR = "LibSerialize", 5
 local LibSerialize
 if LibStub then
     LibSerialize = LibStub:NewLibrary(MAJOR, MINOR)
-    if not LibSerialize then return end 
+    if not LibSerialize then return end
 else
     LibSerialize = {}
 end
@@ -67,9 +67,6 @@ if require and _ENV then
         end
     })
 end
-
-
-
 
 local defaultYieldCheck = function(self)
     self._currentObjectCount = self._currentObjectCount or 0
@@ -260,7 +257,7 @@ local function CreateReader(input, opts)
 end
 
 local function FloatToString(n)
-    if IsNaN(n) then 
+    if IsNaN(n) then
         return string_char(0xFF, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
     end
 
@@ -272,12 +269,12 @@ local function FloatToString(n)
     local mant, expo = frexp(n)
 
     if (mant == math_huge or IsNaN(mant)) or expo > 0x400 then
-        if sign == 0 then 
+        if sign == 0 then
             return string_char(0x7F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
-        else 
+        else
             return string_char(0xFF, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
         end
-    elseif (mant == 0.0 and expo == 0) or expo < -0x3FE then 
+    elseif (mant == 0.0 and expo == 0) or expo < -0x3FE then
         return string_char(sign, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
     else
         expo = expo + 0x3FE

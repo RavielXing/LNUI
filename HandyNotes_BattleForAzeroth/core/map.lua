@@ -4,8 +4,6 @@ local Class = ns.Class
 local HBD = LibStub('HereBeDragons-2.0')
 local HBDPins = LibStub('HereBeDragons-Pins-2.0')
 
-
-
 local Map = Class('Map', nil, {
     id = 0,
     intro = nil,
@@ -170,7 +168,6 @@ end
 function Map:IsFocused(coord) return self.focused[coord] end
 function Map:IsHovered(coord) return self.hovered[coord] end
 
-
 local MinimapPinsKey = ADDON_NAME .. 'MinimapPins'
 local MinimapDataProvider = CreateFrame('Frame', ADDON_NAME .. 'MinimapDP')
 local MinimapPinTemplate = ADDON_NAME .. 'MinimapPinTemplate'
@@ -198,7 +195,7 @@ end
 function MinimapDataProvider:AcquirePin(template, ...)
     local pin = next(self.pool)
     if pin then
-        self.pool[pin] = nil 
+        self.pool[pin] = nil
     else
         pin = CreateFrame('Button', ADDON_NAME .. 'Pin' .. (#self.pins + 1),
             Minimap, template)
@@ -228,7 +225,7 @@ function MinimapDataProvider:RefreshAllData()
             if focused or hovered then
                 local glow = node:GetGlow(map.id, true, focused)
                 if glow then
-                    glow[1] = coord 
+                    glow[1] = coord
                     glow:Render(self, MinimapPinTemplate)
                 end
 
@@ -306,7 +303,6 @@ ns.addon:RegisterEvent('CVAR_UPDATE', function(_, varname)
     if varname == 'ROTATE_MINIMAP' then MinimapDataProvider:RefreshAllData() end
 end)
 
-
 local WorldMapDataProvider = CreateFromMixins(MapCanvasDataProviderMixin)
 local WorldMapPinTemplate = ADDON_NAME .. 'WorldMapPinTemplate'
 local WorldMapPinMixin = CreateFromMixins(MapCanvasPinMixin)
@@ -336,7 +332,7 @@ function WorldMapDataProvider:RefreshAllData(fromOnShow)
             if focused or hovered then
                 local glow = node:GetGlow(map.id, false, focused)
                 if glow then
-                    glow[1] = coord 
+                    glow[1] = coord
                     glow:Render(self:GetMap(), WorldMapPinTemplate)
                 end
 
@@ -352,7 +348,7 @@ function WorldMapDataProvider:RefreshAllData(fromOnShow)
                     ns.IsInstance(node, ns.node.Treasure)) and not node.quest then
                 local glow = node:GetGlow(map.id, false)
                 if glow then
-                    glow[1] = coord 
+                    glow[1] = coord
                     glow.r, glow.g, glow.b = 1, 0, 0
                     glow:Render(self:GetMap(), WorldMapPinTemplate)
                 end
@@ -399,8 +395,6 @@ end
 
 function WorldMapPinMixin:OnMouseLeave() GameTooltip:Hide() end
 
-
-
 local OnEnable = HandyNotes.OnEnable
 local OnDisable = HandyNotes.OnDisable
 
@@ -416,7 +410,6 @@ function HandyNotes:OnDisable()
         WorldMapFrame:RemoveDataProvider(WorldMapDataProvider)
     end
 end
-
 
 ns.Map = Map
 ns.MinimapDataProvider = MinimapDataProvider

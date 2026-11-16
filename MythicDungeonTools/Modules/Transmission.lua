@@ -3,7 +3,6 @@ local L = MDT.L
 local MDTcommsObject = MDT.commsObject
 local presetCommPrefix = MDT.presetCommPrefix
 
--- Lua APIs
 local pairs, type, unpack = pairs, type, unpack
 
 local uidCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789()"
@@ -50,7 +49,7 @@ function MDT:HandleChatLink(link, text)
     local sender = link:sub(21, string.len(link))
     local name, realm = string.match(sender, "(.*)+(.*)")
     sender = name.."-"..realm
-    --ignore importing the live preset when sender is player, open MDT only
+
     local playerName, playerRealm = UnitFullName("player")
     playerName = playerName.."-"..playerRealm
     if sender == playerName then
@@ -73,7 +72,7 @@ function MDT:HandleChatLink(link, text)
       printIncompleteRouteMessage(sender)
       return
     end
-    -- to get the displayName (name of the preset) we need to get everything between the starting and closing brackets
+
     local displayName = text and text:match("%[(.-)%]")
     sender = name.."-"..realm
     local preset = MDT.transmissionCache[sender] and MDT.transmissionCache[sender][displayName]
@@ -83,7 +82,7 @@ function MDT:HandleChatLink(link, text)
         MDT:ShowInterfaceInternal(true)
         MDT:ImportPreset(CopyTable(preset))
       end, "showInterfaceChatImport")
-    elseif preset == 0 then --special marker for old dungeon preset
+    elseif preset == 0 then
       local msg = L["WARNING_OLD_DUNGEON_IMPORT"]
       print("|cFFFF0000MDT:|r "..msg)
     else
@@ -94,12 +93,7 @@ function MDT:HandleChatLink(link, text)
 end
 
 function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
-  --[[
-        Sender has no realm name attached when sender is from the same realm as the player
-        UnitFullName("Nnoggie") returns no realm while UnitFullName("player") does
-        UnitFullName("Nnoggie-TarrenMill") returns realm even if you are not on the same realm as Nnoggie
-        We append our realm if there is no realm
-    ]]
+
   local name, realm = UnitFullName(sender)
   if not name then return end
   if not realm or string.len(realm) < 3 then
@@ -115,28 +109,25 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     return
   end
 
-  --standard preset transmission
-  --we cache the preset here already
-  --the user still decides if he wants to click the chat link and add the preset to his db
   if prefix == presetCommPrefix then
     local preset = MDT:StringToTable(message)
     if not MDT:ValidateImportPreset(preset, true) then return end
     local presetName = preset.text
     local dungeon = MDT:GetDungeonName(preset.value.currentDungeonIdx, true)
     if not dungeon then
-      -- check if it's dungeon that has been in MDT before but is not in the current version
+
       local knownDungeon = MDT.knownDungeons[preset.value.currentDungeonIdx]
       if knownDungeon then
         local displayName = knownDungeon..": "..presetName
         MDT.transmissionCache[fullName] = MDT.transmissionCache[fullName] or {}
-        MDT.transmissionCache[fullName][displayName] = 0 --special marker for old dungeon preset
+        MDT.transmissionCache[fullName][displayName] = 0
       end
       return
     end
     local displayName = dungeon..": "..presetName
     MDT.transmissionCache[fullName] = MDT.transmissionCache[fullName] or {}
     MDT.transmissionCache[fullName][displayName] = preset
-    --live session preset
+
     if MDT.liveSessionActive and MDT.liveSessionAcceptingPreset and preset.uid == MDT.livePresetUID then
       MDT:ImportPreset(preset, true)
       MDT.liveSessionAcceptingPreset = false
@@ -155,7 +146,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --pulls
   if prefix == MDT.liveSessionPrefixes.pull then
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
@@ -174,7 +164,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --difficulty
   if prefix == MDT.liveSessionPrefixes.difficulty then
     if MDT.liveSessionActive then
       local db = MDT:GetDB()
@@ -211,9 +200,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --live session messages that ignore concurrency from here on, we ignore our own messages
   if sender == UnitFullName("player") then return end
-
 
   if prefix == MDT.liveSessionPrefixes.request then
     if MDT.liveSessionActive then
@@ -221,7 +208,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --request preset
   if prefix == MDT.liveSessionPrefixes.reqPre then
     local playerName, playerRealm = UnitFullName("player")
     playerName = playerName.."-"..playerRealm
@@ -230,8 +216,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-
-  --ping
   if prefix == MDT.liveSessionPrefixes.ping then
     local currentUID = MDT:GetCurrentPreset().uid
     if MDT.liveSessionActive and (currentUID and currentUID == MDT.livePresetUID) then
@@ -246,7 +230,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --preset objects
   if prefix == MDT.liveSessionPrefixes.obj then
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
@@ -262,7 +245,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --preset object offsets
   if prefix == MDT.liveSessionPrefixes.objOff then
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
@@ -275,14 +257,13 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --preset object changed (deletions, partial deletions)
   if prefix == MDT.liveSessionPrefixes.objChg then
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
       local changedObjects = MDT:StringToTable(message)
       if changedObjects and type(changedObjects) == "table" then
         for objIdx, obj in pairs(changedObjects) do
-          --texts keep their table so a selected or edited text stays attached
+
           if not MDT:ApplyPresetTextUpdate(preset.objects[objIdx], obj) then
             preset.objects[objIdx] = obj
           end
@@ -292,7 +273,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --various commands
   if prefix == MDT.liveSessionPrefixes.cmd then
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
@@ -303,11 +283,10 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --note text update, delete, move
   if prefix == MDT.liveSessionPrefixes.note then
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
-      --text may contain colons, the trailing y value never does
+
       local action, noteIdx, text, y = string.match(message, "^(%a+):(%d+):(.*):([^:]*)$")
       noteIdx = tonumber(noteIdx)
       local obj = noteIdx and preset.objects and preset.objects[noteIdx]
@@ -325,7 +304,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     end
   end
 
-  --preset
   if prefix == MDT.liveSessionPrefixes.preset then
     if MDT.liveSessionActive then
       local preset = MDT:StringToTable(message)
@@ -340,9 +318,6 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
   end
 end
 
----MakeSendingStatusBar
----Creates a bar that indicates sending progress when sharing presets with your group
----Called once from initFrames()
 function MDT:MakeSendingStatusBar(f)
   f.SendingStatusBar = CreateFrame("StatusBar", nil, f)
   local statusbar = f.SendingStatusBar
@@ -369,7 +344,6 @@ function MDT:MakeSendingStatusBar(f)
   statusbar.value:SetTextColor(1, 1, 1)
   statusbar:Hide()
 
-  --hooks to show/hide the bottom text
   statusbar:HookScript("OnShow", function(self)
     MDT.main_frame.bottomPanelString:Hide()
   end)
@@ -392,7 +366,7 @@ local function reportShareError(context, message)
     end
     record(pcall(func, ...))
   end
-  -- Probe failures are included in the report; they must not hide the original error.
+
   probe("Player name (ok, name, realm)", UnitFullName, "player")
   probe("Time at failure", GetTime)
   probe("Player exists", UnitExists, "player")
@@ -417,12 +391,11 @@ local function reportShareError(context, message)
   MDT:OnError(diagnosticValue(message), table.concat(details, "\n").."\n"..debugstack(), "Share preset", true)
 end
 
---callback for SendCommMessage
 local function updateSendingProgress(userArgs, bytesSent, bytesToSend, didSend, context)
   MDT.main_frame.SendingStatusBar:Show()
   MDT.main_frame.SendingStatusBar:SetValue(bytesSent / bytesToSend)
   MDT.main_frame.SendingStatusBar.value:SetText(string.format(L["Sending: %.1f"], bytesSent / bytesToSend * 100).."%")
-  --done sending
+
   if bytesSent == bytesToSend then
     local distribution = userArgs[1]
     local preset = userArgs[2]
@@ -430,7 +403,7 @@ local function updateSendingProgress(userArgs, bytesSent, bytesToSend, didSend, 
     MDT.transmissionBusy = nil
     MDT:RefreshSidebar()
     MDT.main_frame.SendingStatusBar:Hide()
-    --output chat link
+
     if didSend ~= false and not silent and preset then
       local prefix = "[MDT_v2: "
       local dungeon = MDT:GetDungeonName(preset.value.currentDungeonIdx, true)
@@ -441,15 +414,6 @@ local function updateSendingProgress(userArgs, bytesSent, bytesToSend, didSend, 
       context.dungeon = diagnosticValue(dungeon)
       context.presetName = diagnosticValue(presetName)
 
-      --UnitFullName("player") will always return a players name with a capitalised first letter, regardless of whether
-      --or not that is actually the case, while UnitFullName("Nnoggie") will return the player name with case respected.
-      --This causes a subtle bug for (the few) players who's name does not begin with a capital, where chat links do not
-      --work, because line 243 in OnCommReceived respects the case of the name, but here in the sending code we do not.
-      --As a result, the entry in MDT.transmissionCache is indexed with case respected, but read on line 225 of this file
-      --without respect for case (due to us sending it here, without respect for case). The fix is to subsequently call
-      --GetUnitName(name) on the name, in order to get the correct case.
-
-      ---@diagnostic disable-next-line: param-type-mismatch
       local resolvedName, resolvedRealm = UnitFullName(name)
       context.resolvedName = diagnosticValue(resolvedName)
       context.resolvedRealm = diagnosticValue(resolvedRealm)
@@ -460,7 +424,7 @@ local function updateSendingProgress(userArgs, bytesSent, bytesToSend, didSend, 
 
       local fullName = name.."+"..realm
       local message = prefix..fullName.." - "..dungeon..": "..presetName.."]"
-      -- ponytail: delivery gap; add receiver acknowledgements if cross-client ordering still races.
+
       C_Timer.After(0.5, function()
         context.stage = "SendChatMessage"
         xpcall(function() C_ChatInfo.SendChatMessage(message, distribution) end,
@@ -484,7 +448,6 @@ end
 
 MDT.displaySendingProgress = displaySendingProgress
 
----generates a unique random 11 digit number in base64
 function MDT:GenerateUniqueID(length)
   local s = {}
   for i = 1, length do
@@ -497,7 +460,7 @@ end
 function MDT:SetUniqueID(preset)
   if not preset.uid then
     local newUid = MDT:GenerateUniqueID(11)
-    -- collision check
+
     local inUse = false
     local presets = MDT:GetDB().presets
     for _, dungeon in pairs(presets) do
@@ -516,7 +479,6 @@ function MDT:SetUniqueID(preset)
   end
 end
 
----Shares the current preset with the group after the size check; the sidebar shows the transfer as busy
 function MDT:SendCurrentPresetToGroup()
   if MDT:IsInRestrictedEnvironment(true) then return end
   local distribution = MDT:IsPlayerInGroup()
@@ -528,8 +490,6 @@ function MDT:SendCurrentPresetToGroup()
   end)
 end
 
----SendToGroup
----Send current preset to group/raid
 function MDT:SendToGroup(distribution, silent, preset)
   local context = { stage = "SendToGroup", distribution = diagnosticValue(distribution), silent = diagnosticValue(silent) }
   xpcall(function()
@@ -542,11 +502,11 @@ function MDT:SendToGroup(distribution, silent, preset)
     preset = preset or MDT:GetCurrentPreset()
     context.presetName = diagnosticValue(preset.text)
     context.dungeonIndex = diagnosticValue(preset.value.currentDungeonIdx)
-    --set unique id
+
     MDT:SetUniqueID(preset)
     MDT:EnsurePresetCreatedBy(preset)
     context.presetUID = diagnosticValue(preset.uid)
-    --gotta encode difficulty into preset
+
     local db = MDT:GetDB()
     preset.difficulty = db.currentDifficulty
     local export = MDT:TableToString(preset)

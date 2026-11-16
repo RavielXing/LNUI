@@ -1,5 +1,3 @@
--- 1. Show Quick Slot for Technoscrying World Quest
-
 
 local _, addon = ...
 local API = addon.API;
@@ -9,7 +7,7 @@ local IsQuestActive = C_TaskQuest.IsActive;
 local IsOnQuest = C_QuestLog.IsOnQuest;
 local HasOverrideActionBar = HasOverrideActionBar;
 local GetOverrideBarSkin = GetOverrideBarSkin;
-local UnitPowerBarID = UnitPowerBarID;  --659
+local UnitPowerBarID = UnitPowerBarID;
 local IsFlying = IsFlying;
 
 local GOGGLE_NAME = C_Item.GetItemNameByID(202247);
@@ -19,9 +17,9 @@ local GOGGLE_SPELL_ID = 398013;
 local QUICKSLOT_NAME = "technoscryers";
 
 local QUESTS = {
-	[78820] = 2133,     --Zaralek Cavern
-	[78931] = 2151,     --The Forbidden Reach
-	[78616] = 2022,     --The Waking Shores
+	[78820] = 2133,
+	[78931] = 2151,
+	[78616] = 2022,
 };
 
 local QUEST_MAPS = {};
@@ -31,7 +29,6 @@ end
 
 local ZoneTriggerModule;
 local EL = CreateFrame("Frame");
-
 
 function EL:ShouldShowQuickSlot()
 	if IsFlying() then
@@ -69,8 +66,6 @@ function EL:SetupZoneTrigger(maps)
 end
 
 function EL:SearchQuests()
-	--Not used
-	--We don't know when the quests will refresh so we always listen quest events on 3 maps
 
 	local maps = {};
 
@@ -155,7 +150,7 @@ local QUICKSLOT_DATA = {
 		{actionType = "item", itemID = GOGGLE_ITEM_ID, spellID = GOGGLE_SPELL_ID},
 	},
 	systemName = QUICKSLOT_NAME,
-	spellcastType = 1,      --Channel
+	spellcastType = 1,
 };
 
 function EL:UpdateQuickSlot()
@@ -184,7 +179,7 @@ function EL:OnEvent(event, ...)
 		local questID = ...
 		if questID and QUESTS[questID] then
 			self:UpdateQuest();
-			--self:SearchQuests();
+
 		end
 
 	elseif event == "UPDATE_OVERRIDE_ACTIONBAR" or event == "UNIT_POWER_BAR_HIDE" then
@@ -192,12 +187,9 @@ function EL:OnEvent(event, ...)
 	end
 end
 
-
-
-
 local function EnableModule(state)
 	if state then
-		--EL:SearchQuests();
+
 		EL:SetupZoneTrigger();
 		EL:UpdateQuest();
 	else

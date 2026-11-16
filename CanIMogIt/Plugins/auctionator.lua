@@ -1,11 +1,7 @@
 
-
 if C_AddOns.IsAddOnLoaded("Auctionator") then
 
-
-
     CanIMogIt.ICON_LOCATIONS["AUCTIONATOR"] = {"LEFT", 0, 0}
-
 
     local function GetAuctionatorItemLink(auctionatorButton)
         local rowData = auctionatorButton.rowData
@@ -26,7 +22,6 @@ if C_AddOns.IsAddOnLoaded("Auctionator") then
         end
     end
 
-
     function AuctionatorFrame_CIMIUpdateIcon(self)
         if not self then return end
         if not CIMI_CheckOverlayIconEnabled() then
@@ -45,7 +40,6 @@ if C_AddOns.IsAddOnLoaded("Auctionator") then
         end
     end
 
-
     function AuctionatorFrame_CIMIOnValueChanged(_, elapsed)
         if _G["AuctionatorShoppingFrame"] == nil then return end
         if not CanIMogIt.FrameShouldUpdate("AuctionatorShopping", elapsed or 1) then return end
@@ -61,8 +55,6 @@ if C_AddOns.IsAddOnLoaded("Auctionator") then
             end
         end
     end
-
-
 
     local function HookOverlay()
         if _G["AuctionatorShoppingFrame"] == nil then return end
@@ -82,7 +74,6 @@ if C_AddOns.IsAddOnLoaded("Auctionator") then
     end
 
     CanIMogIt.eventFrame:AddSmartEvent(HookOverlayAuctionator, {"AUCTION_HOUSE_SHOW"})
-
 
     local function AuctionatorUpdateEvents(event, ...)
         if event ~= "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then return end

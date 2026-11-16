@@ -48,11 +48,11 @@ end
 function ADDON.UI.FDD:AddProfiles(root)
 
     local icons = {
-        456034, 
-        456036, 
-        456038, 
-        456040, 
-        456042, 
+        456034,
+        456036,
+        456038,
+        456040,
+        456042,
     }
 
     local profileButtons = {}

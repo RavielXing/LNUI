@@ -4,8 +4,6 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.filters = {}
 
-
-
 local filterGroups = {
     {"Search",SEARCH},
     {"Stats",L["Stats"]},
@@ -22,7 +20,7 @@ local filterGroups = {
     {"Other",OTHER},
     {"Similar",L["Similar"]},
     {"Script",L["Script"]},
-    {"Moveset",L["Moveset"]}, 
+    {"Moveset",L["Moveset"]},
     {"Expansion",EXPANSION_FILTER_TEXT},
     {"Sort",L["Sort"]},
 }
@@ -33,7 +31,7 @@ local otherGroups = {
     {"Battle",L["Battle"]},
     {"Quantity",L["Quantity"]},
     {"Team",L["Team"]},
-    {"Moveset",L["Moveset"]}, 
+    {"Moveset",L["Moveset"]},
     {"HasNotes",L["Notes"]},
     {"Hidden",L["Hidden"]},
     {"CurrentZone",L["Zone"]},
@@ -46,12 +44,12 @@ _filtersUsed = filtersUsed
 
 local dirty = true
 
-local strongVsCache = rematch.odTable:Create() 
-local strongNeeded = {} 
-local searchRelevance = {} 
-local abilityRelevance = rematch.odTable:Create() 
-local sortStats = {} 
-local favoritesCache = {} 
+local strongVsCache = rematch.odTable:Create()
+local strongNeeded = {}
+local searchRelevance = {}
+local abilityRelevance = rematch.odTable:Create()
+local sortStats = {}
+local favoritesCache = {}
 
 local searchStats = {
     [PET_BATTLE_STAT_HEALTH:lower()]="Health", [PET_BATTLE_STAT_POWER:lower()]="Power",
@@ -59,12 +57,11 @@ local searchStats = {
 	["speed"]="Speed", ["level"]="Level", ["h"]="Health", ["p"]="Power", ["s"]="Speed", ["l"]="Level"
 }
 
-local currentZone 
+local currentZone
 
 rematch.filters.funcs = {}
 rematch.filters.preFuncs = {}
 rematch.filters.postFuncs = {}
-
 
 rematch.events:Register(rematch.filters,"PLAYER_LOGIN",function(self)
     if type(settings.Filters)~="table" then
@@ -77,10 +74,9 @@ rematch.events:Register(rematch.filters,"PLAYER_LOGIN",function(self)
     end
 end)
 
-
 function rematch.filters:Set(filterGroup,key,value)
     assert(filterGroup,"invalid filterGroup")
-    if value==false then 
+    if value==false then
         value = nil
     end
     settings.Filters[filterGroup][key] = value
@@ -92,7 +88,7 @@ function rematch.filters:Get(filterGroup,key)
 end
 
 function rematch.filters:IsClear(filterGroup)
-    if filterGroup=="Sort" and not settings.ResetSortWithFilters then 
+    if filterGroup=="Sort" and not settings.ResetSortWithFilters then
         return true
     end
     return (not next(settings.Filters[filterGroup])) and true
@@ -101,9 +97,9 @@ end
 function rematch.filters:HasJust(filterGroup,key)
     local found = false
     for k,v in pairs(settings.Filters[filterGroup]) do
-        if k~=key then 
+        if k~=key then
             return false
-        else 
+        else
             found = true
         end
     end
@@ -143,22 +139,22 @@ end
 
 function rematch.filters:GetFilterList(filters)
     local list = ""
-    if not filters then 
+    if not filters then
         filters = settings.Filters
     end
     for _,info in ipairs(filterGroups) do
         local filterGroup,filterName = info[1],info[2]
         if filterName and filterGroup and filters[filterGroup] then
             if filterGroup=="Sort" and not settings.ResetSortWithFilters then
-            elseif next(filters[filterGroup]) then 
-                if filterGroup=="Other" then 
+            elseif next(filters[filterGroup]) then
+                if filterGroup=="Other" then
                     for _,other in ipairs(otherGroups) do
                         local otherGroup,otherName = other[1],other[2]
                         if filters.Other[otherGroup] then
                             list = list..otherName..", "
                         end
                     end
-                else 
+                else
                     list = list..filterName..", "
                 end
             end
@@ -167,8 +163,6 @@ function rematch.filters:GetFilterList(filters)
     list = list:gsub(", $","")
     return list,list==SEARCH
 end
-
-
 
 function rematch.filters:SetSimilarFilter(speciesID)
     rematch.filters:ClearAll()
@@ -188,15 +182,13 @@ function rematch.filters:SetMovesetFilter(speciesID)
     end
 end
 
-
-
 function rematch.filters:SetSearch(text)
     rematch.filters:Clear("Search")
     rematch.filters:Clear("Stats")
-    if not text or text:len()==0 then 
+    if not text or text:len()==0 then
         return
     end
-    settings.Filters.RawSearchText = text 
+    settings.Filters.RawSearchText = text
     text = text:gsub("(%w+[<>=]%d+)",rematch.filters.ParseStatOperators)
     text = text:gsub("(%w+=%d+%-%d)",rematch.filters.ParseStatRange)
     text = text:gsub("([<>=]%d+)",rematch.filters.ParseLegacyLevelOperators)
@@ -204,8 +196,8 @@ function rematch.filters:SetSearch(text)
     text = text:trim()
     if text:len()>0 then
         local pattern = rematch.utils:DesensitizeText(text)
-        if pattern:match("^\".-\"$") then 
-            pattern = "^"..pattern:gsub("^\"",""):gsub("\"$","").."$" 
+        if pattern:match("^\".-\"$") then
+            pattern = "^"..pattern:gsub("^\"",""):gsub("\"$","").."$"
         end
         rematch.filters:Set("Search","Pattern",pattern)
         rematch.filters:Set("Search","Length",text:len())
@@ -252,13 +244,11 @@ function rematch.filters.ParseStatRange(capture)
     end
 end
 
-
-
 function rematch.filters.funcs:Collected(petInfo)
     local idType = petInfo.idType
-    if self.Owned and idType=="pet" then 
+    if self.Owned and idType=="pet" then
         return false
-    elseif self.Missing and idType=="species" then 
+    elseif self.Missing and idType=="species" then
         return false
     end
     return true
@@ -273,28 +263,28 @@ function rematch.filters.funcs:Types(petInfo)
 end
 
 function rematch.filters.funcs:Strong(petInfo)
-    if not settings.StrongVsLevel then 
+    if not settings.StrongVsLevel then
         local speciesID = petInfo.speciesID
         if not speciesID then
             return false
-        elseif strongVsCache[speciesID]==nil then 
+        elseif strongVsCache[speciesID]==nil then
             wipe(strongNeeded)
             for petType in pairs(self) do
                 strongNeeded[petType] = true
             end
             for abilityID,strongVsType in pairs(petInfo.strongVs) do
-                strongNeeded[strongVsType] = nil 
+                strongNeeded[strongVsType] = nil
             end
-            if next(strongNeeded) then 
+            if next(strongNeeded) then
                 strongVsCache[speciesID] = false
-            else 
+            else
                 strongVsCache[speciesID] = true
             end
         end
         return strongVsCache[speciesID]
-    else 
+    else
         if not petInfo.isOwned then
-            return false 
+            return false
         end
         wipe(strongNeeded)
         for petType in pairs(self) do
@@ -305,7 +295,7 @@ function rematch.filters.funcs:Strong(petInfo)
                 strongNeeded[strongVsType] = nil
             end
         end
-        return not next(strongNeeded) 
+        return not next(strongNeeded)
     end
 end
 
@@ -323,13 +313,13 @@ end
 
 function rematch.filters.funcs:Level(petInfo)
     if not petInfo.canBattle then
-        return false 
+        return false
     end
     if self.MovesetNot25 and petInfo.isMovesetAt25 then
-        return false 
+        return false
     end
     if self.Without25s and petInfo.isSpeciesAt25 then
-        return false 
+        return false
     end
     if self[1] or self[2] or self[3] or self[4] then
         local level = petInfo.level or 0
@@ -357,7 +347,7 @@ end
 function rematch.filters.funcs:Breed(petInfo)
     local breed = petInfo.breedID
     if breed==0 then
-        breed = 13 
+        breed = 13
     end
     return self[breed]
 end
@@ -404,7 +394,6 @@ function rematch.filters.funcs:Other(petInfo)
     end
     return true
 end
-
 
 rematch.filters.otherFuncs = {}
 
@@ -459,7 +448,7 @@ end
 function rematch.filters.otherFuncs:Moveset(petInfo,value)
     local moveset = petInfo.moveset
     if not petInfo.canBattle or not moveset then
-        return false 
+        return false
     end
     local isUnique = rematch.collectionInfo:IsMovesetUnique(moveset)
     if value=="UniqueMoveset" and not isUnique then
@@ -480,7 +469,7 @@ function rematch.filters.otherFuncs:Hidden(petInfo)
 end
 
 function rematch.filters.otherFuncs:CurrentZone(petInfo)
-    if not currentZone then 
+    if not currentZone then
         rematch.events:Register(rematch.filters,"ZONE_CHANGED_NEW_AREA",rematch.filters.ZONE_CHANGED_NEW_AREA)
         currentZone = GetRealZoneText() or ""
     end
@@ -492,26 +481,25 @@ function rematch.filters.otherFuncs:CurrentZone(petInfo)
 end
 
 function rematch.filters:ZONE_CHANGED_NEW_AREA()
-    if rematch.filters:Get("Other","CurrentZone") then 
-        rematch.timer:Start(1,rematch.filters.UpdateCurrentZone) 
-    else 
+    if rematch.filters:Get("Other","CurrentZone") then
+        rematch.timer:Start(1,rematch.filters.UpdateCurrentZone)
+    else
         rematch.events:Unregister(rematch.filters,"ZONE_CHANGED_NEW_AREA")
-        currentZone = nil 
+        currentZone = nil
     end
 end
 
 function rematch.filters:UpdateCurrentZone()
     currentZone = GetRealZoneText() or ""
-    rematch.filters:ForceUpdate() 
-    if rematch.petsPanel:IsVisible() then 
+    rematch.filters:ForceUpdate()
+    if rematch.petsPanel:IsVisible() then
         rematch.petsPanel:Update()
     end
 end
 
-
 function rematch.filters.funcs:Stats(petInfo)
     if not petInfo.isOwned or not petInfo.canBattle then
-        return 
+        return
     end
     if self.Level then
         local level,low,high = petInfo.level,self.Level[1],self.Level[2]
@@ -552,11 +540,9 @@ function rematch.filters.funcs:Search(petInfo)
         return true
     end
 
-
     if searchRelevance[speciesID]~=nil then
         return searchRelevance[speciesID]
     end
-
 
     if match(self,pattern,petInfo.speciesName) then
         searchRelevance[speciesID] = petInfo.speciesName:len()==length and 3 or 4
@@ -571,15 +557,15 @@ function rematch.filters.funcs:Search(petInfo)
     if petInfo.abilityList then
         for _,abilityID in ipairs(petInfo.abilityList) do
             local searchAbilityID = abilityRelevance[abilityID]
-            if searchAbilityID then 
+            if searchAbilityID then
                 searchRelevance[speciesID] = searchAbilityID
                 return true
-            elseif searchAbilityID==nil then 
+            elseif searchAbilityID==nil then
                 local _,name,_,_,description = C_PetBattles.GetAbilityInfoByID(abilityID)
                 if match(self,pattern,name) then
                     local relevance = name:len()==length and 7 or 8
                     searchRelevance[speciesID] = relevance
-                    abilityRelevance[abilityID] = relevance 
+                    abilityRelevance[abilityID] = relevance
                     return true
                 end
                 if match(self,pattern,description) then
@@ -598,10 +584,9 @@ function rematch.filters.funcs:Search(petInfo)
         return true
     end
 
-    searchRelevance[speciesID] = false 
+    searchRelevance[speciesID] = false
     return false
 end
-
 
 function rematch.filters:PreRun()
     wipe(filtersUsed)
@@ -632,7 +617,6 @@ function rematch.filters:PostRun()
     dirty = false
 end
 
-
 function rematch.filters:Evaluate(petInfo)
 
     if settings.HideNonBattlePets and not petInfo.canBattle then
@@ -649,8 +633,8 @@ function rematch.filters:Evaluate(petInfo)
     for _,filterGroup in ipairs(filtersUsed) do
         local func = rematch.filters.funcs[filterGroup]
         if func then
-            if not func(settings.Filters[filterGroup],petInfo) then 
-                return false 
+            if not func(settings.Filters[filterGroup],petInfo) then
+                return false
             end
         end
     end
@@ -658,7 +642,7 @@ function rematch.filters:Evaluate(petInfo)
 end
 
 function rematch.filters:RunFilters(force)
-    if not dirty and not force then 
+    if not dirty and not force then
         return filteredPetList
     end
     rematch.filters:PreRun()
@@ -680,21 +664,20 @@ function rematch.filters:GetSearchRelevance()
     end
 end
 
-
 function rematch.filters:SetSort(sortLevel,sortKey)
     if sortLevel==1 then
-        if sortKey==C.SORT_DEFAULT_LEVEL_1 then 
+        if sortKey==C.SORT_DEFAULT_LEVEL_1 then
             settings.Filters.Sort[sortLevel] = nil
         else
             settings.Filters.Sort[sortLevel] = sortKey
         end
         settings.Filters.Sort[2] = nil
         settings.Filters.Sort[3] = nil
-        settings.Filters.Sort[-2] = nil 
+        settings.Filters.Sort[-2] = nil
         settings.Filters.Sort[-3] = nil
     end
     if sortLevel==2 then
-        if sortKey==C.SORT_DEFAULT_LEVEL_2 then 
+        if sortKey==C.SORT_DEFAULT_LEVEL_2 then
             settings.Filters.Sort[sortLevel] = nil
         else
             settings.Filters.Sort[sortLevel] = sortKey
@@ -703,7 +686,7 @@ function rematch.filters:SetSort(sortLevel,sortKey)
         settings.Filters.Sort[-3] = nil
     end
     if sortLevel==3 then
-        if sortKey==C.SORT_DEFAULT_LEVEL_3 then 
+        if sortKey==C.SORT_DEFAULT_LEVEL_3 then
             settings.Filters.Sort[sortLevel] = nil
         else
             settings.Filters.Sort[sortLevel] = sortKey
@@ -721,12 +704,12 @@ end
 function rematch.filters:GetSort(sortLevel)
     local sortKey = settings.Filters.Sort[sortLevel]
     if sortLevel==1 and not sortKey then
-        return C.SORT_DEFAULT_LEVEL_1 
+        return C.SORT_DEFAULT_LEVEL_1
     elseif sortLevel==2 and not sortKey then
-        return C.SORT_DEFAULT_LEVEL_2 
+        return C.SORT_DEFAULT_LEVEL_2
     elseif sortLevel==3 and not sortKey then
-        return C.SORT_DEFAULT_LEVEL_3 
-    else 
+        return C.SORT_DEFAULT_LEVEL_3
+    else
         return sortKey
     end
 end
@@ -742,7 +725,7 @@ function rematch.filters:IsSortKeyAvailable(sortLevel,sortKey)
 end
 
 function rematch.filters:GetFirstAvailableSort()
-    for sortKey=1,4 do 
+    for sortKey=1,4 do
         local found = false
         for sortLevel=1,3 do
             if rematch.filters:GetSort(sortLevel)==sortKey then
@@ -758,10 +741,10 @@ end
 function rematch.filters:LoadFavoriteFilter(filters)
     for _,filterInfo in pairs(filterGroups) do
         local filterGroup = filterInfo[1]
-        rematch.filters:Clear(filterGroup) 
+        rematch.filters:Clear(filterGroup)
         local savedGroup = filters[filterGroup]
         if not savedGroup then
-            filters[filterGroup] = {} 
+            filters[filterGroup] = {}
         elseif type(savedGroup)=="table" then
             settings.Filters[filterGroup] = CopyTable(savedGroup)
         else

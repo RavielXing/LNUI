@@ -1,13 +1,13 @@
 
 local addonName, addonTable = ...
 
-local SOULWELL_MSG_PREFIX = "DIGUA_SOULWELL" 
-local SOULWELL_SPELL_ID = 29893 
-local WARLOCK_CLASS = "WARLOCK" 
-local SOULWELL_MSG_VERSION = "DIGUA3" 
+local SOULWELL_MSG_PREFIX = "DIGUA_SOULWELL"
+local SOULWELL_SPELL_ID = 29893
+local WARLOCK_CLASS = "WARLOCK"
+local SOULWELL_MSG_VERSION = "DIGUA3"
 
-local DEBOUNCE_INTERVAL = 10 
-local lastSendTime = 0 
+local DEBOUNCE_INTERVAL = 10
+local lastSendTime = 0
 
 C_ChatInfo.RegisterAddonMessagePrefix(SOULWELL_MSG_PREFIX)
 
@@ -22,10 +22,10 @@ local castFrame = CreateFrame("Frame")
 castFrame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
 castFrame:SetScript("OnEvent", function(self, event, unitTarget, castGUID, spellID)
     if event ~= "UNIT_SPELLCAST_SUCCEEDED" then return end
-    if InCombatLockdown() then return end 
-    if unitTarget ~= "player" then return end 
-    if spellID ~= SOULWELL_SPELL_ID then return end 
-    if UnitClassBase("player") ~= WARLOCK_CLASS then return end 
+    if InCombatLockdown() then return end
+    if unitTarget ~= "player" then return end
+    if spellID ~= SOULWELL_SPELL_ID then return end
+    if UnitClassBase("player") ~= WARLOCK_CLASS then return end
 
     local channel
     if IsInRaid() then
@@ -37,7 +37,7 @@ castFrame:SetScript("OnEvent", function(self, event, unitTarget, castGUID, spell
     if channel and instanceID and GetTime() - lastSendTime >= DEBOUNCE_INTERVAL then
         lastSendTime = GetTime()
         local msg = table.concat({ SOULWELL_MSG_VERSION, instanceID, mapID }, ":")
-        C_ChatInfo.SendAddonMessage(SOULWELL_MSG_PREFIX, msg, channel) 
+        C_ChatInfo.SendAddonMessage(SOULWELL_MSG_PREFIX, msg, channel)
     end
 end)
 
@@ -59,7 +59,7 @@ local function FindGroupUnit(bare, sender)
 end
 
 local msgFrame = CreateFrame("Frame")
-local lastPlayTime = 0 
+local lastPlayTime = 0
 msgFrame:RegisterEvent("CHAT_MSG_ADDON")
 msgFrame:SetScript("OnEvent", function(self, event, prefix, message, channel, sender)
     if InCombatLockdown() then return end
@@ -67,25 +67,25 @@ msgFrame:SetScript("OnEvent", function(self, event, prefix, message, channel, se
     if issecretvalue and (issecretvalue(prefix) or issecretvalue(message) or issecretvalue(sender)) then return end
     if issecrettable and (issecrettable(prefix) or issecrettable(message) or issecrettable(sender)) then return end
 
-    if prefix ~= SOULWELL_MSG_PREFIX then return end 
+    if prefix ~= SOULWELL_MSG_PREFIX then return end
     if not sender or not message then return end
 
     local bare = strsplit("-", sender)
-    if bare == UnitName("player") then return end 
+    if bare == UnitName("player") then return end
 
     local unit = FindGroupUnit(bare, sender)
     if not unit then return end
 
     local ver, sInstanceID, sMapID = strsplit(":", message)
-    if ver ~= SOULWELL_MSG_VERSION then return end 
+    if ver ~= SOULWELL_MSG_VERSION then return end
     sInstanceID = tonumber(sInstanceID)
     sMapID = tonumber(sMapID)
-    if not sInstanceID or not sMapID then return end 
+    if not sInstanceID or not sMapID then return end
 
     local myInstanceID, myMapID = GetMyInstanceSignature()
-    if not myInstanceID then return end 
-    if sInstanceID ~= myInstanceID then return end 
-    if sMapID ~= myMapID then return end 
+    if not myInstanceID then return end
+    if sInstanceID ~= myInstanceID then return end
+    if sMapID ~= myMapID then return end
 
     if GetTime() - lastPlayTime >= DEBOUNCE_INTERVAL then
         lastPlayTime = GetTime()

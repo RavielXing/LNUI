@@ -5,9 +5,9 @@ local RegEvent = MySlot.regevent
 local MAX_PROFILES_COUNT = 100
 local IMPORT_BACKUP_COUNT = 3
 
-
 local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 f:SetWidth(650)
+
 f:SetHeight(MySlot:IsTalentStringSupported() and 620 or 600)
 f:SetBackdrop({
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
@@ -114,6 +114,7 @@ local function InvalidateCurrentTalent()
 end
 
 local function CurrentTalentString()
+
     if InCombatLockdown() then
         return nil
     end
@@ -361,7 +362,6 @@ local function CreateSettingMenu(opt, onChanged)
 
     for i = 1, 4 do
 
-
         table.insert(actionbarlist, {
             text = L["Stance Action Bar"] .. " " .. i,
             isNotRadio = true,
@@ -371,6 +371,7 @@ local function CreateSettingMenu(opt, onChanged)
             checked = childchecked,
             func = childclicked,
         })
+
     end
 
     local menu = {
@@ -599,6 +600,7 @@ local function DrawMenu(root, menuData)
                     arg1 = m.arg1,
                     arg2 = m.arg2,
                 })
+
                 return MenuResponse.Refresh;
             end)
 
@@ -781,6 +783,7 @@ do
             notCheckable = true,
         }
     })
+
     local clearMenu = CreateSettingMenu(clearOpt)
     local clearExcludedText = {
         [PET .. " " .. ACTIONBARS_LABEL] = true,
@@ -838,14 +841,12 @@ do
         table.remove(settingswithoutclear, i)
     end
 
-
     ba:SetScript("OnClick", function(self, button)
         EasyMenu(MyslotSettings.allowclearonimport and settings or settingswithoutclear, self);
     end)
 end
 
 local infolabel
-
 
 do
     local actionOpt = {}
@@ -926,7 +927,6 @@ RegEvent("ADDON_LOADED", function()
         s:SetHeight(440)
         s:SetPoint("TOPLEFT", 10, -10)
 
-
         local edit = CreateFrame("EditBox", nil, s)
         s.cursorOffset = 0
         edit:SetWidth(550)
@@ -1000,6 +1000,7 @@ RegEvent("ADDON_LOADED", function()
         box:SetMaxLetters(0)
         box:SetScript("OnEscapePressed", box.ClearFocus)
         box:SetScript("OnEnterPressed", box.ClearFocus)
+
         box:SetScript("OnEditFocusGained", function(self)
             self:HighlightText()
         end)
@@ -1053,6 +1054,7 @@ RegEvent("ADDON_LOADED", function()
             elseif not differ then
                 status:SetText(GREEN_FONT_COLOR:WrapTextInColorCode(L["Talents match"]))
             elseif canApply and reason == "outdated" then
+
                 status:SetText(ORANGE_FONT_COLOR:WrapTextInColorCode(L["Talents out of date"]))
                 why = why .. "\n\n" .. L["'Apply talents' can still load it, but talents changed since it was saved: check the loadout in the talent window before clicking 'Apply Changes'."]
             elseif canApply then
@@ -1130,8 +1132,8 @@ RegEvent("ADDON_LOADED", function()
         RefreshTalentBar()
     end
 
-
     do
+
         local t = CreateFrame("Button", nil, f, "UIMenuButtonStretchTemplate")
         t:SetPoint("TOPLEFT", f, 25, -45)
         t:SetSize(240, 26)
@@ -1155,6 +1157,7 @@ RegEvent("ADDON_LOADED", function()
                 arrow:SetAtlas(atlas)
                 arrow:SetSize(16, 16)
             else
+
                 arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
                 arrow:SetSize(16, 16)
                 arrow:SetRotation(-math.pi / 2)
@@ -1326,9 +1329,11 @@ RegEvent("ADDON_LOADED", function()
             end
 
             if #backups == 0 then
+
                 local none = root:CreateButton(withIcon(backupIcon, L["Before Last Import"]))
                 none:SetEnabled(false)
             else
+
                 local newest = backups[#backups]
                 local newestVal = type(newest) == "table" and newest.value or newest
                 local backupSub = root:CreateButton(
@@ -1367,12 +1372,15 @@ RegEvent("ADDON_LOADED", function()
         end
 
         openMenu = function()
+
             if not t:IsVisible() then
                 return
             end
+
             local description = MenuUtil.CreateRootMenuDescription(MenuVariants.GetDefaultMenuMixin())
             description:SetMinimumWidth(t:GetWidth())
             Menu.PopulateDescription(generator, t, description)
+
             local anchor = AnchorUtil.CreateAnchor("TOPLEFT", t, "BOTTOMLEFT", 0, 0)
             Menu.GetManager():OpenMenu(t, description, anchor)
         end
@@ -1392,10 +1400,10 @@ RegEvent("ADDON_LOADED", function()
             editBox:SetFocus()
         end
 
-
         StaticPopupDialogs["MYSLOT_EXPORT_TITLE"].OnAccept = function(self)
             local c = popctx.current
             local editBox = self.GetEditBox and self:GetEditBox() or self.editBox
+
             if c and exports[c] then
                 local n = editBox:GetText()
                 if n ~= "" then
@@ -1578,6 +1586,7 @@ RegEvent("ADDON_LOADED", function()
                 MySlot:Print((L["Kept your text, discarded the received profile '%s'."]):format(item.title))
                 done()
             end
+
             dialog.OnHide = function()
                 if prompting then
                     dialog.OnCancel()
@@ -1586,6 +1595,7 @@ RegEvent("ADDON_LOADED", function()
 
             prompting = true
             if not StaticPopup_Show("MYSLOT_REPLACE_TEXT", item.title) then
+
                 prompting = false
                 table.insert(incoming, 1, item)
                 C_Timer.After(1, processIncoming)
@@ -1619,7 +1629,6 @@ RegEvent("ADDON_LOADED", function()
                 tooltip:AddLine(L["Myslot"])
             end,
         }), config)
-
 
     local lib = LibStub:NewLibrary("Myslot-5.0", 1)
 

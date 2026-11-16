@@ -1,14 +1,11 @@
 
 local _, Core = ...
 
-
 local L = Core.Locale
 
 local Hidden = Core._Hidden
 
-
 local SkinID = "Blizzard Modern"
-
 
 local Skin = {
 	API_VERSION = Core.API_VERSION,
@@ -61,10 +58,10 @@ local Skin = {
 	Shadow = Hidden,
 	Normal = {
 		Atlas = "UI-HUD-ActionBar-IconFrame",
-		Width = 37, 
-		Height = 36, 
-		OffsetX = 1, 
-		OffsetY = -0.5, 
+		Width = 37,
+		Height = 36,
+		OffsetX = 1,
+		OffsetY = -0.5,
 		Aura = Hidden,
 		Backpack = {
 			Atlas = "bag-main",
@@ -93,10 +90,10 @@ local Skin = {
 	Pushed = {
 		Atlas = "UI-HUD-ActionBar-IconFrame-Down",
 		UseAtlasSize = false,
-		Width = 37, 
-		Height = 36, 
-		OffsetX = 1, 
-		OffsetY = -0.5, 
+		Width = 37,
+		Height = 36,
+		OffsetX = 1,
+		OffsetY = -0.5,
 		Backpack = {
 			Atlas = "bag-main",
 		},
@@ -114,10 +111,10 @@ local Skin = {
 	},
 	Flash = {
 		Atlas = "UI-HUD-ActionBar-IconFrame-Flash",
-		Width = 37, 
-		Height = 36, 
-		OffsetX = 0.5, 
-		Item = { 
+		Width = 37,
+		Height = 36,
+		OffsetX = 0.5,
+		Item = {
 			Atlas = "bags-glow-flash",
 			BlendMode = "ADD",
 			DrawLayer = "OVERLAY",
@@ -128,9 +125,9 @@ local Skin = {
 	},
 	Checked = {
 		Atlas = "UI-HUD-ActionBar-IconFrame-Mouseover",
-		Width = 37, 
-		Height = 36, 
-		OffsetX = 0.5, 
+		Width = 37,
+		Height = 36,
+		OffsetX = 0.5,
 		Backpack = {
 			Atlas = "bag-main-highlight",
 		},
@@ -148,9 +145,9 @@ local Skin = {
 	},
 	Border = {
 		Atlas = "UI-HUD-ActionBar-IconFrame-Border",
-		Width = 37, 
-		Height = 36, 
-		OffsetX = 0.5, 
+		Width = 37,
+		Height = 36,
+		OffsetX = 0.5,
 		Debuff = {
 			Texture = [[Interface\Buttons\UI-Debuff-Overlays]],
 			TexCoords = {0.296875, 0.5703125, 0, 0.515625},
@@ -162,7 +159,7 @@ local Skin = {
 			Texture = [[Interface\Buttons\UI-TempEnchant-Border]],
 			Anchor = "Icon",
 		},
-		Item = { 
+		Item = {
 			Texture = [[Interface\Common\WhiteIconFrame]],
 		},
 	},
@@ -185,16 +182,16 @@ local Skin = {
 	NewAction = {
 		Atlas = "UI-HUD-ActionBar-IconFrame-Mouseover",
 		Color = {1, 1, 1, 0.5},
-		Width = 37, 
-		Height = 36, 
-		OffsetX = 0.5, 
+		Width = 37,
+		Height = 36,
+		OffsetX = 0.5,
 	},
 	SpellHighlight = {
 		Atlas = "UI-HUD-ActionBar-IconFrame-Mouseover",
 		Color = {1, 1, 1, 0.5},
-		Width = 37, 
-		Height = 36, 
-		OffsetX = 0.5, 
+		Width = 37,
+		Height = 36,
+		OffsetX = 0.5,
 	},
 	IconOverlay = {
 		Atlas = "AzeriteIconFrame",
@@ -246,9 +243,9 @@ local Skin = {
 	},
 	Highlight = {
 		Atlas = "UI-HUD-ActionBar-IconFrame-Mouseover",
-		Width = 37, 
-		Height = 36, 
-		OffsetX = 0.5, 
+		Width = 37,
+		Height = 36,
+		OffsetX = 0.5,
 		Backpack = {
 			Atlas = "bag-main-highlight",
 			Color = {1, 1, 1, 0.4},
@@ -280,8 +277,8 @@ local Skin = {
 	},
 	HotKey = {
 		Anchor = "Icon",
-		OffsetX = -4, 
-		OffsetY = -4, 
+		OffsetX = -4,
+		OffsetY = -4,
 		Pet = {
 			Anchor = "Icon",
 			OffsetX = -3,
@@ -363,7 +360,6 @@ local Skin = {
 		Height = 45,
 	},
 }
-
 
 Core.AddSkin(SkinID, Skin, true, true)
 

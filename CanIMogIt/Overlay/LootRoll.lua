@@ -1,6 +1,4 @@
 
-
-
 function LootRollFrame_CIMIUpdateIcon(self)
     if not self then return end
     local lootID = self:GetParent():GetParent().rollID
@@ -13,9 +11,6 @@ function LootRollFrame_CIMIUpdateIcon(self)
     local itemLink = GetLootRollItemLink(lootID)
     CIMI_SetIcon(self, LootRollFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
 end
-
-
-
 
 local function HookOverlayLoot(event)
     for i=1,CanIMogIt.NUM_GROUP_LOOT_FRAMES do

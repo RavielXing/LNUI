@@ -1,14 +1,12 @@
--- 搜索候选框：挂在搜索框下面的一列候选，样子照暴雪预创建队伍页的候选框（大理石底、下半圈金边、选中条）。
+-- 搜索候选框：挂在搜索框下面的一列候选，深色九宫格底（跟下拉菜单同一套），行和选中条照暴雪预创建队伍页的候选框。
 -- 只管显示和点选；键盘上下、回车由业务接在搜索框上（BrowseSearchBox.lua），它通过GetSelected/SetOffset这些接口来动。
 local UI = LibStub('FoehnUI-1.0')
 
 local ROW_HEIGHT = 22
 local TEXT_INSET = 5
--- 暴雪的图缺了时（Art.lua里兜底为box、select的那些）换的纯色：框的底色、选中条（淡金）。
+-- 暴雪的图缺了时（Art.lua里兜底为boxNative、select的那些）换的纯色：框的底色、选中条（淡金）。
 local SOLID_BOX = { 0.02, 0.02, 0.025, 0.95 }
 local SOLID_SELECT = { 1, 0.82, 0, 0.25 }
--- 框的几块（AutoComplete.xml里的子键），缺件时全藏，不留半截金边
-local BOX_PIECES = { 'Marble', 'CornerLeft', 'CornerRight', 'BottomEdge', 'LeftEdge', 'RightEdge' }
 
 local AutoCompleteItem = UI:NewClass('AutoCompleteItem', UI:GetClass('ListRow'))
 
@@ -48,31 +46,18 @@ function AutoCompleteFrame:Constructor()
     self:SetAutoSize(true)
     self:SetSelectMode('RADIO')
 
+    -- 跟下拉菜单同一套深色九宫格；缺件就铺纯色。
     local art
-    if UI.native then
-        -- 新版UI：跟下拉菜单同一套深色九宫格；缺件就铺纯色。
-        if UI:IsArtMissing('boxNative') then
-            art = CreateFrame('Frame', nil, self)
-            art:SetAllPoints(self)
-            local fill = art:CreateTexture(nil, 'BACKGROUND')
-            fill:SetAllPoints(art)
-            fill:SetColorTexture(SOLID_BOX[1], SOLID_BOX[2], SOLID_BOX[3], SOLID_BOX[4])
-        else
-            art = CreateFrame('Frame', nil, self, 'TooltipBackdropTemplate')
-            art:SetAllPoints(self)
-            UI:ApplyDarkTooltipStyle(art)
-        end
+    if UI:IsArtMissing('boxNative') then
+        art = CreateFrame('Frame', nil, self)
+        art:SetAllPoints(self)
+        local fill = art:CreateTexture(nil, 'BACKGROUND')
+        fill:SetAllPoints(art)
+        fill:SetColorTexture(SOLID_BOX[1], SOLID_BOX[2], SOLID_BOX[3], SOLID_BOX[4])
     else
-        -- 老UI：大理石底、下半圈金边，跟暴雪预创建队伍页的候选框是同一套图。
-        art = CreateFrame('Frame', nil, self, 'FoehnUIAutoCompleteArtTemplate')
-        if UI:IsArtMissing('box') then
-            for i = 1, #BOX_PIECES do
-                art[BOX_PIECES[i]]:Hide()
-            end
-            local fill = art:CreateTexture(nil, 'BACKGROUND')
-            fill:SetAllPoints(art)
-            fill:SetColorTexture(SOLID_BOX[1], SOLID_BOX[2], SOLID_BOX[3], SOLID_BOX[4])
-        end
+        art = CreateFrame('Frame', nil, self, 'TooltipBackdropTemplate')
+        art:SetAllPoints(self)
+        UI:ApplyDarkTooltipStyle(art)
     end
     self.art = art
 

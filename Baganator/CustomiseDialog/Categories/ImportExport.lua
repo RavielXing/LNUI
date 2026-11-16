@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.SingleCategoryExport(name)
@@ -158,8 +158,7 @@ local function ImportCategories(import)
   end
 
   local seenItems = {}
-  -- or is for legacy exports that put the mods in the categories rather than
-  -- separately
+
   for _, c in ipairs(import.modifications or import.categories) do
     local newMods = {}
     if import.modifications then
@@ -343,7 +342,7 @@ function addonTable.CustomiseDialog.CategoriesImport(import)
       currentCustomCategories[sourceMap[source]] = category
     end
     local currentCategoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
-    -- Prevent duplicate items in multiple category modifications caused by an import
+
     for source, details in pairs(currentCategoryMods) do
       if details.addedItems then
         for key in pairs(seenItems) do

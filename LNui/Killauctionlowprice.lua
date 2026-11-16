@@ -37,17 +37,17 @@ do
             end
         end
     end
-    
+
     e:RegisterEvent("COMMODITY_SEARCH_RESULTS_UPDATED")
     e:RegisterEvent("COMMODITY_PRICE_UPDATED")
     e:RegisterEvent("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
     e:SetScript("OnEvent", e.ON_EVENT)
-    
+
     function e:IsSelling()
         local sell_tab = AuctionHouseFrame.SellTab.MiddleActive
         if sell_tab and sell_tab:IsShown() then return true else return false end
     end
-    
+
     function e:GetIgnoreStart(itemID)
         if not itemID then return end
         local total = 0
@@ -64,7 +64,7 @@ do
             if count >= limit then return i end
         end
     end
-    
+
     function e:ConfirmBuy(itemID, quantity)
         quantity = quantity or 1
         if self.can_buy_lowest then
@@ -74,7 +74,7 @@ do
             self:PrintBuyResult(false)
         end
     end
-    
+
     function e:PrintBuyResult(succeed, quantity)
         if not self.lowest_item then return nil end
         local lowestInfo = C_Item.GetItemInfo(self.lowest_item.itemID)
@@ -93,14 +93,14 @@ do
             print(itemName .. "购买失败，价格变化")
         end
     end
-    
+
     function e:BuyOneItem(itemID)
         if not itemID then return nil end
         C_AuctionHouse.StartCommoditiesPurchase(itemID, 1)
         self.buy_itemID = itemID
-        -- C_Timer.After(.5, function() e:ConfirmBuy(itemID) end)
+
     end
-    
+
     function e:BuyFiveItems(itemID)
         if not itemID then return nil end
         for i = 1, 5 do
@@ -108,7 +108,7 @@ do
             self.buy_itemID = itemID
         end
     end
-    
+
     function e:CreateBuyButton()
         local buy_button = CreateFrame("Button", "WA_AuctionLowPrice_BuyOne_Button", UIParent, "UIPanelButtonTemplate")
         buy_button:SetSize(120, 32)
@@ -117,14 +117,14 @@ do
         buy_button:SetFrameStrata("TOOLTIP")
         return buy_button
     end
-    
+
     function e:CreateBuy5Button()
         local buy_5_button = CreateFrame("Button", "WA_AuctionLowPrice_BuyFive_Button", UIParent, "UIPanelButtonTemplate")
         buy_5_button:SetSize(120, 32)
         buy_5_button:SetText("最低价秒五个")
-        buy_5_button:SetScript("OnClick", function() 
-            if e.lowest_item and e.lowest_item.quantity >= 5 then 
-                e:BuyFiveItems(e.lowest_item.itemID) 
+        buy_5_button:SetScript("OnClick", function()
+            if e.lowest_item and e.lowest_item.quantity >= 5 then
+                e:BuyFiveItems(e.lowest_item.itemID)
             else
                 print("数量不足，无法购买五个")
             end
@@ -132,7 +132,7 @@ do
         buy_5_button:SetFrameStrata("TOOLTIP")
         return buy_5_button
     end
-    
+
     function e:BuyButtonShow()
         local refresh = AuctionHouseFrame.CommoditiesSellList.RefreshFrame
         if not refresh then return nil end
@@ -148,6 +148,6 @@ do
         self.buy_5_button:SetParent(refresh)
         self.buy_5_button:Show()
     end
-    
+
     e:Init()
 end

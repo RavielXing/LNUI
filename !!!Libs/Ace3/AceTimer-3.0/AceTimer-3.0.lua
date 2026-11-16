@@ -1,17 +1,17 @@
 
-local MAJOR, MINOR = "AceTimer-3.0", 17 
+local MAJOR, MINOR = "AceTimer-3.0", 17
 local AceTimer, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceTimer then return end 
-AceTimer.activeTimers = AceTimer.activeTimers or {} 
-local activeTimers = AceTimer.activeTimers 
+if not AceTimer then return end
+AceTimer.activeTimers = AceTimer.activeTimers or {}
+local activeTimers = AceTimer.activeTimers
 
 local type, unpack, next, error, select = type, unpack, next, error, select
 local GetTime, C_TimerAfter = GetTime, C_Timer.After
 
 local function new(self, loop, func, delay, ...)
 	if delay < 0.01 then
-		delay = 0.01 
+		delay = 0.01
 	end
 
 	local timer = {
@@ -107,8 +107,6 @@ function AceTimer:TimeLeft(id)
 	end
 end
 
-
-
 if oldminor and oldminor < 10 then
 	AceTimer.frame:SetScript("OnUpdate", nil)
 	AceTimer.frame:SetScript("OnEvent", nil)
@@ -163,7 +161,6 @@ elseif oldminor and oldminor < 17 then
 		AceTimer.hashCompatTable = nil
 	end
 end
-
 
 AceTimer.embeds = AceTimer.embeds or {}
 

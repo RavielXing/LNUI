@@ -1,4 +1,6 @@
+
 local BattleGroundEnemies = BattleGroundEnemies
+
 local Data = select(2, ...)
 local LibSpellIconSelector = LibStub("LibSpellIconSelector")
 local L = Data.L
@@ -34,7 +36,7 @@ local defaultSettings = {
   },
 }
 
-local Icons = { 
+local Icons = {
   "Combat",
   "OutOfCombat",
 }
@@ -67,7 +69,7 @@ local generalOptions = function(location)
           end,
           func = function(option)
             local locationn = location[Icons[i]]
-            local optiontable = {} 
+            local optiontable = {}
             Mixin(optiontable, option)
             LibSpellIconSelector:Show(locationn.Icon, function(spelldata)
               Data.SetOption(locationn, optiontable, spelldata.icon)
@@ -91,6 +93,7 @@ local generalOptions = function(location)
     max = 30,
     step = 0.05,
     order = 3,
+
     get = function(option)
       local v = Data.GetOption(location, option)
       if type(v) ~= "number" or v < 1.0 then
@@ -127,6 +130,7 @@ local function getState(inCombat)
 end
 
 local sharedTicker = nil
+
 local lastKnownPeriod = 5
 
 local function UpdateAllCombatIndicators()
@@ -151,6 +155,7 @@ local function StartSharedTicker(updatePeriod)
   if sharedTicker then
     sharedTicker:Cancel()
   end
+
   if type(updatePeriod) ~= "number" or updatePeriod < 1.0 then
     updatePeriod = 1.0
   end
@@ -183,6 +188,7 @@ function combatIndicator:AttachToPlayerButton(playerButton)
     iconFrame.type = type
     iconFrame.texture = iconFrame:CreateTexture(nil, "BACKGROUND")
     iconFrame.texture:SetAllPoints()
+
     iconFrame:SetFrameLevel(playerButton:GetFrameLevel() + 1)
 
     playerButton.CombatIndicator[type] = iconFrame
@@ -213,7 +219,6 @@ function combatIndicator:AttachToPlayerButton(playerButton)
     local inCombat
     local newState
 
-
     if forceState ~= nil then
       newState = forceState
     else
@@ -238,6 +243,7 @@ function combatIndicator:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.CombatIndicator:Disable()
+
   end
 
   function playerButton.CombatIndicator:OnTestmodeEnabled()

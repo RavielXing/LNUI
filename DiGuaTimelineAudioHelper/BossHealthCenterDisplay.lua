@@ -1,17 +1,17 @@
 local JOBS = {
-    [3101] = { unit = "boss2", min = 20, max = 29 }, 
-    [2609] = { units = { 
-        { unit = "boss1", min = 66, phaseCount = true, count = 5 }, 
-        { unit = "boss1", min = 33, phaseCount = true, count = 5 }, 
+    [3101] = { unit = "boss2", min = 20, max = 29 },
+    [2609] = { units = {
+        { unit = "boss1", min = 66, phaseCount = true, count = 5 },
+        { unit = "boss1", min = 33, phaseCount = true, count = 5 },
     } },
-    [2623] = { units = { 
+    [2623] = { units = {
         { unit = "boss1", min = 40, max = 46 },
     } },
-    [2124] = { units = { 
+    [2124] = { units = {
         { unit = "boss1", min = 40, max = 46 },
         { unit = "boss2", min = 40, max = 46 },
     } },
-    [3201] = { units = { 
+    [3201] = { units = {
         { unit = "boss1", min = 70, max = 76 },
     } },
 }
@@ -66,7 +66,7 @@ local function PhaseCountdownCurve(base, count)
     if not base then return nil end
     count = tonumber(count)
     if not count or count < 2 then count = 10 end
-    count = math.min(count, 10) 
+    count = math.min(count, 10)
     local key = "base" .. base .. "_n" .. count
     if phaseCurves[key] then return phaseCurves[key] end
 
@@ -125,12 +125,12 @@ local function VisibilityCurve(job)
             c:AddPoint(0.0, 1)
         else
             c:AddPoint(0.0, 0)
-            c:AddPoint(merged[1].lo / 100, 1) 
+            c:AddPoint(merged[1].lo / 100, 1)
         end
         for i, r in ipairs(merged) do
-            c:AddPoint(r.hi / 100, 0) 
+            c:AddPoint(r.hi / 100, 0)
             local next = merged[i + 1]
-            if next then c:AddPoint(next.lo / 100, 1) end 
+            if next then c:AddPoint(next.lo / 100, 1) end
         end
         if Enum and Enum.LuaCurveType and c.SetType then c:SetType(Enum.LuaCurveType.Step) end
         visCurves[key] = c
@@ -147,7 +147,7 @@ HostFrame:SetMovable(false)
 
 HostFrame.bg = HostFrame:CreateTexture(nil, "BACKGROUND")
 HostFrame.bg:SetAllPoints()
-HostFrame.bg:SetColorTexture(0.95, 0.45, 0.45, 0.25) 
+HostFrame.bg:SetColorTexture(0.95, 0.45, 0.45, 0.25)
 HostFrame.bg:Hide()
 
 HostFrame.text = HostFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -163,9 +163,9 @@ for _ = 1, 4 do
     local l = HostFrame:CreateFontString(nil, "OVERLAY")
     l:SetPoint("CENTER")
     l:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 40, "OUTLINE")
-    l:SetTextColor(1, 1, 1, 1) 
+    l:SetTextColor(1, 1, 1, 1)
     l:SetShadowOffset(2, -2)
-    l:SetShadowColor(0, 0, 0, 0.85) 
+    l:SetShadowColor(0, 0, 0, 0.85)
     l:SetJustifyH("CENTER")
     l:Hide()
     Labels[#Labels + 1] = l
@@ -177,7 +177,7 @@ for i = 1, #Labels do
     c:SetPoint("BOTTOM", Labels[i], "TOP", 0, 3)
     c:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 40, "OUTLINE")
     c:SetText("转阶段")
-    c:SetTextColor(1, 0.82, 0, 1) 
+    c:SetTextColor(1, 0.82, 0, 1)
     c:SetShadowOffset(1, -1)
     c:SetShadowColor(0, 0, 0, 0.85)
     c:SetJustifyH("CENTER")
@@ -215,13 +215,13 @@ function addonTable.RefreshBossHealthPctAnchor(isConsoleShown)
     HostFrame.text:SetShown(edit)
     HostFrame:EnableMouse(edit)
     HostFrame:SetMovable(edit)
-    if edit then HideLabels() end 
+    if edit then HideLabels() end
 end
 
-local active = false        
-local curJobId = nil        
-local curWatchers = {}      
-local suppressUntil = 0     
+local active = false
+local curJobId = nil
+local curWatchers = {}
+local suppressUntil = 0
 local elapsed = 0
 local PollTick
 
@@ -250,7 +250,7 @@ mon:RegisterEvent("ENCOUNTER_END")
 mon:SetScript("OnEvent", function(_, event, encounterID)
     if event == "ENCOUNTER_START" then
         StartJob(encounterID)
-    else 
+    else
         active = false
         curJobId = nil
         curWatchers = {}
@@ -285,7 +285,7 @@ PollTick = function(_, d)
     for i, w in ipairs(watchers) do
         local l = Labels[i]
         local cap = Captions[i]
-        if not l then break end 
+        if not l then break end
         if not UnitExists(w.unit) then
             l:Hide()
             if cap then cap:Hide() end

@@ -37,12 +37,12 @@ function rematch.minimap:OnClick(button)
     if button=="RightButton" then
         rematch.tooltip:Hide()
         local menu = rematch.menus:GetDefinition("MinimapFavorites")
-        wipe(menu) 
+        wipe(menu)
         tinsert(menu,{title=L["Favorite Teams"]})
         local teams = rematch.savedGroups["group:favorites"].teams
-        if not teams or #teams==0 then 
+        if not teams or #teams==0 then
             tinsert(menu,{text=format(L["%sNo favorite teams :("],C.HEX_GREY)})
-        else 
+        else
             for _,teamID in ipairs(teams) do
                 tinsert(menu,{text=rematch.utils:GetFormattedTeamName(teamID),teamID=teamID,func=loadTeam})
             end

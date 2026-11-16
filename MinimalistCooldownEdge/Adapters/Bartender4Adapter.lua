@@ -96,9 +96,9 @@ function Adapter:TryClaim(cooldown)
     end
 
     local parent = cooldown.GetParent and cooldown:GetParent() or nil
-    
+
     if not parent or MCE:IsForbidden(parent) then return nil end
-    
+
     if MCE:IsLossOfControlCooldown(cooldown) then
         return nil
     end

@@ -11,11 +11,17 @@ local function HasFlag(state, flag)
 end
 
 local DRAG_FRAME_STATE = {
+
     DEFAULT = 0,
+
     HIDDEN = 1,
+
     FOCUSED = 2,
+
     ANCHORED = 4,
+
     PREVIEW = 8,
+
     KEYBOARD_MOVEMENT = 16
 }
 
@@ -32,6 +38,7 @@ local FRAME_STRATA_LEVELS = {
 local BACKGROUND_OPACITY = 0.5
 
 local BACKGROUND_COLORS = {
+
     [DRAG_FRAME_STATE.DEFAULT] = CreateColor(0.067, 0.251, 0.475, BACKGROUND_OPACITY),
 
     [DRAG_FRAME_STATE.ANCHORED] = CreateColor(0.027, 0.11, 0.204, BACKGROUND_OPACITY),
@@ -45,6 +52,7 @@ local BACKGROUND_COLORS = {
 
 setmetatable(BACKGROUND_COLORS, {
     __index = function(t, k)
+
         if HasFlag(k, DRAG_FRAME_STATE.PREVIEW) then
             return t[DRAG_FRAME_STATE.PREVIEW]
         end
@@ -70,6 +78,7 @@ local BORDER_THICKNESS = 2
 local BORDER_OPACITY = 0.8
 
 local BORDER_COLORS = {
+
     [DRAG_FRAME_STATE.DEFAULT] = CreateColor(0.067, 0.455, 0.475, BACKGROUND_OPACITY),
 
     [DRAG_FRAME_STATE.FOCUSED] = CreateColor(0.102, 0.706, 0.737, BORDER_OPACITY)
@@ -77,6 +86,7 @@ local BORDER_COLORS = {
 
 setmetatable(BORDER_COLORS, {
     __index = function(t, k)
+
         if HasFlag(k, DRAG_FRAME_STATE.FOCUSED) then
             return t[DRAG_FRAME_STATE.FOCUSED]
         end
@@ -87,7 +97,6 @@ setmetatable(BORDER_COLORS, {
 
 local KEYBOARD_MOVEMENT_INCREMENT = 1
 local OPACITY_INCREMENT = 0.05
-
 
 local DragFrameLabelFont = CreateFont(AddonName .. 'DragFrameFont')
 
@@ -105,7 +114,6 @@ DragFrameTextFont:CopyFontObject('GameFontNormal')
 DragFrameTextFont:SetJustifyH('CENTER')
 DragFrameTextFont:SetJustifyV('MIDDLE')
 
-
 function DragFrame:Create(parent)
     local frame = setmetatable({ }, DragFrame)
 
@@ -115,6 +123,7 @@ function DragFrame:Create(parent)
 end
 
 function DragFrame:OnLoad(parent)
+
     self.frame  = CreateFrame('Button', nil, parent)
     self.frame:EnableKeyboard(false)
     self.frame:Hide()
@@ -225,6 +234,7 @@ function DragFrame:OnKeyDown(key)
         elseif IsKeyInSet(key, GetBindingKey('MOVEBACKWARD')) then
             self:NudgeFrame(0, -KEYBOARD_MOVEMENT_INCREMENT)
             handled = true
+
         elseif IsKeyInSet(key, GetBindingKey('STRAFELEFT'), GetBindingKey('TURNLEFT')) then
             self:NudgeFrame(-KEYBOARD_MOVEMENT_INCREMENT, 0)
             handled = true
@@ -264,6 +274,7 @@ function DragFrame:OnMovingChanged(isMoving)
     else
         owner:StopMovingOrSizing()
         owner:Stick()
+        owner:UpdateWatched()
     end
 end
 
@@ -300,7 +311,6 @@ end
 function DragFrame:OnContextMenuHidden()
     self:HidePreview()
 end
-
 
 function DragFrame:SetOwner(owner)
     local oldOwner = self.owner
@@ -544,7 +554,6 @@ function DragFrame:UpdateFrameLevel()
         self.frame:SetFrameLevel(level)
     end
 end
-
 
 Addon.DragFrameLabelFont = DragFrameLabelFont
 Addon.DragFrameLabelHighlightFont = DragFrameLabelHighlightFont

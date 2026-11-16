@@ -1,9 +1,9 @@
 RequestProtection = {}
 local RP = RequestProtection
 local debug = function() end
-local submitRequest, doneRequest 
-local stats = {} 
-local mirror = {} 
+local submitRequest, doneRequest
+local stats = {}
+local mirror = {}
 local enteredWorld = IsLoggedIn()
 
 local PROTECT_LIST = {
@@ -153,12 +153,12 @@ end)
 
 submitRequest = function(name, reqFuncOrArgs, callback, nextFrame)
     local stat, reqType = stats[name], type(reqFuncOrArgs)
-    
+
     local define = PROTECT_LIST[name]
     if define and define.clear and RP.origins[define.clear] then
         pcall(RP.origins[define.clear])
     end
-    
+
     if reqType ~= "function" then
         if reqType == "table" then
             _G[name](unpack(reqFuncOrArgs))

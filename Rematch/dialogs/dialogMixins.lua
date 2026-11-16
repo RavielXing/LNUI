@@ -3,7 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
-
 RematchDialogPanelButtonMixin = {}
 
 function RematchDialogPanelButtonMixin:OnClick()
@@ -14,12 +13,12 @@ function RematchDialogPanelButtonMixin:OnClick()
     if self==rematch.dialog.AcceptButton and info.acceptFunc then
         info.acceptFunc(rematch.dialog.Canvas,info,info.subject)
         if info.stayOnAccept then
-            return 
+            return
         end
     elseif self==rematch.dialog.OtherButton and info.otherFunc then
         info.otherFunc(rematch.dialog.Canvas,info,info.subject)
         if info.stayOnOther then
-            return 
+            return
         end
     end
     rematch.dialog:Hide()
@@ -27,7 +26,6 @@ function RematchDialogPanelButtonMixin:OnClick()
         info.cancelFunc(rematch.dialog.Canvas,info,info.subject)
     end
 end
-
 
 RematchDialogTextMixin = {}
 
@@ -45,7 +43,6 @@ function RematchDialogTextMixin:Reset()
         self.Text:SetTextColor(0.85,0.85,0.85)
     end
 end
-
 
 RematchDialogFeedbackMixin = {}
 
@@ -78,7 +75,6 @@ end
 function RematchDialogFeedbackMixin:Reset()
     self:SetAlpha(1)
 end
-
 
 RematchDialogEditBoxMixin = {}
 
@@ -127,10 +123,9 @@ function RematchDialogEditBoxMixin:OnLoad()
         end
     end)
     self.EditBox:SetScript("OnTextChanged",function(self)
-        rematch.dialog:OnChange() 
+        rematch.dialog:OnChange()
     end)
 end
-
 
 RematchDialogMultiLineEditBoxMixin = {}
 
@@ -201,7 +196,6 @@ function RematchDialogMultiLineEditBoxMixin:OnHide()
     self:SetHeight(C.DIALOG_MULTILINE_EDITBOX_HEIGHT)
 end
 
-
 RematchDialogCheckButtonMixin = {}
 
 function RematchDialogCheckButtonMixin:SetText(text)
@@ -235,7 +229,6 @@ function RematchDialogCheckButtonMixin:Reset()
     self.Check.tooltipBody = nil
 end
 
-
 RematchDialogIconMixin = {}
 
 function RematchDialogIconMixin:SetTexture(texture)
@@ -246,11 +239,10 @@ function RematchDialogIconMixin:SetTexCoord(...)
     self.Texture:SetTexCoord(...)
 end
 
-
 RematchDialogColorPickerMixin = {}
 
 function RematchDialogColorPickerMixin:OnLoad()
-    self.Swatches[1]:SetColor() 
+    self.Swatches[1]:SetColor()
     local colors = {}
     for i=0,#C.EXPANSION_COLORS do
         tinsert(colors,C.EXPANSION_COLORS[i])
@@ -290,7 +282,6 @@ function RematchDialogColorPickerMixin:Reset()
     self:Update()
 end
 
-
 RematchDialogColorPickerSwatchTemplateMixin = {}
 
 function RematchDialogColorPickerSwatchTemplateMixin:OnClick()
@@ -298,7 +289,6 @@ function RematchDialogColorPickerSwatchTemplateMixin:OnClick()
     self:GetParent():Update()
     rematch.dialog.OnChange(self:GetParent())
 end
-
 
 RematchDialogDropDownMixin = {}
 
@@ -312,20 +302,17 @@ function RematchDialogDropDownMixin:GetSelection()
     return self.DropDown:GetSelection()
 end
 
-
 RematchDialogPetMixin = {}
 
 function RematchDialogPetMixin:Fill(petID)
     self.ListButtonPet:Fill(petID)
 end
 
-
 RematchDialogTeamMixin = {}
 
 function RematchDialogTeamMixin:Fill(teamID)
     self.ListButtonTeam:Fill(teamID)
 end
-
 
 RematchDialogLayoutTabsMixin = {}
 
@@ -338,27 +325,27 @@ end
 function RematchDialogLayoutTabsMixin:SetTabs(layouts)
     assert(type(layouts)=="table" and type(layouts[1])=="table" and #layouts[1]>=2,"Invalid LayoutTabs. Must be {{tab_name, layout_name}, {tab_name, layout_name}, etc.}")
     self.layouts = layouts
-    local numTabs = min(#layouts,#self.Tabs) 
+    local numTabs = min(#layouts,#self.Tabs)
     for i=1,numTabs do
         self.Tabs[i].layout = layouts[i][2]
         self.Tabs[i]:SetText(layouts[i][1])
-        self.Tabs[i]:SetSelected(i==1) 
+        self.Tabs[i]:SetSelected(i==1)
         self.Tabs[i]:Show()
     end
     for i=numTabs+1,#self.Tabs do
         self.Tabs[i]:Hide()
     end
     self.RightBorder:SetPoint("BOTTOMLEFT",self.Tabs[numTabs],"BOTTOMRIGHT")
-    self.Clear:SetScript("OnClick",function() 
+    self.Clear:SetScript("OnClick",function()
         local tabNeedsCleared
         for i=1,#self.layouts do
             if rematch.dialog:GetDialogInfo().layoutTab==self.layouts[i][2] and type(self.layouts[i][3])=="function" and self.layouts[i][3](self:GetParent()) then
-                tabNeedsCleared = i 
+                tabNeedsCleared = i
             end
         end
         for i=tabNeedsCleared or 1,tabNeedsCleared or #self.layouts do
             if self.layouts[i][4] and type(self.layouts[i][4])=="function" then
-                self.layouts[i][4](self:GetParent()) 
+                self.layouts[i][4](self:GetParent())
             end
         end
         self:Update()
@@ -403,7 +390,6 @@ function RematchDialogLayoutTabsMixin:Update()
     self.Clear:SetShown(hasStuff)
 end
 
-
 RematchDialogNumberEditBoxMixin = {}
 
 function RematchDialogNumberEditBoxMixin:OnTextChanged()
@@ -440,7 +426,6 @@ function RematchDialogNumberEditBoxMixin:AllowEdits(enabled)
     end
 end
 
-
 RematchDialogPreferencesMixin = {}
 
 function RematchDialogPreferencesMixin:OnLoad()
@@ -471,7 +456,7 @@ end
 
 function RematchDialogPreferencesMixin:Set(values)
     if type(values)~="table" then
-        values = {} 
+        values = {}
     end
     self.MinHealth:SetText(tonumber(values.minHP) or "")
     self.MaxHealth:SetText(tonumber(values.maxHP) or "")
@@ -483,7 +468,7 @@ function RematchDialogPreferencesMixin:Set(values)
     rematch.dialog:OnChange()
 end
 
-local preferencesResults = {} 
+local preferencesResults = {}
 function RematchDialogPreferencesMixin:Get(utable)
     local results = utable or preferencesResults
     wipe(results)
@@ -542,7 +527,6 @@ function RematchDialogPreferencesMixin:Reset()
     self:SetEnabled(true)
 end
 
-
 RematchDialogExpectedDDMixin = {}
 
 function RematchDialogExpectedDDMixin:OnEnter()
@@ -575,7 +559,7 @@ end
 function RematchDialogExpectedDDMixin:OnMouseUp()
     if self:IsMouseMotionFocus() and not self:GetParent():GetParent().isDisabled then
         rematch.textureHighlight:Show(self)
-        local preferences = self:GetParent():GetParent() 
+        local preferences = self:GetParent():GetParent()
         if preferences.expectedDD==self.key then
             preferences.expectedDD = nil
         else
@@ -585,7 +569,6 @@ function RematchDialogExpectedDDMixin:OnMouseUp()
         rematch.dialog:OnChange()
     end
 end
-
 
 RematchDialogPreferencesReadOnlyMixin = {}
 
@@ -601,7 +584,7 @@ end
 
 function RematchDialogPreferencesReadOnlyMixin:Set(values)
     if type(values)~="table" then
-        values = {} 
+        values = {}
     end
     local minHP = tonumber(values.minHP)
     rematch.utils:SetDimText(self.MinHealth.Label,not minHP)
@@ -640,8 +623,7 @@ function RematchDialogPreferencesReadOnlyMixin:Set(values)
     rematch.utils:SetDimText(self.AllowMMLabel,not values.allowMM)
 end
 
-
-local iconRows = {} 
+local iconRows = {}
 local iconSearch = ""
 
 RematchDialogIconPickerMixin = {}
@@ -704,7 +686,6 @@ function RematchDialogIconPickerMixin:GetIcon()
     return self.icon or C.REMATCH_ICON
 end
 
-
 RematchDialogIconPickerIconMixin = {}
 
 function RematchDialogIconPickerIconMixin:OnEnter()
@@ -726,7 +707,6 @@ function RematchDialogIconPickerIconMixin:OnMouseUp()
     end
 end
 
-
 RematchDialogTeamPickerMixin = {}
 
 function RematchDialogTeamPickerMixin:OnLoad()
@@ -736,11 +716,11 @@ function RematchDialogTeamPickerMixin:OnLoad()
     self.Lister.Top.DownButton:SetText(C.DOWN_TEXT_ICON..L[" Down"])
     self.Picker.Top.CancelButton:SetText(CANCEL)
 
-    self.teamList = {} 
-    self.listType = nil 
-    self.selectedID = nil 
-    self.pickList = {} 
-    self.pickHeaders = {} 
+    self.teamList = {}
+    self.listType = nil
+    self.selectedID = nil
+    self.pickList = {}
+    self.pickHeaders = {}
 
     self.Lister.List:Setup({
         allData = self.teamList,
@@ -784,18 +764,18 @@ function RematchDialogTeamPickerMixin:SetList(listType,teamList)
     assert(listType==C.LIST_TYPE_TEAM or listType==C.LIST_TYPE_TARGET or listType==C.LIST_TYPE_GROUP,"Invalid list type for dialog team list")
     assert(type(teamList)=="table","Invalid list for dialog team list")
     self.listType = listType
-    wipe(self.teamList) 
+    wipe(self.teamList)
     for _,id in ipairs(teamList) do
         tinsert(self.teamList,id)
     end
     self.Lister:Show()
     self.Picker:Hide()
-    self.Lister.List:Select("Selected",nil,true) 
+    self.Lister.List:Select("Selected",nil,true)
     self:UpdateLister()
 end
 
 function RematchDialogTeamPickerMixin:GetList()
-    return CopyTable(self.teamList) 
+    return CopyTable(self.teamList)
 end
 
 function RematchDialogTeamPickerMixin:Reset()
@@ -813,7 +793,6 @@ function RematchDialogTeamPickerMixin:Clear()
     rematch.dialog:OnChange()
 end
 
-
 function RematchDialogTeamPickerMixin:FillLister(id)
     self:Fill(id)
 end
@@ -823,28 +802,28 @@ function RematchDialogTeamPickerMixin:UpdateLister(justButtons)
         self.Lister.List:Update()
     end
     local selectedData = self.Lister.List:GetSelected("Selected")
-    local enableDelete = selectedData and true or false 
+    local enableDelete = selectedData and true or false
     self.Lister.Top.DeleteButton:SetEnabled(enableDelete)
     self.Lister.Top.DeleteButton:SetText(format("%s %s",enableDelete and C.DELETE_TEXT_ICON or C.DELETE_DISABLED_TEXT_ICON,L["Delete"]))
-    local enableUp = selectedData and self.teamList[1]~=selectedData 
+    local enableUp = selectedData and self.teamList[1]~=selectedData
     self.Lister.Top.UpButton:SetEnabled(enableUp)
     self.Lister.Top.UpButton:SetText(format("%s %s",enableUp and C.UP_TEXT_ICON or C.UP_DISABLED_TEXT_ICON,L["Up"]))
-    local enableDown = selectedData and self.teamList[#self.teamList]~=selectedData 
+    local enableDown = selectedData and self.teamList[#self.teamList]~=selectedData
     self.Lister.Top.DownButton:SetEnabled(enableDown)
     self.Lister.Top.DownButton:SetText(format("%s %s",enableDown and C.DOWN_TEXT_ICON or C.DOWN_DISABLED_TEXT_ICON,L["Down"]))
 end
 
 function RematchDialogTeamPickerMixin:ListerButtonOnClick(button)
     if button~="RightButton" then
-        local list = self:GetParent():GetParent():GetParent() 
-        local parent = list:GetParent():GetParent() 
+        local list = self:GetParent():GetParent():GetParent()
+        local parent = list:GetParent():GetParent()
         list:Select("Selected",self.teamID or self.targetID)
-        parent:UpdateLister(true) 
+        parent:UpdateLister(true)
     end
 end
 
 function RematchDialogTeamPickerMixin:AddButtonOnClick()
-    local parent = self:GetParent():GetParent():GetParent() 
+    local parent = self:GetParent():GetParent():GetParent()
     parent.Lister:Hide()
     parent.Picker:Show()
     if parent.listType==C.LIST_TYPE_TARGET then
@@ -859,26 +838,26 @@ function RematchDialogTeamPickerMixin:AddButtonOnClick()
 end
 
 function RematchDialogTeamPickerMixin:DeleteButtonOnClick()
-    local list = self:GetParent():GetParent().List 
-    local parent = self:GetParent():GetParent():GetParent() 
+    local list = self:GetParent():GetParent().List
+    local parent = self:GetParent():GetParent():GetParent()
     local selectedData = list:GetSelected("Selected")
     local index = rematch.utils:GetIndexByValue(parent.teamList,selectedData)
     if index then
         rematch.utils:TableRemoveByValue(parent.teamList,selectedData)
-        local newData = parent.teamList[max(index-1,1)] 
-        list:Select("Selected",newData,true) 
+        local newData = parent.teamList[max(index-1,1)]
+        list:Select("Selected",newData,true)
         parent:UpdateLister()
         rematch.dialog:OnChange()
     end
 end
 
 function RematchDialogTeamPickerMixin:UpButtonOnClick()
-    local list = self:GetParent():GetParent().List 
-    local parent = self:GetParent():GetParent():GetParent() 
+    local list = self:GetParent():GetParent().List
+    local parent = self:GetParent():GetParent():GetParent()
     local selectedData = list:GetSelected("Selected")
     local index = rematch.utils:GetIndexByValue(parent.teamList,selectedData)
     if index>1 then
-        local tempData = parent.teamList[index-1] 
+        local tempData = parent.teamList[index-1]
         parent.teamList[index-1] = selectedData
         parent.teamList[index] = tempData
         parent:UpdateLister()
@@ -887,12 +866,12 @@ function RematchDialogTeamPickerMixin:UpButtonOnClick()
 end
 
 function RematchDialogTeamPickerMixin:DownButtonOnClick()
-    local list = self:GetParent():GetParent().List 
-    local parent = self:GetParent():GetParent():GetParent() 
+    local list = self:GetParent():GetParent().List
+    local parent = self:GetParent():GetParent():GetParent()
     local selectedData = list:GetSelected("Selected")
     local index = rematch.utils:GetIndexByValue(parent.teamList,selectedData)
     if index < #parent.teamList then
-        local tempData = parent.teamList[index+1] 
+        local tempData = parent.teamList[index+1]
         parent.teamList[index+1] = selectedData
         parent.teamList[index] = tempData
         parent:UpdateLister()
@@ -901,11 +880,10 @@ function RematchDialogTeamPickerMixin:DownButtonOnClick()
 end
 
 function RematchDialogTeamPickerMixin:CancelButtonOnClick()
-    local parent = self:GetParent():GetParent():GetParent() 
+    local parent = self:GetParent():GetParent():GetParent()
     parent.Picker:Hide()
     parent.Lister:Show()
 end
-
 
 function RematchDialogTeamPickerMixin:FillPicker(id)
     self:Fill(id)
@@ -916,8 +894,8 @@ function RematchDialogTeamPickerMixin:FillHeader(id)
 end
 
 function RematchDialogTeamPickerMixin:FillPlaceholder(id)
-    local list = self:GetParent():GetParent():GetParent() 
-    local parent = list:GetParent():GetParent() 
+    local list = self:GetParent():GetParent():GetParent()
+    local parent = list:GetParent():GetParent()
     if parent.listType==C.LIST_TYPE_TEAM then
         rematch.teamsPanel.FillPlaceholder(self,id)
     elseif parent.listType==C.LIST_TYPE_TARGET then
@@ -934,13 +912,13 @@ function RematchDialogTeamPickerMixin:IsPlaceholder(id)
 end
 
 function RematchDialogTeamPickerMixin:PickerHeaderOnClick()
-    local list = self:GetParent():GetParent():GetParent() 
+    local list = self:GetParent():GetParent():GetParent()
     list:ToggleHeader(self.groupID or self.headerID)
 end
 
 function RematchDialogTeamPickerMixin:PickerButtonOnClick(button)
-    local list = self:GetParent():GetParent():GetParent() 
-    local parent = list:GetParent():GetParent() 
+    local list = self:GetParent():GetParent():GetParent()
+    local parent = list:GetParent():GetParent()
     local id = self.teamID or self.targetID
     if id then
         rematch.utils:TableInsertDistinct(parent.teamList,id)
@@ -954,16 +932,15 @@ function RematchDialogTeamPickerMixin:PickerButtonOnClick(button)
 end
 
 function RematchDialogTeamPickerMixin:PickerSearchHit(mask,id)
-    local parent = self:GetParent():GetParent() 
-    if parent.listType==C.LIST_TYPE_TEAM then 
+    local parent = self:GetParent():GetParent()
+    if parent.listType==C.LIST_TYPE_TEAM then
         return rematch.teamsPanel.SearchHit(self,mask,id)
-    elseif parent.listType==C.LIST_TYPE_TARGET then 
+    elseif parent.listType==C.LIST_TYPE_TARGET then
         return rematch.targetsPanel.SearchHit(self,mask,id)
     else
         return false
     end
 end
-
 
 RematchDialogGroupPickerMixin = {}
 
@@ -975,7 +952,7 @@ function RematchDialogGroupPickerMixin:OnLoad()
         rematch.dialog:ChangeLayout(self:GetParent():GetParent().returnLayout or "Default")
     end)
 
-    self.groupList = {} 
+    self.groupList = {}
 
     self.List:Setup({
         allData = self.groupList,
@@ -1053,7 +1030,6 @@ function RematchDialogGroupPickerListButtonMixin:OnClick(button)
     end
 end
 
-
 RematchDialogComboBoxMixin = {}
 
 function RematchDialogComboBoxMixin:OnLoad()
@@ -1066,7 +1042,7 @@ function RematchDialogComboBoxMixin:OnLoad()
         end
     end)
     self.ComboBox.Text:SetScript("OnTextChanged",function(self,...)
-        rematch.dialog:OnChange() 
+        rematch.dialog:OnChange()
     end)
 end
 
@@ -1094,8 +1070,6 @@ function RematchDialogComboBoxMixin:SetTextColor(r,g,b)
     self.ComboBox.Text:SetTextColor(r,g,b)
 end
 
-
-
 RematchDialogPetButtonMixin = {}
 
 function RematchDialogPetButtonMixin:OnEnter()
@@ -1122,8 +1096,6 @@ function RematchDialogPetButtonMixin:OnClick()
     rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
 end
 
-
-
 RematchDialogPetWithAbilitiesMixin = {}
 
 function RematchDialogPetWithAbilitiesMixin:Fill(petID,ability1,ability2,ability3)
@@ -1140,11 +1112,10 @@ function RematchDialogPetWithAbilitiesMixin:FillFromTeamID(slot,teamID)
     local team = rematch.savedTeams[teamID]
     if team then
         self:Fill(team.pets[slot],rematch.petTags:GetAbilities(team.tags[slot]))
-    else 
+    else
         self:Fill("empty")
     end
 end
-
 
 RematchDialogTeamWithAbilitiesMixin = {}
 
@@ -1159,7 +1130,6 @@ function RematchDialogTeamWithAbilitiesMixin:FillFromTeamID(teamID)
         self.Pets[i]:FillFromTeamID(i,teamID)
     end
 end
-
 
 RematchDialogGroupSelectMixin = {}
 
@@ -1205,7 +1175,6 @@ function RematchDialogGroupSelectMixin:Reset()
     self.returnLayout = nil
 end
 
-
 RematchDialogWinRecordMixin = {}
 
 function RematchDialogWinRecordMixin:OnLoad()
@@ -1236,7 +1205,7 @@ function RematchDialogWinRecordMixin:Update()
         end
         self.WinRate:Show()
     else
-        self.WinRate:Hide() 
+        self.WinRate:Hide()
     end
 end
 
@@ -1247,7 +1216,7 @@ end
 
 function RematchDialogWinRecordMixin:Set(winrecord)
     if type(winrecord)~="table" then
-        winrecord = {} 
+        winrecord = {}
     end
     self.Wins:SetText(winrecord.wins or "")
     self.Losses:SetText(winrecord.losses or "")
@@ -1255,7 +1224,7 @@ function RematchDialogWinRecordMixin:Set(winrecord)
     rematch.dialog:OnChange()
 end
 
-local winrecordResults = {} 
+local winrecordResults = {}
 function RematchDialogWinRecordMixin:Get(utable)
     local results = utable or winrecordResults
     wipe(results)
@@ -1265,7 +1234,6 @@ function RematchDialogWinRecordMixin:Get(utable)
     results.battles = (results.wins or 0) + (results.losses or 0) + (results.draws or 0)
     return results
 end
-
 
 RematchDialogIncludeCheckButtons = {}
 
@@ -1283,7 +1251,6 @@ function RematchDialogIncludeCheckButtons:Update(teamID)
     self.IncludeNotes:SetEnabled(not teamID or (rematch.savedTeams[teamID] and rematch.savedTeams[teamID].notes and true or false))
 end
 
-
 RematchDialogListDataMixin = {}
 
 function RematchDialogListDataMixin:Set(data)
@@ -1291,7 +1258,7 @@ function RematchDialogListDataMixin:Set(data)
     local maxDataWidth = 0
     local height = 0
     for i,info in ipairs(data) do
-        if not self.ListItems[i] then 
+        if not self.ListItems[i] then
             self.ListItems[i] = CreateFrame("Frame",nil,self,"RematchDialogListItemTemplate")
             self.ListItems[i]:SetPoint("TOPLEFT",self.ListItems[i-1],"BOTTOMLEFT")
             self.ListItems[i]:SetPoint("TOPRIGHT",self.ListItems[i-1],"BOTTOMRIGHT")
@@ -1310,7 +1277,6 @@ function RematchDialogListDataMixin:Set(data)
     self:SetHeight(height)
     self:SetWidth(maxLabelWidth+maxDataWidth+8)
 end
-
 
 RematchDialogConflictRadiosMixin = {}
 
@@ -1336,7 +1302,6 @@ end
 function RematchDialogConflictRadiosMixin:IsOverwrite()
     return settings.ImportConflictOverwrite
 end
-
 
 RematchDialogMultiTeamMixin = {}
 
@@ -1392,7 +1357,6 @@ function RematchDialogMultiTeamMixin:GetTeamID()
     return rematch.savedTeams[teamID] and teamID
 end
 
-
 RematchDialogSliderMixin = {}
 
 function RematchDialogSliderMixin:OnLoad()
@@ -1409,7 +1373,7 @@ end
 function RematchDialogSliderMixin:Setup(value,minValue,maxValue,steps,labelFormat,onValueChangedFunc)
     self.Slider:Init(value,minValue,maxValue,steps)
     self.labelFormat = labelFormat or "%s"
-    self.value = value 
+    self.value = value
     if type(onValueChangedFunc)=="function" then
         self.onValueChangedFunc = onValueChangedFunc
     end
@@ -1424,7 +1388,6 @@ end
 function RematchDialogSliderMixin:Reset()
     self.onValueChanged = nil
 end
-
 
 RematchDialogBarChartMixin = {}
 
@@ -1453,7 +1416,6 @@ function RematchDialogBarChartMixin:Set(info)
     end
 end
 
-
 RematchDialogBattleSummaryMixin= {}
 
 function RematchDialogBattleSummaryMixin:Fill(stats)
@@ -1468,7 +1430,6 @@ function RematchDialogBattleSummaryMixin:Fill(stats)
         self.DrawPercent:SetText(battles>0 and floor(stats.draws*100/battles+0.5).."%" or "--")
     end
 end
-
 
 RematchDialogBarChartIconMixin = {}
 
@@ -1485,7 +1446,6 @@ function RematchDialogBarChartIconMixin:OnLeave()
     rematch.textureHighlight:Hide()
     rematch.tooltip:Hide()
 end
-
 
 RematchDialogTopTeamsMixin = {}
 
@@ -1562,7 +1522,7 @@ RematchDialogTopTeamsListPetButtonMixin = {}
 
 function RematchDialogTopTeamsListPetButtonMixin:OnEnter()
     rematch.textureHighlight:Show(self,self:GetParent().Back)
-    rematch.cardManager:OnEnter(rematch.petCard,self:GetParent(),self.petID) 
+    rematch.cardManager:OnEnter(rematch.petCard,self:GetParent(),self.petID)
 end
 
 function RematchDialogTopTeamsListPetButtonMixin:OnLeave()
@@ -1580,7 +1540,6 @@ function RematchDialogTopTeamsListPetButtonMixin:OnMouseUp()
         rematch.cardManager:OnClick(rematch.petCard,self:GetParent(),self.petID)
     end
 end
-
 
 PetHerderPickerMixin = {}
 

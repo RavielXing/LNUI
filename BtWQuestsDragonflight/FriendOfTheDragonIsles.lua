@@ -39,12 +39,12 @@ Database:AddChain(Chain.TheChieftainsDuty, {
         id = 66444,
     },
     items = {
-        { 
+        {
             type = "quest",
             id = 68863,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -52,7 +52,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 68640,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -60,7 +60,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66409,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -68,7 +68,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66410,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -76,14 +76,14 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66411,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66417,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -91,7 +91,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66418,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -99,7 +99,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66414,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -107,7 +107,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66440,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -115,7 +115,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66431,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -123,7 +123,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66415,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -131,7 +131,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66443,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -182,12 +182,12 @@ Database:AddChain(Chain.AMysterySealed, {
         id = 66128,
     },
     items = {
-        { 
+        {
             type = "quest",
             id = 69093,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -195,7 +195,7 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 66012,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -203,7 +203,7 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 66013,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -211,7 +211,7 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 66673,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -219,21 +219,21 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 66094,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 70784,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 70785,
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -241,21 +241,21 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 70507,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 70503,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66814,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -285,7 +285,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
                 amount = 12,
             },
             type = "achievement",
-            id = 16988, 
+            id = 16988,
         }
     },
     active = {
@@ -298,12 +298,12 @@ Database:AddChain(Chain.TheSilverPurpose, {
         id = 67084,
     },
     items = {
-        { 
+        {
             type = "quest",
             id = 68794,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -311,7 +311,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67074,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -319,7 +319,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 70703,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -327,7 +327,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67075,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -335,7 +335,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67076,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -343,7 +343,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67077,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -351,7 +351,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67078,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -359,7 +359,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67079,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -367,7 +367,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67081,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -415,7 +415,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 69097,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -423,7 +423,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 67722,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -431,7 +431,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 66636,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -439,14 +439,14 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 66173,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66174,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -454,7 +454,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 71152,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -462,7 +462,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 66546,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -470,7 +470,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 66547,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -493,7 +493,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             },
             aside = true,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -550,7 +550,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -558,7 +558,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66178,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -566,14 +566,14 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66179,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66180,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -581,7 +581,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66182,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -589,14 +589,14 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66183,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66181,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -604,7 +604,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66184,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -612,7 +612,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66393,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -620,14 +620,14 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66395,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66396,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -635,7 +635,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66190,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -691,7 +691,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 187561,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -699,7 +699,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66392,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -707,7 +707,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66185,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -715,7 +715,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66186,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -723,7 +723,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66188,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -731,7 +731,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66189,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -739,14 +739,14 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66394,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66397,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -754,7 +754,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66635,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -762,7 +762,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66398,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -770,7 +770,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66399,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -778,7 +778,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66400,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -786,7 +786,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66401,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -828,7 +828,7 @@ Database:AddChain(Chain.EmbedChain01, {
             id = 384405,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {

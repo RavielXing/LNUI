@@ -127,15 +127,15 @@ module.db.schoolsColors = {
 	[SCHOOL_MASK_PHYSICAL or Enum.Damageclass.MaskPhysical]	= {r=1,g=.64,b=.19},
 	[SCHOOL_MASK_HOLY or Enum.Damageclass.MaskHoly] 	= {r=1,g=1,b=.56},
 	[SCHOOL_MASK_FIRE or Enum.Damageclass.MaskFire] 	= {r=.92,g=.27,b=.38},
-	[SCHOOL_MASK_NATURE or Enum.Damageclass.MaskNature] 	= {r=.6,g=1,b=.4},	
+	[SCHOOL_MASK_NATURE or Enum.Damageclass.MaskNature] 	= {r=.6,g=1,b=.4},
 	[SCHOOL_MASK_FROST or Enum.Damageclass.MaskFrost] 	= {r=.29,g=.50,b=1},
 	[SCHOOL_MASK_SHADOW or Enum.Damageclass.MaskShadow] 	= {r=.72,g=.66,b=.94},
 	[SCHOOL_MASK_ARCANE or Enum.Damageclass.MaskArcane] 	= {r=.56,g=.95,b=1},
 
-	[0x1C] = {r=1,g=.3,b=1},	
-	[0x7C] = {r=.6,g=0,b=0},	
-	[0x7E] = {r=1,g=0,b=0},		
-	[0x7F] = {r=.25,g=.25,b=.25},	
+	[0x1C] = {r=1,g=.3,b=1},
+	[0x7C] = {r=.6,g=0,b=0},
+	[0x7E] = {r=1,g=0,b=0},
+	[0x7F] = {r=.25,g=.25,b=.25},
 }
 module.db.schoolsColorsGradient = {
 	[0x3] = {SCHOOL_MASK_HOLY or Enum.Damageclass.MaskHoly,SCHOOL_MASK_PHYSICAL or Enum.Damageclass.MaskPhysical},
@@ -170,10 +170,10 @@ module.db.schoolsNames = {
 	[SCHOOL_MASK_SHADOW or Enum.Damageclass.MaskShadow] 	= L.BossWatcherSchoolShadow,
 	[SCHOOL_MASK_ARCANE or Enum.Damageclass.MaskArcane] 	= L.BossWatcherSchoolArcane,
 
-	[0x1C] = L.BossWatcherSchoolElemental,	
-	[0x7C] = L.BossWatcherSchoolChromatic,	
-	[0x7E] = L.BossWatcherSchoolMagic,		
-	[0x7F] = L.BossWatcherSchoolChaos,		
+	[0x1C] = L.BossWatcherSchoolElemental,
+	[0x7C] = L.BossWatcherSchoolChromatic,
+	[0x7E] = L.BossWatcherSchoolMagic,
+	[0x7F] = L.BossWatcherSchoolChaos,
 }
 
 local ReductionAurasFunctions = {
@@ -183,43 +183,43 @@ local ReductionAurasFunctions = {
 	dampenHarmCheck = 4,
 }
 module.db.reductionAuras = {
-	[498] = 0.8,		
-	[86659] = 0.5,		
-	[31850] = 0.8,		
+	[498] = 0.8,
+	[86659] = 0.5,
+	[31850] = 0.8,
 
-	[45242] = 0.85,		
-	[33206] = 0.6,		
-	[81782] = 0.75,		
-	[47585] = 0.4,		
-	[194384] = 1,	
+	[45242] = 0.85,
+	[33206] = 0.6,
+	[81782] = 0.75,
+	[47585] = 0.4,
+	[194384] = 1,
 
-	[22812] = {0.8,nil,function(_,auraVar) return (100+auraVar)/100 end},		
-	[102342] = {0.8,nil,function(auraVar) return (100+auraVar)/100 end},		
+	[22812] = {0.8,nil,function(_,auraVar) return (100+auraVar)/100 end},
+	[102342] = {0.8,nil,function(auraVar) return (100+auraVar)/100 end},
 
-	[212800] = {0.65,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		
+	[212800] = {0.65,nil,function(_,_,auraVar) return (100+auraVar)/100 end},
 
-	[260881] = 0.95,		
-	[108271] = 0.6,		
+	[260881] = 0.95,
+	[108271] = 0.6,
 
-	[104773] = {0.6,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		
+	[104773] = {0.6,nil,function(_,_,auraVar) return (100+auraVar)/100 end},
 
-	[48792] = {0.7,nil,function(_,_,auraVar) return (100+auraVar)/100 end},		
+	[48792] = {0.7,nil,function(_,_,auraVar) return (100+auraVar)/100 end},
 
-	[122278] = 0.75,		
-	[120954] = {0.8,nil,function(_,auraVar) return (100+auraVar)/100 end},		
+	[122278] = 0.75,
+	[120954] = {0.8,nil,function(_,auraVar) return (100+auraVar)/100 end},
 
-	[871] = 0.6,		
-	[184364] = 0.7,		
+	[871] = 0.6,
+	[184364] = 0.7,
 
-	[113862] = 0.4,		
+	[113862] = 0.4,
 
-	[303350] = 0.9,	
-	[296003] = {1,nil,function(_,auraVar) return (100+auraVar)/100 end},	
+	[303350] = 0.9,
+	[296003] = {1,nil,function(_,auraVar) return (100+auraVar)/100 end},
 }
 module.db.reductionBySpec = {
-	[63] = {30482,	0.94,	ReductionAurasFunctions.physical,	0x4},	
-	[104] = {16931,	0.94},			
-	[581] = {203513,0.9},			
+	[63] = {30482,	0.94,	ReductionAurasFunctions.physical,	0x4},
+	[104] = {16931,	0.94},
+	[581] = {203513,0.9},
 }
 module.db.reductionCurrent = {}
 module.db.reductionPowerWordBarrierCaster = nil
@@ -227,30 +227,30 @@ module.db.reductionPowerWordBarrierCaster = nil
 module.db.reductionIsNotAoe = {}
 
 module.db.def_trackingDamageSpells = {
-	[209471]=1873,	
-	[198099]=1841,	
-	[199237]=1841,	
-	[211073]=1877,	
-	[210619]=1877,	
-	[206369]=1864,	
+	[209471]=1873,
+	[198099]=1841,
+	[199237]=1841,
+	[211073]=1877,
+	[210619]=1877,
+	[206369]=1864,
 
-	[228162]=1958,	
+	[228162]=1958,
 
-	[210074]=1849,	
-	[204733]=1849,	
-	[207328]=1867,	
-	[206376]=1842,	
-	[206938]=1863,	
-	[210546]=1872,	
-	[206370]=1866,	
+	[210074]=1849,
+	[204733]=1849,
+	[207328]=1867,
+	[206376]=1842,
+	[206938]=1863,
+	[210546]=1872,
+	[206370]=1866,
 
-	[317066]=2344,	
+	[317066]=2344,
 
-	[326707]=2407,	
-	[339728]=2417,	
-	[330712]=2398,	
-	[334948]=2412,	
-	[331708]=2412,	
+	[326707]=2407,
+	[339728]=2417,
+	[330712]=2398,
+	[334948]=2412,
+	[331708]=2412,
 
 }
 
@@ -323,7 +323,7 @@ do
 			end
 			BWInterfaceFrame:Show()
 		end
-		CloseDropDownMenus() 
+		CloseDropDownMenus()
 		ELib.ScrollDropDown.Close()
 	end
 	function module:miniMapMenu()
@@ -363,7 +363,7 @@ end
 function module.options:Load()
 	self:CreateTilte()
 
-	self.checkEnabled = ELib:Check(self,L.Enable,VMRT.BossWatcher.enabled):Point(15,-35):AddColorState():OnClick(function(self) 
+	self.checkEnabled = ELib:Check(self,L.Enable,VMRT.BossWatcher.enabled):Point(15,-35):AddColorState():OnClick(function(self)
 		if self:GetChecked() then
 			module:Enable()
 		else
@@ -371,7 +371,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.sliderNum = ELib:Slider(self,L.BossWatcherOptionsFightsSave):Size(300):Point(20,-125):Range(1,25):SetTo(VMRT.BossWatcher.fightsNum or 1):OnChange(function(self,event) 
+	self.sliderNum = ELib:Slider(self,L.BossWatcherOptionsFightsSave):Size(300):Point(20,-125):Range(1,25):SetTo(VMRT.BossWatcher.fightsNum or 1):OnChange(function(self,event)
 		event = ExRT.F.Round(event)
 		VMRT.BossWatcher.fightsNum = event
 		self.tooltipText = event
@@ -380,7 +380,7 @@ function module.options:Load()
 	self.warningText = ELib:Text(self,L.BossWatcherOptionsFightsWarning,12):Size(570,25):Point(15,-150):Top():Color():Shadow()
 
 	if ExRT.isDev then
-		self.saveVariables = ELib:Check(self,L.BossWatcherSaveVariables):Point(260,-35):Tooltip(L.BossWatcherSaveVariablesWarring):OnClick(function(self) 
+		self.saveVariables = ELib:Check(self,L.BossWatcherSaveVariables):Point(260,-35):Tooltip(L.BossWatcherSaveVariablesWarring):OnClick(function(self)
 			VMRT.BossWatcher.saveVariables = true
 			VMRT.BossWatcher.SAVED_DATA = module.db.data
 			print('Saved')
@@ -473,11 +473,11 @@ SLTReductionFrame:SetScript("OnEvent",function(_,_,unit)
 		local auraData = C_UnitAuras.GetAuraDataByIndex(unit, i, "HELPFUL")
 		if not auraData then
 			break
-		elseif auraData.spellId == SLTReductionAuraSpellID then 
+		elseif auraData.spellId == SLTReductionAuraSpellID then
 			findEm = true
 			break
 		end
-	end    
+	end
 
 	local guid = UnitGUID(unit)
 	if not guid then
@@ -596,8 +596,6 @@ local function addReductionOnPull(unit,destGUID)
 			}
 		end
 	end
-
-
 
 	for i=1,60 do
 		local auraData = C_UnitAuras.GetAuraDataByIndex(unit,i)
@@ -735,7 +733,6 @@ function BossPhasesBossmod()
 		BossPhasesBossmod = nil
 	end
 end
-
 
 function _BW_Start(encounterID,encounterName)
 	module.db.lastFightID = module.db.lastFightID + 1
@@ -947,8 +944,8 @@ function _BW_End(encounterID)
 		local data = module.db.data[i]
 		if data and data.encounterStart and data.encounterEnd and data.encounterID and (data.encounterEnd - data.encounterStart) < 20 and not (not ExRT.isClassic and PlayerGetTimerunningSeasonID and PlayerGetTimerunningSeasonID()) then
 			local c = 0
-			for k,v in pairs(data.raidguids) do 
-				c = c + 1 
+			for k,v in pairs(data.raidguids) do
+				c = c + 1
 				if c > 1 then
 					break
 				end
@@ -1033,7 +1030,6 @@ do
 	end
 end
 
-
 local function GetCurrentZoneID()
 	local zoneID = 0
 	local zoneName, zoneType, difficulty, _, _, _, _, mapID = GetInstanceInfo()
@@ -1043,11 +1039,11 @@ local function GetCurrentZoneID()
 		zoneID = 1
 	elseif zoneType == 'arena' or zoneType == 'pvp' then
 		zoneID = 2
-	elseif zoneType == 'scenario' and (difficulty == 38 or difficulty == 39 or difficulty == 40 or difficulty == 45) then	
+	elseif zoneType == 'scenario' and (difficulty == 38 or difficulty == 39 or difficulty == 40 or difficulty == 45) then
 		zoneID = 4
-	elseif mapID == 2274 or mapID == 2212 or mapID == 2213 or mapID == 2275 then	
+	elseif mapID == 2274 or mapID == 2212 or mapID == 2213 or mapID == 2275 then
 		zoneID = 4
-	elseif difficulty == 167 then	
+	elseif difficulty == 167 then
 		zoneID = 4
 	end
 	return zoneID, zoneName
@@ -1266,15 +1262,15 @@ local EnvironmentalTypeToSpellID = {
 }
 
 local DeathLogBlackList = {
-	[154420] = true, 
-	[157452] = true, 
+	[154420] = true,
+	[157452] = true,
 }
 
 local CLEUParser, CLEU
 
 function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11,val12,val13,val14)
 
-	local destTable = fightData_damage[destGUID]	
+	local destTable = fightData_damage[destGUID]
 	if not destTable then
 		fightData_damage_seen[destGUID] = timestamp
 		destTable = {
@@ -1306,7 +1302,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-	local destReaction = destTable[destFlags]	
+	local destReaction = destTable[destFlags]
 	if not destReaction then
 		destReaction = {
 			[sourceGUID]={
@@ -1335,7 +1331,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-	local sourceTable = destReaction[sourceGUID]	
+	local sourceTable = destReaction[sourceGUID]
 	if not sourceTable then
 		sourceTable = {
 			[event == "SPELL_PERIODIC_DAMAGE" and -val1 or val1]={
@@ -1362,7 +1358,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-	local segmentsTable = sourceTable[event == "SPELL_PERIODIC_DAMAGE" and -val1 or val1]	
+	local segmentsTable = sourceTable[event == "SPELL_PERIODIC_DAMAGE" and -val1 or val1]
 	if not segmentsTable then
 		segmentsTable = {
 			[active_segment] = {
@@ -1387,7 +1383,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-	local spellTable = segmentsTable[active_segment]	
+	local spellTable = segmentsTable[active_segment]
 	if not spellTable then
 		spellTable = {
 			amount = 0,
@@ -1428,9 +1424,8 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		spellTable.hitmax = val4
 	end
 
-
 	do
-		local destData = deathLog[destGUID]	
+		local destData = deathLog[destGUID]
 		if not destData then
 			destData = {c=0}
 			deathLog[destGUID] = destData
@@ -1466,7 +1461,6 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-
 	local reductionTable = var_reductionCurrent[destGUID]
 	if reductionTable then
 		local reduction = fightData_reduction[destGUID]
@@ -1493,13 +1487,13 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 			local isCheck = reductionSubtable.f
 			if not isCheck then
 				isCheck = true
-			elseif isCheck == 1 then 
+			elseif isCheck == 1 then
 				isCheck = val6 == 1
-			elseif isCheck == 2 then 
+			elseif isCheck == 2 then
 				isCheck = bit_band(val6 or 0,1) == 0
-			elseif isCheck == 3 then 
+			elseif isCheck == 3 then
 				isCheck = module.db.reductionIsNotAoe[val1]
-			elseif isCheck == 4 then 
+			elseif isCheck == 4 then
 				local unitHealthMax = UnitHealthMax(destName or "?")
 				unitHealthMax = unitHealthMax == 0 and 1400000 or unitHealthMax
 				isCheck = (amount2 / unitHealthMax) >= 0.15
@@ -1527,13 +1521,11 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		end
 	end
 
-
-
 	local switchTable = fightData_switch[destGUID]
 	if not switchTable then
 		switchTable = {
-			[1]={},	
-			[2]={},	
+			[1]={},
+			[2]={},
 			seen=timestamp,
 		}
 		fightData_switch[destGUID] = switchTable
@@ -1543,14 +1535,11 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		switchTableCLEU[sourceGUID] = {timestamp,val1,1}
 	end
 
-
-
 	if var_trackingDamageSpells[val1] then
 		fightData.tracking[#fightData.tracking + 1] = {timestamp,sourceGUID,sourceFlags2,destGUID,destFlags2,val1,val4,val5,val6,val8,val9,val10,val14,s = active_segment}
 	end
 
-
-	if val1 == 196917 then	
+	if val1 == 196917 then
 		local lotmData = spellFix_LotM[sourceGUID]
 		if lotmData then
 			local damageTaken = val4 + val5 + (val9 or 0)
@@ -1576,9 +1565,9 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 	end
 end
 function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7)
-	if val6 < 0 then return end	
+	if val6 < 0 then return end
 
-	local sourceTable = fightData_heal[sourceGUID]	
+	local sourceTable = fightData_heal[sourceGUID]
 	if not sourceTable then
 		sourceTable = {
 			[destGUID] = {
@@ -1606,7 +1595,7 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		end
 	end
 
-	local destTable = sourceTable[destGUID]		
+	local destTable = sourceTable[destGUID]
 	if not destTable then
 		destTable = {
 			[destFlags] = {
@@ -1632,7 +1621,7 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		end
 	end
 
-	local destReactTable = destTable[destFlags]	
+	local destReactTable = destTable[destFlags]
 	if not destReactTable then
 		destReactTable = {
 			[event == "SPELL_PERIODIC_HEAL" and -val1 or val1] = {
@@ -1656,7 +1645,7 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		end
 	end
 
-	local segmentsTable = destReactTable[event == "SPELL_PERIODIC_HEAL" and -val1 or val1]		
+	local segmentsTable = destReactTable[event == "SPELL_PERIODIC_HEAL" and -val1 or val1]
 	if not segmentsTable then
 		segmentsTable = {
 			[active_segment] = {
@@ -1712,8 +1701,6 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		spellTable.hitmax = val4
 	end
 
-
-
 	local destData = deathLog[destGUID]
 	if not destData then
 		destData = {c=0}
@@ -1749,8 +1736,7 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		activeTable.hm = UnitHealthMax( raidunit )
 	end
 
-
-	if val1 == 183998 then	
+	if val1 == 183998 then
 		local lotmData = spellFix_LotM[sourceGUID]
 		if not lotmData then
 			lotmData = {}
@@ -1761,15 +1747,15 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		lotmData[3] = spellTable
 		lotmData[4] = val7
 		lotmData[5] = timestamp
-	elseif val1 == 186263 then	
+	elseif val1 == 186263 then
 		spellFix_SM[destGUID] = spellTable
-	elseif val1 == 213313 then	
+	elseif val1 == 213313 then
 		AddNotRealDeath(destGUID,timestamp,val1)
 	end
 
 end
 function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,spellName,school,auraType)
-	if spellID == 465 then	
+	if spellID == 465 then
 		return
 	end
 
@@ -1822,7 +1808,6 @@ function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,so
 		if reduction == 1 then
 			return
 		end
-
 
 		for i=1,destCount do
 			if destData[i].s == spellID then
@@ -1888,30 +1873,27 @@ function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,so
 			f = func,
 		}
 
-
 		if school then
 			spellsSchool[spellID] = school
 		end
 	end
 
-
-	if spellID == 45181 or spellID == 211319 or spellID == 87024 or spellID == 344907 or spellID == 116888 or spellID == 209261 then	
+	if spellID == 45181 or spellID == 211319 or spellID == 87024 or spellID == 344907 or spellID == 116888 or spellID == 209261 then
 		AddNotRealDeath(destGUID,timestamp,spellID)
 	end
 end
 function module.main.SPELL_AURA_REMOVED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,_,school,auraType,amount)
-	if spellID == 465 then	
+	if spellID == 465 then
 		return
 	end
 
 	fightData_auras[ #fightData_auras + 1 ] = {timestamp,sourceGUID,destGUID,bit_band(sourceFlags or 0,240) == 16,bit_band(destFlags or 0,240) == 16,spellID,auraType,2,1,s = active_segment}
 
-	if amount and amount > 0 and 
-		spellID ~= 284663 
+	if amount and amount > 0 and
+		spellID ~= 284663
 	then
 		CLEU["SPELL_HEAL"](timestamp,"SPELL_HEAL",hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,nil,school,amount,amount,0)
 	end
-
 
 	local reduction = var_reductionAuras[spellID]
 	if reduction then
@@ -1946,8 +1928,7 @@ function module.main.SPELL_AURA_REMOVED(timestamp,event,hideCaster,sourceGUID,so
 
 	end
 
-
-	if spellID == 187464 then	
+	if spellID == 187464 then
 		spellFix_SM[destGUID] = nil
 	end
 end
@@ -1963,12 +1944,11 @@ function module.main.SPELL_CAST_SUCCESS(timestamp,event,hideCaster,sourceGUID,so
 		spellsSchool[spellID] = spellSchool
 	end
 
-
 	local targetTable = fightData_switch[destGUID]
 	if not targetTable then
 		targetTable = {
-			[1]={},	
-			[2]={},	
+			[1]={},
+			[2]={},
 			seen=timestamp,
 		}
 		fightData_switch[destGUID] = targetTable
@@ -1978,16 +1958,15 @@ function module.main.SPELL_CAST_SUCCESS(timestamp,event,hideCaster,sourceGUID,so
 		targetCastTable[sourceGUID] = {timestamp,spellID,2}
 	end
 
-
-	if spellID == 62618 then	
+	if spellID == 62618 then
 		module.db.reductionPowerWordBarrierCaster = sourceGUID
-	elseif spellID == 98008 then	
+	elseif spellID == 98008 then
 		if SLTReductionUnregTimer then
 			SLTReductionUnregTimer:Cancel()
 		end
 		SLTReductionUnregTimer = C_Timer.NewTimer(8,SLTReductionUnreg)
 		SLTReductionReg(sourceGUID)
-	elseif spellID == 209471 then	
+	elseif spellID == 209471 then
 		return CLEU["UNIT_DIED"](timestamp,"UNIT_DIED",true,"",nil,0,0,sourceGUID,sourceName,sourceFlags,sourceFlags2)
 	end
 end
@@ -2028,7 +2007,6 @@ function module.main.SPELL_CAST_START(timestamp,event,hideCaster,sourceGUID,sour
 		spellsSchool[spellID] = spellSchool
 	end
 
-
 	if sourceName and GetUnitInfoByUnitFlag(sourceFlags,1) == 1024 then
 		local unitID = UnitInRaid(sourceName)
 		if unitID then
@@ -2038,8 +2016,8 @@ function module.main.SPELL_CAST_START(timestamp,event,hideCaster,sourceGUID,sour
 				local targetTable = fightData_switch[targetGUID]
 				if not targetTable then
 					targetTable = {
-						[1]={},	
-						[2]={},	
+						[1]={},
+						[2]={},
 						seen=timestamp,
 					}
 					fightData_switch[targetGUID] = targetTable
@@ -2061,10 +2039,9 @@ function module.main.SPELL_ABSORBED(timestamp,event,hideCaster,sourceGUID,source
 	else
 		attackerSpellId,attackerSpellName,attackerSchool,sourceGUID,sourceName,sourceFlags,sourceFlags2,spellID,spellName,school,amount = val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11
 	end
-	if spellID == 20711 or spellID == 115069 or spellID == 157533 then	
+	if spellID == 20711 or spellID == 115069 or spellID == 157533 then
 		return
 	end
-
 
 	local sourceTable = fightData_heal[sourceGUID]
 	if not sourceTable then
@@ -2109,8 +2086,6 @@ function module.main.SPELL_ABSORBED(timestamp,event,hideCaster,sourceGUID,source
 	if spellTable.hitmax < amount then
 		spellTable.hitmax = amount
 	end
-
-
 
 	local destData = deathLog[destGUID]
 	if not destData then
@@ -2175,7 +2150,6 @@ end
 function module.main.UNIT_DIED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2)
 	fightData.dies[#fightData.dies+1] = {destGUID,destFlags,timestamp,destFlags2,s = active_segment}
 
-
 	local destData = deathLog[destGUID]
 	if not destData then
 		destData = {c=0}
@@ -2206,7 +2180,7 @@ function module.main.SPELL_DISPEL(timestamp,event,hideCaster,sourceGUID,sourceNa
 end
 function module.main.SPELL_AURA_BROKEN_SPELL(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,_,_,extraSpellId,_,_,auraType)
 	if not auraType then
-		auraType = extraSpellId		
+		auraType = extraSpellId
 		extraSpellId = 6603
 	end
 	fightData.aurabroken[#fightData.aurabroken+1]={sourceGUID,destGUID,spellID,extraSpellId,timestamp,auraType,sourceFlags2,destFlags2,s = active_segment}
@@ -2235,7 +2209,7 @@ function module.main.SPELL_LEECH(timestamp,event,hideCaster,sourceGUID,sourceNam
 	return CLEU["SPELL_ENERGIZE"](timestamp,"SPELL_ENERGIZE",hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,nil,nil,-amount,powerType)
 end
 function module.main.SPELL_INSTAKILL(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,spellID,_,school)
-	local destData = deathLog[destGUID]	
+	local destData = deathLog[destGUID]
 	if not destData then
 		destData = {c=0}
 		deathLog[destGUID] = destData
@@ -2264,7 +2238,6 @@ function module.main.SPELL_INSTAKILL(timestamp,event,hideCaster,sourceGUID,sourc
 	destLine.sm = sourceFlags2
 	destLine.dm = destFlags2
 end
-
 
 CLEU = {
 	SPELL_DAMAGE = module.main.SPELL_DAMAGE,
@@ -2330,19 +2303,19 @@ if ExRT.isClassic and not ExRT.isCata then
 		if event ~= "SWING_DAMAGE" and event ~= "SWING_MISSED" then
 			val1 = val2
 			if event == "SPELL_PERIODIC_DAMAGE" then event = "SPELL_DAMAGE"
-			elseif event == "SPELL_PERIODIC_HEAL" then event = "SPELL_HEAL" 
+			elseif event == "SPELL_PERIODIC_HEAL" then event = "SPELL_HEAL"
 			elseif event == "SPELL_PERIODIC_MISSED" then event = "SPELL_MISSED" end
 		end
 
 		if not guidData[sourceGUID] then guidData[sourceGUID] = sourceName or "nil" end
 		if not guidData[destGUID] then guidData[destGUID] = destName or "nil" end
-	
+
 		reactionData[sourceGUID] = sourceFlags
 		reactionData[destGUID] = destFlags
 
 		sourceFlags2 = bit_band(sourceFlags2, COMBATLOG_OBJECT_RAIDTARGET_MASK)
 		destFlags2 = bit_band(destFlags2, COMBATLOG_OBJECT_RAIDTARGET_MASK)
-	
+
 		local func = CLEU[event]
 		if func then
 			return func(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11,val12,val13)
@@ -2380,8 +2353,8 @@ function module.main:UNIT_TARGET(unitID)
 			local targetTable = fightData_switch[targetGUID]
 			if not targetTable then
 				targetTable = {
-					[1]={},	
-					[2]={},	
+					[1]={},
+					[2]={},
 					seen=module.db.timeFix and (GetTime() - module.db.timeFix[1] + module.db.timeFix[2]) or GetTime(),
 				}
 				fightData_switch[targetGUID] = targetTable
@@ -2605,7 +2578,6 @@ function BWInterfaceFrameLoad()
 	end)
 	BWInterfaceFrame.report:Hide()
 
-
 	local function GetGUID(GUID)
 		if GUID and CurrentFight.guids[GUID] and CurrentFight.guids[GUID] ~= "nil" then
 			return CurrentFight.guids[GUID]
@@ -2633,7 +2605,7 @@ function BWInterfaceFrameLoad()
 		elseif not fixTable and not module.db.timeFix then
 			return 0
 		end
-		local res = time - (fixTable[2] - fixTable[1] + CurrentFight.encounterStart) 
+		local res = time - (fixTable[2] - fixTable[1] + CurrentFight.encounterStart)
 		return max(res,0)
 	end
 
@@ -2656,8 +2628,7 @@ function BWInterfaceFrameLoad()
 					if id and unitType == "Creature" or unitType == "Vehicle" then
 						local spawnEpochOffset = bit.band(tonumber(string.sub(spawnID, 5), 16), 0x7fffff)
 						local spawnIndex = bit.rshift(bit.band(tonumber(string.sub(spawnID, 1, 5), 16), 0xffff8), 3)
-						
-						
+
 						mobSpawnID2 = spawnEpochOffset
 						mobSpawnID3 = spawnIndex
 					end
@@ -2774,8 +2745,6 @@ function BWInterfaceFrameLoad()
 
 	local SpellsPage_GetCastsNumber,AurasPage_IsAuraOn,Graph_AutoUpdateStep = nil
 
-
-
 	local _GetSpellLink = C_Spell and C_Spell.GetSpellLink or GetSpellLink
 	local function GetSpellLink(spellID)
 		local link = _GetSpellLink(spellID or 0)
@@ -2800,7 +2769,7 @@ function BWInterfaceFrameLoad()
 		end
 		if not disableReload then
 			BWInterfaceFrame:Hide()
-			BWInterfaceFrame:Show()	 
+			BWInterfaceFrame:Show()
 		end
 	end
 	local function UpdateSegments_SelectPhase(phase)
@@ -2843,9 +2812,6 @@ function BWInterfaceFrameLoad()
 			UpdateSegments(s,e,isAdd,disableReload)
 		end
 	end
-
-
-
 
 	BWInterfaceFrame:SetScript("OnShow",function (self)
 		local fightData = module.db.data[module.db.nowNum]
@@ -2892,10 +2858,10 @@ function BWInterfaceFrameLoad()
 	BWInterfaceFrame.bossButton:SetScript("OnClick",function (self)
 		local fightsList = {
 			{
-				text = L.BossWatcherSelectFight, 
-				isTitle = true, 
-				notCheckable = true, 
-				notClickable = true 
+				text = L.BossWatcherSelectFight,
+				isTitle = true,
+				notCheckable = true,
+				notClickable = true
 			},
 		}
 		for i=1,#module.db.data do
@@ -2908,7 +2874,7 @@ function BWInterfaceFrameLoad()
 			fightsList[#fightsList + 1] = {
 				text = i..". "..colorCode..(fightData.encounterName or L.BossWatcherLastFight)..date(": %H:%M - ", fightData.encounterStartGlobal )..date("%H:%M", fightData.encounterStartGlobal + _time )..format(" (%dm%02ds)",floor(_time/60),_time%60 )..(fightData.isEnded and "" or " *"),
 				notCheckable = true,
-				func = function() 
+				func = function()
 					module.db.nowNum = i
 					self:SetText( (fightData.encounterName or L.BossWatcherLastFight)..date(": %H:%M - ", fightData.encounterStartGlobal )..date("%H:%M", fightData.encounterStartGlobal + _time )..format(" (%dm%02ds)",floor(_time/60),_time%60 )..(fightData.isEnded and "" or " *").." |TInterface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128:16:16:0:0:256:128:64:80:64:80|t" )
 					self:SetWidth(self:GetTextWidth()+30)
@@ -2966,7 +2932,7 @@ function BWInterfaceFrameLoad()
 			{
 				text = L.BossWatcherAllPhases,
 				notCheckable = true,
-				func = function() 
+				func = function()
 					self:SetText( L.BossWatcherAllPhases.." |TInterface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128:16:16:0:0:256:128:64:80:64:80|t" )
 					self:SetWidth(self:GetTextWidth()+30)
 					UpdateSegments()
@@ -2990,7 +2956,7 @@ function BWInterfaceFrameLoad()
 			fightsList[#fightsList + 1] = {
 				text = name,
 				notCheckable = true,
-				func = function() 
+				func = function()
 					self:SetText( name.." |TInterface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128:16:16:0:0:256:128:64:80:64:80|t" )
 					self:SetWidth(self:GetTextWidth()+30)
 					UpdateSegments_SelectPhase(i)
@@ -3017,7 +2983,6 @@ function BWInterfaceFrameLoad()
 			EasyMenu(fightsList, BWInterfaceFrame.bossButtonDropDown, "cursor", 10 , -15, "MENU")
 		end
 	end)
-
 
 	BWInterfaceFrame.tab = ELib:Tabs(BWInterfaceFrame,0,
 		L.BossWatcherTabMobs,
@@ -3053,7 +3018,6 @@ function BWInterfaceFrameLoad()
 		module.options:SetPoint("TOPLEFT",5,-10)
 		module.options:Show()
 	end)
-
 
 	BWInterfaceFrame.timeLineFrame = CreateFrame('Frame',nil,BWInterfaceFrame.tab)
 	BWInterfaceFrame.timeLineFrame.width = 858
@@ -3240,7 +3204,7 @@ function BWInterfaceFrameLoad()
 			elseif type(phase)=='string' then
 				phaseText = phase
 			end
-			local secondString 
+			local secondString
 			if currNum > 1 then
 				local prev = TLframe.phaseMarker[-(currNum-1)]
 				if prev.pos + prev:GetStringWidth() > t_pos then
@@ -3382,7 +3346,7 @@ function BWInterfaceFrameLoad()
 										if not bossHpPerSegment[tooltipIndex] then
 											bossHpPerSegment[tooltipIndex] = str
 										else
-											bossHpPerSegment[tooltipIndex] = bossHpPerSegment[tooltipIndex] .. "|n" .. str 
+											bossHpPerSegment[tooltipIndex] = bossHpPerSegment[tooltipIndex] .. "|n" .. str
 										end
 										antiSpam[tooltipIndex]["boss"..i] = true
 									end
@@ -3635,7 +3599,7 @@ function BWInterfaceFrameLoad()
 			end
 		end
 		TLframe.ImprovedSelectSegment:SetScript("OnEnter",function (self)
-			if self.mouseDowned then 
+			if self.mouseDowned then
 				return
 			end
 			self.lastSegment = nil
@@ -3783,8 +3747,6 @@ function BWInterfaceFrameLoad()
 		BWInterfaceFrame.GraphFrame.stepSlider:SetValue(step)
 		graph.IgnoreStepSliderFix = nil
 	end
-
-
 
 	local tab = nil
 	tab = BWInterfaceFrame.tab.tabs[1]
@@ -4406,18 +4368,18 @@ function BWInterfaceFrameLoad()
 								for segment,spellAmount in pairs(spellSegments) do
 									if CurrentFight.segments[segment].e then
 										damage[inDamagePos].total = damage[inDamagePos].total + spellAmount.amount + spellAmount.blocked + spellAmount.absorbed
-										damage[inDamagePos][2] = damage[inDamagePos][2] + spellAmount.amount - spellAmount.overkill	
-										damage[inDamagePos][3] = damage[inDamagePos][3] + spellAmount.count	
-										damage[inDamagePos][4] = damage[inDamagePos][4] + spellAmount.overkill	
-										damage[inDamagePos][5] = damage[inDamagePos][5] + spellAmount.blocked	
-										damage[inDamagePos][6] = damage[inDamagePos][6] + spellAmount.absorbed	
-										damage[inDamagePos][7] = damage[inDamagePos][7] + spellAmount.crit	
-										damage[inDamagePos][8] = damage[inDamagePos][8] + spellAmount.critcount	
+										damage[inDamagePos][2] = damage[inDamagePos][2] + spellAmount.amount - spellAmount.overkill
+										damage[inDamagePos][3] = damage[inDamagePos][3] + spellAmount.count
+										damage[inDamagePos][4] = damage[inDamagePos][4] + spellAmount.overkill
+										damage[inDamagePos][5] = damage[inDamagePos][5] + spellAmount.blocked
+										damage[inDamagePos][6] = damage[inDamagePos][6] + spellAmount.absorbed
+										damage[inDamagePos][7] = damage[inDamagePos][7] + spellAmount.crit
+										damage[inDamagePos][8] = damage[inDamagePos][8] + spellAmount.critcount
 										damage[inDamagePos][9] = max(damage[inDamagePos][9],spellAmount.critmax)
 										damage[inDamagePos][13] = max(damage[inDamagePos][13],spellAmount.hitmax)
-										damage[inDamagePos][14] = damage[inDamagePos][14] + spellAmount.parry	
-										damage[inDamagePos][15] = damage[inDamagePos][15] + spellAmount.dodge	
-										damage[inDamagePos][16] = damage[inDamagePos][16] + spellAmount.miss	
+										damage[inDamagePos][14] = damage[inDamagePos][14] + spellAmount.parry
+										damage[inDamagePos][15] = damage[inDamagePos][15] + spellAmount.dodge
+										damage[inDamagePos][16] = damage[inDamagePos][16] + spellAmount.miss
 										total = total + spellAmount.amount - spellAmount.overkill
 										totalOver = totalOver + spellAmount.overkill + spellAmount.blocked + spellAmount.absorbed
 										totalCount = totalCount + spellAmount.count
@@ -4444,7 +4406,7 @@ function BWInterfaceFrameLoad()
 											source = {sourceGUID,0}
 											damage[inDamagePos].sources[ #damage[inDamagePos].sources+1 ] = source
 										end
-										source[2] = source[2] + spellAmount.amount + (DamageTab_Variables.ShowAll and (spellAmount.blocked + spellAmount.absorbed) or -spellAmount.overkill) 
+										source[2] = source[2] + spellAmount.amount + (DamageTab_Variables.ShowAll and (spellAmount.blocked + spellAmount.absorbed) or -spellAmount.overkill)
 									end
 								end
 							end
@@ -4547,7 +4509,6 @@ function BWInterfaceFrameLoad()
 			BWInterfaceFrame.tab.tabs[1].lines[i]:Hide()
 		end
 		BWInterfaceFrame.tab.tabs[1].scroll:Height((#damage+1) * 20)
-
 
 		DamageTab_Variables.graphCache = {graph,#CurrentFight.segments,damage,false}
 		if BWInterfaceFrame.GraphFrame:IsShown() then
@@ -4678,12 +4639,12 @@ function BWInterfaceFrameLoad()
 			doEnemy = false
 		end
 
-		local reaction = 512 
-		if not doEnemy then 
-			reaction = 256 
+		local reaction = 512
+		if not doEnemy then
+			reaction = 256
 		end
 
-		if not CurrentFight.damage then	
+		if not CurrentFight.damage then
 			return
 		end
 
@@ -4805,7 +4766,7 @@ function BWInterfaceFrameLoad()
 		end
 	end
 
-	tab.chkFriendly = ELib:Radio(tab,L.BossWatcherFriendly,true):Point(15,-50):AddButton():OnClick(function(self) 
+	tab.chkFriendly = ELib:Radio(tab,L.BossWatcherFriendly,true):Point(15,-50):AddButton():OnClick(function(self)
 		DamageTab_Variables.state_friendly = true
 		DamageTab_Variables.state_spellsTarget = false
 		BWInterfaceFrame.tab.tabs[1].chkEnemy:SetChecked(false)
@@ -4814,7 +4775,7 @@ function BWInterfaceFrameLoad()
 
 		DamageTab_UpdatePage(true)
 	end)
-	tab.chkEnemy = ELib:Radio(tab,L.BossWatcherHostile):Point(15,-65):AddButton():OnClick(function(self) 
+	tab.chkEnemy = ELib:Radio(tab,L.BossWatcherHostile):Point(15,-65):AddButton():OnClick(function(self)
 		DamageTab_Variables.state_friendly = false
 		DamageTab_Variables.state_spellsTarget = false
 		BWInterfaceFrame.tab.tabs[1].chkFriendly:SetChecked(false)
@@ -4823,7 +4784,7 @@ function BWInterfaceFrameLoad()
 
 		DamageTab_UpdatePage(true)
 	end)
-	tab.chkSpellsTargets = ELib:Radio(tab,L.BossWatcherDamageDamageSpellToFriendly):Point(15,-80):AddButton():OnClick(function(self) 
+	tab.chkSpellsTargets = ELib:Radio(tab,L.BossWatcherDamageDamageSpellToFriendly):Point(15,-80):AddButton():OnClick(function(self)
 		DamageTab_Variables.state_friendly = true
 		DamageTab_Variables.state_spellsTarget = true
 		BWInterfaceFrame.tab.tabs[1].chkFriendly:SetChecked(false)
@@ -4833,7 +4794,7 @@ function BWInterfaceFrameLoad()
 		DamageTab_UpdatePage(true)
 	end)
 
-	tab.bySource = ELib:Radio(tab,L.BossWatcherBySource,true):Point(200,-50):AddButton():OnClick(function(self) 
+	tab.bySource = ELib:Radio(tab,L.BossWatcherBySource,true):Point(200,-50):AddButton():OnClick(function(self)
 		DamageTab_Variables.state_byTarget = false
 		DamageTab_Variables.state_spells = false
 		BWInterfaceFrame.tab.tabs[1].byTarget:SetChecked(false)
@@ -4842,7 +4803,7 @@ function BWInterfaceFrameLoad()
 
 		DamageTab_UpdatePage(true)
 	end)
-	tab.byTarget = ELib:Radio(tab,L.BossWatcherByTarget):Point(200,-65):AddButton():OnClick(function(self) 
+	tab.byTarget = ELib:Radio(tab,L.BossWatcherByTarget):Point(200,-65):AddButton():OnClick(function(self)
 		DamageTab_Variables.state_byTarget = true
 		DamageTab_Variables.state_spells = false
 		BWInterfaceFrame.tab.tabs[1].bySource:SetChecked(false)
@@ -4851,7 +4812,7 @@ function BWInterfaceFrameLoad()
 
 		DamageTab_UpdatePage(true)
 	end)
-	tab.bySpell = ELib:Radio(tab,L.BossWatcherBySpell):Point(200,-80):AddButton():OnClick(function(self) 
+	tab.bySpell = ELib:Radio(tab,L.BossWatcherBySpell):Point(200,-80):AddButton():OnClick(function(self)
 		DamageTab_Variables.state_byTarget = false
 		DamageTab_Variables.state_spells = true
 		BWInterfaceFrame.tab.tabs[1].bySource:SetChecked(false)
@@ -4861,13 +4822,11 @@ function BWInterfaceFrameLoad()
 		DamageTab_UpdatePage(true)
 	end)
 
-
 	tab.sourceDropDown = ELib:DropDown(tab,250,20):Size(195):Point(430,-50):SetText(L.BossWatcherAll):Tooltip(L.BossWatcherDropdownsHoldShiftSource)
 	tab.sourceText = ELib:Text(tab,L.BossWatcherSource..":",12):Size(100,20):Point("RIGHT",tab.sourceDropDown,"LEFT",-6,0):Right():Color():Shadow()
 
 	tab.targetDropDown = ELib:DropDown(tab,250,20):Size(195):Point(430,-75):SetText(L.BossWatcherAll):Tooltip(L.BossWatcherDropdownsHoldShiftDest)
 	tab.targetText = ELib:Text(tab,L.BossWatcherTarget..":",12):Size(100,20):Point("TOPRIGHT",tab.targetDropDown,"TOPLEFT",-6,0):Right():Color():Shadow()
-
 
 	function tab.sourceDropDown:additionalToggle()
 		for i=2,#self.List do
@@ -5173,7 +5132,6 @@ function BWInterfaceFrameLoad()
 		line:Show()
 	end
 
-
 	tab:SetScript("OnShow",function (self)
 		BWInterfaceFrame.timeLineFrame:ClearAllPoints()
 		BWInterfaceFrame.timeLineFrame:SetPoint("TOP",self,"TOP",0,-10)
@@ -5208,9 +5166,6 @@ function BWInterfaceFrameLoad()
 		BWInterfaceFrame.GraphFrame:Hide()
 	end)
 
-
-
-
 	tab = BWInterfaceFrame.tab.tabs[3]
 	local aurasTab = tab
 
@@ -5225,10 +5180,10 @@ function BWInterfaceFrameLoad()
 		IsFriendly = true,
 
 		buffsFilters = {
-			[1] = {[-1]=L.BossWatcherFilterOnlyBuffs,}, 
-			[2] = {[-1]=L.BossWatcherFilterOnlyDebuffs,}, 
-			[3] = {[-1]=L.BossWatcherFilterBySpellID,}, 
-			[4] = {[-1]=L.BossWatcherFilterBySpellName,}, 
+			[1] = {[-1]=L.BossWatcherFilterOnlyBuffs,},
+			[2] = {[-1]=L.BossWatcherFilterOnlyDebuffs,},
+			[3] = {[-1]=L.BossWatcherFilterBySpellID,},
+			[4] = {[-1]=L.BossWatcherFilterBySpellName,},
 			[5] = {
 				[-1]=L.BossWatcherFilterTaunts,
 				[-2]={62124,17735,97827,56222,51399,49560,6795,355,115546,116189,185245},
@@ -5343,7 +5298,7 @@ function BWInterfaceFrameLoad()
 		end)
 	end
 
-	tab.chkFriendly = ELib:Radio(tab,L.BossWatcherFriendly,true):Point(15,-35):AddButton():OnClick(function(self) 
+	tab.chkFriendly = ELib:Radio(tab,L.BossWatcherFriendly,true):Point(15,-35):AddButton():OnClick(function(self)
 		aurasTab.chkEnemy:SetChecked(false)
 		self:SetChecked(true)
 
@@ -5353,7 +5308,7 @@ function BWInterfaceFrameLoad()
 		UpdateBuffPageDB()
 		UpdateBuffsPage()
 	end)
-	tab.chkEnemy = ELib:Radio(tab,L.BossWatcherHostile):Point(15,-50):AddButton():OnClick(function(self) 
+	tab.chkEnemy = ELib:Radio(tab,L.BossWatcherHostile):Point(15,-50):AddButton():OnClick(function(self)
 		aurasTab.chkFriendly:SetChecked(false)
 		self:SetChecked(true)
 
@@ -5514,7 +5469,6 @@ function BWInterfaceFrameLoad()
 		aurasTab.filterDropDown:SetText((anyFilter and "|cff00ff00" or "")..L.BossWatcherBuffsAndDebuffsFilterFilter)
 	end
 
-
 	local function AurasTab_SelectDropDownSource(self,arg)
 		ELib:DropDownClose()
 		wipe(AurasTab_Variables.FilterSourceGUID)
@@ -5623,7 +5577,7 @@ function BWInterfaceFrameLoad()
 
 	tab.linesRightClickMenu = {
 		{ text = "Spell", isTitle = true, notCheckable = true, notClickable = true },
-		{ text = L.BossWatcherSendToChat, func = function() 
+		{ text = L.BossWatcherSendToChat, func = function()
 			if aurasTab.linesRightClickMenuData then
 				local chat_type = ExRT.F.chatType(true)
 				SendChatMessage(aurasTab.linesRightClickMenuData[1],chat_type)
@@ -5633,7 +5587,7 @@ function BWInterfaceFrameLoad()
 			end
 			CloseDropDownMenus()
 		end, notCheckable = true },
-		{  text = L.BossWatcherOnlySegmentsWithAura, func = function() 
+		{  text = L.BossWatcherOnlySegmentsWithAura, func = function()
 			CloseDropDownMenus()
 			local buffData = aurasTab.linesRightClickLineData
 			if not buffData then
@@ -5677,7 +5631,7 @@ function BWInterfaceFrameLoad()
 			end
 			UpdateSegments(-1,-1,true,false)
 		end, notCheckable = true },
-		{ text = L.BossWatcherAddToGraph, func = function() 
+		{ text = L.BossWatcherAddToGraph, func = function()
 			CloseDropDownMenus()
 			local buffData = aurasTab.linesRightClickLineData
 			if not buffData then
@@ -5722,7 +5676,7 @@ function BWInterfaceFrameLoad()
 			end
 			BWInterfaceFrame.GraphFrame.G.highlight = table2
 		end, notCheckable = true },
-		{ text = L.BossWatcherAurasMoreInfoText, func = function() 
+		{ text = L.BossWatcherAurasMoreInfoText, func = function()
 			if aurasTab.linesRightClickMoreInfoData then
 				aurasTab.linesRightClickMoreInfo:Update()
 				aurasTab.linesRightClickMoreInfo:ShowClick()
@@ -5996,7 +5950,7 @@ function BWInterfaceFrameLoad()
 		ExRT.lib.CreateHoverHighlight(line)
 		line.hl:SetAlpha(.5)
 
-		line:SetScript("OnUpdate", BuffsLinesOnUpdate) 
+		line:SetScript("OnUpdate", BuffsLinesOnUpdate)
 		line:SetScript("OnLeave", BuffsLinesOnLeave)
 		line:RegisterForClicks("RightButtonUp","LeftButtonUp")
 		line:SetScript("OnClick", BuffsLinesOnClick)
@@ -6027,7 +5981,6 @@ function BWInterfaceFrameLoad()
 		end
 	end
 
-
 	function UpdateBuffPageDB(notUpdateTargetsList)
 		local currFight = CurrentFight
 		local buffsFilterStatus = AurasTab_Variables.buffsFilterStatus
@@ -6052,7 +6005,7 @@ function BWInterfaceFrameLoad()
 		local sourceList,destList = {},{}
 
 		local buffTable = {}
-		for i,sourceData in ipairs(CurrentFight.auras) do 
+		for i,sourceData in ipairs(CurrentFight.auras) do
 			local spellID = sourceData[6]
 			local spellName,_,spellTexture = GetSpellInfo(spellID)
 			local filterStatus = true
@@ -6125,7 +6078,7 @@ function BWInterfaceFrameLoad()
 
 		sort(buffTable,function(a,b) return a[2] < b[2] end)
 
-		for i=1,#buffTable do 
+		for i=1,#buffTable do
 			local buffTableI = buffTable[i]
 
 			for j=1,#buffTableI[4] do
@@ -6327,10 +6280,6 @@ function BWInterfaceFrameLoad()
 		UpdateBuffsPage()
 	end)
 
-
-
-
-
 	tab = BWInterfaceFrame.tab.tabs[4]
 	local mobsTab = tab
 
@@ -6470,7 +6419,6 @@ function BWInterfaceFrameLoad()
 			end
 		end
 
-
 		textResult = textResult .. "Mob ID: ".. mobID .. "\n"
 
 		local unitType,_,serverID,instanceID,zoneUID,id,spawnID = strsplit("-", destGUID or "")
@@ -6479,11 +6427,11 @@ function BWInterfaceFrameLoad()
 			local spawnEpochOffset = bit.band(tonumber(string.sub(spawnID, 5), 16), 0x7fffff)
 			local spawnIndex = bit.rshift(bit.band(tonumber(string.sub(spawnID, 1, 5), 16), 0xffff8), 3)
 			local spawnTime = spawnEpoch + spawnEpochOffset
-			
+
 			if spawnTime > GetServerTime() then
 				spawnTime = spawnTime - ((2^23) - 1)
 			end
-			
+
 			textResult = textResult .. "Spawned at: ".. date("%d-%m-%Y %H:%M:%S", spawnTime) .. "\n"
 			textResult = textResult .. "Spawn index: ".. spawnIndex .. "\n"
 		else
@@ -6604,36 +6552,33 @@ function BWInterfaceFrameLoad()
 		BWInterfaceFrame.report:Hide()
 	end)
 
-
-
-
 	tab = BWInterfaceFrame.tab.tabs[5]
 	local tab5 = tab
 
 	local SpellsTab_Variables = {
-		Type = 1,	
-		TypeP2 = 1,	
+		Type = 1,
+		TypeP2 = 1,
 		Filter = {},
 		FilterByTarget = {},
 		TimeLineBlackList = {
-			[147193] = true,	
-			[341263] = true,	
-			[272790] = true,	
-			[27576] = true,		
-			[124506] = true,	
-			[124503] = true,	
-			[336463] = true,	
-			[324748] = true,	
-			[139546] = true,	
-			[328917] = true,	
-			[328913] = true,	
-			[228537] = true,	
-			[324202] = true,	
-			[324226] = true,	
-			[209788] = true,	
-			[204255] = true,	
-			[204062] = true,	
-			[203795] = true,	
+			[147193] = true,
+			[341263] = true,
+			[272790] = true,
+			[27576] = true,
+			[124506] = true,
+			[124503] = true,
+			[336463] = true,
+			[324748] = true,
+			[139546] = true,
+			[328917] = true,
+			[328913] = true,
+			[228537] = true,
+			[324202] = true,
+			[324226] = true,
+			[209788] = true,
+			[204255] = true,
+			[204062] = true,
+			[203795] = true,
 		},
 	}
 	tab.SpellsTab_Variables = SpellsTab_Variables
@@ -6647,7 +6592,6 @@ function BWInterfaceFrameLoad()
 
 	tab.page:SetBackdropBorderColor(0,0,0,0)
 	tab.page:SetBackdropColor(0,0,0,0)
-
 
 	tab.playersList = ELib:ScrollList(tab.page.tabs[1]):Size(190,420):Point(14,-140)
 	tab.playersCastsList = ELib:ScrollList(tab.page.tabs[1]):Size(637,440):Point(214,-95)
@@ -6671,7 +6615,6 @@ function BWInterfaceFrameLoad()
 		GameTooltip:Show()
 	end)
 	tab.summaryTooltip:SetScript("OnLeave",ELib.Tooltip.Hide)
-
 
 	local function SpellsTab_ReloadSpells()
 		local selected = tab5.playersList.selected
@@ -6879,9 +6822,9 @@ function BWInterfaceFrameLoad()
 				elseif isTargetsFilterEnabled then
 					isMustBeAdded = false
 					for filterSource,filterType in pairs(SpellsTab_Variables.FilterByTarget) do
-						if (filterType == 2 and SpellsTab_FindInWord( GetGUID( data[4] ),filterSource )) or 
-							(filterType == 3 and not (GetGUID( data[4] ) == filterSource)) or 
-							(filterType == 4 and not SpellsTab_FindInWord( GetGUID( data[4] ),filterSource )) or 
+						if (filterType == 2 and SpellsTab_FindInWord( GetGUID( data[4] ),filterSource )) or
+							(filterType == 3 and not (GetGUID( data[4] ) == filterSource)) or
+							(filterType == 4 and not SpellsTab_FindInWord( GetGUID( data[4] ),filterSource )) or
 							(filterType == 1 and (GetGUID( data[4] ) == filterSource)) or
 							(filterType == 1 and type(filterSource)=='number' and module.db.raidTargets[ data[5] or 0 ] == filterSource) then
 							isMustBeAdded = true
@@ -7024,8 +6967,8 @@ function BWInterfaceFrameLoad()
 			for sourceGUID,sourceData in pairs(CurrentFight.cast) do
 				if not ExRT.F.table_find(playersListTable,sourceGUID,1) then
 					for i=1,#sourceData do
-						if 
-							CurrentFight.segments[ sourceData[i].s ].e and 
+						if
+							CurrentFight.segments[ sourceData[i].s ].e and
 							(SpellsTab_Variables.Type == 3 or (SpellsTab_isFriendly and ExRT.F.GetUnitInfoByUnitFlag(sourceData[i][7],1) == 1024) or (not SpellsTab_isFriendly and ExRT.F.GetUnitInfoByUnitFlag(sourceData[i][7],2) == 512))
 						then
 							playersListTable[#playersListTable + 1] = {sourceGUID,GetGUID( sourceGUID ),"|c"..ExRT.F.classColorByGUID(sourceGUID),sourceGUID:find("^Player%-")}
@@ -7039,7 +6982,7 @@ function BWInterfaceFrameLoad()
 				local sourceGUID = data[1]
 				if CurrentFight.segments[ data.s ].e and not ExRT.F.table_find(playersListTable,sourceGUID,1) then
 					playersListTable[#playersListTable + 1] = {sourceGUID,GetGUID( sourceGUID ),"|c"..ExRT.F.classColorByGUID(sourceGUID)}
-				end 
+				end
 			end
 		end
 		if SpellsTab_Variables.Type == 3 then
@@ -7062,7 +7005,7 @@ function BWInterfaceFrameLoad()
 		tab5.playersList:SetListValue(1)
 	end
 
-	tab.chkFriendly = ELib:Radio(tab.page.tabs[1],L.BossWatcherFriendly,true):Point(15,-75):AddButton():OnClick(function(self) 
+	tab.chkFriendly = ELib:Radio(tab.page.tabs[1],L.BossWatcherFriendly,true):Point(15,-75):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		tab5.chkEnemy:SetChecked(false)
 		tab5.chkSpellsCount:SetChecked(false)
@@ -7070,7 +7013,7 @@ function BWInterfaceFrameLoad()
 		SpellsTab_Variables.Type = 1
 		UpdateSpellsPage()
 	end)
-	tab.chkEnemy = ELib:Radio(tab.page.tabs[1],L.BossWatcherHostile):Point(15,-90):AddButton():OnClick(function(self) 
+	tab.chkEnemy = ELib:Radio(tab.page.tabs[1],L.BossWatcherHostile):Point(15,-90):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		tab5.chkFriendly:SetChecked(false)
 		tab5.chkSpellsCount:SetChecked(false)
@@ -7078,7 +7021,7 @@ function BWInterfaceFrameLoad()
 		SpellsTab_Variables.Type = 2
 		UpdateSpellsPage()
 	end)
-	tab.chkSpellsCount = ELib:Radio(tab.page.tabs[1],L.BossWatcherSpellsCount):Point(15,-105):AddButton():OnClick(function(self) 
+	tab.chkSpellsCount = ELib:Radio(tab.page.tabs[1],L.BossWatcherSpellsCount):Point(15,-105):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		tab5.chkFriendly:SetChecked(false)
 		tab5.chkEnemy:SetChecked(false)
@@ -7086,7 +7029,7 @@ function BWInterfaceFrameLoad()
 		SpellsTab_Variables.Type = 3
 		UpdateSpellsPage()
 	end)
-	tab.chkSpellsSummons = ELib:Radio(tab.page.tabs[1],SUMMONS):Point(15,-120):AddButton():OnClick(function(self) 
+	tab.chkSpellsSummons = ELib:Radio(tab.page.tabs[1],SUMMONS):Point(15,-120):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		tab5.chkFriendly:SetChecked(false)
 		tab5.chkEnemy:SetChecked(false)
@@ -7095,18 +7038,14 @@ function BWInterfaceFrameLoad()
 		UpdateSpellsPage()
 	end)
 
-
-
-
-
-	tab.chkFriendlyTab2 = ELib:Radio(tab.page.tabs[2],L.BossWatcherFriendly,true):Point(10,-55):AddButton():OnClick(function(self) 
+	tab.chkFriendlyTab2 = ELib:Radio(tab.page.tabs[2],L.BossWatcherFriendly,true):Point(10,-55):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		tab5.chkEnemyTab2:SetChecked(false)
 		SpellsTab_Variables.TypeP2 = 1
 		tab5.timelineFrame:UpdateDB()
 		tab5.timelineFrame:Update()
 	end)
-	tab.chkEnemyTab2 = ELib:Radio(tab.page.tabs[2],L.BossWatcherHostile):Point(10,-70):AddButton():OnClick(function(self) 
+	tab.chkEnemyTab2 = ELib:Radio(tab.page.tabs[2],L.BossWatcherHostile):Point(10,-70):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		tab5.chkFriendlyTab2:SetChecked(false)
 		SpellsTab_Variables.TypeP2 = 2
@@ -7121,8 +7060,8 @@ function BWInterfaceFrameLoad()
 				return
 			end
 			local text = self:GetText()
-			if text == "" then 
-				text = nil 
+			if text == "" then
+				text = nil
 			end
 			SpellsTab_Variables.TLTargetFilter = nil
 			if not text then
@@ -7200,7 +7139,6 @@ function BWInterfaceFrameLoad()
 		line.icons = {}
 
 		line:Hide()
-
 
 		local lineN = CreateFrame("Frame",nil,tab.timelineFrameNames.C)
 		tab.timelineFrameNames.lines[i] = lineN
@@ -7477,7 +7415,7 @@ function BWInterfaceFrameLoad()
 
 		do
 			local index = 0
-			while index < timeTextCount do 
+			while index < timeTextCount do
 				index = index + 1
 				local text = self.ScrollTimes.texts[index]
 				if not text then
@@ -7544,16 +7482,15 @@ function BWInterfaceFrameLoad()
 		end
 	end
 
-
 	function tab.timelineFrame:Update()
 		local scroll = self.ScrollBar:GetValue()
-		self:SetVerticalScroll(scroll % self.LINE_HEIGHT) 
-		self.ScrollNames:SetVerticalScroll(scroll % self.LINE_HEIGHT) 
+		self:SetVerticalScroll(scroll % self.LINE_HEIGHT)
+		self.ScrollNames:SetVerticalScroll(scroll % self.LINE_HEIGHT)
 		local start = floor(scroll / self.LINE_HEIGHT) + 1
 
 		local scrollH = self.ScrollBarHorizontal:GetValue()
-		self:SetHorizontalScroll(scrollH % self.PIX_PER_SEC) 
-		self.ScrollTimes:SetHorizontalScroll(scrollH % self.PIX_PER_SEC) 
+		self:SetHorizontalScroll(scrollH % self.PIX_PER_SEC)
+		self.ScrollTimes:SetHorizontalScroll(scrollH % self.PIX_PER_SEC)
 		local startH = floor(scrollH / self.PIX_PER_SEC)
 
 		local needRepos = (startH ~= self.prevStartH) or (start ~= self.prevStart) or (self.PIX_PER_SEC ~= self.prevPIX_PER_SEC)
@@ -7690,7 +7627,6 @@ function BWInterfaceFrameLoad()
 		self:UpdateButtons()
 	end)
 
-
 	function SpellsPage_GetCastsNumber(guidsSourceTable,guidsDestTable,spellID)
 		local allData = not spellID and {}
 		local count = 0
@@ -7734,9 +7670,6 @@ function BWInterfaceFrameLoad()
 		BWInterfaceFrame.timeLineFrame:Hide()
 	end)
 
-
-
-
 	tab = BWInterfaceFrame.tab.tabs[6]
 	local graphsTab = tab
 
@@ -7752,7 +7685,6 @@ function BWInterfaceFrameLoad()
 		HealthLastName = nil,
 		Cache = {},
 	}
-
 
 	tab.DecorationLine = ELib:DecorationLine(tab,true):Point("TOPLEFT",tab,"TOPLEFT",3,-9):Point("RIGHT",tab,-3,0):Size(0,20)
 
@@ -7826,10 +7758,10 @@ function BWInterfaceFrameLoad()
 	function tab.graph:Zoom(start,ending)
 		local zoomList = {
 			{
-				text = L.BossWatcherGraphZoom, 
-				isTitle = true, 
-				notCheckable = true, 
-				notClickable = true 
+				text = L.BossWatcherGraphZoom,
+				isTitle = true,
+				notCheckable = true,
+				notClickable = true
 			},
 			{
 				text = L.BossWatcherGraphZoomOnlyGraph,
@@ -8033,7 +7965,7 @@ function BWInterfaceFrameLoad()
 				graphData[#graphData + 1] = unitGraphData
 			end
 		end
-		table.sort(graphsTab.graphicsTab.dropDown.List,function(a,b)return a._sort < b._sort end) 
+		table.sort(graphsTab.graphicsTab.dropDown.List,function(a,b)return a._sort < b._sort end)
 
 		graphsTab.graph.data = graphData
 		graphsTab.graph:Reload()
@@ -8105,7 +8037,7 @@ function BWInterfaceFrameLoad()
 			info.text = (unitGUID and "|c"..ExRT.F.classColorByGUID(unitGUID) or "")..units[i]
 			info.arg1 = units[i]
 			info.func = GraphHealthSelect
-			info.justifyH = "CENTER" 
+			info.justifyH = "CENTER"
 			info._sort = GraphTab_SpecialUnits[ units[i] ] or units[i]
 		end
 		table.sort(graphsTab.graphicsTab.dropDown.List,function(a,b)return a._sort < b._sort end)
@@ -8136,7 +8068,6 @@ function BWInterfaceFrameLoad()
 	end
 	tab.graphicsTab.healthDropDown.List[1] = {text = HEALTH,arg1 = 1,func = GraphPowerSelectHealthType}
 	tab.graphicsTab.healthDropDown.List[2] = {text = ACTION_SPELL_MISSED_ABSORB,arg1 = 2,func = GraphPowerSelectHealthType}
-
 
 	tab.sourceList = ELib:ScrollList(tab.graphicsTab.tabs[1]):Size(190,365):Point(14,-45)
 	tab.powerTypeList = ELib:ScrollList(tab.graphicsTab.tabs[1]):Size(190,136):Point("TOPLEFT",tab.sourceList,"BOTTOMLEFT",0,-8)
@@ -8251,13 +8182,13 @@ function BWInterfaceFrameLoad()
 		EnergyClearLines()
 	end
 
-	tab.chkFriendly = ELib:Radio(tab.graphicsTab.tabs[1],L.BossWatcherFriendly,true):Point(15,-10):AddButton():OnClick(function(self) 
+	tab.chkFriendly = ELib:Radio(tab.graphicsTab.tabs[1],L.BossWatcherFriendly,true):Point(15,-10):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		graphsTab.chkEnemy:SetChecked(false)
 		PowerTab_isFriendly = true
 		UpdatePowerPage()
 	end)
-	tab.chkEnemy = ELib:Radio(tab.graphicsTab.tabs[1],L.BossWatcherHostile):Point(15,-25):AddButton():OnClick(function(self) 
+	tab.chkEnemy = ELib:Radio(tab.graphicsTab.tabs[1],L.BossWatcherHostile):Point(15,-25):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		graphsTab.chkFriendly:SetChecked(false)
 		PowerTab_isFriendly = nil
@@ -8279,7 +8210,6 @@ function BWInterfaceFrameLoad()
 			end
 		end)
 	end
-
 
 	tab = BWInterfaceFrame.tab.tabs[7]
 	local interruptTab = tab
@@ -8306,21 +8236,21 @@ function BWInterfaceFrameLoad()
 		UpdateInterruptPage()
 	end
 
-	tab.bySource = ELib:Radio(tab.tabs,L.BossWatcherBySource,true):Point(10,-3):AddButton():OnClick(function(self) 
+	tab.bySource = ELib:Radio(tab.tabs,L.BossWatcherBySource,true):Point(10,-3):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		interruptTab.byTarget:SetChecked(false)
 		interruptTab.bySpell:SetChecked(false)
 		Intterupt_Type = 1
 		UpdateInterruptPage()
 	end)
-	tab.byTarget = ELib:Radio(tab.tabs,L.BossWatcherByTarget):Point(10,-18):AddButton():OnClick(function(self) 
+	tab.byTarget = ELib:Radio(tab.tabs,L.BossWatcherByTarget):Point(10,-18):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		interruptTab.bySource:SetChecked(false)
 		interruptTab.bySpell:SetChecked(false)
 		Intterupt_Type = 2
 		UpdateInterruptPage()
 	end)
-	tab.bySpell = ELib:Radio(tab.tabs,L.BossWatcherBySpell):Point(10,-33):AddButton():OnClick(function(self) 
+	tab.bySpell = ELib:Radio(tab.tabs,L.BossWatcherBySpell):Point(10,-33):AddButton():OnClick(function(self)
 		self:SetChecked(true)
 		interruptTab.byTarget:SetChecked(false)
 		interruptTab.bySource:SetChecked(false)
@@ -8574,9 +8504,6 @@ function BWInterfaceFrameLoad()
 		BWInterfaceFrame.timeLineFrame:Hide()
 	end)
 
-
-
-
 	tab = BWInterfaceFrame.tab.tabs[2]
 
 	local HsourceVar,HdestVar = {},{}
@@ -8826,15 +8753,15 @@ function BWInterfaceFrameLoad()
 									for spellID,spellSegments in pairs(destReactData) do
 										for segment,spellAmount in pairs(spellSegments) do
 											if CurrentFight.segments[segment].e then
-												if spellID == 98021 then	
+												if spellID == 98021 then
 													spellAmount = HealingTab_Variables.NULLSpellAmount
 												end
 												sourceHeal.eff = sourceHeal.eff + spellAmount.amount - spellAmount.over + spellAmount.absorbed
-												sourceHeal.total = sourceHeal.total + spellAmount.amount + spellAmount.absorbed						
-												sourceHeal.overheal = sourceHeal.overheal + spellAmount.over 							
-												sourceHeal.absorbed = sourceHeal.absorbed + spellAmount.absorbed 						
+												sourceHeal.total = sourceHeal.total + spellAmount.amount + spellAmount.absorbed
+												sourceHeal.overheal = sourceHeal.overheal + spellAmount.over
+												sourceHeal.absorbed = sourceHeal.absorbed + spellAmount.absorbed
 												sourceHeal.crit = sourceHeal.crit + spellAmount.crit - (HealingTab_Variables.ShowOverheal and 0 or spellAmount.critover)
-												sourceHeal.absorbs = sourceHeal.absorbs + spellAmount.absorbs						
+												sourceHeal.absorbs = sourceHeal.absorbs + spellAmount.absorbs
 												total = total + spellAmount.amount - spellAmount.over + spellAmount.absorbed
 												totalOver = totalOver + spellAmount.over
 
@@ -8889,7 +8816,6 @@ function BWInterfaceFrameLoad()
 													total = total + reductionSpellAmount
 
 													destPos[2] = destPos[2] + reductionSpellAmount
-
 
 													if not graph[ source ][segment] then
 														graph[ source ][segment] = 0
@@ -9163,7 +9089,6 @@ function BWInterfaceFrameLoad()
 		end
 		BWInterfaceFrame.tab.tabs[2].scroll:Height((#heal+1) * 20)
 
-
 		HealingTab_Variables.graphCache = {graph,#CurrentFight.segments,heal,false}
 		if BWInterfaceFrame.GraphFrame:IsShown() then
 			HealingTab_ReloadGraph(graph,#CurrentFight.segments,heal,false)
@@ -9199,21 +9124,21 @@ function BWInterfaceFrameLoad()
 
 										for segment,spellAmount in pairs(spellSegments) do
 											if CurrentFight.segments[segment].e then
-												if spellID == 98021 and not HealingTab_Variables.ShowOverheal then	
+												if spellID == 98021 and not HealingTab_Variables.ShowOverheal then
 													spellAmount = HealingTab_Variables.NULLSpellAmount
 												end
 
-												sourceHeal.eff = sourceHeal.eff + spellAmount.amount - spellAmount.over + spellAmount.absorbed	
-												sourceHeal.total = sourceHeal.total + spellAmount.amount + spellAmount.absorbed						
-												sourceHeal.overheal = sourceHeal.overheal + spellAmount.over 							
-												sourceHeal.absorbed = sourceHeal.absorbed + spellAmount.absorbed 						
-												sourceHeal.count = sourceHeal.count + spellAmount.count 						
-												sourceHeal.crit = sourceHeal.crit + spellAmount.crit 							
-												sourceHeal.critcount = sourceHeal.critcount + spellAmount.critcount						
-												sourceHeal.critmax = max(sourceHeal.critmax,spellAmount.critmax)						
-												sourceHeal.hitmax = max(sourceHeal.hitmax,spellAmount.hitmax)						
-												sourceHeal.critover = sourceHeal.critover + spellAmount.critover						
-												sourceHeal.absorbs = sourceHeal.absorbs + spellAmount.absorbs						
+												sourceHeal.eff = sourceHeal.eff + spellAmount.amount - spellAmount.over + spellAmount.absorbed
+												sourceHeal.total = sourceHeal.total + spellAmount.amount + spellAmount.absorbed
+												sourceHeal.overheal = sourceHeal.overheal + spellAmount.over
+												sourceHeal.absorbed = sourceHeal.absorbed + spellAmount.absorbed
+												sourceHeal.count = sourceHeal.count + spellAmount.count
+												sourceHeal.crit = sourceHeal.crit + spellAmount.crit
+												sourceHeal.critcount = sourceHeal.critcount + spellAmount.critcount
+												sourceHeal.critmax = max(sourceHeal.critmax,spellAmount.critmax)
+												sourceHeal.hitmax = max(sourceHeal.hitmax,spellAmount.hitmax)
+												sourceHeal.critover = sourceHeal.critover + spellAmount.critover
+												sourceHeal.absorbs = sourceHeal.absorbs + spellAmount.absorbs
 												total = total + spellAmount.amount - spellAmount.over + spellAmount.absorbed
 												totalOver = totalOver + spellAmount.over
 
@@ -9561,7 +9486,6 @@ function BWInterfaceFrameLoad()
 		end
 	end
 
-
 	local function HealingTab_UpdateLinesFromSpells()
 		HealingTab_UpdateDropDowns()
 		HealingTab_UpdateChecks()
@@ -9713,7 +9637,6 @@ function BWInterfaceFrameLoad()
 			HealingTab_ReloadGraph(graph,#CurrentFight.segments,heal,true)
 		end
 	end
-
 
 	local function HealingTab_SelectDropDownSource(self,arg)
 		ELib:DropDownClose()
@@ -9972,8 +9895,7 @@ function BWInterfaceFrameLoad()
 		end
 	end
 
-
-	tab.chkFriendly = ELib:Radio(tab,L.BossWatcherFriendly,true):Point(15,-50):AddButton():OnClick(function(self) 
+	tab.chkFriendly = ELib:Radio(tab,L.BossWatcherFriendly,true):Point(15,-50):AddButton():OnClick(function(self)
 		HealingTab_Variables.state_friendly = true
 		HealingTab_Variables.state_mitigation = false
 		BWInterfaceFrame.tab.tabs[2].chkEnemy:SetChecked(false)
@@ -9982,7 +9904,7 @@ function BWInterfaceFrameLoad()
 
 		HealingTab_UpdatePage(true)
 	end)
-	tab.chkEnemy = ELib:Radio(tab,L.BossWatcherHostile):Point(15,-65):AddButton():OnClick(function(self) 
+	tab.chkEnemy = ELib:Radio(tab,L.BossWatcherHostile):Point(15,-65):AddButton():OnClick(function(self)
 		HealingTab_Variables.state_friendly = false
 		HealingTab_Variables.state_mitigation = false
 		BWInterfaceFrame.tab.tabs[2].chkFriendly:SetChecked(false)
@@ -9991,7 +9913,7 @@ function BWInterfaceFrameLoad()
 
 		HealingTab_UpdatePage(true)
 	end)
-	tab.chkMitigation = ELib:Radio(tab,L.BossWatcherHealReduction):Point(15,-80):AddButton():OnClick(function(self) 
+	tab.chkMitigation = ELib:Radio(tab,L.BossWatcherHealReduction):Point(15,-80):AddButton():OnClick(function(self)
 		HealingTab_Variables.state_friendly = true
 		HealingTab_Variables.state_mitigation = true
 		BWInterfaceFrame.tab.tabs[2].chkFriendly:SetChecked(false)
@@ -10001,7 +9923,7 @@ function BWInterfaceFrameLoad()
 		HealingTab_UpdatePage(true)
 	end)
 
-	tab.bySource = ELib:Radio(tab,L.BossWatcherBySource,true):Point(200,-50):AddButton():OnClick(function(self) 
+	tab.bySource = ELib:Radio(tab,L.BossWatcherBySource,true):Point(200,-50):AddButton():OnClick(function(self)
 		HealingTab_Variables.state_byTarget = false
 		HealingTab_Variables.state_spells = false
 		BWInterfaceFrame.tab.tabs[2].byTarget:SetChecked(false)
@@ -10010,7 +9932,7 @@ function BWInterfaceFrameLoad()
 
 		HealingTab_UpdatePage(true)
 	end)
-	tab.byTarget = ELib:Radio(tab,L.BossWatcherByTarget):Point(200,-65):AddButton():OnClick(function(self) 
+	tab.byTarget = ELib:Radio(tab,L.BossWatcherByTarget):Point(200,-65):AddButton():OnClick(function(self)
 		HealingTab_Variables.state_byTarget = true
 		HealingTab_Variables.state_spells = false
 		BWInterfaceFrame.tab.tabs[2].bySource:SetChecked(false)
@@ -10019,7 +9941,7 @@ function BWInterfaceFrameLoad()
 
 		HealingTab_UpdatePage(true)
 	end)
-	tab.bySpell = ELib:Radio(tab,L.BossWatcherBySpell):Point(200,-80):AddButton():OnClick(function(self) 
+	tab.bySpell = ELib:Radio(tab,L.BossWatcherBySpell):Point(200,-80):AddButton():OnClick(function(self)
 		HealingTab_Variables.state_byTarget = false
 		HealingTab_Variables.state_spells = true
 		BWInterfaceFrame.tab.tabs[2].bySource:SetChecked(false)
@@ -10378,7 +10300,6 @@ function BWInterfaceFrameLoad()
 		infoFrame:Show()
 	end
 
-
 	tab:SetScript("OnShow",function (self)
 		BWInterfaceFrame.timeLineFrame:ClearAllPoints()
 		BWInterfaceFrame.timeLineFrame:SetPoint("TOP",self,"TOP",0,-10)
@@ -10414,13 +10335,10 @@ function BWInterfaceFrameLoad()
 		BWInterfaceFrame.GraphFrame:Hide()
 	end)
 
-
-
-
 	tab = BWInterfaceFrame.tab.tabs[8]
 	local deathTab = tab
 
-	local DeathTab_Variables = {	
+	local DeathTab_Variables = {
 		isEnemy = false,
 		onlyPlayers = true,
 		isBuffs = false,
@@ -10754,7 +10672,7 @@ function BWInterfaceFrameLoad()
 		DeathTab_Variables.SetDeath_Last_Arg = nil
 	end
 
-	tab.chkFriendlyOnlyPlayers = ELib:Radio(tab,L.BossWatcherFriendly.." ("..TUTORIAL_TITLE19..")",true):Point(15,-50):AddButton():OnClick(function(self) 
+	tab.chkFriendlyOnlyPlayers = ELib:Radio(tab,L.BossWatcherFriendly.." ("..TUTORIAL_TITLE19..")",true):Point(15,-50):AddButton():OnClick(function(self)
 		DeathTab_Variables.isEnemy = false
 		DeathTab_Variables.onlyPlayers = true
 		self:SetChecked(true)
@@ -10762,7 +10680,7 @@ function BWInterfaceFrameLoad()
 		deathTab.chkEnemy:SetChecked(false)
 		DeathTab_UpdatePage()
 	end)
-	tab.chkFriendly = ELib:Radio(tab,L.BossWatcherFriendly):Point("LEFT",tab.chkFriendlyOnlyPlayers,"LEFT",200,0):AddButton():OnClick(function(self) 
+	tab.chkFriendly = ELib:Radio(tab,L.BossWatcherFriendly):Point("LEFT",tab.chkFriendlyOnlyPlayers,"LEFT",200,0):AddButton():OnClick(function(self)
 		DeathTab_Variables.isEnemy = false
 		DeathTab_Variables.onlyPlayers = false
 		deathTab.chkFriendlyOnlyPlayers:SetChecked(false)
@@ -10770,7 +10688,7 @@ function BWInterfaceFrameLoad()
 		deathTab.chkEnemy:SetChecked(false)
 		DeathTab_UpdatePage()
 	end)
-	tab.chkEnemy = ELib:Radio(tab,L.BossWatcherHostile):Point("LEFT",tab.chkFriendly,"LEFT",200,0):AddButton():OnClick(function(self) 
+	tab.chkEnemy = ELib:Radio(tab,L.BossWatcherHostile):Point("LEFT",tab.chkFriendly,"LEFT",200,0):AddButton():OnClick(function(self)
 		DeathTab_Variables.isEnemy = true
 		DeathTab_Variables.onlyPlayers = false
 		deathTab.chkFriendlyOnlyPlayers:SetChecked(false)
@@ -10896,17 +10814,13 @@ function BWInterfaceFrameLoad()
 		BWInterfaceFrame.report:Hide()
 	end)
 
-
-
-
-
 	tab = BWInterfaceFrame.tab.tabs[9]
 	local posTab = tab
 
 	local PositionsTab_UpdatePage = nil
-	local PositionsTab_Variables = {	
+	local PositionsTab_Variables = {
 		DebuffsBlackList = {
-			[160029] = true,	
+			[160029] = true,
 		},
 		UnitsBlackList = {
 			["boss1"]=true,
@@ -11183,7 +11097,6 @@ function BWInterfaceFrameLoad()
 
 	tab.scroll.mobsText = ELib:Text(tab.scroll,"",10):Size(400,0):Point("TOPRIGHT",-5,-3):Left():Color()
 
-
 	function PositionsTab_UpdatePage()
 		local tab = posTab
 		local positionsData = CurrentFight.positionsData
@@ -11433,7 +11346,6 @@ function BWInterfaceFrameLoad()
 		end
 	end)
 
-
 	tab = BWInterfaceFrame.tab.tabs[10]
 	local otherTab = tab
 
@@ -11446,7 +11358,6 @@ function BWInterfaceFrameLoad()
 
 	tab.tab:SetBackdropBorderColor(0,0,0,0)
 	tab.tab:SetBackdropColor(0,0,0,0)
-
 
 	tab = BWInterfaceFrame.tab.tabs[10].tab.tabs[1]
 	local trackingTab = tab
@@ -11494,21 +11405,21 @@ function BWInterfaceFrameLoad()
 				local sourceGUID,destGUID = trackingData[2],trackingData[4]
 				local sourceRaidTarget,destRaidTarget = nil
 
-				if spellID == 185008 then	
+				if spellID == 185008 then
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[2] == sourceGUID and auraData[6] == 184964 then
 							sourceGUID = auraData[3]
 							break
-						end 
+						end
 					end
-				elseif spellID == 190399 then	
+				elseif spellID == 190399 then
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 187050 and auraData[8] == 2 and abs(trackingData[1]-auraData[1])<0.4 then
 							sourceGUID = auraData[3]
 							break
-						end 
+						end
 					end
-				elseif spellID == 182011 then	
+				elseif spellID == 182011 then
 					local newSourceGUID = nil
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 182006 and auraData[8] == 2 and auraData[1]>trackingData[1] then
@@ -11518,7 +11429,7 @@ function BWInterfaceFrameLoad()
 						end
 					end
 					sourceGUID = newSourceGUID or sourceGUID
-				elseif spellID == 181617 then	
+				elseif spellID == 181617 then
 					local newSourceGUID = nil
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 181597 and auraData[8] == 2 and auraData[1]>trackingData[1] then
@@ -11528,7 +11439,7 @@ function BWInterfaceFrameLoad()
 						end
 					end
 					sourceGUID = newSourceGUID or sourceGUID
-				elseif spellID == 180161 then	
+				elseif spellID == 180161 then
 					local newSourceGUID = nil
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 185241 and auraData[8] == 1 and auraData[1]<=trackingData[1] then
@@ -11538,7 +11449,7 @@ function BWInterfaceFrameLoad()
 						end
 					end
 					sourceGUID = newSourceGUID or sourceGUID
-				elseif spellID == 198099 then	
+				elseif spellID == 198099 then
 					local newSourceGUID = nil
 					for _,auraData in ipairs(CurrentFight.auras) do
 						if auraData[6] == 198006 and auraData[8] == 1 and auraData[1]<=trackingData[1] then
@@ -11548,7 +11459,7 @@ function BWInterfaceFrameLoad()
 						end
 					end
 					sourceGUID = newSourceGUID or sourceGUID
-				elseif spellID == 228162 then	
+				elseif spellID == 228162 then
 					local newSourceGUID = nil
 					if CurrentFight.cast[sourceGUID] then
 						for _,castData in ipairs(CurrentFight.cast[sourceGUID]) do
@@ -11640,7 +11551,7 @@ function BWInterfaceFrameLoad()
 		for i=1,#D do
 			local spellName,_,spellTexture = GetSpellInfo(D[i])
 			L[i] = "|T"..spellTexture..":0|t "..spellName
-		end 
+		end
 
 		trackingTab.spellsList:Update()
 		trackingTab.targetsList:Update()
@@ -11695,14 +11606,12 @@ function BWInterfaceFrameLoad()
 		UpdateTrackingOptionsPage()
 	end)
 
-
 	tab:SetScript("OnShow",function (self)
 		if BWInterfaceFrame.nowFightID ~= self.lastFightID then
 			self.lastFightID = BWInterfaceFrame.nowFightID
 			UpdateTrackingPage()
 		end
 	end)
-
 
 	tab = BWInterfaceFrame.tab.tabs[10].tab.tabs[2]
 	local damageTakenTab = tab
@@ -11752,7 +11661,7 @@ function BWInterfaceFrameLoad()
 		damageTakenTab:Update()
 	end):Tooltip(L.BossWatcherGraphicsStep.."\n"..DamageTakenTab_Variables.graph_step)
 
-	tab.chkByRole = ELib:Radio(tab,"Non-tanks/Tanks",DamageTakenTab_Variables.check_byrole):Point("TOPLEFT",tab.graph,"BOTTOMLEFT",0,-15):AddButton():OnClick(function(self) 
+	tab.chkByRole = ELib:Radio(tab,"Non-tanks/Tanks",DamageTakenTab_Variables.check_byrole):Point("TOPLEFT",tab.graph,"BOTTOMLEFT",0,-15):AddButton():OnClick(function(self)
 		damageTakenTab.chkAbsorbs:SetChecked(false)
 		damageTakenTab.chkEnemies:SetChecked(false)
 		self:SetChecked(true)
@@ -11763,7 +11672,7 @@ function BWInterfaceFrameLoad()
 
 		damageTakenTab:Update()
 	end)
-	tab.chkAbsorbs = ELib:Radio(tab,"Non-absorbed/Absorbed",DamageTakenTab_Variables.check_absorbs):Point("TOPLEFT",tab.chkByRole,"BOTTOMLEFT",0,-5):AddButton():OnClick(function(self) 
+	tab.chkAbsorbs = ELib:Radio(tab,"Non-absorbed/Absorbed",DamageTakenTab_Variables.check_absorbs):Point("TOPLEFT",tab.chkByRole,"BOTTOMLEFT",0,-5):AddButton():OnClick(function(self)
 		damageTakenTab.chkByRole:SetChecked(false)
 		damageTakenTab.chkEnemies:SetChecked(false)
 		self:SetChecked(true)
@@ -11774,7 +11683,7 @@ function BWInterfaceFrameLoad()
 
 		damageTakenTab:Update()
 	end)
-	tab.chkEnemies = ELib:Radio(tab,"Enemies",DamageTakenTab_Variables.check_absorbs):Point("TOPLEFT",tab.chkAbsorbs,"BOTTOMLEFT",0,-5):AddButton():OnClick(function(self) 
+	tab.chkEnemies = ELib:Radio(tab,"Enemies",DamageTakenTab_Variables.check_absorbs):Point("TOPLEFT",tab.chkAbsorbs,"BOTTOMLEFT",0,-5):AddButton():OnClick(function(self)
 		damageTakenTab.chkByRole:SetChecked(false)
 		damageTakenTab.chkAbsorbs:SetChecked(false)
 		self:SetChecked(true)
@@ -11836,15 +11745,14 @@ function BWInterfaceFrameLoad()
 			end
 		end
 
-
 		local data = {}
 		local step = DamageTakenTab_Variables.graph_step
 		local now = 1
 
 		local total = 0
 		for i=0,max_t do
-			if i % step == 0 and i > 0 then 
-				now = now + 1 
+			if i % step == 0 and i > 0 then
+				now = now + 1
 			end
 
 			data[now] = (data[now] or {{0,0},x=i})
@@ -11880,8 +11788,6 @@ function BWInterfaceFrameLoad()
 			damageTakenTab:Update()
 		end
 	end)
-
-
 
 	BWInterfaceFrame:GetScript("OnShow")(BWInterfaceFrame)
 end

@@ -1,6 +1,6 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 
 ns.optionDefaults = {
     profile = {
@@ -26,8 +26,8 @@ ns.optionDefaults = {
         show_recipe_rewards = true,
         show_toy_rewards = true,
         show_transmog_rewards = true,
-        show_manuscript_rewards = true, 
-        show_decor_rewards = true, 
+        show_manuscript_rewards = true,
+        show_decor_rewards = true,
         show_class_locked_rewards = false,
 
         show_all_transmog_rewards = false,
@@ -53,7 +53,6 @@ ns.optionDefaults = {
     }
 }
 
-
 function ns:GetOpt(n) return ns.addon.db.profile[n] end
 function ns:SetOpt(n, v)
     ns.addon.db.profile[n] = v;
@@ -71,10 +70,9 @@ function ns:SetColorOpt(n, r, g, b, a)
     ns.addon:Refresh()
 end
 
-
 ns.options = {
     type = 'group',
-    name = nil, 
+    name = nil,
     childGroups = 'tab',
     get = function(info) return ns:GetOpt(info.arg) end,
     set = function(info, v) ns:SetOpt(info.arg, v) end,
@@ -191,7 +189,7 @@ ns.options = {
                     order = 18,
                     width = 'full',
                     hidden = function()
-                        return ns.expansion < 11 
+                        return ns.expansion < 11
                     end
                 },
                 RewardBehaviorHeader = {
@@ -408,7 +406,6 @@ ns.options = {
     }
 }
 
-
 function ns.CreateGlobalGroupOptions()
     for i, group in ipairs({
         ns.groups.RARE, ns.groups.TREASURE, ns.groups.PETBATTLE, ns.groups.MISC
@@ -447,10 +444,10 @@ function ns.CreateGlobalGroupOptions()
     end
 end
 
-
 local _INITIALIZED = {}
 
 function ns.CreateGroupOptions(map, group)
+
     if _INITIALIZED[group.name .. map.id] then return end
     _INITIALIZED[group.name .. map.id] = true
 

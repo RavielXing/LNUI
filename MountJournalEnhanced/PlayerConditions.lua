@@ -25,13 +25,13 @@ local function playerHasProfession(skillId)
             end
         else
             if IsSpellKnown(2108) or IsSpellKnown(3104) or IsSpellKnown(3811) or IsSpellKnown(10662) or IsSpellKnown(32549) or IsSpellKnown(51302) then
-                playerProfessions[165] = true 
+                playerProfessions[165] = true
             end
             if IsSpellKnown(3908) or IsSpellKnown(3909) or IsSpellKnown(3910) or IsSpellKnown(12180) or IsSpellKnown(26790) or IsSpellKnown(51309) then
-                playerProfessions[197] = true 
+                playerProfessions[197] = true
             end
             if IsSpellKnown(4036) or IsSpellKnown(4037) or IsSpellKnown(4038) or IsSpellKnown(12656) or IsSpellKnown(30350) or IsSpellKnown(51306) then
-                playerProfessions[202] = true 
+                playerProfessions[202] = true
             end
         end
     end
@@ -85,7 +85,7 @@ end
 local playerHasRiding
 local function playerCanRide(mountId)
     if playerHasRiding == nil then
-        playerHasRiding = IsSpellKnown(33388) or IsSpellKnown(33391) or IsSpellKnown(34090) or IsSpellKnown(34091) or IsSpellKnown(90265)  
+        playerHasRiding = IsSpellKnown(33388) or IsSpellKnown(33391) or IsSpellKnown(34090) or IsSpellKnown(34091) or IsSpellKnown(90265)
     end
 
     if playerHasRiding then

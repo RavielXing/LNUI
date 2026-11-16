@@ -1,7 +1,7 @@
 local ACEHOOK_MAJOR, ACEHOOK_MINOR = "AceHook-3.0", 9
 local AceHook, oldminor = LibStub:NewLibrary(ACEHOOK_MAJOR, ACEHOOK_MINOR)
 
-if not AceHook then return end 
+if not AceHook then return end
 
 AceHook.embeded = AceHook.embeded or {}
 AceHook.registry = AceHook.registry or setmetatable({}, {__index = function(tbl, key) tbl[key] = {} return tbl[key] end })
@@ -29,7 +29,6 @@ local donothing, createHook, hook
 local protectedScripts = {
 	OnClick = true,
 }
-
 
 local mixins = {
 	"Hook", "SecureHook",
@@ -74,7 +73,7 @@ function createHook(self, handler, orig, secure, failsafe)
 				else
 					return handler(...)
 				end
-			elseif not secure then 
+			elseif not secure then
 				return orig(...)
 			end
 		end
@@ -144,10 +143,10 @@ function hook(self, obj, method, handler, script, secure, raw, forceSecure, usag
 		if actives[uid] then
 		end
 
-		if handlers[uid] == handler then 
+		if handlers[uid] == handler then
 			actives[uid] = true
 			return
-		elseif obj then 
+		elseif obj then
 			if self.hooks and self.hooks[obj] then
 				self.hooks[obj][method] = nil
 			end
@@ -288,10 +287,10 @@ function AceHook:Unhook(obj, method)
 
 		if not self.hooks[obj] or not self.hooks[obj][method] then return true end
 
-		if scripts[uid] and obj:GetScript(method) == uid then  
+		if scripts[uid] and obj:GetScript(method) == uid then
 			obj:SetScript(method, self.hooks[obj][method] ~= donothing and self.hooks[obj][method] or nil)
 			scripts[uid] = nil
-		elseif obj and self.hooks[obj] and self.hooks[obj][method] and obj[method] == uid then 
+		elseif obj and self.hooks[obj] and self.hooks[obj][method] and obj[method] == uid then
 			obj[method] = self.hooks[obj][method]
 		end
 
@@ -302,7 +301,7 @@ function AceHook:Unhook(obj, method)
 
 		if not self.hooks[method] then return true end
 
-		if self.hooks[method] and _G[method] == uid then 
+		if self.hooks[method] and _G[method] == uid then
 			_G[method] = self.hooks[method]
 		end
 

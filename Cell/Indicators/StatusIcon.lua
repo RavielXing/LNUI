@@ -1,6 +1,9 @@
 local _, Cell = ...
+
 local F = Cell.funcs
+
 local I = Cell.iFuncs
+
 local P = Cell.pixelPerfectFuncs
 
 CELL_SUMMON_ICONS_ENABLED = false
@@ -27,26 +30,33 @@ for i = 1, 4 do GROUP_TOKENS["party"..i] = true end
 for i = 1, 40 do GROUP_TOKENS["raid"..i] = true end
 
 statusEvents:SetScript("OnEvent", function(self, event, unit)
+
     if not GROUP_TOKENS[unit] then return end
+
     if event == "UNIT_HEALTH" and next(soulstones) == nil then return end
     if not F.HasUnitButton(unit) then return end
 
     if event == "UNIT_AURA" then
         local guid = UnitGUID(unit)
         if not guid then return end
+
         if not F.IsValueNonSecret(guid) then return end
+
         local hasSoulstone = F.FindAuraByName(unit, "BUFF", SOULSTONE)
         if not hasSoulstone and soulstones[guid] then
+
             C_Timer.After(0.1, function()
                 soulstones[guid] = nil
             end)
         elseif hasSoulstone then
             soulstones[guid] = GetTime()
         end
+
         F.HandleUnitButton("unit", unit, I.UpdateStatusIcon_Resurrection)
     elseif event == "UNIT_HEALTH" then
         local guid = UnitGUID(unit)
         if not guid then return end
+
         if not F.IsValueNonSecret(guid) then return end
         if UnitIsDeadOrGhost(unit) then
             if soulstones[guid] then
@@ -54,6 +64,7 @@ statusEvents:SetScript("OnEvent", function(self, event, unit)
             end
             soulstones[guid] = nil
         else
+
             soulstones[guid] = nil
         end
     end
@@ -122,8 +133,8 @@ function I.CreateStatusIcon(parent)
     maskIcon:AddMaskTexture(mask)
 
     function resurrectionIcon:SetTimer(start, duration)
-        resurrectionIcon:Hide() 
-        bar:SetMinMaxValues(0, duration + 13) 
+        resurrectionIcon:Hide()
+        bar:SetMinMaxValues(0, duration + 13)
         bar:SetValue(GetTime()-start)
         resurrectionIcon:Show()
     end
@@ -143,6 +154,7 @@ function I.CreateStatusIcon(parent)
 end
 
 function I.UpdateStatusIcon_Resurrection(button, start, duration)
+
     if button.isPartyTarget then
         button.indicators.resurrectionIcon:Hide()
         return
@@ -158,15 +170,16 @@ function I.UpdateStatusIcon_Resurrection(button, start, duration)
     end
 
     if not start then
+
         if Cell.isMidnight then
             resurrectionIcon:Hide()
             return
         end
-        local dur, expir = select(5, F.FindAuraById(unit, "DEBUFF", 160029)) 
-        if dur then 
+        local dur, expir = select(5, F.FindAuraById(unit, "DEBUFF", 160029))
+        if dur then
             start = expir - dur
             duration = dur
-        elseif rez[guid] then 
+        elseif rez[guid] then
             start = rez[guid][1]
             duration = rez[guid][2]
         else
@@ -182,6 +195,7 @@ function I.UpdateStatusIcon_Resurrection(button, start, duration)
     end
 
     resurrectionIcon:SetTimer(start, duration)
+
     if resurrectionIcon.timer then resurrectionIcon.timer:Cancel() end
     resurrectionIcon.timer = C_Timer.NewTimer(start + duration - GetTime(), function()
         rez[guid] = nil
@@ -201,6 +215,7 @@ if Cell.isRetail then
         if UnitInOtherParty(unit) then
             icon:SetVertexColor(1, 1, 1, 1)
             icon:SetTexture("Interface\\LFGFrame\\LFG-Eye")
+
             icon:SetTexCoord(0.14, 0.235, 0.28, 0.47)
             icon:Show()
         elseif UnitHasIncomingResurrection(unit) then
@@ -234,18 +249,19 @@ if Cell.isRetail then
             end
             icon:Show()
         elseif UnitIsPlayer(unit) and phaseReason and not button.states.inVehicle then
-            if phaseReason == 3 then 
+            if phaseReason == 3 then
                 icon:SetVertexColor(1, 1, 0)
-            elseif phaseReason == 2 then 
+            elseif phaseReason == 2 then
                 icon:SetVertexColor(1, 0.6, 0.6)
-            elseif phaseReason == 1 then 
+            elseif phaseReason == 1 then
                 icon:SetVertexColor(0.5, 1, 0.5)
-            else 
+            else
                 icon:SetVertexColor(1, 1, 1)
             end
             icon:SetTexture("Interface\\TargetingFrame\\UI-PhasingIcon")
             icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
             icon:Show()
+
         elseif button.states.BGFlag then
             icon:SetVertexColor(1, 1, 1, 1)
             icon:SetAtlas("nameplates-icon-flag-"..button.states.BGFlag)
@@ -286,6 +302,7 @@ else
             icon:SetTexture("Interface\\TargetingFrame\\UI-PhasingIcon")
             icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
             icon:Show()
+
         elseif button.states.BGFlag then
             icon:SetVertexColor(1, 1, 1, 1)
             icon:SetAtlas(button.states.BGFlag.."_icon_and_flag-dynamicIcon")
@@ -306,6 +323,7 @@ function I.EnableStatusIcon(enabled)
         if Cell.isRetail and CELL_SUMMON_ICONS_ENABLED then
             eventFrame:RegisterEvent("INCOMING_SUMMON_CHANGED")
         end
+
         statusEvents:RegisterEvent("UNIT_AURA")
         statusEvents:RegisterEvent("UNIT_HEALTH")
     else

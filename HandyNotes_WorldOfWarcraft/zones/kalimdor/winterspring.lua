@@ -8,17 +8,14 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 83, settings = true})
-
 
 map.nodes[66808360] = Rare({
     id = 50788,
     rewards = {
-        Transmog({item = 10198, type = L['mail']}) 
+        Transmog({item = 10198, type = L['mail']})
     }
-}) 
-
+})
 
 map.nodes[53804920] = Safari.AlpineChipmunk({
     pois = {
@@ -56,7 +53,7 @@ map.nodes[53804920] = Safari.AlpineChipmunk({
             66404420, 66405660, 66406720, 66604720, 66803720, 67004220, 68004560
         })
     }
-}) 
+})
 
 map.nodes[30005420] = Safari.AlpineHare({
     pois = {
@@ -102,7 +99,7 @@ map.nodes[30005420] = Safari.AlpineHare({
             65804220, 65806280, 66006040, 66006060, 66205820, 66206360, 67404480
         })
     }
-}) 
+})
 
 map.nodes[50605460] = Safari.CrystalSpider({
     pois = {
@@ -116,11 +113,11 @@ map.nodes[50605460] = Safari.CrystalSpider({
             62008600, 62608640, 63008680
         })
     }
-}) 
+})
 
 map.nodes[47404420] = Safari.MountainSkunk({
     pois = {POI({44005900, 47404420, 58408120})}
-}) 
+})
 
 map.nodes[60405100] = Safari.RabidNutVarmint5000({
     pois = {
@@ -130,7 +127,7 @@ map.nodes[60405100] = Safari.RabidNutVarmint5000({
             61204940, 61204960
         })
     }
-}) 
+})
 
 map.nodes[59805000] = Safari.RoboChick({
     pois = {
@@ -140,7 +137,7 @@ map.nodes[59805000] = Safari.RoboChick({
             61204940, 61204960, 61205160
         })
     }
-}) 
+})
 
 map.nodes[57404600] = Safari.SnowyOwl({
     pois = {
@@ -163,8 +160,7 @@ map.nodes[57404600] = Safari.SnowyOwl({
             64805560, 65403080, 65603100, 66206340, 66206380, 67204380
         })
     }
-}) 
-
+})
 
 map.nodes[59925159] = ns.node.CrazyForCats({
     id = 52830,
@@ -172,4 +168,4 @@ map.nodes[59925159] = ns.node.CrazyForCats({
         ns.reward.Achievement({id = 8397, criteria = 23595, oneline = true}),
         ns.reward.Pet({item = 69239, id = 306})
     }
-}) 
+})

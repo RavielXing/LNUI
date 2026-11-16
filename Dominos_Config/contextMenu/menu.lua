@@ -43,7 +43,6 @@ local function lookup(locale, text)
     return value
 end
 
-
 function MenuMixin:Resolve(value)
     local owner = self.owner
 
@@ -101,7 +100,6 @@ function MenuMixin:Localize(text, locale)
 
     return lookup(ConfigLocale, text) or text
 end
-
 
 function MenuMixin:CommitEdits()
     local focus = GetCurrentKeyBoardFocus()
@@ -229,7 +227,6 @@ function MenuMixin:NeedsRebuild()
     return false
 end
 
-
 function MenuMixin:Anchor()
     local frame = self.owner
     local ratio = UIParent:GetScale() / frame:GetEffectiveScale()
@@ -337,7 +334,6 @@ local function createMenu(owner)
     return menu
 end
 
-
 function Manager:Open(owner)
     assert(owner.contextMenu, ('%s has no context menu'):format(tostring(owner.id or owner)))
 
@@ -361,6 +357,7 @@ refresher:SetScript('OnUpdate', function(self)
         menu:RefreshControls()
 
         if menu:NeedsRebuild() then
+
             local focus = GetCurrentKeyBoardFocus()
 
             if IsMouseButtonDown('LeftButton') or (focus and isDescendantOf(focus, menu)) then
@@ -393,6 +390,7 @@ function Manager:CloseFreed()
 end
 
 function Manager:ACTIONBAR_COUNT_UPDATED()
+
     C_Timer.After(0, function()
         self:CloseFreed()
 

@@ -193,7 +193,7 @@ ns.LazyBuild(SATPanel, function()
 	MenuUtil.CreateRadioMenu(fontDropdown, FontIsSelected, FontSetSelected, unpack(fontOrdered))
 	AddToolTip(fontDropdown, L.fontTip)
 	rowY = rowY - 40
-	
+
 	local outlineLabel = SATPanel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	outlineLabel:SetPoint("TOPLEFT", divider, "TOPLEFT", 0, rowY)
 	outlineLabel:SetText(L.outlineTitle)

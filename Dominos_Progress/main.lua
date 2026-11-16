@@ -32,6 +32,7 @@ function ProgressBarModule:Unload()
 end
 
 function ProgressBarModule:OnFirstLoad()
+
 	if StatusTrackingBarManager then
 		StatusTrackingBarManager:UnregisterAllEvents()
 		StatusTrackingBarManager:Hide()
@@ -40,35 +41,33 @@ function ProgressBarModule:OnFirstLoad()
 	Addon.Config:Init()
 
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
-	self:RegisterEvent("PLAYER_UPDATE_RESTING")
-	self:RegisterEvent("UPDATE_EXHAUSTION")
 
-	self:RegisterEvent("PLAYER_XP_UPDATE")
-	self:RegisterEvent("PLAYER_LEVEL_UP")
-
-	self:RegisterEvent("UPDATE_FACTION")
+	self:RegisterEvent("PLAYER_UPDATE_RESTING", "RefreshAllBars")
+	self:RegisterEvent("UPDATE_EXHAUSTION", "RefreshAllBars")
+	self:RegisterEvent("PLAYER_XP_UPDATE", "RefreshAllBars")
+	self:RegisterEvent("UPDATE_FACTION", "RefreshAllBars")
 
 	if C_Reputation and C_Reputation.GetMajorFactionData then
-		self:RegisterEvent("MAJOR_FACTION_RENOWN_LEVEL_CHANGED", "UpdateAllBars")
-		self:RegisterEvent("MAJOR_FACTION_UNLOCKED", "UpdateAllBars")
+		self:RegisterEvent("MAJOR_FACTION_RENOWN_LEVEL_CHANGED", "RefreshAllBars")
+		self:RegisterEvent("MAJOR_FACTION_UNLOCKED", "RefreshAllBars")
 	end
 
 	if Addon.dataProviders['honor'] then
-		self:RegisterEvent("HONOR_LEVEL_UPDATE")
-		self:RegisterEvent("HONOR_XP_UPDATE")
+		self:RegisterEvent("HONOR_LEVEL_UPDATE", "RefreshAllBars")
+		self:RegisterEvent("HONOR_XP_UPDATE", "RefreshAllBars")
 	end
 
 	if Addon.dataProviders['artifact'] then
-		self:RegisterEvent("ARTIFACT_XP_UPDATE")
+		self:RegisterEvent("ARTIFACT_XP_UPDATE", "RefreshAllBars")
 		self:RegisterEvent("UNIT_INVENTORY_CHANGED")
 	end
 
 	if Addon.dataProviders['azerite'] then
-		self:RegisterEvent("AZERITE_ITEM_EXPERIENCE_CHANGED")
+		self:RegisterEvent("AZERITE_ITEM_EXPERIENCE_CHANGED", "RefreshAllBars")
 	end
 
 	if Addon.dataProviders['gold'] then
-		self:RegisterEvent("PLAYER_MONEY")
+		self:RegisterEvent("PLAYER_MONEY", "RefreshAllBars")
 	end
 
 	Dominos.RegisterCallback(self, "OPTIONS_MENU_LOADING")
@@ -80,70 +79,22 @@ function ProgressBarModule:OPTIONS_MENU_LOADING()
 end
 
 function ProgressBarModule:PLAYER_ENTERING_WORLD()
-	self:UpdateAllBars()
+	self:RefreshAllBars()
 	self:ForAllBars("UpdateDisplayConditions")
-end
-
-function ProgressBarModule:PLAYER_UPDATE_RESTING()
-	self:UpdateAllBars()
-end
-
-function ProgressBarModule:UPDATE_EXHAUSTION()
-	self:UpdateAllBars()
-end
-
-function ProgressBarModule:PLAYER_LEVEL_UP()
-	self:ForAllBars("UpdateDisplayConditions")
-end
-
-function ProgressBarModule:PLAYER_XP_UPDATE()
-	self:UpdateAllBars()
-end
-
-function ProgressBarModule:UPDATE_FACTION()
-	self:UpdateAllBars()
-end
-
-function ProgressBarModule:ARTIFACT_XP_UPDATE()
-	self:UpdateAllBars()
-end
-
-function ProgressBarModule:AZERITE_ITEM_EXPERIENCE_CHANGED()
-	self:UpdateAllBars()
 end
 
 function ProgressBarModule:UNIT_INVENTORY_CHANGED(event, unit)
-	if unit ~= "player" then
-		return
+	if unit == "player" then
+		self:RefreshAllBars()
 	end
-
-	self:UpdateAllBars()
 end
 
-function ProgressBarModule:HONOR_LEVEL_UPDATE()
-	self:UpdateAllBars()
+function ProgressBarModule:LibSharedMedia_Registered(event, mediaType, key)
+	self:ForAllBars("OnMediaRegistered", mediaType, key)
 end
 
-function ProgressBarModule:HONOR_XP_UPDATE()
-	self:UpdateAllBars()
-end
-
-function ProgressBarModule:PLAYER_MONEY()
-	self:UpdateAllBars()
-end
-
-function ProgressBarModule:LibSharedMedia_Registered()
-	self:UpdateAllBars()
-end
-
-function ProgressBarModule:UpdateAllBars()
-	local bars = self.bars
-	if not bars then return end
-
-	for _, bar in pairs(self.bars) do
-		bar:UpdateMode()
-		bar:Update()
-	end
+function ProgressBarModule:RefreshAllBars()
+	self:ForAllBars("Refresh")
 end
 
 function ProgressBarModule:ForAllBars(method, ...)
@@ -157,7 +108,7 @@ end
 
 function ProgressBarModule:AddOptionsPanel()
 	local colors = { }
-	for i, key in pairs{ "xp", "xp_bonus", "honor", "artifact", "azerite", "gold", "gold_realm" } do
+	for i, key in ipairs(Addon.Config.COLOR_KEYS) do
 		colors[key] = {
 			type = "color",
 			name = L["Color_" .. key],
@@ -165,18 +116,34 @@ function ProgressBarModule:AddOptionsPanel()
 			hasAlpha = true,
 
 			get = function()
-				return Addon.Config:GetColor(key)
+				return Addon.Config:GetColor(key):GetRGBA()
 			end,
 
 			set = function(_, ...)
 				Addon.Config:SetColor(key, ...)
 
 				for _, bar in pairs(self.bars) do
-					bar:Update()
+					bar:UpdateTextures()
 				end
 			end
 		}
 	end
+
+	colors.reset = {
+		type = "execute",
+		name = L.ResetColors,
+		order = #Addon.Config.COLOR_KEYS + 1,
+
+		func = function()
+			Addon.Config:ResetColors()
+
+			for _, bar in pairs(self.bars) do
+				bar:UpdateTextures()
+			end
+
+			LibStub("AceConfigRegistry-3.0"):NotifyChange(Dominos:GetName())
+		end
+	}
 
 	Dominos.Options:AddOptionsPanelOptions("progress", {
 		type = "group",
@@ -243,7 +210,7 @@ function ProgressBarModule:AddOptionsPanel()
 
 				set = function(_, value)
 					Addon.Config:SetGoldGoal(value)
-					self:UpdateAllBars()
+					self:RefreshAllBars()
 				end,
 			},
 		}

@@ -4,23 +4,22 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.loadouts = {}
 
-
-local keptCompanion 
+local keptCompanion
 function rematch.loadouts:SlotPet(slot,petID,specialPetID,stableSlots)
     if rematch.loadouts:CantSwapPets() then
-        return 
+        return
     end
     rematch.main:StopPostBattleTimer()
     local petInfo = rematch.petInfo:Fetch(petID)
     if settings.KeepCompanion then
-        if not rematch.timer:IsRunning(rematch.loadouts.RestoreKeptCompanion) then 
+        if not rematch.timer:IsRunning(rematch.loadouts.RestoreKeptCompanion) then
             keptCompanion = C_PetJournal.GetSummonedPetGUID()
         end
         rematch.timer:Start(0.5,rematch.loadouts.RestoreKeptCompanion)
     end
-    if petInfo.isSpecialType then 
-        settings.SpecialSlots[slot] = petID 
-    else 
+    if petInfo.isSpecialType then
+        settings.SpecialSlots[slot] = petID
+    else
         if not stableSlots then
             local priorSlot
             for i=1,3 do
@@ -28,12 +27,12 @@ function rematch.loadouts:SlotPet(slot,petID,specialPetID,stableSlots)
                     priorSlot = i
                 end
             end
-            if priorSlot then 
+            if priorSlot then
                 local temp = settings.SpecialSlots[slot]
                 settings.SpecialSlots[slot] = settings.SpecialSlots[priorSlot]
                 settings.SpecialSlots[priorSlot] = temp
-            else 
-                settings.SpecialSlots[slot] = nil 
+            else
+                settings.SpecialSlots[slot] = nil
             end
         end
         if specialPetID and rematch.loadouts:IsPetIDSpecial(specialPetID) then
@@ -61,11 +60,11 @@ function rematch.loadouts:RestoreKeptCompanion()
     local info = C_Spell.GetSpellCooldown(C.GCD_SPELL_ID)
     if info.startTime~=0 or InCombatLockdown() then
         rematch.timer:Start(0.5,rematch.loadouts.RestoreKeptCompanion)
-    else 
+    else
         local petID = C_PetJournal.GetSummonedPetGUID()
         if petID ~= keptCompanion then
             C_PetJournal.SummonPetByGUID(keptCompanion or petID)
-            rematch.timer:Start(0.5,rematch.loadouts.RestoreKeptCompanion) 
+            rematch.timer:Start(0.5,rematch.loadouts.RestoreKeptCompanion)
         end
     end
 end
@@ -88,7 +87,7 @@ end
 
 function rematch.loadouts:GetSpecialSlotType(slot)
     if settings.SpecialSlots[slot] then
-        local petID = self:GetSlotInfo(slot) 
+        local petID = self:GetSlotInfo(slot)
         return rematch.loadouts:GetSpecialPetIDType(petID)
     end
 end
@@ -137,7 +136,6 @@ function rematch.loadouts:GetSlotLockedDetails(slot)
     end
     return text, link, spellID, achievementID
 end
-
 
 function rematch.loadouts:CantSwapPets()
     return (rematch.utils:IsJournalLocked() or C_PetBattles.IsInBattle() or InCombatLockdown() or not rematch.main:IsPlayerInWorld()) and true or false

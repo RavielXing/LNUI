@@ -1,11 +1,9 @@
 
 local _, Core = ...
 
-
 local SkinRoot = Core.SKIN_BASE
 
 local SetSkinPoint = Core.SetSkinPoint
-
 
 function Core.Skin_Text(Layer, Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG

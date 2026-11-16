@@ -6,9 +6,9 @@ local module = ExRT:New("RaidAttendance",ExRT.L.Attendance)
 local ELib,L = ExRT.lib,ExRT.L
 
 module.db.diffNames = {
-	[14] = L.sencounterWODNormal,	
-	[15] = L.sencounterWODHeroic,	
-	[16] = L.sencounterWODMythic,	
+	[14] = L.sencounterWODNormal,
+	[15] = L.sencounterWODHeroic,
+	[16] = L.sencounterWODMythic,
 	[3] = "10 ppl",
 	[4] = "25 ppl",
 	[5] = "10 ppl hc",
@@ -47,7 +47,7 @@ function module.options:Load()
 	local UpdatePersonalData,UpdateData
 
 	self:CreateTilte()
-	
+
 	local function RadioUpdates()
 		self.radioDisabled:SetChecked(not VMRT.Attendance.enabled)
 		self.radioFirstTimePerRaid:SetChecked(VMRT.Attendance.enabled == 1)
@@ -63,36 +63,36 @@ function module.options:Load()
 		end
 	end
 
-	self.radioDisabled = ELib:Radio(self,DISABLE):Point(5,-30):OnClick(function(self) 
+	self.radioDisabled = ELib:Radio(self,DISABLE):Point(5,-30):OnClick(function(self)
 		VMRT.Attendance.enabled = nil
 		RadioUpdates()
 	end)
-	
-	self.radioFirstTimePerRaid = ELib:Radio(self,L.AttendanceFirstPerRaid):Point("TOPLEFT",self.radioDisabled,0,-25):OnClick(function(self) 
+
+	self.radioFirstTimePerRaid = ELib:Radio(self,L.AttendanceFirstPerRaid):Point("TOPLEFT",self.radioDisabled,0,-25):OnClick(function(self)
 		VMRT.Attendance.enabled = 1
 		RadioUpdates()
 	end)
 
-	self.radioFirstPerRaidKill = ELib:Radio(self,L.AttendanceFirstPerRaidKill):Point("TOPLEFT",self.radioFirstTimePerRaid,0,-25):OnClick(function(self) 
+	self.radioFirstPerRaidKill = ELib:Radio(self,L.AttendanceFirstPerRaidKill):Point("TOPLEFT",self.radioFirstTimePerRaid,0,-25):OnClick(function(self)
 		VMRT.Attendance.enabled = 2
 		RadioUpdates()
 	end)
-	
-	self.raidEveryPull = ELib:Radio(self,L.AttendanceEveryPull):Point("TOPLEFT",self.radioFirstPerRaidKill,0,-25):OnClick(function(self) 
+
+	self.raidEveryPull = ELib:Radio(self,L.AttendanceEveryPull):Point("TOPLEFT",self.radioFirstPerRaidKill,0,-25):OnClick(function(self)
 		VMRT.Attendance.enabled = 3
 		RadioUpdates()
 	end)
 
-	self.raidEveryKill = ELib:Radio(self,L.AttendanceEveryKill):Point("TOPLEFT",self.raidEveryPull,0,-25):OnClick(function(self) 
+	self.raidEveryKill = ELib:Radio(self,L.AttendanceEveryKill):Point("TOPLEFT",self.raidEveryPull,0,-25):OnClick(function(self)
 		VMRT.Attendance.enabled = 4
 		RadioUpdates()
 	end)
-	
-	self.raidSpecialConditions = ELib:Radio(self,L.AttendanceSpecialConditions):Point("TOPLEFT",self.raidEveryKill,0,-25):OnClick(function(self) 
+
+	self.raidSpecialConditions = ELib:Radio(self,L.AttendanceSpecialConditions):Point("TOPLEFT",self.raidEveryKill,0,-25):OnClick(function(self)
 		VMRT.Attendance.enabled = VMRT.Attendance.specialEdit or ""
 		RadioUpdates()
 	end)
-	
+
 	self.raidSpecialConditionsEdit = ELib:Edit(self):Size(400,20):Point("LEFT",self.raidSpecialConditions,150,0):Tooltip(L.AttendanceSelectConditionsTooltip):OnChange(function(self,isUser)
 		if not isUser then
 			return
@@ -102,9 +102,9 @@ function module.options:Load()
 		VMRT.Attendance.enabled = text
 	end)
 	self.raidSpecialConditionsEdit:Hide()
-	
+
 	RadioUpdates()
-	
+
 	local letterToClass = {
 		A='WARRIOR',
 		B='PALADIN',
@@ -120,7 +120,7 @@ function module.options:Load()
 		L='DEMONHUNTER',
 		M='EVOKER',
 	}
-	
+
 	self.list = ELib:ScrollCheckList(self):Point("TOPLEFT",self.raidSpecialConditions,0,-30):Size(550,195)
 	function self.list:HoverListValue(isHover,index,obj)
 		if isHover then
@@ -137,7 +137,7 @@ function module.options:Load()
 				else
 					name1 = " "
 				end
-				
+
 				local name2 = self.D[index][3][i%5 + floor(i/5)*10 + 6]
 				if name2 then
 					local class = name2:sub(1,1)
@@ -145,7 +145,7 @@ function module.options:Load()
 				else
 					name2 = " "
 				end
-				
+
 				GameTooltip:AddDoubleLine(name1,name2)
 			end
 			GameTooltip:Show()
@@ -153,7 +153,7 @@ function module.options:Load()
 			GameTooltip:Hide()
 		end
 	end
-	
+
 	self.buttonRemoveAll = ELib:Button(self,L.AttendanceRemoveAll):Point("TOPLEFT",self.list,"BOTTOMLEFT",0,-5):Size(120,20):OnClick(function()
 		wipe(self.list.C)
 		self.list:Update()
@@ -169,11 +169,11 @@ function module.options:Load()
 	self.buttonSelectConditions = ELib:Button(self,L.AttendanceSelectConditions):Point("LEFT",self.buttonSelectAll,"RIGHT",5,0):Size(120,20):OnClick(function()
 		self.DialogSelectBoss:Show()
 	end)
-	
+
 	self.buttonSetAlts = ELib:Button(self,L.AttendanceSetAlts):Point("TOPRIGHT",self.list,"BOTTOMRIGHT",0,-5):Size(120,20):Tooltip(L.AttendanceAltTooltip):OnClick(function()
 		self.DialogSetAlts:Show()
 	end)
-	
+
 	self.DialogSetAlts = ELib:Popup(L.AttendanceSetAlts):Size(450,370)
 	self.DialogSetAlts:SetScript("OnHide",function(self)
 		local text = self.Alts:GetText()
@@ -194,18 +194,18 @@ function module.options:Load()
 			text = text .. data[i][1].."="..data[i][2].."\n"
 		end
 		self.Alts:SetText(text)
-	end	
+	end
 	self.DialogSetAlts.Alts = ELib:MultiEdit(self.DialogSetAlts):Point("TOP",0,-20):Size(440,345)
-	
+
 	self.buttonExport = ELib:Button(self,L.Export):Point("TOPLEFT",self.list,"TOPRIGHT",5,0):Size(100,20):OnClick(function()
 		self = module.options
-		
+
 		local alts = {}
 		for i=1,#VMRT.Attendance.alts do
 			local nameAlt,nameMain = VMRT.Attendance.alts[i][1],VMRT.Attendance.alts[i][2]
 			alts[ nameAlt ] = nameMain
 		end
-		
+
 		local text = "\t"
 		local c,d = self.list.C,self.list.D
 		local data,dates = {},{}
@@ -249,9 +249,9 @@ function module.options:Load()
 			text = text:gsub("\t$","\n")
 		end
 		ExRT.F:Export(text)
-	end)	
+	end)
 
-	self.clearButton = ELib:Button(self,L.MarksClear):Size(100,20):Point("LEFT",self.buttonExport,0,0):Point("TOP",self,0,-30):Tooltip(L.CoinsClear):OnClick(function() 
+	self.clearButton = ELib:Button(self,L.MarksClear):Size(100,20):Point("LEFT",self.buttonExport,0,0):Point("TOP",self,0,-30):Tooltip(L.CoinsClear):OnClick(function()
 		StaticPopupDialogs["EXRT_ATTENDANCE_CLEAR"] = {
 			text = L.CoinsClearPopUp,
 			button1 = L.YesText,
@@ -267,9 +267,9 @@ function module.options:Load()
 		}
 		StaticPopup_Show("EXRT_ATTENDANCE_CLEAR")
 	end)
-	
+
 	local filter,FilterDo = {}
-	
+
 	self.DialogSelectBoss = ELib:Popup(L.AttendanceSelectConditions):Size(405,220)
 	self.DialogSelectBoss.bossList = ELib:DropDown(self.DialogSelectBoss,230,15):Point(140,-20):Size(250):AddText(L.AttendanceFilterBoss)
 	self.DialogSelectBoss.diffList = ELib:DropDown(self.DialogSelectBoss,230,15):Point(140,-45):Size(250):AddText(L.AttendanceFilterDiff)
@@ -279,7 +279,7 @@ function module.options:Load()
 	self.DialogSelectBoss.dateTo_Day = ELib:DropDown(self.DialogSelectBoss,100,11):Point(140,-95):Size(60):AddText(L.AttendanceFilterDateTo)
 	self.DialogSelectBoss.dateTo_Month = ELib:DropDown(self.DialogSelectBoss,150,13):Point("LEFT",self.DialogSelectBoss.dateTo_Day,"RIGHT",5,0):Size(110)
 	self.DialogSelectBoss.dateTo_Year = ELib:DropDown(self.DialogSelectBoss,100,7):Point("LEFT",self.DialogSelectBoss.dateTo_Month,"RIGHT",5,0):Size(70)
-	
+
 	self.DialogSelectBoss.playersFilter = ELib:Edit(self.DialogSelectBoss):Point(140,-120):Size(250,20):OnChange(function(self,isUser)
 		if not isUser then
 			return
@@ -291,20 +291,19 @@ function module.options:Load()
 		filter.player = text
 	end)
 		self.DialogSelectBoss.playersFilter.leftText = ELib:Text(self.DialogSelectBoss.playersFilter,L.AttendanceFilterPlayer,12):Point("RIGHT",self.DialogSelectBoss.playersFilter,"LEFT",-5,0):Right():Middle():Color():Shadow()
-	
+
 	self.DialogSelectBoss.onePerDayCheck = ELib:Check(self.DialogSelectBoss,"|cffffffff"..L.AttendanceFilterOnePerDay):Point(140,-145):Left(5):OnClick(function(self)
 		filter.onePerDay = self:GetChecked()
 	end)
 	self.DialogSelectBoss.onlyThisCharCheck = ELib:Check(self.DialogSelectBoss,"|cffffffff"..L.sencounterOnlyThisChar..":"):Point(140,-170):Left(5):OnClick(function(self)
 		filter.thisChar = self:GetChecked()
 	end)
-	
-	
+
 	self.DialogSelectBoss.buttonSelect = ELib:Button(self.DialogSelectBoss,L.AttendanceSelect):Point("TOP",0,-195):Size(120,20):OnClick(function()
 		self.DialogSelectBoss:Hide()
 		FilterDo()
 	end)
-	
+
 	function FilterDo()
 		local dateFrom,dateTo
 		if filter.fromDay and filter.fromMonth and filter.fromYear then
@@ -363,11 +362,11 @@ function module.options:Load()
 		self.list:Update()
 		UpdatePersonalData()
 	end
-	
+
 	local function FilterBoss(self,arg1)
 		filter.boss = arg1
 		self:GetParent().parent:SetText(arg1 or "")
-		ELib:DropDownClose()  
+		ELib:DropDownClose()
 	end
 	local function FilterDiff(self,arg1,arg2)
 		filter.diff = arg1
@@ -409,14 +408,14 @@ function module.options:Load()
 		end
 		ELib:DropDownClose()
 	end
-	
+
 	do
 		local FD = {{text = " - ",func = FilterDay,arg2=false},}
 		for i=1,31 do
 			FD[#FD+1]={text = i,func = FilterDay,arg1=i,arg2=false}
 		end
 		self.DialogSelectBoss.dateFrom_Day.List = FD
-		
+
 		local FM = {
 			{text = " - ",func = FilterMonth,arg3=false},
 			{text = FULLDATE_MONTH_JANUARY,func = FilterMonth,arg1=1,arg2=FULLDATE_MONTH_JANUARY,arg3=false},
@@ -432,14 +431,14 @@ function module.options:Load()
 			{text = FULLDATE_MONTH_NOVEMBER,func = FilterMonth,arg1=11,arg2=FULLDATE_MONTH_NOVEMBER,arg3=false},
 			{text = FULLDATE_MONTH_DECEMBER,func = FilterMonth,arg1=12,arg2=FULLDATE_MONTH_DECEMBER,arg3=false},
 		}
-		self.DialogSelectBoss.dateFrom_Month.List = FM		
-		
+		self.DialogSelectBoss.dateFrom_Month.List = FM
+
 		local maxYear = C_Calendar_GetDate().year
 		local FY = {{text = " - ",func = FilterYear,arg2=false},}
 		for i=maxYear-5,maxYear do
 			FY[#FY+1]={text = i,func = FilterYear,arg1=i,arg2=false}
 		end
-		self.DialogSelectBoss.dateFrom_Year.List = FY		
+		self.DialogSelectBoss.dateFrom_Year.List = FY
 	end
 	do
 		local FD = {{text = " - ",func = FilterDay,arg2=true},}
@@ -447,7 +446,7 @@ function module.options:Load()
 			FD[#FD+1]={text = i,func = FilterDay,arg1=i,arg2=true}
 		end
 		self.DialogSelectBoss.dateTo_Day.List = FD
-		
+
 		local FM = {
 			{text = " - ",func = FilterMonth,arg3=true},
 			{text = FULLDATE_MONTH_JANUARY,func = FilterMonth,arg1=1,arg2=FULLDATE_MONTH_JANUARY,arg3=true},
@@ -463,19 +462,18 @@ function module.options:Load()
 			{text = FULLDATE_MONTH_NOVEMBER,func = FilterMonth,arg1=11,arg2=FULLDATE_MONTH_NOVEMBER,arg3=true},
 			{text = FULLDATE_MONTH_DECEMBER,func = FilterMonth,arg1=12,arg2=FULLDATE_MONTH_DECEMBER,arg3=true},
 		}
-		self.DialogSelectBoss.dateTo_Month.List = FM		
-		
+		self.DialogSelectBoss.dateTo_Month.List = FM
+
 		local maxYear = C_Calendar_GetDate().year
 		local FY = {{text = " - ",func = FilterYear,arg2=true},}
 		for i=maxYear-5,maxYear do
 			FY[#FY+1]={text = i,func = FilterYear,arg1=i,arg2=true}
 		end
-		self.DialogSelectBoss.dateTo_Year.List = FY		
+		self.DialogSelectBoss.dateTo_Year.List = FY
 	end
-	
-	
+
 	self.EditPage = ELib:Popup(EDIT):Size(650,630)
-	
+
 	self.EditPage.classSelectDropDown = ELib:DropDownButton(self,"",150,ExRT.F.table_len(ExRT.GDB.ClassList)+1)
 	self.EditPage.classSelectDropDown.isModern = true
 	do
@@ -497,7 +495,7 @@ function module.options:Load()
 		self.EditPage.classSelectDropDown.List = List
 	end
 	self.EditPage.classSelectDropDown:Hide()
-	
+
 	self.EditPage.names = {}
 	for i=1,40 do
 		self.EditPage.names[i] = ELib:Edit(self.EditPage):Size(150,20)
@@ -508,7 +506,7 @@ function module.options:Load()
 		else
 			self.EditPage.names[i]:Point("TOPLEFT",self.EditPage.names[i-1],"BOTTOMLEFT",0,-5)
 		end
-		
+
 		local classButton = ELib:Button(self.EditPage.names[i],"",1):Point("LEFT",self.EditPage.names[i],"RIGHT",5,0):Size(20,20):OnClick(function(self)
 			local x,y = ExRT.F.GetCursorPos(self)
 			module.options.EditPage.classSelectDropDown:SetPoint("TOPLEFT",self,x,-y)
@@ -524,7 +522,7 @@ function module.options:Load()
 	do
 		self.EditPage.boss = ELib:Edit(self.EditPage):Size(240,20):Point("TOPRIGHT",-15,-50)
 		local txtboss = ELib:Text(self.EditPage.boss,L.AttendanceFilterBoss):Color():Bottom():Left():Point("BOTTOMLEFT",self.EditPage.boss,"TOPLEFT",5,3)
-		
+
 		self.EditPage.diff_selected = nil
 		self.EditPage.diff = ELib:DropDown(self.EditPage,220,5):Point("TOPRIGHT",-15,-100):Size(240)
 		local txtdiff = ELib:Text(self.EditPage.diff,L.AttendanceFilterDiff):Color():Bottom():Left():Point("BOTTOMLEFT",self.EditPage.diff,"TOPLEFT",5,3)
@@ -540,12 +538,12 @@ function module.options:Load()
 			{text = module.db.diffNames[16],func = diff_SetVaule, arg1 = 16},
 			{text = L.minimapmenuclose,func = ELib.ScrollDropDown.Close},
 		}
-		
+
 		self.EditPage.groupsize = ELib:Edit(self.EditPage,nil,true):Size(240,20):Point("TOPRIGHT",-15,-150)
 		local txtgsize = ELib:Text(self.EditPage.groupsize,FLEX_RAID_SIZE_LABEL..":"):Color():Bottom():Left():Point("BOTTOMLEFT",self.EditPage.groupsize,"TOPLEFT",5,3)
-		
+
 		self.EditPage.isKill = ELib:Check(self.EditPage,COMBATLOG_HIGHLIGHT_KILL):Point("TOPLEFT",self.EditPage.groupsize, "BOTTOMLEFT", 0,-30)
-		
+
 		self.EditPage.Save = ELib:Button(self.EditPage,EDIT_TICKET):Point("BOTTOMRIGHT",-15,20):Size(240,25):OnClick(function()
 			local data = self.EditPage.data
 			for i=1,40 do
@@ -557,27 +555,27 @@ function module.options:Load()
 				end
 				data[i] = name
 			end
-			
+
 			data.g = tonumber(self.EditPage.groupsize:GetText())
 			data.d = self.EditPage.diff_selected
 			data.eN = self.EditPage.boss:GetText()
 			data.k = self.EditPage.isKill:GetChecked() and true or nil
-		
+
 			self.EditPage:Hide()
 			UpdateData()
 			UpdatePersonalData()
 		end)
 	end
-	
+
 	function self.EditPage:OnShow()
 		local data = self.data
-		
+
 		for i=1,40 do
 			local name = data[i]
 			if not name then
 				self.names[i]:SetText("")
 				self.names[i].class = "WARRIOR"
-				self.names[i]:SetTextColor(ExRT.F.classColorNum("WARRIOR")) 
+				self.names[i]:SetTextColor(ExRT.F.classColorNum("WARRIOR"))
 			else
 				local C = name:sub(1,1)
 				name = name:sub(2)
@@ -587,14 +585,14 @@ function module.options:Load()
 				self.names[i]:SetText(name)
 			end
 		end
-		
+
 		self.diff_selected = data.d
 		self.diff:SetText( data.d and module.db.diffNames[ data.d ] or " - " )
 		self.groupsize:SetText(data.g or "")
 		self.boss:SetText(data.eN or "unk")
 		self.isKill:SetChecked(data.k)
 	end
-	
+
 	function UpdateData()
 		local list,d,c = {},{},{}
 		local bossList,diffList = {},{}
@@ -604,8 +602,8 @@ function module.options:Load()
 				local isDiffExist = ExRT.F.table_find(diffList,diff)
 				if not isDiffExist then
 					diffList[#diffList + 1] = diff
-				end			
-			
+				end
+
 				if diff == 14 then
 					diff = " (N)"
 				elseif diff == 15 then
@@ -618,7 +616,7 @@ function module.options:Load()
 			end
 			local isKill = data.k and " [kill]" or ""
 			d[#d+1] = {date("%d/%m/%Y %H:%M:%S",data.t).." - "..(data.eN or "unk")..diff..isKill,data.t,data}
-			
+
 			local isBossExist = ExRT.F.table_find(bossList,data.eN)
 			if not isBossExist then
 				bossList[#bossList + 1] = data.eN
@@ -633,7 +631,7 @@ function module.options:Load()
 		self.list.L = list
 		self.list.D = d
 		self.list:Update()
-		
+
 		local dropDownBoss = {
 			{text = " - ",func = FilterBoss,},
 		}
@@ -641,7 +639,7 @@ function module.options:Load()
 			dropDownBoss[#dropDownBoss+1]={ text = bossList[i],func = FilterBoss,arg1=bossList[i] }
 		end
 		self.DialogSelectBoss.bossList.List = dropDownBoss
-		
+
 		local dropDownDiff = {
 			{text = " - ",func = FilterDiff,},
 		}
@@ -654,9 +652,9 @@ function module.options:Load()
 		self.DialogSelectBoss.diffList.List = dropDownDiff
 	end
 	UpdateData()
-	
+
 	self.stats = ELib:ScrollTableList(self,0,50,75,50,75):Point("TOPLEFT",self.list,"BOTTOMLEFT",0,-35):Size(550,195)
-	
+
 	function UpdatePersonalData()
 		local alts = {}
 		local nameToClass = {}
@@ -683,7 +681,7 @@ function module.options:Load()
 				end
 			end
 		end
-	
+
 		local c,d = self.list.C,self.list.D
 		local data,count = {},0
 		local dataUnsorted = {}
@@ -731,9 +729,9 @@ function module.options:Load()
 		self.stats:Update()
 	end
 	UpdatePersonalData()
-	
+
 	self.sortBytext = ELib:Text(self,COMPACT_UNIT_FRAME_PROFILE_SORTBY,11):Point("TOPLEFT",self.stats,"TOPRIGHT",10,-5)
-	
+
 	self.sortBy1 = ELib:Radio(self,"1",VMRT.Attendance.OptionsSortPD):Point("TOPLEFT",self.stats,"TOPRIGHT",5,-20):OnClick(function()
 		VMRT.Attendance.OptionsSortPD = true
 		self.sortBy1:SetChecked(true)
@@ -746,9 +744,9 @@ function module.options:Load()
 		self.sortBy2:SetChecked(true)
 		UpdatePersonalData()
 	end)
-	
+
 	local deleteReady = nil
-	
+
 	self.rightClickDropDown = ELib:DropDownButton(self,"",150,3)
 	self.rightClickDropDown.isModern = true
 	self.rightClickDropDown.List = {
@@ -788,7 +786,7 @@ function module.options:Load()
 		self.rightClickDropDown:SetPoint("TOPLEFT",self.list,x,-y)
 		self.rightClickDropDown:Click()
 	end
-	
+
 	function self.list:SetListValue(index,button,...)
 		if button ~= "RightButton" then
 			UpdatePersonalData()
@@ -797,12 +795,10 @@ function module.options:Load()
 		end
 	end
 
-
-
-	self.saveRoster = ELib:Button(self,L.AttendanceSaveCurrent):Size(200,20):Point("RIGHT",self.clearButton,"LEFT",-5,0):OnClick(function() 
+	self.saveRoster = ELib:Button(self,L.AttendanceSaveCurrent):Size(200,20):Point("RIGHT",self.clearButton,"LEFT",-5,0):OnClick(function()
 		SaveCurrentRaidRoster()
 	end)
-	
+
 	self.HelpPlate = {
 		FramePos = { x = 0, y = 0 },FrameSize = { width = 660, height = 615 },
 		[1] = { ButtonPos = { x = 150,	y = -65 },  	HighLightBox = { x = 0, y = -0, width = 560, height = 180 },		ToolTipDir = "RIGHT",	ToolTipText = L.AttendanceHelpTop },
@@ -813,11 +809,11 @@ function module.options:Load()
 		self.HELPButton = ExRT.lib.CreateHelpButton(self,self.HelpPlate)
 		self.HELPButton:SetPoint("CENTER",self,"TOPLEFT",0,15)
 	end
-	
+
 	function self:UpdatePageData()
 		UpdateData()
 	end
-	
+
 	function self:OnShow()
 		UpdateData()
 	end
@@ -828,11 +824,11 @@ function module.main:ADDON_LOADED()
 	VMRT.Attendance = VMRT.Attendance or {}
 	VMRT.Attendance.data = VMRT.Attendance.data or {}
 	VMRT.Attendance.alts = VMRT.Attendance.alts or {}
-	
+
 	module:RegisterEvents('ENCOUNTER_START','ENCOUNTER_END','GROUP_ROSTER_UPDATE')
 	module:RegisterSlash()
 	module:RegisterAddonMessage()
-	
+
 	module.main:GROUP_ROSTER_UPDATE()
 end
 
@@ -850,7 +846,7 @@ function SaveRaidRoster(encounterID,encounterName,difficultyID,groupSize,isKill)
 	}
 	VMRT.Attendance.data[#VMRT.Attendance.data + 1] = s
 	local ppgroup = {0,0,0,0,0,0,0,0}
-	
+
 	for i=1,40 do
 		local name, rank, subgroup, level, _, class, zone, online, isDead, role, isML = GetRaidRosterInfo(i)
 		if name then
@@ -859,7 +855,7 @@ function SaveRaidRoster(encounterID,encounterName,difficultyID,groupSize,isKill)
 			s[pos] = classToLetter[class]..name
 		end
 	end
-	
+
 	if module.options:IsShown() then
 		module.options:UpdatePageData()
 	end
@@ -927,7 +923,7 @@ function module:addonMessage(sender, prefix, event, encounterID, encounterName, 
 end
 
 function module.main:ENCOUNTER_START(encounterID, encounterName, difficultyID, groupSize)
-	if not IsInRaid() then	
+	if not IsInRaid() then
 		return
 	end
 	if not ExRT.isMN then
@@ -938,7 +934,7 @@ function module.main:ENCOUNTER_START(encounterID, encounterName, difficultyID, g
 end
 
 function module.main:ENCOUNTER_END(encounterID, encounterName, difficultyID, groupSize, isKill)
-	if not IsInRaid() then	
+	if not IsInRaid() then
 		return
 	end
 	if ExRT.isMN then

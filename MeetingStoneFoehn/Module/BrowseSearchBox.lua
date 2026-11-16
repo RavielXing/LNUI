@@ -284,27 +284,25 @@ function BrowsePanel:ReclaimSearchBox()
     self.SearchBox:SetParent(self)
     self.SearchBox:SetPoint('LEFT', self.ActivityDropdown, 'RIGHT', 20, 0)
     self.SearchBox:SetWidth(220)
-    if UI.native then
-        if not self.SearchBoxNativeHeight or self.SearchBoxNativeHeight <= 0 then
-            local height = self.SearchBox:GetHeight()
-            self.SearchBoxNativeHeight = height and height > 0 and height or 20
-            self.SearchBoxPieceHeights = {}
-            for _, key in ipairs(SEARCH_PIECES) do
-                local piece = self.SearchBox[key]
-                if piece then
-                    self.SearchBoxPieceHeights[key] = piece:GetHeight()
-                end
+    if not self.SearchBoxNativeHeight or self.SearchBoxNativeHeight <= 0 then
+        local height = self.SearchBox:GetHeight()
+        self.SearchBoxNativeHeight = height and height > 0 and height or 20
+        self.SearchBoxPieceHeights = {}
+        for _, key in ipairs(SEARCH_PIECES) do
+            local piece = self.SearchBox[key]
+            if piece then
+                self.SearchBoxPieceHeights[key] = piece:GetHeight()
             end
         end
-        SetSearchBoxHeight(self.SearchBox, 26)
     end
+    SetSearchBoxHeight(self.SearchBox, 26)
 end
 
 function BrowsePanel:ReleaseSearchBox()
     -- 候选框是面板的子框，面板一藏就看不见，但显示标记还在，下次打开面板会带着上次的候选冒出来。
     -- 失焦那条路不一定赶在还回去之前跑（还回去以后失焦走暴雪脚本），所以这里直接收。
     self.AutoCompleteFrame:Hide()
-    if UI.native and self.SearchBoxNativeHeight then
+    if self.SearchBoxNativeHeight then
         self.SearchBox:SetHeight(self.SearchBoxNativeHeight)
         for _, key in ipairs(SEARCH_PIECES) do
             local piece = self.SearchBox[key]

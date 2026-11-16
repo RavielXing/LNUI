@@ -8,6 +8,7 @@ Postal_OpenAll.description2 = L[ [[|cFFFFCC00*|r Simple filters are available fo
 |cFFFFCC00*|r OpenAll will skip CoD mails and mails from Blizzard.
 |cFFFFCC00*|r Disable the Verbose option to stop the chat spam while opening mail.]] ]
 
+-- luacheck: globals InboxFrame
 
 local MAX_MAIL_SHOWN = 100
 local mailIndex, attachIndex
@@ -21,6 +22,7 @@ local invFull, invAlmostFull
 local openAllOverride
 local firstMailDaysLeft
 
+-- WoW 10.0 Release Show/Hide Frame Handlers
 function Postal_OpenAll:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(eventName, ...)
 	local paneType = ...
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_OpenAll:MAIL_SHOW() end
@@ -31,6 +33,7 @@ function Postal_OpenAll:PLAYER_INTERACTION_MANAGER_FRAME_HIDE(eventName, ...)
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_OpenAll:MAIL_CLOSED() end
 end
 
+-- Frame to process opening mail
 local updateFrame = CreateFrame("Frame")
 updateFrame:Hide()
 updateFrame:SetScript("OnShow", function(self)
@@ -48,6 +51,7 @@ updateFrame:SetScript("OnUpdate", function(self, elapsed)
 	end
 end)
 
+-- Frame to refresh the Inbox
 local refreshFrame = CreateFrame("Frame", nil, MailFrame)
 refreshFrame:Hide()
 refreshFrame:SetScript("OnShow", function(self)
@@ -94,6 +98,7 @@ function Postal_OpenAll:OnEnable()
 		button:SetFrameLevel(button:GetFrameLevel() + 1)
 	end
 	if not Postal_OpenAllMenuButton then
+		-- Create the Menu Button
 		Postal_OpenAllMenuButton = CreateFrame("Button", "Postal_OpenAllMenuButton", InboxFrame);
 		Postal_OpenAllMenuButton:SetWidth(30);
 		Postal_OpenAllMenuButton:SetHeight(30);
@@ -117,7 +122,8 @@ function Postal_OpenAll:OnEnable()
 	else
 		Postal_OpenAll:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 	end
-	OpenAllMail:Hide() 
+	-- For enabling after a disable
+	OpenAllMail:Hide() -- hide Blizzard's Open All button
 	button:Show()
 	Postal_OpenAllMenuButton:SetScript("OnHide", Postal_DropDownMenu.HideMenu)
 	Postal_OpenAllMenuButton:Show()
@@ -126,7 +132,7 @@ end
 function Postal_OpenAll:OnDisable()
 	self:Reset()
 	button:Hide()
-	OpenAllMail:Show() 
+	OpenAllMail:Show() -- show Blizzard's Open All button
 	Postal_OpenAllMenuButton:SetScript("OnHide", nil)
 	Postal_OpenAllMenuButton:Hide()
 end
@@ -171,17 +177,18 @@ end
 function Postal_OpenAll:ProcessNext()
 	local currentFirstMailDaysLeft = select(7, GetInboxHeaderInfo(1))
 	if currentFirstMailDaysLeft ~= 0 and currentFirstMailDaysLeft ~= firstMailDaysLeft then
-		return self:OpenAll(true) 
+		return self:OpenAll(true) -- tail call
 	end
 
 	if mailIndex > 0 then
+		-- Check if we need to wait for the mailbox to change
 		if wait then
 			local attachCount, goldCount = Postal:CountItemsAndMoney()
 			if lastNumGold ~= goldCount then
 				wait = false
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() 
+				return self:ProcessNext() -- tail call
 			elseif lastNumAttach ~= attachCount then
 				wait = false
 				attachIndex = attachIndex - 1
@@ -189,7 +196,7 @@ function Postal_OpenAll:ProcessNext()
 					lastItem = false
 					mailIndex = mailIndex - 1
 					attachIndex = ATTACHMENTS_MAX_RECEIVE
-					return self:ProcessNext() 
+					return self:ProcessNext() -- tail call
 				end
 			else
 				updateFrame:Show()
@@ -199,33 +206,38 @@ function Postal_OpenAll:ProcessNext()
 
 		local sender, msgSubject, msgMoney, msgCOD, _, msgItem, _, _, msgText, _, isGM = select(3, GetInboxHeaderInfo(mailIndex))
 
+		-- Skip mail if it contains a CoD or if its from a GM
 		if (msgCOD and msgCOD > 0) or (isGM) then
 			skipFlag = true
 			mailIndex = mailIndex - 1
 			attachIndex = ATTACHMENTS_MAX_RECEIVE
-			return self:ProcessNext() 
+			return self:ProcessNext() -- tail call
 		end
 
+		-- Filter by mail type
 		local mailType = Postal:GetMailType(msgSubject)
 		if mailType == "NonAHMail" then
 			if msgItem and Postal.db.profile.OpenAll.Postmaster and sender
-			   and (sender:find(L["The Postmaster"]) 	
-			     or sender:find(L["Thaumaturge Vashreen"]))	
+			   and (sender:find(L["The Postmaster"])
+			     or sender:find(L["Thaumaturge Vashreen"]))
 			   then
+				-- open attachments below
 			elseif openAllOverride or Postal.db.profile.OpenAll.Attachments then
-			else	
+				-- open attachments and/or money below
+			else
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() 
+				return self:ProcessNext() -- tail call
 			end
 		else
 			if not (openAllOverride or Postal.db.profile.OpenAll[mailType]) then
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
-				return self:ProcessNext() 
+				return self:ProcessNext() -- tail call
 			end
 		end
 
+		-- Print message on next mail
 		if Postal.db.profile.OpenAll.SpamChat and attachIndex == ATTACHMENTS_MAX_RECEIVE then
 			if not invFull or msgMoney > 0 then
 				local moneyString = msgMoney > 0 and " ["..Postal:GetMoneyString(msgMoney).."]" or ""
@@ -238,15 +250,17 @@ function Postal_OpenAll:ProcessNext()
 			end
 		end
 
+		-- Find next attachment index backwards
 		while not GetInboxItemLink(mailIndex, attachIndex) and attachIndex > 0 do
 			attachIndex = attachIndex - 1
 		end
 
+		-- Check for free bag space
 		if attachIndex > 0 and not invFull and Postal.db.profile.OpenAll.KeepFreeSpace>0 then
 			local free=0
 			for bag=0,NUM_BAG_SLOTS do
 				local bagFree, bagFam
-					bagFree, bagFam = C_Container.GetContainerNumFreeSlots(bag)
+				bagFree, bagFam = C_Container.GetContainerNumFreeSlots(bag)
 				if bagFam==0 then
 					free = free + bagFree
 				end
@@ -260,6 +274,7 @@ function Postal_OpenAll:ProcessNext()
 			end
 		end
 
+		-- If inventory is full, check if the item to be looted can stack with an existing stack
 		local lootFlag = false
 		if attachIndex > 0 and invFull then
 			local name, itemID, itemTexture, count, quality, canUse = GetInboxItem(mailIndex, attachIndex)
@@ -325,14 +340,13 @@ function Postal_OpenAll:ProcessNext()
 		else
 			mailIndex = mailIndex - 1
 			attachIndex = ATTACHMENTS_MAX_RECEIVE
-			return self:ProcessNext() 
+			return self:ProcessNext() -- tail call
 		end
 
 	else
-
 		local numItems, totalItems = GetInboxNumItems()
 		if numUnshownItems ~= totalItems - numItems then
-			return self:OpenAll(true) 
+			return self:OpenAll(true) -- tail call
 		elseif totalItems > numItems and numItems < MAX_MAIL_SHOWN then
 			Postal:Print(L["Not all messages are shown, refreshing mailbox soon to continue Open All..."])
 			refreshFrame:Show()
@@ -350,7 +364,9 @@ function Postal_OpenAll:Reset(event)
 	self:UnregisterEvent("UI_ERROR_MESSAGE")
 	button:SetText(L["Open All"])
 	Postal:DisableInbox()
-	InboxFrame_Update()
+	-- 12.1.5: InboxFrame_Update 全局函数已移除，不再调用。
+	-- 收件匣刷新由 Blizzard 的 MAIL_INBOX_UPDATE 事件自行处理，
+	-- OpenAll 自身的按钮状态只需要恢复文本和取消 DisableInbox 即可。
 	if event == "MAIL_CLOSED" or event == "PLAYER_LEAVING_WORLD" or (event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and paneType == Enum.PlayerInteractionType.MailInfo) then
 		if Postal.WOWBCClassic then
 			self:UnregisterEvent("MAIL_CLOSED")

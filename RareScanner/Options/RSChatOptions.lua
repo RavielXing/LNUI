@@ -1,6 +1,4 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -9,24 +7,17 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSChatOptions = private.NewLib("RareScannerChatOptions")
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
--- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 
 local options
 
------------------------------------------------------------------------
--- Options tab: Chat options
------------------------------------------------------------------------
-
-function RSChatOptions.GetChatOptions()	
+function RSChatOptions.GetChatOptions()
 	if (not options) then
 		options = {
 			type = "group",
@@ -59,8 +50,7 @@ function RSChatOptions.GetChatOptions()
 						if (value and strtrim(value) == '') then
 							value = nil
 						end
-						
-						-- Creates a new one
+
 						RSConfigDB.SetChatWindowName(value)
 						RSLogger:CreateChatFrame(value)
 					end,
@@ -252,8 +242,8 @@ function RSChatOptions.GetChatOptions()
 							type = "color",
 							name = AL["CHAT_LINK_COLORS_NPC"],
 							desc = AL["CHAT_LINK_COLORS_NPC_DESC"],
-							get = function() 
-								return RSUtils.HexToRGB(RSConfigDB.GetChatLinkColorNpc()) 
+							get = function()
+								return RSUtils.HexToRGB(RSConfigDB.GetChatLinkColorNpc())
 							end,
 							set = function(_, r, g, b)
 								if (r and g and b) then

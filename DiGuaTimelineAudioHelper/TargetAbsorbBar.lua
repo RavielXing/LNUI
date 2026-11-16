@@ -1,20 +1,20 @@
 
 local addonName, addonTable = ...
 
-local UNIT = "boss1"            
-local WIDTH, HEIGHT = 260, 32   
-local POS_X, POS_Y = 0, 223     
+local UNIT = "boss1"
+local WIDTH, HEIGHT = 260, 32
+local POS_X, POS_Y = 0, 223
 
 local MAX_MODE = "keystone"
 
-local KEYSTONE_BASE_LEVEL = 12       
-local KEYSTONE_BASE_VALUE = 5000000  
-local KEYSTONE_STEP = 0.09           
+local KEYSTONE_BASE_LEVEL = 12
+local KEYSTONE_BASE_VALUE = 5000000
+local KEYSTONE_STEP = 0.09
 
 local VALUE_MAX = 5000000
 
 local CAPTURE_WINDOW = 0.6
-local USE_AURA_TRIGGER = true 
+local USE_AURA_TRIGGER = true
 
 local HIDE_WHEN_NO_SHIELD = true
 
@@ -23,15 +23,15 @@ local DEBUG = false
 local POLL_INTERVAL = 0.2
 
 local bar, valueText, percentSign
-local peak             
-local captureUntil = 0 
-local lastSig          
-local fullW            
-local lastPctOK        
-local minW, maxW       
-local anchorAllowed = false 
-local lastAlphaInfo    
-local probeOK = false  
+local peak
+local captureUntil = 0
+local lastSig
+local fullW
+local lastPctOK
+local minW, maxW
+local anchorAllowed = false
+local lastAlphaInfo
+local probeOK = false
 
 local function StartCapture()
     captureUntil = GetTime() + CAPTURE_WINDOW
@@ -64,13 +64,13 @@ local function KeystoneMaxValue()
         local ok, l = pcall(function()
             local v = C_ChallengeMode.GetActiveKeystoneInfo()
             if type(v) ~= "number" then return nil end
-            if v < 0 then return nil end 
+            if v < 0 then return nil end
             return v
         end)
         if ok and l and l > 0 then level = l end
     end
 
-    if level ~= keystoneLevel then 
+    if level ~= keystoneLevel then
         keystoneLevel = level
         local v = KEYSTONE_BASE_VALUE * (1 + KEYSTONE_STEP) ^ (level - KEYSTONE_BASE_LEVEL)
         if v < 1 then v = 1 end
@@ -91,7 +91,7 @@ end
 local function TryFillWidth()
     local ok, w = pcall(function()
         local width = bar:GetStatusBarTexture():GetWidth()
-        if width < 0 then return 0 end 
+        if width < 0 then return 0 end
         return width
     end)
     if ok and type(w) == "number" then return w end
@@ -121,12 +121,12 @@ end
 
 local probe = CreateFrame("StatusBar", nil, UIParent)
 probe:SetSize(100, 10)
-probe:SetPoint("CENTER", UIParent, "CENTER", 0, -20000) 
+probe:SetPoint("CENTER", UIParent, "CENTER", 0, -20000)
 probe:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
 probe:SetMinMaxValues(0, 1)
 probe:SetValue(0)
-probe:SetAlpha(0) 
-probe:Show()      
+probe:SetAlpha(0)
+probe:Show()
 
 local function CalibrateProbe()
     if probeOK then return end
@@ -149,7 +149,7 @@ local PCT_OPTIONS = {
         },
     },
 }
-local pctFormatOK 
+local pctFormatOK
 local function InitPercentFormat()
     if pctFormatOK ~= nil then return end
     pctFormatOK = false
@@ -167,7 +167,7 @@ local function ProbePercentText(absorb, maxValue)
         probe:SetValue(absorb)
         local w = probe:GetStatusBarTexture():GetWidth()
         if pctFormatOK then return AbbreviateLargeNumbers(w, PCT_OPTIONS) end
-        return AbbreviateNumbers(w) 
+        return AbbreviateNumbers(w)
     end)
     if ok and type(text) == "string" then return text end
     return nil
@@ -176,10 +176,10 @@ end
 local function Paint()
     if not bar then return end
     local absorb = UnitGetTotalAbsorbs(UNIT) or 0
-    local hasShield = CompareAbsorb(absorb) 
+    local hasShield = CompareAbsorb(absorb)
 
     if hasShield == false then
-        peak = nil 
+        peak = nil
     elseif hasShield == true then
         if peak == nil then
             peak = absorb
@@ -188,7 +188,7 @@ local function Paint()
             if ok and bigger then peak = absorb end
         end
     elseif captureUntil > GetTime() then
-        peak = absorb 
+        peak = absorb
     end
 
     local maxValue
@@ -254,7 +254,7 @@ local function Paint()
         local alphaInfo
         local okA, a = pcall(function()
             local alpha = bar:GetAlpha()
-            if alpha < 0 then return 0 end 
+            if alpha < 0 then return 0 end
             return string.format("%.2f", alpha)
         end)
         alphaInfo = (okA and a) or "secret/读不到"
@@ -277,17 +277,17 @@ local function Refresh()
         bar:Show()
         Paint()
     else
-        bar:Hide() 
+        bar:Hide()
     end
 end
 
 local function BuildBar()
     bar = CreateFrame("StatusBar", "DiGuaTargetAbsorbBar", UIParent, "BackdropTemplate")
     bar:SetSize(WIDTH, HEIGHT)
-    ApplySavedPosition(bar)                 
+    ApplySavedPosition(bar)
     bar:SetFrameStrata("MEDIUM")
-    bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8") 
-    bar:SetStatusBarColor(0.34, 0.62, 0.80) 
+    bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
+    bar:SetStatusBarColor(0.34, 0.62, 0.80)
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(0)
     bar:SetBackdrop({
@@ -296,8 +296,8 @@ local function BuildBar()
         edgeSize = 1,
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })
-    bar:SetBackdropColor(0, 0, 0, 0.35)    
-    bar:SetBackdropBorderColor(0, 0, 0, 0.7) 
+    bar:SetBackdropColor(0, 0, 0, 0.35)
+    bar:SetBackdropBorderColor(0, 0, 0, 0.7)
 
     valueText = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     valueText:SetPoint("CENTER", bar, "CENTER", 0, 0)
@@ -328,7 +328,7 @@ moveFrame:SetBackdrop({
     tileSize = 16,
     insets = { left = 3, right = 3, top = 3, bottom = 3 },
 })
-moveFrame:SetBackdropColor(0.25, 0.65, 1, 0.4) 
+moveFrame:SetBackdropColor(0.25, 0.65, 1, 0.4)
 moveFrame.text = moveFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 moveFrame.text:SetPoint("CENTER")
 moveFrame.text:SetText("boss1 护盾条")
@@ -385,23 +385,23 @@ function addonTable.SetTargetAbsorbBarEnabled(on)
         Refresh()
     else
         if bar then bar:Hide() end
-        peak = nil 
+        peak = nil
     end
     ApplyAnchorVisibility()
 end
 
 local f = CreateFrame("Frame")
-f:RegisterUnitEvent("UNIT_ABSORB_AMOUNT_CHANGED", UNIT) 
+f:RegisterUnitEvent("UNIT_ABSORB_AMOUNT_CHANGED", UNIT)
 f:RegisterUnitEvent("UNIT_MAXHEALTH", UNIT)
-if MAX_MODE == "peak" then                             
-    f:RegisterUnitEvent("UNIT_AURA", UNIT)             
+if MAX_MODE == "peak" then
+    f:RegisterUnitEvent("UNIT_AURA", UNIT)
 end
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
-f:RegisterEvent("PLAYER_LOGIN")                        
-f:RegisterEvent("PLAYER_REGEN_DISABLED")               
-f:RegisterEvent("PLAYER_REGEN_ENABLED")                
-f:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")      
-if UNIT == "target" or UNIT == "focus" then            
+f:RegisterEvent("PLAYER_LOGIN")
+f:RegisterEvent("PLAYER_REGEN_DISABLED")
+f:RegisterEvent("PLAYER_REGEN_ENABLED")
+f:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
+if UNIT == "target" or UNIT == "focus" then
     f:RegisterEvent("PLAYER_TARGET_CHANGED")
 end
 
@@ -446,7 +446,6 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
         Refresh()
         return
     end
-
 
     Refresh()
 end)

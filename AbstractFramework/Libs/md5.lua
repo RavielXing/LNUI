@@ -4,14 +4,6 @@ if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local md5, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not md5 then return end
 
-
-
-
-
-
-
-
-
 local char, byte, format, rep, sub =
     string.char, string.byte, string.format, string.rep, string.sub
 local bit_or, bit_and, bit_not, bit_xor, bit_rshift, bit_lshift
@@ -57,7 +49,7 @@ else
             end
         end
 
-        local to_bits 
+        local to_bits
 
         bit_not = function(n)
             local tbl = to_bits(n)
@@ -180,8 +172,6 @@ else
     end
 end
 
-
-
 local function str2bei(s)
     local v = 0
     for i = 1, #s do
@@ -209,7 +199,6 @@ else
     end
 end
 
-
 local function cut_le_str(s)
     return {
         str2lei(sub(s, 1, 4)),
@@ -230,7 +219,6 @@ local function cut_le_str(s)
         str2lei(sub(s, 61, 64)),
     }
 end
-
 
 local CONSTS = {
     0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,
@@ -337,7 +325,6 @@ local function transform(A, B, C, D, X)
         bit_and(C + c, 0xFFFFFFFF), bit_and(D + d, 0xFFFFFFFF)
 end
 
-
 local function md5_update(self, s)
     s = tostring(s)
     self.pos = self.pos + #s
@@ -345,7 +332,7 @@ local function md5_update(self, s)
     for ii = 1, #s - 63, 64 do
         local X = cut_le_str(sub(s, ii, ii + 63))
         assert(#X == 16)
-        X[0] = table.remove(X, 1) 
+        X[0] = table.remove(X, 1)
         self.a, self.b, self.c, self.d = transform(self.a, self.b, self.c, self.d, X)
     end
     self.buf = sub(s, math.floor(#s / 64) * 64 + 1, #s)
@@ -366,7 +353,6 @@ local function md5_finish(self)
     assert(self.pos % 64 == 0)
     return lei2str(self.a) .. lei2str(self.b) .. lei2str(self.c) .. lei2str(self.d)
 end
-
 
 function md5.new()
     return {

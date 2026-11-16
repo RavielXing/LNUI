@@ -1,8 +1,6 @@
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
-
-
 local plugins = 'HandyNotes_ZarPlugins'
 if _G[plugins] == nil then _G[plugins] = {} end
 _G[plugins][#_G[plugins] + 1] = ns
@@ -190,8 +188,6 @@ local function BootstrapDevelopmentEnvironment()
 
 end
 
-
-
 _G[ADDON_NAME .. 'QuestHistory'] = function(count)
     local history = ns.GetDatabaseTable('quest_id_history')
     if #history == 0 then return print('Quest ID history is empty') end
@@ -226,8 +222,6 @@ _G[ADDON_NAME .. 'CurrencyHistory'] = function(count)
     end
 end
 
-
-
 local hidden = {}
 _G[ADDON_NAME .. 'RemovePins'] = function()
     for k, v in pairs(WorldMapFrame.pinPools) do
@@ -239,7 +233,6 @@ _G[ADDON_NAME .. 'RemovePins'] = function()
         end
     end
 end
-
 
 function ns.Debug(...)
     if not ns.addon.db then return end
@@ -256,7 +249,6 @@ function ns.Error(...)
     if ns:GetOpt('development') then print(ns.color.Red('ERROR:'), ...) end
 end
 
-
 _G[ADDON_NAME .. 'ScanQuestObjectives'] =
     function(start, end_)
         local function attemptObjectiveInfo(quest, index)
@@ -271,6 +263,5 @@ _G[ADDON_NAME .. 'ScanQuestObjectives'] =
             for j = 0, 10, 1 do attemptObjectiveInfo(i, j) end
         end
     end
-
 
 ns.BootstrapDevelopmentEnvironment = BootstrapDevelopmentEnvironment

@@ -1,8 +1,9 @@
 local _, Cell = ...
 local L = Cell.L
-local F = Cell.funcs
-local I = Cell.iFuncs
 
+local F = Cell.funcs
+
+local I = Cell.iFuncs
 
 local enabledIndicators = {}
 local customIndicators = {
@@ -14,6 +15,7 @@ Cell.snippetVars.enabledIndicators = enabledIndicators
 Cell.snippetVars.customIndicators = customIndicators
 
 function I.UpdateIndicatorTable(indicatorTable)
+
     if indicatorTable["type"] == "built-in" or type(indicatorTable["auras"]) ~= "table" then
         return
     end
@@ -25,29 +27,29 @@ function I.UpdateIndicatorTable(indicatorTable)
 
     if indicatorTable["type"] == "icons" then
         customIndicators[auraType][indicatorName] = {
-            ["auras"] = F.ConvertSpellTable(indicatorTable["auras"], indicatorTable["trackByName"]), 
+            ["auras"] = F.ConvertSpellTable(indicatorTable["auras"], indicatorTable["trackByName"]),
             ["found"] = {},
             ["num"] = indicatorTable["num"],
         }
     elseif indicatorTable["type"] == "bars" or indicatorTable["type"] == "blocks" then
         customIndicators[auraType][indicatorName] = {
-            ["auras"] = F.ConvertSpellTable_WithColor(indicatorTable["auras"], indicatorTable["trackByName"]), 
+            ["auras"] = F.ConvertSpellTable_WithColor(indicatorTable["auras"], indicatorTable["trackByName"]),
             ["hasColor"] = true,
             ["found"] = {},
             ["num"] = indicatorTable["num"],
         }
     elseif indicatorTable["type"] == "border" then
         customIndicators[auraType][indicatorName] = {
-            ["auras"] = F.ConvertSpellTable_WithColor(indicatorTable["auras"], indicatorTable["trackByName"]), 
+            ["auras"] = F.ConvertSpellTable_WithColor(indicatorTable["auras"], indicatorTable["trackByName"]),
             ["hasColor"] = true,
             ["top"] = {},
             ["topOrder"] = {},
         }
     else
         customIndicators[auraType][indicatorName] = {
-            ["auras"] = F.ConvertSpellTable(indicatorTable["auras"], indicatorTable["trackByName"]), 
-            ["top"] = {}, 
-            ["topOrder"] = {}, 
+            ["auras"] = F.ConvertSpellTable(indicatorTable["auras"], indicatorTable["trackByName"]),
+            ["top"] = {},
+            ["topOrder"] = {},
         }
     end
 
@@ -56,7 +58,7 @@ function I.UpdateIndicatorTable(indicatorTable)
     customIndicators[auraType][indicatorName]["castBy"] = indicatorTable["castBy"]
 
     if auraType == "buff" then
-        customIndicators[auraType][indicatorName]["_auras"] = F.Copy(indicatorTable["auras"]) 
+        customIndicators[auraType][indicatorName]["_auras"] = F.Copy(indicatorTable["auras"])
         customIndicators[auraType][indicatorName]["trackByName"] = indicatorTable["trackByName"]
     end
 end
@@ -103,15 +105,19 @@ function I.CreateIndicator(parent, indicatorTable)
     local isIconish  = ctype == "icon" or ctype == "icons"
     local isEffectish = ctype == "block" or ctype == "text" or ctype == "bar" or ctype == "bars"
         or ctype == "color" or ctype == "border" or ctype == "rect" or ctype == "texture"
+    -- A buff bar's 設置進度條最大值 cannot be honoured on the container path: the engine
+
     if (ctype == "bar" or ctype == "bars") and indicatorTable["auraType"] == "buff"
         and I.AttachBuffContainer and Cell.AuraDisplay and Cell.AuraDisplay.IsSupported() then
         indicator.SetMaxValue = function() end
     end
     if indicator and indicatorTable["auraType"] == "buff" and I.AttachBuffContainer
         and (isIconish or isEffectish) then
+
         local isMulti = ctype == "icons" or ctype == "bars"
         local customStyle = isEffectish and ctype or nil
         I.AttachBuffContainer(parent, indicator, function(t)
+
             local ids = {}
             for _, row in pairs(t["auras"] or {}) do
                 if type(row) == "number" then
@@ -122,7 +128,7 @@ function I.CreateIndicator(parent, indicatorTable)
             end
             return ids
         end, isMulti and (indicatorTable["num"] or 3) or 1,
-        true, customStyle) 
+        true, customStyle) -- ring/fill colour comes from the indicator's own 顏色 setting
     end
 
     return indicator
@@ -153,6 +159,7 @@ function I.RemoveAllCustomIndicators(parent)
 end
 
 function I.ResetCustomIndicatorTables()
+
     wipe(enabledIndicators)
     wipe(customIndicators["buff"])
     wipe(customIndicators["debuff"])
@@ -174,7 +181,7 @@ local function UpdateCustomIndicators(layout, indicatorName, setting, value, val
             enabledIndicators[indicatorName] = nil
         end
     elseif setting == "auras" then
-        customIndicators[value][indicatorName]["_auras"] = F.Copy(value2) 
+        customIndicators[value][indicatorName]["_auras"] = F.Copy(value2)
         if customIndicators[value][indicatorName]["hasColor"] then
             customIndicators[value][indicatorName]["auras"] = F.ConvertSpellTable_WithColor(value2, customIndicators[value][indicatorName]["trackByName"])
         else
@@ -193,7 +200,7 @@ local function UpdateCustomIndicators(layout, indicatorName, setting, value, val
         elseif customIndicators["debuff"][indicatorName] then
             customIndicators["debuff"][indicatorName][value] = value2
         end
-    else 
+    else
         if customIndicators["buff"][indicatorName] then
             customIndicators["buff"][indicatorName][setting] = value
         elseif customIndicators["debuff"][indicatorName] then
@@ -261,17 +268,21 @@ local function Update(indicator, indicatorTable, unit, spell, start, duration, d
 end
 
 function I.UpdateCustomIndicators(unitButton, auraInfo)
+
     if unitButton.isPartyTarget then return end
+
     if not F.IsAuraNonSecret(auraInfo) or not F.IsValueNonSecret(auraInfo.isHelpful) then return end
 
     local unit = unitButton.states.displayedUnit
 
     local auraType = auraInfo.isHelpful and "buff" or "debuff"
     local icon = auraInfo.icon
+
     local rawDispelName = auraInfo.dispelName
     local debuffType = auraInfo.isHarmful and ((rawDispelName and (not issecretvalue or not issecretvalue(rawDispelName))) and rawDispelName or "") or nil
     local count = auraInfo.applications
     local duration = auraInfo.duration
+
     local start
     if F.IsAuraNonSecret(auraInfo) then
         start = (auraInfo.expirationTime or 0) - auraInfo.duration
@@ -279,6 +290,7 @@ function I.UpdateCustomIndicators(unitButton, auraInfo)
         start = 0
         duration = 0
     end
+
     local castByMe = false
     if F.IsValueNonSecret(auraInfo.sourceUnit) then
         castByMe = auraInfo.sourceUnit == "player" or auraInfo.sourceUnit == "pet"
@@ -289,20 +301,22 @@ function I.UpdateCustomIndicators(unitButton, auraInfo)
     end
 
     for indicatorName, indicatorTable in pairs(customIndicators[auraType]) do
+
         if indicatorName and enabledIndicators[indicatorName] and unitButton.indicators[indicatorName]
             and not unitButton.indicators[indicatorName].container then
-            local spell  
+            local spell
             if indicatorTable["trackByName"] then
                 spell = auraInfo.name
             else
                 spell = auraInfo.spellId
             end
 
-            if spell and (not issecretvalue or not issecretvalue(spell)) and indicatorTable["auras"][spell] or (indicatorTable["auras"][0] and duration ~= 0) then 
+            if spell and (not issecretvalue or not issecretvalue(spell)) and indicatorTable["auras"][spell] or (indicatorTable["auras"][0] and duration ~= 0) then
+
                 if (indicatorTable["castBy"] == "me" and castByMe) or (indicatorTable["castBy"] == "others" and not castByMe) or (indicatorTable["castBy"] == "anyone") then
                     if auraType == "buff" then
                         Update(unitButton.indicators[indicatorName], indicatorTable, unit, spell, start, duration, debuffType, icon, count, auraInfo.refreshing)
-                    else 
+                    else
                         Update(unitButton.indicators[indicatorName], indicatorTable, unit, spell, start, duration, debuffType, icon, count, auraInfo.refreshing)
                     end
                 end
@@ -322,7 +336,7 @@ end
 
 function I.ShowCustomIndicators(unitButton, auraType)
     if not unitButton._indicatorsReady then return end
-    if unitButton.isPartyTarget then return end 
+    if unitButton.isPartyTarget then return end
 
     local unit = unitButton.states.displayedUnit
     for indicatorName, indicatorTable in pairs(customIndicators[auraType]) do
@@ -334,6 +348,7 @@ function I.ShowCustomIndicators(unitButton, auraType)
                     sort(t, comparator)
                     for i = 1, indicatorTable["num"] do
                         if not t[i] then break end
+
                         indicator[i]:SetCooldown(t[i][2], t[i][3], t[i][4], t[i][5], t[i][6], t[i][7], t[i][8])
                     end
                     indicator:Show()

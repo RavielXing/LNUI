@@ -1,13 +1,9 @@
--- Suppress the alert message "Someone has declined the invite. You have been returned to the front of the queue."
--- Symptom: Three events (LFG_PROPOSAL_SHOW, CHAT_MSG_SYSTEM, LFG_PROPOSAL_FAILED) fire at the same time
--- Fix: Check the delta time between LFG_PROPOSAL_SHOW and LFG_PROPOSAL_FAILED
 
 local _, addon = ...
 
 local ALERT_MESSAGE = ERR_LFG_PROPOSAL_FAILED;
 
 local GetTime = GetTime;
-
 
 local EL = CreateFrame("Frame");
 
@@ -76,7 +72,6 @@ function EL:OnEvent(event, ...)
 		end
 	end
 end
-
 
 do
 	local function EnableModule(state)

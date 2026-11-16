@@ -29,7 +29,6 @@ local methods = {
 		self:SetDisabled(false)
 	end,
 
-
 	["SetLabel"] = function(self, text)
 		if text and text ~= "" then
 			self.label:Show()
@@ -107,7 +106,7 @@ local function Constructor()
 
 	local highlight = frame:CreateTexture(nil, "HIGHLIGHT")
 	highlight:SetAllPoints(image)
-	highlight:SetTexture(136580) 
+	highlight:SetTexture(136580)
 	highlight:SetTexCoord(0, 1, 0.23, 0.77)
 	highlight:SetBlendMode("ADD")
 

@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
-
 L['options_icons_delve_rewards'] = 'Delve Rewards'
 L['options_icons_delve_rewards_desc'] = 'Display {location:Delve} rewards on tooltips.'
 
@@ -21,7 +20,6 @@ L['options_icons_flight_master_desc'] = 'Display {npc:Flight Master} locations f
 
 L['options_icons_worldsoul_memories'] = 'Worldsoul Memories'
 L['options_icons_worldsoul_memories_desc'] = 'Display rewards for {object:Worldsoul Memories}.'
-
 
 L['alunira_note'] = 'Collect 10x {item:224025} from mobs on the {location:Isle of Dorn} and combine them into a {item:224026} to remove her {spell:451570}.'
 L['violet_hold_prisoner'] = 'Violet Hold Prisoner'
@@ -65,7 +63,6 @@ L['aradan_note_step_3'] = '3. ({dot:Red}) Jump down the shaft then run up the st
 L['aradan_note_step_4'] = '4. ({dot:Green}) Run to the edge of the cliff and use the {item:220770} while targeting {npc:213428}.'
 L['aradan_note_step_5'] = '5. {npc:213428} will recognize the hammer and fly down, allowing you to tame him.'
 L['aradan_note_end'] = '{note:{item:220770} is not consumed on use so you can tame all 5 model variations or help a fellow hunter.}'
-
 
 L['forgotten_treasure_note'] = 'Open {object:Buried Treasure}s nearby to get the {item:217960}.'
 L['kaja_cola_machine_note'] = 'Purchase drinks in the following order: {item:223741} > {item:223743} > {item:223744} > {item:223742}.'
@@ -135,7 +132,6 @@ L['for_the_collective_suffix'] = 'ore contributed'
 L['for_the_collective_location'] = 'On top of the building. Use the nearby {object:Wooden Plank} to build a ramp.'
 L['options_icons_for_the_collective'] = '{achievement:40630}'
 L['options_icons_for_the_collective_desc'] = 'Display {npc:228056} locations for {achievement:40630}.'
-
 
 L['arathi_loremaster_note'] = 'Speak with {npc:221630} within {location:Mereldar} and answer several questions correctly to receive {item:225659}.\n\nAnswers can be found within books located around {location:Hallowfall}.'
 L['caesper_note'] = 'Purchase {item:225238} from ({dot:Blue}) {npc:217645} in {location:Dunelle\'s Kindness}, {location:Hallowfall}.\n\nFeed it to {npc:225948} and follow him to the treasure.'
@@ -242,7 +238,6 @@ L['options_icons_fighter_desc'] = 'Show {object:Nightfall} elite locations for {
 L['suspicious_document_label'] = 'Suspicious Document'
 L['suspicious_document_note'] = 'Open the {object:Suspicious Document} to summon a {object:Nightfall} elite.'
 
-
 L['options_icons_itsy_bitsy_spider'] = '{achievement:40624}'
 L['options_icons_itsy_bitsy_spider_desc'] = 'Display weave-rat locations for {achievement:40624} achievement.'
 
@@ -316,7 +311,6 @@ L['options_icons_back_to_the_wall_desc'] = 'Display {npc:222119} locations for {
 L['arathi_prisoner_suffix'] = 'Arathi prisoners saved'
 L['arathi_prisoner_note'] = 'Free webbed-wrapped {npc:222119}.'
 
-
 L['sturdy_chest'] = 'Sturdy Chest'
 L['sturdy_chest_suffix'] = 'Sturdy Chest found'
 
@@ -338,7 +332,6 @@ L['tuk_chest_1_note'] = 'Behind the Statue.'
 L['tuk_chest_2_note'] = '{note:Only available in the "Runaway Evolution" and "Torture Victims" story variants.}'
 L['tuk_chest_3_note'] = '{note:Only available in the "Runaway Evolution" and "Weaver Rescue" story variants.}'
 L['sss_chest_2_location'] = 'Across the metal beam.'
-
 
 L['the_drowned_lair_note'] = 'Contribute {currency:3090} to {location:The Drowned Lair} at the {object:Siren Isle Command Map} to open this cave and spawn the rare.'
 L['the_drain_note'] = 'Contribute {currency:3090} to {location:The Drain} at the {object:Siren Isle Command Map} to open this cave and spawn the rare.'
@@ -395,7 +388,6 @@ L['stone_carvers_scamseax_note'] = 'Collect a {object:Radiant Citrine} ({dot:Yel
 
 L['marmaduke_note'] = '1. Collect the {item:233027} from the top floor of the {location:Salt and Shanty} inn and bring it to {npc:234365}.\n\n{note:{npc:234365} patrols between the cliff and the {location:Flotsam Shoal}.}\n\n2. After giving him the toy, head back to {location:Flotsam Shoal} and complete {quest:86261} to receive {item:233056}.'
 
-
 L['options_icons_secrets_of_azeroth'] = 'Secrets of Azeroth'
 L['options_icons_secrets_of_azeroth_desc'] = 'Display clue locations for {location:Secrets of Azeroth}.'
 
@@ -419,7 +411,6 @@ L['water_resistant_receipt_note'] = '1. Enter the tunnel filled with {npc:47390}
 L['mysterious_bones_note'] = 'Collect the {item:228772} hidden behind {npc:71533} within the cave.\n\nUse a dog battle pet such as {item:136925} or {item:49912} to dig up the bones.'
 
 L['crates_found'] = 'crates found'
-
 
 L['options_icons_ratts_revenge'] = '{achievement:40967}'
 L['options_icons_ratts_revenge_desc'] = 'Display secret locations for {achievement:40967}.'
@@ -533,7 +524,6 @@ L['orb_9_label'] = 'Orb 9'
 
 L['ak_decryption_console_note'] = 'Back to the hidden hole, entrance within the cave down to {location:Pillar-nest Vosh} in {location:Azj-Kahet}.\n\nEquip your {item:228966} to reveal a hidden platform.\n\nTarget the {npc:230383} and use the {item:228996} to reach platform. Enter the code and open the {object:Encrypted Chest} to recieve the {item:229348}.\n\n{object:Code}: 84847078'
 
-
 L['requires_ally'] = '{note:Must be allied with |cFFFFFF00{faction:%d}|r.}'
 L['complete_event'] = 'Speak with {npc:%d} and complete the event to summon.'
 L['in_sewer'] = 'Within the sewer. Use the nearby {object:Sewer Grate} to enter.'
@@ -608,7 +598,6 @@ L['upgrade_turbo_handcrank'] = '{item:232984} (Turbo): Combine all 5 pieces coll
 L['blazefeather_peacock_note'] = 'After completing the {quest:83421} storyline, speak with {npc:226555} to pay %s to summon a trainable {npc:226561}.'
 L['radioactive_subject_note'] = 'Use nearby pipes and combination of {item:237276}, {item:109076}, {item:231099} or any other jumping puzzle tricks to reach the roof of the {location:Steamwheedle Laboratories} building in {location:The Vatworks}.'
 L['george_the_big_pinch_note'] = 'Quickly click all 5 {npc:238189} to recieve {spell:1219679} and allow you to tame {npc:233938}.'
-
 
 L['options_icons_karesh_lore_hunter'] = '{achievement:60890}'
 L['options_icons_karesh_lore_hunter_desc'] = 'Display lore object locations for {achievement:60890} achievement.'

@@ -140,7 +140,7 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 		if type(data) == "table" then
 			button:SetAttribute("spellList"..i, data.id)
 			if i == index then
-				button:SetAttribute(attr, data.id) 
+				button:SetAttribute(attr, data.id)
 			end
 		end
 	end
@@ -152,7 +152,6 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	button.ModifyListSpell = Button_ModifyListSpell
 	Button_OnIndexChanged(button, index)
 	button:HookMethod("OnTalentSwitch", Button_OnTalentSwitch)
-
 
     button.__UpdateScrollAttr_163 = Button_UpdateAttribute
 end

@@ -5,7 +5,6 @@ local assert = assert
 local type = type
 local tinsert = table.insert
 
-
 local db = {}
 
 local function HandleOnChange(self, func)
@@ -28,7 +27,6 @@ end
 local function HandleGet(self)
     return db[self.__id].__value
 end
-
 
 local nextId = 0
 

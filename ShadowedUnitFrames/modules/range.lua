@@ -7,53 +7,53 @@ end
 local Range = {
 	friendly = {
 		["PRIEST"] = {
-			(GetSpellName(17)), 
-			(GetSpellName(527)), 
+			(GetSpellName(17)),
+			(GetSpellName(527)),
 		},
 		["DRUID"] = {
-			(GetSpellName(774)), 
-			(GetSpellName(2782)), 
+			(GetSpellName(774)),
+			(GetSpellName(2782)),
 		},
-		["PALADIN"] = GetSpellName(19750), 
-		["SHAMAN"] = GetSpellName(8004), 
-		["WARLOCK"] = GetSpellName(5697), 
-		["MONK"] = GetSpellName(115450), 
+		["PALADIN"] = GetSpellName(19750),
+		["SHAMAN"] = GetSpellName(8004),
+		["WARLOCK"] = GetSpellName(5697),
+		["MONK"] = GetSpellName(115450),
 		["MAGE"] = {
-			(GetSpellName(1459)), 
-			(GetSpellName(130)), 
+			(GetSpellName(1459)),
+			(GetSpellName(130)),
 		},
-		["WARRIOR"] = GetSpellName(3411), 
-		["EVOKER"] = GetSpellName(361469), 
+		["WARRIOR"] = GetSpellName(3411),
+		["EVOKER"] = GetSpellName(361469),
 	},
 	hostile = {
 		["DEATHKNIGHT"] = {
-			(GetSpellName(47541)), 
-			(GetSpellName(49576)), 
+			(GetSpellName(47541)),
+			(GetSpellName(49576)),
 		},
-		["DEMONHUNTER"] = GetSpellName(185123), 
-		["DRUID"] = GetSpellName(8921),  
+		["DEMONHUNTER"] = GetSpellName(185123),
+		["DRUID"] = GetSpellName(8921),
 		["HUNTER"] = {
-			(GetSpellName(193455)), 
-			(GetSpellName(19434)), 
-			(GetSpellName(193265)), 
+			(GetSpellName(193455)),
+			(GetSpellName(19434)),
+			(GetSpellName(193265)),
 		},
 		["MAGE"] = {
-			(GetSpellName(116)), 
-			(GetSpellName(30451)), 
-			(GetSpellName(133)), 
+			(GetSpellName(116)),
+			(GetSpellName(30451)),
+			(GetSpellName(133)),
 		},
-		["MONK"] = GetSpellName(115546), 
-		["PALADIN"] = GetSpellName(62124), 
-		["PRIEST"] = GetSpellName(585), 
+		["MONK"] = GetSpellName(115546),
+		["PALADIN"] = GetSpellName(62124),
+		["PRIEST"] = GetSpellName(585),
 		["ROGUE"] = {
-			(GetSpellName(185565)), 
-			(GetSpellName(185763)), 
-			(GetSpellName(114014)), 
+			(GetSpellName(185565)),
+			(GetSpellName(185763)),
+			(GetSpellName(114014)),
 		},
-		["SHAMAN"] = GetSpellName(188196), 
-		["WARLOCK"] = GetSpellName(686), 
-		["WARRIOR"] = GetSpellName(355), 
-		["EVOKER"] = GetSpellName(361469), 
+		["SHAMAN"] = GetSpellName(188196),
+		["WARLOCK"] = GetSpellName(686),
+		["WARRIOR"] = GetSpellName(355),
+		["EVOKER"] = GetSpellName(361469),
 	},
 }
 
@@ -68,20 +68,20 @@ end
 
 if( ShadowUF.isForever ) then
 	Range.friendly = {
-		["PRIEST"] = spellNames(17, 2050, 139), 
-		["DRUID"] = spellNames(774, 5185), 
-		["PALADIN"] = spellNames(635, 19750), 
-		["SHAMAN"] = spellNames(331, 8004), 
-		["WARLOCK"] = spellNames(5697), 
-		["MAGE"] = spellNames(1459, 604), 
+		["PRIEST"] = spellNames(17, 2050, 139),
+		["DRUID"] = spellNames(774, 5185),
+		["PALADIN"] = spellNames(635, 19750),
+		["SHAMAN"] = spellNames(331, 8004),
+		["WARLOCK"] = spellNames(5697),
+		["MAGE"] = spellNames(1459, 604),
 	}
 	Range.hostile = {
-		["DRUID"] = spellNames(8921), 
-		["MAGE"] = spellNames(133, 116, 5143), 
-		["PALADIN"] = spellNames(879, 20271), 
-		["PRIEST"] = spellNames(585, 589), 
-		["SHAMAN"] = spellNames(403), 
-		["WARLOCK"] = spellNames(686), 
+		["DRUID"] = spellNames(8921),
+		["MAGE"] = spellNames(133, 116, 5143),
+		["PALADIN"] = spellNames(879, 20271),
+		["PRIEST"] = spellNames(585, 589),
+		["SHAMAN"] = spellNames(403),
+		["WARLOCK"] = spellNames(686),
 	}
 end
 
@@ -104,13 +104,11 @@ end
 
 local scrub = scrubsecretvalues or function(v) return v end
 
-
 local function SafeIsSpellInRange(spell, unit)
     local ok, res = pcall(LSR.IsSpellInRange, spell, unit)
     if not ok or res == nil then return nil end
     return res == 1
 end
-
 
 local function checkRange(self)
     local frame = self.parent
@@ -265,7 +263,6 @@ function Range:OnDisable(frame)
 		frame:ClearRangeState()
 	end
 end
-
 
 function Range:SpellChecks(frame)
 	updateSpellCache("friendly")

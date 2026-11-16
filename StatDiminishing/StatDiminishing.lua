@@ -1,17 +1,54 @@
 local ADDON_NAME = ...
 
--------------------------------------------------------------
--- StatDiminishing
 -- 一、属性递减模块:角色面板悬停属性时显示当前的递减档位与惩罚
 -- 二、速度模块:角色面板补一行移速,外加屏幕上的速度悬浮窗
 -- 三、属性悬浮窗:屏幕上常驻一块小窗,显示选中的几项属性(战斗和大秘境里也能看)
 -- 四、设置面板:各模块的开关(走/sd config或整合包入口)
--------------------------------------------------------------
 
--------------------------------------------------------------
 -- 默认设置
--- 整合包要改默认值,改这一块就够了,别的地方不用动
--------------------------------------------------------------
+-- 整合包要改默认值,改这一块就够了,别的地方不用动:
+-- 属性悬浮窗各行的默认颜色在ATTR_PALETTE,其余在DEFAULTS
+
+-- 属性默认配色
+-- 6项主要属性的默认颜色取自ExwindTools(ExTools.PlayerStats的fontLabel默认值):
+--   主属性FFA100,暴击FF3D53,急速85FF02,精通0B92FF,全能5DE8FF,移速FFE949
+-- 剩下的耐力/护甲/吸血/闪避/格挡/招架/躲闪ExwindTools没有默认值,用另一套:
+--   白FFFFFF,灰B3B3B3,深红C41E3A,青绿71FFC9,橙FF8800,红FF0000
+-- 速度和移速用同一色(ExwindTools里"移速"那条),跟插件自己的约定一致
+-- 这里只管默认值:设置面板里改过的行以存档为准,不会被这段覆盖
+
+-- "RRGGBB"(前面带不带#都行)->0~1的r,g,b;写错了按白色,别让整个插件加载失败
+local function PaletteRGB(hex)
+	hex = type(hex) == "string" and hex:match("^#?(%x%x%x%x%x%x)$")
+	if not hex then return 1, 1, 1 end
+	return tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255
+end
+
+local ATTR_PALETTE = {
+	primary     = "FFA100",	-- 主属性(力量/敏捷/智力):橙
+	stamina     = "FFFFFF",	-- 耐力:白
+	armor       = "B3B3B3",	-- 护甲:灰
+	crit        = "FF3D53",	-- 暴击:红
+	haste       = "85FF02",	-- 急速:绿
+	mastery     = "0B92FF",	-- 精通:蓝
+	versatility = "5DE8FF",	-- 全能:青
+	leech       = "C41E3A",	-- 吸血:深红
+	avoidance   = "71FFC9",	-- 闪避:青绿
+	speed       = "FFE949",	-- 速度:黄(跟移速一个色)
+	block       = "FF8800",	-- 格挡:橙
+	parry       = "FF0000",	-- 招架:红
+	dodge       = "71FFC9",	-- 躲闪:青绿(跟闪避一个意思)
+	movespeed   = "FFE949",	-- 移速:黄(跟速度一个意思)
+}
+
+-- 一行:顺序和默认开关/显示方式还是逐个写,颜色统一从ATTR_PALETTE取
+local function AttrRow(id, on, mode)
+	local hex = ATTR_PALETTE[id]
+	local r, g, b = 1, 1, 1
+	if hex then r, g, b = PaletteRGB(hex) end
+	return { id = id, on = on, mode = mode, r = r, g = g, b = b }
+end
+
 local DEFAULTS = {
 	enabled = true,				-- 插件总开关
 	paneSpeed = true,			-- 角色面板"强化属性"里显示移速
@@ -34,7 +71,7 @@ local DEFAULTS = {
 	-- 位置和锁定整个角色一份(拖一次所有专精通用);其余是"样式",每专精一套时各存一份
 	-- 往这里加"样式"键时要同步加进STYLE_KEYS(属性悬浮窗存档那段),不然这个键会变成整个角色一份、不跟专精走
 	attrHud = {
-		showDr = true,			-- 7项副属性行尾显示递减档位
+		showDr = false,			-- 7项副属性行尾显示递减档位
 		scale = 1.2,			-- 整体缩放
 		bgAlpha = 0,			-- 背景透明度
 		outline = true,			-- 文字描边
@@ -45,27 +82,26 @@ local DEFAULTS = {
 		y = 0,
 		-- 顺序就是悬浮窗里的顺序;on=显示,mode=value数值/pct百分比/both两者
 		rows = {
-			{ id = "primary",     on = true,  mode = "value", r = 1, g = 1, b = 1 },
-			{ id = "stamina",     on = false, mode = "value", r = 1, g = 1, b = 1 },
-			{ id = "armor",       on = false, mode = "value", r = 1, g = 1, b = 1 },
-			{ id = "crit",        on = true,  mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "haste",       on = true,  mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "mastery",     on = true,  mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "versatility", on = true,  mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "leech",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "avoidance",   on = false, mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "speed",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "block",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "parry",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "dodge",       on = false, mode = "pct",   r = 1, g = 1, b = 1 },
-			{ id = "movespeed",   on = false, mode = "pct",   r = 1, g = 1, b = 1 },
+			AttrRow("primary",      true,   "value"),
+			AttrRow("stamina",      false,  "value"),
+			AttrRow("armor",        false,  "value"),
+			AttrRow("crit",         true,   "pct"),
+			AttrRow("haste",        true,   "pct"),
+			AttrRow("mastery",      true,   "pct"),
+			AttrRow("versatility",  true,   "pct"),
+			AttrRow("leech",        false,  "pct"),
+			AttrRow("avoidance",    false,  "pct"),
+			AttrRow("speed",        false,  "pct"),
+			AttrRow("block",        false,  "pct"),
+			AttrRow("parry",        false,  "pct"),
+			AttrRow("dodge",        false,  "pct"),
+			AttrRow("movespeed",    false,  "pct"),
 		},
 	},
 }
 
--------------------------------------------------------------
 -- 公共:本地化、配置读写
--------------------------------------------------------------
+
 local L
 if GetLocale() == "zhCN" then
 	L = {
@@ -80,7 +116,7 @@ if GetLocale() == "zhCN" then
 		move        = "移速",
 		glide       = "驭空术速度",
 		title       = "属性统计设置",
-		addonName   = "属性溢出提示",
+		addonName   = "属性统计提示",
 		speedOn     = "启用速度模块",
 		sectionPane = "角色面板",
 		paneSpeed   = "在强化属性里显示移速",
@@ -106,6 +142,11 @@ if GetLocale() == "zhCN" then
 		attrReset   = "恢复默认",
 		attrResetConfirm = "再点一次确认",
 		attrBgAlpha = "背景透明度",
+		attrFontColor = "字体颜色",
+		attrColorClass = "职业颜色",
+		attrColorWhite = "全部白色",
+		tipColorClass = "整个列表改成职业色(统一样式时连各专精一起改)",
+		tipColorWhite = "整个列表改成白色(统一样式时连各专精一起改)",
 		modeValue   = "数值",
 		modePct     = "百分比",
 		modeBoth    = "两者",
@@ -120,8 +161,8 @@ if GetLocale() == "zhCN" then
 		specShared  = "全角色统一样式",
 		specShowTip = "勾选后本专精显示悬浮窗",
 		specActive  = "当前专精",
-		specEditTip = "点击后下面的设置改的是这个专精的样式",
-		specSharedTip = "统一样式下所有专精共用下面这套设置;取消勾选\"全角色统一样式\"后才能按专精分开改",
+		specEditTip = "点击编辑这个专精的样式",
+		specSharedTip = "统一样式下所有专精共用这套设置;取消勾选后可分开改",
 	}
 elseif GetLocale() == "zhTW" then
 	L = {
@@ -136,7 +177,7 @@ elseif GetLocale() == "zhTW" then
 		move        = "移速",
 		glide       = "飛龍騎術速度",
 		title       = "屬性統計設定",
-		addonName   = "屬性溢出提示",
+		addonName   = "屬性統計提示",
 		speedOn     = "啟用速度模組",
 		sectionPane = "角色資訊",
 		paneSpeed   = "在強化屬性裡顯示移速",
@@ -162,6 +203,11 @@ elseif GetLocale() == "zhTW" then
 		attrReset   = "恢復預設",
 		attrResetConfirm = "再點一次確認",
 		attrBgAlpha = "背景透明度",
+		attrFontColor = "字體顏色",
+		attrColorClass = "職業顏色",
+		attrColorWhite = "全部白色",
+		tipColorClass = "整個清單改成職業色(統一樣式時連各專精一起改)",
+		tipColorWhite = "整個清單改成白色(統一樣式時連各專精一起改)",
 		modeValue   = "數值",
 		modePct     = "百分比",
 		modeBoth    = "兩者",
@@ -176,8 +222,8 @@ elseif GetLocale() == "zhTW" then
 		specShared  = "全角色統一樣式",
 		specShowTip = "勾選後本專精顯示浮動視窗",
 		specActive  = "目前專精",
-		specEditTip = "點擊後下面的設定改的是這個專精的樣式",
-		specSharedTip = "統一樣式下所有專精共用下面這套設定;取消勾選\"全角色統一樣式\"後才能按專精分開改",
+		specEditTip = "點擊編輯這個專精的樣式",
+		specSharedTip = "統一樣式下所有專精共用這套設定;取消勾選後可分開改",
 	}
 else
 	L = {
@@ -218,6 +264,11 @@ else
 		attrReset   = "Defaults",
 		attrResetConfirm = "Click again",
 		attrBgAlpha = "Background opacity",
+		attrFontColor = "Font color",
+		attrColorClass = "Class color",
+		attrColorWhite = "All white",
+		tipColorClass = "Recolor the whole list with your class color (shared style also updates specs)",
+		tipColorWhite = "Recolor the whole list white (shared style also updates specs)",
 		modeValue   = "Value",
 		modePct     = "Percent",
 		modeBoth    = "Both",
@@ -232,17 +283,15 @@ else
 		specShared  = "Same style for all specs",
 		specShowTip = "Check to show the stat window in this spec",
 		specActive  = "Current spec",
-		specEditTip = "Click to edit this spec's style below",
-		specSharedTip = "All specs share the settings below. Uncheck \"Same style for all specs\" to edit each spec separately.",
+		specEditTip = "Click to edit this spec's style",
+		specSharedTip = "All specs share these settings; uncheck to edit each spec separately.",
 	}
 end
 
-
--------------------------------------------------------------
 -- 存档:设置按角色存在StatDiminishingCharDB里
 -- 老版本存在账号表StatDiminishingDB里(所有角色共用一份)。每个角色第一次加载时从老表抄一份,
 -- 抄完记schema;老表只读不写,降级回老版本时它还是原样
--------------------------------------------------------------
+
 local function CopyTable(source)
 	local copy = {}
 	for key, value in pairs(source) do
@@ -279,6 +328,79 @@ do
 	end
 end
 
+-- 存档上色,分两版:
+--   第1版:老存档的属性行颜色全是默认的白(1,1,1),第一次按ATTR_PALETTE上一遍
+--   第2版:默认调色板换成ExwindTools那套,把"还停在上一版默认色"的行换成新色
+-- 两版都只认"这行还是默认色、没被玩家改过"的行,自己改过的一律不动;
+-- 共用样式和每专精的样式都上一遍。上过就在存档里记palette,以后登录/读条不再重上
+-- (之后手动改回白色/换成职业色也保持,不会被这段再刷回来)
+
+local PaintAttrPalette
+do
+	local PALETTE_SCHEMA = 2
+
+	-- 第1版调色板(ExwindTools之前那套),只用来认出"这行的颜色还是上一版默认值"
+	local OLD_PALETTE = {
+		primary     = "FF7C0A",
+		stamina     = "FFFFFF",
+		armor       = "B3B3B3",
+		crit        = "FFFF00",
+		haste       = "FF4400",
+		mastery     = "A335EE",
+		versatility = "0070FF",
+		leech       = "C41E3A",
+		avoidance   = "71FFC9",
+		speed       = "66FF00",
+		block       = "FF8800",
+		parry       = "FF0000",
+		dodge       = "71FFC9",
+		movespeed   = "66FF00",
+	}
+
+	-- 存档里的颜色不是数(手改坏了)就当不匹配,留给后面的规范化按默认补
+	local function SameColor(row, r, g, b)
+		if type(row.r) ~= "number" or type(row.g) ~= "number" or type(row.b) ~= "number" then return false end
+		return math.abs(row.r - r) < 0.002 and math.abs(row.g - g) < 0.002 and math.abs(row.b - b) < 0.002
+	end
+
+	-- scheme:存档里记的版本,nil=第1版之前(颜色还是默认白)
+	local function PaintRows(rows, scheme)
+		if type(rows) ~= "table" then return end
+		for _, row in ipairs(rows) do
+			if type(row) == "table" then
+				local hex = ATTR_PALETTE[row.id]
+				if hex then
+					local matches
+					if not scheme then
+						matches = row.r == 1 and row.g == 1 and row.b == 1
+					else
+						local old = OLD_PALETTE[row.id]
+						matches = old and SameColor(row, PaletteRGB(old))
+					end
+					if matches then row.r, row.g, row.b = PaletteRGB(hex) end
+				end
+			end
+		end
+	end
+
+	-- 存档里的版本号比这版新(装过新版又降回来)就整个不动,也不把版本号改小,
+	-- 不然再升回新版时它会按旧号重上一遍;不是数的当没上过色
+	PaintAttrPalette = function(db)
+		local scheme = db.palette
+		if type(scheme) == "number" and scheme >= PALETTE_SCHEMA then return end
+		if type(scheme) ~= "number" then scheme = nil end
+		db.palette = PALETTE_SCHEMA
+		if type(db.attrHud) == "table" then PaintRows(db.attrHud.rows, scheme) end
+		if type(db.specs) == "table" then
+			for _, entry in pairs(db.specs) do
+				if type(entry) == "table" and type(entry.attrHud) == "table" then
+					PaintRows(entry.attrHud.rows, scheme)
+				end
+			end
+		end
+	end
+end
+
 local function DB()
 	local db = StatDiminishingCharDB
 	if type(db) ~= "table" then
@@ -288,6 +410,7 @@ local function DB()
 	-- 换了一张表(存档刚载入)才查一次;有schema就是迁移过了,重复登录、/reload都不会再抄
 	if savedLoaded and db ~= checkedDB then
 		MigrateCharDB(db)
+		PaintAttrPalette(db)
 		checkedDB = db
 	end
 	return db
@@ -333,9 +456,8 @@ end
 -- 属性递减模块要认得出它,别把"移速"当成"速度"那一行
 local RowOnEnter
 
--------------------------------------------------------------
 -- 一、属性递减模块
--------------------------------------------------------------
+
 -- 换算系数不再手抄:运行时问GetCombatRatingBonusForCombatRatingValue(见GetTrueRating)
 
 -- 三属性递减档位:10%以内不扣,往上按20%/40%/60%扣,有效值49%封顶
@@ -591,12 +713,11 @@ local function ApplyStat(tooltip, statId)
 	end
 end
 
--------------------------------------------------------------
 -- 属性行判定:结构判据首选,文字匹配只当后备
 -- 结构判据:暴雪刷新属性面板时按名字调PaperDollFrame_SetXxx给帧写值
 -- (PAPERDOLL_STATINFO里的updateFunc是闭包,运行时才查全局),挂在后面就知道"哪个帧是哪个属性"
 -- 这一段只写插件自己的表,不往暴雪的帧上写字段
--------------------------------------------------------------
+
 local STAT_SETTERS = {
 	PaperDollFrame_SetCritChance  = CR_CRIT_SPELL,
 	PaperDollFrame_SetHaste       = CR_HASTE_SPELL,
@@ -670,10 +791,9 @@ local function ResolveStatId(tooltip, skipId)
 	return statId
 end
 
--------------------------------------------------------------
 -- 探针:只记数、不改行为;拿结构判据对后备那套文字匹配,看结构判据失效那天后备还接不接得住
 -- 用法:/run StatDiminishing_Probe() 打印;/run StatDiminishing_Probe(true) 清零
--------------------------------------------------------------
+
 local probe = {}
 
 local function ResetProbe()
@@ -832,13 +952,11 @@ SlashCmdList["STATDIMINISHING"] = function(msg)
 	end
 end
 
-
--------------------------------------------------------------
 -- 二、速度模块
 -- 角色面板"强化属性"最后补一行移速,外加屏幕上的速度悬浮窗
 -- 12.x战斗和副本里GetUnitSpeed返回的是secret值,不能拿来做运算也不能拼接,
 -- 所以数字一律交给AbbreviateNumbers转成字符串,再原样塞给FontString(思路来自NGA的飞飞125)
--------------------------------------------------------------
+
 local BASE_SPEED = BASE_MOVEMENT_SPEED or 7
 
 -- AbbreviateNumbers的档位:7码/秒当100%,保留一位小数
@@ -896,11 +1014,10 @@ local function SpeedText(value, opts, toPercent)
 	return format("%.0f%%", value)
 end
 
--------------------------------------------------------------
 -- 速度悬浮窗
 -- 外面这层只管拖动和位置,缩放挂在里面的content上,
 -- 这样放大缩小时是围着框体中心来的,跟拖动位置无关
--------------------------------------------------------------
+
 local hud = CreateFrame("Frame", "StatDiminishingSpeedHud", UIParent)
 hud:SetSize(HUD_WIDTH, HUD_HEIGHT)
 hud:SetFrameStrata("MEDIUM")
@@ -1044,7 +1161,6 @@ content:SetScript("OnDragStop", function()
 	end
 end)
 
-
 -- 注意:文本可能是secret字符串,拿到之后除了SetText什么都别做
 local currentLine
 local function UpdateSpeedHud()
@@ -1123,9 +1239,8 @@ function StatDiminishing_RefreshSpeedHud()
 	UpdateSpeedHud()
 end
 
--------------------------------------------------------------
 -- 角色面板"强化属性"最后那行移速
--------------------------------------------------------------
+
 -- 暴雪自己留了MOVESPEED的定义但没往分类里放,不过它的算法要在暴雪那边跑才安全,
 -- 我们这边自己写一份:只转字符串不做运算,插到强化属性最后
 local ROW_STAT = "DSM_MOVESPEED"
@@ -1276,14 +1391,12 @@ do
 	end)
 end
 
-
--------------------------------------------------------------
 -- 三、属性悬浮窗
 -- 屏幕上一块常驻小窗,一行一项属性;显示哪些、什么顺序、什么颜色都在设置面板里配
 -- 战斗/副本里属性接口给的是secret值:只能显示不能算,所以
 --   数字一律交给BreakUpLargeNumbers/format/AbbreviateNumbers转成字符串原样SetText,
 --   递减档位要比较才知道,这时候整段不显示
--------------------------------------------------------------
+
 local ATTR_PAD, ATTR_GAP = 8, 14
 local ATTR_LINE_H = FONT_SIZE + 4
 
@@ -1409,12 +1522,11 @@ for _, def in pairs(ATTR_DEFS) do
 	for _, mode in ipairs(def.modes) do def.modeSet[mode] = true end
 end
 
--------------------------------------------------------------
 -- 属性悬浮窗的存档分两块:
 --   attrHud:共用样式,外加位置和锁定(位置/锁定整个角色一份,拖一次所有专精通用)
 --   specs[专精ID]:{show = 这个专精显不显示悬浮窗,attrHud = 这个专精自己的样式}
 -- "样式"就是STYLE_KEYS这几项加上属性列表rows;每专精一套时专精那份只存样式,不存位置
--------------------------------------------------------------
+
 -- 列表按id合并:认识的修好、缺的补在后面、不认识的原样留着不显示
 -- base是拿来补的那份:共用样式拿DEFAULTS的,专精样式拿共用样式的
 local function NormalizeRows(saved, base)
@@ -1827,15 +1939,13 @@ do
 	end)
 end
 
-
--------------------------------------------------------------
 -- 四、设置面板
 -- 左栏是速度模块,右栏是属性悬浮窗
 -- 全部用暴雪自带控件,不依赖任何库;点关闭或者按Esc都能关
--------------------------------------------------------------
+
 local frame = CreateFrame("Frame", "StatDiminishingOptionsFrame", UIParent, "BackdropTemplate")
--- 右栏顶上有专精样式那块,高度按它的行数留的
-frame:SetSize(860, 690)
+-- 右栏顶上有专精样式那块,高度按它的行数留的(属性列表下面还有一行"字体颜色"的两个按钮)
+frame:SetSize(860, 724)
 frame:SetPoint("CENTER")
 frame:SetFrameStrata("DIALOG")
 frame:SetToplevel(true)
@@ -2129,9 +2239,8 @@ do
 	end)
 end
 
--------------------------------------------------------------
 -- 右栏:属性悬浮窗
--------------------------------------------------------------
+
 column = columns.right
 
 -- 面板正在编辑哪个专精的样式:每次打开面板、换了专精都跳到当前专精;不存档
@@ -2162,11 +2271,10 @@ end, function(value)
 	StatDiminishing_RefreshAttrHud()
 end, "attr", 120)
 
--------------------------------------------------------------
 -- 专精样式:右栏顶上、上面两个勾选框右边那块
 -- 小标题 / 专精列表(2~3个一列,4个2x2;每项=图标+名字+行尾"本专精显示悬浮窗"勾选框) / 全角色统一样式
 -- 两个状态分开标:正在编辑的那项铺一层暗金底(只在每专精一套时有),当前专精名字是绿的
--------------------------------------------------------------
+
 do
 	local SPEC_BLOCK_W, SPEC_TITLE_H, SPEC_BTN_H, SPEC_BTN_GAP = 222, 18, 22, 2
 	local specBlock = CreateFrame("Frame", nil, frame)
@@ -2568,6 +2676,98 @@ do
 	end)
 end
 
+-- 字体颜色一键铺开
+-- 列表里每一项的小色块只能一项一项改,这两个按钮一次改整个列表:
+--   职业颜色:刷成本职业的职业色(跟暴雪职业色一致;装了自定义职业色插件就用它那份)
+--   全部白色:刷成白色
+-- 铺到哪几套看"全角色统一样式":
+--   勾着(统一样式):共用那份 + 每专精已经存过的那些(没存过的不建,切过去时自然抄共用那份)
+--   没勾(每专精一套):只改面板里正在编辑的那套
+
+do
+	local function ClassColorRGB()
+		local _, classFile = UnitClass("player")
+		local color
+		if classFile then
+			color = CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[classFile]
+			if not color and C_ClassColor and C_ClassColor.GetClassColor then color = C_ClassColor.GetClassColor(classFile) end
+			if not color then color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile] end
+		end
+		local r, g, b = color and color.r, color and color.g, color and color.b
+		-- 职业色拿不到(极少见)就按白色铺,别把列表刷成一片空色
+		if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return 1, 1, 1 end
+		return r, g, b
+	end
+
+	-- 行不是表的跳过:专精那几份不一定规范化过(统一样式时没人读它们)
+	local function PaintRows(rows, r, g, b)
+		if type(rows) ~= "table" then return end
+		for _, row in ipairs(rows) do
+			if type(row) == "table" then row.r, row.g, row.b = r, g, b end
+		end
+	end
+
+	local function PaintColor(r, g, b)
+		if IsPerSpec() then
+			-- 每专精一套:只改正在编辑的那套
+			PaintRows(EditStyle().rows, r, g, b)
+		else
+			-- 统一样式:共用那份 + 已存过的专精样式一起改
+			PaintRows(AttrDB().rows, r, g, b)
+			local specs = DB().specs
+			if type(specs) == "table" then
+				for _, entry in pairs(specs) do
+					if type(entry) == "table" and type(entry.attrHud) == "table" then
+						PaintRows(entry.attrHud.rows, r, g, b)
+					end
+				end
+			end
+		end
+
+		-- 面板上的小色块要跟着变,悬浮窗重排一遍把新颜色上到每一行
+		RefreshAttrList()
+		StatDiminishing_RefreshAttrHud()
+	end
+
+	local row = NextRow()
+	-- 跟上下几行一样,模块关着时整行变灰
+	Gate("attr", row)
+	local label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	label:SetPoint("LEFT", row, "LEFT", 4, 0)
+	label:SetText(L.attrFontColor)
+
+	-- 两个按钮宽度一样,按较长的那个字头算;锚在前一个控件右边
+	local function ColorButton(text, tip, apply, previous, gap)
+		local button = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+		button:SetText(text)
+		button:SetSize(math.max(92, (button:GetTextWidth() or 0) + 24), 22)
+		button:SetPoint("LEFT", previous, "RIGHT", gap, 0)
+		button:SetScript("OnClick", apply)
+		button:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(text, 1, 1, 1, 1, true)
+			GameTooltip:AddLine(tip, 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		Gate("attr", nil, button)
+		return button
+	end
+
+	local classButton = ColorButton(L.attrColorClass, L.tipColorClass, function()
+		PaintColor(ClassColorRGB())
+	end, label, 16)
+
+	local whiteButton = ColorButton(L.attrColorWhite, L.tipColorWhite, function()
+		PaintColor(1, 1, 1)
+	end, classButton, 8)
+
+	-- 两个按钮统一成较宽的那个(每种语言下两个词的长短不一样,不统一会一大一小)
+	local width = math.max(classButton:GetWidth() or 0, whiteButton:GetWidth() or 0)
+	classButton:SetWidth(width)
+	whiteButton:SetWidth(width)
+end
+
 Section(L.sectionAttrLook, "attr")
 -- 缩放/背景/描边是样式(跟着编辑的那套走);锁定和重置位置是角色级的
 MakeSlider(L.hudScale, 0.5, 2, 2, function()
@@ -2620,10 +2820,20 @@ do
 	closeButton:SetScript("OnClick", function() frame:Hide() end)
 end
 
-function StatDiminishing_OpenConfig()
-	editSpecID = activeSpecID
-	RefreshPanel()
-	frame:Show()
+do
+	-- 界面缩放调得很大时(UIParent比面板矮)整体缩小到放得下,不然标题、关闭按钮会出屏;放得下就保持原大
+	local function FitToScreen()
+		local screen = UIParent:GetHeight()
+		if type(screen) ~= "number" or screen <= 0 then return end
+		frame:SetScale(math.min(1, screen / frame:GetHeight()))
+	end
+
+	function StatDiminishing_OpenConfig()
+		editSpecID = activeSpecID
+		RefreshPanel()
+		FitToScreen()
+		frame:Show()
+	end
 end
 
 -- 插件里没人调,给宏/别的插件用的全局接口,别删
@@ -2635,12 +2845,11 @@ function StatDiminishing_ToggleConfig()
 	end
 end
 
--------------------------------------------------------------
 -- 暴雪设置界面里的入口
 -- 面板是独立弹窗(固定尺寸+自带背景和关闭按钮), 挂进设置画布会被SetAllPoints拉变形,
--- 所以这里只放个按钮,点了还是开原来那个面板
+-- 所以这里只放个按钮,点了还是开这个面板
 -- Settings来自Blizzard_Settings_Shared, 万一它比插件晚加载就等它的ADDON_LOADED
--------------------------------------------------------------
+
 local function RegisterBlizzardOptions()
 	if not (Settings and Settings.RegisterCanvasLayoutCategory) then return false end
 

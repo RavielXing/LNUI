@@ -13,7 +13,6 @@ local function IsModuleEnabled() return Config.DBGlobal:GetVariable("MapzerothSu
 local Mapzeroth = nil
 local MapzerothWaypointInfo = { plan = nil, step = nil, index = nil, name = nil, mapID = nil, x = nil, y = nil }
 
-
 local function HandleAccept()
     SupportedAddons_Mapzeroth.PlaceWaypointAtSession()
 end
@@ -33,7 +32,6 @@ local REPLACE_PROMPT_INFO = {
     hideOnEscape = true,
     timeout      = 10
 }
-
 
 local function ResetWaypointInfo()
     wipe(MapzerothWaypointInfo)

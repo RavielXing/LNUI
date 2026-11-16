@@ -1,12 +1,9 @@
 
 local _, Core = ...
 
-
 local error, type = error, type
 
-
 local hooksecurefunc = hooksecurefunc
-
 
 local SkinRoot = Core.SKIN_BASE
 
@@ -16,13 +13,12 @@ local Skin_Mask = Core.Skin_Mask
 
 local Update_Normal = Core.Update_Normal
 
-
 local SkinBase = SkinRoot.Icon
 
-local BASE_BACKPACK = SkinBase.Backpack 
-local BASE_LAYER = SkinBase.DrawLayer 
-local BASE_LEVEL = SkinBase.DrawLevel 
-local BASE_SIZE = SkinRoot.Size 
+local BASE_BACKPACK = SkinBase.Backpack
+local BASE_LAYER = SkinBase.DrawLayer
+local BASE_LEVEL = SkinBase.DrawLevel
+local BASE_SIZE = SkinRoot.Size
 
 local STR_BORDER = "BORDER"
 local STR_HIDE = "Hide"
@@ -31,7 +27,6 @@ local STR_SHOW = "Show"
 local TYPE_BACKPACK = "Backpack"
 local TYPE_ITEM = "Item"
 local TYPE_TABLE = "table"
-
 
 local function SetEmpty(Button, IsEmpty, Limit)
 	local _mcfg = Button._MSQ_CFG
@@ -54,7 +49,6 @@ local function SetEmpty(Button, IsEmpty, Limit)
 		Update_Normal(Button, IsEmpty)
 	end
 end
-
 
 local Hook_Icon = {
 	Action = true,
@@ -81,7 +75,6 @@ local function Hook_Show(Region)
 
 	SetEmpty(Button)
 end
-
 
 Core.SetEmpty = SetEmpty
 
@@ -139,7 +132,6 @@ function Core.Skin_Icon(Region, Button, Skin, Hide)
 		end
 	end
 end
-
 
 function Core.API:SetEmpty(Button, IsEmpty)
 	if type(Button) ~= TYPE_TABLE then

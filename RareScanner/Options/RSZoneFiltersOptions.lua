@@ -1,6 +1,4 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -9,39 +7,28 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSZoneFiltersOptions = private.NewLib("RareScannerZoneFiltersOptions")
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 
--- RareScanner internal libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
 
--- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSMap = private.ImportLib("RareScannerMap")
 
 local options
-
------------------------------------------------------------------------
--- Filters types
------------------------------------------------------------------------
 
 local FILTERS_TYPE = {}
 FILTERS_TYPE[RSConstants.ENTITY_FILTER_ALL] = AL["FILTER_TYPE_ALL"];
 FILTERS_TYPE[RSConstants.ENTITY_FILTER_WORLDMAP] = AL["FILTER_TYPE_WORLDMAP"];
 FILTERS_TYPE[RSConstants.ENTITY_FILTER_ALERTS] = AL["FILTER_TYPE_ALERTS"];
 
------------------------------------------------------------------------
--- Functions
------------------------------------------------------------------------
-
 local continent_map_ids
 
 local function GetContinentMapIds()
 	if (not continent_map_ids) then
 		continent_map_ids = {}
-		
+
 		for k, v in pairs(RSMapDB.GetContinents()) do
 			if (v.zonefilter) then
 				if (v.id) then
@@ -52,10 +39,10 @@ local function GetContinentMapIds()
 			end
 		end
 	end
-	
+
 	return continent_map_ids
 end
-			
+
 local currentOrder
 local zones = {}
 
@@ -63,27 +50,25 @@ local filterLine = "line_%s_filter"
 local filterTypeLine = "line_%s_filtertype"
 
 local function ResetResults()
-	-- Remove current results
+
 	for zoneID, _ in pairs (zones) do
 		options.args[string.format(filterLine, zoneID)] = nil
 		options.args[string.format(filterTypeLine, zoneID)] = nil
 	end
-	
-	-- Remove current npcs
+
 	zones = {}
-	
-	-- Resets order
+
 	currentOrder = 6
 end
 
-local function AddZone(name, zoneID)	
+local function AddZone(name, zoneID)
 	currentOrder = currentOrder + 1;
 	options.args[string.format(filterLine, zoneID)] = {
 		order = currentOrder + 0.1,
 		type = "toggle",
 		name = name,
 		desc = string.format(AL["FILTER_DESC"], AL["FILTER_TYPE_ALL"], AL["FILTER_TYPE_WORLDMAP"], AL["FILTER_TYPE_ALERTS"]),
-		get = function() 
+		get = function()
 			if (RSConfigDB.GetZoneFiltered(zoneID) ~= nil) then
 				return false
 			else
@@ -125,26 +110,21 @@ end
 
 local function SearchZoneByContinentID(continentID, zoneName)
 	ResetResults();
-	
+
 	if (continentID) then
 		for mapID, name in pairs(RSMapDB.GetActiveMapIDsWithNamesByMapID(continentID)) do
 			if (not zoneName or RSUtils.Contains(name, zoneName)) then
 				zones[mapID] = name
 			end
 		end
-	
-		-- Sort list by name
+
 		for _, zoneID in ipairs (RSUtils.GetSortedKeysByValue(zones, function(a, b) return a < b end)) do
 			AddZone(zones[zoneID], zoneID)
 		end
 	end
 end
-		
------------------------------------------------------------------------
--- Options tab: Zone filters
------------------------------------------------------------------------
 
-function RSZoneFiltersOptions.GetZoneFiltersOptions()	
+function RSZoneFiltersOptions.GetZoneFiltersOptions()
 	if (not options) then
 		options = {
 			type = "group",
@@ -160,7 +140,7 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 					get = function(_, value) return private.filter_zones_input end,
 					set = function(_, value)
 						private.filter_zones_input = value
-						-- search
+
 						SearchZoneByContinentID(private.filter_zones_continents, value)
 					end,
 					width = "full",
@@ -175,7 +155,7 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 						return RSUtils.GetSortedKeysByValue(options.args.continents.values, function(a, b) return a < b end)
 					end,
 					get = function(_, key)
-						-- initialize
+
 						if (not private.filter_zones_continents) then
 							private.filter_zones_continents = RSConstants.CURRENT_MAP_ID
 						end
@@ -185,7 +165,6 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 					set = function(_, key, value)
 						private.filter_zones_continents = key
 
-						-- search
 						SearchZoneByContinentID(key, private.filter_zones_input)
 					end,
 					width = 1.0,
@@ -198,7 +177,7 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 					func = function()
 						private.filter_zones_input = nil
 						private.filter_zones_continents = RSConstants.CURRENT_MAP_ID
-						-- search
+
 						SearchZoneByContinentID(RSConstants.CURRENT_MAP_ID)
 					end,
 					width = 0.5,
@@ -231,7 +210,7 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 								RSConfigDB.SetZoneFiltered(zoneID)
 							end
 						end
-						
+
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
@@ -245,7 +224,7 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 						for zoneID, _ in pairs(zones) do
 							RSConfigDB.DeleteZoneFiltered(zoneID)
 						end
-						
+
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
@@ -253,7 +232,6 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 			},
 		}
 
-		-- launch first search zone filters
 		SearchZoneByContinentID(RSConstants.CURRENT_MAP_ID)
 	end
 

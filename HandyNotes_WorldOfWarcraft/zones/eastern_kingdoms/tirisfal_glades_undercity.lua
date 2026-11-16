@@ -8,37 +8,34 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 18, settings = true})
 local undercity = ns.Map({id = 90, settings = true})
-
 
 map.nodes[56124239] = Rare({
     id = 1944,
     rewards = {
-        Transmog({item = 5975, type = L['leather']}), 
-        Transmog({item = 4439, type = L['1h_mace']}) 
+        Transmog({item = 5975, type = L['leather']}),
+        Transmog({item = 4439, type = L['1h_mace']})
     }
-}) 
+})
 
 map.nodes[34075212] = Rare({
     id = 1936,
     rewards = {
-        Transmog({item = 4261, type = L['cloth']}), 
-        Transmog({item = 3334, type = L['2h_mace']}) 
+        Transmog({item = 4261, type = L['cloth']}),
+        Transmog({item = 3334, type = L['2h_mace']})
     }
-}) 
+})
 
 map.nodes[72742587] = Rare({
     id = 1911,
-    rewards = {Transmog({item = 4303, type = L['1h_mace']})} 
-}) 
+    rewards = {Transmog({item = 4303, type = L['1h_mace']})}
+})
 
 map.nodes[35804300] = Rare({
     id = 1910,
-    rewards = {Transmog({item = 4302, type = L['dagger']})} 
-}) 
-
+    rewards = {Transmog({item = 4302, type = L['dagger']})}
+})
 
 map.nodes[48806020] = Safari.Bat({
     pois = {
@@ -51,11 +48,11 @@ map.nodes[48806020] = Safari.Bat({
             61806640, 61806800, 62206680
         })
     }
-}) 
+})
 
 map.nodes[52205580] = Safari.Chicken({
     pois = {POI({38205160, 52205580, 61405720, 61405780})}
-}) 
+})
 
 map.nodes[59204780] = Safari.LostOfLordaeron({
     pois = {
@@ -79,7 +76,7 @@ map.nodes[59204780] = Safari.LostOfLordaeron({
             83003020, 83203380, 85603480
         })
     }
-}) 
+})
 
 undercity.nodes[62403480] = Safari.Maggot({
     parent = map.id,
@@ -93,7 +90,7 @@ undercity.nodes[62403480] = Safari.Maggot({
             83403480, 83603500, 84404320, 84606440
         })
     }
-}) 
+})
 
 map.nodes[58803380] = Safari.Rat({
     pois = {
@@ -105,7 +102,7 @@ map.nodes[58803380] = Safari.Rat({
             65205880, 75007040, 77806160, 81806840, 82007020, 84004060
         })
     }
-}) 
+})
 
 undercity.nodes[68803680] = Safari.Roach({
     parent = map.id,
@@ -116,9 +113,9 @@ undercity.nodes[68803680] = Safari.Roach({
             83403380, 83606380, 84004180, 84206340
         })
     }
-}) 
+})
 
-map.nodes[82405680] = Safari.Spider({pois = {POI({82405680, 86204780})}}) 
+map.nodes[82405680] = Safari.Spider({pois = {POI({82405680, 86204780})}})
 
 undercity.nodes[56602860] = Safari.UndercityRat({
     parent = map.id,
@@ -144,4 +141,4 @@ undercity.nodes[56602860] = Safari.UndercityRat({
             84604100, 84604720, 85201320, 85201460, 85401380, 85601460
         })
     }
-}) 
+})

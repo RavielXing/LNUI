@@ -9,7 +9,7 @@ local PinpointArrow, ContextIcon = Waypoint_Templates.PinpointArrow, Waypoint_Te
 
 WUIFrame = Frame("WUIFrame"):_Render()
 
-do 
+do
     local WAYPOINT_SIZE = 46
     local FOOTER_WIDTH = 100
     local FOOTER_HEIGHT = 38
@@ -125,7 +125,7 @@ do
     WUIWaypointFrame = frame
 end
 
-do 
+do
     local CONTEXT_SIZE = 58
     local FOREGROUND_SIZE = UIKit.Define.Fit{ delta = 23 }
     local FOREGROUND_CONTENT = UIKit.Define.Fit{}
@@ -207,7 +207,7 @@ do
     WUIPinpointFrame = frame
 end
 
-do 
+do
     local NAVIGATOR_SIZE = 46
     local ARROW_SIZE = 58
 

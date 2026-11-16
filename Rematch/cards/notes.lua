@@ -15,7 +15,7 @@ rematch.events:Register(rematch.notes,"PLAYER_LOGIN",function(self)
     })
 
     self.Content.ScrollFrame.ScrollBar:SetPoint("TOPLEFT",self.Content.ScrollFrame,"TOPRIGHT",0,-13)
-    self.Content.ScrollFrame.ScrollBar:SetPoint("BOTTOMLEFT",self.Content.ScrollFrame,"BOTTOMRIGHT",0,28) 
+    self.Content.ScrollFrame.ScrollBar:SetPoint("BOTTOMLEFT",self.Content.ScrollFrame,"BOTTOMRIGHT",0,28)
     self.Content.ScrollFrame.ScrollBar.trackBG:SetAlpha(0.25)
     self.Content.Bottom.DeleteButton:SetText(DELETE)
     self.Content.Bottom.UndoButton:SetText(L["Undo"])
@@ -71,7 +71,7 @@ end
 function rematch.notes:Update(subject)
     self.teamID = nil
     self.petID = nil
-    if type(subject)=="string" and rematch.savedTeams[subject] then 
+    if type(subject)=="string" and rematch.savedTeams[subject] then
         local team = rematch.savedTeams[subject]
         if team then
             self.teamID = subject
@@ -79,9 +79,9 @@ function rematch.notes:Update(subject)
             self.Content.Top.RightIcon:SetTexture(rematch.savedGroups[team.groupID or "group:none"].icon)
             self.Content.ScrollFrame.EditBox:SetText(team.notes or "")
             self.Content.ScrollFrame.EditBox:SetCursorPosition(0)
-            self.originalNotes = team.notes 
+            self.originalNotes = team.notes
         end
-    elseif subject then 
+    elseif subject then
         local petInfo = rematch.petInfo:Fetch(subject)
         if petInfo.isValid then
             self.petID = subject
@@ -90,7 +90,7 @@ function rematch.notes:Update(subject)
             self.Content.Top.RightIcon:SetTexture(petInfo.icon)
             self.Content.ScrollFrame.EditBox:SetText(petInfo.notes or "")
             self.Content.ScrollFrame.EditBox:SetCursorPosition(0)
-            self.originalNotes = petInfo.notes 
+            self.originalNotes = petInfo.notes
         end
     end
 	if settings.NotesLeft then
@@ -115,7 +115,6 @@ function rematch.notes:ClearFocus()
     self.Content.ScrollFrame.EditBox:ClearFocus()
 end
 
-
 function rematch.notes.Content.ScrollFrame.EditBox:OnShow()
     self:SetFrameLevel(self:GetParent():GetFrameLevel()+4)
 end
@@ -136,7 +135,7 @@ function rematch.notes.Content.ScrollFrame.EditBox:OnEditFocusLost()
 end
 
 function rematch.notes.Content.ScrollFrame.EditBox:OnEscapePressed()
-    self.loseFocus = true 
+    self.loseFocus = true
     self:ClearFocus()
 end
 
@@ -145,7 +144,6 @@ function rematch.notes.Content.ScrollFrame.FocusGrabber:OnClick()
     editBox:SetCursorPosition(editBox:GetText():len())
     editBox:SetFocus(true)
 end
-
 
 function rematch.notes:OnSizeChanged(width,height)
     rematch.notes.Content.ScrollFrame.EditBox:SetWidth(width-45)
@@ -168,7 +166,6 @@ function rematch.notes.Content.ScrollFrame.ResizeGrip:OnMouseUp()
         rematch.notes:SetUserPlaced(false)
     end
 end
-
 
 function rematch.notes:OnMouseDown()
     if not settings.LockNotesPosition then
@@ -195,7 +192,6 @@ function rematch.notes:SavePosition()
     settings.NotesWidth = self:GetWidth()
     settings.NotesHeight = self:GetHeight()
 end
-
 
 function rematch.notes.Content.Bottom.SaveButton:OnClick()
     local text = rematch.notes.Content.ScrollFrame.EditBox:GetText():trim()

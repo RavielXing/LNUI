@@ -1,5 +1,4 @@
 
-
 local AceGUI = LibStub("AceGUI-3.0")
 
 local select, assert = select, assert
@@ -28,7 +27,6 @@ local function fixstrata(strata, parent, ...)
 		child = select(i, ...)
 	end
 end
-
 
 local ItemBase = {
 	version = 2000,
@@ -141,7 +139,7 @@ function ItemBase.Create(type)
 	self.text = text
 
 	local highlight = frame:CreateTexture(nil, "OVERLAY")
-	highlight:SetTexture(136810) 
+	highlight:SetTexture(136810)
 	highlight:SetBlendMode("ADD")
 	highlight:SetHeight(14)
 	highlight:ClearAllPoints()
@@ -154,7 +152,7 @@ function ItemBase.Create(type)
 	check:SetWidth(16)
 	check:SetHeight(16)
 	check:SetPoint("LEFT",frame,"LEFT",3,-1)
-	check:SetTexture(130751) 
+	check:SetTexture(130751)
 	check:Hide()
 	self.check = check
 
@@ -162,7 +160,7 @@ function ItemBase.Create(type)
 	sub:SetWidth(16)
 	sub:SetHeight(16)
 	sub:SetPoint("RIGHT",frame,"RIGHT",-3,-1)
-	sub:SetTexture(130940) 
+	sub:SetTexture(130940)
 	sub:Hide()
 	self.sub = sub
 
@@ -191,7 +189,6 @@ local IBLib = LibStub:NewLibrary("AceGUI-3.0-DropDown-ItemBase", ItemBase.versio
 if IBLib then
 	IBLib.GetItemBase = function() return ItemBase end
 end
-
 
 do
 	local widgetType = "Dropdown-Item-Header"
@@ -286,9 +283,9 @@ do
 		if self.disabled then return end
 		self.value = not self.value
 		if self.value then
-			PlaySound(856) 
+			PlaySound(856)
 		else
-			PlaySound(857) 
+			PlaySound(857)
 		end
 		UpdateToggle(self)
 		self:Fire("OnValueChanged", self.value)

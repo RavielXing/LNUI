@@ -1,3 +1,4 @@
+
 local AddonName, Addon = ...
 local Frame = Addon:CreateClass('Frame')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -61,7 +62,6 @@ local frame_UpdateShown = [[
 ]]
 
 local frame_CallUpdateShown = 'self:RunAttribute("UpdateShown")'
-
 
 function Frame:New(id)
     id = tonumber(id) or id
@@ -146,7 +146,6 @@ function Frame:Free(deleteSettings)
     unused[self.id] = self
 end
 
-
 function Frame:OnAcquire(id)
     if self.OnEnable then
         Addon:Printf('Bar %q called deprecated method OnEnable', id)
@@ -176,8 +175,8 @@ end
 function Frame:OnSetScale(newScale)
 end
 
-
 function Frame:LoadSettings()
+
     self.sets = Addon:GetFrameSets(self.id)
         or Addon:SetFrameSets(self.id, self:GetDefaults())
 
@@ -199,7 +198,6 @@ function Frame:LoadSettings()
     self:OnLoadSettings()
 end
 
-
 function Frame:Layout()
     local width, height = 32, 32
     local paddingW, paddingH = self:GetPadding()
@@ -215,7 +213,6 @@ function Frame:TrySetSize(width, height)
 
     return false
 end
-
 
 function Frame:SetPadding(width, height)
     width = tonumber(width) or 0
@@ -234,7 +231,6 @@ function Frame:GetPadding()
     return width, height
 end
 
-
 function Frame:SetFrameScale(newScale, scaleAnchored)
     newScale = tonumber(newScale) or 1
 
@@ -252,7 +248,6 @@ function Frame:GetFrameScale()
     return self.sets.scale or 1
 end
 
-
 function Frame:SetFrameAlpha(alpha)
     if alpha == 1 then
         self.sets.alpha = nil
@@ -266,7 +261,6 @@ end
 function Frame:GetFrameAlpha()
     return self.sets.alpha or 1
 end
-
 
 function Frame:SetFadeMultiplier(alpha)
     alpha = tonumber(alpha) or 1
@@ -284,7 +278,6 @@ end
 function Frame:GetFadeMultiplier()
     return self.sets.fadeAlpha or 1
 end
-
 
 function Frame:SetFadeInDelay(delay)
     delay = tonumber(delay) or 0
@@ -306,7 +299,6 @@ function Frame:GetFadeInDuration()
     return self.sets.fadeInDuration or 0.1
 end
 
-
 function Frame:SetFadeOutDelay(delay)
     delay = tonumber(delay) or 0
     self.sets.fadeOutDelay = delay ~= 0 and delay
@@ -327,7 +319,6 @@ function Frame:GetFadeOutDuration()
     return self.sets.fadeOutDuration or 0.1
 end
 
-
 function Frame:UpdateWatched()
     local watch = self:FrameIsShown()
         and self:GetFadeMultiplier() < 1
@@ -340,7 +331,6 @@ function Frame:UpdateWatched()
     end
 end
 
-
 function Frame:UpdateAlpha()
     self:SetAlpha(self:GetExpectedAlpha())
 
@@ -350,6 +340,7 @@ function Frame:UpdateAlpha()
 end
 
 function Frame:GetExpectedAlpha()
+
     if Addon:IsLinkedOpacityEnabled() then
         local anchor = self:GetSavedAnchor()
         if anchor and type(anchor.GetExpectedAlpha) == "function" then
@@ -368,7 +359,6 @@ function Frame:GetExpectedAlpha()
 
     return self:GetFrameAlpha() * self:GetFadeMultiplier()
 end
-
 
 local function isDescendant(frame, ancestor)
     while frame do
@@ -400,16 +390,13 @@ local function isFocus(frame)
     end
 
     for _, focus in ipairs(GetMouseFoci()) do
+
         if focus == WorldFrame then
             if frame:IsMouseOver(1, -1, -1, 1) then
                 return true
             end
 
             if isFlyoutFocus(_G.SpellFlyout, frame) then
-                return true
-            end
-
-            if isFlyoutFocus(Addon.SpellFlyout, frame) then
                 return true
             end
         end
@@ -425,7 +412,6 @@ end
 function Frame:IsFocus()
     return isFocus(self) or (Addon:IsLinkedOpacityEnabled() and self:IfAnchored('IsFocus'))
 end
-
 
 function Frame:FadeIn()
     self:Fade(self:GetExpectedAlpha(), self:GetFadeInDelay(), self:GetFadeInDuration())
@@ -443,6 +429,13 @@ function Frame:Fade(targetAlpha, delay, duration)
     end
 end
 
+function Frame:StopFade()
+    Addon:StopFade(self)
+
+    if Addon:IsLinkedOpacityEnabled() then
+        self:ForAnchored('StopFade')
+    end
+end
 
 function Frame:ShowFrame()
     self.sets.hidden = nil
@@ -480,7 +473,6 @@ function Frame:FrameIsShown()
     return not self.sets.hidden
 end
 
-
 function Frame:SetClickThrough(enable)
     self.sets.clickThrough = enable and true
     self:UpdateClickThrough()
@@ -493,7 +485,6 @@ end
 function Frame:UpdateClickThrough()
 end
 
-
 function Frame:ShowInOverrideUI(enable)
     self.sets.showInOverrideUI = enable and true
 
@@ -504,7 +495,6 @@ function Frame:ShowingInOverrideUI()
     return self.sets.showInOverrideUI
 end
 
-
 function Frame:ShowInPetBattleUI(enable)
     self.sets.showInPetBattleUI = enable and true
     self:SetAttribute('state-showinpetbattleui', enable)
@@ -514,8 +504,8 @@ function Frame:ShowingInPetBattleUI()
     return self.sets.showInPetBattleUI
 end
 
-
 function Frame:AttachChild(child)
+
     local managed = child.layoutParent and child.layoutParent.showingFrames
     if managed then
         child.ignoreFramePositionManager = true
@@ -539,7 +529,6 @@ function Frame:AttachChild(child)
     clearAllPoints(child)
     setPoint(child, 'CENTER', self)
 end
-
 
 function Frame:GetDisplayConditions() end
 
@@ -569,7 +558,6 @@ function Frame:UpdateDisplayConditions()
         end
     end
 end
-
 
 function Frame:SetUserDisplayConditions(states)
     self.sets.showstates = states
@@ -602,7 +590,6 @@ function Frame:UpdateUserDisplayConditions()
         end
     end
 end
-
 
 function Frame:SavePosition(point, relPoint, x, y)
     if point == nil then
@@ -655,6 +642,25 @@ function Frame:GetRelativePosition()
     return point, relPoint, x, y
 end
 
+function Frame:GetCalculatedFlyoutDirection()
+    local width, height = self:GetSize()
+    local _, relPoint = self:GetRelativePosition()
+
+    if width < height then
+        if relPoint and relPoint:match('RIGHT') then
+            return 'LEFT'
+        end
+
+        return 'RIGHT'
+    end
+
+    if relPoint and relPoint:match('TOP') then
+        return 'DOWN'
+    end
+
+    return 'UP'
+end
+
 function Frame:RestorePosition()
     local point, relPoint, x, y = self:GetSavedPosition()
     local scale = self:GetFrameScale()
@@ -667,7 +673,6 @@ function Frame:RestorePosition()
 
     return true
 end
-
 
 function Frame:SaveAnchor(relFrame, point, relPoint, x, y)
     if relFrame == nil or point == nil then
@@ -803,10 +808,10 @@ function Frame:IsAnchoredToFrame(frame)
     return false
 end
 
-
 Frame.stickyTolerance = 8
 
 function Frame:Stick()
+
     if Addon:Sticky() and not IsModifiedClick("DOMINOS_IGNORE_STICKY_FRAMES") then
         if self:StickToFrame() or self:StickToGrid() or self:StickToEdge() then
             return true
@@ -888,7 +893,6 @@ function Frame:StickToEdge()
     return false
 end
 
-
 function Frame:CanClickThrough()
     return false
 end
@@ -938,10 +942,7 @@ Frame.contextMenu = Addon.ContextMenu {
     {
         id = 'Advanced',
         controls = {
-            {
-                type = 'header',
-                name = 'Behavior'
-            },
+            'BehaviorHeader',
             'ClickThroughCheck',
             'ShowInOverrideUICheck',
             'ShowInPetBattleUICheck',
@@ -955,7 +956,6 @@ Frame.contextMenu = Addon.ContextMenu {
 function Frame:ShowMenu()
     Addon:ShowContextMenu(self)
 end
-
 
 function Frame:GetDisplayName()
     return L.BarDisplayName:format(tostring(self.id):gsub('^%l', string.upper))
@@ -998,7 +998,6 @@ function Frame:UpdateDisplayLevel()
 
     fireBarCallback(self, 'BAR_DISPLAY_LEVEL_UPDATED', level)
 end
-
 
 function Frame:Get(id)
     return active[tonumber(id) or id]

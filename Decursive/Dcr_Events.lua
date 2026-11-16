@@ -12,7 +12,7 @@ if not T._FatalError then
         hideOnEscape = 1,
         showAlert = 1,
         preferredIndex = 3,
-    }; 
+    };
     T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
 
@@ -25,13 +25,11 @@ T._LoadedFiles["Dcr_Events.lua"] = false;
 
 local D = T.Dcr;
 
-
 local L = D.L;
 local LC = D.LC;
 local DC = T._C;
 
 D.DebuffUpdateRequest = 0;
-
 
 local pairs     = _G.pairs;
 local next      = _G.next;
@@ -94,11 +92,11 @@ do
         end
 
         if reason ~= "UNIT_PET" then
-            if GetNumRaidMembers() ~= 0 or GetNumPartyMembers() ~= 0 then 
+            if GetNumRaidMembers() ~= 0 or GetNumPartyMembers() ~= 0 then
                 Grouped = true;
                 D:Debug("|cFF007700Grouped!!|r", Grouped);
             else
-                if Grouped then 
+                if Grouped then
                     OnGroupeLeave();
                 end
                 Grouped = false;
@@ -140,31 +138,29 @@ end
 
 local OncePetRetry = false;
 
-function D:UNIT_PET (selfevent, Unit) 
+function D:UNIT_PET (selfevent, Unit)
 
     if not D.DcrFullyInitialized then
         D:Debug("|cFFFF0000D:UNIT_PET aborted, init uncomplete!|r");
         return;
     end
 
-
     D:Debug("Pet changed for: ", Unit);
     if (D.profile.Scan_Pets and Unit ~= "focus" and self.Status.Unit_Array_UnitToGUID[Unit]) then
         D:GroupChanged ("UNIT_PET");
     end
-
 
     if ( Unit == "player" ) then
         self:ScheduleDelayedCall("Dcr_CheckPet", self.UpdatePlayerPet, 2, self);
         OncePetRetry = false;
         D:Debug ("PLAYER pet detected! Poll in 2 seconds...");
     end
-end 
+end
 
 local curr_petType = false;
 local last_petType = false;
 
-function D:UpdatePlayerPet () 
+function D:UpdatePlayerPet ()
     curr_petType = UnitCreatureFamily("pet");
     D:Debug("|cFF0000FFCurrent Pet type is",curr_petType,"|r");
 
@@ -177,25 +173,22 @@ function D:UpdatePlayerPet ()
     end
 
     if (not last_petType or canaccessvalue(curr_petType) and last_petType ~= curr_petType) then
-        if (curr_petType) then D:Debug ("|cFF0066FFPet name changed:",curr_petType,"|r"); else D:Debug ("|cFF0066FFNo more pet!|r"); end; 
+        if (curr_petType) then D:Debug ("|cFF0066FFPet name changed:",curr_petType,"|r"); else D:Debug ("|cFF0066FFNo more pet!|r"); end;
 
         last_petType = curr_petType;
-        D:ReConfigure(); 
+        D:ReConfigure();
     else
         D:Debug ("|cFFAA66FFNo change in Pet Type",curr_petType,"|r");
     end
-end 
-
-
+end
 
 local FocusPrevious_ElligStatus = false;
-function D:PLAYER_FOCUS_CHANGED () 
+function D:PLAYER_FOCUS_CHANGED ()
 
     if not D.DcrFullyInitialized then
         D:Debug("|cFFFF0000D:PLAYER_FOCUS_CHANGED aborted, init uncomplete!|r");
         return;
     end
-
 
     local focusGUID = UnitGUID("focus")
 
@@ -203,22 +196,21 @@ function D:PLAYER_FOCUS_CHANGED ()
 
     if canaccessvalue(focusGUID) then
         FocusCurrent_ElligStatus = (
-        not self.Status.Unit_Array_GUIDToUnit[focusGUID]    
-        ) and ( UnitExists("focus") and (not UnitCanAttack("focus", "player") or UnitIsFriend("focus", "player"))) 
+        not self.Status.Unit_Array_GUIDToUnit[focusGUID]
+        ) and ( UnitExists("focus") and (not UnitCanAttack("focus", "player") or UnitIsFriend("focus", "player")))
     else
         D:Debug("focus GUID is not accessible")
     end
 
-
-    if not FocusCurrent_ElligStatus then FocusCurrent_ElligStatus = false; end 
+    if not FocusCurrent_ElligStatus then FocusCurrent_ElligStatus = false; end
 
     if FocusCurrent_ElligStatus ~= FocusPrevious_ElligStatus or self.Status.Unit_Array_UnitToGUID["focus"] then
         self:GroupChanged ("FOCUS changed");
         self:Debug("Groups set to invalid due to focus update", FocusPrevious_ElligStatus, FocusCurrent_ElligStatus);
 
-        self.MicroUnitF:UpdateMUFUnit("focus", true); 
+        self.MicroUnitF:UpdateMUFUnit("focus", true);
 
-        if FocusCurrent_ElligStatus~=FocusPrevious_ElligStatus then 
+        if FocusCurrent_ElligStatus~=FocusPrevious_ElligStatus then
             self.MicroUnitF:Delayed_MFsDisplay_Update();
         end
 
@@ -226,8 +218,7 @@ function D:PLAYER_FOCUS_CHANGED ()
 
     end
 
-
-end 
+end
 
 function D:OnDebugEnable ()
     self.db.global.debug = true;
@@ -239,7 +230,7 @@ end
 
 local LastScanAllTime = 0;
 D.Status.MaxConcurentUpdateDebuff = 0;
-function D:ScheduledTasks() 
+function D:ScheduledTasks()
 
     if not self.DcrFullyInitialized then
         self:Debug("|cFFFF0000D:ScheduledTasks aborted, init uncomplete!|r");
@@ -251,18 +242,18 @@ function D:ScheduledTasks()
     for unit in pairs(status.Blacklisted_Array) do
         status.Blacklisted_Array[unit] = status.Blacklisted_Array[unit] - 0.3;
         if (status.Blacklisted_Array[unit] < 0) then
-            status.Blacklisted_Array[unit] = nil; 
+            status.Blacklisted_Array[unit] = nil;
         end
     end
 
-    if status.Combat and not InCombatLockdown() then 
+    if status.Combat and not InCombatLockdown() then
         self:PLAYER_REGEN_ENABLED();
     end
 
     if (not InCombatLockdown() and status.DelayedFunctionCallsCount > 0) then
         for Id, FuncAndArgs in pairs (status.DelayedFunctionCalls) do
             self:Debug("Running post combat command", Id);
-            status.DelayedFunctionCalls[Id] = nil; 
+            status.DelayedFunctionCalls[Id] = nil;
             status.DelayedFunctionCallsCount = status.DelayedFunctionCallsCount - 1;
             local DidSmth = FuncAndArgs.func(unpack(FuncAndArgs.args));
             if DidSmth ~= false then
@@ -270,7 +261,6 @@ function D:ScheduledTasks()
             end
         end
     end
-
 
    if IsShiftKeyDown() then
        if self.profile.CenterTextDisplay ~= "3_STACKS" then
@@ -282,27 +272,26 @@ function D:ScheduledTasks()
        self.Status.CenterTextDisplay = self.profile.CenterTextDisplay;
    end
 
-
     if self.DebuffUpdateRequest > status.MaxConcurentUpdateDebuff then
         status.MaxConcurentUpdateDebuff = self.DebuffUpdateRequest;
     end
 
     self.DebuffUpdateRequest = 0;
 
-end 
+end
 
-function D:PLAYER_REGEN_DISABLED() 
+function D:PLAYER_REGEN_DISABLED()
     self.Status.Combat = true;
     if self.MFContainerHandle.isMoving then
         self.MFContainer:StopMovingOrSizing();
         self.MFContainerHandle.isMoving = false;
         self.MicroUnitF.DraggingHandle = false;
     end
-end 
+end
 
 do
     local LastDebugReportNotification = 0;
-    function D:PLAYER_REGEN_ENABLED() 
+    function D:PLAYER_REGEN_ENABLED()
         self.Status.Combat = false;
 
         if #T._DebugTextTable > 0 and GetTime() - LastDebugReportNotification > 300 * 3 then
@@ -314,7 +303,6 @@ do
         end
     end
 end
-
 
 do
     local currentState = {}
@@ -374,14 +362,12 @@ do
     end
 end
 
-
 function D:AddDelayedFunctionCall(CallID,functionLink, ...)
-
 
     if (not self.Status.DelayedFunctionCalls[CallID]) then
         self.Status.DelayedFunctionCalls[CallID] =  {["func"] = functionLink, ["args"] =  {...}};
         self.Status.DelayedFunctionCallsCount = self.Status.DelayedFunctionCallsCount + 1;
-    elseif select("#",...) > 1 then 
+    elseif select("#",...) > 1 then
 
         local args = self.Status.DelayedFunctionCalls[CallID].args;
 
@@ -390,9 +376,7 @@ function D:AddDelayedFunctionCall(CallID,functionLink, ...)
         end
 
     end
-end 
-
-
+end
 
 function D:UPDATE_MOUSEOVER_UNIT ()
 
@@ -406,8 +390,6 @@ function D:UPDATE_MOUSEOVER_UNIT ()
     end
 end
 
-
-
 function D:PLAYER_TARGET_CHANGED()
     if not D.DcrFullyInitialized then
         D:Debug("|cFFFF0000D:PLAYER_TARGET_CHANGED aborted, init uncomplete!|r");
@@ -417,7 +399,7 @@ function D:PLAYER_TARGET_CHANGED()
     if UnitExists("target") and not UnitCanAttack("player", "target") then
         D.Status.TargetExists = true;
 
-        if not DC.RESTRICTED_AURAS then 
+        if not DC.RESTRICTED_AURAS then
             self.LiveList:DelayedGetDebuff("target");
             self.Stealthed_Units["target"] = self:CheckUnitStealth("target")
         end
@@ -450,7 +432,7 @@ end
 
 function D:SPELLS_CHANGED()
     D:Debug("|cFFFF0000Spells were changed, scheduling a reconfiguration check|r");
-    self:ScheduleDelayedCall("Dcr_ReConfigure", self.ReConfigure, 4, self); 
+    self:ScheduleDelayedCall("Dcr_ReConfigure", self.ReConfigure, 4, self);
 end
 
 function D:PLAYER_EQUIPMENT_CHANGED()
@@ -494,7 +476,7 @@ function D:DECURSIVE_TALENTS_AVAILABLE()
     end
 
     self.Groups_datas_are_invalid = true;
-    D:GetUnitArray(); 
+    D:GetUnitArray();
 end
 local SeenUnitEventsUNITAURA = {};
 local SeenUnitEventsCOMBAT = {};
@@ -528,10 +510,7 @@ do
             return;
         end
 
-
-
-
-        if not D:AurasRestricted() then 
+        if not D:AurasRestricted() then
             if o_auraUpdateInfo.removedAuraInstanceIDs and canaccessvalue(o_auraUpdateInfo.removedAuraInstanceIDs) then
                 self:checkForDebuff(UnitID)
 
@@ -552,7 +531,7 @@ do
 
                     local secretedName = canaccessvalue(aura.name) and aura.name or "*secret*"
 
-                    if UnitID then 
+                    if UnitID then
 
                         if  canaccessvalue(aura.isHelpful) and aura.isHelpful and self.profile.Show_Stealthed_Status then
 
@@ -567,8 +546,7 @@ do
                     end
                 end
             end
-        end 
-
+        end
 
         local unitguid = UnitGUID(UnitID);
 
@@ -578,13 +556,11 @@ do
 
         if unitguid ~= self.Status.Unit_Array_UnitToGUID[UnitID] or UnitID ~= self.Status.Unit_Array_GUIDToUnit[unitguid] or D:IsUnitCharmed(UnitID) then
 
-
             if self.Status.GroupUpdatedOn >= self.Status.GroupUpdateEvent then
 
                 D:GroupChanged("UNIT_AURA-|cFFFF0000bad group detection|r");
 
             end
-
 
             if unitguid then
                 self.Status.Unit_Array_UnitToGUID[UnitID] = unitguid;
@@ -612,7 +588,6 @@ do
     end
 end
 
-
 function D:HOOK_CastSpellByName (spellName, target)
     if self.Status.ClickCastingWIP and self.Status.ClickedMF then
         self.Status.ClickedMF.CastingSpell = spellName;
@@ -634,7 +609,7 @@ function D:HOOK_UseItemByName (itemName, target)
         self:Debug("HOOK_UseItemByName:", itemName, target, 'left:', GetItemCount(itemName), (select(8, GetItemInfo(itemName))));
     end
 end
-do 
+do
     local bit           = _G.bit;
     local band          = bit.band;
     local bor           = bit.bor;
@@ -643,20 +618,18 @@ do
     local GetSpellInfo  = _G.C_Spell and _G.C_Spell.GetSpellInfo or _G.GetSpellInfo;
     local time          = _G.time;
 
-
     local SPELL_FAILED_LINE_OF_SIGHT = _G.SPELL_FAILED_LINE_OF_SIGHT;
     local SPELL_FAILED_BAD_TARGETS =   _G.SPELL_FAILED_BAD_TARGETS;
 
     local FRIENDLY_TARGET       = bit.bor (_G.COMBATLOG_OBJECT_TARGET, _G.COMBATLOG_OBJECT_REACTION_FRIENDLY);
     local ME                    = _G.COMBATLOG_OBJECT_AFFILIATION_MINE;
 
-
     local AuraEvents = {
         ["SPELL_AURA_APPLIED"]      = 1,
         ["SPELL_AURA_APPLIED_DOSE"] = 1,
         ["SPELL_AURA_REMOVED"]      = 0,
         ["SPELL_AURA_REMOVED_DOSE"] = 0,
-        ["UNIT_DIED"] = 0, 
+        ["UNIT_DIED"] = 0,
     };
 
     local SpellEvents = {
@@ -671,15 +644,14 @@ do
     local TOC = T._tocversion;
 
     function D:DummyDebuff (UnitID)
-        local PLAYER = bit.bor (COMBATLOG_OBJECT_CONTROL_PLAYER   , COMBATLOG_OBJECT_TYPE_PLAYER  , COMBATLOG_OBJECT_REACTION_FRIENDLY  ); 
+        local PLAYER = bit.bor (COMBATLOG_OBJECT_CONTROL_PLAYER   , COMBATLOG_OBJECT_TYPE_PLAYER  , COMBATLOG_OBJECT_REACTION_FRIENDLY  );
 
         D:COMBAT_LOG_EVENT_UNFILTERED("COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_AURA_APPLIED", false, nil, nil, COMBATLOG_OBJECT_NONE, 0, UnitGUID(UnitID), (UnitName(UnitID)), PLAYER, 0, 0, "Test item", 0x32, "DEBUFF");
     end
 
     local SpecialDebuffs = {
-        [59868] = "SPELL_DAMAGE", 
+        [59868] = "SPELL_DAMAGE",
     };
-
 
     function D:COMBAT_LOG_EVENT_UNFILTERED(selfevent, timestamp, event, hideCaster, sourceGUID, sourceName, sourceFlags, sourceRaidFlags, destGUID, destName, destFlags, destRaidFlags, spellID, spellNAME, _spellSCHOOL, auraTYPE_failTYPE)
 
@@ -690,17 +662,16 @@ do
             event = "SPELL_AURA_APPLIED";
         end
 
-        if destName and AuraEvents[event] then 
+        if destName and AuraEvents[event] then
 
             if not self.DcrFullyInitialized then
                 self:Debug("|cFFFF0000Could not process event: init uncomplete!|r");
                 return;
             end
 
-            UnitID = self.Status.Unit_Array_GUIDToUnit[destGUID]; 
+            UnitID = self.Status.Unit_Array_GUIDToUnit[destGUID];
 
-
-            if UnitID then 
+            if UnitID then
 
                 if auraTYPE_failTYPE == "BUFF" and self.profile.Show_Stealthed_Status then
 
@@ -715,7 +686,6 @@ do
                     end
                 else
 
-
                     if self.profile.ShowDebuffsFrame then
                         self.MicroUnitF:UpdateMUFUnit(UnitID);
 
@@ -729,9 +699,9 @@ do
                     end
 
                 end
-            end 
+            end
 
-            if self.Status.TargetExists and band (destFlags, FRIENDLY_TARGET) == FRIENDLY_TARGET then 
+            if self.Status.TargetExists and band (destFlags, FRIENDLY_TARGET) == FRIENDLY_TARGET then
 
                 if self.debug then self:Debug("A Target got something (source=", sourceName, "sFlags:", self:NumToHexStr(sourceFlags), "(dest=|cFF00AA00", destName, "dFlags:", self:NumToHexStr(destFlags), "|r, |cffff0000", event, "|r, |cFF00AAAA", spellNAME, "|r", auraTYPE_failTYPE); end
 
@@ -749,17 +719,16 @@ do
                 end
             end
 
-        elseif self.Status.ClickedMF and SpellEvents[event] and (self.Status.ClickCastingWIP or self.Status.ClickedMF.CastingSpell == spellNAME) and band(sourceFlags, ME) ~= 0 then 
+        elseif self.Status.ClickedMF and SpellEvents[event] and (self.Status.ClickCastingWIP or self.Status.ClickedMF.CastingSpell == spellNAME) and band(sourceFlags, ME) ~= 0 then
 
             if self.Status.ClickCastingWIP then
                 self.Status.ClickedMF.CastingSpell = spellNAME;
                 self:Debug("clickcastWIP caught: ", spellNAME);
             end
 
-
             if event == "SPELL_CAST_SUCCESS" then
 
-                if self.debug then self:Debug(L["SUCCESSCAST"], spellNAME, (select(2, GetSpellInfo(spellID))) or "", self:MakePlayerName(destName)); end 
+                if self.debug then self:Debug(L["SUCCESSCAST"], spellNAME, (select(2, GetSpellInfo(spellID))) or "", self:MakePlayerName(destName)); end
 
                 self:ScheduleDelayedCall("Dcr_UpdatePC"..self.Status.ClickedMF.CurrUnit, self.Status.ClickedMF.Update, 1, self.Status.ClickedMF);
                 self:ScheduleDelayedCall("Dcr_clickedMFreset",
@@ -769,7 +738,7 @@ do
                         D.Status.ClickedMF = false;
                         if self.debug then D:Debug("ClickedMF to false (sched)"); end
                     end
-                end, 0.1 ); 
+                end, 0.1 );
 
                 self.Status.ClickedMF.SPELL_CAST_SUCCESS = true;
 
@@ -807,15 +776,14 @@ do
         end
 
     end
-end 
+end
 
-function D:SPELL_UPDATE_COOLDOWN() 
+function D:SPELL_UPDATE_COOLDOWN()
     D.Status.UpdateCooldown = GetTime();
-end 
+end
 
-do 
+do
     local alpha = false;
-
 
     local function GetDistributionChanel()
 
@@ -849,7 +817,7 @@ do
 
         T.LastVCheck = GetTime();
 
-        if UnitExists("target") and (UnitFactionGroup("target")) == (UnitFactionGroup("player")) and UnitIsPlayer("target") then 
+        if UnitExists("target") and (UnitFactionGroup("target")) == (UnitFactionGroup("player")) and UnitIsPlayer("target") then
             LibStub("AceComm-3.0"):SendCommMessage( "DecursiveVersion", "giveversion", "WHISPER", self:UnitName("target"));
             D:Debug("Asking version to ", self:UnitName("target"));
         end
@@ -868,14 +836,12 @@ do
     T.VersionAnnounceReceived = 0;
     function D:OnCommReceived(message, distribution, from)
 
-
-
         local gettime = GetTime();
 
         if message == "giveversion" then
 
             D:AnnounceVersion(distribution, from);
-            T.LastVCheck = gettime; 
+            T.LastVCheck = gettime;
 
         elseif message:sub(1, 8) == "Version:" then
 
@@ -884,7 +850,6 @@ do
             versionTimeStamp    = tonumber(versionTimeStamp);
             versionIsAlpha      = tonumber(versionIsAlpha);
             versionEnabled      = tonumber(versionEnabled);
-
 
             if versionName and not versionName:match("^%d%d") then
                 if not D.versions then
@@ -902,7 +867,7 @@ do
                 end
 
                 if versionTimeStamp > D.db.global.NewerVersionDetected and versionTimeStamp < time() and versionName ~= D.version then
-                    if versionIsAlpha==0 or D.RunningADevVersion then 
+                    if versionIsAlpha==0 or D.RunningADevVersion then
                         D.db.global.NewerVersionDetected = versionTimeStamp;
                         D.db.global.NewerVersionName = versionName;
                     end
@@ -941,22 +906,18 @@ do
 
             LibStub("AceComm-3.0"):SendCommMessage("DecursiveVersion", ("Version: %s,%u,%d,%d"):format(D.version, D.VersionTimeStamp, D.RunningADevVersion and 1 or 0, D:IsEnabled() and 1 or 0 ), distribution, from )
 
-
             if from then
                 LastVersionAnnouceByFrom[from]      = gettime;
             else
-                self.db.global.LastVersionAnnounce = time(); 
+                self.db.global.LastVersionAnnounce = time();
             end
             LastVersionAnnouceByDist[distribution]  = gettime;
 
-
         end
     end
-end 
-
+end
 
 do
-
 
     local MAX_RAID_MEMBERS = _G.MAX_RAID_MEMBERS;
     local GetNumRaidMembers = GetNumRaidMembers;
@@ -1047,11 +1008,11 @@ function D:ReturnVersions()
             D:Debug("ReturnVersions() no unit for ", name);
         end
         formatedversions[#formatedversions + 1] = ("|cFFAAAAAA%s|r: %s %s (%s) %s %s"):format(
-        name, 
-        versiondetails[1], 
-        versiondetails[4]==0 and D:ColorText("disabled", "FFFF0000") or "", 
-        D:ColorText(date("%Y-%m-%d", versiondetails[2]), versiondetails[2] > D.VersionTimeStamp and "FF00FF00" or "FF00AAAA" ), 
-        versiondetails[3]==1 and "|cFFFFAA55"..L["UNSTABLERELEASE"].."|r" or "", 
+        name,
+        versiondetails[1],
+        versiondetails[4]==0 and D:ColorText("disabled", "FFFF0000") or "",
+        D:ColorText(date("%Y-%m-%d", versiondetails[2]), versiondetails[2] > D.VersionTimeStamp and "FF00FF00" or "FF00AAAA" ),
+        versiondetails[3]==1 and "|cFFFFAA55"..L["UNSTABLERELEASE"].."|r" or "",
         "|cAA555555" .. versiondetails[5] .. "|r"
         );
     end
@@ -1067,17 +1028,16 @@ do
 
     local GetTalentInfo      = _G.GetTalentInfo;
 
-    local function CheckTalentsAvaibility() 
+    local function CheckTalentsAvaibility()
         if not (UnitGUID("player")) then
             D:Debug("Player GUID not available");
             return false;
         end
 
         return true;
-    end 
+    end
 
-
-    local function PollTalentsAvaibility() 
+    local function PollTalentsAvaibility()
 
         D:Debug("Polling talents...");
 
@@ -1088,8 +1048,7 @@ do
             D:SendMessage("DECURSIVE_TALENTS_AVAILABLE");
 
         end
-    end 
-
+    end
 
     function D:StartTalentAvaibilityPolling()
         if D:TimerExixts("PollTalents") then

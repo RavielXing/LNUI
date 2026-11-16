@@ -42,10 +42,10 @@ function BtWQuestsMinimapButton_Reposition(degrees)
 	local sin = sin(angle);
 	local q = 1;
 	if cos < 0 then
-		q = q + 1;	
+		q = q + 1;
 	end
 	if sin > 0 then
-		q = q + 2;	
+		q = q + 2;
 	end
 
 	local hRadius = Minimap:GetWidth() / 2 + 5

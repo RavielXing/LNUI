@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -6,8 +7,6 @@ local Map = ns.Map
 local Treasure = ns.node.Treasure
 
 local Achievement = ns.reward.Achievement
-
-
 
 local atn = Map({id = 2535, settings = false, secret = true})
 local she = Map({id = 2502, settings = false, secret = true})
@@ -21,10 +20,8 @@ local sks = Map({id = 2528, settings = false, secret = true})
 local skl = Map({id = 2571, settings = false, secret = true})
 local sgp = Map({id = 2506, settings = false, secret = true})
 
-
 local rog = Map({id = 2633, settings = false, secret = true})
 local gni = Map({id = 2635, settings = false, secret = true})
-
 
 local SturdyChestCriteria = {
     id = 1,
@@ -48,7 +45,6 @@ local SturdyChest = Class('SturdyChest', Treasure, {
     }
 })
 
-
 atn.nodes[48345051] = SturdyChest({
     achievementID = 61863,
     quest = 94014,
@@ -66,7 +62,6 @@ atn.nodes[53006534] = SturdyChest({
     quest = 94038,
     rlabel = ns.status.Gray('#3')
 })
-
 
 she.nodes[54598488] = SturdyChest({
     achievementID = 61892,
@@ -86,7 +81,6 @@ she.nodes[55903437] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
-
 par.nodes[09635031] = SturdyChest({
     achievementID = 61893,
     quest = 94019,
@@ -104,7 +98,6 @@ par.nodes[22446108] = SturdyChest({
     quest = 94015,
     rlabel = ns.status.Gray('#3')
 })
-
 
 cal.nodes[30951246] = SturdyChest({
     achievementID = 61894,
@@ -124,7 +117,6 @@ cal.nodes[81283209] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
-
 tdw.nodes[53104305] = SturdyChest({
     achievementID = 61895,
     quest = 94026,
@@ -142,7 +134,6 @@ tdw.nodes[41584824] = SturdyChest({
     quest = 94027,
     rlabel = ns.status.Gray('#3')
 })
-
 
 tcr.nodes[56828579] = SturdyChest({
     achievementID = 61896,
@@ -162,7 +153,6 @@ tcr.nodes[46934989] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
-
 gru.nodes[69763165] = SturdyChest({
     achievementID = 61897,
     quest = 94022,
@@ -180,7 +170,6 @@ gru.nodes[67535956] = SturdyChest({
     quest = 94021,
     rlabel = ns.status.Gray('#3')
 })
-
 
 gom.nodes[54232518] = SturdyChest({
     achievementID = 61898,
@@ -201,7 +190,6 @@ gom.nodes[55432615] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
-
 sks.nodes[38144902] = SturdyChest({
     achievementID = 61899,
     quest = 94042,
@@ -219,7 +207,6 @@ skl.nodes[60114079] = SturdyChest({
     quest = 94024,
     rlabel = ns.status.Gray('#3')
 })
-
 
 sgp.nodes[58636052] = SturdyChest({
     achievementID = 61900,
@@ -239,7 +226,6 @@ sgp.nodes[58264151] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
-
 rog.nodes[44162260] = SturdyChest({
     achievementID = 63171,
     quest = 96807,
@@ -257,7 +243,6 @@ rog.nodes[48569484] = SturdyChest({
     quest = 96806,
     rlabel = ns.status.Gray('#3')
 })
-
 
 gni.nodes[60446812] = SturdyChest({
     achievementID = 63170,
@@ -380,6 +365,7 @@ local DELVE_REWARDS = {
 }
 
 local DELVE_AREA_POIS = {
+
     [8433] = DELVE_REWARDS['the_grudge_pit'],
     [8439] = DELVE_REWARDS['the_darkway'],
     [8425] = DELVE_REWARDS['collegiate_calamity'],

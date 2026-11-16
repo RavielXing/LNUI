@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 BaganatorSingleViewBackpackViewMixin = CreateFromMixins(BaganatorItemViewCommonBackpackViewMixin)
@@ -60,7 +60,6 @@ function BaganatorSingleViewBackpackViewMixin:NotifyBagUpdate(updatedBags)
     bagGroup.live:MarkBagsPending("bags", updatedBags)
   end
 
-  -- Update cached views with current items when live or on login
   if self.isLive == nil or self.isLive == true then
     self.Container.BagCached:MarkBagsPending("bags", updatedBags)
     for _, bagGroup in ipairs(self.CollapsingBags) do
@@ -102,7 +101,7 @@ function BaganatorSingleViewBackpackViewMixin:UpdateForCharacter(character, isLi
 
   if self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] or self.refreshState[addonTable.Constants.RefreshReason.ItemTextures] or self.refreshState[addonTable.Constants.RefreshReason.Flow] or self.refreshState[addonTable.Constants.RefreshReason.Layout] then
     local bagWidth = addonTable.Config.Get(addonTable.Config.Options.BAG_VIEW_WIDTH)
-    local characterData = Syndicator.API.GetCharacter(character) 
+    local characterData = Syndicator.API.GetCharacter(character)
     local bagData = characterData and characterData.bags
     activeBag:ShowBags(bagData, character, Syndicator.Constants.AllBagIndexes, self.lastBagDetails.mainIndexesToUse, bagWidth)
 
@@ -139,6 +138,10 @@ function BaganatorSingleViewBackpackViewMixin:UpdateForCharacter(character, isLi
     tAppendAll(self.AllButtons, self.AllFixedButtons)
     tAppendAll(self.AllButtons, self.TopButtons)
 
+    self.SearchWidget:LinkDown(activeBag.buttons[1])
+
+    local bottomButtons = {self.CurrencyButton}
+
     local lastButton = self.CurrencyButton
     lastButton:SetPoint("BOTTOM", self, "BOTTOM", 0, 6)
     lastButton:SetPoint("LEFT", self.Container, -2, 0)
@@ -152,6 +155,7 @@ function BaganatorSingleViewBackpackViewMixin:UpdateForCharacter(character, isLi
       button:SetShown(layout:GetHeight() > 0)
       button:ClearAllPoints()
       if button:IsShown() then
+        table.insert(bottomButtons, button)
         self.buttonsWidth = self.buttonsWidth + 5 + button:GetWidth()
         button:SetPoint("LEFT", lastButton, "RIGHT", 5, 0)
         lastButton = button
@@ -163,14 +167,26 @@ function BaganatorSingleViewBackpackViewMixin:UpdateForCharacter(character, isLi
       lastButton, self, 5, addonTable.API.customRegions["backpack"]["bottom_left"]
     )
     addonTable.Utilities.AddButtons(self.AllButtons, self.TopButtons[#self.TopButtons], self, 0, addonTable.API.customRegions["backpack"]["top_left"])
+
+    local all = {activeBag}
+    tAppendAll(all, activeBagCollapsibles)
+    addonTable.SingleViews.ComputeGamepadGrid(all, self.SearchWidget.SearchBox, bottomButtons, function(b)
+      self.CurrencyWidget:AddGamepadUp(b)
+    end)
+    self.CurrencyWidget:AddGamepadLeft(bottomButtons[#bottomButtons])
   end
 
-  -- Necessary extra call as collapsing bag region buttons get updated
-  -- out-of-sync with everything else
   self.ButtonVisibility:Update()
 
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then
     self.CurrencyWidget:UpdateCurrencyTextPositions(self.Container:GetWidth() - self.buttonsWidth - 10, self.Container:GetWidth())
+  end
+
+  if self.showing then
+    C_Timer.After(0, function()
+      addonTable.Gamepad.SetTargetButton(self, activeBag.buttons[1])
+    end)
+    self.showing = false
   end
 
   addonTable.CallbackRegistry:TriggerEvent("ViewComplete")

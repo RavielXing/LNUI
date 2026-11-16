@@ -11,7 +11,7 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 118, 184, 823 },
-  subzoneAreaIDs = { 5577 }, -- Pit of Saron Entrance
+  subzoneAreaIDs = { 5577 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {

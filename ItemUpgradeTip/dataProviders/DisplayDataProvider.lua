@@ -5,7 +5,7 @@ local itemCache = {}
 function ItemUpgradeTipDisplayDataProviderMixin:OnLoad()
     ItemUpgradeTipDataProviderMixin.OnLoad(self)
     self.selectedIndexes = {}
-    self.processCountPerUpdate = 200 
+    self.processCountPerUpdate = 200
     self.selectedIndexes = {}
 
     local function ApplyItemInfo(entry, itemLink)

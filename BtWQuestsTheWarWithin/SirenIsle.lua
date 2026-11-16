@@ -37,7 +37,7 @@ Database:AddChain(Chain.Chain01, {
             id = 232132,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -45,7 +45,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84719,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -53,7 +53,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84720,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -61,7 +61,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84940,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -69,7 +69,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84721,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -77,7 +77,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84722,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -85,7 +85,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84727,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -93,7 +93,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84941,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -101,7 +101,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84723,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -109,7 +109,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84724,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -117,7 +117,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84728,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -125,7 +125,7 @@ Database:AddChain(Chain.Chain01, {
             id = 84725,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -136,7 +136,7 @@ Database:AddChain(Chain.Chain01, {
     },
 })
 Database:AddChain(Chain.Chain02, {
-    name = { -- Lingering Shadows
+    name = {
         type = "quest",
         id = 82690,
     },
@@ -163,7 +163,7 @@ Database:AddChain(Chain.Chain02, {
             id = 227758,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -171,7 +171,7 @@ Database:AddChain(Chain.Chain02, {
             id = 82690,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -179,21 +179,21 @@ Database:AddChain(Chain.Chain02, {
             id = 82692,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 82693,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 82691,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -201,7 +201,7 @@ Database:AddChain(Chain.Chain02, {
             id = 82694,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -209,7 +209,7 @@ Database:AddChain(Chain.Chain02, {
             id = 82695,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -217,7 +217,7 @@ Database:AddChain(Chain.Chain02, {
             id = 82696,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -225,7 +225,7 @@ Database:AddChain(Chain.Chain02, {
             id = 82697,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -233,14 +233,14 @@ Database:AddChain(Chain.Chain02, {
             id = 82699,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 82698,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -248,7 +248,7 @@ Database:AddChain(Chain.Chain02, {
             id = 82700,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -256,7 +256,7 @@ Database:AddChain(Chain.Chain02, {
             id = 82701,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -264,7 +264,7 @@ Database:AddChain(Chain.Chain02, {
             id = 82702,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -298,7 +298,7 @@ Database:AddChain(Chain.Chain03, {
     items = {},
 })
 Database:AddChain(Chain.Chain04, {
-    name = { -- A Loyal Friend
+    name = {
         type = "quest",
         id = 86485,
     },
@@ -330,7 +330,7 @@ Database:AddChain(Chain.Chain04, {
             id = 235216,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -338,7 +338,7 @@ Database:AddChain(Chain.Chain04, {
             id = 86482,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -347,13 +347,13 @@ Database:AddChain(Chain.Chain04, {
             active = {
                 type = "quest",
                 ids = {
-                    86482, 86566, 
+                    86482, 86566,
                 },
                 count = 2,
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -361,7 +361,7 @@ Database:AddChain(Chain.Chain04, {
             id = 86483,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -370,13 +370,13 @@ Database:AddChain(Chain.Chain04, {
             active = {
                 type = "quest",
                 ids = {
-                    86483, 86566, 
+                    86483, 86566,
                 },
                 count = 2,
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -384,7 +384,7 @@ Database:AddChain(Chain.Chain04, {
             id = 86484,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -393,13 +393,13 @@ Database:AddChain(Chain.Chain04, {
             active = {
                 type = "quest",
                 ids = {
-                    86484, 86566, 
+                    86484, 86566,
                 },
                 count = 2,
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {

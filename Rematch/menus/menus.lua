@@ -4,7 +4,6 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.menus = {}
 
-
 local allMenus = {}
 local menuFrames = {}
 local buttonPool = {}
@@ -15,18 +14,17 @@ rematch.events:Register(rematch.menus,"PLAYER_LOGIN",function(self)
     self.sideButtons = RematchMenuSideButtons
 end)
 
-
 local function getMenuFrame(level)
     if not menuFrames[level] then
         menuFrames[level] = CreateFrame("Frame",nil,UIParent,"RematchMenuFrameTemplate")
         menuFrames[level].menuLevel = level
-        menuFrames[level].buttons = {} 
+        menuFrames[level].buttons = {}
         if level==1 then
             local closeButton = CreateFrame("Button",nil,menuFrames[level])
             closeButton:SetScript("OnKeyDown",rematch.menus.CloseButtonOnKeyDown)
         end
     end
-    menuFrames[level]:Hide() 
+    menuFrames[level]:Hide()
     return menuFrames[level]
 end
 
@@ -41,7 +39,7 @@ local function getMenuButton(parent)
     end
     local button = CreateFrame("Button",nil,parent,"RematchMenuButtonTemplate")
     button.isUsed = true
-    button.Arrow:SetTexCoord(0,1,1,1,0,0,1,0) 
+    button.Arrow:SetTexCoord(0,1,1,1,0,0,1,0)
     tinsert(buttonPool,button)
     return button
 end
@@ -54,11 +52,10 @@ local function evaluate(expression,info,subject)
     end
 end
 
-
 function rematch.menus:Register(menuName,menuTable,openFunc,closeFunc)
     assert(menuName,"menuName is nil")
     assert(type(menuTable)=="table","menuTable for "..menuName.." is not an ordered table.")
-    allMenus[menuName] = CopyTable(menuTable) 
+    allMenus[menuName] = CopyTable(menuTable)
     if openFunc or closeFunc then
         menuFuncs[menuName] = {openFunc,closeFunc}
     end
@@ -117,8 +114,8 @@ function rematch.menus:Show(menuName,parent,subject,...)
     local parentFrame = parent:GetParent()
     local level = (parentFrame and parentFrame.isRematchMenu) and parentFrame.menuLevel+1 or 1
     local menuFrame = getMenuFrame(level)
-    menuFrame.relativeTo = parent 
-    menuFrame:SetParent(level==1 and UIParent or parent) 
+    menuFrame.relativeTo = parent
+    menuFrame:SetParent(level==1 and UIParent or parent)
     menuFrame:SetFrameStrata("FULLSCREEN_DIALOG")
     menuFrame.menuName = menuName
     menuFrame.subject = subject
@@ -128,18 +125,18 @@ function rematch.menus:Show(menuName,parent,subject,...)
 
     local uiScale = UIParent:GetEffectiveScale()
     menuFrame:ClearAllPoints()
-    if select(1,...)=="cursor" then 
+    if select(1,...)=="cursor" then
         local x,y = GetCursorPosition()
 		local uiScale = menuFrame:GetEffectiveScale()
 		menuFrame:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",x/uiScale-4,y/uiScale+4)
-    elseif select(1,...) then 
+    elseif select(1,...) then
         menuFrame:SetPoint(...)
-    else 
+    else
         local yoff = (allMenus[menuName][1] and allMenus[menuName][1].title) and 30 or 0
         if (parent.reverseMenuAnchor or (parent:GetParent() and parent:GetParent().reverseMenuAnchor)) or (parent:GetRight()+frameWidth)*parent:GetEffectiveScale() > UIParent:GetRight()*UIParent:GetEffectiveScale() then
             menuFrame:SetPoint("TOPRIGHT",parent,"TOPLEFT",1,yoff)
             menuFrame.reverseMenuAnchor = true
-        else 
+        else
             menuFrame:SetPoint("TOPLEFT",parent,"TOPRIGHT",-1,yoff)
             menuFrame.reverseMenuAnchor = false
         end
@@ -179,7 +176,7 @@ function rematch.menus:Fill(menuFrame,subject)
             maxWidth = max(maxWidth,menuFrame.Title.Text:GetStringWidth())
         elseif info.spacer then
             height = height + (evaluate(info.height,info,subject) or C.MENU_SPACER_HEIGHT)
-        else 
+        else
             local button = getMenuButton(menuFrame)
             button.info = info
             tinsert(menuFrame.buttons,button)
@@ -229,7 +226,7 @@ function rematch.menus:Fill(menuFrame,subject)
             local showDeleteButton = evaluate(info.deleteButton,info,subject)
             local showEditButton = evaluate(info.editButton,info,subject)
             if showDeleteButton or showEditButton then
-                width = width + 2 
+                width = width + 2
             end
             if showDeleteButton then
                 width = width + 16
@@ -301,7 +298,7 @@ function rematch.menus:RefreshMenus()
 end
 
 function rematch.menus:CloseButtonOnKeyDown(key)
-    if key==GetBindingKey("TOGGLEGAMEMENU") and not rematch.journal:IsActive() then 
+    if key==GetBindingKey("TOGGLEGAMEMENU") and not rematch.journal:IsActive() then
         rematch.menus:Hide()
         self:SetPropagateKeyboardInput(false)
         return
@@ -310,11 +307,10 @@ function rematch.menus:CloseButtonOnKeyDown(key)
     end
 end
 
-
 RematchMenuFrameMixin = {}
 
 function RematchMenuFrameMixin:OnHide()
-    self:Hide() 
+    self:Hide()
     self:ClearAllPoints()
     for _,button in ipairs(self.buttons) do
         button.isUsed = false
@@ -332,8 +328,8 @@ function RematchMenuFrameMixin:OnUpdate(elapsed)
     local focus = GetMouseFoci()[1]
     local menuName = focus and (focus.menuName or (focus and focus:GetParent() and focus:GetParent().menuName))
     if menuName and allMenus[menuName] or ((menuFrames[1] and menuFrames[1].relativeTo and MouseIsOver(menuFrames[1].relativeTo)) or MouseIsOver(rematch.menus.sideButtons)) then
-        self.timer = 0 
-    else 
+        self.timer = 0
+    else
         self.timer = self.timer+elapsed
         if self.timer > C.MENU_OPEN_TIMER then
             self.timer = 0
@@ -405,7 +401,7 @@ end
 
 function RematchMenuButtonMixin:OnMouseDown()
     if self.isDisabled then
-        return 
+        return
     end
     if self.Icon:IsVisible() and self.Icon.leftOff then
         self.Icon:SetPoint("LEFT",self.Icon.leftOff-1,-2)

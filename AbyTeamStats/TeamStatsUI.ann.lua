@@ -36,24 +36,24 @@ local function GetPlayerAnnText(name)
         tinsert(annLine, player.name)
         tinsert(annLine, " ")
         tinsert(annLine, GetLocalizedClass(player.class))
-        
+
         if player.gsGot then
             tinsert(annLine, " ")
             tinsert(annLine, "装等:")
             tinsert(annLine, player.gs and format("%.1f", player.gs) or "未知")
         end
-        
+
         if tab.tab == "史诗钥石评分" then
             if player.mscore then
                 tinsert(annLine, " ")
                 tinsert(annLine, "钥石评分:")
                 tinsert(annLine, player.mscore)
             end
-            
+
             tinsert(annLine, " 副本评分:")
             local firstDungeon = true
             for i, id in ipairs(tab.specialIDs) do
-                if id ~= 0 then 
+                if id ~= 0 then
                     local data = TS.temp_data[name]
                     data = data and data["mythic"]
                     if data and data[id] then
@@ -67,7 +67,7 @@ local function GetPlayerAnnText(name)
                     end
                 end
             end
-            
+
         elseif tab.tab == "千钧一发" then
             tinsert(annLine, " 千钧一发:")
             local firstBoss = true
@@ -87,7 +87,7 @@ local function GetPlayerAnnText(name)
                         completed = true
                     end
                 end
-                
+
                 if completed then
                     if not firstBoss then
                         tinsert(annLine, ",")
@@ -100,12 +100,12 @@ local function GetPlayerAnnText(name)
             if firstBoss then
                 tinsert(annLine, "无")
             end
-            
+
         elseif tab.tab == "坚韧钥石（第1赛季）" then
             tinsert(annLine, " 坚韧钥石:")
             local first = true
             for i, idData in ipairs(tab.ids) do
-                if idData ~= 0 then 
+                if idData ~= 0 then
                     local text = TeamStatsUI_GetAchievementOrStaticText(player, idData)
                     if text and text ~= "?" and text ~= "-" and text:find("天") then
                         if not first then
@@ -120,14 +120,14 @@ local function GetPlayerAnnText(name)
             if first then
                 tinsert(annLine, "无")
             end
-            
+
         else
             if player.mscore and tab.tab ~= "史诗钥石评分" then
                 tinsert(annLine, " ")
                 tinsert(annLine, "钥石评分:")
                 tinsert(annLine, player.mscore or 0)
             end
-            
+
             if tab.any_done then
                 tinsert(annLine, " 千钧一发:")
                 local first = true
@@ -181,8 +181,8 @@ StaticPopupDialogs["TEAMSTATS_ANN"] = {
        local tab = TS.TABS[TSFrame().tabIdx]
        local channel = self.data[1]
        local target = self.data[2]
-       local selectedNames = self.data[3]  
-       
+       local selectedNames = self.data[3]
+
        SendChatMessage("【团员信息统计】 - "..tab.tab.."：", channel, nil, target)
        for i=1, #selectedNames do
            local line = GetPlayerAnnText(selectedNames[i])
@@ -199,18 +199,18 @@ StaticPopupDialogs["TEAMSTATS_ANN"] = {
 
 function TeamStatsUI_BtnAnnOnClick(self)
     local count = 0
-    local selectedNames = {}  
-    
+    local selectedNames = {}
+
     for i=1,#TS.ui_names do
         local player = TS.db.players[TS.ui_names[i]]
-        if player and player.selected then 
+        if player and player.selected then
             count = count + 1
-            tinsert(selectedNames, TS.ui_names[i])  
+            tinsert(selectedNames, TS.ui_names[i])
         end
     end
 
     if(count==0) then print(L["BtnAnnNoSelect"]); return; end
-    
+
     local channel, target = 'SAY', nil
     if(IsInGroup()) then
         if(IsInRaid()) then
@@ -240,9 +240,9 @@ function TeamStatsUI_BtnAnnOnClick(self)
                 if target and target ~= "" then channel = chatType end
             end
         end
-        
-        local channelName = channel=="RAID" and "团队" or channel=="PARTY" and "小队" or 
-                           channel=="INSTANCE" and "副本" or channel=="WHISPER" and "密语:%s" or 
+
+        local channelName = channel=="RAID" and "团队" or channel=="PARTY" and "小队" or
+                           channel=="INSTANCE" and "副本" or channel=="WHISPER" and "密语:%s" or
                            channel=="CHANNEL" and "频道:%s" or "说"
         StaticPopup_Show("TEAMSTATS_ANN", count, format(channelName, target), {channel, target, selectedNames})
     end

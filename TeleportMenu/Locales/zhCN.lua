@@ -1,9 +1,9 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("TeleportMenu", "zhCN")
 if not L then return end
 
-L["AddonNamePrint"] = "\124cFFFF0000TeleportMenu：\124r " 
+L["AddonNamePrint"] = "\124cFFFF0000TeleportMenu：\124r "
 L["Common:Loading"] = "加载中"
-L["Not In Combat Tooltip"] = "\124cFFFF0000<你无法在战斗中实施那个动作>\124r" 
+L["Not In Combat Tooltip"] = "\124cFFFF0000<你无法在战斗中实施那个动作>\124r"
 L["Random Hearthstone"] = "随机炉石"
 L["Random Hearthstone Tooltip"] = "\124cFF34B7EB点击后，会随机使用一个炉石。\n当你重新打开主菜单时，它会选择一个新炉石。\124r"
 L["Random Hearthstone Location"] = "\n\124cFF34B7EB炉石位置：\124r \124cFF1EFF0C%s\124r"
@@ -77,7 +77,7 @@ L["Ara-Kara, City of Echoes"] = "艾拉"
 L["Darkflame Cleft"] = "暗焰"
 L["Operation: Floodgate"] = "水闸"
 L["Liberation of Undermine"] = "安德麦"
-L["Eco-Dome Al'dani"] = "圆顶"  
+L["Eco-Dome Al'dani"] = "圆顶"
 L["Manaforge Omega"] = "欧米伽"
 L["Windrunner Spire"] = "风行者"
 L["Maisara Caverns"] = "迈萨拉"

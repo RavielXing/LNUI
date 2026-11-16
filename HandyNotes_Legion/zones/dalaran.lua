@@ -10,9 +10,8 @@ local Toy = ns.reward.Toy
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 627, settings = true})
-local swrs = Map({id = 628, settings = true}) 
+local swrs = Map({id = 628, settings = true})
 
 map.nodes[45144682] = Collectible({
     icon = 'chest_gy',
@@ -20,9 +19,9 @@ map.nodes[45144682] = Collectible({
     label = L['sheddles_chest'],
     note = L['shoe_shine_kit_note'],
     rewards = {
-        Toy({item = 129055}) 
+        Toy({item = 129055})
     }
-}) 
+})
 
 map.nodes[47364124] = Collectible({
     icon = 'chest_gy',
@@ -30,101 +29,99 @@ map.nodes[47364124] = Collectible({
     label = '{item:143534}',
     note = L['wand_simulated_life_note'],
     rewards = {
-        Toy({item = 143534}) 
+        Toy({item = 143534})
     }
-}) 
-
+})
 
 map.nodes[28082610] = PetBattle({
     id = 107489,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['amalia_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31524}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 4, oneline = true}), 
-        Achievement({id = 9687, criteria = 4, oneline = true}), 
-        Achievement({id = 9688, criteria = 4, oneline = true}), 
-        Achievement({id = 9689, criteria = 4, oneline = true}), 
-        Achievement({id = 9690, criteria = 4, oneline = true}), 
-        Achievement({id = 9691, criteria = 4, oneline = true}), 
-        Achievement({id = 9692, criteria = 4, oneline = true}), 
-        Achievement({id = 9693, criteria = 4, oneline = true}), 
-        Achievement({id = 9694, criteria = 4, oneline = true}), 
-        Achievement({id = 9695, criteria = 4, oneline = true}) 
+        Achievement({id = 9686, criteria = 4, oneline = true}),
+        Achievement({id = 9687, criteria = 4, oneline = true}),
+        Achievement({id = 9688, criteria = 4, oneline = true}),
+        Achievement({id = 9689, criteria = 4, oneline = true}),
+        Achievement({id = 9690, criteria = 4, oneline = true}),
+        Achievement({id = 9691, criteria = 4, oneline = true}),
+        Achievement({id = 9692, criteria = 4, oneline = true}),
+        Achievement({id = 9693, criteria = 4, oneline = true}),
+        Achievement({id = 9694, criteria = 4, oneline = true}),
+        Achievement({id = 9695, criteria = 4, oneline = true})
     }
-}) 
+})
 
 map.nodes[26992530] = PetBattle({
     id = 99210,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['bohdi_sunwayver_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31525}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 2, oneline = true}), 
-        Achievement({id = 9687, criteria = 2, oneline = true}), 
-        Achievement({id = 9688, criteria = 2, oneline = true}), 
-        Achievement({id = 9689, criteria = 2, oneline = true}), 
-        Achievement({id = 9690, criteria = 2, oneline = true}), 
-        Achievement({id = 9691, criteria = 2, oneline = true}), 
-        Achievement({id = 9692, criteria = 2, oneline = true}), 
-        Achievement({id = 9693, criteria = 2, oneline = true}), 
-        Achievement({id = 9694, criteria = 2, oneline = true}), 
-        Achievement({id = 9695, criteria = 2, oneline = true}) 
+        Achievement({id = 9686, criteria = 2, oneline = true}),
+        Achievement({id = 9687, criteria = 2, oneline = true}),
+        Achievement({id = 9688, criteria = 2, oneline = true}),
+        Achievement({id = 9689, criteria = 2, oneline = true}),
+        Achievement({id = 9690, criteria = 2, oneline = true}),
+        Achievement({id = 9691, criteria = 2, oneline = true}),
+        Achievement({id = 9692, criteria = 2, oneline = true}),
+        Achievement({id = 9693, criteria = 2, oneline = true}),
+        Achievement({id = 9694, criteria = 2, oneline = true}),
+        Achievement({id = 9695, criteria = 2, oneline = true})
     }
-}) 
+})
 
 map.nodes[26742377] = PetBattle({
     id = 99742,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31526})}
-}) 
+})
 
 map.nodes[27192195] = PetBattle({
     id = 99182,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['sir_galveston_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31527}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 5, oneline = true}), 
-        Achievement({id = 9687, criteria = 5, oneline = true}), 
-        Achievement({id = 9688, criteria = 5, oneline = true}), 
-        Achievement({id = 9689, criteria = 5, oneline = true}), 
-        Achievement({id = 9690, criteria = 5, oneline = true}), 
-        Achievement({id = 9691, criteria = 5, oneline = true}), 
-        Achievement({id = 9692, criteria = 5, oneline = true}), 
-        Achievement({id = 9693, criteria = 5, oneline = true}), 
-        Achievement({id = 9694, criteria = 5, oneline = true}), 
-        Achievement({id = 9695, criteria = 5, oneline = true}) 
+        Achievement({id = 9686, criteria = 5, oneline = true}),
+        Achievement({id = 9687, criteria = 5, oneline = true}),
+        Achievement({id = 9688, criteria = 5, oneline = true}),
+        Achievement({id = 9689, criteria = 5, oneline = true}),
+        Achievement({id = 9690, criteria = 5, oneline = true}),
+        Achievement({id = 9691, criteria = 5, oneline = true}),
+        Achievement({id = 9692, criteria = 5, oneline = true}),
+        Achievement({id = 9693, criteria = 5, oneline = true}),
+        Achievement({id = 9694, criteria = 5, oneline = true}),
+        Achievement({id = 9695, criteria = 5, oneline = true})
     }
-}) 
+})
 
 map.nodes[28382151] = PetBattle({
     id = 105241,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31528})}
-}) 
+})
 
 map.nodes[29252257] = PetBattle({
     id = 105840,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31529})}
-}) 
+})
 
 map.nodes[29672412] = PetBattle({
     id = 97804,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['tiffany_nelson_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31530}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 3, oneline = true}), 
-        Achievement({id = 9687, criteria = 3, oneline = true}), 
-        Achievement({id = 9688, criteria = 3, oneline = true}), 
-        Achievement({id = 9689, criteria = 3, oneline = true}), 
-        Achievement({id = 9690, criteria = 3, oneline = true}), 
-        Achievement({id = 9691, criteria = 3, oneline = true}), 
-        Achievement({id = 9692, criteria = 3, oneline = true}), 
-        Achievement({id = 9693, criteria = 3, oneline = true}), 
-        Achievement({id = 9694, criteria = 3, oneline = true}), 
-        Achievement({id = 9695, criteria = 3, oneline = true}) 
+        Achievement({id = 9686, criteria = 3, oneline = true}),
+        Achievement({id = 9687, criteria = 3, oneline = true}),
+        Achievement({id = 9688, criteria = 3, oneline = true}),
+        Achievement({id = 9689, criteria = 3, oneline = true}),
+        Achievement({id = 9690, criteria = 3, oneline = true}),
+        Achievement({id = 9691, criteria = 3, oneline = true}),
+        Achievement({id = 9692, criteria = 3, oneline = true}),
+        Achievement({id = 9693, criteria = 3, oneline = true}),
+        Achievement({id = 9694, criteria = 3, oneline = true}),
+        Achievement({id = 9695, criteria = 3, oneline = true})
     }
-}) 
-
+})
 
 swrs.nodes[52805260] = ns.node.Safari.BlindRat({
     parent = {

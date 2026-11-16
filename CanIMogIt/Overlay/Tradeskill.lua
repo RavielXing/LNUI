@@ -1,12 +1,10 @@
 
 local scrollFrame = nil
 
-
 local function string_starts(String,Start)
     String = String or ""
     return string.sub(String,1,string.len(Start))==Start
 end
-
 
 function CIMI_UpdateTradeSkillIcons(_, elapsed)
     if not CanIMogIt.FrameShouldUpdate("TradeskillOverlay", elapsed or 1) then return end
@@ -31,13 +29,6 @@ function CIMI_UpdateTradeSkillIcons(_, elapsed)
         end
     end
 end
-
-
-
-
-
-
-
 
 local function TradeSkillEvents(event, addonName)
     if event == "ADDON_LOADED" and addonName == "Blizzard_Professions" then

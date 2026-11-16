@@ -34,6 +34,7 @@ local function CreateCodeSnippetsFrame()
     end)
 
     topPane = CreateFrame("Frame", nil, codeSnippetsFrame, "BackdropTemplate")
+
     topPane:SetPoint("TOPLEFT", 10, -40)
     topPane:SetPoint("TOPRIGHT", -10, -40)
     topPane:SetHeight(20)
@@ -47,7 +48,7 @@ local function CreateCodeSnippetsFrame()
         tinsert(CellDB["snippets"], {
             ["name"] = L["unnamed"],
             ["autorun"] = false,
-            ["code"] = "\n\n", 
+            ["code"] = "\n\n",
         })
         selected = #CellDB["snippets"]
         forceLoadSelected = true
@@ -55,6 +56,7 @@ local function CreateCodeSnippetsFrame()
     end)
 
     bottomPane = CreateFrame("Frame", nil, codeSnippetsFrame, "BackdropTemplate")
+
     bottomPane:SetPoint("BOTTOMLEFT", 10, 10)
     bottomPane:SetPoint("BOTTOMRIGHT", -10, 10)
     bottomPane:SetHeight(20)
@@ -124,7 +126,7 @@ local function CreateCodeSnippetsFrame()
         lineNumber:Hide()
     end)
 
-    codePane.OriginalGetText = codePane.eb.GetText 
+    codePane.OriginalGetText = codePane.eb.GetText
     codePane.eb:HookScript("OnCursorChanged", function(self, x, y)
         if not codePane.eb:HasFocus() then return end
 
@@ -165,9 +167,10 @@ local function CreateCodeSnippetsFrame()
 end
 
 LoadList = function()
+
     if not buttons[0] then
         buttons[0] = Cell.CreateButton(topPane, "", "accent-hover", {156, 20})
-        buttons[0].id = 0 
+        buttons[0].id = 0
         buttons[0]:SetPoint("TOPLEFT")
 
         buttons[0].cb = Cell.CreateCheckButton(buttons[0], "", function(checked)
@@ -194,7 +197,7 @@ LoadList = function()
     for i, t in ipairs(CellDB["snippets"]) do
         if not buttons[i] then
             buttons[i] = Cell.CreateButton(topPane, "", "accent-hover", {156, 20})
-            buttons[i].id = i 
+            buttons[i].id = i
 
             buttons[i]:SetScript("OnDoubleClick", function()
                 renameEB:ClearAllPoints()
@@ -239,10 +242,10 @@ LoadList = function()
             buttons[i].del:SetScript("OnClick", function()
                 if IsShiftKeyDown() then
                     tremove(CellDB["snippets"], i)
-                    if selected == i then 
+                    if selected == i then
                         selected = 0
                         forceLoadSelected = true
-                    elseif selected > i then 
+                    elseif selected > i then
                         selected = selected - 1
                         renameEB:Hide()
                     end
@@ -338,6 +341,7 @@ LoadSnippet = function(index)
 end
 
 RunSnippet = function(snippet)
+
     local func, errorMessage = loadstring(snippet)
     if (not func) then
         return errorMessage

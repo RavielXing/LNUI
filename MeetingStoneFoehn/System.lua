@@ -1,7 +1,7 @@
 
 BuildEnv(...)
 
-System = Addon:NewModule('System', 'LibInvoke-1.0')
+System = Addon:NewModule('System', 'FoehnInvoke-1.0')
 
 function System:OnInitialize()
 end

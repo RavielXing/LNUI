@@ -1,6 +1,6 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 
 ns.optionDefaults = {
     profile = {
@@ -53,7 +53,6 @@ ns.optionDefaults = {
     }
 }
 
-
 function ns:GetOpt(n) return ns.addon.db.profile[n] end
 function ns:SetOpt(n, v)
     ns.addon.db.profile[n] = v;
@@ -70,7 +69,6 @@ function ns:SetColorOpt(n, r, g, b, a)
     db[n .. '_R'], db[n .. '_G'], db[n .. '_B'], db[n .. '_A'] = r, g, b, a
     ns.addon:Refresh()
 end
-
 
 ns.options = {
     type = 'group',
@@ -408,7 +406,6 @@ ns.options = {
     }
 }
 
-
 function ns.CreateGlobalGroupOptions()
     for i, group in ipairs({
         ns.groups.RARE, ns.groups.TREASURE, ns.groups.PETBATTLE, ns.groups.MISC
@@ -447,10 +444,10 @@ function ns.CreateGlobalGroupOptions()
     end
 end
 
-
 local _INITIALIZED = {}
 
 function ns.CreateGroupOptions(map, group)
+
     if _INITIALIZED[group.name .. map.id] then return end
     _INITIALIZED[group.name .. map.id] = true
 

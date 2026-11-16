@@ -1,7 +1,6 @@
 
 local _, Core = ...
 
-
 local Hidden = {Hide = true}
 
 local PATH_BASE = [[Interface\AddOns\Masque\Textures\]]
@@ -35,7 +34,6 @@ local Defaults = {
 	OffsetX = 0,
 	OffsetY = 0,
 
-
 	Backdrop = {
 		Texture = PATH_BACKDROP.."Slot-Modern",
 		Textures = {
@@ -53,7 +51,7 @@ local Defaults = {
 			ReagentBag = BACKDROP_ITEM,
 			Stance = BACKDROP_ACTION,
 		},
-		Color = {0, 0, 0, 0.5}, 
+		Color = {0, 0, 0, 0.5},
 		DrawLayer = STR_BACKGROUND,
 		DrawLevel = -1,
 	},
@@ -71,46 +69,46 @@ local Defaults = {
 		DrawLayer = STR_ARTWORK,
 		DrawLevel = 0,
 	},
-	Disabled = Hidden, 
-	Pushed = { 
+	Disabled = Hidden,
+	Pushed = {
 		Texture = [[Interface\Buttons\UI-Quickslot-Depress]],
 		DrawLayer = STR_ARTWORK,
 		DrawLevel = 0,
 	},
-	Checked = { 
+	Checked = {
 		Texture = [[Interface\Buttons\CheckButtonHilight]],
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
 	},
-	SlotHighlight = { 
+	SlotHighlight = {
 		Texture = [[Interface\Buttons\CheckButtonHilight]],
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
 	},
-	Flash = { 
+	Flash = {
 		Texture = [[Interface\Buttons\UI-QuickslotRed]],
 		DrawLayer = STR_ARTWORK,
 		DrawLevel = 1,
 	},
-	Border = { 
+	Border = {
 		Texture = [[Interface\Buttons\UI-ActionButton-Border]],
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
 		Size = 62,
-		Item = { 
+		Item = {
 			Texture = [[Interface\Common\WhiteIconFrame]],
 			DrawLayer = STR_OVERLAY,
 			DrawLevel = 0,
 		},
 	},
-	DebuffBorder = { 
+	DebuffBorder = {
 		Texture = [[Interface\Buttons\UI-Debuff-Overlays]],
 		TexCoords = {0.296875, 0.5703125, 0, 0.515625},
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
 		Size = 38,
 	},
-	EnchantBorder = { 
+	EnchantBorder = {
 		Texture = [[Interface\Buttons\UI-TempEnchant-Border]],
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 0,
@@ -126,27 +124,27 @@ local Defaults = {
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 1,
 	},
-	NewAction = { 
+	NewAction = {
 		Atlas = "Bags-NewItem",
 		BlendMode = STR_ADD,
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 1,
 		Size = 44,
 	},
-	SpellHighlight = { 
+	SpellHighlight = {
 		Atlas = "Bags-NewItem",
 		BlendMode = STR_ADD,
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 1,
 		Size = 44,
 	},
-	IconOverlay = { 
+	IconOverlay = {
 		Atlas = "AzeriteIconFrame",
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 1,
 		Size = 36,
 	},
-	IconOverlay2 = { 
+	IconOverlay2 = {
 		Atlas = "ConduitIconFrame-Corners",
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 2,
@@ -165,30 +163,30 @@ local Defaults = {
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 2,
 	},
-	UpgradeIcon = { 
+	UpgradeIcon = {
 		Atlas = "Bags-GreenArrow",
 		UseAtlasSize = true,
 		DrawLayer = STR_OVERLAY,
-		DrawLevel = 3, 
+		DrawLevel = 3,
 		Size = 16,
 		Point = STR_TOPLEFT,
 		RelPoint = STR_TOPLEFT,
 	},
-	ContextOverlay = { 
+	ContextOverlay = {
 		Color = {0, 0, 0, 0.8},
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 4,
 		Size = 37,
 		UseColor = true,
 	},
-	SearchOverlay = { 
+	SearchOverlay = {
 		Color = {0, 0, 0, 0.8},
 		DrawLayer = STR_OVERLAY,
 		DrawLevel = 4,
 		Size = 37,
 		UseColor = true,
 	},
-	JunkIcon = { 
+	JunkIcon = {
 		Atlas = "Bags-JunkCoin",
 		UseAtlasSize = true,
 		DrawLayer = STR_OVERLAY,
@@ -212,12 +210,12 @@ local Defaults = {
 		JustifyV = STR_BOTTOM,
 		DrawLayer = STR_OVERLAY,
 		Width = 36,
-		Height = 0, 
+		Height = 0,
 		Anchor = STR_ICON,
 		Point = STR_BOTTOM,
 		RelPoint = STR_BOTTOM,
 	},
-	Highlight = { 
+	Highlight = {
 		Texture = [[Interface\Buttons\ButtonHilight-Square]],
 		BlendMode = STR_ADD,
 		DrawLayer = "HIGHLIGHT",
@@ -238,7 +236,7 @@ local Defaults = {
 		JustifyV = STR_TOP,
 		DrawLayer = STR_OVERLAY,
 		Width = 36,
-		Height = 0, 
+		Height = 0,
 		Anchor = STR_ICON,
 		Point = STR_TOPRIGHT,
 		RelPoint = STR_TOPRIGHT,
@@ -283,7 +281,6 @@ local Defaults = {
 		},
 	},
 }
-
 
 Core._Hidden = Hidden
 Core.SKIN_BASE = Defaults

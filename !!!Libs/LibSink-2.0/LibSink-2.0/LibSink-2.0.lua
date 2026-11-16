@@ -1,7 +1,6 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
 
-
 local SINK20 = "LibSink-2.0"
 local SINK20_MINOR = 120001
 
@@ -19,7 +18,6 @@ sink.stickyAddons = sink.stickyAddons or {
 	MikSBT = true,
 	SCT = true,
 }
-
 
 local _G = _G
 local format, gsub, wipe, next, select = string.format, string.gsub, table.wipe, next, select
@@ -85,17 +83,17 @@ do
 		L.RAID = "공격대"
 		L.RAID_WARNING = "공격대 경보"
 		L.GROUP = "파티"
-		L["DEFAULT_DESC"] = "처음으로 사용 가능한 트레이너를 통해 이 애드온으로부터 출력을 보냅니다." 
-		L["NONE_DESC"] = "이 애드온의 모든 메시지를 숨김니다." 
-		L["NOTINCHANNEL"] = "LibSink: %s (%s 채널로 전송 실패)" 
-		L["OUTPUT"] = "출력" 
-		L["OUTPUT_DESC"] = "어디에 이 애드온의 메시지를 출력할지 선택합니다." 
-		L["ROUTE"] = "%s|1을;를; 통해 이 애드온의 메시지를 출력합니다." 
-		L["SCROLL"] = "스크롤 영역" 
-		L["SCROLL_DESC"] = "메시지를 출력할 스크룰 영역을 설정합니다." 
-		L["STICKY"] = "점착" 
-		L["STICKY_DESC"] = "달라붙는 것처럼 보일 이 애드온의 메시지를 설정합니다." 
-		L["UIERROR"] = "블리자드 오류 창" 
+		L["DEFAULT_DESC"] = "처음으로 사용 가능한 트레이너를 통해 이 애드온으로부터 출력을 보냅니다."
+		L["NONE_DESC"] = "이 애드온의 모든 메시지를 숨김니다."
+		L["NOTINCHANNEL"] = "LibSink: %s (%s 채널로 전송 실패)"
+		L["OUTPUT"] = "출력"
+		L["OUTPUT_DESC"] = "어디에 이 애드온의 메시지를 출력할지 선택합니다."
+		L["ROUTE"] = "%s|1을;를; 통해 이 애드온의 메시지를 출력합니다."
+		L["SCROLL"] = "스크롤 영역"
+		L["SCROLL_DESC"] = "메시지를 출력할 스크룰 영역을 설정합니다."
+		L["STICKY"] = "점착"
+		L["STICKY_DESC"] = "달라붙는 것처럼 보일 이 애드온의 메시지를 설정합니다."
+		L["UIERROR"] = "블리자드 오류 창"
 	elseif l == "frFR" then
 		L.DEFAULT = "Défaut"
 		L.CHAT = "Discussion"
@@ -112,21 +110,21 @@ do
 		L.RAID = "Raid"
 		L.RAID_WARNING = "Avertissement Raid"
 		L.GROUP = "Groupe"
-		L["DEFAULT_DESC"] = "Dirige la sortie de cet addon vers le premier gestionnaire disponible, de préférence les addons de texte de combat flottant si disponibles." 
-		L["NONE_DESC"] = "Cache tous les messages de cet addon." 
-		L["NOTINCHANNEL"] = "LibSink : %s (l'envoi vers le canal '%s' a échoué, car vous n'êtes pas dessus)" 
-		L["OUTPUT"] = "Sortie" 
-		L["OUTPUT_DESC"] = "Vers où diriger la sortie de cet addon." 
-		L["ROUTE"] = "Dirige la sortie de cet addon vers %s" 
-		L["SCROLL"] = "Sous-section" 
+		L["DEFAULT_DESC"] = "Dirige la sortie de cet addon vers le premier gestionnaire disponible, de préférence les addons de texte de combat flottant si disponibles."
+		L["NONE_DESC"] = "Cache tous les messages de cet addon."
+		L["NOTINCHANNEL"] = "LibSink : %s (l'envoi vers le canal '%s' a échoué, car vous n'êtes pas dessus)"
+		L["OUTPUT"] = "Sortie"
+		L["OUTPUT_DESC"] = "Vers où diriger la sortie de cet addon."
+		L["ROUTE"] = "Dirige la sortie de cet addon vers %s"
+		L["SCROLL"] = "Sous-section"
 		L["SCROLL_DESC"] = [=[Définit la sous-section dans laquelle les messages doivent apparaître.
 
-		Disponible uniquement pour certaines sorties.]=] 
-		L["STICKY"] = "Épinglé" 
+		Disponible uniquement pour certaines sorties.]=]
+		L["STICKY"] = "Épinglé"
 		L["STICKY_DESC"] = [=[Fait apparaître les messages de cet addon comme épinglés.
 
-		Disponible uniquement pour certaines sorties.]=] 
-		L["UIERROR"] = "Cadre des erreurs de Blizzard" 
+		Disponible uniquement pour certaines sorties.]=]
+		L["UIERROR"] = "Cadre des erreurs de Blizzard"
 	elseif l == "deDE" then
 		L.DEFAULT = "Standard"
 		L.CHAT = "Chat"
@@ -267,21 +265,21 @@ do
 		L.RAID = "Banda"
 		L.RAID_WARNING = "Aviso de la banda"
 		L.GROUP = "Grupo"
-		L["DEFAULT_DESC"] = "Ruta de salida de este addon mediante el primer controlador disponible, prefiriendo el desplazamiento de texto de combate si está disponible." 
-		L["NONE_DESC"] = "Oculta todos los mensajes de este addon." 
-		L["NOTINCHANNEL"] = "LibSink: %s (Falló al enviar al canal '%s', no estás en el)" 
-		L["OUTPUT"] = "Salida" 
-		L["OUTPUT_DESC"] = "Donde se ajustará la ruta de salida de este addon." 
-		L["ROUTE"] = "Ruta de salida de este addon mediante %s." 
-		L["SCROLL"] = "Sub sección." 
+		L["DEFAULT_DESC"] = "Ruta de salida de este addon mediante el primer controlador disponible, prefiriendo el desplazamiento de texto de combate si está disponible."
+		L["NONE_DESC"] = "Oculta todos los mensajes de este addon."
+		L["NOTINCHANNEL"] = "LibSink: %s (Falló al enviar al canal '%s', no estás en el)"
+		L["OUTPUT"] = "Salida"
+		L["OUTPUT_DESC"] = "Donde se ajustará la ruta de salida de este addon."
+		L["ROUTE"] = "Ruta de salida de este addon mediante %s."
+		L["SCROLL"] = "Sub sección."
 		L["SCROLL_DESC"] = [=[Ajusta la sub sección donde los mensajes deben aparecer.
 
-		Disponible sólo para algunas salidas.]=] 
-		L["STICKY"] = "Chincheta" 
+		Disponible sólo para algunas salidas.]=]
+		L["STICKY"] = "Chincheta"
 		L["STICKY_DESC"] = [=[Ajusta los mensajes de este addon para que aparezcan como chincheta.
 
-		Disponible sólo para algunas salidas.]=] 
-		L["UIERROR"] = "Marco de Errores de Blizzard" 
+		Disponible sólo para algunas salidas.]=]
+		L["UIERROR"] = "Marco de Errores de Blizzard"
 	elseif l == "ptBR" then
 		L.DEFAULT = "Padrão"
 		L.CHAT = "Bate-papo"
@@ -814,7 +812,6 @@ local handlers = {
 for k, v in next, handlers do
 	sink.handlers[k] = v
 end
-
 
 sink.embeds = sink.embeds or {}
 

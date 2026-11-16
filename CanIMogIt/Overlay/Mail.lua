@@ -1,7 +1,4 @@
 
-
-
-
 function MailFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -28,9 +25,6 @@ function MailFrame_CIMIUpdateIcon(self)
     CIMI_SetIcon(self, MailFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
 end
 
-
-
-
 function MailFrame_CIMIOnClick()
     for i=1,ATTACHMENTS_MAX_RECEIVE do
         local frame = _G["OpenMailAttachmentButton"..i]
@@ -39,9 +33,6 @@ function MailFrame_CIMIOnClick()
         end
     end
 end
-
-
-
 
 local function HookOverlayMail(event)
     if event ~= "PLAYER_LOGIN" then return end
@@ -62,7 +53,5 @@ local function HookOverlayMail(event)
 end
 
 CanIMogIt.eventFrame:AddSmartEvent(HookOverlayMail, {"PLAYER_LOGIN"})
-
-
 
 CanIMogIt:RegisterMessage("OptionUpdate", MailFrame_CIMIOnClick)

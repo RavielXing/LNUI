@@ -18,12 +18,12 @@ module.db.diffNames = {
 	[4] = L.EncounterLegacy..": "..L.sencounter25ppl,
 	[5] = L.EncounterLegacy..": "..L.sencounter10pplHC,
 	[6] = L.EncounterLegacy..": "..L.sencounter25pplHC,
-	[7] = L.sencounterLfr,		
+	[7] = L.sencounterLfr,
 	[8] = CHALLENGES or L.sencounterChall,
 	[9] = L.EncounterLegacy..": "..L.sencounter40ppl,
-	[14] = L.sencounterWODNormal,	
-	[15] = L.sencounterWODHeroic,	
-	[16] = L.sencounterWODMythic,	
+	[14] = L.sencounterWODNormal,
+	[15] = L.sencounterWODHeroic,
+	[16] = L.sencounterWODMythic,
 	[23] = DUNGEON_DIFFICULTY_5PLAYER..": "..PLAYER_DIFFICULTY6,
 	[148] = GetDifficultyInfo and GetDifficultyInfo(148) or "20ppl raid",
 	[175] = GetDifficultyInfo and GetDifficultyInfo(175) or "10 ppl",
@@ -32,11 +32,11 @@ module.db.diffNames = {
 	[185] = GetDifficultyInfo and GetDifficultyInfo(185) or "20 ppl",
 	[193] = GetDifficultyInfo and GetDifficultyInfo(193) or "10 ppl hc",
 	[194] = GetDifficultyInfo and GetDifficultyInfo(194) or "25 ppl hc",
-	[233] = L.sencounterWODMythic,	
+	[233] = L.sencounterWODMythic,
 }
-module.db.diffPos = 	ExRT.isLK and {1,148,9,3,4,175,176,193,194} or 
-			ExRT.isBC and {1,148,9,3,4,175,176} or 
-			ExRT.isClassic and {1,148,9,185,186} or 
+module.db.diffPos = 	ExRT.isLK and {1,148,9,3,4,175,176,193,194} or
+			ExRT.isBC and {1,148,9,3,4,175,176} or
+			ExRT.isClassic and {1,148,9,185,186} or
 			ExRT.isFE and {1,197,148,9,184,185,186,243,256,242,255,226,215,201} or
 			{24,1,2,23,8,9,3,4,5,6,7,14,15,233,16}
 module.db.subDiff = {
@@ -72,7 +72,7 @@ function module.options:Load()
 		[5]=true,
 		[6]=true,
 	}
-	
+
 	local function GetEncounterSortIndex(id,unk)
 		for i=1,#module.db.sortedList do
 			local dung = module.db.sortedList[i]
@@ -97,7 +97,7 @@ function module.options:Load()
 	end
 
 	self:CreateTilte()
-	
+
 	local function ConvertNumberToTime(num)
 		local str = ""
 		local s = num % 60
@@ -129,17 +129,17 @@ function module.options:Load()
 		module.options.dropDown:SetText(module.db.diffNames[newDiff] or GetDifficultyInfo(newDiff))
 		ELib:DropDownClose()
 		local myName = UnitName("player")
-		
+
 		local encounters = module.db.chachedDB or {}
 		local currDate = time()
-		
+
 		local minPullTime = LegacyDiffs[ newDiff ] and 0 or 30
-		
+
 		local totalcount = 0
 		if not module.db.chachedDB then
 			for playerName,playerData in pairs(VMRT.Encounter.list) do
 				if not module.db.onlyMy or playerName == module.db.playerName then
-					
+
 					for i=1,#playerData do
 						local data = playerData[i]
 						local isNewFormat = data:find("^%^")
@@ -151,7 +151,7 @@ function module.options:Load()
 						end
 						if diffID == newDiff or (diffID and module.db.subDiff[diffID] == newDiff) then
 							local encounterID, pull, pullTime, isKill, groupSize, firstBloodName, raidIlvl, _
-						
+
 							if isNewFormat then
 								_, encounterID, _, pull, pullTime, isKill, groupSize, raidIlvl, firstBloodName = strsplit("^", data)
 								encounterID = tonumber(encounterID)
@@ -165,13 +165,13 @@ function module.options:Load()
 								pullTime = tonumber( string.sub(data,15,17),16 )
 								isKill = string.sub(data,18,18) == "1"
 								groupSize = tonumber(string.sub(data,19,20),nil)
-								firstBloodName = string.sub(data,21)							
+								firstBloodName = string.sub(data,21)
 							end
 							raidIlvl = tonumber(raidIlvl or "0")
-							if firstBloodName == "" then 
+							if firstBloodName == "" then
 								firstBloodName = nil
 							end
-							
+
 							local encounterLine = table_find(encounters,encounterID,"id")
 							if not encounterLine then
 								encounterLine = {
@@ -185,7 +185,7 @@ function module.options:Load()
 								}
 								encounters[#encounters + 1] = encounterLine
 							end
-							
+
 							encounterLine.first = min( encounterLine.first or currDate, pull )
 							if isKill then
 								encounterLine.killTime = min( encounterLine.killTime or 4095, pullTime )
@@ -200,11 +200,11 @@ function module.options:Load()
 									encounterLine.pulls = encounterLine.pulls + 1
 								end
 							end
-							
+
 							if firstBloodName then
 								local firstBloodLine = table_find(encounterLine.firstBlood,firstBloodName,"n")
 								if not firstBloodLine then
-									encounterLine.firstBlood[#encounterLine.firstBlood + 1] = { 
+									encounterLine.firstBlood[#encounterLine.firstBlood + 1] = {
 										n = firstBloodName,
 										c = 1,
 									}
@@ -212,7 +212,7 @@ function module.options:Load()
 									firstBloodLine.c = firstBloodLine.c + 1
 								end
 							end
-							
+
 							encounterLine.pullTable[ #encounterLine.pullTable + 1 ] = {
 								t = pull,
 								d = pullTime,
@@ -227,17 +227,16 @@ function module.options:Load()
 								coroutine.yield()
 							end
 						end
-					end			
+					end
 				end
 			end
-		
+
 			sort(encounters,function(a,b) return GetEncounterSortIndex(a.id,a.first) > GetEncounterSortIndex(b.id,b.first) end)
-			
+
 			for _,encounterData in pairs(encounters) do
 				sort(encounterData.firstBlood,function(a,b) return a.c > b.c end)
 				sort(encounterData.pullTable,function(a,b) return a.t < b.t end)
-				
-				
+
 				local totalTime,isFK = 0
 				local legitPulls = 0
 
@@ -251,14 +250,14 @@ function module.options:Load()
 					end
 					totalTime = totalTime + (encounterData.pullTable[i].d or 0)
 				end
-				
+
 				if not encounterData.killTime or encounterData.killTime == 4095 then
 					encounterData.killTime = 0
 				end
 				encounterData.wipeTime = encounterData.wipeTime or 0
 				encounterData.wipeTime = totalTime
 			end
-			
+
 			local prev = nil
 			for i=#encounters,1,-1 do
 				local eLine = encounters[i]
@@ -278,9 +277,9 @@ function module.options:Load()
 			end
 
 			coroutine.yield()
-			
+
 		end
-		
+
 		module.db.chachedDB = encounters
 
 		local now = GetTime()
@@ -292,7 +291,7 @@ function module.options:Load()
 		if updatesPerLast10sec >= 20 then
 			stopPortraitUpdate = true
 		end
-			
+
 		local j = 0
 		for i=module.db.scrollPos,#encounters do
 			j = j + 1
@@ -303,7 +302,7 @@ function module.options:Load()
 				j = j - 1
 				break
 			end
-		
+
 			if encounterLine.isHeader then
 				optionsLine.headertext:SetText(encounterLine.name)
 				optionsLine.boss:SetText("")
@@ -314,7 +313,7 @@ function module.options:Load()
 				optionsLine.longest:SetText("")
 				optionsLine.fastest:SetText("")
 				optionsLine.bossImg:SetTexture("")
-				
+
 				optionsLine.headerHL:Show()
 				optionsLine.pullClick:Hide()
 				optionsLine.firstBloodB:Hide()
@@ -340,11 +339,11 @@ function module.options:Load()
 				else
 					optionsLine.bossImg:SetTexture("")
 				end
-				
+
 				optionsLine.firstBloodB.n = encounterLine.firstBlood
 				optionsLine.pullClick.n = encounterLine.pullTable
 				optionsLine.pullClick.bossName = encounterLine.name or ""
-				
+
 				optionsLine.headerHL:Hide()
 				optionsLine.pullClick:Show()
 				optionsLine.firstBloodB:Show()
@@ -366,7 +365,7 @@ function module.options:Load()
 	function module.options:IsLocked()
 		return module.db.prevCor and coroutine.status(module.db.prevCor) ~= "dead"
 	end
-	
+
 	self.dropDown = ELib:DropDown(self,220,-1):Size(235):Point(445+2,-31)
 	function self.dropDown:SetValue(newValue,resetDB)
 		if module.options:IsLocked() then return end
@@ -381,7 +380,7 @@ function module.options:Load()
 			self.dropDown.List[#self.dropDown.List+1] = {text = module.db.diffNames[diffID] or GetDifficultyInfo(diffID), justifyH = "CENTER", arg1 = i, arg2 = true, func = self.dropDown.SetValue}
 		end
 	end
-	
+
 	self.borderList = CreateFrame("Frame",nil,self)
 	self.borderList:SetSize(698,562)
 	self.borderList:SetPoint("TOP", 0, -55)
@@ -389,10 +388,10 @@ function module.options:Load()
 	self.borderList.decorationLine = ELib:DecorationLine(self.borderList,true):Point("TOP",self.borderList,0,-2):Point("LEFT",self,0,0):Point("RIGHT",self,0,0):Size(0,18)
 
 	local function LineOnEnter(self)
-		if self.pullClick.n then 
-			self.hl:Show() 
-		end 
-		
+		if self.pullClick.n then
+			self.hl:Show()
+		end
+
 		if self.data and ExRT.GDB.encounterIDtoEJ[self.data.id] and not ExRT.isClassic then
 			local displayInfo, bossImage = select(4, EJ_GetCreatureInfo(1, ExRT.GDB.encounterIDtoEJ[self.data.id]))
 			if displayInfo then
@@ -402,12 +401,12 @@ function module.options:Load()
 		end
 	end
 	local function LineOnLeave(self)
-		self.hl:Hide() 
+		self.hl:Hide()
 		module.options.bigImage:Hide()
 	end
 	local function LineFirstBloodClick(self)
-		if not self.n or #self.n == 0 then 
-			return 
+		if not self.n or #self.n == 0 then
+			return
 		end
 		local x, y = GetCursorPosition()
 		local Es = self:GetEffectiveScale()
@@ -419,13 +418,13 @@ function module.options:Load()
 				module.options.FBframe.txtL[i]:SetText(self.n[i].n)
 				module.options.FBframe.txtR[i]:SetText(self.n[i].c)
 				module.options.FBframe.txtR[i]:Show()
-				module.options.FBframe.txtL[i]:Show()				
+				module.options.FBframe.txtL[i]:Show()
 			else
 				module.options.FBframe.txtR[i]:Hide()
 				module.options.FBframe.txtL[i]:Hide()
 			end
 		end
-		module.options.FBframe:Show() 
+		module.options.FBframe:Show()
 		module.options.PullsFrame:Hide()
 	end
 	local function LineFirstBloodOnEnter(self)
@@ -448,7 +447,7 @@ function module.options:Load()
 		module.options.PullsFrame.boss = self.bossName
 		module.options.PullsFrame.ScrollBar:SetValue(1)
 		module.options.PullsFrame:SetBoss()
-		
+
 		module.options.graphsFrame.data = self.n
 	end
 	local function LinePullsOnEnter(self)
@@ -461,13 +460,13 @@ function module.options:Load()
 		parent.wipe:SetTextColor(1,1,1,1)
 		parent:GetScript("OnLeave")(parent)
 	end
-	
+
 	self.line = {}
 	for i=0,31 do
-		local line = CreateFrame("Frame",nil,self.borderList)     
+		local line = CreateFrame("Frame",nil,self.borderList)
 		self.line[i] = line
-		line:SetSize(673,18)        
-		line:SetPoint("TOPLEFT",0,-3-18*i) 
+		line:SetSize(673,18)
+		line:SetPoint("TOPLEFT",0,-3-18*i)
 
 		line.boss = ELib:Text(line,"",11):Size(0,18):Point("LEFT",15,0):Color()
 		line.wipeBK = ELib:Text(line,"",11):Size(40,18):Point("LEFT",280,0):Color()
@@ -477,27 +476,27 @@ function module.options:Load()
 		line.longest = ELib:Text(line,"",11):Size(75,18):Point("LEFT",520,0):Color()
 		line.fastest = ELib:Text(line,"",11):Size(75,18):Point("LEFT",595,0):Color()
 		line.headertext = ELib:Text(line,"",11):Point("LEFT",0,0):Point("RIGHT",0,0):Center():Color()
-		
+
 		if i>0 then
 			ExRT.lib.CreateHoverHighlight(line)
 			line.hl:SetVertexColor(0.3,0.3,0.7,0.7)
 			line:SetScript("OnEnter",LineOnEnter)
-			line:SetScript("OnLeave",LineOnLeave)	
-			
+			line:SetScript("OnLeave",LineOnLeave)
+
 			ExRT.lib.CreateHoverHighlight(line,"headerHL",1)
 			line.headerHL:SetVertexColor(0.6,0.6,0.6,0.7)
-		
-			line.firstBloodB = CreateFrame("Button",nil,line)  
+
+			line.firstBloodB = CreateFrame("Button",nil,line)
 			line.firstBloodB:SetAllPoints(line.firstBlood)
 			line.firstBloodB:SetScript("OnClick",LineFirstBloodClick)
 			line.firstBloodB:SetScript("OnEnter",LineFirstBloodOnEnter)
 			line.firstBloodB:SetScript("OnLeave",LineFirstBloodOnLeave)
 
-			line.pullClick = CreateFrame("Button",nil,line)  
+			line.pullClick = CreateFrame("Button",nil,line)
 			line.pullClick:SetAllPoints(line.wipe)
 			line.pullClick:SetScript("OnClick",LinePullsClick)
 			line.pullClick:SetScript("OnEnter",LinePullsOnEnter)
-			line.pullClick:SetScript("OnLeave",LinePullsOnLeave)	
+			line.pullClick:SetScript("OnLeave",LinePullsOnLeave)
 
 			line.bossImg = line:CreateTexture(nil, "ARTWORK")
 			line.bossImg:SetSize(18,18)
@@ -514,7 +513,7 @@ function module.options:Load()
 	self.line[0].firstBlood:SetText(L.sencounterFirstBlood)
 	self.line[0].longest:SetText(L.EncounterAllTime)
 	self.line[0].fastest:SetText(L.sencounterKillTime)
-	
+
 	do
 		local wipeBK = CreateFrame("Frame",nil,self.borderList)
 		wipeBK:SetAllPoints(self.line[0].wipeBK)
@@ -524,7 +523,7 @@ function module.options:Load()
 		wipeBK:SetScript("OnLeave",function()
 			GameTooltip_Hide()
 		end)
-		
+
 		local pulls = CreateFrame("Frame",nil,self.borderList)
 		pulls:SetAllPoints(self.line[0].wipe)
 		pulls:SetScript("OnEnter",function(self)
@@ -533,7 +532,7 @@ function module.options:Load()
 		pulls:SetScript("OnLeave",function()
 			GameTooltip_Hide()
 		end)
-		
+
 		local longest = CreateFrame("Frame",nil,self.borderList)
 		longest:SetAllPoints(self.line[0].longest)
 		longest:SetScript("OnEnter",function(self)
@@ -542,7 +541,7 @@ function module.options:Load()
 		longest:SetScript("OnLeave",function()
 			GameTooltip_Hide()
 		end)
-		
+
 		local fastest = CreateFrame("Frame",nil,self.borderList)
 		fastest:SetAllPoints(self.line[0].fastest)
 		fastest:SetScript("OnEnter",function(self)
@@ -550,35 +549,35 @@ function module.options:Load()
 		end)
 		fastest:SetScript("OnLeave",function()
 			GameTooltip_Hide()
-		end)		
+		end)
 	end
 
 	self.bigImage = self:CreateTexture(nil, "ARTWORK")
 	self.bigImage:SetSize(100,100)
 	self.bigImage:SetPoint("BOTTOM",self,"TOP",0,-25)
-	
+
 	self.FBframe = ELib:Popup():Size(150,97)
-	
+
 	self.FBframe.txtR = {}
 	self.FBframe.txtL = {}
 	for i=1,5 do
 		self.FBframe.txtL[i] = ELib:Text(self.FBframe,"nam1",11):Size(100,14):Point(10,-6-14*i):Color()
 		self.FBframe.txtR[i] = ELib:Text(self.FBframe,"123",11):Size(40,14):Point("TOPRIGHT",-10,-6-14*i):Color()
-	end	
-	
+	end
+
 	self.PullsFrame = ELib:Popup():Size(330,247)
-	
+
 	self.PullsFrame.txtL = {}
 	for i=1,16 do
 		self.PullsFrame.txtL[i] = ELib:Text(self.PullsFrame,"",11):Size(305,14):Point(5,-6-14*i):Color()
-	end	
-	
+	end
+
 	self.PullsFrame.ScrollBar = ELib:ScrollBar(self.PullsFrame):Size(16,224):Point("TOPRIGHT",-3,-20):Range(1,1):OnChange(function(self,event)
 		event = event - event%1
 		module.options.PullsFrame:SetBoss(event)
 		self:UpdateButtons()
 	end)
-	
+
 	function self.PullsFrame:SetBoss(scrollVal)
 		local data = module.options.PullsFrame.data
 		if data and #data > 0 then
@@ -597,14 +596,14 @@ function module.options:Load()
 			if not scrollVal then
 				module.options.PullsFrame.ScrollBar:SetMinMaxValues(1,max(#data-15,1))
 			end
-			
+
 			module.options.PullsFrame.title:SetText(module.options.PullsFrame.boss)
 			module.options.PullsFrame:Show()
 			module.options.PullsFrame.ScrollBar:UpdateButtons()
 			module.options.FBframe:Hide()
-		end		
+		end
 	end
-	
+
 	self.PullsFrame:SetScript("OnMouseWheel",function (self,delta)
 		local min,max = self.ScrollBar:GetMinMaxValues()
 		local val = self.ScrollBar:GetValue()
@@ -616,7 +615,7 @@ function module.options:Load()
 			self.ScrollBar:SetValue(val - delta)
 		end
 	end)
-	
+
 	self.PullsFrame.graphs = ELib:Button(self.PullsFrame,L.BossWatcherTabGraphics):Size(150,20):Point("BOTTOMLEFT",3,-22):OnClick(function()
 		if not self.graphsFrame.data then
 			print('Error: No Graph data')
@@ -639,25 +638,25 @@ function module.options:Load()
 			local prev = data[1][ #data[1] ]
 			data[1][#data[1] + 1] = {
 				prev[1] + 1,
-				prev[2],			
+				prev[2],
 			}
 		end
 		self.graphsFrame.graph.data = data
 		self.graphsFrame.graph.vertical_data = v_data
 		self.graphsFrame.graph:Reload()
-		
+
 		self.graphsFrame:ShowClick("TOPRIGHT")
-		
+
 		self.PullsFrame:Hide()
 	end)
-	
+
 	self.graphsFrame = ELib:Popup(L.BossWatcherTabGraphics):Size(600,400)
 	self.graphsFrame.graph = ExRT.lib.CreateGraph(self.graphsFrame,565,375,"TOPLEFT",30,-20,true)
 	self.graphsFrame.graph:SetScript("OnLeave",function ()	GameTooltip_Hide() end)
 	self.graphsFrame.graph.AddedOordLines = 1
 	self.graphsFrame.graph.IsYIsTime = true
-	
-	self.onlyThisChar = ELib:Check(self,L.sencounterOnlyThisChar):Point(15,-30):OnClick(function(self,event) 
+
+	self.onlyThisChar = ELib:Check(self,L.sencounterOnlyThisChar):Point(15,-30):OnClick(function(self,event)
 		module.db.chachedDB = nil
 		if self:GetChecked() then
 			module.db.onlyMy = true
@@ -666,8 +665,8 @@ function module.options:Load()
 		end
 		module.options.ScrollBar:SetValue(1)
 		module.options.dropDown:SetValue(module.db.dropDownNow)
-	end)	
-	
+	end)
+
 	local prevScroll = nil
 	self.ScrollBar = ELib:ScrollBar(self.borderList):Size(16,self.borderList:GetHeight()-27+18):Point("TOPRIGHT",-4,-22):Range(1,1):OnChange(function(self,event)
 		if module.options:IsLocked() then return end
@@ -680,12 +679,12 @@ function module.options:Load()
 		module.options.dropDown:SetValue(module.db.dropDownNow)
 		self:UpdateButtons()
 	end)
-	self.ScrollBar:SetScript("OnShow",function() 
+	self.ScrollBar:SetScript("OnShow",function()
 		module.options.dropDown:SetValue(module.db.dropDownNow)
-		module.options.ScrollBar:UpdateButtons() 
+		module.options.ScrollBar:UpdateButtons()
 	end)
-	
-	self.clearButton = ELib:Button(self,L.MarksClear):Size(100,20):Point(340,-30):Tooltip(L.EncounterClear):OnClick(function() 
+
+	self.clearButton = ELib:Button(self,L.MarksClear):Size(100,20):Point(340,-30):Tooltip(L.EncounterClear):OnClick(function()
 		StaticPopupDialogs["EXRT_ENCOUNTER_CLEAR"] = {
 			text = L.EncounterClearPopUp,
 			button1 = L.YesText,
@@ -707,17 +706,17 @@ function module.options:Load()
 			preferredIndex = 3,
 		}
 		StaticPopup_Show("EXRT_ENCOUNTER_CLEAR")
-	end) 
-	
-	self.exportButton = ELib:Button(self,L.Export):Size(100,20):Point("RIGHT",self.clearButton,"LEFT",-5,0):OnClick(function() 
+	end)
+
+	self.exportButton = ELib:Button(self,L.Export):Size(100,20):Point("RIGHT",self.clearButton,"LEFT",-5,0):OnClick(function()
 		local allData = {}
 		for _,encounterData in pairs(module.db.chachedDB) do
 			if encounterData.pullTable then
 				for i=1,#encounterData.pullTable do
 					local pull = encounterData.pullTable[i]
-					
+
 					local resultString = date("%d.%m.%Y %H:%M:%S",pull.t).."\t"..encounterData.name.."\t"..(pull.d > 0 and date("%M:%S",pull.d) or "").."\t"..(pull.k and "Kill" or "").."\t"..(pull.fb or "")
-					
+
 					allData[#allData + 1] = {
 						t = pull.t,
 						s = resultString,
@@ -734,7 +733,7 @@ function module.options:Load()
 	end)
 
 	self.dropDown:SetValue(#module.db.diffPos)
-	
+
 	self:SetScript("OnMouseWheel",function (self,delta)
 		if module.options:IsLocked() then return end
 		local min,max = self.ScrollBar:GetMinMaxValues()
@@ -762,7 +761,7 @@ function module.main:ADDON_LOADED()
 	VMRT.Encounter = VMRT.Encounter or {}
 	VMRT.Encounter.list = VMRT.Encounter.list or {}
 	VMRT.Encounter.names = VMRT.Encounter.names or {}
-	
+
 	if VMRT.Addon.Version < 2022 then
 		local newTable = {}
 		local newTableNames = {}
@@ -794,15 +793,15 @@ function module.main:ADDON_LOADED()
 		VMRT.Encounter.list = newTable
 		VMRT.Encounter.names = newTableNames
 	end
-	
+
 	module.db.playerName = UnitName("player") or 0
 	VMRT.Encounter.list[module.db.playerName] = VMRT.Encounter.list[module.db.playerName] or {}
-	
+
 	module:RegisterEvents('ENCOUNTER_START','ENCOUNTER_END','BOSS_KILL')
 end
 
 function module.main:ENCOUNTER_START(encounterID, encounterName, difficultyID, groupSize)
-	if difficultyID == 17 or difficultyID == 151 then	
+	if difficultyID == 17 or difficultyID == 151 then
 		difficultyID = 7
 	end
 	if not DiffInArray(difficultyID) or module.db.afterCombatFix then
@@ -815,13 +814,13 @@ function module.main:ENCOUNTER_START(encounterID, encounterName, difficultyID, g
 	module.db.diff = difficultyID
 	module.db.pullTime = time()
 	module.db.nowInTable = #VMRT.Encounter.list[module.db.playerName] + 1
-	
-	VMRT.Encounter.list[module.db.playerName][module.db.nowInTable] = 
+
+	VMRT.Encounter.list[module.db.playerName][module.db.nowInTable] =
 		"^".. encounterID .. "^" .. difficultyID .. "^" .. module.db.pullTime .. "^0^0^" .. (groupSize or 0) .. "^" .. format("%.2f",ExRT.F.RaidItemLevel and ExRT.F:RaidItemLevel() or 0) .. "^"
-	
+
 	VMRT.Encounter.names[encounterID] = encounterName
 	module:RegisterEvents('COMBAT_LOG_EVENT_UNFILTERED')
-	
+
 	module.db.chachedDB = nil
 end
 
@@ -839,11 +838,11 @@ do
 				currTime = currTime - 3
 			end
 			local pullTime = currTime - module.db.pullTime
-			
+
 			local _,encounterID,difficultyID,pull,_,_,groupSize,raidIlvl,fb = strsplit("^", VMRT.Encounter.list[module.db.playerName][module.db.nowInTable])
-			
-			VMRT.Encounter.list[module.db.playerName][module.db.nowInTable] = 
-				"^".. encounterID .. "^" .. difficultyID .. "^" .. pull .. "^".. pullTime .."^"..(success == 1 and "1" or "0").."^" .. groupSize .. "^" .. raidIlvl .. "^".. fb			
+
+			VMRT.Encounter.list[module.db.playerName][module.db.nowInTable] =
+				"^".. encounterID .. "^" .. difficultyID .. "^" .. pull .. "^".. pullTime .."^"..(success == 1 and "1" or "0").."^" .. groupSize .. "^" .. raidIlvl .. "^".. fb
 		end
 		module.db.isEncounter = nil
 		module.db.diff = nil
@@ -851,11 +850,11 @@ do
 		module.db.afterCombatFix = true
 		ExRT.F.ScheduleTimer(ScheduledAfterCombatFix, 5)
 		module:UnregisterEvents('COMBAT_LOG_EVENT_UNFILTERED')
-		
+
 		module.db.chachedDB = nil
 	end
-	function module.main:BOSS_KILL(encounterID)		
-		if select(2,GetInstanceInfo()) == 'raid' then	
+	function module.main:BOSS_KILL(encounterID)
+		if select(2,GetInstanceInfo()) == 'raid' then
 			return
 		end
 		ExRT.F.Timer(module.main.ENCOUNTER_END, 3, module.main, encounterID, 0, 0, 0, 1, true)
@@ -866,7 +865,7 @@ function module.main.COMBAT_LOG_EVENT_UNFILTERED(_,event,_,_,_,_,_,destGUID,dest
 	if event == "UNIT_DIED" and bit_band(destFlags, 1024) > 0 and destName then
 		VMRT.Encounter.list[module.db.playerName][module.db.nowInTable] = VMRT.Encounter.list[module.db.playerName][module.db.nowInTable] .. destName
 		module:UnregisterEvents('COMBAT_LOG_EVENT_UNFILTERED')
-		
+
 		module.db.chachedDB = nil
 	end
 end

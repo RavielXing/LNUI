@@ -5,7 +5,7 @@ local settings = rematch.settings
 rematch.teamsPanel = rematch.frame.TeamsPanel
 rematch.frame:Register("teamsPanel")
 
-local teamList = {} 
+local teamList = {}
 
 rematch.events:Register(rematch.teamsPanel,"PLAYER_LOGIN",function(self)
     self.Top.SearchBox.Instructions:SetText(L["Search Teams"])
@@ -42,9 +42,9 @@ rematch.events:Register(rematch.teamsPanel,"PLAYER_LOGIN",function(self)
     self.Top.SearchBox:HookScript("OnTextChanged",function(self)
         local text = self:GetText()
         if text and text:match(C.PET_ID_PATTERN) then
-            self:SetTextColor(0.5,0.5,0.5) 
+            self:SetTextColor(0.5,0.5,0.5)
         else
-            self:SetTextColor(1,1,1) 
+            self:SetTextColor(1,1,1)
         end
     end)
 
@@ -62,7 +62,7 @@ function rematch.teamsPanel:PopulateTeamList(otable)
                 for _,teamID in ipairs(group.teams) do
                     tinsert(otable,teamID)
                 end
-            else 
+            else
                 tinsert(otable,"placeholder:"..group.groupID)
             end
         end
@@ -99,7 +99,6 @@ function rematch.teamsPanel.Top.TeamsButton:OnClick()
     rematch.dialog:HideDialog()
     rematch.menus:Toggle("TeamsButtonMenu",self)
 end
-
 
 function rematch.teamsPanel:FillHeader(id)
     self:Fill(id)
@@ -143,7 +142,7 @@ function rematch.teamsPanel:SearchHit(mask,data)
                         return true
                     end
                 end
-                return false 
+                return false
             end
             if rematch.utils:match(mask,team.name) then
                 return true
@@ -157,7 +156,7 @@ function rematch.teamsPanel:SearchHit(mask,data)
                     if rematch.utils:match(mask,petInfo.speciesName) then
                         return true
                     end
-                else 
+                else
                     local speciesID = rematch.petTags:GetSpecies(team.tags[i])
                     petInfo = rematch.petInfo:Fetch(speciesID)
                     if petInfo.speciesName and rematch.utils:match(mask,petInfo.speciesName) then
@@ -178,14 +177,13 @@ function rematch.teamsPanel:SearchHit(mask,data)
     return false
 end
 
-
 function rematch.teamsPanel.List:HeaderOnClick(button)
     if rematch.dragFrame:HandleReceiveDrag(self,button) then
-        return 
-    elseif button=="RightButton" and not self.noPickup then 
+        return
+    elseif button=="RightButton" and not self.noPickup then
         rematch.dialog:Hide()
         rematch.menus:Show("GroupMenu",self,self.groupID,"cursor")
-    else 
+    else
         rematch.teamsPanel.List:ToggleHeader(self.groupID)
         PlaySound(C.SOUND_HEADER_CLICK)
     end
@@ -199,11 +197,11 @@ end
 
 function rematch.teamsPanel.List:TeamOnClick(button)
     if rematch.dragFrame:HandleReceiveDrag(self,button) then
-        return 
-    elseif button=="RightButton" and not self.noPickup then 
+        return
+    elseif button=="RightButton" and not self.noPickup then
         rematch.dialog:Hide()
         rematch.menus:Show("TeamMenu",self,self.teamID,"cursor")
-    else 
+    else
         rematch.loadTeam:LoadTeamID(self.teamID)
         PlaySound(C.SOUND_TEAM_LOAD)
     end

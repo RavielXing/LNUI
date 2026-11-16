@@ -17,7 +17,7 @@ local function updateSpell()
 	if button.itemId then
 		button:SetAttribute("item", "item:"..button.itemId)
 	end
-end 
+end
 updateSpell()
 button:SetSpell2(29893)
 button.icon2:Hide()

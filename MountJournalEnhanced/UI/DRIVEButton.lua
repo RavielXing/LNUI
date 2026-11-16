@@ -1,6 +1,5 @@
 local _, ADDON = ...
 
-
 local MOUNT_SPELL = 1215279
 local DRIVE_TRAIT_SYSTEM = 19
 local DRIVE_TRAIT_TREE = 1056
@@ -8,7 +7,7 @@ local DRIVE_TRAIT_TREE = 1056
 local function BuildButton()
     local button = CreateFrame("Button", nil, MountJournal, "DynamicFlightFlyoutPopupButtonTemplate")
     button.texture = button:CreateTexture(nil, "ARTWORK")
-    button.texture:SetTexture(6383564) 
+    button.texture:SetTexture(6383564)
     button.texture:SetAllPoints()
 
     local ElvSkin = ADDON.UI:GetElvUI('Skins')

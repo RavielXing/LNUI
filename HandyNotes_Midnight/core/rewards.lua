@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 
 local Class = ns.Class
@@ -8,11 +9,9 @@ local Orange = ns.status.Orange
 local Red = ns.status.Red
 local White = ns.color.White
 
-
 local function Icon(icon) return '|T' .. icon .. ':0:0:1:-1|t ' end
 
 local bullet = (GetLocale() == 'zhCN' and '·' or '•')
-
 
 local Reward = Class('Reward')
 
@@ -72,7 +71,6 @@ function Reward:Render(tooltip)
     end
 end
 
-
 local Section = Class('Section', Reward)
 
 function Section:Initialize(title) self.title = title end
@@ -85,13 +83,11 @@ function Section:Render(tooltip)
     tooltip:AddLine(ns.RenderLinks(self.title, true) .. ':')
 end
 
-
 local Spacer = Class('Spacer', Reward)
 
 function Spacer:IsEnabled() return true end
 
 function Spacer:Render(tooltip) tooltip:AddLine(' ') end
-
 
 local HunterPet = Class('HunterPet', Reward, {type = L['hunter_pet']})
 
@@ -106,7 +102,6 @@ function HunterPet:GetStatus()
     local status = Orange(L['unobtainable'])
     return not self:IsObtainable() and status or nil
 end
-
 
 local Achievement = Class('Achievement', Reward)
 
@@ -171,6 +166,7 @@ function Achievement:GetLines()
     local completed = self:IsObtained()
     local index = 0
     return function()
+
         if self.oneline or not self.criteria then return end
 
         index = index + 1
@@ -203,7 +199,6 @@ function Achievement:GetLines()
     end
 end
 
-
 local Buff = Class('Buff', Reward, {type = L['buff']})
 
 function Buff:Initialize(attrs)
@@ -226,7 +221,6 @@ function Buff:GetStatus()
     return Red('0/' .. stacks)
 end
 
-
 local Currency = Class('Currency', Reward, {type = L['currency']})
 
 function Currency:GetText()
@@ -238,7 +232,6 @@ function Currency:GetText()
     end
     return Icon(info.iconFileID) .. text
 end
-
 
 local Follower = Class('Follower', Reward)
 
@@ -286,7 +279,6 @@ end
 function Follower:GetStatus()
     return self:IsObtained() and Green(L['known']) or Red(L['missing'])
 end
-
 
 local Item = Class('Item', Reward)
 
@@ -376,7 +368,6 @@ function Item:GetStatus()
     end
 end
 
-
 local Heirloom = Class('Heirloom', Item, {type = L['heirloom']})
 
 function Heirloom:IsObtained() return C_Heirloom.PlayerHasHeirloom(self.item) end
@@ -386,10 +377,8 @@ function Heirloom:GetStatus()
     return collected and Green(L['known']) or Red(L['missing'])
 end
 
-
 local Manuscript = Class('Manuscript', Item,
     {display_option = 'show_manuscript_rewards'})
-
 
 local Mount = Class('Mount', Item,
     {display_option = 'show_mount_rewards', type = L['mount']})
@@ -402,7 +391,6 @@ function Mount:GetStatus()
     local collected = select(11, C_MountJournal.GetMountInfoByID(self.id))
     return collected and Green(L['known']) or Red(L['missing'])
 end
-
 
 local Pet = Class('Pet', Item,
     {display_option = 'show_pet_rewards', type = L['pet']})
@@ -424,7 +412,6 @@ function Pet:GetStatus()
     local n, m = C_PetJournal.GetNumCollectedInfo(self.id)
     return (n > 0) and Green(n .. '/' .. m) or Red(n .. '/' .. m)
 end
-
 
 local Quest = Class('Quest', Reward)
 
@@ -461,7 +448,6 @@ function Quest:GetStatus()
         return (count == #self.id) and Green(status) or Red(status)
     end
 end
-
 
 local Recipe = Class('Recipe', Item, {
     display_option = 'show_recipe_rewards',
@@ -501,7 +487,6 @@ function Recipe:GetStatus()
     return status
 end
 
-
 local Spell = Class('Spell', Item, {type = L['spell']})
 
 function Spell:IsObtained() return IsSpellKnown(self.spell) end
@@ -510,7 +495,6 @@ function Spell:GetStatus()
     local collected = IsSpellKnown(self.spell)
     return collected and Green(L['known']) or Red(L['missing'])
 end
-
 
 local Title = Class('Title', Reward, {type = L['title']})
 
@@ -535,7 +519,6 @@ function Title:GetStatus()
     return self:IsObtained() and Green(L['known']) or Red(L['missing'])
 end
 
-
 local Toy = Class('Toy', Item,
     {display_option = 'show_toy_rewards', type = L['toy']})
 
@@ -545,8 +528,6 @@ function Toy:GetStatus()
     local collected = PlayerHasToy(self.item)
     return collected and Green(L['known']) or Red(L['missing'])
 end
-
-
 
 local Appearance = Class('Appearance', Item, {
     display_option = 'show_transmog_rewards',
@@ -566,7 +547,6 @@ end
 function Appearance:GetStatus()
     return self:IsObtained() and Green(L['known']) or Red(L['missing'])
 end
-
 
 local Transmog = Class('Transmog', Item,
     {display_option = 'show_transmog_rewards'})
@@ -612,6 +592,7 @@ function Transmog:IsKnown()
         end
         return false
     end
+
     local _, sourceID = CTC.GetItemInfo(self.item)
     if sourceID then
         return CTC.PlayerHasTransmogItemModifiedAppearance(sourceID)
@@ -630,11 +611,14 @@ end
 
 function Transmog:IsObtainable()
     if not Item.IsObtainable(self) then return false end
+
     return true
 end
 
 function Transmog:IsObtained()
+
     if self:IsKnown() then return true end
+
     if not (self:IsObtainable() and self:IsLearnable()) then return true end
     return false
 end
@@ -645,11 +629,11 @@ function Transmog:GetStatus()
 
     if not collected then
         if not self:IsLearnable() then status = Orange(L['unlearnable']) end
+
     end
 
     return status
 end
-
 
 local Reputation = Class('Reputation', Reward,
     {display_option = 'show_rep_rewards', type = L['rep']})
@@ -693,7 +677,6 @@ function Reputation:IsObtained()
     return true
 end
 
-
 local Decor = Class('Decor', Reward,
     {display_option = 'show_decor_rewards', type = L['decor']})
 
@@ -715,9 +698,6 @@ function Decor:GetText()
     if self.item then return Item.GetText(self) end
     return Icon(self.itemIcon) .. self.itemLink .. ' (' .. self.type .. ')'
 end
-
-
-
 
 ns.reward = {
     Reward = Reward,

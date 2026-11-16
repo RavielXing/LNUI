@@ -49,9 +49,9 @@ rematch.events:Register(rematch.petHerder,"PLAYER_LOGIN",function(self)
 				rematch.dialog:ChangeLayout("Cage")
 			elseif actionID~="cage" and dialogLayout~="Default" then
 				rematch.dialog:ChangeLayout("Default")
-			else 
+			else
 				rematch.dialog:Resize()
-                rematch.frame:Update() 
+                rematch.frame:Update()
 			end
 		end,
 	})
@@ -93,8 +93,8 @@ function rematch.petHerder:HerdPetID(petID)
 
     local markerID = tonumber(actionID:match("marker:(%d+)"))
 
-    local needsUpdate 
-    local warning 
+    local needsUpdate
+    local warning
 
     if actionID=="cage" then
         if petInfo.idType~="pet" then
@@ -146,11 +146,11 @@ function rematch.petHerder:HerdPetID(petID)
     end
 
     if warning then
-        rematch.tooltip:ShowSimpleTooltip(self,nil,warning,"cursor")            
+        rematch.tooltip:ShowSimpleTooltip(self,nil,warning,"cursor")
     end
     if needsUpdate then
         rematch.filters:ForceUpdate()
-        rematch.frame:Update()   
+        rematch.frame:Update()
     end
 
 end

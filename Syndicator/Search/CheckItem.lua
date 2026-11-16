@@ -1,6 +1,5 @@
 local addonTable = select(2, ...)
 
-
 local function GetItemName(details)
   if details.itemName then
     return
@@ -457,7 +456,6 @@ local function TransmogUpgradeCheck(details)
 
   return select(5, TransmogUpgradeMaster_API.IsAppearanceMissing(details.itemLink)) == true
 end
-
 
 local alwaysMatchClass = {
   ["INVTYPE_CLOAK"] = true,

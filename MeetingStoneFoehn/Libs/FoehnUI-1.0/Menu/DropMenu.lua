@@ -97,7 +97,7 @@ function DropMenu:Constructor(_, style, withOtherMenu, chain, level)
     self.withOtherMenu = withOtherMenu
     self.chain = chain or { self }
 
-    local native = UI.native and not UI:IsArtMissing('boxNative')
+    local native = not UI:IsArtMissing('boxNative')
     if native then
         local art = CreateFrame('Frame', nil, self, 'TooltipBackdropTemplate')
         art:SetAllPoints()

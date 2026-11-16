@@ -4,7 +4,6 @@ local framePools = {}
 
 local nop = function() end
 
--- we should probably use our own templates for these, but this is a quick fix
 local overrides = {
   ["MapLinkPinTemplate"] = {
     ["SuperTrack_OnShow"] = nop,

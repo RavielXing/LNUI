@@ -2,7 +2,6 @@
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 
-
 local PetButtons = setmetatable({}, {
     __index = function(self, index)
         local button =  (PetActionBar and PetActionBar.actionButtons[index])
@@ -18,7 +17,6 @@ local PetButtons = setmetatable({}, {
         return button
     end
 })
-
 
 local PetBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
@@ -40,6 +38,7 @@ function PetBar:GetDefaults()
 end
 
 function PetBar:IsOverrideBar()
+
     return Addon.db.profile.possessBar == self.id
 end
 
@@ -155,7 +154,6 @@ PetBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
         }
     }
 }
-
 
 local PetBarModule = Addon:NewModule('PetBar')
 

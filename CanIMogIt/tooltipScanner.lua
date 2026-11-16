@@ -1,7 +1,5 @@
 
-
 CIMIScanTooltip = {}
-
 
 local function IsColorValRed(colorVal)
     return colorVal.r == 1 and colorVal.g < 0.126 and colorVal.b < 0.126
@@ -64,7 +62,6 @@ function CIMIScanTooltip:GetClassesRequired(itemLink)
         end
     end
 end
-
 
 function CIMIScanTooltip:IsItemSoulbound(itemLink, bag, slot, tooltipData)
     if bag and slot then

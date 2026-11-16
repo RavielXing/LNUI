@@ -1,9 +1,5 @@
 
-
 if C_AddOns.IsAddOnLoaded("AdiBags") then
-
-
-
 
     function AdiBagsItemButton_CIMIUpdateIcon(self)
         if not self or not self:GetParent() then return end
@@ -16,9 +12,6 @@ if C_AddOns.IsAddOnLoaded("AdiBags") then
         CIMI_SetIcon(self, AdiBagsItemButton_CIMIUpdateIcon, CanIMogIt:GetTooltipText(nil, bag, slot))
     end
 
-
-
-
     function CIMI_AdiBagsAddFrame(event, addonName)
         if event ~= "PLAYER_LOGIN" and event ~= "BANKFRAME_OPENED" and not CanIMogIt.Events[event] then return end
         for i=1,600 do
@@ -29,9 +22,6 @@ if C_AddOns.IsAddOnLoaded("AdiBags") then
         end
     end
     CanIMogIt.eventFrame:AddSmartEvent(CIMI_AdiBagsAddFrame, {"PLAYER_LOGIN", "BANKFRAME_OPENED"})
-
-
-
 
     function CIMI_AdiBagsEvents(self, event, ...)
         if not CanIMogIt.Events[event] then return end

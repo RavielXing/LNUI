@@ -109,10 +109,10 @@ local frameStrataList = {"BACKGROUND","LOW","MEDIUM","HIGH","DIALOG","FULLSCREEN
 module.db.msgindex = -1
 module.db.lasttext = ""
 
-module.db.encounter_time_p = {}	
-module.db.encounter_pd = {}	
-module.db.encounter_time_c = {}	
-module.db.encounter_time_wa_uids = {}	
+module.db.encounter_time_p = {}
+module.db.encounter_pd = {}
+module.db.encounter_time_c = {}
+module.db.encounter_time_wa_uids = {}
 module.db.encounter_id = {}
 
 local encounter_time_p = module.db.encounter_time_p
@@ -121,7 +121,7 @@ local encounter_time_c = module.db.encounter_time_c
 local encounter_time_wa_uids = module.db.encounter_time_wa_uids
 local encounter_id = module.db.encounter_id
 
-local predefSpellIcons = {	
+local predefSpellIcons = {
 	[47536] = 237548,
 	[1022] = 135964,
 }
@@ -353,7 +353,6 @@ local function GSUB_Group(anti,groups,msg)
 	end
 end
 
-
 local mynamelowered = MRT.SDB.charName:lower()
 local function GSUB_Time_hideOtherNames(name)
 	local namefound = name:gsub("|c........",""):gsub("|r",""):lower()
@@ -381,7 +380,7 @@ local function GSUB_Time(preText,t,msg,newlinesym)
 	local waEventID
 	local addGlow
 	local isAllParam
-	
+
 	local optNow
 	while opts do
 		optNow, opts = strsplit(",", opts, 2)
@@ -415,7 +414,7 @@ local function GSUB_Time(preText,t,msg,newlinesym)
 					anyType = 3
 				else
 					anyType = 2
-				end			
+				end
 			end
 		elseif optNow == "glow" then
 			addGlow = 1
@@ -521,7 +520,7 @@ for i=1,8 do
 	end
 end
 for i=1,#module.db.otherIconsList do
-	local iconData = module.db.otherIconsList[i]	
+	local iconData = module.db.otherIconsList[i]
 	allIcons[ iconData[1] ] = "|T"..(iconData.path or iconData[2])..(iconData.crop or ":16").."|t"
 end
 
@@ -550,11 +549,11 @@ do
 	txtWithIcons = function(self, t, onlyTimerUpdate)
 		if not onlyTimerUpdate or not self.preTimerText then
 			t = t or ""
-	
+
 			if t:find("{self}") then
 				t = string_gsub(t,"{self}",VMRT.Note.SelfText or "")
 			end
-			
+
 			local spec = GetSpecialization()
 			if spec then
 				local role = select(5,GetSpecializationInfo(spec))
@@ -562,7 +561,7 @@ do
 				if role ~= "TANK" then t = string_gsub(t,"{[Tt]}.-{/[Tt]}","") end
 				if role ~= "DAMAGER" then t = string_gsub(t,"{[Dd]}.-{/[Dd]}","") end
 			end
-	
+
 			t =    t:gsub("{0}.-{/0}","")
 				:gsub("(\n{!?[CcPpGg]:?[^}]+})\n","%1")
 				:gsub("\n({/[CcPpGg]}\n)","%1")
@@ -580,14 +579,14 @@ do
 				:gsub("||([cr])","|%1")
 				:gsub("[^ \n,%(%)%[%]_%$#@!&]+",GSUB_AutoColor_Data)
 				:gsub("\n+$", "")
-	
+
 			self.preTimerText = t
 		else
 			t = self.preTimerText
 		end
-	
+
 		return t:gsub("([^\n]*){time:([0-9:%.]+[^{}]*)}([^\n]*)(\n?)",GSUB_Time)
-			:gsub("%b{}",""), nil		
+			:gsub("%b{}",""), nil
 	end
 end
 
@@ -708,53 +707,53 @@ function module.options:Load()
 		local RES = nil
 		function F(eID)
 			local f=select(4,EJ_GetEncounterInfoByIndex(eID))
-			repeat 
+			repeat
 				local I=C_EncounterJournal.GetSectionInfo(f)
 				local O=I and (I.headerType == 3)
-				if O then 
-					f=I.siblingSectionID 
-				end 
-			until not O 
-			return f 
+				if O then
+					f=I.siblingSectionID
+				end
+			until not O
+			return f
 		end
-		function C(f) 
-			local I=C_EncounterJournal.GetSectionInfo(f) 
-			if I.firstChildSectionID then 
+		function C(f)
+			local I=C_EncounterJournal.GetSectionInfo(f)
+			if I.firstChildSectionID then
 				C(I.firstChildSectionID)
-			end 
-			if onlyTextures then
-				if I.abilityIcon and I.abilityIcon~=0 then 
-					L[I.abilityIcon]=true 
-				end 
-			else
-				if I.spellID and I.spellID~=0 and P(I.spellID) then 
-					L[I.spellID]=true 
-				end 
 			end
-			if I.siblingSectionID then 
-				C(I.siblingSectionID) 
-			end 
+			if onlyTextures then
+				if I.abilityIcon and I.abilityIcon~=0 then
+					L[I.abilityIcon]=true
+				end
+			else
+				if I.spellID and I.spellID~=0 and P(I.spellID) then
+					L[I.spellID]=true
+				end
+			end
+			if I.siblingSectionID then
+				C(I.siblingSectionID)
+			end
 		end
 		function P(s)
 			local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
 			local i=GetSpellTexture(s)
-			if not U[i] then 
-				U[i]=1 
-				return true 
-			end 
-		end 
+			if not U[i] then
+				U[i]=1
+				return true
+			end
+		end
 		local i = 1
 		while EJ_GetEncounterInfoByIndex(i) do
-			L,U={},{} 
-			local f=F(i) 
+			L,U={},{}
+			local f=F(i)
 			C(f)
-			local s="" 
-			for q,w in pairs(L)do 
-				s=s..(onlyTextures and '"' or "")..q..(onlyTextures and '"' or "").."," 
-			end 
+			local s=""
+			for q,w in pairs(L)do
+				s=s..(onlyTextures and '"' or "")..q..(onlyTextures and '"' or "")..","
+			end
 			print(s..'0,')
 			if not notUseJJBox then
-				JJBox(s..'0,') 
+				JJBox(s..'0,')
 			else
 				RES = (RES or "")..s.."0,\n"
 			end
@@ -887,7 +886,6 @@ function module.options:Load()
 		[2609] = {3497,3420},
 		[2610] = {3429,3492},
 	}
-
 
 	function self:GetBossName(bossID)
 		return bossID < 0 and L.EJInstanceName[ -bossID ] or L.bossName[ bossID ]
@@ -1181,7 +1179,7 @@ function module.options:Load()
 		local text = module.options.LastIndex == 1 and (VMRT.Note.Text1 or "") or
 				module.options.LastIndex == 2 and (VMRT.Note.SelfText or "") or
 				(VMRT.Note.Black[module.options.LastIndex - 2] or "")
-		local title = (module.options.LastIndex > 2 and VMRT.Note.BlackNames[module.options.LastIndex - 2]) or 
+		local title = (module.options.LastIndex > 2 and VMRT.Note.BlackNames[module.options.LastIndex - 2]) or
 				(module.options.LastIndex == 1 and VMRT.Note.DefName)
 		if not title then title = nil end
 
@@ -1233,7 +1231,7 @@ function module.options:Load()
 			BlackNoteNow = BlackNoteNow - 1
 		end
 		module.options.NotesList:SetListValue(2+BlackNoteNow)
-		module.options.NotesList.selected = 2+(BlackNoteNow or 0)	
+		module.options.NotesList.selected = 2+(BlackNoteNow or 0)
 		module.options.NotesList:Update()
 	end)
 	self.RemoveDraft:HideBorders()
@@ -1250,7 +1248,7 @@ function module.options:Load()
 			module:ModHistory(-1, {name = VMRT.Note.DefName})
 		end
 	end)
-	self.DraftName:SetBackdropColor(0, 0, 0, 0) 
+	self.DraftName:SetBackdropColor(0, 0, 0, 0)
 	self.DraftName:SetBackdropBorderColor(0, 0, 0, 0)
 	self.DraftName:HideBorders()
 
@@ -1368,7 +1366,7 @@ function module.options:Load()
 
 	local IsFormattingOn = VMRT.Note.OptionsFormatting
 	local IconsFormattingList = {}
-	self.optFormatting = ELib:Check(self.tab.tabs[1],FORMATTING,VMRT.Note.OptionsFormatting):Point("TOPLEFT",self.NotesList,"TOPRIGHT",15,-41):Size(15,15):OnClick(function(self) 
+	self.optFormatting = ELib:Check(self.tab.tabs[1],FORMATTING,VMRT.Note.OptionsFormatting):Point("TOPLEFT",self.NotesList,"TOPRIGHT",15,-41):Size(15,15):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.OptionsFormatting = true
 		else
@@ -1376,24 +1374,23 @@ function module.options:Load()
 		end
 		IsFormattingOn = VMRT.Note.OptionsFormatting
 		module.options.NotesList:SetListValue(module.options.LastIndex or 1)
-	end)  
+	end)
 
 	ELib:DecorationLine(self.tab.tabs[1]):Point("TOP",0,-129-60):Point("LEFT",self.NotesList,"RIGHT",0,0):Point("RIGHT",'x',0,0):Size(0,1)
 
 	self.NoteEditBox = ELib:MultiEdit(self.tab.tabs[1]):Point("TOPLEFT",self.NotesList,"TOPRIGHT",2,-61):Size(616,395)
 	ELib:Border(self.NoteEditBox,0)
 
-
 	local function GSUB_Icon_Options(unformatted,spellID,iconSize)
 		local iconText
 		spellID = tonumber(spellID)
-	
+
 		if not iconSize or iconSize == "" then
 			iconSize = 0
 		else
 			iconSize = min(tonumber(iconSize),40)
 		end
-	
+
 		local preicon = predefSpellIcons[spellID]
 		if preicon then
 			iconText = "|T"..preicon..":"..iconSize.."|t"
@@ -1403,7 +1400,7 @@ function module.options:Load()
 		end
 
 		IconsFormattingList[iconText] = unformatted
-	
+
 		return iconText
 	end
 
@@ -1469,7 +1466,7 @@ function module.options:Load()
 	self.NoteEditBox.EditBox:SetScript("OnKeyUp",function(self,key)
 		if IsFormattingOn_Saved and key == "LCTRL" then
 			MRT.F:AddCoroutine(function()
-				coroutine.yield("await")	
+				coroutine.yield("await")
 				local text = module.options.NoteEditBox.EditBox:GetText()
 				local h_start,h_end = module.options.NoteEditBox:GetTextHighlight()
 				local h_cursor = self:GetCursorPosition()
@@ -1477,7 +1474,7 @@ function module.options:Load()
 				text:sub(1,h_start):gsub("||([cr])",function() c_start = c_start + 1 end)
 				text:sub(1,h_end):gsub("||([cr])",function() c_end = c_end + 1 end)
 				text:sub(1,h_cursor):gsub("||([cr])",function() c_cursor = c_cursor + 1 end)
-	
+
 				IsFormattingOn = true
 				IsFormattingOn_Saved = nil
 				module.options.InsertFix = nil
@@ -1491,11 +1488,11 @@ function module.options:Load()
 	self.buttonundo = ELib:Button(self.tab.tabs[1],L.NoteUndo):Size(80,30):Point("LEFT",self.NotesList,"TOPRIGHT",4,0):Point("BOTTOM",self,"BOTTOM",0,2):Tooltip(L.NoteUndoTip):OnClick(function (self)
 		local menu = {}
 		for i=1,#module.db.History do
-			menu[#menu+1] = {text = date("%X",module.db.History[i].time), func = function() 
-				ELib.ScrollDropDown.Close() 
+			menu[#menu+1] = {text = date("%X",module.db.History[i].time), func = function()
+				ELib.ScrollDropDown.Close()
 				module.db.HistoryLock = true
 				local history = module.db.History[i]
-				module:SaveText(history.text, -2) 
+				module:SaveText(history.text, -2)
 				module.frame:SetTo()
 				if VMRT.Note.AutoLoad[0] ~= history.bossID then
 					VMRT.Note.AutoLoad[0] = history.bossID
@@ -1513,7 +1510,7 @@ function module.options:Load()
 		ELib.ScrollDropDown.EasyMenu(self,menu,200)
 	end)
 	self.buttonsend = ELib:Button(self.tab.tabs[1],L.messagebutsend):Size(0,30):Point("LEFT",self.buttonundo,"RIGHT",2,0):Point("BOTTOM",self,"BOTTOM",0,2):Point("RIGHT",self,"RIGHT",-2,0):Tooltip(L.messagebutsendtooltip):OnClick(function (self)
-		module.frame:Save() 
+		module.frame:Save()
 
 		if IsShiftKeyDown() then
 			local text = VMRT.Note.Text1 or ""
@@ -1533,7 +1530,7 @@ function module.options:Load()
 					return ""
 				end
 			end)
-			if MRT.isBC and MRT.locale == "ruRU" then	
+			if MRT.isBC and MRT.locale == "ruRU" then
 				text = text:gsub("%b{}",function(p)
 					if p and p:match("^{rt%d}$") then
 						return module.db.iconsLocalizatedNames[tonumber(p:match("%d+") or "") or 0]
@@ -1550,7 +1547,7 @@ function module.options:Load()
 		end
 
 		module.options.buttonsend:Anim(false)
-	end) 
+	end)
 
 	function self.buttonsend:Anim(on)
 		if on then
@@ -1580,7 +1577,7 @@ function module.options:Load()
 		module.options.NotesList:Update()
 
 		module.allframes:UpdateText()
-	end) 
+	end)
 	self.buttoncopyPersonal:Hide()
 
 	self.buttonwindow = ELib:Button(self.tab.tabs[1],L.NoteShowInNewWindow):Size(180,30):Point("LEFT",self.NotesList,"TOPRIGHT",4,0):Point("BOTTOM",self,"BOTTOM",0,2):Tooltip(L.NoteShowInNewWindowTooltip):OnClick(function (self)
@@ -1603,21 +1600,21 @@ function module.options:Load()
 				return
 			end
 		end
-		module:AddWindow(BlackNoteNow) 
-	end) 
+		module:AddWindow(BlackNoteNow)
+	end)
 	self.buttonwindow:Hide()
 
 	self.buttoncopy = ELib:Button(self.tab.tabs[1],L.messageButCopy):Size(0,30):Point("LEFT",self.buttonwindow,"RIGHT",5,0):Point("BOTTOM",self,"BOTTOM",0,2):Point("RIGHT",self.buttoncopyPersonal,"LEFT",-5,0):OnClick(function (self)
 		if not BlackNoteNow then
 			return
 		end
-		module.frame:Save(BlackNoteNow) 
+		module.frame:Save(BlackNoteNow)
 
 		module.options.NotesList:SetListValue(1)
 
 		module.options.NotesList.selected = 1
 		module.options.NotesList:Update()
-	end) 
+	end)
 	self.buttoncopy:Hide()
 
 	local function AddTextToEditBox(self,text,mypos,noremove)
@@ -1802,7 +1799,6 @@ function module.options:Load()
 	end
 	self.dropDownColor.Lines = #self.dropDownColor.List
 
-
 	self.rosterpickdd = ELib:DropDown(self.tab.tabs[1],170,-1):Point("LEFT",self.dropDownColor,"RIGHT",5,0):Size(150):SetText("Select roster")
 	function self.rosterpickdd:SetValue(arg1)
 		ELib:DropDownClose()
@@ -1843,7 +1839,7 @@ function module.options:Load()
 		HEALER = "|A:roleicon-tiny-healer:0:0|a",
 	}
 	if MRT.isClassic then wipe(roleToIcon) end
-	
+
 	module.options.rosteredit = ELib:Popup("Edit custom roster"):Size(600,600):OnShow(function(self) self:Update() end,true)
 	ELib:Border(module.options.rosteredit,1,.4,.4,.4,.9)
 
@@ -1877,7 +1873,7 @@ function module.options:Load()
 		local str = ""
 		for i=1,#VMRT.Note.CustomRoster do
 			if VMRT.Note.CustomRoster[i][1] then
-				str = str .. VMRT.Note.CustomRoster[i][1]  .."\t".. (VMRT.Note.CustomRoster[i][2] or "").."\t" ..(VMRT.Note.CustomRoster[i][3] or "").. "\n" 
+				str = str .. VMRT.Note.CustomRoster[i][1]  .."\t".. (VMRT.Note.CustomRoster[i][2] or "").."\t" ..(VMRT.Note.CustomRoster[i][3] or "").. "\n"
 			end
 		end
 		MRT.F:Export2(str)
@@ -2067,7 +2063,7 @@ function module.options:Load()
 
 					line.edit = ELib:Edit(line):Size(200,20):Point("LEFT",5,0):OnChange(function(self,isUser)
 						local text = self:GetText() or ""
-						module.options.rosteredit.addButton:NewPoint("LEFT",self,"RIGHT",5,0):SetShown(text:trim() ~= "" and not self:GetParent().data) 
+						module.options.rosteredit.addButton:NewPoint("LEFT",self,"RIGHT",5,0):SetShown(text:trim() ~= "" and not self:GetParent().data)
 						if not isUser then return end
 						local data = self:GetParent().data
 						if data then
@@ -2076,7 +2072,7 @@ function module.options:Load()
 							module.options.rosteredit.addButton.gtext = text
 						end
 					end)
-	
+
 					line.remove = ELib:Button(line,""):Size(12,20):Point("LEFT",line.edit,"RIGHT",3,0):OnClick(self.removeButton_click)
 					ELib:Text(line.remove,"x"):Point("CENTER",0,0)
 					line.remove.Texture:SetGradient("VERTICAL",CreateColor(0.35,0.06,0.09,1), CreateColor(0.50,0.21,0.25,1))
@@ -2084,7 +2080,7 @@ function module.options:Load()
 
 					line.bg = line:CreateTexture(nil,"BACKGROUND")
 					line.bg:SetAllPoints()
-	
+
 					line.class = ELib:DropDown(line,220,-1):Size(150):Point("LEFT",line.edit,"RIGHT",25,0)
 					line.class.List = module.options.rosteredit.ClassDD_List
 
@@ -2092,22 +2088,22 @@ function module.options:Load()
 					line.role.List = module.options.rosteredit.RoleDD_List
 				end
 
-				if data.data then 
-					line.edit:SetScript("OnEditFocusGained",self.editgname_OnEditFocusGained) 
-					line.edit:SetScript("OnEditFocusLost",self.editgname_OnEditFocusLost) 
+				if data.data then
+					line.edit:SetScript("OnEditFocusGained",self.editgname_OnEditFocusGained)
+					line.edit:SetScript("OnEditFocusLost",self.editgname_OnEditFocusLost)
 
 					line.remove:Show()
 					line.class:Show()
 					line.role:Show()
 				else
-					line.edit:SetScript("OnEditFocusGained",nil) 
-					line.edit:SetScript("OnEditFocusLost",nil) 
+					line.edit:SetScript("OnEditFocusGained",nil)
+					line.edit:SetScript("OnEditFocusLost",nil)
 
 					line.remove:Hide()
 					line.class:Hide()
 					line.role:Hide()
 				end
-		
+
 				line.data = data.data
 				line:SetPoint("TOPLEFT",10,-data.pos)
 				line.edit:SetText(data.data and data.data[1] or "")
@@ -2123,7 +2119,7 @@ function module.options:Load()
 					line.bg:SetGradient("HORIZONTAL",CreateColor(1,1,1, 0), CreateColor(1,1,1, 0))
 				end
 
-				line:SetWidth(max(200,self:GetWidth()))		
+				line:SetWidth(max(200,self:GetWidth()))
 
 				line:Show()
 			end
@@ -2137,8 +2133,8 @@ function module.options:Load()
 		self.prefocustext = self:GetText()
 	end
 	function module.options.rosteredit:editgname_OnEditFocusLost()
-		if self.prefocustext ~= self:GetText() then 
-			module.options.rosteredit:Update() 
+		if self.prefocustext ~= self:GetText() then
+			module.options.rosteredit:Update()
 		end
 	end
 
@@ -2170,9 +2166,6 @@ function module.options:Load()
 	module.options.rosteredit.frame:SetScript("OnVerticalScroll", function(self)
 		self:GetParent():UpdateView()
 	end)
-
-
-
 
 	local function RaidNamesOnEnter(self)
 		self.html:SetShadowColor(0.2, 0.2, 0.2, 1)
@@ -2222,10 +2215,10 @@ function module.options:Load()
 			for _,name, subgroup, class, guid, rank, level, online, isDead, combatRole, unitID in MRT.F.IterateRoster do
 				if not canaccessvalue or canaccessvalue(name) then
 					gruevent[subgroup] = gruevent[subgroup] + 1
-			
+
 					local POS = gruevent[subgroup] + (subgroup - 1) * 5
 					local obj = module.options.raidnames[POS]
-			
+
 					if obj then
 						local cR,cG,cB = MRT.F.classColorNum(class)
 						name = MRT.F.delUnitNameServer(name)
@@ -2254,10 +2247,10 @@ function module.options:Load()
 				if c > 40 then break end
 				subgroup = floor((c - 1) / 5) + 1
 				gruevent[subgroup] = gruevent[subgroup] + 1
-		
+
 				local POS = gruevent[subgroup] + (subgroup - 1) * 5
 				local obj = module.options.raidnames[POS]
-		
+
 				if obj then
 					local cR,cG,cB = MRT.F.classColorNum(VMRT.Note.CustomRoster[i][2] or "")
 					name = VMRT.Note.CustomRoster[i][1]
@@ -2289,7 +2282,7 @@ function module.options:Load()
 	end
 	self.lastUpdate:Hide()
 
-	self.chkEnable = ELib:Check(self,L.Enable,VMRT.Note.enabled):Point(720,-17):Tooltip("/rt note|n/rt n"):Size(18,18):AddColorState():TextButton():OnClick(function(self) 
+	self.chkEnable = ELib:Check(self,L.Enable,VMRT.Note.enabled):Point(720,-17):Tooltip("/rt note|n/rt n"):Size(18,18):AddColorState():TextButton():OnClick(function(self)
 		if self:GetChecked() then
 			module:Enable()
 		else
@@ -2297,7 +2290,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkFix = ELib:Check(self,L.messagebutfix,VMRT.Note.Fix):Point(590,-17):Tooltip(L.messagebutfixtooltip):Size(18,18):OnClick(function(self) 
+	self.chkFix = ELib:Check(self,L.messagebutfix,VMRT.Note.Fix):Point(590,-17):Tooltip(L.messagebutfixtooltip):Size(18,18):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.Fix = true
 			module.allframes:SetMovable(false)
@@ -2311,27 +2304,26 @@ function module.options:Load()
 			module.allframes.buttonResize:Show()
 			module.allframes:SetShadowComment(true)
 		end
-	end) 
+	end)
 
-	self.chkOnlyPromoted = ELib:Check(self.tab.tabs[2],L.NoteOnlyPromoted,VMRT.Note.OnlyPromoted):Point(15,-15):Tooltip(L.NoteOnlyPromotedTooltip):OnClick(function(self) 
+	self.chkOnlyPromoted = ELib:Check(self.tab.tabs[2],L.NoteOnlyPromoted,VMRT.Note.OnlyPromoted):Point(15,-15):Tooltip(L.NoteOnlyPromotedTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.OnlyPromoted = true
 		else
 			VMRT.Note.OnlyPromoted = nil
 		end
-	end)  
+	end)
 
-
-	self.chkOnlyInRaid = ELib:Check(self.tab.tabs[2],L.MarksBarDisableInRaid,VMRT.Note.HideOutsideRaid):Point("TOPLEFT",self.chkOnlyPromoted,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkOnlyInRaid = ELib:Check(self.tab.tabs[2],L.MarksBarDisableInRaid,VMRT.Note.HideOutsideRaid):Point("TOPLEFT",self.chkOnlyPromoted,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.HideOutsideRaid = true
 		else
 			VMRT.Note.HideOutsideRaid = nil
 		end
 		module:Visibility()
-	end) 
+	end)
 
-	self.chkOnlyInRaidKInstance = ELib:Check(self.tab.tabs[2],L.NoteShowOnlyInRaid,VMRT.Note.ShowOnlyInRaid):Point("TOPLEFT",self.chkOnlyInRaid,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkOnlyInRaidKInstance = ELib:Check(self.tab.tabs[2],L.NoteShowOnlyInRaid,VMRT.Note.ShowOnlyInRaid):Point("TOPLEFT",self.chkOnlyInRaid,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.ShowOnlyInRaid = true
 			module:RegisterEvents('ZONE_CHANGED_NEW_AREA')
@@ -2340,18 +2332,18 @@ function module.options:Load()
 			module:UnregisterEvents('ZONE_CHANGED_NEW_AREA')
 		end
 		module:Visibility()
-	end) 
+	end)
 
-	self.chkOnlySelf = ELib:Check(self.tab.tabs[2],L.NoteShowOnlyPersonal,VMRT.Note.ShowOnlyPersonal):Point("TOPLEFT",self.chkOnlyInRaidKInstance,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkOnlySelf = ELib:Check(self.tab.tabs[2],L.NoteShowOnlyPersonal,VMRT.Note.ShowOnlyPersonal):Point("TOPLEFT",self.chkOnlyInRaidKInstance,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.ShowOnlyPersonal = true
 		else
 			VMRT.Note.ShowOnlyPersonal = nil
 		end
 		module.allframes:UpdateText()
-	end) 
+	end)
 
-	self.chkSelfWindow = ELib:Check(self.tab.tabs[2],L.NotePersonalWindow,VMRT.Note.PersonalWindow):Point("TOPLEFT",self.chkOnlySelf,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkSelfWindow = ELib:Check(self.tab.tabs[2],L.NotePersonalWindow,VMRT.Note.PersonalWindow):Point("TOPLEFT",self.chkOnlySelf,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.PersonalWindow = true
 			module.frame_personal:Enable()
@@ -2360,11 +2352,9 @@ function module.options:Load()
 			module.frame_personal:Disable()
 		end
 		module.allframes:UpdateText()
-	end) 
+	end)
 
-
-
-	self.chkHideInCombat = ELib:Check(self.tab.tabs[2],L.NoteHideInCombat,VMRT.Note.HideInCombat):Point("TOPLEFT",self.chkSelfWindow,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkHideInCombat = ELib:Check(self.tab.tabs[2],L.NoteHideInCombat,VMRT.Note.HideInCombat):Point("TOPLEFT",self.chkSelfWindow,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.HideInCombat = true
 			module:RegisterEvents('PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED')
@@ -2373,32 +2363,32 @@ function module.options:Load()
 			module:UnregisterEvents('PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED')
 		end
 		module:Visibility()
-	end) 
+	end)
 
-	self.chkSaveAllNew = ELib:Check(self.tab.tabs[2],L.NoteSaveAllNew,VMRT.Note.SaveAllNew):Point("TOPLEFT",self.chkHideInCombat,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkSaveAllNew = ELib:Check(self.tab.tabs[2],L.NoteSaveAllNew,VMRT.Note.SaveAllNew):Point("TOPLEFT",self.chkHideInCombat,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.SaveAllNew = true
 		else
 			VMRT.Note.SaveAllNew = nil
 		end
-	end) 
+	end)
 
-	self.chkEnableWhenReceive = ELib:Check(self.tab.tabs[2],L.NoteEnableWhenReceive,VMRT.Note.EnableWhenReceive):Point("TOPLEFT",self.chkSaveAllNew,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkEnableWhenReceive = ELib:Check(self.tab.tabs[2],L.NoteEnableWhenReceive,VMRT.Note.EnableWhenReceive):Point("TOPLEFT",self.chkSaveAllNew,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.EnableWhenReceive = true
 		else
 			VMRT.Note.EnableWhenReceive = nil
 		end
-	end) 
+	end)
 
-	self.chkEnableBossAutoLoad = ELib:Check(self.tab.tabs[2],L.NoteEnableBossAutoLoad,VMRT.Note.EnableBossAutoLoad):Tooltip(L.NoteEnableBossAutoLoadTip):Point("TOPLEFT",self.chkEnableWhenReceive,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkEnableBossAutoLoad = ELib:Check(self.tab.tabs[2],L.NoteEnableBossAutoLoad,VMRT.Note.EnableBossAutoLoad):Tooltip(L.NoteEnableBossAutoLoadTip):Point("TOPLEFT",self.chkEnableWhenReceive,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.EnableBossAutoLoad = true
 			module:RegisterEvents('ZONE_CHANGED','ZONE_CHANGED_INDOORS')
 		else
 			VMRT.Note.EnableBossAutoLoad = nil
 		end
-	end) 
+	end)
 
 	self.dropDownBossAutoLoadType = ELib:DropDown(self.tab.tabs[2],350,3):Point("LEFT",self.chkEnableBossAutoLoad,315,-0):Size(300):SetText(L["NoteEnableBossAutoLoadType"..(VMRT.Note.BossAutoLoadType or 3)])
 	function self.dropDownBossAutoLoadType:SetValue(arg1)
@@ -2414,22 +2404,21 @@ function module.options:Load()
 		}
 	end
 
-	self.chkBossAutoLoadSend = ELib:Check(self.tab.tabs[2],L.NoteBossAutoLoadSendAsRL,VMRT.Note.BossAutoLoadSendAsRL):Tooltip(L.NoteEnableBossAutoLoadTip):Point("TOPLEFT",self.chkEnableBossAutoLoad,"BOTTOMLEFT",25,-5):OnClick(function(self) 
+	self.chkBossAutoLoadSend = ELib:Check(self.tab.tabs[2],L.NoteBossAutoLoadSendAsRL,VMRT.Note.BossAutoLoadSendAsRL):Tooltip(L.NoteEnableBossAutoLoadTip):Point("TOPLEFT",self.chkEnableBossAutoLoad,"BOTTOMLEFT",25,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.BossAutoLoadSendAsRL = true
 		else
 			VMRT.Note.BossAutoLoadSendAsRL = nil
 		end
-	end) 
+	end)
 
-	self.chkBossAutoLoadPersonal = ELib:Check(self.tab.tabs[2],L.NoteBossAutoLoadPersonal,VMRT.Note.BossAutoLoadPersonal):Point("TOPLEFT",self.chkBossAutoLoadSend,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkBossAutoLoadPersonal = ELib:Check(self.tab.tabs[2],L.NoteBossAutoLoadPersonal,VMRT.Note.BossAutoLoadPersonal):Point("TOPLEFT",self.chkBossAutoLoadSend,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.BossAutoLoadPersonal = true
 		else
 			VMRT.Note.BossAutoLoadPersonal = nil
 		end
-	end) 
-
+	end)
 
 	if (MRT.isClassic or MRT.isFE) and not MRT.isCata then
 		self.dropDownBossAutoLoadType:Hide()
@@ -2438,7 +2427,7 @@ function module.options:Load()
 		self.chkBossAutoLoadPersonal:Hide()
 	end
 
-	self.sliderFontSize = ELib:Slider(self.tab.tabs[2],L.NoteFontSize):Size(300):Point("TOPLEFT",self.chkEnableBossAutoLoad,"BOTTOMLEFT",0,-20-45):Range(6,72):SetTo(VMRT.Note.FontSize or 12):OnChange(function(self,event) 
+	self.sliderFontSize = ELib:Slider(self.tab.tabs[2],L.NoteFontSize):Size(300):Point("TOPLEFT",self.chkEnableBossAutoLoad,"BOTTOMLEFT",0,-20-45):Range(6,72):SetTo(VMRT.Note.FontSize or 12):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Note.FontSize = event
 		module.allframes:UpdateFont()
@@ -2477,7 +2466,7 @@ function module.options:Load()
 		info.arg1 = MRT.F.fontList[i]
 		info.func = DropDownFont_Click
 		info.font = MRT.F.fontList[i]
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 	for name,font in MRT.F.IterateMediaData("font") do
 		local info = {}
@@ -2487,7 +2476,7 @@ function module.options:Load()
 		info.arg1 = font
 		info.func = DropDownFont_Click
 		info.font = font
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 	do
 		local arg = VMRT.Note.FontName or MRT.F.defFont
@@ -2495,16 +2484,16 @@ function module.options:Load()
 		self.dropDownFont:SetText(FontNameForDropDown or arg)
 	end
 
-	self.chkOutline = ELib:Check(self.tab.tabs[2],L.messageOutline,VMRT.Note.Outline):Point("LEFT",self.dropDownFont,"RIGHT",15,0):OnClick(function(self) 
+	self.chkOutline = ELib:Check(self.tab.tabs[2],L.messageOutline,VMRT.Note.Outline):Point("LEFT",self.dropDownFont,"RIGHT",15,0):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.Outline = true
 		else
 			VMRT.Note.Outline = nil
 		end
 		module.allframes:UpdateFont()
-	end) 
+	end)
 
-	self.slideralpha = ELib:Slider(self.tab.tabs[2],L.messagebutalpha):Size(300):Point("TOPLEFT",self.dropDownFont,"BOTTOMLEFT",0,-20):Range(0,100):SetTo(VMRT.Note.Alpha or 100):OnChange(function(self,event) 
+	self.slideralpha = ELib:Slider(self.tab.tabs[2],L.messagebutalpha):Size(300):Point("TOPLEFT",self.dropDownFont,"BOTTOMLEFT",0,-20):Range(0,100):SetTo(VMRT.Note.Alpha or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Note.Alpha = event
 		module.allframes:SetAlpha(event/100)
@@ -2512,7 +2501,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.slideralphaback = ELib:Slider(self.tab.tabs[2],L.messageBackAlpha):Size(300):Point("TOPLEFT",self.slideralpha,"BOTTOMLEFT",0,-20):Range(0,100):SetTo(VMRT.Note.ScaleBack or 100):OnChange(function(self,event) 
+	self.slideralphaback = ELib:Slider(self.tab.tabs[2],L.messageBackAlpha):Size(300):Point("TOPLEFT",self.slideralpha,"BOTTOMLEFT",0,-20):Range(0,100):SetTo(VMRT.Note.ScaleBack or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Note.ScaleBack = event
 		module.allframes.background:SetColorTexture(0, 0, 0, event/100)
@@ -2520,7 +2509,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.sliderscale = ELib:Slider(self.tab.tabs[2],L.messagebutscale):Size(300):Point("TOP",self.slideralpha,"TOP",0,0):Point("LEFT",self.slideralpha,"RIGHT",50,0):Range(5,200):SetTo(VMRT.Note.Scale or 100):OnChange(function(self,event) 
+	self.sliderscale = ELib:Slider(self.tab.tabs[2],L.messagebutscale):Size(300):Point("TOP",self.slideralpha,"TOP",0,0):Point("LEFT",self.slideralpha,"RIGHT",50,0):Range(5,200):SetTo(VMRT.Note.Scale or 100):OnChange(function(self,event)
 		event = event - event%1
 		VMRT.Note.Scale = event
 		module.allframes:ScaleFix(event/100)
@@ -2558,12 +2547,12 @@ function module.options:Load()
 
 		module.allframes:ClearAllPoints()
 		module.allframes:SetPoint("CENTER",UIParent, "CENTER", 0, 0)
-	end) 
+	end)
 
 	ELib:DecorationLine(self.tab.tabs[2]):Point("LEFT",0,0):Point("RIGHT",0,0):Size(0,1):Point("TOP",self.ButtonToCenter,"BOTTOM",0,-5)
 	ELib:Text(self.tab.tabs[2],L.NoteTimers,14):Point("TOP",self.ButtonToCenter,"BOTTOM",0,-9):Point("LEFT",20,0):Color()
 
-	self.chkTimersHidePassed = ELib:Check(self.tab.tabs[2],L.NoteTimersHidePassed,VMRT.Note.TimerPassedHide):Point("TOPLEFT",self.ButtonToCenter,"BOTTOMLEFT",0,-25):OnClick(function(self) 
+	self.chkTimersHidePassed = ELib:Check(self.tab.tabs[2],L.NoteTimersHidePassed,VMRT.Note.TimerPassedHide):Point("TOPLEFT",self.ButtonToCenter,"BOTTOMLEFT",0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.TimerPassedHide = true
 		else
@@ -2571,7 +2560,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkTimersGlow = ELib:Check(self.tab.tabs[2],L.NoteTimersGlow,VMRT.Note.TimerGlow):Point("TOPLEFT",self.chkTimersHidePassed,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkTimersGlow = ELib:Check(self.tab.tabs[2],L.NoteTimersGlow,VMRT.Note.TimerGlow):Point("TOPLEFT",self.chkTimersHidePassed,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.TimerGlow = true
 		else
@@ -2579,7 +2568,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkTimersOnlyMy = ELib:Check(self.tab.tabs[2],L.NoteTimersOnlyMy,VMRT.Note.TimerOnlyMy):Point("TOPLEFT",self.chkTimersGlow,"BOTTOMLEFT",0,-5):OnClick(function(self) 
+	self.chkTimersOnlyMy = ELib:Check(self.tab.tabs[2],L.NoteTimersOnlyMy,VMRT.Note.TimerOnlyMy):Point("TOPLEFT",self.chkTimersGlow,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.TimerOnlyMy = true
 		else
@@ -2588,7 +2577,7 @@ function module.options:Load()
 		module.allframes:UpdateText()
 	end)
 
-	self.chkTimersOnlyMyEnableAllNames = ELib:Check(self.tab.tabs[2],L.NoteTimersOnlyMyEnableAllNames,not VMRT.Note.TimerOnlyMyEnableAllNames):Point("TOPLEFT",self.chkTimersOnlyMy,"BOTTOMLEFT",25,-5):OnClick(function(self) 
+	self.chkTimersOnlyMyEnableAllNames = ELib:Check(self.tab.tabs[2],L.NoteTimersOnlyMyEnableAllNames,not VMRT.Note.TimerOnlyMyEnableAllNames):Point("TOPLEFT",self.chkTimersOnlyMy,"BOTTOMLEFT",25,-5):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.TimerOnlyMyEnableAllNames = nil
 		else
@@ -2609,7 +2598,7 @@ function module.options:Load()
 		end)
 	end
 
-	self.frameTypeGlow1 = ELib:Radio(self.tab.tabs[2],""):Point("LEFT",self.chkTimersGlow,425,0):OnClick(function() 
+	self.frameTypeGlow1 = ELib:Radio(self.tab.tabs[2],""):Point("LEFT",self.chkTimersGlow,425,0):OnClick(function()
 		self.frameTypeGlow1:SetChecked(true)
 		self.frameTypeGlow2:SetChecked(false)
 		self.frameTypeGlow3:SetChecked(false)
@@ -2621,7 +2610,7 @@ function module.options:Load()
 	self.frameTypeGlow1.f:SetPoint("LEFT",self.frameTypeGlow1,"RIGHT",5,0)
 	self.frameTypeGlow1.f:SetSize(40,15)
 
-	self.frameTypeGlow2 = ELib:Radio(self.tab.tabs[2],""):Point("LEFT",self.frameTypeGlow1,100,0):OnClick(function() 
+	self.frameTypeGlow2 = ELib:Radio(self.tab.tabs[2],""):Point("LEFT",self.frameTypeGlow1,100,0):OnClick(function()
 		self.frameTypeGlow1:SetChecked(false)
 		self.frameTypeGlow2:SetChecked(true)
 		self.frameTypeGlow3:SetChecked(false)
@@ -2633,7 +2622,7 @@ function module.options:Load()
 	self.frameTypeGlow2.f:SetPoint("LEFT",self.frameTypeGlow2,"RIGHT",5,0)
 	self.frameTypeGlow2.f:SetSize(40,15)
 
-	self.frameTypeGlow3 = ELib:Radio(self.tab.tabs[2],""):Point("LEFT",self.frameTypeGlow2,100,0):OnClick(function() 
+	self.frameTypeGlow3 = ELib:Radio(self.tab.tabs[2],""):Point("LEFT",self.frameTypeGlow2,100,0):OnClick(function()
 		self.frameTypeGlow1:SetChecked(false)
 		self.frameTypeGlow2:SetChecked(false)
 		self.frameTypeGlow3:SetChecked(true)
@@ -2647,7 +2636,7 @@ function module.options:Load()
 
 	local LCG = LibStub("LibCustomGlow-1.0",true)
 	if LCG then
-		LCG.PixelGlow_Start(self.frameTypeGlow1.f,nil,nil,nil,nil,2,1,1) 
+		LCG.PixelGlow_Start(self.frameTypeGlow1.f,nil,nil,nil,nil,2,1,1)
 		LCG.AutoCastGlow_Start(self.frameTypeGlow3.f)
 		LCG.ButtonGlow_Start(self.frameTypeGlow2.f)
 	end
@@ -2660,12 +2649,9 @@ function module.options:Load()
 		self.frameTypeGlow1:SetChecked(true)
 	end
 
-	if VMRT.Note.Text1 then 
-		self.NoteEditBox.EditBox:SetText(VMRT.Note.Text1) 
+	if VMRT.Note.Text1 then
+		self.NoteEditBox.EditBox:SetText(VMRT.Note.Text1)
 	end
-
-
-
 
 	local profilesTab = self.tab.tabs[3]
 
@@ -2791,7 +2777,6 @@ function module.options:Load()
 		end
 	end
 
-
 	profilesTab.importWindow, profilesTab.exportWindow = MRT.F.CreateImportExportWindows()
 
 	function profilesTab.importWindow:ImportFunc(str)
@@ -2867,7 +2852,7 @@ function module.options:Load()
 		}
 		local R = {
 			data = {},
-			Restore = function(self,t) 
+			Restore = function(self,t)
 				for k,v in pairs(self.data) do
 					t[k] = v
 				end
@@ -2887,7 +2872,7 @@ function module.options:Load()
 			["BlackLastUpdateName"] = true,
 			["BlackLastUpdateTime"] = true,
 			["AutoLoad"] = true,
-	
+
 			["SelfText"] = true,
 			["Text1"] = true,
 		}
@@ -2971,7 +2956,6 @@ function module.options:Load()
 
 		StaticPopup_Show("EXRT_NOTE_IMPORT")
 	end
-
 
 	profilesTab.autoText = ELib:Text(profilesTab,L.cd2AutoChangeTooltip,12):Size(605,200):Point(10,-240):Top():Color()
 
@@ -3072,15 +3056,13 @@ function module.options:Load()
 
 	profilesTab:UpdateAutoTexts()
 
-	profilesTab.chkKeepText = ELib:Check(profilesTab,L.NoteProfilesKeepText,VMRT.Note.Profiles.KeepText):Point("TOPLEFT",profilesTab.autoSpec2Down,"BOTTOMLEFT",0,-25):OnClick(function(self) 
+	profilesTab.chkKeepText = ELib:Check(profilesTab,L.NoteProfilesKeepText,VMRT.Note.Profiles.KeepText):Point("TOPLEFT",profilesTab.autoSpec2Down,"BOTTOMLEFT",0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Note.Profiles.KeepText = true
 		else
 			VMRT.Note.Profiles.KeepText = nil
 		end
 	end)
-
-
 
 	self.textHelp = ELib:Text(self.tab.tabs[4],
 		"|cffffff00||cffRRGGBB|r...|cffffff00||r|r - "..L.NoteHelp1..
@@ -3103,7 +3085,7 @@ function module.options:Load()
 		"|n|cffffff00{0}|r...|cffffff00{/0}|r - "..L.NoteHelp12
 	):Point("TOPLEFT",10,-20):Point("TOPRIGHT",-10,-20):Color()
 
-	self.advancedHelp = ELib:Button(self.tab.tabs[4],L.NoteHelpAdvanced):Size(400,20):Point("TOP",self.textHelp,"BOTTOM",0,-20):OnClick(function() 
+	self.advancedHelp = ELib:Button(self.tab.tabs[4],L.NoteHelpAdvanced):Size(400,20):Point("TOP",self.textHelp,"BOTTOM",0,-20):OnClick(function()
 		module.options.advancedScroll:SetShown(not module.options.advancedScroll:IsShown())
 	end)
 
@@ -3259,7 +3241,7 @@ local function NoteWindow_UpdateText(self,onlyTimerUpdate)
 	if self.maxSymbols and #text > self.maxSymbols then
 		text = text:sub(1,self.maxSymbols)
 	end
-	
+
 	if #text > 8192 then
 		local lennow = 0
 		local texts = {""}
@@ -3286,7 +3268,7 @@ local function NoteWindow_UpdateText(self,onlyTimerUpdate)
 		end
 	else
 		self.text:SetText(text)
-	end	
+	end
 
 	if module.db.glowStatus and not self.GlowShowed then
 		self:ShowGlow()
@@ -3311,7 +3293,7 @@ local function NoteWindow_ShowGlow(self)
 	elseif VMRT.Note.TimerGlowType == 3 then
 		LCG.AutoCastGlow_Start(self,glowColor,16,nil,2)
 	else
-		LCG.PixelGlow_Start(self,glowColor,nil,nil,nil,3,1,1) 
+		LCG.PixelGlow_Start(self,glowColor,nil,nil,nil,3,1,1)
 	end
 end
 local function NoteWindow_HideGlow(self)
@@ -3360,23 +3342,23 @@ end
 
 local function NoteWindow_UpdateVisual(self)
 	self:ClearAllPoints()
-	if VMRT.Note[self.Name.."Left"] and VMRT.Note[self.Name.."Top"] then 
+	if VMRT.Note[self.Name.."Left"] and VMRT.Note[self.Name.."Top"] then
 		self:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",VMRT.Note[self.Name.."Left"],VMRT.Note[self.Name.."Top"])
 	else
 		self:SetPoint("TOPLEFT",UIParent,"CENTER",-150,250)
 	end
 
-	self:SetSize(VMRT.Note[self.Name.."Width"] or 300,VMRT.Note[self.Name.."Height"] or 200) 
+	self:SetSize(VMRT.Note[self.Name.."Width"] or 300,VMRT.Note[self.Name.."Height"] or 200)
 
-	if VMRT.Note.Alpha then 
-		self:SetAlpha(VMRT.Note.Alpha/100) 
+	if VMRT.Note.Alpha then
+		self:SetAlpha(VMRT.Note.Alpha/100)
 	else
-		self:SetAlpha(1) 
+		self:SetAlpha(1)
 	end
-	if VMRT.Note.Scale then 
-		self:SetScale(VMRT.Note.Scale/100) 
+	if VMRT.Note.Scale then
+		self:SetScale(VMRT.Note.Scale/100)
 	else
-		self:SetScale(1) 
+		self:SetScale(1)
 	end
 	if VMRT.Note.ScaleBack then
 		self.background:SetColorTexture(0, 0, 0, VMRT.Note.ScaleBack/100)
@@ -3445,12 +3427,11 @@ local function NoteWindow_RawNull()
 	return ""
 end
 
-
 local allWindows = {}
 
 function module:CreateNoteWindow(windowName,isCustomWindow)
 	windowName = windowName or ""
-	
+
 	local frame = CreateFrame("Frame","MRTNote"..windowName,UIParent)
 	frame.Name = windowName
 	frame:SetSize(200,100)
@@ -3465,7 +3446,7 @@ function module:CreateNoteWindow(windowName,isCustomWindow)
 	frame:SetResizable(true)
 	frame:SetResizeBounds(30, 30, 2000, 2000)
 	frame:SetScript("OnSizeChanged", NoteWindow_OnSizeChanged)
-	frame:Hide() 
+	frame:Hide()
 	frame._Show = frame.Show
 
 	if isCustomWindow then
@@ -3473,7 +3454,6 @@ function module:CreateNoteWindow(windowName,isCustomWindow)
 		frame:SetScript("OnEvent",NoteWindow_Custom_OnEvent)
 		frame:SetScript("OnMouseDown",NoteWindow_Custom_OnMouseDown)
 	end
-
 
 	frame.SetShadowComment = NoteWindow_SetShadowComment
 	frame.UpdateVisual = NoteWindow_UpdateVisual
@@ -3483,25 +3463,25 @@ function module:CreateNoteWindow(windowName,isCustomWindow)
 	frame.UpdateMaxSymbolsLimit = NoteWindow_UpdateMaxSymbolsLimit
 
 	frame.GetRawText = NoteWindow_RawNull
-	
+
 	frame.sf = CreateFrame("ScrollFrame", nil, frame)
 	frame.sf:SetPoint("TOPLEFT",0,0)
 	frame.sf:SetAllPoints()
-	frame.sf.C = CreateFrame("Frame", nil, frame.sf) 
+	frame.sf.C = CreateFrame("Frame", nil, frame.sf)
 	frame.sf:SetScrollChild(frame.sf.C)
 	frame.sf.C:SetSize(200,20000)
 	frame.sf:Hide()
-	
-	ELib:FixPreloadFont(frame,function() 
+
+	ELib:FixPreloadFont(frame,function()
 		if VMRT then
 			frame.text:SetFont(GameFontWhite:GetFont(),11,"")
-			frame:UpdateFont() 
+			frame:UpdateFont()
 			return true
 		end
 	end)
-	
+
 	frame.UpdateFont = NoteWindow_UpdateFont
-	
+
 	MRT.F:RegisterCallback("CallbackRegistered", function(_,eventName)
 		if eventName == "Note_UpdateText" then
 			frame:UpdateText()
@@ -3514,16 +3494,15 @@ function module:CreateNoteWindow(windowName,isCustomWindow)
 			frame:UpdateText()
 		end
 	end)
-	
+
 	frame.UpdateText = NoteWindow_UpdateText
 	frame.ShowGlow = NoteWindow_ShowGlow
 	frame.HideGlow = NoteWindow_HideGlow
-	
-	
+
 	frame.background = frame:CreateTexture(nil, "BACKGROUND")
 	frame.background:SetColorTexture(0, 0, 0, 1)
 	frame.background:SetAllPoints()
-	
+
 	frame.text = frame:CreateFontString(nil,"ARTWORK")
 	frame.text.mf = frame
 	frame.text:SetFont(MRT.F.defFont, 12, "")
@@ -3532,16 +3511,16 @@ function module:CreateNoteWindow(windowName,isCustomWindow)
 	frame.text:SetJustifyH("LEFT")
 	frame.text:SetJustifyV("TOP")
 	frame.text:SetText(" ")
-	
+
 	frame.text.FixLag = NoteWindow_TextFixLag
-	
+
 	frame.sf:Show()
 	frame.text:FixLag()
-	
+
 	frame.text:SetNonSpaceWrap(true)
-	
+
 	frame.text.Add = NoteWindow_TextAdd
-	
+
 	frame.buttonResize = CreateFrame("Frame",nil,frame)
 	frame.buttonResize:SetSize(15,15)
 	frame.buttonResize:SetPoint("BOTTOMRIGHT", 0, 0)
@@ -3722,7 +3701,7 @@ function module.frame:SetTo(blackNoteID)
 	end
 
 	module.allframes:UpdateText()
-	module.frame:UpdateOptionsText() 
+	module.frame:UpdateOptionsText()
 end
 
 function module.frame:Save(blackNoteID)
@@ -3775,13 +3754,13 @@ function module.frame:Save(blackNoteID)
 		end
 		MRT.F.SendExMsg("multiline_add",MRT.F.CreateAddonMsg(indextosnd,encounterID,noteName))
 	end
-end 
+end
 
-function module.frame:Clear() 
-	module.options.NoteEditBox.EditBox:SetText("") 
-end 
+function module.frame:Clear()
+	module.options.NoteEditBox.EditBox:SetText("")
+end
 
-function module.frame:UpdateOptionsText(onlyPage) 
+function module.frame:UpdateOptionsText(onlyPage)
 	if module.options.NoteEditBox then
 		if module.options.IsMainNoteNow and not onlyPage then
 			module.options.NoteEditBox.EditBox:SetText(VMRT.Note.Text1)
@@ -3795,7 +3774,7 @@ function module.frame:UpdateOptionsText(onlyPage)
 
 		module.options.UpdatePageAfterGettingNote()
 	end
-end 
+end
 
 function module:addonMessage(sender, prefix, ...)
 	if prefix == "multiline" then
@@ -3888,15 +3867,15 @@ function module:addonMessage(sender, prefix, ...)
 					module.options.NotesListUpdateNames()
 				end
 			end
-		end 
+		end
 		if module.options.UpdatePageAfterGettingNote then
 			module.options.UpdatePageAfterGettingNote()
 		end
 	elseif prefix == "multiline_timer_sync" then
 		local name = ...
 		MRT.F.Note_Timer(name)
-	end 
-end 
+	end
+end
 
 NewVMRTTableData = {
 	OnlyPromoted = true,
@@ -3934,7 +3913,7 @@ function module.main:ADDON_LOADED()
 		VMRT.Note.CustomRoster = {}
 	end
 
-	if VMRT.Note.enabled then 
+	if VMRT.Note.enabled then
 		module:Enable()
 	else
 		module:Disable()
@@ -3943,7 +3922,7 @@ function module.main:ADDON_LOADED()
 		module.allframes:UpdateFont()
 	end)
 
-	if VMRT.Note.Text1 then 
+	if VMRT.Note.Text1 then
 		module.allframes:UpdateText()
 	end
 	module:SaveText(VMRT.Note.Text1, -1)
@@ -3969,7 +3948,6 @@ function module.main:PLAYER_LOGIN()
 		module.allframes:UpdateText()
 	end
 end
-
 
 function module:Enable()
 	VMRT.Note.enabled = true
@@ -4049,7 +4027,7 @@ function module.main:GROUP_ROSTER_UPDATE()
 		return
 	end
 	module.options:UpdateRoster()
-end 
+end
 function module.main:PLAYER_REGEN_DISABLED()
 	Note_CombatState = true
 	module:Visibility()
@@ -4095,7 +4073,6 @@ function module.main:PLAYER_TALENT_UPDATE(unit)
 	module.main:PLAYER_SPECIALIZATION_CHANGED("player")
 end
 
-
 local SubzoneTextToBossID = MRT.Data.SubzoneTextToBossID
 local locale = GetLocale()
 SubzoneTextToBossID = SubzoneTextToBossID[locale or "enUS"] or SubzoneTextToBossID.enUS
@@ -4107,7 +4084,7 @@ local function CheckSubZone()
 		return
 	end
 	local zoneText = GetSubZoneText()
-	
+
 	if zoneText then
 		local bossID = SubzoneTextToBossID[zoneText]
 		if bossID then
@@ -4115,7 +4092,7 @@ local function CheckSubZone()
 				return
 			end
 
-			if not VMRT.Note.BossAutoLoadPersonal and VMRT.Note.AutoLoad[0] == bossID then	
+			if not VMRT.Note.BossAutoLoadPersonal and VMRT.Note.AutoLoad[0] == bossID then
 				return
 			end
 			local noteID
@@ -4152,13 +4129,13 @@ local function CheckSubZone()
 					VMRT.Note.SelfText = VMRT.Note.Black[noteID]
 
 					module.allframes:UpdateText()
-					module.frame:UpdateOptionsText() 
+					module.frame:UpdateOptionsText()
 				elseif VMRT.Note.BossAutoLoadSendAsRL and MRT.F.IsPlayerRLorOfficer("player") == 2 then
 					module.frame:Save(noteID)
 				else
 					module.frame:SetTo(noteID)
 				end
-			end		
+			end
 		end
 	end
 end
@@ -4169,7 +4146,6 @@ function module.main:ZONE_CHANGED()
 	C_Timer.After(1,CheckSubZone)
 end
 module.main.ZONE_CHANGED_INDOORS = module.main.ZONE_CHANGED
-
 
 do
 	local ResetCLEUData
@@ -4209,7 +4185,7 @@ do
 		if type(BigWigsLoader)=='table' and BigWigsLoader.RegisterMessage then
 			BigWigsLoader.RegisterMessage({}, "BigWigs_SetStage", function(event, addon, stage)
 				if stage then
-					if module.db.encounter_time and GetTime() - module.db.encounter_time < 2 then return end	
+					if module.db.encounter_time and GetTime() - module.db.encounter_time < 2 then return end
 
 					module.main:SetPhase(stage)
 				end
@@ -4333,7 +4309,7 @@ do
 			wipe(module.db.encounter_counters.SAA)
 			wipe(module.db.encounter_counters.SAR)
 			wipe(module.db.encounter_counters_time)
-		  
+
 			module.db.encounter_counters.SCC.name = {}
 			module.db.encounter_counters.SCS.name = {}
 			module.db.encounter_counters.SAA.name = {}
@@ -4396,7 +4372,6 @@ do
 			end
 		end
 	end
-
 
 	function MRT.F.Note_Timer(name)
 		if not name then
@@ -4478,7 +4453,7 @@ do
 
 		module:ReloadProfile()
 
-		VMRT.Note.Profiles.List[name] = nil	
+		VMRT.Note.Profiles.List[name] = nil
 
 		return true
 	end
@@ -4516,10 +4491,9 @@ do
 	end
 end
 
-
 function module:slash(arg)
 	if arg == "note" or arg == "n" then
-		if VMRT.Note.enabled then 
+		if VMRT.Note.enabled then
 			module:Disable()
 		else
 			module:Enable()

@@ -5,9 +5,9 @@ local eventCounter = 0
 local windowStartTime = 0
 local triggerOccurrences = 0
 local lastEncounterID = 0
-local totalEventCount = 0          
-local startTriggerScheduled = false 
-local openScheduled = false         
+local totalEventCount = 0
+local startTriggerScheduled = false
+local openScheduled = false
 
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
@@ -48,7 +48,7 @@ frame:SetScript("OnEvent", function(self, event)
         if not startTriggerScheduled then
             startTriggerScheduled = true
             local startTime = addonTable.GetStartTime and addonTable.GetStartTime() or 0
-            local base = (startTime > 0) and startTime or now 
+            local base = (startTime > 0) and startTime or now
             local delay = math.max(0, 13 - (now - base))
             C_Timer.After(delay, OpenJuDuWeiSuo)
         end
@@ -70,7 +70,7 @@ frame:SetScript("OnEvent", function(self, event)
 
             if triggerOccurrences > 1 then
                 PlaySoundFile(addonTable.GetMediaPath() .. "DuoKaiChongFeng.ogg", DiGuaTimelineAudioHelper.audioChannel)
-                C_Timer.After(4.6, function() 
+                C_Timer.After(4.6, function()
                     PlaySoundFile(addonTable.GetMediaPath() .. "DuoKaiTouQian.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 end)
             end
@@ -81,7 +81,6 @@ frame:SetScript("OnEvent", function(self, event)
         return
     end
 
-
     if encID == 3456 then
         if (now - windowStartTime) > 0.5 then
             windowStartTime = now
@@ -90,11 +89,9 @@ frame:SetScript("OnEvent", function(self, event)
             eventCounter = eventCounter + 1
         end
 
-
         if eventCounter == 3 then
             triggerOccurrences = triggerOccurrences + 1
             local triggerID = triggerOccurrences
-
 
             C_Timer.After(26, function()
                 if addonTable.GetEncounterID and addonTable.GetEncounterID() == 3456 then
@@ -108,10 +105,6 @@ frame:SetScript("OnEvent", function(self, event)
         end
         return
     end
-
-
-
-
 
     if encID == 3201 then
         if (now - windowStartTime) > 1 then
@@ -145,12 +138,5 @@ frame:SetScript("OnEvent", function(self, event)
         end
         return
     end
-
-
-
-
-
-
-
 
 end)

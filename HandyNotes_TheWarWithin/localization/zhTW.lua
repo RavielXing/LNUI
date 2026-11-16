@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
 
-
 L['options_icons_delve_rewards'] = '探究獎勵'
 L['options_icons_delve_rewards_desc'] = '在提示顯示 {location:探究} 的獎勵.'
 
@@ -21,7 +20,6 @@ L['options_icons_flight_master_desc'] = nil
 
 L['options_icons_worldsoul_memories'] = nil
 L['options_icons_worldsoul_memories_desc'] = nil
-
 
 L['alunira_note'] = '收集 10x {item:224025} 並組合成 {item:224026} 來移除她的 {spell:451570}.'
 L['violet_hold_prisoner'] = '紫羅蘭堡囚犯'
@@ -65,7 +63,6 @@ L['aradan_note_step_3'] = nil
 L['aradan_note_step_4'] = nil
 L['aradan_note_step_5'] = nil
 L['aradan_note_end'] = nil
-
 
 L['forgotten_treasure_note'] = '開啟附近的 {object:地底藏寶} 來取得 {item:217960}.'
 L['kaja_cola_machine_note'] = '以下列順序購買飲料 {item:223741} > {item:223743} > {item:223744} > {item:223742}.'
@@ -135,7 +132,6 @@ L['for_the_collective_suffix'] = nil
 L['for_the_collective_location'] = nil
 L['options_icons_for_the_collective'] = '{achievement:40630}'
 L['options_icons_for_the_collective_desc'] = nil
-
 
 L['arathi_loremaster_note'] = '和在 {location:米雷達爾} 的 {npc:221630} 交談, 並正確的回答他幾個問題猴可以取得 {item:225659}.\n\n答案可以在 {location:聖落之地} 裡的書本內找到.'
 L['caesper_note'] = '從 {location:聖落之地} 的 {location:頓內爾的恩典} 內的 ({dot:Blue}) {npc:217645} 購買 {item:225238}.\n\n餵給 {npc:225948} 後跟著他找到寶藏.'
@@ -242,7 +238,6 @@ L['options_icons_fighter_desc'] = nil
 L['suspicious_document_label'] = nil
 L['suspicious_document_note'] = nil
 
-
 L['options_icons_itsy_bitsy_spider'] = '{achievement:40624}'
 L['options_icons_itsy_bitsy_spider_desc'] = '顯示成就 {achievement:40624} 所需的小織蛛位置.'
 
@@ -314,7 +309,6 @@ L['options_icons_back_to_the_wall_desc'] = '顯示成就 {achievement:40620} 所
 L['arathi_prisoner_suffix'] = '阿拉希俘虜已拯救'
 L['arathi_prisoner_note'] = '在 {wq:特殊任務: A Pound of Cure} 中釋放被網包住的 {npc:222119}.'
 
-
 L['sturdy_chest'] = '結實的箱子'
 L['sturdy_chest_suffix'] = '結實的箱子已發現'
 
@@ -336,7 +330,6 @@ L['tuk_chest_1_note'] = '在雕像後方.'
 L['tuk_chest_2_note'] = '{note:只能在 "逃跑者進化" 和 "折磨受害者" 故事劇情取得.}'
 L['tuk_chest_3_note'] = '{note:只能在 "逃跑者進化" 和 "織絲者救援" 故事劇情取得.}'
 L['sss_chest_2_location'] = nil
-
 
 L['the_drowned_lair_note'] = '在 {object:海妖島指揮圖} 捐獻 {currency:3090} 給 {location:沉溺巢穴} 來開啟這個洞窟並刷新稀有.'
 L['the_drain_note'] = '在 {object:海妖島指揮圖} 捐獻 {currency:3090} 給 {location:排水之地} 來開啟這個洞窟並刷新稀有.'
@@ -393,7 +386,6 @@ L['stone_carvers_scamseax_note'] = '收集一個 {object:璀璨黃水晶} ({dot:
 
 L['marmaduke_note'] = '1.從 {location:鹽與船歌小屋} 旅館二樓收集 {item:233027} 並帶給 {npc:234365}.\n\n{note:{npc:234365}會在懸崖和 {location:漂流物淺灘} 之間巡邏.}\n\n2.在給他玩具後, 回到 {location:漂流物淺灘} 並完成 {quest:86261} 後取得 {item:233056}.'
 
-
 L['options_icons_secrets_of_azeroth'] = '艾澤拉斯祕聞'
 L['options_icons_secrets_of_azeroth_desc'] = '顯示 {location:艾澤拉斯祕聞} 的位置.'
 
@@ -417,7 +409,6 @@ L['water_resistant_receipt_note'] = nil
 L['mysterious_bones_note'] = nil
 
 L['crates_found'] = nil
-
 
 L['options_icons_ratts_revenge'] = nil
 L['options_icons_ratts_revenge_desc'] = nil
@@ -531,7 +522,6 @@ L['orb_9_label'] = nil
 
 L['ak_decryption_console_note'] = nil
 
-
 L['requires_ally'] = nil
 L['complete_event'] = nil
 L['in_sewer'] = nil
@@ -606,7 +596,6 @@ L['upgrade_turbo_handcrank'] = nil
 L['blazefeather_peacock_note'] = nil
 L['radioactive_subject_note'] = nil
 L['george_the_big_pinch_note'] = nil
-
 
 L['options_icons_karesh_lore_hunter'] = '{achievement:60890}'
 L['options_icons_karesh_lore_hunter_desc'] = '顯示成就 {achievement:60890} 所需的知識位置.'

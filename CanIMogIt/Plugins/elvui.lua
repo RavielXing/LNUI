@@ -1,8 +1,6 @@
 
 if C_AddOns.IsAddOnLoaded("ElvUI") then
 
-
-
     function ElvUI_CIMIUpdateIcon(self)
         if not self or not self:GetParent() then return end
         if not CIMI_CheckOverlayIconEnabled() then
@@ -13,7 +11,6 @@ if C_AddOns.IsAddOnLoaded("ElvUI") then
         local slot, bag = self:GetParent():GetSlotAndBagID()
         CIMI_SetIcon(self, ElvUI_CIMIUpdateIcon, CanIMogIt:GetTooltipText(nil, bag, slot))
     end
-
 
     function CIMI_ElvUIAddFrame(event)
         if event ~= "PLAYER_LOGIN" and event ~= "BANKFRAME_OPENED" and not CanIMogIt.Events[event] then return end
@@ -34,7 +31,6 @@ if C_AddOns.IsAddOnLoaded("ElvUI") then
     end
 
     CanIMogIt.eventFrame:AddSmartEvent(CIMI_ElvUIAddFrame, {"PLAYER_LOGIN", "BANKFRAME_OPENED"})
-
 
     function CIMI_ElvUIUpdate()
         for i=0,NUM_CONTAINER_FRAMES do

@@ -1,6 +1,5 @@
 local AddonName, Data = ...
 
-
 local MAJOR, MINOR = "LibSpellIconSelector", 3
 local LibSpellIconSelector = LibStub:NewLibrary(MAJOR, MINOR)
 
@@ -58,7 +57,6 @@ local function parseSpellInfo(spellID)
 	end
 end
 
-
 local function fetchallSpells()
    local spells = {}
 
@@ -94,7 +92,6 @@ end
 
 local iconSelectorFrameMixin = {}
 
-
 function iconSelectorFrameMixin:OnShow()
 	allSpells = allSpells or fetchallSpells()
 	IconSelectorPopupFrameTemplateMixin.OnShow(self);
@@ -105,7 +102,6 @@ function iconSelectorFrameMixin:OnShow()
 
 	local function OnIconSelected(selectionIndex, iconID)
 		self.BorderBox.SelectedIconArea.SelectedIconButton:SetIconTexture(iconID);
-
 
 		if self.BorderBox.SelectedIconArea.SelectedIconButton.SelectedTexture then
 			self.BorderBox.SelectedIconArea.SelectedIconButton.SelectedTexture:SetShown(false);
@@ -130,6 +126,7 @@ function iconSelectorFrameMixin:RefreshIconDataProvider(inputText)
 
 	self.iconDataProvider = CreateIndexRangeDataProvider(#dataProviderTable)
 	self:Update()
+
 end
 
 function iconSelectorFrameMixin:GetNumIcons()
@@ -141,6 +138,7 @@ function iconSelectorFrameMixin:GetIconByIndex(index)
 end
 
 function iconSelectorFrameMixin:Update()
+
 	if selectedIconId then
 		local selectionIndex = findSelectionIndexByIconId(selectedIconId)
 		if selectionIndex then
@@ -153,8 +151,6 @@ function iconSelectorFrameMixin:Update()
 	local getNumSelections = GenerateClosure(self.GetNumIcons, self);
 	self.IconSelector:SetSelectionsDataProvider(getSelection, getNumSelections);
 	self.IconSelector:ScrollToSelectedIndex();
-
-
 
 	self:SetSelectedIconText();
 end
@@ -182,7 +178,6 @@ local function filterBySpellName(name)
 	end
 end
 
-
 local function filterBySpellId(spellID)
 	if type(spellID) ~= "number" then return end
 	if spellID <= 0 then return end
@@ -197,7 +192,7 @@ local function filterBySpellId(spellID)
 			oneFound = true
 		end
 	end
-	if not oneFound then 
+	if not oneFound then
 		local spellInfo = parseSpellInfo(spellID)
 		if spellInfo then
 			table.insert(filteredSpells, spellInfo)
@@ -211,6 +206,7 @@ function iconSelectorFrameMixin:InputChanged(inputFrame)
 	local text
 	local inputText =  inputFrame:GetText()
 	if inputText then
+
 		local number = tonumber(inputText)
 		if number then
 			filterBySpellId(number)
@@ -220,9 +216,6 @@ function iconSelectorFrameMixin:InputChanged(inputFrame)
 	end
 	self:RefreshIconDataProvider(inputText)
 end
-
-
-
 
 function LibSpellIconSelector:Show(iconId, onApply)
 	selectedIconId = iconId
@@ -238,6 +231,7 @@ function LibSpellIconSelector:Show(iconId, onApply)
 				frame.BorderBox.IconTypeDropDown.SetShown = function(self) return end
 			end
 		else
+
 			frame = Data.Templates.IconSelectorPopupFrameTemplate(UIParent)
 			if frame.OnEvent then
 				frame:SetScript("OnEvent", frame.OnEvent)
@@ -247,7 +241,6 @@ function LibSpellIconSelector:Show(iconId, onApply)
 		end
 
 		frame:Hide()
-
 
 		frame.BorderBox.EditBoxHeaderText:SetText("filter by spell id or name")
 		frame.BorderBox.DedupCheckbox = CreateFrame("CheckButton", nil, frame.BorderBox, "UICheckButtonTemplate")
@@ -284,7 +277,6 @@ function LibSpellIconSelector:Show(iconId, onApply)
 
 		hooksecurefunc(frame.IconSelector, "setupCallback", IconButtonInitializer)
 
-
 		local function inputChanged(editBox)
 			frame:InputChanged(editBox)
 		end
@@ -293,8 +285,6 @@ function LibSpellIconSelector:Show(iconId, onApply)
 		frame.BorderBox.IconSelectorEditBox:SetScript("OnTextChanged", inputChanged);
 		frame.BorderBox.IconSelectorEditBox:SetScript("OnEnterPressed", inputChanged);
 		frame.BorderBox.IconSelectorEditBox:SetScript("OnEscapePressed", function(self) inputChanged(self) self:ClearFocus() end );
-
-
 
 		frame:SetMovable(true)
 		frame:EnableMouse(true)

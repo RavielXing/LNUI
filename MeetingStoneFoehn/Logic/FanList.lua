@@ -123,7 +123,7 @@ function FanList.GetMembers(activity)
     local numMembers
     if activity.GetNumMembers then numMembers = activity:GetNumMembers() end
     -- 缓存按成员版本号认，结果每刷新一次换一次号。别只比人数：换掉一个人人数不变，职业过滤和tooltip会拿到旧成员。
-    -- 也别用revision：年龄每秒推着它走，会每次都重读整队。
+    -- 也别用revision：它不管成员，换人时可能不动。
     local rosterVersion = 0
     if activity.GetRosterVersion then rosterVersion = activity:GetRosterVersion() end
     local cached = memberCache[activity]

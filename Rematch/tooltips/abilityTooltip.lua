@@ -11,23 +11,22 @@ rematch.events:Register(rematch.abilityTooltip,"PLAYER_LOGIN",function(self)
     self.Hints.StrongVs:SetText(L["Vs"])
     self.Hints.WeakVs:SetText(L["Vs"])
 
-    rematch.tooltipManager:AddBehavior(self) 
+    rematch.tooltipManager:AddBehavior(self)
 end)
 
 function rematch.abilityTooltip:Update(petID,abilityID)
     local petInfo = rematch.petInfo:Fetch(petID)
     if petInfo.isSpecialType or not petInfo.abilityList or #petInfo.abilityList==0 or not abilityID then
-        return 
+        return
     end
     local _,name,icon,maxCooldown,unparsedDescription,numTurns,petType,noHints = C_PetBattles.GetAbilityInfoByID(abilityID)
     local suffix = PET_TYPE_SUFFIX[petType]
     if not suffix then
-        return 
+        return
     end
     local tooltip = FloatingPetBattleAbilityTooltip
     local maxHealth,power,speed = petInfo.maxHealth or 100, petInfo.power or 0, petInfo.speed or 0
     FloatingPetBattleAbility_Show(abilityID,maxHealth,power,speed)
-
 
     self.Top.Name:SetText(name)
     self.Top.AbilityIcon:SetTexture(icon)
@@ -94,7 +93,7 @@ function rematch.abilityTooltip:Update(petID,abilityID)
         self.Details.TypeBackground:Hide()
     end
 
-    if noHints then 
+    if noHints then
         self.Hints:Hide()
         self.Details:SetPoint("BOTTOM",0,4)
     else
@@ -104,12 +103,12 @@ function rematch.abilityTooltip:Update(petID,abilityID)
         self.Hints.WeakType:SetTexture(tooltip.WeakAgainstType1:GetTexture())
     end
 
-    tooltip:Hide() 
+    tooltip:Hide()
 
     height = self.Top:GetHeight() + -yoff + C.ABILITY_TOOLTIP_OUTER_PADDING + (noHints and 0 or self.Hints:GetHeight()) + 2
     self:SetHeight(height)
 
-    return true 
+    return true
 end
 
 function rematch.abilityTooltip:ShowTooltip(anchorTo,petID,abilityID,reference)

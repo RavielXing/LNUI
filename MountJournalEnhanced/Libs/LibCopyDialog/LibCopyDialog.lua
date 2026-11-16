@@ -111,7 +111,6 @@ function LCD:Open(copyText, customLabel)
     StaticPopup_Show("LIB_COPY_DIALOG", customLabel or defaultLabel, nil, copyText)
 end
 
-
 EventRegistry:RegisterCallback("SetItemRef", function(_, linkData, linkText)
     local _, linkType, copyText = string.split(":", linkData, 3)
     if linkType == LibName then

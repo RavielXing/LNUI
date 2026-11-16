@@ -41,13 +41,11 @@ local function SendTemplateWhisper()
     SendChatMessage("[" .. L["BFC"] ..  "] " .. msg, "WHISPER", nil, BFC_DB.list[detailFrame.id].name)
 end
 
-
-
 local function GetCraftersOnMyServer(t)
     if not t then return end
     local craftersOnMyServer = {}
     for _, crafter in pairs(t) do
-        if AF.IsConnectedRealm(crafter[1]) then 
+        if AF.IsConnectedRealm(crafter[1]) then
             tinsert(craftersOnMyServer, crafter)
         end
     end

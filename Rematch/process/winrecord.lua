@@ -4,11 +4,11 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.winrecord = {}
 
-local playerForfeit 
+local playerForfeit
 
 rematch.events:Register(rematch.winrecord,"PLAYER_LOGIN",function(self)
-    self:Update() 
-    hooksecurefunc(C_PetBattles,"ForfeitGame",function() playerForfeit=true end) 
+    self:Update()
+    hooksecurefunc(C_PetBattles,"ForfeitGame",function() playerForfeit=true end)
 end)
 
 function rematch.winrecord:Update()
@@ -47,16 +47,16 @@ function rematch.winrecord:PET_BATTLE_FINAL_ROUND(winner)
             local allyAlive = teamAlive(Enum.BattlePetOwner.Ally)
             local enemyAlive = teamAlive(Enum.BattlePetOwner.Enemy)
 
-            if allyAlive and enemyAlive then 
+            if allyAlive and enemyAlive then
                 if playerForfeit then
-                    winner = Enum.BattlePetOwner.Enemy 
+                    winner = Enum.BattlePetOwner.Enemy
                 else
-                    winner = Enum.BattlePetOwner.Ally 
+                    winner = Enum.BattlePetOwner.Ally
                 end
             elseif not allyAlive and not enemyAlive then
-                winner = nil 
+                winner = nil
             else
-                winner = Enum.BattlePetOwner.Enemy 
+                winner = Enum.BattlePetOwner.Enemy
             end
         end
 

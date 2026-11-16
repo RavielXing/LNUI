@@ -312,7 +312,7 @@ function Health:Update(frame, event)
 	local isDead = UnitIsDeadOrGhost(unit)
 	local isConnected = UnitIsConnected(unit)
 	local val = isDead and 0 or not isConnected and 0 or frame.healthBar.currentHealth
-	
+
 	pcall(frame.healthBar.SetValue, frame.healthBar, val, interpolation)
 
 	if( isOffline ) then

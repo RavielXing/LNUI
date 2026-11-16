@@ -39,10 +39,10 @@ local ITEM_UPGRADE_WIDTH_TEXT = {
 }
 
 local ASCENSION_FORGING_DATABASE = {
-    [13654] = { tier = "myth", iconItemID = 268552 },   
-    [13653] = { tier = "hero", iconItemID = 268552 },   
-    [12856] = { tier = "myth", iconItemID = 280562 },   
-    [12855] = { tier = "hero", iconItemID = 280562 },   
+    [13654] = { tier = "myth", iconItemID = 268552 },
+    [13653] = { tier = "hero", iconItemID = 268552 },
+    [12856] = { tier = "myth", iconItemID = 280562 },
+    [12855] = { tier = "hero", iconItemID = 280562 },
 }
 
 local STAT_ICONS_STYLE = {
@@ -421,7 +421,6 @@ function IIOEquipmentSummaryEntryMixin:Clear()
     self.ItemUpgrade:SetText()
 end
 
-
 function IIOEquipmentSummaryEntryMixin:ToggleStats(crit, haste, mastery, versatility)
     if crit then
         self.CritIcon:Show()
@@ -561,14 +560,14 @@ function IIOEquipmentSummaryFrameMixin:UpdateAppearance()
 
     self:SetBackdropColor(0, 0, 0, Module:GetConfig(CONFIG_BACKDROP_ALPHA) * 0.01)
 
-    local width = 12                                                                                        
-            + (Module:GetConfig(CONFIG_SLOT_NAME) and (Module:GetConfig(CONFIG_FONT_SIZE) * 3) or 0)        
-            + ((Module:GetConfig(CONFIG_SLOT_NAME) and Module:GetConfig(CONFIG_STAT_ICON)) and 2 or 0)      
-            + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 3) or 0)    
-            + ((Module:GetConfig(CONFIG_SLOT_NAME) or Module:GetConfig(CONFIG_STAT_ICON)) and 8 or 0)       
-            + itemLevelWidth + 8 + itemLinkWidth                                                            
-            + (Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK) and itemUpgradeWidth + 8 or 0)                   
-            + 12                                                                                            
+    local width = 12
+            + (Module:GetConfig(CONFIG_SLOT_NAME) and (Module:GetConfig(CONFIG_FONT_SIZE) * 3) or 0)
+            + ((Module:GetConfig(CONFIG_SLOT_NAME) and Module:GetConfig(CONFIG_STAT_ICON)) and 2 or 0)
+            + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 3) or 0)
+            + ((Module:GetConfig(CONFIG_SLOT_NAME) or Module:GetConfig(CONFIG_STAT_ICON)) and 8 or 0)
+            + itemLevelWidth + 8 + itemLinkWidth
+            + (Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK) and itemUpgradeWidth + 8 or 0)
+            + 12
 
     self:SetWidth(width)
 
@@ -612,7 +611,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
             local link = GetInventoryItemLink(self.unit, i)
 
             if link then
-                local itemName, _, itemQuality, _, itemMinLevel, itemType, itemSubType, 
+                local itemName, _, itemQuality, _, itemMinLevel, itemType, itemSubType,
                 itemStackCount, itemEquipLoc, itemTexture, sellPrice, classID, subclassID, bindType,
                 expacID, setID, isCraftingReagent = C_Item.GetItemInfo(link)
 
@@ -694,7 +693,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                     end
                     local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = Utils.GetItemUniquenessByID(link)
                     if Module:GetConfig(CONFIG_ITEM_SETS_UNIQUE) and isUnique and limitCategoryID then
-                        if limitCategoryCount > 1 then  
+                        if limitCategoryCount > 1 then
                             if itemUnique[limitCategoryID] then
                                 itemUnique[limitCategoryID][1] = itemUnique[limitCategoryID][1] + 1
                             else
@@ -795,7 +794,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 format("    %s: \n", ITEM_MOD_MASTERY_RATING_SHORT)..
                 format("    %s: \n", ITEM_MOD_VERSATILITY)
             )
-            local text2 = ( 
+            local text2 = (
                 "\n"..
                 format("|cffffffff%d|r\n", totalStats[primaryStat] or 0)..
                 format("|cffffffff%d|r\n", totalStats.ITEM_MOD_STAMINA_SHORT or 0)..
@@ -804,7 +803,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_MASTERY_RATING_SHORT or 0)..
                 format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_VERSATILITY or 0)
             )
-            local text3 = ( 
+            local text3 = (
                 "\n\n\n"..
                 format(" |c%s%s|r\n", (critBonus2 and "ffffff00") or "ff00ff00", (critBonus and format("%.1f%%", critBonus)) or "")..
                 format(" |c%s%s|r\n", (hasteBonus2 and "ffffff00") or "ff00ff00", (hasteBonus and format("%.1f%%", hasteBonus)) or "")..
@@ -947,8 +946,6 @@ function IIOEquipmentSummarySettingPreviewMixin:OnHide()
     preview = false
     UpdateSummaryPoints()
 end
-
-
 
 PaperDollFrame:HookScript("OnShow", function(self)
     IIOEquipmentSummaryPlayerFrame:Refresh()

@@ -14,6 +14,7 @@ local oR, oG, oB, oA
 local H, S, B, A
 
 local function UpdateColor_RGBA(r, g, b, a)
+
     current:SetColor(r, g, b, a)
 
     r, g, b = math.floor(r * 255), math.floor(g * 255), math.floor(b * 255)
@@ -105,7 +106,7 @@ local function CreateEB(label, width, height, isNumeric, group)
                 H, S, B = h_EB:GetNumber(), s_EB:GetNumber()/100, b_EB:GetNumber()/100
                 UpdateAll("hsb", H, S, B, A, true, true)
 
-            else 
+            else
                 if aEB:GetNumber() > 100 then
                     aEB:SetText(100)
                 end
@@ -115,8 +116,9 @@ local function CreateEB(label, width, height, isNumeric, group)
                 UpdateAll("hsb", H, S, B, A)
             end
 
-        else 
+        else
             local text = strtrim(hexEB:GetText())
+
             if strlen(text) ~= 6 or not strmatch(text, "^[0-9a-fA-F]+$") then
                 hexEB:SetText(hexEB.oldText)
             end
@@ -187,17 +189,18 @@ local function CreateColorPicker()
 
     local sectionSize = hueSaturation:GetWidth() / 6
     local color = {
-        { r=1, g=0, b=0 },    
-        { r=1, g=1, b=0 },    
-        { r=0, g=1, b=0 },    
-        { r=0, g=1, b=1 },    
-        { r=0, g=0, b=1 },    
-        { r=1, g=0, b=1 },    
-        { r=1, g=0, b=0 },    
+        { r=1, g=0, b=0 },
+        { r=1, g=1, b=0 },
+        { r=0, g=1, b=0 },
+        { r=0, g=1, b=1 },
+        { r=0, g=0, b=1 },
+        { r=1, g=0, b=1 },
+        { r=1, g=0, b=0 },
     }
     for i = 1, 6 do
         hueSaturation[i] = hueSaturation:CreateTexture(name.."HS_Gradient"..i, "ARTWORK", nil, 0)
         hueSaturation[i]:SetTexture(Cell.vars.whiteTexture)
+
         hueSaturation[i]:SetGradient("HORIZONTAL", CreateColor(color[i].r, color[i].g, color[i].b, 1), CreateColor(color[i+1].r, color[i+1].g, color[i+1].b, 1))
 
         hueSaturation[i]:SetWidth(sectionSize)
@@ -241,6 +244,7 @@ local function CreateColorPicker()
     brightness.tex:SetTexture(Cell.vars.whiteTexture)
 
     brightness.thumb1 = brightness:CreateTexture(nil, "ARTWORK")
+
     P.Size(brightness.thumb1, 17, 1)
     brightness:SetThumbTexture(brightness.thumb1)
 
@@ -315,13 +319,13 @@ local function CreateColorPicker()
             local newX = x + (newMouseX - mouseX) / scale
             local newY = y + (newMouseY - mouseY) / scale
 
-            if newX < 0 then 
+            if newX < 0 then
                 newX = 0
-            elseif newX > hueSaturation:GetWidth() then 
+            elseif newX > hueSaturation:GetWidth() then
                 newX = hueSaturation:GetWidth()
             end
 
-            if newY < 0 then 
+            if newY < 0 then
                 newY = 0
             elseif newY > hueSaturation:GetHeight() then
                 newY = hueSaturation:GetHeight()

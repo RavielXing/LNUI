@@ -4,7 +4,6 @@ ADDONSELF.luapb.unknown = {}
 
 local _M = ADDONSELF.luapb.unknown
 
-
 local concat = table.concat
 local setmetatable = setmetatable
 
@@ -40,7 +39,6 @@ function mt:addGroup(tag)
 	self:addField(tag, 3, field)
 	return field
 end
-
 
 _M.new = new
 

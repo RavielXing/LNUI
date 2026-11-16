@@ -112,7 +112,6 @@ function IIOItemInfoOverlayMixin:UpdateAppearance()
         )
     end
 
-
     if self.alwaysRefresh or self:IsVisible() then
         self:Refresh()
     end
@@ -122,7 +121,7 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
     local itemLevelText
     local itemTypeText
     local itemBondingText
-    local dataReady = false   
+    local dataReady = false
     local isCosmetic
 
     local type, metaData, id, name = Utils.GetLinkTypeAndID(itemLink)
@@ -410,7 +409,6 @@ function IIOItemInfoOverlaySettingPreviewMixin:OnLoad()
     end)
 end
 
-
 function Module:CreateItemInfoOverlay(frame)
     frame.ItemInfoOverlay = pool:Acquire()
     frame.ItemInfoOverlay:SetParent(frame)
@@ -456,7 +454,7 @@ end
 
 function Module:UpdateAllAppearance()
     renderVersion = renderVersion + 1
-    Utils.InvalidateItemCaches()    
+    Utils.InvalidateItemCaches()
     for overlay in pool:EnumerateActive() do
         overlay:UpdateAppearance()
     end
@@ -473,7 +471,6 @@ function Module:RefreshOnItemLoad(overlay, itemLink)
         end)
     end
 end
-
 
 local BaganatorButtons
 
@@ -592,7 +589,6 @@ do
         end
     end
 end
-
 
 hooksecurefunc("SetItemButtonQuality", function(button, quality, itemIDOrLink, suppressOverlays, isBound)
     if BaganatorButtons.Handle(button, itemIDOrLink) then
@@ -768,7 +764,6 @@ function Module:AfterLogin()
         end
     end
 end
-
 
 function Module:NEW_RECIPE_LEARNED()
     renderVersion = renderVersion + 1

@@ -2,51 +2,50 @@ local ADDON_NAME, ItemInfoOverlay = ...
 
 local Utils = ItemInfoOverlay:NewModule("utils")
 
-
 local BONUS_ID_DATABASE = {
-    [13653] = { trackStringID = TRACK_STRING_ID_HERO, season = 34 },    
-    [13654] = { trackStringID = TRACK_STRING_ID_MYTH, season = 34 },    
+    [13653] = { trackStringID = TRACK_STRING_ID_HERO, season = 34 },
+    [13654] = { trackStringID = TRACK_STRING_ID_MYTH, season = 34 },
 }
 
 local DOUBLE_UNIQUENESS_DATABASE = {
-    [215133] = {2, 512},    
-    [241140] = {2, 512},    
-    [251513] = {2, 512},    
+    [215133] = {2, 512},
+    [241140] = {2, 512},
+    [251513] = {2, 512},
 }
 
 local EQUIP_LOC_CAN_ENCHANT = {
-    INVTYPE_HEAD = {120, 999},      
-    INVTYPE_NECK = {0, 120},        
-    INVTYPE_SHOULDER = true,        
-    INVTYPE_CLOAK = {0, 170},       
-    INVTYPE_CHEST = true,           
-    INVTYPE_ROBE = true,            
-    INVTYPE_WRIST = {0, 170},       
-    INVTYPE_HAND = {0, 120},        
-    INVTYPE_WAIST = false,          
-    INVTYPE_LEGS = true,            
-    INVTYPE_FEET = true,            
-    INVTYPE_FINGER = true,          
-    INVTYPE_WEAPON = true,          
-    INVTYPE_RANGED = true,          
-    INVTYPE_2HWEAPON = true,        
-    INVTYPE_WEAPONMAINHAND = true,  
-    INVTYPE_WEAPONOFFHAND = true,   
-    INVTYPE_RANGEDRIGHT = true,     
-    INVTYPE_SHIELD = {0, 120},      
-    INVTYPE_HOLDABLE = {0, 120},    
+    INVTYPE_HEAD = {120, 999},
+    INVTYPE_NECK = {0, 120},
+    INVTYPE_SHOULDER = true,
+    INVTYPE_CLOAK = {0, 170},
+    INVTYPE_CHEST = true,
+    INVTYPE_ROBE = true,
+    INVTYPE_WRIST = {0, 170},
+    INVTYPE_HAND = {0, 120},
+    INVTYPE_WAIST = false,
+    INVTYPE_LEGS = true,
+    INVTYPE_FEET = true,
+    INVTYPE_FINGER = true,
+    INVTYPE_WEAPON = true,
+    INVTYPE_RANGED = true,
+    INVTYPE_2HWEAPON = true,
+    INVTYPE_WEAPONMAINHAND = true,
+    INVTYPE_WEAPONOFFHAND = true,
+    INVTYPE_RANGEDRIGHT = true,
+    INVTYPE_SHIELD = {0, 120},
+    INVTYPE_HOLDABLE = {0, 120},
 }
 
 local SOCKET_SETTING_ITEMS = {
-    [213777] = {213777, "professions"},  
-    [275707] = {275707, "greatVault"},  
-    [276187] = {276187, "pvp"},         
-    [263897] = {263897, "greatVault"},  
-    [257535] = {257535, "pvp"},         
+    [213777] = {213777, "professions"},
+    [275707] = {275707, "greatVault"},
+    [276187] = {276187, "pvp"},
+    [263897] = {263897, "greatVault"},
+    [257535] = {257535, "pvp"},
 }
 
 local EQUIP_LOC_MAX_SOCKETS = {
-    expansion = {   
+    expansion = {
         [LE_EXPANSION_DRAGONFLIGHT] = {
         },
         [LE_EXPANSION_WAR_WITHIN] = {
@@ -54,7 +53,7 @@ local EQUIP_LOC_MAX_SOCKETS = {
             INVTYPE_FINGER = { 2, SOCKET_SETTING_ITEMS[213777], false }
         },
     },
-    season = {      
+    season = {
         [37] = {
             minItemLevel = 266,
             INVTYPE_HEAD = { 1, SOCKET_SETTING_ITEMS[275707], SOCKET_SETTING_ITEMS[257535] },
@@ -108,7 +107,6 @@ function Utils.PlayerHasToyCached(itemID)
     playerToyCache[itemID] = has
     return has
 end
-
 
 local INVAILD_OVERLAY = {
     SetItemFromLocation = function() end,
@@ -227,17 +225,17 @@ function Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
 end
 
 local ITEM_STATS = {
-    "ITEM_MOD_STRENGTH_SHORT",          
-    "ITEM_MOD_AGILITY_SHORT",           
-    "ITEM_MOD_INTELLECT_SHORT",         
-    "ITEM_MOD_STAMINA_SHORT",           
-    "ITEM_MOD_CRIT_RATING_SHORT",       
-    "ITEM_MOD_HASTE_RATING_SHORT",      
-    "ITEM_MOD_MASTERY_RATING_SHORT",    
-    "ITEM_MOD_VERSATILITY",             
-    "ITEM_MOD_CR_SPEED_SHORT",          
-    "ITEM_MOD_CR_LIFESTEAL_SHORT",      
-    "ITEM_MOD_CR_AVOIDANCE_SHORT",      
+    "ITEM_MOD_STRENGTH_SHORT",
+    "ITEM_MOD_AGILITY_SHORT",
+    "ITEM_MOD_INTELLECT_SHORT",
+    "ITEM_MOD_STAMINA_SHORT",
+    "ITEM_MOD_CRIT_RATING_SHORT",
+    "ITEM_MOD_HASTE_RATING_SHORT",
+    "ITEM_MOD_MASTERY_RATING_SHORT",
+    "ITEM_MOD_VERSATILITY",
+    "ITEM_MOD_CR_SPEED_SHORT",
+    "ITEM_MOD_CR_LIFESTEAL_SHORT",
+    "ITEM_MOD_CR_AVOIDANCE_SHORT",
 }
 
 function Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
@@ -291,7 +289,6 @@ local TRACK_STRING_ID_CHAMPION = 973
 local TRACK_STRING_ID_VETERAN = 972
 local TRACK_STRING_ID_ADVENTURER = 971
 local TRACK_STRING_ID_EXPLORER = 970
-
 
 function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
     local cacheKey = itemLink.."|"..tostring(itemLevel)..(isPvP and "|P" or "")
@@ -387,8 +384,7 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
     return result
 end
 
-
-local COMBAT_RATING_DECREASING = {  
+local COMBAT_RATING_DECREASING = {
     { 200, 126, 0 },
     { 80, 66, 0.5 },
     { 60, 54, 0.6 },
@@ -397,7 +393,7 @@ local COMBAT_RATING_DECREASING = {
     { 30, 30, 0.9 },
 }
 
-local COMBAT_RATING_DECREASING2 = { 
+local COMBAT_RATING_DECREASING2 = {
     {100, 49, 0},
     {20, 17, 0.4},
     {15, 14, 0.6},
@@ -476,8 +472,6 @@ function Utils.GetItemUniquenessByID(itemInfo)
     end
 end
 
-
-
 function Utils.ItemCanEnchant(itemLevel, itemEquipLoc)
     if not itemLevel then
         return false
@@ -495,8 +489,6 @@ function Utils.ItemCanEnchant(itemLevel, itemEquipLoc)
         return false
     end
 end
-
-
 
 local function isPvpItem(itemLink, pvpItemLevel)
     if not pvpItemLevel then

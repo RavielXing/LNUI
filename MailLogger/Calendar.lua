@@ -14,21 +14,21 @@ end
 local function GetEndDayOfMonth(year, month)
     if month == 2 then
         if (year % 4 == 0 and year % 100 ~= 0) or year % 400 == 0 then
-            return 29 
+            return 29
         else
-            return 28 
+            return 28
         end
     elseif month == 4 or month == 6 or month == 9 or month == 11 then
-        return 30 
+        return 30
     else
-        return 31 
+        return 31
     end
 end
 
 function Addon:GetAvailableDate(IsFirst)
     AvailableDate = {}
     local filterName = Addon.Config.OnlyThisCharacter and Addon.Config.SelectName or nil
-    
+
     if #TradeLog > 0 then
         local lastValidYear, lastValidMonth, lastValidDay
         for i = 1, #TradeLog do
@@ -47,7 +47,7 @@ function Addon:GetAvailableDate(IsFirst)
                 end
             end
         end
-        
+
         if IsFirst then
             if lastValidYear then
                 Addon.SetYear, Addon.SetMonth, Addon.SetDay = lastValidYear, lastValidMonth, lastValidDay
@@ -84,7 +84,6 @@ function Addon:RefreshCalendar()
         end
     end
 end
-
 
 local function CreateDateButton(index)
     local b = CreateFrame("Button", "MLCalendarDay"..index.."Button", Calendar.background, "UIPanelButtonTemplate")
@@ -131,7 +130,7 @@ function Calendar:Initialize()
     end)
     f:Hide()
 	self.background = f
-    do 
+    do
         local t = f:CreateTexture(nil, "ARTWORK")
         t:SetTexture("Interface/DialogFrame/UI-DialogBox-Header")
         t:SetWidth(360)
@@ -139,14 +138,14 @@ function Calendar:Initialize()
         t:SetPoint("TOP", f, 0, 12)
         f.texture = t
     end
-    do 
+    do
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
         t:SetText(L["Calendar"])
         t:SetPoint("TOP", f.texture, 0, -14)
         self.title = t
     end
     Addon:GetAvailableDate(true)
-    do 
+    do
         local d = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["Year"])
@@ -157,7 +156,7 @@ function Calendar:Initialize()
             for k in pairs(AvailableDate) do
                 table.insert(years, k)
             end
-            table.sort(years, function(a, b) return tonumber(a) > tonumber(b) end) 
+            table.sort(years, function(a, b) return tonumber(a) > tonumber(b) end)
 
             local info = UIDropDownMenu_CreateInfo()
             for i = 1, #years do
@@ -182,7 +181,7 @@ function Calendar:Initialize()
         d:SetPoint("TOPLEFT", 50, -30)
         self.YearDropMenu = d
     end
-    do 
+    do
         local d = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["Month"])
@@ -219,7 +218,7 @@ function Calendar:Initialize()
         d:SetPoint("TOPLEFT", 200, -30)
         self.MonthDropMenu = d
     end
-    do 
+    do
         local cls = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         cls:SetWidth(80)
         cls:SetHeight(30)
@@ -230,7 +229,7 @@ function Calendar:Initialize()
             Addon.Output.background:Hide()
         end)
     end
-    do 
+    do
         local all = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         all:SetWidth(80)
         all:SetHeight(30)
@@ -250,7 +249,7 @@ function Calendar:Initialize()
 			Addon:RefreshCalendar()
         end)
     end
-    do 
+    do
         do
             local Week = {
                 ["Text"] = {L["Sun"], L["Mon"], L["Tue"], L["Wed"], L["Thu"], L["Fri"], L["Sat"],},

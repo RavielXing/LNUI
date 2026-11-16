@@ -6,7 +6,6 @@ local tinsert = table.insert
 
 local UIFont_CustomFont = env.modules:New("packages\\ui-font\\custom-font")
 
-
 local LibSharedMedia = nil
 
 local function GetLibSharedMedia()
@@ -15,7 +14,6 @@ local function GetLibSharedMedia()
     end
     return LibSharedMedia ~= nil
 end
-
 
 local fonts = { names = {}, paths = {} }
 

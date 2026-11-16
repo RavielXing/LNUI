@@ -14,16 +14,22 @@ debuffsTab:Hide()
 local loadedExpansion, loadedInstance, loadedBoss, isGeneral
 local tierNames = {}
 local currentBossTable, selectedButtonIndex, selectedSpellId, selectedSpellName, selectedSpellIcon
+
 local instancesFrame, bossesFrame, debuffListFrame, detailsFrame
+
 local LoadExpansion, ShowInstances, ShowBosses, ShowDebuffs, ShowDetails, ShowInstanceImage, HideInstanceImage, ShowBossImage, HideBossImage, OpenEncounterJournal
+
 local instanceButtons, bossButtons, debuffButtons = {}, {}, {}
 
 local encounterJournalList = {
+
 }
+
 Cell_DevExpansionData = encounterJournalList
 Cell_DevExpansionNames = {}
 
 local instanceNameMapping = {
+
 }
 Cell.snippetVars.instanceNameMapping = instanceNameMapping
 
@@ -34,8 +40,8 @@ local bossIdToName = {
 }
 
 local instanceBossOverrides = {
-    [362] = {  
-        [13] = 831,  
+    [362] = {  -- 雷电王座
+        [13] = 831,  -- 莱登
     },
 }
 
@@ -71,7 +77,7 @@ local function LoadInstanceList(tier, instanceType, list)
         local eName = EJ_GetTierInfo(tier)
         local instanceTable = {["name"]=name, ["id"]=id, ["image"]=image, ["bosses"]={}}
         tinsert(list, instanceTable)
-        instanceNameMapping[name] = eName..":"..#list..":"..id 
+        instanceNameMapping[name] = eName..":"..#list..":"..id
         instanceIdToName[id] = name
 
         LoadBossList(id, instanceTable["bosses"])
@@ -88,9 +94,10 @@ local function LoadList()
     for tier = 1, num do
         local name = EJ_GetTierInfo(tier)
         encounterJournalList[name] = {}
+
         tinsert(Cell_DevExpansionNames, 1, name)
 
-        if tier ~= CURRENT_SEASON_INDEX then 
+        if tier ~= CURRENT_SEASON_INDEX then
             LoadInstanceList(tier, "raid", encounterJournalList[name])
         end
         LoadInstanceList(tier, "party", encounterJournalList[name])
@@ -98,15 +105,43 @@ local function LoadList()
         tierNames[tier] = name
     end
 
+    -- fix from MiliUI: 永恆（WoW Forever）沒有冒險指南（Blizzard_EncounterJournal 不載入、
+    -- EJ_GetNumTiers 是 0、EJ_GetCurrentTier 可能是 nil），EJ_SelectTier 只在有資料時叫
     if currentTier and num > 0 then
         EJ_SelectTier(currentTier)
     end
 end
 
+--[[
+local CURRENT_SEASON = {
+    1194, -- 塔扎维什
+    860, -- 重返卡拉赞
+    1178, -- 麦卡贡行动
+    558, -- 钢铁码头
+    536, -- 恐轨车站
+    -- 226
+}
+
+local function LoadDungeonsForCurrentSeason()
+    encounterJournalList["Current Season"] = {}
+    for i, journalInstanceID in pairs(CURRENT_SEASON) do
+        local name, _, _, image = EJ_GetInstanceInfo(journalInstanceID)
+
+        local instanceTable = {["name"]=name, ["id"]=journalInstanceID, ["image"]=image, ["bosses"]={}}
+        tinsert(encounterJournalList["Current Season"], instanceTable)
+
+        -- overwrite instanceNameMapping
+        instanceNameMapping[name] = "Current Season"..":"..i..":"..journalInstanceID
+
+        LoadBossList(journalInstanceID, instanceTable["bosses"])
+    end
+end
+]]
 
 LoadExpansion = function(eName)
     if loadedExpansion == eName then return end
     loadedExpansion = eName
+
     ShowInstances(eName)
 end
 
@@ -118,14 +153,15 @@ function F.LoadBuiltInDebuffs(debuffs)
 end
 
 local loadedDebuffs = {
+
 }
 Cell.snippetVars.loadedDebuffs = loadedDebuffs
-
 
 local indices = {"order", "trackByID", "condition", "glowType", "glowOptions", "glowCondition", "glowTarget", "useElapsedTime"}
 
 local function LoadDB(instanceId, bossId, bossTable)
     if not loadedDebuffs[instanceId][bossId] then loadedDebuffs[instanceId][bossId] = {["enabled"]={}, ["disabled"]={}} end
+
     for spellId, sTable in pairs(bossTable) do
         local t = {["id"] = spellId}
         for _, index in pairs(indices) do
@@ -141,21 +177,25 @@ end
 
 local function LoadBuiltIn(instanceId, bossId, bossTable)
     if not loadedDebuffs[instanceId][bossId] then loadedDebuffs[instanceId][bossId] = {["enabled"]={}, ["disabled"]={}} end
+
     for i, spellId in pairs(bossTable) do
         if not (CellDB["raidDebuffs"][instanceId] and CellDB["raidDebuffs"][instanceId][bossId] and CellDB["raidDebuffs"][instanceId][bossId][abs(tonumber(spellId))]) then
-            if type(spellId) == "string" then 
+
+            if type(spellId) == "string" then
                 if tonumber(spellId) < 0 then
                     tinsert(loadedDebuffs[instanceId][bossId]["disabled"], {["id"]=abs(tonumber(spellId)), ["order"]=0, ["trackByID"]=true, ["condition"]={"None"}, ["built-in"]=true})
                 else
                     F.TInsert(loadedDebuffs[instanceId][bossId]["enabled"], {["id"]=abs(tonumber(spellId)), ["order"]=#loadedDebuffs[instanceId][bossId]["enabled"]+1, ["trackByID"]=true, ["condition"]={"None"}, ["built-in"]=true})
                 end
-            elseif spellId < 0 then 
+            elseif spellId < 0 then
                 tinsert(loadedDebuffs[instanceId][bossId]["disabled"], {["id"]=abs(spellId), ["order"]=0, ["condition"]={"None"}, ["built-in"]=true})
             else
                 F.TInsert(loadedDebuffs[instanceId][bossId]["enabled"], {["id"]=spellId, ["order"]=#loadedDebuffs[instanceId][bossId]["enabled"]+1, ["condition"]={"None"}, ["built-in"]=true})
             end
         else
+
             local found
+
             for _, sTable in pairs(loadedDebuffs[instanceId][bossId]["enabled"]) do
                 if sTable["id"] == abs(tonumber(spellId)) then
                     found = true
@@ -163,6 +203,7 @@ local function LoadBuiltIn(instanceId, bossId, bossTable)
                     break
                 end
             end
+
             if not found then
                 for _, sTable in pairs(loadedDebuffs[instanceId][bossId]["disabled"]) do
                     if sTable["id"] == abs(tonumber(spellId)) then
@@ -177,7 +218,8 @@ end
 
 local function CheckOrders(instanceId, bossId, bossTable)
     local currentN, correctN = #bossTable["enabled"], F.Getn(bossTable["enabled"])
-    if currentN ~= correctN then 
+    if currentN ~= correctN then
+
         F.Debug("|cffff2222FIX MISSING DEBUFFS|r", instanceId, bossId)
         local temp = {}
         for _, sTable in pairs(bossTable["enabled"]) do
@@ -185,7 +227,9 @@ local function CheckOrders(instanceId, bossId, bossTable)
         end
         for k, sTable in ipairs(temp) do
             if sTable["order"] ~= k then
+
                 sTable["order"] = k
+
                 if CellDB["raidDebuffs"][instanceId] and CellDB["raidDebuffs"][instanceId][bossId] and CellDB["raidDebuffs"][instanceId][bossId][sTable["id"]] then
                     CellDB["raidDebuffs"][instanceId][bossId][sTable["id"]]["order"] = k
                 end
@@ -196,6 +240,7 @@ local function CheckOrders(instanceId, bossId, bossTable)
 end
 
 local function LoadDebuffs()
+
     for instanceId, iTable in pairs(CellDB["raidDebuffs"]) do
         if not loadedDebuffs[instanceId] then loadedDebuffs[instanceId] = {} end
 
@@ -218,10 +263,12 @@ local function LoadDebuffs()
         end
     end
 
+    -- texplore(loadedDebuffs[477]) -- 悬槌堡
 end
 
 local function UpdateRaidDebuffs()
     LoadList()
+
     LoadDebuffs()
 end
 Cell.RegisterCallback("UpdateRaidDebuffs", "RaidDebuffsTab_UpdateRaidDebuffs", UpdateRaidDebuffs)
@@ -235,10 +282,12 @@ local function OpenInstanceBoss(instanceName, bossName)
     expansionDropdown:SetSelected(eName)
     LoadExpansion(eName)
     if loadedInstance == iId and not bossName then
+
         ShowBosses(instanceButtons[iIndex].id, true)
     else
         instanceButtons[iIndex]:Click()
     end
+
     if iIndex > 9 then
         RaidDebuffsTab_Instances.scrollFrame:SetVerticalScroll((iIndex-9)*19)
     end
@@ -251,6 +300,7 @@ local function OpenInstanceBoss(instanceName, bossName)
         else
             for i, boss in pairs(encounterJournalList[eName][iIndex]["bosses"]) do
                 if bossName == boss["name"] then
+
                     bIndex = i
                     break
                 end
@@ -260,7 +310,7 @@ local function OpenInstanceBoss(instanceName, bossName)
         if bIndex then
             C_Timer.After(0.25, function()
                 if bIndex == 0 then
-                    if loadedBoss == iId then 
+                    if loadedBoss == iId then
                         ShowDebuffs(bossButtons[bIndex].id, 1)
                     else
                         bossButtons[bIndex]:Click()
@@ -273,6 +323,7 @@ local function OpenInstanceBoss(instanceName, bossName)
                         bossButtons[bIndex]:Click()
                     end
                 end
+
                 if bIndex > 10 then
                     RaidDebuffsTab_Bosses.scrollFrame:SetVerticalScroll((bIndex-10)*19)
                 end
@@ -282,6 +333,7 @@ local function OpenInstanceBoss(instanceName, bossName)
 end
 
 local function CreateWidgets()
+
     expansionDropdown = Cell.CreateDropdown(debuffsTab, 269)
     expansionDropdown:SetPoint("TOPLEFT", 5, -7)
 
@@ -316,6 +368,7 @@ local function CreateWidgets()
     end)
 
     local showCurrentBtn = Cell.CreateButton(debuffsTab, "", "accent-hover", {34, 20}, nil, nil, nil, nil, nil, L["Show Current Instance"])
+
     showCurrentBtn:SetPoint("TOPRIGHT", helpBtn, "TOPLEFT", P.Scale(-5), 0)
     showCurrentBtn:SetTexture("DungeonSkull", {18, 18}, {"CENTER", 0, 0}, true)
 
@@ -349,6 +402,7 @@ local function SetOnEnterLeave(frame)
     frame:SetScript("OnEnter", function()
         frame:SetBackdropBorderColor(unpack(Cell.GetAccentColorTable()))
         frame.scrollFrame.scrollbar:SetBackdropBorderColor(unpack(Cell.GetAccentColorTable()))
+
     end)
     frame:SetScript("OnLeave", function()
         frame:SetBackdropBorderColor(0, 0, 0, 1)
@@ -360,6 +414,7 @@ end
 local function CreateInstanceFrame()
     instancesFrame = Cell.CreateFrame("RaidDebuffsTab_Instances", debuffsTab, 127, 229)
     instancesFrame:SetPoint("TOPLEFT", expansionDropdown, "BOTTOMLEFT", 0, -5)
+
     instancesFrame:Show()
     Cell.CreateScrollFrame(instancesFrame)
     instancesFrame.scrollFrame:SetScrollStep(19)
@@ -407,7 +462,7 @@ ShowInstances = function(eName)
             instanceButtons[i]:Show()
         end
 
-        instanceButtons[i].id = iTable["id"].."-"..i 
+        instanceButtons[i].id = iTable["id"].."-"..i
 
         instanceButtons[i]:SetScript("OnDoubleClick", function()
             OpenEncounterJournal(iTable["id"])
@@ -431,16 +486,19 @@ ShowInstances = function(eName)
     end
 
     Cell.CreateButtonGroup(instanceButtons, function(id, b)
-        if IsShiftKeyDown() and b:IsMouseOver() then 
+        if IsShiftKeyDown() and b:IsMouseOver() then
+
             local editbox = GetCurrentKeyBoardFocus()
             if editbox then
                 local iId, iIndex = F.SplitToNumber("-", id)
                 editbox:SetText("[Cell:Debuffs: "..instanceIdToName[iId].." - "..Cell.vars.playerNameFull.."]")
             end
-        elseif IsAltKeyDown() and b:IsMouseOver() then 
+        elseif IsAltKeyDown() and b:IsMouseOver() then
             local iId, iIndex = F.SplitToNumber("-", id)
             local popup = Cell.CreateConfirmPopup(Cell.frames.raidDebuffsTab, 200, L["Reset debuffs?"].."\n"..instanceIdToName[iId], function(self)
+
                 F.UpdateRaidDebuffs(iId, nil, nil, instanceIdToName[iId])
+
                 C_Timer.After(0.25, function()
                     ShowBosses(id, true)
                 end)
@@ -464,6 +522,7 @@ end
 local function CreateBossesFrame()
     bossesFrame = Cell.CreateFrame("RaidDebuffsTab_Bosses", debuffsTab, 127, 229)
     bossesFrame:SetPoint("TOPLEFT", instancesFrame, "BOTTOMLEFT", 0, -5)
+
     bossesFrame:Show()
     Cell.CreateScrollFrame(bossesFrame)
     bossesFrame.scrollFrame:SetScrollStep(19)
@@ -538,19 +597,20 @@ ShowBosses = function(instanceId, forceRefresh)
     end
 
     Cell.CreateButtonGroup(bossButtons, function(id, b)
-        if IsShiftKeyDown() and b:IsMouseOver() then 
+        if IsShiftKeyDown() and b:IsMouseOver() then
+
             local editbox = GetCurrentKeyBoardFocus()
             if editbox then
-                if id == iId then 
+                if id == iId then
                     editbox:SetText("[Cell:Debuffs: "..bossIdToName[0].." ("..instanceIdToName[iId]..") - "..Cell.vars.playerNameFull.."]")
                 else
                     local bId = F.SplitToNumber("-", id)
                     editbox:SetText("[Cell:Debuffs: "..bossIdToName[bId].." ("..instanceIdToName[iId]..") - "..Cell.vars.playerNameFull.."]")
                 end
             end
-        elseif IsAltKeyDown() and b:IsMouseOver() then 
+        elseif IsAltKeyDown() and b:IsMouseOver() then
             local text
-            if id == iId then 
+            if id == iId then
                 text = bossIdToName[0]
             else
                 local bId = F.SplitToNumber("-", id)
@@ -559,16 +619,20 @@ ShowBosses = function(instanceId, forceRefresh)
 
             local popup = Cell.CreateConfirmPopup(Cell.frames.raidDebuffsTab, 200, L["Reset debuffs?"].."\n"..text, function(self)
                 local which
-                if id == iId then 
+                if id == iId then
                     which = bossIdToName[0].." ("..instanceIdToName[iId]..")"
+
                     F.UpdateRaidDebuffs(iId, "general", nil, which)
+
                     C_Timer.After(0.25, function()
                         ShowDebuffs(id, 1)
                     end)
                 else
                     local bId, index = F.SplitToNumber("-", id)
                     which = bossIdToName[bId].." ("..instanceIdToName[iId]..")"
+
                     F.UpdateRaidDebuffs(iId, bId, nil, which)
+
                     C_Timer.After(0.25, function()
                         ShowDebuffs(id, 1)
                     end)
@@ -578,7 +642,7 @@ ShowBosses = function(instanceId, forceRefresh)
         end
         ShowDebuffs(id)
     end, nil, nil, function(b)
-        if b.id ~= iId then 
+        if b.id ~= iId then
             local _, bIndex = F.SplitToNumber("-", b.id)
             ShowBossImage(encounterJournalList[loadedExpansion][iIndex]["bosses"][bIndex]["image"], b)
         end
@@ -589,6 +653,7 @@ ShowBosses = function(instanceId, forceRefresh)
     end)
 
     if forceRefresh then
+
         if loadedBoss == iId then
             ShowDebuffs(iId, 1)
         else
@@ -619,6 +684,7 @@ local function CreateDebuffsFrame()
                 F.Print(L["Invalid spell id."])
                 return
             end
+
             if currentBossTable then
                 for _, sTable in pairs(currentBossTable["enabled"]) do
                     if sTable["id"] == id then
@@ -650,14 +716,16 @@ local function CreateDebuffsFrame()
                     ["condition"] = {"None"},
                 }
             end
+
             if currentBossTable then
                 tinsert(currentBossTable["enabled"], {["id"]=id, ["order"]=#currentBossTable["enabled"]+1, ["condition"]={"None"}})
                 ShowDebuffs(isGeneral and loadedInstance or loadedBoss, #currentBossTable["enabled"])
-            else 
+            else
                 if not loadedDebuffs[loadedInstance] then loadedDebuffs[loadedInstance] = {} end
                 loadedDebuffs[loadedInstance][isGeneral and "general" or loadedBoss] = {["enabled"]={{["id"]=id, ["order"]=1, ["condition"]={"None"}}}, ["disabled"]={}}
                 ShowDebuffs(isGeneral and loadedInstance or loadedBoss, 1)
             end
+
             Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
             CellSpellTooltip:Hide()
         end, function()
@@ -694,14 +762,16 @@ local function CreateDebuffsFrame()
     delete:SetScript("OnClick", function()
         local text = selectedSpellName.." ["..selectedSpellId.."]".."\n".."|T"..selectedSpellIcon..":12:12:0:0:12:12:1:11:1:11|t"
         local popup = Cell.CreateConfirmPopup(debuffsTab, 200, L["Delete debuff?"].."\n"..text, function()
+
             local index = isGeneral and "general" or loadedBoss
             local order = CellDB["raidDebuffs"][loadedInstance][index][selectedSpellId]["order"]
             CellDB["raidDebuffs"][loadedInstance][index][selectedSpellId] = nil
             for sId, sTable in pairs(CellDB["raidDebuffs"][loadedInstance][index]) do
                 if sTable["order"] > order then
-                    sTable["order"] = sTable["order"] - 1 
+                    sTable["order"] = sTable["order"] - 1
                 end
             end
+
             local found
             for k, sTable in ipairs(currentBossTable["enabled"]) do
                 if sTable["id"] == selectedSpellId then
@@ -710,11 +780,12 @@ local function CreateDebuffsFrame()
                     break
                 end
             end
-            if found then 
+            if found then
                 for i = selectedButtonIndex, #currentBossTable["enabled"] do
-                    currentBossTable["enabled"][i]["order"] = currentBossTable["enabled"][i]["order"] - 1 
+                    currentBossTable["enabled"][i]["order"] = currentBossTable["enabled"][i]["order"] - 1
                 end
             end
+
             if not found then
                 for k, sTable in pairs(currentBossTable["disabled"]) do
                     if sTable["id"] == selectedSpellId then
@@ -723,11 +794,13 @@ local function CreateDebuffsFrame()
                     end
                 end
             end
-            if isGeneral then 
+
+            if isGeneral then
                 ShowDebuffs(loadedInstance, 1)
             else
                 ShowDebuffs(loadedBoss, 1)
             end
+
             Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
         end, nil, true)
         popup:SetPoint("TOPLEFT", 117, -170)
@@ -739,15 +812,18 @@ local function CreateDebuffsFrame()
     dragged:EnableMouse(false)
     dragged:SetMovable(true)
     dragged:SetToplevel(true)
+
     dragged:SetScript("OnUpdate", function()
         local scale, x, y = dragged:GetEffectiveScale(), GetCursorPosition()
         dragged:ClearAllPoints()
         dragged:SetPoint("LEFT", nil, "BOTTOMLEFT", 5+x/scale, y/scale)
     end)
+
     dragged.icon = dragged:CreateTexture(nil, "ARTWORK")
     dragged.icon:SetSize(16, 16)
     dragged.icon:SetPoint("LEFT", 2, 0)
     dragged.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
     dragged.text = dragged:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     dragged.text:SetPoint("LEFT", dragged.icon, "RIGHT", 2, 0)
     dragged.text:SetPoint("RIGHT", -2, 0)
@@ -756,6 +832,7 @@ local function CreateDebuffsFrame()
 end
 
 local function RegisterForDrag(b)
+
     b:SetMovable(true)
     b:RegisterForDrag("LeftButton")
     b:SetScript("OnDragStart", function(self)
@@ -769,31 +846,37 @@ local function RegisterForDrag(b)
         self:SetAlpha(1)
         dragged:Hide()
         local newB = F.GetMouseFocus()
+
         if newB:GetParent() == debuffListFrame.scrollFrame.content and newB ~= self and newB.enabled then
             local temp, from, to = self, self.index, newB.index
             local moved = currentBossTable["enabled"][from]
 
             if self.index > newB.index then
+
                 if debuffButtons[self.index+1] and debuffButtons[self.index+1]:IsShown() then
                     debuffButtons[self.index+1]:ClearAllPoints()
                     debuffButtons[self.index+1]:SetPoint(unpack(self.point1))
                     debuffButtons[self.index+1]:SetPoint("RIGHT")
                     debuffButtons[self.index+1].point1 = F.Copy(self.point1)
                 end
+
                 self:ClearAllPoints()
                 self:SetPoint(unpack(newB.point1))
                 self:SetPoint("RIGHT")
                 self.point1 = F.Copy(newB.point1)
+
                 newB:ClearAllPoints()
                 newB:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, 1)
                 newB:SetPoint("RIGHT")
                 newB.point1 = {"TOPLEFT", self, "BOTTOMLEFT", 0, 1}
+
                 if not CellDB["raidDebuffs"][loadedInstance] then CellDB["raidDebuffs"][loadedInstance] = {} end
                 if not CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss] then CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss] = {} end
                 for j = from, to, -1 do
                     if j == to then
                         debuffButtons[j] = temp
                         currentBossTable["enabled"][j] = moved
+
                         if not CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss][debuffButtons[j].spellId] then
                             CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss][debuffButtons[j].spellId] = {
                                 ["order"] = j,
@@ -806,6 +889,7 @@ local function RegisterForDrag(b)
                     else
                         debuffButtons[j] = debuffButtons[j-1]
                         currentBossTable["enabled"][j] = currentBossTable["enabled"][j-1]
+
                         if CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss][debuffButtons[j].spellId] then
                             CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss][debuffButtons[j].spellId]["order"] = j
                         end
@@ -813,33 +897,39 @@ local function RegisterForDrag(b)
                     debuffButtons[j].index = j
                     currentBossTable["enabled"][j]["order"] = j
                     debuffButtons[j].id = debuffButtons[j].spellId.."-"..j
+
                     if debuffButtons[j].spellId == selectedSpellId then
                         selectedButtonIndex = j
                     end
                 end
             else
+
                 if debuffButtons[self.index+1] and debuffButtons[self.index+1]:IsShown() then
                     debuffButtons[self.index+1]:ClearAllPoints()
                     debuffButtons[self.index+1]:SetPoint(unpack(self.point1))
                     debuffButtons[self.index+1]:SetPoint("RIGHT")
                     debuffButtons[self.index+1].point1 = F.Copy(self.point1)
                 end
+
                 self:ClearAllPoints()
                 self:SetPoint("TOPLEFT", newB, "BOTTOMLEFT", 0, 1)
                 self:SetPoint("RIGHT")
                 self.point1 = {"TOPLEFT", newB, "BOTTOMLEFT", 0, 1}
+
                 if debuffButtons[newB.index+1] and debuffButtons[newB.index+1]:IsShown() then
                     debuffButtons[newB.index+1]:ClearAllPoints()
                     debuffButtons[newB.index+1]:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, 1)
                     debuffButtons[newB.index+1]:SetPoint("RIGHT")
                     debuffButtons[newB.index+1].point1 = {"TOPLEFT", self, "BOTTOMLEFT", 0, 1}
                 end
+
                 if not CellDB["raidDebuffs"][loadedInstance] then CellDB["raidDebuffs"][loadedInstance] = {} end
                 if not CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss] then CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss] = {} end
                 for j = from, to do
                     if j == to then
                         debuffButtons[j] = temp
                         currentBossTable["enabled"][j] = moved
+
                         if not CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss][debuffButtons[j].spellId] then
                             CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss][debuffButtons[j].spellId] = {
                                 ["order"] = j,
@@ -852,6 +942,7 @@ local function RegisterForDrag(b)
                     else
                         debuffButtons[j] = debuffButtons[j+1]
                         currentBossTable["enabled"][j] = currentBossTable["enabled"][j+1]
+
                         if CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss][debuffButtons[j].spellId] then
                             CellDB["raidDebuffs"][loadedInstance][isGeneral and "general" or loadedBoss][debuffButtons[j].spellId]["order"] = j
                         end
@@ -859,11 +950,13 @@ local function RegisterForDrag(b)
                     debuffButtons[j].index = j
                     currentBossTable["enabled"][j]["order"] = j
                     debuffButtons[j].id = debuffButtons[j].spellId.."-"..j
+
                     if debuffButtons[j].spellId == selectedSpellId then
                         selectedButtonIndex = j
                     end
                 end
             end
+
             Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
         end
     end)
@@ -880,10 +973,12 @@ local function CreateDebuffButton(i, sTable)
     if not debuffButtons[i] then
         debuffButtons[i] = Cell.CreateButton(debuffListFrame.scrollFrame.content, " ", "transparent-accent", {20, 20})
         debuffButtons[i].index = i
+
         debuffButtons[i].icon = debuffButtons[i]:CreateTexture(nil, "ARTWORK")
         debuffButtons[i].icon:SetSize(16, 16)
         debuffButtons[i].icon:SetPoint("LEFT", 2, 0)
         debuffButtons[i].icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
         debuffButtons[i]:GetFontString():ClearAllPoints()
         debuffButtons[i]:GetFontString():SetPoint("LEFT", debuffButtons[i].icon, "RIGHT", 2, 0)
         debuffButtons[i]:GetFontString():SetPoint("RIGHT", -2, 0)
@@ -914,7 +1009,7 @@ local function CreateDebuffButton(i, sTable)
         debuffButtons[i].enabled = true
     end
 
-    debuffButtons[i].id = sTable["id"].."-"..i 
+    debuffButtons[i].id = sTable["id"].."-"..i
 
     debuffButtons[i]:ClearAllPoints()
     if last then
@@ -937,6 +1032,7 @@ ShowDebuffs = function(bossId, buttonIndex)
     loadedBoss = bId
 
     last = nil
+
     selectedSpellId = nil
     selectedButtonIndex = nil
     RaidDebuffsTab_DebuffDetails.scrollFrame:Hide()
@@ -948,7 +1044,7 @@ ShowDebuffs = function(bossId, buttonIndex)
 
     currentBossTable = nil
     if loadedDebuffs[loadedInstance] then
-        if isGeneral then 
+        if isGeneral then
             currentBossTable = loadedDebuffs[loadedInstance]["general"]
         else
             currentBossTable = loadedDebuffs[loadedInstance][bId]
@@ -957,6 +1053,7 @@ ShowDebuffs = function(bossId, buttonIndex)
 
     local n = 0
     if currentBossTable then
+
         n = 0
         for i, sTable in ipairs(currentBossTable["enabled"]) do
             n = n + 1
@@ -998,6 +1095,7 @@ local previewButton
 local function CreatePreviewButton()
     previewButton = CreateFrame("Button", "CellRaidDebuffsPreviewButton", debuffsTab, "CellPreviewButtonTemplate")
     B.UpdateBackdrop(previewButton)
+
     previewButton:SetPoint("TOPLEFT", debuffsTab, "TOPRIGHT", 5, -137)
     previewButton:UnregisterAllEvents()
     previewButton:SetScript("OnEnter", nil)
@@ -1144,6 +1242,7 @@ local function CreateDetailsFrame()
 
     enabledCB = Cell.CreateCheckButton(detailsContentFrame, L["Enabled"], function(checked)
         local newOrder = checked and #currentBossTable["enabled"]+1 or 0
+
         if not CellDB["raidDebuffs"][loadedInstance] then CellDB["raidDebuffs"][loadedInstance] = {} end
         local tIndex = isGeneral and "general" or loadedBoss
         if not CellDB["raidDebuffs"][loadedInstance][tIndex] then CellDB["raidDebuffs"][loadedInstance][tIndex] = {} end
@@ -1156,42 +1255,48 @@ local function CreateDetailsFrame()
         else
             CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["order"] = newOrder
         end
-        if not checked then 
+        if not checked then
             for i = selectedButtonIndex+1, #currentBossTable["enabled"] do
                 local id = currentBossTable["enabled"][i]["id"]
+
                 if CellDB["raidDebuffs"][loadedInstance][tIndex][id] then
+
                     CellDB["raidDebuffs"][loadedInstance][tIndex][id]["order"] = CellDB["raidDebuffs"][loadedInstance][tIndex][id]["order"] - 1
                 end
             end
         end
 
         local buttonIndex
-        if checked then 
-            local disabledIndex = selectedButtonIndex-#currentBossTable["enabled"] 
+        if checked then
+            local disabledIndex = selectedButtonIndex-#currentBossTable["enabled"]
             currentBossTable["enabled"][newOrder] = currentBossTable["disabled"][disabledIndex]
             currentBossTable["enabled"][newOrder]["order"] = newOrder
-            tremove(currentBossTable["disabled"], disabledIndex) 
+            tremove(currentBossTable["disabled"], disabledIndex)
+
             buttonIndex = newOrder
-        else 
+        else
             for i = selectedButtonIndex+1, #currentBossTable["enabled"] do
-                currentBossTable["enabled"][i]["order"] = currentBossTable["enabled"][i]["order"] - 1 
+                currentBossTable["enabled"][i]["order"] = currentBossTable["enabled"][i]["order"] - 1
             end
             currentBossTable["enabled"][selectedButtonIndex]["order"] = 0
             tinsert(currentBossTable["disabled"], currentBossTable["enabled"][selectedButtonIndex])
             tremove(currentBossTable["enabled"], selectedButtonIndex)
+
             buttonIndex = #currentBossTable["enabled"] + #currentBossTable["disabled"]
         end
 
-        if isGeneral then 
+        if isGeneral then
             ShowDebuffs(loadedInstance, buttonIndex)
         else
             ShowDebuffs(loadedBoss, buttonIndex)
         end
+
         Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
     end)
     enabledCB:SetPoint("TOPLEFT", spellIconBG, "BOTTOMLEFT", 0, -10)
 
     trackByIdCB = Cell.CreateCheckButton(detailsContentFrame, L["Track by ID"], function(checked)
+
         if not CellDB["raidDebuffs"][loadedInstance] then CellDB["raidDebuffs"][loadedInstance] = {} end
         local tIndex = isGeneral and "general" or loadedBoss
         if not CellDB["raidDebuffs"][loadedInstance][tIndex] then CellDB["raidDebuffs"][loadedInstance][tIndex] = {} end
@@ -1213,6 +1318,7 @@ local function CreateDetailsFrame()
     trackByIdCB:SetPoint("TOPLEFT", enabledCB, "BOTTOMLEFT", 0, -10)
 
     useElapsedTimeCB = Cell.CreateCheckButton(detailsContentFrame, L["Use Elapsed Time"], function(checked)
+
         if not CellDB["raidDebuffs"][loadedInstance] then CellDB["raidDebuffs"][loadedInstance] = {} end
         local tIndex = isGeneral and "general" or loadedBoss
         if not CellDB["raidDebuffs"][loadedInstance][tIndex] then CellDB["raidDebuffs"][loadedInstance][tIndex] = {} end
@@ -1238,6 +1344,7 @@ local function CreateDetailsFrame()
     conditionText:SetText(L["Condition"])
     conditionText:SetPoint("TOPLEFT", useElapsedTimeCB, "BOTTOMLEFT", 0, -10)
 
+    -- conditionDropDown TODO: 同时持有另一个debuff
     conditionDropDown = Cell.CreateDropdown(detailsContentFrame, 117)
     conditionDropDown:SetPoint("TOPLEFT", conditionText, "BOTTOMLEFT", 0, -1)
     conditionDropDown:SetItems({
@@ -1246,6 +1353,7 @@ local function CreateDetailsFrame()
             ["value"] = "None",
             ["onClick"] = function()
                 UpdateCondition({"None"})
+
                 Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
             end,
         },
@@ -1254,6 +1362,7 @@ local function CreateDetailsFrame()
             ["value"] = "Stack",
             ["onClick"] = function()
                 UpdateCondition({"Stack", ">=", 0})
+
                 Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
             end,
         }
@@ -1274,10 +1383,13 @@ local function CreateDetailsFrame()
             tinsert(items, {
                 ["text"] = opr,
                 ["onClick"] = function()
+
                     local tIndex = isGeneral and "general" or loadedBoss
                     CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["condition"][2] = opr
+
                     local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
                     t["condition"][2] = opr
+
                     Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
                 end,
             })
@@ -1292,10 +1404,13 @@ local function CreateDetailsFrame()
     conditionValue:SetScript("OnTextChanged", function(self, userChanged)
         if userChanged then
             local value = tonumber(self:GetText()) or 0
+
             local tIndex = isGeneral and "general" or loadedBoss
             CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["condition"][3] = value
+
             local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
             t["condition"][3] = value
+
             Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
         end
     end)
@@ -1311,10 +1426,13 @@ local function CreateDetailsFrame()
             ["value"] = "None",
             ["onClick"] = function()
                 local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
-                if t["glowType"] and t["glowType"] ~= "None" then 
+                if t["glowType"] and t["glowType"] ~= "None" then
+
                     local tIndex = isGeneral and "general" or loadedBoss
                     CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowType"] = "None"
+
                     t["glowType"] = "None"
+
                     Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
                     LoadGlowOptions()
                 end
@@ -1352,17 +1470,20 @@ local function CreateDetailsFrame()
     })
 
     glowTargetDropdown = Cell.CreateDropdown(detailsContentFrame, 117)
-    glowTargetDropdown:SetEnabled(false) 
+    glowTargetDropdown:SetEnabled(false)
     glowTargetDropdown:SetPoint("TOPLEFT", glowTypeDropdown, "BOTTOMLEFT", 0, -5)
     glowTargetDropdown:SetItems({
         {
             ["text"] = L["Unit Button"],
             ["value"] = "button",
             ["onClick"] = function()
+
                 local tIndex = isGeneral and "general" or loadedBoss
                 CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowTarget"] = "button"
+
                 local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
                 t["glowTarget"] = "button"
+
                 Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
             end,
         },
@@ -1370,10 +1491,13 @@ local function CreateDetailsFrame()
             ["text"] = L["Icon"],
             ["value"] = "icon",
             ["onClick"] = function()
+
                 local tIndex = isGeneral and "general" or loadedBoss
                 CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowTarget"] = "icon"
+
                 local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
                 t["glowTarget"] = "icon"
+
                 Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
             end,
         },
@@ -1395,10 +1519,13 @@ local function CreateDetailsFrame()
             ["value"] = "None",
             ["onClick"] = function()
                 LoadGlowCondition()
+
                 local tIndex = isGeneral and "general" or loadedBoss
                 CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowCondition"] = nil
+
                 local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
                 t["glowCondition"] = nil
+
                 Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
             end,
         },
@@ -1407,10 +1534,13 @@ local function CreateDetailsFrame()
             ["value"] = "Stack",
             ["onClick"] = function()
                 LoadGlowCondition({"Stack", ">=", 0})
+
                 local tIndex = isGeneral and "general" or loadedBoss
                 CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowCondition"] = {"Stack", ">=", 0}
+
                 local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
                 t["glowCondition"] = {"Stack", ">=", 0}
+
                 Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
             end,
         },
@@ -1426,10 +1556,13 @@ local function CreateDetailsFrame()
             tinsert(items, {
                 ["text"] = opr,
                 ["onClick"] = function()
+
                     local tIndex = isGeneral and "general" or loadedBoss
                     CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowCondition"][2] = opr
+
                     local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
                     t["glowCondition"][2] = opr
+
                     Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
                 end,
             })
@@ -1444,36 +1577,48 @@ local function CreateDetailsFrame()
     glowConditionValue:SetScript("OnTextChanged", function(self, userChanged)
         if userChanged then
             local value = tonumber(self:GetText()) or 0
+
             local tIndex = isGeneral and "general" or loadedBoss
             CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowCondition"][3] = value
+
             local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
             t["glowCondition"][3] = value
+
             Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
         end
     end)
 
     glowColor = Cell.CreateColorPicker(glowOptionsFrame, L["Glow Color"], false, function(r, g, b)
         local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
+
         local tIndex = isGeneral and "general" or loadedBoss
         CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowOptions"][1][1] = r
         CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowOptions"][1][2] = g
         CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowOptions"][1][3] = b
         CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowOptions"][1][4] = 1
+
         t["glowOptions"][1][1] = r
         t["glowOptions"][1][2] = g
         t["glowOptions"][1][3] = b
         t["glowOptions"][1][4] = 1
+
         Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
+
         ShowGlowPreview(t["glowType"], t["glowOptions"])
     end)
+
     glowColor:SetPoint("TOPLEFT", glowConditionOperator, "BOTTOMLEFT", 0, -10)
 
     local function SliderValueChanged(index, value, refresh)
         local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
+
         local tIndex = isGeneral and "general" or loadedBoss
         CellDB["raidDebuffs"][loadedInstance][tIndex][selectedSpellId]["glowOptions"][index] = value
+
         t["glowOptions"][index] = value
+
         Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
+
         ShowGlowPreview(t["glowType"], t["glowOptions"], refresh)
     end
 
@@ -1559,6 +1704,7 @@ end
 UpdateGlowType = function(newType)
     local t = selectedButtonIndex <= #currentBossTable["enabled"] and currentBossTable["enabled"][selectedButtonIndex] or currentBossTable["disabled"][selectedButtonIndex-#currentBossTable["enabled"]]
     if t["glowType"] ~= newType then
+
         if not CellDB["raidDebuffs"][loadedInstance] then CellDB["raidDebuffs"][loadedInstance] = {} end
         local tIndex = isGeneral and "general" or loadedBoss
         if not CellDB["raidDebuffs"][loadedInstance][tIndex] then CellDB["raidDebuffs"][loadedInstance][tIndex] = {} end
@@ -1619,6 +1765,7 @@ UpdateGlowType = function(newType)
                 end
             end
         end
+
         t["glowType"] = newType
         if newType == "Normal" then
             if t["glowOptions"] then
@@ -1658,6 +1805,7 @@ UpdateGlowType = function(newType)
             end
         end
         LoadGlowOptions(newType, t["glowOptions"])
+
         Cell.Fire("RaidDebuffsChanged", instanceIdToName[loadedInstance])
     end
     glowTargetDropdown:Show()
@@ -1686,17 +1834,20 @@ ShowGlowPreview = function(glowType, glowOptions, refresh)
             LCG.ButtonGlow_Stop(previewButton)
             LCG.AutoCastGlow_Stop(previewButton)
             LCG.ProcGlow_Stop(previewButton)
+
             LCG.PixelGlow_Start(previewButton, glowOptions[1], glowOptions[2], glowOptions[3], glowOptions[4], glowOptions[5])
         elseif glowType == "Shine" then
             LCG.ButtonGlow_Stop(previewButton)
             LCG.PixelGlow_Stop(previewButton)
             LCG.ProcGlow_Stop(previewButton)
             if refresh then LCG.AutoCastGlow_Stop(previewButton) end
+
             LCG.AutoCastGlow_Start(previewButton, glowOptions[1], glowOptions[2], glowOptions[3], glowOptions[4])
         elseif glowType == "Proc" then
             LCG.ButtonGlow_Stop(previewButton)
             LCG.PixelGlow_Stop(previewButton)
             LCG.AutoCastGlow_Stop(previewButton)
+
             LCG.ProcGlow_Start(previewButton, {color=glowOptions[1], duration=glowOptions[2], startAnim=false})
         end
     else
@@ -1710,16 +1861,19 @@ ShowGlowPreview = function(glowType, glowOptions, refresh)
                 LCG.ButtonGlow_Stop(previewButton)
                 LCG.AutoCastGlow_Stop(previewButton)
                 LCG.ProcGlow_Stop(previewButton)
+
                 LCG.PixelGlow_Start(previewButton, glowOptions[1], glowOptions[2], glowOptions[3], glowOptions[4], glowOptions[5])
             elseif glowType == "Shine" then
                 LCG.ButtonGlow_Stop(previewButton)
                 LCG.PixelGlow_Stop(previewButton)
                 LCG.ProcGlow_Stop(previewButton)
+
                 LCG.AutoCastGlow_Start(previewButton, glowOptions[1], glowOptions[2], glowOptions[3], glowOptions[4])
             elseif glowType == "Proc" then
                 LCG.ButtonGlow_Stop(previewButton)
                 LCG.PixelGlow_Stop(previewButton)
                 LCG.AutoCastGlow_Stop(previewButton)
+
                 LCG.ProcGlow_Start(previewButton, {color=glowOptions[1], duration=glowOptions[2], startAnim=false})
             end
         end)
@@ -1818,8 +1972,6 @@ LoadGlowCondition = function(glowCondition)
     detailsFrame.scrollFrame:ResetScroll()
 end
 
-
-
 local timer
 ShowDetails = function(spell)
     local spellId, buttonIndex = F.SplitToNumber("-", spell)
@@ -1870,7 +2022,7 @@ ShowDetails = function(spell)
 
     if isEnabled then
         delete:SetEnabled(not currentBossTable["enabled"][buttonIndex]["built-in"])
-    else 
+    else
         delete:SetEnabled(not currentBossTable["disabled"][buttonIndex-#currentBossTable["enabled"]]["built-in"])
     end
 end
@@ -1900,18 +2052,19 @@ OpenEncounterJournal = function(instanceId)
     EncounterJournal.lastDifficulty = difficulty
 end
 
-
 function F.GetDebuffList(instanceName)
     local list = {}
     local eName, iIndex, iId = F.SplitToNumber(":", instanceNameMapping[instanceName])
 
     if iId and loadedDebuffs[iId] then
         local n = 0
+
         if loadedDebuffs[iId]["general"] then
             n = #loadedDebuffs[iId]["general"]["enabled"]
             for _, t in ipairs(loadedDebuffs[iId]["general"]["enabled"]) do
                 local spellName = F.GetSpellInfo(t["id"])
                 if spellName then
+
                     list[t["trackByID"] and t["id"] or spellName] = {
                         ["order"] = t["order"],
                         ["condition"] = t["condition"],
@@ -1923,11 +2076,12 @@ function F.GetDebuffList(instanceName)
                 end
             end
         end
+
         for bId, bTable in pairs(loadedDebuffs[iId]) do
             if bId ~= "general" then
                 for _, t in pairs(bTable["enabled"]) do
                     local spellName = F.GetSpellInfo(t["id"])
-                    if spellName then 
+                    if spellName then
                         list[t["trackByID"] and t["id"] or spellName] = {
                             ["order"] = t["order"]+n,
                             ["condition"] = t["condition"],
@@ -1960,6 +2114,7 @@ function F.GetInstanceAndBossId(instanceName, bossName)
     elseif bossName then
         for _, boss in pairs(encounterJournalList[expansionName][instanceIndex]["bosses"]) do
             if bossName == boss["name"] then
+
                 bossId = boss["id"]
                 break
             end
@@ -1983,10 +2138,12 @@ function F.CalcRaidDebuffs(instanceId, bossId, data)
     local customs = {}
     if data then
         if bossId then
+
             for spellId in pairs(data) do
                 customs[spellId] = true
             end
         else
+
             for bId, bTable in pairs(data) do
                 for spellId in pairs(bTable) do
                     customs[spellId] = true
@@ -1997,6 +2154,7 @@ function F.CalcRaidDebuffs(instanceId, bossId, data)
 
     if unsortedDebuffs[instanceId] then
         if not bossId then
+
             for bId, bTable in pairs(unsortedDebuffs[instanceId]) do
                 for _, spellId in pairs(bTable) do
                     if not customs[spellId] then
@@ -2005,6 +2163,7 @@ function F.CalcRaidDebuffs(instanceId, bossId, data)
                 end
             end
         elseif unsortedDebuffs[instanceId][bossId] then
+
             for _, spellId in pairs(unsortedDebuffs[instanceId][bossId]) do
                 if not customs[spellId] then
                     builtIn = builtIn + 1
@@ -2022,7 +2181,7 @@ function F.ShowInstanceDebuffs(instanceId, bossId)
         C_Timer.After(0.25, function()
             if bossId == "general" or bossId == nil then
                 OpenInstanceBoss(instanceIdToName[instanceId], "general")
-            else 
+            else
                 OpenInstanceBoss(instanceIdToName[instanceId], bossIdToName[bossId])
             end
         end)
@@ -2030,43 +2189,52 @@ function F.ShowInstanceDebuffs(instanceId, bossId)
 end
 
 function F.UpdateRaidDebuffs(instanceId, bossId, data, which)
+
     if not bossId then
+
         CellDB["raidDebuffs"][instanceId] = data
     else
+
         if data then
             if not CellDB["raidDebuffs"][instanceId] then
                 CellDB["raidDebuffs"][instanceId] = {}
             end
             CellDB["raidDebuffs"][instanceId][bossId] = data
-        else 
+        else
             if CellDB["raidDebuffs"][instanceId] then
                 CellDB["raidDebuffs"][instanceId][bossId] = nil
             end
         end
     end
 
-    if not bossId then 
+    if not bossId then
+
         loadedDebuffs[instanceId] = {}
+
         if data then
             for bid, bTable in pairs(data) do
                 LoadDB(instanceId, bid, bTable)
             end
         end
-        if unsortedDebuffs[instanceId] then 
+
+        if unsortedDebuffs[instanceId] then
             for bid, bTable in pairs(unsortedDebuffs[instanceId]) do
                 LoadBuiltIn(instanceId, bid, bTable)
             end
         end
     else
+
         if not loadedDebuffs[instanceId] then
             loadedDebuffs[instanceId] = {}
         else
             loadedDebuffs[instanceId][bossId] = nil
         end
+
         if data then
             LoadDB(instanceId, bossId, data)
         end
-        if unsortedDebuffs[instanceId] and unsortedDebuffs[instanceId][bossId] then 
+
+        if unsortedDebuffs[instanceId] and unsortedDebuffs[instanceId][bossId] then
             LoadBuiltIn(instanceId, bossId, unsortedDebuffs[instanceId][bossId])
         end
     end
@@ -2091,6 +2259,7 @@ local function ShowTab(tab)
         debuffsTab:Show()
         UpdatePreviewButton()
 
+        -- fix from MiliUI: 永恆（WoW Forever）的冒險指南是空的，tierNames 沒有東西就不選
         if not loadedExpansion and #tierNames > 0 then
             expansionDropdown:SetSelectedItem(1)
             LoadExpansion(tierNames[#tierNames])

@@ -1,13 +1,13 @@
-local AddOnFolderName = ... 
+local AddOnFolderName = ...
 local private = select(2, ...)
 
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
 
-local ITEM_UPGRADE_LEVEL_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT:gsub("%%d+", "(%%d+)")  
-local ITEM_UPGRADE_TRACK_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT_STRING:gsub("%%d", "(%%d+)"):gsub("%%s", "(.-)") 
+local ITEM_UPGRADE_LEVEL_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT:gsub("%%d+", "(%%d+)")
+local ITEM_UPGRADE_TRACK_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT_STRING:gsub("%%d", "(%%d+)"):gsub("%%s", "(.-)")
 local KEYSTONE_LINK_PATTERN = "keystone:(%d+):(.-):(.-):(.-):(.-):(.-):(.-)"
-local TIMEWORN_KEYSTONE_ITEM_PATTERN = "item:(187786):(.+)" 
-local MYTHIC_KEYSTONE_ITEM_PATTERN = "item:(180653):(.+)" 
+local TIMEWORN_KEYSTONE_ITEM_PATTERN = "item:(187786):(.+)"
+local MYTHIC_KEYSTONE_ITEM_PATTERN = "item:(180653):(.+)"
 
 function private.HandleKeystone(tooltip, itemLink)
     local function ParseItemLink(pattern)
@@ -25,7 +25,6 @@ function private.HandleKeystone(tooltip, itemLink)
                 itemSplit[#itemSplit + 1] = string.gsub(v, ":", "")
             end
         end
-
 
         return itemId, itemSplit[15], itemSplit[17], itemSplit[19] or 0, itemSplit[21] or 0, itemSplit[23] or 0
     end
@@ -125,7 +124,7 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
         return
     end
 
-    local processed = {};   
+    local processed = {};
 
     for i = 1, #tooltipData.lines do
         if not processed[i] then
@@ -135,8 +134,8 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
 
             local debugPattern = ITEM_UPGRADE_LEVEL_PATTERN
 
-            local currentUpgrade, 
-                maxUpgrade 
+            local currentUpgrade,
+                maxUpgrade
             = tooltipLine.leftText:match(ITEM_UPGRADE_LEVEL_PATTERN)
 
             if not currentUpgrade or not maxUpgrade then

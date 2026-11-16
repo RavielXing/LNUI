@@ -1,4 +1,3 @@
--- For Midnight Secret
 
 local _, addon = ...
 local API = addon.API;
@@ -6,11 +5,9 @@ local API = addon.API;
 local CooldownUtil = {};
 addon.CooldownUtil = CooldownUtil;
 
-
 local GetSpellCooldown = API.GetSpellCooldown;
 local GetSpellCharges = API.GetSpellCharges;
 local GetItemCooldown = C_Container.GetItemCooldown;
-
 
 if not (addon.IS_MODERN and C_Spell.GetSpellCooldownDuration) then
 	function CooldownUtil.SetSpellCooldown(cooldownFrame, spellID, hideCountdownNumbers)
@@ -52,25 +49,6 @@ else
 	local GetSpellCooldownDuration = C_Spell.GetSpellCooldownDuration;
 
 	function CooldownUtil.SetSpellCooldown(cooldownFrame, spellID, hideCountdownNumbers)
-		--[[ --Unsuable in combat
-		local duo = C_DurationUtil.CreateDuration();
-		local chargeInfo = GetSpellCharges(spellID);
-		local fromChargeCooldown;
-
-		if chargeInfo then
-			duo:SetTimeFromStart(chargeInfo.cooldownStartTime, chargeInfo.cooldownDuration, chargeInfo.chargeModRate);
-			if not duo:IsZero() then
-				fromChargeCooldown = true;
-			end
-		end
-
-		if not fromChargeCooldown then
-			local cooldownInfo = GetSpellCooldown(spellID);
-			if cooldownInfo then
-				duo:SetTimeFromStart(cooldownInfo.startTime, cooldownInfo.duration, cooldownInfo.modRate);
-			end
-		end
-		--]]
 
 		local duo = GetSpellCooldownDuration(spellID);
 		if duo then
@@ -84,12 +62,8 @@ else
 	end
 end
 
-
-
--- Shared
-
 function CooldownUtil.SetItemCooldown(cooldownFrame, itemID)
-	--ItemCooldown seems to be non-secret
+
 	local startTime, duration, enable = GetItemCooldown(itemID);
 	if enable == 1 and startTime and startTime > 0 and duration and duration > 0 then
 		cooldownFrame:SetCooldown(startTime, duration);

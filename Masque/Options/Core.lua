@@ -1,18 +1,14 @@
 
 local MASQUE, Core = ...
 
-
 local InCombatLockdown = InCombatLockdown
-
 
 local LIB_ACD = LibStub("AceConfigDialog-3.0")
 local LIB_ACR = LibStub("AceConfigRegistry-3.0")
 
-
 local CRLF = "\n "
 
 local OPT_LDR_FRAME
-
 
 local Setup = {}
 
@@ -77,7 +73,6 @@ function Setup.LoD(self)
 	Setup.LoD = nil
 end
 
-
 Core.LIB_ACD = LIB_ACD
 Core.LIB_ACR = LIB_ACR
 
@@ -136,7 +131,6 @@ function Core:ToggleOptions()
 		end
 	end
 end
-
 
 function Core.GetArg(Info, ...)
 	return Info.arg

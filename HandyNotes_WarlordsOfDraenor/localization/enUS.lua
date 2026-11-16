@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
-
 L['edge_of_reality'] = 'Edge of Reality'
 L['edge_of_reality_note'] = '{object:Edge of Reality} portal will take you to a scenario, where you can loot {item:121815}.'
 L['treasures_discovered'] = 'treasures discovered'
@@ -20,9 +19,7 @@ L['options_icons_squirrels_desc'] = 'Display the locations of critters for {achi
 L['options_icons_GarrFollower'] = 'Garrison Follower'
 L['options_icons_GarrFollower_desc'] = 'Display the locations of Followers.'
 
-
 L['fen_tao_follower_note'] = 'Talk to him to recruit him as a follower.'
-
 
 L['borrok_the_devourer_note'] = '{note:Do not kill!}\n\nInstead, kill nearby ogres and feed them to {npc:72156}. After 10 ogres he will cough up a lootable {object:Devourer\'s Gutstone}.'
 L['gibblette_the_cowardly_note'] = 'Interrupt {spell:175415} or he will run from battle and despawn'
@@ -94,7 +91,6 @@ L['options_icons_breaker_of_chains_desc'] = 'Display the locations of {npc:82680
 L['options_icons_delectable_ogre_delicacies'] = '{achievement:9534}'
 L['options_icons_delectable_ogre_delicacies_desc'] = 'Display the locations of delicacies for {achievement:9534} achievement.'
 
-
 L['poundfist_note'] = 'Has really long respawn between 50 and 90 hours.'
 L['trophy_of_glory_note'] = 'You must finish building up your {location:Gorgrond} {location:Garrison Outpost} to get quest items to drop.'
 L['roardan_sky_terror_note'] = 'Flies around {location:Tangleheart} and {location:Beastwatch} and makes 3 stops on the way.'
@@ -146,7 +142,6 @@ L['options_icons_fight_the_power'] = '{achievement:9655}'
 L['options_icons_fight_the_power_desc'] = 'Display rare locations for {achievement:9655} achievement.'
 L['options_icons_prove_your_strength'] = '{achievement:9402}'
 L['options_icons_prove_your_strength_desc'] = 'Display drop locations for {achievement:9402} achievement.'
-
 
 L['fangler_note'] = 'Use the fishing rod.'
 L['berserk_t_300_series_mark_ii_note'] = 'Use the switch.'
@@ -267,7 +262,6 @@ L['options_icons_the_stable_master_desc'] = 'Display target locations for {achie
 L['options_icons_making_the_cut'] = '{achievement:9617}'
 L['options_icons_making_the_cut_desc'] = 'Display {npc:88207} locations for {achievement:9617} achievement.'
 
-
 L['voidseer_kalurg_note'] = 'Kill all {npc:78135}.'
 
 L['alchemists_satchel_treasure'] = 'Alchemist\'s Satchel'
@@ -317,7 +311,6 @@ L['artificer_romuul_follower_note'] = 'Complete the crystal defense event to rec
 
 L['options_icons_you_have_been_rylakinated'] = '{achievement:9481}'
 L['options_icons_you_have_been_rylakinated_desc'] = 'Display {npc:85357} locations for {achievement:9481} achievement.'
-
 
 L['abandoned_mining_pick_treasure'] = 'Abandoned Mining Pick'
 L['admiral_taylors_coffer_note'] = 'Use the {item:116020} to unlock {object:Admiral Taylor\'s Coffer} in {location:Admiral Taylor\'s Garrison Town Hall}'
@@ -399,7 +392,6 @@ L['options_icons_would_you_like_a_pamplet'] = '{achievement:9432}'
 L['options_icons_would_you_like_a_pamplet_desc'] = 'Display item locations for {achievement:9432} achievement.'
 L['options_icons_king_of_the_monsters'] = '{achievement:9601}'
 L['options_icons_king_of_the_monsters_desc'] = 'Display rare locations for {achievement:9601} achievement.'
-
 
 L['wandering_vindicator_note'] = 'After defeating him, you need to loot his sword from the stone.'
 L['legion_vanguard_note'] = '{npc:88494} is summoned from portal. Kill {npc:83023} around portal and any other, that comes out to summon him.'
@@ -483,7 +475,6 @@ L['options_icons_cut_off_the_head'] = '{achievement:9633}'
 L['options_icons_cut_off_the_head_desc'] = 'Display rare locations for {achievement:9633} achievement.'
 L['options_icons_wingmen'] = '{achievement:9499}'
 L['options_icons_wingmen_desc'] = 'Display farm locations for {achievement:9499} achievement.'
-
 
 L['deathtalon_note'] = '{yell:Shadow Lord Iskar yells: Behind the veil, all you find is death!}'
 L['doomroller_note'] = '{yell:Siegemaster Mar\'tak yells: Hah-ha! Trample their corpses!}'

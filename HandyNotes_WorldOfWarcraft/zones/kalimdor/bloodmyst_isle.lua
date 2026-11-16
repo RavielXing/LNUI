@@ -8,19 +8,16 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 106, settings = true})
-
 
 map.nodes[14805460] = Rare({
     id = 22060,
     rewards = {
-        Transmog({item = 31264, type = L['cloth']}), 
-        Transmog({item = 31263, type = L['leather']}), 
-        Transmog({item = 31256, type = L['mail']}) 
+        Transmog({item = 31264, type = L['cloth']}),
+        Transmog({item = 31263, type = L['leather']}),
+        Transmog({item = 31256, type = L['mail']})
     }
-}) 
-
+})
 
 map.nodes[56606440] = Safari.InfectedFawn({
     pois = {
@@ -29,7 +26,7 @@ map.nodes[56606440] = Safari.InfectedFawn({
             56606440, 59609220, 60605780, 62204160, 63607640, 71008100, 71807660
         })
     }
-}) 
+})
 
 map.nodes[56606440] = Safari.InfectedSquirrel({
     pois = {
@@ -38,7 +35,7 @@ map.nodes[56606440] = Safari.InfectedSquirrel({
             46602800, 70608060
         })
     }
-}) 
+})
 
 map.nodes[49405560] = Safari.RavagerHatchling({
     pois = {
@@ -72,7 +69,7 @@ map.nodes[49405560] = Safari.RavagerHatchling({
             85605360, 85805320, 86005200, 86205780
         })
     }
-}) 
+})
 
 map.nodes[28806000] = Safari.Skunk({
     pois = {
@@ -81,4 +78,4 @@ map.nodes[28806000] = Safari.Skunk({
             50807000, 51803840, 56405120, 57008400, 59803960, 61408620, 71008140
         })
     }
-}) 
+})

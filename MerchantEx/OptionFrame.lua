@@ -222,12 +222,11 @@ local function OnHyperlinkCapture(item)
 		return
 	end
 
-
 	if list.category == "exception" and quality ~= 0 and quality ~= 1 and quality ~= 3 then
     	UIErrorsFrame:AddMessage(L["must be gray, white, or blue items"], 1, 0, 0)
     	return
 	end
-	
+
 	capturedItem.id, capturedItem.link, capturedItem.quality, capturedItem.maxStack, capturedItem.texture = id, link, quality, maxStack, texture
 
 	confirmFrame:Show()
@@ -485,7 +484,6 @@ frame:SetScript("OnEvent", function(self, event, arg)
 		SLASH_MERCHANTEX1 = "/merchantex"
 		SLASH_MERCHANTEX2 = "/merc"
 		SlashCmdList["MERCHANTEX"] = function() frame:Toggle() end
-
 
         do
             local btn = CreateFrame('Button', 'MerchantExToggleButton', MerchantFrame, 'UIPanelButtonTemplate')

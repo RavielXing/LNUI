@@ -1,13 +1,11 @@
 U1PLUG["QuickAuctionBuyer"] = function()
--- ==========================================
+
 -- QuickAuctionBuyer - 拍卖行购物助手
 -- 衷心感谢 NGA 论坛 冰摇柠檬、雪白的黑牛 两位基于 WeakAuras 制作的版本。
 -- 本版改用魔兽世界原生 UI 模板（ButtonFrameTemplate / PanelTabButtonTemplate / UIPanelScrollFrameTemplate / 原生纹理）重制，零外部美术。作者：pectionly @ NGA ，https://nga.178.com/nuke.php?func=ucp&uid=63034626
--- ==========================================
 
--- ==========================================
 -- 布局常量
--- ==========================================
+
 -- 每行显示 5 个图标，自动换行；宽 ≈ 5*ICON_SIZE + 4*ICON_HGAP
 local WINDOW_WIDTH       = 330
 local WINDOW_HEIGHT      = 540
@@ -21,11 +19,10 @@ local SECTION_HEADER_H   = 22            -- 子类别标题栏高度
 -- 垂直节奏：「标题 ↔ 图标行 ↔ 下一标题」使用同一间距（像素）
 local SECTION_V_SPACING    = 16
 
--- ------------------------------------------------------------------
 -- 留白：
 --   FRAME_INSET_MARGIN — 深黑 Inset 与外层金属框
 --   CONTENT_MARGIN     — 滚动内容区左/上/底与 Inset 内缘；右侧由滚动条贴齐，不再额外留缝
--- ------------------------------------------------------------------
+
 local FRAME_INSET_MARGIN = 12
 local CONTENT_MARGIN     = 22
 local SCROLLBAR_WIDTH    = 28            -- 原生滚动条占位宽度
@@ -33,9 +30,8 @@ local SCROLLBAR_WIDTH    = 28            -- 原生滚动条占位宽度
 -- 滚动子内容宽度：左留白 + 可视区 + 滚动条贴右
 local CONTENT_WIDTH = WINDOW_WIDTH - 2 * FRAME_INSET_MARGIN - CONTENT_MARGIN - SCROLLBAR_WIDTH
 
--- ==========================================
 -- 颜色常量（沿用 WoW 标准色）
--- ==========================================
+
 local COLOR_TEXT_NORMAL    = {1.0, 0.82, 0.0}       -- 金色（标题/选中）
 local COLOR_TEXT_LIGHT     = {1.0, 1.0, 1.0}        -- 白色（正常文字）
 local COLOR_TEXT_DIM       = {0.5, 0.5, 0.5}        -- 灰色（背包中没有）
@@ -50,11 +46,7 @@ local function FontDownOne(fs)
     end
 end
 
--- ==========================================
 -- 数据
--- ==========================================
-
-
 
 local DATA = {
     {
@@ -163,7 +155,7 @@ local DATA = {
         name = "高级宝石",
         bgColor = "CC6600",
         rows = {
-            { 
+            {
                 { id = {240903,240904}, tag = "爆击" },
                 { id = {240907,240908}, tag = "爆精" },
                 { id = {240905,240906}, tag = "爆急" },
@@ -173,7 +165,7 @@ local DATA = {
                 { id = {240899,240900}, tag = "精急" },
                 { id = {240901,240902}, tag = "精全" },
             },
-            { 
+            {
                 { id = {240887,240888}, tag = "急速" },
                 { id = {240889,240890}, tag = "急爆" },
                 { id = {240891,240892}, tag = "急精" },
@@ -189,7 +181,7 @@ local DATA = {
         name = "初级宝石",
         bgColor = "339933",
         rows = {
-            { 
+            {
                 { id = {240871,240872}, tag = "爆击" },
                 { id = {240875,240876}, tag = "爆精" },
                 { id = {240873,240874}, tag = "爆急" },
@@ -199,7 +191,7 @@ local DATA = {
                 { id = {240867,240868}, tag = "精急" },
                 { id = {240869,240870}, tag = "精全" },
             },
-            { 
+            {
                 { id = {240855,240856}, tag = "急速" },
                 { id = {240857,240858}, tag = "急爆" },
                 { id = {240859,240860}, tag = "急精" },
@@ -398,7 +390,7 @@ local DATA = {
                 { id = {240166, 240167}, tag = "奥纹" },
                 { id = {240164, 240165}, tag = "阳炎" },
                 { id = {251489, 251490}, tag = "珠宝" },
-                
+
             },
             {
                 { id = {245871, 245872}, tag = "鲜血" },
@@ -448,9 +440,8 @@ for _, tabInfo in ipairs(TABS) do
     tabData[tabInfo.name] = sections
 end
 
--- ==========================================
 -- 按钮池与延迟创建（优化内存占用）
--- ==========================================
+
 local buttonPool = {}
 local buttonPoolSize = 0
 local MAX_BUTTON_POOL = 50
@@ -479,9 +470,8 @@ local function ReleaseButton(btn)
     buttonPoolSize = buttonPoolSize + 1
 end
 
--- ==========================================
 -- 工具函数
--- ==========================================
+
 -- 物品名称缓存：12.x 中 C_Item.GetItemInfo 对未加载的物品返回 nil
 -- 且不会自动异步填充，需要显式触发加载；这里做"同步缓存 + 异步加载"双保险
 local itemNameCache = {}
@@ -620,9 +610,8 @@ local function SearchItem(itemName)
     return false
 end
 
--- ==========================================
 -- 主框架（使用 ButtonFrameTemplate：自带标题、关闭按钮、肖像、嵌入面板）
--- ==========================================
+
 local frame = CreateFrame("Frame", "QuickAuctionBuyerFrame", UIParent, "ButtonFrameTemplate")
 frame:SetSize(WINDOW_WIDTH, WINDOW_HEIGHT)
 frame:SetPoint("CENTER")
@@ -646,9 +635,8 @@ elseif _G[frame:GetName() .. "TitleText"] then
     _G[frame:GetName() .. "TitleText"]:SetText("购物助手")
 end
 
--- ==========================================
 -- 彻底移除左上角肖像 + 金色圆环
--- ==========================================
+
 local function ScrubElement(r)
     if not r then return end
     if r.SetAlpha then r:SetAlpha(0) end
@@ -711,9 +699,8 @@ if frame.Inset then
     frame.Inset.Bg:SetTexCoord(0, 1, 0, 1)
 end
 
--- ==========================================
 -- 按钮状态管理
--- ==========================================
+
 local allButtons = {}
 
 local function UpdateButtonState(btn)
@@ -747,14 +734,13 @@ local function RefreshAllButtons()
     end
 end
 
--- ==========================================
 -- 创建一个图标按钮（手工组装，使用原生纹理与字体对象）
 -- 结构：
 --   底层暗色衬底 → 图标 → 高亮纹理（OVERLAY ADD） → 按下纹理
 --   外圈 1px 暗色细边（让相邻图标视觉分离）
 --   右下角数量文字（NumberFontNormal）
 --   下方文字标签（GameFontHighlightSmall）
--- ==========================================
+
 local function CreateIconButton(parent, itemData)
     -- 尝试从按钮池复用，减少内存分配
     local btn = AcquireButton(parent)
@@ -931,9 +917,8 @@ local function CreateIconButton(parent, itemData)
     return btn
 end
 
--- ==========================================
 -- 子类别标题（金色文字 + 一根细金线分隔）
--- ==========================================
+
 local function CreateSectionHeader(parent, text)
     local f = CreateFrame("Frame", nil, parent)
     f:SetHeight(SECTION_HEADER_H)
@@ -954,9 +939,8 @@ local function CreateSectionHeader(parent, text)
     return f
 end
 
--- ==========================================
 -- 创建一个 tab 内容滚动区
--- ==========================================
+
 local function CreateScrollContent(parent)
     local sf = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
     -- 左/上/底：CONTENT_MARGIN；右：滚动条紧贴黑色内容区右缘（仅让出 SCROLLBAR_WIDTH，无额外右留白）
@@ -984,9 +968,8 @@ local function CreateScrollContent(parent)
     return sf, content
 end
 
--- ==========================================
 -- 把一个 tab 的所有子类别铺到 content 中（每行 5 个，自动换行）
--- ==========================================
+
 local function BuildCategoryContent(content, sections)
     local rowStartX = 0
     local y = 0
@@ -1023,9 +1006,8 @@ local function BuildCategoryContent(content, sections)
     content:SetHeight(math.max(10, math.abs(y) + CONTENT_MARGIN))
 end
 
--- ==========================================
 -- 构建每个 tab 的内容容器（直接挂在 frame.Inset 上）
--- ==========================================
+
 local tabContents = {}     -- tabIndex -> 容器 Frame
 local tabBuilt = {}        -- tabIndex -> 是否已构建
 local TAB_DEFS = TABS      -- 兼容旧代码
@@ -1053,9 +1035,8 @@ local function BuildTab(tabID)
     return container
 end
 
--- ==========================================
 -- 底部 Tab 按钮（原生 PanelTabButtonTemplate）
--- ==========================================
+
 local function ShowTab(tabID)
     PanelTemplates_SetTab(frame, tabID)
     for i = 1, #TAB_DEFS do
@@ -1075,7 +1056,7 @@ for i, info in ipairs(TAB_DEFS) do
     local tab = CreateFrame("Button", "QuickAuctionBuyerFrameTab" .. i, frame, "PanelTabButtonTemplate")
     tab:SetID(i)
     tab:SetText(info.name)
-    -- PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, maxWidth, absoluteTextSize)
+
     -- padding=24 给中文留够呼吸空间；minWidth=64 防止短词标签太挤
     PanelTemplates_TabResize(tab, 24, nil, 64)
     tab:SetScript("OnClick", function(self)
@@ -1096,9 +1077,8 @@ end
 frame.numTabs = #TAB_DEFS
 ShowTab(1)
 
--- ==========================================
 -- 最小化图标（关闭主框架后停在拍卖行右侧）
--- ==========================================
+
 local minimizeIcon = CreateFrame("Button", "QuickAuctionBuyerMinimizeIcon", UIParent)
 minimizeIcon:SetSize(40, 40)
 minimizeIcon:SetFrameStrata("HIGH")
@@ -1141,9 +1121,8 @@ minimizeIcon:HookScript("OnEnter", function(self)
 end)
 minimizeIcon:HookScript("OnLeave", GameTooltip_Hide)
 
--- ==========================================
 -- 拍卖行联动 / 事件
--- ==========================================
+
 local isMinimized = false
 
 local function PositionByAuctionHouse()
@@ -1250,21 +1229,10 @@ frame:SetScript("OnEvent", function(self, event)
     end
 end)
 
--- ==========================================
 -- 斜杠命令
--- ==========================================
--- SLASH_QUICKAUCTION1 = "/qa"
--- SlashCmdList["QUICKAUCTION"] = function(msg)
-    -- msg = (msg or ""):lower()
-    -- if msg == "show" then
-        -- ShowMain()
-    -- elseif msg == "hide" then
-        -- HideAll()
-    -- else
+
         -- print("|cffffff00[购物助手]|r 命令列表：")
         -- print("  /qa show  - 显示窗口")
         -- print("  /qa hide  - 隐藏窗口")
-    -- end
--- end
 
 end

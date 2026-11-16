@@ -1,6 +1,4 @@
 
-
-
 local _, addon = ...
 local L = addon.L
 
@@ -10,13 +8,13 @@ local CONFLICTS
 local itemName, itemLink
 
 local RUNE_ITEMS = {
-    TIDAL = 274797,     
-    SOUL_EATING = 259085, 
+    TIDAL = 274797,
+    SOUL_EATING = 259085,
 }
 
 local RUNE_SPELLS = {
-    [RUNE_ITEMS.TIDAL] = 1295329,     
-    [RUNE_ITEMS.SOUL_EATING] = 1264426, 
+    [RUNE_ITEMS.TIDAL] = 1295329,
+    [RUNE_ITEMS.SOUL_EATING] = 1264426,
 }
 
 local currentItemId = RUNE_ITEMS.TIDAL
@@ -37,7 +35,7 @@ local function GetPreferredRuneItem()
     if GetItemCount(RUNE_ITEMS.TIDAL) > 0 then
         preferred = RUNE_ITEMS.TIDAL
     elseif GetItemCount(RUNE_ITEMS.SOUL_EATING) > 0 then
-        preferred = RUNE_ITEMS.SOUL_EATING	
+        preferred = RUNE_ITEMS.SOUL_EATING
     end
 
     cachedPreferredRune = preferred
@@ -50,7 +48,7 @@ local function UpdateRuneSpellInfo(itemId)
         local spellInfo = C_Spell.GetSpellInfo(spellId)
         AURA_NAME = spellInfo and spellInfo.name
         local conflictsData = addon:BuildSpellList(nil, spellId, 347901)
-        CONFLICTS = conflictsData and conflictsData.conflicts 
+        CONFLICTS = conflictsData and conflictsData.conflicts
     end
 end
 
@@ -68,7 +66,7 @@ end
 SetupRuneItem()
 
 button:SetFlyProtect("type", "item")
-button.icon.text:Hide() 
+button.icon.text:Hide()
 
 function button:OnItemInfoReceived(itemId, name, link, quality, iLevel, reqLevel, class, subclass, maxStack, equipSlot, texture)
     self:SetAttribute("item", name)
@@ -155,7 +153,6 @@ function button:OnUpdateTimer(spell)
         end
     end
 end
-
 
 local scan = addon.ConsumableScan
 if scan then

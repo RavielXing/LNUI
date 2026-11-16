@@ -33,7 +33,6 @@ local function UpdateUnlockState(trigger)
     end
 end
 
-
 local function UpdateUnlockButton(frame)
     if not unlockButton then
         unlockButton = AF.CreateButton(BFCMainFrame, L["Unlock All Reagents (For Simulation)"], "accent_hover", 200, 18)

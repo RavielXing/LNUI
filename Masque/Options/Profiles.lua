@@ -1,12 +1,9 @@
 
 local MASQUE, Core = ...
 
-
 local pairs = pairs
 
-
 local Setup = Core.Setup
-
 
 function Setup.Profiles(self)
 	local L = self.Locale

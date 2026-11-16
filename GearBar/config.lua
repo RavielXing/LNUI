@@ -4,7 +4,6 @@ local merge = SELFAQ.merge
 local initSV = SELFAQ.initSV
 local L = SELFAQ.L
 
-
 SELFAQ.version = "1.0.1"
 
 SELFAQ.enableDebug = false
@@ -13,7 +12,6 @@ SELFAQ.player = UnitName("player")
 
 SELFAQ.slots = {}
 SELFAQ.slotFrames = {}
-
 
 SELFAQ.slotToName = {
 	[1] = L["Head"],

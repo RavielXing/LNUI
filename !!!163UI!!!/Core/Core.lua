@@ -690,7 +690,6 @@ do
     end)
 end
 
-
 core.frame.tex = core.frame:CreateTexture()
 function CoreIsTextureExists(picAddOn, name)
     local info = U1GetAddonInfo(name)
@@ -781,6 +780,7 @@ U1STAFFDY={
     ["小菜二碟-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00黄菜菜|r|cFFFFFF00★|r",
     ["小棉睡不醒-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00小绵呢（魔兽世界）|r|cFFFFFF00★|r", ["小绵呢-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00小绵呢（魔兽世界）|r|cFFFFFF00★|r",
     ["杀杀孩-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00YoLi|r|cFFFFFF00★|r",
+    ["明玥寄相思-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉 |r|cFFFFFF00★|r", ["琉璃玥色-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["紫色丶蔷薇-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["月影谜离-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["猫咪丶王后-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["月色薇薇凉-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["梨小洛-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["雨落花开-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r",
 }
 
 U1STAFFBZ={
@@ -904,7 +904,6 @@ if CoreUIGetUIPanelWindowInfo then
         if _G[k] then CoreUIGetUIPanelWindowInfo(_G[k], "area"); end
     end
 end
-
 
 if(StaticPopupDialogs) then
     StaticPopupDialogs["ADDON_ACTION_FORBIDDEN"].OnAccept = function() end

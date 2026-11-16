@@ -3,7 +3,7 @@ U1RegisterAddon("Masque", {
     title = "按钮美化",
     defaultEnable = 0,
     minimap = "LibDBIcon10_Masque",
-    load = "NORMAL", 
+    load = "NORMAL",
     pics = 1,
     tags = { TAG_INTERFACE },
     icon = [[Interface\AddOns\Masque\Textures\Icon]],
@@ -11,7 +11,7 @@ U1RegisterAddon("Masque", {
 
     {
         type = "text",
-        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",       
+        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",
     },
 
     {
@@ -94,5 +94,4 @@ CoreDependCall("Masque", function()
 
     end)
 end)
-
 

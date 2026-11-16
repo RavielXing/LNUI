@@ -14,7 +14,7 @@ privateTable.L = setmetatable({
 	["dontloottrue"]="Quests mit Belohnungen nicht beenden",
 	["resetbutton"]="zurücksetzen",
 
-	["questTypeLabel"] = "quests", 
+	["questTypeLabel"] = "quests",
 	["questTypeAll"] = "alle",
     ["questTypeList"] = "Tägliche",
     ["questTypeExceptDaily"] = "außer Tägliche",
@@ -36,23 +36,23 @@ privateTable.L = setmetatable({
 	["DarkmoonFaireTeleport"]="Teleportologe Fosselbab",
 	["DarkmoonAutoLabel"]="Dunkelmond-Jahrmarkt: Spiel starten!",
 	["Darkmoon Island"]="Dunkelmond-Insel",
-	["Darkmoon Faire Mystic Mage"]="Mystischer Magier des Dunkelmond-Jahrmarkts",	
+	["Darkmoon Faire Mystic Mage"]="Mystischer Magier des Dunkelmond-Jahrmarkts",
 
 	["ReviveBattlePetLabel"]="Kampfhaustier heilen",
 	["ReviveBattlePetQ"]="Ich würde gern meine Kampfhaustiere heilen und wiederbeleben.",
 	["ReviveBattlePetA"]="Es wird eine kleine Gebühr für die medizinische Hilfe erhoben.",
-	
+
 	["DismissKyrianStewardLabel"]="Entlässt Kyrian Steward.",
-	
+
 	["The Jade Forest"]="Der Jadewald",
 	["Scared Pandaren Cub"]="verängstigte Pandarenkinder",
 
 	["rewardtext"]="Zeige Questabgabetext",
 	["questlevel"]="Zeige Quest Level",
-	["watchlevel"]="Zeige Level von beobachtetem Quest",		
+	["watchlevel"]="Zeige Level von beobachtetem Quest",
 	["autoequip"]="Belohnung ausrüsten",
 	["togglekey"]="aktivieren/deaktivieren Taste",
-	
+
 	['Jewelry']="Schmuck",
 	["rewardlootoptions"]="Belohnungsregeln",
 	['greedifnothing']='Wertvollstes nehmen wenn nichts passendes gefunden',
@@ -62,15 +62,15 @@ privateTable.L = setmetatable({
 	["rewardlag"]=BUTTON_LAG_LOOT_TOOLTIP.. '. '..ERR_QUEST_MUST_CHOOSE,
 	["stopitemfound"]="Gefunden: %s. Ihr müsst eine Belohnung manuell auswählen und ausrüsten.",
 	["relictoggle"]="Deaktivieren Relikt Belohnung plündern",
-	["artifactpowertoggle"]="Deaktivieren Artefaktmacht plündern",	
+	["artifactpowertoggle"]="Deaktivieren Artefaktmacht plündern",
 	["ivechosen"]="Ich habe die erste Option für Sie ausgewählt.",
-	["ivechosenfive"]="Ich habe die fünfte Option für Sie ausgewählt.",	
+	["ivechosenfive"]="Ich habe die fünfte Option für Sie ausgewählt.",
 	["norewardsettings"]="No reward preferences found. Auto equipping disabled.",
 	["ignorenpc"]="Ignoriere diesen Charakter",
 	["cantstopignore"]="Ich kann nicht aufhören, diesen Charakter zu ignorieren",
 	},
 	{__index = function(table, index) return index end})
-	
+
 privateTable.L.quests = {
 ['Wiedergutmachung']={item="Runenstoff", amount=40, currency=false},
 ['Krieg zur See']={item="Magiestoff", amount=40, currency=false},
@@ -114,7 +114,6 @@ privateTable.L.quests = {
 ['Rimblats Stein']={donotaccept=true},
 ['Tarenars Talisman']={donotaccept=true},
 ["Vex'tuls Armbinden"]={donotaccept=true},
-
 
 ["Mehr Federn"]={item="Arakkoafeder", amount=30, currency=false},
 ["Ein reinigendes Licht"]={item="Teuflische Waffen", amount=1, currency=false},

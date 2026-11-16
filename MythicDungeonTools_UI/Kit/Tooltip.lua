@@ -2,15 +2,11 @@ local _, MDT = ...
 local UI = MDT.UI
 local Theme = UI.Theme
 
----Text tooltips go through MDT's own GameTooltip; rich content gets a kit card built by the caller.
----@class MDT.UI.TooltipApi
 local Tooltip = {}
 UI.Tooltip = Tooltip
 
----MDT's tooltip: a GameTooltip of its own on the UI root, so it has the root's scale like the rest of MDT
----instead of following the user's UI scale. It has the whole GameTooltip API; every MDT tooltip uses it.
 local frame = CreateFrame("GameTooltip", "MDTTooltip", UI.Root, "GameTooltipTemplate")
--- The tooltip template ignores its parent's scale; MDT's tooltip takes the root's.
+
 local function useRootScale(tooltip)
   tooltip:SetIgnoreParentScale(false)
   tooltip:SetScale(1)
@@ -20,7 +16,6 @@ frame:SetFrameStrata("TOOLTIP")
 frame:SetClampedToScreen(true)
 Tooltip.Frame = frame
 
----Lines get MDT's font, keeping the colors the tooltip gave them.
 local function applyFonts(tooltip)
   for i = 1, tooltip:NumLines() do
     for _, side in ipairs({ "Left", "Right" }) do
@@ -33,7 +28,7 @@ local function applyFonts(tooltip)
     end
   end
 end
--- Above MDT's other TOOLTIP-strata frames, such as the enemy hover card whose icons own these tooltips.
+
 local FRAME_LEVEL = 100
 local show = frame.Show
 function frame:Show()
@@ -61,8 +56,6 @@ local function ensureCard()
   return card
 end
 
----@param owner table
----@param content string|fun(tooltip: table): string?|{build: fun(content: MDT.UI.Control), width: number?}
 function Tooltip.Show(owner, content)
   if type(content) == "table" then
     local cardFrame = ensureCard()
@@ -86,7 +79,6 @@ function Tooltip.Show(owner, content)
   frame:Show()
 end
 
----@param owner table
 function Tooltip.Hide(owner)
   if cardOwner == owner and card then
     card:Hide()

@@ -23,7 +23,7 @@ local function CreateHistoryFrame()
 
     searchBox = AF.CreateEditBox(historyFrame, _G.SEARCH, nil, 20)
     AF.SetPoint(searchBox, "TOPLEFT")
-    searchBox:SetOnHide(nil) 
+    searchBox:SetOnHide(nil)
     searchBox:SetOnTextChanged(function(_, userChanged)
         if userChanged then
             LoadItems()
@@ -143,8 +143,8 @@ local function CalcAvgBid(t)
     local totalBid = 0
     local totalCount = 0
 
-    for _, history in pairs(t.history) do 
-        for _, day in pairs(history) do 
+    for _, history in pairs(t.history) do
+        for _, day in pairs(history) do
             local bid
             if day.finalBid then
                 bid = day.finalBid

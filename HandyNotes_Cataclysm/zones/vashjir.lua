@@ -11,10 +11,8 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local depths = Map({id = 204, settings = true})
 local expanse = Map({id = 205, settings = true})
-
 
 ns.groups.WHALE_SHARK = ns.Group('whale_shark', 237311, {
     defaults = ns.GROUP_HIDDEN,
@@ -22,7 +20,6 @@ ns.groups.WHALE_SHARK = ns.Group('whale_shark', 237311, {
     achievement = 4975,
     label = '{achievement:4975}'
 })
-
 
 local Poseidus = Rare({
     id = 50005,
@@ -46,7 +43,7 @@ local Poseidus = Rare({
         Transmog({item = 67149, slot = L['offhand']}),
         Transmog({item = 67150, slot = L['mail']})
     }
-}) 
+})
 
 depths.nodes[40407380] = Poseidus
 expanse.nodes[44604960] = Poseidus
@@ -54,7 +51,7 @@ expanse.nodes[39406880] = Poseidus
 expanse.nodes[65804320] = Poseidus
 expanse.nodes[57208080] = Poseidus
 
-expanse.nodes[57006960] = Rare({id = 50052, rewards = {Toy({item = 134022})}}) 
+expanse.nodes[57006960] = Rare({id = 50052, rewards = {Toy({item = 134022})}})
 
 depths.nodes[63123162] = Rare({
     id = 50009,
@@ -78,17 +75,17 @@ depths.nodes[63123162] = Rare({
         Transmog({item = 67150, slot = L['mail']})
     },
     pois = {Path({ns.poi.Circle({origin = 70502950, radius = 7.5})})}
-}) 
+})
 
 depths.nodes[46202980] = Rare({
     id = 50050,
     rewards = {Transmog({item = 67233, slot = L['plate']})},
     pois = {POI({41803280, 48203440, 51003220, 48402640, 48002760})}
-}) 
+})
 
 expanse.nodes[56804220] = Rare({
     id = 40728,
-    rewards = {ns.reward.Achievement({id = 4975})}, 
+    rewards = {ns.reward.Achievement({id = 4975})},
     group = {ns.groups.RARE, ns.groups.WHALE_SHARK},
     pois = {
         Path({
@@ -96,4 +93,4 @@ expanse.nodes[56804220] = Rare({
             48806000, 50606500, 53806980, 60007100
         })
     }
-}) 
+})

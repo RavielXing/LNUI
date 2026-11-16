@@ -5,20 +5,20 @@ if not DoesTemplateExist("CustomAuraContainerTemplate") then return end
 ns.Debug = false
 
 local SPELL_ALIAS = {
-	[1277420] = 263725,	
-	[1277421] = 263725,	
-	[1277422] = 263725,	
-	[126084]  = 44544,	
-	[361519]  = { 369299, 392268 ,359618}, 
-	[1256579] = false,  
-	[128654] = 114255,	
-	[458213] = 54149,	
+	[1277420] = 263725,
+	[1277421] = 263725,
+	[1277422] = 263725,
+	[126084]  = 44544,
+	[361519]  = { 369299, 392268 ,359618},
+	[1256579] = false,
+	[128654] = 114255,
+	[458213] = 54149,
 
 }
 
 local EXCLUSIVE_PAIRS = {
-	{ "114255-1-1", "198069-1-1" },  
-	{ "128654-2-1", "198069-2-1" },  
+	{ "114255-1-1", "198069-1-1" },
+	{ "128654-2-1", "198069-2-1" },
 }
 
 local RESTORE_BY_SPELL = {}
@@ -72,7 +72,7 @@ local function GetOrCreateContainer(spellID, position, scale, overlay)
 	if not container then
 		local filter = SPELL_ALIAS[spellID]
 		if filter == false then
-			return  
+			return
 		end
 		local includeSet
 		if type(filter) == "table" then
@@ -155,7 +155,7 @@ hooksecurefunc(SpellActivationOverlayFrame, "HideAllOverlays", function(self)
 	end
 end)
 
-local styleHandle  
+local styleHandle
 
 function ns.ApplyCDStyle()
 	local failed = false

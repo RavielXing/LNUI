@@ -81,7 +81,6 @@ function AceAddon:NewAddon(objectorname, ...)
 	return object
 end
 
-
 function AceAddon:GetAddon(name, silent)
 	if not silent and not self.addons[name] then
 		error(("Usage: GetAddon(name): 'name' - Cannot find an AceAddon '%s'."):format(tostring(name)), 2)
@@ -96,7 +95,6 @@ function AceAddon:EmbedLibraries(addon, ...)
 	end
 end
 
-
 function AceAddon:EmbedLibrary(addon, libname, silent, offset)
 	local lib = LibStub:GetLibrary(libname, true)
 	if not lib and not silent then
@@ -110,7 +108,6 @@ function AceAddon:EmbedLibrary(addon, libname, silent, offset)
 	end
 end
 
-
 function GetModule(self, name, silent)
 	if not self.modules[name] and not silent then
 		error(("Usage: GetModule(name, silent): 'name' - Cannot find module '%s'."):format(tostring(name)), 2)
@@ -119,7 +116,6 @@ function GetModule(self, name, silent)
 end
 
 local function IsModuleTrue(self) return true end
-
 
 function NewModule(self, name, prototype, ...)
 	if type(name) ~= "string" then error(("Usage: NewModule(name, [prototype, [lib, lib, lib, ...]): 'name' - string expected got '%s'."):format(type(name)), 2) end
@@ -211,7 +207,6 @@ end
 function SetEnabledState(self, state)
 	self.enabledState = state
 end
-
 
 local function IterateModules(self) return pairs(self.modules) end
 

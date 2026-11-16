@@ -8,28 +8,25 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 64, settings = true})
-
 
 map.nodes[70008540] = Rare({
     id = 4132,
     rewards = {
-        Transmog({item = 8224, type = L['1h_sword']}) 
+        Transmog({item = 8224, type = L['1h_sword']})
     }
-}) 
+})
 
 map.nodes[61206760] = Rare({
     id = 5935,
     rewards = {
-        Transmog({item = 8223, type = L['1h_sword']}) 
+        Transmog({item = 8223, type = L['1h_sword']})
     }
-}) 
-
+})
 
 map.nodes[07202540] = Safari.Roach({
     pois = {POI({07202540, 07202560, 07403440, 25002560, 47406460, 94407580})}
-}) 
+})
 
 map.nodes[53406100] = Safari.Scorpid({
     pois = {
@@ -46,7 +43,7 @@ map.nodes[53406100] = Safari.Scorpid({
             65207800, 91607640, 94407620
         })
     }
-}) 
+})
 
 map.nodes[55806160] = Safari.TwilightIguana({
     pois = {
@@ -66,8 +63,7 @@ map.nodes[55806160] = Safari.TwilightIguana({
             58606340, 58606360, 58806140, 58806160, 59806340, 60006360
         })
     }
-}) 
-
+})
 
 map.nodes[76807530] = ns.node.ScavengerPool(3876)
 map.nodes[79207040] = ns.node.ScavengerPool(3876)

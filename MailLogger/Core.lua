@@ -5,16 +5,16 @@ local L = Addon.L
 Addon.Version = (C_AddOns and C_AddOns.GetAddOnMetadata(AddonName, "Version")) or GetAddOnMetadata(AddonName, "Version") or "2.1.3"
 Addon.VerNum = tonumber((string.gsub(Addon.Version, "%.", ""))) or 0
 
-Addon.TradeLog = {} 
+Addon.TradeLog = {}
 
-Addon.Output = {} 
-Addon.SetWindow = {} 
-Addon.MinimapIcon = {} 
-Addon.Calendar = {} 
+Addon.Output = {}
+Addon.SetWindow = {}
+Addon.MinimapIcon = {}
+Addon.Calendar = {}
 
-Addon.AvailableDate = {} 
+Addon.AvailableDate = {}
 
-Addon.Config = { 
+Addon.Config = {
 	["SendToPublic"] = false,
 	["EnableWhisper"] = false,
 	["LogDays"] = 90,

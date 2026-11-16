@@ -24,7 +24,7 @@ local function HandleGeneric(mixinObj, isCached, continueWithCancel, resolve, ca
     end
 
     local timer
-    local cancel = AF.noop 
+    local cancel = AF.noop
 
     timer = NewTimer(DEFAULT_TIMEOUT, function()
         cancel()
@@ -78,7 +78,6 @@ local function HandleItem(id, resolve, callback)
     )
 end
 
-
 function AF.LoadSpellAsync(spellID, callback)
     HandleSpell(spellID, function(spell) return spell end, callback)
 end
@@ -86,7 +85,6 @@ end
 function AF.LoadItemAsync(itemID, callback)
     HandleItem(itemID, function(item) return item end, callback)
 end
-
 
 function AF.LoadSpellNameAsync(spellID, callback)
     HandleSpell(spellID, function(spell) return spell:GetSpellName() end, callback)
@@ -96,8 +94,6 @@ function AF.LoadItemNameAsync(itemID, callback)
     HandleItem(itemID, function(item) return item:GetItemName() end, callback)
 end
 
-
-
 function AF.LoadSpellIconAsync(spellID, callback)
     HandleSpell(spellID, function(spell) return spell:GetSpellTexture() end, callback)
 end
@@ -105,7 +101,6 @@ end
 function AF.LoadItemIconAsync(itemID, callback)
     HandleItem(itemID, function(item) return item:GetItemIcon() end, callback)
 end
-
 
 function AF.LoadItemQualityAsync(itemID, callback)
     HandleItem(itemID, function(item) return item:GetItemQuality() end, callback)

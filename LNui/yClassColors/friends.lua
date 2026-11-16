@@ -6,7 +6,7 @@ if(not ycc) then return end
 
 local WHITE = {r = 1, g = 1, b = 1}
 local FRIENDS_LEVEL_TEMPLATE = FRIENDS_LEVEL_TEMPLATE:gsub('%%d', '%%s')
-FRIENDS_LEVEL_TEMPLATE = FRIENDS_LEVEL_TEMPLATE:gsub('%$d', '%$s') -- '%2$s %1$d-го уровня'
+FRIENDS_LEVEL_TEMPLATE = FRIENDS_LEVEL_TEMPLATE:gsub('%$d', '%$s')
 
 local CLASS_ENG = {} for i=1, GetNumClasses() do local loc, eng = GetClassInfo(i) CLASS_ENG[loc] = eng end
 
@@ -15,13 +15,13 @@ local playerRealmName = GetRealmName();
 local playerFactionGroup = UnitFactionGroup("player");
 local function ShowRichPresenceOnly(client, wowProjectID, faction, realmID)
 	if (client ~= BNET_CLIENT_WOW) or (wowProjectID ~= WOW_PROJECT_ID) then
-		-- If they are not in wow or in a different version of wow, always show rich presence only
+
 		return true;
 	elseif (WOW_PROJECT_ID == WOW_PROJECT_CLASSIC) and ((faction ~= playerFactionGroup) or (realmID ~= playerRealmID)) then
-		-- If we are both in wow classic and our factions or realms don't match, show rich presence only
+
 		return true;
 	else
-		-- Otherwise show more detailed info about them
+
 		return false;
 	end;
 end
@@ -208,7 +208,7 @@ if FriendsTooltip then
                         local raceName = accountInfo.gameAccountInfo.raceName or UNKNOWN;
                         local areaName = accountInfo.gameAccountInfo.areaName or "";
                         local line = characterNameString
-                        --line:SetWordWrap(false)
+
                         local old = line:GetText()
                         line:SetText(old .. " " .. accountInfo.gameAccountInfo.characterLevel .. " " .. raceName .. " " .. areaName)
                         local width = line:GetStringWidth()

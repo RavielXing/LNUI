@@ -7,7 +7,6 @@ local lm = rematch.loadoutMenu
 
 rematch.events:Register(rematch.loadoutMenu,"PLAYER_LOGIN",function(self)
 
-
     local specialMenu = {
         {title=lm.GetSlotName},
         {text=L["Put Leveling Pet Here"], specialType="leveling", petID=0, hidden=lm.IsSpecialEnabled, highlight=lm.IsSpecialEnabled, func=lm.SetSpecialSlot },
@@ -34,7 +33,6 @@ rematch.events:Register(rematch.loadoutMenu,"PLAYER_LOGIN",function(self)
         {text=BATTLE_PET_NAME_10, var=10, icon=lm.GetIcon, petID="random:10", func=lm.SetSpecialSlot },
     }
     rematch.menus:Register("SpecialSubMenu",specialSubMenu)
-
 
     local loadoutMenu = {
         {title=lm.GetPetName},
@@ -97,7 +95,7 @@ function rematch.loadoutMenu:SetSpecialSlot(info)
         elseif specialType=="ignored" then
             rematch.loadouts:SlotPet(info.slot,self.petID)
         end
-    else 
+    else
         local petID = C_PetJournal.GetPetLoadOutInfo(info.slot)
         rematch.loadouts:SetSlotPetID(info.slot,petID)
     end
@@ -108,7 +106,7 @@ end
 function rematch.loadoutMenu:FindSimilar(info)
     local speciesID = rematch.petInfo:Fetch(info.petID).speciesID
     if speciesID then
-        rematch.layout:SummonView("pets") 
+        rematch.layout:SummonView("pets")
         rematch.filters:SetSimilarFilter(speciesID)
         rematch.filters:ForceUpdate()
         rematch.petsPanel:Update()

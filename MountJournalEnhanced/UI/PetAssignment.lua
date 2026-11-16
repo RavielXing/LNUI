@@ -1,6 +1,5 @@
 local _, ADDON = ...
 
-
 ADDON:RegisterBehaviourSetting('summonPreviousPetAgain', true, ADDON.L.SETTING_SUMMONPREVIOUSPET)
 
 local toolbarButton, updateToolbarButton, triggerUpdateDataProvider
@@ -35,7 +34,7 @@ ADDON.Events:RegisterCallback("OnMountDown", function(_, mountId)
         local assignedPet = ADDON.settings.pets.assignments[mountId]
         local toSummonPet = previousPet or assignedPet
         if previousPet ~= assignedPet and toSummonPet and C_PetJournal.GetSummonedPetGUID() == assignedPet and C_PetJournal.PetIsSummonable(toSummonPet) then
-            C_PetJournal.SummonPetByGUID(toSummonPet) 
+            C_PetJournal.SummonPetByGUID(toSummonPet)
             previousPet = nil
         end
     end
@@ -51,7 +50,7 @@ local function saveAndResetPetApiFilters()
         source = {},
         collected = true,
     }
-    if C_PetJournal.IsUsingDefaultFilters and  not C_PetJournal.IsUsingDefaultFilters() then 
+    if C_PetJournal.IsUsingDefaultFilters and  not C_PetJournal.IsUsingDefaultFilters() then
         savedPetApiFilters.collected = C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED)
         for i = 1, C_PetJournal.GetNumPetSources(), 1 do
             savedPetApiFilters.type[i] = C_PetJournal.IsPetSourceChecked(i)
@@ -87,10 +86,10 @@ triggerUpdateDataProvider = function ()
 
     local searchText = sidePanel.SearchBox:GetText()
     if searchText then
-        C_PetJournal.SetSearchFilter(searchText) 
-        C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, true) 
+        C_PetJournal.SetSearchFilter(searchText)
+        C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, true)
     else
-        C_PetJournal.ClearSearchFilter() 
+        C_PetJournal.ClearSearchFilter()
     end
 end
 
@@ -207,7 +206,7 @@ local function buildSidePanel()
     local scrollFiller = AceGUI:Create("SimpleGroup")
     scrollFiller.frame:SetFrameStrata(MountJournal:GetFrameStrata())
     scrollFiller:SetFullWidth(true)
-    scrollFiller:SetHeight(540) 
+    scrollFiller:SetHeight(540)
     scrollFiller:SetAutoAdjustHeight(false)
     window:AddChild(scrollFiller)
 
@@ -242,7 +241,7 @@ local function buildSidePanel()
         button.icon:SetPoint("RIGHT", button, "LEFT", -2, 0)
         button.petTypeIcon:SetHeight(27)
         button.dragButton:Hide()
-        button:RegisterForDrag() 
+        button:RegisterForDrag()
         button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         PetJournal_InitPetButton(button, elementData)
         button.name:ClearAllPoints()
@@ -326,7 +325,6 @@ local function toggleSidePanel()
         sidePanel:SetShown(not sidePanel:IsShown())
     end
 end
-
 
 local function DisplayTooltip(self)
     local L = ADDON.L

@@ -16,14 +16,14 @@ local function Fading(_, elapsed)
         for frame, info in next, FADEFRAMES do
             if frame:IsVisible() then
                 info.fadeTimer = (info.fadeTimer or 0) + (elapsed + ANIMATION_INTERVAL)
-            else 
+            else
                 info.fadeTimer = info.timeToFade + 1
             end
 
             if info.fadeTimer < info.timeToFade then
                 if info.mode == "IN" then
                     frame:SetAlpha((info.fadeTimer / info.timeToFade) * info.diffAlpha + info.startAlpha)
-                else 
+                else
                     frame:SetAlpha(((info.timeToFade - info.fadeTimer) / info.timeToFade) * info.diffAlpha + info.endAlpha)
                 end
             else
@@ -214,7 +214,7 @@ local function Zooming(_, elapsed)
         for frame, info in next, ZOOMFRAMES do
             if frame:IsVisible() then
                 info.zoomTimer = (info.zoomTimer or 0) + (elapsed + ANIMATION_INTERVAL)
-            else 
+            else
                 info.zoomTimer = info.timeToZoom + 1
             end
 
@@ -320,7 +320,7 @@ local function Sizing(_, elapsed)
         for frame, info in next, SIZEFRAMES do
             if frame:IsVisible() then
                 info.sizeTimer = (info.sizeTimer or 0) + (elapsed + ANIMATION_INTERVAL)
-            else 
+            else
                 info.sizeTimer = info.timeToSize + 1
             end
 
@@ -552,10 +552,6 @@ function AF.FrameFlashStop(frame, forceVisible)
     end
 end
 
-
-
-
-
 local fade_in_out = {
     FadeIn = function(region)
         if not region.fadeIn:IsPlaying() then
@@ -638,8 +634,6 @@ function AF.CreateFadeInOutAnimation(region, duration, noHide)
     end)
 end
 
-
-
 local function FadeInOut(region)
     region.fade:Restart()
 end
@@ -688,7 +682,7 @@ function AF.CreateBlinkAnimation(region, duration, hook)
 
     blink:SetLooping("BOUNCE")
 
-    if hook == "scripts" or hook == true then 
+    if hook == "scripts" or hook == true then
         region:HookScript("OnShow", function()
             blink:Restart()
         end)

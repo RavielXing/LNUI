@@ -9,7 +9,6 @@ function u1copy(fromTable, toTable)
 end
 copy = copy or u1copy
 
-
 local slotWeight = {
     ["INVTYPE_RELIC"] = 0.3164,
     ["INVTYPE_TRINKET"] = 0.5625,
@@ -105,7 +104,7 @@ local function GetItemScore(link, blizzard, unit, slot)
 end
 
 function U1GetInventoryLevelColor(avgLevel, quality)
-    
+
     local STEP1, STEP2, STEP3, STEP4, STEP5, STEP6 = 597, 623, 636, 649, 662, 675
 
     if quality and (quality < 3 or quality > 4) then
@@ -186,7 +185,6 @@ function U1GetInventoryLevel(unit, blizzard)
     return avgLevel, color, totalPVP, totalLevel, count, slotCount, itemLinks, string.format("%0.3f", precise)
 end
 
-
 do
     local enchantables = {
         Finger0Slot = "戒",
@@ -226,7 +224,6 @@ do
         return total, hasenchant, missing
     end
 end
-
 
 local slots = { "Head", "Neck", "Shoulder", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrist", "Hands", "Finger0", "Finger1", "Trinket0", "Trinket1", "Back", "MainHand", "SecondaryHand", }
 
@@ -305,7 +302,6 @@ do
         return res, waist_extra_slot, gem_s, slot_s
     end
 end
-
 
 local function GetItemIDFromLink(link)
 	if not link then

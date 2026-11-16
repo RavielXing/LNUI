@@ -7,7 +7,6 @@ local SkyridingRace = ns.node.SkyridingRace
 
 local Achievement = ns.reward.Achievement
 
-
 local IsleOfDorn = ns.maps[2248]
 local RingingDeeps = ns.maps[2214]
 local Hallowfall = ns.maps[2215]
@@ -15,7 +14,6 @@ local AzjKahet = ns.maps[2255]
 local Undermine = ns.maps[2346]
 
 local Dornogal = ns.maps[2339]
-
 
 local function IsleOfDorn_Rewards(a)
     local rewards = {
@@ -92,7 +90,6 @@ local ISLE_OF_DORN_POIS = {
 
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, ISLE_OF_DORN_POIS)
 
-
 local function RingingDeeps_Rewards(a)
     local rewards = {
         Achievement({id = 40325, criteria = a, oneline = true}),
@@ -166,7 +163,6 @@ local RINGING_DEEPS_POIS = {
 }
 
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, RINGING_DEEPS_POIS)
-
 
 local function Hallowfall_Rewards(a)
     local rewards = {
@@ -242,7 +238,6 @@ local HALLOWFALL_POIS = {
 
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, HALLOWFALL_POIS)
 
-
 local function AzjKahet_Rewards(a)
     return {
         Achievement({id = 40343, criteria = a, oneline = true}),
@@ -316,7 +311,6 @@ local AZJ_KAHET_POIS = {
 
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, AZJ_KAHET_POIS)
 
-
 local function Undermine_Skyrocketing_Rewards(a, b)
     local rewards = {
         Achievement({id = 40936, criteria = a, oneline = true}),
@@ -328,7 +322,6 @@ local function Undermine_Skyrocketing_Rewards(a, b)
     }
     return rewards
 end
-
 
 Undermine.nodes[39042868] = SkyridingRace({
     label = '{quest:85071}',
@@ -358,7 +351,6 @@ local SKYROCKETING_POIS = {
 }
 
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, SKYROCKETING_POIS)
-
 
 local function Undermine_Breaknecking_Rewards(a, b)
     local rewards = {

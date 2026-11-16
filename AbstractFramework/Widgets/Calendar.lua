@@ -43,12 +43,12 @@ local function FillDays(year, month)
     local day = 1
     for i, b in ipairs(calendar.days) do
         if i >= start and i < start + numDays then
-            b.id = day 
+            b.id = day
             b:SetEnabled(true)
             b:SetText(day)
 
-            b.accentColor = calendar.owner.accentColor 
-            b._hoverColor = AF.GetButtonHoverColor(b.accentColor) 
+            b.accentColor = calendar.owner.accentColor
+            b._hoverColor = AF.GetButtonHoverColor(b.accentColor)
 
             local str = string.format("%04d%02d%02d", calendar.date.year, calendar.date.month, day)
             if calendar.marks[str] then
@@ -62,7 +62,7 @@ local function FillDays(year, month)
 
             day = day + 1
         else
-            b.id = -1 
+            b.id = -1
             b.tooltips = nil
             b.mark:Hide()
             b:SetEnabled(false)
@@ -178,7 +178,7 @@ local function CreateCalendar()
 
         if weekday == AF.RAID_LOCKOUT_RESET_DAY then
             headers[i].text:SetColor("accent")
-            headers[0] = headers[i] 
+            headers[0] = headers[i]
         end
 
         if i == 1 then
@@ -287,7 +287,7 @@ local function ShowCalendar(parent, position, date, marks, callback)
         AF.SetPoint(calendar, "TOPRIGHT", parent, "BOTTOMRIGHT", 0, -5)
     elseif position == "TOPRIGHT" then
         AF.SetPoint(calendar, "BOTTOMRIGHT", parent, "TOPRIGHT", 0, 5)
-    else 
+    else
         AF.SetPoint(calendar, "BOTTOMLEFT", parent, "TOPLEFT", 0, 5)
     end
 
@@ -297,7 +297,6 @@ local function ShowCalendar(parent, position, date, marks, callback)
     calendar:UpdatePixels()
     calendar:Show()
 end
-
 
 local AF_CalendarButtonMixin = {}
 
@@ -347,9 +346,8 @@ function AF.CreateCalendarButton(parent, width, calendarPosition)
     local button = AF.CreateButton(parent, "", AF.GetAddonAccentColorName(), width or 110, 20)
     Mixin(button, AF_CalendarButtonMixin)
 
-
-    button.date = {} 
-    button.marks = { 
+    button.date = {}
+    button.marks = {
     }
 
     button:SetTexture(AF.GetIcon("Calendar"), {16, 16}, {"LEFT", 2, 0})

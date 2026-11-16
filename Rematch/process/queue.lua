@@ -4,13 +4,12 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.queue = {}
 
+local queueLookup = {}
+local timeout = 0
+local blingPetID
+local topPicks = {}
 
-local queueLookup = {} 
-local timeout = 0 
-local blingPetID 
-local topPicks = {} 
-
-local excludePetIDs = {} 
+local excludePetIDs = {}
 
 rematch.events:Register(rematch.queue,"PLAYER_LOGIN",function(self)
     rematch.events:Register(self,"REMATCH_PETS_CHANGED",self.Process)
@@ -23,35 +22,35 @@ end)
 function rematch.queue:Update(teamID)
 
     if not rematch.main:IsPlayerInWorld() then
-        return 
+        return
     end
 
-    local preferences = rematch.preferences:GetCurrentPreferences(teamID) 
+    local preferences = rematch.preferences:GetCurrentPreferences(teamID)
 
     wipe(queueLookup)
     for index,info in ipairs(settings.LevelingQueue) do
         if not info.petID then
-            info.petID = "delete" 
+            info.petID = "delete"
         elseif queueLookup[info.petID] then
-            info.petID = "delete" 
+            info.petID = "delete"
         else
             queueLookup[info.petID] = index
         end
     end
 
-    local invalidPetFound = false 
+    local invalidPetFound = false
 
     for index=#settings.LevelingQueue,1,-1 do
         local info = settings.LevelingQueue[index]
         if info.petID=="delete" then
-            tremove(settings.LevelingQueue,index) 
+            tremove(settings.LevelingQueue,index)
         else
             local petInfo = rematch.petInfo:Fetch(info.petID)
             if petInfo.level==25 then
-                tremove(settings.LevelingQueue,index) 
+                tremove(settings.LevelingQueue,index)
             else
-                if not petInfo.isValid then 
-                    if not invalidPetFound then 
+                if not petInfo.isValid then
+                    if not invalidPetFound then
                         invalidPetFound = true
                         wipe(excludePetIDs)
                         for _,queueInfo in ipairs(settings.LevelingQueue) do
@@ -61,7 +60,7 @@ function rematch.queue:Update(teamID)
                     local newPetID = rematch.petTags:FindPetID(info.petTag,excludePetIDs)
                     if newPetID then
                         info.petID = newPetID
-                    else 
+                    else
                     end
                 end
                 info.preferred = rematch.preferences:IsPetPreferred(info.petID,preferences)
@@ -84,7 +83,7 @@ function rematch.queue:UpdateTopPicks()
             topPicks[pick] = info.petID
             pick = pick + 1
             if pick > 3 then
-                return 
+                return
             end
         end
     end
@@ -101,8 +100,8 @@ end
 
 local function runProcess()
     local pickIndex = 1
-    local petSlotted = false 
-    local firstSlotted 
+    local petSlotted = false
+    local firstSlotted
     for slot=1,3 do
         if rematch.loadouts:GetSpecialSlotType(slot)=="leveling" then
             local petID = rematch.queue:GetTopPick(pickIndex)
@@ -147,7 +146,7 @@ end
 function rematch.queue:Process()
     if rematch.main:IsPlayerInWorld() then
         rematch.timer:Start(0,startProcess)
-    else 
+    else
         rematch.queue:CancelProcess()
     end
 end
@@ -177,7 +176,7 @@ function rematch.queue:GetPetIndex(petID)
 end
 
 function rematch.queue:GetTopPick(index)
-    return topPicks[index] 
+    return topPicks[index]
 end
 
 function rematch.queue:PetIDCanLevel(petID)
@@ -186,14 +185,14 @@ function rematch.queue:PetIDCanLevel(petID)
 end
 
 function rematch.queue:AddPetID(petID)
-    rematch.queue:InsertPetID(petID,#settings.LevelingQueue+1) 
+    rematch.queue:InsertPetID(petID,#settings.LevelingQueue+1)
 end
 
 function rematch.queue:InsertPetID(petID,index)
     assert(type(index)=="number" and index>=1 and index<=(#settings.LevelingQueue+1),"Invalid index ("..(index or "nil")..") in queue:InsertPetID(index)")
     if rematch.queue:PetIDCanLevel(petID) then
         if rematch.queue:IsPetLeveling(petID) then
-            rematch.queue:MoveIndex(rematch.queue:GetPetIndex(petID),index) 
+            rematch.queue:MoveIndex(rematch.queue:GetPetIndex(petID),index)
         else
             tinsert(settings.LevelingQueue,index,{petID=petID,petTag=rematch.petTags:Create(petID,"Q"),added=rematch.utils:GetDateTime()})
         end
@@ -213,13 +212,11 @@ function rematch.queue:MoveIndex(oldIndex,newIndex)
     local queueSize = #settings.LevelingQueue
     assert(type(oldIndex)=="number" and oldIndex>=1 and oldIndex<=queueSize,"Invalid oldIndex ("..(oldIndex or "nil")..") in queue:MoveIndex(oldIndex,newIndex)")
     assert(type(newIndex)=="number" and newIndex>=1 and newIndex<=(queueSize+1),"Invalid newIndex ("..(newIndex or "nil")..") in queue:MoveIndex(oldIndex,newIndex)")
-    local deleteIndex = newIndex<oldIndex and oldIndex+1 or oldIndex 
+    local deleteIndex = newIndex<oldIndex and oldIndex+1 or oldIndex
     tinsert(settings.LevelingQueue,newIndex,CopyTable(settings.LevelingQueue[oldIndex]))
     tremove(settings.LevelingQueue,deleteIndex)
     rematch.queue:Process()
 end
-
-
 
 local petWeights = {}
 local petNames = {}
@@ -232,7 +229,7 @@ local function fillSortWeights(sort)
         local petID = info.petID
         local petInfo = rematch.petInfo:Fetch(petID)
 
-        local weight = (petInfo.isOwned and 1 or 0) * 10000000 
+        local weight = (petInfo.isOwned and 1 or 0) * 10000000
         if sort==C.QUEUE_SORT_TEAMS or (sort==C.QUEUE_SORT_ALL and settings.QueueSortInTeamsFirst) then
             weight = weight + (petInfo.inTeams and 1 or 0) * 1000000
         end
@@ -258,11 +255,11 @@ local function fillSortWeights(sort)
 end
 
 local function shouldSwap(e1,e2)
-    if petWeights[e1]~=petWeights[e2] then 
+    if petWeights[e1]~=petWeights[e2] then
         return petWeights[e1] < petWeights[e2]
-    elseif settings.QueueSortByNameToo then 
+    elseif settings.QueueSortByNameToo then
         return petNames[e1] > petNames[e2]
-    else 
+    else
         return false
     end
 end
@@ -290,15 +287,14 @@ function rematch.queue:SortQueue(sort)
     end
 end
 
-
 function rematch.queue:REMATCH_PETS_LOADED()
     local queue = settings.LevelingQueue
-    local excludePetIDs = {} 
+    local excludePetIDs = {}
     local validFound = false
     local invalidFound = false
     for index,info in ipairs(queue) do
         local petInfo = rematch.petInfo:Fetch(queue[index].petID)
-        if petInfo.idType=="species" then 
+        if petInfo.idType=="species" then
             local petID = rematch.petTags:FindPetID(info.petTag,excludePetIDs)
             if petID then
                 excludePetIDs[petID] = true
@@ -307,17 +303,17 @@ function rematch.queue:REMATCH_PETS_LOADED()
         elseif petInfo.isValid then
             validFound = true
         else
-            info.invalid = true 
+            info.invalid = true
             invalidFound = true
         end
     end
-    if validFound and invalidFound then 
+    if validFound and invalidFound then
         for index=#queue,1,-1 do
             if queue[index].invalid then
                 tremove(queue,index)
             end
         end
-    elseif invalidFound then 
+    elseif invalidFound then
         for index,info in ipairs(queue) do
             local speciesID = rematch.petTags:GetSpecies(info.petTag)
             if speciesID then
@@ -361,7 +357,7 @@ function rematch.queue:FillQueue(fillMore,countOnly)
         local speciesID = petInfo.speciesID
         if speciesID and not speciesInQueue[speciesID] and not rematch.queue:IsPetLeveling(petID) and rematch.queue:PetIDCanLevel(petID) and (fillMore or not rematch.collectionInfo:IsSpeciesAt25(speciesID)) then
             if not countOnly then
-                rematch.queue:AddPetID(petID) 
+                rematch.queue:AddPetID(petID)
             end
             speciesInQueue[speciesID] = true
             count = count + 1
@@ -379,11 +375,11 @@ function rematch.queue:ExportQueue()
 end
 
 function rematch.queue:AnalyzeImport(import)
-    local numNew = 0 
-    local numOld = 0 
-    local numCant = 0 
-    local numBad = 0 
-    local excludePetIDs = {} 
+    local numNew = 0
+    local numOld = 0
+    local numCant = 0
+    local numBad = 0
+    local excludePetIDs = {}
 
     if type(import)~="string" or import:trim()=="" then
         return
@@ -394,21 +390,21 @@ function rematch.queue:AnalyzeImport(import)
         if speciesID then
             local petID = rematch.petTags:FindPetID(petTag,excludePetIDs)
             local petInfo = rematch.petInfo:Fetch(petID)
-            if not petInfo.isValid or not petInfo.level then 
+            if not petInfo.isValid or not petInfo.level then
                 numBad = numBad + 1
             else
-                if petInfo.level==25 then 
+                if petInfo.level==25 then
                     numCant = numCant + 1
-                elseif not petInfo.isOwned then 
+                elseif not petInfo.isOwned then
                     numCant = numCant + 1
-                elseif rematch.queue:IsPetLeveling(petID) then 
+                elseif rematch.queue:IsPetLeveling(petID) then
                     numOld = numOld + 1
-                else 
+                else
                     numNew = numNew + 1
                     excludePetIDs[petID] = true
                 end
             end
-        else 
+        else
             numBad = numBad + 1
         end
     end
@@ -438,7 +434,7 @@ function rematch.queue:NEW_PET_ADDED(petID)
     if settings.QueueAutoLearn then
         local petInfo = rematch.petInfo:Fetch(petID)
         if petInfo.canBattle and petInfo.level and petInfo.level<25 then
-            local newSpeciesID = petInfo.speciesID 
+            local newSpeciesID = petInfo.speciesID
             local newFormattedName = petInfo.formattedName
             local isRare = petInfo.rarity==4
             local isAnyAt25 = rematch.collectionInfo:IsSpeciesAt25(newSpeciesID)
@@ -446,7 +442,7 @@ function rematch.queue:NEW_PET_ADDED(petID)
                 for _,info in ipairs(settings.LevelingQueue) do
                     local speciesID = rematch.petTags:GetSpecies(info.petTag)
                     if speciesID==newSpeciesID then
-                        isAnyAt25 = true 
+                        isAnyAt25 = true
                     end
                 end
             end

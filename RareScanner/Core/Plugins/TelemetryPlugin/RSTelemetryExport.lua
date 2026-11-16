@@ -1,24 +1,13 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local RSTelemetryExport = private.NewLib("RareScannerTelemetryExport")
 
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
--- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
 local RSLogger = private.ImportLib("RareScannerLogger")
-
----============================================================================
--- Export of the telemetry, to be uploaded to the portal. Format (one item per line):
---   RSTELEMETRY,<format version>,<addon version>,<game build>
---   S,npcID,spawnTime,deathTime,mapID,gap,shard,offline,live,sender,game
---   K,npcID,shard,timestamp,mapID,game
--- The text is compressed (deflate) and encoded in Base64, so it can be copied as one string
----============================================================================
 
 local function GetAddonVersion()
 	local version = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "0"
@@ -33,8 +22,6 @@ local function GetKillLine(kill)
 	return string.format("K,%d,%s,%d,%s,%s", kill.npcID, kill.shardID, kill.timestamp, kill.mapID or "", RSConstants.TELEMETRY_GAME)
 end
 
---- Returns the text of the export, the number of samples and the number of kills.
--- If there are too many lines the newest samples go first, and the kills are only added if there is room left
 function RSTelemetryExport.BuildText()
 	local samples = {}
 	for npcID, npcData in pairs(RSTelemetryDB.GetAllTelemetryNpcs()) do
@@ -52,7 +39,6 @@ function RSTelemetryExport.BuildText()
 		return a.npcID < b.npcID
 	end)
 
-	-- With the obfuscated GUIDs the kills can't be paired, so they are useless
 	local kills = RSTelemetryDB.IsGuidTimeReliable() and RSTelemetryDB.GetAllKills() or {}
 	table.sort(kills, function(a, b)
 		if (a.timestamp ~= b.timestamp) then
@@ -84,7 +70,6 @@ function RSTelemetryExport.BuildText()
 	return table.concat(lines, "\n"), samplesCount, killsCount
 end
 
---- Compresses and encodes the text. Returns nil if it can't be done
 function RSTelemetryExport.Encode(text)
 	local isCompressed, compressedText = pcall(C_EncodingUtil.CompressString, text, Enum.CompressionMethod.Deflate)
 	if (not isCompressed or not compressedText) then
@@ -98,10 +83,6 @@ function RSTelemetryExport.Encode(text)
 
 	return encodedText
 end
-
----============================================================================
--- Window with the text to copy
----============================================================================
 
 local exportFrame
 
@@ -128,7 +109,6 @@ local function CreateExportFrame()
 	frame.PortalHelp:SetPoint("TOPLEFT", 14, -52)
 	frame.PortalHelp:SetText(AL["TELEMETRY_EXPORT_PORTAL"])
 
-	-- The addons can't open the browser, so the link is selected with a click to be copied
 	frame.PortalUrl = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 	frame.PortalUrl:SetAutoFocus(false)
 	frame.PortalUrl:SetHeight(20)
@@ -152,7 +132,6 @@ local function CreateExportFrame()
 	frame.TextArea:SetPoint("BOTTOMRIGHT", -14, 34)
 	frame.TextArea.CharCount:Hide()
 
-	-- The text can't be edited, but it can be selected and copied
 	local editBox = frame.TextArea.EditBox
 	editBox:SetMaxLetters(0)
 	editBox:HookScript("OnTextChanged", function(self, isUserInput)
@@ -162,7 +141,6 @@ local function CreateExportFrame()
 		end
 	end)
 
-	-- With the focus in the text box the first ESC would only take the focus out
 	editBox:HookScript("OnEscapePressed", function()
 		frame:Hide()
 	end)

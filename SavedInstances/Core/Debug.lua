@@ -34,7 +34,7 @@ function SI:TimeDebug()
 
   local offset = SI:GetServerOffset()
   SI:ChatMsg("Local to server offset: %d hours", offset)
-  offset = offset * 60 * 60 
+  offset = offset * 60 * 60
 
   t = SI:GetNextDailyResetTime()
   SI:ChatMsg("Next daily reset: %s local, %s server", date("%Y/%m/%d %H:%M:%S", t), date("%Y/%m/%d %H:%M:%S", t + offset))
@@ -112,7 +112,7 @@ do
             tinsert(remove, SI.completedquests[prev])
             prev = prev + 1
           end
-        else 
+        else
           prev = prev + 1
           curr = curr + 1
         end

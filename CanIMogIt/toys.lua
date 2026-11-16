@@ -13,7 +13,6 @@ function CanIMogIt:PlayerKnowsToy(itemLink)
     return PlayerHasToy(itemID)
 end
 
-
 function CanIMogIt:CalculateToyText(itemLink)
     if not CanIMogItOptions["showToyItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
@@ -27,7 +26,6 @@ function CanIMogIt:CalculateToyText(itemLink)
         return CanIMogIt.UNKNOWN, CanIMogIt.UNKNOWN
     end
 end
-
 
 local function OnLearnedToy(event)
     if event ~= "NEW_TOY_ADDED" then return end

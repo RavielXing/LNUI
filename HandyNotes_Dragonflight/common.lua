@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -20,9 +21,7 @@ local Spacer = ns.reward.Spacer
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
 
-
 ns.expansion = 10
-
 
 ns.groups.CLAN_CHEST = Group('clan_chest', 'chest_bk', {
     defaults = ns.GROUP_HIDDEN,
@@ -79,6 +78,7 @@ ns.groups.ELUSIVE_CREATURE = Group('elusive_creature', 644271, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
+
         if not ns.professions.SKINNING:HasProfession() then return false end
         return ns.Group.IsEnabled(self)
     end
@@ -133,6 +133,7 @@ ns.groups.RICH_SOIL = Group('rich_soil', 4554355, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
+
         if not ns.professions.HERBALISM:HasProfession() then return false end
         return Group.IsEnabled(self)
     end
@@ -157,6 +158,7 @@ ns.groups.SIGNAL_TRANSMITTER = Group('signal_transmitter', 4548860, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
+
         if not ns.professions.ENGINEERING:HasProfession() then
             return false
         end
@@ -223,7 +225,6 @@ ns.groups.WAR_SUPPLY = Group('war_supplies', 'star_chest_g', {
     defaults = ns.GROUP_HIDDEN75,
     type = ns.group_types.EXPANSION
 })
-
 
 ns.groups.ANCESTOR = Group('ancestor', 135946, {
     defaults = ns.GROUP_HIDDEN,
@@ -447,17 +448,14 @@ ns.groups.JUST_ONE_MORE_THING = Group('just_one_more_thing', 1411833, {
     achievement = 19792
 })
 
-
 local Dragonglyph = Class('Dragonglyph', Collectible, {
     icon = 4728198,
     label = L['dragon_glyph'],
     group = ns.groups.DRAGON_GLYPH,
-    requires = ns.requirement.Quest(68795) 
+    requires = ns.requirement.Quest(68795)
 })
 
 ns.node.Dragonglyph = Dragonglyph
-
-
 
 ns.DRAGON_CUSTOMIZATIONS = {
     RenewedProtoDrake = {
@@ -503,7 +501,7 @@ ns.DRAGON_CUSTOMIZATIONS = {
         HornedBack = Manuscript({item = 197354, quest = 69555}),
         HornedJaw = Manuscript({item = 197385, quest = 69586}),
         ImpalerHorns = Manuscript({item = 197379, quest = 69580}),
-        LoveArmor = Manuscript({item = 211812, quest = 79088}), 
+        LoveArmor = Manuscript({item = 211812, quest = 79088}),
         MalevolentHorns = Manuscript({item = 202279, quest = 73056}),
         ManedCrest = Manuscript({item = 197363, quest = 69564}),
         ManedTail = Manuscript({item = 197405, quest = 69606}),
@@ -790,7 +788,7 @@ ns.DRAGON_CUSTOMIZATIONS = {
         LightBlueAndCopperArmor = Manuscript({item = 203301, quest = 73789}),
         LongChinHorn = Manuscript({item = 203309, quest = 73797}),
         LongJawHorns = Manuscript({item = 203341, quest = 73832}),
-        LunarFestivalArmor = Manuscript({item = 211868, quest = 79112}), 
+        LunarFestivalArmor = Manuscript({item = 211868, quest = 79112}),
         PairedHorns = Manuscript({item = 203336, quest = 73826}),
         PlatedBrow = Manuscript({item = 203307, quest = 73795}),
         PointedNose = Manuscript({item = 203348, quest = 73839}),
@@ -881,15 +879,14 @@ ns.DRAGON_CUSTOMIZATIONS.SetCount = function(dc, count)
     end
 end
 
-
 local Flag = Class('Flag', Collectible, {
     icon = 1723999,
-    label = L['dragonscale_expedition_flag'], 
-    rlabel = ns.tooltip.ReputationGain(250, 2507), 
+    label = L['dragonscale_expedition_flag'],
+    rlabel = ns.tooltip.ReputationGain(250, 2507),
     group = ns.groups.FLAG,
     requires = {
-        ns.requirement.Reputation(2507, 6, true), 
-        ns.requirement.GarrisonTalent(2164) 
+        ns.requirement.Reputation(2507, 6, true),
+        ns.requirement.GarrisonTalent(2164)
     },
     rewards = {
         Achievement({
@@ -904,15 +901,14 @@ local Flag = Class('Flag', Collectible, {
 
 ns.node.Flag = Flag
 
-
 local SignalTransmitter = Class('SignalTransmitter', Collectible, {
     label = L['signal_transmitter_label'],
     icon = 4548860,
     note = L['signal_transmitter_note'],
     group = ns.groups.SIGNAL_TRANSMITTER,
     requires = {
-        ns.requirement.Profession(202, 2827), 
-        ns.requirement.Toy(198156) 
+        ns.requirement.Profession(202, 2827),
+        ns.requirement.Toy(198156)
     },
     IsEnabled = function(self)
         if not ns.PlayerHasProfession(202) then return false end
@@ -921,10 +917,9 @@ local SignalTransmitter = Class('SignalTransmitter', Collectible, {
     IsCompleted = function(self)
         return C_QuestLog.IsQuestFlaggedCompleted(self.quest[1])
     end
-}) 
+})
 
 ns.node.SignalTransmitter = SignalTransmitter
-
 
 local Fragment = Class('Fragment', Collectible, {
     icon = 134908,
@@ -936,187 +931,180 @@ local Fragment = Class('Fragment', Collectible, {
 })
 
 function Fragment.getters:note()
+
     return not C_QuestLog.IsQuestFlaggedCompleted(70231) and
                L['fragment_requirement_note']
 end
 
 ns.node.Fragment = Fragment
 
-
 local Disturbeddirt = Class('Disturbed_dirt', Node, {
     icon = 1060570,
     label = L['disturbed_dirt'],
     group = ns.groups.DISTURBED_DIRT,
     requires = {
-        ns.requirement.Quest(70813), 
-        ns.requirement.Item(191294) 
+        ns.requirement.Quest(70813),
+        ns.requirement.Item(191294)
     },
     rewards = {
-        Item({item = 190453}), 
-        Transmog({item = 201386, slot = L['polearm']}), 
-        Transmog({item = 201388, slot = L['staff']}), 
-        Transmog({item = 201390, slot = L['2h_axe']}), 
-        Item({item = 194540, quest = 67046}), 
-        Item({item = 199061, quest = 70527}), 
-        Item({item = 199066, quest = 70535}), 
-        Item({item = 199068, quest = 70537}), 
-        Item({item = 199062, quest = 70528}), 
-        Item({item = 199067, quest = 70536}), 
-        Item({item = 198852, quest = 70407}), 
-        Item({item = 198843, quest = 70392}), 
-        Item({item = 199065, quest = 70534}), 
-        Item({item = 192055}), 
-        Currency({id = 2003}) 
+        Item({item = 190453}),
+        Transmog({item = 201386, slot = L['polearm']}),
+        Transmog({item = 201388, slot = L['staff']}),
+        Transmog({item = 201390, slot = L['2h_axe']}),
+        Item({item = 194540, quest = 67046}),
+        Item({item = 199061, quest = 70527}),
+        Item({item = 199066, quest = 70535}),
+        Item({item = 199068, quest = 70537}),
+        Item({item = 199062, quest = 70528}),
+        Item({item = 199067, quest = 70536}),
+        Item({item = 198852, quest = 70407}),
+        Item({item = 198843, quest = 70392}),
+        Item({item = 199065, quest = 70534}),
+        Item({item = 192055}),
+        Currency({id = 2003})
     }
 })
 
 ns.node.Disturbeddirt = Disturbeddirt
 
-
 local Scoutpack = Class('Scoutpack', Node, {
     icon = 4562583,
     label = L['scout_pack'],
     group = ns.groups.SCOUT_PACK,
-    requires = ns.requirement.Quest(70822), 
+    requires = ns.requirement.Quest(70822),
     rewards = {
-        Item({item = 191784}), 
-        Mount({item = 192764, id = 1617}), 
-        Transmog({item = 201387, slot = L['polearm']}), 
-        Transmog({item = 201388, slot = L['staff']}), 
-        Transmog({item = 201390, slot = L['2h_axe']}), 
-        Transmog({item = 201392, slot = L['1h_sword']}), 
-        Transmog({item = 201395, slot = L['1h_sword']}), 
-        Transmog({item = 201396, slot = L['fist']}), 
-        Item({item = 194540, quest = 67046}), 
-        Item({item = 199061, quest = 70527}), 
-        Item({item = 199066, quest = 70535}), 
-        Item({item = 199068, quest = 70537}), 
-        Item({item = 199062, quest = 70528}), 
-        Item({item = 199067, quest = 70536}), 
-        Item({item = 198852, quest = 70407}), 
-        Item({item = 198843, quest = 70392}), 
-        Item({item = 192055}), 
-        Currency({id = 2003}) 
+        Item({item = 191784}),
+        Mount({item = 192764, id = 1617}),
+        Transmog({item = 201387, slot = L['polearm']}),
+        Transmog({item = 201388, slot = L['staff']}),
+        Transmog({item = 201390, slot = L['2h_axe']}),
+        Transmog({item = 201392, slot = L['1h_sword']}),
+        Transmog({item = 201395, slot = L['1h_sword']}),
+        Transmog({item = 201396, slot = L['fist']}),
+        Item({item = 194540, quest = 67046}),
+        Item({item = 199061, quest = 70527}),
+        Item({item = 199066, quest = 70535}),
+        Item({item = 199068, quest = 70537}),
+        Item({item = 199062, quest = 70528}),
+        Item({item = 199067, quest = 70536}),
+        Item({item = 198852, quest = 70407}),
+        Item({item = 198843, quest = 70392}),
+        Item({item = 192055}),
+        Currency({id = 2003})
+
     }
 })
 
 ns.node.Scoutpack = Scoutpack
 
-
 local MagicBoundChest = Class('MagicBoundChest', Node, {
     icon = 'chest_tl',
     label = L['magicbound_chest'] .. ' / ' .. L['ice_bound_chest'],
     group = ns.groups.MAGICBOUND_CHEST,
-    requires = ns.requirement.Reputation(2507, 16, true), 
+    requires = ns.requirement.Reputation(2507, 16, true),
     rewards = {
-        Item({item = 191784}), 
-        Item({item = 199062, quest = 70528}), 
-        Item({item = 198843, quest = 70392}), 
-        Item({item = 194540, quest = 67046}), 
-        Item({item = 199067, quest = 70536}), 
-        Item({item = 192055}), 
-        Currency({id = 2003}) 
+        Item({item = 191784}),
+        Item({item = 199062, quest = 70528}),
+        Item({item = 198843, quest = 70392}),
+        Item({item = 194540, quest = 67046}),
+        Item({item = 199067, quest = 70536}),
+        Item({item = 192055}),
+        Currency({id = 2003})
     }
 })
 
 ns.node.MagicBoundChest = MagicBoundChest
-
 
 local TuskarrTacklebox = Class('TuskarrTacklebox', Node, {
     label = L['tuskarr_tacklebox'],
     icon = 'chest_yw',
     group = ns.groups.TUSKARR_TACKLEBOX,
     requires = {
-        ns.requirement.Reputation(2511, 27, true), 
-        ns.requirement.Quest(70952) 
+        ns.requirement.Reputation(2511, 27, true),
+        ns.requirement.Quest(70952)
     },
     rewards = {
-        Item({item = 194730}), 
-        Item({item = 194966}), 
-        Item({item = 194967}), 
-        Item({item = 194968}), 
-        Item({item = 194969}), 
-        Item({item = 194970}), 
-        Spacer(), Item({item = 199338}), 
-        Item({item = 199339}), 
-        Item({item = 199340}), 
-        Spacer(), Item({item = 198438}), 
-        Currency({id = 2003}) 
+        Item({item = 194730}),
+        Item({item = 194966}),
+        Item({item = 194967}),
+        Item({item = 194968}),
+        Item({item = 194969}),
+        Item({item = 194970}),
+        Spacer(), Item({item = 199338}),
+        Item({item = 199339}),
+        Item({item = 199340}),
+        Spacer(), Item({item = 198438}),
+        Currency({id = 2003})
     }
 })
 
 ns.node.TuskarrTacklebox = TuskarrTacklebox
 
-
 ns.node.ReedChest = Class('ReedChest', Node, {
     label = L['reed_chest'],
-    icon = 'chest_yw', 
+    icon = 'chest_yw',
     group = ns.groups.REED_CHEST,
     rewards = {
-        Item({item = 191784}), 
-        Item({item = 199061, quest = 70527}), 
-        Item({item = 199068, quest = 70537}), 
-        Item({item = 194540, quest = 67046}), 
-        Item({item = 192055}), 
-        Item({item = 200071}), 
-        Currency({id = 2003}) 
+        Item({item = 191784}),
+        Item({item = 199061, quest = 70527}),
+        Item({item = 199068, quest = 70537}),
+        Item({item = 194540, quest = 67046}),
+        Item({item = 192055}),
+        Item({item = 200071}),
+        Currency({id = 2003})
     }
 })
-
 
 ns.node.DracthyrSupplyChest = Class('DracthyrSupplyChest', Node, {
     label = L['dracthyr_supply_chest'],
     icon = 'chest_bl',
     group = ns.groups.DRACTHYR_SUPPLY_CHEST,
     rewards = {
-        Item({item = 191784}), 
-        Item({item = 199061, quest = 70527}), 
-        Item({item = 199066, quest = 70535}), 
-        Item({item = 194540, quest = 67046}), 
-        Item({item = 199068, quest = 70537}), 
-        Item({item = 192055}), 
-        Item({item = 200071}), 
-        Currency({id = 2003}) 
+        Item({item = 191784}),
+        Item({item = 199061, quest = 70527}),
+        Item({item = 199066, quest = 70535}),
+        Item({item = 194540, quest = 67046}),
+        Item({item = 199068, quest = 70537}),
+        Item({item = 192055}),
+        Item({item = 200071}),
+        Currency({id = 2003})
     }
 })
-
 
 ns.node.SimmeringChest = Class('SimmeringChest', Node, {
     label = L['simmering_chest'],
     icon = 'chest_gn',
     group = ns.groups.SIMMERING_CHEST,
     rewards = {
-        Item({item = 191784}), 
-        Transmog({item = 201446, slot = L['shield']}), 
-        Transmog({item = 201445, slot = L['1h_sword']}), 
-        Item({item = 199061, quest = 70527}), 
-        Item({item = 194540, quest = 67046}), 
-        Item({item = 199068, quest = 70537}), 
-        Item({item = 194486}), 
-        Item({item = 192055}), 
-        Item({item = 199906}), 
-        Currency({id = 2003}) 
+        Item({item = 191784}),
+        Transmog({item = 201446, slot = L['shield']}),
+        Transmog({item = 201445, slot = L['1h_sword']}),
+        Item({item = 199061, quest = 70527}),
+        Item({item = 194540, quest = 67046}),
+        Item({item = 199068, quest = 70537}),
+        Item({item = 194486}),
+        Item({item = 192055}),
+        Item({item = 199906}),
+        Currency({id = 2003})
     }
 })
-
 
 ns.node.FrostboundChest = Class('FrostboundChest', Node, {
     label = L['frostbound_chest'],
     icon = 'chest_gn',
     group = ns.groups.FROSTBOUND_CHEST,
     rewards = {
-        Item({item = 191784}), 
-        Transmog({item = 201443, slot = L['shield']}), 
-        Transmog({item = 201442, slot = L['1h_sword']}), 
-        Item({item = 199065, quest = 70534}), 
-        Item({item = 199066, quest = 70535}), 
-        Item({item = 199068, quest = 70537}), 
-        Item({item = 192055}), 
-        Item({item = 199906}), 
-        Currency({id = 2003}) 
+        Item({item = 191784}),
+        Transmog({item = 201443, slot = L['shield']}),
+        Transmog({item = 201442, slot = L['1h_sword']}),
+        Item({item = 199065, quest = 70534}),
+        Item({item = 199066, quest = 70535}),
+        Item({item = 199068, quest = 70537}),
+        Item({item = 192055}),
+        Item({item = 199906}),
+        Currency({id = 2003})
     }
 })
-
 
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
@@ -1125,7 +1113,6 @@ local Squirrel = Class('Squirrel', Collectible, {
 })
 
 ns.node.Squirrel = Squirrel
-
 
 local PrettyNeat = Class('PrettyNeat', Collectible, {
     icon = 133707,
@@ -1140,37 +1127,33 @@ local PrettyNeat = Class('PrettyNeat', Collectible, {
         end
         return true
     end
-}) 
+})
 
 ns.node.PrettyNeat = PrettyNeat
-
 
 local LegendaryCharacter = Class('LegendaryCharacter', Collectible, {
     icon = 1109168,
     group = ns.groups.LEGENDARY_ALBUM,
     requires = {
-        ns.requirement.Reputation(2507, 8, true), 
-        ns.requirement.GarrisonTalent(2169) 
+        ns.requirement.Reputation(2507, 8, true),
+        ns.requirement.GarrisonTalent(2169)
     }
-}) 
+})
 
 ns.node.LegendaryCharacter = LegendaryCharacter
-
 
 local AncientStone = Class('AncientStone', Collectible, {
     label = L['ancient_stone_label'],
     icon = 134461,
     group = ns.groups.ANCIENT_STONES
-}) 
+})
 
 ns.node.AncientStone = AncientStone
 
-
 local Safari = Class('Safari', Collectible,
-    {icon = 'paw_g', group = ns.groups.SAFARI}) 
+    {icon = 'paw_g', group = ns.groups.SAFARI})
 
 ns.node.Safari = Safari
-
 
 local ElementalChest = Class('ElementalChest', ns.node.Treasure, {
     icon = 'chest_rd',
@@ -1188,25 +1171,25 @@ local ElementalChest = Class('ElementalChest', ns.node.Treasure, {
 
 ns.node.ElementalChest = ElementalChest
 
-
 local WarSupply = Class('WarSupply', Node, {
     icon = 'star_chest_g',
     scale = 1.5,
     label = '{npc:135238}',
     rlabel = ns.GetIconLink('war_mode_swords', 16),
-    quest = {72376, 72377}, 
+    quest = {72376, 72377},
     note = L['war_supply_chest_note'],
     requires = ns.requirement.WarMode,
     rewards = {
-        Achievement({id = 16613, criteria = {id = 1, qty = true}}), 
-        Recipe({item = 201257, profession = 165}), 
-        Recipe({item = 201259, profession = 165}), 
-        Recipe({item = 201256, profession = 164}), 
-        Recipe({item = 201258, profession = 197}), 
-        Item({item = 190451}), 
-        Currency({id = 2123, note = '+200'}), 
-        Currency({id = 1602, note = '+60'}), 
-        Currency({id = 1792, note = '+100'}) 
+
+        Achievement({id = 16613, criteria = {id = 1, qty = true}}),
+        Recipe({item = 201257, profession = 165}),
+        Recipe({item = 201259, profession = 165}),
+        Recipe({item = 201256, profession = 164}),
+        Recipe({item = 201258, profession = 197}),
+        Item({item = 190451}),
+        Currency({id = 2123, note = '+200'}),
+        Currency({id = 1602, note = '+60'}),
+        Currency({id = 1792, note = '+100'})
     },
     group = ns.groups.WAR_SUPPLY
 })
@@ -1221,9 +1204,9 @@ ns.Intervals.Interval14h = Class('Interval14h', ns.Interval, {
         us = 1677335400,
         cn = 1676255400,
         tw = 1675701000
-    }, 
-    offset = 1800, 
-    interval = 50400, 
+    },
+    offset = 1800,
+    interval = 50400,
     text = L['rare_14h']
 })
 
@@ -1264,7 +1247,6 @@ ns.Intervals.AylaagCampInterval = Class('AylaagCampInterval', ns.Interval, {
     id = 0,
     text = L['aylaag_camp_note']
 })
-
 
 local ELEMENTAL_STORM_AREA_POIS = {
     [7221] = 'thunderstorm',
@@ -1321,56 +1303,56 @@ local ELEMENTAL_STORM_MOB_ACHIVEMENTS = {
             qty = true,
             suffix = L['elemental_overflow_obtained_suffix']
         }
-    }), 
+    }),
     [2022] = {
-        ['thunderstorm'] = 16463, 
-        ['sandstorm'] = 16465, 
-        ['firestorm'] = 16466, 
-        ['snowstorm'] = 16467 
-    }, 
+        ['thunderstorm'] = 16463,
+        ['sandstorm'] = 16465,
+        ['firestorm'] = 16466,
+        ['snowstorm'] = 16467
+    },
     [2023] = {
-        ['thunderstorm'] = 16475, 
-        ['sandstorm'] = 16477, 
-        ['firestorm'] = 16478, 
-        ['snowstorm'] = 16479 
-    }, 
+        ['thunderstorm'] = 16475,
+        ['sandstorm'] = 16477,
+        ['firestorm'] = 16478,
+        ['snowstorm'] = 16479
+    },
     [2024] = {
-        ['thunderstorm'] = 16480, 
-        ['sandstorm'] = 16481, 
-        ['firestorm'] = 16482, 
-        ['snowstorm'] = 16483 
-    }, 
+        ['thunderstorm'] = 16480,
+        ['sandstorm'] = 16481,
+        ['firestorm'] = 16482,
+        ['snowstorm'] = 16483
+    },
     [2025] = {
-        ['thunderstorm'] = 16485, 
-        ['sandstorm'] = 16486, 
-        ['firestorm'] = 16487, 
-        ['snowstorm'] = 16488 
-    }, 
+        ['thunderstorm'] = 16485,
+        ['sandstorm'] = 16486,
+        ['firestorm'] = 16487,
+        ['snowstorm'] = 16488
+    },
     [2085] = {
-        ['thunderstorm'] = 16485, 
-        ['sandstorm'] = 16486, 
-        ['firestorm'] = 16487, 
-        ['snowstorm'] = 16488 
-    } 
+        ['thunderstorm'] = 16485,
+        ['sandstorm'] = 16486,
+        ['firestorm'] = 16487,
+        ['snowstorm'] = 16488
+    }
 }
 
 local ELEMENTAL_STORM_BOSS_ACHIEVEMENTS = {
     ['thunderstorm'] = Achievement({
         id = 16461,
         criteria = {55464, 55468, 55470, 55475}
-    }), 
+    }),
     ['sandstorm'] = Achievement({
         id = 16461,
         criteria = {55463, 55467, 55469, 55476}
-    }), 
+    }),
     ['firestorm'] = Achievement({
         id = 16461,
         criteria = {55461, 55465, 55471, 55477}
-    }), 
+    }),
     ['snowstorm'] = Achievement({
         id = 16461,
         criteria = {55462, 55466, 55472, 55473, 55474, 55478}
-    }) 
+    })
 }
 
 local ELEMENTAL_STORM_PET_REWARDS = {
@@ -1378,46 +1360,46 @@ local ELEMENTAL_STORM_PET_REWARDS = {
         item = 200263,
         id = 3310,
         note = L['elemental_storm_thunderstorm']
-    }), 
+    }),
     ['sandstorm'] = Pet({
         item = 200183,
         id = 3355,
         note = L['elemental_storm_sandstorm']
-    }), 
+    }),
     ['firestorm'] = Pet({
         item = 200255,
         id = 3289,
         note = L['elemental_storm_firestorm']
-    }), 
+    }),
     ['snowstorm'] = Pet({
         item = 200260,
         id = 3299,
         note = L['elemental_storm_snowstorm']
-    }) 
+    })
 }
 
 local ELEMENTAL_STORM_FORMULA_REWARDS = {
-    ['all'] = Recipe({item = 194641, profession = 755}), 
+    ['all'] = Recipe({item = 194641, profession = 755}),
     ['thunderstorm'] = Recipe({
         item = 200911,
         profession = 333,
         note = L['elemental_storm_thunderstorm']
-    }), 
+    }),
     ['sandstorm'] = Recipe({
         item = 200912,
         profession = 333,
         note = L['elemental_storm_sandstorm']
-    }), 
+    }),
     ['firestorm'] = Recipe({
         item = 200913,
         profession = 333,
         note = L['elemental_storm_firestorm']
-    }), 
+    }),
     ['snowstorm'] = Recipe({
         item = 200914,
         profession = 333,
         note = L['elemental_storm_snowstorm']
-    }) 
+    })
 }
 
 local function prepTransmog(item, slot, note)
@@ -1427,24 +1409,24 @@ end
 
 local ELEMENTAL_STORM_TRANSMOG_REWARDS = {
     ['thunderstorm'] = {
-        prepTransmog(200180, L['staff'], '{npc:193653}'), 
-        prepTransmog(200170, L['bow'], '{npc:193647}'), 
-        prepTransmog(200136, L['plate'], '{npc:193674}') 
+        prepTransmog(200180, L['staff'], '{npc:193653}'),
+        prepTransmog(200170, L['bow'], '{npc:193647}'),
+        prepTransmog(200136, L['plate'], '{npc:193674}')
     },
     ['sandstorm'] = {
-        prepTransmog(200231, L['shield'], '{npc:193644}'), 
-        prepTransmog(200145, L['2h_sword'], '{npc:193652}') 
+        prepTransmog(200231, L['shield'], '{npc:193644}'),
+        prepTransmog(200145, L['2h_sword'], '{npc:193652}')
     },
     ['firestorm'] = {
-        prepTransmog(200307, L['1h_axe'], '{npc:193650}'), 
-        prepTransmog(200150, L['1h_mace'], '{npc:193648}'), 
-        prepTransmog(200155, L['shield'], '{npc:193675}'), 
-        prepTransmog(200181, L['1h_sword'], '{npc:193686}') 
+        prepTransmog(200307, L['1h_axe'], '{npc:193650}'),
+        prepTransmog(200150, L['1h_mace'], '{npc:193648}'),
+        prepTransmog(200155, L['shield'], '{npc:193675}'),
+        prepTransmog(200181, L['1h_sword'], '{npc:193686}')
     },
     ['snowstorm'] = {
-        prepTransmog(200301, L['polearm'], '{npc:193645}'), 
-        prepTransmog(200311, L['1h_mace'], '{npc:193655}'), 
-        prepTransmog(200250, L['warglaive'], '{npc:193677}') 
+        prepTransmog(200301, L['polearm'], '{npc:193645}'),
+        prepTransmog(200311, L['1h_mace'], '{npc:193655}'),
+        prepTransmog(200250, L['warglaive'], '{npc:193677}')
     }
 }
 
@@ -1500,7 +1482,7 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_MOB_ACHIVEMENTS['all'],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['all'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['all'][2], Spacer(),
-        Section(L['elemental_storm_thunderstorm']), 
+        Section(L['elemental_storm_thunderstorm']),
         getStormAchievement(self.mapID, 'thunderstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['thunderstorm'],
         ELEMENTAL_STORM_PET_REWARDS['thunderstorm'],
@@ -1510,7 +1492,8 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['thunderstorm'][3],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['thunderstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['thunderstorm'][2],
-        Spacer(), Section(L['elemental_storm_sandstorm']), 
+
+        Spacer(), Section(L['elemental_storm_sandstorm']),
         getStormAchievement(self.mapID, 'sandstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['sandstorm'],
         ELEMENTAL_STORM_PET_REWARDS['sandstorm'],
@@ -1519,7 +1502,8 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['sandstorm'][2],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['sandstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['sandstorm'][2],
-        Spacer(), Section(L['elemental_storm_firestorm']), 
+
+        Spacer(), Section(L['elemental_storm_firestorm']),
         getStormAchievement(self.mapID, 'firestorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['firestorm'],
         ELEMENTAL_STORM_PET_REWARDS['firestorm'],
@@ -1530,7 +1514,8 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['firestorm'][4],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['firestorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['firestorm'][2],
-        Spacer(), Section(L['elemental_storm_snowstorm']), 
+
+        Spacer(), Section(L['elemental_storm_snowstorm']),
         getStormAchievement(self.mapID, 'snowstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['snowstorm'],
         ELEMENTAL_STORM_PET_REWARDS['snowstorm'],
@@ -1540,6 +1525,7 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['snowstorm'][3],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['snowstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['snowstorm'][2],
+
         Spacer(), ELEMENTAL_STORM_FORMULA_REWARDS['all']
     }
 end
@@ -1552,7 +1538,7 @@ hooksecurefunc(AreaPOIPinMixin, 'TryShowTooltip', function(self)
         local group = ns.groups.ELEMENTAL_STORM
         local stormType = ELEMENTAL_STORM_AREA_POIS[self.areaPoiID]
 
-        if ELEMENTAL_STORM_MOB_ACHIVEMENTS[mapID] then 
+        if ELEMENTAL_STORM_MOB_ACHIVEMENTS[mapID] then
             if stormType and group:GetDisplay(mapID) then
                 local rewards = {
                     ELEMENTAL_STORM_MOB_ACHIVEMENTS['all'], Spacer(),
@@ -1588,19 +1574,14 @@ hooksecurefunc(AreaPOIPinMixin, 'TryShowTooltip', function(self)
     end
 end)
 
-
 local ElusiveCreature = ns.Class('ElusiveCreature', ns.node.Node, {
     icon = 644271,
-    requires = ns.requirement.Item(193906), 
+    requires = ns.requirement.Item(193906),
     group = ns.groups.ELUSIVE_CREATURE,
     note = L['elusive_creature_note']
-}) 
+})
 
 ns.node.ElusiveCreature = ElusiveCreature
-
-
-
-
 
 ns.node.MoteOfNaszuro = Class('MoteOfNaszuro', Collectible, {
     icon = 5098442,
@@ -1608,29 +1589,28 @@ ns.node.MoteOfNaszuro = Class('MoteOfNaszuro', Collectible, {
     rewards = {Pet({item = 206040, id = 3581})}
 })
 
-
 local GRAND_HUNT_BAG_REWARDS = {
-    Mount({item = 192791, id = 1635}), 
-    Pet({item = 200276, id = 3311}), 
-    Pet({item = 200290, id = 3325}) 
+    Mount({item = 192791, id = 1635}),
+    Pet({item = 200276, id = 3311}),
+    Pet({item = 200290, id = 3325})
 }
 
 local GRAND_HUNT_AREA_POIS = {
-    [7089] = GRAND_HUNT_BAG_REWARDS, 
-    [7090] = GRAND_HUNT_BAG_REWARDS, 
-    [7091] = GRAND_HUNT_BAG_REWARDS, 
-    [7092] = GRAND_HUNT_BAG_REWARDS, 
-    [7093] = GRAND_HUNT_BAG_REWARDS, 
-    [7094] = GRAND_HUNT_BAG_REWARDS, 
-    [7095] = GRAND_HUNT_BAG_REWARDS, 
-    [7096] = GRAND_HUNT_BAG_REWARDS, 
-    [7097] = GRAND_HUNT_BAG_REWARDS, 
-    [7053] = GRAND_HUNT_BAG_REWARDS, 
-    [7099] = GRAND_HUNT_BAG_REWARDS, 
-    [7342] = GRAND_HUNT_BAG_REWARDS, 
-    [7343] = GRAND_HUNT_BAG_REWARDS, 
-    [7344] = GRAND_HUNT_BAG_REWARDS, 
-    [7345] = GRAND_HUNT_BAG_REWARDS 
+    [7089] = GRAND_HUNT_BAG_REWARDS,
+    [7090] = GRAND_HUNT_BAG_REWARDS,
+    [7091] = GRAND_HUNT_BAG_REWARDS,
+    [7092] = GRAND_HUNT_BAG_REWARDS,
+    [7093] = GRAND_HUNT_BAG_REWARDS,
+    [7094] = GRAND_HUNT_BAG_REWARDS,
+    [7095] = GRAND_HUNT_BAG_REWARDS,
+    [7096] = GRAND_HUNT_BAG_REWARDS,
+    [7097] = GRAND_HUNT_BAG_REWARDS,
+    [7053] = GRAND_HUNT_BAG_REWARDS,
+    [7099] = GRAND_HUNT_BAG_REWARDS,
+    [7342] = GRAND_HUNT_BAG_REWARDS,
+    [7343] = GRAND_HUNT_BAG_REWARDS,
+    [7344] = GRAND_HUNT_BAG_REWARDS,
+    [7345] = GRAND_HUNT_BAG_REWARDS
 }
 
 local GrandHunt = Class('GrandHunt', Collectible, {
@@ -1644,15 +1624,15 @@ local GrandHunt = Class('GrandHunt', Collectible, {
         end
         return true
     end
-}) 
+})
 
 function GrandHunt.getters:rewards()
     local rewards = {
-        Achievement({id = 16544}), 
+        Achievement({id = 16544}),
         Achievement({
             id = 16541,
             criteria = {id = 1, qty = true, suffix = L['longhunter_suffix']}
-        }), 
+        }),
         Achievement({
             id = 16545,
             criteria = {
@@ -1660,22 +1640,22 @@ function GrandHunt.getters:rewards()
                 qty = true,
                 suffix = L['the_best_at_what_i_do_suffix']
             }
-        }), 
-        Achievement({id = 16540, criteria = self.criteria}), 
+        }),
+        Achievement({id = 16540, criteria = self.criteria}),
         Achievement({
             id = 16543,
             criteria = {
-                55746, 
-                55747, 
-                55748, 
-                55749, 
-                55750, 
-                55751, 
-                55752, 
-                55753, 
-                55754 
+                55746,
+                55747,
+                55748,
+                55749,
+                55750,
+                55751,
+                55752,
+                55753,
+                55754
             }
-        }) 
+        })
     }
     for k, v in pairs(GRAND_HUNT_BAG_REWARDS) do table.insert(rewards, v) end
     return rewards
@@ -1685,16 +1665,15 @@ ns.node.GrandHunt = GrandHunt
 
 ns.hooks.areapoievent.Add(ns.groups.GRAND_HUNTS, GRAND_HUNT_AREA_POIS)
 
-
 hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
     if select(2, C_AddOns.IsAddOnLoaded('RareScanner')) then
         local status, result = pcall(function()
             return _G['RareScannerDB'].profiles.Default.map
                        .tooltipsOnIngameIcons
         end)
-        if status == true then 
+        if status == true then
             if result == true then return end
-        else 
+        else
             return
         end
     end
@@ -1721,19 +1700,18 @@ hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
     GameTooltip:Show()
 end)
 
-
 local Celestine = Class('Celestine', Vendor, {
     id = 210608,
     sublabel = L['dreamsurge_sublabel'],
     note = L['celestine_vendor_note'],
     rewards = {
-        Mount({item = 198824, id = 1671, count = '1000'}), 
-        Toy({item = 209858, count = '500'}), 
-        Toy({item = 209944, count = '500'}), 
-        Pet({item = 205024, id = 3523, count = '250'}), 
-        Pet({item = 205010, id = 3516, count = '250'}) 
+        Mount({item = 198824, id = 1671, count = '1000'}),
+        Toy({item = 209858, count = '500'}),
+        Toy({item = 209944, count = '500'}),
+        Pet({item = 205024, id = 3523, count = '250'}),
+        Pet({item = 205010, id = 3516, count = '250'})
     }
-}) 
+})
 
 ns.node.Celestine = Celestine
 
@@ -1743,7 +1721,7 @@ local RenewedMagmammoth = Class('RenewedMagmammoth', Collectible, {
     vignette = 5751,
     sublabel = L['dreamsurge_sublabel'],
     rewards = {
-        Mount({item = 192807, id = 1645}) 
+        Mount({item = 192807, id = 1645})
     }
 })
 
@@ -1754,23 +1732,21 @@ end
 
 ns.node.RenewedMagmammoth = RenewedMagmammoth
 
-
 local RichSoil = Class('RichSoil', Node, {
     label = L['rich_soil_label'],
     icon = 4554355,
     group = ns.groups.RICH_SOIL,
     note = L['rich_soil_note']
-}) 
+})
 
 ns.node.RichSoil = RichSoil
-
 
 local CluedIn = Class('CluedIn', Collectible, {
     icon = 618973,
     note = L['clued_in_note'],
     rewards = {
         Achievement({
-            id = 19787, 
+            id = 19787,
             criteria = {
                 id = 1,
                 qty = true,
@@ -1783,62 +1759,59 @@ local CluedIn = Class('CluedIn', Collectible, {
 
 ns.node.CluedIn = CluedIn
 
-
 local GoggleWobble = Class('GoggleWobble', Collectible, {
     id = 207763,
     icon = 133023,
     note = L['goggle_wobble_note'],
-    requires = ns.requirement.Spell(414539), 
+    requires = ns.requirement.Spell(414539),
     group = ns.groups.GOGGLE_WOBBLE
-}) 
+})
 
 ns.node.GoggleWobble = GoggleWobble
-
 
 local JustOneMoreThing = Class('JustOneMoreThing', Collectible, {
     questCount = true,
     icon = 1411833,
     note = L['just_one_more_thing_note'],
     group = ns.groups.JUST_ONE_MORE_THING
-}) 
+})
 
 ns.node.JustOneMoreThing = JustOneMoreThing
 
-
 ns.hooks.worldquest.Add(ns.groups.RARE, {
-    [69930] = { 
-        Transmog({item = 200736, slot = L['cloth']}), 
-        Transmog({item = 200739, slot = L['leather']}), 
-        Transmog({item = 200740, slot = L['mail']}), 
-        Transmog({item = 200742, slot = L['plate']}) 
+    [69930] = {
+        Transmog({item = 200736, slot = L['cloth']}),
+        Transmog({item = 200739, slot = L['leather']}),
+        Transmog({item = 200740, slot = L['mail']}),
+        Transmog({item = 200742, slot = L['plate']})
     },
-    [69929] = { 
-        Transmog({item = 200687, slot = L['cloth']}), 
-        Transmog({item = 200688, slot = L['leather']}), 
-        Transmog({item = 200733, slot = L['mail']}), 
-        Transmog({item = 200734, slot = L['plate']}) 
+    [69929] = {
+        Transmog({item = 200687, slot = L['cloth']}),
+        Transmog({item = 200688, slot = L['leather']}),
+        Transmog({item = 200733, slot = L['mail']}),
+        Transmog({item = 200734, slot = L['plate']})
     },
-    [69927] = { 
-        Transmog({item = 200654, slot = L['cloth']}), 
-        Transmog({item = 200660, slot = L['leather']}), 
-        Transmog({item = 200661, slot = L['mail']}), 
-        Transmog({item = 200663, slot = L['plate']}) 
+    [69927] = {
+        Transmog({item = 200654, slot = L['cloth']}),
+        Transmog({item = 200660, slot = L['leather']}),
+        Transmog({item = 200661, slot = L['mail']}),
+        Transmog({item = 200663, slot = L['plate']})
     },
-    [69928] = { 
-        Transmog({item = 200743, slot = L['cloth']}), 
-        Transmog({item = 200744, slot = L['leather']}), 
-        Transmog({item = 200745, slot = L['mail']}), 
-        Transmog({item = 200746, slot = L['plate']}), 
-        Transmog({item = 200763, slot = L['cloak']}) 
+    [69928] = {
+        Transmog({item = 200743, slot = L['cloth']}),
+        Transmog({item = 200744, slot = L['leather']}),
+        Transmog({item = 200745, slot = L['mail']}),
+        Transmog({item = 200746, slot = L['plate']}),
+        Transmog({item = 200763, slot = L['cloak']})
     },
-    [74892] = { 
-        Transmog({item = 204409, slot = L['cloth']}), 
-        Transmog({item = 204408, slot = L['cloth']}), 
-        Transmog({item = 204418, slot = L['leather']}), 
-        Transmog({item = 204419, slot = L['leather']}), 
-        Transmog({item = 204426, slot = L['mail']}), 
-        Transmog({item = 204425, slot = L['mail']}), 
-        Transmog({item = 204431, slot = L['plate']}), 
-        Transmog({item = 204432, slot = L['plate']}) 
+    [74892] = {
+        Transmog({item = 204409, slot = L['cloth']}),
+        Transmog({item = 204408, slot = L['cloth']}),
+        Transmog({item = 204418, slot = L['leather']}),
+        Transmog({item = 204419, slot = L['leather']}),
+        Transmog({item = 204426, slot = L['mail']}),
+        Transmog({item = 204425, slot = L['mail']}),
+        Transmog({item = 204431, slot = L['plate']}),
+        Transmog({item = 204432, slot = L['plate']})
     }
 })

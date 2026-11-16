@@ -1,14 +1,12 @@
 local _, tpm = ...
 
-
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
-
 local db = {}
 local APPEND = L["AddonNamePrint"]
-local globalWidth, globalHeight = 40, 40 
+local globalWidth, globalHeight = 40, 40
 tpm.TEXTURE_SCALE = 0
 
 function tpm:GetButtonSize()
@@ -22,14 +20,13 @@ function tpm:IsSecret(value)
 	return issecretvalue(value)
 end
 
-
 tpm.AvailableSeasonalTeleports = {}
 
 local shortNames = {
 	[410080] = L["The Vortex Pinnacle"],
 	[424142] = L["Throne of the Tides"],
 	[445424] = L["Grim Batol"],
-	[1254555] = L["Pit of Saron"],	
+	[1254555] = L["Pit of Saron"],
 	[131204] = L["Temple of the Jade Serpent"],
 	[131205] = L["Stormstout Brewery"],
 	[131206] = L["Shado-Pan Monastery"],
@@ -47,14 +44,14 @@ local shortNames = {
 	[159897] = L["Auchindoun"],
 	[159898] = L["Skyreach"],
 	[159902] = L["Upper Blackrock Spire"],
-	[1254557] = L["Skyreach"], 
+	[1254557] = L["Skyreach"],
 	[393764] = L["Halls of Valor"],
 	[410078] = L["Neltharion's Lair"],
 	[393766] = L["Court of Stars"],
 	[373262] = L["Karazhan"],
 	[424153] = L["Black Rook Hold"],
 	[424163] = L["Darkheart Thicket"],
-	[1254551] = L["Seat of the Triumvirate"], 
+	[1254551] = L["Seat of the Triumvirate"],
 	[410071] = L["Freehold"],
 	[410074] = L["The Underrot"],
 	[373274] = L["Mechagon"],
@@ -64,8 +61,8 @@ local shortNames = {
 	[464256] = L["Siege of Boralus"],
 	[467553] = L["The MOTHERLODE!!"],
 	[467555] = L["The MOTHERLODE!!"],
-	[1286828] = L["Temple of Sethraliss"], 
-	[1286831] = L["Kings' Rest"], 
+	[1286828] = L["Temple of Sethraliss"],
+	[1286831] = L["Kings' Rest"],
 	[354462] = L["The Necrotic Wake"],
 	[354463] = L["Plaguefall"],
 	[354464] = L["Mists of Tirna Scithe"],
@@ -81,7 +78,7 @@ local shortNames = {
 	[393256] = L["Ruby Life Pools"],
 	[393262] = L["The Nokhud Offensive"],
 	[393267] = L["Brackenhide Hollow"],
-	[393273] = L["Algeth'ar Academy"],  
+	[393273] = L["Algeth'ar Academy"],
 	[393276] = L["Neltharus"],
 	[393279] = L["The Azure Vault"],
 	[393283] = L["Halls of Infusion"],
@@ -102,15 +99,15 @@ local shortNames = {
 	[1237215] = L["Eco-Dome Al'dani"],
 	[1226482] = L["Liberation of Undermine"],
 	[1239155] = L["Manaforge Omega"],
-	[1254400] = L["Windrunner Spire"], 
-	[1254559] = L["Maisara Caverns"], 
-	[1254563] = L["Nexus-Point Xenas"], 
-	[1254572] = L["Magisters' Terrace"], 
-	[1286801] = L["The Blinding Vale"], 
-	[1286804] = L["Voidscar Arena"], 
-	[1286807] = L["Den of Nalorakk"], 
-	[1286809] = L["Murder Row"], 
-	[1286812] = L["Altar of Fangs"], 
+	[1254400] = L["Windrunner Spire"],
+	[1254559] = L["Maisara Caverns"],
+	[1254563] = L["Nexus-Point Xenas"],
+	[1254572] = L["Magisters' Terrace"],
+	[1286801] = L["The Blinding Vale"],
+	[1286804] = L["Voidscar Arena"],
+	[1286807] = L["Den of Nalorakk"],
+	[1286809] = L["Murder Row"],
+	[1286812] = L["Altar of Fangs"],
 	[3561] = L["Stormwind"],
 	[3562] = L["Ironforge"],
 	[3563] = L["Undercity"],
@@ -124,11 +121,11 @@ local shortNames = {
 	[49358] = L["Stonard"],
 	[49359] = L["Theramore"],
 	[53140] = L["Dalaran - Northrend"],
-	[88342] = L["Tol Barad"], 
-	[88344] = L["Tol Barad"], 
+	[88342] = L["Tol Barad"],
+	[88344] = L["Tol Barad"],
 	[120145] = L["Dalaran - Ancient"],
-	[132621] = L["Vale of Eternal Blossoms"], 
-	[132627] = L["Vale of Eternal Blossoms"], 
+	[132621] = L["Vale of Eternal Blossoms"],
+	[132627] = L["Vale of Eternal Blossoms"],
 	[176242] = L["Warspear"],
 	[176248] = L["Stormshield"],
 	[193759] = L["Hall of the Guardian"],
@@ -151,11 +148,11 @@ local shortNames = {
 	[49360] = L["Theramore"],
 	[49361] = L["Stonard"],
 	[53142] = L["Dalaran - Northrend"],
-	[88345] = L["Tol Barad"], 
-	[88346] = L["Tol Barad"], 
+	[88345] = L["Tol Barad"],
+	[88346] = L["Tol Barad"],
 	[120146] = L["Dalaran - Ancient"],
-	[132620] = L["Vale of Eternal Blossoms"], 
-	[132626] = L["Vale of Eternal Blossoms"], 
+	[132620] = L["Vale of Eternal Blossoms"],
+	[132626] = L["Vale of Eternal Blossoms"],
 	[176244] = L["Warspear"],
 	[176246] = L["Stormshield"],
 	[224871] = L["Dalaran - Broken Isles"],
@@ -164,45 +161,44 @@ local shortNames = {
 	[344597] = L["Oribos"],
 	[395289] = L["Valdrakken"],
 	[446534] = L["Dornogal"],
-	[1259194] = L["Silvermoon City"], 
+	[1259194] = L["Silvermoon City"],
 }
 
 local tpTable = {
-	{ id = 6948, type = "item", hearthstone = true }, 
-	{ id = 1233637, type = "housing", faction = "Alliance"}, 
-	{ id = 1233637, type = "housing", faction = "Horde"}, 
-	{ id = 556, type = "spell" }, 
-	{ id = 110560, type = "toy", quest = { 34378, 34586 } }, 
-	{ id = 140192, type = "toy", quest = { 44184, 44663 } }, 
-	{ type = "wormholes", iconId = 4620673 }, 
-	{ type = "item_teleports", iconId = 133655 }, 
-	{ id = 1, type = "flyout", iconId = 237509, subtype = "mage" }, 
-	{ id = 8, type = "flyout", iconId = 237509, subtype = "mage" }, 
-	{ id = 11, type = "flyout", iconId = 135744, subtype = "mage" }, 
-	{ id = 12, type = "flyout", iconId = 135748, subtype = "mage" }, 
-	{ id = 126892, type = "spell" }, 
-	{ id = 50977, type = "spell" }, 
-	{ id = 18960, type = "spell" }, 
-	{ id = 193753, type = "spell" }, 
-	{ id = 312370, type = "spell" }, 
-	{ id = 312372, type = "spell" }, 
-	{ id = 265225, type = "spell" }, 
-	{ id = 1238686, type = "spell" }, 
+	{ id = 6948, type = "item", hearthstone = true },
+	{ id = 1233637, type = "housing", faction = "Alliance"},
+	{ id = 1233637, type = "housing", faction = "Horde"},
+	{ id = 556, type = "spell" },
+	{ id = 110560, type = "toy", quest = { 34378, 34586 } },
+	{ id = 140192, type = "toy", quest = { 44184, 44663 } },
+	{ type = "wormholes", iconId = 4620673 },
+	{ type = "item_teleports", iconId = 133655 },
+	{ id = 1, type = "flyout", iconId = 237509, subtype = "mage" },
+	{ id = 8, type = "flyout", iconId = 237509, subtype = "mage" },
+	{ id = 11, type = "flyout", iconId = 135744, subtype = "mage" },
+	{ id = 12, type = "flyout", iconId = 135748, subtype = "mage" },
+	{ id = 126892, type = "spell" },
+	{ id = 50977, type = "spell" },
+	{ id = 18960, type = "spell" },
+	{ id = 193753, type = "spell" },
+	{ id = 312370, type = "spell" },
+	{ id = 312372, type = "spell" },
+	{ id = 265225, type = "spell" },
+	{ id = 1238686, type = "spell" },
 
-	{ id = 230, type = "flyout", iconId = 574788, name = L["Cataclysm"], subtype = "path" }, 
-	{ id = 84, type = "flyout", iconId = 328269, name = L["Mists of Pandaria"], subtype = "path" }, 
-	{ id = 96, type = "flyout", iconId = 1413856, name = L["Warlords of Draenor"], subtype = "path" }, 
-	{ id = 224, type = "flyout", iconId = 1260827, name = L["Legion"], subtype = "path" }, 
-	{ id = 223, type = "flyout", iconId = 1869493, name = L["Battle for Azeroth"], subtype = "path" }, 
-	{ id = 220, type = "flyout", iconId = 236798, name = L["Shadowlands"], subtype = "path" }, 
-	{ id = 222, type = "flyout", iconId = 4062765, name = L["Shadowlands Raids"], subtype = "path" }, 
-	{ id = 227, type = "flyout", iconId = 4640496, name = L["Dragonflight"], subtype = "path" }, 
-	{ id = 231, type = "flyout", iconId = 5342925, name = L["Dragonflight Raids"], subtype = "path" }, 
-	{ id = 232, type = "flyout", iconId = 5872031, name = L["The War Within"], subtype = "path" }, 
-	{ id = 242, type = "flyout", iconId = 6997112, name = L["The War Within Raids"], subtype = "path" }, 
-	{ id = 246, type = "flyout", iconId = 7266215, name = L["Midnight"], subtype = "path", currentExpansion = true }, 
+	{ id = 230, type = "flyout", iconId = 574788, name = L["Cataclysm"], subtype = "path" },
+	{ id = 84, type = "flyout", iconId = 328269, name = L["Mists of Pandaria"], subtype = "path" },
+	{ id = 96, type = "flyout", iconId = 1413856, name = L["Warlords of Draenor"], subtype = "path" },
+	{ id = 224, type = "flyout", iconId = 1260827, name = L["Legion"], subtype = "path" },
+	{ id = 223, type = "flyout", iconId = 1869493, name = L["Battle for Azeroth"], subtype = "path" },
+	{ id = 220, type = "flyout", iconId = 236798, name = L["Shadowlands"], subtype = "path" },
+	{ id = 222, type = "flyout", iconId = 4062765, name = L["Shadowlands Raids"], subtype = "path" },
+	{ id = 227, type = "flyout", iconId = 4640496, name = L["Dragonflight"], subtype = "path" },
+	{ id = 231, type = "flyout", iconId = 5342925, name = L["Dragonflight Raids"], subtype = "path" },
+	{ id = 232, type = "flyout", iconId = 5872031, name = L["The War Within"], subtype = "path" },
+	{ id = 242, type = "flyout", iconId = 6997112, name = L["The War Within Raids"], subtype = "path" },
+	{ id = 246, type = "flyout", iconId = 7266215, name = L["Midnight"], subtype = "path", currentExpansion = true },
 }
-
 
 function tpm:GetShortName(spellId)
 	return shortNames[spellId]
@@ -230,24 +226,24 @@ function tpm:UpdateAvailableSeasonalTeleports()
 
 	local seasonalTeleports = {
 		[1] = {
-			[161] = 159898, 
-			[402] = 393273, 
-			[556] = 1254555, 
-			[557] = 1254400, 
-			[558] = 1254572, 
-			[559] = 1254563, 
-			[560] = 1254559, 
-			[239] = 1254551, 
+			[161] = 159898,
+			[402] = 393273,
+			[556] = 1254555,
+			[557] = 1254400,
+			[558] = 1254572,
+			[559] = 1254563,
+			[560] = 1254559,
+			[239] = 1254551,
 		},
 		[2] = {
-			[249] = 1286831, 
-			[250] = 1286828, 
-			[399] = 393256, 
-			[584] = 1286801, 
-			[585] = 1286804, 
-			[586] = 1286807, 
-			[587] = 1286809, 
-			[588] = 1286812, 
+			[249] = 1286831,
+			[250] = 1286828,
+			[399] = 393256,
+			[584] = 1286801,
+			[585] = 1286804,
+			[586] = 1286807,
+			[587] = 1286809,
+			[588] = 1286812,
 		},
 	}
 
@@ -289,8 +285,8 @@ function tpm:updateHearthstone()
 	end
 
 	if db["Teleports:Hearthstone"] == "rng" then
-		hearthstoneButton.pendingIconItem = nil 
-		hearthstoneButton.icon:SetTexture(1669494) 
+		hearthstoneButton.pendingIconItem = nil
+		hearthstoneButton.icon:SetTexture(1669494)
 		hearthstoneButton:SetAttribute("type", "toy")
 		tpm:SetRandomHearthstoneOnButton(hearthstoneButton)
 	elseif db["Teleports:Hearthstone"] == "disabled" then
@@ -371,19 +367,19 @@ local function createAnchors()
 	buttonsFrameLeft:SetPoint("TOPRIGHT", GameMenuFrame,  "TOPLEFT", -globalHeight + 1, -buttonFrameYOffset - 35)--lnui
 	buttonsFrameRight:SetPoint("TOPLEFT", GameMenuFrame.mmbct, "TOPRIGHT", 0, -buttonFrameYOffset - 35)--lnui
 
-	buttonsFrameLeft.hearthstoneButton = nil 
+	buttonsFrameLeft.hearthstoneButton = nil
 
 	for _, teleport in ipairs(tpTable) do
 		local showHearthstone = db["Teleports:Hearthstone"] ~= "disabled"
 		local texture
 		local known
 
-		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then 
+		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then
 			tpm:DebugPrint("Overwriting main HS with user set HS")
 			teleport.type = "toy"
 			known = true
 			if db["Teleports:Hearthstone"] == "rng" then
-				texture = 1669494 
+				texture = 1669494
 				teleport.id = tpm:GetRandomHearthstone()
 				known = teleport.id ~= nil
 			else
@@ -406,7 +402,7 @@ local function createAnchors()
 			known = true
 		end
 
-		if showHearthstone and not known and teleport.hearthstone and db["Teleports:Hearthstone"] == "none" then 
+		if showHearthstone and not known and teleport.hearthstone and db["Teleports:Hearthstone"] == "none" then
 			print(APPEND .. L["No Hearthtone In Bags"])
 		end
 
@@ -415,13 +411,13 @@ local function createAnchors()
 			local button = tpm.SecureButton:Create(buttonsFrameLeft, teleport.type, nil, teleport.id , teleport.hearthstone)
 			local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
 			button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
-			if teleport.hearthstone then 
+			if teleport.hearthstone then
 				buttonsFrameLeft.hearthstoneButton = button
 			end
 			buttonsFrameLeft:IncrementButtons()
 		elseif teleport.type == "housing" and C_Housing and C_Housing.HasHousingExpansionAccess() then
 			local playerFaction = UnitFactionGroup("player")
-			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then 
+			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then
 				local button = tpm.Housing:CreateSecureHousingButton(teleport.faction)
 				button:SetParent(buttonsFrameLeft)
 				local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
@@ -455,7 +451,7 @@ local function createAnchors()
 	end
 
 	CreateCurrentSeasonTeleports()
-	tpm:updateHearthstone() 
+	tpm:updateHearthstone()
 end
 
 function tpm:ReloadFrames()
@@ -481,7 +477,6 @@ function tpm:ReloadFrames()
 	if TeleportMeButtonsFrameRight then
 		TeleportMeButtonsFrameRight.reload = true
 	end
-
 
 	createAnchors()
 	tpm.Flyout:ReopenFlyout(openFlyoutKey)
@@ -520,7 +515,7 @@ function tpm:RefreshAvailableTeleports()
 	tpm:UpdateAvailableHearthstones()
 	tpm:UpdateAvailableWormholes()
 	tpm:UpdateAvailableItemTeleports()
-	if tpm.RefreshHearthstoneOptions then 
+	if tpm.RefreshHearthstoneOptions then
 		tpm:RefreshHearthstoneOptions()
 	end
 	tpm:ReloadFrames()

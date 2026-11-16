@@ -1,16 +1,6 @@
 local addonName, ns = ...
 local L = ns.L
 
-
-
-
-
-
-
-
-
-
-
 RoyMapGuide_MAP_DATA_TEMPLATES = {
     portal = { color = "portal", icon = 135860, text = "传送" },
     portal_stormwind = { color = "portal", icon = 135860, text = "暴风", title = "暴风城传送门" },
@@ -322,7 +312,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 55326473, template = "portal", title = "传送门", info = "[n]房间外[/n]\n暴风城传送门\n\n[n]房间内[/n]\n黑海岸传送门\n海加尔山传送门\n瓦尔莎拉传送门" },
         { coord = 48295403, template = "inn", text = "功能区", title = "旅店/专业训练师/兽栏/家宅", tags = {"inn", "profession", "stable", "vendor"}, isAggregate = true },
         { coord = 48135331, template = "inn", text = "旅店/烹饪/家宅◆", textA = "LEFT", title = "旅店/烹饪训练师/家宅商人", info = "[n]旅店老板[/n]\n塞琳尼\n\n[n]烹饪训练师[/n]\n阿雷贡\n\n[n]家宅商人[/n]\n艾兰蒂斯：出售7款家宅装饰[c]（巨龙群岛补给）[/c]", tags = {"inn", "profession", "vendor"}, isIndividual = true },
-        { coord = 54646014, template = "profession_mixed", text = "◆专业区", textA = "RIGHT", isAggregate = true }, 
+        { coord = 54646014, template = "profession_mixed", text = "◆专业区", textA = "RIGHT", isAggregate = true },
         { coord = 47895674, template = "profession_mixed", isAggregate = true },
         { coord = 54905941, template = "alchemy", text = "◆炼金/草药", textA = "RIGHT", title = "专业训练师", info = "[n]炼金术训练师[/n]\n泰兰希尔\n\n[n]草药学训练师[/n]\n艾什教授", type = {"Alchemy", "Herbalism"}, isIndividual = true },
         { coord = 48545422, template = "enchanting", text = "◆附魔", textA = "RIGHT", info = "附魔师法尔林·树影", isIndividual = true },

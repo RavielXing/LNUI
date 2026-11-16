@@ -30,10 +30,8 @@ local Entrance = ns.poi.Entrance
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 2248, settings = true})
 local dor = Map({id = 2339, settings = true})
-
 
 map.nodes[23335817] = Rare({
     id = 219281,
@@ -327,9 +325,6 @@ map.nodes[56833477] = Rare({
     }
 })
 
-
-
-
 map.nodes[59122348] = Treasure({
     quest = 82715,
     note = L['in_building'] .. ' ' .. L['web_wrapped_axe_note'],
@@ -538,12 +533,6 @@ map.nodes[31445130] = Treasure({
     rewards = {Pet({item = 224766, id = 4596})}
 })
 
-
-
-
-
-
-
 map.nodes[38337882] = ns.node.PetBattle({
     id = 223446,
     rewards = {
@@ -568,7 +557,6 @@ map.nodes[48163195] = ns.node.PetBattle({
         Achievement({id = 40153, criteria = 67131, oneline = true})
     }
 })
-
 
 dor.nodes[32456032] = PT.Alchemy({quest = 83840, id = 226265, parent = map.id})
 map.nodes[57696182] = PT.Alchemy({quest = 83841, id = 226266})
@@ -619,7 +607,6 @@ dor.nodes[61561850] =
     PT.Tailoring({quest = 83922, id = 226348, parent = map.id})
 map.nodes[56216102] = PT.Tailoring({quest = 83923, id = 226349})
 
-
 map.nodes[75752222] = SkyridingGlyph({
     rewards = {Achievement({id = 40166, criteria = 67178})}
 })
@@ -660,7 +647,6 @@ map.nodes[71904721] = SkyridingGlyph({
     rewards = {Achievement({id = 40166, criteria = 69245})}
 })
 
-
 map.nodes[37295254] = LoreObject({
     note = L['in_water'],
     rewards = {
@@ -697,7 +683,6 @@ map.nodes[42128025] = LoreObject({
     }
 })
 
-
 local DisturbedEarth_coords = {
     24596585, 24766923, 26126804, 26486518, 27026815, 27376393, 28836833,
     29406471, 29566735, 30086558, 30836687, 31847148, 31976586, 35946523,
@@ -725,7 +710,6 @@ for _, coord in ipairs(DisturbedEarth_coords) do
     map.nodes[coord] = DisturbedEarth()
 end
 
-
 map.nodes[41047295] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68171})}
 })
@@ -742,7 +726,6 @@ map.nodes[67484330] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68172})}
 })
 
-
 dor.nodes[50006188] = Collectible({
     icon = 4620670,
     label = '{achievement:40606}',
@@ -751,11 +734,8 @@ dor.nodes[50006188] = Collectible({
     parent = map.id
 })
 
-
 map.nodes[51262924] = ns.node.WorldsoulMemory({areaPoiID = 7838})
 map.nodes[55417749] = ns.node.WorldsoulMemory({areaPoiID = 7837})
-
-
 
 map.nodes[74334530] = Collectible({
     icon = 5633720,
@@ -767,7 +747,6 @@ map.nodes[74334530] = Collectible({
     },
     pois = {Path({Circle({origin = 71423755, radius = 3.5})})}
 })
-
 
 dor.nodes[60960531] = ns.node.Node({
     label = '{item:227710}',
@@ -781,7 +760,6 @@ dor.nodes[60960531] = ns.node.Node({
         Path({58700650, 61420248, 62900470, 62340547, 60980548})
     }
 })
-
 
 local rookeryLanding = ns.maps[2315] or
                            Map({id = 2315, settings = false, secret = true})
@@ -852,7 +830,6 @@ rookeryLanding.nodes[12481399] = Aradan({
         })
     }
 })
-
 
 dor.nodes[46185009] = Collectible({
     icon = 5793405,

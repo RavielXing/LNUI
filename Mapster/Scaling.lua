@@ -7,7 +7,7 @@ local Scale = Mapster:NewModule(MODNAME)
 local LibWindow = LibStub("LibWindow-1.1")
 
 local scaler, mousetracker
-local SOS = { 
+local SOS = {
 	dist = 0,
 	x = 0,
 	y = 0,
@@ -81,7 +81,7 @@ function Scale:OnDisable()
 	end
 end
 
-function GetScaleDistance() 
+function GetScaleDistance()
 	local left, top = SOS.left, SOS.top
 	local scale = SOS.EFscale
 
@@ -94,7 +94,7 @@ end
 
 function OnUpdate(self)
 	local scale = GetScaleDistance()/SOS.dist*SOS.scale
-	if scale < .2 then 
+	if scale < .2 then
 		scale = .2
 	elseif scale > 2 then
 		scale = 2

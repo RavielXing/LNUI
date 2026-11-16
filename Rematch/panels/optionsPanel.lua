@@ -19,9 +19,9 @@ rematch.events:Register(rematch.optionsPanel,"PLAYER_LOGIN",function(self)
     if not rematch.breedInfo:IsAnyBreedAddOnLoaded() then
         for index=#rematch.optionsList,1,-1 do
             local info = rematch.optionsList[index]
-            if info.group==18 then 
+            if info.group==18 then
                 tremove(rematch.optionsList,index)
-                if info.type=="header" then 
+                if info.type=="header" then
                     settings.ExpandedOptionsHeaders[index] = nil
                 end
             end
@@ -194,7 +194,7 @@ function rematch.optionsPanel:GetDropDownFrame(var)
     local frame = var and dropDownFrames[var]
     if frame then
         return frame
-    elseif var then 
+    elseif var then
         for _,info in ipairs(rematch.optionsList) do
             if info.var==var then
                 frame = CreateFrame("Button",nil,self,"RematchOptionsDropDownTemplate")
@@ -255,11 +255,11 @@ function rematch.optionsPanel:FillNormal(index)
         self.Check:SetPoint("LEFT",self.info.dependency and 16 or 0,0)
         self.dependencyUnchecked = self.info.dependency and not settings[self.info.dependency]
 
-        if settings[self.info.var]==nil then 
+        if settings[self.info.var]==nil then
             self.Text:SetTextColor(1,0.5,0.5)
-        elseif self.dependencyUnchecked then 
+        elseif self.dependencyUnchecked then
             self.Text:SetTextColor(0.5,0.5,0.5)
-        else 
+        else
             self.Text:SetTextColor(0.9,0.9,0.9)
         end
         self.Text:SetPoint("LEFT",self.Check,"RIGHT",2,0)
@@ -297,12 +297,12 @@ end
 function rematch.optionsPanel:SearchHit(mask,index)
     local info = rematch.optionsList[index]
     if info.text and rematch.utils:match(mask,info.text,info.tooltip) then
-        return true 
+        return true
     end
     if info.var and searchDependencies[info.var] then
         for _,dependant in ipairs(searchDependencies[info.var]) do
             if rematch.optionsPanel.SearchHit(self,mask,dependant) then
-                return true 
+                return true
             end
         end
     end
@@ -343,28 +343,27 @@ end
 
 function RematchOptionsListButtonMixin:OnClick()
     if not self.info or self.dependencyUnchecked then
-        return 
+        return
     end
     if self.info.type=="header" then
         rematch.optionsPanel.List:ToggleHeader(self.index)
         PlaySound(C.SOUND_HEADER_CLICK)
     elseif self.info.type=="check" then
         if settings[self.info.var]==nil then
-            return 
+            return
         end
         settings[self.info.var] = not settings[self.info.var]
-        if self.info.func then 
+        if self.info.func then
             rematch.optionsPanel.funcs[self.info.func](self)
         end
-        if self.info.update then 
+        if self.info.update then
             rematch.frame:Update()
-        else 
+        else
             rematch.optionsPanel:Update()
         end
         PlaySound(C.SOUND_CHECKBUTTON)
     end
 end
-
 
 rematch.optionsPanel.funcs = {}
 
@@ -400,8 +399,8 @@ end
 
 function rematch.optionsPanel.funcs:Anchor(anchor)
     if rematch.journal:IsActive() then
-        rematch.frame:Toggle() 
-        rematch.frame:Toggle() 
+        rematch.frame:Toggle()
+        rematch.frame:Toggle()
         if rematch.layout:GetMode()==0 then
             rematch.frame:ToggleMinimized()
         end
@@ -421,7 +420,7 @@ function rematch.optionsPanel.funcs:UseDefaultJournal()
         rematch.frame:Hide()
         rematch.frame:SetParent(UIParent)
         PetJournal:Show()
-        PetJournal_UpdatePetLoadOut() 
+        PetJournal_UpdatePetLoadOut()
     end
 end
 
@@ -456,13 +455,13 @@ function rematch.optionsPanel.funcs:CompactQueueList()
 end
 
 function rematch.optionsPanel.funcs:UpdateFilters()
-    rematch.filters:ForceUpdate() 
+    rematch.filters:ForceUpdate()
     rematch.petsPanel:Update()
 end
 
 function rematch.optionsPanel.funcs:UpdateHiddenPetFilter()
     rematch.filters:Set("Other","Hidden",nil)
-    rematch.menus:Hide() 
+    rematch.menus:Hide()
     rematch.filters:ForceUpdate()
     rematch.petsPanel:Update()
 end
@@ -530,17 +529,17 @@ end
 
 function rematch.optionsPanel.funcs:BreedSource(value)
     if value=="BattlePetBreedID" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
-        settings.BreedFormat = C.BREED_FORMAT_LETTERS 
+        settings.BreedFormat = C.BREED_FORMAT_LETTERS
     end
     rematch.breedInfo:ResetBreedSource()
-    rematch.optionsPanel:UpdateDropDown("BreedSource") 
+    rematch.optionsPanel:UpdateDropDown("BreedSource")
     rematch.optionsPanel:UpdateDropDown("BreedFormat")
     rematch.frame:Update()
 end
 
 function rematch.optionsPanel.funcs:BreedFormat(value)
     if value==C.BREED_FORMAT_ICONS and settings.BreedSource=="BattlePetBreedID" then
-        settings.BreedSource = "PetTracker" 
+        settings.BreedSource = "PetTracker"
         rematch.breedInfo:ResetBreedSource()
     end
     rematch.optionsPanel:UpdateDropDown("BreedSource")
@@ -551,7 +550,6 @@ end
 function rematch.optionsPanel.funcs:MousewheelSpeed(speed)
     rematch.optionsPanel.List:SetSpeed(speed)
 end
-
 
 rematch.optionsPanel.widgetSetup = {}
 
@@ -602,7 +600,7 @@ end
 function rematch.optionsPanel.OptionsManagementWidget.ExportButton:OnClick()
     local results = {}
     for k,v in pairs(settings:GetDefaults()) do
-        if type(v)=="table" then 
+        if type(v)=="table" then
             tinsert(results,k.."="..rematch.utils:GetSize(settings[k]))
         elseif v~=settings[k] then
             tinsert(results,k.."="..tostring(settings[k]))
@@ -620,7 +618,6 @@ end
 function rematch.optionsPanel.OptionsManagementWidget.ResetButton:OnClick()
     rematch.dialog:ShowDialog("ResetOptions")
 end
-
 
 rematch.optionsPanel.widgetUpdate = {}
 

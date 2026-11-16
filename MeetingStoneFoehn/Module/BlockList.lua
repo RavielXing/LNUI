@@ -259,16 +259,14 @@ function BlockList:OnInitialize()
     self.ModeDropdown = ModeDropdown
     self.mode = MODE_BLACK
 
-    if UI.native then
-        local search = UI:CreateNativeSearchBox(self)
-        search:SetSize(220, 26)
-        search:SetPoint('TOPRIGHT', MainPanel, 'TOPRIGHT', -20, -36)
-        search:HookScript('OnTextChanged', function()
-            self.searchText = search:GetQuery()
-            self:ApplySearch(true)
-        end)
-        self.SearchBox = search
-    end
+    local search = UI:CreateNativeSearchBox(self)
+    search:SetSize(220, 26)
+    search:SetPoint('TOPRIGHT', MainPanel, 'TOPRIGHT', -20, -36)
+    search:HookScript('OnTextChanged', function()
+        self.searchText = search:GetQuery()
+        self:ApplySearch(true)
+    end)
+    self.SearchBox = search
 
     local RemoveIgnore = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
     do
@@ -372,7 +370,7 @@ function BlockList:SetListMode(mode)
     else
         self:UpdateRows()
     end
-    -- 老UI没有搜索框，别多刷一遍列表。
+    -- 搜索框在OnInitialize里建，建好之前不用刷。
     if self.SearchBox then
         self:ApplySearch(true)
     end
@@ -540,7 +538,8 @@ local function Run()
         if IsControlKeyDown() then
             Profile:Block(activity:GetLeader(), Profile.BLOCK_LEADER, L['队长'])
         elseif IsShiftKeyDown() then
-            local title = activity:GetSummary()
+            -- 标题被暴雪隐藏时不按标题屏蔽，跟右键菜单那项一样灰着；也免得把藏起来的原文打到聊天框。
+            local title = not activity:IsTitleHidden() and activity:GetSummary()
             if title and title ~= '' then
                 -- 跟右键「屏蔽同标题玩家」同一件事，提示也一样，受“显示屏蔽提示”管。
                 if MEETINGSTONE_UI_DB.IGNORE_TIPS_LOG then

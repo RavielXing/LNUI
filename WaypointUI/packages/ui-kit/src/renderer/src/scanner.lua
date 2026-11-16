@@ -79,13 +79,13 @@ end
 
 function UIKit_Renderer_Scanner.ScanFrame(rootFrame)
     rootFrame = GetStretchScanRoot(rootFrame)
-    
+
     scanStackTop = 1
     scanStack[1] = rootFrame
 
     while scanStackTop > 0 do
         local frame = scanStack[scanStackTop]
-        scanStack[scanStackTop] = nil 
+        scanStack[scanStackTop] = nil
         scanStackTop = scanStackTop - 1
 
         AnalyzeFrameProperty(frame)

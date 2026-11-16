@@ -71,7 +71,6 @@ local function queuePaletteReload()
 	end)
 end
 
-
 local unitCategories = {
 	player = {"player", "pet"},
 	general = {"target", "targettarget", "targettargettarget", "focus", "focustarget", "pettarget"},
@@ -391,8 +390,6 @@ Config.getVariable = getVariable
 Config.hideRestrictedOption = hideRestrictedOption
 Config.hideBasicOption = hideBasicOption
 
-
-
 local function writeTable(tbl)
 	local data = ""
 	for key, value in pairs(tbl) do
@@ -445,7 +442,6 @@ local function loadGeneralOptions()
 
 		return MediaList[mediaType]
 	end
-
 
 	local barModules = {}
 	for	key, module in pairs(ShadowUF.modules) do
@@ -610,7 +606,7 @@ local function loadGeneralOptions()
 		table.wipe(quickIDMap)
 
 		for id, text in pairs(ShadowUF.db.profile.units.player.text) do
-			
+
 			if text.anchorTo ~= "" and not text.default then
 				addTextParent.args[id .. ":label"] = addTextLabel
 				addTextParent.args[tostring(id)] = addText
@@ -2163,7 +2159,6 @@ local function loadGeneralOptions()
 		end
 	end
 
-
 	Config.classTable = {
 		order = 0,
 		type = "color",
@@ -2334,7 +2329,6 @@ local function loadUnitOptions()
 
 		return string.gsub(string.format("%.2f", coord), "%.00$", "")
 	end
-
 
 	local tagWizard = {}
 	Config.tagWizard = tagWizard
@@ -2569,7 +2563,6 @@ local function loadUnitOptions()
 			},
 		}
 
-
 		local function getCategoryOrder(info)
 			return info[#(info)] == "health" and 1 or info[#(info)] == "power" and 2 or info[#(info)] == "misc" and 3 or 4
 		end
@@ -2626,10 +2619,10 @@ local function loadUnitOptions()
 				},
 			},
 		}
-		
+
 		for parent, list in pairs(parentList) do
 			parent = string.sub(parent, 2)
-			
+
 			local module = ShadowUF.modules[parent]
 			if( not module or ShadowUF:IsModuleAvailable(module) ) then
 				tagWizard[parent] = Config.parentTable
@@ -4015,7 +4008,6 @@ local function loadUnitOptions()
 	local function disableIfCastName(info)
 		return not getVariable(info[2], "castBar", "name", "enabled")
 	end
-
 
 	Config.barTable = {
 		order = getModuleOrder,
@@ -5673,7 +5665,6 @@ local function loadUnitOptions()
 									if( ShadowUF.db.profile.advanced ) then
 										return position[info[#(info)]]
 									end
-
 
 									return position.movedAnchor or position[info[#(info)]]
 								end,

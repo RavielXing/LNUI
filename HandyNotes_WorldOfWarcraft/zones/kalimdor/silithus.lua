@@ -8,75 +8,72 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 81, settings = true})
 local fallenkingdom = ns.Map({id = 327, settings = true})
-
 
 map.nodes[67806680] = Rare({
     id = 50743,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 10212, type = L['cloak']}), 
-        Transmog({item = 10234, type = L['mail']}) 
+        Transmog({item = 10212, type = L['cloak']}),
+        Transmog({item = 10234, type = L['mail']})
     }
-}) 
+})
 
 map.nodes[44001720] = Rare({
     id = 50742,
     rewards = {
-        Transmog({item = 10277, type = L['plate']}), 
-        Transmog({item = 10145, type = L['leather']}), 
-        Transmog({item = 10188, type = L['leather']}) 
+        Transmog({item = 10277, type = L['plate']}),
+        Transmog({item = 10145, type = L['leather']}),
+        Transmog({item = 10188, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[54602660] = Rare({
     id = 50744,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 10104, type = L['cloth']}), 
-        Transmog({item = 10156, type = L['mail']}), 
-        Transmog({item = 10159, type = L['cloak']}) 
+        Transmog({item = 10104, type = L['cloth']}),
+        Transmog({item = 10156, type = L['mail']}),
+        Transmog({item = 10159, type = L['cloak']})
     }
-}) 
+})
 
 map.nodes[63608880] = Rare({
     id = 50746,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 10145, type = L['leather']}), 
-        Transmog({item = 10147, type = L['leather']}) 
+        Transmog({item = 10145, type = L['leather']}),
+        Transmog({item = 10147, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[42605660] = Rare({
     id = 50745,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 10277, type = L['plate']}), 
-        Transmog({item = 10216, type = L['cloth']}) 
+        Transmog({item = 10277, type = L['plate']}),
+        Transmog({item = 10216, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[33005340] = Rare({
     id = 50897,
     rewards = {
-        Transmog({item = 10282, type = L['plate']}), 
-        Transmog({item = 10109, type = L['leather']}) 
+        Transmog({item = 10282, type = L['plate']}),
+        Transmog({item = 10109, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[12345678] = Rare({
     id = 14474,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 10057, type = L['cloth']}), 
-        Transmog({item = 10234, type = L['mail']}) 
+        Transmog({item = 10057, type = L['cloth']}),
+        Transmog({item = 10234, type = L['mail']})
     },
     pois = {POI({32005000, 29705800})}
-}) 
-
+})
 
 map.nodes[51804700] = Safari.Beetle({
     pois = {
@@ -92,11 +89,11 @@ map.nodes[51804700] = Safari.Beetle({
             65604580, 65805140
         })
     }
-}) 
+})
 
 map.nodes[42006160] = Safari.DesertSpider({
     pois = {POI({33006840, 42006160, 43607800, 45805440, 46408060, 46608020})}
-}) 
+})
 
 map.nodes[35207700] = Safari.QirajiGuardling({
     pois = {
@@ -110,7 +107,7 @@ map.nodes[35207700] = Safari.QirajiGuardling({
             39408240, 41208020
         })
     }
-}) 
+})
 
 map.nodes[29601680] = Safari.RockViper({
     pois = {
@@ -121,7 +118,7 @@ map.nodes[29601680] = Safari.RockViper({
             32001500, 32601220, 34201320, 35201560, 36001520, 36201600
         })
     }
-}) 
+})
 
 map.nodes[36808160] = Safari.ScarabHatchling({
     pois = {
@@ -129,7 +126,7 @@ map.nodes[36808160] = Safari.ScarabHatchling({
             33208520, 34408120, 34608500, 36808160, 36808500, 37607780, 40007960
         })
     }
-}) 
+})
 
 fallenkingdom.nodes[58001680] = Safari.ScarabHatchling({
     parent = map.id,
@@ -146,7 +143,7 @@ fallenkingdom.nodes[58001680] = Safari.ScarabHatchling({
             62605500, 62802320
         })
     }
-}) 
+})
 
 map.nodes[43005420] = Safari.Scorpid({
     pois = {
@@ -159,7 +156,7 @@ map.nodes[43005420] = Safari.Scorpid({
             64604160, 65602220, 68406780, 69003640, 74003200, 74003560
         })
     }
-}) 
+})
 
 map.nodes[42206840] = Safari.Sidewinder({
     pois = {
@@ -171,7 +168,7 @@ map.nodes[42206840] = Safari.Sidewinder({
             65401780, 65601820, 65602580, 66004100, 67203580, 68206740, 68801880
         })
     }
-}) 
+})
 
 fallenkingdom.nodes[49001240] = Safari.Sidewinder({
     parent = map.id,
@@ -183,7 +180,7 @@ fallenkingdom.nodes[49001240] = Safari.Sidewinder({
             59003740, 59003800, 60201140, 60201920, 62405460
         })
     }
-}) 
+})
 
 map.nodes[45403680] = Safari.SpikyLizard({
     worldmap = 12,
@@ -199,4 +196,4 @@ map.nodes[45403680] = Safari.SpikyLizard({
             75802900, 78802240
         })
     }
-}) 
+})

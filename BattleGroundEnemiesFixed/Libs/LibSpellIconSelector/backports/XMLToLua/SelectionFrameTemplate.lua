@@ -3,6 +3,7 @@ local AddonName, Data = ...
 Data.Templates = Data.Templates or {}
 Data.Templates.SelectionFrameTemplate = function(parent)
 	local frame = CreateFrame("frame", nil, parent, "NineSlicePanelTemplate")
+
 	frame.layoutType = "SelectionFrameTemplate"
 	frame.CancelButton = CreateFrame("Button", nil, frame, "UIPanelButtonNoTooltipTemplate")
 	frame.CancelButton:SetSize(78, 22)
@@ -21,5 +22,4 @@ Data.Templates.SelectionFrameTemplate = function(parent)
 	text:SetText(OKAY)
 	return frame
 end
-
 

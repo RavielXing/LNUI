@@ -1,6 +1,5 @@
 local _, ns = ...
 
-
 ns.COLORS = {
     Blue = 'FF0066FF',
     Bronze = 'FFCD7F32',

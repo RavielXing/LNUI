@@ -1,9 +1,8 @@
--- create addon
+
 local MOD_NAME = ...;
 local PARENT_MOD_NAME = "TipTac";
 local ttif = CreateFrame("Frame", MOD_NAME);
 
--- upvalues
 local AceHook = LibStub:GetLibrary("AceHook-3.0");
 local format = string.format;
 local unpack = unpack;
@@ -17,18 +16,15 @@ local pbpatt = PetBattlePrimaryAbilityTooltip;
 local fpbatt = FloatingPetBattleAbilityTooltip;
 local ejtt = EncounterJournalTooltip;
 
--- get libs
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
 local function C_CurrencyInfo_GetCurrencyLink(currencyID, currencyAmount)
 	local _currencyAmount = (currencyAmount or 0);
 
-	-- since sl 9.0.1
 	if (C_CurrencyInfo) and (C_CurrencyInfo.GetCurrencyLink) then
 		return C_CurrencyInfo.GetCurrencyLink(currencyID, _currencyAmount);
 	end
 
-	-- before sl 9.0.1
 	return GetCurrencyLink(currencyID, _currencyAmount);
 end
 
@@ -42,24 +38,22 @@ if (not C_QuestLog_GetSelectedQuest) then
 	end
 end
 
--- Register with TipTac core addon if available
 local TipTac = _G[PARENT_MOD_NAME];
 if (TipTac) then
 	LibFroznFunctions:RegisterForGroupEvents(PARENT_MOD_NAME, ttif, PARENT_MOD_NAME .. " - ItemRef Module");
 end
 
--- Default Config
 local TTIF_DefaultConfig = {
 	if_enable = true,
 	if_infoColor = { 1, 0.82, 0 }, --LNui
 
 	if_itemQualityBorder = true,
-	if_showItemLevel = false,					-- Used to be true, but changed due to the itemLevel issues
+	if_showItemLevel = false,
 	if_showItemId = true, --LNui
 	if_showExpansionIcon = true, --LNui
 	if_showExpansionName = true, --LNui
 	if_showItemEnchantId = false,
-	if_showItemEnchantInfo = true,	
+	if_showItemEnchantInfo = true,
 	if_showKeystoneRewardLevel = true,
 	if_showKeystoneTimeLimit = true,
 	if_showKeystoneAffixInfo = true,
@@ -123,14 +117,13 @@ local TTIF_DefaultConfig = {
 	if_iconOffsetX_CH = 0,
 	if_iconOffsetX_CH_addCHWidth = true,
 	if_iconOffsetY_CH = -2.5,
-	
+
 	if_hideClickForSettingsTextInCurrencyTip = true
 };
 local configDb, cfg;
 local TT_ExtendedConfig;
 local TT_CacheForFrames;
 
--- Tooltips to Hook into -- MUST be a GameTooltip widget -- If the main TipTac is installed, the TT_TipsToModify is used instead
 local tipsToModify = {
 	"GameTooltip",
 	"ShoppingTooltip1",
@@ -148,8 +141,7 @@ local tipsToModify = {
 	"PetBattlePrimaryAbilityTooltip",
 	"FloatingPetBattleAbilityTooltip",
 	"PerksProgramTooltip",
-	--"EncounterJournalTooltip", -- commented out for embedded tooltips, see description in tt:SetPadding()
-	-- 3rd party addon tooltips
+
 	"ElvUI_SpellBookTooltip",
 	"PlaterNamePlateAuraTooltip"
 };
@@ -169,7 +161,6 @@ local addOnsLoaded = {
 	["WorldQuestTracker"] = false
 };
 
--- Tips which will have an icon
 local tipsToAddIcon = {
 	["GameTooltip"] = true,
 	["ShoppingTooltip1"] = true,
@@ -185,26 +176,22 @@ local tipsToAddIcon = {
 	["PetBattlePrimaryAbilityTooltip"] = true,
 	["FloatingPetBattleAbilityTooltip"] = true,
 	["PerksProgramTooltip"] = true
-	--["EncounterJournalTooltip"] = true, -- commented out for embedded tooltips, see description in tt:SetPadding()
+
 };
 
--- Tables
 local LinkTypeFuncs = {};
 local CustomTypeFuncs = {};
-local criteriaList = {};	-- Used for Achievement criterias
-local tipDataAdded = {};	-- Sometimes, OnTooltipSetItem/Spell is called before the tip has been filled using SetHyperlink, we use the array to test if the tooltip has had data added
+local criteriaList = {};
+local tipDataAdded = {};
 
--- Colors for achivements
 local COLOR_COMPLETE = { 0.25, 0.75, 0.25 };
 local COLOR_INCOMPLETE = { 0.5, 0.5, 0.5 };
 
--- Colored text string (red/green)
 local BoolCol = { [false] = "|cffff8080", [true] = "|cff80ff80" };
 
--- String constants
-local TTIF_UnknownObject = UNKNOWNOBJECT; -- "Unknown"
+local TTIF_UnknownObject = UNKNOWNOBJECT;
 local TTIF_ExpansionIcon = {
-	[0] = (LibFroznFunctions.isWoWFlavor.Forever and {  -- Forever
+	[0] = (LibFroznFunctions.isWoWFlavor.Forever and {
 			textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\forever_logo",
 			textureWidth = 64,
 			textureHeight = 64,
@@ -213,7 +200,7 @@ local TTIF_ExpansionIcon = {
 			rightTexel = 0.21875,
 			topTexel = 0.1875,
 			bottomTexel = 0.1875
-		} or {  -- Classic Era
+		} or {
 			textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\wow_logo",
 			textureWidth = 32,
 			textureHeight = 16,
@@ -224,7 +211,7 @@ local TTIF_ExpansionIcon = {
 			bottomTexel = 1
 		}
 	),
-	[1] = {  -- Burning Crusade
+	[1] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\bc_logo",
 		textureWidth = 32,
 		textureHeight = 16,
@@ -234,7 +221,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0.125,
 		bottomTexel = 0.875
 	},
-	[2] = {  -- Wrath of the Lich King
+	[2] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\wotlk_logo",
 		textureWidth = 64,
 		textureHeight = 32,
@@ -244,7 +231,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0.1875,
 		bottomTexel = 0.78125
 	},
-	[3] = {  -- Cataclysm
+	[3] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\cata_logo",
 		textureWidth = 64,
 		textureHeight = 16,
@@ -254,7 +241,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0,
 		bottomTexel = 0.9375
 	},
-	[4] = {  -- Mists of Pandaria
+	[4] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\mop_logo",
 		textureWidth = 64,
 		textureHeight = 16,
@@ -264,7 +251,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0.0625,
 		bottomTexel = 0.9375
 	},
-	[5] = {  -- Warlords of Draenor
+	[5] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\wod_logo",
 		textureWidth = 64,
 		textureHeight = 16,
@@ -274,7 +261,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0.0625,
 		bottomTexel = 0.875
 	},
-	[6] = {  -- Legion
+	[6] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\legion_logo",
 		textureWidth = 64,
 		textureHeight = 16,
@@ -284,7 +271,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0,
 		bottomTexel = 0.9375
 	},
-	[7] = {  -- Battle for Azeroth
+	[7] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\bfa_logo",
 		textureWidth = 64,
 		textureHeight = 32,
@@ -294,7 +281,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0.21875,
 		bottomTexel = 0.75
 	},
-	[8] = {  -- Shadowlands
+	[8] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\sl_logo",
 		textureWidth = 64,
 		textureHeight = 32,
@@ -304,7 +291,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0.21875,
 		bottomTexel = 0.75
 	},
-	[9] = {  -- Dragonflight
+	[9] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\df_logo",
 		textureWidth = 64,
 		textureHeight = 32,
@@ -314,7 +301,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0.21875,
 		bottomTexel = 0.75
 	},
-	[10] = {  -- The War Within
+	[10] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\tww_logo",
 		textureWidth = 64,
 		textureHeight = 32,
@@ -324,7 +311,7 @@ local TTIF_ExpansionIcon = {
 		topTexel = 0.21875,
 		bottomTexel = 0.75
 	},
-	[11] = {  -- Midnight
+	[11] = {
 		textureFile = "Interface\\AddOns\\" .. MOD_NAME .. "\\media\\wow_flavor\\mn_logo",
 		textureWidth = 64,
 		textureHeight = 32,
@@ -336,11 +323,6 @@ local TTIF_ExpansionIcon = {
 	}
 };
 
---------------------------------------------------------------------------------------------------------
---                                         Create Tooltip Icon                                        --
---------------------------------------------------------------------------------------------------------
-
--- Get output stack count
 local function ttifGetOutputStackCount(stackCount)
 	if (stackCount) and (stackCount ~= "") and (tonumber(stackCount) > 0) then
 		return stackCount;
@@ -349,14 +331,12 @@ local function ttifGetOutputStackCount(stackCount)
 	return;
 end
 
--- Add stack count to tooltip
 local function ttifAddStackCount(tooltip, outputStackCount)
 	if (outputStackCount) and ((cfg.if_stackCountToTooltip == "always") or (cfg.if_stackCountToTooltip == "noicon") and ((not tooltip.ttIcon) or (not tooltip.ttIcon:IsShown()))) then
 		tooltip:AddLine(format("堆叠数量: %d", outputStackCount), unpack(cfg.if_infoColor));
 	end
 end
 
--- Set Point
 local function ttSetIconPoint(tooltip, onlyAdjustForCHWidth)
 	if (onlyAdjustForCHWidth) and ((not tooltip.ttIcon) or (not tooltip.ttIcon:IsShown())) then
 		return;
@@ -377,14 +357,12 @@ local function ttSetIconPoint(tooltip, onlyAdjustForCHWidth)
 	end
 end
 
--- Set Texture and Text
 local function ttSetIconTextureAndText(self, texture, outputStackCount)
-	-- check if insecure interaction with the tip is currently forbidden
+
 	if (self:IsForbidden()) then
 		return;
 	end
 
-	-- Set Texture and Text
 	if (texture) then
 		self.ttIcon:SetTexture(texture ~= "" and texture or "Interface\\Icons\\INV_Misc_QuestionMark");
 		if (outputStackCount) then
@@ -399,7 +377,6 @@ local function ttSetIconTextureAndText(self, texture, outputStackCount)
 	end
 end
 
--- Create Icon with Counter Text for Tooltip
 function ttif:CreateTooltipIcon(tip)
 	tip.ttIcon = tip:CreateTexture(nil, "BACKGROUND");
 	ttSetIconPoint(tip);
@@ -410,71 +387,54 @@ function ttif:CreateTooltipIcon(tip)
 	tip.ttCount:SetPoint("BOTTOMRIGHT", tip.ttIcon, "BOTTOMRIGHT", -3, 3);
 end
 
---------------------------------------------------------------------------------------------------------
---                                         TipTacItemRef Frame                                        --
---------------------------------------------------------------------------------------------------------
-
 ttif:SetScript("OnEvent",function(self,event,...) self[event](self,event,...); end);
 
 ttif:RegisterEvent("VARIABLES_LOADED");
 ttif:RegisterEvent("ADDON_LOADED");
 
--- Resolves the given table array of string names into their global objects
 local function ResolveGlobalNamedObjects(tipTable)
 	local resolved = {};
 	for index, tipName in ipairs(tipTable) do
-		-- lookup the global object from this name, assign false if nonexistent, to preserve the table entry
+
 		if (type(tipName) == "string") then
 			local tip = (_G[tipName] or false);
 
-			-- Check if this object has already been resolved. This can happen for thing like AtlasLoot, which sets AtlasLootTooltip = GameTooltip
 			if (resolved[tip]) then
 				tip = false;
 			elseif (tip) then
 				if (type(tip) == "table" and BackdropTemplateMixin and "BackdropTemplate") then
-					-- Mixin(tip, BackdropTemplateMixin);
+
 					LibFroznFunctions:MixinDifferingObjects(tip, BackdropTemplateMixin);
 					if (tip.NineSlice) then
-						-- Mixin(tip.NineSlice, BackdropTemplateMixin);
+
 						LibFroznFunctions:MixinDifferingObjects(tip.NineSlice, BackdropTemplateMixin);
 					end
 				end
 				resolved[tip] = index;
 			end
 
-			-- Assign the resolved object or false back into the table array
 			tipTable[index] = tip;
 		end
 	end
 end
 
--- Variables Loaded [One-Time-Event]
 function ttif:VARIABLES_LOADED(event)
-	-- What tipsToModify to use, TipTac's main addon, or our own?
+
 	if (TipTac and TipTac.tipsToModify) then
 		tipsToModify = TipTac.tipsToModify;
 	end
 
-	-- Use TipTac config if installed
 	configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TTIF_DefaultConfig);
 
-	-- Hook Tips & Apply Settings
 	self:HookTips();
 	self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
-	-- Re-Trigger event ADDON_LOADED for TipTacItemRef if config wasn't ready
 	self:ADDON_LOADED("ADDON_LOADED", MOD_NAME);
 
-	-- Cleanup
 	self:UnregisterEvent(event);
 	self[event] = nil;
 end
 
---------------------------------------------------------------------------------------------------------
---                                           Element Events                                           --
---------------------------------------------------------------------------------------------------------
-
--- Apply Settings -- It seems this may be called from TipTac:OnApplyConfig() before we have received our VARIABLES_LOADED, so ensure we have created the tip objects
 function ttif:OnApplyConfig(_TT_CacheForFrames, _configDb, _cfg, _TT_ExtendedConfig)
 	TT_CacheForFrames = _TT_CacheForFrames;
 	TT_ExtendedConfig = _TT_ExtendedConfig;
@@ -500,26 +460,14 @@ function ttif:OnApplyConfig(_TT_CacheForFrames, _configDb, _cfg, _TT_ExtendedCon
 	end
 end
 
---------------------------------------------------------------------------------------------------------
---                                       HOOK: Tooltip Functions                                      --
---------------------------------------------------------------------------------------------------------
-
--- apply workaround for the following "bug": on first mouseover over toy or unit aura after starting the game the gtt will be cleared (OnTooltipCleared) and internally set again. There ist no immediately following SetToyByItemID(), SetAction(), SetUnitAura() or SetAzeriteEssence() (only approx. 0.2-1 second later), but on the next OnUpdate the GetItem() aka TooltipUtil.GetDisplayedItem() is set again.
--- ttWorkaroundForFirstMouseoverStatus:
--- nil = no hooks applied (uninitialized)
--- 0   = hooks applied (initialized)
--- 1   = waiting for GameTooltip:OnTooltipCleared (armed, 1st stage)
--- 2   = waiting for GameTooltip:OnUpdate (armed, 2nd stage)
--- 3   = tooltip modification reapplied (triggered)
 function ttif:ApplyWorkaroundForFirstMouseover(tooltip, isAura, source, link, linkType, id, rank)
-	-- check if insecure interaction with the tip is currently forbidden
+
 	if (tooltip:IsForbidden()) then
 		return;
 	end
 
-	-- functions
 	local resetVarsFn = function(tooltip)
-		tooltip.ttWorkaroundForFirstMouseoverStatus = 0; -- 0 = initialized
+		tooltip.ttWorkaroundForFirstMouseoverStatus = 0;
 		tooltip.ttWorkaroundForFirstMouseoverOwner = nil;
 		tooltip.ttWorkaroundForFirstMouseoverIsAura = nil;
 		tooltip.ttWorkaroundForFirstMouseoverSource = nil;
@@ -530,7 +478,7 @@ function ttif:ApplyWorkaroundForFirstMouseover(tooltip, isAura, source, link, li
 	end
 
 	local initVarsFn = function(tooltip, id, rank, owner)
-		tooltip.ttWorkaroundForFirstMouseoverStatus = 1; -- 1 = armed, 1st stage
+		tooltip.ttWorkaroundForFirstMouseoverStatus = 1;
 		tooltip.ttWorkaroundForFirstMouseoverOwner = owner;
 		tooltip.ttWorkaroundForFirstMouseoverIsAura = isAura;
 		tooltip.ttWorkaroundForFirstMouseoverSource = source;
@@ -551,42 +499,40 @@ function ttif:ApplyWorkaroundForFirstMouseover(tooltip, isAura, source, link, li
 		end
 	end
 
-	-- apply hooks
-	if (not tooltip.ttWorkaroundForFirstMouseoverStatus) then -- nil = uninitialized
+	if (not tooltip.ttWorkaroundForFirstMouseoverStatus) then
 		AceHook:SecureHookScript(tooltip, "OnTooltipCleared", function(tooltip)
-			if (tooltip.ttWorkaroundForFirstMouseoverStatus == 1) then -- 1 = armed, 1st stage
+			if (tooltip.ttWorkaroundForFirstMouseoverStatus == 1) then
 				if (tooltip:GetOwner() ~= tooltip.ttWorkaroundForFirstMouseoverOwner) then
-					resetVarsFn(tooltip); -- 0 = initialized
+					resetVarsFn(tooltip);
 					return;
 				end
-				tooltip.ttWorkaroundForFirstMouseoverStatus = 2; -- 2 = armed, 2nd stage
+				tooltip.ttWorkaroundForFirstMouseoverStatus = 2;
 			end
 		end);
 
 		AceHook:SecureHookScript(tooltip, "OnUpdate", function(tooltip)
-			if (tooltip.ttWorkaroundForFirstMouseoverStatus == 2) then -- 2 = armed, 2nd stage
+			if (tooltip.ttWorkaroundForFirstMouseoverStatus == 2) then
 				reapplyTooltipModificationFn(tooltip);
-				tooltip.ttWorkaroundForFirstMouseoverStatus = 3; -- 3 = triggered
+				tooltip.ttWorkaroundForFirstMouseoverStatus = 3;
 			end
 		end);
 
 		AceHook:SecureHookScript(tooltip, "OnHide", function(tooltip)
-			resetVarsFn(tooltip); -- 0 = initialized
+			resetVarsFn(tooltip);
 		end);
 
-		resetVarsFn(tooltip); -- 0 = initialized
+		resetVarsFn(tooltip);
 	end
 
 	local owner = tooltip:GetOwner();
 
 	if (tooltip.ttWorkaroundForFirstMouseoverStatus == 0) or (tooltip.ttWorkaroundForFirstMouseoverID ~= id) or (owner ~= tooltip.ttWorkaroundForFirstMouseoverOwner) then
-		initVarsFn(tooltip, id, rank, owner); -- 1 = armed, 1st stage
+		initVarsFn(tooltip, id, rank, owner);
 	else
-		tooltip.ttWorkaroundForFirstMouseoverStatus = 3; -- 3 = triggered
+		tooltip.ttWorkaroundForFirstMouseoverStatus = 3;
 	end
 end
 
--- add text line to PetJournalPrimaryAbilityTooltip, PetJournalSecondaryAbilityTooltip, FloatingPetBattleAbilityTooltip and EncounterJournalTooltip (see BattlePetTooltipTemplate_AddTextLine() in "FloatingPetBattleTooltip.lua")
 local function PATT_EJTT_AddTextLine(self, text, r, g, b, wrap)
 	local linePadding = 2;
 	local anchorXOfs = 0;
@@ -609,7 +555,7 @@ local function PATT_EJTT_AddTextLine(self, text, r, g, b, wrap)
 			else
 				anchor = self.Item1.tooltip;
 			end
-			anchorXOfs = 10; -- see AdventureJournal_Reward_OnEnter() in "Blizzard_EncounterJournal/Blizzard_EncounterJournal.lua"
+			anchorXOfs = 10;
 			anchorYOfs = 6;
 		elseif (self == pbputt) then
 			anchor = self.Delimiter2;
@@ -637,29 +583,22 @@ local function PATT_EJTT_AddTextLine(self, text, r, g, b, wrap)
 	end
 end
 
--- HOOK: PetJournalPrimaryAbilityTooltip:OnLoad + PetJournalSecondaryAbilityTooltip:OnLoad + FloatingPetBattleAbilityTooltip:OnLoad + EncounterJournalTooltip:OnLoad (see BattlePetTooltip_OnLoad() in "FloatingPetBattleTooltip.lua")
 local function PATT_EJTT_OnLoad_Hook(self)
 	local subLayer = 0;
 	self.linePool = CreateFontStringPool(self, "ARTWORK", subLayer, "GameTooltipText");
 	self.AddLine = PATT_EJTT_AddTextLine;
 end
 
--- HOOK: PetJournalPrimaryAbilityTooltip:OnShow + PetJournalSecondaryAbilityTooltip:OnShow + FloatingPetBattleAbilityTooltip:OnShow + EncounterJournalTooltip:OnShow (see BattlePetTooltipTemplate_SetBattlePet() in "FloatingPetBattleTooltip.lua")
 local function PATT_EJTT_OnShow_Hook(self)
 	self.linePool:ReleaseAll();
 	self.textLineAnchor = nil;
 end
 
---
--- main hooking functions
--- 
-
--- HOOK: ItemRefTooltip + GameTooltip:SetHyperlink
 function ttif:SetHyperlink_Hook(self, hyperlink)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local refString = hyperlink:match("|H([^|]+)|h") or hyperlink;
 		local linkType = refString:match("^[^:]+");
-		-- Call Tip Type Func
+
 		if (LinkTypeFuncs[linkType]) and (self:NumLines() > 0) then
 			tipDataAdded[self] = "hyperlink";
 			if (linkType == "spell") then
@@ -673,7 +612,6 @@ function ttif:SetHyperlink_Hook(self, hyperlink)
 						tipDataAdded[self] = linkType;
 						LinkTypeFuncs.azessence(self, link, linkType, _essenceID, _essenceRank);
 
-						-- apply workaround for first mouseover
 						ttif:ApplyWorkaroundForFirstMouseover(self, false, nil, link, linkType, _essenceID, _essenceRank);
 					end
 				end
@@ -687,10 +625,9 @@ function ttif:SetHyperlink_Hook(self, hyperlink)
 	end
 end
 
--- HOOK: SetUnitAura + SetUnitBuff + SetUnitDebuff
 local function SetUnitAura_Hook(self, alternateFilterIfNotDefined, unit, index, filter)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
-		local auraData = LibFroznFunctions:GetAuraDataByIndex(unit, index, filter or alternateFilterIfNotDefined); -- [18.07.19] 8.0/BfA: "dropped second parameter"
+		local auraData = LibFroznFunctions:GetAuraDataByIndex(unit, index, filter or alternateFilterIfNotDefined);
 		if (auraData) and (auraData.spellId) then
 			local link = LibFroznFunctions:GetSpellLink(auraData.spellId);
 			if (link) and (not LibFroznFunctions:IsSecretValue(link)) then
@@ -699,7 +636,6 @@ local function SetUnitAura_Hook(self, alternateFilterIfNotDefined, unit, index, 
 					tipDataAdded[self] = linkType;
 					LinkTypeFuncs.spell(self, true, auraData.sourceUnit, link, linkType, _spellID);
 
-					-- apply workaround for first mouseover
 					ttif:ApplyWorkaroundForFirstMouseover(self, true, auraData.sourceUnit, link, linkType, _spellID);
 				end
 			end
@@ -707,7 +643,6 @@ local function SetUnitAura_Hook(self, alternateFilterIfNotDefined, unit, index, 
 	end
 end
 
--- HOOK: SetUnitAuraByAuraInstanceID + SetUnitBuffByAuraInstanceID + SetUnitDebuffByAuraInstanceID
 local function SetUnitAuraByAuraInstanceID_Hook(self, unit, auraInstanceID, filter)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local aura = LibFroznFunctions:GetAuraDataByAuraInstanceID(unit, auraInstanceID);
@@ -722,7 +657,6 @@ local function SetUnitAuraByAuraInstanceID_Hook(self, unit, auraInstanceID, filt
 						tipDataAdded[self] = linkType;
 						LinkTypeFuncs.spell(self, true, source, link, linkType, _spellID);
 
-						-- apply workaround for first mouseover
 						ttif:ApplyWorkaroundForFirstMouseover(self, true, source, link, linkType, _spellID);
 					end
 				end
@@ -731,7 +665,6 @@ local function SetUnitAuraByAuraInstanceID_Hook(self, unit, auraInstanceID, filt
 	end
 end
 
--- HOOK: GameTooltip:SetMountBySpellID
 local function SetMountBySpellID_Hook(self, spellID)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		if (spellID) then
@@ -747,13 +680,12 @@ local function SetMountBySpellID_Hook(self, spellID)
 	end
 end
 
--- HOOK: GameTooltip:SetCompanionPet
 local function SetCompanionPet_Hook(self, petID)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local speciesID, customName, level, xp, maxXp, displayID, isFavorite, name, icon, petType, creatureID, tooltipSource, tooltipDescription, isWild, canBattle, isTradeable, isUnique, obtainable = C_PetJournal.GetPetInfoByPetID(petID);
 		if (speciesID) then
 			local health, maxHealth, power, speed, breedQuality;
-			if (C_PetJournal.GetPetStats) then -- C_PetJournal.GetPetStats() isn't available in wotlkc 3.4.3 where collections interface has been introduced
+			if (C_PetJournal.GetPetStats) then
 				health, maxHealth, power, speed, breedQuality = C_PetJournal.GetPetStats(petID);
 			end
 			tipDataAdded[self] = "battlepet";
@@ -762,18 +694,17 @@ local function SetCompanionPet_Hook(self, petID)
 	end
 end
 
--- HOOK: ItemRefTooltip + GameTooltip:SetAction
 local function SetAction_Hook(self, slot)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local actionType, id, subType = GetActionInfo(slot);
 		if (actionType == "spell" and subType == "pet") then
-			local name = (LibFroznFunctions:GetLineTextFromGameTooltip(self, 1, true) or ""); -- id is always 0. as a workaround find pet action in pet spell book by name.
+			local name = (LibFroznFunctions:GetLineTextFromGameTooltip(self, 1, true) or "");
 			if (name ~= "") and (PetHasSpellbook()) then
-				local numPetSpells, petToken = LibFroznFunctions:HasPetSpells(); -- returns numPetSpells = nil for feral spirit (shaman wolves) in wotlkc
+				local numPetSpells, petToken = LibFroznFunctions:HasPetSpells();
 
 				if (numPetSpells) then
 					for i = 1, numPetSpells do
-						local spellBookItemInfo = LibFroznFunctions:GetSpellBookItemInfo(i, LFF_BOOKTYPE_PET_OR_SPELLBANK_PET); -- see SpellButton_OnEnter() in "SpellBookFrame.lua"
+						local spellBookItemInfo = LibFroznFunctions:GetSpellBookItemInfo(i, LFF_BOOKTYPE_PET_OR_SPELLBANK_PET);
 						if (spellBookItemInfo.itemType == LFF_SPELLBOOK_ITEM_TYPE.PetAction) then
 							local spellName, spellSubName, spellID = LibFroznFunctions:GetSpellBookItemName(i, LFF_BOOKTYPE_PET_OR_SPELLBANK_PET);
 							if (spellName == name) then
@@ -787,7 +718,7 @@ local function SetAction_Hook(self, slot)
 				end
 			end
 
-			if (not tipDataAdded[self]) then -- fallback if pet action was not found in pet spell book by name.
+			if (not tipDataAdded[self]) then
 				local icon = GetActionTexture(slot);
 				tipDataAdded[self] = "petAction";
 				CustomTypeFuncs.petAction(self, nil, "petAction", nil, icon);
@@ -800,7 +731,6 @@ local function SetAction_Hook(self, slot)
 					tipDataAdded[self] = linkType;
 					LinkTypeFuncs.item(self, link, linkType, itemID);
 
-					-- apply workaround for first mouseover if item is a toy
 					if (C_ToyBox) then
 						local _itemID, toyName, icon, isFavorite, hasFanfare, itemQuality = C_ToyBox.GetToyInfo(itemID);
 
@@ -829,7 +759,7 @@ local function SetAction_Hook(self, slot)
 			local speciesID, customName, level, xp, maxXp, displayID, isFavorite, name, icon, petType, creatureID, tooltipSource, tooltipDescription, isWild, canBattle, isTradeable, isUnique, obtainable = C_PetJournal.GetPetInfoByPetID(id);
 			if (speciesID) then
 				local health, maxHealth, power, speed, breedQuality;
-				if (C_PetJournal.GetPetStats) then -- C_PetJournal.GetPetStats() isn't available in wotlkc 3.4.3 where collections interface has been introduced
+				if (C_PetJournal.GetPetStats) then
 					health, maxHealth, power, speed, breedQuality = C_PetJournal.GetPetStats(id);
 				end
 				tipDataAdded[self] = "battlepet";
@@ -841,7 +771,7 @@ local function SetAction_Hook(self, slot)
 			CustomTypeFuncs.flyout(self, nil, "flyout", id, icon);
 		elseif (actionType == "macro") then
 			local name;
-			if (subType == "spell") then		
+			if (subType == "spell") then
 				local spellID = id;
 			if (spellID) then
 				local link = LibFroznFunctions:GetSpellLink(spellID);
@@ -854,7 +784,7 @@ local function SetAction_Hook(self, slot)
 				end
 			end
 		elseif (subType == "item") then
-				name = (LibFroznFunctions:GetLineTextFromGameTooltip(self, 1, true) or ""); -- id is wrong. as a workaround find item in macro by name.
+				name = (LibFroznFunctions:GetLineTextFromGameTooltip(self, 1, true) or "");
 				if (name ~= "") then
 					local _, link = C_Item.GetItemInfo(name);
 					if (link) then
@@ -863,7 +793,6 @@ local function SetAction_Hook(self, slot)
 							tipDataAdded[self] = linkType;
 							LinkTypeFuncs.item(self, link, linkType, itemID);
 
-							-- apply workaround for first mouseover if item is a toy
 							if (C_ToyBox) then
 								local _itemID, toyName, icon, isFavorite, hasFanfare, itemQuality = C_ToyBox.GetToyInfo(itemID);
 
@@ -875,7 +804,7 @@ local function SetAction_Hook(self, slot)
 					end
 				end
 			elseif (subType == "MOUNT") then
-				name = (LibFroznFunctions:GetLineTextFromGameTooltip(self, 1, true) or ""); -- id is wrong. as a workaround find spell in macro by name.
+				name = (LibFroznFunctions:GetLineTextFromGameTooltip(self, 1, true) or "");
 				if (name ~= "") then
 					local link = LibFroznFunctions:GetSpellLink(name);
 					if (link) then
@@ -891,10 +820,9 @@ local function SetAction_Hook(self, slot)
 	end
 end
 
--- HOOK: GameTooltip:SetSpellBookItem
 local function SetSpellBookItem_Hook(self, slot, bookTypeOrSpellBank)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
-		local spellBookItemInfo = LibFroznFunctions:GetSpellBookItemInfo(slot, bookTypeOrSpellBank); -- see SpellButton_OnEnter() in "SpellBookFrame.lua"
+		local spellBookItemInfo = LibFroznFunctions:GetSpellBookItemInfo(slot, bookTypeOrSpellBank);
 		if (spellBookItemInfo.itemType == LFF_SPELLBOOK_ITEM_TYPE.Flyout) then
 			local icon = LibFroznFunctions:GetSpellBookItemTexture(slot, bookTypeOrSpellBank);
 			tipDataAdded[self] = "flyout";
@@ -907,10 +835,9 @@ local function SetSpellBookItem_Hook(self, slot, bookTypeOrSpellBank)
 	end
 end
 
--- HOOK: GameTooltip:SetPetAction
 local function SetPetAction_Hook(self, slot)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
-		local name, texture, isToken, isActive, autoCastAllowed, autoCastEnabled, spellID = GetPetActionInfo(slot); -- see PetActionBar_Update() in "PetActionBarFrame.lua"
+		local name, texture, isToken, isActive, autoCastAllowed, autoCastEnabled, spellID = GetPetActionInfo(slot);
 
 		if (spellID) then
 			local link = LibFroznFunctions:GetSpellLink(spellID);
@@ -931,12 +858,12 @@ local function SetPetAction_Hook(self, slot)
 				icon = texture;
 			end
 
-			if (not LibFroznFunctions:IsSecretValue(_name)) and (_name ~= "") and (PetHasSpellbook()) then -- id is missing. as a workaround find pet action in pet spell book by name.
-				local numPetSpells, petToken = LibFroznFunctions:HasPetSpells(); -- returns numPetSpells = nil for feral spirit (shaman wolves) in wotlkc
+			if (not LibFroznFunctions:IsSecretValue(_name)) and (_name ~= "") and (PetHasSpellbook()) then
+				local numPetSpells, petToken = LibFroznFunctions:HasPetSpells();
 
 				if (numPetSpells) then
 					for i = 1, numPetSpells do
-						local spellBookItemInfo = LibFroznFunctions:GetSpellBookItemInfo(i, LFF_BOOKTYPE_PET_OR_SPELLBANK_PET); -- see SpellButton_OnEnter() in "SpellBookFrame.lua"
+						local spellBookItemInfo = LibFroznFunctions:GetSpellBookItemInfo(i, LFF_BOOKTYPE_PET_OR_SPELLBANK_PET);
 						if (spellBookItemInfo.itemType == LFF_SPELLBOOK_ITEM_TYPE.PetAction) then
 							local spellName, spellSubName, spellID = LibFroznFunctions:GetSpellBookItemName(i, LFF_BOOKTYPE_PET_OR_SPELLBANK_PET);
 							if (spellName == _name) then
@@ -949,7 +876,7 @@ local function SetPetAction_Hook(self, slot)
 				end
 			end
 
-			if (not tipDataAdded[self]) then -- fallback if pet action was not found in pet spell book by name.
+			if (not tipDataAdded[self]) then
 				tipDataAdded[self] = "petAction";
 				CustomTypeFuncs.petAction(self, nil, "petAction", nil, icon);
 			end
@@ -957,10 +884,9 @@ local function SetPetAction_Hook(self, slot)
 	end
 end
 
--- HOOK: GameTooltip:SetQuestItem
 local function SetQuestItem_Hook(self, _type, index)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
-		local name, texture, numItems, quality, isUsable, itemID = GetQuestItemInfo(_type, index); -- see QuestInfoRewardItemMixin:OnEnter() in "QuestInfo.lua"
+		local name, texture, numItems, quality, isUsable, itemID = GetQuestItemInfo(_type, index);
 		if (itemID) then
 			local itemName, itemLink, itemRarity, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount, itemEquipLoc, itemTexture, itemSellPrice, classID, subClassID, bindType, expansionID, setID, isCraftingReagent = C_Item.GetItemInfo(itemID);
 			if (itemLink) then
@@ -974,10 +900,9 @@ local function SetQuestItem_Hook(self, _type, index)
 	end
 end
 
--- HOOK: GameTooltip:SetQuestLogItem
 local function SetQuestLogItem_Hook(self, _type, index)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
-		local isChoice = (_type == "choice"); -- see QuestInfoRewardItemMixin:OnEnter() in "QuestInfo.lua"
+		local isChoice = (_type == "choice");
 		local itemID, numItems;
 		if (isChoice) then
 			local name, texture, _numItems, quality, isUsable, _itemID = GetQuestLogChoiceInfo(index);
@@ -1001,10 +926,9 @@ local function SetQuestLogItem_Hook(self, _type, index)
 	end
 end
 
--- HOOK: GameTooltip:SetQuestCurrency
 local function SetQuestCurrency_Hook(self, _type, index)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
-		local currencyID = GetQuestCurrencyID(_type, index); -- see QuestInfoRewardItemMixin:OnEnter() in "QuestInfo.lua"
+		local currencyID = GetQuestCurrencyID(_type, index);
 		local questRewardCurrencyInfo = LibFroznFunctions:GetQuestCurrencyInfo(_type, index);
 		local link = C_CurrencyInfo_GetCurrencyLink(currencyID, questRewardCurrencyInfo and questRewardCurrencyInfo.totalRewardAmount);
 		if (link) then
@@ -1017,10 +941,9 @@ local function SetQuestCurrency_Hook(self, _type, index)
 	end
 end
 
--- HOOK: GameTooltip:SetQuestLogCurrency
 local function SetQuestLogCurrency_Hook(self, _type, index, questID)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
-		local _questID = questID or C_QuestLog_GetSelectedQuest(); -- see QuestInfoRewardItemMixin:OnEnter() in "QuestInfo.lua"
+		local _questID = questID or C_QuestLog_GetSelectedQuest();
 		local isChoice = (_type == "choice");
 		local questRewardCurrencyInfo = LibFroznFunctions:GetQuestLogRewardCurrencyInfo(_questID, index, isChoice);
 		if (questRewardCurrencyInfo) then
@@ -1036,7 +959,6 @@ local function SetQuestLogCurrency_Hook(self, _type, index, questID)
 	end
 end
 
--- HOOK: GameTooltip:SetQuestPartyProgress
 local function SetQuestPartyProgress_Hook(self, questID, omitTitle, ignoreActivePlayer)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local link = GetQuestLink(questID);
@@ -1050,7 +972,6 @@ local function SetQuestPartyProgress_Hook(self, questID, omitTitle, ignoreActive
 	end
 end
 
--- HOOK: GameTooltip:SetRecipeReagentItem
 local function SetRecipeReagentItem_Hook(self, recipeID, dataSlotIndex)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local link = C_TradeSkillUI.GetRecipeFixedReagentItemLink(recipeID, dataSlotIndex);
@@ -1064,7 +985,6 @@ local function SetRecipeReagentItem_Hook(self, recipeID, dataSlotIndex)
 	end
 end
 
--- HOOK: GameTooltip:SetToyByItemID
 local function SetToyByItemID_Hook(self, itemID)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local name, link = LibFroznFunctions:GetItemFromTooltip(self);
@@ -1074,14 +994,12 @@ local function SetToyByItemID_Hook(self, itemID)
 				tipDataAdded[self] = linkType;
 				LinkTypeFuncs.item(self, link, linkType, _itemID);
 
-				-- apply workaround for first mouseover
 				ttif:ApplyWorkaroundForFirstMouseover(self, false, nil, link, linkType, _itemID);
 			end
 		end
 	end
 end
 
--- HOOK: GameTooltip:SetGlyph
 local function SetGlyph_Hook(self, socketID, talentGroup)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local enabled, glyphType, glyphIndex, glyphSpellID, iconFile, glyphID = GetGlyphSocketInfo(socketID, talentGroup);
@@ -1098,7 +1016,6 @@ local function SetGlyph_Hook(self, socketID, talentGroup)
 	end
 end
 
--- HOOK: GameTooltip:SetGlyphByID
 local function SetGlyphByID_Hook(self, glyphID)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local name, glyphType, isKnown, icon, spellID, link = C_GlyphInfo.GetGlyphInfoByID(glyphID);
@@ -1112,10 +1029,9 @@ local function SetGlyphByID_Hook(self, glyphID)
 	end
 end
 
--- HOOK: GameTooltip:SetLFGDungeonReward
 local function SetLFGDungeonReward_Hook(self, dungeonID, rewardIndex)
 	if (cfg.if_enable) and (not tipDataAdded[self]) and (self:IsShown()) then
-		local name, texture, numItems, isBonusReward, rewardType, rewardID, quality = GetLFGDungeonRewardInfo(dungeonID, rewardIndex); -- see LFGDungeonReadyDialogReward_OnEnter in "LFGFrame.lua"
+		local name, texture, numItems, isBonusReward, rewardType, rewardID, quality = GetLFGDungeonRewardInfo(dungeonID, rewardIndex);
 		if (rewardID) then
 			if (rewardType == "item") then
 				local itemName, itemLink, itemRarity, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount, itemEquipLoc, itemTexture, itemSellPrice, classID, subClassID, bindType, expansionID, setID, isCraftingReagent = C_Item.GetItemInfo(rewardID);
@@ -1140,10 +1056,9 @@ local function SetLFGDungeonReward_Hook(self, dungeonID, rewardIndex)
 	end
 end
 
--- HOOK: GameTooltip:SetLFGDungeonShortageReward
 local function SetLFGDungeonShortageReward_Hook(self, dungeonID, rewardArg, rewardIndex)
 	if (cfg.if_enable) and (not tipDataAdded[self]) and (self:IsShown()) then
-		local name, texture, numItems, isBonusReward, rewardType, rewardID, quality = GetLFGDungeonShortageRewardInfo(dungeonID, rewardArg, rewardIndex); -- see LFGDungeonReadyDialogReward_OnEnter in "LFGFrame.lua"
+		local name, texture, numItems, isBonusReward, rewardType, rewardID, quality = GetLFGDungeonShortageRewardInfo(dungeonID, rewardArg, rewardIndex);
 		if (rewardID) then
 			if (rewardType == "item") then
 				local itemName, itemLink, itemRarity, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount, itemEquipLoc, itemTexture, itemSellPrice, classID, subClassID, bindType, expansionID, setID, isCraftingReagent = C_Item.GetItemInfo(rewardID);
@@ -1168,7 +1083,6 @@ local function SetLFGDungeonShortageReward_Hook(self, dungeonID, rewardArg, rewa
 	end
 end
 
--- HOOK: GameTooltip:SetCurrencyByID
 local function SetCurrencyByID_Hook(self, currencyID, quantity)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local link = C_CurrencyInfo_GetCurrencyLink(currencyID, quantity);
@@ -1182,7 +1096,6 @@ local function SetCurrencyByID_Hook(self, currencyID, quantity)
 	end
 end
 
--- HOOK: GameTooltip:SetCurrencyToken
 local function SetCurrencyToken_Hook(self, currencyIndex)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local link = C_CurrencyInfo.GetCurrencyListLink(currencyIndex);
@@ -1196,7 +1109,6 @@ local function SetCurrencyToken_Hook(self, currencyIndex)
 	end
 end
 
--- HOOK: GameTooltip:SetCurrencyTokenByID
 local function SetCurrencyTokenByID_Hook(self, currencyID)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local link = C_CurrencyInfo_GetCurrencyLink(currencyID);
@@ -1210,7 +1122,6 @@ local function SetCurrencyTokenByID_Hook(self, currencyID)
 	end
 end
 
--- HOOK: GameTooltip:SetConduit + GameTooltip:SetEnhancedConduit
 local function SetConduit_Hook(self, conduitID, conduitRank)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local link = C_Soulbinds.GetConduitHyperlink(conduitID, conduitRank);
@@ -1224,7 +1135,6 @@ local function SetConduit_Hook(self, conduitID, conduitRank)
 	end
 end
 
--- HOOK: GameTooltip:SetAzeriteEssence
 local function SetAzeriteEssence_Hook(self, essenceID, essenceRank)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local link = C_AzeriteEssence.GetEssenceHyperlink(essenceID, essenceRank);
@@ -1234,14 +1144,12 @@ local function SetAzeriteEssence_Hook(self, essenceID, essenceRank)
 				tipDataAdded[self] = linkType;
 				LinkTypeFuncs.azessence(self, link, linkType, _essenceID, _essenceRank);
 
-				-- apply workaround for first mouseover
 				ttif:ApplyWorkaroundForFirstMouseover(self, false, nil, link, linkType, _essenceID, _essenceRank);
 			end
 		end
 	end
 end
 
--- HOOK: GameTooltip:SetAzeriteEssenceSlot
 local function SetAzeriteEssenceSlot_Hook(self, slot)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local milestones = C_AzeriteEssence.GetMilestones();
@@ -1264,7 +1172,6 @@ local function SetAzeriteEssenceSlot_Hook(self, slot)
 						tipDataAdded[self] = linkType;
 						LinkTypeFuncs.azessence(self, link, linkType, _essenceID, _essenceRank);
 
-						-- apply workaround for first mouseover
 						ttif:ApplyWorkaroundForFirstMouseover(self, false, nil, link, linkType, _essenceID, _essenceRank);
 					end
 				end
@@ -1275,7 +1182,6 @@ local function SetAzeriteEssenceSlot_Hook(self, slot)
 	end
 end
 
--- HOOK: BattlePetToolTip_Show
 local function BPTT_Show_Hook(speciesID, level, breedQuality, maxHealth, power, speed, customName)
 	if (cfg.if_enable) and (not tipDataAdded[bptt]) and (bptt:IsShown()) then
 		local speciesName, speciesIcon, petType, creatureID, tooltipSource, tooltipDescription, isWild, canBattle, isTradeable, isUnique, obtainable, displayID = C_PetJournal.GetPetInfoBySpeciesID(speciesID);
@@ -1284,10 +1190,9 @@ local function BPTT_Show_Hook(speciesID, level, breedQuality, maxHealth, power, 
 	end
 end
 
--- HOOK: PetBattleUnitTooltip_UpdateForUnit
 local function PBUTT_UpdateForUnit_Hook(self, petOwner, petIndex)
 	if (cfg.if_enable) and (not tipDataAdded[pbputt]) and (pbputt:IsShown()) then
-		if (not petOwner) or (not petIndex) then -- see PetBattleUnitFrame_UpdateDisplay() in "Blizzard_PetBattleUI/Blizzard_PetBattleUI.lua"
+		if (not petOwner) or (not petIndex) then
 			return;
 		end
 
@@ -1310,7 +1215,6 @@ local function PBUTT_UpdateForUnit_Hook(self, petOwner, petIndex)
 	end
 end
 
--- HOOK: FloatingBattlePet_Show
 local function FBP_Show_Hook(speciesID, level, breedQuality, maxHealth, power, speed, customName, petID)
 	if (cfg.if_enable) and (not tipDataAdded[fbptt]) and (fbptt:IsShown()) then
 		local speciesName, speciesIcon, petType, creatureID, tooltipSource, tooltipDescription, isWild, canBattle, isTradeable, isUnique, obtainable, displayID = C_PetJournal.GetPetInfoBySpeciesID(speciesID);
@@ -1319,7 +1223,6 @@ local function FBP_Show_Hook(speciesID, level, breedQuality, maxHealth, power, s
 	end
 end
 
--- HOOK: PetJournal_ShowAbilityTooltip
 local function PJ_ShowAbilityTooltip_Hook(self, abilityID, speciesID, petID, additionalText)
 	if (cfg.if_enable) and (not tipDataAdded[pjpatt]) and (pjpatt:IsShown()) then
 		tipDataAdded[pjpatt] = "battlePetAbil";
@@ -1327,7 +1230,6 @@ local function PJ_ShowAbilityTooltip_Hook(self, abilityID, speciesID, petID, add
 	end
 end
 
--- HOOK: PetJournal_ShowAbilityCompareTooltip
 local function PJ_ShowAbilityCompareTooltip_Hook(abilityID1, abilityID2, speciesID, petID)
 	if (cfg.if_enable) then
 		if (not tipDataAdded[pjpatt]) and (pjpatt:IsShown()) then
@@ -1341,7 +1243,6 @@ local function PJ_ShowAbilityCompareTooltip_Hook(abilityID1, abilityID2, species
 	end
 end
 
--- HOOK: SharedPetBattleAbilityTooltip_SetAbility
 local function SPBATT_SetAbility_Hook(self, abilityInfo, additionalText)
 	if (cfg.if_enable) and (not tipDataAdded[pbpatt]) and (self == pbpatt) then
 		local abilityID = abilityInfo:GetAbilityID();
@@ -1358,15 +1259,14 @@ local function SPBATT_SetAbility_Hook(self, abilityInfo, additionalText)
 		end
 
 		tipDataAdded[pbpatt] = "battlePetAbil";
-		PATT_EJTT_OnShow_Hook(self); -- fire OnShow handler to clear lines added by Addline()
+		PATT_EJTT_OnShow_Hook(self);
 		LinkTypeFuncs.battlePetAbil(pbpatt, nil, "battlePetAbil", true, abilityID, speciesID, nil, additionalText);
 	end
 end
 
--- HOOK: FloatingPetBattleAbility_Show
 local function FPBA_Show_Hook(abilityID, maxHealth, power, speed)
 	if (cfg.if_enable) and (fpbatt:IsShown()) then
-		if (tipDataAdded[fpbatt]) then -- fire OnShow handler if hyperlink clicked repeatedly. The FloatingPetBattleAbilityTooltip doesn't toggle the tooltip like a FloatingBattlePetTooltip.
+		if (tipDataAdded[fpbatt]) then
 			PATT_EJTT_OnShow_Hook(fpbatt);
 		end
 		tipDataAdded[fpbatt] = "battlePetAbil";
@@ -1374,7 +1274,6 @@ local function FPBA_Show_Hook(abilityID, maxHealth, power, speed)
 	end
 end
 
--- OnTooltipSetUnit
 local function OnTooltipSetUnit(self, ...)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local _, unitID = LibFroznFunctions:GetUnitFromTooltip(self);
@@ -1385,7 +1284,6 @@ local function OnTooltipSetUnit(self, ...)
 	end
 end
 
--- OnTooltipSetItem
 local function OnTooltipSetItem(self, ...)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local name, link = LibFroznFunctions:GetItemFromTooltip(self);
@@ -1411,10 +1309,9 @@ local function OnTooltipSetItem(self, ...)
 	end
 end
 
--- OnTooltipSetSpell
 local function OnTooltipSetSpell(self, ...)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
-		local name, id = LibFroznFunctions:GetSpellFromTooltip(self);	-- [18.07.19] 8.0/BfA: "dropped second parameter (nameSubtext)"
+		local name, id = LibFroznFunctions:GetSpellFromTooltip(self);
 		if (id) then
 			local link = LibFroznFunctions:GetSpellLink(id);
 			if (link) and (not LibFroznFunctions:IsSecretValue(link)) then
@@ -1428,7 +1325,6 @@ local function OnTooltipSetSpell(self, ...)
 	end
 end
 
--- HOOK: QuestMapLogTitleButton_OnEnter
 local function QMLTB_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local info = C_QuestLog.GetInfo(self.questLogIndex);
@@ -1444,7 +1340,6 @@ local function QMLTB_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: TaskPOI_OnEnter
 local function TPOI_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local questID = self.questID;
@@ -1459,7 +1354,6 @@ local function TPOI_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: QuestPinMixin:OnMouseEnter + StorylineQuestPinMixin:OnMouseEnter
 local function QPM_OnMouseEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local questID = self.questID;
@@ -1474,7 +1368,6 @@ local function QPM_OnMouseEnter_Hook(self)
 	end
 end
 
--- HOOK: QuestBlobPinMixin:UpdateTooltip
 local function QBPM_UpdateTooltip_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) then
 		local mouseX, mouseY = self:GetMap():GetNormalizedCursorPosition();
@@ -1492,7 +1385,6 @@ local function QBPM_UpdateTooltip_Hook(self)
 	end
 end
 
--- HOOK: RuneforgePowerBaseMixin:OnEnter
 local function RPBM_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local runeforgePowerID = self:GetPowerID();
@@ -1503,7 +1395,6 @@ local function RPBM_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: GameTooltip_AddQuestRewardsToTooltip
 local function GTT_AddQuestRewardsToTooltip_Hook(self, questID, style)
 	if (cfg.if_enable) and (not tipDataAdded[self]) then
 		local link = GetQuestLink(questID);
@@ -1517,7 +1408,6 @@ local function GTT_AddQuestRewardsToTooltip_Hook(self, questID, style)
 	end
 end
 
--- HOOK: EmbeddedItemTooltip_SetItemByID
 local function EITT_SetItemByID_Hook(self, id, count)
 	local targetTooltip = self.Tooltip;
 	if (cfg.if_enable) and (not tipDataAdded[targetTooltip]) and (not targetTooltip:IsForbidden()) and (targetTooltip:IsShown()) then
@@ -1535,7 +1425,6 @@ local function EITT_SetItemByID_Hook(self, id, count)
 	end
 end
 
--- HOOK: EmbeddedItemTooltip_SetItemByQuestReward
 local function EITT_SetItemByQuestReward_Hook(self, questLogIndex, questID, rewardType, showCollectionText)
 	local targetTooltip = self.Tooltip;
 	if (cfg.if_enable) and (not tipDataAdded[targetTooltip]) and (not targetTooltip:IsForbidden()) and (targetTooltip:IsShown()) then
@@ -1566,7 +1455,6 @@ local function EITT_SetItemByQuestReward_Hook(self, questLogIndex, questID, rewa
 	end
 end
 
--- HOOK: EmbeddedItemTooltip_SetSpellByQuestReward
 local function EITT_SetSpellByQuestReward_Hook(self, rewardIndex, questID)
 	local targetTooltip = self.Tooltip;
 	if (cfg.if_enable) and (not tipDataAdded[targetTooltip]) and (not targetTooltip:IsForbidden()) and (targetTooltip:IsShown()) then
@@ -1585,7 +1473,6 @@ local function EITT_SetSpellByQuestReward_Hook(self, rewardIndex, questID)
 	end
 end
 
--- HOOK: EmbeddedItemTooltip_SetSpellWithTextureByID
 local function EITT_SetSpellWithTextureByID_Hook(self, spellID, texture)
 	local targetTooltip = self.Tooltip;
 	if (cfg.if_enable) and (not tipDataAdded[targetTooltip]) and (not targetTooltip:IsForbidden()) and (targetTooltip:IsShown()) then
@@ -1602,7 +1489,6 @@ local function EITT_SetSpellWithTextureByID_Hook(self, spellID, texture)
 	end
 end
 
--- HOOK: EmbeddedItemTooltip_SetCurrencyByID
 local function EITT_SetCurrencyByID_Hook(self, currencyID, quantity)
 	local targetTooltip = self.Tooltip;
 	if (cfg.if_enable) and (not tipDataAdded[targetTooltip]) and (not targetTooltip:IsForbidden()) and (targetTooltip:IsShown()) then
@@ -1617,13 +1503,12 @@ local function EITT_SetCurrencyByID_Hook(self, currencyID, quantity)
 	end
 end
 
--- HOOK: DressUpOutfitDetailsSlotMixin:OnEnter
 local function DUODSM_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		if (not self.transmogID) then
 			return;
 		end
-		if (self.item) then -- item
+		if (self.item) then
 			local itemID = self.item.itemID;
 			if (itemID) then
 				local itemName, itemLink, itemRarity, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount, itemEquipLoc, itemTexture, itemSellPrice, classID, subClassID, bindType, expansionID, setID, isCraftingReagent = C_Item.GetItemInfo(itemID);
@@ -1635,7 +1520,7 @@ local function DUODSM_OnEnter_Hook(self)
 					end
 				end
 			end
-		else -- illusion
+		else
 			local illusionID = self.transmogID;
 			local name, hyperlink, sourceText = C_TransmogCollection.GetIllusionStrings(illusionID);
 			if (hyperlink) then
@@ -1649,7 +1534,6 @@ local function DUODSM_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: TalentDisplayMixin:OnEnter
 local function TDM_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) then
 		local spellID = self:GetSpellID();
@@ -1666,10 +1550,9 @@ local function TDM_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: TokenEntryMixin:ShowCurrencyTooltip
 local function TEM_ShowCurrencyTooltip_Hook(self)
 	if (cfg.if_enable) and (gtt:IsShown()) then
-		-- Remove Unwanted Lines
+
 		local hideClickForSettingsTextInCurrencyTip = (cfg.if_hideClickForSettingsTextInCurrencyTip) and (LibFroznFunctions.hasWoWFlavor.clickForSettingsTextInCurrencyTip) and (CURRENCY_BUTTON_TOOLTIP_CLICK_INSTRUCTION);
 
 		if (hideClickForSettingsTextInCurrencyTip) then
@@ -1696,7 +1579,6 @@ local function TEM_ShowCurrencyTooltip_Hook(self)
 	end
 end
 
--- HOOK: PlayerChoicePowerChoiceTemplateMixin:OnEnter
 local function PCPCTM_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local spellID = (self.optionInfo and self.optionInfo.spellID);
@@ -1713,7 +1595,6 @@ local function PCPCTM_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: HonorFrame.BonusFrame.Buttons:OnEnter
 local function HFBFB_OnEnter(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) then
 		tipDataAdded[gtt] = "pvpEnlistmentBonus";
@@ -1721,18 +1602,17 @@ local function HFBFB_OnEnter(self)
 	end
 end
 
--- HOOK: AdventureJournal_Reward_OnEnter
 local function AJR_OnEnter_Hook(self)
 	if (cfg.if_enable) and (ejtt:IsShown()) then
 		local rewardData = self.data;
 		if (rewardData) then
-			-- item and currency can both exist. In this case currency is the second item.
+
 			if (rewardData.currencyType) or (rewardData.itemLink) then
-				if (tipDataAdded[ejtt]) then -- fire OnShow handler to reset line pool. AdventureJournal_Reward_OnEnter will be called multiple times without OnHide.
+				if (tipDataAdded[ejtt]) then
 					PATT_EJTT_OnShow_Hook(ejtt);
 				end
 			end
-			if (rewardData.currencyType) then -- currency
+			if (rewardData.currencyType) then
 				local currencyLink = C_CurrencyInfo_GetCurrencyLink(rewardData.currencyType, rewardData.currencyQuantity)
 				if (currencyLink) then
 					local linkType, currencyID, quantity = currencyLink:match("H?(%a+):(%d+):(%d+)");
@@ -1742,7 +1622,7 @@ local function AJR_OnEnter_Hook(self)
 					end
 				end
 			end
-			if (rewardData.itemLink) then -- item
+			if (rewardData.itemLink) then
 				local linkType, itemID = rewardData.itemLink:match("H?(%a+):(%d+)");
 				if (itemID) then
 					tipDataAdded[ejtt] = linkType;
@@ -1753,7 +1633,6 @@ local function AJR_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: CommunitiesGuildNewsButton_OnEnter / GuildNewsButton_OnEnter
 local function GNB_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local newsType = self.newsType;
@@ -1767,7 +1646,6 @@ local function GNB_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: CommunitiesGuildInfoFrame.Challenges:OnEnter / GuildInfoFrameInfoChallenge:OnEnter
 local function GIFC_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		tipDataAdded[gtt] = "guildChallenge";
@@ -1775,14 +1653,13 @@ local function GIFC_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: WardrobeCollectionFrame.ItemsCollectionFrame:RefreshAppearanceTooltip() respectively WardrobeCollectionFrame.ItemsCollectionFrame.Models:OnEnter, see WardrobeItemsCollectionMixin:RefreshAppearanceTooltip() and WardrobeItemsModelMixin:OnEnter() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
 local function WCFICF_RefreshAppearanceTooltip_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
-		local itemsCollectionFrame = self; -- item, see WardrobeCollectionFrameMixin:GetAppearanceItemHyperlink() + WardrobeItemsModelMixin:OnMouseDown() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
+		local itemsCollectionFrame = self;
 		local wardrobeCollectionFrame = itemsCollectionFrame:GetParent();
 		if (wardrobeCollectionFrame.tooltipSourceIndex) then
 			local sources = CollectionWardrobeUtil.GetSortedAppearanceSources(self.tooltipVisualID, itemsCollectionFrame:GetActiveCategory(), itemsCollectionFrame.transmogLocation);
-			
+
 			if (#sources > 0) then
 				local index = CollectionWardrobeUtil.GetValidIndexForNumSources(wardrobeCollectionFrame.tooltipSourceIndex, #sources);
 				local source = sources[index];
@@ -1798,11 +1675,10 @@ local function WCFICF_RefreshAppearanceTooltip_Hook(self)
 	end
 end
 
--- HOOK: WardrobeCollectionFrame.ItemsCollectionFrame.Models:OnEnter, see WardrobeItemsModelMixin:OnEnter() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
 local function WCFICFM_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local itemsCollectionFrame = self:GetParent();
-		if (itemsCollectionFrame.transmogLocation:IsIllusion()) then -- illusion
+		if (itemsCollectionFrame.transmogLocation:IsIllusion()) then
 			local illusionID = self.visualInfo.sourceID;
 			local name, hyperlink, sourceText = C_TransmogCollection.GetIllusionStrings(illusionID);
 			if (hyperlink) then
@@ -1816,7 +1692,6 @@ local function WCFICFM_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: WardrobeCollectionFrame.SetsCollectionFrame:RefreshAppearanceTooltip respectively WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.itemFramesPool:OnEnter, see WardrobeSetsCollectionMixin:RefreshAppearanceTooltip() and WardrobeSetsDetailsItemMixin:OnMouseDown() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
 local function WCFSCF_RefreshAppearanceTooltip_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local setID = self:GetSelectedSetID();
@@ -1826,7 +1701,7 @@ local function WCFSCF_RefreshAppearanceTooltip_Hook(self)
 		local slot = C_Transmog.GetSlotForInventoryType(sourceInfo.invType);
 		local sources = C_TransmogSets.GetSourcesForSlot(setID, slot);
 		if (#sources == 0) then
-			-- can happen if a slot only has HiddenUntilCollected sources
+
 			tinsert(sources, sourceInfo);
 		end
 		CollectionWardrobeUtil.SortSources(sources, sourceInfo.visualID, sourceID);
@@ -1842,7 +1717,6 @@ local function WCFSCF_RefreshAppearanceTooltip_Hook(self)
 	end
 end
 
--- HOOK: WardrobeCollectionFrame.SetsTransmogFrame.Models:RefreshTooltip, see WardrobeSetsTransmogModelMixin:RefreshTooltip() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
 local function WCFSTFM_RefreshTooltip_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local setID = self.setID;
@@ -1853,10 +1727,9 @@ local function WCFSTFM_RefreshTooltip_Hook(self)
 	end
 end
 
--- HOOK: AchievementFrameAchievementsObjectives MiniAchievement:OnEnter, see MiniAchievementTemplate:OnEnter() in "Blizzard_AchievementUI/Blizzard_AchievementUI.xml"
 local function AFAOMA_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) then
-		local parent = self:GetParent(); -- see AchievementObjectives_DisplayProgressiveAchievement() in "Blizzard_AchievementUI/Blizzard_AchievementUI.lua"
+		local parent = self:GetParent();
 		if (parent) then
 			local achievementID = parent.id;
 			repeat
@@ -1874,7 +1747,6 @@ local function AFAOMA_OnEnter_Hook(self)
 	end
 end
 
--- HOOK: WorldQuestTracker_Tracker:OnEnter, see TrackerFrameOnEnter() in "WorldQuestTracker/WorldQuestTracker_Tracker.lua"
 local function WQTT_OnEnter_Hook(self)
 	if (cfg.if_enable) and (not tipDataAdded[gtt]) and (gtt:IsShown()) then
 		local questID = self.questID;
@@ -1891,7 +1763,6 @@ local function WQTT_OnEnter_Hook(self)
 	end
 end
 
--- OnTooltipCleared
 local function OnTooltipCleared(self)
 	tipDataAdded[self] = nil;
 	if (self.ttSetIconTextureAndText) then
@@ -1899,13 +1770,11 @@ local function OnTooltipCleared(self)
 	end
 end
 
--- HOOK: EmbeddedItemTooltip_Clear
 local function EITT_Clear_Hook(self)
 	local targetTooltip = self.Tooltip;
 	tipDataAdded[targetTooltip] = nil;
 end
 
--- HOOK: BattlePetTooltip:OnHide
 local function BPTT_OnHide_Hook(self)
 	tipDataAdded[self] = nil;
 	if (self.ttSetIconTextureAndText) then
@@ -1913,7 +1782,6 @@ local function BPTT_OnHide_Hook(self)
 	end
 end
 
--- HOOK: PetBattlePrimaryUnitTooltip:OnHide
 local function PBPUTT_OnHide_Hook(self)
 	tipDataAdded[self] = nil;
 	if (self.ttSetIconTextureAndText) then
@@ -1921,7 +1789,6 @@ local function PBPUTT_OnHide_Hook(self)
 	end
 end
 
--- HOOK: FloatingBattlePetTooltip:OnHide
 local function FBPTT_OnHide_Hook(self)
 	tipDataAdded[self] = nil;
 	if (self.ttSetIconTextureAndText) then
@@ -1929,7 +1796,6 @@ local function FBPTT_OnHide_Hook(self)
 	end
 end
 
--- HOOK: PetJournalPrimaryAbilityTooltip:OnHide + PetBattlePrimaryAbilityTooltip:OnHide + PetJournalSecondaryAbilityTooltip:OnHide
 local function PATT_OnHide_Hook(self)
 	tipDataAdded[self] = nil;
 	if (self.ttSetIconTextureAndText) then
@@ -1937,7 +1803,6 @@ local function PATT_OnHide_Hook(self)
 	end
 end
 
--- HOOK: FloatingPetBattleAbilityTooltip:OnHide
 local function FPBATT_OnHide_Hook(self)
 	tipDataAdded[self] = nil;
 	if (self.ttSetIconTextureAndText) then
@@ -1945,7 +1810,6 @@ local function FPBATT_OnHide_Hook(self)
 	end
 end
 
--- HOOK: EncounterJournalTooltip:OnHide
 local function EJTT_OnHide_Hook(self)
 	tipDataAdded[self] = nil;
 	if (self.ttSetIconTextureAndText) then
@@ -1953,7 +1817,6 @@ local function EJTT_OnHide_Hook(self)
 	end
 end
 
--- Function to apply necessary hooks to tips
 local function applyHooksToTipsForFrames(tip, tipName)
 	local tipHooked = false;
 
@@ -1964,10 +1827,10 @@ local function applyHooksToTipsForFrames(tip, tipName)
 	elseif (tipName == "PetBattlePrimaryUnitTooltip") then
 		hooksecurefunc("PetBattleUnitTooltip_UpdateForUnit", PBUTT_UpdateForUnit_Hook);
 		tip:HookScript("OnHide", PBPUTT_OnHide_Hook);
-		-- add function Addline() (see BattlePetTooltipTemplate_AddTextLine() in "FloatingPetBattleTooltip.lua")
+
 		tip:HookScript("OnLoad", PATT_EJTT_OnLoad_Hook);
 		tip:HookScript("OnShow", PATT_EJTT_OnShow_Hook);
-		if (tip.weakToTextures) then -- fire OnLoad handler if already loaded
+		if (tip.weakToTextures) then
 			PATT_EJTT_OnLoad_Hook(tip);
 		end
 		tipHooked = true;
@@ -1981,55 +1844,54 @@ local function applyHooksToTipsForFrames(tip, tipName)
 			hooksecurefunc("PetJournal_ShowAbilityCompareTooltip", PJ_ShowAbilityCompareTooltip_Hook);
 		end
 		tip:HookScript("OnHide", PATT_OnHide_Hook);
-		-- add function Addline() (see BattlePetTooltipTemplate_AddTextLine() in "FloatingPetBattleTooltip.lua")
+
 		tip:HookScript("OnLoad", PATT_EJTT_OnLoad_Hook);
 		tip:HookScript("OnShow", PATT_EJTT_OnShow_Hook);
-		if (tip.strongAgainstTextures) then -- fire OnLoad handler if already loaded
+		if (tip.strongAgainstTextures) then
 			PATT_EJTT_OnLoad_Hook(tip);
 		end
 		tipHooked = true;
 	elseif (tipName == "PetBattlePrimaryAbilityTooltip") then
 		hooksecurefunc("SharedPetBattleAbilityTooltip_SetAbility", SPBATT_SetAbility_Hook);
 		tip:HookScript("OnHide", PATT_OnHide_Hook);
-		-- add function Addline() (see BattlePetTooltipTemplate_AddTextLine() in "FloatingPetBattleTooltip.lua")
+
 		tip:HookScript("OnLoad", PATT_EJTT_OnLoad_Hook);
-		-- tip:HookScript("OnShow", PATT_EJTT_OnShow_Hook); -- included in SPBATT_SetAbility_Hook()
-		if (tip.strongAgainstTextures) then -- fire OnLoad handler if already loaded
+
+		if (tip.strongAgainstTextures) then
 			PATT_EJTT_OnLoad_Hook(tip);
 		end
 		tipHooked = true;
 	elseif (tipName == "FloatingPetBattleAbilityTooltip") then
 		LibFroznFunctions:HookSecureFuncIfExists("FloatingPetBattleAbility_Show", FPBA_Show_Hook);
 		tip:HookScript("OnHide", FPBATT_OnHide_Hook);
-		-- add function Addline() (see BattlePetTooltipTemplate_AddTextLine() in "FloatingPetBattleTooltip.lua")
+
 		tip:HookScript("OnLoad", PATT_EJTT_OnLoad_Hook);
 		tip:HookScript("OnShow", PATT_EJTT_OnShow_Hook);
-		if (tip.strongAgainstTextures) then -- fire OnLoad handler if already loaded
+		if (tip.strongAgainstTextures) then
 			PATT_EJTT_OnLoad_Hook(tip);
 		end
 		tipHooked = true;
 	elseif (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_EncounterJournal")) and (tipName == "EncounterJournalTooltip") then
 		hooksecurefunc("AdventureJournal_Reward_OnEnter", AJR_OnEnter_Hook);
 		tip:HookScript("OnHide", EJTT_OnHide_Hook);
-		-- add function Addline() (see BattlePetTooltipTemplate_AddTextLine() in "FloatingPetBattleTooltip.lua")
+
 		tip:HookScript("OnLoad", PATT_EJTT_OnLoad_Hook);
 		tip:HookScript("OnShow", PATT_EJTT_OnShow_Hook);
-		if (tip.headerText) then -- fire OnLoad handler if already loaded
+		if (tip.headerText) then
 			PATT_EJTT_OnLoad_Hook(tip);
 		end
-		-- tipHooked = true;
+
 	end
 
 	return tipHooked;
 end
 
 function ttif:ApplyHooksToTips(tips, resolveGlobalNamedObjects, addToTipsToModify)
-	-- Resolve the TipsToModify strings into actual objects
+
 	if (resolveGlobalNamedObjects) then
 		ResolveGlobalNamedObjects(tips);
 	end
 
-	-- apply necessary hooks to tips
 	for index, tip in ipairs(tips) do
 		if (type(tip) == "table") and (type(tip.GetObjectType) == "function") then
 			local tipName = tip:GetName();
@@ -2057,9 +1919,9 @@ function ttif:ApplyHooksToTips(tips, resolveGlobalNamedObjects, addToTipsToModif
 				hooksecurefunc(tip, "SetPetAction", SetPetAction_Hook);
 				hooksecurefunc(tip, "SetQuestItem", SetQuestItem_Hook);
 				hooksecurefunc(tip, "SetQuestLogItem", SetQuestLogItem_Hook);
-				-- since wotlkc
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetCurrencyToken", SetCurrencyToken_Hook);
-				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetCurrencyTokenByID", SetCurrencyTokenByID_Hook); -- removed with df 10.0.2
+				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetCurrencyTokenByID", SetCurrencyTokenByID_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetQuestCurrency", SetQuestCurrency_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetQuestLogCurrency", SetQuestLogCurrency_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetCompanionPet", SetCompanionPet_Hook);
@@ -2069,18 +1931,17 @@ function ttif:ApplyHooksToTips(tips, resolveGlobalNamedObjects, addToTipsToModif
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetGlyphByID", SetGlyphByID_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetLFGDungeonReward", SetLFGDungeonReward_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetLFGDungeonShortageReward", SetLFGDungeonShortageReward_Hook);
-				-- since sl
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetConduit", SetConduit_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetEnhancedConduit", SetConduit_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetAzeriteEssence", SetAzeriteEssence_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetAzeriteEssenceSlot", SetAzeriteEssenceSlot_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetCurrencyByID", SetCurrencyByID_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetQuestPartyProgress", SetQuestPartyProgress_Hook);
-				-- LibFroznFunctions:HookSecureFuncIfExists(tip, "SetRecipeReagentItem", SetRecipeReagentItem_Hook); -- #todo: temporary disabled, see https://github.com/frozn/TipTac/issues/478
-				-- since df
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitBuffByAuraInstanceID", SetUnitAuraByAuraInstanceID_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitDebuffByAuraInstanceID", SetUnitAuraByAuraInstanceID_Hook);
-				-- since mn
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitAuraByAuraInstanceID", SetUnitAuraByAuraInstanceID_Hook);
 
 				LibFroznFunctions:HookScriptOnTooltipSetUnit(tip, OnTooltipSetUnit);
@@ -2096,19 +1957,19 @@ function ttif:ApplyHooksToTips(tips, resolveGlobalNamedObjects, addToTipsToModif
 					hooksecurefunc("GameTooltip_AddQuestRewardsToTooltip", GTT_AddQuestRewardsToTooltip_Hook);
 					hooksecurefunc("EmbeddedItemTooltip_SetItemByID", EITT_SetItemByID_Hook);
 					hooksecurefunc("EmbeddedItemTooltip_SetItemByQuestReward", EITT_SetItemByQuestReward_Hook);
-					LibFroznFunctions:HookSecureFuncIfExists("EmbeddedItemTooltip_SetSpellByQuestReward", EITT_SetSpellByQuestReward_Hook); -- removed since WotLKC 3.4.2
+					LibFroznFunctions:HookSecureFuncIfExists("EmbeddedItemTooltip_SetSpellByQuestReward", EITT_SetSpellByQuestReward_Hook);
 					hooksecurefunc("EmbeddedItemTooltip_SetCurrencyByID", EITT_SetCurrencyByID_Hook);
 					hooksecurefunc("EmbeddedItemTooltip_Clear", EITT_Clear_Hook);
-					-- since wotlkc
+
 					LibFroznFunctions:HookSecureFuncIfExists("QuestMapLogTitleButton_OnEnter", QMLTB_OnEnter_Hook);
-					-- since sl
+
 					LibFroznFunctions:HookSecureFuncIfExists("TaskPOI_OnEnter", TPOI_OnEnter_Hook);
 					LibFroznFunctions:HookSecureFuncIfExists("EmbeddedItemTooltip_SetSpellWithTextureByID", EITT_SetSpellWithTextureByID_Hook);
 					LibFroznFunctions:HookSecureFuncIfExists(RuneforgePowerBaseMixin, "OnEnter", RPBM_OnEnter_Hook);
 					LibFroznFunctions:HookSecureFuncIfExists(DressUpOutfitDetailsSlotMixin, "OnEnter", DUODSM_OnEnter_Hook);
-					-- since df
+
 					LibFroznFunctions:HookSecureFuncIfExists(TalentDisplayMixin, "OnEnter", TDM_OnEnter_Hook);
-					-- since tww
+
 					LibFroznFunctions:HookSecureFuncIfExists(TokenEntryMixin, "ShowCurrencyTooltip", TEM_ShowCurrencyTooltip_Hook);
 				end
 				tipHooked = true;
@@ -2127,11 +1988,10 @@ function ttif:ApplyHooksToTips(tips, resolveGlobalNamedObjects, addToTipsToModif
 	end
 end
 
--- Function to apply necessary hooks to CommunitiesFrameGuildDetailsFrameInfo
 local CFGDFIChooked = {};
 
 function ttif:ApplyHooksToCFGDFI()
-	local numChallenges = GetNumGuildChallenges(); -- see CommunitiesGuildInfoFrame_UpdateChallenges() in "Blizzard_Communities/GuildInfo.lua"
+	local numChallenges = GetNumGuildChallenges();
 	for i = 1, numChallenges do
 		local frame = CommunitiesFrameGuildDetailsFrameInfo.Challenges[i];
 		if (frame) and (not CFGDFIChooked[frame]) then
@@ -2141,11 +2001,10 @@ function ttif:ApplyHooksToCFGDFI()
 	end
 end
 
--- Function to apply necessary hooks to GuildInfoFrameInfoChallenge
 local GIFIChooked = {};
 
 function ttif:ApplyHooksToGIFIC()
-	local numChallenges = GetNumGuildChallenges(); -- see GuildInfoFrame_UpdateChallenges() in "Blizzard_GuildUI/Blizzard_GuildInfo.lua"
+	local numChallenges = GetNumGuildChallenges();
 	for i = 1, numChallenges do
 		local index, current, max = GetGuildChallengeInfo(i);
 		local frame = _G["GuildInfoFrameInfoChallenge"..index];
@@ -2156,24 +2015,20 @@ function ttif:ApplyHooksToGIFIC()
 	end
 end
 
--- Apply hooks for all the tooltips to modify during VARIABLES_LOADED -- Only hook GameTooltip objects
 function ttif:HookTips()
 	self:ApplyHooksToTips(tipsToModify, true);
 end
 
--- AddOn Loaded
 function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 	if (not cfg) then return end;
 
-	-- check if addon is already loaded
 	if (addOnsLoaded[addOnName] == nil) or (addOnsLoaded[addOnName]) then
 		return;
 	end
 
-	-- now AchievementFrameAchievementsObjectives exists
 	if (addOnName == "Blizzard_AchievementUI") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_AchievementUI")) and (not addOnsLoaded['Blizzard_AchievementUI'])) then
-		if (AchievementFrameAchievementsObjectives.GetMiniAchievement) then -- function GetMiniAchievement() doesn't exist in wotlkc
-			local AFAOMAhooked = {}; -- see AchievementsObjectivesMixin:GetMiniAchievement() in "Blizzard_AchievementUI/Blizzard_AchievementUI.lua"
+		if (AchievementFrameAchievementsObjectives.GetMiniAchievement) then
+			local AFAOMAhooked = {};
 
 			hooksecurefunc(AchievementFrameAchievementsObjectives, "GetMiniAchievement", function(self, index)
 				local miniAchievement = self:GetElementAtIndex("MiniAchievementTemplate", self.miniAchivements, index, AchievementButton_LocalizeMiniAchievement);
@@ -2188,12 +2043,11 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["Blizzard_AchievementUI"] = true;
 		end
 	end
-	-- now PetJournalPrimaryAbilityTooltip and PetJournalSecondaryAbilityTooltip exist
+
 	if (addOnName == "Blizzard_Collections") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_Collections")) and (not addOnsLoaded['Blizzard_Collections'])) then
 		pjpatt = PetJournalPrimaryAbilityTooltip;
 		pjsatt = PetJournalSecondaryAbilityTooltip;
 
-		-- Hook Tips & Apply Settings
 		self:ApplyHooksToTips({
 			"PetJournalPrimaryAbilityTooltip",
 			"PetJournalSecondaryAbilityTooltip"
@@ -2201,18 +2055,17 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 
 		self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
-		-- Function to apply necessary hooks to WardrobeCollectionFrame
 		if (WardrobeCollectionFrame) then
-			-- Function to apply necessary hooks to WardrobeCollectionFrame.ItemsCollectionFrame, see WardrobeItemsCollectionMixin:UpdateItems() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
-			hooksecurefunc(WardrobeCollectionFrame.ItemsCollectionFrame, "RefreshAppearanceTooltip", WCFICF_RefreshAppearanceTooltip_Hook); -- for items (incl. reapply for tabbing through items with same visualID)
 
-			local itemsCollectionFrame = WardrobeCollectionFrame.ItemsCollectionFrame; -- for illusions
+			hooksecurefunc(WardrobeCollectionFrame.ItemsCollectionFrame, "RefreshAppearanceTooltip", WCFICF_RefreshAppearanceTooltip_Hook);
+
+			local itemsCollectionFrame = WardrobeCollectionFrame.ItemsCollectionFrame;
 			for i = 1, itemsCollectionFrame.PAGE_SIZE do
 				local model = itemsCollectionFrame.Models[i];
 				model:HookScript("OnEnter", WCFICFM_OnEnter_Hook);
 			end
 
-			hooksecurefunc(WardrobeCollectionFrame.ItemsCollectionFrame, "UpdateItems", function(self) -- reapply if selecting or scrolling
+			hooksecurefunc(WardrobeCollectionFrame.ItemsCollectionFrame, "UpdateItems", function(self)
 				if (gtt:IsShown()) then
 					local itemsCollectionFrame = self;
 					for i = 1, itemsCollectionFrame.PAGE_SIZE do
@@ -2227,14 +2080,12 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 				end
 			end);
 
-			-- Function to apply necessary hooks to WardrobeCollectionFrame.SetsCollectionFrame
 			if (WardrobeCollectionFrame.SetsCollectionFrame) then
-				hooksecurefunc(WardrobeCollectionFrame.SetsCollectionFrame, "RefreshAppearanceTooltip", WCFSCF_RefreshAppearanceTooltip_Hook); -- for sets (incl. reapply for tabbing through items with same visualID)
+				hooksecurefunc(WardrobeCollectionFrame.SetsCollectionFrame, "RefreshAppearanceTooltip", WCFSCF_RefreshAppearanceTooltip_Hook);
 			end
 
-			-- Function to apply necessary hooks to WardrobeCollectionFrame.SetsTransmogFrame, see WardrobeSetsTransmogMixin:UpdateSets() in "Blizzard_Collections/Blizzard_Wardrobe.lua"
 			if (WardrobeCollectionFrame.SetsTransmogFrame) then
-				local setsTransmogFrame = WardrobeCollectionFrame.SetsTransmogFrame; -- for sets at transmogrifier
+				local setsTransmogFrame = WardrobeCollectionFrame.SetsTransmogFrame;
 				for i = 1, setsTransmogFrame.PAGE_SIZE do
 					local model = setsTransmogFrame.Models[i];
 					hooksecurefunc(model, "RefreshTooltip", WCFSTFM_RefreshTooltip_Hook);
@@ -2246,13 +2097,12 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["Blizzard_Collections"] = true;
 		end
 	end
-	-- now CommunitiesGuildNewsFrame exists
+
 	if (addOnName == "Blizzard_Communities") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_Communities")) and (not addOnsLoaded['Blizzard_Communities'])) then
 		if (CommunitiesGuildNewsButton_OnEnter) then
 			hooksecurefunc("CommunitiesGuildNewsButton_OnEnter", GNB_OnEnter_Hook);
 		end
 
-		-- Function to apply necessary hooks to CommunitiesFrameGuildDetailsFrameInfo
 		if (CommunitiesGuildInfoFrame_UpdateChallenges) then
 			ttif:ApplyHooksToCFGDFI();
 
@@ -2265,27 +2115,18 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["Blizzard_Communities"] = true;
 		end
 	end
-	-- now EncounterJournalTooltip exists
+
 	if (addOnName == "Blizzard_EncounterJournal") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_EncounterJournal")) and (not addOnsLoaded['Blizzard_EncounterJournal'])) then
 		ejtt = EncounterJournalTooltip;
-
-		-- Hook Tips & Apply Settings
-		-- commented out for embedded tooltips, see description in tt:SetPadding()
-		-- self:ApplyHooksToTips({
-			-- "EncounterJournalTooltip"
-		-- }, true, true);
-
-		-- self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
 		if (addOnName == MOD_NAME) then
 			addOnsLoaded["Blizzard_EncounterJournal"] = true;
 		end
 	end
-	-- now GuildNewsButton exists
+
 	if (addOnName == "Blizzard_GuildUI") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_GuildUI")) and (not addOnsLoaded['Blizzard_GuildUI'])) then
 		hooksecurefunc("GuildNewsButton_OnEnter", GNB_OnEnter_Hook);
 
-		-- Function to apply necessary hooks to GuildInfoFrameInfoChallenge
 		ttif:ApplyHooksToGIFIC();
 
 		hooksecurefunc("GuildInfoFrame_UpdateChallenges", function()
@@ -2296,9 +2137,9 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["Blizzard_GuildUI"] = true;
 		end
 	end
-	-- now PerksProgramTooltip exists
+
 	if (addOnName == "Blizzard_PerksProgram") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_PerksProgram")) and (not addOnsLoaded['Blizzard_PerksProgram'])) then
-		-- Hook Tips & Apply Settings
+
 		self:ApplyHooksToTips({
 			"PerksProgramTooltip"
 		}, true, true);
@@ -2309,12 +2150,11 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["Blizzard_PerksProgram"] = true;
 		end
 	end
-	-- now PetBattlePrimaryUnitTooltip and PetBattlePrimaryAbilityTooltip exists
+
 	if (addOnName == "Blizzard_PetBattleUI") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_PetBattleUI")) and (not addOnsLoaded['Blizzard_PetBattleUI'])) then
 		pbputt = PetBattlePrimaryUnitTooltip;
 		pbpatt = PetBattlePrimaryAbilityTooltip;
 
-		-- Hook Tips & Apply Settings
 		self:ApplyHooksToTips({
 			"PetBattlePrimaryUnitTooltip",
 			"PetBattlePrimaryAbilityTooltip"
@@ -2326,7 +2166,7 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["Blizzard_PetBattleUI"] = true;
 		end
 	end
-	-- now PlayerChoiceTorghastOption exists
+
 	if (addOnName == "Blizzard_PlayerChoice") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_PlayerChoice")) and (not addOnsLoaded['Blizzard_PlayerChoice'])) then
 		hooksecurefunc(PlayerChoicePowerChoiceTemplateMixin, "OnEnter", PCPCTM_OnEnter_Hook);
 
@@ -2334,10 +2174,10 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["Blizzard_PlayerChoice"] = true;
 		end
 	end
-	-- now PVPRewardTemplate exists
+
 	if (addOnName == "Blizzard_PVPUI") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_PVPUI")) and (not addOnsLoaded['Blizzard_PVPUI'])) then
-		if (HonorFrame) and (HonorFrame.BonusFrame) then -- frame "HonorFrame.BonusFrame" doesn't exist in mopc	
-		-- Function to apply necessary hooks to PVPRewardTemplate, see HonorFrameBonusFrame_Update() in "Blizzard_PVPUI/Blizzard_PVPUI.lua"
+		if (HonorFrame) and (HonorFrame.BonusFrame) then
+
 		local buttons = {
 			HonorFrame.BonusFrame.RandomBGButton,
 			HonorFrame.BonusFrame.Arena1Button,
@@ -2355,9 +2195,9 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["Blizzard_PVPUI"] = true;
 		end
 	end
-	-- now ElvUI_SpellBookTooltip exists
+
 	if (addOnName == "ElvUI") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("ElvUI")) and (not addOnsLoaded['ElvUI'])) then
-		-- Hook Tips & Apply Settings
+
 		self:ApplyHooksToTips({
 			"ElvUI_SpellBookTooltip"
 		}, true, true);
@@ -2368,9 +2208,9 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			addOnsLoaded["ElvUI"] = true;
 		end
 	end
-	-- now WorldQuestTrackerAddon exists
+
 	if (addOnName == "WorldQuestTracker") or ((addOnName == MOD_NAME) and (LibFroznFunctions:IsAddOnFinishedLoading("WorldQuestTracker")) and (not addOnsLoaded['WorldQuestTracker'])) then
-		local WQTThooked = {}; -- see WorldQuestTracker.GetOrCreateTrackerWidget() in "WorldQuestTracker/WorldQuestTracker_Tracker.lua"
+		local WQTThooked = {};
 
 		hooksecurefunc(WorldQuestTrackerAddon, "GetOrCreateTrackerWidget", function(index)
 			local frame = _G["WorldQuestTracker_Tracker" .. index];
@@ -2387,7 +2227,6 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 
 	addOnsLoaded[addOnName] = true;
 
-	-- Cleanup if all addons are loaded
 	local allAddOnsLoaded = true;
 
 	for addOn, isLoaded in pairs(addOnsLoaded) do
@@ -2401,23 +2240,17 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 		self:UnregisterEvent(event);
 		self[event] = nil;
 
-		-- we no longer need to receive any events
 		self:UnregisterAllEvents();
 		self:SetScript("OnEvent", nil);
 	end
 end
 
---------------------------------------------------------------------------------------------------------
---                                        Smart Icon Evaluation                                       --
---------------------------------------------------------------------------------------------------------
-
--- returns true if an icon should be displayed
 local function SmartIconEvaluation(tip,linkType)
-	if (tip == bptt or tip == fbptt) then -- BattlePetTooltip and FloatingBattlePetTooltip
+	if (tip == bptt or tip == fbptt) then
 		return true;
 	end
 
-	if (tip == pbputt or tip == pbpatt or tip == ejtt) then -- PetBattlePrimaryUnitTooltip, PetBattlePrimaryAbilityTooltip and EncounterJournalTooltip
+	if (tip == pbputt or tip == pbpatt or tip == ejtt) then
 		return false;
 	end
 
@@ -2430,61 +2263,55 @@ local function SmartIconEvaluation(tip,linkType)
 
 	local owner = tip:GetOwner();
 
-	-- No Owner?
 	if (not owner) then
 		return false;
-	-- Item
+
 	elseif (linkType == "item") then
 		if (owner == EquipmentFlyoutFrameButtons or owner.hasItem or owner.action or owner.icon or owner.Icon or owner.texture or owner.lootFrame or owner.ItemIcon or owner.iconTexture or
-				(owner.ContentsContainer and owner.ContentsContainer.Icon) or owner.FrozenSlot) then -- Blizzard_PerksProgram -> PerksProgramTooltip, e.g. for trading post introduced with df 10.0.5
+				(owner.ContentsContainer and owner.ContentsContainer.Icon) or owner.FrozenSlot) then
 			return false;
 		end
-	-- Spell
+
 	elseif (linkType == "spell") then
-		if (owner.action or owner.texture or owner.icon or owner.Icon or -- mount tooltip in action bar
-				(owner.unit and owner.count and owner.filter)) then -- classic: aura
+		if (owner.action or owner.texture or owner.icon or owner.Icon or
+				(owner.unit and owner.count and owner.filter)) then
 			return false;
 		end
 		local ownerParent = owner:GetParent();
 		if (ownerParent) then
-			if (owner.unit and ownerParent.buffs) then -- classic: aura under frame
+			if (owner.unit and ownerParent.buffs) then
 				return false;
 			end
-			if (owner.ActiveTexture and ownerParent.icon) then -- mount tooltip in mount journal list
+			if (owner.ActiveTexture and ownerParent.icon) then
 				return false;
 			end
-			if (owner.spellID and ownerParent.pageMount) then -- classic: mount tooltip in mount tab
+			if (owner.spellID and ownerParent.pageMount) then
 				return false;
 			end
-			if (ownerParent.Artwork) then -- player choice torghast option
+			if (ownerParent.Artwork) then
 				return false;
 			end
 		end
-	-- Achievement
---	elseif (linkType == "achievement") then
---		if (owner.icon) then
---			return false;
---		end
-	-- Battle pet
+
 	elseif (linkType == "battlepet") then
-		if (owner.action or owner.icon) then -- pet tooltip in action bar
+		if (owner.action or owner.icon) then
 			return false;
 		end
-		local ownerParent = owner:GetParent(); -- pet tooltip in pet journal list
+		local ownerParent = owner:GetParent();
 		if (ownerParent and ownerParent.petTypeIcon and ownerParent.icon) then
 			return false;
 		end
-	-- Runeforge power
+
 	elseif (linkType == "runeforgePower") then
 		if (owner.Icon) then
 			return false;
 		end
-	-- Transmog illusion
+
 	elseif (linkType == "transmogillusion") then
 		if (owner.Icon) then
 			return false;
 		end
-	-- Conduit
+
 	elseif (linkType == "conduit") then
 		if (owner.Icon) then
 			return false;
@@ -2493,72 +2320,62 @@ local function SmartIconEvaluation(tip,linkType)
 		if (ownerParent and ownerParent.Icon) then
 			return false;
 		end
-	-- Flyout
+
 	elseif (linkType == "flyout") then
 		if (owner.icon) then
 			return false;
 		end
-	-- Pet action
+
 	elseif (linkType == "petAction") then
 		if (owner.icon) then
 			return false;
 		end
-	-- Azerite essence
+
 	elseif (linkType == "azessence") then
 		if (owner.Icon) then
 			return false;
 		end
-	-- Currency
+
 	elseif (linkType == "currency") then
 		local ownerParent = owner:GetParent();
 		if (ownerParent) then
-			if (ownerParent.Icon) then -- Blizzard_PerksProgram -> PerksProgramTooltip, e.g. for trading post introduced with df 10.0.5
+			if (ownerParent.Icon) then
 				return false;
 			end
 		end
 	end
-	-- Glyph
+
 	local ownerName = owner:GetName();
 	if (ownerName) then
 		if (linkType == "glyph") then
 			if (_G[ownerName.."Icon"]) or (_G[ownerName.."Glyph"]) then
 				return false;
 			end
-	-- IconTexture sub texture
+
 		elseif (_G[ownerName.."IconTexture"]) or (ownerName:match("SendMailAttachment(%d+)")) then
 			return false;
 		end
 	end
 
-	-- If we passed all checks, return true to show an icon
 	return true;
 end
 
---------------------------------------------------------------------------------------------------------
---                                       Tip LinkType Functions                                       --
---------------------------------------------------------------------------------------------------------
-
--- set backdrop border color locked to tip
---
--- use isSettingBackdropBorderColor to prevent endless loop when calling LibFroznFunctions:FireGroupEvent() for "SetBackdropBorderColorLocked"
 local isSettingBackdropBorderColor = false;
 
 function ttif:SetBackdropBorderColorLocked(tip, r, g, b, a)
-	-- check if insecure interaction with the tip is currently forbidden
+
 	if (tip:IsForbidden()) then
 		return;
 	end
 
-	-- check if function tip:SetBackdropBorderColor() exists
 	if (not tip.SetBackdropBorderColor) then
 		return;
 	end
 
-	-- set backdrop border color locked to tip
 	local aMultiplied = (a or 1) * ((cfg.tipBorderColor and cfg.tipBorderColor[4]) or 1);
 
 	if (TipTac) then
-		-- check if we're already setting backdrop border color locked
+
 		if (isSettingBackdropBorderColor) then
 			return;
 		end
@@ -2573,14 +2390,12 @@ function ttif:SetBackdropBorderColorLocked(tip, r, g, b, a)
 	tip:SetBackdropBorderColor(r, g, b, aMultiplied);
 end
 
--- instancelock
 function LinkTypeFuncs:instancelock(link, linkType, guid, mapID, difficulty, defeatedEncounters)
-  	-- Colored Border
+
 	if (cfg.if_itemQualityBorder) then
 		ttif:SetBackdropBorderColorLocked(self, INSTANCE_LOCK_LINK_COLOR:GetRGBA());
 	end
 
-	-- Difficulty
 	local showDifficulty = (difficulty and cfg.if_showInstanceLockDifficulty);
 
 	if (showDifficulty) then
@@ -2591,7 +2406,6 @@ function LinkTypeFuncs:instancelock(link, linkType, guid, mapID, difficulty, def
 	end
 end
 
--- item
 function LinkTypeFuncs:item(link, linkType, id)
 	if (not link) then
 		return;
@@ -2600,10 +2414,10 @@ function LinkTypeFuncs:item(link, linkType, id)
 	local itemName, itemLink, itemRarity, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount, itemEquipLoc, itemTexture, itemSellPrice, classID, subClassID, bindType, expansionID, setID, isCraftingReagent = C_Item.GetItemInfo(link);
 	local refString = link:match("|H([^|]+)|h") or link;
 	local splits = StringSplitIntoTable(":", refString);
-	if (classID == 5) and (subClassID == 1) then -- keystone		
+	if (classID == 5) and (subClassID == 1) then
 		local mapID = splits[17];
 		local keystoneLevel = splits[19];
-		LinkTypeFuncs.keystone(self, link, linkType, id, mapID, keystoneLevel, select(21, unpack(splits))); -- modifierID1, modifierID2, modifierID3, modifierID4
+		LinkTypeFuncs.keystone(self, link, linkType, id, mapID, keystoneLevel, select(21, unpack(splits)));
 		return;
 	end
 	if (not itemLevel) then
@@ -2618,7 +2432,6 @@ function LinkTypeFuncs:item(link, linkType, id)
 	local expansionName = expansionID and _G["EXPANSION_NAME" .. expansionID];
 	local enchantID = splits[3];
 
-	-- Icon
 	local stackCount = (itemStackCount and itemStackCount > 1 and (itemStackCount == 0x7FFFFFFF and "#" or itemStackCount) or "");
 	local outputStackCount = ttifGetOutputStackCount(stackCount);
 	local showIcon = (not self.IsEmbedded) and (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or (cfg.if_smartIconsShowStackCount and outputStackCount) or SmartIconEvaluation(self,linkType));
@@ -2627,7 +2440,6 @@ function LinkTypeFuncs:item(link, linkType, id)
 		self:ttSetIconTextureAndText(itemTexture, outputStackCount);
 	end
 
-	-- Stack Count
 	local targetTooltip = self;
 	if (self == ejtt) then
 		targetTooltip = self.Item1.tooltip;
@@ -2635,10 +2447,8 @@ function LinkTypeFuncs:item(link, linkType, id)
 
 	ttifAddStackCount(targetTooltip, outputStackCount);
 
-	-- Set Point
 	ttSetIconPoint(targetTooltip, true);
 
-	-- Quality Border
 	if (not self.IsEmbedded) and (cfg.if_itemQualityBorder) then
 		local quality = tonumber(itemRarity);
 
@@ -2648,7 +2458,6 @@ function LinkTypeFuncs:item(link, linkType, id)
 		end
 	end
 
-	-- Level + ID + MountID + IconID -- Only alter the tip if we got either a valid "itemLevel" or "id"
 	local showLevel = (itemLevel and cfg.if_showItemLevel);
 	local showId = (id and cfg.if_showItemId);
 	local showMountID = (cfg.if_showMountId and mountID and (mountID ~= 0));
@@ -2664,7 +2473,7 @@ function LinkTypeFuncs:item(link, linkType, id)
 			local tipName, line, lineText;
 			if (self == ejtt) then
 				if (targetTooltip:IsShown()) then
-					-- remove level from embedded tip
+
 					tipName = targetTooltip:GetName();
 					for i = 2, min(targetTooltip:NumLines(), LibItemString.TOOLTIP_MAXLINE_LEVEL) do
 						line = _G[tipName.."TextLeft"..i];
@@ -2674,18 +2483,18 @@ function LinkTypeFuncs:item(link, linkType, id)
 							break;
 						end
 					end
-				else 
-					-- remove level from tip's line pool
+				else
+
 					for line in self.linePool:EnumerateActive() do
 						lineText = LibFroznFunctions:GetLineTextFromGameTooltipByLine(line, true);
 						if ((lineText or ""):match(ITEM_LEVEL_PLUS)) then
 							local linePredecessorPoint, linePredecessorRelativeTo, linePredecessorRelativePoint, linePredecessorXOfs, linePredecessorYOfs = line:GetPoint(1);
 
 							if (line == self.textLineAnchor) then
-								-- last line in line pool
+
 								self.textLineAnchor = linePredecessorRelativeTo;
 							else
-								-- re-anchor successor line
+
 								for successorLine in self.linePool:EnumerateActive() do
 									local successorLinePredecessorPoint, successorLinePredecessorRelativeTo, successorLinePredecessorRelativePoint, successorLinePredecessorXOfs, successorLinePredecessorYOfs = successorLine:GetPoint(1);
 
@@ -2709,7 +2518,6 @@ function LinkTypeFuncs:item(link, linkType, id)
 								end
 							end
 
-							-- remove level from tip's line pool
 							self:SetHeight(self:GetHeight() - line:GetHeight() - linePadding);
 							line:ClearAllPoints();
 							self.linePool:Release(line);
@@ -2758,20 +2566,19 @@ function LinkTypeFuncs:item(link, linkType, id)
 		local enchant = LibFroznFunctions:GetItemEnchant(enchantID);
 
 		if (enchant) and (enchant ~= LFF_ENCHANT.none) and (enchant ~= LFF_ENCHANT.available) then
-			self:AddLine(format("附魔详情: %s", ((enchant.spellIconID ~= 136235) and (CreateTextureMarkup(enchant.spellIconID, 64, 64, 0, 0, 0.07, 0.93, 0.07, 0.93) .. " ") or "") .. GREEN_FONT_COLOR:WrapTextInColorCode(enchant.spellName)), cfg.if_infoColor[1], cfg.if_infoColor[2], cfg.if_infoColor[3]); -- 136235 = Samwise Didier Icon aka missing icon
+			self:AddLine(format("附魔详情: %s", ((enchant.spellIconID ~= 136235) and (CreateTextureMarkup(enchant.spellIconID, 64, 64, 0, 0, 0.07, 0.93, 0.07, 0.93) .. " ") or "") .. GREEN_FONT_COLOR:WrapTextInColorCode(enchant.spellName)), cfg.if_infoColor[1], cfg.if_infoColor[2], cfg.if_infoColor[3]);
 			if (enchant.description) then
 				self:AddLine(enchant.description, cfg.if_infoColor[1], cfg.if_infoColor[2], cfg.if_infoColor[3], true);
 			end
 		end
 	end
 
-	targetTooltip:Show();	-- call Show() to resize tip after adding lines. only necessary for items in toy box.
+	targetTooltip:Show();
 end
 
--- keystone
 local getRewardLevelInitialized = false;
 
-function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ...) -- modifierID1, modifierID2, modifierID3, modifierID4
+function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ...)
 	if (not itemID) then
 		return;
 	end
@@ -2785,19 +2592,16 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 	local expansionIcon = expansionID and TTIF_ExpansionIcon[expansionID];
 	local expansionName = expansionID and _G["EXPANSION_NAME" .. expansionID];
 
-	-- Icon
 	local stackCount = (itemStackCount and itemStackCount > 1 and (itemStackCount == 0x7FFFFFFF and "#" or itemStackCount) or "");
 	local outputStackCount = ttifGetOutputStackCount(stackCount);
-	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or (cfg.if_smartIconsShowStackCount and outputStackCount) or SmartIconEvaluation(self,linkType));	
+	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or (cfg.if_smartIconsShowStackCount and outputStackCount) or SmartIconEvaluation(self,linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(itemTexture, outputStackCount);
 	end
 
-	-- Stack Count
 	ttifAddStackCount(self, outputStackCount);
 
-	-- Quality Border
 	if (cfg.if_itemQualityBorder) then
 		local quality = tonumber(itemRarity);
 
@@ -2807,8 +2611,7 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 		end
 	end
 
-	-- ItemID + RewardLevel + WeeklyRewardLevel + TimeLimit + AffixInfos + IconID
-	if (not getRewardLevelInitialized) then -- makes shure that C_MythicPlus.GetRewardLevelForDifficultyLevel() returns values
+	if (not getRewardLevelInitialized) then
 		C_MythicPlus.RequestMapInfo();
 		getRewardLevelInitialized = true;
 	end
@@ -2891,19 +2694,17 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 		self:AddLine(format("Expansion: %s", (expansionIconTextureMarkup and expansionIconTextureMarkup or "") .. (showExpansionIcon and showExpansionName and " " or "") .. (showExpansionName and expansionName or "")), unpack(cfg.if_infoColor));
 	end
 
-	self:Show();	-- call Show() to resize tip after adding lines
+	self:Show();
 end
 
--- spell
 function LinkTypeFuncs:spell(isAura, source, link, linkType, spellID)
-	-- check if insecure interaction with the tip is currently forbidden
+
 	if (self:IsForbidden()) then
 		return;
 	end
 
-	-- spell
 	local spellInfo = LibFroznFunctions:GetSpellInfo(spellID);
-	local rank = LibFroznFunctions:GetSpellSubtext(spellID);	-- will return nil at first unless its locally cached
+	local rank = LibFroznFunctions:GetSpellSubtext(spellID);
 	rank = (rank and rank ~= "" and ", "..rank or "");
 
 	local mawPowerID = nil;
@@ -2912,7 +2713,7 @@ function LinkTypeFuncs:spell(isAura, source, link, linkType, spellID)
 		if (linkMawPower) then
 			local _linkType, _mawPowerID = linkMawPower:match("H?(%a+):(%d+)");
 			mawPowerID = _mawPowerID;
-			if (not LibFroznFunctions:GetMawPower(mawPowerID)) then -- possible internal blizzard bug: C_Spell.GetMawPowerLinkBySpellID() e.g. returns mawPowerID 1453 for battle shout with spellID 6673, which doesn't exist in table MawPower (from https://wago.tools/db2/MawPower)
+			if (not LibFroznFunctions:GetMawPower(mawPowerID)) then
 				mawPowerID = nil;
 			end
 		end
@@ -2922,14 +2723,12 @@ function LinkTypeFuncs:spell(isAura, source, link, linkType, spellID)
 
 	local isSpell = (not isAura);
 
-	-- Icon
 	local showIcon = (not self.IsEmbedded) and (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self,linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(spellInfo and spellInfo.iconID);
 	end
 
-	-- Caster
 	local showAuraCaster = (isAura and cfg.if_showAuraCaster and UnitExists(source));
 
 	if (showAuraCaster) then
@@ -2956,7 +2755,6 @@ function LinkTypeFuncs:spell(isAura, source, link, linkType, spellID)
 		end
 	end
 
-	-- (SpellID + Rank) + MawPowerID + MountID + IconID -- pre-16.08.25 only caster was formatted as this: "<Applied by %s>"
 	local showMawPowerID = (cfg.if_showMawPowerId and mawPowerID);
 	local showSpellIdAndRank = (((isSpell and cfg.if_showSpellIdAndRank) or (isAura and cfg.if_showAuraSpellIdAndRank)) and spellID and (spellID ~= 0));
 	local showMountID = (cfg.if_showMountId and mountID and (mountID ~= 0));
@@ -2979,10 +2777,9 @@ function LinkTypeFuncs:spell(isAura, source, link, linkType, spellID)
 	end
 
 	if (showAuraCaster or showMawPowerID or showSpellIdAndRank or showMountID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines
+		self:Show();
 	end
 
-  	-- Colored Border
 	if (not self.IsEmbedded) and ((isSpell and cfg.if_spellColoredBorder) or (isAura and cfg.if_auraSpellColoredBorder)) then
 		local spellColor = nil;
 
@@ -2995,14 +2792,13 @@ function LinkTypeFuncs:spell(isAura, source, link, linkType, spellID)
 		end
 
 		if (not spellColor) then
-			spellColor = LibFroznFunctions:CreateColorFromHexString("FF71D5FF"); -- see LibFroznFunctions:GetSpellLink(). extraction of color code from this function not used, because in classic it only returns the spell name instead of a link.
+			spellColor = LibFroznFunctions:CreateColorFromHexString("FF71D5FF");
 		end
 
 		ttif:SetBackdropBorderColorLocked(self, spellColor:GetRGBA());
 	end
 end
 
--- maw power
 function LinkTypeFuncs:mawpower(link, linkType, mawPowerID)
 	local spellID = nil;
 	if (mawPowerID) then
@@ -3014,17 +2810,15 @@ function LinkTypeFuncs:mawpower(link, linkType, mawPowerID)
 	end
 
 	local spellInfo = LibFroznFunctions:GetSpellInfo(spellID);
-	local rank = LibFroznFunctions:GetSpellSubtext(spellID);	-- will return nil at first unless its locally cached
+	local rank = LibFroznFunctions:GetSpellSubtext(spellID);
 	rank = (rank and rank ~= "" and ", "..rank or "");
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self,linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(spellInfo and spellInfo.iconID);
 	end
 
-	-- (SpellID + Rank) + MawPowerID + IconID -- pre-16.08.25 only caster was formatted as this: "<Applied by %s>"
 	local showMawPowerID = (cfg.if_showMawPowerId and mawPowerID and (mawPowerID ~= 0));
 	local showSpellIdAndRank = (cfg.if_showSpellIdAndRank and spellID);
 	local showIconID = (cfg.if_showIconId and spellInfo and spellInfo.iconID);
@@ -3043,10 +2837,9 @@ function LinkTypeFuncs:mawpower(link, linkType, mawPowerID)
 	end
 
 	if (showMawPowerID or showSpellIdAndRank or showIconID) then
-		-- self:Show();	-- call Show() to resize tip after adding lines
+
 	end
 
-  	-- Colored Border
 	if (cfg.if_spellColoredBorder) then
 		local spellColor = nil;
 
@@ -3059,16 +2852,15 @@ function LinkTypeFuncs:mawpower(link, linkType, mawPowerID)
 		end
 
 		if (not spellColor) then
-			spellColor = LibFroznFunctions:CreateColorFromHexString("FF71D5FF"); -- see LibFroznFunctions:GetSpellLink(). extraction of color code from this function not used, because in classic it only returns the spell name instead of a link.
+			spellColor = LibFroznFunctions:CreateColorFromHexString("FF71D5FF");
 		end
 
 		ttif:SetBackdropBorderColorLocked(self, spellColor:GetRGBA());
 	end
 end
 
--- quest
 function LinkTypeFuncs:quest(link, linkType, questID, level)
-	-- QuestLevel + QuestID
+
 	local showLevel = (level and cfg.if_showQuestLevel);
 	local showId = (questID and cfg.if_showQuestId);
 
@@ -3080,10 +2872,9 @@ function LinkTypeFuncs:quest(link, linkType, questID, level)
 		else
 			self:AddLine(format("任务等级: %d", level or 0), unpack(cfg.if_infoColor));
 		end
-		self:Show();	-- call Show() to resize tip after adding lines
+		self:Show();
 	end
 
-  	-- Difficulty Border
 	if (cfg.if_questDifficultyBorder) then
 		local difficultyColorMixin = LibFroznFunctions:GetDifficultyColorForQuest(questID, level);
 
@@ -3093,9 +2884,8 @@ function LinkTypeFuncs:quest(link, linkType, questID, level)
 	end
 end
 
--- currency -- Thanks to Vladinator for adding this!
 function LinkTypeFuncs:currency(link, linkType, currencyID, quantity)
-	local _quantity = (quantity or 0); -- mouseover over sightless eye currency link of missing recipes of broken isles (legion) returns nil
+	local _quantity = (quantity or 0);
 	local currencyInfo = nil;
 	local icon, quality;
 	local isCurrencyContainer = C_CurrencyInfo.IsCurrencyContainer and C_CurrencyInfo.IsCurrencyContainer(currencyID, _quantity);
@@ -3110,17 +2900,15 @@ function LinkTypeFuncs:currency(link, linkType, currencyID, quantity)
 		quality = currencyInfo.quality;
 	end
 
-	-- Icon
 	local showIcon = (not self.IsEmbedded) and (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self,linkType));
 
 	if (showIcon) then
 		if (currencyInfo) then
 			local displayQuantity = nil;
-			self:ttSetIconTextureAndText(icon, _quantity);	-- As of 5.2 GetCurrencyInfo() now returns full texture path. Previously you had to prefix it with "Interface\\Icons\\"
+			self:ttSetIconTextureAndText(icon, _quantity);
 		end
 	end
 
-	-- CurrencyID + ItemID
 	local showCurrencyID = cfg.if_showCurrencyId;
 	local showIconID = (cfg.if_showIconId and icon);
 
@@ -3132,10 +2920,9 @@ function LinkTypeFuncs:currency(link, linkType, currencyID, quantity)
 	end
 
 	if (showCurrencyID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines
+		self:Show();
 	end
 
-  	-- Quality Border
 	if (not self.IsEmbedded) and (cfg.if_currencyQualityBorder) then
 		quality = tonumber(quality);
 
@@ -3146,7 +2933,6 @@ function LinkTypeFuncs:currency(link, linkType, currencyID, quantity)
 	end
 end
 
--- achievement
 function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, completed, month, day, year, criteria1, criteria2, criteria3, criteria4)
 	local _achievementID, name, points, _completed, _month, _day, _year, description, flags, icon, rewardText, isGuild, wasEarnedByMe, earnedBy, isStatistic = GetAchievementInfo(achievementID);
 	local catId = GetAchievementCategory(achievementID);
@@ -3156,14 +2942,14 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 		completed = (tonumber(completed) == 1);
 		local tipName = self:GetName();
 		local isPlayer = (UnitGUID("player"):sub(3) == guid);
-		-- Get category
+
 		local category, catParent = GetCategoryInfo(catId);
 		local catName;
 		while (catParent > 0) do
 			catName, catParent = GetCategoryInfo(catParent);
 			category = catName.." - "..category;
 		end
-		-- Get Criteria
+
 		wipe(criteriaList);
 		local criteriaComplete = 0;
 		for i = 6, self:NumLines() do
@@ -3188,9 +2974,9 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 				end
 			end
 		end
-		-- Cache Info
+
 		local progressText = (LibFroznFunctions:GetLineTextFromGameTooltipByLine(_G[tipName.."TextLeft3"], true) or "");
-		-- Rebuild Tip
+
 		self:ClearLines();
 		local stat = isPlayer and GetStatistic(achievementID);
 		if (LibFroznFunctions:IsSecretValue(stat)) then
@@ -3218,11 +3004,11 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 				if (not isPlayer) then
 					local success, _, _, completed = pcall(GetAchievementCriteriaInfo,achievementID,i);
 					myDone1 = (success and completed);
-					--myDone1 = select(3,GetAchievementCriteriaInfo(achievementID,i));
+
 					if (i + 1 <= #criteriaList) then
 						local success, _, _, completed = pcall(GetAchievementCriteriaInfo,achievementID,i + 1);
 						myDone2 = (success and completed);
-						--myDone2 = select(3,GetAchievementCriteriaInfo(achievementID,i + 1));
+
 					end
 				end
 				myDone1 = (isPlayer and "" or BoolCol[myDone1].."*|r")..criteriaList[i].label;
@@ -3232,7 +3018,6 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 		end
 	end
 
-	-- AchievementID + Category + IconID
 	local showAchievementIDAndCategoryID = cfg.if_showAchievementIdAndCategoryId;
 	local showIconID = (cfg.if_showIconId and icon);
 
@@ -3244,17 +3029,15 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 	end
 
 	if (modifyAchievementTips or showAchievementIDAndCategoryID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines
+		self:Show();
 	end
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self,linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(icon,points);
 	end
 
-  	--  Colored Border
 	if (cfg.if_achievmentColoredBorder) then
 		local achievementColor = ACHIEVEMENT_COLOR_CODE:match("|c(%x+)");
 
@@ -3265,7 +3048,6 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 	end
 end
 
--- unit
 function LinkTypeFuncs:unit(link, linkType, unitID, unitGUID)
 	local npcID;
 
@@ -3283,7 +3065,6 @@ function LinkTypeFuncs:unit(link, linkType, unitID, unitGUID)
 		end
 	end
 
-	-- NpcID -- Only alter the tip if we got a valid "npcID"
 	local showId = (npcID and cfg.if_showNpcId);
 
 	if (showId) then
@@ -3291,18 +3072,15 @@ function LinkTypeFuncs:unit(link, linkType, unitID, unitGUID)
 	end
 end
 
--- battle pet
 function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality, maxHealth, power, speed, petID, displayID, canBattle)
 	local speciesName, speciesIcon, petType, creatureID, tooltipSource, tooltipDescription, isWild, canBattle, isTradeable, isUnique, obtainable, _displayID = C_PetJournal.GetPetInfoBySpeciesID(speciesID);
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(speciesIcon);
 	end
 
-	-- Quality Border
 	if (cfg.if_battlePetQualityBorder) then
 		local quality = tonumber(breedQuality);
 
@@ -3312,7 +3090,6 @@ function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality,
 		end
 	end
 
-	-- Level + CreatureID + IconID -- Only alter the tip if we got either a valid "level" or "creatureID"
 	local showLevel = (canBattle and level and cfg.if_showBattlePetLevel);
 	local showId = (creatureID and cfg.if_showNpcId);
 	local showIconID = (cfg.if_showIconId and speciesIcon);
@@ -3322,11 +3099,10 @@ function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality,
 		if (showLevel) then
 			local line, lineText;
 			if (self == bptt or self == fbptt) then
-				-- remove level from tip
+
 				self:SetHeight(self:GetHeight() - self.Level:GetHeight() - linePadding);
 				self.Level:SetText(nil);
 
-				-- re-anchor successor node
 				local levelPoint, levelRelativeTo, levelRelativePoint, levelXOfs, levelYOfs = self.Level:GetPoint();
 				local healthTexturePoint, healthTextureRelativeTo, healthTextureRelativePoint, healthTextureXOfs, healthTextureYOfs = self.HealthTexture:GetPoint();
 				healthTextureRelativeTo = levelRelativeTo;
@@ -3334,17 +3110,16 @@ function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality,
 				self.HealthTexture:ClearAllPoints();
 				self.HealthTexture:SetPoint(healthTexturePoint, healthTextureRelativeTo, healthTextureRelativePoint, healthTextureXOfs, healthTextureYOfs);
 
-				-- remove level from tip's line pool
 				for line in self.linePool:EnumerateActive() do
 					lineText = LibFroznFunctions:GetLineTextFromGameTooltipByLine(line, true);
 					if ((lineText or ""):match(BATTLE_PET_CAGE_TOOLTIP_LEVEL)) then
 						local linePredecessorPoint, linePredecessorRelativeTo, linePredecessorRelativePoint, linePredecessorXOfs, linePredecessorYOfs = line:GetPoint(1);
 
 						if (line == self.textLineAnchor) then
-							-- last line in line pool
+
 							self.textLineAnchor = linePredecessorRelativeTo;
 						else
-							-- re-anchor successor line
+
 							for successorLine in self.linePool:EnumerateActive() do
 								local successorLinePredecessorPoint, successorLinePredecessorRelativeTo, successorLinePredecessorRelativePoint, successorLinePredecessorXOfs, successorLinePredecessorYOfs = successorLine:GetPoint(1);
 
@@ -3368,7 +3143,6 @@ function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality,
 							end
 						end
 
-						-- remove level from tip's line pool
 						self:SetHeight(self:GetHeight() - line:GetHeight() - linePadding);
 						line:ClearAllPoints();
 						self.linePool:Release(line);
@@ -3400,7 +3174,7 @@ function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality,
 
 	if (not showLevel) then
 		if (self == bptt or self == fbptt) then
-			-- re-anchor successor node if necessary
+
 			local healthTexturePoint, healthTextureRelativeTo, healthTextureRelativePoint, healthTextureXOfs, healthTextureYOfs = self.HealthTexture:GetPoint();
 
 			if (healthTextureRelativeTo ~= self.Level) then
@@ -3417,11 +3191,10 @@ function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality,
 	end
 
 	if (showLevel or showId or showIconID) and (self ~= bptt and self ~= fbptt and self ~= pbputt) then
-		self:Show();	-- call Show() to resize tip after adding lines. only necessary for pet tooltip in action bar.
+		self:Show();
 	end
 end
 
--- battle pet ability
 function LinkTypeFuncs:battlePetAbil(link, linkType, inBattle, abilityID, speciesID, petID, additionalText)
 	local abilityName, abilityIcon, petType;
 
@@ -3432,14 +3205,12 @@ function LinkTypeFuncs:battlePetAbil(link, linkType, inBattle, abilityID, specie
 		abilityName, abilityIcon, petType = _abilityName, _abilityIcon, _petType;
 	end
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(abilityIcon);
 	end
 
-	-- AbilityID + IconID
 	local showAbilityID = cfg.if_showBattlePetAbilityId;
 	local showIconID = (cfg.if_showIconId and abilityIcon);
 
@@ -3451,19 +3222,17 @@ function LinkTypeFuncs:battlePetAbil(link, linkType, inBattle, abilityID, specie
 	end
 
 	if (showAbilityID or showIconID) then
-		-- self:Show();	-- call Show() to resize tip after adding lines
+
 	end
 
-	-- Colored Border
 	if (cfg.if_battlePetAbilityColoredBorder) then
-		local abilityColor = LibFroznFunctions:CreateColorFromHexString("FF4E96F7"); -- see GetBattlePetAbilityHyperlink() in "ItemRef.lua"
+		local abilityColor = LibFroznFunctions:CreateColorFromHexString("FF4E96F7");
 		ttif:SetBackdropBorderColorLocked(self, abilityColor:GetRGBA());
 	end
 end
 
--- conduit -- Thanks to hobulian for code example
 function LinkTypeFuncs:conduit(link, linkType, conduitID, conduitRank)
-	-- Icon
+
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 	local spellID = C_Soulbinds.GetConduitSpellID(conduitID, conduitRank);
 	local spellInfo = LibFroznFunctions:GetSpellInfo(spellID);
@@ -3472,9 +3241,8 @@ function LinkTypeFuncs:conduit(link, linkType, conduitID, conduitRank)
 		self:ttSetIconTextureAndText(spellInfo and spellInfo.iconID);
 	end
 
-	-- ItemLevel + ConduitID + IconID
 	local conduitCollectionData = C_Soulbinds.GetConduitCollectionData(conduitID);
-	local conduitItemLevel = (conduitCollectionData and conduitCollectionData.conduitItemLevel); -- conduitCollectionData is only available for own conduits
+	local conduitItemLevel = (conduitCollectionData and conduitCollectionData.conduitItemLevel);
 
 	local showLevel = (conduitItemLevel and cfg.if_showConduitItemLevel);
 	local showId = (conduitID and cfg.if_showConduitId);
@@ -3506,10 +3274,9 @@ function LinkTypeFuncs:conduit(link, linkType, conduitID, conduitRank)
 	end
 
 	if (showLevel or showId or showIconID) then
-		-- self:Show();	-- call Show() to resize tip after adding lines
+
 	end
 
-  	-- Quality Border
 	if (cfg.if_conduitQualityBorder) then
 		local conduitQuality = C_Soulbinds.GetConduitQuality(conduitID, conduitRank);
 
@@ -3520,7 +3287,6 @@ function LinkTypeFuncs:conduit(link, linkType, conduitID, conduitRank)
 	end
 end
 
--- transmog appearance (see WardrobeCollectionFrameMixin:GetAppearanceItemHyperlink() + WardrobeItemsModelMixin:OnMouseDown() in "Blizzard_Collections/Blizzard_Wardrobe.lua")
 function LinkTypeFuncs:transmogappearance(link, linkType, sourceID)
 	local _linkType, itemID = nil, nil;
 	local _link = select(6, C_TransmogCollection.GetAppearanceSourceInfo(sourceID));
@@ -3537,19 +3303,16 @@ function LinkTypeFuncs:transmogappearance(link, linkType, sourceID)
 		itemLevel = trueItemLevel;
 	end
 
-	-- Icon
 	local stackCount = (itemStackCount and itemStackCount > 1 and (itemStackCount == 0x7FFFFFFF and "#" or itemStackCount) or "");
 	local outputStackCount = ttifGetOutputStackCount(stackCount);
-	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or (cfg.if_smartIconsShowStackCount and outputStackCount) or SmartIconEvaluation(self,linkType));	
+	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or (cfg.if_smartIconsShowStackCount and outputStackCount) or SmartIconEvaluation(self,linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(itemTexture, outputStackCount);
 	end
 
-	-- Stack Count
 	ttifAddStackCount(self, outputStackCount);
 
-	-- ItemID + IconID
 	local showItemID = cfg.if_showTransmogAppearanceItemId;
 	local showIconID = (cfg.if_showIconId and itemTexture);
 
@@ -3560,9 +3323,8 @@ function LinkTypeFuncs:transmogappearance(link, linkType, sourceID)
 		self:AddLine(format("图标ID: %d", itemTexture), unpack(cfg.if_infoColor));
 	end
 
-	self:Show();	-- call Show() to resize tip after adding lines
+	self:Show();
 
-	-- Quality Border
 	if (cfg.if_transmogAppearanceItemQualityBorder) then
 		local quality = tonumber(itemRarity);
 
@@ -3573,18 +3335,15 @@ function LinkTypeFuncs:transmogappearance(link, linkType, sourceID)
 	end
 end
 
--- transmog illusion
 function LinkTypeFuncs:transmogillusion(link, linkType, illusionID)
 	local illusionInfo = C_TransmogCollection.GetIllusionInfo(illusionID);
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(illusionInfo.icon);
 	end
 
-	-- IllusionID + IconID
 	local showIllusionID = cfg.if_showTransmogIllusionId;
 	local showIconID = (cfg.if_showIconId and illusionInfo.icon);
 
@@ -3596,10 +3355,9 @@ function LinkTypeFuncs:transmogillusion(link, linkType, illusionID)
 	end
 
 	if (showIllusionID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines. only necessary for dress up frame.
+		self:Show();
 	end
 
-  	-- Colored Border
 	if (cfg.if_transmogIllusionColoredBorder) then
 		local name, hyperlink, sourceText = C_TransmogCollection.GetIllusionStrings(illusionID);
 		local illusionColor = hyperlink:match("|c(%x+)");
@@ -3611,7 +3369,6 @@ function LinkTypeFuncs:transmogillusion(link, linkType, illusionID)
 	end
 end
 
--- transmog set (see WardrobeSetsTransmogModelMixin:OnEnter() in "Blizzard_Collections/Blizzard_Wardrobe.lua")
 function LinkTypeFuncs:transmogset(link, linkType, setID)
 	local totalQuality = 0;
 	local numTotalSlots = 0;
@@ -3640,7 +3397,6 @@ function LinkTypeFuncs:transmogset(link, linkType, setID)
 		return;
 	end
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 	local SetsDataProvider = CreateFromMixins(WardrobeSetsDataProviderMixin);
 	local icon = SetsDataProvider:GetIconForSet(setID);
@@ -3649,7 +3405,6 @@ function LinkTypeFuncs:transmogset(link, linkType, setID)
 		self:ttSetIconTextureAndText(icon);
 	end
 
-	-- SetID + IconID
 	local showSetID = cfg.if_showTransmogSetId;
 	local showIconID = (cfg.if_showIconId and icon);
 
@@ -3661,10 +3416,9 @@ function LinkTypeFuncs:transmogset(link, linkType, setID)
 	end
 
 	if (showSetID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines
+		self:Show();
 	end
 
-  	-- Quality Border
 	if (cfg.if_transmogSetQualityBorder) then
 		local setQuality = (numTotalSlots > 0 and totalQuality > 0) and Round(totalQuality / numTotalSlots) or nil;
 
@@ -3675,18 +3429,15 @@ function LinkTypeFuncs:transmogset(link, linkType, setID)
 	end
 end
 
--- azerite essence
 function LinkTypeFuncs:azessence(link, linkType, essenceID, essenceRank)
 	local essenceInfo = C_AzeriteEssence.GetEssenceInfo(essenceID);
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(essenceInfo.icon);
 	end
 
-	-- EssenceID + IconID
 	local showEssenceID = cfg.if_showAzeriteEssenceId;
 	local showIconID = (cfg.if_showIconId and essenceInfo.icon);
 
@@ -3698,10 +3449,9 @@ function LinkTypeFuncs:azessence(link, linkType, essenceID, essenceRank)
 	end
 
 	if (showEssenceID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines.
+		self:Show();
 	end
 
-  	-- Quality Border
 	if (cfg.if_azeriteEssenceQualityBorder) then
 		local quality = tonumber(essenceRank);
 
@@ -3712,21 +3462,18 @@ function LinkTypeFuncs:azessence(link, linkType, essenceID, essenceRank)
 	end
 end
 
--- glyph
 function LinkTypeFuncs:glyph(link, linkType, _unknown, glyphID)
 	local name, glyphType, isKnown, icon, spellID, link = C_GlyphInfo.GetGlyphInfoByID(glyphID);
 
-	local rank = LibFroznFunctions:GetSpellSubtext(spellID);	-- will return nil at first unless its locally cached
+	local rank = LibFroznFunctions:GetSpellSubtext(spellID);
 	rank = (rank and rank ~= "" and ", "..rank or "");
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(icon);
 	end
 
-	-- GlyphID + (SpellID + Rank) + IconID
 	local showGlyphID = (cfg.if_showGlyphId and glyphID);
 	local showSpellIdAndRank = (cfg.if_showSpellIdAndRank and spellID and (spellID ~= 0));
 	local showIconID = (cfg.if_showIconId and icon);
@@ -3742,26 +3489,19 @@ function LinkTypeFuncs:glyph(link, linkType, _unknown, glyphID)
 	end
 
 	if (showGlyphID or shoshowSpellIdAndRankwIconID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines.
+		self:Show();
 	end
 end
 
---------------------------------------------------------------------------------------------------------
---                                      Tip CustomType Functions                                      --
---------------------------------------------------------------------------------------------------------
-
--- runeforge power
 function CustomTypeFuncs:runeforgePower(link, linkType, runeforgePowerID)
 	local powerInfo = C_LegendaryCrafting.GetRuneforgePowerInfo(runeforgePowerID);
 
-	-- Icon
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(powerInfo.iconFileID);
 	end
 
-	-- RuneforgePowerID + IconID
 	local showRuneforgePowerID = cfg.if_showRuneforgePowerId;
 	local showIconID = (cfg.if_showIconId and powerInfo.iconFileID);
 
@@ -3773,44 +3513,39 @@ function CustomTypeFuncs:runeforgePower(link, linkType, runeforgePowerID)
 	end
 
 	if (showRuneforgePowerID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines
+		self:Show();
 	end
 
-  	-- Colored Border
 	if (cfg.if_runeforgePowerColoredBorder) then
-		local runeforgePowerColor = CreateColor(LEGENDARY_ORANGE_COLOR.r, LEGENDARY_ORANGE_COLOR.g, LEGENDARY_ORANGE_COLOR.b, 1); -- see RuneforgePowerBaseMixin:OnEnter() in "RuneforgeUtil.lua"
+		local runeforgePowerColor = CreateColor(LEGENDARY_ORANGE_COLOR.r, LEGENDARY_ORANGE_COLOR.g, LEGENDARY_ORANGE_COLOR.b, 1);
 		ttif:SetBackdropBorderColorLocked(self, runeforgePowerColor:GetRGBA());
 	end
 end
 
--- guild challenge
 function CustomTypeFuncs:guildChallenge(link, linkType)
-  	-- Colored Border
+
 	if (cfg.if_questDifficultyBorder) then
-		local guildChallengeColor = CreateColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1); -- see CommunitiesGuildChallengeTemplate:OnEnter() / GuildChallengeTemplate:OnEnter() in "Blizzard_Communities/GuildInfo.xml" / "Blizzard_GuildUI/Blizzard_GuildInfo.xml"
+		local guildChallengeColor = CreateColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1);
 		ttif:SetBackdropBorderColorLocked(self, guildChallengeColor:GetRGBA());
 	end
 end
 
--- pvp enlistment bonus
 function CustomTypeFuncs:pvpEnlistmentBonus(link, linkType)
-  	-- Colored Border
+
 	if (cfg.if_itemQualityBorder) then
-		local pvpEnlistmentBonusColor = CreateColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1); -- see PVPRewardEnlistmentBonus_OnEnter() in "Blizzard_PVPUI/Blizzard_PVPUI.lua"
+		local pvpEnlistmentBonusColor = CreateColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1);
 		ttif:SetBackdropBorderColorLocked(self, pvpEnlistmentBonusColor:GetRGBA());
 	end
 end
 
--- flyout
 function CustomTypeFuncs:flyout(link, linkType, flyoutID, icon)
-	-- Icon
+
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(icon);
 	end
 
-	-- FlyoutID + IconID
 	local showFlyoutID = cfg.if_showFlyoutId;
 	local showIconID = (cfg.if_showIconId and icon);
 
@@ -3822,26 +3557,23 @@ function CustomTypeFuncs:flyout(link, linkType, flyoutID, icon)
 	end
 
 	if (showFlyoutID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines
+		self:Show();
 	end
 
-  	-- Colored Border
 	if (cfg.if_flyoutColoredBorder) then
-		local spellColor = LibFroznFunctions:CreateColorFromHexString("FF71D5FF"); -- see LibFroznFunctions:GetSpellLink(). extraction of color code from this function not used, because in classic it only returns the spell name instead of a link.
+		local spellColor = LibFroznFunctions:CreateColorFromHexString("FF71D5FF");
 		ttif:SetBackdropBorderColorLocked(self, spellColor:GetRGBA());
 	end
 end
 
--- pet action
 function CustomTypeFuncs:petAction(link, linkType, petActionID, icon)
-	-- Icon
+
 	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
 
 	if (showIcon) then
 		self:ttSetIconTextureAndText(icon);
 	end
 
-	-- PetActionID + IconID
 	local showPetActionID = (cfg.if_showPetActionId and petActionID);
 	local showIconID = (cfg.if_showIconId and icon);
 
@@ -3853,12 +3585,11 @@ function CustomTypeFuncs:petAction(link, linkType, petActionID, icon)
 	end
 
 	if (showPetActionID or showIconID) then
-		self:Show();	-- call Show() to resize tip after adding lines. only necessary for pet tooltip in action bar.
+		self:Show();
 	end
 
-  	-- Colored Border
 	if (cfg.if_petActionColoredBorder) then
-		local spellColor = LibFroznFunctions:CreateColorFromHexString("FF71D5FF"); -- see LibFroznFunctions:GetSpellLink(). extraction of color code from this function not used, because in classic it only returns the spell name instead of a link.
+		local spellColor = LibFroznFunctions:CreateColorFromHexString("FF71D5FF");
 		ttif:SetBackdropBorderColorLocked(self, spellColor:GetRGBA());
 	end
 end

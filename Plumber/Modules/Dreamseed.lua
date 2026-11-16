@@ -1,12 +1,3 @@
---Show a list of Dreamseed when approaching Emerald Bounty Soil.
---Show checkmark if the Plant's achievement criteria is complete
---10 yd range: Plant Seed
-
---Mechanism Explained:
---  Fire "VIGNETTE_MINIMAP_UPDATED" when an Emerald Bounty (growing or not growing) enters/leaves the minimap
---  Fire "UPDATE_UI_WIDGET" after planting a seed (Can be triggered by seeds planted across the entire map)
---  Cast hidden spell "Dreamseed (425856)" when you get to 6 yd, where you get dismounted and your cursor becomes "Investigate"
---  Taking off on Dragon with "Skyward Ascent (372610)" doesn't trigger "PLAYER_STARTED_MOVING", so we need to watch "UNIT_SPELLCAST_SUCCEEDED"
 
 local _, addon = ...
 local API = addon.API;
@@ -18,7 +9,7 @@ local MAPID_EMRALD_DREAM = 2200;
 local VIGID_BOUNTY = 5971;
 local RANGE_PLANT_SEED = 10;
 local FORMAT_ITEM_COUNT_ICON = "%s|T%s:0:0:0:0:64:64:0:64:0:64|t";
-local SEED_ITEM_IDS = {208047, 208067, 208066};     --Gigantic, Plump, Small Dreamseed
+local SEED_ITEM_IDS = {208047, 208067, 208066};
 local SEED_SPELL_IDS = {417508, 417645, 417642};
 local QUICKSLOT_NAME = "dreamseed";
 
@@ -70,12 +61,12 @@ local EL = CreateFrame("Frame", nil, UIParent);
 
 local QUICKSLOT_DATA = {
 	buttons = {
-		{actionType = "item", itemID = 208047, spellID = 417508},   --Gigantic
-		{actionType = "item", itemID = 208067, spellID = 417645},   --Plump
-		{actionType = "item", itemID = 208066, spellID = 417642},   --Small Dreamseed
+		{actionType = "item", itemID = 208047, spellID = 417508},
+		{actionType = "item", itemID = 208067, spellID = 417645},
+		{actionType = "item", itemID = 208066, spellID = 417642},
 	},
 	systemName = QUICKSLOT_NAME,
-	spellcastType = 2,      --Channel
+	spellcastType = 2,
 };
 
 function EL:IsTrackedPlantGrowing()
@@ -99,9 +90,9 @@ function EL:AttemptShowUI()
 	if self.trackedObjectGUID then
 		local plantName, criteriaComplete = DataProvider:GetPlantNameAndProgress(self.trackedObjectGUID);
 		if plantName then
-			--plantName = "|cff808080"..plantName.."|r";  --DISABLED_FONT_COLOR
+
 			if criteriaComplete then
-				plantName = "|TInterface/AddOns/Plumber/Art/Button/Checkmark-Green-Shadow:16:16:-4:-2|t"..plantName;  --"|A:common-icon-checkmark:0:0:-4:-2|a" |TInterface/AddOns/Plumber/Art/Button/Checkmark-Green:0:0:-4:-2|t
+				plantName = "|TInterface/AddOns/Plumber/Art/Button/Checkmark-Green-Shadow:16:16:-4:-2|t"..plantName;
 			end
 			QuickSlot:SetHeaderText(plantName, true);
 			QuickSlot:SetDefaultHeaderText(plantName);
@@ -142,8 +133,7 @@ function EL:OnEvent(event, ...)
 		end
 
 	elseif event == "PLAYER_STARTED_MOVING" then
-		--Fires like crazy when channeling seed (Repeat START/STOP Moving)
-		--Doesn't fire when taking off on a dragon
+
 		self.isPlayerMoving = true;
 	elseif event == "PLAYER_STOPPED_MOVING" then
 		self.isPlayerMoving = false;
@@ -158,10 +148,7 @@ function EL:OnEvent(event, ...)
 		if event == "UNIT_SPELLCAST_SUCCEEDED" then
 			local _, _, spellID = ...
 			if spellID and IS_SEED_SPELL[spellID] then
-				--This event fires when start Channeling (and we don't have a SPELLCAST_CHANNEL equivalent, it doesn't make sense)
-				--UNIT_SPELLCAST_CHANNEL_START fires before this event
-				--UNIT_SPELLCAST_CHANNEL_STOP fires regardless of finishing cast or not
-				--So we check if the the channel stops after endTime
+
 				local name, text, texture, startTime, endTime, isTradeSkill = UnitChannelInfo("player");
 				self.channelEndTime = endTime;
 			else
@@ -185,12 +172,12 @@ function EL:OnEvent(event, ...)
 			t = t * 1000;
 			local diff = t - self.channelEndTime;
 			if diff < 200 and diff > -200 then
-				--Natural Complete
+
 				C_Timer.After(0.2, function()
 					DataProvider:MarkNearestPlantContributed();
 				end);
 			else
-				--Interrupted
+
 			end
 		end
 	end
@@ -234,7 +221,7 @@ end
 function EL:StartTrackingPosition()
 	self:RegisterEvent("PLAYER_STARTED_MOVING");
 	self:RegisterEvent("PLAYER_STOPPED_MOVING");
-	self:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED");     --In case player landing right on the soil
+	self:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED");
 	self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player");
 	self.t = 0;
 	self:CalculatePlayerToTargetDistance();
@@ -263,14 +250,11 @@ end
 EL.mapWidth = 7477.1201171875;
 EL.mapHeight = 4983.330078125;
 
-
 function EL:CalculatePlayerToTargetDistance()
 	self.playerX, self.playerY = GetPlayerMapCoord(MAPID_EMRALD_DREAM);
 	if self.playerX and self.playerY then
 		local d = self:GetMapPointsDistance(self.playerX, self.playerY, self.targetX, self.targetY);
-		--print(format("Distance: %.1f yd", d));
 
-		--Change update frequency dynamically
 		if d <= 10 then
 			self.t0 = 0.2;
 		elseif d < 50 then
@@ -293,13 +277,12 @@ end
 
 function EL:OnApproachingSoil()
 	local success = self:AttemptShowUI();
-	--Frame not shown if Growth Cycle has already begun
+
 end
 
 function EL:OnLeavingSoil()
 	self:CloseUI();
 end
-
 
 local ZoneTriggerModule;
 
@@ -352,42 +335,26 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
-
 local PLANT_DATA = {
-	--17 types of Plant + 1 Tutorial
-	--Kudos to @patf0rd on Twitter!
 
-	--from VigInfo.ObjectGUID
-	--/dump C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo(5136) (bag max 180(3 min))
-	--C_UIWidgetManager.GetItemDisplayVisualizationInfo()
-	--C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo()
-	--shownState = 1, itemInfo = {showAsEarned = true}
-	--AchievementID = 19013;    --I Dream of Seeds
-	--https://warcraft.wiki.gg/wiki/UPDATE_UI_WIDGET
-	--C_UIWidgetManager.GetAllWidgetsBySetID
-	--DBC: Vignette - VisibleTrackingQuestID to find 3 chest for each plant
+	[208443] = {62028, 5084,    4994, 5087, 5088,    5183, 5181, 5182, 5184, 5245, 5247,    5769, 5856, 5857,    869, 918, 919},
+	[208511] = {62029, 5122,    4995, 5089, 5090,    5186, 5188, 5187, 5185, 5248, 5249,    5772, 5854, 5855,    870, 920, 921},
+	[208556] = {62030, 5123,    4996, 5091, 5092,    5179, 5172, 5180, 5173, 5250, 5251,    5773, 5853, 5853,    871, 922, 923},
+	[208563] = {62031, 5125,    5000, 5095, 5096,    5194, 5195, 5196, 5193, 5254, 5255,    5775, 5848, 5849,    873, 926, 927},
+	[208605] = {62032, 5126,    5001, 5097, 5098,    5198, 5200, 5199, 5197, 5256, 5257,    5776, 5846, 5847,    879, 928, 929},
+	[208606] = {62039, 5127,    5002, 5099, 5100,    5202, 5204, 5203, 5201, 5258, 5259,    5777, 5844, 5845,    875, 930, 931},
+	[208607] = {62038, 5128,    5003, 5101, 5102,    5206, 5208, 5207, 5205, 5260, 5261,    5778, 5842, 5843,    876, 932, 933},
+	[208615] = {62037, 5129,    5004, 5103, 5104,    5210, 5212, 5211, 5209, 5262, 5263,    5779, 5840, 5841,    877, 934, 935},
+	[208616] = {62035, 5130,    5005, 5105, 5106,    5214, 5216, 5215, 5213, 5264, 5265,    5780, 5838, 5839,    878, 936, 937},
+	[208617] = {62041, 5124,    4999, 5093, 5094,    5191, 5189, 5190, 5192, 5252, 5253,    5774, 5850, 5851,    872, 924, 925},
+	[209583] = {62027, 5131,    5075, 5108, 5109,    5218, 5220, 5219, 5217, 5266, 5267,    5782, 5783, 5784,    897, 938, 939},
+	[209599] = {62040, 5132,    5076, 5107, 5110,    5222, 5224, 5223, 5221, 5268, 5269,    5787, 5788, 5789,    941, 898, 940},
+	[209880] = {62036, 5133,    5077, 5111, 5112,    5226, 5228, 5227, 5225, 5270, 5271,    5790, 5791, 5792,    899, 942, 943},
+	[210723] = {62185, 5134,    5113, 5114, 5115,    5230, 5232, 5231, 5229, 5272, 5273,    5793, 5862, 5863,    944, 946, 945},
+	[210724] = {62186, 5135,    5116, 5117, 5118,    5234, 5236, 5235, 5233, 5274, 5275,    5864, 5865, 5866,    947, 948, 949},
+	[210725] = {62189, 5136,    5119, 5120, 5121,    5238, 5240, 5239, 5237, 5276, 5277,    5867, 5868, 5869,    950, 951, 952},
+	[211059] = {62397, 5149,    5146, 5147, 5148,    5242, 5244, 5243, 5241, 5278, 5279,    5876, 5877, 5878,    970, 971, 972},
 
-	--[creatureID] = {criteriaID, widgetID(Growth Cycle),   3 Nurture Widgets,  6 Reward Widgets(There are actually 12 item widgets but only need 6)(Small, Plump, Gigantic Bounty, Small, Medium, Large Bloom(Shared by 3 rarities)),   3 DreamseedChest[VigID] (based on quality)} --Purple/Blue/Green, 3 widgetSetIDs
-	--          1      2        3     4     5        6     7     8     9     10    11       12    13    14       15   16   17
-	[208443] = {62028, 5084,    4994, 5087, 5088,    5183, 5181, 5182, 5184, 5245, 5247,    5769, 5856, 5857,    869, 918, 919}, --"Ysera's Clover"
-	[208511] = {62029, 5122,    4995, 5089, 5090,    5186, 5188, 5187, 5185, 5248, 5249,    5772, 5854, 5855,    870, 920, 921}, --"Chiming Foxglove"
-	[208556] = {62030, 5123,    4996, 5091, 5092,    5179, 5172, 5180, 5173, 5250, 5251,    5773, 5853, 5853,    871, 922, 923}, --"Dragon's Daffodil"
-	[208563] = {62031, 5125,    5000, 5095, 5096,    5194, 5195, 5196, 5193, 5254, 5255,    5775, 5848, 5849,    873, 926, 927}, --"Singing Weedling"
-	[208605] = {62032, 5126,    5001, 5097, 5098,    5198, 5200, 5199, 5197, 5256, 5257,    5776, 5846, 5847,    879, 928, 929}, --"Fuzzy Licorice"
-	[208606] = {62039, 5127,    5002, 5099, 5100,    5202, 5204, 5203, 5201, 5258, 5259,    5777, 5844, 5845,    875, 930, 931}, --"Lofty Lupin"
-	[208607] = {62038, 5128,    5003, 5101, 5102,    5206, 5208, 5207, 5205, 5260, 5261,    5778, 5842, 5843,    876, 932, 933}, --"Ringing Rose"  (ok)
-	[208615] = {62037, 5129,    5004, 5103, 5104,    5210, 5212, 5211, 5209, 5262, 5263,    5779, 5840, 5841,    877, 934, 935}, --"Dreamer's Daisy"  (ok)
-	[208616] = {62035, 5130,    5005, 5105, 5106,    5214, 5216, 5215, 5213, 5264, 5265,    5780, 5838, 5839,    878, 936, 937}, --"Viridescent Sprout"
-	[208617] = {62041, 5124,    4999, 5093, 5094,    5191, 5189, 5190, 5192, 5252, 5253,    5774, 5850, 5851,    872, 924, 925}, --"Belligerent Begonias"  --Sometimes not visible due to phasing?
-	[209583] = {62027, 5131,    5075, 5108, 5109,    5218, 5220, 5219, 5217, 5266, 5267,    5782, 5783, 5784,    897, 938, 939}, --"Lavatouched Lilies" (ok)
-	[209599] = {62040, 5132,    5076, 5107, 5110,    5222, 5224, 5223, 5221, 5268, 5269,    5787, 5788, 5789,    941, 898, 940}, --"Lullaby Lavender" (ok)
-	[209880] = {62036, 5133,    5077, 5111, 5112,    5226, 5228, 5227, 5225, 5270, 5271,    5790, 5791, 5792,    899, 942, 943}, --"Glade Goldenrod"  (ok)
-	[210723] = {62185, 5134,    5113, 5114, 5115,    5230, 5232, 5231, 5229, 5272, 5273,    5793, 5862, 5863,    944, 946, 945}, --"Comfy Chamomile"
-	[210724] = {62186, 5135,    5116, 5117, 5118,    5234, 5236, 5235, 5233, 5274, 5275,    5864, 5865, 5866,    947, 948, 949}, --"Moon Tulip"
-	[210725] = {62189, 5136,    5119, 5120, 5121,    5238, 5240, 5239, 5237, 5276, 5277,    5867, 5868, 5869,    950, 951, 952}, --"Flourishing Scurfpea"
-	[211059] = {62397, 5149,    5146, 5147, 5148,    5242, 5244, 5243, 5241, 5278, 5279,    5876, 5877, 5878,    970, 971, 972}, --"Whisperbloom Sapling" ! (not spawning due to Superbloom phasing)
-
-	--Ageless Blossom (criteriaID: 62396)
 };
 
 function DataProvider:IsValuableWidget(widgetID)
@@ -449,8 +416,6 @@ function DataProvider:GetPlantNameAndProgress(objectGUID, isCreatureID)
 end
 
 function DataProvider.GetActiveDreamseedGrowthTimes()
-	--This function shares between modules. (additional "Growth Cycle Timer" on PlayerChoiceFrame)
-	--If this module is disabled "trackedVignetteGUID" will be nil and we to obtain it
 
 	local vignetteGUID = EL.trackedVignetteGUID or DataProvider.lastVignetteGUID;
 
@@ -507,11 +472,11 @@ function DataProvider:GetRewardTierByCreatureID(creatureID)
 			if info and info.shownState == 1 and info.itemInfo and info.itemInfo.showAsEarned then
 				itemID = info.itemInfo.itemID;
 				if itemID == 210217 then
-					seedTier = 1;   --Small Dreamy Bounty
+					seedTier = 1;
 				elseif itemID == 210218 then
-					seedTier = 2;   --Plump Dreamy Bounty
+					seedTier = 2;
 				elseif itemID == 210219 then
-					seedTier = 3;   --Gigantic Dreamy Bounty
+					seedTier = 3;
 				end
 				break
 			end
@@ -522,11 +487,11 @@ function DataProvider:GetRewardTierByCreatureID(creatureID)
 			if info and info.shownState == 1 and info.itemInfo and info.itemInfo.showAsEarned then
 				itemID = info.itemInfo.itemID;
 				if itemID == 210224 then
-					bloomTier = 1;  --Small     <50
+					bloomTier = 1;
 				elseif itemID == 210225 then
-					bloomTier = 2;  --Medium    <100
+					bloomTier = 2;
 				elseif itemID == 210226 then
-					bloomTier = 3;  --Large     =100
+					bloomTier = 3;
 				end
 				break
 			end
@@ -570,7 +535,7 @@ function DataProvider:GetGrowthStateChanged(creatureID, growthRemainingSeconds)
 end
 
 function DataProvider:Debug_ConstructWidgetID()
-	--3 Bounty, 3 Blooms
+
 	local REWARD_ITEMS = {210217, 210218, 210219, 210224, 210225, 210226};
 
 	for creatureID in pairs(PLANT_DATA) do
@@ -609,34 +574,14 @@ function DataProvider:Debug_ConstructWidgetID()
 	end
 end
 
---[[
-function DataProvider:HasAnyRewardByCreatureID(creatureID)
-	--We now use a more RAM friendly (not getting all the widgets in a wigetSet), but less robust approach
-	if creatureID and PLANT_DATA[creatureID] then
-		if self:IsDreamseedChestAvailableByCreatureID(creatureID) then
-			return true, true
-		end
-		local creatureData = PLANT_DATA[creatureID];
-		local info;
-		for i = 6, 11 do
-			info = GetItemDisplayVisualizationInfo(creatureData[i]);
-			if info and info.shownState == 1 and info.itemInfo and info.itemInfo.showAsEarned then
-				return true, false
-			end
-		end
-	end
-	return false, false
-end
---]]
-
 function DataProvider:HasAnyReward(objectGUID)
 	local creatureID = GetCreatureIDFromGUID(objectGUID);
 	return self:HasAnyRewardByCreatureID(creatureID);
 end
 
 function DataProvider:GetResourcesText()
-	--208066, 208067, 208047
-	local info = C_CurrencyInfo.GetCurrencyInfo(2650);  --Emerald Dewdrop
+
+	local info = C_CurrencyInfo.GetCurrencyInfo(2650);
 	local anyNonZero = false;
 	local text;
 
@@ -671,7 +616,7 @@ function DataProvider:GetResourcesText()
 	if anyNonZero then
 		return text
 	else
-		--we don't show this text if player has none of the required resources
+
 	end
 end
 
@@ -694,18 +639,17 @@ function DataProvider:SetChestStateByCreatureID(creatureID, state, objectGUID, x
 		self.dreamseedChestStates = {};
 	end
 
-	--local plantName = self:GetPlantNameAndProgress(creatureID, true);
 	if state and not self.dreamseedChestStates[creatureID] then
 		self.dreamseedChestStates[creatureID] = {objectGUID, x, y};
 		if self.BackupCreaturePositions[creatureID] then
-			self.BackupCreaturePositions[creatureID] = {x, y};  --overwrite our database in case Blizzard moves things
+			self.BackupCreaturePositions[creatureID] = {x, y};
 		end
 	else
 		self.dreamseedChestStates[creatureID] = nil;
 	end
 
 	if not state then
-		--Player looted the chest
+
 		self:SetPlantContributedByCreatureID(creatureID, nil);
 	end
 end
@@ -795,10 +739,7 @@ function DataProvider:GetPlantCreatureIDByIndex(index)
 end
 
 function DataProvider:SetPlantContributedByCreatureID(creatureID, chestFlag)
-	--chestFlag:
-	--nil (no chest)
-	--1 Potential chest (data from WidgetInfo)
-	--2 Chest (Player made contribution during current game session)
+
 	if not self.plantContributed then
 		self.plantContributed = {};
 	end
@@ -806,8 +747,7 @@ function DataProvider:SetPlantContributedByCreatureID(creatureID, chestFlag)
 end
 
 function DataProvider:HasAnyRewardByCreatureID(creatureID)
-	--Alternative approach due to inconsistent data between actual spawn and widgetInfo
-	--Check if player has successfully cast Dreamseed / made contributions using PlayerChoiceUI
+
 	if creatureID and PLANT_DATA[creatureID] then
 		if not self.plantContributed then
 			self.plantContributed = {};
@@ -828,13 +768,8 @@ function DataProvider:GetPlayerDistanceToTarget(playerX, playerY, targetX, targe
 	return EL:GetMapPointsDistance(playerX, playerY, targetX, targetY);
 end
 
-
----- Workaround for inconsistent Chest flag:
----- 1. When player logs in, query UIWidgetManager to get chests from previous game session
----- 2. We check if the chests actually exist when player gets to their approximate locations
-
 function DataProvider:HasAnyPotentialRewardByCreatureID(creatureID)
-	--We now use a more RAM friendly (not getting all the widgets in a wigetSet), but less robust approach
+
 	if creatureID and PLANT_DATA[creatureID] then
 		local creatureData = PLANT_DATA[creatureID];
 		local info;
@@ -885,22 +820,6 @@ function DataProvider:RequestScanChests()
 		end
 	end
 
-	--debugprint("numTargets", numTargets)
-
-
-	--[[
-		--Disable AB Testing (Dreamseed Chests Icon can still be stuck on the map, so we have to enable on-set scanning every game session)
-	if PlumberDB then
-		if PlumberDB.DreamseedChestABTesting == nil then
-			PlumberDB.DreamseedChestABTesting = math.random(100) >= 50;
-		end
-		if not PlumberDB.DreamseedChestABTesting then
-			self.scanComplete = true;
-			return
-		end
-	end
-	--]]
-
 	if anyPotentionReward then
 		if not self.scanner then
 			self.scanner = CreateFrame("Frame");
@@ -930,7 +849,7 @@ function DataProvider:RequestScanChests()
 							f:SetScript("OnUpdate", nil);
 							f.t = nil;
 							self.scanComplete = true;
-							--debugprint("Scan Complete");
+
 						end
 
 						if nearbyCreatureID then
@@ -941,22 +860,22 @@ function DataProvider:RequestScanChests()
 								if info then
 									ownerCreatureID = self:GetChestOwnerCreatureID(info.vignetteID);
 									if ownerCreatureID then
-										--debugprint(ownerCreatureID, nearbyCreatureID)
+
 									end
 									if ownerCreatureID == nearbyCreatureID then
 										targetList[ownerCreatureID] = nil;
 										self:SetPlantContributedByCreatureID(nearbyCreatureID, 2);
-										--debugprint("Found One");
+
 										break
 									end
 								end
 							end
 							if self.plantContributed[nearbyCreatureID] == chestFlagAuto then
 								if DataProvider:IsPlantGrowingByCreatureID(nearbyCreatureID) then
-									--debugprint("Still Growing");
+
 								else
 									self:SetPlantContributedByCreatureID(nearbyCreatureID, nil);
-									--debugprint("Doesn't Exist");
+
 								end
 							end
 						end
@@ -977,12 +896,8 @@ function DataProvider:PauseScanner()
 	end
 end
 
-
 API.GetActiveDreamseedGrowthTimes = DataProvider.GetActiveDreamseedGrowthTimes;
 API.DreamseedUtil = DataProvider;
-
-
-
 
 DataProvider.BackupCreaturePositions = {
 	[208605] = {
@@ -1055,113 +970,3 @@ DataProvider.BackupCreaturePositions = {
 	},
 };
 
----- Dev Tool
---[[
-do
-	function YeetWidget_StatusBar()
-		local GetStatusBarWidgetVisualizationInfo = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo;
-		local info;
-		local n = 0;
-		for widgetID = 5000, 5200 do
-			info = GetStatusBarWidgetVisualizationInfo(widgetID);
-			if info and info.barMax ~= 180 and info.barValue > 0 then
-				n = n + 1;
-				print("#"..n, widgetID, info.text);
-			end
-		end
-	end
-
-	function YeetWidgetInfo()
-		for widgetID, widgetType in pairs(EL.widgetData) do
-			print("ID:", widgetID, "  Type:", widgetType)
-		end
-	end
-
-	function YeetVignette()
-		local vignetteGUIDs = C_VignetteInfo.GetVignettes();
-		local info, position;
-
-		local vignettesGUIDs = {};
-		local total = 0;
-
-		for i, guid in ipairs(vignetteGUIDs) do
-			info = C_VignetteInfo.GetVignetteInfo(guid);
-			if info and info.name then
-				total = total + 1;
-				vignettesGUIDs[total] = info.vignetteGUID;
-				if info.name == "Dreamseed Chest" and true then
-					print(total, format("#%s  type:%s  %s  WorldMap %s  Minimap %s  Unique %s  %s", info.vignetteID, info.type, info.name, tostring(info.onWorldMap), tostring(info.onMinimap), tostring(info.isUnique), info.vignetteGUID));
-				end
-			end
-		end
-
-		local bestUniqueVignetteIndex = C_VignetteInfo.FindBestUniqueVignette(vignettesGUIDs);
-		print("Show ",bestUniqueVignetteIndex);
-		if bestUniqueVignetteIndex then
-			info = C_VignetteInfo.GetVignetteInfo( vignettesGUIDs[bestUniqueVignetteIndex] );
-			print(info.atlasName);
-		end
-	end
-
-	function YeetDistance()
-		local uiMapID = C_Map.GetBestMapForUnit("player");
-		local trueDistance = C_Navigation.GetDistance();
-
-		local waypoint = C_Map.GetUserWaypoint();
-		local x0, y0 = waypoint.position.x, waypoint.position.y;
-
-		local playerPosition = C_Map.GetPlayerMapPosition(uiMapID, "player");
-		local x1, y1 = playerPosition:GetXY();
-		local width, height = C_Map.GetMapWorldSize(uiMapID);
-
-		local distance = math.sqrt( ((x1 -x0)*width)^2 + ((y1 -y0)*height)^2 );
-		print(trueDistance, distance);
-	end
-
-	function TestStatusBar()
-		if not PlumberTestStatusBar then
-			PlumberTestStatusBar = addon.CreateTimerFrame(UIParent);
-			PlumberTestStatusBar:SetPoint("CENTER", UIParent, "CENTER", 0, 0);
-			PlumberTestStatusBar:SetStyle(2);
-			PlumberTestStatusBar:SetWidth(192);
-			PlumberTestStatusBar:UpdateMaxBarFillWidth();
-			PlumberTestStatusBar:SetReverse(true);
-			PlumberTestStatusBar:SetContinuous(false);
-		end
-		PlumberTestStatusBar:SetDuration(180);
-	end
-
-	function TestTinyBar()
-		if not PlumberTestStatusBar then
-			PlumberTestStatusBar = addon.CreateTinyStatusBar(UIParent);
-			PlumberTestStatusBar:SetPoint("CENTER", UIParent, "CENTER", 0, 0);
-			PlumberTestStatusBar:UpdateMaxBarFillWidth();
-			PlumberTestStatusBar:SetReverse(true);
-		end
-		PlumberTestStatusBar:SetDuration(10);
-	end
-end
---]]
-
---[[
-local UiWidgets_Reward_Bounty = {
-	--{Small, Plump, Gigantic Bounty, Small, Medium, Large Bloom}
-	{5179, 5172, 5180, 5173, 5245, 5247},
-	{5183, 5181, 5182, 5184, 5248, 5249},
-	{5186, 5188, 5187, 5185, 5250, 5251},
-	{5191, 5189, 5190, 5192, 5252, 5253},
-	{5194, 5195, 5196, 5193, 5254, 5255},
-	{5198, 5200, 5199, 5197, 5256, 5257},
-	{5202, 5204, 5203, 5201, 5258, 5259},
-	{5206, 5208, 5207, 5205, 5260, 5261},
-	{5210, 5212, 5211, 5209, 5262, 5263},
-	{5214, 5216, 5215, 5213, 5264, 5265},
-	{5218, 5220, 5219, 5217, 5266, 5267},
-	{5222, 5224, 5223, 5221, 5268, 5269},
-	{5226, 5228, 5227, 5225, 5270, 5271},
-	{5230, 5232, 5231, 5229, 5272, 5273},
-	{5234, 5236, 5235, 5233, 5274, 5275},
-	{5238, 5240, 5239, 5237, 5276, 5277},
-	{5242, 5244, 5243, 5241, 5278, 5279},
-};
---]]

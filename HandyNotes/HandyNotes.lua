@@ -25,12 +25,10 @@ local defaults = {
 	},
 }
 
-
 local floor, min, max = floor, math.min, math.max
 local pairs, next, type = pairs, next, type
 local CreateFrame = CreateFrame
 local Minimap = Minimap
-
 
 local xpcall = xpcall
 
@@ -43,7 +41,6 @@ local function safecall(func, ...)
 		return xpcall(func, errorhandler, ...)
 	end
 end
-
 
 local pinCache = {}
 local minimapPins = {}
@@ -64,7 +61,7 @@ end
 local function getNewPin()
 	local pin = next(pinCache)
 	if pin then
-		pinCache[pin] = nil 
+		pinCache[pin] = nil
 		return pin
 	end
 	pinCount = pinCount + 1
@@ -85,10 +82,8 @@ local function getNewPin()
 	return pin
 end
 
-
 HandyNotes.plugins = {}
 local pluginsOptionsText = {}
-
 
 function HandyNotes:RegisterPluginDB(pluginName, pluginHandler, optionsTable)
 	if self.plugins[pluginName] ~= nil then
@@ -101,7 +96,6 @@ function HandyNotes:RegisterPluginDB(pluginName, pluginHandler, optionsTable)
 	pluginsOptionsText[pluginName] = optionsTable and optionsTable.name or pluginName
 end
 
-
 local pinsHandler = {}
 function pinsHandler:OnEnter(motion)
 	safecall(HandyNotes.plugins[self.pluginName].OnEnter, self, self.mapFile or self.uiMapID, self.coord)
@@ -113,14 +107,12 @@ function pinsHandler:OnClick(button, down)
 	safecall(HandyNotes.plugins[self.pluginName].OnClick, self, button, down, self.mapFile or self.uiMapID, self.coord)
 end
 
-
-
 local continentZoneList = (WoWClassic or WoWForever) and {
-	[1414] = true, 
-	[1415] = true, 
-	[1945] = true, 
-	[113] = true, 
-	[424] = true, 
+	[1414] = true,
+	[1415] = true,
+	[1945] = true,
+	[113] = true,
+	[424] = true,
 
 	["Kalimdor"]              = 1414,
 	["Azeroth"]               = 1415,
@@ -131,20 +123,20 @@ local continentZoneList = (WoWClassic or WoWForever) and {
 	["Pandaria"]              = 424,
 }
 or {
-	[12]  = true, 
-	[13]  = true, 
-	[101] = true, 
-	[113] = true, 
-	[203] = true, 
-	[424] = true, 
-	[572] = true, 
-	[619] = true, 
-	[875] = true, 
-	[876] = true, 
-	[1550] = true, 
-	[1978] = true, 
-	[2274] = true, 
-	[2537] = true, 
+	[12]  = true,
+	[13]  = true,
+	[101] = true,
+	[113] = true,
+	[203] = true,
+	[424] = true,
+	[572] = true,
+	[619] = true,
+	[875] = true,
+	[876] = true,
+	[1550] = true,
+	[1978] = true,
+	[2274] = true,
+	[2537] = true,
 
 	["Kalimdor"]              = 12,
 	["Azeroth"]               = 13,
@@ -212,7 +204,6 @@ function HandyNotes:GetMapIDtoMapFile(mapID)
 	return mapFile
 end
 
-
 local function LegacyNodeIterator(t, state)
 	local coord, mapFile2, iconpath, scale, alpha, level2 = t.iter(t.data, state)
 	local uiMapID = HBDMigrate:GetUIMapIDFromMapFile(mapFile2 or t.mapFile, level2 or t.level)
@@ -237,7 +228,6 @@ local function IterateNodes(pluginName, uiMapID, minimap)
 		error(("Plugin %s does not have GetNodes or GetNodes2"):format(pluginName))
 	end
 end
-
 
 HandyNotes.WorldMapDataProvider = CreateFromMixins(MapCanvasDataProviderMixin)
 
@@ -282,7 +272,6 @@ function HandyNotes.WorldMapDataProvider:RefreshPlugin(pluginName)
 		end
 	end
 end
-
 
 HandyNotesWorldMapPinMixin = CreateFromMixins(MapCanvasPinMixin)
 
@@ -356,7 +345,6 @@ function HandyNotes:UpdateWorldMap()
 	HandyNotes.WorldMapDataProvider:RefreshAllData()
 end
 
-
 function HandyNotes:UpdateMinimapPlugin(pluginName)
 
 	HBDPins:RemoveAllMinimapIcons("HandyNotes" .. pluginName)
@@ -376,7 +364,7 @@ function HandyNotes:UpdateMinimapPlugin(pluginName)
 		icon:SetFrameStrata(frameStrata)
 		icon:SetFrameLevel(frameLevel)
 		scale = ourScale * (scale or 1.0)
-		icon:SetHeight(scale) 
+		icon:SetHeight(scale)
 		icon:SetWidth(scale)
 		icon:SetAlpha(min(max(ourAlpha * (alpha or 1.0), 0), 1))
 		local t = icon.texture
@@ -403,7 +391,7 @@ function HandyNotes:UpdateMinimapPlugin(pluginName)
 		local x, y = floor(coord / 10000) / 10000, (coord % 10000) / 10000
 		HBDPins:AddMinimapIconMap("HandyNotes" .. pluginName, icon, uiMapID2 or uiMapID, x, y, true)
 		t:ClearAllPoints()
-		t:SetAllPoints(icon) 
+		t:SetAllPoints(icon)
 		minimapPins[pluginName][icon] = icon
 		icon.pluginName = pluginName
 		icon.coord = coord
@@ -428,7 +416,6 @@ function HandyNotes:UpdatePluginMap(message, pluginName)
 		self:UpdateWorldMapPlugin(pluginName)
 	end
 end
-
 
 options = {
 	type = "group",
@@ -531,8 +518,6 @@ options = {
 	},
 }
 options.args.plugins.disabled = options.args.overall_settings.disabled
-
-
 
 function HandyNotes:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("HandyNotesDB", defaults)

@@ -5,8 +5,8 @@ rematch.scriptFilter = {}
 local settings = rematch.settings
 
 rematch.events:Register(rematch.scriptFilter,"PLAYER_LOGIN",function(self)
-    self.petInfo = rematch.petInfo:Create() 
-    self.altInfo = rematch.petInfo:Create() 
+    self.petInfo = rematch.petInfo:Create()
+    self.altInfo = rematch.petInfo:Create()
 
     if type(settings.ScriptFilters)~="table" then
         settings.ScriptFilters = {}
@@ -17,7 +17,7 @@ rematch.events:Register(rematch.scriptFilter,"PLAYER_LOGIN",function(self)
         tinsert(settings.ScriptFilters,{L["Partially Leveled"], L["-- Pets that have earned some xp in battle.\n\nreturn petInfo.xp and petInfo.xp>0"]})
         tinsert(settings.ScriptFilters,{L["Pets Without Rares"], L["-- Collected battle pets that have no rare version.\n\nif not rares then\n  rares = {}\n  for petID in AllPetIDs() do\n    if select(5,C_PetJournal.GetPetStats(petID))==4 then\n      rares[C_PetJournal.GetPetInfoByPetID(petID)]=true\n    end\n  end\nend\n\nif petInfo.canBattle and petInfo.isOwned and not rares[speciesID] then\n  return true\nend"]})
         tinsert(settings.ScriptFilters,{L["Polished Pet Charms"], L["-- Pets with Polished Pet Charms in their source.\n\nreturn (petInfo.sourceText or \"\"):match(\"item:163036\") and true"]})
-        rematch.menus:UpdateScriptFilters()        
+        rematch.menus:UpdateScriptFilters()
 	end
 
     rematch.dialog:Register("ScriptFilterDialog",{
@@ -55,9 +55,9 @@ rematch.events:Register(rematch.scriptFilter,"PLAYER_LOGIN",function(self)
             rematch.dialog.OtherButton:SetEnabled(hasCode)
         end,
         acceptFunc = function(self,info,subject)
-            if not subject then 
+            if not subject then
                 tinsert(settings.ScriptFilters,{self.EditBox:GetText():trim(),self.MultiLineEditBox:GetText():trim()})
-            elseif settings.ScriptFilters[subject] then 
+            elseif settings.ScriptFilters[subject] then
                 settings.ScriptFilters[subject][1] = self.EditBox:GetText():trim()
                 settings.ScriptFilters[subject][2] = self.MultiLineEditBox:GetText():trim()
             end
@@ -107,21 +107,21 @@ function rematch.scriptFilter:SetupEnvironment()
         C_PetJournal=C_PetJournal, C_PetBattles=C_PetBattles,
         petInfo=self.petInfo, altInfo=self.altInfo,
         AllSpeciesIDs=rematch.roster.AllSpecies, AllPetIDs=rematch.roster.AllOwnedPets, AllPets=rematch.roster.AllPets,
-        AllAbilities=self.AllAbilities, 
-        GetBreed=self.GetBreed, 
-        GetSource=self.GetSource, 
-        IsPetLeveling=self.IsPetLeveling, 
+        AllAbilities=self.AllAbilities,
+        GetBreed=self.GetBreed,
+        GetSource=self.GetSource,
+        IsPetLeveling=self.IsPetLeveling,
     }
     local ok,func = pcall(function() return assert(loadstring(code,"")) end)
-    if ok then 
+    if ok then
         self.scriptFunc = func
         setfenv(self.scriptFunc,self.environment)
         return true
-    else 
-        self:CleanupEnvironment() 
-        self:HandleError(func) 
+    else
+        self:CleanupEnvironment()
+        self:HandleError(func)
         return false
-    end    
+    end
 end
 
 function rematch.scriptFilter:CleanupEnvironment()
@@ -130,11 +130,11 @@ function rematch.scriptFilter:CleanupEnvironment()
 end
 
 function rematch.scriptFilter:HandleError(message)
-    message = (message or ""):gsub("^.-string \"\"%]%:",L["line "]) 
-    if rematch.dialog:GetOpenDialog()=="ScriptFilterDialog" then 
+    message = (message or ""):gsub("^.-string \"\"%]%:",L["line "])
+    if rematch.dialog:GetOpenDialog()=="ScriptFilterDialog" then
         rematch.dialog.Canvas.Feedback:Set("failure",message)
         rematch.dialog:ChangeLayout("Results")
-    else 
+    else
         rematch.dialog:ShowDialog("ScriptFilterErrorDialog",message)
     end
     rematch.filters:Clear("Script")
@@ -164,7 +164,7 @@ end
 
 function rematch.scriptFilter:Evaluate(petInfo)
     local env = self.environment
-    if not env then 
+    if not env then
         return true
     end
     for _,var in ipairs(legacyVariables) do
@@ -176,9 +176,9 @@ function rematch.scriptFilter:Evaluate(petInfo)
     self.petInfo:Fetch(petInfo.petID)
     if self.scriptFunc then
         local ok,value = pcall(self.scriptFunc)
-        if ok then 
+        if ok then
             return value
-        else 
+        else
             self:HandleError(value)
             return true
         end

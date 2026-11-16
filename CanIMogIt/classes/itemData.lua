@@ -2,7 +2,6 @@
 CanIMogIt.ItemData = {}
 CanIMogIt.ItemData.__index = CanIMogIt.ItemData
 
-
 CanIMogIt.ItemTypes = {
     Transmogable = "Transmogable",
     Mount = "Mount",
@@ -12,7 +11,6 @@ CanIMogIt.ItemTypes = {
     Decor = "Decor",
     Other = "Other"
 }
-
 
 function CanIMogIt.ItemData:new(itemLink, isTransmogable, isItemMount, isItemToy, isItemPet, isItemEnsemble, isItemDecor, isItemEquippable)
     if itemLink == nil
@@ -39,7 +37,6 @@ function CanIMogIt.ItemData:new(itemLink, isTransmogable, isItemMount, isItemToy
     return this
 end
 
-
 function CanIMogIt.ItemData.FromItemLink(itemLink)
     if itemLink == nil then return end
     local isTransmogable = CanIMogIt:IsTransmogable(itemLink)
@@ -58,7 +55,6 @@ function CanIMogIt.ItemData.FromItemLink(itemLink)
     if isItemEquippable == nil then return end
     return CanIMogIt.ItemData:new(itemLink, isTransmogable, isItemMount, isItemToy, isItemPet, isItemEnsemble, isItemDecor, isItemEquippable)
 end
-
 
 function CanIMogIt.ItemData:CalculateType()
     if self.isTransmogable then

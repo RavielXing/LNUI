@@ -23,7 +23,6 @@ for _, parentName in ipairs(BLACKLIST_PARENT_NAMES) do
     blacklistParentNameLookup[parentName] = true
 end
 
-
 function Classifier:IsBlacklisted(frame, knownFrameName)
     if not frame then return false end
     if IsSecretValue(frame) or not CanAccessAllValues(frame) or MCE:IsForbiddenCached(frame) then

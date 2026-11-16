@@ -7,7 +7,6 @@ local pairs = pairs
 local IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown = IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown
 local CreateFrame, UIParent = CreateFrame, UIParent
 
-
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
 end
@@ -113,7 +112,6 @@ local methods = {
 		self.button:EnableGamePadButton(false)
 	end,
 
-
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
 		if disabled then
@@ -154,7 +152,6 @@ local methods = {
 		end
 	end,
 }
-
 
 local ControlBackdrop  = {
 	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",

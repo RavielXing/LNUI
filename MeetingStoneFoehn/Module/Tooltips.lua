@@ -8,6 +8,10 @@ local C_Timer = C_Timer
 
 BuildEnv(...)
 
+-- 被暴雪隐藏的标题/说明占位。暴雪全局有就用它，没有就用本地化兜底；文件加载时取一次。
+local HIDDEN_TITLE_TEXT = rawget(_G, 'CENSORED_LFG_GROUP_NAME') or L['招募内容已隐藏']
+local HIDDEN_COMMENT_TEXT = rawget(_G, 'CENSORED_LFG_COMMENT') or L['说明已被隐藏']
+
 -- 公用
 -- 聚合模式用的三张表，外层表复用，每次重建前清空（里面的数组和条目直接丢掉，下次现建）：
 --   tooltipRoles[职责] = { 条目, 条目, ... }，条目是 { class, count, name, spec, leaver, color }。数组有序：
@@ -80,7 +84,8 @@ end
 -- 活动提示框是不是正显示着这一条、数据也没刷过（判据的说明见OpenActivityTooltip）。建框和进入延迟两处共用这一个判断。
 local function IsShowingActivity(tooltip, activity)
     return tooltip.__msId == activity:GetID() and tooltip.__msActivity == activity
-        and tooltip.__msRoster == activity:GetRosterVersion() and tooltip:IsShown()
+        and tooltip.__msRoster == activity:GetRosterVersion() and tooltip.__msRev == activity:GetRevision()
+        and tooltip:IsShown()
 end
 
 -- 底部“粉丝：xxx”那行
@@ -128,12 +133,60 @@ end
 local MEMBER_NAME_ROLES = { 'TANK', 'HEALER', 'DAMAGER' }
 local MEMBER_NAME_ROLE_FIXED = { TANK = true, HEALER = true, DAMAGER = true }
 
+-- 名单标记/备注：只在提示框里显示，不藏队、不进过滤。
+local LIST_BLOCK_MARK = ' |cffff2020×|r'
+
+local function IsBlockedName(name)
+    if type(name) ~= 'string' or issecretvalue(name) then
+        return false
+    end
+    local key = Profile:BlockKey(name)
+    if not key then
+        return false
+    end
+    local _, withLeader, leaderOnly = Profile:GetBlockMaps()
+    return leaderOnly[key] == true or withLeader[key] == true
+end
+
+-- 返回：备注（没有就是nil）、是不是白名单。
+-- 备注按名单里存的名字记（白名单是BlockKey，黑名单可能是老的本服裸名），暴雪给的名字同服时不带服务器，
+-- 不能拿来直接查：白名单先换成BlockKey，黑名单照FollowList.Follow的办法把对得上的几条都看一遍。
+local function ListNote(name)
+    if type(name) ~= 'string' or issecretvalue(name) then
+        return nil, false
+    end
+    if FollowList.IsFollowed(name) then
+        local note = FollowList.GetNote(Profile:BlockKey(name))
+        return note ~= '' and note or nil, true
+    end
+    if IsBlockedName(name) then
+        local stored = Profile:BlockedNames(name)
+        if stored then
+            for n in pairs(stored) do
+                local note = Profile:GetBlockNote(n)
+                if note ~= '' then
+                    return note, false
+                end
+            end
+        end
+    end
+    return nil, false
+end
+
 -- 名字模式一个人那行。
 local function AddMemberNameLine(tooltip, m, showLeaver)
     -- 缩进跟聚合时只有一个人的那行一样。
     local text = '      ' .. (MemberDisplayName(m) or m.classLocalized or '?')
     if m.specLocalized then
         text = text .. '（' .. m.specLocalized .. '）'
+    end
+    local memberName = m.name
+    if type(memberName) == 'string' and not issecretvalue(memberName) then
+        if FollowList.IsFollowed(memberName) then
+            text = text .. ' ' .. FollowList.MARK
+        elseif IsBlockedName(memberName) then
+            text = text .. LIST_BLOCK_MARK
+        end
     end
     if showLeaver and m.isLeaver then
         text = text .. LEAVER_MARK
@@ -262,9 +315,9 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
         HookTooltipHide(tooltip)
         -- 先作废排着的隐藏再看守卫：离开又回到同一行时守卫会直接返回，隐藏没作废的话到点就把它关了。
         self:CancelTooltipHide()
-        -- 列表每轮重画都会给鼠标下那行发OnItemEnter，已经是这一条、数据也没刷过，且正显示着就不重建。
-        -- 数据刷没刷看rosterVersion：这条结果每从暴雪重读成功一次就加1（整轮搜索、这一条的单条更新），
-        -- 进人、换人、撤牌都在里面，悬停着也能跟上；年龄不推它，不会每秒重建。别用revision，年龄每秒都推它。
+        -- 列表每轮重画都会给鼠标下那行发OnItemEnter，已经是这一条、数据也没变，且正显示着就不重建。
+        -- 数据变没变两个号一起看：rosterVersion管成员（进人、换人、换队长），revision管标题、说明、评分、申请状态这些；
+        -- 只比一个的话另一类变了悬停着跟不上。两个都不跟年龄走，不会每秒重建。
         -- 再比一下是不是同一个对象：活动对象换代后同一个编号的新对象rosterVersion从头数，单比版本号会撞上。
         if IsShowingActivity(tooltip, activity) then
             return
@@ -272,6 +325,7 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
         tooltip.__msId = activity:GetID()
         tooltip.__msActivity = activity
         tooltip.__msRoster = activity:GetRosterVersion()
+        tooltip.__msRev = activity:GetRevision()
         tooltip:SetOwner(self, 'ANCHOR_NONE')
         tooltip:SetPoint('TOPLEFT', self, 'TOPRIGHT', 1, -10)
     end
@@ -284,14 +338,20 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
         tooltip:AddLine(playstyle, GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b, true)
     end
 
-    local summary = activity:GetSummary()
-    if not issecretvalue(summary) and summary and summary ~= '' then
-        tooltip:AddLine(summary, 1, 1, 1, true)
-    end
+    if activity:IsTitleHidden() then
+        -- 暴雪替玩家藏起来的标题和说明，别在提示框里露原文。
+        tooltip:AddLine(HIDDEN_TITLE_TEXT, RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b, true)
+        tooltip:AddLine(HIDDEN_COMMENT_TEXT, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b, true)
+    else
+        local summary = activity:GetSummary()
+        if not issecretvalue(summary) and summary and summary ~= '' then
+            tooltip:AddLine(summary, 1, 1, 1, true)
+        end
 
-    local comment = activity:GetComment()
-    if not issecretvalue(comment) and comment and comment ~= '' then
-        tooltip:AddLine(comment, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b, true)
+        local comment = activity:GetComment()
+        if not issecretvalue(comment) and comment and comment ~= '' then
+            tooltip:AddLine(comment, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b, true)
+        end
     end
 
     -- 战争模式、即时加入（暴雪的字：PVP_LABEL_WAR_MODE“战争模式”、LFG_LIST_TOOLTIP_AUTO_ACCEPT“自动接受”）。
@@ -313,6 +373,11 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
             leaderText = leaderText .. ' ' .. FollowList.MARK
         end
         tooltip:AddLine(format(LFG_LIST_TOOLTIP_LEADER, leaderText))
+        local note = ListNote(activity:GetLeader())
+        if note then
+            tooltip:AddLine(format(L['名单备注：%s'], note),
+                GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b, true)
+        end
 
         local pvpRating = activity:GetLeaderPvpRating()
         if issecretvalue(pvpRating) then pvpRating = 0 end
@@ -545,6 +610,21 @@ function MainPanel:OpenApplicantTooltip(applicant)
         GameTooltip:AddLine(string.format(UNIT_TYPE_LEVEL_TEMPLATE, level, classSpecializationName), 1, 1, 1)
     else
         GameTooltip:AddHeader(UnitName('none'), NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
+    end
+    -- 名单状态和备注就地显示：白名单挂星，屏蔽名单写一行，备注附在后面。
+    local listNote, followed = ListNote(name)
+    if followed then
+        local line = FollowList.MARK
+        if listNote then
+            line = line .. ' ' .. format(L['名单备注：%s'], listNote)
+        end
+        GameTooltip:AddLine(line, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
+    elseif IsBlockedName(name) then
+        local line = L['在你的屏蔽名单里']
+        if listNote then
+            line = line .. ' ' .. format(L['名单备注：%s'], listNote)
+        end
+        GameTooltip:AddLine(line, RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
     end
     GameTooltip:AddLine(string.format(LFG_LIST_ITEM_LEVEL_CURRENT, itemLevel), 1, 1, 1)
     if useHonorLevel then

@@ -127,7 +127,6 @@ function Tags:FastUnregister(frame, parent)
 	end
 end
 
-
 local powerEvents = {["UNIT_POWER_UPDATE"] = true, ["UNIT_POWER_FREQUENT"] = true, ["UNIT_MAXPOWER"] = true}
 local frequencyCache = {}
 local function createTagFunction(tags, resetCache)
@@ -182,7 +181,6 @@ local function createTagFunction(tags, resetCache)
 			frequencyCache[tag] = Tags.defaultFrequents[tag] or ShadowUF.db.profile.tags[tag] and ShadowUF.db.profile.tags[tag].frequency
 		end
 
-
 		if( frequencyCache[tag] ) then
 			lowestFrequency = math.min(lowestFrequency, frequencyCache[tag])
 		end
@@ -219,9 +217,9 @@ local function createTagFunction(tags, resetCache)
 end
 
 local tierBuckets = {
-	fast   = {fontStrings = {}, ticker = nil},  
-	normal = {fontStrings = {}, ticker = nil},  
-	slow   = {fontStrings = {}, ticker = nil},  
+	fast   = {fontStrings = {}, ticker = nil},
+	normal = {fontStrings = {}, ticker = nil},
+	slow   = {fontStrings = {}, ticker = nil},
 }
 
 local tierRateKeys = {
@@ -391,7 +389,7 @@ function ShadowUF:FormatLargeNumber(number)
 	end)
 
 	if( success ) then return result end
-	return string.format("%s", number) 
+	return string.format("%s", number)
 end
 
 local smartNumberOptions = {
@@ -416,7 +414,7 @@ function ShadowUF:SmartFormatNumber(number)
 	end)
 
 	if( success ) then return result end
-	return string.format("%s", number) 
+	return string.format("%s", number)
 end
 
 function ShadowUF.UnitClassToken(unit)
@@ -895,7 +893,7 @@ Tags.defaultTags = {
 		if( missing <= 0 ) then return nil end
 		return "-" .. ShadowUF:SafeFormatLargeNumber(missing)
 	end]],
-	
+
 	["name"] = [[function(unit, unitOwner) return (UnitName(unitOwner)) end]],
 	["nsrt:name"] = [[function(unit, unitOwner)
 		local name = (UnitName(unitOwner))
@@ -1151,7 +1149,7 @@ Tags.defaultTags = {
 
 		return UnitPower(unit, Enum.PowerType.Mana)
 	end]],
-	
+
 	["abs:incheal"] = [[function(unit, unitOwner, fontString)
 		local heal = UnitGetIncomingHeals(unit)
 		if not heal then return nil end
@@ -1216,7 +1214,7 @@ Tags.defaultTags = {
 		if issecretvalue(absorb) then return ShadowUF:FormatLargeNumber(absorb) end
 		return absorb > 0 and ShadowUF:FormatLargeNumber(absorb)
 	end]],
-	
+
 }
 
 if( ShadowUF.isForever ) then
@@ -1244,7 +1242,7 @@ Tags.defaultEvents = {
 	["incabsorb:name"]			= "UNIT_ABSORB_AMOUNT_CHANGED",
 	["abs:healabsorb"]			= "UNIT_HEAL_ABSORB_AMOUNT_CHANGED",
 	["healabsorb"]				= "UNIT_HEAL_ABSORB_AMOUNT_CHANGED",
-	["afk"]						= "PLAYER_FLAGS_CHANGED", 
+	["afk"]						= "PLAYER_FLAGS_CHANGED",
 	["afk:time"]				= "PLAYER_FLAGS_CHANGED UNIT_CONNECTION",
 	["status:time"]				= "UNIT_POWER_FREQUENT UNIT_CONNECTION",
 	["pvp:time"]				= "PLAYER_FLAGS_CHANGED",
@@ -1731,5 +1729,4 @@ function Tags:IdentifyEvents(code, parentTag)
 
 	return string.trim(eventList or "")
 end
-
 

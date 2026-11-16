@@ -12,9 +12,9 @@ local petsDB = module.db.petsDB
 
 function module.main:ADDON_LOADED()
 	module:RegisterEvents("COMBAT_LOG_EVENT_UNFILTERED",'UNIT_PET')
-	
+
 	local n = GetNumGroupMembers() or 0
-	local partyType = IsInRaid() and "raid" or "party"	
+	local partyType = IsInRaid() and "raid" or "party"
 	for i=1,n do
 		module.main:UNIT_PET(partyType..i)
 	end
@@ -75,7 +75,6 @@ end
 function ExRT.F.Pets:getPetsDB()
 	return petsDB
 end
-
 
 function ExRT.F.Pets:getPets(ownerGUID,thirdDB)
 	local db = thirdDB or petsDB

@@ -24,13 +24,11 @@ local CreateFrame = CreateFrame
 local ipairs = ipairs
 local wipe = wipe
 
-
 local PATH_RECALC_INTERVAL = 5
 local PATH_RECALC_MOVEMENT_THRESHOLD = 10
 local SUPER_TRACKING_SUPPRESSION_DELAY = 0.15
 local PATH_STEP_TRANSITION_DELAY = 0.15
 local IsClearingSessionData = false
-
 
 local DataProviderUtil = {}
 do
@@ -209,7 +207,6 @@ do
     end
 end
 
-
 Navigation_DataProvider.PathProviders = {
     [env.Enum.PathProvider.None]          = {
         name = L["NONE"]
@@ -258,7 +255,6 @@ Navigation_DataProvider.MapApplyTimer:SetAction(function()
         Navigation_WorldMap:ForceHideSuperTrackWaypoint()
     end
 end)
-
 
 function Navigation_DataProvider:InvalidateAvailablePathProviderCache()
     self.AvailablePathProviderIDs = nil
@@ -726,7 +722,6 @@ function Navigation_DataProvider:QueuePathStepValidation()
     Navigation_DataProvider.PathStepValidationTimer:Start(PATH_STEP_TRANSITION_DELAY)
 end
 
-
 local EL = CreateFrame("Frame")
 EL:RegisterEvent("SUPER_TRACKING_CHANGED")
 EL:RegisterEvent("USER_WAYPOINT_UPDATED")
@@ -794,7 +789,6 @@ end)
 CallbackRegistry.Add("MapPin.NewTemporaryWaypoint", DataProviderUtil.OnUserWaypointSet)
 CallbackRegistry.Add("MapPin.NewUserNavigation", DataProviderUtil.OnUserWaypointSet)
 CallbackRegistry.Add("MapPin.UserNavigationCleared", DataProviderUtil.OnUserWaypointRemoved)
-
 
 local function OnEnableChanged(enabled)
     if enabled then

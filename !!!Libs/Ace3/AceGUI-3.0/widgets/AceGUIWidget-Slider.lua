@@ -91,7 +91,7 @@ local function EditBox_OnEnterPressed(frame)
 	end
 
 	if value then
-		PlaySound(856) 
+		PlaySound(856)
 		self.slider:SetValue(value)
 		self:Fire("OnMouseUp", value)
 	end
@@ -115,7 +115,6 @@ local methods = {
 		self:SetValue(0)
 		self.slider:EnableMouseWheel(false)
 	end,
-
 
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
@@ -252,7 +251,7 @@ local function Constructor()
 		widget[method] = func
 	end
 	slider.obj, editbox.obj = widget, widget
-	C_Timer.After(0.3, function() editbox:SetText(" ") UpdateText(widget) end) 
+	C_Timer.After(0.3, function() editbox:SetText(" ") UpdateText(widget) end)
 
 	return AceGUI:RegisterAsWidget(widget)
 end

@@ -218,7 +218,6 @@ MASQUE:AddSkin("CleanUI Edged", {
 
 }, true)
 
-
 MASQUE:AddSkin("CleanUI Thin", {
         Author = "Nirriti",
         Version = Version,
@@ -325,7 +324,6 @@ MASQUE:AddSkin("CleanUI Thin", {
         },
 
 }, true)
-
 
 MASQUE:AddSkin("CleanUI Gray", {
         Author = "Nirriti",
@@ -434,8 +432,6 @@ MASQUE:AddSkin("CleanUI Gray", {
 
 }, true)
 
-
-
 MASQUE:AddSkin("CleanUI Black", {
         Author = "Nirriti",
         Version = Version,
@@ -541,7 +537,6 @@ MASQUE:AddSkin("CleanUI Black", {
         },
 
 }, true)
-
 
 MASQUE:AddSkin("CleanUI White", {
         Author = "Nirriti",
@@ -649,7 +644,6 @@ MASQUE:AddSkin("CleanUI White", {
 
 }, true)
 
-
 MASQUE:AddSkin("CleanUI White and Black", {
         Author = "Nirriti",
         Version = Version,
@@ -755,7 +749,6 @@ MASQUE:AddSkin("CleanUI White and Black", {
         },
 
 }, true)
-
 
 MASQUE:AddSkin("CleanUI Black and White", {
         Author = "Nirriti",

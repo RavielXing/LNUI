@@ -5,7 +5,6 @@ local settings = rematch.settings
 rematch.petFilterMenu = {}
 local pfm = rematch.petFilterMenu
 
-
 rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 
     local mainMenu = {
@@ -188,7 +187,7 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 	rematch.menus:UpdateScriptFilters()
 
 	rematch.menus:Register("FavoriteFilters",{})
-	rematch.menus:UpdateFavoriteFilters() 
+	rematch.menus:UpdateFavoriteFilters()
 
 	rematch.dialog:Register("FavoriteFilterDialog",{
 		title = L["Save Favorite Filter"],
@@ -197,7 +196,7 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
         prompt = L["Save this Favorite Filter?"],
         layout = {"Text","EditBox"},
 		refreshFunc = function(self,info,subject,firstRun)
-			if subject then 
+			if subject then
 				self.Text:SetText(format(L["Filters: %s%s\124r\n\nEnter a new name for this Favorite Filter:"],C.HEX_WHITE,rematch.filters:GetFilterList(settings.FavoriteFilters[subject][2])))
 				self.EditBox:SetText(settings.FavoriteFilters[subject][1],true)
 				rematch.dialog.AcceptButton:Enable()
@@ -213,16 +212,16 @@ rematch.events:Register(rematch.petFilterMenu,"PLAYER_LOGIN",function(self)
 			rematch.dialog.AcceptButton:SetEnabled(text and text:len()>0)
 		end,
 		acceptFunc = function(self,info,subject)
-			if subject then 
+			if subject then
 				settings.FavoriteFilters[subject][1] = self.EditBox:GetText():trim()
-			else 
+			else
 				local filters = CopyTable(settings.Filters)
 				if not next(filters.Search) then
-					filters.RawSearchText=nil 
+					filters.RawSearchText=nil
 				end
 				tinsert(settings.FavoriteFilters,{self.EditBox:GetText():trim(),filters})
 			end
-			rematch.menus:UpdateFavoriteFilters() 
+			rematch.menus:UpdateFavoriteFilters()
 		end,
 	})
 
@@ -305,15 +304,15 @@ function pfm:GetRadioDefaultChecked()
 end
 function pfm:ToggleChecked()
 	local start = self.multiCheckStart or 1
-	if self.multiCheck and IsShiftKeyDown() then 
+	if self.multiCheck and IsShiftKeyDown() then
 		for i=start,start+self.multiCheck-1 do
 			rematch.filters:Set(self.group,i,i~=self.key)
 		end
-	elseif self.multiCheck and IsAltKeyDown() then 
+	elseif self.multiCheck and IsAltKeyDown() then
 		for i=start,start+self.multiCheck-1 do
 			rematch.filters:Set(self.group,i,i==self.key)
 		end
-	else 
+	else
 		rematch.filters:Set(self.group,self.key,not rematch.filters:Get(self.group,self.key))
 	end
 	if self.multiCheck then
@@ -390,7 +389,6 @@ function pfm:HideSortRadio()
 	return not rematch.filters:IsSortKeyAvailable(self.sortLevel,self.key)
 end
 
-
 function rematch.menus:UpdateScriptFilters()
 	local menu = rematch.menus:GetDefinition("ScriptFilters")
 	wipe(menu)
@@ -446,7 +444,6 @@ function pfm:DeleteScriptFilter()
 	rematch.dialog:ShowDialog("DeleteScriptFilterDialog",self.index)
 end
 
-
 function rematch.menus:UpdateFavoriteFilters()
 	local menu = rematch.menus:GetDefinition("FavoriteFilters")
 	wipe(menu)
@@ -487,10 +484,9 @@ function pfm:DeleteFavoriteFilter()
 	rematch.dialog:ShowDialog("DeleteFavoriteFilterDialog",self.index)
 end
 
-
 function pfm:GetPetExportData()
 	local results = {}
-	local list = rematch.filters:RunFilters() 
+	local list = rematch.filters:RunFilters()
 	if settings.ExportSimplePetList then
 		local speciesCount = {}
 		local total,unique = 0,0
@@ -510,7 +506,7 @@ function pfm:GetPetExportData()
 		table.sort(results)
 		tinsert(results,format(L["Total Pets: %d"],total))
 		tinsert(results,format(L["Distinct Pets: %d"],unique))
-	else 
+	else
 		local header = L["Species Name,Custom Name,Type,Collected,Favorite,Level,Rarity"]
 		if rematch.breedInfo:GetBreedSource() then
 			header = header..L[",Breed"]
@@ -524,7 +520,7 @@ function pfm:GetPetExportData()
 					(petInfo.rarity and _G["BATTLE_PET_BREED_QUALITY"..(min(6,petInfo.rarity))] or "")
 			if rematch.breedInfo:GetBreedSource() then
 				local breedName = petInfo.breedName and rematch.breedInfo:GetBreedNameByID(petInfo.breedID,nil,true)
-				if not breedName then 
+				if not breedName then
 					if petInfo.isOwned and petInfo.canBattle then
 						breedName = "NEW"
 					else

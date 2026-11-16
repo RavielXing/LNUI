@@ -107,7 +107,7 @@ elseif locale == "zhCN" then
 	L["Conjured Crystal Water"] = "魔法晶水"
 	L["Conjured Cinnamon Roll"] = "魔法肉桂面包"
 	L["Major Healthstone"] = "特效治疗石"
-elseif locale == "zhTW" then 
+elseif locale == "zhTW" then
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r命令列提示：使用|cFF00BFFF/maillogger|r |cFFFF4500gui|r或者|cFF00BFFF/ml|r |cFFFF4500gui|r顯示設定視窗，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000all|r顯示全部記錄，|cFF00BFFF/maillogger|r |cFFFF9000tl|r或者|cFF00BFFF/ml|r |cFFFF9000tl|r顯示交易記錄，|cFF00BFFF/maillogger|r |cFFFF9000ml|r或者|cFF00BFFF/ml|r |cFFFF9000ml|r顯示郵件記錄，|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000sm|r顯示發件記錄，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000rm|r顯示收件記錄。"
     L["MAILLOGGER_TEXT_TRADE_ERROR"] = "與<%s>的交易失敗了，因為<%s>。"
     L["MAILLOGGER_TEXT_TRADE_SUCCEED"] = "與<%s>的交易成功了。"
@@ -184,7 +184,7 @@ elseif locale == "zhTW" then
 	L["Conjured Crystal Water"] = "魔法晶水"
 	L["Conjured Cinnamon Roll"] = "魔法肉桂麵包"
 	L["Major Healthstone"] = "極效治療石"
-	elseif locale == "ruRU" then 
+	elseif locale == "ruRU" then
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r Подсказки: Используйте |cFF00BFFF/maillogger|r |cFFFF4500gui|r или |cFF00BFFF/ml|r |cFFFF4500gui|r для открытия окна настроек, |cFF00BFFF/maillogger|r |cFFFF9000all|r или |cFF00BFFF/ml|r |cFFFF9000all|r для просмотра всех записей, |cFF00BFFF/maillogger|r |cFFFF9000tl|r или |cFF00BFFF/ml|r |cFFFF9000tl|r для просмотра записей о торговле, |cFF00BFFF/maillogger|r |cFFFF9000ml|r или |cFF00BFFF/ml|r |cFFFF9000ml|r для просмотра записей о почте, |cFF00BFFF/maillogger|r |cFFFF9000sm|r или |cFF00BFFF/ml|r |cFFFF9000sm|r для просмотра записей об отправленных письмах, |cFF00BFFF/maillogger|r |cFFFF9000rm|r или |cFF00BFFF/ml|r |cFFFF9000rm|r для просмотра записей о полученных письмах."
 	L["MAILLOGGER_TEXT_TRADE_ERROR"] = "Торговля с <%s> не удалась из-за <%s>."
 	L["MAILLOGGER_TEXT_TRADE_SUCCEED"] = "Торговля с <%s> успешно завершена."

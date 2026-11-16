@@ -19,7 +19,7 @@ local anchors = {
 function rematch.panelTabs:Register(layoutName)
     local def = rematch.layout:GetDefinition(layoutName)
     if not def or not def.tab then
-        return 
+        return
     end
     for _,tab in ipairs(knownTabs) do
         if def.view==tab.view then
@@ -50,19 +50,19 @@ function rematch.panelTabs:Configure()
     local xoffset = 0
     for i,tab in ipairs(knownTabs) do
         local showTab = false
-        tab.isTopTab = self.tabsAtTop 
-        if tab.modes[mode] and xoffset+C.PANEL_TAB_SPACING < rematch.frame:GetWidth() then 
+        tab.isTopTab = self.tabsAtTop
+        if tab.modes[mode] and xoffset+C.PANEL_TAB_SPACING < rematch.frame:GetWidth() then
             showTab = true
-        elseif mode==0 then 
-            if tab.view=="teams" or tab.view=="queue" or tab.view=="options" then 
+        elseif mode==0 then
+            if tab.view=="teams" or tab.view=="queue" or tab.view=="options" then
                 showTab = true
-            elseif tab.view=="pets" and maximizedMode==3 then 
+            elseif tab.view=="pets" and maximizedMode==3 then
                 showTab = false
-            elseif tab.view=="targets" and maximizedMode==3 then 
+            elseif tab.view=="targets" and maximizedMode==3 then
                 showTab = true
-            elseif tab.view=="pets" and settings.PreferPetsTab then 
+            elseif tab.view=="pets" and settings.PreferPetsTab then
                 showTab = true
-            elseif tab.view=="targets" then 
+            elseif tab.view=="targets" then
                 showTab = not settings.PreferPetsTab
             end
         end
@@ -74,7 +74,7 @@ function rematch.panelTabs:Configure()
             tab:Hide()
         end
     end
-    if xoffset>0 then 
+    if xoffset>0 then
         self:SetWidth(xoffset)
         self:Show()
     else
@@ -83,7 +83,7 @@ function rematch.panelTabs:Configure()
 end
 
 function rematch.panelTabs:Update()
-    local view = rematch.layout:GetView(C.CURRENT) 
+    local view = rematch.layout:GetView(C.CURRENT)
     for _,tab in ipairs(knownTabs) do
         tab.isSelected = view==tab.view
         tab:Update()
@@ -91,13 +91,13 @@ function rematch.panelTabs:Update()
 end
 
 function rematch.panelTabs:TabOnClick()
-    if rematch.layout:GetMode(C.CURRENT)==0 then 
-        rematch.frame:ToggleMinimized(rematch.layout:GetMode(C.MAXIMIZED).."-"..self.view) 
-    elseif rematch.layout:GetView(C.CURRENT)==self.view and not rematch.journal:IsActive() then 
+    if rematch.layout:GetMode(C.CURRENT)==0 then
+        rematch.frame:ToggleMinimized(rematch.layout:GetMode(C.MAXIMIZED).."-"..self.view)
+    elseif rematch.layout:GetView(C.CURRENT)==self.view and not rematch.journal:IsActive() then
         if not settings.DontMinTabToggle then
             rematch.frame:ToggleMinimized()
         end
-    elseif rematch.layout:GetView(C.CURRENT)~=self.view then 
+    elseif rematch.layout:GetView(C.CURRENT)~=self.view then
         rematch.layout:ChangeView(self.view)
         PlaySound(C.SOUND_PANEL_TAB)
     end

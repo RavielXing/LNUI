@@ -18,12 +18,12 @@ rematch.events:Register(rematch.loadedTargetPanel,"PLAYER_LOGIN",function(self)
 end)
 
 function rematch.loadedTargetPanel:Configure()
-    if rematch.layout:GetSubview()=="target" then 
+    if rematch.layout:GetSubview()=="target" then
         self.Badge:Hide()
         self.Name:Hide()
         self.Underline:Hide()
         self.ClearButton:Hide()
-        self.blingNextUpdate = true 
+        self.blingNextUpdate = true
         rematch.targetInfo.recentTarget = rematch.targetInfo.currentTarget
     else
         self.Badge:Show()
@@ -34,20 +34,20 @@ end
 
 function rematch.loadedTargetPanel:Update()
     if self.npcID ~= rematch.targetInfo.recentTarget or not self.teamIndex then
-        self.teamIndex = 1 
+        self.teamIndex = 1
     end
     self.npcID = rematch.targetInfo.recentTarget
-    self.teamID = nil 
+    self.teamID = nil
 
     local isMini = rematch.layout:GetSubview()=="target"
-    local right = -8 
+    local right = -8
 
     if self.npcID then
         local targetNpcID = UnitExists("target") and rematch.targetInfo:GetUnitNpcID("target")
-        if targetNpcID and targetNpcID==self.npcID then 
+        if targetNpcID and targetNpcID==self.npcID then
             self.Portrait.npcID = self.npcID
             SetPortraitTexture(self.Portrait.Texture,"target")
-        elseif self.Portrait.npcID~=self.npcID then 
+        elseif self.Portrait.npcID~=self.npcID then
             local displayID = rematch.targetInfo:GetNpcDisplayID(self.npcID)
             if displayID then
                 SetPortraitTextureFromCreatureDisplayID(self.Portrait.Texture,displayID)
@@ -59,7 +59,7 @@ function rematch.loadedTargetPanel:Update()
         local isWild = rematch.targetInfo:IsWildPet(self.npcID)
         local isNotable = rematch.targetInfo:IsNotable(self.npcID) or isWild
 
-        if isMini then 
+        if isMini then
             self.EnemyTeam:Hide()
             self.AllyTeam:SetPoint("LEFT",self.Portrait,"RIGHT",22,0)
             self.AllyTeam:Show()
@@ -84,14 +84,14 @@ function rematch.loadedTargetPanel:Update()
             self:FillAllyTeam()
         end
 
-        if isMini then 
+        if isMini then
             self.BigLoadSaveButton:Show()
             self:SetBigLoadSaveButton(C.BUTTON_MODE_LOAD)
             self.MediumLoadButton:Hide()
             self.SmallRandomButton:Hide()
             self.SmallTeamsButton:Hide()
             self.SmallSaveButton:Hide()
-        elseif not isSaved then 
+        elseif not isSaved then
             self.MediumLoadButton:Hide()
             self.SmallSaveButton:Hide()
             self.BigLoadSaveButton:Show()
@@ -100,7 +100,7 @@ function rematch.loadedTargetPanel:Update()
             self.SmallTeamsButton:Show()
             self.SmallRandomButton:SetPoint("TOPRIGHT",-3,-3)
             right = right - (24-3) - (24-2)
-        elseif not isNotable then 
+        elseif not isNotable then
             self.MediumLoadButton:Hide()
             self.BigLoadSaveButton:Show()
             self:SetBigLoadSaveButton(C.BUTTON_MODE_LOAD)
@@ -109,7 +109,7 @@ function rematch.loadedTargetPanel:Update()
             self.SmallRandomButton:SetPoint("TOPRIGHT",-3,-3)
             self.SmallSaveButton:Show()
             right = right - (24-3) - (24-2) - (24-2)
-        elseif isNotable then 
+        elseif isNotable then
             self.BigLoadSaveButton:Hide()
             self.MediumLoadButton:Show()
             self.SmallRandomButton:Show()
@@ -195,7 +195,7 @@ function rematch.loadedTargetPanel:FillAllyTeam()
         self.AllyTeam.NextTeamButton:SetShown(#teams>1)
         self.AllyTeam.PrevTeamButton:SetEnabled(self.teamIndex~=1)
         self.AllyTeam.NextTeamButton:SetEnabled(self.teamIndex~=#teams)
-        local coords = C.PET_BORDER_TEXCOORDS[C.TEAM_SIZE_NORMAL][3] 
+        local coords = C.PET_BORDER_TEXCOORDS[C.TEAM_SIZE_NORMAL][3]
         self.AllyTeam.Border:SetTexCoord(coords[1],coords[2],coords[3],coords[4])
         self.AllyTeam:SetSize(coords[5],coords[6])
         self.teamID = teams[self.teamIndex]
@@ -229,11 +229,11 @@ function rematch.loadedTargetPanel:OnHide()
 end
 
 function rematch.loadedTargetPanel:SetTarget(npcID,bling)
-    if not npcID then 
+    if not npcID then
         npcID = rematch.targetInfo.currentTarget
-    else 
+    else
         if type(npcID)=="string" then
-            npcID = rematch.targetInfo:GetNpcID(npcID) 
+            npcID = rematch.targetInfo:GetNpcID(npcID)
         end
     end
     if npcID then
@@ -258,9 +258,9 @@ function rematch.loadedTargetPanel:ShouldShowTarget()
     if npcID and rematch.savedTargets[npcID] then
         local teams = rematch.savedTargets[npcID]
         if #teams==1 and teams[1]==settings.currentTeamID then
-            return false 
+            return false
         else
-            return true 
+            return true
         end
     end
     return false

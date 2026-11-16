@@ -1,9 +1,7 @@
 
 local _, Core = ...
 
-
 local type, string_find = type, string.find
-
 
 local HasSecrets = Core.HasSecrets
 
@@ -12,7 +10,6 @@ local SkinBase = Core.SKIN_BASE
 local isBaseType, isCustomType = Core.isBaseType, Core.isCustomType
 local isEmptyType, isRegisteredType = Core.isEmptyType, Core.TypeConfig
 local isActionType, isAuraType, isItemType = Core.isActionType, Core.isAuraType, Core.isItemType
-
 
 local BASE_SCALE = SkinBase.Scale
 local BASE_SIZE = SkinBase.Size
@@ -43,7 +40,6 @@ local TYPE_SPECIAL = {
 	[STR_REAGENTBAG] = true,
 }
 
-
 local function ForceUpdate(self)
 	self._uID = (self._uID or 0) + 1
 
@@ -70,7 +66,6 @@ local function UpdateUID(self, UID, Unset)
 	end
 end
 
-
 local function GetScale(self)
 	return self.xScale or BASE_SCALE, self.yScale or BASE_SCALE
 end
@@ -87,7 +82,6 @@ local function UpdateScale(self, Button, Scale)
 	self.Scale = Scale
 	self.ScaleSize = ScaleSize
 end
-
 
 local function GetFrameSize(self)
 	return self.FrameWidth, self.FrameHeight
@@ -121,7 +115,6 @@ local function UpdateFrameSize(self)
 	self.FrameHeight = Height
 end
 
-
 local function GetTypeSkin(self, Skin)
 	local subType = self.SubType
 
@@ -141,7 +134,6 @@ local function GetTypeSkin(self, Skin)
 
 	return Skin[subType] or Skin
 end
-
 
 local function GetBaseType(self, SetType)
 	local baseType = self.BaseType
@@ -285,7 +277,6 @@ local function GetConfigTypes(self, SetType)
 	SetType = (type(SetType) == "string") and SetType or nil
 	return self:GetBaseType(SetType), self:GetSubType(SetType)
 end
-
 
 function Core.GetMasqueConfig(Button)
 	local _mcfg = Button._MSQ_CFG

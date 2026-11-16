@@ -2,16 +2,12 @@ local _, tpm = ...
 local Housing = {}
 tpm.Housing = Housing
 
-
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
-
-
 local housingButtonsPool = {}
 local activeHousingButtons = {}
-
 
 function Housing:CanReturn()
 	return C_HousingNeighborhood.CanReturnAfterVisitingHouse()
@@ -19,7 +15,7 @@ end
 
 local function setToolTip(self)
 	local db = tpm:GetOptions()
-	local globalHeight = db["Button:Size"] or 40 
+	local globalHeight = db["Button:Size"] or 40
 	GameTooltip:SetOwner(self, "ANCHOR_NONE")
 	local yOffset = globalHeight / 2
 	GameTooltip:SetPoint("BOTTOMLEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
@@ -39,7 +35,7 @@ local function createCooldownFrame(frame)
 
 	function cooldownFrame:CheckCooldown()
 		if Housing:CanReturn() then
-			self:Clear() 
+			self:Clear()
 			return
 		end
 
@@ -62,7 +58,7 @@ function Housing:CreateSecureHousingButton(tpInfo)
 
 	if #houseData == 1 or tpInfo.faction == "alliance" then
 		houseInfo = houseData[1]
-	else 
+	else
 		houseInfo = houseData[2]
 	end
 
@@ -109,7 +105,7 @@ function Housing:CreateSecureHousingButton(tpInfo)
 
 		button.icon = button:CreateTexture(nil, "BACKGROUND")
 		button.icon:SetAllPoints()
-		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") 
+		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 	end
 
 	if self:CanReturn() then
@@ -160,7 +156,6 @@ end
 function Housing:HasAPlot()
 	return #houseData > 0
 end
-
 
 local events = {}
 local f = CreateFrame("Frame")

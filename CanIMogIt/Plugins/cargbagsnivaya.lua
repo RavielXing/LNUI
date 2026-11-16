@@ -1,9 +1,6 @@
 
 if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
 
-
-
-
     function CargBagsNivaya_CIMIUpdateIcon(self)
         if not self or not self:GetParent() then return end
         if not CIMI_CheckOverlayIconEnabled() then
@@ -14,9 +11,6 @@ if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
         local bag, slot = self:GetParent().bagID, self:GetParent().slotID
         CIMI_SetIcon(self, CargBagsNivaya_CIMIUpdateIcon, CanIMogIt:GetTooltipText(nil, bag, slot))
     end
-
-
-
 
     function CIMI_CargBagsNivayaAddFrame(event, addonName)
         local function LoadFrames()
@@ -36,9 +30,6 @@ if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
 
     CanIMogIt.eventFrame:AddSmartEvent(CIMI_CargBagsNivayaAddFrame, CanIMogIt.EventsList)
 
-
-
-
     function CIMI_CargBagsNivayaUpdate(self, event, ...)
         for i=0,NUM_CONTAINER_FRAMES do
             for j=1,CanIMogIt.MAX_CONTAINER_ITEMS do
@@ -49,7 +40,6 @@ if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
             end
         end
     end
-
 
     function CIMI_CargBagsNivayaEvents(event)
         if not CanIMogIt.Events[event] then return end

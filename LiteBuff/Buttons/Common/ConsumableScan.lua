@@ -1,6 +1,4 @@
 
-
-
 local _, addon = ...
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 

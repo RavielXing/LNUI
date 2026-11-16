@@ -1,7 +1,7 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local O = tdDropDown_Option
 
-O.Menu = false		
+O.Menu = false
 O.MAX = 25
 
 do

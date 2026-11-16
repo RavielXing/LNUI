@@ -238,27 +238,27 @@ if (ExRT.isClassic or ExRT.isFE) and not ExRT.isBC then
 	MAX_RAID_GROUP = 8
 end
 local DIFF_TO_MAX_GROUP = {
-	[8] = 1,	
-	[1] = 1,	
-	[2] = 1,	
-	[14] = 6,	
-	[15] = 6,	
-	[16] = 4,	
-	[3] = 2,	
-	[5] = 2,	
-	[9] = 8,	
-	[186] = 8,	
-	[148] = 4,	
-	[185] = 4,	
-	[175] = 2,	
-	[176] = 5,	
-	[151] = 6,	
-	[17] = 6,	
-	[7] = 5,	
-	[33] = 6,	
-	[18] = 8,	
-	[193] = 2,	
-	[194] = 5,	
+	[8] = 1,
+	[1] = 1,
+	[2] = 1,
+	[14] = 6,
+	[15] = 6,
+	[16] = 4,
+	[3] = 2,
+	[5] = 2,
+	[9] = 8,
+	[186] = 8,
+	[148] = 4,
+	[185] = 4,
+	[175] = 2,
+	[176] = 5,
+	[151] = 6,
+	[17] = 6,
+	[7] = 5,
+	[33] = 6,
+	[18] = 8,
+	[193] = 2,
+	[194] = 5,
 }
 function ExRT.F.GetRaidDiffMaxGroup()
 	local _,instance_type,difficulty = GetInstanceInfo()
@@ -313,10 +313,10 @@ do
 		Creature = 3,
 		Pet = 4,
 		Vehicle = 5,
-		GameObject = 6,		
-		Vignette = 7,		
-		Item = 8,		
-		Uniq = 9,		
+		GameObject = 6,
+		Vignette = 7,
+		Item = 8,
+		Uniq = 9,
 	}
 	function ExRT.F.GetUnitTypeByGUID(guid)
 		if guid then
@@ -376,7 +376,7 @@ end
 function ExRT.F.dtime(...)
 	return nil
 end
-if ExRT.isDev then	
+if ExRT.isDev then
 	ExRT.F.dprint = function(...)
 		print(...)
 	end
@@ -407,8 +407,8 @@ end
 
 function ExRT.F.LinkItem(itemID, itemLink)
 	if not itemLink then
-		if not itemID then 
-			return 
+		if not itemID then
+			return
 		end
 		itemLink = select(2,GetItemInfo(itemID))
 	end
@@ -612,7 +612,7 @@ do
 			printTable = nil
 		end
 		local c, t = cmp(t1,t2)
-	
+
 		return c / max(1,t), c, t
 	end
 end
@@ -708,7 +708,7 @@ function ExRT.F.chatType(toSay)
 	local chat_type = (isInInstance and "INSTANCE_CHAT") or (isInRaid and "RAID") or (isInParty and "PARTY")
 	if not chat_type and not toSay then
 		chat_type = "WHISPER"
-		playerName = UnitName("player") 
+		playerName = UnitName("player")
 	elseif not chat_type then
 		chat_type = "SAY"
 	end
@@ -716,7 +716,7 @@ function ExRT.F.chatType(toSay)
 end
 
 function ExRT.F.IsBonusOnItem(link,bonus)
-	if link then 
+	if link then
 		local _,itemID,enchant,gem1,gem2,gem3,gem4,suffixID,uniqueID,level,specializationID,upgradeType,instanceDifficultyID,numBonusIDs,restLink = strsplit(":",link,15)
 		if restLink then
 			local bonuses = {strsplit(":",strsplit("|h",restLink),nil)}
@@ -733,7 +733,7 @@ function ExRT.F.IsBonusOnItem(link,bonus)
 end
 
 function ExRT.F.GetItemBonuses(link)
-	if link then 
+	if link then
 		local _,itemID,enchant,gem1,gem2,gem3,gem4,suffixID,uniqueID,level,specializationID,upgradeType,instanceDifficultyID,numBonusIDs,restLink = strsplit(":",link:match("|H.-|h") or link,15)
 		numBonusIDs = tonumber(numBonusIDs or "?") or 0
 		local bonusStr = ""
@@ -809,7 +809,6 @@ if ExRT.isMN then
 	end
 end
 
-
 function ExRT.F.CreateAddonMsg(...)
 	local result = ""
 	for i=1,select('#',...) do
@@ -858,7 +857,7 @@ function ExRT.F.GetUnitRole(unit)
 		local _,class = UnitClass(unit)
 		local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
 		if class == "DRUID" then
-			isMelee = not (UnitPowerType(unit) == 8)	
+			isMelee = not (UnitPowerType(unit) == 8)
 		elseif class == "SHAMAN" then
 			isMelee = UnitPowerMax(unit) >= 150
 		elseif class == "HUNTER" then
@@ -896,7 +895,7 @@ if ExRT.isClassic and not ExRT.isWoD then
 			end
 		end
 	end
-	
+
 	function ExRT.F.GetUnitRole(unit)
 		local role = UnitGroupRolesAssigned(unit)
 		if role == "HEALER" then
@@ -908,7 +907,7 @@ if ExRT.isClassic and not ExRT.isWoD then
 			local _,class = UnitClass(unit)
 			local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
 			if class == "DRUID" then
-				isMelee = not (UnitPowerType(unit) == 8)	
+				isMelee = not (UnitPowerType(unit) == 8)
 			elseif class == "SHAMAN" then
 				isMelee = UnitPowerMax(unit) >= 150
 			elseif class == "HUNTER" then
@@ -1164,13 +1163,13 @@ function ExRT.F.GetFirstTableInText(str)
 			else
 				deep = deep - 1
 			end
-		elseif not inStr and b == 34 then	
+		elseif not inStr and b == 34 then
 			inStr = i
-		elseif inStr and not inWideStr and b == 92 then	
+		elseif inStr and not inWideStr and b == 92 then
 			i = i + 1
-		elseif inStr and not inWideStr and b == 34 then	
+		elseif inStr and not inWideStr and b == 34 then
 			inStr = false
-		elseif not inStr and b == 91 then	
+		elseif not inStr and b == 91 then
 			local k = i + 1
 			local eqc = 0
 			while k <= strlen do
@@ -1187,7 +1186,7 @@ function ExRT.F.GetFirstTableInText(str)
 				end
 				k = k + 1
 			end
-		elseif inStr and inWideStr and b == 93 then	
+		elseif inStr and inWideStr and b == 93 then
 			local k = i + 1
 			local eqc = 0
 			while k <= strlen do
@@ -1227,11 +1226,11 @@ do
 		chatWindow:SetMovable(true)
 		chatWindow:RegisterForDrag("LeftButton")
 		chatWindow:SetDontSavePosition(true)
-		chatWindow:SetScript("OnDragStart", function(self) 
-			self:StartMoving() 
+		chatWindow:SetScript("OnDragStart", function(self)
+			self:StartMoving()
 		end)
-		chatWindow:SetScript("OnDragStop", function(self) 
-			self:StopMovingOrSizing() 
+		chatWindow:SetScript("OnDragStop", function(self)
+			self:StopMovingOrSizing()
 		end)
 
 		chatWindow.border = ExRT.lib:Shadow(chatWindow,20)
@@ -1461,7 +1460,7 @@ do
 		alertWindow.title:SetText(text)
 		for i=1,select("#",...) do
 			local opt = select(i,...)
-			
+
 			local e = CreateEdit()
 			e:LeftText(type(opt) == "table" and opt.text or opt)
 			e:SetScript("OnTextChanged",type(opt) == "table" and opt.funcOnEdit or nil)
@@ -1603,7 +1602,7 @@ do
 			end)
 			function exportWindow:OnShow()
 				self.Edit:SetFocus()
-			end  
+			end
 		elseif exportWindow:IsShown() then
 			if not pendingToShow then
 				pendingToShow = {}
@@ -1639,9 +1638,9 @@ do
 			local self = profilingWindow
 
 			profilingWindow.decorationLine = ELib:DecorationLine(self,true,"BACKGROUND",-5):Point("TOPLEFT",self,0,-15):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-35)
-		
+
 			profilingWindow.list = ELib:ScrollTableList(self,300,80,80,80,80,0):Size(700,300-35-25):Point("TOP",0,-35):FontSize(11):HideBorders()
-		
+
 			profilingWindow.headertext1 = ELib:Text(self,"  Event"):Point("LEFT",self.list,2,0):Point("TOP",self.decorationLine,0,0):Size(300,20):Left():Middle():Color():Shadow()
 			profilingWindow.headertext2 = ELib:Text(self,"Total, ms"):Point("LEFT",self.headertext1,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(80,20):Left():Middle():Color():Shadow()
 			profilingWindow.headertext3 = ELib:Text(self,"Count"):Point("LEFT",self.headertext2,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(80,20):Left():Middle():Color():Shadow()
@@ -1669,7 +1668,7 @@ do
 					local t = ExRT.Profiling.T[event]
 					local c = ExRT.Profiling.C[event]
 					local m = ExRT.Profiling.M[event]
-			
+
 					r[#r+1] = {event,format("%.1f",t),c,format("%.1f",m),format("%.1f",t/c),format("%.1f",t/now*1000),sort=t}
 
 					total[2] = total[2] + t
@@ -1682,7 +1681,7 @@ do
 				if ExRT.F:IsProfilingBoss() and not ExRT.Profiling.BossStarted then
 					wipe(r)
 				end
-		
+
 				profilingWindow.list.L = r
 				profilingWindow.list:Update()
 
@@ -1706,7 +1705,6 @@ do
 	end
 end
 
-
 do
 	local function StringToText(str)
 		if str:find("\n") then
@@ -1722,7 +1720,7 @@ do
 			return "\""..str:gsub("\\","\\\\"):gsub("\"","\\\"").."\""
 		end
 	end
-	
+
 	local function IterateTable(t)
 		local prev
 		local index = 1
@@ -1748,7 +1746,7 @@ do
 		end
 		return it
 	end
-	
+
 	function ExRT.F.TableToText(t,e,b)
 		b = b or {}
 		b[t] = true
@@ -1807,17 +1805,17 @@ do
 	local string_byte = string.byte
 	function ExRT.F.TextToTable(str,map,offset)
 		if not map and string_byte(str, 1) == 123 then
-			str = str:sub(2,-2)	
+			str = str:sub(2,-2)
 		end
 		local strlen = str:len()
 		local i = 1
 		local prev = 1
 		map = map or {}
 		offset = offset or 0
-	
+
 		local inTable, inString, inWideString
 		local startTable, wideStringEqCount = 1, 0
-	
+
 		while i <= strlen do
 			local b1 = string_byte(str, i)
 			if not inString and not inTable and b1 == 123 then
@@ -1833,19 +1831,19 @@ do
 				else
 					inTable = inTable - 1
 				end
-			elseif not inString and b1 == 34 then	
+			elseif not inString and b1 == 34 then
 				if map[i+offset+0.5] == 2 then
 					i = map[i+offset] - offset
 				else
 					inString = i
 				end
-			elseif inString and not inWideString and b1 == 92 then	
+			elseif inString and not inWideString and b1 == 92 then
 				i = i + 1
-			elseif inString and not inWideString and b1 == 34 then	
+			elseif inString and not inWideString and b1 == 34 then
 				map[inString+offset] = i + offset
 				map[inString+0.5+offset] = 2
 				inString = false
-			elseif not inString and b1 == 91 then	
+			elseif not inString and b1 == 91 then
 				if map[i+offset+0.5] == 3 then
 					i = map[i+offset] - offset
 				else
@@ -1867,7 +1865,7 @@ do
 						k = k + 1
 					end
 				end
-			elseif inString and inWideString and b1 == 93 then	
+			elseif inString and inWideString and b1 == 93 then
 				local k = i + 1
 				local eqc = 0
 				while k <= strlen do
@@ -1889,13 +1887,13 @@ do
 					k = k + 1
 				end
 			end
-			if not inString and not inTable and (b1 == 44 or i == strlen) then	
+			if not inString and not inTable and (b1 == 44 or i == strlen) then
 				map[-prev-offset] = i - (b1 == 44 and 1 or 0) + offset
 				prev = i + 1
 			end
 			i = i + 1
 		end
-	
+
 		local res = {}
 		local numKey = 1
 		i = 1
@@ -1918,7 +1916,7 @@ do
 						k = map[k+offset] + 1 - offset
 					else
 						local b1 = string_byte(str, k)
-						if b1 == 61 then	
+						if b1 == 61 then
 							if value then
 								key = value
 								value = nil
@@ -1982,17 +1980,17 @@ do
 
 				self.buff = {}
 				self.buffPos = 0
-		
+
 				if self.parent.ImportFunc then
 					self.parent:ImportFunc(str)
 				end
 			end
 		end
-		
+
 		local importWindow = ELib:Popup(ExRT.L.Import.." "..ExRT.L.ImportHelp):Size(650,100)
 		importWindow.Edit = ELib:MultiEdit(importWindow):Point("TOP",0,-20):Size(640,75)
 		importWindow:SetScript("OnHide",function(self)
-			self.Edit:SetText("")	
+			self.Edit:SetText("")
 		end)
 		importWindow:SetScript("OnShow",function(self)
 			self.Edit.EditBox.buffPos = 0
@@ -2007,12 +2005,11 @@ do
 			self:SetScript("OnUpdate",ImportOnUpdate)
 		end)
 		importWindow.Edit.EditBox.parent = importWindow
-		
-		
+
 		local exportWindow = ELib:Popup(ExRT.L.Export):Size(650,50)
 		exportWindow.Edit = ELib:Edit(exportWindow):Point("TOP",0,-20):Size(640,25)
 		exportWindow:SetScript("OnHide",function(self)
-			self.Edit:SetText("")	
+			self.Edit:SetText("")
 		end)
 		exportWindow.Edit:SetScript("OnEditFocusGained", function(self)
 			self:HighlightText()
@@ -2035,7 +2032,6 @@ do
 		return importWindow, exportWindow
 	end
 end
-
 
 ExRT.GDB.ClassSpecializationIcons = {
 	[62] = "Interface\\Icons\\Spell_Holy_MagicalSentry",
@@ -2189,18 +2185,18 @@ ExRT.GDB.ClassID = {
 
 if ExRT.isCata and not ExRT.isMoP then
 	ExRT.GDB.ClassSpecializationList = {
-		WARRIOR = {746,815,845},	
-		PALADIN = {831,839,855},	
-		HUNTER = {811,807,809},	
-		ROGUE = {182,181,183},	
-		PRIEST = {760,813,795},	
-		DEATHKNIGHT = {398,399,400},	
-		SHAMAN = {261,263,262},	
-		MAGE = {799,851,823},	
-		WARLOCK = {871,867,865},	
-		DRUID = {752,750,748},	
+		WARRIOR = {746,815,845},
+		PALADIN = {831,839,855},
+		HUNTER = {811,807,809},
+		ROGUE = {182,181,183},
+		PRIEST = {760,813,795},
+		DEATHKNIGHT = {398,399,400},
+		SHAMAN = {261,263,262},
+		MAGE = {799,851,823},
+		WARLOCK = {871,867,865},
+		DRUID = {752,750,748},
 	}
-	 
+
 	ExRT.GDB.ClassSpecializationIcons = {
 		[181] = 132090,
 		[182] = 132292,
@@ -2233,7 +2229,7 @@ if ExRT.isCata and not ExRT.isMoP then
 		[867] = 136172,
 		[871] = 136145,
 	}
-	 
+
 	ExRT.GDB.ClassSpecializationRole = {
 		[181] = "MELEE",
 		[182] = "MELEE",
@@ -2268,7 +2264,6 @@ if ExRT.isCata and not ExRT.isMoP then
 	}
 end
 
-
 if ExRT.isClassic then
 	local classLocalizateEngine = {}
 	if LocalizedClassList then
@@ -2278,8 +2273,8 @@ if ExRT.isClassic then
 		FillLocalizedClassList(classLocalizateEngine)
 	end
 
-	ExRT.Classic.GetClassInfo = function(id) 
-		return classLocalizateEngine[ ExRT.GDB.ClassList[id] ] or "unk" 
+	ExRT.Classic.GetClassInfo = function(id)
+		return classLocalizateEngine[ ExRT.GDB.ClassList[id] ] or "unk"
 	end
 
 	local specializationData = {
@@ -2330,27 +2325,27 @@ if ExRT.isClassic then
 		[1473] = {name="Augmentation",class=13,role="DAMAGER",desc="Imbues allies with the might of the Black dragons, and bends time & fate in their favor with Bronze magic. Preferred Weapon: Staff, Sword, Dagger, Mace",icon=5198700},
 	}
 
-	ExRT.Classic.GetSpecializationInfoByID = function(id) 
+	ExRT.Classic.GetSpecializationInfoByID = function(id)
 		local data = specializationData[id] or ExRT.NULL
 		return id, data.name, data.desc, data.icon, data.role, ExRT.GDB.ClassList[data.class]
 	end
 end
 
 ExRT.GDB.JournalInstance = {
-{0,64,238,63,240,234,227,239,231,237,233,241,229,228,236,232,226,230,311,316,246,0,741,742,743,744},	
-{1,255,259,256,248,261,262,260,254,257,258,253,252,250,247,251,249,0,745,750,747,748,749,751,746,752},	
-{2,285,286,281,282,279,277,273,272,275,274,283,271,280,284,278,276,0,760,754,759,755,756,753,758,757,761},	
-{3,64,63,77,65,70,66,68,71,67,69,76,184,185,186,0,73,72,78,74,75,187},	
-{4,312,313,302,303,321,311,316,246,324,0,322,320,317,330,362,369},	
-{5,385,537,547,558,536,476,556,559,0,457,477,557,669},	
-{6,716,767,762,721,727,707,740,726,777,800,860,900,945,0,768,822,959,786,861,875,946},	
-{7,1012,1001,1041,968,1002,1023,1022,1021,1036,1030,1178,0,1028,1031,1176,1177,1179,1180},	
-{8,1189,1186,1182,1185,1183,1184,1188,1187,1194,0,1190,1193,1195,1192},	
-{9,1197,1203,1198,1199,1196,1202,1201,1204,1209,0,1200,1207,1208,1205},	
-{-1,65,68,313,537,556,767,762,721,740,800,1001,968,1022,1021,1197,1203,1198,1199,1196,1202,1201,1204,1209,0,1200,1207,1208,1205,n=EXPANSION_NAME9,s=4},	
-{-1,1270,1271,1274,1269,1182,1184,1023,71,n=EXPANSION_NAME10,s=1},	
-{10,1268,1267,1210,1269,1271,1272,1270,1274,1298,1303,0,1273,1296,1278,1302},	
-{11,1299,1300,1304,1311,1309,1315,1316,1313,0,1307,1308,1312,1314},	
+{0,64,238,63,240,234,227,239,231,237,233,241,229,228,236,232,226,230,311,316,246,0,741,742,743,744},
+{1,255,259,256,248,261,262,260,254,257,258,253,252,250,247,251,249,0,745,750,747,748,749,751,746,752},
+{2,285,286,281,282,279,277,273,272,275,274,283,271,280,284,278,276,0,760,754,759,755,756,753,758,757,761},
+{3,64,63,77,65,70,66,68,71,67,69,76,184,185,186,0,73,72,78,74,75,187},
+{4,312,313,302,303,321,311,316,246,324,0,322,320,317,330,362,369},
+{5,385,537,547,558,536,476,556,559,0,457,477,557,669},
+{6,716,767,762,721,727,707,740,726,777,800,860,900,945,0,768,822,959,786,861,875,946},
+{7,1012,1001,1041,968,1002,1023,1022,1021,1036,1030,1178,0,1028,1031,1176,1177,1179,1180},
+{8,1189,1186,1182,1185,1183,1184,1188,1187,1194,0,1190,1193,1195,1192},
+{9,1197,1203,1198,1199,1196,1202,1201,1204,1209,0,1200,1207,1208,1205},
+{-1,65,68,313,537,556,767,762,721,740,800,1001,968,1022,1021,1197,1203,1198,1199,1196,1202,1201,1204,1209,0,1200,1207,1208,1205,n=EXPANSION_NAME9,s=4},
+{-1,1270,1271,1274,1269,1182,1184,1023,71,n=EXPANSION_NAME10,s=1},
+{10,1268,1267,1210,1269,1271,1272,1270,1274,1298,1303,0,1273,1296,1278,1302},
+{11,1299,1300,1304,1311,1309,1315,1316,1313,0,1307,1308,1312,1314},
 }
 
 ExRT.GDB.MapIDToJournalInstance = {
@@ -2472,9 +2467,9 @@ ExRT.GDB.EncountersList = {
 
 	{809,1957,1954,1961,1960,1964,1965,1959,2017,2031},
 
-	{845,2055,2057,2039,2053},		
+	{845,2055,2057,2039,2053},
 
-	{903,2065,2066,2067,2068},	
+	{903,2065,2066,2067,2068},
 
 	{934,2084,2085,2086,2087},
 	{936,2093,2094,2095,2096},
@@ -2490,7 +2485,7 @@ ExRT.GDB.EncountersList = {
 
 	{1666,2387,2388,2389,2390},
 	{1674,2382,2384,2385,2386},
-	{1669,2397,2392,2393},	
+	{1669,2397,2392,2393},
 	{1663,2401,2380,2403,2381},
 	{1693,2357,2356,2358,2359},
 	{1683,2391,2365,2366,2364,2404},
@@ -2507,27 +2502,27 @@ ExRT.GDB.EncountersList = {
 	{2082,2615,2616,2617,2618},
 	{2190,2666,2667,2668,2669,2670,2671,2672,2672,2673},
 
-	{2316,2816,2861,2836},	
-	{2308,2847,2835,2848},	
-	{2303,2829,2826,2787,2788},	
-	{2341,2854,2880,2888,2883},	
-	{2357,2926,2906,2901},	
-	{2335,2900,2931,2929,2930},	
-	{2359,2837,2838,2839},	
-	{2343,2907,2908,2905,2909},	
-	{2387,3020,3019,3053,3054},	
-	{2449,3107,3108,3109},	
-	{1989,2425,2441,2424,2440,2437,2426,2419,2442},	
+	{2316,2816,2861,2836},
+	{2308,2847,2835,2848},
+	{2303,2829,2826,2787,2788},
+	{2341,2854,2880,2888,2883},
+	{2357,2926,2906,2901},
+	{2335,2900,2931,2929,2930},
+	{2359,2837,2838,2839},
+	{2343,2907,2908,2905,2909},
+	{2387,3020,3019,3053,3054},
+	{2449,3107,3108,3109},
+	{1989,2425,2441,2424,2440,2437,2426,2419,2442},
 
-	{2494,3056,3057,3058,3059},	
-	{2511,3071,3072,3073,3074},	
-	{2433,3101,3102,3103,3105},	
-	{2514,3207,3208,3209},	
-	{2500,3199,3200,3201,3202},	
-	{2501,3212,3213,3214},	
-	{2556,3328,3332,3333},	
-	{2572,3285,3286,3287},	
-	{2588,3456,3457,3458},	
+	{2494,3056,3057,3058,3059},
+	{2511,3071,3072,3073,3074},
+	{2433,3101,3102,3103,3105},
+	{2514,3207,3208,3209},
+	{2500,3199,3200,3201,3202},
+	{2501,3212,3213,3214},
+	{2556,3328,3332,3333},
+	{2572,3285,3286,3287},
+	{2588,3456,3457,3458},
 
 	{232,663,664,665,666,667,668,669,670,671,672},
 	{287,610,611,612,613,614,615,616,617},
@@ -2567,31 +2562,30 @@ ExRT.GDB.EncountersList = {
 	{850,2032,2048,2036,2037,2050,2054,2052,2038,2051},
 	{909,2076,2074,2064,2070,2075,2082,2069,2088,2073,2063,2092},
 	{1148,2144,2141,2136,2128,2134,2145,2135,2122},
-	{1358,2265,2263,2284,2266,2285,2271,2268,2272,2276,2280,2281},	
-	{1345,2269,2273},	
-	{1512,2298,2305,2289,2304,2303,2311,2293,2299},	
-	{1582,2329,2327,2334,2328,2336,2333,2331,2335,2343,2345,2337,2344}, 
-	{1735,2398,2418,2402,2383,2405,2406,2412,2399,2417,2407},	
-	{1998,2423,2433,2429,2432,2434,2430,2436,2431,2422,2435},	
-	{2047,2512,2540,2553,2544,2539,2542,2529,2546,2543,2549,2537},	
+	{1358,2265,2263,2284,2266,2285,2271,2268,2272,2276,2280,2281},
+	{1345,2269,2273},
+	{1512,2298,2305,2289,2304,2303,2311,2293,2299},
+	{1582,2329,2327,2334,2328,2336,2333,2331,2335,2343,2345,2337,2344},
+	{1735,2398,2418,2402,2383,2405,2406,2412,2399,2417,2407},
+	{1998,2423,2433,2429,2432,2434,2430,2436,2431,2422,2435},
+	{2047,2512,2540,2553,2544,2539,2542,2529,2546,2543,2549,2537},
 
-	{2119,2587,2639,2590,2592,2635,2605,2614,2607},	
-	{2166,2688,2682,2687,2693,2680,2689,2683,2684,2685},	
-	{2232,2820,2709,2737,2731,2728,2708,2824,2786,2677},	
+	{2119,2587,2639,2590,2592,2635,2605,2614,2607},
+	{2166,2688,2682,2687,2693,2680,2689,2683,2684,2685},
+	{2232,2820,2709,2737,2731,2728,2708,2824,2786,2677},
 
-	{2292,2902,2917,2898,2918,2919,2920,2921,2922},	
-	{2406,3009,3010,3011,3012,3013,3014,3015,3016},	
-	{2460,3129,3131,3130,3132,3122,3133,3134,3135},	
+	{2292,2902,2917,2898,2918,2919,2920,2921,2922},
+	{2406,3009,3010,3011,3012,3013,3014,3015,3016},
+	{2460,3129,3131,3130,3132,3122,3133,3134,3135},
 
-	{2529,3176,3177,3179,3178,3180,3181},	
-	{2532,3306},	
-	{2533,3182,3183},	
-	{2427,3159},	
-	{2632,3379},	
-	{2606,3470,3445,3497,3455,3420,3421,3429,3492},	
+	{2529,3176,3177,3179,3178,3180,3181},
+	{2532,3306},
+	{2533,3182,3183},
+	{2427,3159},
+	{2632,3379},
+	{2606,3470,3445,3497,3455,3420,3421,3429,3492},
 	{2669,3513},
 }
-
 
 function ExRT.F.EJ_AutoScan()
 	local TIER_MIN = 11
@@ -2632,16 +2626,16 @@ function ExRT.F.EJ_AutoScan()
 			local instanceIndex = 1
 			while EJ_GetInstanceByIndex(instanceIndex,isRaid) do
 				local instanceID, iname, description, bgImage, buttonImage1, loreImage, buttonImage2, dungeonAreaMapID, link, shouldDisplayDifficulty, mapID = EJ_GetInstanceByIndex(instanceIndex,isRaid)
-	
+
 				EJ_SelectInstance(instanceID)
-				
+
 				local isNewInstance = true
 
 				local EncountersList_new = {dungeonAreaMapID}
 				if dungeonAreaMapID == 0 then
-					isNewInstance = false	
+					isNewInstance = false
 				end
-	
+
 				local encounterIndex = 1
 				while EJ_GetEncounterInfoByIndex(encounterIndex, instanceID) do
 					local name, description, journalEncounterID, rootSectionID, link, journalInstanceID, dungeonEncounterID, instanceID = EJ_GetEncounterInfoByIndex(encounterIndex, instanceID)
@@ -2654,7 +2648,7 @@ function ExRT.F.EJ_AutoScan()
 					if dungeonEncounterID and not ExRT.GDB.encounterIDtoEJ[dungeonEncounterID] then
 						NEW_DATA.encounterIDtoEJ[dungeonEncounterID] = journalEncounterID
 					end
-	
+
 					encounterIndex = encounterIndex + 1
 				end
 
@@ -2682,7 +2676,7 @@ function ExRT.F.EJ_AutoScan()
 					tinsert(NEW_DATA.JournalInstance, 2, instanceID)
 
 				end
-	
+
 				instanceIndex = instanceIndex + 1
 			end
 		end
@@ -2740,7 +2734,6 @@ function ExRT.F.EJ_LoadData()
 		tinsert(ExRT.GDB.JournalInstance,NEW_DATA.JournalInstance)
 	end
 end
-
 
 local ACTUAL_RAID = 1735
 local ACTUAL_DUNG = 1666

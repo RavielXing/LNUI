@@ -14,23 +14,21 @@ local Circle = ns.poi.Circle
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 116, settings = true})
-
 
 local SeethingHate = Class('seethinghate', Rare, {
     id = 32429,
     fgroup = 'seethinghate',
     rewards = {
-        Achievement({id = 2257, criteria = 14}), 
-        Transmog({item = 44674, slot = L['cloth']}) 
+        Achievement({id = 2257, criteria = 14}),
+        Transmog({item = 44674, slot = L['cloth']})
     },
     pois = {POI({40485098, 39654877, 38334966, 28174545, 26524685})}
-}) 
+})
 
 map.nodes[39454965] = SeethingHate({
     pois = {Path({Circle({origin = 39454965, radius = 1.5})})}
-}) 
+})
 map.nodes[34204945] = SeethingHate({
     pois = {Path({Circle({origin = 34204945, radius = 1})})}
 })
@@ -41,8 +39,8 @@ map.nodes[27104605] = SeethingHate({
 map.nodes[20205620] = Rare({
     id = 32422,
     rewards = {
-        Achievement({id = 2257, criteria = 13}), 
-        Transmog({item = 44675, slot = L['mail']}) 
+        Achievement({id = 2257, criteria = 13}),
+        Transmog({item = 44675, slot = L['mail']})
     },
     pois = {
         POI({28004180}), Path({
@@ -57,13 +55,13 @@ map.nodes[20205620] = Rare({
             21607080, 22607360
         })
     }
-}) 
+})
 
 map.nodes[65003000] = Rare({
     id = 32438,
     rewards = {
-        Achievement({id = 2257, criteria = 15}), 
-        Transmog({item = 44676, slot = L['leather']}) 
+        Achievement({id = 2257, criteria = 15}),
+        Transmog({item = 44676, slot = L['leather']})
     },
     pois = {
         Path({
@@ -76,24 +74,22 @@ map.nodes[65003000] = Rare({
                 61203520
             })
     }
-}) 
+})
 
 map.nodes[31005580] = Rare({
     id = 38453,
-    rewards = Transmog({item = 51958, type = L['leather']}) 
-}) 
-
+    rewards = Transmog({item = 51958, type = L['leather']})
+})
 
 map.nodes[32205480] = Squirrel({
     id = 31889,
     rewards = {Achievement({id = 2557, criteria = 6})}
-}) 
+})
 
 map.nodes[57553532] = Squirrel({
     id = 31890,
     rewards = {Achievement({id = 2557, criteria = 9})}
-}) 
-
+})
 
 map.nodes[28403760] = Safari.GrizzlySquirrel({
     pois = {
@@ -110,7 +106,7 @@ map.nodes[28403760] = Safari.GrizzlySquirrel({
             63004760, 63401620, 63604580, 64602660, 67204300, 70204740, 70404780
         })
     }
-}) 
+})
 
 map.nodes[56803560] = Safari.ImperialEagleChick({
     pois = {
@@ -132,8 +128,8 @@ map.nodes[56803560] = Safari.ImperialEagleChick({
             71004840, 71200860, 71804100
         })
     }
-}) 
+})
 
 map.nodes[31606740] = Safari.MountainSkunk({
     pois = {POI({14605320, 22807380, 31606740, 38805480, 40803220, 47203000})}
-}) 
+})

@@ -4,7 +4,6 @@ MRT.Options = {}
 
 local ELib,L = MRT.lib,MRT.L
 
-
 local OptionsFrameName = "MRTOptionsFrame"
 local Options = ELib:Template("ExRTBWInterfaceFrame",UIParent)
 _G[OptionsFrameName] = Options
@@ -37,7 +36,6 @@ Options.backToInterface:SetScript("OnClick",function ()
 		InterfaceOptionsFrame:Show()
 	end
 end)
-
 
 Options.modulesList = ELib:ScrollList(Options):LineHeight(24):Size(Options.ListWidth - 1,Options.Height):Point(0,0):FontSize(11):HideBorders()
 Options.modulesList.SCROLL_WIDTH = 10
@@ -108,30 +106,28 @@ function Options:SetPage(page,dontreload)
 	end
 end
 
-
 function Options.modulesList:SetListValue(index)
 	Options:SetPage(Options.Frames[index])
 end
-
 
 function MRT.Options:Add(moduleName,frameName,isHidden)
 	local self = CreateFrame("Frame",OptionsFrameName..moduleName,Options)
 	self:SetSize(Options.Width-Options.ListWidth,Options.Height-16)
 	self:SetPoint("TOPLEFT",Options.ListWidth,-16)
 	self.moduleName = moduleName
-	
+
 	if not isHidden then
 		local pos = #Options.Frames + 1
 		Options.modulesList.L[pos] = frameName or moduleName
 		Options.Frames[pos] = self
-		
+
 		if Options:IsShown() then
 			Options.modulesList:Update()
 		end
 	end
-	
+
 	self:Hide()
-	
+
 	return self
 end
 
@@ -166,7 +162,6 @@ local OptionsFrame = MRT.Options:Add("Method Raid Tools","|cffffa800Method Raid 
 Options.modulesList:SetListValue(1)
 Options.modulesList.selected = 1
 Options.modulesList:Update()
-
 
 MRT.Options.InBlizzardInterface = CreateFrame( "Frame", nil )
 MRT.Options.InBlizzardInterface.name = "Method Raid Tools"
@@ -205,12 +200,11 @@ MRT.Options.InBlizzardInterface.button = ELib:Button(MRT.Options.InBlizzardInter
 	MRT.Options:Open()
 end)
 
-
 Options.scale = ELib:Slider(Options):_Size(70,8):Point("TOPRIGHT",-45,-5):Range(50,200,true):OnShow(function(self)
 	VMRT.Addon.Scale = tonumber(VMRT.Addon.Scale or "1.1") or 1 --lnui
 	VMRT.Addon.Scale = max( min( VMRT.Addon.Scale,2 ),0.5)
 
-	self:SetTo((VMRT.Addon.Scale or 1)*100):Scale(1 / (VMRT.Addon.Scale or 1)):OnChange(function(self,event) 
+	self:SetTo((VMRT.Addon.Scale or 1)*100):Scale(1 / (VMRT.Addon.Scale or 1)):OnChange(function(self,event)
 		if self.disable then
 			self:SetTo(100)
 			self.tooltipText = L.bossmodsscale.."|n100%|n"..L.SetScaleReset
@@ -242,12 +236,10 @@ Options.scale:SetScript("OnMouseUp",function(self,button)
 	self:Point("TOPRIGHT",-45 * (VMRT.Addon.Scale or 1),-5)
 end)
 
-
-
 local MiniMapIcon = CreateFrame("Button", "LibDBIcon10_MethodRaidTools", Minimap)
 MRT.MiniMapIcon = MiniMapIcon
-MiniMapIcon:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight") 
-MiniMapIcon:SetSize(32,32) 
+MiniMapIcon:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+MiniMapIcon:SetSize(32,32)
 MiniMapIcon:SetFrameStrata("MEDIUM")
 MiniMapIcon:SetFrameLevel(8)
 MiniMapIcon:SetPoint("CENTER", -12, -80)
@@ -268,16 +260,16 @@ MiniMapIcon.border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 MiniMapIcon.border:SetTexCoord(0,0.6,0,0.6)
 MiniMapIcon.border:SetAllPoints()
 MiniMapIcon:RegisterForClicks("anyUp")
-MiniMapIcon:SetScript("OnEnter",function(self) 
-	GameTooltip:SetOwner(self, "ANCHOR_LEFT") 
-	GameTooltip:AddLine("Method Raid Tools") 
-	GameTooltip:AddLine(L.minimaptooltiplmp,1,1,1) 
-	GameTooltip:AddLine(L.minimaptooltiprmp,1,1,1) 
-	GameTooltip:Show() 
+MiniMapIcon:SetScript("OnEnter",function(self)
+	GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+	GameTooltip:AddLine("Method Raid Tools")
+	GameTooltip:AddLine(L.minimaptooltiplmp,1,1,1)
+	GameTooltip:AddLine(L.minimaptooltiprmp,1,1,1)
+	GameTooltip:Show()
 	self.anim:Play()
 	self.iconMini:Show()
 end)
-MiniMapIcon:SetScript("OnLeave", function(self)    
+MiniMapIcon:SetScript("OnLeave", function(self)
 	GameTooltip:Hide()
 	self.anim:Stop()
 	self.iconMini:Hide()
@@ -289,13 +281,11 @@ if not MRT.isClassic then
 	MiniMapIcon.iconMini:SetPoint("CENTER", 1, 0)
 end
 
-
-
 MiniMapIcon.anim = MiniMapIcon:CreateAnimationGroup()
 MiniMapIcon.anim:SetLooping("BOUNCE")
 MiniMapIcon.timer = MiniMapIcon.anim:CreateAnimation()
 MiniMapIcon.timer:SetDuration(2)
-MiniMapIcon.timer:SetScript("OnUpdate", function(self,elapsed) 
+MiniMapIcon.timer:SetScript("OnUpdate", function(self,elapsed)
 	MiniMapIcon.iconMini:SetAlpha(self:GetProgress())
 end)
 
@@ -330,7 +320,7 @@ local function IconMoveButton(self)
 		local px, py = GetCursorPosition()
 		local scale = Minimap:GetEffectiveScale()
 		px, py = px / scale, py / scale
-		
+
 		local angle = math.atan2(py - my, px - mx)
 		local x, y, q = math.cos(angle), math.sin(angle), 1
 		if x < 0 then q = q + 1 end
@@ -414,7 +404,7 @@ end
 
 function MRT.F.MinimapMenuRemove(uid)
 	for i=1,#MRT.F.menuTable do
-		if MRT.F.menuTable[i] == MinimapMenu_UIDs[uid] then 
+		if MRT.F.menuTable[i] == MinimapMenu_UIDs[uid] then
 			for j=i,#MRT.F.menuTable do
 				MRT.F.menuTable[j] = MRT.F.menuTable[j+1]
 			end
@@ -433,9 +423,9 @@ function MRT.Options:Open(PANEL)
 	CloseDropDownMenus()
 	ELib.ScrollDropDown.Close()
 	Options:Show()
-	
+
 	Options:SetPage(PANEL or Options.Frames[Options.modulesList.selected or 1])
-	
+
 	if PANEL then
 		for i=1,#Options.Frames do
 			if Options.Frames[i] == PANEL then
@@ -478,8 +468,8 @@ end
 local modulesActive = {}
 function MRT.Options:UpdateModulesList()
 	for i=1,#MRT.ModulesOptions do
-		MRT.F.MinimapMenuAdd(MRT.ModulesOptions[i].name, function() 
-			MRT.Options:Open(MRT.ModulesOptions[i]) 
+		MRT.F.MinimapMenuAdd(MRT.ModulesOptions[i].name, function()
+			MRT.Options:Open(MRT.ModulesOptions[i])
 		end, 2,MRT.ModulesOptions[i].name)
 	end
 end
@@ -498,21 +488,21 @@ function OptionsFrame:AddSnowStorm(maxSnowflake)
 			self.snow[i].g:Play()
 		end
 	end
-	
-	sf.C = sf.C or CreateFrame("Frame", nil, sf) 
+
+	sf.C = sf.C or CreateFrame("Frame", nil, sf)
 	sf:SetScrollChild(sf.C)
 	sf.C:SetSize(Options:GetWidth(),Options:GetHeight())
 
 	maxSnowflake = maxSnowflake or 200
 
 	if not OptionsFrame.hatBut then
-		local hat = CreateFrame("Button",nil,OptionsFrame)  
+		local hat = CreateFrame("Button",nil,OptionsFrame)
 		OptionsFrame.hatBut = hat
-		hat:SetSize(50,30) 
+		hat:SetSize(50,30)
 		hat:SetPoint("CENTER",OptionsFrame_image,-40,55)
 		hat.maxSnowflake = maxSnowflake
 		hat:RegisterForClicks("LeftButtonDown","RightButtonDown")
-		hat:SetScript("OnClick",function(self,button) 
+		hat:SetScript("OnClick",function(self,button)
 			if button == "RightButton" then
 				self.maxSnowflake = 0
 			else
@@ -528,7 +518,7 @@ function OptionsFrame:AddSnowStorm(maxSnowflake)
 		end)
 
 		hat.g = hat:CreateAnimationGroup()
-		hat.g:SetScript('OnFinished', function(self) 
+		hat.g:SetScript('OnFinished', function(self)
 			self.a:SetStartDelay(math.random(10,30))
 			self:Play()
 		end)
@@ -537,15 +527,15 @@ function OptionsFrame:AddSnowStorm(maxSnowflake)
 		hat.g.a:SetScript("OnUpdate",function(self)
 			local p = self:GetProgress()
 			p = p % 0.333
-			if p > 0.1665 then 
-				p = p 
-				if p > 0.24975 then 
+			if p > 0.1665 then
+				p = p
+				if p > 0.24975 then
 					p = (0.333 - p)
 				else
 					p = p - 0.1665
 				end
 			else
-				if p > 0.08325 then 
+				if p > 0.08325 then
 					p = -(0.1665 - p)
 				else
 					p = 0 - p
@@ -633,21 +623,21 @@ function OptionsFrame:AddSnowStorm(maxSnowflake)
 		if not sf.snow[i] then
 			local f = CreateFrame("Frame",nil,sf.C)
 			sf.snow[i] = f
-		
+
 			f.Update = Update
 
 			f.img = f:CreateTexture(nil,"BACKGROUND")
 			f.img:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\snowflake")
 			f.img:SetAlpha(.5)
 			f.img:Hide()
-			
+
 			f.g = f:CreateAnimationGroup()
 			f.g.p = f
 			f.g:SetScript('OnFinished', AnimOnFinished)
 			f.g.a = f.g:CreateAnimation()
 			f.g.a.p = f
 			f.g.a:SetScript("OnUpdate",AnimOnUpdate)
-		
+
 			f:Update(true)
 		end
 		sf.snow[i].g:Play()
@@ -662,7 +652,7 @@ function OptionsFrame:AddDeathStar(maxDeathStars,deathStarType)
 	sf:SetPoint("TOPLEFT")
 	sf:SetPoint("BOTTOMRIGHT")
 
-	sf.C = sf.C or CreateFrame("Frame", nil, sf) 
+	sf.C = sf.C or CreateFrame("Frame", nil, sf)
 	sf:SetScrollChild(sf.C)
 	sf.C:SetSize(Options:GetWidth(),Options:GetHeight())
 
@@ -676,17 +666,17 @@ function OptionsFrame:AddDeathStar(maxDeathStars,deathStarType)
 	maxDeathStars = maxDeathStars or 1
 
 	if not OptionsFrame.hatBut then
-		local hat = CreateFrame("Button",nil,OptionsFrame)  
+		local hat = CreateFrame("Button",nil,OptionsFrame)
 		OptionsFrame.hatBut = hat
-		hat:SetSize(76,20) 
+		hat:SetSize(76,20)
 		hat:SetPoint("TOP",OptionsFrame_image,22,-5)
 		if deathStarType == 2 then
 			hat:SetPoint("TOP",OptionsFrame_image,3,-35)
-			hat:SetSize(50,50) 
+			hat:SetSize(50,50)
 		end
 		hat.maxDeathStars = maxDeathStars
 		hat:RegisterForClicks("LeftButtonDown","RightButtonDown")
-		hat:SetScript("OnClick",function(self,button) 
+		hat:SetScript("OnClick",function(self,button)
 			if button == "RightButton" then
 				self.maxDeathStars = 0
 			else
@@ -736,7 +726,7 @@ function OptionsFrame:AddDeathStar(maxDeathStars,deathStarType)
 		if IsMouseButtonDown(1) and f.img2:IsMouseOver() and not f.pause then
 			f.pause = true
 			f.img:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\deathstard")
-			
+
 			local d = self:GetDuration()
 			local ds = math.min(p + 0.5 / d, 0.999)
 			local dp = math.min(p + 2 / d, 1)
@@ -798,7 +788,7 @@ function OptionsFrame:AddDeathStar(maxDeathStars,deathStarType)
 			self.yt = MAXY
 		elseif p2 == 4 then
 			self.xt = MIN
-		end		
+		end
 		self.g.a:SetStartDelay(1+math.random(0,1000)/100)
 		self.g.a:SetDuration(math.random(5,14))
 		if isFirstTime then
@@ -811,7 +801,7 @@ function OptionsFrame:AddDeathStar(maxDeathStars,deathStarType)
 		if not sf.snow[i] then
 			local f = CreateFrame("Frame",nil,sf.C)
 			sf.snow[i] = f
-		
+
 			f.Update = Update
 
 			f.img = f:CreateTexture(nil,"BACKGROUND")
@@ -822,14 +812,14 @@ function OptionsFrame:AddDeathStar(maxDeathStars,deathStarType)
 			f.img2 = f:CreateTexture(nil,"BACKGROUND")
 			f.img2:SetPoint("CENTER",f.img)
 			f.img2:Hide()
-			
+
 			f.g = f:CreateAnimationGroup()
 			f.g.p = f
 			f.g:SetScript('OnFinished', AnimOnFinished)
 			f.g.a = f.g:CreateAnimation()
 			f.g.a.p = f
 			f.g.a:SetScript("OnUpdate",AnimOnUpdate)
-		
+
 			f:Update(true)
 		end
 		sf.snow[i].g:Play()
@@ -844,7 +834,7 @@ function OptionsFrame:AddChest(chestType)
 	sf:SetPoint("TOPLEFT")
 	sf:SetPoint("BOTTOMRIGHT")
 
-	sf.C = sf.C or CreateFrame("Frame", nil, sf) 
+	sf.C = sf.C or CreateFrame("Frame", nil, sf)
 	sf:SetScrollChild(sf.C)
 	sf.C:SetSize(Options:GetWidth(),Options:GetHeight())
 
@@ -871,11 +861,11 @@ function OptionsFrame:AddChest(chestType)
 		animated.specialeffect = animated:CreateTexture(nil,"BACKGROUND")
 		animated.specialeffect:SetAllPoints(UIParent)
 		animated.specialeffect:SetColorTexture(.12,.52,1,0)
-		
+
 		animated:SetPoint("CENTER")
 		animated:SetSize(data.w,data.h)
 		animated.texture:SetTexCoord(0,0.25,0,0.25)
-		
+
 		animated.frame = 0
 		animated.frame_max = data.m or 15
 		animated.tmr = 1
@@ -888,14 +878,14 @@ function OptionsFrame:AddChest(chestType)
 				if not Options:IsShown() then
 					self:Hide()
 				end
-		
+
 				if self.frame > self.frame_max then
 					self.frame = 0
 				end
-		
+
 				local w = self.frame % (data.is or 4)
 				local h = floor(self.frame / (data.is or 4))
-				
+
 				local ww = 1 / (data.is or 4)
 				self.texture:SetTexCoord(w * ww,(w + 1) * ww,h * 0.25,(h + 1) * 0.25)
 
@@ -906,7 +896,7 @@ function OptionsFrame:AddChest(chestType)
 						animated.specialeffect:SetColorTexture(unpack(c))
 					else
 						animated.specialeffect:SetColorTexture(0,0,0,0)
-					end	
+					end
 				end
 			end
 		end)
@@ -915,13 +905,13 @@ function OptionsFrame:AddChest(chestType)
 		end)
 	end
 
-	local chest = CreateFrame("Button",nil,sf.C)  
+	local chest = CreateFrame("Button",nil,sf.C)
 	OptionsFrame.chestBut = chest
-	chest:SetSize(175*SCALE,130*SCALE) 
+	chest:SetSize(175*SCALE,130*SCALE)
 	local x,y = math.random(130,Options:GetWidth()-175*SCALE),math.random(0,Options:GetHeight()-130*SCALE)
 	chest:SetPoint("TOPLEFT",x,-y)
 	chest:RegisterForClicks("LeftButtonDown","RightButtonDown")
-	chest:SetScript("OnClick",function(self,button) 
+	chest:SetScript("OnClick",function(self,button)
 		AddCaptured()
 		captured:Show()
 		self:Hide()
@@ -933,19 +923,18 @@ function OptionsFrame:AddChest(chestType)
 	chest:RotateTextures(math.pi*2/360*(math.random(0,360)))
 end
 
-
 function OptionsFrame:AddWeb()
 	local sf = OptionsFrame.HWWebFrame or CreateFrame("ScrollFrame", nil, Options)
 	OptionsFrame.HWWebFrame = sf
 
 	if not sf.c then
-		sf.c = CreateFrame("Frame", nil, sf) 
+		sf.c = CreateFrame("Frame", nil, sf)
 		sf:SetScrollChild(sf.c)
-	
+
 		sf:SetSize(200,200)
 		sf:SetPoint("TOPRIGHT",0,-16)
 		sf.c:SetSize(200,200)
-	
+
 		local X,Y = -0,-0
 		local function l(x1,y1,x2,y2)
 			local line = sf.c:CreateLine(nil,"ARTWORK",nil,2)
@@ -964,7 +953,7 @@ function OptionsFrame:AddWeb()
 				l(0,0,x,y)
 			end
 		end
-		
+
 		for i=0+ANGLE,359,pie_angle do
 			if i >= 180-45 and i <= 270+45 then
 				for j=RADIUS-10,SPACE,-SPACE do
@@ -984,14 +973,14 @@ function OptionsFrame:AddWeb()
 	sf:SetPoint("BOTTOMRIGHT")
 
 	if not sf.C then
-		sf.C = sf.C or CreateFrame("Frame", nil, sf) 
+		sf.C = sf.C or CreateFrame("Frame", nil, sf)
 		sf:SetScrollChild(sf.C)
 		sf.C:SetSize(Options:GetWidth(),Options:GetHeight())
 
 		sf.g = {}
 		sf.c = 0
 		local function CreateGhost(i,parent,size)
-			if not i then 
+			if not i then
 				sf.c = sf.c + 1
 				i = sf.c
 			end
@@ -1001,11 +990,11 @@ function OptionsFrame:AddWeb()
 			end
 			local f = CreateFrame("Frame",nil,parent)
 			f:SetSize(1,1)
-		
+
 			f:SetAlpha(.3)
 
 			sf.g[i] = f
-		
+
 			local function ct(i,x)
 				local g1 = f:CreateTexture(nil, "BACKGROUND",nil,-6)
 				g1:SetTexture(i and "Interface\\AddOns\\MRT\\media\\circle256inv" or "Interface\\AddOns\\MRT\\media\\circle256")
@@ -1013,53 +1002,52 @@ function OptionsFrame:AddWeb()
 				g1:SetTexCoord(0,1,0,x and 1 or .5)
 				return g1
 			end
-		
+
 			local s = size / 100
-		
+
 			local g1 = ct()
 			g1:SetPoint("TOP",0,0)
 			g1:SetSize(130*s,70*s)
-			
+
 			local g2 = f:CreateTexture(nil, "BACKGROUND",nil,-6)
 			g2:SetColorTexture(1,1,1,1)
 			g2:SetPoint("TOP",g1,"BOTTOM",0,0)
 			g2:SetSize(130*s,200*s)
-			
+
 			local g3 = ct(true)
 			g3:SetPoint("TOPLEFT",g2,"BOTTOMLEFT",0,0)
 			g3:SetSize(40*s,20*s)
-			
+
 			local g4 = ct(true)
 			g4:SetPoint("LEFT",g3,"RIGHT",0,0)
 			g4:SetSize(50*s,20*s)
-			
+
 			local g5 = ct(true)
 			g5:SetPoint("LEFT",g4,"RIGHT",0,0)
 			g5:SetSize(40*s,20*s)
-			
+
 			local g6 = ct(nil,true)
 			g6:SetVertexColor(0,0,0,1)
 			g6:SetPoint("CENTER",g1,-25*s,-40*s)
 			g6:SetSize(20*s,30*s)
-			
+
 			local g7 = ct(nil,true)
 			g7:SetVertexColor(0,0,0,1)
 			g7:SetPoint("CENTER",g1,25*s,-40*s)
 			g7:SetSize(20*s,30*s)
-		
+
 			return f
 		end
 		sf.CreateGhost = CreateGhost
 	end
 
-
 	if not OptionsFrame.hatBut then
-		local hat = CreateFrame("Button",nil,OptionsFrame)  
+		local hat = CreateFrame("Button",nil,OptionsFrame)
 		OptionsFrame.hatBut = hat
-		hat:SetAllPoints(OptionsFrame_image) 
+		hat:SetAllPoints(OptionsFrame_image)
 
 		hat:RegisterForClicks("LeftButtonDown","RightButtonDown")
-		hat:SetScript("OnClick",function(self,button) 
+		hat:SetScript("OnClick",function(self,button)
 			if button == "RightButton" then
 				sf.c = 0
 				for i=1,#sf.g do sf.g[i]:Hide() end
@@ -1082,7 +1070,6 @@ OptionsFrame_image:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\
 OptionsFrame_image:SetPoint("TOPLEFT",15,5)
 OptionsFrame_image:SetSize(140,140)
 OptionsFrame_image.Point = OptionsFrame_image.SetPoint
-
 
 OptionsFrame_title = ELib:Texture(OptionsFrame,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\logoname2"):Point("LEFT",OptionsFrame_image,"RIGHT",15,-5):Size(512*0.7,128*0.7)
 
@@ -1118,7 +1105,7 @@ end)
 OptionsFrame.animLogo = CreateFrame("Frame",nil,OptionsFrame)
 OptionsFrame.animLogo.g = OptionsFrame.animLogo:CreateAnimationGroup()
 OptionsFrame.animLogo.g:SetLooping("BOUNCE")
-OptionsFrame.animLogo.g:SetScript('OnFinished', function(self) 
+OptionsFrame.animLogo.g:SetScript('OnFinished', function(self)
 	self.a:SetStartDelay(math.random(4,15))
 	self:Play()
 end)
@@ -1169,8 +1156,8 @@ OptionsFrame.dateChecks:SetScript("OnShow",function(self)
 	end
 	if (today.wday == 6 and today.day % 2 == 0 and today.day > 16 and today.month % 2 == 0) and not MRT.isClassic then
 		isFrierenFriday = true
-	end	
-	
+	end
+
 	if isFrierenFriday then
 		OptionsFrame:AddChest()
 	end
@@ -1190,8 +1177,8 @@ OptionsFrame.dateChecks:SetScript("OnShow",function(self)
 		OptionsFrame_image:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\OptionLogom4")
 		OptionsFrame_title:Color("FF9117")
 		if math.random(1,5) == 4 then
-			OptionsFrame_title:Color("ff0000")	
-		else	
+			OptionsFrame_title:Color("ff0000")
+		else
 			OptionsFrame_title:Color("00ff00")
 		end
 
@@ -1272,7 +1259,7 @@ do
 					if soundHandle then
 						StopSound(soundHandle)
 					end
-					soundWillPlay, soundHandle = PlaySoundFile("Interface/AddOns/MRT/media/askm.ogg","Master")	
+					soundWillPlay, soundHandle = PlaySoundFile("Interface/AddOns/MRT/media/askm.ogg","Master")
 				end)
 			end)
 			askFrame:SetScript("OnHide",function()
@@ -1283,10 +1270,10 @@ do
 					StopSound(soundHandle)
 				end
 			end)
-			
+
 			local MIN_X,MAX_X = 354, 672
 			local MIN_Y,MAX_Y = 379, 409
-			
+
 			local cars = {}
 			for i=1,30 do
 				local posX = MIN_X + (MAX_X - MIN_X) * math.random()
@@ -1306,8 +1293,8 @@ do
 			local sf = CreateFrame("ScrollFrame", nil, askFrame)
 			sf:SetPoint("TOPLEFT")
 			sf:SetPoint("BOTTOMRIGHT")
-		
-			sf.C = CreateFrame("Frame", nil, sf) 
+
+			sf.C = CreateFrame("Frame", nil, sf)
 			sf:SetScrollChild(sf.C)
 			sf.C:SetSize(M_WIDTH,M_HEIGHT)
 
@@ -1366,7 +1353,7 @@ do
 				f.Update = AnimUpdate
 				f:Update(true)
 			end
-			
+
 			local start = GetTime() + 5
 			local carAlphaStart
 			askFrame:SetScript("OnUpdate",function()
@@ -1379,7 +1366,7 @@ do
 					hiddenask.isshown = true
 					carAlphaStart = now + 5
 				end
-			
+
 				if carAlphaStart then
 					if now < carAlphaStart then
 						local a = 1-max(0,min((carAlphaStart - now) / 5,1))
@@ -1434,7 +1421,7 @@ do
 	end
 end
 
-OptionsFrame.chkIconMiniMap = ELib:Check(OptionsFrame,L.setminimap1):Point(25,-155):OnClick(function(self) 
+OptionsFrame.chkIconMiniMap = ELib:Check(OptionsFrame,L.setminimap1):Point(25,-155):OnClick(function(self)
 	if self:GetChecked() then
 		VMRT.Addon.IconMiniMapHide = true
 		MRT.MiniMapIcon:Hide()
@@ -1443,11 +1430,11 @@ OptionsFrame.chkIconMiniMap = ELib:Check(OptionsFrame,L.setminimap1):Point(25,-1
 		MRT.MiniMapIcon:Show()
 	end
 end)
-OptionsFrame.chkIconMiniMap:SetScript("OnShow", function(self,event) 
-	self:SetChecked(VMRT.Addon.IconMiniMapHide) 
+OptionsFrame.chkIconMiniMap:SetScript("OnShow", function(self,event)
+	self:SetChecked(VMRT.Addon.IconMiniMapHide)
 end)
 
-OptionsFrame.chkHideOnEsc = ELib:Check(OptionsFrame,L.SetHideOnESC):Point(350,-155):OnClick(function(self) 
+OptionsFrame.chkHideOnEsc = ELib:Check(OptionsFrame,L.SetHideOnESC):Point(350,-155):OnClick(function(self)
 	if self:GetChecked() then
 		VMRT.Addon.DisableHideESC = true
 		for i=1,#UISpecialFrames do
@@ -1461,8 +1448,8 @@ OptionsFrame.chkHideOnEsc = ELib:Check(OptionsFrame,L.SetHideOnESC):Point(350,-1
 		tinsert(UISpecialFrames, "MRTOptionsFrame")
 	end
 end)
-OptionsFrame.chkHideOnEsc:SetScript("OnShow", function(self,event) 
-	self:SetChecked(VMRT.Addon.DisableHideESC) 
+OptionsFrame.chkHideOnEsc:SetScript("OnShow", function(self,event)
+	self:SetChecked(VMRT.Addon.DisableHideESC)
 end)
 
 OptionsFrame.authorLeft = ELib:Text(OptionsFrame,L.setauthor,12):Size(150,25):Point(15,-195):Shadow():Top()
@@ -1542,7 +1529,7 @@ local function UpdateVersionCheck()
 	OptionsFrame.VersionUpdateButton:Enable()
 	local list = OptionsFrame.VersionCheck.L
 	wipe(list)
-	
+
 	for _, name, _, class in MRT.F.IterateRoster do
 		list[#list + 1] = {
 			"|c"..MRT.F.classColor(class or "?")..name,
@@ -1550,10 +1537,10 @@ local function UpdateVersionCheck()
 			name,
 		}
 	end
-	
+
 	for i=1,#list do
 		local name = list[i][3]
-		
+
 		local ver = MRT.RaidVersions[name]
 		if not ver and not name:find("%-") then
 			for long_name,v in pairs(MRT.RaidVersions) do
@@ -1574,16 +1561,16 @@ local function UpdateVersionCheck()
 				ver = "???"
 			end
 		elseif not tonumber(ver) then
-		
+
 		elseif tonumber(ver) >= MRT.V then
 			ver = "|cff88ff88"..ver
 		else
 			ver = "|cffffff88"..ver
 		end
-		
+
 		list[i][2] = ver
 	end
-	
+
 	sort(list,function(a,b) return a[3]<b[3] end)
 	OptionsFrame.VersionCheck:Update()
 end

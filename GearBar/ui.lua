@@ -184,7 +184,7 @@ function SELFAQ.createMenu()
 end
 
 function SELFAQ.lockItemBar()
-	
+
 	SELFAQ.menuList[2]["checked"] = AQSV.locked
 
 	SELFAQ.bar:SetMovable(not AQSV.locked)
@@ -219,7 +219,7 @@ function SELFAQ.createItemButton( slot_id, position )
 	button:SetAttribute("macrotext", "/use "..slot_id)
 
   	button:SetFrameLevel(2)
-  	
+
   	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
   	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
   	bg:SetPoint("TOPLEFT", -5, 5)
@@ -365,7 +365,7 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
 	local rid = SELFAQ.reverseId(item_id)
 
 	position = position - 1
-		
+
 	local newX = math.floor(position / 4)
 	local newY = position % 4 + 1
 
@@ -389,7 +389,6 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
 		return
    	end
 
-	
 	button:SetFrameStrata("HIGH")
 
 	button:SetSize(40, 40)
@@ -425,7 +424,6 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
     text:SetText("")
     button.text = text
 
-
    	button:SetScript("OnEnter", function(self)
 		SELFAQ.itemDropdownTimestamp = nil
 		if AQSV.enableTooltip then
@@ -457,11 +455,11 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
    		local slot = button.inSlot
 
         if not SELFAQ.playerCanEquip() then
-            return 
+            return
         else
         	SELFAQ.equipByID(item_id, slot)
         end
-       
+
 	end)
 
    	SELFAQ.itemButtons[item_id] = button
@@ -512,7 +510,7 @@ function SELFAQ.bindingSlot( )
 end
 
 function SELFAQ.cooldownUpdate( self, elapsed )
-	self.TimeSinceLastUpdate = self.TimeSinceLastUpdate + elapsed;  
+	self.TimeSinceLastUpdate = self.TimeSinceLastUpdate + elapsed;
 
     if (self.TimeSinceLastUpdate > self.Interval) then
         self.TimeSinceLastUpdate = 0
@@ -561,8 +559,6 @@ function SELFAQ.cooldownUpdate( self, elapsed )
 			else
 				button.cooldown:Hide()
     		end
-
-
 
     	end
 

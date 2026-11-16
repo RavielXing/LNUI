@@ -1,6 +1,5 @@
 local _, ADDON = ...
 
-
 local function FetchCurrentSelectedIndex()
     local target = MountJournal.selectedMountID
     if target then

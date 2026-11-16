@@ -219,7 +219,7 @@ function KeystoneLootSlotDropdownMixin:Init()
         local weaponTypes = self:GetWeaponTypes();
 
         for index, slotName in ipairs(SLOTS) do
-            local slotId = index - 1; 
+            local slotId = index - 1;
             local checkbox;
             if (DB:Get("settings.multiSlotFilter")) then
                 checkbox = rootDescription:CreateCheckbox(slotName, IsSlotSelected, ToggleSlot, { slotId = slotId });

@@ -15,7 +15,6 @@ function CanIMogIt:PlayerOwnsDecor(itemLink)
     return false
 end
 
-
 function CanIMogIt:CalculateDecorText(itemLink)
     if not CanIMogItOptions["showDecorItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
@@ -35,7 +34,6 @@ local function InitDecor()
     C_HousingCatalog.CreateCatalogSearcher()
 end
 CanIMogIt.eventFrame:AddSmartEvent(InitDecor, {"GARRISON_HIDE_LANDING_PAGE"})
-
 
 local function OnLearnedDecor()
     CanIMogIt:ResetCache()

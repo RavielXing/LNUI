@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 BaganatorItemViewCommonBackpackViewMixin = {}
@@ -21,18 +21,31 @@ function BaganatorItemViewCommonBackpackViewMixin:OnLoad()
   self:SetClampedToScreen(true)
   self:SetUserPlaced(false)
 
+  if addonTable.Constants.IsGamepadInUse then
+    self.layoutType = "ButtonFrameTemplateNoPortrait"
+    self.FrameGlow = CreateFrame("Frame", nil, self, "FrameGlowTemplate")
+    self.FrameGlow:Hide()
+  end
+  for _, b in ipairs(self.AllFixedButtons) do
+    addonTable.Gamepad.OneWayLink(b, "Down", self.SearchWidget)
+  end
+  for _, b in ipairs(self.TopButtons) do
+    addonTable.Gamepad.OneWayLink(b, "Down", self.SearchWidget.SearchBox)
+  end
+  addonTable.Gamepad.LinkButtons(self.ToggleBankButton, "Down", self.SearchWidget.SearchBox)
+  if addonTable.Constants.IsGamepadInUse then
+    self.CloseButton:Hide()
+    self.CustomiseButton:SetPoint("TOPRIGHT", -5, 0)
+  end
+
   self.liveItemButtonPool = addonTable.ItemViewCommon.GetLiveItemButtonPool(self)
 
   self.Anchor = addonTable.ItemViewCommon.GetAnchorSetter(self, addonTable.Config.Options.MAIN_VIEW_POSITION)
 
-  -- DO NOT REMOVE
-  -- Preallocating is necessary to avoid taint issues if a
-  -- player logs in or first opens their bags when in combat
-  -- 6 is bags + reagent bag (retail) or bags + keyring (wrath)
   PreallocateItemButtons(self.liveItemButtonPool, Syndicator.Constants.MaxBagSize * 6 + addonTable.Constants.ContainerTypes)
 
-  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
-  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
+  addonTable.Utilities.AddBagSortManager(self)
+  addonTable.Utilities.AddBagTransferManager(self)
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -130,13 +143,15 @@ function BaganatorItemViewCommonBackpackViewMixin:OnShow()
       self:CombineStacksAndSort()
     end)
   end
-  addonTable.ItemViewCommon.SetGamepadTrap(true, self)
   PlaySound(SOUNDKIT.IG_BACKPACK_OPEN);
+  addonTable.Gamepad.AnnounceShow(self, false, not addonTable.ItemViewCommon.WasAutoOpened())
+  self.showing = true
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:OnHide()
   PlaySound(SOUNDKIT.IG_BACKPACK_CLOSE);
-  addonTable.ItemViewCommon.SetGamepadTrap(false, self)
+  addonTable.Gamepad.AnnounceHide(self)
+  addonTable.CallbackRegistry:TriggerEvent("BagHidden")
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:SetLiveCharacter(character)
@@ -219,6 +234,7 @@ function BaganatorItemViewCommonBackpackViewMixin:UpdateForCharacter(character, 
 
   self.SortButton:SetShown(addonTable.Utilities.ShouldShowSortButton() and isLive)
   self:UpdateTransferButton()
+  addonTable.Gamepad.LinkButtons(self.CustomiseButton, "Left", self.SortButton:IsShown() and self.SortButton or self.ToggleBagSlotsButton)
 
   local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
 
@@ -285,11 +301,14 @@ function BaganatorItemViewCommonBackpackViewMixin:UpdateTransferButton()
   for _, info in ipairs(addonTable.BagTransfers) do
     if info.condition() then
       self.TransferButton:Show()
+      addonTable.Gamepad.LinkButtons(self.SortButton, "Left", self.TransferButton)
+      addonTable.Gamepad.LinkButtons(self.TransferButton, "Left", self.ToggleBagSlotsButton)
       self.TransferButton.tooltipText = info.tooltipText
       return
     end
   end
   self.TransferButton:Hide()
+  addonTable.Gamepad.LinkButtons(self.SortButton, "Left", self.ToggleBagSlotsButton)
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:IsTransferActive()
@@ -376,6 +395,14 @@ end
 
 function BaganatorItemViewCommonBackpackViewMixin:GetExternalSortMethodName()
   return addonTable.Utilities.GetExternalSortMethodName()
+end
+
+function BaganatorItemViewCommonBackpackViewMixin:StartFocus()
+  self.FrameGlow:Show()
+end
+
+function BaganatorItemViewCommonBackpackViewMixin:EndFocus()
+  self.FrameGlow:Hide()
 end
 
 if table.freeze then

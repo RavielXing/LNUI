@@ -1,7 +1,6 @@
 local env = select(2, ...)
 local Pool = env.modules:New("packages\\pool")
 
-
 local function Reserve(pool, capacity)
     pool.capacity = capacity or math.huge
 
@@ -16,7 +15,6 @@ end
 local function GetObjectIsInvalidMsg(object, poolCollection)
     return string.format("Attempted to release inactive object '%s'", tostring(object))
 end
-
 
 local PoolBaseMixin = {}
 
@@ -60,7 +58,6 @@ function PoolBaseMixin:Dump()
         print(tostring(object))
     end
 end
-
 
 local PoolMixin = CreateFromMixins(PoolBaseMixin)
 
@@ -120,7 +117,6 @@ end
 function PoolMixin:GetNumActive()
     return self.activeObjectCount
 end
-
 
 function Pool.New(createFunc, resetFunc, capacity)
     local pool = CreateFromMixins(PoolMixin)

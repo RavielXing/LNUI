@@ -5,11 +5,8 @@ local type = type
 local find = string.find
 local match = string.match
 
-
 UIKit_TagManager.Id = { Registry = {} }
 UIKit_TagManager.Tag = { Registry = {} }
-
-
 
 local function WithGroup(value, groupID)
     return (value and groupID) and (value .. "_" .. groupID) or value
@@ -31,8 +28,6 @@ function UIKit_TagManager.IsGroupCaptureString(groupCaptureString)
 
     return isString and hasGroupIDString
 end
-
-
 
 function UIKit_TagManager.Id.Add(frame, id, groupID)
     local registry = UIKit_TagManager.Id.Registry

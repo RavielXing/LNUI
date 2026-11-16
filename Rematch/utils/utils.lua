@@ -4,7 +4,6 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.utils = {}
 
-
 function rematch.utils:Write(...)
     print(format("%sRematch:\124r",C.HEX_GOLD),...)
 end
@@ -18,7 +17,6 @@ function rematch.utils:WriteSystem(text)
         end
     end
 end
-
 
 local locale = GetLocale()
 local useAltSensitivity = locale=="ruRU" or locale=="deDE"
@@ -45,7 +43,7 @@ function rematch.utils:DesensitizeText(text)
         if useUnaccent and text:match("[\128-\244]") then
             text = text:gsub("[%z\1-\127\194-\244][\128-\191]*",unaccent)
         end
-		if useAltSensitivity then 
+		if useAltSensitivity then
 			return text:gsub("[%(%)%.%%%+%-%*%?%[%]%^%$]",literal):lower()
 		else
 			return text:gsub("[%(%)%.%%%+%-%*%?%[%]%^%$]",literal):gsub("%a",caseinsensitive)
@@ -75,7 +73,7 @@ function rematch.utils:match(pattern,...)
 end
 
 function rematch.utils:GetBadgeAsText(index,size,borderless)
-    size = size or 0 
+    size = size or 0
     local left = index%8*32
     local top = floor(index/8)*32
     local file = format("Interface\\AddOns\\Rematch\\textures\\badges-%s",borderless and "borderless" or "borders")
@@ -101,7 +99,7 @@ function rematch.utils:IconAsText(icon,size)
     return format("\124T%s:%d:%d:0:0:64:64:5:59:5:59\124t",icon,size,size)
 end
 
-local digitsOut = {} 
+local digitsOut = {}
 local digitsIn = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
 function rematch.utils:ToBase32(number)
 	number = tonumber(number)
@@ -159,7 +157,7 @@ end
 
 function rematch.utils:GetFormattedTargetName(targetID)
     local name = rematch.targetInfo:GetNpcName(targetID)
-    if name==C.CACHE_RETRIEVING then 
+    if name==C.CACHE_RETRIEVING then
         return name
     else
         local expansionID = rematch.targetInfo:GetExpansionID(targetID)
@@ -177,14 +175,14 @@ end
 
 function rematch.utils:GetFormattedPlaceholderName(placeholderID)
     local color = "808080"
-    local name = placeholderID 
+    local name = placeholderID
     local groupID = tonumber(placeholderID)
-    if groupID then 
+    if groupID then
         if groupID==C.FAVORITE_TEAMS_GROUPID then
             name = L["No favorite teams"]
         elseif groupID==C.UNGROUPED_TEAMS_GROUPID then
             name = L["No ungrouped teams"]
-        else 
+        else
             name = L["No teams in this group"]
         end
     end
@@ -225,14 +223,13 @@ function rematch.utils:SetDimText(fontstring,dim,r,g,b)
     end
 end
 
-
 function rematch.utils:TableInsertDistinct(otable,value,noNils)
     if value==nil and noNils then
         return
     end
     for _,candidate in ipairs(otable) do
         if candidate==value then
-            return 
+            return
         end
     end
     tinsert(otable,value)
@@ -247,16 +244,16 @@ function rematch.utils:TableRemoveByValue(otable,value)
 end
 
 function rematch.utils:TableMoveValueAfter(otable,value,after)
-    if value==after then 
-        return 
+    if value==after then
+        return
     end
-    rematch.utils:TableRemoveByValue(otable,value) 
+    rematch.utils:TableRemoveByValue(otable,value)
     if after==C.TOP_OF_LIST then
-        table.insert(otable,1,value) 
-        return 
+        table.insert(otable,1,value)
+        return
     end
     for index,candidate in ipairs(otable) do
-        if candidate==after then 
+        if candidate==after then
             table.insert(otable,index+1,value)
             return
         end
@@ -289,15 +286,15 @@ function rematch.utils:AreSame(utable1,utable2,forTeams)
     local utype1 = type(utable1)
     local utype2 = type(utable2)
     if utype1~=utype2 then
-        return false 
+        return false
     elseif utype1~="table" then
-        return utable1==utable2 
+        return utable1==utable2
     end
     for k,v in pairs(utable1) do
         if forTeams and k=="teamID" then
         elseif forTeams and k=="name" then
             if not self:AreSame((v or ""):lower(),(utable2[k] or ""):lower()) then
-                return false 
+                return false
             end
         elseif not self:AreSame(v,utable2[k]) then
             return false
@@ -307,7 +304,7 @@ function rematch.utils:AreSame(utable1,utable2,forTeams)
         if forTeams and k=="teamID" then
         elseif forTeams and k=="name" then
             if not self:AreSame((v or ""):lower(),(utable1[k] or ""):lower()) then
-                return false 
+                return false
             end
         elseif not self:AreSame(v,utable1[k]) then
             return false
@@ -325,7 +322,6 @@ function rematch.utils:AnyEquals(value,...)
     return false
 end
 
-
 local uiJustChanged = false
 function rematch.utils:SetUIJustChanged()
     uiJustChanged = true
@@ -340,24 +336,23 @@ function rematch.utils:GetUIJustChanged()
     return uiJustChanged
 end
 
-
 function rematch.utils:GetCorner(frame,reference)
     local fx,fy = frame:GetCenter()
     local fScale = frame:GetEffectiveScale()
     local rx,ry = reference:GetCenter()
     local rScale = reference:GetEffectiveScale()
-    fx = fx*fScale 
+    fx = fx*fScale
     fy = fy*fScale
     rx = rx*rScale
     ry = ry*rScale
-	ry=ry*1.2 
-	if fx<rx and fy<ry then 
+	ry=ry*1.2
+	if fx<rx and fy<ry then
 		return "BOTTOMLEFT","TOPRIGHT"
-	elseif fx<rx and fy>ry then 
+	elseif fx<rx and fy>ry then
 		return "TOPLEFT","BOTTOMRIGHT"
-	elseif fx>rx and fy>ry then 
+	elseif fx>rx and fy>ry then
 		return "TOPRIGHT","BOTTOMLEFT"
-	else 
+	else
 		return "BOTTOMRIGHT","TOPLEFT"
 	end
 end
@@ -379,8 +374,6 @@ function rematch.utils:GetNewMenuID()
     return currentMenuID
 end
 
-
-
 function rematch.utils:GetBuffIndex(spellID)
     local index = 0
     local buff
@@ -400,11 +393,10 @@ function rematch.utils:GetItemBuff(itemID)
     end
 end
 
-
 local rarityColors = CopyTable(ITEM_QUALITY_COLORS)
-rarityColors[Enum.ItemQuality.Rare].r = 0.125 
-rarityColors[Enum.ItemQuality.Rare].g = 0.56422 
-rarityColors[Enum.ItemQuality.Rare].b = 0.99166 
+rarityColors[Enum.ItemQuality.Rare].r = 0.125
+rarityColors[Enum.ItemQuality.Rare].g = 0.56422
+rarityColors[Enum.ItemQuality.Rare].b = 0.99166
 rarityColors[Enum.ItemQuality.Rare].hex = "\124cff2090fd"
 function rematch.utils:GetRarityColor(rarity)
     return rarity and rarityColors[rarity] or rarityColors[Enum.ItemQuality.Common]
@@ -421,33 +413,33 @@ function rematch.utils:UpdateStatusBar(statusbar,value,maxValue,width,r,g,b)
     end
 end
 
-local spoolFunc 
+local spoolFunc
 function rematch.utils:SpoolText(editbox,text,highlight)
-    if spoolFunc then 
+    if spoolFunc then
         rematch.timer:Stop(spoolFunc)
     end
-    editbox:SetText("") 
-    editbox:ClearFocus() 
-    local maxLines = #text 
+    editbox:SetText("")
+    editbox:ClearFocus()
+    local maxLines = #text
     if maxLines==0 then
-        return 
+        return
     end
     local pleaseWait = editbox:GetParent().PleaseWait
     if pleaseWait then
         pleaseWait.Text:SetText(L["Please Wait..."])
     end
-    if maxLines>10 and pleaseWait then 
+    if maxLines>10 and pleaseWait then
         pleaseWait:Show()
     end
-    local chunkSize = C.EXPORT_CHUNK_FAST 
+    local chunkSize = C.EXPORT_CHUNK_FAST
     local totalWidth = 0
     for _,line in ipairs(text) do
         totalWidth = totalWidth + line:len()
     end
     local averageWidth = totalWidth/maxLines
-    if averageWidth > 200 then 
+    if averageWidth > 200 then
         chunkSize = C.EXPORT_CHUNK_SLOW
-    elseif totalWidth/maxLines > 50 then 
+    elseif totalWidth/maxLines > 50 then
         chunkSize = C.EXPORT_CHUNK_MEDIUM
     end
     spoolFunc = function(firstRun)
@@ -458,28 +450,28 @@ function rematch.utils:SpoolText(editbox,text,highlight)
             rematch.utils:UpdateStatusBar(pleaseWait.Bar,maxLines-#text,maxLines,196,1,0.82,0)
         end
         local lines = ""
-        for i=1,chunkSize do 
+        for i=1,chunkSize do
             local line = text[1]
             if line then
-                lines = lines..line.."\n" 
+                lines = lines..line.."\n"
                 tremove(text,1)
             end
         end
-        editbox:Insert(lines) 
-        if #text>0 then 
+        editbox:Insert(lines)
+        if #text>0 then
             rematch.timer:Start(0,spoolFunc)
             return
         end
-        if pleaseWait then 
+        if pleaseWait then
             pleaseWait:Hide()
         end
-        editbox:SetCursorPosition(0) 
-        if highlight then 
+        editbox:SetCursorPosition(0)
+        if highlight then
             editbox:HighlightText()
         end
         editbox:SetFocus(true)
     end
-    spoolFunc(true) 
+    spoolFunc(true)
 end
 
 function rematch.utils:UpdateStatusBar(statusbar,value,maxValue,width,r,g,b)
@@ -502,7 +494,6 @@ function rematch.utils:HideWidgets()
     rematch.dragFrame:Hide()
 end
 
-
 function rematch.utils:TintTexture(texture,tint)
     if not tint then
         texture:SetDesaturated(false)
@@ -517,15 +508,14 @@ function rematch.utils:TintTexture(texture,tint)
 end
 
 function rematch.utils:GetBadgeCoordsByPetType(petType)
-    if petType and petType>=1 and petType<=10 then 
+    if petType and petType>=1 and petType<=10 then
         local x = (petType-1)%8
         local y = floor((petType-1)/8)
         return x/8,(x+1)/8,y/8,(y+1)/8
-    else 
+    else
         return 0.25,.375,0.125,0.25
     end
 end
-
 
 function rematch.utils:IsPetOnCursor()
     local cursorType,petID = GetCursorInfo()
@@ -537,9 +527,9 @@ function rematch.utils:GetPetCursorInfo(includeLevelingInfo)
     local canLevel,alreadyQueued,queueIndex
     if cursorType=="battlepet" and petID then
         if includeLevelingInfo then
-            canLevel = rematch.queue:PetIDCanLevel(petID) 
-            alreadyQueued = rematch.queue:IsPetLeveling(petID) 
-            queueIndex = rematch.queue:GetPetIndex(petID) 
+            canLevel = rematch.queue:PetIDCanLevel(petID)
+            alreadyQueued = rematch.queue:IsPetLeveling(petID)
+            queueIndex = rematch.queue:GetPetIndex(petID)
             return petID,canLevel,alreadyQueued,queueIndex
         else
             return petID
@@ -579,9 +569,9 @@ function rematch.utils:HandleSpecialPetClicks(petID)
     if IsModifiedClick("CHATLINK") then
         local petInfo = rematch.petInfo:Fetch(petID)
         if AuctionHouseFrame and AuctionHouseFrame.SearchBar.SearchBox:IsVisible() and petInfo.speciesName then
-            AuctionHouseFrame.SearchBar.SearchBox:SetText(petInfo.speciesName) 
+            AuctionHouseFrame.SearchBar.SearchBox:SetText(petInfo.speciesName)
         elseif petInfo.isOwned and petInfo.idType=="pet" then
-            ChatEdit_InsertLink(C_PetJournal.GetBattlePetLink(petID)) 
+            ChatEdit_InsertLink(C_PetJournal.GetBattlePetLink(petID))
         end
         return true
     end
@@ -597,7 +587,6 @@ function rematch.utils:HandleSpecialAbilityClicks(abilityID,petID)
         return true
     end
 end
-
 
 function rematch.utils:Evaluate(expression,info,subject)
     if type(expression)=="function" then

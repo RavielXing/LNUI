@@ -451,7 +451,7 @@ function AF.SetDraggable(frame, target, notUserPlaced, onDragStart, onDragStop)
     frame:SetMouseClickEnabled(true)
     frame:SetScript("OnDragStart", function()
         if onDragStart then onDragStart(target) end
-        target:StartMoving(true) 
+        target:StartMoving(true)
         if notUserPlaced then target:SetUserPlaced(false) end
     end)
     frame:SetScript("OnDragStop", function()

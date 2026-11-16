@@ -1,7 +1,7 @@
 local ACEDB_MAJOR, ACEDB_MINOR = "AceDB-3.0", 40
 local AceDB = LibStub:NewLibrary(ACEDB_MAJOR, ACEDB_MINOR)
 
-if not AceDB then return end 
+if not AceDB then return end
 
 local type, pairs, next, error = type, pairs, next, error
 local setmetatable, rawset, rawget = setmetatable, rawset, rawget
@@ -16,7 +16,6 @@ local CallbackHandler
 local CallbackDummy = { Fire = function() end }
 
 local DBObjectLib = {}
-
 
 local function copyTable(src, dest)
 	if type(dest) ~= "table" then dest = {} end
@@ -209,7 +208,7 @@ do
 
 	local regionTable = { "US", "KR", "EU", "TW", "CN" }
 	local regionName = GetCurrentRegionName()
-	if regionName and regionName == "" then regionName = nil end 
+	if regionName and regionName == "" then regionName = nil end
 	local regionKey = regionTable[GetCurrentRegion()] or regionName or "TR"
 
 	factionrealmKey = factionKey .. " - " .. realmKey
@@ -270,7 +269,6 @@ local function initdb(sv, defaults, defaultProfile, olddb, parent)
 		if not CallbackHandler then CallbackHandler = LibStub:GetLibrary("CallbackHandler-1.0", true) end
 		db.callbacks = CallbackHandler and CallbackHandler:New(db) or CallbackDummy
 	end
-
 
 	if not parent then
 		for name, func in pairs(DBObjectLib) do
@@ -335,8 +333,6 @@ end
 
 AceDB.frame:RegisterEvent("PLAYER_LOGOUT")
 AceDB.frame:SetScript("OnEvent", logoutHandler)
-
-
 
 function DBObjectLib:RegisterDefaults(defaults)
 	if defaults and type(defaults) ~= "table" then
@@ -605,7 +601,6 @@ function DBObjectLib:GetNamespace(name, silent)
 	if not self.children then self.children = {} end
 	return self.children[name]
 end
-
 
 function AceDB:New(tbl, defaults, defaultProfile)
 	if type(tbl) == "string" then

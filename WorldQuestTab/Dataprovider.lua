@@ -1,6 +1,5 @@
 ﻿local _, addon = ...
 
-
 local WQT = addon.WQT;
 local _V = addon.variables;
 
@@ -28,7 +27,6 @@ local function RewardSortFunc(a, b)
 		end
 		return a.searchMatch < b.searchMatch;
 	end
-
 
 	local aPassed = WQT:RewardTypePassesFilter(a.type);
 	local bPassed = WQT:RewardTypePassesFilter(b.type);
@@ -99,7 +97,6 @@ local function SortQuestList(a, b, sortID)
 
 	return a.questID < b.questID;
 end
-
 
 local QuestInfoMixin = {};
 
@@ -264,7 +261,6 @@ do
 								rewardType = WQT_REWARDTYPE.item;
 							end
 						end
-
 
 						if (rewardType ~= WQT_REWARDTYPE.none) then
 							local rewardInfo = self:AddReward(rewardType, itemName, numItems, texture, quality, rewardId, subType);
@@ -554,7 +550,6 @@ function QuestInfoMixin:PassesSearchFilter()
 		or self:GetSearchFactionMatch() ~= nil
 		or self:GetSearchBestRewardMatch() ~= nil;
 end
-
 
 local UpdateFlags = {
 	none	= 0;

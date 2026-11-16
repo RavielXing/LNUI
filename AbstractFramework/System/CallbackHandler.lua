@@ -2,7 +2,6 @@ local AF = select(2, ...)
 
 local pcall, tinsert, next, unpack, type = pcall, tinsert, next, unpack, type
 
-
 local callbacks = {
     high = {},
     medium = {},
@@ -64,7 +63,6 @@ function AF.RegisterCallbackOnce(event, callback, priority)
     end
     AF.RegisterCallback(event, wrapper, priority)
 end
-
 
 AF.DEBUG_EVENTS = {
     AF_FIRST_FRAME_RENDERED = false,

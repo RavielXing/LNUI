@@ -12,13 +12,13 @@ local talentList = {}
 local initialized = false
 
 local function InitSpecializationList()
-    if initialized then return end  
+    if initialized then return end
 
     local talentNum = GetNumSpecializations()
     for i = 1, talentNum do
         local specID, specName, specDescription, specIcon, specRole, specClass = GetSpecializationInfo(i)
-        if specIcon == 132115 then specIcon = 132122	
-        elseif specIcon == 132276 then specIcon = 1378702 end	
+        if specIcon == 132115 then specIcon = 132122
+        elseif specIcon == 132276 then specIcon = 1378702 end
         talentList[i] = { icon = specIcon, name = specName, desc = specDescription }
     end
     initialized = true

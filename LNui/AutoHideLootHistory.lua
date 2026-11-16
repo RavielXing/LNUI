@@ -8,7 +8,6 @@ local timer = 0
 local running = false
 local paused = false
 
-
 local function OnEnter()
     paused = true
 end

@@ -79,27 +79,7 @@ local function CreateInputBorder(parent)
 end
 
 -- 建面板
-function CreatePanel:OnInitialize()
-    UI:Embed(self, 'Owner', 'Tab', 'Refresh')
-
-    self:SetPoint('TOPLEFT')
-    self:SetPoint('BOTTOMLEFT')
-    -- 左栏193：多出的24从右边申请人列表借（描述−16，@、角色名、职责、职业各−2），列表跟着右移，主面板总宽不变。
-    local panelWidth = 193
-    self:SetWidth(panelWidth)
-
-	local gameLocale = GetLocale()
-	local shortlang
-	if gameLocale == "zhTW" then
-		shortlang = 'TW'
-	else
-		shortlang = 'CN'
-	end
-	
-    local line = UI:GetClass('VerticalLine'):New(self) do
-        line:SetPoint('TOPLEFT', self, 'TOPRIGHT', -3, 5)
-        line:SetPoint('BOTTOMLEFT', self, 'BOTTOMRIGHT', -3, -5)
-    end
+local function CreateViewBoard(self, panelWidth)
     -- 查看板：左边那块只读信息（队伍概况、成员、杂项）。
     local ViewBoardWidget = CreateFrame('Frame', nil, self) do
         ViewBoardWidget:SetAllPoints(true)
@@ -162,7 +142,11 @@ function CreatePanel:OnInitialize()
         InfoWidget.Summary = summaryLabel
         InfoWidget.PrivateGroup = privateGroupLabel
     end
+    return ViewBoardWidget, InfoWidget
+end
 
+-- 查看板下半：成员和杂项两块。
+local function CreateMemberAndMiscWidgets(self, ViewBoardWidget, InfoWidget)
     local MemberWidget = UI:GetClass('TitleWidget'):New(ViewBoardWidget) do
         MemberWidget:SetPoint('TOPLEFT', InfoWidget, 'BOTTOMLEFT', 2, -3)
         MemberWidget:SetPoint('TOPRIGHT', InfoWidget, 'BOTTOMRIGHT', -2, -3)
@@ -256,7 +240,10 @@ function CreatePanel:OnInitialize()
         MiscWidget.ItemLevel = itemLevelText
         MiscWidget.Level = lvlText
     end
+    return MemberWidget, MiscWidget
+end
 
+local function CreateActivityOptions(self, panelWidth)
     -- 创建表单：活动属性、标题、简介、语音和装等分数。
     local CreateWidget = CreateFrame('Frame', nil, self) do
         CreateWidget:SetAllPoints(true)
@@ -329,8 +316,10 @@ function CreatePanel:OnInitialize()
             self:UpdateControlState()
         end)
     end
+    return CreateWidget, ActivityOptions, ActivityType, KeystoneButton, GeneralPlaystyle
+end
 
-
+local function CreateTitleArea(self, CreateWidget, ActivityOptions)
     -- 标题区三行高（标题最多31个字，一行放十来个），框的边距跟说明区一样。只是显示上折行：
     -- 借来时改成多行框（SetTitleMultiLine），回车照旧只收起焦点，不插换行（暴雪给它挂了OnEnterPressed，多行框挂了它就不自己插换行）。
     local TitleBox = LFGListFrame.EntryCreation.Name
@@ -380,7 +369,10 @@ function CreatePanel:OnInitialize()
         QuestBanner.Text = text
         QuestBanner.Cancel = cancel
     end
+    return TitleBox, TitleWidget, QuestBanner
+end
 
+local function CreateVoiceItemLevel(self, CreateWidget, panelWidth)
     --- voice and item level
     local VoiceItemLevelWidget = UI:GetClass('TitleWidget'):New(CreateWidget) do
         VoiceItemLevelWidget:SetPoint('BOTTOMLEFT')
@@ -482,7 +474,11 @@ function CreatePanel:OnInitialize()
 		UI:Embed(CrossFactionGroup, 'Tooltip')
         CrossFactionGroup:SetTooltip(LFG_LIST_CROSS_FACTION_TOOLTIP:format(localizedFaction))
     end
-	
+    return VoiceItemLevelWidget, ItemLevel, Score, VoiceBox, PrivateGroup, CrossFactionGroup
+end
+
+-- 顶栏“自动邀请”和“□[N]人停止”那一组。
+local function CreateAutoInviteRow(self)
 	local AutoInvite = UI:GetClass('CheckBox'):New(self)
     do
         -- 往下让开左上角头像圈一点点，底边留4px，再往下就贴到“请选择活动属性”那行上了。
@@ -499,6 +495,9 @@ function CreatePanel:OnInitialize()
                 Profile:SetActivityAutoInvite(activityItem.text, AutoInvite:GetChecked())
             end
             self:UpdateAutoInviteState()
+            if AutoInvite:GetChecked() then
+                self:TakeOverNativeAutoAccept()
+            end
             ApplicantAuto:UpdateAutoInvite()
         end)
         -- 不是队长时变灰（见UpdateAutoInviteState），灰着也要能悬停看说明：按钮禁用后默认不发OnEnter/OnLeave。
@@ -509,7 +508,7 @@ function CreatePanel:OnInitialize()
     -- “□[N]人停止”：复选框只管开/关、不写字；数字框；“人停止”。
     -- 复选框本身只有20宽，字挂在框外右边，所以整组接在AutoInvite.Text后面，接框的话会压住“自动邀请”四个字。
     -- 整个选项不进存档：状态只在self.stopAtEnabled/stopAtValue（OnInitialize末尾给默认），ApplicantAuto经GetAutoInviteStopAt读。
-    local stopAtTooltip = L['团队人数（含已邀请未进的）到设定人数时暂停自动邀请，少于设定人数后自动继续。']
+    local stopAtTooltip = L['团队人数（含已邀请未进的）到设定人数时暂停自动邀请，少于设定人数后自动继续。设成5或更少时不自动转团。']
     local StopAt = UI:GetClass('CheckBox'):New(self)
     do
         StopAt:SetPoint('LEFT', AutoInvite.Text, 'RIGHT', 2, 0)
@@ -561,7 +560,11 @@ function CreatePanel:OnInitialize()
         StopAtLabel:SetTooltip(stopAtTooltip)
         StopAtLabel:SetMotionScriptsWhileDisabled(true)
     end
-	
+    return AutoInvite, StopAt, StopAtBox, StopAtLabel
+end
+
+-- 说明区，以及底栏的解散、创建两个按钮。
+local function CreateSummaryAndButtons(self, CreateWidget, TitleWidget, VoiceItemLevelWidget)
     local SummaryWidget = UI:GetClass('TitleWidget'):New(CreateWidget) do
         SummaryWidget:SetPoint('TOPLEFT', TitleWidget, 'BOTTOMLEFT', 0, -3)
         SummaryWidget:SetPoint('BOTTOMRIGHT', VoiceItemLevelWidget, 'TOPRIGHT', 0, 3)
@@ -593,6 +596,87 @@ function CreatePanel:OnInitialize()
         end)
         MagicButton_OnLoad(CreateButton)
     end
+    return DisbandButton, CreateButton
+end
+
+local function RegisterTabOrder(self, TitleBox, ItemLevel, Score, VoiceBox)
+    -- RegisterInputBox会把借来的三个框的Tab行为和ID换成我们的，交还给暴雪时要还原，
+    -- 所以注册前先存暴雪那套，注册后再存我们这套，取回时重挂。
+    local function RememberTabHandlers(box)
+        local saved = {
+            box = box,
+            blizzardScript = box:GetScript('OnTabPressed'),
+            blizzardID = box:GetID(),
+        }
+        self:RegisterInputBox(box)
+        saved.ourScript = box:GetScript('OnTabPressed')
+        saved.ourID = box:GetID()
+        return saved
+    end
+
+    -- 注册顺序就是Tab顺序，按屏幕从上到下：标题、说明、装等、分数、语音。
+    local titleTab = RememberTabHandlers(TitleBox)
+    local summaryTab = RememberTabHandlers(self.SummaryBox)
+    self:RegisterInputBox(ItemLevel)
+    self:RegisterInputBox(Score)
+    self.tabHandlers = { titleTab, summaryTab, RememberTabHandlers(VoiceBox) }
+end
+
+-- 面板收的事件和消息，以及暴雪编辑模式的后置钩子。
+local function RegisterCreateEvents(self)
+    self:RegisterEvent('LFG_LIST_ACTIVE_ENTRY_UPDATE')
+    self:RegisterEvent('LFG_LIST_AVAILABILITY_UPDATE')
+    self:RegisterEvent('LFG_LIST_ENTRY_CREATION_FAILED')
+    self:RegisterMessage('MEETINGSTONE_PERMISSION_UPDATE', 'ChooseWidget')
+    self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED')
+    self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED')
+
+    self:RegisterMessage('MEETINGSTONE_SETTING_CHANGED_packedPvp', 'LFG_LIST_AVAILABILITY_UPDATE')
+    -- 队长换人、进出队伍、上下线时，自动邀请勾选框跟着灰/亮。
+    self:RegisterEvent('GROUP_ROSTER_UPDATE', 'UpdateAutoInviteState')
+    self:RegisterEvent('PLAYER_ENTERING_WORLD', 'UpdateAutoInviteState')
+    self:UpdateAutoInviteState()
+
+    self:SetScript('OnShow', self.ChooseWidget)
+
+    -- 自己挂的队标题被屏蔽时，在提示框或暴雪招募页点“编辑”会进暴雪创建页的编辑模式。屏蔽没处理完就把这一趟让给暴雪（其他集合石插件也让路）。
+    -- 用后置钩子，不替换暴雪函数；判据就是暴雪创建页自己用的接口。打开窗口那一步的让路在Main.lua的OpenBestWindow钩子里。
+    hooksecurefunc('LFGListApplicationViewer_OpenEditMode', function()
+        if C_LFGList.IsCensoredActiveEntryUnresolved() then
+            self:YieldEditToBlizzard()
+        end
+    end)
+end
+
+function CreatePanel:OnInitialize()
+    UI:Embed(self, 'Owner', 'Tab', 'Refresh')
+
+    self:SetPoint('TOPLEFT')
+    self:SetPoint('BOTTOMLEFT')
+    -- 左栏193：多出的24从右边申请人列表借（描述−16，@、角色名、职责、职业各−2），列表跟着右移，主面板总宽不变。
+    local panelWidth = 193
+    self:SetWidth(panelWidth)
+
+	local gameLocale = GetLocale()
+	local shortlang
+	if gameLocale == "zhTW" then
+		shortlang = 'TW'
+	else
+		shortlang = 'CN'
+	end
+	
+    local line = UI:GetClass('VerticalLine'):New(self) do
+        line:SetPoint('TOPLEFT', self, 'TOPRIGHT', -3, 5)
+        line:SetPoint('BOTTOMLEFT', self, 'BOTTOMRIGHT', -3, -5)
+    end
+    local ViewBoardWidget, InfoWidget = CreateViewBoard(self, panelWidth)
+    local MemberWidget, MiscWidget = CreateMemberAndMiscWidgets(self, ViewBoardWidget, InfoWidget)
+
+    local CreateWidget, ActivityOptions, ActivityType, KeystoneButton, GeneralPlaystyle = CreateActivityOptions(self, panelWidth)
+    local TitleBox, TitleWidget, QuestBanner = CreateTitleArea(self, CreateWidget, ActivityOptions)
+    local VoiceItemLevelWidget, ItemLevel, Score, VoiceBox, PrivateGroup, CrossFactionGroup = CreateVoiceItemLevel(self, CreateWidget, panelWidth)
+    local AutoInvite, StopAt, StopAtBox, StopAtLabel = CreateAutoInviteRow(self)
+    local DisbandButton, CreateButton = CreateSummaryAndButtons(self, CreateWidget, TitleWidget, VoiceItemLevelWidget)
 
 
     
@@ -638,49 +722,9 @@ function CreatePanel:OnInitialize()
     self.MiscWidget = MiscWidget
     self.CreateWidget = CreateWidget
 
-    -- RegisterInputBox会把借来的三个框的Tab行为和ID换成我们的，交还给暴雪时要还原，
-    -- 所以注册前先存暴雪那套，注册后再存我们这套，取回时重挂。
-    local function RememberTabHandlers(box)
-        local saved = {
-            box = box,
-            blizzardScript = box:GetScript('OnTabPressed'),
-            blizzardID = box:GetID(),
-        }
-        self:RegisterInputBox(box)
-        saved.ourScript = box:GetScript('OnTabPressed')
-        saved.ourID = box:GetID()
-        return saved
-    end
+    RegisterTabOrder(self, TitleBox, ItemLevel, Score, VoiceBox)
 
-    -- 注册顺序就是Tab顺序，按屏幕从上到下：标题、说明、装等、分数、语音。
-    local titleTab = RememberTabHandlers(TitleBox)
-    local summaryTab = RememberTabHandlers(self.SummaryBox)
-    self:RegisterInputBox(ItemLevel)
-    self:RegisterInputBox(Score)
-    self.tabHandlers = { titleTab, summaryTab, RememberTabHandlers(VoiceBox) }
-
-    self:RegisterEvent('LFG_LIST_ACTIVE_ENTRY_UPDATE')
-    self:RegisterEvent('LFG_LIST_AVAILABILITY_UPDATE')
-    self:RegisterEvent('LFG_LIST_ENTRY_CREATION_FAILED')
-    self:RegisterMessage('MEETINGSTONE_PERMISSION_UPDATE', 'ChooseWidget')
-    self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED')
-    self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED')
-
-    self:RegisterMessage('MEETINGSTONE_SETTING_CHANGED_packedPvp', 'LFG_LIST_AVAILABILITY_UPDATE')
-    -- 队长换人、进出队伍、上下线时，自动邀请勾选框跟着灰/亮。
-    self:RegisterEvent('GROUP_ROSTER_UPDATE', 'UpdateAutoInviteState')
-    self:RegisterEvent('PLAYER_ENTERING_WORLD', 'UpdateAutoInviteState')
-    self:UpdateAutoInviteState()
-
-    self:SetScript('OnShow', self.ChooseWidget)
-
-    -- 自己挂的队标题被屏蔽时，在提示框或暴雪招募页点“编辑”会进暴雪创建页的编辑模式。屏蔽没处理完就把这一趟让给暴雪（其他集合石插件也让路）。
-    -- 用后置钩子，不替换暴雪函数；判据就是暴雪创建页自己用的接口。打开窗口那一步的让路在Main.lua的OpenBestWindow钩子里。
-    hooksecurefunc('LFGListApplicationViewer_OpenEditMode', function()
-        if C_LFGList.IsCensoredActiveEntryUnresolved() then
-            self:YieldEditToBlizzard()
-        end
-    end)
+    RegisterCreateEvents(self)
 
     -- 起始状态就是“已交还”：三个框还在暴雪创建页里。不在这里交还一次的话，第一次显示表单前暴雪页上是我们这套
     -- （多一个“语音聊天”标签压在暴雪的标签上、Tab走我们的、语音提示字不出），而且第一次显示时ReclaimCreationBoxes会当成没交还过直接返回。
@@ -1145,6 +1189,11 @@ function CreatePanel:Create(activity, isSelf, profileKey)
             end
         end
     end
+    -- 集合石自动邀请开着就不让暴雪“自动接受”一起拉人（见ApplicantAuto:UpdateAutoInvite里自动接受那段）。
+    -- 重挂的撤下在上面已经返回，记录里的autoAccept留着，等用户再点创建时走到这里同样关掉。
+    if Profile:GetSetting('AUTO_INVITE_JOIN') then
+        autoAccept = false
+    end
     local handler = entry and C_LFGList.UpdateListing or C_LFGList.CreateListing
 
     if handler(activity:GetCreateArguments(autoAccept)) then
@@ -1161,6 +1210,44 @@ function CreatePanel:Create(activity, isSelf, profileKey)
         return true
     else
         return false
+    end
+end
+
+-- 勾上“自动邀请”时，当前挂牌开着暴雪“自动接受”就在这次点击里关掉，由集合石来邀。
+-- 照暴雪自己的开关（LFGList.lua LFGListUtil_SetAutoAccept）：先把挂牌抄回创建输入框，再原样UpdateListing只改这一项。
+-- 改挂牌是受限操作，只在点击里做；不是队长、战斗中、受限、字段读不到、屏蔽标题没处理完、
+-- 用户正在暴雪创建页改字（抄回会冲掉）时都不动，ApplicantAuto会提示用户点“更新活动”。
+function CreatePanel:TakeOverNativeAutoAccept()
+    if not IsGroupLeader() or InCombatLockdown() or Restriction:IsRestricted() or not C_LFGList.HasActiveEntryInfo() then
+        return
+    end
+    if C_LFGList.IsCensoredActiveEntryUnresolved() or (self.boxesReleased and LFGListFrame.EntryCreation:IsVisible()) then
+        return
+    end
+    local entry = C_LFGList.GetActiveEntryInfo()
+    if not entry or issecrettable(entry) or issecretvalue(entry.autoAccept) or entry.autoAccept ~= true then
+        return
+    end
+    local createData = {
+        activityIDs = entry.activityIDs,
+        questID = entry.questID,
+        isAutoAccept = false,
+        isCrossFactionListing = entry.isCrossFactionListing,
+        isPrivateGroup = entry.privateGroup,
+        playstyle = entry.playstyle,
+        generalPlaystyle = entry.generalPlaystyle,
+        requiredDungeonScore = entry.requiredDungeonScore,
+        requiredItemLevel = entry.requiredItemLevel,
+        requiredPvpRating = entry.requiredPvpRating,
+    }
+    for _, v in pairs(createData) do
+        if issecretvalue(v) then
+            return
+        end
+    end
+    C_LFGList.CopyActiveEntryInfoToCreationFields()
+    if C_LFGList.UpdateListing(createData) then
+        ApplicantAuto:MarkNativeTakeover()
     end
 end
 

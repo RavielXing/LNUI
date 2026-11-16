@@ -59,10 +59,10 @@ function KSLMenuStyle1Mixin:Generate()
 end
 
 do
-	local inset = 
+	local inset =
 	{
-		left = 8, 
-		top = 8, 
+		left = 8,
+		top = 8,
 		right = 8,
 		bottom = 15,
 	};
@@ -73,10 +73,10 @@ do
 end
 
 do
-	local padding = 
+	local padding =
 	{
-		width = 20, 
-		height = 0, 
+		width = 20,
+		height = 0,
 	};
 
 	function KSLMenuStyle1Mixin:GetChildExtentPadding()

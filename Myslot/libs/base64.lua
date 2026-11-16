@@ -2,7 +2,7 @@
 local _, ADDONSELF = ...
 ADDONSELF.base64 = {}
 
-local base64 = ADDONSELF.base64 
+local base64 = ADDONSELF.base64
 
 local CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 
@@ -17,6 +17,7 @@ local function enc(data)
         end
         t[#t + 1] = r
         n = n + 1
+
         if n % 1024 == 0 then
             local co, isMain = coroutine.running()
             if co and not isMain then coroutine.yield() end

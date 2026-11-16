@@ -2,27 +2,27 @@
 local _, addon = ...
 
 local FLASK_ENTRIES = {
-    { id = 241321, quality = "silver" }, 
-    { id = 241320, quality = "gold" },   
-    { id = 241327, quality = "silver" }, 
-    { id = 241326, quality = "gold" },   
-    { id = 241323, quality = "silver" }, 
-    { id = 241322, quality = "gold" },   
-    { id = 241325, quality = "silver" }, 
-    { id = 241324, quality = "gold" },   
+    { id = 241321, quality = "silver" },
+    { id = 241320, quality = "gold" },
+    { id = 241327, quality = "silver" },
+    { id = 241326, quality = "gold" },
+    { id = 241323, quality = "silver" },
+    { id = 241322, quality = "gold" },
+    { id = 241325, quality = "silver" },
+    { id = 241324, quality = "gold" },
 }
 
 local OIL_STONE_ENTRIES = {
-    { id = 243735, quality = "silver" }, 
-    { id = 243736, quality = "gold" },   
-    { id = 243733, quality = "silver" }, 
-    { id = 243734, quality = "gold" },   
-    { id = 243737, quality = "silver" }, 
-    { id = 243738, quality = "gold" },   
-    { id = 237367, quality = "silver" }, 
-    { id = 237369, quality = "gold" },   
-    { id = 237370, quality = "silver" }, 
-    { id = 237371, quality = "gold" },   
+    { id = 243735, quality = "silver" },
+    { id = 243736, quality = "gold" },
+    { id = 243733, quality = "silver" },
+    { id = 243734, quality = "gold" },
+    { id = 243737, quality = "silver" },
+    { id = 243738, quality = "gold" },
+    { id = 237367, quality = "silver" },
+    { id = 237369, quality = "gold" },
+    { id = 237370, quality = "silver" },
+    { id = 237371, quality = "gold" },
 }
 
 local function GetQualityAtlas(itemID)

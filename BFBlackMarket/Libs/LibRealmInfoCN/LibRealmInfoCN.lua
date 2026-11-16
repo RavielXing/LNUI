@@ -7,9 +7,6 @@ local realmData
 local realmNameToID = {}
 local Unpack
 
-
-
-
 local currentRealmID, currentRealmName
 local function UpdateCurrentRealm()
     if not (currentRealmID and currentRealmName) then

@@ -43,7 +43,6 @@ function Power:UpdateColor(frame)
 		if( currentType ~= "MANA" ) then return end
 	end
 
-
 	local color
 	if( frame.powerBar.minusMob ) then
 		color = ShadowUF.db.profile.healthColors.offline
@@ -97,7 +96,7 @@ function Power:Update(frame, event, unit, powerType)
 	if not okP or not okM then return end
 	frame.powerBar.currentPower = currentPower
 	local interpolation = ShadowUF.Units:GetBarInterpolation(frame, event)
-	
+
 	local success = pcall(frame.powerBar.SetMinMaxValues, frame.powerBar, 0, maxPower, interpolation)
 	if( not success ) then
 		frame.powerBar:SetMinMaxValues(0, 1)

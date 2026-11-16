@@ -22,7 +22,7 @@ local function getCrossAxisInsets(frame, barSize, barAlign)
 		return 0, total
 	elseif( barAlign == "END" ) then
 		return total, 0
-	else 
+	else
 		return total / 2, total / 2
 	end
 end
@@ -33,7 +33,7 @@ function IncHeal:OnEnable(frame)
 
 	if( not frame.healCalc ) then
 		frame.healCalc = CreateUnitHealPredictionCalculator()
-		frame.healCalc:SetHealAbsorbMode(1) 
+		frame.healCalc:SetHealAbsorbMode(1)
 	end
 
 	frame:RegisterUnitEvent("UNIT_MAXHEALTH", self, "UpdateFrame")

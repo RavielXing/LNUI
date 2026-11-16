@@ -1,8 +1,7 @@
--- User Settings
+
 local CLOSE_AFTER_CLICK = true;
-local GRID_LAYOUT = true;           --Multi-row, not single row
+local GRID_LAYOUT = true;
 local MAX_BUTTON_PER_ROW = 4;
-------------------
 
 local _, addon = ...
 local API = addon.API;
@@ -31,7 +30,6 @@ local VisualButtonMixin = {};
 local SpellFlyout = CreateFrame("Frame", nil, UIParent);
 addon.SecureSpellFlyout = SpellFlyout;
 
-
 local function SetupClampedFrame(frame)
 	local offset = 8;
 	frame:SetClampedToScreen(true);
@@ -39,13 +37,10 @@ local function SetupClampedFrame(frame)
 end
 
 local UseSpellID = {
-	-- /cast only supports spell name, it breaks if the player knows two spells of the same name
-	-- We use SetAttribute("type", "spell") for these cases, the tradeoff is the flyout can no longer close after click during combat
 
-	[440977]  = true, -- Sharpen Your Knife
+	[440977]  = true,
 	[1223388] = true,
 };
-
 
 local IS_CLASSIC = addon.IS_CLASSIC;
 local ACTION_BUTTON_SIZE = 45;
@@ -53,11 +48,7 @@ if IS_CLASSIC then
 	ACTION_BUTTON_SIZE = 36;
 end
 
---Flyout Cursor OffsetX = 24.0
---Flyout Cursor OffsetY = 26.0
-
-
-do --SpellFlyout Main
+do
 	SpellFlyout:Hide();
 	SpellFlyout:SetFrameStrata("FULLSCREEN_DIALOG");
 
@@ -132,7 +123,6 @@ do --SpellFlyout Main
 	function SpellFlyout:Init()
 		self.Init = nil;
 
-		--Create Background. TO-DO convert into a template?
 		local layoutName = addon.IS_FOREVER and "Forever_NineSlice_GenericBox_Black_Shadowed" or "NineSlice_GenericBox_Black_Shadowed";
 		local bg = addon.CreateNineSliceFrame(self, layoutName);
 		local buttonScale = ACTION_BUTTON_SIZE / 45;
@@ -249,7 +239,7 @@ do --SpellFlyout Main
 			local textWidth = API.Round(self.Note:GetWrappedWidth());
 			local textHeight = API.Round(self.Note:GetHeight());
 			self:SetSize(textWidth + 32, textHeight + 24);
-			--self:SetSize(h * (buttonSize + gap) + gap, (v + 1) * (buttonSize + gap) + gap);
+
 		end
 
 		local x, y = API.GetScaledCursorPositionForFrame(self);
@@ -262,7 +252,7 @@ do --SpellFlyout Main
 	end
 
 	function SpellFlyout:SetOwner(owner)
-		--owner is ActionBarButton
+
 		self.owner = owner;
 	end
 
@@ -275,8 +265,7 @@ do --SpellFlyout Main
 	end
 end
 
-
-do  --VisualButtonMixin
+do
 	function VisualButtonMixin:OnLoad()
 		local file = "Interface/AddOns/Plumber/Art/Frame/SpellFlyout";
 
@@ -331,8 +320,7 @@ do  --VisualButtonMixin
 		elseif self.actionType == "profession" then
 			self:SetPrimaryProfession(action.id);
 		elseif self.actionType == "mount" then
-			--Only RandomFavoriteMount use this method
-			--Regular mounts have been converted to spells
+
 			self:SetMount(self.id);
 		elseif self.actionType == "teleportHome" then
 			self:SetTeleportHome(self.id);
@@ -471,7 +459,6 @@ do  --VisualButtonMixin
 		return true
 	end
 
-	--Default Actions
 	function VisualButtonMixin:SetRandomFavoritePet()
 		self.tooltipMethod = "SetSpellByID";
 		self.id = 243819;
@@ -496,7 +483,7 @@ do  --VisualButtonMixin
 			local icon = select(9, C_PetJournal.GetPetInfoByPetID(petGUID));
 			self.Icon:SetTexture(icon);
 			return
-		elseif speciesID then   --Summoning not owned pet causes errors
+		elseif speciesID then
 			local speciesName, icon = C_PetJournal.GetPetInfoBySpeciesID(speciesID);
 			if type(speciesName) == "string" then
 				self.tooltipText = speciesName;
@@ -563,15 +550,10 @@ do  --VisualButtonMixin
 	end
 end
 
-
-
----- Secure Objects ----
-local SecureRootContainer = CreateFrame("Frame", "PlumberSecureFlyoutContainer", UIParent, "SecureHandlerMouseUpDownTemplate, SecureHandlerShowHideTemplate", "SecureHandlerClickTemplate", "PlumberPropagateMouseTemplate");    --Name is need for OverrideBindingClick
+local SecureRootContainer = CreateFrame("Frame", "PlumberSecureFlyoutContainer", UIParent, "SecureHandlerMouseUpDownTemplate, SecureHandlerShowHideTemplate", "SecureHandlerClickTemplate", "PlumberPropagateMouseTemplate");
 SecureRootContainer:Hide();
 SecureRootContainer:SetAllPoints(true);
 SecureRootContainer:SetFrameStrata("BACKGROUND");
---SecureRootContainer:SetPropagateMouseMotion(true);
---SecureRootContainer:SetPropagateMouseClicks(true);
 
 SecureRootContainer:SetAttribute("_onmousedown", [=[
 	self:Hide();
@@ -595,15 +577,13 @@ SecureRootContainer:SetAttribute("_onhide", [=[
 
 SpellFlyout:SetParent(SecureRootContainer);
 
-
 local ActionButtonContainer = CreateFrame("Frame", nil, SecureRootContainer, "SecureHandlerStateTemplate");
 ActionButtonContainer:SetFrameStrata("FULLSCREEN_DIALOG");
 ActionButtonContainer:SetFixedFrameStrata(true);
 SetupClampedFrame(ActionButtonContainer);
 
-
 local SecureControllerPool = {};
-do  --SecureControllerPool
+do
 	local VIRTUAL_BUTTON_NAME = "PLMR";
 
 	SecureControllerPool.clickHandlers = {};
@@ -653,7 +633,7 @@ do  --SecureControllerPool
 		handler:SetFrameRef("MainFrame", SecureRootContainer);
 		handler:SetFrameRef("UIParent", UIParent);
 		handler:SetFrameRef("ActionButtonContainer", ActionButtonContainer);
-		ActionButtonPool:AddFrameRef(handler);  --SetFrameRef("SecureButton")
+		ActionButtonPool:AddFrameRef(handler);
 	end
 
 	local HANDLER_ONCLICK_FORMAT = [=[
@@ -814,7 +794,7 @@ do  --SecureControllerPool
 			if not InCombatLockdown() then
 				ActionButtonPool:UpdateClicks();
 			end
-			--Also triggered when clicking the handler to close the menu
+
 		end);
 
 		handler:SetAttribute("_onclick", HANDLER_ONCLICK);
@@ -823,8 +803,7 @@ do  --SecureControllerPool
 	end
 
 	function SecureControllerPool:GetCloseFlyoutMacro()
-		--We create a ClickHandler that closes the SecureRootContainer
-		--This handler will not be reused/released by other drawer macro
+
 		if not self.CloseFrameClickHandler then
 			local id = 0;
 			local handler = self:CreateClickHandler(id);
@@ -848,7 +827,6 @@ do  --SecureControllerPool
 		handler:SetID(id);
 		return handler
 	end
-
 
 	function SpellFlyout:ReleaseClickHandlers()
 		SecureControllerPool:ReleaseClickHandlers();
@@ -902,7 +880,7 @@ do  --SecureControllerPool
 	end
 end
 
-do  --SecureHandler
+do
 	ActionButtonPool.actionButtons = {};
 	ActionButtonPool.visualButtons = {};
 
@@ -957,10 +935,10 @@ do  --SecureHandler
 		end
 	end
 
-	ActionButtonPool:InitButtons(16);   --255/16
+	ActionButtonPool:InitButtons(16);
 end
 
-do  --Settings Registry
+do
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_CloseAfterClick", function(state, userInput)
 		CLOSE_AFTER_CLICK = state;
 		if userInput and not InCombatLockdown() then

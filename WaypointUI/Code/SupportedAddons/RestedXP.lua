@@ -13,7 +13,6 @@ local RestedXP = nil
 local RestedXPWaypointInfo = { step = nil, name = nil, mapID = nil, x = nil, y = nil }
 local textLines = {}
 
-
 local function HandleAccept()
     SupportedAddons_RestedXP.PlaceWaypointAtSession()
 end
@@ -33,7 +32,6 @@ local REPLACE_PROMPT_INFO = {
     hideOnEscape = true,
     timeout      = 10
 }
-
 
 local function ResetWaypointInfo()
     wipe(RestedXPWaypointInfo)

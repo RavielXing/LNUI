@@ -99,7 +99,6 @@ do
 		self.list = list or Media:HashTable("background")
 	end
 
-
 	local function SetText(self, text)
 		self.frame.text:SetText(text or "")
 		local background = self.list[text] ~= text and self.list[text] or Media:Fetch('background',text)

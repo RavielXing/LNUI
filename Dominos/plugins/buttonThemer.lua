@@ -1,34 +1,45 @@
 local AddonName, Addon = ...
 local ButtonThemer = Addon:NewModule('ButtonThemer')
 
+local function getIcon(button)
+    local icon = button.icon
+    if icon and icon.SetTexCoord then
+        return icon
+    end
+
+    icon = button.Icon
+    if icon and icon.SetTexCoord then
+        return icon
+    end
+end
+
+local function cropIcon(button)
+    local icon = getIcon(button)
+    if icon then
+        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    end
+end
+
 local theme
+
 if Addon:IsGameType('standard', "forever") then
+
     theme = function(button)
         if button.SlotArt and button.SlotArt:IsShown() then
             button.SlotArt:Hide()
             button.SlotBackground:Show()
         end
+
+        if button.cropIcon then
+            cropIcon(button)
+        end
     end
+
 else
     local NORMAL_TEXTURE_RATIO = Round(ActionButton1.NormalTexture:GetWidth()) / Round(ActionButton1:GetWidth())
 
-    local function getIcon(button)
-        local icon = button.icon
-        if icon and icon.SetTexCoord then
-            return icon
-        end
-
-        icon = button.Icon
-        if icon and icon.SetTexCoord then
-            return icon
-        end
-    end
-
     theme = function(button)
-        local icon = getIcon(button)
-        if icon then
-            icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-        end
+        cropIcon(button)
 
         local nt = button.NormalTexture
         if nt then
@@ -44,6 +55,7 @@ end
 local Masque, MasqueVersion = LibStub('Masque', true)
 
 if Masque then
+
     function ButtonThemer:CreateGroup(groupName)
         Masque:Group(AddonName, groupName)
     end

@@ -25,7 +25,7 @@ StaticPopupDialogs["U1_COPY_SHARED_CONFIRM"] = {
         local applied = 0
         for k, v in pairs(prof.u1dbaddons) do
             if type(k) == "string" and (v == 0 or v == 1) then
-                U1DB.addons[k] = v  
+                U1DB.addons[k] = v
                 local curEnabled = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid) >= 2
                 local wantEnabled = v == 1
                 if curEnabled ~= wantEnabled then
@@ -172,7 +172,6 @@ U1RegisterAddon("163UI_MoreOptions", {
         reload = 1,
     }),
 
-
     U1CfgMakeCVarOption(LOCALE_zhCN and "自动显示装备对比" or "自動顯示裝備對比", "alwaysCompareItems", 1, {
         tip = LOCALE_zhCN and "说明`自动显示装备对比" or "說明`自動顯示裝備對比",
         reload = 1,
@@ -254,16 +253,13 @@ U1RegisterAddon("163UI_MoreOptions", {
             tip = LOCALE_zhCN and "说明`7.1之后，友方NPC的姓名板无法通过界面设置" or "說明`7.1之後，友方NPC的姓名板無法通過界面設置",
         }),
 
-
-
-
         U1CfgMakeCVarOption(LOCALE_zhCN and "姓名板分散不重叠" or "姓名板分散不重疊", "nameplateMotion", 1, { tip = UNIT_NAMEPLATES_TYPE_TOOLTIP_2, callback = function(cfg, v, loading)
             if not loading then
                 local function f()
                     SetCVar(cfg.var:gsub("^cvar_", ""), v)
                     local d = InterfaceOptionsNamesPanelUnitNameplatesMotionDropDown
                     if d then
-                        local v 
+                        local v
                         d.value = v
                         d.selectedValue = v
                     end

@@ -1,4 +1,6 @@
+
 local Data = select(2, ...)
+local print = Data.print
 if not Data.L then
   Data.L = setmetatable({}, {
     __index = function(_, k)
@@ -28,6 +30,7 @@ local C_Spell = C_Spell
 local CreateFrame = CreateFrame
 local CTimerNewTicker = C_Timer.NewTicker
 local GetBattlefieldTeamInfo = GetBattlefieldTeamInfo
+
 local GetNumBattlefieldScores = GetNumBattlefieldScores
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
@@ -54,10 +57,9 @@ local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local IsClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 local IsWrath = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
 
-local HasSpeccs = not not GetSpecialization 
+local HasSpeccs = not not GetSpecialization
 
 local MaxLevel = GetMaxPlayerLevel()
-
 
 _G["BINDING_NAME_CLICK BGEAllies:Button4"] = L.TargetPreviousAlly
 _G["BINDING_NAME_CLICK BGEAllies:Button5"] = L.TargetNextAlly
@@ -67,6 +69,7 @@ _G["BINDING_NAME_CLICK BGEEnemies:Button5"] = L.TargetNextEnemy
 LSM:Register("statusbar", "UI-StatusBar", "Interface\\TargetingFrame\\UI-StatusBar")
 
 BattleGroundEnemies = CreateFrame("Frame", "BattleGroundEnemies", UIParent)
+
 local BattleGroundEnemies = BattleGroundEnemies
 BattleGroundEnemies.Counter = {}
 
@@ -109,11 +112,13 @@ function BattleGroundEnemies:GetCanonicalUnitName(unitID)
   if type(name) ~= "string" or name == "" then
     return nil
   end
+
   if name == UNKNOWNOBJECT then
     return nil
   end
 
   if type(server) == "string" and server ~= "" then
+
     return self:CanonicalName(name .. UnitNameSeparator .. server)
   end
   return self:CanonicalName(name)
@@ -137,9 +142,7 @@ hooksecurefunc("SetBattlefieldScoreFaction", function(factionEnum)
   BattleGroundEnemies._scoreboardFaction = factionEnum
 end)
 
-
 ClickCastFrames = ClickCastFrames or {}
-
 
 BattleGroundEnemies.consts = {}
 BattleGroundEnemies.consts.PlayerSources = {
@@ -154,31 +157,32 @@ BattleGroundEnemies.consts.PlayerTypes = {
 }
 
 local bgMaxPlayerCorrections = {
-  [443] = 10, 
-  [461] = 15, 
-  [401] = 40, 
-  [607] = 15, 
 
-  [30] = 40, 
-  [628] = 40, 
-  [2118] = 40, 
-  [2197] = 40, 
-  [1280] = 40, 
-  [1191] = 40, 
+  [443] = 10,
+  [461] = 15,
+  [401] = 40,
+  [607] = 15,
 
-  [566] = 15, 
-  [968] = 15, 
-  [2107] = 15, 
-  [2245] = 15, 
-  [1105] = 15, 
+  [30] = 40,
+  [628] = 40,
+  [2118] = 40,
+  [2197] = 40,
+  [1280] = 40,
+  [1191] = 40,
 
-  [726] = 10, 
-  [761] = 10, 
-  [998] = 10, 
-  [727] = 10, 
-  [1803] = 10, 
-  [2656] = 10, 
-  [2106] = 10, 
+  [566] = 15,
+  [968] = 15,
+  [2107] = 15,
+  [2245] = 15,
+  [1105] = 15,
+
+  [726] = 10,
+  [761] = 10,
+  [998] = 10,
+  [727] = 10,
+  [1803] = 10,
+  [2656] = 10,
+  [2106] = 10,
 }
 
 function BattleGroundEnemies:GetCorrectedMaxPlayers()
@@ -195,32 +199,28 @@ function BattleGroundEnemies:GetCorrectedMaxPlayers()
   return maxPlayers or 0
 end
 
-
 BattleGroundEnemies.currentTarget = false
 BattleGroundEnemies.currentFocus = false
 
 BattleGroundEnemies.Testmode = {
   PlayerCountTestmode = 10,
-  FakePlayerAuras = {}, 
-  FakePlayerDRs = {}, 
-  RandomTrinkets = false, 
+  FakePlayerAuras = {},
+  FakePlayerDRs = {},
+  RandomTrinkets = false,
 }
 
-BattleGroundEnemies.ButtonModules = {} 
+BattleGroundEnemies.ButtonModules = {}
 BattleGroundEnemies.UserFaction = UnitFactionGroup("player")
-BattleGroundEnemies.UserButton = false 
+BattleGroundEnemies.UserButton = false
+
 BattleGroundEnemies.scoreboardSpecByName = {}
-
-
-
-
-
-
 
 BattleGroundEnemies.states = {
   testmodeActive = false,
+
   testmodeAnimationEnabled = true,
   userIsAlive = not UnitIsDeadOrGhost("player"),
+
   real = {
     WOW_PROJECT_ID = WOW_PROJECT_ID,
     isInArena = false,
@@ -229,6 +229,7 @@ BattleGroundEnemies.states = {
     isRatedBG = false,
     isSoloRBG = false,
   },
+
   test = {
     WOW_PROJECT_ID = WOW_PROJECT_ID,
     isInArena = false,
@@ -252,6 +253,7 @@ function BattleGroundEnemies:GetBattlegroundAuras()
   if not states then
     return
   end
+
   return Data.BattlegroundspezificBuffs and Data.BattlegroundspezificBuffs[states.currentMapId]
 end
 
@@ -368,8 +370,6 @@ function BattleGroundEnemies:IsFrameDependentOnFrame(frame, otherFrame)
   end
 end
 
-
-
 function BattleGroundEnemies:IsModuleEnabledOnThisExpansion(moduleName)
   local moduleFrame = self.ButtonModules[moduleName]
   if moduleFrame then
@@ -389,7 +389,7 @@ local function copySettingsWithoutOverwrite(src, dest)
   for k, v in pairs(src) do
     if type(v) == "table" then
       dest[k] = copySettingsWithoutOverwrite(v, dest[k])
-    elseif type(v) ~= type(dest[k]) then 
+    elseif type(v) ~= type(dest[k]) then
       dest[k] = v
     end
   end
@@ -499,7 +499,6 @@ function BattleGroundEnemies:GetColoredName(playerButton)
   return ("|cFF%02x%02x%02x%s|r"):format(tbl.r * 255, tbl.g * 255, tbl.b * 255, name)
 end
 
-
 BattleGroundEnemies.FakePlayersUpdateTicker = nil
 
 local function stopFakePlayersTicker()
@@ -520,7 +519,7 @@ function BattleGroundEnemies:SetupTestmode()
   if not self.Testmode.RandomTrinkets then
     self.Testmode.RandomTrinkets = {}
     for triggerSpellID, trinketData in pairs(Data.TrinketData) do
-      if type(triggerSpellID) == "string" then 
+      if type(triggerSpellID) == "string" then
         table.insert(self.Testmode.RandomTrinkets, triggerSpellID)
       else
         local spellExists = GetSpellName(triggerSpellID)
@@ -594,6 +593,7 @@ do
         and type(BattleGroundEnemies.UserButton) == "table"
         and BattleGroundEnemies.UserButton.PlayerDetails
       then
+
         remaining = remaining - 1
       end
       mainFrame:BeforePlayerSourceUpdate(self.consts.PlayerSources.FakePlayers)
@@ -614,6 +614,7 @@ do
       mainFrame:AfterPlayerSourceUpdate()
 
       for name, playerButton in pairs(mainFrame.Players) do
+
       end
     end
   end
@@ -630,14 +631,17 @@ local function setupFakePlayersTestmodeTicker()
 end
 
 function BattleGroundEnemies.ToggleTestmodeOnUpdate()
+
   local enabled = not BattleGroundEnemies.states.testmodeAnimationEnabled
   BattleGroundEnemies.states.testmodeAnimationEnabled = enabled
   if enabled then
     setupFakePlayersTestmodeTicker()
+
     BattleGroundEnemies:ResumeAllCooldowns()
     BattleGroundEnemies:Information(L.FakeEventsEnabled)
   else
     stopFakePlayersTicker()
+
     BattleGroundEnemies:PauseAllCooldowns()
     BattleGroundEnemies:Information(L.FakeEventsDisabled)
   end
@@ -648,8 +652,10 @@ function BattleGroundEnemies:EnableTestMode()
     return BattleGroundEnemies:Information(L.ErrorTestmodeInCombat)
   end
   self.states.testmodeActive = true
+
   self.states.testmodeAnimationEnabled = true
   self:ResumeAllCooldowns()
+
   self.Allies._warnedNoCustomProfile = nil
   self.Enemies._warnedNoCustomProfile = nil
   self:SetupTestmode()
@@ -670,9 +676,9 @@ function BattleGroundEnemies:DisableTestMode()
 end
 
 function BattleGroundEnemies.ToggleTestmode()
-  if BattleGroundEnemies.states.testmodeActive then 
+  if BattleGroundEnemies.states.testmodeActive then
     BattleGroundEnemies:DisableTestMode()
-  else 
+  else
     BattleGroundEnemies:EnableTestMode()
   end
 end
@@ -681,8 +687,8 @@ local RequestFrame = CreateFrame("Frame", nil, BattleGroundEnemies)
 RequestFrame:Hide()
 do
   local TimeSinceLastOnUpdate = 0
-  local UpdatePeroid = 2 
-  local function RequestTicker(self, elapsed) 
+  local UpdatePeroid = 2
+  local function RequestTicker(self, elapsed)
     TimeSinceLastOnUpdate = TimeSinceLastOnUpdate + elapsed
     if TimeSinceLastOnUpdate > UpdatePeroid then
       RequestBattlefieldScoreData()
@@ -692,10 +698,9 @@ do
   RequestFrame:SetScript("OnUpdate", RequestTicker)
 end
 
+BattleGroundEnemies.ArenaIDToPlayerButton = {}
 
-BattleGroundEnemies.ArenaIDToPlayerButton = {} 
-
-BattleGroundEnemies:RegisterEvent("PLAYER_LOGIN") 
+BattleGroundEnemies:RegisterEvent("PLAYER_LOGIN")
 
 BattleGroundEnemies.GeneralEvents = {
   "UNIT_HEALTH_FREQUENT",
@@ -703,15 +708,16 @@ BattleGroundEnemies.GeneralEvents = {
   "PLAYER_TARGET_CHANGED",
   "PLAYER_FOCUS_CHANGED",
   "ARENA_PREP_OPPONENT_SPECIALIZATIONS",
-  "ARENA_OPPONENT_UPDATE", 
-  "ARENA_CROWD_CONTROL_SPELL_UPDATE", 
-  "ARENA_COOLDOWNS_UPDATE", 
+  "ARENA_OPPONENT_UPDATE",
+  "ARENA_CROWD_CONTROL_SPELL_UPDATE",
+  "ARENA_COOLDOWNS_UPDATE",
   "UNIT_TARGET",
   "UNIT_HEALTH",
   "UNIT_MAXHEALTH",
   "UNIT_POWER_FREQUENT",
   "UNIT_POWER_UPDATE",
   "UNIT_MAXPOWER",
+
   "PLAYER_SOFT_ENEMY_CHANGED",
   "PVP_MATCH_STATE_CHANGED",
   "UNIT_SPELL_DIMINISH_CATEGORY_STATE_UPDATED",
@@ -782,16 +788,16 @@ function BattleGroundEnemies:UnregisterEvents()
   end
 end
 
-
 function BattleGroundEnemies.CropImage(texture, width, height, hasTexcoords)
   local left, right, top, bottom = 0.075, 0.925, 0.075, 0.925
   local ratio = height / width
-  if ratio > 1 then 
+  if ratio > 1 then
     ratio = 1 / ratio
     texture:SetTexCoord(left + ((1 - ratio) / 2), right - ((1 - ratio) / 2), top, bottom)
   elseif ratio == 1 then
     texture:SetTexCoord(left, right, top, bottom)
   else
+
     texture:SetTexCoord(left, right, top + ((1 - ratio) / 2), bottom - ((1 - ratio) / 2))
   end
 end
@@ -818,6 +824,7 @@ local function ApplyFontStringSettings(fs, settings, isCooldown)
     fontObj:SetShadowColor(unpack(configTable.ShadowColor))
   end
   if configTable.EnableShadow then
+
     fontObj:SetShadowOffset(configTable.ShadowOffsetX or 1, configTable.ShadowOffsetY or -1)
   else
     fontObj:SetShadowOffset(0, 0)
@@ -847,6 +854,7 @@ local function ApplyFontStringSettings(fs, settings, isCooldown)
 end
 
 local function ApplyCooldownSettings(self, config, cdReverse, swipeColor)
+
   local configTable = {}
   for k, v in pairs(BattleGroundEnemies.db.profile.Cooldown) do
     configTable[k] = v
@@ -867,6 +875,7 @@ local function ApplyCooldownSettings(self, config, cdReverse, swipeColor)
 end
 
 function BattleGroundEnemies.MyCreateFontString(parent)
+
   local fontString = parent:CreateFontString(nil, "OVERLAY")
   fontString.ApplyFontStringSettings = ApplyFontStringSettings
   fontString:SetDrawLayer("OVERLAY", 2)
@@ -875,6 +884,7 @@ end
 
 function BattleGroundEnemies.AttachCooldownSettings(cooldown)
   cooldown.ApplyCooldownSettings = ApplyCooldownSettings
+
   cooldown.Text = cooldown:GetCountdownFontString()
   cooldown.Text.ApplyFontStringSettings = ApplyFontStringSettings
 end
@@ -961,8 +971,10 @@ function BattleGroundEnemies:Disable()
   RequestFrame:Hide()
   stopFakePlayersTicker()
   StopButtonUpdateTicker()
+
   self:StopTargetScanTicker()
   self:StopCombatIndicatorTicker()
+
   if self.allyRosterRetryTimer then
     self.allyRosterRetryTimer:Cancel()
     self.allyRosterRetryTimer = nil
@@ -978,14 +990,17 @@ function BattleGroundEnemies:Enable()
   self.enabled = true
 
   self._harvestedThisMatch = nil
+
   wipe(self.scoreboardSpecByName)
   self._allySpecCount = nil
 
   self:RegisterEvents()
   StartButtonUpdateTicker()
+
   self:StartTargetScanTicker()
   self:StartCombatIndicatorTicker()
   if BattleGroundEnemies:IsTestmodeActive() then
+
     if BattleGroundEnemies.states.testmodeAnimationEnabled then
       setupFakePlayersTestmodeTicker()
     end
@@ -1032,12 +1047,14 @@ end
 
 local function PVPMatchScoreboard_OnHide()
   if PVPMatchScoreboard.selectedTab ~= 1 then
-    SetBattlefieldScoreFaction() 
+
+    SetBattlefieldScoreFaction()
   end
 end
 
 function BattleGroundEnemies:PLAYER_LOGIN()
   self.UserDetails = {
+
     PlayerName = self:GetCanonicalUnitName("player"),
     PlayerClass = select(2, UnitClass("player")),
     isGroupLeader = UnitIsGroupLeader("player"),
@@ -1077,14 +1094,13 @@ function BattleGroundEnemies:PLAYER_LOGIN()
 
   self:InstallBlizzardFrameHooks()
 
-
   self:RegisterEvent("ADDON_LOADED")
-  self:RegisterEvent("GROUP_ROSTER_UPDATE") 
+  self:RegisterEvent("GROUP_ROSTER_UPDATE")
   self:RegisterEvent("PLAYER_ENTERING_WORLD")
-  self:RegisterEvent("PARTY_LEADER_CHANGED") 
-  self:RegisterEvent("PLAYER_ALIVE") 
-  self:RegisterEvent("PLAYER_UNGHOST") 
-  self:RegisterEvent("PLAYER_DEAD") 
+  self:RegisterEvent("PARTY_LEADER_CHANGED")
+  self:RegisterEvent("PLAYER_ALIVE")
+  self:RegisterEvent("PLAYER_UNGHOST")
+  self:RegisterEvent("PLAYER_DEAD")
   self:RegisterEvent("UPDATE_BATTLEFIELD_SCORE")
 
   self:SetupOptions()
@@ -1093,12 +1109,11 @@ function BattleGroundEnemies:PLAYER_LOGIN()
 
   AceConfigDialog:AddToBlizOptions("BattleGroundEnemiesFixed", "BattleGroundEnemiesFixed")
 
-  if PVPMatchScoreboard then 
+  if PVPMatchScoreboard then
     PVPMatchScoreboard:HookScript("OnHide", PVPMatchScoreboard_OnHide)
   end
 
-
-  self:GROUP_ROSTER_UPDATE() 
+  self:GROUP_ROSTER_UPDATE()
 
   self:RegisterEvent("PLAYER_REGEN_ENABLED")
   self:RegisterEvent("PLAYER_REGEN_DISABLED")
@@ -1108,7 +1123,6 @@ function BattleGroundEnemies:PLAYER_LOGIN()
 
   self:UnregisterEvent("PLAYER_LOGIN")
 end
-
 
 function BattleGroundEnemies:NotifyChange()
   AceConfigRegistry:NotifyChange("BattleGroundEnemiesFixed")
@@ -1130,7 +1144,7 @@ local timer = nil
 function BattleGroundEnemies:ApplyAllSettingsDebounce()
   if timer then
     timer:Cancel()
-  end 
+  end
   timer = CTimerNewTicker(0.2, function()
     BattleGroundEnemies:ApplyAllSettings()
     timer = nil
@@ -1141,21 +1155,18 @@ local playerCountChangedTimer = nil
 function BattleGroundEnemies:TestModePlayerCountChanged(value)
   if playerCountChangedTimer then
     playerCountChangedTimer:Cancel()
-  end 
+  end
   self.Testmode.PlayerCountTestmode = value
   playerCountChangedTimer = CTimerNewTicker(0.2, function()
     if self:IsTestmodeActive() then
       self:CreateFakePlayers()
+
       self.Allies:SelectPlayerCountProfile(true)
       self.Enemies:SelectPlayerCountProfile(true)
     end
     playerCountChangedTimer = nil
   end, 1)
 end
-
-
-
-
 
 local sentDebugMessages = {}
 function BattleGroundEnemies:OnetimeDebug(...)
@@ -1165,7 +1176,6 @@ function BattleGroundEnemies:OnetimeDebug(...)
   end
   sentDebugMessages[message] = true
 end
-
 
 local sentMessages = {}
 function BattleGroundEnemies:OnetimeInformation(...)
@@ -1182,9 +1192,11 @@ function BattleGroundEnemies:Information(...)
 end
 
 function BattleGroundEnemies:ARENA_OPPONENT_UPDATE(unitID, unitEvent)
-  if unitEvent == "cleared" then 
+
+  if unitEvent == "cleared" then
     local playerButton = self.ArenaIDToPlayerButton[unitID]
     if playerButton then
+
       self.ArenaIDToPlayerButton[unitID] = nil
       playerButton:UpdateEnemyUnitID("Arena", false)
       playerButton:DispatchEvent("ArenaOpponentHidden")
@@ -1200,6 +1212,7 @@ local function IsEnemyUnit(unitID)
   end
   return true
 end
+
 BattleGroundEnemies.IsEnemyUnit = IsEnemyUnit
 
 function BattleGroundEnemies:GetBoundArenaOpponent(unitID)
@@ -1282,7 +1295,6 @@ function BattleGroundEnemies:ScanTargets()
     return
   end
 
-
   self.Enemies.UnitTargets = self.Enemies.UnitTargets or {}
   if IsInRaid() then
     local numMembers = GetNumGroupMembers()
@@ -1300,6 +1312,7 @@ function BattleGroundEnemies:ScanTargets()
         if btn then
           self.Enemies:AddGroupTarget(btn, sourceUnit, targetUnitID)
           self.Enemies.UnitTargets[sourceUnit] = btn
+
           btn:UpdateRangeViaLibRangeCheck(targetUnitID)
         else
           self.Enemies.UnitTargets[sourceUnit] = nil
@@ -1328,6 +1341,7 @@ function BattleGroundEnemies:ScanTargets()
         if btn then
           self.Enemies:AddGroupTarget(btn, sourceUnit, targetUnitID)
           self.Enemies.UnitTargets[sourceUnit] = btn
+
           btn:UpdateRangeViaLibRangeCheck(targetUnitID)
         else
           self.Enemies.UnitTargets[sourceUnit] = nil
@@ -1361,6 +1375,7 @@ function BattleGroundEnemies:ScanTargets()
     self._allyTargeterSlot = self._allyTargeterSlot or {}
 
     local function scanAllyTargeter(slotKey, allyUnit)
+
       if self.UserButton and UnitIsUnit(allyUnit, "player") then
         return
       end
@@ -1436,7 +1451,9 @@ function BattleGroundEnemies:ScanTargets()
     if UnitExists(unitID) and IsEnemyUnit(unitID) then
       local btn = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
       if btn then
+
         if btn.UnitIDs and btn.UnitIDs.Nameplate ~= unitID then
+
           if self.Enemies and self.Enemies.Players then
             for _, otherBtn in pairs(self.Enemies.Players) do
               if otherBtn ~= btn and otherBtn.UnitIDs and otherBtn.UnitIDs.Nameplate == unitID then
@@ -1470,6 +1487,7 @@ function BattleGroundEnemies:ScanTargets()
       end
 
       if btn then
+
         btn:UpdateRangeViaLibRangeCheck(targetUnitID)
         self.Enemies:AddNameplateTarget(btn, sourceUnit, targetUnitID)
         self.Enemies.NameplateTargets[sourceUnit] = btn
@@ -1478,6 +1496,7 @@ function BattleGroundEnemies:ScanTargets()
       end
 
     elseif UnitExists(targetUnitID) and UnitIsFriend("player", targetUnitID) then
+
       local enemyBtn = self:GetPlayerbuttonByUnitID(sourceUnit, "Enemies")
 
       local targetName = self:GetCanonicalUnitName(targetUnitID)
@@ -1485,6 +1504,7 @@ function BattleGroundEnemies:ScanTargets()
 
       local oldAllyButton = self.Allies.NameplateTargets[sourceUnit]
       if oldAllyButton then
+
         local oldEnemyBtn = self.Allies.NameplateTargetMap and self.Allies.NameplateTargetMap[oldAllyButton]
         if oldEnemyBtn and type(oldEnemyBtn) == "table" then
           for oldEnemy in pairs(oldEnemyBtn) do
@@ -1496,6 +1516,7 @@ function BattleGroundEnemies:ScanTargets()
       end
 
       if allyBtn and enemyBtn then
+
         self.Allies:AddNameplateTarget(allyBtn, enemyBtn)
         self.Allies.NameplateTargets[sourceUnit] = allyBtn
       else
@@ -1508,6 +1529,7 @@ function BattleGroundEnemies:ScanTargets()
         self.Enemies.NameplateTargets[sourceUnit] = nil
       end
     else
+
       local oldButton = self.Enemies.NameplateTargets[sourceUnit]
       if oldButton then
         self.Enemies:RemoveNameplateTarget(oldButton, sourceUnit)
@@ -1515,6 +1537,7 @@ function BattleGroundEnemies:ScanTargets()
       end
       local oldAllyButton = self.Allies.NameplateTargets[sourceUnit]
       if oldAllyButton then
+
         local enemyBtn = self:GetPlayerbuttonByUnitID(sourceUnit, "Enemies")
         if enemyBtn then
           self.Allies:RemoveNameplateTarget(oldAllyButton, enemyBtn)
@@ -1534,6 +1557,7 @@ function BattleGroundEnemies:ScanTargets()
     if btn then
       btn:UpdateEnemyUnitID("PetTarget", "pettarget")
       self.Enemies.PetTargetButton = btn
+
       btn:UpdateRangeViaLibRangeCheck("pettarget")
     end
   else
@@ -1554,6 +1578,7 @@ function BattleGroundEnemies:ScanTargets()
     if btn then
       btn:UpdateEnemyUnitID("FocusTarget", "focustarget")
       self.Enemies.FocusTargetButton = btn
+
       btn:UpdateRangeViaLibRangeCheck("focustarget")
     end
   else
@@ -1600,6 +1625,7 @@ function BattleGroundEnemies:ScanTargets()
       end
 
       if btn then
+
         btn:UpdateRangeViaLibRangeCheck(targetUnitID)
         self.Enemies:AddArenaTarget(btn, sourceUnit, targetUnitID)
         self.Enemies.ArenaTargets[sourceUnit] = btn
@@ -1608,6 +1634,7 @@ function BattleGroundEnemies:ScanTargets()
       end
 
     elseif UnitExists(targetUnitID) and UnitIsFriend("player", targetUnitID) then
+
       local enemyBtn = self.ArenaIDToPlayerButton[sourceUnit]
       if not enemyBtn then
         enemyBtn = self:GetPlayerbuttonByUnitID(sourceUnit, "Enemies")
@@ -1618,6 +1645,7 @@ function BattleGroundEnemies:ScanTargets()
 
       local oldAllyButton = self.Allies.ArenaTargets[sourceUnit]
       if oldAllyButton then
+
         local oldEnemyBtns = self.Allies.ArenaTargetMap and self.Allies.ArenaTargetMap[oldAllyButton]
         if oldEnemyBtns and type(oldEnemyBtns) == "table" then
           for oldEnemy in pairs(oldEnemyBtns) do
@@ -1629,6 +1657,7 @@ function BattleGroundEnemies:ScanTargets()
       end
 
       if allyBtn and enemyBtn then
+
         self.Allies:AddArenaTarget(allyBtn, enemyBtn)
         self.Allies.ArenaTargets[sourceUnit] = allyBtn
       else
@@ -1641,6 +1670,7 @@ function BattleGroundEnemies:ScanTargets()
         self.Enemies.ArenaTargets[sourceUnit] = nil
       end
     else
+
       local oldButton = self.Enemies.ArenaTargets[sourceUnit]
       if oldButton then
         self.Enemies:RemoveArenaTarget(oldButton, sourceUnit)
@@ -1648,6 +1678,7 @@ function BattleGroundEnemies:ScanTargets()
       end
       local oldAllyButton = self.Allies.ArenaTargets[sourceUnit]
       if oldAllyButton then
+
         local enemyBtn = self.ArenaIDToPlayerButton[sourceUnit]
         if not enemyBtn then
           enemyBtn = self:GetPlayerbuttonByUnitID(sourceUnit, "Enemies")
@@ -1675,6 +1706,7 @@ function BattleGroundEnemies:ScanTargets()
         end
 
         if btn then
+
           btn:UpdateRangeViaLibRangeCheck(targetUnitID)
           self.Enemies:AddGroupPetTarget(btn, sourceUnit, targetUnitID)
           self.Enemies.GroupPetTargets[sourceUnit] = btn
@@ -1703,6 +1735,7 @@ function BattleGroundEnemies:ScanTargets()
         end
 
         if btn then
+
           btn:UpdateRangeViaLibRangeCheck(targetUnitID)
           self.Enemies:AddGroupPetTarget(btn, sourceUnit, targetUnitID)
           self.Enemies.GroupPetTargets[sourceUnit] = btn
@@ -1735,9 +1768,11 @@ function BattleGroundEnemies:ScanTargets()
         btn:UNIT_HEALTH(uid)
         btn:UNIT_POWER_FREQUENT(uid)
         if compoundCC then
+
           btn.SpecClassPriority:SyncLiveCCUnit(uid, true)
         end
       elseif compoundCC then
+
         btn.SpecClassPriority:SetLiveCCUnit(nil)
       end
     end
@@ -1748,6 +1783,7 @@ function BattleGroundEnemies:StartTargetScanTicker()
   if self.TargetScanTicker then
     self.TargetScanTicker:Cancel()
   end
+
   local oocSkip = false
   self.TargetScanTicker = C_Timer.NewTicker(0.3, function()
     if not self.enabled then
@@ -1785,11 +1821,13 @@ function BattleGroundEnemies:PLAYER_SOFT_ENEMY_CHANGED()
 end
 
 function BattleGroundEnemies:HandleAllyTargetChanged(newTarget)
+
   if BattleGroundEnemies.currentAllyTarget then
     BattleGroundEnemies.currentAllyTarget.MyTarget:Hide()
   end
 
   if newTarget then
+
     newTarget.MyTarget:Show()
     BattleGroundEnemies.currentAllyTarget = newTarget
   else
@@ -1798,11 +1836,13 @@ function BattleGroundEnemies:HandleAllyTargetChanged(newTarget)
 end
 
 function BattleGroundEnemies:HandleAllyFocusChanged(newFocus)
+
   if BattleGroundEnemies.currentAllyFocus then
     BattleGroundEnemies.currentAllyFocus.MyFocus:Hide()
   end
 
   if newFocus then
+
     newFocus.MyFocus:Show()
     BattleGroundEnemies.currentAllyFocus = newFocus
   else
@@ -1820,7 +1860,8 @@ function BattleGroundEnemies:HandleTargetChanged(newTarget)
     BattleGroundEnemies.currentTarget.MyTarget:Hide()
   end
 
-  if newTarget then 
+  if newTarget then
+
     newTarget:UpdateEnemyUnitID("Target", "target")
     if self.UserButton then
       self.UserButton:IsNowTargeting(newTarget)
@@ -1834,6 +1875,7 @@ function BattleGroundEnemies:HandleTargetChanged(newTarget)
 end
 
 function BattleGroundEnemies:PLAYER_TARGET_CHANGED()
+
   if self._targetChangeTimer then
     self._targetChangeTimer:Cancel()
   end
@@ -1907,8 +1949,9 @@ function BattleGroundEnemies:PLAYER_FOCUS_CHANGED()
 end
 
 function BattleGroundEnemies:UPDATE_MOUSEOVER_UNIT()
+
   local enemyButton = self.Enemies:GetPlayerbuttonByUnitID("mouseover", "Enemies")
-  if enemyButton then 
+  if enemyButton then
     enemyButton:UpdateAll("mouseover")
   end
 end
@@ -1961,6 +2004,7 @@ function BattleGroundEnemies:ARENA_CROWD_CONTROL_SPELL_UPDATE(unitID, ...)
   end
 
   if playerButton and playerButton.Trinket then
+
     if not playerButton.PlayerIsEnemy or self.states.real.isInArena then
       playerButton.Trinket:DisplayTrinket(spellId, itemID)
       if playerButton.PlayerIsEnemy then
@@ -1976,6 +2020,7 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
   local isObjectiveMap = states and IsObjectiveBG(states.currentMapId)
 
   if unitID then
+
     local playerButton = nil
     local isArenaUnit = unitID and unitID:match("^arena%d")
 
@@ -1992,6 +2037,7 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
     if playerButton then
       local gotRealData = playerButton:UpdateCrowdControlCooldown(unitID)
       if not gotRealData then
+
         playerButton:ApplyFakeTrinketCooldown()
       end
     end
@@ -2003,9 +2049,12 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
       end
     end
   else
+
     for i = 1, 4 do
       local arenaUnit = "arena" .. i
+
       local playerButton = self.ArenaIDToPlayerButton[arenaUnit]
+
       if not playerButton and not isObjectiveMap then
         playerButton = self:GetPlayerbuttonByUnitID(arenaUnit, "Enemies")
       end
@@ -2044,7 +2093,7 @@ function BattleGroundEnemies:UNIT_SPELL_DIMINISH_CATEGORY_STATE_UPDATED(unitToke
   end
 end
 
-function BattleGroundEnemies:UNIT_HEALTH(unitID) 
+function BattleGroundEnemies:UNIT_HEALTH(unitID)
   local playerButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
 
   if not playerButton and UnitIsFriend("player", unitID) then
@@ -2058,12 +2107,12 @@ function BattleGroundEnemies:UNIT_HEALTH(unitID)
     end
   end
 
-  if playerButton then 
+  if playerButton then
     playerButton:UNIT_HEALTH(unitID)
   end
 end
 
-BattleGroundEnemies.UNIT_HEALTH_FREQUENT = BattleGroundEnemies.UNIT_HEALTH 
+BattleGroundEnemies.UNIT_HEALTH_FREQUENT = BattleGroundEnemies.UNIT_HEALTH
 
 function BattleGroundEnemies:UNIT_MAXHEALTH(unitID)
   local playerButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
@@ -2079,7 +2128,7 @@ function BattleGroundEnemies:UNIT_MAXHEALTH(unitID)
     end
   end
 
-  if playerButton then 
+  if playerButton then
     playerButton:UNIT_MAXHEALTH(unitID)
   end
 end
@@ -2112,6 +2161,7 @@ BattleGroundEnemies.UNIT_MAXPOWER = BattleGroundEnemies.UNIT_POWER_FREQUENT
 
 BattleGroundEnemies.PendingUpdates = {}
 function BattleGroundEnemies:QueueForUpdateAfterCombat(tbl, funcName)
+
   for i = 1, #BattleGroundEnemies.PendingUpdates do
     local pendingUpdate = BattleGroundEnemies.PendingUpdates[i]
     if pendingUpdate.tbl == tbl and pendingUpdate.funcName == funcName then
@@ -2138,6 +2188,7 @@ function BattleGroundEnemies:Debug(...)
   end
   local msg = table.concat(parts, " ")
   print("|cff33ff99[BGE debug]|r", msg)
+
   local log = self.db.global.debugLog
   if not log then
     log = {}
@@ -2145,6 +2196,7 @@ function BattleGroundEnemies:Debug(...)
   end
   log[#log + 1] = date("%m/%d %H:%M:%S") .. "  " .. msg
   if #log >= DEBUG_LOG_CAP * 2 then
+
     local keep = {}
     for i = #log - DEBUG_LOG_CAP + 1, #log do
       keep[#keep + 1] = log[i]
@@ -2172,6 +2224,7 @@ function BattleGroundEnemies:ADDON_ACTION_FORBIDDEN(forbiddenAddon, forbiddenFun
 end
 
 function BattleGroundEnemies:PLAYER_REGEN_ENABLED()
+
   for i = 1, #self.PendingUpdates do
     local tbl = self.PendingUpdates[i].tbl
     local funcName = self.PendingUpdates[i].funcName
@@ -2201,6 +2254,7 @@ function BattleGroundEnemies:PLAYER_REGEN_ENABLED()
 
   for _, mf in ipairs({ self.Enemies, self.Allies }) do
     if mf and mf.PlayerList and mf.NumPlayers and #mf.PlayerList > mf.NumPlayers and mf.NumPlayers > 0 then
+
       if mf.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies then
         BattleGroundEnemies._lastEnemyCount = nil
         if BattleGroundEnemies.UPDATE_BATTLEFIELD_SCORE then
@@ -2223,6 +2277,7 @@ end
 
 function BattleGroundEnemies:PlayerDead()
   self.states.userIsAlive = false
+
   local mainframes = { self.Enemies, self.Allies }
   for _, mf in ipairs(mainframes) do
     if mf and mf.PlayerList then
@@ -2231,6 +2286,7 @@ function BattleGroundEnemies:PlayerDead()
         playerButton:UpdateRange(false, true)
         local unitID = playerButton.unitID
         if playerButton.SpecClassPriority and playerButton.SpecClassPriority:IsCompoundLiveCCUnit(unitID) then
+
           playerButton.SpecClassPriority:SetLiveCCUnit(nil)
         end
       end
@@ -2239,6 +2295,7 @@ function BattleGroundEnemies:PlayerDead()
 end
 
 function BattleGroundEnemies:PlayerAlive()
+
   local mainframes = { self.Enemies, self.Allies }
   for _, mf in ipairs(mainframes) do
     if mf and mf.PlayerList then
@@ -2247,6 +2304,7 @@ function BattleGroundEnemies:PlayerAlive()
       end
     end
   end
+
   for allyName, allyButton in pairs(self.Allies.Players) do
     allyButton:UpdateTarget()
   end
@@ -2258,9 +2316,9 @@ function BattleGroundEnemies:PlayerAlive()
 end
 
 function BattleGroundEnemies:PLAYER_ALIVE()
-  if UnitIsGhost("player") then 
+  if UnitIsGhost("player") then
     self:PlayerDead()
-  else 
+  else
     self:PlayerAlive()
   end
 end
@@ -2277,9 +2335,12 @@ function BattleGroundEnemies:ResetAllDeadStates()
         if playerButton.isDead then
           playerButton:PlayerIsAlive()
         end
+
         playerButton:UpdateHealth(nil, 1, 0, 100, 1)
+
         playerButton.RaidTargetIconIndex = nil
         playerButton:DispatchEvent("UpdateRaidTargetIcon", nil)
+
         if playerButton.Trinket then
           playerButton.Trinket:Reset()
         end
@@ -2291,7 +2352,7 @@ end
 function BattleGroundEnemies:UNIT_TARGET(unitID)
   local playerButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
 
-  if playerButton and playerButton ~= self.UserButton then 
+  if playerButton and playerButton ~= self.UserButton then
     playerButton:UpdateTarget()
   end
 
@@ -2301,6 +2362,7 @@ function BattleGroundEnemies:UNIT_TARGET(unitID)
       local targetName = self:GetCanonicalUnitName(targetUnitID)
       local enemyButton = targetName and self.Enemies.Players[targetName]
       if enemyButton then
+
         enemyButton:UNIT_HEALTH(targetUnitID)
         enemyButton:UNIT_POWER_FREQUENT(targetUnitID)
       end
@@ -2374,6 +2436,7 @@ function BattleGroundEnemies:ToggleRaidFrames()
   end
   local hidden = (self.states.real.isInArena and self.db.profile.DisableRaidFramesInArena)
     or (self.states.real.isInBattleground and self.db.profile.DisableRaidFramesInBattleground)
+
   changeVisibility(CompactRaidFrameContainer, not hidden)
   changeVisibility(CompactRaidFrameManager, not hidden)
   changeVisibility(CompactPartyFrame, not hidden)
@@ -2382,6 +2445,7 @@ end
 
 local hookedFrameGenerators = {}
 function BattleGroundEnemies:InstallBlizzardFrameHooks()
+
   for _, name in ipairs({ "CompactArenaFrame_Generate", "CompactPartyFrame_Generate" }) do
     if type(_G[name]) == "function" and not hookedFrameGenerators[name] then
       hookedFrameGenerators[name] = true
@@ -2412,7 +2476,7 @@ function BattleGroundEnemies:UpdateArenaPlayers()
     return
   end
 
-  if #BattleGroundEnemies.Enemies.CurrentPlayerOrder > 0 or #BattleGroundEnemies.Allies.CurrentPlayerOrder > 0 then 
+  if #BattleGroundEnemies.Enemies.CurrentPlayerOrder > 0 or #BattleGroundEnemies.Allies.CurrentPlayerOrder > 0 then
     local desiredByArenaID = {}
     local numArenaOpponents = GetNumArenaOpponents()
     for i = 1, 15 do
@@ -2421,12 +2485,14 @@ function BattleGroundEnemies:UpdateArenaPlayers()
       for _, btn in ipairs(BattleGroundEnemies.Enemies.PlayerList) do
         if btn.PlayerDetails and btn.PlayerDetails.PlayerArenaUnitID == unitID then
           if btn.status == 1 then
+
             desiredByArenaID[unitID] = btn
             break
           end
           fallbackButton = fallbackButton or btn
         end
       end
+
       if not desiredByArenaID[unitID] and not fallbackButton and i <= numArenaOpponents then
         fallbackButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
       end
@@ -2447,16 +2513,19 @@ function BattleGroundEnemies:UpdateArenaPlayers()
       local unitID = "arena" .. i
       local playerButton = desiredByArenaID[unitID]
       if playerButton then
+
         playerButton.PlayerDetails.PlayerArenaUnitID = unitID
         if i <= numArenaOpponents then
           playerButton:ArenaOpponentShown(unitID)
         elseif playerButton.SetBindings then
+
           playerButton:SetBindings()
         end
       end
     end
   end
   if self.states.real.isInArena and #self.Enemies.PlayerList == 0 and self.Enemies:ShouldBeEnabled() then
+
     C_Timer.After(1, function()
       self:UpdateArenaPlayers()
     end)
@@ -2468,7 +2537,7 @@ local UpdateArenaPlayersTicker
 function BattleGroundEnemies:DebounceUpdateArenaPlayers()
   if UpdateArenaPlayersTicker then
     UpdateArenaPlayersTicker:Cancel()
-  end 
+  end
 
   if not self.states.real.isInArena and not self.states.real.isInBattleground then
     return
@@ -2480,6 +2549,7 @@ function BattleGroundEnemies:DebounceUpdateArenaPlayers()
 end
 
 function BattleGroundEnemies:CheckForArenaEnemies()
+
   if GetNumArenaOpponents() == 0 then
     C_Timer.After(2, function()
       self:DebounceUpdateArenaPlayers()
@@ -2489,27 +2559,29 @@ function BattleGroundEnemies:CheckForArenaEnemies()
   end
 end
 
-BattleGroundEnemies.PLAYER_UNGHOST = BattleGroundEnemies.PlayerAlive 
+BattleGroundEnemies.PLAYER_UNGHOST = BattleGroundEnemies.PlayerAlive
 
 function BattleGroundEnemies:GetBuffsAndDebuffsForMap(mapId)
   if not mapId then
     return
   end
+
   return Data.BattlegroundspezificBuffs and Data.BattlegroundspezificBuffs[mapId]
 end
 
 function BattleGroundEnemies:UpdateMapID(retries)
   retries = retries or 0
+
   local mapId = C_Map.GetBestMapForUnit("player")
 
-  if mapId and mapId ~= -1 and mapId ~= 0 then 
+  if mapId and mapId ~= -1 and mapId ~= 0 then
     self.states.real.currentMapId = mapId
   else
     self.states.real.currentMapId = false
     if retries > 5 then
       return
     end
-    C_Timer.After(2, function() 
+    C_Timer.After(2, function()
       self:UpdateMapID(retries + 1)
     end)
   end
@@ -2538,6 +2610,7 @@ local SCORE_ROW_FIELDS = {
   "honorLevel",
   "roleAssigned",
   "stats",
+
   "localizedClass",
   "englishClass",
   "localizedRace",
@@ -2593,7 +2666,6 @@ local function parseBattlefieldScore(index, result)
     result.realmName = realmName
   end
 
-
   return result
 end
 
@@ -2621,10 +2693,6 @@ function BattleGroundEnemies:UpdateFriendlyScoreboardSpecs()
     end
   end
 end
-
-
-
-
 
 local function clearArenaOpponentBindings(self)
   for i = 1, 15 do
@@ -2679,19 +2747,20 @@ function BattleGroundEnemies:PVP_MATCH_STATE_CHANGED()
   end
 
   if state == Enum.PvPMatchState.Complete or state == Enum.PvPMatchState.Inactive then
+
     self._ccSpellCache = nil
   end
-
-
 
   if state == Enum.PvPMatchState.Engaged then
     self.betweenRounds = false
     if self.states.real.isInArena then
+
       clearArenaOpponentBindings(self)
       self:UpdateArenaPlayers()
       self:CheckForArenaEnemies()
     end
     setLiveCCForAllRows(true)
+
     self:RAID_TARGET_UPDATE()
   elseif state == Enum.PvPMatchState.Complete or state == Enum.PvPMatchState.PostRound then
     self:UPDATE_BATTLEFIELD_SCORE()
@@ -2702,16 +2771,19 @@ function BattleGroundEnemies:PVP_MATCH_STATE_CHANGED()
     self:HarvestPlayerHistory()
 
     if state == Enum.PvPMatchState.PostRound then
+
       self._ccSpellCache = nil
 
       self:ResetAllDeadStates()
       self.betweenRounds = true
       setLiveCCForAllRows(false)
     else
+
       self:Disable()
     end
   elseif state == Enum.PvPMatchState.Inactive then
     self.betweenRounds = false
+
     self._harvestedThisMatch = nil
   end
 end
@@ -2744,6 +2816,7 @@ function BattleGroundEnemies:HarvestPlayerHistory()
   local numScores = GetNumBattlefieldScores()
   for i = 1, numScores do
     local scoreInfo = C_PvP.GetScoreInfo(i)
+
     local nameOk = scoreInfo
       and type(scoreInfo.name) == "string"
       and not (issecretvalue and issecretvalue(scoreInfo.name))
@@ -2762,9 +2835,10 @@ function BattleGroundEnemies:HarvestPlayerHistory()
         if btn and btn.PlayerDetails then
           local g = btn.PlayerDetails.gender
           if g and not (issecretvalue and issecretvalue(g)) then
-            sex = g 
+            sex = g
           end
           local gn = btn.PlayerDetails.GuildName
+
           if gn ~= nil and not (issecretvalue and issecretvalue(gn)) then
             guild = gn
           end
@@ -2773,9 +2847,11 @@ function BattleGroundEnemies:HarvestPlayerHistory()
             powerType = pt
           end
         end
+
         if scoreInfo.guid and not (issecretvalue and issecretvalue(scoreInfo.guid)) then
           local ok, _, _, _, _, gpiSex, _, rl = pcall(GetPlayerInfoByGUID, scoreInfo.guid)
           if ok then
+
             realm = realm or rl
             if not sex and gpiSex then
               sex = LEGACY_TO_MODERN_SEX[gpiSex] or gpiSex
@@ -2826,11 +2902,13 @@ function BattleGroundEnemies:HarvestRaidRoster()
     if not UnitExists(unit) then
       return
     end
+
     local isPlayer = UnitIsPlayer(unit)
     if not isPlayer then
       return
     end
     local guid = UnitGUID(unit)
+
     if type(guid) ~= "string" or guid:match("^Player%-%d+%-[%dA-Fa-f]+$") == nil then
       return
     end
@@ -2843,20 +2921,21 @@ function BattleGroundEnemies:HarvestRaidRoster()
     local existing = db.PlayerHistory[key] or {}
 
     local classToken = UnitClassBase(unit)
-    local raceName = UnitRace(unit) 
+    local raceName = UnitRace(unit)
     if not classToken and not raceName then
       return
     end
 
-    local gender = UnitSexBase(unit) 
+    local gender = UnitSexBase(unit)
     local honor = UnitHonorLevel(unit)
-    local powerType = UnitPowerType(unit) 
+    local powerType = UnitPowerType(unit)
 
     local guildName = GetGuildInfo(unit)
     local guildToStore
     if guildName then
       guildToStore = guildName
     else
+
       guildToStore = false
     end
 
@@ -2875,10 +2954,10 @@ function BattleGroundEnemies:HarvestRaidRoster()
       GuildName = guildToStore,
       lastPowerType = powerType or existing.lastPowerType,
       realmName = realm or existing.realmName,
-      lastSpec = existing.lastSpec, 
-      lastRole = existing.lastRole, 
+      lastSpec = existing.lastSpec,
+      lastRole = existing.lastRole,
       honorLevel = honor or existing.honorLevel,
-      seenCount = existing.seenCount or 0, 
+      seenCount = existing.seenCount or 0,
       lastSeenAt = now,
     }
   end
@@ -2890,6 +2969,7 @@ function BattleGroundEnemies:HarvestRaidRoster()
       harvestUnit("raid" .. i)
     end
   elseif IsInGroup() then
+
     local n = (GetNumGroupMembers() or 0) - 1
     for i = 1, n do
       harvestUnit("party" .. i)
@@ -2901,6 +2981,7 @@ function BattleGroundEnemies:SetAllyFaction(allyFaction)
   local changed = self.AllyFaction ~= allyFaction
   self.EnemyFaction = allyFaction == 0 and 1 or 0
   self.AllyFaction = allyFaction
+
   if changed then
     if self.Enemies and self.Enemies.UpdatePlayerCountText then
       self.Enemies:UpdatePlayerCountText()
@@ -2923,8 +3004,10 @@ local function getArenaPartyPeerNames(self)
 end
 
 function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
+
   local scoreboardShown = (PVPMatchScoreboard and PVPMatchScoreboard:IsShown())
     or (PVPMatchResults and PVPMatchResults:IsShown())
+
   if self._reassertingScoreboard then
     return
   end
@@ -2938,13 +3021,14 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
     end
   end
 
-
   if self.AllyFaction == nil then
+
     if not self._pvpGracePeriodElapsed then
       return
     end
 
     local ok, myInfo = pcall(C_PvP.GetScoreInfoByPlayerGuid, UnitGUID("player"))
+
     if
       ok
       and myInfo
@@ -2976,6 +3060,7 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
       end
 
       if raidNames and next(raidNames) then
+
         local REQUIRED_PEERS = self.states.real.isInArena and GetNumGroupMembers() == 2 and 1 or 2
         local agreed = 0
         for i = 1, GetNumBattlefieldScores() do
@@ -2992,6 +3077,7 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
                 break
               end
             else
+
               break
             end
           end
@@ -3013,6 +3099,7 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
   end
 
   if not self.Enemies:ShouldBeEnabled() then
+
     if not self.Enemies._disabledTeardownDone then
       self.Enemies:RemoveAllPlayersFromAllSources()
       self._lastEnemyCount = nil
@@ -3025,7 +3112,6 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
   if numEnemies and self._lastEnemyCount == numEnemies then
     return
   end
-  self._lastEnemyCount = numEnemies
 
   BattleGroundEnemies.Enemies:BeforePlayerSourceUpdate(self.consts.PlayerSources.Scoreboard)
 
@@ -3039,16 +3125,19 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
       scoreRowPool[i] = row
     end
     local score = parseBattlefieldScore(i, row)
+
     if score and score.faction and score.name and score.classToken then
       if score.faction == self.EnemyFaction then
         BattleGroundEnemies.Enemies:AddPlayerToSource(self.consts.PlayerSources.Scoreboard, score)
       elseif score.faction == self.AllyFaction then
+
         BattleGroundEnemies.scoreboardSpecByName[self:CanonicalName(score.name)] = score.talentSpec
       end
     end
   end
 
   BattleGroundEnemies.Enemies:AfterPlayerSourceUpdate()
+  self._lastEnemyCount = numEnemies
 
   local allySpecCount = 0
   for _ in pairs(BattleGroundEnemies.scoreboardSpecByName) do
@@ -3066,6 +3155,7 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
 end
 
 function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
+
   local _, instanceType = IsInInstance()
   if instanceType ~= "pvp" and instanceType ~= "arena" and not self:IsTestmodeActive() then
     return
@@ -3073,8 +3163,6 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
   self.Allies:BeforePlayerSourceUpdate(self.consts.PlayerSources.GroupMembers)
   self.Allies.groupLeader = nil
   self.Allies.assistants = {}
-
-
 
   local numGroupMembers = GetNumGroupMembers()
   self.Allies:SetRealPlayerCount(numGroupMembers)
@@ -3087,7 +3175,7 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
 
   if buildAllies then
     if IsInRaid() then
-      for i = 1, numGroupMembers do 
+      for i = 1, numGroupMembers do
         local name, rank, _, _, _, classToken, _, _, _, role, _, _ = GetRaidRosterInfo(i)
         if UsesSurnames then
           name = self:GetCanonicalUnitName("raid" .. i)
@@ -3096,11 +3184,13 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
         if type(name) == "string" and self:CanonicalName(name) == self.UserDetails.PlayerName then
           selfRaidRole = role
         elseif type(name) == "string" and rank and classToken then
+
           self.Allies:AddGroupMember(name, rank == 2, rank == 1, classToken, "raid" .. i, role)
           addedCount = addedCount + 1
         end
       end
     else
+
       for i = 1, numGroupMembers do
         local unitID = "party" .. i
         local name = self:GetCanonicalUnitName(unitID)
@@ -3153,6 +3243,7 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
       self.allyRosterRetryTimer = C_Timer.NewTicker(1, function()
         retries = retries + 1
         self:GROUP_ROSTER_UPDATE()
+
         if self.allyRosterRetryTimer and retries >= 30 then
           self.allyRosterRetryTimer:Cancel()
           self.allyRosterRetryTimer = nil
@@ -3160,6 +3251,7 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
       end)
     end
   else
+
     if self.allyRosterRetryTimer then
       self.allyRosterRetryTimer:Cancel()
       self.allyRosterRetryTimer = nil
@@ -3173,9 +3265,7 @@ end
 
 BattleGroundEnemies.PARTY_LEADER_CHANGED = BattleGroundEnemies.GROUP_ROSTER_UPDATE
 
-
 function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
-
 
   if self.states.testmodeActive then
     self:DisableTestMode()
@@ -3183,6 +3273,7 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
 
   wipe(self.ArenaIDToPlayerButton)
   self.Enemies:RemoveAllPlayersFromAllSources()
+
   self._lastEnemyCount = nil
 
   local prevInstanceType = self.cachedInstanceType
@@ -3192,8 +3283,10 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
   local enteringPvP = (zone == "pvp" or zone == "arena") and prevInstanceType ~= zone
   local leavingPvP = (prevInstanceType == "pvp" or prevInstanceType == "arena") and zone ~= prevInstanceType
   if enteringPvP or leavingPvP then
+
     self.AllyFaction = nil
     self.EnemyFaction = nil
+
     if self._pvpGraceTimer then
       self._pvpGraceTimer:Cancel()
       self._pvpGraceTimer = nil
@@ -3204,6 +3297,7 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
         self._pvpGracePeriodElapsed = true
         self._pvpGraceTimer = nil
       end)
+
       self.Allies._warnedNoCustomProfile = nil
       self.Enemies._warnedNoCustomProfile = nil
     end
@@ -3214,11 +3308,12 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
 
     if zone == "arena" then
       BattleGroundEnemies.states.real.isInArena = true
+
       self:ARENA_COOLDOWNS_UPDATE()
     else
       BattleGroundEnemies.states.real.isInBattleground = true
 
-      C_Timer.After(5, function() 
+      C_Timer.After(5, function()
         if C_PvP then
           self.states.real.isRatedBG = not not C_PvP.IsRatedBattleground and C_PvP.IsRatedBattleground()
           self.states.real.isSoloRBG = not not C_PvP.IsSoloRBG and C_PvP.IsSoloRBG()
@@ -3227,7 +3322,7 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
           self.states.real.isSoloRBG = false
         end
 
-        self:UPDATE_BATTLEFIELD_SCORE() 
+        self:UPDATE_BATTLEFIELD_SCORE()
 
         self.Allies:SelectPlayerCountProfile(true)
         self:GROUP_ROSTER_UPDATE()
@@ -3238,6 +3333,7 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
     self.states.real.isInBattleground = false
     self.states.real.isSoloRBG = false
     self.states.real.isRatedBG = false
+
     self.Enemies:SelectPlayerCountProfile(true)
     self.Allies:SelectPlayerCountProfile(true)
   end

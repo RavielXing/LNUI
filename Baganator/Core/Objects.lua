@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 Baganator = {API = { Constants = {} }}
 addonTable.Core = {}
@@ -8,6 +8,7 @@ addonTable.Search = {}
 addonTable.ItemViewCommon = {
   Utilities = {}
 }
+addonTable.Gamepad = {}
 addonTable.ViewManagement = {}
 addonTable.SingleViews = {}
 addonTable.CategoryViews = {}

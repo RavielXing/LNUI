@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -49,10 +50,8 @@ local ItemStatus = ns.tooltip.ItemStatus
 
 local DC = ns.DRAGON_CUSTOMIZATIONS
 
-
 local map = Map({id = 2022, settings = true})
 local nel = Map({id = 2080, settings = true, secret = true})
-
 
 map.nodes[63695509] = RareElite({
     id = 193132,
@@ -64,11 +63,11 @@ map.nodes[63695509] = RareElite({
         Achievement({id = 16676, criteria = 56045}),
         DC.CliffsideWylderdrake.BlackHorns, DC.WindborneVelocidrake.ClubTail,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200683, slot = L['plate']}), 
-        Transmog({item = 200244, slot = L['leather']}), 
-        Transmog({item = 200246, slot = L['staff']}) 
+        Transmog({item = 200683, slot = L['plate']}),
+        Transmog({item = 200244, slot = L['leather']}),
+        Transmog({item = 200246, slot = L['staff']})
     }
-}) 
+})
 
 map.nodes[58634021] = Rare({
     id = 187945,
@@ -78,9 +77,9 @@ map.nodes[58634021] = Rare({
         Achievement({id = 16676, criteria = 56035}),
         DC.HighlandDrake.FinnedBack, DC.CliffsideWylderdrake.FinnedCheek,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200245, slot = L['2h_mace']}) 
+        Transmog({item = 200245, slot = L['2h_mace']})
     }
-}) 
+})
 
 map.nodes[54517174] = RareElite({
     id = 193135,
@@ -89,13 +88,13 @@ map.nodes[54517174] = RareElite({
     interval = ns.Intervals.Interval14h({id = 26}),
     rewards = {
         Achievement({id = 16676, criteria = 56041}),
-        Transmog({item = 200229, slot = L['cloth']}), 
+        Transmog({item = 200229, slot = L['cloth']}),
         DC.HighlandDrake.TanHorns, DC.RenewedProtoDrake.SnubSnout, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200267, slot = L['plate']}), 
-        Transmog({item = 200259, slot = L['shield']}) 
+        Transmog({item = 200267, slot = L['plate']}),
+        Transmog({item = 200259, slot = L['shield']})
     }
-}) 
+})
 
 map.nodes[28635882] = RareElite({
     id = 190986,
@@ -106,17 +105,17 @@ map.nodes[28635882] = RareElite({
         DC.RenewedProtoDrake.ImpalerHorns, DC.HighlandDrake.ToothyMouth,
         DC.CliffsideWylderdrake.HeadMane, DC.HighlandDrake.ManedHead, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Transmog({item = 200247, slot = L['1h_mace']}), 
-        Transmog({item = 200252, slot = L['gun']}) 
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Transmog({item = 200247, slot = L['1h_mace']}),
+        Transmog({item = 200252, slot = L['gun']})
     }
-}) 
+})
 
 map.nodes[52916529] = Rare({
     id = 192738,
@@ -127,7 +126,7 @@ map.nodes[52916529] = Rare({
         Achievement({id = 16676, criteria = 56038}),
         DC.RenewedProtoDrake.ImpalerHorns, DC.HighlandDrake.ToothyMouth,
         DC.CliffsideWylderdrake.HeadMane, DC.HighlandDrake.ManedHead, Spacer(),
-        Section(L['shared_drops']), Transmog({item = 200133, slot = L['fist']}) 
+        Section(L['shared_drops']), Transmog({item = 200133, slot = L['fist']})
     },
     pois = {
         Path({
@@ -137,7 +136,7 @@ map.nodes[52916529] = Rare({
             39516811, 35897202, 33547067, 33146983
         })
     }
-}) 
+})
 
 map.nodes[26847642] = RareElite({
     id = 193198,
@@ -146,14 +145,14 @@ map.nodes[26847642] = RareElite({
     note = L['captain_lancer_note'],
     rewards = {
         Achievement({id = 16676, criteria = 56050}),
-        Transmog({item = 200286, slot = L['polearm']}), 
+        Transmog({item = 200286, slot = L['polearm']}),
         DC.CliffsideWylderdrake.BluntSpikedTail,
         DC.CliffsideWylderdrake.HornedNose, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200757, slot = L['plate']}), 
-        Transmog({item = 200169, slot = L['1h_mace']}) 
+        Transmog({item = 200757, slot = L['plate']}),
+        Transmog({item = 200169, slot = L['1h_mace']})
     }
-}) 
+})
 
 local CauldronbearerBlakor = Class('cauldronbearerblakor', RareElite, {
     id = 186783,
@@ -165,8 +164,8 @@ local CauldronbearerBlakor = Class('cauldronbearerblakor', RareElite, {
         DC.CliffsideWylderdrake.BluntSpikedTail,
         DC.CliffsideWylderdrake.HornedNose, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200757, slot = L['plate']}), 
-        Transmog({item = 200169, slot = L['1h_mace']}) 
+        Transmog({item = 200757, slot = L['plate']}),
+        Transmog({item = 200169, slot = L['1h_mace']})
     },
     pois = {
         Path({
@@ -174,7 +173,7 @@ local CauldronbearerBlakor = Class('cauldronbearerblakor', RareElite, {
             30745476, 31135531, 31195583, 31085619, 30535596
         }), Path({29336233, 26585932, 26285992, 26015953, 26485842, 26335790})
     }
-}) 
+})
 
 map.nodes[30575625] = CauldronbearerBlakor()
 map.nodes[27826071] = CauldronbearerBlakor()
@@ -185,24 +184,24 @@ map.nodes[29935074] = RareElite({
     quest = 74043,
     location = L['in_cave'],
     rewards = {
-        Achievement({id = 16676, criteria = 56060}), 
+        Achievement({id = 16676, criteria = 56060}),
         DC.RenewedProtoDrake.HeavyHorns, DC.WindborneVelocidrake.ClubTail,
         DC.WindborneVelocidrake.ClusterHorns,
         DC.CliffsideWylderdrake.BlackHorns, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200292, slot = L['plate']}), 
-        Transmog({item = 200683, slot = L['plate']}), 
-        Transmog({item = 200199, slot = L['mail']}), 
-        Transmog({item = 200294, slot = L['mail']}), 
-        Transmog({item = 200244, slot = L['leather']}), 
-        Transmog({item = 200313, slot = L['cloak']}), 
-        Transmog({item = 200246, slot = L['staff']}), 
-        Transmog({item = 200293, slot = L['warglaive']}), 
-        Transmog({item = 200439, slot = L['offhand']}), 
-        Toy({item = 200198}) 
+        Transmog({item = 200292, slot = L['plate']}),
+        Transmog({item = 200683, slot = L['plate']}),
+        Transmog({item = 200199, slot = L['mail']}),
+        Transmog({item = 200294, slot = L['mail']}),
+        Transmog({item = 200244, slot = L['leather']}),
+        Transmog({item = 200313, slot = L['cloak']}),
+        Transmog({item = 200246, slot = L['staff']}),
+        Transmog({item = 200293, slot = L['warglaive']}),
+        Transmog({item = 200439, slot = L['offhand']}),
+        Toy({item = 200198})
     },
     pois = {POI({29335248, 30535144})}
-}) 
+})
 
 map.nodes[31785474] = RareElite({
     id = 190985,
@@ -211,23 +210,23 @@ map.nodes[31785474] = RareElite({
     note = format(L['obsidian_citadel_rare_note'], 20, '{npc:187447}'),
     rewards = {
         Achievement({id = 16676, criteria = 56053}),
-        Achievement({id = 16496, criteria = 56053}), 
+        Achievement({id = 16496, criteria = 56053}),
         DC.RenewedProtoDrake.ImpalerHorns, DC.HighlandDrake.ToothyMouth,
         DC.CliffsideWylderdrake.HeadMane, DC.HighlandDrake.ManedHead, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200133, slot = L['fist']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Transmog({item = 200247, slot = L['1h_mace']}), 
-        Transmog({item = 200252, slot = L['gun']}), 
-        Toy({item = 200249}) 
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200133, slot = L['fist']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Transmog({item = 200247, slot = L['1h_mace']}),
+        Transmog({item = 200252, slot = L['gun']}),
+        Toy({item = 200249})
     },
-    pois = {POI({27735660})} 
-}) 
+    pois = {POI({27735660})}
+})
 
 map.nodes[60204535] = Rare({
     id = 193217,
@@ -236,17 +235,17 @@ map.nodes[60204535] = Rare({
     rewards = {
         Achievement({id = 16676, criteria = 56039}),
         Achievement({id = 16446, criteria = 55387, note = L['pretty_neat_note']}),
-        Transmog({item = 200219, slot = L['cloak']}), 
+        Transmog({item = 200219, slot = L['cloak']}),
         DC.HighlandDrake.ManedHead, DC.CliffsideWylderdrake.HeadMane, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Toy({item = 200249}) 
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Toy({item = 200249})
     },
     pois = {
         Path({
@@ -262,22 +261,23 @@ map.nodes[60204535] = Rare({
             70444873, 69284969, 68655076, 68265244
         })
     }
-}) 
+})
 
 map.nodes[21626478] = RareElite({
     id = 193134,
     vignette = 5382,
     quest = 73072,
     note = L['enkine_note'],
-    requires = ns.requirement.Item(201092), 
+    requires = ns.requirement.Item(201092),
     rewards = {
         Achievement({id = 16676, criteria = 56049}),
-        Transmog({item = 200167, slot = L['1h_axe']}), 
+        Transmog({item = 200167, slot = L['1h_axe']}),
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200247, slot = L['1h_mace']}), 
-        Transmog({item = 200252, slot = L['gun']}) 
+        Transmog({item = 200247, slot = L['1h_mace']}),
+        Transmog({item = 200252, slot = L['gun']})
+
     }
-}) 
+})
 
 map.nodes[33127632] = RareElite({
     id = 193154,
@@ -290,13 +290,13 @@ map.nodes[33127632] = RareElite({
         DC.CliffsideWylderdrake.HornedJaw, DC.RenewedProtoDrake.WhiteHorns,
         DC.HighlandDrake.ManedHead, DC.CliffsideWylderdrake.HeadMane, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200310, slot = L['cloak']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Transmog({item = 200256, slot = L['offhand']}) 
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200310, slot = L['cloak']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Transmog({item = 200256, slot = L['offhand']})
     }
-}) 
+})
 
 map.nodes[52345829] = Rare({
     id = 196056,
@@ -306,17 +306,17 @@ map.nodes[52345829] = Rare({
         Achievement({id = 16676, criteria = 56033}),
         DC.HighlandDrake.FinnedBack, DC.CliffsideWylderdrake.FinnedCheek,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200245, slot = L['2h_mace']}), 
-        Transmog({item = 200187, slot = L['staff']}) 
+        Transmog({item = 200245, slot = L['2h_mace']}),
+        Transmog({item = 200187, slot = L['staff']})
     }
-}) 
+})
 
 map.nodes[43007465] = Rare({
     id = 193263,
     vignette = nil,
     quest = 73880,
     rewards = {Achievement({id = 16676, criteria = 56037})}
-}) 
+})
 
 map.nodes[34618275] = Rare({
     id = 193266,
@@ -326,16 +326,16 @@ map.nodes[34618275] = Rare({
     rewards = {
         Achievement({id = 16676, criteria = 56055}), DC.HighlandDrake.ManedHead,
         DC.CliffsideWylderdrake.HeadMane, Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Toy({item = 200249}) 
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Toy({item = 200249})
     }
-}) 
+})
 
 map.nodes[39596353] = RareElite({
     id = 186827,
@@ -346,13 +346,13 @@ map.nodes[39596353] = RareElite({
         Achievement({id = 16676, criteria = 56046}), DC.HighlandDrake.ClubTail,
         DC.WindborneVelocidrake.GrayHorns, DC.RenewedProtoDrake.ImpalerHorns,
         DC.HighlandDrake.ToothyMouth, Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200203, slot = L['mail']}), 
-        Transmog({item = 200133, slot = L['fist']}), 
-        Transmog({item = 200247, slot = L['1h_mace']}), 
-        Transmog({item = 200252, slot = L['gun']}), 
-        Transmog({item = 200684, slot = L['2h_sword']}) 
+        Transmog({item = 200203, slot = L['mail']}),
+        Transmog({item = 200133, slot = L['fist']}),
+        Transmog({item = 200247, slot = L['1h_mace']}),
+        Transmog({item = 200252, slot = L['gun']}),
+        Transmog({item = 200684, slot = L['2h_sword']})
     }
-}) 
+})
 
 map.nodes[22207649] = RareElite({
     id = 193152,
@@ -361,17 +361,17 @@ map.nodes[22207649] = RareElite({
     interval = ns.Intervals.Interval14h({id = 22}),
     rewards = {
         Achievement({id = 16676, criteria = 56047}),
-        Transmog({item = 200192, slot = L['1h_mace']}), 
+        Transmog({item = 200192, slot = L['1h_mace']}),
         DC.CliffsideWylderdrake.FinnedNeck,
         DC.WindborneVelocidrake.LargeHeadFin, DC.RenewedProtoDrake.ImpalerHorns,
         DC.HighlandDrake.ToothyMouth, Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200435, slot = L['cloth']}), 
-        Transmog({item = 200133, slot = L['fist']}), 
-        Transmog({item = 200247, slot = L['1h_mace']}), 
-        Transmog({item = 200252, slot = L['gun']}), 
-        Transmog({item = 200151, slot = L['1h_sword']}) 
+        Transmog({item = 200435, slot = L['cloth']}),
+        Transmog({item = 200133, slot = L['fist']}),
+        Transmog({item = 200247, slot = L['1h_mace']}),
+        Transmog({item = 200252, slot = L['gun']}),
+        Transmog({item = 200151, slot = L['1h_sword']})
     }
-}) 
+})
 
 map.nodes[32805248] = RareElite({
     id = 187306,
@@ -380,15 +380,15 @@ map.nodes[32805248] = RareElite({
     note = format(L['obsidian_citadel_rare_note'], 10, '{npc:187275}'),
     rewards = {
         Achievement({id = 16676, criteria = 56988}),
-        Achievement({id = 16496, criteria = 56988}), 
+        Achievement({id = 16496, criteria = 56988}),
         DC.WindborneVelocidrake.ClubTail, DC.CliffsideWylderdrake.BlackHorns,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200683, slot = L['plate']}), 
-        Transmog({item = 200244, slot = L['leather']}), 
-        Transmog({item = 200246, slot = L['staff']}) 
+        Transmog({item = 200683, slot = L['plate']}),
+        Transmog({item = 200244, slot = L['leather']}),
+        Transmog({item = 200246, slot = L['staff']})
     },
-    pois = {POI({32245246})} 
-}) 
+    pois = {POI({32245246})}
+})
 
 map.nodes[56004592] = Rare({
     id = 193256,
@@ -399,11 +399,11 @@ map.nodes[56004592] = Rare({
         DC.RenewedProtoDrake.ClubTail, DC.RenewedProtoDrake.WhiteHorns,
         DC.CliffsideWylderdrake.HeavyHorns, DC.CliffsideWylderdrake.HornedJaw,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200310, slot = L['cloak']}), 
-        Transmog({item = 200165, slot = L['shield']}), 
-        Transmog({item = 200256, slot = L['offhand']}) 
+        Transmog({item = 200310, slot = L['cloak']}),
+        Transmog({item = 200165, slot = L['shield']}),
+        Transmog({item = 200256, slot = L['offhand']})
     }
-}) 
+})
 
 map.nodes[81485082] = RareElite({
     id = 193118,
@@ -415,19 +415,19 @@ map.nodes[81485082] = RareElite({
         DC.CliffsideWylderdrake.FinnedNeck, DC.WindborneVelocidrake.GrayHorns,
         DC.WindborneVelocidrake.LargeHeadFin, DC.HighlandDrake.ClubTail,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200203, slot = L['mail']}), 
-        Transmog({item = 200435, slot = L['cloth']}), 
-        Transmog({item = 200684, slot = L['2h_sword']}), 
-        Transmog({item = 200151, slot = L['1h_sword']}) 
+        Transmog({item = 200203, slot = L['mail']}),
+        Transmog({item = 200435, slot = L['cloth']}),
+        Transmog({item = 200684, slot = L['2h_sword']}),
+        Transmog({item = 200151, slot = L['1h_sword']})
     },
     pois = {
         Path({
             79185296, 80015374, 80215387, 80445368, 80445260, 80555229,
             81385104, 81485082, 81465042, 81314977, 81254941, 81634857,
             81934819, 82554797, 82644782, 82614742
-        }) 
+        })
     }
-}) 
+})
 
 map.nodes[64676939] = RareElite({
     id = 192362,
@@ -436,13 +436,13 @@ map.nodes[64676939] = RareElite({
     note = L['hidden_hornswog_hoard_note'],
     rewards = {
         Achievement({id = 16676, criteria = 57852}),
-        Pet({item = 199916, id = 3365}) 
+        Pet({item = 199916, id = 3365})
     },
     pois = {
         POI({66165529, color = 'White'}), POI({47728360, color = 'Yellow'}),
         POI({39638468, color = 'Blue'})
     }
-}) 
+})
 
 map.nodes[24005896] = RareElite({
     id = 193232,
@@ -454,11 +454,11 @@ map.nodes[24005896] = RareElite({
         DC.CliffsideWylderdrake.BluntSpikedTail,
         DC.CliffsideWylderdrake.HornedNose, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200757, slot = L['plate']}), 
-        Transmog({item = 200169, slot = L['1h_mace']}) 
+        Transmog({item = 200757, slot = L['plate']}),
+        Transmog({item = 200169, slot = L['1h_mace']})
     },
-    pois = {POI({27226096})} 
-}) 
+    pois = {POI({27226096})}
+})
 
 map.nodes[30736110] = RareElite({
     id = 187598,
@@ -469,11 +469,11 @@ map.nodes[30736110] = RareElite({
         DC.CliffsideWylderdrake.HornedNose,
         DC.CliffsideWylderdrake.BluntSpikedTail, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200757, slot = L['plate']}), 
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200169, slot = L['1h_mace']}) 
+        Transmog({item = 200757, slot = L['plate']}),
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200169, slot = L['1h_mace']})
     }
-}) 
+})
 
 map.nodes[46997332] = RareElite({
     id = 193271,
@@ -483,13 +483,13 @@ map.nodes[46997332] = RareElite({
     note = L['shadeslash_note'],
     rewards = {
         Achievement({id = 16676, criteria = 56989}),
-        Transmog({item = 200152, slot = L['1h_sword']}), 
+        Transmog({item = 200152, slot = L['1h_sword']}),
         DC.CliffsideWylderdrake.SweptHorns, DC.HighlandDrake.Ears, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200297, slot = L['1h_mace']}) 
+        Transmog({item = 200297, slot = L['1h_mace']})
     },
     pois = {POI({47727466, 47557369})}
-}) 
+})
 
 map.nodes[23755724] = RareElite({
     id = 189822,
@@ -499,23 +499,23 @@ map.nodes[23755724] = RareElite({
         format(L['obsidian_citadel_rare_note'], 20, '{npc:187284}'),
     rewards = {
         Achievement({id = 16676, criteria = 56054}),
-        Achievement({id = 16496, criteria = 56054}), 
+        Achievement({id = 16496, criteria = 56054}),
         DC.HighlandDrake.ManedHead, DC.CliffsideWylderdrake.HeadMane, Spacer(),
-        Section(L['shared_drops']), Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Toy({item = 200249}) 
+        Section(L['shared_drops']), Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Toy({item = 200249})
     },
     pois = {
         POI({
-            27226096, 
-            26836257 
+            27226096,
+            26836257
         })
     }
-}) 
+})
 
 map.nodes[42892832] = Rare({
     id = 193181,
@@ -523,16 +523,16 @@ map.nodes[42892832] = Rare({
     quest = 73895,
     rewards = {
         Achievement({id = 16676, criteria = 56036}),
-        Transmog({item = 200132, slot = L['dagger']}), 
+        Transmog({item = 200132, slot = L['dagger']}),
         DC.CliffsideWylderdrake.FinnedNeck,
         DC.WindborneVelocidrake.LargeHeadFin, DC.HighlandDrake.ManedHead,
         DC.CliffsideWylderdrake.HeadMane, Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200151, slot = L['1h_sword']}) 
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200151, slot = L['1h_sword']})
     },
     pois = {
         Path({
@@ -544,7 +544,7 @@ map.nodes[42892832] = Rare({
             38143991, 38243859, 38563789, 39213679, 40043547
         })
     }
-}) 
+})
 
 map.nodes[34578950] = RareElite({
     id = 193175,
@@ -553,14 +553,14 @@ map.nodes[34578950] = RareElite({
     note = L['slurpo_snail_note'],
     rewards = {
         Achievement({id = 16676, criteria = 57003}),
-        Transmog({item = 200189, slot = L['plate']}), 
+        Transmog({item = 200189, slot = L['plate']}),
         DC.HighlandDrake.FinnedBack, DC.CliffsideWylderdrake.FinnedCheek,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200245, slot = L['2h_mace']}), 
-        Transmog({item = 200187, slot = L['staff']}) 
+        Transmog({item = 200245, slot = L['2h_mace']}),
+        Transmog({item = 200187, slot = L['staff']})
     },
-    pois = {POI({36028984})} 
-}) 
+    pois = {POI({36028984})}
+})
 
 map.nodes[69486653] = RareElite({
     id = 193120,
@@ -569,16 +569,16 @@ map.nodes[69486653] = RareElite({
     interval = ns.Intervals.Interval14h({id = 11}),
     rewards = {
         Achievement({id = 16676, criteria = 56044}),
-        Transmog({item = 200209, slot = L['mail']}), 
+        Transmog({item = 200209, slot = L['mail']}),
         DC.HighlandDrake.ManedHead, DC.CliffsideWylderdrake.HeadMane, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200133, slot = L['fist']}), 
-        Transmog({item = 200247, slot = L['1h_mace']}), 
-        Transmog({item = 200252, slot = L['gun']}) 
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200133, slot = L['fist']}),
+        Transmog({item = 200247, slot = L['1h_mace']}),
+        Transmog({item = 200252, slot = L['gun']})
     }
-}) 
+})
 
 map.nodes[78514999] = Rare({
     id = 193228,
@@ -587,34 +587,34 @@ map.nodes[78514999] = Rare({
     interval = ns.Intervals.Interval14h({id = 19}),
     rewards = {
         Achievement({id = 16676, criteria = 56042}),
-        Transmog({item = 200281, slot = L['offhand']}), 
+        Transmog({item = 200281, slot = L['offhand']}),
         DC.WindborneVelocidrake.LargeHeadFin,
         DC.CliffsideWylderdrake.FinnedNeck, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200435, slot = L['cloth']}), 
-        Transmog({item = 200151, slot = L['1h_sword']}) 
+        Transmog({item = 200435, slot = L['cloth']}),
+        Transmog({item = 200151, slot = L['1h_sword']})
     },
     pois = {Path({78825133, 78575081, 78475028, 78514999, 78684964, 78674926})}
-}) 
+})
 
 map.nodes[45453540] = Rare({
     id = 193148,
     vignette = 5174,
     quest = 73899,
     rewards = {
-        Achievement({id = 16676, criteria = 56040}), 
+        Achievement({id = 16676, criteria = 56040}),
         DC.CliffsideWylderdrake.HeadMane, DC.HighlandDrake.ManedHead, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Toy({item = 200249}) 
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Toy({item = 200249})
     }
-}) 
+})
 
 map.nodes[33525576] = RareElite({
     id = 187886,
@@ -625,11 +625,11 @@ map.nodes[33525576] = RareElite({
         Achievement({id = 16676, criteria = 56058}),
         DC.WindborneVelocidrake.ClubTail, DC.CliffsideWylderdrake.BlackHorns,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200683, slot = L['plate']}), 
-        Transmog({item = 200244, slot = L['leather']}), 
-        Transmog({item = 200246, slot = L['staff']}) 
+        Transmog({item = 200683, slot = L['plate']}),
+        Transmog({item = 200244, slot = L['leather']}),
+        Transmog({item = 200246, slot = L['staff']})
     }
-}) 
+})
 
 map.nodes[30025534] = RareElite({
     id = 186859,
@@ -638,17 +638,15 @@ map.nodes[30025534] = RareElite({
     note = L['worldcarver_atir_note'],
     rewards = {
         Achievement({id = 16676, criteria = 56052}),
-        Transmog({item = 200213, slot = L['plate']}), 
+        Transmog({item = 200213, slot = L['plate']}),
         DC.RenewedProtoDrake.ImpalerHorns, DC.HighlandDrake.ToothyMouth,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200683, slot = L['plate']}), 
-        Transmog({item = 200133, slot = L['fist']}), 
-        Transmog({item = 200247, slot = L['1h_mace']}), 
-        Transmog({item = 200252, slot = L['gun']}) 
+        Transmog({item = 200683, slot = L['plate']}),
+        Transmog({item = 200133, slot = L['fist']}),
+        Transmog({item = 200247, slot = L['1h_mace']}),
+        Transmog({item = 200252, slot = L['gun']})
     }
-}) 
-
-
+})
 
 map.nodes[33886446] = RareElite({
     id = 193708,
@@ -659,12 +657,12 @@ map.nodes[33886446] = RareElite({
     rewards = {
         Achievement({id = 16678, criteria = 56117}), DC.HighlandDrake.ManedHead,
         DC.CliffsideWylderdrake.HeadMane, Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200133, slot = L['fist']}), 
-        Transmog({item = 200247, slot = L['1h_mace']}) 
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200133, slot = L['fist']}),
+        Transmog({item = 200247, slot = L['1h_mace']})
     }
-}) 
+})
 
 map.nodes[65617410] = RareElite({
     id = 193735,
@@ -678,29 +676,27 @@ map.nodes[65617410] = RareElite({
             id = 16678,
             vignette = nil,
             criteria = {
-                {id = 56119, quest = 74068}, 
-                {id = 56118, quest = 74074}, 
-                {id = 56120, quest = 74084} 
+                {id = 56119, quest = 74068},
+                {id = 56118, quest = 74074},
+                {id = 56120, quest = 74084}
             }
-        }), 
-        ns.reward.Section('{npc:193735}'), 
+        }),
+        ns.reward.Section('{npc:193735}'),
         DC.HighlandDrake.ManedHead, DC.CliffsideWylderdrake.HeadMane,
-        ns.reward.Section('{npc:193634}'), 
+        ns.reward.Section('{npc:193634}'),
         DC.CliffsideWylderdrake.FinnedNeck,
-        DC.WindborneVelocidrake.LargeHeadFin, ns.reward.Section('{npc:193710}'), 
+        DC.WindborneVelocidrake.LargeHeadFin, ns.reward.Section('{npc:193710}'),
         DC.CliffsideWylderdrake.FinnedCheek, DC.HighlandDrake.FinnedBack,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200435, slot = L['cloth']}), 
-        Transmog({item = 200151, slot = L['1h_sword']}), 
-        Transmog({item = 200245, slot = L['2h_mace']}), 
-        Transmog({item = 200187, slot = L['staff']}), 
-        Item({item = 200086}) 
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200435, slot = L['cloth']}),
+        Transmog({item = 200151, slot = L['1h_sword']}),
+        Transmog({item = 200245, slot = L['2h_mace']}),
+        Transmog({item = 200187, slot = L['staff']}),
+        Item({item = 200086})
     }
-}) 
-
-
+})
 
 map.nodes[77302198] = Rare({
     id = 187111,
@@ -711,21 +707,21 @@ map.nodes[77302198] = Rare({
         DC.HighlandDrake.ManedHead, DC.RenewedProtoDrake.ClubTail,
         DC.CliffsideWylderdrake.HeavyHorns, DC.CliffsideWylderdrake.HeadMane,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200682, slot = L['plate']}), 
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200165, slot = L['shield']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Toy({item = 200249}) 
+        Transmog({item = 200682, slot = L['plate']}),
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200165, slot = L['shield']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Toy({item = 200249})
     },
     pois = {
-        POI({77902281}) 
+        POI({77902281})
     }
-}) 
+})
 
 map.nodes[64173289] = Rare({
     id = 191611,
@@ -735,23 +731,23 @@ map.nodes[64173289] = Rare({
         DC.CliffsideWylderdrake.BluntSpikedTail,
         DC.CliffsideWylderdrake.HornedNose, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200757, slot = L['plate']}), 
-        Transmog({item = 200169, slot = L['1h_mace']}) 
+        Transmog({item = 200757, slot = L['plate']}),
+        Transmog({item = 200169, slot = L['1h_mace']})
     }
-}) 
+})
 
 map.nodes[54582137] = Rare({
     id = 195915,
     vignette = 5372,
-    quest = 72839, 
+    quest = 72839,
     rewards = {
         DC.RenewedProtoDrake.ImpalerHorns, DC.HighlandDrake.ToothyMouth,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200252, slot = L['gun']}), 
-        Transmog({item = 200133, slot = L['fist']}), 
-        Transmog({item = 200247, slot = L['1h_mace']}) 
+        Transmog({item = 200252, slot = L['gun']}),
+        Transmog({item = 200133, slot = L['fist']}),
+        Transmog({item = 200247, slot = L['1h_mace']})
     }
-}) 
+})
 
 map.nodes[54728225] = Rare({
     id = 187209,
@@ -762,20 +758,20 @@ map.nodes[54728225] = Rare({
         DC.WindborneVelocidrake.ClubTail, DC.RenewedProtoDrake.HeavyHorns,
         DC.WindborneVelocidrake.ClusterHorns, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200292, slot = L['plate']}), 
-        Transmog({item = 200683, slot = L['plate']}), 
-        Transmog({item = 200199, slot = L['mail']}), 
-        Transmog({item = 200254, slot = L['mail']}), 
-        Transmog({item = 200294, slot = L['mail']}), 
-        Transmog({item = 200244, slot = L['leather']}), 
-        Transmog({item = 200313, slot = L['cloak']}), 
-        Transmog({item = 200246, slot = L['staff']}), 
-        Transmog({item = 200253, slot = L['dagger']}), 
-        Transmog({item = 200293, slot = L['warglaive']}), 
-        Transmog({item = 200439, slot = L['offhand']}), 
-        Toy({item = 200198}) 
+        Transmog({item = 200292, slot = L['plate']}),
+        Transmog({item = 200683, slot = L['plate']}),
+        Transmog({item = 200199, slot = L['mail']}),
+        Transmog({item = 200254, slot = L['mail']}),
+        Transmog({item = 200294, slot = L['mail']}),
+        Transmog({item = 200244, slot = L['leather']}),
+        Transmog({item = 200313, slot = L['cloak']}),
+        Transmog({item = 200246, slot = L['staff']}),
+        Transmog({item = 200253, slot = L['dagger']}),
+        Transmog({item = 200293, slot = L['warglaive']}),
+        Transmog({item = 200439, slot = L['offhand']}),
+        Toy({item = 200198})
     }
-}) 
+})
 
 map.nodes[24135392] = RareElite({
     id = 189289,
@@ -785,12 +781,12 @@ map.nodes[24135392] = RareElite({
     rewards = {
         DC.CliffsideWylderdrake.BlackHorns, DC.WindborneVelocidrake.ClubTail,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200683, slot = L['plate']}), 
-        Transmog({item = 200244, slot = L['leather']}), 
-        Transmog({item = 200246, slot = L['staff']}) 
+        Transmog({item = 200683, slot = L['plate']}),
+        Transmog({item = 200244, slot = L['leather']}),
+        Transmog({item = 200246, slot = L['staff']})
     },
-    pois = {POI({27226096})} 
-}) 
+    pois = {POI({27226096})}
+})
 
 map.nodes[81133794] = Rare({
     id = 184853,
@@ -800,37 +796,37 @@ map.nodes[81133794] = Rare({
     rewards = {
         DC.CliffsideWylderdrake.HeadMane, DC.HighlandDrake.ManedHead, Spacer(),
         Section(L['shared_drops']),
-        Transmog({item = 200195, slot = L['plate']}), 
-        Transmog({item = 200186, slot = L['mail']}), 
-        Transmog({item = 200174, slot = L['leather']}), 
-        Transmog({item = 200244, slot = L['leather']}), 
-        Transmog({item = 200442, slot = L['leather']}), 
-        Transmog({item = 200193, slot = L['cloth']}), 
-        Transmog({item = 200131, slot = L['dagger']}), 
-        Transmog({item = 200232, slot = L['warglaive']}), 
-        Toy({item = 200249}) 
+        Transmog({item = 200195, slot = L['plate']}),
+        Transmog({item = 200186, slot = L['mail']}),
+        Transmog({item = 200174, slot = L['leather']}),
+        Transmog({item = 200244, slot = L['leather']}),
+        Transmog({item = 200442, slot = L['leather']}),
+        Transmog({item = 200193, slot = L['cloth']}),
+        Transmog({item = 200131, slot = L['dagger']}),
+        Transmog({item = 200232, slot = L['warglaive']}),
+        Toy({item = 200249})
     },
     pois = {
-        POI({81713719}) 
+        POI({81713719})
     }
-}) 
+})
 
 map.nodes[60598285] = Rare({
     id = 193171,
     vignette = 5387,
     quest = 72850,
     rewards = {
-        Transmog({item = 200208, slot = L['cloth']}), 
+        Transmog({item = 200208, slot = L['cloth']}),
         DC.WindborneVelocidrake.SweptHorns, DC.RenewedProtoDrake.PurpleHair,
         DC.RenewedProtoDrake.HeavyHorns, DC.WindborneVelocidrake.ClusterHorns,
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200292, slot = L['plate']}), 
-        Transmog({item = 200314, slot = L['cloth']}), 
-        Transmog({item = 200306, slot = L['cloak']}), 
-        Transmog({item = 200313, slot = L['cloak']}), 
-        Toy({item = 200198}) 
+        Transmog({item = 200292, slot = L['plate']}),
+        Transmog({item = 200314, slot = L['cloth']}),
+        Transmog({item = 200306, slot = L['cloak']}),
+        Transmog({item = 200313, slot = L['cloak']}),
+        Toy({item = 200198})
     }
-}) 
+})
 
 map.nodes[42203960] = RareElite({
     id = 186200,
@@ -838,15 +834,14 @@ map.nodes[42203960] = RareElite({
     quest = 74000,
     interval = ns.Intervals.Interval14h({id = 16}),
     rewards = {
-        Transmog({item = 200243, slot = L['cloth']}), 
-        Transmog({item = 200171, slot = L['1h_sword']}), 
-        Transmog({item = 200175, slot = L['2h_mace']}), 
+        Transmog({item = 200243, slot = L['cloth']}),
+        Transmog({item = 200171, slot = L['1h_sword']}),
+        Transmog({item = 200175, slot = L['2h_mace']}),
         DC.CliffsideWylderdrake.BluntSpikedTail,
-        DC.CliffsideWylderdrake.HornedNose, 
+        DC.CliffsideWylderdrake.HornedNose,
         DC.HighlandDrake.HairyCheek
     }
-}) 
-
+})
 
 map.nodes[68085669] = RareElite({
     id = 187745,
@@ -855,10 +850,10 @@ map.nodes[68085669] = RareElite({
     rewards = {
         DC.WindborneVelocidrake.SpikedBack, DC.HighlandDrake.StripedPattern,
         DC.HighlandDrake.CrestedBrow, Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200758, slot = L['plate']}), 
-        Transmog({item = 200138, slot = L['polearm']}), 
-        Transmog({item = 200299, slot = L['1h_sword']}), 
-        Transmog({item = 200303, slot = L['staff']}) 
+        Transmog({item = 200758, slot = L['plate']}),
+        Transmog({item = 200138, slot = L['polearm']}),
+        Transmog({item = 200299, slot = L['1h_sword']}),
+        Transmog({item = 200303, slot = L['staff']})
     },
     pois = {
         Path({
@@ -868,34 +863,33 @@ map.nodes[68085669] = RareElite({
             67895853, 68225830, 68255779, 67815693
         })
     }
-}) 
+})
 
-
-map.nodes[40454136] = Treasure({ 
+map.nodes[40454136] = Treasure({
     quest = 70599,
     requires = {
-        ns.requirement.Quest(72709), 
-        ns.requirement.Quest(70527, '{item:199061}') 
+        ns.requirement.Quest(72709),
+        ns.requirement.Quest(70527, '{item:199061}')
     },
     note = L['bubble_drifter_note'],
     rewards = {
         Achievement({id = 16297, criteria = 54699}),
-        Pet({item = 193852, id = 3269}) 
+        Pet({item = 193852, id = 3269})
     },
     pois = {POI({40944146})}
-}) 
+})
 
 map.nodes[69314658] = Treasure({
     quest = 70346,
     note = L['dead_mans_chestplate_note'],
     rewards = {
-        Achievement({id = 16297, criteria = 54702}), 
-        Transmog({item = 202190}), 
-        Transmog({item = 202191}), 
-        Transmog({item = 202192}), 
-        Transmog({item = 202193}) 
+        Achievement({id = 16297, criteria = 54702}),
+        Transmog({item = 202190}),
+        Transmog({item = 202191}),
+        Transmog({item = 202192}),
+        Transmog({item = 202193})
     }
-}) 
+})
 
 map.nodes[58525302] = Treasure({
     quest = 65646,
@@ -903,68 +897,68 @@ map.nodes[58525302] = Treasure({
     note = L['misty_treasure_chest_note'],
     rewards = {
         Achievement({id = 16297, criteria = 55403}),
-        Item({item = 202194, note = L['bag']}) 
+        Item({item = 202194, note = L['bag']})
     }
-}) 
+})
 
 map.nodes[29454699] = Treasure({
     quest = 72020,
     location = L['in_cave'],
     note = L['onyx_gem_cluster_note'],
     requires = {
-        ns.requirement.Reputation(2507, 21, true), 
-        ns.requirement.Quest(70833), 
-        ns.requirement.Quest(72021, '{item:200738}') 
+        ns.requirement.Reputation(2507, 21, true),
+        ns.requirement.Quest(70833),
+        ns.requirement.Quest(72021, '{item:200738}')
     },
     rewards = {
-        Achievement({id = 16297, criteria = 55448}), 
-        Item({item = 200867}) 
+        Achievement({id = 16297, criteria = 55448}),
+        Item({item = 200867})
     },
     pois = {POI({46948289, 29335248, 30535144})}
-}) 
+})
 
 map.nodes[65804182] = Treasure({
     quest = 70600,
     note = L['golden_dragon_goblet_note'],
     requires = {
-        ns.requirement.Quest(72709), 
-        ns.requirement.Quest(70409, '{item:198854}') 
+        ns.requirement.Quest(72709),
+        ns.requirement.Quest(70409, '{item:198854}')
     },
     rewards = {
-        Achievement({id = 16297, criteria = 54698}), 
-        Toy({item = 202019}) 
+        Achievement({id = 16297, criteria = 54698}),
+        Toy({item = 202019})
     },
     pois = {POI({77992943})}
-}) 
+})
 
 map.nodes[61347079] = Treasure({
     quest = 70598,
     note = L['gem_cluster_note'],
     requires = {
-        ns.requirement.Reputation(2507, 21, true), 
-        ns.requirement.Quest(70833), 
-        ns.requirement.Quest(70528, '{item:199062}') 
+        ns.requirement.Reputation(2507, 21, true),
+        ns.requirement.Quest(70833),
+        ns.requirement.Quest(70528, '{item:199062}')
     },
     rewards = {
-        Achievement({id = 16297, criteria = 54713}), 
-        Item({item = 200864}) 
+        Achievement({id = 16297, criteria = 54713}),
+        Item({item = 200864})
     }
-}) 
+})
 
 map.nodes[48488518] = Treasure({
     quest = 70378,
     note = L['torn_riding_pack_note'],
     rewards = {Achievement({id = 16297, criteria = 54703})}
-}) 
+})
 
 map.nodes[46713121] = Treasure({
     quest = 70345,
     note = L['yennus_kite_note'],
     rewards = {
-        Achievement({id = 16297, criteria = 54701}), 
-        Toy({item = 202022}) 
+        Achievement({id = 16297, criteria = 54701}),
+        Toy({item = 202022})
     }
-}) 
+})
 
 map.nodes[44607010] = Treasure({
     label = L['lost_obsidian_cache'],
@@ -974,7 +968,7 @@ map.nodes[44607010] = Treasure({
     note = format('%s\n\n%s\n\n%s', L['lost_obsidian_cache_step1'],
         L['lost_obsidian_cache_step2'], L['lost_obsidian_cache_step3']),
     rewards = {
-        Toy({item = 201933}) 
+        Toy({item = 201933})
     },
     pois = {
         POI({
@@ -982,37 +976,34 @@ map.nodes[44607010] = Treasure({
             note = L['lost_obsidian_cache_step1'],
             color = 'Green',
             points = {43707170}
-        }), 
+        }),
         POI({
             label = '{npc:191851}',
             note = L['lost_obsidian_cache_step2'],
             color = 'Yellow',
             points = {43206720}
-        }), 
+        }),
         POI({
             label = '{item:198085}',
             note = L['lost_obsidian_cache_step3'],
             color = 'Blue',
             points = {43656957}
-        }) 
+        })
     }
-}) 
-
+})
 
 map.nodes[43156737] = Treasure({
     quest = 65965,
-    requires = ns.requirement.Item(191122), 
+    requires = ns.requirement.Item(191122),
     label = L['fullsails_supply_chest'],
     note = L['fullsails_supply_chest_note']
-}) 
-
+})
 
 map.nodes[55804520] = ns.node.DracthyrSupplyChest()
 map.nodes[57604350] = ns.node.DracthyrSupplyChest()
 map.nodes[66405660] = ns.node.DracthyrSupplyChest()
 map.nodes[67905800] = ns.node.DracthyrSupplyChest()
 map.nodes[68005890] = ns.node.DracthyrSupplyChest()
-
 
 map.nodes[24227983] = WarSupply({fgroup = 'supply_waking_shore'})
 map.nodes[32006370] = WarSupply({fgroup = 'supply_waking_shore'})
@@ -1024,127 +1015,125 @@ map.nodes[66123326] = WarSupply({fgroup = 'supply_waking_shore'})
 map.nodes[70866535] = WarSupply({fgroup = 'supply_waking_shore'})
 map.nodes[78704910] = WarSupply({fgroup = 'supply_waking_shore'})
 
-
 map.nodes[39028289] = PetBattle({
     id = 196264,
     rewards = {
-        Achievement({id = 16464, criteria = 55485}), 
+        Achievement({id = 16464, criteria = 55485}),
         ns.reward.Spacer(),
-        Achievement({id = 16501, criteria = 4, oneline = true}), 
-        Achievement({id = 16503, criteria = 4, oneline = true}), 
-        Achievement({id = 16504, criteria = 4, oneline = true}), 
-        Achievement({id = 16505, criteria = 4, oneline = true}), 
-        Achievement({id = 16506, criteria = 4, oneline = true}), 
-        Achievement({id = 16507, criteria = 4, oneline = true}), 
-        Achievement({id = 16508, criteria = 4, oneline = true}), 
-        Achievement({id = 16509, criteria = 4, oneline = true}), 
-        Achievement({id = 16510, criteria = 4, oneline = true}), 
-        Achievement({id = 16511, criteria = 4, oneline = true}) 
+        Achievement({id = 16501, criteria = 4, oneline = true}),
+        Achievement({id = 16503, criteria = 4, oneline = true}),
+        Achievement({id = 16504, criteria = 4, oneline = true}),
+        Achievement({id = 16505, criteria = 4, oneline = true}),
+        Achievement({id = 16506, criteria = 4, oneline = true}),
+        Achievement({id = 16507, criteria = 4, oneline = true}),
+        Achievement({id = 16508, criteria = 4, oneline = true}),
+        Achievement({id = 16509, criteria = 4, oneline = true}),
+        Achievement({id = 16510, criteria = 4, oneline = true}),
+        Achievement({id = 16511, criteria = 4, oneline = true})
     }
-}) 
+})
 
 map.nodes[26239233] = PetBattle({
     id = 189376,
     rewards = {
-        Achievement({id = 16464, criteria = 55488}), 
+        Achievement({id = 16464, criteria = 55488}),
         ns.reward.Spacer(),
-        Achievement({id = 16501, criteria = 8, oneline = true}), 
-        Achievement({id = 16503, criteria = 8, oneline = true}), 
-        Achievement({id = 16504, criteria = 8, oneline = true}), 
-        Achievement({id = 16505, criteria = 8, oneline = true}), 
-        Achievement({id = 16506, criteria = 8, oneline = true}), 
-        Achievement({id = 16507, criteria = 8, oneline = true}), 
-        Achievement({id = 16508, criteria = 8, oneline = true}), 
-        Achievement({id = 16509, criteria = 8, oneline = true}), 
-        Achievement({id = 16510, criteria = 8, oneline = true}), 
-        Achievement({id = 16511, criteria = 8, oneline = true}) 
+        Achievement({id = 16501, criteria = 8, oneline = true}),
+        Achievement({id = 16503, criteria = 8, oneline = true}),
+        Achievement({id = 16504, criteria = 8, oneline = true}),
+        Achievement({id = 16505, criteria = 8, oneline = true}),
+        Achievement({id = 16506, criteria = 8, oneline = true}),
+        Achievement({id = 16507, criteria = 8, oneline = true}),
+        Achievement({id = 16508, criteria = 8, oneline = true}),
+        Achievement({id = 16509, criteria = 8, oneline = true}),
+        Achievement({id = 16510, criteria = 8, oneline = true}),
+        Achievement({id = 16511, criteria = 8, oneline = true})
     }
-}) 
+})
 
 map.nodes[51887233] = PetBattle({
     id = 201849,
     rewards = {
-        Achievement({id = 17406, criteria = 58212}) 
+        Achievement({id = 17406, criteria = 58212})
     }
-}) 
+})
 
 map.nodes[69014673] = PetBattle({
     id = 201802,
     rewards = {
-        Achievement({id = 17406, criteria = 58216}) 
+        Achievement({id = 17406, criteria = 58216})
     }
-}) 
-
+})
 
 map.nodes[22258763] = PT.Blacksmithing({
     id = 201007,
     quest = 70246,
     level = 25,
     note = L['pt_smith_ancient_monument_note']
-}) 
+})
 
 map.nodes[24906970] = PT.Tailoring({
     id = 198702,
     quest = 70304,
     level = 25,
     note = L['pt_tailor_itinerant_singed_fabric_note']
-}) 
+})
 
 map.nodes[25107411] = PT.Alchemy({
     id = 198685,
     quest = 70289,
     level = 25,
     note = L['pt_alch_well_insulated_mug_note']
-}) 
+})
 
 map.nodes[33906370] = PT.Jewelcrafting({
     id = 201017,
     quest = 70273,
     level = 25,
     note = L['pt_jewel_igneous_gem_note']
-}) 
+})
 
 map.nodes[34506710] = PT.Blacksmithing({
     id = 201010,
     quest = 70310,
     level = 25,
     note = L['pt_smith_qalashi_weapon_diagram_note']
-}) 
+})
 
 map.nodes[35506430] = PT.Blacksmithing({
     id = 201008,
     quest = 70296,
     level = 25,
     note = L['pt_smith_molten_ingot_note']
-}) 
+})
 
 map.nodes[39008600] = PT.Leatherworking({
     id = 198711,
     quest = 70308,
     level = 25,
     note = L['pt_leath_poachers_pack_note']
-}) 
+})
 
 map.nodes[49097754] = PT.Engineering({
     id = 198789,
     quest = 70275,
     level = 25,
     note = L['pt_engi_intact_coil_capacitor_note']
-}) 
+})
 
 map.nodes[50404510] = PT.Jewelcrafting({
     id = 198687,
     quest = 70292,
     level = 25,
     note = L['pt_jewel_closely_guarded_shiny_note']
-}) 
+})
 
 map.nodes[55008100] = PT.Alchemy({
     id = 198663,
     quest = 70274,
     level = 25,
     note = L['pt_alch_frostforged_potion_note']
-}) 
+})
 
 map.nodes[56004490] = PT.Engineering({
     id = 201014,
@@ -1152,64 +1141,63 @@ map.nodes[56004490] = PT.Engineering({
     level = 25,
     note = L['pt_engi_boomthyr_rocket_note'],
     pois = {POI({55904529, 58134453, 57994435, 57834457})}
-}) 
+})
 
 map.nodes[56401950] = PT.Blacksmithing({
     id = 198791,
     quest = 70230,
     level = 25,
     note = L['pt_smith_glimmer_of_blacksmithing_wisdom_note']
-}) 
+})
 
 map.nodes[57505850] = PT.Enchanting({
     id = 201012,
     quest = 70272,
     level = 25,
     note = L['pt_ench_enchanted_debris_note']
-}) 
+})
 
 map.nodes[57508360] = PT.Enchanting({
     id = 198798,
     quest = 70320,
     level = 25,
     note = L['pt_ench_flashfrozen_scroll_note']
-}) 
+})
 
 map.nodes[64302540] = PT.Leatherworking({
     id = 198667,
     quest = 70280,
     level = 25,
     note = L['pt_leath_spare_djaradin_tools_note']
-}) 
+})
 
 map.nodes[65502570] = PT.Blacksmithing({
     id = 201005,
     quest = 70312,
     level = 25,
     note = L['pt_smith_curious_ingots_note']
-}) 
+})
 
 map.nodes[67875796] = PT.Inscription({
     id = 198704,
     quest = 70306,
     level = 25,
     note = L['pt_script_pulsing_earth_rune_note']
-}) 
+})
 
 map.nodes[68002680] = PT.Enchanting({
     id = 198675,
     quest = 70283,
     level = 25,
     note = L['pt_ench_lava_infused_seed_note']
-}) 
+})
 
 map.nodes[74703790] = PT.Tailoring({
     id = 198699,
     quest = 70302,
     level = 25,
     note = L['pt_tailor_mysterious_banner_note']
-}) 
-
+})
 
 map.nodes[43276663] = PM.Blacksmithing({
     id = 194836,
@@ -1217,10 +1205,10 @@ map.nodes[43276663] = PM.Blacksmithing({
     level = 25,
     note = L['pm_smith_grekka_anvilsmash'],
     rewards = {
-        Item({item = 190456, count = '25'}), 
-        Currency({id = 2023, count = '5'}) 
+        Item({item = 190456, count = '25'}),
+        Currency({id = 2023, count = '5'})
     }
-}) 
+})
 
 map.nodes[60827590] = PM.Alchemy({
     id = 194829,
@@ -1228,10 +1216,10 @@ map.nodes[60827590] = PM.Alchemy({
     level = 25,
     note = L['pm_alch_grigori_vialtry'],
     rewards = {
-        Item({item = 190456, count = '25'}), 
-        Currency({id = 2024, count = '5'}) 
+        Item({item = 190456, count = '25'}),
+        Currency({id = 2024, count = '5'})
     }
-}) 
+})
 
 map.nodes[73286972] = PM.Skinning({
     id = 194844,
@@ -1239,26 +1227,24 @@ map.nodes[73286972] = PM.Skinning({
     level = 25,
     note = L['pm_skin_zenzi'],
     rewards = {
-        Item({item = 190456, count = '25'}), 
-        Currency({id = 2033, count = '10'}) 
+        Item({item = 190456, count = '25'}),
+        Currency({id = 2033, count = '10'})
     }
-}) 
+})
 
-
-map.nodes[57655483] = Dragonglyph({rewards = {Achievement({id = 15991})}}) 
-map.nodes[69184623] = Dragonglyph({rewards = {Achievement({id = 16051})}}) 
-map.nodes[58097858] = Dragonglyph({rewards = {Achievement({id = 16669})}}) 
-map.nodes[74375751] = Dragonglyph({rewards = {Achievement({id = 16668})}}) 
-map.nodes[52601712] = Dragonglyph({rewards = {Achievement({id = 15990})}}) 
-map.nodes[40987191] = Dragonglyph({rewards = {Achievement({id = 15987})}}) 
-map.nodes[21915141] = Dragonglyph({rewards = {Achievement({id = 16053})}}) 
-map.nodes[54437422] = Dragonglyph({rewards = {Achievement({id = 15988})}}) 
-map.nodes[48828664] = Dragonglyph({rewards = {Achievement({id = 16670})}}) 
-map.nodes[73212051] = Dragonglyph({rewards = {Achievement({id = 16052})}}) 
-map.nodes[75265707] = Dragonglyph({rewards = {Achievement({id = 15985})}}) 
-map.nodes[46395207] = Dragonglyph({rewards = {Achievement({id = 15989})}}) 
-map.nodes[74943750] = Dragonglyph({rewards = {Achievement({id = 15986})}}) 
-
+map.nodes[57655483] = Dragonglyph({rewards = {Achievement({id = 15991})}})
+map.nodes[69184623] = Dragonglyph({rewards = {Achievement({id = 16051})}})
+map.nodes[58097858] = Dragonglyph({rewards = {Achievement({id = 16669})}})
+map.nodes[74375751] = Dragonglyph({rewards = {Achievement({id = 16668})}})
+map.nodes[52601712] = Dragonglyph({rewards = {Achievement({id = 15990})}})
+map.nodes[40987191] = Dragonglyph({rewards = {Achievement({id = 15987})}})
+map.nodes[21915141] = Dragonglyph({rewards = {Achievement({id = 16053})}})
+map.nodes[54437422] = Dragonglyph({rewards = {Achievement({id = 15988})}})
+map.nodes[48828664] = Dragonglyph({rewards = {Achievement({id = 16670})}})
+map.nodes[73212051] = Dragonglyph({rewards = {Achievement({id = 16052})}})
+map.nodes[75265707] = Dragonglyph({rewards = {Achievement({id = 15985})}})
+map.nodes[46395207] = Dragonglyph({rewards = {Achievement({id = 15989})}})
+map.nodes[74943750] = Dragonglyph({rewards = {Achievement({id = 15986})}})
 
 map.nodes[28714771] = Flag({quest = 70826})
 map.nodes[43976294] = Flag({quest = 70825})
@@ -1266,11 +1252,9 @@ map.nodes[54797412] = Flag({quest = 71204})
 map.nodes[56024541] = Flag({quest = 70823})
 map.nodes[73353884] = Flag({quest = 70824})
 
-
-map.nodes[23424384] = SignalTransmitter({quest = 70575}) 
-map.nodes[74622550] = SignalTransmitter({quest = 70573}) 
-map.nodes[62207890] = SignalTransmitter({quest = 70574}) 
-
+map.nodes[23424384] = SignalTransmitter({quest = 70575})
+map.nodes[74622550] = SignalTransmitter({quest = 70573})
+map.nodes[62207890] = SignalTransmitter({quest = 70574})
 
 map.nodes[81143040] = Fragment({
     sublabel = L['broken_banding_note'],
@@ -1278,7 +1262,7 @@ map.nodes[81143040] = Fragment({
         Achievement({id = 16323, criteria = 55027}),
         Item({item = 198475, quest = 70175})
     }
-}) 
+})
 
 map.nodes[60575787] = Fragment({
     sublabel = L['dislodged_dragoneye_note'],
@@ -1286,7 +1270,7 @@ map.nodes[60575787] = Fragment({
         Achievement({id = 16323, criteria = 55025}),
         Item({item = 198626, quest = 70236})
     }
-}) 
+})
 
 map.nodes[47238848] = Fragment({
     sublabel = L['finely_carved_wing_note'],
@@ -1294,7 +1278,7 @@ map.nodes[47238848] = Fragment({
         Achievement({id = 16323, criteria = 55030}),
         Item({item = 199841, quest = 70789})
     }
-}) 
+})
 
 map.nodes[58246841] = Fragment({
     sublabel = L['tail_fragment_note'],
@@ -1302,8 +1286,7 @@ map.nodes[58246841] = Fragment({
         Achievement({id = 16323, criteria = 55026}),
         Item({item = 198543, quest = 70207})
     }
-}) 
-
+})
 
 local Kite = Class('Kite', Collectible, {
     icon = 133837,
@@ -1405,7 +1388,6 @@ map.nodes[79774324] = Disturbeddirt()
 map.nodes[82345008] = Disturbeddirt()
 map.nodes[83564475] = Disturbeddirt()
 
-
 map.nodes[23017547] = Scoutpack()
 map.nodes[23569648] = Scoutpack({location = cave, requires = r_anomaly_detect})
 map.nodes[24997818] = Scoutpack()
@@ -1454,36 +1436,35 @@ map.nodes[72595687] = Scoutpack()
 map.nodes[80903776] = Scoutpack({location = cave})
 map.nodes[82055012] = Scoutpack()
 
-
 local DjaradinCache = Class('DjaradinCache', ns.node.Node, {
     label = L['djaradin_cache'],
     icon = 'chest_pp',
     group = ns.groups.DJARADIN_CACHE,
     rewards = {
-        Item({item = 191784}), 
-        Transmog({item = 201035, slot = L['plate']}), 
-        Transmog({item = 201036, slot = L['plate']}), 
-        Transmog({item = 201037, slot = L['plate']}), 
-        Transmog({item = 201038, slot = L['plate']}), 
-        Transmog({item = 201039, slot = L['plate']}), 
-        Transmog({item = 201041, slot = L['cloak']}), 
-        Transmog({item = 201042, slot = L['plate']}), 
-        Transmog({item = 201043, slot = L['plate']}), 
-        Transmog({item = 201429, slot = L['fist']}), 
-        Transmog({item = 201430, slot = L['1h_mace']}), 
-        Transmog({item = 201431, slot = L['1h_mace']}), 
-        Transmog({item = 201432, slot = L['1h_sword']}), 
-        Transmog({item = 201433, slot = L['2h_mace']}), 
-        Transmog({item = 201434, slot = L['shield']}), 
-        Item({item = 199230}), 
-        Item({item = 194540, quest = 67046}), 
-        Item({item = 199066, quest = 70535}), 
-        Item({item = 199065, quest = 70534}), 
-        Item({item = 192055}), 
-        Item({item = 199906}), 
-        Currency({id = 2003}) 
+        Item({item = 191784}),
+        Transmog({item = 201035, slot = L['plate']}),
+        Transmog({item = 201036, slot = L['plate']}),
+        Transmog({item = 201037, slot = L['plate']}),
+        Transmog({item = 201038, slot = L['plate']}),
+        Transmog({item = 201039, slot = L['plate']}),
+        Transmog({item = 201041, slot = L['cloak']}),
+        Transmog({item = 201042, slot = L['plate']}),
+        Transmog({item = 201043, slot = L['plate']}),
+        Transmog({item = 201429, slot = L['fist']}),
+        Transmog({item = 201430, slot = L['1h_mace']}),
+        Transmog({item = 201431, slot = L['1h_mace']}),
+        Transmog({item = 201432, slot = L['1h_sword']}),
+        Transmog({item = 201433, slot = L['2h_mace']}),
+        Transmog({item = 201434, slot = L['shield']}),
+        Item({item = 199230}),
+        Item({item = 194540, quest = 67046}),
+        Item({item = 199066, quest = 70535}),
+        Item({item = 199065, quest = 70534}),
+        Item({item = 192055}),
+        Item({item = 199906}),
+        Currency({id = 2003})
     }
-}) 
+})
 
 map.nodes[24306950] = DjaradinCache()
 map.nodes[24606950] = DjaradinCache()
@@ -1517,7 +1498,6 @@ map.nodes[70304550] = DjaradinCache()
 map.nodes[71204470] = DjaradinCache()
 map.nodes[71304680] = DjaradinCache()
 
-
 map.nodes[22527485] = MagicBoundChest({location = L['in_small_cave']})
 map.nodes[23809090] = MagicBoundChest({
     requires = {
@@ -1550,7 +1530,6 @@ map.nodes[72206040] = MagicBoundChest({
     pois = {POI({71725871})}
 })
 
-
 map.nodes[66376097] = TuskarrTacklebox()
 map.nodes[67024947] = TuskarrTacklebox()
 map.nodes[67655061] = TuskarrTacklebox()
@@ -1565,12 +1544,10 @@ map.nodes[71784878] = TuskarrTacklebox()
 map.nodes[72774668] = TuskarrTacklebox()
 map.nodes[73744652] = TuskarrTacklebox()
 
-
 map.nodes[78504160] = ns.node.ReedChest()
 map.nodes[79504040] = ns.node.ReedChest()
 map.nodes[80704410] = ns.node.ReedChest()
 map.nodes[82904390] = ns.node.ReedChest()
-
 
 map.nodes[68006510] = ns.node.SimmeringChest()
 map.nodes[68406240] = ns.node.SimmeringChest()
@@ -1579,28 +1556,24 @@ map.nodes[69006370] = ns.node.SimmeringChest()
 map.nodes[69606540] = ns.node.SimmeringChest()
 map.nodes[69606550] = ns.node.SimmeringChest()
 
-
 map.nodes[54808020] = ns.node.FrostboundChest()
 map.nodes[55208110] = ns.node.FrostboundChest()
 map.nodes[55608340] = ns.node.FrostboundChest()
 
-
 map.nodes[76554827] = Squirrel({
     id = 189737,
     rewards = {Achievement({id = 16729, criteria = 1})}
-}) 
+})
 
 map.nodes[65142863] = Squirrel({
     id = 192135,
     rewards = {Achievement({id = 16729, criteria = 2})}
-}) 
+})
 
 map.nodes[58387252] = Squirrel({
     id = 193756,
     rewards = {Achievement({id = 16729, criteria = 3})}
-}) 
-
-
+})
 
 local Quack = Class('Quack', Collectible, {
     label = '{npc:196744}',
@@ -1610,54 +1583,52 @@ local Quack = Class('Quack', Collectible, {
     rewards = {Achievement({id = 16409, criteria = {id = 1, qty = true}})}
 })
 
-map.nodes[80114287] = Quack({quest = 66196, rlabel = L['quack_week_1']}) 
+map.nodes[80114287] = Quack({quest = 66196, rlabel = L['quack_week_1']})
 
 map.nodes[80083989] = Quack({
     quest = 70877,
     rlabel = L['quack_week_2'],
     requires = {ns.requirement.Quest(66196)}
-}) 
+})
 
 map.nodes[81594546] = Quack({
     quest = 70917,
     rlabel = L['quack_week_3'],
     requires = {ns.requirement.Quest(70877)}
-}) 
+})
 
 map.nodes[79274279] = Quack({
     quest = 70918,
     rlabel = L['quack_week_4'],
     requires = {ns.requirement.Quest(70917)}
-}) 
+})
 
 map.nodes[82884258] = Quack({
     quest = 70919,
     rlabel = L['quack_week_5'],
     requires = {ns.requirement.Quest(70918)}
-}) 
-
+})
 
 map.nodes[27836835] = Collectible({
     note = L['complaint_to_scalepiercer_note'],
     icon = 134455,
     group = ns.groups.CHISELED_RECORD,
     rewards = {Achievement({id = 16412, criteria = 55264})}
-}) 
+})
 
 map.nodes[28827244] = Collectible({
     note = L['wyrmeaters_recipe_note'],
     icon = 134455,
     group = ns.groups.CHISELED_RECORD,
     rewards = {Achievement({id = 16412, criteria = 55266})}
-}) 
+})
 
 map.nodes[24056927] = Collectible({
     note = L['grand_flames_journal_note'],
     icon = 134455,
     group = ns.groups.CHISELED_RECORD,
     rewards = {Achievement({id = 16412, criteria = 55265})}
-}) 
-
+})
 
 map.nodes[30607820] = Collectible({
     id = 194922,
@@ -1668,49 +1639,47 @@ map.nodes[30607820] = Collectible({
         Achievement({
             id = 16410,
             criteria = {id = 1, qty = true, suffix = L['snack_attack_suffix']}
-        }) 
+        })
     },
     pois = {
         POI({
             30007420, 30007580, 30007660, 30207480, 31007320, 31007500,
             31207180, 31207400, 31207600, 31207760, 31607300, 31607480,
             32207100, 32207380, 32407220
-        }), 
+        }),
         Path({
             30767844, 30967835, 31137792, 30907722, 30747648, 30677563,
             30647461, 30777415, 30897392, 31147346, 31387292, 31557246,
             31617199, 31687130, 31647047, 31497028
-        }) 
+        })
     }
-}) 
-
+})
 
 local HemetNesingwaryJr = Class('HemetNesingwaryJr', Collectible, {
     id = 194590,
     icon = 236444,
     sublabel = L['hnj_sublabel'],
     group = ns.groups.HEMET_NESINGWARY_JR
-}) 
+})
 
 map.nodes[42008064] = HemetNesingwaryJr({
     rewards = {Achievement({id = 16542, criteria = 55697})}
-}) 
+})
 
 map.nodes[70746646] = HemetNesingwaryJr({
     rewards = {Achievement({id = 16542, criteria = 55696})}
-}) 
+})
 
 map.nodes[24538913] = HemetNesingwaryJr({
     rewards = {Achievement({id = 16542, criteria = 55695})}
-}) 
-
+})
 
 local GrandTheftMammoth = Class('GrandTheftMammoth', Collectible, {
     id = 198155,
     icon = 4034836,
     note = L['grand_theft_mammoth_note'],
     group = ns.groups.GRAND_THEFT_MAMMOTH
-}) 
+})
 
 map.nodes[37114454] = GrandTheftMammoth({
     rewards = {Achievement({id = 16493, criteria = 1})},
@@ -1721,7 +1690,7 @@ map.nodes[37114454] = GrandTheftMammoth({
             39195245, 39695409, 39645503
         }), POI({39645503})
     }
-}) 
+})
 
 map.nodes[33427207] = GrandTheftMammoth({
     rewards = {Achievement({id = 16493, criteria = 2})},
@@ -1732,7 +1701,7 @@ map.nodes[33427207] = GrandTheftMammoth({
             36216104, 37975894, 38795789, 39625640, 39805555, 39645503
         }), POI({39645503})
     }
-}) 
+})
 
 map.nodes[66342446] = GrandTheftMammoth({
     rewards = {Achievement({id = 16493, criteria = 3})},
@@ -1746,7 +1715,7 @@ map.nodes[66342446] = GrandTheftMammoth({
             40995587, 39925518, 39645503
         }), POI({39645503})
     }
-}) 
+})
 
 map.nodes[23677143] = GrandTheftMammoth({
     rewards = {Achievement({id = 16493, criteria = 4})},
@@ -1758,24 +1727,23 @@ map.nodes[23677143] = GrandTheftMammoth({
             38795789, 39625640, 39805555, 39645503
         }), POI({39645503})
     }
-}) 
-
+})
 
 map.nodes[42276935] = PrettyNeat({
     id = 192186,
     rewards = {Achievement({id = 16446, criteria = 55391})}
-}) 
+})
 
 map.nodes[25675706] = PrettyNeat({
     id = 193291,
     note = L['pretty_neat_note_blazewing'],
     rewards = {Achievement({id = 16446, criteria = 55392})}
-}) 
+})
 
 nel.nodes[52408260] = PrettyNeat({
     id = 193291,
     rewards = {Achievement({id = 16446, criteria = 55392})}
-}) 
+})
 
 map.nodes[60204535 + 1] = PrettyNeat({
     id = 193217,
@@ -1796,7 +1764,7 @@ map.nodes[60204535 + 1] = PrettyNeat({
             70444873, 69284969, 68655076, 68265244
         })
     }
-}) 
+})
 
 map.nodes[33127632 + 1] = PrettyNeat({
     id = 193154,
@@ -1804,8 +1772,7 @@ map.nodes[33127632 + 1] = PrettyNeat({
     mapID = map.id,
     note = L['spawns_at_night'],
     rewards = {Achievement({id = 16446, criteria = 55394})}
-}) 
-
+})
 
 map.nodes[58406760] = Collectible({
     label = '{item:201089}',
@@ -1813,7 +1780,7 @@ map.nodes[58406760] = Collectible({
     note = L['craft_creche_crowler_note'],
     group = ns.groups.SPECIALTIES,
     rewards = {Achievement({id = 16621, criteria = 55940})}
-}) 
+})
 
 map.nodes[47178267] = Collectible({
     label = '{item:201089}',
@@ -1821,30 +1788,29 @@ map.nodes[47178267] = Collectible({
     note = L['craft_creche_crowler_note'],
     group = ns.groups.SPECIALTIES,
     rewards = {Achievement({id = 16621, criteria = 55940})}
-}) 
-
+})
 
 map.nodes[76363308] = Collectible({
     label = '{npc:184452}',
     group = ns.groups.STORIES,
     icon = 4549126,
-    quest = {67053, 70135}, 
+    quest = {67053, 70135},
     questCount = true,
     faction = 'Alliance',
     note = L['all_sides_of_the_story_garrick_and_shuja_note'],
     rewards = {Achievement({id = 16406, criteria = 1})}
-}) 
+})
 
 map.nodes[76733455] = Collectible({
     label = '{npc:184449}',
     group = ns.groups.STORIES,
     icon = 4549126,
-    quest = {66110, 66111}, 
+    quest = {66110, 66111},
     questCount = true,
     faction = 'Horde',
     note = L['all_sides_of_the_story_garrick_and_shuja_note'],
     rewards = {Achievement({id = 16406, criteria = 1})}
-}) 
+})
 
 map.nodes[58676778] = Collectible({
     label = '{npc:194801}',
@@ -1855,24 +1821,25 @@ map.nodes[58676778] = Collectible({
     note = L['all_sides_of_the_story_duroz_and_kolgar_note'],
     rewards = {Achievement({id = 16406, criteria = 55246})},
     pois = {POI({57676697, 56826448})}
-}) 
+})
 
 map.nodes[16176261] = Collectible({
     label = '{npc:196214}',
     group = ns.groups.STORIES,
     icon = 4549126,
     quest = {
-        70767, 
-        70770, 
-        70772, 
-        70774, 
-        70776, 
-        70777 
+
+        70767,
+        70770,
+        70772,
+        70774,
+        70776,
+        70777
     },
     questCount = true,
     note = L['all_sides_of_the_story_tarjin_note'],
     rewards = {Achievement({id = 16406, criteria = 55244})}
-}) 
+})
 
 map.nodes[57856680] = Collectible({
     label = '{npc:194076}',
@@ -1893,8 +1860,7 @@ map.nodes[57856680] = Collectible({
                 27176089
             })
     }
-}) 
-
+})
 
 map.nodes[57505870] = Collectible({
     label = L['box_of_rocks_label'],
@@ -1912,19 +1878,17 @@ map.nodes[57505870] = Collectible({
             74503720, 75403400, 75503410, 78204290, 79204530, 79604380
         })
     }
-}) 
-
+})
 
 map.nodes[68535429] = LegendaryCharacter({
     id = 82746,
     rewards = {Achievement({id = 16570, criteria = 55758})}
-}) 
+})
 
 map.nodes[53866146] = LegendaryCharacter({
     id = 56133,
     rewards = {Achievement({id = 16570, criteria = 55759})}
-}) 
-
+})
 
 map.nodes[79403540] = Safari({
     id = 193024,
@@ -1936,12 +1900,12 @@ map.nodes[79403540] = Safari({
             83803460, 84403600
         })
     }
-}) 
+})
 
 map.nodes[41006180] = Safari({
     id = 189153,
     rewards = {Achievement({id = 16519, criteria = 55646}), Pet({id = 3313})}
-}) 
+})
 
 map.nodes[50803100] = Safari({
     id = 189121,
@@ -1953,7 +1917,7 @@ map.nodes[50803100] = Safari({
             60608300, 60807800, 61007860
         })
     }
-}) 
+})
 
 map.nodes[72804440] = Safari({
     id = 189131,
@@ -1966,7 +1930,7 @@ map.nodes[72804440] = Safari({
             79004240, 79004260, 79005040, 79005060, 79804960, 80004940
         })
     }
-}) 
+})
 
 map.nodes[66803820] = Safari({
     id = 193000,
@@ -1980,7 +1944,7 @@ map.nodes[66803820] = Safari({
             74803660, 80603580
         })
     }
-}) 
+})
 
 map.nodes[60603760] = Safari({
     id = 189094,
@@ -1994,7 +1958,7 @@ map.nodes[60603760] = Safari({
             80803560, 83403300, 83603300, 84203580
         })
     }
-}) 
+})
 
 map.nodes[17208740] = Safari({
     id = 189122,
@@ -2011,7 +1975,7 @@ map.nodes[17208740] = Safari({
             69605740, 69605760, 70204220
         })
     }
-}) 
+})
 
 map.nodes[77203200] = Safari({
     id = 189093,
@@ -2024,7 +1988,7 @@ map.nodes[77203200] = Safari({
             79203480, 81803140, 82203160, 83403600
         })
     }
-}) 
+})
 
 map.nodes[54005700] = Safari({
     id = 189103,
@@ -2040,7 +2004,7 @@ map.nodes[54005700] = Safari({
             64204500, 68405020, 68405200, 68405980, 68605180, 68805980
         })
     }
-}) 
+})
 
 map.nodes[39407880] = Safari({
     id = 189102,
@@ -2053,7 +2017,7 @@ map.nodes[39407880] = Safari({
             41608180, 42207960, 43207940
         })
     }
-}) 
+})
 
 map.nodes[58207740] = Safari({
     id = 189107,
@@ -2067,7 +2031,7 @@ map.nodes[58207740] = Safari({
             60608360, 61008080
         })
     }
-}) 
+})
 
 map.nodes[52003940] = Safari({
     id = 189104,
@@ -2086,7 +2050,7 @@ map.nodes[52003940] = Safari({
             69407240, 71805640, 72205700
         })
     }
-}) 
+})
 
 map.nodes[69004720] = Safari({
     id = 191323,
@@ -2101,7 +2065,7 @@ map.nodes[69004720] = Safari({
             67607320, 68004740, 68804780, 69004720
         })
     }
-}) 
+})
 
 map.nodes[79804940] = Safari({
     id = 189136,
@@ -2112,75 +2076,71 @@ map.nodes[79804940] = Safari({
             83004540, 83004560
         })
     }
-}) 
-
+})
 
 map.nodes[29735398] = ElementalStorm({
     label = format('%s: %s', L['elemental_storm'], L['elemental_storm_slagmire']),
     mapID = map.id,
     areaPOIs = {7253, 7254, 7255, 7256}
-}) 
+})
 
 map.nodes[64712635] = ElementalStorm({
     label = format('%s: %s', L['elemental_storm'],
         L['elemental_storm_scalecracker_keep']),
     mapID = map.id,
     areaPOIs = {7257, 7258, 7259, 7260}
-}) 
-
+})
 
 map.nodes[54705860] = ElusiveCreature({
     label = '{npc:195492}',
     quest = 74191,
     rewards = {
-        Item({item = 193224}), 
-        Item({item = 193215}), 
-        Item({item = 193252}), 
-        Achievement({id = 18833, criteria = 61477}) 
+        Item({item = 193224}),
+        Item({item = 193215}),
+        Item({item = 193252}),
+        Achievement({id = 18833, criteria = 61477})
     }
-}) 
+})
 
 map.nodes[45007700] = ElusiveCreature({
     label = '{npc:195509}',
     quest = 74190,
     rewards = {
-        Item({item = 193224}), 
-        Item({item = 193215}), 
-        Item({item = 193259}), 
-        Achievement({id = 18833, criteria = 61478}) 
+        Item({item = 193224}),
+        Item({item = 193215}),
+        Item({item = 193259}),
+        Achievement({id = 18833, criteria = 61478})
     }
-}) 
-
+})
 
 map.nodes[25268855] = GrandHunt({
     mapID = map.id,
     areaPOI = 7091,
     criteria = 55680
-}) 
+})
 
 map.nodes[69726838] = GrandHunt({
     mapID = map.id,
     areaPOI = 7092,
     criteria = 55681
-}) 
+})
 
 map.nodes[42788061] = GrandHunt({
     mapID = map.id,
     areaPOI = 7093,
     criteria = 55682
-}) 
-
+})
 
 local SIEGE_ON_DRAGONBANE_KEEP_REWARDS = {
-    Achievement({id = 16411}), 
-    Toy({item = 200116}), 
-    Item({item = 192055}) 
+    Achievement({id = 16411}),
+    Toy({item = 200116}),
+    Item({item = 192055})
 }
 
 local SIEGE_ON_DRAGONBANE_KEEP_AREA_POIS = {
-    [7267] = SIEGE_ON_DRAGONBANE_KEEP_REWARDS, 
-    [7104] = SIEGE_ON_DRAGONBANE_KEEP_REWARDS, 
-    [7413] = SIEGE_ON_DRAGONBANE_KEEP_REWARDS 
+    [7267] = SIEGE_ON_DRAGONBANE_KEEP_REWARDS,
+    [7104] = SIEGE_ON_DRAGONBANE_KEEP_REWARDS,
+    [7413] = SIEGE_ON_DRAGONBANE_KEEP_REWARDS
 }
 
 map.nodes[30287005] = Collectible({
@@ -2189,7 +2149,7 @@ map.nodes[30287005] = Collectible({
     areaPOIs = {7104, 7267, 7413},
     mapID = map.id,
     group = ns.groups.DRAGONBANE_SIEGE,
-    requires = ns.requirement.Reputation(2510, 5, true), 
+    requires = ns.requirement.Reputation(2510, 5, true),
     rewards = SIEGE_ON_DRAGONBANE_KEEP_REWARDS,
     IsEnabled = function(self)
         local activePOIs = C_AreaPoiInfo.GetEventsForMap(self.mapID)
@@ -2203,35 +2163,32 @@ map.nodes[30287005] = Collectible({
         end
         return true
     end
-}) 
+})
 
 ns.hooks.areapoievent.Add(ns.groups.DRAGONBANE_SIEGE,
     SIEGE_ON_DRAGONBANE_KEEP_AREA_POIS)
 
-
 map.nodes[74165718] = AncientStone({
     rewards = {Achievement({id = 17561, criteria = 58804})}
-}) 
+})
 
 map.nodes[24415338] = AncientStone({
     note = L['obsidian_throne_rare_note'],
     rewards = {Achievement({id = 17561, criteria = 58805})},
-    pois = {POI({27146085})} 
-}) 
+    pois = {POI({27146085})}
+})
 
 map.nodes[26185633] = AncientStone({
     rewards = {Achievement({id = 17561, criteria = 58806})}
-}) 
+})
 
 map.nodes[60716697] = AncientStone({
     rewards = {Achievement({id = 17561, criteria = 58807})}
-}) 
+})
 
 map.nodes[51602005] = AncientStone({
     rewards = {Achievement({id = 17561, criteria = 58808})}
-}) 
-
-
+})
 
 map.nodes[34624668] = Collectible({
     label = L['broken_waygate_label'],
@@ -2240,13 +2197,12 @@ map.nodes[34624668] = Collectible({
     location = L['in_cave'],
     note = L['neltharions_toolkit_note'],
     group = ns.groups.ZSKERA_VAULTS,
-    requires = ns.requirement.Quest(73159), 
+    requires = ns.requirement.Quest(73159),
     rewards = {
-        DC.RenewedProtoDrake.Antlers 
+        DC.RenewedProtoDrake.Antlers
     },
-    pois = {POI({35514794})} 
-}) 
-
+    pois = {POI({35514794})}
+})
 
 map.nodes[60006400] = RichSoil()
 map.nodes[56006800] = RichSoil()
@@ -2264,7 +2220,7 @@ map.nodes[60645668] = RichSoil()
 
 map.nodes[56434294] = ns.node.CluedIn({
     label = L['drakonid_painting'],
-    quest = 76911 
+    quest = 76911
 })
 
 map.nodes[56814222] = ns.node.CluedIn({
@@ -2278,17 +2234,14 @@ map.nodes[57014632] = ns.node.CluedIn({
     location = L['rusted_signal_horn_note']
 })
 
-
 map.nodes[56374394] = ns.node.GoggleWobble({
     rewards = {Achievement({id = 19791, criteria = 65406})}
 })
 
-
 map.nodes[57004400] = ns.node.JustOneMoreThing({
     quest = {79610, 79609, 79608},
-    rewards = {Achievement({id = 19792, criteria = 65412})} 
-}) 
-
+    rewards = {Achievement({id = 19792, criteria = 65412})}
+})
 
 local function status(id, itemsNeed)
     local itemsHave = C_Item.GetItemCount(id, true);
@@ -2297,70 +2250,66 @@ local function status(id, itemsNeed)
                ns.status.Red(itemsHave .. '/' .. itemsNeed)
 end
 
-
 map.nodes[34734672] = Collectible({
     id = 193310,
     icon = 3996706,
     note = L['slumbering_worldsnail_note1'] .. '\n\n' ..
         L['slumbering_worldsnail_note2'],
     requires = {
-        ns.requirement.Quest(65691), 
-        ns.requirement.Spell(386848) 
+        ns.requirement.Quest(65691),
+        ns.requirement.Spell(386848)
     },
     rewards = {
-        Mount({item = 192786, id = 1629}) 
+        Mount({item = 192786, id = 1629})
     },
     pois = {
-        POI({32205240}), 
-        POI({35824797}) 
+        POI({32205240}),
+        POI({35824797})
     }
-}) 
-
+})
 
 map.nodes[71102510] = Collectible({
     id = 199010,
     icon = 3996704,
     note = L['magmashell_note'],
-    requires = ns.requirement.Item(201883), 
+    requires = ns.requirement.Item(201883),
     rewards = {
-        Mount({item = 192777, id = 1469}) 
+        Mount({item = 192777, id = 1469})
     },
     pois = {
-        POI({21806680, 22406860, 22606880}) 
+        POI({21806680, 22406860, 22606880})
     }
-}) 
-
+})
 
 local Otto = Class('Otto', Collectible, {
     id = 199563,
     icon = 4093847,
     requires = {
-        ns.requirement.Reputation(2511, 7, true), 
-        ns.requirement.Toy(202042), 
-        ns.requirement.Item(202069) 
+        ns.requirement.Reputation(2511, 7, true),
+        ns.requirement.Toy(202042),
+        ns.requirement.Item(202069)
     },
     rewards = {
-        Mount({item = 198870, id = 1656}) 
+        Mount({item = 198870, id = 1656})
     },
     pois = {POI({19603650})}
-}) 
+})
 
 function Otto.getters:note()
     local note = ''
     note = note .. ItemStatus(199338, 75, L['otto_note_start1'], false)
     note = note .. '\n\n' .. L['otto_note_start2']
-    note = note .. ItemStatus(202072, 100, L['otto_note_item1']) 
-    note = note .. ItemStatus(202073, 25, L['otto_note_item2']) 
-    note = note .. ItemStatus(202074, 1, L['otto_note_item3']) 
+    note = note .. ItemStatus(202072, 100, L['otto_note_item1'])
+    note = note .. ItemStatus(202073, 25, L['otto_note_item2'])
+    note = note .. ItemStatus(202074, 1, L['otto_note_item3'])
     return note .. '\n\n' .. L['otto_note_end']
 end
 
 map.nodes[20333977] = Otto()
 
-
 local LOYAL_MAGMAMMOTH_REWARDS = {
-    Achievement({id = 16736}), 
-    Mount({item = 192601, id = 1612}) 
+    Achievement({id = 16736}),
+    Mount({item = 192601, id = 1612})
 }
 
 local Friendship = Class('Friendship', ns.requirement.Requirement)
@@ -2380,31 +2329,29 @@ function Friendship:IsMet()
     return standingID >= self.level
 end
 
-
 local WrathionQuartermaster = Class('WrathionQuartermaster', Collectible, {
     icon = 3778175,
-    requires = Friendship(2517, 8, L['loyal_magmammoth_true_friend']), 
+    requires = Friendship(2517, 8, L['loyal_magmammoth_true_friend']),
     note = L['loyal_magmammoth_wrathion_quatermaster_note'],
     fgroup = 'loyal_magmammoth_fgroup',
     rlabel = ns.status.Gray(L['loyal_magmammoth_step_1']),
     rewards = LOYAL_MAGMAMMOTH_REWARDS
-}) 
+})
 
-map.nodes[26606240] = WrathionQuartermaster({id = 199020}) 
-map.nodes[25205580] = WrathionQuartermaster({id = 188625}) 
+map.nodes[26606240] = WrathionQuartermaster({id = 199020})
+map.nodes[25205580] = WrathionQuartermaster({id = 188625})
 
 local SabellianQuartermaster = Class('SabellianQuartermaster', Collectible, {
     icon = 4237704,
-    requires = Friendship(2518, 8, L['loyal_magmammoth_true_friend']), 
+    requires = Friendship(2518, 8, L['loyal_magmammoth_true_friend']),
     note = L['loyal_magmammoth_sabellian_quatermaster_note'],
     fgroup = 'loyal_magmammoth_fgroup',
     rlabel = ns.status.Gray(L['loyal_magmammoth_step_1']),
     rewards = LOYAL_MAGMAMMOTH_REWARDS
-}) 
+})
 
-map.nodes[24605680] = SabellianQuartermaster({id = 188623}) 
-map.nodes[27605620] = SabellianQuartermaster({id = 199036}) 
-
+map.nodes[24605680] = SabellianQuartermaster({id = 188623})
+map.nodes[27605620] = SabellianQuartermaster({id = 199036})
 
 map.nodes[26405540] = Collectible({
     id = 191135,
@@ -2413,12 +2360,11 @@ map.nodes[26405540] = Collectible({
     fgroup = 'loyal_magmammoth_fgroup',
     rlabel = ns.status.Gray(L['loyal_magmammoth_step_2']),
     requires = {
-        ns.requirement.Item(201840), 
-        ns.requirement.Item(201839) 
+        ns.requirement.Item(201840),
+        ns.requirement.Item(201839)
     },
     rewards = LOYAL_MAGMAMMOTH_REWARDS
-}) 
-
+})
 
 local TameMagmammoth = Class('TameMagmammoth', Collectible, {
     id = 198150,
@@ -2426,54 +2372,55 @@ local TameMagmammoth = Class('TameMagmammoth', Collectible, {
     note = L['loyal_magmammoth_taming_note'],
     fgroup = 'loyal_magmammoth_fgroup',
     rlabel = ns.status.Gray(L['loyal_magmammoth_step_3']),
-    requires = ns.requirement.Item(201837), 
+    requires = ns.requirement.Item(201837),
     rewards = LOYAL_MAGMAMMOTH_REWARDS
-}) 
+})
 
-map.nodes[33427208] = TameMagmammoth() 
-map.nodes[23667144] = TameMagmammoth() 
-map.nodes[66342447] = TameMagmammoth() 
-map.nodes[37104453] = TameMagmammoth() 
-
+map.nodes[33427208] = TameMagmammoth()
+map.nodes[23667144] = TameMagmammoth()
+map.nodes[66342447] = TameMagmammoth()
+map.nodes[37104453] = TameMagmammoth()
 
 local wishwing = Class('wishwing', Collectible, {
     label = '{item:193373}',
     icon = 4007139,
     quest = 72804,
     rewards = {
-        Pet({item = 193373, id = 3292}) 
+        Pet({item = 193373, id = 3292})
     },
     pois = {
-        POI({25585433, color = 'Green'}), 
+        POI({25585433, color = 'Green'}),
         Path({
             color = 'Red',
             points = {
                 ns.poi.Circle({origin = 42305600, radius = 1.5, segments = 16})
             }
-        }), 
+        }),
         Path({
             color = 'Yellow',
             points = {ns.poi.Circle({origin = 65302940, radius = 3})}
-        }), 
+        }),
         Path({
             color = 'Yellow',
             points = {ns.poi.Circle({origin = 36706200, radius = 5})}
-        }), 
+        }),
         Path({
             color = 'Yellow',
             points = {ns.poi.Circle({origin = 32305450, radius = 2})}
-        }) 
+        })
     }
 })
 
 function wishwing.getters:note()
     local note = L['phoenix_wishwing_note'] .. '\n\n'
+
     note = note .. format(L['phoenix_wishwing_talisman'], status(199203, 1)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_phoenix_ember'], status(199099, 1)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_sacred_ash'], status(199097, 10)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_inert_ash'], status(199092, 20)) .. '\n\n\n'
     note = note .. format(L['phoenix_wishwing_smoldering_ash'], status(199080, 15)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_ash_feather'], status(202062, 20))
+
     return note
 end
 
@@ -2481,13 +2428,13 @@ local wishwing_inert_ash = Class('wishwing_intert_ash', Collectible, {
     label = '{item:199092}',
     icon = 133849,
     rewards = {
-        Pet({item = 193373, id = 3292}) 
+        Pet({item = 193373, id = 3292})
     },
     pois = {
         Path({
             color = 'Gray',
             points = {ns.poi.Circle({origin = 50005000, radius = 5})}
-        }) 
+        })
     }
 })
 
@@ -2501,17 +2448,19 @@ local wishwing_sacred_ash = Class('wishwing_sacred_ash', Collectible, {
     icon = 1003597,
     fgroup = 'wishwing_sacred_ash',
     rewards = {
-        Pet({item = 193373, id = 3292}) 
+        Pet({item = 193373, id = 3292})
     },
     pois = {POI({52005040, color = 'Gold'})}
 })
 
 function wishwing_sacred_ash.getters:note()
     local note = L['phoenix_wishwing_info'] .. '\n\n'
+
     note = note .. format(L['phoenix_wishwing_talisman'], status(199203, 1)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_phoenix_ember'], status(199099, 1)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_sacred_ash'], status(199097, 10)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_inert_ash'], status(199092, 20))
+
     return note
 end
 
@@ -2531,12 +2480,10 @@ spires.nodes[61904230] = wishwing_sacred_ash()
 spires.nodes[68724449] = wishwing_sacred_ash()
 spires.nodes[68764450] = wishwing_sacred_ash()
 
-
 nel.nodes[57407880] = PT.Engineering({
     id = 199229,
     rewards = {Recipe({item = 199229, profession = 202})}
-}) 
-
+})
 
 map.nodes[22809500] = Collectible({
     id = 187077,
@@ -2548,60 +2495,56 @@ map.nodes[22809500] = Collectible({
         POI({color = 'Red', points = {33417715, 34008900, 33318719, 21709731, 25469577, 36009000, 40959341, 23259091, 25649590, 36069197}}),
         Path({color = 'Red', points = {33377709, 33217658, 33037610, 32857559, 32707504, 32737448, 32747391}}),
         Path({color = 'Red', points = {33328713, 33598665, 33898617, 34228576, 34768579, 35178549, 35448507, 35758467, 36188441}}),
+
         POI({color = 'Green', points = {21569214, 26079456, 24709110, 21779447, 23349420}})
 
     }
-}) 
-
+})
 
 map.nodes[22848841] = ns.node.MoteOfNaszuro({
     quest = 76184,
     note = L['naszuro_apex_canopy']
-}) 
+})
 
 map.nodes[24155556] = ns.node.MoteOfNaszuro({
     quest = 76185,
     note = L['naszuro_obsidian_throne']
-}) 
+})
 
 map.nodes[58506765] = ns.node.MoteOfNaszuro({
     quest = 76186,
     note = L['naszuro_ruby_lifeshrine']
-}) 
+})
 
 map.nodes[63894481] = ns.node.MoteOfNaszuro({
     quest = 76187,
     note = L['naszuro_dragonheart_outpost']
-}) 
-
+})
 
 map.nodes[47128259] = NPC({
     id = 189226,
     icon = 454065,
     note = L['cataloger_jakes_note']
-}) 
-
+})
 
 map.nodes[24556089] = ns.node.Node({
     label = L['earthwarders_forge_label'],
     icon = 4622280,
     note = L['earthwarders_forge_note'],
-    IsEnabled = function(self) 
+    IsEnabled = function(self)
         if not ns.PlayerHasProfession(164) then return false end
         return ns.node.Item.IsEnabled(self)
     end
-}) 
-
+})
 
 map.nodes[47308270] = Collectible({
     label = L['explorer_pepe_label'],
     note = L['explorer_pepe_note'],
     icon = 1044996,
     rewards = {
-        Item({item = 213202, quest = 79550}) 
+        Item({item = 213202, quest = 79550})
     }
-}) 
-
+})
 
 map.nodes[58446784] = ns.node.Celestine()
 map.nodes[41197748] = ns.node.RenewedMagmammoth()

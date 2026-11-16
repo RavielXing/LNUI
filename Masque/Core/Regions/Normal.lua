@@ -1,31 +1,26 @@
 
 local _, Core = ...
 
-
 local error, type = error, type
 
-
 local hooksecurefunc, random = hooksecurefunc, random
-
 
 local SkinRoot = Core.SKIN_BASE
 
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
-
 local SkinBase = SkinRoot.Normal
 
-local BASE_BLEND = SkinRoot.BlendMode 
-local BASE_LAYER = SkinBase.DrawLayer 
-local BASE_LEVEL = SkinBase.DrawLevel 
-local BASE_SIZE = SkinRoot.Size 
-local BASE_TEXTURE = SkinBase.Texture 
+local BASE_BLEND = SkinRoot.BlendMode
+local BASE_LAYER = SkinBase.DrawLayer
+local BASE_LEVEL = SkinBase.DrawLevel
+local BASE_SIZE = SkinRoot.Size
+local BASE_TEXTURE = SkinBase.Texture
 
 local STR_SETATLAS = "SetNormalAtlas"
 local STR_SETTEXTURE = "SetNormalTexture"
 
 local TYPE_TABLE = "table"
-
 
 local function Update_Normal(Button, IsEmpty)
 	local _mcfg = Button._MSQ_CFG
@@ -62,7 +57,6 @@ local function Update_Normal(Button, IsEmpty)
 	end
 end
 
-
 local function Hook_SetNormal(Button, Texture)
 	local _mcfg = Button._MSQ_CFG
 	local Skin = _mcfg and _mcfg.Skin_Normal
@@ -84,7 +78,6 @@ local function Hook_SetNormal(Button, Texture)
 
 	Update_Normal(Button)
 end
-
 
 function Core.SetColor_Normal(Region, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
@@ -193,7 +186,6 @@ function Core.Skin_Normal(Region, Button, Skin, Color)
 end
 
 Core.Update_Normal = Update_Normal
-
 
 function Core.API:GetNormal(Button)
 	if type(Button) ~= TYPE_TABLE then

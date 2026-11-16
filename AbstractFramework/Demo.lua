@@ -54,9 +54,7 @@ function AF.ShowDemo()
     github:SetNotUserChangable(true)
     github:SetCursorPosition(0)
 
-
     AF.ApplyCombatProtectionToFrame(demo)
-
 
     local b1 = AF.CreateButton(demo, "Button A", "accent", 100, 20)
     AF.SetPoint(b1, "TOPLEFT", 10, -10)
@@ -94,7 +92,6 @@ function AF.ShowDemo()
     AF.SetPoint(tipsBtn, "TOPLEFT", iconBtn, "TOPRIGHT", 10, -2)
     tipsBtn:SetTips("Tips Button", "This button shows tips when hovered over")
 
-
     local cb1 = AF.CreateCheckButton(demo, "Check boxes")
     AF.SetPoint(cb1, "TOPLEFT", b1, "BOTTOMLEFT", 0, -10)
     AF.SetTooltip(cb1, "TOPLEFT", 0, 2, "Check Button", "The hit rectangle of these check buttons are different")
@@ -107,7 +104,6 @@ function AF.ShowDemo()
         cb2:SetChecked(checked)
     end)
     AF.SetPoint(cb3, "TOPLEFT", cb2, "BOTTOMLEFT", 0, -7)
-
 
     local eb1 = AF.CreateEditBox(demo, "Edit Box", 200, 20)
     AF.SetPoint(eb1, "TOPLEFT", cb3, "BOTTOMLEFT", 0, -10)
@@ -137,18 +133,14 @@ function AF.ShowDemo()
     AF.SetPoint(cb4, "BOTTOMLEFT", eb4, "BOTTOMRIGHT", 2, 0)
     cb4:SetChecked(true)
 
-
     local bf1 = AF.CreateBorderedFrame(demo, nil, 150, 150, nil, "accent")
     AF.SetPoint(bf1, "TOPLEFT", b3, "BOTTOMLEFT", 0, -10)
-
 
     local fs1 = AF.CreateFontString(bf1, "Bordered Frame", "gray")
     AF.SetPoint(fs1, "TOPLEFT", 5, -5)
 
-
     local tp1 = AF.CreateTitledPane(demo, "Titled Pane", 140, 100)
     AF.SetPoint(tp1, "TOPLEFT", bf1, 5, -30)
-
 
     local bf2 = AF.CreateBorderedFrame(demo, nil, 100)
     bf2:SetLabel("Button Group")
@@ -180,7 +172,6 @@ function AF.ShowDemo()
         AF.Print("selected", id)
     end)
 
-
     local sf1 = AF.CreateScrollFrame(demo, nil, 150, 150)
     AF.SetPoint(sf1, "TOPLEFT", bf1, "BOTTOMLEFT", 0, -10)
 
@@ -193,7 +184,6 @@ function AF.ShowDemo()
     AF.SetPoint(sf1.b1, "RIGHT")
 
     sf1:SetContentHeight(20)
-
 
     local sw1 = AF.CreateSwitch(demo, 150, 20)
     AF.SetPoint(sw1, "TOPLEFT", sf1, "BOTTOMLEFT", 0, -10)
@@ -229,7 +219,6 @@ function AF.ShowDemo()
     })
     sw1:SetSelectedValue(20)
 
-
     local sl1 = AF.CreateSlider(tp1, "Scale", 130, 0.5, 2, 0.01)
     AF.SetPoint(sl1, "TOPLEFT", 5, -40)
     AF.SetTooltip(sl1, "TOPLEFT", 0, 20, "Set scale of AF.UIParent", "If scale is too small, there can be some display issues", "It's highly recommended to do a UI reload after changing scale")
@@ -260,12 +249,12 @@ function AF.ShowDemo()
     AF.SetPoint(sl3, "TOPLEFT", sl2, "BOTTOMLEFT", 45, -30)
     sl3:UpdateWordWrap()
     sl3:SetTooltip("Vertical Slider")
-    sl3:SetValue(0) 
+    sl3:SetValue(0)
     sl3:SetOnValueChanged(function(value)
-        AF.Print("VERTICAL_OnSliderValueChanged:", value) 
+        AF.Print("VERTICAL_OnSliderValueChanged:", value)
     end)
     sl3:SetAfterValueChanged(function(value)
-        AF.Print("VERTICAL_AfterSliderValueChanged:", value) 
+        AF.Print("VERTICAL_AfterSliderValueChanged:", value)
     end)
 
     local sl4 = AF.CreateSlider(tp1, "Font Size", 130, -5, 5, 1)
@@ -275,7 +264,6 @@ function AF.ShowDemo()
         AF.UpdateFontSize(value)
     end)
 
-
     local slist1 = AF.CreateScrollList(demo, nil, 5, 5, 7, 20, 5)
     AF.SetWidth(slist1, 150)
     AF.SetPoint(slist1, "TOPLEFT", bf1, "TOPRIGHT", 10, 0)
@@ -284,7 +272,6 @@ function AF.ShowDemo()
         tinsert(widgets, AF.CreateButton(slist1.slotFrame, "Item " .. i, "accent_hover", 20, 20))
     end
     slist1:SetWidgets(widgets)
-
 
     local cm = AF.CreateCascadingMenuButton(demo, 150)
     AF.SetPoint(cm, "TOP", b6, 0, -15)
@@ -481,7 +468,6 @@ function AF.ShowDemo()
     end
     dd8:SetItems(items)
 
-
     local cp1 = AF.CreateColorPicker(demo, "Color Picker", true, function(r, g, b, a)
         AF.Print("ColorPicker1_OnChange:", r, g, b, a)
     end, function(r, g, b, a)
@@ -499,7 +485,6 @@ function AF.ShowDemo()
     cp3:SetColor(AF.GetColorTable("purple"))
     cp3:SetEnabled(false)
 
-
     local dialog1Btn = AF.CreateButton(demo, "Dialog1", "accent_hover", 75, 20)
     AF.SetPoint(dialog1Btn, "TOPLEFT", cp3, "BOTTOMLEFT", 0, -10)
     dialog1Btn:SetScript("OnClick", function()
@@ -509,12 +494,10 @@ function AF.ShowDemo()
         dialog:SetOnConfirm(C_UI.Reload)
     end)
 
-
     local dialog2Btn = AF.CreateButton(demo, "Dialog2", "accent_hover", 75, 20)
     AF.SetPoint(dialog2Btn, "TOPLEFT", dialog1Btn, "TOPRIGHT", -1, 0)
 
     local form = CreateFrame("Frame", nil, demo)
-
 
     local dialogEB = AF.CreateEditBox(form, "type somthing", 172, 20)
     AF.SetPoint(dialogEB, "TOPLEFT")
@@ -557,7 +540,6 @@ function AF.ShowDemo()
         end)
     end)
 
-
     local msgDialogBtn = AF.CreateButton(demo, "MessageDialog", "accent_hover", 150, 20)
     AF.SetPoint(msgDialogBtn, "TOPLEFT", dialog1Btn, "BOTTOMLEFT", 0, -7)
     msgDialogBtn:SetScript("OnClick", function()
@@ -566,7 +548,6 @@ function AF.ShowDemo()
         AF.ShowNormalGlow(dialog, "accent", 3)
         AF.SetPoint(dialog, "TOPLEFT", 255, -120)
     end)
-
 
     local globalDialogBtn = AF.CreateButton(demo, "GlobalDialog", "accent_hover", 150, 20)
     AF.SetPoint(globalDialogBtn, "TOPLEFT", msgDialogBtn, "BOTTOMLEFT", 0, -7)
@@ -584,7 +565,6 @@ function AF.ShowDemo()
         end)
     end)
 
-
     local bf3 = AF.CreateBorderedFrame(demo, nil, 530, 20)
     AF.SetPoint(bf3, "TOPLEFT", bf2, "BOTTOMLEFT", 0, -10)
 
@@ -592,7 +572,6 @@ function AF.ShowDemo()
     AF.SetPoint(st, "TOPLEFT", 4, 0)
     AF.SetPoint(st, "TOPRIGHT", -4, 0)
     st:SetText("World of Warcraft, often abbreviated as WoW, is a massively multiplayer online roleplaying game (MMORPG) developed by Blizzard Entertainment and released on November 23, 2004, on the 10th anniversary of the Warcraft franchise, three years after its announcement on September 2, 2001. It is the fourth released game set in the Warcraft universe, and takes place four years after the events of Warcraft III: The Frozen Throne.", "gold")
-
 
     local b10 = AF.CreateButton(demo, "Animated Resize", "accent_hover", 150, 20)
     AF.SetPoint(b10, "TOPLEFT", bf3, "BOTTOMLEFT", 0, -10)
@@ -704,7 +683,6 @@ function AF.ShowDemo()
         end
     end)
 
-
     local function OnUpdate(self, elapsed)
         self.elapsed = (self.elapsed or 0) + elapsed
         if self.elapsed >= 0.02 then
@@ -749,7 +727,6 @@ function AF.ShowDemo()
             bar4:SetSmoothedValue(0)
         end
     end)
-
 
     local bf5 = AF.CreateBorderedFrame(demo, nil, 370, 20)
     AF.SetPoint(bf5, "BOTTOMLEFT", b10, "BOTTOMRIGHT", 10, 0)
@@ -876,7 +853,6 @@ function AF.ShowDemo()
     CreateMoverTestFrame(7, "Test 2", "RIGHT")
     CreateMoverTestFrame(8, "Test 2", "BOTTOM")
     CreateMoverTestFrame(9, "Test 2", "BOTTOMRIGHT")
-
 
     local htBtn = AF.CreateButton(demo, "HelpTip", "gold", nil, 20)
     AF.SetPoint(htBtn, "TOPLEFT", undoBtn, "TOPRIGHT", 5, 0)

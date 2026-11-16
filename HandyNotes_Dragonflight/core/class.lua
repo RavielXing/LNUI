@@ -1,5 +1,5 @@
-local _, ns = ...
 
+local _, ns = ...
 
 ns.Class = function(name, parent, attrs)
     if type(name) ~= 'string' then error('name param must be a string') end
@@ -17,8 +17,10 @@ ns.Class = function(name, parent, attrs)
         end,
 
         __index = function(self, index)
+
             local _Class = Class
             repeat
+
                 local value = rawget(_Class, index)
                 if value ~= nil then return value end
                 local getter = _Class.getters[index]
@@ -53,15 +55,16 @@ ns.Class = function(name, parent, attrs)
     })
 
     if parent then
+
         Class.__parent = parent
         setmetatable(Class.setters, {__index = parent.setters})
     elseif not Class.Initialize then
+
         Class.Initialize = function(self) end
     end
 
     return Class
 end
-
 
 ns.IsClass = function(class)
     return type(class) == 'table' and class.getters and class.setters

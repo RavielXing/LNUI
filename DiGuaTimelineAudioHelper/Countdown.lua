@@ -1,6 +1,6 @@
 local _, addonTable = ...
 local Countdown = {}
-addonTable.Countdown = Countdown 
+addonTable.Countdown = Countdown
 
 local ticker = nil
 
@@ -13,7 +13,7 @@ end
 
 function Countdown:PlayReadyCheckVoice()
     if C_AddOns.IsAddOnLoaded("DBM-Core") or C_AddOns.IsAddOnLoaded("BigWigs") then
-        return 
+        return
     end
     local _, battleTag = BNGetInfo()
     if battleTag and battleTag:find("简繁") then
@@ -26,11 +26,11 @@ end
 
 function Countdown:Start(timeRemaining)
     if C_AddOns.IsAddOnLoaded("DBM-Core") or C_AddOns.IsAddOnLoaded("BigWigs") then
-        return 
+        return
     end
 
     local currentMediaPath = addonTable.GetMediaPath()
-    self:Stop() 
+    self:Stop()
 
     local totalSeconds = math.ceil(timeRemaining)
     if totalSeconds <= 0 then return end
@@ -60,7 +60,7 @@ function Countdown:Start(timeRemaining)
                         PlayVoice(currentTick)
                     end
                 end
-                
+
                 currentTick = currentTick - 1
             else
                 self:Stop()
@@ -72,7 +72,7 @@ end
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("START_PLAYER_COUNTDOWN")
 frame:RegisterEvent("CANCEL_PLAYER_COUNTDOWN")
-frame:RegisterEvent("READY_CHECK") 
+frame:RegisterEvent("READY_CHECK")
 
 frame:SetScript("OnEvent", function(_, event, ...)
     if event == "START_PLAYER_COUNTDOWN" then

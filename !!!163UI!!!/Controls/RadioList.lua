@@ -1,5 +1,4 @@
 
-
 local function upgrade_checklist(v)
     if(type(v) == 'string') then
         local cfg = {}

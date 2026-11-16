@@ -6,14 +6,14 @@ rematch.miniLoadoutPanel = rematch.frame.MiniLoadoutPanel
 rematch.frame:Register("miniLoadoutPanel")
 
 function rematch.miniLoadoutPanel:Configure()
-    local width = self:GetWidth() 
-    local loadoutWidth = floor((width-4)/3+0.5) 
-    local gap = floor((loadoutWidth-44-26)/3+0.5) 
+    local width = self:GetWidth()
+    local loadoutWidth = floor((width-4)/3+0.5)
+    local gap = floor((loadoutWidth-44-26)/3+0.5)
     for i=1,3 do
         self.Loadouts[i]:SetSize(loadoutWidth,C.PANEL_MINILOADOUT_HEIGHT)
-        self.Loadouts[i].Icon:SetPoint("TOPLEFT",gap+2+1,-8-3) 
+        self.Loadouts[i].Icon:SetPoint("TOPLEFT",gap+2+1,-8-3)
         self.Loadouts[i].AbilityBar:SetPoint("TOPRIGHT",-gap,-8-1)
-        self.Loadouts[i].neverDim = true 
+        self.Loadouts[i].neverDim = true
     end
     self.Loadouts[2]:SetPoint("CENTER")
     self.Loadouts[1]:SetPoint("RIGHT",self.Loadouts[2],"LEFT",-2,0)
@@ -25,7 +25,7 @@ function rematch.miniLoadoutPanel:Update()
         local petID,ability1,ability2,ability3,locked = C_PetJournal.GetPetLoadOutInfo(i)
         self.Loadouts[i].petID = petID
         if C_PetBattles.IsInBattle() then
-            petID = "battle:1:"..i 
+            petID = "battle:1:"..i
         end
         self.Loadouts[i]:FillPet(petID)
         self.Loadouts[i].AbilityBar:FillAbilityBar(petID,ability1,ability2,ability3)
@@ -79,21 +79,21 @@ function rematch.miniLoadoutPanel.AbilityFlyout:OnUpdate(elapsed)
 end
 
 function rematch.miniLoadoutPanel:FillStatusBars(loadout,petID)
-    if not petID then 
+    if not petID then
         self:SetTopStatusBarShown(loadout,true)
         rematch.utils:UpdateStatusBar(loadout.TopStatusBar,0,100,C.MINILOADOUT_STATUSBAR_WIDTH,0,0,0)
         rematch.utils:UpdateStatusBar(loadout.BottomStatusBar,0,100,C.MINILOADOUT_STATUSBAR_WIDTH,0,0,0)
-    else 
+    else
         if C_PetBattles.IsInBattle() then
             petID = "battle:1:"..loadout:GetID()
         end
         local petInfo = rematch.petInfo:Fetch(petID)
         local health,maxHealth = petInfo.health,petInfo.maxHealth
-        if petInfo.level==25 then 
+        if petInfo.level==25 then
             self:SetTopStatusBarShown(loadout,false)
-            loadout.HealthText:SetText(petInfo.shortHealthStatus) 
+            loadout.HealthText:SetText(petInfo.shortHealthStatus)
             rematch.utils:UpdateStatusBar(loadout.BottomStatusBar,health,maxHealth,C.MINILOADOUT_STATUSBAR_WIDTH,C.HP_BAR_COLOR.r,C.HP_BAR_COLOR.g,C.HP_BAR_COLOR.b)
-        else 
+        else
             self:SetTopStatusBarShown(loadout,true)
             rematch.utils:UpdateStatusBar(loadout.TopStatusBar,health,maxHealth,C.MINILOADOUT_STATUSBAR_WIDTH,C.HP_BAR_COLOR.r,C.HP_BAR_COLOR.g,C.HP_BAR_COLOR.b)
             rematch.utils:UpdateStatusBar(loadout.BottomStatusBar,petInfo.xp,petInfo.maxXp,C.MINILOADOUT_STATUSBAR_WIDTH,C.XP_BAR_COLOR.r,C.XP_BAR_COLOR.g,C.XP_BAR_COLOR.b)
@@ -114,8 +114,8 @@ function rematch.miniLoadoutPanel:OnShow()
     rematch.events:Register(self,"REMATCH_ABILITIES_CHANGED",self.Update)
     rematch.events:Register(self,"REMATCH_PET_PICKED_UP_ON_CURSOR",self.Update)
     rematch.events:Register(self,"REMATCH_PET_DROPPED_FROM_CURSOR",self.Update)
-    rematch.events:Register(self,"PET_BATTLE_HEALTH_CHANGED",self.Update) 
-    rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_TEAM_LOADED) 
+    rematch.events:Register(self,"PET_BATTLE_HEALTH_CHANGED",self.Update)
+    rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_TEAM_LOADED)
     self:UpdateGlow()
 end
 
@@ -170,9 +170,9 @@ function rematch.miniLoadoutPanel:LoadoutOnClick(button)
             rematch.menus:Show("LoadoutMenu",self,{slot=self:GetID(),petID=self.petID},"cursor")
         end
     else
-        if rematch.utils:IsPetOnCursor() then 
+        if rematch.utils:IsPetOnCursor() then
             rematch.miniLoadoutPanel.LoadoutOnReceiveDrag(self)
-        else 
+        else
             rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
         end
     end
@@ -207,13 +207,11 @@ function rematch.miniLoadoutPanel:LoadoutOnReceiveDrag()
     end
 end
 
-
 rematch.miniLoadoutPanel.SpecialOnEnter = rematch.loadoutPanel.SpecialOnEnter
 rematch.miniLoadoutPanel.SpecialOnLeave = rematch.loadoutPanel.SpecialOnLeave
 rematch.miniLoadoutPanel.SpecialOnMouseDown = rematch.loadoutPanel.SpecialOnMouseDown
 rematch.miniLoadoutPanel.SpecialOnMouseUp = rematch.loadoutPanel.SpecialOnMouseUp
 rematch.miniLoadoutPanel.SpecialOnClick = rematch.loadoutPanel.SpecialOnClick
-
 
 rematch.miniLoadoutPanel.LockOnEnter = rematch.loadoutPanel.LockOnEnter
 rematch.miniLoadoutPanel.LockOnLeave = rematch.loadoutPanel.LockOnLeave

@@ -106,10 +106,10 @@ U1RegisterAddon("163UI_CombatTimer", {
         text = LOCALE_zhCN and "进入战斗提示" or "進入戰鬥提示",
         var = "enter_anim",
         default = true,
-        callback = function(cfg, v, loading) 
-            if not v or loading then return end 
+        callback = function(cfg, v, loading)
+            if not v or loading then return end
             if U1CT_PlayBanner then
-                U1CT_PlayBanner(true) 
+                U1CT_PlayBanner(true)
             end
         end,
         {
@@ -172,10 +172,10 @@ U1RegisterAddon("163UI_CombatTimer", {
         text = LOCALE_zhCN and "进入战斗音效" or "進入戰鬥音效",
         var = "enter_sound",
         default = true,
-        callback = function(cfg, v, loading) 
-            if not v or loading then return end 
+        callback = function(cfg, v, loading)
+            if not v or loading then return end
             if U1CT_PlaySound then
-                U1CT_PlaySound(true) 
+                U1CT_PlaySound(true)
             end
         end,
 
@@ -190,10 +190,10 @@ U1RegisterAddon("163UI_CombatTimer", {
                 LOCALE_zhCN and "咯噔" or "咯噔", "Interface/AddOns/163UI_CombatTimer/interface_ui_70_artifact_forge_colorchange_03.ogg",
             },
             default = "Interface/AddOns/163UI_CombatTimer/interface_ui_70_artifact_forge_colorchange_03.ogg",
-            callback = function(cfg, v, loading) 
-                if not v or loading then return end 
+            callback = function(cfg, v, loading)
+                if not v or loading then return end
                 if U1CT_PlaySound then
-                    U1CT_PlaySound(true) 
+                    U1CT_PlaySound(true)
                 end
             end,
         }
@@ -203,10 +203,10 @@ U1RegisterAddon("163UI_CombatTimer", {
         text = LOCALE_zhCN and "离开战斗提示" or "離開戰鬥提示",
         var = "leave_anim",
         default = true,
-        callback = function(cfg, v, loading) 
-            if not v or loading then return end 
+        callback = function(cfg, v, loading)
+            if not v or loading then return end
             if U1CT_PlayBanner then
-                U1CT_PlayBanner(false) 
+                U1CT_PlayBanner(false)
             end
         end,
         {
@@ -245,10 +245,10 @@ U1RegisterAddon("163UI_CombatTimer", {
         text = LOCALE_zhCN and "离开战斗音效" or "離開戰鬥音效",
         var = "leave_sound",
         default = false,
-        callback = function(cfg, v, loading) 
-            if not v or loading then return end 
+        callback = function(cfg, v, loading)
+            if not v or loading then return end
             if U1CT_PlaySound then
-                U1CT_PlaySound(false) 
+                U1CT_PlaySound(false)
             end
         end,
     },

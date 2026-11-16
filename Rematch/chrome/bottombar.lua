@@ -28,20 +28,20 @@ end)
 function rematch.bottombar:Configure()
     local mode = rematch.layout:GetMode(C.CURRENT)
     local barWidth = self:GetWidth()
-    if mode==3 then 
+    if mode==3 then
         self.SummonButton:SetWidth(160)
         self.SummonButton:Show()
         self.SaveButton:SetWidth(140)
         self.SaveAsButton:SetWidth(140)
         self.FindBattleButton:SetWidth(140)
-    elseif mode==2 then 
+    elseif mode==2 then
         local width = barWidth/4
         self.SummonButton:SetWidth(width)
         self.SummonButton:Show()
         self.SaveAsButton:SetWidth(width)
         self.SaveButton:SetWidth(width)
         self.FindBattleButton:SetWidth(width)
-    elseif mode==1 then 
+    elseif mode==1 then
         local width = barWidth/3
         self.SummonButton:Hide()
         rematch.bottombar.SaveButton:SetWidth(width)
@@ -49,7 +49,7 @@ function rematch.bottombar:Configure()
         rematch.bottombar.FindBattleButton:SetWidth(width)
     end
     rematch.bottombar.UseRematchCheckButton:SetShown(mode==3 and rematch.journal:IsActive())
-    rematch.bottombar.UseRematchCheckButton:SetChecked(true) 
+    rematch.bottombar.UseRematchCheckButton:SetChecked(true)
 end
 
 function rematch.bottombar:Update()
@@ -89,11 +89,11 @@ function rematch.bottombar:OnHide()
 end
 
 function rematch.bottombar:PET_BATTLE_QUEUE_STATUS()
-    rematch.frame:Update() 
+    rematch.frame:Update()
 end
 
 function rematch.bottombar.SummonButton:OnClick()
-    self:GetScript("OnLeave")(self) 
+    self:GetScript("OnLeave")(self)
     if rematch.petCard.petID then
         C_PetJournal.SummonPetByGUID(rematch.petCard.petID)
         rematch.petCard:Hide()
@@ -111,13 +111,13 @@ end
 
 function rematch.bottombar.SaveButton:OnClick()
     if not rematch.savedTeams:IsUserTeam(settings.currentTeamID) then
-        return 
+        return
     end
     rematch.saveDialog:SidelineLoadouts()
     if rematch.utils:AreSame(rematch.savedTeams.sideline.pets,rematch.savedTeams[settings.currentTeamID].pets) then
         rematch.savedTeams[settings.currentTeamID] = rematch.savedTeams.sideline
         rematch.saveDialog:BlingLoadedTeam()
-    else 
+    else
         rematch.dialog:ShowDialog("SaveOverwrite",settings.currentTeamID)
     end
 end
@@ -128,7 +128,7 @@ function rematch.bottombar.UseRematchCheckButton:OnClick()
     rematch.frame:Hide()
     rematch.frame:SetParent(UIParent)
     PetJournal:Show()
-    PetJournal_UpdatePetLoadOut() 
+    PetJournal_UpdatePetLoadOut()
 end
 
 function rematch.bottombar.FindBattleButton:OnClick()

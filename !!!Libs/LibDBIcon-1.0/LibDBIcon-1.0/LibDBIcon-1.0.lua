@@ -1,6 +1,6 @@
 
 local DBICON10 = "LibDBIcon-1.0"
-local DBICON10_MINOR = 57 
+local DBICON10_MINOR = 57
 if not LibStub then error(DBICON10 .. " requires LibStub.") end
 local ldb = LibStub("LibDataBroker-1.1", true)
 if not ldb then error(DBICON10 .. " requires LibDataBroker-1.1.") end
@@ -123,7 +123,6 @@ local function onLeaveCompartment(self, menu)
 		end
 	end
 end
-
 
 local onDragStart, updatePosition
 
@@ -305,7 +304,7 @@ local function createButton(name, object, db, customCompartmentIcon)
 	if db and db.showInCompartment then
 		lib:AddButtonToCompartment(name, customCompartmentIcon)
 	end
-	lib.callbacks:Fire("LibDBIcon_IconCreated", button, name) 
+	lib.callbacks:Fire("LibDBIcon_IconCreated", button, name)
 end
 
 if not lib.loggedIn then
@@ -346,7 +345,6 @@ do
 	Minimap:HookScript("OnEnter", OnMinimapEnter)
 	Minimap:HookScript("OnLeave", OnMinimapLeave)
 end
-
 
 function lib:Register(name, object, db, customCompartmentIcon)
 	if not object.icon then error("Can't register LDB objects without icons set!") end
@@ -481,7 +479,7 @@ end
 function lib:ResetButtonHighlightTexture(name)
 	local button = lib:GetMinimapButton(name)
 	if button then
-		button:SetHighlightTexture(136477) 
+		button:SetHighlightTexture(136477)
 	end
 end
 
@@ -515,7 +513,7 @@ function lib:ResetButtonBorder(name)
 		button.border:Show()
 		button.border:ClearAllPoints()
 		button.border:SetPoint("TOPLEFT", 0, 0)
-		button.border:SetTexture(136430) 
+		button.border:SetTexture(136430)
 		if lib:IsButtonCompartmentAvailable() then
 			button.border:SetSize(50, 50)
 		else
@@ -553,7 +551,7 @@ function lib:ResetButtonBackground(name)
 	if button.background then
 		button.background:Show()
 		button.background:ClearAllPoints()
-		button.background:SetTexture(136467) 
+		button.background:SetTexture(136467)
 		if lib:IsButtonCompartmentAvailable() then
 			button.background:SetSize(24, 24)
 			button.background:SetPoint("CENTER", 0, 0)
@@ -599,7 +597,6 @@ function lib:ResetButtonIcon(name)
 		end
 	end
 end
-
 
 if AddonCompartmentFrame then
 	function lib:IsButtonCompartmentAvailable()
@@ -662,7 +659,6 @@ function lib:RemoveButtonFromCompartment(buttonName)
 	end
 end
 
-
 for name, button in next, lib.objects do
 	local db = button.db
 	if not db or not db.lock then
@@ -675,7 +671,7 @@ for name, button in next, lib.objects do
 	button:SetScript("OnMouseDown", onMouseDown)
 	button:SetScript("OnMouseUp", onMouseUp)
 
-	if not button.fadeOut then 
+	if not button.fadeOut then
 		button.fadeOut = button:CreateAnimationGroup()
 		local animOut = button.fadeOut:CreateAnimation("Alpha")
 		animOut:SetOrder(1)
@@ -686,8 +682,8 @@ for name, button in next, lib.objects do
 		button.fadeOut:SetToFinalAlpha(true)
 	end
 end
-lib:SetButtonRadius(lib.radius) 
-if lib.notCreated then 
+lib:SetButtonRadius(lib.radius)
+if lib.notCreated then
 	for name in next, lib.notCreated do
 		createButton(name, lib.notCreated[name][1], lib.notCreated[name][2])
 	end

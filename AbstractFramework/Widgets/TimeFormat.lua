@@ -2,20 +2,20 @@ local AF = select(2, ...)
 local L = AF.L
 
 local TAGS = {
-    "%Y:Year:2027", 
-    "%y:Year:27", 
-    "%m:Month:12", 
-    "%B:Month:December", 
-    "%b:Month:Dec", 
-    "%d:Day:07", 
-    "%A:Weekday:Tuesday", 
-    "%a:Weekday:Tue", 
-    "%p:AM/PM", 
-    "%P:am/pm", 
-    "%H:Hour:20", 
-    "%I:Hour:08", 
-    "%M:Minute:07", 
-    "%S:Second:07", 
+    "%Y:Year:2027",
+    "%y:Year:27",
+    "%m:Month:12",
+    "%B:Month:December",
+    "%b:Month:Dec",
+    "%d:Day:07",
+    "%A:Weekday:Tuesday",
+    "%a:Weekday:Tue",
+    "%p:AM/PM",
+    "%P:am/pm",
+    "%H:Hour:20",
+    "%I:Hour:08",
+    "%M:Minute:07",
+    "%S:Second:07",
 }
 
 local cached = {}
@@ -36,7 +36,6 @@ local function GetTagsText()
     cached[color] = table.concat(cached[color], "\n")
     return cached[color]
 end
-
 
 local timeFormatTips
 
@@ -71,7 +70,7 @@ local function ShowTimeFormatTips(owner)
         AF.SetPoint(timeFormatTips, "TOPRIGHT", owner, "BOTTOMRIGHT", 0, -2)
     elseif owner.tipsPosition == "TOPRIGHT" then
         AF.SetPoint(timeFormatTips, "BOTTOMRIGHT", owner, "TOPRIGHT", 0, 2)
-    else 
+    else
         AF.SetPoint(timeFormatTips, "BOTTOMLEFT", owner, "TOPLEFT", 0, 2)
     end
 

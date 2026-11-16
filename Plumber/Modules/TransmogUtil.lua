@@ -1,20 +1,15 @@
 local _, addon = ...
 
-
 local L = addon.L;
 local API = addon.API;
 
-
 local D = {};
-
 
 local BlizzardTransmogUtil = _G.TransmogUtil;
 local TransmogUtil = {};
 addon.TransmogUtil = TransmogUtil;
 
-
 local GetAppearanceSources = C_TransmogCollection.GetAppearanceSources;
-
 
 local function ShouldAcceptDressUp(frame)
 	local parentFrame = frame.parentFrame;
@@ -39,19 +34,18 @@ local function GetDressUpFrame()
 	end
 end
 
-
 local HiddenVisuals = {
-	--[slotID] = visualID (appearanceID) --sourceID (modifiedAppearanceID)
-	[1] = 29124,    --77344
-	[3] = 24531,    --77343
-	[5] = 40282,    --104602
-	[4] = 33155,    --83202
-	[19]= 33156,    --83203
-	[9] = 40284,    --104604
-	[10]= 37207,    --94331
-	[6] = 33252,    --84233
-	[7] = 42568,    --198608
-	[8] = 40283,    --104603
+
+	[1] = 29124,
+	[3] = 24531,
+	[5] = 40282,
+	[4] = 33155,
+	[19]= 33156,
+	[9] = 40284,
+	[10]= 37207,
+	[6] = 33252,
+	[7] = 42568,
+	[8] = 40283,
 };
 
 local function GetHiddenSourceIDForSlot(slotID)
@@ -64,7 +58,6 @@ end
 TransmogUtil.GetAppearanceSources = GetAppearanceSources;
 TransmogUtil.GetHiddenSourceIDForSlot = GetHiddenSourceIDForSlot;
 
-
 local function PopupateInfoListWithHiddenVisuals(itemTransmogInfoList)
 	for slotID, itemTransmogInfo in ipairs(itemTransmogInfoList) do
 		if itemTransmogInfo.appearanceID == 0 then
@@ -76,9 +69,6 @@ local function PopupateInfoListWithHiddenVisuals(itemTransmogInfoList)
 	end
 end
 TransmogUtil.PopupateInfoListWithHiddenVisuals = PopupateInfoListWithHiddenVisuals;
-
-
-
 
 local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOutfitDetails, forcePlayerRefresh)
 	if not D.enabled then return end;
@@ -115,7 +105,7 @@ local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOu
 							end
 							itemTransmogInfo.transmogCategoryID = v.categoryID;
 							itemTransmogInfo.foundVisualID = v.sourceID;
-							--print("name", v.name, itemTransmogInfo.appearanceID)
+
 							break
 						end
 					end
@@ -141,7 +131,7 @@ local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOu
 
 		local diff = numTotal - numFound;
 		if diff > 0 then
-			API.PrintMessage(L["Missing Appearances Format"]:format(diff));     --TRANSMOGRIFY_STYLE_UNCOLLECTED
+			API.PrintMessage(L["Missing Appearances Format"]:format(diff));
 		end
 
 		return
@@ -166,7 +156,6 @@ local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOu
 		playerActor:SetItemTransmogInfo(itemTransmogInfo, slotID, ignoreChildItems);
 	end
 end
-
 
 local function HookDressUpFunctions()
 	if D.functionsHooked then return end;
@@ -193,8 +182,6 @@ local function AddCopyButtonToDropdowns()
 	if D.menuModified then return end;
 	D.menuModified = true;
 
-
-	--SpecDropdown
 	Menu.ModifyMenu("MENU_TRANSMOG", function(owner, rootDescription, contextData)
 		if not D.enabled then return end;
 
@@ -219,8 +206,6 @@ local function AddCopyButtonToDropdowns()
 		end
 	end);
 
-
-	--WardrobeSetsTransmogModelMixin:OnMouseUp(), Blizzard_Wardrobe_Sets
 	Menu.ModifyMenu("MENU_WARDROBE_SETS_MODEL_FILTER", function(owner, rootDescription, contextData)
 		if not D.enabled then return end;
 
@@ -270,30 +255,3 @@ local function AddCopyButtonToDropdowns()
 	end);
 end
 
-
---[[
-do
-	local function EnableModule(state)
-		if state and not D.enabled then
-			D.enabled = true;
-			HookDressUpFunctions();
-			AddCopyButtonToDropdowns();
-		elseif (not state) and D.enabled then
-			D.enabled = nil;
-		end
-	end
-
-	local moduleData = {
-		name = addon.L["ModuleName TransmogChatCommand"],
-		dbKey = "TransmogChatCommand",
-		description = addon.L["ModuleDescription TransmogChatCommand"],
-		toggleFunc = EnableModule,
-		categoryID = 1,
-		uiOrder = 1205,
-		moduleAddedTime = 1763100000,
-		categoryKeys = {"Collection"},
-	};
-
-	addon.ControlCenter:AddModule(moduleData);
-end
---]]

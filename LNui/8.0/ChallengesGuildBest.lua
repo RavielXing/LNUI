@@ -211,12 +211,12 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     local function updateGuildBest()
         local best = AbyChallengesFrameGuildBest
         if not best then return end
-        
+
         if best:GetParent() ~= ChallengesFrame then
             best:SetParent(ChallengesFrame)
             best:SetPoint("TOPRIGHT", -5, -20)
         end
-        
+
         local leaders = C_ChallengeMode.GetGuildLeaders()
         if leaders and #leaders > 0 then
             best:SetUp(leaders)
@@ -224,7 +224,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         else
             best:Hide()
         end
-        
+
         if not ChallengesFrame._abyPointSet then
             ChallengesFrame.WeeklyInfo.Child:SetPoint("TOPLEFT", -25, 0)
             ChallengesFrame._abyPointSet = true
@@ -254,9 +254,9 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         end
         MPDisplay:ClearAllPoints()
         MPDisplay:SetPoint("TOPLEFT", ChallengesFrame, "TOPRIGHT", 3, 0)
-        
+
         UpdatePanelDisplay()
-        
+
         if updateTimer then
             updateTimer:Cancel()
             updateTimer = nil
@@ -271,13 +271,13 @@ CoreDependCall("Blizzard_ChallengesUI", function()
 
     if not ChallengesFrame._abyHooked then
         ChallengesFrame._abyHooked = true
-        
+
         ChallengesFrame:HookScript("OnShow", function()
             updateGuildBest()
             ShowAndUpdatePanel()
             UpdateFoldButton()
         end)
-        
+
         ChallengesFrame:HookScript("OnHide", function()
             local best = AbyChallengesFrameGuildBest
             if best then best:Hide() end
@@ -287,7 +287,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     end
 
     CoreOnEvent("CHALLENGE_MODE_LEADERS_UPDATE", updateGuildBest)
-    
+
     MPDisplay:RegisterEvent("CHALLENGE_MODE_COMPLETED")
     MPDisplay:SetScript("OnEvent", function(self, event)
         if event == "CHALLENGE_MODE_COMPLETED" then
@@ -458,7 +458,7 @@ CoreDependCall("Blizzard_WeeklyRewards", function()
                 ccount = ccount + (v.completed and 1 or 0)
             end
             GameTooltip_AddHighlightLine(GameTooltip, string.format("本周共完成|CFFFFD100%d|r次, 其中限时|cff00ff00%d|r次", #runHistory, ccount), true);
-            
+
             local half = #runHistory > 16 and math.ceil(#runHistory / 2) or #runHistory
             for i = 1, half do
                 local runInfo = runHistory[i];
@@ -468,7 +468,7 @@ CoreDependCall("Blizzard_WeeklyRewards", function()
                 else
                     name = "未知"
                 end
-                
+
                 local runInfo2 = runHistory[i + half];
                 local name2, text2, color2
                 if runInfo2 then
@@ -484,12 +484,12 @@ CoreDependCall("Blizzard_WeeklyRewards", function()
                     text2 = ""
                     color2 = GREEN_FONT_COLOR
                 end
-                
-                GameTooltip_AddColoredDoubleLine(GameTooltip, 
-                    runInfo.level .. " - " .. name, 
-                    text2, 
-                    runInfo.completed and GREEN_FONT_COLOR or RED_FONT_COLOR, 
-                    color2, 
+
+                GameTooltip_AddColoredDoubleLine(GameTooltip,
+                    runInfo.level .. " - " .. name,
+                    text2,
+                    runInfo.completed and GREEN_FONT_COLOR or RED_FONT_COLOR,
+                    color2,
                     false)
             end
             GameTooltip_AddBlankLineToTooltip(GameTooltip);
@@ -502,7 +502,7 @@ CoreDependCall("Blizzard_WeeklyRewards", function()
             if WeeklyRewardsFrame.Blackout then WeeklyRewardsFrame.Blackout:Hide() end
         end)
     end)
-    
+
     for i=1, 1 do
         local act = WeeklyRewardsFrame:GetActivityFrame(Enum.WeeklyRewardChestThresholdType.Activities, i)
         if act then
@@ -578,7 +578,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
 
         local inTimeInfo, overtimeInfo = C_MythicPlus.GetSeasonBestForMap(self.mapID);
 	    local _, overallScore = C_MythicPlus.GetSeasonBestAffixScoreInfoForMap(self.mapID);
-        
+
         if self.HighestLevel then
             self.HighestLevel:SetText("")
         end

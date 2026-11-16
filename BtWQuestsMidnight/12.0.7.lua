@@ -45,10 +45,10 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
     items = {
         {
             variations = {
-                { 
+                {
                     type = "quest",
                     id = 92897,
-                    restrictions = { 
+                    restrictions = {
                         type = "quest",
                         id = 92897,
                         status = { "active", "completed", },
@@ -61,128 +61,128 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92895,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92899,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92900,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92901,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92904,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92907,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92955,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92957,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92958,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92952,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92953,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92951,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92954,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 93010,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 93011,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 93012,
             x = 0,
@@ -220,7 +220,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
         id = 92520,
     },
     items = {
-        
+
      }
 })
 Database:AddChain(Chain.GhostsOfThePast, {
@@ -350,7 +350,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
         id = 88710,
     },
     items = {
-        
+
     }
 })
 BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {

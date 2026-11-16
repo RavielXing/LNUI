@@ -1,8 +1,8 @@
 
 local addonName, addonTable = ...
 
-local INSTANCE_JINJI = 1762 
-local INSTANCE_LIEDU = 3004 
+local INSTANCE_JINJI = 1762
+local INSTANCE_LIEDU = 3004
 
 local RAID_DIFFICULTY_HEROIC = 15
 local RAID_DIFFICULTY_MYTHIC = 16
@@ -31,7 +31,6 @@ local function ShouldAutoSkip()
 
     return false
 end
-
 
 local function StopRealCinematic()
     if type(StopCinematic) ~= "function" then return false end

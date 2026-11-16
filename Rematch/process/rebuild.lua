@@ -10,10 +10,10 @@ local rebuildQueue = {}
 local excludePetIDs = {}
 
 local function rebuildTeamID(teamID)
-    local teamChanged = false 
+    local teamChanged = false
     local team = rematch.savedTeams[teamID]
     if not team then
-        return 
+        return
     end
     wipe(excludePetIDs)
     for i=1,3 do
@@ -27,15 +27,15 @@ local function rebuildTeamID(teamID)
         local petInfo = rematch.rebuild.petInfo:Fetch(petID)
         if team.tags[i] and ((petInfo.idType=="species" and petInfo.count>0) or (petInfo.idType=="pet" and not petInfo.isValid)) then
             local newPetID = rematch.petTags:FindPetID(team.tags[i],excludePetIDs)
-            if newPetID then 
+            if newPetID then
                 team.pets[i] = newPetID
-                excludePetIDs[newPetID] = true 
-            else 
+                excludePetIDs[newPetID] = true
+            else
                 local speciesID = rematch.petTags:GetSpecies(team.tags[i])
                 if speciesID then
                     team.tags[i] = speciesID
                 else
-                    team.pets[i] = nil 
+                    team.pets[i] = nil
                 end
             end
             teamChanged = true
@@ -65,13 +65,13 @@ end
 function rematch.rebuild:ValidateTeamID(teamID,now)
     local team = teamID and rematch.savedTeams[teamID]
     if not team then
-        return false 
+        return false
     end
     for i=1,3 do
         local petID = team.pets[i]
         local petInfo = rematch.rebuild.petInfo:Fetch(petID)
         if petInfo.idType=="species" then
-            if petInfo.count>0 then 
+            if petInfo.count>0 then
                 rebuildTeam(teamID,now)
                 return false
             end

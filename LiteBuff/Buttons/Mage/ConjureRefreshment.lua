@@ -1,7 +1,5 @@
 if select(2, UnitClass("player")) ~= "MAGE" then return end
 
-
-
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
 local _, addon = ...

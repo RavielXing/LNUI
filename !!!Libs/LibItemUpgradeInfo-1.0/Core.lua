@@ -238,7 +238,6 @@ local function ScanTip(itemLink,itemLevel,show)
 	return tipCache[itemLink]
 end
 
-
 function lib:GetUpgradeID(itemString)
 	if type(itemString)~="string" then return end
 	local itemString = itemString:match("item[%-?%d:]+") or ""
@@ -253,7 +252,6 @@ end
 function lib:GetCurrentUpgrade(id)
 	return upgradeTable[id].upgrade
 end
-
 
 function lib:GetMaximumUpgrade(id)
 	return upgradeTable[id].max
@@ -316,17 +314,14 @@ function lib:IsBoa(itemString)
 	return rc.boa
 end
 
-
 function lib:IsArtifact(itemString)
 	return CachedGetItemInfo(itemString,i_Quality)==LE_ITEM_QUALITY_ARTIFACT
 end
-
 
 function lib:GetClassInfo(itemString)
 	local rc=ScantTip(itemString)
 	return rc.class,rc.subclass
 end
-
 
 function lib:IsHeirloom(itemString)
 	return CachedGetItemInfo(itemString,i_Quality) ==LE_ITEM_QUALITY_HEIRLOOM
@@ -411,7 +406,6 @@ end
 function lib:CleanCache()
 	return wipe(lib.itemcache)
 end
-
 
 local function compareTables(t1, t2)
 	local seen = {}

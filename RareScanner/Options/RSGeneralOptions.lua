@@ -1,6 +1,4 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -10,21 +8,14 @@ local LibDialog = LibStub("LibDialog-1.0RS")
 
 local RSGeneralOptions = private.NewLib("RareScannerGeneralOptions")
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner services
 local RSMacro = private.ImportLib("RareScannerMacro")
 local RSEventHandler = private.ImportLib("RareScannerEventHandler")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 
 local options
-
------------------------------------------------------------------------
--- Target markers
------------------------------------------------------------------------
 
 private.TARGET_MARKERS = {
 	["Star"] = "Interface\\TARGETINGFRAME\\UI-RaidTargetingIcon_1",
@@ -37,22 +28,18 @@ private.TARGET_MARKERS = {
 	["Skull"] = "Interface\\TARGETINGFRAME\\UI-RaidTargetingIcon_8",
 }
 
------------------------------------------------------------------------
--- Functions
------------------------------------------------------------------------
-
 local orderedMarkers
 
 local function GetOrderedMarkers()
 	if (not orderedMarkers) then
 		orderedMarkers = {}
-	
+
 		for _, v in pairs(private.TARGET_MARKERS) do
 			orderedMarkers[#orderedMarkers+1] = v
 		end
 		table.sort(orderedMarkers, function(a,b) return string.upper(a) < string.upper(b) end)
 	end
-	
+
 	return orderedMarkers
 end
 
@@ -81,10 +68,6 @@ local function GetMarker()
 		end
 	end
 end
-
------------------------------------------------------------------------
--- Options tab: General
------------------------------------------------------------------------
 
 function RSGeneralOptions.GetGeneralOptions()
 	if (not options) then
@@ -323,11 +306,11 @@ function RSGeneralOptions.GetGeneralOptions()
 						end
 					end,
 					validate = function(_, value)
-						-- Check numer of macros
+
 						if (value and not RSMacro.IsAvailableMacroSlot()) then
 							return AL["ENABLE_SCAN_MACRO_ERROR"]
 						end
-						
+
 						return true
 					end,
 					width = "full",

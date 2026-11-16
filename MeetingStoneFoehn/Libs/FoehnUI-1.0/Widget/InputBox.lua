@@ -1,5 +1,5 @@
 -- 输入框。普通框、搜索框、数字框是同一个类：搜索框和数字框只是在构造时打开对应的那一套行为，
--- 名字（SearchBox、NumericBox）留着给业务按原来的叫法取。
+-- 名字（NumericBox）留着给业务按原来的叫法取。
 --   普通：没字时显示灰色提示，回车/Esc收焦点，左侧可挂一个标签。
 --   搜索：左边放大镜、右边清除钮，提示默认“搜索”，框藏起来时清空。
 --   数字：只收数字，按上下限夹住，滚轮按步长加减，值变了发OnValueChanged。
@@ -316,31 +316,7 @@ function InputBox:OnMouseWheel(delta)
     end
 end
 
--- 按原来的名字取
-
-local SearchBox = UI:NewClass('SearchBox', InputBox)
-
-function SearchBox:Constructor()
-    self:EnableSearchStyle()
-    if UI.native then
-        self.Prompt:SetJustifyV('MIDDLE')
-        local function layout()
-            local height = self:GetHeight()
-            if height and height > 0 then
-                if self.BorderLeft then
-                    self.BorderLeft:SetHeight(height)
-                end
-                if self.BorderRight then
-                    self.BorderRight:SetHeight(height)
-                end
-            end
-        end
-        self:SetScript('OnSizeChanged', layout)
-        layout()
-    end
-end
-
--- 原生模式用暴雪自己的搜索框外观，避免Common-Input-Border拉伸后边缘发虚。
+-- 搜索框用暴雪自己的外观，避免Common-Input-Border拉伸后边缘发虚。
 -- 搜索词：去掉首尾空白再转小写。只敲了空格当没搜，“显示 ”跟“显示”一样。设置页、黑白名单都按它筛。
 local function GetSearchQuery(box)
     return ((box:GetText() or ''):match('^%s*(.-)%s*$')):lower()

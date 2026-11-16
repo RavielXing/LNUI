@@ -97,6 +97,10 @@ L["Menu Position"] = "菜单位置"
 L["Always Update Auras"] = "总是更新增益/减益"
 L["Ignore UNIT_AURA payloads"] = "无视 UNIT_AURA 事件的负载"
 L["This may help solve issues of indicators not updating correctly"] = "可能有助于解决指示器不能正确更新的问题"
+-- L["Override"] = "重写"
+-- L["Ensure that other addons get the right unit button"] = "确保其他插件获取到正确的单位按钮"
+-- L["This may cause unknown issues"] = "可能导致未知问题"
+-- L["For addons/WAs not dependent on LibGetFrame, use %s"] = "对于不依赖 LibGetFrame 的插件或WA，使用 %s"
 L["Frame priorities for LibGetFrame"] = "指定 LibGetFrame 获取单位按钮的的优先级"
 L["Faster Health Updates"] = "快速血条刷新"
 L["Use CLEU events to increase health update rate"] = "使用战斗记录事件来增加血条刷新速率"
@@ -106,6 +110,7 @@ L["Nickname Options"] = "昵称选项"
 L["Name or Name-Server"] = "角色名 或 角色名-服务器名"
 L["Nickname"] = "昵称"
 L["My Nickname"] = "我的昵称"
+-- L["Awesome!"] = "太棒了！"
 L["Nickname Sync"] = "与他人同步昵称"
 L["Custom Nicknames"] = "自定义昵称"
 L["Only visible to me"] = "仅对自己可见"
@@ -261,6 +266,7 @@ L["Press Key to Bind"] = "点击按键以绑定"
 
 L["Layouts"] = "布局"
 L["Layout"] = "布局"
+-- L["Currently Enabled"] = "当前启用"
 L["Share"] = "分享"
 L["Enable"] = "启用"
 L["Rename"] = "重命名"
@@ -350,6 +356,12 @@ L["Layout added: %s."] = "已创建布局：%s。"
 L["Layout deleted: %s."] = "已删除布局：%s。"
 L["Layout renamed: %s to %s."] = "重命名布局 %s 为 %s。"
 
+-- L["Group Arrangement"] = "队伍排列"
+-- L["Button Size"] = "按钮尺寸"
+-- L["Pet Button"] = "宠物按钮"
+-- L["Spotlight Button"] = "特别关注按钮"
+-- L["NPC Button"] = "NPC 按钮"
+-- L["Other Frames"] = "其他框体"
 
 L["Bar Orientation"] = "条方向"
 L["Rotate Texture"] = "旋转材质"
@@ -422,7 +434,7 @@ L["Externals + Defensives"] = "减伤 (全部)"
 L["Tank Active Mitigation"] = "坦克主动减伤"
 L["Dispels"] = "驱散"
 L["Debuffs"] = "减益"
-L["Private Auras"] = "个人光环" 
+L["Private Auras"] = "个人光环" -- 私有光环？
 L["Targeted Spells"] = "被法术选中"
 L["Target Counter"] = "目标计数"
 L["Crowd Controls"] = "群体控制"
@@ -577,6 +589,7 @@ L["trackByName"] = "匹配法术名称"
 L["showDuration"] = "显示持续时间文本"
 L["showAnimation"] = "显示冷却动画效果"
 L["showStack"] = "显示层数文本"
+-- L["Show duration text instead of icon animation"] = "用持续时间文本取代图标动画"
 L["enableHighlight"] = "高亮单位按钮"
 L["onlyShowTopGlow"] = "仅为优先级最高的减益显示发光效果"
 L["circledStackNums"] = "用带圈数字显示层数"
@@ -622,6 +635,8 @@ L["Would you like Cell to create a \"Healers\" indicator (icons)?"] = "需要 Ce
 L["Raid Debuffs"] = "副本减益"
 L["Show Current Instance"] = "显示当前副本"
 L["RAID_DEBUFFS_TIPS"] = "提示：[拖动]减益可以调整顺序，[双击]副本名可以打开地下城手册，[Shift+左键]副本名或首领名可以分享减益，[Alt+左键]副本名或首领名可以重置减益。常规减益的优先级比首领减益的优先级更高。"
+-- L["Enable All"] = "全部启用"
+-- L["Disable All"] = "全部禁用"
 L["Track by ID"] = "匹配法术ID"
 L["Use Elapsed Time"] = "存在时间"
 L["Display elapsed time since debuff applied"] = "显示自持有该减益以来所经过的时间"
@@ -711,6 +726,7 @@ L["Fade Out These Buttons"] = "淡出这些按钮"
 L["%s lock %s on %s."] = "%s将%s锁定在%s。"
 L["%s unlock %s from %s."] = "%s将%s从%s解锁。"
 L["You"] = "你"
+-- L["Pull Timer"] = "开怪倒数"
 
 L["Glows"] = "发光"
 L["Type"] = "类型"
@@ -810,6 +826,7 @@ L["Import & Export All Settings"] = "导入导出所有设置"
 L["Cell settings will be overwritten!"] = "Cell 设置将被覆盖！"
 L["Unselected settings will remain"] = "未选中项的配置将与现在保持一致"
 L["Remember to backup your profile"] = "记得备份你的配置"
+-- L["Autorun will be disabled for all code snippets"] = "将禁用所有代码片段的自动运行"
 L["Include Nickname Settings"] = "包含昵称设置"
 L["Include Character Settings"] = "包含角色设置"
 L["Backups"] = "备份"
@@ -829,9 +846,106 @@ L["Changelogs"] = "更新记录"
 L["Click to view recent changelogs"] = "点击查看近期更新记录"
 L["Click to view older changelogs"] = "点击查看远古更新记录"
 
+-- <h1>关于受难之魂</h1>
+-- <p>最近收到些“让Cell显示受难之魂”的请求。简单地说就是，由于插件API的限制，做不了。让Cell“显示”它们是可行的，但这些按钮是不可交互的，因此没有必要做，不如用WA。</p>
 
+--[[
+r25-release
++ 为指示器预览添加透明度选项
++ 每个布局现在有独立定位
++ 可自定义框体增长方向
++ 添加了预览模式
+* 自定义指示器现在检查法术ID而不再是法术名称
+* 更新点击施法，现在支持键盘与多键鼠标
+* 修复中央debuff的图标显示问题
 
+r24-release
+* 更新本地化翻译
 
+r23-release
+* 重命名指示器“目标标记”为“团队标记 (玩家)”
+* 添加新指示器“团队标记 (目标)”
+
+r22-release
+* 优化 暂离/离线 计时器
+* 更新指示器文件结构
+* 将 目标标记 添加为指示器
+* 添加 目标/鼠标指向高亮颜色的选项
+* 修复滑动条文本框的显示问题
+* 修复AoE治疗指示器不显示的问题
++ 为团队添加行列数的选项
+
+r21-release
+* 修复单位框体计时器
++ 更新繁中
+
+r20-release
+* 修复就位、倒数、标记的位置记忆功能
+* 修复版本检查
+* 修复当前布局文字高亮
+
+r19-release
+* 修复指示器预览按钮尺寸等没有刷新的问题
+* 修复坦克主动减伤条的颜色
+* 修复滑动条文本框回车后没反应的问题
++ 添加框体锁
+
+r18-release
+* 修复了版本检查
+* 修复了宠物名字颜色(当名字颜色设置为职业颜色时)
+* 更新了隐藏暴雪框体的相关功能
+* 更新了框体缩放
++ 添加了布局自动切换
++ 为滑动条添加了文本框
+
+r17-release
+* 修复了宠物框体的位面图标
+* 修复了点击施法的错误(出现在进入/离开随机副本、战场时，且所选天赋与当前天赋不一致时)
+
+r16-release
+* 修复了能量条的可见性(当能量高度为0时)
+
+r15-release
+* 修复宠物单位按钮的可见性
++ 添加了能量条高度的选项
++ 为驱散指示器添加了高亮框体的选项
++ 添加指示器类型: 文字、矩形、进度条、图标组
+* 优化了指示器数据库
+
+r14-release
++ 添加选项：“单人时显示”、“小队时显示”、“显示宠物”
+* 修复了当更新到更新版本时数据库没有更新的问题
+* 修复了单位按钮的着色问题
+* 更改坦克主动减伤的颜色为职业颜色
+
+r13-release
+* 修复队伍排列
+* 更新单位间距可选范围(0-7)
+* 更新数据结构
++ 添加自定义颜色
+
+r12-release
+修复了在野外被施加debuff时报错的问题
+更新点击施法内置法术列表至当前版本
+
+r11-release
+添加了横向队伍的支持，副本减益模块已经可以使用(减益列表以后更新)
+
+r7-alpha
+适配9.0。
+
+r6-alpha
+添加文字宽度选项，重写团队工具，修复状态文字与队长图标。
+
+r5-alpha
+基本完成团队工具，添加团队构成文字。
+
+r4-alpha
+添加减益过滤器，为增益指示器提供“仅显示自己施加的增益”选项。
+
+r3-alpha
+中文化基本完成，修复debuff刷新的bug
+]]
 
 L["Cooldown Animation"] = "冷却动画"
 L["Border Countdown"] = "边框倒数"
@@ -839,12 +953,15 @@ L["Clock Sweep"] = "时钟扫描"
 L["Falling Shadow"] = "阴影下落"
 L["By Aura Type"] = "按光环类型"
 
+-- fix from MiliUI: 分享按鈕不再自己開聊天輸入框
 L["Open the chat edit box first (press Enter), then click Share."] = "请先按 Enter 打开聊天输入框，再按分享。"
 
+-- fix from MiliUI: 最大生命值降低
 L["Max Health Reduction"] = "最大生命值降低"
 L["Debuffs that lower maximum health, e.g. some dungeon trash."] = "压低最大生命值的减益效果，例如部分地下城小怪。"
 L["The bar shortens by that share; the lost part takes this color."] = "血条会按比例缩短，少掉的那段画成这个颜色。"
 
+-- fix from MiliUI: 除錯主控台
 L["Debug Console"] = "调试控制台"
 L["Select All"] = "全选"
 L["Group"] = "群组"
@@ -857,6 +974,7 @@ L["toggle the debug console"] = "开关调试控制台"
 L["aura display diagnostics (inspect, gate, test...)"] = "光环显示调试工具（inspect、gate、test…）"
 L["show this command list"] = "显示这份命令列表"
 
+-- fix from MiliUI: 光環倒數的時間格式
 L["Duration Text Format"] = "持续时间文本格式"
 L["Minutes (%s)"] = "分钟（%s）"
 L["Minutes:Seconds (%s)"] = "分:秒（%s）"

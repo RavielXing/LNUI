@@ -472,7 +472,7 @@ local settings = {
                 }
             }
         },
-        {   
+        {
             name = L["characterFrame.title"],
             settings = {
                 {
@@ -917,7 +917,7 @@ local settings = {
                 }
             }
         },
-        {   
+        {
             name = L["equipmentSummary.title"],
             settings = {
                 {
@@ -1262,7 +1262,7 @@ local settings = {
                 }
             }
         },
-        {   
+        {
             name = L["color.title"],
             settings = {
                 {

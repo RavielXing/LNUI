@@ -119,7 +119,7 @@ local function FilterByColor(mountID)
         cachedColorResults = {}
     end
 
-    local squaredDistance = 10000 
+    local squaredDistance = 10000
     local mountColors = ColorsDB[mountID]
     if mountColors then
         for _, mountColor in pairs(mountColors) do

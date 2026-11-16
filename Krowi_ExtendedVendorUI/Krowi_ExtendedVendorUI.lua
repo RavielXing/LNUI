@@ -1,43 +1,43 @@
 local ADDON_NAME = ...
 
-local DEFAULT_ROWS     = 5   
-local MIN_ROWS         = 4   
-local MAX_ROWS         = 7   
-local TOGGLE_ROWS      = { 4, 5, 6, 7 }  
-local DEFAULT_COLUMNS  = 3   
-local MIN_COLUMNS      = 2   
-local MAX_COLUMNS      = 6   
-local TOGGLE_COLUMNS   = { 3, 4, 5, 6 }  
-local BUYBACK_ROWS     = 6   
-local BUYBACK_ROW_GAP  = 15  
-local BUYBACK_X_BY_COLUMNS = {   
-	[3] = 90,   
-	[4] = 190,  
-	[5] = 290,  
-	[6] = 390,  
+local DEFAULT_ROWS     = 5
+local MIN_ROWS         = 4
+local MAX_ROWS         = 7
+local TOGGLE_ROWS      = { 4, 5, 6, 7 }
+local DEFAULT_COLUMNS  = 3
+local MIN_COLUMNS      = 2
+local MAX_COLUMNS      = 6
+local TOGGLE_COLUMNS   = { 3, 4, 5, 6 }
+local BUYBACK_ROWS     = 6
+local BUYBACK_ROW_GAP  = 15
+local BUYBACK_X_BY_COLUMNS = {
+	[3] = 90,
+	[4] = 190,
+	[5] = 290,
+	[6] = 390,
 }
-local BUYBACK_X_STEP       = 100 
+local BUYBACK_X_STEP       = 100
 
 local RESET_FILTER_ON_OPEN = false
 
-local PAGING_X_OFFSET = -40  
-local PAGING_Y_OFFSET = 90   
+local PAGING_X_OFFSET = -40
+local PAGING_Y_OFFSET = 90
 
-local ACTION_BTN_START_X = 8    
-local ACTION_BTN_WIDTH   = 32   
-local ACTION_BTN_GAP     = 4    
-local ACTION_BTN_BOTTOM_Y = 33  
+local ACTION_BTN_START_X = 8
+local ACTION_BTN_WIDTH   = 32
+local ACTION_BTN_GAP     = 4
+local ACTION_BTN_BOTTOM_Y = 33
 
-local MAX_SLOTS        = MAX_COLUMNS * MAX_ROWS   
+local MAX_SLOTS        = MAX_COLUMNS * MAX_ROWS
 
-local FILTER_ALL        = 0          
-local FILTER_PETS       = 101        
-local FILTER_MOUNTS     = 102        
-local FILTER_TOYS       = 103        
-local FILTER_TRANSMOG   = 104        
-local FILTER_RECIPES    = 105        
-local FILTER_ILLUSIONS  = 107        
-local FILTER_HOUSING    = 108        
+local FILTER_ALL        = 0
+local FILTER_PETS       = 101
+local FILTER_MOUNTS     = 102
+local FILTER_TOYS       = 103
+local FILTER_TRANSMOG   = 104
+local FILTER_RECIPES    = 105
+local FILTER_ILLUSIONS  = 107
+local FILTER_HOUSING    = 108
 
 local FILTER_ORDER = {
 	FILTER_PETS,
@@ -102,33 +102,33 @@ local function GetFilterName(value)
 end
 
 local geom = {
-	itemWidth   = 153,   
-	itemHeight  = 44,    
-	columnGap   = 12,    
-	rowGap      = 8,     
-	originX     = 11,    
-	originY     = -69,   
-	frameWidth  = 336,   
-	frameHeight = 460,   
-	borderWidth = 334,   
-	rightMargin = 7,     
+	itemWidth   = 153,
+	itemHeight  = 44,
+	columnGap   = 12,
+	rowGap      = 8,
+	originX     = 11,
+	originY     = -69,
+	frameWidth  = 336,
+	frameHeight = 460,
+	borderWidth = 334,
+	rightMargin = 7,
 }
 
 local columns     = DEFAULT_COLUMNS
 local rows        = DEFAULT_ROWS
 local db          = nil
 local initialized = false
-local filter      = FILTER_ALL   
-local hideCollected = {}         
-local page        = 1            
-local filteredIndices = {}       
-local ownSlots    = {}           
+local filter      = FILTER_ALL
+local hideCollected = {}
+local page        = 1
+local filteredIndices = {}
+local ownSlots    = {}
 local ownPrevButton, ownNextButton, ownPageText = nil, nil, nil
 local settingsButton = nil
-local UpdateMerchantTab = nil    
-local SetFilter = nil            
-local SetColumns = nil           
-local SetRows = nil              
+local UpdateMerchantTab = nil
+local SetFilter = nil
+local SetColumns = nil
+local SetRows = nil
 
 local refreshFrame = CreateFrame("Frame")
 refreshFrame:SetScript("OnEvent", function(self)
@@ -784,13 +784,13 @@ local function CreatePaging()
 end
 
 local KNOWN_ACTION_BTNS = {
-	"MerchantRepairItemButton",   
-	"MerchantRepairAllButton",    
+	"MerchantRepairItemButton",
+	"MerchantRepairAllButton",
 	"MerchantRepairGuildButton",
 	"MerchantGuildRepairButton",
 	"GuildRepairButton",
 	"MerchantRepairAllGuildButton",
-	"MerchantSellAllJunkButton",  
+	"MerchantSellAllJunkButton",
 }
 
 local function CollectActionButtons()

@@ -10,9 +10,5 @@ U1RegisterAddon("$NAME$", {
     tags = { TAG_ },
     icon = [[Interface\Icons\ACHIEVEMENT_GUILDPERK_HASTYHEARTH]],
 
-
-
-
-
 });
 

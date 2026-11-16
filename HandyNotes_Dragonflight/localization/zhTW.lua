@@ -2,7 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
 
-
 L['gem_cluster_note'] = '需要的物品可以在 {faction:2507} 名望21後, 在 {object:遠征隊斥侯包} 和{object:挖過的土} 找到.'
 
 L['options_icons_bonus_boss'] = '獎勵精英'
@@ -196,7 +195,6 @@ L['just_one_more_thing_note'] = nil
 L['options_icons_just_one_more_thing'] = nil
 L['options_icons_just_one_more_thing_desc'] = nil
 
-
 L['bisquis_note'] = '在 {location:伊斯凱拉} 的集體盛宴煮出傳奇級後打敗 {npc:197557}.\n\n%s'
 L['blightfur_note'] = '和 {npc:193633} 交談來召喚稀有.'
 L['brackenhide_rare_note'] = '這些稀有會有10分鐘的間隔以 {npc:197344} > {npc:197353} > {npc:197354} > {npc:197356} 的順序刷新.\n\n%s'
@@ -320,7 +318,6 @@ L['meat_storage_location_a'] = '被 {npc:96239} 包圍的海灘上.'
 L['meat_storage_location_b'] = '在 {npc:187192} 後方的山洞附近.'
 L['meat_storage_location_c'] = '在 {npc:197130} 和 {npc:186226} 後方的小山洞.'
 
-
 L['bag_of_enchanted_wind'] = '一袋祕法之風'
 L['bag_of_enchanted_wind_note'] = '位於塔頂內.'
 L['hessethiash_treasure'] = '赫瑟西亞許的不隱密寶箱'
@@ -328,7 +325,6 @@ L['lost_draconic_hourglass'] = '失落的龍沙漏'
 L['suspicious_bottle_treasure'] = '可疑的瓶子'
 L['mysterious_wand'] = '神秘魔杖'
 L['mysterious_wand_note'] = '撿起 {object:水晶鑰匙} 並把它放進 {object:水晶法器} 內.'
-
 
 L['in_dragonskull_island'] = '在 {location:龍顱島}'
 L['in_froststone_vault'] = '在 {location:霜石密庫}'
@@ -459,7 +455,6 @@ L['forgotten_fishing_pole_note'] = nil
 L['overgrown_fishing_bench'] = nil
 L['overgrown_fishing_bench_note'] = nil
 
-
 L['eaglemaster_niraak_note'] = '殺死附近的 {npc:186295} 和 {npc:186299} 來刷新稀有.'
 L['hunter_of_the_deep_note'] = '點選武器架然後射魚直到稀有刷新.'
 L['porta_the_overgrown_note'] = '在西邊的湖底部找到5個 {item:194426}, 然後撒5個 {item:194426} 到 {npc:191953} 上來刷新稀有.'
@@ -569,7 +564,6 @@ L['prismatic_leaper_school_note'] = '和 {location:伊斯凱拉} 的 {npc:195935
 L['aylaag_spear'] = '艾拉格長矛'
 L['dedication_plaquard'] = '貢獻牌'
 
-
 L['ancient_protector_note'] = '殺掉附近的 {npc:193244} 來取得 {item:197708}. 組合5個 {item:197708} 來產生 {item:197733}. 並且使用它來啟動附近的 {object:泰坦反應爐}.'
 L['blightpaw_note'] = '和附近的 {npc:193222} 交談並同意幫助他.'
 L['corrupted_proto_dragon_note'] = '和 {object:腐化的龍蛋} 互動來召喚稀有.'
@@ -672,7 +666,6 @@ L['investigators_pocketwatch_note_c'] = '3. 盡快到達瀑布並喝下 {item:20
 
 L['ominous_portal_label'] = '不詳的傳送門'
 L['ominous_portal_note'] = '每30分鐘 {object:不詳的傳送門} 會刷新.\n\n5分鐘後 {npc:214984} 會召喚幾個首領. 擊敗 {npc:215141}, {npc:215147}, 和 {npc:215146} 後有機會拿到你的獎勵.\n\n{note:這沒有每日拾取鎖定.}'
-
 
 L['brundin_the_dragonbane_note'] = '喀拉希戰爭隊伍坐在他們的 {npc:192737} 往這座塔旅行.'
 L['captain_lancer_note'] = '在完成 {spell:388945} 事件後會立即重生'
@@ -818,7 +811,7 @@ L['phoenix_wishwing_talisman'] = [[
 你需要下列物品來購買它:]]
 L['phoenix_wishwing_phoenix_ember'] = '%s {item:199099}\n在 {location:時光漫遊火源之界} 的 {npc:52530} 掉落.'
 L['phoenix_wishwing_sacred_ash'] = '%s {item:199097}\n可以在 {location:阿拉卡山} 附近的 {object:烹飪鍋} 找到.'
-L['phoenix_wishwing_inert_ash'] = '%s {item:199092}\n由 {location:安戈洛環形山} {dot:Gray} 中間的 {npc:6520} 稀有掉落. 和 {npc:6521} 共享重生點(但是不會掉落物品), 所以請殺掉兩者.' 
+L['phoenix_wishwing_inert_ash'] = '%s {item:199092}\n由 {location:安戈洛環形山} {dot:Gray} 中間的 {npc:6520} 稀有掉落. 和 {npc:6521} 共享重生點(但是不會掉落物品), 所以請殺掉兩者.'
 L['phoenix_wishwing_smoldering_ash'] = [[
 %s {item:199080}
 
@@ -849,7 +842,6 @@ L['drakonid_painting'] = nil
 L['emptied_hourglass'] = nil
 L['rusted_signal_horn'] = nil
 L['rusted_signal_horn_note'] = nil
-
 
 L['in_deepflayer_nest'] = '在 {location:深岩剝石怪巢穴} 內'
 
@@ -926,7 +918,6 @@ L['rusted_dirt_pale_note'] = nil
 L['niffen_pickaxe'] = nil
 L['chipped_grub_pot'] = nil
 L['chipped_grub_pot_note'] = nil
-
 
 L['options_icons_emerald_dream_safari'] = '{achievement:19401}'
 L['options_icons_emerald_dream_safari_desc'] = '顯示 {achievement:19401} 成就中戰寵的位置.'
@@ -1104,7 +1095,6 @@ L['alarashinu_note_stage5'] = '使用你的魔化烈焰灌注 {npc:213308}.'
 L['alarashinu_note_stage6'] = '拾取 {npc:213381} 來取得 {item:210961}.'
 L['alarashinu_note_end'] = '回去找 {npc:213029}, 在你取得戰刃後他會有額外的對話.'
 
-
 L['soa_01_rlabel'] = '(線索1)'
 L['soa_01_golden_chalice_note'] = '將 {item:208056} 放置在 {location:沃卓肯} 的 {location:沃卓肯寶庫}.'
 
@@ -1273,7 +1263,6 @@ L['soa_mjj_part2_note'] = [[{note:你至少需要4個玩家在你附近來完成
 當元素吸進4個人後, 他會爆炸並掉落 {item:209781}! 任何在附近的人都可以拾取它.]]
 L['soa_mjj_part3_note'] = '{item:209055} 會在 {location:詛咒之地} 的 {location:黑暗之門} 的正前方等你! 小心附近的{npc:210886}和NPC, 你需要讀12秒的施法條來拾取零件.'
 
-
 L['rumble_coin_bag'] = '兵團零錢袋'
 L['rumble_foil_bag'] = '兵團錫箔包裝袋'
 L['rumble_both_bags'] = '兵團零錢和錫箔袋'
@@ -1300,7 +1289,6 @@ L['wr_dur_foil_01'] = '在一些補給箱後面.'
 
 L['options_icons_warcraft_rumble'] = '魔獸兵團'
 L['options_icons_warcraft_rumble_desc'] = '顯示為了 {object:魔獸兵團} 跨界促銷的 {object:兵團零錢袋} 和 {object:兵團錫箔包裝袋} 的位置.'
-
 
 L['kaldorei_backpack_label'] = '卡多雷背包'
 L['kaldorei_bag_label'] = '卡多雷背袋'

@@ -1,4 +1,4 @@
-do return end --TODO aby8
+do return end
 local _, ns = ...
 local ycc = ns.ycc
 if(not ycc) then return end
@@ -10,7 +10,7 @@ hooksecurefunc('WorldStateScoreFrame_Update', function()
     for i = 1, MAX_WORLDSTATE_SCORE_BUTTONS do
         local index = offset + i
         local name, killingBlows, honorableKills, deaths, honorGained, faction, rank, race, class, classToken, damageDone, healingDone = GetBattlefieldScore(index)
-        -- faction: Battlegrounds: Horde = 0, Alliance = 1 / Arenas: Green Team = 0, Yellow Team = 1
+
         if name then
             local n, r = strsplit('-', name, 2)
             n = ycc.classColor[class] .. n .. '|r'
@@ -40,8 +40,7 @@ hooksecurefunc('WorldStateScoreFrame_Update', function()
 
             local button = _G['WorldStateScoreButton' .. i]
             button.name.text:SetText(n)
---            local buttonNameText = getglobal('WorldStateScoreButton' .. i .. 'NameText')
---            buttonNameText:SetText(n)
+
         end
     end
 end)

@@ -1,8 +1,5 @@
 local addonName, addonTable = ...
 
-
-
-
 addonTable.AutoGossipInSeasonDungeons = true
 
 local SEASON_FALLBACK_INSTANCE_IDS = {
@@ -42,7 +39,7 @@ end
 
 local function IsSeasonDungeon()
     local _, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
-    if instanceType ~= "party" then return false end 
+    if instanceType ~= "party" then return false end
     if IsSeasonInstanceID(instanceID) then return true end
     local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     return IsSeasonInstanceID(mapID)
@@ -101,7 +98,6 @@ local function IsAutoGossipEnvironment()
     return true
 end
 
-
 local WATCH_INTERVAL = 0.2
 local watchElapsed = 0
 
@@ -109,13 +105,13 @@ local DEBUG = false
 
 local AVAILABLE = (Enum.GossipOptionStatus and Enum.GossipOptionStatus.Available) or 0
 
-local MAX_SAME_PAGE_TRIES = 6 
-local CLICK_WINDOW = 30 
-local MAX_CLICKS_PER_WINDOW = 25 
+local MAX_SAME_PAGE_TRIES = 6
+local CLICK_WINDOW = 30
+local MAX_CLICKS_PER_WINDOW = 25
 
-local pageSignature = nil 
-local samePageTries = 0 
-local clickLog = {} 
+local pageSignature = nil
+local samePageTries = 0
+local clickLog = {}
 
 local function PruneClickLog(now)
     while #clickLog > 0 and now - clickLog[1] > CLICK_WINDOW do
@@ -202,12 +198,12 @@ local function WatchGossip()
     local signature = BuildPageSignature(options)
     if signature ~= pageSignature then
         pageSignature = signature
-        samePageTries = 0 
+        samePageTries = 0
         if DEBUG and #options > 1 then
             print(("|cffffd100[DiGua AutoGossip]|r 本页有 %d 个选项 → 不自动点（交给玩家自己选）"):format(#options))
         end
     end
-    if samePageTries >= MAX_SAME_PAGE_TRIES then return end 
+    if samePageTries >= MAX_SAME_PAGE_TRIES then return end
 
     TryClickCurrentPage(options)
 end
@@ -224,7 +220,7 @@ frame:RegisterEvent("CHALLENGE_MODE_COMPLETED")
 frame:RegisterEvent("CHALLENGE_MODE_START")
 frame:RegisterEvent("CHALLENGE_MODE_RESET")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-frame:Show() 
+frame:Show()
 
 frame:SetScript("OnUpdate", function(_, elapsed)
     watchElapsed = watchElapsed + (elapsed or 0)
@@ -260,7 +256,7 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
     if event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
         if arg1 ~= nil and arg1 ~= Enum.PlayerInteractionType.Gossip then return end
         ResetPageMemory()
-        WatchGossip() 
+        WatchGossip()
     elseif event == "GOSSIP_SHOW" then
         ResetPageMemory()
         WatchGossip()

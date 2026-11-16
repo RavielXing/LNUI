@@ -6,13 +6,11 @@ local pairs = pairs
 
 local CreateFrame, UIParent = CreateFrame, UIParent
 
-
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetWidth(300)
 		self:SetHeight(100)
 	end,
-
 
 	["LayoutFinished"] = function(self, width, height)
 		if self.noAutoHeight then return end

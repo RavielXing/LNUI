@@ -2,11 +2,11 @@ local MAJOR,MINOR = "AceConsole-3.0", 7
 
 local AceConsole, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceConsole then return end 
+if not AceConsole then return end
 
-AceConsole.embeds = AceConsole.embeds or {} 
-AceConsole.commands = AceConsole.commands or {} 
-AceConsole.weakcommands = AceConsole.weakcommands or {} 
+AceConsole.embeds = AceConsole.embeds or {}
+AceConsole.commands = AceConsole.commands or {}
+AceConsole.weakcommands = AceConsole.weakcommands or {}
 
 local tconcat, tostring, select = table.concat, tostring, select
 local type, pairs, error = type, pairs, error
@@ -31,30 +31,26 @@ end
 
 function AceConsole:Print(...)
 	local frame = ...
-	if type(frame) == "table" and frame.AddMessage then	
+	if type(frame) == "table" and frame.AddMessage then
 		return Print(self, frame, select(2,...))
 	else
 		return Print(self, DEFAULT_CHAT_FRAME, ...)
 	end
 end
 
-
 function AceConsole:Printf(...)
 	local frame = ...
-	if type(frame) == "table" and frame.AddMessage then	
+	if type(frame) == "table" and frame.AddMessage then
 		return Print(self, frame, format(select(2,...)))
 	else
 		return Print(self, DEFAULT_CHAT_FRAME, format(...))
 	end
 end
 
-
-
-
 function AceConsole:RegisterChatCommand( command, func, persist )
 	if type(command)~="string" then error([[Usage: AceConsole:RegisterChatCommand( "command", func[, persist ]): 'command' - expected a string]], 2) end
 
-	if persist==nil then persist=true end	
+	if persist==nil then persist=true end
 
 	local name = "ACECONSOLE_"..command:upper()
 
@@ -86,7 +82,6 @@ end
 
 function AceConsole:IterateChatCommands() return pairs(AceConsole.commands) end
 
-
 local function nils(n, ...)
 	if n>1 then
 		return nil, nils(n-1, ...)
@@ -97,7 +92,6 @@ local function nils(n, ...)
 	end
 end
 
-
 function AceConsole:GetArgs(str, numargs, startpos)
 	numargs = numargs or 1
 	startpos = max(startpos or 1, 1)
@@ -105,7 +99,7 @@ function AceConsole:GetArgs(str, numargs, startpos)
 	local pos=startpos
 
 	pos = strfind(str, "[^ ]", pos)
-	if not pos then	
+	if not pos then
 		return nils(numargs, 1e9)
 	end
 
@@ -136,17 +130,17 @@ function AceConsole:GetArgs(str, numargs, startpos)
 		if ch=="|" then
 
 			if strsub(str,pos,pos+1)=="|H" then
-				pos=strfind(str, "|h", pos+2)	
+				pos=strfind(str, "|h", pos+2)
 				if not pos then break end
 
-				pos=strfind(str, "|h", pos+2)	
+				pos=strfind(str, "|h", pos+2)
 				if not pos then break end
 			elseif strsub(str,pos, pos+1) == "|T" then
 				pos=strfind(str, "|t", pos+2)
 				if not pos then break end
 			end
 
-			pos=pos+2 
+			pos=pos+2
 
 		else
 			return strsub(str, startpos, pos-1), AceConsole:GetArgs(str, numargs-1, pos+1)
@@ -156,8 +150,6 @@ function AceConsole:GetArgs(str, numargs, startpos)
 
 	return strsub(str, startpos), nils(numargs-1, 1e9)
 end
-
-
 
 local mixins = {
 	"Print",
@@ -178,7 +170,7 @@ end
 function AceConsole:OnEmbedEnable( target )
 	if AceConsole.weakcommands[target] then
 		for command, func in pairs( AceConsole.weakcommands[target] ) do
-			target:RegisterChatCommand( command, func, false, true ) 
+			target:RegisterChatCommand( command, func, false, true )
 		end
 	end
 end
@@ -186,7 +178,7 @@ end
 function AceConsole:OnEmbedDisable( target )
 	if AceConsole.weakcommands[target] then
 		for command, func in pairs( AceConsole.weakcommands[target] ) do
-			target:UnregisterChatCommand( command ) 
+			target:UnregisterChatCommand( command )
 		end
 	end
 end

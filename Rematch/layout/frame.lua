@@ -4,16 +4,15 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.frame = RematchFrame
 
-local modules = {} 
-local showAfterCombat = false 
-local chromeModules = {"titlebar","toolbar","bottombar","panelTabs","teamTabs"} 
+local modules = {}
+local showAfterCombat = false
+local chromeModules = {"titlebar","toolbar","bottombar","panelTabs","teamTabs"}
 
 local frameFuncEvents = {
     Configure = "REMATCH_UI_CONFIGURE",
     Resize = "REMATCH_UI_RESIZE",
     Update = "REMATCH_UI_UPDATE"
 }
-
 
 function rematch.frame:Register(module)
     assert(type(module)=="string" and rematch[module] and type(rematch[module])=="table","Attempt to register an invalid module: "..tostring(module))
@@ -25,9 +24,8 @@ rematch.events:Register(rematch.frame,"PLAYER_LOGIN",function(self)
     rematch.events:Register(self,"PET_BATTLE_OPENING_START",self.PET_BATTLE_OPENING_START)
     rematch.events:Register(self,"REMATCH_PETS_LOADED",self.REMATCH_PETS_LOADED)
     rematch.events:Register(self,"PLAYER_LOGOUT",self.PLAYER_LOGOUT)
-    self.CloseButton:Hide() 
+    self.CloseButton:Hide()
 end)
-
 
 function rematch.frame:OnMouseDown()
     if not rematch.journal:IsActive() and (not settings.LockPosition or IsShiftKeyDown()) then
@@ -57,7 +55,7 @@ function rematch.frame:OnHide()
     rematch.events:Unregister(rematch.frame,"PLAYER_REGEN_DISABLED")
     rematch.events:Unregister(rematch.frame,"PET_JOURNAL_LIST_UPDATE")
     rematch.utils:HideWidgets()
-    rematch.dialog:HideDialog() 
+    rematch.dialog:HideDialog()
     if rematch.sort:ClearStickiedPetIDs() then
         rematch.filters:ForceUpdate()
     end
@@ -66,7 +64,6 @@ function rematch.frame:OnHide()
         PlaySound(C.SOUND_REMATCH_CLOSE)
     end
 end
-
 
 function rematch.frame:Toggle(auto)
     if rematch.frame:IsVisible() then
@@ -86,24 +83,23 @@ RematchToggleWindow = rematch.frame.Toggle
 
 function rematch.frame:ToggleMinimized(layoutName)
     if rematch.journal:IsActive() then
-        return 
-    elseif rematch.layout:GetMode(C.CURRENT)==0 then 
+        return
+    elseif rematch.layout:GetMode(C.CURRENT)==0 then
         PlaySound(C.SOUND_PANEL_TAB)
         rematch.frame:Configure(layoutName or rematch.layout:GetLayout(C.MAXIMIZED))
-    else 
+    else
         PlaySound(C.SOUND_PANEL_TAB)
         rematch.frame:Configure("0-minimized")
     end
 end
 
-
 function rematch.frame:PLAYER_TARGET_CHANGED()
     local def = rematch.layout:GetDefinition(C.CURRENT)
-    if def and def.hasTempTarget then 
+    if def and def.hasTempTarget then
         local shouldShowTarget = rematch.loadedTargetPanel:ShouldShowTarget()
-        if shouldShowTarget and not def.subview then 
+        if shouldShowTarget and not def.subview then
             rematch.frame:Configure(format("%d-%s-target",def.mode,def.view))
-        elseif not shouldShowTarget and def.subview=="target" then 
+        elseif not shouldShowTarget and def.subview=="target" then
             rematch.frame:Configure(format("%d-%s",def.mode,def.view))
         end
     end
@@ -115,7 +111,7 @@ function rematch.frame:PLAYER_ENTERING_WORLD()
     end
 end
 
-local lastNotedTeamID 
+local lastNotedTeamID
 function rematch.frame:PET_BATTLE_OPENING_START()
     if (not settings.LockWindow or not settings.StayForBattle) and not rematch.journal:IsActive() then
         self:Hide()
@@ -140,7 +136,7 @@ function rematch.frame:PLAYER_LOGOUT()
 end
 
 function rematch.frame:PLAYER_REGEN_DISABLED()
-    if rematch.frame:IsVisible() and not rematch.journal:IsActive() then 
+    if rematch.frame:IsVisible() and not rematch.journal:IsActive() then
         rematch.frame:Hide()
         showAfterCombat = true
         rematch.events:Register(rematch.frame,"PLAYER_REGEN_ENABLED",rematch.frame.PLAYER_REGEN_ENABLED)
@@ -157,14 +153,13 @@ end
 
 function rematch.frame:PET_JOURNAL_LIST_UPDATE()
     if not rematch.filters:IsAllClear() then
-        rematch.filters:ForceUpdate() 
+        rematch.filters:ForceUpdate()
     end
     rematch.timer:Start(0,self.Update)
 end
 
-
 local function negotiateLayout(layoutName)
-    layoutName = rematch.layout:GetLayout(layoutName) 
+    layoutName = rematch.layout:GetLayout(layoutName)
     local def = rematch.layout:GetDefinition(layoutName)
 
     if def and def.hasTempTarget then
@@ -183,7 +178,7 @@ end
 
 local function anchorChrome(layoutName,def)
     local chromeHeight,chromeYOffset
-    if def.mode==0 then 
+    if def.mode==0 then
         chromeHeight = C.TOOLBAR_HEIGHT + 5
         chromeYOffset = C.TOOLBAR_HEIGHT + 5
         rematch.toolbar:SetPoint("TOPLEFT",rematch.frame.Canvas,"BOTTOMLEFT",0,-2)
@@ -201,7 +196,6 @@ local function anchorChrome(layoutName,def)
     return chromeHeight,chromeYOffset
 end
 
-
 local function applyLayout(layoutName,def)
     rematch.layout:HidePanels(def)
 
@@ -209,22 +203,22 @@ local function applyLayout(layoutName,def)
 
     for _,info in ipairs(def.panels) do
         local panel = rematch.frame[info[1]]
-        if panel then 
+        if panel then
             panel:SetPoint(info[2],rematch.frame[info[3]],info[4],info[5],info[6])
             panel:SetPoint(info[7],rematch.frame[info[8]],info[9],info[10],info[11])
             panel:Show()
         end
     end
 
-    settings.CurrentLayout = def.layoutName 
-    if rematch.journal:IsActive() then 
+    settings.CurrentLayout = def.layoutName
+    if rematch.journal:IsActive() then
         settings.JournalLayout = def.layoutName
         settings.LastOpenLayout = def.layoutName
         settings.LastOpenJournal = true
-    else 
-        settings.StandaloneLayout = def.layoutName 
+    else
+        settings.StandaloneLayout = def.layoutName
         if def.mode~=0 then
-            settings.MaximizedLayout = def.layoutName 
+            settings.MaximizedLayout = def.layoutName
             settings.LastOpenLayout = def.layoutName
             settings.LastOpenJournal = false
         end
@@ -291,10 +285,9 @@ function rematch.frame:Update()
     end
 end
 
-
 function rematch.frame:SavePosition()
     if not self:IsVisible() or not self:GetLeft() or rematch.journal:IsActive() then
-        return 
+        return
     end
     local anchor = settings.Anchor
     if anchor=="BOTTOMLEFT" then

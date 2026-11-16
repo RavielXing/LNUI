@@ -228,5 +228,5 @@ function KeystoneLootFrameMixin:GetTabName(tabId)
         return "raids";
     end
 
-    return "dungeons"; 
+    return "dungeons";
 end

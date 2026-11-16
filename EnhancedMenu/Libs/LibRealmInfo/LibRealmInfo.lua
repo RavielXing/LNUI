@@ -27,7 +27,6 @@ local function getNameForAPI(name)
 	return name and (name:gsub("[%s%-]", "")) or nil
 end
 
-
 local currentRegion
 
 function lib:GetCurrentRegion()
@@ -119,7 +118,6 @@ function lib:GetRealmInfoByUnit(unit)
 	end
 	return self:GetRealmInfoByGUID(guid)
 end
-
 
 function Unpack()
 	debug("Unpacking data...")

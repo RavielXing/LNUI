@@ -8,7 +8,6 @@ local IsDelveInProgress = C_PartyInfo.IsDelveInProgress
 local IsDelveComplete = C_PartyInfo.IsDelveComplete
 local wasInInstance = nil
 
-
 local instanceInfo = {}
 setmetatable(instanceInfo, {
     __tostring = function(t)
@@ -21,7 +20,7 @@ local function CheckInstanceStatus()
 
     local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID, instanceGroupSize, LfgDungeonID = GetInstanceInfo()
 
-    if difficultyID == 208 then 
+    if difficultyID == 208 then
         isIn = true
         iType = "delve"
     else
@@ -96,7 +95,6 @@ local function AF_GROUP_UPDATE(_, event)
     end
 
     wipe(nameToToken)
-
 
     if IsInRaid() then
         groupType = "raid"

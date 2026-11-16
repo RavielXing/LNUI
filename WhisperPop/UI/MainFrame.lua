@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- MainFrame.lua
---
--- Abin
--- 2015-9-06
-------------------------------------------------------------
 
 local format = format
 local CreateFrame = CreateFrame
@@ -139,7 +133,7 @@ function list:OnButtonEnter(button, data)
 	if data.new then
 		data.new = nil
 		button.text:SetTextColor(1, 1, 1)
-		-- Repaint this row only; skip full virtual list refresh (still notify LDB / notify button).
+
 		local pos = list:FindData(data)
 		if pos then
 			list:UpdateData(pos)

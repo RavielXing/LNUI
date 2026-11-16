@@ -202,10 +202,10 @@ L.BossmodsIskarHideStacks = "隐藏层数"
 L.BossmodsIskarDisableRed = "禁用红色背景（安苏之眼减益）"
 L.BossmodsIskarShowNames = "显示角色名"
 L.BossmodsKormrokCopy = "复制"
-L.BossmodsKormrokArrow = "总是显示箭头"	
+L.BossmodsKormrokArrow = "总是显示箭头"
 L.BossmodsArchimondeRadar = "精炼混乱雷达"
 L.BossmodsArchimondeInfernals = "地狱火"
-L.BossmodsArchimondeInfernalsTooltip = "地狱火血量"	
+L.BossmodsArchimondeInfernalsTooltip = "地狱火血量"
 L.BossmodsArchimondeDisableShackled = "禁用\"枷锁酷刑\"圆圈"
 L.BossmodsArchimondeDistance = "视野范围"
 L.BossmodsArchimondeDisableMarking = "禁用标记"
@@ -322,7 +322,7 @@ L.MarksBarReverse = "反向排列"
 L.MarksBarTimerLeftClick = "左键点击"
 L.MarksBarTimerRightClick = "右键点击"
 L.MarksBarShowOnHover = "仅鼠标悬停显示"
-L.MarksBarDisableWOAssist = "仅有权限时使用" 
+L.MarksBarDisableWOAssist = "仅有权限时使用"
 
 L.inviterank = "会阶："
 L.inviteinv = "邀请"
@@ -485,7 +485,7 @@ L.cd2InspectCritGem = "在此区域语言设置下无法使用"
 L.cd2InspectCritGemLegendary = "%+%]%]（%d+） 暴击，"
 L.cd2InspectSpirit = "%+（%d+） 精神"
 L.cd2InspectInt = "%+（%d+） 智力"
-L.cd2InspectIntGem = "在此区域语言设置下无法使用" 
+L.cd2InspectIntGem = "在此区域语言设置下无法使用"
 L.cd2InspectStr = "%+（%d+） 力量"
 L.cd2InspectStrGem = "在此区域语言设置下无法使用"
 L.cd2InspectAgi = "%+（%d+） 敏捷"
@@ -1716,7 +1716,7 @@ L.minimapmenu = "MRT菜单"
 L.minimapmenuset = "设置"
 L.minimapmenuclose = "关闭"
 
-L.creatureNames = {	
+L.creatureNames = {
 	Abyssal = "深渊魔",
 	Basilisk = "石化蜥蜴",
 	Bat = "蝙蝠",
@@ -1795,7 +1795,7 @@ L.creatureNames = {
 	[3] = "狂野",
 }
 
-L.TranslateBy = "御天缺-国王之谷"           
+L.TranslateBy = "御天缺-国王之谷"
 
 L.addonname = "MRT团队助手"
 L.openoptionframe = "开启MRT团队助手"

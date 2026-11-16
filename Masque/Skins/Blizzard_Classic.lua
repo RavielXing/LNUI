@@ -1,14 +1,11 @@
 
 local _, Core = ...
 
-
 local L = Core.Locale
 
 local Hidden = Core._Hidden
 
-
 local SkinID = "Blizzard Classic"
-
 
 local Skin = {
 	API_VERSION = Core.API_VERSION,
@@ -103,7 +100,7 @@ local Skin = {
 		Enchant = {
 			Texture = [[Interface\Buttons\UI-TempEnchant-Border]],
 		},
-		Item = { 
+		Item = {
 			Texture = [[Interface\Common\WhiteIconFrame]],
 		},
 	},
@@ -233,7 +230,6 @@ local Skin = {
 		Anchor = "Icon",
 	},
 }
-
 
 Core.AddSkin(SkinID, Skin, true, true)
 

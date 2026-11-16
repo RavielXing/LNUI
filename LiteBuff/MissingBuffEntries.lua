@@ -134,11 +134,11 @@ local function TooltipHasEnchantBySpellIDs(cacheKey, ids)
 end
 
 local ENCHANT_SPELL_IDS = {
-    [5400] = {318038, 319778},          
-    [6498] = {382021, 382022, 382024},  
-    [7528] = {457481, 457496},          
-    [7143] = {433568, 433550},          
-    [7144] = {433583, 433584},          
+    [5400] = {318038, 319778},
+    [6498] = {382021, 382022, 382024},
+    [7528] = {457481, 457496},
+    [7143] = {433568, 433550},
+    [7144] = {433583, 433584},
 }
 
 local function HasEnchant(id)
@@ -158,13 +158,13 @@ local function HasEnchant(id)
 end
 
 local RUNEFORGE_ENCHANT_IDS = {
-    [3368] = true, 
-    [3370] = true, 
-    [3847] = true, 
-    [6241] = true, 
-    [6242] = true, 
-    [6244] = true, 
-    [6245] = true, 
+    [3368] = true,
+    [3370] = true,
+    [3847] = true,
+    [6241] = true,
+    [6242] = true,
+    [6244] = true,
+    [6245] = true,
 }
 
 local function GetWeaponPermanentEnchantID(slot)
@@ -375,7 +375,7 @@ local function MissingEntries()
     end
 
     dataUnknown = false
-    local markUnknown = markDataUnknown   
+    local markUnknown = markDataUnknown
     local missing = {}
     local function add(text, icon, cast, options, fixedText)
         if dataUnknown then
@@ -415,8 +415,8 @@ local function MissingEntries()
             add("缺少光环(十字军/虔诚/专注)", FirstKnownIcon(knownAuras), knownAuras[1], knownAuras)
         end
         local rites = {
-            { skill = 433568, aura = 433550, enchant = 7143 }, 
-            { skill = 433583, aura = 433584, enchant = 7144 }, 
+            { skill = 433568, aura = 433550, enchant = 7143 },
+            { skill = 433583, aura = 433584, enchant = 7144 },
         }
         local knownRiteSkills = {}
         local anyRiteActive = false

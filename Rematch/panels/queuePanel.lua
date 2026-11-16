@@ -5,7 +5,7 @@ local settings = rematch.settings
 rematch.queuePanel = rematch.frame.QueuePanel
 rematch.frame:Register("queuePanel")
 
-local queueIndexes = {} 
+local queueIndexes = {}
 
 rematch.events:Register(rematch.queuePanel,"PLAYER_LOGIN",function(self)
     self.Top.QueueButton:SetText(L["Queue"])
@@ -13,7 +13,7 @@ rematch.events:Register(rematch.queuePanel,"PLAYER_LOGIN",function(self)
     if settings.QueueSortOrder~=C.QUEUE_SORT_ASC and settings.QueueSortOrder~=C.QUEUE_SORT_DESC and settings.QueueSortOrder~=C.QUEUE_SORT_MID then
         settings.QueueSortOrder = C.QUEUE_SORT_ASC
     end
-    self.showingActiveSort = -1 
+    self.showingActiveSort = -1
 
     self.List:Setup({
         allData = queueIndexes,
@@ -38,9 +38,9 @@ end)
 function rematch.queuePanel:Update()
     self.Top.Label:SetText(format(L["Leveling Pets: %s%d"],C.HEX_WHITE,#settings.LevelingQueue))
 
-    if settings.PreferencesPaused then 
+    if settings.PreferencesPaused then
         self.PreferencesFrame.PreferencesButton:SetIcon("Interface\\AddOns\\Rematch\\textures\\badges-borderless",0.87890625,0.99609375,0.12890625,0.24609375)
-    else 
+    else
         self.PreferencesFrame.PreferencesButton:SetIcon("Interface\\AddOns\\Rematch\\textures\\badges-borderless",0.75390625,0.87109375,0.12890625,0.24609375)
     end
 
@@ -80,7 +80,7 @@ function rematch.queuePanel:Update()
         end
     end
 
-    self:UpdateGlow(true) 
+    self:UpdateGlow(true)
 
     self.List:Update()
     self.List.Help:SetShown(#settings.LevelingQueue==0 and not settings.HideMenuHelp)
@@ -136,9 +136,9 @@ function rematch.queuePanel:FillCompact(index)
 end
 
 function rematch.queuePanel.PreferencesFrame.PreferencesButton:OnClick(button)
-    if button=="RightButton" then 
+    if button=="RightButton" then
         rematch.preferences:TogglePause()
-    else 
+    else
         local teamID = settings.currentTeamID
         local groupID = teamID and rematch.savedTeams[teamID] and rematch.savedTeams[teamID].groupID
         rematch.dialog:ToggleDialog("CurrentPreferences",{teamID=teamID,groupID=groupID})
@@ -164,8 +164,6 @@ function rematch.queuePanel.StatusBar.Clear:OnClick()
     end
     rematch.queuePanel:Update()
 end
-
-
 
 function rematch.queuePanel:REMATCH_PET_PICKED_UP_ON_CURSOR()
     local petID,canLevel = rematch.utils:GetPetCursorInfo(true)
@@ -195,7 +193,7 @@ function rematch.queuePanel.List.GlowFrame:OnShow()
     self.GlowLine:Hide()
     self.GlowLine.Animation:Play()
     rematch.queuePanel.List.CaptureButton:SetScript("OnClick",rematch.queuePanel.List.CaptureButton.OnClick)
-    rematch.queuePanel.List.CaptureButton:SetScript("OnReceiveDrag",rematch.queuePanel.List.CaptureButton.OnClick) 
+    rematch.queuePanel.List.CaptureButton:SetScript("OnReceiveDrag",rematch.queuePanel.List.CaptureButton.OnClick)
 end
 
 function rematch.queuePanel.List.GlowFrame:OnHide()
@@ -206,31 +204,31 @@ end
 function rematch.queuePanel.List.GlowFrame:OnUpdate(elapsed)
     local focus = GetMouseFoci()[1]
     if not focus then
-        return 
+        return
     end
     if focus:GetObjectType()=="Texture" then
-        focus = focus:GetParent() 
+        focus = focus:GetParent()
     end
 
     local cursorX,cursorY = GetCursorPosition()
     local scale = focus:GetEffectiveScale()
     local centerX,centerY = focus:GetCenter()
 
-    local isMouseOver = MouseIsOver(self) 
+    local isMouseOver = MouseIsOver(self)
 
-    self.GlowLine.direction = nil 
+    self.GlowLine.direction = nil
 
     if MouseIsOver(self) then
         if focus and focus.petID then
-            if (cursorY/scale)>centerY then 
+            if (cursorY/scale)>centerY then
                 self.GlowLine:SetPoint("CENTER",focus,"TOP")
                 self.GlowLine.direction = C.DRAG_DIRECTION_PREV
-            else 
+            else
                 self.GlowLine:SetPoint("CENTER",focus,"BOTTOM")
                 self.GlowLine.direction = C.DRAG_DIRECTION_NEXT
             end
             self.GlowLine:Show()
-        elseif focus==rematch.queuePanel.List.CaptureButton then 
+        elseif focus==rematch.queuePanel.List.CaptureButton then
             self.GlowLine:SetPoint("CENTER",focus,"TOP")
             self.GlowLine:Show()
         end
@@ -251,7 +249,7 @@ RematchQueueListButtonMixin = {}
 
 function RematchQueueListButtonMixin:OnClick(button)
     local petID,canLevel = rematch.utils:GetPetCursorInfo(true)
-    if rematch.petHerder:IsTargeting() then 
+    if rematch.petHerder:IsTargeting() then
         if button=="RightButton" then
             rematch.dialog:Hide()
         else
@@ -276,18 +274,18 @@ end
 
 function rematch.queuePanel:ReceivePetID(petID,newIndex)
     local isActiveSort = settings.QueueActiveSort
-    local oldIndex = rematch.queue:GetPetIndex(petID) 
+    local oldIndex = rematch.queue:GetPetIndex(petID)
     if not isActiveSort and not oldIndex then
-        rematch.queue:InsertPetID(petID,newIndex) 
+        rematch.queue:InsertPetID(petID,newIndex)
     elseif not isActiveSort and oldIndex then
-        rematch.queue:MoveIndex(oldIndex,newIndex) 
+        rematch.queue:MoveIndex(oldIndex,newIndex)
     elseif isActiveSort and not oldIndex then
-        rematch.queue:InsertPetID(petID,newIndex) 
+        rematch.queue:InsertPetID(petID,newIndex)
     elseif isActiveSort and oldIndex then
-        if settings.DontConfirmActiveSort then 
-            settings.QueueActiveSort = false 
+        if settings.DontConfirmActiveSort then
+            settings.QueueActiveSort = false
             rematch.queue:MoveIndex(oldIndex,newIndex)
-        else 
+        else
             rematch.dialog:ShowDialog("StopActiveSort",{petID=petID,newIndex=newIndex})
             return
         end

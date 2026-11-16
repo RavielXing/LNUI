@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- NotifyButton.lua
---
--- Abin
--- 2015-9-06
-------------------------------------------------------------
 
 local STANDARD_TEXT_FONT = STANDARD_TEXT_FONT
 local GameTooltip = GameTooltip
@@ -52,7 +46,6 @@ button:SetScript("OnLeave", function(self)
 	GameTooltip:Hide()
 end)
 
--- Seconds between icon show/hide toggles while flashing (full bright→dim→bright cycle ≈ 2× this value).
 local NOTIFY_ICON_BLINK_STEP = 0.6
 
 local function Button_OnUpdate(self, elapsed)
@@ -69,8 +62,7 @@ end
 
 local function NotifyButton_ApplyNewMessageState()
 	local name = addon:GetNewMessage()
-	-- Outgoing whispers always fire OnListUpdate. If the first-unread sender is unchanged, skip
-	-- re-binding OnUpdate / forcing icon:Show — that was still causing a visible hitch while flashing.
+
 	if name and name == button.name then
 		local wantFlash = addon.db.notifyIconFlash
 		local flashHandler = button:GetScript("OnUpdate")

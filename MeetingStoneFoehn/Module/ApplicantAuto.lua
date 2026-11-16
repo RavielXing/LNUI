@@ -5,7 +5,7 @@
 -- 什么时候重判：
 --   ApplicantPanel重建完列表后发MEETINGSTONE_APPLICANTS_SETTLED（名单事件、受限解除、数据锁解除、过滤条件改了），这里收到再判；
 --   先后由列表重建的代码顺序定，不靠两边注册事件的先后；锁解除时先重建列表，再重判自动邀请、自动拒绝；
---   组队变化由ManagerPanel:OnRosterChanged直接叫（满5人自动转团也靠这条：谁拉进来的都一样），创建面板的勾选由它们的OnClick直接叫；
+--   组队变化由ManagerPanel:OnRosterChanged直接叫（转团后也靠这条：谁拉进来的都一样），创建面板的勾选由它们的OnClick直接叫；
 --   在途邀请到期、还有空位的下一轮、拒完一个的下一个，由这里自己的定时器叫。
 BuildEnv(...)
 
@@ -28,7 +28,11 @@ function ApplicantAuto:OnInitialize()
             wipe(self.autoInvitePending)
             wipe(self.autoInviteTried)
             self.raidConvertAt = nil
+            self.autoConvertChecks = nil
+            self.nativeAutoAcceptNotified = nil
+            self.nativeTakeoverAt = nil
             self:CancelAutoInviteExpiry()
+            self:CancelAutoConvertCheck()
         end
     end)
     -- 列表那边处理完一轮申请人（见文件头）：自动邀请、自动拒绝各按新数据判一次，判据都在它们自己里面。
@@ -91,6 +95,67 @@ function ApplicantAuto:SettleAutoInvite(applicants)
     end
 end
 
+-- 挂牌人数上限。任务挂牌要带questID查：暴雪申请人页（LFGList.lua LFGListApplicationViewer_UpdateInviteState）
+-- 也是GetActivityInfoTable(活动, 任务)，同一个活动带不带任务给的上限可能不一样。
+-- 拿不到活动返回nil（活动解散/过期，当这次不能邀）；secret或0（不限）按团队上限算。
+local function ListingMaxPlayers(activity)
+    local activityID = activity and activity:GetActivityID()
+    local info = activityID and GetActivityInfo(activityID)
+    if not info then
+        return
+    end
+    local questID = activity.GetQuestID and activity:GetQuestID()
+    if questID then
+        local questInfo = C_LFGList.GetActivityInfoTable(activityID, questID)
+        if questInfo and (type(canaccesstable) ~= 'function' or canaccesstable(questInfo)) then
+            info = questInfo
+        end
+    end
+    local numAllowed = info.maxNumPlayers
+    if issecretvalue(numAllowed) or type(numAllowed) ~= 'number' or numAllowed == 0 then
+        numAllowed = MAX_RAID_MEMBERS
+    end
+    return numAllowed
+end
+
+-- 挂牌开着暴雪自己的“自动接受”（服务端有人申请就直接拉进队）。读不到（secret）按没开算。
+local function NativeAutoAccept()
+    local entry = C_LFGList.GetActiveEntryInfo()
+    if not entry or (issecrettable and issecrettable(entry)) then
+        return false
+    end
+    local autoAccept = entry.autoAccept
+    return not issecretvalue(autoAccept) and autoAccept == true
+end
+
+-- 暴雪那边已经替我们拉、还在路上的人数（暴雪自动接受转团提示也算这个，LFGList.lua LFG_LIST_APPLICANT_LIST_UPDATED）。
+local function NativePendingMembers()
+    local n = C_LFGList.GetNumPendingApplicantMembers and C_LFGList.GetNumPendingApplicantMembers()
+    if issecretvalue(n) or type(n) ~= 'number' then
+        return 0
+    end
+    return n
+end
+
+-- 刚在一次点击里提交了“关掉自动接受”（CreatePanel:TakeOverNativeAutoAccept），挂牌事件回来前这么久不提示。
+local NATIVE_TAKEOVER_GRACE = 5
+
+function ApplicantAuto:MarkNativeTakeover()
+    self.nativeTakeoverAt = GetTime()
+end
+
+-- 每次挂牌只提示一次怎么接管。
+function ApplicantAuto:NotifyNativeAutoAccept()
+    if self.nativeAutoAcceptNotified then
+        return
+    end
+    if self.nativeTakeoverAt and GetTime() - self.nativeTakeoverAt < NATIVE_TAKEOVER_GRACE then
+        return
+    end
+    self.nativeAutoAcceptNotified = true
+    System:Log(L['当前活动开着暴雪的“自动接受”，申请人会由暴雪直接拉进队，集合石的自动邀请、人数停止和过滤管不到。点一下“更新活动”或重新勾选“自动邀请”即可由集合石接管。'])
+end
+
 function ApplicantAuto:UpdateAutoInvite()
     -- 管理权跟管理页、自动拒绝、提示音同一套（CanManageApplicants），自动邀请只取其中队长那一半：
     -- IsGroupLeader＝单人挂牌的自己，或组队时UnitIsGroupLeader('player', LE_PARTY_CATEGORY_HOME)。助理不自动邀。
@@ -99,7 +164,9 @@ function ApplicantAuto:UpdateAutoInvite()
         wipe(self.autoInvitePending)
         wipe(self.autoInviteTried)
         self.raidConvertAt = nil
+        self.autoConvertChecks = nil
         self:CancelAutoInviteExpiry()
+        self:CancelAutoConvertCheck()
         return
     end
     -- 受限场景里申请人信息是secret，不发邀请；解除时ApplicantPanel重建完列表发MEETINGSTONE_APPLICANTS_SETTLED补一轮。
@@ -114,16 +181,9 @@ function ApplicantAuto:UpdateAutoInvite()
 
     -- 可邀空位＝人数上限－当前队伍人数－C侧已邀－在途（刚发出、C侧还没计上的）。
     local activity = CurrentActivity:GetActive()
-    local activityInfo = activity and GetActivityInfo(activity:GetActivityID())
-    if not activityInfo then
+    local numAllowed = ListingMaxPlayers(activity)
+    if not numAllowed then
         return
-    end
-    local numAllowed = activityInfo.maxNumPlayers
-    if issecretvalue(numAllowed) then
-        numAllowed = 0
-    end
-    if numAllowed == 0 then
-        numAllowed = MAX_RAID_MEMBERS
     end
 
     local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
@@ -134,11 +194,25 @@ function ApplicantAuto:UpdateAutoInvite()
     for _, rec in pairs(self.autoInvitePending) do
         pendingCount = pendingCount + rec.n
     end
+    -- “[N]人停止”（创建面板顶栏，勾着且人数有效才有值）。设成5或更少＝不打算组团，就不自动转团。
+    -- 手动邀第6个（ConvertForInvite）是用户自己点的，不受这条管。
+    local stopAt = CreatePanel:GetAutoInviteStopAt()
+    local keepParty = stopAt and stopAt <= MAX_PARTY_MEMBERS + 1
+
+    -- 挂牌开着暴雪“自动接受”：服务端自己拉人，集合石再邀就是两边一起拉，[N]人停止、过滤、任务队先转团再邀都管不住。
+    -- 这时集合石不发邀请，只按5人规则帮着转团（占位把暴雪在路上的人也算上），并提示用户点一下就能接管；
+    -- 接管＝创建/更新活动、勾“自动邀请”时把自动接受关掉（CreatePanel），改挂牌是受限操作，只能在点击里做。
+    if NativeAutoAccept() then
+        self:NotifyNativeAutoAccept()
+        if not keepParty and not IsInRaid(LE_PARTY_CATEGORY_HOME) and numAllowed > MAX_PARTY_MEMBERS + 1
+            and ApplicantPanel:GroupSize() + numInvited + NativePendingMembers() >= MAX_PARTY_MEMBERS + 1 then
+            self:ConvertToRaid()
+        end
+        return
+    end
 
     local free = numAllowed - ApplicantPanel:GroupSize() - numInvited - pendingCount
-    -- “[N]人停止”（创建面板顶栏，勾着且人数有效才有值）：团队占位（成员＋C侧已邀＋在途）到N就不发新的，
-    -- 回落了下一轮照常发。只少发，不动勾选、不撤牌、不提示。
-    local stopAt = CreatePanel:GetAutoInviteStopAt()
+    -- “[N]人停止”：团队占位（成员＋C侧已邀＋在途）到N就不发新的，回落了下一轮照常发。只少发，不动勾选、不撤牌、不提示。
     if stopAt then
         free = math.min(free, stopAt - ApplicantPanel:GroupSize() - numInvited - pendingCount)
     end
@@ -153,6 +227,10 @@ function ApplicantAuto:UpdateAutoInvite()
         partyFree = MAX_PARTY_MEMBERS + 1 - ApplicantPanel:GroupSize() - numInvited - pendingCount
     end
     local wantRaid = false
+    -- 任务队 4 人 + 第 5 个时先转团再邀，避免第 5 个人填满挂牌；普通队伍仍按第 5 个人填满后转团。
+    -- 战斗里忽略“战斗”这一条，仍然压着第 5 个，脱战后补转；转不了（任务同步等）就照普通队伍邀。
+    local questGroup = not keepParty and inParty and numAllowed > MAX_PARTY_MEMBERS + 1
+        and activity.GetQuestID and activity:GetQuestID() ~= nil and self:CanConvertToRaid(true)
 
     local sent = 0
     for _, id in ipairs(applicants) do
@@ -167,7 +245,8 @@ function ApplicantAuto:UpdateAutoInvite()
                 numMembers = 1
             end
             -- 整组塞得下才邀：只剩一个空位时邀双人组就超员了。塞不下的不记“试过”，等有空位再说。
-            if numMembers <= free and numMembers > partyFree then
+            local questFill = questGroup and partyFree > 0 and numMembers >= partyFree
+            if numMembers <= free and (numMembers > partyFree or questFill) then
                 wantRaid = true
             elseif numMembers <= free then
                 -- 先记账再邀：同一轮后面几个用的是准数，不会超员；失败也不重试。
@@ -181,9 +260,10 @@ function ApplicantAuto:UpdateAutoInvite()
         end
     end
 
-    -- 满5人自动转团：小队占位（含这一轮刚发的）到5，或者有一组塞不进小队。只看人数，不管人是怎么来的。
-    -- 牌子上限不超过5人（地下城）的不转，那种牌子占位到5时上面已经因为没空位返回了。
-    if inParty and numAllowed > MAX_PARTY_MEMBERS + 1 and (wantRaid or partyFree <= 0) then
+    -- 小队满5就转团。
+    -- 牌子上限不超过5人（地下城/任务）的不转，那种牌子占位到5时上面已经因为没空位返回了。
+    if not keepParty and inParty and numAllowed > MAX_PARTY_MEMBERS + 1
+        and (wantRaid or partyFree <= 0) then
         self:ConvertToRaid()
     end
 
@@ -238,16 +318,22 @@ function ApplicantAuto:OnRegenEnabled()
 end
 
 -- 转团是异步的：发出去以后要等组队事件回来IsInRaid才变，这期间名单事件、定时器还会把这里叫起好几次，只发一次。
--- 真没转成（被拦、服务端不认）的话，隔这么久以后下一次被叫起时再试；不另排定时器，也不提示。
+-- 真没转成（被拦、服务端不认）的话，隔这么久以后下一次被叫起时再试；不提示。
 local AUTO_CONVERT_RETRY = 5
+-- 转团是发出去就返回，失败也没有事件。真发出转团后按这个间隔回来看一眼：还是小队且还有人要进就再试。
+-- 只在真要转的时候计时，平时不跑。
+local AUTO_CONVERT_CHECK = AUTO_CONVERT_RETRY + 0.5
+-- 兜底计时连着追几次。满5就转以后，服务端一直不认的话兜底会整场挂牌每5.5秒发一次；
+-- 追够了就只靠名单/组队事件再试。转成了、离队、挂牌结束、关自动邀请时清零。
+local AUTO_CONVERT_CHECK_MAX = 3
 
 -- 地下城（2，含大秘境）、地下堡（121）不自动转团。
 local NO_AUTO_CONVERT_CATEGORY = { [2] = true, [121] = true }
 
 -- 插件能不能直接转团：在小队里（单人挂牌没有队伍可转，等第一个人进队的组队事件）、不在受限场景。
 -- 任务同步（PartySync）开着时ConvertToRaid会让暴雪弹确认框，那时不转。
--- 战斗不在这里挡：能不能转问暴雪的AllowedToDoPartyConversion，允许就转，不允许等脱战补。
-function ApplicantAuto:CanConvertToRaid()
+-- 战斗中不调：ConvertToRaid是受保护接口，pcall也挡不住客户端报“界面行为失效”；等PLAYER_REGEN_ENABLED再补。
+function ApplicantAuto:CanConvertToRaid(ignoreCombat)
     local activity = CurrentActivity:GetActive()
     if not activity then
         return false
@@ -263,7 +349,11 @@ function ApplicantAuto:CanConvertToRaid()
             category = nil
         end
     end
-    if category and NO_AUTO_CONVERT_CATEGORY[category] then
+    -- 读不到类别就不转：宁可让玩家手动点，也别把地下城/地下堡误转。
+    if not category or NO_AUTO_CONVERT_CATEGORY[category] then
+        return false
+    end
+    if not ignoreCombat and InCombatLockdown and InCombatLockdown() then
         return false
     end
     return IsInGroup(LE_PARTY_CATEGORY_HOME) and not IsInRaid(LE_PARTY_CATEGORY_HOME)
@@ -272,7 +362,7 @@ function ApplicantAuto:CanConvertToRaid()
         and not (C_QuestSession and C_QuestSession.Exists())
 end
 
--- 满5人自动转团。不弹框、不提示，转不成就等下一次。
+-- 小队满5或有人塞不进小队时转团。不弹框、不提示，转不成就等下一次。
 function ApplicantAuto:ConvertToRaid()
     local now = GetTime()
     if self.raidConvertAt and now - self.raidConvertAt < AUTO_CONVERT_RETRY then
@@ -282,7 +372,33 @@ function ApplicantAuto:ConvertToRaid()
         return
     end
     self.raidConvertAt = now
-    pcall(C_PartyInfo.ConvertToRaid)
+    local ok = pcall(C_PartyInfo.ConvertToRaid)
+    if ok then
+        self:CancelAutoConvertCheck()
+        self.autoConvertTimer = self:ScheduleTimer('OnAutoConvertCheck', AUTO_CONVERT_CHECK)
+    end
+end
+
+-- 转团兜底：转团成功就不用再管；还在小队且没离队，就跑一轮自动邀请（有人要进会再转一次）。
+function ApplicantAuto:OnAutoConvertCheck()
+    self.autoConvertTimer = nil
+    if IsInRaid(LE_PARTY_CATEGORY_HOME) or not IsInGroup(LE_PARTY_CATEGORY_HOME) then
+        self.autoConvertChecks = nil
+        return
+    end
+    local n = (self.autoConvertChecks or 0) + 1
+    self.autoConvertChecks = n
+    if n > AUTO_CONVERT_CHECK_MAX then
+        return
+    end
+    self:UpdateAutoInvite()
+end
+
+function ApplicantAuto:CancelAutoConvertCheck()
+    if self.autoConvertTimer then
+        self:CancelTimer(self.autoConvertTimer)
+        self.autoConvertTimer = nil
+    end
 end
 
 -- 手动邀请会超出小队时（ApplicantPanel:Invite）：自动邀请开着（勾着、自己是队长）就直接转团，调用方接着邀，
@@ -307,16 +423,9 @@ function ApplicantAuto:CheckCanInvite(id)
     if issecretvalue(status) then status = "" end
     
     -- 活动可能已经解散或过期，拿不到人数上限就当这次不能邀请。
-    local activity = CurrentActivity:GetActive()
-    local activityInfo = activity and GetActivityInfo(activity:GetActivityID())
-    if not activityInfo then
+    local numAllowed = ListingMaxPlayers(CurrentActivity:GetActive())
+    if not numAllowed then
         return
-    end
-    local numAllowed = activityInfo.maxNumPlayers;
-    if issecretvalue(numAllowed) then numAllowed = 0 end
-    
-    if numAllowed == 0 then
-        numAllowed = MAX_RAID_MEMBERS
     end
 
     local currentCount = ApplicantPanel:GroupSize()

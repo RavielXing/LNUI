@@ -3,7 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 rematch.odTable = {}
 
-
 local lookup, startTable, stopTable
 
 local allTables = {}
@@ -37,10 +36,10 @@ end
 
 function startTable(self)
     local thisTable = allTables[self]
-    if not thisTable.isActive then 
+    if not thisTable.isActive then
         thisTable.isActive = true
-        if thisTable.fillFunc then 
-            thisTable.fillFunc(self) 
+        if thisTable.fillFunc then
+            thisTable.fillFunc(self)
         end
     end
     if not thisTable.isPersistent then
@@ -53,6 +52,6 @@ function stopTable(self)
     local thisTable = allTables[self]
     wipe(self)
     thisTable.isActive = false
-    rematch.timer:Stop(thisTable.stop) 
+    rematch.timer:Stop(thisTable.stop)
     return self
 end

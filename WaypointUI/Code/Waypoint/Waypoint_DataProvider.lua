@@ -108,7 +108,7 @@ do
         return clamped, Waypoint_Cache.Get("clamped") ~= clamped
     end
 
-    do 
+    do
         local HOUSING_ATLAS_MAP = {
             [Enum.HousingPlotOwnerType.None]     = "housing-map-plot-unoccupied",
             [Enum.HousingPlotOwnerType.Self]     = "housing-map-plot-player-house",
@@ -129,7 +129,6 @@ do
 
             return nil
         end
-
 
         local PATH_CONTEXT_ICON = Path.Root .. "\\Art\\Icons\\"
         local RedirectContextIcon = Waypoint_Define.ContextIconTexture{ type = "TEXTURE", path = PATH_CONTEXT_ICON .. "Redirect", requestRecolor = true }
@@ -207,7 +206,7 @@ do
     end
 end
 
-do 
+do
     local function GetNavFrame()
         local navFrame = GetNavigationFrame()
         if navFrame then

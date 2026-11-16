@@ -3,7 +3,7 @@ local L = rematch.localization
 local C = rematch.constants
 rematch.main = {}
 
-local inWorld 
+local inWorld
 
 rematch.events:Register(rematch.main,"PLAYER_LOGIN",function(self)
 

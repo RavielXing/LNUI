@@ -116,7 +116,7 @@ function TS.SetTab(index)
                 btn.widgets[j].ids = nil
             elseif j > TS.NUM_FIX_COLUMNS then
                 left = left + col.offset[1]
-                btn.widgets[j]:SetPoint("LEFT", btn, "LEFT", left, col.offset[2]) 
+                btn.widgets[j]:SetPoint("LEFT", btn, "LEFT", left, col.offset[2])
                 left = left + col.width
                 btn.widgets[j].right = left
                 btn.widgets[j]:SetWidth(col.width + 1)

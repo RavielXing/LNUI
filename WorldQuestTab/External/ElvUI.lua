@@ -15,7 +15,7 @@ function ElvUIExternal:OnLoad()
 	do
 		local category = self:GenerateSettingsCategory();
 
-		do 
+		do
 			local data = self:GenerateEnableSetting(category);
 			data:SetIsDisabledFunction(function()
 				local E = unpack(ElvUI);
@@ -43,7 +43,7 @@ function ElvUIExternal:OnLoad()
 	end
 
 	if (blizzardSkins.worldmap) then
-		do 
+		do
 			local tab = WQT_QuestMapTab;
 			tab:CreateBackdrop();
 			tab:Size(30, 40);
@@ -68,7 +68,7 @@ function ElvUIExternal:OnLoad()
 			tab.HighlightTexture:SetAllPoints()
 		end
 
-		do 
+		do
 			local sort = WQT_ListContainer:GetSortDropdown();
 			local width = sort:GetWidth();
 			S:HandleDropDownBox(sort, width);
@@ -112,7 +112,7 @@ function ElvUIExternal:OnLoad()
 
 				frame.Highlight:StripTextures();
 				frame.Highlight:SetAlpha(0.15);
-				
+
 				frame.Separator:SetAlpha(0.6);
 				frame.Separator:SetHeight(E:Scale(1));
 
@@ -141,7 +141,7 @@ function ElvUIExternal:OnLoad()
 			scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedQuestFrame);
 		end
 
-		do 
+		do
 			WQT_SettingsFrame.TitleText:FontTemplate(nil, 16)
 
 			local borderFrame = WQT_SettingsFrame.BorderFrame;
@@ -234,14 +234,14 @@ function ElvUIExternal:OnLoad()
 			scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedSettingFrame);
 		end
 
-		do 
+		do
 			WQT_WorldMapContainer:StripTextures();
 			WQT_WorldMapContainer:SetTemplate('Transparent');
 		end
 	end
 
 	if (blizzardSkins.taxi) then
-		do 
+		do
 			local insideX = 2;
 			local insideY = 2;
 			HandleButtonWithInside(WQT_FlightMapContainerButton, insideX, insideY);

@@ -30,19 +30,19 @@ function module:ReselectProfileOnLoad()
 	end
 	local saveDB = {}
 	VMRT.Profiles[ VMRT.Profile ] = saveDB
-	
+
 	for key,val in pairs(VMRT) do
 		if not MAJOR_KEYS[key] then
 			saveDB[key] = val
 		end
 	end
-	
+
 	for key,val in pairs(VMRT) do
 		if not MAJOR_KEYS[key] then
 			VMRT[key] = nil
 		end
 	end
-	
+
 	for key,val in pairs( VMRT.Profiles[ charProfile ] ) do
 		if not MAJOR_KEYS[key] then
 			VMRT[key] = val
@@ -56,7 +56,7 @@ local function SaveCurrentProfiletoDB()
 	local profileName = VMRT.Profile or "default"
 	local saveDB = {}
 	VMRT.Profiles[ profileName ] = saveDB
-	
+
 	for key,val in pairs(VMRT) do
 		if not MAJOR_KEYS[key] then
 			saveDB[key] = val
@@ -69,7 +69,7 @@ local function LoadProfileFromDB(profileName,isCopy,ignoreReload)
 		print("Error")
 		return
 	end
-	
+
 	for key,val in pairs(VMRT) do
 		if not MAJOR_KEYS[key] then
 			VMRT[key] = nil
@@ -80,11 +80,11 @@ local function LoadProfileFromDB(profileName,isCopy,ignoreReload)
 			VMRT[key] = val
 		end
 	end
-	
+
 	if not isCopy then
 		VMRT.Profiles[ profileName ] = {}
 	end
-	
+
 	if not ignoreReload then
 		ReloadUI()
 	end
@@ -118,19 +118,18 @@ function module.options:Load()
 		return list
 	end
 
-
 	self:CreateTilte()
 
 	self.introText = ELib:Text(self,L.ProfilesIntro,11):Size(650,200):Point(15,-45):Top():Color()
-	
+
 	self.currentText = ELib:Text(self,L.ProfilesCurrent,11):Size(650,200):Point(15,-90):Top():Color()
 	self.currentName = ELib:Text(self,GetCurrentProfileName(),11):Size(650,200):Point(210,-90):Top()
 
 	self.choseText = ELib:Text(self,L.ProfilesChooseDesc,11):Size(650,200):Point(15,-130):Top():Color()
-	
+
 	self.choseNewText = ELib:Text(self,L.ProfilesNew,11):Size(650,200):Point(15,-158):Top()
 	self.choseNew = ELib:Edit(self):Size(170,20):Point(10,-170)
-	
+
 	self.choseNewButton = ELib:Button(self,L.ProfilesAdd):Size(70,20):Point("LEFT",self.choseNew,"RIGHT",0,0):OnClick(function (self)
 		local text = module.options.choseNew:GetText()
 		module.options.choseNew:SetText("")
@@ -138,7 +137,7 @@ function module.options:Load()
 			return
 		end
 		VMRT.Profiles[text] = {}
-		
+
 		StaticPopupDialogs["EXRT_PROFILES_ACTIVATE"] = {
 			text = L.ProfilesActivateAlert,
 			button1 = L.YesText,
@@ -156,10 +155,10 @@ function module.options:Load()
 		}
 		StaticPopup_Show("EXRT_PROFILES_ACTIVATE")
 	end)
-	
+
 	self.choseSelectText = ELib:Text(self,L.ProfilesSelect,11):Size(605,200):Point(335,-158):Top()
 	self.choseSelectDropDown = ELib:DropDown(self,220,10):Point(330,-170):Size(235):SetText(GetCurrentProfileName())
-	
+
 	local function SelectProfile(_,name)
 		ELib:DropDownClose()
 		module:SelectProfile(name,false,false)
@@ -167,7 +166,7 @@ function module.options:Load()
 	function self.choseSelectDropDown:ToggleUpadte()
 		self.List = GetCurrentProfilesList(SelectProfile)
 	end
-	
+
 	local function CopyProfile(_,name)
 		ELib:DropDownClose()
 		LoadProfileFromDB(name,true)
@@ -185,7 +184,7 @@ function module.options:Load()
 			end
 		end
 	end
-	
+
 	local function DeleteProfile(_,name)
 		ELib:DropDownClose()
 		StaticPopupDialogs["EXRT_PROFILES_REMOVE"] = {
@@ -315,7 +314,7 @@ function module.options:Load()
 			l[#l+1] = k
 			c[#c+1] = true
 		end
-		sort(l,function(a,b) 
+		sort(l,function(a,b)
 			local a1 = type(module.db.EXPORT_KEYS[a]) == "string" and module.db.EXPORT_KEYS[a] or type(module.db.EXPORT_FULL_KEYS[a]) == "string" and module.db.EXPORT_FULL_KEYS[a] or a
 			local b1 = type(module.db.EXPORT_KEYS[b]) == "string" and module.db.EXPORT_KEYS[b] or type(module.db.EXPORT_FULL_KEYS[b]) == "string" and module.db.EXPORT_FULL_KEYS[b] or b
 			return a1 < b1
@@ -336,10 +335,9 @@ function module.main:ADDON_LOADED()
 	VMRT.ProfileKeys = VMRT.ProfileKeys or {}
 	VMRT.Profiles = VMRT.Profiles or {}
 	VMRT.Profile = VMRT.Profile or "default"
-	
+
 	VMRT.ProfileKeys[ ExRT.SDB.charKey ] = VMRT.Profile
 end
-
 
 module.db.EXPORT_KEYS = {
 	["BattleRes"] = L.BattleRes,
@@ -503,7 +501,6 @@ function module:TextToProfile(str,uncompressed)
 	StaticPopup_Show("EXRT_PROFILES_IMPORT")
 end
 
-
 local function TextToProfileData(str)
 	local headerLen = 5
 	local header = str:sub(1,headerLen)
@@ -550,7 +547,7 @@ function MRT_API:ImportProfile(profileString, profileKey)
 	end
 	local isCurrentProfile = profileKey == VMRT.Profile
 	VMRT.Profiles[profileKey] = data
-	module:SelectProfile(profileKey,true,isCurrentProfile)	
+	module:SelectProfile(profileKey,true,isCurrentProfile)
 	return true
 end
 

@@ -43,7 +43,7 @@ end
 
 local function TomTomOnPressed(questInfo)
 	local questId = questInfo.questID;
-	
+
 	if (TomTomIsChecked(questInfo)) then
 		RemoveTomTomArrowbyQuestId(questId);
 	else
@@ -59,7 +59,6 @@ local function ModifyContextMenu(owner, rootDescription, questInfo)
 	local checkbox = MenuTemplates.CreateCheckbox(_L:Get("TOMTOM_PIN"), TomTomIsChecked, TomTomOnPressed, questInfo);
 	rootDescription:Insert(checkbox, count);
 end
-
 
 local function OnQuestWatchChanged(source, questInfo)
 	local settings = source.activeSettings;
@@ -95,7 +94,6 @@ local function OnEventTriggered(source, event, ...)
 	end
 end
 
-
 local _defaultSettings = {
 		useTomTom = true;
 		TomTomAutoArrow = true;
@@ -113,18 +111,18 @@ function TomTomExternal:OnLoad()
 	do
 		local category = self:GenerateSettingsCategory();
 
-		do 
+		do
 			self:GenerateEnableSetting(category, "useTomTom");
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("TOMTOM_AUTO_ARROW", _L:Get("TOMTOM_AUTO_ARROW"), _L:Get("TOMTOM_AUTO_ARROW_TT"));
 			data:SetGetValueFunction(function() return settings.TomTomAutoArrow; end);
 			data:SetValueChangedFunction(function(value) settings.TomTomAutoArrow = value; end);
 			data:SetIsDisabledFunction(function() return not settings.useTomTom; end);
 		end
 
-		do 
+		do
 			local data = category:AddCheckbox("TOMTOM_CLICK_ ARROW", _L:Get("TOMTOM_CLICK_ARROW"), _L:Get("TOMTOM_CLICK_ARROW_TT"));
 			data:SetGetValueFunction(function() return settings.TomTomArrowOnClick; end);
 			data:SetValueChangedFunction(function(value)
@@ -141,5 +139,4 @@ function TomTomExternal:OnLoad()
 	WQT_CallbackRegistry:RegisterCallback("WQT.QuestWatchChanged", self:CreateEnabledCheckCall(OnQuestWatchChanged, "useTomTom"), self);
 	WQT_CallbackRegistry:RegisterCallback("WQT.RegisterdEventTriggered", self:CreateEnabledCheckCall(OnEventTriggered, "useTomTom"), self);
 end
-
 

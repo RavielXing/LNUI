@@ -14,22 +14,19 @@ U1PLUG["CastBar"] = function()
     -- 缓存字体（性能优化）
     local font = STANDARD_TEXT_FONT
 
-    -- ==========================================
     -- 图标缩放比例
-    -- ==========================================
+
     local ICON_SCALE = 1.12
 
-    -- ==========================================
     -- 奥术飞弹分段线配置（法师·奥法专用）
-    -- ==========================================
+
     local ARCANE_MISSILES_SPELL_ID = 5143   -- 奥术飞弹法术ID
     local ARCANE_MISSILES_TICKS = 4          -- 分4发飞弹，如有天赋增减可调整此处
     local MISSILE_LINE_WIDTH = 3             -- 线宽（像素），加粗便于看见
     local MISSILE_LINE_COLOR = {1.0, 1.0, 1.0, 1.0}  -- 白色
 
-    -- ==========================================
     -- 蓄力技能阶段追踪（唤魔师专用）
-    -- ==========================================
+
     local empowerData = {
         stages = {},           -- 各阶段结束时间
         numStages = 0,         -- 总阶段数
@@ -61,9 +58,8 @@ U1PLUG["CastBar"] = function()
         return results[8], results[1]
     end
 
-    -- ==========================================
     -- 初始化施法条样式
-    -- ==========================================
+
     local function SetupCastBarStyle()
         -- 设置施法条尺寸
         PlayerCastingBarFrame:SetSize(240, 18)
@@ -94,9 +90,8 @@ U1PLUG["CastBar"] = function()
             PlayerCastingBarFrame.Icon:SetPoint("RIGHT", PlayerCastingBarFrame, "LEFT", iconOffset, 0)
             PlayerCastingBarFrame.Icon:Show()
 
-            -- ==========================================
             -- 添加圆形遮罩（参考施法条图标.lua的实现）
-            -- ==========================================
+
             if not PlayerCastingBarFrame.IconOverlay then
                 local overlay = PlayerCastingBarFrame:CreateTexture(nil, "OVERLAY")
                 -- 使用施法条图标.lua相同的遮罩纹理路径
@@ -136,9 +131,8 @@ U1PLUG["CastBar"] = function()
         -- 设置层级
         PlayerCastingBarFrame:SetFrameStrata("TOOLTIP")
 
-        -- ==========================================
         -- 预创建奥术飞弹分段线（在Setup时就建好，确保层级正确）
-        -- ==========================================
+
         if not PlayerCastingBarFrame.MissileDividers then
             PlayerCastingBarFrame.MissileDividers = {}
             for i = 1, ARCANE_MISSILES_TICKS - 1 do
@@ -155,9 +149,8 @@ U1PLUG["CastBar"] = function()
         end
     end
 
-    -- ==========================================
     -- 蓄力技能数据处理（唤魔师核心功能）
-    -- ==========================================
+
     local function UpdateEmpowerData(unit)
         -- 获取施法信息（12.0 API: 返回表结构）
         local castInfo = UnitCastingInfo(unit)
@@ -190,7 +183,7 @@ U1PLUG["CastBar"] = function()
         local stageEnd = startTime
 
         for i = 1, numStages do
-            -- 12.0 API: GetUnitEmpowerStageDuration(unit, stageIndex)
+
             local stageDuration = GetUnitEmpowerStageDuration(unit, i - 1) or 0
             stageEnd = stageEnd + (stageDuration / 1000)
             empowerData.stages[i] = stageEnd
@@ -213,9 +206,8 @@ U1PLUG["CastBar"] = function()
         return true
     end
 
-    -- ==========================================
     -- 创建或获取冷却时间显示文本
-    -- ==========================================
+
     local function GetCooldownText(self)
         if not self.Cooldown then
             self.Cooldown = self:CreateFontString(nil, "OVERLAY")
@@ -226,9 +218,8 @@ U1PLUG["CastBar"] = function()
         return self.Cooldown
     end
 
-    -- ==========================================
     -- 创建蓄力阶段指示器（唤魔师专用）
-    -- ==========================================
+
     local function GetEmpowerStageText(self)
         if not self.EmpowerStage then
             self.EmpowerStage = self:CreateFontString(nil, "OVERLAY")
@@ -239,9 +230,8 @@ U1PLUG["CastBar"] = function()
         return self.EmpowerStage
     end
 
-    -- ==========================================
     -- 奥术飞弹分段线操作
-    -- ==========================================
+
     -- 根据施法条实际宽度定位并显示分段线
     local function ShowMissileDividers(self)
         local dividers = self.MissileDividers
@@ -267,9 +257,8 @@ U1PLUG["CastBar"] = function()
         end
     end
 
-    -- ==========================================
     -- 施法计时逻辑
-    -- ==========================================
+
     -- 节流变量：减少每帧调用压力
     local lastCastUpdate = 0
     local function ShowMyCasting(self)
@@ -356,10 +345,9 @@ U1PLUG["CastBar"] = function()
             end
             cooldown:SetText(format("|cff19CCF9%.1f|r 秒", self.value))
 
-            -- ==========================================
             -- 奥术飞弹：显示分段线
             -- 通过 spellID 或名称双重判断
-            -- ==========================================
+
             local isArcaneMissiles = (channelSpellID == ARCANE_MISSILES_SPELL_ID)
                 or (channelName == "奥术飞弹")
                 or (channelName == "Arcane Missiles")
@@ -380,9 +368,8 @@ U1PLUG["CastBar"] = function()
         end
     end
 
-    -- ==========================================
     -- 事件处理器
-    -- ==========================================
+
     local function OnCastEvent(_, event, unit, ...)
         if unit ~= "player" then return end
 
@@ -422,9 +409,8 @@ U1PLUG["CastBar"] = function()
         end
     end
 
-    -- ==========================================
     -- 创建事件监听框架
-    -- ==========================================
+
     local castevent = CreateFrame("Frame")
 
     -- 普通施法事件
@@ -446,9 +432,8 @@ U1PLUG["CastBar"] = function()
 
     castevent:SetScript("OnEvent", OnCastEvent)
 
-    -- ==========================================
     -- 初始化
-    -- ==========================================
+
     SetupCastBarStyle()
     PlayerCastingBarFrame:HookScript("OnUpdate", ShowMyCasting)
 

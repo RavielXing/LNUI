@@ -1,5 +1,4 @@
 
-
 local lib, oldminor = LibStub:NewLibrary('Krowi_WorldMapButtons-1.4', 11);
 
 if not lib then
@@ -102,7 +101,6 @@ function lib:Add(templateName, templateType)
 	return AddButton(button);
 end
 
-
 if oldminor and oldminor == 1 then
 	lib.Buttons = lib.buttons;
 end
@@ -123,7 +121,7 @@ if oldminor and oldminor < 11 and lib.IsForever and lib.Buttons then
 			tremove(lib.Buttons, i);
 		elseif button:GetParent() == WorldMapFrame.ScrollContainer then
 			button:SetParent(WorldMapFrame);
-			button:SetFrameStrata("HIGH"); 
+			button:SetFrameStrata("HIGH");
 		end
 	end
 end

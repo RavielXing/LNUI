@@ -1,6 +1,5 @@
 local AddonName, Data = ...
 
-
 Data.Templates = Data.Templates or {}
 
 Data.Mixins = Data.Mixins or {}
@@ -85,7 +84,7 @@ end
 
 function SelectorMixin:RunSetup(button, selectionIndex)
 
-	button = Data.Templates.ApplyToButton(button) 
+	button = Data.Templates.ApplyToButton(button)
 	button:Init(self);
 
 	button:SetSelectionIndex(selectionIndex);

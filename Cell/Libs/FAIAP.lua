@@ -1,12 +1,5 @@
 local _, addon = ...
 
-
-
-
-
-
-
-
 addon.IndentationLib = {}
 
 do
@@ -80,11 +73,12 @@ do
     tokens.TOKEN_SPECIAL = 34
     tokens.TOKEN_VERTICAL = 35
     tokens.TOKEN_TILDE = 36
+
     tokens.TOKEN_COLORCODE_START = 37
     tokens.TOKEN_COLORCODE_STOP = 38
+
     tokens.TOKEN_HASH = 39
     tokens.TOKEN_PERCENT = 40
-
 
     local bytes = {}
     lib.bytes = bytes
@@ -118,12 +112,13 @@ do
     bytes.BYTE_ASTERISK = stringbyte("*")
     bytes.BYTE_LESSTHAN = stringbyte("<")
     bytes.BYTE_GREATERTHAN = stringbyte(">")
+
     bytes.BYTE_VERTICAL = stringbyte("|")
     bytes.BYTE_r = stringbyte("r")
     bytes.BYTE_c = stringbyte("c")
+
     bytes.BYTE_HASH = stringbyte("#")
     bytes.BYTE_PERCENT = stringbyte("%")
-
 
     local linebreakCharacters = {}
     lib.linebreakCharacters = linebreakCharacters
@@ -158,7 +153,9 @@ do
     specialCharacters[bytes.BYTE_RIGHTWING] = tokens.TOKEN_RIGHTWING
     specialCharacters[bytes.BYTE_CIRCUMFLEX] = tokens.TOKEN_CIRCUMFLEX
     specialCharacters[bytes.BYTE_ASTERISK] = tokens.TOKEN_ASTERISK
+
     specialCharacters[bytes.BYTE_VERTICAL] = -1
+
     specialCharacters[bytes.BYTE_HASH] = tokens.TOKEN_HASH
     specialCharacters[bytes.BYTE_PERCENT] = tokens.TOKEN_PERCENT
 
@@ -184,6 +181,7 @@ do
         end
 
         if byte == bytes.BYTE_MINUS then
+
             byte = stringbyte(text, pos + 1)
             if byte == bytes.BYTE_MINUS then
                 return tokens.TOKEN_NUMBER, pos
@@ -291,6 +289,7 @@ do
     end
 
     local function nextComment(text, pos)
+
         local isBracketString, nextPos, equalsCount = isBracketStringNext(text, pos)
         if isBracketString then
             local tokenType, nextPos2 = nextBracketString(text, nextPos, equalsCount)
@@ -459,7 +458,6 @@ do
         end
     end
 
-
     local noIndentEffect = {0, 0}
     local indentLeft = {-1, 0}
     local indentRight = {0, 1}
@@ -557,6 +555,7 @@ do
             end
 
             if tokenType == tokens.TOKEN_COLORCODE_START or tokenType == tokens.TOKEN_COLORCODE_STOP or tokenType == tokens.TOKEN_UNKNOWN then
+
             elseif tokenType == tokens.TOKEN_LINEBREAK or tokenType == tokens.TOKEN_WHITESPACE then
                 if tokenType == tokens.TOKEN_LINEBREAK then
                     numLines = numLines + 1
@@ -719,6 +718,7 @@ do
                     totalLen2 = totalLen2 + stringlen(s)
                 end
             elseif tokenType == tokens.TOKEN_COLORCODE_START or tokenType == tokens.TOKEN_COLORCODE_STOP or tokenType == tokens.TOKEN_UNKNOWN then
+
             else
                 hitNonWhitespace = true
                 local str = stringsub(code, pos, nextPos - 1)
@@ -926,6 +926,7 @@ do
             if b == linebreak then
                 linebreakcount = linebreakcount + 1
             elseif whitespaceCharacters[b] then
+
             else
                 break
             end
@@ -1035,6 +1036,7 @@ do
     local function hookHandler(editbox, handler, newFun)
         local oldFun = editbox:GetScript(handler)
         if oldFun == newFun then
+
             return
         end
         editbox["faiap_old_" .. handler] = oldFun

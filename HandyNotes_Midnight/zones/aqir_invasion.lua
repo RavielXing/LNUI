@@ -1,10 +1,11 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 
 local Hourly = {
     GetText = function()
         local into = GetServerTime() % 3600
+
         if into < 600 then
             return ns.color.Green(L['aqir_invasion_running'])
         end

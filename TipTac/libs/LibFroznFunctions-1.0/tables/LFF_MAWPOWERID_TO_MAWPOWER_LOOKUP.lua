@@ -1,8 +1,6 @@
--- mn 12.0.0 build 65727, from https://wago.tools/db2/MawPower?build=12.0.0.65727, converted to "Lua - Dictionary Table" by mawPowerID with https://thdoan.github.io/mr-data-converter/
 
--- define table
 local TABLE_NAME = "LFF_MAWPOWERID_TO_MAWPOWER_LOOKUP";
-local TABLE_MINOR = 5; -- bump on changes
+local TABLE_MINOR = 5;
 
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
@@ -12,7 +10,6 @@ end
 
 LibFroznFunctions:RegisterTableVersion(TABLE_NAME, TABLE_MINOR);
 
--- create table
 LFF_MAWPOWERID_TO_MAWPOWER_LOOKUP = {};
 
 LibFroznFunctions:ChainTables(LFF_MAWPOWERID_TO_MAWPOWER_LOOKUP, {

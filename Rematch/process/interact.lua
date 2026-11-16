@@ -4,8 +4,8 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.interact = {}
 
-local lastInteract 
-local pendingInteract 
+local lastInteract
+local pendingInteract
 
 local interactPriority = {"InteractOnMouseover","InteractOnSoftInteract","InteractOnTarget"}
 
@@ -68,27 +68,27 @@ end
 
 function rematch.interact:ShouldInteract(npcID)
     if not npcID then
-        return false 
+        return false
     end
     if npcID==lastInteract and not settings.InteractAlways then
-        return false 
+        return false
     end
     local teams = rematch.savedTargets[npcID]
     if not teams then
-        return false 
+        return false
     end
     if InCombatLockdown() then
-        return false 
+        return false
     end
     local currentTeamID = settings.currentTeamID
     if settings.InteractAlways then
         local teams,index = rematch.savedTargets:GetTeams(npcID)
         if index and (settings.InteractAlwaysEvenLoaded or teams[index]~=currentTeamID) then
-            return true 
+            return true
         end
     end
     if currentTeamID and tContains(teams,currentTeamID) then
-        return false 
+        return false
     end
     return true
 end

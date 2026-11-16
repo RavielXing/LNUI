@@ -5,7 +5,7 @@ local settings = rematch.settings
 rematch.petsPanel = rematch.frame.PetsPanel
 rematch.frame:Register("petsPanel")
 
-local petList = {} 
+local petList = {}
 
 local typebarTabInfo = {
     [1] = {L.TYPEBAR_TAB_TYPE,1,1,0.5,"Types",C.TYPEBAR_TAB_TYPE},
@@ -42,16 +42,15 @@ rematch.events:Register(rematch.petsPanel,"PLAYER_LOGIN",function(self)
         self.Top.SearchBox:SetText(settings.Filters.RawSearchText)
     end
 
-    for i=1,3 do 
+    for i=1,3 do
         self.Top.TypeBar.Tabs[i].Text:SetText(typebarTabInfo[i][1])
         self.Top.TypeBar.Tabs[i].Selected:SetVertexColor(typebarTabInfo[i][2],typebarTabInfo[i][3],typebarTabInfo[i][4],0.75)
         self.Top.TypeBar.Tabs[i].id = typebarTabInfo[i][6]
     end
-    for i=1,10 do 
+    for i=1,10 do
         self.Top.TypeBar.Buttons[i].key = i
         self.Top.TypeBar.Buttons[i].OnClick = self.Top.TypeBar.TypeButtonOnClick
     end
-
 
     rematch.events:Register(self,"REMATCH_PETS_CHANGED",self.Update)
 end)
@@ -115,13 +114,12 @@ function rematch.petsPanel.Top.FilterButton:OnClick(button)
     rematch.menus:Toggle("PetFilterMenu",self)
 end
 
-
-local tabInfo = {multiCheck=10} 
+local tabInfo = {multiCheck=10}
 function rematch.petsPanel.Top.TypeBar:Update()
     if type(settings.TypeBarTab)~="number" or settings.TypeBarTab<C.TYPEBAR_TAB_TYPE or settings.TypeBarTab>C.TYPEBAR_TAB_TOUGH_VS then
         settings.TypeBarTab=C.TYPEBAR_TAB_TYPE
     end
-    self.Clear:Hide() 
+    self.Clear:Hide()
     local currentTab = settings.TypeBarTab
     for i,tab in ipairs(self.Tabs) do
         local isSelected = currentTab==tab.id
@@ -133,16 +131,16 @@ function rematch.petsPanel.Top.TypeBar:Update()
         else
             tab.Text:SetTextColor(1,0.82,0)
         end
-        tabInfo.group = typebarTabInfo[i][5] 
+        tabInfo.group = typebarTabInfo[i][5]
         local hasStuff = rematch.petFilterMenu.GroupUsed(tabInfo)
         tab.HasStuff:SetShown(hasStuff)
-        if hasStuff then 
+        if hasStuff then
             self.Clear:Show()
         end
     end
     local yoff = (currentTab-1)*64/256
     self.TabbedBorder:SetTexCoord(0,0.521484375,yoff,0.2109375+yoff)
-    tabInfo.group = typebarTabInfo[currentTab][5] 
+    tabInfo.group = typebarTabInfo[currentTab][5]
     for i=1,10 do
         tabInfo.key = i
         local isSelected = rematch.petFilterMenu.GetChecked(tabInfo)
@@ -153,7 +151,7 @@ function rematch.petsPanel.Top.TypeBar:Update()
     if rematch.filters:HasJust("Level",4) then
         self.Level25Highlight:Show()
         self.Clear:Show()
-        if rematch.filters:HasJust("Rarity",4) then 
+        if rematch.filters:HasJust("Rarity",4) then
             self.Level25Button:SetTexCoord(0.875,1,.75,1)
         else
             self.Level25Button:SetTexCoord(0,0.125,0.75,1)
@@ -165,15 +163,15 @@ function rematch.petsPanel.Top.TypeBar:Update()
 end
 
 function rematch.petsPanel.Top.TypeBar:TypeButtonOnClick(button)
-    tabInfo.group = typebarTabInfo[settings.TypeBarTab][5] 
-    tabInfo.key = self.key 
+    tabInfo.group = typebarTabInfo[settings.TypeBarTab][5]
+    tabInfo.key = self.key
     rematch.petFilterMenu.ToggleChecked(tabInfo)
     rematch.menus:Hide()
 end
 
 function rematch.petsPanel.Top.TypeBar.Level25Button:OnClick(button)
-    local isFilteringLevel25 = rematch.filters:HasJust("Level",4) 
-    local isFilteringRare = rematch.filters:HasJust("Rarity",4) 
+    local isFilteringLevel25 = rematch.filters:HasJust("Level",4)
+    local isFilteringRare = rematch.filters:HasJust("Rarity",4)
     rematch.filters:Clear("Level")
     rematch.filters:Clear("Rarity")
     if button=="RightButton" and not (isFilteringLevel25 and isFilteringRare) then
@@ -187,7 +185,7 @@ function rematch.petsPanel.Top.TypeBar.Level25Button:OnClick(button)
 end
 
 function rematch.petsPanel.Top.TypeBar.Clear:OnClick()
-    tabInfo.group = typebarTabInfo[settings.TypeBarTab][5] 
+    tabInfo.group = typebarTabInfo[settings.TypeBarTab][5]
     if rematch.petFilterMenu.GroupUsed(tabInfo) then
         rematch.petFilterMenu.ResetGroup(tabInfo)
     else
@@ -202,7 +200,6 @@ function rematch.petsPanel.Top.TypeBar.Clear:OnClick()
     rematch.menus:Hide()
 end
 
-
 function rematch.petsPanel.Top.SearchBox:OnTextChanged(userInput)
     local text = self:GetText()
     if userInput then
@@ -213,8 +210,6 @@ function rematch.petsPanel.Top.SearchBox:OnTextChanged(userInput)
     self.Clear:SetShown(hasText)
     self.Instructions:SetShown(not hasText)
 end
-
-
 
 function rematch.petsPanel.ResultsBar:Update()
     self.NumPets:SetText(format(L["Pets: %s%d"],C.HEX_WHITE,#petList))

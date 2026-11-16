@@ -1,10 +1,6 @@
--- Allow other UI to support Ctrl-Click to view items in Dressing Rooom
----- ItemInteractionFrame (Blizzard_ItemInteractionUI) Additionally, clicking the input slot (left) will hide the GameTooltip so it doesn't block the flyout
-
 
 local _, addon = ...
 local API = addon.API;
-
 
 local MODULE_ENABLED;
 
@@ -21,9 +17,8 @@ local function AddSubModule(subModule)
 	end
 end
 
-
 local CursorWatcher = CreateFrame("Frame");
-do	--Change curosr icon to Inspect
+do
 	CursorWatcher:Hide();
 	CursorWatcher.checkFuncs = {};
 	CursorWatcher.IsControlKeyDown = IsControlKeyDown;
@@ -74,15 +69,13 @@ do	--Change curosr icon to Inspect
 	end
 end
 
-
 local function SharedButton_OnShow()
 	if MODULE_ENABLED then
 		CursorWatcher:Start();
 	end
 end
 
-
-do	--ItemInteractionFrame
+do
 	local SubModule = {};
 	SubModule.frameName = "ItemInteractionFrame";
 
@@ -106,10 +99,6 @@ do	--ItemInteractionFrame
 				API.HandleModifiedItemClick(itemLink);
 			end
 
-			--local itemLocation = ItemInteractionFrame:GetItemLocation();
-			--if itemLocation then
-				--local itemLink = C_Item.GetItemLink(itemLocation); --This is the input item on the left
-			--end
 		end
 	end
 
@@ -159,7 +148,6 @@ do	--ItemInteractionFrame
 	AddSubModule(SubModule);
 end
 
-
 do
 	local function EnableModule(state)
 		if state and not MODULE_ENABLED then
@@ -194,81 +182,3 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
---[[
-do
-	local function YeetConveribleItems()
-		local filterFunction = C_Item.IsItemConvertibleAndValidForPlayer;
-		local tbl = {};
-		local n = 0;
-
-		local function ItemLocationCallback(itemLocation)
-			if filterFunction(itemLocation) then
-				n = n + 1;
-				tbl[itemLocation] = C_Item.GetItemLink(itemLocation);
-			end
-		end
-
-		ItemUtil.IteratePlayerInventoryAndEquipment(ItemLocationCallback);
-
-		local list = {};
-
-		for itemLocation in pairs(tbl) do
-			table.insert(list, itemLocation);
-		end
-
-		local fromIndex = 1;
-		local TestFrame = PlumberTestFrame or CreateFrame("Frame", "PlumberTestFrame", UIParent);
-
-		TestFrame:SetScript("OnUpdate", nil);
-
-		local function TestFrame_OnUpdate(self, elapsed)
-			self:SetScript("OnUpdate", nil);
-			if list[fromIndex] then
-				C_ItemInteraction.SetPendingItem(list[fromIndex]);
-			end
-		end
-
-		local links = {};
-
-		local function DisplayResult()
-			local GetItemUpgradeInfo = C_Item.GetItemUpgradeInfo;
-
-			for _, link in ipairs(links) do
-				local info = GetItemUpgradeInfo(link);
-				if info then
-					print(info.trackStringID, info.trackString, info.currentLevel, string.gsub(link, "^|cn|Q%s:|H", ""), C_TransmogCollection.GetItemInfo(link));
-				end
-			end
-		end
-
-		TestFrame:SetScript("OnEvent", function(self, event, ...)
-			if event == "ITEM_CONVERSION_DATA_READY" or event == "ITEM_INTERACTION_ITEM_SELECTION_UPDATED" then
-				local itemGUID = ...
-				local info = C_TooltipInfo.GetItemInteractionItem();
-				--print(event)
-				if info and info.hyperlink then
-					print(info.hyperlink);
-					self:SetScript("OnUpdate", nil);
-					table.insert(links, info.hyperlink);
-
-					fromIndex = fromIndex + 1;
-					if list[fromIndex] then
-						TestFrame_OnUpdate(self);
-						--self:SetScript("OnUpdate", TestFrame_OnUpdate);
-					else
-						self:UnregisterEvent(event);
-						C_ItemInteraction.ClearPendingItem();
-
-						DisplayResult();
-					end
-				end
-			end
-		end)
-
-		TestFrame:RegisterEvent("ITEM_CONVERSION_DATA_READY");
-		TestFrame:RegisterEvent("ITEM_INTERACTION_ITEM_SELECTION_UPDATED");
-
-		C_ItemInteraction.SetPendingItem(list[1]);
-	end
-end
---]]

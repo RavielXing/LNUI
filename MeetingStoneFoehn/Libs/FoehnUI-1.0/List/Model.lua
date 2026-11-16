@@ -418,7 +418,7 @@ function Model:GetUpdateStats()
     return self.updateRuns, self.updateSkips
 end
 
--- 回调是单槽的（LibClass的SetCallback一个名字只存一个函数）。要叠加的调用方先取出原来那个，自己串起来。
+-- 回调是单槽的（FoehnClass的SetCallback一个名字只存一个函数）。要叠加的调用方先取出原来那个，自己串起来。
 function Model:GetCallback(name)
     local events = self.events
     return events and events[name]

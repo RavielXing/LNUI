@@ -23,7 +23,6 @@ function AceEvent.events:OnUnused(target, eventname)
 	AceEvent.frame:UnregisterEvent(eventname)
 end
 
-
 if not AceEvent.messages then
 	AceEvent.messages = CallbackHandler:New(AceEvent,
 		"RegisterMessage", "UnregisterMessage", "UnregisterAllMessages"
@@ -37,12 +36,6 @@ local mixins = {
 	"SendMessage",
 	"UnregisterAllEvents", "UnregisterAllMessages",
 }
-
-
-
-
-
-
 
 function AceEvent:Embed(target)
 	for k, v in pairs(mixins) do

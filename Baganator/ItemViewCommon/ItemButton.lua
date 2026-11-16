@@ -1,7 +1,13 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 addonTable.ItemButtonUtil = {}
+
+local itemButtonFocus
+
+function addonTable.ItemButtonUtil.GetGamepadFocus()
+  return itemButtonFocus
+end
 
 local itemCallbacks = {}
 local iconSettings = {}
@@ -146,15 +152,13 @@ function addonTable.ItemButtonUtil.UpdateSettings()
               local BGR = itemButton.BGR
               if not queued then
                 local function queueFunc()
-                  -- Ensure the item button's state is still the same
-                  -- IsShown ensures the item hasn't been returned to the pool
+
                   if itemButton.BGR == BGR and itemButton:IsShown() then
                     if addonTable.CheckTimeout() then
                       QueueWidget(queueFunc)
                       return
                     end
-                    -- Hide any widgets shown immediately because the widget
-                    -- wasn't available
+
                     for i = 1, #callbacks do
                       local cornerWidget = itemButton.cornerPlugins[plugins[i]]
                       if cornerWidget then
@@ -213,14 +217,14 @@ local function GetInfo(self, cacheData, earlyCallback, finalCallback)
   end
 
   local function OnCached()
-    if self.BGR ~= info then -- Check that the item button hasn't been refreshed
+    if self.BGR ~= info then
       return
     end
     if C_Item.IsCosmeticItem and C_Item.IsCosmeticItem(self.BGR.itemLink) then
       self.IconOverlay:SetAtlas("CosmeticIconFrame")
       self.IconOverlay:Show();
     end
-    for _, callback in ipairs(itemCallbacks) do -- Process any item widgets/effects
+    for _, callback in ipairs(itemCallbacks) do
       callback(self)
     end
     self.BGR.finalCallback()
@@ -233,7 +237,6 @@ local function GetInfo(self, cacheData, earlyCallback, finalCallback)
   end
 end
 
--- Called to reset searched state, widgets, and tooltip data cache
 function addonTable.ItemButtonUtil.ResetCache(self, cacheData)
   GetInfo(self, cacheData, self.BGR.earlyCallback, self.BGR.finalCallback)
 end
@@ -250,7 +253,6 @@ local function SearchCheck(self, text)
   return Syndicator.Search.CheckItem(self.BGR, text)
 end
 
--- Used to fade widgets when the item doesn't match the current search/context
 local function SetWidgetsAlpha(self, result)
   if not result then
     self.widgetContainer:SetAlpha(0.4)
@@ -290,7 +292,7 @@ local function ApplyItemDetailSettings(button)
         corner:SetParent(button.widgetContainer)
         local extraScale = 1
         if corner.sizeFont then
-          extraScale = newSize / 14 -- 14 is default font size
+          extraScale = newSize / 14
           corner:SetScale(extraScale)
         end
         local padding = 1
@@ -371,7 +373,7 @@ local function ReparentOverlays(self)
 end
 
 local function ApplyNewItemAnimation(self, quality)
-  -- Modified code from Blizzard for classic
+
   local isNewItem = addonTable.NewItems:IsNewItem(self:GetParent():GetID(), self:GetID()) and addonTable.Config.Get(addonTable.Config.Options.NEW_ITEMS_FLASHING);
 
   local newItemTexture = self.NewItemTexture;
@@ -446,7 +448,7 @@ local function GetItemContextMatch(self)
       return (select(6, C_Item.GetItemInfoInstant(self.BGR.itemID)) == Enum.ItemClass.Gem)
     end
 
-    if needsData then -- Missing item/spell data
+    if needsData then
       local BGR = self.BGR
       QueueWidget(function()
         if self.BGR ~= BGR then
@@ -473,7 +475,7 @@ end
 function BaganatorRetailCachedItemButtonMixin:SetItemDetails(details)
   self.icon:SetTexture(details.iconTexture)
   self:SetItemButtonQuality(details.quality, details.itemLink, false, details.isBound)
-  SetItemButtonCount(self, details.itemCount, details.itemCount and details.itemCount > 9999) -- true results in abbreviating large numbers
+  SetItemButtonCount(self, details.itemCount, details.itemCount and details.itemCount > 9999)
   SetItemButtonDesaturated(self, false);
   ReparentOverlays(self)
 
@@ -618,10 +620,9 @@ function BaganatorRetailLiveContainerItemButtonMixin:UpdateTextures()
 end
 
 function BaganatorRetailLiveContainerItemButtonMixin:SetItemDetails(cacheData)
-  -- Copied code from Blizzard Container Frame logic
+
   local info = C_Container.GetContainerItemInfo(self:GetBagID(), self:GetID())
 
-  -- Keep cache and display in sync
   if info and not cacheData.itemLink then
     info = nil
   end
@@ -633,7 +634,7 @@ function BaganatorRetailLiveContainerItemButtonMixin:SetItemDetails(cacheData)
   local readable = info and info.isReadable;
   local itemLink = info and info.hyperlink;
   local noValue = info and info.hasNoValue;
-  --local itemID = info and info.itemID;
+
   local isBound = info and info.isBound;
 
   ClearItemButtonOverlay(self);
@@ -643,12 +644,14 @@ function BaganatorRetailLiveContainerItemButtonMixin:SetItemDetails(cacheData)
 
   self:SetItemButtonQuality(quality, nil, true, isBound);
 
-  SetItemButtonCount(self, itemCount, itemCount and itemCount > 9999); -- true results in abbreviating large numbers
+  SetItemButtonCount(self, itemCount, itemCount and itemCount > 9999);
   SetItemButtonDesaturated(self, locked);
 
   self:UpdateExtended();
   self:UpdateJunkItem(quality, noValue);
-  self:SetReadable(readable);
+  if not addonTable.Constants.IsGamepadInUse then
+    self:SetReadable(readable);
+  end
   self:SetMatchesSearch(true)
   self.Cooldown:Hide()
 
@@ -740,12 +743,98 @@ end
 function BaganatorRetailLiveContainerItemButtonMixin:ClearNewItem()
   local bagID, slotID = self:GetParent():GetID(), self:GetID()
   addonTable.NewItems:ClearNewItem(bagID, slotID)
-  -- Copied code from Blizzard Container Frame
+
   self.BattlepayItemTexture:Hide();
   self.NewItemTexture:Hide();
   if (self.flashAnim:IsPlaying() or self.newitemglowAnim:IsPlaying()) then
     self.flashAnim:Stop();
     self.newitemglowAnim:Stop();
+  end
+end
+
+if addonTable.Constants.IsGamepadInUse then
+  local clicker = CreateFrame("Button", "BaganatorItemButtonClicker", UIParent, "SecureActionButtonTemplate")
+  clicker:SetAttribute("type2", "click")
+  clicker:RegisterForClicks("AnyDown")
+  local stopTargeting = CreateFrame("Button", "BaganatorItemButtonStopTargeting", UIParent, "SecureActionButtonTemplate")
+  stopTargeting:SetAttribute("type1", "stop")
+  stopTargeting:RegisterForClicks("AnyDown", "AnyUp")
+  local clearCursorButton = CreateFrame("Button", "BaganatorItemButtonClearCursor", UIParent)
+  clearCursorButton:SetScript("OnClick", function()
+    ClearCursor()
+  end)
+  local openMenuButton = CreateFrame("Button", "BaganatorItemButtonMenu", UIParent)
+  openMenuButton:SetScript("OnClick", function()
+    local focus = itemButtonFocus
+    addonTable.ItemViewCommon.ShowGamepadMenu(focus.frame, {"BOTTOMRIGHT", focus.frame, "BOTTOMLEFT"}, {
+      {
+        label = CONTEXT_ACTION_LABEL_SPLIT_ITEM_STACK,
+        callback = function()
+          local info = C_Container.GetContainerItemInfo(focus.bag, focus.slot);
+          local itemCount = info and info.stackCount;
+          local locked = info and info.isLocked;
+          if ((not locked) and itemCount and (itemCount > 1)) then
+            local currentButton = focus.frame
+            currentButton.SplitStack = function(button, split)
+              C_Container.SplitContainerItem(button:GetBagID(), button:GetID(), split);
+            end
+            StackSplitFrame:OpenStackSplitFrame(itemCount, currentButton, "BOTTOMRIGHT", "TOPRIGHT");
+            ShowUIPanel(StackSplitFrame);
+          else
+            UIErrorsFrame:AddMessage(addonTable.Locales.NO_STACK_TO_SPLIT, 1.0, 0.1, 0.1, 1.0)
+          end
+        end
+      },
+      {
+        label = CONTEXT_ACTION_LABEL_DESTROY_ITEM,
+        callback = function()
+          addonTable.Dialogs.ShowConfirm(DELETE_ITEM:format(focus.frame.BGR.itemLink:gsub("[%[%]]", "")), YES, NO, function()
+            C_Container.PickupContainerItem(focus.bag, focus.slot)
+            DeleteCursorItem()
+          end)
+        end
+      },
+    })
+  end)
+
+  clicker:HookScript("OnClick", function()
+    if SpellIsTargeting() then
+      SetOverrideBindingClick(stopTargeting, true, "PAD2", stopTargeting:GetName())
+    end
+  end)
+
+  local monitor = CreateFrame("Frame")
+  monitor:RegisterEvent("PLAYER_REGEN_DISABLED")
+  monitor:RegisterEvent("CURSOR_CHANGED")
+  monitor:SetScript("OnEvent", function(_, eventName)
+    if eventName == "PLAYER_REGEN_DISABLED" then
+      ClearOverrideBindings(clicker)
+    elseif not InCombatLockdown() then
+      ClearOverrideBindings(stopTargeting)
+      ClearOverrideBindings(clearCursorButton)
+
+      if not InCombatLockdown() and eventName == "CURSOR_CHANGED" and GetCursorInfo() == "item" then
+        SetOverrideBindingClick(clearCursorButton, true, "PAD2", clearCursorButton:GetName())
+      end
+    end
+  end)
+
+  function BaganatorRetailLiveContainerItemButtonMixin:OnSmartNavSelect()
+    if InCombatLockdown() or not self.BGR or not self.BGR.itemLink then
+      return
+    end
+    clicker:SetAttribute("clickbutton2", self)
+    SetOverrideBindingClick(clicker, true, "PAD3", clicker:GetName(), "RightButton")
+    SetOverrideBindingClick(clicker, true, "PAD4", openMenuButton:GetName())
+    itemButtonFocus = {index = self.gamepadIndex, slot = self:GetID(), bag = self:GetParent():GetID(), frame = self}
+  end
+
+  function BaganatorRetailLiveContainerItemButtonMixin:OnSmartNavDeselect()
+    if InCombatLockdown() then
+      return
+    end
+    ClearOverrideBindings(clicker)
+    itemButtonFocus = nil
   end
 end
 
@@ -933,7 +1022,7 @@ function BaganatorClassicCachedItemButtonMixin:SetItemDetails(details)
   GetInfo(self, details)
 
   self.icon:SetTexture(details.iconTexture);
-  SetItemButtonQuality(self, details.quality); -- Doesn't do much
+  SetItemButtonQuality(self, details.quality);
   ApplyQualityBorderClassic(self, details.quality)
   SetItemButtonCount(self, details.itemCount, details.itemCount and details.itemCount > 9999);
   SetItemButtonDesaturated(self, false)
@@ -998,8 +1087,6 @@ end
 
 BaganatorClassicLiveContainerItemButtonMixin = {}
 
--- Alter the item button so that the tooltip works both on bag items and bank
--- items
 function BaganatorClassicLiveContainerItemButtonMixin:MyOnLoad()
   AddClassicBackground(self)
   self:HookScript("OnClick", function()
@@ -1092,7 +1179,6 @@ function BaganatorClassicLiveContainerItemButtonMixin:BGRUpdateCooldown()
   end
 end
 
-
 function BaganatorClassicLiveContainerItemButtonMixin:BGRUpdateQuests()
   local questInfo = C_Container.GetContainerItemQuestInfo(self:GetParent():GetID(), self:GetID());
   self.BGR.isQuestItem = self.BGR.itemID and (questInfo.isQuestItem or questInfo.questID)
@@ -1118,7 +1204,6 @@ function BaganatorClassicLiveContainerItemButtonMixin:OnLeave()
     ContainerFrameItemButton_OnLeave(self)
   end
 end
--- end alterations
 
 function BaganatorClassicLiveContainerItemButtonMixin:UpdateTextures()
   ApplyItemDetailSettings(self)

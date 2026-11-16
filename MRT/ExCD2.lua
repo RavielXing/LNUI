@@ -47,7 +47,7 @@ module.db.findspecspells = {
 	[30455] = 64, [44614] = 64,
 
 	[20473] = 65, [85222] = 65,
-	[31935] = 66, [204019] = 66, [53595] = 66, 
+	[31935] = 66, [204019] = 66, [53595] = 66,
 	[85256] = 70, [184575] = 70,
 
 	[12294] = 71, [7384] = 71,
@@ -55,40 +55,40 @@ module.db.findspecspells = {
 	[6572] = 73, [6343] = 73,
 
 	[202770] = 102, [102560] = 102, [194223] = 102,
-	[202028] = 103, [5217] = 103, 
+	[202028] = 103, [5217] = 103,
 	[50334] = 104,
 	[145205] = 105, [157982] = 105,
 
-	[50842] = 250, [206930] = 250, 
+	[50842] = 250, [206930] = 250,
 	[49020] = 251, [49143] = 251,
 	[55090] = 252, [85948] = 252,
 
-	[272790] = 253, [193455] = 253, 
-	[19434] = 254, [56641] = 254, 
-	[186270] = 255, [259491] = 255, 
+	[272790] = 253, [193455] = 253,
+	[19434] = 254, [56641] = 254,
+	[186270] = 255, [259491] = 255,
 
 	[194509] = 256, [47540] = 256,
 	[596] = 257, [204883] = 257,
 	[335467] = 258, [34914] = 258,
 
-	[1329] = 259, [32645] = 259, 
-	[193315] = 260, [2098] = 260, 
-	[185438] = 261, [53] = 261, 
+	[1329] = 259, [32645] = 259,
+	[193315] = 260, [2098] = 260,
+	[185438] = 261, [53] = 261,
 
-	[8042] = 262, [198067] = 262, 
-	[17364] = 263, [60103] = 263, 
+	[8042] = 262, [198067] = 262,
+	[17364] = 263, [60103] = 263,
 	[61295] = 264, [73920] = 264,
 
-	[198590] = 265, [324536] = 265, 
-	[105174] = 266, [264178] = 266, 
-	[29722] = 267, [116858] = 267, 
+	[198590] = 265, [324536] = 265,
+	[105174] = 266, [264178] = 266,
+	[29722] = 267, [116858] = 267,
 
 	[121253] = 268, [124506] = 268,
-	[113656] = 269, [122470] = 269, 
-	[115151] = 270, [191837] = 270, 
+	[113656] = 269, [122470] = 269,
+	[115151] = 270, [191837] = 270,
 
-	[162243] = 577, [162794] = 577, [195072] = 577, 
-	[209795] = 581, [228478] = 581, 
+	[162243] = 577, [162794] = 577, [195072] = 577,
+	[209795] = 581, [228478] = 581,
 }
 module.db.classNames = ExRT.GDB.ClassList
 
@@ -120,101 +120,101 @@ module.db.specInDBase = {
 }
 if ExRT.isCata and not ExRT.isMoP then
 	module.db.specInDBase = {
-		[746] = 5,	[815] = 6,	[845] = 7,	
-		[831] = 5,	[839] = 6,	[855] = 7,	
-		[811] = 5,	[807] = 6,	[809] = 7,	
-		[182] = 5,	[181] = 6,	[183] = 7,	
-		[760] = 5,	[813] = 6,	[795] = 7,	
-		[398] = 5,	[399] = 6,	[400] = 7,	
-		[261] = 5,	[263] = 6,	[262] = 7,	
-		[799] = 5,	[851] = 6,	[823] = 7,	
-		[871] = 5,	[867] = 6,	[865] = 7,	
-		[752] = 5,	[750] = 6,	[748] = 7,	
+		[746] = 5,	[815] = 6,	[845] = 7,
+		[831] = 5,	[839] = 6,	[855] = 7,
+		[811] = 5,	[807] = 6,	[809] = 7,
+		[182] = 5,	[181] = 6,	[183] = 7,
+		[760] = 5,	[813] = 6,	[795] = 7,
+		[398] = 5,	[399] = 6,	[400] = 7,
+		[261] = 5,	[263] = 6,	[262] = 7,
+		[799] = 5,	[851] = 6,	[823] = 7,
+		[871] = 5,	[867] = 6,	[865] = 7,
+		[752] = 5,	[750] = 6,	[748] = 7,
 		[0] = 4,
 	}
 end
 
 do
 	local specList = {
-		[62] = "MAGEDPS1",		
-		[63] = "MAGEDPS2",		
-		[64] = "MAGEDPS3",		
+		[62] = "MAGEDPS1",
+		[63] = "MAGEDPS2",
+		[64] = "MAGEDPS3",
 		[65] = "PALADINHEAL",
 		[66] = "PALADINTANK",
 		[70] = "PALADINDPS",
-		[71] = "WARRIORDPS1",		
-		[72] = "WARRIORDPS2",		
+		[71] = "WARRIORDPS1",
+		[72] = "WARRIORDPS2",
 		[73] = "WARRIORTANK",
-		[102] = "DRUIDDPS1",		
-		[103] = "DRUIDDPS2",		
+		[102] = "DRUIDDPS1",
+		[103] = "DRUIDDPS2",
 		[104] = "DRUIDTANK",
 		[105] = "DRUIDHEAL",
 		[250] = "DEATHKNIGHTTANK",
-		[251] = "DEATHKNIGHTDPS1",	
-		[252] = "DEATHKNIGHTDPS2",	
-		[253] = "HUNTERDPS1",		
-		[254] = "HUNTERDPS2",		
-		[255] = "HUNTERDPS3",		
-		[256] = "PRIESTHEAL1",		
-		[257] = "PRIESTHEAL2",		
+		[251] = "DEATHKNIGHTDPS1",
+		[252] = "DEATHKNIGHTDPS2",
+		[253] = "HUNTERDPS1",
+		[254] = "HUNTERDPS2",
+		[255] = "HUNTERDPS3",
+		[256] = "PRIESTHEAL1",
+		[257] = "PRIESTHEAL2",
 		[258] = "PRIESTDPS",
-		[259] = "ROGUEDPS1",		
-		[260] = "ROGUEDPS2",		
-		[261] = "ROGUEDPS3",		
-		[262] = "SHAMANDPS1",		
-		[263] = "SHAMANDPS2",		
+		[259] = "ROGUEDPS1",
+		[260] = "ROGUEDPS2",
+		[261] = "ROGUEDPS3",
+		[262] = "SHAMANDPS1",
+		[263] = "SHAMANDPS2",
 		[264] = "SHAMANHEAL",
-		[265] = "WARLOCKDPS1",		
-		[266] = "WARLOCKDPS2",		
-		[267] = "WARLOCKDPS3",		
+		[265] = "WARLOCKDPS1",
+		[266] = "WARLOCKDPS2",
+		[267] = "WARLOCKDPS3",
 		[268] = "MONKTANK",
 		[269] = "MONKDPS",
 		[270] = "MONKHEAL",
 		[577] = "DEMONHUNTERDPS",
 		[581] = "DEMONHUNTERTANK",
-		[1467] = "EVOKERDPS1",		
+		[1467] = "EVOKERDPS1",
 		[1468] = "EVOKERHEAL",
-		[1473] = "EVOKERDPS2",		
+		[1473] = "EVOKERDPS2",
 		[0] = "NO",
 	}
 	if ExRT.isCata and not ExRT.isMoP then
 		specList = {
-			[746] = "WARRIORDPS1",	
-			[815] = "WARRIORDPS2",	
-			[845] = "WARRIORTANK",	
-			[831] = "PALADINHEAL",	
-			[839] = "PALADINTANK",	
-			[855] = "PALADINDPS",	
-			[811] = "HUNTERDPS1",	
-			[807] = "HUNTERDPS2",	
-			[809] = "HUNTERDPS3",	
-			[182] = "ROGUEDPS1",	
-			[181] = "ROGUEDPS2",	
-			[183] = "ROGUEDPS3",	
-			[760] = "PRIESTHEAL1",	
-			[813] = "PRIESTHEAL2",	
-			[795] = "PRIESTDPS",	
-			[398] = "DEATHKNIGHTTANK",	
-			[399] = "DEATHKNIGHTDPS1",	
-			[400] = "DEATHKNIGHTDPS2",	
-			[261] = "SHAMANDPS1",	
-			[263] = "SHAMANDPS2",	
-			[262] = "SHAMANHEAL",	
-			[799] = "MAGEDPS1",	
-			[851] = "MAGEDPS2",	
-			[823] = "MAGEDPS3",	
-			[871] = "WARLOCKDPS1",	
-			[867] = "WARLOCKDPS2",	
-			[865] = "WARLOCKDPS3",	
-			[752] = "DRUIDDPS1",	
-			[750] = "DRUIDDPS2",	
-			[748] = "DRUIDHEAL",	
+			[746] = "WARRIORDPS1",
+			[815] = "WARRIORDPS2",
+			[845] = "WARRIORTANK",
+			[831] = "PALADINHEAL",
+			[839] = "PALADINTANK",
+			[855] = "PALADINDPS",
+			[811] = "HUNTERDPS1",
+			[807] = "HUNTERDPS2",
+			[809] = "HUNTERDPS3",
+			[182] = "ROGUEDPS1",
+			[181] = "ROGUEDPS2",
+			[183] = "ROGUEDPS3",
+			[760] = "PRIESTHEAL1",
+			[813] = "PRIESTHEAL2",
+			[795] = "PRIESTDPS",
+			[398] = "DEATHKNIGHTTANK",
+			[399] = "DEATHKNIGHTDPS1",
+			[400] = "DEATHKNIGHTDPS2",
+			[261] = "SHAMANDPS1",
+			[263] = "SHAMANDPS2",
+			[262] = "SHAMANHEAL",
+			[799] = "MAGEDPS1",
+			[851] = "MAGEDPS2",
+			[823] = "MAGEDPS3",
+			[871] = "WARLOCKDPS1",
+			[867] = "WARLOCKDPS2",
+			[865] = "WARLOCKDPS3",
+			[752] = "DRUIDDPS1",
+			[750] = "DRUIDDPS2",
+			[748] = "DRUIDHEAL",
 			[0] = "NO",
 		}
 	end
 	module.db.specInLocalizate = setmetatable({},{__index = function (t,k)
 		if tonumber(k) then
-			return specList[k] 
+			return specList[k]
 		else
 			for i,val in pairs(specList) do
 				if val == k then
@@ -236,7 +236,7 @@ do
 	local nilData = {}
 	module.db.cdsNavData = cdsNavData
 	module.db.cdsNav = setmetatable({}, {
-		__index = function (t,k) 
+		__index = function (t,k)
 			return cdsNavData[k] or nilData
 		end
 	})
@@ -267,7 +267,7 @@ do
 	local sessionData = {}
 	local nilData = {}
 	module.db.session_gGUIDs = setmetatable({}, {
-		__index = function (t,k) 
+		__index = function (t,k)
 			return sessionData[k] or nilData
 		end,
 		__newindex = function (t,k,v)
@@ -296,7 +296,7 @@ do
 
 	if ExRT.isClassic and not ExRT.isCata then
 		module.db.session_gGUIDs = setmetatable({}, {
-			__index = function (t,k) 
+			__index = function (t,k)
 				return sessionData[k] or nilData
 			end,
 			__newindex = function (t,k,v)
@@ -304,7 +304,7 @@ do
 				if not e then
 					local n = {}
 					e = setmetatable({},{
-						__index = function (t1,k1) 
+						__index = function (t1,k1)
 							return n[k1] or type(k1) == "number" and k1 > 0 and n[GetSpellName(k1) or ""]
 						end,
 						__newindex = function (t1,k1,v1)
@@ -374,11 +374,10 @@ module.db.spell_isTalent = {
 	[845]=true,	[315720]=true,	[206940]=true,	[194913]=true,	[343294]=true,	[117014]=true,	[265046]=true,	[117014]=true,	[265046]=true,
 	[265046]=true,	[205022]=true,	[235870]=true,	[205030]=true,	[116847]=true,	[196725]=true,	[116847]=true,
 
-
 	[311203]=true,	[311302]=true,	[311303]=true,	[312725]=true,	[313921]=true,	[313922]=true,	[310592]=true,	[310601]=true,	[310602]=true,	[310690]=true,	[311194]=true,	[311195]=true,	[295046]=true,	[299984]=true,	[299988]=true,	[303823]=true,	[304088]=true,	[304121]=true,		[299376]=true,	[299378]=true,		[299372]=true,	[299374]=true,		[299273]=true,	[299275]=true,	[297375]=true,	[298309]=true,	[298312]=true,		[298628]=true,	[299334]=true,		[299336]=true,	[299338]=true,		[299958]=true,	[299959]=true,		[299943]=true,	[299944]=true,		[300009]=true,	[300010]=true,		[298080]=true,	[298081]=true,		[299932]=true,	[299933]=true,		[299882]=true,	[299883]=true,		[300002]=true,	[300003]=true,		[299345]=true,	[299347]=true,		[299355]=true,	[299358]=true,		[302982]=true,	[302983]=true,	[296036]=true,	[310425]=true,	[310442]=true,		[299875]=true,	[299876]=true,		[300015]=true,	[300016]=true,		[299349]=true,	[299353]=true,	[296325]=true,	[299368]=true,	[299370]=true,		[298273]=true,	[298277]=true,
 }
 
-module.db.spell_autoTalent = {		
+module.db.spell_autoTalent = {
 	[273048]=104,
 	[88]=104,
 	[288826]=104
@@ -422,7 +421,7 @@ do
 	local soulbindData = {}
 	module.db.soulbind_rank_debug = soulbindData
 	module.db.soulbind_rank = setmetatable({}, {
-		__index = function (t,k) 
+		__index = function (t,k)
 			return soulbindData[k] or nilData
 		end
 	})
@@ -444,7 +443,7 @@ do
 	local talentRankData = {}
 	module.db.talent_classic_rank_debug = talentRankData
 	module.db.talent_classic_rank = setmetatable({}, {
-		__index = function (t,k) 
+		__index = function (t,k)
 			return talentRankData[k] or nilData
 		end
 	})
@@ -463,7 +462,7 @@ do
 	local talentEntriesData = {}
 	module.db.talent_entries_debug = talentEntriesData
 	module.db.talent_entries = setmetatable({}, {
-		__index = function (t,k) 
+		__index = function (t,k)
 			return talentEntriesData[k] or nilData
 		end
 	})
@@ -475,8 +474,7 @@ do
 	end
 end
 
-
-module.db.spell_charge_fix = {		
+module.db.spell_charge_fix = {
 	[51505]=108283,
 	[204019]=1,
 	[53600]=1,
@@ -502,11 +500,11 @@ module.db.spell_charge_fix = {
 
 }
 
-module.db.spell_durationByTalent_fix = {	
+module.db.spell_durationByTalent_fix = {
 	[52174]={202163,3},
 }
 
-module.db.spell_cdByTalent_fix = {		
+module.db.spell_cdByTalent_fix = {
 	[30449]={198100,30},
 	[77761]={288826,-60},
 	[52174]={202163,-15},
@@ -526,31 +524,31 @@ module.db.spell_cdByTalent_isScalable = {
 	[296320] = true,
 }
 
-module.db.tierSetsSpells = {	
+module.db.tierSetsSpells = {
 	[13112] = {1236368},
 	[3112] = {1236370},
 	[5112] = {1236398},
 	[4112] = {nil,1236403},
 }
-module.db.tierSetsList = {	
+module.db.tierSetsList = {
 	[237658] = 13112,	[237656] = 13112,	[237655] = 13112,	[237654] = 13112,	[237653] = 13112,
 	[237649] = 3112,	[237647] = 3112,	[237646] = 3112,	[237645] = 3112,	[237644] = 3112,
 	[237710] = 5112,	[237709] = 5112,	[237708] = 5112,	[237712] = 5112,	[237707] = 5112,
 	[237667] = 4112,	[237665] = 4112,	[237664] = 4112,	[237663] = 4112,	[237662] = 4112,
 }
 
-module.db.spell_talentReplaceOther = {		
+module.db.spell_talentReplaceOther = {
 	[34428]=202168,
 	[35395]=204019,
 }
 
-module.db.spell_aura_list = {		
+module.db.spell_aura_list = {
 }
-module.db.spell_speed_list = {		
+module.db.spell_speed_list = {
 }
-module.db.spell_afterCombatReset = {	
+module.db.spell_afterCombatReset = {
 }
-module.db.spell_afterCombatNotReset = {	
+module.db.spell_afterCombatNotReset = {
 	[21169]=true,
 	[199740]=true,
 	[126393]=true,
@@ -558,7 +556,7 @@ module.db.spell_afterCombatNotReset = {
 	[159956]=true,
 	[159931]=true,
 }
-module.db.spell_reduceCdByHaste = {	
+module.db.spell_reduceCdByHaste = {
 	[12294]=true,
 	[184575]=true,
 	[24275]=true,
@@ -587,20 +585,20 @@ module.db.spell_reduceCdByHaste = {
 	[187874]=true,
 	[23922]=true,
 }
-module.db.spell_resetOtherSpells = {	
+module.db.spell_resetOtherSpells = {
 	[204035]={53600},
 	[217200]={{34026,336830}},
 }
-module.db.spell_sharingCD = {		
+module.db.spell_sharingCD = {
 }
 
-module.db.spell_runningSameSpell = {}	
+module.db.spell_runningSameSpell = {}
 
 do
 	module.db.spell_runningSameSpell2 = {
-		{187611,187614,187615},						
-		{202767,202771,202768},						
-		{330325,5308},	
+		{187611,187614,187615},
+		{202767,202771,202768},
+		{330325,5308},
 	}
 	if ExRT.isBC then
 		module.db.spell_runningSameSpell2[#module.db.spell_runningSameSpell2+1] = {2894,2062}
@@ -613,42 +611,42 @@ do
 	end
 end
 
-module.db.spell_runningSameTalent = {}	
+module.db.spell_runningSameTalent = {}
 
-module.db.spell_reduceCdCast = {	
+module.db.spell_reduceCdCast = {
 }
-module.db.spell_increaseDurationCast = {	
+module.db.spell_increaseDurationCast = {
 }
 module.db.spell_dispellsFix = {}
-module.db.spell_dispellsList = {	
+module.db.spell_dispellsList = {
 	[115450]=true,
 	[360823]=true,
 }
 
-module.db.spell_startCDbyAuraFade = {	
+module.db.spell_startCDbyAuraFade = {
 	[5215]=5215,
 }
-module.db.spell_startCDbyAuraFadeExt = {	
+module.db.spell_startCDbyAuraFadeExt = {
 }
-module.db.spell_startCDbyAuraApplied = {	
+module.db.spell_startCDbyAuraApplied = {
 }
 module.db.spell_startCDbyAuraApplied_fix = {}
 for _,spellID in pairs(module.db.spell_startCDbyAuraApplied) do module.db.spell_startCDbyAuraApplied_fix[spellID] = true end
 
-module.db.spell_reduceCdByAuraFade = {	
+module.db.spell_reduceCdByAuraFade = {
 }
-module.db.spell_reduceCdByAuraFadeBefore = {	
+module.db.spell_reduceCdByAuraFadeBefore = {
 }
-module.db.spell_reduceCdByAura = {	
+module.db.spell_reduceCdByAura = {
 }
 module.db.spell_ignoreUseWithAura = {
 }
 
-module.db.spell_battleRes = {		
+module.db.spell_battleRes = {
 }
 module.db.isResurectDisabled = nil
 
-module.db.spell_isRacial = {		
+module.db.spell_isRacial = {
 	[80483]="BloodElf",
 	[69179]="BloodElf",
 	[28880]="Draenei",
@@ -668,14 +666,14 @@ module.db.spell_isRacial = {
 	[69046]="Goblin",
 }
 
-module.db.aura_grant_talent = {		
+module.db.aura_grant_talent = {
 	[108293] = 273048,
 }
 
-module.db.def_col = {			
+module.db.def_col = {
 }
 
-module.db.petsAbilities = {	
+module.db.petsAbilities = {
 	[0] = 						{},
 	[L.creatureNames["Basilisk"]] = 		{1,	{159733,45},	},
 	[L.creatureNames["Bat"]] = 		{2,	},
@@ -705,7 +703,7 @@ module.db.petsAbilities = {
 	[L.creatureNames["Quilen"]] = 		{3,	{126393,600},	},
 	[L.creatureNames["Raptor"]] = 		{3,	{160052,45},	},
 	[L.creatureNames["Ravager"]] = 		{2,	},
-	["Clefthoof"] = 				{1,	},					
+	["Clefthoof"] = 				{1,	},
 	[L.creatureNames["Scorpid"]] = 		{1,	{160060,6},	},
 	[L.creatureNames["Serpent"]] = 		{2,	{128433,90},	},
 	[L.creatureNames["Shale Spider"]] = 	{1,	{160063,60,12},	},
@@ -751,7 +749,7 @@ for petName,petData in pairs(module.db.petsAbilities) do
 	end
 end
 
-module.db.differentIcons = {	
+module.db.differentIcons = {
 	[176875]="Interface\\Icons\\Inv_misc_trinket6oOG_Isoceles1",
 	[176873]="Interface\\Icons\\Inv_misc_trinket6oIH_orb4",
 	[184270]="Interface\\Icons\\spell_nature_mirrorimage",
@@ -761,17 +759,17 @@ module.db.differentIcons = {
 	[187612]="Interface\\Icons\\inv_60legendary_ring1a",
 }
 
-module.db.itemsToSpells = {	
+module.db.itemsToSpells = {
 	[113931] = 176878,
 	[113969] = 176874,
-	[118876] = 177597,	
-	[118878] = 177594,	
-	[118880] = 177592,	
-	[118882] = 177189,	
-	[118884] = 176460,	
-	[113905] = 176873,	
+	[118876] = 177597,
+	[118878] = 177594,
+	[118880] = 177592,
+	[118882] = 177189,
+	[118884] = 176460,
+	[113905] = 176873,
 	[113834] = 176876,
-	[113835] = 176875,	
+	[113835] = 176875,
 	[113842] = 176879,
 	[110002] = 165531,
 	[110003] = 165543,
@@ -788,8 +786,8 @@ module.db.itemsToSpells = {
 	[109997] = 165485,
 	[109998] = 165542,
 	[110007] = 165532,
-	[124224] = 184270,	
-	[124232] = 183929,	
+	[124224] = 184270,
+	[124232] = 183929,
 
 	[137105] = 206338,
 	[137059] = 206380,
@@ -847,7 +845,6 @@ module.db.itemsToSpells = {
 	[144242] = 235039,
 }
 
-
 for itemID,spellID in pairs(module.db.itemsToSpells) do
 	module.db.spell_isTalent[spellID] = true
 	if spellID > 330000 and not module.db.differentIcons[spellID] then
@@ -859,11 +856,11 @@ for itemID,spellID in pairs(module.db.itemsToSpells) do
 end
 
 ExRT.F.table_add2(module.db.itemsToSpells,{
-	[124634] = 187614,	
-	[124636] = 187615,	
-	[124635] = 187611,	
-	[124637] = 187613,	
-	[124638] = 187612,	
+	[124634] = 187614,
+	[124636] = 187615,
+	[124635] = 187611,
+	[124637] = 187613,
+	[124638] = 187612,
 })
 
 module.db.itemsBonusToSpell = {
@@ -908,7 +905,7 @@ module.db.itemsBonusToSpell = {
 	[7573] = 354731,
 	[7708] = 356218,
 }
-if UnitLevel'player' > 60 then	
+if UnitLevel'player' > 60 then
 	for _,bonusID in pairs({6972,6979,6977,6948,6943,6941,6946,6952,6951,7051,7109,7095,7003,7006,7009,7081,7070,7054,7053,7060,7114,6989,6995,7025,7118,6955,6965,6957,6956,7061,7011,7470,7730,7474,7571,7703,7728,7701,7573,7708}) do
 		module.db.itemsBonusToSpell[bonusID] = nil
 	end
@@ -921,12 +918,10 @@ do
 	if not ExRT.isClassic and c == "SHAMAN" then ExRT.F.table_add(scd,{157153,324386,5394,108280,16191,98008,192058,2484,8143,207399,198838}) end
 end
 
-
 module.db.spellIgnoreAfterFirstUse = {}
 
 local CLEU = {}
 module.db.CLEU = CLEU
-
 
 if ExRT.isClassic then
 	module.db.findspecspells = {}
@@ -972,10 +967,9 @@ if ExRT.isLK and not ExRT.isMoP then
 		if spellToLvl[spell] then
 			return spellToLvl[spell]
 		end
-		return 1 
+		return 1
 	end
 end
-
 
 module.db.vars = {
 	isWarlock = {},
@@ -996,29 +990,29 @@ module.db.rframes = {
 	{name = "SUF", opts = {"^SUFHeaderraid","^SUFHeaderparty"}},
 	{name = "Blizzard", opts = {"^CompactRaid","^CompactParty"}},
 }
-module.db.rframes_def = {	
-	"^Vd1", 
-	"^Vd2", 
-	"^Vd3", 
-	"^Vd4", 
-	"^Vd5", 
-	"^Vd", 
-	"^HealBot", 
-	"^GridLayout", 
-	"^Grid2Layout", 
-	"^PlexusLayout", 
-	"^ElvUF_RaidGroup", 
-	"^oUF_bdGrid", 
-	"^oUF_.-Raid", 
-	"^LimeGroup", 
-	"^SUFHeaderraid", 
-	"^AleaUI_GroupHeader", 
-	"^SUFHeaderparty", 
-	"^ElvUF_PartyGroup", 
-	"^oUF_.-Party", 
-	"^PitBull4_Groups_Party", 
-	"^CompactRaid", 
-	"^CompactParty", 
+module.db.rframes_def = {
+	"^Vd1",
+	"^Vd2",
+	"^Vd3",
+	"^Vd4",
+	"^Vd5",
+	"^Vd",
+	"^HealBot",
+	"^GridLayout",
+	"^Grid2Layout",
+	"^PlexusLayout",
+	"^ElvUF_RaidGroup",
+	"^oUF_bdGrid",
+	"^oUF_.-Raid",
+	"^LimeGroup",
+	"^SUFHeaderraid",
+	"^AleaUI_GroupHeader",
+	"^SUFHeaderparty",
+	"^ElvUF_PartyGroup",
+	"^oUF_.-Party",
+	"^PitBull4_Groups_Party",
+	"^CompactRaid",
+	"^CompactParty",
 	"^SUFUnitplayer",
 	"^PitBull4_Frames_Player",
 	"^ElvUF_Player",
@@ -1118,7 +1112,6 @@ module.db.status_UnitIsDead = {}
 module.db.status_UnitIsDisconnected = {}
 module.db.status_UnitIsOutOfRange = {}
 
-
 local UpdateAllData = nil
 local SaveCDtoVar = nil
 local CLEUstartCD = nil
@@ -1195,7 +1188,7 @@ do
 						elseif t[2] == "S" then
 							for i=1,(type(v)~="table" and 1 or #v) do
 								t[1][ (type(v)~="table" and v or v[i]) ]=spell[1]
-							end							
+							end
 						else
 							for i=1,(type(v)~="table" and 1 or #v),it do
 								local sk = type(v)~="table" and v or v[i]
@@ -1240,7 +1233,6 @@ do
 			end
 		end
 
-
 		for _,list in pairs(module.db.spell_runningSameSpell2) do
 			for j=1,#list do
 				module.db.spell_runningSameSpell[ list[j] ] = list
@@ -1259,9 +1251,9 @@ do
 			end
 		end
 
-		for k in pairs(module.db.spell_cdByTalent_isScalable) do 
+		for k in pairs(module.db.spell_cdByTalent_isScalable) do
 			if not module.db.spell_cdByTalent_scalable_data[k] then
-				module.db.spell_cdByTalent_scalable_data[k]={[1]="*0.75"} 
+				module.db.spell_cdByTalent_scalable_data[k]={[1]="*0.75"}
 			end
 		end
 
@@ -1292,8 +1284,8 @@ do
 		end
 		for i=1,#VMRT.ExCD2.userDB do
 			local data = VMRT.ExCD2.userDB[i]
-			if 	
-				VMRT.ExCD2.CDE[ data[1] ] and 
+			if
+				VMRT.ExCD2.CDE[ data[1] ] and
 				not spellInMainDB[ data[1] ] and
 				type(data[2]) == "string" and
 				type(data[3]) == "number" and
@@ -1348,10 +1340,10 @@ do
 	frame:EnableMouse(true)
 	frame:SetMovable(true)
 	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", function(self) 
-		if self:IsMovable() then 
-			self:StartMoving() 
-		end 
+	frame:SetScript("OnDragStart", function(self)
+		if self:IsMovable() then
+			self:StartMoving()
+		end
 	end)
 	frame:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
@@ -1365,7 +1357,6 @@ do
 
 	frame.colFrame = {}
 end
-
 
 local gsub_data = {}
 local gsub_func = function(a)
@@ -1399,7 +1390,6 @@ ExRT.F:RegisterCallback("CallbackUnregistered", function(_,eventName,_,callbacks
 		module:ReloadAllSplits()
 	end
 end)
-
 
 local function BarUpdateText(self)
 	local barParent = self.parent
@@ -1535,7 +1525,7 @@ local function BarUpdateText(self)
 
 	if callback_upvalue_text then
 		FireCallback(nil,"RaidCooldowns_Bar_UpdateText",self)
-	end	
+	end
 end
 
 local function BarAnimation(self)
@@ -1612,7 +1602,7 @@ local function StopBar(self)
   	self.anim:Stop()
   	self.spark:Hide()
  	self:UpdateStatus()
-	if self:IsVisible() then 
+	if self:IsVisible() then
  		UpdateAllData()
 	end
 end
@@ -1630,7 +1620,6 @@ local function UpdateBar(self)
 	self.iconTexture:SetTexture(data.icon)
 	self:UpdateText()
 end
-
 
 local function BarStateAnimation(self)
 	local bar = self.bar
@@ -1667,7 +1656,7 @@ local function UpdateBarStatus(self,isTitle)
 		self:UpdateStyle()
 		self.isTitle = nil
 	end
-	if data.specialUpdateData then		
+	if data.specialUpdateData then
 		data.specialUpdateData(data)
 	end
 	local parent = self.parent
@@ -1750,7 +1739,7 @@ local function UpdateBarStatus(self,isTitle)
 			self.timeline:SetShown(true)
 			self.timeline:SetWidth(self.timeline.width)
 		end
-		self.timeline.SetWidth = self.timeline.IsShown	
+		self.timeline.SetWidth = self.timeline.IsShown
 		self.timeline.SetShown = self.timeline.IsShown
 		self.spark:Show()
 		self.anim:Play()
@@ -1779,7 +1768,7 @@ local function UpdateBarStatus(self,isTitle)
 
 	  	self.spark:Hide()
 		if self.anim:IsPlaying() then self.anim:Stop() end
-	  
+
 	  	if isDisabled then
 	  		self.timeline:Hide()
 	  	else
@@ -2100,17 +2089,17 @@ local function BarCreateTitle(self)
 
   	self.spark:Hide()
   	self.anim:Stop()
-  
+
  	self.timeline:Hide()
-  
+
   	self.background:SetVertexColor(0,0,0,parent.optionAlphaTimeLine)
-  
+
   	self.iconTexture:SetTexture(self.data.icon)
   	self.cooldown:Hide()
-  
+
   	self:SetAlpha(1)
   	self:Show()
-  
+
   	self.isTitle = true
 end
 
@@ -2206,7 +2195,7 @@ local function LineIconOnClickBoth(self)
 	local parent = self:GetParent()
 	if not parent.data then	return end
 	local time = parent.data.lastUse + parent.data.cd - GetTime()
-	if time > 0 then 
+	if time > 0 then
 		return LineIconOnClick(self)
 	else
 		return LineIconOnClickWhisper(self)
@@ -2328,7 +2317,7 @@ local function UpdateBarStyle(self)
 	self.cooldown:SetDrawEdge(parent.optionCooldownShowSwipe and true or false)
 
 	if parent.optionCooldownUseExRT or (not parent.optionCooldownHideNumbers and GetCVar("countdownForCooldowns") == "1") then
-		self.cooldown.noCooldownCount = true	
+		self.cooldown.noCooldownCount = true
 	else
 		self.cooldown.noCooldownCount = nil
 	end
@@ -2625,10 +2614,10 @@ for i=1,module.db.maxColumns do
 	local columnFrame = module:CreateColumn(module.frame,"MRTRaidCooldownCol"..i)
 	module.frame.colFrame[i] = columnFrame
 	columnFrame:RegisterForDrag("LeftButton")
-	columnFrame:SetScript("OnDragStart", function(self) 
-		if self:IsMovable() then 
-			self:StartMoving() 
-		end 
+	columnFrame:SetScript("OnDragStart", function(self)
+		if self:IsMovable() then
+			self:StartMoving()
+		end
 	end)
 	columnFrame:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
@@ -2719,7 +2708,7 @@ do
 				currState = currState or isInEncounter
 			end
 		elseif callType == 1 then
-			return	
+			return
 		end
 		isInCombat = currState
 		module:updateCombatVisibility()
@@ -2730,8 +2719,8 @@ do
 	local lastSaving = GetTime() - 15
 	function SaveCDtoVar(overwrite)
 		local currTime = GetTime()
-		if ((currTime - lastSaving) < 20 and not overwrite) or module.db.testMode then 
-			return 
+		if ((currTime - lastSaving) < 20 and not overwrite) or module.db.testMode then
+			return
 		end
 		if not VMRT or not VMRT.ExCD2 then
 			return
@@ -2760,8 +2749,8 @@ local function AfterCombatResetFunction(isArena)
 			end
 
 			if (unitSpellData.cd > 0 and (_db.spell_afterCombatReset[unitSpellData.db[1]] or (unitSpellData.db[uSpecID] and unitSpellData.db[uSpecID][2] >= (isArena and 0 or 120) or unitSpellData.cd >= (isArena and 0 or 180)))) and (not _db.spell_afterCombatNotReset[unitSpellData.db[1]] or isArena) then
-				unitSpellData.lastUse = 0 
-				unitSpellData.charge = nil 
+				unitSpellData.lastUse = 0
+				unitSpellData.charge = nil
 
 				if unitSpellData.specialAfterCombatReset then
 					unitSpellData.specialAfterCombatReset(unitSpellData)
@@ -2882,13 +2871,13 @@ do
 
 	local needReposAttached
 
-	local HiddenOnCD = {}	
+	local HiddenOnCD = {}
 
 	local _CV_PerCol,_CV_PerCol_Count = {},{}
 	local _CV_ATF = {}
-	for i=1,maxColumns do 
-		_CV_PerCol[i] = {} 
-		_CV_PerCol_Count[i] = 1 
+	for i=1,maxColumns do
+		_CV_PerCol[i] = {}
+		_CV_PerCol_Count[i] = 1
 	end
 	local function SortAllData()
 		local currTime = GetTime()
@@ -2937,7 +2926,7 @@ do
 			_CV_PerCol_Count[data.column] = _CV_PerCol_Count[data.column] + 1
 	  	end
 		local count = 1
-		for i=1,maxColumns do 
+		for i=1,maxColumns do
 			local CV_Col = _CV_PerCol[i]
 			for j=_CV_PerCol_Count[i],#CV_Col do
 				CV_Col[j] = nil
@@ -2978,7 +2967,6 @@ do
 		end
 	end
 	module.SortAllData = SortAllData
-
 
 	local function TalentReplaceOtherCheck(spellID,name)
 		local spellData = spell_talentReplaceOther[spellID]
@@ -3033,14 +3021,14 @@ do
 			local specID = globalGUIDs[name] or 0
 			local unitSpecID = specInDBase[specID] or 4
 
-			if isTestMode or (VMRT_CDE[spellID] and 
-			(db[unitSpecID] or (not db[unitSpecID] and db[4])) and 
-			(not spell_isTalent[spellID] or session_gGUIDs[name][spellID] or (spell_runningSameTalent[spellID] and CheckAllTalents(name,spell_runningSameTalent[spellID]))) and 
-			(not spell_isPvpTalent[spellID] or (session_gGUIDs[name][spellID] and IsPvpTalentsOn(name))) and 
+			if isTestMode or (VMRT_CDE[spellID] and
+			(db[unitSpecID] or (not db[unitSpecID] and db[4])) and
+			(not spell_isTalent[spellID] or session_gGUIDs[name][spellID] or (spell_runningSameTalent[spellID] and CheckAllTalents(name,spell_runningSameTalent[spellID]))) and
+			(not spell_isPvpTalent[spellID] or (session_gGUIDs[name][spellID] and IsPvpTalentsOn(name))) and
 			(not spell_isPetAbility[spellID] or session_Pets[name] == spell_isPetAbility[spellID] or (session_Pets[name] and petsAbilities[ session_Pets[name] ] and petsAbilities[ session_Pets[name] ][1] == spell_isPetAbility[spellID]) or (type(spell_isPetAbility[spellID]) == "table" and session_Pets[name] and ExRT.F.table_find(spell_isPetAbility[spellID],session_Pets[name]))) and
 			(not spell_talentReplaceOther[spellID] or not TalentReplaceOtherCheck(spellID,name)) and
 			(not data.specialCheck or data.specialCheck(data,currTime))
-			) then 
+			) then
 				data.vis = true
 
 				local unitRole = data.checkRole and UnitGroupRolesAssigned(name)
@@ -3261,7 +3249,7 @@ do
 				end
 				forceUpdateAllData = true
 
-				if charges and lastBattleResChargesStatus and charges < lastBattleResChargesStatus then		
+				if charges and lastBattleResChargesStatus and charges < lastBattleResChargesStatus then
 					module.db.historyUsage[#module.db.historyUsage + 1] = {time(),20484,"*",GetEncounterTime()}
 				end
 				lastBattleResChargesStatus = charges
@@ -3279,8 +3267,8 @@ do
 			UpdateAllData()
 		end
 
-		for i=1,maxColumns do 
-			inColsCount[i] = 0 
+		for i=1,maxColumns do
+			inColsCount[i] = 0
 			columnsTable[i].lastSpell = nil
 		end
 		for i=1,_CV_Len do
@@ -3469,18 +3457,18 @@ do
 	end
 end
 
-local function GetNumGroupMembersFix() 
+local function GetNumGroupMembersFix()
 	local n = GetNumGroupMembers() or 0
 	if module.db.testMode then
 		return 20
-	elseif n == 0 and VMRT.ExCD2.NoRaid then 
+	elseif n == 0 and VMRT.ExCD2.NoRaid then
 		return 1
 	else
 		return n
 	end
 end
 
-local function GetRaidRosterInfoFix(j) 
+local function GetRaidRosterInfoFix(j)
 	local name, rank, subgroup, level, class, classFileName, zone, online, isDead, role, isML = GetRaidRosterInfo(j)
 	if j == 1 and not name and VMRT.ExCD2.NoRaid then
 		name = UnitName("player")
@@ -3503,7 +3491,7 @@ local function GetRaidRosterInfoFix(j)
 		for unitName, specID in pairs(VMRT.ExCD2.gnGUIDs) do
 			namesList[#namesList+1] = {unitName}
 			for className, classSpecs in pairs(module.db.specByClass) do
-				if ExRT.F.table_find(module.db.classNames,className) then	
+				if ExRT.F.table_find(module.db.classNames,className) then
 					for spec_i=1,#classSpecs do
 						if classSpecs[spec_i] == specID then
 							namesList[#namesList][2] = className
@@ -3589,8 +3577,8 @@ end
 local lineFuncs = {
 	ChangeCD = function(line,time,delayUpdate)
 		line.cd = line.cd + time
-		if line.cd < 0 then 
-			line.cd = 0 
+		if line.cd < 0 then
+			line.cd = 0
 		end
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
@@ -3616,8 +3604,8 @@ local lineFuncs = {
 	end,
 	SetCD = function(line,time,delayUpdate)
 		line.cd = time
-		if line.cd < 0 then 
-			line.cd = 0 
+		if line.cd < 0 then
+			line.cd = 0
 		end
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
@@ -3647,8 +3635,8 @@ local lineFuncs = {
 		elseif type(modVal) == "string" then
 			line.cd = line.cd * tonumber( modVal:sub(2) )
 		end
-		if line.cd < 0 then 
-			line.cd = 0 
+		if line.cd < 0 then
+			line.cd = 0
 		end
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
@@ -3671,8 +3659,8 @@ local lineFuncs = {
 	end,
 	ChangeDur = function(line,time,delayUpdate)
 		line.duration = line.duration + time
-		if line.duration < 0 then 
-			line.duration = 0 
+		if line.duration < 0 then
+			line.duration = 0
 		end
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
@@ -3683,8 +3671,8 @@ local lineFuncs = {
 	end,
 	SetDur = function(line,time,delayUpdate)
 		line.duration = time
-		if line.duration < 0 then 
-			line.duration = 0 
+		if line.duration < 0 then
+			line.duration = 0
 		end
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
@@ -3741,7 +3729,7 @@ local function UpdateRoster()
 					if _db.spell_isRacial[ SpellID ] and race ~= _db.spell_isRacial[ SpellID ] then
 						AddThisSpell = false
 					end
-					if not GetSpellName(SpellID) then	
+					if not GetSpellName(SpellID) then
 						AddThisSpell = false
 					end
 					local spellClass,spellClass2 = strsplit(",",spellData[2])
@@ -3761,7 +3749,7 @@ local function UpdateRoster()
 
 							local inRange,isRange = UnitInRange(name)
 							status_UnitIsOutOfRange[ name ] = isRange and not inRange
-						end 
+						end
 
 						module:AddCLEUSpellDamage(SpellID)
 
@@ -3789,7 +3777,7 @@ local function UpdateRoster()
 						elseif getSpellColumn.methodsSortingRules == 6 then
 							prior = (ExRT.F.table_find(_db.classNames,class) or 0) * 100000000000000 + (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000000000 + (ExRT.F.table_find(priorNamesToNumber,name) or 0) * 10000000000 + (SpellID or 0) * 10000 + priorCounter
 						end
-						local secondPrior = (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000 + (SpellID or 0)	
+						local secondPrior = (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000 + (SpellID or 0)
 
 						local sName = format("%s%d",name or "?",SpellID or 0)
 						local lastUse,nowCd = 0,0
@@ -3874,9 +3862,9 @@ local function UpdateRoster()
 							}
 							_C [#_C + 1] = new
 
-							if 
-								SpellID == 323436 or 
-								SpellID == 6262 
+							if
+								SpellID == 323436 or
+								SpellID == 6262
 							then
 								new.specialStatus = StartAfterCombat_SpecialStatus
 								new.specialStart = StartAfterCombat_SpecialStart
@@ -3977,10 +3965,10 @@ local function UpdateRoster()
 					line[k] = v
 				end
 				cdsNav_set(line.fullName,line.db[1],line)
-				for l=4,8 do 
+				for l=4,8 do
 					if line.db[l] then
 						cdsNav_set(line.fullName,line.db[l][1],line)
-					end 
+					end
 				end
 				if pluginFunc then
 					pluginFunc(line)
@@ -3991,13 +3979,13 @@ local function UpdateRoster()
 		wipe(_C)
 		cdsNav_wipe()
 	end
-	if module.db.testMode then 
-		TestMode() 
+	if module.db.testMode then
+		TestMode()
 
 		for i=1,2 do
 			local offline = status_UnitsToCheck[fastrandom(1,#status_UnitsToCheck)]
 			status_UnitIsDisconnected[offline] = true
-	
+
 			local dead = status_UnitsToCheck[fastrandom(1,#status_UnitsToCheck)]
 			status_UnitIsDead[dead] = true
 		end
@@ -4202,7 +4190,7 @@ do
 			data.duration = data.duration / (1 + (UnitSpellHaste(fullName) or 0) /100)
 		end
 		if _db.spell_reduceCdByHaste[spellID] then
-			data.cd = data.cd / (1 + (UnitSpellHaste(fullName) or 0) /100) 
+			data.cd = data.cd / (1 + (UnitSpellHaste(fullName) or 0) /100)
 		end
 		if _db.spell_dispellsList[spellID] then
 			ScheduleTimer(DispellSchedule, 0.5, data)
@@ -4269,7 +4257,7 @@ do
 
 		module:ReloadProfile()
 
-		VMRT.ExCD2.Profiles.List[name] = nil	
+		VMRT.ExCD2.Profiles.List[name] = nil
 
 		return true
 	end
@@ -4326,7 +4314,7 @@ function module:Enable()
 	module.frame.IsEnabled = true
 
 	module:UpdateLockState()
-	module:SplitExCD2Window() 
+	module:SplitExCD2Window()
 	module:ReloadAllSplits()
 
 	module:RegisterTimer()
@@ -4346,12 +4334,12 @@ end
 function module:Disable()
 	VMRT.ExCD2.enabled = nil
 	module.frame.IsEnabled = false
-	if not VMRT.ExCD2.SplitOpt then 
+	if not VMRT.ExCD2.SplitOpt then
 		module.frame:Hide()
 	else
-		for i=1,module.db.maxColumns do 
+		for i=1,module.db.maxColumns do
 			module.frame.colFrame[i]:Hide()
-		end 
+		end
 	end
 
 	module:UnregisterTimer()
@@ -4431,7 +4419,7 @@ function module.main:ADDON_LOADED()
 			for optName,optVal in pairs(module.db.colsInit) do
 				VMRT.ExCD2.colSet[i][optName] = optVal
 			end
-			if i <= 3 then 
+			if i <= 3 then
 				VMRT.ExCD2.colSet[i].enabled = true
 			end
 		end
@@ -4520,7 +4508,6 @@ function module.main:PLAYER_REGEN_ENABLED()
 	module:toggleCombatVisibility(false,2)
 end
 
-
 do
 	local scheduledUpdateRoster = nil
 	local function funcScheduledUpdate()
@@ -4541,7 +4528,7 @@ do
 	local scheduledUpdateRoster = nil
 	local function funcScheduledUpdate()
 		scheduledUpdateRoster = nil
-		if not module:IsEnabled() then	
+		if not module:IsEnabled() then
 			return
 		end
 		UpdateRoster()
@@ -4552,14 +4539,14 @@ do
 	local scheduledVisibility = nil
 	local function funcScheduledVisibility()
 		scheduledVisibility = nil
-		if not module:IsEnabled() then	
+		if not module:IsEnabled() then
 			return
 		end
 		module:updateCombatVisibility()
 
 		local _,_,diff = GetInstanceInfo()
 		if diff ~= prevDiffID then
-			if diff == 167 then 
+			if diff == 167 then
 				module:ClearFullSessionDataReason("torghast")
 				module:RegisterEvents('UNIT_AURA')
 			elseif prevDiffID == 167 then
@@ -4729,7 +4716,6 @@ function module.main:UNIT_AURA(unitID)
 	end
 end
 
-
 function module.main:UNIT_PET(arg)
 	local name = UnitCombatlogname(arg)
 	if name then
@@ -4852,7 +4838,7 @@ function module:ApplyHotfixes()
 						end
 					end
 				end
-			end 
+			end
 		elseif tableName == "AllSpells2" then
 			local _,spellID,specNum,cleu,cd,dur = strsplit(":",line,4)
 			if dur then
@@ -4937,8 +4923,6 @@ function module:ApplyHotfixes()
 		line, text = strsplit("\n",text,2)
 	end
 end
-
-
 
 do
 	local eventsView = {}
@@ -5716,7 +5700,7 @@ do
 				eventsView[event] = nil
 			else
 				local full = db.main
-				for i=1,#db do 
+				for i=1,#db do
 					full = full:gsub("%$%$%$1",db[i].."$$$1")
 				end
 				if ExRT.isClassic and not ExRT.isCata then
@@ -5882,7 +5866,7 @@ function module.options:Load()
 
 	self.decorationLine = ELib:DecorationLine(self,true,"BACKGROUND",-5):Point("TOPLEFT",self,0,-25):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-45)
 
-	self.chkEnable = ELib:Check(self,L.Enable,VMRT.ExCD2.enabled):Point(720,-26):Size(18,18):Tooltip("/rt cd"):AddColorState():TextButton():OnClick(function(self) 
+	self.chkEnable = ELib:Check(self,L.Enable,VMRT.ExCD2.enabled):Point(720,-26):Size(18,18):Tooltip("/rt cd"):AddColorState():TextButton():OnClick(function(self)
 		if self:GetChecked() then
 			module:Enable()
 		else
@@ -5890,7 +5874,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkLock = ELib:Check(self,L.cd2fix,VMRT.ExCD2.lock):Point(590,-26):Size(18,18):OnClick(function(self) 
+	self.chkLock = ELib:Check(self,L.cd2fix,VMRT.ExCD2.lock):Point(590,-26):Size(18,18):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.ExCD2.lock = true
 		else
@@ -5902,7 +5886,6 @@ function module.options:Load()
 	self.tab = ELib:Tabs(self,0,L.cd2Spells,L.cd2Appearance,L.cd2History):Point(0,-45):Size(850,589):SetTo(1)
 	self.tab:SetBackdropBorderColor(0,0,0,0)
 	self.tab:SetBackdropColor(0,0,0,0)
-
 
 	self.CATEGORIES_DEF = {
 		"ALL",
@@ -6002,7 +5985,7 @@ function module.options:Load()
 
 	function self:GetAllSpells(addPvP)
 		local new = {}
-		for i=1,#module.db.AllSpells do 
+		for i=1,#module.db.AllSpells do
 			if addPvP then
 				new[i] = module.db.AllSpells[i]
 			else
@@ -6122,8 +6105,8 @@ function module.options:Load()
 			button.text:SetText(catData and catData.name or cat)
 			button.active:SetShown(button.isActive)
 			button.category = cat
-			if cat == "ALL" then 
-				button.category = nil 
+			if cat == "ALL" then
+				button.category = nil
 			end
 			if ExRT.GDB.ClassID[cat] then
 				local r,g,b = ExRT.F.classColorNum(cat)
@@ -6143,7 +6126,6 @@ function module.options:Load()
 		end
 		self:Height(64 * #cats - 2)
 	end
-
 
 	self.list = ELib:ScrollFrame(self.tab.tabs[1]):Point("TOPLEFT",101,0):Size(749,589)
 	ELib:Border(self.list,0)
@@ -6230,7 +6212,7 @@ function module.options:Load()
 			VMRT.ExCD2.CDE[ self:GetParent().data[1] ] = true
 		else
 			VMRT.ExCD2.CDE[ self:GetParent().data[1] ] = nil
-		end	  
+		end
  		self:UpdateColors()
 
 		module:UpdateSpellDB(true)
@@ -6282,7 +6264,7 @@ function module.options:Load()
 				cdByTalent_fix = true
 				for j=1,#module.db.spell_cdByTalent_fix[ data[1] ],2 do
 					local spellID = module.db.spell_cdByTalent_fix[ data[1] ][j]
-					local specInfo 
+					local specInfo
 					if type(spellID) == "table" then
 						if spellID[2] then specInfo = L.specLocalizate[ module.db.specInLocalizate[ spellID[2] ] ] end
 						if spellID[3] then specInfo = "Hero Spec "..spellID[3] end
@@ -6386,7 +6368,7 @@ function module.options:Load()
 	end
 	local function SpellsListCDTooltipFrameOnLeave(self)
 	  	GameTooltip_Hide()
-	  	ELib.Tooltip:HideAdd()	  
+	  	ELib.Tooltip:HideAdd()
 	end
 	local function SpellsListDurTooltipFrameOnEnter(self)
 		local data = self:GetParent().data
@@ -6401,7 +6383,7 @@ function module.options:Load()
 			for j=1,#module.db.spell_durationByTalent_fix[data[1]],2 do
 				local sname = GetSpellName(module.db.spell_durationByTalent_fix[ data[1] ][j]) or "???"
 				local cd = module.db.spell_durationByTalent_fix[ data[1] ][j+1]
-				local isRank 
+				local isRank
 				if type(cd) == 'table' then
 					isRank = #cd
 					cd = cd[#cd]
@@ -6440,7 +6422,7 @@ function module.options:Load()
 	end
 	local function SpellsListDurTooltipFrameOnLeave(self)
 	  	GameTooltip_Hide()
-	  	ELib.Tooltip:HideAdd()	 
+	  	ELib.Tooltip:HideAdd()
 	end
 	local function SpellsListColSetValue(self,value)
 		local isEnabled = VMRT.ExCD2.colSet[value] and VMRT.ExCD2.colSet[value].enabled
@@ -6751,7 +6733,6 @@ function module.options:Load()
 		self:Show()
 	end
 
-
 	self.list.colByRoleFrame = CreateFrame("Frame",nil,self)
 	self.list.colByRoleFrame:SetWidth(155)
 	self.list.colByRoleFrame:SetFrameStrata("DIALOG")
@@ -6782,7 +6763,7 @@ function module.options:Load()
 		for i=1,3 do
 			local slider = self.role[i]
 			if not slider then
-				slider = ELib:Slider(self,UNUSED):Size(120):Point("RIGHT",self,"TOPRIGHT",-5,-3-SPELL_LINE_HEIGHT*(i-1)-SPELL_LINE_HEIGHT/2):Range(0,10):SetTo(0):OnChange(function(self,...) 
+				slider = ELib:Slider(self,UNUSED):Size(120):Point("RIGHT",self,"TOPRIGHT",-5,-3-SPELL_LINE_HEIGHT*(i-1)-SPELL_LINE_HEIGHT/2):Range(0,10):SetTo(0):OnChange(function(self,...)
 					SpellsListColSetValue(self,...)
 					for j=1,#_C do
 						if _C[j].db[1] == line.data[1] then
@@ -6834,7 +6815,7 @@ function module.options:Load()
 
 	local function SortCategories(cats)
 		local new = {}
-		for k,v in pairs(cats) do 
+		for k,v in pairs(cats) do
 			new[#new+1] = k
 		end
 		sort(new,function(a,b) if a and b and self.CATEGORIES_VIS[a] and self.CATEGORIES_VIS[b] then return self.CATEGORIES_VIS[a].sort < self.CATEGORIES_VIS[b].sort end end)
@@ -6898,7 +6879,7 @@ function module.options:Load()
 				for j=1,#list do
 					local line = list[j]
 					for cat in string.gmatch(line[2], "[^,]+") do
-						if 
+						if
 							cat == categoryNow and
 							(
 								(i == 1 and line[4]) or
@@ -7020,7 +7001,7 @@ function module.options:Load()
 	end
 	function self.list:Update()
 		local scroll = self.ScrollBar:GetValue()
-		self:SetVerticalScroll(scroll % SPELL_LINE_HEIGHT) 
+		self:SetVerticalScroll(scroll % SPELL_LINE_HEIGHT)
 		local start = floor(scroll / SPELL_LINE_HEIGHT) + 1
 
 		local list = self.list
@@ -7123,7 +7104,6 @@ function module.options:Load()
 					end
 					line.class:Show()
 
-
 					local specs = ExRT.GDB.ClassSpecializationList[class]
 					local specID = nil
 					for j=4,4+#specs do
@@ -7194,7 +7174,7 @@ function module.options:Load()
 					end
 				end
 
-				for j=1,4 do 
+				for j=1,4 do
 					line.col.ThumbBySpec[j]:Hide()
 				end
 				local colDefStr = data[1]..";"..(specPos or 1)
@@ -7242,7 +7222,6 @@ function module.options:Load()
 				line.col.lock = true
 				line.col:SetTo(col)
 				line.col.lock = false
-
 
 				line.prior.lock = true
 				line.prior:SetTo(VMRT.ExCD2.Priority[ data[1] ] or 50)
@@ -7320,7 +7299,6 @@ function module.options:Load()
 		self:UpdateButtons()
 	end)
 
-
 	self.searchEditBox = ELib:Edit(self.tab.tabs[1]):Point("TOPLEFT",400,18):Size(140,16):AddSearchIcon():OnChange(function (self,isUser)
 		if not isUser then
 			return
@@ -7341,7 +7319,6 @@ function module.options:Load()
 		end)
 	end):Tooltip(SEARCH)
 	self.searchEditBox:SetTextColor(0,1,0,1)
-
 
 	self.addModSpellFrame = ELib:Popup():Size(570,300)
 
@@ -7441,7 +7418,7 @@ function module.options:Load()
 	self.addModSpellFrame.spellIDIcon.leftText:Color():Shadow()
 	self.addModSpellFrame.spellIDIcon.RightText = ELib:Text(self.addModSpellFrame.spellIDIcon,"",12):Point("LEFT",self.addModSpellFrame.spellIDIcon,"RIGHT",5,0):Color():Shadow()
 
-	self.addModSpellFrame.chkSpellIsTalent = ELib:Check(self.addModSpellFrame,L.cd2SpellIsTalent):Tooltip(L.cd2SpellIsTalentTip):Point(150,-100):OnClick(function(self) 
+	self.addModSpellFrame.chkSpellIsTalent = ELib:Check(self.addModSpellFrame,L.cd2SpellIsTalent):Tooltip(L.cd2SpellIsTalentTip):Point(150,-100):OnClick(function(self)
 		local parent = self:GetParent()
 		parent.data.isTalent = self:GetChecked()
 		parent.Save:Check()
@@ -7527,7 +7504,6 @@ function module.options:Load()
 	}
 	self.addModSpellFrame.dropDown.Lines = #self.addModSpellFrame.dropDown.List
 
-
 	self.addModSpellFrame.Delete = ELib:Button(self.addModSpellFrame,DELETE):Size(100,20):Point("LEFT",self.addModSpellFrame.dropDown,"RIGHT",50,0):OnClick(function(self)
 		local parent = self:GetParent()
 		local data = parent.data
@@ -7573,8 +7549,8 @@ function module.options:Load()
 			end
 			self.RightText:SetText("No item found")
 		end
-	end):LeftText("Item ID:"):Run(function(self) 
-		self.leftText:Color() 
+	end):LeftText("Item ID:"):Run(function(self)
+		self.leftText:Color()
 		self.RightText = ELib:Text(self,"",12):Point("TOPLEFT",self,"BOTTOMLEFT",3,-3):Color():Shadow()
 	end):Tooltip(function()
 		local class = strsplit(",",module.options.addModSpellFrame.data[2])
@@ -7582,8 +7558,6 @@ function module.options:Load()
 			return "This field is only for helping to find out spell id for usable item."
 		end
 	end)
-
-
 
 	self.addModSpellFrame.Update = function(self)
 		local data = self.data
@@ -7602,7 +7576,7 @@ function module.options:Load()
 		local specList = (not ExRT.isClassic or ExRT.isMoP) and module.db.specByClass[class] or {0}
 		for i=1,#specList do
 			local specID = specList[i]
-			local icon 
+			local icon
 			if module.db.specIcons[specID] then
 				icon = "|T".. module.db.specIcons[specID] ..":20|t"
 			else
@@ -7665,10 +7639,8 @@ function module.options:Load()
 		self:Update()
 	end
 
-
 	self.categories:Update()
 	self.categories.buttons[1]:Click()
-
 
 	self.optColHeader = ELib:Text(self.tab.tabs[2],L.cd2ColSet):Size(560,20):Point(15+80,-8)
 
@@ -7813,7 +7785,7 @@ function module.options:Load()
 			optColSet.dropDownSortingRules:SetText(optColSet.dropDownSortingRules.Rules[defSortingRules])
 
 			local ClickModText
-			for i=1,#optColSet.dropDownLineClickMod.Mods,2 do 
+			for i=1,#optColSet.dropDownLineClickMod.Mods,2 do
 				if optColSet.dropDownLineClickMod.Mods[i+1] == VColOpt.methodsLineClickMod then
 					ClickModText = optColSet.dropDownLineClickMod.Mods[i]
 					break
@@ -7872,7 +7844,6 @@ function module.options:Load()
 			optColSet.ATFTypeGrowth2:SetChecked(VColOpt.ATFGrowth == 2)
 			optColSet.dropDownATFFramePrior:Update(VColOpt.ATFFramePrior)
 		end
-
 
 		optColSet.chkEnable:SetShown(not isGeneralTab)
 		optColSet.chkGeneral:SetShown(not isGeneralTab)
@@ -8015,7 +7986,7 @@ function module.options:Load()
 
 	self.optColSet.NavLineF.f2 = self.optColSet.FindFrameBut
 
-	self.optColSet.chkEnable = ELib:Check(self.optColSet.superTabFrame.tab[1],">>>"..L.Enable.."<<<"):Point(10,-10):AddColorState():OnClick(function(self) 
+	self.optColSet.chkEnable = ELib:Check(self.optColSet.superTabFrame.tab[1],">>>"..L.Enable.."<<<"):Point(10,-10):AddColorState():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.enabled = true
 		else
@@ -8028,7 +7999,7 @@ function module.options:Load()
 		end)
 	end,true)
 
-	self.optColSet.chkGeneral = ELib:Check(self.optColSet.superTabFrame.tab[1],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
+	self.optColSet.chkGeneral = ELib:Check(self.optColSet.superTabFrame.tab[1],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.frameGeneral = true
 		else
@@ -8041,7 +8012,7 @@ function module.options:Load()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].frameGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.sliderLinesNum,module.options.optColSet.sliderAlpha,module.options.optColSet.sliderScale,module.options.optColSet.sliderWidth,module.options.optColSet.sliderColsInCol,module.options.optColSet.sliderBetweenLines,module.options.optColSet.sliderBlackBack,module.options.optColSet.butToCenter,module.options.optColSet.dropDownStrata,module.options.optColSet.textdropDownStrata)
 	end
 
-	self.optColSet.sliderLinesNum = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2lines):Size(400):Point("TOP",0,-50):Range(1,module.db.maxLinesInCol):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderLinesNum = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2lines):Size(400):Point("TOP",0,-50):Range(1,module.db.maxLinesInCol):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.frameLines = event
 		self.tooltipText = event
@@ -8049,7 +8020,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderWidth = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2width):Size(400):Point("TOP",0,-85):Range(1,400):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderWidth = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2width):Size(400):Point("TOP",0,-85):Range(1,400):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.frameWidth = event
 		self.tooltipText = event
@@ -8057,7 +8028,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderAlpha = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2alpha):Size(400):Point("TOP",0,-120):Range(0,100):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderAlpha = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2alpha):Size(400):Point("TOP",0,-120):Range(0,100):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.frameAlpha = event
 		self.tooltipText = event
@@ -8065,7 +8036,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderScale = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2scale):Size(400):Point("TOP",0,-155):Range(5,200):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderScale = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2scale):Size(400):Point("TOP",0,-155):Range(5,200):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.frameScale = event
 		self.tooltipText = event
@@ -8073,7 +8044,7 @@ function module.options:Load()
 		module:ReloadAllSplits("ScaleFix")
 	end)
 
-	self.optColSet.sliderColsInCol = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2ColSetColsInCol):Size(400):Point("TOP",0,-190):Range(1,module.db.maxLinesInCol):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderColsInCol = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2ColSetColsInCol):Size(400):Point("TOP",0,-190):Range(1,module.db.maxLinesInCol):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.frameColumns = event
 		self.tooltipText = event
@@ -8081,7 +8052,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderBetweenLines = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2ColSetBetweenLines):Size(400):Point("TOP",0,-225):Range(0,20):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderBetweenLines = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2ColSetBetweenLines):Size(400):Point("TOP",0,-225):Range(0,20):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.frameBetweenLines = event
 		self.tooltipText = event
@@ -8089,7 +8060,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderBlackBack = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2BlackBack):Size(400):Point("TOP",0,-260):Range(0,100):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderBlackBack = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2BlackBack):Size(400):Point("TOP",0,-260):Range(0,100):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.frameBlackBack = event
 		self.tooltipText = event
@@ -8129,7 +8100,7 @@ function module.options:Load()
 		end
 	end
 
-	self.optColSet.butToCenter = ELib:Button(self.optColSet.superTabFrame.tab[1],L.cd2ColSetResetPos):Size(200,20):Point("TOP",0,-330):OnClick(function(self) 
+	self.optColSet.butToCenter = ELib:Button(self.optColSet.superTabFrame.tab[1],L.cd2ColSetResetPos):Size(200,20):Point("TOP",0,-330):OnClick(function(self)
 		if (module.db.maxColumns + 1) == module.options.optColTabs.selected then
 			module.frame:ClearAllPoints()
 			module.frame:SetPoint("CENTER",UIParent,"CENTER",0,0)
@@ -8137,10 +8108,9 @@ function module.options:Load()
 			module.frame.colFrame[module.options.optColTabs.selected]:ClearAllPoints()
 			module.frame.colFrame[module.options.optColTabs.selected]:SetPoint("CENTER",UIParent,"CENTER",0,0)
 		end
-	end) 
+	end)
 
-
-	self.optColSet.sliderHeight = ELib:Slider(self.optColSet.superTabFrame.tab[2],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderHeight = ELib:Slider(self.optColSet.superTabFrame.tab[2],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.iconSize = event
 		module:ReloadAllSplits()
@@ -8148,7 +8118,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.chkGray = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2graytooltip):Point(10,-110):OnClick(function(self) 
+	self.optColSet.chkGray = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2graytooltip):Point(10,-110):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.iconGray = true
 		else
@@ -8173,7 +8143,7 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkCooldown = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetMethodCooldown):Point(10,-135):OnClick(function(self) 
+	self.optColSet.chkCooldown = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetMethodCooldown):Point(10,-135):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsCooldown = true
 		else
@@ -8182,21 +8152,21 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkCooldownTextDef = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.cd2ColSetCDTimeDef):Point("TOPLEFT",self.optColSet.chkCooldown,25,-25):Tooltip(L.cd2ColSetCDTimeDefTooltip):OnClick(function(self) 
+	self.optColSet.chkCooldownTextDef = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.cd2ColSetCDTimeDef):Point("TOPLEFT",self.optColSet.chkCooldown,25,-25):Tooltip(L.cd2ColSetCDTimeDefTooltip):OnClick(function(self)
 		currColOpt.iconCooldownHideNumbers = nil
 		currColOpt.iconCooldownExRTNumbers = nil
 		module.options.optColSet:chkCooldownTextUpdate()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkCooldownExRTNumbers = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.cd2ColSetCDTimeExRT):Point("TOPLEFT",self.optColSet.chkCooldownTextDef,0,-25):Tooltip(L.cd2ColSetCDTimeExRTTooltip):OnClick(function(self) 
+	self.optColSet.chkCooldownExRTNumbers = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.cd2ColSetCDTimeExRT):Point("TOPLEFT",self.optColSet.chkCooldownTextDef,0,-25):Tooltip(L.cd2ColSetCDTimeExRTTooltip):OnClick(function(self)
 		currColOpt.iconCooldownHideNumbers = nil
 		currColOpt.iconCooldownExRTNumbers = true
 		module.options.optColSet:chkCooldownTextUpdate()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkCooldownHideNumbers = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.BattleResHideTime):Point("TOPLEFT",self.optColSet.chkCooldownExRTNumbers,0,-25):Tooltip(L.BattleResHideTimeTooltip):OnClick(function(self) 
+	self.optColSet.chkCooldownHideNumbers = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.BattleResHideTime):Point("TOPLEFT",self.optColSet.chkCooldownExRTNumbers,0,-25):Tooltip(L.BattleResHideTimeTooltip):OnClick(function(self)
 		currColOpt.iconCooldownHideNumbers = true
 		currColOpt.iconCooldownExRTNumbers = nil
 		module.options.optColSet:chkCooldownTextUpdate()
@@ -8218,7 +8188,7 @@ function module.options:Load()
 		module.options.optColSet.chkCooldownExRTNumbers:SetChecked(v3)
 	end
 
-	self.optColSet.chkCooldownShowSwipe = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ShowEgde):Point("TOPLEFT",self.optColSet.chkCooldownHideNumbers,0,-25):OnClick(function(self) 
+	self.optColSet.chkCooldownShowSwipe = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ShowEgde):Point("TOPLEFT",self.optColSet.chkCooldownHideNumbers,0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.iconCooldownShowSwipe = true
 		else
@@ -8242,7 +8212,7 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkShowTitles = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetShowTitles):Point("TOPLEFT",self.optColSet.chkCooldown,0,-150):OnClick(function(self) 
+	self.optColSet.chkShowTitles = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetShowTitles):Point("TOPLEFT",self.optColSet.chkCooldown,0,-150):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.iconTitles = true
 		else
@@ -8251,7 +8221,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkHideBlizzardEdges = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetIconHideBlizzardEdges):Point("TOPLEFT",self.optColSet.chkShowTitles,0,-25):OnClick(function(self) 
+	self.optColSet.chkHideBlizzardEdges = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetIconHideBlizzardEdges):Point("TOPLEFT",self.optColSet.chkShowTitles,0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.iconHideBlizzardEdges = true
 		else
@@ -8260,7 +8230,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkMasque = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetIconMasque):Point("TOPLEFT",self.optColSet.chkHideBlizzardEdges,0,-25):OnClick(function(self) 
+	self.optColSet.chkMasque = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetIconMasque):Point("TOPLEFT",self.optColSet.chkHideBlizzardEdges,0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.iconMasque = true
 		else
@@ -8269,7 +8239,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralIcons = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
+	self.optColSet.chkGeneralIcons = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.iconGeneral = true
 		else
@@ -8281,7 +8251,6 @@ function module.options:Load()
 	function self.optColSet.chkGeneralIcons:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].iconGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.chkGray,module.options.optColSet.sliderHeight,module.options.optColSet.dropDownIconPos,module.options.optColSet.chkCooldown,module.options.optColSet.chkShowTitles,module.options.optColSet.chkHideBlizzardEdges,module.options.optColSet.chkCooldownShowSwipe,module.options.optColSet.chkCooldownHideNumbers,module.options.optColSet.textIconPos, module.options.optColSet.textGlowType, module.options.optColSet.dropDownCooldownGlowType,module.options.optColSet.chkCooldownTextDef,module.options.optColSet.chkCooldownExRTNumbers,module.options.optColSet.chkMasque)
 	end
-
 
 	local function dropDownTextureButtonClick(self,arg,name)
 		ELib:DropDownClose()
@@ -8300,7 +8269,7 @@ function module.options:Load()
 		info.arg2 = i
 		info.func = dropDownTextureButtonClick
 		info.texture = ExRT.F.textureList[i]
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 	for key,texture in ExRT.F.IterateMediaData("statusbar") do
 		local info = {}
@@ -8311,11 +8280,11 @@ function module.options:Load()
 		info.arg2 = key
 		info.func = dropDownTextureButtonClick
 		info.texture = texture
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 
 	self.optColSet.textDDBorder = ELib:Text(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetBorder..":"):Size(200,20):Point(10,-65)
-	self.optColSet.sliderBorderSize = ELib:Slider(self.optColSet.superTabFrame.tab[3],""):Size(170):Point(180,-68):Range(0,20):OnChange(function(self,event) 
+	self.optColSet.sliderBorderSize = ELib:Slider(self.optColSet.superTabFrame.tab[3],""):Size(170):Point(180,-68):Range(0,20):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.textureBorderSize = event
 		self.tooltipText = event
@@ -8340,7 +8309,7 @@ function module.options:Load()
 				currColOpt.textureBorderColorB = newB
 				currColOpt.textureBorderColorA = newA
 				module:ReloadAllSplits()
-	
+
 				self.color:SetColorTexture(newR,newG,newB,newA)
 			end
 			ColorPickerFrame.func, ColorPickerFrame.opacityFunc, ColorPickerFrame.cancelFunc = nilFunc, nilFunc, nilFunc
@@ -8361,7 +8330,7 @@ function module.options:Load()
 				currColOpt.textureBorderColorB = newB
 				currColOpt.textureBorderColorA = newA
 				module:ReloadAllSplits()
-	
+
 				self.color:SetColorTexture(newR,newG,newB,newA)
 			end
 			info.cancelFunc = function()
@@ -8371,14 +8340,14 @@ function module.options:Load()
 				currColOpt.textureBorderColorB = newB
 				currColOpt.textureBorderColorA = newA
 				module:ReloadAllSplits()
-	
+
 				self.color:SetColorTexture(newR,newG,newB,newA)
 			end
 			ColorPickerFrame:SetupColorPickerAndShow(info)
 		end
 	end)
 
-	self.optColSet.chkAnimation = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetAnimation):Point(10,-97):OnClick(function(self) 
+	self.optColSet.chkAnimation = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetAnimation):Point(10,-97):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.textureAnimation = true
 		else
@@ -8387,7 +8356,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkHideSpark = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetHideSpark):Point(200,-97):OnClick(function(self) 
+	self.optColSet.chkHideSpark = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetHideSpark):Point(200,-97):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.textureHideSpark = true
 		else
@@ -8396,7 +8365,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkSmoothAnimation = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2TextureSmoothAnim):Point(10,-122):OnClick(function(self) 
+	self.optColSet.chkSmoothAnimation = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2TextureSmoothAnim):Point(10,-122):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.textureSmoothAnimation = true
 		else
@@ -8405,7 +8374,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderSmoothAnimationDuration = ELib:Slider(self.optColSet.superTabFrame.tab[3],""):Size(140):Point("TOP",self.optColSet.chkSmoothAnimation,0,-2):Point("LEFT",self.optColSet.chkSmoothAnimation.text,"RIGHT",20,0):Range(10,200):OnChange(function(self,event) 
+	self.optColSet.sliderSmoothAnimationDuration = ELib:Slider(self.optColSet.superTabFrame.tab[3],""):Size(140):Point("TOP",self.optColSet.chkSmoothAnimation,0,-2):Point("LEFT",self.optColSet.chkSmoothAnimation.text,"RIGHT",20,0):Range(10,200):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.textureSmoothAnimationDuration = event
 		module:ReloadAllSplits()
@@ -8414,7 +8383,6 @@ function module.options:Load()
 	end)
 	self.optColSet.sliderSmoothAnimationDuration.Low:SetText("0.1")
 	self.optColSet.sliderSmoothAnimationDuration.High:SetText("2")
-
 
 	self.colorSetupFrame = CreateFrame("Frame",nil,self.optColSet.superTabFrame.tab[3])
 	self.colorSetupFrame:SetSize(420,290)
@@ -8442,7 +8410,7 @@ function module.options:Load()
 				currColOpt[self.inOptName.."G"] = newG
 				currColOpt[self.inOptName.."B"] = newB
 				module:ReloadAllSplits()
-	
+
 				self.color:SetColorTexture(newR,newG,newB,1)
 			end
 			ColorPickerFrame.func, ColorPickerFrame.opacityFunc, ColorPickerFrame.cancelFunc = nilFunc, nilFunc, nilFunc
@@ -8460,7 +8428,7 @@ function module.options:Load()
 				currColOpt[self.inOptName.."G"] = newG
 				currColOpt[self.inOptName.."B"] = newB
 				module:ReloadAllSplits()
-	
+
 				self.color:SetColorTexture(newR,newG,newB,1)
 			end
 			info.cancelFunc = function()
@@ -8469,7 +8437,7 @@ function module.options:Load()
 				currColOpt[self.inOptName.."G"] = newG
 				currColOpt[self.inOptName.."B"] = newB
 				module:ReloadAllSplits()
-	
+
 				self.color:SetColorTexture(newR,newG,newB,1)
 			end
 			ColorPickerFrame:SetupColorPickerAndShow(info)
@@ -8581,8 +8549,7 @@ function module.options:Load()
 
 	self.colorSetupFrame:SetScript("OnShow",self.showColorFrame)
 
-
-	self.optColSet.chkGeneralColorize = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
+	self.optColSet.chkGeneralColorize = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.textureGeneral = true
 		else
@@ -8642,9 +8609,9 @@ function module.options:Load()
 		fontsTabButtonClick(module.options.optColSet.fontsTab.tabs[1].button)
 	end
 
-	self.optColSet.chkFontOtherAvailable = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetFontOtherAvailable):Point(10,-220):OnClick(function(self) 
+	self.optColSet.chkFontOtherAvailable = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetFontOtherAvailable):Point(10,-220):OnClick(function(self)
 		if self:GetChecked() then
-			currColOpt.fontOtherAvailable = true 
+			currColOpt.fontOtherAvailable = true
 		else
 			currColOpt.fontOtherAvailable = nil
 		end
@@ -8652,9 +8619,9 @@ function module.options:Load()
 		module.options.fontOtherAvailable( self:GetChecked() )
 	end)
 
-	self.optColSet.sliderFont = ELib:Slider(self.optColSet.fontsTab,L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-60):Range(8,72):OnChange(function(self,event) 
+	self.optColSet.sliderFont = ELib:Slider(self.optColSet.fontsTab,L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-60):Range(8,72):OnChange(function(self,event)
 		event = event - event%1
-		currColOpt[module.options.optColSet.nowFont.."Size"] = event 
+		currColOpt[module.options.optColSet.nowFont.."Size"] = event
 		module:ReloadAllSplits()
 		self.tooltipText = event
 		self:tooltipReload(self)
@@ -8664,7 +8631,7 @@ function module.options:Load()
 
 	local function dropDownFontButtonClick(self,arg1,arg2)
 		ELib:DropDownClose()
-		currColOpt[module.options.optColSet.nowFont.."Name"] = arg1 
+		currColOpt[module.options.optColSet.nowFont.."Name"] = arg1
 		module:ReloadAllSplits()
 		local FontNameForDropDown = select(3,string.find(arg1,"\\([^\\]*)$"))
 		if arg2 then
@@ -8683,7 +8650,7 @@ function module.options:Load()
 		info.arg2 = i
 		info.func = dropDownFontButtonClick
 		info.font = ExRT.F.fontList[i]
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 	for name,font in ExRT.F.IterateMediaData("font") do
 		local info = {}
@@ -8693,28 +8660,28 @@ function module.options:Load()
 		info.arg1 = font
 		info.func = dropDownFontButtonClick
 		info.font = font
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 
-	self.optColSet.chkFontOutline = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetOutline):Point(10,-95):OnClick(function(self) 
+	self.optColSet.chkFontOutline = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetOutline):Point(10,-95):OnClick(function(self)
 		if self:GetChecked() then
-			currColOpt[module.options.optColSet.nowFont.."Outline"] = true 
+			currColOpt[module.options.optColSet.nowFont.."Outline"] = true
 		else
 			currColOpt[module.options.optColSet.nowFont.."Outline"] = nil
 		end
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkFontShadow = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetFontShadow):Point(10,-120):OnClick(function(self) 
+	self.optColSet.chkFontShadow = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetFontShadow):Point(10,-120):OnClick(function(self)
 		if self:GetChecked() then
-			currColOpt[module.options.optColSet.nowFont.."Shadow"] = true 
+			currColOpt[module.options.optColSet.nowFont.."Shadow"] = true
 		else
 			currColOpt[module.options.optColSet.nowFont.."Shadow"] = nil
 		end
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralFont = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
+	self.optColSet.chkGeneralFont = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.fontGeneral = true
 		else
@@ -8726,7 +8693,6 @@ function module.options:Load()
 	function self.optColSet.chkGeneralFont:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].fontGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.dropDownFont,module.options.optColSet.sliderFont,module.options.optColSet.chkFontOutline,module.options.optColSet.chkFontShadow,module.options.optColSet.chkFontOtherAvailable)
 	end
-
 
 	self.optColSet.textLeftTemText = ELib:Text(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextLeft..":"):Size(200,20):Point(10,-40)
 	self.optColSet.textLeftTemEdit = ELib:Edit(self.optColSet.superTabFrame.tab[5]):Size(220,20):Point(180,-40):OnChange(function(self,isUser)
@@ -8764,7 +8730,7 @@ function module.options:Load()
 		module.options.optColSet.textCenterTemEdit:SetText(module.db.colsDefaults.textTemplateCenter)
 	end)
 
-	self.optColSet.chkIconName = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextIconName):Point(10,-250):OnClick(function(self) 
+	self.optColSet.chkIconName = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextIconName):Point(10,-250):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.textIconName = true
 		else
@@ -8773,7 +8739,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderIconNameChars = ELib:Slider(self.optColSet.superTabFrame.tab[5],L.cd2ColSetMaxLength):Size(140):Point("TOP",self.optColSet.chkIconName,0,-8):Point("LEFT",self.optColSet.chkIconName.text,"RIGHT",20,0):Range(1,50):OnChange(function(self,event) 
+	self.optColSet.sliderIconNameChars = ELib:Slider(self.optColSet.superTabFrame.tab[5],L.cd2ColSetMaxLength):Size(140):Point("TOP",self.optColSet.chkIconName,0,-8):Point("LEFT",self.optColSet.chkIconName.text,"RIGHT",20,0):Range(1,50):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.textIconNameChars = event
 		module:ReloadAllSplits()
@@ -8782,7 +8748,6 @@ function module.options:Load()
 	end)
 	self.optColSet.sliderIconNameChars.Low:SetText("")
 	self.optColSet.sliderIconNameChars.High:SetText("")
-
 
 	self.optColSet.dropDownIconCDStyle = ELib:DropDown(self.optColSet.superTabFrame.tab[5],350):Size(230):Point("TOPLEFT",self.optColSet.chkIconName,170,-30)
 	self.optColSet.textdropDownIconCDStyle = ELib:Text(self.optColSet.superTabFrame.tab[5],L.cd2ColSetCDTimeStyle..":",11):Size(200,20):Point("TOPLEFT",self.optColSet.chkIconName,0,-30)
@@ -8813,7 +8778,7 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkShowTargetName = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextShowTargetName):Point("TOPLEFT",self.optColSet.chkIconName,0,-60):OnClick(function(self) 
+	self.optColSet.chkShowTargetName = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextShowTargetName):Point("TOPLEFT",self.optColSet.chkIconName,0,-60):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.textShowTargetName = true
 		else
@@ -8822,7 +8787,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralText = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
+	self.optColSet.chkGeneralText = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.textGeneral = true
 		else
@@ -8835,13 +8800,12 @@ function module.options:Load()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].textGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.textLeftTemEdit,module.options.optColSet.textRightTemEdit,module.options.optColSet.textCenterTemEdit,module.options.optColSet.chkIconName,module.options.optColSet.textAllTemplates,module.options.optColSet.textLeftTemText,module.options.optColSet.textRightTemText,module.options.optColSet.textCenterTemText,module.options.optColSet.textResetButton,module.options.optColSet.sliderIconNameChars,module.options.optColSet.dropDownIconCDStyle,module.options.optColSet.textdropDownIconCDStyle,module.options.optColSet.chkShowTargetName)
 	end
 
-
 	self.optColSet.superTabFrame.tab[6].scroll = ELib:ScrollFrame(self.optColSet.superTabFrame.tab[6]):Point("TOP"):Size(456,444):Height(610)
 	ELib:Border(self.optColSet.superTabFrame.tab[6].scroll,0)
 	self.optColSet.col6scroll = self.optColSet.superTabFrame.tab[6].scroll.C
 	self.optColSet.col6scroll:SetWidth(456 - 16)
 
-	self.optColSet.chkShowOnlyOnCD = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetOnlyOnCD):Point(10,-30):OnClick(function(self) 
+	self.optColSet.chkShowOnlyOnCD = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetOnlyOnCD):Point(10,-30):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsShownOnCD = true
 		else
@@ -8850,7 +8814,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkBotToTop = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetBotToTop):Point(10,-55):OnClick(function(self) 
+	self.optColSet.chkBotToTop = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetBotToTop):Point(10,-55):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.frameAnchorBottom = true
 		else
@@ -8859,7 +8823,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkRightToLeft = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetRightToLeft):Point(10,-80):OnClick(function(self) 
+	self.optColSet.chkRightToLeft = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetRightToLeft):Point(10,-80):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.frameAnchorRightToLeft = true
 		else
@@ -8868,7 +8832,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkTopBottomCol = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetTopToBot):Tooltip(L.cd2ColSetTopToBotTip):Point(10,-105):OnClick(function(self) 
+	self.optColSet.chkTopBottomCol = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetTopToBot):Tooltip(L.cd2ColSetTopToBotTip):Point(10,-105):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.frameAnchorTopBottomCol = true
 		else
@@ -8909,7 +8873,7 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkIconTooltip = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetIconToolip):Point(10,-180):OnClick(function(self) 
+	self.optColSet.chkIconTooltip = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetIconToolip):Point(10,-180):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsIconTooltip = true
 		else
@@ -8918,7 +8882,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkLineClick = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetLineClick):Point(10,-205):OnClick(function(self) 
+	self.optColSet.chkLineClick = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetLineClick):Point(10,-205):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsLineClick = true
 		else
@@ -8927,7 +8891,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkLineClickWhisper = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetLineClickWhisper):Point(10,-230):OnClick(function(self) 
+	self.optColSet.chkLineClickWhisper = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetLineClickWhisper):Point(10,-230):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsLineClickWhisper = true
 		else
@@ -8953,7 +8917,7 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkNewSpellNewLine = ELib:Check(self.optColSet.col6scroll,L.cd2NewSpellNewLine):Point(10,-280):Tooltip(L.cd2NewSpellNewLineTooltip):OnClick(function(self) 
+	self.optColSet.chkNewSpellNewLine = ELib:Check(self.optColSet.col6scroll,L.cd2NewSpellNewLine):Point(10,-280):Tooltip(L.cd2NewSpellNewLineTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsNewSpellNewLine = true
 		else
@@ -8979,7 +8943,7 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkHideOwnSpells = ELib:Check(self.optColSet.col6scroll,L.cd2MethodsDisableOwn):Point(10,-330):OnClick(function(self) 
+	self.optColSet.chkHideOwnSpells = ELib:Check(self.optColSet.col6scroll,L.cd2MethodsDisableOwn):Point(10,-330):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsHideOwnSpells = true
 		else
@@ -8988,7 +8952,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkAlphaNotInRange = ELib:Check(self.optColSet.col6scroll,L.cd2MethodsAlphaNotInRange):Point(10,-355):OnClick(function(self) 
+	self.optColSet.chkAlphaNotInRange = ELib:Check(self.optColSet.col6scroll,L.cd2MethodsAlphaNotInRange):Point(10,-355):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsAlphaNotInRange = true
 		else
@@ -8997,7 +8961,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderAlphaNotInRange = ELib:Slider(self.optColSet.col6scroll,""):Size(140):Point("TOPLEFT",self.optColSet.chkAlphaNotInRange,270,-3):Range(0,100):OnChange(function(self,event) 
+	self.optColSet.sliderAlphaNotInRange = ELib:Slider(self.optColSet.col6scroll,""):Size(140):Point("TOPLEFT",self.optColSet.chkAlphaNotInRange,270,-3):Range(0,100):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.methodsAlphaNotInRangeNum = event
 		module:ReloadAllSplits()
@@ -9005,7 +8969,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.chkDisableActive = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetDisableActive):Point(10,-380):OnClick(function(self) 
+	self.optColSet.chkDisableActive = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetDisableActive):Point(10,-380):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsDisableActive = true
 		else
@@ -9014,7 +8978,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkOneSpellPerCol = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetOneSpellPerCol):Point(10,-405):OnClick(function(self) 
+	self.optColSet.chkOneSpellPerCol = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetOneSpellPerCol):Point(10,-405):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsOneSpellPerCol = true
 		else
@@ -9023,7 +8987,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end):Tooltip(L.cd2ColSetOneSpellPerColTooltip)
 
-	self.optColSet.chkSortByAvailability = ELib:Check(self.optColSet.col6scroll,L.cd2SortByAvailability):Point(10,-430):OnClick(function(self) 
+	self.optColSet.chkSortByAvailability = ELib:Check(self.optColSet.col6scroll,L.cd2SortByAvailability):Point(10,-430):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsSortByAvailability = true
 		else
@@ -9033,7 +8997,7 @@ function module.options:Load()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkSortByAvailability_activeToTop = ELib:Check(self.optColSet.col6scroll,L.cd2SortByAvailabilityActiveToTop):Point("TOPLEFT",self.optColSet.chkSortByAvailability,0,-25):Tooltip(L.cd2SortByAvailabilityActiveToTopTooltip):OnClick(function(self) 
+	self.optColSet.chkSortByAvailability_activeToTop = ELib:Check(self.optColSet.col6scroll,L.cd2SortByAvailabilityActiveToTop):Point("TOPLEFT",self.optColSet.chkSortByAvailability,0,-25):Tooltip(L.cd2SortByAvailabilityActiveToTopTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsSortActiveToTop = true
 		else
@@ -9043,7 +9007,7 @@ function module.options:Load()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkReverseSorting = ELib:Check(self.optColSet.col6scroll,L.cd2ReverseSorting):Point("TOPLEFT",self.optColSet.chkSortByAvailability_activeToTop,0,-25):OnClick(function(self) 
+	self.optColSet.chkReverseSorting = ELib:Check(self.optColSet.col6scroll,L.cd2ReverseSorting):Point("TOPLEFT",self.optColSet.chkSortByAvailability_activeToTop,0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsReverseSorting = true
 		else
@@ -9053,7 +9017,7 @@ function module.options:Load()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkCDOnlyTimer = ELib:Check(self.optColSet.col6scroll,L.cd2CDOnlyTimer):Point("TOPLEFT",self.optColSet.chkReverseSorting,0,-25):Tooltip(L.cd2CDOnlyTimerTooltip):OnClick(function(self) 
+	self.optColSet.chkCDOnlyTimer = ELib:Check(self.optColSet.col6scroll,L.cd2CDOnlyTimer):Point("TOPLEFT",self.optColSet.chkReverseSorting,0,-25):Tooltip(L.cd2CDOnlyTimerTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsCDOnlyTime = true
 		else
@@ -9063,7 +9027,7 @@ function module.options:Load()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkTextIgnoreActive = ELib:Check(self.optColSet.col6scroll,L.cd2TextIgnoreActive):Point("TOPLEFT",self.optColSet.chkCDOnlyTimer,0,-25):Tooltip(L.cd2TextIgnoreActiveTooltip):OnClick(function(self) 
+	self.optColSet.chkTextIgnoreActive = ELib:Check(self.optColSet.col6scroll,L.cd2TextIgnoreActive):Point("TOPLEFT",self.optColSet.chkCDOnlyTimer,0,-25):Tooltip(L.cd2TextIgnoreActiveTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsTextIgnoreActive = true
 		else
@@ -9073,7 +9037,7 @@ function module.options:Load()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkShowOnlyNotOnCD = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetOnlyNotOnCD):Point("TOPLEFT",self.optColSet.chkTextIgnoreActive,0,-25):OnClick(function(self) 
+	self.optColSet.chkShowOnlyNotOnCD = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetOnlyNotOnCD):Point("TOPLEFT",self.optColSet.chkTextIgnoreActive,0,-25):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsOnlyNotOnCD = true
 		else
@@ -9082,7 +9046,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralMethods = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
+	self.optColSet.chkGeneralMethods = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsGeneral = true
 		else
@@ -9092,18 +9056,13 @@ function module.options:Load()
 		self:doAlphas()
 	end)
 
-
 	function self.optColSet.chkGeneralMethods:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].methodsGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.chkShowOnlyOnCD,module.options.optColSet.chkBotToTop,module.options.optColSet.chkRightToLeft,module.options.optColSet.dropDownStyleAnimation,module.options.optColSet.dropDownTimeLineAnimation,module.options.optColSet.chkIconTooltip,module.options.optColSet.chkLineClick,module.options.optColSet.chkNewSpellNewLine,
-			module.options.optColSet.dropDownSortingRules,module.options.optColSet.textSortingRules,module.options.optColSet.textStyleAnimation,module.options.optColSet.textTimeLineAnimation,module.options.optColSet.chkHideOwnSpells,module.options.optColSet.chkAlphaNotInRange,module.options.optColSet.sliderAlphaNotInRange,module.options.optColSet.chkDisableActive,module.options.optColSet.chkOneSpellPerCol,module.options.optColSet.chkLineClickWhisper,module.options.optColSet.chkSortByAvailability, 
+			module.options.optColSet.dropDownSortingRules,module.options.optColSet.textSortingRules,module.options.optColSet.textStyleAnimation,module.options.optColSet.textTimeLineAnimation,module.options.optColSet.chkHideOwnSpells,module.options.optColSet.chkAlphaNotInRange,module.options.optColSet.sliderAlphaNotInRange,module.options.optColSet.chkDisableActive,module.options.optColSet.chkOneSpellPerCol,module.options.optColSet.chkLineClickWhisper,module.options.optColSet.chkSortByAvailability,
 			module.options.optColSet.chkSortByAvailability_activeToTop, module.options.optColSet.chkReverseSorting, module.options.optColSet.chkCDOnlyTimer, module.options.optColSet.chkTextIgnoreActive, module.options.optColSet.chkShowOnlyNotOnCD, module.options.optColSet.dropDownLineClickMod, module.options.optColSet.textLineClickMod,module.options.optColSet.chkTopBottomCol)
 	end
 
-
-
-
-
-	self.optColSet.chkOnlyInCombat = ELib:Check(self.optColSet.superTabFrame.tab[7],L.TimerOnlyInCombat):Point(10,-30):OnClick(function(self) 
+	self.optColSet.chkOnlyInCombat = ELib:Check(self.optColSet.superTabFrame.tab[7],L.TimerOnlyInCombat):Point(10,-30):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.methodsOnlyInCombat = true
 		else
@@ -9114,21 +9073,21 @@ function module.options:Load()
 
 	self.optColSet.visibilityTextPartyType = ELib:Text(self.optColSet.superTabFrame.tab[7],L.cd2OtherVisibilityPartyType..":",10):Point(10,-60):Color()
 
-	self.optColSet.chkVisibilityPartyTypeAlways = ELib:Radio(self.optColSet.superTabFrame.tab[7],ALWAYS):Point(10,-75):OnClick(function(self) 
+	self.optColSet.chkVisibilityPartyTypeAlways = ELib:Radio(self.optColSet.superTabFrame.tab[7],ALWAYS):Point(10,-75):OnClick(function(self)
 		module.options.optColSet.chkVisibilityPartyTypeAlways:SetChecked(true)
 		module.options.optColSet.chkVisibilityPartyTypeParty:SetChecked(false)
 		module.options.optColSet.chkVisibilityPartyTypeRaid:SetChecked(false)
 		currColOpt.visibilityPartyType = nil
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.chkVisibilityPartyTypeParty = ELib:Radio(self.optColSet.superTabFrame.tab[7],AGGRO_WARNING_IN_PARTY.." / "..SOLO):Point(10,-95):OnClick(function(self) 
+	self.optColSet.chkVisibilityPartyTypeParty = ELib:Radio(self.optColSet.superTabFrame.tab[7],AGGRO_WARNING_IN_PARTY.." / "..SOLO):Point(10,-95):OnClick(function(self)
 		module.options.optColSet.chkVisibilityPartyTypeAlways:SetChecked(false)
 		module.options.optColSet.chkVisibilityPartyTypeParty:SetChecked(true)
 		module.options.optColSet.chkVisibilityPartyTypeRaid:SetChecked(false)
 		currColOpt.visibilityPartyType = 1
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.chkVisibilityPartyTypeRaid = ELib:Radio(self.optColSet.superTabFrame.tab[7],L.cd2OtherVisibilityPartyTypeRaid):Point(10,-115):OnClick(function(self) 
+	self.optColSet.chkVisibilityPartyTypeRaid = ELib:Radio(self.optColSet.superTabFrame.tab[7],L.cd2OtherVisibilityPartyTypeRaid):Point(10,-115):OnClick(function(self)
 		module.options.optColSet.chkVisibilityPartyTypeAlways:SetChecked(false)
 		module.options.optColSet.chkVisibilityPartyTypeParty:SetChecked(false)
 		module.options.optColSet.chkVisibilityPartyTypeRaid:SetChecked(true)
@@ -9138,7 +9097,7 @@ function module.options:Load()
 
 	self.optColSet.visibilityTextZoneType = ELib:Text(self.optColSet.superTabFrame.tab[7],L.cd2OtherVisibilityZoneType..":",10):Point(10,-140):Color()
 
-	self.optColSet.chkVisibilityZoneArena = ELib:Check(self.optColSet.superTabFrame.tab[7],ARENA):Point(10,-155):OnClick(function(self) 
+	self.optColSet.chkVisibilityZoneArena = ELib:Check(self.optColSet.superTabFrame.tab[7],ARENA):Point(10,-155):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.visibilityDisableArena = nil
 		else
@@ -9147,7 +9106,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZoneBG = ELib:Check(self.optColSet.superTabFrame.tab[7],BATTLEGROUND):Point(10,-180):OnClick(function(self) 
+	self.optColSet.chkVisibilityZoneBG = ELib:Check(self.optColSet.superTabFrame.tab[7],BATTLEGROUND):Point(10,-180):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.visibilityDisableBG = nil
 		else
@@ -9156,7 +9115,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZoneScenario = ELib:Check(self.optColSet.superTabFrame.tab[7],TRACKER_HEADER_SCENARIO):Point(10,-205):OnClick(function(self) 
+	self.optColSet.chkVisibilityZoneScenario = ELib:Check(self.optColSet.superTabFrame.tab[7],TRACKER_HEADER_SCENARIO):Point(10,-205):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.visibilityDisable3ppl = nil
 		else
@@ -9165,7 +9124,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZone5ppl = ELib:Check(self.optColSet.superTabFrame.tab[7],CALENDAR_TYPE_DUNGEON):Point(10,-230):OnClick(function(self) 
+	self.optColSet.chkVisibilityZone5ppl = ELib:Check(self.optColSet.superTabFrame.tab[7],CALENDAR_TYPE_DUNGEON):Point(10,-230):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.visibilityDisable5ppl = nil
 		else
@@ -9174,7 +9133,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZoneRaid = ELib:Check(self.optColSet.superTabFrame.tab[7],RAID):Point(10,-255):OnClick(function(self) 
+	self.optColSet.chkVisibilityZoneRaid = ELib:Check(self.optColSet.superTabFrame.tab[7],RAID):Point(10,-255):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.visibilityDisableRaid = nil
 		else
@@ -9183,7 +9142,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZoneOutdoor = ELib:Check(self.optColSet.superTabFrame.tab[7],WORLD):Point(10,-280):OnClick(function(self) 
+	self.optColSet.chkVisibilityZoneOutdoor = ELib:Check(self.optColSet.superTabFrame.tab[7],WORLD):Point(10,-280):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.visibilityDisableWorld = nil
 		else
@@ -9192,7 +9151,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralVisibility = ELib:Check(self.optColSet.superTabFrame.tab[7],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
+	self.optColSet.chkGeneralVisibility = ELib:Check(self.optColSet.superTabFrame.tab[7],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.visibilityGeneral = true
 		else
@@ -9204,7 +9163,6 @@ function module.options:Load()
 	function self.optColSet.chkGeneralVisibility:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].visibilityGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.chkOnlyInCombat,module.options.optColSet.visibilityTextPartyType,module.options.optColSet.chkVisibilityPartyTypeAlways,module.options.optColSet.chkVisibilityPartyTypeParty,module.options.optColSet.chkVisibilityPartyTypeRaid,module.options.optColSet.visibilityTextZoneType,module.options.optColSet.chkVisibilityZoneArena,module.options.optColSet.chkVisibilityZoneBG,module.options.optColSet.chkVisibilityZoneScenario,module.options.optColSet.chkVisibilityZone5ppl,module.options.optColSet.chkVisibilityZoneRaid,module.options.optColSet.chkVisibilityZoneOutdoor)
 	end
-
 
 	self.optColSet.blacklistText = ELib:Text(self.optColSet.superTabFrame.tab[8],L.cd2ColSetBlacklistTooltip,11):Size(430,200):Point(10,-30):Top():Color()
 
@@ -9246,7 +9204,7 @@ function module.options:Load()
 		end
 	end
 
-	self.optColSet.chkGeneralBlackList = ELib:Check(self.optColSet.superTabFrame.tab[8],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
+	self.optColSet.chkGeneralBlackList = ELib:Check(self.optColSet.superTabFrame.tab[8],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.blacklistGeneral = true
 		else
@@ -9898,7 +9856,7 @@ function module.options:Load()
 	local TemplateMT = {__index = self.optColSet.templateData.def}
 
 	self.optColSet.templatesScrollFrame = ELib:ScrollFrame(self.optColSet.superTabFrame.tab[9]):Size(430,380):Point("TOP",0,-50):Height( ceil(#self.optColSet.templateData/2) * 125 + 10 )
-	for i=1,#self.optColSet.templateData do 
+	for i=1,#self.optColSet.templateData do
 		local templateData = self.optColSet.templateData[i]
 		if ExRT.F.table_len(templateData) > 0 then
 			local buttonFrame = CreateFrame("Button",nil,self.optColSet.templatesScrollFrame.C)
@@ -9944,7 +9902,7 @@ function module.options:Load()
 			local classColorsTable = type(CUSTOM_CLASS_COLORS)=="table" and CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
 
 			local lineC = 0
-			for j=1,#spellData.spells do 
+			for j=1,#spellData.spells do
 				lineC = lineC + 1
 				local bar = templateFrame.lines[lineC]
 
@@ -9953,7 +9911,6 @@ function module.options:Load()
 					local spellID = spellData.spells[j]
 					local spellName,_,spellTexture = GetSpellInfo(spellID or 0)
 					spellName = spellName or "unk"
-
 
 					bar.data = {
 						name = ExRT.SDB.charName,
@@ -10012,7 +9969,7 @@ function module.options:Load()
 	  	self.text:SetTextColor(1,1,0,1)
 	end)
 	self.optColSet.templateRestore:SetScript("OnLeave",function (self)
-	  	self.text:SetTextColor(1,1,1,1)	  
+	  	self.text:SetTextColor(1,1,1,1)
 	end)
 	self.optColSet.templateRestore:SetScript("OnClick",function (self)
 		wipe(currColOpt)
@@ -10023,8 +9980,7 @@ function module.options:Load()
 	end)
 	self.optColSet.templateRestore:Hide()
 
-
-	self.optColSet.chkATF = ELib:Check(self.optColSet.superTabFrame.tab[10],L.Enable):Point(10,-10):OnClick(function(self) 
+	self.optColSet.chkATF = ELib:Check(self.optColSet.superTabFrame.tab[10],L.Enable):Point(10,-10):OnClick(function(self)
 		if self:GetChecked() then
 			currColOpt.ATF = true
 			currColOpt.frameGeneral = false
@@ -10041,7 +9997,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderATFHeight = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderATFHeight = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.iconSize = event
 		module:ReloadAllSplits()
@@ -10049,7 +10005,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.sliderATFFont = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-85):Range(8,72):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderATFFont = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-85):Range(8,72):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.fontCDSize = event
 		module:ReloadAllSplits()
@@ -10079,47 +10035,47 @@ function module.options:Load()
 		self.optColSet.ATFRadios[k]:SetChecked(true)
 	end
 	self.optColSet.ATFRadios = {}
-	self.optColSet.ATFRadios.LB = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMRIGHT",self.optColSet.ATFframePreview,"BOTTOMLEFT",-2,2):OnClick(function(self) 
+	self.optColSet.ATFRadios.LB = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMRIGHT",self.optColSet.ATFframePreview,"BOTTOMLEFT",-2,2):OnClick(function(self)
 		currColOpt.ATFPos = 1
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.ATFRadios.LT = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPRIGHT",self.optColSet.ATFframePreview,"TOPLEFT",-2,-2):OnClick(function(self) 
+	self.optColSet.ATFRadios.LT = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPRIGHT",self.optColSet.ATFframePreview,"TOPLEFT",-2,-2):OnClick(function(self)
 		currColOpt.ATFPos = 2
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.ATFRadios.TL = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMLEFT",self.optColSet.ATFframePreview,"TOPLEFT",2,2):OnClick(function(self) 
+	self.optColSet.ATFRadios.TL = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMLEFT",self.optColSet.ATFframePreview,"TOPLEFT",2,2):OnClick(function(self)
 		currColOpt.ATFPos = 3
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.ATFRadios.TR = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMRIGHT",self.optColSet.ATFframePreview,"TOPRIGHT",-2,2):OnClick(function(self) 
+	self.optColSet.ATFRadios.TR = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMRIGHT",self.optColSet.ATFframePreview,"TOPRIGHT",-2,2):OnClick(function(self)
 		currColOpt.ATFPos = 4
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.ATFRadios.RT = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",self.optColSet.ATFframePreview,"TOPRIGHT",2,-2):OnClick(function(self) 
+	self.optColSet.ATFRadios.RT = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",self.optColSet.ATFframePreview,"TOPRIGHT",2,-2):OnClick(function(self)
 		currColOpt.ATFPos = 5
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.ATFRadios.RB = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMLEFT",self.optColSet.ATFframePreview,"BOTTOMRIGHT",2,2):OnClick(function(self) 
+	self.optColSet.ATFRadios.RB = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMLEFT",self.optColSet.ATFframePreview,"BOTTOMRIGHT",2,2):OnClick(function(self)
 		currColOpt.ATFPos = 6
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.ATFRadios.BR = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPRIGHT",self.optColSet.ATFframePreview,"BOTTOMRIGHT",-2,-2):OnClick(function(self) 
+	self.optColSet.ATFRadios.BR = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPRIGHT",self.optColSet.ATFframePreview,"BOTTOMRIGHT",-2,-2):OnClick(function(self)
 		currColOpt.ATFPos = 7
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.ATFRadios.BL = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",self.optColSet.ATFframePreview,"BOTTOMLEFT",2,-2):OnClick(function(self) 
+	self.optColSet.ATFRadios.BL = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",self.optColSet.ATFframePreview,"BOTTOMLEFT",2,-2):OnClick(function(self)
 		currColOpt.ATFPos = 8
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-	self.optColSet.ATFRadios.C = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("CENTER",self.optColSet.ATFframePreview,"CENTER",0,0):OnClick(function(self) 
+	self.optColSet.ATFRadios.C = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("CENTER",self.optColSet.ATFframePreview,"CENTER",0,0):OnClick(function(self)
 		currColOpt.ATFPos = 9
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
@@ -10127,7 +10083,7 @@ function module.options:Load()
 
 	ELib:Text(self.optColSet.superTabFrame.tab[10],L.cd2ATFGrowth..":"):Point("TOPLEFT",320,-115):Color()
 
-	self.optColSet.ATFTypeGrowth1 = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",280,-140):OnClick(function(self) 
+	self.optColSet.ATFTypeGrowth1 = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",280,-140):OnClick(function(self)
 		currColOpt.ATFGrowth = 1
 		module.options.optColSet.ATFTypeGrowth2:SetChecked(false)
 		module:ReloadAllSplits()
@@ -10149,7 +10105,7 @@ function module.options:Load()
 		end
 	end
 
-	self.optColSet.ATFTypeGrowth2 = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",280,-180):OnClick(function(self) 
+	self.optColSet.ATFTypeGrowth2 = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",280,-180):OnClick(function(self)
 		currColOpt.ATFGrowth = 2
 		module.options.optColSet.ATFTypeGrowth1:SetChecked(false)
 		module:ReloadAllSplits()
@@ -10175,7 +10131,7 @@ function module.options:Load()
 		end
 	end
 
-	self.optColSet.sliderATFMaxCol = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFMaxCol):Size(400):Point("TOP",0,-230):Range(1,20):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderATFMaxCol = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFMaxCol):Size(400):Point("TOP",0,-230):Range(1,20):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.ATFCol = event
 		module:ReloadAllSplits()
@@ -10183,7 +10139,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.sliderATFMaxLine = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFMaxLine):Size(400):Point("TOP",0,-265):Range(1,20):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderATFMaxLine = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFMaxLine):Size(400):Point("TOP",0,-265):Range(1,20):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.ATFLines = event
 		module:ReloadAllSplits()
@@ -10191,7 +10147,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.sliderATFOffsetX = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFOffsetX):Size(400):Point("TOP",0,-300):Range(-300,300):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderATFOffsetX = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFOffsetX):Size(400):Point("TOP",0,-300):Range(-300,300):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.ATFOffsetX = event
 		module:ReloadAllSplits()
@@ -10199,7 +10155,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.sliderATFOffsetY = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFOffsetY):Size(400):Point("TOP",0,-335):Range(-300,300):SetObey(true):OnChange(function(self,event) 
+	self.optColSet.sliderATFOffsetY = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFOffsetY):Size(400):Point("TOP",0,-335):Range(-300,300):SetObey(true):OnChange(function(self,event)
 		event = event - event%1
 		currColOpt.ATFOffsetY = event
 		module:ReloadAllSplits()
@@ -10231,7 +10187,6 @@ function module.options:Load()
 		end
 	end
 
-
 	do
 		module.options.optColTabs.selected = module.db.maxColumns+1
 		module.options.tab.tabs[2]:SetScript("OnShow",function ()
@@ -10239,7 +10194,6 @@ function module.options:Load()
 			module.options.tab.tabs[2]:SetScript("OnShow",nil)
 		end)
 	end
-
 
 	local advTab = self.optColTabs.tabs[module.db.maxColumns+2]
 
@@ -10255,8 +10209,6 @@ function module.options:Load()
 		self:Hide()
 		module:ApplyHotfixes()
 	end)
-
-
 
 	local profilesTab = self.optColTabs.tabs[module.db.maxColumns+3]
 
@@ -10382,7 +10334,6 @@ function module.options:Load()
 		end
 	end
 
-
 	profilesTab.importWindow, profilesTab.exportWindow = ExRT.F.CreateImportExportWindows()
 
 	function profilesTab.importWindow:ImportFunc(str)
@@ -10450,7 +10401,7 @@ function module.options:Load()
 		}
 		local R = {
 			data = {},
-			Restore = function(self,t) 
+			Restore = function(self,t)
 				for k,v in pairs(self.data) do
 					t[k] = v
 				end
@@ -10570,7 +10521,6 @@ function module.options:Load()
 		StaticPopup_Show("EXRT_EXCD_IMPORT")
 	end
 
-
 	profilesTab.autoText = ELib:Text(profilesTab,L.cd2AutoChangeTooltip,12):Size(605,200):Point(10,-240):Top():Color()
 
 	local function GetTextProfileName(profileName)
@@ -10669,7 +10619,6 @@ function module.options:Load()
 
 	profilesTab:UpdateAutoTexts()
 
-
 	self.optSetTab = ELib:OneTab(self.tab.tabs[2],L.cd2OtherSet):Size(652,34):Point("TOP",0,-532)
 
 	self.chkSplit = ELib:Check(self.optSetTab,L.cd2split,VMRT.ExCD2.SplitOpt):Point("LEFT",10,0):Tooltip(L.cd2splittooltip):OnClick(function(self,event)
@@ -10726,9 +10675,7 @@ function module.options:Load()
 			preferredIndex = 3,
 		}
 		StaticPopup_Show("EXRT_EXCD_DEFAULT")
-	end) 
-
-
+	end)
 
 	self.butHistoryClear = ELib:Button(self.tab.tabs[3],L.cd2HistoryClear):Size(180,20):Point("TOPRIGHT",-3,-6):OnClick(function()
 		table_wipe2(module.db.historyUsage)
@@ -10884,9 +10831,9 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	if currColOpt.ATF then
 		linesTotal = 150
 	end
-	if VMRT.ExCD2.SplitOpt then 
+	if VMRT.ExCD2.SplitOpt then
 		columnFrame.Gheight = columnFrame.iconSize*linesShown+frameBetweenLines*(linesShown-1)
-		columnFrame:SetHeight(columnFrame.iconSize*linesShown+frameBetweenLines*(linesShown-1)) 
+		columnFrame:SetHeight(columnFrame.iconSize*linesShown+frameBetweenLines*(linesShown-1))
 	elseif not currColOpt.ATF then
 		columnFrame.Gheight = columnFrame.iconSize*linesShown
 		columnFrame:SetHeight(columnFrame.iconSize*linesShown)
@@ -10920,14 +10867,14 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.FrameStrata = nil
 
 	local frameAlpha = (not currColOpt.frameGeneral and currColOpt.frameAlpha) or (currColOpt.frameGeneral and generalOpt.frameAlpha) or defOpt.frameAlpha
-	columnFrame:SetAlpha(frameAlpha/100) 
+	columnFrame:SetAlpha(frameAlpha/100)
 
 	local frameScale = (not currColOpt.frameGeneral and currColOpt.frameScale) or (currColOpt.frameGeneral and generalOpt.frameScale) or defOpt.frameScale
-	if VMRT.ExCD2.SplitOpt then 
+	if VMRT.ExCD2.SplitOpt then
 		if argScaleFix == "ScaleFix" then
 			ExRT.F.SetScaleFix(columnFrame,frameScale/100)
 		else
-			columnFrame:SetScale(frameScale/100) 
+			columnFrame:SetScale(frameScale/100)
 		end
 	else
 		columnFrame:SetScale(1)
@@ -10977,7 +10924,7 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.glowStart = glowStart or ExRT.NULLfunc
 	columnFrame.glowStop = glowStop or ExRT.NULLfunc
 
-	columnFrame.methodsIconTooltip = (not currColOpt.methodsGeneral and currColOpt.methodsIconTooltip) or (currColOpt.methodsGeneral and generalOpt.methodsIconTooltip) 
+	columnFrame.methodsIconTooltip = (not currColOpt.methodsGeneral and currColOpt.methodsIconTooltip) or (currColOpt.methodsGeneral and generalOpt.methodsIconTooltip)
 	columnFrame.methodsLineClick = (not currColOpt.methodsGeneral and currColOpt.methodsLineClick) or (currColOpt.methodsGeneral and generalOpt.methodsLineClick)
 	columnFrame.methodsLineClickWhisper = (not currColOpt.methodsGeneral and currColOpt.methodsLineClickWhisper) or (currColOpt.methodsGeneral and generalOpt.methodsLineClickWhisper)
 	columnFrame.methodsLineClickMod = (not currColOpt.methodsGeneral and currColOpt.methodsLineClickMod) or (currColOpt.methodsGeneral and generalOpt.methodsLineClickMod)
@@ -11015,7 +10962,6 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.textIconCDStyle = (not currColOpt.textGeneral and currColOpt.textIconCDStyle) or (currColOpt.textGeneral and generalOpt.textIconCDStyle) or defOpt.textIconCDStyle
 
 	columnFrame.textShowTargetName = (not currColOpt.textGeneral and currColOpt.textShowTargetName) or (currColOpt.textGeneral and generalOpt.textShowTargetName)
-
 
 	local blacklistText = (not currColOpt.blacklistGeneral and currColOpt.blacklistText) or (currColOpt.blacklistGeneral and generalOpt.blacklistText) or defOpt.blacklistText
 	columnFrame.BlackList = CreateBlackList(blacklistText)
@@ -11222,7 +11168,7 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 		local frameAnchorTopBottomCol = (not currColOpt.methodsGeneral and currColOpt.frameAnchorTopBottomCol) or (currColOpt.methodsGeneral and generalOpt.frameAnchorTopBottomCol)
 
 		local lastLine = nil
-		for n=1,linesTotal do 
+		for n=1,linesTotal do
 			local line
 			local colLine = columnFrame.lines[n]
 			if columnFrame.ATFenabled then
@@ -11236,9 +11182,9 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 				end
 				colLine:ClearAllPoints()
 				if frameAnchorRightToLeft then
-					colLine:SetPoint("BOTTOMRIGHT", -inLine*frameWidth, line*columnFrame.iconSize+line*frameBetweenLines) 
+					colLine:SetPoint("BOTTOMRIGHT", -inLine*frameWidth, line*columnFrame.iconSize+line*frameBetweenLines)
 				else
-					colLine:SetPoint("BOTTOMLEFT", inLine*frameWidth, line*columnFrame.iconSize+line*frameBetweenLines) 
+					colLine:SetPoint("BOTTOMLEFT", inLine*frameWidth, line*columnFrame.iconSize+line*frameBetweenLines)
 				end
 				colLine.ATFanchored = nil
 			else
@@ -11250,9 +11196,9 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 				end
 				colLine:ClearAllPoints()
 				if frameAnchorRightToLeft then
-					colLine:SetPoint("TOPRIGHT", -inLine*frameWidth, -line*columnFrame.iconSize-line*frameBetweenLines) 
+					colLine:SetPoint("TOPRIGHT", -inLine*frameWidth, -line*columnFrame.iconSize-line*frameBetweenLines)
 				else
-					colLine:SetPoint("TOPLEFT", inLine*frameWidth, -line*columnFrame.iconSize-line*frameBetweenLines) 
+					colLine:SetPoint("TOPLEFT", inLine*frameWidth, -line*columnFrame.iconSize-line*frameBetweenLines)
 				end
 				colLine.ATFanchored = nil
 			end
@@ -11296,7 +11242,7 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.Gwidth = frameWidth*frameColumns
 end
 
-do	
+do
 	local Masque, MSQ_Version = LibStub("Masque", true)
 	if Masque then
 		module.db.Masque = Masque
@@ -11315,7 +11261,7 @@ function module:ReloadAllSplits(argScaleFix)
 
 	local generalOpt = VMRT.ExCD2.colSet[module.db.maxColumns+1]
 	local defOpt = module.db.colsDefaults
-	for i=1,module.db.maxColumns do 
+	for i=1,module.db.maxColumns do
 		local columnFrame = module.frame.colFrame[i]
 		local currColOpt = VMRT.ExCD2.colSet[i]
 
@@ -11334,7 +11280,7 @@ function module:ReloadAllSplits(argScaleFix)
 	if argScaleFix == "ScaleFix" then
 		ExRT.F.SetScaleFix(module.frame,(generalOpt.frameScale or defOpt.frameScale)/100)
 	else
-		module.frame:SetScale((generalOpt.frameScale or defOpt.frameScale)/100) 
+		module.frame:SetScale((generalOpt.frameScale or defOpt.frameScale)/100)
 	end
 	module.frame:SetFrameStrata(generalOpt.frameStrata or defOpt.frameStrata)
 
@@ -11347,13 +11293,13 @@ end
 
 function module:SplitExCD2Window()
 	if VMRT.ExCD2.SplitOpt then
-		for i=1,module.db.maxColumns do 
+		for i=1,module.db.maxColumns do
 			module.frame.colFrame[i]:SetParent(UIParent)
 			module.frame.colFrame[i]:EnableMouse(false)
 		end
 		module.frame:Hide()
 	else
-		for i=1,module.db.maxColumns do 
+		for i=1,module.db.maxColumns do
 			module.frame.colFrame[i]:SetParent(module.frame)
 			ExRT.F.LockMove(module.frame.colFrame[i],nil,module.frame.colFrame[i].lockTexture)
 			ExRT.lib.AddShadowComment(module.frame.colFrame[i],1)
@@ -11366,20 +11312,20 @@ function module:UpdateLockState()
 	if VMRT.ExCD2.lock then
 		ExRT.F.LockMove(module.frame,nil,module.frame.texture)
 		ExRT.lib.AddShadowComment(module.frame,1)
-		if VMRT.ExCD2.SplitOpt then 
-			for i=1,module.db.maxColumns do 
+		if VMRT.ExCD2.SplitOpt then
+			for i=1,module.db.maxColumns do
 				ExRT.F.LockMove(module.frame.colFrame[i],nil,module.frame.colFrame[i].lockTexture)
 				ExRT.lib.AddShadowComment(module.frame.colFrame[i],1)
-			end 
+			end
 		end
 	else
 		ExRT.F.LockMove(module.frame,true,module.frame.texture)
 		ExRT.lib.AddShadowComment(module.frame,nil,L.cd2)
-		if VMRT.ExCD2.SplitOpt then 
-			for i=1,module.db.maxColumns do 
+		if VMRT.ExCD2.SplitOpt then
+			for i=1,module.db.maxColumns do
 				ExRT.F.LockMove(module.frame.colFrame[i],true,module.frame.colFrame[i].lockTexture)
 				ExRT.lib.AddShadowComment(module.frame.colFrame[i],nil,L.cd2,i,72,"OUTLINE")
-			end 
+			end
 		end
 	end
 end
@@ -11418,7 +11364,6 @@ function module:slash(arg1,arg2)
 end
 
 module.db.AllSpells = {
-
 
 	{107574,"WARRIOR,DPS",3,
 		nil,{107574,90,20},{107574,90,20},{401150,90,20},
@@ -11615,9 +11560,6 @@ module.db.AllSpells = {
 	{436358,"WARRIOR",3,
 		{436358,45,0},
 		isTalent=true},
-
-
-
 
 	{391054,"PALADIN,RES",1,
 		{391054,600,0},nil,nil,nil,
@@ -11906,8 +11848,6 @@ module.db.AllSpells = {
 		{432459,60,0},
 		isTalent=true,cdDiff={432804,"*0.8"}},
 
-
-
 	{186257,"HUNTER,MOVE",4,
 		{186257,180,12},nil,nil,nil,
 		durationDiff={339558,3},cdDiff={266921,-30,339558,{-16,-17,-18,-19,-20,-21,-22,-23,-24,-25,-26,-27,-28,-29,-30},336742,"*0.65",203235,"*0.5"},ignoreUseWithAura=375238,changeCdWithAura={381749,"*0.85"}},
@@ -12096,7 +12036,7 @@ module.db.AllSpells = {
 		isTalent=true},
 	{213691,"HUNTER",3,
 		{213691,30,0},
-		isTalent=true,		
+		isTalent=true,
 		CLEU_PREP = [[
 			spell378771_var_213691 = {}
 		]],CLEU_SPELL_DAMAGE=[[
@@ -12135,8 +12075,6 @@ module.db.AllSpells = {
 	{474421,"HUNTER",3,
 		nil,nil,{474421,60,0},
 		isTalent=true},
-
-
 
 	{13750,	"ROGUE,DPS",3,
 		nil,nil,{13750,180,20},nil,
@@ -12329,7 +12267,6 @@ module.db.AllSpells = {
 	{384631,"ROGUE",3,
 		nil,nil,nil,{323654,90,12},
 		isTalent=true},
-
 
 	{204883,"PRIEST",3,
 		nil,nil,{204883,15,0},nil,
@@ -12532,8 +12469,6 @@ module.db.AllSpells = {
 		nil,{421453,240,0},nil,nil,
 		isTalent=true},
 
-
-
 	{48707,	"DEATHKNIGHT,DEF",4,
 		{48707,60,5},
 		durationDiff={205727,"*1.4",207321,5},cdDiff={205727,-20},stopDurWithAuraFade=48707},
@@ -12689,7 +12624,6 @@ module.db.AllSpells = {
 	{327574,"DEATHKNIGHT,DEFTANK",3,
 		nil,{327574,120,0},nil,nil,
 		isTalent=true},
-
 
 	{556,	"SHAMAN",3,
 		{556,600,0},nil,nil,nil},
@@ -13071,7 +13005,6 @@ module.db.AllSpells = {
 		{108270,180,30},
 		isTalent=true},
 
-
 	{342245,"MAGE,DEF",3,
 		{342245,60,10},
 		isTalent=true,stopDurWithAuraFade={342246,110909},startCdAfterAuraApply={110909,342246},cdDiff={342249,-10}},
@@ -13444,7 +13377,6 @@ module.db.AllSpells = {
 		nil,nil,nil,{390612,15,0},
 		isTalent=true},
 
-
 	{104316,"WARLOCK",3,
 		nil,nil,{104316,20,0},nil,
 		isTalent=true,cdDiff={212628,-5}},
@@ -13592,8 +13524,6 @@ module.db.AllSpells = {
 	{442726,"WARLOCK",3,
 		nil,{442726,60,0},
 		isTalent=true},
-
-
 
 	{115181,"MONK",3,
 		nil,{115181,15,0},nil,nil,
@@ -13807,8 +13737,6 @@ module.db.AllSpells = {
 	{387184,"MONK",3,
 		nil,{387184,120,0},
 		isTalent=true},
-
-
 
 	{22812,	"DRUID,DEFTANK,DEF",4,
 		{22812,60,8},nil,nil,nil,nil,
@@ -14062,8 +13990,6 @@ module.db.AllSpells = {
 		nil,nil,nil,{204066,60,8},nil,
 		isTalent=true},
 
-
-
 	{188499,"DEMONHUNTER",3,
 		nil,{188499,15,0},nil,
 		changeCdWithHaste=true,resetBy=191427},
@@ -14298,7 +14224,6 @@ module.db.AllSpells = {
 		nil,nil,{207029,20,0},
 		isTalent=true},
 
-
 	{358267,"EVOKER,MOVE",3,
 		{358267,35,0},
 		hasCharges=365933,ignoreUseWithAura=375234,changeCdWithAura={381748,"*0.85"},resetBy={{357210,441257}},cdDiff={429483,-5}},
@@ -14428,11 +14353,9 @@ module.db.AllSpells = {
 		nil,nil,{377509,60,0},
 		isTalent=true},
 
-
 	{161642,"NO,RES",3,
 		{161642,0,0},
 		afterCombatReset=true,isBattleRes=true},
-
 
 	{90355,	"PET,HUNTER,UTIL",3,
 		{90355,360,40},
@@ -14484,7 +14407,6 @@ module.db.AllSpells = {
 		{19505,15,0}},
 	{33395,	"PET,MAGE",3,
 		{33395,25,0}},
-
 
 	{68992,	"RACIAL",3,
 		{68992,90,10},
@@ -14571,7 +14493,6 @@ module.db.AllSpells = {
 		{436344,120,0},
 		isRacial="EarthenDwarf"},
 
-
 	{67826,	"ITEMS",3,
 		{67826,3600,0},
 		isTalent=true,afterCombatNotReset=true},
@@ -14592,7 +14513,7 @@ module.db.AllSpells = {
 		sameSpell={90631,89479},icon="Interface\\Icons\\inv_guild_standard_horde_a",startCdAfterUse={{90633,120},{90632,120}},item=64400},
 	{187614,"ITEMS",3,
 		{187614,120,15},
-		item={124634,124636,124635}},	
+		item={124634,124636,124635}},
 	{187612,"ITEMS",3,
 		{187612,120,15},
 		item=124638},
@@ -14749,7 +14670,6 @@ module.db.AllSpells = {
 		{431416,300,0},
 		sameSpell={307192,213664,216431,216802,216468,338447,301308,431416,431418,1238009,1238009,1238009},icon=1385244},
 
-
 	{295373,"ESSENCES",3,
 		{295373,30,0},
 		isTalent=true,sameSpell={295373,299349,299353}},
@@ -14807,7 +14727,6 @@ module.db.AllSpells = {
 	{298452,"ESSENCES",3,
 		{298452,60,0},
 		isTalent=true,cdDiff={299376,-15},sameSpell={298452,299376,299378}},
-
 
 	{324739,"COVENANTS",3,
 		{324739,300,240},
@@ -15043,97 +14962,92 @@ module.db.AllSpells = {
 
 if ExRT.isMoP then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	180,	10}},	
-		{20484,	"DRUID",	1,	{20484,	600,	0}},	
-		{6795,	"DRUID",	1,	{6795,	8,	0}},	
-		{740,	"DRUID",	1,	{740,	480,	8}},	
-		{48505,	"DRUID",	1,	nil,{48505,	90,	10}},	
-		{102342,"DRUID",	1,	nil,nil,nil,nil,{102342,60,	12}},	
-		{106898,"DRUID",	1,	{106898,120,	8},	nil,			{77764,	120,	8},	{77761,	120,	8},	},	
+		{29166,	"DRUID",	1,	{29166,	180,	10}},
+		{20484,	"DRUID",	1,	{20484,	600,	0}},
+		{6795,	"DRUID",	1,	{6795,	8,	0}},
+		{740,	"DRUID",	1,	{740,	480,	8}},
+		{48505,	"DRUID",	1,	nil,{48505,	90,	10}},
+		{102342,"DRUID",	1,	nil,nil,nil,nil,{102342,60,	12}},
+		{106898,"DRUID",	1,	{106898,120,	8},	nil,			{77764,	120,	8},	{77761,	120,	8},	},
 
-		{355,	"WARRIOR",	1,	{355,	8,	0}},	
-		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	
-		{871,	"WARRIOR",	1,	{871,	180,	12}},	
-		{676,	"WARRIOR",	1,	{676,	60,	8}},	
-		{55694,	"WARRIOR",	1,	{55694,	60,	5}},	
-		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	
-		{97462,	"WARRIOR",	1,	{97462,	180,	10}},	
-		{114203,"WARRIOR",	1,	{114203,180,	15}},	
-		{114030,"WARRIOR",	1,	{114030,120,	12}},	
-		{114207,"WARRIOR",	1,	{114207,180,	10}},	
-		{118038,"WARRIOR",	1,	nil,	{118038,120,	8},	{118038,120,	8},	nil,			},	
+		{355,	"WARRIOR",	1,	{355,	8,	0}},
+		{12975,	"WARRIOR",	1,	{12975,	180,	20}},
+		{871,	"WARRIOR",	1,	{871,	180,	12}},
+		{676,	"WARRIOR",	1,	{676,	60,	8}},
+		{55694,	"WARRIOR",	1,	{55694,	60,	5}},
+		{64382,	"WARRIOR",	1,	{64382,	300,	10}},
+		{97462,	"WARRIOR",	1,	{97462,	180,	10}},
+		{114203,"WARRIOR",	1,	{114203,180,	15}},
+		{114030,"WARRIOR",	1,	{114030,120,	12}},
+		{114207,"WARRIOR",	1,	{114207,180,	10}},
+		{118038,"WARRIOR",	1,	nil,	{118038,120,	8},	{118038,120,	8},	nil,			},
 
+		{11958,	"MAGE",		1,	{11958,	180,	0}},
+		{12472,	"MAGE",		1,	nil,nil,nil,{12472,	180,	20}},
+		{45438,	"MAGE",		1,	{45438,	300,	10}},
+		{55342,	"MAGE",		1,	{55342,	180,	30}},
+		{80353,	"MAGE",		1,	{80353,	300,	40}},
 
-		{11958,	"MAGE",		1,	{11958,	180,	0}},	
-		{12472,	"MAGE",		1,	nil,nil,nil,{12472,	180,	20}},	
-		{45438,	"MAGE",		1,	{45438,	300,	10}},	
-		{55342,	"MAGE",		1,	{55342,	180,	30}},	
-		{80353,	"MAGE",		1,	{80353,	300,	40}},	
+		{642,	"PALADIN",	1,	{642,	300,	8}},
+		{633,	"PALADIN",	1,	{633,	600,	0}},
+		{31884,	"PALADIN",	1,	{31884,	180,	20}},
+		{1022,	"PALADIN",	1,	{1022,	300,	10}},
+		{1044,	"PALADIN",	1,	{1044,	25,	6}},
+		{1038,	"PALADIN",	1,	{1038,	120,	10}},
+		{6940,	"PALADIN",	1,	{6940,	120,	12}},
+		{62124,	"PALADIN",	1,	{62124,	8,	0}},
+		{31821,	"PALADIN",	1,	{31821,	180,	6}},
+		{54428,	"PALADIN",	1,	{54428,	120,	9}},
+		{114039,"PALADIN",	1,	{114039,30,	6}},
 
-		{642,	"PALADIN",	1,	{642,	300,	8}},	
-		{633,	"PALADIN",	1,	{633,	600,	0}},	
-		{31884,	"PALADIN",	1,	{31884,	180,	20}},	
-		{1022,	"PALADIN",	1,	{1022,	300,	10}},	
-		{1044,	"PALADIN",	1,	{1044,	25,	6}},	
-		{1038,	"PALADIN",	1,	{1038,	120,	10}},	
-		{6940,	"PALADIN",	1,	{6940,	120,	12}},	
-		{62124,	"PALADIN",	1,	{62124,	8,	0}},	
-		{31821,	"PALADIN",	1,	{31821,	180,	6}},	
-		{54428,	"PALADIN",	1,	{54428,	120,	9}},	
-		{114039,"PALADIN",	1,	{114039,30,	6}},	
+		{16190,	"SHAMAN",	1,	nil,nil,nil,{16190,	180,	12}},
+		{98008,	"SHAMAN",	1,	nil,nil,nil,{98008,	180,	6}},
+		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},
+		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},
+		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},
+		{2894, 	"SHAMAN",	1,	{2894,	300,	60}},
+		{2062, 	"SHAMAN",	1,	{2062, 	300,	60}},
+		{108280,"SHAMAN",	1,	{108280,180,	10}},
+		{108281,"SHAMAN",	1,	{108281,120,	10}},
+		{120668,"SHAMAN",	1,	{120668,300,	10}},
 
-		{16190,	"SHAMAN",	1,	nil,nil,nil,{16190,	180,	12}},	
-		{98008,	"SHAMAN",	1,	nil,nil,nil,{98008,	180,	6}},	
-		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	
-		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	
-		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	
-		{2894, 	"SHAMAN",	1,	{2894,	300,	60}},	
-		{2062, 	"SHAMAN",	1,	{2062, 	300,	60}},	
-		{108280,"SHAMAN",	1,	{108280,180,	10}},	
-		{108281,"SHAMAN",	1,	{108281,120,	10}},	
-		{120668,"SHAMAN",	1,	{120668,300,	10}},	
+		{20707,	"WARLOCK",	1,	{20707,	600,	0}},
+		{110913,"WARLOCK",	1,	{110913,180,	8}},
 
+		{34477, "HUNTER",	1,	{34477,	30,	0}},
+		{19577, "HUNTER",	1,	{19577,	60,	3}},
+		{5384, 	"HUNTER",	1,	{5384,	30,	0}},
 
-		{20707,	"WARLOCK",	1,	{20707,	600,	0}},	
-		{110913,"WARLOCK",	1,	{110913,180,	8}},	
+		{64843, "PRIEST",	1,	nil,nil,{64843,	180,	8}},
+		{62618, "PRIEST",	1,	nil,{62618,	180,	10}},
+		{6346, 	"PRIEST",	1,	{6346,	180,	0}},
+		{10060, "PRIEST",	1,	{10060,	120,	15}},
+		{64901, "PRIEST",	1,	{64901,	360,	0}},
+		{47788, "PRIEST",	1,	nil,nil,{47788,	180,	10}},
+		{33206, "PRIEST",	1,	nil,{33206,	180,	8}},
+		{15286,	"PRIEST",	1,	nil,nil,nil,{15286,	180,	15}},
+		{73325,	"PRIEST",	1,	{73325,	90,	0}},
+		{108968,"PRIEST",	1,	{108968,300,	0},	nil,			nil,			{142723,600,	0},	},
+		{109964,"PRIEST",	1,	nil,			{109964,60,	10},	nil,			nil,			},
 
-		{34477, "HUNTER",	1,	{34477,	30,	0}},	
-		{19577, "HUNTER",	1,	{19577,	60,	3}},	
-		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	
+		{5277, 	"ROGUE",	1,	{5277,	120,	10}},
+		{57934, "ROGUE",	1,	{57934,	30,	6}},
+		{76577,	"ROGUE",	1,	{76577,	180,	5}},
 
-		{64843, "PRIEST",	1,	nil,nil,{64843,	180,	8}}, 	
-		{62618, "PRIEST",	1,	nil,{62618,	180,	10}}, 	
-		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	
-		{10060, "PRIEST",	1,	{10060,	120,	15}},	
-		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	
-		{47788, "PRIEST",	1,	nil,nil,{47788,	180,	10}}, 	
-		{33206, "PRIEST",	1,	nil,{33206,	180,	8}}, 	
-		{15286,	"PRIEST",	1,	nil,nil,nil,{15286,	180,	15}},	
-		{73325,	"PRIEST",	1,	{73325,	90,	0}},	
-		{108968,"PRIEST",	1,	{108968,300,	0},	nil,			nil,			{142723,600,	0},	},	
-		{109964,"PRIEST",	1,	nil,			{109964,60,	10},	nil,			nil,			},	
+		{49576,	"DEATHKNIGHT",	1,	{49576,	25,	0}},
+		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},
+		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},
+		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},
+		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},
+		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	3}},
+		{49028,	"DEATHKNIGHT",	1,	nil,{49028,	90,	12}},
+		{49016,	"DEATHKNIGHT",	1,	nil,nil,nil,{49016,	180,	30}},
+		{108199,"DEATHKNIGHT",	1,	{108199,60,	0}},
 
-
-		{5277, 	"ROGUE",	1,	{5277,	120,	10}},	
-		{57934, "ROGUE",	1,	{57934,	30,	6}},	
-		{76577,	"ROGUE",	1,	{76577,	180,	5}},	
-
-
-		{49576,	"DEATHKNIGHT",	1,	{49576,	25,	0}},	
-		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	
-		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	
-		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	
-		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	
-		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	3}},	
-		{49028,	"DEATHKNIGHT",	1,	nil,{49028,	90,	12}},	
-		{49016,	"DEATHKNIGHT",	1,	nil,nil,nil,{49016,	180,	30}},	
-		{108199,"DEATHKNIGHT",	1,	{108199,60,	0}},	
-
-
-		{115213,"MONK",		1,	nil,			{115213,180,	6},	nil,			nil,			},	
-		{115310,"MONK",		1,	nil,			nil,			nil,			{115310,180,	0},	},	
-		{115176,"MONK",		1,	{115176,180,	8},	nil,			nil,			nil,			},	
-		{116849,"MONK",		1,	nil,			nil,			nil,			{116849,120,	12},	},	
+		{115213,"MONK",		1,	nil,			{115213,180,	6},	nil,			nil,			},
+		{115310,"MONK",		1,	nil,			nil,			nil,			{115310,180,	0},	},
+		{115176,"MONK",		1,	{115176,180,	8},	nil,			nil,			nil,			},
+		{116849,"MONK",		1,	nil,			nil,			nil,			{116849,120,	12},	},
 
 	}
 
@@ -15142,24 +15056,24 @@ if ExRT.isMoP then
 	module.db.spell_autoTalent[53503] = 70
 
 	ExRT.F.table_add2(module.db.spell_isTalent,{
-		[55694]=2,	[103840]=2,	[107566]=3,	[102060]=3,	[46924]=4,	[46968]=4,	[118000]=4,	
-		[114028]=5,	[114029]=5,	[114030]=5,	[107574]=6,	[12292]=6,	[107570]=6,	[85499]=1,	
-		[105593]=2,	[20066]=2,	[114163]=3,	[20925]=3,	[114039]=4,	[105809]=5,	[114165]=6,	
-		[114158]=6,	[114157]=6,	[109248]=2,	[19386]=2,	[19577]=2,	[109304]=3,	[109260]=3,	
-		[82726]=4,	[120679]=4,	[131894]=5,	[120697]=5,	[117050]=6,	[109259]=6,	[120360]=6,	
-		[74001]=2,	[36554]=4,	[137619]=6,	[108920]=1,	[108921]=1,	[123040]=3,	[19236]=4,	
-		[112833]=4,	[10060]=5,	[121135]=6,	[127632]=6,	[110744]=6,	[122121]=6,	[120517]=6,	
-		[120644]=6,	[123693]=1,	[115989]=1,	[49039]=2,	[51052]=2,	[96268]=3,	[108194]=3,	
-		[48743]=4,	[108199]=6,	[108200]=6,	[108201]=6,	[108270]=1,	[108271]=1,	[51485]=2,	
-		[108273]=2,	[108285]=3,	[108287]=3,	[16166]=4,	[16188]=4,	[108281]=5,	[117014]=6,	
-		[12043]=1,	[108843]=1,	[115610]=2,	[11426]=2,	[113724]=3,	[111264]=3,	[102051]=3,	
-		[110959]=4,	[11958]=4,	[112948]=5,	[1463]=6,	[108359]=1,	[47897]=2,	[6789]=2,	
-		[30283]=2,	[108416]=3,	[110913]=3,	[111397]=4,	[108482]=4,	[108501]=5,	[108503]=5,	
-		[108508]=6,	[116841]=1,	[115098]=2,	[124081]=2,	[123986]=2,	[116844]=4,	[119392]=4,	
-		[119381]=4,	[122278]=5,	[122783]=5,	[116847]=6,	[123904]=6,	[102280]=1,	[132302]=1,	
-		[108238]=2,	[102351]=2,	[102359]=3,	[132469]=3,	[106731]=4,	[102560]=4,	[102543]=4,	
-		[102558]=4,	[33891]=4,	[99]=5,		[102793]=5,	[5211]=5,	[108288]=6,	[108291]=6,	
-		[108292]=6,	[108293]=6,	[108294]=6,	[124974]=6,	
+		[55694]=2,	[103840]=2,	[107566]=3,	[102060]=3,	[46924]=4,	[46968]=4,	[118000]=4,
+		[114028]=5,	[114029]=5,	[114030]=5,	[107574]=6,	[12292]=6,	[107570]=6,	[85499]=1,
+		[105593]=2,	[20066]=2,	[114163]=3,	[20925]=3,	[114039]=4,	[105809]=5,	[114165]=6,
+		[114158]=6,	[114157]=6,	[109248]=2,	[19386]=2,	[19577]=2,	[109304]=3,	[109260]=3,
+		[82726]=4,	[120679]=4,	[131894]=5,	[120697]=5,	[117050]=6,	[109259]=6,	[120360]=6,
+		[74001]=2,	[36554]=4,	[137619]=6,	[108920]=1,	[108921]=1,	[123040]=3,	[19236]=4,
+		[112833]=4,	[10060]=5,	[121135]=6,	[127632]=6,	[110744]=6,	[122121]=6,	[120517]=6,
+		[120644]=6,	[123693]=1,	[115989]=1,	[49039]=2,	[51052]=2,	[96268]=3,	[108194]=3,
+		[48743]=4,	[108199]=6,	[108200]=6,	[108201]=6,	[108270]=1,	[108271]=1,	[51485]=2,
+		[108273]=2,	[108285]=3,	[108287]=3,	[16166]=4,	[16188]=4,	[108281]=5,	[117014]=6,
+		[12043]=1,	[108843]=1,	[115610]=2,	[11426]=2,	[113724]=3,	[111264]=3,	[102051]=3,
+		[110959]=4,	[11958]=4,	[112948]=5,	[1463]=6,	[108359]=1,	[47897]=2,	[6789]=2,
+		[30283]=2,	[108416]=3,	[110913]=3,	[111397]=4,	[108482]=4,	[108501]=5,	[108503]=5,
+		[108508]=6,	[116841]=1,	[115098]=2,	[124081]=2,	[123986]=2,	[116844]=4,	[119392]=4,
+		[119381]=4,	[122278]=5,	[122783]=5,	[116847]=6,	[123904]=6,	[102280]=1,	[132302]=1,
+		[108238]=2,	[102351]=2,	[102359]=3,	[132469]=3,	[106731]=4,	[102560]=4,	[102543]=4,
+		[102558]=4,	[33891]=4,	[99]=5,		[102793]=5,	[5211]=5,	[108288]=6,	[108291]=6,
+		[108292]=6,	[108293]=6,	[108294]=6,	[124974]=6,
 	})
 
 	ExRT.F.table_add2(module.db.spell_charge_fix,{
@@ -15206,7 +15120,7 @@ if ExRT.isMoP then
 		[12042] = {62210,"*2"},
 		[61336] = {114223,"*0.5"},
 		[52174] = {159708,3},
-		[47585] = {159598,3},	
+		[47585] = {159598,3},
 		[51533] = {159640,-15},
 		[113860] = {159665,"*0.5"},
 		[113861] = {159665,"*0.5"},
@@ -15275,7 +15189,7 @@ if ExRT.isMoP then
 		[113858] = {159665,"*0.5"},
 		[115080] = {123391,120},
 		[119996] = {123023,-5},
-	
+
 		[31842] = {144613,-60,162604,"*0.5"},
 		[1719] = {123144,-90},
 		[12975] = {123146,-60},
@@ -15297,37 +15211,37 @@ if ExRT.isMoP then
 		[31884] = {53503,-60},
 	})
 
-	ExRT.F.table_add2(module.db.tierSetsSpells,{	
-		[65161] = {nil,144613},		
-		[65141] = {nil,123103},		
-		[66141] = {123104,nil},		
-		[71141] = {nil,123144},		
-		[73141] = {123146,nil},		
-		[250151] = {138195,nil},	
-		[250141] = {123079,nil},	
-		[62141] = {nil,123101},		
-		[62162] = {nil,131619},		
-		[256141] = {nil,123113},	
-		[262162] = {nil,131549},	
-		[104141] = {123086,nil},	
-		[105141] = {nil,123089},	
-		[105162] = {38417,131739},	
-		[270151] = {nil,138289},	
-		[269141] = {123149,nil},	
-		[259141] = {nil,123122},	
-		[11171] = {{165437},{166677}},	
-		[7171] = {{165605},nil},	
+	ExRT.F.table_add2(module.db.tierSetsSpells,{
+		[65161] = {nil,144613},
+		[65141] = {nil,123103},
+		[66141] = {123104,nil},
+		[71141] = {nil,123144},
+		[73141] = {123146,nil},
+		[250151] = {138195,nil},
+		[250141] = {123079,nil},
+		[62141] = {nil,123101},
+		[62162] = {nil,131619},
+		[256141] = {nil,123113},
+		[262162] = {nil,131549},
+		[104141] = {123086,nil},
+		[105141] = {nil,123089},
+		[105162] = {38417,131739},
+		[270151] = {nil,138289},
+		[269141] = {123149,nil},
+		[259141] = {nil,123122},
+		[11171] = {{165437},{166677}},
+		[7171] = {{165605},nil},
 	})
 
 	ExRT.F.table_add2(module.db.tierSetsList, {
 		[99377] = 65161, [99378] = 65161, [99375] = 65161, [99376] = 65161, [99374] = 65161, [99133] = 65161, [99124] = 65161, [99125] = 65161, [99134] = 65161, [99135] = 65161, [99626] = 65161, [99666] = 65161, [99656] = 65161, [99648] = 65161, [99665] = 65161, [99003] = 65161, [98980] = 65161, [99076] = 65161, [98982] = 65161, [98979] = 65161,
 		[87108] = 65141, [87107] = 65141, [87106] = 65141, [87105] = 65141, [87104] = 65141, [85344] = 65141, [85345] = 65141, [85346] = 65141, [85347] = 65141, [85348] = 65141, [86684] = 65141, [86685] = 65141, [86686] = 65141, [86687] = 65141, [86688] = 65141,
 		[87113] = 66141, [87112] = 66141, [87111] = 66141, [87110] = 66141, [87109] = 66141, [85319] = 66141, [85320] = 66141, [85321] = 66141, [85322] = 66141, [85323] = 66141, [86659] = 66141, [86660] = 66141, [86661] = 66141, [86662] = 66141, [86663] = 66141,
-		[87196] = 71141, [87195] = 71141, [87194] = 71141, [87193] = 71141, [87192] = 71141,  [85332] = 71141, [85329] = 71141, [85330] = 71141, [85331] = 71141, [85333] = 71141, [86669] = 71141, [86670] = 71141, [86671] = 71141, [86672] = 71141, [86673] = 71141,	
-		[87201] = 73141, [87199] = 73141, [87200] = 73141, [87198] = 73141, [87197] = 73141, [85324] = 73141, [85325] = 73141, [85326] = 73141, [85327] = 73141, [85328] = 73141, [86664] = 73141, [86665] = 73141, [86666] = 73141, [86667] = 73141, [86668] = 73141,	
-		[96574] = 250151, [96575] = 250151, [96576] = 250151, [96578] = 250151, [96577] = 250151, [95230] = 250151, [95231] = 250151, [95232] = 250151, [95233] = 250151, [95234] = 250151, [95830] = 250151, [95831] = 250151, [95832] = 250151, [95833] = 250151, [95834] = 250151,	
-		[86922] = 250141, [86921] = 250141, [86919] = 250141, [86920] = 250141, [86918] = 250141, [85314] = 250141, [85315] = 250141, [85316] = 250141, [85317] = 250141, [85318] = 250141, [86654] = 250141, [86655] = 250141, [86656] = 250141, [86657] = 250141, [86658] = 250141,	
-		[87011] = 62141, [87010] = 62141, [87009] = 62141, [87008] = 62141, [87007] = 62141, [85374] = 62141, [85375] = 62141, [85376] = 62141, [85377] = 62141, [85378] = 62141, [86714] = 62141, [86715] = 62141, [86716] = 62141, [86717] = 62141, [86718] = 62141,	
+		[87196] = 71141, [87195] = 71141, [87194] = 71141, [87193] = 71141, [87192] = 71141,  [85332] = 71141, [85329] = 71141, [85330] = 71141, [85331] = 71141, [85333] = 71141, [86669] = 71141, [86670] = 71141, [86671] = 71141, [86672] = 71141, [86673] = 71141,
+		[87201] = 73141, [87199] = 73141, [87200] = 73141, [87198] = 73141, [87197] = 73141, [85324] = 73141, [85325] = 73141, [85326] = 73141, [85327] = 73141, [85328] = 73141, [86664] = 73141, [86665] = 73141, [86666] = 73141, [86667] = 73141, [86668] = 73141,
+		[96574] = 250151, [96575] = 250151, [96576] = 250151, [96578] = 250151, [96577] = 250151, [95230] = 250151, [95231] = 250151, [95232] = 250151, [95233] = 250151, [95234] = 250151, [95830] = 250151, [95831] = 250151, [95832] = 250151, [95833] = 250151, [95834] = 250151,
+		[86922] = 250141, [86921] = 250141, [86919] = 250141, [86920] = 250141, [86918] = 250141, [85314] = 250141, [85315] = 250141, [85316] = 250141, [85317] = 250141, [85318] = 250141, [86654] = 250141, [86655] = 250141, [86656] = 250141, [86657] = 250141, [86658] = 250141,
+		[87011] = 62141, [87010] = 62141, [87009] = 62141, [87008] = 62141, [87007] = 62141, [85374] = 62141, [85375] = 62141, [85376] = 62141, [85377] = 62141, [85378] = 62141, [86714] = 62141, [86715] = 62141, [86716] = 62141, [86717] = 62141, [86718] = 62141,
 		[84413] = 62162, [84414] = 62162, [84415] = 62162, [84416] = 62162, [84417] = 62162, [84837] = 62162, [84855] = 62162, [84875] = 62162, [84904] = 62162, [84917] = 62162, [85016] = 62162, [85031] = 62162, [85062] = 62162, [85068] = 62162, [85085] = 62162, [88251] = 62162, [88252] = 62162, [88253] = 62162, [88254] = 62162, [88255] = 62162, [91232] = 62162, [91233] = 62162, [91234] = 62162, [91235] = 62162, [91236] = 62162, [91237] = 62162, [91238] = 62162, [91239] = 62162, [91240] = 62162, [91241] = 62162, [91585] = 62162, [91587] = 62162, [91589] = 62162, [91591] = 62162, [91593] = 62162, [93499] = 62162, [93500] = 62162, [93501] = 62162, [93502] = 62162, [93503] = 62162, [94362] = 62162, [94381] = 62162, [94389] = 62162, [94431] = 62162, [94451] = 62162, [98825] = 62162, [98826] = 62162, [98827] = 62162, [98828] = 62162, [98829] = 62162, [99852] = 62162, [99853] = 62162, [99854] = 62162, [99855] = 62162, [99856] = 62162, [100032] = 62162, [100051] = 62162, [100059] = 62162, [100101] = 62162, [100121] = 62162, [100328] = 62162, [100329] = 62162, [100330] = 62162, [100331] = 62162, [100332] = 62162, [100333] = 62162, [100334] = 62162, [100335] = 62162, [100336] = 62162, [100337] = 62162, [100592] = 62162, [100611] = 62162, [100619] = 62162, [100661] = 62162, [100681] = 62162, [102648] = 62162, [102667] = 62162, [102673] = 62162, [102715] = 62162, [102735] = 62162, [102845] = 62162, [102864] = 62162, [102870] = 62162, [102912] = 62162, [102932] = 62162, [103224] = 62162, [103225] = 62162, [103226] = 62162, [103227] = 62162, [103228] = 62162, [103421] = 62162, [103422] = 62162, [103423] = 62162, [103424] = 62162, [103425] = 62162,
 		[85359] = 256141, [85360] = 256141, [85361] = 256141, [85362] = 256141, [85363] = 256141, [86699] = 256141, [86700] = 256141, [86701] = 256141, [86702] = 256141, [86703] = 256141, [87114] = 256141, [87115] = 256141, [87116] = 256141, [87117] = 256141, [87118] = 256141,
 		[85379] = 104141, [85380] = 104141, [85381] = 104141, [85382] = 104141, [85383] = 104141, [86719] = 104141, [86720] = 104141, [86721] = 104141, [86722] = 104141, [86723] = 104141, [86938] = 104141, [86939] = 104141, [86940] = 104141, [86941] = 104141, [86942] = 104141,
@@ -15337,9 +15251,9 @@ if ExRT.isMoP then
 		[95270] = 270151, [95271] = 270151, [95272] = 270151, [95273] = 270151, [95274] = 270151, [95900] = 270151, [95901] = 270151, [95902] = 270151, [95903] = 270151, [95904] = 270151, [96644] = 270151, [96645] = 270151, [96646] = 270151, [96647] = 270151, [96648] = 270151,
 		[85394] = 269141, [85395] = 269141, [85396] = 269141, [85397] = 269141, [85398] = 269141, [86734] = 269141, [86735] = 269141, [86736] = 269141, [86737] = 269141, [86738] = 269141, [87084] = 269141, [87085] = 269141, [87086] = 269141, [87087] = 269141, [87088] = 269141,
 		[85299] = 259141, [85300] = 259141, [85301] = 259141, [85302] = 259141, [85303] = 259141, [86639] = 259141, [86640] = 259141, [86641] = 259141, [86642] = 259141, [86643] = 259141, [87124] = 259141, [87125] = 259141, [87126] = 259141, [87127] = 259141, [87128] = 259141,
-		[115540] = 11171, [115541] = 11171, [115542] = 11171, [115543] = 11171, [115544] = 11171, 
-		[115575] = 7171, [115576] = 7171, [115577] = 7171, [115578] = 7171, [115579] = 7171, 
-		
+		[115540] = 11171, [115541] = 11171, [115542] = 11171, [115543] = 11171, [115544] = 11171,
+		[115575] = 7171, [115576] = 7171, [115577] = 7171, [115578] = 7171, [115579] = 7171,
+
 	})
 
 	ExRT.F.table_add2(module.db.spell_talentReplaceOther,{
@@ -15357,7 +15271,7 @@ if ExRT.isMoP then
 		[43265] = 152280,
 		[45438] = 157913,
 	})
-	
+
 	ExRT.F.table_add2(module.db.spell_aura_list,{
 		[109964]=109964,
 		[33206]=33206,
@@ -15392,7 +15306,7 @@ if ExRT.isMoP then
 		[122278]=122278,
 		[112071]=112071,
 	})
-	
+
 	ExRT.F.table_add2(module.db.spell_afterCombatReset,{
 		[740]=true,
 		[86659]=true,
@@ -15443,81 +15357,80 @@ if ExRT.isMoP then
 	ExRT.F.table_add2(module.db.spell_reduceCdByAuraFade,{
 		[31850]={{31850,159548},-120},
 	})
-	
 
 elseif ExRT.isCata then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	180,	10}},	
-		{20484,	"DRUID",	1,	{20484,	600,	0}},	
-		{6795,	"DRUID",	1,	{6795,	8,	0}},	
-		{740,	"DRUID",	1,	{740,	480,	8}},	
-		{5209,	"DRUID",	1,	{5209,	180,	6}},	
-		{33891,	"DRUID",	1,	{33891,	180,	25}},	
-		{48505,	"DRUID",	1,	{48505,	90,	10}},	
-		{50334,	"DRUID",	1,	{50334,	180,	15}},	
+		{29166,	"DRUID",	1,	{29166,	180,	10}},
+		{20484,	"DRUID",	1,	{20484,	600,	0}},
+		{6795,	"DRUID",	1,	{6795,	8,	0}},
+		{740,	"DRUID",	1,	{740,	480,	8}},
+		{5209,	"DRUID",	1,	{5209,	180,	6}},
+		{33891,	"DRUID",	1,	{33891,	180,	25}},
+		{48505,	"DRUID",	1,	{48505,	90,	10}},
+		{50334,	"DRUID",	1,	{50334,	180,	15}},
 
-		{355,	"WARRIOR",	1,	{355,	8,	0}},	
-		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	
-		{871,	"WARRIOR",	1,	{871,	300,	10}},	
-		{1161,	"WARRIOR",	1,	{1161,	180,	6}},	
-		{12809,	"WARRIOR",	1,	{12809,	30,	5}},	
-		{676,	"WARRIOR",	1,	{676,	60,	10}},	
-		{55694,	"WARRIOR",	1,	{55694,	180,	10}},	
-		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	
-		{97462,	"WARRIOR",	1,	{97462,	180,	10}},	
+		{355,	"WARRIOR",	1,	{355,	8,	0}},
+		{12975,	"WARRIOR",	1,	{12975,	180,	20}},
+		{871,	"WARRIOR",	1,	{871,	300,	10}},
+		{1161,	"WARRIOR",	1,	{1161,	180,	6}},
+		{12809,	"WARRIOR",	1,	{12809,	30,	5}},
+		{676,	"WARRIOR",	1,	{676,	60,	10}},
+		{55694,	"WARRIOR",	1,	{55694,	180,	10}},
+		{64382,	"WARRIOR",	1,	{64382,	300,	10}},
+		{97462,	"WARRIOR",	1,	{97462,	180,	10}},
 
-		{11958,	"MAGE",		1,	{11958,	480,	0}},	
-		{12472,	"MAGE",		1,	{12472,	180,	20}},	
-		{45438,	"MAGE",		1,	{45438,	300,	10}},	
-		{55342,	"MAGE",		1,	{55342,	180,	30}},	
+		{11958,	"MAGE",		1,	{11958,	480,	0}},
+		{12472,	"MAGE",		1,	{12472,	180,	20}},
+		{45438,	"MAGE",		1,	{45438,	300,	10}},
+		{55342,	"MAGE",		1,	{55342,	180,	30}},
 
-		{642,	"PALADIN",	1,	{642,	300,	8}},	
-		{633,	"PALADIN",	1,	{633,	600,	0}},	
-		{86150,	"PALADIN",	1,	{86150,	300,	0}},	
-		{31884,	"PALADIN",	1,	{31884,	180,	20}},	
-		{1022,	"PALADIN",	1,	{1022,	300,	10}},	
-		{1044,	"PALADIN",	1,	{1044,	25,	6}},	
-		{1038,	"PALADIN",	1,	{1038,	120,	10}},	
-		{6940,	"PALADIN",	1,	{6940,	120,	12}},	
-		{62124,	"PALADIN",	1,	{62124,	8,	0}},	
-		{31821,	"PALADIN",	1,	{31821,	120,	6}},	
-		{54428,	"PALADIN",	1,	{54428,	120,	9}},	
-		{70940, "PALADIN", 	1, 	{70940, 180, 	6}}, 	
+		{642,	"PALADIN",	1,	{642,	300,	8}},
+		{633,	"PALADIN",	1,	{633,	600,	0}},
+		{86150,	"PALADIN",	1,	{86150,	300,	0}},
+		{31884,	"PALADIN",	1,	{31884,	180,	20}},
+		{1022,	"PALADIN",	1,	{1022,	300,	10}},
+		{1044,	"PALADIN",	1,	{1044,	25,	6}},
+		{1038,	"PALADIN",	1,	{1038,	120,	10}},
+		{6940,	"PALADIN",	1,	{6940,	120,	12}},
+		{62124,	"PALADIN",	1,	{62124,	8,	0}},
+		{31821,	"PALADIN",	1,	{31821,	120,	6}},
+		{54428,	"PALADIN",	1,	{54428,	120,	9}},
+		{70940, "PALADIN", 	1, 	{70940, 180, 	6}},
 
-		{16190,	"SHAMAN",	1,	{16190,	180,	12}},	
-		{98008,	"SHAMAN",	1,	{98008,	180,	6}},	
-		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	
-		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	
-		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	
-		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},	
-		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},	
+		{16190,	"SHAMAN",	1,	{16190,	180,	12}},
+		{98008,	"SHAMAN",	1,	{98008,	180,	6}},
+		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},
+		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},
+		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},
+		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},
+		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},
 
-		{20707,	"WARLOCK",	1,	{20707,	900,	0}},	
+		{20707,	"WARLOCK",	1,	{20707,	900,	0}},
 
-		{34477, "HUNTER",	1,	{34477,	30,	0}},	
-		{19577, "HUNTER",	1,	{19577,	60,	3}},	
-		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	
+		{34477, "HUNTER",	1,	{34477,	30,	0}},
+		{19577, "HUNTER",	1,	{19577,	60,	3}},
+		{5384, 	"HUNTER",	1,	{5384,	30,	0}},
 
-		{64843, "PRIEST",	1,	{64843,	480,	8}}, 	
-		{62618, "PRIEST",	1,	{62618,	180,	10}}, 	
-		{724, 	"PRIEST",	1,	{724,	180,	0}}, 	
-		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	
-		{10060, "PRIEST",	1,	{10060,	120,	15}},	
-		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	
-		{47788, "PRIEST",	1,	{47788,	180,	10}}, 	
-		{33206, "PRIEST",	1,	{33206,	180,	8}}, 	
+		{64843, "PRIEST",	1,	{64843,	480,	8}},
+		{62618, "PRIEST",	1,	{62618,	180,	10}},
+		{724, 	"PRIEST",	1,	{724,	180,	0}},
+		{6346, 	"PRIEST",	1,	{6346,	180,	0}},
+		{10060, "PRIEST",	1,	{10060,	120,	15}},
+		{64901, "PRIEST",	1,	{64901,	360,	0}},
+		{47788, "PRIEST",	1,	{47788,	180,	10}},
+		{33206, "PRIEST",	1,	{33206,	180,	8}},
 
-		{5277, 	"ROGUE",	1,	{5277,	180,	15}},	
-		{57934, "ROGUE",	1,	{57934,	30,	6}},	
+		{5277, 	"ROGUE",	1,	{5277,	180,	15}},
+		{57934, "ROGUE",	1,	{57934,	30,	6}},
 
-		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},	
-		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	
-		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	
-		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	
-		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	
-		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	10}},	
-		{49028,	"DEATHKNIGHT",	1,	{49028,	90,	12}},	
-		{49016,	"DEATHKNIGHT",	1,	{49016,	180,	30}},	
+		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},
+		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},
+		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},
+		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},
+		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},
+		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	10}},
+		{49028,	"DEATHKNIGHT",	1,	{49028,	90,	12}},
+		{49016,	"DEATHKNIGHT",	1,	{49016,	180,	30}},
 	}
 	module.db.spell_isTalent[GetSpellInfo(16190) or "spell:16190"] = true	module.db.spell_isTalent[16190] = true
 	module.db.spell_isTalent[GetSpellInfo(10060) or "spell:10060"] = true	module.db.spell_isTalent[10060] = true
@@ -15574,71 +15487,71 @@ elseif ExRT.isCata then
 	module.db.spell_sharingCD[GetSpellInfo(31884) or "spell:31884"] = {[GetSpellInfo(642) or "spell:642"]=30}
 elseif ExRT.isLK then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	180,	20}},	
-		{20748,	"DRUID",	1,	{20748,	600,	0}},	
-		{6795,	"DRUID",	1,	{6795,	8,	0}},	
-		{9863,	"DRUID",	1,	{9863,	480,	8}},	
-		{5209,	"DRUID",	1,	{5209,	180,	6}},	
+		{29166,	"DRUID",	1,	{29166,	180,	20}},
+		{20748,	"DRUID",	1,	{20748,	600,	0}},
+		{6795,	"DRUID",	1,	{6795,	8,	0}},
+		{9863,	"DRUID",	1,	{9863,	480,	8}},
+		{5209,	"DRUID",	1,	{5209,	180,	6}},
 
-		{355,	"WARRIOR",	1,	{355,	8,	0}},	
-		{12975,	"WARRIOR",	1,	{12975,	180,	20}},	
-		{871,	"WARRIOR",	1,	{871,	300,	10}},	
-		{1161,	"WARRIOR",	1,	{1161,	180,	6}},	
-		{12809,	"WARRIOR",	1,	{12809,	30,	5}},	
-		{676,	"WARRIOR",	1,	{676,	60,	10}},	
-		{55694,	"WARRIOR",	1,	{55694,	180,	10}},	
-		{64382,	"WARRIOR",	1,	{64382,	300,	10}},	
+		{355,	"WARRIOR",	1,	{355,	8,	0}},
+		{12975,	"WARRIOR",	1,	{12975,	180,	20}},
+		{871,	"WARRIOR",	1,	{871,	300,	10}},
+		{1161,	"WARRIOR",	1,	{1161,	180,	6}},
+		{12809,	"WARRIOR",	1,	{12809,	30,	5}},
+		{676,	"WARRIOR",	1,	{676,	60,	10}},
+		{55694,	"WARRIOR",	1,	{55694,	180,	10}},
+		{64382,	"WARRIOR",	1,	{64382,	300,	10}},
 
-		{11958,	"MAGE",		1,	{11958,	480,	0}},	
-		{12472,	"MAGE",		1,	{12472,	180,	20}},	
-		{45438,	"MAGE",		1,	{45438,	300,	10}},	
-		{55342,	"MAGE",		1,	{55342,	180,	30}},	
+		{11958,	"MAGE",		1,	{11958,	480,	0}},
+		{12472,	"MAGE",		1,	{12472,	180,	20}},
+		{45438,	"MAGE",		1,	{45438,	300,	10}},
+		{55342,	"MAGE",		1,	{55342,	180,	30}},
 
-		{642,	"PALADIN",	1,	{642,	300,	12}},	
-		{10310,	"PALADIN",	1,	{10310,	1200,	0}},	
-		{19752,	"PALADIN",	1,	{19752,	600,	180}},	
-		{31884,	"PALADIN",	1,	{31884,	180,	20}},	
-		{10278,	"PALADIN",	1,	{10278,	300,	10}},	
-		{1044,	"PALADIN",	1,	{1044,	25,	6}},	
-		{1038,	"PALADIN",	1,	{1038,	120,	10}},	
-		{6940,	"PALADIN",	1,	{6940,	120,	12}},	
-		{62124,	"PALADIN",	1,	{62124,	8,	0}},	
-		{64205,	"PALADIN",	1,	{64205,	120,	10}},	
-		{31821,	"PALADIN",	1,	{31821,	120,	6}},	
+		{642,	"PALADIN",	1,	{642,	300,	12}},
+		{10310,	"PALADIN",	1,	{10310,	1200,	0}},
+		{19752,	"PALADIN",	1,	{19752,	600,	180}},
+		{31884,	"PALADIN",	1,	{31884,	180,	20}},
+		{10278,	"PALADIN",	1,	{10278,	300,	10}},
+		{1044,	"PALADIN",	1,	{1044,	25,	6}},
+		{1038,	"PALADIN",	1,	{1038,	120,	10}},
+		{6940,	"PALADIN",	1,	{6940,	120,	12}},
+		{62124,	"PALADIN",	1,	{62124,	8,	0}},
+		{64205,	"PALADIN",	1,	{64205,	120,	10}},
+		{31821,	"PALADIN",	1,	{31821,	120,	6}},
 
-		{16190,	"SHAMAN",	1,	{16190,	300,	12}},	
-		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	
-		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	
-		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},	
-		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},	
-		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},	
+		{16190,	"SHAMAN",	1,	{16190,	300,	12}},
+		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},
+		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},
+		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},
+		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},
+		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},
 
-		{20765,	"WARLOCK",	1,	{20765,	900,	0}},	
+		{20765,	"WARLOCK",	1,	{20765,	900,	0}},
 
-		{19801, "HUNTER",	1,	{19801,	8,	0}},	
-		{34477, "HUNTER",	1,	{34477,	30,	0}},	
-		{19577, "HUNTER",	1,	{19577,	60,	3}},	
-		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	
+		{19801, "HUNTER",	1,	{19801,	8,	0}},
+		{34477, "HUNTER",	1,	{34477,	30,	0}},
+		{19577, "HUNTER",	1,	{19577,	60,	3}},
+		{5384, 	"HUNTER",	1,	{5384,	30,	0}},
 
-		{64843, "PRIEST",	1,	{64843,	480,	8}}, 	
-		{724, 	"PRIEST",	1,	{724,	180,	0}}, 	
-		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	
-		{10060, "PRIEST",	1,	{10060,	120,	15}},	
-		{64901, "PRIEST",	1,	{64901,	360,	0}}, 	
-		{47788, "PRIEST",	1,	{47788,	180,	10}}, 	
-		{33206, "PRIEST",	1,	{33206,	180,	8}}, 	
+		{64843, "PRIEST",	1,	{64843,	480,	8}},
+		{724, 	"PRIEST",	1,	{724,	180,	0}},
+		{6346, 	"PRIEST",	1,	{6346,	180,	0}},
+		{10060, "PRIEST",	1,	{10060,	120,	15}},
+		{64901, "PRIEST",	1,	{64901,	360,	0}},
+		{47788, "PRIEST",	1,	{47788,	180,	10}},
+		{33206, "PRIEST",	1,	{33206,	180,	8}},
 
-		{5277, 	"ROGUE",	1,	{5277,	180,	15}},	
-		{57934, "ROGUE",	1,	{57934,	30,	6}},	
+		{5277, 	"ROGUE",	1,	{5277,	180,	15}},
+		{57934, "ROGUE",	1,	{57934,	30,	6}},
 
-		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},	
-		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},	
-		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},	
-		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},	
-		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},	
-		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	10}},	
-		{49028,	"DEATHKNIGHT",	1,	{49028,	90,	12}},	
-		{49016,	"DEATHKNIGHT",	1,	{49016,	180,	30}},	
+		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},
+		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},
+		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},
+		{61999,	"DEATHKNIGHT",	1,	{61999,	600,	0}},
+		{56222,	"DEATHKNIGHT",	1,	{56222,	8,	0}},
+		{51052,	"DEATHKNIGHT",	1,	{51052,	120,	10}},
+		{49028,	"DEATHKNIGHT",	1,	{49028,	90,	12}},
+		{49016,	"DEATHKNIGHT",	1,	{49016,	180,	30}},
 	}
 	module.db.spell_isTalent[GetSpellInfo(16190) or "spell:16190"] = true	module.db.spell_isTalent[16190] = true
 	module.db.spell_isTalent[GetSpellInfo(10060) or "spell:10060"] = true	module.db.spell_isTalent[10060] = true
@@ -15686,52 +15599,52 @@ elseif ExRT.isLK then
 
 elseif ExRT.isBC then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	360,	20}},	
-		{20748,	"DRUID",	1,	{20748,	1200,	0}},	
-		{6795,	"DRUID",	1,	{6795,	10,	0}},	
-		{9863,	"DRUID",	1,	{9863,	600,	8}},	
-		{5209,	"DRUID",	1,	{5209,	600,	6}},	
+		{29166,	"DRUID",	1,	{29166,	360,	20}},
+		{20748,	"DRUID",	1,	{20748,	1200,	0}},
+		{6795,	"DRUID",	1,	{6795,	10,	0}},
+		{9863,	"DRUID",	1,	{9863,	600,	8}},
+		{5209,	"DRUID",	1,	{5209,	600,	6}},
 
-		{355,	"WARRIOR",	1,	{355,	10,	0}},	
-		{12975,	"WARRIOR",	1,	{12975,	480,	20}},	
-		{871,	"WARRIOR",	1,	{871,	1800,	10}},	
-		{1161,	"WARRIOR",	1,	{1161,	600,	6}},	
-		{12809,	"WARRIOR",	1,	{12809,	45,	5}},	
-		{676,	"WARRIOR",	1,	{676,	60,	10}},	
+		{355,	"WARRIOR",	1,	{355,	10,	0}},
+		{12975,	"WARRIOR",	1,	{12975,	480,	20}},
+		{871,	"WARRIOR",	1,	{871,	1800,	10}},
+		{1161,	"WARRIOR",	1,	{1161,	600,	6}},
+		{12809,	"WARRIOR",	1,	{12809,	45,	5}},
+		{676,	"WARRIOR",	1,	{676,	60,	10}},
 
-		{11958,	"MAGE",		1,	{11958,	480,	0}},	
-		{12472,	"MAGE",		1,	{12472,	180,	20}},	
-		{45438,	"MAGE",		1,	{45438,	300,	10}},	
-		{12042,	"MAGE",		1,	{12042,	180,	15}},	
+		{11958,	"MAGE",		1,	{11958,	480,	0}},
+		{12472,	"MAGE",		1,	{12472,	180,	20}},
+		{45438,	"MAGE",		1,	{45438,	300,	10}},
+		{12042,	"MAGE",		1,	{12042,	180,	15}},
 
-		{1020,	"PALADIN",	1,	{1020,	300,	12}},	
-		{10310,	"PALADIN",	1,	{10310,	3600,	0}},	
-		{19752,	"PALADIN",	1,	{19752,	3600,	180}},	
-		{31884,	"PALADIN",	1,	{31884,	180,	20}},	
-		{10278,	"PALADIN",	1,	{10278,	300,	10}},	
+		{1020,	"PALADIN",	1,	{1020,	300,	12}},
+		{10310,	"PALADIN",	1,	{10310,	3600,	0}},
+		{19752,	"PALADIN",	1,	{19752,	3600,	180}},
+		{31884,	"PALADIN",	1,	{31884,	180,	20}},
+		{10278,	"PALADIN",	1,	{10278,	300,	10}},
 
-		{16190,	"SHAMAN",	1,	{16190,	300,	12}},	
-		{32182,	"SHAMAN",	1,	{32182,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},	
-		{2825,	"SHAMAN",	1,	{2825,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},	
-		{20608,	"SHAMAN",	1,	{21169,	3600,	0}},	
-		{2894, 	"SHAMAN",	1,	{2894,	1200,	120}},	
-		{2062, 	"SHAMAN",	1,	{2062, 	1200,	120}},	
+		{16190,	"SHAMAN",	1,	{16190,	300,	12}},
+		{32182,	"SHAMAN",	1,	{32182,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},
+		{2825,	"SHAMAN",	1,	{2825,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},
+		{20608,	"SHAMAN",	1,	{21169,	3600,	0}},
+		{2894, 	"SHAMAN",	1,	{2894,	1200,	120}},
+		{2062, 	"SHAMAN",	1,	{2062, 	1200,	120}},
 
-		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},	
-		{29858,	"WARLOCK",	1,	{29858,	300,	0}},	
+		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},
+		{29858,	"WARLOCK",	1,	{29858,	300,	0}},
 
-		{19801, "HUNTER",	1,	{19801,	20,	0}},	
-		{34477, "HUNTER",	1,	{34477,	120,	30}},	
-		{19577, "HUNTER",	1,	{19577,	60,	3}},	
-		{5384, 	"HUNTER",	1,	{5384,	30,	0}},	
+		{19801, "HUNTER",	1,	{19801,	20,	0}},
+		{34477, "HUNTER",	1,	{34477,	120,	30}},
+		{19577, "HUNTER",	1,	{19577,	60,	3}},
+		{5384, 	"HUNTER",	1,	{5384,	30,	0}},
 
-		{28275, "PRIEST",	1,	{28275,	360,	180}}, 	
-		{6346, 	"PRIEST",	1,	{6346,	180,	0}}, 	
-		{32548, "PRIEST",	1,	{32548,	300,	15},	specialCheck=function(_,_,_,r) if r=="Draenei" then return true end end}, 	
-		{10060, "PRIEST",	1,	{10060,	180,	15}},	
-		{33206, "PRIEST",	1,	{33206,	120,	8}},	
+		{28275, "PRIEST",	1,	{28275,	360,	180}},
+		{6346, 	"PRIEST",	1,	{6346,	180,	0}},
+		{32548, "PRIEST",	1,	{32548,	300,	15},	specialCheck=function(_,_,_,r) if r=="Draenei" then return true end end},
+		{10060, "PRIEST",	1,	{10060,	180,	15}},
+		{33206, "PRIEST",	1,	{33206,	120,	8}},
 
-		{5277, 	"ROGUE",	1,	{5277,	300,	15}},	
+		{5277, 	"ROGUE",	1,	{5277,	300,	15}},
 	}
 	module.db.spell_isTalent[GetSpellInfo(16190) or "spell:16190"] = true	module.db.spell_isTalent[16190] = true
 	module.db.spell_isTalent[GetSpellInfo(10060) or "spell:10060"] = true	module.db.spell_isTalent[10060] = true
@@ -15746,25 +15659,25 @@ elseif ExRT.isBC then
 
 elseif ExRT.isClassic then
 	module.db.AllSpells = {
-		{29166,	"DRUID",	1,	{29166,	360,	20}},	
-		{20748,	"DRUID",	1,	{20748,	1800,	0}},	
-		{6795,	"DRUID",	1,	{6795,	10,	0}},	
-		{9863,	"DRUID",	1,	{9863,	300,	10}},	
-		{5209,	"DRUID",	1,	{5209,	600,	6}},	
+		{29166,	"DRUID",	1,	{29166,	360,	20}},
+		{20748,	"DRUID",	1,	{20748,	1800,	0}},
+		{6795,	"DRUID",	1,	{6795,	10,	0}},
+		{9863,	"DRUID",	1,	{9863,	300,	10}},
+		{5209,	"DRUID",	1,	{5209,	600,	6}},
 
-		{355,	"WARRIOR",	1,	{355,	10,	0}},	
-		{12975,	"WARRIOR",	1,	{12975,	600,	20}},	
-		{871,	"WARRIOR",	1,	{871,	1800,	10}},	
-		{1161,	"WARRIOR",	1,	{1161,	600,	6}},	
+		{355,	"WARRIOR",	1,	{355,	10,	0}},
+		{12975,	"WARRIOR",	1,	{12975,	600,	20}},
+		{871,	"WARRIOR",	1,	{871,	1800,	10}},
+		{1161,	"WARRIOR",	1,	{1161,	600,	6}},
 
-		{11958,	"MAGE",		1,	{11958,	480,	40}},	
+		{11958,	"MAGE",		1,	{11958,	480,	40}},
 
-		{1020,	"PALADIN",	1,	{1020,	300,	12}},	
-		{10310,	"PALADIN",	1,	{10310,	3600,	0}},	
-		{19752,	"PALADIN",	1,	{19752,	3600,	0}},	
+		{1020,	"PALADIN",	1,	{1020,	300,	12}},
+		{10310,	"PALADIN",	1,	{10310,	3600,	0}},
+		{19752,	"PALADIN",	1,	{19752,	3600,	0}},
 
-		{17359,	"SHAMAN",	1,	{17359,	300,	12}},	
+		{17359,	"SHAMAN",	1,	{17359,	300,	12}},
 
-		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},	
+		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},
 	}
 end

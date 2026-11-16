@@ -40,7 +40,7 @@ function UIKit_Utils:ProcessColor(color)
     return color
 end
 
-do 
+do
     local dirty = {}
     local dirtyFrame = {}
 

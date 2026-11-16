@@ -1,6 +1,6 @@
+
 local Cell = select(2, ...)
 _G.Cell = Cell
-
 
 Cell.defaults = {}
 Cell.frames = {}
@@ -14,6 +14,7 @@ Cell.animations = {}
 
 local F = Cell.funcs
 local I = Cell.iFuncs
+
 local P = Cell.pixelPerfectFuncs
 local L = Cell.L
 
@@ -24,7 +25,11 @@ Cell.MIN_INDICATORS_VERSION = 275
 Cell.MIN_DEBUFFS_VERSION = 275
 Cell.MIN_QUICKASSIST_VERSION = 275
 
-
+-- fix from MiliUI: 原本看的是全域 debugMode，整個套組沒有人設它，所有 F.Debug 都是死的。
+-- 改接除錯主控台（Modules/General/DebugConsole.lua）的「其他」分類。
+-- 有明確歸屬的呼叫點直接寫 F.Log("<分類>", ...)；table 參數只記 "<table>"，不再 dump；
+-- 不再執行 function 參數。
+-- F.Log 先放一支空的佔位，主控台那支檔案載入後會蓋掉；萬一它沒載入，呼叫點也不會因此報錯。
 function F.Log() end
 
 function F.Debug(...)
@@ -85,7 +90,7 @@ function F.UpdateLayout(layoutGroupType)
 end
 
 local bgMaxPlayers = {
-    [2197] = 40, 
+    [2197] = 40, -- 科尔拉克的复仇
 }
 
 local instanceType
@@ -107,7 +112,7 @@ local function PreUpdateLayout()
             F.UpdateLayout("battleground15")
         end
     elseif instanceType == "arena" then
-        Cell.vars.inBattleground = 5 
+        Cell.vars.inBattleground = 5
         F.UpdateLayout("arena")
     else
         Cell.vars.inBattleground = false
@@ -115,7 +120,7 @@ local function PreUpdateLayout()
             F.UpdateLayout("solo")
         elseif Cell.vars.groupType == "party" then
             F.UpdateLayout("party")
-        else 
+        else
             if Cell.vars.inMythic then
                 F.UpdateLayout("raid_mythic")
             elseif Cell.vars.inInstance then
@@ -135,7 +140,6 @@ eventFrame:RegisterEvent("VARIABLES_LOADED")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
 
-
 function eventFrame:VARIABLES_LOADED()
     SetCVar("predictedHealth", 1)
 end
@@ -145,10 +149,12 @@ local IsInGroup = IsInGroup
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
 local UnitGUID = UnitGUID
+
 local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
 
 function eventFrame:ADDON_LOADED(arg1)
     if arg1 == "Cell" then
+
         eventFrame:UnregisterEvent("ADDON_LOADED")
 
         if type(CellDB) ~= "table" then CellDB = {} end
@@ -231,6 +237,7 @@ function eventFrame:ADDON_LOADED(arg1)
                     and a[2] == -17 and (a[1] == -13 or a[1] == -139)
 
                 if not untouched then
+
                     if oldOrientation then
                         t["attach"] = {
                             ["party"] = {["orientation"] = oldOrientation},
@@ -239,11 +246,14 @@ function eventFrame:ADDON_LOADED(arg1)
                     end
 
                     if t["snap"] ~= true or a == false then
+
                         t["snap"] = false
                     elseif hasOffset then
+
                         t["legacyAnchor"] = {a[1], a[2], type(t["myAnchor"]) == "string" and t["myAnchor"] or "TOPLEFT"}
                         t["snap"] = false
                     end
+
                 end
 
                 t["anchor"] = nil
@@ -303,13 +313,14 @@ function eventFrame:ADDON_LOADED(arg1)
                 ["replyCooldown"] = true,
                 ["responseType"] = "me",
                 ["timeout"] = 10,
+
                 ["sharedIconOptions"] = {
-                    "beat", 
-                    27, 
-                    "BOTTOMRIGHT", 
-                    "BOTTOMRIGHT", 
-                    0, 
-                    0, 
+                    "beat",
+                    27,
+                    "BOTTOMRIGHT",
+                    "BOTTOMRIGHT",
+                    0,
+                    0,
                 },
                 ["spells"] = {
                     {
@@ -320,16 +331,16 @@ function eventFrame:ADDON_LOADED(arg1)
                         ["type"] = "icon",
                         ["iconColor"] = {1, 1, 0, 1},
                         ["glowOptions"] = {
-                            "pixel", 
+                            "pixel",
                             {
-                                {1,1,0,1}, 
-                                0, 
-                                0, 
-                                9, 
-                                0.25, 
-                                8, 
-                                2 
-                            } 
+                                {1,1,0,1},
+                                0,
+                                0,
+                                9,
+                                0.25,
+                                8,
+                                2
+                            }
                         },
                         ["isBuiltIn"] = true
                     },
@@ -341,16 +352,16 @@ function eventFrame:ADDON_LOADED(arg1)
                         ["type"] = "icon",
                         ["iconColor"] = {0, 1, 1, 1},
                         ["glowOptions"] = {
-                            "pixel", 
+                            "pixel",
                             {
-                                {0, 1, 1, 1}, 
-                                0, 
-                                0, 
-                                9, 
-                                0.25, 
-                                8, 
-                                2 
-                            } 
+                                {0, 1, 1, 1},
+                                0,
+                                0,
+                                9,
+                                0.25,
+                                8,
+                                2
+                            }
                         },
                         ["isBuiltIn"] = true
                     },
@@ -368,23 +379,23 @@ function eventFrame:ADDON_LOADED(arg1)
                 ["type"] = "text",
                 ["textOptions"] = {
                     "A",
-                    {1, 1, 1, 1}, 
-                    32, 
-                    "TOPLEFT", 
-                    "TOPLEFT", 
-                    -1, 
-                    5, 
+                    {1, 1, 1, 1},
+                    32,
+                    "TOPLEFT",
+                    "TOPLEFT",
+                    -1,
+                    5,
                 },
                 ["glowOptions"] = {
-                    "shine", 
+                    "shine",
                     {
-                        {1, 0, 0.4, 1}, 
-                        0, 
-                        0, 
-                        9, 
-                        0.5, 
-                        2, 
-                    } 
+                        {1, 0, 0.4, 1},
+                        0,
+                        0,
+                        9,
+                        0.5,
+                        2,
+                    }
                 }
             }
         end
@@ -392,6 +403,7 @@ function eventFrame:ADDON_LOADED(arg1)
         if type(CellDB["quickAssist"]) ~= "table" then CellDB["quickAssist"] = {} end
 
         if type(CellDB["quickCast"]) ~= "table" then CellDB["quickCast"] = {} end
+
         for c, ct in pairs(CellDB["quickCast"]) do
             for s, st in pairs(ct) do
                 if not st["enabled"] and st["outerBuff"] == 0 and st["innerBuff"] == 0 then
@@ -406,11 +418,12 @@ function eventFrame:ADDON_LOADED(arg1)
         if type(CellDB["appearance"]) ~= "table" then
             CellDB["appearance"] = F.Copy(Cell.defaults.appearance)
         end
+
         if type(CellDB["appearance"]["maxHealthLoss"]) ~= "table" then
             CellDB["appearance"]["maxHealthLoss"] = F.Copy(Cell.defaults.appearance["maxHealthLoss"])
         end
 
-        if CellDB["appearance"]["accentColor"] then 
+        if CellDB["appearance"]["accentColor"] then
             if CellDB["appearance"]["accentColor"][1] == "custom" then
                 Cell.OverrideAccentColor(CellDB["appearance"]["accentColor"][2])
             end
@@ -420,6 +433,7 @@ function eventFrame:ADDON_LOADED(arg1)
 
         if type(CellDB["clickCastings"][Cell.vars.playerClass]) ~= "table" then
             CellDB["clickCastings"][Cell.vars.playerClass] = {
+
                 ["useCommon"] = false,
                 ["smartResurrection"] = "disabled",
                 ["alwaysTargeting"] = {
@@ -437,15 +451,19 @@ function eventFrame:ADDON_LOADED(arg1)
 
             local specs = {}
             if Cell.isForever then
+                -- fix from MiliUI: 永恆（WoW Forever）沒有專精，GetNumSpecializationsForClassID 這個全域也
+                -- 不存在（Blizzard_DeprecatedSpecialization 不載入）；唯一的「專精」key 是負的 classID，
+                -- 見 UpdateSpecVars
                 tinsert(specs, -Cell.vars.playerClassID)
             else
                 local specID
+
                 for i = 1, GetNumSpecializationsForClassID(Cell.vars.playerClassID) do
                     specID = GetSpecializationInfoForClassID(Cell.vars.playerClassID, i)
                     tinsert(specs, specID)
                 end
                 specID = GetSpecializationInfoForClassID(Cell.vars.playerClassID, 5)
-                tinsert(specs, specID) 
+                tinsert(specs, specID)
             end
 
             for _, specID in pairs(specs) do
@@ -454,11 +472,15 @@ function eventFrame:ADDON_LOADED(arg1)
                     {"type1", "target"},
                     {"type2", "togglemenu"},
                 }
+
                 for _, t in pairs(F.GetResurrectionClickCastings(Cell.vars.playerClass)) do
                     tinsert(CellDB["clickCastings"][Cell.vars.playerClass][specID], t)
                 end
             end
         end
+        -- fix from MiliUI: 永恆（WoW Forever）的「專精」key 是負的 classID（見 UpdateSpecVars）。在正式服
+        -- 建立、被玩家複製到永恆 WTF 的 CellDB 沒有這個 key，「每個專精獨立設定檔」一開就會對 nil 迭代；
+        -- 這裡補成跟首次啟動一樣的預設（選目標／開選單＋復活術）。
         if Cell.isForever then
             local cc = CellDB["clickCastings"][Cell.vars.playerClass]
             local key = -Cell.vars.playerClassID
@@ -516,14 +538,11 @@ function eventFrame:ADDON_LOADED(arg1)
             I.ResetDebuffTypeColor()
         end
 
-
         if type(CellDB["defensives"]) ~= "table" then CellDB["defensives"] = {["disabled"]={}, ["custom"]={}} end
         if type(CellDB["externals"]) ~= "table" then CellDB["externals"] = {["disabled"]={}, ["custom"]={}} end
         if type(CellDB["offensives"]) ~= "table" then CellDB["offensives"] = {["disabled"]={}, ["custom"]={}} end
 
         if type(CellDB["raidDebuffs"]) ~= "table" then CellDB["raidDebuffs"] = {} end
-
-
 
         if type(CellDB["targetedSpellsList"]) ~= "table" then
             CellDB["targetedSpellsList"] = I.GetDefaultTargetedSpellsList()
@@ -562,9 +581,6 @@ function eventFrame:ADDON_LOADED(arg1)
         Cell.Fire("AddonLoaded")
     end
 
-
-
-
 end
 
 Cell.vars.raidSetup = {
@@ -592,9 +608,12 @@ function eventFrame:GROUP_ROSTER_UPDATE(skipFallbackUpdate)
         end
 
         for i = 1, GetNumGroupMembers() do
+
             local _, _, _, _, _, class, _, _, _, _, _, role = GetRaidRosterInfo(i)
             if not role or role == "NONE" then role = "DAMAGER" end
+
             Cell.vars.raidSetup[role]["ALL"] = Cell.vars.raidSetup[role]["ALL"] + 1
+
             if class then
                 if not Cell.vars.raidSetup[role][class] then
                     Cell.vars.raidSetup[role][class] = 1
@@ -612,11 +631,11 @@ function eventFrame:GROUP_ROSTER_UPDATE(skipFallbackUpdate)
 
         Cell.unitButtons.party.units["player"] = nil
         Cell.unitButtons.party.units["pet"] = nil
-        Cell.unitButtons.party.units["target"] = nil 
+        Cell.unitButtons.party.units["target"] = nil
         for i = 1, 4 do
             Cell.unitButtons.party.units["party"..i] = nil
             Cell.unitButtons.party.units["partypet"..i] = nil
-            Cell.unitButtons.party.units["party"..i.."target"] = nil 
+            Cell.unitButtons.party.units["party"..i.."target"] = nil
         end
 
     elseif IsInGroup() then
@@ -634,7 +653,7 @@ function eventFrame:GROUP_ROSTER_UPDATE(skipFallbackUpdate)
         for i = GetNumGroupMembers(), 4 do
             Cell.unitButtons.party.units["party"..i] = nil
             Cell.unitButtons.party.units["partypet"..i] = nil
-            Cell.unitButtons.party.units["party"..i.."target"] = nil 
+            Cell.unitButtons.party.units["party"..i.."target"] = nil
         end
 
     else
@@ -651,11 +670,11 @@ function eventFrame:GROUP_ROSTER_UPDATE(skipFallbackUpdate)
 
         Cell.unitButtons.party.units["player"] = nil
         Cell.unitButtons.party.units["pet"] = nil
-        Cell.unitButtons.party.units["target"] = nil 
+        Cell.unitButtons.party.units["target"] = nil
         for i = 1, 4 do
             Cell.unitButtons.party.units["party"..i] = nil
             Cell.unitButtons.party.units["partypet"..i] = nil
-            Cell.unitButtons.party.units["party"..i.."target"] = nil 
+            Cell.unitButtons.party.units["party"..i.."target"] = nil
         end
     end
 
@@ -690,6 +709,7 @@ local function UpdateFallbackGroupType()
 end
 
 function eventFrame:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
+
     F.Log("group", "|cffbbbbbb=== PLAYER_ENTERING_WORLD ===")
     Cell.vars.inMythic = false
 
@@ -718,7 +738,7 @@ function eventFrame:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
 
         if iType == "raid" and Cell.vars.groupType == "raid" then
             C_Timer.After(0.5, function()
-                local difficultyID, difficultyName = select(3, GetInstanceInfo()) 
+                local difficultyID, difficultyName = select(3, GetInstanceInfo())
                 Cell.vars.inMythic = difficultyID == 16
                 CellDB.fallbackInMythic = Cell.vars.inMythic
 
@@ -732,7 +752,7 @@ function eventFrame:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
             Cell.vars.inMythic = nil
         end
 
-    elseif inInstance then 
+    elseif inInstance then
         F.Log("group", "|cffff1111*** Left Instance|r")
         Cell.Fire("LeaveInstance")
         PreUpdateLayout()
@@ -746,11 +766,14 @@ function eventFrame:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
 
 end
 
-
-
-
-
 local function UpdateSpecVars()
+    -- fix from MiliUI: 永恆（WoW Forever）沒有專精系統。playerSpecID 是整支 Cell 的存檔 key（點擊施法的
+    -- 分專精設定檔、快速協助、快速施法、版面自動切換），要一個登入當下就拿得到、永遠不變、而且不會跟
+    -- 別的職業撞的數字 → 用負的 classID（正式服的 specID 都是正數，不會撞；CellDB 是整個帳號共用的，
+    -- 快速協助直接拿 specID 當 key，所以不能用 0 這種跨職業共用的值）。名稱／圖示顯示「沒有專精」；
+    -- 角色只信隊伍指派的 UnitGroupRolesAssigned，沒指派就當 DAMAGER —— 主天賦樹推不出可靠的角色
+    -- （德魯伊第三棵在 1.x 是恢復、正式服是守護者），而且全域 GetSpecialization 在永恆是 nil
+    -- （Blizzard_DeprecatedSpecialization 不載入）。指派變了由 PLAYER_ROLES_ASSIGNED 再跑一次。
     if Cell.isForever then
         Cell.vars.playerSpecID = -Cell.vars.playerClassID
         Cell.vars.playerSpecName = L["No Spec"]
@@ -774,7 +797,14 @@ function eventFrame:PLAYER_LOGIN()
     eventFrame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
     eventFrame:RegisterEvent("UI_SCALE_CHANGED")
     if Cell.isForever then
+        -- fix from MiliUI: 永恆沒有專精，playerSpecRole 來自隊伍指派（見 UpdateSpecVars），指派變了要重算
         eventFrame:RegisterEvent("PLAYER_ROLES_ASSIGNED")
+        -- ⚠ 這裡不要主動呼叫 eventFrame:ACTIVE_TALENT_GROUP_CHANGED()。它會當場 Fire("SpecChanged") →
+        -- PreUpdateLayout → F.UpdateLayout，而這個時間點 Cell.vars.groupType／playerNameShort 都還沒設
+        -- （在下面才設），UpdateIndicators 拿 nil 當 activeLayouts 的 key 直接報錯，PLAYER_LOGIN 後半整段
+        -- 跟著不跑（2026-11-05 永恆實機：UnitButton「table index is nil」＋ Nicknames 連鎖報錯）。
+        -- 第一次 UpdateSpecVars 由下面那行無條件的 UpdateSpecVars() 負責（永恆給 playerSpecID = -classID），
+        -- 接著 GROUP_ROSTER_UPDATE(true) 照正式服的順序排版面，不需要另外補事件。
     end
 
     Cell.vars.playerNameShort = GetUnitName("player")
@@ -794,23 +824,34 @@ function eventFrame:PLAYER_LOGIN()
     UpdateSpecVars()
 
     eventFrame:GROUP_ROSTER_UPDATE(true)
+
     Cell.Fire("UpdateClickCastings")
+
     Cell.Fire("UpdateAppearance")
     Cell.UpdateOptionsFont(CellDB["appearance"]["optionsFontSizeOffset"], CellDB["appearance"]["useGameFont"])
     Cell.UpdateAboutFont(CellDB["appearance"]["optionsFontSizeOffset"])
+
     Cell.Fire("UpdateTools")
+
     Cell.Fire("UpdateQuickCast")
+
     Cell.Fire("UpdateRaidDebuffs")
+
     if CellDB["general"]["hideBlizzardParty"] then F.HideBlizzardParty() end
     if CellDB["general"]["hideBlizzardRaid"] then F.HideBlizzardRaid() end
     if CellDB["general"]["hideBlizzardRaidManager"] then F.HideBlizzardRaidManager() end
+
     Cell.Fire("UpdateMenu")
+
     Cell.Fire("UpdateCLEU")
+
     I.UpdateDefensives(CellDB["defensives"])
     I.UpdateExternals(CellDB["externals"])
     I.UpdateOffensives(CellDB["offensives"])
     I.UpdateCrowdControls(CellDB["crowdControls"])
+
     Cell.Fire("UpdatePixelPerfect")
+
     F.UpdateFramePriority()
 end
 
@@ -843,6 +884,7 @@ end)
 
 local prevSpec
 function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
+
     if InCombatLockdown() then
         checkSpecFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
@@ -850,6 +892,10 @@ function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
 
     local spec
     if Cell.isForever then
+        -- fix from MiliUI: 永恆（WoW Forever）沒有專精。全域 GetSpecialization 是 nil
+        -- （Blizzard_DeprecatedSpecialization 不載入），C_SpecializationInfo 版回的是主天賦樹索引、
+        -- 沒點天賦時是 nil；這裡只拿它當「有沒有變」的訊號，nil 收成 0 讓第一次一定跟 prevSpec 不同，
+        -- UpdateSpecVars 才會跑
         local CSI = C_SpecializationInfo
         spec = (CSI and CSI.GetSpecialization and CSI.GetSpecialization()) or 0
     else
@@ -862,6 +908,7 @@ function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
         UpdateSpecVars()
 
         if not Cell.vars.playerSpecID or Cell.vars.playerSpecID == 0 then
+
             prevSpec = nil
             checkSpecFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
             F.Log("group", "|cffffbb77SpecChanged:|r FAILED")
@@ -877,9 +924,12 @@ function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
     end
 end
 
+-- fix from MiliUI: 永恆（WoW Forever）專用（PLAYER_LOGIN 只在永恆註冊）。隊伍裡的角色指派變了，
+-- playerSpecRole 跟著變，版面自動切換（依角色）才會換到對的版面。
 function eventFrame:PLAYER_ROLES_ASSIGNED()
     if not Cell.isForever then return end
     if InCombatLockdown() then
+        -- 脫戰後走 ACTIVE_TALENT_GROUP_CHANGED 那條重算；prevSpec 清掉它才會真的跑 UpdateSpecVars
         prevSpec = nil
         checkSpecFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
@@ -900,6 +950,7 @@ SLASH_CELL1 = "/cell"
 function SlashCmdList.CELL(msg, editbox)
     local command, rest = msg:match("^(%S*)%s*(.-)$")
     command = strlower(command or "")
+
     local rawRest = rest or ""
     rest = strlower(rest or "")
 
@@ -910,9 +961,11 @@ function SlashCmdList.CELL(msg, editbox)
         F.FirstRun()
 
     elseif command == "debug" then
+        -- fix from MiliUI: 除錯主控台
         F.ToggleDebugConsole()
 
     elseif command == "aura" then
+        -- fix from MiliUI: 光環容器除錯工具，/cab 的正式入口（/cab 保留當簡寫）
         SlashCmdList["CELLAURACONTAINER"](rawRest)
 
     elseif command == "rescale" then
@@ -933,6 +986,7 @@ function SlashCmdList.CELL(msg, editbox)
             P.ClearPoints(Cell.frames.buffTrackerFrame)
             Cell.frames.buffTrackerFrame:SetPoint("BOTTOMLEFT", CellParent, "CENTER")
             CellDB["tools"]["buffTracker"][4] = {}
+
             CellDB["tools"]["clickCastingHints"]["position"] = {}
             CellDB["tools"]["clickCastingHints"]["legacyAnchor"] = nil
             CellDB["tools"]["clickCastingHints"]["snap"] = true
@@ -947,6 +1001,7 @@ function SlashCmdList.CELL(msg, editbox)
             Cell.frames.raidMarksFrame:SetPoint("BOTTOMRIGHT", CellParent, "CENTER")
             Cell.frames.buffTrackerFrame:ClearAllPoints()
             Cell.frames.buffTrackerFrame:SetPoint("BOTTOMLEFT", CellParent, "CENTER")
+
             Cell.frames.clickCastingHintsFrame:ClearAllPoints()
             Cell.frames.clickCastingHintsFrame:SetPoint("TOPLEFT", CellParent, "CENTER")
             CellDB = nil
@@ -988,8 +1043,8 @@ function SlashCmdList.CELL(msg, editbox)
             F.Print(L["A 0-40 integer is required."])
         end
 
-
     else
+
         F.Print(L["Available slash commands"]..":\n"..
             "|cFFFFB5C5/cell|r, |cFFFFB5C5/cell options|r, |cFFFFB5C5/cell opt|r: "..L["show Cell options frame"]..".\n"..
             "|cFFFFB5C5/cell cmd|r, |cFFFFB5C5/cell command|r: "..L["show this command list"]..".\n"..

@@ -11,10 +11,7 @@ local Achievement = ns.reward.Achievement
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
-
 local map = Map({id = 646, settings = true})
-
-
 
 local SentinaxArea = {
     Path({ns.poi.Circle({origin = 43434092, radius = 1.5, segments = 12})}),
@@ -34,13 +31,13 @@ map.nodes[05505400] = RareElite({
     note = format(L['sentinax_rare_note'], 120675, 146907, 146913, 146919,
         146913),
     requires = {
-        ns.requirement.Item(146919) 
+        ns.requirement.Item(146919)
     },
     rewards = {
-        Achievement({id = 11841, criteria = 36672}) 
+        Achievement({id = 11841, criteria = 36672})
     },
     pois = SentinaxArea
-}) 
+})
 
 map.nodes[07505400] = RareElite({
     id = 120681,
@@ -48,13 +45,13 @@ map.nodes[07505400] = RareElite({
     note = format(L['sentinax_rare_note'], 120681, 146908, 146914, 146920,
         146914),
     requires = {
-        ns.requirement.Item(146920) 
+        ns.requirement.Item(146920)
     },
     rewards = {
-        Achievement({id = 11841, criteria = 36673}) 
+        Achievement({id = 11841, criteria = 36673})
     },
     pois = SentinaxArea
-}) 
+})
 
 map.nodes[09505400] = RareElite({
     id = 120665,
@@ -62,13 +59,13 @@ map.nodes[09505400] = RareElite({
     note = format(L['sentinax_rare_note'], 120665, 146906, 146912, 146918,
         146912),
     requires = {
-        ns.requirement.Item(146918) 
+        ns.requirement.Item(146918)
     },
     rewards = {
-        Achievement({id = 11841, criteria = 36671}) 
+        Achievement({id = 11841, criteria = 36671})
     },
     pois = SentinaxArea
-}) 
+})
 
 map.nodes[11505400] = RareElite({
     id = 120686,
@@ -76,13 +73,13 @@ map.nodes[11505400] = RareElite({
     note = format(L['sentinax_rare_note'], 120686, 146909, 146915, 146921,
         146915),
     requires = {
-        ns.requirement.Item(146921) 
+        ns.requirement.Item(146921)
     },
     rewards = {
-        Achievement({id = 11841, criteria = 36674}) 
+        Achievement({id = 11841, criteria = 36674})
     },
     pois = SentinaxArea
-}) 
+})
 
 map.nodes[13505400] = RareElite({
     id = 120641,
@@ -90,13 +87,13 @@ map.nodes[13505400] = RareElite({
     note = format(L['sentinax_rare_note'], 120641, 146905, 146911, 146917,
         146911),
     requires = {
-        ns.requirement.Item(146917) 
+        ns.requirement.Item(146917)
     },
     rewards = {
-        Achievement({id = 11841, criteria = 36670}) 
+        Achievement({id = 11841, criteria = 36670})
     },
     pois = SentinaxArea
-}) 
+})
 
 map.nodes[15505400] = RareElite({
     id = 120583,
@@ -104,64 +101,60 @@ map.nodes[15505400] = RareElite({
     note = format(L['sentinax_rare_note'], 120583, 146903, 146910, 146916,
         146910),
     requires = {
-        ns.requirement.Item(146916) 
+        ns.requirement.Item(146916)
     },
     rewards = {
-        Achievement({id = 11841, criteria = 36669}) 
+        Achievement({id = 11841, criteria = 36669})
     },
     pois = SentinaxArea
-}) 
-
-
-
+})
 
 map.nodes[60006200] = RareElite({
     id = 121124,
     quest = 47084,
     note = L['broken_shore_worldboss_note'],
     rewards = {
-        Achievement({id = 11786, criteria = 36553}) 
+        Achievement({id = 11786, criteria = 36553})
     },
     areaPOI = nil
-}) 
+})
 
 map.nodes[59002800] = RareElite({
     id = 117239,
     quest = 47085,
     note = L['broken_shore_worldboss_note'],
     rewards = {
-        Achievement({id = 11786, criteria = 36550}) 
+        Achievement({id = 11786, criteria = 36550})
     },
     areaPOI = nil
-}) 
+})
 
 map.nodes[60002700] = RareElite({
     id = 117303,
     quest = 47086,
     note = L['broken_shore_worldboss_note'],
     rewards = {
-        Achievement({id = 11786, criteria = 36553}) 
+        Achievement({id = 11786, criteria = 36553})
     },
     areaPOI = nil
-}) 
+})
 
 map.nodes[89603360] = RareElite({
     id = 117470,
     quest = 47090,
     note = L['broken_shore_worldboss_note'],
     rewards = {
-        Achievement({id = 11786, criteria = 36552}) 
+        Achievement({id = 11786, criteria = 36552})
     },
     areaPOI = nil
-}) 
-
+})
 
 map.nodes[53977893] = RareElite({
     id = 121016,
     quest = 46953,
     rewards = {},
     areaPOI = 5301
-}) 
+})
 
 map.nodes[39343390] = RareElite({
     id = 121029,
@@ -170,28 +163,28 @@ map.nodes[39343390] = RareElite({
     rewards = {},
     pois = {POI({39672974})},
     areaPOI = 5302
-}) 
+})
 
 map.nodes[78613939] = RareElite({
     id = 121046,
     quest = 47001,
     rewards = {},
     areaPOI = 5308
-}) 
+})
 
 map.nodes[60975338] = RareElite({
     id = 116953,
     quest = 46101,
     rewards = {},
     areaPOI = 5295
-}) 
+})
 
 map.nodes[49783835] = RareElite({
     id = 117136,
     quest = 46097,
     rewards = {},
     areaPOI = 5291
-}) 
+})
 
 map.nodes[58033184] = RareElite({
     id = 117095,
@@ -199,7 +192,7 @@ map.nodes[58033184] = RareElite({
     rewards = {},
     areaPOI = 5292,
     pois = {Path({58563253, 58033184, 57583103, 57283032})}
-}) 
+})
 
 map.nodes[37237993] = RareElite({
     id = 118993,
@@ -218,21 +211,21 @@ map.nodes[37237993] = RareElite({
             43427923, 42957894, 42817836, 42537776
         })
     }
-}) 
+})
 
 map.nodes[78162785] = RareElite({
     id = 121134,
     quest = 47036,
     rewards = {},
     areaPOI = 5306
-}) 
+})
 
 map.nodes[52064391] = RareElite({
     id = 117086,
     quest = 46093,
     rewards = {},
     areaPOI = 5287
-}) 
+})
 
 map.nodes[64513030] = RareElite({
     id = 116166,
@@ -241,7 +234,7 @@ map.nodes[64513030] = RareElite({
     rewards = {},
     areaPOI = 5307,
     pois = {POI({66733459})}
-}) 
+})
 
 map.nodes[58934572] = RareElite({
     id = 117093,
@@ -255,21 +248,21 @@ map.nodes[58934572] = RareElite({
             58844410, 58604366, 58404316, 58194267, 58024212, 57904162
         })
     }
-}) 
+})
 
 map.nodes[89553085] = RareElite({
     id = 117103,
     quest = 46102,
     rewards = {},
     areaPOI = 5296
-}) 
+})
 
 map.nodes[39194209] = RareElite({
     id = 117091,
     quest = 46095,
     rewards = {},
     areaPOI = 5289
-}) 
+})
 
 map.nodes[40415969] = RareElite({
     id = 120998,
@@ -278,28 +271,28 @@ map.nodes[40415969] = RareElite({
     rewards = {},
     areaPOI = 5300,
     pois = {POI({39206019})}
-}) 
+})
 
 map.nodes[77782364] = RareElite({
     id = 121037,
     quest = 46995,
     rewards = {},
     areaPOI = 5303
-}) 
+})
 
 map.nodes[60434503] = RareElite({
     id = 119718,
     quest = 46313,
     rewards = {},
     areaPOI = 5299
-}) 
+})
 
 map.nodes[62163821] = RareElite({
     id = 117089,
     quest = 46096,
     rewards = {},
     areaPOI = 5290
-}) 
+})
 
 map.nodes[41801667] = RareElite({
     id = 121107,
@@ -307,14 +300,14 @@ map.nodes[41801667] = RareElite({
     rewards = {},
     pois = {Path({41261661, 41801667, 42311669, 42801690})},
     areaPOI = 5304
-}) 
+})
 
 map.nodes[44645318] = RareElite({
     id = 119629,
     quest = 46304,
     rewards = {ns.reward.Mount({item = 142233, id = 931})},
     areaPOI = 5298
-}) 
+})
 
 map.nodes[59752731] = RareElite({
     id = 117141,
@@ -323,21 +316,21 @@ map.nodes[59752731] = RareElite({
     rewards = {},
     pois = {POI({56462723})},
     areaPOI = 5284
-}) 
+})
 
 map.nodes[42324284] = RareElite({
     id = 117094,
     quest = 46092,
     rewards = {},
     areaPOI = 5286
-}) 
+})
 
 map.nodes[56985648] = RareElite({
     id = 117096,
     quest = 46094,
     rewards = {},
     areaPOI = 5288
-}) 
+})
 
 map.nodes[67482957] = RareElite({
     id = 117140,
@@ -350,7 +343,7 @@ map.nodes[67482957] = RareElite({
             66563005, 66173037, 65813073, 65553116, 65223159, 64763190
         })
     }
-}) 
+})
 
 map.nodes[32006000] = RareElite({
     id = 121112,
@@ -367,24 +360,22 @@ map.nodes[32006000] = RareElite({
         })
     },
     areaPOI = 5305
-}) 
+})
 
 map.nodes[49134792] = RareElite({
     id = 117090,
     quest = 46100,
     rewards = {},
     areaPOI = 5294
-}) 
-
-
+})
 
 local HiddenWyrmtongueCache = Class('HiddenWyrmtongueCache', ns.node.Node, {
     label = L['hidden_wyrmtongue_cache_label'],
     icon = 'chest_gy',
     rewards = {
-        ns.reward.Currency({id = 1226, note = '40-60'}), 
-        ns.reward.Currency({id = 1342, note = '2-4'}), 
-        ns.reward.Currency({id = 1220, note = '30-50'}) 
+        ns.reward.Currency({id = 1226, note = '40-60'}),
+        ns.reward.Currency({id = 1342, note = '2-4'}),
+        ns.reward.Currency({id = 1220, note = '30-50'})
     }
 })
 
@@ -529,56 +520,54 @@ map.nodes[49067398] = HiddenWyrmtongueCache({
 map.nodes[58927298] = HiddenWyrmtongueCache({note = L['in_water']})
 map.nodes[61923303] = HiddenWyrmtongueCache()
 
-
 local Sentinax = Class('Sentinax', Collectible, {
     icon = 133267,
-    requires = ns.requirement.Quest(46935), 
+    requires = ns.requirement.Quest(46935),
     group = ns.groups.BRINGING_HOME_THE_BEACON,
     note = L['bringing_home_the_beacon_note']
 })
 
-
 map.nodes[43434092] = Sentinax({
     areaPOI = 5252,
     rewards = {Achievement({id = 11802, criteria = 36652})}
-}) 
+})
 
 map.nodes[50584415] = Sentinax({
     areaPOI = 5254,
     rewards = {Achievement({id = 11802, criteria = 36661})}
-}) 
+})
 
 map.nodes[44384828] = Sentinax({
     areaPOI = 5255,
     rewards = {Achievement({id = 11802, criteria = 36662})}
-}) 
+})
 
 map.nodes[53186450] = Sentinax({
     areaPOI = 5256,
     rewards = {Achievement({id = 11802, criteria = 36663})}
-}) 
+})
 
 map.nodes[57414520] = Sentinax({
     areaPOI = 5257,
     rewards = {Achievement({id = 11802, criteria = 36664})}
-}) 
+})
 
 map.nodes[82514655] = Sentinax({
     areaPOI = 5258,
     rewards = {Achievement({id = 11802, criteria = 36665})}
-}) 
+})
 
 map.nodes[80352715] = Sentinax({
     areaPOI = 5259,
     rewards = {Achievement({id = 11802, criteria = 36666})}
-}) 
+})
 
 map.nodes[53091437] = Sentinax({
     areaPOI = 5260,
     rewards = {Achievement({id = 11802, criteria = 36667})}
-}) 
+})
 
 map.nodes[37382506] = Sentinax({
     areaPOI = 5261,
     rewards = {Achievement({id = 11802, criteria = 36668})}
-}) 
+})

@@ -19,35 +19,35 @@ local tinsert, CopyTable, wipe = tinsert, CopyTable, wipe
 local maxDepth = 50
 
 local defaultFramePriorities = {
-  "^Vd1", 
-  "^Vd2", 
-  "^Vd3", 
-  "^Vd4", 
-  "^Vd5", 
-  "^Vd", 
-  "^HealBot_HealUnit", 
-  "^hbPet_HealUnit", 
-  "^GridLayout", 
-  "^Grid2Layout", 
-  "^NugRaid%d+UnitButton%d+", 
-  "^PlexusLayout", 
-  "^ElvUF_Raid%d*Group", 
-  "^oUF_bdGrid", 
-  "^oUF_.-Raid", 
-  "^LimeGroup", 
-  "^InvenRaidFrames3Group%dUnitButton", 
-  "^SUFHeaderraid", 
-  "^LUFHeaderraid", 
-  "^AshToAshUnit%d+Unit%d+", 
-  "^Cell", 
-  "^AleaUI_GroupHeader", 
-  "^SUFHeaderparty", 
-  "^LUFHeaderparty", 
-  "^ElvUF_PartyGroup", 
-  "^oUF_.-Party", 
-  "^PitBull4_Groups_Party", 
-  "^CompactRaid", 
-  "^CompactParty", 
+  "^Vd1",
+  "^Vd2",
+  "^Vd3",
+  "^Vd4",
+  "^Vd5",
+  "^Vd",
+  "^HealBot_HealUnit",
+  "^hbPet_HealUnit",
+  "^GridLayout",
+  "^Grid2Layout",
+  "^NugRaid%d+UnitButton%d+",
+  "^PlexusLayout",
+  "^ElvUF_Raid%d*Group",
+  "^oUF_bdGrid",
+  "^oUF_.-Raid",
+  "^LimeGroup",
+  "^InvenRaidFrames3Group%dUnitButton",
+  "^SUFHeaderraid",
+  "^LUFHeaderraid",
+  "^AshToAshUnit%d+Unit%d+",
+  "^Cell",
+  "^AleaUI_GroupHeader",
+  "^SUFHeaderparty",
+  "^LUFHeaderparty",
+  "^ElvUF_PartyGroup",
+  "^oUF_.-Party",
+  "^PitBull4_Groups_Party",
+  "^CompactRaid",
+  "^CompactParty",
   "^InvenUnitFrames_Player",
   "^SUFUnitplayer",
   "^LUFUnitplayer",
@@ -220,8 +220,8 @@ function CacheMonitorMixin:Reset()
     wipe(self.added)
   end
 end
-local FrameToFrameName = {}   
-local FrameToUnit = {}        
+local FrameToFrameName = {}
+local FrameToUnit = {}
 Mixin(FrameToFrameName, CacheMonitorMixin)
 Mixin(FrameToUnit, CacheMonitorMixin)
 FrameToFrameName:Init()
@@ -482,7 +482,7 @@ local IterateGroupMembers = function(reversed, forceParty)
   end
 end
 
-local unitPetState = {} 
+local unitPetState = {}
 
 local GetFramesCacheListener
 local function Init(noDelay)
@@ -586,7 +586,7 @@ function lib.GetUnitFrame(target, opt)
     return frames
   end
 end
-lib.GetFrame = lib.GetUnitFrame 
+lib.GetFrame = lib.GetUnitFrame
 
 function lib.GetUnitNameplate(unit)
   if not unit then

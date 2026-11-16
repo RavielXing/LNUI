@@ -30,7 +30,7 @@ local function CreateListFrame()
             highlight:ClearAllPoints()
             highlight:Hide()
         else
-            highlight:SetParent(list.buttons[i]) 
+            highlight:SetParent(list.buttons[i])
             highlight:ClearAllPoints()
             highlight:SetAllPoints(list.buttons[i])
             highlight:Show()
@@ -96,7 +96,7 @@ local function CreateHorizontalList()
             highlight:ClearAllPoints()
             highlight:Hide()
         else
-            highlight:SetParent(horizontalList.buttons[i]) 
+            highlight:SetParent(horizontalList.buttons[i])
             highlight:ClearAllPoints()
             highlight:SetAllPoints(horizontalList.buttons[i])
             highlight:Show()
@@ -135,7 +135,6 @@ function AF.CloseDropdown()
         horizontalList:Hide()
     end
 end
-
 
 local AF_DropdownMixin = {}
 
@@ -226,7 +225,6 @@ function AF_DropdownMixin:SetIconBGColor(color)
     self.reloadRequired = true
 end
 
-
 function AF_DropdownMixin:SetItems(items)
     for i, item in ipairs(items) do
         if type(item) ~= "table" then
@@ -236,7 +234,7 @@ function AF_DropdownMixin:SetItems(items)
             }
         else
             if not item.value then item.value = item.text end
-            item.callback = item.callback or item.onClick 
+            item.callback = item.callback or item.onClick
         end
     end
 
@@ -324,7 +322,7 @@ function AF_DropdownMixin:LoadItems()
                 if b._font then
                     C_Timer.NewTicker(0, function()
                         b:SetFont(AF.GetFontProps(b._font))
-                        b.text:SetText("TEST TEST TEST TEST TEST") 
+                        b.text:SetText("TEST TEST TEST TEST TEST")
                         b.text:SetText(b._text)
                     end, 2)
                 end
@@ -394,7 +392,7 @@ function AF_DropdownMixin:LoadItems()
         end
     end
 
-    self.list.dropdown = self 
+    self.list.dropdown = self
     AF.ClearPoints(self.list)
 
     if self.miniMode == "horizontal" then
@@ -407,7 +405,7 @@ function AF_DropdownMixin:LoadItems()
             AF.SetListWidth(self.list, #self.items, self.width, 0, 1, 1)
         end
 
-    else 
+    else
         AF.SetPoint(self.list, "TOPLEFT", self, "BOTTOMLEFT", 0, -2)
         AF.SetPoint(self.list, "TOPRIGHT", self, "BOTTOMRIGHT", 0, -2)
 
@@ -497,7 +495,6 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
 
     AF.AddToFontSizeUpdater(dropdown.text)
 
-
     dropdown.button:HookScript("OnEnter", function()
         if dropdown._tooltip then
             dropdown:GetScript("OnEnter")()
@@ -524,7 +521,6 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
     dropdown.items = {
     }
 
-
     dropdown.buttons = {}
 
     dropdown:SetScript("OnHide", function()
@@ -540,7 +536,7 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
             return
         end
 
-        if dropdown.list.dropdown ~= dropdown then 
+        if dropdown.list.dropdown ~= dropdown then
             if dropdown.list.dropdown and not dropdown.list.dropdown.miniMode then
                 dropdown.list.dropdown.button:SetTexture(AF.GetIcon("ArrowDown1"))
             end
@@ -548,7 +544,7 @@ function AF.CreateDropdown(parent, width, maxSlots, miniMode, textureAlpha, just
             dropdown.list:Show()
             if not miniMode then dropdown.button:SetTexture(AF.GetIcon("ArrowUp1")) end
 
-        elseif dropdown.list:IsShown() then 
+        elseif dropdown.list:IsShown() then
             dropdown.list:Hide()
             if not miniMode then dropdown.button:SetTexture(AF.GetIcon("ArrowDown1")) end
 

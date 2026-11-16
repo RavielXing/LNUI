@@ -80,7 +80,7 @@ do
 		self.frame:Hide()
 	end
 
-	local function SetValue(self, value) 
+	local function SetValue(self, value)
 		if self.list then
 			self:SetText(value or "")
 		end
@@ -91,32 +91,31 @@ do
 		return self.value
 	end
 
-	local function SetList(self, list) 
+	local function SetList(self, list)
 		self.list = list or Media:HashTable("statusbar")
 	end
 
-
-	local function SetText(self, text) 
+	local function SetText(self, text)
 		self.frame.text:SetText(text or "")
 		local statusbar = self.list[text] ~= text and self.list[text] or Media:Fetch('statusbar',text)
 		self.bar:SetTexture(statusbar)
 	end
 
-	local function SetLabel(self, text) 
+	local function SetLabel(self, text)
 		self.frame.label:SetText(text or "")
 	end
 
-	local function AddItem(self, key, value) 
+	local function AddItem(self, key, value)
 		self.list = self.list or {}
 		self.list[key] = value
 	end
-	local SetItemValue = AddItem 
+	local SetItemValue = AddItem
 
-	local function SetMultiselect(self, flag) end 
+	local function SetMultiselect(self, flag) end
 	local function GetMultiselect() return false end
 	local function SetItemDisabled(self, key) end
 
-	local function SetDisabled(self, disabled) 
+	local function SetDisabled(self, disabled)
 		self.disabled = disabled
 		if disabled then
 			self.frame:Disable()

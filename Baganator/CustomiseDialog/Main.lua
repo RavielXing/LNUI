@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 local IsRetailCheck = function()
@@ -440,6 +440,11 @@ function BaganatorCustomiseDialogMixin:OnLoad()
   ButtonFrameTemplate_HideButtonBar(self)
   self.Inset:Hide()
   self:SetScript("OnMouseWheel", function() end)
+
+  if addonTable.Constants.IsGamepadInUse then
+    self.layoutType = "ButtonFrameTemplateNoPortrait"
+    self.FrameGlow = CreateFrame("Frame", nil, self, "FrameGlowTemplate")
+  end
 
   self:SetTitle(addonTable.Locales.CUSTOMISE_BAGANATOR)
 
@@ -1212,7 +1217,7 @@ function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
     frame:UnregisterEvent("PLAYER_LOGOUT")
   end)
-  -- Ensure the setting resets if the player does /reload  or /logout
+
   frame:SetScript("OnEvent", function()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
   end)
@@ -1250,4 +1255,10 @@ function BaganatorCustomiseDialogMixin:OnShow()
   local tabsWidth = self.Tabs[#self.Tabs]:GetRight() - self.Tabs[1]:GetLeft()
 
   self:SetWidth(math.max(self:GetWidth(), tabsWidth + 20))
+
+  addonTable.Gamepad.AnnounceShow(self)
+end
+
+function BaganatorCustomiseDialogMixin:OnHide()
+  addonTable.Gamepad.AnnounceHide(self)
 end

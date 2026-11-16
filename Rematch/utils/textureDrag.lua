@@ -3,9 +3,8 @@ local L = rematch.localization
 local C = rematch.constants
 rematch.textureDrag = {}
 
-
-local isDragging 
-local dragSource 
+local isDragging
+local dragSource
 
 rematch.events:Register(rematch.textureDrag,"PLAYER_LOGIN",function(self)
     self.eventFrame = CreateFrame("Frame",nil,rematch.frame)
@@ -36,11 +35,11 @@ function rematch.textureDrag:GLOBAL_MOUSE_DOWN(button)
 end
 
 function rematch.textureDrag:GLOBAL_MOUSE_UP()
-    if self:IsDragging() and GetCursorInfo() then 
+    if self:IsDragging() and GetCursorInfo() then
         local focus = GetMouseFoci()[1]
         if focus then
             if focus:GetObjectType()=="Texture" then
-                focus = focus:GetParent() 
+                focus = focus:GetParent()
             end
             local onReceive = focus:GetScript("OnReceiveDrag")
             if onReceive then

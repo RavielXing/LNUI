@@ -1,7 +1,3 @@
--- 1. Show Special Assignment Quest (Complete 4 normal WQs) Location on Khaz Algar (Continent) Map
----- Locked SA Quest appears before you reach max level, but it disappears when you unlock it. It will probably be fixed in the next builds.
-
-
 
 local _, addon = ...
 local L = addon.L;
@@ -19,27 +15,21 @@ local GetQuestInfoByQuestID = C_TaskQuest.GetQuestInfoByQuestID;
 local MAPID_KHAZALGAR = 2274;
 
 local POI_SPECIAL_WQ = {
-	--Special Assignment
-	--poiID, x, y, continent, widgetSetID, questID
-	--https://wago.tools/db2/AreaPOI?filter[Name_lang]=special%20as&page=1&sort[ID]=asc
 
-	{7823, 2988, -4587, 2552, 1108, 82355},     --Special Assignment: Cinderbee Surge
-	{7824, 1091, -1021, 2552, 1117, 81647},     --Special Assignment: Titanic Resurgence (Isle of Dorn)
-	{7825, 1411, -4226, 2601, 1118, 81691},     --Special Assignment: Shadows Below
-	{7826, 3227.21, -3330, 2601, 1119, 83229},  --Special Assignment: When the Deeps Stir
-	{7827, 1284, -1001, 2601, 1121, 82852},     --Special Assignment: Lynx Rescue
+	{7823, 2988, -4587, 2552, 1108, 82355},
+	{7824, 1091, -1021, 2552, 1117, 81647},
+	{7825, 1411, -4226, 2601, 1118, 81691},
+	{7826, 3227.21, -3330, 2601, 1119, 83229},
+	{7827, 1284, -1001, 2601, 1121, 82852},
 
-	{7828, 4449, -834, 2601, 1120, 82787},      --Special Assignment: Rise of the Colossals
-	{7829, -625, -1424, 2601, 1122, 82531},     --Special Assignment: Bombs from Behind
-	{7830, 4449, -834, 2601, 1123, 82414},      --Special Assignment: A Pound of Cure
-	{7886, 1049, -4334, 2552, 1297, 81649},     --Special Assignment: Titanic Resurgence
-	{7887, 3385, -4532, 2552, 1298, 81650},     --Special Assignment: Titanic Resurgence (Same name different locations?)
+	{7828, 4449, -834, 2601, 1120, 82787},
+	{7829, -625, -1424, 2601, 1122, 82531},
+	{7830, 4449, -834, 2601, 1123, 82414},
+	{7886, 1049, -4334, 2552, 1297, 81649},
+	{7887, 3385, -4532, 2552, 1298, 81650},
 };
 
-
-
 local POILocation = {};
-
 
 local QuestPinMixin = {};
 do
@@ -103,7 +93,7 @@ do
 		self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/WorldQuest-Capstone", "LINEAR");
 		self:SetSizeScale(1);
 
-		local isLocked = not self.data.isQuest; --poiInfo.atlasName == worldquest-Capstone-questmarker-epic-Locked
+		local isLocked = not self.data.isQuest;
 
 		if isLocked then
 			self:SetTexCoord(0, 0.5, 0, 0.625);
@@ -116,7 +106,6 @@ do
 		self.Texture:SetSize(ICON_WIDTH * scale, ICON_HEIGHT * scale);
 	end
 end
-
 
 local SpecialQuestPinDataProvider = {};
 do
@@ -208,10 +197,6 @@ do
 			end
 		end
 
-		--if positionToCache then
-		--    API.ConvertAndCacheMapPositions(positionToCache, onCoordReceivedFunc, onConvertFinishedFunc);
-		--end
-
 		return data
 	end
 
@@ -229,8 +214,7 @@ do
 	PinController:AddMapDataProvider(MAPID_KHAZALGAR, SpecialQuestPinDataProvider);
 end
 
-
-do  --Dev Tool
+do
 	local DevTool;
 
 	local function Yeet()
@@ -258,7 +242,6 @@ do  --Dev Tool
 			end
 		end
 
-
 		if not DevTool then
 			DevTool = CreateFrame("Frame");
 		end
@@ -285,7 +268,6 @@ do  --Dev Tool
 		end);
 	end
 end
-
 
 POILocation = {
 	[7887] = {
@@ -344,7 +326,7 @@ POILocation = {
 		["poiID"] = 7829,
 		["continent"] = 2274,
 	},
-	[7830] = {  --Pound of Cure
+	[7830] = {
 		["uiMapID"] = 2274,
 		["y"] = 0.375,
 		["x"] = 0.438,
@@ -369,19 +351,17 @@ for _, data in pairs(POI_SPECIAL_WQ) do
 	end
 end
 
---Override Location
-POILocation[7829] = {   --Special Assignment: Bombs from Behind
+POILocation[7829] = {
 	uiMapID = 2255,
 	x = 0.4659,
-	y = 0.78,           --(The real y is 0.7312) We changed this manually so it doesn't overlap the map's name (HitRect of Azj-Kahet map is bit messy, there are multiple sub areas)
+	y = 0.78,
 };
 
 POILocation[82414] = {
-	--Pound of Cure (It seems the quest pin moves to its true location after being unlocked)
-	--We slightly move the pin so player knows it's in Azj-Kahet
+
 	["uiMapID"] = 2274,
-	["y"] = 0.65,  --0.606
-	["x"] = 0.495,  --0.491
+	["y"] = 0.65,
+	["x"] = 0.495,
 	["poiID"] = 7830,
 	["continent"] = 2274,
 };

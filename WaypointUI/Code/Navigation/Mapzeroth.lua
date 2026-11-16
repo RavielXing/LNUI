@@ -10,12 +10,10 @@ local pcall = pcall
 local type = type
 local tonumber = tonumber
 
-
 local DIRECT_METHODS = {
     walk = true,
     fly  = true
 }
-
 
 local function CreateTarget(data)
     if type(data) ~= "table" then return nil end
@@ -130,7 +128,6 @@ local function BuildPath(mapID, x, y)
 
     return path
 end
-
 
 function Navigation_Mapzeroth.IsAvailable()
     if IsAddOnLoaded("Mapzeroth") == false then return false end

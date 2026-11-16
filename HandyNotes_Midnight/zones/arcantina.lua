@@ -1,20 +1,13 @@
+
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
 
 local Item = ns.node.Item
 
-
 local map = Map({id = 2541, settings = true})
 
-
 map.nodes[55264393] = Item({icon = 134301, id = 213202, quest = 79550})
-
-
-
-
-
-
 
 map.nodes[62736680] = ns.node.Collectible({
     icon = 135999,
@@ -32,7 +25,6 @@ map.nodes[62736680] = ns.node.Collectible({
         })
     }
 })
-
 
 map.nodes[42004900] = ns.node.Collectible({
     icon = 466729,

@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -176,6 +176,7 @@ L["DEDUPLICATE"] = "Deduplicate"
 L["ENABLE"] = "Enable"
 L["WHEN_NONE_APPLIED"] = "When none applied"
 L["WHEN_ALL_APPLIED"] = "When all applied"
+L["WHEN_MISSING"] = "When missing"
 
 L["FOREGROUND"] = "Foreground"
 L["VISUAL"] = "Visual"
@@ -385,6 +386,8 @@ L["HEALTH_BAR"] = "Health Bar"
 L["AURA_HIGHLIGHT"] = "Aura Highlight"
 L["SHOW_INDIVIDUAL_COLORS"] = "Show individual colors"
 L["EXTRAS"] = "Extras"
+L["GROUP"] = "Group"
+L["GROUPED"] = "Grouped"
 
 L["ATTACK"] = "Attack"
 L["CAN_ATTACK"] = "Can Attack"
@@ -828,7 +831,6 @@ L["WIDTH_RESTRICTION"] = "寬度限制"
 L["WORLD"] = "世界"
 L["WORLD_BOSS"] = "世界首領"
 L["X_AURAS"] = "%d 光環"
-
 
 local L = Locales.zhCN
 L["ABBREVIATE_LARGE_VALUES"] = "缩写大数值"

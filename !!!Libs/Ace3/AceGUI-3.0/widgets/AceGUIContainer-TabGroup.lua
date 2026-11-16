@@ -12,7 +12,6 @@ local widths = {}
 local rowwidths = {}
 local rowends = {}
 
-
 local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, maxWidth, absoluteTextSize)
 	local tabName = tab:GetName();
 
@@ -176,7 +175,7 @@ end
 
 local function Tab_OnClick(frame)
 	if not (frame.selected or frame.disabled) then
-		PlaySound(841) 
+		PlaySound(841)
 		frame.obj:SelectTab(frame.value)
 	end
 end
@@ -270,7 +269,7 @@ local methods = {
 		tab.obj = self
 		tab.id = id
 
-		tab.text = tab.Text 
+		tab.text = tab.Text
 		tab.text:ClearAllPoints()
 		tab.text:SetPoint("LEFT", 14, -3)
 		tab.text:SetPoint("RIGHT", -12, -3)
@@ -325,7 +324,6 @@ local methods = {
 		self:BuildTabs()
 	end,
 
-
 	["BuildTabs"] = function(self)
 		local hastitle = (self.titletext:GetText() and self.titletext:GetText() ~= "")
 		local tablist = self.tablist
@@ -351,7 +349,7 @@ local methods = {
 			tab:SetDisabled(v.disabled)
 			tab.value = v.value
 
-			widths[i] = tab:GetWidth() - 6 
+			widths[i] = tab:GetWidth() - 6
 		end
 
 		for i = (#tablist)+1, #tabs, 1 do
@@ -364,14 +362,14 @@ local methods = {
 
 		for i = 1, #tablist do
 			if usedwidth ~= 0 and (width - usedwidth - widths[i]) < 0 then
-				rowwidths[numrows] = usedwidth + 10 
+				rowwidths[numrows] = usedwidth + 10
 				rowends[numrows] = i - 1
 				numrows = numrows + 1
 				usedwidth = 0
 			end
 			usedwidth = usedwidth + widths[i]
 		end
-		rowwidths[numrows] = usedwidth + 10 
+		rowwidths[numrows] = usedwidth + 10
 		rowends[numrows] = #tablist
 
 		if numrows > 1 then

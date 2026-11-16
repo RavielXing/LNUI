@@ -22,7 +22,7 @@ function RematchTypeBarTabMixin:OnLeave()
 end
 
 function RematchTypeBarTabMixin:OnMouseDown()
-    if not self.isSelected then 
+    if not self.isSelected then
         self.Text:SetPoint("CENTER",-1,-2)
     end
 end

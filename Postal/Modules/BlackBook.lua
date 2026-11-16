@@ -5,6 +5,7 @@ Postal_BlackBook.description = L["Adds a contact list next to the To: field."]
 Postal_BlackBook.description2 = L[ [[|cFFFFCC00*|r This module will list your contacts, friends, guild mates, alts and track the last 10 people you mailed.
 |cFFFFCC00*|r It will also autocomplete all names in your BlackBook.]] ]
 
+-- luacheck: globals AUTOCOMPLETE_FLAG_ALL AUTOCOMPLETE_FLAG_BNET AUTOCOMPLETE_FLAG_NONE AUTOCOMPLETE_FLAG_FRIEND AUTOCOMPLETE_FLAG_IN_GUILD
 
 local Postal_BlackBookButton
 local numFriendsOnList = 0
@@ -21,6 +22,7 @@ local Postal_BlackBook_Autocomplete_Flags = {
 	exclude = AUTOCOMPLETE_FLAG_BNET,
 }
 
+-- WoW 10.0 Release Show/Hide Frame Handlers
 function Postal_BlackBook:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(eventName, ...)
 	local paneType = ...
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_BlackBook:MAIL_SHOW() end
@@ -33,6 +35,7 @@ end
 
 function Postal_BlackBook:OnEnable()
 	if not Postal_BlackBookButton then
+		-- Create the Menu Button
 		Postal_BlackBookButton = CreateFrame("Button", "Postal_BlackBookButton", SendMailFrame)
 		Postal_BlackBookButton:SetWidth(25)
 		Postal_BlackBookButton:SetHeight(25)
@@ -74,11 +77,14 @@ function Postal_BlackBook:OnEnable()
 	Postal_BlackBook_Autocomplete_Flags.include = bit.bxor(
 		db.ExcludeRandoms and (bit.bor(AUTOCOMPLETE_FLAG_FRIEND, AUTOCOMPLETE_FLAG_IN_GUILD)) or AUTOCOMPLETE_FLAG_ALL, exclude)
 
+	-- apply new flag filter to the editbox
 	AutoCompleteEditBox_SetAutoCompleteSource(SendMailNameEditBox, GetAutoCompleteResults, Postal_BlackBook_Autocomplete_Flags.include, Postal_BlackBook_Autocomplete_Flags.exclude)
 
+	-- Delete Real ID database. Patch 4.0.1 onwards no longer allows addons to obtain Real ID information.
 	Postal.db.global.BlackBook.realID = nil
 	db.AutoCompleteRealIDFriends = nil
 
+	-- Delete old recent data without faction and realm data
 	for i = #Postal.db.profile.BlackBook.recent, 1, -1 do
 		local p, r, f = strsplit("|", Postal.db.profile.BlackBook.recent[i])
 		if (not r) or (not f) then
@@ -86,10 +92,12 @@ function Postal_BlackBook:OnEnable()
 		end
 	end
 
+	-- For enabling after a disable
 	Postal_BlackBookButton:Show()
 end
 
 function Postal_BlackBook:OnDisable()
+	-- Disabling modules unregisters all events/hook automatically
 	SendMailNameEditBox:SetHistoryLines(1)
 	Postal_BlackBookButton:Hide()
 	SendMailNameEditBox.autoCompleteParams = AUTOCOMPLETE_LIST.MAIL
@@ -117,6 +125,9 @@ function Postal_BlackBook:Reset(event)
 	self:UnregisterEvent("PLAYER_LEAVING_WORLD")
 end
 
+-- We do this once on MAIL_SHOW because UnitFactionGroup() is only valid after
+-- PLAYER_ENTERING_WORLD and because Postal might be LoD due to AddOnLoader
+-- and PLAYER_ENTERING_WORLD won't fire in that scenerio.
 function Postal_BlackBook:AddAlt()
 	local realm = GetRealmName()
 	local faction = UnitFactionGroup("player")
@@ -143,7 +154,7 @@ function Postal_BlackBook:AddAlt()
 	tinsert(db, namestring)
 	table.sort(db)
 	self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-	self.AddAlt = nil 
+	self.AddAlt = nil -- Kill ourselves so we only run it once
 end
 
 function Postal_BlackBook.DeleteAlt(dropdownbutton, arg1, arg2, checked)
@@ -169,6 +180,7 @@ function Postal_BlackBook.DeleteAlt(dropdownbutton, arg1, arg2, checked)
 	CloseDropDownMenus()
 end
 
+-- Only called on a mail that is sent successfully
 function Postal_BlackBook:SendMailFrame_Reset()
 	local name = strtrim(SendMailNameEditBox:GetText())
 	if name == "" then return self.hooks["SendMailFrame_Reset"]() end
@@ -207,6 +219,7 @@ function Postal_BlackBook:MailFrameTab_OnClick(button, tab)
 		local faction = UnitFactionGroup("player")
 		local player = UnitName("player")
 
+		-- Find the first eligible recently mailed
 		for i = 1, #Postal.db.profile.BlackBook.recent do
 			local p, r, f = strsplit("|", Postal.db.profile.BlackBook.recent[i])
 			if r == realm and f == faction and p ~= player then
@@ -221,6 +234,7 @@ function Postal_BlackBook:MailFrameTab_OnClick(button, tab)
 end
 
 function Postal_BlackBook:OnEditFocusGained(editbox, ...)
+	-- Most other addons aren't hooking properly and do not pass in editbox at all.
 	SendMailNameEditBox:HighlightText()
 end
 
@@ -230,6 +244,9 @@ function Postal_BlackBook:AutoComplete_Update(parent, text, cursorPosition)
 	end
 end
 
+-- OnChar fires before OnTextChanged
+-- OnChar does not fire for Backspace, Delete keys that shorten the text
+-- Hook player name autocomplete to look in our dbs first
 function Postal_BlackBook:OnChar(editbox, ...)
 	if editbox:GetUTF8CursorPosition() ~= strlenutf8(editbox:GetText()) then return end
 
@@ -241,8 +258,9 @@ function Postal_BlackBook:OnChar(editbox, ...)
 	local player = UnitName("player")
 	local newname
 
+	-- Check all alt list
 	if db.AutoCompleteAllAlts then
-		local nosptext = text:gsub("%s*","") 
+		local nosptext = text:gsub("%s*","") -- ignore spaces in matching fully-qualified names
 		local db = Postal.db.global.BlackBook.alts
 		for i = 1, #db do
 			local p, r, f = strsplit("|", db[i])
@@ -255,6 +273,7 @@ function Postal_BlackBook:OnChar(editbox, ...)
 		end
 	end
 
+	-- Check alt list
 	if db.AutoCompleteAlts then
 		local db = Postal.db.global.BlackBook.alts
 		for i = 1, #db do
@@ -269,6 +288,7 @@ function Postal_BlackBook:OnChar(editbox, ...)
 	end
 
 
+	-- Check recent list
 	if not newname and db.AutoCompleteRecent then
 		local db2 = db.recent
 		for j = 1, #db2 do
@@ -282,6 +302,7 @@ function Postal_BlackBook:OnChar(editbox, ...)
 		end
 	end
 
+	-- Check contacts list
 	if not newname and db.AutoCompleteContacts then
 		local db2 = db.contacts
 		for j = 1, #db2 do
@@ -293,6 +314,7 @@ function Postal_BlackBook:OnChar(editbox, ...)
 		end
 	end
 
+	-- Check RealID friends that are online :: rewrite  due to API changes - Jonny
 	if not newname and db.AutoCompleteFriends then
 		local numBNetTotal, numBNetOnline = BNGetNumFriends()
 		for i = 1, numBNetOnline do
@@ -317,6 +339,7 @@ function Postal_BlackBook:OnChar(editbox, ...)
 		end
 	end
 
+	-- The Blizzard autocomplete is borked for guild. So we implement our own for guild autocomplete
 	if not newname and db.AutoCompleteGuild and IsInGuild() then
 		local numMembers, numOnline = GetNumGuildMembers(true)
 		for i = 1, numMembers do
@@ -328,8 +351,10 @@ function Postal_BlackBook:OnChar(editbox, ...)
 		end
 	end
 
+	-- Call the original Blizzard function to autocomplete and for its popup
 	self.hooks[SendMailNameEditBox].OnChar(editbox, ...)
 
+	-- Set our match if we found one (overriding Blizzard's match if there's one)
 	if newname then
 		editbox:SetText(newname)
 		editbox:HighlightText(textlen, -1)
@@ -370,8 +395,10 @@ function Postal_BlackBook:SortAndCountNumFriends()
 		sorttable[i] = C_FriendList.GetFriendInfoByIndex(i).name
 	end
 
+	-- Sort the list
 	if numFriends > 0 and not ignoresortlocale[GetLocale()] then table.sort(sorttable) end
 
+	-- Store upvalue
 	numFriendsOnList = numFriends
 	return numFriends
 end
@@ -509,6 +536,7 @@ function Postal_BlackBook.BlackBookMenu(self, level)
 			if not enableAltsMenu then return end
 			local db = altstable
 			info.notCheckable = 1
+			-- 25 or less, don't need multi level menus
 			if numAltsOnList > 0 and numAltsOnList <= 25 then
 				for i = 1, numAltsOnList do
 					local p, r, f, l, c = strsplit("|", db[i])
@@ -536,6 +564,7 @@ function Postal_BlackBook.BlackBookMenu(self, level)
 				info.func = self.UncheckHack
 				info.value = "deletealt"
 				UIDropDownMenu_AddButton(info, level)
+			-- More than 25 people, split the list into multiple sublists of 25
 			elseif numAltsOnList > 25 then
 				info.hasArrow = 1
 				info.keepShownOnClick = 1
@@ -546,6 +575,7 @@ function Postal_BlackBook.BlackBookMenu(self, level)
 					UIDropDownMenu_AddButton(info, level)
 				end
 			end
+			-- ensure long lists stay on screen
 			if DropDownList2 then DropDownList2:SetClampedToScreen(true) end
 			if DropDownList3 then DropDownList3:SetClampedToScreen(true) end
 			if DropDownList4 then DropDownList4:SetClampedToScreen(true) end
@@ -558,6 +588,7 @@ elseif UIDROPDOWNMENU_MENU_VALUE == "allalt" then
 			local player = UnitName("player")
 			local plre = player.."-"..realm
 			info.notCheckable = 1
+			-- 25 or less, don't need multi level menus
 			if #db > 0 and #db <= 25 then
 				for i = 1, #db do
 					local p, r, f, l, c = strsplit("|", db[i])
@@ -587,6 +618,7 @@ elseif UIDROPDOWNMENU_MENU_VALUE == "allalt" then
 				info.func = self.UncheckHack
 				info.value = "deleteallalt"
 				UIDropDownMenu_AddButton(info, level)
+			-- More than 25 people, split the list into multiple sublists of 25
 			elseif #db > 25 then
 				info.hasArrow = 1
 				info.keepShownOnClick = 1
@@ -597,13 +629,16 @@ elseif UIDROPDOWNMENU_MENU_VALUE == "allalt" then
 					UIDropDownMenu_AddButton(info, level)
 				end
 			end
+			-- ensure long lists stay on screen
 			if DropDownList2 then DropDownList2:SetClampedToScreen(true) end
 			if DropDownList3 then DropDownList3:SetClampedToScreen(true) end
 			if DropDownList4 then DropDownList4:SetClampedToScreen(true) end
 
 		elseif UIDROPDOWNMENU_MENU_VALUE == "friend" then
+			-- Friends list
 			local numFriends = Postal_BlackBook:SortAndCountNumFriends()
 
+			-- 25 or less, don't need multi level menus
 			if numFriends > 0 and numFriends <= 25 then
 				for i = 1, numFriends do
 					local name = sorttable[i]
@@ -613,6 +648,7 @@ elseif UIDROPDOWNMENU_MENU_VALUE == "allalt" then
 					UIDropDownMenu_AddButton(info, level)
 				end
 			elseif numFriends > 25 then
+				-- More than 25 people, split the list into multiple sublists of 25
 				info.hasArrow = 1
 				info.keepShownOnClick = 1
 				info.func = self.UncheckHack
@@ -635,6 +671,7 @@ elseif UIDROPDOWNMENU_MENU_VALUE == "allalt" then
 				sorttable[i] = nil
 			end
 			if not ignoresortlocale[GetLocale()] then table.sort(sorttable) end
+			-- 25 or less, don't need multi level menus
 			if numFriends > 0 and numFriends <= 25 then
 				for i = 1, numFriends do
 					info.text = sorttable[i]
@@ -642,6 +679,7 @@ elseif UIDROPDOWNMENU_MENU_VALUE == "allalt" then
 					info.arg1 = strmatch(sorttable[i], "(.*) |cffffd200")
 					UIDropDownMenu_AddButton(info, level)
 				end
+			-- More than 25 people, split the list into multiple sublists of 25
 			elseif numFriends > 25 then
 				info.hasArrow = 1
 				info.keepShownOnClick = 1

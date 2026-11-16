@@ -1,13 +1,12 @@
 local _, db = ...
 local hbversion = 2
 
-
 local STAR_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star"
 local STAR2_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star2"
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
-local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl"	
+local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl"
 local NOTE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\note"
 
 local TWITCH_DROP_ITEM_ID = 280523
@@ -52,8 +51,8 @@ local collapsedHeaders = {}
 local itemNameCache = {}
 local npcNameCache = {}
 local pendingNpcRequests = {}
-local collectionCache = {} 
-local widgetPool = { headers = {}, lines = {} } 
+local collectionCache = {}
+local widgetPool = { headers = {}, lines = {} }
 
 local LibDBIcon = LibStub("LibDBIcon-1.0", true)
 local minimapButton
@@ -83,14 +82,14 @@ QuestEventListener:SetScript("OnEvent", function(self, event, questID, success)
 		for _, callback in ipairs(self.callbacks[questID]) do
 			callback(questID, success)
 		end
-		self.callbacks[questID] = nil 
+		self.callbacks[questID] = nil
 	end
 end)
 
 function QuestEventListener:AddCallback(questID, func)
 	if not self.callbacks[questID] then self.callbacks[questID] = {} end
 	table.insert(self.callbacks[questID], func)
-	C_QuestLog.RequestLoadQuestByID(questID) 
+	C_QuestLog.RequestLoadQuestByID(questID)
 end
 
 local function ApplyBackdrop(f, r, g, b, a)
@@ -130,9 +129,9 @@ local function GetCachedItemName(itemID)
 	if itemNameCache[itemID] then return itemNameCache[itemID], false end
 	local item = Item:CreateFromItemID(itemID)
 	if not item:IsItemEmpty() then
-		item:ContinueOnItemLoad(function() 
-			itemNameCache[itemID] = item:GetItemName() 
-			RequestUpdate() 
+		item:ContinueOnItemLoad(function()
+			itemNameCache[itemID] = item:GetItemName()
+			RequestUpdate()
 		end)
 	end
 	return db.L_LOADING_ITEM, true
@@ -222,7 +221,7 @@ end
 local function ItemPassesRequirements(itemID)
 	local filters = hb_settings.tabFilters["vendors"]
 	if not filters then return true end
-	
+
 	local data = db.decorItem and db.decorItem[itemID]
 	if not data then return true end
 
@@ -250,7 +249,7 @@ end
 local function AnchorPreviewToTooltip(previewFrame, tooltip)
 	previewFrame:ClearAllPoints()
 	local _, cursorY = GetCursorPosition()
-	
+
 	if cursorY / UIParent:GetEffectiveScale() < (GetScreenHeight() * 0.35) then
 		previewFrame:SetPoint("BOTTOMLEFT", tooltip, "TOPLEFT", 0, 5)
 	else previewFrame:SetPoint("TOPLEFT", tooltip, "BOTTOMLEFT", 0, -5) end
@@ -266,13 +265,13 @@ local function IsItemCollected(itemID)
 	if not noxp and hb_settings.completedDrop[itemID] then return true end
 
 	if collectionCache[itemID] ~= nil then return collectionCache[itemID] end
-	
+
 	local decorID = decorData and decorData.decorID
 	if not decorID then
 		collectionCache[itemID] = false
 		return false
 	end
-	
+
 	local info = C_HousingCatalog.GetCatalogEntryInfoByRecordID(1, decorID, true)
 	if info then
 		local isCollected = false
@@ -281,7 +280,7 @@ local function IsItemCollected(itemID)
 		else
 			if info.firstAcquisitionBonus == 0 then isCollected = true end
 		end
-		
+
 		if isCollected then
 			if noxp then hb_settings.completedDropNoXP[itemID] = true
 			else hb_settings.completedDrop[itemID] = true end
@@ -289,7 +288,7 @@ local function IsItemCollected(itemID)
 			return true
 		end
 	end
-	
+
 	collectionCache[itemID] = false
 	return false
 end
@@ -337,7 +336,7 @@ local function IsQuestComplete(questID)
 end
 
 local function IsRewardComplete(reward)
-	if currentTab == "vendors" then 
+	if currentTab == "vendors" then
 		local complete = GetVendorStatus(reward.id)
 		return complete
 	elseif currentTab == "drops" or currentTab == "professions" then
@@ -431,7 +430,7 @@ costTooltip.text:SetTextColor(1, 1, 1)
 
 local wowheadPopup = CreateFrame("Frame", "HB_WowheadLinkFrame", UIParent, "BackdropTemplate")
 wowheadPopup:SetSize(350, 90)
-wowheadPopup:SetFrameStrata("FULLSCREEN_DIALOG") 
+wowheadPopup:SetFrameStrata("FULLSCREEN_DIALOG")
 ApplyBackdrop(wowheadPopup, 0.1, 0.1, 0.1, 1)
 wowheadPopup:SetBackdropBorderColor(0.64, 0.64, 0.64, 1)
 MakeMovable(wowheadPopup)
@@ -484,11 +483,11 @@ popupGradient:SetGradient("VERTICAL", CreateColor(0.12, 0.12, 0.12, 1), CreateCo
 local vendorPopupTitle = vendorPopup:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 vendorPopupTitle:SetPoint("TOP", 0, -12); vendorPopupTitle:SetText("Vendor Items"); vendorPopupTitle:SetTextColor(1, 0.82, 0)
 
-local popupIconCache = {} 
+local popupIconCache = {}
 
 local vendorCheckmarkToggle = CreateFrame("CheckButton", nil, vendorPopup, "UICheckButtonTemplate")
 vendorCheckmarkToggle:SetSize(28, 28)
-vendorCheckmarkToggle:SetPoint("RIGHT", vendorPopupTitle, "LEFT", -6, 0) 
+vendorCheckmarkToggle:SetPoint("RIGHT", vendorPopupTitle, "LEFT", -6, 0)
 vendorCheckmarkToggle.text:Hide()
 vendorCheckmarkToggle:SetScript("OnEnter", function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -561,7 +560,7 @@ recipeTitle:SetFont(STANDARD_TEXT_FONT, 14); recipeTitle:SetText(db.L_RECIPE); r
 
 local vendorPopupCloseBtn = CreateFrame("Button", nil, vendorPopup, "UIPanelCloseButton")
 vendorPopupCloseBtn:SetPoint("TOPRIGHT", 0, 0); vendorPopupCloseBtn:SetSize(30, 30)
-vendorPopupCloseBtn:SetScript("OnClick", function() 
+vendorPopupCloseBtn:SetScript("OnClick", function()
 	vendorPopup:Hide(); costTooltip:Hide()
 end)
 
@@ -569,36 +568,36 @@ local function GetPopupIconFrame(index)
 	local container = popupIconCache[index]
 	if not container then
 		container = CreateFrame("Frame", nil, vendorPopup)
-		container:SetSize(50, 50) 
+		container:SetSize(50, 50)
 		local borderFrame = CreateFrame("Frame", nil, container, "BackdropTemplate")
 		borderFrame:SetSize(50, 50)
 		borderFrame:SetPoint("TOP")
 		borderFrame:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 2 })
 		borderFrame:SetClipsChildren(true)
 		container.borderFrame = borderFrame
-		
+
 		local btn = CreateFrame("Button", nil, borderFrame)
 		btn:SetAllPoints(borderFrame)
 		btn:RegisterForClicks("AnyUp")
 		btn:EnableMouseWheel(true)
 		container.btn = btn
-		
+
 		local icon = btn:CreateTexture(nil, "ARTWORK")
 		icon:SetPoint("TOPLEFT", 2, -2); icon:SetPoint("BOTTOMRIGHT", -2, 2)
 		icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 		container.icon = icon
-		
+
 		local checkFrame = CreateFrame("Frame", nil, container)
 		checkFrame:SetSize(18, 18)
 		checkFrame:SetPoint("BOTTOM", 0, -10)
 		checkFrame:SetFrameLevel(borderFrame:GetFrameLevel() + 10)
 		checkFrame:Hide()
-		
+
 		local checkTex = checkFrame:CreateTexture(nil, "ARTWORK")
 		checkTex:SetAllPoints()
 		checkTex:SetTexture(COLLECTED_ICON_TEXTURE)
 		checkFrame.texture = checkTex
-		
+
 		container.checkFrame = checkFrame
 
 		local countBar = CreateFrame("Frame", nil, container)
@@ -607,9 +606,9 @@ local function GetPopupIconFrame(index)
 		container.countBar = countBar
 		local countBg = countBar:CreateTexture(nil, "BACKGROUND")
 		countBg:SetAllPoints()
-		countBg:SetColorTexture(0, 0, 0, 1) 
+		countBg:SetColorTexture(0, 0, 0, 1)
 		local countText = countBar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-		countText:SetFont(STANDARD_TEXT_FONT, 14, nil) 
+		countText:SetFont(STANDARD_TEXT_FONT, 14, nil)
 		countText:SetTextColor(1, 1, 1, 1)
 		countText:SetPoint("CENTER", countBar, "CENTER", 0, 0)
 		container.countText = countText
@@ -623,7 +622,7 @@ end
 local function addCommasToNum(amount)
 	local formatted = tostring(amount)
 	local k
-	while true do  
+	while true do
 		formatted, k = string.gsub(formatted, "^(-?%d+)(%d%d%d)", '%1,%2')
 		if (k == 0) then break end
 	end
@@ -639,7 +638,7 @@ local function UpdateCostTooltip(self)
 		local cost = decorData.cost
 		local lines = {}
 		local amount = self.currentAmount or 1
-		
+
 		if cost.gold then
 			table.insert(lines, string.format("%s |TInterface\\MoneyFrame\\UI-GoldIcon:16:16:0:0|t", addCommasToNum((cost.gold or 0) * amount)))
 		end
@@ -656,7 +655,7 @@ local function UpdateCostTooltip(self)
 				table.insert(lines, string.format("%s |T%s:20:20:0:0|t", addCommasToNum(iAmount * amount), icon))
 			end
 		end
-		
+
 		if #lines > 0 then
 			local amountText = amount == 1 and " (x1, " .. db.L_SCROLL .. ")" or string.format(" (x%d)", amount)
 			local costStr = db.L_COST and string.gsub(db.L_COST, "%s+$", "") or "Cost:"
@@ -664,7 +663,7 @@ local function UpdateCostTooltip(self)
 			local textWidth = costTooltip.text:GetStringWidth()
 			local width = textWidth + 20
 			costTooltip:SetSize(width, 30)
-			
+
 			costTooltip:ClearAllPoints()
 			costTooltip:SetPoint("BOTTOMLEFT", self, "TOPRIGHT", 0, 0)
 			costTooltip:Show()
@@ -704,7 +703,7 @@ local function PopupButton_OnEnter(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetHyperlink("item:" .. self.itemID)
 	end
-	
+
 	GameTooltip:Show()
 end
 
@@ -727,10 +726,10 @@ local function PopupButton_OnMouseWheel(self, delta)
 	local decorData = db.decorItem and db.decorItem[self.itemID]
 	local addCostTooltip = decorData and decorData.cost and not hb_settings.hideVendorCosts
 	if not addCostTooltip then return end
-	
+
 	self.currentAmount = (self.currentAmount or 1) + delta
 	if self.currentAmount < 1 then self.currentAmount = 1 end
-	
+
 	UpdateCostTooltip(self)
 end
 
@@ -757,30 +756,30 @@ local function SetupPopupButton(container, data, typeStr)
 
 	if typeStr == "vendor" then
 		btn.isCollected = IsItemCollected(itemID)
-		
+
 		if btn.isSearchMatch then
 			borderFrame:SetBackdropBorderColor(0, 1, 1, 1)
 		else
 			borderFrame:SetBackdropBorderColor(btn.isCollected and 0.5 or 0.2, btn.isCollected and 0.5 or 0.2, btn.isCollected and 0.5 or 0.2, 1)
 		end
-		
-		if btn.isCollected and hb_settings.showVendorCheckmarks then 
-			container.checkFrame:Show() 
-		else 
-			container.checkFrame:Hide() 
+
+		if btn.isCollected and hb_settings.showVendorCheckmarks then
+			container.checkFrame:Show()
+		else
+			container.checkFrame:Hide()
 		end
-		
+
 		container:SetSize(50, 50)
 		container.countBar:Hide()
 	elseif typeStr == "reagent" then
 		borderFrame:SetBackdropBorderColor(0.2, 0.2, 0.2, 1)
 		container.checkFrame:Hide()
 		container:SetSize(50, 66)
-		
+
 		local reqAmount = data.amount or 1
 		local playerCount = C_Item.GetItemCount(itemID, true)
 		local color = (playerCount >= reqAmount) and "|cff00ff00" or "|cffff0000"
-		
+
 		container.countText:SetFont(STANDARD_TEXT_FONT, 11, nil)
 		container.countText:SetText(string.format("%s%s/%s|r", color, playerCount, reqAmount))
 		container.countBar:Show()
@@ -817,23 +816,23 @@ end
 
 UpdateVendorPopup = function()
 	for _, frame in pairs(popupIconCache) do frame:Hide() end
-	
+
 	local itemsToShow = {}
 	local totalItems = #vendorFilteredItems
 	local totalPages = math.ceil(totalItems / MAX_ITEMS_PER_PAGE)
-	
+
 	if totalPages > 1 then
 		local startIndex = (currentVendorPage - 1) * MAX_ITEMS_PER_PAGE + 1
 		local endIndex = math.min(startIndex + MAX_ITEMS_PER_PAGE - 1, totalItems)
 		for i = startIndex, endIndex do
 			table.insert(itemsToShow, vendorFilteredItems[i])
 		end
-		
+
 		vendorPrevBtn:Show()
 		vendorNextBtn:Show()
 		vendorPageText:Show()
 		vendorPageText:SetText(string.format(db.L_PAGE_NUM, currentVendorPage, totalPages))
-		
+
 		if currentVendorPage <= 1 then vendorPrevBtn:Disable() else vendorPrevBtn:Enable() end
 		if currentVendorPage >= totalPages then vendorNextBtn:Disable() else vendorNextBtn:Enable() end
 	else
@@ -842,7 +841,7 @@ UpdateVendorPopup = function()
 		vendorNextBtn:Hide()
 		vendorPageText:Hide()
 	end
-	
+
 	local topOffset = -48
 	if vendorPopup.hiddenText:IsShown() then
 		topOffset = -62
@@ -852,27 +851,27 @@ UpdateVendorPopup = function()
 	local columns = 6
 	local _, height = LayoutPopupItems(itemsToShow, "vendor", 0, 25, topOffset, tileSize + margin)
 	local totalWidth = (25 * 2) + (columns * (tileSize + margin)) - margin
-	
+
 	if totalPages > 1 then
 		height = math.abs(topOffset) + (6 * (tileSize + margin)) + 40
 	end
-	
+
 	vendorPopup:SetSize(totalWidth, height + 4)
 end
 
 local function ShowVendorPopup(npcID, vendorName)
 	if not npcID or not db.vendorItems or not db.vendorItems[npcID] then return end
-	
+
 	PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN)
 	vendorPopup.mode = "vendor"
 	currentPopupNpcID = npcID
 	currentPopupNpcName = vendorName or currentPopupNpcName
 
 	local allItems = db.vendorItems[npcID]
-	
+
 	vendorFilteredItems = {}
 	local hiddenCount = 0
-	
+
 	for _, itemID in ipairs(allItems) do
 		if ItemPassesRequirements(itemID) then
 			table.insert(vendorFilteredItems, itemID)
@@ -885,9 +884,9 @@ local function ShowVendorPopup(npcID, vendorName)
 
 	vendorCheckmarkToggle:Show()
 	vendorCheckmarkToggle:SetChecked(hb_settings.showVendorCheckmarks)
-	
+
 	recipeTitle:Hide()
-	
+
 	if hiddenCount > 0 then
 		vendorPopup.hiddenText:SetText(string.format(db.L_NUM_HIDDEN, hiddenCount))
 		vendorPopup.hiddenText:Show()
@@ -898,26 +897,26 @@ local function ShowVendorPopup(npcID, vendorName)
 		titleSeparator:SetPoint("TOPLEFT", 10, -36)
 		titleSeparator:SetPoint("TOPRIGHT", -10, -36)
 	end
-	
+
 	currentVendorPage = 1
 	UpdateVendorPopup()
-	
+
 	vendorPopup:Show()
 end
 
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
 	if not vendorPopup:IsShown() or vendorPopup.mode ~= "vendor" then return end
 	if not data or not data.id then return end
-	
+
 	local itemID = data.id
 	local isVendorItem = false
-	
+
 	if currentPopupNpcID and db.vendorItems and db.vendorItems[currentPopupNpcID] then
 		for _, id in ipairs(db.vendorItems[currentPopupNpcID]) do if id == itemID then
 			isVendorItem = true; break
 		end end
 	end
-	
+
 	if isVendorItem and db.decorItem and db.decorItem[itemID] and db.decorItem[itemID].rarity then
 		local rarityVal = db.decorItem[itemID].rarity
 		local rarityStr = (rarityVal > 0 and rarityVal < 1) and "<1%" or string.format("%.0f%%", rarityVal)
@@ -928,13 +927,13 @@ end)
 local function ShowReagentsPopup(itemData)
 	local reagents = itemData.reagents
 	if not reagents then return end
-	
+
 	PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN)
 	vendorPopup.mode = "reagents"
 	vendorPopupTitle:SetText(db.L_REAGENTS_REQ)
-	
+
 	vendorCheckmarkToggle:Hide()
-	
+
 	local maxCrafts = math.huge
 	for _, reagent in ipairs(reagents) do
 		local reqAmount = reagent.amount or 1
@@ -945,26 +944,26 @@ local function ShowReagentsPopup(itemData)
 		end
 	end
 	if maxCrafts == math.huge then maxCrafts = 0 end
-	
+
 	vendorPopup.hiddenText:SetText(string.format(db.L_CRAFTABLE, maxCrafts))
 	vendorPopup.hiddenText:Show()
-	
+
 	vendorPrevBtn:Hide()
 	vendorNextBtn:Hide()
 	vendorPageText:Hide()
-	
+
 	titleSeparator:SetPoint("TOPLEFT", 10, -50)
 	titleSeparator:SetPoint("TOPRIGHT", -10, -50)
-	
+
 	recipeTitle:Hide()
 	for _, frame in pairs(popupIconCache) do frame:Hide() end
 	local tileSize, margin, columns = 50, 12, 6
-	local verticalStep = tileSize + 16 + margin 
+	local verticalStep = tileSize + 16 + margin
 	local index, height = LayoutPopupItems(reagents, "reagent", 0, 25, -62, verticalStep)
 	if itemData.recipe then
 		recipeTitle:Show()
 		recipeTitle:SetPoint("TOPLEFT", vendorPopup, "TOPLEFT", 24, -(height + 4))
-		local recipeY = -(height + 24) 
+		local recipeY = -(height + 24)
 		local container = GetPopupIconFrame(index + 1)
 		container:SetPoint("TOPLEFT", vendorPopup, "TOPLEFT", 25, recipeY)
 		SetupPopupButton(container, {id = itemData.recipe}, "recipe")
@@ -990,7 +989,7 @@ local function createRarityFrame(parentFrame)
 	rarityText:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
 	rarityText:SetPoint("RIGHT", rarityFrame, "RIGHT", -4, 0)
 	rarityText:SetTextColor(1, 1, 1)
-	
+
 	return rarityFrame, rarityText
 end
 
@@ -1193,7 +1192,7 @@ twitchDropBg:SetTexture(DROP_REMINDER_TEXTURE)
 local twitchDropTitle = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 twitchDropTitle:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
 twitchDropTitle:SetPoint("TOP", 19, -8)
-twitchDropTitle:SetText("碧蓝林海秘宝") 
+twitchDropTitle:SetText("碧蓝林海秘宝")
 twitchDropTitle:SetTextColor(1, 0.82, 0)
 
 local twitchDropTimer = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -1215,7 +1214,7 @@ local function UpdateTwitchDrop()
 
 	local currentTime = GetServerTime()
 	local timeLeft = TWITCH_DROP_END_TIME - currentTime
-	
+
 	if timeLeft <= 0 then
 		twitchDropFrame:Hide()
 	else
@@ -1291,9 +1290,8 @@ end
 
 local tabDecor = CreateBottomTab("Decor", db.L_TAB1_UNLOCKABLES, "Interface\\Icons\\INV_Crate_03")
 local tabVendors = CreateBottomTab("Vendors", db.L_TAB2_VENDORS, "Interface\\Icons\\INV_Misc_Bag_10")
-local tabDrops = CreateBottomTab("Drops", db.L_TAB3_DROPS, "Interface\\Icons\\Achievement_Boss_Onyxia") 
+local tabDrops = CreateBottomTab("Drops", db.L_TAB3_DROPS, "Interface\\Icons\\Achievement_Boss_Onyxia")
 local tabProfessions = CreateBottomTab("Professions", db.L_TAB4_PROFESSIONS, "Interface\\Icons\\Trade_Alchemy")
-
 
 UpdateTabStyles()
 
@@ -1345,7 +1343,7 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 		typeMenu:CreateRadio("Exterior", function() return activeFilters.bpType == "exterior" end, function() activeFilters.bpType = "exterior"; BuildUI() end)
 		typeMenu:CreateRadio("Interior", function() return activeFilters.bpType == "interior" end, function() activeFilters.bpType = "interior"; BuildUI() end)
 		typeMenu:CreateRadio("Room", function() return activeFilters.bpType == "room" end, function() activeFilters.bpType = "room"; BuildUI() end)
-		
+
 		rootDescription:CreateDivider()
 	else
 		rootDescription:CreateCheckbox(db.L_HIDE_COMPLETED, function() return hb_settings.hideCompleted end, function() hb_settings.hideCompleted = not hb_settings.hideCompleted; BuildUI() end)
@@ -1360,13 +1358,13 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 		factionMenu:CreateCheckbox(db.L_NEUTRAL, function() return activeFilters.neutral end, function() activeFilters.neutral = not activeFilters.neutral; BuildUI() end)
 		factionMenu:CreateCheckbox(db.L_ALLIANCE, function() return activeFilters.alliance end, function() activeFilters.alliance = not activeFilters.alliance; BuildUI() end)
 		factionMenu:CreateCheckbox(db.L_HORDE, function() return activeFilters.horde end, function() activeFilters.horde = not activeFilters.horde; BuildUI() end)
-		
+
 		if currentTab == "vendors" then
 			local reqMenu = rootDescription:CreateButton(db.L_REQUIRES)
 			reqMenu:CreateCheckbox(db.L_ACHIEVEMENT, function() return activeFilters.achievement end, function() activeFilters.achievement = not activeFilters.achievement; BuildUI(); RefreshVendorPopup() end)
 			reqMenu:CreateCheckbox(db.L_QUEST, function() return activeFilters.quest end, function() activeFilters.quest = not activeFilters.quest; BuildUI(); RefreshVendorPopup() end)
 			reqMenu:CreateCheckbox(db.L_REPUTATION, function() return activeFilters.reputation end, function() activeFilters.reputation = not activeFilters.reputation; BuildUI(); RefreshVendorPopup() end)
-			
+
 			local currMenu = rootDescription:CreateButton(db.L_COST_FILTER)
 			currMenu:SetGridMode(MenuConstants.VerticalGridDirection, 2)
 			currMenu:CreateTitle(db.L_CURRENCIES)
@@ -1393,7 +1391,7 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 				expMenu:CreateCheckbox(name, function() return activeFilters["expansion"..i] end, function() activeFilters["expansion"..i] = not activeFilters["expansion"..i]; BuildUI() end)
 			end
 		end
-		
+
 		rootDescription:CreateDivider()
 	end
 
@@ -1402,10 +1400,10 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 			activeFilters.sort = "newest"
 			activeFilters.bpType = "all"
 		else
-			activeFilters.neutral = true; activeFilters.alliance = true; activeFilters.horde = true; 
+			activeFilters.neutral = true; activeFilters.alliance = true; activeFilters.horde = true;
 			if currentTab == "decor" then activeFilters.achievement = true; activeFilters.quest = true; end
-			if currentTab == "vendors" then 
-				activeFilters.achievement = true; activeFilters.quest = true; activeFilters.reputation = true; 
+			if currentTab == "vendors" then
+				activeFilters.achievement = true; activeFilters.quest = true; activeFilters.reputation = true;
 				activeFilters.cost_gold = nil
 				local costs = GetCachedCosts()
 				for cID in pairs(costs.currencies) do activeFilters["cost_curr_" .. cID] = nil end
@@ -1415,7 +1413,7 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 				for i = 1, #EXPANSION_NAMES do activeFilters["expansion"..i] = true end
 			end
 		end
-		BuildUI() 
+		BuildUI()
 		RefreshVendorPopup()
 	end)
 end)
@@ -1447,11 +1445,11 @@ optionsBtn:SetPoint("TOPRIGHT", -10, -61)
 optionsBtn:SetNormalTexture(5684767)
 optionsBtn:GetNormalTexture():SetTexCoord(0.8057, 0.8350, 0.1201, 0.1514)
 optionsBtn:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-optionsBtn:SetScript("OnClick", function() 
-	if hb_options_category then Settings.OpenToCategory(hb_options_category:GetID()) end 
+optionsBtn:SetScript("OnClick", function()
+	if hb_options_category then Settings.OpenToCategory(hb_options_category:GetID()) end
 end)
-optionsBtn:SetScript("OnEnter", function(self) 
-	GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT"); GameTooltip:SetText(db.L_OPTIONS); GameTooltip:Show() 
+optionsBtn:SetScript("OnEnter", function(self)
+	GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT"); GameTooltip:SetText(db.L_OPTIONS); GameTooltip:Show()
 end)
 optionsBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
@@ -1485,10 +1483,10 @@ local function AcquireLine(parent)
 		f:RegisterForClicks("AnyUp")
 		f.collectedDot = f:CreateTexture(nil, "OVERLAY"); f.collectedDot:SetSize(32, 32); f.collectedDot:SetScale(0.3); f.collectedDot:SetPoint("LEFT", 0, 0)
 		f.text = f:CreateFontString(nil, "OVERLAY"); f.text:SetFont(STANDARD_TEXT_FONT, 12); f.text:SetPoint("LEFT", 20, 0); f.text:SetJustifyH("LEFT")
-		f.rightText = f:CreateFontString(nil, "OVERLAY"); f.rightText:SetFont(STANDARD_TEXT_FONT, 11); 
+		f.rightText = f:CreateFontString(nil, "OVERLAY"); f.rightText:SetFont(STANDARD_TEXT_FONT, 11);
 		f.rightText:SetPoint("RIGHT", -10, 0)
 		f.specialIcon = f:CreateTexture(nil, "OVERLAY"); f.specialIcon:SetSize(22, 22); f.specialIcon:SetPoint("LEFT", f.text, "RIGHT", 16, 0)
-		
+
 		local noteBtn = CreateFrame("Button", nil, f)
 		noteBtn:SetSize(22, 22)
 		noteBtn:SetPropagateMouseMotion(true)
@@ -1522,7 +1520,7 @@ local function AcquireLine(parent)
 end
 
 local function ClearWidgets()
-	for _, widget in ipairs(activeWidgets) do 
+	for _, widget in ipairs(activeWidgets) do
 		widget:Hide(); widget:ClearAllPoints()
 		if widget.isHeader then table.insert(widgetPool.headers, widget)
 		elseif widget.isLine then table.insert(widgetPool.lines, widget) end
@@ -1535,7 +1533,7 @@ end
 local function CreateHeader(parent, group, total, completed, y)
 	if not collapsedHeaders[currentTab] then collapsedHeaders[currentTab] = {} end
 	if collapsedHeaders[currentTab][group.name] == nil then collapsedHeaders[currentTab][group.name] = true end
-	
+
 	local collapsed = collapsedHeaders[currentTab][group.name]
 	local percent = total > 0 and math.floor((completed / total) * 100) or 0
 	local header = AcquireHeader(parent)
@@ -1545,9 +1543,9 @@ local function CreateHeader(parent, group, total, completed, y)
 	header.text:SetText(group.name); header.text:SetTextColor(1, 1, 1, 1)
 	local color = (percent == 100) and CreateColor(0.2, 1, 0.2, 1) or ((percent >= 50) and CreateColor(1, 0.82, 0, 1) or CreateColor(0.9, 0.9, 0.9, 1))
 	header.progress:SetText(string.format("%d/%d (%d%%)", completed, total, percent)); header.progress:SetTextColor(color:GetRGBA())
-	header:SetScript("OnClick", function() 
+	header:SetScript("OnClick", function()
 		collapsedHeaders[currentTab][group.name] = not collapsed
-		BuildUI() 
+		BuildUI()
 	end)
 	header:SetScript("OnEnter", function(self) self.bg:SetGradient("HORIZONTAL", CreateColor(0.18, 0.18, 0.18, 1), CreateColor(0.12, 0.12, 0.12, 1)) end)
 	header:SetScript("OnLeave", function(self) self.bg:SetGradient("HORIZONTAL", CreateColor(0.12, 0.12, 0.12, 0.8), CreateColor(0.08, 0.08, 0.08, 0.8)) end)
@@ -1559,7 +1557,7 @@ local function UpdatePreviewDisplay()
 	if not previewFrame.currentReward or not previewFrame:IsShown() then return end
 	local reward = previewFrame.currentReward
 	local index = previewFrame.currentRewardIndex
-	
+
 	if currentTab == "vendors" then
 		previewFrame.title:Hide(); previewFrame:SetHeight(300); previewFrame.isRotating = false
 		if reward.model3D then
@@ -1571,7 +1569,7 @@ local function UpdatePreviewDisplay()
 		else
 			previewFrame:Hide()
 		end
-		
+
 		if previewFrame.rarityFrame then previewFrame.rarityFrame:Hide() end
 	else
 		previewFrame.title:Show(); previewFrame:SetHeight(330); previewFrame.isRotating = true
@@ -1580,9 +1578,9 @@ local function UpdatePreviewDisplay()
 		if type(itemIDForName) == "table" then
 			itemIDForName = itemIDForName[index]
 		end
-		
+
 		updateRarityFrame(previewFrame.rarityFrame, previewFrame.rarityText, itemIDForName)
-		
+
 		local titleText = db.L_LOADING_ITEM
 		if itemIDForName == 1 then titleText = db.L_7421601
 		elseif itemIDForName then
@@ -1590,15 +1588,15 @@ local function UpdatePreviewDisplay()
 		else
 			titleText = (type(reward.title) == "table") and reward.title[index] or reward.title or "Decor Reward"
 		end
-		
+
 		previewTitle:SetText(titleText)
-		
+
 		local hasPreview = false
 		if reward.model3D then
 			local modelId = (type(reward.model3D) == "table") and reward.model3D[index] or reward.model3D
 			if modelId then
-				previewFrame.model:Show(); previewFrame.texture:Hide(); 
-				
+				previewFrame.model:Show(); previewFrame.texture:Hide();
+
 				if previewFrame.model.currentModelID ~= modelId then
 					previewFrame.model:SetModel(modelId)
 					previewFrame.model.currentModelID = modelId
@@ -1629,17 +1627,17 @@ end
 
 local function ConfigureLineBase(line, text, rightText, isComplete, icon, isFavorited, rewardData)
 	line.text:SetText(text)
-	if isComplete then 
-		line.text:SetTextColor(0.64, 0.64, 0.64, 1); 
+	if isComplete then
+		line.text:SetTextColor(0.64, 0.64, 0.64, 1);
 		line.collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\collected")
-	else 
-		line.text:SetTextColor(0.9, 0.9, 0.9, 1); 
-		line.collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\progress") 
+	else
+		line.text:SetTextColor(0.9, 0.9, 0.9, 1);
+		line.collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\progress")
 	end
 	if icon then
 		line.specialIcon:Show(); line.specialIcon:SetTexture(icon)
 	end
-	
+
 	if rewardData and rewardData.note then
 		line.noteButton:Show()
 		if icon then
@@ -1647,7 +1645,7 @@ local function ConfigureLineBase(line, text, rightText, isComplete, icon, isFavo
 		else
 			line.noteButton:SetPoint("LEFT", line.text, "RIGHT", 16, 0)
 		end
-		
+
 		line.noteButton:SetScript("OnEnter", function(self)
 			line:LockHighlight()
 			noteTooltip:SetScale(hb_settings.scale or 1.0)
@@ -1658,7 +1656,7 @@ local function ConfigureLineBase(line, text, rightText, isComplete, icon, isFavo
 			noteTooltip:SetPoint("BOTTOM", self, "TOP", 0, 5)
 			noteTooltip:Show()
 		end)
-		
+
 		line.noteButton:SetScript("OnLeave", function(self) noteTooltip:Hide() end)
 	else
 		line.noteButton:Hide()
@@ -1669,20 +1667,20 @@ local function ConfigureLineBase(line, text, rightText, isComplete, icon, isFavo
 	if isFavorited then
 		 star:Show()
 		 star.icon:SetTexture(STAR2_TEXTURE)
-		 line.rightText:SetPoint("RIGHT", -32, 0) 
+		 line.rightText:SetPoint("RIGHT", -32, 0)
 	else
 		 star:Hide()
 		 star.icon:SetTexture(STAR_TEXTURE)
 		 line.rightText:SetPoint("RIGHT", -10, 0)
 	end
 	star:SetScript("OnClick", function() ToggleFavorite(rewardData) end)
-	star:SetScript("OnEnter", function(self) 
+	star:SetScript("OnEnter", function(self)
 		if isFavorited then
 			self.icon:SetTexture(STAR_TEXTURE)
 		else
 			self.icon:SetTexture(STAR2_TEXTURE)
 		end
-		ResetCursor() 
+		ResetCursor()
 		line:LockHighlight()
 	end)
 	star:SetScript("OnLeave", function(self)
@@ -1712,9 +1710,9 @@ local function CleanupLineState(line, isFavorited)
 	GameTooltip:Hide()
 	smallPreviewFrame:Hide()
 	if previewFrame and not isRebuilding then
-		previewFrame:Hide(); previewFrame.model:Hide(); 
+		previewFrame:Hide(); previewFrame.model:Hide();
 		previewFrame.texture:Hide(); previewFrame.currentReward = nil;
-		previewFrame.model.currentModelID = nil 
+		previewFrame.model.currentModelID = nil
 		if line.nextButton then line.nextButton:Hide() end
 	end
 	if not isFavorited then
@@ -1725,7 +1723,7 @@ end
 
 local function StandardizeLineScripts(line, onEnter, onClick, onLeave, isFavorited)
 	line:SetScript("OnEnter", function(self)
-		self:LockHighlight() 
+		self:LockHighlight()
 		self.starButton:Show()
 		self.rightText:SetPoint("RIGHT", -32, 0)
 		if self.starButton:IsMouseOver() then
@@ -1753,10 +1751,10 @@ end
 local function CreateVendorLine(parent, vendor, y)
 	local isComplete, missingCount = GetVendorStatus(vendor.id)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
-	
+
 	local realName, isLoading = GetCachedNpcName(vendor.id)
 	local nameText = realName
-	if not isLoading and not isComplete and missingCount > 0 then 
+	if not isLoading and not isComplete and missingCount > 0 then
 		nameText = string.format("%s " .. db.L_NUM_MISSING, nameText, missingCount)
 	end
 
@@ -1769,10 +1767,10 @@ local function CreateVendorLine(parent, vendor, y)
 	StandardizeLineScripts(line, function(self)
 		if not self.starButton:IsMouseOver() then SetCursor("BUY_CURSOR") end
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		
+
 		local tipName = npcNameCache[vendor.id] or vendor.title
 		GameTooltip:AddLine(tipName, 1, 1, 1)
-		
+
 		if vendor.mapID then GameTooltip:AddLine(mapName, 1, 0.82, 0) end
 		GameTooltip:AddLine(db.L_OPEN_VENDOR_ITEMS, 1, 1, 1)
 		GameTooltip:AddLine(db.L_ADD_MAP_PIN, 1, 1, 1)
@@ -1809,14 +1807,14 @@ local function CreateDropLine(parent, dropItem, y)
 	local itemName, isLoading = GetCachedItemName(dropItem.id)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
 	local leftText = itemName
-	
+
 	local rightTextString = "Unknown Source"
 	local mapName = "Unknown Zone"
-	
+
 	if dropItem.encounter then
 		local name = EJ_GetEncounterInfo(dropItem.encounter)
 		local encounterName = name or "Unknown Encounter"
-		
+
 		if dropItem.mapID then
 			local mapInfo = C_Map.GetMapInfo(dropItem.mapID)
 			if mapInfo and mapInfo.name then mapName = mapInfo.name end
@@ -1831,7 +1829,7 @@ local function CreateDropLine(parent, dropItem, y)
 		if mapInfo and mapInfo.name then mapName = mapInfo.name end
 		rightTextString = (#dropItem.sources == 1) and (string.format(db.L_NPC_IN_ZONE, firstSource.title, mapName)) or (string.format(db.L_MULTIPLE_DROPS, mapName))
 	end
-	
+
 	local isFav = IsFavorited(dropItem)
 	ConfigureLineBase(line, leftText, rightTextString, isComplete, nil, isFav, dropItem)
 	StandardizeLineScripts(line, function(self)
@@ -1839,8 +1837,8 @@ local function CreateDropLine(parent, dropItem, y)
 		local item = Item:CreateFromItemID(dropItem.id)
 		item:ContinueOnItemLoad(function()
 			if not self:IsMouseOver() and not self.starButton:IsMouseOver() then return end
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(dropItem.id); 
-			
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(dropItem.id);
+
 			if dropItem.encounter then
 				GameTooltip:AddLine(db.L_DROPS_FROM, 1, 0.82, 0)
 				local name = EJ_GetEncounterInfo(dropItem.encounter)
@@ -1848,19 +1846,19 @@ local function CreateDropLine(parent, dropItem, y)
 			elseif dropItem.other then
 				GameTooltip:AddLine(db.L_SOURCE, 1, 0.82, 0)
 				GameTooltip:AddLine(dropItem.other, 1, 1, 1)
-			elseif dropItem.sources then 
+			elseif dropItem.sources then
 				GameTooltip:AddLine(db.L_DROPS_FROM, 1, 0.82, 0)
-				for _, src in ipairs(dropItem.sources) do GameTooltip:AddLine(src.title, 1, 1, 1) end 
+				for _, src in ipairs(dropItem.sources) do GameTooltip:AddLine(src.title, 1, 1, 1) end
 			end
-			
+
 			GameTooltip:AddLine(db.L_OPEN_DECOR, 1, 1, 1)
-			
+
 			if dropItem.encounter or (dropItem.other and dropItem.mapID) then
 				GameTooltip:AddLine(db.L_OPEN_MAP, 1, 1, 1)
 			elseif dropItem.sources then
 				GameTooltip:AddLine(db.L_ADD_MAP_PIN, 1, 1, 1)
 			end
-			
+
 			GameTooltip:Show()
 			local decorData = db.decorItem[dropItem.id]
 			if decorData and not decorData.thumbnailID then
@@ -1880,7 +1878,7 @@ local function CreateDropLine(parent, dropItem, y)
 		elseif button == "LeftButton" then DressUpItemLink("item:" .. dropItem.id)
 		elseif button == "RightButton" then
 			if InCombatLockdown() then return end
-			
+
 			if dropItem.encounter then
 				if dropItem.mapID then C_Map.OpenWorldMap(dropItem.mapID) end
 			elseif dropItem.other then
@@ -1924,7 +1922,7 @@ local function CreateProfessionLine(parent, profItem, y)
 		local item = Item:CreateFromItemID(profItem.id)
 		item:ContinueOnItemLoad(function()
 			if not self:IsMouseOver() and not self.starButton:IsMouseOver() then return end
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(profItem.id); 
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(profItem.id);
 			GameTooltip:AddLine(db.L_OPEN_DECOR, 1, 1, 1)
 			GameTooltip:AddLine(db.L_OPEN_REAGENTS, 1, 1, 1)
 			GameTooltip:Show()
@@ -1992,14 +1990,14 @@ local function CreateRewardLine(parent, reward, y)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		if reward.type == "quest" then GameTooltip:SetHyperlink("quest:" .. primaryID) else GameTooltip:SetHyperlink(GetAchievementLink(primaryID)) end
 		GameTooltip:Show()
-		
+
 		local isSameReward = previewFrame:IsShown() and previewFrame.currentReward == reward
-		
+
 		previewFrame.currentReward = reward
 		if not isSameReward then
 			previewFrame.currentRewardIndex = 1
 		end
-		
+
 		local rewardsTable = reward.model3D or reward.texture
 		if type(rewardsTable) == "table" then previewFrame.totalRewards = #rewardsTable
 		else previewFrame.totalRewards = (rewardsTable ~= nil and rewardsTable ~= "") and 1 or 0 end
@@ -2020,7 +2018,7 @@ local function CreateRewardLine(parent, reward, y)
 				end
 			end
 		elseif button == "RightButton" then
-			ShowWowheadLinkPopup(primaryID, reward.type or "achievement") 
+			ShowWowheadLinkPopup(primaryID, reward.type or "achievement")
 		end
 	end, function(self)
 		if isComplete then line.text:SetTextColor(0.64, 0.64, 0.64, 1) else line.text:SetTextColor(0.9, 0.9, 0.9, 1) end
@@ -2041,11 +2039,11 @@ function BuildUI()
 			scrollFrame:Hide()
 			ecBtn:Hide()
 			resultsText:Hide()
-			
+
 			HB_BlueprintsFrame:Show()
 			filterButton:Show()
 			searchBox:Show()
-			
+
 			if db.Blueprints and db.Blueprints.UpdateGallery then
 				db.Blueprints.UpdateGallery()
 			end
@@ -2059,7 +2057,7 @@ function BuildUI()
 			ecBtn:Show()
 		end
 	end
-	
+
 	local activeFilters = hb_settings.tabFilters[currentTab] or {}
 	local isFiltered = false
 	if not activeFilters.neutral or not activeFilters.alliance or not activeFilters.horde then isFiltered = true end
@@ -2075,10 +2073,10 @@ function BuildUI()
 		for i = 1, #EXPANSION_NAMES do if not activeFilters["expansion"..i] then isFiltered = true; break end end
 	end
 	filterButton:SetText(db.L_FILTERS .. (isFiltered and " *" or ""))
-	
+
 	local dataSource = (currentTab == "vendors" and db.vendors) or (currentTab == "drops" and db.drops) or (currentTab == "professions" and db.professions) or db.collections
 	if not dataSource then resultsText:Hide(); isRebuilding = false; return end
-	
+
 	local favoritesGroup = {name = db.L_FAVORITES, total = 0, completed = 0, favItems = {}, otherItems = {}}
 	local originalRenderGroups = {}
 
@@ -2088,13 +2086,13 @@ function BuildUI()
 		local activeFavItems = {}
 		local activeOtherItems = {}
 		local items = (currentTab == "vendors" and group.npcs) or (currentTab == "drops" and group.items) or (currentTab == "professions" and group.items) or group.achievements
-		
+
 		if items then
 			for _, item in ipairs(items) do
 				groupTotal = groupTotal + 1
 				local isComplete = IsRewardComplete(item)
 				if isComplete then groupCompleted = groupCompleted + 1 end
-				
+
 				local isFav = IsFavorited(item)
 				if isFav and hb_settings.groupFavorites then
 					favoritesGroup.total = favoritesGroup.total + 1
@@ -2110,7 +2108,7 @@ function BuildUI()
 					local typeMatch = (rewardType == "quest" and activeFilters.quest) or (rewardType == "achievement" and activeFilters.achievement)
 					if not typeMatch then showStructural = false end
 				end
-				
+
 				if currentTab == "professions" then
 					local expID = item.expansion or 0
 					if expID > 0 and not activeFilters["expansion"..expID] then
@@ -2136,7 +2134,7 @@ function BuildUI()
 								local matches = false
 								local primaryID = item.id
 								if type(item.id) == "table" then primaryID = item.id[currentFaction] end
-								
+
 								if item.type == "quest" then
 									local qID = primaryID
 									if questTitleCache[qID] then
@@ -2148,9 +2146,9 @@ function BuildUI()
 											nameToCheck = t
 										else
 											nameToCheck = ""
-											QuestEventListener:AddCallback(qID, function() 
+											QuestEventListener:AddCallback(qID, function()
 												local newT = C_QuestLog.GetTitleForQuestID(qID)
-												if newT then 
+												if newT then
 													questTitleCache[qID] = newT
 													RequestUpdate()
 												end
@@ -2161,7 +2159,7 @@ function BuildUI()
 									local _, achievName = GetAchievementInfo(primaryID)
 									nameToCheck = achievName or ""
 								end
-								
+
 								if nameToCheck and nameToCheck ~= db.L_LOADING_VENDOR and nameToCheck ~= db.L_LOADING_ITEM and string.find(string.lower(nameToCheck), currentSearchQuery, 1, true) then
 									matches = true
 								end
@@ -2173,7 +2171,7 @@ function BuildUI()
 											if t and string.find(string.lower(t), currentSearchQuery, 1, true) then matches = true; break end
 										end
 									end
-									
+
 									if not matches and item.itemID then
 										local ids = (type(item.itemID) == "table") and item.itemID or {item.itemID}
 										for _, id in ipairs(ids) do
@@ -2205,7 +2203,7 @@ function BuildUI()
 						if not hasAnyPass then showReqs = false end
 					end
 
-					if showSearch and showReqs then 
+					if showSearch and showReqs then
 						local validResult = true
 						if hb_settings.hideCompleted and isComplete then validResult = false end
 						if hb_settings.hideNonFavorited and not isFav then validResult = false end
@@ -2220,7 +2218,7 @@ function BuildUI()
 				end
 			end
 		end
-		
+
 		table.insert(originalRenderGroups, {originalGroup = group, total = groupTotal, completed = groupCompleted, favItems = activeFavItems, otherItems = activeOtherItems})
 	end
 
@@ -2229,35 +2227,35 @@ function BuildUI()
 		local gCompleted = renderData.completed
 		local favItems = renderData.favItems
 		local otherItems = renderData.otherItems
-		
+
 		local isFullyComplete = (gTotal > 0 and gTotal == gCompleted)
 		local hasRenderableContent = false
-		
+
 		if hb_settings.hideNonFavorited and not isVirtualFavoritedGroup then
 			if #favItems > 0 then hasRenderableContent = true end
 		else
 			if (#favItems + #otherItems) > 0 then hasRenderableContent = true end
 		end
-		
+
 		if hb_settings.hideCompleted and isFullyComplete then hasRenderableContent = false end
-		
+
 		local function HasActive(list)
 			 for _, it in ipairs(list) do
 				if not (hb_settings.hideCompleted and IsRewardComplete(it)) then return true end
 			 end
 			 return false
 		end
-		
+
 		if hasRenderableContent then
 			local showFavs = HasActive(favItems)
 			local showOthers = (not hb_settings.hideNonFavorited or isVirtualFavoritedGroup) and HasActive(otherItems)
-			
+
 			if showFavs or showOthers then
 				hasContent = true
 				local groupObj = isVirtualFavoritedGroup and {name = renderData.name} or renderData.originalGroup
 				local header, collapsed, newY = CreateHeader(scrollChild, groupObj, gTotal, gCompleted, y)
 				y = newY
-				
+
 				if not collapsed then
 					local original_y = y
 					for _, item in ipairs(favItems) do
@@ -2293,7 +2291,7 @@ function BuildUI()
 		msg:SetText(db.L_ALL_COLLECTED)
 		msg:SetTextColor(0.9, 0.9, 0.9, 1); table.insert(activeWidgets, msg)
 	end
-	
+
 	if currentSearchQuery ~= "" then
 		resultsText:SetText(string.format(db.L_RESULTS, searchResults)); resultsText:Show()
 	else resultsText:Hide() end
@@ -2348,7 +2346,7 @@ local function CreateOptionsPanel()
 	mmCheck:SetPoint("TOPLEFT", escCheck, "BOTTOMLEFT", 0, -10)
 	mmCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); mmCheck.Text:SetTextColor(1, 0.82, 0); mmCheck.Text:SetText(db.L_MINIMAP_BUTTON)
 	mmCheck:SetChecked(hb_settings.showMinimapButton)
-	mmCheck:SetScript("OnClick", function(self) 
+	mmCheck:SetScript("OnClick", function(self)
 		hb_settings.showMinimapButton = self:GetChecked()
 		if LibDBIcon then
 			 if hb_settings.showMinimapButton then LibDBIcon:Show("HomeBound") else LibDBIcon:Hide("HomeBound") end
@@ -2373,10 +2371,10 @@ local function CreateOptionsPanel()
 
 	local twitchCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	twitchCheck:SetPoint("TOPLEFT", tomCheck, "BOTTOMLEFT", 0, -10)
-	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText("隐藏国服专属活动") 
+	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText("隐藏国服专属活动")
 	twitchCheck:SetChecked(hb_settings.hideTwitchDrop)
-	twitchCheck:SetScript("OnClick", function(self) 
-		hb_settings.hideTwitchDrop = self:GetChecked() 
+	twitchCheck:SetScript("OnClick", function(self)
+		hb_settings.hideTwitchDrop = self:GetChecked()
 		UpdateTwitchDrop()
 	end)
 
@@ -2387,7 +2385,7 @@ local function CreateOptionsPanel()
 	hideCostsCheck:SetScript("OnClick", function(self)
 		hb_settings.hideVendorCosts = self:GetChecked()
 	end)
-	
+
 	local groupFavCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	groupFavCheck:SetPoint("TOPLEFT", hideCostsCheck, "BOTTOMLEFT", 0, -10)
 	groupFavCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); groupFavCheck.Text:SetTextColor(1, 0.82, 0); groupFavCheck.Text:SetText(db.L_GROUP_FAVORITED)
@@ -2494,11 +2492,11 @@ local function HookMerchantFrame()
 		end
 
 		local numMerchantItems = GetMerchantNumItems()
-		
+
 		for i = 1, MERCHANT_ITEMS_PER_PAGE do
 			local index = (((MerchantFrame.page - 1) * MERCHANT_ITEMS_PER_PAGE) + i)
 			local button = _G["MerchantItem"..i.."ItemButton"]
-			
+
 			if button and button:IsShown() then
 				if not button.hbCheckmark then
 					local check = button:CreateTexture(nil, "OVERLAY", nil, 7)
@@ -2507,7 +2505,7 @@ local function HookMerchantFrame()
 					check:SetTexture(COLLECTED_ICON_TEXTURE)
 					button.hbCheckmark = check
 				end
-				
+
 				local checked = false
 				if index <= numMerchantItems then
 					local itemLink = GetMerchantItemLink(index)
@@ -2518,7 +2516,7 @@ local function HookMerchantFrame()
 						end
 					end
 				end
-				
+
 				button.hbCheckmark:SetShown(checked)
 			end
 		end
@@ -2530,7 +2528,7 @@ local function PinTooltip(f)
 	GameTooltip:SetText(isLoading and db.L_LOADING_VENDOR or name, 1, 1, 1)
 	local t = f.faction == "alliance" and {FACTION_ALLIANCE, 0.4, 0.7, 1} or {FACTION_HORDE, 1, 0.2, 0.2}
 	if f.faction ~= "neutral" then GameTooltip:AddLine(unpack(t)) end
-	
+
 	local isComplete, missingCount = GetVendorStatus(f.vendorID)
 	if not isComplete then GameTooltip:AddLine(string.format("%d个缺失物品", missingCount), 1, 0.82, 0) end
 	GameTooltip:Show()
@@ -2610,7 +2608,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		hb_settings.completedDropNoXP = hb_settings.completedDropNoXP or {}
 		hb_settings.favorites = hb_settings.favorites or {}
 		hb_settings.version = hb_settings.version or 0
-		
+
 		if hb_settings.showVendorCheckmarks == nil then hb_settings.showVendorCheckmarks = true end
 		if hb_settings.showMerchantCheckmarks == nil then hb_settings.showMerchantCheckmarks = false end
 		if hb_settings.hideTwitchDrop == nil then hb_settings.hideTwitchDrop = false end
@@ -2618,18 +2616,18 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		if hb_settings.groupFavorites == nil then hb_settings.groupFavorites = false end
 		if hb_settings.showMapPins == nil then hb_settings.showMapPins = false end
 		if hb_settings.showIncompletePinsOnly == nil then hb_settings.showIncompletePinsOnly = false end
-		
+
 		db.decorIdToItemId = {}
 		for itemID, data in pairs(db.decorItem) do
 			db.decorIdToItemId[data.decorID] = itemID
 		end
 		PrecacheCostItems()
-		
+
 		hb_settings.showMinimapButton = hb_settings.showMinimapButton == nil and true or hb_settings.showMinimapButton
 		if hb_settings.useTomTom == nil then hb_settings.useTomTom = true end
 		if hb_settings.closeOnEsc == nil then hb_settings.closeOnEsc = true end
 		hb_settings.tabFilters = hb_settings.tabFilters or {}
-		
+
 		local function InitializeTabFilter(tabName, includeType, includeReqs, includeExpansions)
 			hb_settings.tabFilters[tabName] = hb_settings.tabFilters[tabName] or {}
 			local filters = hb_settings.tabFilters[tabName]
@@ -2652,7 +2650,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 				end
 			end
 		end
-		
+
 		InitializeTabFilter("decor", true, false, false)
 		InitializeTabFilter("vendors", false, true, false)
 		InitializeTabFilter("drops", false, false, false)
@@ -2708,7 +2706,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		if itemID then
 			local decorData = db.decorItem and db.decorItem[itemID]
 			local noxp = decorData and decorData.noxp
-			
+
 			local isNewlyCollected = false
 			if noxp then
 				if not hb_settings.completedDropNoXP[itemID] then
@@ -2721,7 +2719,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 					isNewlyCollected = true
 				end
 			end
-			
+
 			if isNewlyCollected then
 				for npcID, info in pairs(vendorSessionCache) do
 					if not info.isComplete then vendorSessionCache[npcID] = nil; GetVendorStatus(npcID) end
@@ -2744,7 +2742,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 					local lineText = data.lines[1].leftText
 					if lineText and lineText ~= "" and lineText ~= UNKNOWN and lineText ~= "Unknown" then
 						npcNameCache[npcID] = lineText
-						pendingNpcRequests[npcID] = nil 
+						pendingNpcRequests[npcID] = nil
 						foundNew = true
 					end
 				end

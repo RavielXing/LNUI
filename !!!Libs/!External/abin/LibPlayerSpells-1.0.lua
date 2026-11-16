@@ -319,7 +319,6 @@ function lib:GetCastingSpell()
 	return self.castingSpell
 end
 
-
 local GLOBAL_SPEC_DATA = {
 	MAGE =		{ 62, 63, 64 },
 	PALADIN =	{ 65, 66, 70 },
@@ -402,7 +401,7 @@ local isLengthy
 
 frame:SetScript("OnEvent", function(self, event, unit, spell)
 	if event == "PLAYER_LOGIN" then
-		UpdateSpec() 
+		UpdateSpec()
 		UpdateSpellData()
 		UpdateTalentData()
 

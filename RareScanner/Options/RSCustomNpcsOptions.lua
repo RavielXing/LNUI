@@ -1,6 +1,4 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -10,41 +8,32 @@ local RSACD = LibStub("AceConfigDialog-3.0")
 
 local RSCustomNpcsOptions = private.NewLib("RareScannerCustomNpcsOptions")
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSCollectionsDB  = private.ImportLib("RareScannerCollectionsDB")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
--- RareScanner service libraries
 local RSMap = private.ImportLib("RareScannerMap")
 local RSCustomNpcs = private.ImportLib("RareScannerCustomNpcs")
 
 local options
-
------------------------------------------------------------------------
--- Import frame
------------------------------------------------------------------------
 
 local importNpcsFrame = CreateFrame("Frame", "RSImportNpcsFrame", SettingsPanel, "DialogBoxFrame")
 importNpcsFrame:ClearAllPoints()
 importNpcsFrame:SetPoint("TOPLEFT", SettingsPanel, "TOPLEFT")
 importNpcsFrame:SetPoint("BOTTOMRIGHT", SettingsPanel, "BOTTOMRIGHT")
 importNpcsFrame:SetScript("OnEnter", function() end)
-    
--- scroll frame
+
 local importNpcsScrollFrame = CreateFrame("ScrollFrame", "RSImportNpcsScrollFrame", importNpcsFrame, "UIPanelScrollFrameTemplate")
 importNpcsScrollFrame:SetPoint("LEFT", 16, 0)
 importNpcsScrollFrame:SetPoint("RIGHT", -33, 0)
 importNpcsScrollFrame:SetPoint("TOP", 0, -12)
 importNpcsScrollFrame:SetPoint("BOTTOM", RSImportNpcsFrameButton, "TOP", 0, 0)
 
--- edit box
 local importNpcsEditBox = CreateFrame("EditBox", "RSImportNpcsEditBox", importNpcsScrollFrame)
 importNpcsEditBox:SetSize(importNpcsScrollFrame:GetSize())
 importNpcsEditBox:SetMultiLine(true)
@@ -52,10 +41,6 @@ importNpcsEditBox:SetAutoFocus(true)
 importNpcsEditBox:SetFontObject("ChatFontNormal")
 importNpcsEditBox:SetScript("OnEscapePressed", function() importNpcsFrame:Hide() end)
 importNpcsScrollFrame:SetScrollChild(importNpcsEditBox)
-
------------------------------------------------------------------------
--- Functions
------------------------------------------------------------------------
 
 local continent_map_ids
 
@@ -66,7 +51,7 @@ end
 local function GetContinentMapIds()
 	if (not continent_map_ids) then
 		continent_map_ids = {}
-		
+
 		for k, v in pairs(RSMapDB.GetContinents()) do
 			if (v.zonefilter) then
 				if (v.id) then
@@ -76,11 +61,10 @@ local function GetContinentMapIds()
 				end
 			end
 		end
-		
-		-- add wild zone
+
 		continent_map_ids[RSConstants.ALL_ZONES_CUSTOM_NPC] = AL["ALL_ZONES"]
 	end
-	
+
 	return continent_map_ids
 end
 
@@ -88,10 +72,10 @@ local function LoadSubmapCombo(continentID, group, npcID)
 	if (continentID) then
 		local groupKey = RSCustomNpcs.GetGroupKey(group)
 		local npcKey = RSCustomNpcs.GetNpcKey(npcID)
-	
+
 		options.args[groupKey].args[npcKey].args.subzones.values = {}
 		private.options_cnpcs[groupKey][npcKey].subzone = nil
-		
+
 		if (continentID == RSConstants.ALL_ZONES_CUSTOM_NPC) then
 			options.args[groupKey].args[npcKey].args.subzones.values[RSConstants.ALL_ZONES_CUSTOM_NPC] = AL["ALL_ZONES"]
 			private.options_cnpcs[groupKey][npcKey].subzone = RSConstants.ALL_ZONES_CUSTOM_NPC
@@ -120,7 +104,7 @@ local function ParseCustomNpcOverlay(overlay)
 			else
 				pattern = "%s-%s"
 			end
-			
+
 			if (tonumber(x) < 1) then
 				coordinates = coordinates..string.format(pattern, string.sub(x, 3), string.sub(y, 3))
 			else
@@ -128,7 +112,7 @@ local function ParseCustomNpcOverlay(overlay)
 			end
 		end
 	end
-	
+
 	return coordinates
 end
 
@@ -136,13 +120,13 @@ local function AddNewCustomNpc(npcID, group)
 	if (not private.options_cnpcs) then
 		private.options_cnpcs = {}
 	end
-	
+
 	local groupKey = RSCustomNpcs.GetGroupKey(group)
 	local npcKey = RSCustomNpcs.GetNpcKey(npcID)
-	
+
 	if (not private.options_cnpcs[groupKey]) then
 		private.options_cnpcs[groupKey] = {}
-		
+
 		options.args[groupKey] = {
 			type = "group",
 			order = 0,
@@ -157,20 +141,20 @@ local function AddNewCustomNpc(npcID, group)
 					desc = AL["CUSTOM_NPC_GROUP_NAME_DESC"],
 					get = function(_, value) return RSNpcDB.GetCustomNpcGroupByKey(group) end,
 					set = function(_, value)
-						-- Skips if empty
+
 						if (not value or strtrim(value) == '') then
 							return
 						end
-						
+
 						RSNpcDB.SetCustomNpcGroupByKey(group, value)
 						options.args[groupKey].name = value
 					end,
 					validate = function(_, value)
-						-- Check length
+
 						if (value and strlen(strtrim(value)) > 20) then
 							return AL["CUSTOM_NPC_VALIDATION_GROUP"]
 						end
-						
+
 						return true
 					end,
 					width = "normal",
@@ -183,18 +167,16 @@ local function AddNewCustomNpc(npcID, group)
 					confirm = true,
 					confirmText = string.format(AL["CUSTOM_NPC_GROUP_DELETE_CONFIRM"], RSNpcDB.GetCustomNpcGroupByKey(group)),
 					func = function()
-						-- Deletes every custom NPC
+
 						for npcKey, _ in pairs (private.options_cnpcs[groupKey]) do
 							local npcID = GetNpcID(npcKey)
 							RSCustomNpcs.DeleteCustomNpc(npcID, options)
 						end
-						
-						-- Deletes the current group
+
 						private.options_cnpcs[groupKey] = nil
 						options.args[groupKey] = nil
 						RSNpcDB.DeleteCustomNpcGroup(group)
-						
-						-- Autoselects the next group available
+
 						if (RSUtils.GetTableLength(RSNpcDB.GetCustomNpcGroups()) == 0) then
 							RSNpcDB.SetCustomNpcGroupByKey(RSConstants.DEFAULT_GROUP, AL["CUSTOM_NPC_GROUP_DEFAULT"])
 							private.options_cnpcs_selectedGroup = RSConstants.DEFAULT_GROUP
@@ -224,10 +206,10 @@ local function AddNewCustomNpc(npcID, group)
 			}
 		}
 	end
-	
+
 	private.options_cnpcs[groupKey][npcKey] = {}
 	private.options_cnpcs[groupKey][npcKey].group = group
-	
+
 	if (not private.options_cnpcs[groupKey][npcKey].zones) then
 		private.options_cnpcs[groupKey][npcKey].zones = {}
 		private.options_cnpcs[groupKey][npcKey].coordinates = {}
@@ -259,11 +241,10 @@ local function AddNewCustomNpc(npcID, group)
 					return RSUtils.GetSortedKeysByValue(options.args[groupKey].args[npcKey].args.continents.values, function(a, b) return a < b end)
 				end,
 				get = function(_, key)
-					-- initialize
+
 					if (not private.options_cnpcs[groupKey][npcKey].continent) then
 						private.options_cnpcs[groupKey][npcKey].continent = RSConstants.CURRENT_MAP_ID
 
-						-- load submaps combo
 						LoadSubmapCombo(private.options_cnpcs[groupKey][npcKey].continent, group, npcID)
 					end
 
@@ -272,7 +253,6 @@ local function AddNewCustomNpc(npcID, group)
 				set = function(_, key, value)
 					private.options_cnpcs[groupKey][npcKey].continent = key
 
-					-- load subzones combo
 					LoadSubmapCombo(key, group, npcID)
 				end,
 				width = 1.0,
@@ -299,14 +279,14 @@ local function AddNewCustomNpc(npcID, group)
 				desc = AL["CUSTOM_NPC_ADD_ZONE_DESC"],
 				type = "execute",
 				func = function()
-					-- if already selected ignore it
+
 					if (not private.options_cnpcs[groupKey][npcKey].zones[private.options_cnpcs[groupKey][npcKey].subzone]) then
 						if (private.options_cnpcs[groupKey][npcKey].subzone == RSConstants.ALL_ZONES_CUSTOM_NPC) then
 							private.options_cnpcs[groupKey][npcKey].zones[private.options_cnpcs[groupKey][npcKey].subzone] = AL["ALL_ZONES"]
 						else
 							private.options_cnpcs[groupKey][npcKey].zones[private.options_cnpcs[groupKey][npcKey].subzone] = RSMapDB.GetMapName(private.options_cnpcs[groupKey][npcKey].subzone)
 						end
-						
+
 						private.options_cnpcs[groupKey][npcKey].zone = private.options_cnpcs[groupKey][npcKey].subzone
 						RSNpcDB.SetCustomNpcInfo(npcID, private.options_cnpcs[groupKey][npcKey])
 					end
@@ -345,11 +325,11 @@ local function AddNewCustomNpc(npcID, group)
 				func = function()
 					private.options_cnpcs[groupKey][npcKey].zones[private.options_cnpcs[groupKey][npcKey].zone] = nil
 					private.options_cnpcs[groupKey][npcKey].coordinates[private.options_cnpcs[groupKey][npcKey].zone] = nil
-					
+
 					if (RSNpcDB.DeleteCustomNpcZone(npcID, private.options_cnpcs[groupKey][npcKey].zone)) then
 						RSGeneralDB.RemoveAlreadyFoundEntity(tonumber(npcID), RSConstants.NPC_VIGNETTE)
 					end
-					
+
 					private.options_cnpcs[groupKey][npcKey].zone = next(private.options_cnpcs[groupKey][npcKey].zones)
 				end,
 				width = 1.0,
@@ -360,11 +340,11 @@ local function AddNewCustomNpc(npcID, group)
 				type = "input",
 				name = AL["CUSTOM_NPC_COORDINATES"],
 				desc = AL["CUSTOM_NPC_COORDINATES_DESC"],
-				get = function(_, value) 
+				get = function(_, value)
 					if (private.options_cnpcs[groupKey][npcKey].zone) then
 						return private.options_cnpcs[groupKey][npcKey].coordinates[private.options_cnpcs[groupKey][npcKey].zone]
 					end
-					
+
 					return nil
 				end,
 				set = function(_, value)
@@ -372,24 +352,22 @@ local function AddNewCustomNpc(npcID, group)
 					RSNpcDB.SetCustomNpcInfo(npcID, private.options_cnpcs[groupKey][npcKey])
 				end,
 				validate = function(_, value)
-					-- Skips if empty
+
 					if (not value or strtrim(value) == '') then
 						return true
 					end
-					
-					-- Check if contains proper characters
+
 					if (string.match(value, "[^0-9,%-]")) then
 						return string.format(AL["CUSTOM_NPC_VALIDATION_CHAR"], "0123456789-,")
 					end
-					
-					-- Check if the string is well formed
+
 					for coordinatePair in string.gmatch(value, '([^,]+)') do
 						local coordx, coordy = 	strsplit("-", coordinatePair, 2)
 						if (not coordx or tonumber(coordx) == nil or not coordy or tonumber(coordy) == nil) then
 							return string.format(AL["CUSTOM_NPC_VALIDATION_COORD"], coordinatePair)
 						end
 					end
-					
+
 					return true
 				end,
 				width = "full",
@@ -405,7 +383,7 @@ local function AddNewCustomNpc(npcID, group)
 				type = "input",
 				name = AL["CUSTOM_NPC_DISPLAY_ID"],
 				desc = AL["CUSTOM_NPC_DISPLAY_ID_DESC"],
-				get = function(_, value) 
+				get = function(_, value)
 					return private.options_cnpcs[groupKey][npcKey].displayID
 				end,
 				set = function(_, value)
@@ -413,16 +391,15 @@ local function AddNewCustomNpc(npcID, group)
 					RSNpcDB.SetCustomNpcInfo(npcID, private.options_cnpcs[groupKey][npcKey])
 				end,
 				validate = function(_, value)
-					-- Skips if empty
+
 					if (not value or strtrim(value) == '') then
 						return true
 					end
-					
-					-- Check if number
+
 					if (value and tonumber(value) == nil or RSUtils.Contains(value,"%.")) then
 						return AL["CUSTOM_NPC_VALIDATION_NUMBER"]
 					end
-					
+
 					return true
 				end,
 				width = "full",
@@ -432,12 +409,12 @@ local function AddNewCustomNpc(npcID, group)
 				type = "input",
 				name = AL["CUSTOM_NPC_LOOT"],
 				desc = AL["CUSTOM_NPC_LOOT_DESC"],
-				get = function(_, value) 
+				get = function(_, value)
 					return private.options_cnpcs[groupKey][npcKey].loot
 				end,
 				set = function(_, value)
 					private.options_cnpcs[groupKey][npcKey].loot = value
-					
+
 					if (value and strtrim(value) ~= '') then
 						local itemIDs = {}
 						for itemID in string.gmatch(value, '([^,]+)') do
@@ -451,27 +428,25 @@ local function AddNewCustomNpc(npcID, group)
 							RSCollectionsDB.GetAllEntitiesCollectionsLoot()[RSConstants.ITEM_SOURCE.NPC][tonumber(npcID)] = nil
 						end
 					end
-					
+
 					RSExplorerFrame:Refresh()
 				end,
 				validate = function(_, value)
-					-- Skips if empty
+
 					if (not value or strtrim(value) == '') then
 						return true
 					end
-				
-					-- Check if contains proper characters
+
 					if (string.match(value, "[^0-9,]")) then
 						return string.format(AL["CUSTOM_NPC_VALIDATION_CHAR"], "0123456789,")
 					end
-					
-					-- Check if the string is well formed
+
 					for itemID in string.gmatch(value, '([^,]+)') do
 						if (not itemID or tonumber(itemID) == nil) then
 							return AL["CUSTOM_NPC_VALIDATION_ITEM"]
 						end
 					end
-					
+
 					return true
 				end,
 				width = "full",
@@ -481,46 +456,40 @@ local function AddNewCustomNpc(npcID, group)
 				type = "select",
 				name = AL["CUSTOM_NPC_GROUP"],
 				desc = AL["CUSTOM_NPC_GROUP_DESC"],
-				values = function ()						
+				values = function ()
 					return RSNpcDB.GetCustomNpcGroups()
 				end,
 				get = function(_, value)
 					return group
 				end,
-				set = function(_, value)					
-					-- Backup current info
+				set = function(_, value)
+
 					local currentInfo = private.options_cnpcs[groupKey][npcKey]
-					
-					-- Adds new custom NPC
+
 					AddNewCustomNpc(npcID, value);
-					
-					-- Recovers information
+
 					private.options_cnpcs[RSCustomNpcs.GetGroupKey(value)][npcKey].group = value
 					private.options_cnpcs[RSCustomNpcs.GetGroupKey(value)][npcKey].displayID = currentInfo.displayID
 					private.options_cnpcs[RSCustomNpcs.GetGroupKey(value)][npcKey].loot = currentInfo.loot
-					
+
 					for zoneID, _ in pairs (private.options_cnpcs[groupKey][npcKey].zones) do
 						private.options_cnpcs[RSCustomNpcs.GetGroupKey(value)][npcKey].zones[zoneID] = currentInfo.zones[zoneID]
 						private.options_cnpcs[RSCustomNpcs.GetGroupKey(value)][npcKey].zone = zoneID
 						private.options_cnpcs[RSCustomNpcs.GetGroupKey(value)][npcKey].coordinates[zoneID] = currentInfo.coordinates[zoneID]
 					end
-					
-					-- If the NPC is already saved, change the group in the database
+
 					if (RSNpcDB.GetCustomNpcInfo(tonumber(npcID))) then
 						RSNpcDB.SetCustomNpcGroup(npcID, value)
 					end
-					
-					-- Removes current NPC
+
 					private.options_cnpcs[groupKey][npcKey] = nil
 					options.args[groupKey].args[npcKey] = nil
-	
-					-- Deletes the current group if empty
+
 					if (RSUtils.GetTableLength(private.options_cnpcs[groupKey]) == 0) then
 						private.options_cnpcs[groupKey] = nil
 						options.args[groupKey] = nil
 					end
-					
-					-- Selects the new group
+
 					RSACD:SelectGroup("RareScanner Custom NPCs", RSCustomNpcs.GetGroupKey(value), RSCustomNpcs.GetNpcKey(npcID))
 				end,
 				width = "normal",
@@ -561,15 +530,14 @@ local function RefresCustomNpcList()
 			local npcInfo = RSNpcDB.GetCustomNpcInfo(npcID)
 			local group = npcInfo.group or RSConstants.DEFAULT_GROUP
 			AddNewCustomNpc(npcID, group)
-			
-			-- Creates options table
+
 			local groupKey = RSCustomNpcs.GetGroupKey(group)
 			local npcKey = RSCustomNpcs.GetNpcKey(npcID)
-			
+
 			if (npcInfo.displayID and npcInfo.displayID ~= 0) then
 				private.options_cnpcs[groupKey][npcKey].displayID = tostring(npcInfo.displayID)
 			end
-			
+
 			local npcLoot = RSNpcDB.GetCustomNpcLoot(npcID)
 			if (npcLoot) then
 				private.options_cnpcs[groupKey][npcKey].loot = table.concat(npcLoot, ",")
@@ -600,28 +568,22 @@ local function RefresCustomNpcList()
 	end
 end
 
------------------------------------------------------------------------
--- Options tab: Custom NPCs
------------------------------------------------------------------------
-
 function RSCustomNpcsOptions.GetCustomNpcsOptions()
-	-- Refresh only if needed
-	-- This flag is set in RSCommandLine
+
 	if (options and not private.refreshCustomNpcs) then
 		return options
 	else
 		private.refreshCustomNpcs = nil
 	end
-	
-	-- Adds default group
+
 	if (not RSNpcDB.GetCustomNpcGroupByKey(RSConstants.DEFAULT_GROUP)) then
 		RSNpcDB.SetCustomNpcGroupByKey(RSConstants.DEFAULT_GROUP, AL["CUSTOM_NPC_GROUP_DEFAULT"])
 	end
-	
+
 	private.options_cnpcs = nil
 	private.options_cnpcs_selectedGroup = nil
 	private.options_cnpcs_newNpcID_input = nil
-	
+
 	options = {
 		type = "group",
 		order = 0,
@@ -639,18 +601,18 @@ function RSCustomNpcsOptions.GetCustomNpcsOptions()
 				type = "select",
 				name = AL["CUSTOM_NPC_GROUP"],
 				desc = AL["CUSTOM_NPC_GROUP_DESC"],
-				values = function ()						
+				values = function ()
 					return RSNpcDB.GetCustomNpcGroups()
 				end,
 				get = function(_, value)
-					-- Selects default group
+
 					if (not private.options_cnpcs_selectedGroup) then
 						for group, _ in pairs (RSNpcDB.GetCustomNpcGroups()) do
 							private.options_cnpcs_selectedGroup = group
 							break;
 						end
 					end
-					
+
 					return private.options_cnpcs_selectedGroup
 				end,
 				set = function(_, value)
@@ -672,7 +634,7 @@ function RSCustomNpcsOptions.GetCustomNpcsOptions()
 								groupAlreadyExists = true
 							end
 						end
-						
+
 						if (not groupAlreadyExists) then
 							RSNpcDB.AddCustomNpcGroup(strtrim(value))
 							options.args.groups.values = RSNpcDB.GetCustomNpcGroups()
@@ -680,11 +642,11 @@ function RSCustomNpcsOptions.GetCustomNpcsOptions()
 					end
 				end,
 				validate = function(_, value)
-					-- Check length
+
 					if (value and strlen(strtrim(value)) > 20) then
 						return AL["CUSTOM_NPC_VALIDATION_GROUP"]
 					end
-					
+
 					return true
 				end,
 				width = "normal",
@@ -695,10 +657,9 @@ function RSCustomNpcsOptions.GetCustomNpcsOptions()
 				desc = AL["CUSTOM_NPC_GROUP_DELETE"],
 				type = "execute",
 				func = function()
-					-- Deletes the current group
+
 					RSNpcDB.DeleteCustomNpcGroup(private.options_cnpcs_selectedGroup)
-					
-					-- Autoselects the next group available
+
 					if (RSUtils.GetTableLength(RSNpcDB.GetCustomNpcGroups()) == 0) then
 						RSNpcDB.SetCustomNpcGroupByKey(RSConstants.DEFAULT_GROUP, AL["CUSTOM_NPC_GROUP_DEFAULT"])
 						private.options_cnpcs_selectedGroup = RSConstants.DEFAULT_GROUP
@@ -712,8 +673,7 @@ function RSCustomNpcsOptions.GetCustomNpcsOptions()
 				width = "normal",
 				disabled = function()
 					local groupKey = RSCustomNpcs.GetGroupKey(private.options_cnpcs_selectedGroup)
-					
-					-- If the groups contains NPCs or there is only one group and it is the default one
+
 					if ((private.options_cnpcs and private.options_cnpcs[groupKey] and RSUtils.GetTableLength(private.options_cnpcs[groupKey]) > 0) or (RSUtils.GetTableLength(RSNpcDB.GetCustomNpcGroups()) == 1 and private.options_cnpcs_selectedGroup == RSConstants.DEFAULT_GROUP)) then
 						return true
 					else
@@ -728,34 +688,29 @@ function RSCustomNpcsOptions.GetCustomNpcsOptions()
 				desc = AL["CUSTOM_NPC_ADD_NPC_DESC"],
 				get = function(_, value) return private.options_cnpcs_newNpcID_input end,
 				set = function(_, value)
-					-- Adds new custom NPC
+
 					AddNewCustomNpc(value, private.options_cnpcs_selectedGroup);
 					private.options_cnpcs_newNpcID_input = nil
 
-					-- Selects the group
 					RSACD:SelectGroup("RareScanner Custom NPCs", RSCustomNpcs.GetGroupKey(private.options_cnpcs_selectedGroup), RSCustomNpcs.GetNpcKey(value))
 				end,
 				validate = function(_, value)
-					-- Check if number
+
 					if (tonumber(value) == nil) then
 						return AL["CUSTOM_NPC_VALIDATION_NUMBER"]
 					end
-					
-					-- Check if valid NPC
-					-- Call several times to let the server load it
+
 					RSNpcDB.GetNpcName(tonumber(value))
 					RSNpcDB.GetNpcName(tonumber(value))
 					local name = RSNpcDB.GetNpcName(tonumber(value))
 					if (not name) then
 						return AL["CUSTOM_NPC_ADD_NPC_NOEXIST"]
 					end
-					
-					-- Check if already supported by RareScanner
+
 					if (RSNpcDB.GetInternalNpcInfo(tonumber(value)) or RSNpcDB.GetCustomNpcInfo(tonumber(value))) then
 						return AL["CUSTOM_NPC_ADD_NPC_EXISTS_RS"]
 					end
-					
-					-- Check if already added in the list
+
 					if (RSUtils.GetTableLength(private.options_cnpcs) > 0) then
 						for groupKey, _ in pairs (private.options_cnpcs) do
 							if (private.options_cnpcs[groupKey][RSCustomNpcs.GetNpcKey(value)]) then
@@ -763,7 +718,7 @@ function RSCustomNpcsOptions.GetCustomNpcsOptions()
 							end
 						end
 					end
-					
+
 					return true
 				end,
 				width = "normal",
@@ -789,30 +744,24 @@ function RSCustomNpcsOptions.GetCustomNpcsOptions()
 			},
 		},
 	}
-	
-	-- Preload already added custom NPCs
+
 	RefresCustomNpcList()
 
 	return options
 end
-
------------------------------------------------------------------------
--- Import NPCs button events
------------------------------------------------------------------------
 
 RSImportNpcsFrameButton:SetScript("OnClick", function(self)
 	if (importNpcsEditBox.exporting) then
 		importNpcsFrame:Hide()
 		return
 	end
-	
+
 	local text = importNpcsEditBox:GetText()
-	
-	-- Skips if text is empty
+
 	if (not text or strtrim(text) == '') then
 		importNpcsFrame:Hide()
 	end
-	
+
 	RSCustomNpcs.ImportNpcs(text, options, function(output)
 		importNpcsEditBox:SetText("")
 		if (output) then
@@ -820,8 +769,7 @@ RSImportNpcsFrameButton:SetScript("OnClick", function(self)
 		else
 			importNpcsFrame:Hide()
 		end
-		
-		-- Refresh UI
+
 		RefresCustomNpcList()
 		RSACD:SelectGroup("RareScanner Custom NPCs")
 	end)

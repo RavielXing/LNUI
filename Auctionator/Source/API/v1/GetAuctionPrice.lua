@@ -30,8 +30,7 @@ function Auctionator.API.v1.GetAuctionPriceByItemLink(callerID, itemLink)
   end
 
   local dbKeys = nil
-  -- Use that the callback is called immediately (and populates dbKeys) if the
-  -- item info for item levels is available now.
+
   Auctionator.Utilities.DBKeyFromLink(itemLink, function(dbKeysCallback)
     dbKeys = dbKeysCallback
   end)

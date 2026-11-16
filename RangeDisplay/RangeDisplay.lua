@@ -9,11 +9,9 @@ local LSM = LibStub:GetLibrary("LibSharedMedia-3.0", true)
 local LibDualSpec = LibStub("LibDualSpec-1.0", true)
 local L = LibStub("AceLocale-3.0"):GetLocale(AppName)
 
-
-local uiScale = 1.0 
-local _ 
+local uiScale = 1.0
+local _
 local mute = nil
-
 
 local _G = _G
 local LoadAddOn = _G.LoadAddOn or C_AddOns.LoadAddOn
@@ -31,8 +29,7 @@ local ipairs = _G.ipairs
 local pairs = _G.pairs
 local tinsert = _G.tinsert
 
-
-local UpdateDelay = .1 
+local UpdateDelay = .1
 
 local DefaultBGTexture = "Blizzard Tooltip"
 local DefaultBGFile = [[Interface\Tooltips\UI-Tooltip-Background]]
@@ -69,7 +66,6 @@ local DefaultSoundNames = {
   ["oorSection"] = "Goblet F Medium",
 }
 
-
 RangeDisplay = LibStub("AceAddon-3.0"):NewAddon(RangeDisplay, AppName, "AceEvent-3.0")
 _G.RangeDisplay = RangeDisplay
 
@@ -78,7 +74,6 @@ RangeDisplay:SetDefaultModuleState(false)
 RangeDisplay.version = VERSION
 RangeDisplay.AppName = AppName
 RangeDisplay.Sections = Sections
-
 
 local function makeColor(r, g, b, a)
   a = a or 1.0
@@ -204,7 +199,6 @@ for i = 1, 5 do
   }
 end
 
-
 local function setDisplayColor_Text(ud, color)
   ud.rangeFrameText:SetTextColor(color.r, color.g, color.b, color.a)
 end
@@ -246,10 +240,10 @@ end
 local function targetChanged(ud)
   if ud:checkTarget() then
     ud.rangeFrame:Show()
-    ud.lastUpdate = UpdateDelay 
+    ud.lastUpdate = UpdateDelay
     if not ud.db.targetChangeKeepsSound then
-      ud.lastSound = nil 
-      ud.lastMinRange, ud.lastMaxRange = false, false 
+      ud.lastSound = nil
+      ud.lastMinRange, ud.lastMaxRange = false, false
     end
   else
     ud:setDisplayColor(Transparent)
@@ -299,7 +293,7 @@ local function applyBGSettings(ud)
       bg.bgFile = DefaultBGFile
       LSM.RegisterCallback(ud, "LibSharedMedia_Registered", "mediaUpdate")
     end
-    if ud.db.bgBorderTexture == 'None' then 
+    if ud.db.bgBorderTexture == 'None' then
       bg.edgeFile = false
     else
       bg.edgeFile = LSM:Fetch("border", ud.db.bgBorderTexture, true)
@@ -384,7 +378,7 @@ local function applySettings(ud, whatChanged)
     if whatChanged == 'enemyOnly' or whatChanged == 'warnEnemyOnly' or whatChanged == 'enabled' then
       ud:targetChanged()
     end
-    ud.lastMinRange, ud.lastMaxRange = false, false 
+    ud.lastMinRange, ud.lastMaxRange = false, false
     ud:update()
   else
     ud:disable()
@@ -442,7 +436,7 @@ local function update(ud)
         section = "defaultSection"
       end
       fmt = ud.db.overLimitText
-      maxRange = minRange 
+      maxRange = minRange
     end
   end
   if ud.db.reverse then
@@ -462,7 +456,7 @@ local function update(ud)
   end
 end
 
-local function updateCheckValid(ud) 
+local function updateCheckValid(ud)
   if not ud:checkTarget() then
     ud.rangeFrame:Hide()
     return
@@ -705,7 +699,6 @@ local arenaMasterUnit = {
     end,
 }
 
-
 function RangeDisplay:OnInitialize()
   if LSM then
     for sound, fileName in pairs(Sounds) do
@@ -854,7 +847,7 @@ function RangeDisplay:toggleMute(flag)
   mute = flag
   for _, ud in ipairs(units) do
     if ud.db.enabled then
-      ud:checkTarget() 
+      ud:checkTarget()
     end
   end
 end
@@ -886,7 +879,6 @@ function RangeDisplay:setupLDB()
   LDB:NewDataObject(self.AppName, ldb)
 end
 
-
 function RangeDisplay:loadOptions()
   self.optionsLoaded, self.optionsLoadError = LoadAddOn(OptionsAppName)
 end
@@ -896,11 +888,8 @@ function RangeDisplay:openConfigDialog()
   self.openConfigDialog = function() end
 end
 
-
-
 function RangeDisplay:updateMainOptions()
 end
-
 
 SLASH_RANGEDISPLAY1 = "/rangedisplay"
 SlashCmdList["RANGEDISPLAY"] = function(msg)

@@ -2,16 +2,15 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 
-
 RematchAbilityBarButtonMixin = {}
 
 function RematchAbilityBarButtonMixin:OnEnter()
     if not self.isFlyoutAbility and not self.noClick and rematch.utils:IsJournalUnlocked() then
         local arrow = self:GetParent():GetParent():GetParent().FlyoutArrow
-        arrow:SetParent(self) 
-        if arrow.direction=="LEFT" then 
+        arrow:SetParent(self)
+        if arrow.direction=="LEFT" then
             arrow:SetPoint("CENTER",self,"LEFT",-3,1)
-        elseif arrow.direction=="BOTTOM" then 
+        elseif arrow.direction=="BOTTOM" then
             arrow:SetPoint("CENTER",self,"BOTTOM",2,-4)
         end
         arrow:Show()
@@ -42,21 +41,21 @@ function RematchAbilityBarButtonMixin:OnMouseUp()
 end
 
 function RematchAbilityBarButtonMixin:OnClick(button)
-    if self.noClick or rematch.utils:IsJournalLocked() then 
+    if self.noClick or rematch.utils:IsJournalLocked() then
         return
-    elseif rematch.utils:HandleSpecialAbilityClicks(self.abilityID,self:GetParent().petID) then 
+    elseif rematch.utils:HandleSpecialAbilityClicks(self.abilityID,self:GetParent().petID) then
         return
     elseif button=="RightButton" then
         rematch.menus:Show("AbilityMenu",self,self.abilityID,"cursor")
         return
-    elseif self.isFlyoutAbility then 
+    elseif self.isFlyoutAbility then
         local flyout = self:GetParent()
         if self.isUsable and self.abilityID then
             local flyout = self:GetParent()
             C_PetJournal.SetAbility(flyout.petSlot,flyout.abilitySlot,self.abilityID)
             flyout:Hide()
         end
-    else 
+    else
         local abilityBar = self:GetParent()
         local loadout = abilityBar:GetParent()
         local panel = loadout:GetParent()
@@ -68,7 +67,7 @@ function RematchAbilityBarButtonMixin:OnClick(button)
         else
             flyout.petSlot = petSlot
             flyout.abilitySlot = self:GetID()
-            flyout.anchoredTo = self 
+            flyout.anchoredTo = self
             flyout:SetParent(abilityBar)
             if flyout.horizontal then
                 flyout:SetPoint("TOP",self,"BOTTOM",0,-3)

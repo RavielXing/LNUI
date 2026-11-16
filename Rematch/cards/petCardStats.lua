@@ -3,10 +3,8 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
-
-local reusedStrongVsWeights = {} 
+local reusedStrongVsWeights = {}
 local reusedStrongVsOrder = {}
-
 
 rematch.petCardStats = {
     {
@@ -155,7 +153,7 @@ rematch.petCardStats = {
         end
     },
     {
-        altTooltip = "Breed", 
+        altTooltip = "Breed",
         icon = "Interface\\AchievementFrame\\UI-Achievement-Progressive-Shield",
         iconCoords = {0.09375,0.578125,0.140625,0.625},
         tooltipTitle = L["Breed"],
@@ -187,7 +185,7 @@ rematch.petCardStats = {
         end,
         click = function(self,petInfo)
             if petInfo.isOwned and petInfo.idType=="pet" then
-                local petID = petInfo.petID 
+                local petID = petInfo.petID
                 rematch.layout:SummonView("teams")
                 rematch.teamsPanel:SetSearch(petID)
             elseif petInfo.idType=="species" then
@@ -236,21 +234,21 @@ rematch.petCardStats = {
         tooltipBody = L["These are the pet types this pet is strongest against. One or more of this pet's attack abilities will deal extra damage to these pet types."],
         value = function(self,petInfo)
             local results = L["vs "]
-            for _,petType in pairs(petInfo.strongVs) do 
+            for _,petType in pairs(petInfo.strongVs) do
                 reusedStrongVsWeights[petType] = (reusedStrongVsWeights[petType] or 0)+1
             end
-            for k,v in pairs(reusedStrongVsWeights) do 
+            for k,v in pairs(reusedStrongVsWeights) do
                 tinsert(reusedStrongVsOrder,k)
             end
-            table.sort(reusedStrongVsOrder,function(e1,e2) 
+            table.sort(reusedStrongVsOrder,function(e1,e2)
                 return reusedStrongVsWeights[e1] > reusedStrongVsWeights[e2]
             end)
-            for i=1,3 do 
+            for i=1,3 do
                 if reusedStrongVsOrder[i] then
                     results = results..rematch.utils:PetTypeAsText(reusedStrongVsOrder[i],16,true)
                 end
             end
-            wipe(reusedStrongVsOrder) 
+            wipe(reusedStrongVsOrder)
             wipe(reusedStrongVsWeights)
             return results
         end,
@@ -295,8 +293,8 @@ rematch.petCardStats = {
         show = function(self,petInfo)
             return petInfo.isObtainable
         end,
-        click = function(self,petInfo) 
-            local petID = petInfo.petID 
+        click = function(self,petInfo)
+            local petID = petInfo.petID
             rematch.layout:SummonView("pets")
             petInfo = rematch.petInfo:Fetch(petID)
             rematch.filters:ClearAll()

@@ -5,9 +5,7 @@ local Safari = ns.node.Safari
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 42, settings = true})
-
 
 map.nodes[46007140] = Safari.RestlessShadeling({
     pois = {
@@ -23,4 +21,4 @@ map.nodes[46007140] = Safari.RestlessShadeling({
             54608280, 54609100, 54807400, 54807800
         })
     }
-}) 
+})

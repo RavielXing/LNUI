@@ -4,49 +4,46 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.badges = {}
 
-
 local badges = {}
 
 rematch.events:Register(rematch.badges,"PLAYER_LOGIN",function(self)
 
-
     self:RegisterBadge("pets","leveling","Interface\\AddOns\\Rematch\\textures\\badges-borderless",{0.375,0.5,0.125,0.25},
-        function(self,petID) 
+        function(self,petID)
             return not self.forQueue and (not settings.HideLevelingBadges or rematch.petHerder:GetActionID()=="leveling") and rematch.petInfo:Fetch(petID).isLeveling
         end
     )
     self:RegisterBadge("pets","team","Interface\\AddOns\\Rematch\\textures\\badges-borderless",{0.5,0.625,0.125,0.25},
-        function(self,petID) 
+        function(self,petID)
             return not settings.HideTeamBadges and rematch.petInfo.inTeams
         end
     )
     self:RegisterBadge("pets","marker","Interface\\AddOns\\Rematch\\textures\\badges-borderless",
-        function(self,petID) 
+        function(self,petID)
             local marker = rematch.petInfo:Fetch(petID).marker
             if marker and marker>=1 and marker<=8 then
                 return (marker-1)*0.125,marker*0.125,0.25,0.375
             end
         end,
-        function(self,petID) 
+        function(self,petID)
             local actionID = rematch.petHerder:GetActionID()
             return (not settings.HideMarkerBadges or (actionID and actionID:match("marker"))) and rematch.petInfo:Fetch(petID).marker
         end
     )
     self:RegisterBadge("pets","new","Interface\\AddOns\\Rematch\\textures\\badges-borderless",{0.625,0.75,0.75,0.875},
-        function(self,petID) 
+        function(self,petID)
             return rematch.petInfo:Fetch(petID).isStickied
         end
     )
 
     self:RegisterBadge("pets","cage","Interface\\AddOns\\Rematch\\textures\\badges-borderless",{0.875,1,0.75,0.875},
-        function(self,petID) 
+        function(self,petID)
             if rematch.petHerder:GetActionID()=="cage" then
                 local petInfo = rematch.petInfo:Fetch(petID)
                 return petInfo.isTradable and not petInfo.isInjured and not petInfo.isSlotted and (not petInfo.inTeams or rematch.dialog.Canvas.CheckButton:GetChecked())
             end
         end
     )
-
 
     self:RegisterBadge("groups","preferences","Interface\\AddOns\\Rematch\\textures\\badges-borderless",{0.75,0.875,0.125,0.25},
         function(self,groupID)
@@ -56,7 +53,6 @@ rematch.events:Register(rematch.badges,"PLAYER_LOGIN",function(self)
             end
         end
     )
-
 
     self:RegisterBadge("teams","targets","Interface\\AddOns\\Rematch\\textures\\badges-borderless",{0.375,0.5,0.375,0.5},
         function(self,teamID)
@@ -75,7 +71,6 @@ rematch.events:Register(rematch.badges,"PLAYER_LOGIN",function(self)
             end
         end
     )
-
 
     self:RegisterBadge("targets","teams","Interface\\AddOns\\Rematch\\textures\\badges-borderless",{0.5,0.625,0.125,0.25},
         function(self,npcID)
@@ -115,7 +110,6 @@ function rematch.badges:UnregisterBadge(list,name,noUpdate)
     end
 end
 
-
 function rematch.badges:AddBadges(array,list,id,anchorPoint,relativeTo,relativePoint,xoff,yoff,xdir)
     rematch.badges:ClearBadges(array)
     local arrayIndex = 1
@@ -144,7 +138,7 @@ function rematch.badges:AddBadges(array,list,id,anchorPoint,relativeTo,relativeP
             badge:SetPoint(anchorPoint,relativeTo,relativePoint,xoff,yoff)
             badge:Show()
             width = width + C.BADGE_SIZE + 1
-            xoff = xoff + (C.BADGE_SIZE + 1)*xdir 
+            xoff = xoff + (C.BADGE_SIZE + 1)*xdir
             arrayIndex = arrayIndex + 1
         end
     end

@@ -1,6 +1,5 @@
 local AF = select(2, ...)
 
-
 function AF.ConvertToRGB(r, g, b, a, saturation)
     saturation = saturation or 1
     r = AF.RoundToDecimal(r / 255 * saturation, 5)
@@ -218,7 +217,6 @@ function AF.ColorThreshold(perc, c1, c2, c3, lowBound, highBound)
         return c1[1], c1[2], c1[3]
     end
 end
-
 
 function AF.FillColorTable(colorTable, r, g, b, a)
     colorTable[1] = r

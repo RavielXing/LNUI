@@ -221,11 +221,9 @@ local function GetBestAnchorForFrames(frame, relFrames, anchors, xOff, yOff)
 	return bestPoint, bestRelFrame, bestRelPoint, bestX, bestY, bestDistance
 end
 
-
 if not FlyPaper._callbacks then
 	FlyPaper._callbacks = _G.LibStub("CallbackHandler-1.0"):New(FlyPaper)
 end
-
 
 function FlyPaper.GetBestAnchor(frame, tolerance, xOff, yOff)
 	if not frame then
@@ -303,7 +301,6 @@ function FlyPaper.GetBestAnchorToPoint(frame, point, tolerance, xOff, yOff)
 	end
 end
 
-
 function FlyPaper.GetBestAnchorForGroup(frame, groupName, tolerance, xOff, yOff)
 	if not frame then
 		return
@@ -355,7 +352,6 @@ function FlyPaper.GetBestAnchorToPointForGroup(frame, point, groupName, toleranc
 	end
 end
 
-
 function FlyPaper.GetBestAnchorForFrame(frame, relFrame, tolerance, xOff, yOff)
 	if not (frame and relFrame) then
 		return
@@ -386,7 +382,6 @@ function FlyPaper.GetBestAnchorToPointForFrame(frame, point, relFrame, tolerance
 	end
 end
 
-
 function FlyPaper.GetBestAnchorForParent(frame, tolerance, xOff, yOff)
 	if not frame then
 		return
@@ -408,7 +403,6 @@ function FlyPaper.GetBestAnchorForParent(frame, tolerance, xOff, yOff)
 	end
 end
 
-
 function FlyPaper.GetBestAnchorToPointForParent(frame, point, tolerance, xOff, yOff)
 	if not (frame and point) then
 		return
@@ -428,7 +422,6 @@ function FlyPaper.GetBestAnchorToPointForParent(frame, point, tolerance, xOff, y
 		return relPoint, x, y, distance
 	end
 end
-
 
 function FlyPaper.GetBestAnchorForParentGrid(frame, xScale, yScale, tolerance, xOff, yOff)
 	if not frame then
@@ -461,6 +454,7 @@ function FlyPaper.GetBestAnchorForParentGrid(frame, xScale, yScale, tolerance, x
 end
 
 function FlyPaper.GetBestAnchorToPointForParentGrid(frame, point, xScale, yScale, tolerance, xOff, yOff)
+
 	if not frame then
 		return
 	end
@@ -489,7 +483,6 @@ function FlyPaper.GetBestAnchorToPointForParentGrid(frame, point, xScale, yScale
 		return 'BOTTOMLEFT', x / scale, y / scale, distance
 	end
 end
-
 
 function FlyPaper.AddFrame(groupName, id, frame)
 	local registry = FlyPaper._registry
@@ -558,7 +551,6 @@ function FlyPaper.GetFrameInfo(frame)
 		end
 	end
 end
-
 
 function FlyPaper.SetScale(frame, scale)
 	local oldScale = frame:GetScale() or 1

@@ -1,18 +1,17 @@
 
 local addonName, addonTable = ...
 
-
 local RAID_VOICE_ENCOUNTERS = {
-    [3470] = true, 
-    [3455] = true, 
-    [3492] = true, 
+    [3470] = true,
+    [3455] = true,
+    [3492] = true,
 }
 
 addonTable.AudioTimeline = {
 
-    [2139] = { 
-        interval = 65, 
-        startOffset = 0, 
+    [2139] = {
+        interval = 65,
+        startOffset = 0,
         alerts = {
             [18] = "DaoShu3.ogg",
             [19] = "DaoShu2.ogg",
@@ -25,35 +24,34 @@ addonTable.AudioTimeline = {
         }
     },
 
-    [2142] = { 
-        interval = 999, 
-        startOffset = 0, 
+    [2142] = {
+        interval = 999,
+        startOffset = 0,
         alerts = {
             [33] = "ZhuanHuoXiaoGuai.ogg",
 
         }
     },
 
-
-    [2606] = { 
-        interval = 40, 
-        startOffset = 0, 
+    [2606] = {
+        interval = 40,
+        startOffset = 0,
         alerts = {
             [13]  = "ZhuanHuoDaGuai.ogg",
         }
     },
 
-    [3103] = { 
-        interval = 57, 
-        startOffset = 0, 
+    [3103] = {
+        interval = 57,
+        startOffset = 0,
         alerts = {
             [14]  = "ZhunBeiXiaoGuai.ogg",
         }
     },
 
-    [3105] = { 
-        interval = 999, 
-        startOffset = 0, 
+    [3105] = {
+        interval = 999,
+        startOffset = 0,
         alerts = {
             [35]  = "DianMen.ogg",
             [92]  = "DianMen.ogg",
@@ -61,12 +59,10 @@ addonTable.AudioTimeline = {
             [205]  = "DianMen.ogg",
         }
     },
-    
 
-
-    [3209] = { 
-        interval = 65, 
-        startOffset = 0, 
+    [3209] = {
+        interval = 65,
+        startOffset = 0,
         alerts = {
             [15]  = "WuMiaoHouAOE.ogg",
             [17]  = "DaoShu3.ogg",
@@ -83,41 +79,34 @@ addonTable.AudioTimeline = {
         }
     },
 
-    [3285] = { 
-        interval = 70, 
-        startOffset = 0, 
+    [3285] = {
+        interval = 70,
+        startOffset = 0,
         alerts = {
             [15]  = "DuoQuan.ogg",
             [51]  = "DuoQuan.ogg",
         }
     },
 
-
-
-
-    [3286] = { 
-        interval = 50, 
-        startOffset = 0, 
+    [3286] = {
+        interval = 50,
+        startOffset = 0,
         alerts = {
             [35]  = { circle = 3 },
         }
     },
 
-
-
-
-    [3287] = { 
-        interval = 53, 
-        startOffset = 0, 
+    [3287] = {
+        interval = 53,
+        startOffset = 0,
         alerts = {
             [24]  = { file = "KuaiKaiJianShang.ogg", role = {"HEALER", "DAMAGER"} },
         }
     },
 
-
-    [3456] = { 
-        interval = 999, 
-        startOffset = 0, 
+    [3456] = {
+        interval = 999,
+        startOffset = 0,
         alerts = {
             [0]  = "ZhunBeiAOE.ogg",
             [2]  = "ZhuYiDuoQuan.ogg",
@@ -125,141 +114,130 @@ addonTable.AudioTimeline = {
         }
     },
 
-    [3470] = { 
-        interval = 999, 
-        startOffset = 0, 
+    [3470] = {
+        interval = 999,
+        startOffset = 0,
         alerts = {
             [2]  = "ZhuYiDuoQuan.ogg",
             [22] = { file = "QuSanMoFa.ogg", role = "HEALER" },
         }
     },
 
-
-
-
-
-
-    [3455] = { 
-        [16] = { 
-            interval = 999, 
-            startOffset = 0, 
+    [3455] = {
+        [16] = {
+            interval = 999,
+            startOffset = 0,
             alerts = {
-                [20]   = { circle = 4 }, 
-                [104]  = { circle = 4 }, 
-                [188]  = { circle = 4 }, 
-                [266]  = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} }, 
-                [272]  = { circle = 4 }, 
-                [300]  = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} }, 
-                [356]  = { circle = 4 }, 
-                [357]  = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} }, 
+                [20]   = { circle = 4 },
+                [104]  = { circle = 4 },
+                [188]  = { circle = 4 },
+                [266]  = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
+                [272]  = { circle = 4 },
+                [300]  = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
+                [356]  = { circle = 4 },
+                [357]  = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
             }
         },
     },
 
-    [3492] = { 
-        [15] = { 
-            interval = 999, 
-            startOffset = 0, 
+    [3492] = {
+        [15] = {
+            interval = 999,
+            startOffset = 0,
             alerts = {
-                [24]  = "FenTanShangHai.ogg", 
-                [35]  = "DuoKaiDaQuan.ogg", 
-                [87]  = "DuoKaiDaQuan.ogg", 
-                [118] = "FenTanShangHai.ogg", 
-                [150] = "DaoShu5.ogg", 
-                [151] = "DaoShu4.ogg", 
-                [152] = "DaoShu3.ogg", 
-                [153] = "DaoShu2.ogg", 
-                [154] = "DaoShu1.ogg", 
-                [156] = "YiShangJieShu.ogg", 
-                [188] = "ZhunBeiLaXian.ogg", 
-                [195] = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} }, 
-                [300] = "DaoShu5.ogg", 
-                [301] = "DaoShu4.ogg", 
-                [302] = "DaoShu3.ogg", 
-                [303] = "DaoShu2.ogg", 
-                [304] = "DaoShu1.ogg", 
-                [305] = "YiShangJieShu.ogg", 
-                [330] = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} }, 
-                [412] = "ZhuYiDuoBo.ogg", 
-                [426] = "DaoShu5.ogg", 
-                [427] = "DaoShu4.ogg", 
-                [428] = "DaoShu3.ogg", 
-                [429] = "DaoShu2.ogg", 
-                [430] = "DaoShu1.ogg", 
-                [451] = { file = "ZhuanHuoDaGuai.ogg", role = {"DAMAGER", "TANK"} }, 
-                [467] = "ZhuYiDuoBo.ogg", 
-                [472] = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} }, 
-                [474] = "ChangDiQieHuan.ogg", 
-                [476] = "DaoShu5.ogg", 
-                [477] = "DaoShu4.ogg", 
-                [478] = "DaoShu3.ogg", 
-                [479] = "DaoShu2.ogg", 
-                [480] = "DaoShu1.ogg", 
-                [511] = { file = "ZhuanHuoDaGuai.ogg", role = {"DAMAGER", "TANK"} }, 
-                [517] = "ZhuYiDuoBo.ogg", 
-                [537] = "DaoShu5.ogg", 
-                [538] = "DaoShu4.ogg", 
-                [539] = "DaoShu3.ogg", 
-                [540] = "DaoShu2.ogg", 
-                [541] = "DaoShu1.ogg", 
-                [561] = "ZhuYiDuoBo.ogg", 
-                [568] = { file = "BaoFaYaoShui.ogg", role = {"DAMAGER", "TANK"} }, 
-                [589] = "DaoShu5.ogg", 
-                [590] = "DaoShu4.ogg", 
-                [591] = "DaoShu3.ogg", 
-                [592] = "DaoShu2.ogg", 
-                [593] = "DaoShu1.ogg", 
-                [594] = "YiShangJieShu.ogg", 
+                [24]  = "FenTanShangHai.ogg",
+                [35]  = "DuoKaiDaQuan.ogg",
+                [87]  = "DuoKaiDaQuan.ogg",
+                [118] = "FenTanShangHai.ogg",
+                [150] = "DaoShu5.ogg",
+                [151] = "DaoShu4.ogg",
+                [152] = "DaoShu3.ogg",
+                [153] = "DaoShu2.ogg",
+                [154] = "DaoShu1.ogg",
+                [156] = "YiShangJieShu.ogg",
+                [188] = "ZhunBeiLaXian.ogg",
+                [195] = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
+                [300] = "DaoShu5.ogg",
+                [301] = "DaoShu4.ogg",
+                [302] = "DaoShu3.ogg",
+                [303] = "DaoShu2.ogg",
+                [304] = "DaoShu1.ogg",
+                [305] = "YiShangJieShu.ogg",
+                [330] = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
+                [412] = "ZhuYiDuoBo.ogg",
+                [426] = "DaoShu5.ogg",
+                [427] = "DaoShu4.ogg",
+                [428] = "DaoShu3.ogg",
+                [429] = "DaoShu2.ogg",
+                [430] = "DaoShu1.ogg",
+                [451] = { file = "ZhuanHuoDaGuai.ogg", role = {"DAMAGER", "TANK"} },
+                [467] = "ZhuYiDuoBo.ogg",
+                [472] = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
+                [474] = "ChangDiQieHuan.ogg",
+                [476] = "DaoShu5.ogg",
+                [477] = "DaoShu4.ogg",
+                [478] = "DaoShu3.ogg",
+                [479] = "DaoShu2.ogg",
+                [480] = "DaoShu1.ogg",
+                [511] = { file = "ZhuanHuoDaGuai.ogg", role = {"DAMAGER", "TANK"} },
+                [517] = "ZhuYiDuoBo.ogg",
+                [537] = "DaoShu5.ogg",
+                [538] = "DaoShu4.ogg",
+                [539] = "DaoShu3.ogg",
+                [540] = "DaoShu2.ogg",
+                [541] = "DaoShu1.ogg",
+                [561] = "ZhuYiDuoBo.ogg",
+                [568] = { file = "BaoFaYaoShui.ogg", role = {"DAMAGER", "TANK"} },
+                [589] = "DaoShu5.ogg",
+                [590] = "DaoShu4.ogg",
+                [591] = "DaoShu3.ogg",
+                [592] = "DaoShu2.ogg",
+                [593] = "DaoShu1.ogg",
+                [594] = "YiShangJieShu.ogg",
             }
         },
 
     },
 
-
-
-
-    [3379] = { 
-            [16] = { 
-                interval = 999, 
-                startOffset = 0, 
+    [3379] = {
+            [16] = {
+                interval = 999,
+                startOffset = 0,
                 alerts = {
-                    [33]   = "DaoShu3.ogg", 
-                    [34]   = "DaoShu2.ogg", 
-                    [35]   = "DaoShu1.ogg", 
+                    [33]   = "DaoShu3.ogg",
+                    [34]   = "DaoShu2.ogg",
+                    [35]   = "DaoShu1.ogg",
 
-                    [79]   = "DaoShu3.ogg", 
-                    [80]   = "DaoShu2.ogg", 
-                    [81]   = "DaoShu1.ogg", 
+                    [79]   = "DaoShu3.ogg",
+                    [80]   = "DaoShu2.ogg",
+                    [81]   = "DaoShu1.ogg",
 
-                    [93]   = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} }, 
+                    [93]   = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
 
-                    [143]   = "DaoShu3.ogg", 
-                    [144]   = "DaoShu2.ogg", 
-                    [145]   = "DaoShu1.ogg", 
+                    [143]   = "DaoShu3.ogg",
+                    [144]   = "DaoShu2.ogg",
+                    [145]   = "DaoShu1.ogg",
 
-                    [187]   = "DaoShu3.ogg", 
-                    [188]   = "DaoShu2.ogg", 
-                    [189]   = "DaoShu1.ogg", 
+                    [187]   = "DaoShu3.ogg",
+                    [188]   = "DaoShu2.ogg",
+                    [189]   = "DaoShu1.ogg",
 
-                    [253]   = "DaoShu3.ogg", 
-                    [254]   = "DaoShu2.ogg", 
-                    [255]   = "DaoShu1.ogg", 
+                    [253]   = "DaoShu3.ogg",
+                    [254]   = "DaoShu2.ogg",
+                    [255]   = "DaoShu1.ogg",
 
-                    [363]   = "DaoShu3.ogg", 
-                    [364]   = "DaoShu2.ogg", 
-                    [365]   = "DaoShu1.ogg", 
+                    [363]   = "DaoShu3.ogg",
+                    [364]   = "DaoShu2.ogg",
+                    [365]   = "DaoShu1.ogg",
 
-                    [370]   = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} }, 
+                    [370]   = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
 
-                    [407]   = "DaoShu3.ogg", 
-                    [408]   = "DaoShu2.ogg", 
-                    [409]   = "DaoShu1.ogg", 
+                    [407]   = "DaoShu3.ogg",
+                    [408]   = "DaoShu2.ogg",
+                    [409]   = "DaoShu1.ogg",
                 }
             },
         },
-
-
-
 
 }
 
@@ -299,7 +277,7 @@ local function OnUpdate(self, elapsed)
     local relativeTime = now - startTime - bossData.startOffset
     if relativeTime >= 0 then
         local moduloTime = relativeTime % bossData.interval
-        
+
         local playerRole = UnitGroupRolesAssigned("player")
 
         for triggerTime, alert in pairs(bossData.alerts) do
@@ -309,9 +287,9 @@ local function OnUpdate(self, elapsed)
                 if type(alert) == "table" then
                     soundFile       = alert.file
                     requiredRole    = alert.role
-                    circleCfg       = alert.circle        
+                    circleCfg       = alert.circle
                     circleCheckCast = alert.circleCheckCast
-                    extraFunc       = alert.func          
+                    extraFunc       = alert.func
                 else
                     soundFile = alert
                 end
@@ -357,7 +335,7 @@ local function OnUpdate(self, elapsed)
                         end
                     end
                 end
-                break 
+                break
             end
         end
     end

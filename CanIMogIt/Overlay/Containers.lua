@@ -1,13 +1,9 @@
 
-
 local containerFrameContainer = nil
 local combinedBagsContainerFrame = nil
 local bankFramePanel = nil
 
 local useCombinedBags = false
-
-
-
 
 function DebugPrintFullName(frame)
     local name = ""
@@ -33,7 +29,6 @@ local function GetBagAndSlot(frame)
     return bag, slot
 end
 
-
 function ContainerFrame_CIMIUpdateIcon(cimiFrame)
     if not cimiFrame or not cimiFrame:GetParent() or not cimiFrame:GetParent():GetParent() then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -49,7 +44,6 @@ function ContainerFrame_CIMIUpdateIcon(cimiFrame)
     end)
 end
 
-
 function BankFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -62,7 +56,6 @@ function BankFrame_CIMIUpdateIcon(self)
     local itemLink = C_Container.GetContainerItemLink(bag, slot)
     CIMI_SetIcon(self, BankFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink, bag, slot))
 end
-
 
 function GuildBankFrame_CIMIUpdateIcon(self)
     if not self then return end
@@ -78,10 +71,6 @@ function GuildBankFrame_CIMIUpdateIcon(self)
     CIMI_SetIcon(self, GuildBankFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
 end
 
-
-
-
-
 local function GetNameOrID(frame)
     if frame.GetName and frame:GetName() then
         return frame:GetName()
@@ -89,7 +78,6 @@ local function GetNameOrID(frame)
         return frame:GetID()
     end
 end
-
 
 local function AddToContainerFrame(frame)
     local suffix = GetNameOrID(frame:GetParent()) .. "." .. GetNameOrID(frame)
@@ -155,7 +143,6 @@ hooksecurefunc("CloseAllBags", UpdateContainerFrames)
 hooksecurefunc("ToggleAllBags", UpdateContainerFrames)
 hooksecurefunc(_G["BankFrame"].BankPanel, "SelectTab", UpdateContainerFrames)
 
-
 local containerFrameEvents = {
     "BAG_UPDATE_DELAYED",
     "BANKFRAME_OPENED",
@@ -174,12 +161,10 @@ end
 CanIMogIt.eventFrame:AddSmartEvent(OnContainerFramesEvent, containerFrameEvents)
 CanIMogIt:RegisterMessage("OptionUpdate", UpdateContainerFrames)
 
-
 local function UseCombinedBagsChanged(event, value)
     useCombinedBags = value
 end
 EventRegistry:RegisterFrameEventAndCallback("USE_COMBINED_BAGS_CHANGED", UseCombinedBagsChanged)
-
 
 local function InitCombinedBagsValue(event, addonName)
     if event == "ADDON_LOADED" and addonName == "CanIMogIt" then
@@ -188,7 +173,6 @@ local function InitCombinedBagsValue(event, addonName)
     end
 end
 CanIMogIt.eventFrame:AddSmartEvent(InitCombinedBagsValue, {"ADDON_LOADED"})
-
 
 local function UpdateGuildBank()
     local guildBankFrame = _G["GuildBankFrame"]

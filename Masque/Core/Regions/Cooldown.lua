@@ -1,30 +1,26 @@
 
 local _, Core = ...
 
-
 local type = type
 
-
 local hooksecurefunc = hooksecurefunc
-
 
 local SkinRoot = Core.SKIN_BASE
 
 local GetColor, SetSkinPoint = Core.GetColor, Core.SetSkinPoint
 
-
 local WOW_1201 = Core.WOW_VERSION > 120000
 
 local SkinBase = SkinRoot.Cooldown
 
-local BASE_COLOR = SkinBase.Color 
-local BASE_COLOR_LOC = SkinBase.LoC.Color 
-local BASE_EDGE = SkinBase.Edge 
-local BASE_EDGE_LOC = SkinBase.LoC.Edge 
-local BASE_PULSE = SkinBase.Pulse 
-local BASE_SIZE = SkinRoot.Size 
-local BASE_SWIPE = SkinBase.Swipe 
-local BASE_SWIPE_CIRCLE = SkinBase.SwipeCircle 
+local BASE_COLOR = SkinBase.Color
+local BASE_COLOR_LOC = SkinBase.LoC.Color
+local BASE_EDGE = SkinBase.Edge
+local BASE_EDGE_LOC = SkinBase.LoC.Edge
+local BASE_PULSE = SkinBase.Pulse
+local BASE_SIZE = SkinRoot.Size
+local BASE_SWIPE = SkinBase.Swipe
+local BASE_SWIPE_CIRCLE = SkinBase.SwipeCircle
 
 local HOOK_EDGE = "SetEdgeTexture"
 local HOOK_SWIPE = "SetSwipeColor"
@@ -36,7 +32,6 @@ local LOC_TEXTURE ={
 	["Interface\\Cooldown\\UI-HUD-ActionBar-SecondaryCooldown"] = true,
 	["Interface\\Cooldown\\edge"] = true,
 }
-
 
 local function Hook_SetSwipeColor(Region, r, g, b)
 	local Color = Region._MSQ_Color
@@ -73,7 +68,6 @@ local function Hook_SetEdgeTexture(Region, Texture)
 
 	Region._Edge_Hook = nil
 end
-
 
 local function Skin_Cooldown(Region, Button, Skin, Color, Pulse, IsLoC)
 	local _mcfg = Button._MSQ_CFG
@@ -183,7 +177,6 @@ if StartChargeCooldown then
 	hooksecurefunc("StartChargeCooldown", Update_ChargeCooldown)
 end
 
-
 function Core.SetColor_Cooldown(Region, Button, Skin, Color)
 	if Region then
 		local _mcfg = Button._MSQ_CFG
@@ -209,7 +202,6 @@ function Core.SetPulse(Button, Pulse)
 end
 
 Core.Skin_Cooldown = Skin_Cooldown
-
 
 local API = Core.API
 

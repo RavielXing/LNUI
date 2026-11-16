@@ -1,7 +1,4 @@
 
-
-
-
 local addonName, T = ...;
 if not T._FatalError then
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
@@ -15,7 +12,7 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     hideOnEscape = 1,
     showAlert = 1,
     preferredIndex = 3,
-    }; 
+    };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_DIAG.xml"] or not T._LoadedFiles["Dcr_DIAG.lua"] then
@@ -24,7 +21,6 @@ if not T._LoadedFiles or not T._LoadedFiles["Dcr_DIAG.xml"] or not T._LoadedFile
     return;
 end
 T._LoadedFiles["enUS.lua"] = false;
-
 
 local L = LibStub("AceLocale-3.0"):NewLocale("Decursive", "enUS", true, false);
 
@@ -503,8 +499,5 @@ You may want to turn on Lua error reporting (/console scriptErrors 1).]=]
 L["TOOFAR"] = "Too far"
 L["UNITSTATUS"] = "Unit Status: "
 L["UNSTABLERELEASE"] = "Unstable release"
-
-
-
 
 T._LoadedFiles["enUS.lua"] = "2.9.0-RC4";

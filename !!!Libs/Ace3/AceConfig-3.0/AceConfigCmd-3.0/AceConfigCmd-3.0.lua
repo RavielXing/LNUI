@@ -1,6 +1,4 @@
 
-
-
 local cfgreg = LibStub("AceConfigRegistry-3.0")
 
 local MAJOR, MINOR = "AceConfigCmd-3.0", 14
@@ -11,7 +9,7 @@ if not AceConfigCmd then return end
 AceConfigCmd.commands = AceConfigCmd.commands or {}
 local commands = AceConfigCmd.commands
 
-local AceConsole 
+local AceConsole
 local AceConsoleName = "AceConsole-3.0"
 
 local strsub, strsplit, strlower, strmatch, strtrim = string.sub, string.split, string.lower, string.match, string.trim
@@ -22,7 +20,7 @@ local error, assert = error, assert
 
 local _G = _G
 
-local L = setmetatable({}, {	
+local L = setmetatable({}, {
 	__index = function(self,k) return k end
 })
 
@@ -30,14 +28,11 @@ local function print(msg)
 	(SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME):AddMessage(msg)
 end
 
-
 local handlertypes = {["table"]=true}
 local handlermsg = "expected a table"
 
 local functypes = {["function"]=true, ["string"]=true}
 local funcmsg = "expected function or member name"
-
-
 
 local function pickfirstset(...)
 	for i=1,select("#",...) do
@@ -47,21 +42,15 @@ local function pickfirstset(...)
 	end
 end
 
-
-
 local function err(info,inputpos,msg )
 	local cmdstr=" "..strsub(info.input, 1, inputpos-1)
 	error(MAJOR..": /" ..info[0] ..cmdstr ..": "..(msg or "malformed options table"), 2)
 end
 
-
-
 local function usererr(info,inputpos,msg )
 	local cmdstr=strsub(info.input, 1, inputpos-1);
 	print("/" ..info[0] .. " "..cmdstr ..": "..(msg or "malformed options table"))
 end
-
-
 
 local function callmethod(info, inputpos, tab, methodtype, ...)
 	local method = info[methodtype]
@@ -81,10 +70,9 @@ local function callmethod(info, inputpos, tab, methodtype, ...)
 		end
 		return info.handler[method](info.handler, info, ...)
 	else
-		assert(false)	
+		assert(false)
 	end
 end
-
 
 local function callfunction(info, tab, methodtype, ...)
 	local method = tab[methodtype]
@@ -96,10 +84,9 @@ local function callfunction(info, tab, methodtype, ...)
 	if type(method)=="function" then
 		return method(info, ...)
 	else
-		assert(false) 
+		assert(false)
 	end
 end
-
 
 local function do_final(info, inputpos, tab, methodtype, ...)
 	if info.validate then
@@ -112,8 +99,6 @@ local function do_final(info, inputpos, tab, methodtype, ...)
 
 	callmethod(info,inputpos,tab,methodtype, ...)
 end
-
-
 
 local function getparam(info, inputpos, tab, depth, paramname, types, errormsg)
 	local old,oldat = info[paramname], info[paramname.."_at"]
@@ -129,7 +114,6 @@ local function getparam(info, inputpos, tab, depth, paramname, types, errormsg)
 	end
 	return old,oldat
 end
-
 
 local dummytable={}
 
@@ -175,11 +159,11 @@ local function showhelp(info, inputpos, tab, depth, noHead)
 		print("|cff33ff99"..info.appName.."|r: Arguments to |cffffff78/"..info[0].."|r "..strsub(info.input,1,inputpos-1)..":")
 	end
 
-	local sortTbl = {}	
-	local refTbl = {}   
+	local sortTbl = {}
+	local refTbl = {}
 
 	for k,v in iterateargs(tab) do
-		if not refTbl[k] then	
+		if not refTbl[k] then
 			tinsert(sortTbl, k)
 			refTbl[k] = v
 		end
@@ -205,7 +189,7 @@ local function showhelp(info, inputpos, tab, depth, noHead)
 		if o1<0 and o2<0 then return o1<o2 end
 		if o2<0 then return true end
 		if o1<0 then return false end
-		if o1==o2 then return tostring(one)<tostring(two) end   
+		if o1==o2 then return tostring(one)<tostring(two) end
 		return o1<o2
 	end)
 
@@ -234,7 +218,6 @@ local function showhelp(info, inputpos, tab, depth, noHead)
 		end
 	end
 end
-
 
 local function keybindingValidateFunc(text)
 	if text == nil or text == "NONE" then
@@ -294,18 +277,15 @@ local function keybindingValidateFunc(text)
 	return s
 end
 
-
 local function handle(info, inputpos, tab, depth, retfalse)
 
 	if not(type(tab)=="table" and type(tab.type)=="string") then err(info,inputpos) end
-
 
 	local oldhandler,oldhandler_at = getparam(info,inputpos,tab,depth,"handler",handlertypes,handlermsg)
 	local oldset,oldset_at = getparam(info,inputpos,tab,depth,"set",functypes,funcmsg)
 	local oldget,oldget_at = getparam(info,inputpos,tab,depth,"get",functypes,funcmsg)
 	local oldfunc,oldfunc_at = getparam(info,inputpos,tab,depth,"func",functypes,funcmsg)
 	local oldvalidate,oldvalidate_at = getparam(info,inputpos,tab,depth,"validate",functypes,funcmsg)
-
 
 	if tab.type=="group" then
 
@@ -327,7 +307,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 				if handle(info, inputpos, v, depth+1, true)==false then
 					info[depth+1] = nil
 				else
-					return	
+					return
 				end
 			elseif strlower(arg)==strlower(k:gsub(" ", "_")) then
 				info[depth+1] = k
@@ -353,8 +333,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 	if tab.type=="execute" then
 		do_final(info, inputpos, tab, "func")
 
-
-
 	elseif tab.type=="input" then
 
 		local res = true
@@ -367,8 +345,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		end
 
 		do_final(info, inputpos, tab, "set", strInput)
-
-
 
 	elseif tab.type=="toggle" then
 		local b
@@ -405,7 +381,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 		do_final(info, inputpos, tab, "set", b)
 
-
 	elseif tab.type=="range" then
 		local val = tonumber(strInput)
 		if not val then
@@ -425,7 +400,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		end
 
 		do_final(info, inputpos, tab, "set", val)
-
 
 	elseif tab.type=="select" then
 		local str = strtrim(strlower(strInput))
@@ -455,7 +429,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		local ok
 		for k,v in pairs(values) do
 			if strlower(k)==str then
-				str = k	
+				str = k
 				ok = true
 				break
 			end
@@ -501,7 +475,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 			local ok
 			for k in pairs(values) do
 				if strlower(k)==opt then
-					opt = k	
+					opt = k
 					ok = true
 					break
 				end
@@ -558,7 +532,6 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 			do_final(info, inputpos, tab, "set", opt, newval)
 		end
-
 
 	elseif tab.type=="color" then
 		local str = strtrim(strlower(strInput))
@@ -647,7 +620,7 @@ function AceConfigCmd:HandleCommand(slashcmd, appName, input)
 	end
 	local options = assert( optgetter("cmd", MAJOR) )
 
-	local info = {   
+	local info = {
 		[0] = slashcmd,
 		appName = appName,
 		options = options,
@@ -658,7 +631,7 @@ function AceConfigCmd:HandleCommand(slashcmd, appName, input)
 		uiName = MAJOR,
 	}
 
-	handle(info, 1, options, 0)  
+	handle(info, 1, options, 0)
 end
 
 function AceConfigCmd:CreateChatCommand(slashcmd, appName)
@@ -666,9 +639,9 @@ function AceConfigCmd:CreateChatCommand(slashcmd, appName)
 		AceConsole = LibStub(AceConsoleName)
 	end
 	if AceConsole.RegisterChatCommand(self, slashcmd, function(input)
-				AceConfigCmd.HandleCommand(self, slashcmd, appName, input)	
+				AceConfigCmd.HandleCommand(self, slashcmd, appName, input)
 		end,
-	true) then 
+	true) then
 		commands[slashcmd] = appName
 	end
 end

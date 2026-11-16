@@ -17,7 +17,6 @@ CanIMogIt.L = CanIMogIt.L or setmetatable({}, {
     end,
 })
 
-
 function CanIMogIt:RegisterLocale(locale, tbl)
     if not tbl then return end
     if locale == "enUS" or locale == GetLocale() then
@@ -32,7 +31,6 @@ function CanIMogIt:RegisterLocale(locale, tbl)
         end
     end
 end
-
 
 CanIMogIt.messageFunctions = {}
 

@@ -66,7 +66,15 @@ U1RegisterAddon("!!!163UI!!!", {
         callback = function(cfg, v, loading)
             RunOnNextFrame(function()
                 if QuestAnnounceTrackerQuickSwitch then CoreUIShowOrHide(QuestAnnounceTrackerQuickSwitch, v) end
-                if AutoTurnInTrackerQuickSwitch then CoreUIShowOrHide(AutoTurnInTrackerQuickSwitch, v) end
+                local btn = AutoTurnInTrackerQuickSwitch
+                if btn then
+                    if btn.SetCfgVisible then
+                        -- AutoTurnIn 的按钮有自己的可见性轮询，必须把设置写进轮询里去
+                        btn:SetCfgVisible(v ~= false)
+                    else
+                        CoreUIShowOrHide(btn, v)
+                    end
+                end
             end)
         end
     },
@@ -112,21 +120,24 @@ U1RegisterAddon("!!!163UI!!!", {
                     pcall(function() playing[sound] = true end)
                     return true
                 end
-                hooksecurefunc("PlaySound", function(sound, channel)
-                    if type(sound) == "number" or type(sound) == "string" then
-                        if shouldRedirect(channel, sound) then
-                            playS(sound, "Master")
-                        end
-                    end
-                end)
-                if playSF then
-                    hooksecurefunc("PlaySoundFile", function(sound, channel)
-                        if type(sound) == "number" or type(sound) == "string" then
-                            if shouldRedirect(channel, sound) then
-                                playSF(sound, "Master")
+                -- 说明：PlaySound 在暴雪自己的界面排版链里也会被调用（例如任务追踪器换阶段），
+                -- 这里的钩子一旦抛错会连带把调用方一起打断，所以钩子体一律用 pcall 隔离，
+                -- 出问题最多是这个选项不生效，不影响暴雪界面。
+                local function RedirectSoundHook(originalPlay)
+                    return function(sound, channel)
+                        pcall(function()
+                            if type(sound) ~= "number" and type(sound) ~= "string" then
+                                return
                             end
-                        end
-                    end)
+                            if shouldRedirect(channel, sound) then
+                                originalPlay(sound, "Master")
+                            end
+                        end)
+                    end
+                end
+                hooksecurefunc("PlaySound", RedirectSoundHook(playS))
+                if playSF then
+                    hooksecurefunc("PlaySoundFile", RedirectSoundHook(playSF))
                 end
             else
                 if v then
@@ -262,6 +273,7 @@ U1RegisterAddon("!!!163UI!!!", {
             text = LOCALE_zhCN and "图标用精英边框" or "圖標用精英邊框",
             callback = function(cfg, v, loading)
                 local function change(on)
+                    if not (LibDBIcon10_U1MMB and LibDBIcon10_U1MMB.overlay) then return end
                     LibDBIcon10_U1MMB.overlay:SetTexture(on and "Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-minimap-btn" or 136430)
                 end
                 if loading and U1_CreateMinimapButton then

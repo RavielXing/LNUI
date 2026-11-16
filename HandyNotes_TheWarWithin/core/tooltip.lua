@@ -1,6 +1,5 @@
 local _, ns = ...
 
-
 local function ItemStatus(itemID, numNeed, note, spacer)
     local txt
     local numHave = C_Item.GetItemCount(itemID, true)
@@ -42,7 +41,6 @@ local function ReputationGain(value, factionID)
     local factionName = ns.api.GetFactionInfoByID(factionID)
     return ns.status.LightBlue('+' .. value .. ' ' .. factionName)
 end
-
 
 local function RenderPinTooltip(pin)
     local x, _ = pin:GetCenter()

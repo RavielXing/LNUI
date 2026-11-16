@@ -1,11 +1,8 @@
--- Show unspent points on the ProfessionsBookFrame
--- Show unspent points on Profession Tooltip
 
 local _, addon = ...
 local L = addon.L
 local API = addon.API;
 local GameTooltipManager = addon.GameTooltipManager:GetSpellManager();
-
 
 local GetProfessions = GetProfessions;
 local GetProfessionInfo = GetProfessionInfo;
@@ -24,11 +21,9 @@ local CanPurchaseRank = C_Traits.CanPurchaseRank;
 local GetAllProfessionTradeSkillLines = C_TradeSkillUI.GetAllProfessionTradeSkillLines;
 local GetProfessionInfoBySkillLineID = C_TradeSkillUI.GetProfessionInfoBySkillLineID;
 
-
 local EL = CreateFrame("Frame");
 
 local Debug = {};
-
 
 local function GetPrimaryProfessionID(index)
 	local prof = select(index, GetProfessions());
@@ -49,7 +44,7 @@ local function GetPrimaryProfessionID(index)
 end
 
 local function GetNodeRanks(configID, nodeInfo, nodeID)
-	--First tier for the path node is the unlock entry, which we do not want to include in the count. It can have a max ranks of either 0 or 1
+
 	local unlockNodeEntry = GetUnlockEntryForPath(nodeID);
 	local nodeEntryInfo = GetEntryInfo(configID, unlockNodeEntry);
 	local numUnlockPoints = nodeEntryInfo and nodeEntryInfo.maxRanks or 0;
@@ -57,7 +52,6 @@ local function GetNodeRanks(configID, nodeInfo, nodeID)
 	local maxRank = nodeInfo.maxRanks - numUnlockPoints;
 	return currRank, maxRank;
 end
-
 
 local function GetProfessionUnspentPoints(index)
 	local professionID, progressionName = GetPrimaryProfessionID(index);
@@ -86,7 +80,6 @@ local function GetProfessionUnspentPoints(index)
 				total = total + currencyCount;
 			end
 
-
 			local nodeIDs = GetTreeNodes(treeID);
 			local nodeInfo;
 			local ranksPurchased, maxRanks;
@@ -103,28 +96,10 @@ local function GetProfessionUnspentPoints(index)
 						canPurchased = canPurchased + 1;
 						anyPurchasableNode = true;
 					end
-					--[[
-					entryInfo = (activeEntryID ~= nil) and GetEntryInfo(configID, activeEntryID) or nil;
-					talentType = (entryInfo ~= nil) and entryInfo.type or nil;
-					if talentType then
-						ranksPurchased, maxRanks = GetNodeRanks(configID, nodeInfo, nodeID);
-						if maxRanks > 1 then
-							totalMaxRanks = totalMaxRanks + maxRanks;
-							totalPurchased = totalPurchased + ranksPurchased;
-						end
-					end
-					--]]
+
 				end
 			end
 
-			--[[
-			local diff = totalPurchased - totalMaxRanks;
-			if diff ~= 0 then
-				print(progressionName, totalPurchased.."/"..totalMaxRanks, "|cffff4800"..diff.."|r", canPurchased);
-			else
-				print(progressionName, totalPurchased.."/"..totalMaxRanks, canPurchased);
-			end
-			--]]
 		end
 	end
 
@@ -241,7 +216,7 @@ end
 
 function EL:ListenEvents(state)
 	if state then
-		self:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED");   --Trigger 3 times when clicking Apply Knowledge (event without Applying Changes) because 3 specs use the same currency
+		self:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED");
 		self:RegisterEvent("TRAIT_CONFIG_UPDATED");
 		self:RegisterEvent("SKILL_LINES_CHANGED");
 		self:SetScript("OnEvent", self.OnEvent);
@@ -297,7 +272,6 @@ function EL:EnableModule(state)
 	end
 end
 
-
 do
 	local function EnableModule(state)
 		EL:EnableModule(state);
@@ -319,8 +293,7 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
-
-do  --User-end Debugging    /run PlumberDebug()
+do
 	local function PlumberDebug()
 		local n = 0;
 
@@ -356,18 +329,14 @@ do  --User-end Debugging    /run PlumberDebug()
 		end
 	end
 
-	--_G.PlumberDebug = PlumberDebug;
 end
 
-
-
-
-do  --Tooltip Module
+do
 	local SubModule = GameTooltipManager:CreateSubModule("TooltipProfessionKnowledge", true);
 
 	function SubModule:ProcessData(tooltip, spellID)
 		if self.enabled then
-			--tooltip:AddLine(spellID);
+
 			if self.isDirty then
 				self:UpdateProfessionInfo();
 			end
@@ -424,8 +393,7 @@ do  --Tooltip Module
 				tbl[info.spellID] = true;
 
 				if info.skillLine == 202 then
-					-- For Engineering, hovering over the spell "Gnomish Engineer" or "Goblin Engineer"
-					-- should also show unspent points
+
 					tbl[20219] = true;
 					tbl[20222] = true;
 				end

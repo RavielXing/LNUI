@@ -204,7 +204,7 @@ local function CheckGuideDistance()
             return
         end
 
-        C_Map.ClearUserWaypoint(); 
+        C_Map.ClearUserWaypoint();
 
         local waypoint = GetClosestWaypoint(playerX, playerY, playerMapId);
         if not waypoint then

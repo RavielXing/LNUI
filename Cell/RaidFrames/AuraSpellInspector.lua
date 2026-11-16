@@ -4,6 +4,24 @@ local F = Cell.funcs
 local I = Cell.iFuncs
 local P = Cell.pixelPerfectFuncs
 
+-- 法術旗標分析  ->  /cab spell <法術 ID | 名稱 | 法術連結>
+
+-- 12.1 的光環過濾全靠暴雪逐法術手標的旗標，而旗標會漏標、會熱修。玩家回報「某個減益
+-- 不夠顯眼」的時候，要先知道它到底帶了哪些旗標，再推回 Cell 的哪一組會認它。這個視窗
+-- 把三層資訊攤在一起：
+
+--   1. 依 spellID 離線查的旗標（C_Spell.IsPriorityAura 那一票）。傳明文 ID 不受秘密限制，
+--      戰鬥中、首領戰中都照樣能問。
+--   2. 只存在「光環實例」上的旗標（首領、職責、學派、持續時間、可偷取…）。沒有依 ID 查的
+--      API，只能等光環真的掛在某人身上、而且那一刻不是秘密，才讀得到。另外用
+--      IsAuraFilteredOutByInstanceID 讓引擎對那顆實例逐一實測 filter token —— 這是
+--      「某個 token 到底認不認它」唯一的第一手答案。
+--   3. 拿目前版面「實際建好的」record（跟容器宣告的是同一份），逐條推算會不會認它。
+--      推不出來的條件標成「未知」並寫明缺什麼，不猜。
+
+-- ⚠ 全部只讀。這支檔案不碰任何容器、不改任何設定，也不在暴雪的框上寫欄位。
+-- ⚠ 每一支 API 都 pcall，每一個回傳值在做任何布林判斷之前都先過 issecretvalue ——
+--   對秘密布林做 if 是硬錯誤，而這正是診斷工具最容易在首領戰中自己炸掉的地方。
 
 local ASI = {}
 Cell.AuraSpellInspector = ASI
@@ -14,13 +32,15 @@ local pcall, ipairs, pairs, type, tostring, tonumber = pcall, ipairs, pairs, typ
 local format, concat, max = string.format, table.concat, math.max
 local issecretvalue = issecretvalue or function() return false end
 
-local SECRET = {} 
+local SECRET = {} -- 哨兵：API 有回答，但回的是秘密值
 
+-- 呼叫一支可能不存在、可能拋錯的 API。失敗時回傳 false, "missing" 或 false, 錯誤訊息。
 local function Try(fn, ...)
     if type(fn) ~= "function" then return false, "missing" end
     return pcall(fn, ...)
 end
 
+-- 明文值、SECRET 或 nil。任何布林判斷之前都要先過這一關。
 local function Plain(v)
     if v ~= nil and issecretvalue(v) then return SECRET end
     return v
@@ -32,6 +52,7 @@ local function Bool(v)
     return v and true or false
 end
 
+-- 只留下能拿來推算的 true/false，其餘（nil、SECRET）一律當不知道
 local function Tri(v)
     if v == true or v == false then return v end
     return nil
@@ -40,6 +61,9 @@ end
 local function Esc(s)
     return (tostring(s or ""):gsub("|", "||"))
 end
+
+-- 報告模型：sections -> rows。渲染（表格／純文字）跟分析分開，才能一鍵複製成文字貼出去。
+-- tone 決定數值的顏色；note 是灰色的解讀。
 
 local TONE = {
     yes     = "ff6fd86f",
@@ -66,6 +90,7 @@ local function Row(s, label, value, tone, note, indent)
     s.rows[#s.rows + 1] = { label = label, value = value, tone = tone or "info", note = note, indent = indent }
 end
 
+-- 一支布林旗標 API 的標準列。回傳 true/false/nil/SECRET 供後續推算。
 local function FlagRow(s, label, ok, v, yesNote, noNote)
     if not ok then
         if v == "missing" then
@@ -98,6 +123,10 @@ local function YesNoTone(b)
     return "unknown"
 end
 
+-- 輸入解析：數字、法術連結、冒險指南技能連結、wowhead 網址（spell=123）、或法術名稱
+
+-- 冒險指南 Shift 點首領技能給的是段落連結（journal:2:<sectionID>），不是法術連結；
+-- 段落資料上帶著 spellID。
 local function JournalSectionSpell(text)
     local sectionID = tonumber(text:match("journal:2:(%d+)"))
     if not sectionID or not (C_EncounterJournal and C_EncounterJournal.GetSectionInfo) then return end
@@ -122,6 +151,8 @@ local function ParseSpell(text)
 end
 ASI.ParseSpell = ParseSpell
 
+-- 秘密等級
+
 local function SecrecyInfo(v)
     v = Plain(v)
     if v == SECRET then return "秘密值", nil end
@@ -132,6 +163,8 @@ local function SecrecyInfo(v)
     if v == ((E and E.ContextuallySecret) or 2) then return "視情況秘密", "ctx" end
     return tostring(v), nil
 end
+
+-- 光環實例：掃自己、隊友、目標、專注目標，找第一顆「此刻讀得到」的
 
 local LIVE_TOKENS = {
     "RAID", "RAID_PLAYER_DISPELLABLE", "DISPELLABLE", "CROWD_CONTROL", "IMPORTANT",
@@ -154,6 +187,7 @@ local function ValidFilter(f)
     return AuraUtil and AuraUtil.IsValidFilterString and AuraUtil.IsValidFilterString(f) and true or false
 end
 
+-- 引擎實測：這顆實例過不過得了 filter。true=通過、false=被濾掉、nil=問不到
 local function LiveFilterPasses(live, filter)
     if not live or not live.iid or not ValidFilter(filter) then return nil end
     local ok, out = Try(C_UnitAuras and C_UnitAuras.IsAuraFilteredOutByInstanceID, live.unit, live.iid, filter)
@@ -222,6 +256,16 @@ local function FindLiveAura(spellID)
     return nil, scanned
 end
 
+-- record 推算
+
+-- 一條 record = filter 字串（token 全部要成立）＋ candidateFilters（每一項都要成立）。
+-- 每個條件回答 true / false / nil(未知)，加上一句「為什麼」。
+--   * 有讀得到的實例：filter 字串整條交給引擎實測（跟容器用的是同一個判斷），
+--     candidateFilters 從實例欄位推。
+--   * 沒有實例：token 用離線旗標推（CROWD_CONTROL 用 IsSpellCrowdControl，是法術層級的近似），
+--     HARMFUL/HELPFUL 假設跟指示器同極性；首領／職責／學派／持續時間／來源一律未知。
+
+-- 回傳 has（true/false/nil）、來源（實測／旗標…）
 local function TokenValue(ev, tok, polarity)
     local live = ev.live
     if tok == "HELPFUL" or tok == "HARMFUL" then
@@ -240,12 +284,14 @@ local function TokenValue(ev, tok, polarity)
 end
 
 local function IDFilterEffective(ev, polarity)
+    -- 友方單位的「減益」禁止 ID 過濾，只有永不秘密的法術例外；友方增益不受限
     if polarity == "HELPFUL" then return true end
     if ev.secrecyKind == "never" then return true end
     if ev.secrecyKind == nil then return nil end
     return false
 end
 
+-- candidateFilter 布林欄位 -> 實例上的欄位、顯示用名詞
 local CF_BOOL = {
     isBossOrRoleAura = { "isBossOrRole", "首領或職責光環" },
     isBossAura = { "isBossAura", "首領光環" },
@@ -255,6 +301,7 @@ local CF_BOOL = {
     nameplateShowPersonal = { "nameplateShowPersonal", "自己名條顯示" },
 }
 
+-- 回傳 pass（true/false/nil）、一句事實。nil 時那句話是「缺什麼」。
 local function CFValue(ev, k, want, polarity)
     local live = ev.live
 
@@ -265,6 +312,7 @@ local function CFValue(ev, k, want, polarity)
             have, src, noun = Tri(ev.flag.priority), "旗標", "優先光環"
         else
             noun, src = b[2], "實測"
+            -- ⚠ 不能寫成 live and Tri(...) or nil：欄位是 false 時會被 or 吃成 nil（＝未知）
             if live then have = Tri(live[b[1]]) end
         end
         if have == nil then return nil, noun end
@@ -309,6 +357,7 @@ local function CFValue(ev, k, want, polarity)
     return nil, "不認得的條件 " .. tostring(k)
 end
 
+-- 回傳 verdict（true/false/nil）、理由、缺的條件（清單，給摘要去重用）
 local function EvalRecord(rec, ev)
     local filter = rec.filter or ""
     local polarity = filter:find("HELPFUL", 1, true) and "HELPFUL" or "HARMFUL"
@@ -319,6 +368,7 @@ local function EvalRecord(rec, ev)
         else passes[#passes + 1] = why end
     end
 
+    -- ① filter 字串：有實例就整條交給引擎
     local liveVerdict = ev.live and LiveFilterPasses(ev.live, filter)
     if liveVerdict ~= nil then
         add(liveVerdict, "filter 實測" .. (liveVerdict and "通過" or "不通過"))
@@ -330,6 +380,7 @@ local function EvalRecord(rec, ev)
             if has == nil then
                 add(nil, tok)
             elseif src == "假設" then
+                -- 極性假設不算理由，只在它跟指示器相反時才會不通過（離線不會發生）
                 if (neg and has) or (not neg and not has) then add(false, "極性不符") end
             else
                 add((neg and not has) or (not neg and has), format("%s %s（%s）", has and "有" or "沒有", name, src))
@@ -367,6 +418,7 @@ local function RecordLabel(rec)
     return tostring(k)
 end
 
+-- 找一顆有容器的單位按鈕當代表。record 只跟設定有關、跟單位無關，所以任何一顆都一樣。
 local function RepresentativeButton()
     local found
     F.IterateAllUnitButtons(function(b)
@@ -390,6 +442,8 @@ local function HandleRecords(h)
     return type(recs) == "table" and recs or {}
 end
 
+-- 分析主體
+
 local function Analyze(spellID)
     local r = NewReport()
     local ev = { id = spellID, flag = {} }
@@ -397,6 +451,7 @@ local function Analyze(spellID)
     local UA = C_UnitAuras or {}
     local SC = C_Secrets or {}
 
+    -- 基本資料（給標題用）
     local okN, name = Try(S.GetSpellName, spellID)
     name = okN and Plain(name)
     local okT, icon = Try(S.GetSpellTexture, spellID)
@@ -416,6 +471,7 @@ local function Analyze(spellID)
 
     local conclusions = Section(r, "結論")
 
+    -- ① 暴雪旗標（依法術 ID 離線查）
     local sFlags = Section(r, "暴雪旗標（依法術 ID 查，不受秘密限制）",
         "這些是暴雪逐法術手標的，會漏標、會熱修；漏標是已知狀況，不是插件問題。")
 
@@ -448,6 +504,7 @@ local function Analyze(spellID)
     ok, v = Try(S.IsSelfBuff, spellID)
     FlagRow(sFlags, "只作用自己", ok, v, "暴雪團隊框不顯示這種自己施放的增益", nil)
 
+    -- 團隊框可見性規則：暴雪 ShouldDisplayDebuff/ShouldDisplayBuff 用的那一份
     local VT = Enum and Enum.SpellAuraVisibilityType
     local visTypes = {
         { "可見性・戰鬥中", VT and VT.RaidInCombat or 0 },
@@ -515,6 +572,7 @@ local function Analyze(spellID)
     if okPa and Tri(Bool(passive)) then kinds[#kinds + 1] = "被動" end
     r.kinds = kinds
 
+    -- ② 秘密值
     local sSec = Section(r, "秘密值（決定插件讀不讀得到、ID 過濾有沒有用）")
     ok, v = Try(SC.GetSpellAuraSecrecy, spellID)
     if ok then
@@ -559,6 +617,7 @@ local function Analyze(spellID)
         Row(sSec, "冷卻秘密等級", text, kind == "never" and "yes" or (kind and "no" or "unknown"))
     end
 
+    -- ③ 光環實例
     local live, scanned = FindLiveAura(spellID)
     ev.live = live
     local sLive = Section(r, "光環實例（首領、職責、學派、持續時間只存在這裡）",
@@ -618,6 +677,7 @@ local function Analyze(spellID)
         end
     end
 
+    -- ④ Cell 判定
     local lt = Cell.vars.currentLayoutTable
     local sCell = Section(r, "Cell 判定（目前版面：" .. tostring(Cell.vars.currentLayout or "?") .. "）",
         live and "有讀得到的實例：filter 字串整條交給引擎實測，candidateFilters 從實例欄位推。"
@@ -631,6 +691,8 @@ local function Analyze(spellID)
             Row(sCell, "單位按鈕", "找不到", "unknown", "Cell 目前沒有任何建好容器的單位按鈕")
         else
             local any = false
+            -- 認不到的指示器收成一行：分析減益時，每一個自訂增益指示器都會回「不會顯示」，
+            -- 一個一行就把真正要看的那幾行淹掉了。
             local notShown = {}
             for _, it in ipairs(lt["indicators"] or {}) do
                 local ind = b.indicators[it["indicatorName"]]
@@ -673,9 +735,11 @@ local function Analyze(spellID)
                     end
 
                     if not value then
+                        -- 沒有 record（清單空的）也落在這裡：那種容器本來就什麼都不顯示
                         notShown[#notShown + 1] = label .. (enabled and "" or "（關閉中）")
                     else
                         if not enabled then
+                            -- 關掉的指示器照樣推算（打開之後會怎樣），但不能讀起來像它現在就在顯示
                             value, tone = "（關閉中）打開的話" .. value, "no"
                         end
                         Row(sCell, label, value, tone, note)
@@ -705,6 +769,7 @@ local function Analyze(spellID)
         end
     end
 
+    -- ⑤ Cell 的法術清單
     local sList = Section(r, "Cell 法術清單")
     local vars = Cell.vars or {}
     local listName = r.name
@@ -737,6 +802,7 @@ local function Analyze(spellID)
     Row(sList, "目標法術清單", inTS and "在" or "不在", inTS and "yes" or "no",
         inTS and "看的是施法，受施法秘密等級影響" or nil)
 
+    -- ⑥ 法術說明
     local okD, desc = Try(S.GetSpellDescription, spellID)
     desc = okD and Plain(desc)
     if type(desc) == "string" and desc ~= "" then
@@ -744,6 +810,7 @@ local function Analyze(spellID)
         Row(sDesc, "說明", desc, "info")
     end
 
+    -- 結論：挑最影響判斷的幾件事放最上面
     if ev.flag.private == true then
         Row(conclusions, "私人光環", "插件讀不到", "warn", "只有暴雪的私人光環錨點畫得出來")
     end
@@ -770,6 +837,7 @@ local function Analyze(spellID)
 end
 ASI.Analyze = Analyze
 
+-- 純文字版（「文字」按鈕），方便整段複製貼給別人
 local function ReportText(r)
     local out = {}
     out[#out + 1] = format("法術 %s %s", tostring(r.spellID), r.name and ("「" .. r.name .. "」") or "")
@@ -785,6 +853,8 @@ local function ReportText(r)
     end
     return Esc(concat(out, "\n"))
 end
+
+-- 視窗
 
 local WIN_W, WIN_H = 500, 580
 local HEADER_H = 80
@@ -881,7 +951,7 @@ local function RenderHeader(r)
     if r and r.icon then
         iconTex:SetTexture(r.icon)
     else
-        iconTex:SetTexture(134400) 
+        iconTex:SetTexture(134400) -- 問號
     end
     if not r then
         nameFS:SetText("|cff9a9a9a輸入法術 ID、名稱，或 Shift 點法術連結|r")
@@ -904,8 +974,10 @@ local function Render(keepScroll)
     end
 end
 
+-- auto=true：事件觸發的重掃。內容沒變就不重畫，也保留捲動位置。
 local function Refresh(auto)
     if not current then return end
+    -- 文字模式是拿來選取複製的：自動重掃一重寫內容，選到一半的範圍就沒了
     if auto and textMode then return end
     local r = Analyze(current)
     local sig = ReportText(r)
@@ -920,6 +992,7 @@ local function Inspect(spellID)
     current = spellID
     lastText = nil
     Refresh(false)
+    -- 名稱／說明可能還沒快取：載入後再畫一次
     if Spell and Spell.CreateFromSpellID and C_Spell and C_Spell.DoesSpellExist then
         local okX, exists = Try(C_Spell.DoesSpellExist, spellID)
         if okX and Tri(Bool(exists)) then
@@ -937,6 +1010,7 @@ local function Inspect(spellID)
     end
 end
 
+-- 光環變動 → 0.5 秒後重掃一次。事件的 unit 參數可能是秘密字串，不拿來比對，一律重掃。
 local pendingRefresh = false
 local function RequestRefresh()
     if pendingRefresh or not current or not frame or not frame:IsShown() then return end
@@ -1048,6 +1122,11 @@ local function CreateWindow()
         watcher:UnregisterAllEvents()
     end)
 
+    -- Shift 點法術連結（法術書、聊天裡的連結）→ 填進輸入框。只在輸入框有焦點時吃，
+    -- 否則玩家平常 Shift 點連結都會被我們攔走。事後掛勾，不改原函式的行為；沒有聊天框
+    -- 開著時 InsertLink 本來就什麼都不做、回 false。
+    -- 冒險指南不會走到這裡：它只在聊天框開著時才送連結。它的技能連結（journal:2:段落）
+    -- 可以貼進輸入框，ParseSpell 會換成 spellID。
     local function TakeLink(link)
         if not (eb and eb:HasFocus()) or type(link) ~= "string" then return end
         if not (link:find("|Hspell:", 1, true) or link:find("|Hjournal:2:", 1, true)) then return end

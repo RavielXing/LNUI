@@ -99,13 +99,15 @@ header:SetAttribute("template", "CellUnitButtonTemplate")
 header:SetAttribute("point", "TOP")
 header:SetAttribute("columnAnchorPoint", "LEFT")
 header:SetAttribute("unitsPerColumn", 5)
-header:SetAttribute("showPlayer", true) 
+header:SetAttribute("showPlayer", true)
 
 if Cell.isRetail then
     header:SetAttribute("maxColumns", 4)
+
     header:SetAttribute("startingIndex", -19)
 else
     header:SetAttribute("maxColumns", 5)
+
     header:SetAttribute("startingIndex", -24)
 end
 header:Show()
@@ -113,6 +115,7 @@ header:SetAttribute("startingIndex", 1)
 
 for i, b in ipairs(header) do
     Cell.unitButtons.pet[i] = b
+
 end
 
 header[1]:HookScript("OnShow", function()
@@ -124,6 +127,7 @@ end)
 
 local function UpdatePosition()
     petFrame:ClearAllPoints()
+
     P.LoadPosition(anchorFrame, Cell.vars.currentLayoutTable["pet"]["position"])
 
     local anchor
@@ -192,6 +196,7 @@ end
 Cell.RegisterCallback("UpdateMenu", "PetFrame_UpdateMenu", UpdateMenu)
 
 local function PetFrame_UpdateLayout(layout, which)
+
     if Cell.vars.groupType == "solo" or Cell.vars.isHidden then
         UnregisterAttributeDriver(petFrame, "state-visibility")
         petFrame:Hide()
@@ -213,7 +218,6 @@ local function PetFrame_UpdateLayout(layout, which)
         end
 
         P.Size(petFrame, width, height)
-
 
         for i, b in ipairs(header) do
             if not which or strfind(which, "size$") then
@@ -246,6 +250,7 @@ local function PetFrame_UpdateLayout(layout, which)
 
         local point, anchorPoint, unitSpacing, headerPoint, headerColumnAnchorPoint
         if orientation == "vertical" then
+
             if anchor == "BOTTOMLEFT" then
                 point, anchorPoint = "BOTTOMLEFT", "TOPLEFT"
                 headerPoint, headerColumnAnchorPoint = "BOTTOM", "LEFT"
@@ -268,6 +273,7 @@ local function PetFrame_UpdateLayout(layout, which)
             header:SetAttribute("xOffset", 0)
             header:SetAttribute("yOffset", P.Scale(unitSpacing))
         else
+
             if anchor == "BOTTOMLEFT" then
                 point, anchorPoint = "BOTTOMLEFT", "BOTTOMRIGHT"
                 headerPoint, headerColumnAnchorPoint = "LEFT", "BOTTOM"
@@ -307,7 +313,7 @@ local function PetFrame_UpdateLayout(layout, which)
 
     if not which or which == "pet" then
         if (Cell.vars.groupType == "party" or Cell.vars.inBattleground == 5) and layout["pet"]["partyEnabled"] and layout["pet"]["partyDetached"] then
-            if Cell.vars.inBattleground == 5 then 
+            if Cell.vars.inBattleground == 5 then
                 header:SetAttribute("showParty", false)
                 header:SetAttribute("showRaid", true)
             else

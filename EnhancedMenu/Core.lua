@@ -244,7 +244,7 @@ local function EnhancedMenu_MeetingStone()
             func = function()
                 ChatFrame_SendTell(activity:GetLeader())
             end,
-            disabled = not activity:GetLeader(), 
+            disabled = not activity:GetLeader(),
             tooltipTitle = not activity:IsApplication() and WHISPER,
             tooltipText = not activity:IsApplication() and LFG_LIST_MUST_SIGN_UP_TO_WHISPER,
             tooltipOnButton = true,
@@ -284,14 +284,14 @@ local function EnhancedMenu_MeetingStone()
         },
         {
             text = '复制队长名字',
-            func = function()                
+            func = function()
                 local name = activity:GetLeader()
                 GUI:CallUrlDialog(name)
             end,
         },
 		{
             text = '复制队长英雄榜',
-            func = function()                
+            func = function()
                 local name = activity:GetLeader()
 				local server
 				name, server = strsplit('-', name)
@@ -303,7 +303,7 @@ local function EnhancedMenu_MeetingStone()
         },
 		{
             text = '复制队长WCL',
-            func = function()                
+            func = function()
                 local name = activity:GetLeader()
 				local server
 				name, server = strsplit('-', name)
@@ -316,7 +316,7 @@ local function EnhancedMenu_MeetingStone()
         { text = CANCEL },
     }, 'cursor')
 	end
-	
+
 	function ApplicantPanel:ToggleEventMenu(button, applicant)
     local name = applicant:GetName()
 
@@ -355,7 +355,7 @@ local function EnhancedMenu_MeetingStone()
         },
 		{
             text = '复制申请者英雄榜',
-            func = function()                
+            func = function()
                 local name = applicant:GetName()
 				local server
 				name, server = strsplit('-', name)
@@ -367,7 +367,7 @@ local function EnhancedMenu_MeetingStone()
         },
 		{
             text = '复制申请者WCL',
-            func = function()                
+            func = function()
                 local name = applicant:GetName()
 				local server
 				name, server = strsplit('-', name)
@@ -384,13 +384,13 @@ local function EnhancedMenu_MeetingStone()
 	end
 end
 local msLoaded = false
-local frame = CreateFrame("FRAME") 
-frame:RegisterEvent("ADDON_LOADED") 
+local frame = CreateFrame("FRAME")
+frame:RegisterEvent("ADDON_LOADED")
 local function eventHandler(self, event, addOnName)
     if not msLoaded and C_AddOns.IsAddOnLoaded("EnhancedMenu") and C_AddOns.IsAddOnLoaded("MeetingStone") and C_AddOns.IsAddOnLoaded("MeetingStoneEX") then
         EnhancedMenu_MeetingStone()
         msLoaded = true
 		self:UnregisterEvent("ADDON_LOADED")
     end
-end 
+end
 frame:SetScript("OnEvent", eventHandler)

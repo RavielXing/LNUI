@@ -1,38 +1,15 @@
--- * ------------------------------------------------------
--- * Anim.lua
--- * Central animation / tween manager for the MCL UI.
--- *
--- * WoW AnimationGroups can move, fade, rotate and scale a
--- * region, but they cannot animate a colour, a backdrop or a
--- * StatusBar value. Those need a tween driven from Lua, and
--- * this window can hold well over a thousand mount buttons -
--- * one OnUpdate per button would be ruinous. So every Lua
--- * tween in the addon runs off the single driver frame below
--- * and is keyed by (owner, name) so a re-triggered hover
--- * replaces its predecessor instead of fighting it.
--- *
--- * Requires: Constants.lua loaded first.
--- * ------------------------------------------------------
+
 local _, MCLcore = ...
 
 MCLcore.Anim = {}
 local A = MCLcore.Anim
 
--- =========================================================
--- Settings gate
--- =========================================================
--- Animations can be turned off wholesale. When they are, every
--- helper still applies its END STATE immediately, so callers never
--- need to branch - the UI just snaps the way it always used to.
 function A:IsEnabled()
     if not MCL_SETTINGS then return true end
     if MCL_SETTINGS.enableAnimations == nil then return true end
     return MCL_SETTINGS.enableAnimations and true or false
 end
 
--- =========================================================
--- Easing
--- =========================================================
 local Ease = {
     linear   = function(t) return t end,
     inQuad   = function(t) return t * t end,
@@ -51,7 +28,7 @@ local Ease = {
         local u = -2 * t + 2
         return 1 - (u * u * u) / 2
     end,
-    -- Slight overshoot, for anything that should feel like it lands
+
     outBack  = function(t)
         local c1, c3 = 1.70158, 2.70158
         local u = t - 1
@@ -60,9 +37,6 @@ local Ease = {
 }
 A.Ease = Ease
 
--- =========================================================
--- The single driver
--- =========================================================
 local driver = CreateFrame("Frame", "MCL_AnimDriver")
 local activeTweens = {}
 local liveCount = 0
@@ -80,12 +54,9 @@ local function driverOnUpdate(_, elapsed)
         return
     end
 
-    -- Iterate backwards so finished tweens can be swap-removed in place.
     for i = liveCount, 1, -1 do
         local tw = activeTweens[i]
-        -- The loop bound is fixed at entry, so a reentrant StopAll draining
-        -- the array mid-pass would otherwise leave this dereferencing nil -
-        -- and liveCount below zero, which wedges the driver for good.
+
         if not tw then break end
         local dead = tw.cancelled
 
@@ -100,8 +71,6 @@ local function driverOnUpdate(_, elapsed)
                 out[n] = from[n] + (to[n] - from[n]) * k
             end
 
-            -- A setter that errors (usually a frame torn down mid-tween)
-            -- must not take the whole driver down with it.
             local ok = pcall(tw.setter, tw.owner, out[1], out[2], out[3], out[4])
             if not ok or t >= 1 then
                 dead = true
@@ -124,23 +93,12 @@ local function driverOnUpdate(_, elapsed)
     end
 end
 
--- =========================================================
--- Core tween
--- =========================================================
--- owner    : any table (usually a Frame) used to key + cancel the tween
--- name     : string, unique per owner; starting a tween cancels the old one
--- duration : seconds
--- from/to  : array of 1-4 numbers
--- setter   : function(owner, a, b, c, d)
--- ease     : easing name (default "outQuad")
--- onDone   : optional function(owner), only fired on natural completion
 function A:Tween(owner, name, duration, from, to, setter, ease, onDone)
     if not owner or not setter then return end
 
     local n = #to
     if n == 0 then return end
 
-    -- Cancel any tween already running under this key.
     self:Cancel(owner, name)
 
     if not self:IsEnabled() or not duration or duration <= 0 then
@@ -185,16 +143,8 @@ function A:Cancel(owner, name)
     end
 end
 
--- Cancel every tween on an owner and stop any animation group we
--- attached. Called from the frame-release path so a recycled frame
--- never resumes an animation belonging to its previous life.
 local GROUP_KEYS = { "__mclPop", "__mclPulse", "__mclSweep", "__mclEnter" }
 
--- Tweens are keyed on whatever object they mutate, and several of ours
--- mutate a REGION rather than the frame: a button's label FontString, a
--- header icon Texture, the mount hover glow. ReleaseFrameChildren only
--- walks GetChildren(), which returns frames, so those have to be reached
--- through the frame that owns them.
 local REGION_KEYS = { "text", "icon", "tex" }
 
 local function cancelOwnerTweens(owner)
@@ -224,9 +174,6 @@ function A:Release(owner)
     end
 end
 
--- Land every in-flight tween on its final value at once. Used when the
--- user switches animations off: freezing whatever is mid-flight would
--- leave half-faded widgets on screen, so each one is finished instead.
 function A:StopAll()
     for i = liveCount, 1, -1 do
         local tw = activeTweens[i]
@@ -240,9 +187,6 @@ function A:StopAll()
     driver:SetScript("OnUpdate", nil)
 end
 
--- =========================================================
--- Colour tweens
--- =========================================================
 local function setBackdropColor(f, r, g, b, a)
     f:SetBackdropColor(r, g, b, a)
 end
@@ -291,19 +235,6 @@ function A:VertexColor(texture, to, duration, ease)
     tweenColor(texture, "vertex", texture.GetVertexColor, setVertexColor, to, duration, ease)
 end
 
--- =========================================================
--- GlideTo - the workhorse for hover states
--- =========================================================
--- Moves a whole widget colour set toward a target in one call, so an
--- OnEnter/OnLeave pair reads as two lines instead of six snaps.
---
--- spec = {
---   bg     = {r,g,b,a},   -- backdrop colour
---   border = {r,g,b,a},   -- backdrop border colour
---   text   = {r,g,b,a},   -- applies to frame.text
---   icon   = {r,g,b,a},   -- applies to frame.icon (a Texture)
---   alpha  = number,      -- frame alpha
--- }
 function A:GlideTo(frame, spec, duration, ease)
     if not (frame and spec) then return end
     local d = duration or DEFAULT_HOVER_TIME
@@ -317,9 +248,6 @@ function A:GlideTo(frame, spec, duration, ease)
     end
 end
 
--- =========================================================
--- AnimationGroup helpers (engine-side, effectively free)
--- =========================================================
 local function ensureGroup(frame, key)
     local group = frame[key]
     if group then
@@ -331,31 +259,6 @@ local function ensureGroup(frame, key)
     return group, true
 end
 
--- Fade a frame in, optionally with a small scale-up.
--- ---------------------------------------------------------
--- A note on what is NOT here.
---
--- There is deliberately no whole-window fade helper. Alpha and scale are
--- not comparable in cost on a large frame: scale invalidates the layout of
--- the entire subtree every step, and alpha is propagated by WoW to every
--- descendant, which is the reason SetIgnoreParentAlpha exists at all.
---
--- The MCL window owns roughly four thousand frames, because SetTabs builds
--- every tab's content up front and hides all but one. Animating either
--- property on that root froze the game on open and close. Everything in
--- this file is therefore scoped to a small subtree: one button, one status
--- bar, one tab's content.
--- ---------------------------------------------------------
-
--- Fade a frame in while it travels a short distance to its anchor.
---
--- A bare Translation animates AWAY from the anchor and snaps back when the
--- group ends, which is the opposite of an entrance. The fix is two steps:
--- an instant zero-duration hop to the offset position, then a timed ride
--- back to zero. When the group finishes and clears its transform, the
--- frame is already home, so nothing snaps.
---
--- Only for a bounded subtree - one tab's content, not the whole window.
 function A:EnterFrom(frame, dx, dy, duration)
     if not frame then return end
     duration = duration or 0.16
@@ -396,8 +299,6 @@ function A:EnterFrom(frame, dx, dy, duration)
     group:Play()
 end
 
--- Staggered entrance for grid items. startDelay is engine-side, so a
--- thousand of these cost nothing per frame.
 function A:PopIn(frame, delay, duration)
     if not frame then return end
     if not self:IsEnabled() then
@@ -424,21 +325,10 @@ function A:PopIn(frame, delay, duration)
     group:Play()
 end
 
--- =========================================================
--- StatusBar value tween
--- =========================================================
--- SetValue snaps. Easing it out over half a second turns "the number
--- changed" into "you made progress", which is the whole point of a
--- collection log.
 local function setBarValue(bar, v)
     bar:SetValue(v)
 end
 
--- Is a bar allowed to animate right now?
--- SetTabs and RefreshLayout push a new value into every bar in the window -
--- roughly a hundred of them - so without this gate a rebuild turns the
--- Overview into a slot machine. Only a visible bar, in an open window,
--- outside a bulk rebuild, gets to travel.
 function A:CanAnimateBar(bar)
     if not self:IsEnabled() then return false end
     if MCLcore.rebuilding then return false end
@@ -461,8 +351,6 @@ function A:BarTo(bar, value, duration, onDone)
         setBarValue, "outCubic", onDone)
 end
 
--- One-shot sheen that sweeps across a bar. Created lazily so bars that
--- never animate never pay for it.
 function A:BarSweep(bar, duration)
     if not bar or not self:IsEnabled() then return end
 

@@ -30,9 +30,7 @@ local Entrance = ns.poi.Entrance
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = Map({id = 2214, settings = true})
-
 
 map.nodes[48431991] = Rare({
     id = 220265,
@@ -285,7 +283,6 @@ map.nodes[47872657] = Rare({
     }
 })
 
-
 map.nodes[58926311] = Treasure({
     quest = 82230,
     rewards = {
@@ -395,7 +392,6 @@ map.nodes[64703883] = Treasure({
     pois = {Entrance({64554072})}
 })
 
-
 map.nodes[57423760] = ns.node.PetBattle({
     id = 223444,
     rewards = {
@@ -420,7 +416,6 @@ map.nodes[62695808] = ns.node.PetBattle({
         Achievement({id = 40153, criteria = 67132, oneline = true})
     }
 })
-
 
 map.nodes[38052415] = PT.Alchemy({quest = 83842, id = 226267})
 map.nodes[60806175] = PT.Alchemy({quest = 83843, id = 226268})
@@ -448,7 +443,6 @@ map.nodes[44663286] = PT.Tailoring({
     pois = {Entrance({43543216})}
 })
 map.nodes[59996033] = PT.Tailoring({quest = 83925, id = 226351})
-
 
 map.nodes[59629482] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69252})}
@@ -486,7 +480,6 @@ map.nodes[42285175] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69254})}
 })
 
-
 map.nodes[57356421] = Collectible({
     icon = 236316,
     label = '{achievement:40623}',
@@ -494,7 +487,6 @@ map.nodes[57356421] = Collectible({
     group = ns.groups.I_ONLY_NEED_ONE_TRIP,
     rewards = {Achievement({id = 40623})}
 })
-
 
 local BustedConsole = Class('BustedConsole', Collectible, {
     icon = 134067,
@@ -529,7 +521,6 @@ map.nodes[52222253] = BustedConsole({
 map.nodes[42131411] = BustedConsole({
     rewards = {Achievement({id = 40473, criteria = 68663})}
 })
-
 
 local MachineSpeakerNote = Class('MachineSpeakerNote', Collectible, {
     icon = 1506451,
@@ -566,7 +557,6 @@ map.nodes[60947955] = MachineSpeakerNote({
     location = L['fragment_VI_location'],
     rewards = {Achievement({id = 40628, criteria = 68996})}
 })
-
 
 local InertEarthen = Class('InertEarthen', Collectible, {
     icon = 5788303,
@@ -624,7 +614,6 @@ map.nodes[44423175] = InertEarthen({
     rewards = {Achievement({id = 40504, criteria = 68687})}
 })
 
-
 local GobblinWithGlublurp = Class('gobblin_with_glublurp', Collectible, {
     icon = 5763494,
     group = ns.groups.GOBBLIN_WITH_GLUBLURP
@@ -644,7 +633,6 @@ map.nodes[40155026] = GobblinWithGlublurp({
         Path({color = 'Orange', Circle({origin = 53743351, radius = 1.25})})
     }
 })
-
 
 map.nodes[35151739] = LoreObject({
     rewards = {
@@ -682,7 +670,6 @@ map.nodes[46055826] = LoreObject({
     }
 })
 
-
 local CritterLove = Class('CritterLove', Collectible, {
     group = ns.groups.CRITTER_LOVE,
     icon = 3459801,
@@ -717,7 +704,6 @@ map.nodes[62853878] = CritterLove(68749)
 map.nodes[55244592] = CritterLove(68750)
 map.nodes[38261437] = CritterLove(68751)
 
-
 map.nodes[43503529] = Vendor({
     id = 216164,
     note = L['gnawbles_ruby_vendor_note'],
@@ -742,7 +728,6 @@ for _, coord in ipairs(DisturbedEarth_coords) do
     map.nodes[coord] = DisturbedEarth()
 end
 
-
 map.nodes[42713337] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68190})}
 })
@@ -758,7 +743,6 @@ map.nodes[57284793] = FlightMaster({
 map.nodes[60557808] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68183})}
 })
-
 
 local ReclamationMachinist = Class('ReclamationMachinist', Collectible, {
     label = '{npc:228056}',
@@ -785,7 +769,6 @@ map.nodes[60116487] = ReclamationMachinist({
     location = L['for_the_collective_location'],
     pois = {POI({60706448})}
 })
-
 
 map.nodes[39401070] = ns.node.WorldsoulMemory({areaPoiID = 7835})
 map.nodes[55187000] = ns.node.WorldsoulMemory({areaPoiID = 7836})

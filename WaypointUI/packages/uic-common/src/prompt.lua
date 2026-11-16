@@ -16,7 +16,7 @@ local UIDEF = {
     UIPrompt = UICCommonPreload.ATLAS{ inset = 11, scale = 1, left = 4 / 1024, right = 46 / 1024, top = 330 / 512, bottom = 372 / 512 }
 }
 
-do 
+do
     local WIDTH = 125
     local HEIGHT = 25
 
@@ -29,7 +29,7 @@ do
     end)
 end
 
-do 
+do
     local PROMPT_BACKGROUND_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.875 }
     local PROMPT_WIDTH = UIKit.Define.Fit{ delta = 36 }
     local PROMPT_HEIGHT = UIKit.Define.Fit{ delta = 36 }
@@ -176,7 +176,7 @@ do
     end)
 end
 
-do 
+do
     local PromptTextMixin = {}
 
     function PromptTextMixin:Open(info, ...)
@@ -210,7 +210,7 @@ do
     end)
 end
 
-do 
+do
     local CONTENT_SPACING = 9
 
     local PromptInputMixin = {}

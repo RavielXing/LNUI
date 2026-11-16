@@ -18,7 +18,6 @@ Activity:InitAttr{
 
     'ApplicationStatus',
     'PendingStatus',
-    'ApplicationDuration',
     'ApplicationExpiration',
     'LeaderScore',
     'LeaderScoreInfo',
@@ -31,11 +30,18 @@ Activity:InitAttr{
     -- 搜索结果的isWarMode、autoAccept：战争模式队伍、即时加入（暴雪提示框叫“自动接受”，申请了直接进组）。只用来标记，不参与过滤。
     'IsWarMode',
     'IsAutoAccept',
+    -- 暴雪把被举报队伍的标题/说明标成隐藏（info.censored）；只在隐藏时写true，平时nil不占键。
+    'TitleHidden',
 }
 
 -- 击杀记录（killedBosses、killedBossesKnown）只有团本（分类3）才记，见Update末尾。
 function Activity:Constructor(id)
     self:SetID(id)
+end
+
+-- 标题/说明被暴雪隐藏（被举报的队伍）。
+function Activity:IsTitleHidden()
+    return self:GetTitleHidden() == true
 end
 
 -- 活动定义那几项都从Update记下的那张定义表（GetActivityInfo的缓存表）读，跟对象上缓存的定义值一致：
@@ -91,15 +97,20 @@ function Activity:GetRevision()
     return self.revision
 end
 
--- 队伍成员的版本号，这条结果每刷成功一次就加1，见Update末尾。
--- 别拿revision当成员缓存键：age每秒变，会一直推revision，按它缓存等于每秒失效一次，
--- 过滤器和成员列每轮都要重新向暴雪要一张成员表。
+-- 队伍成员的版本号：单条更新时只在队长或职责/职业构成变了才加1（见Update末尾），整轮搜索读到了就加1（LfgService._CacheActivity），
+-- 另外LfgService在整轮搜索和定时安全门时给嫌疑队加一次（间隔见ROSTER_SAFETY_INTERVAL），同职业同职责换人最多晚这么久。
+-- 别拿revision当成员缓存键：它只管列表字段（不含成员），同职业同职责换人revision不动，成员缓存就钉在走掉的人上。
 function Activity:GetRosterVersion()
     return self.rosterVersion or 0
 end
 
+-- 成员缓存作废。Update里构成变了时用；LfgService在整轮搜索读到复用的对象时、安全门到点时给嫌疑队抬一次。
+function Activity:BumpRosterVersion()
+    self.rosterVersion = (self.rosterVersion or 0) + 1
+end
+
 -- 成员构成只在队伍变化时才变，列表却每重绘一次都要问一次暴雪（每次还新建一张表）。
--- 计数表跟rosterVersion一起只在Update里换（见Update末尾），所以刷成功过的对象手里那张就是当前版本的，不用另记版本号。
+-- 计数表每次刷成功都在Update里换成新读的（见Update末尾），刷成功过的对象手里那张就是当前的，不用另记版本号。
 -- 还没刷成功过的对象（不会进列表）才现读。
 function Activity:GetMemberCounts()
     if self.rosterVersion == nil then
@@ -200,7 +211,82 @@ end
 -- Update返回三态，调用方（LfgService）只按真假看：true是刷成功了；UNSET是这次读不到（字段是secret或暴雪那一瞬查不到），
 -- 保持原样；false是队伍真没了（不在结果里、满员、下架），调用方会删掉它。
 -- 读不到必须给真值，跟真没了混在一起的话，一进受限场景整屏队伍就被清掉。
+-- 第二个返回值（true/UNSET时才有）：列表看得见的东西这次变没变（revision涨了、成员构成变了、团本击杀变了）。
+-- 只给LfgService判要不要涨列表版本号；只取第一个返回值的调用方不受影响。
 local UNSET = setmetatable({}, { __tostring = function() return '<UNSET>' end })
+
+-- Update这一趟里有没有字段真变了。Update不会重入（中途调的UpdateCustomData、UpdateSortValue都不回到这里），
+-- 所以用一个文件级变量就够，省得每次Update现做三个闭包。
+-- 真变了才计revision：排序键、状态图标缓存靠它判断要不要重算，LfgService靠它判要不要整屏刷新。
+-- 年龄不算：列表没有年龄列，排序、图标都不用它，而年龄每次读都在涨，算进来revision就每次都涨（见Update里SetAge那行）。
+-- 列表上显示的、排序和过滤用的字段（评分、人数、标题、说明……）变了一定要算。
+local changed = false
+
+local function put(old, new)
+    if old == new then return old end
+    changed = true
+    return new
+end
+
+local function bump(self)
+    if changed then
+        self.revision = (self.revision or 0) + 1
+        -- 早退路径到不了函数末尾那次重算，排序键在这里作废（置顶档是现算的，见GetSortPin）。
+        self._baseSortValue = nil
+    end
+end
+
+-- 队长的副本评分表是暴雪每次现建的，按引用比每次都算“变了”；提示框只读这三个字段，按值比。
+local function SameScoreInfo(old, new)
+    if old == new then
+        return true
+    end
+    if type(old) ~= 'table' or type(new) ~= 'table' then
+        return false
+    end
+    return old.mapScore == new.mapScore
+        and old.finishedSuccess == new.finishedSuccess
+        and old.bestRunLevel == new.bestRunLevel
+end
+
+-- 两张成员计数表（GetSearchResultMemberCounts）一样不一样。表里有 classesByRole 这种嵌套表，
+-- 暴雪每次现建，按引用比会永远算“变了”；逐层按值比。不建表、不拼串。
+-- 表或值是secret、或者有一边没有，就当不一样（宁可多刷一次）。
+local function SameCounts(old, new)
+    if old == new then
+        return true
+    end
+    if type(old) ~= 'table' or type(new) ~= 'table' or issecrettable(old) or issecrettable(new) then
+        return false
+    end
+    for k, v in pairs(new) do
+        local o = old[k]
+        if type(v) == 'table' or type(o) == 'table' then
+            if not SameCounts(o, v) then
+                return false
+            end
+        elseif issecretvalue(v) or issecretvalue(o) or o ~= v then
+            return false
+        end
+    end
+    for k in pairs(old) do
+        if new[k] == nil then
+            return false
+        end
+    end
+    return true
+end
+
+local function applyApplication(self, appStatus, pendingStatus, appDuration)
+    self:SetIsApplication(put(self:IsApplication(), appStatus ~= 'none' or pendingStatus))
+    self:SetIsApplicationFinished(put(self:IsApplicationFinished(),
+        IsApplicationFinishedStatus(appStatus) or IsApplicationFinishedStatus(pendingStatus)))
+    self:SetApplicationStatus(put(self:GetApplicationStatus(), appStatus))
+    self:SetPendingStatus(put(self:GetPendingStatus(), pendingStatus))
+    -- 没有剩余时长（没申请）就不记到期时间：唯一的读者（申请状态格的倒计时）只在到期时间晚于现在时才用它，
+    -- 记成“现在”跟不记一样，没申请的队伍省一个键。
+    self:SetApplicationExpiration(appDuration > 0 and GetTime() + appDuration or nil)
+end
 
 function Activity:Update()
     local id = self:GetID()
@@ -219,32 +305,7 @@ function Activity:Update()
     if issecretvalue(pendingStatus) then pendingStatus = nil end
     if issecretvalue(appDuration) then appDuration = 0 end
 
-    -- 真变了才计revision：过滤缓存、排序键、图标缓存、行版本戳、tooltip都靠它判断要不要重算，
-    -- 无条件加1会让它们每150毫秒全失效一次（一分钟七十多兆垃圾）。注意：数值变了一定要算变化，年龄和评分要显示。
-    local changed = false
-    local function put(old, new)
-        if old == new then return old end
-        changed = true
-        return new
-    end
-    local function bump()
-        if changed then
-            self.revision = (self.revision or 0) + 1
-            -- 早退路径到不了函数末尾那次重算，排序键在这里作废（置顶档是现算的，见GetSortPin）。
-            self._baseSortValue = nil
-        end
-    end
-    local function applyApplication()
-        self:SetIsApplication(put(self:IsApplication(), appStatus ~= 'none' or pendingStatus))
-        self:SetIsApplicationFinished(put(self:IsApplicationFinished(),
-            IsApplicationFinishedStatus(appStatus) or IsApplicationFinishedStatus(pendingStatus)))
-        self:SetApplicationStatus(put(self:GetApplicationStatus(), appStatus))
-        self:SetPendingStatus(put(self:GetPendingStatus(), pendingStatus))
-        self:SetApplicationDuration(put(self:GetApplicationDuration(), appDuration))
-        -- 没有剩余时长（没申请）就不记到期时间：唯一的读者（申请状态格的倒计时）只在到期时间晚于现在时才用它，
-        -- 记成“现在”跟不记一样，没申请的队伍省一个键。
-        self:SetApplicationExpiration(appDuration > 0 and GetTime() + appDuration or nil)
-    end
+    changed = false
     -- 本来就没申请、这次也没申请：对象一个字段都不动（拿不到搜索结果时尤其要守住这条）。
     local hadApplication = self:IsApplication()
 
@@ -252,20 +313,27 @@ function Activity:Update()
     if not info or issecretvalue(info) then
         -- 队伍不在这次搜索结果里，但之前申请过、或这次读到了新状态：冻结条要放手/继续钉，先把申请状态落下来。
         if not appSecret and (hadApplication or appStatus ~= 'none' or pendingStatus) then
-            applyApplication()
+            applyApplication(self, appStatus, pendingStatus, appDuration)
         end
-        bump()
-        return UNSET
+        bump(self)
+        return UNSET, changed
     end
     -- activityIDs是表，得用issecrettable判（元素也可能是secret），拿不到就跳过这次刷新。
     local activityIDs = info.activityIDs
     if type(activityIDs) ~= 'table' or issecrettable(activityIDs) or issecretvalue(activityIDs[1]) then
-        bump()
-        return UNSET
+        bump(self)
+        return UNSET, changed
     end
     local activityId = activityIDs[1]
     local title = info.name
     local comment = info.comment
+    -- 标题被暴雪隐藏：只记“藏没藏”，原文不显示。字段可能是secret，读不到就保持上次的值。
+    local censored = info.censored
+    if issecretvalue(censored) then
+        censored = self:IsTitleHidden()
+    else
+        censored = censored == true
+    end
     local voiceChat = info.voiceChat
     local iLvl = info.requiredItemLevel
     local honorLevel = info.requiredHonorLevel
@@ -344,7 +412,7 @@ function Activity:Update()
     end
 
     if not activityId then
-        bump()
+        bump(self)
         return false
     end
     if iLvl and iLvl < 0 then
@@ -354,8 +422,8 @@ function Activity:Update()
 	local activityInfo = GetActivityInfo(activityId);
 	-- 拿不到活动定义表就跳过这一条：下面要读它好几个字段，报错的话上层那轮循环里这条往后全收不进来。
 	if not activityInfo then
-		bump()
-		return UNSET
+		bump(self)
+		return UNSET, changed
 	end
 	local category = activityInfo.categoryID;
 	local group = activityInfo.groupFinderActivityGroupID;
@@ -364,12 +432,12 @@ function Activity:Update()
 	local isMythicPlusActivity = activityInfo.isMythicPlusActivity;
 
     if maxMembers == numMembers or isDelisted then
-        bump()
+        bump(self)
         return false
     end
     -- 走到这里说明搜索结果读得到：申请状态照旧落一次（没申请就记none，提示字和状态图标都靠它）。
     -- appStatus是secret时上面已经换成已记的状态，这里不会把它清掉。
-    applyApplication()
+    applyApplication(self, appStatus, pendingStatus, appDuration)
 
     local leaderShort
     if leader then
@@ -389,19 +457,29 @@ function Activity:Update()
     put(self:GetDisplayType(), displayType)
     put(self:IsMythicPlusActivity(), isMythicPlusActivity)
     put(self:GetCategoryID(), category)
+    -- 标题、说明在下面UpdateCustomData里换，先拿旧值比（列表“活动标题”“说明”两列、关键字过滤都读它们）。
+    if self:GetSummary() ~= title or self:GetComment() ~= comment then
+        changed = true
+    end
     self.activityInfo = activityInfo
     self:SetActivityID(put(self:GetActivityID(), activityId))
     self:SetVoiceChat(put(self:GetVoiceChat(), voiceChat ~= '' and voiceChat or nil))
     self:SetItemLevel(put(self:GetItemLevel(), iLvl))
     self:SetHonorLevel(put(self:GetHonorLevel(), honorLevel or 0))
-    self:SetAge(put(self:GetAge(), age))
+    -- 年龄只记不比：每次读都在涨，比了revision就每次都涨，列表也就每条单条更新都整屏重画（见Update前changed那段）。
+    self:SetAge(age)
     self:SetIsDelisted(put(self:IsDelisted(), isDelisted))
-    self:SetLeader(put(self:GetLeader(), leader))
+    local oldLeader = self:GetLeader()
+    self:SetLeader(put(oldLeader, leader))
     self:SetNumMembers(put(self:GetNumMembers(), numMembers))
     self:SetIsAnyFriend(put(self:IsAnyFriend(), hasFriendInGroup))
 
     self:SetLeaderScore(put(self:GetLeaderScore(), leaderOverallDungeonScore or 0))
-    self:SetLeaderScoreInfo(put(self:GetLeaderScoreInfo(), leaderDungeonScoreInfo))
+    -- 评分表按内容比：C每次给新表，按引用比会让每条单条更新都算可见变化。
+    if not SameScoreInfo(self:GetLeaderScoreInfo(), leaderDungeonScoreInfo) then
+        self:SetLeaderScoreInfo(leaderDungeonScoreInfo)
+        changed = true
+    end
 	self:SetLeaderPvpRating(put(self:GetLeaderPvpRating(), leaderPvpRating))
 	self:SetPvpRating(put(self:GetPvpRating(), requiredPvpRating or 0))
     self:SetMythicPlusRating(put(self:GetMythicPlusRating(), requiredDungeonScore))
@@ -409,24 +487,37 @@ function Activity:Update()
     self:SetGeneralPlaystyle(put(self:GetGeneralPlaystyle(), generalPlaystyle))
     self:SetIsWarMode(put(self:IsWarMode(), isWarMode == true))
     self:SetIsAutoAccept(put(self:IsAutoAccept(), autoAccept == true))
+    self:SetTitleHidden(put(self:GetTitleHidden(), censored or nil))
 
     if changed then
-        -- 过滤缓存和排序键靠它判断要不要重算。
+        -- 排序键和状态图标缓存靠它判断要不要重算。
         self.revision = (self.revision or 0) + 1
     end
+    local shown = changed
 
-    -- 每次刷成功都换成员版本号（Update只在整轮搜索和单条更新时跑，年龄变化不触发）。别拿人数、各职责人数、
-    -- 队长名的签名判成员变没变：同职责换人签名不变，成员列、职业过滤、粉丝标记会一直按走掉的人算。
-    -- 计数表跟着一起换，GetMemberCounts直接给这张。
-    self.rosterVersion = (self.rosterVersion or 0) + 1
-    self.memberCounts = C_LFGList.GetSearchResultMemberCounts(id)
+    -- 成员版本号只在队长或职责/职业构成变了时换。年龄变化也换的话，过滤器每轮都把整队成员重读一次。
+    -- 计数表每次都换成新读的，GetMemberCounts直接给这张。
+    -- 同职业同职责换人构成不变，这里不换号；靠LfgService的定时安全门和整轮搜索兜底。
+    local counts = C_LFGList.GetSearchResultMemberCounts(id)
+    local rosterChanged = oldLeader ~= leader
+    if not SameCounts(self.memberCounts, counts) then
+        rosterChanged = true
+        shown = true
+    end
+    if rosterChanged then
+        self:BumpRosterVersion()
+    end
+    self.memberCounts = counts
 
     self:UpdateCustomData(comment, title)
 
     -- 击杀记录只给团本面板的BOSS过滤读（GroupFilter.BossPasses，浏览页只在分类3调），别的分类不读暴雪、不占键。
     if category == 3 then
         local killedBosses = self.killedBosses
+        -- 击杀数只会涨（同一个CD里），比个数就知道BOSS过滤的输入变没变。
+        local oldKilled, oldKnown = 0, self.killedBossesKnown
         if killedBosses then
+            for _ in pairs(killedBosses) do oldKilled = oldKilled + 1 end
             wipe(killedBosses)
         else
             killedBosses = {}
@@ -451,6 +542,13 @@ function Activity:Update()
         else
             wipe(killedBosses)
         end
+        if self.killedBossesKnown ~= oldKnown then
+            shown = true
+        else
+            local newKilled = 0
+            for _ in pairs(killedBosses) do newKilled = newKilled + 1 end
+            if newKilled ~= oldKilled then shown = true end
+        end
     else
         self.killedBosses = nil
         self.killedBossesKnown = nil
@@ -458,7 +556,7 @@ function Activity:Update()
 
     self:UpdateSortValue()
 
-    return true
+    return true, shown
 end
 
 function Activity:BaseSortHandler()

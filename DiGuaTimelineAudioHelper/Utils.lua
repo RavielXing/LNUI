@@ -27,17 +27,17 @@ end
 
 function addonTable.FindBestVoice()
     local ttsVoices = C_VoiceChat.GetTtsVoices()
-    
-    if not ttsVoices then 
-        return 0 
+
+    if not ttsVoices then
+        return 0
     end
-    
+
     for _, v in ipairs(ttsVoices) do
         if v.name and v.name:find("Huihui") then
             return v.voiceID
         end
     end
-    
+
     if ttsVoices[1] and ttsVoices[1].voiceID then
         return ttsVoices[1].voiceID
     end
@@ -78,48 +78,48 @@ end
 
 addonTable.SpecPosition = {
     melee = {
-        70, 
-        71, 
-        72, 
-        103, 
-        251, 
-        252, 
-        259, 
-        260, 
-        261, 
-        263, 
-        269, 
-        577, 
-        255, 
-        66, 
-        73, 
-        104, 
-        250, 
-        268, 
-        581, 
-        65, 
-        270, 
+        70,
+        71,
+        72,
+        103,
+        251,
+        252,
+        259,
+        260,
+        261,
+        263,
+        269,
+        577,
+        255,
+        66,
+        73,
+        104,
+        250,
+        268,
+        581,
+        65,
+        270,
     },
     ranged = {
-        62, 
-        63, 
-        64, 
-        102, 
-        253, 
-        254, 
-        258, 
-        262, 
-        265, 
-        266, 
-        267, 
-        1467, 
-        1473, 
-        1480, 
-        105, 
-        256, 
-        257, 
-        264, 
-        1468, 
+        62,
+        63,
+        64,
+        102,
+        253,
+        254,
+        258,
+        262,
+        265,
+        266,
+        267,
+        1467,
+        1473,
+        1480,
+        105,
+        256,
+        257,
+        264,
+        1468,
     },
 }
 
@@ -140,18 +140,18 @@ end
 
 function addonTable.PlayAudioSequence(...)
     local args = {...}
-    local totalDelay = 0 
+    local totalDelay = 0
 
     for i = 1, #args, 2 do
         local delay = tonumber(args[i])
         local fileName = args[i+1]
 
         if delay and fileName then
-            totalDelay = totalDelay + delay 
-            
+            totalDelay = totalDelay + delay
+
             C_Timer.After(totalDelay, function()
                 PlaySoundFile(addonTable.GetMediaPath() .. fileName, DiGuaTimelineAudioHelper.audioChannel)
-                
+
             end)
         end
     end
@@ -164,8 +164,8 @@ local FIXED_DEFAULT_PATH_SOUNDS = {
 }
 
 local FIXED_OVERRIDE_EXEMPT_PACK_KEYWORDS = {
-    "TTNX", 
-    "YAGI", 
+    "TTNX",
+    "YAGI",
 }
 
 local function IsFixedOverrideExempt()
@@ -199,18 +199,17 @@ function addonTable.GetSoundFullPath(fileName)
     return addonTable.ResolveVoicePackFallback(path) or path
 end
 
-
-local VOICE_PROBE_PRESENT = "DaoShu5.ogg"            
-local VOICE_PROBE_ABSENT  = "__DiGuaVoiceProbe__.ogg" 
+local VOICE_PROBE_PRESENT = "DaoShu5.ogg"
+local VOICE_PROBE_ABSENT  = "__DiGuaVoiceProbe__.ogg"
 
 local voiceProbe = {
-    available = false, 
-    fn        = nil,   
-    name      = nil,   
-    attempts  = 0,     
+    available = false,
+    fn        = nil,
+    name      = nil,
+    attempts  = 0,
 }
-local voiceExistCache   = {} 
-local voiceResolveCache = {} 
+local voiceExistCache   = {}
+local voiceResolveCache = {}
 
 local function ProbeByIsKnownFile(path)
     if type(C_UIFileAsset) ~= "table" or type(C_UIFileAsset.IsKnownFile) ~= "function" then return nil end
@@ -249,7 +248,7 @@ local VOICE_PROBE_FUNCS = {
 
 local function EnsureVoiceFileProbe()
     if voiceProbe.available then return true end
-    if voiceProbe.attempts >= 5 then return false end 
+    if voiceProbe.attempts >= 5 then return false end
     voiceProbe.attempts = voiceProbe.attempts + 1
 
     local base = addonTable.GetDefaultMediaPath and addonTable.GetDefaultMediaPath()
@@ -292,13 +291,13 @@ function addonTable.ResolveVoicePackFallback(path)
     if type(path) ~= "string" or path == "" then return nil end
 
     local packName = addonTable.GetVoicePackName and addonTable.GetVoicePackName()
-    if not packName then return nil end                                   
+    if not packName then return nil end
     local packPrefix = "Interface\\AddOns\\" .. packName .. "\\Media\\"
-    if path:sub(1, #packPrefix) ~= packPrefix then return nil end         
+    if path:sub(1, #packPrefix) ~= packPrefix then return nil end
 
     local db = DiGuaTimelineAudioHelper
-    if db and db.enabled == false then return nil end                    
-    if not EnsureVoiceFileProbe() then return nil end                     
+    if db and db.enabled == false then return nil end
+    if not EnsureVoiceFileProbe() then return nil end
 
     local fileName = path:sub(#packPrefix + 1)
     if fileName == "" or fileName:find("\\", 1, true) then return nil end
@@ -341,7 +340,7 @@ end
 
 function addonTable.IsMobTargetAndPlayerFingerprintMatch(mobToken)
     local targetToken = mobToken .. "target"
-    
+
     if not UnitExists(targetToken) then
         return false
     elseif not UnitIsPlayer(targetToken) then
@@ -353,32 +352,30 @@ function addonTable.IsMobTargetAndPlayerFingerprintMatch(mobToken)
     if not sameServer then
         return false
     end
-    
-    
+
     local targetPowerID, targetPowerToken = UnitPowerType(targetToken)
     local playerPowerID, playerPowerToken = UnitPowerType("player")
-        
+
     if targetPowerID ~= playerPowerID then
         return false
     end
 
     local targetIsCasting = (UnitCastingInfo(targetToken) or UnitChannelInfo(targetToken)) and true or false
     local playerIsCasting = (UnitCastingInfo("player") or UnitChannelInfo("player")) and true or false
-    
+
     if targetIsCasting ~= playerIsCasting then
         return false
     end
-    
+
     return true
 end
-
 
 function addonTable.GetTopWidgetText()
     local container = UIWidgetTopCenterContainerFrame
     if not container or not container.widgetFrames then return nil end
 
     for _, widget in pairs(container.widgetFrames) do
-        if widget.Text and widget.Text:GetText() then           
+        if widget.Text and widget.Text:GetText() then
             return widget.Text:GetText()
         end
     end
@@ -413,9 +410,8 @@ cd:SetSwipeColor(unpack(RING_COLOR_NORMAL))
 cd:SetHideCountdownNumbers(true)
 cd:SetBlingTexture("")
 
-
 function addonTable.NormalizeFrameToUIParentCenter(frame)
-    local _, _, x, y = frame:GetPoint(1) 
+    local _, _, x, y = frame:GetPoint(1)
     if type(x) ~= "number" then x = 0 end
     if type(y) ~= "number" then y = 0 end
     local left, bottom = frame:GetLeft(), frame:GetBottom()
@@ -439,7 +435,7 @@ RingEditFrame:Hide()
 
 RingEditFrame.bg = RingEditFrame:CreateTexture(nil, "BACKGROUND")
 RingEditFrame.bg:SetAllPoints()
-RingEditFrame.bg:SetColorTexture(0.4, 1, 0.8, 0.25) 
+RingEditFrame.bg:SetColorTexture(0.4, 1, 0.8, 0.25)
 
 RingEditFrame.text = RingEditFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 RingEditFrame.text:SetPoint("CENTER")
@@ -471,7 +467,7 @@ RingEditFrame:SetScript("OnMouseUp", function(self)
     local x, y = addonTable.NormalizeFrameToUIParentCenter(self)
     DiGuaTimelineAudioHelper = DiGuaTimelineAudioHelper or {}
     DiGuaTimelineAudioHelper.ringX, DiGuaTimelineAudioHelper.ringY = x, y
-    ApplyRingPosition() 
+    ApplyRingPosition()
     print(string.format("|cff00ff00[DiGua]|r 倒计时圆环新位置已保存 (X: %d, Y: %d)", x, y))
 end)
 
@@ -479,7 +475,7 @@ function addonTable.RefreshRingAnchor(isConsoleShown)
     if not DiGuaTimelineAudioHelper then return end
     local edit = isConsoleShown and DiGuaTimelineAudioHelper.ringEnabled == true
     if edit then
-        ApplyRingPosition() 
+        ApplyRingPosition()
         RingEditFrame:Show()
     else
         RingEditFrame:Hide()
@@ -528,7 +524,7 @@ function addonTable.StartCircleTimerBySeconds(seconds, checkCast, PlayerIsSpellT
 
     if DiGuaTimelineAudioHelper.ringEnabled then
         cd:SetCooldown(startTime, duration)
-        ApplyRingPosition() 
+        ApplyRingPosition()
         RingFrame:Show()
     else
         RingFrame:Hide()
@@ -541,7 +537,7 @@ function addonTable.StartCircleTimerBySeconds(seconds, checkCast, PlayerIsSpellT
     if activeCircleTimer then activeCircleTimer:Cancel() end
     if backupHideTimer then backupHideTimer:Cancel() end
 
-    local hasTriggeredAlarm = false 
+    local hasTriggeredAlarm = false
 
     cd:SetScript("OnUpdate", function(self)
         local now = GetTime()
@@ -565,10 +561,10 @@ function addonTable.StartCircleTimerBySeconds(seconds, checkCast, PlayerIsSpellT
                 end
 
                 if isDangerous and not hasTriggeredAlarm then
-                    UpdateRingColor(true)  
+                    UpdateRingColor(true)
                     hasTriggeredAlarm = true
                 elseif not isDangerous and hasTriggeredAlarm then
-                    UpdateRingColor(false) 
+                    UpdateRingColor(false)
                     hasTriggeredAlarm = false
                 end
             end
@@ -578,8 +574,6 @@ function addonTable.StartCircleTimerBySeconds(seconds, checkCast, PlayerIsSpellT
     activeCircleTimer = C_Timer.NewTimer(duration, ForceHideRingFrame)
     backupHideTimer = C_Timer.NewTimer(15, ForceHideRingFrame)
 end
-
-
 
 local BAR_PATH = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Bar_20px.tga"
 
@@ -637,7 +631,7 @@ function addonTable.StartBarTimerBySeconds(seconds, checkCast, PlayerIsSpellTarg
 
     UpdateBarColor(false)
 
-    if DiGuaTimelineAudioHelper.ringEnabled then 
+    if DiGuaTimelineAudioHelper.ringEnabled then
         BarFrame:Show()
     else
         BarFrame:Hide()
@@ -650,7 +644,7 @@ function addonTable.StartBarTimerBySeconds(seconds, checkCast, PlayerIsSpellTarg
     if activeBarTimer then activeBarTimer:Cancel() end
     if backupBarHideTimer then backupBarHideTimer:Cancel() end
 
-    local hasTriggeredAlarm = false 
+    local hasTriggeredAlarm = false
 
     statusBar:SetScript("OnUpdate", function(self)
         local now = GetTime()
@@ -677,10 +671,10 @@ function addonTable.StartBarTimerBySeconds(seconds, checkCast, PlayerIsSpellTarg
                 end
 
                 if isDangerous and not hasTriggeredAlarm then
-                    UpdateBarColor(true)  
+                    UpdateBarColor(true)
                     hasTriggeredAlarm = true
                 elseif not isDangerous and hasTriggeredAlarm then
-                    UpdateBarColor(false) 
+                    UpdateBarColor(false)
                     hasTriggeredAlarm = false
                 end
             end
@@ -693,7 +687,7 @@ end
 
 function addonTable.GenerateAllSpecsCodeBlock(unitTarget)
     if not UnitExists(unitTarget) then return end
-    
+
     local spellName, _, _, _, _, _, _, _, spellID = UnitCastingInfo(unitTarget)
     if not spellName then
         spellName, _, _, _, _, _, _, _, spellID = UnitChannelInfo(unitTarget)
@@ -710,7 +704,7 @@ function addonTable.GenerateAllSpecsCodeBlock(unitTarget)
         local canAttack = UnitCanAttack("player", unitTarget)
         print(" -> 是否可攻击:", canAttack)
 
-        local currentMapID = C_Map.GetBestMapForUnit("player") or 0  
+        local currentMapID = C_Map.GetBestMapForUnit("player") or 0
         print(" -> 当前地图ID:", currentMapID)
 
         local subZoneText = GetSubZoneText() or ""
@@ -728,14 +722,11 @@ function addonTable.GenerateAllSpecsCodeBlock(unitTarget)
         local isLieutenant = UnitIsLieutenant(unitTarget)
         print(" -> 是否为中尉(Lieutenant):", isLieutenant)
 
-        local unitPowerType = UnitPowerType(unitTarget) or 0   
+        local unitPowerType = UnitPowerType(unitTarget) or 0
         print(" -> 能量类型代码:", unitPowerType)
-
 
         local isInside = IsIndoors()
         print(" -> 是否在室内:", isInside)
-
-
 
         local inCombat = UnitAffectingCombat(unitTarget)
         print(" -> 是否在战斗中:", inCombat)
@@ -760,7 +751,7 @@ function addonTable.GenerateAllSpecsCodeBlock(unitTarget)
         local hasTarget = UnitExists(unitTarget .. "target")
         print(" -> 目标是否存在(是否有目标):", hasTarget)
 
-        local rawTargetName = UnitSpellTargetName(unitTarget) 
+        local rawTargetName = UnitSpellTargetName(unitTarget)
         print(" -> 法术指向目标名字:", rawTargetName)
 
         local targetRole = UnitGroupRolesAssigned(unitTarget .. "target") or "NONE"
@@ -770,16 +761,16 @@ function addonTable.GenerateAllSpecsCodeBlock(unitTarget)
         instanceID = instanceID or 0
         print(" -> 副本信息(副本名/ID):", instName, instanceID)
 
-        local boss1Kill = C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false   
+        local boss1Kill = C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false
         local boss2Kill = C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false
-        local boss3Kill = C_ScenarioInfo.GetCriteriaInfo(3) and C_ScenarioInfo.GetCriteriaInfo(3).completed or false 
+        local boss3Kill = C_ScenarioInfo.GetCriteriaInfo(3) and C_ScenarioInfo.GetCriteriaInfo(3).completed or false
         local boss4Kill = C_ScenarioInfo.GetCriteriaInfo(4) and C_ScenarioInfo.GetCriteriaInfo(4).completed or false
         print(" -> Boss击杀状态(1-4号):", boss1Kill, boss2Kill, boss3Kill, boss4Kill)
 
         print("--------------------------------------------------")
 
         local combatComment = inCombat and "在战斗中" or "不在战斗中"
-        
+
         local indoorComment = isInside and "在室内" or "在室外"
 
         local sexComment = "无性别"
@@ -819,10 +810,9 @@ function addonTable.GenerateAllSpecsCodeBlock(unitTarget)
         print("            and UnitClassification(unitTarget) == \"" .. classification .. "\" -- " .. classifcationComment)
         print("            and UnitIsLieutenant(unitTarget) == " .. tostring(isLieutenant) .. " -- 是否为中尉")
         print("            and UnitAffectingCombat(unitTarget) == " .. tostring(inCombat) .. " -- " .. combatComment)
-        
 
         print(familyCodeStr)
-        
+
         print("            and (C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false) == " .. tostring(boss1Kill) .. " -- Boss1")
         print("            and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == " .. tostring(boss2Kill) .. " -- Boss2")
         print("            and (C_ScenarioInfo.GetCriteriaInfo(3) and C_ScenarioInfo.GetCriteriaInfo(3).completed or false) == " .. tostring(boss3Kill) .. " -- Boss3")

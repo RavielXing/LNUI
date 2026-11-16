@@ -102,7 +102,7 @@ function module:SetProfile(profile)
 		module.options.list:UpdateDB()
 		module.options.list:Update()
 	end
-	
+
 	if VMRT.Interrupts.enabled then
 		module:UpdateData()
 	end
@@ -111,18 +111,17 @@ end
 function module.options:Load()
 	self:CreateTilte()
 
-
 	self.decorationLine = ELib:DecorationLine(self,true,"BACKGROUND",-5):Point("TOPLEFT",self,0,-25):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-45)
 
-	local chkEnable = ELib:Check(self,L.Enable,VMRT.Interrupts.enabled):Point(560,-26):Size(18,18):AddColorState():TextButton():OnClick(function(self) 
-		VMRT.Interrupts.enabled = self:GetChecked() 
+	local chkEnable = ELib:Check(self,L.Enable,VMRT.Interrupts.enabled):Point(560,-26):Size(18,18):AddColorState():TextButton():OnClick(function(self)
+		VMRT.Interrupts.enabled = self:GetChecked()
 		if VMRT.Interrupts.enabled then
 			module:Enable()
 		else
 			module:Disable()
 		end
 	end)
-	
+
 	self.tab = ELib:Tabs(self,0,L.cd2Spells,L.cd2Appearance,ADVANCED_LABEL):Point(0,-45):Size(698,570):SetTo(1)
 	self.tab:SetBackdropBorderColor(0,0,0,0)
 	self.tab:SetBackdropColor(0,0,0,0)
@@ -158,7 +157,6 @@ function module.options:Load()
 
 	ELib:DecorationLine(self.tab.tabs[1]):Point("TOP",self.list,"BOTTOM",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
 
-
 	self.playerSelect = ELib:Template("ExRTDialogModernTemplate",self)
 	self.playerSelect:EnableMouse(true)
 	self.playerSelect:SetFrameStrata("DIALOG")
@@ -170,13 +168,13 @@ function module.options:Load()
 		local edit = self:GetParent().edit
 		edit:SetText(self.name)
 		edit:GetScript("OnTextChanged")(edit,true)
-		self:GetParent():Hide()	  
+		self:GetParent():Hide()
 	end
 	local function PlayerSelectButtonOnEnter(self)
-		self.back:Show()	  
+		self.back:Show()
 	end
 	local function PlayerSelectButtonOnLeave(self)
-		self.back:Hide()	  
+		self.back:Hide()
 	end
 
 	self.playerSelect.GetNameButton = function(self,posI,posJ)
@@ -189,13 +187,13 @@ function module.options:Load()
 
 			button.back = ELib:Texture(button,1,1,1,.2):Point('x')
 			button.back:Hide()
-	
+
 			button.text = ELib:Text(button,"",10):Color():Point('x')
 
 			button:RegisterForClicks("LeftButtonDown")
-			button:SetScript("OnClick", PlayerSelectButtonOnClick)	
-			button:SetScript("OnEnter", PlayerSelectButtonOnEnter)	
-			button:SetScript("OnLeave", PlayerSelectButtonOnLeave)	
+			button:SetScript("OnClick", PlayerSelectButtonOnClick)
+			button:SetScript("OnEnter", PlayerSelectButtonOnEnter)
+			button:SetScript("OnLeave", PlayerSelectButtonOnLeave)
 		end
 		button:Show()
 		return button
@@ -209,7 +207,7 @@ function module.options:Load()
 			local cR,cG,cB = ExRT.F.classColorNum(class)
 
 			local obj = self:GetNameButton(subgroup,groupnow[subgroup])
-			
+
 			if obj then
 				name = ExRT.F.delUnitNameServer(name)
 				obj.name = name
@@ -247,7 +245,6 @@ function module.options:Load()
 		module:UpdateData()
 	end)
 
-
 	self.spellExtraSettings.noSpellCastSuccess = ELib:Check(self.spellExtraSettings,L.InterruptsStopSCS):Point("TOPLEFT",self.spellExtraSettings.noNextAnnounce,"BOTTOMLEFT",0,-5):OnClick(function (self)
 		if self:GetChecked() then
 			self:GetParent().data.noscs = true
@@ -265,7 +262,6 @@ function module.options:Load()
 		end
 		module:UpdateData()
 	end)
-
 
 	local npcIDtoName = {}
 	local npcIDawait = {}
@@ -403,7 +399,6 @@ function module.options:Load()
 		module:UpdateData()
 	end
 
-
 	local function LineButtonAddNPC(self)
 		CURRENT_DATA[#CURRENT_DATA+1] = {
 			npcID = "",
@@ -434,7 +429,7 @@ function module.options:Load()
 			if data[i].pos and data[i].name and (not IsShiftKeyDown() or UnitName(data[i].name)) then
 				res[#res+1] = {name = data[i].name,mark = data[i].mark or -1,pos = data[i].pos,_i = i}
 			end
-		end  
+		end
 		sort(res,function(a,b)
 			if a.mark == b.mark then
 				if a.pos == b.pos then
@@ -451,7 +446,7 @@ function module.options:Load()
 		local opened
 		for i=1,#res do
 			if (i > 1 and (res[i].mark ~= res[i-1].mark)) or i == 1 then
-				if sub ~= "" then 
+				if sub ~= "" then
 					r = r .. sub:sub(1,-2) .. "\n"
 				end
 				sub = (res[i].mark > 0 and "{rt"..res[i].mark.."}" or res[i].mark == 0 and "0" or "Any") .. " "
@@ -526,7 +521,7 @@ function module.options:Load()
 	        "череп",
 	    }
 	}
-	
+
 	local translateERT = {}
 	for _, loc in ipairs(locals) do
 		for j, v in ipairs(loc) do
@@ -536,8 +531,8 @@ function module.options:Load()
 	for k, v in pairs(ICON_TAG_LIST) do
 		translateERT[k] = v
 	end
-	translateERT["-1"] = -1	
-	translateERT["0 "] = 0	
+	translateERT["-1"] = -1
+	translateERT["0 "] = 0
 	local function LineButtonFromNote(self)
 		local data = self:GetParent().data.spellData.assignments
 		local npc_data = self:GetParent().data
@@ -574,7 +569,7 @@ function module.options:Load()
 									backupsList[name] = true
 								end
 								isbackup = true
-							end 
+							end
 						end
 						for name in line:gmatch("[^ ,%(%)]+") do
 							name = name:gsub("|+c%x%x%x%x%x%x%x%x",""):gsub("|+r","")
@@ -587,7 +582,7 @@ function module.options:Load()
 							local markID = translateERT[mark]
 							if markID == -1 then markID = nil end
 							data[#data+1] = {pos = turn, name = name, mark = markID}
-						end 
+						end
 					end
 				end
 				if betweenLinev2 then
@@ -622,7 +617,7 @@ function module.options:Load()
 									backupsList[name] = true
 								end
 								isbackup = true
-							end 
+							end
 						end
 						for name in line:gmatch("[^ ,%(%)]+") do
 							name = name:gsub("|+c%x%x%x%x%x%x%x%x",""):gsub("|+r","")
@@ -717,7 +712,7 @@ function module.options:Load()
 						local npcData = module.options:NPCID_GetOrCreate(npc)
 						local spellData = module.options:SPELLID_GetOrCreate(npcData,tmp.lastspell)
 						local data = spellData.assignments
-	
+
 						line = line:gsub("^[^ ]+ +","")
 							:gsub("npc:(%d+)", "")
 							:gsub("c?spell:(%d+)", "")
@@ -731,7 +726,7 @@ function module.options:Load()
 									backupsList[name] = true
 								end
 								isbackup = true
-							end 
+							end
 						end
 						for name in line:gmatch("[^ ,%(%)]+") do
 							name = name:gsub("|+c%x%x%x%x%x%x%x%x",""):gsub("|+r","")
@@ -800,7 +795,7 @@ function module.options:Load()
 		self.copyClickDropDown.List[i] = {text = L.InterruptsCopyTo.." "..profiles[ profilesSorted[i] ], arg1 = profilesSorted[i], func = CopyClickDropDownFunc}
 	end
 	self.copyClickDropDown.List[#profilesSorted+1] = {text = L.minimapmenuclose,func = ELib.ScrollDropDown.Close}
-	
+
 	self.copyClickDropDown:Hide()
 
 	local function LineButtonCopyNPC(self)
@@ -886,7 +881,6 @@ function module.options:Load()
 		end
 	end
 
-
 	do
 		local function conditionList_SetValue(self,arg1)
 			ELib:DropDownClose()
@@ -896,7 +890,7 @@ function module.options:Load()
 
 			module:UpdateData()
 		end
-		
+
 		for i=1,#conditionsList do
 			conditionsListDD[#conditionsListDD+1] = {
 				text = conditionsList[i][2],
@@ -919,7 +913,7 @@ function module.options:Load()
 			self.point = {self:GetPoint()}
 
 			self:StartMoving()
-		end	  
+		end
 	end
 	local function LinePlayerNameEditOnDragStop(self)
 		self:StopMovingOrSizing()
@@ -951,9 +945,9 @@ function module.options:Load()
 			end
 		end
 
-		self:NewPoint(unpack(self.point)) 
+		self:NewPoint(unpack(self.point))
 
-		self:ClearFocus() 
+		self:ClearFocus()
 	end
 
 	local function LineSpellIDExtraClick(self)
@@ -1087,7 +1081,7 @@ function module.options:Load()
 					data = data,
 					isOdd = isOdd,
 				}
-				
+
 				local spellData = data.spellData[j]
 				spellid.spellData = spellData
 				spellid[2] = true
@@ -1140,7 +1134,7 @@ function module.options:Load()
 
 	function self.list:Update()
 		local scroll = self.ScrollBar:GetValue()
-		self:SetVerticalScroll(scroll % SPELL_LINE_HEIGHT) 
+		self:SetVerticalScroll(scroll % SPELL_LINE_HEIGHT)
 
 		local start = floor(scroll / SPELL_LINE_HEIGHT) + 1
 
@@ -1197,7 +1191,7 @@ function module.options:Load()
 		for i=lineCount,#self.lines do
 			self.lines[i]:Hide()
 		end
-		self:Height(SPELL_LINE_HEIGHT * #list)	
+		self:Height(SPELL_LINE_HEIGHT * #list)
 	end
 	self.list.ScrollBar.slider:SetScript("OnValueChanged", function(self)
 		self:GetParent():GetParent():Update()
@@ -1207,11 +1201,9 @@ function module.options:Load()
 	self.list:UpdateDB()
 	self.list:Update()
 
-
 	self.SyncButton = ELib:Button(self.tab.tabs[1],L.messagebutsend):Point("TOPLEFT",self.list,"BOTTOMLEFT",5,-5):Size(140,20):OnClick(function()
 		module:Sync()
 	end)
-
 
 	self.importWindow, self.exportWindow = ExRT.F.CreateImportExportWindows()
 
@@ -1247,7 +1239,6 @@ function module.options:Load()
 		decompressed = nil
 	end
 
-
 	self.ExportButton = ELib:Button(self.tab.tabs[1],L.Export):Point("TOPRIGHT",self.list,"BOTTOMRIGHT",-5,-5):Size(100,20):OnClick(function()
 		local export = module:Sync(true)
 
@@ -1262,9 +1253,9 @@ function module.options:Load()
 			compressed = LibDeflate:CompressDeflate(export,{level = 5})
 		end
 		local encoded = "EXRTIRRU"..(compressed and "1" or "0")..LibDeflate:EncodeForPrint(compressed or export)
-	
+
 		ExRT.F.dprint("Str len:",#export,"Encoded len:",#encoded)
-	
+
 		module.options.exportWindow.Edit:SetText(encoded)
 		module.options.exportWindow:Show()
 	end
@@ -1274,9 +1265,7 @@ function module.options:Load()
 		self.importWindow:Show()
 	end)
 
-
-
-	self.SliderSize = ELib:Slider(self.tab.tabs[2],L.InterruptsIconSize):Size(400):Point("TOPLEFT",20,-20):Range(5,200):SetTo(VMRT.Interrupts.Size or defOption.Size):OnChange(function(self,event) 
+	self.SliderSize = ELib:Slider(self.tab.tabs[2],L.InterruptsIconSize):Size(400):Point("TOPLEFT",20,-20):Range(5,200):SetTo(VMRT.Interrupts.Size or defOption.Size):OnChange(function(self,event)
 		event = floor(event)
 		VMRT.Interrupts.Size = event
 		self.tooltipText = event
@@ -1287,7 +1276,7 @@ function module.options:Load()
 
 	ELib:Text(self.tab.tabs[2],L.InterruptsCastNum..":",12):Point("TOPLEFT",15,-55):Color():Left()
 
-	self.SliderFontSize = ELib:Slider(self.tab.tabs[2],L.InterruptsFontSize):Size(200):Point("TOPLEFT",160,-55):Range(5,200):SetTo(VMRT.Interrupts.FontSize or defOption.FontSize):OnChange(function(self,event) 
+	self.SliderFontSize = ELib:Slider(self.tab.tabs[2],L.InterruptsFontSize):Size(200):Point("TOPLEFT",160,-55):Range(5,200):SetTo(VMRT.Interrupts.FontSize or defOption.FontSize):OnChange(function(self,event)
 		event = floor(event)
 		VMRT.Interrupts.FontSize = event
 		self.tooltipText = event
@@ -1311,23 +1300,22 @@ function module.options:Load()
 		info.arg1 = ExRT.F.fontList[i]
 		info.func = dropDownFontSetValue
 		info.font = ExRT.F.fontList[i]
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 	for key,font in ExRT.F.IterateMediaData("font") do
 		local info = {}
 		self.dropDownFont.List[#self.dropDownFont.List+1] = info
-		
+
 		info.text = key
 		info.arg1 = font
 		info.func = dropDownFontSetValue
 		info.font = font
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
-
 
 	ELib:Text(self.tab.tabs[2],L.InterruptsKickerNick..":",12):Point("TOPLEFT",15,-85):Color():Left()
 
-	self.SliderKickerFontSize = ELib:Slider(self.tab.tabs[2],L.InterruptsFontSize):Size(200):Point("TOPLEFT",160,-85):Range(5,200):SetTo(VMRT.Interrupts.KickerFontSize or defOption.KickerFontSize):OnChange(function(self,event) 
+	self.SliderKickerFontSize = ELib:Slider(self.tab.tabs[2],L.InterruptsFontSize):Size(200):Point("TOPLEFT",160,-85):Range(5,200):SetTo(VMRT.Interrupts.KickerFontSize or defOption.KickerFontSize):OnChange(function(self,event)
 		event = floor(event)
 		VMRT.Interrupts.KickerFontSize = event
 		self.tooltipText = event
@@ -1351,19 +1339,18 @@ function module.options:Load()
 		info.arg1 = ExRT.F.fontList[i]
 		info.func = dropDownKickerFontSetValue
 		info.font = ExRT.F.fontList[i]
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
 	for key,font in ExRT.F.IterateMediaData("font") do
 		local info = {}
 		self.dropDownKickerFont.List[#self.dropDownKickerFont.List+1] = info
-		
+
 		info.text = key
 		info.arg1 = font
 		info.func = dropDownKickerFontSetValue
 		info.font = font
-		info.justifyH = "CENTER" 
+		info.justifyH = "CENTER"
 	end
-	
 
 	local function dropDownSoundNextSetValue(_,arg1)
 		ELib:DropDownClose()
@@ -1393,7 +1380,7 @@ function module.options:Load()
 	for key,sound in ExRT.F.IterateMediaData("sound") do
 		local info = {}
 		self.dropDownSoundNext.List[#self.dropDownSoundNext.List+1] = info
-		
+
 		info.text = key
 		info.arg1 = sound
 		info.func = dropDownSoundNextSetValue
@@ -1418,12 +1405,11 @@ function module.options:Load()
 	for key,sound in ExRT.F.IterateMediaData("sound") do
 		local info = {}
 		self.dropDownSoundKick.List[#self.dropDownSoundKick.List+1] = info
-		
+
 		info.text = key
 		info.arg1 = sound
 		info.func = dropDownSoundKickSetValue
 	end
-
 
 	local posAnchor = {
 		[1] = L.InterruptsPosTop,
@@ -1440,7 +1426,6 @@ function module.options:Load()
 		module:ReloadAll()
 	end
 
-
 	self.dropDownPosAnchor = ELib:DropDown(self.tab.tabs[2],350,-1):Size(200):Point("TOPLEFT",220,-165):SetText(posAnchor[VMRT.Interrupts.Anchor or defOption.Anchor]):AddText(L.InterruptsAnchorPos..":")
 	for k,v in pairs(posAnchor) do
 		local info = {}
@@ -1452,7 +1437,7 @@ function module.options:Load()
 
 	ELib:Text(self.tab.tabs[2],L.InterruptsOffset..":",12):Point("TOPLEFT",15,-205):Color():Left()
 
-	self.SliderAnchorOffsetY = ELib:Slider(self.tab.tabs[2],L.InterruptsByVertical):Size(200):Point("TOPLEFT",160,-205):Range(-1000,1000):SetTo(VMRT.Interrupts.AnchorOffsetY or defOption.AnchorOffsetY):OnChange(function(self,event) 
+	self.SliderAnchorOffsetY = ELib:Slider(self.tab.tabs[2],L.InterruptsByVertical):Size(200):Point("TOPLEFT",160,-205):Range(-1000,1000):SetTo(VMRT.Interrupts.AnchorOffsetY or defOption.AnchorOffsetY):OnChange(function(self,event)
 		event = floor(event)
 		VMRT.Interrupts.AnchorOffsetY = event
 		self.tooltipText = event
@@ -1462,7 +1447,7 @@ function module.options:Load()
 		module:ReloadAll()
 	end)
 
-	self.SliderAnchorOffsetX = ELib:Slider(self.tab.tabs[2],L.InterruptsByHorizontal):Size(200):Point("LEFT",self.SliderAnchorOffsetY,"RIGHT",50,0):Range(-1000,1000):SetTo(VMRT.Interrupts.AnchorOffsetX or defOption.AnchorOffsetX):OnChange(function(self,event) 
+	self.SliderAnchorOffsetX = ELib:Slider(self.tab.tabs[2],L.InterruptsByHorizontal):Size(200):Point("LEFT",self.SliderAnchorOffsetY,"RIGHT",50,0):Range(-1000,1000):SetTo(VMRT.Interrupts.AnchorOffsetX or defOption.AnchorOffsetX):OnChange(function(self,event)
 		event = floor(event)
 		VMRT.Interrupts.AnchorOffsetX = event
 		self.tooltipText = event
@@ -1472,7 +1457,7 @@ function module.options:Load()
 		module:ReloadAll()
 	end)
 
-	self.SliderAlpha = ELib:Slider(self.tab.tabs[2],L.InterruptsTransparent):Size(400):Point("TOPLEFT",20,-240):Range(0,100):SetTo((VMRT.Interrupts.Alpha or defOption.Alpha)*100):OnChange(function(self,event) 
+	self.SliderAlpha = ELib:Slider(self.tab.tabs[2],L.InterruptsTransparent):Size(400):Point("TOPLEFT",20,-240):Range(0,100):SetTo((VMRT.Interrupts.Alpha or defOption.Alpha)*100):OnChange(function(self,event)
 		event = floor(event)
 		VMRT.Interrupts.Alpha = event / 100
 		self.tooltipText = event
@@ -1481,22 +1466,22 @@ function module.options:Load()
 		module:UpdateVisual()
 	end)
 
-	self.chkShowNextKickName = ELib:Check(self.tab.tabs[2],L.InterruptsNextPlayerName,not VMRT.Interrupts.HideNext):Point(10,-270):OnClick(function(self) 
+	self.chkShowNextKickName = ELib:Check(self.tab.tabs[2],L.InterruptsNextPlayerName,not VMRT.Interrupts.HideNext):Point(10,-270):OnClick(function(self)
 		VMRT.Interrupts.HideNext = not self:GetChecked()
 
 		module:UpdateVisual()
 	end)
-	self.chkNextKickInside = ELib:Check(self.tab.tabs[2],L.InterruptsNextPlayerInside,VMRT.Interrupts.NextInside):Point(10,-295):OnClick(function(self) 
+	self.chkNextKickInside = ELib:Check(self.tab.tabs[2],L.InterruptsNextPlayerInside,VMRT.Interrupts.NextInside):Point(10,-295):OnClick(function(self)
 		VMRT.Interrupts.NextInside = self:GetChecked()
 
 		module:UpdateVisual()
 	end)
-	self.chkShowGlow = ELib:Check(self.tab.tabs[2],L.InterruptsGlow,VMRT.Interrupts.ShowGlow):Point(10,-320):OnClick(function(self) 
+	self.chkShowGlow = ELib:Check(self.tab.tabs[2],L.InterruptsGlow,VMRT.Interrupts.ShowGlow):Point(10,-320):OnClick(function(self)
 		VMRT.Interrupts.ShowGlow = self:GetChecked()
 
 		module:UpdateVisual()
 	end)
-	self.chkShowGlow = ELib:Check(self.tab.tabs[2],L.InterruptsChangeBackgroundColor,not VMRT.Interrupts.NotShowColor):Point(10,-345):OnClick(function(self) 
+	self.chkShowGlow = ELib:Check(self.tab.tabs[2],L.InterruptsChangeBackgroundColor,not VMRT.Interrupts.NotShowColor):Point(10,-345):OnClick(function(self)
 		VMRT.Interrupts.NotShowColor = not self:GetChecked()
 
 		module:UpdateVisual()
@@ -1642,23 +1627,23 @@ function module.options:Load()
 		end
 	end
 
-	self.chkDisableUpdates = ELib:Check(self.tab.tabs[3],L.InterruptsStopUpdates,VMRT.Interrupts.DisableUpdates):Point(10,-15):OnClick(function(self) 
+	self.chkDisableUpdates = ELib:Check(self.tab.tabs[3],L.InterruptsStopUpdates,VMRT.Interrupts.DisableUpdates):Point(10,-15):OnClick(function(self)
 		VMRT.Interrupts.DisableUpdates = self:GetChecked()
 	end)
 
-	self.chkShowForUnassigned = ELib:Check(self.tab.tabs[3],L.InterruptsShowForUnassigned,VMRT.Interrupts.ShowForUnassigned):Point("TOP",self.chkDisableUpdates,"BOTTOM",0,-5):OnClick(function(self) 
+	self.chkShowForUnassigned = ELib:Check(self.tab.tabs[3],L.InterruptsShowForUnassigned,VMRT.Interrupts.ShowForUnassigned):Point("TOP",self.chkDisableUpdates,"BOTTOM",0,-5):OnClick(function(self)
 		VMRT.Interrupts.ShowForUnassigned = self:GetChecked()
 
 		module:UpdateData()
 	end)
 
-	self.chkOnlyPromoted = ELib:Check(self.tab.tabs[3],L.NoteOnlyPromoted,VMRT.Interrupts.OnlyPromoted):Point("TOP",self.chkShowForUnassigned,"BOTTOM",0,-5):Tooltip(L.InterruptsOnlyPromotedTooltip):OnClick(function(self) 
+	self.chkOnlyPromoted = ELib:Check(self.tab.tabs[3],L.NoteOnlyPromoted,VMRT.Interrupts.OnlyPromoted):Point("TOP",self.chkShowForUnassigned,"BOTTOM",0,-5):Tooltip(L.InterruptsOnlyPromotedTooltip):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.Interrupts.OnlyPromoted = true
 		else
 			VMRT.Interrupts.OnlyPromoted = nil
 		end
-	end)  
+	end)
 
 end
 
@@ -1697,14 +1682,12 @@ local FlagMarkToIndex = {
 	[0x20000] = 18,
 }
 
-
 local function nextNameInsideSetText(self,text)
 	local col,name,e = text:match("(|c........)([^|]+)(|r)")
 	name = name or text
 	text = (col or "")..ExRT.F.utf8sub(name, 1, 6)..(e or "")
 	self:_SetText(text)
 end
-
 
 function module:GetFrame()
 	for i=1,#module.db.frames do
@@ -1715,7 +1698,7 @@ function module:GetFrame()
 	end
 	local frame = CreateFrame("Frame",nil,UIParent)
 	module.db.frames[#module.db.frames+1] = frame
-	
+
 	local size = VMRT.Interrupts.Size or defOption.Size
 	local fontSize = VMRT.Interrupts.FontSize or defOption.FontSize
 	local font = VMRT.Interrupts.Font or defOption.Font
@@ -1816,7 +1799,7 @@ function module:UpdateVisual()
 	local nextInside = VMRT.Interrupts.NextInside
 	for i=1,#module.db.frames do
 		local frame = module.db.frames[i]
-		
+
 		frame:SetSize(size,size)
 		frame.text:SetFont(font,fontSize,"OUTLINE")
 		frame.anchor1 = anchor1
@@ -1984,7 +1967,7 @@ function module:UpdateFrame(frame,guid,isMine,assignedNames)
 		end
 	end
 end
-function module:UpdateFrame2(frame,counter,isCasting,isMine)	
+function module:UpdateFrame2(frame,counter,isCasting,isMine)
 	if not frame then
 		return
 	end
@@ -2041,9 +2024,9 @@ function module:UpdateFrame2(frame,counter,isCasting,isMine)
 end
 
 function module:PlaySound(event)
-	if event == 1 then	
+	if event == 1 then
 		pcall(PlaySoundFile,VMRT.Interrupts.SoundKick or defOption.SoundKick, "MASTER")
-	elseif event == 2 then	
+	elseif event == 2 then
 		pcall(PlaySoundFile,VMRT.Interrupts.SoundNext or defOption.SoundNext, "MASTER")
 	end
 end
@@ -2282,16 +2265,16 @@ function module.main:NAME_PLATE_UNIT_ADDED(unit)
 					module.db.guidToFrame[guid] = frame
 
 					frame:ClearAllPoints()
-	
+
 					frame:SetPoint(frame.anchor1,nameplate,frame.anchor2,frame.anchorOffsetX,frame.anchorOffsetY)
 					frame:SetFrameStrata( nameplate:GetFrameStrata() )
 					frame.frameLevel = tonumber(unit:match("%d+"),10) + 1
 					frame:SetFrameLevel(frame.frameLevel)
-	
+
 					local isMine = GetOwnAssignmentGlobal(npcID,counter[guid] or 1,GetRaidTargetIndex(unit) or 0)
 					local assignedNames = GetAllAssignments(npcID,counter[guid] or 1,GetRaidTargetIndex(unit) or 0)
 					module:UpdateFrame(frame,guid,isMine,assignedNames)
-	
+
 					frame:Show()
 				end
 			end
@@ -2338,7 +2321,7 @@ function module:Sync(isExport)
 	local r = SENDER_VERSION.."\n"
 	for i=1,#CURRENT_DATA do
 		local data = CURRENT_DATA[i]
-		r = r .. (data.npcID or "") 
+		r = r .. (data.npcID or "")
 		for j=1,#data.spellData do
 			local spellData = data.spellData[j]
 			r = r .. "^" .. (spellData.spellID or "") .. "#" .. (spellData.reset or "") .. (spellData.nonext and "*1" or "*") .. (spellData.noscs and "*1" or "*") .. (spellData.all and "*1" or "*")
@@ -2388,7 +2371,7 @@ function module:ProcessTextToData(text,isImport)
 	wipe(workingArray)
 	for i=2,#data do
 		local npcID,rest = strsplit("^",data[i],2)
-		
+
 		local new = {
 			npcID = npcID~="" and npcID or nil,
 			spellData = {},
@@ -2435,17 +2418,16 @@ function module:ProcessTextToData(text,isImport)
 	end
 end
 
-
 function module:addonMessage(sender, prefix, prefix2, token, ...)
 	if prefix == "irru" then
 		if prefix2 == "D" then
 			if (IsInRaid() and VMRT.Interrupts.OnlyPromoted and not ExRT.F.IsPlayerRLorOfficer(sender)) or sender == ExRT.SDB.charKey or sender == ExRT.SDB.charName then
 				return
-			end	
+			end
 			if VMRT.Interrupts.DisableUpdates then
 				return
 			end
-		
+
 			local currMsg = table.concat({...}, "\t")
 			if tostring(token) == tostring(module.db.msgindex) and type(module.db.lasttext)=='string' then
 				module.db.lasttext = module.db.lasttext .. currMsg
@@ -2463,7 +2445,7 @@ function module:addonMessage(sender, prefix, prefix2, token, ...)
 
 				VMRT.Interrupts.LastUpdateName = sender
 				VMRT.Interrupts.LastUpdateTime = time()
-				
+
 				module.db.lasttext = nil
 			end
 		end

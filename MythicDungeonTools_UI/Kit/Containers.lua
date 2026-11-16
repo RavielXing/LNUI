@@ -2,8 +2,6 @@ local _, MDT = ...
 local UI = MDT.UI
 local Theme, Layout = UI.Theme, UI.Layout
 
----Frames that own kit children. A child registers itself by being constructed with the container as parent.
----@class MDT.UI.Container : MDT.UI.Control
 local Container = {}
 UI.Mixins.Container = Container
 
@@ -34,8 +32,6 @@ function Container:ReleaseChildren()
   Layout.Invalidate(self)
 end
 
----@param id string
----@return MDT.UI.Control?
 function Container:Find(id)
   for _, child in ipairs(self.kitChildren) do
     if child.kitProps.id == id then return child end
@@ -47,18 +43,10 @@ function Container:Find(id)
   return nil
 end
 
----@param fn fun()
 function Container:Batch(fn)
   Layout.Batch(self, fn)
 end
 
----Layout items for the children. Stacks stretch children without a width; rows use their natural width.
----With a `gap` (a row that does not wrap), growing children without a width are measured in the width the other
----children leave them, so a wrapping label gets the width it is drawn at.
----@param innerW number
----@param naturalWidth boolean
----@param gap number?
----@return MDT.UI.LayoutItem[]
 function Container:kitItems(innerW, naturalWidth, gap)
   local items, flexible = {}, {}
   local used, visible, shares = 0, 0, 0
@@ -92,7 +80,6 @@ function Container:kitItems(innerW, naturalWidth, gap)
   return items
 end
 
----@param rects (MDT.UI.LayoutRect|false)[]
 function Container:kitPlace(rects)
   for i, child in ipairs(self.kitChildren) do
     local rect = rects[i]
@@ -109,7 +96,6 @@ function Container:kitAutoHeight()
   return self.kitProps.autoHeight and not self.kitProps.height
 end
 
----@param total number
 function Container:kitApplyHeight(total)
   if self:kitAutoHeight() and math.abs(total - self:GetHeight()) > 0.01 then
     self:SetHeight(total)
@@ -133,7 +119,6 @@ local function surface(self)
   end
 end
 
----A fixed-height container also relays out when its height changes, and its parent re-measures it.
 local function sizeChanged(self, width, height)
   if width ~= self.kitLaidOutWidth then Layout.Invalidate(self) end
   if height ~= self.kitSizedHeight then
@@ -183,14 +168,6 @@ local function stackLayout(self)
   self:kitApplyHeight(total)
 end
 
----@class MDT.UI.StackSpec : MDT.UI.CommonSpec
----@field gap MDT.UI.Space|number? default "sm"
----@field padding MDT.UI.Space|number?
----@field autoHeight boolean? default true; false keeps the frame's own height and lets `grow` children share it
----@field align "stretch"|"start"|"center"|"end"?
----@field onLayout fun(self: MDT.UI.Control)? after every layout of this stack, with its new size
----@field background MDT.UI.ColorToken?
----@field border MDT.UI.ColorToken?
 UI.Define({
   name = "Stack", frameType = "Frame", mixins = { Container },
   props = containerProps({ { name = "align", default = "stretch", relayout = true } }),
@@ -201,15 +178,6 @@ UI.Define({
   Measure = measureContainer,
 })
 
----@class MDT.UI.RowSpec : MDT.UI.CommonSpec
----@field gap MDT.UI.Space|number?
----@field padding MDT.UI.Space|number?
----@field wrap boolean?
----@field align "start"|"center"|"end"|"spread"?
----@field valign "center"|"start"|"end"|"stretch"?
----@field autoHeight boolean?
----@field background MDT.UI.ColorToken?
----@field border MDT.UI.ColorToken?
 UI.Define({
   name = "Row", frameType = "Frame", mixins = { Container },
   props = containerProps({
@@ -249,9 +217,6 @@ local function ensureColumns(self, weights)
   end
 end
 
----@class MDT.UI.ColumnsSpec : MDT.UI.CommonSpec
----@field weights number[]? default {1, 1}; columns[i] is the i-th column Stack
----@field gap MDT.UI.Space|number? gap between columns and inside each column
 UI.Define({
   name = "Columns", frameType = "Frame", mixins = { Container },
   props = {
@@ -286,11 +251,6 @@ UI.Define({
   Measure = measureContainer,
 })
 
----@class MDT.UI.TabSpec
----@field key string
----@field text string
----@field build fun(content: MDT.UI.Control)
-
 local function selectTab(self, key)
   if self.kitReleased then return end
   local tab
@@ -316,11 +276,6 @@ local function buildTabs(self, tabs)
   end
 end
 
----@class MDT.UI.TabsSpec : MDT.UI.CommonSpec
----@field tabs MDT.UI.TabSpec[]
----@field selected string? defaults to the first tab
----@field onSelect fun(key: string)?
----@field gap MDT.UI.Space|number?
 UI.Define({
   name = "Tabs", frameType = "Frame", mixins = { Container },
   props = {

@@ -1,5 +1,4 @@
 
-
 if GetLocale() ~= "zhTW" then return end
 
 local env = select(2, ...)

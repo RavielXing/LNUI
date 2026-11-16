@@ -31,8 +31,6 @@ local pairs = pairs
 local abs = math.abs
 local format = string.format
 
-
-
 local MapPinUtil = {}
 do
     MapPinUtil.USER_WAYPOINT_TOLERANCE = 0.0005
@@ -64,7 +62,6 @@ do
     local ParseTokens = {}
     local ParseCommands = {}
     local WayCommandPattern = "/way%s+"
-
 
     function MapPinUtil.NormalizePinData(pinData)
         if not pinData then return nil end
@@ -480,7 +477,6 @@ do
         return Config.DBGlobal:GetVariable("CustomMapPinsEnabled")
     end
 end
-
 
 function MapPin.GeneratePinName(mapID)
     if not mapID then return end
@@ -1063,7 +1059,6 @@ function MapPin.NewPin(options)
     return pinInfo
 end
 
-
 do
     local ignoredRemovedPinID = nil
     local ignoredClearedSourcePinID = nil
@@ -1128,7 +1123,7 @@ do
     end)
 end
 
-do 
+do
     local f = CreateFrame("Frame")
     f:RegisterEvent("USER_WAYPOINT_UPDATED")
     f:SetScript("OnEvent", function()
@@ -1144,7 +1139,6 @@ do
         end
     end)
 end
-
 
 local function OnEvent(self, event, ...)
     if event == "ADDON_LOADED" then

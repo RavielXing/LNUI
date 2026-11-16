@@ -15,7 +15,6 @@ local MYDRS = C.Adapter.MyDRs
 local Registry
 local updateConfigHookInstalled = false
 
-
 local function GetParentSafe(frame)
     local getParent = MCE:SafeTableGet(frame, "GetParent")
     if type(getParent) ~= "function" then return nil end
@@ -39,7 +38,6 @@ local function GetMyDRsProfile()
     return type(profile) == "table" and profile or nil
 end
 
-
 local function InstallUpdateConfigHook()
     if updateConfigHookInstalled then return end
 
@@ -53,7 +51,6 @@ local function InstallUpdateConfigHook()
         MCE:RequestDebouncedOptionRefresh(false)
     end)
 end
-
 
 local function RegisterIconButton(button)
     if not IsMyDRsIconButton(button) then return end

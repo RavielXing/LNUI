@@ -100,7 +100,6 @@ do
     end
 end
 
-
 local MenuBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
 function MenuBar:New()
@@ -185,7 +184,7 @@ end
 
 function MenuBar:SetEnableMenuButton(container, enabled)
     local key = container.button:GetName()
-    
+
     enabled = enabled and true
 
     if enabled then
@@ -207,7 +206,6 @@ function MenuBar:SetEnableMenuButton(container, enabled)
 
     self:ReloadButtons()
 end
-
 
 MenuBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
     {
@@ -240,7 +238,6 @@ MenuBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
 
 Addon.MenuBar = MenuBar
 
-
 local MenuBarModule = Addon:NewModule('MenuBar', 'AceEvent-3.0')
 
 function MenuBarModule:Load()
@@ -271,6 +268,7 @@ function MenuBarModule:DetachButtons()
 end
 
 function MenuBarModule:OnFirstLoad()
+
     local perf = MainMenuMicroButton and MainMenuMicroButton.MainMenuBarPerformanceBar
     if perf then
         perf:ClearAllPoints()

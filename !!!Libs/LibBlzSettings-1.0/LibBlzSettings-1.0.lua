@@ -12,17 +12,17 @@ LibBlzSettings.SETTING_TYPE = {
 }
 
 LibBlzSettings.CONTROL_TYPE = {
-    CHECKBOX = 1,                       
-    SLIDER = 2,                         
-    DROPDOWN = 3,                       
-    BUTTON = 9,                         
-    SECTION_HEADER = 10,                
-    CHECKBOX_AND_SLIDER = 22,           
-    CHECKBOX_AND_DROPDOWN = 23,         
-    CHECKBOX_AND_BUTTON = 29,           
-    CUSTOM_SETTINGS_CONTROL = 51,       
-    CUSTOM_FRAME = 52,                  
-    LIB_SHARED_MEDIA_DROPDOWN = 101,    
+    CHECKBOX = 1,
+    SLIDER = 2,
+    DROPDOWN = 3,
+    BUTTON = 9,
+    SECTION_HEADER = 10,
+    CHECKBOX_AND_SLIDER = 22,
+    CHECKBOX_AND_DROPDOWN = 23,
+    CHECKBOX_AND_BUTTON = 29,
+    CUSTOM_SETTINGS_CONTROL = 51,
+    CUSTOM_FRAME = 52,
+    LIB_SHARED_MEDIA_DROPDOWN = 101,
 }
 
 local SETTING_TYPE = LibBlzSettings.SETTING_TYPE
@@ -38,7 +38,7 @@ local SETTING_TYPE_REQUIRE = {
 }
 
 local CONTROL_TYPE_METADATA = {
-    [CONTROL_TYPE.CHECKBOX] = {                 
+    [CONTROL_TYPE.CHECKBOX] = {
         setting = {
             varType = Settings.VarType.Boolean
         },
@@ -64,7 +64,7 @@ local CONTROL_TYPE_METADATA = {
             return setting, initializer
         end
     },
-    [CONTROL_TYPE.SLIDER] = {                   
+    [CONTROL_TYPE.SLIDER] = {
         setting = {
             varType = Settings.VarType.Number
         },
@@ -104,7 +104,7 @@ local CONTROL_TYPE_METADATA = {
             return setting, initializer
         end
     },
-    [CONTROL_TYPE.DROPDOWN] = {                 
+    [CONTROL_TYPE.DROPDOWN] = {
         setting = {},
         requireArguments = {
             options = function (data)
@@ -135,7 +135,7 @@ local CONTROL_TYPE_METADATA = {
             }
 
             local initializer = Settings.CreateSettingInitializer("SettingsDropdownControlTemplate", data)
-            
+
             if dataTbl.isCheckboxDropdown then
                 initializer.getSelectionTextFunc = Utils.CreateSelectionTextFunction(UNIT_NAMEPLATES_STACK_NONE or "None")
             end
@@ -149,7 +149,7 @@ local CONTROL_TYPE_METADATA = {
             return setting, initializer
         end
     },
-    [CONTROL_TYPE.BUTTON] = {                   
+    [CONTROL_TYPE.BUTTON] = {
         requireArguments = {
             execute = "function"
         },
@@ -163,7 +163,7 @@ local CONTROL_TYPE_METADATA = {
                 buttonText = dataTbl.buttonText,
                 buttonClick = dataTbl.execute,
             }
-	
+
             local initializer = Settings.CreateElementInitializer("SettingButtonControlTemplate", data)
 
             if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -178,7 +178,7 @@ local CONTROL_TYPE_METADATA = {
             return nil, initializer
         end
     },
-    [CONTROL_TYPE.SECTION_HEADER] = {           
+    [CONTROL_TYPE.SECTION_HEADER] = {
         requireArguments = {
             name = "string",
         },
@@ -195,7 +195,7 @@ local CONTROL_TYPE_METADATA = {
             return nil, initializer
         end
     },
-    [CONTROL_TYPE.CHECKBOX_AND_SLIDER] = {      
+    [CONTROL_TYPE.CHECKBOX_AND_SLIDER] = {
         setting = {
             inherits = CONTROL_TYPE.CHECKBOX
         },
@@ -215,11 +215,11 @@ local CONTROL_TYPE_METADATA = {
                     return value
                 end)
             end
-            
+
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
-                setting = checkboxSetting,  
+                setting = checkboxSetting,
                 cbSetting = checkboxSetting,
                 cbLabel = dataTbl.name,
                 cbTooltip = dataTbl.tooltip,
@@ -239,7 +239,7 @@ local CONTROL_TYPE_METADATA = {
             return checkboxSetting, initializer
         end
     },
-    [CONTROL_TYPE.CHECKBOX_AND_DROPDOWN] = {    
+    [CONTROL_TYPE.CHECKBOX_AND_DROPDOWN] = {
         setting = {
             inherits = CONTROL_TYPE.CHECKBOX,
         },
@@ -254,7 +254,7 @@ local CONTROL_TYPE_METADATA = {
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
-                setting = checkboxSetting,  
+                setting = checkboxSetting,
                 cbSetting = checkboxSetting,
                 cbLabel = dataTbl.name,
                 cbTooltip = dataTbl.tooltip,
@@ -278,7 +278,7 @@ local CONTROL_TYPE_METADATA = {
             return checkboxSetting, initializer
         end
     },
-    [CONTROL_TYPE.CHECKBOX_AND_BUTTON] = {      
+    [CONTROL_TYPE.CHECKBOX_AND_BUTTON] = {
         setting = {
             inherits = CONTROL_TYPE.CHECKBOX
         },
@@ -309,7 +309,7 @@ local CONTROL_TYPE_METADATA = {
             return checkboxSetting, initializer
         end
     },
-    [CONTROL_TYPE.CUSTOM_SETTINGS_CONTROL] = {  
+    [CONTROL_TYPE.CUSTOM_SETTINGS_CONTROL] = {
         setting = {},
         requireArguments = {
             varType = function(data)
@@ -340,7 +340,7 @@ local CONTROL_TYPE_METADATA = {
             return setting, initializer
         end
     },
-    [CONTROL_TYPE.CUSTOM_FRAME] = {             
+    [CONTROL_TYPE.CUSTOM_FRAME] = {
         requireArguments = {
             template = "string",
         },
@@ -506,7 +506,7 @@ function Utils.CreateOptions(options, isCheckboxDropdown)
 
         for _, entry in ipairs(entrys) do
             if varType == Settings.VarType.String then
-                container:Add(tostring(entry[1]), entry[2], entry[3])   
+                container:Add(tostring(entry[1]), entry[2], entry[3])
             else
                 if isCheckboxDropdown then
                     container:AddCheckbox(entry[1], entry[2], entry[3])
@@ -552,9 +552,9 @@ function Utils.CheckControl(dataTbl, controlType)
         if CONTROL_TYPE_METADATA[controlType].requireArguments then
             for k, varType in pairs(CONTROL_TYPE_METADATA[controlType].requireArguments) do
                 if not (dataTbl[k] and (
-                    (CONTROL_TYPE_METADATA[varType] and Utils.CheckControl(dataTbl[k], varType)) or 
-                    (type(varType) == "string" and type(dataTbl[k]) == varType) or                  
-                    (type(varType) == "function" and varType(dataTbl[k]))                           
+                    (CONTROL_TYPE_METADATA[varType] and Utils.CheckControl(dataTbl[k], varType)) or
+                    (type(varType) == "string" and type(dataTbl[k]) == varType) or
+                    (type(varType) == "function" and varType(dataTbl[k]))
                 )) then
                     return false
                 end
@@ -655,8 +655,6 @@ local function BuildCategory(addOnName, dataTbl, database, parentCategory)
         registeredCategories[addOnName] = category
     end
 
-    
-
     if layout:IsVerticalLayout() then
 
         if type(database) == "table" then
@@ -671,7 +669,6 @@ local function BuildCategory(addOnName, dataTbl, database, parentCategory)
         elseif type(dataTbl.database) == "string" and type(_G[dataTbl.database]) == "table" then
             database = _G[dataTbl.database]
         end
-
 
         if type(dataTbl.settings) == "table" then
             for _, settingDataTbl in ipairs(dataTbl.settings) do
@@ -689,9 +686,6 @@ local function BuildCategory(addOnName, dataTbl, database, parentCategory)
     return category, layout
 end
 
-
-
-
 function LibBlzSettings.ModifiedClickOptions(mustChooseKey, altTooltip, ctrlTooltip, shiftTooltip, noneTooltip)
     return {
         {value = "ALT", name = ALT_KEY, tooltip = altTooltip},
@@ -700,7 +694,6 @@ function LibBlzSettings.ModifiedClickOptions(mustChooseKey, altTooltip, ctrlTool
         (mustChooseKey and {value = "NONE", name = NONE_KEY, tooltip = noneTooltip}) or nil
     }
 end
-
 
 function LibBlzSettings.RegisterControl(name, buildFunction, requireArguments, settingMeta)
     if not CONTROL_TYPE_METADATA[name] then

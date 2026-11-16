@@ -1,6 +1,4 @@
--- Returns the number of days since the item was seen in the auction house,
--- except if the number of days exceeds 21, then it returns nil. It will return
--- nil if there is no auction ever seen in the auction house for the item.
+
 function Auctionator.API.v1.GetAuctionAgeByItemID(callerID, itemID)
   Auctionator.API.InternalVerifyID(callerID)
 
@@ -33,8 +31,7 @@ function Auctionator.API.v1.GetAuctionAgeByItemLink(callerID, itemLink)
   end
 
   local dbKeys = nil
-  -- Use that the callback is called immediately (and populates dbKeys) if the
-  -- item info for item levels is available now.
+
   Auctionator.Utilities.DBKeyFromLink(itemLink, function(dbKeysCallback)
     dbKeys = dbKeysCallback
   end)

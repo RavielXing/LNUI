@@ -6,6 +6,56 @@ local questNPCName = nil
 
 AutoTurnIn = LibStub("AceAddon-3.0"):NewAddon("AutoTurnIn", "AceEvent-3.0", "AceConsole-3.0")
 
+-- 【目标追踪器污染护栏（WoWUIBugs #882）—— 改动这里之前先把下面读完】
+
+-- 12.1.x 的暴雪追踪器每次排版（LayoutContents）开头都会调 ShouldShowMawBuffs()，
+-- 它内部是无保护的 C_UnitAuras.GetAuraDataByIndex("player", 1, "MAW")。当
+-- C_Secrets.ShouldAurasBeSecret() 为真（副本/场景战役/地下堡等）时光环是 secret 值，
+-- 只要这次排版跑在被插件污染的执行里，就会抛
+
+-- 排版中断，右侧任务追踪从此不再刷新，只能 /reload 恢复。
+
+-- 污染从哪进来的：追踪器排版是 DirtiableMixin:MarkDirty() 里
+-- RunNextFrame(self.dirtyCallback) 排到“下一帧”执行的。只要这次 MarkDirty 是在
+-- 插件代码里触发的（直接调 ObjectiveTrackerFrame/UpdateAll，或者调交接任务、
+-- 选对话选项这类会让暴雪内部自己刷新追踪器的 API），这一帧的整条排版链都会带上
+-- 插件污染，然后撞上上面那个 secret 光环读取。
+
+-- 所以本插件的硬规矩（三条都不能破）：
+--   1. 任何可能让暴雪去刷新任务/追踪器的调用，一律走 SecureCall 在零污染上下文执行。
+--   2. 不 hook 追踪器的任何函数，不往追踪器的 Lua 表/框体里写字段，不往里挂子框体。
+--   3. C_Secrets.ShouldAurasBeSecret() 为真时不主动去碰追踪器（ShouldHoldTrackerWork）。
+
+function AutoTurnIn:SecureCall(func, ...)
+	if type(func) ~= "function" then
+		return
+	end
+	if securecall then
+		return securecall(func, ...)
+	end
+	return func(...)
+end
+
+local function IsSecretFlag(value)
+	return issecretvalue and issecretvalue(value)
+end
+
+-- 秘文光环阶段：副本/场景战役里 auras 变成 secret 的那段时间
+function AutoTurnIn:IsAuraSecretPhase()
+	if C_Secrets and C_Secrets.ShouldAurasBeSecret then
+		local ok, shouldBeSecret = pcall(C_Secrets.ShouldAurasBeSecret)
+		if ok and not IsSecretFlag(shouldBeSecret) then
+			return shouldBeSecret and true or false
+		end
+	end
+	return false
+end
+
+-- 追踪器相关的事现在该不该停手（战斗中或秘文光环阶段）
+function AutoTurnIn:ShouldHoldTrackerWork()
+	return InCombatLockdown() or self:IsAuraSecretPhase()
+end
+
 AutoTurnIn.ldb, AutoTurnIn.allowed = nil, nil
 AutoTurnIn.funcList = {[1] = function() return false end, [2]=IsAltKeyDown, [3]=IsControlKeyDown, [4]=IsShiftKeyDown}
 AutoTurnIn.autoEquipList={}
@@ -372,12 +422,12 @@ local options = {
 						wp2 = makeWeaponToggle(1, 31),
 						wp3 = makeWeaponToggle(4, 32),
 						wp4 = makeWeaponToggle(5, 33),
-						
+
 						wp7 = makeWeaponToggle(7, 34),
 						wp6 = makeWeaponToggle(8, 35),
-						wp5 = makeWeaponToggle(6, 36),						
+						wp5 = makeWeaponToggle(6, 36),
 						wp8 = makeWeaponToggle(9, 37),
-						
+
 						wp10 = makeWeaponToggle(10, 39),
 						wp11 = makeWeaponToggle(15, 40),
 						wp13 = createToggle(string.format("%s, %s, %s", C.weapon[2], C.weapon[3], C.weapon[18]), "weapon;Ranged", 42),
@@ -427,7 +477,6 @@ local options = {
 	},
 }
 
-
 function AutoTurnIn:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("AutoTurnInDB", defaults)
 	self.db.RegisterCallback(self, "OnProfileChanged", "OnProfileChanged")
@@ -470,7 +519,7 @@ function AutoTurnIn:OnEnable()
 end
 
 function AutoTurnIn:OnDisable()
-	db.enabled = false	
+	db.enabled = false
 	self:SetEnabled(db.enabled)
 end
 
@@ -495,36 +544,40 @@ function AutoTurnIn:RegisterGossipOptionClicker()
 		return option and option.gossipOptionID or -1
 	end
 	local gossipFunc1 = function()
-		C_GossipInfo.SelectOption( __getGossipId(1) )
+		AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(1))
 	end
 	local gossipFunc2 = function()
-		if (C_GossipInfo.GetNumOptions and C_GossipInfo.GetNumOptions() == 2) then C_GossipInfo.SelectOption(__getGossipId(1)) end
+		if (C_GossipInfo.GetNumOptions and C_GossipInfo.GetNumOptions() == 2) then
+			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(1))
+		end
 	end
 	local gossipFunc3 = function()
 		local optionID = __getGossipId(1)
 		if (db.todarkmoon and optionID ~= -1 and GetRealZoneText() ~= L["Darkmoon Island"] and C_GossipInfo.GetNumAvailableQuests() == 0) then
 			AutoTurnIn:Print(L["Teleporting to "] .. L["Darkmoon Island"])
-			C_GossipInfo.SelectOption(optionID, "", true)
+			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, optionID, "", true)
 		end
 	end
 	local gossipFunc4 = function()
 		local optionID = __getGossipId(1)
 		if db.darkmoonteleport and optionID ~= -1 then
 			AutoTurnIn:Print(L["Teleporting to cannon"])
-			C_GossipInfo.SelectOption(optionID, "", true)
+			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, optionID, "", true)
 		end
 	end
 	local gossipFunc5 = function()
 		if db.dismisskyriansteward then
 			AutoTurnIn:Print(L["ivechosenfive"])
-			C_GossipInfo.SelectOption(__getGossipId(5))
+			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(5))
 		end
 	end
 	local gossipFunc6 = function()
 		if db.covenantswapgossipcompletion then
-			C_GossipInfo.SelectOption(__getGossipId(1))
-			C_GossipInfo.SelectOption(__getGossipId(1))
-			StaticPopup1Button1:Click()
+			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(1))
+			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(1))
+			if StaticPopup1Button1 then
+				AutoTurnIn:SecureCall(StaticPopup1Button1.Click, StaticPopup1Button1)
+			end
 		end
 	end
 	AutoTurnIn.knownGossips = {
@@ -552,7 +605,7 @@ end
 function AutoTurnIn:QUEST_LOG_UPDATE()
 	if ( C_QuestLog.GetNumQuestLogEntries() > 0 ) then
 		for index=1, C_QuestLog.GetNumQuestLogEntries() do
-			local questInfo = C_QuestLog.GetInfo(index)			
+			local questInfo = C_QuestLog.GetInfo(index)
 			if (questInfo and not questInfo.isHeader and self:_isDaily(questInfo)) then
 				self.questCache[questInfo.title] = true
 			end
@@ -634,7 +687,7 @@ function AutoTurnIn:QUEST_GREETING()
 	for index=1, GetNumActiveQuests() do
 		local quest, isComplete = GetActiveTitle(index)
 		if isComplete and (self:isAppropriateQuest(quest, true)) then
-			SelectActiveQuest(index)
+			self:SecureCall(SelectActiveQuest, index)
 		end
 	end
 
@@ -642,25 +695,25 @@ function AutoTurnIn:QUEST_GREETING()
         for index=1, GetNumAvailableQuests() do
             local isTrivial, isDaily, isRepeatable, isIgnored = GetAvailableQuestInfo(index)
 			if (isIgnored) then return end
-			
+
             local triviaAndAllowedOrNotTrivia = (not isTrivial) or db.trivial
             local title = GetAvailableTitle(index)
             local quest = L.quests[title]
             local notBlackListed = not (quest and (quest.donotaccept or AutoTurnIn:IsIgnoredQuest(title, nil)))
 
 			if (type(isDaily) == "number" and isDaily ~= 0) then isDaily = true else isDaily = false end
-			
+
             if isDaily then
                 self:CacheAsDaily(GetAvailableTitle(index))
             end
-			
+
             if (triviaAndAllowedOrNotTrivia and notBlackListed and self:_isAppropriate(isDaily)) then
                 if quest and quest.amount then
                     if self:GetItemAmount(quest.currency, quest.item) >= quest.amount then
-                        SelectAvailableQuest(index)
+                        self:SecureCall(SelectAvailableQuest, index)
                     end
                 else
-                    SelectAvailableQuest(index)
+                    self:SecureCall(SelectAvailableQuest, index)
                 end
             end
         end
@@ -675,11 +728,11 @@ function AutoTurnIn:VarArgForActiveQuests(gossipInfos)
 				local quest = L.quests[questname]
 				if quest and quest.amount then
 					if self:GetItemAmount(quest.currency, quest.item) >= quest.amount then
-						C_GossipInfo.SelectActiveQuest(questInfo.questID)
+						self:SecureCall(C_GossipInfo.SelectActiveQuest, questInfo.questID)
 						self.DarkmoonAllowToProceed = false
 					end
 				else
-					C_GossipInfo.SelectActiveQuest(questInfo.questID)
+					self:SecureCall(C_GossipInfo.SelectActiveQuest, questInfo.questID)
 					self.DarkmoonAllowToProceed = false
 				end
 			end
@@ -688,21 +741,21 @@ function AutoTurnIn:VarArgForActiveQuests(gossipInfos)
 end
 
 function AutoTurnIn:VarArgForAvailableQuests(gossipInfos)
-	for i,questInfo in ipairs(gossipInfos) do		
+	for i,questInfo in ipairs(gossipInfos) do
 		local triviaAndAllowedOrNotTrivial = (not questInfo.isTrivial) or db.trivial
 		local quest = L.quests[questInfo.title]
 		local notBlackListed = not (quest and (quest.donotaccept or AutoTurnIn:IsIgnoredQuest(questInfo.title, questInfo.questID)))
-		local isDaily = self:_isDaily(questInfo)		
+		local isDaily = self:_isDaily(questInfo)
 		if isDaily then
 			self:CacheAsDaily(questInfo.title)
 		end
-		if (triviaAndAllowedOrNotTrivial and notBlackListed and self:_isAppropriate(isDaily)) then			
+		if (triviaAndAllowedOrNotTrivial and notBlackListed and self:_isAppropriate(isDaily)) then
 			if quest and quest.amount then
 				if self:GetItemAmount(quest.currency, quest.item) >= quest.amount then
-					C_GossipInfo.SelectAvailableQuest(questInfo.questID)
+					self:SecureCall(C_GossipInfo.SelectAvailableQuest, questInfo.questID)
 				end
 			else
-				C_GossipInfo.SelectAvailableQuest(questInfo.questID)
+				self:SecureCall(C_GossipInfo.SelectAvailableQuest, questInfo.questID)
 			end
 		end
 	end
@@ -730,7 +783,7 @@ function AutoTurnIn:GOSSIP_CONFIRM(event, _, message, cost)
 	if message == L["ReviveBattlePetA"] and cost == 1000 then
 		local dialog = StaticPopup_FindVisible("GOSSIP_CONFIRM")
 		if dialog then
-			StaticPopup_OnClick(dialog, 1)
+			self:SecureCall(StaticPopup_OnClick, dialog, 1)
 		end
 	end
 end
@@ -741,7 +794,7 @@ function AutoTurnIn:GOSSIP_SHOW()
 		return
 	end
 
-	self.DarkmoonAllowToProceed = true	
+	self.DarkmoonAllowToProceed = true
 	local questCount = C_GossipInfo.GetNumActiveQuests() > 0
 
 	self:VarArgForActiveQuests(C_GossipInfo.GetActiveQuests())
@@ -753,7 +806,7 @@ function AutoTurnIn:GOSSIP_SHOW()
 		local options = C_GossipInfo.GetOptions()
 		for _, gossipInfo in ipairs(options) do
 			if gossipInfo.gossipOptionID and gossipInfo.name and gossipInfo.name:lower():find("|cff0008e8(", 1, true) then
-				return C_GossipInfo.SelectOption(gossipInfo.gossipOptionID)
+				return self:SecureCall(C_GossipInfo.SelectOption, gossipInfo.gossipOptionID)
 			end
 		end
 	end
@@ -767,29 +820,37 @@ function AutoTurnIn:QUEST_DETAIL()
 		self:CacheAsDaily(GetTitleText())
 	end
 	if QuestGetAutoAccept() then
-		CloseQuest()
+		self:SecureCall(CloseQuest)
 	else
 		if self:AllowedToHandle() and self:isAppropriateQuest() and (not db.completeonly) then
 			if (not C_QuestLog.IsQuestTrivial(GetQuestID()) or db.trivial) then
 				QuestInfoDescriptionText:SetAlphaGradient(0, 5000)
 				QuestInfoDescriptionText:SetAlpha(1)
-				AcceptQuest()
+				self:SecureCall(AcceptQuest)
 				return
 			end
 		end
 		if db.questlevel then
 			local qid = GetQuestID()
-			local level = C_QuestLog.GetQuestDifficultyLevel(qid)
-			if level and level > 0 then 			
+			local level
+			if not IsSecretFlag(qid) then
+				level = C_QuestLog.GetQuestDifficultyLevel(qid)
+			end
+			-- 秘文阶段这些值和标题文字都可能是 secret 值，直接 format/SetText 会抛
+			-- “Secret values are only allowed during untainted execution”，所以逐个判掉。
+			if not IsSecretFlag(level) and type(level) == "number" and level > 0 then
 				local text = QuestInfoTitleHeader:GetText()
-				if text then
+				if text and not IsSecretFlag(text) then
 					local levelFormat = "[%d] %s"
-					if C_QuestLog.IsQuestTrivial(qid) then text = TRIVIAL_QUEST_DISPLAY:format(text) end
+					local isTrivial = C_QuestLog.IsQuestTrivial(qid)
+					if not IsSecretFlag(isTrivial) and isTrivial then
+						text = TRIVIAL_QUEST_DISPLAY:format(text)
+					end
 					QuestInfoTitleHeader:SetText(levelFormat:format(level, text))
 				else
-					if (not not trivialNoText[qid]) then
+					if not trivialNoText[qid] then
 						trivialNoText[qid] = true
-						self:Print("[AutoTurnIn] " .. L["Quest has nil title [%s]. Could you please report it to AutoTurnIn author?"]:format(qid))						
+						self:Print("[AutoTurnIn] " .. L["Quest has nil title [%s]. Could you please report it to AutoTurnIn author?"]:format(qid))
 					end
 				end
 			end
@@ -799,14 +860,14 @@ end
 
 function AutoTurnIn:QUEST_ACCEPTED(event, index)
 	if db.questshare and C_QuestLog.IsPushableQuest(index) and GetNumGroupMembers() >= 1 then
-		C_QuestLog.SetSelectedQuest(index);
-		QuestLogPushQuest();
+		self:SecureCall(C_QuestLog.SetSelectedQuest, index)
+		self:SecureCall(QuestLogPushQuest)
 	end
 end
 
 function AutoTurnIn:QUEST_PROGRESS()
     if  (self:AllowedToHandle() and IsQuestCompletable() and (self:isAppropriateQuest() or self:IsWantedQuest(GetQuestID()))) then
-		CompleteQuest()
+		self:SecureCall(CompleteQuest)
     end
 end
 
@@ -820,7 +881,7 @@ function AutoTurnIn:HandleGossip()
 			local options = C_GossipInfo.GetOptions()
 			for _, gossipInfo in ipairs(options) do
 				if gossipInfo.name == L["ReviveBattlePetQ"] then
-					return C_GossipInfo.SelectOption(gossipInfo.gossipOptionID)
+					return AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, gossipInfo.gossipOptionID)
 				end
 			end
 		end
@@ -855,7 +916,7 @@ AutoTurnIn.delayFrame:SetScript('OnUpdate', function()
 				local name = C_Item.GetItemInfo(link)
 				if ( name and AutoTurnIn.autoEquipList[name] ) then
 					AutoTurnIn:Print(L["equipping reward"], link)
-					C_Item.EquipItemByName(name, AutoTurnIn.autoEquipList[name])
+					AutoTurnIn:SecureCall(C_Item.EquipItemByName, name, AutoTurnIn.autoEquipList[name])
 					AutoTurnIn.autoEquipList[name]=nil
 				end
 			end
@@ -927,7 +988,7 @@ function AutoTurnIn:TurnInQuest(rewardIndex)
 			self:DebugPrint("turning quest in, no choice required")
 		end
     else
-		GetQuestReward(rewardIndex)
+		self:SecureCall(GetQuestReward, rewardIndex)
 	end
 end
 
@@ -952,8 +1013,6 @@ function AutoTurnIn:LootMostExpensive()
 		self:TurnInQuest(index)
 	end
 end
-
-
 
 AutoTurnIn.found, AutoTurnIn.stattable = {}, {}
 function AutoTurnIn:CompleteQuestLootingNeeded()
@@ -1023,7 +1082,7 @@ function AutoTurnIn:isSuitableItem(link)
 				if slot[1] == "SecondaryHandSlot" then
 					local mainHandLink = GetInventoryItemLink("player", GetInventorySlotInfo("MainHandSlot"))
 					local mainHandType = select(9, C_Item.GetItemInfo(mainHandLink))
-					if mainHandType == "INVTYPE_2HWEAPON" then						
+					if mainHandType == "INVTYPE_2HWEAPON" then
 						self:DebugPrint(link, "can not be equipped over", mainHandLink)
 						return nil
 					end
@@ -1141,7 +1200,7 @@ function AutoTurnIn:QUEST_COMPLETE()
 
 			local itemID = getItemId(GetQuestItemLink("choice", 1))
 			if (not itemID) then
-				self:Print(L["Can't read reward link from server. Close NPC dialogue and open it again."]);
+
 				return
 			end
 			if (itemID == "46114" or itemID == "45724") then
@@ -1150,11 +1209,11 @@ function AutoTurnIn:QUEST_COMPLETE()
 			end
 
 			if (db.relictoggle or db.artifactpowertoggle) then
-				for i=1, numOptions do					
+				for i=1, numOptions do
 					local link = GetQuestItemLink("choice", i)
 					local itemID = getItemId(link)
 					if not itemID then
-						self:Print(L["Can't read reward link from server. Close NPC dialogue and open it again."])
+
 						return
 					end
 
@@ -1184,7 +1243,6 @@ function AutoTurnIn:QUEST_COMPLETE()
     end
 end
 
-
 function AutoTurnIn:IsIgnoredNPC()
 	local guid = AutoTurnIn:GetNPCGUID()
 	return (db.IGNORED_NPC and db.IGNORED_NPC[guid])
@@ -1194,12 +1252,88 @@ function AutoTurnIn:IsDefaultIgnoredNPC()
 	return ptable.defaults.profile.IGNORED_NPC[AutoTurnIn:GetNPCGUID()]
 end
 
+-- 【共享 GameTooltip 红线 —— 改动前先读完】
+-- 12.1.x 的 GameTooltip 是全游戏共用的一个框体。把它的 owner 指向插件自己的框体
+-- （我们创建的按钮都带插件写入的 OnClick/OnEnter 脚本，本身就是被污染的对象），
+-- GameTooltip 这个框体就会被记成 "tainted by 'AutoTurnIn'"。之后暴雪拿它给地图兴趣点
+-- 挂 UIWidget 时（这条栈就是本次报错的栈）
+
+-- widget 数据里的 secret 值一参与算术就抛
+
+-- 同理 GameTooltip:Hide() 也是从插件执行里给共享 tooltip 记账。
+-- 所以本插件一律不碰全局 GameTooltip：自己的提示一律用下面这个私有框体。
+-- 注意插件里所有"鼠标悬停提示"都不要再走 163UI 的 CoreUIEnableTooltip（它用的是
+-- GameTooltip），见 CfgAutoTurnIn.lua 的 OnEnter 处理。
+
+local hintTooltip
+
+local function CreateHintTooltip()
+	-- 刻意不继承 GameTooltipTemplate、也不调 SetBackdrop：这是一条完全自建的提示框，
+	-- 和游戏共用 tooltip 没有任何关系（没有 SetOwner，也就没有任何污染传导）。
+	local tip = CreateFrame("Frame", "AutoTurnInHintTooltip", UIParent)
+	tip:SetFrameStrata("TOOLTIP")
+	tip:SetClampedToScreen(true)
+
+	local border = tip:CreateTexture(nil, "BACKGROUND")
+	border:SetAllPoints()
+	border:SetColorTexture(0.45, 0.45, 0.45, 0.95)
+
+	local background = tip:CreateTexture(nil, "BACKGROUND")
+	background:SetPoint("TOPLEFT", 1, -1)
+	background:SetPoint("BOTTOMRIGHT", -1, 1)
+	background:SetColorTexture(0.05, 0.05, 0.05, 0.95)
+
+	tip.text = tip:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	tip.text:SetPoint("TOPLEFT", 8, -8)
+	tip.text:SetPoint("BOTTOMRIGHT", -8, 8)
+	tip.text:SetJustifyH("LEFT")
+	tip.text:SetWordWrap(true)
+	tip:Hide()
+	return tip
+end
+
+-- 加载期就把提示框建好：绝不在鼠标事件（OnEnter）里现建框体。
+-- 在受保护点击前后的鼠标事件里创建框体是已记录的污染来源（BetterBags 的教训），
+-- 和 #882 那类"进入受限执行后暴雪同帧的保护调用被算作插件行为"属于同一类风险。
+hintTooltip = CreateHintTooltip()
+
+function AutoTurnIn:ShowHintTooltip(owner, text, anchor)
+	if not owner or not text then
+		return
+	end
+	if not hintTooltip then
+		hintTooltip = CreateHintTooltip()
+	end
+	hintTooltip.text:SetText(text)
+	hintTooltip.text:SetWidth(204)
+	hintTooltip:SetWidth(220)
+	hintTooltip:ClearAllPoints()
+	if anchor == "BELOW" then
+		hintTooltip:SetPoint("TOPRIGHT", owner, "BOTTOMRIGHT", 0, -6)
+	else
+		hintTooltip:SetPoint("TOPLEFT", owner, "BOTTOMRIGHT", 6, 0)
+	end
+	hintTooltip:Show()
+	-- 先显示再量高度：隐藏状态的 FontString 量不出正确的行高
+	local height = hintTooltip.text:GetStringHeight()
+	if type(height) ~= "number" or height <= 0 then
+		height = 28
+	end
+	hintTooltip:SetHeight(height + 16)
+end
+
+function AutoTurnIn:HideHintTooltip()
+	if hintTooltip then
+		hintTooltip:Hide()
+	end
+end
+
 function AutoTurnIn:ShowIgnoreButton(frame)
 	questNPCName = UnitName("target")
 
 	local GlobalFrame = nil
 	if (frame == "quest") then
-		GlobalFrame = QuestFrame 
+		GlobalFrame = QuestFrame
 	elseif (frame == "gossip") then
 		GlobalFrame = GossipFrame
 	end
@@ -1223,11 +1357,19 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 	end)
 	if (AutoTurnIn:IsDefaultIgnoredNPC()) then
 		IgnoreButton:Disable()
-		GameTooltip:SetOwner(IgnoreButton, "ANCHOR_RIGHT");
-		GameTooltip:SetText(L["cantstopignore"]);
-		GameTooltip:Show()
+		IgnoreButton:EnableMouse(true)
+		IgnoreButton:SetScript("OnEnter", function(btn)
+			AutoTurnIn:ShowHintTooltip(btn, L["cantstopignore"])
+		end)
+		IgnoreButton:SetScript("OnLeave", function()
+			AutoTurnIn:HideHintTooltip()
+		end)
+		AutoTurnIn:ShowHintTooltip(IgnoreButton, L["cantstopignore"])
 	else
 		IgnoreButton:Enable()
+		IgnoreButton:SetScript("OnEnter", nil)
+		IgnoreButton:SetScript("OnLeave", nil)
+		AutoTurnIn:HideHintTooltip()
 	end
 end
 
@@ -1249,7 +1391,7 @@ local function RefreshQuestFrameState()
 		AutoTurnIn:ShowIgnoreButton("quest")
 	else
 		AutoTurnIn.allowed = nil
-		GameTooltip:Hide()
+		AutoTurnIn:HideHintTooltip()
 	end
 end
 
@@ -1263,7 +1405,7 @@ local function RefreshGossipFrameState()
 		AutoTurnIn:ShowIgnoreButton("gossip")
 	else
 		AutoTurnIn.allowed = nil
-		GameTooltip:Hide()
+		AutoTurnIn:HideHintTooltip()
 	end
 end
 
@@ -1275,12 +1417,10 @@ local function DeferGossipFrameRefresh()
 	AutoTurnIn:DeferHookAction("gossip-frame", RefreshGossipFrameState)
 end
 
-
 hooksecurefunc(QuestFrame, "Hide", DeferQuestFrameRefresh)
 hooksecurefunc(GossipFrame, "Hide", DeferGossipFrameRefresh)
 hooksecurefunc(QuestFrame, "Show", DeferQuestFrameRefresh)
 hooksecurefunc(GossipFrame, "Show", DeferGossipFrameRefresh)
-
 
 function AutoTurnIn:dump(o)
 	DevTools_Dump(o, "value");
@@ -1309,8 +1449,6 @@ function AutoTurnIn:DebugPrint(...)
 		self:Print("|cfff23ff4", "DEBUG: ", msg, "|r")
 	end
 end
-
-
 
 function AutoTurnIn:LibDataStructure()
 	if not AutoTurnIn.ldb then
@@ -1361,7 +1499,7 @@ function AutoTurnIn:ShowOptions(args)
 			MovieFrame_PlayMovie(MovieFrame, AutoTurnIn.db.skippedMovieId)
 		else
 			self:Print(L["Nothing to replay"])
-		end		
+		end
 	end
 
 end

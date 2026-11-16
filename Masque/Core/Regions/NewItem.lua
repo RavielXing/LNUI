@@ -1,21 +1,18 @@
 
 local _, Core = ...
 
-
 local hooksecurefunc = hooksecurefunc
-
 
 local SkinBase = Core.SKIN_BASE.NewItem
 
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
 
-
-local BASE_ATLAS = SkinBase.Atlas 
-local BASE_BLEND = SkinBase.BlendMode 
-local BASE_LAYER = SkinBase.DrawLayer 
-local BASE_LEVEL = SkinBase.DrawLevel 
-local BASE_SIZE = SkinBase.Size 
-local BASE_USESIZE = SkinBase.UseAtlasSize 
+local BASE_ATLAS = SkinBase.Atlas
+local BASE_BLEND = SkinBase.BlendMode
+local BASE_LAYER = SkinBase.DrawLayer
+local BASE_LEVEL = SkinBase.DrawLevel
+local BASE_SIZE = SkinBase.Size
+local BASE_USESIZE = SkinBase.UseAtlasSize
 
 local Atlas_Colors = {
 	["bags-glow-white"] = {1, 1, 1, 1},
@@ -26,7 +23,6 @@ local Atlas_Colors = {
 	["bags-glow-artifact"] = {0.9, 0.8, 0.5, 1},
 	["bags-glow-heirloom"] = {0, 0.8, 1, 1},
 }
-
 
 local function Hook_SetAtlas(Region, Atlas, UseAtlasSize)
 	if Region._Exit_Hook or (not Region._MSQ_Skin) then
@@ -55,7 +51,6 @@ local function Hook_SetAtlas(Region, Atlas, UseAtlasSize)
 	Region:SetTexCoord(GetTexCoords(Skin_Coords))
 	Region:SetVertexColor(GetColor(Atlas_Colors[Atlas]))
 end
-
 
 function Core.Skin_NewItem(Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG

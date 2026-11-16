@@ -1,6 +1,7 @@
 local _, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
+
 local P = Cell.pixelPerfectFuncs
 
 local battleResMover
@@ -84,7 +85,7 @@ bar:SetPoint("BOTTOMRIGHT")
 local title = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 local stack = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 local rTime = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
-local dummy = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET") 
+local dummy = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 dummy:Hide()
 
 title:SetFont(title:GetFont(), 13, "")
@@ -136,6 +137,7 @@ battleResFrame.onUpdate = function(self, elapsed)
 
         local charges, started, duration = GetBRInfo()
         if not charges then
+
             battleResFrame:Hide()
             battleResFrame:RegisterEvent("SPELL_UPDATE_CHARGES")
             return
@@ -173,14 +175,14 @@ function battleResFrame:PLAYER_ENTERING_WORLD()
 
     local _, instanceType, difficulty = GetInstanceInfo()
 
-    if instanceType == "raid" then 
-        if IsEncounterInProgress() then 
+    if instanceType == "raid" then
+        if IsEncounterInProgress() then --如果 上线时/重载界面后 已在boss战中
             battleResFrame:Show()
         else
             battleResFrame:RegisterEvent("SPELL_UPDATE_CHARGES")
         end
 
-    elseif difficulty == 8 then 
+    elseif difficulty == 8 then
         battleResFrame:Show()
     end
 end
@@ -197,6 +199,7 @@ battleResMover = CreateFrame("Frame", nil, Cell.frames.mainFrame, "BackdropTempl
 P.Size(battleResMover, 80, 40)
 Cell.StylizeFrame(battleResMover, {0, 1, 0, 0.4}, {0, 0, 0, 0})
 battleResMover:SetClampedToScreen(true)
+
 battleResMover:SetFrameLevel(1)
 battleResMover:SetMovable(true)
 battleResMover:EnableMouse(true)

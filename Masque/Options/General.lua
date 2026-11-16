@@ -1,17 +1,13 @@
 
 local MASQUE, Core = ...
 
-
 local ReloadUI = ReloadUI
 
-
 local LIB_DBI = Core.LIB_DBI
-
 
 local Groups = Core.Groups
 
 local GetOption, SetOption, Setup = Core.GetOption, Core.SetOption, Core.Setup
-
 
 local Effects = {
 	Castbar = {
@@ -33,7 +29,6 @@ local Effects = {
 		"UNIT_SPELLCAST_SENT",
 	},
 }
-
 
 local function UpdateEffect(Name, Value)
 	local Events = Effects[Name]
@@ -58,7 +53,6 @@ local function UpdateEffect(Name, Value)
 		end
 	end
 end
-
 
 function Setup.General(self)
 	local L = self.Locale
@@ -337,6 +331,5 @@ function Setup.General(self)
 
 	Setup.General = nil
 end
-
 
 Core.UpdateEffect = UpdateEffect

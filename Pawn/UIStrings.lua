@@ -1,8 +1,5 @@
 ﻿
-
 local L
-
-
 
 L = PawnLocal.Stats
 
@@ -23,12 +20,12 @@ local PawnStatsUnfiltered =
 	{STAT_CATEGORY_ENHANCEMENTS},
 	{ITEM_MOD_HIT_RATING_SHORT, "HitRating", L.HitInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 	{ITEM_MOD_HIT_SPELL_RATING_SHORT, "SpellHitRating", L.SpellHitInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }},
-	{L.Crit, "CritRating", L.CritInfo},
+	{ITEM_MOD_CRIT_RATING_SHORT, "CritRating", L.CritInfo},
 	{ITEM_MOD_CRIT_SPELL_RATING_SHORT, "SpellCritRating", L.SpellCritInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }},
-	{STAT_HASTE, "HasteRating", L.HasteInfo, PawnStatNormal}, 
-	{ITEM_MOD_HASTE_SPELL_RATING_SHORT or (STAT_HASTE .. " (" .. PLAYERSTAT_SPELL_COMBAT .. ")"), "SpellHasteRating", L.HasteInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }}, 
+	{STAT_HASTE, "HasteRating", L.HasteInfo, PawnStatNormal},
+	{ITEM_MOD_HASTE_SPELL_RATING_SHORT or (STAT_HASTE .. " (" .. PLAYERSTAT_SPELL_COMBAT .. ")"), "SpellHasteRating", L.HasteInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }},
 	{ITEM_MOD_ARMOR_PENETRATION_RATING_SHORT, "ArmorPenetration", L.ArmorPenetrationInfo, PawnStatNormal, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true }},
-	{ITEM_MOD_EXPERTISE_RATING_SHORT, "ExpertiseRating", L.ExpertiseInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }}, 
+	{ITEM_MOD_EXPERTISE_RATING_SHORT, "ExpertiseRating", L.ExpertiseInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 	{ITEM_MOD_SPELL_PENETRATION_SHORT, "SpellPenetration", L.SpellPenetrationInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 	{STAT_MASTERY, "MasteryRating", L.MasteryInfo, PawnStatNormal, nil, { PawnStatCataclysm = true, PawnStatMists = true, PawnStatDraenor = true, PawnStatLegion = true, PawnStatBattle = true, PawnStatMainline = true }},
 	{ITEM_MOD_CR_MULTISTRIKE_SHORT, "Multistrike", L.MultistrikeInfo, PawnStatNormal, nil, { PawnStatDraenor = true }},
@@ -36,15 +33,15 @@ local PawnStatsUnfiltered =
 	{ITEM_MOD_ATTACK_POWER_SHORT, "Ap", L.ApInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true, PawnStatDraenor = true, PawnStatLegion = true }},
 	{ITEM_MOD_RANGED_ATTACK_POWER_SHORT, "Rap", L.RapInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true }},
 	{ITEM_MOD_FERAL_ATTACK_POWER_SHORT, "FeralAp", L.FeralApInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true }},
-	{L.SpellDamage, "SpellDamage", L.SpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true }},
-	{L.Healing, "Healing", L.HealingInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true }},
+	{STAT_SPELLDAMAGE, "SpellDamage", L.SpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true }},
+	{ITEM_MOD_SPELL_HEALING_DONE_SHORT, "Healing", L.HealingInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true }},
 	{ITEM_MOD_SPELL_POWER_SHORT, "SpellPower", L.SpellPowerInfo, PawnStatNormal, nil, { PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true, PawnStatDraenor = true }},
 	{ITEM_MOD_DEFENSE_SKILL_RATING_SHORT, "DefenseRating", L.DefenseInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true }},
 	{ITEM_MOD_DODGE_RATING_SHORT, "DodgeRating", L.DodgeInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 	{ITEM_MOD_PARRY_RATING_SHORT , "ParryRating", L.ParryInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 	{ITEM_MOD_BLOCK_RATING_SHORT, "BlockRating", L.BlockRatingInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 	{ITEM_MOD_BLOCK_VALUE_SHORT, "BlockValue", L.BlockValueInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true }},
-	{ITEM_MOD_PVP_POWER_SHORT, "SpellPenetration", L.PvPPowerInfo, PawnStatNormal, nil, { PawnStatMists = true }}, 
+	{ITEM_MOD_PVP_POWER_SHORT, "SpellPenetration", L.PvPPowerInfo, PawnStatNormal, nil, { PawnStatMists = true }},
 	{ITEM_MOD_RESILIENCE_RATING_SHORT, "ResilienceRating", L.ResilienceInfo, PawnStatNormal, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 
 	{L.Sockets, nil, nil, nil, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
@@ -62,12 +59,12 @@ local PawnStatsUnfiltered =
 	{RESISTANCE4_NAME, "FrostResist", L.FrostResistInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 	{RESISTANCE5_NAME, "ShadowResist", L.ShadowResistInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 	{RESISTANCE6_NAME, "ArcaneResist", L.ArcaneResistInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
-	{L.FireSpellDamage, "FireSpellDamage", L.FireSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
-	{L.ShadowSpellDamage, "ShadowSpellDamage", L.ShadowSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
-	{L.NatureSpellDamage, "NatureSpellDamage", L.NatureSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
-	{L.ArcaneSpellDamage, "ArcaneSpellDamage", L.ArcaneSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
-	{L.FrostSpellDamage, "FrostSpellDamage", L.FrostSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
-	{L.HolySpellDamage, "HolySpellDamage", L.HolySpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
+	{ITEM_MOD_FIRE_DAMAGE_DONE_SHORT, "FireSpellDamage", L.FireSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
+	{ITEM_MOD_SHADOW_DAMAGE_DONE_SHORT, "ShadowSpellDamage", L.ShadowSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
+	{ITEM_MOD_NATURE_DAMAGE_DONE_SHORT, "NatureSpellDamage", L.NatureSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
+	{ITEM_MOD_ARCANE_DAMAGE_DONE_SHORT, "ArcaneSpellDamage", L.ArcaneSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
+	{ITEM_MOD_FROST_DAMAGE_DONE_SHORT, "FrostSpellDamage", L.FrostSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
+	{ITEM_MOD_HOLY_DAMAGE_DONE_SHORT, "HolySpellDamage", L.HolySpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 
 	{L.WeaponStats},
 	{STAT_DPS_SHORT, "Dps", L.DpsInfo, PawnStatUnignorable},
@@ -151,12 +148,7 @@ for i, Stat in pairs(PawnStatsUnfiltered) do
 	end
 end
 
-
-
 L = PawnLocal.UI
-
-
-
 
 PawnUITabLabels =
 {
@@ -169,15 +161,15 @@ PawnUITabLabels =
 	L.AboutTab,
 }
 
-PawnUIHeaders = 
+PawnUIHeaders =
 {
-	L.ScaleHeader, 
-	L.ValuesHeader, 
-	L.CompareHeader, 
-	L.GemsHeader, 
-	L.OptionsHeader, 
-	L.HelpHeader, 
-	L.AboutHeader, 
+	L.ScaleHeader,
+	L.ValuesHeader,
+	L.CompareHeader,
+	L.GemsHeader,
+	L.OptionsHeader,
+	L.HelpHeader,
+	L.AboutHeader,
 }
 
 PawnUIFrame_ScaleSelector_Header_Text = L.ScaleSelectorHeader
@@ -236,8 +228,8 @@ PawnUIFrame_NoUpgradesCheck_Tooltip = L.ValuesDoNotShowUpgradesTooltip
 PawnUIFrame_NormalizeValuesCheck_Text = L.ValuesNormalize
 PawnUIFrame_NormalizeValuesCheck_Tooltip = L.ValuesNormalizeTooltip
 
-PawnUIFrame_VersusHeader_Text = L.CompareVersus 
-PawnUIFrame_VersusHeader_NoItem = L.CompareSlotEmpty 
+PawnUIFrame_VersusHeader_Text = L.CompareVersus
+PawnUIFrame_VersusHeader_NoItem = L.CompareSlotEmpty
 
 PawnUIFrame_CompareMissingItemInfo_TextRight = L.CompareWelcomeRight
 
@@ -289,8 +281,8 @@ PawnUIFrame_UpgradeTrackingOnRadio_Text = L.OptionsUpgradeTrackingOn
 PawnUIFrame_UpgradeTrackingOnRadio_Tooltip = L.OptionsUpgradeTrackingOnTooltip
 PawnUIFrame_IgnoreGemsWhileLevelingCheck_Text = L.OptionsIgnoreGemsWhileLevelingCheck
 PawnUIFrame_IgnoreGemsWhileLevelingCheck_Tooltip = L.OptionsIgnoreGemsWhileLevelingCheckTooltip
-PawnUIFrame_IgnoreItemUpgradesCheck_Text = L.OptionsIgnoreItemUpgradesCheck 
-PawnUIFrame_IgnoreItemUpgradesCheck_Tooltip = L.OptionsIgnoreItemUpgradesCheckTooltip 
+PawnUIFrame_IgnoreItemUpgradesCheck_Text = L.OptionsIgnoreItemUpgradesCheck
+PawnUIFrame_IgnoreItemUpgradesCheck_Tooltip = L.OptionsIgnoreItemUpgradesCheckTooltip
 
 PawnUIFrame_AdvisorOptionsHeaderLabel_Text = L.OptionsAdvisorHeader
 PawnUIFrame_ShowBagUpgradeAdvisorCheck_Text = L.OptionsBagUpgradeAdvisor
@@ -327,7 +319,7 @@ PawnUIFrame_GettingStartedLabel_Text = L.HelpText
 
 PawnUIFrame_AboutHeaderLabel_Text = format(PETITION_CREATOR, "Vger-Azjol-Nerub")
 PawnUIFrame_AboutVersionLabel_Text = L.AboutVersion
-PawnUIFrame_AboutTranslationLabel_Text = L.AboutTranslation 
+PawnUIFrame_AboutTranslationLabel_Text = L.AboutTranslation
 PawnUIFrame_ReadmeLabel_Text = L.AboutReadme
 PawnUIFrame_WebsiteLabel_Text = L.AboutWebsite
 PawnUIFrame_MrRobotLabel_Text = L.AboutMrRobot
@@ -336,9 +328,9 @@ PawnInterfaceOptionsFrame_OptionsHeaderLabel_Text = L.InterfaceOptionsWelcome
 PawnInterfaceOptionsFrame_OptionsSubHeaderLabel_Text = L.InterfaceOptionsBody
 
 BINDING_HEADER_PAWN = "Pawn"
-BINDING_NAME_PAWN_TOGGLE_UI = L.KeyBindingShowUI 
-PAWN_TOGGLE_UI_DEFAULT_KEY = "P" 
-BINDING_NAME_PAWN_COMPARE_LEFT = L.KeyBindingCompareItemLeft 
-PAWN_COMPARE_LEFT_DEFAULT_KEY = "[" 
-BINDING_NAME_PAWN_COMPARE_RIGHT = L.KeyBindingCompareItemRight 
-PAWN_COMPARE_RIGHT_DEFAULT_KEY = "]" 
+BINDING_NAME_PAWN_TOGGLE_UI = L.KeyBindingShowUI
+PAWN_TOGGLE_UI_DEFAULT_KEY = "P"
+BINDING_NAME_PAWN_COMPARE_LEFT = L.KeyBindingCompareItemLeft
+PAWN_COMPARE_LEFT_DEFAULT_KEY = "["
+BINDING_NAME_PAWN_COMPARE_RIGHT = L.KeyBindingCompareItemRight
+PAWN_COMPARE_RIGHT_DEFAULT_KEY = "]"

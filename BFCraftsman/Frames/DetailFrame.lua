@@ -39,7 +39,6 @@ local function GetCharacters(id, t)
         tinsert(cache[id].chars, char)
     end
 
-
     return cache[id].chars
 end
 
@@ -78,8 +77,6 @@ local function CreateDetailFrame()
 
     local idText = AF.CreateFontString(detailFrame, "ID" .. AF.WrapTextInColor(" (" .. L["for reporting inappropriate user content"] .. ")", "darkgray"))
     AF.SetPoint(idText, "BOTTOMLEFT", idEditBox, "TOPLEFT", 2, 2)
-
-
 
     local favoriteButton = AF.CreateButton(detailFrame, nil, {"static", "sheet_cell_highlight"}, 20, 20)
     AF.SetPoint(favoriteButton, "TOPLEFT", idEditBox, "TOPRIGHT", 5, 0)
@@ -188,26 +185,26 @@ local function CreateDetailFrame()
                 w:SetTextColor(1, 1, 1, 1)
                 w:SetText(faction .. AF.WrapTextInColor(t.name, t.class))
                 w.prof:SetAlpha(1)
-                w.sortKey1 = 0 
+                w.sortKey1 = 0
                 currentCharFound = true
                 currentCharHighlight:SetParent(w)
                 AF.ClearPoints(currentCharHighlight)
                 AF.SetPoint(currentCharHighlight, "TOPLEFT", w, "TOP", 0, -1)
                 AF.SetPoint(currentCharHighlight, "BOTTOMRIGHT", w, -1, 1)
 
-            elseif AF.IsConnectedRealm(t.name) then 
+            elseif AF.IsConnectedRealm(t.name) then
                 w:SetTextColor(1, 1, 1, 1)
                 w:SetText(faction .. AF.WrapTextInColor(t.name, t.class))
                 w.prof:SetAlpha(1)
-                w.sortKey1 = 1 
+                w.sortKey1 = 1
 
             else
                 w:SetTextColor(1, 1, 1, 0.5)
                 w:SetText(faction .. AF.WrapTextInColor(t.name, "gray"))
                 w.prof:SetAlpha(0.5)
-                w.sortKey1 = 2 
+                w.sortKey1 = 2
             end
-            w.sortKey2 = w.prof:GetText() 
+            w.sortKey2 = w.prof:GetText()
         end
         currentCharHighlight:SetShown(currentCharFound)
 
@@ -229,7 +226,6 @@ function BFC.ShowDetailFrame(pane)
     if not detailFrame then
         CreateDetailFrame()
     end
-
 
     detailFrame:Load(pane)
     detailFrame:Show()

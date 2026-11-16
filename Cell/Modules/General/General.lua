@@ -15,9 +15,6 @@ local function CreateVisibilityPane()
     local visibilityPane = Cell.CreateTitledPane(generalTab, L["Visibility"], 205, 80)
     visibilityPane:SetPoint("TOPLEFT", generalTab, "TOPLEFT", 5, -5)
 
-
-
-
     hideBlizzardPartyCB = Cell.CreateCheckButton(visibilityPane, L["Hide Blizzard Party"], function(checked, self)
         CellDB["general"]["hideBlizzardParty"] = checked
 
@@ -76,6 +73,7 @@ local function CreateTooltipsPane()
     enableTooltipsCB = Cell.CreateCheckButton(tooltipsPane, L["Enabled"], function(checked, self)
         CellDB["general"]["enableTooltips"] = checked
         hideTooltipsInCombatCB:SetEnabled(checked)
+
         tooltipsAnchor:SetEnabled(checked)
         tooltipsAnchoredTo:SetEnabled(checked)
         tooltipsX:SetEnabled(checked)
@@ -95,7 +93,6 @@ local function CreateTooltipsPane()
         CellDB["general"]["hideTooltipsInCombat"] = checked
     end, L["Hide in Combat"], L["Hide tooltips for units"], L["This will not affect aura tooltips"])
     hideTooltipsInCombatCB:SetPoint("TOPLEFT", enableTooltipsCB, "BOTTOMLEFT", 0, -7)
-
 
     tooltipsAnchor = Cell.CreateDropdown(tooltipsPane, 137)
     tooltipsAnchor:SetPoint("TOPLEFT", hideTooltipsInCombatCB, "BOTTOMLEFT", 0, -25)
@@ -207,13 +204,13 @@ local function CreateNicknamePane()
         nicknameEB.tip:SetShown(text == "")
 
         if userChanged then
-            if CellDB["nicknames"]["mine"] ~= "" then 
-                if text ~= CellDB["nicknames"]["mine"] then 
+            if CellDB["nicknames"]["mine"] ~= "" then
+                if text ~= CellDB["nicknames"]["mine"] then
                     nicknameEB.confirmBtn:Show()
                 else
                     nicknameEB.confirmBtn:Hide()
                 end
-            elseif text ~= "" then 
+            elseif text ~= "" then
                 nicknameEB.confirmBtn:Show()
             else
                 nicknameEB.confirmBtn:Hide()
@@ -275,13 +272,13 @@ local function CreateMiscPane()
     alwaysUpdateAurasCB:SetPoint("TOPLEFT", 5, -27)
     alwaysUpdateAurasCB:SetEnabled(Cell.isMists)
 
-
     translitCB = Cell.CreateCheckButton(miscPane, L["Translit Cyrillic to Latin"], function(checked, self)
         CellDB["general"]["translit"] = checked
         Cell.Fire("TranslitNames")
     end)
     translitCB:SetPoint("TOPLEFT", alwaysUpdateAurasCB, "BOTTOMLEFT", 0, -9)
 
+    -- fix from MiliUI: 除錯主控台（同 /cell debug）
     local debugConsoleBtn = Cell.CreateButton(miscPane, L["Debug Console"], "accent-hover", {137, 20})
     debugConsoleBtn:SetPoint("TOPLEFT", translitCB, "BOTTOMLEFT", 0, -9)
     debugConsoleBtn:SetScript("OnClick", function()
@@ -343,6 +340,7 @@ local function CreateFramePriorityWidget(parent)
             if not self._enabled then return end
             self:StopMovingOrSizing()
             self:SetFrameStrata("LOW")
+
             C_Timer.After(0.05, function()
                 local b = F.GetMouseFocus()
                 if b ~= self and b and b._priority and b._enabled then
@@ -380,7 +378,6 @@ local function CreateLibGetFramePane()
     framePriorityWidget = CreateFramePriorityWidget(miscPane)
     framePriorityWidget:SetPoint("TOPLEFT", 5, -45)
 
-
     local framePriorityText = miscPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     framePriorityText:SetPoint("BOTTOMLEFT", framePriorityWidget, "TOPLEFT", 0, 7)
     framePriorityText:SetText(L["Frame priorities for LibGetFrame"])
@@ -410,6 +407,7 @@ local function ShowTab(tab)
         enableTooltipsCB:SetChecked(CellDB["general"]["enableTooltips"])
         hideTooltipsInCombatCB:SetEnabled(CellDB["general"]["enableTooltips"])
         hideTooltipsInCombatCB:SetChecked(CellDB["general"]["hideTooltipsInCombat"])
+
         tooltipsAnchor:SetEnabled(CellDB["general"]["enableTooltips"])
         tooltipsAnchor:SetSelectedValue(CellDB["general"]["tooltipsPosition"][1])
         tooltipsAnchoredTo:SetEnabled(CellDB["general"]["enableTooltips"])

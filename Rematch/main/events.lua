@@ -53,12 +53,12 @@ function rematch.events:Register(module,event,callback)
         register[event] = {}
     end
     local index = getModuleIndex(module,event)
-    if not index then 
+    if not index then
         tinsert(register[event],{module,callback})
         if not event:match("^REMATCH_") then
             events:RegisterEvent(event)
         end
-    elseif callback then 
+    elseif callback then
         register[event][index][2] = callback
     end
 end

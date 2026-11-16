@@ -1,9 +1,7 @@
 
 local MASQUE, Core = ...
 
-
 local error, pairs, select, type = error, pairs, select, type
-
 
 local HasSecrets = Core.HasSecrets
 
@@ -21,7 +19,6 @@ local SkinButton = Core.SkinButton
 
 local SetColor_Texture, SetPulse = Core.SetColor_Texture, Core.SetPulse
 
-
 local Group, GMT = {}, {}
 
 local C_Layers = {
@@ -35,7 +32,6 @@ local C_Layers = {
 	Pushed = true,
 	Shadow = true,
 }
-
 
 function GMT:AddButton(Button, Regions, Type, Strict)
 
@@ -252,7 +248,6 @@ function GMT:SetName(Name)
 	self.Group = Name
 	Core:UpdateSkinOptions(self)
 end
-
 
 function GMT:__Disable(Silent)
 	self.db.Disabled = true
@@ -497,7 +492,6 @@ function GMT:__Update(IsNew)
 	end
 end
 
-
 function GMT:SetCallback()
 	if self.ID == MASQUE then return end
 
@@ -508,6 +502,5 @@ function GMT:SetCallback()
 		self.CB_Warned = true
 	end
 end
-
 
 Core.Group_MT = {__index = GMT}

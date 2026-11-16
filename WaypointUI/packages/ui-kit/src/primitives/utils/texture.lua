@@ -5,7 +5,6 @@ local UIKit_Primitives_Utils_Texture = env.modules:New("packages\\ui-kit\\primit
 local Mixin = Mixin
 local type = type
 
-
 local TEXTURE_PORT_METHODS = {
     "SetDesaturated"
 }
@@ -79,12 +78,12 @@ function TextureMixin:SetBackdrop(info)
 end
 
 function TextureMixin:SetAtlas(info)
-    if type(info) == "string" then 
+    if type(info) == "string" then
         self.__Texture:SetAtlas(info)
         self.__Texture:SetTextureSliceMargins(0, 1, 0, 1)
         self.__Texture:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
         self.__Texture:SetTexCoord(0, 1, 0, 1)
-    else 
+    else
         self:SetNineSlice(info.path, info.inset, info.scale)
         self.__Texture:SetTexCoord(info.left, info.right, info.top, info.bottom)
     end

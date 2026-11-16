@@ -1,14 +1,3 @@
--- * ------------------------------------------------------
--- * StylePicker.lua
--- * First-run art style choice, and the way back to it later.
--- * ------------------------------------------------------
---
--- Shown once, on the first login after installing.  It is deliberately
--- shown BEFORE the main window is built: picking a style then costs
--- nothing, because no frame has been coloured yet.  Changing it later is
--- the expensive case - every frame already carries the old theme's
--- colours in its backdrop - so that path asks for a reload instead of
--- pretending it can repaint them.
 
 local _, MCLcore = ...
 local C = MCLcore.C
@@ -20,11 +9,6 @@ local Picker = MCLcore.StylePicker
 local DIALOG_W, DIALOG_H = 460, 300
 local CARD_W, CARD_H = 196, 170
 
--- ---------------------------------------------------------
--- A small mock of the MCL window, drawn in a theme's own
--- colours.  Describing the two styles in words is far less
--- use than showing the player the actual palette.
--- ---------------------------------------------------------
 local function BuildPreview(parent, theme)
     local colors = theme.colors
     local function col(token, fallbackAlpha)
@@ -42,7 +26,6 @@ local function BuildPreview(parent, theme)
     p:SetBackdropColor(col("SURFACE_WINDOW"))
     p:SetBackdropBorderColor(col("BORDER_STRONG"))
 
-    -- title bar
     local bar = p:CreateTexture(nil, "ARTWORK")
     bar:SetPoint("TOPLEFT", 1, -1)
     bar:SetPoint("TOPRIGHT", -1, -1)
@@ -54,14 +37,12 @@ local function BuildPreview(parent, theme)
     title:SetText("MCL")
     title:SetTextColor(col("TEXT_ACCENT"))
 
-    -- sidebar
     local nav = p:CreateTexture(nil, "ARTWORK")
     nav:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, 0)
     nav:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 1, 1)
     nav:SetWidth(44)
     nav:SetColorTexture(col("SURFACE_SUNKEN"))
 
-    -- a selected nav row and two quiet ones
     local rows = { "SURFACE_SELECTED", "SURFACE_RAISED", "SURFACE_RAISED" }
     for i, token in ipairs(rows) do
         local r = p:CreateTexture(nil, "OVERLAY")
@@ -70,7 +51,6 @@ local function BuildPreview(parent, theme)
         r:SetColorTexture(col(token))
     end
 
-    -- a card with a progress bar, the thing the window is mostly made of
     local card = CreateFrame("Frame", nil, p, "BackdropTemplate")
     card:SetPoint("TOPLEFT", nav, "TOPRIGHT", 6, -4)
     card:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -6, 6)
@@ -102,7 +82,6 @@ local function BuildPreview(parent, theme)
     return p
 end
 
--- ---------------------------------------------------------
 local function BuildCard(parent, themeKey, onPick)
     local theme = C.THEMES[themeKey]
     local card = CreateFrame("Button", nil, parent, "BackdropTemplate")
@@ -113,8 +92,6 @@ local function BuildCard(parent, themeKey, onPick)
         edgeSize = 2,
     })
 
-    -- The dialog itself is drawn in the ACTIVE theme; each card is drawn
-    -- in the theme it offers, so the two sit side by side as themselves.
     local function paint(hover)
         local active = C.COLORS
         card:SetBackdropColor(active.SURFACE_PANEL[1], active.SURFACE_PANEL[2],
@@ -156,11 +133,6 @@ local function BuildCard(parent, themeKey, onPick)
     return card
 end
 
--- ---------------------------------------------------------
--- needsReload: a later change from the settings panel cannot repaint
--- frames that already exist, so it offers a reload instead of claiming
--- the switch has happened.
--- ---------------------------------------------------------
 function Picker:Show(needsReload)
     if self.frame and self.frame:IsShown() then return end
 
@@ -210,7 +182,7 @@ function Picker:Show(needsReload)
         C.ApplyTheme(key)
         f:Hide()
         if needsReload and previous and previous ~= key then
-            -- Frames already built still hold the old colours.
+
             Picker:EnsureReloadPrompt()
             StaticPopup_Show("MCL_STYLE_RELOAD")
         end
@@ -227,8 +199,7 @@ function Picker:Show(needsReload)
             f.cards[i] = card
         end
     else
-        -- Reopened from settings: the click handler closes over `pick`,
-        -- which closes over this call's `needsReload`, so rebind it.
+
         for i, card in ipairs(f.cards) do
             local key = C.THEME_ORDER[i]
             card:SetScript("OnClick", function() pick(key) end)
@@ -238,10 +209,9 @@ function Picker:Show(needsReload)
     f:Show()
 end
 
--- Shown once per install.
 function Picker:MaybePromptOnLogin()
     if MCL_SETTINGS and MCL_SETTINGS.artStyleChosen then return end
-    -- A beat after login so it does not fight the loading screen.
+
     if C_Timer and C_Timer.After then
         C_Timer.After(1.5, function() Picker:Show(false) end)
     else
@@ -249,11 +219,6 @@ function Picker:MaybePromptOnLogin()
     end
 end
 
--- The reload prompt is registered on demand, not at file load.  Writing
--- into Blizzard's StaticPopupDialogs is ordinary addon practice, but it
--- is still a write into a Blizzard global at load time, and only a
--- player who changes style after the fact ever needs it - never the
--- login path this file otherwise exists for.
 local reloadPromptRegistered = false
 
 function Picker:EnsureReloadPrompt()

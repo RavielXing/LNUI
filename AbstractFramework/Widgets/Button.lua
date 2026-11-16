@@ -27,12 +27,10 @@ local function RegisterMouseDownUp(b)
     end)
 end
 
-
-
 local AF_ButtonMixin = {}
 
 function AF_ButtonMixin:HandleMouseDownText()
-    if self.texture and self.texture:IsShown() and self.textureJustifyH ~= "RIGHT" then 
+    if self.texture and self.texture:IsShown() and self.textureJustifyH ~= "RIGHT" then
         return
     end
     self.text:AdjustPointsOffset(0, -AF.GetOnePixelForRegion(self))
@@ -108,7 +106,6 @@ end
 function AF_ButtonMixin:SetTextJustifyH(justify)
     self.text:SetJustifyH(justify)
 end
-
 
 function AF_ButtonMixin:SetTextPadding(padding)
     self.textPadding = padding
@@ -449,7 +446,7 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
         bg:SetColorTexture(AF.GetColorRGB(backgroundColor or "background", 1))
     end
 
-    b.accentColor = AF.GetAddonAccentColorName() 
+    b.accentColor = AF.GetAddonAccentColorName()
     b:SetColor(color)
 
     if not AF.isVanilla then
@@ -853,7 +850,7 @@ function AF_SwitchMixin:SetSelectedValue(value, force)
     for _, b in ipairs(self.buttons) do
         if b.value == value then
             if force then
-                b.isSelected = nil 
+                b.isSelected = nil
             end
             b:SilentClick()
             break
@@ -878,8 +875,6 @@ end
 function AF_SwitchMixin:SetOnSelect(callback)
     self.callback = callback
 end
-
-
 
 function AF_SwitchMixin:SetLabel(label)
     if not self.label then
@@ -916,16 +911,6 @@ function AF_SwitchMixin:SetLabels(labels)
             AF.SetPoint(buttons[i].highlight, "BOTTOMLEFT", 1, 1)
             AF.SetPoint(buttons[i].highlight, "BOTTOMRIGHT", -1, 1)
             AF.SetHeight(buttons[i].highlight, 1)
-
-
-
-
-
-
-
-
-
-
 
             buttons[i]:SetScript("OnClick", function(self)
                 if self.isSelected then return end
@@ -1023,7 +1008,6 @@ function AF.CreateSwitch(parent, width, height)
 
     Mixin(switch, AF_SwitchMixin)
     Mixin(switch, AF_BaseWidgetMixin)
-
 
     AF.AddToPixelUpdater_OnShow(switch)
 

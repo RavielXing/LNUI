@@ -340,6 +340,9 @@ end
 
 local SummaryGrid = Addon:NewClass('SummaryGrid', UI:GetClass('ListCell'))
 
+-- 说明被暴雪隐藏时的占位，跟提示框同一个：暴雪全局有就用它，没有就用本地化兜底；文件加载时取一次。
+local HIDDEN_COMMENT_TEXT = rawget(_G, 'CENSORED_LFG_COMMENT') or L['说明已被隐藏']
+
 function SummaryGrid:Constructor()
     local ExpirationTime = self:CreateFontString(nil, 'ARTWORK', 'GameFontGreenSmall') do
         ExpirationTime:SetWidth(35)
@@ -442,7 +445,10 @@ function SummaryGrid:SetActivity(activity)
     self.Spinner:SetShown(pendingStatus == 'applied')
     -- comment是secret时SetText会中断整行格式化，先清空；secret文本本身读不出来。
     local comment = activity:GetComment()
-    if issecretvalue(comment) then
+    if activity:IsTitleHidden() then
+        -- 暴雪替玩家藏起来的说明，列表这一格也别露原文。
+        self.Summary:SetText(HIDDEN_COMMENT_TEXT)
+    elseif issecretvalue(comment) then
         self.Summary:SetText('')
     else
         self.Summary:SetText(comment or '')

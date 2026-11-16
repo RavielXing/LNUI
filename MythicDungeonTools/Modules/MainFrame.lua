@@ -18,15 +18,12 @@ local frameInitializedCallbacks = {}
 
 local db
 
----Whether none of the window (sidebar, side panel and both bars) lies inside the Root.
 local function isOffScreen(f)
   local width, height = MDT.UI.Root:GetSize()
   return f.navigationSidebar:GetLeft() >= width or f.sidePanel:GetRight() <= 0
       or f.bottomPanel:GetBottom() >= height or f.topPanel:GetTop() <= 0
 end
 
----How far the window must move for all of it (sidebar, side panel and both bars) to lie inside the Root.
----@return number dx, number dy
 local function onScreenShift(f)
   local width, height = MDT.UI.Root:GetSize()
   local dx = max(0, -f.navigationSidebar:GetLeft()) + min(0, width - f.sidePanel:GetRight())
@@ -34,17 +31,12 @@ local function onScreenShift(f)
   return dx, dy
 end
 
----Anchors the window's saved point to the same named point of the Root, offset by x, y.
 local function anchorWindow(x, y)
   local f = MDT.main_frame
   f:ClearAllPoints()
   f:SetPoint(db.anchorFrom, MDT.UI.Root, db.anchorTo, x, y)
 end
 
----Saves where the user moved or resized the normal window to. A window dropped partly off screen stays there, as users
----do on purpose to hide part of it, such as the pull list; one with none of it left on screen goes back to where it
----was. A resized window moves fully on screen unless the user parked it partly off screen.
----@param dropped boolean? the user dragged the window there
 local function saveWindowPlacement(dropped)
   local f, Root = MDT.main_frame, MDT.UI.Root
   if isOffScreen(f) then
@@ -52,7 +44,7 @@ local function saveWindowPlacement(dropped)
     return
   end
   local point, relativeTo, relativePoint, x, y = f:GetPoint()
-  -- The client may leave a moved or sized window anchored to another frame, or by two different points.
+
   if point ~= relativePoint or (relativeTo ~= Root and relativeTo ~= UIParent) then
     point, relativePoint = "TOPLEFT", "TOPLEFT"
     x, y = f:GetLeft() - Root:GetLeft(), f:GetTop() - Root:GetTop()
@@ -162,7 +154,7 @@ function MDT:HideInterface()
 end
 
 function MDT:CreateMenu()
-  -- Close button
+
   local UI = MDT.UI
   local closeButton = UI.CloseButton(self.main_frame, { onClick = function() self:HideInterface() end })
   closeButton:SetPoint("TOPRIGHT", self.main_frame.sidePanel, "TOPRIGHT", -4, -4)
@@ -180,7 +172,6 @@ function MDT:CreateMenu()
   maximizeButton:SetFrameLevel(10)
   self.main_frame.maximizeButton = maximizeButton
 
-  --Resize Handle
   self.main_frame.resizer = CreateFrame("BUTTON", nil, self.main_frame.sidePanel)
   local resizer = self.main_frame.resizer
   resizer:SetPoint("BOTTOMRIGHT", self.main_frame.sidePanel, "BOTTOMRIGHT", 7, -7)
@@ -226,21 +217,17 @@ function MDT:CreateMenu()
   resizer:SetHighlightTexture(highlight)
 end
 
----GetDefaultMapPanelSize
 function MDT:GetDefaultMapPanelSize()
   return sizex, sizey
 end
 
----GetScale
----Returns scale factor stored in db
 function MDT:GetScale()
   if not db.scale then db.scale = 1 end
   return db.scale
 end
 
 local oldScrollValues = {}
----StartScaling
----Stores values when we start scaling the frame
+
 function MDT:StartScaling()
   local f = self.main_frame
   oldScrollValues.oldScrollH = f.scrollFrame:GetHorizontalScroll()
@@ -251,8 +238,6 @@ function MDT:StartScaling()
   self:POI_HideAllPoints()
 end
 
----SetScale
----Scales the map frame and it's sub frames to a factor and stores the scale in db
 function MDT:SetScale(scale)
   local f = self.main_frame
   local newSizex = sizex * scale
@@ -277,8 +262,6 @@ function MDT:SetScale(scale)
   db.nonFullscreenScale = scale
 end
 
----@param screenWidth number? the Root's width in its own units, default its current one
----@param screenHeight number? the Root's height in its own units, default its current one
 function MDT:GetFullScreenSizes(screenWidth, screenHeight)
   if not screenWidth then screenWidth, screenHeight = MDT.UI.Root:GetSize() end
   local newSizey = screenHeight - (panelHeight * 2)
@@ -290,19 +273,15 @@ function MDT:GetFullScreenSizes(screenWidth, screenHeight)
     newSizey = newSizex * (sizey / sizex)
     isNarrow = true
   end
-  local scale = newSizey / sizey --use this for adjusting NPC / POI positions later
+  local scale = newSizey / sizey
   return newSizex, newSizey, scale, isNarrow
 end
 
----The normal (not maximized) window's scale as shown: the saved one, shrunk to fit the Root. The saved scale stays as
----the user left it, so the window grows back when the Root does.
 function MDT:GetNormalWindowScale()
   local _, _, fullscreenScale = MDT:GetFullScreenSizes()
   return min(db.nonFullscreenScale, fullscreenScale)
 end
 
----Anchors the normal window at the saved position, moved just enough for all of it to lie inside the Root. A window
----the user parked partly off screen only moves once none of it shows. The saved position stays as the user left it.
 function MDT:PlaceNormalWindow()
   anchorWindow(db.xoffset, db.yoffset)
   if db.windowPartlyOffScreen and not isOffScreen(MDT.main_frame) then return end
@@ -310,16 +289,12 @@ function MDT:PlaceNormalWindow()
   anchorWindow(db.xoffset + dx, db.yoffset + dy)
 end
 
----Where a named point (e.g. "TOPLEFT") lies on a box, as fractions of its width from the left and height from the bottom.
 local function pointFractions(point)
   local x = point:find("LEFT") and 0 or point:find("RIGHT") and 1 or 0.5
   local y = point:find("TOP") and 1 or point:find("BOTTOM") and 0 or 0.5
   return x, y
 end
 
----The normal window's visible top left corner (sidebar and top bar included) from the Root's top left, and its visible
----height, in Root units. While maximized this is where the saved placement puts the normal window.
----@return number left, number top, number height
 local function normalWindowCorner()
   local f, Root = MDT.main_frame, MDT.UI.Root
   if not MDT:IsShownMaximized() then
@@ -336,13 +311,12 @@ local function normalWindowCorner()
   return left - MDT:GetNavigationSidebarWidth(), top + panelHeight - rootHeight, height + 2 * panelHeight
 end
 
----Refits the window to the Root, whose size in its own units changes with the MDT scale and the screen's aspect ratio.
 local function fitToRoot()
   local f = MDT.main_frame
   local fullWidth, fullHeight, fullscreenScale = MDT:GetFullScreenSizes()
   local minScale = min(minNonFullscreenScale, fullscreenScale)
   f:SetResizeBounds(sizex * minScale, sizey * minScale, sizex * fullscreenScale, sizey * fullscreenScale)
-  -- /mdt reset clears db.maximized and leaves the layout to this refit.
+
   local shownMaximized = MDT:IsShownMaximized()
   if db.maximized then
     if not shownMaximized or abs(f:GetWidth() - fullWidth) > 0.5 or abs(f:GetHeight() - fullHeight) > 0.5 then MDT:Maximize() end
@@ -357,9 +331,6 @@ MDT.UI.OnRootResized(function()
   if framesInitialized then fitToRoot() end
 end)
 
----Sets the MDT scale (1 = 100%) and saves it. The normal window keeps its top left corner and its height on screen:
----before rescaling, it is saved anchored by its top left at the map scale that fills the same height at the new scale,
----at most one that fits the Root at the new scale.
 function MDT:SetUserScale(scale)
   scale = MDT.UI.ClampUserScale(scale)
   if not framesInitialized or scale == db.uiScale then
@@ -367,7 +338,7 @@ function MDT:SetUserScale(scale)
     return
   end
   local left, top, height = normalWindowCorner()
-  -- How many new Root units one old Root unit spans.
+
   local ratio = db.uiScale / scale
   local rootWidth, rootHeight = MDT.UI.Root:GetSize()
   local _, _, fullscreenScale = MDT:GetFullScreenSizes(rootWidth * ratio, rootHeight * ratio)
@@ -377,8 +348,7 @@ function MDT:SetUserScale(scale)
   db.xoffset = left * ratio + MDT:GetNavigationSidebarWidth()
   db.yoffset = top * ratio - panelHeight
   db.uiScale = MDT.UI.SetUserScale(scale)
-  -- The client may report the Root's new size during the rescale, later or not at all, and may still return its old
-  -- size until the next frame: refit on the next frame either way.
+
   C_Timer.After(0, fitToRoot)
 end
 
@@ -425,7 +395,7 @@ function MDT:MakeTopBottomTextures(frame)
     frame.topPanelString:SetTextColor(1, 1, 1, 1)
     frame.topPanelString:SetJustifyH("CENTER")
     frame.topPanelString:SetJustifyV("MIDDLE")
-    --frame.topPanelString:SetWidth(600)
+
     frame.topPanelString:SetHeight(20)
     frame.topPanelString:SetText("Mythic Dungeon Tools")
     frame.topPanelString:ClearAllPoints()
@@ -473,10 +443,10 @@ function MDT:MakeTopBottomTextures(frame)
   frame.bottomLeftPanelString:SetJustifyV("MIDDLE")
   frame.bottomLeftPanelString:SetPoint("LEFT", frame.bottomPanel, "LEFT", 0, 0)
   frame.bottomLeftPanelString:SetTextColor(1, 1, 1, 1)
-  ---@diagnostic disable-next-line: redundant-parameter
+
   frame.bottomLeftPanelString:SetText(" v"..C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version"))
   frame.bottomLeftPanelString:Show()
-  --add clickarea
+
   frame.bottomLeftPanelString.clickArea = CreateFrame("Button", "MDTBottomLeftPanelClickArea", frame)
   local clickArea = frame.bottomLeftPanelString.clickArea
   clickArea:Show()
@@ -587,7 +557,6 @@ function MDT:MakeSidePanel(frame)
 
 end
 
----Leaves fullscreen and restores the default window position and size and MDT scale 100%.
 function MDT:ResetMainFramePos()
   MDT:Async(function()
     if not framesInitialized then MDT:StartMainFrameInitialization() end
@@ -600,7 +569,7 @@ function MDT:ResetMainFramePos()
     db.windowPartlyOffScreen = defaults.windowPartlyOffScreen
     local rescaled
     db.uiScale, rescaled = MDT.UI.SetUserScale(defaults.uiScale)
-    -- A rescaled Root changes size, and its refit lays the window out.
+
     if not rescaled then MDT:Minimize() end
     MDT:Settings_Refresh()
   end, 'resetMainFramePos')
@@ -667,10 +636,9 @@ function MDT:InitializeMainFrame()
   main_frame.mainFrametex:SetDrawLayer(canvasDrawLayer, -5)
   main_frame.mainFrametex:SetColorTexture(unpack(MDT.BackdropColor))
 
-  ---@diagnostic disable-next-line: redundant-parameter
   local version = C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version"):gsub("%.", "")
   db.version = tonumber(version)
-  -- Set frame position
+
   anchorWindow(db.xoffset, db.yoffset)
   main_frame.contextDropdown = CreateFrame("frame", "MDTContextDropDown", nil, "UIDropDownMenuTemplate")
   MDT:CheckCurrentZone(true)
@@ -698,7 +666,6 @@ function MDT:InitializeMainFrame()
   MDT:POI_CreateDropDown(main_frame)
   MDT:SetupPrePatchWarning()
 
-  --devMode
   if db.devMode and MDT.CreateDevPanel then
     MDT:CreateDevPanel(MDT.main_frame)
   end
@@ -711,25 +678,12 @@ function MDT:InitializeMainFrame()
   end
   MDT:UpdateSectionVisibility()
 
-  --ping
-  --MDT.ping = CreateFrame("PlayerModel", nil, MDT.main_frame.mapPanelFrame)
-  --local ping = MDT.ping
-  --ping:SetModel("interface/minimap/ping/minimapping.m2")
-  --ping:SetModel(120590)
-  --ping:SetPortraitZoom(1)
-  --ping:SetCamera(1)
-  -- ping:SetFrameLevel(50)
-  -- ping:SetFrameStrata("DIALOG")
-  -- ping.mySize = 45
-  -- ping:SetSize(ping.mySize, ping.mySize)
-  -- ping:Hide()
-
   MDT:UpdateMap()
   MDT:UpdateSectionVisibility()
   coroutine.yield()
 
   framesInitialized = true
-  --Maximize if needed
+
   if db.maximized then MDT:Maximize() end
   fitToRoot()
   initSpinner:Hide()

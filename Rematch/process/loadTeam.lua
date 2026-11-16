@@ -4,10 +4,9 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.loadTeam = {}
 
-
-local loadPlan = {} 
-local timeout = 0 
-local loadingTeamID 
+local loadPlan = {}
+local timeout = 0
+local loadingTeamID
 
 local startLoad, runLoad, finishLoad
 local getExcludePetIDs
@@ -16,7 +15,7 @@ local unplanned = {}
 
 function rematch.loadTeam:LoadTeamID(teamID)
     if rematch.loadouts:CantSwapPets() then
-        return 
+        return
     end
     if teamID and rematch.savedTeams[teamID] then
         rematch.rebuild:ValidateTeamID(teamID,true)
@@ -61,7 +60,7 @@ function rematch.loadTeam:FindHealthiestPetID(petID,excludePetIDs,allowPetID)
         end
     end
     if bestPetID and petID~=bestPetID and excludePetIDs then
-        excludePetIDs[bestPetID] = true 
+        excludePetIDs[bestPetID] = true
     end
     return bestPetID
 end
@@ -96,7 +95,6 @@ function rematch.loadTeam:AssertHealthiestPet()
     end
 end
 
-
 function startLoad(teamID)
     wipe(loadPlan)
     local team = teamID and rematch.savedTeams[teamID]
@@ -104,7 +102,7 @@ function startLoad(teamID)
         local randomRules = C.RANDOM_RULES_LENIENT
         for i=1,3 do
             if rematch.loadouts:GetSpecialPetIDType(team.pets[slot])~="random" then
-                randomRules = settings.RandomPetRules 
+                randomRules = settings.RandomPetRules
             end
         end
 
@@ -120,22 +118,22 @@ function startLoad(teamID)
             end
         end
 
-        rematch.queue:Update(teamID) 
-        local pickIndex = 1 
+        rematch.queue:Update(teamID)
+        local pickIndex = 1
 
         wipe(unplanned)
 
         for slot=1,3 do
             local petID = team.pets[slot]
-            rematch.loadouts:SetSlotPetID(slot,petID) 
+            rematch.loadouts:SetSlotPetID(slot,petID)
             if petID then
                 local petInfo = rematch.petInfo:Fetch(petID)
-                if petID==0 then 
+                if petID==0 then
                     local levelingPetID = rematch.queue:GetTopPick(pickIndex)
                     if levelingPetID then
-                        tinsert(loadPlan,{slot,levelingPetID}) 
-                        excludePetIDs[levelingPetID] = true 
-                    elseif settings.QueueRandomWhenEmpty then 
+                        tinsert(loadPlan,{slot,levelingPetID})
+                        excludePetIDs[levelingPetID] = true
+                    elseif settings.QueueRandomWhenEmpty then
                         local levelingPetID = rematch.randomPets:PickRandomPetID({excludePetIDs=excludePetIDs,levelable=(not settings.QueueRandomMaxLevel)})
                         if levelingPetID then
                             tinsert(loadPlan,{slot,levelingPetID})
@@ -145,8 +143,8 @@ function startLoad(teamID)
                     pickIndex = pickIndex + 1
                 elseif petInfo.idType=="pet" and petInfo.isValid and petInfo.isOwned and petInfo.isSummonable then
                     local ability1,ability2,ability3 = rematch.petTags:GetAbilities(team.tags[slot])
-                    local allowPetID = rematch.loadouts:GetLoadoutInfo(slot) 
-                    local healthiestPetID = rematch.loadTeam:FindHealthiestPetID(petID,excludePetIDs,allowPetID) 
+                    local allowPetID = rematch.loadouts:GetLoadoutInfo(slot)
+                    local healthiestPetID = rematch.loadTeam:FindHealthiestPetID(petID,excludePetIDs,allowPetID)
                     tinsert(loadPlan,{slot,healthiestPetID,ability1,ability2,ability3})
                     excludePetIDs[healthiestPetID] = true
                 elseif petInfo.idType=="pet" and not petInfo.isValid then
@@ -160,15 +158,15 @@ function startLoad(teamID)
                     local randomPetID = rematch.randomPets:PickRandomPetID({petType=petType,rules=randomRules,excludePetIDs=excludePetIDs})
                     if randomPetID then
                         local petInfo = rematch.petInfo:Fetch(randomPetID)
-                        if settings.RandomAbilitiesToo then 
+                        if settings.RandomAbilitiesToo then
                             tinsert(loadPlan,{slot,randomPetID,petInfo.abilityList[1+(random(100)>50 and 3 or 0)],petInfo.abilityList[2+(random(100)>50 and 3 or 0)],petInfo.abilityList[3+(random(100)>50 and 3 or 0)]})
-                        else 
+                        else
                             tinsert(loadPlan,{slot,randomPetID})
                         end
                         if settings.WarnWhenRandomNot25 and (not petInfo.level or petInfo.level<25) then
                             unplanned[slot] = {problem=C.UNPLANNED_LOW_LEVEL,petID=randomPetID}
                         end
-                        excludePetIDs[randomPetID] = true 
+                        excludePetIDs[randomPetID] = true
                     end
                 elseif not settings.DontWarnMissing then
                     unplanned[slot] = {problem=C.UNPLANNED_PET_MISSING,petID=petID}
@@ -177,35 +175,35 @@ function startLoad(teamID)
         end
 
     end
-    timeout = 0 
-    runLoad() 
+    timeout = 0
+    runLoad()
 end
 
 function updatePlan()
-    local somethingNeedsLoaded = false 
+    local somethingNeedsLoaded = false
     for _,plan in ipairs(loadPlan) do
         local slot,petID,ability1,ability2,ability3 = unpack(plan)
         if type(slot)~="number" and not (slot==1 or slot==2 or slot==3) then
-            plan[1] = "remove" 
+            plan[1] = "remove"
         else
             local loadedPetID,loadedAbility1,loadedAbility2,loadedAbility3,loadedLocked = C_PetJournal.GetPetLoadOutInfo(slot)
             if loadedLocked then
-                plan[1] = "remove" 
+                plan[1] = "remove"
             else
                 if petID and loadedPetID==petID then
-                    plan[2] = nil 
+                    plan[2] = nil
                 end
                 if not ability1 or ability1==0 or (ability1 and loadedAbility1==ability1) then
-                    plan[3] = nil 
+                    plan[3] = nil
                 end
                 if not ability2 or ability2==0 or (ability2 and loadedAbility2==ability2) then
-                    plan[4] = nil 
+                    plan[4] = nil
                 end
                 if not ability3 or ability3==0 or (ability3 and loadedAbility3==ability3) then
-                    plan[5] = nil 
+                    plan[5] = nil
                 end
                 if not plan[2] and not plan[3] and not plan[4] and not plan[5] then
-                    plan[1] = "remove" 
+                    plan[1] = "remove"
                 end
             end
         end
@@ -221,20 +219,20 @@ function updatePlan()
 end
 
 function runLoad()
-    if timeout<C.TEAM_LOAD_TIMEOUT and updatePlan() then 
+    if timeout<C.TEAM_LOAD_TIMEOUT and updatePlan() then
         timeout = timeout + 1
         for _,plan in ipairs(loadPlan) do
-            if plan[2] then 
+            if plan[2] then
                 rematch.loadouts:SlotPet(plan[1],plan[2])
             end
             if plan[3] then
-                C_PetJournal.SetAbility(plan[1],1,plan[3]) 
+                C_PetJournal.SetAbility(plan[1],1,plan[3])
             end
             if plan[4] then
-                C_PetJournal.SetAbility(plan[1],2,plan[4]) 
+                C_PetJournal.SetAbility(plan[1],2,plan[4])
             end
             if plan[5] then
-                C_PetJournal.SetAbility(plan[1],3,plan[5]) 
+                C_PetJournal.SetAbility(plan[1],3,plan[5])
             end
         end
         if updatePlan() then
@@ -253,7 +251,7 @@ function finishLoad()
     end
     for slot=1,3 do
         local petID = team.pets[slot]
-        rematch.loadouts:SetSlotPetID(slot,petID) 
+        rematch.loadouts:SetSlotPetID(slot,petID)
     end
     if rematch.layout:GetSubview()=="target" and not rematch.loadedTargetPanel:ShouldShowTarget() then
         rematch.frame:Configure()
@@ -272,7 +270,7 @@ function rematch.loadTeam:WarnProblemLoads()
         if unplanned[slot] and unplanned[slot].problem==C.UNPLANNED_PET_MISSING then
             problem = C.UNPLANNED_PET_MISSING
         elseif not problem and unplanned[slot] and unplanned[slot].problem==C.UNPLANNED_LOW_LEVEL then
-            problem = C.UNPLANNED_LOW_LEVEL 
+            problem = C.UNPLANNED_LOW_LEVEL
         end
     end
     if not problem then
@@ -285,7 +283,7 @@ function rematch.loadTeam:WarnProblemLoads()
         refreshFunc = function(self,info,subject,firstRun)
             self.Text:SetText(problem==C.UNPLANNED_PET_MISSING and L["Pets are missing in the team just loaded."] or L["A low level random pet just loaded."])
             self.CheckButton:SetText(problem==C.UNPLANNED_PET_MISSING and L["Don't Warn About Missing Pets"] or L["Warn For Pets Below Max Level"])
-            self.CheckButton:SetChecked(problem==C.UNPLANNED_LOW_LEVEL) 
+            self.CheckButton:SetChecked(problem==C.UNPLANNED_LOW_LEVEL)
             for i=1,3 do
                 local petID
                 if unplanned[i] and unplanned[i].problem==problem then

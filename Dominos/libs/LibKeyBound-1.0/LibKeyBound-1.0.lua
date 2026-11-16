@@ -2,7 +2,6 @@
 local MAJOR = 'LibKeyBound-1.0'
 local MINOR = 100000 + 4
 
-
 local LibKeyBound, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not LibKeyBound then return end
@@ -14,6 +13,7 @@ LibKeyBound.events = LibKeyBound.events or _G.LibStub('CallbackHandler-1.0'):New
 
 local L = LibKeyBoundLocale10
 LibKeyBound.L = L
+
 LibKeyBound.Binder = LibKeyBound.Binder or {}
 
 local SaveBindings = SaveBindings or AttemptToSaveBindings
@@ -139,7 +139,6 @@ function LibKeyBound:Initialize()
 	LibKeyBound.initialized = true
 end
 
-
 LibKeyBound.colorKeyBoundMode = LibKeyBound.colorKeyBoundMode or { 0, 1, 1, 0.5 }
 
 function LibKeyBound:SetColorKeyBoundMode(r, g, b, a)
@@ -154,7 +153,6 @@ end
 function LibKeyBound:GetColorKeyBoundMode()
 	return unpack(LibKeyBound.colorKeyBoundMode)
 end
-
 
 function LibKeyBound:PLAYER_REGEN_ENABLED()
 	if self.enabled then
@@ -171,7 +169,6 @@ function LibKeyBound:PLAYER_REGEN_DISABLED()
 	end
 end
 
-
 function LibKeyBound:Toggle()
 	if (LibKeyBound:IsShown()) then
 		LibKeyBound:Deactivate()
@@ -179,7 +176,6 @@ function LibKeyBound:Toggle()
 		LibKeyBound:Activate()
 	end
 end
-
 
 function LibKeyBound:Activate()
 	if not self:IsShown() then
@@ -197,7 +193,6 @@ function LibKeyBound:Activate()
 	end
 end
 
-
 function LibKeyBound:Deactivate()
 	if self:IsShown() then
 		self.enabled = nil
@@ -208,11 +203,9 @@ function LibKeyBound:Deactivate()
 	end
 end
 
-
 function LibKeyBound:IsShown()
 	return self.enabled
 end
-
 
 function LibKeyBound:Set(button)
 	local bindFrame = self.frame
@@ -234,7 +227,6 @@ function LibKeyBound:Set(button)
 		bindFrame:Hide()
 	end
 end
-
 
 function LibKeyBound:ToShortKey(key)
 	if key then
@@ -281,9 +273,6 @@ function LibKeyBound:ToShortKey(key)
 		return key
 	end
 end
-
-
-
 
 function LibKeyBound.Binder:Create()
 	local binder = CreateFrame('Button')
@@ -421,9 +410,6 @@ function LibKeyBound.Binder:OnLeave()
 	LibKeyBound:Set(nil)
 	GameTooltip:Hide()
 end
-
-
-
 
 function LibKeyBound.Binder:ToBinding(button)
 	return format('CLICK %s:LeftButton', button:GetName())

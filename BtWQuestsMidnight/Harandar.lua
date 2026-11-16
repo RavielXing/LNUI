@@ -94,140 +94,140 @@ Database:AddChain(Chain.OfCavesAndCradles, {
         id = 86944,
     },
     items = {
-        { 
+        {
             type = "quest",
             id = 89402,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86899,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86900,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86901,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86929,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86907,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86911,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90094,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90095,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86912,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86913,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86914,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86956,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86910,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 89034,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86973,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86942,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86944,
             x = 0,
@@ -297,164 +297,164 @@ Database:AddChain(Chain.CallOfTheGoddess, {
             id = 237786,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86930,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86864,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86836,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86851,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86855,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86856,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86857,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86858,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86859,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86860,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86861,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86862,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86865,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 94677,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86866,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86882,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86867,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86877,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86880,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86881,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86890,
             x = 0,
@@ -527,87 +527,87 @@ Database:AddChain(Chain.Emergence, {
             id = 241742,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86883,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86884,
             x = -1,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86885,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86887,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86891,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86892,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86894,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86896,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86897,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 86898,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 93651,
             aside = true,
@@ -688,26 +688,26 @@ Database:AddChain(Chain.AGoblinInHarandar, {
             id = 242593,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90533,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90534,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90535,
             x = 0,
@@ -767,7 +767,7 @@ Database:AddChain(Chain.TheLegendOfAlnsharan, {
     active = {
         type = "quest",
         ids = {
-            90467, 90468, 
+            90467, 90468,
         },
         status = { "active", "completed", },
     },
@@ -781,41 +781,41 @@ Database:AddChain(Chain.TheLegendOfAlnsharan, {
             id = 242358,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90467,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90468,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90469,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90470,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90474,
             x = 0,
@@ -887,15 +887,15 @@ Database:AddChain(Chain.LateBloomers, {
             id = 242650,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90537,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -903,14 +903,14 @@ Database:AddChain(Chain.LateBloomers, {
             id = 90540,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 90569,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -918,7 +918,7 @@ Database:AddChain(Chain.LateBloomers, {
             id = 90963,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -993,33 +993,33 @@ Database:AddChain(Chain.TheGreenspeakersVigil, {
             id = 246607,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91346,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91359,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91360,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91361,
             x = 0,
@@ -1091,48 +1091,48 @@ Database:AddChain(Chain.PerilAmongPetals, {
             id = 245637,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91063,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91065,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91085,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91086,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91088,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91136,
             x = 0,
@@ -1204,33 +1204,33 @@ Database:AddChain(Chain.HaranirNeverSayDie, {
             id = 247640,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91550,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91551,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91552,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91553,
             x = 0,
@@ -1290,7 +1290,7 @@ Database:AddChain(Chain.HarandarsKitchen, {
     active = {
         type = "quest",
         ids = {
-            91585, 91586, 91587, 
+            91585, 91586, 91587,
         },
         status = { "active", "completed", },
     },
@@ -1304,40 +1304,40 @@ Database:AddChain(Chain.HarandarsKitchen, {
             id = 247936,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91585,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91586,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91587,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91588,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91589,
             x = 0,
@@ -1400,7 +1400,7 @@ Database:AddChain(Chain.SilenceAtFungaraVillage, {
     active = {
         type = "quest",
         ids = {
-            91375, 91376, 91377, 
+            91375, 91376, 91377,
         },
         status = { "active", "completed", },
     },
@@ -1411,10 +1411,10 @@ Database:AddChain(Chain.SilenceAtFungaraVillage, {
     items = {
         {
             variations = {
-                { 
+                {
                     type = "quest",
                     id = 91375,
-                    restrictions = { 
+                    restrictions = {
                         type = "quest",
                         id = 91375,
                         status = { "active", "completed", },
@@ -1427,40 +1427,40 @@ Database:AddChain(Chain.SilenceAtFungaraVillage, {
             },
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91376,
             x = -1,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91377,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91378,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91379,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91381,
             x = 0,
@@ -1533,42 +1533,42 @@ Database:AddChain(Chain.CultivatingHope, {
             id = 237572,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91872,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91873,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91875,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91874,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91876,
             x = 0,
@@ -1640,34 +1640,34 @@ Database:AddChain(Chain.HuntersRights, {
             id = 253390,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92882,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92883,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92884,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92885,
             x = 0,
@@ -1739,34 +1739,34 @@ Database:AddChain(Chain.APaletteOfFeelings, {
             id = 252871,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92694,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92695,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92696,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92697,
             x = 0,
@@ -1826,7 +1826,7 @@ Database:AddChain(Chain.PredatorReintroduction, {
     active = {
         type = "quest",
         ids = {
-            92864, 92865, 
+            92864, 92865,
         },
         status = { "active", "completed", },
     },
@@ -1840,25 +1840,25 @@ Database:AddChain(Chain.PredatorReintroduction, {
             id = 253312,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92864,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92865,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92866,
             x = 0,
@@ -1938,41 +1938,41 @@ Database:AddChain(Chain.Bloomtown, {
             id = 241629,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92732,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92736,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92737,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92738,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92739,
             x = 0,
@@ -2032,7 +2032,7 @@ Database:AddChain(Chain.TheGrudgePit, {
     active = {
         type = "quest",
         ids = {
-            90615, 90616, 
+            90615, 90616,
         },
         status = { "active", "completed", },
     },
@@ -2043,10 +2043,10 @@ Database:AddChain(Chain.TheGrudgePit, {
     items = {
         {
             variations = {
-                { 
+                {
                     type = "quest",
                     id = 90615,
-                    restrictions = { 
+                    restrictions = {
                         type = "quest",
                         id = 90615,
                         status = { "active", "completed", },
@@ -2059,108 +2059,108 @@ Database:AddChain(Chain.TheGrudgePit, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90616,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90617,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90619,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91450,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 91270,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90620,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90621,
-            completed = { 
+            completed = {
                 type = "quest",
                 id = 90621,
                 status = { "active", "completed", },
             },
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92616,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92617,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 92618,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90621,
             active = {
                 type = "quest",
                 ids = {
-                    92616, 92617, 92618, 
+                    92616, 92617, 92618,
                 },
                 count = 3,
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90622,
             x = 0,
@@ -2225,72 +2225,72 @@ Database:AddChain(Chain.TrialsOfTheShulka, {
             id = 244163,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90824,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90826,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90827,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90829,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90830,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90831,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90832,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90833,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
-        { 
+        {
             type = "quest",
             id = 90834,
             x = 0,
@@ -2319,15 +2319,15 @@ Database:AddChain(Chain.OtherBoth, {
     expansion = EXPANSION_ID,
     range = LEVEL_RANGE,
     items = {
-        { 
+        {
             type = "quest",
             id = 86874,
         },
-        { 
+        {
             type = "quest",
             id = 89035,
         },
-        { 
+        {
             type = "quest",
             id = 93566,
         },

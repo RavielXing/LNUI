@@ -11,7 +11,6 @@ local selectedIndicators = {}
 
 local copyFrame, fromDropdown, toDropdown, fromList, copyBtn, closeBtn, allBtn, invertBtn
 
-
 local function CreateIndicatorsCopyFrame()
     if not Cell.frames.indicatorsTab.mask then
         Cell.CreateMask(Cell.frames.indicatorsTab, nil, {1, -1, -1, 1})
@@ -19,6 +18,7 @@ local function CreateIndicatorsCopyFrame()
     end
 
     copyFrame = Cell.CreateFrame("CellOptionsFrame_IndicatorsCopy", Cell.frames.indicatorsTab, 136, 520)
+
     Cell.StylizeFrame(copyFrame, nil, Cell.GetAccentColorTable())
     copyFrame:SetFrameLevel(Cell.frames.indicatorsTab:GetFrameLevel() + 50)
     copyFrame:SetPoint("BOTTOMLEFT", 5, 24)
@@ -42,6 +42,7 @@ local function CreateIndicatorsCopyFrame()
     Cell.StylizeFrame(fromList)
     fromList:SetPoint("TOPLEFT", toDropdown, "BOTTOMLEFT", 0, -5)
     fromList:SetPoint("TOPRIGHT", toDropdown, "BOTTOMRIGHT", 0, -5)
+
     fromList:SetHeight(381)
 
     Cell.CreateScrollFrame(fromList)
@@ -55,9 +56,9 @@ local function CreateIndicatorsCopyFrame()
         last = tonumber(string.match(CellDB["layouts"][to]["indicators"][last]["indicatorName"], "%d+")) or last
 
         for i in pairs(selectedIndicators) do
-            if i <= Cell.defaults.builtIns then 
+            if i <= Cell.defaults.builtIns then
                 CellDB["layouts"][to]["indicators"][i] = F.Copy(CellDB["layouts"][from]["indicators"][i])
-            else 
+            else
                 last = last + 1
                 local indicator = F.Copy(CellDB["layouts"][from]["indicators"][i])
                 indicator["indicatorName"] = "indicator"..last
@@ -123,7 +124,7 @@ Validate = function()
 end
 
 Toggle = function(index, isSelect, unhighlight)
-    local b = indicatorButtons[index] 
+    local b = indicatorButtons[index]
     if isSelect then
         selectedIndicators[index] = true
         b:SetBackdropColor(unpack(b.hoverColor))
@@ -160,6 +161,7 @@ local function LoadIndicators(layout)
                 Validate()
             end)
         else
+
             b:Show()
             b:SetParent(fromList.scrollFrame.content)
             b.selected = false
@@ -204,7 +206,7 @@ local function LoadToDropdown(from)
     for l, t in pairs(CellDB["layouts"]) do
         local master = t["syncWith"]
         if master then
-            if CellDB["layouts"][master] then 
+            if CellDB["layouts"][master] then
                 if not masters[master] then masters[master] = {} end
                 masters[master][l] = true
                 slaves[l] = master
@@ -214,9 +216,10 @@ local function LoadToDropdown(from)
 
     local indices = {}
 
-    if slaves[from] then 
+    if slaves[from] then
         local master = slaves[from]
         for l, t in pairs(CellDB["layouts"]) do
+
             if l ~= from and l ~= master and not masters[master][l] then
                 if l == "default" then
                     tinsert(indices, 1, "default")
@@ -225,8 +228,9 @@ local function LoadToDropdown(from)
                 end
             end
         end
-    elseif masters[from] then 
+    elseif masters[from] then
         for l, t in pairs(CellDB["layouts"]) do
+
             if l ~= from and not masters[from][l] then
                 if l == "default" then
                     tinsert(indices, 1, "default")
@@ -237,6 +241,7 @@ local function LoadToDropdown(from)
         end
     else
         for l, t in pairs(CellDB["layouts"]) do
+
             if l ~= from then
                 if l == "default" then
                     tinsert(indices, 1, "default")

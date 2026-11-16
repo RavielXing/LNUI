@@ -7,8 +7,8 @@ if not AceEvent then return end
 
 local pairs = pairs
 
-AceEvent.frame = AceEvent.frame or CreateFrame("Frame", "AceEvent30Frame") 
-AceEvent.embeds = AceEvent.embeds or {} 
+AceEvent.frame = AceEvent.frame or CreateFrame("Frame", "AceEvent30Frame")
+AceEvent.embeds = AceEvent.embeds or {}
 
 if not AceEvent.events then
 	AceEvent.events = CallbackHandler:New(AceEvent,
@@ -23,7 +23,6 @@ function AceEvent.events:OnUnused(target, eventname)
 	AceEvent.frame:UnregisterEvent(eventname)
 end
 
-
 if not AceEvent.messages then
 	AceEvent.messages = CallbackHandler:New(AceEvent,
 		"RegisterMessage", "UnregisterMessage", "UnregisterAllMessages"
@@ -37,12 +36,6 @@ local mixins = {
 	"SendMessage",
 	"UnregisterAllEvents", "UnregisterAllMessages",
 }
-
-
-
-
-
-
 
 function AceEvent:Embed(target)
 	for k, v in pairs(mixins) do

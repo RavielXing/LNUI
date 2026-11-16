@@ -10,18 +10,16 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = Map({id = 102, settings = true})
-
 
 map.nodes[86009120] = Rare({
     id = 18682,
     rewards = {
-        Achievement({id = 1312, criteria = 4505}), 
-        Transmog({item = 31250, slot = L['cloth']}), 
-        Transmog({item = 31249, slot = L['leather']}), 
-        Transmog({item = 31248, slot = L['mail']}), 
-        Transmog({item = 31247, slot = L['plate']}) 
+        Achievement({id = 1312, criteria = 4505}),
+        Transmog({item = 31250, slot = L['cloth']}),
+        Transmog({item = 31249, slot = L['leather']}),
+        Transmog({item = 31248, slot = L['mail']}),
+        Transmog({item = 31247, slot = L['plate']})
     },
     pois = {
         POI({
@@ -29,16 +27,16 @@ map.nodes[86009120] = Rare({
             84807960, 86008420, 86008960
         })
     }
-}) 
+})
 
 map.nodes[74807700] = Rare({
     id = 18681,
     rewards = {
-        Achievement({id = 1312, criteria = 4507}), 
-        Transmog({item = 31246, slot = L['cloth']}), 
-        Transmog({item = 31244, slot = L['leather']}), 
-        Transmog({item = 31243, slot = L['mail']}), 
-        Transmog({item = 31242, slot = L['plate']}) 
+        Achievement({id = 1312, criteria = 4507}),
+        Transmog({item = 31246, slot = L['cloth']}),
+        Transmog({item = 31244, slot = L['leather']}),
+        Transmog({item = 31243, slot = L['mail']}),
+        Transmog({item = 31242, slot = L['plate']})
     },
     pois = {
         POI({
@@ -48,13 +46,13 @@ map.nodes[74807700] = Rare({
             70607280, 72207600, 73408240
         })
     }
-}) 
+})
 
 map.nodes[78805360] = Rare({
     id = 18680,
     rewards = {
-        Achievement({id = 1312, criteria = 4516}), 
-        Transmog({item = 31254, slot = L['cloak']}) 
+        Achievement({id = 1312, criteria = 4516}),
+        Transmog({item = 31254, slot = L['cloak']})
     },
     pois = {
         ns.poi.Path({
@@ -75,8 +73,7 @@ map.nodes[78805360] = Rare({
             75804840, 77005140
         })
     }
-}) 
-
+})
 
 map.nodes[51008220] = Safari.SmallFrog({
     pois = {
@@ -87,7 +84,7 @@ map.nodes[51008220] = Safari.SmallFrog({
             79805720, 81605580, 82208540, 82407960, 82805440, 82807880
         })
     }
-}) 
+})
 
 map.nodes[62804520] = Safari.Snake({
     pois = {
@@ -97,7 +94,7 @@ map.nodes[62804520] = Safari.Snake({
             77605380, 78205660, 82408080, 84805020, 85408440
         })
     }
-}) 
+})
 
 map.nodes[19205040] = Safari.SporelingSprout({
     pois = {
@@ -108,7 +105,7 @@ map.nodes[19205040] = Safari.SporelingSprout({
             19405300, 19405420, 19604920, 20005140, 20005160, 20205320, 20605180
         })
     }
-}) 
+})
 
 local ScavengerPool = ns.Class('scavengerpool', ns.node.Collectible, {
     icon = 132765,

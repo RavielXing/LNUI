@@ -1,7 +1,6 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
-
 
 local plugins = 'HandyNotes_ZarPlugins'
 if _G[plugins] == nil then _G[plugins] = {} end
@@ -59,6 +58,7 @@ local function BootstrapDevelopmentEnvironment()
 
     if ns:GetOpt('show_debug_quest') then
         C_Timer.After(2, function()
+
             for id = 65000, max_quest_id do
                 quests[id] = C_QuestLog.IsQuestFlaggedCompleted(id)
             end
@@ -72,6 +72,7 @@ local function BootstrapDevelopmentEnvironment()
                         end
                     end
                     if #changed <= 10 then
+
                         for i, args in ipairs(changed) do
                             table.insert(history, 1, args)
                             print('Quest', args[2], 'changed:', args[3], '=>',
@@ -93,6 +94,7 @@ local function BootstrapDevelopmentEnvironment()
 
     if ns:GetOpt('show_debug_currency') then
         C_Timer.After(2, function()
+
             for id = 1, 3000 do
                 local c = C_CurrencyInfo.GetCurrencyInfo(id) or false
                 if c then currency[id] = c.quantity end
@@ -149,6 +151,7 @@ local function BootstrapDevelopmentEnvironment()
                     _ns.addon:RefreshImmediate()
                 end
             end
+
             groupPins:GetNextActive():Hide()
         end
     end)
@@ -162,6 +165,7 @@ local function BootstrapDevelopmentEnvironment()
                     _ns.addon:RefreshImmediate()
                 end
             end
+
             groupPins:GetNextActive():Show()
         end
     end)
@@ -189,8 +193,6 @@ local function BootstrapDevelopmentEnvironment()
     end
 
 end
-
-
 
 _G[ADDON_NAME .. 'QuestHistory'] = function(count)
     local history = ns.GetDatabaseTable('quest_id_history')
@@ -226,8 +228,6 @@ _G[ADDON_NAME .. 'CurrencyHistory'] = function(count)
     end
 end
 
-
-
 local hidden = {}
 _G[ADDON_NAME .. 'RemovePins'] = function()
     for k, v in pairs(WorldMapFrame.pinPools) do
@@ -239,7 +239,6 @@ _G[ADDON_NAME .. 'RemovePins'] = function()
         end
     end
 end
-
 
 function ns.Debug(...)
     if not ns.addon.db then return end
@@ -256,7 +255,6 @@ function ns.Error(...)
     if ns:GetOpt('development') then print(ns.color.Red('ERROR:'), ...) end
 end
 
-
 _G[ADDON_NAME .. 'ScanQuestObjectives'] =
     function(start, end_)
         local function attemptObjectiveInfo(quest, index)
@@ -271,6 +269,5 @@ _G[ADDON_NAME .. 'ScanQuestObjectives'] =
             for j = 0, 10, 1 do attemptObjectiveInfo(i, j) end
         end
     end
-
 
 ns.BootstrapDevelopmentEnvironment = BootstrapDevelopmentEnvironment

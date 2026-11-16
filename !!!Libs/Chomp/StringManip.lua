@@ -9,10 +9,10 @@ local DECODE_PATTERN = "~(%x%x)"
 local ESCAPE_CHAR = "~"
 local ESCAPE_BYTE = string.byte(ESCAPE_CHAR)
 local SAFE_BYTES = {
-	[10] = true, 
-	[92] = true, 
-	[124] = true, 
-	[126] = true, 
+	[10] = true,
+	[92] = true,
+	[124] = true,
+	[126] = true,
 }
 
 local function DecodeSafeByte(b)

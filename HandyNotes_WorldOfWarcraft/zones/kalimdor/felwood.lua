@@ -10,18 +10,16 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 77, settings = true})
-
 
 local Mongress = Class('Mongress', Rare, {
     id = 14344,
     fgroup = 'mongress',
     rewards = {
-        Transmog({item = 9948, type = L['leather']}), 
-        Transmog({item = 9922, type = L['leather']}) 
+        Transmog({item = 9948, type = L['leather']}),
+        Transmog({item = 9922, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[43607560] = Mongress()
 map.nodes[46808200] = Mongress()
@@ -29,45 +27,45 @@ map.nodes[46808200] = Mongress()
 map.nodes[34805960] = Rare({
     id = 50362,
     rewards = {
-        Transmog({item = 9941, type = L['cloth']}) 
+        Transmog({item = 9941, type = L['cloth']})
     }
-}) 
+})
 
 map.nodes[38204560] = Rare({
     id = 107596,
     rewards = {
-        Transmog({item = 10070, type = L['leather']}), 
-        Transmog({item = 10381, type = L['plate']}) 
+        Transmog({item = 10070, type = L['leather']}),
+        Transmog({item = 10381, type = L['plate']})
     }
-}) 
+})
 
 map.nodes[38207260] = Rare({
     id = 50925,
     rewards = {
-        Transmog({item = 10092, type = L['plate']}), 
-        Transmog({item = 9932, type = L['mail']}) 
+        Transmog({item = 10092, type = L['plate']}),
+        Transmog({item = 9932, type = L['mail']})
     }
-}) 
+})
 
 map.nodes[49008840] = Rare({
     id = 14342,
     rewards = {
-        Transmog({item = 9923, type = L['leather']}) 
+        Transmog({item = 9923, type = L['leather']})
     }
-}) 
+})
 
 map.nodes[42204820] = Rare({
     id = 51025,
     location = L['in_water'],
     rewards = {
-        Transmog({item = 10194, type = L['cloak']}) 
+        Transmog({item = 10194, type = L['cloak']})
     }
-}) 
+})
 
 map.nodes[41404200] = Rare({
     id = 7137,
     rewards = {
-        Transmog({item = 10201, type = L['plate']}) 
+        Transmog({item = 10201, type = L['plate']})
     },
     pois = {
         Path({
@@ -79,12 +77,11 @@ map.nodes[41404200] = Rare({
             45864083, 45794151, 45764219, 45354273, 44784310, 44124321
         })
     }
-}) 
-
+})
 
 map.nodes[64000760] = Safari.Beetle({
     pois = {POI({64000740, 64000760, 64600580, 65800580})}
-}) 
+})
 
 map.nodes[43403800] = Safari.Minfernal({
     pois = {
@@ -97,7 +94,7 @@ map.nodes[43403800] = Safari.Minfernal({
             45203860, 45403820, 45804240, 46203860, 46204100, 46404000, 46604000
         })
     }
-}) 
+})
 
 map.nodes[49008280] = Safari.TaintedCockroach({
     pois = {
@@ -115,7 +112,7 @@ map.nodes[49008280] = Safari.TaintedCockroach({
             63801060, 63802160, 64001040
         })
     }
-}) 
+})
 
 map.nodes[43606660] = Safari.TaintedMoth({
     pois = {
@@ -132,7 +129,7 @@ map.nodes[43606660] = Safari.TaintedMoth({
             53608240, 53608260, 54008880, 54808540, 55808780
         })
     }
-}) 
+})
 
 map.nodes[39803760] = Safari.TaintedRat({
     pois = {
@@ -190,7 +187,7 @@ map.nodes[39803760] = Safari.TaintedRat({
             58801900, 59601720, 61401880, 61602080, 63001920
         })
     }
-}) 
+})
 
 map.nodes[41604740] = Safari.Toad({
     pois = {
@@ -204,4 +201,4 @@ map.nodes[41604740] = Safari.Toad({
             49402460, 49602440, 49602740, 49802240, 61402260, 61801300
         })
     }
-}) 
+})

@@ -3,13 +3,11 @@ local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
 local CreateObjectPool = LandingPageUtil.CreateObjectPool;
 
-
 local Clamp = API.Clamp;
 local DeltaLerp = API.DeltaLerp;
 local CreateFrame = CreateFrame;
 local ipairs = ipairs;
 local IsShiftKeyDown = IsShiftKeyDown;
-
 
 local CreateScrollBar;
 do
@@ -60,7 +58,6 @@ do
 			self.Texture:SetDesaturated(true);
 		end
 	end
-
 
 	function ScrollBarMixin:SetValueByRatio(ratio)
 		if ratio < 0.001 then
@@ -194,7 +191,6 @@ do
 		return self.ScrollView
 	end
 
-
 	local function TextureButton_SetupTexture(self, file, l, r, t, b)
 		if file then
 			self.Texture:SetTexture(file);
@@ -205,7 +201,6 @@ do
 	end
 
 	function ScrollBarMixin:SetMinimized(minimized)
-		--Reduce the size of Up/Down buttons for smaller frame
 
 		local arrowOffsetY, arrowWidth, arrowHeight;
 		local sideOffsetY, railWidth, railHeight;
@@ -252,7 +247,6 @@ do
 		self.Rail:SetPoint("TOP", self, "TOP", 0, railOffesetY);
 		self.Rail:SetPoint("BOTTOM", self, "BOTTOM", 0, -railOffesetY);
 	end
-
 
 	local function TextureButton_SharedOnMouseDown(self, button)
 		if self:IsEnabled() and button == "LeftButton" then
@@ -383,7 +377,6 @@ do
 	end
 end
 
-
 local ScrollViewMixin = {};
 
 local function CreateScrollView(parent, scrollBar)
@@ -439,8 +432,7 @@ local function CreateScrollView(parent, scrollBar)
 end
 API.CreateScrollView = CreateScrollView;
 
-
-do  --ScrollView Basic Content Render
+do
 	function ScrollViewMixin:GetScrollTarget()
 		return self.scrollTarget
 	end
@@ -532,13 +524,13 @@ do  --ScrollView Basic Content Render
 	end
 
 	function ScrollViewMixin:OnSizeChanged(forceUpdate)
-		--We call this manually
+
 		self.viewportSize = API.Round(self:GetHeight());
 		self.ScrollRef:SetWidth(API.Round(self:GetWidth()));
 		if forceUpdate then
 			self.ScrollBar:UpdateThumbRange();
 			self:SetContent(self.content);
-			--self:SnapTo(self.offset or 0);
+
 		end
 	end
 
@@ -607,7 +599,7 @@ do  --ScrollView Basic Content Render
 
 		if self.numContent > 0 then
 			local range = content[self.numContent].bottom - self.viewportSize;
-			if range > 0 then	-- or true?
+			if range > 0 then
 				range = range + self.bottomOvershoot;
 			end
 			self:SetScrollRange(range);
@@ -640,7 +632,7 @@ do  --ScrollView Basic Content Render
 	end
 end
 
-do  --ScrollView ObjectPool
+do
 	function ScrollViewMixin:AddTemplate(templateKey, create, onAcquired, onRemoved)
 		self.pools[templateKey] = CreateObjectPool(create, onAcquired, onRemoved);
 	end
@@ -669,7 +661,7 @@ do  --ScrollView ObjectPool
 	end
 end
 
-do  --ScrollView Smooth Scroll
+do
 	function ScrollViewMixin:StopScrolling()
 		if self.MouseBlocker then
 			self.MouseBlocker:Hide();
@@ -750,7 +742,6 @@ do  --ScrollView Smooth Scroll
 	end
 
 	function ScrollViewMixin:SteadyScroll(strengh)
-		--For Joystick: strengh -1 ~ +1
 
 		if strengh > 0.8 then
 			self.scrollSpeed = 80 + 600 * (strengh - 0.8);
@@ -773,9 +764,8 @@ do  --ScrollView Smooth Scroll
 		end
 	end
 
-
 	function ScrollViewMixin:SnapTo(value)
-		--No Easing
+
 		value = Clamp(value, 0, self.range);
 		self:SetOffset(value);
 		self.scrollTarget = value;
@@ -784,7 +774,7 @@ do  --ScrollView Smooth Scroll
 	end
 
 	function ScrollViewMixin:ScrollTo(value)
-		--Easing
+
 		value = Clamp(value, 0, self.range);
 		self.isSteadyScrolling = nil;
 		if value ~= self.scrollTarget then
@@ -800,7 +790,7 @@ do  --ScrollView Smooth Scroll
 	end
 end
 
-do  --ScrollView Scroll Behavior
+do
 	function ScrollViewMixin:ScrollToTop()
 		self:ScrollTo(0);
 	end
@@ -867,14 +857,12 @@ do  --ScrollView Scroll Behavior
 	end
 
 	function ScrollViewMixin:SetSmartClipsChildren(state)
-		--If true, SetClipsChildren(false)
-		--This affects texture rendering
+
 		self.smartClipsChildren = state;
 	end
 
 	function ScrollViewMixin:SetAllowOvershootAfterRangeChange(state)
-		--If the entries are collapsible, the header button's position may change with scroll range
-		--If true, the button will retain its position until scroll
+
 		self.allowOvershoot = state;
 	end
 
@@ -883,7 +871,7 @@ do  --ScrollView Scroll Behavior
 	end
 
 	function ScrollViewMixin:SetAlwaysShowScrollBar(state)
-		--If false, hide the scroll bar when it's not scrollable
+
 		self.alwaysShowScrollBar = state;
 	end
 
@@ -941,7 +929,7 @@ do  --ScrollView Scroll Behavior
 	end
 
 	function ScrollViewMixin:SetBoundaryGradientSize(size)
-		--size(height) is usually (buttonHeight + gap)
+
 		self.boundaryGradientSize = size;
 		if self.BottomGradient then
 			self.BottomGradient:SetHeight(size);
@@ -979,15 +967,12 @@ do  --ScrollView Scroll Behavior
 	end
 
 	function ScrollViewMixin:ExtendRenderDataIndex(dataIndexOffset)
-		-- We calculate which content is visible with its offsetY
-		-- But there could be issue if two objects have the same offsetY
-		-- In such case, we need to extend the fromDataIndex and toDataIndex
 
 		self.dataIndexOffset = dataIndexOffset;
 	end
 end
 
-do  --ScrollView Callback
+do
 	function ScrollViewMixin:OnHide()
 		self:StopScrolling();
 
@@ -1034,7 +1019,7 @@ do  --ScrollView Callback
 	end
 end
 
-do  --ScrollView Content Update
+do
 	function ScrollViewMixin:CallObjectMethod(templateKey, method, ...)
 		self.pools[templateKey]:CallMethod(method, ...);
 	end
@@ -1052,7 +1037,7 @@ do  --ScrollView Content Update
 	end
 end
 
-do  --Create ScrollView in Tab
+do
 	local function CreateScrollViewForTab(tab, offsetY)
 		if tab.ScrollView then return end;
 

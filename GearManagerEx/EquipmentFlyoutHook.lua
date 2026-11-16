@@ -14,7 +14,7 @@ if EquipmentFlyout_CreateButton then
                     else
                         local player, bank, bags, voidStorage, slot, bag = EquipmentManager_UnpackLocation(self.location);
                         if bank then
-                            self.location = nil 
+                            self.location = nil
                             if not bags then
                                 ClearCursor();
                                 PickupInventoryItem(slot)

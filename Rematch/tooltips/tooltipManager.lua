@@ -4,8 +4,6 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.tooltipManager = {}
 
-
-
 local tooltipInfo = {}
 
 function rematch.tooltipManager:AddBehavior(tooltip)
@@ -29,7 +27,7 @@ function rematch.tooltipManager:AddBehavior(tooltip)
             rematch.timer:Start(C.CARD_MANAGER_DELAY_SLOW,timer)
         elseif settings.TooltipBehavior==C.MOUSE_SPEED_NORMAL then
             rematch.timer:Start(C.CARD_MANAGER_DELAY_NORMAL,timer)
-        else 
+        else
             tooltipInfo[self].oldShow(self)
         end
         self:SetAlpha(1)

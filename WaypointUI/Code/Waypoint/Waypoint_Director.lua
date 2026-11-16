@@ -71,7 +71,6 @@ function Waypoint_Director.IsNewSuperTrackedTarget()
     return different
 end
 
-
 local EventListener = CreateFrame("Frame")
 do
     local EVENTS_TO_REGISTER = {
@@ -90,8 +89,6 @@ do
         "PLAYER_IS_GLIDING_CHANGED"
     }
     local isMoving = false
-
-
 
     local slowUpdateTimer = nil
     local clampUpdateTimer = nil
@@ -130,8 +127,6 @@ do
         if secondUpdateTimer then secondUpdateTimer:Cancel() end
     end
 
-
-
     local moveUpdater = CreateFrame("Frame")
     moveUpdater:SetScript("OnUpdate", function()
         Waypoint_DataProvider.CacheRealtime()
@@ -148,8 +143,6 @@ do
     end
 
     moveUpdater:Disable()
-
-
 
     local function OnPlayerMove(isMoveStart)
         if isMoveStart then
@@ -178,11 +171,9 @@ do
 
     CallbackRegistry.Add("MapPin.NewUserNavigation", OnSuperTrackingChange)
 
-
-
     local distanceAwait = CreateFrame("Frame")
     distanceAwait:Hide()
-    distanceAwait.runtimeDelay = 0.075 
+    distanceAwait.runtimeDelay = 0.075
     distanceAwait.timeoutDelay = 3
     distanceAwait.timeWhenShown = nil
     distanceAwait:SetScript("OnShow", function(self)
@@ -225,8 +216,6 @@ do
         distanceAwait:Hide()
     end
 
-
-
     local function HandleEvent(event)
         if not Waypoint_Director.isActive then return end
 
@@ -261,8 +250,6 @@ do
         CallbackRegistry.Trigger(event, ...)
     end)
 
-
-
     function EventListener:Enable()
         for _, event in ipairs(EVENTS_TO_REGISTER) do
             EventListener:RegisterEvent(event)
@@ -282,8 +269,6 @@ do
 
         StopTimers()
     end
-
-
 
     local lastNavigationMode = nil
     local valueChecklistBeforeUpdating = { hasDistanceInfo = false, hasClampInfo = false }
@@ -336,7 +321,7 @@ do
 
     local function HasNavigationModeChanged(mode)
         local hasChanged = mode ~= lastNavigationMode
-        local isHidden = mode == Waypoint_Enum.NavigationMode.Hidden 
+        local isHidden = mode == Waypoint_Enum.NavigationMode.Hidden
 
         return hasChanged or isHidden
     end
@@ -386,8 +371,8 @@ do
 end
 
 local INSTANCE_ALLOW_LIST = {
-    [2352] = true, 
-    [2351] = true 
+    [2352] = true,
+    [2351] = true
 }
 
 function Waypoint_Director.ShouldShowInCurrentLocation()

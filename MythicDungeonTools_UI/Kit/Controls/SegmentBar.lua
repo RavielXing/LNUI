@@ -58,9 +58,6 @@ end
 
 local Methods = {}
 
----@param segments {value: number, color: MDT.UI.Color}[]
----@param max number?
--- A container just sized the bar: draw now rather than on the next frame's OnSizeChanged.
 function Methods:kitPlaced() layoutSegments(self) end
 
 function Methods:SetSegments(segments, max)
@@ -69,13 +66,6 @@ function Methods:SetSegments(segments, max)
   repaintAll(self)
 end
 
----@class MDT.UI.SegmentBarSpec : MDT.UI.CommonSpec
----@field segments {value: number, color: MDT.UI.Color}[]
----@field max number
----@field marker number? a tick at this value (the 100% line)
----@field text string? centered label
----@field overflow boolean? tint the text green at max and red above it; otherwise the text stays white
----@field font MDT.UI.FontRole? label font, default "small"
 UI.Define({
   name = "SegmentBar", frameType = "Frame", mixins = { Methods },
   props = {

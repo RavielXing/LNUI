@@ -25,7 +25,6 @@ local methods = {
 		self:SetDisabled(false)
 	end,
 
-
 	["SetHighlight"] = function(self, ...)
 		self.highlight:SetTexture(...)
 	end,

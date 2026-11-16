@@ -2,20 +2,17 @@ local _, tpm = ...
 local SecureButton = {}
 tpm.SecureButton = SecureButton
 
-
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
-
 
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 local secureButtons = {}
 local secureButtonsPool = {}
 
-
 function SecureButton:SetTextureByItemId(frame, itemId)
-	frame.icon:SetTexture(DEFAULT_ICON) 
+	frame.icon:SetTexture(DEFAULT_ICON)
 
 	local id = tonumber(itemId)
 	local cachedIcon = C_Item.GetItemIconByID(id)
@@ -29,14 +26,13 @@ function SecureButton:SetTextureByItemId(frame, itemId)
 	frame.pendingIconItem = item
 	item:ContinueOnItemLoad(function()
 		if frame.pendingIconItem ~= item then
-			return 
+			return
 		end
 		frame.pendingIconItem = nil
 		local icon = item:GetItemIcon()
 		frame.icon:SetTexture(icon)
 	end)
 end
-
 
 local function createCooldownFrame(frame)
 	if frame.cooldownFrame then
@@ -53,7 +49,7 @@ local function createCooldownFrame(frame)
 		if type == "toy" or type == "item" then
 			if not C_Item.IsItemDataCachedByID(id) then
 				Item:CreateFromItemID(tonumber(id)):ContinueOnItemLoad(function()
-					if self:GetParent().id == id then 
+					if self:GetParent().id == id then
 						self:CheckCooldown(id, type)
 					end
 				end)
@@ -100,8 +96,8 @@ end
 
 local buttonEvents = CreateFrame("Frame")
 buttonEvents:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-buttonEvents:RegisterEvent("SPELL_UPDATE_COOLDOWN") 
-buttonEvents:RegisterEvent("BAG_UPDATE_COOLDOWN") 
+buttonEvents:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+buttonEvents:RegisterEvent("BAG_UPDATE_COOLDOWN")
 buttonEvents:SetScript("OnEvent", function(_, event)
 	if event == "PLAYER_EQUIPMENT_CHANGED" then
 		SecureButton:UpdateEquippedHighlights()
@@ -139,7 +135,7 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 
 		button.icon = button:CreateTexture(nil, "BACKGROUND")
 		button.icon:SetAllPoints()
-		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") 
+		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 
 		button.cooldownFrame = createCooldownFrame(button)
 
@@ -207,7 +203,7 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 	if buttonType == "spell" then
 		local spellTexture = C_Spell.GetSpellTexture(id)
 		button.icon:SetTexture(spellTexture)
-	else 
+	else
 		self:SetTextureByItemId(button, id)
 	end
 
@@ -224,10 +220,10 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 
 	button:SetParent(frame)
 	button:SetSize(globalWidth, globalHeight)
-	button.equippedBorder:SetSize(globalWidth * 62 / 36, globalHeight * 62 / 36) 
+	button.equippedBorder:SetSize(globalWidth * 62 / 36, globalHeight * 62 / 36)
 	button:UpdateEquipped()
 	button:SetFrameStrata("HIGH")
-	button:SetFrameLevel(102) 
+	button:SetFrameLevel(102)
 
 	if MasqueGroup then
 		MasqueGroup:AddButton(button, { Icon = button.icon, Cooldown = button.cooldownFrame, Highlight = button:GetHighlightTexture() })

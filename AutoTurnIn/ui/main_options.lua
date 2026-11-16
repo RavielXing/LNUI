@@ -27,7 +27,7 @@ end)
 local function newCheckbox(name, caption, config)
     local cb = CreateFrame("CheckButton", "$parent"..name, OptionsPanel, dragonflight and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
     _G[cb:GetName().."Text"]:SetText(caption and caption or name)
-	
+
     cb:SetScript("OnClick", function(self)
 		ptable.TempConfig[config] = self:GetChecked()
 		if (name == "Equip" and self:GetChecked()) then
@@ -88,8 +88,6 @@ local TournamentDropDown = newDropDown(L["tournamentLabel"], "TournamentDropDown
 local LootConst = {L["lootTypeFalse"], L["lootTypeGreed"], L["lootTypeNeed"]}
 local LootDropDown = newDropDown(L["lootTypeLabel"], "LootDropDown", LootConst, "lootreward")
 
-
-
 title:SetPoint("TOPLEFT", 16, -16)
 subText:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
 ResetButton:SetPoint("TOPRIGHT", OptionsPanel, "TOPRIGHT", -10, -10)
@@ -115,9 +113,8 @@ ShareQuests:SetPoint("TOPLEFT", ShowWatchLevel, "BOTTOMLEFT", 0, -10)
 RelicToggle:SetPoint("TOPLEFT", TournamentDropDown, "BOTTOMLEFT", 17, -10)
 ArtifactPowerToggle:SetPoint("TOPLEFT", RelicToggle, "BOTTOMLEFT", 0, -10)
 
-
 OptionsPanel.refresh = function()
-	if ( MakeACopy ) then 
+	if ( MakeACopy ) then
 		ptable.TempConfig = CopyTable(AutoTurnInCharacterDB)
 	end
 	Enable:SetChecked(ptable.TempConfig.enabled)
@@ -127,7 +124,7 @@ OptionsPanel.refresh = function()
 
 	UIDropDownMenu_SetSelectedID(LootDropDown, ptable.TempConfig.lootreward)
 	UIDropDownMenu_SetText(LootDropDown, LootConst[ptable.TempConfig.lootreward])
-	
+
 	UIDropDownMenu_SetSelectedID(TournamentDropDown, ptable.TempConfig.tournament)
 	UIDropDownMenu_SetText(TournamentDropDown, TournamentConst[ptable.TempConfig.tournament])
 	ToDarkMoon:SetChecked(ptable.TempConfig.todarkmoon)
@@ -142,7 +139,7 @@ OptionsPanel.refresh = function()
 	ShowWatchLevel:SetChecked(ptable.TempConfig.watchlevel)
 	ShareQuests:SetChecked(ptable.TempConfig.questshare)
 	RelicToggle:SetChecked(ptable.TempConfig.relictoggle)
-	ArtifactPowerToggle:SetChecked(ptable.TempConfig.artifactpowertoggle)	
+	ArtifactPowerToggle:SetChecked(ptable.TempConfig.artifactpowertoggle)
 	DismissKyrianSteward:SetChecked(ptable.TempConfig.dismisskyriansteward)
 	CovenantSwapGossipCompletion:SetChecked(ptable.TempConfig.covenantswapgossipcompletion)
 	UIDropDownMenu_SetSelectedID(ToggleKeyDropDown, ptable.TempConfig.togglekey)
@@ -150,7 +147,7 @@ OptionsPanel.refresh = function()
 	MakeACopy = true
 end
 
-OptionsPanel.default = function() 
+OptionsPanel.default = function()
 	ptable.TempConfig = CopyTable(AutoTurnIn.defaults)
 end
 
@@ -158,13 +155,16 @@ OptionsPanel.okay = function()
 	AutoTurnInCharacterDB = CopyTable(ptable.TempConfig)
 	AutoTurnIn:SetEnabled(AutoTurnInCharacterDB.enabled)
 
-
+	-- Remove/AddQuestWatch 会让暴雪立刻重排任务追踪器（MarkDirty），
+	-- 必须在零污染上下文调用，否则就是 WoWUIBugs #882 的复现路径。
+	if AutoTurnIn:ShouldHoldTrackerWork() then
+		return
+	end
 	if C_QuestLog.GetNumQuestWatches() > 0 then
 		local questId = C_QuestLog.GetQuestIDForQuestWatchIndex(1);
-		C_QuestLog.RemoveQuestWatch(questId);
-		C_QuestLog.AddQuestWatch(questId);
+		AutoTurnIn:SecureCall(C_QuestLog.RemoveQuestWatch, questId);
+		AutoTurnIn:SecureCall(C_QuestLog.AddQuestWatch, questId);
 	end
 end
-
 
 InterfaceOptions_AddCategory(AutoTurnIn.OptionsPanel, true)

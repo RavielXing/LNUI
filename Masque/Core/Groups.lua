@@ -1,16 +1,12 @@
 
 local MASQUE, Core = ...
 
-
 local error, setmetatable, type = error, setmetatable, type
-
 
 local Group_MT = Core.Group_MT
 
-
 local Groups = {}
 local GetGroup
-
 
 local function GetID(Addon, Group, StaticID)
 	local ID = MASQUE
@@ -65,11 +61,9 @@ function GetGroup(Addon, Group, StaticID)
 	return Groups[ID] or NewGroup(ID, Addon, Group, StaticID)
 end
 
-
 Core.GetID = GetID
 Core.Groups = Groups
 Core.GetGroup = GetGroup
-
 
 function Core.API:Group(Addon, Group, StaticID, Deprecated)
 	if type(Addon) ~= "string" or Addon == MASQUE then

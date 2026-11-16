@@ -12,7 +12,6 @@ local Spacer = ns.reward.Spacer
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
-
 local kvr = Map({id = 2250, settings = false, secret = true})
 local tuk = Map({id = 2299, settings = false, secret = true})
 local ecm = Map({id = 2269, settings = false, secret = true})
@@ -35,7 +34,6 @@ local arc = Map({id = 2452, settings = false, secret = true})
 local low = Map({id = 2455, settings = false, secret = true})
 local cch = Map({id = 2476, settings = false, secret = true})
 
-
 local SturdyChestCriteria = {
     id = 1,
     qty = true,
@@ -57,7 +55,6 @@ local SturdyChest = Class('SturdyChest', Treasure, {
         end
     }
 })
-
 
 kvr.nodes[46251972] = SturdyChest({
     achievementID = 40807,
@@ -83,7 +80,6 @@ kvr.nodes[69958519] = SturdyChest({
     quest = 83666,
     rlabel = ns.status.Gray('#4')
 })
-
 
 tuk.nodes[35893463] = SturdyChest({
     achievementID = 40815,
@@ -111,7 +107,6 @@ tuk.nodes[72128904] = SturdyChest({
     quest = 83697,
     rlabel = ns.status.Gray('#4')
 })
-
 
 ecm.nodes[45341525] = SturdyChest({
     achievementID = 40806,
@@ -148,7 +143,6 @@ ecm.nodes[53558214] = SturdyChest({
     rlabel = ns.status.Gray('#5')
 })
 
-
 mmc.nodes[49662155] = SturdyChest({
     achievementID = 40808,
     quest = 83652,
@@ -172,7 +166,6 @@ mmc.nodes[40666161] = SturdyChest({
     quest = 83672,
     rlabel = ns.status.Gray('#4')
 })
-
 
 tdp.nodes[41074551] = SturdyChest({
     achievementID = 40812,
@@ -198,7 +191,6 @@ tdp.nodes[36281662] = SturdyChest({
     rlabel = ns.status.Gray('#4')
 })
 
-
 tww.nodes[49892459] = SturdyChest({
     achievementID = 40816,
     quest = 83684,
@@ -223,7 +215,6 @@ tww.nodes[49587916] = SturdyChest({
     quest = 83456,
     rlabel = ns.status.Gray('#4')
 })
-
 
 tsw.nodes[50044631] = SturdyChest({
     achievementID = 40814,
@@ -254,7 +245,6 @@ tsw.nodes[42334786] = SturdyChest({
     pois = {Path({47714549, 42334786})}
 })
 
-
 tsh.nodes[52221334] = SturdyChest({
     achievementID = 40813,
     quest = 83453,
@@ -278,7 +268,6 @@ tsh.nodes[48446923] = SturdyChest({
     quest = 83685,
     rlabel = ns.status.Gray('#4')
 })
-
 
 fol.nodes[58784691] = SturdyChest({
     achievementID = 40803,
@@ -324,7 +313,6 @@ fol.nodes[53334138] = SturdyChest({
     }
 })
 
-
 ski.nodes[50746583] = SturdyChest({
     achievementID = 40810,
     quest = 83679,
@@ -349,7 +337,6 @@ ski.nodes[66801480] = SturdyChest({
     quest = 83680,
     rlabel = ns.status.Gray('#4')
 })
-
 
 nfs.nodes[77783613] = SturdyChest({
     achievementID = 40809,
@@ -382,7 +369,6 @@ nfs.nodes[40023667] = SturdyChest({
     }
 })
 
-
 tra.nodes[59732483] = SturdyChest({
     achievementID = 40811,
     quest = 83651,
@@ -407,7 +393,6 @@ tra.nodes[35135863] = SturdyChest({
     quest = 83669,
     rlabel = ns.status.Gray('#4')
 })
-
 
 esn.nodes[50906155] = SturdyChest({
     achievementID = 41100,
@@ -436,7 +421,6 @@ esn.nodes[73363995] = SturdyChest({
         Path({71953763, 73013890})
     }
 })
-
 
 pit.nodes[33437316] = SturdyChest({
     achievementID = 41101,
@@ -467,7 +451,6 @@ pit.nodes[74447419] = SturdyChest({
     rlabel = ns.status.Gray('#4')
 })
 
-
 arc.nodes[62383800] = SturdyChest({
     achievementID = 42679,
     quest = 83692,
@@ -491,7 +474,6 @@ low.nodes[49669258] = SturdyChest({
     quest = 92573,
     rlabel = ns.status.Gray('#4')
 })
-
 
 local maps = {
     ns.maps[2214],

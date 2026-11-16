@@ -2,10 +2,8 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
-
 L['covenant_required'] = 'Requires a member of the %s covenant.'
 L['anima_channeled'] = 'anima channeled to %s.'
-
 
 L['squirrels_note'] = 'You must use the emote {emote:/love} on critters not battle pets.'
 L['options_icons_squirrels'] = '{achievement:14731}'
@@ -13,7 +11,6 @@ L['options_icons_squirrels_desc'] = 'Display the locations of critters for {achi
 
 L['options_icons_safari'] = '{achievement:14867}'
 L['options_icons_safari_desc'] = 'Display battle pet locations for the {achievement:14867} achievement.'
-
 
 L['deifir_note'] = 'Ride the rare around in a circle and use {spell:319566} and {spell:319575} to slow and stun him.'
 L['faeflayer_note'] = 'In a small cave hidden behind a waterfall.'
@@ -141,7 +138,6 @@ L['soulshape_well_fed_cat_note'] = [[
 
 A Cat Soul (Well Fed) option will immediately become available when talking with {npc:181582}
 ]]
-
 
 L['aegeon_note'] = 'Kill enemies in the surrounding area until {npc:171009} spawns as a reinforcement.'
 L['ascended_council_note'] = 'With four other players, click the five temple {object:Vesper} at the same time to summon the {npc:170899} at {location:Aspirant\'s Crucible}.'
@@ -281,7 +277,6 @@ L['zolla_note'] = 'We take our defenses very seriously. Whether small or large, 
 
 L['soulshape_otter_soul'] = 'Target {npc:181682} and {emote:/hug}'
 
-
 L['carriage_crusher_note'] = 'Follow the {npc:180182} into {location:The Maw} and defend it until the {npc:180246} attacks.'
 L['chamber_note'] = 'Use a {item:186718} from {npc:178257} on the {object:Ancient Teleporter} to access the chamber.'
 L['consumption_note'] = [[
@@ -364,7 +359,6 @@ L['options_icons_mawsworn_cache_desc'] = 'Display the locations of {object:Mawsw
 L['options_icons_mawsworn_cache'] = 'Mawsworn Caches'
 L['options_icons_nest_materials_desc'] = 'Display the locations of {object:Nest of Unusual Materials}.'
 L['options_icons_nest_materials'] = 'Nest of Unusual Materials'
-
 
 L['chelicerae_note'] = 'Destroy the {npc:159885} to activate the rare.'
 L['deepscar_note'] = 'Can appear in multiple entrances to the {location:Theater of Pain}.'
@@ -475,7 +469,6 @@ L['options_icons_crypt_couture'] = '{achievement:14763}'
 L['options_icons_crypt_couture_desc'] = 'Necrotic Acolyte disguise customization locations for {achievement:14763} achievement.'
 
 L['soulshape_saurid_note'] = 'In a small cave. Target the {npc:182105} and {emote:/bow}'
-
 
 L['amalgamation_of_filth_note'] = 'When the world quest {wq:Dirty Job: Demolition Detail} is available click on a {object:Rubbish Box} and use {spell:324115} into the water.'
 L['amalgamation_of_light_note'] = 'Move all three {object:Mirror Trap} to release the rare.'
@@ -604,7 +597,6 @@ L['spectral_feed_note'] = [[
 
 {note:{item:187811} has a 10 minute timer and 60 minute respawn.}
 ]]
-
 
 L['return_to_the_maw'] = 'Return to {location:The Maw}'
 L['maw_intro_note'] = 'Begin the introductory quest chain from {npc:162804} to unlock rares and events in {location:The Maw}.'
@@ -804,7 +796,6 @@ L['kyrian_assault_note'] = 'The {item:185993} can be looted once per assault'
 L['kyrian_assault_quantity_note1'] = '{npc:179096} found'
 L['kyrian_assault_quantity_note2'] = '{emote:/dance} near forges'
 
-
 L['torghast_the_tower_of_the_damned'] = 'Torghast, the Tower of the Damned'
 L['torghast_reward_sublabel'] = '{note:Rewards shared between most wings}'
 L['torghast_boss_note'] = 'Dropped by various bosses throughout {location:Torghast, the Tower of the Damned} '
@@ -832,7 +823,7 @@ L['torghast_layer8'] = 'Complete Layer 8'
 
 L['phantasma_note'] = 'Phantasma'
 L['bloating_fodder_note'] = 'Bloating Fodder burst'
-L['flawless_master_note'] = 'Complete |cffffff00[{achievement:15322}]|r achievement.' 
+L['flawless_master_note'] = 'Complete |cffffff00[{achievement:15322}]|r achievement.'
 L['tower_ranger_note'] = 'Complete |cffffff00[{achievement:15324}]|r achievement.'
 
 L['the_jailers_gauntlet_note'] = '{note:Bosses do not count towards} |cffffff00{achievement:14498}|r achievement.'
@@ -843,7 +834,6 @@ L['many_many_things_section'] = 'Complete |cffffff00[{achievement:15079}]|r achi
 
 L['the_runecarver'] = '{npc:164937}'
 L['clearing_the_fog_suffix'] = 'Memories unlocked'
-
 
 local HIDDEN_ALCOVE = [[
 To access the {location:%s Alcove}:
@@ -886,7 +876,7 @@ To entice {npc:180978} to the surface, an {item:187923} must be created.
 5. Locate {npc:182194} at the pond south of the {location:Seat of the Primus} in {location:Maldraxxus}. Ask her to craft the finished {item:187923}.
 
 6. Use the {item:187923}, allowing you to see the {object:Aurelid Cluster} fishing pool near {npc:180978} for 15min. Fish in it to summon {npc:180978} to the surface.
-]] 
+]]
 L['orixal_note'] = 'Shares a spawn with the {npc:185487} patrolling the area.'
 L['protector_first_ones_note'] = 'Requires two people. Bring the matching runes to each console (found in the surrounding area) to open the barrier.'
 L['the_engulfer_note'] = 'Defend {npc:183505} until {npc:183516} jumps out of the rift.'

@@ -12,9 +12,8 @@ local AF = _G.AbstractFramework
 
 AF.RegisterAddon(BFC.name, L["BFCraftsman"])
 
-
 function BFC.IsStale(lastUpdate)
-    return time() - lastUpdate > 310 
+    return time() - lastUpdate > 310
 end
 
 local ChatEdit_ActivateChat = ChatEdit_ActivateChat
@@ -118,8 +117,6 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             })
         end
 
-
-
         hooksecurefunc(ProfessionsCustomerOrdersFrame.Form, "InitSchematic", BFC.HandleOrderData)
 
     elseif addon == "Blizzard_Professions" then
@@ -171,7 +168,7 @@ BFC:RegisterEvent("PLAYER_LOGIN", function()
     end
 end)
 
-AF.UnregisterChannel("BFCraftsman") 
+AF.UnregisterChannel("BFCraftsman")
 AF.RegisterTemporaryChannel(BFC.channelName)
 AF.BlockChatConfigFrameInteractionForChannel(BFC.channelName)
 AF.RegisterCallback("AF_JOIN_TEMP_CHANNEL", function(_, channelName, channelID)
@@ -196,7 +193,6 @@ SlashCmdList["BFCRAFTSMAN"] = function(msg)
     elseif msg == "clear blacklist" then
         wipe(BFC_DB.blacklist)
         BFC.UpdateList()
-
 
     else
         BFC.ToggleMainFrame()

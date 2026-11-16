@@ -55,7 +55,6 @@ local ceil = math.ceil
 local function ResizeToFitText(self, frame, fontString, hPadding, vPadding, callback, callbackDelay)
     self.elapsed = 0
 
-
     hPadding = hPadding and hPadding * 2
     vPadding = vPadding and vPadding * 2
     callbackDelay = callbackDelay or 0.1
@@ -163,7 +162,7 @@ local function creationFunc()
     local fs = AF.UIParent:CreateFontString(nil, "OVERLAY", "AF_FONT_NORMAL")
     fs:Hide()
 
-    fs:SetWordWrap(true) 
+    fs:SetWordWrap(true)
 
     local ag = fs:CreateAnimationGroup()
     fs.ag = ag
@@ -202,7 +201,7 @@ function AF.ShowNotificationText(text, color, width, hideDelay, point, relativeT
     end
 
     local fs = pool:Acquire()
-    fs:SetParent(relativeTo) 
+    fs:SetParent(relativeTo)
     fs:SetText(text)
     AF.ColorFontString(fs, color or "red")
     if width then fs:SetWidth(width) end
@@ -236,11 +235,11 @@ local function AF_ScrollingText_OnUpdate_Scroll(self, elapsed)
     if self.eTime >= self.endDelay then
         self.fadeOutIn:Play()
     elseif self.sTime >= self.startDelay then
-        if self.scroll >= self.scrollRange then 
+        if self.scroll >= self.scrollRange then
             self.eTime = self.eTime + elapsed
         else
             self.elapsedTime = self.elapsedTime + elapsed
-            if self.elapsedTime >= self.frequency then 
+            if self.elapsedTime >= self.frequency then
                 self.elapsedTime = 0
                 self.scroll = self.scroll + self.step
                 self:SetHorizontalScroll(self.scroll)
@@ -324,7 +323,7 @@ function AF.CreateScrollingText(parent, frequency, step, startDelay, endDelay)
     fadeOutIn._out:SetOrder(1)
 
     fadeOutIn._in = fadeOutIn:CreateAnimation("Alpha")
-    fadeOutIn._in:SetStartDelay(0.1) 
+    fadeOutIn._in:SetStartDelay(0.1)
     fadeOutIn._in:SetFromAlpha(0)
     fadeOutIn._in:SetToAlpha(1)
     fadeOutIn._in:SetDuration(0.5)
@@ -430,7 +429,7 @@ function AF.RainbowText_Start(fs, interval, speed, reverse)
     updater.elapsed = 0
     updater.reverse = reverse
     updater.hue = 0
-    updater.speed = speed or 3  
+    updater.speed = speed or 3
     updater.step = charCount > 1 and (360 / charCount) or 360
     updater.charCount = charCount
     updater.formatString = formatString
@@ -519,9 +518,9 @@ function AF.FlowText_Start(fs, color1, color2, mult, interval, speed, reverse)
     updater.colors = tcreate and tcreate(charCount) or {}
     updater.r1, updater.g1, updater.b1 = AF.GetColorRGB(color1)
     updater.r2, updater.g2, updater.b2 = AF.GetColorRGB(color2)
-    updater.flowPos = 0 
-    updater.mult = mult or 1 
-    updater.speed = speed or 0.03 
+    updater.flowPos = 0
+    updater.mult = mult or 1
+    updater.speed = speed or 0.03
 
     updater:Show()
 end

@@ -8,7 +8,6 @@ local GetCursorInfo, ClearCursor = GetCursorInfo, ClearCursor
 local CreateFrame, UIParent = CreateFrame, UIParent
 local _G = _G
 
-
 if not AceGUIMultiLineEditBoxInsertLink then
 	if ChatFrameUtil and ChatFrameUtil.InsertLink then
 		hooksecurefunc(ChatFrameUtil, "InsertLink", function(...) return _G.AceGUIMultiLineEditBoxInsertLink(...) end)
@@ -26,7 +25,6 @@ function _G.AceGUIMultiLineEditBoxInsertLink(text)
 		end
 	end
 end
-
 
 local function Layout(self)
 	self:SetHeight(self.numlines * 14 + (self.disablebutton and 19 or 41) + self.labelHeight)
@@ -46,7 +44,7 @@ local function Layout(self)
 	end
 end
 
-local function OnClick(self)                                                     
+local function OnClick(self)
 	self = self.obj
 	self.editBox:ClearFocus()
 	if not self:Fire("OnEnterPressed", self.editBox:GetText()) then
@@ -54,7 +52,7 @@ local function OnClick(self)
 	end
 end
 
-local function OnCursorChanged(self, _, y, _, cursorHeight)                      
+local function OnCursorChanged(self, _, y, _, cursorHeight)
 	self, y = self.obj.scrollFrame, -y
 	local offset = self:GetVerticalScroll()
 	if y < offset then
@@ -67,12 +65,12 @@ local function OnCursorChanged(self, _, y, _, cursorHeight)
 	end
 end
 
-local function OnEditFocusLost(self)                                             
+local function OnEditFocusLost(self)
 	self:HighlightText(0, 0)
 	self.obj:Fire("OnEditFocusLost")
 end
 
-local function OnEnter(self)                                                     
+local function OnEnter(self)
 	self = self.obj
 	if not self.entered then
 		self.entered = true
@@ -80,7 +78,7 @@ local function OnEnter(self)
 	end
 end
 
-local function OnLeave(self)                                                     
+local function OnLeave(self)
 	self = self.obj
 	if self.entered then
 		self.entered = nil
@@ -88,13 +86,13 @@ local function OnLeave(self)
 	end
 end
 
-local function OnMouseUp(self)                                                   
+local function OnMouseUp(self)
 	self = self.obj.editBox
 	self:SetFocus()
 	self:SetCursorPosition(self:GetNumLetters())
 end
 
-local function OnReceiveDrag(self)                                               
+local function OnReceiveDrag(self)
 	local type, id, info, extra = GetCursorInfo()
 	if type == "spell" then
 		if C_Spell and C_Spell.GetSpellName then
@@ -116,11 +114,11 @@ local function OnReceiveDrag(self)
 	self.button:Enable()
 end
 
-local function OnSizeChanged(self, width, height)                                
+local function OnSizeChanged(self, width, height)
 	self.obj.editBox:SetWidth(width)
 end
 
-local function OnTextChanged(self, userInput)                                    
+local function OnTextChanged(self, userInput)
 	if userInput then
 		self = self.obj
 		self:Fire("OnTextChanged", self.editBox:GetText())
@@ -128,14 +126,14 @@ local function OnTextChanged(self, userInput)
 	end
 end
 
-local function OnTextSet(self)                                                   
+local function OnTextSet(self)
 	self:HighlightText(0, 0)
 	self:SetCursorPosition(self:GetNumLetters())
 	self:SetCursorPosition(0)
 	self.obj.button:Disable()
 end
 
-local function OnVerticalScroll(self, offset)                                    
+local function OnVerticalScroll(self, offset)
 	local editBox = self.obj.editBox
 	editBox:SetHitRectInsets(0, 0, offset, editBox:GetHeight() - offset - self:GetHeight())
 end
@@ -335,7 +333,6 @@ local function Constructor()
 	editBox:SetScript("OnTextChanged", OnTextChanged)
 	editBox:SetScript("OnTextSet", OnTextSet)
 	editBox:SetScript("OnEditFocusGained", OnEditFocusGained)
-
 
 	scrollFrame:SetScrollChild(editBox)
 

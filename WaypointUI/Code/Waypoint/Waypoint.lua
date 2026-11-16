@@ -23,7 +23,6 @@ local abs = math.abs
 local sqrt = math.sqrt
 local pi = math.pi
 
-
 local WaypointMixin = {}
 
 local BASE_SCALE_DISTANCE = 2000
@@ -329,7 +328,6 @@ end
 Mixin(WUIWaypointFrame, WaypointMixin)
 WUIWaypointFrame:OnLoad()
 
-
 local PinpointMixin = {}
 
 local PINPOINT_TEXT_ALIGNMENT = {
@@ -375,9 +373,9 @@ function PinpointMixin:UpdateText()
     local opacity = 0.5
 
     if pinpointInfo then
-        if redirectInfo.valid then 
+        if redirectInfo.valid then
             newText = redirectInfo.text
-        elseif pinType == Enum.SuperTrackingType.Quest then 
+        elseif pinType == Enum.SuperTrackingType.Quest then
             local questComplete = Waypoint_Cache.Get("questComplete")
             local questName = Waypoint_Cache.Get("questName")
 
@@ -531,7 +529,6 @@ end
 
 Mixin(WUIPinpointFrame, PinpointMixin)
 WUIPinpointFrame:OnLoad()
-
 
 local NavigatorMixin = {}
 
@@ -758,7 +755,6 @@ end
 Mixin(WUINavigatorFrame, NavigatorMixin)
 WUINavigatorFrame:OnLoad()
 
-
 local DBGlobal = nil
 CallbackRegistry.Add("Preload.DatabaseReady", function() DBGlobal = Config.DBGlobal end)
 
@@ -794,7 +790,6 @@ function Waypoint.GetTintColorInfo(ContextIconTexture)
     local beamQuestCompleteRecurring = (useCustomColor and not DBGlobal:GetVariable("CustomColorQuestCompleteRepeatableTintBeam") and Waypoint.ResolveColorIntegrity(DBGlobal:GetVariable("CustomColorQuestCompleteRepeatableBeam"))) or questCompleteRecurring
     local beamQuestCompleteImportant = (useCustomColor and not DBGlobal:GetVariable("CustomColorQuestCompleteImportantTintBeam") and Waypoint.ResolveColorIntegrity(DBGlobal:GetVariable("CustomColorQuestCompleteImportantBeam"))) or questCompleteImportant
     local beamOther = (useCustomColor and not DBGlobal:GetVariable("CustomColorOtherTintBeam") and Waypoint.ResolveColorIntegrity(DBGlobal:GetVariable("CustomColorOtherBeam"))) or other
-
 
     local color = nil
     local beamColor = nil
@@ -1010,7 +1005,7 @@ local function PlayPinpointShowAudio()
     Sound.PlaySound("Main", soundID)
 end
 
-do 
+do
     local hasPlayed = nil
     local wasInsideLeavingDistance = nil
     local isDistanceReady = false
@@ -1061,7 +1056,7 @@ do
     end)
 end
 
-do 
+do
     local function HideWaypoint() WUIWaypointFrame:Hide() end
     local function HidePinpoint() WUIPinpointFrame:Hide() end
     local function HideNavigator() WUINavigatorFrame:Hide() end
@@ -1172,7 +1167,7 @@ do
     CallbackRegistry.Add("WaypointAnimation.New", Waypoint.New)
 end
 
-do 
+do
     local function HideSuperTrackedFrame()
         if not Config.DBGlobal then return end
         if not Waypoint_Director.isActive and Waypoint_Director.IsTrackingEnabled() then return end
@@ -1191,7 +1186,7 @@ do
     hooksecurefunc(SuperTrackedFrame, "Show", HideSuperTrackedFrame)
 end
 
-do 
+do
     local useRightClickToClear = nil
     local frames = { WUIWaypointFrame, WUIPinpointFrame, WUINavigatorFrame }
 
@@ -1220,7 +1215,7 @@ do
     for _, f in ipairs(frames) do BindRightClickClear(f) end
 end
 
-do 
+do
     local useBackgroundPreview = false
     local frames = { WUIWaypointFrame, WUIPinpointFrame, WUINavigatorFrame }
 
@@ -1239,7 +1234,7 @@ do
         frameObj.AnimGroup_Hover:Play(frameObj, "DISABLED")
     end
 
-    do 
+    do
         local THRESHOLD = 75
         local wasOverPlayer = false
 
@@ -1265,7 +1260,7 @@ do
         CallbackRegistry.Add("Waypoint.SlowUpdate", VerifyAndFadeWaypointWhenOverPlayer)
     end
 
-    do 
+    do
         for _, f in ipairs(frames) do
             f:HookScript("OnEnter", PlayHoverAnimation)
             f:HookScript("OnLeave", StopHoverAnimation)
@@ -1274,7 +1269,7 @@ do
     end
 end
 
-do 
+do
     local f = CreateFrame("Frame")
     f:RegisterEvent("CINEMATIC_START")
     f:RegisterEvent("CINEMATIC_STOP")
@@ -1294,7 +1289,7 @@ do
     end)
 end
 
-do 
+do
     local frames = { WUIWaypointFrame, WUIPinpointFrame, WUINavigatorFrame }
     CallbackRegistry.Add("WoWClient.OnUIScaleChanged", function()
         for _, f in ipairs(frames) do
@@ -1305,7 +1300,7 @@ do
     end)
 end
 
-do 
+do
     local frames = { WUIWaypointFrame, WUIPinpointFrame, WUINavigatorFrame }
     local function OnFontChanged()
         for _, f in ipairs(frames) do if f:IsVisible() then f:_Render() end end

@@ -1,16 +1,12 @@
 
-
 local Type, Version = "SFX-Header-II", 1
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
-
 local gsub, pairs = string.gsub, pairs
 
-
 local CreateFrame, UIParent = CreateFrame, UIParent
-
 
 local function UpdateBorder(self)
 	local Height = 26
@@ -27,7 +23,6 @@ local function UpdateBorder(self)
 
 	self:SetHeight(Height)
 end
-
 
 local Methods = {
 
@@ -78,7 +73,6 @@ local Methods = {
 
 }
 
-
 local function Constructor()
 	local Frame = CreateFrame("Frame", nil, UIParent)
 	Frame:Hide()
@@ -88,7 +82,7 @@ local function Constructor()
 	Label:SetPoint("TOPLEFT", 0, -3)
 
 	local Border = Frame:CreateTexture(nil, "BACKGROUND")
-	Border:SetTexture(137057) 
+	Border:SetTexture(137057)
 	Border:SetTexCoord(0.81, 0.94, 0.5, 1)
 	Border:SetVertexColor(0.6, 0.6, 0.6)
 	Border:SetHeight(8)

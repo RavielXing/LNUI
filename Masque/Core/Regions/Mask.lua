@@ -1,26 +1,21 @@
 
 local _, Core = ...
 
-
 local type = type
-
 
 local SkinRoot = Core.SKIN_BASE
 
 local SetSkinPoint = Core.SetSkinPoint
-
 
 local BASE_WRAP = SkinRoot.WrapMode
 
 local TYPE_STRING = "string"
 local TYPE_TABLE = "table"
 
-
 local function Skin_RegionMask(Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG
 	local Button_Mask = _mcfg.ButtonMask
 	local Mask_Skin = Skin.Mask
-
 
 	if Skin.UseMask and Button_Mask and (not Mask_Skin) then
 		if not Region._MSQ_ButtonMask then
@@ -35,7 +30,6 @@ local function Skin_RegionMask(Region, Button, Skin)
 		Region:RemoveMaskTexture(Button_Mask)
 		Region._MSQ_ButtonMask = nil
 	end
-
 
 	local Region_Mask = Region._MSQ_Mask
 
@@ -130,7 +124,6 @@ local function Skin_ButtonMask(Button, Skin)
 		Button_Mask:SetAllPoints(Button)
 	end
 end
-
 
 function Core.Skin_Mask(Button, Skin, Region)
 	local _mcfg = Button._MSQ_CFG

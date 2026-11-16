@@ -15,7 +15,6 @@ local initComplete
 local AceDBs = {}
 local loadedNormalAddons = {}
 
-
 CoreAddEvent("CURRENT_ADDONS_UPDATED")
 CoreAddEvent("CURRENT_TAGS_UPDATED")
 CoreAddEvent("ADDON_SELECTED")
@@ -961,7 +960,6 @@ local captureHookAceEvent = function(self, eventname, method, ... )
     end
 end
 
-
 local frameTypes = { "Frame", "GameTooltip", "ScrollFrame", "Cooldown", "StatusBar", "MessageFrame", "ScrollingMessageFrame", "Button", "Slider", "CheckButton", "EditBox", "ItemButton"}
 
 local metaHooked = {}
@@ -1004,8 +1002,8 @@ function U1SimulateEvent(event, ...)
         if #v==2 then
             pcall(v[2], event, ...);
         else
-            if v and v.GetScript and v:GetScript("OnEvent") and v.IsEventRegistered and 
-               (event=="PLAYER_LOGIN" or v:IsEventRegistered(event)) and 
+            if v and v.GetScript and v:GetScript("OnEvent") and v.IsEventRegistered and
+               (event=="PLAYER_LOGIN" or v:IsEventRegistered(event)) and
                not (v.IsProtected and v:IsProtected()) then
                 pcall(v:GetScript("OnEvent"), v, event, ...)
                 if event=="VARIABLES_LOADED" or event=="PLAYER_LOGIN" then v:UnregisterEvent(event) end
@@ -1163,7 +1161,6 @@ function U1LoadAddOnBackend(name)
             end
         end
     end
-
 
     if C_AddOns.GetAddOnEnableState(name, U1PlayerGuid)<2 then U1EnableAddOn(name) end
 
@@ -1377,7 +1374,7 @@ local function shouldLoadAddon(name, info, when)
         while(info.parent) do
             if checked[info.parent] then break end
             checked[info.parent] = true
-            
+
             if(not U1IsAddonEnabled(info.parent))then
                 return false
             end
@@ -1402,8 +1399,6 @@ function U1:PLAYER_LOGIN()
     end
 
     if DEBUG_MODE then U1Message(L["玩家登陆中"] .. U1.get_timestamp()) end
-
-
 
     startCapturing();
 
@@ -1452,7 +1447,6 @@ local function processDefaultEnable()
                 info.originEnabled = true
             end
         end
-
 
         if not db.addons[name] then
             local enabled = false
@@ -1633,8 +1627,6 @@ function U1:ADDON_LOADED(event, name)
                 if info.load == "LATER" then info.load = "LOGIN" end
             end
         end
-
-
 
         CoreCall("U1MMB_ADDON_LOADED")
 

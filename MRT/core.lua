@@ -4,19 +4,19 @@ local GlobalAddonName, MRT = ...
 MRT.V = 5335
 MRT.T = "R"
 
-MRT.Slash = {}			
-MRT.OnAddonMessage = {}	
-MRT.MiniMapMenu = {}		
-MRT.Modules = {}		
-MRT.ModulesLoaded = {}		
+MRT.Slash = {}
+MRT.OnAddonMessage = {}
+MRT.MiniMapMenu = {}
+MRT.Modules = {}
+MRT.ModulesLoaded = {}
 MRT.ModulesOptions = {}
-MRT.Classic = {}		
+MRT.Classic = {}
 MRT.Debug = {}
 MRT.RaidVersions = {}
 MRT.Temp = {}
 MRT.Profiling = {}
 
-MRT.A = {}			
+MRT.A = {}
 MRT.F = {}
 
 MRT.msg_prefix = {
@@ -26,12 +26,12 @@ MRT.msg_prefix = {
 	MRTADDG = true,	MRTADDH = true,	MRTADDI = true,
 }
 
-MRT.L = {}			
+MRT.L = {}
 MRT.locale = GetLocale()
 
 do
 	local version, buildVersion, buildDate, uiVersion = GetBuildInfo()
-	
+
 	MRT.clientBuildVersion = buildVersion
 	MRT.clientUIinterface = uiVersion
 	local expansion,majorPatch,minorPatch = (version or "5.0.0"):match("^(%d+)%.(%d+)%.(%d+)")
@@ -43,7 +43,7 @@ if MRT.clientVersion < 16000 then
 elseif MRT.clientVersion < 20000 then
 	MRT.isMN = true
 	MRT.isFE = true
-	MRT.T = "Forever"	
+	MRT.T = "Forever"
 elseif MRT.clientVersion < 30000 then
 	MRT.isClassic = true
 	MRT.isBC = true
@@ -134,7 +134,7 @@ do
 		end
 		local self = {}
 		for k,v in pairs(MRT.mod) do self[k] = v end
-		
+
 		if not disableOptions or disableOptions == 2 then
 			self.options = MRT.Options:Add(moduleName,localizatedName,disableOptions == 2 and true or false)
 
@@ -142,36 +142,36 @@ do
 			self.options.moduleName = moduleName
 			self.options.name = localizatedName or moduleName
 			self.options:SetScript("OnShow",mod_LoadOptions)
-			
+
 			self.options.CreateTilte = mod_Options_CreateTitle
 			self.options.OpenPage = mod_Options_OpenPage
 			self.options.ForceLoad = mod_Options_ForceLoad
-			
+
 			MRT.ModulesOptions[#MRT.ModulesOptions + 1] = self.options
 		end
-		
+
 		self.main = CreateFrame("Frame", nil)
 		self.main.events = {}
 		self.main:SetScript("OnEvent",MRT.mod.Event)
-		
-		self.main.ADDON_LOADED = MRT.NULLfunc	
-		
+
+		self.main.ADDON_LOADED = MRT.NULLfunc
+
 		if MRT.T == "D" or MRT.T == "DU" then
 			self.main.eventsCounter = {}
 			self.main:HookScript("OnEvent",MRT.mod.HookEvent)
-			
+
 			self.main.name = moduleName
 		end
-		
+
 		self.db = {}
-		
+
 		self.name = moduleName
 		self.main.moduleName = moduleName
 		table.insert(MRT.Modules,self)
 		MRT.A[moduleName] = self
-		
+
 		MRT.F.dprint("New module: "..moduleName)
-		
+
 		return self
 	end
 end
@@ -209,7 +209,6 @@ local CLEUListLen = 0
 CLEUFrame.CLEUList = CLEUList
 CLEUFrame.CLEUModules = CLEUModules
 
-
 local CLEU_realmKey = MRT.SDB.realmKey:gsub("[ %-]","")
 
 local function CLEU_OnEvent()
@@ -219,17 +218,17 @@ local function CLEU_OnEvent()
 
 	if type(sourceName)=="string" then
 		local name,server,region = strsplit("-",sourceName)
-		if server == CLEU_realmKey then 
+		if server == CLEU_realmKey then
 			sourceName = name
-		elseif region then 
+		elseif region then
 			sourceName = name .. "-" .. server
 		end
 	end
 	if type(destName)=="string" then
 		local name,server,region = strsplit("-",destName)
-		if server == CLEU_realmKey then 
+		if server == CLEU_realmKey then
 			destName = name
-		elseif region then 
+		elseif region then
 			destName = name .. "-" .. server
 		end
 	end
@@ -277,7 +276,6 @@ local function CLEU_OnEvent_RecreateProfiling()
 	CLEUFrame:SetScript("OnEvent",CLEU_OnEvent)
 	CLEU_OnEvent()
 end
-
 
 CLEUFrame:SetScript("OnEvent",CLEU_OnEvent_Recreate)
 MRT.CLEUFrame = CLEUFrame
@@ -399,7 +397,6 @@ do
 	end
 end
 
-
 local profilingTicker
 function MRT.F:StartProfiling()
 	MRT.Profiling = {
@@ -498,7 +495,7 @@ function MRT.F:LiveProfiling()
 			local t = MRT.Profiling.T[event]
 			local c = MRT.Profiling.C[event]
 			local m = MRT.Profiling.M[event]
-	
+
 			r[#r+1] = {event,t,c,m,(t/c),t/now*1000}
 		end
 		sort(r,function(a,b) return a[2]>b[2] end)
@@ -509,8 +506,6 @@ function MRT.F:LiveProfiling()
 	end)
 	MRT.F:StartProfiling()
 end
-
-
 
 do
 	local function TimerFunc(self)
@@ -543,12 +538,12 @@ do
 					break
 				end
 			end
-			
+
 			self.profilingevent = str or ""
 		end
 		self.args = {...}
 		self.func = func
-		
+
 		return self
 	end
 	function MRT.F.CancelTimer(self)
@@ -560,7 +555,7 @@ do
 		MRT.F.CancelTimer(self)
 		return MRT.F.ScheduleTimer(func, delay, ...)
 	end
-	
+
 	MRT.F.NewTimer = MRT.F.ScheduleTimer
 	MRT.F.Timer = MRT.F.ScheduleTimer
 
@@ -569,7 +564,6 @@ do
 		st(func, delay, ...)
 	end
 end
-
 
 MRT.Coroutinies = {}
 local coroutineFrame
@@ -580,7 +574,7 @@ function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
 
 		local sleep = {}
 		local coroutineData = MRT.Coroutinies
-		
+
 		coroutineFrame:Hide()
 		coroutineFrame:SetScript("OnUpdate", function(self, elapsed)
 			local start = debugprofilestop()
@@ -588,7 +582,7 @@ function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
 				self:Hide()
 				return
 			end
-			
+
 			local now = start
 			local anyFunc
 			while (now - start < 16) do
@@ -648,7 +642,7 @@ function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
 		cmt = disableInCombat,
 		f = func,
 	}
-	
+
 	coroutineFrame:Show()
 
 	return c
@@ -661,7 +655,6 @@ end
 function MRT.F:RemoveCoroutine(func)
 	MRT.Coroutinies[func] = nil
 end
-
 
 MRT.F.defFont = "Interface\\AddOns\\"..GlobalAddonName.."\\media\\skurri.ttf"
 MRT.F.barImg = "Interface\\AddOns\\"..GlobalAddonName.."\\media\\bar17.tga"
@@ -727,18 +720,16 @@ MRT.F.fontList = {
 	"Interface\\AddOns\\"..GlobalAddonName.."\\media\\ariblk.ttf",
 }
 
-if MRT.locale and MRT.locale:find("^zh") then		
+if MRT.locale and MRT.locale:find("^zh") then
 	MRT.F.defFont = "Fonts\\ARHei.ttf"
-elseif MRT.locale == "koKR" then			
+elseif MRT.locale == "koKR" then
 	MRT.F.defFont = "Fonts\\2002.ttf"
 end
-
 
 local isVersionCheckCallback = nil
 local function DisableVersionCheckCallback()
 	isVersionCheckCallback = nil
 end
-
 
 local CallbackRecent
 local function CallbackErrorHandler(err)
@@ -788,12 +779,11 @@ function MRT.F:FireCallback(eventName, ...)
 	end
 end
 
-
 SlashCmdList["mrtSlash"] = function (arg)
 	local argL = strlower(arg)
 	if argL == "icon" then
 		VMRT.Addon.IconMiniMapHide = not VMRT.Addon.IconMiniMapHide
-		if not VMRT.Addon.IconMiniMapHide then 
+		if not VMRT.Addon.IconMiniMapHide then
 			MRT.MiniMapIcon:Show()
 		else
 			MRT.MiniMapIcon:Hide()
@@ -832,7 +822,6 @@ SLASH_mrtSlash3 = "/raidtools"
 SLASH_mrtSlash4 = "/methodraidtools"
 SLASH_mrtSlash5 = "/ert"
 SLASH_mrtSlash6 = "/mrt"
-
 
 local reloadTimer = 0.1
 
@@ -905,7 +894,6 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 			__index = VMRT,
 			__newindex = VMRT,
 		})
-		
 
 		VMRT.Addon.Timer = VMRT.Addon.Timer or 0.1
 		reloadTimer = VMRT.Addon.Timer
@@ -914,29 +902,29 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 			MRT.MiniMapIcon:ClearAllPoints()
 			MRT.MiniMapIcon:SetPoint("CENTER", VMRT.Addon.IconMiniMapLeft, VMRT.Addon.IconMiniMapTop)
 		end
-		
-		if VMRT.Addon.IconMiniMapHide then 
-			MRT.MiniMapIcon:Hide() 
+
+		if VMRT.Addon.IconMiniMapHide then
+			MRT.MiniMapIcon:Hide()
 		end
 
 		for prefix,_ in pairs(MRT.msg_prefix) do
 			C_ChatInfo.RegisterAddonMessagePrefix(prefix)
 		end
-		
+
 		VMRT.Addon.Version = tonumber(VMRT.Addon.Version or "0")
 		VMRT.Addon.PreVersion = VMRT.Addon.Version
-		
+
 		if MRT.A.Profiles then
 			MRT.A.Profiles:ReselectProfileOnLoad()
 		end
-		
+
 		MRT.F.dprint("ADDON_LOADED event")
 		MRT.F.dprint("MODULES FIND",#MRT.Modules)
 		for i=1,#MRT.Modules do
 			loader(self,MRT.Modules[i].main.ADDON_LOADED)
 
 			MRT.ModulesLoaded[i] = true
-			
+
 			MRT.F.dprint("ADDON_LOADED",i,MRT.Modules[i].name)
 		end
 
@@ -945,7 +933,7 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 		end
 
 		VMRT.Addon.Version = MRT.V
-		
+
 		MRT.F.ScheduleTimer(function()
 			MRT.frame:SetScript("OnUpdate", MRT.frame.OnUpdate_Recreate)
 		end,1)
@@ -963,7 +951,7 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 			end
 		end
 
-		return true	
+		return true
 	end
 end)
 
@@ -982,7 +970,7 @@ do
 			elseif isEncounter and not IsEncounterInProgress() then
 				isEncounter = nil
 			end
-			
+
 			for mod, func in next, OnUpdate_Funcs do
 				func(mod, frameElapsed)
 			end
@@ -998,7 +986,7 @@ do
 			elseif isEncounter and not IsEncounterInProgress() then
 				isEncounter = nil
 			end
-			
+
 			for mod, func in next, OnUpdate_Funcs do
 				local t = debugprofilestop()
 				func(mod, frameElapsed)
@@ -1017,7 +1005,7 @@ do
 		for mod,func in pairs(OnUpdate_Modules) do
 			OnUpdate_Funcs[mod] = func
 		end
-		
+
 		if MRT.Profiling.Enabled then
 			self:SetScript("OnUpdate", OnUpdateProfiling)
 			OnUpdateProfiling(self,elapsed)
@@ -1042,17 +1030,17 @@ do
 
 		MRT.frame:SetScript("OnUpdate", OnUpdate_Recreate)
 	end
-	
+
 	function MRT.mod:UnregisterTimer()
 		OnUpdate_Modules[self] = nil
 
 		MRT.frame:SetScript("OnUpdate", OnUpdate_Recreate)
 	end
-	
+
 	function MRT.F.RaidInCombat()
 		return isEncounter
 	end
-	
+
 	function MRT.F.GetEncounterTime()
 		if isEncounter then
 			return GetTime() - encounterTime
@@ -1102,7 +1090,7 @@ local function send(self)
 				elseif (not pendingNow.prefixNum or pendingNow.prefixNum == p) and (not pendingNow.prefixMax or p <= pendingNow.prefixMax) then
 					limitNow = limitNow - 1
 					sendLimit[p] = limitNow
-					pendingNow[1] = prefix_sorted[p] 
+					pendingNow[1] = prefix_sorted[p]
 					_SendAddonMessage(unpack(pendingNow))
 					sendPrev[p] = debugprofilestop()
 					if pendingNow.ondone then
@@ -1167,13 +1155,11 @@ function MRT.F.SendExMsg(prefix, msg, tochat, touser, addonPrefix)
 	end
 end
 
-
 function MRT.F.SendExMsgExt(opt, ...)
 	specialOpt = opt
 	xpcall(MRT.F.SendExMsg,geterrorhandler(),...)
 	specialOpt = nil
 end
-
 
 function MRT.F.GetExMsg(sender, prefix, ...)
 	if prefix == "needversion" then
@@ -1232,4 +1218,4 @@ end
 _G["GExRT"] = MRT
 _G["GMRT"] = MRT
 MRT.frame:RegisterEvent("CHAT_MSG_ADDON")
-MRT.frame:RegisterEvent("ADDON_LOADED") 
+MRT.frame:RegisterEvent("ADDON_LOADED")

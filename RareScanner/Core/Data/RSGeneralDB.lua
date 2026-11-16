@@ -1,26 +1,16 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local RSGeneralDB = private.NewLib("RareScannerGeneralDB")
 
--- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
-
-
----============================================================================
--- Already found entities
------ Stores entities information found while playing
----============================================================================
 
 function RSGeneralDB.InitAlreadyFoundEntitiesDB()
 	if (not private.dbglobal.rares_found) then
@@ -38,7 +28,7 @@ local function GetAlreadyFoundDB(atlasName)
 	if (not atlasName) then
 		return
 	end
-	
+
 	if (RSConstants.IsNpcAtlas(atlasName)) then
 		return private.dbglobal.rares_found
 	elseif (RSConstants.IsContainerAtlas(atlasName)) then
@@ -68,34 +58,34 @@ function RSGeneralDB.RefreshAlreadyFoundEntitiesNoDB()
 	if (not entities_nodb) then
 		return
 	end
-		
+
 	for mapID, mapInfo in pairs (entities_nodb) do
 		for artID, entitiesIDs in pairs (mapInfo) do
 			local numEntities = #entitiesIDs
-			
+
 			for i = numEntities, 1, -1 do
 				local entityID = entitiesIDs[i]
 				if (RSNpcDB.GetInternalNpcInfo(entityID) or RSContainerDB.GetInternalContainerInfo(entityID) or RSEventDB.GetInternalEventInfo(entityID) or RSUtils.Contains(RSConstants.IGNORED_VIGNETTES_NPCS, entityID) or RSUtils.Contains(RSConstants.IGNORED_VIGNETTES_CONTAINERS, entityID)) then
 		            table.remove(entitiesIDs, i)
-		        -- Check if pre-events
+
 		        else
 		       		local npcID = RSNpcDB.GetFinalNpcID(entityID)
 		       		if (npcID and RSNpcDB.GetInternalNpcInfo(npcID)) then
 		       			table.remove(entitiesIDs, i)
 		       		end
-		       		
+
 		       		local containerID = RSContainerDB.GetFinalContainerID(entityID)
 		       		if (containerID and RSContainerDB.GetInternalContainerInfo(containerID)) then
 		       			table.remove(entitiesIDs, i)
 		       		end
 		       	end
 			end
-			
+
 			if (next(entitiesIDs) == nil) then
 		        mapInfo[artID] = nil
 		    end
 		end
-			
+
 		if (next(mapInfo) == nil) then
 	        entities_nodb[mapID] = nil
 	    end
@@ -123,7 +113,7 @@ function RSGeneralDB.IsAlreadyFoundEntityInZone(entityID, mapID, atlasName)
 end
 
 function RSGeneralDB.AddAlreadyFoundNpcWithoutVignette(npcID)
-	-- Extract position from player
+
 	local mapID = C_Map.GetBestMapForUnit("player")
 	if (mapID) then
 		local mapPosition = C_Map.GetPlayerMapPosition(mapID, "player")
@@ -135,8 +125,6 @@ function RSGeneralDB.AddAlreadyFoundNpcWithoutVignette(npcID)
 		end
 	end
 
-	-- If it couldnt get the position from player extract it from the internal database
-	-- If its a multizone NPC we cannot know what zone the player is at
 	if (RSNpcDB.IsInternalNpcMonoZone(npcID)) then
 		local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 		if (npcInfo.zoneID ~= RSConstants.UNKNOWN_ZONE_ID) then
@@ -149,7 +137,7 @@ function RSGeneralDB.AddAlreadyFoundNpcWithoutVignette(npcID)
 end
 
 function RSGeneralDB.AddAlreadyFoundContainerWithoutVignette(containerID)
-	-- Extract position from player
+
 	local mapID = C_Map.GetBestMapForUnit("player")
 	if (mapID) then
 		local mapPosition = C_Map.GetPlayerMapPosition(mapID, "player")
@@ -161,7 +149,6 @@ function RSGeneralDB.AddAlreadyFoundContainerWithoutVignette(containerID)
 		end
 	end
 
-	-- If it couldnt get the position from player extract it from the internal database
 	local containerInfo = RSGeneralDB.GetInternalContainerInfo(containerID)
 	if (containerInfo and containerInfo.zoneID ~= RSConstants.UNKNOWN_ZONE_ID) then
 		RSLogger:PrintDebugMessage(string.format("AddAlreadyFoundContainerWithoutVignette[%s]. Usada la informacion interna", containerID))
@@ -200,15 +187,15 @@ local function AddAlreadyFoundEntityNoDB(mapID, artID, entityID)
 		if (not private.dbglobal.entities_nodb) then
 			private.dbglobal.entities_nodb = {}
 		end
-		
+
 		if (not private.dbglobal.entities_nodb[mapID]) then
 			private.dbglobal.entities_nodb[mapID] = {}
 		end
-		
+
 		if (not private.dbglobal.entities_nodb[mapID][artID]) then
 			private.dbglobal.entities_nodb[mapID][artID] = {}
 		end
-		
+
 		tinsert(private.dbglobal.entities_nodb[mapID][artID], entityID)
 	end
 end
@@ -216,7 +203,7 @@ end
 function RSGeneralDB.UpdateAlreadyFoundEntity(entityID, mapID, x, y, artID, atlasName)
 	local foundDB = GetAlreadyFoundDB(atlasName)
 	if (entityID and mapID and x and y and artID and foundDB and foundDB[entityID]) then
-		-- If the map is the same, check if different artID
+
 		local currentMapID = foundDB[entityID].mapID;
 		local currentArtID = foundDB[entityID].artID;
 		if (currentMapID == mapID and currentArtID) then
@@ -226,7 +213,7 @@ function RSGeneralDB.UpdateAlreadyFoundEntity(entityID, mapID, x, y, artID, atla
 			elseif (type(currentArtID) ~= "table" and currentArtID ~= artID) then
 				foundDB[entityID].artID = { artID };
 			end
-			-- Otherwise override
+
 		else
 			foundDB[entityID].artID = { artID };
 		end
@@ -239,25 +226,21 @@ function RSGeneralDB.UpdateAlreadyFoundEntity(entityID, mapID, x, y, artID, atla
 			foundDB[entityID].atlasName = atlasName;
 		end
 
-		--RSLogger:PrintDebugMessage(string.format("UpdateAlreadyFoundEntity[%s]: %s", entityID, PrintAlreadyFoundTable(RSGeneralDB.GetAlreadyFoundEntity(entityID, atlasName))))
-		
-		-- If not in the database add to a temp table
 		AddAlreadyFoundEntityNoDB(mapID, artID, entityID)
-		
-		-- If multispawn record coordinates for debugging purposes
+
 		if (RSConstants.DEBUG_MODE and RSContainerDB.IsRepeatable(entityID)) then
 			if (not private.dbglobal.multitiple_spawns) then
 				private.dbglobal.multitiple_spawns = {}
 			end
-			
+
 			if (not private.dbglobal.multitiple_spawns[entityID]) then
 				private.dbglobal.multitiple_spawns[entityID] = {}
 			end
-			
+
 			if (not private.dbglobal.multitiple_spawns[entityID][mapID]) then
 				private.dbglobal.multitiple_spawns[entityID][mapID] = {}
 			end
-			
+
 			local coords = string.sub(RSUtils.Lpad(string.sub(x,3), 4, '0'), 1, 4).."-"..string.sub(RSUtils.Lpad(string.sub(y,3), 4, '0'), 1, 4)
 			if (not RSUtils.Contains(private.dbglobal.multitiple_spawns[entityID][mapID], coords)) then
 				tinsert(private.dbglobal.multitiple_spawns[entityID][mapID], coords)
@@ -283,10 +266,9 @@ function RSGeneralDB.AddAlreadyFoundEntity(entityID, mapID, x, y, artID, atlasNa
 		foundDB[entityID].foundTime = time();
 
 		RSLogger:PrintDebugMessage(string.format("AddAlreadyFoundEntity[%s]: %s", entityID, PrintAlreadyFoundTable(RSGeneralDB.GetAlreadyFoundEntity(entityID, atlasName))))
-				
-		-- If not in the database add to a temp table
+
 		AddAlreadyFoundEntityNoDB(mapID, artID, entityID)
-		
+
 		return RSGeneralDB.GetAlreadyFoundEntity(entityID, atlasName)
 	end
 
@@ -294,7 +276,7 @@ function RSGeneralDB.AddAlreadyFoundEntity(entityID, mapID, x, y, artID, atlasNa
 	return nil
 end
 
-function RSGeneralDB.GetBestMapForUnit(entityID, atlasName)	
+function RSGeneralDB.GetBestMapForUnit(entityID, atlasName)
 	if (RSConstants.IsNpcAtlas(atlasName) and RSNpcDB.IsInternalNpcMonoZone(entityID)) then
 		local npcInfo = RSNpcDB.GetInternalNpcInfo(entityID)
 		return npcInfo.zoneID
@@ -302,36 +284,24 @@ function RSGeneralDB.GetBestMapForUnit(entityID, atlasName)
 		local containerInfo = RSContainerDB.GetInternalContainerInfo(entityID)
 		return containerInfo.zoneID
 	end
-	
+
 	local mapID = C_Map.GetBestMapForUnit("player")
 	if (mapID) then
 		return mapID
 	end
-	
+
 	return nil
 end
 
----============================================================================
--- Entities with pre-events
------ Obtains the latest entityID in a chain of pre-events
----============================================================================
-
 function RSGeneralDB.GetFinalEntityID(entityPreEventID)
 	local entityID = tonumber(entityPreEventID)
-	
-	-- NPC with pre-event
+
 	entityID = RSNpcDB.GetFinalNpcID(entityID)
-	
-	-- Container with pre-event
+
 	entityID = RSContainerDB.GetFinalContainerID(entityID)
-	
+
 	return entityID
 end
-
----============================================================================
--- Loot info cache database
------ Stores information of items to avoid requesting the server too often
----============================================================================
 
 function RSGeneralDB.InitItemInfoDB()
 	if (not private.dbglobal.loot_info) then
@@ -344,7 +314,6 @@ function RSGeneralDB.GetItemName(itemID)
 		return
 	end
 
-	-- The first time request the server for the information
 	local retOk, itemName, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ = pcall(C_Item.GetItemInfo, itemID)
 	return itemName
 end
@@ -354,14 +323,13 @@ function RSGeneralDB.GetItemInfo(itemID)
 		return
 	end
 
-	-- The first time request the server for the information
 	if (not private.dbglobal.loot_info[itemID]) then
 		local retOk, _, itemLink, itemRarity, _, _, _, _, _, itemEquipLoc, iconFileDataID, _, itemClassID, itemSubClassID, _, _, _, _ = pcall(C_Item.GetItemInfo, itemID)
 		if (itemLink and itemRarity and itemEquipLoc and iconFileDataID and itemClassID and itemSubClassID) then
 			RSGeneralDB.SetItemInfo(itemID, itemLink, itemRarity, itemEquipLoc, iconFileDataID, itemClassID, itemSubClassID)
 		end
 		return itemLink, itemRarity, itemEquipLoc, iconFileDataID, itemClassID, itemSubClassID
-	-- Next time return cached data
+
 	else
 		return unpack(private.dbglobal.loot_info[itemID])
 	end
@@ -373,11 +341,6 @@ function RSGeneralDB.SetItemInfo(itemID, itemLink, itemRarity, itemEquipLoc, ico
 	end
 end
 
----============================================================================
--- Completed quests cache database
------ Stores information of completed quests
----============================================================================
-
 function RSGeneralDB.InitCompletedQuestDB()
 	if (RSConstants.DEBUG_MODE and not private.dbchar.quests_completed) then
 		private.dbchar.quests_completed = {}
@@ -388,7 +351,7 @@ function RSGeneralDB.IsCompletedQuestInCache(questID)
 	if (questID and private.dbchar.quests_completed) then
 		return private.dbchar.quests_completed[questID]
 	end
-	
+
 	return false
 end
 
@@ -408,15 +371,10 @@ function RSGeneralDB.ResetCompletedQuestDB()
 	end
 end
 
----============================================================================
--- Recently seen entities database
----============================================================================
-
--- Only for this session, it isn't saved
 local recentlySeen = {}
 
 function RSGeneralDB.InitRecentlySeenDB()
-	-- Removes the table saved by older versions
+
 	private.dbglobal.recentlySeen = nil
 end
 
@@ -440,15 +398,11 @@ function RSGeneralDB.IsRecentlySeen(entityID)
 	return false
 end
 
----============================================================================
--- Overlay database
----============================================================================
-
 function RSGeneralDB.HasOverlayActive(entityID)
 	if (private.dbchar.overlayActive and entityID and private.dbchar.overlayActive[entityID]) then
 		return true
 	end
-	
+
 	return false
 end
 
@@ -456,31 +410,28 @@ function RSGeneralDB.AddOverlayActive(entityID)
 	if (not private.dbchar.overlayActive) then
 		private.dbchar.overlayActive = {}
 	end
-	
-	-- if its already in the list ignore it
+
 	if (private.dbchar.overlayActive[entityID]) then
 		return RSConfigDB.GetWorldMapOverlayColour(private.dbchar.overlayActive[entityID].colourID)
 	end
-	
-	-- look for an available colour
+
 	local assignedColourId = nil;
-	for i = 1,private.db.map.overlayMaxColours,1 do 
-		local colourIdFound = false	
+	for i = 1,private.db.map.overlayMaxColours,1 do
+		local colourIdFound = false
 		for id, info in pairs (private.dbchar.overlayActive) do
 			if (info.colourID == i) then
 				colourIdFound = true
 				break
 			end
 		end
-		
+
 		if (not colourIdFound) then
 			assignedColourId = i;
 			private.dbchar.overlayActive[entityID] = { colourID = i, timestamp = time() }
 			break
 		end
 	end
-	
-	-- if not added because all colours are used, replace the oldest
+
 	local replacedEntityID = nil
 	if (not assignedColourId) then
 		local a = {}
@@ -498,7 +449,7 @@ function RSGeneralDB.AddOverlayActive(entityID)
 			end
 		end
 	end
-	
+
 	local r, g, b = RSConfigDB.GetWorldMapOverlayColour(assignedColourId)
 	return r, g, b, replacedEntityID
 end
@@ -507,7 +458,7 @@ function RSGeneralDB.GetOverlayActive(entityID)
 	if (private.dbchar.overlayActive and entityID and private.dbchar.overlayActive[entityID]) then
 		return private.dbchar.overlayActive[entityID]
 	end
-	
+
 	return nil
 end
 
@@ -515,7 +466,7 @@ function RSGeneralDB.GetAllOverlayActive()
 	if (private.dbchar.overlayActive) then
 		return private.dbchar.overlayActive
 	end
-	
+
 	return {}
 end
 
@@ -528,10 +479,6 @@ end
 function RSGeneralDB.RemoveAllOverlayActive()
 	private.dbchar.overlayActive = nil
 end
-
----============================================================================
--- Guide database
----============================================================================
 
 function RSGeneralDB.HasGuideActive(entityID)
 	return private.dbchar.guideActive and private.dbchar.guideActive == entityID
@@ -549,10 +496,6 @@ function RSGeneralDB.RemoveGuideActive()
 	private.dbchar.guideActive = nil
 end
 
----============================================================================
--- Help database
----============================================================================
-
 function RSGeneralDB.GetHelpActive()
 	return private.dbchar.helpActive
 end
@@ -560,10 +503,6 @@ end
 function RSGeneralDB.RemoveHelpActive()
 	private.dbchar.helpActive = nil
 end
-
----============================================================================
--- Button position
----============================================================================
 
 function RSGeneralDB.SetButtonPositionCoordinates(x, y)
 	if (x and y) then
@@ -573,7 +512,7 @@ function RSGeneralDB.SetButtonPositionCoordinates(x, y)
 end
 
 function RSGeneralDB.GetButtonPositionCoordinates()
-	-- Previous settings based on character database
+
 	if (private.dbchar.scannerXPos and private.dbchar.scannerYPos) then
 		if (not private.db.scannerXPos or not private.db.scannerYPos) then
 			RSGeneralDB.SetButtonPositionCoordinates(private.dbchar.scannerXPos, private.dbchar.scannerYPos)
@@ -581,18 +520,13 @@ function RSGeneralDB.GetButtonPositionCoordinates()
 		private.dbchar.scannerXPos = nil
 		private.dbchar.scannerYPos = nil
 	end
-	
-	-- Current settings based on profiles database
+
 	if (private.db.scannerXPos and private.db.scannerYPos) then
 		return private.db.scannerXPos, private.db.scannerYPos
 	end
 
 	return nil
 end
-
----============================================================================
--- Version control database
----============================================================================
 
 function RSGeneralDB.InitDbVersionDB()
 	if (not private.dbglobal.dbversion) then
@@ -624,7 +558,7 @@ function RSGeneralDB.AddDbVersion(newVersion)
 				private.dbglobal.dbversion[i].sync = nil
 				RSLogger:PrintDebugMessage(string.format("Idioma [%s]. Actualizando BD a version [%s]", GetLocale(), newVersion))
 			elseif (localeExisting and private.dbglobal.dbversion[i].locale == GetLocale()) then
-				-- Fix issue with versions multiplicating
+
 				tremove(private.dbglobal.dbversion, i)
 				RSLogger:PrintDebugMessage(string.format("Idioma [%s]. Eliminado por estar repetido", GetLocale()))
 			end
@@ -652,10 +586,6 @@ function RSGeneralDB.SetLastCleanDb()
 	private.dbchar.lastClean = time()
 end
 
----============================================================================
--- Search plugin integration
----============================================================================
-
 function RSGeneralDB.ClearWorldMapTextFilter()
 	private.dbchar.worldMapTextFilter = nil
 end
@@ -672,10 +602,6 @@ function RSGeneralDB.SetWorldMapTextFilter(text)
 	end
 end
 
----============================================================================
--- Cinematics
----============================================================================
-
 local isCinematicPlaying = false
 
 function RSGeneralDB.SetCinematicPlaying(value)
@@ -685,10 +611,6 @@ end
 function RSGeneralDB.GetCinematicPlaying()
 	return isCinematicPlaying
 end
-
----============================================================================
--- Chat tooltip position
----============================================================================
 
 function RSGeneralDB.SetChatTooltipPositionCoordinates(x, y)
 	if (x and y) then

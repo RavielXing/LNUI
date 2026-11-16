@@ -1,8 +1,6 @@
 local ADDON_NAME, tpm = ...
 
-
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
-
 
 function tpm:GetSettingsDB()
 	TeleportMenuDB = TeleportMenuDB or {}
@@ -55,10 +53,8 @@ root.logo:SetTexture("Interface\\Icons\\inv_hearthstonepet")
 root.logo:SetSize(30, 30)
 root.logo:Show()
 
-
-
 local ROW_HEIGHT = 34
-local CONTROL_OFFSET = 220 
+local CONTROL_OFFSET = 220
 
 StaticPopupDialogs["TELEPORTMENU_RESET_PAGE"] = {
 	text = L["Reset Page Confirm"],
@@ -180,7 +176,7 @@ local function CreateCanvasPage(name, title)
 		local refreshing = false
 
 		slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
-			if refreshing then 
+			if refreshing then
 				return
 			end
 			options[optionsKey] = value
@@ -213,7 +209,6 @@ function tpm:GetOptionsCategory(category)
 		return teleportFilters:GetID()
 	end
 end
-
 
 local function SetItemIcon(frame)
 	frame.ItemIcon = frame:CreateFontString(nil, "BACKGROUND", "GameFontHighlight")
@@ -274,7 +269,7 @@ local function CreateToggleList(parent, title, isEnabled, setEnabled)
 	local ScrollBoxContainer = CreateFrame("Frame", nil, parent)
 
 	local ScrollBoxTitle = ScrollBoxContainer:CreateFontString(nil, "ARTWORK", "GameFontHighlightMedium")
-	ScrollBoxTitle:SetTextColor(NORMAL_FONT_COLOR:GetRGB()) 
+	ScrollBoxTitle:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
 	ScrollBoxTitle:SetPoint("TOPLEFT", ScrollBoxContainer, 2, -8)
 	ScrollBoxTitle:SetText(title)
 
@@ -292,7 +287,7 @@ local function CreateToggleList(parent, title, isEnabled, setEnabled)
 		InitializeToggleRow(frame, elementData, isEnabled, setEnabled)
 	end)
 	ScrollUtil.InitScrollBoxListWithScrollBar(ScrollBox, ScrollBar, view)
-	ScrollUtil.AddManagedScrollBarVisibilityBehavior(ScrollBox, ScrollBar) 
+	ScrollUtil.AddManagedScrollBarVisibilityBehavior(ScrollBox, ScrollBar)
 
 	return ScrollBoxContainer, ScrollBox, view
 end
@@ -301,7 +296,7 @@ function tpm:LoadOptions()
 	local db = tpm:GetOptions()
 	local ACTIVE_CONTRIBUTORS = { "Creator: Justw8", "Contributor(s): Mythi" }
 
-	do 
+	do
 		local text = root:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		text:SetJustifyH("LEFT")
 		text:SetText(L["ABOUT_ADDON"])
@@ -316,13 +311,13 @@ function tpm:LoadOptions()
 		contributors:SetPoint("BOTTOMLEFT", root, 12, 20)
 	end
 
-	do 
+	do
 		local keys = { "Enabled", "Teleports:Mage:Reverse", "General:AutoClose", "Teleports:Seasonal:Only" }
 		generalFrame:AddToggle(L["Character Settings"], L["Character Settings Tooltip"], function()
 			return tpm:IsUsingCharacterSettings()
 		end, function(checked)
 			tpm:SetUsingCharacterSettings(checked)
-			generalFrame:Refresh() 
+			generalFrame:Refresh()
 			tpm:RefreshAvailableTeleports()
 		end)
 		generalFrame:AddCheckbox("Enabled", L["Enabled"], L["Enable Tooltip"])
@@ -337,7 +332,7 @@ function tpm:LoadOptions()
 		generalFrame:Refresh()
 	end
 
-	do 
+	do
 		local keys = { "Button:Text:Show", "Button:Text:Size", "Button:Size", "Flyout:Max_Per_Row", "Button:Texture:Zoom" }
 		local function Pixels(value)
 			return L["%s px"]:format(value)
@@ -360,7 +355,7 @@ function tpm:LoadOptions()
 		buttonFrame:Refresh()
 	end
 
-	do 
+	do
 		local optionsKey = "Teleports:Hearthstone"
 
 		local function GetSortedHearthstones()
@@ -393,7 +388,7 @@ function tpm:LoadOptions()
 		poolContainer:SetPoint("BOTTOMRIGHT", hearthstoneFrame, "BOTTOMRIGHT", -4, 0)
 
 		local function Refresh()
-			dropdown:GenerateMenu() 
+			dropdown:GenerateMenu()
 			poolContainer:SetShown(db[optionsKey] == "rng")
 			poolScrollBox:SetDataProvider(CreateDataProvider(GetSortedHearthstones()), ScrollBoxConstants.RetainScrollPosition)
 		end
@@ -503,7 +498,6 @@ function tpm:LoadOptions()
 			end
 		end)
 	end
-
 
 	Settings.RegisterAddOnCategory(rootCategory)
 	Settings.RegisterAddOnCategory(generalOptions)

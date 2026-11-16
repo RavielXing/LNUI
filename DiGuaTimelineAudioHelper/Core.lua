@@ -6,7 +6,7 @@ local MEDIA_PATH
 
 local DEFAULT_MEDIA_PATH = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Media\\"
 local MUTE_MEDIA_PATH = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Mute\\"
-local currentVoicePackName 
+local currentVoicePackName
 
 local function FindVoicePackName()
     local candidates = {}
@@ -47,43 +47,43 @@ frame:SetScript("OnEvent", function(self, event, ...)
             local db = DiGuaTimelineAudioHelper
             if db.enabled == nil then db.enabled = true end
             if db.ringEnabled == nil then db.ringEnabled = true end
-            if db.raidRingDisabled == nil then db.raidRingDisabled = false end 
-            if db.ringX == nil then db.ringX = 0 end 
-            if db.ringY == nil then db.ringY = 0 end 
+            if db.raidRingDisabled == nil then db.raidRingDisabled = false end
+            if db.ringX == nil then db.ringX = 0 end
+            if db.ringY == nil then db.ringY = 0 end
             if db.tenSecCountDown == nil then db.tenSecCountDown = false end
             if db.coTankAuraEnabled == nil then db.coTankAuraEnabled = false end
-            if db.coTankSize == nil then db.coTankSize = 0 end 
-            if db.playerDebuffEnabled == nil then db.playerDebuffEnabled = false end 
-            if db.playerDebuffSize == nil then db.playerDebuffSize = 0 end 
+            if db.coTankSize == nil then db.coTankSize = 0 end
+            if db.playerDebuffEnabled == nil then db.playerDebuffEnabled = false end
+            if db.playerDebuffSize == nil then db.playerDebuffSize = 0 end
             if db.bossVoiceEnabled == nil then db.bossVoiceEnabled = true end
-            if db.raidVoiceDisabled == nil then db.raidVoiceDisabled = false end 
+            if db.raidVoiceDisabled == nil then db.raidVoiceDisabled = false end
             if db.forceEncounterWarnings == nil then db.forceEncounterWarnings = true end
             if db.bloodlustOpenSound == nil then db.bloodlustOpenSound = false end
             if db.lfgProposalSound == nil then db.lfgProposalSound = false end
-            if db.centerCountdownEnabled == nil then db.centerCountdownEnabled = false end 
-            if db.centerCountdownSize == nil then db.centerCountdownSize = 0 end 
-            if db.bossHealthCenterEnabled == nil then db.bossHealthCenterEnabled = false end 
-            if db.interruptIgnoreFocus == nil then db.interruptIgnoreFocus = false end 
+            if db.centerCountdownEnabled == nil then db.centerCountdownEnabled = false end
+            if db.centerCountdownSize == nil then db.centerCountdownSize = 0 end
+            if db.bossHealthCenterEnabled == nil then db.bossHealthCenterEnabled = false end
+            if db.interruptIgnoreFocus == nil then db.interruptIgnoreFocus = false end
             if db.audioChannel == nil then db.audioChannel = "Master" end
             if db.coTankX == nil then db.coTankX = -400 end
             if db.coTankY == nil then db.coTankY = 350 end
-            if db.focusCastBarEnabled == nil then db.focusCastBarEnabled = false end 
+            if db.focusCastBarEnabled == nil then db.focusCastBarEnabled = false end
             if db.focusCastBarX == nil then db.focusCastBarX = 0 end
             if db.focusCastBarY == nil then db.focusCastBarY = 140 end
-            if db.nameplateTotemTextEnabled == nil then db.nameplateTotemTextEnabled = true end 
-            if db.normalAuraSoundEnabled == nil then db.normalAuraSoundEnabled = true end 
-            if db.jingBaoSoundEnabled == nil then db.jingBaoSoundEnabled = true end 
-            if db.cinematicSkipEnabled == nil then db.cinematicSkipEnabled = true end 
-            if db.autoGossipEnabled == nil then db.autoGossipEnabled = true end 
-            if db.coTankGrowLeft == nil then db.coTankGrowLeft = false end 
-            if db.playerDebuffGrowLeft == nil then db.playerDebuffGrowLeft = false end 
+            if db.nameplateTotemTextEnabled == nil then db.nameplateTotemTextEnabled = true end
+            if db.normalAuraSoundEnabled == nil then db.normalAuraSoundEnabled = true end
+            if db.jingBaoSoundEnabled == nil then db.jingBaoSoundEnabled = true end
+            if db.cinematicSkipEnabled == nil then db.cinematicSkipEnabled = true end
+            if db.autoGossipEnabled == nil then db.autoGossipEnabled = true end
+            if db.coTankGrowLeft == nil then db.coTankGrowLeft = false end
+            if db.playerDebuffGrowLeft == nil then db.playerDebuffGrowLeft = false end
             if db.targetAbsorbBarEnabled == nil or db.targetAbsorbBarMigrated == nil then
                 db.targetAbsorbBarEnabled = false
                 db.targetAbsorbBarMigrated = true
             end
-            db.targetAbsorbAnchorEnabled = nil 
-            if db.targetAbsorbX == nil then db.targetAbsorbX = 0 end 
-            if db.targetAbsorbY == nil or db.targetAbsorbY == 370 then db.targetAbsorbY = 223 end 
+            db.targetAbsorbAnchorEnabled = nil
+            if db.targetAbsorbX == nil then db.targetAbsorbX = 0 end
+            if db.targetAbsorbY == nil or db.targetAbsorbY == 370 then db.targetAbsorbY = 223 end
 
             self:UnregisterEvent("ADDON_LOADED")
         end
@@ -110,42 +110,41 @@ frame:SetScript("OnEvent", function(self, event, ...)
         if DiGuaTimelineMainFrame then
             DiGuaTimelineEnableCheck:SetChecked(DiGuaTimelineAudioHelper.enabled)
             DiGuaTimelineRingCheck:SetChecked(DiGuaTimelineAudioHelper.ringEnabled)
-            DiGuaTimelineRaidRingCheck:SetChecked(DiGuaTimelineAudioHelper.raidRingDisabled) 
+            DiGuaTimelineRaidRingCheck:SetChecked(DiGuaTimelineAudioHelper.raidRingDisabled)
             DiGuaTimelineChannelCheck:SetChecked(DiGuaTimelineAudioHelper.audioChannel == "Ambience")
             DiGuaTimelineTenSecCheck:SetChecked(DiGuaTimelineAudioHelper.tenSecCountDown)
             DiGuaTimelineCoTankCheck:SetChecked(DiGuaTimelineAudioHelper.coTankAuraEnabled)
             DiGuaTimelineBossVoiceCheck:SetChecked(DiGuaTimelineAudioHelper.bossVoiceEnabled)
-            DiGuaTimelineRaidVoiceCheck:SetChecked(DiGuaTimelineAudioHelper.raidVoiceDisabled) 
-            DiGuaTimelineForceWarningsCheck:SetChecked(DiGuaTimelineAudioHelper.forceEncounterWarnings) 
-            DiGuaTimelineBloodlustSoundCheck:SetChecked(DiGuaTimelineAudioHelper.bloodlustOpenSound) 
-            DiGuaTimelineLfgProposalCheck:SetChecked(DiGuaTimelineAudioHelper.lfgProposalSound) 
-            DiGuaTimelineCenterCountdownCheck:SetChecked(DiGuaTimelineAudioHelper.centerCountdownEnabled) 
-            DiGuaTimelineInterruptFocusCheck:SetChecked(DiGuaTimelineAudioHelper.interruptIgnoreFocus) 
-            DiGuaTimelinePlayerDebuffCheck:SetChecked(DiGuaTimelineAudioHelper.playerDebuffEnabled) 
-            DiGuaTimelineFocusCastBarCheck:SetChecked(DiGuaTimelineAudioHelper.focusCastBarEnabled) 
-            DiGuaTimelineTotemTextCheck:SetChecked(DiGuaTimelineAudioHelper.nameplateTotemTextEnabled) 
-            DiGuaTimelineAuraSoundCheck:SetChecked(not DiGuaTimelineAudioHelper.normalAuraSoundEnabled) 
-            DiGuaTimelineJingBaoSoundCheck:SetChecked(not DiGuaTimelineAudioHelper.jingBaoSoundEnabled) 
-            DiGuaTimelineBossHealthPctCheck:SetChecked(DiGuaTimelineAudioHelper.bossHealthCenterEnabled) 
-            DiGuaTimelineCinematicSkipCheck:SetChecked(DiGuaTimelineAudioHelper.cinematicSkipEnabled) 
-            DiGuaTimelineAutoGossipCheck:SetChecked(DiGuaTimelineAudioHelper.autoGossipEnabled) 
-            DiGuaTimelineCoTankGrowLeftCheck:SetChecked(DiGuaTimelineAudioHelper.coTankGrowLeft) 
-            DiGuaTimelinePlayerDebuffGrowLeftCheck:SetChecked(DiGuaTimelineAudioHelper.playerDebuffGrowLeft) 
-            DiGuaTimelineTargetAbsorbAnchorCheck:SetChecked(DiGuaTimelineAudioHelper.targetAbsorbBarEnabled == true) 
+            DiGuaTimelineRaidVoiceCheck:SetChecked(DiGuaTimelineAudioHelper.raidVoiceDisabled)
+            DiGuaTimelineForceWarningsCheck:SetChecked(DiGuaTimelineAudioHelper.forceEncounterWarnings)
+            DiGuaTimelineBloodlustSoundCheck:SetChecked(DiGuaTimelineAudioHelper.bloodlustOpenSound)
+            DiGuaTimelineLfgProposalCheck:SetChecked(DiGuaTimelineAudioHelper.lfgProposalSound)
+            DiGuaTimelineCenterCountdownCheck:SetChecked(DiGuaTimelineAudioHelper.centerCountdownEnabled)
+            DiGuaTimelineInterruptFocusCheck:SetChecked(DiGuaTimelineAudioHelper.interruptIgnoreFocus)
+            DiGuaTimelinePlayerDebuffCheck:SetChecked(DiGuaTimelineAudioHelper.playerDebuffEnabled)
+            DiGuaTimelineFocusCastBarCheck:SetChecked(DiGuaTimelineAudioHelper.focusCastBarEnabled)
+            DiGuaTimelineTotemTextCheck:SetChecked(DiGuaTimelineAudioHelper.nameplateTotemTextEnabled)
+            DiGuaTimelineAuraSoundCheck:SetChecked(not DiGuaTimelineAudioHelper.normalAuraSoundEnabled)
+            DiGuaTimelineJingBaoSoundCheck:SetChecked(not DiGuaTimelineAudioHelper.jingBaoSoundEnabled)
+            DiGuaTimelineBossHealthPctCheck:SetChecked(DiGuaTimelineAudioHelper.bossHealthCenterEnabled)
+            DiGuaTimelineCinematicSkipCheck:SetChecked(DiGuaTimelineAudioHelper.cinematicSkipEnabled)
+            DiGuaTimelineAutoGossipCheck:SetChecked(DiGuaTimelineAudioHelper.autoGossipEnabled)
+            DiGuaTimelineCoTankGrowLeftCheck:SetChecked(DiGuaTimelineAudioHelper.coTankGrowLeft)
+            DiGuaTimelinePlayerDebuffGrowLeftCheck:SetChecked(DiGuaTimelineAudioHelper.playerDebuffGrowLeft)
+            DiGuaTimelineTargetAbsorbAnchorCheck:SetChecked(DiGuaTimelineAudioHelper.targetAbsorbBarEnabled == true)
         end
 
     elseif event == "PLAYER_ENTERING_WORLD" then
-        if DiGuaTimelineAudioHelper.forceEncounterWarnings then                
-            C_Timer.After(3, function() 
-                SetCVar("encounterWarningsEnabled", 1) 
+        if DiGuaTimelineAudioHelper.forceEncounterWarnings then
+            C_Timer.After(3, function()
+                SetCVar("encounterWarningsEnabled", 1)
             end)
         end
     end
 end)
 
-
 local f = CreateFrame("Frame", "DiGuaTimelineMainFrame", UIParent, "BasicFrameTemplateWithInset")
-f:SetSize(470, 590) 
+f:SetSize(470, 590)
 f:SetPoint("CENTER")
 f:SetMovable(true)
 f:EnableMouse(true)
@@ -201,7 +200,7 @@ local function CreateCheckButton(name, labelText, xOffset, yOffsetY, onClickFunc
     return cb
 end
 
-local SLIDER_H = 34 
+local SLIDER_H = 34
 local function CreateSizeSlider(name, labelText, xOffset, yOffsetY, minStep, maxStep)
     local s = CreateFrame("Slider", name, f, "OptionsSliderTemplate")
     s:SetPoint("TOPLEFT", xOffset, yOffsetY)
@@ -230,7 +229,7 @@ end
 
 local cb = CreateCheckButton("DiGuaTimelineEnableCheck", "启用语音", 20, -55, function(self)
     DiGuaTimelineAudioHelper.enabled = self:GetChecked()
-    RefreshMediaPath() 
+    RefreshMediaPath()
     if addonTable.ReloadTimelineSounds then addonTable.ReloadTimelineSounds() end
     if addonTable.ReloadNormalAuras then addonTable.ReloadNormalAuras() end
     print("|cffffd100[DiGua]|r 整体音效状态: " .. (DiGuaTimelineAudioHelper.enabled and "|cff00ff00已开启|r" or "|cffff0000已禁用|r"))
@@ -252,9 +251,9 @@ end)
 local cbBossVoice = CreateCheckButton("DiGuaTimelineBossVoiceCheck", "开启首领语音警报", 20, -130, function(self)
     local isEnabled = self:GetChecked()
     DiGuaTimelineAudioHelper.bossVoiceEnabled = isEnabled
-    
+
     if addonTable.ReloadTimelineSounds then addonTable.ReloadTimelineSounds() end
-    
+
     print("|cffffd100[DiGua]|r 首领语音警报功能: " .. (isEnabled and "|cff00ff00已开启|r" or "|cffff0000已关闭|r"))
 end)
 
@@ -301,7 +300,6 @@ local cbRaidVoice = CreateCheckButton("DiGuaTimelineRaidVoiceCheck", "禁用团�
     print("|cffffd100[DiGua]|r 禁用团本语音: " .. (disabled and "|cffff0000已勾选（团本首领语音静音）|r" or "|cff00ff00未勾选（正常播放）|r"))
 end)
 
-
 local cbRing = CreateCheckButton("DiGuaTimelineRingCheck", "显示倒计时圆环", 250, -55, function(self)
     DiGuaTimelineAudioHelper.ringEnabled = self:GetChecked()
     if not DiGuaTimelineAudioHelper.ringEnabled and addonTable.ForceHideRingFrame then
@@ -324,7 +322,7 @@ end)
 local cbCoTank = CreateCheckButton("DiGuaTimelineCoTankCheck", "副坦减益监控", 250, -80, function(self)
     DiGuaTimelineAudioHelper.coTankAuraEnabled = self:GetChecked()
     print("|cffffd100[DiGua]|r 副坦减益图标: " .. (DiGuaTimelineAudioHelper.coTankAuraEnabled and "|cff00ff00已开启|r" or "|cffff0000已关闭|r"))
-    
+
     if addonTable.RefreshAnchorState then addonTable.RefreshAnchorState(f:IsShown()) end
     if addonTable.UpdateRaidTankAuras then addonTable.UpdateRaidTankAuras() end
 end)
@@ -543,7 +541,7 @@ f:SetScript("OnHide", function()
 end)
 
 SLASH_DIGUA1 = "/digua"
-SLASH_DIGUA2 = "/dg" 
+SLASH_DIGUA2 = "/dg"
 SlashCmdList["DIGUA"] = function(msg)
     msg = tostring(msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
     if msg == "sliderinfo" then
@@ -553,7 +551,7 @@ SlashCmdList["DIGUA"] = function(msg)
             local bottom = select(2, frame:GetBottom())
             local pTop = select(1, f:GetTop())
             if not top or not pTop then return nil end
-            return top - pTop, bottom - pTop 
+            return top - pTop, bottom - pTop
         end
         local list = {
             { "副坦减益图标大小", coTankSizeSlider },

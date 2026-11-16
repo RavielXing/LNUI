@@ -1,11 +1,9 @@
 
 local _, Core = ...
 
-
 local SkinBase = Core.SKIN_BASE
 
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
-
 
 local FRAME_BASE = SkinBase.AutoCast_Frame
 local SHINE_BASE = SkinBase.AutoCast_Shine
@@ -15,7 +13,6 @@ local CORNER_BASE = SkinBase.AutoCast_Corners
 local BASE_BLEND = SkinBase.BlendMode
 local BASE_SIZE = SkinBase.Size
 local BASE_WRAP = SkinBase.WrapMode
-
 
 local function SkinTexture(Region, Button, Frame, Skin, Default, IsMask)
 	local texture = Skin.Texture
@@ -53,7 +50,6 @@ local function SkinTexture(Region, Button, Frame, Skin, Default, IsMask)
 
 	SetSkinPoint(Region, Button, Skin, setAllPoints, Frame)
 end
-
 
 function Core.Skin_AutoCast(Button, Skin)
 	local frame = Button.AutoCastOverlay

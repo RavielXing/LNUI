@@ -116,7 +116,7 @@ local function PrepareDefaults()
         },
 
         sort = {
-            by = 'name', 
+            by = 'name',
             descending = false,
             favoritesOnTop = true,
             unusableToBottom = false,

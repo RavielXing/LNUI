@@ -114,7 +114,7 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
             if self.CheckButton:GetChecked() then
                 settings.DontConfirmActiveSort = true
             end
-            settings.QueueActiveSort = false 
+            settings.QueueActiveSort = false
             rematch.queue:MoveIndex(rematch.queue:GetPetIndex(subject.petID),subject.newIndex)
             rematch.queue:BlingPetID(subject.petID)
             ClearCursor()
@@ -189,7 +189,7 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
                 self.ListData:Set(data)
                 rematch.dialog:ChangeLayout("Valid")
                 rematch.dialog.AcceptButton:Enable()
-                rematch.dialog:Resize() 
+                rematch.dialog:Resize()
             end
         end,
         acceptFunc = function(self,info,subject)
@@ -207,7 +207,7 @@ function qm:ToggleActiveSort(arg1,arg2,arg3)
     settings.QueueActiveSort = not settings.QueueActiveSort
     rematch.queue:SortQueue(C.QUEUE_SORT_ALL)
     rematch.queue:Process()
-    rematch.menus:Show("QueueMenu",rematch.queuePanel.Top.QueueButton) 
+    rematch.menus:Show("QueueMenu",rematch.queuePanel.Top.QueueButton)
 end
 
 function qm:IsCurrentSort()
@@ -232,7 +232,7 @@ function qm:SetFirstSort()
     if settings.QueueActiveSort then
         settings[self.var] = not settings[self.var]
         rematch.queue:SortQueue(C.QUEUE_SORT_ALL)
-    else 
+    else
         rematch.queue:SortQueue(self.sort)
     end
     rematch.queuePanel.List:Update()

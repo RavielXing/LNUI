@@ -1,7 +1,6 @@
 local FADEFRAMES = {};
 local FLASHFRAMES = {};
 
-
 local frameFadeManager = CreateFrame("FRAME");
 
 function UICoreFrameFade(frame, fadeInfo)
@@ -67,7 +66,6 @@ function UICoreFrameFadeRemoveFrame(frame)
 	tDeleteItem(FADEFRAMES, frame);
 end
 
-
 function UICoreFrameFade_OnUpdate(self, elapsed)
 	local index = 1;
 	local frame, fadeInfo;
@@ -97,10 +95,10 @@ function UICoreFrameFade_OnUpdate(self, elapsed)
 				end
 			end
 		end
-		
+
 		index = index + 1;
 	end
-	
+
 	if ( #FADEFRAMES == 0 ) then
 		self:SetScript("OnUpdate", nil);
 	end
@@ -140,7 +138,7 @@ function UICoreFrameFlash(frame, fadeInTime, fadeOutTime, flashDuration, showWhe
 		else
 			frame.syncId = nil;
 		end
-		
+
 		frame.fadeInTime = fadeInTime;
 		frame.fadeOutTime = fadeOutTime;
 		frame.flashDuration = flashDuration;
@@ -148,9 +146,9 @@ function UICoreFrameFlash(frame, fadeInTime, fadeOutTime, flashDuration, showWhe
 		frame.flashTimer = 0;
 		frame.flashInHoldTime = flashInHoldTime;
 		frame.flashOutHoldTime = flashOutHoldTime;
-		
+
 		tinsert(FLASHFRAMES, frame);
-		
+
 		frameFlashManager:SetScript("OnUpdate", UICoreFrameFlash_OnUpdate);
 	end
 end
@@ -158,11 +156,11 @@ end
 function UICoreFrameFlash_OnUpdate(self, elapsed)
 	local frame;
 	local index = #FLASHFRAMES;
-	
+
 	for syncId, timer in pairs(UIFrameFlashTimers) do
 		UIFrameFlashTimers[syncId] = timer + elapsed;
 	end
-	
+
 	while FLASHFRAMES[index] do
 		frame = FLASHFRAMES[index];
 		frame.flashTimer = frame.flashTimer + elapsed;
@@ -172,11 +170,11 @@ function UICoreFrameFlash_OnUpdate(self, elapsed)
 		else
 			local flashTime = frame.flashTimer;
 			local alpha;
-			
+
 			if (frame.syncId) then
 				flashTime = UIFrameFlashTimers[frame.syncId];
 			end
-			
+
 			flashTime = flashTime%(frame.fadeInTime+frame.fadeOutTime+(frame.flashInHoldTime or 0)+(frame.flashOutHoldTime or 0));
 			if (flashTime < frame.fadeInTime) then
 				alpha = flashTime/frame.fadeInTime;
@@ -187,14 +185,14 @@ function UICoreFrameFlash_OnUpdate(self, elapsed)
 			else
 				alpha = 0;
 			end
-			
+
 			frame:SetAlpha(alpha);
 			frame:Show();
 		end
-		
+
 		index = index - 1;
 	end
-	
+
 	if ( #FLASHFRAMES == 0 ) then
 		self:SetScript("OnUpdate", nil);
 	end

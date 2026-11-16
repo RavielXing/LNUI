@@ -272,14 +272,12 @@ function module.options:Load()
 		end
 	end
 
-
 	self.main = ELib:ScrollFrame(self):Size(790,535):Point("TOP",0,-81):Height(535)
 	self.main.C:SetWidth(790-2)
 	self.main.ScrollBar:Hide()
 
-
 	function self:SetTool(data)
-		if tool_selected == 7 then	
+		if tool_selected == 7 then
 			LockedImgHideAll()
 		end
 
@@ -302,11 +300,11 @@ function module.options:Load()
 		end
 
 		if tool_selected == 4 and (curr_object == 3 or curr_object == 5 or curr_object == 6) then
-			for i=1,#self.line_selector do 
+			for i=1,#self.line_selector do
 				ELib:Border(self.line_selector[i],2,.24,.25,.30,1)
-				self.line_selector[i]:Show() 
+				self.line_selector[i]:Show()
 			end
-			ELib:Border(curr_object == 3 and self.line_selector[1] or curr_object == 5 and self.line_selector[2] or curr_object == 6 and self.line_selector[3],2,.24,.7,.30,1)	
+			ELib:Border(curr_object == 3 and self.line_selector[1] or curr_object == 5 and self.line_selector[2] or curr_object == 6 and self.line_selector[3],2,.24,.7,.30,1)
 		else
 			for i=1,#self.line_selector do self.line_selector[i]:Hide() end
 		end
@@ -317,7 +315,7 @@ function module.options:Load()
 		else
 			for i=1,#self.icon_selector do self.icon_selector[i]:Hide() end
 		end
-		
+
 		if data.size then
 			self.size:Show()
 			self.size:SetTo(data.size)
@@ -327,7 +325,7 @@ function module.options:Load()
 
 		if data.transparent then
 			self.trans:Show()
-			self.trans:SetTo(data.transparent)			
+			self.trans:SetTo(data.transparent)
 		else
 			self.trans:Hide()
 		end
@@ -348,7 +346,7 @@ function module.options:Load()
 				ELib:Border(v,2,.24,.25,.30,1)
 			end
 		end
-		ELib:Border(data.button,2,.24,.7,.30,1)		
+		ELib:Border(data.button,2,.24,.7,.30,1)
 	end
 
 	self.tool_select_brush = ELib:Icon(self,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\circle256",25,true):Point("TOPLEFT",10,-20):OnClick(function(self)
@@ -391,7 +389,6 @@ function module.options:Load()
 	self.tool_select_text.text:SetPoint("CENTER")
 	self.tool_select_text.text:SetText("TEXT")
 
-
 	self.tool_select_objects = ELib:Icon(self,"Interface\\TargetingFrame\\UI-RaidTargetingIcon_2",25,true):Point("LEFT",self.tool_select_text,"RIGHT",5,0):OnClick(function(self)
 		module.options:SetTool{
 			tool = 4,
@@ -419,7 +416,6 @@ function module.options:Load()
 		end
 	end
 
-
 	self.tool_select_objects_fullcircle = ELib:Icon(self,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\circle256",25,true):Point("TOPLEFT",self.tool_select_brush,"BOTTOMLEFT",0,-5):OnClick(function(self)
 		module.options:SetTool{
 			tool = 4,
@@ -435,8 +431,6 @@ function module.options:Load()
 	self.tool_select_objects_fullcircle.texture:SetSize(20,20)
 	self.tool_select_objects_fullcircle.texture:SetAlpha(.75)
 
-
-
 	self.tool_select_objects_line = ELib:Icon(self,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\circle256",25,true):Point("LEFT",self.tool_select_objects_fullcircle,"RIGHT",5,0):OnClick(function(self)
 		module.options:SetTool{
 			tool = 4,
@@ -451,7 +445,7 @@ function module.options:Load()
 	self.tool_select_objects_line.texture:Hide()
 	do
 		local l = self.tool_select_objects_line:CreateLine()
-		
+
 		l:SetStartPoint("CENTER",-8,-8)
 		l:SetEndPoint("CENTER",8,8)
 
@@ -476,10 +470,10 @@ function module.options:Load()
 			self.line_selector[i].texture:Hide()
 			do
 				local l = self.line_selector[i]:CreateLine()
-				
+
 				l:SetStartPoint("CENTER",-8,-8)
 				l:SetEndPoint("CENTER",8,8)
-		
+
 				l:SetColorTexture(1,1,1,1)
 				l:SetThickness(2)
 
@@ -491,21 +485,20 @@ function module.options:Load()
 					local lr = self.line_selector[i]:CreateLine()
 					lr:SetStartPoint("CENTER",0,8)
 					lr:SetEndPoint("CENTER",8,8)
-			
+
 					lr:SetColorTexture(1,1,1,1)
 					lr:SetThickness(2)
 
 					local ll = self.line_selector[i]:CreateLine()
 					ll:SetStartPoint("CENTER",8,0)
 					ll:SetEndPoint("CENTER",8,8)
-			
+
 					ll:SetColorTexture(1,1,1,1)
 					ll:SetThickness(2)
 				end
 			end
 		end
 	end
-
 
 	self.tool_select_objects_rectangle = ELib:Icon(self,nil,25,true):Point("LEFT",self.tool_select_objects_line,"RIGHT",5,0):OnClick(function(self)
 		module.options:SetTool{
@@ -522,7 +515,6 @@ function module.options:Load()
 	self.tool_select_objects_rectangle.texture:SetSize(16,16)
 	self.tool_select_objects_rectangle.texture:SetAlpha(.75)
 
-
 	self.tool_select_move = ELib:Icon(self,"interface\\cursor\\ui-cursor-move",25,true):Point("LEFT",self.tool_select_objects_rectangle,"RIGHT",5,0):OnClick(function(self)
 		module.options:SetTool{
 			tool = 5,
@@ -534,7 +526,6 @@ function module.options:Load()
 	self.tool_select_move.texture:SetPoint("CENTER")
 	self.tool_select_move.texture:SetSize(18,18)
 	self.tool_select_move.texture:SetAlpha(.75)
-
 
 	self.tool_select_objects_image = ELib:Icon(self,curr_imgpath,25,true):Point("LEFT",self.tool_select_objects,"RIGHT",5,0):OnClick(function(self)
 		module.options:SetTool{
@@ -550,7 +541,6 @@ function module.options:Load()
 	self.tool_select_objects_image.texture:SetSize(20,20)
 	self.tool_select_objects_image.texture:SetTexCoord(.1,.9,.1,.9)
 
-
 	self.tool_select_objects_locker = ELib:Icon(self,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128",25,true):Point("LEFT",self.tool_select_move,"RIGHT",5,0):OnClick(function(self)
 		module.options:SetTool{
 			tool = 7,
@@ -562,8 +552,6 @@ function module.options:Load()
 	self.tool_select_objects_locker.texture:SetPoint("CENTER")
 	self.tool_select_objects_locker.texture:SetSize(20,20)
 	self.tool_select_objects_locker.texture:SetTexCoord(.625,.6875,.5,.625)
-
-
 
 	local COLOR_SIZE = 45
 	self.curr_color_texture = self:CreateTexture()
@@ -720,9 +708,7 @@ function module.options:Load()
 		module.options.curr_color_texture:SetTexture(curr_imgpath)
 	end)
 
-
 	self.tool_select_brush:Click()
-
 
 	local function GetBackground()
 		local dot
@@ -802,14 +788,14 @@ function module.options:Load()
 
 	local maps = {
 		{"None",{}},
-		{L.S_ZoneT22Uldir..": "..L.bossName[2141],{1149,0.51,0.3,2}},	
-		{L.S_ZoneT22Uldir..": "..L.bossName[2144],{1148,0.5,0.3,1.8}},	
-		{L.S_ZoneT22Uldir..": "..L.bossName[2136],{1151,0.47,0.5,1.6}},	
-		{L.S_ZoneT22Uldir..": "..L.bossName[2134],{1152,0.51,0.45,1.5}},	
-		{L.S_ZoneT22Uldir..": "..L.bossName[2128],{1153,0.53,0.5,1.5}},	
-		{L.S_ZoneT22Uldir..": "..L.bossName[2145],{1154,0.5,0.53,1.5}},	
-		{L.S_ZoneT22Uldir..": "..L.bossName[2135],{1155,0.52,0.85,3}},	
-		{L.S_ZoneT22Uldir..": "..L.bossName[2122],{1155,0.52,0.27,2.2}},	
+		{L.S_ZoneT22Uldir..": "..L.bossName[2141],{1149,0.51,0.3,2}},
+		{L.S_ZoneT22Uldir..": "..L.bossName[2144],{1148,0.5,0.3,1.8}},
+		{L.S_ZoneT22Uldir..": "..L.bossName[2136],{1151,0.47,0.5,1.6}},
+		{L.S_ZoneT22Uldir..": "..L.bossName[2134],{1152,0.51,0.45,1.5}},
+		{L.S_ZoneT22Uldir..": "..L.bossName[2128],{1153,0.53,0.5,1.5}},
+		{L.S_ZoneT22Uldir..": "..L.bossName[2145],{1154,0.5,0.53,1.5}},
+		{L.S_ZoneT22Uldir..": "..L.bossName[2135],{1155,0.52,0.85,3}},
+		{L.S_ZoneT22Uldir..": "..L.bossName[2122],{1155,0.52,0.27,2.2}},
 		{ICON_TAG_RAID_TARGET_SKULL3 or "white",{"Interface/Buttons/WHITE8X8"}},
 
 		{L.S_ZoneT22Uldir..": "..L.bossName[2135].." [S]",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/Uldir7"}},
@@ -821,48 +807,48 @@ function module.options:Load()
 		{L.EJInstanceName[1022],{1041,nil,nil,0.9}},
 		{L.EJInstanceName[1036],{1039,nil,nil,0.9}},
 		{L.EJInstanceName[1030],{1038,nil,nil,0.8}},
-		{L.S_ZoneT23Siege..": "..L.bossName[2265].." [H]",{1358,0.29,0.37,6}},	
+		{L.S_ZoneT23Siege..": "..L.bossName[2265].." [H]",{1358,0.29,0.37,6}},
 
-		{L.S_ZoneT23Siege..": "..L.bossName[2265].." [A]",{1352,0.49,0.70,6}},	
-		{L.S_ZoneT23Siege..": "..L.bossName[2263].." [H]",{1358,0.41,0.65,6}},	
-		{L.S_ZoneT23Siege..": "..L.bossName[2284].." [A]",{1352,0.49,0.52,6}},	
-		{L.S_ZoneT23Siege..": "..L.bossName[2266].." [H]",{1358,0.49,0.65,6}},	
-		{L.S_ZoneT23Siege..": "..L.bossName[2285].." [A]",{1352,0.49,0.33,6}},	
-		{L.S_ZoneT23Siege..": "..L.bossName[2271],{1353,0.42,0.67,1.5}},	
-		{L.S_ZoneT23Siege..": "..L.bossName[2268],{1354,0.475,0.67,2.5}},	
-		{L.S_ZoneT23Siege..": "..L.bossName[2272],{1357,0.475,0.48,3}},		
-		{L.S_ZoneT23Siege..": "..L.bossName[2276],{1352,0.49,0.32,6}},		
-		{L.S_ZoneT23Siege..": "..L.bossName[2281],{1364,0.5,0.49}},		
+		{L.S_ZoneT23Siege..": "..L.bossName[2265].." [A]",{1352,0.49,0.70,6}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2263].." [H]",{1358,0.41,0.65,6}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2284].." [A]",{1352,0.49,0.52,6}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2266].." [H]",{1358,0.49,0.65,6}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2285].." [A]",{1352,0.49,0.33,6}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2271],{1353,0.42,0.67,1.5}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2268],{1354,0.475,0.67,2.5}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2272],{1357,0.475,0.48,3}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2276],{1352,0.49,0.32,6}},
+		{L.S_ZoneT23Siege..": "..L.bossName[2281],{1364,0.5,0.49}},
 
-		{L.S_ZoneT23Storms..": "..L.bossName[2269],{1345,0.51,0.37,3}},		
-		{L.S_ZoneT23Storms..": "..L.bossName[2273],{1346,0.27,0.53,3}},		
+		{L.S_ZoneT23Storms..": "..L.bossName[2269],{1345,0.51,0.37,3}},
+		{L.S_ZoneT23Storms..": "..L.bossName[2273],{1346,0.27,0.53,3}},
 
-		{L.S_ZoneT24Eternal..": "..L.bossName[2298],{1512,0.49,0.48,3}},	
-		{L.S_ZoneT24Eternal..": "..L.bossName[2305],{1513,0.47,0.19,6}},	
-		{L.S_ZoneT24Eternal..": "..L.bossName[2289],{1514,0.5,0.5,1}},		
-		{L.S_ZoneT24Eternal..": "..L.bossName[2304],{1513,0.47,0.69,6}},	
-		{L.S_ZoneT24Eternal..": "..L.bossName[2303],{1517,0.74,0.47,2.5}},	
-		{L.S_ZoneT24Eternal..": "..L.bossName[2311],{1518,0.34,0.48,1.5}},	
-		{L.S_ZoneT24Eternal..": "..L.bossName[2293],{1519,0.17,0.48,4}},	
-		{L.S_ZoneT24Eternal..": "..L.bossName[2299],{1520,0.47,0.53,1.1}},	
+		{L.S_ZoneT24Eternal..": "..L.bossName[2298],{1512,0.49,0.48,3}},
+		{L.S_ZoneT24Eternal..": "..L.bossName[2305],{1513,0.47,0.19,6}},
+		{L.S_ZoneT24Eternal..": "..L.bossName[2289],{1514,0.5,0.5,1}},
+		{L.S_ZoneT24Eternal..": "..L.bossName[2304],{1513,0.47,0.69,6}},
+		{L.S_ZoneT24Eternal..": "..L.bossName[2303],{1517,0.74,0.47,2.5}},
+		{L.S_ZoneT24Eternal..": "..L.bossName[2311],{1518,0.34,0.48,1.5}},
+		{L.S_ZoneT24Eternal..": "..L.bossName[2293],{1519,0.17,0.48,4}},
+		{L.S_ZoneT24Eternal..": "..L.bossName[2299],{1520,0.47,0.53,1.1}},
 
 		{L.EJInstanceName[1178].." [1]",{1490,0.6,nil,0.3}},
 		{L.EJInstanceName[1178].." [2]",{1491,nil,nil,0.9}},
 		{L.EJInstanceName[1178].." [3]",{1494,nil,nil,0.9}},
 		{L.EJInstanceName[1178].." [4]",{1497,nil,nil,0.9}},
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2329],{1581,0.51,0.83,5}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2327],{1581,0.22,0.60,5}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2334],{1581,0.78,0.60,4}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2328],{1592,0.48,0.47,2.3}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2336],{1593,0.39,0.55,1.7}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2333],{1590,0.55,0.58,2.5}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2329],{1581,0.51,0.83,5}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2327],{1581,0.22,0.60,5}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2334],{1581,0.78,0.60,4}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2328],{1592,0.48,0.47,2.3}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2336],{1593,0.39,0.55,1.7}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2333],{1590,0.55,0.58,2.5}},
 
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2331],{1591,0.61,0.64,1.7}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2335],{1594,0.52,0.73,3}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2343],{1595,0.33,0.57,1.5}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2345],{1596,0.48,0.31,3}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2337],{1597,0.48,0.5,1.2}},	
-		{L.S_ZoneT25Nyalotha..": "..L.bossName[2344],{1597,0.48,0.26,4}},	
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2331],{1591,0.61,0.64,1.7}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2335],{1594,0.52,0.73,3}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2343],{1595,0.33,0.57,1.5}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2345],{1596,0.48,0.31,3}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2337],{1597,0.48,0.5,1.2}},
+		{L.S_ZoneT25Nyalotha..": "..L.bossName[2344],{1597,0.48,0.26,4}},
 		{"Razorgore the Untamed",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_razorgore"}},
 		{"Vaelastrasz the Corrupt",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_vaelastrasz"}},
 		{"Broodlord Laylash",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/bwl_broodlord"}},
@@ -885,18 +871,18 @@ function module.options:Load()
 		{"Militairy Quarter",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx_militairy"}},
 		{"Plague Quarter",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx_plague"}},
 		{"Sapphiron / Kel'thuzad",{"Interface/AddOns/"..GlobalAddonName.."/mediaclassic/naxx_sapp_kel"}},
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2398],{1735,0.59,0.80,5}},	
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2418],{1735,0.67,0.50,5}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2398],{1735,0.59,0.80,5}},
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2418],{1735,0.67,0.50,5}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2402],{1746,0.53,0.53,1.5}},
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2383],{1735,0.36,0.35,5}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2383],{1735,0.36,0.35,5}},
 
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2399],{1735,0.59,0.80,5}},	
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2405],{1745,0.65,0.24,5}},	
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2406],{1744,0.44,0.44,3}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2399],{1735,0.59,0.80,5}},
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2405],{1745,0.65,0.24,5}},
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2406],{1744,0.44,0.44,3}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2412],{1750,0.56,0.54,2}},
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2417],{1747,0.29,0.51,3}},	
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 1",{1747,0.52,0.52,2.5}},	
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 2",{1748,0.49,0.53,1}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2417],{1747,0.29,0.51,3}},
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 1",{1747,0.52,0.52,2.5}},
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 2",{1748,0.49,0.53,1}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 2",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria102"}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2407].." 1",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria101"}},
 		{L.S_ZoneT26CastleNathria..": "..L.bossName[2417],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria9"}},
@@ -910,22 +896,22 @@ function module.options:Load()
 		{L.NoteColorRed:lower(),{{1,.5,.5,1}}},
 		{L.NoteColorBlue:lower(),{{.5,.5,1,1}}},
 		{L.NoteColorYellow:lower(),{{1,1,.5,1}}},
-		{L.S_ZoneT26CastleNathria..": "..L.bossName[2398].."/"..L.bossName[2399],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria1"}},	
+		{L.S_ZoneT26CastleNathria..": "..L.bossName[2398].."/"..L.bossName[2399],{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/nathria1"}},
 
-		{ZoneNameFromMap(1339),{1339,nil,nil,0.8}},	
-		{ZoneNameFromMap(1366),{1366,nil,nil,0.9}},	
-		{ZoneNameFromMap(1537),{1537,nil,nil,0.9}},	
-		{ZoneNameFromMap(397),{397,nil,nil,0.9}},	
-		{ZoneNameFromMap(169),{169,nil,nil,0.9}},	
-		{ZoneNameFromMap(275),{275,nil,nil,0.9}},	
-		{ZoneNameFromMap(1334),{1334,nil,nil,0.9}},	
-		{ZoneNameFromMap(1478),{1478,nil,nil,0.9}},	
-		{ZoneNameFromMap(206),{206,nil,nil,0.9}},	
-		{ZoneNameFromMap(423),{423,nil,nil,0.9}},	
+		{ZoneNameFromMap(1339),{1339,nil,nil,0.8}},
+		{ZoneNameFromMap(1366),{1366,nil,nil,0.9}},
+		{ZoneNameFromMap(1537),{1537,nil,nil,0.9}},
+		{ZoneNameFromMap(397),{397,nil,nil,0.9}},
+		{ZoneNameFromMap(169),{169,nil,nil,0.9}},
+		{ZoneNameFromMap(275),{275,nil,nil,0.9}},
+		{ZoneNameFromMap(1334),{1334,nil,nil,0.9}},
+		{ZoneNameFromMap(1478),{1478,nil,nil,0.9}},
+		{ZoneNameFromMap(206),{206,nil,nil,0.9}},
+		{ZoneNameFromMap(423),{423,nil,nil,0.9}},
 
-		{ZoneNameFromMap(417),{417,nil,nil,0.9}},	
-		{ZoneNameFromMap(907),{907,nil,nil,0.9}},	
-		{ZoneNameFromMap(1576),{1576,nil,nil,0.9}},	
+		{ZoneNameFromMap(417),{417,nil,nil,0.9}},
+		{ZoneNameFromMap(907),{907,nil,nil,0.9}},
+		{ZoneNameFromMap(1576),{1576,nil,nil,0.9}},
 		{L.S_ZoneT27SoD..": "..L.bossName[2435].." 1",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod10a"}},
 		{L.S_ZoneT27SoD..": "..L.bossName[2435].." 2",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod10b"}},
 		{L.S_ZoneT27SoD..": "..L.bossName[2435].." 3",{"Interface/AddOns/"..GlobalAddonName.."/mediamodern/sod10c"}},
@@ -1154,7 +1140,6 @@ function module.options:Load()
 		{L.S_ZoneT36VA..": "..L.bossName[3492],{2610,0.50,0.26,3.5}},
 	}
 
-
 	local mapsSorted = {
 		1,
 		{L.NoteColor,10,94,95,96,97,98,99},
@@ -1285,8 +1270,6 @@ function module.options:Load()
 		SetBackground(...)
 	end
 
-
-
 	local function GetDot()
 		local dot
 		for d,_ in pairs(dots) do
@@ -1381,8 +1364,6 @@ function module.options:Load()
 		end
 	end
 
-
-
 	local function GetLine()
 		local line
 		for l,_ in pairs(lines) do
@@ -1399,8 +1380,6 @@ function module.options:Load()
 		line:Show()
 		return line
 	end
-
-
 
 	local function LockedImgSetState(self,state)
 		if state then
@@ -1465,7 +1444,6 @@ function module.options:Load()
 			l.g = nil
 		end
 	end
-
 
 	local function GetIcon()
 		local icon
@@ -1546,7 +1524,6 @@ function module.options:Load()
 		curr_icon = a
 	end
 
-
 	local function GetText()
 		local text
 		for t,_ in pairs(texts) do
@@ -1622,7 +1599,6 @@ function module.options:Load()
 		curr_text = a
 		curr_color = b
 	end
-
 
 	local function GetDotObj()
 		local dot
@@ -1710,20 +1686,20 @@ function module.options:Load()
 
 				if curr_object == 5 then
 					local ll,lr = GetLine(), GetLine()
-					
+
 					ll:SetColorTexture(unpack(colors[curr_color]))
 					ll:SetVertexColor(1,1,1,1)
 					lr:SetColorTexture(unpack(colors[curr_color]))
 					lr:SetVertexColor(1,1,1,1)
-					
+
 					ll.g = curr_group
 					lr.g = curr_group
-					
+
 					ll:SetThickness(size)
 					ll:SetAlpha(1)
 					lr:SetThickness(size)
 					lr:SetAlpha(1)
-					
+
 					ll:SetEndPoint("TOPLEFT",self.main.C,toX,-toY)
 					lr:SetEndPoint("TOPLEFT",self.main.C,toX,-toY)
 
@@ -1817,7 +1793,7 @@ function module.options:Load()
 		curr_color = color
 		curr_trans = type == 4 and size or data1
 
-		local p 
+		local p
 		if type == 3 or type == 5 or type == 6 then
 			p = ProcessObject(x,y,data1,data2)
 		elseif type == 4 then
@@ -1832,7 +1808,6 @@ function module.options:Load()
 		curr_color = c
 		curr_trans = d
 	end
-
 
 	local function GetImage()
 		local image
@@ -1983,7 +1958,6 @@ function module.options:Load()
 		curr_imgpath = a
 		curr_trans = b
 	end
-
 
 	local movePrevX,movePrevY
 	local moveObjects = {}
@@ -2147,16 +2121,16 @@ function module.options:Load()
 
 				local x2,y2 = image_pos_X[i],image_pos_Y[i]
 				local x3,y3 = image_pos_X2[i],image_pos_Y2[i]
-	
-				if x3 < x2 then 
-					x2,x3 = x3,x2 
+
+				if x3 < x2 then
+					x2,x3 = x3,x2
 					xg1,xg2 = xg2,xg1
 				end
-				if y3 < y2 then 
-					y2,y3 = y3,y2 
+				if y3 < y2 then
+					y2,y3 = y3,y2
 					yg1,yg2 = yg2,yg1
 				end
-	
+
 				if fromX >= x2 and fromX <= x3 and fromY >= y2 and fromY <= y3 then
 					moveObjects[ image_GROUP[i] ] = {
 						type = 8,
@@ -2236,7 +2210,6 @@ function module.options:Load()
 		end
 	end
 
-
 	local CheckAlpha
 
 	local prevX,prevY
@@ -2313,10 +2286,10 @@ function module.options:Load()
 	local groups_alpha_now,groups_alpha_pending = {},{}
 
 	function IsDotIn(pX,pY,point1x,point2x,point3x,point4x,point1y,point2y,point3y,point4y)
-		local D1 = (pX - point1x) * (point2y - point1y) - (pY - point1y) * (point2x - point1x)	
-		local D2 = (pX - point2x) * (point3y - point2y) - (pY - point2y) * (point3x - point2x)	
-		local D3 = (pX - point3x) * (point4y - point3y) - (pY - point3y) * (point4x - point3x)	
-		local D4 = (pX - point4x) * (point1y - point4y) - (pY - point4y) * (point1x - point4x)	
+		local D1 = (pX - point1x) * (point2y - point1y) - (pY - point1y) * (point2x - point1x)
+		local D2 = (pX - point2x) * (point3y - point2y) - (pY - point2y) * (point3x - point2x)
+		local D3 = (pX - point3x) * (point4y - point3y) - (pY - point3y) * (point4x - point3x)
+		local D4 = (pX - point4x) * (point1y - point4y) - (pY - point4y) * (point1x - point4x)
 
 		return (D1 < 0 and D2 < 0 and D3 < 0 and D4 < 0) or (D1 > 0 and D2 > 0 and D3 > 0 and D4 > 0)
 	end
@@ -2665,7 +2638,6 @@ function module.options:Load()
 		end
 	end
 
-
 	self.main.C:SetScript("OnMouseDown",function(self,button)
 		if self.popup then return end
 		prevX,prevY = nil
@@ -2747,19 +2719,18 @@ function module.options:Load()
 		self:SetVerticalScroll(0)
 	end
 
-
 	local function ConvertMapIDToString(n)
-		local res={} 
-		repeat 
-			table.insert(res,1,n%253) 
-			n=floor(n/253) 
-		until n==0 
-		for i=2,#res do 
-			res[i]=res[i]+1 
-		end 
+		local res={}
+		repeat
+			table.insert(res,1,n%253)
+			n=floor(n/253)
+		until n==0
+		for i=2,#res do
+			res[i]=res[i]+1
+		end
 
 		local r = ""
-		for i=1,#res do 
+		for i=1,#res do
 			r = r .. string.char(res[i])
 		end
 		return r
@@ -2778,7 +2749,6 @@ function module.options:Load()
 			module.options.lastUpdate:SetText( L.NoteLastUpdate..": "..syncData.sender.." ("..date("%H:%M:%S %d.%m.%Y",syncData.time)..")" )
 		end
 
-
 		local str = live and "" or (string.char(254)..string.char(1)..string.char(DATA_VERSION)..string.char(#curr_data[1])..curr_data[1]..string.char(#(curr_data.name or "")+1)..(curr_data.name or "")..string.char(254)..string.char(2)..ConvertMapIDToString(curr_map))
 		local prevGroup,prevX,prevY,prevDiffX,prevDiffY
 
@@ -2790,7 +2760,7 @@ function module.options:Load()
 			prevX = dots_pos_X[i]
 			prevY = dots_pos_Y[i]
 			prevGroup = dots_GROUP[i]
-			prevDiffX,prevDiffY = nil	  
+			prevDiffX,prevDiffY = nil
 		end
 
 		for i=1,#dots_pos_X do
@@ -2818,7 +2788,6 @@ function module.options:Load()
 				dots_SYNC[i] = true
 			end
 		end
-
 
 		for i=1,#icon_pos_X do
 			if not live or not icon_SYNC[i] then
@@ -2935,13 +2904,13 @@ function module.options:Load()
 
 				local str_len = #path
 				str = str .. string.char(floor(str_len / 250) + 1) .. string.char(str_len % 250 + 1) .. path
-				
-				local map_len = #map				
+
+				local map_len = #map
 				str = str .. string.char(floor(map_len / 250) + 1) .. string.char(map_len % 250 + 1)
 
 				for j=1,map_len do
 					str = str .. string.char(floor(map[j] / 250) + 1) .. string.char(map[j] % 250 + 1)
-				end				
+				end
 
 				image_SYNC[i] = true
 			end
@@ -2998,7 +2967,7 @@ function module.options:Load()
 			local diffY = dots_pos_Y[i] - prevY
 
 			str = str .. diffX .. ","
-			str = str .. diffY .. "," 
+			str = str .. diffY .. ","
 
 			prevX = dots_pos_X[i]
 			prevY = dots_pos_Y[i]
@@ -3120,7 +3089,7 @@ function module.options:Load()
 			module.options.lastUpdate:SetText("")
 		end
 
-		module.options.chkStopUpdate:SetChecked(data.disableUpdate) 
+		module.options.chkStopUpdate:SetChecked(data.disableUpdate)
 	end
 	function self:CreateNew()
 		local new = {}
@@ -3261,17 +3230,17 @@ function module.options:Load()
 
 	self.lastUpdate = ELib:Text(self,"",8):Point("BOTTOMLEFT",self,"BOTTOMLEFT",5,2):Color()
 
-	self.chkHidePopup = ELib:Check(self,L.VisualNoteDisablePopup,VMRT.VisNote.DisablePopup):Point("BOTTOMRIGHT",self,"BOTTOMRIGHT",-10,5):Scale(.8):Size(10,10):Left():OnClick(function(self) 
+	self.chkHidePopup = ELib:Check(self,L.VisualNoteDisablePopup,VMRT.VisNote.DisablePopup):Point("BOTTOMRIGHT",self,"BOTTOMRIGHT",-10,5):Scale(.8):Size(10,10):Left():OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.VisNote.DisablePopup = true
 		else
 			VMRT.VisNote.DisablePopup = nil
 		end
-	end) 
+	end)
 
-	self.chkStopUpdate = ELib:Check(self,L.VisualNoteDisableUpdateShort):Tooltip(L.VisualNoteDisableUpdate):Point("BOTTOMRIGHT",self,"BOTTOMRIGHT",-240,5):Scale(.8):Size(10,10):Left():OnClick(function(self) 
+	self.chkStopUpdate = ELib:Check(self,L.VisualNoteDisableUpdateShort):Tooltip(L.VisualNoteDisableUpdate):Point("BOTTOMRIGHT",self,"BOTTOMRIGHT",-240,5):Scale(.8):Size(10,10):Left():OnClick(function(self)
 		curr_data.disableUpdate = self:GetChecked()
-	end) 
+	end)
 
 	self.copyButton = ELib:Button(self,L.BossmodsKormrokCopy):Size(90,20):Point("TOPLEFT",710,-5):OnClick(function()
 		self:SaveData()
@@ -3314,8 +3283,8 @@ function module.options:Load()
 		frame:StopMovingOrSizing()
 	end)
 	frame:SetScript("OnSizeChanged", function (self, width, height)
-		if self.lock or not self.Prop then 
-			return 
+		if self.lock or not self.Prop then
+			return
 		end
 		if width/height >= self.Prop then
 			width = height * self.Prop
@@ -3345,7 +3314,6 @@ function module.options:Load()
 		VMRT.VisNote.PopupTop = self:GetTop()
 	end)
 
-
 	function module.ShowPopup()
 		frame:Show()
 		if VMRT.VisNote.PopupWidth and VMRT.VisNote.PopupHeight then
@@ -3359,7 +3327,7 @@ function module.options:Load()
 
 		self.main.C:SetScript("OnUpdate",nil)
 
-		if VMRT.VisNote.PopupLeft and VMRT.VisNote.PopupTop then 
+		if VMRT.VisNote.PopupLeft and VMRT.VisNote.PopupTop then
 			frame:ClearAllPoints()
 			frame:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",VMRT.VisNote.PopupLeft,VMRT.VisNote.PopupTop)
 		end
@@ -3408,7 +3376,7 @@ function module.options:Load()
 			self.main:ResetScale()
 		end
 
-		self:LoadNewest()	  
+		self:LoadNewest()
 	end
 	self:SetScript("OnHide",function()
 		if module.db.PopupIsOn then
@@ -3680,8 +3648,8 @@ function module:addonMessage(sender, prefix, ...)
 			return
 		end
 		if (IsInRaid() and not ExRT.F.IsPlayerRLorOfficer(sender))
-			or sender == ExRT.SDB.charKey 
-			or sender == ExRT.SDB.charName 
+			or sender == ExRT.SDB.charKey
+			or sender == ExRT.SDB.charName
 		then
 			return
 		end
@@ -3727,11 +3695,11 @@ do
 	frame.player:SetText("MyName-MyRealm")
 
 	frame.b1 = ELib:Button(frame,L.minimapmenuclose):Point("BOTTOMLEFT",5,5):Size(100,20):OnClick(function() frame:Hide() end)
-	frame.b3 = ELib:Button(frame,L.VisualNoteOpen):Point("BOTTOMRIGHT",-5,5):Size(100,20):OnClick(function() 
-		frame:Hide() 
-		ExRT.Options:Open(module.options) 
+	frame.b3 = ELib:Button(frame,L.VisualNoteOpen):Point("BOTTOMRIGHT",-5,5):Size(100,20):OnClick(function()
+		frame:Hide()
+		ExRT.Options:Open(module.options)
 		if module.options.LoadData and module.db.await then
-			module.options:LoadData(module.db.await) 
+			module.options:LoadData(module.db.await)
 		end
 	end)
 

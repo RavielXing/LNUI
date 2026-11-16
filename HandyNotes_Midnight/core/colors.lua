@@ -1,5 +1,5 @@
-local _, ns = ...
 
+local _, ns = ...
 
 ns.COLORS = {
     Blue = 'FF0066FF',
@@ -13,6 +13,7 @@ ns.COLORS = {
     Silver = 'FFC4D4E4',
     White = 'FFFFFFFF',
     Yellow = 'FFFFFF00',
+
     Heirloom = 'FF00CCFF',
     NPC = 'FFFFFD00',
     Spell = 'FF71D5FF'

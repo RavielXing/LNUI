@@ -1,6 +1,6 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("TeleportMenu", "enUS", true)
 
-L["AddonNamePrint"] = "\124cFFFF0000TeleportMenu:\124r " 
+L["AddonNamePrint"] = "\124cFFFF0000TeleportMenu:\124r "
 L["Common:Loading"] = "LOADING"
 L["Not In Combat Tooltip"] = "\124cFFFF0000<Not available in combat>\124r"
 L["Random Hearthstone"] = "Random Hearthstone"

@@ -7,17 +7,18 @@ local P = Cell.pixelPerfectFuncs
 Cell.unitButtons = {
     ["solo"] = {},
     ["party"] = {
-        ["units"] = {}, 
+        ["units"] = {},
     },
+
     ["partyTarget"] = {},
     ["raid"] = {
-        ["units"] = {}, 
+        ["units"] = {},
     },
     ["pet"] = {
-        ["units"] = {}, 
+        ["units"] = {},
     },
     ["npc"] = {
-        ["units"] = {}, 
+        ["units"] = {},
     },
     ["arena"] = {},
     ["spotlight"] = {},
@@ -27,6 +28,7 @@ Cell.unitButtons = {
 }
 
 local tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY
+
 local cellMainFrame = CreateFrame("Frame", "CellMainFrame", CellParent, "SecureFrameTemplate")
 Cell.frames.mainFrame = cellMainFrame
 
@@ -40,6 +42,7 @@ anchorFrame:SetMovable(true)
 anchorFrame:SetClampedToScreen(true)
 
 local function RegisterButtonEvents(frame)
+
     frame:SetScript("OnDragStart", function()
         F.StartAnchorMoving(anchorFrame, function()
             P.SavePosition(anchorFrame, Cell.vars.currentLayoutTable["main"]["position"])
@@ -51,9 +54,11 @@ local function RegisterButtonEvents(frame)
 
     frame:HookScript("OnEnter", function()
         hoverFrame:GetScript("OnEnter")(hoverFrame)
+
     end)
     frame:HookScript("OnLeave", function()
         hoverFrame:GetScript("OnLeave")(hoverFrame)
+
     end)
 end
 
@@ -71,6 +76,7 @@ options:SetScript("OnClick", function(self, button)
         F.ShowOptionsFrame()
     elseif button == "RightButton" then
         F.IterateAllUnitButtons(B.UpdateAll, true)
+
         if Cell.AuraDisplay and Cell.AuraDisplay.BounceAll then
             Cell.AuraDisplay.BounceAll()
         end
@@ -93,14 +99,12 @@ options:HookScript("OnLeave", function()
 end)
 
 local raid = Cell.CreateButton(menuFrame, "", "blue", {20, 10}, false, true)
-menuFrame.raidButton = raid 
+menuFrame.raidButton = raid
 P.Point(raid, "LEFT", options, "RIGHT", 1, 0)
 RegisterButtonEvents(raid)
 raid:SetScript("OnClick", function()
     F.ShowRaidRosterFrame()
 end)
-
-
 
 local loadingBar = CreateFrame("StatusBar", "CellLoadingBar", options)
 loadingBar:Hide()
@@ -109,7 +113,6 @@ loadingBar:SetStatusBarColor(0.5, 1, 0)
 P.Height(loadingBar, 1)
 P.Point(loadingBar, "BOTTOMLEFT", options, 1, 1)
 P.Point(loadingBar, "BOTTOMRIGHT", options, -1, 1)
-
 
 local fadingIn, fadedIn, fadingOut, fadedOut
 menuFrame.fadeIn = menuFrame:CreateAnimationGroup()
@@ -188,22 +191,23 @@ local function UpdateHoverFrame()
         if strfind(anchor, "LEFT$") then
             left = anchorFrame
             right = raid:IsShown() and raid or anchorFrame
-        else 
+        else
             left = raid:IsShown() and raid or anchorFrame
             right = anchorFrame
         end
-    else 
+    else
         left, right = anchorFrame, anchorFrame
         if strfind(anchor, "^TOP") then
             top = anchorFrame
             bottom = raid:IsShown() and raid or anchorFrame
-        else 
+        else
             top = raid:IsShown() and raid or anchorFrame
             bottom = anchorFrame
         end
     end
 
     hoverFrame:ClearAllPoints()
+
     hoverFrame:SetPoint("TOP", top, 0, 1)
     hoverFrame:SetPoint("BOTTOM", bottom, 0, -1)
     hoverFrame:SetPoint("LEFT", left, -1, 0)
@@ -213,7 +217,6 @@ end
 local tankIcon = F.GetDefaultRoleIconEscapeSequence("TANK")
 local healerIcon = F.GetDefaultRoleIconEscapeSequence("HEALER")
 local damagerIcon = F.GetDefaultRoleIconEscapeSequence("DAMAGER")
-
 
 local function GetRaidSetupDetail(role)
     local line = "  "
@@ -282,7 +285,6 @@ local function MainFrame_GroupTypeChanged(groupType)
 end
 Cell.RegisterCallback("GroupTypeChanged", "MainFrame_GroupTypeChanged", MainFrame_GroupTypeChanged)
 
-
 local function UpdatePosition()
     if not Cell.vars.currentLayoutTable then return end
     local anchor = Cell.vars.currentLayoutTable["main"]["anchor"]
@@ -294,7 +296,6 @@ local function UpdatePosition()
         P.Size(anchorFrame, 20, 10)
         P.Size(options, 20, 10)
         P.Size(raid, 20, 10)
-
 
         if anchor == "BOTTOMLEFT" then
             cellMainFrame:SetPoint("BOTTOMLEFT", anchorFrame, "TOPLEFT", 0, 4)
@@ -315,8 +316,9 @@ local function UpdatePosition()
             cellMainFrame:SetPoint("TOPRIGHT", anchorFrame, "BOTTOMRIGHT", 0, -4)
             P.Point(raid, "TOPRIGHT", options, "TOPLEFT", -1, 0)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMRIGHT", "TOPRIGHT", 0, 3
+
         end
-    else 
+    else
         P.Size(anchorFrame, 10, 20)
         P.Size(options, 10, 20)
         P.Size(raid, 10, 20)
@@ -340,6 +342,7 @@ local function UpdatePosition()
             cellMainFrame:SetPoint("TOPRIGHT", anchorFrame, "TOPLEFT", -4, 0)
             P.Point(raid, "TOPRIGHT", options, "BOTTOMRIGHT", 0, -1)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "TOPLEFT", "TOPRIGHT", 3, 0
+
         end
     end
 
@@ -353,17 +356,21 @@ local function UpdateMenu(which)
         if CellDB["general"]["locked"] then
             options:RegisterForDrag()
             raid:RegisterForDrag()
+
         else
             options:RegisterForDrag("LeftButton")
             raid:RegisterForDrag("LeftButton")
+
         end
     end
 
     if not which or which == "fadeOut" then
         if CellDB["general"]["fadeOut"] then
             menuFrame.fadeOut:Play()
+
         else
             menuFrame.fadeIn:Play()
+
         end
     end
 
@@ -389,6 +396,7 @@ local function MainFrame_UpdateLayout(layout, which)
     end
 
     if not init then
+
         RegisterStateDriver(cellMainFrame, "visibility", "[petbattle] hide; show")
         init = true
     end
@@ -406,6 +414,7 @@ local function MainFrame_UpdateLayout(layout, which)
     if not which then
         if not P.LoadPosition(anchorFrame, layout["main"]["position"]) then
             P.ClearPoints(anchorFrame)
+
             PixelUtil.SetPoint(anchorFrame, "TOPLEFT", CellParent, "CENTER", 1, -1)
         end
     end
@@ -415,6 +424,7 @@ Cell.RegisterCallback("UpdateLayout", "MainFrame_UpdateLayout", MainFrame_Update
 local function UpdatePixelPerfect()
     F.Log("layout", "|cffffff7fUpdatePixelPerfect")
     P.Resize(cellMainFrame)
+
     P.Resize(anchorFrame)
     options:UpdatePixelPerfect()
     raid:UpdatePixelPerfect()

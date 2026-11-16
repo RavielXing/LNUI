@@ -25,7 +25,6 @@ local POI = ns.poi.POI
 local ItemStatus = ns.tooltip.ItemStatus
 local PetStatus = ns.tooltip.PetStatus
 
-
 local ungoroCrater = ns.maps[78] or Map({id = 78, settings = false})
 
 local dornogal = ns.maps[2339] or Map({id = 2339, settings = false})
@@ -59,7 +58,6 @@ local theWardensCourt = ns.maps[710] or
 local vaultOfTheWardens = ns.maps[711] or
                               Map({id = 711, settings = false, secret = true})
 
-
 local TORCH = ns.requirement.Toy(208092)
 
 local RattsRevenge = Class('RattsRevenge', Node, {
@@ -68,7 +66,6 @@ local RattsRevenge = Class('RattsRevenge', Node, {
     group = ns.groups.RATTS_REVENGE
 })
 
-
 ungoroCrater.nodes[44550798] = RattsRevenge({
     label = '{item:228941}',
     note = L['inert_peculiar_key_note'],
@@ -76,7 +73,6 @@ ungoroCrater.nodes[44550798] = RattsRevenge({
     requires = TORCH,
     rewards = {Item({item = 228941, bag = true})}
 })
-
 
 dornogal.nodes[55022896] = RattsRevenge({
     label = '{npc:230042}',
@@ -122,7 +118,6 @@ azjKahet.nodes[56381746] = RattsRevenge({
     rlabel = Gray('5/5')
 })
 
-
 deadwindPass.nodes[46766907] = RattsRevenge({
     label = L['karazhan_catacombs_label'],
     note = L['karazhan_catacombs_entrance_note'],
@@ -137,7 +132,6 @@ deadwindPass.nodes[46766907] = RattsRevenge({
     },
     clabel = L['change_map']
 })
-
 
 northernBarrens.nodes[55004020] = RattsRevenge({
     label = L['humble_monument'],
@@ -173,14 +167,12 @@ maldraxxus.nodes[27306130] = RattsRevenge({
     rewards = {Buff({id = 153715, stacks = 3})}
 })
 
-
 valeOfEternalBlossoms.nodes[83183011] = RattsRevenge({
     label = '{npc:153297}',
     note = L['orb_2_note'],
     quest = 84677,
     rewards = {Item({item = 53156, bag = true})}
 })
-
 
 local CODE_MACHINES = {
     [1] = {
@@ -331,7 +323,6 @@ ohn.nodes[84402500] = RattsRevenge({
     }
 })
 
-
 azsuna.nodes[65604880] = RattsRevenge({
     label = '{npc:91079}',
     note = format(L['vashti_note'], C_CurrencyInfo.GetCoinTextureString(5000000)),
@@ -352,7 +343,6 @@ westernPlaguelands.nodes[52048304] = RattsRevenge({
     note = L['uthers_tomb_note'],
     quest = 84780
 })
-
 
 local JeremyFeasel = Class('JeremyFeasel', RattsRevenge, {
     label = '{npc:232048}',
@@ -404,7 +394,6 @@ function PointlessTreasureSalesman.getters:note()
 end
 
 capeOfStranglethorn.nodes[35566346] = PointlessTreasureSalesman()
-
 
 northernStranglethorn.nodes[77084631] = RattsRevenge({
     icon = 'peg_gn',
@@ -460,7 +449,6 @@ northernStranglethorn.nodes[78104770] = RattsRevenge({
     rewards = {Item({item = 229007, bag = true})}
 })
 
-
 azsuna.nodes[48207380] = RattsRevenge({
     label = '{npc:107379}',
     note = format(L['marin_bladewing_note'],
@@ -502,7 +490,6 @@ vaultOfTheWardens.nodes[60694836] = RattsRevenge({
     quest = 84823,
     rewards = {Item({item = 229054, bag = true})}
 })
-
 
 karazhanCatacombs.nodes[59954259] = RattsRevenge({
     icon = 'peg_bk',
@@ -633,7 +620,6 @@ for x = 1, 4 do
     end
 end
 
-
 azjKahet.nodes[56151797] = RattsRevenge({
     label = L['decryption_console_label'],
     note = L['ak_decryption_console_note'],
@@ -649,10 +635,6 @@ azjKahet.nodes[56151797] = RattsRevenge({
         Mount({item = 229348, id = 1943})
     }
 })
-
-
-
-
 
 local function getOrbCoordinates()
     return Circle({origin = 85002465, radius = 5, segments = 12})

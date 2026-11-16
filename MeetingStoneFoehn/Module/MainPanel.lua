@@ -14,37 +14,14 @@ local C_Timer = C_Timer
 MEETINGSTONE_UI_E_POINTS = MEETINGSTONE_UI_E_POINTS or {}
 BuildEnv(...)
 
--- 建窗时按存档里的开关选外框模板。TOC开了LoadSavedVariablesFirst，存档在文件作用域已经读进来，但存档库还没建，
--- 读到的是原始存档：存档库下线时把跟默认一样的值删掉，所以“没这个键”就是默认值（新界面），不能只认==true。
--- 全新存档、这次加载要整份重置、存档版本对不上，也都按默认算。
-local function WantsNativeUI()
-    local default = DEFAULT_CONFIG.account.enableNativeUI == true
-    local db = _G.MEETINGSTONE_UI_DB
-    if type(db) ~= 'table' or db.RESET_ALL_PENDING == true then
-        return default
-    end
-    if tonumber(db.saveVersion) ~= Profile.SAVE_VERSION then
-        return default
-    end
-    local global = db.global
-    if type(global) ~= 'table' or global.enableNativeUI == nil then
-        return default
-    end
-    return global.enableNativeUI == true
-end
+MainPanel = Addon:NewModule(UI:GetClass('PanelNative'):New(UIParent), 'MainPanel', 'AceEvent-3.0')
 
-local useNativeUI = WantsNativeUI()
-local nativeUIFallback = false
--- 新模板或它那套图集缺了就直接用老UI，别建到一半再换。
-if useNativeUI and UI:IsArtMissing('panelNative') then
-    useNativeUI = false
-    nativeUIFallback = true
-end
-
--- 提示框、候选框这些不是主窗的子框，靠这个标记跟着走同一套外观；老UI保持老样子。
-UI.native = useNativeUI
-
-MainPanel = Addon:NewModule(UI:GetClass(useNativeUI and 'PanelNative' or 'Panel'):New(UIParent), 'MainPanel', 'AceEvent-3.0')
+-- 默认尺寸，也是右下角拉伸的下限（只能放大）。高597：浏览页列表正好14个整行（每行32加间距1），最底下不露半行。
+-- 宽1042：浏览页列宽合计1034（见BrowsePanel的表头）。所有页签共用，改了要一起看管理活动、最近玩友、屏蔽名单三页的列宽。
+-- 拖大以后各页表格按同一比例放宽每一列（FoehnUI的Grid.lua），高度多出来的就多显示几行，不对齐整行。
+local DEFAULT_WIDTH, DEFAULT_HEIGHT = 1042, 597
+-- 拖出来的尺寸存在面板坐标那张表里，“恢复全部默认”会连同位置一起清掉。别的分叉读这张表的x/y/a1/a2/QuickJoin，键名别撞。
+local SIZE_WIDTH_KEY, SIZE_HEIGHT_KEY = 'foehnWidth', 'foehnHeight'
 
 -- 面板和弹出菜单共用的缩放。下限跟设置界面的滑条一致（0.5），卡得更高的话拖小后一/reload就被打回去。
 -- 没设过时用1.0，别跟着下限变成0.5，不然新角色一打开就是半尺寸面板。
@@ -61,18 +38,18 @@ end
 function MainPanel:OnInitialize()
     UI:Embed(self, 'Refresh')
 
-    -- 高597：浏览页列表正好14个整行（每行32加间距1），最底下不露半行。宽1042：浏览页列宽合计1034（见BrowsePanel的表头）。
-    -- 所有页签共用这个尺寸，改了要一起看管理活动、最近玩友、屏蔽名单三页的列宽：每页最后一列在行里会拉到行右边，表头要跟着补齐。
-    self:SetSize(1042, 597)
+    self:SetSize(DEFAULT_WIDTH, DEFAULT_HEIGHT)
     self:SetText(format(L['集合石 - Foehn %s'], ADDON_VERSION))
 
     -- 照着游戏自带的寻求组队按钮做的，眼睛是暴雪那套循环动画图集。
     local logoButton = CreateFrame('Button', nil, self)
     local logoSize = 46
-    if self.nativeUI and self.PortraitContainer and self.PortraitContainer.portrait then
-        -- 新版外框左上角是头像圈，眼睛放进圈里并放大到银圈刚好贴住金圈内沿。
+    local portrait = self.PortraitContainer
+    if portrait and portrait.portrait and portrait:IsShown() then
+        -- 外框左上角是头像圈，眼睛放进圈里并放大到银圈刚好贴住金圈内沿。
+        -- 主窗缺件换纯色时头像圈藏掉了（Panel.lua），眼睛挂在窗口左上角。
         logoSize = 58
-        logoButton:SetPoint('CENTER', self.PortraitContainer.portrait, 'CENTER', 0, 0)
+        logoButton:SetPoint('CENTER', portrait.portrait, 'CENTER', 0, 0)
         logoButton:SetFrameLevel(self:GetFrameLevel() + 520)
     else
         logoButton:SetPoint('TOPLEFT', self, 'TOPLEFT', -20, 20)
@@ -131,6 +108,17 @@ function MainPanel:OnInitialize()
     self:SetScript('OnDragStart', self.StartMoving)
     self:SetScript('OnDragStop', self.StopMovingOrSizing)
     self:SetClampedToScreen(true)
+    -- 存档表在这时已经载入（OnInitialize在ADDON_LOADED之后），“恢复全部默认”清它用的是wipe，表还是这一张。
+    self.resizeGrip = UI:EnablePanelResize(self, {
+        width = DEFAULT_WIDTH,
+        height = DEFAULT_HEIGHT,
+        store = MEETINGSTONE_UI_E_POINTS,
+        widthKey = SIZE_WIDTH_KEY,
+        heightKey = SIZE_HEIGHT_KEY,
+        -- 页签挂在窗口底边下面30（FoehnUI的Panel.lua：TAB_DROP），拖动上限给它留出来。
+        bottomReserve = 30,
+        tooltip = L['左键拖拽自由拉伸尺寸，右键单击恢复默认'],
+    })
     -- 挂在插件命名空间上，别挂_G。
     Addon.MainPanel = self
     UI:RegisterUIPanel(self)
@@ -154,6 +142,7 @@ function MainPanel:OnInitialize()
         C_Timer.After(0, function()
             self:SendMessage('MEETINGSTONE_OPEN')
         end)
+        self.resizeGrip:RestoreSize()
         if (MEETINGSTONE_UI_E_POINTS ~= nil and MEETINGSTONE_UI_E_POINTS.x ~= nil) then
             self:ClearAllPoints()
             self:SetPoint(MEETINGSTONE_UI_E_POINTS.a1, UIParent, MEETINGSTONE_UI_E_POINTS.a2, MEETINGSTONE_UI_E_POINTS.x,
@@ -162,6 +151,9 @@ function MainPanel:OnInitialize()
     end)
 
     self:RegisterEvent('AJ_PVE_LFG_ACTION')
+    -- 换分辨率、换窗口模式、改游戏界面缩放：开着的话按新屏幕把尺寸夹回来。
+    self:RegisterEvent('DISPLAY_SIZE_CHANGED', 'ClampToScreen')
+    self:RegisterEvent('UI_SCALE_CHANGED', 'ClampToScreen')
     self:RegisterEvent('AJ_PVP_LFG_ACTION', 'AJ_PVE_LFG_ACTION')
 
     PVEFrame:UnregisterEvent('AJ_PVE_LFG_ACTION')
@@ -171,16 +163,23 @@ function MainPanel:OnInitialize()
     self.GameTooltip = UI:GetClass('Tooltip'):New(self)
 end
 
+function MainPanel:ClampToScreen()
+    if self:IsShown() then
+        self.resizeGrip:RestoreSize()
+    end
+end
+
+-- 设置页改集合石自己的缩放：屏幕在窗口坐标里的大小跟着变，拖大过的窗口要重新夹一次。
+function MainPanel:SetUIScale(scale)
+    self:SetScale(scale)
+    self:ClampToScreen()
+end
+
 function MainPanel:OnEnable()
     C_LFGList.RequestAvailableActivities()
-    -- 新版资源缺件时已经回老UI了，说一句；平时只报老UI自己的缺件。
-    if nativeUIFallback then
-        System:Log(format(L['新版界面资源缺失（%s），已回退到老界面'], UI:GetMissingArt('panelNative') or ''))
-    else
-        local missingArt = UI:GetMissingArt()
-        if missingArt then
-            System:Log(format(L['缺少暴雪界面图（%s），已换成纯色或不显示'], missingArt))
-        end
+    local missingArt = UI:GetMissingArt()
+    if missingArt then
+        System:Log(format(L['缺少暴雪界面图（%s），已换成纯色或不显示'], missingArt))
     end
 end
 

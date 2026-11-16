@@ -4,19 +4,13 @@ local Theme = UI.Theme
 
 UI.Fonts.Setup()
 
--- Under Root, so pooled controls build their pixel borders at the scale they are shown at.
 local Holder = CreateFrame("Frame", "MDTKitHolder", UI.Root)
 Holder:Hide()
 UI.Holder = Holder
 
----Every kit control carries these methods. The control is the native frame.
----@class MDT.UI.ControlBase : MDT.UI.Control
 local Base = {}
 UI.Base = Base
 
----Runs a callback prop; its errors go to the addon's error report. A release requested while the callback runs waits for it to return.
----@param name string
----@return ...
 function Base:Emit(name, ...)
   local fn = self.kitProps[name]
   if not fn then return end
@@ -30,7 +24,6 @@ function Base:Emit(name, ...)
   return unpack(results)
 end
 
----Idempotent. Releases the subtree, resets every prop to its default and parks the frame in its class pool.
 function Base:Release()
   if self.kitReleased then return end
   if (self.kitEmitDepth or 0) > 0 then
@@ -75,9 +68,6 @@ function Base:InvalidateLayout()
   if self.kitParent then UI.Layout.Invalidate(self.kitParent) end
 end
 
----Natural size for the parent's layout. Classes override via def.Measure.
----@param availW number
----@return number width, number height
 function Base:kitMeasure(availW)
   local measure = self.kit.Measure
   if measure then return measure(self, availW) end
@@ -88,7 +78,6 @@ function Base:IsDisabled()
   return self.kitProps.disabled == true
 end
 
----@return MDT.UI.State
 function Base:kitState()
   if self.kitProps.disabled then return "disabled" end
   if self.kitPressed then return "pressed" end
@@ -110,9 +99,6 @@ local function onLeave(self)
   if self.kitProps.tooltip then UI.Tooltip.Hide(self) end
 end
 
----For composite controls: the given child frames take the mouse instead of the control, so their hover is the
----control's hover. That drives the control's hover state and its tooltip prop.
----@param ... table child frames
 function Base:kitForwardHover(...)
   for index = 1, select("#", ...) do
     local child = select(index, ...)
@@ -131,7 +117,6 @@ local function onMouseUp(self)
   if self.kitRepaint then self:kitRepaint() end
 end
 
----@type MDT.UI.PropDef[]
 local commonProps = {
   { name = "id", default = nil },
   { name = "width", default = nil, relayout = true, set = function(self, v) if v then self:SetWidth(v) end end },
@@ -146,9 +131,6 @@ local function capitalize(name)
   return name:sub(1, 1):upper()..name:sub(2)
 end
 
----Registers a control class and returns its constructor. The constructor applies every declared prop on every acquire.
----@param def MDT.UI.ClassDef
----@return fun(parent: table, spec: table?): MDT.UI.Control
 function UI.Define(def)
   assert(def.name and def.frameType and def.props and def.Create, "UI.Define: name, frameType, props and Create are required")
   local allProps, index = {}, {}
@@ -189,7 +171,7 @@ function UI.Define(def)
     frame.kit = def
     frame.kitProps = {}
     def.Create(frame)
-    -- Disabled buttons still explain themselves: keep OnEnter/OnLeave (tooltips) firing while disabled.
+
     if frame:IsObjectType("Button") then frame:SetMotionScriptsWhileDisabled(true) end
     if frame:HasScript("OnEnter") then
       UI.HookScript(frame, "OnEnter", onEnter)
@@ -230,12 +212,9 @@ end
 
 UI.Mixins = {}
 
----Hover, press, selected and disabled states painted from a skin variant.
----@class MDT.UI.Skinned : MDT.UI.Control
 local Skinned = {}
 UI.Mixins.Skinned = Skinned
 
----@param variant MDT.UI.Variant
 function Skinned:kitSkinInit(variant)
   if not self.kitBackground then
     self.kitBackground = self:CreateTexture(nil, "BACKGROUND")

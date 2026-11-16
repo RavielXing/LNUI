@@ -59,7 +59,6 @@ local function CreateBrowseFrame()
         LoadList()
     end)
 
-
     list = AF.CreateScrollList(browseFrame, "BFCBrowseFrameList", 5, 5, 22, 20, 1)
     AF.SetPoint(list, "TOPLEFT", browseFrame, 0, -30)
     AF.SetPoint(list, "TOPRIGHT", browseFrame, 0, -30)
@@ -229,7 +228,7 @@ function BFC.UpdateCraftingServicesOnMyServer(t)
 
     for id, pt in pairs(t.professions) do
         for _, crafter in pairs(pt) do
-            if AF.IsConnectedRealm(crafter[1]) then 
+            if AF.IsConnectedRealm(crafter[1]) then
                 if not t._services[id] then t._services[id] = {} end
                 t._services[id][crafter[1]] = true
             end
@@ -250,11 +249,11 @@ local function ShouldShow(id, t)
 
     local names = AF.TableToString(t._services, " ", true)
 
-    return (BFC_DB.showStale or not BFC.IsStale(t.lastUpdate) or BFC_DB.favorite[id] or BFC_DB.blacklist[id]) 
-        and (BFC_DB.showBlacklisted or not BFC_DB.blacklist[id]) 
-        and not AF.IsEmpty(t._services) 
-        and (selectedProfession == 0 or t._services[selectedProfession]) 
-        and (keywords == "" or (strfind(strlower(t.name), keywords) or strfind(strlower(t.tagline), keywords) or strfind(names, keywords))) 
+    return (BFC_DB.showStale or not BFC.IsStale(t.lastUpdate) or BFC_DB.favorite[id] or BFC_DB.blacklist[id])
+        and (BFC_DB.showBlacklisted or not BFC_DB.blacklist[id])
+        and not AF.IsEmpty(t._services)
+        and (selectedProfession == 0 or t._services[selectedProfession])
+        and (keywords == "" or (strfind(strlower(t.name), keywords) or strfind(strlower(t.tagline), keywords) or strfind(names, keywords)))
 end
 
 LoadList = function()
@@ -283,7 +282,7 @@ function BFC.UpdateList()
     if browseFrame and browseFrame:IsShown() then
         local scroll = list:GetScroll()
         LoadList()
-        list:SetScroll(scroll) 
+        list:SetScroll(scroll)
     else
         updateRequired = true
     end

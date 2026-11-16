@@ -68,7 +68,6 @@ local linkedPlayers = {}
 local whisperedTarget = {}
 local declinedPlayers = {}
 
-
 local pattern_normal_invite = ERR_INVITED_TO_GROUP_SS:gsub("|Hplayer:%%s|h%[%%s%]|h", "([^[]+)%]|h")
 local pattern_suggest = ERR_INFORM_SUGGEST_INVITE_SS:gsub("%%%d%$s", "(%%S+)")
 local pattern_already_in_group = ERR_INVITED_ALREADY_IN_GROUP_SS:gsub("|Hplayer:%%s|h%[%%s%]|h", "([^[]+)%]|h")

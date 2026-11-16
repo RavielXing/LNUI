@@ -1,35 +1,29 @@
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil;
 local AtlasUtil = addon.AtlasUtil;
 local FactionUtil = addon.FactionUtil;
-
 
 local ipairs = ipairs;
 local CreateFrame = CreateFrame;
 local C_Reputation = C_Reputation;
 local C_MajorFactions = C_MajorFactions;
 
-
 local FactionTab;
-local FactionButtons = {};  --Can be created by other tab
-
+local FactionButtons = {};
 
 local FACTION_BUTTON_SIZE = 80;
 local FACTION_BUTTON_GAP_H = 20;
 local FACTION_BUTTON_GAP_V = 20 + 8;
 local SUBFACTION_BUTTON_SIZE = 40;
 
-
 local function HideTooltip()
 	GameTooltip:Hide();
 end
 
-
 local ReputationTooltipScripts = {};
 do
-	--Derivative of Blizzard ReputationUtil.lua
 
 	function ReputationTooltipScripts.AppendClickInstruction(tooltip, factionID, asBottomLine)
 		local text = (FactionUtil:IsFactionWatched(factionID) and L["Instruction Untrack Reputation"]) or L["Instruction Track Reputation"];
@@ -49,16 +43,16 @@ do
 			return;
 		end
 		local wrapText = false;
-		tooltip:AddLine(REPUTATION_TOOLTIP_ACCOUNT_WIDE_LABEL, 0.000, 0.800, 1.000, wrapText);  --ACCOUNT_WIDE_FONT_COLOR
+		tooltip:AddLine(REPUTATION_TOOLTIP_ACCOUNT_WIDE_LABEL, 0.000, 0.800, 1.000, wrapText);
 	end
 
 	function ReputationTooltipScripts.AppendProgressBar(tooltip, min, max, value)
-		--GameTooltip_ShowProgressBar(tooltip, min, max, value, REPUTATION_PROGRESS_FORMAT:format(value, max));
+
 		tooltip:AddLine(string.format("|cffffd100%s|r %d/%d", L["Progress Label"], value, max), 1, 1, 1, false);
 	end
 
 	function ReputationTooltipScripts.ShowMajorFactionRenownTooltip(self)
-		--Before reaching Paragon
+
 		local factionID = self.factionID;
 		local data = C_MajorFactions.GetMajorFactionData(factionID);
 		if not data then
@@ -72,7 +66,7 @@ do
 		ReputationTooltipScripts.TryAppendAccountReputationLineToTooltip(tooltip, factionID);
 
 		if data.isUnlocked then
-			--GameTooltip_AddHighlightLine(tooltip, RENOWN_LEVEL_LABEL:format(data.renownLevel));
+
 			local maxLevel = API.GetMaxRenownLevel(factionID);
 
 			tooltip:AddLine(string.format("|cffffd100%s|r %d/%d", LANDING_PAGE_RENOWN_LABEL, data.renownLevel, maxLevel), 1, 1, 1);
@@ -81,10 +75,6 @@ do
 			ReputationTooltipScripts.AppendProgressBar(tooltip, 0, threshold, value);
 
 			tooltip:AddLine(" ");
-			--[[
-			tooltip:AddLine(MAJOR_FACTION_RENOWN_TOOLTIP_PROGRESS:format(data.name), 1, 0.82, 0, true);
-			tooltip:AddLine(" ");
-			--]]
 
 			local nextRenownRewards = C_MajorFactions.GetRenownRewardsForLevel(factionID, C_MajorFactions.GetCurrentRenownLevel(factionID) + 1);
 			if #nextRenownRewards > 0 then
@@ -108,7 +98,6 @@ do
 	function ReputationTooltipScripts.ShowParagonRewardsTooltip(self)
 		local tooltip = GameTooltip;
 
-		--AddParagonRewardsToTooltip
 		local factionID = self.factionID;
 		local factionStandingtext;
 		local factionData = C_Reputation.GetFactionDataByID(factionID);
@@ -135,7 +124,7 @@ do
 
 			if not hasRewardPending and currentValue and threshold then
 				local value = math.fmod(currentValue, threshold);
-				-- show overflow if reward is pending
+
 				if hasRewardPending then
 					value = value + threshold;
 				end
@@ -154,7 +143,7 @@ do
 			tooltip:AddLine(description, 1, 0.82, 0, true);
 
 			if rewardQuestID then
-				--GameTooltip_AddQuestRewardsToTooltip(tooltip, rewardQuestID);
+
 			end
 		end
 
@@ -162,7 +151,6 @@ do
 		ReputationTooltipScripts.AppendClickInstruction(tooltip, factionID);
 
 		tooltip:Show();
-		--GameTooltip_OnShow(tooltip);    --Recalculating padding
 
 		if rewardQuestID and not API.IsQuestRewardCached(rewardQuestID) then
 			self.UpdateTooltip = self.ShowTooltip;
@@ -206,7 +194,7 @@ do
 
 		tooltip:AddLine(" ");
 
-		if self.playerCompanionID and not InCombatLockdown() then  --Delves Companion Level
+		if self.playerCompanionID and not InCombatLockdown() then
 			GameTooltip_AddColoredLine(tooltip, L["Instruction Click To View Companion"], GREEN_FONT_COLOR, true);
 		end
 
@@ -239,7 +227,6 @@ do
 		tooltip:Show();
 	end
 end
-
 
 local CreateFactionIconButton;
 do
@@ -315,7 +302,6 @@ do
 	end
 end
 
-
 local LandingPageMajorFactionButtonMixin = {};
 do
 	function LandingPageMajorFactionButtonMixin:OnLoad()
@@ -358,7 +344,6 @@ do
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnClick", self.OnClick);
 
-		--self.AlertIcon:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/AlertIcon-Green");
 	end
 
 	function LandingPageMajorFactionButtonMixin:SetShowRenownLevel(state)
@@ -433,14 +418,6 @@ do
 			self.reputationType = 0;
 		end
 
-
-		--debug
-		--[[
-		self.Level:SetText(6);
-		self:SetShowRenownLevel(true);
-		self.ProgressBar:SetValue(66, 100);
-		self.Glow:Hide();
-		--]]
 	end
 
 	function LandingPageMajorFactionButtonMixin:SetParentFactionID(parentFactionID)
@@ -466,7 +443,7 @@ do
 		self.factionID = factionID;
 		self:SetVisualByFaction(factionID);
 		self:Refresh();
-		--For Blizzard Mixin
+
 		self.elementData = {
 			factionID = factionID,
 		};
@@ -487,16 +464,16 @@ do
 	end
 
 	function LandingPageMajorFactionButtonMixin:ShowTooltip()
-		--See Blizzard_UIPanels_Game/ReputationFrame.lua
+
 		self.UpdateTooltip = nil;
 
 		if C_Reputation.IsFactionParagonForCurrentPlayer(self.factionID) then
 			ReputationTooltipScripts.ShowParagonRewardsTooltip(self);
-		elseif self.reputationType == 2 then    --Friendship
+		elseif self.reputationType == 2 then
 			ReputationTooltipScripts.ShowFriendshipReputationTooltip(self);
-		elseif self.reputationType == 3 then    --MajorFaction
+		elseif self.reputationType == 3 then
 			ReputationTooltipScripts.ShowMajorFactionRenownTooltip(self);
-		elseif self.reputationType == 1 then    --Standard
+		elseif self.reputationType == 1 then
 			ReputationTooltipScripts.ShowStandardTooltip(self);
 		end
 	end
@@ -505,7 +482,7 @@ do
 		self.isMinimized = state;
 		local lowTexCoords, highTexCoords;
 		if self.isMinimized then
-			--Subfaction
+
 			self:SetSize(SUBFACTION_BUTTON_SIZE, SUBFACTION_BUTTON_SIZE);
 			self.Border:ClearAllPoints();
 			self.Border:SetPoint("CENTER", self, "CENTER", 0, 0);
@@ -522,7 +499,7 @@ do
 			lowTexCoords = {x = 824/1024, y = 24/1024};
 			highTexCoords = {x = 904/1024, y = 104/1024};
 		else
-			--Major Faction
+
 			self:SetSize(FACTION_BUTTON_SIZE, FACTION_BUTTON_SIZE);
 			self.Border:ClearAllPoints();
 			self.Border:SetPoint("TOP", self, "TOP", 0, 10);
@@ -551,12 +528,11 @@ do
 	end
 end
 
-
 local function FactionButton_OnClickFunc(self, button)
 	if button == "LeftButton" and IsShiftKeyDown() then
 		local newState = not FactionUtil:IsFactionWatched(self.factionID);
 		local watchedFactionID = (newState and self.factionID) or 0;
-		C_Reputation.SetWatchedFactionByID(watchedFactionID);       --Trigger UPDATE_FACTION
+		C_Reputation.SetWatchedFactionByID(watchedFactionID);
 		HideTooltip();
 
 		if newState then
@@ -600,7 +576,6 @@ local function CreateFactionButton(parent, clickable)
 end
 LandingPageUtil.CreateFactionButton = CreateFactionButton;
 
-
 local CreateRenownItemButton;
 do
 	local RenownItemButtonMixin = {};
@@ -625,7 +600,6 @@ do
 		self.isAccountUnlock = info.isAccountUnlock;
 		self:GreyOut(self.locked);
 
-		--The following fields always seem to be nil
 		self.type, self.id = nil, nil;
 		if info.itemID then
 			self.type = "item";
@@ -658,7 +632,7 @@ do
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
 		tooltip:SetText(self.name, 1, 1, 1);
 		if self.isAccountUnlock then
-			tooltip:AddLine(RENOWN_REWARD_ACCOUNT_UNLOCK_LABEL, 0.000, 0.800, 1.000, true);  --ACCOUNT_WIDE_FONT_COLOR
+			tooltip:AddLine(RENOWN_REWARD_ACCOUNT_UNLOCK_LABEL, 0.000, 0.800, 1.000, true);
 			tooltip:AddLine(" ");
 		end
 		tooltip:AddLine(self.description, 1, 0.82, 0, true);
@@ -711,7 +685,6 @@ do
 		return f
 	end
 end
-
 
 local FactionTabMixin = {};
 do
@@ -849,10 +822,8 @@ do
 		self.DetailFrame = DetailFrame;
 		DetailFrame:SetPoint("TOPLEFT", self, "TOPLEFT", 8, -8);
 		DetailFrame:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -8, 8);
-		--DetailFrame:SetHyperlinksEnabled(true);
 
-
-		do  --LeftSection
+		do
 			local LeftFrame = PlumberExpansionLandingPage.LeftSection;
 			local LeftHeader = LandingPageUtil.CreateListCategoryButton(DetailFrame, MAJOR_FACTION_LIST_TITLE);
 			LeftHeader:SetPoint("TOP", LeftFrame, "TOP", 0, -16);
@@ -875,8 +846,6 @@ do
 			BackgroundGlow:SetTexCoord(shrink/256, 1-shrink/256, shrink/256, 1-shrink/256);
 			BackgroundGlow:SetVertexColor(51/255, 29/255, 17/255);
 
-
-			--Create texts below LeftProgressDisplay (FactionName, Level, Rep until next level)
 			local textWidth = 224;
 			local textFonts = {
 				"PlumberFont_16", "GameFontNormal", "GameFontNormal";
@@ -890,12 +859,11 @@ do
 				fs:SetJustifyH("CENTER");
 				fs:SetJustifyV("TOP");
 				if i == 1 then
-					--Faction Name
+
 					fs:SetPoint("TOP", ProgressDisplay, "BOTTOM", 0, -24);
 					fs:SetSpacing(2);
 					r, g, b = 0.906, 0.737, 0.576;
 
-					--Mouseover faction name to show faction description
 					local LeftNameArea = CreateFrame("Frame", nil, DetailFrame);
 					self.LeftNameArea = LeftNameArea;
 					LeftNameArea:SetPoint("TOPLEFT", fs, "TOPLEFT", 0, 4);
@@ -925,12 +893,10 @@ do
 				fs:SetTextColor(r, g, b);
 			end
 
-
 			self:UpdateFactionSelect();
 		end
 
-
-		do  --RightSection
+		do
 			local RenownItemScrollView = API.CreateScrollView(DetailFrame);
 			self.RenownItemScrollView = RenownItemScrollView;
 			RenownItemScrollView:SetAllPoints(true);
@@ -957,7 +923,6 @@ do
 			end
 			RenownItemScrollView:SetOnScrollStopCallback(ShowFocusedButtonTooltip);
 
-
 			local function RenownItemButton_Create()
 				return CreateRenownItemButton(RenownItemScrollView)
 			end
@@ -972,7 +937,6 @@ do
 
 			RenownItemScrollView:AddTemplate("Item", RenownItemButton_Create, nil, RenownItemButton_OnRemoved);
 
-
 			local function Divider_Create()
 				local divider = RenownItemScrollView:CreateTexture(nil, "ARTWORK");
 				divider:SetSize(512, 16);
@@ -983,7 +947,6 @@ do
 
 			RenownItemScrollView:AddTemplate("Divider", Divider_Create);
 
-
 			local function LevelText_Create()
 				local fs = RenownItemScrollView:CreateFontString(nil, "OVERLAY", "PlumberFont_16");
 				fs:SetTextColor(1, 1, 1, 0.2);
@@ -993,7 +956,6 @@ do
 
 			RenownItemScrollView:AddTemplate("LevelText", LevelText_Create);
 		end
-
 
 		addon.CallbackRegistry:Register("LandingPage.ExpansionChanged", function(expansionID)
 			if DetailFrame:IsVisible() then
@@ -1184,7 +1146,7 @@ do
 		local spanLastRow = iconsLastRow * (iconButtonSize + gap) - gap;
 		local spanFullRow = iconsPerRow * (iconButtonSize + gap) - gap;
 		local row, col = 1, 0;
-		local fromY = 416;  --432
+		local fromY = 416;
 		local offsetX, spanX;
 
 		for i, factionID in ipairs(factionList) do
@@ -1285,9 +1247,7 @@ do
 	end
 end
 
-
 local function CreateFactionTab(factionTab)
-	--local majorFactionIDs = C_MajorFactions.GetMajorFactionIDs(10);
 
 	API.Mixin(factionTab, FactionTabMixin);
 	FactionTab = factionTab;
@@ -1298,7 +1258,6 @@ local function CreateFactionTab(factionTab)
 	local OverviewFrame = CreateFrame("Frame", nil, factionTab);
 	factionTab.OverviewFrame = OverviewFrame;
 	factionTab.isOverview = true;
-
 
 	local function FactionButton_Create()
 		return CreateFactionButton(OverviewFrame, true);
@@ -1311,7 +1270,6 @@ local function CreateFactionTab(factionTab)
 	end
 
 	FactionTab.factionButtonPool = LandingPageUtil.CreateObjectPool(FactionButton_Create, nil, FactionButton_OnRemove);
-
 
 	FactionTab:OnLayoutChanged();
 end

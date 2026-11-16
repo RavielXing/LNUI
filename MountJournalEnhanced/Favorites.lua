@@ -130,7 +130,7 @@ local function UpdateFavoritesInBackground()
     end, true)
 
     local flippedFavorites = {}
-    for _, v in pairs(favorites) do 
+    for _, v in pairs(favorites) do
         flippedFavorites[v] = true
     end
     favorites = nil

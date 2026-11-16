@@ -45,7 +45,7 @@ U1RegisterAddon("ShadowedUnitFrames", {
 
     {
         type = "text",
-        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",       
+        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",
     },
 
     {
@@ -176,13 +176,13 @@ _G.AceCopyDefaults = copyDefaults
 
 function data2profile(data)
     local before = ShadowUF.db:GetCurrentProfile()
-    
+
     if type(ShadowUF.db.profile) == "table" then
         ShadowUF.db.profiles["备份"] = CopyTable(ShadowUF.db.profile)
     end
-    
+
     ShadowUF.db:ResetProfile(false, true)
-    
+
     local old = ShadowUF.db
     ShadowUF.db = { profile = CopyTable(ShadowUF.defaults.profile) }
     ShadowUF:LoadDefaultLayout()

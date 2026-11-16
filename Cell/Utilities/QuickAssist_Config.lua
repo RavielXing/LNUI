@@ -8,56 +8,56 @@ local LCG = Cell.MiliUIGlow
 
 local defaultOffensiveBuffs = {
     ["DEATHKNIGHT"] = {
-        47568, 
+        47568, -- Empower Rune Weapon, 符文武器增效
     },
     ["DEMONHUNTER"] = {
     },
     ["DRUID"] = {
-        102543, 
-        102560, 
+        102543, -- Incarnation: Avatar of Ashamane, 化身：阿莎曼之灵
+        102560, -- Incarnation: Chosen of Elune, 化身：艾露恩之眷
     },
     ["EVOKER"] = {
-        375087, 
+        375087, -- Dragonrage, 狂龙之怒
     },
     ["HUNTER"] = {
-        288613, 
-        360952, 
-        359844, 
+        288613, -- Trueshot, 百发百中
+        360952, -- Coordinated Assault, 协同进攻
+        359844, -- Call of the Wild, 荒野的召唤
     },
     ["MAGE"] = {
-        12472, 
-        365362, 
+        12472, -- Icy Veins, 冰冷血脉
+        365362, -- Arcane Surge, 奥术涌动
     },
     ["MONK"] = {
     },
     ["PALADIN"] = {
-        31884, 
-        231895, 
+        31884, -- Avenging Wrath, 复仇之怒
+        231895, -- Crusade, 征伐
     },
     ["PRIEST"] = {
-        194249, 
+        194249, -- Voidform, 虚空形态
     },
     ["ROGUE"] = {
-        121471, 
-        13750, 
+        121471, -- Shadow Blades, 暗影之刃
+        13750, -- Adrenaline Rush, 冲动
     },
     ["SHAMAN"] = {
-        333957, 
+        333957, -- Feral Spirit, 野性狼魂
     },
     ["WARLOCK"] = {
     },
     ["WARRIOR"] = {
-        107574, 
+        107574, -- Avatar, 天神下凡
     },
 }
 
 local defaultOffensiveCasts = {
     ["DEATHKNIGHT"] = {
-        "49206:25", 
-        "42650:30", 
+        "49206:25", -- Summon Gargoyle, 召唤石像鬼
+        "42650:30", -- Army of the Dead, 亡者大军
     },
     ["DEMONHUNTER"] = {
-        "191427:20", 
+        "191427:20", -- Metamorphosis, 恶魔变形
     },
     ["DRUID"] = {
     },
@@ -66,25 +66,25 @@ local defaultOffensiveCasts = {
     ["HUNTER"] = {
     },
     ["MAGE"] = {
-        "190319:12", 
+        "190319:12", -- Combustion, 燃烧
     },
     ["MONK"] = {
-        "123904:20", 
+        "123904:20", -- Invoke Xuen, the White Tiger, 白虎下凡
     },
     ["PALADIN"] = {
     },
     ["PRIEST"] = {
     },
     ["ROGUE"] = {
-        "360194:16", 
+        "360194:16", -- Deathmark, 死亡印记
     },
     ["SHAMAN"] = {
-        "192249:30", 
+        "192249:30", -- Storm Elemental, 风暴元素
     },
     ["WARLOCK"] = {
-        "1122:30", 
-        "205180:20", 
-        "265187:15", 
+        "1122:30", -- Summon Infernal, 召唤地狱火
+        "205180:20", -- Summon Darkglare, 召唤黑眼
+        "265187:15", -- Summon Demonic Tyrant, 召唤恶魔暴君
     },
     ["WARRIOR"] = {
     },
@@ -105,105 +105,105 @@ local defaultSpecFilter = {
     {
         "DEATHKNIGHT",
         {
-            {250, true}, 
-            {251, true}, 
-            {252, true}, 
+            {250, true}, -- Blood 鲜血
+            {251, true}, -- Frost 冰霜
+            {252, true}, -- Unholy 邪恶
         },
     },
     {
         "DEMONHUNTER",
         {
-            {581, true}, 
-            {577, true}, 
+            {581, true}, -- Vengeance 复仇
+            {577, true}, -- Havoc 浩劫
         },
     },
     {
         "DRUID",
         {
-            {104, true}, 
-            {105, true}, 
-            {103, true}, 
-            {102, true}, 
+            {104, true}, -- Guardian 守护
+            {105, true}, -- Restoration 恢复
+            {103, true}, -- Feral 野性
+            {102, true}, -- Balance 平衡
         },
     },
     {
         "EVOKER",
         {
-            {1468, true}, 
-            {1467, true}, 
-            {1473, true}, 
+            {1468, true}, -- Preservation 恩护
+            {1467, true}, -- Devastation 湮灭
+            {1473, true}, -- Augmentation 增辉
         },
     },
     {
         "HUNTER",
         {
-            {255, true}, 
-            {253, true}, 
-            {254, true}, 
+            {255, true}, -- Survival 生存
+            {253, true}, -- Beast Mastery 野兽控制
+            {254, true}, -- Marksmanship 射击
         },
     },
     {
         "MAGE",
         {
-            {62, true}, 
-            {63, true}, 
-            {64, true}, 
+            {62, true}, -- Arcane 奥术
+            {63, true}, -- Fire 火焰
+            {64, true}, -- Frost 冰霜
         },
     },
     {
         "MONK",
         {
-            {268, true}, 
-            {270, true}, 
-            {269, true}, 
+            {268, true}, -- Brewmaster 酒仙
+            {270, true}, -- Mistweaver 织雾
+            {269, true}, -- Windwalker 踏风
         },
     },
     {
         "PALADIN",
         {
-            {66, true}, 
-            {65, true}, 
-            {70, true}, 
+            {66, true}, -- Protection 防护
+            {65, true}, -- Holy 神圣
+            {70, true}, -- Retribution 惩戒
         },
     },
     {
         "PRIEST",
         {
-            {256, true}, 
-            {257, true}, 
-            {258, true}, 
+            {256, true}, -- Discipline 戒律
+            {257, true}, -- Holy 神圣
+            {258, true}, -- Shadow 暗影
         },
     },
     {
         "ROGUE",
         {
-            {259, true}, 
-            {260, true}, 
-            {261, true}, 
+            {259, true}, -- Assassination 奇袭
+            {260, true}, -- Combat 狂徒
+            {261, true}, -- Subtlety 敏锐
         },
     },
     {
         "SHAMAN",
         {
-            {264, true}, 
-            {263, true}, 
-            {262, true}, 
+            {264, true}, -- Restoration 恢复
+            {263, true}, -- Enhancement 增强
+            {262, true}, -- Elemental 元素
         },
     },
     {
         "WARLOCK",
         {
-            {265, true}, 
-            {266, true}, 
-            {267, true}, 
+            {265, true}, -- Affliction 痛苦
+            {266, true}, -- Demonology 恶魔
+            {267, true}, -- Destruction 毁灭
         },
     },
     {
         "WARRIOR",
         {
-            {73, true}, 
-            {71, true}, 
-            {72, true}, 
+            {73, true}, -- Protection 防护
+            {71, true}, -- Arms 武器
+            {72, true}, -- Fury 狂怒
         },
     },
 }
@@ -216,6 +216,7 @@ end
 
 local defaultQuickAssistTable = {
     ["enabled"] = false,
+
     ["layout"] = {
         ["size"] = {75, 25},
         ["position"] = {},
@@ -230,6 +231,7 @@ local defaultQuickAssistTable = {
         {
             "role",
             F.Copy(defaultRoleFilter),
+
             false,
         },
         {"role", F.Copy(defaultRoleFilter), false},
@@ -246,6 +248,7 @@ local defaultQuickAssistTable = {
         ["arena"] = 1,
         ["battleground"] = 1,
     },
+
     ["style"] = {
         ["texture"] = "Cell ".._G.DEFAULT,
         ["hpColor"] = {"custom", {0.117, 0.117, 0.117, 1}},
@@ -261,6 +264,7 @@ local defaultQuickAssistTable = {
             ["position"] = {"CENTER", 0, 0},
         },
     },
+
     ["spells"] = {
         ["mine"] = {
             ["buffs"] = {
@@ -463,10 +467,14 @@ local function UpdatePreviewButton()
 
     local oit = spellTable["offensives"]["icon"]
     local offensiveIcons = previewButton.offensiveIcons
+
     P.ClearPoints(offensiveIcons)
     P.Point(offensiveIcons, oit["position"][1], b, oit["position"][2], oit["position"][3], oit["position"][4])
+
     P.Size(offensiveIcons, oit["size"][1], oit["size"][2])
+
     offensiveIcons:SetOrientation(oit["orientation"])
+
     offensiveIcons:SetFont(unpack(oit["font"]))
     offensiveIcons:ShowDuration(oit["showDuration"])
     offensiveIcons:ShowAnimation(oit["showAnimation"])
@@ -479,10 +487,14 @@ local function UpdatePreviewButton()
 
     local bit = spellTable["mine"]["icon"]
     local buffIcons = previewButton.buffIcons
+
     P.ClearPoints(buffIcons)
     P.Point(buffIcons, bit["position"][1], b, bit["position"][2], bit["position"][3], bit["position"][4])
+
     P.Size(buffIcons, bit["size"][1], bit["size"][2])
+
     buffIcons:SetOrientation(bit["orientation"])
+
     buffIcons:SetFont(unpack(bit["font"]))
     buffIcons:ShowDuration(bit["showDuration"])
     buffIcons:ShowAnimation(bit["showAnimation"])
@@ -490,9 +502,12 @@ local function UpdatePreviewButton()
 
     local bbt = spellTable["mine"]["bar"]
     local buffBars = previewButton.buffBars
+
     P.ClearPoints(buffBars)
     P.Point(buffBars, bbt["position"][1], b, bbt["position"][2], bbt["position"][3], bbt["position"][4])
+
     P.Size(buffBars, bbt["size"][1], bbt["size"][2])
+
     buffBars:SetOrientation(bbt["orientation"])
 
     previewButton.elapsed = 13
@@ -502,6 +517,7 @@ local function UpdatePreviewButton()
             self.elapsed = 0
 
             if showIndicatorPreview then
+
                 if spellTable["offensives"]["enabled"] then
                     self.offensiveIcons:Show()
                     self.offensiveIcons[1]:SetCooldown(GetTime(), 13, nil, 135875, 0, false, oit["glowColor"], oit["glow"])
@@ -511,6 +527,7 @@ local function UpdatePreviewButton()
                     self.offensiveIcons:Hide()
                 end
                 self.offensiveGlow:SetCooldown(GetTime(), 13)
+
                 self.buffIcons:Show()
                 self.buffIcons[1]:SetCooldown(GetTime(), 13, nil, 5199639, 0, false, spellTable["mine"]["buffs"][1][3], bit["glow"])
                 self.buffIcons[2]:SetCooldown(GetTime(), 13, nil, 5061347, 0, false, spellTable["mine"]["buffs"][2][3], bit["glow"])
@@ -553,6 +570,7 @@ local function UpdateLayoutPreview()
             layoutPreviewButtons[i].text = layoutPreviewButtons[i]:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
             layoutPreviewButtons[i].text:SetPoint("CENTER")
             layoutPreviewButtons[i].text:SetText(i)
+
             layoutPreviewButtons[i]:RegisterForDrag("LeftButton")
             layoutPreviewButtons[i]:SetScript("OnDragStart", function()
                 F.StartAnchorMoving(CellQuickAssistAnchorFrame, function()
@@ -619,19 +637,19 @@ local function UpdateLayoutPreview()
             b:ClearAllPoints()
             P.Size(b, layoutTable["size"][1], layoutTable["size"][2])
 
-            if last then 
+            if last then
                 if layoutTable["orientation"] == "horizontal" then
                     b:SetPoint(point, last, relativePoint, unitSpacing, 0)
                 else
                     b:SetPoint(point, last, relativePoint, 0, unitSpacing)
                 end
-            elseif first then 
+            elseif first then
                 if layoutTable["orientation"] == "horizontal" then
                     b:SetPoint(point, first, groupRelativePoint, 0, groupSpacing)
                 else
                     b:SetPoint(point, first, groupRelativePoint, groupSpacing, 0)
                 end
-            else 
+            else
                 b:SetPoint(point)
             end
             last = b
@@ -817,6 +835,7 @@ local function CreateSetupPane()
     layoutBtn.id = "layout"
 
     Cell.CreateButtonGroup({layoutBtn, styleBtn, spellBtn}, function(tab)
+
         for name, page in pairs(pages) do
             if name == tab then
                 page:Show()
@@ -832,10 +851,9 @@ local function CreateSetupPane()
     end)
 end
 
-
 local function UpdateRoleFilter(role)
     quickAssistTable["filters"][selectedFilter][2][role] = not quickAssistTable["filters"][selectedFilter][2][role]
-    ShowFilter(selectedFilter) 
+    ShowFilter(selectedFilter)
     if selectedFilter == activeFilter then
         Cell.Fire("UpdateQuickAssist", "filter")
     end
@@ -898,12 +916,14 @@ local function CreateClassFilter(parent)
     f:Hide()
 
     local buttons = {}
+
     for class in F.IterateClasses() do
         buttons[class] = Cell.CreateButton(f, nil, "accent-hover", {CLASS_FILTER_SIZE, CLASS_FILTER_SIZE})
         buttons[class]:SetTexture("classicon-"..strlower(class), {CLASS_FILTER_SIZE-4, CLASS_FILTER_SIZE-4}, {"CENTER", 0, 0}, true, true)
         buttons[class]._class = class
 
         buttons[class]:SetScript("OnClick", function()
+
             for i, t in pairs(quickAssistTable["filters"][selectedFilter][2]) do
                 if t[1] == class then
                     t[2] = not t[2]
@@ -930,6 +950,7 @@ local function CreateClassFilter(parent)
         buttons[class]:SetScript("OnDragStop", function(self)
             self:StopMovingOrSizing()
             self:SetFrameStrata("LOW")
+
             C_Timer.After(0.05, function()
                 local b = F.GetMouseFocus()
                 if b ~= self and b and b._class then
@@ -959,6 +980,7 @@ local function CreateClassFilter(parent)
     function f:SetClasses(t)
         for k, v in pairs(t) do
             local class, enabled = v[1], v[2]
+
             if enabled then
                 buttons[class]:SetBackdropBorderColor(F.GetClassColor(class))
                 buttons[class].tex:SetDesaturated(false)
@@ -1000,6 +1022,7 @@ local function UpdatePlayerList()
 end
 
 local function CreatePlayerList(parent, box)
+
     local playerListFrame = CreateFrame("Frame", nil, parent)
     playerListFrame:SetSize(70, 17)
     playerListFrame:SetPoint("TOPLEFT", parent, "TOPRIGHT", 5, 0)
@@ -1165,6 +1188,7 @@ local function CreateSpecFilter(parent)
         frames[class].onDragStop = function(self)
             frames[class]:StopMovingOrSizing()
             frames[class]:SetFrameStrata("LOW")
+
             C_Timer.After(0.05, function()
                 local mf = F.GetMouseFocus()
                 if mf then mf = mf:GetParent() end
@@ -1199,6 +1223,7 @@ local function CreateSpecFilter(parent)
             buttons[spec].tex:SetTexCoord(0.12, 0.88, 0.12, 0.88)
 
             buttons[spec]:SetScript("OnClick", function()
+
                 for _, t in pairs(quickAssistTable["filters"][selectedFilter][2]) do
                     if t[1] == class then
                         for _, _t in pairs(t[2]) do
@@ -1222,7 +1247,6 @@ local function CreateSpecFilter(parent)
             buttons[spec]:SetScript("OnDragStart", frames[class].onDragStart)
             buttons[spec]:SetScript("OnDragStop", frames[class].onDragStop)
 
-
             if last then
                 buttons[spec]:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, P.Scale(-1))
             else
@@ -1235,6 +1259,7 @@ local function CreateSpecFilter(parent)
     function f:SetSpecs(t)
         for k, ct in pairs(t) do
             local class = ct[1]
+
             frames[class]:SetFrameStrata("DIALOG")
             frames[class]:ClearAllPoints()
             frames[class]:SetPoint("TOPLEFT", (k-1)*(P.Scale(SPEC_FILTER_SIZE)+P.Scale(3)), 0)
@@ -1242,7 +1267,7 @@ local function CreateSpecFilter(parent)
 
             for _, st in pairs(ct[2]) do
                 local spec, enabled = unpack(st)
-                if enabled then 
+                if enabled then
                     buttons[spec]:SetBackdropBorderColor(F.GetClassColor(class))
                     buttons[spec].tex:SetDesaturated(false)
                     buttons[spec]:SetAlpha(1)
@@ -1257,8 +1282,6 @@ local function CreateSpecFilter(parent)
 
     return f
 end
-
-
 
 local HighlightFilter
 local romanNumerals = {"I", "II", "III", "IV", "V", "VI", "VII"}
@@ -1487,8 +1510,6 @@ local function CreateLayoutPane()
         ShowFilter(id)
     end)
 
-
-
 end
 
 local asterisk
@@ -1570,7 +1591,6 @@ local function CreateAutoSwitchFrame()
     bgText:SetText(_G.BATTLEGROUND)
 end
 
-
 local LSM = LibStub("LibSharedMedia-3.0", true)
 local textures, textureNames
 
@@ -1581,6 +1601,7 @@ local function LoadTextures()
 
     F.TRemove(textureNames, defaultTextureName)
     tinsert(textureNames, 1, defaultTextureName)
+
     textureNames = F.SortBarTextureNames(textureNames)
 
     for _, name in pairs(textureNames) do
@@ -2025,7 +2046,6 @@ local function CreateStylePane()
     nameShadowCB:SetPoint("TOPLEFT", nameFontDropdown, "BOTTOMLEFT", 0, -10)
 end
 
-
 local iconOptionsFrame
 local currentIconOptionBtn, currentIconIndex
 
@@ -2461,8 +2481,6 @@ local function CreateBarOptions(parent)
     end
     barOrientationDropdown:SetItems(items)
 
-
-
     local barXSlider = Cell.CreateSlider(L["X Offset"], barOptionsFrame, -100, 100, 117, 1)
     barXSlider:SetPoint("TOPLEFT", barAnchorDropdown, 0, -50)
     barXSlider.afterValueChangedFn = function(value)
@@ -2837,6 +2855,7 @@ local function CreateMyBuffWidget(parent, index)
 
     b.type = Cell.CreateDropdown(b, 55, nil, true)
     b.type:SetPoint("BOTTOMLEFT", b, "TOPLEFT", 0, 2)
+
     b.type:SetItems({
         {
             ["text"] = L["Icon"],
@@ -2853,7 +2872,7 @@ local function CreateMyBuffWidget(parent, index)
             ["value"] = "bar",
             ["onClick"] = function()
                 spellTable["mine"]["buffs"][index][2] = "bar"
-                spellTable["mine"]["buffs"][index][3][4] = 1 
+                spellTable["mine"]["buffs"][index][3][4] = 1
                 Cell.Fire("UpdateQuickAssist", "mine")
                 b.cp:EnableAlpha(false)
                 b.cp:SetColor(spellTable["mine"]["buffs"][index][3])
@@ -2932,7 +2951,6 @@ local function CreateSpellsPane()
         classButtons[i].tex:SetDesaturated(true)
 
         classButtons[i].hoverColor = {F.GetClassColor(class)}
-
 
         if i == 1 then
             classButtons[i]:SetPoint("TOPLEFT", offensiveIconsBtn, 0, -60)
@@ -3171,7 +3189,7 @@ LoadMyBuff = function(b, t)
     b.id = nil
     b.icon = nil
 
-    if t[1] == 0 then 
+    if t[1] == 0 then
         b:SetText("")
         b.tex:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\create")
         b.tex:SetTexCoord(0, 1, 0, 1)
@@ -3270,7 +3288,7 @@ LoadList = function(parent, buttons, addBtn, t, separator)
         buttons[i]:Hide()
     end
 
-    if n == BUTTONS_MAX then 
+    if n == BUTTONS_MAX then
         addBtn:Hide()
     else
         addBtn:ClearAllPoints()
@@ -3421,7 +3439,7 @@ UpdateAutoSwitch = function()
         mythicText:SetTextColor(1, 1, 1)
         arenaText:SetTextColor(1, 1, 1)
         bgText:SetTextColor(Cell.GetAccentColorRGB())
-    else 
+    else
         partyText:SetTextColor(1, 1, 1)
         raidText:SetTextColor(1, 1, 1)
         mythicText:SetTextColor(1, 1, 1)

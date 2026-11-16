@@ -11,7 +11,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
 
     local current = addonTable.GetTopWidgetText()
 
-
     local currentHasSixSix = current and current:find("6/6", 1, true) and true or false
 
     if lastContainedSixSix and current == nil then

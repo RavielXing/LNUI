@@ -9,7 +9,7 @@ local PlaySound, CreateFrame, UIParent = PlaySound, CreateFrame, UIParent
 
 local function Button_OnClick(frame, ...)
 	AceGUI:ClearFocus()
-	PlaySound(852) 
+	PlaySound(852)
 	frame.obj:Fire("OnClick", ...)
 end
 
@@ -29,7 +29,6 @@ local methods = {
 		self:SetAutoWidth(false)
 		self:SetText()
 	end,
-
 
 	["SetText"] = function(self, text)
 		self.text:SetText(text)

@@ -1,15 +1,17 @@
+
 local AddonName, Addon = ...
 local Launcher = Addon:NewModule('Launcher')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 local DBIcon = LibStub('LibDBIcon-1.0')
 
-function Launcher:OnInitialize()
+function Launcher:OnFirstLoad()
     DBIcon:Register(AddonName, self:CreateDataBrokerObject(), self:GetSettings())
 
     if AddonCompartmentFrame and AddonCompartmentFrame.RegisterAddon then
         AddonCompartmentFrame:RegisterAddon {
             text = AddonName,
             icon = C_AddOns.GetAddOnMetadata(AddonName, 'IconTexture'),
+
             func = function()
                 Addon:ShowOptionsFrame()
             end

@@ -8,44 +8,41 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
-
 local map = ns.Map({id = 56, settings = true})
-
 
 map.nodes[48007460] = Rare({
     id = 2090,
     rewards = {
-        Transmog({item = 5750, type = L['mail']}), 
-        Transmog({item = 5749, type = L['2h_axe']}) 
+        Transmog({item = 5750, type = L['mail']}),
+        Transmog({item = 5749, type = L['2h_axe']})
     }
-}) 
+})
 
 map.nodes[69802920] = Rare({
     id = 1140,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 6198, type = L['leather']}), 
-        Transmog({item = 4463, type = L['cloth']}), 
-        ns.reward.Pet({item = 48124, id = 238}) 
+        Transmog({item = 6198, type = L['leather']}),
+        Transmog({item = 4463, type = L['cloth']}),
+        ns.reward.Pet({item = 48124, id = 238})
     },
     pois = {POI({69503560})}
-}) 
+})
 
 map.nodes[46806360] = Rare({
     id = 1112,
     location = L['in_cave'],
-    rewards = {Transmog({item = 4444, type = L['shield']})}, 
+    rewards = {Transmog({item = 4444, type = L['shield']})},
     pois = {POI({52596282})}
-}) 
+})
 
 map.nodes[38434603] = Rare({
     id = 2108,
     rewards = {
-        Transmog({item = 6200, type = L['mail']}), 
-        Transmog({item = 3392, type = L['leather']}) 
+        Transmog({item = 6200, type = L['mail']}),
+        Transmog({item = 3392, type = L['leather']})
     }
-}) 
-
+})
 
 map.nodes[60004380] = Safari.Cockroach({
     pois = {
@@ -55,7 +52,7 @@ map.nodes[60004380] = Safari.Cockroach({
             60004600, 61404660, 62603740, 69603320
         })
     }
-}) 
+})
 
 map.nodes[66605020] = Safari.MountainSkunk({
     pois = {
@@ -66,11 +63,11 @@ map.nodes[66605020] = Safari.MountainSkunk({
             72403940, 73404200
         })
     }
-}) 
+})
 
 map.nodes[66604400] = Safari.Squirrel({
     pois = {POI({63404840, 66005060, 66604400, 67205260, 70404660})}
-}) 
+})
 
 map.nodes[54002520] = Safari.TinyBogBeast({
     pois = {
@@ -83,7 +80,7 @@ map.nodes[54002520] = Safari.TinyBogBeast({
             55602420, 55603480, 55803440, 56202620, 56202660
         })
     }
-}) 
+})
 
 map.nodes[60005220] = Safari.Toad({
     pois = {
@@ -96,7 +93,7 @@ map.nodes[60005220] = Safari.Toad({
             64005720, 66006740, 66806880
         })
     }
-}) 
+})
 
 map.nodes[51603580] = Safari.WaterSnake({
     pois = {
@@ -109,8 +106,7 @@ map.nodes[51603580] = Safari.WaterSnake({
             59805200, 63805420, 64605440, 65806720
         })
     }
-}) 
-
+})
 
 map.nodes[05906210] = ns.node.ScavengerPool(3874)
 map.nodes[07205590] = ns.node.ScavengerPool(3874)

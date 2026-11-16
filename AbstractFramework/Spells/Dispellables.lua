@@ -70,7 +70,7 @@ else
             for dispelType, value in pairs(dispelNodeIDs[AF.player.specID]) do
                 if type(value) == "boolean" then
                     dispellable[dispelType] = value
-                elseif type(value) == "table" then 
+                elseif type(value) == "table" then
                     for _, v in pairs(value) do
                         local nodeInfo = C_Traits.GetNodeInfo(activeConfigID, v)
                         if nodeInfo and nodeInfo.activeRank ~= 0 then
@@ -78,7 +78,7 @@ else
                             break
                         end
                     end
-                else 
+                else
                     local nodeInfo = C_Traits.GetNodeInfo(activeConfigID, value)
                     if nodeInfo and nodeInfo.activeRank ~= 0 then
                         dispellable[dispelType] = true

@@ -1,6 +1,3 @@
-------------------------------------------------------------
--- Options.lua — settings: general / window+appearance
-------------------------------------------------------------
 
 local min, max, floor = min, max, floor
 local tostring, tonumber, strtrim, format = tostring, tonumber, strtrim, format
@@ -147,7 +144,6 @@ end
 
 MakeNav("general", L["opt nav general"], -2)
 MakeNav("window", L["opt nav window appearance"], -22)
-
 
 local function PlaceBelow(frame, relative, x, extraGap)
 	local rx = (relative and relative._wpX) or LEFT
@@ -346,9 +342,6 @@ local function AddPanelButton(parent, text, w, relative, click)
 	return b
 end
 
-----------------------------------------------------------------
--- General
-----------------------------------------------------------------
 local gen = MakePage("general")
 do
 	-- 常规页用绝对 Y，避免相对锚点链把末控件叠回页顶
@@ -506,9 +499,6 @@ do
 	end)
 end
 
-----------------------------------------------------------------
--- Window + appearance
-----------------------------------------------------------------
 local win = MakePage("window")
 do
 	local strataLabel = AddLabel(win, L["frame strata label"], nil)
@@ -627,9 +617,6 @@ end
 
 SelectPage("general")
 
-----------------------------------------------------------------
--- Standalone options only; ESC AddOns page = one launcher button
-----------------------------------------------------------------
 panel:SetMovable(true)
 panel:EnableMouse(true)
 panel:RegisterForDrag("LeftButton")
@@ -662,7 +649,6 @@ function panel:Open()
 	SelectPage(currentPage or "general")
 end
 
--- ESC → AddOns → WhisperPop: stub canvas with one button (does not embed the real options UI).
 do
 	local stub = CreateFrame("Frame", "WhisperPopSettingsLauncher")
 	stub:Hide()

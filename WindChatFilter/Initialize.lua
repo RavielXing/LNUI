@@ -9,7 +9,7 @@ local Engine = LibStub("AceAddon-3.0"):NewAddon(addonName, "AceEvent-3.0")
 local Locale = LibStub("AceLocale-3.0"):GetLocale(addonName, true)
 
 addon[1] = Engine
-addon[2] = {} 
+addon[2] = {}
 addon[3] = Locale
 
 Engine.Utilities = {}

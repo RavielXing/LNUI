@@ -242,7 +242,7 @@ UpdatePreview = function()
 
         local name = Cell.vars.playerNameShort
         name = Cell.vars.nicknameCustoms[name] or Cell.vars.nicknames[name] or name
-        if string.len(name) == string.utf8len(name) then 
+        if string.len(name) == string.utf8len(name) then
             previewButton.nameText:SetText(string.utf8sub(name, 1, 3))
         else
             previewButton.nameText:SetText(string.utf8sub(name, 1, 1))
@@ -503,7 +503,7 @@ local function LoadGlowList(parent, buttons, addBtn, anchorTo, t, separator)
         buttons[i]:Hide()
     end
 
-    if n == BUTTONS_MAX then 
+    if n == BUTTONS_MAX then
         addBtn:Hide()
     else
         addBtn:ClearAllPoints()
@@ -713,25 +713,6 @@ local function ShowUtilitySettings(which)
 end
 Cell.RegisterCallback("ShowUtilitySettings", "QuickCast_ShowUtilitySettings", ShowUtilitySettings)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 local quickCastButtons
 local glowBuffs, glowCasts = {}, {}
 local outerBuff, innerBuff
@@ -743,9 +724,6 @@ quickCastFrame:SetSize(16, 16)
 quickCastFrame:SetClampedToScreen(true)
 quickCastFrame:SetMovable(true)
 quickCastFrame:Hide()
-
-
-
 
 local targetFrame = Cell.CreateFrame(nil, quickCastFrame, 50, 20)
 targetFrame.label = targetFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
@@ -772,14 +750,14 @@ local function RegisterDrag(frame)
     frame:RegisterForDrag("LeftButton")
 
     frame:SetScript("OnDragStart", function()
-        if IsShiftKeyDown() then 
+        if IsShiftKeyDown() then
             targetFrame.isMoving = true
             targetFrame:StartMoving()
-            LCG.PixelGlow_Start(b, Cell.GetAccentColorTable(), 9, 0.25, 8, 2) 
+            LCG.PixelGlow_Start(b, Cell.GetAccentColorTable(), 9, 0.25, 8, 2)
 
             targetFrame.label:SetText(L["Unit"])
 
-        elseif IsAltKeyDown() then 
+        elseif IsAltKeyDown() then
             F.StartAnchorMoving(quickCastFrame, function()
                 if not InCombatLockdown() then P.PixelPerfectPoint(quickCastFrame) end
                 P.SavePosition(quickCastFrame, quickCastTable["position"])
@@ -814,6 +792,7 @@ local function QuickCast_UpdateAuras(self)
     local glowBuffFound, outerBuffFound, innerBuffFound
 
     AuraUtil.ForEachAura(self.unit, "HELPFUL", nil, function(name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId)
+
         if not F.IsValueNonSecret(spellId) then return end
 
         if glowBuffs[name] then
@@ -840,6 +819,7 @@ local function QuickCast_UpdateAuras(self)
 end
 
 local function QuickCast_UpdateCasts(self, spellId)
+
     if not F.IsValueNonSecret(spellId) then return end
     if glowCasts[spellId] then
         self:SetGlowCastCooldown(GetTime(), glowCasts[spellId])
@@ -873,7 +853,7 @@ local function QuickCast_UpdateName(self)
         name = LibTranslit:Transliterate(name)
     end
 
-    if string.len(name) == string.utf8len(name) then 
+    if string.len(name) == string.utf8len(name) then
         self.nameText:SetText(string.utf8sub(name, 1, 3))
     else
         self.nameText:SetText(string.utf8sub(name, 1, 1))
@@ -920,6 +900,7 @@ end
 
 local function QuickCast_OnShow(self)
     self:RegisterEvent("GROUP_ROSTER_UPDATE")
+
     self:CheckUnit()
 end
 
@@ -1006,7 +987,8 @@ CreateQuickCastButton = function(parent, name, isPreview)
     outerCD:SetFrameLevel(b:GetFrameLevel() + 1)
     outerCD:SetSwipeTexture(Cell.vars.whiteTexture)
     outerCD:SetDrawEdge(true)
-    outerCD.noCooldownCount = true 
+
+    outerCD.noCooldownCount = true
     outerCD:SetHideCountdownNumbers(true)
     outerCD:Hide()
     outerCD:SetScript("OnCooldownDone", function()
@@ -1026,7 +1008,7 @@ CreateQuickCastButton = function(parent, name, isPreview)
     innerCD:SetDrawEdge(true)
     innerCD:SetBackdrop({bgFile = Cell.vars.whiteTexture})
     innerCD:SetBackdropColor(0, 0, 0, 0.4)
-    innerCD.noCooldownCount = true 
+    innerCD.noCooldownCount = true
     innerCD:SetHideCountdownNumbers(true)
     innerCD:Hide()
     innerCD:SetScript("OnCooldownDone", function()
@@ -1177,14 +1159,12 @@ CreateQuickCastButton = function(parent, name, isPreview)
         if unit and UnitExists(unit) then
             b:SetAlpha(1)
 
-
             local class = UnitClassBase(unit)
             local _r, _g, _b = F.GetClassColor(class)
             b._r, b._g, b._b = _r, _g, _b
             b:SetBackdropColor(_r*0.2, _g*0.2, _b*0.2, 0.7)
             b:SetBackdropBorderColor(_r, _g, _b, 0.9)
             nameText:SetTextColor(_r, _g, _b)
-
 
             b:RegisterUnitEvent("UNIT_NAME_UPDATE", unit)
             QuickCast_UpdateName(b)
@@ -1245,10 +1225,6 @@ CreateQuickCastButton = function(parent, name, isPreview)
         b:CheckUnit()
     end
 
-
-
-
-
     b:SetScript("PostClick", function(self, button, down)
         if button == "RightButton" and IsShiftKeyDown() then
             if InCombatLockdown() then
@@ -1304,7 +1280,7 @@ local function UpdateQuickCast()
             quickCastButtons = {}
             for i = 1, 6 do
                 quickCastButtons[i] = CreateQuickCastButton(quickCastFrame, "CellQuickCastButton"..i)
-                quickCastButtons[i].index = i 
+                quickCastButtons[i].index = i
                 RegisterDrag(quickCastButtons[i])
             end
         end

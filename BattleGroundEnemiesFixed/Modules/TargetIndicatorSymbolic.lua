@@ -1,4 +1,6 @@
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 
@@ -90,7 +92,7 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
       return
     end
     symbol:SetSize(config.IconWidth, config.IconHeight)
-    symbol:SetPoint("TOP", math.floor(index / 2) * (index % 2 == 0 and -config.IconSpacing or config.IconSpacing), 0) 
+    symbol:SetPoint("TOP", math.floor(index / 2) * (index % 2 == 0 and -config.IconSpacing or config.IconSpacing), 0)
   end
 
   playerButton.TargetIndicatorSymbolic.RenderSymbols = function(self, colorList)
@@ -101,8 +103,8 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
         indicator =
           CreateFrame("frame", nil, playerButton.TargetIndicatorSymbolic, BackdropTemplateMixin and "BackdropTemplate")
         indicator:SetBackdrop({
-          bgFile = "Interface/Buttons/WHITE8X8", 
-          edgeFile = "Interface/Buttons/WHITE8X8", 
+          bgFile = "Interface/Buttons/WHITE8X8",
+          edgeFile = "Interface/Buttons/WHITE8X8",
           edgeSize = 1,
         })
         indicator:SetBackdropBorderColor(0, 0, 0, 1)
@@ -117,14 +119,13 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
       i = i + 1
     end
 
-    while self.Symbols[i] do 
+    while self.Symbols[i] do
       self.Symbols[i]:Hide()
       i = i + 1
     end
   end
 
   function playerButton.TargetIndicatorSymbolic:UpdateTargetIndicators()
-    self:GetConfig()
 
     if BattleGroundEnemies:IsTestmodeActive() then
       return
@@ -159,7 +160,6 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.TargetIndicatorSymbolic:OnTestmodeTick()
-    self:GetConfig()
     local classColors = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
     local colorList = {}
     for i = 1, math.random(0, 4) do

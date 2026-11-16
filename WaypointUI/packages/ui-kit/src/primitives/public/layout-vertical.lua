@@ -14,7 +14,6 @@ local UIKit_Enum_Direction_Justified = UIKit_Enum.Direction.Justified
 local UIKit_Enum_Direction_Trailing = UIKit_Enum.Direction.Trailing
 local UIKit_Define_Percentage = UIKit_Define.Percentage
 
-
 local LayoutVerticalMixin = {}
 
 function LayoutVerticalMixin:OnLoad()

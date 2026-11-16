@@ -2,16 +2,15 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
-rematch.tooltip = {} 
-local tooltip 
+rematch.tooltip = {}
+local tooltip
 
-
-local currentLine = 0 
-local isAnchored = false 
+local currentLine = 0
+local isAnchored = false
 
 rematch.events:Register(rematch.tooltip,"PLAYER_LOGIN",function(self)
     tooltip = RematchTooltip
-    rematch.tooltipManager:AddBehavior(tooltip) 
+    rematch.tooltipManager:AddBehavior(tooltip)
 end)
 
 function rematch.tooltip:SetOwner(parent,noTitle)
@@ -19,10 +18,10 @@ function rematch.tooltip:SetOwner(parent,noTitle)
     for _,line in ipairs(tooltip.Lines) do
         line:Hide()
     end
-    if noTitle then 
+    if noTitle then
         tooltip.Lines[1]:SetFontObject("GameFontNormal")
         tooltip.Lines[1]:SetTextColor(1,0.82,0)
-    else 
+    else
         tooltip.Lines[1]:SetFontObject("GameTooltipHeaderText")
         tooltip.Lines[1]:SetTextColor(1,1,1)
     end
@@ -59,7 +58,7 @@ function rematch.tooltip:AddLine(text,r,g,b)
 end
 
 function rematch.tooltip:SetPoint(anchorPoint,relativeTo,relativePoint,xoff,yoff)
-    tooltip:ClearAllPoints() 
+    tooltip:ClearAllPoints()
     tooltip:SetPoint(anchorPoint,relativeTo,relativePoint,xoff,yoff)
     isAnchored = true
 end
@@ -136,7 +135,7 @@ function rematch.tooltip:CloneGameTooltip()
                 line = _G["RematchGameTooltipTextLeft"..i]
                 text = line:GetText()
             end
-            if text and text:trim()~="" then 
+            if text and text:trim()~="" then
                 local r,g,b = line:GetTextColor()
                 rematch.tooltip:AddLine(text,r,g,b)
             end
@@ -147,21 +146,21 @@ end
 
 function rematch.tooltip:ShowSimpleTooltip(parent,title,body,anchorPoint,relativeTo,relativePoint,xoff,yoff,force)
     if rematch.utils:GetUIJustChanged() then
-        return 
+        return
     end
     if anchorPoint~="cursor" and ((settings.HideTooltips and not parent.isOption) or (settings.HideOptionTooltips and parent.isOption)) and not force then
         rematch.tooltip:Hide()
-        return 
+        return
     end
     if not title and not body then
-        if parent.tooltipAtParent then 
+        if parent.tooltipAtParent then
             parent = parent:GetParent()
         end
-        title = parent.tooltipTitle 
+        title = parent.tooltipTitle
         body = parent.tooltipBody
     end
     if not title and not body then
-        return 
+        return
     end
 
     rematch.tooltip:SetOwner(parent,not title)
@@ -175,10 +174,10 @@ function rematch.tooltip:ShowSimpleTooltip(parent,title,body,anchorPoint,relativ
 
     if anchorPoint=="cursor" then
         tooltip:SetScript("OnUpdate",rematch.tooltip.FollowCursor)
-    elseif not anchorPoint then 
+    elseif not anchorPoint then
         local corner,opposite = rematch.utils:GetCorner(rematch.utils:GetFrameForReference(parent),UIParent)
         rematch.tooltip:SetPoint(corner,parent,opposite)
-    else 
+    else
         rematch.tooltip:SetPoint(anchorPoint,relativeTo,relativePoint,xoff,yoff)
     end
 

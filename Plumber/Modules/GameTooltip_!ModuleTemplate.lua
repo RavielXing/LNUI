@@ -2,12 +2,9 @@ local _, addon = ...
 local L = addon.L;
 local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
 
-
-
 local function ProcessItemTooltip(tooltip, itemID, itemLink, isDialogueUI)
 	return false
 end
-
 
 local ItemSubModule = {};
 do
@@ -33,11 +30,7 @@ do
 	end
 end
 
-
 do
-	--local function ProcessItemTooltip_DialogueUI(tooltip, itemID, itemLink)
-	--    return ProcessItemTooltip(tooltip, itemID, itemLink, true)
-	--end
 
 	local function EnableModule(state)
 		ItemSubModule:SetEnabled(state);
@@ -46,9 +39,6 @@ do
 			GameTooltipItemManager:AddSubModule(ItemSubModule);
 		end
 
-		--if DialogueUIAPI and DialogueUIAPI.AddItemTooltipProcessorExternal then
-		--    DialogueUIAPI.AddItemTooltipProcessorExternal(ProcessItemTooltip_DialogueUI);
-		--end
 	end
 
 	local moduleData = {

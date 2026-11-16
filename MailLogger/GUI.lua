@@ -43,7 +43,7 @@ function Output:Initialize()
     end)
     f:Hide()
 	self.background = f
-    do 
+    do
         local t = f:CreateTexture(nil, "ARTWORK")
         t:SetTexture("Interface/DialogFrame/UI-DialogBox-Header")
         t:SetWidth(360)
@@ -51,14 +51,14 @@ function Output:Initialize()
         t:SetPoint("TOP", f, 0, 12)
         f.texture = t
     end
-    do 
+    do
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
         t:SetText("")
         t:SetPoint("TOP", f.texture, 0, -14)
         self.title = t
     end
-    do 
-        local cls = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
+    do
+        local cls = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         cls:SetWidth(50)
         cls:SetHeight(23)
         cls:SetPoint("BOTTOMLEFT", 290, 10)
@@ -67,39 +67,39 @@ function Output:Initialize()
             f:Hide()
             Addon.Calendar.background:Hide()
         end)
-        local all = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
+        local all = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         all:SetWidth(70)
         all:SetHeight(23)
         all:SetPoint("BOTTOMLEFT", 220, 10)
         all:SetText(L["All"])
         all:SetScript("OnClick", function(self) Addon.Config.Mode = "ALL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
         Addon.Config.OnlyThisCharacter = false
-        local tl = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
+        local tl = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         tl:SetWidth(50)
         tl:SetHeight(23)
         tl:SetPoint("BOTTOMLEFT", 20, 10)
         tl:SetText(L["Trades"])
         tl:SetScript("OnClick", function(self) Addon.Config.Mode = "TRADE" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        local ml = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
+        local ml = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         ml:SetWidth(50)
         ml:SetHeight(23)
         ml:SetPoint("BOTTOMLEFT", 70, 10)
         ml:SetText(L["Mails"])
         ml:SetScript("OnClick", function(self) Addon.Config.Mode = "MAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        local sm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
+        local sm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         sm:SetWidth(50)
         sm:SetHeight(23)
         sm:SetPoint("BOTTOMLEFT", 120, 10)
         sm:SetText(L["Sent"])
         sm:SetScript("OnClick", function(self) Addon.Config.Mode = "SMAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        local rm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") 
+        local rm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         rm:SetWidth(50)
         rm:SetHeight(23)
         rm:SetPoint("BOTTOMLEFT", 170, 10)
         rm:SetText(L["Received"])
         rm:SetScript("OnClick", function(self) Addon.Config.Mode = "RMAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
 	end
-    do 
+    do
         local d = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["Alt Name"])
@@ -171,7 +171,7 @@ function Output:Initialize()
         self.dropdownlist = d
         self.dropdownbutton = sift
     end
-    do 
+    do
         local t = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
         t:SetPoint("TOPLEFT", f, 25, -70)
         t:SetWidth(290)

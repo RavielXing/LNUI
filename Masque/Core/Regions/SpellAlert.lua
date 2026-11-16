@@ -1,14 +1,11 @@
 
 local _, Core = ...
 
-
 local error, type = error, type
-
 
 local L = Core.Locale
 
 local GetFlipBookAnimation = Core.GetFlipBookAnimation
-
 
 local BASE_ALTGLOW = "UI-HUD-RotationHelper-ProcAltGlow"
 local BASE_LOOP = "UI-HUD-ActionBar-Proc-Loop-Flipbook"
@@ -38,7 +35,6 @@ local STR_SQUARE = "Square"
 
 local TYPE_STRING = "string"
 local TYPE_TABLE = "table"
-
 
 local SIZE_ALTGLOW = 49
 local SIZE_CLASSIC = 64
@@ -174,7 +170,6 @@ local FlipBook_List = {
 	[STR_MODLITE] = "Modern Lite",
 }
 
-
 local function Skin_Overlay(Button, Region, Skin, Shape)
 	local Paths = Overlays[Shape] or Overlays.Square
 
@@ -227,7 +222,6 @@ end
 local function Reset_FlipBooks(Region, Button, Width, Height)
 	Region._Loop_Only = nil
 
-
 	local Start_Group = Region.ProcStartAnim
 
 	if Start_Group then
@@ -259,7 +253,6 @@ local function Reset_FlipBooks(Region, Button, Width, Height)
 		end
 	end
 
-
 	local Loop_Group = Region.ProcLoop
 
 	if Loop_Group then
@@ -268,7 +261,6 @@ local function Reset_FlipBooks(Region, Button, Width, Height)
 		Region.ProcLoopFlipbook:SetAtlas(BASE_LOOP)
 		Update_Animation(Loop_Animation)
 	end
-
 
 	local AltGlow = Region.ProcAltGlow
 
@@ -288,14 +280,12 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 
 		local Style_Skin = (Style_Enabled and Skin[Style]) or Skin
 
-
 		Width, Height = _mcfg:GetScaleSize(Style_Skin.Width, Style_Skin.Height)
 
 		Width = Width * 1.4
 		Height = Height * 1.4
 
 		Region:SetSize(Width, Height)
-
 
 		local Shape = _mcfg.Shape
 		local Shape_Style
@@ -312,7 +302,6 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 			Reset = nil
 
 			local Loop_Texture = Shape_Style.LoopTexture
-
 
 			local Start_Group = Region.ProcStartAnim
 
@@ -338,7 +327,6 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 				end
 			end
 
-
 			local Loop_Group = Region.ProcLoopAnim or Region.ProcLoop
 
 			if Loop_Group then
@@ -349,7 +337,6 @@ local function Skin_FlipBooks(Region, Button, Skin, UpdateUID)
 				Region.ProcLoopFlipbook:SetTexture(Loop_Texture)
 				Update_Animation(Loop_Animation, Shape_Style)
 			end
-
 
 			local AltGlow = Region.ProcAltGlow
 
@@ -426,7 +413,6 @@ local function Update_SpellActivationAlert(Button, Region)
 	end
 end
 
-
 local function Hook_ShowAlert(Frame, Button)
 	if not Button._MSQ_CFG then return end
 
@@ -441,7 +427,6 @@ if ActionButtonSpellAlertManager then
 	hooksecurefunc(ActionButtonSpellAlertManager, "ShowAlert", Hook_ShowAlert)
 end
 
-
 local function Update_SpellAlert(Button, Region)
 	if not Button._MSQ_CFG then return end
 
@@ -455,7 +440,7 @@ local function Update_SpellAlert(Button, Region)
 		end
 	else
 		Overlay = Button.overlay or Button._ButtonGlow
-		ProcGlow = Button.SpellActivationAlert 
+		ProcGlow = Button.SpellActivationAlert
 	end
 
 	if Overlay then
@@ -468,7 +453,6 @@ end
 Core.FlipBook_List = FlipBook_List
 
 Core.Update_SpellAlert = Update_SpellAlert
-
 
 local API = Core.API
 

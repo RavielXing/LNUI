@@ -46,7 +46,6 @@ local function GetButtonSoundKit(description)
 	return KSLMenuVariants.GetButtonSoundKit();
 end
 
-
 local function ButtonFinalInitializer(button, description, menu)
 	KSLMenuTemplates.RecurseSetupFontString(button);
 
@@ -94,11 +93,9 @@ local function ButtonInitializer(button, description, menu)
 
 	KSLMenuVariants.CreateHighlight(button);
 
-	
 	button.OnEnter = OnButtonEnter;
 	button.OnLeave = OnButtonLeave;
 
-	
 	if button:IsMouseMotionFocus() then
 		ShowHighlight(button, description);
 	end
@@ -122,9 +119,6 @@ local function CreateButtonDescription(data)
 end
 
 function KSLMenuTemplates.RecurseSetupFontString(frame)
-	
-
-	
 
 	local function TrySetupFontString(region)
 		if region:IsObjectType("FontString") then
@@ -378,7 +372,7 @@ do
 
 	function KSLMenuTemplates.AttachAutoHideButton(parent, textureName)
 		local button = parent:AttachTemplate("KSLMenuAutoHideButtonTemplate");
-		button:SetFrameStrata(parent:GetFrameStrata()); 
+		button:SetFrameStrata(parent:GetFrameStrata());
 		button:Hide();
 
 		SetPropagateMouseMotionDelegate(button, true);
@@ -406,7 +400,7 @@ end
 
 function KSLMenuTemplates.AttachBasicButton(parent, width, height)
 	local button = parent:AttachFrame("Button");
-	button:SetFrameStrata(parent:GetFrameStrata()); 
+	button:SetFrameStrata(parent:GetFrameStrata());
 
 	button:Show();
 
@@ -523,7 +517,6 @@ end
 function KSLDropdownTextMixin:UpdateToMenuSelections(menuDescription, currentSelections)
 	self:UpdateText();
 end
-
 
 KSLDropdownSelectionTextMixin = CreateFromMixins(KSLDropdownTextMixin);
 
@@ -726,7 +719,6 @@ function KSLStyle1DropdownMixin:OnButtonStateChanged()
 	self.Arrow:SetAtlas(self:GetArrowAtlas(), TextureKitConstants.UseAtlasSize);
 end
 
-
 KSLStyle1FilterDropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, KSLDropdownTextMixin, KSLFilterButtonMixin);
 
 function KSLStyle1FilterDropdownMixin:OnLoad()
@@ -777,7 +769,6 @@ function KSLStyle1FilterDropdownMixin:OnDisable()
 
 	self.Text:SetFontObject(self.disableFontObject);
 end
-
 
 KSLStyle2DropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, KSLDropdownSelectionTextMixin, KSLFilterButtonMixin);
 

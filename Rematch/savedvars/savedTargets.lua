@@ -4,8 +4,7 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.savedTargets = {}
 
-
-Rematch5SavedTargets = {} 
+Rematch5SavedTargets = {}
 
 function rematch.savedTargets:AllTargets()
     return next, Rematch5SavedTargets, nil
@@ -42,7 +41,7 @@ function rematch.savedTargets:Update()
                 tremove(teams,i)
             end
         end
-        if #teams==0 then 
+        if #teams==0 then
             rematch.savedTargets[targetID] = nil
         end
     end
@@ -85,9 +84,9 @@ function rematch.savedTargets:Set(targetID,newTeams)
             end
         end
     end
-    if #newTeams==0 then 
+    if #newTeams==0 then
         Rematch5SavedTargets[targetID] = nil
-    else 
+    else
         if not Rematch5SavedTargets[targetID] then
             Rematch5SavedTargets[targetID] = {}
         end
@@ -105,11 +104,11 @@ function rematch.savedTargets:GetTeams(targetID)
     end
     local teams = targetID and Rematch5SavedTargets[targetID]
     if not teams then
-        return nil 
+        return nil
     elseif (#teams==1 or not settings.InteractPreferUninjured) and teams[1] and rematch.savedTeams[teams[1]] then
-        return teams,1 
+        return teams,1
     else
-        local validIndex 
+        local validIndex
         for i=1,#teams do
             local team = rematch.savedTeams[teams[i]]
             if team then
@@ -118,16 +117,16 @@ function rematch.savedTargets:GetTeams(targetID)
                     anyInjured = anyInjured or rematch.petInfo:Fetch(team.pets[j]).isInjured
                 end
                 if not validIndex then
-                    validIndex = i 
+                    validIndex = i
                 end
                 if not anyInjured then
-                    return teams,i 
+                    return teams,i
                 end
             end
         end
         if validIndex then
             return teams,validIndex
-        else 
+        else
             return nil
         end
     end

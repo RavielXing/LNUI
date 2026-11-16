@@ -18,7 +18,7 @@ module.db.isPet = nil
 
 function module.options:Load()
 	self:CreateTilte()
-	
+
 	local function UpdatePage()
 		local pull = "-"
 		if module.db.lastPull then
@@ -31,19 +31,18 @@ function module.options:Load()
 	  		self.Name:SetText(module.db.whoPulled or "")
 	  	end
 	end
-	
+
 	self.lastPull = ELib:Text(self,"",12):Point("TOP",0,-50):Top():Color()
 	self.Name = ELib:Text(self,"",18):Point("TOP",0,-65):Top():Color()
-	
+
 	self.chatCheck = ELib:Check(self,L.WhoPulledChatOption,not VMRT.WhoPulled.DisableChat):Point("BOTTOMLEFT",10,40):OnClick(function(self)
 		VMRT.WhoPulled.DisableChat = not self:GetChecked()
 	end)
-	
+
 	function self:OnShow()
 		UpdatePage()
 	end
 end
-
 
 function module.main:ADDON_LOADED()
 	VMRT = _G.VMRT
@@ -65,7 +64,7 @@ local function WhoPulledFetch()
 		if not VMRT.WhoPulled.DisableChat then
 			local _,class = UnitClass(affectedCombatPetOwner or affectedCombat)
 			local color = ExRT.F.classColor(class)
-		
+
 			print("|cffffff00MRT|r "..L.WhoPulled..": |c"..color..affectedCombat..(affectedCombatPetOwner and " ["..affectedCombatPetOwner.."]" or ""))
 		end
 		return true
@@ -107,7 +106,7 @@ function module.main:UNIT_FLAGS(unit)
 			local ownerUnitID = unit:gsub("pet","")
 			affectedCombatPetOwner = UnitName(ownerUnitID)
 		end
-		
+
 		C_Timer.After(3,ClearAffectedCombat)
 	end
 end

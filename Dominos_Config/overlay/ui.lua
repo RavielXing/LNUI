@@ -11,7 +11,6 @@ local GRID_LINE_THICKNESS = 2
 
 local OverlayUI = Addon:NewModule('OverlayUI', 'AceEvent-3.0')
 
-
 function OverlayUI:OnInitialize()
     self.frame = _G.CreateFrame('Frame', nil, _G.UIParent)
 
@@ -68,6 +67,7 @@ function OverlayUI:OnEnable()
     ParentAddon.RegisterCallback(self, 'CONFIG_MODE_DISABLED')
     ParentAddon.RegisterCallback(self, 'LAYOUT_UNLOADED')
     ParentAddon.RegisterCallback(self, 'LAYOUT_LOADED')
+    ParentAddon.RegisterCallback(self, 'ACTIONBARS_UPDATED')
     ParentAddon.RegisterCallback(self, 'BAR_DISPLAY_LAYER_UPDATED', 'OnBarDisplayLevelChanged')
     ParentAddon.RegisterCallback(self, 'BAR_DISPLAY_LEVEL_UPDATED', 'OnBarDisplayLevelChanged')
 
@@ -142,6 +142,13 @@ function OverlayUI:LAYOUT_UNLOADED()
     self.frame:Hide()
 end
 
+function OverlayUI:ACTIONBARS_UPDATED()
+    if self.frame:IsShown() then
+        self:HideDragFrames()
+        self:ShowDragFrames()
+    end
+end
+
 function OverlayUI:OnVisibilityChanged(visible)
     if visible then
         self.frame:Show()
@@ -150,7 +157,6 @@ function OverlayUI:OnVisibilityChanged(visible)
         self:FadeOut()
     end
 end
-
 
 function OverlayUI:SetVisible(visible)
     if self.visible ~= visible then
@@ -161,7 +167,6 @@ end
 function OverlayUI:GetFrame()
     return self.frame
 end
-
 
 function OverlayUI:FadeIn()
     if self.fadeOutSequence:IsPlaying() then
@@ -354,6 +359,5 @@ function OverlayUI:ReleaseDragFrame(frame)
         self.inactiveDragFrames = { frame }
     end
 end
-
 
 Addon.OverlayUI = OverlayUI

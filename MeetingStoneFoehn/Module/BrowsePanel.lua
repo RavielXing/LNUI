@@ -6,6 +6,9 @@ BrowsePanel = Addon:NewModule(CreateFrame('Frame'), 'BrowsePanel', 'AceEvent-3.0
 -- 从加载起就是表，不用等BrowseFilter先跑。
 BrowsePanel.IgnoreWithTitle, BrowsePanel.IgnoreWithLeader, BrowsePanel.IgnoreLeaderOnly = Profile:GetBlockMaps()
 
+-- 被暴雪隐藏的标题占位。暴雪全局有就用它，没有就用本地化兜底；加载时取一次，热路径不拼串。
+local HIDDEN_TITLE_TEXT = rawget(_G, 'CENSORED_LFG_GROUP_NAME') or L['招募内容已隐藏']
+
 -- 活动简称
 -- 活动短名缓存，同一个名字只跑一次那串gsub。键是字符串，所以用有上限的NewBoundedCache（Data.lua），
 -- 弱键表对字符串键不生效。活动类型本来就不多，上限几百够用。
@@ -159,13 +162,346 @@ function BrowsePanel:SetQuickJoin(enabled)
 end
 
 -- 建面板
-function BrowsePanel:OnInitialize()
-    -- 语言筛选归玩家自己管：暴雪预创建队伍搜索页的筛选菜单自带语言勾选（LFGListSearchPanel_SetupLanguageFilter），
-    -- 存的就是我们搜索时读的那份（C_LFGList.GetLanguageSearchFilter），这里不替玩家改。
-    MainPanel:RegisterPanel(L['查找活动'], self, 5, 100)
+-- 列表的列：表头名、宽度、排序键、每格怎么画。整张是传给InitHeader的一份数据。
+local function InitActivityColumns(ActivityList)
+    -- 第二个参数：表头字一律居中，数据格各列还按自己的style。
+    ActivityList:InitHeader({
+        {
+            key = '@',
+            text = '@',
+            style = 'ICON:20:20',
+            width = 30,
+            enableMouse = true,
+            iconHandler = GetStatusIcon,
+            sortHandler = ActivityList:GetSortHandler(),
+        }, {
+        key = 'Title',
+        text = L['活动标题'],
+        style = 'LEFT',
+        width = 180,
+        showHandler = function(activity)
+            if activity:IsTitleHidden() then
+                -- 暴雪替玩家藏起来的标题，别在列表里露原文。
+                return HIDDEN_TITLE_TEXT, RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b
+            elseif activity:IsUnusable() then
+                return activity:GetSummary(), GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
+            elseif activity:IsAnyFriend() then
+                return activity:GetSummary(), BATTLENET_FONT_COLOR.r, BATTLENET_FONT_COLOR.g,
+                    BATTLENET_FONT_COLOR.b
+            else
+                return activity:GetSummary(), NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b
+            end
+        end,
+    }, {
+        key = 'ActivityName',
+        text = L['活动类型'],
+        style = 'LEFT',
+        width = 190,
+        showHandler = function(activity)
+            local activeName = ShortenActivityName(activity:GetName(), activity:GetGroupID())
+            -- 战争模式队伍在名字前挂一对剑（跟提示框那行同一个图标）：暴雪的完整活动名对战争模式也是另给一个名字。
+            -- 地下堡/地下城/团本不挂（Activity:ShowsWarMode，跟提示框同一个判断）。
+            if activeName and activity:ShowsWarMode() then
+                activeName = WAR_MODE_MARK .. activeName
+            end
+            if activity:IsUnusable() then
+                return activeName, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
+            elseif activity:IsAnyFriend() then
+                return activeName, BATTLENET_FONT_COLOR.r, BATTLENET_FONT_COLOR.g,
+                    BATTLENET_FONT_COLOR.b
+            else
+                return activeName, NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b
+            end
+        end,
+        sortHandler = function(activity)
+            return activity:GetTypeSortValue()
+        end,
+        formatHandler = function(grid, activity)
+            if activity:IsDelisted() or activity:IsApplication() then
+                grid:GetParent():SetSelectable(false)
 
-    self.filters = {}
+                if activity == ActivityList:GetSelectedItem() then
+                    ActivityList:SetSelected(nil)
+                end
+            else
+                grid:GetParent():SetSelectable(true)
+            end
+        end,
+    },
+        {
+            key = 'MemberRole',
+            text = L['成员'],
+            width = 135,
+            class = Addon:GetClass('MemberDisplay'),
+            formatHandler = function(grid, activity)
+                grid:SetActivity(activity)
+            end,
+            sortHandler = function(activity)
+                return activity:GetMaxMembers() - activity:GetNumMembers()
+            end,
+        },
+        {
+            key = 'ItemLeave',
+            text = L['要求'],
+            width = 85,
+            -- 装等和分数要求写成“690/2500分”，两段各按自己够不够上色；只有一样就只写一样，都没有是灰的NONE。
+            -- 分数是挂牌要求：PvP活动是PvP评分要求，其它是大秘境分数要求（Activity:GetRequiredScore）。队长的分在“分数”列。
+            textHandler = function(activity)
+                local itemLevel = activity:GetItemLevel()
+                local score = activity:GetRequiredScore()
+                if issecretvalue(itemLevel) then itemLevel = 0 end
+                if issecretvalue(score) then score = 0 end
+                if itemLevel == 0 and score == 0 then
+                    return NONE, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
+                end
+                local unusable = activity:IsUnusable()
+                if issecretvalue(unusable) then unusable = false end
+                local scoreText = score > 0 and format(L['%d分'], score) or nil
+                if unusable then
+                    local text = itemLevel > 0 and floor(itemLevel) or nil
+                    text = scoreText and (text and text .. '/' .. scoreText or scoreText) or text
+                    return text, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
+                end
+                local text
+                if itemLevel > 0 then
+                    local color = activity:IsItemLevelValid() and GREEN_FONT_COLOR or RED_FONT_COLOR
+                    text = color:WrapTextInColorCode(floor(itemLevel))
+                end
+                if scoreText then
+                    local color = activity:IsRequiredScoreValid() and GREEN_FONT_COLOR or RED_FONT_COLOR
+                    scoreText = color:WrapTextInColorCode(scoreText)
+                    text = text and text .. '/' .. scoreText or scoreText
+                end
+                return text
+            end,
+            -- 装等优先，同装等按分数。
+            sortHandler = function(activity)
+                local itemLevel, score = activity:GetItemLevel(), activity:GetRequiredScore()
+                if issecretvalue(itemLevel) then itemLevel = 0 end
+                if issecretvalue(score) then score = 0 end
+                return (0xFFFF - itemLevel) * 0x10000 + (0xFFFF - score)
+            end,
+        }, {
+        key = 'Leader',
+        text = L['团长'],
+        style = 'LEFT',
+        width = 100,
+        showHandler = function(activity)
+            local rstColor = HIGHLIGHT_FONT_COLOR
+            local text = (activity:GetLeaderShort() or '')
 
+            if activity:IsUnusable() then
+                rstColor = GRAY_FONT_COLOR
+                text = activity:GetLeaderShort()
+            elseif Profile:GetEnableLeaderColor() then
+                -- 用活动自己缓存的队长职业，别每轮每个可见行都去读一次成员表。
+                local class
+                if activity.GetLeaderClass then class = activity:GetLeaderClass() end
+                if class and RAID_CLASS_COLORS[class] then
+                    rstColor = RAID_CLASS_COLORS[class]
+                end
+            end
+            -- 关注的队长名字前挂个星（FollowList.MARK，名单在黑/白名单页的白名单里），不进“特殊”列。
+            if text and FollowList.IsFollowed(activity:GetLeader()) then
+                text = FollowList.MARK .. text
+            end
+
+            return text, rstColor.r, rstColor.g, rstColor.b
+        end,
+    }, {
+        key = 'LeaderScore',
+        text = L['分数'],
+        width = 50,
+        textHandler = function(activity)
+            if activity:IsArenaActivity() then
+                local pvpRating = activity:GetLeaderPvpRating()
+                if issecretvalue(pvpRating) or pvpRating == 0 then
+                    return NONE, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
+                else
+                    local unusable = activity:IsUnusable()
+                    if issecretvalue(unusable) then unusable = false end
+                    local color = unusable and GRAY_FONT_COLOR or activity:IsPvPRatingValid() and
+                        GREEN_FONT_COLOR or RED_FONT_COLOR
+                    return floor(pvpRating), color.r, color.g, color.b
+                end
+            else
+                local score = activity:GetLeaderScore()
+                if issecretvalue(score) or not score or score == 0 then
+                    return NONE, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
+                else
+                    -- 分数到颜色是按分数缓存的，每行每轮都问也不会新建颜色对象。
+                    local r, g, b = GetDungeonScoreRarityRGB(score)
+                    return score, r, g, b
+                end
+            end
+        end,
+        sortHandler = function(activity)
+            if activity:IsArenaActivity() then
+                local pvpRating = activity:GetLeaderPvpRating()
+                if issecretvalue(pvpRating) then pvpRating = 0 end
+                return 0xFFFF - pvpRating
+            else
+                local score = activity:GetLeaderScore()
+                if issecretvalue(score) then score = 0 end
+                return 0xFFFF - score
+            end
+        end,
+    }, {
+        -- “特殊”列：地下城队里有逃跑者挂暴雪那个图标；否则即时加入（暴雪提示框叫“自动接受”）写“邀请”；两样都有图标优先，都没有空着。
+        -- 逃跑者只认地下城分类（categoryID 2，含大秘境/普通/英雄），即时加入不分分类。只标记，不排序、不过滤。
+        -- 宽度按两个汉字，再放得下英文表头Special；主面板为这一列加宽了40，“说明”列不再让宽度。
+        key = 'Special',
+        text = L['特殊'],
+        width = 40,
+        enableMouse = true,
+        textHandler = function(activity)
+            if activity:GetCategoryID() == 2 and activity:HasLeaver() then
+                return LEAVER_MARK
+            elseif activity:IsAutoAccept() then
+                local unusable = activity:IsUnusable()
+                if issecretvalue(unusable) then unusable = false end
+                local color = unusable and GRAY_FONT_COLOR or LIGHTBLUE_FONT_COLOR
+                return L['自动'], color.r, color.g, color.b
+            end
+            return ''
+        end,
+    }, {
+        key = 'Summary',
+        text = L['说明'],
+        width = 224,
+        class = Addon:GetClass('SummaryGrid'),
+        formatHandler = function(grid, activity)
+            grid:SetActivity(activity)
+        end,
+    },
+    }, 'CENTER')
+end
+
+-- 列表的回调：表头右键回默认排序、拒绝/选中/双击报名、刷新、悬停提示、右键菜单、图标列和特殊列的提示。
+local function InitActivityListCallbacks(self, ActivityList)
+    -- 右键任意一列表头：回到刚打开面板时的默认排序（上面SetSortHandler设的那个，升序）。左键照旧：
+    -- 点同一列翻转升降序，点别的列换成那一列。只用列表的公开方法，不改列表框架（别的整合包可能带着它的同名库）。
+    -- 当前已经是默认那个时，再设一次同一个就是翻转，所以只在它是降序时才设。
+    local defaultSortHandler = ActivityList:GetSortHandler()
+    local function ResetSort()
+        if ActivityList:GetSortHandler() ~= defaultSortHandler or ActivityList:GetSortDesc() then
+            ActivityList:SetSortHandler(defaultSortHandler)
+        end
+    end
+    for _, button in ipairs(ActivityList:GetHeaderButtons()) do
+        local leftClick = button:GetScript('OnClick')
+        button:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
+        button:SetScript('OnClick', function(button, mouseButton, ...)
+            if mouseButton == 'RightButton' then
+                ResetSort()
+            elseif leftClick then
+                leftClick(button, mouseButton, ...)
+            end
+        end)
+    end
+
+    ActivityList:SetCallback('OnItemDecline', function(_, _, activity)
+        C_LFGList.CancelApplication(activity:GetID())
+    end)
+    ActivityList:SetCallback('OnSelectChanged', function(_, _, activity)
+        self:UpdateSignUpButton(activity)
+    end)
+    -- 双击报名只报“两下按下去时这一行都是它、现在还是它”的那支队伍。单条更新一批处理完列表就会重排，置顶块、单条更新都会挪行，
+    -- 两下之间、或者按住还没抬起时这一行换了队伍，直接报就报错了队。
+    -- 记在按下（OnItemMouseDown）上，不记在OnItemClick上：
+    -- OnItemClick是抬起才发，按住那一下列表刷了，记下的就不是用户按下去时看到的那支；
+    -- 第二下会不会也发一次OnClick，暴雪没写明，记在OnItemClick上的话它一发，第一下就被第二下盖掉了。
+    -- 双击的第二下一定是最近一次按下，第一下就是再前一次，三处对上了才报；对不上就给提示，免得用户以为没点到再点一次。
+    -- 按下记录只是普通赋值，不加定时器、不碰刷新。
+    ActivityList:SetCallback('OnItemMouseDown', function(_, _, activity)
+        self.pressedBefore = self.pressedLast
+        self.pressedLast = activity or false
+    end)
+    ActivityList:SetCallback('OnItemDoubleClick', function(_, _, activity)
+        -- 开着屏蔽快捷键时Ctrl/Shift双击：第一下就是屏蔽，第二下不报，也不提示。
+        if MEETINGSTONE_UI_DB.MODIFIER_BLOCK and (IsControlKeyDown() or IsShiftKeyDown()) then
+            return
+        end
+        if not Private_EnableQuickJoin or not activity then
+            return
+        end
+        if self.pressedBefore ~= activity or self.pressedLast ~= activity then
+            Restriction:NotifyBlocked(L['列表刚刷新，这一行换了队伍，请重新双击'])
+            return
+        end
+        self:QuickApply(activity)
+    end)
+    ActivityList:SetCallback('OnRefresh', function(ActivityList)
+        local shownCount = ActivityList:GetShownCount()
+        local frozenCount = ActivityList:GetFrozenItemCount()
+        if shownCount > 0 then
+            self.NoResultBlocker:SetPoint('TOP', ActivityList:GetButton(shownCount), 'BOTTOM')
+        elseif frozenCount > 0 then
+            -- 全被冻结行占满、没有滚动行时，遮罩挂在最后一条冻结行下面。
+            self.NoResultBlocker:SetPoint('TOP', ActivityList:GetFrozenItemButton(frozenCount), 'BOTTOM')
+        else
+            self.NoResultBlocker:SetPoint('TOP')
+        end
+        self:UpdateActivityTotals()
+        self:UpdateFilteredHint()
+    end)
+    -- 不当场建提示框：先等一小会儿，快速扫过的行不建（见Tooltips.lua的QueueActivityTooltip）。
+    ActivityList:SetCallback('OnItemEnter', function(_, button, activity)
+        MainPanel:QueueActivityTooltip(button, activity)
+    end)
+    ActivityList:SetCallback('OnItemLeave', function()
+        MainPanel:CloseTooltip()
+    end)
+    ActivityList:SetCallback('OnItemMenu', function(_, itemButton, activity)
+        self:ToggleActivityMenu(itemButton, activity)
+    end)
+    ActivityList:SetCallback('OnGridEnter_@', function(_, button, activity)
+        if not (activity:IsSelf() or
+                activity:IsInActivity() or
+                activity:IsApplication()) then
+            if activity:IsGoldLeader() then
+                GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
+                GameTooltip:SetText(L['金牌导师'], 1.0, 1.0, 1.0)
+                GameTooltip:Show()
+            elseif activity:IsSilverLeader() then
+                GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
+                GameTooltip:SetText(L['银牌导师'], 1.0, 1.0, 1.0)
+                GameTooltip:Show()
+            end
+        end
+    end)
+    ActivityList:SetCallback('OnGridLeave_@', GameTooltip_Hide)
+    -- 逃兵图标单独给一行提示；指着特殊列时先压掉整行提示框，离开这一格再排回去。
+    ActivityList:SetCallback('OnGridEnter_Special', function(_, cell, activity)
+        if activity:GetCategoryID() == 2 and activity:HasLeaver() then
+            -- 整行提示框先压掉；用同一个提示框对象显示，避免两个框叠在一起。
+            MainPanel.leaverTooltipCell = cell
+            MainPanel:CancelActivityTooltipQueue()
+            MainPanel:CancelTooltipHide()
+            GameTooltip_Hide()
+            local tip = MainPanel.GameTooltip
+            tip:SetOwner(cell, 'ANCHOR_RIGHT')
+            tip:SetText(L['队伍包含逃兵'])
+            tip:Show()
+            -- 这框现在不是活动提示，清掉记号，离开时才能按活动重新排队。
+            tip.__msId, tip.__msActivity = nil, nil
+        end
+    end)
+    ActivityList:SetCallback('OnGridLeave_Special', function(_, cell, activity)
+        if activity:GetCategoryID() == 2 and activity:HasLeaver() then
+            MainPanel.leaverTooltipCell = nil
+            local tip = MainPanel.GameTooltip
+            tip:Hide()
+            tip.__msId, tip.__msActivity = nil, nil
+            local row = cell:GetParent()
+            if row and row.isEntered then
+                MainPanel:QueueActivityTooltip(row, activity)
+            end
+        end
+    end)
+end
+
+local function CreateActivityList(self)
     -- 列表和列
     local ActivityList = UI:GetClass('DataGridView'):New(self)
     do
@@ -199,338 +535,15 @@ function BrowsePanel:OnInitialize()
             baseUpdateFilter(list, ...)
             self.filterRound = nil
         end
-        -- 第二个参数：表头字一律居中，数据格各列还按自己的style。
-        ActivityList:InitHeader({
-            {
-                key = '@',
-                text = '@',
-                style = 'ICON:20:20',
-                width = 30,
-                enableMouse = true,
-                iconHandler = GetStatusIcon,
-                sortHandler = ActivityList:GetSortHandler(),
-            }, {
-            key = 'Title',
-            text = L['活动标题'],
-            style = 'LEFT',
-            width = 180,
-            showHandler = function(activity)
-                if activity:IsUnusable() then
-                    return activity:GetSummary(), GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
-                elseif activity:IsAnyFriend() then
-                    return activity:GetSummary(), BATTLENET_FONT_COLOR.r, BATTLENET_FONT_COLOR.g,
-                        BATTLENET_FONT_COLOR.b
-                else
-                    return activity:GetSummary(), NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b
-                end
-            end,
-        }, {
-            key = 'ActivityName',
-            text = L['活动类型'],
-            style = 'LEFT',
-            width = 190,
-            showHandler = function(activity)
-                local activeName = ShortenActivityName(activity:GetName(), activity:GetGroupID())
-                -- 战争模式队伍在名字前挂一对剑（跟提示框那行同一个图标）：暴雪的完整活动名对战争模式也是另给一个名字。
-                -- 地下堡/地下城/团本不挂（Activity:ShowsWarMode，跟提示框同一个判断）。
-                if activeName and activity:ShowsWarMode() then
-                    activeName = WAR_MODE_MARK .. activeName
-                end
-                if activity:IsUnusable() then
-                    return activeName, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
-                elseif activity:IsAnyFriend() then
-                    return activeName, BATTLENET_FONT_COLOR.r, BATTLENET_FONT_COLOR.g,
-                        BATTLENET_FONT_COLOR.b
-                else
-                    return activeName, NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b
-                end
-            end,
-            sortHandler = function(activity)
-                return activity:GetTypeSortValue()
-            end,
-            formatHandler = function(grid, activity)
-                if activity:IsDelisted() or activity:IsApplication() then
-                    grid:GetParent():SetSelectable(false)
-
-                    if activity == ActivityList:GetSelectedItem() then
-                        ActivityList:SetSelected(nil)
-                    end
-                else
-                    grid:GetParent():SetSelectable(true)
-                end
-            end,
-        },
-            {
-                key = 'MemberRole',
-                text = L['成员'],
-                width = 135,
-                class = Addon:GetClass('MemberDisplay'),
-                formatHandler = function(grid, activity)
-                    grid:SetActivity(activity)
-                end,
-                sortHandler = function(activity)
-                    return activity:GetMaxMembers() - activity:GetNumMembers()
-                end,
-            },
-            {
-                key = 'ItemLeave',
-                text = L['要求'],
-                width = 85,
-                -- 装等和分数要求写成“690/2500分”，两段各按自己够不够上色；只有一样就只写一样，都没有是灰的NONE。
-                -- 分数是挂牌要求：PvP活动是PvP评分要求，其它是大秘境分数要求（Activity:GetRequiredScore）。队长的分在“分数”列。
-                textHandler = function(activity)
-                    local itemLevel = activity:GetItemLevel()
-                    local score = activity:GetRequiredScore()
-                    if issecretvalue(itemLevel) then itemLevel = 0 end
-                    if issecretvalue(score) then score = 0 end
-                    if itemLevel == 0 and score == 0 then
-                        return NONE, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
-                    end
-                    local unusable = activity:IsUnusable()
-                    if issecretvalue(unusable) then unusable = false end
-                    local scoreText = score > 0 and format(L['%d分'], score) or nil
-                    if unusable then
-                        local text = itemLevel > 0 and floor(itemLevel) or nil
-                        text = scoreText and (text and text .. '/' .. scoreText or scoreText) or text
-                        return text, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
-                    end
-                    local text
-                    if itemLevel > 0 then
-                        local color = activity:IsItemLevelValid() and GREEN_FONT_COLOR or RED_FONT_COLOR
-                        text = color:WrapTextInColorCode(floor(itemLevel))
-                    end
-                    if scoreText then
-                        local color = activity:IsRequiredScoreValid() and GREEN_FONT_COLOR or RED_FONT_COLOR
-                        scoreText = color:WrapTextInColorCode(scoreText)
-                        text = text and text .. '/' .. scoreText or scoreText
-                    end
-                    return text
-                end,
-                -- 装等优先，同装等按分数。
-                sortHandler = function(activity)
-                    local itemLevel, score = activity:GetItemLevel(), activity:GetRequiredScore()
-                    if issecretvalue(itemLevel) then itemLevel = 0 end
-                    if issecretvalue(score) then score = 0 end
-                    return (0xFFFF - itemLevel) * 0x10000 + (0xFFFF - score)
-                end,
-            }, {
-            key = 'Leader',
-            text = L['团长'],
-            style = 'LEFT',
-            width = 100,
-            showHandler = function(activity)
-                local rstColor = HIGHLIGHT_FONT_COLOR
-                local text = (activity:GetLeaderShort() or '')
-
-                if activity:IsUnusable() then
-                    rstColor = GRAY_FONT_COLOR
-                    text = activity:GetLeaderShort()
-                elseif Profile:GetEnableLeaderColor() then
-                    -- 用活动自己缓存的队长职业，别每轮每个可见行都去读一次成员表。
-                    local class
-                    if activity.GetLeaderClass then class = activity:GetLeaderClass() end
-                    if class and RAID_CLASS_COLORS[class] then
-                        rstColor = RAID_CLASS_COLORS[class]
-                    end
-                end
-                -- 关注的队长名字前挂个星（FollowList.MARK，名单在黑/白名单页的白名单里），不进“特殊”列。
-                if text and FollowList.IsFollowed(activity:GetLeader()) then
-                    text = FollowList.MARK .. text
-                end
-
-                return text, rstColor.r, rstColor.g, rstColor.b
-            end,
-        }, {
-            key = 'LeaderScore',
-            text = L['分数'],
-            width = 50,
-            textHandler = function(activity)
-                if activity:IsArenaActivity() then
-                    local pvpRating = activity:GetLeaderPvpRating()
-                    if issecretvalue(pvpRating) or pvpRating == 0 then
-                        return NONE, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
-                    else
-                        local unusable = activity:IsUnusable()
-                        if issecretvalue(unusable) then unusable = false end
-                        local color = unusable and GRAY_FONT_COLOR or activity:IsPvPRatingValid() and
-                            GREEN_FONT_COLOR or RED_FONT_COLOR
-                        return floor(pvpRating), color.r, color.g, color.b
-                    end
-                else
-                    local score = activity:GetLeaderScore()
-                    if issecretvalue(score) or not score or score == 0 then
-                        return NONE, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
-                    else
-                        -- 分数到颜色是按分数缓存的，每行每轮都问也不会新建颜色对象。
-                        local r, g, b = GetDungeonScoreRarityRGB(score)
-                        return score, r, g, b
-                    end
-                end
-            end,
-            sortHandler = function(activity)
-                if activity:IsArenaActivity() then
-                    local pvpRating = activity:GetLeaderPvpRating()
-                    if issecretvalue(pvpRating) then pvpRating = 0 end
-                    return 0xFFFF - pvpRating
-                else
-                    local score = activity:GetLeaderScore()
-                    if issecretvalue(score) then score = 0 end
-                    return 0xFFFF - score
-                end
-            end,
-        }, {
-            -- “特殊”列：地下城队里有逃跑者挂暴雪那个图标；否则即时加入（暴雪提示框叫“自动接受”）写“邀请”；两样都有图标优先，都没有空着。
-            -- 逃跑者只认地下城分类（categoryID 2，含大秘境/普通/英雄），即时加入不分分类。只标记，不排序、不过滤。
-            -- 宽度按两个汉字，再放得下英文表头Special；主面板为这一列加宽了40，“说明”列不再让宽度。
-            key = 'Special',
-            text = L['特殊'],
-            width = 40,
-            enableMouse = true,
-            textHandler = function(activity)
-                if activity:GetCategoryID() == 2 and activity:HasLeaver() then
-                    return LEAVER_MARK
-                elseif activity:IsAutoAccept() then
-                    local unusable = activity:IsUnusable()
-                    if issecretvalue(unusable) then unusable = false end
-                    local color = unusable and GRAY_FONT_COLOR or LIGHTBLUE_FONT_COLOR
-                    return L['自动'], color.r, color.g, color.b
-                end
-                return ''
-            end,
-        }, {
-            key = 'Summary',
-            text = L['说明'],
-            width = 224,
-            class = Addon:GetClass('SummaryGrid'),
-            formatHandler = function(grid, activity)
-                grid:SetActivity(activity)
-            end,
-        },
-        }, 'CENTER')
+        InitActivityColumns(ActivityList)
         ActivityList:SetHeaderPoint('BOTTOMLEFT', ActivityList, 'TOPLEFT', -2, 2)
 
-        -- 右键任意一列表头：回到刚打开面板时的默认排序（上面SetSortHandler设的那个，升序）。左键照旧：
-        -- 点同一列翻转升降序，点别的列换成那一列。只用列表的公开方法，不改列表框架（别的整合包可能带着它的同名库）。
-        -- 当前已经是默认那个时，再设一次同一个就是翻转，所以只在它是降序时才设。
-        local defaultSortHandler = ActivityList:GetSortHandler()
-        local function ResetSort()
-            if ActivityList:GetSortHandler() ~= defaultSortHandler or ActivityList:GetSortDesc() then
-                ActivityList:SetSortHandler(defaultSortHandler)
-            end
-        end
-        for _, button in ipairs(ActivityList:GetHeaderButtons()) do
-            local leftClick = button:GetScript('OnClick')
-            button:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
-            button:SetScript('OnClick', function(button, mouseButton, ...)
-                if mouseButton == 'RightButton' then
-                    ResetSort()
-                elseif leftClick then
-                    leftClick(button, mouseButton, ...)
-                end
-            end)
-        end
-
-        ActivityList:SetCallback('OnItemDecline', function(_, _, activity)
-            C_LFGList.CancelApplication(activity:GetID())
-        end)
-        ActivityList:SetCallback('OnSelectChanged', function(_, _, activity)
-            self:UpdateSignUpButton(activity)
-        end)
-        -- 双击报名只报“两下按下去时这一行都是它、现在还是它”的那支队伍。列表150毫秒刷一轮，置顶块、单条更新都会挪行，
-        -- 两下之间、或者按住还没抬起时这一行换了队伍，直接报就报错了队。
-        -- 记在按下（OnItemMouseDown）上，不记在OnItemClick上：
-        -- OnItemClick是抬起才发，按住那一下列表刷了，记下的就不是用户按下去时看到的那支；
-        -- 第二下会不会也发一次OnClick，暴雪没写明，记在OnItemClick上的话它一发，第一下就被第二下盖掉了。
-        -- 双击的第二下一定是最近一次按下，第一下就是再前一次，三处对上了才报；对不上就给提示，免得用户以为没点到再点一次。
-        -- 按下记录只是普通赋值，不加定时器、不碰刷新。
-        ActivityList:SetCallback('OnItemMouseDown', function(_, _, activity)
-            self.pressedBefore = self.pressedLast
-            self.pressedLast = activity or false
-        end)
-        ActivityList:SetCallback('OnItemDoubleClick', function(_, _, activity)
-            -- 开着屏蔽快捷键时Ctrl/Shift双击：第一下就是屏蔽，第二下不报，也不提示。
-            if MEETINGSTONE_UI_DB.MODIFIER_BLOCK and (IsControlKeyDown() or IsShiftKeyDown()) then
-                return
-            end
-            if not Private_EnableQuickJoin or not activity then
-                return
-            end
-            if self.pressedBefore ~= activity or self.pressedLast ~= activity then
-                Restriction:NotifyBlocked(L['列表刚刷新，这一行换了队伍，请重新双击'])
-                return
-            end
-            self:QuickApply(activity)
-        end)
-        ActivityList:SetCallback('OnRefresh', function(ActivityList)
-            local shownCount = ActivityList:GetShownCount()
-            local frozenCount = ActivityList:GetFrozenItemCount()
-            if shownCount > 0 then
-                self.NoResultBlocker:SetPoint('TOP', ActivityList:GetButton(shownCount), 'BOTTOM')
-            elseif frozenCount > 0 then
-                -- 全被冻结行占满、没有滚动行时，遮罩挂在最后一条冻结行下面。
-                self.NoResultBlocker:SetPoint('TOP', ActivityList:GetFrozenItemButton(frozenCount), 'BOTTOM')
-            else
-                self.NoResultBlocker:SetPoint('TOP')
-            end
-            self:UpdateActivityTotals()
-            self:UpdateFilteredHint()
-        end)
-        -- 不当场建提示框：先等一小会儿，快速扫过的行不建（见Tooltips.lua的QueueActivityTooltip）。
-        ActivityList:SetCallback('OnItemEnter', function(_, button, activity)
-            MainPanel:QueueActivityTooltip(button, activity)
-        end)
-        ActivityList:SetCallback('OnItemLeave', function()
-            MainPanel:CloseTooltip()
-        end)
-        ActivityList:SetCallback('OnItemMenu', function(_, itemButton, activity)
-            self:ToggleActivityMenu(itemButton, activity)
-        end)
-        ActivityList:SetCallback('OnGridEnter_@', function(_, button, activity)
-            if not (activity:IsSelf() or
-                    activity:IsInActivity() or
-                    activity:IsApplication()) then
-                if activity:IsGoldLeader() then
-                    GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
-                    GameTooltip:SetText(L['金牌导师'], 1.0, 1.0, 1.0)
-                    GameTooltip:Show()
-                elseif activity:IsSilverLeader() then
-                    GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
-                    GameTooltip:SetText(L['银牌导师'], 1.0, 1.0, 1.0)
-                    GameTooltip:Show()
-                end
-            end
-        end)
-        ActivityList:SetCallback('OnGridLeave_@', GameTooltip_Hide)
-        -- 逃兵图标单独给一行提示；指着特殊列时先压掉整行提示框，离开这一格再排回去。
-        ActivityList:SetCallback('OnGridEnter_Special', function(_, cell, activity)
-            if activity:GetCategoryID() == 2 and activity:HasLeaver() then
-                -- 整行提示框先压掉；用同一个提示框对象显示，避免两个框叠在一起。
-                MainPanel.leaverTooltipCell = cell
-                MainPanel:CancelActivityTooltipQueue()
-                MainPanel:CancelTooltipHide()
-                GameTooltip_Hide()
-                local tip = MainPanel.GameTooltip
-                tip:SetOwner(cell, 'ANCHOR_RIGHT')
-                tip:SetText(L['队伍包含逃兵'])
-                tip:Show()
-                -- 这框现在不是活动提示，清掉记号，离开时才能按活动重新排队。
-                tip.__msId, tip.__msActivity = nil, nil
-            end
-        end)
-        ActivityList:SetCallback('OnGridLeave_Special', function(_, cell, activity)
-            if activity:GetCategoryID() == 2 and activity:HasLeaver() then
-                MainPanel.leaverTooltipCell = nil
-                local tip = MainPanel.GameTooltip
-                tip:Hide()
-                tip.__msId, tip.__msActivity = nil, nil
-                local row = cell:GetParent()
-                if row and row.isEntered then
-                    MainPanel:QueueActivityTooltip(row, activity)
-                end
-            end
-        end)
+        InitActivityListCallbacks(self, ActivityList)
     end
+    return ActivityList
+end
 
+local function CreateResultBlockers(self, ActivityList)
     -- 搜索中和无结果提示层
     local SearchingBlocker = CreateFrame('Frame', nil, self)
     do
@@ -598,7 +611,10 @@ function BrowsePanel:OnInitialize()
 
         FilteredBlocker.Label = Label
     end
+    return SearchingBlocker, NoResultBlocker, FilteredBlocker
+end
 
+local function CreateSignUpButtons(self)
     -- 报名按钮
     local SignUpButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate')
     do
@@ -634,7 +650,10 @@ function BrowsePanel:OnInitialize()
             end
         end)
     end
+    return SignUpButton, QuestCreateButton
+end
 
+local function CreateActivityDropdown(self)
     -- 活动类型下拉
     local ActivityLabel = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     do
@@ -676,7 +695,10 @@ function BrowsePanel:OnInitialize()
             end
         end)
     end
+    return ActivityDropdown
+end
 
+local function CreateAdvFilterPanel(self, ActivityList)
     -- 高级过滤面板（右侧小面板）
     local AdvFilterPanel = CreateFrame('Frame', nil, self, 'SimplePanelTemplate')
     do
@@ -821,7 +843,10 @@ function BrowsePanel:OnInitialize()
             self:ResetFilters(RefreshFilter)
         end)
     end
+    return AdvFilterPanel, ResetFilterButton
+end
 
+local function CreateToolbarButtons(self)
     -- 刷新按钮和高级过滤按钮
     local RefreshButton = Addon:GetClass('RefreshButton'):New(self)
     do
@@ -857,28 +882,24 @@ function BrowsePanel:OnInitialize()
         AdvButton:SetNormalFontObject('GameFontNormal')
         AdvButton:SetHighlightFontObject('GameFontHighlight')
         AdvButton:SetDisabledFontObject('GameFontDisable')
-        if UI.native then
-            local text = AdvButton:GetFontString()
-            if text then
-                text:ClearAllPoints()
-                text:SetPoint('CENTER', 0, 0)
-            end
+        local text = AdvButton:GetFontString()
+        if text then
+            text:ClearAllPoints()
+            text:SetPoint('CENTER', 0, 0)
         end
         AdvButton:SetScript('OnClick', function()
             self.AdvFilterPanel:SetShown(not self.AdvFilterPanel:IsShown())
         end)
     end
+    return RefreshButton, AdvButton
+end
 
-
-    -- 双击加入的开关在设置页“其他”，账号存档；这里只把值读进内存，并同步旧存档键（别的分叉还在读MEETINGSTONE_UI_E_POINTS.QuickJoin）。
-    self:SetQuickJoin(Profile:GetGlobalOption('quickJoin') == true)
-    self:InitAutoJoin()
-
-
+local function CreateFooter(self)
     -- 活动总数
     local ActivityTotals = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightRight')
     do
-        ActivityTotals:SetPoint('BOTTOMRIGHT', MainPanel, -7, 7)
+        -- 右下角让出拉伸把手（14宽，见FoehnUI的ResizeGrip.lua），只往左挪，高度不动。
+        ActivityTotals:SetPoint('BOTTOMRIGHT', MainPanel, -20, 7)
         ActivityTotals:SetFormattedText(L['活动总数：%d/%d'], 0, 0)
     end
 
@@ -935,27 +956,11 @@ function BrowsePanel:OnInitialize()
         end)
         IconSummary:SetScript('OnLeave', GameTooltip_Hide)
     end
+    return ActivityTotals
+end
 
-    local SearchBox, AutoCompleteFrame, ChooseAutoCompleteItem = self:CreateSearchAutoComplete()
-
-    -- 挂到面板上的字段和事件订阅，最后接管借来的搜索框脚本
-    self.AutoCompleteFrame = AutoCompleteFrame
-    self.ActivityList = ActivityList
-    -- 列表建好就能开置顶冻结了：按设置页开关，默认开。
-    self:ApplyFrozenPin()
-    self.ActivityDropdown = ActivityDropdown
-    self.SignUpButton = SignUpButton
-    self.QuestCreateButton = QuestCreateButton
-    self.SearchingBlocker = SearchingBlocker
-    self.NoResultBlocker = NoResultBlocker
-    self.FilteredBlocker = FilteredBlocker
-    self.ActivityTotals = ActivityTotals
-    self.RefreshButton = RefreshButton
-    self.AdvFilterPanel = AdvFilterPanel
-    self.AdvButton = AdvButton
-    self.SearchBox = SearchBox
-    self.ResetFilterButton = ResetFilterButton
-
+-- 面板收的事件和消息。
+local function RegisterListEvents(self)
     self:RegisterEvent('LFG_LIST_AVAILABILITY_UPDATE')
     self:RegisterEvent('LFG_LIST_APPLICATION_STATUS_UPDATED')
 
@@ -997,6 +1002,51 @@ function BrowsePanel:OnInitialize()
             self:ServerFilterChanged()
         end
     end)
+end
+
+function BrowsePanel:OnInitialize()
+    -- 语言筛选归玩家自己管：暴雪预创建队伍搜索页的筛选菜单自带语言勾选（LFGListSearchPanel_SetupLanguageFilter），
+    -- 存的就是我们搜索时读的那份（C_LFGList.GetLanguageSearchFilter），这里不替玩家改。
+    MainPanel:RegisterPanel(L['查找活动'], self, 5, 100)
+
+    self.filters = {}
+
+    local ActivityList = CreateActivityList(self)
+    local SearchingBlocker, NoResultBlocker, FilteredBlocker = CreateResultBlockers(self, ActivityList)
+    local SignUpButton, QuestCreateButton = CreateSignUpButtons(self)
+    local ActivityDropdown = CreateActivityDropdown(self)
+    local AdvFilterPanel, ResetFilterButton = CreateAdvFilterPanel(self, ActivityList)
+    local RefreshButton, AdvButton = CreateToolbarButtons(self)
+
+
+    -- 双击加入的开关在设置页“其他”，账号存档；这里只把值读进内存，并同步旧存档键（别的分叉还在读MEETINGSTONE_UI_E_POINTS.QuickJoin）。
+    self:SetQuickJoin(Profile:GetGlobalOption('quickJoin') == true)
+    self:InitAutoJoin()
+
+
+    local ActivityTotals = CreateFooter(self)
+
+    local SearchBox, AutoCompleteFrame, ChooseAutoCompleteItem = self:CreateSearchAutoComplete()
+
+    -- 挂到面板上的字段和事件订阅，最后接管借来的搜索框脚本
+    self.AutoCompleteFrame = AutoCompleteFrame
+    self.ActivityList = ActivityList
+    -- 列表建好就能开置顶冻结了：按设置页开关，默认开。
+    self:ApplyFrozenPin()
+    self.ActivityDropdown = ActivityDropdown
+    self.SignUpButton = SignUpButton
+    self.QuestCreateButton = QuestCreateButton
+    self.SearchingBlocker = SearchingBlocker
+    self.NoResultBlocker = NoResultBlocker
+    self.FilteredBlocker = FilteredBlocker
+    self.ActivityTotals = ActivityTotals
+    self.RefreshButton = RefreshButton
+    self.AdvFilterPanel = AdvFilterPanel
+    self.AdvButton = AdvButton
+    self.SearchBox = SearchBox
+    self.ResetFilterButton = ResetFilterButton
+
+    RegisterListEvents(self)
 
     self:SetScript('OnShow', self.OnShow)
     self:SetScript('OnHide', self.OnHide)
@@ -1016,7 +1066,7 @@ end
 
 -- 事件
 function BrowsePanel:OnEnable()
-    -- 列表按数据版本和过滤条件判断要不要真刷，免得150毫秒那个定时器每轮都重跑整条刷新链。
+    -- 列表拿数据版本号当变化令牌（过滤条件变化走Refresh()，不进令牌），版本号没变就不跑整条刷新链。
     -- 必须用闭包：框架调它时self传的是列表本身，直接挂面板方法的话里面self.ActivityList是nil。
     if self.ActivityList and self.ActivityList.SetChangeTokenFunc then
         local panel = self
@@ -1065,8 +1115,8 @@ function BrowsePanel:MEETINGSTONE_ACTIVITIES_RESULT_UPDATED()
     self.listRefreshTimer = self:ScheduleTimer('RefreshActivityList', LIST_REFRESH_DELAY)
 end
 
--- 什么都没变时这个定时器也会跑（150毫秒一轮），而整条刷新链是插件最大的一块开销，
--- 所以先用变化令牌挡一下，令牌没变就直接返回，连Refresh都不调。
+-- 只由MEETINGSTONE_ACTIVITIES_RESULT_UPDATED排的那个0.15秒定时器调（不是轮询）。LfgService只在版本号变了时才发这条消息，
+-- 所以这里的令牌比较一般拦不下什么，留着兜底：整条刷新链是插件最大的一块开销，令牌没变就别跑。
 -- 要强制刷就显式调ActivityList:Refresh()（它会清掉令牌），别从这里绕。
 function BrowsePanel:RefreshActivityList()
     self.listRefreshTimer = nil
@@ -1236,7 +1286,11 @@ function BrowsePanel:CheckSignUpStatus(activity, noCheckActivity)
     elseif IsInGroup(LE_PARTY_CATEGORY_HOME) and C_LFGList.IsCurrentlyApplying() then
         return false, LFG_LIST_APP_CURRENTLY_APPLYING
     elseif numActiveApplications >= MAX_LFG_LIST_APPLICATIONS then
-        return false, string.format(LFG_LIST_HIT_MAX_APPLICATIONS, MAX_LFG_LIST_APPLICATIONS)
+        -- 第三个返回值让双击走“替换最早申请”，别处只认前两个。
+        -- 下面几项有一项不过的话，取消一条也还是申请不了，不给这个码，免得玩家白取消一条。
+        local canReplace = GetNumGroupMembers(LE_PARTY_CATEGORY_HOME) <= MAX_PARTY_MEMBERS + 1
+            and (availTank or availHealer or availDPS) and not GroupHasOfflineMember(LE_PARTY_CATEGORY_HOME)
+        return false, string.format(LFG_LIST_HIT_MAX_APPLICATIONS, MAX_LFG_LIST_APPLICATIONS), canReplace and 'max' or nil
     elseif GetNumGroupMembers(LE_PARTY_CATEGORY_HOME) > MAX_PARTY_MEMBERS + 1 then
         return false, LFG_LIST_MAX_MEMBERS
     elseif not (availTank or availHealer or availDPS) then
@@ -1260,53 +1314,20 @@ end
 -- 申请状态变了（取消、被拒、超时、强制清空）按当前选中的重判一次申请按钮：
 -- 申请满5条时它是灰的，少了一条得能亮回来。按钮没露出来就不管，露出来时OnShow会判。
 function BrowsePanel:LFG_LIST_APPLICATION_STATUS_UPDATED()
+    -- 替换申请取消后名额释放不一定马上来事件；这里顺手清掉防连点的记录。
+    if self.replacingApplicationId then
+        local _, status = C_LFGList.GetApplicationInfo(self.replacingApplicationId)
+        if issecretvalue(status) or status ~= 'applied' then
+            self.replacingApplicationId = nil
+            self.replacingApplicationAt = nil
+        end
+    end
     if self.SignUpButton:IsVisible() then
         self:UpdateSignUpButton(self.ActivityList:GetSelectedItem())
     end
 end
 
--- 取消时算“还挂着”的申请：已申请、收到邀请还没回，以及队伍申请还在等职责确认的。
--- 接受了邀请正在进组的不动，已经结束的（被拒、超时、取消过）也不用动。
-local CANCELABLE_STATUS = { applied = true, invited = true }
 
--- 设置页“强制清空所有申请”：申请卡住（一直算“正在申请”，申请和建队都被挡）时，不用退到角色选择就能清掉。
--- 只取消申请，自己挂的活动不碰。先把每条都读一遍，有一条读不到（secret）就一条都不动，免得清一半。
--- 取消是发给服务端的，回来的状态更新照常刷列表和申请按钮（见上面）。结果在聊天框说一行。
-function BrowsePanel:CancelAllApplications()
-    if not (C_LFGList.GetApplications and C_LFGList.CancelApplication) then
-        System:Log(L['这个版本没有取消申请的接口'])
-        return
-    end
-    if not LFGListUtil_IsAppEmpowered() then
-        System:Log(LFG_LIST_APP_UNEMPOWERED)
-        return
-    end
-    local apps = C_LFGList.GetApplications()
-    if type(apps) ~= 'table' or issecrettable(apps) then
-        System:Log(L['读不到申请状态，稍后再试'])
-        return
-    end
-    local ids = {}
-    for i = 1, #apps do
-        local id = apps[i]
-        local _, appStatus, pendingStatus = C_LFGList.GetApplicationInfo(id)
-        if issecretvalue(id) or issecretvalue(appStatus) or issecretvalue(pendingStatus) then
-            System:Log(L['读不到申请状态，稍后再试'])
-            return
-        end
-        if CANCELABLE_STATUS[appStatus] or pendingStatus == 'applied' then
-            ids[#ids + 1] = id
-        end
-    end
-    if #ids == 0 then
-        System:Log(L['没有可取消的申请'])
-        return
-    end
-    for i = 1, #ids do
-        C_LFGList.CancelApplication(ids[i])
-    end
-    System:Log(format(L['已清空%d条申请'], #ids))
-end
 
 -- 暴雪的LFGListApplicationDialog_Show一上来就拿GetSearchResultInfo(id).activityIDs[1]去比较：
 -- 表没了（队伍撤了）或受限场景里是secret，由插件调起的这段执行就报错、申请框打不开。先自己读一遍，读不到就提示，不调它。
@@ -1443,9 +1464,19 @@ end
 -- 先过跟申请按钮一样的那串检查，再看自己的申请是不是在中间态，再查这条队伍本身，都过了才发。
 -- 哪一步不过就在屏幕中间给原因，不然申请发没发出去全靠猜。
 function BrowsePanel:QuickApply(activity)
-    local usable, reason = self:CheckSignUpStatus(activity)
+    local usable, reason, code = self:CheckSignUpStatus(activity)
     if not usable then
-        Restriction:NotifyBlocked(reason)
+        if code == 'max' then
+            -- 双击还要勾过职责才发；没勾的话先说这个，别让玩家取消了一条才发现发不出去。
+            local tank, healer, dps = GetQuickApplyRoles()
+            if not (tank or healer or dps) then
+                Restriction:NotifyBlocked(LFG_LIST_MUST_SELECT_ROLE)
+                return
+            end
+            self:OfferReplaceApplication(activity, reason)
+        else
+            Restriction:NotifyBlocked(reason)
+        end
         return
     end
     usable, reason = self:CheckQuickApplyState()
@@ -1794,13 +1825,11 @@ function BrowsePanel:InSet()
 end
 
 -- 过滤
--- 列表变了没有的令牌：数据版本加过滤条件，两者都没动就不用重跑整条刷新链。
--- 过滤条件是从SetFilterText进来的，只在开关真变时才调，所以这里读它很便宜。
+-- 列表变了没有的令牌：只认数据版本。过滤条件变化走SetFilterText -> Refresh()，Refresh会作废上次令牌，
+-- 所以不拼过滤条件也不会漏刷。
 function BrowsePanel:GetListChangeToken()
-    local list = self.ActivityList
-    if not list then return 'no-list' end
-    return tostring(LfgService:GetListVersion()) .. '|' .. tostring(list:GetFilterText())
-        .. '|' .. tostring(list:HasFilterArgs() and 1 or 0)
+    if not self.ActivityList then return -1 end
+    return LfgService:GetListVersion()
 end
 
 function BrowsePanel:UpdateFilters()

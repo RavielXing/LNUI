@@ -3,10 +3,7 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
-
-
 RematchHeaderTeamListButtonMixin = {}
-
 
 function RematchHeaderTeamListButtonMixin:OnEnter()
     local list = self:GetParent():GetParent():GetParent()
@@ -60,9 +57,9 @@ end
 
 function RematchHeaderTeamListButtonMixin:Fill(id)
     local idType = rematch.utils:GetIDType(id)
-    if idType=="group" then 
+    if idType=="group" then
         self:FillGroup(id)
-    elseif idType=="header" then 
+    elseif idType=="header" then
         self:FillHeader(id)
     end
 end
@@ -70,14 +67,14 @@ end
 function RematchHeaderTeamListButtonMixin:FillGroup(groupID)
     self.groupID = groupID
     self.headerID = nil
-    self:SetBack() 
+    self:SetBack()
 
     local group = groupID and rematch.savedGroups[groupID]
     if not group then
         return
     end
-    if self.ExpandIcon then 
-        local list = self:GetParent():GetParent():GetParent() 
+    if self.ExpandIcon then
+        local list = self:GetParent():GetParent():GetParent()
         self:SetExpanded(list:IsHeaderExpanded(self.groupID),list:IsSearching() or list:IsHeadersLocked())
     end
     self.Text:SetText(rematch.utils:GetFormattedGroupName(groupID))
@@ -104,14 +101,13 @@ function RematchHeaderTeamListButtonMixin:FillHeader(headerID)
     self.headerID = headerID
     self.groupID = nil
     self:SetBack()
-    local list = self:GetParent():GetParent():GetParent() 
+    local list = self:GetParent():GetParent():GetParent()
     self:SetExpanded(list:IsHeaderExpanded(self.headerID),list:IsSearching() or list:IsHeadersLocked())
     self.Text:SetText(rematch.utils:GetFormattedHeaderName(headerID))
-    rematch.badges:ClearBadges(self.Badges) 
+    rematch.badges:ClearBadges(self.Badges)
     self.Icon:Hide()
     self.Border:Hide()
 end
-
 
 RematchCommonTeamListButtonMixin = {}
 
@@ -175,14 +171,13 @@ function RematchCommonTeamListButtonMixin:OnDragStart()
     end
 end
 
-
 RematchNormalTeamListButtonMixin = {}
 
 function RematchNormalTeamListButtonMixin:Fill(id)
     local idType = rematch.utils:GetIDType(id)
-    if idType=="team" and rematch.savedTeams[id] then 
+    if idType=="team" and rematch.savedTeams[id] then
         self:FillTeam(id)
-    elseif idType=="target" then 
+    elseif idType=="target" then
         self:FillTarget(id)
     end
 end
@@ -190,13 +185,13 @@ end
 function RematchNormalTeamListButtonMixin:FillTeam(teamID)
     local left = 0
     local right = -C.TEAM_LIST_RIGHT_PADDING
-    local row1Right = right 
-    local row2Right = right 
+    local row1Right = right
+    local row2Right = right
     self.targetID = nil
     local team = rematch.savedTeams[teamID]
     if not team then
         self.teamID = nil
-        return 
+        return
     else
         self.teamID = teamID
     end
@@ -244,12 +239,12 @@ function RematchNormalTeamListButtonMixin:FillTeam(teamID)
         self.Wins:Show()
         row2Right = row2Right - self.Wins:GetStringWidth() - 2
     end
-    right = min(row1Right,row2Right) - 1 
-    left = left + 4 
+    right = min(row1Right,row2Right) - 1
+    left = left + 4
     local name = rematch.utils:GetFormattedTeamName(teamID)
     local subName = team.targets and team.targets[1] and rematch.targetInfo:GetNpcName(team.targets[1])
     if subName and (subName==team.name or subName==C.CACHE_RETRIEVING)then
-        subName = nil 
+        subName = nil
     end
     self:FillNames(name,subName,left,right)
 
@@ -258,9 +253,9 @@ end
 function RematchNormalTeamListButtonMixin:FillTarget(targetID)
     local left = C.TEAM_LIST_LEFT_PADDING
     local right = 0
-    local npcID = rematch.targetInfo:GetNpcID(targetID) 
+    local npcID = rematch.targetInfo:GetNpcID(targetID)
     local pets = rematch.targetInfo:GetNpcPets(npcID)
-    local numPets = max(1,rematch.targetInfo:GetNumPets(npcID)) 
+    local numPets = max(1,rematch.targetInfo:GetNumPets(npcID))
     self.targetID = targetID
     self.teamID = nil
     self.Border:ClearAllPoints()
@@ -273,10 +268,10 @@ function RematchNormalTeamListButtonMixin:FillTarget(targetID)
         for i=1,numPets do
             local petInfo = rematch.petInfo:Fetch(pets[i])
             self.Pets[i]:ClearAllPoints()
-            self.Pets[i]:SetPoint("TOPRIGHT",-(numPets-i)*29-2,-2) 
+            self.Pets[i]:SetPoint("TOPRIGHT",-(numPets-i)*29-2,-2)
             self.Pets[i].petID = pets[i]
             self.Pets[i]:SetTexture(petInfo.icon)
-            if petInfo.idType=="unnotable" then 
+            if petInfo.idType=="unnotable" then
                 local displayID = rematch.targetInfo:GetNpcDisplayID(npcID)
                 if displayID then
                     SetPortraitTextureFromCreatureDisplayID(self.Pets[i],displayID)
@@ -311,8 +306,8 @@ function RematchNormalTeamListButtonMixin:FillTarget(targetID)
 end
 
 function RematchNormalTeamListButtonMixin:FillNames(name,subName,left,right)
-    self.Name:SetHeight(0) 
-    self.Name:SetPoint("TOPLEFT",left,0) 
+    self.Name:SetHeight(0)
+    self.Name:SetPoint("TOPLEFT",left,0)
     self.Name:SetPoint("TOPRIGHT",right,0)
     self.SubName:Hide()
 
@@ -323,15 +318,15 @@ function RematchNormalTeamListButtonMixin:FillNames(name,subName,left,right)
 
     if nameHeight > C.LIST_BUTTON_NORMAL_HEIGHT then
         self.Name:SetHeight(C.LIST_BUTTON_NORMAL_HEIGHT)
-    else 
+    else
         if subName then
-            self.SubName:SetHeight(0) 
+            self.SubName:SetHeight(0)
             self.SubName:SetText(subName)
             subNameHeight = self.SubName:GetStringHeight()
-            if nameHeight+subNameHeight+1 <= C.LIST_BUTTON_NORMAL_HEIGHT then 
+            if nameHeight+subNameHeight+1 <= C.LIST_BUTTON_NORMAL_HEIGHT then
                 self.SubName:Show()
                 nameHeight = nameHeight+subNameHeight+1
-            elseif nameHeight+12+1 <= C.LIST_BUTTON_NORMAL_HEIGHT then 
+            elseif nameHeight+12+1 <= C.LIST_BUTTON_NORMAL_HEIGHT then
                 self.SubName:SetHeight(12)
                 self.SubName:Show()
                 nameHeight = nameHeight+12+1
@@ -346,9 +341,9 @@ RematchCompactTeamListButtonMixin = {}
 
 function RematchCompactTeamListButtonMixin:Fill(id)
     local idType = rematch.utils:GetIDType(id)
-    if idType=="team" and rematch.savedTeams[id] then 
+    if idType=="team" and rematch.savedTeams[id] then
         self:FillTeam(id)
-    elseif idType=="target" then 
+    elseif idType=="target" then
         self:FillTarget(id)
     end
 end
@@ -360,7 +355,7 @@ function RematchCompactTeamListButtonMixin:FillTeam(teamID)
     local team = rematch.savedTeams[teamID]
     if not team then
         self.teamID = nil
-        return 
+        return
     else
         self.teamID = teamID
     end
@@ -408,7 +403,7 @@ function RematchCompactTeamListButtonMixin:FillTeam(teamID)
     end
     local badgesWidth = rematch.badges:AddBadges(self.Badges,"teams",teamID,"RIGHT",self,"RIGHT",right,0,-1)
     right = right - badgesWidth
-    left = left + 4 
+    left = left + 4
     self.Name:SetPoint("LEFT",left,0)
     self.Name:SetPoint("RIGHT",right,0)
     self.Name:SetText(rematch.utils:GetFormattedTeamName(teamID))
@@ -417,9 +412,9 @@ end
 function RematchCompactTeamListButtonMixin:FillTarget(targetID)
     local left = C.TEAM_LIST_LEFT_PADDING
     local right = 0
-    local npcID = rematch.targetInfo:GetNpcID(targetID) 
+    local npcID = rematch.targetInfo:GetNpcID(targetID)
     local pets = rematch.targetInfo:GetNpcPets(npcID)
-    local numPets = max(1,rematch.targetInfo:GetNumPets(npcID)) 
+    local numPets = max(1,rematch.targetInfo:GetNumPets(npcID))
     self.targetID = targetID
     self.teamID = nil
     self.Border:ClearAllPoints()
@@ -432,10 +427,10 @@ function RematchCompactTeamListButtonMixin:FillTarget(targetID)
         for i=1,numPets do
             local petInfo = rematch.petInfo:Fetch(pets[i])
             self.Pets[i]:ClearAllPoints()
-            self.Pets[i]:SetPoint("RIGHT",-(numPets-i)*23-2,0) 
+            self.Pets[i]:SetPoint("RIGHT",-(numPets-i)*23-2,0)
             self.Pets[i].petID = pets[i]
             self.Pets[i]:SetTexture(petInfo.icon)
-            if petInfo.idType=="unnotable" then 
+            if petInfo.idType=="unnotable" then
                 local displayID = rematch.targetInfo:GetNpcDisplayID(npcID)
                 if displayID then
                     SetPortraitTextureFromCreatureDisplayID(self.Pets[i],displayID)
@@ -465,12 +460,11 @@ function RematchCompactTeamListButtonMixin:FillTarget(targetID)
     self.Wins:Hide()
 end
 
-
 RematchTeamListPetButtonMixin = {}
 
 function RematchTeamListPetButtonMixin:OnEnter()
     rematch.textureHighlight:Show(self,self:GetParent().Back)
-    rematch.cardManager:OnEnter(rematch.petCard,self:GetParent(),self.petID) 
+    rematch.cardManager:OnEnter(rematch.petCard,self:GetParent(),self.petID)
 end
 
 function RematchTeamListPetButtonMixin:OnLeave()

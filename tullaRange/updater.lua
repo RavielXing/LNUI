@@ -4,7 +4,6 @@ local _, Addon = ...
 local states = {}
 local registered = {}
 
-
 local function actionButton_Update(button)
     local iconState, outOfRange = Addon.GetActionState(button.action)
     local icon = button.icon
@@ -79,7 +78,6 @@ local function actionButton_Register(button)
     end
 end
 
-
 local function petButton_Register(button)
     if not registered[button] then
         if Addon:HandleAttackAnimations() then
@@ -109,7 +107,6 @@ local function petBar_Update(bar)
         end
     end
 end
-
 
 function Addon:Enable()
     ActionBarButtonEventsFrame:ForEachFrame(actionButton_Register)

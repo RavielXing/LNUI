@@ -15,7 +15,6 @@ local isWOTLK = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
 local isCATA = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 local isMOP = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
 
-
 local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes_WorldMapButton", false);
 
 local iconDefault = [[Interface\AddOns\]] .. AddOnName .. [[\Buttons\Default]];
@@ -74,8 +73,7 @@ local function ToggleHandyNotes(button, ShowTooltip)
 	if not db then return end
 	local profile = db.profile;
 	if not profile then return end
-	
-	
+
 	if button == "LeftButton" then
 		if HandyNotes:IsEnabled() then
 			profile.enabled = false
@@ -87,7 +85,7 @@ local function ToggleHandyNotes(button, ShowTooltip)
 	elseif button == "RightButton" then
 		LibStub("AceConfigDialog-3.0"):Open("HandyNotes")
 	end
-	
+
 	SetIconTexture();
 	SetIconTooltip(ShowTooltip);
 end
@@ -135,7 +133,7 @@ WorldMapFrame:HookScript("OnShow", function(self)
 		alignmentFrame = _G.WorldMapFrame.MaximizeMinimizeFrame.MinimizeButton or _G.WorldMapFrameCloseButton or _G.WorldMapFrame;
 		parent = alignmentFrame:GetParent();
 		x = 0;
-		y = 0;		
+		y = 0;
 	elseif isForever then
 		alignmentFrame = _G.WorldMapFrame.BorderFrame.MaximizeMinimizeFrame or _G.WorldMapFrame;
 		parent = alignmentFrame:GetParent();
@@ -148,13 +146,12 @@ WorldMapFrame:HookScript("OnShow", function(self)
 		y = 0;
 	end
 	if (not alignmentFrame) or (not parent) then return end
-	
-	
+
 	btn:ClearAllPoints();
 	btn:SetPoint("RIGHT", alignmentFrame, "LEFT", -4, 0);  --LNui
 	btn:SetFrameStrata("HIGH");
 	btn:SetSize(16, 16);
-	
+
 	if IsAddOnLoaded('Leatrix_Maps') then
 		if isClassicWow then
 			if LeaMapsDB and (LeaMapsDB["UseDefaultMap"] == "Off") then
@@ -198,11 +195,10 @@ WorldMapFrame:HookScript("OnShow", function(self)
 
 	SetIconTexture();
 	SetIconTooltip(false);
-	
-	btn:Show();
-	
-end)
 
+	btn:Show();
+
+end)
 
 local function AddButtonToWorldMapMenu()
 	if (not Menu) then return end
@@ -214,8 +210,7 @@ local function AddButtonToWorldMapMenu()
 		if not db then return end
 		local profile = db.profile;
 		if not profile then return end;
-		
-		
+
 		if HandyNotes:IsEnabled() then
 			profile.enabled = false
 			HandyNotes:Disable();
@@ -223,9 +218,8 @@ local function AddButtonToWorldMapMenu()
 			profile.enabled = true
 			HandyNotes:Enable();
 		end
-		
-	end)
 
+	end)
 
 	Menu.ModifyMenu("MENU_WORLD_MAP_TRACKING", function(ownerRegion, rootDescription, contextData)
 		rootDescription:CreateDivider()

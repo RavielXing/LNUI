@@ -4,7 +4,6 @@ if ExRT.locale ~= "zhTW" then
 	return
 end
 
-
 local L = ExRT.L
 local PH = ExRT.L
 
@@ -281,7 +280,7 @@ L.MarksBarReverse = "逆向排列"
 L.MarksBarTimerLeftClick = "左鍵點擊"
 L.MarksBarTimerRightClick = "右鍵點擊"
 L.MarksBarShowOnHover = "僅在懸停時顯示"
-L.MarksBarDisableWOAssist = "在沒有領隊與助理的情況下停用" 
+L.MarksBarDisableWOAssist = "在沒有領隊與助理的情況下停用"
 
 L.inviterank = "會階:"
 L.inviteinv = "公會邀請"
@@ -442,7 +441,7 @@ L.cd2InspectCritGem = "此地區語言不可用"
 L.cd2InspectCritGemLegendary = "%+%]%](%d+) 致命一擊,"
 L.cd2InspectSpirit = "%+(%d+) 精神"
 L.cd2InspectInt = "%+(%d+) 智力"
-L.cd2InspectIntGem = "此地區語言不可用" 
+L.cd2InspectIntGem = "此地區語言不可用"
 L.cd2InspectStr = "%+(%d+) 力量"
 L.cd2InspectStrGem = "此地區語言不可用"
 L.cd2InspectAgi = "%+(%d+) 敏捷"
@@ -1047,7 +1046,7 @@ L.minimapmenu = "MRT 選單"
 L.minimapmenuset = "設定"
 L.minimapmenuclose = "離開"
 
-L.creatureNames = {	
+L.creatureNames = {
 	Abyssal = "Abyssal",
 	Basilisk = "Basilisk",
 	Bat = "Bat",

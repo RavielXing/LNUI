@@ -9,7 +9,6 @@ local L = setmetatable({}, {
     end,
 })
 
-
 MySlot.L = L
 
 local locale = GetLocale()

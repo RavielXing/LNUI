@@ -42,7 +42,7 @@ U1RegisterAddon("Dominos", {
             Dominos.ignoreResetCalback = nil
             Dominos.isNewProfile = nil
             Dominos:Load()
-            Dominos:GetModule("ButtonThemer"):Reskin() 
+            Dominos:GetModule("ButtonThemer"):Reskin()
             Dominos:ToggleLockedFrames()
         end
     },
@@ -80,7 +80,7 @@ U1RegisterAddon("Dominos", {
         end,
     },
 
-	{	
+	{
 		var = 'showgrid',
 		text = '显示空按钮',
 		default = false,
@@ -118,9 +118,9 @@ U1RegisterAddon("Dominos", {
 local function dominoModuleToggle(name, info, enable, justload)
     if info.dominoModule and justload then
         if IsLoggedIn() then
-            local module = Dominos:GetModule(info.dominoModule, true) 
+            local module = Dominos:GetModule(info.dominoModule, true)
             if module then
-                pcall(module.Unload, module) 
+                pcall(module.Unload, module)
                 Dominos.Frame:ForEach('Reanchor')
             end
         end

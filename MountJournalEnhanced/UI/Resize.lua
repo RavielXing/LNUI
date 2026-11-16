@@ -22,7 +22,7 @@ end
 
 local function BuildResizeButton()
     local button = CreateFrame("Button", nil, MountJournal, "PanelResizeButtonTemplate")
-    button:SetScript("OnEnter", nil) 
+    button:SetScript("OnEnter", nil)
     button:SetPoint("BOTTOMRIGHT", -3, 3)
     button:SetDontSavePosition(true)
 

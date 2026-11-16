@@ -6,7 +6,6 @@ local _RegisterUnitEvent = sharedEventHandler.RegisterUnitEvent
 local _UnregisterEvent = sharedEventHandler.UnregisterEvent
 local _UnregisterAllEvents = sharedEventHandler.UnregisterAllEvents
 
-
 local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 local cleuDispatcher = CreateFrame("Frame", "AF_CLEU_HANDLER")
 cleuDispatcher.eventCallbacks = {}
@@ -63,7 +62,6 @@ local function UnregisterAllCLEU(obj)
         cleuDispatcher:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
     end
 end
-
 
 local function RegisterEvent(self, event, ...)
     if not self._eventHandler.eventCallbacks[event] then self._eventHandler.eventCallbacks[event] = {} end
@@ -132,24 +130,12 @@ local function IsEventRegistered(self, event)
 end
 
 local function HandleEvent(eventHandler, event, ...)
-    if eventHandler.eventCallbacks[event] then 
+    if eventHandler.eventCallbacks[event] then
         for fn in next, eventHandler.eventCallbacks[event] do
             fn(eventHandler.owner, event, ...)
         end
     end
 end
-
-
-
-
-
-
-
-
-
-
-
-
 
 function AF.AddEventHandler(obj)
     if not AF.isRetail then
@@ -174,7 +160,6 @@ end
 
 AF.AddEventHandler(AF)
 
-
 local AF_BasicEventHandlerMixin = {}
 
 function AF_BasicEventHandlerMixin:RegisterEvent(...)
@@ -193,7 +178,6 @@ function AF.AddSimpleEventHandler(frame)
     Mixin(frame, AF_BasicEventHandlerMixin)
 end
 
-
 function AF.CreateSimpleEventHandler(...)
     local handler = CreateFrame("Frame")
 
@@ -210,7 +194,6 @@ function AF.CreateSimpleEventHandler(...)
 
     return handler
 end
-
 
 function AF.CreateBasicEventHandler(onEventFunc, ...)
     local handler = CreateFrame("Frame")

@@ -265,6 +265,7 @@ function TimerBar:FadeOut()
 end
 
 function TimerBar:Layout()
+
     self:ClearAllPoints()
     self:SetPoint("TOPLEFT", self:GetParent(), "TOPLEFT", self.padding, -self.padding)
     self:SetPoint("BOTTOMRIGHT", self:GetParent(), "BOTTOMRIGHT", -self.padding, self.padding)

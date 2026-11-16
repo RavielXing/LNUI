@@ -116,7 +116,6 @@ function AF.UpdateFontSize(delta)
         AFConfig.fontSizeDelta = AF.fontSizeDelta
     end
 
-
     for fontObj, originalSize in pairs(fontObjects) do
         local f, _, o = fontObj:GetFont()
         fontObj:SetFont(f, originalSize + delta, o)
@@ -179,8 +178,6 @@ function AF.CreateFont(group, name, font, size, flags, shadow, color, justifyH, 
 
     return obj
 end
-
-
 
 function AF.GetFontProps(font)
     if font == "title" then

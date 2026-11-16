@@ -18,7 +18,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
         local encounterID = ...
         wasActive.boss2 = false
         wasActive.boss3 = false
-        if encounterID == 2623 then 
+        if encounterID == 2623 then
             addonTable.Boss2623EngageCount = 0
 
             addonTable.CustomEncounterBar(135809, 19, "左侧放火", nil, "00ff00")
@@ -56,7 +56,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             local isActive = UnitExists(unitToken)
 
             if wasActive[unitToken] and not isActive then
-                
+
                 PlaySoundFile(addonTable.GetMediaPath() .. "ZhuYiJieQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
             end
 

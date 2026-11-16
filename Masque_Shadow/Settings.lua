@@ -1,7 +1,7 @@
 local MSQ = LibStub("Masque", true)
 if not MSQ then return end
 
-MSQ:AddSkin("Masque: Shadow 1", 
+MSQ:AddSkin("Masque: Shadow 1",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
 	Version = "6.2.2",
@@ -119,7 +119,7 @@ MSQ:AddSkin("Masque: Shadow 1",
 	},
 }, true)
 
-MSQ:AddSkin("Masque: Shadow 2", 
+MSQ:AddSkin("Masque: Shadow 2",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
 	Version = "6.2.2",
@@ -234,7 +234,7 @@ MSQ:AddSkin("Masque: Shadow 2",
 	},
 }, true)
 
-MSQ:AddSkin("Masque: Shadow 3", 
+MSQ:AddSkin("Masque: Shadow 3",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
 	Version = "6.2.2",
@@ -352,7 +352,7 @@ MSQ:AddSkin("Masque: Shadow 3",
 	},
 }, true)
 
-MSQ:AddSkin("Masque: Shadow 4", 
+MSQ:AddSkin("Masque: Shadow 4",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
 	Version = "6.2.2",
@@ -470,7 +470,7 @@ MSQ:AddSkin("Masque: Shadow 4",
 	},
 }, true)
 
-MSQ:AddSkin("Masque: Shadow 5",  
+MSQ:AddSkin("Masque: Shadow 5",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
 	Version = "6.2.2",

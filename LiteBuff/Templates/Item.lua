@@ -54,7 +54,7 @@ local function Button_OnBagUpdate(self)
 	self:UpdateTimer()
 end
 
-local function Button_SetItem(self, ...) 
+local function Button_SetItem(self, ...)
 	self.itemCount = 0
 	self.itemCooldownExpires = 0
 	wipe(self.itemList)

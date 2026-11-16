@@ -9,6 +9,7 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
     -- 自己挂的、自己所在的队伍不给举报。
     local ownGroup = activity:IsSelf() or activity:IsInActivity()
     local quickReport = LFGList_ReportAdvertisement
+    local titleHidden = activity:IsTitleHidden()
 
     local menu = {
         {
@@ -85,6 +86,12 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
         },
         {
             text = L['屏蔽同标题玩家'],
+            disabled = titleHidden,
+            -- 跟“申请加入”一样，只在有原因可说（标题被隐藏）时带提示，平时悬停什么都不弹。
+            tooltipTitle = titleHidden and L['屏蔽同标题玩家'] or nil,
+            tooltipText = titleHidden and L['标题被隐藏时不能按标题屏蔽'] or nil,
+            tooltipOnButton = true,
+            tooltipWhileDisabled = true,
             func = function()
                 local title = activity:GetSummary() -- or activity:GetComment()
                 -- 拿不到标题就别往下走：secret会被清成nil，nil当表键会直接报“table index is nil”。
@@ -106,6 +113,17 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
             end,
         },
     }
+    -- 被暴雪隐藏的标题：给一个“显示”项；暴雪自己也是点标题或右键才揭示。
+    if titleHidden then
+        tinsert(menu, 2, {
+            text = L['显示被隐藏的标题'],
+            func = function()
+                C_LFGList.RevealCensoredSearchResult(activity:GetID())
+                LfgService:UpdateActivity(activity:GetID())
+                self.ActivityList:Refresh()
+            end,
+        })
+    end
     CharacterLink.AppendMenuItems(menu, activity:GetLeader(), L['复制队长英雄榜链接'], L['复制队长WCL链接'])
     tinsert(menu, { text = CANCEL })
     UI:ToggleMenu(anchor, menu, 'cursor')

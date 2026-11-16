@@ -804,6 +804,7 @@ local function EnsureHost(host)
         end
     end
     if not nativeEnabled then
+
         return false
     end
 
@@ -838,6 +839,7 @@ local function EnsureHost(host)
     SeedCastBarAnchor(host)
 
     for _, group in ipairs(CUSTOM_GROUPS) do
+
         container:AddAuraGroup(group.key, groupFilters[group.key], {
             maxFrameCount = group.maxCount,
             layout = group.friendlyLayout,
@@ -874,6 +876,7 @@ local function IsCastBarRepositionEnabled()
 end
 
 local function ApplyCastBarPoint(spellBar, point, relativeTo, relativePoint, x, y)
+
     if type(spellBar.ClearPointsOffset) == "function" then
         spellBar:ClearPointsOffset()
     end
@@ -1312,6 +1315,7 @@ do
 
                 local meta = trackedCooldownMeta[cooldown]
                 if meta and meta.managedByMiniCE then
+
                     return
                 end
 

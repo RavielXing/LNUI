@@ -6,7 +6,6 @@ local pairs = pairs
 
 local CreateFrame = CreateFrame
 
-
 local function OnShow(frame)
 	frame.obj:Fire("OnShow")
 end
@@ -14,7 +13,6 @@ end
 local function OnHide(frame)
 	frame.obj:Fire("OnHide")
 end
-
 
 local function okay(frame)
 	frame.obj:Fire("okay")
@@ -32,13 +30,11 @@ local function refresh(frame)
 	frame.obj:Fire("refresh")
 end
 
-
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetName()
 		self:SetTitle()
 	end,
-
 
 	["OnWidthSet"] = function(self, width)
 		local content = self.content

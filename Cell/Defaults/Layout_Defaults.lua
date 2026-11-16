@@ -4,6 +4,8 @@ Cell.defaults.builtIns = 30
 
 Cell.defaults.importantDebuffSeconds = { short = 8, limit = 60 }
 
+-- the pack's pink for the Pandemic (無損刷新) fill on buff rects / blocks. NewPandemicColor()
+
 Cell.defaults.pandemicColor = { 1, 0.425, 0.916, 1 }
 function Cell.defaults.NewPandemicColor()
     local c = Cell.defaults.pandemicColor
@@ -40,10 +42,12 @@ Cell.defaults.indicatorIndices = {
     ["crowdControls"] = 27,
     ["actions"] = 28,
     ["missingBuffs"] = 29,
+
     ["offensiveCooldowns"] = 30,
 }
 
 Cell.defaults.layout = {
+
     ["main"] = {
         ["combineGroups"] = false,
         ["sortByRole"] = false,
@@ -102,6 +106,7 @@ Cell.defaults.layout = {
         ["spacingX"] = 3,
         ["spacingY"] = 3,
     },
+
     ["barOrientation"] = {"horizontal", false},
     ["groupFilter"] = {true, true, true, true, true, true, true, true},
     ["powerFilters"] = {
@@ -135,7 +140,7 @@ Cell.defaults.layout = {
             ["vehicleNamePosition"] = {"TOP", 0},
             ["textWidth"] = {"percentage", 1},
             ["showGroupNumber"] = false,
-        }, 
+        },
         {
             ["name"] = "Status Text",
             ["indicatorName"] = "statusText",
@@ -143,7 +148,7 @@ Cell.defaults.layout = {
             ["enabled"] = true,
             ["position"] = {"BOTTOM", 0, "justify"},
             ["frameLevel"] = 30,
-            ["font"] = {"Cell ".._G.DEFAULT, 11, "None", true},
+            ["font"] = {"Cell ".._G.DEFAULT, 12, "Outline", true},--lnui
             ["showTimer"] = true,
             ["showBackground"] = true,
             ["colors"] = {
@@ -157,7 +162,7 @@ Cell.defaults.layout = {
                 ["ACCEPTED"] = {0.12, 1, 0.12, 1},
                 ["DECLINED"] = {1, 0.19, 0.19, 1},
             },
-        }, 
+        },
         {
             ["name"] = "Health Text",
             ["indicatorName"] = "healthText",
@@ -165,7 +170,7 @@ Cell.defaults.layout = {
             ["enabled"] = false,
             ["position"] = {"TOP", "button", "CENTER", 0, -6},
             ["frameLevel"] = 2,
-            ["font"] = {"Cell ".._G.DEFAULT, 12, "Outline", true},--lnui
+            ["font"] = {"Cell ".._G.DEFAULT, 10, "None", true},
             ["format"] = {
                 ["health1"] = {
                     ["format"] = "effective_percent",
@@ -189,7 +194,7 @@ Cell.defaults.layout = {
                     ["delimiter"] = "-",
                 },
             },
-        }, 
+        },
         {
             ["name"] = "Power Text",
             ["indicatorName"] = "powerText",
@@ -219,7 +224,7 @@ Cell.defaults.layout = {
                 ["VEHICLE"] = true,
                 ["NPC"] = true,
             },
-        }, 
+        },
         {
             ["name"] = "Health Thresholds",
             ["indicatorName"] = "healthThresholds",
@@ -229,7 +234,7 @@ Cell.defaults.layout = {
             ["thresholds"] = {
                 {0.35, {1, 0, 0, 1}},
             },
-        }, 
+        },
         {
             ["name"] = "Status Icon",
             ["indicatorName"] = "statusIcon",
@@ -238,7 +243,7 @@ Cell.defaults.layout = {
             ["position"] = {"TOP", "button", "TOP", 0, -3},
             ["frameLevel"] = 10,
             ["size"] = {18, 18},
-        }, 
+        },
         {
             ["name"] = "Role Icon",
             ["indicatorName"] = "roleIcon",
@@ -249,7 +254,7 @@ Cell.defaults.layout = {
             ["size"] = {11, 11},
             ["roleTexture"] = {"default", "Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Tank.tga", "Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Healer.tga", "Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\DPS.tga"},
             ["frameLevel"] = 5,
-        }, 
+        },
         {
             ["name"] = "Leader Icon",
             ["indicatorName"] = "leaderIcon",
@@ -258,7 +263,7 @@ Cell.defaults.layout = {
             ["hideInCombat"] = true,
             ["position"] = {"TOPLEFT", "button", "TOPLEFT", 1, -10},
             ["size"] = {11, 11},
-        }, 
+        },
         {
             ["name"] = "Combat Icon",
             ["indicatorName"] = "combatIcon",
@@ -268,7 +273,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 5,
             ["size"] = {16, 16},
             ["onlyEnableNotInCombat"] = true,
-        }, 
+        },
         {
             ["name"] = "Ready Check Icon",
             ["indicatorName"] = "readyCheckIcon",
@@ -277,7 +282,7 @@ Cell.defaults.layout = {
             ["position"] = {"CENTER", "button", "CENTER", 0, 0},
             ["frameLevel"] = 100,
             ["size"] = {16, 16},
-        }, 
+        },
         {
             ["name"] = "Raid Icon (player)",
             ["indicatorName"] = "playerRaidIcon",
@@ -287,7 +292,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 5,
             ["size"] = {14, 14},
             ["alpha"] = 0.77,
-        }, 
+        },
         {
             ["name"] = "Raid Icon (target)",
             ["indicatorName"] = "targetRaidIcon",
@@ -297,7 +302,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 5,
             ["size"] = {14, 14},
             ["alpha"] = 0.77,
-        }, 
+        },
         {
             ["name"] = "Aggro (blink)",
             ["indicatorName"] = "aggroBlink",
@@ -306,7 +311,7 @@ Cell.defaults.layout = {
             ["position"] = {"TOPLEFT", "button", "TOPLEFT", 0, 0},
             ["frameLevel"] = 7,
             ["size"] = {11, 11},
-        }, 
+        },
         {
             ["name"] = "Aggro (bar)",
             ["indicatorName"] = "aggroBar",
@@ -315,7 +320,7 @@ Cell.defaults.layout = {
             ["position"] = {"BOTTOMLEFT", "button", "TOPLEFT", 0, -1},
             ["frameLevel"] = 1,
             ["size"] = {20, 4},
-        }, 
+        },
         {
             ["name"] = "Aggro (border)",
             ["indicatorName"] = "aggroBorder",
@@ -323,7 +328,7 @@ Cell.defaults.layout = {
             ["enabled"] = false,
             ["frameLevel"] = 3,
             ["thickness"] = 2,
-        }, 
+        },
         {
             ["name"] = "Shield Bar",
             ["indicatorName"] = "shieldBar",
@@ -334,7 +339,7 @@ Cell.defaults.layout = {
             ["height"] = 4,
             ["color"] = {1, 1, 0, 1},
             ["onlyShowOvershields"] = false,
-        }, 
+        },
         {
             ["name"] = "External Cooldowns",
             ["indicatorName"] = "externalCooldowns",
@@ -343,7 +348,7 @@ Cell.defaults.layout = {
             ["position"] = {"RIGHT", "button", "RIGHT", 2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "right-to-left",
@@ -351,18 +356,21 @@ Cell.defaults.layout = {
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "TOPRIGHT", 2, 1, {1, 1, 1}},
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
+            -- 發光 section: off is timing "none", the type starts on a real one (same on the
+
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-        }, 
+        },
         {
             ["name"] = "Defensive Cooldowns",
             ["indicatorName"] = "defensiveCooldowns",
             ["type"] = "built-in",
             ["enabled"] = true,
+
             ["position"] = {"LEFT", "button", "LEFT", -2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "left-to-right",
@@ -372,12 +380,13 @@ Cell.defaults.layout = {
             },
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-        }, 
+        },
         {
             ["name"] = "Externals + Defensives",
             ["indicatorName"] = "allCooldowns",
             ["type"] = "built-in",
             ["enabled"] = false,
+
             ["position"] = {"LEFT", "button", "LEFT", -2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
@@ -391,7 +400,7 @@ Cell.defaults.layout = {
             },
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-        }, 
+        },
         {
             ["name"] = "Tank Active Mitigation",
             ["indicatorName"] = "tankActiveMitigation",
@@ -401,7 +410,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 5,
             ["size"] = {20, 6},
             ["color"] = {"class_color", {0.25, 1, 0}},
-        }, 
+        },
         {
             ["name"] = "Dispels",
             ["indicatorName"] = "dispels",
@@ -421,7 +430,7 @@ Cell.defaults.layout = {
             ["highlightType"] = "gradient-half",
             ["iconStyle"] = "blizzard",
             ["orientation"] = "right-to-left",
-        }, 
+        },
         {
             ["name"] = "Debuffs",
             ["indicatorName"] = "debuffs",
@@ -430,19 +439,22 @@ Cell.defaults.layout = {
             ["position"] = {"BOTTOMLEFT", "button", "BOTTOMLEFT", 1, 4},
             ["frameLevel"] = 5,
             ["size"] = {15, 15},
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
             ["showAnimation"] = true,
             ["showTooltip"] = false,
             ["enableBlacklistShortcut"] = false,
             ["num"] = 4,
             ["font"] = {
+
                 {"Cell ".._G.DEFAULT, 8, "Outline", false, "TOP", 0, 4, {1, 1, 1}},
+
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
             ["dispellableByMe"] = false,
+
             ["excludeImportant"] = true,
             ["orientation"] = "left-to-right",
-        }, 
+        },
         {
             ["name"] = "Important Debuffs",
             ["indicatorName"] = "raidDebuffs",
@@ -453,26 +465,34 @@ Cell.defaults.layout = {
             ["size"] = {22, 22},
             ["border"] = 2,
             ["num"] = 3,
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
+
             ["filters"] = {
-                ["bossRole"] = true,     
-                ["priority"] = true,     
-                ["crowdControl"] = true, 
-                ["raid"] = true,         
-                ["dispellable"] = true,  
+                ["bossRole"] = true,
+                ["priority"] = true,
+                ["crowdControl"] = true,
+                ["raid"] = true,
+                ["dispellable"] = true,
+
                 ["short"] = false,
+
                 ["limit"] = false,
+
             },
+
             ["bossBadge"] = true,
+
             ["dispelBadge"] = true,
             ["font"] = {
+
                 {"Cell ".._G.DEFAULT, 9, "Outline", false, "TOP", 0, 5, {1, 1, 1}},
+
                 {"Cell ".._G.DEFAULT, 12, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
             ["onlyShowTopGlow"] = false,
             ["orientation"] = "left-to-right",
             ["showTooltip"] = false,
-        }, 
+        },
         {
             ["name"] = "Private Auras",
             ["indicatorName"] = "privateAuras",
@@ -482,7 +502,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 25,
             ["size"] = {18, 18},
             ["privateAuraOptions"] = {true, false},
-        }, 
+        },
         {
             ["name"] = "Targeted Spells",
             ["indicatorName"] = "targetedSpells",
@@ -497,7 +517,7 @@ Cell.defaults.layout = {
             ["num"] = 1,
             ["font"] = {"Cell ".._G.DEFAULT, 12, "Outline", false, "TOPRIGHT", 2, 1, {1, 1, 1}},
             ["orientation"] = "left-to-right",
-        }, 
+        },
         {
             ["name"] = "Target Counter",
             ["indicatorName"] = "targetCounter",
@@ -512,7 +532,7 @@ Cell.defaults.layout = {
                 ["pve"] = false,
                 ["pvp"] = true,
             },
-        }, 
+        },
         {
             ["name"] = "Crowd Controls",
             ["indicatorName"] = "crowdControls",
@@ -530,14 +550,14 @@ Cell.defaults.layout = {
             },
             ["dispellableByMe"] = false,
             ["orientation"] = "left-to-right",
-        }, 
+        },
         {
             ["name"] = "Actions",
             ["indicatorName"] = "actions",
             ["type"] = "built-in",
             ["enabled"] = true,
             ["speed"] = 1,
-        }, 
+        },
         {
             ["name"] = "Missing Buffs",
             ["indicatorName"] = "missingBuffs",
@@ -547,16 +567,18 @@ Cell.defaults.layout = {
             ["frameLevel"] = 10,
             ["size"] = {13, 13},
             ["orientation"] = "right-to-left",
-        }, 
+        },
         {
+
             ["name"] = "Offensive Cooldowns",
             ["indicatorName"] = "offensiveCooldowns",
             ["type"] = "built-in",
             ["enabled"] = false,
+
             ["position"] = {"CENTER", "button", "TOP", 0, -7},
             ["frameLevel"] = 10,
             ["size"] = {22, 12},
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "left-to-right",
@@ -566,7 +588,7 @@ Cell.defaults.layout = {
             },
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-        }, 
+        },
     },
 }
 

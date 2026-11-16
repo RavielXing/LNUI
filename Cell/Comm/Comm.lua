@@ -8,23 +8,24 @@ local Serializer = LibStub:GetLibrary("LibSerialize")
 local Comm = LibStub:GetLibrary("AceComm-3.0")
 
 local function Serialize(data)
-    local serialized = Serializer:Serialize(data) 
-    local compressed = LibDeflate:CompressDeflate(serialized, deflateConfig) 
-    return LibDeflate:EncodeForWoWAddonChannel(compressed) 
+    local serialized = Serializer:Serialize(data)
+    local compressed = LibDeflate:CompressDeflate(serialized, deflateConfig)
+    return LibDeflate:EncodeForWoWAddonChannel(compressed)
 end
 
 local function Deserialize(encoded)
-    local decoded = LibDeflate:DecodeForWoWAddonChannel(encoded) 
-    if not decoded then 
+    local decoded = LibDeflate:DecodeForWoWAddonChannel(encoded)
+    if not decoded then
         F.Log("comm", "Error decoding: bad addon-channel payload")
         return
     end
-    local decompressed = LibDeflate:DecompressDeflate(decoded) 
+    local decompressed = LibDeflate:DecompressDeflate(decoded)
     if not decompressed then
+
         F.Log("comm", "Error decompressing")
         return
     end
-    local success, data = Serializer:Deserialize(decompressed) 
+    local success, data = Serializer:Deserialize(decompressed)
     if not success then
         F.Log("comm", "Error deserializing: " .. data)
         return
@@ -34,8 +35,11 @@ end
 
 local function IsCommRestricted()
     if not Cell.isMidnight then return false end
+
     if IsEncounterInProgress and IsEncounterInProgress() then return true end
+
     if C_MythicPlus and C_MythicPlus.IsRunActive and C_MythicPlus.IsRunActive() then return true end
+
     if C_PvP and C_PvP.IsActiveBattlefield and C_PvP.IsActiveBattlefield() then return true end
     return false
 end
@@ -72,7 +76,8 @@ local VERSION_URL = "|cFF00CCFFhttps://addons.miliui.com/wow/cell|r"
 eventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
 function eventFrame:GROUP_ROSTER_UPDATE()
     if not IsInGroup() then return end
-    UpdateSendChannel() 
+    UpdateSendChannel()
+
     if IsCommRestricted() then return end
     eventFrame:UnregisterEvent("GROUP_ROSTER_UPDATE")
     Comm:SendCommMessage(VERSION_PREFIX, Cell.version, sendChannel, nil, "NORMAL")
@@ -95,7 +100,6 @@ Comm:RegisterComm(VERSION_PREFIX, function(prefix, message, channel, sender)
     end
 end)
 
-
 local myPriority
 local highestPriority = 99
 Cell.hasHighestPriority = false
@@ -112,7 +116,7 @@ local function UpdatePriority()
                     break
                 end
             end
-        elseif IsInGroup() then 
+        elseif IsInGroup() then
             local players = {}
             local pName, pRealm = UnitFullName("player")
             pRealm = pRealm or GetRealmName()
@@ -139,23 +143,27 @@ end
 local t_check, t_send, t_update
 function F.CheckPriority()
     UpdatePriority()
+
     C_Timer.After(1, function()
         UpdateSendChannel()
+
         if IsCommRestricted() then
             F.Log("comm", "Cell: Comm suppressed - restricted context (CELL_CPRIO chk)")
             return
         end
         Comm:SendCommMessage("CELL_CPRIO", "chk", sendChannel, nil, "ALERT")
     end)
+
 end
 
 Comm:RegisterComm("CELL_CPRIO", function(prefix, message, channel, sender)
-    if not myPriority then return end 
+    if not myPriority then return end
     highestPriority = 99
 
     if t_send then t_send:Cancel() end
     t_send = C_Timer.NewTimer(2, function()
         UpdateSendChannel()
+
         if IsCommRestricted() then
             F.Log("comm", "Cell: Comm suppressed - restricted context (CELL_PRIO)")
             return
@@ -165,7 +173,7 @@ Comm:RegisterComm("CELL_CPRIO", function(prefix, message, channel, sender)
 end)
 
 Comm:RegisterComm("CELL_PRIO", function(prefix, message, channel, sender)
-    if not myPriority then return end 
+    if not myPriority then return end
 
     local p = tonumber(message)
     if p then
@@ -181,10 +189,12 @@ Comm:RegisterComm("CELL_PRIO", function(prefix, message, channel, sender)
 end)
 
 local function CrossRealmSendCommMessage(prefix, message, playerName, priority, callbackFn)
+
     if IsCommRestricted() then
         F.Log("comm", "Cell: Comm suppressed - restricted context (CrossRealm:", prefix, ")")
         return
     end
+
     if UnitIsSameServer(playerName) then
         Comm:SendCommMessage(prefix, message, "WHISPER", playerName, priority, callbackFn)
     else
@@ -214,6 +224,7 @@ local function filterFunc(self, event, msg, player, arg1, arg2, arg3, flag, chan
         local layoutName, playerName = msg:match("%[Cell:Layout: (.+) %- ([^%s]+%-[^%s]+)%]")
         if layoutName and playerName then
             if layoutName == "default" then
+
                 layoutName = _G.DEFAULT
             end
             newMsg = "|Hgarrmission:cell-layout|h|cFFFF0066["..L[type]..": "..layoutName.." - "..playerName.."]|h|r"
@@ -300,7 +311,7 @@ Comm:RegisterComm("CELL_REQ", function(prefix, message, channel, requester)
 
     if type == "Debuffs" then
         local instanceId, bossId = F.GetInstanceAndBossId(name1, name2)
-        if not instanceId then return end 
+        if not instanceId then return end
 
         requestData = {
             ["type"] = "Debuffs",
@@ -309,7 +320,7 @@ Comm:RegisterComm("CELL_REQ", function(prefix, message, channel, requester)
             ["version"] = Cell.versionNum
         }
 
-        if not bossId then 
+        if not bossId then
             if CellDB["raidDebuffs"][instanceId] then
                 requestData["data"] = CellDB["raidDebuffs"][instanceId]
             end
@@ -320,6 +331,7 @@ Comm:RegisterComm("CELL_REQ", function(prefix, message, channel, requester)
         end
     elseif type == "Layout" then
         if name1 == _G.DEFAULT then
+
             name1 = "default"
         end
         if name1 and CellDB["layouts"][name1] then
@@ -332,9 +344,9 @@ Comm:RegisterComm("CELL_REQ", function(prefix, message, channel, requester)
         end
     end
 
-
     if not requestData then return end
     CrossRealmSendCommMessage("CELL_SEND", Serialize(requestData), requester, "BULK", function(arg, done, total)
+
         CrossRealmSendCommMessage("CELL_SEND_PROG", done.."|"..total, requester, "ALERT")
     end)
 end)
@@ -349,6 +361,7 @@ local function ShowReceivingFrame(type, playerName, name1, name2)
 
     Cell.frames.receivingFrame:SetOnRequest(function(b)
         isRequesting = true
+
         CrossRealmSendCommMessage("CELL_REQ", type..":"..name1..":"..(name2 or ""), playerName, "ALERT")
     end)
 

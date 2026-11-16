@@ -41,7 +41,7 @@ function AF.ShowTooltip(widget, anchor, x, y, lines)
 
     local r, g, b = AF.GetColorRGB(widget.accentColor or "accent")
 
-    AF.Tooltip.accentColor = widget.accentColor 
+    AF.Tooltip.accentColor = widget.accentColor
     AF.Tooltip:SetBackdropBorderColor(r, g, b)
 
     AF.Tooltip:AddLine(lines[1], r, g, b)
@@ -75,7 +75,7 @@ function AF.SetTooltip(widget, anchor, x, y, ...)
         widget._tooltipInited = true
 
         widget:HookScript("OnEnter", function()
-            if widget.IsEnabled and not widget:IsEnabled() then return end 
+            if widget.IsEnabled and not widget:IsEnabled() then return end
             AF.ShowTooltip(widget, anchor, x, y, widget._tooltip)
         end)
         widget:HookScript("OnLeave", function()
@@ -95,7 +95,7 @@ function AF.HideTooltip(hideAll)
             tooltip:Hide()
         end
     else
-        AF.Tooltip:Hide() 
+        AF.Tooltip:Hide()
     end
 end
 
@@ -162,7 +162,7 @@ local AF_TooltipMixin = {}
 
 function AF_TooltipMixin:SetOwner(owner, ...)
     self:Hide()
-    self:SetParent(owner) 
+    self:SetParent(owner)
     SetOwner(self, owner, ...)
     AF.ReBorder(self)
 end
@@ -307,7 +307,6 @@ local function CreateTooltip(name)
     Mixin(tooltip, AF_TooltipMixin)
 
         tooltip:RegisterEvent("TOOLTIP_DATA_UPDATE", TOOLTIP_DATA_UPDATE)
-
 
     tooltip:SetOnHide(tooltip.OnHide)
     tooltip:SetOnShow(tooltip.OnShow)

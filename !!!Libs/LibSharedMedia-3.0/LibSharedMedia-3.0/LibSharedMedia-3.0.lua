@@ -1,5 +1,5 @@
 
-local MAJOR, MINOR = "LibSharedMedia-3.0", 12000005 
+local MAJOR, MINOR = "LibSharedMedia-3.0", 12000005
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not lib then return end
@@ -38,12 +38,11 @@ local mediaList = lib.MediaList
 local mediaTable = lib.MediaTable
 local overrideMedia = lib.OverrideMedia
 
-
-lib.MediaType.BACKGROUND    = "background"  
-lib.MediaType.BORDER        = "border"      
-lib.MediaType.FONT          = "font"        
-lib.MediaType.STATUSBAR     = "statusbar"   
-lib.MediaType.SOUND         = "sound"       
+lib.MediaType.BACKGROUND    = "background"
+lib.MediaType.BORDER        = "border"
+lib.MediaType.FONT          = "font"
+lib.MediaType.STATUSBAR     = "statusbar"
+lib.MediaType.SOUND         = "sound"
 
 if not lib.MediaTable.background then lib.MediaTable.background = {} end
 lib.MediaTable.background["None"]                               = [[]]
@@ -84,20 +83,20 @@ if locale == "koKR" then
     SML_MT_font["기본 글꼴"]    = [[Fonts\2002.TTF]]
     SML_MT_font["데미지 글꼴"]  = [[Fonts\K_Damage.TTF]]
     SML_MT_font["퀘스트 글꼴"]  = [[Fonts\K_Pagetext.TTF]]
-    lib.DefaultMedia["font"] = "기본 글꼴" 
+    lib.DefaultMedia["font"] = "기본 글꼴"
 elseif locale == "zhCN" then
     LOCALE_MASK = lib.LOCALE_BIT_zhCN
     SML_MT_font["伤害数字"] = [[Fonts\ARKai_C.ttf]]
     SML_MT_font["默认"]     = [[Fonts\ARKai_T.ttf]]
     SML_MT_font["聊天"]     = [[Fonts\ARHei.ttf]]
-    lib.DefaultMedia["font"] = "默认" 
+    lib.DefaultMedia["font"] = "默认"
 elseif locale == "zhTW" then
     LOCALE_MASK = lib.LOCALE_BIT_zhTW
     SML_MT_font["提示訊息"] = [[Fonts\bHEI00M.ttf]]
     SML_MT_font["聊天"]     = [[Fonts\bHEI01B.ttf]]
     SML_MT_font["傷害數字"] = [[Fonts\bKAI00M.ttf]]
     SML_MT_font["預設"]     = [[Fonts\bLEI00D.ttf]]
-    lib.DefaultMedia["font"] = "預設" 
+    lib.DefaultMedia["font"] = "預設"
 
 elseif locale == "ruRU" then
     LOCALE_MASK = lib.LOCALE_BIT_ruRU
@@ -138,7 +137,7 @@ lib.MediaTable.statusbar["Solid"]                           = [[Interface\Button
 lib.DefaultMedia.statusbar = "Blizzard"
 
 if not lib.MediaTable.sound then lib.MediaTable.sound = {} end
-lib.MediaTable.sound["None"] = 1 
+lib.MediaTable.sound["None"] = 1
 lib.DefaultMedia.sound = "None"
 
 local function buildMediaList(mediatype)
@@ -184,7 +183,7 @@ do
         end
         mediatype = mediatype:lower()
         if mediatype == lib.MediaType.FONT then
-            if not IsKnownFile(data) then 
+            if not IsKnownFile(data) then
                 geterrorhandler()(("%s: Attempt to register an invalid font ('%s')"):format(MAJOR, data))
                 return false
             end
@@ -193,7 +192,7 @@ do
             end
         end
         if type(data) == "string" and (mediatype == lib.MediaType.BACKGROUND or mediatype == lib.MediaType.BORDER or mediatype == lib.MediaType.STATUSBAR or mediatype == lib.MediaType.SOUND) then
-            if not IsKnownFile(data) then 
+            if not IsKnownFile(data) then
                 geterrorhandler()(("%s: Attempt to register an invalid file ('%s')"):format(MAJOR, data))
                 return false
             end

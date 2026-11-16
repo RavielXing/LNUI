@@ -5,7 +5,7 @@ local WoWClient_Events = env.modules:New("packages\\wow-client\\events")
 local CreateFrame = CreateFrame
 local GetTime = GetTime
 
-do 
+do
     local lastChangedTime = 0
     local scaleChangeDebounceTime = 0.25
 
@@ -24,7 +24,7 @@ do
     end)
 end
 
-do 
+do
     local f = CreateFrame("Frame")
     f:RegisterEvent("ADDON_LOADED")
     f:RegisterEvent("PLAYER_LOGIN")

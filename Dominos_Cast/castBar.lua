@@ -4,6 +4,7 @@ local LSM = LibStub("LibSharedMedia-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Dominos-CastBar")
 
 local ICON_OVERRIDES = {
+
     [136235] = 136243
 }
 
@@ -150,7 +151,6 @@ CastBar:Extend("OnLoadSettings", function(self)
     self:SetProperty("reaction", "neutral")
 end)
 
-
 function CastBar:OnEvent(event, ...)
     local func = self[event]
 
@@ -265,7 +265,7 @@ function CastBar:UNIT_SPELLCAST_EMPOWER_UPDATE(event, unitTarget, castGUID, spel
     self:UpdateEmpowering()
 end
 
-function CastBar:UNIT_SPELLCAST_EMPOWER_STOP(event, unitTarget, castGUID, spellID, castBarID)
+function CastBar:UNIT_SPELLCAST_EMPOWER_STOP(event, unitTarget, castGUID, spellID, complete, interruptedBy, castBarID)
     local castID
     if castBarID then
         castID = castBarID
@@ -335,7 +335,7 @@ end
 
 CastBar.UNIT_SPELLCAST_FAILED_QUIET = CastBar.UNIT_SPELLCAST_FAILED
 
-function CastBar:UNIT_SPELLCAST_INTERRUPTED(event, unitTarget, castGUID, spellID, castBarID)
+function CastBar:UNIT_SPELLCAST_INTERRUPTED(event, unitTarget, castGUID, spellID, interruptedBy, castBarID)
     local castID
     if castBarID then
         castID = castBarID
@@ -370,7 +370,6 @@ function CastBar:UNIT_SPELLCAST_DELAYED(event, unitTarget, castGUID, spellID, ca
     self:UpdateCasting()
 end
 
-
 function CastBar:LibSharedMedia_Registered(event, mediaType, key)
     if mediaType == LSM.MediaType.STATUSBAR and key == self:GetTextureID() then
         self:texture_update(key)
@@ -378,7 +377,6 @@ function CastBar:LibSharedMedia_Registered(event, mediaType, key)
         self:font_update(key)
     end
 end
-
 
 function CastBar:GetProperty(key)
     return self.props[key]
@@ -468,7 +466,6 @@ end
 function CastBar:texture_update(textureID)
     self.timer:SetTexture(textureID)
 end
-
 
 function CastBar:Layout()
     self:TrySetSize(self:GetDesiredWidth(), self:GetDesiredHeight())
@@ -560,13 +557,7 @@ function CastBar:UpdateEmpowering()
         local endTime
 
         if numEmpowerStages > 0 then
-            local holdTimeMs = GetUnitEmpowerHoldAtMaxTime(unit)
-            if (issecretvalue and issecretvalue(holdTimeMs)) then
-                local fakeHoldTimeMs = unit == "player" and 1000 or 0
-                endTime = (endTimeMs + fakeHoldTimeMs) / 1000
-            else
-                endTime = (endTimeMs + holdTimeMs) / 1000;
-            end
+            endTime = (endTimeMs + GetUnitEmpowerHoldAtMaxTime(unit)) / 1000
         else
             endTime = endTimeMs / 1000
         end
@@ -661,7 +652,6 @@ function CastBar:SetupDemo()
     end)
 end
 
-
 function CastBar:SetDesiredWidth(width)
     self.sets.w = tonumber(width)
     self:Layout()
@@ -733,7 +723,6 @@ end
 function CastBar:UseSpellReactionColors()
     return self.sets.useSpellReactionColors
 end
-
 
 CastBar.contextMenu = Dominos.Frame.contextMenu:Extend {
     {

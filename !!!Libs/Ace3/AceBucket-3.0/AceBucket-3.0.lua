@@ -2,7 +2,7 @@
 local MAJOR, MINOR = "AceBucket-3.0", 4
 local AceBucket, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceBucket then return end 
+if not AceBucket then return end
 
 AceBucket.buckets = AceBucket.buckets or {}
 AceBucket.embeds = AceBucket.embeds or {}
@@ -44,7 +44,7 @@ local function FireBucket(bucket)
 		end
 
 		bucket.timer = AceTimer.ScheduleTimer(bucket, FireBucket, bucket.interval, bucket)
-	else 
+	else
 		bucket.timer = nil
 	end
 end
@@ -141,8 +141,6 @@ function AceBucket:UnregisterAllBuckets()
 		end
 	end
 end
-
-
 
 local mixins = {
 	"RegisterBucketEvent",

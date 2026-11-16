@@ -464,7 +464,7 @@ end
 
 function Blueprints.UpdateGallery()
     Blueprints.Library = _G["HomeBoundBlueprintsDB"] or {}
-    
+
     if not UI.galleryCards then return end
 
     for _, card in ipairs(UI.galleryCards) do card:Hide() end
@@ -494,10 +494,10 @@ function Blueprints.UpdateGallery()
     table.sort(filtered, function(a, b)
         local pctA = select(1, Blueprints.GetScore(a))
         local pctB = select(1, Blueprints.GetScore(b))
-        
+
         local isUnknownA = (pctA == nil)
         local isUnknownB = (pctB == nil)
-        
+
         if isUnknownA ~= isUnknownB then
             return isUnknownB
         end
@@ -622,7 +622,7 @@ function UI.BuildDetailPane(parent)
     hero:SetPoint("TOPRIGHT", -8, -8)
     hero:SetSize(340, 191)
     UI.detailHero = hero
-    
+
     local heroBtn = CreateFrame("Button", nil, UI.detailContent)
     heroBtn:SetAllPoints(hero)
     UI.heroBtn = heroBtn
@@ -652,7 +652,7 @@ function UI.BuildDetailPane(parent)
     fsFrame:SetAllPoints()
     fsFrame:EnableMouse(true)
     fsFrame:Hide()
-    
+
     fsFrame:EnableKeyboard(true)
     fsFrame:SetScript("OnKeyDown", function(self, key)
         if key == "ESCAPE" then
@@ -670,7 +670,7 @@ function UI.BuildDetailPane(parent)
 
     local fsImg = fsFrame:CreateTexture(nil, "ARTWORK")
     fsImg:SetPoint("CENTER")
-    fsImg:SetSize(960, 540) 
+    fsImg:SetSize(960, 540)
     fsImg:SetTexCoord(0, 1, 0, 1)
 
     local fsImgBlocker = CreateFrame("Button", nil, fsFrame)
@@ -1033,7 +1033,7 @@ function UI.RefreshManifest()
 
         if showHeaders then
             if y > 4 then y = y + 10 end
-            
+
             headerIndex = headerIndex + 1
             local header = UI.manifestHeaders[headerIndex]
             if not header then
@@ -1089,7 +1089,7 @@ function UI.RefreshManifest()
                     GameTooltip:Show()
                 end)
                 line:SetScript("OnLeave", GameTooltip_Hide)
-                
+
                 line:SetScript("OnClick", function(self, button)
                     local link, itemID
                     if self.entryContentType == Enum.HousingBlueprintContentType.Dye then

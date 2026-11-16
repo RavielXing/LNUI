@@ -30,7 +30,6 @@ do
 	end
 end
 
-
 KSLMenuUtil = {};
 
 local function TraverseMenu(elementDescription, op, condition)
@@ -65,7 +64,7 @@ local function TraverseSelections(elementDescription, selections, condition)
 	if ((condition == nil) or condition(elementDescription)) and (elementDescription:IsSelected()) then
 		table.insert(selections, elementDescription);
 	end
-	
+
 	for index, desc in elementDescription:EnumerateElementDescriptions() do
 		TraverseSelections(desc, selections, condition);
 	end
@@ -115,7 +114,7 @@ end
 
 function KSLMenuUtil.HookTooltipScripts(owner, func)
 	local tooltip = GetAppropriateTooltip();
-	
+
 	local oldOnEnter = owner:GetScript("OnEnter") or nop;
 	owner:SetScript("OnEnter", function(...)
 		tooltip:SetOwner(owner, "ANCHOR_RIGHT");
@@ -138,7 +137,6 @@ function KSLMenuUtil.CreateRootMenuDescription(menuMixin)
 	return elementDescription;
 end
 
-
 local function SecureGetMenuMixin(ownerRegion)
 	return ownerRegion.menuMixin or KSLMenuVariants.GetDefaultContextMenuMixin();
 end
@@ -160,7 +158,6 @@ function KSLMenuUtil.CreateContextMenu(ownerRegion, generator, ...)
 
 	return menu;
 end
-
 
 function KSLMenuUtil.SetElementText(elementDescription, text)
 	elementDescription.text = text;
@@ -223,7 +220,6 @@ function KSLMenuUtil.CreateColorSwatch(text, callback, colorInfo)
 	local elementDescription = KSLMenuTemplates.CreateColorSwatch(text, callback, colorInfo);
 	return ConfigureTextButton(text, elementDescription);
 end
-
 
 KSLMenuUtil.CreateDivider = KSLMenuTemplates.CreateDivider;
 KSLMenuUtil.CreateSpacer = KSLMenuTemplates.CreateSpacer;
@@ -299,7 +295,6 @@ KSLMenuUtilPrivate.Utilities =
 function KSLMenuUtilPrivate.GetUtilities()
 	return KSLMenuUtilPrivate.Utilities;
 end
-
 
 function KSLMenuUtil.CreateButtonMenu(dropdown, ...)
 	local function Inserter(text, onClick, data)

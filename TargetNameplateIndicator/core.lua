@@ -5,8 +5,6 @@ local LNR = LibStub("LibNameplateRegistry-1.0")
 
 LibStub("AceAddon-3.0"):NewAddon(TNI, addon, "AceConsole-3.0")
 
-
-
 local print, format = print, string.format
 
 local function errorPrint(fatal, formatString, ...)
@@ -26,7 +24,6 @@ function TNI:OnError_FatalIncompatibility(callback, incompatibilityType)
 
 	errorPrint(true, "(Error Code: %s) %s", incompatibilityType, detailedMessage)
 end
-
 
 local defaults
 
@@ -74,7 +71,7 @@ TNI.hasSecretRestrictions = hasSecretRestrictions
 function TNI:OnInitialize()
 	LNR:Embed(self)
 	self.db = LibStub("AceDB-3.0"):New("TargetNameplateIndicatorDB", defaults, true)
-	self:RegisterOptions() 
+	self:RegisterOptions()
 
 	self:LNR_RegisterCallback("LNR_ERROR_FATAL_INCOMPATIBILITY", "OnError_FatalIncompatibility")
 
@@ -101,7 +98,6 @@ function TNI:RefreshIndicator(unit)
 
 	indicator:Refresh()
 end
-
 
 TNI.Indicators = {}
 
@@ -155,10 +151,10 @@ function Indicator:CheckAndHideLowerPriorityIndicators()
 	local shouldDisplay = true
 
 	for unit, indicator in pairs(TNI.Indicators) do
-		if indicator.enabled and self.unit ~= indicator.unit and UnitIsUnit(self.unit, unit) then 
-			if self.priority > indicator.priority then                                      
+		if indicator.enabled and self.unit ~= indicator.unit and UnitIsUnit(self.unit, unit) then
+			if self.priority > indicator.priority then
 				indicator:Update()
-			else                                                                            
+			else
 				shouldDisplay = false
 			end
 		end
@@ -168,11 +164,11 @@ function Indicator:CheckAndHideLowerPriorityIndicators()
 end
 
 local GetNamePlateUnit
-if NamePlateBaseMixin and NamePlateBaseMixin.GetUnit then 
+if NamePlateBaseMixin and NamePlateBaseMixin.GetUnit then
 	GetNamePlateUnit = function(nameplate)
 		return nameplate:GetUnit()
 	end
-else 
+else
 	GetNamePlateUnit = function(nameplate)
 		return nameplate.namePlateUnitToken
 	end
@@ -216,8 +212,6 @@ local function CreateIndicator(unit, priority)
 	return indicator
 end
 
-
-
 local NonTargetIndicator = {}
 
 function NonTargetIndicator:Disable()
@@ -251,7 +245,6 @@ function NonTargetIndicator:OnUpdate()
 
 	local shouldDisplay = self:CheckAndHideLowerPriorityIndicators()
 
-
 	if shouldDisplay then
 		self:Update(nameplate)
 	else
@@ -280,13 +273,10 @@ local function CreateNonTargetIndicator(unit, priority)
 	return indicator
 end
 
-
-
 local TargetIndicator = CreateIndicator("target", 100)
 
 function TargetIndicator:PLAYER_TARGET_CHANGED()
 	local nameplate = C_NamePlate.GetNamePlateForUnit(self.unit)
-
 
 	if not nameplate then
 		self:Update()
@@ -307,20 +297,12 @@ end
 TargetIndicator:RegisterEvent("PLAYER_TARGET_CHANGED")
 TargetIndicator:LNR_RegisterCallback("LNR_ON_TARGET_PLATE_ON_SCREEN", "OnTargetPlateOnScreen")
 
-
-
 local MouseoverIndicator = CreateNonTargetIndicator("mouseover", 10)
-
-
 
 local SoftEnemyIndicator = CreateNonTargetIndicator("softenemy", 70)
 
 local SoftFriendIndicator = CreateNonTargetIndicator("softfriend", 80)
 
-
-
 local FocusIndicator = CreateNonTargetIndicator("focus", 90)
-
-
 
 local TargetOfTargetIndicator = not hasSecretRestrictions and CreateNonTargetIndicator("targettarget", 50) or nil

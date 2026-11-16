@@ -62,9 +62,6 @@ U1REASON_SHORT_DEP_MISSING = "Deps Err"
 U1REASON_DEP_NOT_DEMAND_LOADED = "Deps Not LoD"
 U1REASON_SHORT_DEP_NOT_DEMAND_LOADED = "Deps Err"
 
-
-
-
 L["强制加载"] = "Load now"
 L["说明`本插件会在满足条件时自动加载，如果现在就要加载请点击此按钮` `|cffff0000注意：有可能会出错|r"] = "Hint`This addon is designed for loading on demand. But if you can load it anytime by pressing this button.` `|cffff0000Warning: Errors may occur.|r"
 L["爱不易插件集"] = "老农插件集"
@@ -75,7 +72,6 @@ L["%s加载失败, 原因："] = "%s load failed, reason: "
 L["未知"] = "Unknown"
 L["%s加载失败，依赖插件["] = "%s load failed, dependencies ["
 L["]无法加载。"] = "] can't be loaded"
-
 
 L["停用%s需要重载界面"] = "Reloading UI is required to disable %s."
 L["%s已暂停，彻底关闭需要重载界面。"] = "%s is current paused, the memory will not release until reload ui."
@@ -90,8 +86,6 @@ L["]个插件尚未更新完，请等待更新器全部完成后运行/reload重
 L["全部插件加载完毕。"] = "Done loading all addons."
 L["战斗结束，继续加载插件，请安心等待……"] = "Combat finished, continue loading addons, please wait..."
 L["进入世界"] = "Entering world"
-
-
 
 L["插件："] = "Addon: "
 L["快速启用/停用插件"] = "Quick Enable/Disable Addon"
@@ -141,7 +135,6 @@ L["请双击按钮（防止误操作）"] = "Please DOUBLE click to confirm"
 L["回收内存"] = "MemoryGC"
 L["释放内存"] = "Memory garbage collect"
 L["强制回收空闲的内存, 除了确定插件内存的稳定值外, 并没有太大用处."] = ""
-
 
 L["方案管理"] = "Profiles"
 
@@ -208,8 +201,6 @@ L["检测到其他小地图按钮收集插件"] = "Another minimap button collec
 L["Ctrl点击任意小地图按钮可收集"] = "Ctrl click minimap buttons to gather them."
 L["图标闪光表示有新的小地图按钮被收集到控制台中， 请点击查看，下次就不再闪烁了"] = "New buttons are gathered by the control panel."
 
-
-
 L["按住CTRL点击可以收集"] = "Ctrl+click to gather"
 L["按住CTRL点击可以还原"] = "Ctrl+click to uncollect"
 
@@ -240,42 +231,24 @@ L["Save"] = true
 L["New profile name: "] = true
 L["Change profile name: "] = true
 
-
-
-L["|cffcd1a1c【爱不易】|r- "] =  "|cff19CCF9[老农整合包-|cFFFFFF00616|r版]|r- "
-
+L["|cffcd1a1c【爱不易】|r- "] =  "|cff19CCF9[老农整合包-|cFFFFFF00617|r版]|r- "
 
 L["Shared Profile"] = true
 L["Apply to All Visible Characters"] = true
 
-
-
 L["全部插件"] = "All"
 L["精新推荐"] = "New"
 
-
 L["专用"] = ""
-
-
-
-
 
 L["没有事件["] = "No script for event ["
 L["]的处理函数."] = "]."
 L["忘记设置isscript了？"] = "forgot to set isscript ?"
 
-
-
 L["|cffff0000需要重新加载界面|r"] = "|cffff0000Changing this option requires a UI reloading.|r"
 L["注意"] = "Warning: "
 
-
-
-
 L["请输入 |cffffd200%s|r ~ |cffffd200%s|r 之间的数字"] = "Please input a number between |cffffd200%s|r and |cffffd200%s|r"
-
-
-
 
 L["爱不易是新一代整合插件。其设计理念是兼顾整合插件的易用性和单体插件的灵活性，同时适合普通和高级用户群体。|n|n    功能上，爱不易实现了任意插件的随需加载，并可先进入游戏再逐一加载插件，此为全球首创。此外还有标签分类、拼音检索、界面缩排等特色功能。"] = "老农整合包，一款基于暴雪原始界面、功能强大的插件整合包。实现了首次使用，无需繁琐设置，就能自动对插件优化调整，真正做到了“开袋即食”的效果。同时兼顾整合插件的易用性和自装单体插件的灵活性，适合新手玩家和硬核玩家群体。`此外，更对整合的插件做到了最大程度的简繁汉化。"
 L["|cffcd1a1c[爱不易原创]|r"] = "|cffcd1a1cwarbaby(爱不易)|r"

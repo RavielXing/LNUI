@@ -18,12 +18,12 @@ local UpdateData
 
 function module.options:Load()
 	self:CreateTilte()
-	
+
 	self.decorationLine = CreateFrame("Frame",nil,self)
 	self.decorationLine:SetPoint("TOPLEFT",self,0,-25)
 	self.decorationLine:SetPoint("BOTTOMRIGHT",self,"TOPRIGHT",0,-45)
 	ELib:Texture(self.decorationLine,1,1,1,1,"BACKGROUND"):Point('x'):Gradient("VERTICAL",.24,.25,.30,1,.27,.28,.33,1)
-	
+
 	self.t = ELib:Tabs(self,0,L.panelmarksTab1,L.panelmarksTab2,L.panelmarksTab3):Point(0,-45):Size(690,570):SetTo(ExRT.isMN and 1 or 3)
 	self.t:SetBackdropBorderColor(0,0,0,0)
 	self.t:SetBackdropColor(0,0,0,0)
@@ -32,7 +32,7 @@ function module.options:Load()
 		self.t.tabs[2].button:Hide()
 		self.t.tabs[3].button:Hide()
 	end
-	
+
 	local function Tab1EditBoxOnChange(self)
 		local text = self:GetText()
 		if strtrim(text) == "" then
@@ -59,7 +59,7 @@ function module.options:Load()
 		end
 		ELib:Text(self.t.tabs[1],i,14,"GameFontNormal"):Point("BOTTOM",self.editbox[i][1],"TOP",0,5):Left():Color()
 	end
-	
+
 	self.buttonclear = ELib:Button(self.t.tabs[1],L.panelmarksclear):Size(150,20):Point("TOP",0,-240):OnClick(function()
 		for i=1,4 do
 			for j=1,8 do
@@ -67,13 +67,12 @@ function module.options:Load()
 				VMRT.MarksSimple.names[(i-1)*8+j] = nil
 			end
 		end
-	
-	end) 
-	
+
+	end)
+
 	ELib:Text(self.t.tabs[1],L.panelmarkstooltip,11,"GameFontNormal"):Point("TOP",self.buttonclear,"BOTTOM",0,-10):Point("LEFT",10,0):Point("RIGHT",-10,0):Color()
 
-
-	self.autoMarkChkEnable = ELib:Check(self.t.tabs[2],L.Enable,VMRT.MarksSimple.autoMarkEnabled):AddColorState():Point(10,-10):OnClick(function(self) 
+	self.autoMarkChkEnable = ELib:Check(self.t.tabs[2],L.Enable,VMRT.MarksSimple.autoMarkEnabled):AddColorState():Point(10,-10):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksSimple.autoMarkEnabled = true
 		else
@@ -92,7 +91,7 @@ function module.options:Load()
 			self.edit:SetText(VMRT.MarksSimple.autoMarkNames[num] or "")
 			self.marks.state = VMRT.MarksSimple.autoMarkState[num] or "87654321"
 		end
-		
+
 		for i=1,#self.marks.list do
 			local mark = self.marks.state:sub(i,i)
 			if mark ~= "" then
@@ -104,7 +103,7 @@ function module.options:Load()
 			if mark == self.marks.picked_mark then
 				self.marks.list[i]:SetAlpha(.7)
 			else
-				self.marks.list[i]:SetAlpha(1)			
+				self.marks.list[i]:SetAlpha(1)
 			end
 			self.marks.list[i]:SetShown(i <= 8 or self.isExpand)
 		end
@@ -143,7 +142,7 @@ function module.options:Load()
 			self.backgroundText2:SetText("")
 		end
 	end
-	
+
 	local function Tab2EditboxOnChange(self,isUser)
 		Tab2EditboxNPCID(self)
 
@@ -177,7 +176,7 @@ function module.options:Load()
 			self.state = newState
 			self:GetParent():Update()
 		end
-	end	
+	end
 	local function Tab2MarksOnMouseDown(self,button)
 		self.picked_mark = nil
 		if button == "LeftButton" then
@@ -188,8 +187,8 @@ function module.options:Load()
 				self:GetParent():Update()
 				UpdateData()
 				return
-			end		
-		
+			end
+
 			self.picked = nil
 			for i=1,#self.list do
 				if self.list[i]:IsShown() then
@@ -229,7 +228,7 @@ function module.options:Load()
 						break
 					end
 				end
-			end			
+			end
 		end
 	end
 	local function Tab2MarksListOnEnter(self)
@@ -250,12 +249,12 @@ function module.options:Load()
 		line:SetPoint("RIGHT",-25,0)
 		line:SetHeight(25)
 		line._i = i
-		
+
 		local edit = ELib:Edit(line):Size(460,20):Point("LEFT",5,0):Tooltip(L.panelmarksAutoMarkMobName):OnChange(Tab2EditboxOnChange):Text(VMRT.MarksSimple.autoMarkNames[i] or "")
 		edit.backgroundText2 = ELib:Text(edit,"",12,"ChatFontNormal"):Point("LEFT",2,0):Point("RIGHT",-2,0):Color(.5,.5,.5):Right()
 		edit._i = i
 		line.edit = edit
-		
+
 		local marks = CreateFrame("Frame",nil,line)
 		marks:EnableMouse(true)
 		ELib:Border(marks,1,0.24,0.25,0.3,1,1)
@@ -279,23 +278,23 @@ function module.options:Load()
 		marks.list.refresh:SetSize(18,18)
 		marks.list.refresh:SetTexture([[Interface\AddOns\MRT\media\DiesalGUIcons16x256x128]])
 		marks.list.refresh:SetTexCoord(0.125,0.1875,0.5,0.625)
-		marks.list.refresh:SetVertexColor(1,1,1,0.7)	
+		marks.list.refresh:SetVertexColor(1,1,1,0.7)
 
 		marks:SetScript("OnMouseDown",Tab2MarksOnMouseDown)
-		
+
 		marks.state = VMRT.MarksSimple.autoMarkState[i] or "87654321"
-		
+
 		line.marks = marks
-		
+
 		line.Update = Tab2LineUpdate
 		line:Update()
-		
+
 		line.Background = line:CreateTexture(nil,"BACKGROUND")
 		line.Background:SetColorTexture(1,1,1,.15)
 		line.Background:SetPoint("TOPLEFT",-5)
 		line.Background:SetPoint("BOTTOMRIGHT",5)
 		line.Background:Hide()
-		
+
 		marks:SetScript("OnEnter",Tab2MarksListOnEnter)
 		marks:SetScript("OnLeave",Tab2MarksListOnLeave)
 	end
@@ -348,9 +347,8 @@ function module.options:Load()
 	end)
 
 	ELib:Text(self.t.tabs[2],L.panelmarksTab2Tooltip,11,"GameFontNormal"):Point("TOP",self.autoMarkLine[#self.autoMarkLine],"BOTTOM",0,-10):Point("LEFT",10,0):Point("RIGHT",-10,0):Color()
-	
 
-	self.buffMarkChkEnable = ELib:Check(self.t.tabs[3],L.Enable,VMRT.MarksSimple.buffMarkEnabled):AddColorState():Point(10,-10):OnClick(function(self) 
+	self.buffMarkChkEnable = ELib:Check(self.t.tabs[3],L.Enable,VMRT.MarksSimple.buffMarkEnabled):AddColorState():Point(10,-10):OnClick(function(self)
 		if self:GetChecked() then
 			VMRT.MarksSimple.buffMarkEnabled = true
 		else
@@ -358,7 +356,7 @@ function module.options:Load()
 		end
 		module:UpdateState()
 	end)
-	
+
 	local function Tab3LineUpdate(self,isFull)
 		local num = self._i
 
@@ -366,13 +364,13 @@ function module.options:Load()
 			self.edit:SetText(VMRT.MarksSimple.buffMarks[num] or "")
 			self.marks.state = VMRT.MarksSimple.buffMarksState[num] or "12345678"
 		end
-		
+
 		local spellID = VMRT.MarksSimple.buffMarks[num]
 		if type(spellID)=='string' then
 			spellID = spellID:gsub("%D","")
 		end
 		spellID = tonumber(spellID or "?")
-		if not spellID then		
+		if not spellID then
 			self.texture:SetTexture("Interface\\Icons\\INV_MISC_QUESTIONMARK")
 			self.text:SetText("")
 		else
@@ -380,7 +378,7 @@ function module.options:Load()
 			self.texture:SetTexture(spellTexture)
 			self.text:SetText(spellName)
 		end
-		
+
 		for i=1,8 do
 			local mark = self.marks.state:sub(i,i)
 			if mark ~= "" then
@@ -391,11 +389,11 @@ function module.options:Load()
 			if mark == self.marks.picked_mark then
 				self.marks.list[i]:SetAlpha(.7)
 			else
-				self.marks.list[i]:SetAlpha(1)			
+				self.marks.list[i]:SetAlpha(1)
 			end
 		end
 	end
-	
+
 	local function Tab3EditboxOnChange(self,isUser)
 		if not isUser then return end
 		local text = self:GetText()
@@ -427,7 +425,7 @@ function module.options:Load()
 			self.state = newState
 			self:GetParent():Update()
 		end
-	end	
+	end
 	local function Tab3MarksOnMouseDown(self,button)
 		self.picked_mark = nil
 		if button == "LeftButton" then
@@ -438,8 +436,8 @@ function module.options:Load()
 				self:GetParent():Update()
 				UpdateData()
 				return
-			end		
-		
+			end
+
 			self.picked = nil
 			for i=1,8 do
 				local x,y = ExRT.F.GetCursorPos(self.list[i])
@@ -469,7 +467,7 @@ function module.options:Load()
 					UpdateData()
 					break
 				end
-			end			
+			end
 		end
 	end
 	local function Tab3EditboxOnEnter(self)
@@ -500,21 +498,21 @@ function module.options:Load()
 		line:SetPoint("RIGHT",-25,0)
 		line:SetHeight(25)
 		line._i = i
-		
+
 		local edit = ELib:Edit(line):Size(140,20):Point("LEFT",5,0):Tooltip(L.panelmarksBuffMarkTooltip):OnChange(Tab3EditboxOnChange):Text(VMRT.MarksSimple.buffMarks[i] or "")
 		edit._i = i
 		edit:SetScript("OnEnter",Tab3EditboxOnEnter)
 		edit:SetScript("OnLeave",Tab3EditboxOnLeave)
 		line.edit = edit
-		
+
 		local texture = line:CreateTexture(nil, "BACKGROUND")
 		texture:SetPoint("LEFT",edit,"RIGHT",11,0)
 		texture:SetSize(24,24)
 		line.texture = texture
-		
+
 		local text = ELib:Text(line,"",11):Point("LEFT",texture,"RIGHT",5):Color():Size(290,0)
 		line.text = text
-		
+
 		local marks = CreateFrame("Frame",nil,line)
 		marks:EnableMouse(true)
 		ELib:Border(marks,1,0.24,0.25,0.3,1,1)
@@ -532,24 +530,24 @@ function module.options:Load()
 			marks.list[i]:SetTexture(i <= 8 and "Interface\\TargetingFrame\\UI-RaidTargetingIcon_"..i or [[Interface\AddOns\MRT\media\DiesalGUIcons16x256x128]])
 			if i == 9 then
 				marks.list[i]:SetTexCoord(0.125,0.1875,0.5,0.625)
-				marks.list[i]:SetVertexColor(1,1,1,0.7)			
+				marks.list[i]:SetVertexColor(1,1,1,0.7)
 			end
 		end
 		marks:SetScript("OnMouseDown",Tab3MarksOnMouseDown)
-		
+
 		marks.state = VMRT.MarksSimple.buffMarksState[i] or "12345678"
-		
+
 		line.marks = marks
-		
+
 		line.Update = Tab3LineUpdate
 		line:Update()
-		
+
 		line.Background = line:CreateTexture(nil,"BACKGROUND")
 		line.Background:SetColorTexture(1,1,1,.15)
 		line.Background:SetPoint("TOPLEFT",0,0)
 		line.Background:SetPoint("BOTTOMRIGHT",0,0)
 		line.Background:Hide()
-		
+
 		marks:SetScript("OnEnter",Tab3MarksListOnEnter)
 		marks:SetScript("OnLeave",Tab3MarksListOnLeave)
 	end
@@ -678,13 +676,13 @@ end
 function module.main:ADDON_LOADED()
 	VMRT = _G.VMRT
 	VMRT.MarksSimple = VMRT.MarksSimple or {}
-	
+
 	VMRT.MarksSimple.names = VMRT.MarksSimple.names or {}
 	VMRT.MarksSimple.autoMarkNames = VMRT.MarksSimple.autoMarkNames or {}
 	VMRT.MarksSimple.autoMarkState = VMRT.MarksSimple.autoMarkState or {}
 	VMRT.MarksSimple.buffMarks = VMRT.MarksSimple.buffMarks or {}
 	VMRT.MarksSimple.buffMarksState = VMRT.MarksSimple.buffMarksState or {}
-	
+
 	module:UpdateState()
 	module:RegisterSlash()
 	module:RegisterAddonMessage()
@@ -698,18 +696,17 @@ function module:slash(arg)
 			for i=1,8 do
 				local index = (patt-1)*8+i
 				if VMRT.MarksSimple.names[index] then
-					SetRaidTarget(VMRT.MarksSimple.names[index], i) 
+					SetRaidTarget(VMRT.MarksSimple.names[index], i)
 				end
 			end
 		elseif patt == 5 then
 			module:RegisterEvents('RAID_TARGET_UPDATE')
 			for i=1,8 do
-				SetRaidTarget("player", i) 
+				SetRaidTarget("player", i)
 			end
 		end
 	end
 end
-
 
 function module.main:RAID_TARGET_UPDATE()
 	if GetRaidTargetIndex("player") == 8 then
@@ -739,7 +736,6 @@ function module:addonMessage(sender, prefix, ...)
 		module.main.COMBAT_LOG_EVENT_UNFILTERED(nil,event,nil,nil,nil,nil,nil,nil,sender,nil,nil,spellID)
 	end
 end
-
 
 local guidToMark = {}
 local marksUsed = {}
@@ -772,8 +768,8 @@ local function placeOnTargetOrMouseover(unit)
 			local mark = FreeMark(name)
 			if mark > 0 then
 				guidToMark[guid] = mark
-				if GetRaidTargetIndex(unit) ~= mark then 
-					SetRaidTarget(unit, mark) 
+				if GetRaidTargetIndex(unit) ~= mark then
+					SetRaidTarget(unit, mark)
 				end
 				marksUsed[mark] = true
 				if FIX_UNIT_DEATH_ENCOUNTER then
@@ -791,8 +787,8 @@ local function placeOnTargetOrMouseover(unit)
 			local mark = FreeMark(mobID)
 			if mark > 0 then
 				guidToMark[guid] = mark
-				if GetRaidTargetIndex(unit) ~= mark then 
-					SetRaidTarget(unit, mark) 
+				if GetRaidTargetIndex(unit) ~= mark then
+					SetRaidTarget(unit, mark)
 				end
 				marksUsed[mark] = true
 				if FIX_UNIT_DEATH_ENCOUNTER then
@@ -847,7 +843,7 @@ function module.main.COMBAT_LOG_EVENT_UNFILTERED(_,event,_,sourceGUID,_,_,_,_,de
 	elseif event == "SPELL_AURA_REMOVED" then
 		if data_buffs[ spellId ] and VMRT_MarksSimple_buffMarkEnabled then
 			SetRaidTarget(destName, 0)
-		elseif spellId == 343135 then		
+		elseif spellId == 343135 then
 			ClearMark()
 			wipe(currentMarkBuffData)
 			FIX_CN_GENERALS = true

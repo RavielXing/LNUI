@@ -2,11 +2,9 @@ local _, tpm = ...
 local Flyout = {}
 tpm.Flyout = Flyout
 
-
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
-
 
 local IsSpellKnown = C_SpellBook.IsSpellKnown
 
@@ -15,14 +13,13 @@ local flyOutButtonsPool = {}
 local flyOutFrames = {}
 local flyOutFramesPool = {}
 
-
 local function CloseAllFlyouts()
 	for _, frame in ipairs(flyOutFrames) do
 		frame:Hide()
 	end
 end
 
-local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) 
+local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side)
 	local db = tpm:GetOptions()
 	local globalWidth, globalHeight = tpm:GetButtonSize()
 	local flyOutButton
@@ -30,7 +27,6 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side)
 		flyOutButton = table.remove(flyOutButtonsPool)
 	else
 		flyOutButton = CreateFrame("Button", nil, side == "LEFT" and TeleportMeButtonsFrameLeft or TeleportMeButtonsFrameRight, "SecureActionButtonTemplate")
-
 
 		function flyOutButton:SetFlyOutFrame(frame)
 			self.flyoutFrame = frame
@@ -53,7 +49,7 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side)
 
 		flyOutButton.icon = flyOutButton:CreateTexture(nil, "BACKGROUND")
 		flyOutButton.icon:SetAllPoints()
-		flyOutButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") 
+		flyOutButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 
 		flyOutButton:SetFrameStrata("HIGH")
 		flyOutButton:SetFrameLevel(101)
@@ -130,7 +126,7 @@ local function createFlyOutFrame(side, key)
 		flyOutFrame:SetPropagateMouseMotion(true)
 		flyOutFrame:SetScript("OnLeave", function(self)
 			GameTooltip:Hide()
-			if not InCombatLockdown() then 
+			if not InCombatLockdown() then
 				self:Hide()
 			end
 		end)
@@ -144,7 +140,6 @@ local function createFlyOutFrame(side, key)
 
 	return flyOutFrame
 end
-
 
 function Flyout:Create(flyoutData, side)
 	local db = tpm:GetOptions()
@@ -171,7 +166,7 @@ function Flyout:Create(flyoutData, side)
 		local rowNr = 1
 		local inverse = db["Teleports:Mage:Reverse"] and flyoutData.subtype == "mage"
 		local start, endLoop, step = 1, spells, 1
-		if inverse then 
+		if inverse then
 			start, endLoop, step = spells, 1, -1
 		end
 		for i = start, endLoop, step do

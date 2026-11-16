@@ -4,10 +4,9 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.layout = {}
 
-local allLayouts = {} 
-local knownPanels = {} 
-local defaultLayouts = {} 
-
+local allLayouts = {}
+local knownPanels = {}
+local defaultLayouts = {}
 
 rematch.events:Register(rematch.layout,"PLAYER_LOGIN",function(self)
     for _,layout in ipairs(rematch.layout.definitions) do
@@ -53,7 +52,7 @@ function rematch.layout:Register(layout)
 end
 
 function rematch.layout:GetLayout(layout)
-    local layoutName = layout 
+    local layoutName = layout
     if not layout or layout==C.CURRENT then
         layoutName = settings.CurrentLayout
     elseif layout==C.STANDALONE then
@@ -69,9 +68,9 @@ function rematch.layout:GetLayout(layout)
         layoutName = layout
     end
     if type(layoutName)=="string" then
-        if allLayouts[layoutName] then 
+        if allLayouts[layoutName] then
             return layoutName
-        else 
+        else
             local mode = tonumber(layoutName:sub(1,1))
             if mode then
                 return defaultLayouts[mode]
@@ -147,10 +146,10 @@ function rematch.layout:SummonView(view)
     end
     local panel = view.."Panel"
     if rematch[panel] and not rematch[panel]:IsVisible() then
-        if rematch.layout:GetMode()==0 then 
+        if rematch.layout:GetMode()==0 then
             local mode = rematch.layout:GetMode(C.MAXIMIZED)
             rematch.frame:Configure(mode.."-"..view)
-        else 
+        else
             rematch.layout:ChangeView(view)
         end
     end

@@ -4,22 +4,19 @@ local L = MDT.L
 local tinsert, pairs, ipairs, tonumber, type, floor, min, max, unpack, CreateFrame, MDTTooltip =
     table.insert, pairs, ipairs, tonumber, type, math.floor, math.min, math.max, unpack, CreateFrame, MDTTooltip
 
----Inline icon tags for map texts, e.g. {spell:2825} or {rt8}
----texts store the tags, they are turned into texture markup when the text is drawn
-
 local QUESTION_MARK_ICON = 134400
 local RAID_TARGET_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_"
---square class icons, zoomed like spell icons
+
 local CLASS_ICON_PATH = "Interface\\Icons\\ClassIcon_"
---modern role icons, the first atlas the client knows is used
+
 local ROLE_ATLASES = {
   tank = { "UI-LFG-RoleIcon-Tank", "roleicon-tiny-tank" },
   healer = { "UI-LFG-RoleIcon-Healer", "roleicon-tiny-healer" },
   dps = { "UI-LFG-RoleIcon-DPS", "roleicon-tiny-dps" },
 }
---fallback when none of the atlases exist
+
 local ROLE_ICON_TEXTURE = "Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES"
---left, right, top, bottom in pixels of the 64x64 role texture
+
 local ROLE_COORDS = {
   tank = { 0, 19, 22, 41 },
   healer = { 20, 39, 1, 20 },
@@ -30,7 +27,7 @@ local MARKER_NAMES = { "star", "circle", "diamond", "triangle", "moon", "square"
 local MARKER_ALIASES = { x = 7 }
 local CLASS_TOKENS = { "DEATHKNIGHT", "DEMONHUNTER", "DRUID", "EVOKER", "HUNTER", "MAGE", "MONK", "PALADIN", "PRIEST",
   "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR" }
---class tags use the class name like Method Raid Tools notes, english names work in every client language
+
 local ENGLISH_CLASS_NAMES = {
   DEATHKNIGHT = "Death Knight",
   DEMONHUNTER = "Demon Hunter",
@@ -47,8 +44,6 @@ local ENGLISH_CLASS_NAMES = {
   WARRIOR = "Warrior",
 }
 
----Icon cache
----spell icons are kept in the saved variables so tags still render where the spell api is restricted
 local sessionIcons = {}
 local pendingSpells = {}
 local spellLoadFrame
@@ -58,7 +53,7 @@ local function isUsableValue(value)
 end
 
 local savedIcons
----assumes the spell exists if the game does not give a usable answer
+
 local function spellExists(spellId)
   if not C_Spell.DoesSpellExist then return true end
   local exists = C_Spell.DoesSpellExist(spellId)
@@ -71,7 +66,7 @@ local function getSavedIcons()
   local db = MDT:GetDB()
   local build = select(2, GetBuildInfo())
   local cache = db.presetTextIconCache
-  --patches can change icons, start over with a new build
+
   if type(cache) ~= "table" or cache.build ~= build then
     cache = { build = build, icons = {} }
     db.presetTextIconCache = cache
@@ -85,7 +80,7 @@ local function onSpellDataLoaded(_, _, spellId, success)
   pendingSpells[spellId] = nil
   if not success then return end
   sessionIcons[spellId] = nil
-  --redraw once for all spells loaded in the same moment
+
   if spellLoadFrame.redrawQueued then return end
   spellLoadFrame.redrawQueued = true
   C_Timer.After(0.1, function()
@@ -97,8 +92,7 @@ end
 
 local requestedSpells = {}
 local function requestSpellData(spellId)
-  --request each spell once per session, a spell that loads without an icon would otherwise
-  --keep requesting and redrawing forever
+
   if requestedSpells[spellId] then return end
   requestedSpells[spellId] = true
   if not spellExists(spellId) then return end
@@ -111,7 +105,6 @@ local function requestSpellData(spellId)
   C_Spell.RequestLoadSpellData(spellId)
 end
 
----Parses spell and spec ids, rejects things like 1e9, 2.5 or ids too large for the game api
 local MAX_ID = 2147483647
 local function parseId(text)
   if type(text) ~= "string" or not text:match("^%d+$") or #text > 10 then return end
@@ -119,13 +112,10 @@ local function parseId(text)
   if id and id > 0 and id <= MAX_ID then return id end
 end
 
----the spec functions moved to C_SpecializationInfo, the globals are deprecated
 local function getSpecApi(name)
   return C_SpecializationInfo and C_SpecializationInfo[name] or _G[name]
 end
 
----Returns the icon of a spell, false if the spell does not exist and nil while it is loading
----dontSave keeps lookups like the picker search out of the saved variables
 function MDT:GetPresetTextSpellIcon(spellId, dontSave)
   local icon = sessionIcons[spellId]
   if icon ~= nil then
@@ -150,16 +140,14 @@ function MDT:GetPresetTextSpellIcon(spellId, dontSave)
   return icon
 end
 
----Returns the spell name in the client language, falls back to the given english name
 local function getSpellName(spellId, fallback)
   local name = C_Spell.GetSpellName(spellId)
   if isUsableValue(name) then return name end
   return fallback
 end
 
----Rendering
 local ZOOMED_COORDS = MDT.UI.Icon.ZOOMED_COORDS
---markup coords are in pixels of the given texture size, only their ratio matters
+
 local ZOOMED_MARKUP_SIZE = 1000
 local ZOOMED_MARKUP_COORDS = {}
 for i, coord in ipairs(ZOOMED_COORDS) do ZOOMED_MARKUP_COORDS[i] = floor(coord * ZOOMED_MARKUP_SIZE + 0.5) end
@@ -189,11 +177,11 @@ local function getMarkerIndex(name)
   local index = tonumber(name:match("^rt(%d)$"))
   if index and index >= 1 and index <= 8 then return index end
   for i, markerName in ipairs(MARKER_NAMES) do
-    --english and client language marker names
+
     if markerName == name or (_G["RAID_TARGET_"..i] or ""):lower() == name then return i end
   end
   if MARKER_ALIASES[name] then return MARKER_ALIASES[name] end
-  --localized marker names known by the chat
+
   return ICON_TAG_LIST and ICON_TAG_LIST[name]
 end
 
@@ -215,14 +203,12 @@ local function getClassIcon(token)
   return CLASS_ICON_PATH..token:lower()
 end
 
----Tags follow the Method Raid Tools note syntax, {spec:ID} is an addition
----returns texture, coords and their texture size or the atlas of the icon for a tag
 local function renderTag(tag)
   local name, argument = tag:match("^([^:]+):?(.*)$")
   if not name then return end
   name = name:lower()
   if name == "spell" then
-    --{spell:ID:size} is accepted, icons always match the font size
+
     local spellId = parseId(argument:match("^(%d+)"))
     if not spellId then return end
     local icon = MDT:GetPresetTextSpellIcon(spellId)
@@ -249,12 +235,8 @@ local function renderTag(tag)
   end
 end
 
---transparent, keeps the space of an icon in a text that draws the icon itself
 local BLANK_TEXTURE = "Interface\\AddOns\\MythicDungeonTools\\Textures\\Blank"
 
----Replaces icon tags with texture markup, unknown tags stay as they are
----icons collects every icon in order as { texture, coords from 0 to 1 } or { atlas },
----and leaves icons.blank of the same size in its place
 function MDT:RenderPresetTextTags(text, size, icons)
   size = max(1, floor(size + 0.5))
   if icons then icons.blank = textureMarkup(BLANK_TEXTURE, size) end
@@ -267,7 +249,7 @@ function MDT:RenderPresetTextTags(text, size, icons)
       else
         local iconCoords = { 0, 1, 0, 1 }
         for i, coord in ipairs(coords or {}) do iconCoords[i] = coord / textureSize end
-        --{icon:ID} gives file ids as text, markup accepts them but textures need numbers
+
         tinsert(icons, { texture = tonumber(texture) or texture, coords = iconCoords })
       end
       return icons.blank
@@ -277,7 +259,6 @@ function MDT:RenderPresetTextTags(text, size, icons)
   end))
 end
 
----Picker entries
 local entries
 
 local function addEntry(section, tag, texture, coords, textureSize, getName, searchTerms, spellId)
@@ -362,7 +343,6 @@ local function matchesSearch(entry, query)
   return false
 end
 
----Picker frame
 local PICKER_WIDTH, PICKER_HEIGHT = 300, 260
 local ICON_SIZE, ICON_SPACING = 20, 2
 local PADDING = 6
@@ -462,10 +442,9 @@ local function layoutPicker()
     y = y + ICON_SIZE + 8
   end
 
-  --a number searches for that spell id
   local spellId = parseId(query)
   if spellId then
-    --typing an id passes through every prefix of it, only cache icons that end up in texts
+
     local icon = MDT:GetPresetTextSpellIcon(spellId, true)
     if icon ~= false then
       placeSection(L["Spell ID"], { {
@@ -499,7 +478,6 @@ local function scrollPicker(_, delta)
   scrollFrame:SetVerticalScroll(value)
 end
 
----Flat search box in the style of the text style bar
 local SEARCH_HEIGHT = 20
 local function createSearchBox(parent)
   local search = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
@@ -562,7 +540,6 @@ local function createSearchBox(parent)
   return search
 end
 
----Creates the icon picker, onPick is called with the tag of the clicked icon
 function MDT:CreatePresetTextIconPicker(parent, onPick)
   if picker then return picker end
   picker = CreateFrame("Frame", "MDTPresetTextIconPicker", parent, "BackdropTemplate")
@@ -606,7 +583,7 @@ function MDT:CreatePresetTextIconPicker(parent, onPick)
   picker.noResults:Hide()
 
   picker:SetScript("OnShow", function()
-    --clearing the search lays out the picker through OnTextChanged
+
     if picker.search:GetText() ~= "" then
       picker.search:SetText("")
     else
@@ -617,7 +594,6 @@ function MDT:CreatePresetTextIconPicker(parent, onPick)
   return picker
 end
 
----Updates icons that finished loading while the picker is open
 function MDT:RefreshPresetTextIconPicker()
   if not picker or not picker:IsShown() then return end
   for i = 1, picker.buttonCount do

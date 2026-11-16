@@ -209,7 +209,7 @@ function lib.internal:RegisterTab(tab)
 	tab:HookScript("OnMouseUp", function(...) lib.internal:OnMouseUpInternal(...); end);
 	tab:HookScript("OnShow", function(...) lib.internal:OnShowInternal(...); end);
 	tab:HookScript("OnHide", function(...) lib.internal:OnHideInternal(...); end);
-	
+
 	self:PlaceTabs();
 end
 

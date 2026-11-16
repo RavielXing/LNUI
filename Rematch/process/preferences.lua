@@ -4,7 +4,7 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.preferences = {}
 
-local currentPreferences = {} 
+local currentPreferences = {}
 
 local function isPreferenceUsed(preference)
     return (preference and next(preference)) and true or false
@@ -154,18 +154,18 @@ end
 function rematch.preferences:HasCurrentPreferences()
 
     if isPreferenceUsed(settings.DefaultPreferences) then
-        return true 
+        return true
     end
 
     if isPreferenceUsed(rematch.preferences:GetTeamPreferences(settings.currentTeamID)) then
-        return true 
+        return true
     end
 
     if isPreferenceUsed(rematch.preferences:GetGroupPreferences(settings.currentTeamID and rematch.savedTeams[settings.currentTeamID] and rematch.savedTeams[settings.currentTeamID].groupID)) then
-        return true 
+        return true
     end
 
-    return false 
+    return false
 end
 
 function rematch.preferences:GetTeamPreferences(teamID)
@@ -241,7 +241,7 @@ end
 function rematch.preferences:TogglePause()
     rematch.preferences:SetPaused(not settings.PreferencesPaused)
     if rematch.menus:IsMenuOpen("QueueMenu") then
-        rematch.menus:RefreshMenus() 
+        rematch.menus:RefreshMenus()
     end
     rematch.queue:Process()
     local focus = GetMouseFoci()[1]
@@ -255,50 +255,50 @@ function rematch.preferences:IsPetPreferred(petID,preferences)
     if not preferences then
         preferences = self:GetCurrentPreferences()
     end
-    local petInfo = rematch.altInfo:Fetch(petID) 
-    local preferred = petInfo.level and petInfo.isOwned and petInfo.isSummonable 
+    local petInfo = rematch.altInfo:Fetch(petID)
+    local preferred = petInfo.level and petInfo.isOwned and petInfo.isSummonable
 
     if settings.PreferencesPaused then
-        return preferred 
+        return preferred
     end
 
     if settings.QueueSkipDead then
         if petInfo.isDead then
-            preferred = false 
+            preferred = false
         elseif settings.QueuePreferFullHP and petInfo.isInjured then
-            preferred = false 
+            preferred = false
         end
     end
 
-    if preferred then 
+    if preferred then
         if preferences.minHP then
             if preferences.allowMM and (petInfo.petType==6 or petInfo.petType==10) then
             else
                 local health = petInfo.maxHealth
                 if preferences.expectedDD then
                     if C.HINTS_OFFENSE[preferences.expectedDD][1]==petInfo.petType then
-                        health = health * 1.5 
+                        health = health * 1.5
                     elseif C.HINTS_OFFENSE[preferences.expectedDD][2]==petInfo.petType then
-                        health = health * 2/3 
+                        health = health * 2/3
                     end
                 end
                 if petInfo.maxHealth < preferences.minHP then
-                    preferred = false 
+                    preferred = false
                 end
             end
         end
         if preferences.maxHP and petInfo.maxHealth > preferences.maxHP then
-            preferred = false 
+            preferred = false
         end
         if preferences.minXP and petInfo.fullLevel < preferences.minXP then
-            if not (preferences.allowMM and (petInfo.petType==6 or petInfo.petType==10)) then 
-                preferred = false 
+            if not (preferences.allowMM and (petInfo.petType==6 or petInfo.petType==10)) then
+                preferred = false
             end
         end
         if preferences.maxXP then
             local level = petInfo.fullLevel
-            if preferences.maxXP == floor(preferences.maxXP) then 
-                level = floor(level) 
+            if preferences.maxXP == floor(preferences.maxXP) then
+                level = floor(level)
             end
             if level > preferences.maxXP then
                 preferred = false

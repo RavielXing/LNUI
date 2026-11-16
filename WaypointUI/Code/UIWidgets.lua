@@ -13,7 +13,7 @@ local UIDEF = {
     ItemMask  = UIKit.Define.Texture{ path = Path.Root .. "\\Art\\Shared\\Mask-ItemSlot" }
 }
 
-do 
+do
     local BACKGROUND_SIZE = UIKit.Define.Fill{ delta = -12 }
     local ITEM_SIZE = UIKit.Define.Fill{ delta = 4 }
 
@@ -59,7 +59,6 @@ do
                     :textJustifyH("RIGHT")
                     :textJustifyV("BOTTOM")
             })
-
 
         frame.Background = UIKit.GetElementById("Background", id)
         frame.BackgroundTexture = frame.Background:GetTextureFrame()

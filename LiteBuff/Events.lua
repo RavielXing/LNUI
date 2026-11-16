@@ -97,7 +97,6 @@ function spellFire:OnSpellsChanged()
 	methodPool.OnSpellUpdate = 1
 end
 
-
 local frame = CreateFrame("Frame", "LiteBuffFrame", UIParent, "SecureFrameTemplate")
 addon.frame = frame
 frame:SetSize(50, 50)

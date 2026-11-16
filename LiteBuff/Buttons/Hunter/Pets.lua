@@ -1,9 +1,6 @@
 
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
 
-
-
-
 local GetSpellTexture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
 
 local InCombatLockdown = InCombatLockdown
@@ -18,7 +15,7 @@ local L = addon.L
 local function SafeEqual(a, b)
 	if issecretvalue then
 		if issecretvalue(a) or issecretvalue(b) then
-			return false  
+			return false
 		end
 		return a == b
 	end
@@ -29,7 +26,7 @@ end
 local function SafeNotEmpty(s)
 	if not s then return false end
 	if issecretvalue and issecretvalue(s) then
-		return true  
+		return true
 	end
 	return type(s) == "string" and s ~= ""
 end
@@ -85,7 +82,7 @@ function button:PET_STABLE_UPDATE()
 	local maxIndex = 1
 	local i
 	for i = 1, 5 do
-		local icon, name 
+		local icon, name
 		local spellID, isKnown = GetFlyoutSlotInfo(9, i);
 		if spellID and isKnown then
 			icon = GetSpellTexture(spellID)
@@ -166,11 +163,10 @@ function button:OnTick()
 	end
 end
 
-
 function button:OnSpellUpdate()
 	if GetSpecialization() == 2 and not IsPlayerSpell(1223323) then
 		button:Hide()
-	else 
+	else
 		button:Show()
 	end
 end

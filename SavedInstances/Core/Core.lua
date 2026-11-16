@@ -2,9 +2,9 @@ local SI, L = unpack((select(2, ...)))
 
 local QTip = SI.Libs.QTip
 local db
-local maxdiff = 33 
-local maxcol = 4 
-local maxid = 4000 
+local maxdiff = 33
+local maxcol = 4
+local maxid = 4000
 
 local table, math, bit, string, pairs, ipairs, unpack, strsplit, time, type, wipe, tonumber, select, strsub =
   table, math, bit, string, pairs, ipairs, unpack, strsplit, time, type, wipe, tonumber, select, strsub
@@ -37,7 +37,7 @@ local GRAY_COLOR = { 0.5, 0.5, 0.5, 1 }
 local INSTANCE_SAVED, TRANSFER_ABORT_TOO_MANY_INSTANCES, NO_RAID_INSTANCES_SAVED = INSTANCE_SAVED, TRANSFER_ABORT_TOO_MANY_INSTANCES, NO_RAID_INSTANCES_SAVED
 
 local ALREADY_LOOTED = ERR_LOOT_GONE:gsub("%(.*%)", "")
-ALREADY_LOOTED = ALREADY_LOOTED:gsub("（.*）", "") 
+ALREADY_LOOTED = ALREADY_LOOTED:gsub("（.*）", "")
 
 local currency = SI.currency
 local QuestExceptions = SI.QuestExceptions
@@ -88,7 +88,7 @@ function SI:QuestInfo(questid)
   l = l and l:GetText()
   if not l or #l == 0 then
     return nil
-  end 
+  end
   return l, "\124cffffff00\124Hquest:" .. questid .. ":90\124h[" .. l .. "]\124h\124r"
 end
 
@@ -110,7 +110,7 @@ function SI:formatNumber(num, ismoney)
   end
   local post = ""
   if ismoney then
-    if num < 1000 * 10000 then 
+    if num < 1000 * 10000 then
       return GetMoneyString(num)
     end
     num = math.floor(num / 10000)
@@ -123,7 +123,7 @@ function SI:formatNumber(num, ismoney)
     local int = math.floor(num)
     local dec = num - int
     local t = tostring(int)
-    if #t > 4 then 
+    if #t > 4 then
       while #t > 3 do
         str = LARGE_NUMBER_SEPERATOR .. t:sub(-3) .. str
         t = t:sub(1, -4)
@@ -144,69 +144,57 @@ end
 
 SI.defaultDB = {
   DBVersion = 12,
-  History = {}, 
-  Toons = {}, 
-
-
-
-
-
-
-
-
-
-
-
-
+  History = {},
+  Toons = {},
 
   Indicators = {
-    D1Indicator = "BLANK", 
+    D1Indicator = "BLANK",
     D1Text = "KILLED/TOTAL",
-    D1Color = { 0, 0.6, 0 }, 
+    D1Color = { 0, 0.6, 0 },
     D1ClassColor = true,
     D2Indicator = "BLANK",
     D2Text = "KILLED/TOTALH",
-    D2Color = { 0, 1, 0 }, 
+    D2Color = { 0, 1, 0 },
     D2ClassColor = true,
     D3Indicator = "BLANK",
     D3Text = "KILLED/TOTALM",
-    D3Color = { 1, 0, 0 }, 
+    D3Color = { 1, 0, 0 },
     D3ClassColor = true,
     R0Indicator = "BLANK",
     R0Text = "KILLED/TOTAL",
-    R0Color = { 0.6, 0.6, 0 }, 
+    R0Color = { 0.6, 0.6, 0 },
     R0ClassColor = true,
     R1Indicator = "BLANK",
     R1Text = "KILLED/TOTAL",
-    R1Color = { 0.6, 0.6, 0 }, 
+    R1Color = { 0.6, 0.6, 0 },
     R1ClassColor = true,
     R2Indicator = "BLANK",
     R2Text = "KILLED/TOTAL",
-    R2Color = { 0.6, 0, 0 }, 
+    R2Color = { 0.6, 0, 0 },
     R2ClassColor = true,
     R3Indicator = "BLANK",
     R3Text = "KILLED/TOTALH",
-    R3Color = { 1, 1, 0 }, 
+    R3Color = { 1, 1, 0 },
     R3ClassColor = true,
     R4Indicator = "BLANK",
     R4Text = "KILLED/TOTALH",
-    R4Color = { 1, 0, 0 }, 
+    R4Color = { 1, 0, 0 },
     R4ClassColor = true,
     R5Indicator = "BLANK",
     R5Text = "KILLED/TOTALL",
-    R5Color = { 0, 0, 1 }, 
+    R5Color = { 0, 0, 1 },
     R5ClassColor = true,
     R6Indicator = "BLANK",
     R6Text = "KILLED/TOTAL",
-    R6Color = { 0, 1, 0 }, 
+    R6Color = { 0, 1, 0 },
     R6ClassColor = true,
     R7Indicator = "BLANK",
     R7Text = "KILLED/TOTALH",
-    R7Color = { 1, 1, 0 }, 
+    R7Color = { 1, 1, 0 },
     R7ClassColor = true,
     R8Indicator = "BLANK",
     R8Text = "KILLED/TOTALM",
-    R8Color = { 1, 0, 0 }, 
+    R8Color = { 1, 0, 0 },
     R8ClassColor = true,
   },
   Tooltip = {
@@ -225,7 +213,7 @@ SI.defaultDB = {
     NewFirst = true,
     RaidsFirst = true,
     NumberFormat = true,
-    CategorySort = "EXPANSION", 
+    CategorySort = "EXPANSION",
     ShowSoloCategory = false,
     ShowHints = true,
     ReportResets = true,
@@ -244,31 +232,31 @@ SI.defaultDB = {
     TrackPlayed = true,
     AugmentBonus = true,
     CurrencyValueColor = true,
-    Currency515 = true, 
-    Currency2588 = true, 
-    Currency3363 = true, 
-    Currency3508 = true, 
-    Currency3316 = true, 
-    Currency3448 = true, 
-    Currency3546 = true, 
-    Currency3028 = true, 
-    Currency3310 = true, 
-    Currency3418 = true, 
-    Currency3465 = true, 
-    Currency3509 = true, 
-    Currency3442 = true, 
-    Currency3443 = true, 
-    Currency3444 = true, 
-    Currency3445 = true, 
-    Currency3446 = true, 
+    Currency515 = true,
+    Currency2588 = true,
+    Currency3363 = true,
+    Currency3508 = true,
+    Currency3316 = true,
+    Currency3448 = true,
+    Currency3546 = true,
+    Currency3028 = true,
+    Currency3310 = true,
+    Currency3418 = true,
+    Currency3465 = true,
+    Currency3509 = true,
+    Currency3442 = true,
+    Currency3443 = true,
+    Currency3444 = true,
+    Currency3445 = true,
+    Currency3446 = true,
     CurrencyMax = false,
     CurrencyEarned = true,
     CurrencySortName = false,
     MythicKey = true,
     TimewornMythicKey = true,
     MythicKeyBest = true,
-    Emissary6 = false, 
-    Emissary7 = false, 
+    Emissary6 = false,
+    Emissary7 = false,
     EmissaryFullName = true,
     EmissaryShowCompleted = true,
     CombineEmissary = false,
@@ -277,14 +265,14 @@ SI.defaultDB = {
     Calling = true,
     CallingShowCompleted = true,
     CombineCalling = true,
-    Warfront1 = false, 
-    Warfront2 = false, 
+    Warfront1 = false,
+    Warfront2 = false,
     KeystoneReportTarget = "EXPORT",
   },
-  Instances = {}, 
+  Instances = {},
   MinimapIcon = { hide = false },
-  Quests = {}, 
-  QuestDB = { 
+  Quests = {},
+  QuestDB = {
     Daily = {},
     Weekly = {},
     Darkmoon = {},
@@ -319,7 +307,6 @@ function SI:SkinFrame(frame, name)
     end
   end
 end
-
 
 local function ColorCodeOpenRGB(r, g, b, a)
   return format("|c%02x%02x%02x%02x", math.floor(a * 255), math.floor(r * 255), math.floor(g * 255), math.floor(b * 255))
@@ -381,7 +368,7 @@ function SI:QuestCount(toonname)
   local t
   if toonname then
     t = SI and SI.db.Toons and SI.db.Toons[toonname]
-  else 
+  else
     t = db
   end
   if not t then
@@ -401,7 +388,6 @@ function SI:QuestCount(toonname)
   return dailycount, weeklycount
 end
 
-
 local function GetLastLockedInstance()
   local numsaved = GetNumSavedInstances()
   if numsaved > 0 then
@@ -419,29 +405,29 @@ function SI:normalizeName(str)
 end
 
 SI.transInstance = {
-  [543] = 188, 
-  [540] = 189, 
-  [542] = 187, 
-  [534] = 195, 
-  [509] = 160, 
-  [557] = 179, 
-  [556] = 180, 
-  [568] = 340, 
-  [1004] = 474, 
-  [600] = 215, 
-  [560] = 183, 
-  [531] = 161, 
-  [1228] = 897, 
-  [552] = 1011, 
-  [1516] = 1190, 
-  [1651] = 1347, 
-  [545] = 185, 
-  [1530] = 1353, 
-  [585] = 1154, 
-  [2235] = 1911, 
-  [725] = 320, 
-  [2515] = 2335, 
-  [550] = 193, 
+  [543] = 188,
+  [540] = 189,
+  [542] = 187,
+  [534] = 195,
+  [509] = 160,
+  [557] = 179,
+  [556] = 180,
+  [568] = 340,
+  [1004] = 474,
+  [600] = 215,
+  [560] = 183,
+  [531] = 161,
+  [1228] = 897,
+  [552] = 1011,
+  [1516] = 1190,
+  [1651] = 1347,
+  [545] = 185,
+  [1530] = 1353,
+  [585] = 1154,
+  [2235] = 1911,
+  [725] = 320,
+  [2515] = 2335,
+  [550] = 193,
 }
 
 function SI:FindInstance(name, raid)
@@ -468,7 +454,7 @@ function SI:FindInstance(name, raid)
   end
   for truename, info in pairs(SI.db.Instances) do
     local tname = SI:normalizeName(truename)
-    if (tname:find(nname, 1, true) or nname:find(tname, 1, true)) and info.Raid == raid then 
+    if (tname:find(nname, 1, true) or nname:find(tname, 1, true)) and info.Raid == raid then
       return truename, info.LFDID
     end
   end
@@ -547,88 +533,88 @@ function SI:CategorySize(category)
 end
 
 local _instance_exceptions = {
-  [48] = { 
-    12118, 
-    11982, 
-    12259, 
-    12057, 
-    12264, 
-    12056, 
-    12098, 
-    11988, 
-    12018, 
-    11502, 
+  [48] = {
+    12118,
+    11982,
+    12259,
+    12057,
+    12264,
+    12056,
+    12098,
+    11988,
+    12018,
+    11502,
   },
-  [50] = { 
-    12435, 
-    13020, 
-    12017, 
-    11983, 
-    14601, 
-    11981, 
-    14020, 
-    11583, 
+  [50] = {
+    12435,
+    13020,
+    12017,
+    11983,
+    14601,
+    11981,
+    14020,
+    11583,
   },
-  [161] = { 
-    15263, 
-    15543, 
-    15516, 
-    15510, 
-    15299, 
-    15509, 
-    15276, 
-    15517, 
-    15727, 
+  [161] = {
+    15263,
+    15543,
+    15516,
+    15510,
+    15299,
+    15509,
+    15276,
+    15517,
+    15727,
   },
-  [176] = { 
-    17257, 
+  [176] = {
+    17257,
   },
-  [177] = { 
-    18831, 
-    19044, 
+  [177] = {
+    18831,
+    19044,
   },
-  [193] = { 
-    19514, 
-    19516, 
-    18805, 
-    19622, 
+  [193] = {
+    19514,
+    19516,
+    18805,
+    19622,
   },
-  [194] = { 
-    21216, 
-    21217, 
-    21215, 
-    21214, 
-    21213, 
-    21212, 
+  [194] = {
+    21216,
+    21217,
+    21215,
+    21214,
+    21213,
+    21212,
   },
-  [195] = { 
-    17767, 
-    17808, 
-    17888, 
-    17842, 
-    17968, 
+  [195] = {
+    17767,
+    17808,
+    17888,
+    17842,
+    17968,
   },
-  [196] = { 
-    22887, 
-    22898, 
-    22841, 
-    22871, 
-    22948, 
-    22856, 
-    22947, 
-    23426, 
-    22917, 
+  [196] = {
+    22887,
+    22898,
+    22841,
+    22871,
+    22948,
+    22856,
+    22947,
+    23426,
+    22917,
   },
-  [199] = { 
-    24850, 
-    24882, 
-    25038, 
-    25166, 
-    25741, 
-    25315, 
+  [199] = {
+    24850,
+    24882,
+    25038,
+    25166,
+    25741,
+    25315,
   },
-  [1347] = { total = 8 }, 
-  [1701] = { total = 4 }, 
+  [1347] = { total = 8 },
+  [1701] = { total = 4 },
 }
 
 function SI:instanceException(LFDID)
@@ -636,7 +622,7 @@ function SI:instanceException(LFDID)
     return nil
   end
   local exc = _instance_exceptions[LFDID]
-  if exc then 
+  if exc then
     local total = 0
     for idx, id in ipairs(exc) do
       if type(id) == "number" then
@@ -781,23 +767,23 @@ local function DifficultyString(instance, diff, toon, expired, killoverride, tot
     setting = "D1"
   else
     local inst = SI.db.Instances[instance]
-    if not inst or not inst.Raid then 
-      if diff == 2 then 
+    if not inst or not inst.Raid then
+      if diff == 2 then
         setting = "D2"
-      elseif diff == 23 then 
+      elseif diff == 23 then
         setting = "D3"
-      else 
+      else
         setting = "D1"
       end
-    elseif inst.Expansion == 0 then 
+    elseif inst.Expansion == 0 then
       setting = "R0"
-    elseif diff >= 3 and diff <= 7 then 
+    elseif diff >= 3 and diff <= 7 then
       setting = "R" .. (diff - 2)
-    elseif diff >= 14 and diff <= 16 then 
+    elseif diff >= 14 and diff <= 16 then
       setting = "R" .. (diff - 8)
-    elseif diff == 17 then 
+    elseif diff == 17 then
       setting = "R5"
-    else 
+    else
       setting = "D1"
     end
   end
@@ -827,7 +813,7 @@ local function DifficultyString(instance, diff, toon, expired, killoverride, tot
     else
       killed, total = SI:instanceBosses(instance, toon, diff)
     end
-    if killed == 0 and total == 0 then 
+    if killed == 0 and total == 0 then
       killed = "*"
       total = "*"
     elseif killed == 1 and total == 1 and not expired then
@@ -842,7 +828,7 @@ end
 function SI:UpdateInstanceData()
   if SI.instancesUpdated then
     return
-  end 
+  end
   SI.instancesUpdated = true
   local added = 0
   local lfdid_to_name = {}
@@ -871,7 +857,7 @@ function SI:UpdateInstanceData()
     end
     info.name = info.name or ("UNKNOWN" .. eid)
     local instance = SI.db.Instances[info.name]
-    if info.remove then 
+    if info.remove then
       SI.db.Instances[info.name] = nil
       SI.WorldBosses[eid] = nil
     else
@@ -909,13 +895,13 @@ function SI:UpdateInstanceData()
         SI:Debug("Ignoring unmatched entry in instance database: " .. instname)
       end
     elseif instname == truename then
-    else 
+    else
       local trueinst = SI.db.Instances[truename]
       if not trueinst or trueinst == inst then
         SI:Debug("Merge error in UpdateInstanceData: " .. truename)
       else
         for key, info in pairs(inst) do
-          if key:find(" - ") then 
+          if key:find(" - ") then
             if trueinst[key] then
               SI:Debug("Merge conflict on " .. truename .. ":" .. instname .. ":" .. key)
               conflicts = conflicts + 1
@@ -932,7 +918,7 @@ function SI:UpdateInstanceData()
     end
   end
 
-  Config:BuildOptions() 
+  Config:BuildOptions()
 
   starttime = debugprofilestop() - starttime
   SI:Debug("UpdateInstanceData(): completed in %.3f ms : %d added, %d renames, %d merges, %d conflicts.", starttime, added, renames, merges, conflicts)
@@ -954,8 +940,8 @@ function SI:UpdateInstance(id)
   end
   if name:find(PVP_RATED_BATTLEGROUND) then
     return nil, nil, true
-  end 
-  if id == 1347 then 
+  end
+  if id == 1347 then
     name = SPLASH_LEGION_NEW_7_1_RIGHT_TITLE
     expansionLevel = 6
     recLevel = 110
@@ -963,11 +949,11 @@ function SI:UpdateInstance(id)
     isHoliday = false
     typeID = TYPEID_DUNGEON
     subtypeID = LFG_SUBTYPEID_HEROIC
-  elseif id == 1911 then 
+  elseif id == 1911 then
     local _
     _, typeID, subtypeID, _, _, recLevel, _, _, expansionLevel, _, _, difficulty, maxPlayers, _, isHoliday, _, _, _, name = GetLFGDungeonInfo(2004)
   end
-  if subtypeID == LFG_SUBTYPEID_SCENARIO and typeID ~= TYPEID_RANDOM_DUNGEON then 
+  if subtypeID == LFG_SUBTYPEID_SCENARIO and typeID ~= TYPEID_RANDOM_DUNGEON then
     return nil, nil, true
   end
   if difficulty == 7 or difficulty == 17 then
@@ -977,27 +963,27 @@ function SI:UpdateInstance(id)
     return nil, nil, true
   end
   if typeID == 1 and subtypeID == 5 and difficulty == 14 and maxPlayers == 25 then
-    return nil, nil, true 
-  end
-  if id == 1966 then 
     return nil, nil, true
   end
-  if id == 1661 then 
+  if id == 1966 then
     return nil, nil, true
   end
-  if id == 1508 then 
+  if id == 1661 then
     return nil, nil, true
   end
-  if id == 1428 then 
+  if id == 1508 then
     return nil, nil, true
   end
-  if id == 852 and expansionLevel == 5 then 
-    return nil, nil, true 
-  end
-  if id == 767 then 
+  if id == 1428 then
     return nil, nil, true
   end
-  if id == 768 then 
+  if id == 852 and expansionLevel == 5 then
+    return nil, nil, true
+  end
+  if id == 767 then
+    return nil, nil, true
+  end
+  if id == 768 then
     return nil, nil, true
   end
 
@@ -1010,7 +996,7 @@ function SI:UpdateInstance(id)
   end
   SI.db.Instances[name] = instance
   instance.Show = instance.Show or "saved"
-  instance.Encounters = nil 
+  instance.Encounters = nil
   instance.LFDupdated = nil
   instance.LFDID = id
   instance.Holiday = isHoliday or nil
@@ -1020,7 +1006,7 @@ function SI:UpdateInstance(id)
   end
   if recLevel > 0 and recLevel < instance.RecLevel then
     instance.RecLevel = recLevel
-  end 
+  end
   instance.Raid = (maxPlayers > 5 or ((maxPlayers == 0 or maxPlayers == 5) and typeID == 2))
   if typeID == TYPEID_RANDOM_DUNGEON then
     instance.Random = true
@@ -1075,26 +1061,26 @@ function SI:UpdateToonData()
     end
     if (i.Holiday and SI.activeHolidays[instance]) or (i.Random and not i.Holiday) then
       local id = i.LFDID
-      GetLFGDungeonInfo(id) 
+      GetLFGDungeonInfo(id)
       local donetoday, money = GetLFGDungeonRewards(id)
       if
         donetoday
         and (
-          id == 301 
-          or id == 434 
-          or id == 744 
-          or id == 995 
-          or id == 1146 
-          or id == 1453 
-          or id == 1971 
-          or id == 2274 
-          or id == 2634 
-          or id == 2874 
-          or id == 3076 
-          or id == 3143 
-          or id == 2714 
+          id == 301
+          or id == 434
+          or id == 744
+          or id == 995
+          or id == 1146
+          or id == 1453
+          or id == 1971
+          or id == 2274
+          or id == 2634
+          or id == 2874
+          or id == 3076
+          or id == 3143
+          or id == 2714
         )
-      then 
+      then
         donetoday = false
       end
       if nextreset and donetoday and (i.Holiday or (money and money > 0)) then
@@ -1123,14 +1109,14 @@ function SI:UpdateToonData()
     for i = 1, 10 do
       local c = _G["ChatFrame" .. i]
       if c and c:IsEventRegistered("TIME_PLAYED_MSG") then
-        c:UnregisterEvent("TIME_PLAYED_MSG") 
+        c:UnregisterEvent("TIME_PLAYED_MSG")
         SI.playedreg[c] = true
       end
     end
     RequestTimePlayed()
   end
   t.LFG1 = SI:GetTimeToTime(GetLFGRandomCooldownExpiration()) or t.LFG1
-  t.LFG2 = SI:GetTimeToTime(SI:GetPlayerAuraExpirationTime(71041)) or t.LFG2 
+  t.LFG2 = SI:GetTimeToTime(SI:GetPlayerAuraExpirationTime(71041)) or t.LFG2
   if t.LFG2 then
     SI:updateSpellTip(71041)
   end
@@ -1151,7 +1137,7 @@ function SI:UpdateToonData()
     ti.Quests = ti.Quests or {}
   end
   local IL, ILe, ILPvp = GetAverageItemLevel()
-  if IL and tonumber(IL) and tonumber(IL) > 0 then 
+  if IL and tonumber(IL) and tonumber(IL) > 0 then
     t.IL, t.ILe = tonumber(IL), tonumber(ILe)
   end
   if ILPvp and tonumber(ILPvp) > 0 then
@@ -1191,7 +1177,7 @@ function SI:UpdateToonData()
     end
     Calling:OnDailyReset()
     t.DailyResetTime = nextreset
-    if not db.DailyResetTime or (db.DailyResetTime < time()) then 
+    if not db.DailyResetTime or (db.DailyResetTime < time()) then
       for id, qi in pairs(db.Quests) do
         if qi.isDaily then
           db.Quests[id] = nil
@@ -1255,7 +1241,7 @@ function SI:UpdateToonData()
       if not qi.isDaily and (qi.Expires or 0) < time() then
         ti.Quests[id] = nil
       end
-      if QuestExceptions[id] == "Regular" then 
+      if QuestExceptions[id] == "Regular" then
         ti.Quests[id] = nil
       end
     end
@@ -1281,7 +1267,7 @@ function SI:UpdateToonData()
       ti.MythicKeyBest.ResetTime = SI:GetNextWeeklyResetTime()
     end
   end
-  for id, qi in pairs(db.Quests) do 
+  for id, qi in pairs(db.Quests) do
     if not qi.isDaily and (qi.Expires or 0) < time() then
       db.Quests[id] = nil
     end
@@ -1354,7 +1340,7 @@ local function SI_GetQuestReward()
   local isAccount = C_QuestLog.IsAccountQuest(id)
 
   local link = GetQuestLink(id)
-  if id > 1 then 
+  if id > 1 then
     local t, l = SI:QuestInfo(id)
     if not (link and #link > 0) then
       link = l
@@ -1411,7 +1397,7 @@ local function SI_GetQuestReward()
     scope = db
     if t.Quests then
       t.Quests[id] = nil
-    end 
+    end
   end
   scope.Quests = scope.Quests or {}
   scope.Quests[id] = qinfo
@@ -1555,7 +1541,7 @@ hoverTooltip.ShowQuestTooltip = function(cell, arg, ...)
     local qi = t.Quests[id]
     local line = indicatortip:AddLine()
     local link = qi.Link
-    if not link then 
+    if not link then
       if qi.Title and qi.Title:find("(" .. LOOT .. ")") then
         link = qi.Title
       else
@@ -1861,7 +1847,7 @@ hoverTooltip.ShowAccountSummary = function(cell, arg, ...)
   local tmaxtoons = 0
   local warbandMoney = C_Bank.FetchDepositedMoney(Enum.BankType.Account)
   local r = {}
-  for toon, t in pairs(SI.db.Toons) do 
+  for toon, t in pairs(SI.db.Toons) do
     local realm = toon:match(" %- (.+)$")
     local money = t.Money or 0
     tmoney = tmoney + money
@@ -1889,7 +1875,7 @@ hoverTooltip.ShowAccountSummary = function(cell, arg, ...)
     return a.money > b.money
   end)
   for _, ri in ipairs(rmoney) do
-    if ri.money > 10000 * 10000 then 
+    if ri.money > 10000 * 10000 then
       indicatortip:AddLine(ri.realm .. " " .. MONEY, SI:formatNumber(ri.money, true))
     end
   end
@@ -1994,8 +1980,8 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
   end
   if
     id > 0 and (
-      (thisinstance.Raid and (diff == 5 or diff == 6 or diff == 16)) 
-      or (diff == 23) 
+      (thisinstance.Raid and (diff == 5 or diff == 6 or diff == 16))
+      or (diff == 23)
     )
   then
     local n = indicatortip:AddLine()
@@ -2010,18 +1996,18 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
         local bits = tonumber(link:match(":(%d+)\124h"))
         if db.Toons[toon].Faction == "Alliance" then
           bits = bit.band(bits, 0x3134D)
-          if bit.band(bits, 0x1) > 0 then 
+          if bit.band(bits, 0x1) > 0 then
             bits = bit.bor(bits, 0x2)
           end
-          if bit.band(bits, 0x4) > 0 then 
+          if bit.band(bits, 0x4) > 0 then
             bits = bit.bor(bits, 0x10)
           end
         else
           bits = bit.band(bits, 0x3135A)
-          if bit.band(bits, 0x2) > 0 then 
+          if bit.band(bits, 0x2) > 0 then
             bits = bit.bor(bits, 0x1)
           end
-          if bit.band(bits, 0x10) > 0 then 
+          if bit.band(bits, 0x10) > 0 then
             bits = bit.bor(bits, 0x4)
           end
         end
@@ -2197,7 +2183,7 @@ hoverTooltip.ShowCurrencySummary = function(cell, arg, ...)
   local total = 0
   local tmax
   local temp = {}
-  for toon, t in pairs(SI.db.Toons) do 
+  for toon, t in pairs(SI.db.Toons) do
     local ci = t.currency and t.currency[idx]
     if ci and ci.amount then
       tmax = tmax or ci.totalMax
@@ -2259,9 +2245,9 @@ function SI:toonInit()
   ti.Quests = ti.Quests or {}
   ti.Skills = ti.Skills or {}
   ti.Progress = ti.Progress or {}
-  ti.DailyWorldQuest = nil 
-  ti.Artifact = nil 
-  ti.Cloak = nil 
+  ti.DailyWorldQuest = nil
+  ti.Artifact = nil
+  ti.Cloak = nil
   ti.DailyResetTime = ti.DailyResetTime or SI:GetNextDailyResetTime()
   ti.WeeklyResetTime = ti.WeeklyResetTime or SI:GetNextWeeklyResetTime()
 end
@@ -2281,7 +2267,7 @@ function SI:OnInitialize()
   db = db or SavedInstancesDB
   SI.db = db
   SI:toonInit()
-  db.Lockouts = nil 
+  db.Lockouts = nil
   db.History = db.History or {}
   db.Emissary = db.Emissary or SI.defaultDB.Emissary
   db.Quests = db.Quests or SI.defaultDB.Quests
@@ -2300,12 +2286,12 @@ function SI:OnInitialize()
   end
   for toon, t in pairs(SI.db.Toons) do
     t.Order = t.Order or 50
-    if t.currency then 
+    if t.currency then
       for idx, ci in pairs(t.currency) do
         if
           (ci.amount == 0 and (ci.weeklyMax == 0 or ci.totalMax == 0))
-          or ci.amount == nil 
-          or not currtmp[idx] 
+          or ci.amount == nil
+          or not currtmp[idx]
         then
           t.currency[idx] = nil
         end
@@ -2318,8 +2304,8 @@ function SI:OnInitialize()
       db.QuestDB.Daily[qid] = nil
     end
   end
-  for qid, escope in pairs(QuestExceptions) do 
-    local val = -1 
+  for qid, escope in pairs(QuestExceptions) do
+    local val = -1
     for scope, qdb in pairs(db.QuestDB) do
       val = qdb[qid] or val
       qdb[qid] = nil
@@ -2329,7 +2315,7 @@ function SI:OnInitialize()
     end
   end
   RequestRatedInfo()
-  RequestRaidInfo() 
+  RequestRaidInfo()
   RequestLFDPlayerLockInfo()
   SI.dataobject = SI.Libs.LDB
     and SI.Libs.LDB:NewDataObject("SavedInstances", {
@@ -2403,8 +2389,8 @@ function SI:OnEnable()
   self:RegisterEvent("PLAYER_LOGOUT", function()
     SI.logout = true
     SI:UpdateToonData()
-  end) 
-  self:RegisterEvent("LFG_COMPLETION_REWARD", "RefreshLockInfo") 
+  end)
+  self:RegisterEvent("LFG_COMPLETION_REWARD", "RefreshLockInfo")
   self:RegisterEvent("BOSS_KILL")
   self:RegisterEvent("ENCOUNTER_END")
   self:RegisterEvent("TIME_PLAYED_MSG", function(_, total, level)
@@ -2416,7 +2402,7 @@ function SI:OnEnable()
     SI.PlayedTime = time()
     if SI.playedpending then
       for c, _ in pairs(SI.playedreg) do
-        c:RegisterEvent("TIME_PLAYED_MSG") 
+        c:RegisterEvent("TIME_PLAYED_MSG")
       end
       SI.playedpending = false
     end
@@ -2440,7 +2426,7 @@ function SI:OnEnable()
   end
   SI.resetDetect:SetScript("OnEvent", SI.HistoryEvent)
   C_ChatInfo.RegisterAddonMessagePrefix("SavedInstances")
-  SI:HistoryEvent("PLAYER_ENTERING_WORLD") 
+  SI:HistoryEvent("PLAYER_ENTERING_WORLD")
   SI:specialQuests()
   SI:updateRealmMap()
 end
@@ -2465,12 +2451,12 @@ function SI:OnDisable()
   SI.resetDetect:SetScript("OnEvent", nil)
 end
 
-function SI:RequestLockInfo() 
+function SI:RequestLockInfo()
   RequestRaidInfo()
   RequestLFDPlayerLockInfo()
 end
 
-function SI:RefreshLockInfo() 
+function SI:RefreshLockInfo()
   local now = GetTime()
   if now > (SI.lastrefreshlock or 0) + 1 then
     SI.lastrefreshlock = now
@@ -2492,11 +2478,11 @@ function SI:CheckSystemMessage(event, msg)
   local inst, t = IsInInstance()
   if
     inst
-    and (t == "party" or t == "raid") 
+    and (t == "party" or t == "raid")
     and (
-      msg:find(INSTANCE_SAVED) 
+      msg:find(INSTANCE_SAVED)
       or msg:find(currency_msg)
-    ) 
+    )
   then
     SI:RefreshLockInfo()
   end
@@ -2507,24 +2493,24 @@ function SI:updateRealmMap()
   local lmap = GetAutoCompleteRealms()
   local rmap = SI.db.RealmMap or {}
   SI.db.RealmMap = rmap
-  if lmap and next(lmap) then 
+  if lmap and next(lmap) then
     table.sort(lmap)
-    local mapid = rmap[realm] 
+    local mapid = rmap[realm]
     if not mapid then
       for _, r in ipairs(lmap) do
         mapid = mapid or rmap[r]
       end
     end
-    if mapid then 
+    if mapid then
       local oldmap = rmap[mapid]
       if oldmap and #lmap > #oldmap then
         rmap[mapid] = lmap
       end
-    else 
+    else
       mapid = #rmap + 1
       rmap[mapid] = lmap
     end
-    for _, r in ipairs(rmap[mapid]) do 
+    for _, r in ipairs(rmap[mapid]) do
       rmap[r] = mapid
     end
   end
@@ -2547,16 +2533,16 @@ function SI:ENCOUNTER_END(event, encounterID, encounterName, difficultyID, raidS
   SI:Debug("ENCOUNTER_END:%s:%s:%s:%s:%s", tostring(encounterID), tostring(encounterName), tostring(difficultyID), tostring(raidSize), tostring(endStatus))
   if endStatus ~= 1 then
     return
-  end 
+  end
   self:RefreshLockInfo()
   SI:BossRecord(SI.thisToon, encounterName, difficultyID)
 end
 
 function SI:BOSS_KILL(event, encounterID, encounterName, ...)
-  SI:Debug("BOSS_KILL:%s:%s", tostring(encounterID), tostring(encounterName)) 
+  SI:Debug("BOSS_KILL:%s:%s", tostring(encounterID), tostring(encounterName))
   local name = encounterName
   if name and type(name) == "string" then
-    name = name:gsub(",.*$", "") 
+    name = name:gsub(",.*$", "")
     name = strtrim(name)
     self:BossModEncounterEnd("BOSS_KILL", name)
   end
@@ -2587,7 +2573,7 @@ local function doExplicitReset(instancemsg, failed)
     end
     if SI.db.Tooltip.ReportResets then
       local msg = instancemsg or RESET_INSTANCES
-      msg = msg:gsub("\1241.+;.+;", "") 
+      msg = msg:gsub("\1241.+;.+;", "")
       C_ChatInfo.SendChatMessage("<" .. "SavedInstances" .. "> " .. msg, reportchan)
     end
   end
@@ -2601,7 +2587,7 @@ for k, v in pairs(resetfails) do
 end
 local raiddiffmsg = ERR_RAID_DIFFICULTY_CHANGED_S:gsub("%%s", ".+")
 local dungdiffmsg = ERR_DUNGEON_DIFFICULTY_CHANGED_S:gsub("%%s", ".+")
-local delaytime = 3 
+local delaytime = 3
 function SI.HistoryEvent(f, evt, ...)
   if evt == "CHAT_MSG_ADDON" then
     local prefix, message, channel, sender = ...
@@ -2614,31 +2600,31 @@ function SI.HistoryEvent(f, evt, ...)
   elseif evt == "CHAT_MSG_SYSTEM" then
     local msg = ...
     if issecretvalue(msg) then return end
-    if msg:match("^" .. resetmsg .. "$") then 
+    if msg:match("^" .. resetmsg .. "$") then
       doExplicitReset(msg)
-    elseif msg:match("^" .. INSTANCE_SAVED .. "$") then 
+    elseif msg:match("^" .. INSTANCE_SAVED .. "$") then
       SI:ScheduleTimer("HistoryUpdate", delaytime + 1)
-    elseif (msg:match("^" .. raiddiffmsg .. "$") or msg:match("^" .. dungdiffmsg .. "$")) and not SI:histZoneKey() then 
+    elseif (msg:match("^" .. raiddiffmsg .. "$") or msg:match("^" .. dungdiffmsg .. "$")) and not SI:histZoneKey() then
       SI:HistoryUpdate(true)
     elseif msg:match(TRANSFER_ABORT_TOO_MANY_INSTANCES) then
       SI:HistoryUpdate(false, true)
     else
       for _, m in pairs(resetfails) do
         if msg:match("^" .. m .. "$") then
-          doExplicitReset(msg, true) 
+          doExplicitReset(msg, true)
         end
       end
     end
-  elseif evt == "INSTANCE_BOOT_START" then 
+  elseif evt == "INSTANCE_BOOT_START" then
     SI:HistoryUpdate(true)
-  elseif evt == "INSTANCE_BOOT_STOP" and SI:InGroup() then 
+  elseif evt == "INSTANCE_BOOT_STOP" and SI:InGroup() then
     SI.delayedReset = false
   elseif
     evt == "GROUP_ROSTER_UPDATE"
     and SI.histInGroup
-    and not SI:InGroup() 
+    and not SI:InGroup()
     and not SI:histZoneKey()
-  then 
+  then
     SI:HistoryUpdate(true)
   elseif evt == "PLAYER_ENTERING_WORLD" or evt == "ZONE_CHANGED_NEW_AREA" or evt == "RAID_INSTANCE_WELCOME" then
     local waittime = delaytime + math.max(0, 10 - GetFramerate())
@@ -2647,23 +2633,23 @@ function SI.HistoryEvent(f, evt, ...)
   end
 end
 
-SI.histReapTime = 60 * 60 
-SI.histLimit = 10 
+SI.histReapTime = 60 * 60
+SI.histLimit = 10
 function SI:histZoneKey()
   local instname, insttype, diff, diffname, maxPlayers, playerDifficulty, isDynamicInstance = GetInstanceInfo()
-  if insttype == nil or insttype == "none" or insttype == "arena" or insttype == "pvp" then 
+  if insttype == nil or insttype == "none" or insttype == "arena" or insttype == "pvp" then
     return nil
   end
-  if diff == 208 then 
+  if diff == 208 then
     return nil
   end
-  if (IsInLFGDungeon() or IsInScenarioGroup()) and diff ~= 19 and diff ~= 17 then 
+  if (IsInLFGDungeon() or IsInScenarioGroup()) and diff ~= 19 and diff ~= 17 then
     return nil
   end
-  if C_Garrison.IsOnGarrisonMap() then 
+  if C_Garrison.IsOnGarrisonMap() then
     return nil
   end
-  if C_Housing.IsOnNeighborhoodMap() then 
+  if C_Housing.IsOnNeighborhoodMap() then
     return nil
   end
   local truename = SI:FindInstance(instname, insttype == "raid")
@@ -2675,7 +2661,7 @@ function SI:histZoneKey()
       locked = true
     end
   end
-  if diff == 1 and maxPlayers == 5 then 
+  if diff == 1 and maxPlayers == 5 then
     locked = false
   end
   local toonstr = SI.thisToon
@@ -2695,7 +2681,7 @@ end
 
 function SI:HistoryUpdate(forcereset, forcemesg)
   SI.db.histGeneration = SI.db.histGeneration or 1
-  if forcereset and SI:histZoneKey() then 
+  if forcereset and SI:histZoneKey() then
     SI:Debug("HistoryUpdate reset delayed")
     SI.delayedReset = true
   end
@@ -2726,7 +2712,7 @@ function SI:HistoryUpdate(forcereset, forcemesg)
     if not nz then
       nz = { create = now, desc = newdesc }
       SI.db.History[newzone] = nz
-      if locked then 
+      if locked then
         SI.db.History[newzone .. ":" .. SI.db.histGeneration] = nil
       end
     end
@@ -2735,7 +2721,7 @@ function SI:HistoryUpdate(forcereset, forcemesg)
   local livecnt = 0
   local oldestkey, oldesttime
   for zk, zi in pairs(SI.db.History) do
-    if now > zi.last + SI.histReapTime or zi.last > (now + 3600) then 
+    if now > zi.last + SI.histReapTime or zi.last > (now + 3600) then
       SI:Debug("Reaping %s", zi.desc)
       SI.db.History[zk] = nil
     else
@@ -2785,7 +2771,7 @@ function SI.histTextUpdate(self, elap)
   SI:HistoryUpdate()
 end
 
-local function localarr(name) 
+local function localarr(name)
   name = "localarr#" .. name
   SI[name] = SI[name] or {}
   return wipe(SI[name])
@@ -2844,14 +2830,14 @@ function SI:QuestRefresh(recoverdaily, nextreset, weeklyreset)
         if
           tonumber(qid)
           and C_QuestLog.IsQuestFlaggedCompleted(qid)
-          and not questlist[qid] 
+          and not questlist[qid]
           and (list.expires == nil or list.expires > now)
-        then 
+        then
           local title, link = SI:QuestInfo(qid)
           if title then
             local found
             for _, info in pairs(questlist) do
-              if title == info.Title then 
+              if title == info.Title then
                 found = true
                 break
               end
@@ -2879,17 +2865,17 @@ function SI:Refresh(recoverdaily)
   if not SI.instancesUpdated then
     SI.RefreshPending = true
     return
-  end 
+  end
   local nextreset = SI:GetNextDailyResetTime()
-  if not nextreset or ((nextreset - time()) > (24 * 3600 - 5 * 60)) then 
+  if not nextreset or ((nextreset - time()) > (24 * 3600 - 5 * 60)) then
     SI:Debug("Skipping SI:Refresh() near daily reset")
     SI:UpdateToonData()
     return
   end
   local temp = localarr("RefreshTemp")
-  for name, instance in pairs(SI.db.Instances) do 
+  for name, instance in pairs(SI.db.Instances) do
     if instance[SI.thisToon] then
-      temp[name] = instance[SI.thisToon] 
+      temp[name] = instance[SI.thisToon]
       for diff, info in pairs(temp[name]) do
         wipe(info)
       end
@@ -2922,7 +2908,7 @@ function SI:Refresh(recoverdaily)
   local weeklyreset = SI:GetNextWeeklyResetTime()
 
   local wbsave = localarr("wbsave")
-  if GetNumSavedWorldBosses and GetSavedWorldBossInfo then 
+  if GetNumSavedWorldBosses and GetSavedWorldBossInfo then
     for i = 1, GetNumSavedWorldBosses() do
       local name, id, reset = GetSavedWorldBossInfo(i)
       wbsave[name] = true
@@ -3000,7 +2986,7 @@ do
         return av < bv
       end
     end
-    return false 
+    return false
   end
 
   cpairs = function(t, usecache)
@@ -3037,10 +3023,10 @@ do
               cnext_ekey = cnext_ekey + 1
             else
               local rgroup = SI:getRealmGroup(tr)
-              if rgroup then 
+              if rgroup then
                 realmgroup_min = realmgroup_min or {}
                 if not realmgroup_min[rgroup] or tr < realmgroup_min[rgroup] then
-                  realmgroup_min[rgroup] = tr 
+                  realmgroup_min[rgroup] = tr
                 end
               else
                 rgroup = tr
@@ -3064,7 +3050,7 @@ do
           cnext_pos = cnext_pos + 1
         end
       end
-      if realmgroup_key then 
+      if realmgroup_key then
         for _, e in ipairs(cnext_list) do
           local id = e[realmgroup_key]
           if type(id) == "number" then
@@ -3079,7 +3065,6 @@ do
   end
 end
 SI.cpairs = cpairs
-
 
 local function OpenWeeklyRewards()
   if WeeklyRewardsFrame and WeeklyRewardsFrame:IsVisible() then
@@ -3125,7 +3110,6 @@ local CloseTooltips = Tooltip.CloseIndicatorTip
 
 local function DoNothing() end
 
-
 local function ShowAll()
   return (IsAltKeyDown() and true) or false
 end
@@ -3142,7 +3126,7 @@ SI.scaleCache = {}
 function SI:ShowTooltip(anchorframe)
   local showall = ShowAll()
   if Tooltip:IsTooltipShown() and SI.showall == showall and SI.scale == (SI.scaleCache[showall] or SI.db.Tooltip.Scale) then
-    return 
+    return
   end
   local starttime = debugprofilestop()
   SI.showall = showall
@@ -3176,8 +3160,8 @@ function SI:ShowTooltip(anchorframe)
       addColumns(columns, toon, tooltip)
     end
   end
-  local categoryshown = localarr("categoryshown") 
-  local instancesaved = localarr("instancesaved") 
+  local categoryshown = localarr("categoryshown")
+  local instancesaved = localarr("instancesaved")
   local wbcons = SI.db.Tooltip.CombineWorldBosses
   local worldbosses = wbcons and localarr("worldbosses")
   local wbalways = false
@@ -3221,10 +3205,10 @@ function SI:ShowTooltip(anchorframe)
       categories = categories + 1
     end
   end
-  local categoryrow = localarr("categoryrow") 
-  local instancerow = localarr("instancerow") 
-  local blankrow = localarr("blankrow") 
-  local firstcategory = true 
+  local categoryrow = localarr("categoryrow")
+  local instancerow = localarr("instancerow")
+  local blankrow = localarr("blankrow")
+  local firstcategory = true
   local function addsep()
     if firstcategory then
       firstcategory = false
@@ -4022,7 +4006,7 @@ function SI:ShowTooltip(anchorframe)
   end
 
   local hi = true
-  for i = 2, tooltip:GetLineCount() do 
+  for i = 2, tooltip:GetLineCount() do
     tooltip:SetLineScript(i, "OnEnter", DoNothing)
     tooltip:SetLineScript(i, "OnLeave", DoNothing)
 
@@ -4066,22 +4050,22 @@ function SI:ShowTooltip(anchorframe)
   local fail = false
   local maxidx = 0
   for toon, val in cpairs(columnCache[showall]) do
-    if not val then 
+    if not val then
       columnCache[showall][toon] = nil
       fail = true
     else
       local thisidx = columns[toon .. 1]
-      if thisidx < maxidx then 
+      if thisidx < maxidx then
         fail = true
       end
       maxidx = thisidx
     end
   end
-  if fail then 
+  if fail then
     SI:Debug("Tooltip cache miss")
     SI.scaleCache[showall] = nil
     SI:ScheduleTimer("ShowTooltip", 0, anchorframe)
-  else 
+  else
     SI:SkinFrame(tooltip, "SavedInstancesTooltip")
     if Tooltip:IsDetached() then
       local detachFrame = Tooltip:GetDetachedFrame()
@@ -4104,12 +4088,12 @@ function SI:ShowTooltip(anchorframe)
       h = h * scale
       if w > sw or h > sh then
         scale = scale / math.max(w / sw, h / sh)
-        scale = scale * 0.95 
+        scale = scale * 0.95
         SI:Debug("Downscaling to %.4f", scale)
         tooltip:SetScale(scale)
         tooltip:Hide()
         SI.scaleCache[showall] = scale
-        SI:ScheduleTimer("ShowTooltip", 0, anchorframe) 
+        SI:ScheduleTimer("ShowTooltip", 0, anchorframe)
       end
     end
   end

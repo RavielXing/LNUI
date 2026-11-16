@@ -2,8 +2,8 @@ local ADDON_NAME, AddOn = ...
 
 _G[ADDON_NAME] = AddOn
 
-AddOn.Locale = {}	
-AddOn.Modules = {}	
+AddOn.Locale = {}
+AddOn.Modules = {}
 
 local ADDON_DATABASE = ADDON_NAME.."DB"
 
@@ -119,7 +119,6 @@ function AddOn:GetModule(name)
 	end
 end
 
-
 function AddOn:ForAllModules(event, ...)
 	for _, module in pairs(AddOn.Modules) do
 		if type(module) == 'table' and module[event] then
@@ -127,8 +126,6 @@ function AddOn:ForAllModules(event, ...)
 		end
 	end
 end
-
-
 
 function AddOn:ADDON_LOADED(addOnName, containsBindings)
 	if addOnName == ADDON_NAME then
@@ -141,12 +138,10 @@ function AddOn:ADDON_LOADED(addOnName, containsBindings)
 end
 AddOn:RegisterEvent("ADDON_LOADED", AddOn)
 
-
 function AddOn:PLAYER_LOGIN()
 	self:ForAllModules("OnLogin")
 end
 AddOn:RegisterEvent("PLAYER_LOGIN", AddOn)
-
 
 function AddOn:PLAYER_ENTERING_WORLD()
 	self:ForAllModules('AfterLogin')
@@ -154,7 +149,6 @@ function AddOn:PLAYER_ENTERING_WORLD()
 	self:UnregisterEvent("PLAYER_ENTERING_WORLD", AddOn)
 end
 AddOn:RegisterEvent("PLAYER_ENTERING_WORLD", AddOn)
-
 
 function AddOn:PLAYER_LOGOUT()
 	self:ForAllModules("OnLogout")

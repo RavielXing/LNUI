@@ -4,7 +4,6 @@ assert(LibStub, MAJOR.." requires LibStub")
 local lib, minor = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
-
 lib.eventFrame = lib.eventFrame or CreateFrame("Frame")
 
 lib.registry = lib.registry or {}
@@ -20,7 +19,6 @@ if minor and minor < 15 then
 	wipe(lib.options)
 end
 
-
 local registry = lib.registry
 local options = lib.options
 local mixin = lib.mixin
@@ -31,7 +29,7 @@ local AceDBOptions3 = LibStub("AceDBOptions-3.0", true)
 local AceConfigRegistry3 = LibStub("AceConfigRegistry-3.0", true)
 
 local isSpecBased = ClassicExpansionAtLeast(LE_EXPANSION_MISTS_OF_PANDARIA)
-do 
+do
 	local version = select(4, GetBuildInfo())
 	if version > 16000 and version < 20000 then
 		isSpecBased = false
@@ -52,7 +50,6 @@ else
 	specNames[1] = TALENT_SPEC_PRIMARY
 	specNames[2] = TALENT_SPEC_SECONDARY
 end
-
 
 local L_ENABLED = "Enable spec profiles"
 local L_ENABLED_DESC = "When enabled, your profile will be set to the specified profile when you change specialization."
@@ -114,7 +111,6 @@ do
 	end
 end
 
-
 function mixin:IsDualSpecEnabled()
 	return lib.currentSpec > 0 and registry[self].db.char.enabled
 end
@@ -152,7 +148,6 @@ function mixin:CheckDualSpecState()
 		self:SetProfile(profileName)
 	end
 end
-
 
 local function EmbedMixin(target)
 	for k,v in next, mixin do
@@ -217,7 +212,6 @@ function lib:EnhanceDatabase(target, name)
 	target.RegisterCallback(lib, "OnProfileDeleted")
 end
 
-
 options.new = {
 	name = "New",
 	type = "input",
@@ -260,7 +254,7 @@ options.enabled = {
 			if isSpecBased then
 				local _, reason = C_SpecializationInfo.CanPlayerUseTalentUI()
 				if not reason or reason == "" or reason == "LEVEL_TOO_LOW" then
-					reason = TALENT_MICRO_BUTTON_NO_SPEC 
+					reason = TALENT_MICRO_BUTTON_NO_SPEC
 				end
 				desc = desc .. "\n\n" .. RED_FONT_COLOR:WrapTextInColorCode(reason)
 			else
@@ -289,7 +283,7 @@ for i = 1, numSpecs do
 			if lib.currentSpec == 0 then
 				return nil
 			end
-			if ClassicExpansionAtMost(LE_EXPANSION_CATACLYSM) then 
+			if ClassicExpansionAtMost(LE_EXPANSION_CATACLYSM) then
 				local specIndex = tonumber(info[#info]:sub(-1))
 				local highPointsSpentIndex = nil
 				for treeIndex = 1, 3 do
@@ -308,7 +302,7 @@ for i = 1, numSpecs do
 					points[highPointsSpentIndex] = GREEN_FONT_COLOR:WrapTextInColorCode(points[highPointsSpentIndex])
 				end
 				return ("|cffffffff%s / %s / %s|r"):format(unpack(points))
-			elseif C_SpecializationInfo.GetSpecialization then 
+			elseif C_SpecializationInfo.GetSpecialization then
 				local specGroup = tonumber(info[#info]:sub(-1))
 				local specIndex = C_SpecializationInfo.GetSpecialization(nil, nil, specGroup)
 				if specIndex then
@@ -365,7 +359,6 @@ function lib:EnhanceOptions(optionTable, target)
 	optionTable.plugins[MAJOR] = options
 end
 
-
 for target in next, registry do
 	UpgradeDatabase(target)
 	EmbedMixin(target)
@@ -375,7 +368,6 @@ for target in next, registry do
 		lib:EnhanceOptions(optionTable, target)
 	end
 end
-
 
 do
 	local function iterator(t, key)
@@ -390,7 +382,6 @@ do
 		return iterator, lib.registry
 	end
 end
-
 
 local GetProfileSpecialization do
 	if isSpecBased then
@@ -408,7 +399,7 @@ local GetProfileSpecialization do
 			end
 			return 0
 		end
-	else 
+	else
 		function GetProfileSpecialization()
 			if GetNumSpecGroups() > 1 then
 				return C_SpecializationInfo.GetActiveSpecGroup()

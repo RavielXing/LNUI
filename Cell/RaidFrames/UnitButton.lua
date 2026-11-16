@@ -1,14 +1,20 @@
 local _, Cell = ...
+
 local F = Cell.funcs
+
 local B = Cell.bFuncs
+
 local I = Cell.iFuncs
+
 local P = Cell.pixelPerfectFuncs
+
 local A = Cell.animations
 local LGI = LibStub:GetLibrary("LibGroupInfo")
 
 CELL_FADE_OUT_HEALTH_PERCENT = nil
 
 local UnitGUID = UnitGUID
+
 local UnitName = UnitName
 local GetUnitName = GetUnitName
 local UnitHealth = UnitHealth
@@ -26,15 +32,18 @@ local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitIsGhost = UnitIsGhost
 local UnitPowerType = UnitPowerType
 local UnitPowerMax = UnitPowerMax
-local UnitIsVisible = UnitIsVisible 
+
+local UnitIsVisible = UnitIsVisible
 local GetTime = GetTime
 local GetRaidTargetIndex = GetRaidTargetIndex
 local SetRaidTargetIconTexture = SetRaidTargetIconTexture
 local GetReadyCheckStatus = GetReadyCheckStatus
 local UnitHasVehicleUI = UnitHasVehicleUI
+
 local UnitIsCharmed = UnitIsCharmed
 local UnitInPartyIsAI = UnitInPartyIsAI
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
+
 local UnitThreatSituation = UnitThreatSituation
 local GetThreatStatusColor = GetThreatStatusColor
 local UnitExists = UnitExists
@@ -42,13 +51,14 @@ local UnitIsGroupLeader = UnitIsGroupLeader
 local UnitIsGroupAssistant = UnitIsGroupAssistant
 local InCombatLockdown = InCombatLockdown
 local UnitAffectingCombat = UnitAffectingCombat
+
 local IsInRaid = IsInRaid
 local UnitDetailedThreatSituation = UnitDetailedThreatSituation
 local GetAuraDataByAuraInstanceID = C_UnitAuras.GetAuraDataByAuraInstanceID
 local GetAuraSlots = C_UnitAuras.GetAuraSlots
 local GetAuraDataBySlot = C_UnitAuras.GetAuraDataBySlot
 local IsAuraFilteredOutByInstanceID = C_UnitAuras.IsAuraFilteredOutByInstanceID
-local UnitGetDetailedHealPrediction = UnitGetDetailedHealPrediction  
+local UnitGetDetailedHealPrediction = UnitGetDetailedHealPrediction
 
 local UnitClassBase = function(unit)
     return select(2, UnitClass(unit))
@@ -57,11 +67,13 @@ end
 local barAnimationType, highlightEnabled, predictionEnabled
 local shieldEnabled, overshieldEnabled, overshieldReverseFillEnabled, overshieldGlowReverseEnabled
 local absorbEnabled, absorbInvertColor
+
 B.MHL = {api = GetUnitTotalModifiedMaxHealthPercent}
 
 local SBI = Enum and Enum.StatusBarInterpolation
 local SBI_SMOOTH = SBI and SBI.ExponentialEaseOut
 local SBI_IMMEDIATE = SBI and SBI.Immediate
+
 local barInterp
 
 local function ResolveBarInterp()
@@ -77,8 +89,8 @@ local function ResolveBarInterp()
 end
 
 local fadeOutHealthCurve
-local fadeOutHealthCurve_threshold 
-local fadeOutHealthCurve_alpha 
+local fadeOutHealthCurve_threshold
+local fadeOutHealthCurve_alpha
 
 local function RebuildFadeOutHealthCurve()
     if not Cell.isMidnight or not C_CurveUtil then return end
@@ -91,11 +103,13 @@ local function RebuildFadeOutHealthCurve()
         return
     end
     if fadeOutHealthCurve and fadeOutHealthCurve_threshold == threshold and fadeOutHealthCurve_alpha == alpha then
-        return 
+        return
     end
     fadeOutHealthCurve = C_CurveUtil.CreateCurve()
+
     fadeOutHealthCurve:AddPoint(0.0, 1.0)
     fadeOutHealthCurve:AddPoint(threshold - 0.001, 1.0)
+
     fadeOutHealthCurve:AddPoint(threshold, alpha)
     fadeOutHealthCurve:AddPoint(1.0, alpha)
     fadeOutHealthCurve_threshold = threshold
@@ -108,6 +122,7 @@ local UnitButton_UpdateHealthColor, UnitButton_UpdateNameTextColor, UnitButton_U
 local UnitButton_UpdatePowerMax, UnitButton_UpdatePower, UnitButton_UpdatePowerType, UnitButton_UpdatePowerText, UnitButton_UpdatePowerTextColor
 local UnitButton_UpdateShieldAbsorbs
 local CheckPowerEventRegistration, ShouldShowPowerText, ShouldShowPowerBar
+
 local ScopeTokens
 
 local enabledIndicators = {}
@@ -132,6 +147,7 @@ local function IsEnabled(b, indicatorName)
 end
 
 local function UpdateIndicatorParentVisibility(b, indicatorName, enabled)
+
     if b.isPartyTarget then
         enabled = PARTY_TARGET_INDICATORS[indicatorName]
     end
@@ -158,12 +174,15 @@ end
 local function ResetIndicators()
     wipe(enabledIndicators)
     wipe(indicatorNums)
+
     PARTY_TARGET.layoutLoaded = true
 
     for _, t in next, Cell.vars.currentLayoutTable["indicators"] do
+
         if t["enabled"] then
             enabledIndicators[t["indicatorName"]] = true
         end
+
         if t["num"] then
             indicatorNums[t["indicatorName"]] = t["num"]
         end
@@ -231,7 +250,7 @@ local function HandleIndicators(b)
 
     I.RemoveAllCustomIndicators(b)
 
-    local nameConfig 
+    local nameConfig
     for _, t in next, b._config do
         local indicator = b.indicators[t["indicatorName"]] or I.CreateIndicator(b, t)
         indicator.configs = t
@@ -246,46 +265,60 @@ local function HandleIndicators(b)
                 P.Point(indicator, t["position"][1], relativeTo, t["position"][3], t["position"][4], t["position"][5])
             end
         end
+
         if t["anchor"] then
             indicator:SetAnchor(t["anchor"])
         end
+
         if t["frameLevel"] then
             indicator:SetFrameLevel(indicator:GetParent():GetFrameLevel()+t["frameLevel"])
         end
+
         if t["size"] then
+
             if t["indicatorName"] == "debuffs" then
                 indicator:SetSize(t["size"][1], t["size"][2])
             else
                 P.Size(indicator, t["size"][1], t["size"][2])
             end
         end
+
         if t["thickness"] then
             indicator:SetThickness(t["thickness"])
         end
+
         if t["border"] then
             indicator:SetBorder(t["border"])
         end
+
         if t["height"] then
             P.Height(indicator, t["height"])
         end
+
         if t["textWidth"] then
             indicator:UpdateTextWidth(t["textWidth"])
         end
+
         if t["alpha"] then
             indicator:SetAlpha(t["alpha"])
         end
+
         if t["numPerLine"] then
             indicator:SetNumPerLine(t["numPerLine"])
         end
+
         if t["spacing"] then
             indicator:SetSpacing(t["spacing"])
         end
+
         if t["orientation"] then
             indicator:SetOrientation(t["orientation"])
         end
+
         if t["font"] then
             indicator:SetFont(unpack(t["font"]))
         end
+
         if t["format"] then
             indicator:SetFormat(t["format"])
             if t["indicatorName"] == "healthText" then
@@ -294,27 +327,35 @@ local function HandleIndicators(b)
                 B.UpdatePowerText(b)
             end
         end
+
         if t["color"] and t["indicatorName"] ~= "nameText" and t["indicatorName"] ~="powerText" then
             indicator:SetColor(unpack(t["color"]))
         end
+
         if t["colors"] then
             indicator:SetColors(t["colors"])
         end
+
         if indicator.SetPandemicColor then
             indicator:SetPandemicColor(t["pandemicColor"])
         end
+
         if indicator.SetDurationColors then
             indicator:SetDurationColors(t["durationColor"])
         end
+
         if t["texture"] then
             indicator:SetTexture(t["texture"])
         end
+
         if t["highlightType"] then
             indicator:UpdateHighlight(t["highlightType"])
         end
+
         if t["iconStyle"] then
             indicator:SetIconStyle(t["iconStyle"])
         end
+
         if indicator.ShowAnimation then
             if type(t["animationStyle"]) == "string" then
                 indicator:ShowAnimation(t["animationStyle"])
@@ -322,70 +363,92 @@ local function HandleIndicators(b)
                 indicator:ShowAnimation(t["showAnimation"])
             end
         end
+
         if indicator.SetBorderColor then
             indicator:SetBorderColor(t["borderColor"])
         end
+
         if type(t["showDuration"]) == "boolean" or type(t["showDuration"]) == "number" then
             indicator:ShowDuration(t["showDuration"])
         end
+
         if type(t["showStack"]) == "boolean" then
             indicator:ShowStack(t["showStack"])
         end
+
         if t["duration"] then
             indicator:SetDuration(t["duration"])
         end
+
         if t["stack"] then
             indicator:SetStack(t["stack"])
         end
+
         if type(t["showGroupNumber"]) == "boolean" then
             indicator:ShowGroupNumber(t["showGroupNumber"])
         end
+
         if t["vehicleNamePosition"] then
             indicator:UpdateVehicleNamePosition(t["vehicleNamePosition"])
         end
+
         if type(t["showTimer"]) == "boolean" then
             indicator:SetShowTimer(t["showTimer"])
         end
+
         if type(t["showBackground"]) == "boolean" then
             indicator:ShowBackground(t["showBackground"])
         end
+
         if t["roleTexture"] then
             indicator:SetRoleTexture(t["roleTexture"])
             indicator:HideDamager(t["hideDamager"])
             UnitButton_UpdateRole(b)
         end
+
         if type(t["showTooltip"]) == "boolean" then
             indicator:ShowTooltip(t["showTooltip"])
         end
+
         if type(t["enableBlacklistShortcut"]) == "boolean" then
             indicator:EnableBlacklistShortcut(t["enableBlacklistShortcut"])
         end
+
         if t["speed"] then
             indicator:SetSpeed(t["speed"])
         end
+
         if t["privateAuraOptions"] then
             indicator:UpdateOptions(t["privateAuraOptions"])
         end
+
         if type(t["fadeOut"]) == "boolean" then
             indicator:SetFadeOut(t["fadeOut"])
         end
+
         if t["glowOptions"] then
             indicator:SetupGlow(t["glowOptions"])
         end
+        -- glow timing (every indicator with a 發光 section, built-in cooldown rows included):
+
         if indicator.SetGlowTiming then
             indicator:SetGlowTiming(t["glowTiming"])
         end
+
         if type(t["smooth"]) == "boolean" then
             indicator:EnableSmooth(t["smooth"])
         end
+
         if t["maxValue"] then
             indicator:SetMaxValue(t["maxValue"])
         end
+
         if type(t["hideIfEmptyOrFull"]) == "boolean" then
             indicator:SetHideIfEmptyOrFull(t["hideIfEmptyOrFull"])
         end
 
         if indicator.ConfigureContainer then
+
             if b.isPartyTarget and not PARTY_TARGET_INDICATORS[t["indicatorName"]] then
                 local off = {}
                 for k, v in pairs(t) do off[k] = v end
@@ -445,7 +508,7 @@ end
 local updater = CreateFrame("Frame")
 updater:Hide()
 local AddToInitQueue, AddToUpdateQueue
-do 
+do
 local queue = {}
 
 local WAITING_FOR_INIT = "WAITING_FOR_INIT"
@@ -453,11 +516,14 @@ local WAITING_FOR_UPDATE = "WAITING_FOR_UPDATE"
 
 local function Process(b)
     if b then
+
         if b._status == WAITING_FOR_INIT then
+
             b._status = "processing"
             HandleIndicators(b)
             UnitButton_UpdateAuras(b)
         elseif b._status == WAITING_FOR_UPDATE then
+
             b._indicatorsReady = true
             b._status = "processing"
             UnitButton_UpdateAuras(b)
@@ -506,7 +572,7 @@ function AddToUpdateQueue(b)
     b._status = WAITING_FOR_UPDATE
     queue[b] = true
 end
-end 
+end
 
 local activeLayouts = {
     solo = nil,
@@ -520,6 +586,7 @@ local CONTAINER_DEPENDENTS = {
 
 local function PushContainerConfig(indicatorName)
     if not indicatorName or indicatorName == "" then return end
+
     local entries = Cell.vars.currentLayoutTable and Cell.vars.currentLayoutTable["indicators"]
     if not entries then return end
 
@@ -545,14 +612,14 @@ end
 local function UpdateIndicators(layout, indicatorName, setting, value, value2)
     F.Log("layout", "|cffff7777UpdateIndicators:|r ", layout, indicatorName, setting, value, value2)
 
-
     local currentLayout = Cell.vars.currentLayout
     local INDEX = Cell.vars.groupType
 
     if layout then
+
         for groupType, groupLayout in next, activeLayouts do
             if groupLayout == layout then
-                activeLayouts[groupType] = nil 
+                activeLayouts[groupType] = nil
                 F.Log("layout", "  -> UPDATE REQUIRED:", groupType)
             end
         end
@@ -562,7 +629,8 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             return
         end
 
-    else 
+    else
+
         if activeLayouts[INDEX] == currentLayout then
             I.ResetCustomIndicatorTables()
             ResetIndicators()
@@ -583,7 +651,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
 
     activeLayouts[INDEX] = currentLayout
 
-    if not indicatorName then 
+    if not indicatorName then
         F.Log("layout", "  -> FULL UPDATE", INDEX, currentLayout)
         I.ResetCustomIndicatorTables()
         ResetIndicators()
@@ -591,6 +659,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
         updater:Show()
 
     else
+
         if setting == "enabled" then
             enabledIndicators[indicatorName] = value
 
@@ -674,10 +743,11 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                     UpdateIndicatorParentVisibility(b, indicatorName, value)
                 end, true)
             else
+
                 F.IterateAllUnitButtons(function(b)
                     UpdateIndicatorParentVisibility(b, indicatorName, value)
                     if not value then
-                        b.indicators[indicatorName]:Hide() 
+                        b.indicators[indicatorName]:Hide()
                     end
                     UnitButton_UpdateAuras(b)
                 end, true)
@@ -692,6 +762,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                     local relativeTo = value[2] == "healthBar" and (b.widgets.healthArea or b.widgets.healthBar) or b
                     P.Point(indicator, value[1], relativeTo, value[3], value[4], value[5])
                 end
+
                 if indicator.indicatorType == "icons" then
                     indicator:SetOrientation(indicator.orientation)
                 end
@@ -705,6 +776,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             F.IterateAllUnitButtons(function(b)
                 local indicator = b.indicators[indicatorName]
                 indicator:SetFrameLevel(indicator:GetParent():GetFrameLevel()+value)
+
                 if indicator.container and indicator.container.SetContainerLevel then
                     indicator.container:SetContainerLevel(indicator:GetFrameLevel())
                 end
@@ -714,6 +786,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 local indicator = b.indicators[indicatorName]
                 if indicatorName == "debuffs" then
                     indicator:SetSize(value[1], value[2])
+
                     UnitButton_UpdateAuras(b)
                 else
                     P.Size(indicator, value[1], value[2])
@@ -794,8 +867,8 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
         elseif setting == "colors" then
             F.IterateAllUnitButtons(function(b)
                 local indicator = b.indicators[indicatorName]
-                indicator:SetColors(value) 
-                UnitButton_UpdateAuras(b) 
+                indicator:SetColors(value)
+                UnitButton_UpdateAuras(b)
             end, true)
         elseif setting == "durationColor" then
             F.IterateAllUnitButtons(function(b)
@@ -806,6 +879,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 end
             end, true)
         elseif setting == "pandemicColor" then
+
             F.IterateAllUnitButtons(function(b)
                 local ind = b.indicators[indicatorName]
                 if ind and ind.SetPandemicColor then
@@ -826,6 +900,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             if indicatorName == "targetedSpells" then
                 I.UpdateTargetedSpellsNum(value)
             else
+
                 F.IterateAllUnitButtons(function(b)
                     UnitButton_UpdateAuras(b)
                 end, true)
@@ -871,6 +946,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 UnitButton_UpdateAuras(b)
             end, true)
         elseif setting == "animationStyle" then
+
             F.IterateAllUnitButtons(function(b)
                 local ind = b.indicators[indicatorName]
                 if ind and ind.ShowAnimation then
@@ -879,6 +955,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 end
             end, true)
         elseif setting == "borderColor" then
+
             F.IterateAllUnitButtons(function(b)
                 local ind = b.indicators[indicatorName]
                 if ind and ind.SetBorderColor then
@@ -913,6 +990,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 UnitButton_UpdateAuras(b)
             end, true)
         elseif setting == "glowTiming" then
+
             F.IterateAllUnitButtons(function(b)
                 local ind = b.indicators[indicatorName]
                 if ind and ind.SetGlowTiming then
@@ -1004,6 +1082,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             elseif value == "showAllSpells" then
                 I.ShowAllTargetedSpells(value2)
             elseif value == "excludeImportant" or value == "bossBadge" or value == "dispelBadge" then
+
             else
                 indicatorBooleans[indicatorName] = value2
             end
@@ -1018,33 +1097,43 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                     local relativeTo = value["position"][2] == "healthBar" and (b.widgets.healthArea or b.widgets.healthBar) or b
                     P.Point(indicator, value["position"][1], relativeTo, value["position"][3], value["position"][4], value["position"][5])
                 end
+
                 if value["anchor"] then
                     indicator:SetAnchor(value["anchor"])
                 end
+
                 if value["size"] then
                     P.Size(indicator, value["size"][1], value["size"][2])
                 end
+
                 if value["thickness"] then
                     indicator:SetThickness(value["thickness"])
                 end
+
                 if value["frameLevel"] then
                     indicator:SetFrameLevel(indicator:GetParent():GetFrameLevel()+value["frameLevel"])
                 end
+
                 if value["numPerLine"] then
                     indicator:SetNumPerLine(value["numPerLine"])
                 end
+
                 if value["spacing"] then
                     indicator:SetSpacing(value["spacing"])
                 end
+
                 if value["orientation"] then
                     indicator:SetOrientation(value["orientation"])
                 end
+
                 if value["font"] then
                     indicator:SetFont(unpack(value["font"]))
                 end
+
                 if value["color"] then
                     indicator:SetColor(unpack(value["color"]))
                 end
+
                 if value["colors"] then
                     indicator:SetColors(value["colors"])
                 end
@@ -1054,9 +1143,11 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 if indicator.SetPandemicColor then
                     indicator:SetPandemicColor(value["pandemicColor"])
                 end
+
                 if value["texture"] then
                     indicator:SetTexture(value["texture"])
                 end
+
                 if indicator.ShowAnimation then
                     if type(value["animationStyle"]) == "string" then
                         indicator:ShowAnimation(value["animationStyle"])
@@ -1067,27 +1158,34 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 if indicator.SetBorderColor then
                     indicator:SetBorderColor(value["borderColor"])
                 end
+
                 if type(value["showDuration"]) ~= "nil" then
                     indicator:ShowDuration(value["showDuration"])
                 end
+
                 if type(value["showStack"]) ~= "nil" then
                     indicator:ShowStack(value["showStack"])
                 end
+
                 if value["duration"] then
                     indicator:SetDuration(value["duration"])
                 end
+
                 if value["stack"] then
                     indicator:SetStack(value["stack"])
                 end
+
                 if type(value["fadeOut"]) == "boolean" then
                     indicator:SetFadeOut(value["fadeOut"])
                 end
+
                 if value["glowOptions"] then
                     indicator:SetupGlow(value["glowOptions"])
                 end
                 if indicator.SetGlowTiming then
                     indicator:SetGlowTiming(value["glowTiming"])
                 end
+
                 if value["auras"] and #value["auras"] ~= 0 then
                     UnitButton_UpdateAuras(b)
                 end
@@ -1097,11 +1195,13 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 I.RemoveIndicator(b, indicatorName, value)
             end, true)
         elseif setting == "auras" then
+
             F.IterateAllUnitButtons(function(b)
                 b.indicators[indicatorName]:Hide()
                 UnitButton_UpdateAuras(b)
             end, true)
         elseif setting == "debuffBlacklist" or setting == "dispelBlacklist" or setting == "defensives" or setting == "externals" or setting == "offensives" or setting == "crowdControls" or setting == "bigDebuffs" or setting == "debuffTypeColor" or setting == "castBy" then
+
             local AFFECTED = {
                 debuffBlacklist = { "debuffs" },
                 defensives      = { "defensiveCooldowns", "allCooldowns" },
@@ -1109,6 +1209,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 offensives      = { "offensiveCooldowns" },
                 castBy          = { "defensiveCooldowns", "externalCooldowns", "allCooldowns" },
             }
+
             if setting == "debuffTypeColor" and Cell.AuraDisplay then
                 Cell.AuraDisplay.RefreshDispelPalette()
             end
@@ -1135,6 +1236,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 UnitButton_UpdateAuras(b)
             end, true)
         elseif setting == "speed" then
+
             F.IterateAllUnitButtons(function(b)
                 b.indicators[indicatorName]:SetSpeed(value)
             end, true)
@@ -1150,13 +1252,16 @@ Cell.RegisterCallback("DispellableChanged", "UnitButton_DispellableChanged", fun
 end)
 
 local function ForEachAuraHelper(button, func, continuationToken, ...)
+
     local n = select('#', ...)
     for i = 1, n do
         local slot = select(i, ...)
         local auraInfo = GetAuraDataBySlot(button.states.displayedUnit, slot)
         if auraInfo then
+
             func(button, auraInfo)
         end
+
     end
 end
 
@@ -1185,6 +1290,7 @@ local function UpdateAuraRefreshState(auraInfo)
             or not F.IsValueNonSecret(auraInfo.applications)
             or not F.IsValueNonSecret(auraInfo.oldApplications)
         ) then
+
             timeIncreased = false
             countIncreased = false
         else
@@ -1197,6 +1303,7 @@ local function UpdateAuraRefreshState(auraInfo)
             not F.IsValueNonSecret(auraInfo.applications)
             or not F.IsValueNonSecret(auraInfo.oldApplications)
         ) then
+
             auraInfo.refreshing = false
         else
             auraInfo.refreshing = auraInfo.oldApplications and (auraInfo.applications > auraInfo.oldApplications) or false
@@ -1209,24 +1316,24 @@ local function UpdateAuraRefreshState(auraInfo)
     auraInfo.oldApplications = nil
 end
 
-
-
-
 local function ResetDebuffVars(self)
     self._debuffs.resurrectionFound = false
     self._debuffs.crowdControlsFound = 0
 
-    self.states.BGOrb = nil 
+    self.states.BGOrb = nil
 end
 
 local function HandleDebuff(self, auraInfo)
     local auraInstanceID = auraInfo.auraInstanceID
     local name = auraInfo.name
+
     local icon = auraInfo.icon
     local count = auraInfo.applications
+
     local debuffType = (auraInfo.dispelName and (not issecretvalue or not issecretvalue(auraInfo.dispelName))) and auraInfo.dispelName or ""
     local expirationTime = auraInfo.expirationTime or 0
     local duration = auraInfo.duration
+
     local start
     if F.IsValueNonSecret(expirationTime) and F.IsValueNonSecret(duration) then
         start = expirationTime - duration
@@ -1266,6 +1373,7 @@ local function HandleDebuff(self, auraInfo)
         I.UpdateCustomIndicators(self, auraInfo)
 
         local order = I.GetDebuffOrder(name, spellId, count)
+
         if not order and secretIsRaidDebuff then
             order = 10000
         end
@@ -1273,7 +1381,7 @@ local function HandleDebuff(self, auraInfo)
             auraInfo.raidDebuffOrder = order
             tinsert(self._debuffs_raid, auraInstanceID)
 
-            if not indicatorBooleans["raidDebuffs"] then 
+            if not indicatorBooleans["raidDebuffs"] then
                 local glowType, glowOptions = I.GetDebuffGlow(name, spellId, count)
                 if glowType and glowType ~= "None" then
                     auraInfo.raidDebuffGlowType = glowType
@@ -1284,9 +1392,11 @@ local function HandleDebuff(self, auraInfo)
         end
 
         if IsEnabled(self, "dispels") and debuffType and debuffType ~= "" then
+
             if not indicatorBooleans ["dispels"]["dispellableByMe"] or I.CanDispel(debuffType) then
                 if indicatorBooleans["dispels"][debuffType] then
                     if isDispelBlacklisted then
+
                         self._debuffs_dispel[debuffType] = false
                     else
                         self._debuffs_dispel[debuffType] = true
@@ -1301,7 +1411,9 @@ local function HandleDebuff(self, auraInfo)
         end
 
         if F.IsAuraNonSecret(auraInfo) then
+
             if spellId == 255234 or spellId == 225080 then
+
                 self._debuffs.resurrectionFound = true
                 self.states.hasRezDebuff = true
             end
@@ -1339,8 +1451,11 @@ local function UnitButton_UpdateDebuffs(self, isFullUpdate)
     end
 
     if self._debuffs_raid[1] then
+
         local topAura = self._debuffs_cache[self._debuffs_raid[1]]
+
         if not indicatorBooleans["raidDebuffs"] then
+
             local topGlowType, topGlowOptions
             if topAura then
                 topGlowType, topGlowOptions = topAura["raidDebuffGlowType"], topAura["raidDebuffGlowOptions"]
@@ -1368,7 +1483,6 @@ local function UnitButton_UpdateDebuffs(self, isFullUpdate)
         end
     end
 
-
     if not self.indicators.dispels.container and (F.UnitInGroup(unit) or UnitIsFriend("player", unit)) then
         self.indicators.dispels:SetDispels(self._debuffs_dispel)
     end
@@ -1385,7 +1499,7 @@ local function ResetBuffVars(self)
     self._buffs.tankActiveMitigationFound = false
     self._buffs.drinkingFound = false
 
-    self.states.BGFlag = nil 
+    self.states.BGFlag = nil
 end
 
 local function HandleBuff(self, auraInfo)
@@ -1393,6 +1507,7 @@ local function HandleBuff(self, auraInfo)
     local name = auraInfo.name
     local expirationTime = auraInfo.expirationTime or 0
     local duration = auraInfo.duration
+
     local start
     if F.IsValueNonSecret(expirationTime) and F.IsValueNonSecret(duration) then
         start = expirationTime - duration
@@ -1414,7 +1529,6 @@ local function HandleBuff(self, auraInfo)
             self._buffs_cache[auraInstanceID] = auraInfo
         end
 
-
         if IsEnabled(self, "tankActiveMitigation") and I.IsTankActiveMitigation(spellId) then
             self.indicators.tankActiveMitigation:SetCooldown(start, duration)
             self._buffs.tankActiveMitigationFound = true
@@ -1431,6 +1545,7 @@ local function HandleBuff(self, auraInfo)
         I.UpdateCustomIndicators(self, auraInfo)
 
         if F.IsAuraNonSecret(auraInfo) then
+
             if spellId == 156621 then
                 self.states.BGFlag = "alliance"
             elseif spellId == 156618 then
@@ -1453,7 +1568,6 @@ local function UnitButton_UpdateBuffs(self, isFullUpdate)
         ForEachAuraCache(self, "HELPFUL", HandleBuff)
     end
 
-
     self.indicators.defensiveCooldowns:UpdateSize(0)
     self.indicators.externalCooldowns:UpdateSize(0)
     self.indicators.offensiveCooldowns:UpdateSize(0)
@@ -1464,6 +1578,7 @@ local function UnitButton_UpdateBuffs(self, isFullUpdate)
     end
 
     if not self._buffs.drinkingFound and self.indicators.statusText:GetStatus() == "DRINKING" then
+
         self.indicators.statusText:SetStatus()
     end
 
@@ -1471,6 +1586,7 @@ local function UnitButton_UpdateBuffs(self, isFullUpdate)
 end
 
 local function InitAuraTables(self)
+
     self._buffs = {}
     self._debuffs = {}
 
@@ -1478,8 +1594,8 @@ local function InitAuraTables(self)
     self._debuffs_cache = {}
     self._missing_auras = {}
 
-    self._debuffs_dispel = {} 
-    self._debuffs_raid = {} 
+    self._debuffs_dispel = {}
+    self._debuffs_raid = {}
     self._debuffs_glow_current = {}
 end
 
@@ -1497,8 +1613,6 @@ local function ResetAuraTables(self)
     end
 
 end
-
-
 
 local function ClearStaleDrinking(self)
     local statusText = self.indicators and self.indicators.statusText
@@ -1544,14 +1658,17 @@ UnitButton_UpdateAuras = function(self, updateInfo)
     local isFullUpdate = not updateInfo or updateInfo.isFullUpdate
 
     if isFullUpdate then
+
         UnitButton_UpdateBuffs(self, true)
         UnitButton_UpdateDebuffs(self, true)
     else
+
         local buffsChanged, debuffsChanged
         wipe(self._missing_auras)
 
         if updateInfo.addedAuras then
             for _, aura in next, updateInfo.addedAuras do
+
                 if F.IsValueNonSecret(aura.auraInstanceID) then
                     if aura.isHelpful then
                         buffsChanged = true
@@ -1568,12 +1685,15 @@ UnitButton_UpdateAuras = function(self, updateInfo)
         if updateInfo.updatedAuraInstanceIDs then
             local aura
             for _, auraInstanceID in next, updateInfo.updatedAuraInstanceIDs do
+
                 if not F.IsValueNonSecret(auraInstanceID) then
+
                 elseif self._buffs_cache[auraInstanceID] then
                     buffsChanged = true
                     aura = GetAuraDataByAuraInstanceID(unit, auraInstanceID)
                     if aura then
                         if F.IsAuraNonSecret(aura) then
+
                             local cachedExp = self._buffs_cache[auraInstanceID].expirationTime
                             local cachedApp = self._buffs_cache[auraInstanceID].applications
                             aura.oldExpirationTime = (cachedExp and F.IsValueNonSecret(cachedExp)) and cachedExp or 0
@@ -1586,6 +1706,7 @@ UnitButton_UpdateAuras = function(self, updateInfo)
                     aura = GetAuraDataByAuraInstanceID(unit, auraInstanceID)
                     if aura then
                         if F.IsAuraNonSecret(aura) then
+
                             local cachedExp = self._debuffs_cache[auraInstanceID].expirationTime
                             local cachedApp = self._debuffs_cache[auraInstanceID].applications
                             aura.oldExpirationTime = (cachedExp and F.IsValueNonSecret(cachedExp)) and cachedExp or 0
@@ -1604,7 +1725,9 @@ UnitButton_UpdateAuras = function(self, updateInfo)
 
         if updateInfo.removedAuraInstanceIDs then
             for _, auraInstanceID in next, updateInfo.removedAuraInstanceIDs do
+
                 if not F.IsValueNonSecret(auraInstanceID) then
+
                 elseif self._buffs_cache[auraInstanceID] then
                     self._buffs_cache[auraInstanceID] = nil
                     buffsChanged = true
@@ -1628,6 +1751,7 @@ UnitButton_UpdateAuras = function(self, updateInfo)
                         self._debuffs_cache[aura.auraInstanceID] = aura
                     end
                 end
+
             end
         end
 
@@ -1653,15 +1777,23 @@ local function UnitButton_UpdateHealthStates(self, diff)
     local unit = self.states.displayedUnit
 
     if Cell.isMidnight and self.widgets.healthCalculator then
+
         UnitButton_UpdateCalculator(self, true)
+
         local hpPct = self.widgets.healthCalculator:GetCurrentHealthPercent()
         if F.IsValueNonSecret(hpPct) then
             self.states.healthPercent = hpPct
         else
+            -- Secret: 讀不到就填 0。⚠ 這個 0 只是給還在讀明文百分比的地方一個不會爆的值
+            -- （pre-Midnight 的動畫、healthPercentOld…）, 它不是真的血量。
+            -- 顏色不再依賴它：會隨血量變的模式（閾值三色、滿血換色）已經改走 ColorCurve,
+            -- 由引擎在 C 端判斷落在哪一段, 見 UnitButton_ApplyHealthColorCurves。
             self.states.healthPercent = 0
         end
+
         self.states.wasDead = self.states.isDead
         self.states.isDead = UnitIsDeadOrGhost(unit) or false
+
         self.states.wasDeadOrGhost = self.states.isDeadOrGhost
         self.states.isDeadOrGhost = UnitIsDeadOrGhost(unit) or false
 
@@ -1671,6 +1803,7 @@ local function UnitButton_UpdateHealthStates(self, diff)
             local maxHealth = calc:GetMaximumHealth()
             local totalAbsorbs = calc:GetTotalDamageAbsorbs()
             local healAbsorbs = calc:GetTotalHealAbsorbs()
+
             self.indicators.healthText:SetValue(health, maxHealth, totalAbsorbs, healAbsorbs, calc)
             self.indicators.healthText:Show()
         else
@@ -1690,9 +1823,10 @@ local function UnitButton_UpdateHealthStates(self, diff)
             UnitButton_UpdateHealthColor(self)
         end
     else
+
         local health = UnitHealth(unit) + (diff or 0)
         local healthMax = UnitHealthMax(unit)
-        health = min(health, healthMax) 
+        health = min(health, healthMax)
 
         self.states.health = health
         self.states.healthMax = healthMax
@@ -1723,7 +1857,7 @@ local function UnitButton_UpdateHealthStates(self, diff)
             UnitButton_UpdateHealthColor(self)
         end
 
-        if IsEnabled(self, "healthText") then 
+        if IsEnabled(self, "healthText") then
             self.indicators.healthText:SetValue(health, healthMax, self.states.totalAbsorbs, self.states.healAbsorbs)
             self.indicators.healthText:Show()
         else
@@ -1740,6 +1874,7 @@ local function UnitButton_UpdatePowerStates(self)
 
     self.states.power = UnitPower(unit)
     self.states.powerMax = UnitPowerMax(unit)
+
     if not (Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(self.states.powerMax)) then
         if self.states.powerMax <= 0 then self.states.powerMax = 1 end
     end
@@ -1789,7 +1924,7 @@ ShouldShowPowerText = function(b)
             if role then
                 return indicatorCustoms["powerText"][class][role]
             else
-                return true 
+                return true
             end
         end
     end
@@ -1831,7 +1966,7 @@ ShouldShowPowerBar = function(b)
             if role then
                 return Cell.vars.currentLayoutTable["powerFilters"][class][role]
             else
-                return true 
+                return true
             end
         end
     end
@@ -1840,6 +1975,7 @@ ShouldShowPowerBar = function(b)
 end
 
 CheckPowerEventRegistration = function(b)
+
     local u, du = ScopeTokens(b)
     if u and b:IsVisible() and not b.isPreview and (b._shouldShowPowerText or b._shouldShowPowerBar) then
         b:RegisterUnitEvent("UNIT_POWER_FREQUENT", u, du)
@@ -1870,7 +2006,7 @@ function B.MHL.Anchor(b)
         P.Point(loss, "BOTTOMRIGHT", area, "BOTTOMRIGHT")
         P.Point(divider, "TOPLEFT", loss, "TOPLEFT")
         P.Point(divider, "BOTTOMLEFT", loss, "BOTTOMLEFT")
-        divider.height = nil  
+        divider.height = nil
         P.Width(divider, 1)
     else
         P.Point(healthBar, "BOTTOMLEFT", area, "BOTTOMLEFT")
@@ -1906,6 +2042,7 @@ local function ShowPowerBar(b)
     B.MHL.Anchor(b)
 
     if b:IsVisible() then
+
         CheckPowerEventRegistration(b)
         UnitButton_UpdatePowerStates(b)
         UnitButton_UpdatePowerType(b)
@@ -1928,6 +2065,7 @@ local function HidePowerBar(b)
 end
 
 local function UnitButton_UpdateTarget(self)
+
     if self.isPartyTarget then
         self.widgets.targetHighlight:Hide()
         return
@@ -1943,8 +2081,7 @@ local function UnitButton_UpdateTarget(self)
     end
 end
 
-
-do 
+do
 local GetSpecialization = GetSpecialization or (C_SpecializationInfo and C_SpecializationInfo.GetSpecialization)
 local GetSpecializationInfo = GetSpecializationInfo or (C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo)
 
@@ -1957,6 +2094,7 @@ local function CheckVehicleRoot(self, petUnit)
     for i = 1, UnitVehicleSeatCount(playerUnit) do
         local controlType, occupantName, serverName, ejectable, canSwitchSeats = UnitVehicleSeatInfo(playerUnit, i)
         local pName = UnitName(playerUnit)
+
         if not (Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(pName)) and pName == occupantName then
             isRoot = controlType == "Root"
             break
@@ -1967,6 +2105,8 @@ local function CheckVehicleRoot(self, petUnit)
 end
 
 local function SpecRole()
+    -- fix from MiliUI: 永恆（WoW Forever）沒有專精，GetSpecialization 回的是主天賦樹索引，
+    -- 查出來的角色是正式服專精的、對 1.x 天賦樹不準 —— 永恆只信隊伍指派的角色
     if Cell.isForever then return end
     if not (GetSpecialization and GetSpecializationInfo) then return end
     local index = GetSpecialization()
@@ -2007,7 +2147,7 @@ UnitButton_UpdateRole = function(self)
         roleIcon:Hide()
     end
 end
-end 
+end
 
 UnitButton_UpdateLeader = function(self, event)
     local unit = self.states.unit
@@ -2085,8 +2225,10 @@ local function UnitButton_UpdateReadyCheck(self)
     self.states.readyCheckStatus = status
 
     if IsEnabled(self, "readyCheckIcon") and status then
+
         self.indicators.readyCheckIcon:SetStatus(status)
     else
+
         self.indicators.readyCheckIcon:Hide()
     end
 end
@@ -2095,9 +2237,11 @@ local function UnitButton_FinishReadyCheck(self)
     if not IsEnabled(self, "readyCheckIcon") then return end
 
     if self.states.readyCheckStatus == "waiting" then
+
         self.indicators.readyCheckIcon:SetStatus("notready")
     end
     C_Timer.After(6, function()
+
         self.indicators.readyCheckIcon:Hide()
     end)
 end
@@ -2106,6 +2250,7 @@ UnitButton_UpdatePowerText = function(self)
     if not self._shouldShowPowerText then return end
 
     if self.states.powerMax and self.states.power and not self.states.isDeadOrGhost then
+
         self.indicators.powerText:SetValue(self.states.power, self.states.powerMax, self.states.displayedUnit)
     else
         self.indicators.powerText:Hide()
@@ -2163,7 +2308,7 @@ UnitButton_UpdatePowerType = function(self)
         r, g, b, lossR, lossG, lossB, self.states.powerType = F.GetPowerBarColor(unit, self.states.class)
     end
 
-    self.widgets.powerBar:SetStatusBarColor(r, g, b)
+    F.PaintBarFill(self.widgets.powerBar, false, r, g, b)
     self.widgets.powerBarLoss:SetVertexColor(lossR, lossG, lossB)
 end
 
@@ -2180,15 +2325,17 @@ function B.MHL.Set(b, pct)
     w.maxHealthLoss:SetShown(shown)
     w.maxHealthLossDivider:SetShown(shown)
 end
-B.SetMaxHealthLoss = B.MHL.Set  
+B.SetMaxHealthLoss = B.MHL.Set
 
 function B.MHL.Update(self)
     local pct = 0
+
     if B.MHL.enabled and B.MHL.api and not self.isPartyTarget then
         local unit = self.states.displayedUnit
         if unit then
             local ok, v = pcall(B.MHL.api, unit)
             if ok and not F.IsSecretValue(v) and type(v) == "number" and v > 0 then
+
                 pct = v < 0.99 and v or 0.99
             end
         end
@@ -2203,8 +2350,10 @@ local function UnitButton_UpdateHealthMax(self)
     UnitButton_UpdateHealthStates(self)
 
     if Cell.isMidnight and self.widgets.healthCalculator then
+
         local maxHealth = self.widgets.healthCalculator:GetMaximumHealth()
         self.widgets.healthBar:SetMinMaxValues(0, maxHealth)
+
         if self.widgets.incomingHeal then
             self.widgets.incomingHeal:SetMinMaxValues(0, maxHealth)
         end
@@ -2218,6 +2367,7 @@ local function UnitButton_UpdateHealthMax(self)
             self.widgets.absorbsBar:SetMinMaxValues(0, maxHealth)
         end
     else
+
         if barAnimationType == "Smooth" then
             self.widgets.healthBar:SetMinMaxSmoothedValue(0, self.states.healthMax)
         else
@@ -2239,10 +2389,13 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
     end
 
     if Cell.isMidnight and self.widgets.healthCalculator then
+
         local calc = self.widgets.healthCalculator
         local health = calc:GetCurrentHealth()
+
         self.widgets.healthBar:SetValue(health, ResolveBarInterp())
         if barAnimationType == "Flash" then
+
             B.HideFlash(self)
         end
 
@@ -2259,11 +2412,14 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
         if CELL_FADE_OUT_HEALTH_PERCENT and self.widgets.healthCalculator and not self.isPartyTarget then
             RebuildFadeOutHealthCurve()
             if fadeOutHealthCurve and self.states.inRange and not self.states.secretRange then
+
                 local targetAlpha = self.widgets.healthCalculator:EvaluateCurrentHealthPercent(fadeOutHealthCurve)
+
                 self:SetAlpha(targetAlpha)
             end
         end
     else
+
         local healthPercent = self.states.healthPercent
 
         if barAnimationType == "Flash" then
@@ -2271,7 +2427,7 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
             local diff = healthPercent - (self.states.healthPercentOld or healthPercent)
             if diff >= 0 or self.states.healthMax == 0 then
                 B.HideFlash(self)
-            elseif diff <= -0.05 and diff >= -1 then 
+            elseif diff <= -0.05 and diff >= -1 then
                 B.ShowFlash(self, abs(diff))
             end
         else
@@ -2290,7 +2446,7 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
             self.indicators.healthThresholds:Hide()
         end
 
-        if CELL_FADE_OUT_HEALTH_PERCENT and not self.isPartyTarget then 
+        if CELL_FADE_OUT_HEALTH_PERCENT and not self.isPartyTarget then
             if self.states.inRange and healthPercent < CELL_FADE_OUT_HEALTH_PERCENT then
                 A.FrameFadeIn(self, 0.25, self:GetAlpha(), 1)
             else
@@ -2301,12 +2457,14 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
 end
 
 local function UnitButton_UpdateHealPrediction(self, skipStateUpdates)
+
     if self.isPartyTarget then
         self.widgets.incomingHeal:Hide()
         return
     end
 
     if Cell.isMidnight and self.widgets.healPredictionCalculator then
+
         if not predictionEnabled then
             self.widgets.incomingHeal:Hide()
             return
@@ -2314,12 +2472,15 @@ local function UnitButton_UpdateHealPrediction(self, skipStateUpdates)
         local unit = self.states.displayedUnit
         if not unit then return end
         local calc = self.widgets.healPredictionCalculator
+
         calc:SetIncomingHealClampMode(0)
         calc:SetIncomingHealOverflowPercent(1.0)
+
         UnitGetDetailedHealPrediction(unit, "player", calc)
         local maxHealth = calc:GetMaximumHealth()
         local incomingHeals = calc:GetIncomingHeals()
         local bar = self.widgets.incomingHeal
+
         if self.orientation == "horizontal" then
             bar:SetWidth(self.widgets.healthBar:GetWidth())
         else
@@ -2330,6 +2491,7 @@ local function UnitButton_UpdateHealPrediction(self, skipStateUpdates)
         bar:Show()
         return
     end
+
     if not predictionEnabled then
         self.widgets.incomingHeal:Hide()
         return
@@ -2362,16 +2524,19 @@ function B.SetOvershieldGlow(glow, enabled, isClamped)
 end
 
 UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
+
     if self.isPartyTarget then
         self.widgets.shieldBar:Hide()
         self.widgets.shieldBarR:Hide()
         self.widgets.overShieldGlow:Hide()
         self.widgets.overShieldGlowR:Hide()
+
         if self.indicators.shieldBar then self.indicators.shieldBar:Hide() end
         return
     end
 
     if Cell.isMidnight and self.widgets.healthCalculator then
+
         if not shieldEnabled then
             self.widgets.shieldBar:Hide()
             self.widgets.shieldBarR:Hide()
@@ -2382,9 +2547,14 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
         end
         local unit = self.states.displayedUnit
         if not unit then return end
+
         UnitButton_UpdateCalculator(self)
+
+        -- health it's 0 and the shield vanishes -- that was the "满血不显示护盾" bug. Its SECOND
+
         local _, isClamped = self.widgets.healthCalculator:GetDamageAbsorbs()
         local totalAbsorbs = self.widgets.healthCalculator:GetTotalDamageAbsorbs()
+
         if overshieldReverseFillEnabled then
             self.widgets.shieldBar:Hide()
             self.widgets.shieldBarR:SetValue(totalAbsorbs)
@@ -2394,6 +2564,7 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
             self.widgets.shieldBar:Show()
             self.widgets.shieldBarR:Hide()
         end
+
         if overshieldGlowReverseEnabled then
             self.widgets.overShieldGlow:Hide()
             B.SetOvershieldGlow(self.widgets.overShieldGlowR, overshieldEnabled, isClamped)
@@ -2403,6 +2574,7 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
         end
 
         if IsEnabled(self, "shieldBar") then
+
             self.indicators.shieldBar:Show()
             self.indicators.shieldBar:SetValue(totalAbsorbs, self.widgets.healthCalculator:GetMaximumHealth())
         else
@@ -2423,6 +2595,7 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
 
         if IsEnabled(self, "shieldBar") then
             if indicatorBooleans["shieldBar"] then
+
                 local overshieldPercent = (self.states.totalAbsorbs + self.states.health - self.states.healthMax) / self.states.healthMax
                 if overshieldPercent > 0 then
                     self.indicators.shieldBar:Show()
@@ -2449,6 +2622,7 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
 end
 
 local function UnitButton_UpdateHealAbsorbs(self, skipStateUpdates)
+
     if self.isPartyTarget then
         self.widgets.absorbsBar:Hide()
         self.widgets.overAbsorbGlow:Hide()
@@ -2456,6 +2630,7 @@ local function UnitButton_UpdateHealAbsorbs(self, skipStateUpdates)
     end
 
     if Cell.isMidnight and self.widgets.healthCalculator then
+
         if not absorbEnabled then
             self.widgets.absorbsBar:Hide()
             self.widgets.overAbsorbGlow:Hide()
@@ -2463,6 +2638,7 @@ local function UnitButton_UpdateHealAbsorbs(self, skipStateUpdates)
         end
         local unit = self.states.displayedUnit
         if not unit then return end
+
         UnitButton_UpdateCalculator(self)
         local healAbsorbs = self.widgets.healthCalculator:GetHealAbsorbs()
         self.widgets.absorbsBar:SetValue(healAbsorbs)
@@ -2493,6 +2669,7 @@ local function UnitButton_UpdateHealAbsorbs(self, skipStateUpdates)
 end
 
 local function UnitButton_UpdateThreat(self)
+
     local blink, border = IsEnabled(self, "aggroBlink"), IsEnabled(self, "aggroBorder")
     if not (blink or border) then
         self.indicators.aggroBlink:Hide()
@@ -2529,6 +2706,7 @@ local function UnitButton_UpdateThreatBar(self)
     local _, status, scaledPercentage, rawPercentage = UnitDetailedThreatSituation(unit, "target")
     if F.IsValueNonSecret(status) and status then
         self.indicators.aggroBar:Show()
+
         if Cell.isMidnight and F.IsValueNonSecret and not F.IsValueNonSecret(scaledPercentage) then
             self.indicators.aggroBar:SetValue(scaledPercentage)
         else
@@ -2565,6 +2743,7 @@ local function UnitButton_UpdateInRange(self, ir)
     end
 
     local inRange, secretInRange
+
     if F.IsValueNonSecret(ir) and ir ~= nil then
         local visible = UnitIsVisible(unit)
         if F.IsValueNonSecret(visible) and not visible then
@@ -2577,8 +2756,8 @@ local function UnitButton_UpdateInRange(self, ir)
     end
 
     if secretInRange ~= nil and self.SetAlphaFromBoolean then
-        self.states.inRange = true 
-        self.states.wasInRange = nil 
+        self.states.inRange = true
+        self.states.wasInRange = nil
         if Cell.loaded then
             A.FrameFadeStop(self)
             self.states.secretRange = true
@@ -2586,6 +2765,7 @@ local function UnitButton_UpdateInRange(self, ir)
         end
         return
     end
+
     self.states.secretRange = nil
 
     if inRange == nil then inRange = true end
@@ -2593,9 +2773,11 @@ local function UnitButton_UpdateInRange(self, ir)
     self.states.inRange = inRange
     if Cell.loaded then
         if self.states.inRange ~= self.states.wasInRange then
+
             if inRange then
                 if CELL_FADE_OUT_HEALTH_PERCENT then
                     if Cell.isMidnight and self.widgets and self.widgets.healthCalculator then
+
                         RebuildFadeOutHealthCurve()
                         if fadeOutHealthCurve then
                             local targetAlpha = self.widgets.healthCalculator:EvaluateCurrentHealthPercent(fadeOutHealthCurve)
@@ -2616,6 +2798,7 @@ local function UnitButton_UpdateInRange(self, ir)
             end
         end
         self.states.wasInRange = inRange
+
     end
 end
 
@@ -2623,6 +2806,7 @@ local OVERLAY_ONLY_EVENTS = {
     ["UNIT_HEAL_PREDICTION"] = true,
     ["UNIT_ABSORB_AMOUNT_CHANGED"] = true,
     ["UNIT_HEAL_ABSORB_AMOUNT_CHANGED"] = true,
+
     ["UNIT_MAX_HEALTH_MODIFIERS_CHANGED"] = true,
 }
 
@@ -2635,6 +2819,7 @@ local UNIT_SCOPED_EVENTS = {
     "UNIT_FLAGS", "UNIT_FACTION", "UNIT_CONNECTION",
     "UNIT_IN_RANGE_UPDATE", "UNIT_NAME_UPDATE", "UNIT_PORTRAIT_UPDATE",
 }
+
 if B.MHL.api then
     tinsert(UNIT_SCOPED_EVENTS, "UNIT_MAX_HEALTH_MODIFIERS_CHANGED")
 end
@@ -2659,10 +2844,12 @@ local function RegisterUnitScopedEvents(b)
     if not u then return end
     for i = 1, #UNIT_SCOPED_EVENTS do
         local event = UNIT_SCOPED_EVENTS[i]
+
         if not (b.isPartyTarget and OVERLAY_ONLY_EVENTS[event]) then
             b:RegisterUnitEvent(event, u, du)
         end
     end
+
     if not Cell.loaded or IsEnabled(b, "targetRaidIcon") then
         b:RegisterUnitEvent("UNIT_TARGET", u, du)
     end
@@ -2674,13 +2861,17 @@ local function UnitButton_UpdateVehicleStatus(self)
     if not unit then return end
 
     local displayedUnit
-    if not self.isPartyTarget and UnitHasVehicleUI(unit) then 
+
+    if not self.isPartyTarget and UnitHasVehicleUI(unit) then
         if unit == "player" then
             displayedUnit = "vehicle"
         else
+
             local prefix, id = strmatch(unit, "([^%d]+)([%d]*)")
             displayedUnit = prefix .. "pet" .. (id or "")
         end
+
+        -- no data, so the name reads UNKNOWNOBJECT ("未知目標") and every health read lands on
 
         if not UnitExists(displayedUnit) then displayedUnit = nil end
     end
@@ -2708,6 +2899,7 @@ end
 UnitButton_UpdateStatusText = function(self)
     local statusText = self.indicators.statusText
     if not IsEnabled(self, "statusText") then
+
         statusText:SetStatus()
         return
     end
@@ -2715,13 +2907,14 @@ UnitButton_UpdateStatusText = function(self)
     local unit = self.states.unit
     if not unit then return end
 
-    self.states.guid = UnitGUID(unit) 
+    self.states.guid = UnitGUID(unit)
     if not self.states.guid then return end
 
     if not UnitIsConnected(unit) and UnitIsPlayer(unit) then
         statusText:Show()
         statusText:SetStatus("OFFLINE")
         statusText:ShowTimer()
+
     elseif SafeIsAFK(unit) then
         statusText:Show()
         statusText:SetStatus("AFK")
@@ -2753,9 +2946,11 @@ UnitButton_UpdateStatusText = function(self)
             C_Timer.After(6, function() UnitButton_UpdateStatusText(self) end)
         end
     elseif statusText:GetStatus() == "DRINKING" then
+
         statusText:Show()
         statusText:SetStatus("DRINKING")
     else
+
         statusText:HideTimer(true)
         statusText:SetStatus()
     end
@@ -2767,6 +2962,7 @@ local function UnitButton_UpdateName(self)
 
     self.states.name = UnitName(unit)
     self.states.fullName = F.UnitFullName(unit)
+
     self.states.class = F.Desecret(UnitClassBase(unit))
     self.states.guid = UnitGUID(unit)
     self.states.isPlayer = UnitIsPlayer(unit)
@@ -2779,6 +2975,7 @@ UnitButton_UpdateNameTextColor = function(self)
     if not unit then return end
 
     if IsEnabled(self, "nameText") then
+
         if indicatorColors["nameText"][1] == "class_color" or not UnitIsConnected(unit)
         or ((UnitIsPlayer(unit) or UnitInPartyIsAI(unit)) and F.ToBool(UnitIsCharmed(unit))) or self.states.inVehicle then
             self.indicators.nameText:SetColor(F.GetUnitClassColor(unit))
@@ -2798,7 +2995,8 @@ UnitButton_UpdateHealthTextColor = function(self)
 end
 
 local InvalidateHealthColor
-do 
+do
+
 local partyTargetColors = {}
 
 Cell.RegisterCallback("UpdateTools", "UnitButton_PartyTargetColors", function(which)
@@ -2815,6 +3013,7 @@ do
     questCacheReset:RegisterEvent("PLAYER_ENTERING_WORLD")
     questCacheReset:RegisterEvent("QUEST_ACCEPTED")
     questCacheReset:RegisterEvent("QUEST_REMOVED")
+
     questCacheReset:SetScript("OnEvent", function() wipe(questCache) end)
 
     local function ScanQuestUnit(unit)
@@ -2826,8 +3025,10 @@ do
     local skip = false
     for _, line in ipairs(info.lines) do
         local t = line.type
+
         local text = F.Desecret(line.leftText)
         if t == Enum.TooltipDataLineType.QuestPlayer then
+
             skip = text ~= playerName
         elseif t == Enum.TooltipDataLineType.QuestTitle then
             skip = false
@@ -2861,6 +3062,7 @@ local function EliteType(unit)
     local classification = UnitClassification(unit)
 
     if classification == "elite" then
+
         if UnitIsLieutenant and UnitIsLieutenant(unit) then return "miniboss" end
         if UnitEffectiveLevel(unit) == -1 then return "boss" end
         local hasMana = UnitHasPowerType and UnitHasPowerType(unit, Enum.PowerType.Mana)
@@ -2869,9 +3071,11 @@ local function EliteType(unit)
     elseif classification == "normal" or classification == "trivial" or classification == "minus" then
         return "trivial"
     end
+
 end
 
 local function ReactionColor(unit)
+
     if partyTargetColors["quest"]
         and Cell.vars.instanceType ~= "party" and Cell.vars.instanceType ~= "raid"
         and Cell.vars.instanceType ~= "pvp" and Cell.vars.instanceType ~= "arena"
@@ -2912,9 +3116,21 @@ function InvalidateHealthColor(b)
     b.__hcBarR, b.__hcBarG, b.__hcBarB, b.__hcBarA = nil, nil, nil, nil
     b.__hcLossR, b.__hcLossG, b.__hcLossB, b.__hcLossA = nil, nil, nil, nil
     b.__hcIhR, b.__hcIhG, b.__hcIhB, b.__hcIhA = nil, nil, nil, nil
+    -- 曲線的簽章也要清：B.SetTexture 換掉了貼圖物件、B.UpdateColor 是使用者剛改完設定,
+    -- 兩種情形下舊曲線都不再代表畫面上的東西
     b.__hcCurveSig, b.__hcLossCurveSig = nil, nil
 end
 
+-- fix from MiliUI: 血量顏色的曲線路徑
+
+-- 12.x 受限單位（副本／M+／團隊／PvP）的血量百分比是秘密值, states.healthPercent 在那裡被
+-- 釘成 0（見 UnitButton_UpdateHealthStates）, 所以「閾值落在哪一段」「是不是滿血」這種判斷
+-- 不能在 Lua 裡做 —— 做了就是永遠第一色。改成把設定翻成一條 ColorCurve 交給引擎,
+-- EvaluateCurrentHealthPercent 在 C 端求值, 回來的 ColorMixin 分量可能是秘密值,
+-- 只能往貼圖的 SetVertexColor 餵, 不能讀、不能比較、不能印。
+
+-- 曲線只在簽章（模式＋六欄設定＋職業色＋滿血色）變動時重建；求值則每次呼叫都做,
+-- 因為血量變了我們看不出來。
 local function HealthCurveSig(mode, c, r, g, b, fullColor)
     local hasFull = fullColor and 1 or 0
     local fr, fg, fb = 0, 0, 0
@@ -2930,7 +3146,12 @@ local function HealthCurveSig(mode, c, r, g, b, fullColor)
         c[4] or 0, c[5] or 1, tostring(c[6]))
 end
 
-local function SetBarColor(bar, r, g, b, a, viaTexture)
+-- 明文路徑用 SetStatusBarColor, 曲線路徑用貼圖的 SetVertexColor（那支吃得下秘密分量）。
+-- 兩者是同一份顏色, 所以切換路徑時把另一層重設成白色, 免得留下上一條路徑的殘值。
+-- viaTexture 為 true 時貼圖上不了色（還沒有貼圖物件）就回 false, 由呼叫端退回明文。
+
+local function SetBarColor(bar, r, g, b, a, viaTexture, ombre)
+    if F.PaintOmbreFill(bar, ombre, r, g, b, a) then return true end
     local tex = bar:GetStatusBarTexture()
     if viaTexture then
         if not tex then return false end
@@ -2943,11 +3164,13 @@ local function SetBarColor(bar, r, g, b, a, viaTexture)
     return true
 end
 
+-- 回傳 barDone, lossDone：哪一條真的靠曲線上完色了。沒上到的由呼叫端的明文值補。
 local function UnitButton_ApplyHealthColorCurves(self, baseR, baseG, baseB, barA, lossA, ihCustom)
     if not (Cell.loaded and Cell.isMidnight) then return end
-    if baseR == nil then return end 
+    if baseR == nil then return end --! 離線／被控：顏色跟血量無關, 不需要曲線
     local calc = self.widgets.healthCalculator
     if not (calc and C_CurveUtil and CreateColor and F.BuildHealthColorCurve) then return end
+    --! 職業色本身是秘密值的話（受限單位的 C_ClassColor 那條路）就組不出曲線, 退回明文
     if not (F.IsValueNonSecret(baseR) and F.IsValueNonSecret(baseG) and F.IsValueNonSecret(baseB)) then return end
 
     local appearance = CellDB["appearance"]
@@ -2957,6 +3180,9 @@ local function UnitButton_ApplyHealthColorCurves(self, baseR, baseG, baseB, barA
 
     local barDone, lossDone
 
+    local ombre = not strfind(barMode, "^threshold")
+
+    -- bar：閾值模式要曲線；滿血換色也要, percent == 1 這個比較一樣做不了
     if fullColor or strfind(barMode, "^threshold") then
         local curve = self.widgets.healthColorCurve
         if curve then
@@ -2980,8 +3206,9 @@ local function UnitButton_ApplyHealthColorCurves(self, baseR, baseG, baseB, barA
 
             if self.__hcCurveSig then
                 local ok, col = pcall(calc.EvaluateCurrentHealthPercent, calc, curve)
-                if ok and col and SetBarColor(self.widgets.healthBar, col.r, col.g, col.b, barA, true) then
+                if ok and col and SetBarColor(self.widgets.healthBar, col.r, col.g, col.b, barA, true, ombre) then
                     barDone = true
+                    --! 沒有自訂色的預估治療量沿用血條顏色的 40%
                     if not ihCustom then
                         SetBarColor(self.widgets.incomingHeal, col.r, col.g, col.b, 0.4, true)
                     end
@@ -2990,6 +3217,7 @@ local function UnitButton_ApplyHealthColorCurves(self, baseR, baseG, baseB, barA
         end
     end
 
+    -- loss：死亡色優先（UnitIsDeadOrGhost 是明文）, 那條照舊走明文
     if strfind(lossMode, "^threshold")
         and not ((self.states.isDeadOrGhost or self.states.isDead) and Cell.vars.useDeathColor) then
         local curve = self.widgets.healthLossColorCurve
@@ -3011,6 +3239,8 @@ local function UnitButton_ApplyHealthColorCurves(self, baseR, baseG, baseB, barA
     end
 
     if barDone or lossDone then
+        --! 明文那條的印記作廢：曲線路徑每次呼叫都重新求值上色, 而且秘密分量本來就不能拿去比。
+        --! 清掉之後, 哪天切回明文（改設定、離線、死亡色）才會確實重畫一次。
         self.__hcBarR, self.__hcBarG, self.__hcBarB, self.__hcBarA = nil, nil, nil, nil
         self.__hcLossR, self.__hcLossG, self.__hcLossB, self.__hcLossA = nil, nil, nil, nil
         self.__hcIhR, self.__hcIhG, self.__hcIhB, self.__hcIhA = nil, nil, nil, nil
@@ -3023,12 +3253,19 @@ UnitButton_UpdateHealthColor = function(self)
     local unit = self.states.unit
     if not unit then return end
 
+    -- NOTE: 下面算的是「明文」顏色, 給 pre-Midnight, 以及 Midnight 上不隨血量變的那些情形
+    -- （class_color / custom / 離線 / 被控 / 死亡色）用 —— 那些的輸入全是明文資料
+    -- （職業、設定、UnitIsPlayer…）, 兩邊都算得對。
+    -- 會隨血量變的（閾值三色、滿血換色）在 Midnight 的受限單位上明文必然算錯, 走
+    -- UnitButton_ApplyHealthColorCurves 讓引擎判斷, 見下面。
 
-    self.states.class = F.Desecret(UnitClassBase(unit)) 
+    self.states.class = F.Desecret(UnitClassBase(unit))
 
     local barR, barG, barB
     local lossR, lossG, lossB
     local barA, lossA = 1, 1
+    --! 這顆按鈕的「職業色」明文來源, 曲線要拿它當 threshold2/3 的其中一段。
+    --! nil ＝這條分支的顏色跟血量無關（離線／被控）, 不走曲線。
     local baseR, baseG, baseB
 
     if Cell.loaded then
@@ -3036,7 +3273,7 @@ UnitButton_UpdateHealthColor = function(self)
         lossA =  CellDB["appearance"]["lossAlpha"]
     end
 
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then 
+    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then
         if not UnitIsConnected(unit) then
             barR, barG, barB = 0.4, 0.4, 0.4
             lossR, lossG, lossB = 0.4, 0.4, 0.4
@@ -3050,14 +3287,15 @@ UnitButton_UpdateHealthColor = function(self)
             baseR, baseG, baseB = F.GetClassColor(self.states.class)
             barR, barG, barB, lossR, lossG, lossB = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, baseR, baseG, baseB)
         end
-    elseif F.IsPet(self.states.guid, self.states.unit) then 
+    elseif F.IsPet(self.states.guid, self.states.unit) then
         baseR, baseG, baseB = 0.5, 0.5, 1
         barR, barG, barB, lossR, lossG, lossB = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, baseR, baseG, baseB)
-    elseif self.isPartyTarget then 
+    elseif self.isPartyTarget then
+
         local c = ReactionColor(unit) or PARTY_TARGET.NPC_GREEN
         baseR, baseG, baseB = c[1], c[2], c[3]
         barR, barG, barB, lossR, lossG, lossB = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, baseR, baseG, baseB)
-    else 
+    else
         baseR, baseG, baseB = 0, 1, 0.2
         barR, barG, barB, lossR, lossG, lossB = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, baseR, baseG, baseB)
     end
@@ -3071,8 +3309,13 @@ UnitButton_UpdateHealthColor = function(self)
         ihR, ihG, ihB, ihA = barR, barG, barB, 0.4
     end
 
+    --! 會隨血量變的那些模式在這裡交給引擎。回傳說明哪一條已經上完色, 剩下的走下面的明文。
     local barDone, lossDone = UnitButton_ApplyHealthColorCurves(self, baseR, baseG, baseB, barA, lossA, ihCustom)
 
+    -- ⚠ 曲線路徑不能用這個印記：顏色分量可能是秘密值, 那 12 個 == 比較會當場炸。曲線那條
+    -- 的印記是簽章（存在 __hcCurveSig / __hcLossCurveSig）, 只擋「重建曲線」, 求值＋上色
+    -- 每次呼叫都做 —— 引擎端一次 C 呼叫, 比原本的 Lua 上色還便宜。印記已經在
+    -- UnitButton_ApplyHealthColorCurves 裡清掉了, 這裡只管明文的部分。
     if not (barDone or lossDone) then
         if self.__hcBarR == barR and self.__hcBarG == barG and self.__hcBarB == barB and self.__hcBarA == barA
             and self.__hcLossR == lossR and self.__hcLossG == lossG and self.__hcLossB == lossB and self.__hcLossA == lossA
@@ -3085,22 +3328,27 @@ UnitButton_UpdateHealthColor = function(self)
     end
 
     if not barDone then
-        SetBarColor(self.widgets.healthBar, barR, barG, barB, barA, false)
+
+        SetBarColor(self.widgets.healthBar, barR, barG, barB, barA, false,
+            Cell.loaded and not strfind(CellDB["appearance"]["barColor"][1], "^threshold"))
     end
 
     if not lossDone then
         self.widgets.healthBarLoss:SetVertexColor(lossR, lossG, lossB, lossA)
     end
 
+    --! bar 走曲線而且沒有自訂色時, incomingHeal 已經在曲線那邊跟著上完了
     if not barDone or ihCustom then
         if Cell.isMidnight then
+
             SetBarColor(self.widgets.incomingHeal, ihR, ihG, ihB, ihA, false)
         else
+
             self.widgets.incomingHeal:SetVertexColor(ihR, ihG, ihB, ihA)
         end
     end
 end
-end 
+end
 
 Cell.RegisterCallback("TranslitNames", "UnitButton_TranslitNames", function()
     F.IterateAllUnitButtons(function(b)
@@ -3111,13 +3359,12 @@ end)
 UnitButton_UpdateAll = function(self)
     if not self:IsVisible() then return end
 
-
     UnitButton_UpdateVehicleStatus(self)
     UnitButton_UpdateName(self)
     UnitButton_UpdateNameTextColor(self)
     UnitButton_UpdateHealthTextColor(self)
     UnitButton_UpdateHealthMax(self)
-    B.MHL.Update(self)  
+    B.MHL.Update(self)
     UnitButton_UpdateHealth(self, nil, true)
     UnitButton_UpdateHealPrediction(self, true)
     UnitButton_UpdateStatusText(self)
@@ -3133,6 +3380,7 @@ UnitButton_UpdateAll = function(self)
     UnitButton_UpdateReadyCheck(self)
     UnitButton_UpdateThreat(self)
     UnitButton_UpdateThreatBar(self)
+
     I.UpdateStatusIcon_Resurrection(self)
 
     UnitButton_UpdatePowerStates(self)
@@ -3165,15 +3413,15 @@ end
 
 local function UnitButton_RegisterEvents(self)
     self._eventsRegistered = true
-    self:RegisterEvent("GROUP_ROSTER_UPDATE")
 
+    self:RegisterEvent("GROUP_ROSTER_UPDATE")
 
     self:RegisterEvent("UNIT_THREAT_LIST_UPDATE")
 
     self:RegisterEvent("INCOMING_SUMMON_CHANGED")
-    self:RegisterEvent("PLAYER_FLAGS_CHANGED") 
+    self:RegisterEvent("PLAYER_FLAGS_CHANGED")
 
-    self:RegisterEvent("ZONE_CHANGED_NEW_AREA") 
+    self:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 
     self:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
     self:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -3185,6 +3433,7 @@ local function UnitButton_RegisterEvents(self)
         if IsEnabled(self, "playerRaidIcon") then
             self:RegisterEvent("RAID_TARGET_UPDATE")
         end
+
         if IsEnabled(self, "readyCheckIcon") then
             self:RegisterEvent("READY_CHECK")
             self:RegisterEvent("READY_CHECK_FINISHED")
@@ -3197,8 +3446,6 @@ local function UnitButton_RegisterEvents(self)
         self:RegisterEvent("READY_CHECK_CONFIRM")
     end
 
-
-
     RegisterUnitScopedEvents(self)
 
     local success, result = pcall(UnitButton_UpdateAll, self)
@@ -3209,11 +3456,12 @@ end
 
 local function UnitButton_UnregisterEvents(self)
     self:UnregisterAllEvents()
+
     self._eventsRegistered = nil
 end
 
 local MarkOverlayDirty
-do 
+do
 local overlayDirty = {}
 local overlayFlush = CreateFrame("Frame")
 local OVERLAY_FLUSH_BUDGET = 20
@@ -3222,7 +3470,9 @@ overlayFlush:SetScript("OnUpdate", function(self)
     local left = OVERLAY_FLUSH_BUDGET
     for b in pairs(overlayDirty) do
         overlayDirty[b] = nil
+
         if b:IsVisible() and b.states and b.states.displayedUnit then
+
             if not Cell.isMidnight then
                 UnitButton_UpdateHealthStates(b)
             end
@@ -3240,7 +3490,7 @@ function MarkOverlayDirty(b)
     overlayDirty[b] = true
     overlayFlush:Show()
 end
-end 
+end
 
 B.MHL.dirty = {}
 B.MHL.flush = CreateFrame("Frame")
@@ -3261,6 +3511,7 @@ function B.MHL.MarkDirty(b)
 end
 
 local function UnitButton_OnEvent(self, event, unit, arg)
+
     if event == "PLAYER_SPECIALIZATION_CHANGED" then
         UnitButton_UpdateRole(self)
         return
@@ -3285,6 +3536,9 @@ local function UnitButton_OnEvent(self, event, unit, arg)
             self._powerUpdateRequired = 1
 
         elseif event == "UNIT_PET" then
+
+            -- saw mid-transition -- the "未知目標 + wrong health while in a vehicle" report.
+
             if self.states.inVehicle or (self.states.unit and UnitHasVehicleUI(self.states.unit)) then
                 self._updateRequired = 1
                 self._powerUpdateRequired = 1
@@ -3292,6 +3546,7 @@ local function UnitButton_OnEvent(self, event, unit, arg)
 
         elseif event == "UNIT_NAME_UPDATE" then
             UnitButton_UpdateName(self)
+
             if self.states.inVehicle then
                 self.indicators.nameText:UpdateVehicleName()
             end
@@ -3306,6 +3561,7 @@ local function UnitButton_OnEvent(self, event, unit, arg)
             MarkOverlayDirty(self)
 
         elseif event == "UNIT_HEALTH" then
+
             UnitButton_UpdateHealth(self)
             MarkOverlayDirty(self)
 
@@ -3335,6 +3591,7 @@ local function UnitButton_OnEvent(self, event, unit, arg)
 
         elseif event == "UNIT_AURA" then
             UnitButton_UpdateAuras(self, arg)
+
             MarkOverlayDirty(self)
 
         elseif event == "UNIT_IN_RANGE_UPDATE" then
@@ -3344,17 +3601,17 @@ local function UnitButton_OnEvent(self, event, unit, arg)
             UnitButton_UpdateTargetRaidIcon(self)
 
         elseif event == "PLAYER_FLAGS_CHANGED" or event == "UNIT_FLAGS" or event == "INCOMING_SUMMON_CHANGED" then
+
             UnitButton_UpdateStatusText(self)
 
-        elseif event == "UNIT_FACTION" then 
+        elseif event == "UNIT_FACTION" then
             UnitButton_UpdateNameTextColor(self)
             UnitButton_UpdateHealthColor(self)
 
         elseif event == "UNIT_THREAT_SITUATION_UPDATE" then
             UnitButton_UpdateThreat(self)
 
-
-        elseif event == "UNIT_PORTRAIT_UPDATE" then 
+        elseif event == "UNIT_PORTRAIT_UPDATE" then
             if self.states.healthMax == 0 then
                 self._updateRequired = 1
                 self._powerUpdateRequired = 1
@@ -3363,11 +3620,13 @@ local function UnitButton_OnEvent(self, event, unit, arg)
 
     else
         if event == "GROUP_ROSTER_UPDATE" then
+
                 self._updateRequired = 1
                 self._powerUpdateRequired = 1
 
         elseif event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_REGEN_DISABLED" then
             UnitButton_UpdateLeader(self, event)
+
             if event == "PLAYER_REGEN_DISABLED" then ClearStaleDrinking(self) end
 
         elseif event == "PLAYER_TARGET_CHANGED" then
@@ -3385,13 +3644,14 @@ local function UnitButton_OnEvent(self, event, unit, arg)
             UnitButton_UpdateTargetRaidIcon(self)
 
         elseif event == "ZONE_CHANGED_NEW_AREA" then
+
             UnitButton_UpdateStatusText(self)
 
         end
     end
 end
 
-do 
+do
 local timer
 local function EnterLeaveInstance()
     if timer then timer:Cancel() timer=nil end
@@ -3403,12 +3663,14 @@ local function EnterLeaveInstance()
 end
 Cell.RegisterCallback("EnterInstance", "UnitButton_EnterInstance", EnterLeaveInstance)
 Cell.RegisterCallback("LeaveInstance", "UnitButton_LeaveInstance", EnterLeaveInstance)
-end 
+end
 
 local function UnitButton_OnAttributeChanged(self, name, value)
     if name == "unit" then
         if not value or value ~= self.states.unit then
-            if self.__unitGuid then 
+
+            if self.__unitGuid then
+
                 if not self.isSpotlight then Cell.vars.guids[self.__unitGuid] = nil end
                 self.__unitGuid = nil
             end
@@ -3417,12 +3679,14 @@ local function UnitButton_OnAttributeChanged(self, name, value)
                 self.__unitName = nil
             end
             wipe(self.states)
+
             if self.widgets and self.widgets.healthCalculator then
                 self.widgets.healthCalculator:ResetPredictedValues()
             end
         end
 
         if self.states.unit ~= value then
+
             self.indicators.privateAuras:UpdatePrivateAuraAnchor(value)
         end
 
@@ -3443,13 +3707,14 @@ local function UnitButton_OnAttributeChanged(self, name, value)
     end
 end
 
-Cell.vars.guids = {} 
-Cell.vars.names = {} 
+Cell.vars.guids = {}
+Cell.vars.names = {}
 
 local StartTicking, StopTicking
 
 local function UnitButton_OnShow(self)
-    self._updateRequired = nil 
+
+    self._updateRequired = nil
     self._powerUpdateRequired = 1
     UnitButton_RegisterEvents(self)
     StartTicking(self)
@@ -3457,6 +3722,7 @@ local function UnitButton_OnShow(self)
 end
 
 local function UnitButton_OnHide(self)
+
     UnitButton_UnregisterEvents(self)
     StopTicking(self)
 
@@ -3473,6 +3739,7 @@ local function UnitButton_OnHide(self)
     self.__displayedGuid = nil
     self._updateRequired = nil
     F.RemoveElementsExceptKeys(self.states, "unit", "displayedUnit")
+
     if self.widgets and self.widgets.healthCalculator then
         self.widgets.healthCalculator:ResetPredictedValues()
     end
@@ -3494,23 +3761,27 @@ local function UnitButton_OnLeave(self)
     GameTooltip:Hide()
 end
 
-do 
+do
 local UNKNOWN = _G.UNKNOWN
 local UNKNOWNOBJECT = _G.UNKNOWNOBJECT
+
 local AURA_RESCANS_PER_PASS = 5
 local auraRescansLeft = 0
 local function UnitButton_OnTick(self)
+
     local e = (self.__tickCount or 0) + 1
-    if e >= 2 then 
+    if e >= 2 then
         e = 0
 
         if self.states.unit and self.states.displayedUnit then
             local displayedGuid = UnitGUID(self.states.displayedUnit)
+
             local displayedGuidReadable = not (Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(displayedGuid))
             if displayedGuidReadable and displayedGuid ~= self.__displayedGuid then
+
                 F.RemoveElementsExceptKeys(self.states, "unit", "displayedUnit")
                 self.__displayedGuid = displayedGuid
-                if displayedGuid then 
+                if displayedGuid then
                     self._updateRequired = 1
                     self._powerUpdateRequired = 1
                 end
@@ -3519,7 +3790,9 @@ local function UnitButton_OnTick(self)
             local guid = UnitGUID(self.states.unit)
             local guidReadable = not (Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(guid))
             if guidReadable and guid and guid ~= self.__unitGuid then
+
                 self.__unitGuid = guid
+
                 if not self.isSpotlight then
                     if not (Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(guid)) then
                         Cell.vars.guids[guid] = self.states.unit
@@ -3527,12 +3800,14 @@ local function UnitButton_OnTick(self)
                 end
 
                 if UnitIsPlayer(self.states.unit) then
+
                     local name = GetUnitName(self.states.unit, true)
                     if (name and self.__nameRetries and self.__nameRetries >= 4) or (name and name ~= UNKNOWN and name ~= UNKNOWNOBJECT) then
                         self.__unitName = name
                         if not self.isSpotlight then Cell.vars.names[name] = self.states.unit end
                         self.__nameRetries = nil
                     else
+
                         self.__nameRetries = (self.__nameRetries or 0) + 1
                         self.__unitGuid = nil
                     end
@@ -3574,10 +3849,13 @@ function StartTicking(self)
     tickingButtons[self] = true
     if not tickDriver then
         tickDriver = C_Timer.NewTicker(0.25, function()
+
             local secret = C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret()
             auraRescansLeft = secret and 0 or AURA_RESCANS_PER_PASS
             for b in pairs(tickingButtons) do
                 local ok, err = pcall(TickOne, b)
+                -- fix from MiliUI: 每 0.25 秒一輪，壞掉的按鈕會每輪都失敗；記錄只記每顆第一次，
+                -- 不然幾秒就把除錯主控台的緩衝洗光
                 if not ok and not b._tickFailLogged then
                     b._tickFailLogged = true
                     F.Log("error", "UnitButton tick |cffff0000FAILED:|r", b:GetName(), err)
@@ -3595,9 +3873,10 @@ function StopTicking(self)
         tickDriver = nil
     end
 end
-end 
+end
 
 function B.SetPowerSize(button, size)
+
     button.powerSize = size
 
     if size == 0 then
@@ -3617,19 +3896,24 @@ end
 function B.UpdateShields(button)
     predictionEnabled = CellDB["appearance"]["healPrediction"][1]
     shieldEnabled = CellDB["appearance"]["shield"][1]
+
     overshieldEnabled = shieldEnabled and CellDB["appearance"]["overshield"][1]
     overshieldReverseFillEnabled = shieldEnabled and CellDB["appearance"]["overshieldReverseFill"]
+
     overshieldGlowReverseEnabled = shieldEnabled and CellDB["appearance"]["overshieldGlowReverse"]
     absorbEnabled = CellDB["appearance"]["healAbsorb"][1]
     absorbInvertColor = CellDB["appearance"]["healAbsorbInvertColor"]
 
     if Cell.isMidnight then
+
         button.widgets.shieldBar:SetStatusBarColor(unpack(CellDB["appearance"]["shield"][2]))
         button.widgets.shieldBarR:SetStatusBarColor(unpack(CellDB["appearance"]["shield"][2]))
     else
+
         button.widgets.shieldBar:SetVertexColor(unpack(CellDB["appearance"]["shield"][2]))
         button.widgets.shieldBarR:SetVertexColor(unpack(CellDB["appearance"]["shield"][2]))
     end
+
     button.widgets.overShieldGlow:SetVertexColor(unpack(CellDB["appearance"]["overshield"][2]))
     button.widgets.overShieldGlowR:SetVertexColor(unpack(CellDB["appearance"]["overshield"][2]))
     if not absorbInvertColor then
@@ -3650,18 +3934,19 @@ function B.UpdateMaxHealthLoss(button)
     local t = CellDB["appearance"]["maxHealthLoss"]
     B.MHL.enabled = t[1] and true or false
     B.MHL.color = t[2]
-    button._maxHealthLoss = nil  
-    if button.isPreview then return end  
+    button._maxHealthLoss = nil
+    if button.isPreview then return end
     B.MHL.Update(button)
 end
 
 function B.SetTexture(button, tex)
+
     InvalidateHealthColor(button)
     button.widgets.healthBar:SetStatusBarTexture(tex)
-    button.widgets.healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) 
+    button.widgets.healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
     button.widgets.healthBarLoss:SetTexture(tex)
     button.widgets.powerBar:SetStatusBarTexture(tex)
-    button.widgets.powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) 
+    button.widgets.powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
     button.widgets.powerBarLoss:SetTexture(tex)
     if Cell.isMidnight then
         button.widgets.incomingHeal:SetStatusBarTexture(tex)
@@ -3672,6 +3957,7 @@ function B.SetTexture(button, tex)
 end
 
 function B.UpdateColor(button)
+
     InvalidateHealthColor(button)
     UnitButton_UpdateHealthColor(button)
     UnitButton_UpdatePowerType(button)
@@ -3679,12 +3965,11 @@ function B.UpdateColor(button)
     button:SetBackdropColor(0, 0, 0, CellDB["appearance"]["bgAlpha"])
 end
 
-do 
+do
 local function IncomingHeal_SetValue_Horizontal(self, incomingPercent, healthPercent)
     local barWidth = self:GetParent():GetWidth()
     local incomingHealWidth = incomingPercent * barWidth
     local lostHealthWidth = barWidth * (1 - healthPercent)
-
 
     if lostHealthWidth == 0 then
         self:Hide()
@@ -3700,7 +3985,7 @@ end
 
 local function ShieldBar_SetValue_Horizontal(self, shieldPercent, healthPercent)
     local barWidth = self:GetParent():GetWidth()
-    if shieldPercent + healthPercent > 1 then 
+    if shieldPercent + healthPercent > 1 then
         local p = 1 - healthPercent
         if p ~= 0 then
             if shieldEnabled then
@@ -3788,7 +4073,7 @@ end
 
 local function ShieldBar_SetValue_Vertical(self, shieldPercent, healthPercent)
     local barHeight = self:GetParent():GetHeight()
-    if shieldPercent + healthPercent > 1 then 
+    if shieldPercent + healthPercent > 1 then
         local p = 1 - healthPercent
         if p ~= 0 then
             if shieldEnabled then
@@ -3885,6 +4170,9 @@ function B.SetOrientation(button, orientation, rotateTexture)
     healthBar:SetRotatesTexture(rotateTexture)
     powerBar:SetRotatesTexture(rotateTexture)
 
+    F.RefreshOmbreFill(healthBar)
+    F.RefreshOmbreFill(powerBar)
+
     button.widgets.healthArea:SetOrientation(orientation == "vertical_health" and "vertical" or orientation)
     B.MHL.Anchor(button)
 
@@ -3895,14 +4183,17 @@ function B.SetOrientation(button, orientation, rotateTexture)
         F.RotateTexture(powerBarLoss, 90)
         if not Cell.isMidnight then F.RotateTexture(incomingHeal, 90) end
         F.RotateTexture(damageFlashTex, 90)
+
     else
         F.RotateTexture(healthBarLoss, 0)
         F.RotateTexture(powerBarLoss, 0)
         if not Cell.isMidnight then F.RotateTexture(incomingHeal, 0) end
         F.RotateTexture(damageFlashTex, 0)
+
     end
 
     if orientation == "horizontal" then
+
         P.ClearPoints(healthBarLoss)
         P.Point(healthBarLoss, "TOPRIGHT", healthBar)
         P.Point(healthBarLoss, "BOTTOMLEFT", healthBar:GetStatusBarTexture(), "BOTTOMRIGHT")
@@ -3917,6 +4208,7 @@ function B.SetOrientation(button, orientation, rotateTexture)
         P.Height(gapTexture, CELL_BORDER_SIZE)
 
         if Cell.isMidnight then
+
             P.ClearPoints(incomingHeal)
             P.Point(incomingHeal, "TOPLEFT", healthBar:GetStatusBarTexture(), "TOPRIGHT")
             P.Point(incomingHeal, "BOTTOMLEFT", healthBar:GetStatusBarTexture(), "BOTTOMRIGHT")
@@ -3925,6 +4217,7 @@ function B.SetOrientation(button, orientation, rotateTexture)
             shieldBarR:SetOrientation("horizontal")
             absorbsBar:SetOrientation("horizontal")
         else
+
             incomingHeal.SetValue = IncomingHeal_SetValue_Horizontal
             P.ClearPoints(incomingHeal)
             P.Point(incomingHeal, "TOPLEFT", healthBar:GetStatusBarTexture(), "TOPRIGHT")
@@ -3968,12 +4261,13 @@ function B.SetOrientation(button, orientation, rotateTexture)
         P.Point(damageFlashTex, "TOPLEFT", healthBar:GetStatusBarTexture(), "TOPRIGHT")
         P.Point(damageFlashTex, "BOTTOMLEFT", healthBar:GetStatusBarTexture(), "BOTTOMRIGHT")
 
-    else 
+    else
         P.ClearPoints(healthBarLoss)
         P.Point(healthBarLoss, "TOPRIGHT", healthBar)
         P.Point(healthBarLoss, "BOTTOMLEFT", healthBar:GetStatusBarTexture(), "TOPLEFT")
 
         if orientation == "vertical" then
+
             P.ClearPoints(powerBarLoss)
             P.Point(powerBarLoss, "TOPRIGHT", powerBar)
             P.Point(powerBarLoss, "BOTTOMLEFT", powerBar:GetStatusBarTexture(), "TOPLEFT")
@@ -3982,7 +4276,8 @@ function B.SetOrientation(button, orientation, rotateTexture)
             P.Point(gapTexture, "TOPRIGHT", powerBar, "TOPLEFT")
             P.Point(gapTexture, "BOTTOMRIGHT", powerBar, "BOTTOMLEFT")
             P.Width(gapTexture, CELL_BORDER_SIZE)
-        else 
+        else
+
             P.ClearPoints(powerBarLoss)
             P.Point(powerBarLoss, "TOPRIGHT", powerBar)
             P.Point(powerBarLoss, "BOTTOMLEFT", powerBar:GetStatusBarTexture(), "BOTTOMRIGHT")
@@ -3994,6 +4289,7 @@ function B.SetOrientation(button, orientation, rotateTexture)
         end
 
         if Cell.isMidnight then
+
             P.ClearPoints(incomingHeal)
             P.Point(incomingHeal, "BOTTOMLEFT", healthBar:GetStatusBarTexture(), "TOPLEFT")
             P.Point(incomingHeal, "BOTTOMRIGHT", healthBar:GetStatusBarTexture(), "TOPRIGHT")
@@ -4002,6 +4298,7 @@ function B.SetOrientation(button, orientation, rotateTexture)
             shieldBarR:SetOrientation("vertical")
             absorbsBar:SetOrientation("vertical")
         else
+
             incomingHeal.SetValue = IncomingHeal_SetValue_Vertical
             P.ClearPoints(incomingHeal)
             P.Point(incomingHeal, "BOTTOMLEFT", healthBar:GetStatusBarTexture(), "TOPLEFT")
@@ -4048,7 +4345,7 @@ function B.SetOrientation(button, orientation, rotateTexture)
 
     I.UpdateActionsOrientation(button, orientation)
 end
-end 
+end
 
 function B.UpdateHighlightColor(button)
     button.widgets.targetHighlight:SetBackdropBorderColor(unpack(CellDB["appearance"]["targetColor"]))
@@ -4086,7 +4383,7 @@ function B.UpdateHighlightSize(button)
         targetHighlight:SetBackdropBorderColor(unpack(CellDB["appearance"]["targetColor"]))
         mouseoverHighlight:SetBackdropBorderColor(unpack(CellDB["appearance"]["mouseoverColor"]))
 
-        UnitButton_UpdateTarget(button) 
+        UnitButton_UpdateTarget(button)
     else
         highlightEnabled = false
         targetHighlight:Hide()
@@ -4097,7 +4394,7 @@ end
 function B.UpdatePlayerRaidIcon(button, enabled)
     if not button:IsShown() then return end
     UnitButton_UpdatePlayerRaidIcon(button)
-    if IsEnabled(button, "playerRaidIcon") then 
+    if IsEnabled(button, "playerRaidIcon") then
         button:RegisterEvent("RAID_TARGET_UPDATE")
     else
         button:UnregisterEvent("RAID_TARGET_UPDATE")
@@ -4107,7 +4404,7 @@ end
 function B.UpdateTargetRaidIcon(button, enabled)
     if not button:IsShown() then return end
     UnitButton_UpdateTargetRaidIcon(button)
-    if IsEnabled(button, "targetRaidIcon") then 
+    if IsEnabled(button, "targetRaidIcon") then
         RegisterScopedEvent(button, "UNIT_TARGET")
     else
         button:UnregisterEvent("UNIT_TARGET")
@@ -4117,7 +4414,7 @@ end
 function B.UpdateReadyCheckIcon(button, enabled)
     if not button:IsShown() then return end
     UnitButton_UpdateReadyCheck(button)
-    if IsEnabled(button, "readyCheckIcon") then 
+    if IsEnabled(button, "readyCheckIcon") then
         button:RegisterEvent("READY_CHECK")
         button:RegisterEvent("READY_CHECK_FINISHED")
         button:RegisterEvent("READY_CHECK_CONFIRM")
@@ -4175,6 +4472,7 @@ function B.UpdateAnimation(button)
 end
 
 function B.ShowFlash(button, lostPercent)
+
     if button.isPartyTarget then return end
     button.widgets.damageFlashTex:SetValue(lostPercent)
     button.widgets.damageFlashAG:Play()
@@ -4199,7 +4497,7 @@ function B.UpdatePixelPerfect(button, updateIndicators)
     if not InCombatLockdown() then P.Resize(button) end
     P.Reborder(button)
 
-    P.Repoint(button.widgets.healthArea)  
+    P.Repoint(button.widgets.healthArea)
     P.Repoint(button.widgets.healthBar)
     P.Repoint(button.widgets.healthBarLoss)
     P.Repoint(button.widgets.maxHealthLoss)
@@ -4224,6 +4522,7 @@ function B.UpdatePixelPerfect(button, updateIndicators)
     B.UpdateBackdrop(button)
 
     if updateIndicators then
+
         for _, i in next, button.indicators do
             if i.UpdatePixelPerfect then
                 i:UpdatePixelPerfect()
@@ -4239,9 +4538,9 @@ B.UpdateHealthMax = UnitButton_UpdateHealthMax
 B.UpdateAuras = UnitButton_UpdateAuras
 B.UpdateName = UnitButton_UpdateName
 
-do 
-local startTimeCache = {}
+do
 
+local startTimeCache = {}
 
 local DumbFunc = function() end
 
@@ -4254,8 +4553,11 @@ function CellUnitButton_OnLoad(button)
 
     if Cell.isMidnight and CreateUnitHealPredictionCalculator then
         button.widgets.healthCalculator = CreateUnitHealPredictionCalculator()
+
         button.widgets.healPredictionCalculator = CreateUnitHealPredictionCalculator()
     end
+
+    -- 兩條：血條本身一條, 損失血量一條 —— 兩邊的模式與三個顏色是各自設定的
     if Cell.isMidnight and C_CurveUtil then
         button.widgets.healthColorCurve = C_CurveUtil.CreateColorCurve()
         button.widgets.healthLossColorCurve = C_CurveUtil.CreateColorCurve()
@@ -4266,11 +4568,9 @@ function CellUnitButton_OnLoad(button)
     Mixin(button, PingableType_UnitFrameMixin)
     button:SetAttribute("ping-receiver", true)
 
-
-
-
     local healthBar = CreateFrame("StatusBar", name.."HealthBar", button)
     button.widgets.healthBar = healthBar
+
     healthBar:SetStatusBarTexture(Cell.vars.texture)
     healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
     healthBar:SetFrameLevel(button:GetFrameLevel()+1)
@@ -4288,19 +4588,21 @@ function CellUnitButton_OnLoad(button)
     button.widgets.maxHealthLoss = maxHealthLoss
     maxHealthLoss:SetTexture(Cell.vars.whiteTexture)
     maxHealthLoss:Hide()
+
     local maxHealthLossDivider = button:CreateTexture(name.."MaxHealthLossDivider", "ARTWORK", nil, -5)
     button.widgets.maxHealthLossDivider = maxHealthLossDivider
     maxHealthLossDivider:SetTexture(Cell.vars.whiteTexture)
     maxHealthLossDivider:SetVertexColor(1, 1, 1, 0.8)
     maxHealthLossDivider:Hide()
 
-
     local healthBarLoss = button:CreateTexture(name.."HealthBarLoss", "ARTWORK", nil , -7)
     button.widgets.healthBarLoss = healthBarLoss
+
     healthBarLoss:SetTexture(Cell.vars.texture)
 
     local powerBar = CreateFrame("StatusBar", name.."PowerBar", button)
     button.widgets.powerBar = powerBar
+
     powerBar:SetStatusBarTexture(Cell.vars.texture)
     powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
     powerBar:SetFrameLevel(button:GetFrameLevel()+2)
@@ -4308,21 +4610,26 @@ function CellUnitButton_OnLoad(button)
 
     local gapTexture = button:CreateTexture(nil, "BORDER")
     button.widgets.gapTexture = gapTexture
+
     gapTexture:SetColorTexture(unpack(CELL_BORDER_COLOR))
 
     local powerBarLoss = button:CreateTexture(name.."PowerBarLoss", "ARTWORK", nil , -7)
     button.widgets.powerBarLoss = powerBarLoss
+
     powerBarLoss:SetTexture(Cell.vars.texture)
 
     local incomingHeal
     if Cell.isMidnight then
+
         incomingHeal = CreateFrame("StatusBar", name.."IncomingHealBar", healthBar)
         incomingHeal:SetStatusBarTexture(Cell.vars.texture)
         incomingHeal:GetStatusBarTexture():SetDrawLayer("ARTWORK", -6)
         incomingHeal:SetFrameLevel(healthBar:GetFrameLevel()+1)
+
         incomingHeal.SetVertexColor = incomingHeal.SetStatusBarColor
         incomingHeal.SetTexture = incomingHeal.SetStatusBarTexture
     else
+
         incomingHeal = healthBar:CreateTexture(name.."IncomingHealBar", "ARTWORK", nil, -3)
         incomingHeal:SetTexture(Cell.vars.texture)
         incomingHeal.SetValue = DumbFunc
@@ -4340,7 +4647,6 @@ function CellUnitButton_OnLoad(button)
     tsGlowFrame:SetFrameLevel(button:GetFrameLevel()+200)
     tsGlowFrame:SetAllPoints(button)
 
-
     local highLevelFrame = CreateFrame("Frame", name.."HighLevelFrame", button)
     button.widgets.highLevelFrame = highLevelFrame
     highLevelFrame:SetFrameLevel(button:GetFrameLevel()+140)
@@ -4353,14 +4659,17 @@ function CellUnitButton_OnLoad(button)
 
     local shieldBar
     if Cell.isMidnight then
+
         shieldBar = CreateFrame("StatusBar", name.."ShieldBar", midLevelFrame)
         shieldBar:SetStatusBarTexture("Interface\\AddOns\\Cell\\Media\\shield")
         shieldBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -5)
         shieldBar:SetFrameLevel(midLevelFrame:GetFrameLevel()+1)
         shieldBar:SetAllPoints(healthBar)
+
         shieldBar.SetVertexColor = shieldBar.SetStatusBarColor
         shieldBar.SetTexture = shieldBar.SetStatusBarTexture
     else
+
         shieldBar = midLevelFrame:CreateTexture(name.."ShieldBar", "ARTWORK", nil, -5)
         shieldBar:SetTexture("Interface\\AddOns\\Cell\\Media\\shield", "REPEAT", "REPEAT")
         shieldBar:SetHorizTile(true)
@@ -4372,15 +4681,18 @@ function CellUnitButton_OnLoad(button)
 
     local shieldBarR
     if Cell.isMidnight then
+
         shieldBarR = CreateFrame("StatusBar", name.."ShieldBarR", midLevelFrame)
         shieldBarR:SetStatusBarTexture("Interface\\AddOns\\Cell\\Media\\shield")
         shieldBarR:GetStatusBarTexture():SetDrawLayer("ARTWORK", -5)
         shieldBarR:SetFrameLevel(midLevelFrame:GetFrameLevel()+1)
         shieldBarR:SetAllPoints(healthBar)
         shieldBarR:SetReverseFill(true)
+
         shieldBarR.SetVertexColor = shieldBarR.SetStatusBarColor
         shieldBarR.SetTexture = shieldBarR.SetStatusBarTexture
     else
+
         shieldBarR = midLevelFrame:CreateTexture(name.."ShieldBarR", "ARTWORK", nil, -5)
         shieldBarR:SetTexture("Interface\\AddOns\\Cell\\Media\\shield", "REPEAT", "REPEAT")
         shieldBarR:SetHorizTile(true)
@@ -4393,22 +4705,26 @@ function CellUnitButton_OnLoad(button)
     local overShieldGlow = midLevelFrame:CreateTexture(name.."OverShieldGlow", "ARTWORK", nil, -4)
     button.widgets.overShieldGlow = overShieldGlow
     overShieldGlow:SetTexture("Interface\\AddOns\\Cell\\Media\\overshield")
+
     overShieldGlow:Hide()
     shieldBar.overShieldGlow = overShieldGlow
 
     local overShieldGlowR = midLevelFrame:CreateTexture(name.."OverShieldGlowR", "ARTWORK", nil, -4)
     button.widgets.overShieldGlowR = overShieldGlowR
     overShieldGlowR:SetTexture("Interface\\AddOns\\Cell\\Media\\overshield_reversed")
+
     overShieldGlowR:Hide()
     shieldBar.overShieldGlowR = overShieldGlowR
 
     local overAbsorbGlow = midLevelFrame:CreateTexture(name.."OverAbsorbGlow", "ARTWORK", nil, -2)
     button.widgets.overAbsorbGlow = overAbsorbGlow
     overAbsorbGlow:SetTexture("Interface\\AddOns\\Cell\\Media\\overabsorb")
+
     overAbsorbGlow:Hide()
 
     local absorbsBar
     if Cell.isMidnight then
+
         absorbsBar = CreateFrame("StatusBar", name.."AbsorbsBar", midLevelFrame)
         absorbsBar:SetStatusBarTexture("Interface\\AddOns\\Cell\\Media\\shield.tga")
         absorbsBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", 1)
@@ -4416,9 +4732,11 @@ function CellUnitButton_OnLoad(button)
         absorbsBar:SetFrameLevel(midLevelFrame:GetFrameLevel()+2)
         absorbsBar:SetAllPoints(healthBar)
         absorbsBar:SetReverseFill(true)
+
         absorbsBar.SetVertexColor = absorbsBar.SetStatusBarColor
         absorbsBar.SetTexture = absorbsBar.SetStatusBarTexture
     else
+
         absorbsBar = midLevelFrame:CreateTexture(name.."AbsorbsBar", "ARTWORK", nil, 1)
         absorbsBar:SetTexture("Interface\\AddOns\\Cell\\Media\\shield.tga", "REPEAT", "REPEAT")
         absorbsBar:SetHorizTile(true)
@@ -4428,6 +4746,7 @@ function CellUnitButton_OnLoad(button)
     end
     button.widgets.absorbsBar = absorbsBar
     absorbsBar.healthBar = healthBar
+
     absorbsBar:Hide()
     absorbsBar.overAbsorbGlow = overAbsorbGlow
 
@@ -4450,6 +4769,7 @@ function CellUnitButton_OnLoad(button)
     button.widgets.damageFlashTex = damageFlashTex
     damageFlashTex:SetTexture(Cell.vars.whiteTexture)
     damageFlashTex:SetVertexColor(1, 1, 1, 0.7)
+
     damageFlashTex:Hide()
     damageFlashTex.SetValue = DumbFunc
 
@@ -4476,14 +4796,15 @@ function CellUnitButton_OnLoad(button)
     button.widgets.targetHighlight = targetHighlight
     targetHighlight:SetIgnoreParentAlpha(true)
     targetHighlight:SetFrameLevel(button:GetFrameLevel()+3)
+
     targetHighlight:Hide()
 
     local mouseoverHighlight = CreateFrame("Frame", name.."MouseoverHighlight", button, "BackdropTemplate")
     button.widgets.mouseoverHighlight = mouseoverHighlight
     mouseoverHighlight:SetIgnoreParentAlpha(true)
     mouseoverHighlight:SetFrameLevel(button:GetFrameLevel()+4)
-    mouseoverHighlight:Hide()
 
+    mouseoverHighlight:Hide()
 
     local aggroBar = Cell.CreateStatusBar(name.."AggroBar", indicatorFrame, 20, 4, 100, true)
     button.indicators.aggroBar = aggroBar
@@ -4504,6 +4825,7 @@ function CellUnitButton_OnLoad(button)
     I.CreateTargetRaidIcon(button)
     I.CreateShieldBar(button)
     I.CreateTankActiveMitigation(button)
+
     I.CreateDispels(button)
     I.CreateRaidDebuffs(button)
     I.CreatePrivateAuras(button)
@@ -4516,12 +4838,13 @@ function CellUnitButton_OnLoad(button)
 
     button._waitingForIndicatorCreation = true
 
-    button:SetScript("OnAttributeChanged", UnitButton_OnAttributeChanged) 
+    button:SetScript("OnAttributeChanged", UnitButton_OnAttributeChanged)
     button:HookScript("OnShow", UnitButton_OnShow)
-    button:HookScript("OnHide", UnitButton_OnHide) 
-    button:HookScript("OnEnter", UnitButton_OnEnter) 
-    button:HookScript("OnLeave", UnitButton_OnLeave) 
+    button:HookScript("OnHide", UnitButton_OnHide)
+    button:HookScript("OnEnter", UnitButton_OnEnter)
+    button:HookScript("OnLeave", UnitButton_OnLeave)
+
     button:SetScript("OnEvent", UnitButton_OnEvent)
     button:RegisterForClicks("AnyDown")
 end
-end 
+end

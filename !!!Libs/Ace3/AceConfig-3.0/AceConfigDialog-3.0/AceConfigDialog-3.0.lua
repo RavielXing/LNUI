@@ -40,7 +40,6 @@ end
 
 local width_multiplier = 170
 
-
 local new, del, copy
 do
 	local pool = setmetatable({},{__mode="k"})
@@ -86,7 +85,6 @@ local function GetSubOption(group, key)
 	return group.args[key]
 end
 
-
 local isInherited = {
 	set = true,
 	get = true,
@@ -117,7 +115,6 @@ local allIsLiteral = {
 
 local function GetOptionsMemberValue(membername, option, options, path, appName, ...)
 	local inherits = isInherited[membername]
-
 
 	local member
 
@@ -174,7 +171,6 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 	end
 end
 
-
 local tempOrders
 local tempNames
 
@@ -202,8 +198,6 @@ local function compareOptions(a,b)
 	end
 	return OrderA < OrderB
 end
-
-
 
 local function BuildSortedOptionsTable(group, keySort, opts, options, path, appName)
 	tempOrders = new()
@@ -321,7 +315,6 @@ end
 function AceConfigDialog:SelectGroup(appName, ...)
 	local path = new()
 
-
 	local app = reg:GetOptionsTable(appName)
 	if not app then
 		error(("%s isn't registed with AceConfigRegistry, unable to open config"):format(appName), 2)
@@ -432,9 +425,9 @@ do
 		frame:Hide()
 		frame:SetPoint("CENTER", UIParent, "CENTER")
 		frame:SetSize(400, 72)
-		frame:EnableMouse(true) 
+		frame:EnableMouse(true)
 		frame:SetFrameStrata("TOOLTIP")
-		frame:SetFrameLevel(100) 
+		frame:SetFrameLevel(100)
 		frame:SetScript("OnKeyDown", function(self, key)
 			if key == "ESCAPE" then
 				if not InCombatLockdown() then
@@ -442,7 +435,7 @@ do
 				end
 				if self.cancel:IsShown() then
 					self.cancel:Click()
-				else 
+				else
 					self:Hide()
 				end
 			elseif not InCombatLockdown() then
@@ -465,11 +458,11 @@ do
 			button:SetSize(128, 21)
 			button:SetNormalFontObject(GameFontNormal)
 			button:SetHighlightFontObject(GameFontHighlight)
-			button:SetNormalTexture(130763) 
+			button:SetNormalTexture(130763)
 			button:GetNormalTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
-			button:SetPushedTexture(130761) 
+			button:SetPushedTexture(130761)
 			button:GetPushedTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
-			button:SetHighlightTexture(130762) 
+			button:SetHighlightTexture(130762)
 			button:GetHighlightTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
 			button:SetText(newText)
 			return button
@@ -498,7 +491,7 @@ local function confirmPopup(appName, rootframe, basepath, info, message, func, .
 	local t = {...}
 	local tCount = select("#", ...)
 	frame.accept:SetScript("OnClick", function(self)
-		safecall(func, unpack(t, 1, tCount)) 
+		safecall(func, unpack(t, 1, tCount))
 		AceConfigDialog:Open(appName, rootframe, unpack(basepath or emptyTbl))
 		frame:Hide()
 		self:SetScript("OnClick", nil)
@@ -628,7 +621,7 @@ local function ActivateControl(widget, event, ...)
 		else
 			validationErrorPopup(validated)
 		end
-		PlaySound(882) 
+		PlaySound(882)
 		del(info)
 		return true
 	else
@@ -701,8 +694,6 @@ local function ActivateControl(widget, event, ...)
 		elseif type(func) == "function" then
 			safecall(func,info, ...)
 		end
-
-
 
 		local iscustom = user.rootframe:GetUserData("iscustom")
 		local basepath = user.rootframe:GetUserData("basepath") or emptyTbl
@@ -931,9 +922,8 @@ local function CreateControl(userControlType, fallbackControlType)
 end
 
 local function sortTblAsStrings(x,y)
-	return tostring(x) < tostring(y) 
+	return tostring(x) < tostring(y)
 end
-
 
 local function FeedOptions(appName, options,container,rootframe,path,group,inline)
 	local keySort = new()
@@ -1190,7 +1180,6 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						control:ResumeLayout()
 						control:DoLayout()
 
-
 					end
 
 					del(valuesort)
@@ -1223,7 +1212,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						control:SetFontObject(GameFontHighlight)
 					elseif fontSize == "large" then
 						control:SetFontObject(GameFontHighlightLarge)
-					else 
+					else
 						control:SetFontObject(GameFontHighlightSmall)
 					end
 
@@ -1297,7 +1286,6 @@ local function BuildPath(path, ...)
 	end
 end
 
-
 local function TreeOnButtonEnter(widget, event, uniquevalue, button)
 	local user = widget:GetUserDataTable()
 	if not user then return end
@@ -1342,7 +1330,6 @@ end
 local function TreeOnButtonLeave(widget, event, value, button)
 	AceConfigDialog.tooltip:Hide()
 end
-
 
 local function GroupExists(appName, options, path, uniquevalue)
 	if not uniquevalue then return false end
@@ -1393,14 +1380,10 @@ local function GroupSelected(widget, event, uniquevalue)
 	del(feedpath)
 end
 
-
-
-
 function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isRoot)
 	local group = options
 	local inline
 	local grouptype, parenttype = options.childGroups, "none"
-
 
 	for i = 1, #path do
 		local v = path[i]
@@ -1550,7 +1533,6 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 end
 
 local old_CloseSpecialWindows
-
 
 local function RefreshOnUpdate(this)
 	for appName in pairs(this.closing) do

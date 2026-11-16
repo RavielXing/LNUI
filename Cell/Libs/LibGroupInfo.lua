@@ -1,18 +1,22 @@
 
 local MAJOR, MINOR = "LibGroupInfo", 7
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
-if not lib then return end 
+if not lib then return end
 
 lib.callbacks = LibStub("CallbackHandler-1.0"):New(lib)
 if not lib.callbacks then error(MAJOR.." requires CallbackHandler") end
 
-local UPDATE_EVENT = "GroupInfo_Update" 
-local UPDATE_BASE_EVENT = "GroupInfo_UpdateBase" 
+local UPDATE_EVENT = "GroupInfo_Update"
+local UPDATE_BASE_EVENT = "GroupInfo_UpdateBase"
 local QUEUE_EVENT = "GroupInfo_QueueStatus"
 
 local PLAYER_GUID
 local RETRY_INTERVAL = 1.5
 local MAX_ATTEMPTS = 3
+-- fix from MiliUI: 《魔獸世界：永恆》（camelot，WOW_PROJECT_ID 18）是 Mainline 家族的另一個遊戲型別，
+-- 不是 WOW_PROJECT_MAINLINE。只比 MAINLINE 的話永恆會掉進下面的「Wrath」分支，去叫正式服客戶端
+-- 根本沒有的 GetNumTalentTabs（2026-11-05 永恆實機：「attempt to call a nil value」）。
+-- 永恆一律走 retail 分支；專精的部分由 IS_FOREVER 另外擋（見 BuildAndNotify／AddToQueue）。
 local IS_FOREVER = WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 local IS_RETAIL = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or IS_FOREVER
 local IS_WRATH = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
@@ -32,6 +36,7 @@ local function Print(...)
 end
 
 local cache = {
+
 }
 lib.cache = cache
 
@@ -50,57 +55,70 @@ end
 local genders = {"unknown", "male", "female"}
 local specData = {}
 local specRoles = {
-    [250] = "TANK", 
-    [251] = "MELEE", 
-    [252] = "MELEE", 
+
+    [250] = "TANK",
+    [251] = "MELEE",
+    [252] = "MELEE",
     [1455] = "DAMAGER",
-    [577] = "MELEE", 
-    [581] = "TANK", 
+
+    [577] = "MELEE",
+    [581] = "TANK",
     [1456] = "DAMAGER",
-    [102] = "RANGED", 
-    [103] = "MELEE", 
-    [104] = "TANK", 
-    [105] = "HEALER", 
+
+    [102] = "RANGED",
+    [103] = "MELEE",
+    [104] = "TANK",
+    [105] = "HEALER",
     [1447] = "DAMAGER",
-    [1467] = "RANGED", 
-    [1468] = "HEALER", 
-    [1473] = "RANGED", 
+
+    [1467] = "RANGED",
+    [1468] = "HEALER",
+    [1473] = "RANGED",
     [1465] = "DAMAGER",
-    [253] = "RANGED", 
-    [254] = "RANGED", 
-    [255] = "MELEE", 
+
+    [253] = "RANGED",
+    [254] = "RANGED",
+    [255] = "MELEE",
     [1448] = "DAMAGER",
-    [62] = "RANGED", 
-    [63] = "RANGED", 
-    [64] = "RANGED", 
+
+    [62] = "RANGED",
+    [63] = "RANGED",
+    [64] = "RANGED",
     [1449] = "DAMAGER",
-    [268] = "TANK", 
-    [269] = "MELEE", 
-    [270] = "HEALER", 
+
+    [268] = "TANK",
+    [269] = "MELEE",
+    [270] = "HEALER",
     [1450] = "DAMAGER",
-    [65] = "HEALER", 
-    [66] = "TANK", 
-    [70] = "MELEE", 
+
+    [65] = "HEALER",
+    [66] = "TANK",
+    [70] = "MELEE",
     [1451] = "DAMAGER",
-    [256] = "HEALER", 
-    [257] = "HEALER", 
-    [258] = "RANGED", 
+
+    [256] = "HEALER",
+    [257] = "HEALER",
+    [258] = "RANGED",
     [1452] = "DAMAGER",
-    [259] = "MELEE", 
-    [260] = "MELEE", 
-    [261] = "MELEE", 
+
+    [259] = "MELEE",
+    [260] = "MELEE",
+    [261] = "MELEE",
     [1453] = "DAMAGER",
-    [262] = "RANGED", 
-    [263] = "MELEE", 
-    [264] = "HEALER", 
+
+    [262] = "RANGED",
+    [263] = "MELEE",
+    [264] = "HEALER",
     [1444] = "DAMAGER",
-    [265] = "RANGED", 
-    [266] = "RANGED", 
-    [267] = "RANGED", 
+
+    [265] = "RANGED",
+    [266] = "RANGED",
+    [267] = "RANGED",
     [1454] = "DAMAGER",
-    [71] = "MELEE", 
-    [72] = "MELEE", 
-    [73] = "TANK", 
+
+    [71] = "MELEE",
+    [72] = "MELEE",
+    [73] = "TANK",
     [1446] = "DAMAGER",
 }
 
@@ -118,6 +136,11 @@ local CanInspect = CanInspect
 local GetSpecialization = GetSpecialization or (C_SpecializationInfo and C_SpecializationInfo.GetSpecialization)
 local GetSpecializationInfo = GetSpecializationInfo or (C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo)
 local GetInspectSpecialization = GetInspectSpecialization or (C_SpecializationInfo and C_SpecializationInfo.GetInspectSpecialization)
+-- fix from MiliUI: 《魔獸世界：永恆》（camelot）沒有專精系統。C_SpecializationInfo.GetSpecialization()
+-- 在那裡回的是主天賦樹索引、沒點天賦時是 nil，餵給 GetSpecializationInfo 會報 Usage 錯；而且
+-- 就算有索引，查回來的也是正式服的專精資料，對 1.x 的天賦樹是錯的（德魯伊第三棵在 1.x 是
+-- 恢復、正式服是守護者）。永恆一律當「沒有專精」，角色留給 assignedRole。正式服不受影響：
+-- GetSpecialization 在正式服永遠有值（1～9 級是 initial 專精 5）。（IS_FOREVER 定義在檔案開頭）
 local UnitNameUnmodified = UnitNameUnmodified
 local GetNormalizedRealmName = GetNormalizedRealmName
 local UnitLevel = UnitLevel
@@ -143,10 +166,10 @@ local GetTalentTabInfo = GetTalentTabInfo
 local frame = CreateFrame("Frame", MAJOR.."Frame")
 frame:Hide()
 frame:RegisterEvent("PLAYER_LOGIN")
+
 frame:SetScript("OnEvent", function(self, event, ...)
     self[event](self, ...)
 end)
-
 
 local function UpdateBaseInfo(unit, guid)
     if not guid then return end
@@ -186,6 +209,7 @@ local function BuildAndNotify(unit)
     local specId, role
 
     if IS_FOREVER then
+        -- fix from MiliUI: 永恆沒有專精，自己與隊友都不查（specId 留 nil → 下面寫成 0／沒有專精）
     elseif UnitIsUnit(unit, "player") then
         local specIndex = GetSpecialization()
         if specIndex then
@@ -194,6 +218,7 @@ local function BuildAndNotify(unit)
     else
         specId = GetInspectSpecialization(unit)
         role = select(5, GetSpecializationInfoByID(specId))
+
     end
 
     cache[guid].role = role
@@ -260,6 +285,7 @@ local function BuildAndNotify_Wrath(unit)
 end
 
 local function Query(unit)
+
     if UnitIsDead("player") then return end
 
     if IsInGroup() and not (UnitInParty(unit) or UnitInRaid(unit)) then return end
@@ -276,9 +302,11 @@ function frame:PLAYER_LOGIN()
 
     if IS_RETAIL or IS_MISTS then
         cache[PLAYER_GUID] = {}
+
         frame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
     else
         cache[PLAYER_GUID] = {["talents"]={}}
+
     end
 
     frame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -288,6 +316,7 @@ function frame:PLAYER_LOGIN()
     frame:RegisterEvent("GROUP_ROSTER_UPDATE")
     frame:RegisterEvent("UNIT_LEVEL")
     frame:RegisterEvent("UNIT_NAME_UPDATE")
+
 end
 
 local inInstance
@@ -296,13 +325,13 @@ function frame:PLAYER_ENTERING_WORLD(isLogin, isReload)
 
     local shouldUpdate
 
-    if isIn then 
+    if isIn then
         inInstance = true
         shouldUpdate = true
-    elseif inInstance then 
+    elseif inInstance then
         inInstance = nil
         shouldUpdate = true
-    elseif isLogin or isReload then 
+    elseif isLogin or isReload then
         shouldUpdate = true
     end
 
@@ -341,7 +370,7 @@ frame:SetScript("OnUpdate", function(self, elapsed)
                     Print("|cffffff33LGI:INSPECT_REQUESTING|r", guid, queueGUIDs[guid].unit)
                     lib.callbacks:Fire(QUEUE_EVENT, guid, queueGUIDs[guid].unit, "INSPECT_REQUESTING")
                     NotifyInspect(queueGUIDs[guid].unit)
-                elseif queueGUIDs[guid].status == "requesting" then 
+                elseif queueGUIDs[guid].status == "requesting" then
                     if queueGUIDs[guid].attempts < MAX_ATTEMPTS then
                         if GetTime() - queueGUIDs[guid].lastRequest >= RETRY_INTERVAL then
                             queueGUIDs[guid].attempts = queueGUIDs[guid].attempts + 1
@@ -350,17 +379,17 @@ frame:SetScript("OnUpdate", function(self, elapsed)
                             lib.callbacks:Fire(QUEUE_EVENT, guid, queueGUIDs[guid].unit, "INSPECT_RETRYING")
                             NotifyInspect(queueGUIDs[guid].unit)
                         end
-                    else 
+                    else
                         Print("|cffffff33LGI:INSPECT_FAILED|r", guid, queueGUIDs[guid].unit)
                         lib.callbacks:Fire(QUEUE_EVENT, guid, queueGUIDs[guid].unit, "INSPECT_FAILED")
                         tremove(queue, 1)
                         queueGUIDs[guid] = nil
                     end
                 end
-            else 
+            else
                 tremove(queue, 1)
             end
-        else 
+        else
             frame:Hide()
             wipe(queue)
             wipe(queueGUIDs)
@@ -369,6 +398,8 @@ frame:SetScript("OnUpdate", function(self, elapsed)
 end)
 
 local function AddToQueue(unit, guid)
+    -- fix from MiliUI: 永恆沒有專精可查，不排觀察佇列 —— 不然每次隊伍異動都對全隊 NotifyInspect，
+    -- 白白佔掉觀察（會跟玩家自己開的觀察視窗、Tooltip 的裝等觀察搶），查回來也永遠是「沒有專精」
     if IS_FOREVER then
         UpdateBaseInfo(unit, guid)
         return
@@ -492,12 +523,13 @@ function frame:PLAYER_SPECIALIZATION_CHANGED(unit)
         Query(unit)
     else
         local guid = UnitGUID(unit)
+
         if not guid or IsValueSecret(guid) then return end
         if cache[guid] then
             cache[guid].inspected = nil
         end
         if queueGUIDs[guid] then
-            queueGUIDs[guid].attempts = 0 
+            queueGUIDs[guid].attempts = 0
         else
             AddToQueue(unit, guid)
         end
@@ -508,17 +540,14 @@ function frame:UNIT_NAME_UPDATE(unit)
     frame:PLAYER_SPECIALIZATION_CHANGED(unit)
 end
 
-
-
 function frame:UNIT_LEVEL(unit)
     local guid = UnitGUID(unit)
+
     if not guid or IsValueSecret(guid) then return end
     if cache[guid] then
         cache[guid].level = UnitLevel(unit)
     end
 end
-
-
 
 function frame:PLAYER_REGEN_ENABLED()
     if #queue ~= 0 then

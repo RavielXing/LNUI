@@ -1,6 +1,8 @@
 local _, Cell = ...
 local L = Cell.L
+
 local F = Cell.funcs
+
 local I = Cell.iFuncs
 
 local UnitGUID = UnitGUID
@@ -8,19 +10,21 @@ local UnitCanAttack = UnitCanAttack
 local UnitIsOtherPlayersPet = UnitIsOtherPlayersPet
 
 local nameplates = {
+
 }
 
 local nameplateTargets = {
+
 }
 
 local counter = {
+
 }
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(self, event, ...)
     self[event](self, ...)
 end)
-
 
 function eventFrame:NAME_PLATE_UNIT_REMOVED(unit)
     nameplates[unit] = nil
@@ -46,6 +50,7 @@ local ticker
 local function StartTicker()
     if ticker then ticker:Cancel() end
     ticker = C_Timer.NewTicker(0.25, function()
+
         for _, ct in pairs(counter) do
             wipe(ct)
         end
@@ -55,9 +60,9 @@ local function StartTicker()
 
             if not F.IsValueNonSecret(target) then
                 nameplateTargets[unit] = nil
-            elseif not target then 
+            elseif not target then
                 nameplateTargets[unit] = nil
-            elseif not Cell.vars.guids[target] then 
+            elseif not Cell.vars.guids[target] then
                 nameplateTargets[unit] = nil
                 counter[target] = nil
             else
@@ -65,8 +70,8 @@ local function StartTicker()
             end
 
             target = nameplateTargets[unit]
-            if target and Cell.vars.guids[target] then 
-                if not counter[target] then counter[target] = {} end 
+            if target and Cell.vars.guids[target] then
+                if not counter[target] then counter[target] = {} end
                 counter[target][unit] = true
             end
         end
@@ -84,6 +89,7 @@ end
 
 local counterEnabled, zoneFilters = false, {}
 function eventFrame:PLAYER_ENTERING_WORLD()
+
     wipe(nameplates)
     wipe(counter)
     F.IterateAllUnitButtons(function(b)
@@ -97,7 +103,7 @@ function eventFrame:PLAYER_ENTERING_WORLD()
         isValidZone = zoneFilters["outdoor"]
     elseif iType == "pvp" or iType == "arena" then
         isValidZone = zoneFilters["pvp"]
-    else 
+    else
         isValidZone = zoneFilters["pve"]
     end
 
@@ -121,7 +127,8 @@ function I.EnableTargetCounter(enabled)
         eventFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
         counterEnabled = false
     end
-    eventFrame:PLAYER_ENTERING_WORLD() 
+    eventFrame:PLAYER_ENTERING_WORLD()
+
 end
 
 function I.UpdateTargetCounterFilters(filters, noUpdate)
@@ -138,6 +145,7 @@ function I.CreateTargetCounter(parent)
 
     local text = targetCounter:CreateFontString(nil, "OVERLAY", "CELL_FONT_STATUS")
     targetCounter.text = text
+
     text:SetPoint("CENTER", 1, 0)
 
     function targetCounter:SetFont(font, size, outline, shadow)

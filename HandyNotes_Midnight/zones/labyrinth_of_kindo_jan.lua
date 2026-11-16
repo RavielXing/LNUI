@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -10,13 +11,12 @@ local Treasure = ns.node.Treasure
 
 local Achievement = ns.reward.Achievement
 
-
 local map = Map({id = 2647, settings = false, secret = true})
+
 local map2 = Map({id = 2671, settings = false, secret = true})
 
 map.groups[#map.groups + 1] = ns.groups.DELVE_REWARDS
 map.groups[ns.groups.DELVE_REWARDS] = true
-
 
 local SturdyChest = Class('SturdyChest', Treasure, {
     icon = 'chest_yw',
@@ -77,28 +77,34 @@ AddSturdyChest(40754541, 98648, '#14', L['c_underneath_bridge'])
 AddSturdyChest(47674001, 98649, '#15')
 AddSturdyChest(45954837, 98650, '#16')
 AddSturdyChest(86906330, 98634, '#17', L['in_water'])
+
 AddRenownChest(38768342, 98605, '#18', 3)
 AddRenownChest(38038346, 98606, '#19', 3)
 AddRenownChest(30561565, 98626, '#20', 3)
 AddRenownChest(30481502, 98627, '#21', 3)
 AddRenownChest(89007800, 98635, '#22', 3)
 AddRenownChest(88507725, 98636, '#23', 3)
+
 AddRenownChest(27483301, 98613, '#24', 5)
 AddRenownChest(27943455, 98615, '#25', 5)
+
 AddRenownChest(65404260, 98630, '#26', 7)
 AddRenownChest(64704310, 98632, '#27', 7)
 AddRenownChest(27308100, 98609, '#28', 7)
 AddRenownChest(26808120, 98610, '#29', 7)
+
 AddRenownChest(67355175, 98641, '#30', 9)
 AddRenownChest(66305180, 98639, '#31', 9)
 AddRenownChest(11705480, 98616, '#32', 9)
 AddRenownChest(09305470, 98617, '#33', 9)
 AddRenownChest(10505570, 98618, '#34', 9)
+
 AddSturdyChest(61654412, 98604, '#35', L['flooded_chamber'])
 AddSturdyChest(61174348, 98614, '#36', L['flooded_chamber'])
 AddSturdyChest(61534357, 98640, '#37', L['flooded_chamber'])
 AddSturdyChest(61514472, 98619, '#38', L['flooded_chamber'])
 AddSturdyChest(61164480, 98631, '#39', L['flooded_chamber'])
+
 AddSturdyChest(28692312, 98620, '#40', '{area:17030}', map)
 AddSturdyChest(28692312, 98620, '#40', '{area:17030}', map2)
 AddSturdyChest(22142959, 98621, '#41', '{area:17030}', map)
@@ -109,7 +115,6 @@ AddRenownChest(22991163, 98623, '#43', 5, '{area:17030}', map)
 AddRenownChest(22991163, 98623, '#43', 5, '{area:17030}', map2)
 AddSturdyChest(21403670, 98603, '#44', '{area:17030}', map)
 AddSturdyChest(21403670, 98603, '#44', '{area:17030}', map2)
-
 
 local LOWER_LEVEL_POIS = {POI({points = {18801820}, color = 'Yellow'})}
 
@@ -135,7 +140,6 @@ local LockedDoor = Class('LockedDoor', Collectible, {
 map.nodes[84002500] = LockedDoor()
 map2.nodes[84002500] = LockedDoor({pois = LOWER_LEVEL_POIS})
 
-
 local MislaidTreasure = Class('MislaidTreasure', Collectible, {
     icon = 7298691,
     label = L['mislaid_treasure'],
@@ -150,7 +154,6 @@ local MislaidTreasure = Class('MislaidTreasure', Collectible, {
 
 map.nodes[80002500] = MislaidTreasure()
 
-
 map.nodes[88002500] = Collectible({
     icon = 237388,
     label = '{achievement:63723}',
@@ -158,7 +161,6 @@ map.nodes[88002500] = Collectible({
     group = ns.groups.TREASURE,
     rewards = {Achievement({id = 63723, criteria = {id = 1, qty = true}})}
 })
-
 
 local function AddHexmask(m, pois)
     m.nodes[84003100] = Hexmask({
@@ -179,7 +181,6 @@ AddHexmask(map, {
 
 AddHexmask(map2, LOWER_LEVEL_POIS)
 
-
 map.nodes[56934409] = Node({
     label = L['flooded_chamber'],
     note = L['flooded_chamber_note'],
@@ -187,7 +188,6 @@ map.nodes[56934409] = Node({
     scale = 2,
     group = ns.groups.TREASURE
 })
-
 
 local function AddDoor(m, target)
     m.nodes[31003240] = Node({
@@ -205,7 +205,6 @@ end
 
 AddDoor(map, map2)
 AddDoor(map2, map)
-
 
 local DELVE_REWARDS = {
     ['labyrinth_of_kindo_jan'] = {

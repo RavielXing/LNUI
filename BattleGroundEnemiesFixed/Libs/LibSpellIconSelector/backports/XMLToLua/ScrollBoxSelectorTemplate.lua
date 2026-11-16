@@ -1,6 +1,5 @@
 local AddonName, Data = ...
 
-
 Data.Templates = Data.Templates or {}
 Data.Templates.ScrollBoxSelectorTemplate = function(parent)
 	local frame = Data.Templates.SelectorTemplate(parent)

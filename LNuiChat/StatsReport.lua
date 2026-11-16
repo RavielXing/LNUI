@@ -1,6 +1,5 @@
--- ==========================================
+
 -- 功能：一键通报角色属性到聊天频道
--- ==========================================
 
 local addonName = ...
 local _, classFile = UnitClass("player")
@@ -17,9 +16,8 @@ local function PrintUnavailable()
         .. (reason and ("（" .. reason .. "）") or ""))
 end
 
--- ==========================================
 -- 常量与配置
--- ==========================================
+
 local STATS_CONFIG = {
     PRIMARY_STAT_INDEX = {
         ["WARRIOR"]     = 1,
@@ -38,14 +36,13 @@ local STATS_CONFIG = {
     },
     PRIMARY_STAT_NAME = {
         [1] = "力量",
-        [2] = "敏捷", 
+        [2] = "敏捷",
         [4] = "智力",
     },
 }
 
--- ==========================================
 -- 工具函数
--- ==========================================
+
 local format = string.format
 local UnitName = UnitName
 local UnitStat = UnitStat
@@ -141,9 +138,8 @@ local function GetHealth()
     return FormatInt(UnitHealthMax("player") or 0)
 end
 
--- ==========================================
 -- stat 是当前总属性值（已含正负buff），无需重复叠加
--- ==========================================
+
 local function GetPrimaryStat()
     local statIndex = GetPrimaryStatIndex()
     local statName = STATS_CONFIG.PRIMARY_STAT_NAME[statIndex] or "力量"
@@ -158,9 +154,8 @@ local function GetStamina()
     return FormatInt(total)
 end
 
--- ==========================================
 -- 正式服应使用
--- ==========================================
+
 local cachedSecondaryStats = nil
 local cachedSecondaryTime = 0
 local SECONDARY_CACHE_TTL = 0.5  -- 500ms缓存
@@ -186,9 +181,8 @@ local function GetSecondaryStats()
     return cachedSecondaryStats
 end
 
--- ==========================================
 -- 环境限制检查：战斗 + 大秘境
--- ==========================================
+
 local function IsRestrictedEnvironment()
     if UnitAffectingCombat("player") then return true, "战斗中" end
     if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
@@ -197,9 +191,7 @@ local function IsRestrictedEnvironment()
     return false, nil
 end
 
--- ==========================================
 -- 构建通报字符串
--- ==========================================
 
 local reportBuilder = {}
 
@@ -237,9 +229,8 @@ local function BuildStatsReport()
     return table.concat(reportBuilder, "", 1, 21)
 end
 
--- ==========================================
 -- 插入到当前聊天输入框
--- ==========================================
+
 local function InsertToCurrentChat()
     -- 环境限制：战斗中或大秘境中无法安全获取属性数据
     local restricted, reason = IsRestrictedEnvironment()
@@ -285,9 +276,7 @@ local function InsertToCurrentChat()
     end
 end
 
--- ==========================================
 -- 发送通报
--- ==========================================
 
 local function SendStatsReport(channel)
     -- 环境限制：战斗中或大秘境中无法安全获取属性数据
@@ -338,9 +327,7 @@ local function SendStatsReport(channel)
     end
 end
 
--- ==========================================
 -- 外部接口（供 ChannelBar 调用）
--- ==========================================
 
 _G.LNuiChat_StatsReport = {
     Report = function(channel)

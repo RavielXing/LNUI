@@ -360,7 +360,7 @@ function ApplicantPanel:OnInitialize()
             if origFormatted then
                 origFormatted(view, row, applicant)
             end
-            -- 灯的实现放在BrowseFanIcon.lua（跟浏览页共用一份），这里只在运行时取。
+            -- 灯的实现放在Widget/FanMarquee.lua（跟浏览页共用一份），这里只在运行时取。
             local marquee = Addon.LaonongMarquee
             if marquee then
                 marquee.Apply(row, IsFanRowApplicant(applicant))
@@ -761,7 +761,11 @@ function ApplicantPanel:Invite(id, numMembers)
     if issecretvalue(numInvited) then numInvited = 0 end
 
     -- 会超出小队：自动邀请开着时直接转团再邀（ApplicantAuto:ConvertForInvite），关着照旧弹暴雪的转团框。
+    -- 战斗中两条都不走：转团框是插件弹的，点“邀请”时ConfirmConvertToRaid跑在插件染过的调用链里，战斗中照样被拦。
     if not IsInRaid(LE_PARTY_CATEGORY_HOME) and
+        GroupSize() + numMembers + numInvited > MAX_PARTY_MEMBERS + 1 and InCombatLockdown() then
+        Restriction:NotifyBlocked(ERR_NOT_IN_COMBAT)
+    elseif not IsInRaid(LE_PARTY_CATEGORY_HOME) and
         GroupSize() + numMembers + numInvited > MAX_PARTY_MEMBERS + 1 and not ApplicantAuto:ConvertForInvite() then
         local dialog = StaticPopup_Show('LFG_LIST_INVITING_CONVERT_TO_RAID')
         if dialog then

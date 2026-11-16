@@ -38,6 +38,10 @@ end
 -- hadSecret表示这份是拿残缺数据建的：创建面板不拿它回填表单，离开受限时整份作废重建。
 function CurrentActivity:UpdateBySystem(info)
     info.activityID = info.activityIDs and info.activityIDs[1] or nil
+    -- questID也算进hadSecret：锁里清成nil的话任务挂牌会被当普通团队（自动邀请的任务队判断、按任务查人数上限都靠它）。
+    local questSecret = issecretvalue(info.questID)
+    local questID = info.questID
+    if questSecret or questID == 0 then questID = nil end
     local itemLevel = info.requiredItemLevel
     local honorLevel = info.requiredHonorLevel
     local dungeonScore = info.requiredDungeonScore
@@ -49,7 +53,7 @@ function CurrentActivity:UpdateBySystem(info)
     local crossFaction = info.isCrossFactionListing
     local playstyle = info.generalPlaystyle
 
-    self.hadSecret = issecretvalue(itemLevel) or issecretvalue(honorLevel) or issecretvalue(dungeonScore)
+    self.hadSecret = questSecret or issecretvalue(itemLevel) or issecretvalue(honorLevel) or issecretvalue(dungeonScore)
         or issecretvalue(pvpRating) or issecretvalue(voiceChat) or issecretvalue(comment)
         or issecretvalue(name) or issecretvalue(privateGroup) or issecretvalue(crossFaction)
         or issecretvalue(playstyle)
@@ -66,6 +70,7 @@ function CurrentActivity:UpdateBySystem(info)
     if issecretvalue(playstyle) then playstyle = 0 end
 
     self:SetActivityID(info.activityID)
+    self:SetQuestID(questID)
     self:SetItemLevel(itemLevel)
     self:SetHonorLevel(honorLevel)
     self:SetMythicPlusRating(dungeonScore)

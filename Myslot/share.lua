@@ -10,6 +10,7 @@ Share.PREFIX = "MyslotShare"
 Share.LINK_TYPE = "myslot"
 Share.LINK_COLOR = "ff71d5ff"
 Share.MAX_NAME_BYTES = 48
+
 Share.CHUNK_SIZE = 220
 Share.MAX_CHUNKS = 1000
 Share.SEND_INTERVAL = 0.35
@@ -24,7 +25,6 @@ local RESULT_OFFLINE = 12
 
 local TAG_PATTERN = "%[Myslot: ([^%s%[%]|]+) %- ([^%[%]|]+)%]"
 
-
 local function trim(s)
     return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
@@ -36,6 +36,7 @@ function Share.TruncateUTF8(s, n)
     local cut = n
     while cut > 0 do
         local b = s:byte(cut + 1)
+
         if b < 0x80 or b >= 0xC0 then
             break
         end
@@ -271,8 +272,6 @@ function Share.NewSendQueue(deps)
 
     return q
 end
-
-
 
 local linked = {}
 local pending = {}
@@ -599,6 +598,7 @@ local CHAT_EVENTS = {
 }
 
 local function ChatFilter(_, event, msg, author, ...)
+
     if IsSecret(msg) or IsSecret(author) or type(msg) ~= "string" then
         return false
     end

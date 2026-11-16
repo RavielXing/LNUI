@@ -134,7 +134,6 @@ function WQT:HideDebugTooltip()
 	WQT_DebugTooltip:Hide();
 end
 
-
 local function GetPayloadString(payload)
 	if (payload == nil or not type(payload) == "table" or #payload == 0) then
 		return "";
@@ -168,7 +167,6 @@ local function ApplyAlternateState(frame, alternate)
 	frame.BG:SetAlpha(alternate and 0.0 or 0.05);
 end
 
-
 _M.WQT_DevMixin = {};
 
 function _M.WQT_DevMixin:TAXIMAP_OPENED()
@@ -197,7 +195,7 @@ function _M.WQT_DevMixin:OnShow()
 	self:RegisterEvent("TAXIMAP_OPENED");
 
 	self:SetScript("OnEvent", function(self, event, ...)
-			if (self[event]) then 
+			if (self[event]) then
 				self[event](self, ...);
 			end
 		end)
@@ -205,9 +203,8 @@ function _M.WQT_DevMixin:OnShow()
 	EventRegistry:RegisterCallback("MapCanvas.MapSet",
 		function(_, mapID)
 			self.worldMapID:SetText(string.format("WorldMap: %s", WorldMapFrame.mapID or 0));
-		end, 
+		end,
 		self);
-
 
 	hooksecurefunc(WQT_CallbackRegistry, "TriggerEvent", function(registry, event, ...)
 		if (not WQT_DevFrame.CallbackScrollBox:IsShown()) then return; end
@@ -233,7 +230,6 @@ function _M.WQT_DevMixin:OnUpdate()
 		self.worldMapMousePos:SetText(string.format("WorldMapMouse: %.2f %.2f", WorldMapFrame:GetNormalizedCursorPosition()));
 	end
 end
-
 
 function _M.WQT_DevMixin:DoDebugThing()
 

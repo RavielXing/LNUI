@@ -95,7 +95,7 @@ local function IsScrollContainerExtension(frameType)
     return frameType == "ScrollBar" or frameType == "ScrollContainerEdge"
 end
 
-do 
+do
     FrameProps["id"] = function(frame, value, groupID)
         UIKit_TagManager.Id.Add(frame, value, groupID)
     end
@@ -513,7 +513,7 @@ do
     end
 end
 
-do 
+do
     FrameProps["layoutGrow"] = function(frame, growValue)
         growValue = HandleReact(frame, growValue, "layoutGrow")
         assert(type(growValue) == "number" and growValue >= 0, "Invalid variable `layoutGrow`: Must be a non-negative number")
@@ -601,7 +601,7 @@ do
     end
 end
 
-do 
+do
     FrameProps["scrollDirection"] = function(frame, scrollDir)
         local frameType = frame.uk_type
         assert(IsScrollContainerExtension(frameType) or IsScrollContainer(frameType), "Invalid variable `scrollDirection`: Must be called on `ScrollBar` or `ScrollContainerEdge` or `ScrollContainer` or `LazyScrollContainer`")
@@ -683,7 +683,7 @@ do
     end
 end
 
-do 
+do
     FrameProps["text"] = function(frame, textValue)
         textValue = HandleReact(frame, textValue, "text")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `text`: Must be called on `Text` or `Input`")
@@ -884,7 +884,7 @@ do
     end
 end
 
-do 
+do
     FrameProps["linearSliderOrientation"] = function(frame, sliderOrientation)
         sliderOrientation = HandleReact(frame, sliderOrientation, "linearSliderOrientation")
         assert(frame.uk_type == "LinearSlider", "Invalid variable `linearSliderOrientation`: Must be called on `LinearSlider`")
@@ -923,7 +923,7 @@ do
     end
 end
 
-do 
+do
     FrameProps["onEnter"] = function(frame, callback)
         assert(frame.uk_type == "HitRect", "Invalid variable `onEnter`: Must be called on `HitRect`")
         frame:AddOnEnter(callback)
@@ -945,7 +945,7 @@ do
     end
 end
 
-do 
+do
     local function IsPoolableView(frameType)
         return frameType == "List" or frameType == "LazyScrollContainer"
     end

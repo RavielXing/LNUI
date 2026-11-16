@@ -375,7 +375,6 @@ L["WARBAND_LOWER"] = "戰隊"
 L["WRAP_WITH"] = "包裹"
 L["X_CHARACTERS_SHOWN"] = "%s 角色顯示"
 
-
 local L = Locales.zhCN
 L["ALL_CHARACTERS_COLON"] = "全部角色："
 L["ALL_TOOLTIP_TEXT"] = "所有条件均需匹配"

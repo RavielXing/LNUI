@@ -1,8 +1,8 @@
 local _, ADDON = ...
 
 local function updateSourceText(replace, sourceText)
-    sourceText = sourceText:gsub("[|]n$","") 
-    sourceText = sourceText:gsub("[|]n$","") 
+    sourceText = sourceText:gsub("[|]n$","")
+    sourceText = sourceText:gsub("[|]n$","")
 
     local text, count = sourceText:gsub(":%s?|r%s?[^|]+|n", ":|r "..replace.."|n", 1)
     if count == 0 then
