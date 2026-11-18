@@ -1,14 +1,11 @@
 ﻿local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
---[重載命令] 
 SlashCmdList["RELOADUI"] = function() ReloadUI() end
 SLASH_RELOADUI1 = "/rl"
 SLASH_RELOADUI2 = "/aa"
 
---刪除自動輸入DELETE---
 hooksecurefunc(StaticPopupDialogs["DELETE_GOOD_ITEM"],"OnShow",function(s) s:GetEditBox():SetText(DELETE_ITEM_CONFIRM_STRING) end)
 hooksecurefunc(StaticPopupDialogs["DELETE_GOOD_QUEST_ITEM"],"OnShow",function(s) s:GetEditBox():SetText(DELETE_ITEM_CONFIRM_STRING) end)
 
---[網格界面校正] 
 SLASH_EA1 = "/ab"
 local f
 SlashCmdList["EA"] = function()
@@ -43,7 +40,6 @@ SlashCmdList["EA"] = function()
 	end
 end
 
---I鍵頁面添加按鈕查看9.0低保
 local clear = CreateFrame("Button", "AddUISaveButton", PVEFrame.NineSlice, "UIPanelButtonTemplate")
 clear:SetText(LOCALE_zhCN and "宏伟宝库奖励" or "宏偉寶庫獎勵")
 clear:SetWidth(110)

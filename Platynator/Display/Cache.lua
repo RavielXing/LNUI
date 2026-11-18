@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local GetOtherTanks = addonTable.Display.Utilities.GetOtherTanks
@@ -54,7 +53,6 @@ local getter = {
     else
       new, state = {cast = {UnitCastingInfo(unit)}, channel = {UnitChannelInfo(unit)}, interrupted = nil}, true
     end
-
     if oldState and oldState.interrupted and math.ceil(GetTime()*1000) - math.floor(oldState.interrupted.time) < addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) * 1000 and next(new.cast) == nil and next(new.channel) == nil then
       new.interrupted = oldState.interrupted
     end
@@ -176,10 +174,8 @@ function addonTable.Display.CacheMixin:OnLoad()
   self.registeredCallbacks = {}
 
   self.monitoring = {
-
   }
   self.state = {
-
   }
   self.monitoringOrder = {}
   self.step = 1

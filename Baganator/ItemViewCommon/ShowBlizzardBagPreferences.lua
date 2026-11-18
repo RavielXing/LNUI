@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local function ContainerFrame_IsMainBank(id)
@@ -108,7 +107,6 @@ function addonTable.ItemViewCommon.AddBlizzardBagContextMenu(originBagID)
         else
           name = BAG_NAME_BAG_1:gsub("1", tostring(index - 1))
         end
-
         local submenu = rootDescription:CreateButton(name);
         if addonTable.Config.Get(addonTable.Config.Options.SORT_METHOD) == "blizzard" then
           AddButtons_BagFilters(submenu, bagID);
@@ -117,7 +115,6 @@ function addonTable.ItemViewCommon.AddBlizzardBagContextMenu(originBagID)
       end
     end
     if showReagents and addonTable.Utilities.GetBagType(bagIndexes[#bagIndexes]) == "reagentBag" then
-
         local submenu = rootDescription:CreateButton(addonTable.Locales.REAGENTS);
         AddButtons_BagCleanup(submenu, bagIndexes[#bagIndexes]);
     end

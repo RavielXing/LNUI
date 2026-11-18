@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 function addonTable.Transfers.AddToMail(toMove)
   if InCombatLockdown() then

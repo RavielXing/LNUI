@@ -2,7 +2,6 @@
     <Frame parentKey="LoadedTeamPanel" parent="RematchFrame">
 
         <Frames>
-            <!-- PreferencesFrame is an inset frame in topleft with a preferences button within -->
             <Frame parentKey="PreferencesFrame" inherits="RematchGoldInsetFrameTemplate">
                 <Size x="28" y="26"/>
                 <Anchors>
@@ -54,7 +53,6 @@
                     </Button>
                 </Frames>
             </Frame>
-            <!-- TeamButton is the brown/gold area with the name of the loaded team -->
             <Button parentKey="TeamButton" registerForClicks="AnyUp" inherits="RematchGoldInsetFrameTemplate">
                 <Size x="0" y="26"/>
                 <Anchors>
@@ -63,9 +61,8 @@
                 </Anchors>
                 <Layers>
                     <Layer level="BACKGROUND">
-                        <!-- doodads in topleft and topright corners -->
                         <Texture file="Interface\Collections\Collections" alpha="0.65">
-                            <Size x="28" y="26"/> <!-- original texture is 86x64 -->
+                            <Size x="28" y="26"/>
                             <Anchors>
                                 <Anchor point="TOPLEFT" x="3" y="-3"/>
                             </Anchors>
@@ -82,7 +79,6 @@
                         </Texture>
                     </Layer>
                     <Layer level="BORDER">
-                        <!-- favorite star -->
                         <Texture parentKey="Favorite" atlas="PetJournal-FavoritesIcon">
                             <Size x="20" y="20"/>
                             <Anchors>
@@ -91,7 +87,6 @@
                         </Texture>
                     </Layer>
                     <Layer level="ARTWORK">
-                        <!-- name of team -->
                         <FontString parentKey="Name" inherits="GameFontNormal" wordwrap="false">
                             <Size x="0" y="26"/>
                             <Anchors>
@@ -102,7 +97,6 @@
                     </Layer>
                 </Layers>
                 <Frames>
-                    <!-- flash for when team loads -->
                     <Frame parentKey="Bling" inherits="RematchBlingAreaTemplate">
                         <Anchors>
                             <Anchor point="TOPLEFT" x="2" y="-2"/>

@@ -1,9 +1,11 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local Housing = addon.Housing;
+local Housing = addon.Housing;  --Housing.HouseEditorController
+
 
 local Handler = Housing.HouseEditorController.CreateModeHandler("AnyMode");
+
 
 local Counter = CreateFrame("Frame");
 do
@@ -43,6 +45,7 @@ do
 	end
 end
 
+
 local ClockUIMixin = {};
 do
 	local date = date;
@@ -50,6 +53,7 @@ do
 
 	local TIME_FORMAT_12 = "%d:%02d";
 	local TIME_FORMAT_24 = "%02d:%02d";
+
 
 	function ClockUIMixin:OnShow()
 		self:Refresh();
@@ -106,6 +110,8 @@ do
 	end
 
 	function ClockUIMixin:SetTime_Analog(hour, minute)
+		--hour, minute = 10, 10;  --debug
+		--/script local f = HousingControlsFrame;f:SetPoint("TOP", 0, -160)
 
 		if hour > 12 then
 			hour = hour - 12;
@@ -120,6 +126,7 @@ do
 	end
 
 	function ClockUIMixin:SetTime_Digital(hour, minute)
+		--hour, minute = 10, 10;  --debug
 
 		if not self.useMilitaryTime then
 			if hour == 0 then
@@ -146,6 +153,7 @@ do
 		tooltip:SetOwner(self, "ANCHOR_BOTTOM", 0, 2);
 		tooltip:SetText(title, 1, 1, 1);
 
+		--GameTime_UpdateTooltip();
 		tooltip:AddLine(" ");
 		tooltip:AddLine(TIMEMANAGER_TOOLTIP_TITLE, 1, 1, 1);
 
@@ -252,6 +260,18 @@ do
 				},
 			},
 
+			--[[
+			{type = "Divider"},
+			{type = "Checkbox", name = L["Auto Learn Traits"], tooltip = L["Auto Learn Traits Tooltip"],
+				IsSelected = function()
+					return addon.GetDBBool("LegionRemix_AutoUpgrade");
+				end,
+
+				ToggleSelected = function()
+					return addon.FlipDBBool("LegionRemix_AutoUpgrade");
+				end,
+			},
+			--]]
 		},
 
 		onMenuClosedCallback = function()
@@ -287,6 +307,7 @@ do
 	end
 end
 
+
 do
 	function Handler:Init()
 		self.Init = nil;
@@ -307,7 +328,7 @@ do
 		f.Face:SetTexture(textureFile, nil, nil, "LINEAR");
 		f.Face:SetTexCoord(0, 128/512, 0, 128/512);
 
-		local filter = "TRILINEAR";
+		local filter = "TRILINEAR";    --LINEAR TRILINEAR
 
 		local function CreateHand(textureSubLevel, l, r, offsetY)
 			local hand = f:CreateTexture(nil, "OVERLAY", nil, textureSubLevel);
@@ -342,6 +363,7 @@ do
 		f:Show();
 	end
 
+
 	Handler.dynamicEvents = {
 
 	};
@@ -371,8 +393,9 @@ do
 	end
 end
 
+
 local OptionToggle_OnClick;
-do
+do  --Options
 	local function InfoGetter_ClockSettings()
 		local tbl = {
 			key = "HouseEditorClockSettings",
@@ -413,6 +436,7 @@ do
 		addon.LandingPageUtil.DropdownMenu:ToggleMenu(self, InfoGetter_ClockSettings);
 	end
 end
+
 
 do
 	local function EnableModule(state)

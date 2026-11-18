@@ -8,7 +8,6 @@ local PAGE_BOTTOM = 15
 local SWATCH_WIDTH = 56
 
 local LSM = LibStub("LibSharedMedia-3.0")
-
 local DEFAULT_FONT = "Archivo Narrow Bold"
 LSM:Register("font", DEFAULT_FONT, UI.Fonts.defaultFile)
 
@@ -36,7 +35,6 @@ local enemyForcesTooltipItems = UI.MenuModel.FromList({
 
 local db
 local page
-
 local bindings = {}
 
 local function sync()
@@ -114,7 +112,6 @@ end
 
 local function buildGeneral(column)
   UI.Heading(column, { text = L["General"] })
-
   bind(UI.Slider(column, {
     id = "uiScale", label = L["MDT Scale"], min = 0.5, max = 3, step = 0.05, value = db.uiScale,
     format = function(value) return ("%d%%"):format(math.floor(value * 100 + 0.5)) end,
@@ -136,6 +133,11 @@ local function buildGeneral(column)
     MDT:RefreshSidebar()
     MDT:DrawAllHulls()
   end)
+  checkbox(column, "preciseForcesPercent", L["preciseForcesPercent"], function() return db.preciseForcesPercent == true end, function(value)
+    db.preciseForcesPercent = value
+    MDT:RefreshSidebar()
+    MDT:DrawAllHulls()
+  end, function() return db.useForcesCount == true end)
   checkbox(column, "pullHealth", L["Show pull health"], function() return db.showPullButtonHealth == true end, function(value)
     db.showPullButtonHealth = value
     MDT:RefreshSidebar()
@@ -176,7 +178,6 @@ local function buildGeneral(column)
     value = db.fadeOutAlpha, disabled = fadeOutDisabled(),
     onChange = function(value) db.fadeOutAlpha = value end,
   }), function() return db.fadeOutAlpha end, fadeOutDisabled)
-
   checkbox(column, "hideAprilFools", L["hideAprilFools"], function() return db.hideAprilFools == true end, function(value)
     MDT:SetAprilFoolsHidden(value)
   end, nil, function() return not MDT:IsAprilFirst() end)
@@ -204,7 +205,6 @@ local function buildColors(column)
     db.colorPaletteInfo.forceColorBlindMode = value
     recolorPulls(true)
   end, function()
-
     return not db.colorPaletteInfo.autoColoring and not db.colorPaletteInfo.forceColorBlindMode
   end)
   bind(UI.Dropdown(column, {
@@ -215,7 +215,6 @@ local function buildColors(column)
       sync()
     end,
   }), function() return db.colorPaletteInfo.colorPaletteIdx end)
-
   UI.Button(column, {
     id = "applyToPreset", text = L["Apply to preset"],
     onClick = function()

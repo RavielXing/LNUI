@@ -10,7 +10,7 @@ local CreateFrame = CreateFrame;
 
 local DEV_MODE = false;
 
-local RATIO = 0.85;
+local RATIO = 0.85; --h/w
 local FRAME_WIDTH = 680;
 local HEADER_HEIGHT = 18;
 local BUTTON_OFFSET_H = 16;
@@ -21,9 +21,11 @@ local OPTION_GAP_Y = 2;
 local DIFFERENT_CATEGORY_OFFSET = 8;
 local LEFT_SECTOR_WIDTH = math.floor(0.618*FRAME_WIDTH + 0.5);
 
+
 local CollapsedCateogry = {
 	[1002] = true;
 };
+
 
 local MainFrame = CreateFrame("Frame", nil, UIParent);
 addon.SettingsPanel = MainFrame;
@@ -31,6 +33,7 @@ ControlCenter.SettingsPanel = MainFrame;
 MainFrame:SetSize(FRAME_WIDTH, FRAME_WIDTH * RATIO);
 MainFrame:SetPoint("TOP", UIParent, "BOTTOM", 0, -64);
 MainFrame:Hide();
+
 
 local function CreateNewFeatureMark(button)
 	local newTag = button:CreateTexture(nil, "OVERLAY");
@@ -50,6 +53,7 @@ local function GenericFadeIn_OnUpdate(self, elapsed)
 	end
 	self:SetAlpha(self.alpha);
 end
+
 
 local CategoryButtonMixin = {};
 do
@@ -166,6 +170,7 @@ local function CreateCategoryButton(parent)
 	b.Count:SetTextColor(0.5, 0.5, 0.5);
 	b.Count:SetPoint("RIGHT", b, "RIGHT", -8, 0);
 
+
 	local HighlightFrame = CreateFrame("Frame", nil, b);
 	b.HighlightFrame = HighlightFrame;
 	HighlightFrame:SetUsingParentLevel(true);
@@ -178,6 +183,7 @@ local function CreateCategoryButton(parent)
 	HighlightFrame.Texture:SetTexCoord(168/512, 296/512, 0, 80/512);
 	HighlightFrame:Hide();
 	HighlightFrame:SetAlpha(0);
+
 
 	API.Mixin(b, CategoryButtonMixin);
 
@@ -217,6 +223,7 @@ local function CreateOptionToggle(checkbox)
 	return b
 end
 
+
 local function CreateUI()
 	local parent = MainFrame;
 	local showCloseButton = true;
@@ -227,6 +234,7 @@ local function CreateUI()
 	f.CloseUI = function()
 		MainFrame:Hide();
 	end
+
 
 	local container = parent;
 
@@ -241,6 +249,7 @@ local function CreateUI()
 	parent.Preview = preview;
 	preview:SetSize(previewSize, previewSize);
 	preview:SetPoint("TOPRIGHT", container, "TOPRIGHT", -PADDING, -headerHeight -PADDING);
+	--preview:SetColorTexture(0.25, 0.25, 0.25);
 
 	local mask = container:CreateMaskTexture(nil, "OVERLAY");
 	mask:SetPoint("TOPLEFT", preview, "TOPLEFT", 0, 0);
@@ -248,9 +257,9 @@ local function CreateUI()
 	mask:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/PreviewMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE");
 	preview:AddMaskTexture(mask);
 
-	local description = container:CreateFontString(nil, "OVERLAY", "GameTooltipText");
+	local description = container:CreateFontString(nil, "OVERLAY", "GameTooltipText"); --GameFontNormal (ObjectiveFont), GameTooltipTextSmall
 	parent.Description = description;
-	description:SetTextColor(0.659, 0.659, 0.659);
+	description:SetTextColor(0.659, 0.659, 0.659);    --0.5, 0.5, 0.5
 	description:SetJustifyH("LEFT");
 	description:SetJustifyV("TOP");
 	description:SetSpacing(2);
@@ -293,11 +302,13 @@ local function CreateUI()
 	API.DisableSharpening(dividerBottom);
 	API.DisableSharpening(dividerMiddle);
 
+
 	local Slider = ControlCenter.CreateScrollBarWithDynamicSize(container);
 	Slider:SetPoint("TOP", DividerFrame, "TOP", 0, -4)
 	Slider:SetPoint("BOTTOM", DividerFrame, "BOTTOM", 0, 4);
 	Slider:SetFrameLevel(20);
 	MainFrame.ScrollBar = Slider;
+
 
 	local ScrollView = API.CreateScrollView(MainFrame, Slider);
 	MainFrame.ScrollView = ScrollView;
@@ -310,6 +321,7 @@ local function CreateUI()
 	ScrollView:SetBottomOvershoot(DIFFERENT_CATEGORY_OFFSET);
 	Slider.ScrollView = ScrollView;
 
+
 	local SelectionTexture = CreateFrame("Frame", nil, ScrollView);
 	SelectionTexture:SetSize(LEFT_SECTOR_WIDTH, 64);
 	SelectionTexture.Texture = SelectionTexture:CreateTexture(nil, "ARTWORK");
@@ -321,6 +333,7 @@ local function CreateUI()
 	ScrollView:SetOnScrollStartCallback(function()
 		SelectionTexture:Hide();
 	end);
+
 
 	parent.Checkboxs = {};
 
@@ -481,6 +494,7 @@ local function CreateUI()
 
 	ScrollView:AddTemplate("Checkbox", Checkbox_Create);
 
+
 	local function CategoryButton_Create()
 		local obj = CreateCategoryButton(ScrollView);
 		return obj
@@ -492,12 +506,15 @@ local function CreateUI()
 
 	ScrollView:AddTemplate("CategoryButton", CategoryButton_Create, CategoryButton_Remove);
 
-	local VersionText = container:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+
+	--Temporary "About" Tab
+	local VersionText = container:CreateFontString(nil, "OVERLAY", "GameFontNormal"); --GameFontNormal (ObjectiveFont), GameTooltipTextSmall
 	VersionText:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -PADDING, PADDING);
 	VersionText:SetTextColor(0.24, 0.24, 0.24);
 	VersionText:SetJustifyH("RIGHT");
 	VersionText:SetJustifyV("BOTTOM");
 	VersionText:SetText(addon.VERSION_TEXT);
+
 
 	function MainFrame:UpdateLayout()
 		local frameWidth = math.floor(self:GetWidth() + 0.5);

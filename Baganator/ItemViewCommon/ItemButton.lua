@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 addonTable.ItemButtonUtil = {}
@@ -152,13 +151,11 @@ function addonTable.ItemButtonUtil.UpdateSettings()
               local BGR = itemButton.BGR
               if not queued then
                 local function queueFunc()
-
                   if itemButton.BGR == BGR and itemButton:IsShown() then
                     if addonTable.CheckTimeout() then
                       QueueWidget(queueFunc)
                       return
                     end
-
                     for i = 1, #callbacks do
                       local cornerWidget = itemButton.cornerPlugins[plugins[i]]
                       if cornerWidget then
@@ -373,7 +370,6 @@ local function ReparentOverlays(self)
 end
 
 local function ApplyNewItemAnimation(self, quality)
-
   local isNewItem = addonTable.NewItems:IsNewItem(self:GetParent():GetID(), self:GetID()) and addonTable.Config.Get(addonTable.Config.Options.NEW_ITEMS_FLASHING);
 
   local newItemTexture = self.NewItemTexture;
@@ -428,7 +424,7 @@ local function GetItemContextMatch(self)
       else
         return auctionable
       end
-    elseif addonTable.Constants.IsRetail and addonTable.Compatibility.Context.MailInfo and addonTable.Compatibility.Context.SendMail then
+    elseif not addonTable.Constants.IsClassic and addonTable.Compatibility.Context.MailInfo and addonTable.Compatibility.Context.SendMail then
       if not C_Item.IsItemDataCachedByID(self.BGR.itemID) then
         C_Item.RequestLoadItemDataByID(self.BGR.itemID)
         needsData = true
@@ -620,7 +616,6 @@ function BaganatorRetailLiveContainerItemButtonMixin:UpdateTextures()
 end
 
 function BaganatorRetailLiveContainerItemButtonMixin:SetItemDetails(cacheData)
-
   local info = C_Container.GetContainerItemInfo(self:GetBagID(), self:GetID())
 
   if info and not cacheData.itemLink then
@@ -634,7 +629,6 @@ function BaganatorRetailLiveContainerItemButtonMixin:SetItemDetails(cacheData)
   local readable = info and info.isReadable;
   local itemLink = info and info.hyperlink;
   local noValue = info and info.hasNoValue;
-
   local isBound = info and info.isBound;
 
   ClearItemButtonOverlay(self);
@@ -743,7 +737,6 @@ end
 function BaganatorRetailLiveContainerItemButtonMixin:ClearNewItem()
   local bagID, slotID = self:GetParent():GetID(), self:GetID()
   addonTable.NewItems:ClearNewItem(bagID, slotID)
-
   self.BattlepayItemTexture:Hide();
   self.NewItemTexture:Hide();
   if (self.flashAnim:IsPlaying() or self.newitemglowAnim:IsPlaying()) then
@@ -769,6 +762,7 @@ if addonTable.Constants.IsGamepadInUse then
     addonTable.ItemViewCommon.ShowGamepadMenu(focus.frame, {"BOTTOMRIGHT", focus.frame, "BOTTOMLEFT"}, {
       {
         label = CONTEXT_ACTION_LABEL_SPLIT_ITEM_STACK,
+        enabled = C_Item.GetStackCount(focus.frame.BGR.itemLocation) > 1,
         callback = function()
           local info = C_Container.GetContainerItemInfo(focus.bag, focus.slot);
           local itemCount = info and info.stackCount;
@@ -820,21 +814,21 @@ if addonTable.Constants.IsGamepadInUse then
   end)
 
   function BaganatorRetailLiveContainerItemButtonMixin:OnSmartNavSelect()
+    itemButtonFocus = {index = self.gamepadIndex, slot = self:GetID(), bag = self:GetParent():GetID(), frame = self}
     if InCombatLockdown() or not self.BGR or not self.BGR.itemLink then
       return
     end
     clicker:SetAttribute("clickbutton2", self)
     SetOverrideBindingClick(clicker, true, "PAD3", clicker:GetName(), "RightButton")
     SetOverrideBindingClick(clicker, true, "PAD4", openMenuButton:GetName())
-    itemButtonFocus = {index = self.gamepadIndex, slot = self:GetID(), bag = self:GetParent():GetID(), frame = self}
   end
 
   function BaganatorRetailLiveContainerItemButtonMixin:OnSmartNavDeselect()
+    itemButtonFocus = nil
     if InCombatLockdown() then
       return
     end
     ClearOverrideBindings(clicker)
-    itemButtonFocus = nil
   end
 end
 

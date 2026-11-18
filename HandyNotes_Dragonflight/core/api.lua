@@ -1,4 +1,3 @@
-
 local _, ns = ...
 
 local GetFactionInfoByID = GetFactionInfoByID or function(factionID)
@@ -11,7 +10,6 @@ local GetFactionInfoByID = GetFactionInfoByID or function(factionID)
             fi.currentStanding, fi.atWarWith, fi.canToggleAtWar, fi.isHeader,
             fi.isCollapsed, nil, fi.isWatched, fi.isChild, fi.factionID,
             fi.hasBonusRepGain, nil,
-
             fi.isAccountWide, fi.isHeaderWithRep, fi.canSetInactive
     end
 end

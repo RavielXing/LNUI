@@ -21,7 +21,6 @@ function MDT:CheckPresetSize(callback, cancelCallback)
       text = string.format(L["LargePresetWarning"], timeToSend, "\n", "\n", ""),
       confirm = { text = L["Share"], onClick = callback },
       cancel = cancelCallback and { onClick = cancelCallback },
-
       onClose = function(_, reason)
         if reason == "hidden" and cancelCallback then cancelCallback() end
       end,
@@ -43,7 +42,6 @@ local routeDialogPresets = {}
 local function openForCurrentRoute(open, spec)
   local preset = MDT:GetCurrentPreset()
   local onConfirm = spec.confirm.onClick
-
   spec.confirm.onClick = function(...)
     if MDT:GetCurrentPreset() == preset then onConfirm(...) end
   end
@@ -151,7 +149,6 @@ function MDT:OpenNewPresetDialog(startingPointIdx)
         onChange = function(value) startingPoint = value end,
       })
     end,
-
     confirm = { text = L["Create"], onClick = function(text)
       local sourceIdx = 0
       for index, preset in ipairs(db.presets[db.currentDungeonIdx]) do

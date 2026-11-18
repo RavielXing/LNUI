@@ -1,9 +1,11 @@
 local _, addon = ...
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 local StringTrim = API.StringTrim;
 
+
 local After = C_Timer.After;
+
 
 local EditBoxMixin = {};
 do
@@ -131,7 +133,7 @@ do
 			self.Magnifier:Hide();
 			leftOffset = 8;
 		end
-
+		--self:SetTextInsets(leftOffset, 8, 0, 0);    --May not function until next update
 		self.Instruction:SetPoint("LEFT", self, "LEFT", leftOffset, 0);
 		self:UpdateText();
 		self:UpdateVisual();

@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -85,7 +84,7 @@ function RSConfigDB.AddCustomSound(name,file)
 	if (not private.db.sound.custom) then
 		private.db.sound.custom = {}
 	end
-
+	
 	if (file) then
 		private.db.sound.custom[name] = file
 	end
@@ -95,7 +94,7 @@ function RSConfigDB.GetCustomSound(name)
 	if (private.db.sound.custom and name and private.db.sound.custom[name]) then
 		return private.db.sound.custom[name]
 	end
-
+	
 	return nil
 end
 
@@ -106,7 +105,7 @@ end
 function RSConfigDB.DeleteCustomSound(name)
 	if (private.db.sound.custom and name and private.db.sound.custom[name]) then
 		private.db.sound.custom[name] = nil
-
+	
 		if (RSConfigDB.GetSoundPlayedWithObjects() == name) then
 			RSConfigDB.SetSoundPlayedWithObjects("PVP Horde")
 		end
@@ -441,10 +440,9 @@ function RSConfigDB.IsNpcFiltered(npcID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALL) then
 		return true
 	end
-
+	
 	local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 	if (npcInfo and RSConfigDB.IsWeeklyRepNpcFilterEnabled()) then
-
 		if (RSNpcDB.IsInternalNpcMonoZone(npcID) and not RSUtils.Contains(RSConstants.IGNORE_NPCS_REPUTATION, npcID) and not RSUtils.Contains(RSConstants.MAPS_WITHOUT_WARBAND_REPUTATION, npcInfo.zoneID) and RSUtils.Contains(RSConstants.CONTINENTS_WARBAND_REPUTATION, RSMapDB.GetContinentOfMap(npcInfo.zoneID))) then
 			if (npcInfo.warbandQuestID) then
 				for _, questID in ipairs(npcInfo.warbandQuestID) do
@@ -461,22 +459,20 @@ function RSConfigDB.IsNpcFiltered(npcID)
 			else
 				return true
 			end
-
 		elseif (RSNpcDB.IsInternalNpcMultiZone(npcID) and not RSUtils.Contains(RSConstants.IGNORE_NPCS_REPUTATION, npcID)) then
 			local zoneWithReputation = false
 			for mapID, _ in pairs (npcInfo.zoneID) do
-
 				local mapInfo = C_Map.GetMapInfo(mapID)
 				if (mapInfo and mapInfo.mapType == Enum.UIMapType.Dungeon) then
 					break
 				end
-
+				
 				if (not RSUtils.Contains(RSConstants.MAPS_WITHOUT_WARBAND_REPUTATION, mapID) and RSUtils.Contains(RSConstants.CONTINENTS_WARBAND_REPUTATION, RSMapDB.GetContinentOfMap(mapID))) then
 					zoneWithReputation = true
 					break
 				end
 			end
-
+			
 			if (zoneWithReputation) then
 				if (npcInfo.warbandQuestID) then
 					for _, questID in ipairs(npcInfo.warbandQuestID) do
@@ -496,7 +492,7 @@ function RSConfigDB.IsNpcFiltered(npcID)
 			end
 		end
 	end
-
+	
 	return false
 end
 
@@ -505,7 +501,7 @@ function RSConfigDB.IsNpcFilteredOnlyWorldmap(npcID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_WORLDMAP) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -514,7 +510,7 @@ function RSConfigDB.IsNpcFilteredOnlyAlerts(npcID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALERTS) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -522,16 +518,15 @@ function RSConfigDB.GetNpcFiltered(npcID)
 	if (npcID and private.db.rareFilters.filteredNpcs and private.db.rareFilters.filteredNpcs[npcID]) then
 		return private.db.rareFilters.filteredNpcs[npcID]
 	end
-
+	
 	return nil
 end
 
 function RSConfigDB.SetNpcFiltered(npcID, filterType)
-
 	if (not private.db.rareFilters.filteredNpcs) then
 		private.db.rareFilters.filteredNpcs = {}
 	end
-
+	
 	if (npcID) then
 		if (filterType) then
 			private.db.rareFilters.filteredNpcs[npcID] = filterType
@@ -542,13 +537,38 @@ function RSConfigDB.SetNpcFiltered(npcID, filterType)
 end
 
 function RSConfigDB.DeleteNpcFiltered(npcID)
-
 	if (npcID and private.db.rareFilters.filteredNpcs and private.db.rareFilters.filteredNpcs[npcID]) then
 		private.db.rareFilters.filteredNpcs[npcID] = nil
 	end
-
+	
 	if (RSUtils.GetTableLength(private.db.rareFilters.filteredNpcs) == 0) then
 		private.db.rareFilters.filteredNpcs = nil
+	end
+end
+
+function RSConfigDB.IsNpcFavourite(npcID)
+	return npcID ~= nil and private.db.rareFilters.favouriteNpcs ~= nil and private.db.rareFilters.favouriteNpcs[npcID] ~= nil
+end
+
+function RSConfigDB.SetNpcFavourite(npcID)
+	if (not npcID) then
+		return
+	end
+
+	if (not private.db.rareFilters.favouriteNpcs) then
+		private.db.rareFilters.favouriteNpcs = {}
+	end
+
+	private.db.rareFilters.favouriteNpcs[npcID] = true
+end
+
+function RSConfigDB.DeleteNpcFavourite(npcID)
+	if (npcID and private.db.rareFilters.favouriteNpcs) then
+		private.db.rareFilters.favouriteNpcs[npcID] = nil
+
+		if (RSUtils.GetTableLength(private.db.rareFilters.favouriteNpcs) == 0) then
+			private.db.rareFilters.favouriteNpcs = nil
+		end
 	end
 end
 
@@ -571,7 +591,7 @@ function RSConfigDB.FilterAllNpcs(routines, routineTextOutput)
 		end,
 		function(context)
 			RSLogger:PrintDebugMessage("FilterAllNpcs. Filtrados todos los NPCs")
-
+			
 			if (routineTextOutput) then
 				routineTextOutput:SetText(AL["EXPLORER_FILTERING_NPCS"])
 			end
@@ -633,7 +653,6 @@ function RSConfigDB.IsMaxSeenTimeFilterEnabled()
 end
 
 function RSConfigDB.EnableMaxSeenTimeFilter()
-
 	if (RSConfigDB.GetMaxSeenTimeFilter() > 0) then
 		RSLogger:PrintDebugMessage(string.format("EnableMaxSeenTimeFilter [maxSeenTime = %s]", RSConfigDB.GetMaxSeenTimeFilter()))
 		return;
@@ -641,7 +660,6 @@ function RSConfigDB.EnableMaxSeenTimeFilter()
 
 	if (private.db.map.maxSeenTimeBak and private.db.map.maxSeenTimeBak > 0) then
 		RSConfigDB.SetMaxSeenTimeFilter(private.db.map.maxSeenTimeBak)
-
 	else
 		RSConfigDB.SetMaxSeenTimeFilter(5, false)
 	end
@@ -686,7 +704,7 @@ function RSConfigDB.IsMinieventFiltered(minieventID)
 	if (minieventID and private.db.map.displayMinieventsNpcIcons[minieventID]) then
 		return private.db.map.displayMinieventsNpcIcons[minieventID]
 	end
-
+	
 	return false
 end
 
@@ -708,7 +726,7 @@ function RSConfigDB.IsCustomNpcGroupFiltered(group)
 	if (group and private.db.map.displayCustomGroupNpcIcons[group]) then
 		return private.db.map.displayCustomGroupNpcIcons[group]
 	end
-
+	
 	return false
 end
 
@@ -739,16 +757,16 @@ function RSConfigDB.IsContainerFiltered(containerID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALL) then
 		return true
 	end
-
+	
 	local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 	if (not containerInfo) then
 		return false
 	end
-
+	
 	if (RSConfigDB.IsRepeatableContainerFilterEnabled() and containerInfo.repeatable and not containerInfo.prof) then
 		return true
 	end
-
+	
 	local mapID
 	if (RSContainerDB.IsInternalContainerMultiZone(containerID)) then
 		for internalMapID, _ in pairs(containerInfo.zoneID) do
@@ -758,11 +776,11 @@ function RSConfigDB.IsContainerFiltered(containerID)
 	else
 		mapID = containerInfo.zoneID
 	end
-
+	
 	if (RSConfigDB.IsAchievementContainerFilterEnabled() and containerInfo.achievementID and RSUtils.GetTableLength(RSAchievementDB.GetNotCompletedAchievementIDsByMap(containerID, mapID, containerInfo.achievementID, containerInfo.questID, containerInfo.criteria, true)) == 0) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -771,7 +789,7 @@ function RSConfigDB.IsContainerFilteredOnlyWorldmap(containerID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_WORLDMAP) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -780,7 +798,7 @@ function RSConfigDB.IsContainerFilteredOnlyAlerts(containerID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALERTS) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -788,16 +806,15 @@ function RSConfigDB.GetContainerFiltered(containerID)
 	if (containerID and private.db.containerFilters.filteredContainers and private.db.containerFilters.filteredContainers[containerID]) then
 		return private.db.containerFilters.filteredContainers[containerID]
 	end
-
+	
 	return nil
 end
 
 function RSConfigDB.SetContainerFiltered(containerID, filterType)
-
 	if (not private.db.containerFilters.filteredContainers) then
 		private.db.containerFilters.filteredContainers = {}
 	end
-
+	
 	if (containerID) then
 		if (filterType) then
 			private.db.containerFilters.filteredContainers[containerID] = filterType
@@ -808,11 +825,10 @@ function RSConfigDB.SetContainerFiltered(containerID, filterType)
 end
 
 function RSConfigDB.DeleteContainerFiltered(containerID)
-
 	if (containerID and private.db.containerFilters.filteredContainers and private.db.containerFilters.filteredContainers[containerID]) then
 		private.db.containerFilters.filteredContainers[containerID] = nil
 	end
-
+	
 	if (RSUtils.GetTableLength(private.db.containerFilters.filteredContainers) == 0) then
 		private.db.containerFilters.filteredContainers = nil
 	end
@@ -837,7 +853,7 @@ function RSConfigDB.FilterAllContainers(routines, routineTextOutput)
 		end,
 		function(context)
 			RSLogger:PrintDebugMessage("FilterAllContainers. Filtrados todos los contenedores")
-
+			
 			if (routineTextOutput) then
 				routineTextOutput:SetText(AL["EXPLORER_FILTERING_CONTAINERS"])
 			end
@@ -875,7 +891,6 @@ function RSConfigDB.IsMaxSeenTimeContainerFilterEnabled()
 end
 
 function RSConfigDB.EnableMaxSeenContainerTimeFilter()
-
 	if (RSConfigDB.GetMaxSeenContainerTimeFilter() > 0) then
 		RSLogger:PrintDebugMessage(string.format("EnableMaxSeenContainerTimeFilter [maxSeenTimeContainer = %s]", RSConfigDB.GetMaxSeenContainerTimeFilter()))
 		return;
@@ -883,7 +898,6 @@ function RSConfigDB.EnableMaxSeenContainerTimeFilter()
 
 	if (private.db.map.maxSeenContainerTimeBak and private.db.map.maxSeenContainerTimeBak > 0) then
 		RSConfigDB.SetMaxSeenContainerTimeFilter(private.db.map.maxSeenContainerTimeBak)
-
 	else
 		RSConfigDB.SetMaxSeenContainerTimeFilter(5, false)
 	end
@@ -993,7 +1007,6 @@ function RSConfigDB.IsMaxSeenTimeEventFilterEnabled()
 end
 
 function RSConfigDB.EnableMaxSeenEventTimeFilter()
-
 	if (RSConfigDB.GetMaxSeenEventTimeFilter() > 0) then
 		RSLogger:PrintDebugMessage(string.format("EnableMaxSeenEventTimeFilter [maxSeenTimeEvent = %s]", RSConfigDB.GetMaxSeenEventTimeFilter()))
 		return;
@@ -1001,7 +1014,6 @@ function RSConfigDB.EnableMaxSeenEventTimeFilter()
 
 	if (private.db.map.maxSeenEventTimeBak and private.db.map.maxSeenEventTimeBak > 0) then
 		RSConfigDB.SetMaxSeenEventTimeFilter(private.db.map.maxSeenEventTimeBak)
-
 	else
 		RSConfigDB.SetMaxSeenEventTimeFilter(RSConstants.PROFILE_DEFAULTS.profile.map.maxSeenTimeEvent, false)
 	end
@@ -1031,7 +1043,7 @@ function RSConfigDB.IsEventFiltered(eventID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALL) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -1040,7 +1052,7 @@ function RSConfigDB.IsEventFilteredOnlyWorldmap(eventID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_WORLDMAP) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -1049,7 +1061,7 @@ function RSConfigDB.IsEventFilteredOnlyAlerts(eventID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALERTS) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -1057,16 +1069,15 @@ function RSConfigDB.GetEventFiltered(eventID)
 	if (eventID and private.db.eventFilters.filteredEvents and private.db.eventFilters.filteredEvents[eventID]) then
 		return private.db.eventFilters.filteredEvents[eventID]
 	end
-
+	
 	return nil
 end
 
 function RSConfigDB.SetEventFiltered(eventID, filterType)
-
 	if (not private.db.eventFilters.filteredEvents) then
 		private.db.eventFilters.filteredEvents = {}
 	end
-
+	
 	if (eventID) then
 		if (filterType) then
 			private.db.eventFilters.filteredEvents[eventID] = filterType
@@ -1077,11 +1088,10 @@ function RSConfigDB.SetEventFiltered(eventID, filterType)
 end
 
 function RSConfigDB.DeleteEventFiltered(eventID)
-
 	if (eventID and private.db.eventFilters.filteredEvents and private.db.eventFilters.filteredEvents[eventID]) then
 		private.db.eventFilters.filteredEvents[eventID] = nil
 	end
-
+	
 	if (RSUtils.GetTableLength(private.db.eventFilters.filteredEvents) == 0) then
 		private.db.eventFilters.filteredEvents = nil
 	end
@@ -1102,7 +1112,7 @@ function RSConfigDB.IsZoneFiltered(zoneID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALL) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -1111,7 +1121,7 @@ function RSConfigDB.IsZoneFilteredOnlyWorldmap(zoneID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_WORLDMAP) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -1120,13 +1130,12 @@ function RSConfigDB.IsZoneFilteredOnlyAlerts(zoneID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALERTS) then
 		return true
 	end
-
+	
 	return false
 end
 
 function RSConfigDB.IsEntityZoneFilteredOnlyAlerts(entityID, atlasName, mapID)
 	if (entityID and atlasName) then
-
 		if (RSConstants.IsNpcAtlas(atlasName)) then
 			local npcInfo = RSNpcDB.GetInternalNpcInfo(entityID)
 			if (npcInfo) then
@@ -1140,7 +1149,6 @@ function RSConfigDB.IsEntityZoneFilteredOnlyAlerts(entityID, atlasName, mapID)
 					return RSConfigDB.IsZoneFilteredOnlyAlerts(mapID)
 				end
 			end
-
 		elseif (RSConstants.IsContainerAtlas(atlasName)) then
 			local containerInfo = RSContainerDB.GetInternalContainerInfo(entityID)
 			if (containerInfo) then
@@ -1154,7 +1162,6 @@ function RSConfigDB.IsEntityZoneFilteredOnlyAlerts(entityID, atlasName, mapID)
 					return RSConfigDB.IsZoneFilteredOnlyAlerts(mapID)
 				end
 			end
-
 		elseif (RSConstants.IsEventAtlas(atlasName)) then
 			local eventInfo = RSEventDB.GetInternalEventInfo(entityID)
 			if (eventInfo) then
@@ -1178,16 +1185,15 @@ function RSConfigDB.GetZoneFiltered(zoneID)
 	if (zoneID and private.db.zoneFilters.filteredZones and private.db.zoneFilters.filteredZones[zoneID]) then
 		return private.db.zoneFilters.filteredZones[zoneID]
 	end
-
+	
 	return nil
 end
 
 function RSConfigDB.SetZoneFiltered(zoneID, filterType)
-
 	if (not private.db.zoneFilters.filteredZones) then
 		private.db.zoneFilters.filteredZones = {}
 	end
-
+	
 	if (zoneID) then
 		if (filterType) then
 			private.db.zoneFilters.filteredZones[zoneID] = filterType
@@ -1198,11 +1204,10 @@ function RSConfigDB.SetZoneFiltered(zoneID, filterType)
 end
 
 function RSConfigDB.DeleteZoneFiltered(zoneID)
-
 	if (zoneID and private.db.zoneFilters.filteredZones and private.db.zoneFilters.filteredZones[zoneID]) then
 		private.db.zoneFilters.filteredZones[zoneID] = nil
 	end
-
+	
 	if (RSUtils.GetTableLength(private.db.zoneFilters.filteredZones) == 0) then
 		private.db.zoneFilters.filteredZones = nil
 	end
@@ -1480,7 +1485,7 @@ function RSConfigDB.IsShowingCustomItems(group)
 	if (group and private.db.loot.showMissingCustomItems) then
 		return private.db.loot.showMissingCustomItems[group]
 	end
-
+	
 	return false
 end
 
@@ -1489,7 +1494,7 @@ function RSConfigDB.SetShowingCustomItems(group, value)
 		if (not private.db.loot.showMissingCustomItems) then
 			private.db.loot.showMissingCustomItems = {}
 		end
-
+		
 		private.db.loot.showMissingCustomItems[group] = value
 	end
 end
@@ -1618,7 +1623,7 @@ function RSConfigDB.SetSearchingCustom(groupKey, value)
 	if (not private.db.collections.showCustom) then
 		private.db.collections.showCustom = {}
 	end
-
+	
 	private.db.collections.showCustom[groupKey] = value
 end
 
@@ -1626,7 +1631,7 @@ function RSConfigDB.IsSearchingCustom(groupKey)
 	if (private.db.collections.showCustom and private.db.collections.showCustom[groupKey]) then
 		return true
 	end
-
+	
 	return false
 end
 
@@ -1636,6 +1641,22 @@ end
 
 function RSConfigDB.IsShowDead()
 	return private.db.collections.showDead
+end
+
+function RSConfigDB.SetShowFavourites(value)
+	private.db.collections.showFavourites = value
+end
+
+function RSConfigDB.IsShowFavourites()
+	return private.db.collections.showFavourites
+end
+
+function RSConfigDB.SetShowNotFavourites(value)
+	private.db.collections.showNotFavourites = value
+end
+
+function RSConfigDB.IsShowNotFavourites()
+	return private.db.collections.showNotFavourites
 end
 
 function RSConfigDB.SetExplorerLootQualityHidden(quality, hidden)
@@ -1751,15 +1772,14 @@ function RSConfigDB.IsLockingCurrentMap()
 end
 
 function RSConfigDB.ResetLootFilters()
-
 	RSConfigDB.SetLootFilterMinQuality(Enum.ItemQuality.Poor)
-
+	
 	for mainTypeID, subtypesIDs in pairs(private.ITEM_CLASSES) do
 		for _, typeID in pairs (subtypesIDs) do
 			RSConfigDB.SetLootFilterByCategory(mainTypeID, typeID, true)
 		end
 	end
-
+	
 	RSConfigDB.SetFilteringByExplorerResults(false)
 	RSConfigDB.SetLootFilterMinChance(nil)
 	RSConfigDB.SetLootFilterMaxChance(nil)
@@ -2037,17 +2057,17 @@ end
 
 function RSConfigDB.GetWorldMapLootAchievTooltipPosition()
 	return private.db.map.lootAchievementsPosition
-end
+end 
 
 function RSConfigDB.SetWorldMapLootAchievTooltipPosition(value)
 	private.db.map.lootAchievementsPosition = value
-end
+end 
 
 function RSConfigDB.SetWorldMapOverlayColour(id, r, g, b)
 	if (not private.db.map["overlayColour"..id]) then
 		private.db.map["overlayColour"..id] = {}
 	end
-
+	
 	private.db.map["overlayColour"..id] = { r, g, b }
 end
 
@@ -2055,7 +2075,7 @@ function RSConfigDB.GetWorldMapOverlayColour(id)
 	if (id and private.db.map["overlayColour"..id]) then
 		return unpack(private.db.map["overlayColour"..id])
 	end
-
+	
 	return nil
 end
 

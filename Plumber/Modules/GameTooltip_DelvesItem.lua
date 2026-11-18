@@ -4,9 +4,10 @@ local AddTextureToTooltip = addon.API.AddTextureToTooltip;
 local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
 local WeeklyRewardsConstant = addon.WeeklyRewardsConstant;
 
+
 local DataProvider = {};
 do
-	DataProvider.DelvesNemesisSummonItem = 248017;
+	DataProvider.DelvesNemesisSummonItem = 248017;  --Shrieking Quartz
 
 	function DataProvider:Init()
 		self.Init = nil;
@@ -68,7 +69,7 @@ do
 	function DataProvider:SetNemesisSummonItem(tooltip)
 		local flagQuest = 86371;
 		if C_QuestLog.IsQuestFlaggedCompleted(flagQuest) then
-			local rewardItemID = 233071;
+			local rewardItemID = 233071;    --Delver's Bounty
 			local itemName = C_Item.GetItemNameByID(rewardItemID);
 			if not itemName then
 				itemName = "item:"..rewardItemID;
@@ -79,6 +80,7 @@ do
 		end
 	end
 end
+
 
 local function ProcessItemTooltip(tooltip, itemID, itemLink, isDialogueUI)
 	if DataProvider.Chests1[itemID] then
@@ -92,6 +94,7 @@ local function ProcessItemTooltip(tooltip, itemID, itemLink, isDialogueUI)
 	end
 	return false
 end
+
 
 local ItemSubModule = {};
 do
@@ -116,6 +119,7 @@ do
 		return self.enabled == true
 	end
 end
+
 
 do
 	local function ProcessItemTooltip_DialogueUI(tooltip, itemID, itemLink)

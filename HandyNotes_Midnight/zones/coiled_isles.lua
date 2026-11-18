@@ -1,11 +1,9 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
 
 local StudentOfHissstory = ns.node.StudentOfHissstory
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local CoiledIsleSafari = ns.node.CoiledIsleSafari

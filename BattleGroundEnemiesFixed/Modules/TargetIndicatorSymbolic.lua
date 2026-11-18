@@ -1,6 +1,4 @@
-
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 
@@ -126,7 +124,6 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.TargetIndicatorSymbolic:UpdateTargetIndicators()
-
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end

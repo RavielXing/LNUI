@@ -6,24 +6,15 @@ MDT.PullLabelLayout = Layout
 local abs, cos, sin, sqrt, max, min, pi = math.abs, math.cos, math.sin, math.sqrt, math.max, math.min, math.pi
 
 local COST = {
-
   insidePerHeight = 0.25, insideMax = 0.9,
-
   partly = 1, partlyOutside = 1.5,
-
   outside = 2, outsidePerHeight = 1.5,
-
   coverEnemy = 2,
-
   crossesLine = 1,
-
   insideOtherNested = 0.3, insideOther = 3,
 }
-
 local MAX_COVER = 0.45
-
 local KEEP_SLACK = 0.25
-
 local PAUSE_EVERY = 250
 
 function Layout.AreaCenter(poly)
@@ -202,7 +193,6 @@ function Layout.Place(requests, enemies, opts)
         insideOwn = true
         value = min(COST.insidePerHeight * r / height, COST.insideMax)
       elseif touchesOwn and (corners > 0 or Layout.Contains(own, x, y) or crossesLine(ownEdges, l, rr, b, t)) then
-
         insideOwn = Layout.Contains(own, x, y)
         local held, samples = 0, 0
         for column = 0, 4 do
@@ -213,7 +203,6 @@ function Layout.Place(requests, enemies, opts)
         end
         value = COST.partly + COST.partlyOutside * (1 - held / samples)
       else
-
         local nearest = max(0, sqrt((x - anchorX) ^ 2 + (y - anchorY) ^ 2) - ownRadius - halfDiagonal)
         if limit and COST.outside + COST.outsidePerHeight * nearest / height >= limit then return limit end
         local lx, ly = Layout.NearestOnOutline(own, x, y)
@@ -257,7 +246,6 @@ function Layout.Place(requests, enemies, opts)
     local function cheapestFrom(r)
       local outsideGap = max(0, r - ownRadius - halfDiagonal)
       local outside = COST.outside + COST.outsidePerHeight * outsideGap / height
-
       if r > ownRadius + halfDiagonal then return outside end
       if r > ownRadius then return min(COST.partly, outside) end
       return min(COST.insidePerHeight * r / height, outside)
@@ -267,11 +255,9 @@ function Layout.Place(requests, enemies, opts)
     local previous = request.previous
     if previous then
       local value = cost(previous.x, previous.y, sqrt(((previous.x - anchorX) / stretch) ^ 2 + (previous.y - anchorY) ^ 2))
-
       if value and value <= previous.cost + KEEP_SLACK then x, y, best = previous.x, previous.y, min(value, previous.cost) end
     end
     if not x then
-
       local step = height / 2
       local theta, r = 0, 0
       local walked, bestAt = opts.paths and {}, 0
@@ -285,7 +271,6 @@ function Layout.Place(requests, enemies, opts)
         theta = theta + (r < step and 0.8 or step / r)
         r = step * theta / (2 * pi)
       end
-
       if walked and bestAt > 2 then
         for j = #walked, bestAt + 1, -1 do walked[j] = nil end
         path = walked

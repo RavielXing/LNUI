@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 local Launcher = Addon:NewModule('Launcher')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -11,7 +10,6 @@ function Launcher:OnFirstLoad()
         AddonCompartmentFrame:RegisterAddon {
             text = AddonName,
             icon = C_AddOns.GetAddOnMetadata(AddonName, 'IconTexture'),
-
             func = function()
                 Addon:ShowOptionsFrame()
             end

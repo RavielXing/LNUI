@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local FOLDER_NAME, private = ...
 
@@ -49,31 +48,31 @@ private.NPC_GUIDE = {
 		[RSConstants.DOT..3] = { x = 0.5726, y = 0.4792, comment = AL["NOTE_171300_1"] };
 	};
 	["1634601533"] = { [RSConstants.ENTRANCE] = { x = 0.4091, y = 0.4724 } };
-	["1670781533"] = {
+	["1670781533"] = { 
 		[RSConstants.FLAG] = { x = 0.6422, y = 0.199, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
-		[RSConstants.STEP1] = { x = 0.4165, y = 0.5453, comment = AL["NOTE_167078_1"] }
+		[RSConstants.STEP1] = { x = 0.4165, y = 0.5453, comment = AL["NOTE_167078_1"] } 
 	};
-	["1563391533"] = {
-		[RSConstants.FLAG] = { x = 0.6422, y = 0.199, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
-		[RSConstants.TRANSPORT..1] = { x = 0.2456, y = 0.225 };
-	};
-	["1563401533"] = {
+	["1563391533"] = { 
 		[RSConstants.FLAG] = { x = 0.6422, y = 0.199, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
 		[RSConstants.TRANSPORT..1] = { x = 0.2456, y = 0.225 };
 	};
-	["1627411536"] = {
+	["1563401533"] = { 
+		[RSConstants.FLAG] = { x = 0.6422, y = 0.199, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
+		[RSConstants.TRANSPORT..1] = { x = 0.2456, y = 0.225 };
+	};
+	["1627411536"] = { 
 		[RSConstants.FLAG] = { x = 0.5017, y = 0.6957, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
 	};
-	["1681471536"] = {
+	["1681471536"] = { 
 		[RSConstants.FLAG] = { x = 0.5017, y = 0.6957, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
 	};
-	["1681481536"] = {
+	["1681481536"] = { 
 		[RSConstants.FLAG] = { x = 0.5017, y = 0.6957, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
 	};
-	["1594961525"] = {
+	["1594961525"] = { 
 		[RSConstants.FLAG] = { x = 0.2537, y = 0.2869, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
 	};
-	["1686471565"] = {
+	["1686471565"] = { 
 		[RSConstants.FLAG] = { x = 0.4594, y = 0.5366, comment = AL["GUIDE_ANIMA_CONDUCTOR"] };
 	};
 	["1652901525"] = {
@@ -199,21 +198,21 @@ private.NPC_GUIDE = {
 	["1725241543"] = { [RSConstants.ENTRANCE] = { x = 0.593, y = 0.8 } };
 	["1651521525"] = { [RSConstants.ENTRANCE] = { x = 0.6728, y = 0.8234 } };
 	["1651751525"] = { [RSConstants.ENTRANCE] = { x = 0.6728, y = 0.8234 } };
-	["1710141533"] = {
-		[RSConstants.STEP1] = { x = 0.6621, y = 0.4411, comment = AL["NOTE_171014_1"] };
-		[RSConstants.STEP2] = { x = 0.659, y = 0.4419, comment = AL["NOTE_171014_2"] };
-		[RSConstants.STEP3] = { x = 0.6581, y = 0.4402, comment = AL["NOTE_171014_3"] };
-		[RSConstants.STEP4] = { x = 0.6573, y = 0.4349, comment = AL["NOTE_171014_4"] };
-		[RSConstants.STEP5] = { x = 0.6595, y = 0.4322, comment = AL["NOTE_171014_5"] };
-		[RSConstants.STEP6] = { x = 0.6619, y = 0.4328, comment = AL["NOTE_171014_6"] };
-		[RSConstants.FLAG] = { x = 0.66, y = 0.436, comment = AL["NOTE_171014_8"] };
-		[RSConstants.STEP7..1] = { x = 0.6628, y = 0.4352, comment = AL["NOTE_171014_7"] };
-		[RSConstants.STEP7..2] = { x = 0.6542, y = 0.4451, comment = AL["NOTE_171014_7"] };
-		[RSConstants.STEP7..3] = { x = 0.6507, y = 0.4138, comment = AL["NOTE_171014_7"] };
-		[RSConstants.STEP7..4] = { x = 0.6581, y = 0.445, comment = AL["NOTE_171014_7"] };
-		[RSConstants.STEP7..5] = { x = 0.6538, y = 0.4291, comment = AL["NOTE_171014_7"] };
+	["1710141533"] = { 
+		[RSConstants.STEP1] = { x = 0.6621, y = 0.4411, comment = AL["NOTE_171014_1"] }; 
+		[RSConstants.STEP2] = { x = 0.659, y = 0.4419, comment = AL["NOTE_171014_2"] }; 
+		[RSConstants.STEP3] = { x = 0.6581, y = 0.4402, comment = AL["NOTE_171014_3"] }; 
+		[RSConstants.STEP4] = { x = 0.6573, y = 0.4349, comment = AL["NOTE_171014_4"] }; 
+		[RSConstants.STEP5] = { x = 0.6595, y = 0.4322, comment = AL["NOTE_171014_5"] }; 
+		[RSConstants.STEP6] = { x = 0.6619, y = 0.4328, comment = AL["NOTE_171014_6"] }; 
+		[RSConstants.FLAG] = { x = 0.66, y = 0.436, comment = AL["NOTE_171014_8"] }; 
+		[RSConstants.STEP7..1] = { x = 0.6628, y = 0.4352, comment = AL["NOTE_171014_7"] }; 
+		[RSConstants.STEP7..2] = { x = 0.6542, y = 0.4451, comment = AL["NOTE_171014_7"] }; 
+		[RSConstants.STEP7..3] = { x = 0.6507, y = 0.4138, comment = AL["NOTE_171014_7"] }; 
+		[RSConstants.STEP7..4] = { x = 0.6581, y = 0.445, comment = AL["NOTE_171014_7"] }; 
+		[RSConstants.STEP7..5] = { x = 0.6538, y = 0.4291, comment = AL["NOTE_171014_7"] }; 
 	};
-	["1734681525"] = {
+	["1734681525"] = { 
 		[RSConstants.STEP1] = { x = 0.6845, y = 0.6041, comment = AL["NOTE_173468_1"] };
 		[RSConstants.STEP2] = { x = 0.634, y = 0.618, comment = AL["NOTE_173468_2"], questID = 62042 };
 		[RSConstants.STEP3.."1"] = { x = 0.7395, y = 0.581, comment = AL["NOTE_173468_3"], questID = 62047 };
@@ -226,10 +225,10 @@ private.NPC_GUIDE = {
 		[RSConstants.STEP5] = { x = 0.51, y = 0.788, comment = AL["NOTE_173468_5"], questID = 62048 };
 		[RSConstants.STEP6] = { x = 0.408, y = 0.468, comment = AL["NOTE_173468_6"], questID = 62050 };
 	};
-	["1571251536"] = {
+	["1571251536"] = { 
 		[RSConstants.FLAG] = { x = 0.264, y = 0.4272, comment = AL["NOTE_157125_1"] };
 	};
-	["1645471565"] = {
+	["1645471565"] = { 
 		[RSConstants.DOT..1] = { x = 0.27, y = 0.45, comment = AL["NOTE_164547_1"] };
 		[RSConstants.DOT..2] = { x = 0.448, y = 0.2, comment = AL["NOTE_164547_1"] };
 		[RSConstants.DOT..3] = { x = 0.5, y = 0.2, comment = AL["NOTE_164547_1"] };
@@ -248,13 +247,13 @@ private.NPC_GUIDE = {
 	["1802461543"] = { [RSConstants.FLAG] = { x = 0.6521, y = 0.8446, comment = AL["NOTE_180246_1"] } };
 	["1798831543"] = { [RSConstants.FLAG] = { x = 0.4473, y = 0.5142, comment = AL["NOTE_179883_1"] } };
 	["1801601961"] = { [RSConstants.FLAG] = { x = 0.5627, y = 0.6618, comment = AL["NOTE_180160_1"] } };
-	["1797911543"] = {
-		[RSConstants.ENTRANCE..1] = { x = 0.6686, y = 0.5632 };
-		[RSConstants.STEP1..1] = { x = 0.6559, y = 0.5864, comment = AL["NOTE_179791_1"] };
-		[RSConstants.STEP2..1] = { x = 0.6685, y = 0.5934, comment = AL["NOTE_179791_1"] };
-		[RSConstants.ENTRANCE..2] = { x = 0.632, y = 0.4377 };
-		[RSConstants.STEP1..2] = { x = 0.6165, y = 0.4507, comment = AL["NOTE_179791_1"] };
-		[RSConstants.STEP2..2] = { x = 0.623, y = 0.4612, comment = AL["NOTE_179791_1"] };
+	["1797911543"] = { 
+		[RSConstants.ENTRANCE..1] = { x = 0.6686, y = 0.5632 }; 
+		[RSConstants.STEP1..1] = { x = 0.6559, y = 0.5864, comment = AL["NOTE_179791_1"] }; 
+		[RSConstants.STEP2..1] = { x = 0.6685, y = 0.5934, comment = AL["NOTE_179791_1"] }; 
+		[RSConstants.ENTRANCE..2] = { x = 0.632, y = 0.4377 }; 
+		[RSConstants.STEP1..2] = { x = 0.6165, y = 0.4507, comment = AL["NOTE_179791_1"] }; 
+		[RSConstants.STEP2..2] = { x = 0.623, y = 0.4612, comment = AL["NOTE_179791_1"] }; 
 	};
 	["1798021961"] = { [RSConstants.TRANSPORT] = { x = 0.3935, y = 0.524 } };
 	["1798591961"] = { [RSConstants.TRANSPORT] = { x = 0.4499, y = 0.3558 } };
@@ -263,20 +262,20 @@ private.NPC_GUIDE = {
 	["1799141961"] = { [RSConstants.TRANSPORT] = { x = 0.5371, y = 0.7181, comment = AL["NOTE_RIFT_PORTAL"] } };
 	["1799111961"] = { [RSConstants.TRANSPORT] = { x = 0.5371, y = 0.7181, comment = AL["NOTE_RIFT_PORTAL"] } };
 	["1839251970"] = { [RSConstants.TRANSPORT] = { x = 0.506, y = 0.319 , comment = AL["NOTE_183925_1"] } };
-	["1836461970"] = {
+	["1836461970"] = { 
 		[RSConstants.STEP1] = { x = 0.64, y = 0.573, comment = AL["NOTE_183646_1"] };
 		[RSConstants.STEP2] = { x = 0.6259, y = 0.5982, comment = AL["NOTE_183646_2"] };
 		[RSConstants.STEP3] = { x = 0.6448, y = 0.6041, comment = AL["NOTE_183646_3"] };
 	};
-	["1787781970"] = {
+	["1787781970"] = { 
 		[RSConstants.STEP1] = { x = 0.5203, y = 0.9378 , comment = AL["NOTE_178778_1"] };
 		[RSConstants.STEP2] = { x = 0.524, y = 0.928 , comment = AL["NOTE_178778_1"] };
-		[RSConstants.STEP3] = { x = 0.532, y = 0.930 , comment = AL["NOTE_178778_1"] };
+		[RSConstants.STEP3] = { x = 0.532, y = 0.930 , comment = AL["NOTE_178778_1"] }; 
 		[RSConstants.STEP4] = { x = 0.534, y = 0.908 , comment = AL["NOTE_178778_1"] };
 		[RSConstants.STEP5] = { x = 0.540, y = 0.912 , comment = AL["NOTE_178778_1"] };
 	};
 	["1785081970"] = { [RSConstants.ENTRANCE] = { x = 0.5597, y = 0.3260 } };
-	["1807461970"] = {
+	["1807461970"] = { 
 		[RSConstants.STEP1] = { x = 0.406, y = 0.239, comment = AL["NOTE_180746_1"] };
 		[RSConstants.STEP2] = { x = 0.424, y = 0.268, comment = AL["NOTE_180746_1"] };
 		[RSConstants.STEP3] = { x = 0.430, y = 0.251, comment = AL["NOTE_180746_1"] };
@@ -284,356 +283,350 @@ private.NPC_GUIDE = {
 	};
 	["1809781970"] = { [RSConstants.FLAG] = { x = 0.5186, y = 0.7431, comment = AL["NOTE_180978_1"] } };
 	["1809781536"] = { [RSConstants.FLAG] = { x = 0.576, y = 0.92, comment = AL["NOTE_180978_2"] } };
-	["180978102"] = {
+	["180978102"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5032, y = 0.4095 };
 		[RSConstants.FLAG] = { x = 0.522, y = 0.379, comment = AL["NOTE_180978_3"] };
 	};
 	["1809781355"] = { [RSConstants.FLAG] = { x = 0.728, y = 0.243, comment = AL["NOTE_180978_4"] } };
 	["180978205"] = { [RSConstants.FLAG] = { x = 0.347, y = 0.75, comment = AL["NOTE_180978_5"] } };
-	["1879452022"] = {
+	["1879452022"] = { 
 		[RSConstants.PATH_START] = { x = 0.5696, y = 0.3815 };
 	};
-	["1909712022"] = {
+	["1909712022"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.2727, y = 0.6100 };
 	};
-	["1892892022"] = {
+	["1892892022"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.2727, y = 0.6100 };
 	};
 	["1932382024"] = {
-		[RSConstants.DOT..1] = { x = 0.5293, y = 0.3710, comment = AL["NOTE_193238_1"] };
-		[RSConstants.DOT..2] = { x = 0.5339, y = 0.3655, comment = AL["NOTE_193238_1"] };
-		[RSConstants.DOT..3] = { x = 0.522, y = 0.3733, comment = AL["NOTE_193238_1"] };
-		[RSConstants.DOT..4] = { x = 0.5167, y = 0.3681, comment = AL["NOTE_193238_1"] };
-		[RSConstants.DOT..5] = { x = 0.5194, y = 0.3564, comment = AL["NOTE_193238_1"] };
-		[RSConstants.DOT..6] = { x = 0.5407, y = 0.3718, comment = AL["NOTE_193238_1"] };
-		[RSConstants.DOT..7] = { x = 0.5401, y = 0.3629, comment = AL["NOTE_193238_1"] };
-		[RSConstants.DOT..8] = { x = 0.5416, y = 0.3466, comment = AL["NOTE_193238_1"] };
-		[RSConstants.DOT..9] = { x = 0.5348, y = 0.3474, comment = AL["NOTE_193238_1"] };
-		[RSConstants.FLAG] = { x = 0.5388, y = 0.3560, comment = AL["NOTE_193238_2"] };
+		[RSConstants.DOT..1] = { x = 0.5293, y = 0.3710, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.DOT..2] = { x = 0.5339, y = 0.3655, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.DOT..3] = { x = 0.522, y = 0.3733, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.DOT..4] = { x = 0.5167, y = 0.3681, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.DOT..5] = { x = 0.5194, y = 0.3564, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.DOT..6] = { x = 0.5407, y = 0.3718, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.DOT..7] = { x = 0.5401, y = 0.3629, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.DOT..8] = { x = 0.5416, y = 0.3466, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.DOT..9] = { x = 0.5348, y = 0.3474, comment = AL["NOTE_193238_1"] }; 
+		[RSConstants.FLAG] = { x = 0.5388, y = 0.3560, comment = AL["NOTE_193238_2"] }; 
 	};
-	["1848532022"] = {
+	["1848532022"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.8174, y = 0.3713 };
 	};
-	["1960102023"] = {
+	["1960102023"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3642, y = 0.5339 };
 	};
-	["1909912022"] = {
+	["1909912022"] = { 
 		[RSConstants.ENTRANCE..1] = { x = 0.3063, y = 0.5147 };
 		[RSConstants.ENTRANCE..2] = { x = 0.2942, y = 0.5272 };
 	};
-	["1936582025"] = {
+	["1936582025"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4460, y = 0.6774 };
 	};
-	["1932202025"] = {
+	["1932202025"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5936, y = 0.6967 };
 	};
-	["1932542023"] = {
+	["1932542023"] = { 
 		[RSConstants.FLAG] = { x = 0.8571, y = 0.2072, comment = AL["NOTE_193254_1"] };
 	};
-	["1931762025"] = {
+	["1931762025"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3857, y = 0.7658 };
 	};
-	["1936882025"] = {
+	["1936882025"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6068, y = 0.6062 };
 	};
-	["1932712022"] = {
+	["1932712022"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4833, y = 0.7416 };
 		[RSConstants.STEP1] = { x = 0.4772, y = 0.7447, comment = AL["NOTE_193271_2"] };
 		[RSConstants.STEP2] = { x = 0.4775, y = 0.7370, comment = AL["NOTE_193271_1"] };
 		[RSConstants.STEP3] = { x = 0.4684, y = 0.7355, comment = AL["NOTE_193271_3"] };
 	};
-	["1931322022"] = {
+	["1931322022"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6261, y = 0.5461 };
 	};
-	["1929832023"] = {
+	["1929832023"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4339, y = 0.4777 };
 	};
-	["1931962024"] = {
+	["1931962024"] = { 
 		[RSConstants.STEP1] = { x = 0.7035, y = 0.2409, comment = AL["NOTE_193196_1"] };
 		[RSConstants.STEP2] = { x = 0.7022, y = 0.2534, comment = AL["NOTE_193196_2"] };
 	};
-	["1936982024"] = {
+	["1936982024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6445, y = 0.3020 };
 	};
-	["1980042024"] = {
+	["1980042024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4034, y = 0.4846 };
 	};
-	["1917292118"] = {
+	["1917292118"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3359, y = 0.4348 };
 	};
-	["1917132118"] = {
+	["1917132118"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3366, y = 0.3358 };
 	};
-	["1863552118"] = {
+	["1863552118"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5999, y = 0.5916 };
 	};
-	["1818332118"] = {
+	["1818332118"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.7327, y = 0.3899 };
 	};
-	["1814272118"] = {
+	["1814272118"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5632, y = 0.4496 };
 	};
-	["1913052025"] = {
+	["1913052025"] = { 
 		[RSConstants.FLAG] = { x = 0.3833, y = 0.6850, comment = AL["NOTE_191305_1"] };
 	};
-	["1913052024"] = {
+	["1913052024"] = { 
 		[RSConstants.FLAG] = { x = 0.4563, y = 0.5480, comment = AL["NOTE_191305_2"] };
 	};
-	["1931282023"] = {
+	["1931282023"] = { 
 		[RSConstants.FLAG] = { x = 0.9008, y = 0.4045, comment = AL["NOTE_193128_1"] };
 	};
-	["1936912024"] = {
+	["1936912024"] = { 
 		[RSConstants.STEP1] = { x = 0.5052, y = 0.3672, comment = AL["NOTE_193691_1"] };
 		[RSConstants.STEP2] = { x = 0.4997, y = 0.3821, comment = AL["NOTE_193691_2"] };
 		[RSConstants.STEP3] = { x = 0.4922, y = 0.3842, comment = AL["NOTE_193691_3"] };
 	};
-	["1909852022"] = {
+	["1909852022"] = { 
 		[RSConstants.FLAG] = { x = 0.276, y = 0.564, comment = AL["NOTE_190985_1"] };
 	};
-	["1898222022"] = {
+	["1898222022"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.2711, y = 0.6073 };
 		[RSConstants.FLAG] = { x = 0.268, y = 0.624, comment = AL["NOTE_189822_1"] };
 	};
-	["1873062022"] = {
+	["1873062022"] = { 
 		[RSConstants.FLAG] = { x = 0.322, y = 0.524, comment = AL["NOTE_187306_1"] };
 	};
-	["1881242023"] = {
+	["1881242023"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.792, y = 0.3655 };
 	};
-	["1932252024"] = {
+	["1932252024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.2062, y = 0.4979 };
 	};
-	["1931422023"] = {
+	["1931422023"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5636, y = 0.8168 };
 	};
-	["1868592022"] = {
+	["1868592022"] = { 
 		[RSConstants.DOT..1] = { x = 0.3117, y = 0.5476, comment = AL["NOTE_186859_1"] };
 		[RSConstants.DOT..2] = { x = 0.2859, y = 0.5325, comment = AL["NOTE_186859_1"] };
 		[RSConstants.DOT..3] = { x = 0.3120, y = 0.5780, comment = AL["NOTE_186859_1"] };
 	};
-	["1931342022"] = {
+	["1931342022"] = { 
 		[RSConstants.DOT..1] = { x = 0.2229, y = 0.7534, comment = AL["NOTE_193134_1"] };
 		[RSConstants.DOT..2] = { x = 0.2270, y = 0.7181, comment = AL["NOTE_193134_1"] };
 		[RSConstants.DOT..3] = { x = 0.2252, y = 0.6929, comment = AL["NOTE_193134_1"] };
 		[RSConstants.DOT..4] = { x = 0.2208, y = 0.6685, comment = AL["NOTE_193134_1"] };
 		[RSConstants.DOT..5] = { x = 0.2260, y = 0.7337, comment = AL["NOTE_193134_1"] };
 	};
-	["1880952023"] = {
+	["1880952023"] = { 
 		[RSConstants.FLAG] = { x = 0.8051, y = 0.4216, comment = AL["NOTE_188095_1"] };
 	};
-	["1931782024"] = {
+	["1931782024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.1371, y = 0.2209 };
 		[RSConstants.FLAG] = { x = 0.1340, y = 0.2220, comment = AL["NOTE_193178_1"] };
 	};
-	["1973712022"] = {
+	["1973712022"] = { 
 		[RSConstants.FLAG..1] = { x = 0.6713, y = 0.7442, comment = AL["NOTE_OMINOUS_CONCHS"] };
 		[RSConstants.FLAG..2] = { x = 0.3382, y = 0.6453, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1973712023"] = {
+	["1973712023"] = { 
 		[RSConstants.FLAG] = { x = 0.8208, y = 0.7827, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1973712024"] = {
+	["1973712024"] = { 
 		[RSConstants.FLAG] = { x = 0.5911, y = 0.3292, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-
-	["1937352022"] = {
+	["1937352022"] = { 
 		[RSConstants.FLAG..1] = { x = 0.6713, y = 0.7442, comment = AL["NOTE_OMINOUS_CONCHS"] };
 		[RSConstants.FLAG..2] = { x = 0.3382, y = 0.6453, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1937352023"] = {
+	["1937352023"] = { 
 		[RSConstants.FLAG] = { x = 0.8208, y = 0.7827, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1937352024"] = {
+	["1937352024"] = { 
 		[RSConstants.FLAG] = { x = 0.5911, y = 0.3292, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-
-	["1936342022"] = {
+	["1936342022"] = { 
 		[RSConstants.FLAG..1] = { x = 0.6713, y = 0.7442, comment = AL["NOTE_OMINOUS_CONCHS"] };
 		[RSConstants.FLAG..2] = { x = 0.3382, y = 0.6453, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1936342023"] = {
+	["1936342023"] = { 
 		[RSConstants.FLAG] = { x = 0.8208, y = 0.7827, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1936342024"] = {
+	["1936342024"] = { 
 		[RSConstants.FLAG] = { x = 0.5911, y = 0.3292, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-
-	["1937102022"] = {
+	["1937102022"] = { 
 		[RSConstants.FLAG..1] = { x = 0.6713, y = 0.7442, comment = AL["NOTE_OMINOUS_CONCHS"] };
 		[RSConstants.FLAG..2] = { x = 0.3382, y = 0.6453, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1937102023"] = {
+	["1937102023"] = { 
 		[RSConstants.FLAG] = { x = 0.8208, y = 0.7827, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1937102024"] = {
+	["1937102024"] = { 
 		[RSConstants.FLAG] = { x = 0.5911, y = 0.3292, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-
-	["1937082022"] = {
+	["1937082022"] = { 
 		[RSConstants.FLAG..1] = { x = 0.6713, y = 0.7442, comment = AL["NOTE_OMINOUS_CONCHS"] };
 		[RSConstants.FLAG..2] = { x = 0.3382, y = 0.6453, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1937082023"] = {
+	["1937082023"] = { 
 		[RSConstants.FLAG] = { x = 0.8208, y = 0.7827, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1937082024"] = {
+	["1937082024"] = { 
 		[RSConstants.FLAG] = { x = 0.5911, y = 0.3292, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-
-	["1937062022"] = {
+	["1937062022"] = { 
 		[RSConstants.FLAG..1] = { x = 0.6713, y = 0.7442, comment = AL["NOTE_OMINOUS_CONCHS"] };
 		[RSConstants.FLAG..2] = { x = 0.3382, y = 0.6453, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1937062023"] = {
+	["1937062023"] = { 
 		[RSConstants.FLAG] = { x = 0.8208, y = 0.7827, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-	["1937062024"] = {
+	["1937062024"] = { 
 		[RSConstants.FLAG] = { x = 0.5911, y = 0.3292, comment = AL["NOTE_OMINOUS_CONCHS"] };
 	};
-
-	["1918422023"] = {
+	["1918422023"] = { 
 		[RSConstants.ENTRANCE..1] = { x = 0.7775, y = 0.8088 };
 		[RSConstants.ENTRANCE..2] = { x = 0.7881, y = 0.8106 };
 		[RSConstants.ENTRANCE..3] = { x = 0.7687, y = 0.8188 };
 		[RSConstants.ENTRANCE..4] = { x = 0.7702, y = 0.8299 };
 	};
-	["1943902024"] = {
+	["1943902024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.0848, y = 0.4893 };
 	};
-	["1943922024"] = {
+	["1943922024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.0848, y = 0.4893 };
 	};
-	["1931752022"] = {
+	["1931752022"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3615, y = 0.8982 };
 	};
-	["1931752024"] = {
+	["1931752024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.1093, y = 0.4156, comment = AL["NOTE_193175_1"] };
 		[RSConstants.FLAG] = { x = 0.1161, y = 0.4106, comment = AL["NOTE_193175_2"] };
 	};
-	["1932662022"] = {
+	["1932662022"] = { 
 		[RSConstants.ENTRANCE..1] = { x = 0.3578, y = 0.8433 };
 		[RSConstants.ENTRANCE..2] = { x = 0.3544, y = 0.8241 };
 		[RSConstants.ENTRANCE..3] = { x = 0.3458, y = 0.8211 };
 		[RSConstants.FLAG] = { x = 0.3461, y = 0.8276, comment = AL["NOTE_193266_1"] };
 	};
-	["1913562024"] = {
+	["1913562024"] = { 
 		[RSConstants.STEP1] = { x = 0.5867, y = 0.4340, comment = AL["NOTE_191356_1"] };
 		[RSConstants.STEP2] = { x = 0.5832, y = 0.4375, comment = AL["NOTE_191356_2"] };
 	};
-	["1936642025"] = {
+	["1936642025"] = { 
 		[RSConstants.DOT..1] = { x = 0.5800, y = 0.5260, comment = AL["NOTE_193664_1"] };
 		[RSConstants.DOT..2] = { x = 0.6100, y = 0.5680, comment = AL["NOTE_193664_1"] };
 		[RSConstants.DOT..3] = { x = 0.5980, y = 0.6260, comment = AL["NOTE_193664_1"] };
 		[RSConstants.DOT..4] = { x = 0.5760, y = 0.6060, comment = AL["NOTE_193664_1"] };
 		[RSConstants.FLAG..1] = { x = 0.5944, y = 0.6070, comment = AL["NOTE_193664_2"] };
 	};
-	["1932152023"] = {
+	["1932152023"] = { 
 		[RSConstants.FLAG] = { x = 0.1660, y = 0.5120, comment = AL["NOTE_193215_1"] };
 	};
-	["1932152025"] = {
+	["1932152025"] = { 
 		[RSConstants.FLAG] = { x = 0.3900, y = 0.4620, comment = AL["NOTE_193215_2"] };
 	};
-	["1932412025"] = {
+	["1932412025"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6172, y = 0.8120 };
 	};
-	["1839842025"] = {
+	["1839842025"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4753, y = 0.7168 };
 		[RSConstants.FLAG] = { x = 0.4627, y = 0.7317, comment = AL["NOTE_183984_1"] };
 	};
-	["1925572023"] = {
+	["1925572023"] = { 
 		[RSConstants.FLAG] = { x = 0.7043, y = 0.6349, comment = AL["NOTE_192557_1"] };
 	};
-	["1919502023"] = {
+	["1919502023"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5969, y = 0.6848 };
 		[RSConstants.DOT..1] = { x = 0.5050, y = 0.7020, comment = AL["NOTE_191950_1"] };
 		[RSConstants.DOT..2] = { x = 0.5270, y = 0.6580, comment = AL["NOTE_191950_1"] };
 		[RSConstants.DOT..3] = { x = 0.5460, y = 0.6940, comment = AL["NOTE_191950_1"] };
 		[RSConstants.DOT..4] = { x = 0.5210, y = 0.7050, comment = AL["NOTE_191950_1"] };
 		[RSConstants.DOT..5] = { x = 0.5310, y = 0.7200, comment = AL["NOTE_191950_1"] };
-		[RSConstants.DOT..6] = { x = 0.4970 , y = 0.6870, comment = AL["NOTE_191950_1"] };
-		[RSConstants.DOT..7] = { x = 0.5273 , y = 0.6993, comment = AL["NOTE_191950_1"] };
-		[RSConstants.DOT..8] = { x = 0.5376 , y = 0.6746, comment = AL["NOTE_191950_1"] };
+		[RSConstants.DOT..6] = { x = 0.4970 , y = 0.6870, comment = AL["NOTE_191950_1"] };		
+		[RSConstants.DOT..7] = { x = 0.5273 , y = 0.6993, comment = AL["NOTE_191950_1"] };		
+		[RSConstants.DOT..8] = { x = 0.5376 , y = 0.6746, comment = AL["NOTE_191950_1"] };	
 	};
-	["2006812151"] = {
+	["2006812151"] = { 
 		[RSConstants.ENTRANCE..1] = { x = 0.4366, y = 0.5859 };
 		[RSConstants.ENTRANCE..2] = { x = 0.4203, y = 0.5836 };
 		[RSConstants.ENTRANCE..3] = { x = 0.4134, y = 0.6052 };
 		[RSConstants.ENTRANCE..4] = { x = 0.4170, y = 0.6200 };
 	};
-	["2006102151"] = {
+	["2006102151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3673, y = 0.3245 };
 	};
-	["2005372151"] = {
+	["2005372151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.2675, y = 0.4169 };
 	};
-	["2009602151"] = {
+	["2009602151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5190, y = 0.5982 };
 	};
-	["2009602102"] = {
+	["2009602102"] = { 
 		[RSConstants.TRANSPORT..1] = { x = 0.4991, y = 0.5426 };
 		[RSConstants.TRANSPORT..2] = { x = 0.4697, y = 0.4737 };
 	};
-	["2009782151"] = {
+	["2009782151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5190, y = 0.5982 };
 	};
-	["2009782102"] = {
+	["2009782102"] = { 
 		[RSConstants.TRANSPORT] = { x = 0.6799, y = 0.4921 };
 	};
-	["2005842151"] = {
+	["2005842151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5904, y = 0.4961 };
 	};
-	["2009042151"] = {
+	["2009042151"] = { 
 		[RSConstants.ENTRANCE..1] = { x = 0.7224, y = 0.6474 };
 		[RSConstants.ENTRANCE..2] = { x = 0.7070, y = 0.6645 };
 		[RSConstants.ENTRANCE..3] = { x = 0.7092, y = 0.6879 };
 		[RSConstants.ENTRANCE..4] = { x = 0.7191, y = 0.6972 };
 	};
-	["2009112151"] = {
+	["2009112151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.7448, y = 0.5460 };
 	};
-	["2006002151"] = {
+	["2006002151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4676, y = 0.1920 };
 	};
-	["2008852151"] = {
+	["2008852151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6144, y = 0.5821 };
 	};
-	["2011812151"] = {
+	["2011812151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6936, y = 0.4631 };
 	};
-	["2007302151"] = {
+	["2007302151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.8069, y = 0.6087 };
 	};
-	["2006212151"] = {
+	["2006212151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5510, y = 0.3876 };
 	};
-	["2007432151"] = {
+	["2007432151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3091, y = 0.6085 };
 	};
-	["2006192151"] = {
+	["2006192151"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4289, y = 0.5098 };
 	};
-	["122899407"] = {
+	["122899407"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6545, y = 0.6811 };
 	};
-	["2034802133"] = {
+	["2034802133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5479, y = 0.6590 };
 	};
-	["2035152133"] = {
+	["2035152133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5697, y = 0.7306 };
 	};
-	["2036602133"] = {
+	["2036602133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3586, y = 0.4378 };
 	};
-	["2034622133"] = {
+	["2034622133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6455, y = 0.5538 };
 	};
-	["2035212133"] = {
+	["2035212133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5287, y = 0.1887 };
 	};
-	["2058652025"] = {
+	["2058652025"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5936, y = 0.6967 };
 	};
-	["2016642025"] = {
+	["2016642025"] = { 
 		[RSConstants.STEP1] = { x = 0.5214, y = 0.8140, comment = AL["NOTE_201664_1"] };
 		[RSConstants.STEP2] = { x = 0.5220, y = 0.8160, comment = AL["NOTE_201664_2"] };
 	};
@@ -1148,7 +1141,6 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.DOT..43] = { x = 0.2464, y = 0.2298, comment = AL["NOTE_355435_1"], questID = 61293 };
 		[RSConstants.DOT..44] = { x = 0.2615, y = 0.2262, comment = AL["NOTE_355435_1"], questID = 61294 };
 		[RSConstants.DOT..45] = { x = 0.2437, y = 0.1821, comment = AL["NOTE_355435_1"], questID = 61295 };
-
 		[RSConstants.FLAG] = { x = 0.592, y = 0.314, comment = AL["NOTE_355435_2"], questID = 61229  };
 	};
 	["3539401533"] = {
@@ -1219,7 +1211,7 @@ private.CONTAINER_GUIDE = {
 	["3574871525"] = { [RSConstants.PATH_START] = { x = 0.4142, y = 0.4497 } };
 	["3515421525"] = { [RSConstants.FLAG] = { x = 0.747, y = 0.6259, comment = AL["NOTE_351542_1"] } };
 	["3541921525"] = { [RSConstants.PATH_START] = { x = 0.22, y = 0.41 } };
-	["3515441525"] = {
+	["3515441525"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5518, y = 0.3473 };
 		[RSConstants.FLAG..1] = { x = 0.5469, y = 0.346, comment = AL["NOTE_351544_1"] };
 	};
@@ -1241,7 +1233,7 @@ private.CONTAINER_GUIDE = {
 	["3538701533"] = { [RSConstants.ENTRANCE] = { x = 0.4863, y = 0.4548 } };
 	["3530191533"] = { [RSConstants.PATH_START] = { x = 0.5806, y = 0.8098 } };
 	["3568231533"] = { [RSConstants.PATH_START] = { x = 0.587, y = 0.163 } };
-	["3541091525"] = {
+	["3541091525"] = { 
 		[RSConstants.STEP1] = { x = 0.5741, y = 0.3345, comment = AL["NOTE_354109_1"]  };
 		[RSConstants.STEP2] = { x = 0.5761, y = 0.3252, comment = AL["NOTE_354109_2"] };
 	};
@@ -1281,7 +1273,7 @@ private.CONTAINER_GUIDE = {
 	["3533141533"] = { [RSConstants.PATH_START] = { x = 0.3983, y = 0.2589 } };
 	["3536881533"] = { [RSConstants.ENTRANCE] = { x = 0.5779, y = 0.4207 } };
 	["3538731533"] = { [RSConstants.ENTRANCE] = { x = 0.4942, y = 0.5199 } };
-	["3527031525"] = {
+	["3527031525"] = { 
 		[RSConstants.FLAG..1] = { x = 0.382, y = 0.437, itemID = 179823 };
 		[RSConstants.FLAG..2] = { x = 0.439, y = 0.415, itemID = 179823 };
 		[RSConstants.FLAG..3] = { x = 0.436, y = 0.381, itemID = 179823 };
@@ -1316,22 +1308,22 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.DOT..1] = { x = 0.4887, y = 0.3058, comment = AL["NOTE_369183_1"] };
 		[RSConstants.DOT..2] = { x = 0.4411, y = 0.3086, comment = AL["NOTE_369183_1"] };
 	};
-	["3691491961"] = {
+	["3691491961"] = { 
 		[RSConstants.PATH_START] = { x = 0.6379, y = 0.2712 };
 		[RSConstants.FLAG] = { x = 0.6611, y = 0.2825, comment = AL["NOTE_369149_1"] };
 	};
-	["3754131970"] = {
+	["3754131970"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3513, y = 0.4564, comment = AL["CYPHER_CONSOLE_ENTRANCE"] };
 		[RSConstants.STEP1] = { x = 0.338, y = 0.494, comment = AL["CYPHER_CONSOLE"] };
 		[RSConstants.STEP2] = { x = 0.346, y = 0.706, comment = AL["NOTE_185285_1"] };
 	};
 	["3754831970"] = { [RSConstants.PATH_START] = { x = 0.3404, y = 0.6658 } };
-	["3735681970"] = {
+	["3735681970"] = { 
 		[RSConstants.FLAG] = { x = 0.342, y = 0.486, comment = AL["NOTE_373568_1"] };
 		[RSConstants.ENTRANCE] = { x = 0.3513, y = 0.4564, comment = AL["NOTE_373568_2"] };
 	};
 	["3753691970"] = { [RSConstants.PATH_START] = { x = 0.4023, y = 0.7464 } };
-	["3754111970"] = {
+	["3754111970"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5237, y = 0.7350 };
 		[RSConstants.DOT..1] = { x = 0.3431, y = 0.6656, comment = AL["NOTE_375411_1"] };
 		[RSConstants.DOT..2] = { x = 0.3451, y = 0.4971, comment = AL["NOTE_375411_1"] };
@@ -1354,49 +1346,49 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.DOT..19] = { x = 0.5887, y = 0.6526, comment = AL["NOTE_375411_1"] };
 		[RSConstants.DOT..20] = { x = 0.6088, y = 0.4298, comment = AL["NOTE_375411_1"] };
 	};
-	["3754851970"] = {
+	["3754851970"] = { 
 		[RSConstants.PATH_START] = { x = 0.5580, y = 0.6501 } ;
 		[RSConstants.FLAG] = { x = 0.5322, y = 0.7206, comment = AL["NOTE_375485_1"] };
 	};
-	["3753821970"] = {
+	["3753821970"] = { 
 		[RSConstants.FLAG] = { x = 0.5761, y = 0.6316, comment = AL["NOTE_375382_1"] };
 	};
-	["3749761970"] = {
-		[RSConstants.STEP1] = { x = 0.5260, y = 0.6406 };
+	["3749761970"] = { 
+		[RSConstants.STEP1] = { x = 0.5260, y = 0.6406 }; 
 		[RSConstants.STEP2] = { x = 0.5250, y = 0.6261 };
 		[RSConstants.STEP3] = { x = 0.5218, y = 0.6390 };
 		[RSConstants.STEP4] = { x = 0.5283, y = 0.6301 };
 	};
 	["3735481970"] = { [RSConstants.ENTRANCE] = { x = 0.5803, y = 0.4440 } };
 	["3735482030"] = { [RSConstants.FLAG] = { x = 0.7207, y = 0.4877 , comment = AL["NOTE_373548_1"] } };
-	["3754951970"] = {
-		[RSConstants.ENTRANCE] = { x = 0.4963, y = 0.7699, comment = AL["NOTE_375495_1"] };
+	["3754951970"] = { 
+		[RSConstants.ENTRANCE] = { x = 0.4963, y = 0.7699, comment = AL["NOTE_375495_1"] }; 
 		[RSConstants.STEP1] = { x = 0.4995, y = 0.7673, comment = AL["NOTE_375495_2"], questID = 65592 };
 		[RSConstants.STEP2] = { x = 0.5318, y = 0.8085, comment = AL["NOTE_375495_3"], questID = 65591 };
 		[RSConstants.STEP3] = { x = 0.5099, y = 0.8199, comment = AL["NOTE_375495_3"], questID = 65589 };
 		[RSConstants.STEP4] = { x = 0.5249, y = 0.8338, comment = AL["NOTE_375495_3"], questID = 65590 };
 		[RSConstants.STEP5] = { x = 0.5125, y = 0.8070, comment = AL["NOTE_375495_4"], questID = 65572 };
 	};
-	["3754952066"] = {
+	["3754952066"] = { 
 		[RSConstants.STEP2] = { x = 0.6964, y = 0.5275, comment = AL["NOTE_375495_3"], questID = 65591 };
 		[RSConstants.STEP3] = { x = 0.3947, y = 0.6904, comment = AL["NOTE_375495_3"], questID = 65589 };
 		[RSConstants.STEP4] = { x = 0.6011, y = 0.8667, comment = AL["NOTE_375495_3"], questID = 65590 };
 		[RSConstants.STEP5] = { x = 0.4894, y = 0.3430, comment = AL["NOTE_375495_4"], questID = 65572 };
 	};
-	["3735431970"] = {
-		[RSConstants.ENTRANCE] = { x = 0.5900, y = 0.8186 };
+	["3735431970"] = { 
+		[RSConstants.ENTRANCE] = { x = 0.5900, y = 0.8186 }; 
 		[RSConstants.FLAG] = { x = 0.5791, y = 0.7891, comment = AL["NOTE_373543_1"] };
 	};
-	["3754081970"] = {
+	["3754081970"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3513, y = 0.4564, comment = AL["CYPHER_CONSOLE_ENTRANCE"] };
 		[RSConstants.STEP1] = { x = 0.338, y = 0.494, comment = AL["CYPHER_CONSOLE"] };
-		[RSConstants.STEP2] = { x = 0.614, y = 0.514, comment = AL["NOTE_375408_1"] }
+		[RSConstants.STEP2] = { x = 0.614, y = 0.514, comment = AL["NOTE_375408_1"] } 
 	};
 	["3754781970"] = { [RSConstants.TRANSPORT] = { x = 0.506, y = 0.319 , comment = AL["NOTE_375478_1"] } };
 	["3753761970"] = { [RSConstants.TRANSPORT] = { x = 0.4608, y = 0.2168 } };
-	["3754921970"] = {
+	["3754921970"] = { 
 		[RSConstants.TRANSPORT] = { x = 0.6489, y = 0.5335 };
-		[RSConstants.ENTRANCE] = { x = 0.7615, y = 0.5986 };
+		[RSConstants.ENTRANCE] = { x = 0.7615, y = 0.5986 }; 
 		[RSConstants.STEP1] = { x = 0.7699, y = 0.5879, comment = AL["NOTE_375492_1"] };
 		[RSConstants.STEP2] = { x = 0.7705, y = 0.6032, comment = AL["NOTE_375492_1"] };
 		[RSConstants.STEP3] = { x = 0.8093, y = 0.5626, comment = AL["NOTE_375492_1"] };
@@ -1404,12 +1396,12 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.STEP5] = { x = 0.7692, y = 0.4667, comment = AL["NOTE_375492_1"] };
 		[RSConstants.STEP6] = { x = 0.7806, y = 0.5339, comment = AL["NOTE_375492_1"] };
 	};
-	["3754931970"] = {
+	["3754931970"] = { 
 		[RSConstants.STEP1] = { x = 0.338, y = 0.494, comment = AL["CYPHER_CONSOLE"] };
 		[RSConstants.STEP2] = { x = 0.5521, y = 0.6451, comment = AL["NOTE_375493_1"] };
-		[RSConstants.ENTRANCE] = { x = 0.6360, y = 0.7363 };
+		[RSConstants.ENTRANCE] = { x = 0.6360, y = 0.7363 }; 
 	};
-	["3754961970"] = {
+	["3754961970"] = { 
 		[RSConstants.DOT..1] = { x = 0.4667, y = 0.8763, comment = AL["NOTE_375496_1"] };
 		[RSConstants.DOT..2] = { x = 0.481, y = 0.8748, comment = AL["NOTE_375496_1"] };
 		[RSConstants.DOT..3] = { x = 0.476, y = 0.894, comment = AL["NOTE_375496_1"] };
@@ -1420,71 +1412,71 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.STEP2] = { x = 0.5848, y = 0.7283, comment = AL["NOTE_369757_2"] };
 	};
 	["220986554"] = {
-		[RSConstants.ENTRANCE] = { x = 0.172, y = 0.573 };
+		[RSConstants.ENTRANCE] = { x = 0.172, y = 0.573 }; 
 	};
 	["3778992022"] = {
-		[RSConstants.STEP1] = { x = 0.6446, y = 0.6910, comment = AL["NOTE_377899_1"] };
-		[RSConstants.STEP2] = { x = 0.3964, y = 0.8469, comment = AL["NOTE_377899_2"] };
-		[RSConstants.STEP3] = { x = 0.4773, y = 0.8363, comment = AL["NOTE_377899_3"] };
-		[RSConstants.STEP4] = { x = 0.6618, y = 0.5530, comment = AL["NOTE_377899_4"] };
+		[RSConstants.STEP1] = { x = 0.6446, y = 0.6910, comment = AL["NOTE_377899_1"] }; 
+		[RSConstants.STEP2] = { x = 0.3964, y = 0.8469, comment = AL["NOTE_377899_2"] }; 
+		[RSConstants.STEP3] = { x = 0.4773, y = 0.8363, comment = AL["NOTE_377899_3"] }; 
+		[RSConstants.STEP4] = { x = 0.6618, y = 0.5530, comment = AL["NOTE_377899_4"] }; 
 	};
 	["3809912023"] = {
-		[RSConstants.DOT..1] = { x = 0.6093, y = 0.4377, comment = AL["NOTE_380991_1"] };
-		[RSConstants.DOT..2] = { x = 0.6093, y = 0.4295, comment = AL["NOTE_380991_1"] };
-		[RSConstants.DOT..3] = { x = 0.6122, y = 0.4183, comment = AL["NOTE_380991_1"] };
-		[RSConstants.DOT..4] = { x = 0.6162, y = 0.4120, comment = AL["NOTE_380991_1"] };
-		[RSConstants.DOT..5] = { x = 0.6178, y = 0.4145, comment = AL["NOTE_380991_1"] };
-		[RSConstants.DOT..6] = { x = 0.6186, y = 0.4218, comment = AL["NOTE_380991_1"] };
-		[RSConstants.DOT..7] = { x = 0.6138, y = 0.4141, comment = AL["NOTE_380991_1"] };
-		[RSConstants.DOT..8] = { x = 0.6104, y = 0.4236, comment = AL["NOTE_380991_1"] };
+		[RSConstants.DOT..1] = { x = 0.6093, y = 0.4377, comment = AL["NOTE_380991_1"] }; 
+		[RSConstants.DOT..2] = { x = 0.6093, y = 0.4295, comment = AL["NOTE_380991_1"] }; 
+		[RSConstants.DOT..3] = { x = 0.6122, y = 0.4183, comment = AL["NOTE_380991_1"] }; 
+		[RSConstants.DOT..4] = { x = 0.6162, y = 0.4120, comment = AL["NOTE_380991_1"] }; 
+		[RSConstants.DOT..5] = { x = 0.6178, y = 0.4145, comment = AL["NOTE_380991_1"] }; 
+		[RSConstants.DOT..6] = { x = 0.6186, y = 0.4218, comment = AL["NOTE_380991_1"] }; 
+		[RSConstants.DOT..7] = { x = 0.6138, y = 0.4141, comment = AL["NOTE_380991_1"] }; 
+		[RSConstants.DOT..8] = { x = 0.6104, y = 0.4236, comment = AL["NOTE_380991_1"] }; 
 	};
 	["3810452022"] = {
-		[RSConstants.FLAG] = { x = 0.7655, y = 0.3424, comment = AL["NOTE_381045_1"] };
+		[RSConstants.FLAG] = { x = 0.7655, y = 0.3424, comment = AL["NOTE_381045_1"] }; 
 	};
 	["1959392022"] = {
-		[RSConstants.FLAG] = { x = 0.4093, y = 0.4147, comment = AL["NOTE_195939_1"] };
+		[RSConstants.FLAG] = { x = 0.4093, y = 0.4147, comment = AL["NOTE_195939_1"] }; 
 	};
 	["3811072025"] = {
 		[RSConstants.FLAG] = { x = 0.5491, y = 0.7545, comment = AL["NOTE_381107_1"] };
 	};
-	["3773172118"] = {
+	["3773172118"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.7327, y = 0.3899 };
 	};
-	["3761232118"] = {
+	["3761232118"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6355, y = 0.4575 };
 	};
-	["3808422023"] = {
+	["3808422023"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.8186, y = 0.7221 };
 	};
-	["1953732024"] = {
+	["1953732024"] = { 
 		[RSConstants.PATH_START] = { x = 0.2573, y = 0.4653 };
 		[RSConstants.STEP1] = { x = 0.2629, y = 0.4633, comment = AL["NOTE_195373_1"] };
 	};
-	["1919922118"] = {
+	["1919922118"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3945, y = 0.2355 };
 	};
-	["3806202023"] = {
+	["3806202023"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.7934, y = 0.3650 };
 	};
-	["3805562024"] = {
-		[RSConstants.STEP1] = { x = 0.4462, y = 0.6132, comment = AL["NOTE_380556_1"] };
-		[RSConstants.STEP2] = { x = 0.4471, y = 0.6199, comment = AL["NOTE_380556_2"] };
-		[RSConstants.STEP3] = { x = 0.4418, y = 0.6198, comment = AL["NOTE_380556_2"] };
-		[RSConstants.STEP4] = { x = 0.4468, y = 0.6020, comment = AL["NOTE_380556_2"] };
+	["3805562024"] = { 
+		[RSConstants.STEP1] = { x = 0.4462, y = 0.6132, comment = AL["NOTE_380556_1"] }; 
+		[RSConstants.STEP2] = { x = 0.4471, y = 0.6199, comment = AL["NOTE_380556_2"] }; 
+		[RSConstants.STEP3] = { x = 0.4418, y = 0.6198, comment = AL["NOTE_380556_2"] }; 
+		[RSConstants.STEP4] = { x = 0.4468, y = 0.6020, comment = AL["NOTE_380556_2"] }; 
 	};
-	["3812232025"] = {
+	["3812232025"] = { 
 		[RSConstants.ENTRANCE..1] = { x = 0.3242, y = 0.7561 };
 		[RSConstants.ENTRANCE..2] = { x = 0.3251, y = 0.7490 };
 		[RSConstants.ENTRANCE..3] = { x = 0.3311, y = 0.7414 };
 		[RSConstants.ENTRANCE..4] = { x = 0.3398, y = 0.7469 };
 	};
-	["1986042025"] = {
+	["1986042025"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5276, y = 0.8324 };
 	};
-	["3806232024"] = {
+	["3806232024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5305, y = 0.6528 };
 	};
-	["3761752022"] = {
+	["3761752022"] = { 
 		[RSConstants.DOT..1] = { x = 0.7660, y = 0.4280, comment = AL["NOTE_376175_1"] };
 		[RSConstants.DOT..2] = { x = 0.8000, y = 0.4400, comment = AL["NOTE_376175_1"] };
 		[RSConstants.DOT..3] = { x = 0.8220, y = 0.4260, comment = AL["NOTE_376175_1"] };
@@ -1492,38 +1484,38 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.DOT..5] = { x = 0.7920, y = 0.4520, comment = AL["NOTE_376175_1"] };
 		[RSConstants.DOT..6] = { x = 0.7800, y = 0.4390, comment = AL["NOTE_376175_1"] };
 	};
-	["3805582022"] = {
+	["3805582022"] = { 
 		[RSConstants.FLAG] = { x = 0.5752, y = 0.5849, comment = AL["NOTE_380558_1"] };
 	};
-	["3805712022"] = {
+	["3805712022"] = { 
 		[RSConstants.STEP1] = { x = 0.5591, y = 0.4529, comment = AL["NOTE_380571_1"] };
 		[RSConstants.STEP2] = { x = 0.5783, y = 0.4458, comment = AL["NOTE_380571_2"] };
 		[RSConstants.STEP3] = { x = 0.5799, y = 0.4435, comment = AL["NOTE_380571_3"] };
 		[RSConstants.STEP4] = { x = 0.5813, y = 0.4454, comment = AL["NOTE_380571_4"] };
 	};
-	["3808222022"] = {
+	["3808222022"] = { 
 		[RSConstants.STEP1] = { x = 0.3321, y = 0.6258, comment = AL["NOTE_380822_1"] };
 		[RSConstants.STEP2] = { x = 0.3301, y = 0.6410, comment = AL["NOTE_380822_1"] };
 		[RSConstants.STEP3] = { x = 0.3438, y = 0.6460, comment = AL["NOTE_380822_1"] };
 	};
-	["3805842025"] = {
+	["3805842025"] = { 
 		[RSConstants.FLAG] = { x = 0.4984, y = 0.4031, comment = AL["NOTE_380584_1"] };
 	};
-	["3806012024"] = {
+	["3806012024"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4652, y = 0.2430 };
 	};
-	["2010032025"] = {
+	["2010032025"] = { 
 		[RSConstants.DOT..1] = { x = 0.5520, y = 0.3060, comment = AL["NOTE_201003_1"] };
 		[RSConstants.DOT..2] = { x = 0.5660, y = 0.2900, comment = AL["NOTE_201003_1"] };
 		[RSConstants.DOT..3] = { x = 0.5660, y = 0.3060, comment = AL["NOTE_201003_1"] };
 		[RSConstants.DOT..4] = { x = 0.5580, y = 0.3100, comment = AL["NOTE_201003_1"] };
 		[RSConstants.DOT..5] = { x = 0.5580, y = 0.3120, comment = AL["NOTE_201003_1"] };
 	};
-	["3823252022"] = {
+	["3823252022"] = { 
 		[RSConstants.ENTRANCE..1] = { x = 0.3063, y = 0.5147 };
 		[RSConstants.ENTRANCE..2] = { x = 0.2942, y = 0.5272 };
 	};
-	["3780102023"] = {
+	["3780102023"] = { 
 		[RSConstants.STEP1..1] = { x = 0.2661, y = 0.4876, comment = AL["NOTE_378010_1"] };
 		[RSConstants.STEP1..2] = { x = 0.2686, y = 0.4733, comment = AL["NOTE_378010_1"] };
 		[RSConstants.STEP1..3] = { x = 0.2758, y = 0.5276, comment = AL["NOTE_378010_1"] };
@@ -1536,64 +1528,64 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.STEP2] = { x = 0.6703, y = 0.4372, comment = AL["NOTE_378010_2"] };
 		[RSConstants.STEP3] = { x = 0.6697, y = 0.5036, comment = AL["NOTE_378010_3"] };
 	};
-	["3862142151"] = {
+	["3862142151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3861652151"] = {
+	["3861652151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3861662151"] = {
+	["3861662151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3861672151"] = {
+	["3861672151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3861682151"] = {
+	["3861682151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3861722151"] = {
+	["3861722151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3861742151"] = {
+	["3861742151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3861792151"] = {
+	["3861792151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3862082151"] = {
+	["3862082151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3862122151"] = {
+	["3862122151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["3862132151"] = {
+	["3862132151"] = { 
 		[RSConstants.FLAG] = { x = 0.3420, y = 0.5980, comment = AL["NOTE_CATALOGER_DAELA"] };
 	};
-	["4018282133"] = {
+	["4018282133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.6248, y = 0.7321 };
 	};
-	["3889112133"] = {
+	["3889112133"] = { 
 		[RSConstants.STEP1] = { x = 0.4292, y = 0.8261, comment = AL["NOTE_388911_1"] };
 		[RSConstants.STEP2] = { x = 0.4215, y = 0.8016, comment = AL["NOTE_388911_1"] };
 		[RSConstants.STEP3] = { x = 0.4170, y = 0.8145, comment = AL["NOTE_388911_1"] };
 		[RSConstants.STEP4] = { x = 0.4270, y = 0.8222, comment = AL["NOTE_388911_1"] };
 		[RSConstants.STEP5] = { x = 0.4371, y = 0.8386, comment = AL["NOTE_388911_2"] };
 	};
-	["3888962133"] = {
+	["3888962133"] = { 
 		[RSConstants.STEP1] = { x = 0.3775, y = 0.6885, comment = AL["NOTE_388896_1"] };
 		[RSConstants.STEP2] = { x = 0.3941, y = 0.7327, comment = AL["NOTE_388896_1"] };
 	};
-	["3860792133"] = {
+	["3860792133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.3041, y = 0.4145 };
 		[RSConstants.FLAG] = { x = 0.3012, y = 0.4074, comment = AL["NOTE_386079_1"] };
 	};
-	["3988142133"] = {
+	["3988142133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4840, y = 0.1880 };
 	};
-	["3981382133"] = {
+	["3981382133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4840, y = 0.1880 };
 	};
-	["3925912133"] = {
+	["3925912133"] = { 
 		[RSConstants.PATH_START] = { x = 0.5443, y = 0.0801 };
 		[RSConstants.DOT..1] = { x = 0.5467, y = 0.0684 };
 		[RSConstants.DOT..2] = { x = 0.5498, y = 0.0568 };
@@ -1602,23 +1594,23 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.DOT..5] = { x = 0.5553, y = 0.0399 };
 		[RSConstants.ENTRANCE] = { x = 0.5573, y = 0.0363 };
 	};
-	["3960202133"] = {
+	["3960202133"] = { 
 		[RSConstants.ENTRANCE..1] = { x = 0.6037, y = 0.3725 };
 		[RSConstants.ENTRANCE..2] = { x = 0.6152, y = 0.3895 };
 	};
-	["3861042133"] = {
+	["3861042133"] = { 
 		[RSConstants.FLAG] = { x = 0.3645, y = 0.4822, comment = AL["NOTE_386104_1"] };
 	};
-	["4028922133"] = {
+	["4028922133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5281, y = 0.1885 };
 	};
-	["4012992133"] = {
+	["4012992133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.5413, y = 0.3290 };
 	};
-	["3987932133"] = {
+	["3987932133"] = { 
 		[RSConstants.ENTRANCE] = { x = 0.4840, y = 0.1880 };
 	};
-	["3860862133"] = {
+	["3860862133"] = { 
 		[RSConstants.DOT..1] = { x = 0.2520, y = 0.4480, comment = AL["NOTE_386086_1"] };
 		[RSConstants.DOT..2] = { x = 0.2670, y = 0.4700, comment = AL["NOTE_386086_1"] };
 		[RSConstants.DOT..3] = { x = 0.2760, y = 0.4900, comment = AL["NOTE_386086_1"] };
@@ -1633,7 +1625,7 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.DOT..13] = { x = 0.3630, y = 0.4410, comment = AL["NOTE_386086_1"] };
 		[RSConstants.DOT..14] = { x = 0.3760, y = 0.4668, comment = AL["NOTE_386086_1"] };
 	};
-	["3988102133"] = {
+	["3988102133"] = { 
 		[RSConstants.FLAG] = { x = 0.4357, y = 0.2302, comment = AL["NOTE_398810_1"] };
 	};
 	["4110652200"] = {
@@ -2072,8 +2064,8 @@ private.CONTAINER_GUIDE = {
 	["4642332369"] = {
 		[RSConstants.FLAG] = { x = 0.5996, y = 0.6930, comment = AL["NOTE_464233_1"] };
 	};
-	["3445881533"] = {
-		[RSConstants.ENTRANCE] = { x = 0.4091, y = 0.4724 }
+	["3445881533"] = { 
+		[RSConstants.ENTRANCE] = { x = 0.4091, y = 0.4724 } 
 	};
 	["5029142214"] = {
 		[RSConstants.ENTRANCE] = { x = 0.6802, y = 0.9657 };

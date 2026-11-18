@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -275,7 +274,6 @@ map.nodes[21626478] = RareElite({
         Spacer(), Section(L['shared_drops']),
         Transmog({item = 200247, slot = L['1h_mace']}),
         Transmog({item = 200252, slot = L['gun']})
-
     }
 })
 
@@ -1828,7 +1826,6 @@ map.nodes[16176261] = Collectible({
     group = ns.groups.STORIES,
     icon = 4549126,
     quest = {
-
         70767,
         70770,
         70772,
@@ -2413,14 +2410,12 @@ local wishwing = Class('wishwing', Collectible, {
 
 function wishwing.getters:note()
     local note = L['phoenix_wishwing_note'] .. '\n\n'
-
     note = note .. format(L['phoenix_wishwing_talisman'], status(199203, 1)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_phoenix_ember'], status(199099, 1)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_sacred_ash'], status(199097, 10)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_inert_ash'], status(199092, 20)) .. '\n\n\n'
     note = note .. format(L['phoenix_wishwing_smoldering_ash'], status(199080, 15)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_ash_feather'], status(202062, 20))
-
     return note
 end
 
@@ -2455,12 +2450,10 @@ local wishwing_sacred_ash = Class('wishwing_sacred_ash', Collectible, {
 
 function wishwing_sacred_ash.getters:note()
     local note = L['phoenix_wishwing_info'] .. '\n\n'
-
     note = note .. format(L['phoenix_wishwing_talisman'], status(199203, 1)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_phoenix_ember'], status(199099, 1)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_sacred_ash'], status(199097, 10)) .. '\n\n'
     note = note .. format(L['phoenix_wishwing_inert_ash'], status(199092, 20))
-
     return note
 end
 
@@ -2495,7 +2488,6 @@ map.nodes[22809500] = Collectible({
         POI({color = 'Red', points = {33417715, 34008900, 33318719, 21709731, 25469577, 36009000, 40959341, 23259091, 25649590, 36069197}}),
         Path({color = 'Red', points = {33377709, 33217658, 33037610, 32857559, 32707504, 32737448, 32747391}}),
         Path({color = 'Red', points = {33328713, 33598665, 33898617, 34228576, 34768579, 35178549, 35448507, 35758467, 36188441}}),
-
         POI({color = 'Green', points = {21569214, 26079456, 24709110, 21779447, 23349420}})
 
     }
@@ -2548,4 +2540,3 @@ map.nodes[47308270] = Collectible({
 
 map.nodes[58446784] = ns.node.Celestine()
 map.nodes[41197748] = ns.node.RenewedMagmammoth()
-

@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local legacy = {}
@@ -290,7 +289,6 @@ function addonTable.Display.AurasManagerMixin:SetCrowdControlCallback(callback)
 end
 
 function addonTable.Display.AurasManagerMixin:ReleaseSlots()
-
 end
 
 legacy.crowdControlSpells = {
@@ -383,7 +381,6 @@ legacy.crowdControlSpells = {
 [9827] = true,
 [27006] = true,
 [49803] = true,
-
 [339] = true,
 [1062] = true,
 [5195] = true,
@@ -392,20 +389,15 @@ legacy.crowdControlSpells = {
 [9853] = true,
 [26989] = true,
 [53308] = true,
-
 [2637] = true,
 [18657] = true,
 [18658] = true,
-
 [22570] = true,
-
 [2908] = true,
 [8955] = true,
 [9901] = true,
 [26995] = true,
-
 [33786] = true,
-
 [5211] = true,
 [6798] = true,
 [8983] = true,
@@ -413,23 +405,18 @@ legacy.crowdControlSpells = {
 [5782] = true,
 [6213] = true,
 [6215] = true,
-
 [6789] = true,
 [17925] = true,
 [17926] = true,
 [27223] = true,
-
 [5484] = true,
 [17928] = true,
-
 [710] = true,
 [18647] = true,
 
 [5246] = true,
 [12809] = true,
-
 [7922] = true,
-
 [20253] = true,
 [20614] = true,
 [20615] = true,
@@ -443,14 +430,12 @@ legacy.crowdControlSpells = {
 [28271] = true,
 [28272] = true,
 [61305] = true,
-
 [122] = true,
 [865] = true,
 [6131] = true,
 [27088] = true,
 [10230] = true,
 [42917] = true,
-
 [31661] = true,
 [33041] = true,
 [33042] = true,
@@ -462,38 +447,30 @@ legacy.crowdControlSpells = {
 [2070] = true,
 [11297] = true,
 [51724] = true,
-
 [2094] = true,
-
 [38764] = true,
-
 [408] = true,
 [8643] = true,
-
 [1833] = true,
 
 [8122] = true,
 [8124] = true,
 [10888] = true,
 [10890] = true,
-
 [25596] = true,
 
 [853] = true,
 [5588] = true,
 [5589] = true,
 [10308] = true,
-
 [20066] = true,
 
 [1499] = true,
 [14310] = true,
 [14311] = true,
-
 [1513] = true,
 [14326] = true,
 [14327] = true,
-
 [19503] = true,
 }
 

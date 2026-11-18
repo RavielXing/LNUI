@@ -43,4 +43,4 @@ function button2:OnSpellUpdate()
         button2:SetScrollable(spellList2)
     end
 end
-
+

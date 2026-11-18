@@ -2,7 +2,9 @@ local _, addon = ...
 local API = addon.API;
 local ControlCenter = addon.ControlCenter;
 
+
 local GetCursorPosition = GetCursorPosition;
+
 
 local ArrowButtonMixin = {};
 do
@@ -53,6 +55,7 @@ do
 		self:GetParent():UpdateVisual();
 	end
 end
+
 
 local ThumbButtonMixin = {};
 do
@@ -152,6 +155,7 @@ do
 	end
 end
 
+
 local ScrollBarMixin = {};
 do
 	function ScrollBarMixin:OnLoad()
@@ -192,6 +196,7 @@ do
 		SetTexCoord(self.UpArrow.Highlight, 0, 32, 396, 428);
 		SetTexCoord(self.DownArrow.Texture, 0, 32, 428, 460);
 		SetTexCoord(self.DownArrow.Highlight, 0, 32, 428, 460);
+
 
 		self.Rail:SetScript("OnMouseDown", function(_, button)
 			if button == "LeftButton" then
@@ -416,6 +421,7 @@ do
 	end
 end
 
+
 local DebugScrollView = {};
 do
 	function DebugScrollView:ScrollToRatio()
@@ -446,6 +452,7 @@ do
 
 	end
 end
+
 
 local function CreateScrollBarWithDynamicSize(parent)
 	local f = CreateFrame("Frame", nil, parent, "PlumberScrollBarWithDynamicSizeTemplate");

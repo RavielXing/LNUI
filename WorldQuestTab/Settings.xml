@@ -151,7 +151,6 @@
 				<Anchors>
 					<Anchor point="LEFT" x="0"/>
 				</Anchors>
-				<!-- Disable all functionality. It's only a preview -->
 				<Scripts>
 					<OnClick />
 					<OnLoad />
@@ -250,7 +249,6 @@
 				</Scripts>
 			</CheckButton>
 
-			
 		</Frames>
 		<Layers>
 			<Layer level="ARTWORK">
@@ -480,11 +478,9 @@
 				</KeyValues>
 				<Layers>
 					<Layer level="ARTWORK" textureSubLevel="-1">
-						<!-- This serves as a background for the timer -->
 						<Texture parentKey="RingBG" alpha="1" file="Interface\Addons\WorldQuestTab\Images\PoIRingBG" />
 					</Layer>
 					<Layer level="ARTWORK" textureSubLevel="2" >
-						<!-- Edge highlight of the timer. Custom so it can be colored -->
 						<Texture parentKey="Pointer" alpha="1" file="Interface\Addons\WorldQuestTab\Images\PoIRingPointer"/>
 					</Layer>
 				</Layers>

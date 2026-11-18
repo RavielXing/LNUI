@@ -1,4 +1,3 @@
-
 local FOLDER_NAME, private = ...
 
 private.HIDDEN_MOUNT_IDS = {

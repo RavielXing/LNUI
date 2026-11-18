@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
@@ -61,7 +60,7 @@ end
 
 function RSGroupPinMixin:OnReleased()
 	RSPinMixin.OnReleased(self)
-
+	
 	if (self.HighlightRingAnim:IsPlaying()) then
 		self.HighlightRingAnim:Stop()
 	end
@@ -103,7 +102,6 @@ function RSGroupPinMixin:UpdateHighlight()
 end
 
 function RSGroupPinMixin:ShowOverlay(childPOI)
-
 	local overlay = nil
 	if (childPOI.isNpc) then
 		overlay = RSNpcDB.GetInternalNpcOverlay(childPOI.entityID, childPOI.mapID)
@@ -112,26 +110,25 @@ function RSGroupPinMixin:ShowOverlay(childPOI)
 	end
 
 	if (overlay) then
-
 		local hasOverlayActive = RSGeneralDB.HasOverlayActive(childPOI.entityID);
-
+		
 		local r, g, b, replacedEntityID = RSGeneralDB.AddOverlayActive(childPOI.entityID)
-
+		
 		if (replacedEntityID) then
 			for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
 				if (pin:GetEntityID() == replacedEntityID) then
 					self:GetMap():RemovePin(pin)
 				end
 			end
-
+			
 			RSMinimap.RemoveOverlay(replacedEntityID)
 		end
-
+		
 		for _, coordinates in ipairs (overlay) do
 			local x, y = strsplit("-", coordinates)
 			self:GetMap():AcquirePin("RSOverlayTemplate", tonumber(x), tonumber(y), r, g, b, childPOI, self);
 		end
-
+		
 		if (not hasOverlayActive) then
 			RSMinimap.AddOverlay(childPOI.entityID)
 		end

@@ -1,4 +1,3 @@
--- Deja PRFader，隐藏团队管理边框，https://www.curseforge.com/wow/addons/dejaprfader
 U1PLUG["DejaPRFader"] = function()
 
 local function WaitForMouseToGoAway(self)

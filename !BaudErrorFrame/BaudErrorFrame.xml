@@ -58,7 +58,6 @@
 		</Layers>
 	</CheckButton>
 
-
     <Button name="BaudErrorFrameEntryTemplate" virtual="true">
         <Size><AbsDimension x="1" y="16"/></Size>
         <Anchors>

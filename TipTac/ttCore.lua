@@ -7,8 +7,6 @@ local LibDataBroker = LibStub:GetLibrary("LibDataBroker-1.1");
 local LibDBIcon = LibStub:GetLibrary("LibDBIcon-1.0");
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
--- HOOK中文万亿单位
-
 local original_FormatNumber = LibFroznFunctions.FormatNumber
 
 function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)

@@ -61,4 +61,3 @@ C.SLOTS = {
 	["INVTYPE_WEAPONOFFHAND"]={"SecondaryHandSlot"},
 	["INVTYPE_HOLDABLE"]={"SecondaryHandSlot"}
 }
-

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -29,7 +28,7 @@ local continent_map_ids
 local function GetContinentMapIds()
 	if (not continent_map_ids) then
 		continent_map_ids = {}
-
+		
 		for k, v in pairs(RSMapDB.GetContinents()) do
 			if (v.zonefilter) then
 				if (v.id) then
@@ -40,7 +39,7 @@ local function GetContinentMapIds()
 			end
 		end
 	end
-
+	
 	return continent_map_ids
 end
 
@@ -59,7 +58,7 @@ local function LoadSubmapCombo(continentID)
 		end
 	end
 end
-
+			
 local currentOrder
 local npcs = {}
 
@@ -67,14 +66,13 @@ local filterLine = "line_%s_filter"
 local filterTypeLine = "line_%s_filtertype"
 
 local function ResetResults()
-
 	for npcID, _ in pairs (npcs) do
 		options.args[string.format(filterLine, npcID)] = nil
 		options.args[string.format(filterTypeLine, npcID)] = nil
 	end
-
+	
 	npcs = {}
-
+	
 	currentOrder = 6
 end
 
@@ -85,7 +83,7 @@ local function AddNpc(name, npcID)
 		type = "toggle",
 		name = name,
 		desc = string.format(AL["FILTER_DESC"], AL["FILTER_TYPE_ALL"], AL["FILTER_TYPE_WORLDMAP"], AL["FILTER_TYPE_ALERTS"]),
-		get = function()
+		get = function() 
 			if (RSConfigDB.GetNpcFiltered(npcID) ~= nil) then
 				return false
 			else
@@ -129,7 +127,7 @@ local function SearchNpcByZoneID(mapID, npcName, isContinentZone)
 	if (not isContinentZone) then
 		ResetResults();
 	end
-
+	
 	if (mapID) then
 		local npcIDsWithNames = RSNpcDB.GetActiveNpcIDsWithNamesByMapID(mapID, true)
 		if (RSUtils.GetTableLength(npcIDsWithNames) > 0) then
@@ -140,9 +138,8 @@ local function SearchNpcByZoneID(mapID, npcName, isContinentZone)
 			end
 		end
 	end
-
+	
 	if (not isContinentZone) then
-
 		for _, npcID in ipairs (RSUtils.GetSortedKeysByValue(npcs, function(a, b) return a < b end)) do
 			AddNpc(npcs[npcID], npcID)
 		end
@@ -151,16 +148,15 @@ end
 
 local function SearchNpcByContinentID(continentID, npcName)
 	ResetResults();
-
+			
 	if (continentID) then
 		local continent = RSMapDB.GetContinents()[continentID]
 		if (continent and continent.zones) then
 			for _, zoneID in ipairs(continent.zones) do
-
 				SearchNpcByZoneID(zoneID, npcName, true)
 			end
 		end
-
+	
 		for _, npcID in ipairs (RSUtils.GetSortedKeysByValue(npcs, function(a, b) return a < b end)) do
 			AddNpc(npcs[npcID], npcID)
 		end
@@ -183,7 +179,7 @@ function RSNpcFiltersOptions.GetNpcFiltersOptions()
 					get = function(_, value) return private.filter_npcs_input end,
 					set = function(_, value)
 						private.filter_npcs_input = value
-
+						
 						if (private.filter_npcs_subzones) then
 							if (not value or string.len(value) < 3) then
 								SearchNpcByZoneID(private.filter_npcs_subzones, value)
@@ -206,7 +202,6 @@ function RSNpcFiltersOptions.GetNpcFiltersOptions()
 						return RSUtils.GetSortedKeysByValue(options.args.continents.values, function(a, b) return a < b end)
 					end,
 					get = function(_, key)
-
 						if (not private.filter_npcs_continents) then
 							private.filter_npcs_continents = RSConstants.CURRENT_MAP_ID
 						end
@@ -239,7 +234,6 @@ function RSNpcFiltersOptions.GetNpcFiltersOptions()
 						return RSUtils.GetSortedKeysByValue(options.args.subzones.values, function(a, b) return a < b end)
 					end,
 					get = function(_, key)
-
 						if (not private.filter_npcs_subzones) then
 							private.filter_npcs_subzones = RSConstants.CURRENT_SUBMAP_ID
 						end
@@ -264,9 +258,7 @@ function RSNpcFiltersOptions.GetNpcFiltersOptions()
 						options.args.subzones.values = {}
 						private.filter_npcs_subzones = RSConstants.CURRENT_SUBMAP_ID
 						private.filter_npcs_continents = RSConstants.CURRENT_MAP_ID
-
 						LoadSubmapCombo(RSConstants.CURRENT_MAP_ID)
-
 						SearchNpcByZoneID(RSConstants.CURRENT_SUBMAP_ID)
 					end,
 					width = 0.5,
@@ -299,7 +291,7 @@ function RSNpcFiltersOptions.GetNpcFiltersOptions()
 								RSConfigDB.SetNpcFiltered(npcID)
 							end
 						end
-
+						
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
@@ -313,14 +305,14 @@ function RSNpcFiltersOptions.GetNpcFiltersOptions()
 						for npcID, npcName in pairs(npcs) do
 							RSConfigDB.DeleteNpcFiltered(npcID)
 						end
-
+						
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
 				},
 			},
 		}
-
+		
 		LoadSubmapCombo(RSConstants.CURRENT_MAP_ID)
 
 		SearchNpcByZoneID(RSConstants.CURRENT_SUBMAP_ID)

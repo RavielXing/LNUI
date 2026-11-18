@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 
 local Class = ns.Class
@@ -166,7 +165,6 @@ function Achievement:GetLines()
     local completed = self:IsObtained()
     local index = 0
     return function()
-
         if self.oneline or not self.criteria then return end
 
         index = index + 1
@@ -553,6 +551,44 @@ local Transmog = Class('Transmog', Item,
 
 local CTC = C_TransmogCollection
 
+local CSI = C_SpecializationInfo
+local GetNumSpecializations = CSI.GetNumSpecializations or
+                                  _G.GetNumSpecializations
+local GetSpecializationInfo = CSI.GetSpecializationInfo or
+                                  _G.GetSpecializationInfo
+
+local IndexNeckType = Enum.InventoryType.IndexNeckType
+local IndexFingerType = Enum.InventoryType.IndexFingerType
+
+local function GetSpecIcons(itemID)
+    if not itemID then return end
+
+    local lootSpecs = C_Item.GetItemSpecInfo(itemID)
+    local allowed
+    if lootSpecs and #lootSpecs > 0 then
+        allowed = {}
+        for i, specID in ipairs(lootSpecs) do allowed[specID] = true end
+    else
+        local _, _, _, _, _, _, _, _, equipLoc, _, _, classID, _, _, expacID =
+            C_Item.GetItemInfo(itemID)
+        local isAccessory = equipLoc == 'INVTYPE_NECK' or equipLoc ==
+                                'INVTYPE_FINGER' or equipLoc == IndexNeckType or
+                                equipLoc == IndexFingerType
+        if classID ~= 4 or (expacID or 0) < 6 or not isAccessory then
+            return
+        end
+    end
+
+    local icons = {}
+    for i = 1, GetNumSpecializations() do
+        local specID, _, _, icon = GetSpecializationInfo(i)
+        if specID and icon and (not allowed or allowed[specID]) then
+            icons[#icons + 1] = '|T' .. icon .. ':0|t'
+        end
+    end
+    if #icons > 0 then return table.concat(icons, ' ') end
+end
+
 function Transmog:Initialize(attrs)
     Item.Initialize(self, attrs)
     if self.slot then
@@ -592,7 +628,6 @@ function Transmog:IsKnown()
         end
         return false
     end
-
     local _, sourceID = CTC.GetItemInfo(self.item)
     if sourceID then
         return CTC.PlayerHasTransmogItemModifiedAppearance(sourceID)
@@ -611,14 +646,11 @@ end
 
 function Transmog:IsObtainable()
     if not Item.IsObtainable(self) then return false end
-
     return true
 end
 
 function Transmog:IsObtained()
-
     if self:IsKnown() then return true end
-
     if not (self:IsObtainable() and self:IsLearnable()) then return true end
     return false
 end
@@ -630,6 +662,8 @@ function Transmog:GetStatus()
     if not collected then
         if not self:IsLearnable() then status = Orange(L['unlearnable']) end
 
+        local icons = GetSpecIcons(self.item)
+        if icons then status = icons .. ' ' .. status end
     end
 
     return status

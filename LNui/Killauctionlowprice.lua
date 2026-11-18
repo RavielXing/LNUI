@@ -1,4 +1,3 @@
--- Killauctionlowprice拍卖行自动选择正常出售价格，秒杀地精的低价物品插件 动动手指就能赚钱，作者：360工程师，https://nga.178.com/read.php?tid=31418803
 
 do
     local e = CreateFrame("Frame")
@@ -6,7 +5,7 @@ do
     function e:Init()
         self.limit_rate = 0.1 * 0.01
         self.buy_button = self.buy_button or self:CreateBuyButton()
-        self.buy_5_button = self.buy_5_button or self:CreateBuy5Button() -- 新增按钮
+        self.buy_5_button = self.buy_5_button or self:CreateBuy5Button()
         self.can_buy_lowest = self.can_buy_lowest or false
     end
 
@@ -18,7 +17,7 @@ do
             local lowest_item = C_AuctionHouse.GetCommoditySearchResultInfo(itemID, 1)
             if lowest_item then self.lowest_item = lowest_item else self.lowest_item = nil end
             self:BuyButtonShow()
-            self:Buy5ButtonShow() -- 显示秒5个按钮
+            self:Buy5ButtonShow()
             local start = self:GetIgnoreStart(itemID)
             if not start or (start == 1) then return nil end
             local start_result = C_AuctionHouse.GetCommoditySearchResultInfo(itemID, start)
@@ -79,7 +78,6 @@ do
         if not self.lowest_item then return nil end
         local lowestInfo = C_Item.GetItemInfo(self.lowest_item.itemID)
         local itemName = lowestInfo and lowestInfo.itemName
-        -- 12.x 全局 GetCoinTextureString 已移除，改用 C_CurrencyInfo 版本（带兜底）
         local price_string
         if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
             price_string = C_CurrencyInfo.GetCoinTextureString(self.lowest_item.unitPrice)

@@ -652,7 +652,7 @@ function UUI.Top.Create(main)
     UUI.AddChangeWithColsButton(main.collect, LOCALE_zhCN and "额外设置" or "額外設置", LOCALE_zhCN and "额外" or "額外")
 
     main.profile = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
-    :SetScript("OnMouseUp", function(self)
+    :HookScript("OnMouseUp", function(self)
         if not U1ProfileFrame then U1Profiles:CreateFrame() return end
         if U1ProfileFrame then
             CoreUIShowOrHide(U1ProfileFrame, not U1ProfileFrame:IsVisible())
@@ -662,8 +662,15 @@ function UUI.Top.Create(main)
     CoreUIEnableTooltip(main.profile, L["方案管理"], L["将已启用的插件列表等保存为方案，例如任务模式、副本模式等，亦可以在多个角色之间共用。"])
     UUI.AddChangeWithColsButton(main.profile, L["方案管理"], L["方案"])
 
+    main.profilesio = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
+    :HookScript("OnMouseUp", function(self)
+        if U1ProfilesIO then U1ProfilesIO:ToggleGUI() end
+    end)
+    CoreUIEnableTooltip(main.profilesio, L["配置分享"], L["用一段字符串导出或导入插件状态、控制台设置、暴雪界面设置与布局。"])
+    UUI.AddChangeWithColsButton(main.profilesio, L["配置分享"], L["导入"])
+
     main.changelog = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
-    :SetScript("OnMouseUp", function(self)
+    :HookScript("OnMouseUp", function(self)
         if U1ChangeLogFrame then
             CoreUIShowOrHide(U1ChangeLogFrame, not U1ChangeLogFrame:IsVisible())
             U1ChangeLogFrame:SetFrameLevel(UUI():GetFrameLevel()+10)
@@ -699,7 +706,7 @@ function UUI.Top.Create(main)
         hideOnEscape = 1,
     }
     main.lnui = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
-    :SetScript("OnMouseUp", function(self)
+    :HookScript("OnMouseUp", function(self)
         StaticPopup_Show(lnuiReleaseLinkDialog)
     end)
     CoreUIEnableTooltip(main.lnui, "发布地址", "点击查看老农整合包发布地址。")
@@ -709,7 +716,7 @@ function UUI.Top.Create(main)
     -- StaticPopupDialogs[lnuiReleaseLinkDialog] = {
         -- StaticPopup_Show(lnuiReleaseLinkDialog)
 
-    CoreUIAnchor(main,"TOPRIGHT","TOPRIGHT",-28-20,-12,"RIGHT", "LEFT",-8,0, main.setting, main.collect, main.profile, main.reload, main.changelog, main.lnui);--lnui，, 指南参数main.zhinan
+    CoreUIAnchor(main,"TOPRIGHT","TOPRIGHT",-28-20,-12,"RIGHT", "LEFT",-8,0, main.setting, main.collect, main.profile, main.profilesio, main.reload, main.changelog, main.lnui);--lnui，, 指南参数main.zhinan
 end
 
 function UUI.Top.ToggleQuickSettingDropDown(self)

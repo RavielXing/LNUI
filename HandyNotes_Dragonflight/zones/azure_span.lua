@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -558,7 +557,6 @@ map.nodes[70143327] = Rare({
     vignette = 5213,
     quest = 72848,
     rewards = {
-
         DC.HighlandDrake.ToothyMouth, DC.RenewedProtoDrake.ImpalerHorns,
         Spacer(), Section(L['shared_drops']),
         Transmog({item = 200247, slot = L['1h_mace']}),
@@ -587,7 +585,6 @@ map.nodes[36723247] = Rare({
     note = L['sharpfang_note'],
     rewards = {
         DC.HighlandDrake.SpikedClubTail, DC.CliffsideWylderdrake.Ears,
-
         Spacer(), Section(L['shared_drops']),
         Transmog({item = 200283, slot = L['leather']}),
         Transmog({item = 200266, slot = L['crossbow']})
@@ -1619,7 +1616,6 @@ local COMMUNITY_FEAST_REWARDS = {
     ns.reward.Spacer(), Item({item = 200652}),
     Item({item = 192055}),
     Item({item = 200071}),
-
     Spacer(), Section('{npc:197557}'),
     Achievement({id = 16678, criteria = {id = 55381, quest = 74097}}),
     DC.HighlandDrake.ToothyMouth, DC.RenewedProtoDrake.ImpalerHorns, Spacer(),
@@ -1900,7 +1896,6 @@ local Kazzi = Class('Kazzi', Vendor, {
         Transmog({item = 202282, slot = L['1h_mace'], count = '150'}),
         Transmog({item = 203995, slot = L['cloak'], count = '75'}),
         Transmog({item = 204354, slot = L['cloak'], count = '500'}),
-
         Item({item = 202273, quest = 73054, count = '50'}),
         Item({item = 197583, quest = 69787, count = '50'}),
         Item({item = 197129, quest = 69330, count = '50'}),
@@ -1911,7 +1906,6 @@ local Kazzi = Class('Kazzi', Vendor, {
         Toy({item = 203734, count = '200'}),
         Recipe({item = 204678, profession = 197, count = '200'}),
         Recipe({item = 202289, profession = 185, count = '750'}),
-
         Item({item = 202279, quest = 73056, count = '100'}),
         Item({item = 197629, quest = 69835, count = '100'}),
         Item({item = 197102, quest = 69303, count = '100'}),
@@ -2092,4 +2086,3 @@ function Eadweard.getters:rlabel()
 end
 
 tra.nodes[55335134] = Eadweard({parent = map.id})
-

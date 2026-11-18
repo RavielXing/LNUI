@@ -151,4 +151,3 @@ function RematchFillAbilityFlyoutMixin:FillAbilityFlyout(petSlot,abilitySlot)
         fillAbilitySlot(self.Abilities[2])
     end
 end
-

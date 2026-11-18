@@ -5,9 +5,11 @@ local ReplaceTooltipLine = addon.GameTooltipManager.ReplaceTooltipLine;
 local ReplaceLineByMatching = addon.GameTooltipManager.ReplaceLineByMatching;
 local DeleteLineByMatching = addon.GameTooltipManager.DeleteLineByMatching;
 
-local ALREADY_KNOWN = ITEM_SPELL_KNOWN;
+
+local ALREADY_KNOWN = ITEM_SPELL_KNOWN; --ERR_COSMETIC_KNOWN, Already known, with lowercase k
 local PATTERN_PARTIALLY_KNOWN = L["Match Pattern Transmog Set Partially Known"];
 local GREY_CHECKMARK = "|TInterface\\AddOns\\Plumber\\Art\\ExpansionLandingPage\\Icons\\CheckmarkGrey:0:0|t";
+
 
 local ipairs = ipairs;
 local GetItemLearnTransmogSet = C_Item.GetItemLearnTransmogSet;
@@ -19,10 +21,13 @@ local GetSourcesForSlot = C_TransmogSets.GetSourcesForSlot;
 local GetAllSetAppearancesByID = C_Transmog.GetAllSetAppearancesByID;
 local GetSourceInfo = C_TransmogCollection.GetSourceInfo;
 local IsAppearanceCollected = addon.API.IsAppearanceCollected;
+--local GetNumCollectedAppearanceSources = addon.API.GetNumCollectedAppearanceSources;
+
 
 local LegionRaidEnsemble = {};
 local ItemXSets = {};
 local ItemSubModule = {};
+
 
 local DifficultyNames = {
 	PLAYER_DIFFICULTY3,
@@ -30,6 +35,7 @@ local DifficultyNames = {
 	PLAYER_DIFFICULTY2,
 	PLAYER_DIFFICULTY6,
 };
+
 
 local CollectionCache = CreateFrame("Frame");
 do
@@ -97,6 +103,7 @@ do
 	end);
 end
 
+
 local function SetTooltipCollected(tooltip, leftText)
 	tooltip:AddDoubleLine(leftText, GREY_CHECKMARK, 0.5, 0.5, 0.5, 1, 1, 1);
 end
@@ -104,6 +111,7 @@ end
 local function SetTooltipUncollected(tooltip, leftText, numCollected, numTotal)
 	tooltip:AddDoubleLine(leftText, numCollected.."/"..numTotal, 1, 1, 1, 1, 1, 1);
 end
+
 
 local VoidTouchUtil = {};
 do
@@ -136,7 +144,7 @@ do
 	};
 
 	local Weapons = {
-
+		--[itemSubclass] = {subclassID, itemID1, itemID2},
 		{10, 263952, 263954},
 		{2, 263967},
 		{3, 263941},
@@ -147,7 +155,7 @@ do
 		{15, 263942, 263943},
 		{13, 263970},
 		{19, 263968, 263969},
-		{14, 263959, 263949},
+		{14, 263959, 263949}, -- Offhand
 	};
 
 	function VoidTouchUtil:TryProcessItem(tooltip, itemID)
@@ -324,7 +332,25 @@ do
 	end
 end
 
+
 local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
+	--[[ --debug
+	local setID = hyperlink and C_Item.GetItemLearnTransmogSet(hyperlink);
+	if setID then
+		if not ItemXSets[itemID] then
+			if not PlumberDevData then
+				PlumberDevData = {};
+			end
+			if not PlumberDevData.ItemXSets then
+				PlumberDevData.ItemXSets = {};
+			end
+			ItemXSets[itemID] = setID;
+			local name = C_Item.GetItemInfo(hyperlink);
+			print(name, itemID, setID);
+			PlumberDevData.ItemXSets[itemID] = string.format("{%s},     --%s", setID, name);
+		end
+	end
+	--]]
 
 	if VoidTouchUtil:TryProcessItem(tooltip, itemID) then
 		return true;
@@ -397,7 +423,7 @@ local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
 
 			return true;
 		else
-
+			--Generic Ensembles
 			local appCol, appTotal, sourceCol, sourceTotal = CollectionCache:GetData(setID);
 			local showItems = C_CVar.GetCVarBool("missingTransmogSourceInItemTooltips");
 			if appCol and ((appCol < appTotal) or (showItems and sourceCol < sourceTotal)) then
@@ -411,7 +437,7 @@ local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
 				if appCol < appTotal then
 					tooltip:AddDoubleLine(L["Collected Appearances"], appCol.."/"..appTotal, 1, 1, 1, 1, 1, 1);
 				elseif showItems then
-					tooltip:AddDoubleLine(L["Collected Appearances"], appCol.."/"..appTotal, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+					tooltip:AddDoubleLine(L["Collected Appearances"], appCol.."/"..appTotal, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5); --Show numbers instead of checkmark
 				end
 
 				if showItems then
@@ -427,7 +453,8 @@ local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
 	return false;
 end
 
-do
+
+do	--ItemSubModule
 	ItemSubModule.hasAltMode = true;
 
 	function ItemSubModule:ProcessData(tooltip, itemID, itemLink)
@@ -452,7 +479,11 @@ do
 	end
 end
 
+
 do
+	--local function ProcessItemTooltip_DialogueUI(tooltip, itemID, itemLink)
+	--    return ProcessItemTooltip(tooltip, itemID, itemLink, true)
+	--end
 
 	local function EnableModule(state)
 		ItemSubModule:SetEnabled(state);
@@ -461,6 +492,9 @@ do
 			GameTooltipItemManager:AddSubModule(ItemSubModule);
 		end
 
+		--if DialogueUIAPI and DialogueUIAPI.AddItemTooltipProcessorExternal then
+		--    DialogueUIAPI.AddItemTooltipProcessorExternal(ProcessItemTooltip_DialogueUI);
+		--end
 	end
 
 	local moduleData = {
@@ -482,46 +516,48 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
+
 LegionRaidEnsemble = {
+--Pattern?: {n+1, n-2, n-1, n}
 
-[241558] = true,
-[241566] = true,
-[241574] = true,
-[241582] = true,
-[241449] = true,
-[241465] = true,
-[241473] = true,
-
-[241489] = true,
-[241497] = true,
-[241505] = true,
-[241513] = true,
-[241521] = true,
-[241529] = true,
-[241537] = true,
-[241545] = true,
-[241553] = true,
-[241459] = true,
-
-[241562] = true,
-[241570] = true,
-[241578] = true,
-[241586] = true,
-[241445] = true,
-[241453] = true,
-[241461] = true,
-[241469] = true,
-[241477] = true,
-[241485] = true,
-[241493] = true,
-[241501] = true,
-[241509] = true,
-[241517] = true,
-[241525] = true,
-[241533] = true,
-
-[241549] = true,
-
-[241481] = true,
-[241541] = true,
+[241558] = true,     --Ensemble: Eagletalon Battlegear
+[241566] = true,     --Ensemble: Vestments of Enveloped Dissonance
+[241574] = true,     --Ensemble: Vestment of Second Sight
+[241582] = true,     --Ensemble: Vestments of the Purifier
+[241449] = true,     --Ensemble: Light's Vanguard Battleplate
+[241465] = true,     --Ensemble: Regalia of the Dashing Scoundrel
+[241473] = true,     --Ensemble: Bearmantle Battlegear
+--[241607] = true,     --Ensemble: Regalia of the Chosen Dead
+[241489] = true,     --Ensemble: Runebound Regalia
+[241497] = true,     --Ensemble: Radiant Lightbringer Armor
+[241505] = true,     --Ensemble: Regalia of the Skybreaker
+[241513] = true,     --Ensemble: Fanged Slayer's Armor
+[241521] = true,     --Ensemble: Stormheart Raiment
+[241529] = true,     --Ensemble: Diabolic Raiment
+[241537] = true,     --Ensemble: Regalia of the Arcane Tempest
+[241545] = true,     --Ensemble: Battleplate of the Highlord
+[241553] = true,     --Ensemble: Regalia of Shackled Elements
+[241459] = true,     --Ensemble: Garb of Venerated Spirits
+--[241601] = {182},     --Ensemble: Chains of the Chosen Dead
+[241562] = true,     --Ensemble: Doomblade Battlegear
+[241570] = true,     --Ensemble: Garb of the Astral Warden
+[241578] = true,     --Ensemble: Legacy of Azj'aqir
+[241586] = true,     --Ensemble: Regalia of Everburning Knowledge
+[241445] = true,     --Ensemble: Juggernaut Battlegear
+[241453] = true,     --Ensemble: Dreadwake Armor
+[241461] = true,     --Ensemble: Serpentstalker Guise
+[241469] = true,     --Ensemble: Chi-Ji's Battlegear
+[241477] = true,     --Ensemble: Felreaper Vestments
+[241485] = true,     --Ensemble: Gilded Seraph's Raiment
+[241493] = true,     --Ensemble: Titanic Onslaught Armor
+[241501] = true,     --Ensemble: Gravewarden Armaments
+[241509] = true,     --Ensemble: Wildstalker Armor
+[241517] = true,     --Ensemble: Xuen's Battlegear
+[241525] = true,     --Ensemble: Demonbane Armor
+[241533] = true,     --Ensemble: Vestments of Blind Absolution
+--[241604] = {178},     --Ensemble: Garb of the Chosen Dead
+[241549] = true,     --Ensemble: Dreadwyrm Battleplate
+--[241597] = {186},     --Ensemble: Funerary Plate of the Chosen Dead
+[241481] = true,     --Ensemble: Grim Inquisitor's Regalia
+[241541] = true,     --Ensemble: Warplate of the Obsidian Aspect
 };

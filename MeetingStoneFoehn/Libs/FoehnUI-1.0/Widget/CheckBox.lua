@@ -1,5 +1,3 @@
--- 勾选框：暴雪标准的小方框，字写在框右边，点字也算点框。
--- 业务会直接读.Text（量字宽对齐、改颜色），这个字段名不能改。
 local UI = LibStub('FoehnUI-1.0')
 
 local CheckBox = UI:NewClass('CheckBox', 'CheckButton')
@@ -28,7 +26,6 @@ function CheckBox:Constructor()
     UI:SetButtonFonts(self, 'GameFontNormalSmall', 'GameFontHighlightSmall', 'GameFontDisableSmall')
 end
 
--- 点击区往右伸出一个字宽，字有多长就能点多远。
 function CheckBox:SetText(text)
     self.Text:SetText(text)
     local width = self.Text:GetWidth()

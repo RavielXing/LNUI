@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 function addonTable.Transfers.GetBagsSlots(bags, bagIDs)
   local filledSlots = {}
@@ -55,7 +54,6 @@ function addonTable.Transfers.SortChecksFirst(bagChecks, items)
   end
 
   table.sort(indexes, function(a, b)
-
     if items[a].itemID and not items[b].itemID then
       return true
     elseif items[b].itemID and not items[a].itemID then

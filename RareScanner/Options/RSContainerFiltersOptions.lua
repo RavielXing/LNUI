@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -29,7 +28,7 @@ local continent_map_ids
 local function GetContinentMapIds()
 	if (not continent_map_ids) then
 		continent_map_ids = {}
-
+		
 		for k, v in pairs(RSMapDB.GetContinents()) do
 			if (v.zonefilter) then
 				if (v.id) then
@@ -40,7 +39,7 @@ local function GetContinentMapIds()
 			end
 		end
 	end
-
+	
 	return continent_map_ids
 end
 
@@ -59,7 +58,7 @@ local function LoadSubmapCombo(continentID)
 		end
 	end
 end
-
+			
 local currentOrder
 local containers = {}
 
@@ -67,25 +66,24 @@ local filterLine = "line_%s_filter"
 local filterTypeLine = "line_%s_filtertype"
 
 local function ResetResults()
-
 	for containerID, _ in pairs (containers) do
 		options.args[string.format(filterLine, containerID)] = nil
 		options.args[string.format(filterTypeLine, containerID)] = nil
 	end
-
+	
 	containers = {}
-
+	
 	currentOrder = 6
 end
 
-local function AddContainer(name, containerID)
+local function AddContainer(name, containerID)	
 	currentOrder = currentOrder + 1;
 	options.args[string.format(filterLine, containerID)] = {
 		order = currentOrder + 0.1,
 		type = "toggle",
 		name = name,
 		desc = string.format(AL["FILTER_DESC"], AL["FILTER_TYPE_ALL"], AL["FILTER_TYPE_WORLDMAP"], AL["FILTER_TYPE_ALERTS"]),
-		get = function()
+		get = function() 
 			if (RSConfigDB.GetContainerFiltered(containerID) ~= nil) then
 				return false
 			else
@@ -129,7 +127,7 @@ local function SearchContainerByZoneID(mapID, containerName, isContinentZone)
 	if (not isContinentZone) then
 		ResetResults();
 	end
-
+	
 	if (mapID) then
 		local containerIDsWithNames = RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID, true)
 		if (RSUtils.GetTableLength(containerIDsWithNames) > 0) then
@@ -140,9 +138,8 @@ local function SearchContainerByZoneID(mapID, containerName, isContinentZone)
 			end
 		end
 	end
-
+	
 	if (not isContinentZone) then
-
 		for _, containerID in ipairs (RSUtils.GetSortedKeysByValue(containers, function(a, b) return a < b end)) do
 			AddContainer(containers[containerID], containerID)
 		end
@@ -151,7 +148,7 @@ end
 
 local function SearchContainerByContinentID(continentID, containerName)
 	ResetResults();
-
+		
 	if (continentID) then
 		local continent = RSMapDB.GetContinents()[continentID]
 		if (continent and continent.zones) then
@@ -159,7 +156,7 @@ local function SearchContainerByContinentID(continentID, containerName)
 				SearchContainerByZoneID(zoneID, containerName, true)
 			end
 		end
-
+	
 		for _, containerID in ipairs (RSUtils.GetSortedKeysByValue(containers, function(a, b) return a < b end)) do
 			AddContainer(containers[containerID], containerID)
 		end
@@ -167,7 +164,7 @@ local function SearchContainerByContinentID(continentID, containerName)
 end
 
 function RSContainerFiltersOptions.GetContainerFiltersOptions()
-	if (not options) then
+	if (not options) then	
 		options = {
 			type = "group",
 			name = AL["CONTAINER_FILTER"],
@@ -182,7 +179,6 @@ function RSContainerFiltersOptions.GetContainerFiltersOptions()
 					get = function(_, value) return private.filter_containers_input end,
 					set = function(_, value)
 						private.filter_containers_input = value
-
 						if (private.filter_containers_subzones) then
 							if (not value or string.len(value) < 3) then
 								SearchContainerByZoneID(private.filter_containers_subzones, value)
@@ -205,7 +201,6 @@ function RSContainerFiltersOptions.GetContainerFiltersOptions()
 						return RSUtils.GetSortedKeysByValue(options.args.continents.values, function(a, b) return a < b end)
 					end,
 					get = function(_, key)
-
 						if (not private.filter_containers_continents) then
 							private.filter_containers_continents = RSConstants.CURRENT_MAP_ID
 						end
@@ -238,7 +233,6 @@ function RSContainerFiltersOptions.GetContainerFiltersOptions()
 						return RSUtils.GetSortedKeysByValue(options.args.subzones.values, function(a, b) return a < b end)
 					end,
 					get = function(_, key)
-
 						if (not private.filter_containers_subzones) then
 							private.filter_containers_subzones = RSConstants.CURRENT_SUBMAP_ID
 						end
@@ -263,9 +257,7 @@ function RSContainerFiltersOptions.GetContainerFiltersOptions()
 						options.args.subzones.values = {}
 						private.filter_containers_subzones = RSConstants.CURRENT_SUBMAP_ID
 						private.filter_containers_continents = RSConstants.CURRENT_MAP_ID
-
 						LoadSubmapCombo(RSConstants.CURRENT_MAP_ID)
-
 						SearchContainerByZoneID(RSConstants.CURRENT_SUBMAP_ID)
 					end,
 					width = 0.5,
@@ -298,7 +290,7 @@ function RSContainerFiltersOptions.GetContainerFiltersOptions()
 								RSConfigDB.SetContainerFiltered(containerID)
 							end
 						end
-
+						
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
@@ -312,14 +304,14 @@ function RSContainerFiltersOptions.GetContainerFiltersOptions()
 						for containerID, containerName in pairs(containers) do
 							RSConfigDB.DeleteContainerFiltered(containerID)
 						end
-
+						
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
 				},
 			}
 		}
-
+		
 		LoadSubmapCombo(RSConstants.CURRENT_MAP_ID)
 
 		SearchContainerByZoneID(RSConstants.CURRENT_SUBMAP_ID)

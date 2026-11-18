@@ -5,13 +5,6 @@
     inherits="AuctionatorConfigurationTooltip"
     virtual="true"
   >
-  <!--
-    <KeyValues>
-      <KeyValue key="textureLocation" type="string">
-      <KeyValue key="translators" type="string">
-      <KeyValue key="tooltipTitleText" type="string">
-    </KeyValues>
-  -->
     <Scripts>
       <OnLoad method="OnLoad"/>
     </Scripts>

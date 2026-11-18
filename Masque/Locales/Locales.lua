@@ -9,4 +9,4 @@ Core.Locale = setmetatable(L, {
 		return k
 	end
 })
-
+

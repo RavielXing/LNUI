@@ -1214,4 +1214,3 @@ do
     defaultColorTable[0] = "|r"
 
 end
-

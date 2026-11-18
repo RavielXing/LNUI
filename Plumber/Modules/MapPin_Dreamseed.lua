@@ -1,11 +1,11 @@
 local _, addon = ...
 local API = addon.API;
-local TomTomUtil = addon.TomTomUtil;
+local TomTomUtil = addon.TomTomUtil;        --Send location to TomTom
 
 local HIDE_INACTIVE_PIN = false;
 local DATA_PROVIDER_ADDED = false;
 local ENABLE_MAP_PIN = false;
-local PIN_ICON_PRIORITIZE_REWARD = false;
+local PIN_ICON_PRIORITIZE_REWARD = false;   --If the plant is active and has unclaimed reward, show Seed or Flower icon
 
 local VIGID_BOUNTY = 5971;
 local MAPID_EMRALD_DREAM = 2200;
@@ -13,20 +13,22 @@ local PIN_SIZE_DORMANT = 12;
 local PIN_SIZE_ACTIVE = 18;
 local PIN_TINY_BAR_HEIGHT = 2;
 local PIN_TEMPLATE_NAME = "PlumberDreamseedMapPinTemplate";
-local PIN_DORMANT_TEXTURE = "Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Empty-Distant";
+local PIN_DORMANT_TEXTURE = "Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Empty-Distant";   --optional postfix: -HC, High Contrast
 local FORMAT_TIME_LEFT = BONUS_OBJECTIVE_TIME_LEFT or "Time Left: %s";
 
-local DB_KEY_MASTER_SWITCH = "WorldMapPinSeedPlanting";
-local DB_KEY_DREAMSEED = "WorldMapPinSeedPlanting";
+local DB_KEY_MASTER_SWITCH = "WorldMapPinSeedPlanting";     --This is the key that enable/disable our entire Map Pin Module. Since we only have one type of pins for now, we use the same key
+local DB_KEY_DREAMSEED = "WorldMapPinSeedPlanting";         --Control Dreamseed Pins (Show spawned soils, unclaimed chests, timer below active one)
 
 local MapFrame = WorldMapFrame;
 local MapScrollContainer = WorldMapFrame.ScrollContainer;
-local QuestDetailsFrame = QuestMapFrame and QuestMapFrame.DetailsFrame or nil;
+local QuestDetailsFrame = QuestMapFrame and QuestMapFrame.DetailsFrame or nil;      --Hide our pins when viewing quest details
 local TooltipFrame = GameTooltip;
 
 local PinController = CreateFrame("Frame");
 local WorldMapDataProvider = CreateFromMixins(MapCanvasDataProviderMixin);
 
+--As a solution to the potential taint caused by MapDataProvider
+--We use this child frame of WorldMapFrame to check its mapID every 1/60 seconds
 local MapTracker = CreateFrame("Frame");
 MapTracker:Hide();
 
@@ -42,13 +44,13 @@ local ipairs = ipairs;
 local _G = _G;
 
 local SecondsToTime = API.SecondsToTime;
-local DreamseedUtil = API.DreamseedUtil;
+local DreamseedUtil = API.DreamseedUtil;    --Defined in Dreamseed.lua
 local GetCreatureIDFromGUID = API.GetCreatureIDFromGUID;
-local GetVignetteIDFromGUID = API.GetVignetteIDFromGUID;
+local GetVignetteIDFromGUID = API.GetVignetteIDFromGUID;    --this is a string method, not using C_VignetteInfo
 
 PinController.pins = {};
 PinController.isRelavantVignetteGUID = {};
-PinController.chestOwnerCreatureID = nil;
+PinController.chestOwnerCreatureID = nil;     --Construct when required
 
 local function Debug_SaveCreatureLocation(objectGUID, x, y)
 	if not PlumberDevData then
@@ -82,7 +84,7 @@ function PinController:UpdatePins()
 	self.pinDirty = false;
 	for _, pin in pairs(self.pins) do
 		if not pin.cachedCreatureID then
-
+			--Do not update cached (not-spawned) pins
 			pin:UpdateState();
 		end
 	end
@@ -151,7 +153,7 @@ function PinController:OnUpdate(elapsed)
 		WorldMapDataProvider:RefreshAllData();
 	end
 	if self.pinDirty then
-		self:UpdatePins();
+		self:UpdatePins();  --60 KB
 	end
 end
 
@@ -160,12 +162,12 @@ function PinController:ListenEvents(state)
 		self:RegisterEvent("UPDATE_UI_WIDGET");
 		self:RegisterEvent("VIGNETTES_UPDATED");
 		self.mapOpened = true;
-
+		--self:RegisterEvent("VIGNETTE_MINIMAP_UPDATED");
 	else
 		self:UnregisterEvent("UPDATE_UI_WIDGET");
 		self:UnregisterEvent("VIGNETTES_UPDATED");
 		self.mapOpened = false;
-
+		--self:UnregisterEvent("VIGNETTE_MINIMAP_UPDATED");
 	end
 end
 
@@ -182,7 +184,7 @@ function PinController:OnEvent(event, ...)
 		if not onMinimap then
 			local vignetteID = GetVignetteIDFromGUID(vignetteGUID);
 			if self.chestOwnerCreatureID[vignetteID] then
-
+				--if the removed minimap icon is a Dreamseed Chest
 				After(0.5, function()
 					local owner = self.chestOwnerCreatureID[vignetteID];
 					if not GetVignetteInfo(vignetteGUID) then
@@ -212,7 +214,7 @@ function PinController:SetCreatureSpawnState(creatureID, hasSpawned)
 end
 
 function PinController:ProcessNotSpawnedCreatures(mapFrame)
-
+	--Show pin that is not spawned but has an unlooted chest
 	local pin;
 
 	for creatureID, state in pairs(self.creatureIDXPin) do
@@ -250,9 +252,9 @@ function PinController:EnableModule(state)
 			self.chestOwnerCreatureID = DreamseedUtil:GetChestOwnerCreatureIDs();
 		end
 		self:ResetAllCreatureSpawnStates();
-		self:RegisterEvent("VIGNETTE_MINIMAP_UPDATED");
+		self:RegisterEvent("VIGNETTE_MINIMAP_UPDATED");     --This event will be registered all the time while in Emerald Dream, we need it to track if the player loots a Dreamseed Chest
 		self:SetScript("OnEvent", self.OnEvent);
-
+		--DreamseedUtil:Debug_ConstructWidgetID();
 	else
 		self:UnregisterEvent("VIGNETTE_MINIMAP_UPDATED");
 		self:ListenEvents(false);
@@ -260,17 +262,22 @@ function PinController:EnableModule(state)
 	end
 end
 
+
 local function RemoveDefaultVignettePins()
 	local pool = MapFrame.pinPools["VignettePinTemplate"];
 	if pool then
 		for pin in pool:EnumerateActive() do
 			if pin:GetVignetteID() == VIGID_BOUNTY then
-
+				--This will make the RAM usage of Blizzard VignetteDataProvider count towards our addon
+				--But it doesn't really increase the overall RAM usage
+				--Users might wonder why this addon uses 500 KB RAM per second when the WorldMapFrame is open in Emerald Dream
 				pin.vignetteGUID = 0;
 			end
 		end
 	end
 end
+
+
 
 local function Dummy_SetPassThroughButtons()
 end
@@ -278,16 +285,16 @@ end
 PlumberDreamseedMapPinMixin = CreateFromMixins(MapCanvasPinMixin);
 
 function PlumberDreamseedMapPinMixin:OnCreated()
-
+	--When frame being created
 	self.originalSetPassThroughButtons = self.SetPassThroughButtons;
 	self.SetPassThroughButtons = Dummy_SetPassThroughButtons;
 	self:AllowPassThroughRightButton(true);
 end
 
 function PlumberDreamseedMapPinMixin:OnLoad()
-
+	--newPin (see MapCanvasMixin:AcquirePin)
 	self:SetScalingLimits(1, 1.0, 1.2);
-	self.pinFrameLevelType = "PIN_FRAME_LEVEL_GROUP_MEMBER";
+	self.pinFrameLevelType = "PIN_FRAME_LEVEL_GROUP_MEMBER";    --PIN_FRAME_LEVEL_VIGNETTE  PIN_FRAME_LEVEL_AREA_POI   PIN_FRAME_LEVEL_WAYPOINT_LOCATION  PIN_FRAME_LEVEL_GROUP_MEMBER
 	self.pinFrameLevelIndex = 1;
 	self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Empty-Distant");
 	PinController:AddPin(self);
@@ -298,7 +305,8 @@ function PlumberDreamseedMapPinMixin:IsMouseClickEnabled()
 end
 
 function PlumberDreamseedMapPinMixin:AllowPassThroughRightButton(unpackedPrimitiveType)
-
+	--Original "SetPassThroughButtons" (see SimpleScriptRegionAPI for details) has chance to taint when called
+	--So we overwrite it
 	if (not self.isRightButtonAllowed) and (not InCombatLockdown()) then
 		self.isRightButtonAllowed = true;
 		if self.originalSetPassThroughButtons then
@@ -314,6 +322,7 @@ function PlumberDreamseedMapPinMixin:SetTexture(texture)
 end
 
 function PlumberDreamseedMapPinMixin:OnMouseLeave()
+	--BaseMapPoiPinMixin.OnMouseLeave(self);
 
 	TooltipFrame:Hide();
 end
@@ -353,7 +362,7 @@ function PlumberDreamseedMapPinMixin:OnMouseEnter()
 		name = DreamseedUtil:GetPlantNameAndProgress(self.objectGUID);
 		hasReward = DreamseedUtil:HasAnyReward(self.objectGUID);
 	elseif self.cachedCreatureID then
-
+		--This is when the pin doesn't spawn but has a possible loot
 		name = DreamseedUtil:GetPlantNameByCreatureID(self.cachedCreatureID);
 		hasReward = true;
 		isFromCache = true;
@@ -380,7 +389,7 @@ function PlumberDreamseedMapPinMixin:OnMouseEnter()
 	end
 
 	if hasReward then
-		TooltipFrame:AddLine(WEEKLY_REWARDS_UNCLAIMED_TITLE, 0.098, 1.000, 0.098, false);
+		TooltipFrame:AddLine(WEEKLY_REWARDS_UNCLAIMED_TITLE, 0.098, 1.000, 0.098, false);   --GREEN_FONT_COLOR
 	end
 
 	if TomTomUtil:IsTomTomAvailable() then
@@ -503,32 +512,33 @@ function PlumberDreamseedMapPinMixin:SetVisual(index)
 	end
 
 	if index == 1 or index == 0 then
-
+		--EmptySoil, far away
 		self:SetSize(PIN_SIZE_DORMANT, PIN_SIZE_DORMANT);
-		self.Texture:SetSize(PIN_SIZE_ACTIVE, PIN_SIZE_ACTIVE);
+		self.Texture:SetSize(PIN_SIZE_ACTIVE, PIN_SIZE_ACTIVE); --We changed the icon size in the file
 		if index == 1 then
 			self:SetTexture(PIN_DORMANT_TEXTURE);
 		elseif index == 0 then
-			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Bud");
+			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Bud");   --Unlooted
 		end
 	else
 		self:SetSize(PIN_SIZE_ACTIVE, PIN_SIZE_ACTIVE);
 		self.Texture:SetSize(PIN_SIZE_ACTIVE, PIN_SIZE_ACTIVE);
 		if index == 2 then
-
+			--EmptySoil, nearby
 			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Empty-Nearby");
 		elseif index == 3 then
-
-			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Full");
+			--Small
+			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Full");   --Green
 		elseif index == 4 then
-
-			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Full");
+			--Plump
+			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Full");   --Blue
 		elseif index == 5 then
-
-			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Full");
+			--Gigantic
+			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Full");   --Purple
 		end
 	end
 end
+
 
 function WorldMapDataProvider:GetPinTemplate()
 	return PIN_TEMPLATE_NAME
@@ -543,7 +553,8 @@ function WorldMapDataProvider:OnHide()
 end
 
 function WorldMapDataProvider:OnEvent(event, ...)
-
+	--This significantly increase RAM usage count
+	--So we monitor Events using another frame (PinController)
 end
 
 function WorldMapDataProvider:RemoveAllIfNeeded()
@@ -575,7 +586,7 @@ end
 function WorldMapDataProvider:ShowAllPins()
 	if not ENABLE_MAP_PIN then return end;
 
-	local uiMapID = MapTracker:GetMapID()
+	local uiMapID = MapTracker:GetMapID()   --self:GetMap():GetMapID();
 
 	if uiMapID ~= MAPID_EMRALD_DREAM then
 		PinController:ListenEvents(false);
@@ -604,6 +615,7 @@ function WorldMapDataProvider:ShowAllPins()
 				PinController.isRelavantVignetteGUID[vignetteGUID] = true;
 				pins[total] = pin;
 
+				--Debug_SaveCreatureLocation(info.objectGUID, vignettePosition:GetXY());
 			end
 		end
 	end
@@ -633,12 +645,13 @@ function WorldMapDataProvider:ShowAllPins()
 end
 
 function WorldMapDataProvider:OnCanvasScaleChanged()
-
+	--Fires multiple times when opening WorldMapFrame
 	PinController:RequestUpdateTinyBarSize();
 end
 
-local function OnPingQuestID(f, questID)
 
+local function OnPingQuestID(f, questID)
+	--TODO? Hide pins when checking quest detail?
 	if not ENABLE_MAP_PIN then return end;
 
 	if questID and IsWorldQuest(questID) then
@@ -646,18 +659,20 @@ local function OnPingQuestID(f, questID)
 	else
 		local uiMapID = MapFrame:GetMapID();
 		if uiMapID == MAPID_EMRALD_DREAM then
-
+			--Temporarily mutes our pin when viewing quest details
 			WorldMapDataProvider:RemoveAllIfNeeded();
 			PinController:ListenEvents(false);
 		end
 	end
 end
 
+
 local FilterFrame = CreateFrame("Frame", nil, UIParent);
 FilterFrame:Hide();
 FilterFrame:SetFrameStrata("TOOLTIP");
 FilterFrame:SetFixedFrameStrata(true);
 FilterFrame:SetIgnoreParentScale(true);
+
 
 function MapTracker:Attach()
 	if not self.attached then
@@ -715,7 +730,7 @@ function MapTracker:OnShow()
 	self.mapScale = nil;
 	self.isViewingDetails = IsViewingQuestDetails();
 	self.t1 = 1;
-
+	--self:OnUpdate(1);
 end
 
 function MapTracker:OnHide()
@@ -746,7 +761,7 @@ end
 
 function MapTracker:OnCanvasScaleChanged()
 	WorldMapDataProvider:OnCanvasScaleChanged();
-
+	--PinController:UpdateTinyBarSize();
 end
 
 function MapTracker:OnViewingQuestDetailsChanged()
@@ -759,8 +774,10 @@ function MapTracker:OnViewingQuestDetailsChanged()
 	end
 end
 
-local function LoadOptionalSettings()
 
+local function LoadOptionalSettings()
+	--Settings that are controlled by command, no UI (due to specific user request)
+	--Requires /reload
 	if not PlumberDB then return end;
 
 	PIN_ICON_PRIORITIZE_REWARD = (PlumberDB.PinIconPrioritizeReward and true) or false;
@@ -779,9 +796,9 @@ local function EnableModule(state)
 
 			local function OnEnterZoneCallback()
 				if not DATA_PROVIDER_ADDED then
-
+					--We register our module when the player is in Emerald Dream
 					DATA_PROVIDER_ADDED = true;
-
+					--MapFrame:AddDataProvider(WorldMapDataProvider);   --Potential taint!
 					MapFrame:RegisterCallback("PingQuestID", OnPingQuestID, PinController);
 				end
 				MapTracker:Attach();
@@ -850,20 +867,21 @@ local function SetPinSizeByID(id, update)
 	end
 end
 
+
 local LABEL_EMERALD_BOUNTY;
 
-local DropDownButtonMixin = {};
+local DropDownButtonMixin = {}; --Shared Template
 
 function DropDownButtonMixin:OnClick()
 
 end
 
 function DropDownButtonMixin:Setup()
-
+	--Show checkmark, button text, icon, etc.
 end
 
 function DropDownButtonMixin:SetTitle(text)
-
+	--Title / Dummy button does nothing when clicked
 	self.CheckedTexture:Hide();
 	self.Text:SetText(text);
 	self.Icon:SetTexture(nil);
@@ -886,7 +904,7 @@ function DropDownButtonMixin:OnEnter()
 	if self.clickable then
 		self.Highlight:Show();
 	else
-
+		--Header or Divider
 	end
 end
 
@@ -903,6 +921,7 @@ end
 function DropDownButtonMixin:OnMouseUp()
 	self.Reference:SetPoint("LEFT", 0, 0);
 end
+
 
 local DropDownButtonMixin_Dreamseed = {};
 
@@ -945,10 +964,11 @@ local MAP_FILTER_OPTIONS = {
 	[MAPID_EMRALD_DREAM] = {DropDownButtonMixin_Dreamseed},
 };
 
-function FilterFrame:HookWorldFilterFrameButton()
 
+function FilterFrame:HookWorldFilterFrameButton()
+	--Find WorldMapTrackingOptionsButtonMixin (Map Filter)
 	if self.hasHooked then return end;
-	self.hasHooked = true;
+	self.hasHooked = true;  --Assert it true no matter we find the button or not
 
 	if not MapFrame.overlayFrames then return end;
 
@@ -1020,7 +1040,7 @@ function FilterFrame:CreateOptionList(dropdownWidth)
 	end
 
 	local numButtons = #self.buttonList;
-	local numDummies = 2;
+	local numDummies = 2;    --add a Divider and a Title
 
 	numButtons = numButtons + numDummies;
 
@@ -1032,7 +1052,12 @@ function FilterFrame:CreateOptionList(dropdownWidth)
 			if i == 1 then
 				DropDownButtonMixin.SetTitle(button, nil);
 			elseif i == 2 then
-
+				--[[
+				if not self.mapName then
+					local info = C_Map.GetMapInfo(self.uiMapID);
+					self.mapName = info and info.name or nil;
+				end
+				--]]
 				DropDownButtonMixin.SetTitle(button, "Plumber");
 			end
 			button:SetScript("OnClick", nil);
@@ -1085,7 +1110,7 @@ function FilterFrame:OnUpdate_CheckVisibility(elapsed)
 end
 
 function FilterFrame:OnUpdate_UpdateAfter(elapsed)
-
+	--We update on the next n frame
 	self.n = self.n + 1;
 	if self.n < 2 then return end;
 
@@ -1128,12 +1153,12 @@ function FilterFrame:SetupDropDown(dropdown)
 	local width = dropdown:GetWidth();
 	local height, diffHeight = self:GetBestDropDownHeight(dropdown);
 	local firstButton, numButtons = self:CreateOptionList(width);
-	local extraHeight = 16 * numButtons - diffHeight;
+	local extraHeight = 16 * numButtons - diffHeight;	--UIDROPDOWNMENU_BUTTON_HEIGHT
 	local xPos = 11;
 
 	self:SetScale(scale);
 	firstButton:ClearAllPoints();
-	firstButton:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left + xPos, top - height + 15);
+	firstButton:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left + xPos, top - height + 15);	--UIDROPDOWNMENU_BORDER_HEIGHT
 	dropdown:SetHeight(height + extraHeight);
 
 	self:ShowUI();
@@ -1142,7 +1167,7 @@ function FilterFrame:SetupDropDown(dropdown)
 		local SizeSelectFrame = addon.CreateSimpleSizeSelect(self);
 		self.SizeSelectFrame = SizeSelectFrame;
 		SizeSelectFrame:ClearAllPoints();
-		SizeSelectFrame:SetPoint("TOPRIGHT", firstButton, "BOTTOMRIGHT", 0, 0);
+		SizeSelectFrame:SetPoint("TOPRIGHT", firstButton, "BOTTOMRIGHT", 0, 0); --firstButton is a blank line
 		SizeSelectFrame:SetNumChoices(2);
 		SizeSelectFrame:SelectSize( GetMapPinSizeSetting() );
 		SizeSelectFrame:SetOnSizeChangedCallback(SetPinSizeByID);
@@ -1166,8 +1191,9 @@ FilterFrame:SetScript("OnHide", function(self)
 	self:CloseUI();
 end);
 
-do
 
+do
+	--Map Filter is independent from Map Pin Settings
 	FilterFrame:RegisterEvent("PLAYER_ENTERING_WORLD");
 	FilterFrame:SetScript("OnEvent", function(self, event)
 		self:UnregisterEvent(event);
@@ -1179,10 +1205,11 @@ do
 	end);
 end
 
+
 do
 	local moduleData = {
 		name = addon.L["ModuleName WorldMapPinSeedPlanting"],
-		dbKey = DB_KEY_MASTER_SWITCH,
+		dbKey = DB_KEY_MASTER_SWITCH,   --WorldMapPinSeedPlanting
 		description = addon.L["ModuleDescription WorldMapPinSeedPlanting"],
 		toggleFunc = EnableModule,
 		categoryID = 1002,
@@ -1195,3 +1222,14 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
+
+
+--[[
+The map pin for Ringing Rose overlays with zone text "Lushdream Crags", players may find it annoying
+
+Superbloom
+	Bloom: /dump C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo(4969)
+	Scenario Progess: /dump C_UIWidgetManager.GetScenarioHeaderTimerWidgetVisualizationInfo(4997) --4990, 4947
+	Next Superbloom: /dump C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo(5328)
+	C_UIWidgetManager.GetScenarioHeaderTimerWidgetVisualizationInfo
+--]]

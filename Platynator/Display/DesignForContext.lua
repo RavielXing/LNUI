@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local IsNeutral = addonTable.Display.Utilities.IsNeutralUnit

@@ -550,4 +550,3 @@ function ChatThrottleLib:BNSendGameData(prio, prefix, text, chattype, gameAccoun
 end
 
 ChatThrottleLib:Init()
-

@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local ADDON_NAME, private = ...
@@ -54,10 +53,9 @@ function RSEntityPinMixin:OnMouseDown(button)
 	if (not self.POI) then
 		return
 	end
-
+	
 	local entityID = self.POI.entityID
-	if (button == "LeftButton") then
-
+	if (button == "LeftButton") then		
 		if (IsShiftKeyDown() and IsAltKeyDown()) then
 			if (self.POI.isNpc) then
 				if (RSConfigDB.GetDefaultNpcFilter() == RSConstants.ENTITY_FILTER_ALERTS) then
@@ -83,9 +81,7 @@ function RSEntityPinMixin:OnMouseDown(button)
 			end
 			RSProvider.RefreshAllDataProviders()
 			RSMinimap.RefreshEntityState(entityID)
-
 		elseif (not IsShiftKeyDown() and not IsAltKeyDown() and not IsControlKeyDown()) then
-
 			local overlayInfo = RSGeneralDB.GetOverlayActive(entityID)
 			if (overlayInfo) then
 				for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
@@ -99,13 +95,10 @@ function RSEntityPinMixin:OnMouseDown(button)
 				self:ShowOverlay()
 			end
 		end
-	elseif (button == "RightButton") then
-
+	elseif (button == "RightButton") then		
 		if (IsShiftKeyDown()) then
 			RSWaypoints.AddWorldMapWaypoint(self.POI.mapID, self.POI.x, self.POI.y, self.POI.name)
-
 		elseif (not IsShiftKeyDown() and not IsAltKeyDown() and not IsControlKeyDown()) then
-
 			local guideEntityID = RSGeneralDB.GetGuideActive()
 			if (guideEntityID) then
 				self:GetMap():RemoveAllPinsByTemplate("RSGuideTemplate");
@@ -118,7 +111,7 @@ function RSEntityPinMixin:OnMouseDown(button)
 			else
 				self:ShowGuide(self.POI.mapID)
 			end
-
+			
 			if (RSTooltip.HideTooltip(self.tooltip)) then
 				self.tooltip = nil
 			end
@@ -127,7 +120,6 @@ function RSEntityPinMixin:OnMouseDown(button)
 end
 
 function RSEntityPinMixin:ShowOverlay()
-
 	local overlay = nil
 	if (self.POI.isNpc) then
 		overlay = RSNpcDB.GetInternalNpcOverlay(self.POI.entityID, self.POI.mapID)
@@ -138,9 +130,8 @@ function RSEntityPinMixin:ShowOverlay()
 	end
 
 	if (overlay) then
-
 		local hasOverlayActive = RSGeneralDB.HasOverlayActive(self.POI.entityID);
-
+		
 		local r, g, b, replacedEntityID = RSGeneralDB.AddOverlayActive(self.POI.entityID)
 
 		if (replacedEntityID) then
@@ -149,9 +140,8 @@ function RSEntityPinMixin:ShowOverlay()
 					self:GetMap():RemovePin(pin)
 				end
 			end
-
+			
 			RSMinimap.RemoveOverlay(replacedEntityID)
-
 		else
 			for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
 				if (pin:GetEntityID() == self.POI.entityID) then
@@ -159,12 +149,12 @@ function RSEntityPinMixin:ShowOverlay()
 				end
 			end
 		end
-
+		
 		for _, coordinates in ipairs (overlay) do
 			local x, y = strsplit("-", coordinates)
 			self:GetMap():AcquirePin("RSOverlayTemplate", RSUtils.FixCoord(x), RSUtils.FixCoord(y), r, g, b, self.groupPin and self.POI or self, self.groupPin);
 		end
-
+		
 		if (not hasOverlayActive) then
 			RSMinimap.AddOverlay(self.POI.entityID)
 		end
@@ -172,7 +162,6 @@ function RSEntityPinMixin:ShowOverlay()
 end
 
 function RSEntityPinMixin:ShowGuide(mapID)
-
 	local guide = nil
 	if (self.POI.isNpc) then
 		guide = RSGuideDB.GetNpcGuide(self.POI.entityID, mapID)
@@ -184,7 +173,6 @@ function RSEntityPinMixin:ShowGuide(mapID)
 
 	if (guide) then
 		for pinType, info in pairs (guide) do
-
 			if (not info.questID or not C_QuestLog.IsQuestFlaggedCompleted(info.questID)) then
 				local POI = RSGuidePOI.GetGuidePOI(self.POI.entityID, pinType, info)
 				local pin = self:GetMap():AcquirePin("RSGuideTemplate", POI, self);
@@ -198,7 +186,7 @@ end
 
 function RSEntityPinMixin:OnReleased()
 	RSPinMixin.OnReleased(self)
-
+    
 	if (self.HighlightRingAnim:IsPlaying()) then
 		self.HighlightRingAnim:Stop()
 	end

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSNotificationTracker = private.NewLib("RareScannerNotificationTracker")
@@ -21,19 +20,16 @@ local function InitResetNotificationsTimer()
 	if (RESET_NOTIFICATIONS_TIMER) then
 		return
 	end
-
+	
 	RESET_NOTIFICATIONS_TIMER = C_Timer.NewTicker(RSConstants.CHECK_RESET_NOTIFICATIONS_TIMER, function()
 		for notificationID, notificationTime in pairs (current_notifications) do
 			local currenTime = time()
 			if (currenTime > (notificationTime + (RSConfigDB.GetRescanTimer() * 60))) then
-
 				current_notifications[notificationID] = nil
-
+				
 				if (RSUtils.Contains(notificationID, VIGNETTE_ID_SEPARATOR)) then
 					local _, _, _, _, _, entityID, _ = strsplit(VIGNETTE_ID_SEPARATOR, notificationID);
-
 				else
-
 				end
 			end
 		end
@@ -41,30 +37,26 @@ local function InitResetNotificationsTimer()
 end
 
 function RSNotificationTracker.AddNotification(vignetteID, isNavigating, entityID)
-
 	if (isNavigating) then
 		return
 	end
-
+	
 	InitResetNotificationsTimer()
-
+	
 	local currentTime = time()
-
+	
 	if (entityID and not RSNpcDB.IsMultiZoneSpawn(entityID) and not RSContainerDB.IsRepeatable(entityID)) then
 		current_notifications[entityID] = currentTime
-
 	else
 		current_notifications[vignetteID] = currentTime
-
 	end
 end
 
-function RSNotificationTracker.IsAlreadyNotificated(vignetteID, isNavigating, entityID, trackingSystem)
-
+function RSNotificationTracker.IsAlreadyNotificated(vignetteID, isNavigating, entityID, trackingSystem)	
 	if (isNavigating) then
 		return false
 	end
-
+	
 	if (current_notifications[vignetteID] or (entityID and current_notifications[entityID])) then
 		return true
 	end

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -78,7 +77,6 @@ ns.groups.ELUSIVE_CREATURE = Group('elusive_creature', 644271, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
-
         if not ns.professions.SKINNING:HasProfession() then return false end
         return ns.Group.IsEnabled(self)
     end
@@ -133,7 +131,6 @@ ns.groups.RICH_SOIL = Group('rich_soil', 4554355, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
-
         if not ns.professions.HERBALISM:HasProfession() then return false end
         return Group.IsEnabled(self)
     end
@@ -158,7 +155,6 @@ ns.groups.SIGNAL_TRANSMITTER = Group('signal_transmitter', 4548860, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
-
         if not ns.professions.ENGINEERING:HasProfession() then
             return false
         end
@@ -931,7 +927,6 @@ local Fragment = Class('Fragment', Collectible, {
 })
 
 function Fragment.getters:note()
-
     return not C_QuestLog.IsQuestFlaggedCompleted(70231) and
                L['fragment_requirement_note']
 end
@@ -991,7 +986,6 @@ local Scoutpack = Class('Scoutpack', Node, {
         Item({item = 198843, quest = 70392}),
         Item({item = 192055}),
         Currency({id = 2003})
-
     }
 })
 
@@ -1180,7 +1174,6 @@ local WarSupply = Class('WarSupply', Node, {
     note = L['war_supply_chest_note'],
     requires = ns.requirement.WarMode,
     rewards = {
-
         Achievement({id = 16613, criteria = {id = 1, qty = true}}),
         Recipe({item = 201257, profession = 165}),
         Recipe({item = 201259, profession = 165}),
@@ -1210,6 +1203,130 @@ ns.Intervals.Interval14h = Class('Interval14h', ns.Interval, {
     text = L['rare_14h']
 })
 
+ns.Intervals.Interval14hRares = {
+    [0] = {npc = 193210, map = 2025},
+    [1] = {npc = 186827, map = 2022},
+    [2] = {npc = 193251, map = 2024},
+    [3] = {npc = 193227, map = 2023},
+    [4] = {npc = 193240, map = 2025},
+    [5] = {npc = 193132, map = 2022},
+    [6] = {npc = 193234, map = 2025},
+    [7] = {npc = 193688, map = 2025, placeholder = true},
+    [8] = {npc = 193149, map = 2024},
+    [9] = {npc = 193173, map = 2023},
+    [10] = {npc = 193666, map = 2025},
+    [11] = {npc = 193120, map = 2022},
+    [12] = {npc = 193246, map = 2025},
+    [13] = {npc = 193118, map = 2022},
+    [14] = {npc = 196010, map = 2023},
+    [15] = {npc = 193146, map = 2025},
+    [16] = {npc = 186200, map = 2022},
+    [17] = {npc = 193170, map = 2023},
+    [18] = {npc = 193176, map = 2025},
+    [19] = {npc = 193228, map = 2022},
+    [20] = {npc = 193123, map = 2023},
+    [21] = {npc = 193258, map = 2025},
+    [22] = {npc = 193152, map = 2022},
+    [23] = {npc = 193269, map = 2024},
+    [24] = {npc = 193235, map = 2023},
+    [25] = {npc = 193220, map = 2025},
+    [26] = {npc = 193135, map = 2022},
+    [27] = {npc = 193212, map = 2023}
+}
+
+function ns.Intervals.Interval14h:NextRare()
+    if not self.id then return nil end
+    local id = (self.id + 1) % 28
+    for _ = 1, 28 do
+        local rare = ns.Intervals.Interval14hRares[id]
+        if rare and not rare.placeholder then return rare end
+        id = (id + 1) % 28
+    end
+    return nil
+end
+
+local function FormatIntervalText(self)
+    local text = ns.Interval.GetText(self)
+    if not text then return nil end
+
+    local lines = {}
+    for line in (text .. '\n'):gmatch('(.-)\n') do
+        if line ~= '' then lines[#lines + 1] = line end
+    end
+
+    local result = {}
+    if lines[1] then result[#result + 1] = lines[1] end
+
+    local label = L['next_time'] or 'Next:'
+    if lines[2] then
+        result[#result + 1] = ''
+        local countdown = lines[2]
+        if countdown:sub(1, #label) == label then
+            countdown = countdown:sub(#label + 1):gsub('^%s+', '')
+        end
+        result[#result + 1] = label .. ' ' .. countdown
+
+        local NextSpawn = self:Next()
+        if NextSpawn then
+            local timeFormat = GetCVarBool('timeMgrUseMilitaryTime') and
+                                   self.format_24hrs or self.format_12hrs
+            local clockText
+            if GetCVarBool('timeMgrUseLocalTime') then
+                clockText = date(timeFormat, NextSpawn) .. ' ' ..
+                                (L['local_time'] or 'Local Time')
+            else
+                clockText = date(timeFormat, ns.ServerClockEpoch(NextSpawn)) ..
+                                ' ' .. (L['server_time'] or 'Server Time')
+            end
+            result[#result + 1] = ns.color.Orange(clockText)
+        end
+    end
+
+    text = table.concat(result, '\n')
+    ns.PrepareLinks(text)
+    return text
+end
+
+function ns.Intervals.Interval14h:GetText()
+    local NextSpawn, TimeLeft = self:Next()
+    if not NextSpawn then return nil end
+
+    local label = L['next_time'] or 'Next:'
+    local countdown = ns.FormatCountdown(TimeLeft)
+    local color = ns.color.Orange
+    if TimeLeft < self:Threshold('yellow', self.interval) then
+        color = ns.color.Yellow
+    end
+    if TimeLeft < self:Threshold('green', self.interval) then
+        color = ns.color.Green
+    end
+    countdown = color(countdown)
+
+    local timeFormat = GetCVarBool('timeMgrUseMilitaryTime') and
+                           self.format_24hrs or self.format_12hrs
+    local clockText
+    if GetCVarBool('timeMgrUseLocalTime') then
+        clockText = date(timeFormat, NextSpawn) .. ' ' ..
+                        (L['local_time'] or 'Local Time')
+    else
+        clockText = date(timeFormat, ns.ServerClockEpoch(NextSpawn)) ..
+                        ' ' .. (L['server_time'] or 'Server Time')
+    end
+
+    local timeBlock = label .. ' ' .. countdown .. '\n' ..
+                          ns.color.Orange(clockText)
+
+    local nextRare = self:NextRare()
+    local template = L['rare_14h']
+    if not template or not nextRare then return timeBlock end
+
+    local mapInfo = C_Map.GetMapInfo(nextRare.map)
+    local zone = mapInfo and mapInfo.name or ''
+    local text = format(template, '{npc:' .. nextRare.npc .. '}', zone, timeBlock)
+    ns.PrepareLinks(text)
+    return text
+end
+
 ns.Intervals.BrackenhideInterval = Class('BrackenhideInterval', ns.Interval, {
     initial = {
         us = 1672531800,
@@ -1221,6 +1338,8 @@ ns.Intervals.BrackenhideInterval = Class('BrackenhideInterval', ns.Interval, {
     interval = 2400,
     text = L['brackenhide_rare_note']
 })
+
+function ns.Intervals.BrackenhideInterval:GetText() return FormatIntervalText(self) end
 
 ns.Intervals.FeastInterval = Class('FeastInterval', ns.Interval, {
     initial = {
@@ -1235,6 +1354,8 @@ ns.Intervals.FeastInterval = Class('FeastInterval', ns.Interval, {
     text = L['bisquis_note']
 })
 
+function ns.Intervals.FeastInterval:GetText() return FormatIntervalText(self) end
+
 ns.Intervals.AylaagCampInterval = Class('AylaagCampInterval', ns.Interval, {
     initial = {
         us = 1677456000,
@@ -1247,6 +1368,8 @@ ns.Intervals.AylaagCampInterval = Class('AylaagCampInterval', ns.Interval, {
     id = 0,
     text = L['aylaag_camp_note']
 })
+
+function ns.Intervals.AylaagCampInterval:GetText() return FormatIntervalText(self) end
 
 local ELEMENTAL_STORM_AREA_POIS = {
     [7221] = 'thunderstorm',
@@ -1492,7 +1615,6 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['thunderstorm'][3],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['thunderstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['thunderstorm'][2],
-
         Spacer(), Section(L['elemental_storm_sandstorm']),
         getStormAchievement(self.mapID, 'sandstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['sandstorm'],
@@ -1502,7 +1624,6 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['sandstorm'][2],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['sandstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['sandstorm'][2],
-
         Spacer(), Section(L['elemental_storm_firestorm']),
         getStormAchievement(self.mapID, 'firestorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['firestorm'],
@@ -1514,7 +1635,6 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['firestorm'][4],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['firestorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['firestorm'][2],
-
         Spacer(), Section(L['elemental_storm_snowstorm']),
         getStormAchievement(self.mapID, 'snowstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['snowstorm'],
@@ -1525,7 +1645,6 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['snowstorm'][3],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['snowstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['snowstorm'][2],
-
         Spacer(), ELEMENTAL_STORM_FORMULA_REWARDS['all']
     }
 end

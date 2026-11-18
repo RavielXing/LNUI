@@ -7,13 +7,11 @@ local QuestHasPOIInfo = QuestHasPOIInfo or C_QuestLog.QuestHasPOIInfo
 local questsDis, orderedIndexes = {}, {}
 local CONFIG = "!!!163ui!!!/questWatchSort"
 
--- 12.1: GetQuestWatchInfo 已移除，使用安全包装
 local GetQuestWatchInfo_old
 local function SafeGetQuestWatchInfo(index)
     if GetQuestWatchInfo_old then
         return GetQuestWatchInfo_old(index)
     end
-    -- 12.1 替代方案：通过 C_QuestLog 获取
     local questID = C_QuestLog.GetQuestIDForQuestWatchIndex and C_QuestLog.GetQuestIDForQuestWatchIndex(index)
     if not questID then return nil end
     local info = C_QuestLog.GetInfo(C_QuestLog.GetLogIndexForQuestID(questID))
@@ -37,7 +35,6 @@ local lastSortResult = nil
 local sortDirty = true
 
 local function UpdateQuestsDistance()
-    -- 12.1: 大量提前返回，减少无效计算
     if not U1DB.configs[CONFIG] then return end
     if InCombatLockdown() then return end
     local numWatches = GetNumQuestWatches()
@@ -45,7 +42,6 @@ local function UpdateQuestsDistance()
     if QuestMapFrame and QuestMapFrame:IsVisible() then return end
     if ObjectiveTrackerFrame and not ObjectiveTrackerFrame:IsVisible() then return end
 
-    -- 如果追踪数量未变且非强制刷新，跳过距离计算
     if numWatches == lastQuestCount and not sortDirty then
         return
     end
@@ -86,11 +82,6 @@ local function UpdateQuestsDistance()
             end
         end
 
-        -- 12.1: 限制强制刷新频率，最多每 1 秒一次
-        -- 12.1.5: ObjectiveTracker 更新链带 secret-aura 守卫（WoWUIBugs #882）。
-        -- 从不安全上下文直接调用 ObjectiveTracker_Update / UpdatePOIs 会污染
-        -- 整条更新链（LayoutContents -> ShouldShowMawBuffs -> 读光环被拒），
-        -- 导致任务追踪器永久停止刷新。必须用 securecall 在受保护环境中触发。
         if ObjectiveTrackerFrame and ObjectiveTrackerFrame:IsVisible() and not InCombatLockdown() then
             if not frame.nextForcedUpdate or GetTime() > frame.nextForcedUpdate then
                 frame.nextForcedUpdate = GetTime() + 1.0
@@ -161,11 +152,10 @@ frame:SetScript("OnEvent", function(self, event)
     end
 end)
 
--- 12.1: OnUpdate 增加更长的间隔和随机抖动，避免与其他插件同频
 local timer = math.random() * 0.5
 frame:SetScript("OnUpdate", function(self, elapsed)
     timer = timer + elapsed
-    if timer > 0.8 then  -- 从 0.5 延长到 0.8
+    if timer > 0.8 then
         timer = 0
         UpdateQuestsDistance()
     end

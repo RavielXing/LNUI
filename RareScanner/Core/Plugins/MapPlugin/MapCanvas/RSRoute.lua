@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -127,8 +126,8 @@ local function GetRouteFrame()
 end
 
 local function ClearRoute()
-    for _, line in ipairs(linePool) do
-        line:Hide()
+    for _, line in ipairs(linePool) do 
+        line:Hide() 
     end
 end
 
@@ -146,11 +145,11 @@ local function AcquireLine(parent)
 end
 
 local function GetMinimapRouteFrame()
-    if (minimapRouteFrame) then
-        return minimapRouteFrame
+    if (minimapRouteFrame) then 
+        return minimapRouteFrame 
     end
-    if (not Minimap) then
-        return nil
+    if (not Minimap) then 
+        return nil 
     end
 
     minimapRouteFrame = CreateFrame("Frame", nil, Minimap)
@@ -160,8 +159,8 @@ local function GetMinimapRouteFrame()
 end
 
 local function ClearMinimapRoute()
-    for _, line in ipairs(minimapLinePool) do
-        line:Hide()
+    for _, line in ipairs(minimapLinePool) do 
+        line:Hide() 
     end
 end
 
@@ -188,10 +187,10 @@ end
 local function IsPointInsideMinimapShape(u, v)
     local shapeName = (GetMinimapShape and GetMinimapShape()) or "ROUND"
     local shape = minimap_shapes[shapeName] or minimap_shapes["ROUND"]
-
+    
     local quadIdx = (u < 0) and 1 or 3
     local isRound = (v < 0) and shape[quadIdx + 1] or shape[quadIdx]
-
+    
     if (isRound) then
         return (u * u + v * v) <= (MINIMAP_EDGE_RATIO * MINIMAP_EDGE_RATIO)
     else
@@ -250,10 +249,10 @@ local function ClipSegmentToMinimapShape(u1, v1, u2, v2)
         local low, high = 0, tClosest
         for _ = 1, 8 do
             local mid = (low + high) * 0.5
-            if (IsPointInsideMinimapShape(u1 + mid * dx, v1 + mid * dy)) then
-                high = mid
-            else
-                low = mid
+            if (IsPointInsideMinimapShape(u1 + mid * dx, v1 + mid * dy)) then 
+                high = mid 
+            else 
+                low = mid 
             end
         end
         t0 = high
@@ -263,16 +262,16 @@ local function ClipSegmentToMinimapShape(u1, v1, u2, v2)
         local low, high = tClosest, 1
         for _ = 1, 8 do
             local mid = (low + high) * 0.5
-            if (IsPointInsideMinimapShape(u1 + mid * dx, v1 + mid * dy)) then
-                low = mid
-            else
-                high = mid
+            if (IsPointInsideMinimapShape(u1 + mid * dx, v1 + mid * dy)) then 
+                low = mid 
+            else 
+                high = mid 
             end
         end
         t1 = low
     end
 
-    if (t0 >= t1) then
+    if (t0 >= t1) then 
         return nil, nil, nil, nil, false end
 
     return u1 + t0 * dx, v1 + t0 * dy, u1 + t1 * dx, v1 + t1 * dy, true
@@ -291,8 +290,8 @@ local function DrawSegment(parent, mapWidth, mapHeight, p1, p2, r, g, b, a, zoom
     local dx, dy = endX - startX, endY - startY
     local dist = math.sqrt(dx * dx + dy * dy)
 
-    if (dist <= 0.1) then
-        return
+    if (dist <= 0.1) then 
+        return 
     end
 
     local line = AcquireLine(parent)
@@ -326,13 +325,12 @@ local function DrawSegment(parent, mapWidth, mapHeight, p1, p2, r, g, b, a, zoom
         rightWing:SetEndPoint("TOPLEFT", parent, wing2X, wing2Y)
     end
 end
-
 local progressBar = nil
 local activeCalculationRoutine = nil
 
 local function GetProgressBar()
-    if (progressBar) then
-        return progressBar
+    if (progressBar) then 
+        return progressBar 
     end
 
     local parent = (WorldMapFrame and WorldMapFrame.ScrollContainer) or WorldMapFrame
@@ -381,10 +379,10 @@ end
 
 local function ShowProgressBar(percent)
     local bar = GetProgressBar()
-    if (not bar) then
-        return
+    if (not bar) then 
+        return 
     end
-
+    
     local r, g, b = RSConfigDB.GetRouteColour()
     bar.statusBar:SetStatusBarColor(r, g, b, 0.85)
     bar.statusBar:SetValue(percent)
@@ -403,19 +401,19 @@ end
 
 local function SolveHeldKarpAsync(startPos, targets, onFinishedCallback)
     local n = #targets
-    if (n == 0) then
-        if (onFinishedCallback) then
-            onFinishedCallback({})
+    if (n == 0) then 
+        if (onFinishedCallback) then 
+            onFinishedCallback({}) 
         end
 
-        return
+        return 
     end
-    if (n == 1) then
-        if (onFinishedCallback) then
-            onFinishedCallback({ targets[1] })
+    if (n == 1) then 
+        if (onFinishedCallback) then 
+            onFinishedCallback({ targets[1] }) 
         end
 
-        return
+        return 
     end
 
     if (activeCalculationRoutine) then
@@ -459,7 +457,7 @@ local function SolveHeldKarpAsync(startPos, targets, onFinishedCallback)
     activeCalculationRoutine = hkRoutine
 
     hkRoutine:Init(
-        totalSteps,
+        totalSteps, 
         function(ctx, step)
             if (activeCalculationRoutine ~= hkRoutine) then
                 return
@@ -539,11 +537,11 @@ function RSRoute.RedrawCurrentRoute()
     end
 
     local frame = GetRouteFrame()
-    if (not frame or not WorldMapFrame:IsShown()) then
+    if (not frame or not WorldMapFrame:IsShown()) then 
         return end
 
     local currentMapID = RSWorldMap.mapID or WorldMapFrame:GetMapID()
-    if (not currentMapID or currentMapID ~= activeRoute.mapID) then
+    if (not currentMapID or currentMapID ~= activeRoute.mapID) then 
         return
     end
 
@@ -551,7 +549,7 @@ function RSRoute.RedrawCurrentRoute()
     if (not playerPos) then return end
 
     local mapWidth, mapHeight = frame:GetWidth(), frame:GetHeight()
-    if (not mapWidth or mapWidth == 0 or not mapHeight or mapHeight == 0) then
+    if (not mapWidth or mapWidth == 0 or not mapHeight or mapHeight == 0) then 
         return end
 
     local zoomFactor = GetCanvasZoomFactor()
@@ -581,17 +579,17 @@ function RSRoute.UpdateMinimapRoute()
     end
 
     local playerMapID = C_Map.GetBestMapForUnit("player")
-    if (not playerMapID or playerMapID ~= activeRoute.mapID) then
-        return
+    if (not playerMapID or playerMapID ~= activeRoute.mapID) then 
+        return 
     end
 
     if (RSConfigDB and RSConfigDB.IsShowingMinimapRoute and not RSConfigDB.IsShowingMinimapRoute()) then return end
-    if (not Minimap or not Minimap:IsShown() or not HBD) then
+    if (not Minimap or not Minimap:IsShown() or not HBD) then 
         return
     end
 
     local playerWX, playerWY, playerInstance = HBD:GetPlayerWorldPosition()
-    if (not playerWX or not playerWY) then
+    if (not playerWX or not playerWY) then 
         return
     end
 
@@ -604,8 +602,8 @@ function RSRoute.UpdateMinimapRoute()
         mapRadius = (MINIMAP_SIZE[indoors] and MINIMAP_SIZE[indoors][zoom] or 200) / 2
     end
 
-    if (not mapRadius or mapRadius <= 0) then
-        return
+    if (not mapRadius or mapRadius <= 0) then 
+        return 
     end
 
     local rotateMinimap = GetCVar("rotateMinimap") == "1"
@@ -633,7 +631,7 @@ function RSRoute.UpdateMinimapRoute()
     end
 
     local parentFrame = GetMinimapRouteFrame()
-    if (not parentFrame) then
+    if (not parentFrame) then 
         return
     end
 
@@ -696,8 +694,8 @@ local function StartMinimapUpdateTicker()
 end
 
 local function StopMinimapUpdateTicker()
-    if (minimapUpdateFrame) then
-        minimapUpdateFrame:Hide()
+    if (minimapUpdateFrame) then 
+        minimapUpdateFrame:Hide() 
     end
 
     ClearMinimapRoute()
@@ -715,12 +713,12 @@ local function OnCheckProximity()
     end
 
     local playerPos = C_Map.GetPlayerMapPosition(activeRoute.mapID, "player")
-    if (not playerPos) then
+    if (not playerPos) then 
         return
     end
 
     local currentTarget = activeRoute.nodes[1]
-    if (not currentTarget) then
+    if (not currentTarget) then 
         return end
 
     local distanceYards = RSUtils.GetDistanceInYards(activeRoute.mapID, playerPos.x, playerPos.y, currentTarget.x, currentTarget.y)
@@ -742,32 +740,32 @@ local function OnCheckProximity()
 end
 
 local function IsValidNpcTarget(poi)
-    if (not poi or not poi.isNpc or not poi.x or not poi.y) then
-        return false
+    if (not poi or not poi.isNpc or not poi.x or not poi.y) then 
+        return false 
+    end
+    
+    if (not RSConfigDB.IsShowingNpcs()) then 
+        return false 
     end
 
-    if (not RSConfigDB.IsShowingNpcs()) then
-        return false
+    if (poi.isDead or RSNpcDB.IsNpcKilled(poi.entityID)) then 
+        return false 
     end
 
-    if (poi.isDead or RSNpcDB.IsNpcKilled(poi.entityID)) then
-        return false
+    if (poi.isFriendly or RSNpcDB.IsInternalNpcFriendly(poi.entityID)) then 
+        return false 
     end
 
-    if (poi.isFriendly or RSNpcDB.IsInternalNpcFriendly(poi.entityID)) then
-        return false
+    if (not poi.isDiscovered and not RSConfigDB.IsShowingNotDiscoveredNpcs()) then 
+        return false 
     end
 
-    if (not poi.isDiscovered and not RSConfigDB.IsShowingNotDiscoveredNpcs()) then
-        return false
+    if (RSConfigDB.IsNpcFiltered(poi.entityID) or RSConfigDB.IsNpcFilteredOnlyWorldmap(poi.entityID)) then 
+        return false 
     end
 
-    if (RSConfigDB.IsNpcFiltered(poi.entityID) or RSConfigDB.IsNpcFilteredOnlyWorldmap(poi.entityID)) then
-        return false
-    end
-
-    if (poi.custom and poi.group and RSConfigDB.IsCustomNpcGroupFiltered(poi.group)) then
-        return false
+    if (poi.custom and poi.group and RSConfigDB.IsCustomNpcGroupFiltered(poi.group)) then 
+        return false 
     end
 
     return true
@@ -779,7 +777,7 @@ function RSRoute.GetRoutableTargets(mapID)
     end
 
     local POIs = RSMap.GetMapPOIs(mapID, true, false)
-    if (not POIs or #POIs == 0) then
+    if (not POIs or #POIs == 0) then 
         return {} end
 
     local targets = {}
@@ -806,18 +804,18 @@ function RSRoute.GetRoutableTargets(mapID)
 end
 
 function RSRoute.StartNewRoute()
-    if (IsInInstance()) then
-        return
+    if (IsInInstance()) then 
+        return 
     end
 
     local mapID = C_Map.GetBestMapForUnit("player")
-    if (not mapID) then
-        return
+    if (not mapID) then 
+        return 
     end
 
     local playerPos = C_Map.GetPlayerMapPosition(mapID, "player")
-    if (not playerPos) then
-        return
+    if (not playerPos) then 
+        return 
     end
 
     local targets = RSRoute.GetRoutableTargets(mapID)
@@ -842,7 +840,7 @@ function RSRoute.StartNewRoute()
 end
 
 function RSRoute.ToggleOrRestartRoute()
-    if (IsInInstance()) then
+    if (IsInInstance()) then 
         return
     end
 
@@ -884,8 +882,8 @@ function RSRoute.IsCompleted()
 end
 
 function RSRoute.OnMapEntitiesChanged()
-    if (not RSRoute.HasActiveRoute() or RSRoute.IsCompleted()) then
-        return
+    if (not RSRoute.HasActiveRoute() or RSRoute.IsCompleted()) then 
+        return 
     end
 
     local currentTargets = RSRoute.GetRoutableTargets(activeRoute.mapID)
@@ -918,8 +916,8 @@ function RSRoute.OnEntityFound(entityID, mapID, realX, realY)
 
     local fixedX = RSUtils.FixCoord(realX)
     local fixedY = RSUtils.FixCoord(realY)
-    if (not fixedX or not fixedY) then
-        return
+    if (not fixedX or not fixedY) then 
+        return 
     end
 
     for _, node in ipairs(activeRoute.nodes) do
@@ -936,11 +934,11 @@ function RSRoute.OnEntityFound(entityID, mapID, realX, realY)
 end
 
 function RSRoute.OnEntityDead(entityID)
-    if (not RSRoute.HasActiveRoute() or RSRoute.IsCompleted()) then
-        return
+    if (not RSRoute.HasActiveRoute() or RSRoute.IsCompleted()) then 
+        return 
     end
-    if (not RSNpcDB.IsNpcKilled(entityID)) then
-        return
+    if (not RSNpcDB.IsNpcKilled(entityID)) then 
+        return 
     end
 
     for i, node in ipairs(activeRoute.nodes) do

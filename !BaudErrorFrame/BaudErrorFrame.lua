@@ -1,10 +1,6 @@
 local Settings = Settings;
 local tostring = tostring;
 
--- 12.x 暴雪"机密值(Secret Values)"安全机制：
--- 受保护代码产生的错误消息是机密字符串，可以通过拼接/比较传递，
--- 但在污染(插件)执行状态下传给 SetText 会被引擎拒绝。
--- 此函数在入口处将其替换为普通字符串占位符。
 local issecretvalue = issecretvalue;
 local SecretPlaceholder = "|cffff7f00[受保护的错误信息(被暴雪安全机制隐藏)]|r";
 
@@ -293,7 +289,6 @@ do
         if method then
             local ok = pcall(secureCall, method, editBox, text);
             if not ok then
-                -- 兜底：用空字符串重试，避免再次触发错误处理器形成循环
                 pcall(method, editBox, "");
             end
         end
@@ -318,8 +313,51 @@ local CheckButtons = {
     {Text="重登录时不清除错误信息", SavedVar="SaveToVariable", Default=false},
     {Text="在聊天窗中显示错误信息", SavedVar="Messages", Default=false},
     {Text="显示'插件被阻止'的错误(安全污染)", SavedVar="Taint", Default=false},
+    {Text="屏蔽聊天窗'插件导致界面行为失效'提示", SavedVar="Silent", Default=true},
     {Text="播放音效", SavedVar="PlaySound", Default=false},
 };
+
+local BlockedChatPatterns = {
+    "导致界面行为失效",
+    "界面行为失效",
+    "只对暴雪的UI开放",
+    "只對暴雪的UI開放",
+    "has been blocked from an action",
+    "tried to call the protected function",
+    "only available to the Blizzard UI",
+};
+
+local function BaudIsBlockedChatText(Text)
+    if type(Text) ~= "string" then
+        return false;
+    end
+    for Index = 1, #BlockedChatPatterns do
+        if Text:find(BlockedChatPatterns[Index], 1, true) then
+            return true;
+        end
+    end
+    return false;
+end
+
+local function BaudBlockedChatIsSilent(Text)
+    if not Config or not Config.Silent then
+        return false;
+    end
+    local ok, Blocked = pcall(BaudIsBlockedChatText, Text);
+    return ok and Blocked;
+end
+
+local function BaudBlockedChatFilter(self, Event, Text)
+    return BaudBlockedChatIsSilent(Text);
+end
+
+do
+    local ChatFrameUtil = _G.ChatFrameUtil;
+    local AddFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or _G.ChatFrame_AddMessageEventFilter;
+    if type(AddFilter) == "function" then
+        pcall(AddFilter, "CHAT_MSG_SYSTEM", BaudBlockedChatFilter);
+    end
+end
 
 local function BaudErrorFrameCreateLocalButton()
     local btn = WW:Button(nil,BaudErrorFrameEditBox):Size(36, 12):SetButtonFont(ChatFontSmall):SetAlpha(0.5)
@@ -363,7 +401,7 @@ local function BaudErrorFrameEditBoxUpdate()
 end
 
 local function BaudErrorFrameShowError(Error)
-    if Config.Messages then
+    if Config.Messages and not BaudBlockedChatIsSilent(Error) then
         DEFAULT_CHAT_FRAME:AddMessage(Error,0.8,0.1,0.1);
     end
     if(GetTime() > SoundTime)and Config.PlaySound then

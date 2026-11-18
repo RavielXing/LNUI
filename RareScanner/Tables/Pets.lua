@@ -1,4 +1,3 @@
-
 local FOLDER_NAME, private = ...
 
 private.DROPPED_PET_IDS = {

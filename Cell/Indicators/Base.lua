@@ -450,8 +450,6 @@ local function Shared_SetupGlow(frame, glowOptions)
     end
 end
 
--- Glow timing (every indicator with a 發光 section: icon / icons / bar / bars / rect / block /
-
 local function GlowWindowed(frame)
     return frame.glowTiming == "pandemic"
 end
@@ -753,8 +751,6 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
         end
 
         if Cell.isMidnight then
-
-            -- overlap -- e.g. Blizzard "29分" (localized, rounds up) on top of Cell's "28m"
 
             frame.duration:Hide()
             frame:SetScript("OnUpdate", nil)

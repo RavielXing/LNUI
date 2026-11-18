@@ -2,7 +2,6 @@ local _, MDT = ...
 local tinsert, tremove = table.insert, table.remove
 
 local DIM = 0.4
-
 local TOP_SUBLEVEL = 7
 
 function MDT:PullTone(r, g, b, bright)
@@ -190,7 +189,6 @@ function MDT:DrawHull(vertices, pullColor, pullIdx)
   local sizeMultiplier = 0.8
   local hull = convex_hull(vertices)
   if hull then
-
     hull = expand_polygon(hull, 30)
     hull = convex_hull(hull)
     if not hull then return end
@@ -198,7 +196,6 @@ function MDT:DrawHull(vertices, pullColor, pullIdx)
       local a = hull[i]
       local b = hull[1]
       if i ~= #hull then b = hull[i + 1] end
-
       MDT:DrawHullLine(a[1], a[2], b[1], b[2], sizeMultiplier * 3 * (MDT.scaleMultiplier[MDT:GetDB().currentDungeonIdx] or 1), pullColor, isCurrent,
         true, pullIdx % 15 - 8, 1, pullIdx)
     end
@@ -235,11 +232,9 @@ local function getPullsToDraw(newPulls)
   end
 
   for pullIdx, pull in pairs(newPulls) do
-
     if not previousPulls[pullIdx] then
       changedPulls[pullIdx] = pull
     else
-
       local changed = false
       for enemyIdx, clones in pairs(pull) do
         if type(enemyIdx) == "number" then
@@ -266,16 +261,13 @@ local function getPullsToDraw(newPulls)
       if changed then
         changedPulls[pullIdx] = pull
       end
-
     end
   end
 
   for pullIdx, pull in pairs(previousPulls) do
-
     if not newPulls[pullIdx] then
       removedPulls[pullIdx] = true
     else
-
       for enemyIdx, clones in pairs(pull) do
         if type(enemyIdx) == "number" then
           if newPulls[pullIdx][enemyIdx] then
@@ -306,7 +298,6 @@ end
 function MDT:DrawAllHulls(pulls, force)
   MDT:CancelAsync("DrawAllHulls")
   MDT:Async(function()
-
     local preset = MDT:GetCurrentPreset()
     pulls = pulls or preset.value.pulls
     local pullsToDraw, removedPulls
@@ -333,7 +324,6 @@ function MDT:DrawAllHulls(pulls, force)
       outlines[pullIdx] = MDT:DrawHull(vertices, { r = r, g = g, b = b, a = 1 }, pullIdx)
       coroutine.yield()
     end
-
     MDT:PlacePullLabels(pulls, outlines)
     previousPulls = CopyTable(pulls)
   end, "DrawAllHulls", true)
@@ -344,11 +334,9 @@ function MDT:FindClosestPull(x, y)
   local blips = MDT:GetDungeonEnemyBlips()
   local vertices, hull, center
   local centers = {}
-
   for pullIdx, p in pairs(preset.value.pulls) do
     vertices = getPullVertices(p, blips)
     hull = convex_hull(vertices)
-
     if hull and hull[#hull] then
       if #hull > 2 then
         center = centroid(hull)
@@ -366,7 +354,6 @@ function MDT:FindClosestPull(x, y)
       end
     end
   end
-
   local centerDist = math.huge
   local centerIndex
   for k, center in pairs(centers) do

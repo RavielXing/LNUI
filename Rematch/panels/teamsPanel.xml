@@ -2,7 +2,6 @@
 
     <Frame parentKey="TeamsPanel" parent="RematchFrame">
         <Frames>
-            <!-- Top contains the All button, search box and Teams button -->
             <Frame parentKey="Top" inherits="RematchPanelInsetFrameTemplate">
                 <Size x="0" y="29"/>
                 <Anchors>
@@ -33,7 +32,6 @@
                     </EditBox>
                 </Frames>
             </Frame>
-            <!-- List is the main list of teams (with group headers) -->
             <Frame parentKey="List" inherits="RematchAutoScrollBoxTemplate">
                 <Anchors>
                     <Anchor point="TOPLEFT" relativeKey="$parent.Top" relativePoint="BOTTOMLEFT" x="0" y="-2"/>

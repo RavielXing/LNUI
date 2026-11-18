@@ -1,14 +1,4 @@
 <Ui>
-	<!--
-*******************************************************************************
-	ColumnDisplayTemplate
-	This template will handle the column headers for a list. Currently, any
-	adjoining scroll frame or list needs to be spaced manually to line up with
-	the columns. It might be cool to support an API for displaying data with
-	default behavior. That would lose us some flexibility though, and is
-	outside the current scope (when this comment was written).
-*******************************************************************************
--->
 
 	<Button name="AuctionatorRetailImportColumnDisplayButtonShortTemplate" virtual="true">
 		<Size x="10" y="19"/>

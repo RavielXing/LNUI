@@ -6,37 +6,26 @@ local Layout, Model = MDT.PullLabelLayout, MDT.SidebarModel
 local max, pairs, ipairs, unpack = math.max, pairs, ipairs, unpack
 
 local HEIGHT = 12
-
 local NUMBER_FONT, TOTAL_FONT = 0.72, 0.52
-
 local NUMBER_PAD = 0.15
 local TOTAL_PAD_LEFT, TOTAL_PAD_RIGHT = 0.15, 0.2
-
 local TEXT_DROP = 0.075
-
 local EDGE = 0.07
 local LEADER_THICKNESS = 0.09
-
 local LABEL_PAD = 0.12
 local CIRCLE = "Interface\\AddOns\\MythicDungeonTools\\Textures\\Circle_White"
-
 local PORTRAIT_RADIUS = 10
 local LABEL_LEVEL, RAISED_LEVEL = 100, 105
-
 local WALK_SECONDS = 2
 
 local CARD_WIDTH = 250
 local UNKNOWN_SPELL_ICON = 134400
-
 local CARD_OFFSET = 8
 local CARD_PAD_X, CARD_PAD_Y = "md", "sm"
 
 local labels, spareLabels = {}, {}
-
 local lit = {}
-
 local outlines = {}
-
 local dragging, hovered
 local card
 
@@ -44,7 +33,6 @@ local OBSTACLE_POOLS = { "MapLinkPinTemplate", "DeathReleasePinTemplate", "Vigne
 
 local function tone(label, bright)
   label.bright = bright
-
   local color = label.item.color
   local r, g, b = MDT:PullTone(color[1], color[2], color[3], bright)
   for _, part in ipairs({ label.edgeLeft, label.edgeRight }) do part:SetVertexColor(r, g, b, 1) end
@@ -78,13 +66,11 @@ end
 
 local SPELL_ICON_SIZE = 20
 local MAX_CASTER_ICONS = 8
-
 local CASTER_PORTRAIT_SIZE = 30
 local DEFAULT_DISPLAY_ID = 39490
 local PORTRAIT_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
 local MIN_SPELL_NAME_WIDTH = 70
-
 local SPELL_NAME_SLACK = 2
 
 local function headingWidth(text)
@@ -99,7 +85,6 @@ end
 
 local function spellChip(parent, spellId, count, width)
   if not C_Spell.IsSpellDataCached(spellId) then C_Spell.RequestLoadSpellData(spellId) end
-
   local info = C_Spell.GetSpellInfo(spellId)
   local icon = info and C_Spell.GetSpellTexture(spellId) or UNKNOWN_SPELL_ICON
   local chip = UI.Row(parent, { gap = "xs", valign = "center", wrap = true })
@@ -117,7 +102,6 @@ local function spellChip(parent, spellId, count, width)
     UI.Text(chip, { id = "more", text = more, font = "heading", color = "text.secondary", wrap = false })
     used = used + headingWidth(more) + gap
   end
-
   local left = width - used % (width + gap)
   UI.Text(chip, { id = "spellName", text = info and info.name or tostring(spellId), font = "heading",
     width = (left >= MIN_SPELL_NAME_WIDTH and left or width) - SPELL_NAME_SLACK })
@@ -128,13 +112,11 @@ local function casterBlock(parent, id, caster, width)
   local portrait = UI.Stack(row, { id = "portrait", width = CASTER_PORTRAIT_SIZE, height = CASTER_PORTRAIT_SIZE, autoHeight = false })
   local columnWidth = width - CASTER_PORTRAIT_SIZE - Theme.Space("sm")
   local column = UI.Stack(row, { id = "column", gap = "xs", width = columnWidth })
-
   local name = L[caster.name]
   if caster.cloneIdx then name = name.." #"..caster.cloneIdx end
   if caster.count > 1 then name = name.." "..UI.Color.Escape(Theme.Rgba("text.muted"), "x"..caster.count) end
   UI.Text(column, { id = "name", text = name, font = "heading", width = columnWidth })
   local spells = UI.Stack(column, { id = "spells", gap = "xs" })
-
   for _, spellId in ipairs(caster.spellIds) do spellChip(spells, spellId, #caster.spellIds == 1 and caster.count or 1, columnWidth) end
   return portrait
 end
@@ -186,10 +168,8 @@ local function fillCard(item, pull)
   content:Batch(function()
     UI.Text(content, { id = "title", text = UI.Color.Escape(item.color, string.format(L["Pull %d"], item.index)), font = "title" })
     local stats = UI.Stack(content, { id = "stats", gap = 0 })
-
     local forces = MDT:FormatEnemyForces(item.forces, nil, false).." / "..MDT:FormatEnemyForces(item.cumulative, nil, false)
     UI.Text(stats, { id = "forces", text = L["Forces"]..": "..forces, font = "heading", color = "text.secondary" })
-
     local health = string.format(L["%s HP"], MDT:FormatEnemyHealth(item.health))
     if item.baseHealth > 0 then
       health = health.." · "..L["Efficiency Score"]..": "..MDT:GetEfficiencyScoreString(item.forces, item.baseHealth)
@@ -202,7 +182,6 @@ local function fillCard(item, pull)
       for i, caster in ipairs(casters) do places[i] = casterBlock(spells, "caster"..i, caster, contentWidth) end
     end
   end)
-
   showCasterPortraits(places, casters)
 end
 
@@ -212,9 +191,7 @@ local CARD_SPOTS = {
   { "LEFT", "RIGHT", 1, 0 }, { "RIGHT", "LEFT", -1, 0 },
   { "TOP", "BOTTOM", 0, -1 }, { "BOTTOM", "TOP", 0, 1 },
 }
-
 local COVER_WINDOW, COVER_ENEMY, COVER_OUTLINE = 10, 3, 0.3
-
 local OUTLINE_SAMPLES = 5
 
 local function pullEnemyCircles(pull)
@@ -313,7 +290,6 @@ local function showSpellPortraits(pull)
 end
 
 local function onEnter(label)
-
   if dragging or MDT:IsEnemyDragging() then return end
   hovered = label
   MDT:HideEnemyHoverCard()
@@ -391,7 +367,6 @@ local function followCursor(label)
 end
 
 local function moveTo(label, x, y)
-
   local scale = label:GetScale()
   label:ClearAllPoints()
   label:SetPoint("CENTER", MDT.main_frame.mapPanelTile1, "TOPLEFT", x / scale, y / scale)
@@ -485,7 +460,6 @@ end
 local function onDragStop(label)
   label.dragEndedAt = GetTime()
   local dragPull, dropPull = endDrag(label)
-
   local from, into = indexOfPull(dragPull), indexOfPull(dropPull)
   if from and into and from ~= into then
     MDT:RunPullAction("merge", { from }, into)
@@ -500,7 +474,6 @@ local function createLabel()
   label:SetFrameLevel(LABEL_LEVEL)
   label:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   label:RegisterForDrag("LeftButton")
-
   label.edgeLeft = label:CreateTexture(nil, "BACKGROUND", nil, 1)
   label.edgeMiddle = label:CreateTexture(nil, "BACKGROUND", nil, 1)
   label.edgeRight = label:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -509,14 +482,12 @@ local function createLabel()
   for _, round in ipairs({ label.edgeLeft, label.edgeRight, label.fillRight }) do round:SetTexture(CIRCLE) end
   label.number = label:CreateFontString(nil, "OVERLAY")
   label.total = label:CreateFontString(nil, "OVERLAY")
-
   label.leader = label:CreateLine(nil, "BACKGROUND", nil, -8)
   UI.Script(label, "OnEnter", onEnter)
   UI.Script(label, "OnLeave", onLeave)
   UI.Script(label, "OnClick", onClick)
   UI.Script(label, "OnDragStart", onDragStart)
   UI.Script(label, "OnDragStop", onDragStop)
-
   UI.Script(label, "OnHide", function()
     if label.walk then settle(label) end
     endDrag(label)
@@ -527,21 +498,17 @@ end
 
 local function paint(label, item, height)
   label.pullIdx, label.item = item.index, item
-
   if label:GetScale() ~= 1 then
     label:SetScale(1)
     if label ~= dragging then settle(label) end
   end
-
   Fonts.Apply(label.number, NUMBER_FONT * height, "OUTLINE")
   Fonts.Apply(label.total, TOTAL_FONT * height)
   label.number:SetText(tostring(item.index))
-
   label.total:SetText(item.cumulativeText)
   local swatch = max(height, label.number:GetUnboundedStringWidth() + NUMBER_PAD * 2 * height)
   local totalText = label.total:GetUnboundedStringWidth()
   local totalFit = totalText + (TOTAL_PAD_LEFT + TOTAL_PAD_RIGHT) * height
-
   local totalSpace = max(totalFit, height)
   local width = swatch + totalSpace
   local edge = EDGE * height
@@ -656,14 +623,12 @@ function MDT:PlacePullLabels(pulls, pullOutlines)
     pins = mapPins(),
     pad = LABEL_PAD * height,
     bounds = { left = 0, right = map:GetWidth(), top = 0, bottom = -map:GetHeight() },
-
     pause = coroutine.running() and coroutine.yield or nil,
     paths = MDT:ArePullLabelWalksOn(),
   })
   local placed = {}
   for _, request in ipairs(requests) do placed[request.key] = request end
   for index, placement in pairs(placements) do
-
     local label = labels[index]
     if label then
       label.placement, label.outline, label.outlineKey = placement, placed[index].outline, placed[index].outlineKey
@@ -672,7 +637,6 @@ function MDT:PlacePullLabels(pulls, pullOutlines)
         local walk = label.walk
         if placement.path then
           startWalk(label, placement.path)
-
         elseif not (walk and walk.path[#walk.path - 1] == placement.x and walk.path[#walk.path] == placement.y) then
           settle(label)
         end
@@ -681,7 +645,6 @@ function MDT:PlacePullLabels(pulls, pullOutlines)
     end
   end
   refreshTones()
-
   if hovered and card and card:IsShown() then showCard(hovered) end
 end
 

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSTelemetryExport = private.NewLib("RareScannerTelemetryExport")

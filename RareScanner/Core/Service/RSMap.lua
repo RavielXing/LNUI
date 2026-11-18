@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -32,10 +31,9 @@ local function CreateGroups(POIs)
 	wipe(checkedPOIs)
 
 	for _, POI in ipairs (POIs) do
-
 		POI.POIs = nil
 		local POIchecked = false;
-
+		
 		if (not POI.worldmap and POI.grouping) then
 			for _, checkedPOI in ipairs (checkedPOIs) do
 				if (POI.entityID ~= checkedPOI.entityID and not checkedPOI.worldmap) then
@@ -47,7 +45,7 @@ local function CreateGroups(POIs)
 						if (not checkedPOI.POIs) then
 							checkedPOI.POIs = {}
 						end
-
+	
 						tinsert(checkedPOI.POIs, POI)
 						POIchecked = true;
 						break;
@@ -55,7 +53,7 @@ local function CreateGroups(POIs)
 				end
 			end
 		end
-
+	
 		if (not POIchecked) then
 			tinsert(checkedPOIs, POI)
 		end
@@ -64,13 +62,10 @@ local function CreateGroups(POIs)
 	wipe(resultPOIs)
 
 	for _, checkedPOI in ipairs(checkedPOIs) do
-
 		if (not checkedPOI.POIs) then
 			tinsert(resultPOIs, checkedPOI)
-
 		else
 			local tempTable = checkedPOI.POIs
-
 			tinsert(tempTable, checkedPOI)
 			tinsert(resultPOIs, RSGroupPOI.GetGroupPOI(tempTable))
 		end
@@ -82,7 +77,6 @@ end
 local MapPOIs = {}
 
 local function GetMapDragonGlyphsPOIs(mapID)
-
 	if (not RSConfigDB.IsShowingDragonGlyphs()) then
 		return
 	end
@@ -98,7 +92,6 @@ end
 local questTitles = {}
 
 local function RefreshQuestTitles(mapID)
-
 	local questsOnMap = C_TaskQuest.GetQuestsOnMap(mapID)
 	wipe(questTitles)
 	if (questsOnMap) then
@@ -112,7 +105,6 @@ local function RefreshQuestTitles(mapID)
 end
 
 function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
-
 	wipe(MapPOIs)
 
 	if (RSConfigDB.IsZoneFiltered(mapID) or RSConfigDB.IsZoneFilteredOnlyWorldmap(mapID)) then
@@ -122,9 +114,9 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 	RefreshQuestTitles(mapID)
 
 	local vignetteGUIDs = C_VignetteInfo.GetVignettes();
-
+	
 	local areaPOIs = GetAreaPOIsForPlayerByMapIDCached(mapID);
-
+	
 	local npcIDs = RSNpcDB.GetNpcIDsByMapID(mapID)
 	if (RSUtils.GetTableLength(npcIDs) > 0) then
 		for _, npcID in ipairs(npcIDs) do
@@ -134,7 +126,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 			end
 		end
 	end
-
+	
 	local containerIDs = RSContainerDB.GetContainerIDsByMapID(mapID)
 	if (RSUtils.GetTableLength(containerIDs) > 0) then
 		for _, containerID in ipairs(containerIDs) do
@@ -144,7 +136,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 			end
 		end
 	end
-
+	
 	local eventIDs = RSEventDB.GetEventIDsByMapID(mapID)
 	if (RSUtils.GetTableLength(eventIDs) > 0) then
 		for _, eventID in ipairs(eventIDs) do
@@ -154,33 +146,33 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 			end
 		end
 	end
-
+	
 	local entitiesNodb = RSGeneralDB.GetAlreadyFoundEntitiesNoDB()
 	if (entitiesNodb and entitiesNodb[mapID] and entitiesNodb[mapID][C_Map.GetMapArtID(mapID)]) then
 		for _, entityID in ipairs(entitiesNodb[mapID][C_Map.GetMapArtID(mapID)]) do
 			local POI
-
+			
 			local entityInfo = RSGeneralDB.GetAlreadyFoundEntity(entityID, RSConstants.NPC_VIGNETTE)
 			if (entityInfo) then
 				POI = RSNpcPOI.GetMapNpcPOI(entityID, mapID, questTitles, vignetteGUIDs, areaPOIs, onWorldMap, onMiniMap)
 			end
-
+			
 			entityInfo = RSGeneralDB.GetAlreadyFoundEntity(entityID, RSConstants.CONTAINER_VIGNETTE)
 			if (entityInfo) then
 				POI = RSContainerPOI.GetMapContainerPOI(entityID, mapID, vignetteGUIDs, areaPOIs, onWorldMap, onMiniMap)
 			end
-
+			
 			entityInfo = RSGeneralDB.GetAlreadyFoundEntity(entityID, RSConstants.EVENT_VIGNETTE)
 			if (entityInfo) then
 				POI = RSEventPOI.GetMapEventPOI(entityID, mapID, vignetteGUIDs, areaPOIs, onWorldMap, onMiniMap)
 			end
-
+				
 			if (POI) then
 				tinsert(MapPOIs,POI)
 			end
 		end
 	end
-
+	
 	local recentlySeenEntities = RSRecentlySeenTracker.GetAllRecentlySeenSpots()
 	if (RSUtils.GetTableLength(recentlySeenEntities) > 0) then
 		for entityID, entityInfo in pairs (recentlySeenEntities) do
@@ -192,7 +184,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 						recentlySeenInfo.coordX = info.x
 						recentlySeenInfo.coordY = info.y
 						recentlySeenInfo.foundTime = info.time
-
+					
 						local POI = nil
 						if (RSConstants.IsNpcAtlas(info.atlasName)) then
 							RSNpcDB.DeleteNpcKilled(entityID)
@@ -204,9 +196,8 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 							RSEventDB.DeleteEventCompleted(entityID)
 							POI = RSEventPOI.GetMapEventPOI(entityID, mapID, vignetteGUIDs, areaPOIs, onWorldMap, onMiniMap, recentlySeenInfo)
 						end
-
-						if (POI) then
-
+		
+						if (POI) then						
 							local alreadyAdded = false
 							for _, MapPOI in ipairs (MapPOIs) do
 								if (POI.entityID == MapPOI.entityID and POI.x == MapPOI.x and POI.y == MapPOI.y) then
@@ -214,7 +205,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 									break
 								end
 							end
-
+							
 							if (not alreadyAdded) then
 								POI.isRecentlySeenSpot = true
 								tinsert(MapPOIs,POI)
@@ -225,7 +216,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 			end
 		end
 	end
-
+	
 	GetMapDragonGlyphsPOIs(mapID)
 
 	if (onWorldMap) then
@@ -236,7 +227,6 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 end
 
 function RSMap.GetMapEntityPOI(entityID, mapID, onWorldMap, onMiniMap)
-
 	if (RSConfigDB.IsZoneFiltered(mapID) or RSConfigDB.IsZoneFilteredOnlyWorldmap(mapID)) then
 		return
 	end
@@ -258,70 +248,69 @@ function RSMap.GetWorldMapPOI(objectGUID, vignetteInfo, mapID)
 	if (not objectGUID or not mapID) then
 		return nil
 	end
-
+	
 	local _, _, _, _, _, vignetteObjectID = strsplit("-", objectGUID)
-
+		
 	if (vignetteInfo.type == Enum.VignetteType.Treasure or RSConstants.IsContainerAtlas(vignetteInfo.atlasName)) then
 		local containerID = tonumber(vignetteObjectID)
-
+		
 		if (RSConstants.CONTAINERS_WITH_PRE_EVENT[containerID]) then
 			containerID = RSContainerDB.GetFinalContainerID(containerID)
 		end
-
+		
 		local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 		local alreadyFoundInfo = RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE)
-
+		
 		if (containerInfo or alreadyFoundInfo) then
 			return RSContainerPOI.GetContainerPOI(containerID, mapID, containerInfo, alreadyFoundInfo)
 		end
 	elseif ((vignetteInfo.type == Enum.VignetteType.Torghast and not RSUtils.Contains(RSConstants.EVENTS_WITH_NPC_VIGNETTE, tonumber(vignetteObjectID)))
-		or RSConstants.IsNpcAtlas(vignetteInfo.atlasName)
-		or (vignetteInfo.atlasName == RSConstants.NPC_VIGNETTE_BOSS and RSUtils.Contains(RSConstants.WORLDBOSSES, tonumber(vignetteObjectID)))
+		or RSConstants.IsNpcAtlas(vignetteInfo.atlasName) 
+		or (vignetteInfo.atlasName == RSConstants.NPC_VIGNETTE_BOSS and RSUtils.Contains(RSConstants.WORLDBOSSES, tonumber(vignetteObjectID))) 
 		or (RSConstants.IsEventAtlas(vignetteInfo.atlasName) and RSConstants.NPCS_WITH_PRE_EVENT[tonumber(vignetteObjectID)])) then
 		local npcID = tonumber(vignetteObjectID)
 
 		if ((npcID == RSConstants.FORBIDDEN_REACH_ANCESTRAL_SPIRIT or npcID == RSConstants.ZARALEK_CAVERN_LOAM_SCOUT) and RSNpcDB.GetNpcId(vignetteInfo.name, mapID)) then
 			npcID = RSNpcDB.GetNpcId(vignetteInfo.name, mapID)
-
 		elseif (RSConstants.NPCS_WITH_PRE_EVENT[npcID]) then
 			npcID = RSNpcDB.GetFinalNpcID(npcID)
 		end
-
+		
 		local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 		local alreadyFoundInfo = RSGeneralDB.GetAlreadyFoundEntity(npcID, RSConstants.NPC_VIGNETTE)
-
+		
 		if (npcInfo or alreadyFoundInfo) then
 			return RSNpcPOI.GetNpcPOI(npcID, mapID, npcInfo, alreadyFoundInfo)
 		end
 	elseif (RSConstants.IsEventAtlas(vignetteInfo.atlasName) or (vignetteInfo.atlasName == RSConstants.EVENT_SCRAP_VIGNETTE and mapID == RSConstants.UNDERMINE)) then
 		local eventID = tonumber(vignetteObjectID)
-
+		
 		local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
 		local alreadyFoundInfo = RSGeneralDB.GetAlreadyFoundEntity(eventID, RSConstants.EVENT_VIGNETTE)
-
+	
 		if (eventInfo or alreadyFoundInfo) then
 			return RSEventPOI.GetEventPOI(eventID, mapID, eventInfo, alreadyFoundInfo)
 		end
 	end
-
+	
 	return nil
 end
 
 local worldMapButton
 function RSMap.LoadWorldMapButton()
-	if (RSConfigDB.IsShowingWorldmapButton()) then
+	if (RSConfigDB.IsShowingWorldmapButton()) then 
 		local rwm = LibStub('Krowi_WorldMapButtons-1.4')
 		worldMapButton = rwm:Add("RSWorldMapButtonTemplate", 'DROPDOWNBUTTON')
 	end
 end
 
-function RSMap.ToggleWorldmapButton()
+function RSMap.ToggleWorldmapButton() 
 	if (worldMapButton) then
-		if (RSConfigDB.IsShowingWorldmapButton()) then
-			worldMapButton:Show()
-		else
-			worldMapButton:Hide()
-		end
+		if (RSConfigDB.IsShowingWorldmapButton()) then 
+			worldMapButton:Show() 
+		else 
+			worldMapButton:Hide() 
+		end 
 	else
 		RSMap.LoadWorldMapButton()
 	end

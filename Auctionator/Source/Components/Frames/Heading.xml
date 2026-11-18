@@ -1,10 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Frame name="AuctionatorConfigurationHeadingFrame" mixin="AuctionatorConfigurationHeadingMixin" virtual="true">
-    <!--
-      <KeyValues>
-        <KeyValue key="headingText" value="" type="string" />
-      </KeyValues>
-    -->
     <Size y="30" />
     <Scripts>
       <OnLoad method="OnLoad"/>

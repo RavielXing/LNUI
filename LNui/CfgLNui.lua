@@ -15,6 +15,8 @@ local function load(cfg, v, loading, no_reload, plugin, text)
     end
 end
 
+local skipTalkingHeadConfirm = LOCALE_zhCN and "启用后将自动关闭“双击空格关闭台词窗口”功能。\n是否继续?" or "啟用後將自動關閉「雙擊空格關閉臺詞窗口」功能。\n是否繼續?"
+
 U1_NEW_ICON = U1_NEW_ICON or '|TInterface\\OptionsFrame\\UI-OptionsFrame-NewFeatureIcon:0:0:0:-1|t'
 U1RegisterAddon("LNui", {
     title = LOCALE_zhCN and "老农工具箱" or "老农工具箱",
@@ -201,9 +203,12 @@ U1RegisterAddon("LNui", {
         var = "skipTalkingHead",
         default = false,
         text = LOCALE_zhCN and "完全屏蔽剧情台词窗口" or "完全屏蔽剧情台词窗口",
-        confirm = LOCALE_zhCN and "建议通过双击空格关闭台词窗口，\n完全屏蔽可能会导致剧情不连贯。\n您确定吗?" or "建议通过双击空格关闭台词窗口，\n完全屏蔽可能会导致剧情不连贯。\n您确定吗?",
-        tip = LOCALE_zhCN and "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。建议不要启用，提供了双击空格直接关闭当前台词的功能。" or "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。建议不要启用，提供了双击空格直接关闭当前台词的功能。",
-        callback = function(cfg, v, loading) U1Toggle_SkipTalkingHead(v) end,
+        confirm = skipTalkingHeadConfirm,
+        tip = LOCALE_zhCN and "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。" or "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。",
+        callback = function(cfg, v, loading)
+            cfg.confirm = v and nil or skipTalkingHeadConfirm
+            U1Toggle_SkipTalkingHead(v, loading)
+        end,
     },
 
     {
@@ -221,7 +226,8 @@ U1RegisterAddon("LNui", {
         text = LOCALE_zhCN and "双击空格关闭台词窗口" or "雙擊空格關閉臺詞窗口",
         default = true,
         callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
+            if U1Toggle_ShuangJiKongGe then U1Toggle_ShuangJiKongGe(v) end
+            load(cfg, v, loading, true, nil, cfg.text)
         end,
         tip = LOCALE_zhCN and "说明`你可以通过双击空格键，来关闭剧情台词窗口。" or "説明`你可以通過雙擊空格鍵，來關閉劇情臺詞窗口。",
     },

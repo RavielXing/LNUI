@@ -139,4 +139,4 @@ function TomTomExternal:OnLoad()
 	WQT_CallbackRegistry:RegisterCallback("WQT.QuestWatchChanged", self:CreateEnabledCheckCall(OnQuestWatchChanged, "useTomTom"), self);
 	WQT_CallbackRegistry:RegisterCallback("WQT.RegisterdEventTriggered", self:CreateEnabledCheckCall(OnEventTriggered, "useTomTom"), self);
 end
-
+

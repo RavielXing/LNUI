@@ -2,7 +2,7 @@ local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 
-local Rare = ns.node.Rare
+local RareElite = ns.node.RareElite
 local Safari = ns.node.Safari
 
 local Transmog = ns.reward.Transmog
@@ -12,7 +12,7 @@ local POI = ns.poi.POI
 local map = ns.Map({id = 15, settings = true})
 local uldaman = ns.Map({id = 16, settings = true, secret = true})
 
-local Shovelphlange = Class('shovelphlange', Rare, {
+local Shovelphlange = Class('shovelphlange', RareElite, {
     id = 7057,
     location = L['shovelphlange_location'],
     rewards = {

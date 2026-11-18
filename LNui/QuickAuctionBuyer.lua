@@ -1,43 +1,27 @@
 U1PLUG["QuickAuctionBuyer"] = function()
 
--- QuickAuctionBuyer - 拍卖行购物助手
--- 衷心感谢 NGA 论坛 冰摇柠檬、雪白的黑牛 两位基于 WeakAuras 制作的版本。
--- 本版改用魔兽世界原生 UI 模板（ButtonFrameTemplate / PanelTabButtonTemplate / UIPanelScrollFrameTemplate / 原生纹理）重制，零外部美术。作者：pectionly @ NGA ，https://nga.178.com/nuke.php?func=ucp&uid=63034626
-
--- 布局常量
-
--- 每行显示 5 个图标，自动换行；宽 ≈ 5*ICON_SIZE + 4*ICON_HGAP
 local WINDOW_WIDTH       = 330
 local WINDOW_HEIGHT      = 540
 
-local ICON_SIZE          = 37            -- ItemButtonTemplate 默认尺寸
-local ICON_HGAP          = 14            -- 图标列之间水平间距（略宽，不挤）
-local ICON_VGAP          = 26            -- 图标行与行之间的纵向间距（含图标下方文字标签）
-local LABEL_GAP          = 4             -- 图标到下方文字的间距
-local SECTION_HEADER_H   = 22            -- 子类别标题栏高度
+local ICON_SIZE          = 37
+local ICON_HGAP          = 14
+local ICON_VGAP          = 26
+local LABEL_GAP          = 4
+local SECTION_HEADER_H   = 22
 
--- 垂直节奏：「标题 ↔ 图标行 ↔ 下一标题」使用同一间距（像素）
 local SECTION_V_SPACING    = 16
-
--- 留白：
---   FRAME_INSET_MARGIN — 深黑 Inset 与外层金属框
---   CONTENT_MARGIN     — 滚动内容区左/上/底与 Inset 内缘；右侧由滚动条贴齐，不再额外留缝
 
 local FRAME_INSET_MARGIN = 12
 local CONTENT_MARGIN     = 22
-local SCROLLBAR_WIDTH    = 28            -- 原生滚动条占位宽度
+local SCROLLBAR_WIDTH    = 28
 
--- 滚动子内容宽度：左留白 + 可视区 + 滚动条贴右
 local CONTENT_WIDTH = WINDOW_WIDTH - 2 * FRAME_INSET_MARGIN - CONTENT_MARGIN - SCROLLBAR_WIDTH
 
--- 颜色常量（沿用 WoW 标准色）
+local COLOR_TEXT_NORMAL    = {1.0, 0.82, 0.0}
+local COLOR_TEXT_LIGHT     = {1.0, 1.0, 1.0}
+local COLOR_TEXT_DIM       = {0.5, 0.5, 0.5}
+local COLOR_COUNT          = {0.1, 1.0, 0.1}
 
-local COLOR_TEXT_NORMAL    = {1.0, 0.82, 0.0}       -- 金色（标题/选中）
-local COLOR_TEXT_LIGHT     = {1.0, 1.0, 1.0}        -- 白色（正常文字）
-local COLOR_TEXT_DIM       = {0.5, 0.5, 0.5}        -- 灰色（背包中没有）
-local COLOR_COUNT          = {0.1, 1.0, 0.1}        -- 绿色（数量提示）
-
--- 统一比当前模板字号小 1px（最小 8）
 local function FontDownOne(fs)
     if not fs or not fs.GetFont then return end
     local fontFile, size, flags = fs:GetFont()
@@ -45,8 +29,6 @@ local function FontDownOne(fs)
         fs:SetFont(fontFile, math.max(8, math.floor(size + 0.5) - 1), flags or "")
     end
 end
-
--- 数据
 
 local DATA = {
     {
@@ -423,10 +405,8 @@ local TABS = {
     { name = "制造", categories = {"公函 - 武器护甲", "公函 - 专业工具", "美化材料", "工程齿轮"} },
 }
 
--- 按 tab 组织的数据缓存
 local tabData = {}
 
--- 构建 tabData：将 DATA 中的分类按 TABS 重组
 for _, tabInfo in ipairs(TABS) do
     local sections = {}
     for _, catName in ipairs(tabInfo.categories) do
@@ -439,8 +419,6 @@ for _, tabInfo in ipairs(TABS) do
     end
     tabData[tabInfo.name] = sections
 end
-
--- 按钮池与延迟创建（优化内存占用）
 
 local buttonPool = {}
 local buttonPoolSize = 0
@@ -470,10 +448,6 @@ local function ReleaseButton(btn)
     buttonPoolSize = buttonPoolSize + 1
 end
 
--- 工具函数
-
--- 物品名称缓存：12.x 中 C_Item.GetItemInfo 对未加载的物品返回 nil
--- 且不会自动异步填充，需要显式触发加载；这里做"同步缓存 + 异步加载"双保险
 local itemNameCache = {}
 
 local function GetItemCountSafe(itemID)
@@ -504,7 +478,6 @@ local function GetItemIconSafe(itemID)
     return nil
 end
 
--- 品质、物品等级（用于 Tooltip 里多 ID 数量颜色区分）
 local function GetItemQualitySafe(itemID)
     if C_Item and C_Item.GetItemQualityByID then
         local q = C_Item.GetItemQualityByID(itemID)
@@ -525,11 +498,9 @@ local function GetItemLevelSafe(itemID)
     return 0
 end
 
--- Tooltip 右侧数量：高品质暗金、低品质灰白
 local COLOR_TIP_COUNT_HIGH = {0.72, 0.54, 0.18}
 local COLOR_TIP_COUNT_LOW  = {0.78, 0.78, 0.82}
 
--- 获取物品名称用于搜索（同步，带缓存）
 local function GetItemSearchName(itemID)
     local cached = itemNameCache[itemID]
     if cached then return cached end
@@ -545,9 +516,6 @@ local function GetItemSearchName(itemID)
     return nil
 end
 
--- 确保拿到物品名称：同步取不到时，显式触发异步加载，加载完成后回调
--- 12.x 中 Item:CreateFromItemID + ContinueOnItemLoad 是标准异步方式，
--- RequestLoadItemDataByID 也能强制刷新缓存；两者并用 + 4 秒超时兜底
 local function EnsureItemName(itemID, callback)
     if not itemID or not callback then return end
 
@@ -584,8 +552,6 @@ local function EnsureItemName(itemID, callback)
     C_Timer.After(4, function() Finish() end)
 end
 
--- 在拍卖行的搜索框里填入物品名并触发搜索
--- 12.x 暴雪拍卖行：SearchBar:StartSearch() 是正式触发方式（搜索按钮点击/回车都走它）
 local function SearchItem(itemName)
     local ah = AuctionHouseFrame or AuctionFrame
     if not ah or not ah:IsShown() then return false end
@@ -595,13 +561,11 @@ local function SearchItem(itemName)
 
     sb.SearchBox:SetText(itemName)
 
-    -- 方式1（首选）：直接调用暴雪搜索条 mixin 方法
     if sb.StartSearch then
         pcall(function() sb:StartSearch() end)
         return true
     end
 
-    -- 方式2：模拟点击搜索按钮（AuctionHouseSearchButtonMixin:OnClick -> StartSearch）
     if sb.SearchButton then
         pcall(function() sb.SearchButton:Click() end)
         return true
@@ -610,8 +574,6 @@ local function SearchItem(itemName)
     return false
 end
 
--- 主框架（使用 ButtonFrameTemplate：自带标题、关闭按钮、肖像、嵌入面板）
-
 local frame = CreateFrame("Frame", "QuickAuctionBuyerFrame", UIParent, "ButtonFrameTemplate")
 frame:SetSize(WINDOW_WIDTH, WINDOW_HEIGHT)
 frame:SetPoint("CENTER")
@@ -619,14 +581,12 @@ frame:SetFrameStrata("LOW")
 frame:Hide()
 frame:SetClampedToScreen(true)
 
--- 拖拽
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
 frame:SetScript("OnDragStart", frame.StartMoving)
 frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 
--- 标题（兼容新旧版本：现代 WoW 用 SetTitle，旧版直接写 TitleText）
 if frame.SetTitle then
     frame:SetTitle("购物助手")
 elseif frame.TitleText then
@@ -634,8 +594,6 @@ elseif frame.TitleText then
 elseif _G[frame:GetName() .. "TitleText"] then
     _G[frame:GetName() .. "TitleText"]:SetText("购物助手")
 end
-
--- 彻底移除左上角肖像 + 金色圆环
 
 local function ScrubElement(r)
     if not r then return end
@@ -674,7 +632,6 @@ for i = 1, frame:GetNumRegions() do
     end
 end
 
--- 标题：无肖像后居中顶栏
 local titleText = frame.TitleText
     or (frame.TitleContainer and frame.TitleContainer.TitleText)
     or _G[(frame:GetName() or "") .. "TitleText"]
@@ -684,13 +641,11 @@ if titleText then
     FontDownOne(titleText)
 end
 
--- Inset：与外层金属框四边等距，并设置拍卖行背景纹理
 if frame.Inset then
     frame.Inset:ClearAllPoints()
     frame.Inset:SetPoint("TOPLEFT", frame, "TOPLEFT", FRAME_INSET_MARGIN, -18)
     frame.Inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -FRAME_INSET_MARGIN, FRAME_INSET_MARGIN)
 
-    -- 设置拍卖行背景纹理 AuctionHouseFrameBg
     if not frame.Inset.Bg then
         frame.Inset.Bg = frame.Inset:CreateTexture(nil, "BACKGROUND")
         frame.Inset.Bg:SetAllPoints(frame.Inset)
@@ -698,8 +653,6 @@ if frame.Inset then
     frame.Inset.Bg:SetTexture("Interface\\AuctionFrame\\AuctionHouseFrameBg")
     frame.Inset.Bg:SetTexCoord(0, 1, 0, 1)
 end
-
--- 按钮状态管理
 
 local allButtons = {}
 
@@ -734,15 +687,7 @@ local function RefreshAllButtons()
     end
 end
 
--- 创建一个图标按钮（手工组装，使用原生纹理与字体对象）
--- 结构：
---   底层暗色衬底 → 图标 → 高亮纹理（OVERLAY ADD） → 按下纹理
---   外圈 1px 暗色细边（让相邻图标视觉分离）
---   右下角数量文字（NumberFontNormal）
---   下方文字标签（GameFontHighlightSmall）
-
 local function CreateIconButton(parent, itemData)
-    -- 尝试从按钮池复用，减少内存分配
     local btn = AcquireButton(parent)
     local isNew = false
     if not btn then
@@ -751,18 +696,15 @@ local function CreateIconButton(parent, itemData)
         btn:SetSize(ICON_SIZE, ICON_SIZE)
         createdButtons = createdButtons + 1
 
-        -- 暗色衬底（防止图标出现镂空）
         local bg = btn:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
         bg:SetColorTexture(0, 0, 0, 1)
 
-        -- 图标本体
         local icon = btn:CreateTexture(nil, "ARTWORK")
         icon:SetAllPoints()
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         btn.icon = icon
 
-        -- 1px 暗色细边
         local function MakeEdge()
             local t = btn:CreateTexture(nil, "BORDER")
             t:SetColorTexture(0, 0, 0, 0.9)
@@ -795,7 +737,6 @@ local function CreateIconButton(parent, itemData)
         btn.label = label
     end
 
-    -- 整理 itemIDs
     local itemIDs
     if type(itemData.id) == "table" then
         itemIDs = itemData.id
@@ -807,7 +748,6 @@ local function CreateIconButton(parent, itemData)
     btn.itemIDs = itemIDs
     btn.tag = itemData.tag or ""
 
-    -- 取第一个有效图标路径
     local iconPath = "Interface\\Icons\\INV_Misc_QuestionMark"
     for _, id in ipairs(itemIDs) do
         local p = GetItemIconSafe(id)
@@ -815,16 +755,13 @@ local function CreateIconButton(parent, itemData)
     end
     btn.icon:SetTexture(iconPath)
 
-    -- 预加载名称：点击/悬停时能立即取到（静默异步，不阻塞界面）
     if itemIDs[1] then
         EnsureItemName(itemIDs[1], function() end)
     end
 
-    -- 点击：在拍卖行搜索（使用第一个有效物品名称）
     btn:RegisterForClicks("LeftButtonUp")
     btn:SetScript("OnClick", function()
         local itemIDs = btn.itemIDs
-        -- 先同步取（缓存已命中或物品数据已加载）
         for _, id in ipairs(itemIDs) do
             local searchName = GetItemSearchName(id)
             if searchName then
@@ -833,7 +770,6 @@ local function CreateIconButton(parent, itemData)
                 return
             end
         end
-        -- 未加载：异步取第一个 ID 的名称后再搜索（12.x 物品数据需显式加载）
         local firstID = itemIDs[1]
         if firstID then
             EnsureItemName(firstID, function(name)
@@ -845,17 +781,14 @@ local function CreateIconButton(parent, itemData)
         end
     end)
 
-    -- 鼠标悬停：显示物品名 + 各 ID 在背包数量
     btn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 
-        -- 显示第一个有效物品的名称，或 tag
         local firstName = nil
         for _, id in ipairs(self.itemIDs) do
             firstName = GetItemSearchName(id)
             if firstName then break end
         end
-        -- 未加载：顺带触发异步加载，下次悬停即显示真实物品名
         if not firstName and self.itemIDs[1] then
             EnsureItemName(self.itemIDs[1], function() end)
         end
@@ -917,8 +850,6 @@ local function CreateIconButton(parent, itemData)
     return btn
 end
 
--- 子类别标题（金色文字 + 一根细金线分隔）
-
 local function CreateSectionHeader(parent, text)
     local f = CreateFrame("Frame", nil, parent)
     f:SetHeight(SECTION_HEADER_H)
@@ -929,7 +860,6 @@ local function CreateSectionHeader(parent, text)
     label:SetTextColor(unpack(COLOR_TEXT_NORMAL))
     FontDownOne(label)
 
-    -- 标题右侧延伸到容器边的金色细分割线（原生 ColorTexture，无外部素材）
     local line = f:CreateTexture(nil, "ARTWORK")
     line:SetHeight(1)
     line:SetPoint("LEFT", label, "RIGHT", 8, 0)
@@ -939,21 +869,16 @@ local function CreateSectionHeader(parent, text)
     return f
 end
 
--- 创建一个 tab 内容滚动区
-
 local function CreateScrollContent(parent)
     local sf = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
-    -- 左/上/底：CONTENT_MARGIN；右：滚动条紧贴黑色内容区右缘（仅让出 SCROLLBAR_WIDTH，无额外右留白）
     sf:SetPoint("TOPLEFT", parent, "TOPLEFT", CONTENT_MARGIN, -CONTENT_MARGIN)
     sf:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -SCROLLBAR_WIDTH, CONTENT_MARGIN)
 
-    -- 滚动条与 sf 右缘 0 间距，整体贴齐 Inset 右侧
     if sf.ScrollBar then
         sf.ScrollBar:ClearAllPoints()
         sf.ScrollBar:SetPoint("TOPLEFT", sf, "TOPRIGHT", 0, -CONTENT_MARGIN)
         sf.ScrollBar:SetPoint("BOTTOMLEFT", sf, "BOTTOMRIGHT", 0, CONTENT_MARGIN)
 
-        -- 滚动条轨道背景色
         if not sf.ScrollBar.trackBg then
             sf.ScrollBar.trackBg = sf.ScrollBar:CreateTexture(nil, "BACKGROUND")
             sf.ScrollBar.trackBg:SetAllPoints(sf.ScrollBar)
@@ -968,13 +893,11 @@ local function CreateScrollContent(parent)
     return sf, content
 end
 
--- 把一个 tab 的所有子类别铺到 content 中（每行 5 个，自动换行）
-
 local function BuildCategoryContent(content, sections)
     local rowStartX = 0
     local y = 0
     local numSections = #sections
-    local ITEMS_PER_ROW = 5  -- 每行固定显示 5 个
+    local ITEMS_PER_ROW = 5
 
     for secIdx, section in ipairs(sections) do
         local header = CreateSectionHeader(content, section.name)
@@ -1006,18 +929,12 @@ local function BuildCategoryContent(content, sections)
     content:SetHeight(math.max(10, math.abs(y) + CONTENT_MARGIN))
 end
 
--- 构建每个 tab 的内容容器（直接挂在 frame.Inset 上）
+local tabContents = {}
+local tabBuilt = {}
+local TAB_DEFS = TABS
 
-local tabContents = {}     -- tabIndex -> 容器 Frame
-local tabBuilt = {}        -- tabIndex -> 是否已构建
-local TAB_DEFS = TABS      -- 兼容旧代码
-
--- Inset 父容器（兼容性兜底）
 local insetParent = frame.Inset or frame.inset or frame
 
--- 懒构建：tab 首次显示时才创建其所有按钮与纹理，
--- 避免加载时一次性创建 4 个 tab 的全部 UI 对象（约 150 个按钮 + 上千纹理），
--- 显著降低内存占用
 local function BuildTab(tabID)
     if tabBuilt[tabID] then return tabContents[tabID] end
     tabBuilt[tabID] = true
@@ -1035,8 +952,6 @@ local function BuildTab(tabID)
     return container
 end
 
--- 底部 Tab 按钮（原生 PanelTabButtonTemplate）
-
 local function ShowTab(tabID)
     PanelTemplates_SetTab(frame, tabID)
     for i = 1, #TAB_DEFS do
@@ -1048,7 +963,6 @@ local function ShowTab(tabID)
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 end
 
--- 预构建默认第一个 tab，保证主窗口打开时立即可用
 BuildTab(1)
 
 local prevTab
@@ -1057,7 +971,6 @@ for i, info in ipairs(TAB_DEFS) do
     tab:SetID(i)
     tab:SetText(info.name)
 
-    -- padding=24 给中文留够呼吸空间；minWidth=64 防止短词标签太挤
     PanelTemplates_TabResize(tab, 24, nil, 64)
     tab:SetScript("OnClick", function(self)
         ShowTab(self:GetID())
@@ -1068,7 +981,6 @@ for i, info in ipairs(TAB_DEFS) do
     if i == 1 then
         tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 6, 2)
     else
-        -- PanelTabButtonTemplate 自带 ~16px 透明端帽，所以用 +4 让相邻 tab 视觉间隔约 4px
         tab:SetPoint("LEFT", prevTab, "RIGHT", 4, 0)
     end
     prevTab = tab
@@ -1076,8 +988,6 @@ end
 
 frame.numTabs = #TAB_DEFS
 ShowTab(1)
-
--- 最小化图标（关闭主框架后停在拍卖行右侧）
 
 local minimizeIcon = CreateFrame("Button", "QuickAuctionBuyerMinimizeIcon", UIParent)
 minimizeIcon:SetSize(40, 40)
@@ -1094,7 +1004,6 @@ miIcon:SetPoint("BOTTOMRIGHT", -1, 1)
 miIcon:SetTexture("Interface\\Icons\\INV_Misc_Coin_01")
 miIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
--- 1px 暗色细边
 for _, side in ipairs({"TOP", "BOTTOM", "LEFT", "RIGHT"}) do
     local t = minimizeIcon:CreateTexture(nil, "BORDER")
     t:SetColorTexture(0, 0, 0, 1)
@@ -1120,8 +1029,6 @@ minimizeIcon:HookScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 minimizeIcon:HookScript("OnLeave", GameTooltip_Hide)
-
--- 拍卖行联动 / 事件
 
 local isMinimized = false
 
@@ -1153,7 +1060,6 @@ local function HideAll()
     minimizeIcon:Hide()
 end
 
--- 关闭按钮：缩小成图标而不是真正关闭
 if frame.CloseButton then
     frame.CloseButton:SetScript("OnClick", function()
         ShowMinimized()
@@ -1166,9 +1072,6 @@ minimizeIcon:SetScript("OnClick", function()
     PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
 end)
 
--- 实时跟踪：拍卖行存在但插件被隐藏过时自动恢复，拍卖行关闭后兜底。
--- 原实现为常驻 OnUpdate（每帧回调）；改为按需启停的 2 秒 C_Timer，
--- 避免每帧空转开销
 local watcherTimer = nil
 local function WatcherTick()
     local ah = AuctionHouseFrame or AuctionFrame
@@ -1196,9 +1099,6 @@ frame:RegisterEvent("AUCTION_HOUSE_CLOSED")
 frame:RegisterEvent("BAG_UPDATE")
 frame:RegisterEvent("PLAYER_LOGIN")
 
--- BAG_UPDATE 节流：切换地图/拾取/背包变动时该事件可能密集触发，
--- 每次全量遍历约 150 个按钮并多次查询背包，开销大；
--- 合并为 0.3s 内只刷新一次，且仅在窗口可见时刷新
 local bagRefreshTimer = nil
 local function ScheduleRefreshButtons()
     if bagRefreshTimer then return end
@@ -1228,11 +1128,5 @@ frame:SetScript("OnEvent", function(self, event)
         RefreshAllButtons()
     end
 end)
-
--- 斜杠命令
-
-        -- print("|cffffff00[购物助手]|r 命令列表：")
-        -- print("  /qa show  - 显示窗口")
-        -- print("  /qa hide  - 隐藏窗口")
 
 end

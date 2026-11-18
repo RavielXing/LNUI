@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local build = select(4, GetBuildInfo())
@@ -52,6 +51,7 @@ addonTable.Constants.Events = {
   "CurrencyPanelHide",
   "RefreshStateChange",
   "BagHidden",
+  "CloseAll",
 
   "ViewComplete",
   "BagCacheAfterNewItemsUpdate",
@@ -117,7 +117,6 @@ addonTable.Constants.SortStatus = {
 
 if Syndicator then
   addonTable.Constants.KeywordGroupOrder = Syndicator.Search.Constants.KeywordGroupOrder or {
-
     Syndicator.Locales.GROUP_ITEM_TYPE,
     Syndicator.Locales.GROUP_ITEM_DETAIL,
     Syndicator.Locales.GROUP_QUALITY,
@@ -138,7 +137,6 @@ if Syndicator then
   }
 
   if Syndicator.Constants.WarbandBankActive then
-
     addonTable.Constants.BlizzardBankTabConstants = {
       Character = 1,
       Warband = 3,

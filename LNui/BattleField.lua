@@ -1,7 +1,5 @@
 do return end
 
---      战场增强     --
-
 local addonName = ...
 
 local BF = {}

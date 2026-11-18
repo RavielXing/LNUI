@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 function addonTable.Display.Initialize()
@@ -582,7 +581,6 @@ end
 
 function addonTable.Display.ManagerMixin:Install(unit)
   local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
-
   if nameplate and unit and (addonTable.Constants.IsRetail or not UnitIsUnit("player", unit)) then
     addonTable.Cache:AddUnit(unit)
     local globalScale = addonTable.Config.Get(addonTable.Config.Options.GLOBAL_SCALE)
@@ -699,7 +697,7 @@ end
 
 function addonTable.Display.ManagerMixin:GetBaseOffset(unit)
   local offset = self.baseOffsetFriendly
-  if not UnitIsFriend("player", unit) and UnitReaction(unit, "player") ~= 4   then
+  if not UnitIsFriend("player", unit) and UnitReaction(unit, "player") ~= 4  then
     offset = self.baseOffsetEnemy
   end
   return offset
@@ -875,7 +873,6 @@ end
 function addonTable.Display.ManagerMixin:UpdateBaseNamePlateInfo()
   if addonTable.Constants.IsRetail then
     local namePlateSize = GetCVarNumberOrDefault(NamePlateConstants.SIZE_CVAR);
-
     local namePlateScale = NamePlateConstants.NAME_PLATE_SCALES[namePlateSize] or NamePlateConstants.NAME_PLATE_SCALES[Enum.NamePlateSize.Medium];
     local _
     _, self.baseBlizzHeight = C_NamePlate.GetNamePlateSize()
@@ -925,7 +922,6 @@ function addonTable.Display.ManagerMixin:OnEvent(eventName, ...)
     if self.styleTicker then
       self.styleTicker:Cancel()
       self.styleTicker = nil
-
       self:RestylePools()
     end
   elseif eventName == "PLAYER_REGEN_ENABLED" then

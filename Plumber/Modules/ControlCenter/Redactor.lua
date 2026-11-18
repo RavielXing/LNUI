@@ -1,6 +1,10 @@
 local _, addon = ...
 local API = addon.API;
 
+
+--local TestText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.";
+
+
 local RedactorMixin = {};
 do
 	function RedactorMixin:AcquireHighlightTexture()
@@ -53,7 +57,7 @@ do
 						local highlightTexture = self:AcquireHighlightTexture();
 						highlightTexture:SetColorTexture(self.r, self.g, self.b);
 						numTex = numTex + 1;
-
+						--highlightTexture:SetPoint("BOTTOMLEFT", self.fontString, "BOTTOMLEFT", lastLeft - expand, lastBottom - expand);
 						highlightTexture:SetPoint("TOPRIGHT", self.fontString, "BOTTOMLEFT", lastLeft + lineWidth + expand, lastBottom + expand + fontHeight);
 						highlightTexture:SetSize(lineWidth + expand, fontHeight + expand);
 						highlightTexture:Show();
@@ -82,7 +86,7 @@ do
 		end
 
 		self.fontHeight = fontHeight;
-		self.maxIndex = string.len(text);
+		self.maxIndex = string.len(text); --strlenutf8(text);
 		self.fromIndex = 1;
 		self.toIndex = 0;
 		self.index = 0;
@@ -171,6 +175,7 @@ do
 		end
 	end
 end
+
 
 local function CreateTextRedactor(parent)
 	local f = CreateFrame("Frame", nil, parent);

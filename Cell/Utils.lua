@@ -17,16 +17,9 @@ Cell.isWrath = false
 Cell.isCata = false
 Cell.isMists = false
 
--- fix from MiliUI: 《魔獸世界：永恆》（WoW Forever，遊戲型別 camelot）。它跟正式服是同一套 Mainline
--- 程式碼、同一套 12.1 秘密值與戰鬥封鎖規則，所以照樣走 isRetail 這條路；差別只在遊戲內容
--- （1.x 世界、九職、沒有專精、法術每一階各有 spellID、角色有姓氏沒伺服器）。WOW_PROJECT_CAMELOT
--- 只在永恆客戶端定義，正式服是 nil。⚠ 不要用 GetBuildInfo 或 Interface 版本判永恆：它的 build 是
--- 1.60.1／16001，任何「build >= 12xxxx 才算 Midnight」的寫法在永恆都會誤判成舊客戶端。
--- 永恆專屬的分流一律讀這個旗標；詳見 .claude/notes/wow-forever-vs-retail-api.md、wow-cell-neergy-fork.md。
 Cell.isForever = (WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
     or (WOW_PROJECT_FOREVER ~= nil and WOW_PROJECT_ID == WOW_PROJECT_FOREVER) or false
 
--- (永恆的 build 是 1.60.1，但秘密值規則跟 Midnight 一樣，直接算 Midnight；正式服這行跟原本等價)
 Cell.isMidnight = Cell.isForever or select(4, GetBuildInfo()) >= 120000
 Cell.isTWW = LE_EXPANSION_LEVEL_CURRENT == LE_EXPANSION_WAR_WITHIN
 
@@ -1000,9 +993,6 @@ function F.GetMarkEscapeSequence(index)
     return string.format("|TInterface\\TargetingFrame\\UI-RaidTargetingIcons:0:0:0:0:64:64:%d:%d:%d:%d|t", left*64, right*64, top*64, bottom*64)
 end
 
--- 被 secure 框錨定（或本身 secure）的 anchor 在戰鬥中屬保護框，拖曳中進戰必須趕在
--- lockdown 生效前（PLAYER_REGEN_DISABLED 當下）強制 StopMovingOrSizing，
--- 否則 anchor 會黏著游標且整場戰鬥都無法釋放
 local movingAnchor, movingOnStop
 
 function F.StartAnchorMoving(anchor, onStop)
@@ -1212,29 +1202,9 @@ function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b)
     return barR, barG, barB, lossR, lossG, lossB
 end
 
--- fix from MiliUI: 12.x 受限單位（副本／M+／團隊／PvP）的血量百分比是秘密值，插件端讀不到,
--- UnitButton 那邊只好把 states.healthPercent 釘成 0 —— 於是 F.GetHealthBarColor 的每一條
--- 閾值分支都永遠落在同一段, 顏色不會變。解法是不要自己挑段：把整組設定翻成一條 ColorCurve,
--- 交給 calc:EvaluateCurrentHealthPercent() 在引擎端求值, 回來的顏色直接餵給貼圖。
-
--- 參數：
---   curve      既有的 ColorCurve 物件（會先 ClearPoints 再重填）
---   mode       barColor[1] / lossColor[1]。threshold1/2/3 走三段, 其餘一律整條同色
-
---              （第 6 欄 true ＝漸層。F.ColorThreshold 的參數名 useThresholdColor 語意是反的）
---   cr,cg,cb   threshold 模式下是該單位的職業色（明文）；其餘模式下就是整條的顏色
---   isLoss     損失血量那條。threshold2/3 的職業色在 loss 是落在低段, 在 bar 是落在高段
---   fullColor  滿血顏色 {r,g,b}, 只有 bar 會傳
-
--- 段的語意跟上面 F.GetHealthBarColor 的明文邏輯逐條對齊（設定頁的預覽還走那條路）。
-
--- ⚠ 曲線的 x 軸是 0~1 的血量比例, 不是 0~100。
 local CURVE_EPS = 0.0005
 local curveXs, curveCs, curveN = {}, {}, 0
 
--- 點的 x 必須嚴格遞增。同一個 x 上「後來的點」才是對的（明文邏輯是由上往下第一個命中的分支
--- 決勝, 疊到曲線上就是後寫的蓋前面的）, 所以推新點之前先把 x 不小於它的舊點退掉；
--- 退掉的 x 比較大時連 x 一起沿用, 免得 lowBound == highBound 那種退化情形把換段點挪回去。
 local function CurvePush(x, color)
     if x < 0 then x = 0 elseif x > 1 then x = 1 end
     while curveN > 0 and curveXs[curveN] >= x do
@@ -1250,7 +1220,6 @@ function F.BuildHealthColorCurve(curve, mode, c, cr, cg, cb, isLoss, fullColor)
 
     local isThreshold = mode == "threshold1" or mode == "threshold2" or mode == "threshold3"
 
-    -- 三段的顏色
     local s1, s2, s3
     if mode == "threshold1" then
         s1, s2, s3 = c[1], c[2], c[3]
@@ -1263,8 +1232,6 @@ function F.BuildHealthColorCurve(curve, mode, c, cr, cg, cb, isLoss, fullColor)
             s1, s2, s3 = c[1], c[2], class
         end
     else
-        -- class_color / class_color_dark / custom：顏色不隨血量變, 呼叫端已經算好給我們。
-        -- 這裡還是要一條曲線, 因為 fullColor（滿血換色）同樣得由引擎判斷 percent 是不是 1。
         s1 = {cr, cg, cb}
         s2, s3 = s1, s1
     end
@@ -1279,21 +1246,15 @@ function F.BuildHealthColorCurve(curve, mode, c, cr, cg, cb, isLoss, fullColor)
     curveN = 0
     curve:ClearPoints()
 
-    -- loss 的 threshold2/3 明文是「percent <= lowBound → 段1（職業色）」, 是 <=；
-    -- 其餘每一條的換段點都是 >=。差這一個等號, 把換段點往上挪一個 eps 就對齊了。
     local lowIsInclusive = isLoss and (mode == "threshold2" or mode == "threshold3")
 
     if gradient then
-        -- 對應 F.ColorGradient：[0,low] 段1、(low,high) 兩段線性內插經過段2、[high,1] 段3
         if curve.SetType and Enum and Enum.LuaCurveType and Enum.LuaCurveType.Linear then
             curve:SetType(Enum.LuaCurveType.Linear)
         end
         local xHigh = high
-        -- fullColor 要獨佔 x=1, 段3的終點得讓一格出來
         if fullColor and xHigh > 1 - CURVE_EPS then xHigh = 1 - CURVE_EPS end
         if xHigh <= low then
-            -- 上下界重疊：明文那邊 perc >= highBound 與 perc <= lowBound 兩個檢查各自先攔截,
-            -- 中段根本不會出現, 整體退化成一個換段點
             local xSwitch = lowIsInclusive and (xHigh + CURVE_EPS) or xHigh
             CurvePush(0, s1)
             CurvePush(xSwitch - CURVE_EPS, s1)
@@ -1306,7 +1267,6 @@ function F.BuildHealthColorCurve(curve, mode, c, cr, cg, cb, isLoss, fullColor)
         end
         CurvePush(fullColor and (1 - CURVE_EPS) or 1, s3)
     else
-        -- 對應 F.ColorThreshold 的非漸層分支：>= high 段3、>= low 段2、其餘段1
         if curve.SetType and Enum and Enum.LuaCurveType and Enum.LuaCurveType.Step then
             curve:SetType(Enum.LuaCurveType.Step)
         end
@@ -1594,8 +1554,6 @@ function F.GetBarTextureByName(name)
     return "Interface\\AddOns\\Cell\\Media\\statusbar.tga"
 end
 
--- Chinese clients ("米利UI: 緞面"). The SAVED value stays the LSM name ("MiliUI Satin") -- only the dropdown text
-
 function F.SortBarTextureNames(names)
     local own, rest = Cell.MiliMedia.TextureItems(names)
     local sorted = {}
@@ -1855,12 +1813,8 @@ if Cell.isRetail or Cell.isMists then
     local GetSpellTexture = C_Spell.GetSpellTexture
     function F.GetSpellInfo(spellId)
         if not spellId then return end
-        -- fix from MiliUI: 永恆（WoW Forever）的點擊施法可以降階，綁定存成 "spellId:rank"（跟經典服同一個
-        -- 格式；F.GetRankSuffix 那組 helper 見下面的永恆區塊）。正式服的綁定永遠是數字，不會進這一段，
-        -- 回傳值也維持兩個。
         local rank
         if Cell.isForever and type(spellId) == "string" then
-            -- 只認 "數字:數字"；法術名也可能帶冒號（真言術：盾），不能用 strsplit 硬拆
             local id, r = spellId:match("^(%d+):(%d+)$")
             if id then
                 spellId, rank = tonumber(id), tonumber(r)
@@ -1954,19 +1908,6 @@ if Cell.isWrath or Cell.isTBC or Cell.isVanilla then
     end
 end
 
--- 永恆（WoW Forever）：法術階數
-
--- fix from MiliUI: 永恆的法術每一階各有自己的 spellID，法術書也還是 Classic 式的「等級 N」副標。
--- 這組 helper 只在永恆定義（正式服 F.GetRankSuffix／F.GetMaxSpellRank 維持 nil，跟原本只有經典服那段
--- 才有一樣）：
---   F.GetRankSuffix(rank)       → "(等級 N)"，點擊施法用「法術名(等級 N)」施放降階（經典服同法）
---   F.GetMaxSpellRank(spellId)  → 玩家法術書裡同名法術的最高階數；單階法術 0；不在法術書（還沒學）nil
---   F.GetSameNameSpellIDs(id)   → 玩家法術書裡所有同名法術的 spellID（光環容器只認 ID，每一階都要餵）
---   F.GetSpellRankSuffix(id)    → 清單顯示用的灰字 " (R1)"，沒有階數回 ""
---   F.ExpandSpellRanks(ids)     → 把 {[id]=true} 集合補上同名各階（容器 includeSpellIDs 用），回新表
--- 法術書掃描走 C_SpellBook（永恆是 Mainline API，GetNumSpellTabs 那組舊函式不存在），只看玩家自己已學的
--- （Enum.SpellBookItemType.Spell；法術書裡「將來會學」的 FutureSpell 不算），結果以法術名快取；
--- SPELLS_CHANGED 重掃，內容真的變了（學到新法術／新的一階）才把指示器重推一次，容器才會認得新階的 ID。
 if Cell.isForever then
     local locale = GetLocale()
     local MATCH_PATTERN, FORMAT_PATTERN = "Rank (%d+)", "Rank %d"
@@ -1996,7 +1937,6 @@ if Cell.isForever then
     local SPELL_TYPE = Enum.SpellBookItemType and Enum.SpellBookItemType.Spell
     local BANK = (Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player) or 0
 
-    -- 法術名 → { ids = {spellID, ...}, ranks = {[spellID] = 階數 or false}, maxRank = N }
     local byName = {}
     local scanned = false
     local lastSig
@@ -2007,7 +1947,6 @@ if Cell.isForever then
     end
 
     local function Signature()
-        -- 法術書內容的簡單指紋：同名群數 ＋ 總 ID 數（學新法術／新的一階都會變）
         local groups, total = 0, 0
         for _, entry in pairs(byName) do
             groups = groups + 1
@@ -2102,7 +2041,6 @@ if Cell.isForever then
         end
         local before = lastSig
         Scan()
-        -- 還沒有人查過（before 是 nil）＝沒有東西是照舊資料建的，不用重推
         if not before or before == lastSig or not Cell.loaded then return end
         if InCombatLockdown() then
             self:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -2295,7 +2233,6 @@ function F.UpdateFramePriority()
         end
     end
 
-    -- fix from MiliUI: 原本丟整張表給 DevTools_Dump；記錄只收字串，改成攤平成一行
     F.Debug("FramePriority:", table.concat(frame_priorities, ", "))
 end
 
@@ -2365,24 +2302,18 @@ end
 
 local playerClass = UnitClassBase("player")
 
--- fix from MiliUI: 永恆（WoW Forever）走 isRetail 這條路，但法術是 1.x 的 —— 測距法術選經典服那組
--- （一級就會的：治療之觸／聖光術／次級治療術／治療波；火球術／懲擊／閃電箭／暗影箭），
--- 正式服的選擇不變。
 local friendSpells = {
 
-    ["DRUID"] = (Cell.isForever or Cell.isWrath or Cell.isTBC or Cell.isVanilla) and 5185 or 8936, -- 治疗之触 / 愈合
-    -- FIXME: [361469 活化烈焰] 会被英雄天赋 [431443 时序烈焰] 替代，但它而且有问题
-    -- IsSpellInRange 始终返回 nil
-    ["EVOKER"] = 355913, -- 翡翠之花
+    ["DRUID"] = (Cell.isForever or Cell.isWrath or Cell.isTBC or Cell.isVanilla) and 5185 or 8936,
+    ["EVOKER"] = 355913,
 
-    ["MAGE"] = 1459, -- 奥术智慧 / 奥术光辉
-    ["MONK"] = 116670, -- 活血术
-    ["PALADIN"] = (Cell.isRetail and not Cell.isForever) and 19750 or 635, -- 圣光闪现 / 圣光术
-    ["PRIEST"] = (Cell.isForever or Cell.isWrath or Cell.isTBC or Cell.isVanilla) and 2050 or 2061, -- 次级治疗术 / 快速治疗
+    ["MAGE"] = 1459,
+    ["MONK"] = 116670,
+    ["PALADIN"] = (Cell.isRetail and not Cell.isForever) and 19750 or 635,
+    ["PRIEST"] = (Cell.isForever or Cell.isWrath or Cell.isTBC or Cell.isVanilla) and 2050 or 2061,
 
-    ["SHAMAN"] = (Cell.isRetail and not Cell.isForever) and 8004 or 331, -- 治疗之涌 / 治疗波
-    ["WARLOCK"] = 5697, -- 无尽呼吸
-    -- ["WARRIOR"] = 3411, -- 援护
+    ["SHAMAN"] = (Cell.isRetail and not Cell.isForever) and 8004 or 331,
+    ["WARLOCK"] = 5697,
 }
 
 local deadSpells = {
@@ -2394,21 +2325,19 @@ local petSpells = {
 }
 
 local harmSpells = {
-    ["DEATHKNIGHT"] = 47541, -- 凋零缠绕
-    ["DEMONHUNTER"] = 185123, -- 投掷利刃
-    ["DRUID"] = 5176, -- 愤怒
-    -- FIXME: [361469 活化烈焰] 会被英雄天赋 [431443 时序烈焰] 替代，但它而且有问题
-    -- IsSpellInRange 始终返回 nil
-    ["EVOKER"] = 362969, -- 碧蓝打击
-    ["HUNTER"] = 75, -- 自动射击
-    ["MAGE"] = (Cell.isRetail and not Cell.isForever) and 116 or 133, -- 寒冰箭 / 火球术
-    ["MONK"] = 117952, -- 碎玉闪电
-    ["PALADIN"] = 20271, -- 审判
-    ["PRIEST"] = (Cell.isRetail and not Cell.isForever) and 589 or 585, -- 暗言术：痛 / 惩击
-    ["ROGUE"] = 1752, -- 影袭
-    ["SHAMAN"] = (Cell.isRetail and not Cell.isForever) and 188196 or 403, -- 闪电箭
-    ["WARLOCK"] = Cell.isForever and 686 or 234153, -- 暗影箭（永恆）/ 吸取生命
-    ["WARRIOR"] = 355, -- 嘲讽
+    ["DEATHKNIGHT"] = 47541,
+    ["DEMONHUNTER"] = 185123,
+    ["DRUID"] = 5176,
+    ["EVOKER"] = 362969,
+    ["HUNTER"] = 75,
+    ["MAGE"] = (Cell.isRetail and not Cell.isForever) and 116 or 133,
+    ["MONK"] = 117952,
+    ["PALADIN"] = 20271,
+    ["PRIEST"] = (Cell.isRetail and not Cell.isForever) and 589 or 585,
+    ["ROGUE"] = 1752,
+    ["SHAMAN"] = (Cell.isRetail and not Cell.isForever) and 188196 or 403,
+    ["WARLOCK"] = Cell.isForever and 686 or 234153,
+    ["WARRIOR"] = 355,
 }
 
 local harmItems = {

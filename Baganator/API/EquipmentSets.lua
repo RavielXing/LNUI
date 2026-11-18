@@ -1,6 +1,4 @@
-
 local addonTable = select(2, ...)
-
 if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicator then
   local BlizzardSetTracker = CreateFrame("Frame")
   local EQUIPMENT_SETS_PATTERN = EQUIPMENT_SETS:gsub("%%s", "(.*)")
@@ -75,7 +73,6 @@ if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicat
       end
 
       if validItems then
-
         for _, locationID in pairs(C_EquipmentSet.GetItemLocations(setID) or {}) do
           if locationID ~= -1 and locationID ~= 0 and locationID ~= 1 then
             local player, bank, bags, _, slot, bag
@@ -109,7 +106,6 @@ if not addonTable.Constants.IsEra and not addonTable.Constants.IsBC and Syndicat
           end
         end
       else
-
         local matchingItemIDs = {}
         for _, itemID in pairs(C_EquipmentSet.GetItemIDs(setID)) do
           matchingItemIDs[itemID] = true
@@ -248,7 +244,6 @@ if not addonTable.Constants.IsRetail then
     end)
 
     local guidToItemRef = {}
-
     local function RefreshSetItems()
       local start = debugprofilestop()
       local oldConversion = guidToItemRef
@@ -260,7 +255,6 @@ if not addonTable.Constants.IsRetail then
       end
       local characterData = Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter())
       local function DoLocation(location, slotInfo)
-
         if slotInfo.itemLink and select(4, C_Item.GetItemInfoInstant(slotInfo.itemLink)) ~= "INVTYPE_NON_EQUIP_IGNORE" and C_Item.DoesItemExist(location) then
           local runeSuffix = ""
           if ItemRack.AppendRuneID then

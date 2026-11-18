@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -574,7 +573,6 @@ ohn.nodes[63385694] = SecretsOfAzeroth({
         77576
     },
     questAny = true
-
 })
 
 ohn.nodes[63005737] = SecretsOfAzeroth({
@@ -586,7 +584,6 @@ ohn.nodes[63005737] = SecretsOfAzeroth({
         77576
     },
     questAny = true
-
 })
 
 val.nodes[47954684] = SecretsOfAzeroth({

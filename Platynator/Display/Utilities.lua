@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 addonTable.Display.Utilities = {}
@@ -105,9 +104,9 @@ local interruptMap
 if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
   interruptMap = {
     ["DEATHKNIGHT"] = {47528},
-    ["WARRIOR"] = {1672,   1671, 72, 6552},
+    ["WARRIOR"] = {1672,  1671, 72, 6552},
     ["WARLOCK"] = {19647, 89766},
-    ["SHAMAN"] = {57994,   49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
+    ["SHAMAN"] = {57994,  49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
     ["ROGUE"] = {1769, 1768, 1767, 1766},
     ["PRIEST"] = {15487},
     ["PALADIN"] = {31935, 96231},
@@ -135,23 +134,16 @@ else
 end
 
 local executeMap = {
-
   [5331] = 0.2,
-
   [163201] = 0.2,
   [5308] = 0.2,
   [281001] = 0.35,
   [206315] = 0.35,
-
   [322109] = 0.15,
-
   [32379] = 0.2,
   [392507] = 0.35,
-
   [343294] = 0.35,
-
   [328085] = 0.35,
-
   [388667] = 0.2,
   [17877] = 0.2,
   [234876] = 0.35,
@@ -159,13 +151,10 @@ local executeMap = {
   [20658] = 0.2,
   [20661] = 0.2,
   [20662] = 0.2,
-
   [53351] = 0.2,
   [61005] = 0.2,
   [61006] = 0.2,
-
   [115080] = 0.1,
-
   [24275] = 0.2,
   [24274] = 0.2,
   [24239] = 0.2,
@@ -419,7 +408,6 @@ do
   local GetPlayerRole
   if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
     GetPlayerRole = function()
-
       local form = GetShapeshiftForm()
       if (playerClass == "WARRIOR" and form == 2) or (playerClass == "DRUID" and form == 1) then
         return roleType.Tank
@@ -853,13 +841,10 @@ do
   local showEnergy = true
 
   local encountersForNoEnergy = {
-
     [3073] = true,
     [3074] = true,
-
     [3212] = true,
     [3213] = true,
-
     [1698] = true,
   }
 

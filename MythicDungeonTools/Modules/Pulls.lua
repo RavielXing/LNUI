@@ -13,7 +13,6 @@ end
 
 function MDT:CountForces(currentPull, currentOnly)
   initializeDB()
-
   currentPull = currentPull or 1000
   local preset = self:GetCurrentPreset()
   local pullCurrent = 0
@@ -88,7 +87,6 @@ local colorPaletteValues = {
     [10] = { [1] = 1, [2] = 0.60971, [3] = 0.2446 },
     [11] = { [1] = 1, [2] = 0.98741, [3] = 0.2446 },
     [12] = { [1] = 0.63489, [2] = 1, [3] = 0.2446 },
-
   },
   [2] = {
     [1] = { [1] = 0.4, [2] = 0.4, [3] = 0.4 },
@@ -114,7 +112,6 @@ local colorPaletteValues = {
   },
   [5] = {
     [1] = { [1] = 0.39215686274509803, [2] = 0.5607843137254902, [3] = 1.0 },
-
     [2] = { [1] = 0.8627450980392157, [2] = 0.14901960784313725, [3] = 0.4980392156862745 },
     [3] = { [1] = 0.996078431372549, [2] = 0.3803921568627451, [3] = 0.0 },
     [4] = { [1] = 1.0, [2] = 0.6901960784313725, [3] = 0.0 },
@@ -130,13 +127,10 @@ function MDT:ColorPull(colorValues, pullIdx, preset, bypass, exportColorBlind)
     local numberColors
     local r, g, b
     if colorPaletteInfo.autoColoring or bypass == true then
-
       if db.colorPaletteInfo.forceColorBlindMode == true and not exportColorBlind then
-
         colorValues = colorValues or colorPaletteValues[colorValues] or colorPaletteValues[5]
         numberColors = #colorValues
       else
-
         colorValues = colorValues or colorPaletteValues[colorValues] or colorPaletteInfo.colorPaletteIdx == 6 and colorPaletteInfo.customPaletteValues or colorPaletteValues[colorPaletteInfo.colorPaletteIdx]
         numberColors = colorPaletteInfo.colorPaletteIdx == 6 and colorPaletteInfo.numberCustomColors or #colorValues
       end
@@ -207,7 +201,6 @@ function MDT:PresetsMergePulls(pulls, destination)
 
     for enemyIdx, clones in pairs(pull) do
       if string.match(enemyIdx, "^%d+$") then
-
         if tonumber(enemyIdx) then
           if not newPull[enemyIdx] then
             newPull[enemyIdx] = clones
@@ -223,7 +216,6 @@ function MDT:PresetsMergePulls(pulls, destination)
           end
         end
       else
-
         local optionName = enemyIdx
         local optionValue = clones
         newPull[optionName] = optionValue
@@ -267,7 +259,6 @@ function MDT:PresetsSwapPulls(p1, p2)
 end
 
 function MDT:SetSelectionToPull(pull, ignoreHulls)
-
   if not pull then
     local count = 0
     for k, v in pairs(MDT:GetCurrentPreset().value.pulls) do
@@ -377,7 +368,6 @@ function MDT:CopyPullOptions(sourceIdx, destinationIdx)
 
   if source and destination then
     for optionName, optionValue in pairs(source) do
-
       if not string.match(optionName, "^%d+$") then
         destination[optionName] = optionValue
       end

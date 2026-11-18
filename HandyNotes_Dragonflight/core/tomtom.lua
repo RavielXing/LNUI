@@ -1,4 +1,3 @@
-
 local _, ns = ...
 
 local function AddSingleWaypoint(node, mapID, coord)

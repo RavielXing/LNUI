@@ -13,7 +13,6 @@ LibKeyBound.events = LibKeyBound.events or _G.LibStub('CallbackHandler-1.0'):New
 
 local L = LibKeyBoundLocale10
 LibKeyBound.L = L
-
 LibKeyBound.Binder = LibKeyBound.Binder or {}
 
 local SaveBindings = SaveBindings or AttemptToSaveBindings

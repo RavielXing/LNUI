@@ -79,4 +79,4 @@ L["A square skin with trimmed icons and a semi-transparent background."] = "Una 
 L["A square skin with zoomed icons and a semi-transparent background."] = "Una apariencia cuadrada con iconos ampliados y un fondo semitransparente."
 L["An enhanced version of the classic button style."] = "Una versión mejorada del diseño de los botones por defecto del juego."
 L["An enhanced version of the modern button style."] = "Una versión mejorada del estilo de los botones de Dragonflight."
-
+

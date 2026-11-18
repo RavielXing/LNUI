@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 addonTable.Config = {}
 
@@ -31,7 +30,7 @@ local settings = {
   AURA_DEDUPLICATE = {key = "aura_deduplicate", default = {["DEATHKNIGHT"] = {55078}}},
   AURA_HIGHLIGHTS = {key = "aura_highlights", default = {
 
- }},
+}},
 
   TARGET_SCALE = {key = "target_scale", default = 1.2, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
   CAST_SCALE = {key = "cast_scale", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
@@ -322,7 +321,6 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
 end
 
 function addonTable.Config.Get(name)
-
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.", nil, true) == nil then

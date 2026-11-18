@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 Baganator.API.RegisterJunkPlugin(NONE, "none", function()
   return false

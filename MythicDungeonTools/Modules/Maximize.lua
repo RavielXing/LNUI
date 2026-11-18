@@ -10,7 +10,6 @@ end
 
 function MDT:Maximize()
   db = MDT:GetDB()
-
   MDT:ClearPresetTextSelection()
   sizex, sizey = MDT:GetDefaultMapPanelSize()
   local f = MDT.main_frame
@@ -70,7 +69,6 @@ end
 
 function MDT:Minimize()
   db = MDT:GetDB()
-
   MDT:ClearPresetTextSelection()
   sizex, sizey = MDT:GetDefaultMapPanelSize()
   local f = MDT.main_frame

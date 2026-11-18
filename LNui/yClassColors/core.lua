@@ -107,4 +107,4 @@ if CUSTOM_CLASS_COLORS then
         wipe(ycc.classColor)
     end)
 end
-
+

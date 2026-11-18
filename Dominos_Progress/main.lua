@@ -32,7 +32,6 @@ function ProgressBarModule:Unload()
 end
 
 function ProgressBarModule:OnFirstLoad()
-
 	if StatusTrackingBarManager then
 		StatusTrackingBarManager:UnregisterAllEvents()
 		StatusTrackingBarManager:Hide()

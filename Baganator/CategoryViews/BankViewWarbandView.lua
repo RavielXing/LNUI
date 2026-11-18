@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 BaganatorCategoryViewBankViewWarbandViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewWarbandViewMixin)
 
@@ -89,7 +88,6 @@ function BaganatorCategoryViewBankViewWarbandViewMixin:GetActiveLayouts()
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:NotifyBagUpdate(updatedBags)
-
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)

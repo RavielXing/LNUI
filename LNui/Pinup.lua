@@ -1,5 +1,4 @@
-﻿-- 地图标记命令
-
+﻿
 Pinup = { Version = 1.0002 }
 local _
 

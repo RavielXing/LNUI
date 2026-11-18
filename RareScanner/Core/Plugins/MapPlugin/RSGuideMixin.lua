@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -28,7 +27,6 @@ function RSGuideMixin:OnAcquired(POI, pin)
 end
 
 function RSGuideMixin:GetEntityPin()
-
 	if (self.pin and self.pin:IsShown() and self.pin.POI) then
 		if (self.pin.POI.entityID == self.POI.entityID) then
 			return self.pin
@@ -72,7 +70,7 @@ function RSGuideMixin:OnMouseEnter()
 	if (targetPin and not targetPin.ShowPingAnim:IsPlaying() and not targetPin:IsReputationHighlight()) then
 		targetPin.ShowPingAnim:Play()
 	end
-
+	
 	if (self.POI.tooltip) then
 		RSTooltip.Tooltip:SetOwner(self, "ANCHOR_CURSOR")
 

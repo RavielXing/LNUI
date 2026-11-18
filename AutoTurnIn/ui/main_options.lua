@@ -155,8 +155,6 @@ OptionsPanel.okay = function()
 	AutoTurnInCharacterDB = CopyTable(ptable.TempConfig)
 	AutoTurnIn:SetEnabled(AutoTurnInCharacterDB.enabled)
 
-	-- Remove/AddQuestWatch 会让暴雪立刻重排任务追踪器（MarkDirty），
-	-- 必须在零污染上下文调用，否则就是 WoWUIBugs #882 的复现路径。
 	if AutoTurnIn:ShouldHoldTrackerWork() then
 		return
 	end

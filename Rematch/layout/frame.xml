@@ -6,7 +6,7 @@
             <Anchor point="CENTER"/>
         </Anchors>
         <Frames>
-            <Frame parentKey="Canvas"/> <!-- all panels are anchored relative to this -->
+            <Frame parentKey="Canvas"/>
         </Frames>
         <Scripts>
             <OnMouseDown>

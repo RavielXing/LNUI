@@ -35,4 +35,4 @@ button:HookMethod("OnEnterWorld", ApplySpell2)
 function button:OnSpellUpdate()
 	ApplySpell2()
 end
-
+

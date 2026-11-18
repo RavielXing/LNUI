@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -70,7 +69,6 @@ ns.groups.RENOWNED_BEAST = Group('renowned_beast', 5931379, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
-
         if not ns.professions.SKINNING:HasProfession() then return false end
         return ns.Group.IsEnabled(self)
     end

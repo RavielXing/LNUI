@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -447,7 +446,6 @@ end
 local _INITIALIZED = {}
 
 function ns.CreateGroupOptions(map, group)
-
     if _INITIALIZED[group.name .. map.id] then return end
     _INITIALIZED[group.name .. map.id] = true
 

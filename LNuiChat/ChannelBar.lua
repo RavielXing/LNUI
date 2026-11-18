@@ -23,7 +23,6 @@ local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
 local CreateColor, C_ColorUtil_WrapTextInColor = CreateColor, C_ColorUtil and C_ColorUtil.WrapTextInColor
 
 -- 功能门控：客户端检测与开关集中由 LNuiChatCompat 管理（详见 LNuiCompat.lua），
--- 本文件只通过按钮配置的 feature 字段与社区列表入口查询，不做客户端类型判断。
 local Compat = _G.LNuiChatCompat
 local function FeatureAvailable(featureId)
     return not Compat or Compat:IsFeatureAvailable(featureId)
@@ -224,8 +223,6 @@ local function IsVisible(key)
     return db.visible[key]
 end
 
--- 现代亮黑风格
-
 local function wowStyle2PickAtlas(btn)
     if btn._wow2Muted then return "common-dropdown-c-button-disabled" end
     if btn._wow2Default then return "common-dropdown-c-button-hover-1" end
@@ -298,7 +295,6 @@ local function ToggleWorldBlock(btn)
     print(LNicon .. "|cff19CCF9[老农聊天条]:|r 大脚世界频道 " .. statusText .. " - " .. actionText)
 end
 
--- 所有按钮配置
 local ALL_BUTTONS = {
     {key="newbie", text="新", isNewbie=true, tooltip="左键：新手频道发言\n右键：加入/离开新手频道"},
     {key="say", text="说", cmd="/s ", chatType="SAY"},
@@ -353,8 +349,6 @@ local ALL_BUTTONS = {
         else print(LNicon .. "|cff19CCF9[老农聊天条]:|r 副本中无法重置副本！") end
     end, tooltip="左键双击：重载\n右键：重置副本"},
 }
-
--- 按钮顺序管理 & 拖拽排序
 
 local function GetCfgByKey(key)
     for _, cfg in ipairs(ALL_BUTTONS) do
@@ -434,20 +428,17 @@ local function RelayoutButtons()
     end
 end
 
--- 拖拽状态
 local buttonDragState = ChannelBar.buttonDragState or {
-    active = false,    -- Ctrl + 右键按下
-    dragging = false,  -- 已越过阈值进入拖拽
+    active = false,
+    dragging = false,
     btn = nil,
     startX = 0,
     startY = 0,
 }
 ChannelBar.buttonDragState = buttonDragState
 
--- 只在 Ctrl + 右键拖拽排序期间显示并运行，避免空闲时每帧执行检测。
 local buttonDragFrame
 
--- 结束拖拽（finish=true 时保存顺序）
 local function StopButtonDrag(finish)
     local st = buttonDragState
     if not st.active then return end
@@ -460,7 +451,6 @@ local function StopButtonDrag(finish)
     if btn then
         btn._isDragging = false
         btn:SetAlpha(1)
-        -- 恢复边框颜色
         local skinKey = GetSkinStyle()
         local skin = SKIN_STYLES[skinKey] or SKIN_STYLES[DEFAULT_SKIN]
         if btn.SetBackdropBorderColor and skin.borderColor then
@@ -485,13 +475,11 @@ if not buttonDragFrame then
     local st = buttonDragState
     if not st.active or not st.btn then return end
 
-    -- 防御：右键已松开但没有触发 OnMouseUp（鼠标拖出按钮）
     if not IsMouseButtonDown("RightButton") then
         StopButtonDrag(true)
         return
     end
 
-    -- 防御：拖拽途中松开 Ctrl，则视为取消拖拽（恢复原样，不保存）
     if not IsControlKeyDown() then
         StopButtonDrag(false)
         return
@@ -551,7 +539,6 @@ function ChannelBar:SetButtonVisible(key, show)
 end
 
 function ChannelBar:GetAllButtonConfigs()
-    -- 过滤掉当前客户端不可用的功能按钮（正式服全量返回，行为不变）
     local list = {}
     for _, cfg in ipairs(ALL_BUTTONS) do
         if FeatureAvailable(cfg.feature) then list[#list + 1] = cfg end
@@ -646,8 +633,6 @@ function HandleCountdown(seconds, trigger)
         end)
     end
 end
-
--- 切换频道保留输入文字
 
 local function SafeSetChatType(editBox, chatType, channelTarget)
     local success = pcall(function()
@@ -764,8 +749,6 @@ local function OpenChatPreserveText(cmd, chatType, channelTarget, isCommunity, h
     end)
 end
 
--- 按钮脚本函数
-
 local function BtnOnEnter_Dropdown(self)
     local cfg = self.cfg
     if cfg and cfg.tooltip then
@@ -840,8 +823,6 @@ local function WorldBtnOnLeave(self, skin, isElvUI, isTransparent, isDropdown)
         wowStyle2Refresh(self)
     end
 end
-
--- 大秘境环境检测
 
 local function IsInMythicPlus()
     if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
@@ -1058,30 +1039,19 @@ local function HandleStatsButtonClick(button)
     end
 end
 
--- 社区频道快捷按钮
-
 local communityInfoList = {}
-local communityNameById = {}   -- clubId -> 社区名（用于按钮首字与提示）
-
--- secret 字符串安全工具
--- 12.x 起，聊天限制期间（地下城/团本/大秘境/竞技场等）频道名、聊天文本等会是 secret 值，
--- 插件（tainted）代码对它做任何字符串操作都会报
-
--- 这里统一用 pcall 兜住：读不出来就当作"没有这个字符串"，绝不让异常抛到游戏。
+local communityNameById = {}
 
 local function IsReadableString(v)
     if type(v) ~= "string" then return false end
-    -- 用真正访问字符串内容的操作试探（len 只读长度，未必和 find/sub 一样被拦）
     return (pcall(string.sub, v, 1, 1))
 end
 
--- 可安全使用的字符串；secret 值返回 nil
 local function ReadableString(v)
     if IsReadableString(v) then return v end
     return nil
 end
 
--- 安全 find：读不出内容时返回 nil
 local function SafeStringFind(haystack, needle)
     if not IsReadableString(haystack) or type(needle) ~= "string" then return nil end
     local ok, found = pcall(string.find, haystack, needle, 1, true)
@@ -1089,7 +1059,6 @@ local function SafeStringFind(haystack, needle)
     return found
 end
 
--- 取名称首个字符（兼容中文等多字节 UTF-8 字符）
 local function GetFirstChar(text)
     local ok, ch = pcall(function()
         if type(text) ~= "string" or text == "" then return nil end
@@ -1114,7 +1083,6 @@ function ChannelBar:IsCommunityChannelNumber(num)
     if not okGet then return false end
     local okFlag, isComm = pcall(function() return isCommunities or false end)
     if okFlag and isComm then return true end
-    -- 频道名可能是 secret 值：字符串比较也用 pcall 兜住，读不出就当作不是社区频道
     local okPrefix, hasPrefix = pcall(function()
         return type(name) == "string" and string.sub(name, 1, 10) == "Community:"
     end)
@@ -1136,21 +1104,17 @@ end
 local function IsCommunityStreamAttached(clubId, streamId)
     if clubId == nil or streamId == nil then return false end
 
-    -- 频道名由我们自己拼（clubId/streamId 也可能是 secret，pcall 兜住）
     local okPattern, pattern = pcall(function()
         return "Community:" .. tostring(clubId) .. ":" .. tostring(streamId)
     end)
     if not okPattern or type(pattern) ~= "string" then return false end
 
-    -- 首选：拿名字反查频道号。名字可能在聊天限制期间被 secret 化，但从不上手读它，
-    -- 匹配交给引擎的 C 侧完成，返回值只有频道号。
     local okId, id = pcall(GetChannelName, pattern)
     if okId and id ~= nil then
         local okJoined, joined = pcall(function() return id > 0 end)
         if okJoined and joined then return true end
     end
 
-    -- 兜底：逐个比对频道名（名字可读时才可能命中，读不出就自然跳过）
     local function nameMatches(name)
         return SafeStringFind(name, pattern) ~= nil
     end
@@ -1217,8 +1181,6 @@ local function AttachJoinedCommunityStreams()
     end
     wipe(communityNameById)
 
-    -- 每个社区单独 pcall：clubId / streamId / 社区名在聊天限制期间都可能被 secret 化，
-    -- 单个社区读不出来就跳过它，不影响其它社区，也不把异常抛到游戏
     local stopAttach = false
     for _, g in ipairs(clubs) do
         if stopAttach then break end
@@ -1233,7 +1195,6 @@ local function AttachJoinedCommunityStreams()
             end
             if sameAsGuild then return end
 
-            -- 社区名在聊天限制期间也可能被 secret 化，读不出来就留空，避免后续拼接报错
             local clubName = ReadableString(g.name) or ReadableString(g.shortName) or ""
             communityNameById[clubId] = clubName
 
@@ -1295,7 +1256,6 @@ local function RefreshCommunityInfoList()
         if n and n > scanMax then scanMax = n end
     end
     for i = 1, scanMax do
-        -- 每个频道单独 pcall：名字被 secret 化时只跳过这一个频道，不影响整条聊天条
         local okChannel, info = pcall(function()
             local okGet, id, name, _, isCommunities = pcall(GetChannelName, i)
             if not okGet or not id or id <= 0 then return nil end
@@ -1354,7 +1314,6 @@ local function RefreshCommunityInfoList()
     return false
 end
 
--- 社区频道按钮点击：切换到该社区频道并记录为默认频道（金色流光跟随）
 local function HandleCommunityButtonClick(btn, button, cfg)
     if button ~= "LeftButton" then return end
     local num = cfg.channelTarget
@@ -1363,14 +1322,12 @@ local function HandleCommunityButtonClick(btn, button, cfg)
     OpenChatPreserveText("/" .. num .. " ", "CHANNEL", num, true, cfg.clubName)
 end
 
--- 刷新社区频道快捷按钮（仅当频道列表实际变化时才重建聊天条）
 function ChannelBar:RefreshCommunityButtons()
     if RefreshCommunityInfoList() then
         self:ScheduleRebuild()
     end
 end
 
--- 创建单个按钮
 local function CreateButton(cfg, prevBtn)
     local skinKey = GetSkinStyle()
     local skin = SKIN_STYLES[skinKey] or SKIN_STYLES[DEFAULT_SKIN]
@@ -1427,7 +1384,6 @@ local function CreateButton(cfg, prevBtn)
         else btn:SetPoint("LEFT", ChannelBar, "LEFT", 0, 0) end
     end
 
-    -- 现代亮黑风格初始化
     if isDropdown then
         if not btn.wow2bg then
             btn.wow2bg = btn:CreateTexture(nil, "BACKGROUND")
@@ -1453,7 +1409,6 @@ local function CreateButton(cfg, prevBtn)
         end)
     end
 
-    -- 悬停效果处理
     if isDropdown then
         if not cfg.isWorld then
             btn:SetScript("OnEnter", BtnOnEnter_Dropdown)
@@ -1491,13 +1446,11 @@ local function CreateButton(cfg, prevBtn)
         end
     end
 
-    -- 世界频道按钮特殊脚本
     if cfg.isWorld then
         btn:SetScript("OnEnter", function(self) WorldBtnOnEnter(self, skin, isElvUI, isTransparent, isDropdown) end)
         btn:SetScript("OnLeave", function(self) WorldBtnOnLeave(self, skin, isElvUI, isTransparent, isDropdown) end)
     end
 
-    -- 点击处理
     if cfg.key == "stats" then btn:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp")
     else btn:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
 
@@ -1505,8 +1458,8 @@ local function CreateButton(cfg, prevBtn)
     if cfg.key == "ready" then btn.lastRightClickTime = 0; btn.rightClickTimer = nil end
 
     btn:SetScript("OnClick", function(self, button)
-        if self._justDragged then return end        -- 拖拽后抑制本次点击
-        if IsControlKeyDown() then return end       -- Ctrl 组合键不触发按钮功能
+        if self._justDragged then return end
+        if IsControlKeyDown() then return end
         if cfg.text == "重" and button == "LeftButton" then
             local now = GetTime()
             if now - self.lastClickTime <= 0.3 then self.lastClickTime = 0; ReloadUI()
@@ -1531,14 +1484,12 @@ local function CreateButton(cfg, prevBtn)
     end)
 
     btn:SetScript("OnMouseDown", function(self, btn2)
-        -- Ctrl + 左键：拖动整条
         if btn2 == "LeftButton" and IsControlKeyDown() then
             ChannelBar:StartMoving()
             ChannelBar.isDrag = true
             return
         end
 
-        -- Ctrl + 右键：进入按钮拖拽排序状态
         if btn2 == "RightButton" and IsControlKeyDown() then
             local scale = UIParent:GetEffectiveScale()
             local cx, cy = GetCursorPosition()
@@ -1553,7 +1504,6 @@ local function CreateButton(cfg, prevBtn)
     end)
 
     btn:SetScript("OnMouseUp", function(self, btn2)
-        -- 整条拖动结束
         if btn2 == "LeftButton" and ChannelBar.isDrag then
             ChannelBar:StopMovingOrSizing()
             ChannelBar.isDrag = false
@@ -1565,7 +1515,6 @@ local function CreateButton(cfg, prevBtn)
             return
         end
 
-        -- 按钮拖拽结束（右键松开）
         if btn2 == "RightButton" then
             StopButtonDrag(true)
         end
@@ -1573,8 +1522,6 @@ local function CreateButton(cfg, prevBtn)
 
     return btn
 end
-
--- 智能默认频道金色幻化流光指示器
 
 local DROPDOWN_HOVER_EDGE = {
     size = 78,
@@ -1648,7 +1595,6 @@ local function AttachTransmogPendingFX(button)
         end
 
         local thickness = topWidth * 14 / 160 * PENDING_FX_GLOW_SCALE
-        -- 70 帧纹理的亮线位于单帧高度的 16/34 处，而非矩形正中。
         local ridgeOffset = thickness * (0.5 - 16 / 34)
         fx.Top:ClearAllPoints()
         fx.Top:SetSize(topWidth, thickness)
@@ -1656,7 +1602,6 @@ local function AttachTransmogPendingFX(button)
         fx.Bottom:ClearAllPoints()
         fx.Bottom:SetSize(bottomWidth, thickness)
         fx.Bottom:SetPoint("CENTER", reference, "TOPLEFT", width / 2, bottomY - ridgeOffset)
-        -- 左右图集的亮线分别在 17.5/34、16.5/34 处，补偿后与金边像素中心重合。
         fx.Left:ClearAllPoints()
         fx.Left:SetSize(thickness, leftHeight)
         fx.Left:SetPoint("CENTER", reference, "TOPLEFT", leftX - thickness * (17.5 / 34 - 0.5), leftY)
@@ -1673,7 +1618,6 @@ local function AttachTransmogPendingFX(button)
     anim:SetToFinalAlpha(true)
     fx.Anim = anim
 
-    -- 上下 7×10、左右 3×30，均按原生的 70 帧 / 2.33 秒一起循环。
     local function AddFlipBook(part)
         local animation = anim:CreateAnimation("FlipBook")
         animation:SetTarget(part.texture)
@@ -1738,21 +1682,19 @@ function ChannelBar:UpdateDefaultIndicator()
     end
 end
 
--- 重建所有按钮
 function ChannelBar:Rebuild()
     for _, btn in ipairs(activeButtons) do
         if btn then btn:Hide(); btn:SetParent(nil) end
     end
     wipe(activeButtons)
-    RefreshCommunityInfoList()   -- 扫描当前社区频道，供下方插入
+    RefreshCommunityInfoList()
 
     local prev = nil
     local count = 0
     local layout = GetLayout()
-    local order = GetButtonOrder()   -- 改用存档顺序
+    local order = GetButtonOrder()
     local communityInserted = false
 
-    -- 判断大脚世界频道按钮本次是否可见（决定社区按钮插入锚点）
     local worldVisible = false
     for _, key in ipairs(order) do
         local cfg = GetCfgByKey(key)
@@ -1817,7 +1759,6 @@ function ChannelBar:Rebuild()
     self:UpdateDefaultIndicator()
 end
 
--- 频道缩写
 local channelAbbreviations = {
     {"大脚世界频道", "世界"},
     {"综合", "综合"},
@@ -1831,8 +1772,6 @@ local channelAbbreviations = {
 local channelColorCache = {}
 
 local function shortenChannelName(chatFrame, event, msg, playerName, languageName, channelName, playerName2, specialFlags, zoneChannelID, channelIndex, channelBaseName, unused1, unused2, lineID, senderGUID, ...)
-    -- 聊天限制期间频道名是 secret 值，读不出内容就当作没有名字处理，
-    -- 否则后面任何 str_find / str_upper / 字符串匹配都会报 "secret string" 错误
     if type(channelName) == "string" and not IsReadableString(channelName) then
         channelName = nil
     end

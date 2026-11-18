@@ -1,23 +1,15 @@
--- Restriction.lua
--- 12.1起暴雪在受限场景里会把队伍信息标成secret，不能比较、不能当表键，硬读就报错。
--- 其他集合石插件也一样，受限时不处理LFG事件，列表冻住，离开受限再恢复。
 BuildEnv(...)
 
 Restriction = Addon:NewModule('Restriction', 'AceEvent-3.0')
 
--- 只认大秘境：ChallengeMode在未完成M+期间Active，队伍信息会变secret。
--- 普通/英雄/团本/地下堡/野外都能读，不按Map/Encounter/PvPMatch/Chat预冻；
--- 真读不到的字段还有LfgService里逐个值的secret判断挡着。
 local RESTRICTED_TYPE = 'ChallengeMode'
 
--- 这套API 12.0.0就有，没有就当不受限。
 function Restriction:CanQueryState()
     return Enum and Enum.AddOnRestrictionType and Enum.AddOnRestrictionType.ChallengeMode ~= nil
         and Enum.AddOnRestrictionState and Enum.AddOnRestrictionState.Inactive ~= nil
         and C_RestrictedActions and C_RestrictedActions.GetAddOnRestrictionState ~= nil
 end
 
--- Activating也算生效：事件在限制真正生效前就发了，那时数据已经开始变secret。
 function Restriction:IsTypeActive(restrictionType)
     local ok, state = pcall(C_RestrictedActions.GetAddOnRestrictionState, restrictionType)
     if not ok or not state then
@@ -26,7 +18,6 @@ function Restriction:IsTypeActive(restrictionType)
     return state ~= Enum.AddOnRestrictionState.Inactive
 end
 
--- 即将生效和已解除都会来这个事件，整轮重算。
 function Restriction:ADDON_RESTRICTION_STATE_CHANGED()
     self:Check()
 end
@@ -47,8 +38,6 @@ function Restriction:Check()
         self:SendMessage('MEETINGSTONE_RESTRICTION_CHANGED', restricted)
     end
 
-    -- 数据锁只在从锁着变成没锁的那一下发消息。大秘境还冻着、或者这次刚发过解除受限的，不再发：
-    -- 解除受限那条消息各处已经整套补过了（重搜、重建列表、作废当前活动），再发一次就是重复补刷。
     local dataLocked = self:IsDataLocked()
     if self.dataLocked and not dataLocked and not restricted and not released then
         self:SendMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED')
@@ -57,10 +46,6 @@ function Restriction:Check()
     return self.restricted
 end
 
--- LFG数据锁：首领战、大秘境、PvP对局里聊天锁会开，这时GetActiveEntryInfo、GetApplicantInfo、GetSearchResultInfo等
--- 五个接口的字段变secret（暴雪LFG接口文档标的SecretInChatMessagingLockdown）。只有大秘境冻结列表（上面那套），
--- 别的场景照常收，读不到的字段逐个清掉；锁解除时发MEETINGSTONE_LFG_DATALOCK_RELEASED，让锁里读过残缺数据的地方静默补一次。
--- 只是内部消息：不提示、不遮罩、不停自动邀请。查不了就当没锁；返回值是secret就当锁着（只有锁里才会这样）。
 function Restriction:IsDataLocked()
     if not (C_ChatInfo and C_ChatInfo.InChatMessagingLockdown) then
         return false
@@ -79,7 +64,6 @@ function Restriction:IsRestricted()
     return self.restricted == true
 end
 
--- 点了受限时做不了的操作，用屏幕中间的红字提示（会自己淡掉），不动面板布局，也不往聊天框刷屏。
 function Restriction:NotifyBlocked(text)
     if UIErrorsFrame and UIErrorsFrame.AddMessage then
         local color = RED_FONT_COLOR
@@ -95,7 +79,6 @@ function Restriction:OnInitialize()
     self:RegisterEvent('PLAYER_LOGIN', 'Check')
     self:RegisterEvent('PLAYER_ENTERING_WORLD', 'Check')
     self:RegisterEvent('ZONE_CHANGED_NEW_AREA', 'Check')
-    -- 兜底：万一客户端没有上面的事件和API，脱战和切区域时也重算一下。打完首领脱战也会再看一次数据锁。
     self:RegisterEvent('PLAYER_REGEN_ENABLED', 'Check')
 
     self:Check()

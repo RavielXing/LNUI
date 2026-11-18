@@ -1,19 +1,23 @@
 local _, addon = ...
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+
 
 local MainFrame;
 
-local QUEST_PROVIDER_MAP = 2649;
-local QUEST_PIN_MAP = 2424;
+
+local QUEST_PROVIDER_MAP = 2649; -- The Lycaneum
+local QUEST_PIN_MAP = 2424; -- Use Isle map instead of the indoor map
+
 
 local function GetBestMapForQuest(questID)
 	if API.IsQuestReadyForTurnIn(questID) or (not C_QuestLog.IsOnQuest(questID)) then
 		return QUEST_PIN_MAP;
 	else
-		return GetQuestUiMapID(questID, true);
+		return GetQuestUiMapID(questID, true); -- 2nd arg: ignoreWaypoints
 	end
 end
+
 
 local TraitFrameMixin = {};
 do
@@ -62,7 +66,7 @@ do
 				self:Refresh();
 			end
 		elseif event == "TRAIT_TREE_CURRENCY_INFO_UPDATED" then
-
+			-- Fire twice for auto commiting trait systems
 			local treeID = ...
 			if treeID and treeID == TraitContainer.treeID and TraitContainer.configID then
 				self:Refresh();
@@ -88,7 +92,7 @@ do
 	end
 
 	function TraitFrameMixin:UpdateTraitSpentInstruction()
-
+		-- If player has any unspent currency, show it on the header
 		local configID = TraitContainer.configID;
 		local treeID = TraitContainer.treeID;
 
@@ -112,14 +116,14 @@ do
 	end
 
 	function TraitFrameMixin:UpdateQuestNotification()
-
+		-- When a new quest becomes available
 		local questID, isStartingQuest;
 		local quests = C_QuestLine.GetAvailableQuestLines(QUEST_PROVIDER_MAP);
 
 		if quests then
 			for _, quest in ipairs(quests) do
 				if quest.questLineID == 6307 then
-
+					-- The Empowered Folio
 					if not quest.isAccountCompleted then
 						isStartingQuest = true;
 						questID = quest.questID;
@@ -191,6 +195,18 @@ do
 	function HeaderFrameMixin:DisplayTraitCurrency(icon, quantity)
 		self:Reset();
 
+		-- Use a bigger, conspicuous points display instead
+		--[[
+		self.Icon:SetSize(16, 16);
+		self.Icon:SetPoint("LEFT", self, "CENTER", 0, 0);
+		self.Icon:SetTexture(icon);
+		self.Icon:Show();
+		self.Text:SetPoint("RIGHT", self.Icon, "LEFT", -4, 0);
+		self.Text:SetText(quantity);
+		self.Text:SetTextColor(0.098, 1.000, 0.098);
+		self.Text:Show();
+		--]]
+
 		local textGap = 6;
 
 		if not self.Points then
@@ -227,7 +243,7 @@ do
 	function HeaderFrameMixin:ShowTooltipSpell()
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
-		tooltip:SetSpellByID(1294322);
+		tooltip:SetSpellByID(1294322); -- Mote of Omnial Inquiry
 	end
 
 	function HeaderFrameMixin:DisplayQuest(questID, isStartingQuest)
@@ -331,6 +347,7 @@ do
 	end
 end
 
+
 function LandingPageUtil.CreateTraitFrame(parent)
 	if MainFrame then return MainFrame; end
 
@@ -359,3 +376,4 @@ function LandingPageUtil.CreateTraitFrame(parent)
 	return f, height
 end
 
+-- Interface/AddOns/Blizzard_ExpansionLandingPage/Blizzard_MidnightLandingPage.lua

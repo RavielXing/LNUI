@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -58,7 +57,6 @@ local function BootstrapDevelopmentEnvironment()
 
     if ns:GetOpt('show_debug_quest') then
         C_Timer.After(2, function()
-
             for id = 65000, max_quest_id do
                 quests[id] = C_QuestLog.IsQuestFlaggedCompleted(id)
             end
@@ -72,7 +70,6 @@ local function BootstrapDevelopmentEnvironment()
                         end
                     end
                     if #changed <= 10 then
-
                         for i, args in ipairs(changed) do
                             table.insert(history, 1, args)
                             print('Quest', args[2], 'changed:', args[3], '=>',
@@ -94,7 +91,6 @@ local function BootstrapDevelopmentEnvironment()
 
     if ns:GetOpt('show_debug_currency') then
         C_Timer.After(2, function()
-
             for id = 1, 3000 do
                 local c = C_CurrencyInfo.GetCurrencyInfo(id) or false
                 if c then currency[id] = c.quantity end
@@ -151,7 +147,6 @@ local function BootstrapDevelopmentEnvironment()
                     _ns.addon:RefreshImmediate()
                 end
             end
-
             groupPins:GetNextActive():Hide()
         end
     end)
@@ -165,7 +160,6 @@ local function BootstrapDevelopmentEnvironment()
                     _ns.addon:RefreshImmediate()
                 end
             end
-
             groupPins:GetNextActive():Show()
         end
     end)

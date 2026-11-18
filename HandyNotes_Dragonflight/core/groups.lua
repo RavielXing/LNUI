@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Class = ns.Class
@@ -95,7 +94,6 @@ ns.GROUP_HIDDEN75 = {alpha = 0.75, display = false}
 ns.GROUP_ALPHA75 = {alpha = 0.75}
 
 ns.group_types = {
-
     STANDARD = 1,
 
     EXPANSION = 2,
@@ -124,7 +122,6 @@ ns.groups = {
         {type = ns.group_types.STANDARD, order = 5}),
     VENDOR = Group('vendors', 'bag', {type = ns.group_types.STANDARD, order = 6}),
     MISC = Group('misc', 454046, {type = ns.group_types.STANDARD, order = 7}),
-
     SKYRIDING_RACE = Group('skyriding_race', 1100022, {
         defaults = ns.GROUP_HIDDEN,
         type = ns.group_types.EXPANSION

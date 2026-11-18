@@ -1,11 +1,5 @@
--- 旧包冲突提醒：AddOns里还有MeetingStone或MeetingStoneEX时，登录进世界后弹一次窗，让玩家自己删掉旧目录再重载。
--- 只提醒：不禁用、不删文件、不改插件列表。旧包装着但没启用也提醒，下次启用照样冲突。
--- 放在Load.xml最前面，不用任何库、不进本插件的命名空间：旧包要是先加载了，本包NewAddon('MeetingStone')会报错，
--- 后面靠Addon的文件跟着出错，这里得照样跑起来。
--- 本插件自己叫MeetingStoneFoehn，只按全名查下面两个，不按前缀匹配。
 local OLD_ADDONS = { 'MeetingStone', 'MeetingStoneEX' }
 local DIALOG_NAME = 'MSFoehn_ConflictWarning'
--- 进世界后等一会儿再查，避开加载期
 local CHECK_DELAY = 1.5
 
 local TEXTS = {
@@ -43,12 +37,9 @@ The character-level MeetingStone.lua under World of Warcraft\_retail_\WTF\Accoun
 
 local text = TEXTS[GetLocale()] or TEXTS.enUS
 
--- 暴雪弹窗没有标题栏，标题放正文第一行
 StaticPopupDialogs[DIALOG_NAME] = {
     text = '|cffff2020' .. text.title .. '|r\n\n' .. text.body,
-    -- 回车不会点到这个：enterClicksFirstButton没开
     button1 = text.reload,
-    -- “我知道了”和Esc一样只关窗，所以不挂OnCancel（Esc也会调OnCancel）
     button2 = text.ok,
     OnAccept = function()
         ReloadUI()
@@ -59,7 +50,6 @@ StaticPopupDialogs[DIALOG_NAME] = {
     showAlert = true,
 }
 
--- 装了就算（启用没启用、加载没加载都算）。GetAddOnInfo对没装的名字也照样返回名字和标题，不能拿它的返回值判有没有装。
 local function HasOldAddon()
     for _, name in ipairs(OLD_ADDONS) do
         if C_AddOns.DoesAddOnExist(name) or C_AddOns.IsAddOnLoaded(name) then
@@ -70,7 +60,6 @@ local function HasOldAddon()
 end
 
 local function Check()
-    -- 163UI的Cfg会接管冲突提示；独立版没有Cfg，仍走这里。
     if _G.MEETINGSTONE_CFG_CONFLICT then
         return
     end
@@ -90,7 +79,6 @@ local function Check()
     end
 end
 
--- 本次界面只查一次：换地图、进出副本再收到进世界事件也不重复弹。重载界面算新的一次。
 local scheduled = false
 local function Schedule()
     if scheduled then
@@ -106,7 +94,6 @@ watcher:SetScript('OnEvent', function(frame)
     frame:UnregisterEvent('PLAYER_ENTERING_WORLD')
     Schedule()
 end)
--- 整合包里本插件由AddonLoader在登录后才加载，那时第一次进世界的事件早就过了，不会再来
 if IsLoggedIn() then
     Schedule()
 end

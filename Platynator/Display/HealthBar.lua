@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 addonTable.Display.HealthBarMixin = {}
@@ -15,7 +14,6 @@ end
 function addonTable.Display.HealthBarMixin:SetUnit(unit)
   self.unit = unit
   if self.unit then
-
     local animate = self.animate
     self.animate = nil
     local currentState = addonTable.Cache:Get(self.unit, "health")

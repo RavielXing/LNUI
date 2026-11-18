@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -54,14 +53,10 @@ private.ITEM_CLASSES = {
 	[Enum.ItemClass.Tradegoods] = { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 },
 	[Enum.ItemClass.ItemEnhancement] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 },
 	[Enum.ItemClass.Recipe] = { Enum.ItemRecipeSubclass.Book, Enum.ItemRecipeSubclass.Leatherworking, Enum.ItemRecipeSubclass.Tailoring, Enum.ItemRecipeSubclass.Engineering, Enum.ItemRecipeSubclass.Blacksmithing, Enum.ItemRecipeSubclass.Cooking, Enum.ItemRecipeSubclass.Alchemy, Enum.ItemRecipeSubclass.FirstAid, Enum.ItemRecipeSubclass.Enchanting, Enum.ItemRecipeSubclass.Fishing, Enum.ItemRecipeSubclass.Jewelcrafting, Enum.ItemRecipeSubclass.Inscription },
-
 	[Enum.ItemClass.Questitem] = { 0 },
 	[Enum.ItemClass.Key] = { 0, 1 },
-
 	[Enum.ItemClass.Miscellaneous] = { Enum.ItemMiscellaneousSubclass.Junk, Enum.ItemMiscellaneousSubclass.Reagent, Enum.ItemMiscellaneousSubclass.CompanionPet, Enum.ItemMiscellaneousSubclass.Holiday, Enum.ItemMiscellaneousSubclass.Other, Enum.ItemMiscellaneousSubclass.Mount },
-
 	[Enum.ItemClass.Battlepet] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 },
-
 }
 
 local main_categories
@@ -69,12 +64,12 @@ local main_categories
 local function GetMainCategories()
 	if (not main_categories) then
 		main_categories = {}
-
+		
 		for k, v in pairs(private.ITEM_CLASSES) do
 			main_categories[k] = C_Item.GetItemClassInfo(k)
 		end
 	end
-
+	
 	return main_categories
 end
 
@@ -130,7 +125,6 @@ local function GetFilteredItems()
 				items[itemID] = string.format("|T%s:16|t %s", icon or 134400, itemLink)
 			end
 		else
-
 			C_Item.RequestLoadItemDataByID(itemID)
 			if (not search or search == "") then
 				items[itemID] = string.format("[%s]", itemID)
@@ -143,13 +137,13 @@ end
 
 local customLine = "custom_%s_line"
 
-function RSLootOptions.GetLootOptions()
+function RSLootOptions.GetLootOptions()	
 	local customItemsPosition = 10
-
+	
 	if (not options) then
 		private.loot_toggle_all = true
 		private.loot_main_category_ID = nil
-
+		
 		options = {
 			type = "group",
 			name = AL["LOOT_OPTIONS"],
@@ -403,7 +397,7 @@ function RSLootOptions.GetLootOptions()
 							name = AL["LOOT_EXPLORER_OPEN"],
 							desc = AL["LOOT_EXPLORER_OPEN"],
 							type = "execute",
-							func = function()
+							func = function() 
 								RSExplorerFrame:Show()
 							end,
 							width = "normal",
@@ -418,8 +412,8 @@ function RSLootOptions.GetLootOptions()
 							name = AL["LOOT_RESET"],
 							desc = AL["LOOT_RESET_DESC"],
 							type = "execute",
-							func = function()
-								RSConfigDB.ResetLootFilters()
+							func = function() 
+								RSConfigDB.ResetLootFilters() 
 								RSLogger:PrintMessage(AL["LOOT_RESET_DONE"])
 							end,
 							width = "normal",
@@ -438,17 +432,16 @@ function RSLootOptions.GetLootOptions()
 									desc = AL["LOOT_MAIN_CATEGORY"],
 									values = GetMainCategories(),
 									get = function(_, key)
-
 										if (not private.loot_main_category_ID) then
 											private.loot_main_category_ID = 0
 											LoadSubcategoryCombo(private.loot_main_category_ID)
 										end
-
+		
 										return private.loot_main_category_ID
 									end,
 									set = function(_, key, value)
 										private.loot_main_category_ID = key
-
+		
 										LoadSubcategoryCombo(key)
 									end,
 									width = "normal",
@@ -470,7 +463,7 @@ function RSLootOptions.GetLootOptions()
 										else
 											private.loot_toggle_all = true
 										end
-
+		
 										for k, _ in pairs(options.args.filters.args.category_filters.args.lootFilters.values) do
 											RSConfigDB.SetLootFilterByCategory(private.loot_main_category_ID, k, private.loot_toggle_all)
 										end
@@ -630,7 +623,7 @@ function RSLootOptions.GetLootOptions()
 			},
 		}
 	end
-
+		
 	for groupKey, groupName in pairs(RSCollectionsDB.GetItemGroups()) do
 		options.args.filters.args[string.format(customLine, groupKey)] = {
 			order = customItemsPosition,
@@ -646,6 +639,6 @@ function RSLootOptions.GetLootOptions()
 		}
 		customItemsPosition = customItemsPosition + 1
 	end
-
+	
 	return options
 end

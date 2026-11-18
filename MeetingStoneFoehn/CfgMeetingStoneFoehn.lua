@@ -64,9 +64,9 @@ do
     body:SetJustifyH("CENTER")
 
     local GAP_TEXT_BUTTON, GAP_BUTTON = 12, 8
-    local BTN_PAD_X, BTN_PAD_Y = 40, 12     -- 按钮文字左右、上下的额外留白
-    local BTN_MIN_W, BTN_MAX_W = 410, 560   -- 按钮宽度下限、单行宽度上限
-    local BTN_MIN_H = 26                    -- 按钮高度下限
+    local BTN_PAD_X, BTN_PAD_Y = 40, 12
+    local BTN_MIN_W, BTN_MAX_W = 410, 560
+    local BTN_MIN_H = 26
     local buttons = {}
     local function rebuild(activeList)
         for _, b in ipairs(buttons) do b:Hide(); b:SetParent(nil) end
@@ -77,7 +77,6 @@ do
             tinsert(names, "  " .. (e.recommended and "|cff00ff00" or "|cffff0000") .. label .. "|r")
         end
 
-        -- 先按文字量量出每个按钮的宽高，再统一决定对话框宽度
         local widest, buttonsH = 0, 0
         for _, entry in ipairs(activeList) do
             local btn = CreateFrame("Button", nil, dlg, "UIPanelButtonTemplate")

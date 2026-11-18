@@ -1902,4 +1902,4 @@ BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.RadiantVisions)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.AMeetingwithMinnda)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.PathsForward)
-
+

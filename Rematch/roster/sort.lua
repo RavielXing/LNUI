@@ -176,4 +176,3 @@ function rematch.sort.SortFunc(pet1,pet2)
 
     return pet1<pet2
 end
-

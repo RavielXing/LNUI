@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSGroupPOI = private.NewLib("RareScannerGroupPOI")
@@ -12,7 +11,6 @@ local function GetNumOfEntities(POIs)
 	local events = 0
 	local containers = 0
 	for _, POI in ipairs(POIs) do
-
 		if (POI.isNpc) then
 			npcs = npcs + 1;
 		elseif (POI.isContainer) then
@@ -206,22 +204,17 @@ function RSGroupPOI.GetGroupPOI(POIs)
 	local groupPOI = {}
 	groupPOI.isGroup = true
 	groupPOI.POIs = POIs
-
 	groupPOI.x = RSUtils.FixCoord(POIs[1].x)
 	groupPOI.y = RSUtils.FixCoord(POIs[1].y)
 
 	if (POIs) then
-
 		local numNpcs, numEvents, numContainers = GetNumOfEntities(POIs)
 
 		if (numNpcs == 0 and numContainers == 0 and numEvents > 0) then
 			groupPOI.TopTexture, groupPOI.RightTexture, groupPOI.LeftTexture = GetEventTextures(POIs)
-
 		elseif (numNpcs == 0 and numContainers > 0 and numEvents == 0) then
 			groupPOI.TopTexture, groupPOI.RightTexture, groupPOI.LeftTexture = GetContainerTextures(POIs)
-
 		elseif (numNpcs == 0 and numContainers > 0 and numEvents > 0) then
-
 			for _, POI in ipairs (POIs) do
 				if (not groupPOI.TopTexture and POI.isContainer) then
 					groupPOI.TopTexture = GetContainerTopTexture(POI)
@@ -235,12 +228,9 @@ function RSGroupPOI.GetGroupPOI(POIs)
 					break;
 				end
 			end
-
 		elseif (numNpcs > 0 and numContainers == 0 and numEvents == 0) then
 			groupPOI.TopTexture, groupPOI.RightTexture, groupPOI.LeftTexture = GetNpcTextures(POIs)
-
 		elseif (numNpcs > 0 and numContainers == 0 and numEvents > 0) then
-
 			for _, POI in ipairs (POIs) do
 				if (not groupPOI.TopTexture and POI.isNpc) then
 					groupPOI.TopTexture = GetNpcTopTexture(POI)
@@ -254,9 +244,7 @@ function RSGroupPOI.GetGroupPOI(POIs)
 					break;
 				end
 			end
-
 		elseif (numNpcs > 0 and numContainers > 0 and numEvents == 0) then
-
 			for _, POI in ipairs (POIs) do
 				if (not groupPOI.TopTexture and POI.isNpc) then
 					groupPOI.TopTexture = GetNpcTopTexture(POI)
@@ -270,7 +258,6 @@ function RSGroupPOI.GetGroupPOI(POIs)
 					break;
 				end
 			end
-
 		else
 			for _, POI in ipairs (POIs) do
 				if (not groupPOI.TopTexture and POI.isNpc) then
@@ -284,7 +271,7 @@ function RSGroupPOI.GetGroupPOI(POIs)
 				end
 			end
 		end
-
+		
 		for _, POI in ipairs(POIs) do
 			if (POI.iconAtlas) then
 				groupPOI.iconAtlas = POI.iconAtlas

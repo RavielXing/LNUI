@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -29,33 +28,33 @@ local function HandleEntityWithoutVignette(rareScannerButton, unitID, trackingSy
 	if (not unitID) then
 		return
 	end
-
+	
 	local unitGuid = UnitGUID(unitID)
 	if (issecretvalue(unitGuid) or not unitGuid) then
 		return
 	end
-
+	
 	local unitType, _, _, _, _, entityID = strsplit("-", unitGuid)
 	if (unitType == "Creature" or unitType == "Vehicle") then
 		RSTelemetry.OnCreatureSeen(unitGuid)
 		local npcID = entityID and tonumber(entityID) or nil
-
+		
 		if (RSUtils.Contains(RSConstants.IGNORED_FRIENDLY_NPCS, npcID) and UnitIsFriend("player", unitID)) then
 			RSLogger:PrintDebugMessage(string.format("Ignorado[%s] por ser amistoso.", npcID))
 			return
 		end
-
+		
 		if ((RSGeneralDB.GetAlreadyFoundEntity(npcID, RSConstants.NPC_VIGNETTE) or RSNpcDB.GetInternalNpcInfo(npcID)) and not UnitIsDead(unitID)) then
 			local nameplateUnitName, _ = UnitName(unitID)
 			if (issecretvalue(nameplateUnitName) or not nameplateUnitName or nameplateUnitName == UNKNOWNOBJECT) then
 				nameplateUnitName = RSNpcDB.GetNpcName(npcID)
 			end
-
+			
 			local mapID = C_Map.GetBestMapForUnit("player")
 			if (not mapID) then
 				return
 			end
-
+			
 			local x, y = RSNpcDB.GetBestInternalNpcCoordinates(npcID, mapID)
 			rareScannerButton:SimulateRareFound(npcID, unitGuid, nameplateUnitName, x, y, RSConstants.NPC_VIGNETTE, trackingSystem)
 		end
@@ -67,22 +66,20 @@ local function HandleEntityWithoutVignette(rareScannerButton, unitID, trackingSy
 
 		local containerName = UnitName(unitID)
 		local containerDbName = RSContainerDB.GetContainerName(containerID)
-
 		if (containerName and not issecretvalue(containerName) and containerName ~= UNKNOWNOBJECT and containerDbName ~= containerName) then
 			RSContainerDB.SetContainerName(containerID, containerName)
 		end
-
+		
 		if (RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE) or RSContainerDB.GetInternalContainerInfo(containerID)) then
-
 			if (RSConfigDB.IsIgnoringCompletedEntities() and RSContainerDB.IsContainerOpened(containerID)) then
 				return
 			end
-
+			
 			local mapID = C_Map.GetBestMapForUnit("player")
 			if (not mapID) then
 				return
 			end
-
+			
 			local x, y = RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
 			local finalContainerName = (containerName and not issecretvalue(containerName) and containerName ~= UNKNOWNOBJECT) and containerName or containerDbName or AL["CONTAINER"]
 			rareScannerButton:SimulateRareFound(containerID, unitGuid, finalContainerName, x, y, RSConstants.CONTAINER_VIGNETTE, trackingSystem)
@@ -91,7 +88,6 @@ local function HandleEntityWithoutVignette(rareScannerButton, unitID, trackingSy
 end
 
 local function OnVignetteMinimapUpdated(rareScannerButton, vignetteID)
-
 	local vignetteInfo = C_VignetteInfo.GetVignetteInfo(vignetteID)
 	if (not vignetteInfo) then
 		return
@@ -148,7 +144,7 @@ local function OnPartyKill(attackerUnitguid, targetGUID)
 		if (not npcID) then
 			return
 		end
-
+		
 		local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 		if (npcInfo) then
 			RSEntityStateHandler.SetDeadNpc(npcID)
@@ -174,12 +170,12 @@ local function OnPlayerTargetChanged(rareScannerButton)
 	local unitIsDead = UnitIsDead("target")
 	if (not issecretvalue(unitExists) and unitExists and not issecretvalue(unitIsPlayer) and not unitIsPlayer and not issecretvalue(unitIsDead) and not unitIsDead) then
 		HandleEntityWithoutVignette(rareScannerButton, "target", RSConstants.TRACKING_SYSTEM.UNIT_TARGET)
-
+		
 		local targetUid = UnitGUID("target")
 		if (not issecretvalue(targetUid) and not InCombatLockdown()) then
 			local npcID = C_CreatureInfo.GetCreatureID(targetUid)
 			local npcInfo = npcID and RSNpcDB.GetInternalNpcInfo(npcID)
-
+			
 			if (npcInfo and CheckInteractDistance("target", 4)) then
 				local playerMapID = C_Map.GetBestMapForUnit("player")
 				if (playerMapID and (RSMapDB.IsZoneWithoutVignette(playerMapID) or npcInfo.noVignette)) then
@@ -236,13 +232,12 @@ local function OnLootOpened()
 
 				if (RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE) or RSContainerDB.GetInternalContainerInfo(containerID)) then
 					if (not looted) then
-
 						if (not RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE)) then
 							RSGeneralDB.AddAlreadyFoundContainerWithoutVignette(containerID)
 						else
 							RSGeneralDB.UpdateAlreadyFoundEntityPlayerPosition(containerID, RSConstants.CONTAINER_VIGNETTE)
 						end
-
+					
 						RSEntityStateHandler.SetContainerOpen(containerID)
 						RSContainerDB.IncreaseTimesOpened(destGUID)
 						looted = true
@@ -250,10 +245,9 @@ local function OnLootOpened()
 
 					RecordLoot(i, containerID, false, true)
 				end
-
 			elseif (unitType == "Creature") then
 				local npcID = id and tonumber(id) or nil
-
+				
 				if (RSGeneralDB.GetAlreadyFoundEntity(npcID, RSConstants.NPC_VIGNETTE) or RSNpcDB.GetInternalNpcInfo(npcID)) then
 					if (not looted) then
 						RSGeneralDB.UpdateAlreadyFoundEntityPlayerPosition(npcID, RSConstants.NPC_VIGNETTE)
@@ -261,7 +255,7 @@ local function OnLootOpened()
 						RSNpcDB.IncreaseTimesKilled(destGUID)
 						looted = true
 					end
-
+					
 					RecordLoot(i, npcID, false, true)
 				end
 			end
@@ -278,33 +272,32 @@ local function SimulateRareFound(rareScannerButton, npcID, mapID, name)
 		if (not x or not y) then
 			return
 		end
-
+		
 		rareScannerButton:SimulateRareFound(npcID, nil, name, x, y, RSConstants.NPC_VIGNETTE, RSConstants.TRACKING_SYSTEM.CHAT_EMOTE)
 	end
 end
 
 local function OnChatMsgMonster(rareScannerButton, message, name, guid)
-
 	if (not RSConfigDB.IsScanningChatAlerts()) then
 		return
 	end
-
+	
 	if (issecretvalue(message)) then
 		return
 	end
-
+	
 	RSLogger:PrintDebugMessage(string.format("CHAT_MSG_MONSTER: [MESSAGE:%s]", message))
-
+	
 	local mapID = C_Map.GetBestMapForUnit("player")
 	if (not mapID) then
 		return
 	end
-
+	
 	RSLogger:PrintDebugMessage(string.format("CHAT_MSG_MONSTER: [MAPID:%s]", mapID))
-
+	
 	if (guid) then
 		RSLogger:PrintDebugMessage(string.format("CHAT_MSG_MONSTER: [GUID:%s]", guid))
-
+		
 		local npcID = C_CreatureInfo.GetCreatureID(guid)
 		if (npcID) then
 			local finalNpcID = RSNpcDB.GetFinalNpcID(npcID)
@@ -312,17 +305,17 @@ local function OnChatMsgMonster(rareScannerButton, message, name, guid)
 			return
 		end
 	end
-
+	
 	if (name) then
 		RSLogger:PrintDebugMessage(string.format("CHAT_MSG_MONSTER: [NAME:%s]", name))
-
+		
 		local npcID = RSNpcDB.GetNpcId(name, mapID)
 		if (npcID) then
 			SimulateRareFound(rareScannerButton, npcID, mapID, name)
 			return
 		end
 	end
-
+	
 	if (mapID == RSConstants.MECHAGON_MAPID or mapID == RSConstants.RINGING_DEEPS or mapID == RSConstants.AZJ_KAHET1 or mapID == RSConstants.AZJ_KAHET2 or mapID == RSConstants.AZJ_KAHET3 or mapID == RSConstants.AZJ_KAHET4) then
 		for msg, npcID in pairs(private.MONSTER_EMOTE) do
 			if (RSUtils.Contains(message, msg)) then
@@ -362,12 +355,12 @@ end
 
 local function OnCinematicStop(rareScannerButton)
 	RSGeneralDB.SetCinematicPlaying(false)
-
+	
 	local mapID = C_Map.GetBestMapForUnit("player")
 	if (not mapID) then
 		return
 	end
-
+	
 	local achievementCriteriaRoutine = RSRoutines.LoopRoutineNew()
 	achievementCriteriaRoutine:Init(
 		function() return private.ACHIEVEMENT_HIGH_PEAKS end,
@@ -376,14 +369,14 @@ local function OnCinematicStop(rareScannerButton)
 			while (not private.ACHIEVEMENT_ZONE_IDS[parentMapID] and parentMapID) do
 				parentMapID = RSMapDB.GetParentMapID(parentMapID)
 			end
-
+			
 			if (parentMapID and private.ACHIEVEMENT_ZONE_IDS[parentMapID] and RSUtils.Contains(private.ACHIEVEMENT_ZONE_IDS[parentMapID], achievementID)) then
 				local found = false
 				for _, containerID in ipairs(private.ACHIEVEMENT_TARGET_IDS[achievementID]) do
 					if (found) then
 						break
 					end
-
+					
 					if (not RSContainerDB.IsContainerOpened(containerID)) then
 						local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 						if (containerInfo and containerInfo.questID) then
@@ -395,17 +388,17 @@ local function OnCinematicStop(rareScannerButton)
 									found = true
 									break
 								end
-							end
+							end	
 						end
 					end
 				end
 			end
-		end,
+		end, 
 		function(context)
 			RSLogger:PrintDebugMessage("OnCinematicStop ejecutado")
 		end
 	)
-
+	
 	achievementCriteriaRoutine:Run()
 end
 
@@ -449,13 +442,11 @@ local function OnAchievementEarned(achievementID)
 end
 
 local function OnAchievementCriteriaEarned(achievementID)
-
-	C_Timer.After(0.2, function()
+	C_Timer.After(0.2, function() 
 		local refresh = false;
 		for i=1, GetAchievementNumCriteria(achievementID) do
 			local _, _, completed = GetAchievementCriteriaInfo(achievementID, i)
 		   	if (completed) then
-
 		   		if (private.ACHIEVEMENT_TARGET_IDS[achievementID]) then
 					for _, entityID in ipairs(private.ACHIEVEMENT_TARGET_IDS[achievementID]) do
 						local containerInfo = RSContainerDB.GetInternalContainerInfo(entityID)
@@ -490,7 +481,7 @@ local function OnAchievementCriteriaEarned(achievementID)
 				end
 			end
 		end
-
+	
 		if (refresh) then
 			RSAchievementDB.RefreshAchievementCache(achievementID)
 		end
@@ -503,18 +494,17 @@ local function OnCriteriaEarned(parentAchievementID, description)
 		if (RSUtils.Contains(private.ACHIEVEMENT_WITH_CRITERIA, parentAchievementID)) then
 			OnAchievementCriteriaEarned(parentAchievementID)
 		elseif (RSDragonGlyphDB.IsDragonGlyph(parentAchievementID)) then
-			OnAchievementCriteriaEarned(parentAchievementID)
+			OnAchievementCriteriaEarned(parentAchievementID) 
 		end
 	end
 end
 
 local function OnUnitSpellcastSucceeded(unitTarget, castGUID, spellID)
 	if (not issecretvalue(spellID) and spellID) then
-
 		RSCollectionsDB.RemoveNotCollectedDrakewatcher(spellID, function()
 			RSExplorerFrame:Refresh()
 		end)
-
+		
 		if (private.ACHIEVEMENT_SPELL_IDS[spellID]) then
 			OnAchievementCriteriaEarned(private.ACHIEVEMENT_SPELL_IDS[spellID])
 		end
@@ -531,10 +521,9 @@ local function OnPlayerLogin(rareScannerButton)
 	if (RSConfigDB.GetChatWindowName()) then
 		RSLogger:CreateChatFrame(RSConfigDB.GetChatWindowName())
 	end
-
+	
 	if (RSConfigDB.IsSupportingMapIcons()) then
 		C_Timer.After(0, function(self)
-
 			if (WorldMapFrame:IsEventRegistered("WORLD_MAP_OPEN")) then
 				if (not RareScannerBlizzardMapProvider) then
 					RareScannerBlizzardMapProvider = private.ImportLib("RareScannerBlizzardMapProvider")
@@ -544,19 +533,18 @@ local function OnPlayerLogin(rareScannerButton)
 			end
 		end)
 	end
-
+	
 	RSMacro.CreateMacro()
-
+	
 	if (RSConfigDB.IsScanningSoftInteract()) then
 		RSEventHandler.UpdateSoftInteractCVars(true)
 	end
-
+	
 	rareScannerButton:UnregisterEvent("PLAYER_LOGIN")
 end
 
 function RSEventHandler.UpdateSoftInteractCVars(enable)
 	if (enable) then
-
 		if (not RSConfigDB.GetOriginalSoftInteractCVars()) then
 			local originalCVars = {
 				softTargetInteract = C_CVar.GetCVar("softTargetInteract"),
@@ -571,7 +559,6 @@ function RSEventHandler.UpdateSoftInteractCVars(enable)
 		C_CVar.SetCVar("SoftTargetInteractArc", "2")
 		C_CVar.SetCVar("SoftTargetInteractRange", "30")
 	else
-
 		local originalCVars = RSConfigDB.GetOriginalSoftInteractCVars()
 		if (originalCVars and type(originalCVars) == "table") then
 			if (originalCVars.softTargetInteract) then
@@ -594,13 +581,12 @@ function RSEventHandler.UpdateSoftInteractCVars(enable)
 end
 
 local function OnPetBattleClose()
-
 	RSMinimap.RefreshAllData(true)
 end
 
 local function OnItemTextClose()
 	local mapID = C_Map.GetBestMapForUnit("player")
-
+	
 	local achievementCriteriaRoutine = RSRoutines.LoopRoutineNew()
 	achievementCriteriaRoutine:Init(
 		function() return private.ACHIEVEMENT_WITH_CRITERIA end,
@@ -608,17 +594,16 @@ local function OnItemTextClose()
 			if (not mapID or (mapID and private.ACHIEVEMENT_ZONE_IDS[mapID] and RSUtils.Contains(private.ACHIEVEMENT_ZONE_IDS[mapID], achievementID))) then
 				OnAchievementCriteriaEarned(achievementID)
 			end
-		end,
+		end, 
 		function(context)
 			RSLogger:PrintDebugMessage("OnItemTextClose ejecutado")
 		end
 	)
-
+	
 	achievementCriteriaRoutine:Run()
 end
 
 local function OnPlayerEnteringWorld(rareScannerButton)
-
 	if (RSConfigDB.IsScanningSoftInteract()) then
 		RSEventHandler.UpdateSoftInteractCVars(true)
 	end
@@ -626,7 +611,7 @@ local function OnPlayerEnteringWorld(rareScannerButton)
 	if (not RSConfigDB.IsAutohidingInIntances()) then
 		return
 	end
-
+	
 	local isInInstance, instanceType = IsInInstance()
 	if (isInInstance) then
 		rareScannerButton:HideButton()
@@ -638,12 +623,12 @@ local function OnUnitAura(rareScannerButton, updateInfo)
 	if (not updateInfo or InCombatLockdown()) then
 		return
 	end
-
+	
 	local added = updateInfo.addedAuras
 	if (not added or issecretvalue(added)) then
 		return
 	end
-
+	
 	wipe(matchedAuras)
 	local hasMatchedAuras = false
 	for _, info in pairs(added) do
@@ -653,26 +638,26 @@ local function OnUnitAura(rareScannerButton, updateInfo)
 			table.insert(matchedAuras, spellID)
 		end
 	end
-
+	
 	if (not hasMatchedAuras) then
 		return
 	end
-
+	
 	local mapID = C_Map.GetBestMapForUnit("player")
 	if (not mapID) then
 		return
 	end
-
+	
 	local mapPosition = C_Map.GetPlayerMapPosition(mapID, "player")
 	local x, y
 	if (mapPosition) then
 		x, y = mapPosition:GetXY()
 	end
-
+	
 	if (not x or not y) then
 		return
 	end
-
+	
 	for _, spellID in ipairs(matchedAuras) do
 		RSLogger:PrintDebugMessage(string.format("Aura[%s].", spellID))
 
@@ -692,11 +677,10 @@ local function OnUnitAura(rareScannerButton, updateInfo)
 end
 
 local function OnDisplayEventToasts(rareScannerButton)
-
 	if (not C_PartyInfo.IsDelveInProgress()) then
 		return
 	end
-
+	
 	local toastInfo = C_EventToastManager.GetNextToastToDisplay()
 	if (toastInfo) then
 		if (toastInfo.iconFileID == RSConstants.DUNDUN_EVENT_ICON) then
@@ -704,7 +688,7 @@ local function OnDisplayEventToasts(rareScannerButton)
 			if (not mapID) then
 				return
 			end
-
+	
 			local npcID = RSConstants.DUNDUN_DELVES
 			local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 			local x, y
@@ -715,7 +699,7 @@ local function OnDisplayEventToasts(rareScannerButton)
 				x = npcInfo.zoneID[mapID].x
 				y = npcInfo.zoneID[mapID].y
 			end
-
+	
             rareScannerButton:SimulateRareFound(npcID, nil, RSNpcDB.GetNpcName(npcID), x, y, RSConstants.NPC_VIGNETTE, RSConstants.TRACKING_SYSTEM.TOAST_EVENT)
 		end
 	end
@@ -727,14 +711,14 @@ local function OnPlayerStartedMoving()
 	if (not RSConfigDB.IsScanningWithMacro()) then
 		return
 	end
-
+	
 	RSMacro.SetIsMoving(true)
-
+		
 	if (not movingTimer or movingTimer:IsCancelled()) then
         movingTimer = C_Timer.NewTicker(RSConstants.RARESCANNER_MACRO_REFRESH_TIMER, function()
             RSMacro.UpdateMacro()
         end)
-
+        
         RSMacro.UpdateMacro()
     end
 end
@@ -746,12 +730,12 @@ local function OnPlayerStopsMoving()
         movingTimer:Cancel()
         movingTimer = nil
     end
-
+    
     RSMacro.UpdateMacro()
 end
 
 local vignetteUpdatedDelay
-local function HandleEvent(rareScannerButton, event, ...)
+local function HandleEvent(rareScannerButton, event, ...) 
 	if (event == "PLAYER_LOGIN") then
 		OnPlayerLogin(rareScannerButton)
 	elseif (event == "VIGNETTE_MINIMAP_UPDATED") then
@@ -896,6 +880,6 @@ function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	rareScannerButton:RegisterEvent("PARTY_KILL")
 
 	rareScannerButton:SetScript("OnEvent", function(self, event, ...)
-		HandleEvent(self, event, ...)
+		HandleEvent(self, event, ...) 
 	end)
 end

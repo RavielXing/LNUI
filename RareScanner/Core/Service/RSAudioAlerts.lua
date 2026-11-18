@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -11,17 +10,16 @@ local RSConstants = private.ImportLib("RareScannerConstants")
 local lastPlayedSoundTimer
 
 local function PlaySound(soundFile)
-
 	if (lastPlayedSoundTimer and debugprofilestop() <= (lastPlayedSoundTimer + 900)) then
 		return
 	end
-
+	
 	if (RSConfigDB.GetCustomSound(soundFile)) then
 		PlaySoundFile(string.format(RSConstants.EXTERNAL_SOUND_FOLDER, RSConfigDB.GetCustomSoundsFolder(), RSConfigDB.GetCustomSound(soundFile)), RSConfigDB.GetSoundChannel())
 	else
 		PlaySoundFile(string.gsub(RSConstants.DEFAULT_SOUNDS[soundFile], "-4", "-"..RSConfigDB.GetSoundVolume()), RSConfigDB.GetSoundChannel())
 	end
-
+	
 	lastPlayedSoundTimer = debugprofilestop()
 end
 

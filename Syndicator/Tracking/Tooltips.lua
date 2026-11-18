@@ -121,7 +121,7 @@ function addonTable.Tooltips.AddItemLines(tooltip, summaries, itemLink)
     seenRealms[s.realmNormalized] = true
   end
   totals = totals + tooltipInfo.warband[1]
-  seenRealms[RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() and "" or GetNormalizedRealmName() or ""] = true
+  seenRealms[RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() and addonTable.Utilities.GetRegionalRulesetName() or GetNormalizedRealmName() or ""] = true
 
   local realmCount = 0
   for realm in pairs(seenRealms) do

@@ -2,7 +2,9 @@ local _, addon = ...
 local RemixAPI = addon.RemixAPI
 if not RemixAPI then return end;
 
+
 local ACTIVE_TRACK_INDEX = 1;
+
 
 local L = addon.L;
 local API = addon.API;
@@ -11,14 +13,18 @@ local DataProvider = RemixAPI.DataProvider;
 local CommitUtil = RemixAPI.CommitUtil;
 local Easing_OutQuart = addon.EasingFunctions.outQuart;
 
+
 local ipairs = ipairs;
 local InCombatLockdown = InCombatLockdown;
 local IsGamePadFreelookEnabled = IsGamePadFreelookEnabled;
 
+
 local TEXTURE_FILE = "Interface/AddOns/Plumber/Art/Timerunning/LegionRemixUI.png";
+
 
 local MainFrame;
 local GAMEPAD_MODE = false;
+
 
 local Constants = {
 	NodeSize = 40,
@@ -41,6 +47,7 @@ local Constants = {
 	HeaderBGWidth = 512,
 	HeaderBGHeight = 192,
 };
+
 
 local function SetFontStringColor(fontString, key)
 	local color = Constants[key];
@@ -66,6 +73,7 @@ local function SharedFadeIn_OnUpdate(self, elapsed)
 	self:SetAlpha(alpha);
 end
 
+
 local NodeButtonMixin = {};
 do
 	function NodeButtonMixin:OnLoad()
@@ -80,6 +88,7 @@ do
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnDragStart", self.OnDragStart);
+
 
 		local function AnimSheen_OnPlay()
 			self.SheenMask:Show();
@@ -112,7 +121,7 @@ do
 	end
 
 	function NodeButtonMixin:OnClick()
-
+		--Only FlyoutButton is clickable
 		if not self.isFlyoutButton then return end;
 
 		MainFrame:SetLastGamePadFocus(self.parentNodeButton);
@@ -127,7 +136,8 @@ do
 		if CommitUtil:TryPurchaseSelectionNode(self.nodeID, self.entryID) then
 			shouldPlaySheen = true;
 		end
-
+		--parentNodeButton.selectedEntryID = self.entryID;
+		--parentNodeButton:SetData(self.nodeID, self.entryID, self.definitionID);    --debug
 		parentNodeButton.shouldPlaySheen = shouldPlaySheen;
 		parentNodeButton:Refresh();
 	end
@@ -173,7 +183,7 @@ do
 	function NodeButtonMixin:SetData(nodeID, entryID)
 		self.nodeID = nodeID;
 		local nodeInfo = DataProvider:GetNodeInfo(nodeID);
-		if nodeInfo.type == 2 then
+		if nodeInfo.type == 2 then  --Enum.TraitNodeType.Selection
 			self:SetHex();
 		end
 		self:SetEntry(entryID);
@@ -186,9 +196,9 @@ do
 		self.maxRanks = entryInfo.maxRanks;
 
 		if self.entryType ~= 0 then
-			if entryInfo.type == 1 then
+			if entryInfo.type == 1 then --SpendSquare
 				self:SetSquare();
-			elseif entryInfo.type == 2 then
+			elseif entryInfo.type == 2 then --SpendCircle
 				self:SetCircle();
 			end
 		end
@@ -204,7 +214,7 @@ do
 	end
 
 	function NodeButtonMixin:SetNodeChoices(nodeID, entryIDs)
-		local entryID = entryIDs[1];
+		local entryID = entryIDs[1];   --debug
 		self:SetData(nodeID, entryID);
 		self.entryIDs = entryIDs;
 		self.nodeChoices = {};
@@ -407,6 +417,7 @@ do
 	end
 
 	function NodeButtonMixin:SetVisualState(visualState)
+		--0:Disabled  1:Yellow  2:Green
 
 		self.visualState = visualState;
 		local disabled = visualState == 0;
@@ -467,7 +478,26 @@ do
 			return
 		end
 
+
 		local spellID = self.spellID;
+		--local overrideSpellID = C_Spell.GetOverrideSpell(spellID);
+		--[[
+		local spell = Spell:CreateFromSpellID(spellID);
+		if not spell:IsSpellDataCached() then
+			self.spellLoadCancel = spell:ContinueWithCancelOnSpellLoad(GenerateClosure(self.ShowTooltip, self));
+		end
+		--]]
+
+		--[[
+		local definitionInfo = C_Traits.GetDefinitionInfo(self.definitionID);
+		if definitionInfo.overrideSubtext then
+			tooltip:AddLine(definitionInfo.overrideSubtext, 1, 1, 1, true);
+		end
+		if definitionInfo.overrideDescription then
+			tooltip:AddLine(definitionInfo.overrideDescription, 1, 1, 1, true);
+		end
+		--]]
+
 
 		local name = C_Spell.GetSpellName(spellID);
 		if not name then
@@ -478,8 +508,10 @@ do
 		local currentRank = nodeInfo.currentRank or 0;
 		local ranksPurchased = nodeInfo.ranksPurchased or 0;
 
-		local increasedRanks = nodeInfo.entryIDToRanksIncreased and nodeInfo.entryIDToRanksIncreased[self.entryID] or 0;
 
+		--Bonus Ranks
+		local increasedRanks = nodeInfo.entryIDToRanksIncreased and nodeInfo.entryIDToRanksIncreased[self.entryID] or 0;
+		--local increasedRanks = 0;
 		if self.isFlyoutButton then
 			if nodeInfo.entryIDsWithCommittedRanks then
 				for _, _entryID in ipairs(nodeInfo.entryIDsWithCommittedRanks) do
@@ -499,14 +531,23 @@ do
 
 		if increasedRanks > 0 then
 			description = description.." |cff19ff19+"..increasedRanks.."|r";
-
+			--[[
+			local increasedTraitDataList = C_Traits.GetIncreasedTraitData(self.nodeID, self.entryID);
+			for	_index, increasedTraitData in ipairs(increasedTraitDataList) do
+				local r, g, b = C_Item.GetItemQualityColor(increasedTraitData.itemQualityIncreasing);
+				local qualityColor = CreateColor(r, g, b, 1);
+				local coloredItemName = qualityColor:WrapTextInColorCode(increasedTraitData.itemNameIncreasing);
+				description = AddLine(description, TALENT_FRAME_INCREASED_RANKS_TEXT:format(increasedTraitData.numPointsIncreased, coloredItemName));
+			end
+			--]]
 		end
+
 
 		local activeEntryID = self.entryID;
 		description = AddLine(description, " ");
 		description = API.ConvertTooltipInfoToOneString(description, "GetTraitEntry", activeEntryID, currentRank);
 
-		local nextEntryInfo = nodeInfo.nextEntry
+		local nextEntryInfo = nodeInfo.nextEntry  --(self.maxRanks and self.maxRanks > 1) and self.entryType ~= 1 and self.entryID; --self.nodeInfo.nextEntry;  --debug
 		if nextEntryInfo and currentRank > 0 then
 			description = AddLine(description, " ");
 			description = AddLine(description, TALENT_BUTTON_TOOLTIP_NEXT_RANK);
@@ -533,7 +574,7 @@ do
 	end
 
 	function NodeButtonMixin:OnDragStart()
-
+		--debug
 		if InCombatLockdown() then
 			API.DisplayErrorMessage(L["Error Drag Spell In Combat"]);
 			return
@@ -551,6 +592,7 @@ do
 		end
 	end
 end
+
 
 local ArrowsButtonMixin = {};
 do
@@ -640,7 +682,7 @@ do
 		description = AddLine(description, " ");
 
 		for index, entryID in ipairs(self.entryIDs) do
-
+			--local desc = C_Spell.GetSpellDescription(self.spellID);
 			local tooltipInfo = C_TooltipInfo.GetTraitEntry(entryID, 1);
 			if tooltipInfo then
 				local line = tooltipInfo.lines and tooltipInfo.lines[2];
@@ -663,6 +705,7 @@ do
 	end
 end
 
+
 local ActivateButtonMixin = {};
 do
 	function ActivateButtonMixin:OnLoad()
@@ -673,15 +716,17 @@ do
 		self.onEnterFunc = self.OnEnter;
 		self.onLeaveFunc = self.OnLeave;
 		self:SetScript("OnClick", self.OnClick);
-
+		--self:SetTheme("LEGION");  --Use the default red. Green feels too homogenized
 	end
 
 	function ActivateButtonMixin:OnEnter()
-
+		--local card = self:GetParent();
+		--card.HoverHighlight:Show();
 	end
 
 	function ActivateButtonMixin:OnLeave()
-
+		--local card = self:GetParent();
+		--card.HoverHighlight:Hide();
 	end
 
 	function ActivateButtonMixin:OnClick()
@@ -724,6 +769,10 @@ do
 		elseif inCombat or InCombatLockdown() then
 			self:Disable();
 
+		--elseif not DataProvider:CanPreActivateArtifactTrack() then
+			--You can't purchase any artifact ability at this moment
+			--but we'll save the trackIndex and automatically upgrade when eligible
+		--    self:Enable();
 		else
 			self:Enable();
 		end
@@ -731,12 +780,13 @@ do
 	end
 end
 
+
 local TrackCardMixin = {};
 do
 	local ANIM_OFFSET_H_BUTTON_HOVER = 12;
 	local ANIM_DURATION_BUTTON_HOVER = 0.25;
 
-	local InifiteResearchQuests = {
+	local InifiteResearchQuests = { --Slain enemies with Artifact Ability active
 		[1] = 90115,
 		[2] = 92439,
 		[3] = 92441,
@@ -814,10 +864,12 @@ do
 		self.QuestIcon.Update = QuestIcon_Update;
 		self.QuestIcon.questID = InifiteResearchQuests[self.trackIndex];
 
+		--self:SetScript("OnEnter", self.OnEnter);
+		--self:SetScript("OnLeave", self.OnLeave);
 	end
 
 	function TrackCardMixin:SetVisualState(visualState)
-
+		-- 0:Inactive  1:Active
 		self.visualState = visualState;
 		if visualState == 1 then
 			self.Background:SetVertexColor(1, 1, 1);
@@ -944,6 +996,7 @@ do
 	end
 end
 
+
 local TraitTooltipMixin = {};
 do
 	local TraitTooltipFrame;
@@ -963,7 +1016,7 @@ do
 		if not name then
 			name = RETRIEVING_DATA;
 		end
-
+		--local description = API.ConvertTooltipInfoToOneString(nil, "GetSpellByID", spellID);
 		local description = C_Spell.GetSpellDescription(spellID);
 		local icon = C_Spell.GetSpellTexture(spellID);
 		local function updateTooltipFunc()
@@ -1192,7 +1245,7 @@ do
 		self.ActivateButton:Update();
 		self:UpdateNodeFlyoutFrame();
 		self:UpdateHeader();
-
+		--self:DebugSaveAllNodes();
 	end
 
 	function MainFrameMixin:UpdateQuests()
@@ -1236,7 +1289,7 @@ do
 
 	function MainFrameMixin:TryActivateArtifactTrack(trackIndex)
 		if InCombatLockdown() or CommitUtil:IsCommitingInProcess() then
-
+			--Activate button shouldn't be clickable in this scenario
 			return
 		end
 
@@ -1266,7 +1319,7 @@ do
 			elseif nodeButton.entryType == 0 then
 				f.Texture:SetTexCoord(896/1024, 1024/1024, 0/1024, 128/1024);
 			elseif nodeButton.entryType == -1 then
-
+				--f.Texture:SetTexCoord(768/1024, 832/1024, 128/1024, 192/1024);
 				nodeButton:SetupTextureByRanks(f.Texture, nodeButton.totalRanks);
 			end
 			f.t = 0;
@@ -1381,7 +1434,7 @@ do
 	function MainFrameMixin:CloseNodeFlyout()
 		if self.NodeFlyoutFrame then
 			self.NodeFlyoutFrame:Hide();
-
+			--self.NodeFlyoutFrame:ClearAllPoints();    --Remove this so ConsolePort cursor can correctly transite
 		end
 	end
 
@@ -1513,7 +1566,7 @@ do
 	end
 
 	function MainFrameMixin:ResetParent()
-
+		--For Narcissus
 		if self:GetParent() ~= UIParent then
 			self:SetParent(UIParent);
 			local frameName = self:GetName();
@@ -1531,6 +1584,7 @@ do
 	end
 end
 
+
 local function CreateMainUI()
 	local baseFrameLevel = 20;
 	local headerHeight = 64;
@@ -1545,8 +1599,10 @@ local function CreateMainUI()
 	f:SetPoint("CENTER", UIParent, "CENTER", 0, 0);
 	table.insert(UISpecialFrames, frameName);
 
+
 	local TrackCards = {};
 	MainFrame.TrackCards = TrackCards;
+
 
 	local SharedNodeHighlight = CreateFrame("Frame", nil, f);
 	f.SharedNodeHighlight = SharedNodeHighlight;
@@ -1557,9 +1613,11 @@ local function CreateMainUI()
 	SharedNodeHighlight.Texture:SetTexture(TEXTURE_FILE);
 	SharedNodeHighlight.Texture:SetBlendMode("ADD");
 
+
 	local NodeFocusSolver = API.CreateFocusSolver(f);
 	f.NodeFocusSolver = NodeFocusSolver;
 	NodeFocusSolver:SetDelay(0.2);
+
 
 	local CardFocusSolver = CreateFrame("Frame", nil, f);
 	f.CardFocusSolver = CardFocusSolver;
@@ -1572,6 +1630,8 @@ local function CreateMainUI()
 		end
 	end);
 
+
+	--Artifact Abilities
 	local buttonSize = Constants.NodeSize;
 	local gapH = Constants.NodeGap;
 
@@ -1612,7 +1672,8 @@ local function CreateMainUI()
 				button.Title = card.Title;
 				button.isArtifactAbility = true;
 				button:RegisterForDrag("LeftButton");
-
+				--local x = card.Div:GetCenter();
+				--print(card:GetLeft() - x);
 			end
 
 			local entryID = DataProvider:GetNodeEntryID(nodeID);
@@ -1638,14 +1699,17 @@ local function CreateMainUI()
 		end
 	end
 
+
 	local ActivateButton = addon.LandingPageUtil.CreateRedButton(f);
 	ActivateButton:Hide();
 	f.ActivateButton = ActivateButton;
 	API.Mixin(ActivateButton, ActivateButtonMixin);
 	ActivateButton:OnLoad();
 
+
 	local TooltipFrame = RemixAPI.GetTraitTooltipFrame(f);
 	f.TooltipFrame = TooltipFrame;
+
 
 	local HeaderFrame = CreateFrame("Frame", nil, f);
 	f.HeaderFrame = HeaderFrame;
@@ -1676,6 +1740,7 @@ local function CreateMainUI()
 		MainFrame:HideTooltip();
 	end);
 
+
 	local function CreateTextBackground(parent, fontString, height, extensionX)
 		local bg = parent:CreateTexture(nil, "BACKGROUND", nil, 2);
 		bg:SetTexture("Interface/AddOns/Plumber/Art/Frame/NameplateTextShadow");
@@ -1691,6 +1756,7 @@ local function CreateMainUI()
 	HeaderFrame.Text1.Background = CreateTextBackground(HeaderFrame, HeaderFrame.Text1, 46, 18);
 	HeaderFrame.Text2.Background = CreateTextBackground(HeaderFrame, HeaderFrame.Text2, 54, 20);
 
+
 	local CardBackground = f:CreateTexture(nil, "BACKGROUND", nil, 1);
 	CardBackground:SetPoint("CENTER", TrackCards[3], "CENTER", 0, 0);
 	CardBackground:SetTexture(TEXTURE_FILE);
@@ -1698,6 +1764,7 @@ local function CreateMainUI()
 	CardBackground:SetAlpha(0.6);
 	local s = 2.1;
 	CardBackground:SetSize(320 * s, 256 * s);
+
 
 	local CloseButton = CreateFrame("Button", nil, f);
 	local scale = 1.2;
@@ -1729,14 +1796,19 @@ local function CreateMainUI()
 		MainFrame:Hide();
 	end);
 
+
 	local height = 5 * (cardHeight + cardGap) - cardGap;
 	f:SetSize(cardWidth, height);
 	f:SetScript("OnHide", f.OnHide);
 	f:SetScript("OnShow", f.OnShow);
 
+
+	--ConsolePort Compatibility
 	if ConsolePort and ConsolePort.AddInterfaceCursorFrame and ConsolePort.GetCursorNode then
 		GAMEPAD_MODE = true;
 		f.NodeFocusSolver:SetGamePadMode(true);
+
+		--Create hidden buttons for cusor snapping
 
 		local function HiddenButton_OnEnter(self)
 			if self.parentCard:IsVisible() then
@@ -1783,6 +1855,7 @@ local function CreateMainUI()
 		ConsolePort:AddInterfaceCursorFrame(CloseButton);
 	end
 
+	--GW2 UI Compatibility
 	if GwDressingRoom then
 		f:SetFrameStrata("HIGH");
 	end
@@ -1797,6 +1870,7 @@ local function ShowArtifactUI()
 	MainFrame:Show();
 end
 RemixAPI.ShowArtifactUI = ShowArtifactUI;
+
 
 local function ToggleArtifactUI()
 	if not MainFrame then
@@ -1819,5 +1893,5 @@ local function ToggleArtifactUI()
 	MainFrame:SetShown(state);
 end
 RemixAPI.ToggleArtifactUI = ToggleArtifactUI;
-_G.Plumber_ToggleArtifactUI = ToggleArtifactUI;
-_G.Plumber_ToggleArtifactUIForNarcissus = ToggleArtifactUI;
+_G.Plumber_ToggleArtifactUI = ToggleArtifactUI; --Globals
+_G.Plumber_ToggleArtifactUIForNarcissus = ToggleArtifactUI; --For legacy version

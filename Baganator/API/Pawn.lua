@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 if not Syndicator then
   return
@@ -36,7 +35,6 @@ addonTable.Utilities.OnAddonLoaded("Pawn", function()
   end
 
   hooksecurefunc("PawnInvalidateBestItems", PostRefresh)
-
   hooksecurefunc("PawnResetTooltips", PostRefresh)
 
   local limit = 2 / 60 / 4

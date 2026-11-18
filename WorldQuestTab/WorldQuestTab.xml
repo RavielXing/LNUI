@@ -437,7 +437,6 @@
 		</Scripts>
 	</Button>
 
-	
 	<Frame name="WQT_OldTaxiMapContainer" inherits="WQT_ContainerTemplate" hidden="true" parent="TaxiFrame">
 		<Anchors>
 			<Anchor point="BOTTOMLEFT" relativeTo="TaxiFrame" relativePoint="BOTTOMRIGHT" x="-6" y="0"/>
@@ -613,10 +612,6 @@
 		</KeyValues>
 	</Frame>	
 
-	<!--
-		Main frame
-	-->
-
 	<Frame name="WQT_WorldQuestFrame" parent="QuestMapFrame" enableMouse="true" hidden="false">
 		<Mixins>
 			<Mixin key="mixins.WQT_CoreMixin" source="local"/>
@@ -627,7 +622,6 @@
 			<Anchor point="BOTTOMRIGHT" RelativeKey="$parent.ContentsAnchor" x="-22" />
 		</Anchors>
 		<Frames>
-			<!-- Quest panel -->
 			<Frame name="WQT_ListContainer" parentKey="ScrollFrame" parentArray="panels" enableMouse="true" hidden="false">
 				<Mixins>
 					<Mixin key="mixins.WQT_ScrollListMixin" source="local"/>
@@ -882,7 +876,6 @@
 						</Frames>
 					</Frame>
 					
-					
 					<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar" frameStrata="HIGH">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" x="8" y="2"/>
@@ -895,7 +888,6 @@
 				</Scripts>
 			</Frame>
 
-			<!-- Settings frame in Settings.lua -->
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>

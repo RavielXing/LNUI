@@ -39,7 +39,6 @@ Masque:AddSkin("Dominos", {
 		Height = 66,
 		UseStates = true,
 	},
-
 	AutoCast_Frame = {
 		Width = 37,
 		Height = 37,
@@ -71,7 +70,6 @@ Masque:AddSkin("Dominos", {
 			OffsetY = 0.5,
 		},
 	},
-
 	Cooldown = {
 		Texture = [[Interface\AddOns\Masque\Textures\Square\Mask]],
 		EdgeTexture = [[Interface\AddOns\Masque\Textures\Modern\Edge]],
@@ -85,7 +83,6 @@ Masque:AddSkin("Dominos", {
 		Width = 34,
 		Height = 34,
 	},
-
 	SpellAlert = {
 		Width = 44,
 		Height = 44,

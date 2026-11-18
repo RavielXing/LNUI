@@ -7,9 +7,15 @@ local Group = ns.Group
 local Collectible = ns.node.Collectible
 local NPC = ns.node.NPC
 local Rare = ns.node.Rare
+local Boss = ns.node.Boss
 
 local Achievement = ns.reward.Achievement
+local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
+local Section = ns.reward.Section
+local Spacer = ns.reward.Spacer
+local Toy = ns.reward.Toy
+local Transmog = ns.reward.Transmog
 
 ns.expansion = 1
 
@@ -35,7 +41,7 @@ local function IsAnniversaryEvent()
     end
 end
 
-ns.node.AnniversaryRare = Class('AnniversaryRare', Rare, {
+ns.node.AnniversaryBoss = Class('AnniversaryBoss', Boss, {
     sublabel = L['anniversary_note'],
     IsEnabled = function(self)
         if not IsAnniversaryEvent() then return false end
@@ -49,6 +55,109 @@ ns.node.AnniversaryNPC = Class('AnniversaryNPC', NPC, {
         if not IsAnniversaryEvent() then return false end
         return Rare.IsEnabled(self)
     end
+})
+
+local AnniversaryDoomwalkerDrops = {
+    Mount({item = 186469, id = 293}),
+    Mount({item = 208572, id = 1798}),
+    Mount({item = 43959, id = 286, faction = 'Alliance'}),
+    Mount({item = 44083, id = 287, faction = 'Horde'}),
+    Toy({item = 186501})
+}
+
+ns.hook.Vignette({vignetteID = 6518, rewards = {
+    Mount({item = 43959, id = 286, faction = 'Alliance'}),
+    Mount({item = 44083, id = 287, faction = 'Horde'})
+}})
+
+ns.hook.Vignette({vignetteID = 6519, rewards = {
+    Mount({item = 87771, id = 473})
+}})
+
+ns.hook.Vignette({vignetteID = 6520, rewards = AnniversaryDoomwalkerDrops})
+
+local NightmareSharedDrops = {
+    Transmog({item = 150429, slot = L['dagger']}),
+    Transmog({item = 150412, slot = L['1h_mace']}),
+    Transmog({item = 150393, slot = L['1h_sword']}),
+    Transmog({item = 150403, slot = L['crossbow']}),
+    Transmog({item = 150408, slot = L['staff']}),
+    Transmog({item = 150411, slot = L['cloak']}),
+    Transmog({item = 150383, slot = L['staff']})
+}
+
+local function NightmareDrops(drops)
+    local rewards = {}
+    for _, reward in ipairs(drops) do rewards[#rewards + 1] = reward end
+    rewards[#rewards + 1] = Spacer()
+    rewards[#rewards + 1] = Section(L['shared_drops'])
+    for _, reward in ipairs(NightmareSharedDrops) do rewards[#rewards + 1] = reward end
+    return rewards
+end
+
+ns.hooks.areapoi.Add(ns.groups.MISC, {
+    [8164] = {
+        Transmog({item = 150419, slot = L['cloth']}),
+        Transmog({item = 150425, slot = L['cloth']}),
+        Transmog({item = 150543, slot = L['leather']}),
+        Transmog({item = 150544, slot = L['mail']}),
+        Transmog({item = 150422, slot = L['plate']}),
+        Transmog({item = 150417, slot = L['cloak']}),
+        Transmog({item = 150424, slot = L['wand']}),
+        Transmog({item = 150428, slot = L['fist']}),
+        Transmog({item = 150423, slot = L['dagger']}),
+        Transmog({item = 150421, slot = L['2h_sword']})
+    },
+    [8165] = {
+        Transmog({item = 150380, slot = L['cloak']}),
+        Transmog({item = 150385, slot = L['cloth']}),
+        Transmog({item = 150386, slot = L['cloth']}),
+        Transmog({item = 150381, slot = L['leather']}),
+        Transmog({item = 150382, slot = L['leather']}),
+        Transmog({item = 150379, slot = L['mail']}),
+        Transmog({item = 150427, slot = L['1h_mace']}),
+        Transmog({item = 150383, slot = L['staff']}),
+        Spacer(),
+        Pet({item = 230011, id = 4679})
+    },
+    [8166] = NightmareDrops({
+        Transmog({item = 150401, slot = L['leather']}),
+        Transmog({item = 150399, slot = L['cloth']}),
+        Transmog({item = 150402, slot = L['plate']}),
+        Transmog({item = 150398, slot = L['leather']}),
+        Transmog({item = 150400, slot = L['mail']})
+    }),
+    [8167] = NightmareDrops({
+        Transmog({item = 150405, slot = L['leather']}),
+        Transmog({item = 150415, slot = L['leather']}),
+        Transmog({item = 150416, slot = L['cloth']}),
+        Transmog({item = 150410, slot = L['plate']}),
+        Transmog({item = 150406, slot = L['mail']})
+    }),
+    [8168] = NightmareDrops({
+        Transmog({item = 150395, slot = L['leather']}),
+        Transmog({item = 150413, slot = L['plate']}),
+        Transmog({item = 150414, slot = L['mail']}),
+        Transmog({item = 150390, slot = L['plate']}),
+        Transmog({item = 150394, slot = L['cloth']})
+    }),
+    [8169] = NightmareDrops({
+        Transmog({item = 150409, slot = L['offhand']}),
+        Transmog({item = 150387, slot = L['plate']}),
+        Transmog({item = 150391, slot = L['cloth']}),
+        Transmog({item = 150397, slot = L['cloth']}),
+        Transmog({item = 150389, slot = L['mail']}),
+        Transmog({item = 150396, slot = L['leather']})
+    }),
+    [8170] = {
+        Mount({item = 186469, id = 293}),
+        Mount({item = 208572, id = 1798}),
+        Mount({item = 43959, id = 286, faction = 'Alliance'}),
+        Mount({item = 44083, id = 287, faction = 'Horde'}),
+        Spacer(),
+        Mount({item = 87771, id = 473}),
+        Toy({item = 186501})
+    }
 })
 
 local Safari = Class('Safari', Collectible,

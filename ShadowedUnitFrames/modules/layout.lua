@@ -605,4 +605,3 @@ function Layout:PositionWidgets(frame, config)
 
 	ShadowUF:FireModuleEvent("OnLayoutWidgets", frame, config)
 end
-

@@ -5,8 +5,8 @@ local F = Cell.funcs
 local defaultSpells = {
     ["DEATHKNIGHT"] = {
         ["common"] = {
-            61999, -- Raise Ally - 复活盟友
-            47541, -- Death Coil - 凋零缠绕
+            61999,
+            47541,
         },
 
     },
@@ -17,223 +17,215 @@ local defaultSpells = {
 
     ["DRUID"] = {
         ["common"] = {
-            1126, -- Mark of the Wild - 野性印记
-            20484, -- Rebirth - 复生
-            50769, -- Revive - 起死回生
-            8936, -- Regrowth - 愈合
-            "774C", -- Rejuvenation - 回春术
-            "102401C", -- Wild Charge - 野性冲锋
-            "29166C", -- Innervate - 激活
-            "48438C", -- Wild Growth - 野性成长
-            "474750C", -- Symbiotic Relationship - 共生关系
+            1126,
+            20484,
+            50769,
+            8936,
+            "774C",
+            "102401C",
+            "29166C",
+            "48438C",
+            "474750C",
         },
 
         [102] = {
-            "2782C", -- Remove Corruption - 清除腐蚀
-            "305497P", -- pvp - Thorns - 荆棘术
+            "2782C",
+            "305497P",
         },
 
         [103] = {
-            "2782C", -- Remove Corruption - 清除腐蚀
-            "391888S", -- Adaptive Swarm - 激变蜂群
-            "305497P", -- pvp - Thorns - 荆棘术
+            "2782C",
+            "391888S",
+            "305497P",
         },
 
         [104] = {
-            "2782C", -- Remove Corruption - 清除腐蚀
+            "2782C",
         },
 
         [105] = {
-            212040, -- Revitalize - 新生
-            88423, -- Nature's Cure - 自然之愈
-            "33763S", -- Lifebloom - 生命绽放
-            "102342S", -- Ironbark - 铁木树皮
-            "18562S", -- Swiftmend - 迅捷治愈
-            "102693H", -- Grove Guardians - 林莽卫士
-            "305497P", -- pvp - Thorns - 荆棘术
-            "474149P", -- pvp - Mass Blooming - 群体绽放
-            "473919P", -- pvp - Blossom Burst - 绽放迸发
+            212040,
+            88423,
+            "33763S",
+            "102342S",
+            "18562S",
+            "102693H",
+            "305497P",
+            "474149P",
+            "473919P",
         },
     },
 
     ["EVOKER"] = {
         ["common"] = {
-            364342, -- Blessing of the Bronze - 青铜龙的祝福
-            361227, -- Return - 生还
-            361469, -- Living Flame - 活化烈焰
-            355913, -- Emerald Blossom - 翡翠之花
-            "360995C", -- Verdant Embrace - 青翠之拥
-            "374251C", -- Cauterizing Flame - 灼烧之焰
-            "369459C", -- Source of Magic - 魔力之源
-            "370665C", -- Rescue - 营救
-            "406732C", -- Spatial Paradox - 空间悖论
-            "378441P", -- Time Stop - 时间停止
-            -- "374348C", -- Renewing Blaze - 新生光焰
-            -- "443328H", -- Engulf -- 焚身 (removed in 12.0)
+            364342,
+            361227,
+            361469,
+            355913,
+            "360995C",
+            "374251C",
+            "369459C",
+            "370665C",
+            "406732C",
+            "378441P",
         },
 
         [1467] = {
-            "365585C", -- Expunge - 净除
+            "365585C",
         },
 
         [1468] = {
-            361178, -- Mass Return - 群体生还
-            360823, -- Naturalize - 自然平衡
-            "364343S", -- Echo - 回响
-            "366155S", -- Reversion - 逆转
-            "357170S", -- Time Dilation - 时间膨胀
+            361178,
+            360823,
+            "364343S",
+            "366155S",
+            "357170S",
         },
 
         [1473] = {
-            -- "395152S", -- Ebon Might - 黑檀之力
-            "365585C", -- Expunge - 净除
-            "360827S", -- Blistering Scales - 炽火龙鳞
-            "409311S", -- Prescience - 先知先觉
-            "408233S", -- Bestow Weyrnstone - 赋予军营之石
-            "412710S", -- Timelessness - 超脱时间
+            "365585C",
+            "360827S",
+            "409311S",
+            "408233S",
+            "412710S",
         }
     },
 
     ["HUNTER"] = {
         ["common"] = {
-            "34477C", -- Misdirection - 误导
-            53271, -- Master's Call - 主人的召唤
-            "248518P", -- pvp - Interlope - 干涉
-            "53480P", -- pvp - Roar of Sacrifice - 牺牲咆哮
+            "34477C",
+            53271,
+            "248518P",
+            "53480P",
         },
 
         [253] = {
-            90361, -- Spirit Mend - 灵魂治愈
+            90361,
         },
 
         [255] = {
-            "212640P", -- pvp - Mending Bandage - 治疗绷带
+            "212640P",
         },
     },
 
     ["MAGE"] = {
         ["common"] = {
-            1459, -- Arcane Intellect - 奥术智慧
-            130, -- Slow Fall - 缓落术
-            "475C", -- Remove Curse - 解除诅咒
+            1459,
+            130,
+            "475C",
         },
 
     },
 
     ["MONK"] = {
         ["common"] = {
-            115178, -- Resuscitate - 轮回转世
-            116670, -- Vivify - 活血术
-            "115175C", -- Soothing Mist - 抚慰之雾
-            "115098C", -- Chi Wave - 真气波
-            "116841C", -- Tiger's Lust - 迅如猛虎
+            115178,
+            116670,
+            "115175C",
+            "115098C",
+            "116841C",
         },
 
         [268] = {
-            "218164C", -- Detox - 清创生血
+            "218164C",
         },
 
         [269] = {
-            "218164C", -- Detox - 清创生血
+            "218164C",
         },
 
         [270] = {
-            212051, -- Reawaken - 死而复生
-            115450, -- Detox - 清创生血
-            "124682S", -- Enveloping Mist - 氤氲之雾
-            "115151S", -- Renewing Mist - 复苏之雾
-            "116849S", -- Life Cocoon - 作茧缚命
-            "124081S", -- Zen Pulse - 禅意波
-            "399491S" -- Sheilun's Gift - 神龙之赐
+            212051,
+            115450,
+            "124682S",
+            "115151S",
+            "116849S",
+            "124081S",
+            "399491S"
         },
     },
 
     ["PALADIN"] = {
         ["common"] = {
-            7328, -- Redemption - 救赎
-            391054, -- Intercession - 代祷
-            19750, -- Flash of Light - 圣光闪现
-            85673, -- Word of Glory - 荣耀圣令
-            304971, -- Divine Toll - 圣洁鸣钟
-            "633C", -- Lay on Hands - 圣疗术
-            "1044C", -- Blessing of Freedom - 自由祝福
-            "6940C", -- Blessing of Sacrifice - 牺牲祝福
-            "1022C", -- Blessing of Protection - 保护祝福
+            7328,
+            391054,
+            19750,
+            85673,
+            304971,
+            "633C",
+            "1044C",
+            "6940C",
+            "1022C",
         },
 
         [65] = {
-            212056, -- Absolution - 宽恕
-            4987, -- Cleanse - 清洁术
-            53563, -- Beacon of Light - 圣光道标
-            "20473S", -- Holy Shock - 神圣震击
-            "82326S", -- Holy Light - 圣光术
-            "223306S", -- Bestow Faith -- 赋予信仰
-            "114165S", -- Holy Prism - 神圣棱镜
-            "183998S", -- Light of the Martyr -- 殉道者之光
-            "156910S", -- Beacon of Faith - 信仰道标
-            "200025S", -- Beacon of Virtue -- 美德道标
-            "432459H", -- Holy Bulwark - 神圣壁垒
-            "156322H", -- Eternal Flame - 永恒之火
-            "148039P", -- pvp - Barrier of Faith - 信仰屏障
+            212056,
+            4987,
+            53563,
+            "20473S",
+            "82326S",
+            "223306S",
+            "114165S",
+            "183998S",
+            "156910S",
+            "200025S",
+            "432459H",
+            "156322H",
+            "148039P",
         },
 
         [66] = {
-            "213644C", -- Cleanse Toxins - 清毒术
-            "204018S", -- Blessing of Spellwarding - 破咒祝福
-            "228049P", -- pvp - Guardian of the Forgotten Queen - 被遗忘的女王护卫
-            "432459H", -- Holy Bulwark - 神圣壁垒
+            "213644C",
+            "204018S",
+            "228049P",
+            "432459H",
         },
 
         [70] = {
-            "213644C", -- Cleanse Toxins - 清毒术
-            "210256P", -- pvp - Blessing of Sanctuary - 庇护祝福
-            "156322H", -- Eternal Flame - 永恒之火
+            "213644C",
+            "210256P",
+            "156322H",
         },
     },
 
     ["PRIEST"] = {
         ["common"] = {
-            21562, -- Power Word: Fortitude - 真言术：韧
-            2006, -- Resurrection - 复活术
-            1706, -- Levitate - 漂浮术
-            17, -- Power Word: Shield - 真言术：盾
-            2061, -- Flash Heal - 快速治疗
-            2096, -- Mind Vision - 心灵视界
-            -- "139C", -- Renew - 恢复 (removed in 12.0)
-            "73325C", -- Leap of Faith - 信仰飞跃
-            "10060C", -- Power Infusion - 能量灌注
-            -- "373481C", -- Power Word: Life - 真言术：命 (removed in 12.0)
-            -- "108968C", -- Void Shift - 虚空转移 (removed in 12.0)
+            21562,
+            2006,
+            1706,
+            17,
+            2061,
+            2096,
+            "73325C",
+            "10060C",
         },
 
         [256] = {
-            212036, -- Mass Resurrection - 群体复活
-            527, -- Purify - 纯净术
-            47540, -- Penance - 苦修
-            "200829S", -- Plea - 恳求 (added in 12.0)
-            "194509S", -- Power Word: Radiance - 真言术：耀
-            "33206S", -- Pain Suppression - 痛苦压制
-            "47536S", -- Rapture - 全神贯注
-            "62618S", -- Power Word: Barrier - 真言术：障
-            -- "314867S", -- Shadow Covenant - 暗影盟约 (removed in 12.0)
-            -- "421453S", -- Ultimate Penitence - 终极苦修
+            212036,
+            527,
+            47540,
+            "200829S",
+            "194509S",
+            "33206S",
+            "47536S",
+            "62618S",
         },
 
         [257] = {
-            212036, -- Mass Resurrection - 群体复活
-            527, -- Purify - 纯净术
-            2060, -- Heal - 治疗术
-            "33076S", -- Prayer of Mending - 愈合祷言 (moved from class to Holy in 12.0)
-            "2050S", -- Holy Word: Serenity - 圣言术：静
-            "34861S", -- Holy Word: Sanctify - 圣言术：灵
-            "596S", -- Prayer of Healing - 治疗祷言
-            "47788S", -- Guardian Spirit - 守护之魂
-            "204883S", -- Circle of Healing - 治疗之环
-            "64843S", -- Divine Hymn - 神圣赞美诗
-            "200183S", -- Apotheosis - 神化
-            "289666P", -- pvp - Greater Heal - 强效治疗术
-            "213610P", -- pvp - Holy Ward - 神圣守卫
-            "197268P", -- pvp - Ray of Hope - 希望之光
+            212036,
+            527,
+            2060,
+            "33076S",
+            "2050S",
+            "34861S",
+            "596S",
+            "47788S",
+            "204883S",
+            "64843S",
+            "200183S",
+            "289666P",
+            "213610P",
+            "197268P",
         },
 
         [258] = {
@@ -243,141 +235,138 @@ local defaultSpells = {
 
     ["ROGUE"] = {
         ["common"] = {
-            "57934C", -- Tricks of the Trade - 嫁祸诀窍
-            "36554C", -- Shadowstep - 暗影步
+            "57934C",
+            "36554C",
         },
 
     },
 
     ["SHAMAN"] = {
         ["common"] = {
-            462854, -- Skyfury - 天怒
-            2008, -- Ancestral Spirit - 先祖之魂
-            546, -- Water Walking - 水上行走
-            "1064C", -- Chain Heal - 治疗链
-            "974C", -- Earth Shield - 大地之盾
-            "51490C", -- Thunderstorm - 雷霆风暴
+            462854,
+            2008,
+            546,
+            "1064C",
+            "974C",
+            "51490C",
         },
 
         [262] = {
-            "51886C", -- Cleanse Spirit - 净化灵魂
+            "51886C",
         },
 
         [263] = {
-            "51886C", -- Cleanse Spirit - 净化灵魂
+            "51886C",
         },
 
         [264] = {
-            212048, -- Ancestral Vision - 先祖视界
-            77130, -- Purify Spirit - 净化灵魂
-            "61295S", -- Riptide - 激流
-            "77472S", -- Healing Wave - 治疗波
-            "73685S", -- Unleash Life - 生命释放
+            212048,
+            77130,
+            "61295S",
+            "77472S",
+            "73685S",
         },
     },
 
     ["WARLOCK"] = {
         ["common"] = {
-            20707, -- Soulstone - 灵魂石
-            89808, -- Singe Magic - 烧灼驱魔
-            5697, -- Unending Breath - 无尽呼吸
+            20707,
+            89808,
+            5697,
         },
 
     },
 
     ["WARRIOR"] = {
         ["common"] = {
-            "3411C", -- Intervene - 援护
+            "3411C",
         },
 
         [73] = {
-            "213871P", -- pvp - Bodyguard - 护卫
+            "213871P",
         },
     },
 }
 
--- fix from MiliUI: 永恆（WoW Forever）的 1.x 點擊施法法術清單，接在上面那份正式服清單後面（永恆沒有專精，
--- 全部算 common）。只列會對友方施放的；客戶端認不得、或法術書裡還沒有的，組清單時會被濾掉。
--- 資料取自 NeeRgY/Cell r277.9.9 的永恆版。字尾字母同上（C＝冷卻、T＝天賦、P＝PvP 天賦）。
 local foreverSpells = {
     ["DRUID"] = {
-        29166, -- 激活 - Innervate
-        774, -- 回春術 - Rejuvenation
-        8936, -- 癒合 - Regrowth
-        5185, -- 治療之觸 - Healing Touch
-        8946, -- 治療中毒 - Cure Poison
-        2893, -- 驅毒術 - Abolish Poison
-        2782, -- 解除詛咒 - Remove Curse
-        20484, -- 復生 - Rebirth
-        1126, -- 野性印記 - Mark of the Wild
-        21849, -- 野性賜福 - Gift of the Wild
+        29166,
+        774,
+        8936,
+        5185,
+        8946,
+        2893,
+        2782,
+        20484,
+        1126,
+        21849,
     },
     ["MAGE"] = {
-        475, -- 解除次級詛咒 - Remove Lesser Curse
-        130, -- 緩落術 - Slow Fall
-        1008, -- 魔法增效 - Amplify Magic
-        604, -- 魔法抑制 - Dampen Magic
-        1459, -- 秘法智慧 - Arcane Intellect
-        23028, -- 秘法光輝 - Arcane Brilliance
+        475,
+        130,
+        1008,
+        604,
+        1459,
+        23028,
     },
     ["PALADIN"] = {
-        635, -- 聖光術 - Holy Light
-        19750, -- 聖光閃現 - Flash of Light
-        633, -- 聖療術 - Lay on Hands
-        "20473T", -- 神聖震擊 - Holy Shock
-        1044, -- 自由祝福 - Blessing of Freedom
-        1038, -- 拯救祝福 - Blessing of Salvation
-        6940, -- 犧牲祝福 - Blessing of Sacrifice
-        1022, -- 保護祝福 - Blessing of Protection
-        4987, -- 清潔術 - Cleanse
-        1152, -- 淨化術 - Purify
-        7328, -- 救贖 - Redemption
-        19752, -- 神聖干涉 - Divine Intervention
-        20217, -- 王者祝福 - Blessing of Kings
-        25898, -- 強效王者祝福 - Greater Blessing of Kings
-        19740, -- 力量祝福 - Blessing of Might
-        25782, -- 強效力量祝福 - Greater Blessing of Might
-        19742, -- 智慧祝福 - Blessing of Wisdom
-        25894, -- 強效智慧祝福 - Greater Blessing of Wisdom
-        "20911T", -- 庇護祝福 - Blessing of Sanctuary
-        "25899T", -- 強效庇護祝福 - Greater Blessing of Sanctuary
+        635,
+        19750,
+        633,
+        "20473T",
+        1044,
+        1038,
+        6940,
+        1022,
+        4987,
+        1152,
+        7328,
+        19752,
+        20217,
+        25898,
+        19740,
+        25782,
+        19742,
+        25894,
+        "20911T",
+        "25899T",
     },
     ["PRIEST"] = {
-        17, -- 真言術：盾 - Power Word: Shield
-        2061, -- 快速治療 - Flash Heal
-        2050, -- 次級治療術 - Lesser Heal
-        2054, -- 治療術 - Heal
-        2060, -- 強效治療術 - Greater Heal
-        139, -- 恢復 - Renew
-        596, -- 治療禱言 - Prayer of Healing
-        527, -- 驅散魔法 - Dispel Magic
-        552, -- 驅除疾病 - Abolish Disease
-        528, -- 治療疾病 - Cure Disease
-        2006, -- 復活術 - Resurrection
-        "10060T", -- 能量灌注 - Power Infusion
-        1706, -- 漂浮術 - Levitate
-        6346, -- 防護恐懼結界 - Fear Ward
-        1243, -- 真言術：韌 - Power Word: Fortitude
-        21562, -- 堅韌禱言 - Prayer of Fortitude
-        14752, -- 神聖之靈 - Divine Spirit
-        27681, -- 精神禱言 - Prayer of Spirit
-        976, -- 防護暗影 - Shadow Protection
-        27683, -- 防護暗影禱言 - Prayer of Shadow Protection
-        2096, -- 心靈視界 - Mind Vision
+        17,
+        2061,
+        2050,
+        2054,
+        2060,
+        139,
+        596,
+        527,
+        552,
+        528,
+        2006,
+        "10060T",
+        1706,
+        6346,
+        1243,
+        21562,
+        14752,
+        27681,
+        976,
+        27683,
+        2096,
     },
     ["SHAMAN"] = {
-        8004, -- 次級治療波 - Lesser Healing Wave
-        331, -- 治療波 - Healing Wave
-        1064, -- 治療鍊 - Chain Heal
-        526, -- 治療中毒 - Cure Poison
-        2870, -- 治療疾病 - Cure Disease
-        2008, -- 先祖之魂 - Ancestral Spirit
-        546, -- 水上行走 - Water Walking
-        131, -- 水下呼吸 - Water Breathing
+        8004,
+        331,
+        1064,
+        526,
+        2870,
+        2008,
+        546,
+        131,
     },
     ["WARLOCK"] = {
-        132, -- 偵測隱形 - Detect Invisibility
-        5697, -- 無盡呼吸 - Unending Breath
+        132,
+        5697,
     },
 }
 
@@ -390,9 +379,6 @@ function F.GetClickCastingSpellList(class, spec)
         end
     end
 
-    -- fix from MiliUI: 永恆（WoW Forever）是 1.x 的世界，上面那份正式服清單缺它大半的法術（次級治療術、
-    -- 治療術、恢復、各種祝福…），把 1.x 清單接在後面；同名的只留第一個（同一支法術正式服／1.x 各一個 ID
-    -- 的情況）、法術書裡沒有的（還沒學）不列。正式服 seenNames 是 nil，下面那段不會跑。
     local seenNames
     if Cell.isForever then
         seenNames = {}
@@ -419,7 +405,6 @@ function F.GetClickCastingSpellList(class, spec)
         local name, icon = F.GetSpellInfo(spellId)
         local maxRank
         if name and seenNames then
-            -- 永恆：濾掉同名重複與沒學的；有兩階以上的帶最高階數給等級子選單（第 5 格，見 ClickCastings.lua）
             maxRank = F.GetMaxSpellRank(spellId)
             if seenNames[name] or maxRank == nil then
                 name = nil
@@ -448,35 +433,34 @@ end
 
 local resurrections_for_dead = {
 
-    61999, -- 复活盟友
+    61999,
 
-    20484, -- 复生
-    50769, -- 起死回生
-    212040, -- 新生
+    20484,
+    50769,
+    212040,
 
-    361227, -- 生还
-    361178, -- 群体生还
+    361227,
+    361178,
 
-    115178, -- 轮回转世
-    212051, -- 死而复生
+    115178,
+    212051,
 
-    391054, -- 代祷
-    7328, -- 救赎
-    212056, -- 宽恕
+    391054,
+    7328,
+    212056,
 
-    2006, -- 复活术
-    212036, -- 群体复活
+    2006,
+    212036,
 
-    2008, -- 先祖之魂
-    212048, -- 先祖视界
+    2008,
+    212048,
 
-    20707, -- 灵魂石
+    20707,
 }
 
 do
     local temp = {}
     for _, id in pairs(resurrections_for_dead) do
-        -- fix from MiliUI: 永恆（WoW Forever）認不得正式服的 spellID，名字會是 nil（nil 不能當 key）
         local name = F.GetSpellInfo(id)
         if name then
             temp[name] = true
@@ -523,8 +507,6 @@ local resurrection_click_castings = {
     },
 }
 
--- fix from MiliUI: 永恆（WoW Forever）只留客戶端認得的復活術（聖騎士的代禱、德魯伊的起死回生這類
--- 正式服法術會變成空綁定）
 if Cell.isForever then
     for _, t in pairs(resurrection_click_castings) do
         for i = #t, 1, -1 do
@@ -541,28 +523,28 @@ end
 
 local normalResurrection = {
     ["DRUID"] = {
-        ["nospec:4"] = 50769, -- Revive - 起死回生
-        ["spec:4"] = 212040, -- Revitalize - 新生
+        ["nospec:4"] = 50769,
+        ["spec:4"] = 212040,
     },
     ["EVOKER"] = {
-        ["nospec:2"] = 361227, -- Return - 生还
-        ["spec:2"] = 361178, -- Mass Return - 群体生还
+        ["nospec:2"] = 361227,
+        ["spec:2"] = 361178,
     },
     ["MONK"] = {
-        ["nospec:2"] = 115178, -- Resuscitate - 轮回转世
-        ["spec:2"] = 212051, -- Reawaken - 死而复生
+        ["nospec:2"] = 115178,
+        ["spec:2"] = 212051,
     },
     ["PALADIN"] = {
-        ["nospec:1"] = 7328, -- Redemption - 救赎
-        ["spec:1"] = 212056, -- Absolution - 宽恕
+        ["nospec:1"] = 7328,
+        ["spec:1"] = 212056,
     },
     ["PRIEST"] = {
-        ["spec:3"] = 2006, -- Resurrection - 复活术
-        ["nospec:3"] = 212036, -- Mass Resurrection - 群体复活
+        ["spec:3"] = 2006,
+        ["nospec:3"] = 212036,
     },
     ["SHAMAN"] = {
-        ["nospec:3"] = 2008, -- Ancestral Spirit - 先祖之魂
-        ["spec:3"] = 212048, -- Ancestral Vision - 先祖视界
+        ["nospec:3"] = 2008,
+        ["spec:3"] = 212048,
     },
 }
 

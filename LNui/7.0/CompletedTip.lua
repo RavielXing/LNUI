@@ -28,5 +28,4 @@ local function hookScripts()
     hooksecurefunc(GameTooltip, "SetHyperlink", onSetHyperlink)
 end
 
---想办法在TipTac后面调用
 CoreRegisterEvent("INIT_COMPLETED", { INIT_COMPLETED = hookScripts })

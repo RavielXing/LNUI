@@ -21,9 +21,7 @@ local function cropIcon(button)
 end
 
 local theme
-
 if Addon:IsGameType('standard', "forever") then
-
     theme = function(button)
         if button.SlotArt and button.SlotArt:IsShown() then
             button.SlotArt:Hide()
@@ -34,7 +32,6 @@ if Addon:IsGameType('standard', "forever") then
             cropIcon(button)
         end
     end
-
 else
     local NORMAL_TEXTURE_RATIO = Round(ActionButton1.NormalTexture:GetWidth()) / Round(ActionButton1:GetWidth())
 
@@ -55,7 +52,6 @@ end
 local Masque, MasqueVersion = LibStub('Masque', true)
 
 if Masque then
-
     function ButtonThemer:CreateGroup(groupName)
         Masque:Group(AddonName, groupName)
     end

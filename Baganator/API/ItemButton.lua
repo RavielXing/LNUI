@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 local iconSettings = {}
 
@@ -7,11 +6,8 @@ local IsEquipment = Syndicator and Syndicator.Utilities.IsEquipment
 local function HasItemLevel(details)
   local classID = select(6, C_Item.GetItemInfoInstant(details.itemLink))
   return
-
     classID == Enum.ItemClass.Armor or classID == Enum.ItemClass.Weapon
-
     or classID == Enum.ItemClass.Profession
-
     or (classID == Enum.ItemClass.Gem and C_ItemSocketInfo.IsArtifactRelicItem and C_ItemSocketInfo.IsArtifactRelicItem(details.itemLink))
 end
 
@@ -85,7 +81,6 @@ Baganator.API.RegisterCornerWidget(addonTable.Locales.ITEM_LEVEL, "item_level", 
 end, textInit)
 
 do
-
   local frame = CreateFrame("Frame")
   frame:RegisterEvent("PLAYER_LEVEL_UP")
   frame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -102,7 +97,6 @@ do
         addonTable.Utilities.ResetItemLevelCache()
       end
       Baganator.API.RequestItemButtonsRefresh({Baganator.Constants.RefreshReason.ItemWidgets})
-
     elseif eventName == "PLAYER_ENTERING_WORLD" then
       local newDifficultyID = GetDungeonDifficultyID()
       if lastDifficultyID ~= nil and lastDifficultyID ~= newDifficultyID and (

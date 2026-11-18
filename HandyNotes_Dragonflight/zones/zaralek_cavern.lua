@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -43,7 +42,6 @@ map.nodes[56247389] = RareElite({
     vignette = 5643,
     quest = 75284,
     location = L['in_small_cave'],
-
     rewards = {
         Achievement({id = 17783, criteria = 59188}),
         Achievement({id = 18100, criteria = 59491}),
@@ -59,7 +57,6 @@ map.nodes[48367509] = RareElite({
     id = 203468,
     vignette = 5640,
     quest = 75270,
-
     rewards = {
         Achievement({id = 17783, criteria = 59185}),
         Achievement({id = 18100, criteria = 59492}),
@@ -75,7 +72,6 @@ map.nodes[41518613] = RareElite({
     vignette = 5652,
     quest = 75325,
     note = L['brulsef_the_stronk_note'],
-
     rewards = {
         Achievement({id = 17783, criteria = 59202}),
         Achievement({id = 18100, criteria = 59493}),
@@ -90,7 +86,6 @@ map.nodes[48372384] = RareElite({
     id = 204093,
     vignette = 5674,
     quest = 75475,
-
     rewards = {
         Achievement({id = 17783, criteria = 59212}),
         Achievement({id = 18100, criteria = 59494}),
@@ -105,7 +100,6 @@ map.nodes[31805061] = RareElite({
     id = 203664,
     vignette = 5663,
     quest = 75361,
-
     rewards = {
         Achievement({id = 17783, criteria = 59209}),
         Achievement({id = 18100, criteria = 59495}),
@@ -119,7 +113,6 @@ map.nodes[36324481] = RareElite({
     vignette = 5661,
     quest = 75357,
     location = L['in_small_cave'],
-
     rewards = {
         Achievement({id = 17783, criteria = 59207}),
         Achievement({id = 18100, criteria = 59496}),
@@ -133,7 +126,6 @@ map.nodes[41921857] = RareElite({
     id = 203592,
     vignette = 5645,
     quest = 75295,
-
     rewards = {
         Achievement({id = 17783, criteria = 59190}),
         Achievement({id = 18100, criteria = 59497}),
@@ -150,7 +142,6 @@ map.nodes[68734593] = RareElite({
     id = 203477,
     vignette = 5641,
     quest = 75273,
-
     rewards = {
         Achievement({id = 17783, criteria = 59186}),
         Achievement({id = 18100, criteria = 59498}),
@@ -164,7 +155,6 @@ map.nodes[45673327] = RareElite({
     id = 203627,
     vignette = 5654,
     quest = 75335,
-
     rewards = {
         Achievement({id = 17783, criteria = 59200}),
         Achievement({id = 18100, criteria = 59499}),
@@ -178,7 +168,6 @@ map.nodes[28515115] = RareElite({
     id = 203646,
     vignette = 5660,
     quest = 75352,
-
     rewards = {
         Achievement({id = 17783, criteria = 59206}),
         Achievement({id = 18100, criteria = 59500}),
@@ -186,7 +175,6 @@ map.nodes[28515115] = RareElite({
         Transmog({item = 205304, slot = L['leather']}),
         Toy({item = 205419}),
         DC.WindingSlitherdrake.Ears
-
     }
 })
 
@@ -194,7 +182,6 @@ map.nodes[42226524] = RareElite({
     id = 203625,
     vignette = 5653,
     quest = 75333,
-
     rewards = {
         Achievement({id = 17783, criteria = 59199}),
         Achievement({id = 18100, criteria = 59501}),
@@ -203,7 +190,6 @@ map.nodes[42226524] = RareElite({
         Mount({item = 205203, id = 1732}),
         DC.WindingSlitherdrake.SmallFinnedTail,
         Pet({item = 205147, id = 3541})
-
     }
 })
 
@@ -211,7 +197,6 @@ map.nodes[59593949] = RareElite({
     id = 203466,
     vignette = 5639,
     quest = 75268,
-
     rewards = {
         Achievement({id = 17783, criteria = 59184}),
         Achievement({id = 18100, criteria = 59502}),
@@ -226,7 +211,6 @@ map.nodes[54074162] = RareElite({
     id = 203618,
     vignette = 5651,
     quest = 75321,
-
     rewards = {
         Achievement({id = 17783, criteria = 59198}),
         Achievement({id = 18100, criteria = 59503}),
@@ -240,7 +224,6 @@ map.nodes[65435587] = RareElite({
     vignette = 5638,
     quest = 75266,
     location = L['in_small_cave'],
-
     rewards = {
         Achievement({id = 17783, criteria = 59183}),
         Achievement({id = 18100, criteria = 59504}),
@@ -257,14 +240,12 @@ map.nodes[40753817] = RareElite({
     id = 200111,
     vignette = 5656,
     quest = 75339,
-
     rewards = {
         Achievement({id = 17783, criteria = 59203}),
         Achievement({id = 18100, criteria = 59505}),
         Transmog({item = 205300, slot = L['leather']}),
         Transmog({item = 205311, slot = L['mail']}),
         DC.WindingSlitherdrake.ImpalerHorns,
-
         Spacer(), Section(L['shared_drops']), Item({item = 192055})
     }
 })
@@ -274,7 +255,6 @@ map.nodes[55841899] = RareElite({
     vignette = 5644,
     quest = 75291,
     location = L['in_cave'],
-
     rewards = {
         Achievement({id = 17783, criteria = 59189}),
         Achievement({id = 18100, criteria = 59506}),
@@ -289,14 +269,12 @@ map.nodes[36205300] = RareElite({
     id = 203643,
     vignette = 5659,
     quest = 75348,
-
     rewards = {
         Achievement({id = 17783, criteria = 59205}),
         Achievement({id = 18100, criteria = 59507}),
         Transmog({item = 205294, slot = L['cloth']}),
         Transmog({item = 205301, slot = L['leather']}),
         DC.WindingSlitherdrake.CurledCheekHorn
-
     }
 })
 
@@ -305,7 +283,6 @@ map.nodes[53106421] = RareElite({
     vignette = 5642,
     quest = 75275,
     location = L['in_small_cave'],
-
     rewards = {
         Achievement({id = 17783, criteria = 59187}),
         Achievement({id = 18100, criteria = 59508}),
@@ -322,7 +299,6 @@ map.nodes[38424650] = RareElite({
     id = 203662,
     vignette = 5662,
     quest = 75359,
-
     rewards = {
         Achievement({id = 17783, criteria = 59208}),
         Achievement({id = 18100, criteria = 59509}),
@@ -338,7 +314,6 @@ map.nodes[57766910] = RareElite({
     id = 203593,
     vignette = 5646,
     quest = 75297,
-
     rewards = {
         Achievement({id = 17783, criteria = 59191}),
         Achievement({id = 18100, criteria = 59510}),
@@ -353,7 +328,6 @@ map.nodes[38867151] = RareElite({
     id = 201029,
     vignette = 5664,
     quest = 75365,
-
     rewards = {
         Achievement({id = 17783, criteria = 59210}),
         Achievement({id = 18100, criteria = 59511}),
@@ -406,7 +380,6 @@ map.nodes[56040305] = Treasure({
     note = L['chest_of_the_flights_treasure_note'],
     rewards = {
         Achievement({id = 17786, criteria = 59224}),
-
         Currency({id = 2003})
     }
 })
@@ -417,7 +390,6 @@ map.nodes[36397425] = Treasure({
     rewards = {
         Achievement({id = 17786, criteria = 59228}),
         Item({item = 204985}),
-
         Currency({id = 2003})
     },
     pois = {
@@ -498,7 +470,6 @@ map.nodes[48451083] = Treasure({
     quest = 75514,
     note = L['fealtys_reward_note'],
     rewards = {
-
         Currency({id = 2003})
     },
     pois = {POI({43642300})}
@@ -515,7 +486,6 @@ map.nodes[56734868] = Treasure({
     quest = 75320,
     note = L['moth_pilfered_pouch_note'],
     rewards = {
-
         Currency({id = 2003})
     },
     pois = {POI({56664934})}
@@ -528,7 +498,6 @@ map.nodes[62055534] = Treasure({
     rewards = {
         Item({item = 199906}),
         Item({item = 204985})
-
     },
     pois = {
         POI({62485528}),
@@ -543,7 +512,6 @@ map.nodes[64197495] = Treasure({
     note = L['nal_kskol_reliquary_note'],
     rewards = {
         Item({item = 191784}),
-
         Currency({id = 2003})
     },
     pois = {POI({62577334})}
@@ -553,7 +521,6 @@ map.nodes[60664622] = Treasure({
     label = L['stolen_stash_label'],
     quest = 75302,
     rewards = {
-
         Currency({id = 2003})
     }
 })
@@ -563,7 +530,6 @@ deepflayerNest.nodes[63698291] = Treasure({
     quest = 75303,
     location = L['in_deepflayer_nest'],
     rewards = {
-
         Currency({id = 2003})
     },
     parent = {id = map.id, pois = {POI({61463864})}}
@@ -576,7 +542,6 @@ local RitualOffering = Class('RitualOffering', Treasure, {
     rewards = {
         Item({item = 199906}),
         Item({item = 204985}),
-
         DC.RenewedProtoDrake.PlatedJaw
     }
 })
@@ -610,7 +575,6 @@ local SmellyTrashPile = Class('SmellyTrashPile', ns.node.Node, {
     requires = ns.requirement.Reputation(2564, 2, true),
     rewards = {
         DC.WindingSlitherdrake.SpikedChin,
-
         Item({item = 192055}),
         Currency({id = 2003})
     }
@@ -911,92 +875,74 @@ end
 
 map.nodes[44507490] = ZoneEvent({
     quest = 75612
-
 })
 
 map.nodes[63004720] = ZoneEvent({
     quest = 75471
-
 })
 
 map.nodes[32104360] = ZoneEvent({
     quest = 75455
-
 })
 
 map.nodes[56606540] = ZoneEvent({
     quest = 75664
-
 })
 
 map.nodes[45008450] = ZoneEvent({
     quest = 75611
-
 })
 
 map.nodes[48102020] = ZoneEvent({
     quest = 75478
-
 })
 
 map.nodes[35405230] = ZoneEvent({
     quest = 75451
-
 })
 
 map.nodes[46602570] = ZoneEvent({
     quest = 75461
-
 })
 
 map.nodes[61707210] = ZoneEvent({
     quest = 75705
-
 })
 
 map.nodes[40204350] = ZoneEvent({
     quest = 75454
-
 })
 
 map.nodes[34304770] = ZoneEvent({
     quest = 75450
-
 })
 
 map.nodes[57504890] = ZoneEvent({
     quest = 75222
-
 })
 
 map.nodes[60605310] = ZoneEvent({
     quest = 75370
-
 })
 
 map.nodes[44902080] = ZoneEvent({
     quest = 75494
-
 })
 
 map.nodes[57705690] = ZoneEvent({
     quest = 75441
-
 })
 
 map.nodes[63905070] = ZoneEvent({
     quest = 75156
-
 })
 
 map.nodes[45308320] = ZoneEvent({
     quest = 75624
-
 })
 
 map.nodes[58206740] = ZoneEvent({
     quest = 74352
-
 })
 
 map.nodes[43282372] = AncientStone({
@@ -1016,7 +962,6 @@ map.nodes[55625745] = Collectible({
     icon = 5140835,
     requires = {
         ns.requirement.Quest(74876)
-
     },
     rewards = {
         Achievement({

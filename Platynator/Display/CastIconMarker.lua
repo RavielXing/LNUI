@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local borderPool = CreateTexturePool(UIParent, "BACKGROUND", 0, nil, function(_, tex)

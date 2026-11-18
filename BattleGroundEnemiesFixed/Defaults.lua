@@ -1,4 +1,3 @@
-
 local Data = select(2, ...)
 
 local allieDefaults15man = {
@@ -988,7 +987,6 @@ Data.defaultSettings = {
 
       customPlayerCountConfigs = {
         ["**"] = enemyDefault15man,
-
       },
     },
 
@@ -1472,8 +1470,64 @@ Data.defaultSettings = {
 
     ButtonModules = {},
   },
-
   global = {
     PlayerHistory = {},
+  },
+}
+
+Data.legacyProfileDefaults = {
+  DisableArenaFramesInArena = false,
+  DisableArenaFramesInBattleground = false,
+  DisableRaidFramesInArena = false,
+  DisableRaidFramesInBattleground = false,
+  ShowBGEInArena = false,
+  Enemies = {
+    playerCountConfigs = {
+      {
+        Enabled = false,
+        Position_X = 900,
+        Position_Y = 600,
+        ButtonModules = {
+          Trinket = { Cooldown = { FontSize = 12 } },
+        },
+      },
+      { Position_X = 900, Position_Y = 600 },
+      { Position_X = 800, Position_Y = 600 },
+    },
+    customPlayerCountConfigs = {
+      ["**"] = { Position_X = 900, Position_Y = 600 },
+    },
+  },
+  Allies = {
+    playerCountConfigs = {
+      {
+        Enabled = false,
+        ButtonModules = {
+          Trinket = { Cooldown = { FontSize = 12 } },
+        },
+      },
+      { Enabled = false, Position_X = 300, Position_Y = 600 },
+      { Enabled = false, Position_X = 200, Position_Y = 600 },
+    },
+    customPlayerCountConfigs = {
+      ["**"] = { Enabled = false, Position_X = 300, Position_Y = 600 },
+    },
+  },
+}
+
+Data.newInstallProfileDefaults = {
+  Allies = {
+    playerCountConfigs = {
+      { Enabled = false, Position_X = 180, Position_Y = 590 },
+      { Enabled = false, Position_X = 180, Position_Y = 590 },
+      { Enabled = false, Position_X = 180, Position_Y = 590 },
+    },
+  },
+  Enemies = {
+    playerCountConfigs = {
+      { Position_X = 780, Position_Y = 590 },
+      { Position_X = 780, Position_Y = 590 },
+      { Position_X = 780, Position_Y = 590 },
+    },
   },
 }

@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 617
+    local version = 618
     local minVersion = 1.0
 
     local function InitDB()
@@ -45,7 +45,6 @@
 
     function VC:Initialize()
         if not C_ChatInfo then
-            -- print("|cff19CCF9[老农整合包]:|r 版本检测功能需要C_ChatInfo API支持")
             return
         end
 
@@ -54,7 +53,6 @@
         end)
 
         if not success then
-            -- print("|cff19CCF9[老农整合包]:|r 版本检测前缀注册失败: " .. tostring(err))
             return
         end
 
@@ -246,22 +244,21 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月16日更新内容][617版]：|r
-1.老农工具箱(LNui)升级到20261115
-2.拍卖小助手(Auctionator)升级到347
-3.背包增强插件(Baganator)升级到857
-4.技能冷却计时(MinimalistCooldownEdge)升级到4.7.5
-5.地图标记(HandyNotes)各模块升级到171
-6.全职业天赋汇总(MurlokExport) 升级到20261115.105604
-7.装备比较评分(Pawn)升级到2.14.3
-8.姓名板助手(Platynator)升级到546
-9.属性统计提示(StatDiminishing)升级到1.9
-10.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.6
-11.技能栏保存(Myslot)升级到6.3.1
-12.Cell团队框架(Cell)升级到318_MiliUI
-13.多米诺动作条(Dominos)升级到12.0.1
-14.集合石(MeetingStoneFoehn)升级到2.1.0
-15.进一步优化和修复一些已知问题
+        content:SetText([[|cff19CCF9[2026年11月18日更新内容][618版]：|r
+1.老农插件中心(!!!163UI!!!)升级到20261118
+|cff959697  -- 新增“配置分享”功能，通过字符串分享老农整合包配置|r
+2.老农工具箱(LNui)升级到20261118
+3.AFK屏保(AFKS)升级到1.12.3
+4.背包增强插件(Baganator)升级到862
+5.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.8
+6.多米诺动作条(Dominos)升级到12.0.4
+7.地图标记(HandyNotes)各模块升级到172
+8.全职业天赋汇总(MurlokExport) 升级到20261117.062559
+9.大米路线规划(MythicDungeonTools)升级到6.3.34
+10.姓名板助手(Platynator)升级到547
+11.背包物品同步(Syndicator)升级到291
+12.稀有精英探测(RareScanner)升级到12.1.5.7
+13.便捷小工具插件(Plumber)升级到1.9.7-e
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

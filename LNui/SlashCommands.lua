@@ -23,7 +23,6 @@ local function execute(line)
     if ChatEdit_SendText then
         ChatEdit_SendText(editbox)
     elseif C_ChatInfo and C_ChatInfo.SendChatMessage then
-        -- 12.0/12.1：ChatEdit_SendText 仅在 loadDeprecationFallbacks 开启时存在
         local chatType = eb:GetAttribute('chatType') or 'SAY'
         local target = eb:GetAttribute('tellTarget') or eb:GetAttribute('channelTarget')
         C_ChatInfo.SendChatMessage(line, chatType, nil, target)

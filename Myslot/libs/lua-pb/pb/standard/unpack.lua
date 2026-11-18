@@ -525,4 +525,4 @@ end
 function set_make_int64(func)
 	make_int64 = func
 end
-
+

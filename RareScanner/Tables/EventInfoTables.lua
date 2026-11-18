@@ -1,4 +1,3 @@
-
 local FOLDER_NAME, private = ...
 
 private.EVENT_INFO = {
@@ -166,4 +165,4 @@ private.EVENT_INFO = {
 	[234346] = { zoneID = 2346, artID = { 1899 }, x = 3865, y = 8109, overlay = { "3865-8109" } };
 	[234345] = { zoneID = 2346, artID = { 1899 }, x = 3635, y = 4508, overlay = { "3635-4508" } };
 	[234344] = { zoneID = 2346, artID = { 1899 }, x = 3200, y = 2172, overlay = { "3200-2172" } };
-}
+} 

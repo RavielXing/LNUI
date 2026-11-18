@@ -1,14 +1,27 @@
+--This system is always active
+
 
 local _, addon = ...
 local API = addon.API;
 
+
 local WIDGET_VISUAL_TYPE_DELVES = Enum.UIWidgetVisualizationType.ScenarioHeaderDelves or 29;
+
 
 local GetStepInfo = C_Scenario.GetStepInfo;
 local GetScenarioInfo = C_ScenarioInfo.GetScenarioInfo;
 
+
 local DBManager = {};
 do
+	--[[
+		--Record = {
+			uiMapID = number,           --We get the Delves name from uiMapID
+			instanceID = instanceID,
+			time = number,
+			tier = number,
+		}
+	--]]
 
 	function DBManager:Init()
 		local playerDB = PlumberDB_PC or {};
@@ -34,7 +47,7 @@ do
 		for _, v in ipairs(self.records) do
 			timeDiff = record.time - v.time;
 			if timeDiff < 60 and timeDiff > -60 then
-
+				--Assume you can only complete 1 delve every minute
 				shouldSave = false;
 				break
 			end
@@ -77,6 +90,7 @@ do
 	end
 end
 
+
 local function GetScenarioStatus()
 	local info = GetScenarioInfo();
 	local inScenario, isComplete;
@@ -92,6 +106,7 @@ local function GetScenarioStatus()
 	return inScenario, isComplete
 end
 
+
 local function GetCurrentDelvesInfo()
 	local name, _, _, _, _, _, _, _, _, _, _, widgetSetID = GetStepInfo();
 	if widgetSetID and widgetSetID ~= 0 then
@@ -103,7 +118,7 @@ local function GetCurrentDelvesInfo()
 					if widgetInfo and widgetInfo.shownState ~= Enum.WidgetShownState.Hidden then
 						local _, _, _, instanceID = UnitPosition("player");
 						local uiMapID = C_Map.GetBestMapForUnit("player");
-
+						--local stageName = widgetInfo.headerText;    --Delve Name / Treasure Room / Collect Your Reward!
 						local tierText = widgetInfo.tierText;
 						local tier = tonumber(string.match(tierText, "%d+") or 0);
 						local mapName, overrideName;
@@ -112,7 +127,7 @@ local function GetCurrentDelvesInfo()
 						else
 							overrideName = GetInstanceInfo();
 						end
-
+						--note: in 11.2 Delves, player can enter a ethereal portal where uiMapID is nil
 						local tbl = {
 							name = mapName,
 							tier = tier,
@@ -129,9 +144,12 @@ local function GetCurrentDelvesInfo()
 	end
 end
 
+
+--API Declaration
 do
 	API.GetScenarioStatus = GetScenarioStatus;
 	API.GetCurrentDelvesInfo = GetCurrentDelvesInfo;
+
 
 	local function AddRecentDelvesRecordsToTooltip(tooltip, threshold)
 		local lastResetTime = C_DateAndTime.GetWeeklyResetStartTime();
@@ -187,6 +205,7 @@ do
 					end
 					if not mapName then mapName = UNKNOWN; end;
 
+					--tooltip:AddDoubleLine(tierFormat:format(v.tier), mapName, 0.098, 1.000, 0.098, 0.098, 1.000, 0.098);
 					tooltip:AddLine(tierFormat:format(v.tier, mapName), 0.098, 1.000, 0.098);
 				end
 
@@ -200,13 +219,14 @@ do
 	API.AddRecentDelvesRecordsToTooltip = AddRecentDelvesRecordsToTooltip;
 end
 
+
 local EL = CreateFrame("Frame");
-do
+do  --Event Listener
 	EL:RegisterEvent("SCENARIO_UPDATE");
 	EL:RegisterEvent("PLAYER_ENTERING_WORLD");
 
 	function EL:OnEvent(event, ...)
-
+		--print(event, ...)
 		if event == "SCENARIO_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
 			local inScenario = GetScenarioStatus();
 			if inScenario then
@@ -215,7 +235,8 @@ do
 				self:UnregisterEvent("SCENARIO_COMPLETED");
 			end
 		elseif event == "SCENARIO_COMPLETED" then
-
+			--When SCENARIO_COMPLETED fires C_Scenario.GetStepInfo returns nil
+			--C_ScenarioInfo.GetScenarioInfo briefly marked as isComplete = true, then becomes false on the next SCENARIO_UPDATE
 			self:OnScenarioCompleted()
 		end
 	end

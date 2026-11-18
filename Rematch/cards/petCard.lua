@@ -919,4 +919,3 @@ function rematch.petCard.SetItemRef(link,text,button)
         end
     end
 end
-

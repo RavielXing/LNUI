@@ -30,4 +30,4 @@ RegisterWeaponByList()
 function button:OnSpellUpdate()
 	RegisterWeaponByList()
 end
-
+

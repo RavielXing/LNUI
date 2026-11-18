@@ -30,8 +30,6 @@ local function Probe()
     }
 
     if not Cell.isMidnight then return c end
-    -- fix from MiliUI: 永恆（WoW Forever）的 build 是 1.60.1，但 AuraContainer 跟 12.1 一樣在；
-    -- build 門檻只對正式服有意義
     if not Cell.isForever and c.build < MIN_BUILD then return c end
     if not c.filterStrings then return c end
 
@@ -93,8 +91,6 @@ do
         ACC.GetCaps()
     end)
 end
-
---     print a unit, and in zh locales all three print 「秒」.
 
 local formatterCache = {}
 
@@ -219,14 +215,10 @@ function ACC.ApplyFlowLayout(container, opts)
     return point
 end
 
--- 減益類型顏色 panel -- so every container matches the rest of Cell.
-
 local DISPEL_NAMES = { "Magic", "Curse", "Disease", "Poison", "Bleed" }
 ACC.DISPEL_NAMES = DISPEL_NAMES
 
 ACC.ALL_DISPEL_TYPES = { Magic = true, Curse = true, Disease = true, Poison = true, Bleed = true }
-
--- "debuff". Comes from Cell's own palette ("none" in the 減益類型顏色 panel, default
 
 local noDispel = { 0.8, 0, 0, 1 }
 function ACC.GetNoDispelColor()
@@ -302,8 +294,6 @@ function ACC.BindDispelText(button, fontString)
     end
 end
 
--- BOSS BADGE  (Important Debuffs: 首領技能驚嘆號)
-
 local BADGE_FILL = { 1, 0.82, 0 }
 local BADGE_INK  = { 0, 0, 0 }
 
@@ -351,8 +341,6 @@ function ACC.SetBossBadgeShown(host, shown)
     if not b then return end
     for _, tex in pairs(b) do tex:SetShown(shown) end
 end
-
--- DISPEL BADGE  (Important Debuffs: 可驅散加號)
 
 local PLUS = { inset = {1, 1}, edge = {1, 1}, arm = {6, 4}, thick = {2, 2} }
 

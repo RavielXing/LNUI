@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local E
@@ -56,7 +55,6 @@ local skinners = {
     if frame.JunkIcon then
       frame.JunkIcon:SetAtlas('bags-junkcoin', true)
     end
-
     if Baganator.Constants.IsClassic then
       frame.searchOverlay:SetColorTexture(0, 0, 0, 0.8)
     end

@@ -564,4 +564,3 @@ CoreOnEvent("PLAYER_LOGIN", function()
 	end
 	ChatFrameUtil.AddSenderNameFilter(donatorSenderNameFilter)
 end)
-

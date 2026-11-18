@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
@@ -13,7 +12,6 @@ local currentIndex = 1
 RSNavigationMixin = { };
 
 function RSNavigationMixin:OnLoad()
-
 end
 
 function RSNavigationMixin:OnNextEnter()
@@ -57,9 +55,8 @@ function RSNavigationMixin:EnablePreviousButton()
 end
 
 function RSNavigationMixin:AddNext(mapID, x, y, name, atlasName, objectGUID)
-
 	local lastVignetteInfo = navigationCache[#navigationCache]
-
+	
 	local vignetteInfo = {}
 	vignetteInfo.mapID = mapID
 	vignetteInfo.x = x
@@ -67,18 +64,17 @@ function RSNavigationMixin:AddNext(mapID, x, y, name, atlasName, objectGUID)
 	vignetteInfo.name = name
 	vignetteInfo.atlasName = atlasName
 	vignetteInfo.objectGUID = objectGUID
-
+	
 	if (not lastVignetteInfo or lastVignetteInfo.objectGUID ~= objectGUID) then
 		table.insert(navigationCache, vignetteInfo)
 	end
-
+	
 	self.ShowAnim:Play();
 
 	if (not private.db.display.navigationLockEntity) then
 		currentIndex = #navigationCache
 
 		RSWaypoints.AddAutomaticWaypoint(mapID, x, y, name)
-
 	elseif (#navigationCache == 1) then
 		RSWaypoints.AddAutomaticWaypoint(mapID, x, y, name)
 	end

@@ -1,13 +1,4 @@
-<Ui><Script><![CDATA[--[[
-
-TaintLess [24-07-27]
-https://www.townlong-yak.com/addons/taintless
-
-All rights reserved.
-
-Permission is hereby granted to distribute unmodified copies of this file.
-]]
-
+<Ui><Script><![CDATA[
 local purgeKey do
 	local e = {}
 	function purgeKey(t, k)
@@ -36,7 +27,6 @@ local patch, cbuild do
 end
 local CLASSIC = cbuild and cbuild < 11e4
 
--- https://www.townlong-yak.com/addons/taintless/fixes/RefreshOverread
 patch("UIDD_REFRESH_OVERREAD_PATCH_VERSION", 7, CLASSIC and function(V)
 	hooksecurefunc("UIDropDownMenu_InitializeHelper", function()
 		for i=1, UIDD_REFRESH_OVERREAD_PATCH_VERSION == V and UIDROPDOWNMENU_MAXLEVELS or 0 do
@@ -49,7 +39,6 @@ patch("UIDD_REFRESH_OVERREAD_PATCH_VERSION", 7, CLASSIC and function(V)
 	end)
 end)
 
--- https://www.townlong-yak.com/addons/taintless/fixes/DisplayModeTaint
 patch("UIDROPDOWNMENU_OPEN_PATCH_VERSION", 5, CLASSIC and function(V)
 	hooksecurefunc("UIDropDownMenu_InitializeHelper", function(frame)
 		if UIDROPDOWNMENU_OPEN_PATCH_VERSION == V
@@ -60,7 +49,6 @@ patch("UIDROPDOWNMENU_OPEN_PATCH_VERSION", 5, CLASSIC and function(V)
 	end)
 end)
 
--- https://www.townlong-yak.com/addons/taintless/fixes/CUFProfileActivation
 patch("CUF_PROFILE_ACTIVATE_PATCH_VERSION", 1, function(V)
 	if not (type(SetActiveRaidProfile) == "function" and type(CompactUnitFrameProfiles) == "table" and
 	        type(ScriptErrorsFrameMixin) == "table" and type(ScriptErrorsFrameMixin.DisplayMessageInternal) == "function") then

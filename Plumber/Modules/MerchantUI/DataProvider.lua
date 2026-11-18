@@ -2,38 +2,45 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 
+
 local tinsert = table.insert;
+
 
 local MerchantUIUtil = {};
 addon.MerchantUIUtil = MerchantUIUtil;
 
-local UnifiedItemTypes = {
 
-	[0008] = {
+local UnifiedItemTypes = {
+	-- classID * 100 + subClassID
+	-- names should be plural
+
+	[0008] = {  --Consumable, Other
 		overrideName = L["ItemType Consumables"],
 	},
 
-	[0214] = {
+	[0214] = {  --Consumable, Generic
 		overrideName = L["ItemType Weapons"],
 	},
 
-	[0309] = {
+	[0309] = {  --Gem, Other
 		overrideName = L["ItemType Gems"],
 	},
 
-	[0400] = {
+	[0400] = {  --Armor, Generic
 		overrideName = L["ItemType Armor Generic"],
 	},
 
-	[9900] = {
+
+	-- Custom Types:
+	[9900] = {  --Mounts
 		overrideName = L["ItemType Mounts"],
 	},
 
-	[9905] = {
+	[9905] = {  --Pets
 		overrideName = L["ItemType Pets"],
 	},
 
-	[9910] = {
+	[9910] = {  --Toys
 		overrideName = L["ItemType Toys"],
 	},
 
@@ -47,27 +54,35 @@ local UnifiedItemTypes = {
 };
 
 local OverrideItemTypes = {
+	-- Redirect 9: Recipe to 19: Profession
+	[0904] = 1900,  --Blacksmithing
+	[0901] = 1901,  --Leatherworking
+	[0906] = 1902,  --Alchemy
+	[0905] = 1904,  --Cooking
+	[0902] = 1906,  --Tailoring
+	[0907] = 1906,  --Tailoring (First Aid)
+	[0903] = 1907,  --Engineering
+	[0908] = 1907,  --Enchanting
+	[0909] = 1909,  --Fishing
+	[0910] = 1911,  --Jewelcrafting
+	[0911] = 1912,  --Inscription
 
-	[0904] = 1900,
-	[0901] = 1901,
-	[0906] = 1902,
-	[0905] = 1904,
-	[0902] = 1906,
-	[0907] = 1906,
-	[0903] = 1907,
-	[0908] = 1907,
-	[0909] = 1909,
-	[0910] = 1911,
-	[0911] = 1912,
+	-- No recipes for these items
+	--[0901] = 1905,  --Mining
+	--[0901] = 1903,  --Herbalism
+	--[0901] = 1910,  --Skinning
 
-	[1505] = 9900,
-	[1502] = 9905,
+
+	[1505] = 9900,  --Mounts
+	[1502] = 9905,  --Pets
 };
+
 
 local DataProvider = {};
 MerchantUIUtil.DataProvider = DataProvider;
 
-do
+
+do  --Item/Merchant APIs
 	local GetItemQualityColor = API.GetItemQualityColor;
 	local GetItemInfoInstant = C_Item.GetItemInfoInstant;
 	local GetItemInfo = C_MerchantFrame.GetItemInfo;
@@ -80,12 +95,14 @@ do
 	local CanAffordMerchantItem = CanAffordMerchantItem;
 	local GetMoney = GetMoney;
 
+
 	local GetToyInfo = C_ToyBox.GetToyInfo or API.Nop;
 	local function IsToyItem(itemID, classID, subClassID)
 		if classID == 15 or (classID == 0 and (subClassID == 0 or subClassID == 8)) then
 			return GetToyInfo(itemID) ~= nil and true
 		end
 	end
+
 
 	local GetPetInfoByItemID = C_PetJournal.GetPetInfoByItemID or API.Nop;
 	local function GetPetSpeciesID(itemID, classID, subClassID)
@@ -94,6 +111,7 @@ do
 			return speciesID
 		end
 	end
+
 
 	local GetItemSubClassInfo = C_Item.GetItemSubClassInfo;
 	local function GetItemTypeName(classID, subClassID, unifiedItemType)
@@ -104,6 +122,7 @@ do
 	end
 	MerchantUIUtil.GetItemTypeName = GetItemTypeName;
 
+
 	local GetMountFromItem = C_MountJournal.GetMountFromItem or API.Nop;
 	local GetMountInfoByID = C_MountJournal.GetMountInfoByID;
 	local GetNumCollectedInfo = C_PetJournal.GetNumCollectedInfo;
@@ -113,7 +132,7 @@ do
 
 	local function IsItemCollected(itemID, unifiedItemType)
 		if not (itemID and unifiedItemType) then return end;
-		local isCollected, canBuyMore;
+		local isCollected, canBuyMore;  --canBuyMore: for pets
 
 		if unifiedItemType == 9900 then
 			local mountID = GetMountFromItem(itemID);
@@ -127,7 +146,7 @@ do
 				local numCollected, limit = GetNumCollectedInfo(speciesID);
 				limit = limit or 1;
 				canBuyMore = numCollected < limit;
-				isCollected = numCollected > 0 and not canBuyMore;
+				isCollected = numCollected > 0 and not canBuyMore;  --debug
 
 			end
 
@@ -138,6 +157,7 @@ do
 		return isCollected, canBuyMore
 	end
 	MerchantUIUtil.IsItemCollected = IsItemCollected;
+
 
 	local function GetUnifiedItemType(itemID, classID, subClassID)
 		if IsToyItem(itemID, classID, subClassID) then
@@ -160,13 +180,14 @@ do
 		return OverrideItemTypes[unifiedItemType] or unifiedItemType
 	end
 
+
 	function DataProvider:GetMerchantItemLink(index)
 		return GetMerchantItemLink(index)
 	end
 
 	function DataProvider:GetItemInfo(index)
 		local info = GetItemInfo(index);
-		local link = GetMerchantItemLink(index);
+		local link = GetMerchantItemLink(index);   --May need to update
 		if info then
 			info.itemIndex = index;
 			info.link = link;
@@ -187,14 +208,14 @@ do
 		if itemCount > 0 then
 			local tbl;
 			local n = 0;
-			for i = 1, 3 do
+			for i = 1, 3 do   --MAX_ITEM_COST
 				local itemTexture, itemValue, itemLink = GetMerchantItemCostItem(index, i);
 				if itemTexture then
 					if not tbl then
 						tbl = {};
 					end
 					n = n + 1;
-					tbl[n] = {itemValue, itemTexture, itemLink};
+					tbl[n] = {itemValue, itemTexture, itemLink};    --itemLink may not be immediately available
 				end
 			end
 			return tbl
@@ -202,6 +223,15 @@ do
 	end
 
 	local function SortFunc_GroupByClass(a, b)
+		--[[
+		if a.classID ~= b.classID then
+			return a.classID < b.classID
+		end
+
+		if a.subClassID ~= b.subClassID then
+			return a.subClassID < b.subClassID
+		end
+		--]]
 
 		if a.itemType ~= b.itemType then
 			return a.itemType > b.itemType
@@ -290,14 +320,15 @@ do
 	end
 end
 
-do
+
+do  --Tooltip API
 	local GetMerchantItem = addon.TooltipAPI.GetMerchantItem;
 
 	local Restrictions = {
 		[Enum.TooltipDataLineType.RestrictedRaceClass] = true,
 		[Enum.TooltipDataLineType.RestrictedFaction] = true,
 		[Enum.TooltipDataLineType.RestrictedSkill] = true,
-
+		--[Enum.TooltipDataLineType.RestrictedPVPMedal] = true,
 		[Enum.TooltipDataLineType.RestrictedReputation] = true,
 		[Enum.TooltipDataLineType.RestrictedLevel] = true,
 	};

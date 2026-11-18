@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSTelemetryComm = private.NewLib("RareScannerTelemetryComm")
@@ -212,7 +211,6 @@ local function GetSampleKey(npcID, spawnTime, hasRespawn)
 end
 
 function RSTelemetryComm.SendKill(npcID, deathTime, shardID, mapID, spawnTime)
-
 	if (not RSTelemetryDB.IsGuidTimeReliable()) then
 		return
 	end
@@ -226,7 +224,6 @@ function RSTelemetryComm.SendKill(npcID, deathTime, shardID, mapID, spawnTime)
 end
 
 local function GetOfflineFields(sample)
-
 	if (sample.live) then
 		return string.format(",%s,%s,L", sample.gap and "1" or "", sample.offline and tostring(sample.offline) or "")
 	end
@@ -239,7 +236,6 @@ local function GetOfflineFields(sample)
 end
 
 function RSTelemetryComm.SendSample(npcID, sample, shardID)
-
 	if (not RSTelemetryDB.IsGuidTimeReliable()) then
 		if (not sample.deathTime) then
 			return
@@ -338,7 +334,6 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 
 	local knownKill = RSTelemetryDB.GetKill(shardID, npcID)
 	if (knownKill and spawnTime > knownKill.timestamp) then
-
 		if (not sample.deathTime and not IsRespawnTooLong(npcID, spawnTime - knownKill.timestamp)) then
 			sample.deathTime = knownKill.timestamp
 			local isGapChain, offlineSecondsChain = RSTelemetryDB.HasOfflineGap(knownKill.timestamp, spawnTime)
@@ -599,7 +594,6 @@ local function ScheduleResponse(requesterHash, requesterName, isGuild, onlyIfUnc
 		local onlineMembers = (isGuild and select(3, GetNumGuildMembers()) or GetNumGroupMembers()) or 0
 		jitter = math.max(jitter, math.min(RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_MAX_JITTER, onlineMembers / 5))
 	end
-
 	local poorness = 1 - math.min(1, availableSamples / RSConstants.TELEMETRY_SYNC_MAX_ITEMS)
 	local delay = RSConstants.TELEMETRY_SYNC_RESPONSE_DELAY + (jitter * (0.5 * poorness + 0.5 * math.random()))
 	C_Timer.After(delay, function()
@@ -631,7 +625,6 @@ local function ReceiveRequest(requesterHash, requesterName, isGuild)
 	local onlineMembers = isGuild and select(3, GetNumGuildMembers()) or GetNumGroupMembers()
 	local expectedResponders = RSConstants.TELEMETRY_SYNC_EXPECTED_RESPONDERS
 	if (not onlineMembers or onlineMembers < 1 or (onlineMembers > expectedResponders and math.random() > expectedResponders / onlineMembers)) then
-
 		RSTelemetryDB.IncreaseStat("syncRequestsSkipped")
 		C_Timer.After(RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_DELAY, function()
 			RunProtected(ScheduleResponse, requesterHash, requesterName, isGuild, true)
@@ -667,7 +660,6 @@ local function ReceiveItem(sender, text, context)
 		elseif (itemType == ITEM_REQUEST) then
 			ReceiveRequest(sender, context.senderName, context.distribution == "GUILD")
 		elseif (npcIDText) then
-
 			RSTelemetryDB.IncreaseStat("syncClaimsReceived")
 			pendingResponses[npcIDText] = nil
 			if (requestsSeen[npcIDText]) then
@@ -716,7 +708,6 @@ local function ReceiveItem(sender, text, context)
 end
 
 local function ReceiveMessage(message, sender, isDryRun, distribution)
-
 	if (distribution == "WHISPER") then
 		if (not IsSyncResponseExpected()) then
 			RSTelemetryDB.IncreaseStat("rejectedUnsolicited")

@@ -6,7 +6,6 @@
   <Script file="zones\voidstorm.lua"/>
   <Script file="zones\zul_aman.lua"/>
   <Script file="zones\coiled_isles.lua"/>
-  <!-- -->
   <Script file="zones\arcantina.lua"/>
   <Script file="zones\delves.lua"/>
   <Script file="zones\abundance.lua"/>
@@ -16,7 +15,6 @@
   <Script file="zones\daggerspine_point.lua"/>
   <Script file="zones\labyrinth_of_kindo_jan.lua"/>
   <Script file="zones\aqir_invasion.lua"/>
-  <!-- -->
   <Script file="zones\neighborhood_alliance.lua"/>
   <Script file="zones\neighborhood_horde.lua"/>
 </Ui>

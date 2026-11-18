@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSLootTooltip = private.NewLib("RareScannerLootTooltip")
@@ -18,7 +17,6 @@ function RSLootTooltip.HandleInputEvents(button, itemLink, itemClassID, itemSubC
 		DressUpItemLink(itemLink)
 		DressUpBattlePetLink(itemLink)
 		DressUpMountLink(itemLink)
-
 	elseif (button == "LeftButton" and not IsControlKeyDown() and IsAltKeyDown() and IsShiftKeyDown()) then
 		if (RSConfigDB.GetLootFilterByCategory(itemClassID, itemSubClassID)) then
 			RSConfigDB.SetLootFilterByCategory(itemClassID, itemSubClassID, false)
@@ -27,7 +25,6 @@ function RSLootTooltip.HandleInputEvents(button, itemLink, itemClassID, itemSubC
 			RSConfigDB.SetLootFilterByCategory(itemClassID, itemSubClassID, true)
 			RSLogger:PrintMessage(string.format(AL["LOOT_CATEGORY_NOT_FILTERED"], C_Item.GetItemClassInfo(itemClassID), C_Item.GetItemSubClassInfo(itemClassID, itemSubClassID)))
 		end
-
 	elseif (button == "RightButton" and not IsControlKeyDown() and IsAltKeyDown() and not IsShiftKeyDown()) then
 		if (not RSConfigDB.GetItemFiltered(itemID)) then
 			RSConfigDB.SetItemFiltered(itemID, true)
@@ -46,7 +43,6 @@ local function AddTSMInfo(tooltip, source, itemLink, itemID, separatorAdded)
 		if (status and res) then
 			value = tonumber(res)
 		else
-
 			local name, _, _, _, _, _, _, _, _, _, _, _ = C_PetJournal.GetPetInfoByItemID(itemID)
 			if (name) then
 				local speciesId, _ = C_PetJournal.FindPetIDByName(name)
@@ -58,7 +54,7 @@ local function AddTSMInfo(tooltip, source, itemLink, itemID, separatorAdded)
 				end
 			end
 		end
-
+		
 		if (value) then
 			if (not separatorAdded) then
 				tooltip:AddLine(" ")
@@ -66,11 +62,10 @@ local function AddTSMInfo(tooltip, source, itemLink, itemID, separatorAdded)
 			tooltip:AddLine(string.format("%s: %s", RSUtils.TextColor(string.format("TSM (%s)", source), "FFFF00"), TSM_API.FormatMoneyString(value)))
 			return true
 		end
-	end
+	end	
 end
 
 function RSLootTooltip.AddRareScannerInformation(tooltip, itemLink, itemID, itemClassID, itemSubClassID, dropChance)
-
 	if (not RSTooltipScanners.ScanLoot(itemLink, TRANSMOGRIFY_TOOLTIP_APPEARANCE_UNKNOWN) and RSCollectionsDB.IsNotcollectedAppearance(itemID)) then
 		GameTooltip_AddColoredLine(tooltip, TRANSMOGRIFY_TOOLTIP_APPEARANCE_UNKNOWN, LIGHTBLUE_FONT_COLOR);
 	end
@@ -78,7 +73,7 @@ function RSLootTooltip.AddRareScannerInformation(tooltip, itemLink, itemID, item
 	if (dropChance and dropChance > 0) then
 		tooltip:AddLine(string.format("%s: %s", RSUtils.TextColor(AL["LOOT_DROP_CHANCE"], "FFFF00"), dropChance.."%"))
 	end
-
+	
 	if (RSConfigDB.IsShowingLootTSMTooltip()) then
 		local added = false
 		for _, source in ipairs(RSConstants.TSM_SOURCES) do
@@ -93,7 +88,7 @@ function RSLootTooltip.AddRareScannerInformation(tooltip, itemLink, itemID, item
 		tooltip:AddLine("|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:0:32|t "..RSUtils.TextColor(string.format(AL["LOOT_TOGGLE_FILTER"], C_Item.GetItemClassInfo(itemClassID), C_Item.GetItemSubClassInfo(itemClassID, itemSubClassID)), "00FF00"))
 		tooltip:AddLine("|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:128:160|t "..RSUtils.TextColor(AL["LOOT_TOGGLE_INDIVIDUAL_FILTER"], "FFFF00"))
 	end
-
+	
 	if (RSConfigDB.IsShowingCovenantRequirement()) then
 		if (RSUtils.Contains(RSConstants.ITEMS_REQUIRE_NECROLORD, itemID)) then
 			tooltip:AddLine(string.format(AL["LOOT_COVENANT_REQUIREMENT"], AL["NOTE_NECROLORDS"]), 0.3,0.7,0.2)
@@ -105,11 +100,11 @@ function RSLootTooltip.AddRareScannerInformation(tooltip, itemLink, itemID, item
 			tooltip:AddLine(string.format(AL["LOOT_COVENANT_REQUIREMENT"], AL["NOTE_KYRIAN"]), 0,0.7,1)
 		end
 	end
-
+	
 	if (RSConstants.DEBUG_MODE) then
 		tooltip:AddLine(itemID, 1,1,0)
 	end
-
+	
 	if (CanIMogIt and RSConfigDB.IsShowingLootCanimogitTooltip()) then
 		tooltip:AddLine(CanIMogIt:GetTooltipText(itemLink))
 	end

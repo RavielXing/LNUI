@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -21,7 +20,7 @@ function RareScanner_OnAddonCompartmentEnter(addonName, button)
 	if (not tooltip) then
 		tooltip = CreateFrame("GameTooltip", "RareScanner_AddonCompartimentTooltip", UIParent, "GameTooltipTemplate")
 	end
-
+	
     tooltip:SetOwner(button, "ANCHOR_LEFT");
 	tooltip:SetText("RareScanner")
 	tooltip:AddLine(AL["MINIMAP_ICON_TOOLTIP1"], 1, 1, 1)

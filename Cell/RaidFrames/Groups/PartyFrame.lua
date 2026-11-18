@@ -398,4 +398,3 @@ function PartyFrame_UpdateLayout(layout, which)
     end
 end
 Cell.RegisterCallback("UpdateLayout", "PartyFrame_UpdateLayout", PartyFrame_UpdateLayout)
-

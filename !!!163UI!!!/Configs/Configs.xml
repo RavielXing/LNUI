@@ -1,5 +1,4 @@
 <Ui>
-    <!--dir /s /b Cfg*.lua > txt, replace '    <Include file="..\..\\\1"/>'-->
     <Include file="..\..\!!!163UI!!!\Configs\CfgDummy.lua"/>
     <Include file="..\..\!!!163UI!!!\Configs\CfgExample.lua"/>
     <Include file="..\..\!BaudErrorFrame\Cfg!BaudErrorFrame.lua"/>

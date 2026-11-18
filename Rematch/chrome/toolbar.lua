@@ -271,4 +271,3 @@ end
 function rematch.toolbar.TotalsButton:OnClick()
     rematch.dialog:ToggleDialog(settings.MinimizePetSummary and "PetSummaryMinimized" or "PetSummary")
 end
-

@@ -599,4 +599,3 @@ end
 function rematch.utils:GetDateTime()
     return tonumber(date("%Y%m%d%H%M%S"))
 end
-

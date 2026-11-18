@@ -19,7 +19,7 @@ map.nodes[64808160] = Rare({
     }
 })
 
-map.nodes[63602800] = ns.node.AnniversaryRare({
+map.nodes[63602800] = ns.node.AnniversaryBoss({
     id = 121821,
     quest = 47463,
     rewards = {
@@ -28,7 +28,7 @@ map.nodes[63602800] = ns.node.AnniversaryRare({
         Transmog({item = 150398, type = L['leather']}),
         Transmog({item = 150400, type = L['mail']}),
         Transmog({item = 150402, type = L['plate']}),
-        Spacer(), Section(L['shared_drops']), Spacer(),
+        Spacer(), Section(L['shared_drops']),
         Transmog({item = 150429, type = L['dagger']}),
         Transmog({item = 150412, type = L['1h_mace']}),
         Transmog({item = 150393, type = L['1h_sword']}),

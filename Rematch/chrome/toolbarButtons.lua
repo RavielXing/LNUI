@@ -340,4 +340,3 @@ function RematchToolbarButtonMixin:Update(fromEvent)
         self.needsUpdate = nil
     end
 end
-

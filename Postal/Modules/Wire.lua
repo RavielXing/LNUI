@@ -8,10 +8,6 @@ g = "^%["..GOLD_AMOUNT.." "..SILVER_AMOUNT.." "..COPPER_AMOUNT.."%]$"
 s = "^%["..SILVER_AMOUNT.." "..COPPER_AMOUNT.."%]$"
 c = "^%["..COPPER_AMOUNT.."%]$"
 if GetLocale() == "ruRU" then
-	--Because ruRU has these escaped strings which can't be in mail subjects.
-	--COPPER_AMOUNT = "%d |4медная монета:медные монеты:медных монет;"; -- Lowest value coin denomination
-	--SILVER_AMOUNT = "%d |4серебряная:серебряные:серебряных;"; -- Mid value coin denomination
-	--GOLD_AMOUNT = "%d |4золотая:золотые:золотых;"; -- Highest value coin denomination
 	g = "^%[%d+з %d+с %d+м%]$"
 	s = "^%[%d+с %d+м%]$"
 	c = "^%[%d+м%]$"
@@ -21,13 +17,8 @@ s = gsub(s, "%%d", "%%d+")
 c = gsub(c, "%%d", "%%d+")
 
 function Postal_Wire:OnEnable()
-	-- Secure hook so that it calls the original function
 	self:SecureHook(SendMailMoney, "onValueChangedFunc")
 end
-
--- Disabling modules unregisters all events/hook automatically
---function Postal_Wire:OnDisable()
---end
 
 function Postal_Wire:onValueChangedFunc()
 	local subject = SendMailSubjectEditBox:GetText()

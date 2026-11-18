@@ -61,4 +61,4 @@ if AF.isRetail or AF.isMists then
     end
     AF.CreateBasicEventHandler(AF.GetDelayedInvoker(0.1, UpdateSpecData), "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_SPECIALIZATION_CHANGED")
 end
-
+

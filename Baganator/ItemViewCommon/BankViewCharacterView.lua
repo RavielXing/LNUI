@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 BaganatorItemViewCommonBankViewCharacterViewMixin = {}
@@ -108,7 +107,6 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:DoSort(isReverse)
   for index in ipairs(Syndicator.Constants.AllBankIndexes) do
     indexesToUse[index] = true
   end
-
   if addonTable.Constants.IsRetail and not IsReagentBankUnlocked() then
     indexesToUse[tIndexOf(Syndicator.Constants.AllBankIndexes, Enum.BagIndex.Reagentbank)] = nil
   end

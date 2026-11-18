@@ -171,7 +171,6 @@ function UI.Define(def)
     frame.kit = def
     frame.kitProps = {}
     def.Create(frame)
-
     if frame:IsObjectType("Button") then frame:SetMotionScriptsWhileDisabled(true) end
     if frame:HasScript("OnEnter") then
       UI.HookScript(frame, "OnEnter", onEnter)

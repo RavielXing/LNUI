@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -270,7 +269,6 @@ map.nodes[59806100] = RareElite({
     id = 193688,
     vignette = 5248,
     quest = 74020,
-
     rewards = {
         Achievement({id = 16679, criteria = 56140}),
         Transmog({item = 200146, slot = L['1h_mace']}),
@@ -1930,4 +1928,3 @@ local Xiulan = Class('Xiulan', Vendor, {
 })
 
 val.nodes[19215029] = Xiulan()
-

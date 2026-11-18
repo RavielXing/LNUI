@@ -126,7 +126,6 @@ function iconSelectorFrameMixin:RefreshIconDataProvider(inputText)
 
 	self.iconDataProvider = CreateIndexRangeDataProvider(#dataProviderTable)
 	self:Update()
-
 end
 
 function iconSelectorFrameMixin:GetNumIcons()
@@ -138,7 +137,6 @@ function iconSelectorFrameMixin:GetIconByIndex(index)
 end
 
 function iconSelectorFrameMixin:Update()
-
 	if selectedIconId then
 		local selectionIndex = findSelectionIndexByIconId(selectedIconId)
 		if selectionIndex then
@@ -206,7 +204,6 @@ function iconSelectorFrameMixin:InputChanged(inputFrame)
 	local text
 	local inputText =  inputFrame:GetText()
 	if inputText then
-
 		local number = tonumber(inputText)
 		if number then
 			filterBySpellId(number)
@@ -231,7 +228,6 @@ function LibSpellIconSelector:Show(iconId, onApply)
 				frame.BorderBox.IconTypeDropDown.SetShown = function(self) return end
 			end
 		else
-
 			frame = Data.Templates.IconSelectorPopupFrameTemplate(UIParent)
 			if frame.OnEvent then
 				frame:SetScript("OnEvent", frame.OnEvent)

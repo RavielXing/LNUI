@@ -1,11 +1,3 @@
--- 菜单的自动收起，挂在菜单上当子框（New(菜单)）：
---   * 菜单的主人（打开它的按钮）不显示了，马上收；业务另给的条件（OnUpdateCheck回调返回真）成立，也马上收；
---   * 鼠标离开菜单和主人后过一段时间（默认1.5秒）收，回到上面就不收；
---   * 菜单开着时按游戏菜单键（默认Esc）先收菜单，这一下不弹游戏菜单。
---
--- Esc怎么接：一个公用的接键框在有菜单开着时显示，用OnKeyDown看按键。接键框默认“放行”（按键照常传给游戏），
--- 只在Esc真收掉了菜单时临时改成“不放行”吃掉这一下，下一帧改回。SetPropagateKeyboardInput是受保护的，
--- 战斗中调不了，所以战斗中一律不改：菜单照收，Esc也照常传给游戏。静止态始终是放行，接键框显示着也不会吞键盘。
 local UI = LibStub('FoehnUI-1.0')
 
 local GetTime, InCombatLockdown, GetBindingKey = GetTime, InCombatLockdown, GetBindingKey
@@ -13,7 +5,6 @@ local GetTime, InCombatLockdown, GetBindingKey = GetTime, InCombatLockdown, GetB
 local AutoHide = UI:NewClass('AutoHideController', 'Frame')
 
 local DEFAULT_DELAY = 1.5
--- 看鼠标在不在上面的间隔，不用每帧看。
 local HOVER_CHECK_INTERVAL = 0.5
 
 local controllers = {}
@@ -21,7 +12,6 @@ local controllers = {}
 local keyCatcher = CreateFrame('Frame', nil, UIParent)
 keyCatcher:Hide()
 
--- 战斗中改不了，返回false。
 local function SetPassKeys(flag)
     if InCombatLockdown() then
         return false
@@ -34,13 +24,11 @@ local function RestorePassKeys()
     SetPassKeys(true)
 end
 
--- 加载时摆好放行；战斗中/reload的话等脱战补，进战斗前一刻也补一次。
 RestorePassKeys()
 keyCatcher:RegisterEvent('PLAYER_REGEN_DISABLED')
 keyCatcher:RegisterEvent('PLAYER_REGEN_ENABLED')
 keyCatcher:SetScript('OnEvent', RestorePassKeys)
 
--- 两个键都认；没绑键时GetBindingKey返回nil，别让nil跟nil相等把所有键都当成菜单键。
 local function IsGameMenuKey(key)
     if key == nil then
         return false
@@ -100,11 +88,9 @@ function AutoHide:CloseMenu()
     self:GetParent():Hide()
 end
 
--- 自己是菜单的子框、自己从不Hide，所以显隐跟着菜单走：菜单一显示这里就进OnShow。
 function AutoHide:OnShow()
     self.deadline = nil
     self.nextHoverCheck = 0
-    -- 放行没设上（只会是战斗中）就不接Esc，宁可不接也别吞键盘。
     if not keyCatcher:GetPropagateKeyboardInput() then
         SetPassKeys(true)
     end
@@ -113,7 +99,6 @@ function AutoHide:OnShow()
     end
 end
 
--- 菜单被别的路径关掉也要清倒计时，不然残留的到点会把下一次打开的菜单关掉。
 function AutoHide:OnHide()
     self.deadline = nil
     for controller in pairs(controllers) do

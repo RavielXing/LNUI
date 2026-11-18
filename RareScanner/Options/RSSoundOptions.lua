@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -22,24 +21,24 @@ private.CHANNELS = {
 }
 
 local function GetSoundList()
-	local defaultList = {}
-
+	local defaultList = {} 
+	
 	for name, file in pairs (RSConstants.DEFAULT_SOUNDS) do
 		defaultList[name] = file
 	end
-
+	
 	if (RSConfigDB.GetCustomSounds()) then
 		for name, file in pairs (RSConfigDB.GetCustomSounds()) do
 			defaultList[name] = string.format(RSConstants.EXTERNAL_SOUND_FOLDER, RSConfigDB.GetCustomSoundsFolder(), file)
 		end
 	end
-
+	
 	return defaultList;
 end
 
 local function AddNewSound(name)
 	RSConfigDB.AddCustomSound(name)
-
+	
 	options.args[name] = {
 		type = "group",
 		name = name,
@@ -85,12 +84,12 @@ local function AddNewSound(name)
 				desc = function()
 					return string.format(AL["SOUND_CUSTOM_FILE_DESC"], RSConfigDB.GetCustomSoundsFolder())
 				end,
-				get = function(_, value)
+				get = function(_, value) 
 					return RSConfigDB.GetCustomSound(name)
 				end,
 				set = function(_, value)
 					RSConfigDB.AddCustomSound(name, value)
-
+					
 					options.args.soundPlayed.values = GetSoundList()
 					options.args.soundObjectPlayed.values = GetSoundList()
 				end,
@@ -104,7 +103,7 @@ local function AddNewSound(name)
 				func = function()
 					options.args[name] = nil
 					RSConfigDB.DeleteCustomSound(name)
-
+					
 					options.args.soundPlayed.values = GetSoundList()
 					options.args.soundObjectPlayed.values = GetSoundList()
 				end,
@@ -136,8 +135,8 @@ local function AddNewSound(name)
 	}
 end
 
-function RSSoundOptions.GetSoundOptions()
-	if (not options) then
+function RSSoundOptions.GetSoundOptions()	
+	if (not options) then		
 		options = {
 			type = "group",
 			order = 1,
@@ -243,7 +242,7 @@ function RSSoundOptions.GetSoundOptions()
 						if (not value or value == '') then
 							return false
 						end
-
+						
 						return true
 					end,
 					disabled = function() return RSConfigDB.IsPlayingSound() and RSConfigDB.IsPlayingObjectsSound() end,
@@ -263,14 +262,14 @@ function RSSoundOptions.GetSoundOptions()
 						if (not value or value == '') then
 							return false
 						end
-
+						
 						return true
 					end,
 					disabled = function() return RSConfigDB.IsPlayingSound() and RSConfigDB.IsPlayingObjectsSound() end,
 				},
 			},
 		}
-
+		
 		if (RSConfigDB.GetCustomSounds()) then
 			for name, _ in pairs (RSConfigDB.GetCustomSounds()) do
 				AddNewSound(name)

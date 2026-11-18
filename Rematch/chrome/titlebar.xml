@@ -16,14 +16,12 @@
             </Layer>
         </Layers>
         <Frames>
-            <!-- portrait displayed in topleft while attached to journal -->
             <Frame parentKey="Portrait">
                 <Size x="60" y="60"/>
                 <Anchors>
                     <Anchor point="TOPLEFT" x="2" y="0"/>
                 </Anchors>
                 <Layers>
-                    <!-- the portrait icon -->
                     <Layer level="OVERLAY" textureSubLevel="1">
                         <Texture parentKey="Icon" file="Interface\Icons\PetJournalPortrait">
                             <Size x="60" y="60"/>
@@ -41,7 +39,6 @@
                             </MaskedTextures>
                         </MaskTexture>
                     </Layer>
-                    <!-- the portrait border -->
                     <Layer level="OVERLAY" textureSubLevel="2">
                         <Texture atlas="UI-Frame-PortraitMetal-CornerTopLeft" useAtlasSize="true">
                             <Anchors>

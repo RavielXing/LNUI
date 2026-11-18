@@ -6,26 +6,6 @@ local questNPCName = nil
 
 AutoTurnIn = LibStub("AceAddon-3.0"):NewAddon("AutoTurnIn", "AceEvent-3.0", "AceConsole-3.0")
 
--- 【目标追踪器污染护栏（WoWUIBugs #882）—— 改动这里之前先把下面读完】
-
--- 12.1.x 的暴雪追踪器每次排版（LayoutContents）开头都会调 ShouldShowMawBuffs()，
--- 它内部是无保护的 C_UnitAuras.GetAuraDataByIndex("player", 1, "MAW")。当
--- C_Secrets.ShouldAurasBeSecret() 为真（副本/场景战役/地下堡等）时光环是 secret 值，
--- 只要这次排版跑在被插件污染的执行里，就会抛
-
--- 排版中断，右侧任务追踪从此不再刷新，只能 /reload 恢复。
-
--- 污染从哪进来的：追踪器排版是 DirtiableMixin:MarkDirty() 里
--- RunNextFrame(self.dirtyCallback) 排到“下一帧”执行的。只要这次 MarkDirty 是在
--- 插件代码里触发的（直接调 ObjectiveTrackerFrame/UpdateAll，或者调交接任务、
--- 选对话选项这类会让暴雪内部自己刷新追踪器的 API），这一帧的整条排版链都会带上
--- 插件污染，然后撞上上面那个 secret 光环读取。
-
--- 所以本插件的硬规矩（三条都不能破）：
---   1. 任何可能让暴雪去刷新任务/追踪器的调用，一律走 SecureCall 在零污染上下文执行。
---   2. 不 hook 追踪器的任何函数，不往追踪器的 Lua 表/框体里写字段，不往里挂子框体。
---   3. C_Secrets.ShouldAurasBeSecret() 为真时不主动去碰追踪器（ShouldHoldTrackerWork）。
-
 function AutoTurnIn:SecureCall(func, ...)
 	if type(func) ~= "function" then
 		return
@@ -40,7 +20,6 @@ local function IsSecretFlag(value)
 	return issecretvalue and issecretvalue(value)
 end
 
--- 秘文光环阶段：副本/场景战役里 auras 变成 secret 的那段时间
 function AutoTurnIn:IsAuraSecretPhase()
 	if C_Secrets and C_Secrets.ShouldAurasBeSecret then
 		local ok, shouldBeSecret = pcall(C_Secrets.ShouldAurasBeSecret)
@@ -51,7 +30,6 @@ function AutoTurnIn:IsAuraSecretPhase()
 	return false
 end
 
--- 追踪器相关的事现在该不该停手（战斗中或秘文光环阶段）
 function AutoTurnIn:ShouldHoldTrackerWork()
 	return InCombatLockdown() or self:IsAuraSecretPhase()
 end
@@ -824,8 +802,8 @@ function AutoTurnIn:QUEST_DETAIL()
 	else
 		if self:AllowedToHandle() and self:isAppropriateQuest() and (not db.completeonly) then
 			if (not C_QuestLog.IsQuestTrivial(GetQuestID()) or db.trivial) then
-				QuestInfoDescriptionText:SetAlphaGradient(0, 5000)
-				QuestInfoDescriptionText:SetAlpha(1)
+				self:SecureCall(QuestInfoDescriptionText.SetAlphaGradient, QuestInfoDescriptionText, 0, 5000)
+				self:SecureCall(QuestInfoDescriptionText.SetAlpha, QuestInfoDescriptionText, 1)
 				self:SecureCall(AcceptQuest)
 				return
 			end
@@ -836,8 +814,6 @@ function AutoTurnIn:QUEST_DETAIL()
 			if not IsSecretFlag(qid) then
 				level = C_QuestLog.GetQuestDifficultyLevel(qid)
 			end
-			-- 秘文阶段这些值和标题文字都可能是 secret 值，直接 format/SetText 会抛
-			-- “Secret values are only allowed during untainted execution”，所以逐个判掉。
 			if not IsSecretFlag(level) and type(level) == "number" and level > 0 then
 				local text = QuestInfoTitleHeader:GetText()
 				if text and not IsSecretFlag(text) then
@@ -846,7 +822,7 @@ function AutoTurnIn:QUEST_DETAIL()
 					if not IsSecretFlag(isTrivial) and isTrivial then
 						text = TRIVIAL_QUEST_DISPLAY:format(text)
 					end
-					QuestInfoTitleHeader:SetText(levelFormat:format(level, text))
+					self:SecureCall(QuestInfoTitleHeader.SetText, QuestInfoTitleHeader, levelFormat:format(level, text))
 				else
 					if not trivialNoText[qid] then
 						trivialNoText[qid] = true
@@ -1252,24 +1228,9 @@ function AutoTurnIn:IsDefaultIgnoredNPC()
 	return ptable.defaults.profile.IGNORED_NPC[AutoTurnIn:GetNPCGUID()]
 end
 
--- 【共享 GameTooltip 红线 —— 改动前先读完】
--- 12.1.x 的 GameTooltip 是全游戏共用的一个框体。把它的 owner 指向插件自己的框体
--- （我们创建的按钮都带插件写入的 OnClick/OnEnter 脚本，本身就是被污染的对象），
--- GameTooltip 这个框体就会被记成 "tainted by 'AutoTurnIn'"。之后暴雪拿它给地图兴趣点
--- 挂 UIWidget 时（这条栈就是本次报错的栈）
-
--- widget 数据里的 secret 值一参与算术就抛
-
--- 同理 GameTooltip:Hide() 也是从插件执行里给共享 tooltip 记账。
--- 所以本插件一律不碰全局 GameTooltip：自己的提示一律用下面这个私有框体。
--- 注意插件里所有"鼠标悬停提示"都不要再走 163UI 的 CoreUIEnableTooltip（它用的是
--- GameTooltip），见 CfgAutoTurnIn.lua 的 OnEnter 处理。
-
 local hintTooltip
 
 local function CreateHintTooltip()
-	-- 刻意不继承 GameTooltipTemplate、也不调 SetBackdrop：这是一条完全自建的提示框，
-	-- 和游戏共用 tooltip 没有任何关系（没有 SetOwner，也就没有任何污染传导）。
 	local tip = CreateFrame("Frame", "AutoTurnInHintTooltip", UIParent)
 	tip:SetFrameStrata("TOOLTIP")
 	tip:SetClampedToScreen(true)
@@ -1292,9 +1253,6 @@ local function CreateHintTooltip()
 	return tip
 end
 
--- 加载期就把提示框建好：绝不在鼠标事件（OnEnter）里现建框体。
--- 在受保护点击前后的鼠标事件里创建框体是已记录的污染来源（BetterBags 的教训），
--- 和 #882 那类"进入受限执行后暴雪同帧的保护调用被算作插件行为"属于同一类风险。
 hintTooltip = CreateHintTooltip()
 
 function AutoTurnIn:ShowHintTooltip(owner, text, anchor)
@@ -1314,7 +1272,6 @@ function AutoTurnIn:ShowHintTooltip(owner, text, anchor)
 		hintTooltip:SetPoint("TOPLEFT", owner, "BOTTOMRIGHT", 6, 0)
 	end
 	hintTooltip:Show()
-	-- 先显示再量高度：隐藏状态的 FontString 量不出正确的行高
 	local height = hintTooltip.text:GetStringHeight()
 	if type(height) ~= "number" or height <= 0 then
 		height = 28
@@ -1343,14 +1300,20 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 
 	if (not self.IgnoreButton[frame]) then
 		self.IgnoreButton[frame] = CreateFrame("CheckButton", "NPCIgnoreButton" .. frame,
-												GlobalFrame,
+												UIParent,
 												ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
 		_G["NPCIgnoreButton" .. frame.."Text"]:SetText((GetLocale()=="zhCN" and "自动交接: " or "自動交接: ") .. L["ignorenpc"])--lnui
-		self.IgnoreButton[frame]:SetPoint("TOPLEFT", 55, -18)
+		self.IgnoreButton[frame]:SetFrameStrata("DIALOG")
 	end
 
 	local IgnoreButton = self.IgnoreButton[frame]
+	IgnoreButton:SetPoint("TOPLEFT", GlobalFrame, "TOPLEFT", 55, -18)
+	local frameLevel = GlobalFrame:GetFrameLevel()
+	if type(frameLevel) == "number" and not (issecretvalue and issecretvalue(frameLevel)) then
+		IgnoreButton:SetFrameLevel(frameLevel + 3)
+	end
 	IgnoreButton:SetChecked(not not AutoTurnIn:IsIgnoredNPC())
+	IgnoreButton:Show()
 	IgnoreButton:SetScript("OnClick", function(self)
 		local guid = AutoTurnIn:GetNPCGUID()
 		db.IGNORED_NPC[guid] = self:GetChecked() and questNPCName or nil
@@ -1392,6 +1355,10 @@ local function RefreshQuestFrameState()
 	else
 		AutoTurnIn.allowed = nil
 		AutoTurnIn:HideHintTooltip()
+		local button = AutoTurnIn.IgnoreButton["quest"]
+		if button then
+			button:Hide()
+		end
 	end
 end
 
@@ -1406,6 +1373,10 @@ local function RefreshGossipFrameState()
 	else
 		AutoTurnIn.allowed = nil
 		AutoTurnIn:HideHintTooltip()
+		local button = AutoTurnIn.IgnoreButton["gossip"]
+		if button then
+			button:Hide()
+		end
 	end
 end
 
@@ -1496,7 +1467,7 @@ function AutoTurnIn:ShowOptions(args)
 
 	if arg1 == "replay" then
 		if AutoTurnIn.db.skippedMovieId > 0 then
-			MovieFrame_PlayMovie(MovieFrame, AutoTurnIn.db.skippedMovieId)
+			AutoTurnIn:SecureCall(MovieFrame_PlayMovie, MovieFrame, AutoTurnIn.db.skippedMovieId)
 		else
 			self:Print(L["Nothing to replay"])
 		end

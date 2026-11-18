@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 addonTable.Config = {}
 
@@ -69,6 +68,8 @@ local settings = {
   CHARACTER_SELECT_POSITION = {key = "character_select_position", default = {"RIGHT", "Baganator_BackpackViewFrame", "LEFT", 0, 0}},
   CURRENCY_PANEL_POSITION = {key = "currency_panel_position", default = {"RIGHT", "Baganator_BackpackViewFrame", "LEFT", 0, 0}},
   SETTING_ANCHORS = {key = "setting_anchors", default = false},
+
+  BUTTONS = {key = "buttons", default = {bank = "default", guild = "hide", allCharacters = "default", bagSlots = "default", lockItems = addonTable.Constants.IsClassic and "default" or "hide", swap = "hide", toggleGrouping = "hide", transfer = "default", sort = "default", customise = "default"}},
 
   DEBUG_TIMERS = {key = "debug_timers", default = false},
   DEBUG_KEYWORDS = {key = "debug_keywords", default = false},
@@ -360,7 +361,6 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
 end
 
 function addonTable.Config.Get(name, characterName)
-
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.") == nil then

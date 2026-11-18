@@ -8,7 +8,6 @@ local addon = WhisperPop
 local L = addon.L
 
 local NAV_W = 118
--- UIPanelScrollFrameTemplate ScrollBar 锚在框外 TOPRIGHT+6，宽约 18；减小预留使条更靠边
 local SCROLLBAR_RESERVE = 16
 local LEFT = 4
 local INDENT = 22
@@ -18,7 +17,6 @@ local SLIDER_H = 50
 local CHILD_W = 400
 local SCROLL_BOTTOM_PAD = 12
 
--- 窗体：优先 SettingsFrameTemplate（NineSlice+Bg）；无模板时 Tooltip 边兜底（怀旧等）
 local function EnsureSettingsUILoaded()
 	if Settings or not C_AddOns or not C_AddOns.LoadAddOn then
 		return
@@ -64,7 +62,6 @@ end
 local INSET_L, INSET_R, INSET_B, NAV_TOP
 if useSettingsFrame then
 	INSET_L, INSET_R, INSET_B, NAV_TOP = 18, 14, 28, -54
-	-- 关掉模板扁平面板，直接在内侧铺岩石（与模板 Bg 同锚点，边框兜住）
 	if panel.Bg then
 		panel.Bg:Hide()
 	end
@@ -130,7 +127,6 @@ local function MakeNav(id, text, y)
 	fs:SetPoint("LEFT", 6, 0)
 	fs:SetText(text)
 	b:SetFontString(fs)
-	-- 通用列表选中高亮（任务日志条）
 	local hi = b:CreateTexture(nil, "HIGHLIGHT")
 	hi:SetTexture("Interface\\QuestFrame\\UI-QuestLogTitleHighlight")
 	hi:SetBlendMode("ADD")
@@ -168,7 +164,6 @@ local function MakePage(id)
 		scroll.scrollBarHideable = true
 	end
 	local child = CreateFrame("Frame", nil, scroll)
-	-- 高度按末控件实测，避免写死过高导致滚到底大片空白
 	child:SetSize(CHILD_W, 1)
 	scroll:SetScrollChild(child)
 	pages[id] = scroll
@@ -203,7 +198,6 @@ local function FitScrollPage(pageId, bottom)
 			scroll:SetVerticalScroll(maxS)
 		end
 	end
-	-- 延后一帧再量高，避免隐藏/未排版时把末控件错算到页顶导致重叠
 	local function fitSoon()
 		if C_Timer and C_Timer.After then
 			C_Timer.After(0, fit)
@@ -258,9 +252,7 @@ local SLIDER_BACKDROP = {
 	insets = { left = 3, right = 3, top = 6, bottom = 6 },
 }
 
--- 标签单独一行；控件缩进另起一行（跟作者换行示意一致）
 local function AddLabel(parent, text, relative)
-	-- 返回 Frame 行，避免后续控件直接锚 FontString（零售上易叠到页顶）
 	local row = CreateFrame("Frame", nil, parent)
 	row:SetSize(CHILD_W - 8, ROW_H)
 	PlaceBelow(row, relative, LEFT)
@@ -278,7 +270,6 @@ local function AddSlider(parent, text, key, fmt, relative)
 	local label = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	label:SetPoint("TOPLEFT", 0, 0)
 	label:SetText(text)
-	-- 单路径：暴雪 UI-SliderBar 贴图（各端通用）；拖动条缩进在标签下
 	local s = CreateFrame("Slider", nil, row, "BackdropTemplate")
 	s:SetOrientation("HORIZONTAL")
 	s:SetSize(180, 15)
@@ -344,7 +335,6 @@ end
 
 local gen = MakePage("general")
 do
-	-- 常规页用绝对 Y，避免相对锚点链把末控件叠回页顶
 	local y = -4
 	local function absPlace(frame, x, h)
 		h = h or ROW_H
@@ -542,7 +532,6 @@ do
 		end)
 	end)
 
-	-- 勾选=经典边框，取消=无边框（存档仍写 uiStyle）
 	local styleBorder = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
 	styleBorder:SetSize(26, 26)
 	PlaceBelow(styleBorder, resetFrames, LEFT)
@@ -665,7 +654,6 @@ do
 	btn:SetPoint("TOP", tip, "BOTTOM", 0, -24)
 	btn:SetText(L["opt open settings"])
 	btn:SetScript("OnClick", function()
-		-- 战斗中 HideUIPanel/Hide 设置面板会触发「受保护动作被拒绝」；非战斗才关 ESC，战斗中叠开浮窗即可。
 		if not InCombatLockdown() then
 			if SettingsPanel and SettingsPanel.IsShown and SettingsPanel:IsShown() then
 				HideUIPanel(SettingsPanel)

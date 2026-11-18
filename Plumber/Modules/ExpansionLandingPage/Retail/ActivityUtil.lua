@@ -3,14 +3,17 @@ local API = addon.API;
 local L = addon.L;
 local GetDBBool = addon.GetDBBool;
 
+
 local ActivityUtil = {};
 addon.ActivityUtil = ActivityUtil;
 
 ActivityUtil.hideCompleted = false;
 
+
 local ipairs = ipairs;
 local tsort = table.sort;
 local format = string.format;
+
 
 local IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted;
 local IsQuestFlaggedCompletedOnAccount = C_QuestLog.IsQuestFlaggedCompletedOnAccount;
@@ -22,6 +25,7 @@ local HaveQuestData = HaveQuestData;
 local GetCurrentRenownLevel = C_MajorFactions.GetCurrentRenownLevel;
 local IsWorldQuestActive = C_TaskQuest.IsActive;
 local ReadyForTurnIn = API.IsQuestReadyForTurnIn;
+
 
 local function ShownIfOnQuest(questID)
 	return questID and IsOnQuest(questID)
@@ -39,18 +43,21 @@ local function SetCategoryCollapsed(categoryID, isCollapsed)
 	return addon.SetDBValue("LandingPage_Activity_Collapsed_"..categoryID, isCollapsed, true)
 end
 
+
 local ActivityData = {};
 local SortedActivity;
-local MapQuestData;
+local MapQuestData;     --Show quests available on certain maps. The quest markers need to be visible on the world map
 
 local DELVES_REP_TOOLTIP = L["Bountiful Delves Rep Tooltip"];
 
+
 local DynamicQuestDataProvider = {};
+
 
 local ConditionFuncs = {};
 do
 	function ConditionFuncs.OwnItem(itemInfo)
-
+		--itemInfo can be item name
 		if itemInfo then
 			return GetItemCount(itemInfo) > 0
 		end
@@ -58,18 +65,21 @@ do
 	end
 end
 
-local ShownQuestClassification = {
 
+local ShownQuestClassification = {
+	--Show these types of quests
 	[Enum.QuestClassification.Recurring] = true,
 	[Enum.QuestClassification.Meta] = true,
 	[Enum.QuestClassification.Calling] = true,
 };
+
 
 local QuestIcon = {
 	WEEKLY_QUEST = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/WeeklyQuestAvailable.png",
 	PREY_ACTIVE = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressPrey.png",
 	Boss = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/TrackerType-Boss.png",
 };
+
 
 local QuestIconAtlas = {
 	[Enum.QuestClassification.Normal] = 	"QuestNormal",
@@ -86,6 +96,7 @@ local QuestIconAtlas = {
 };
 ActivityUtil.QuestIconAtlas = QuestIconAtlas;
 
+
 local InProgressQuestIconFile = {
 	[Enum.QuestClassification.Normal] = 	"Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressRed.png",
 	[Enum.QuestClassification.Questline] = 	"Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressBlue.png",
@@ -96,7 +107,10 @@ local InProgressQuestIconFile = {
 	[128] = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/Checklist.png",
 };
 
+
+---Designated UIDs for custom activity entries that don't fall under Quest/Item/Currency.
 local CustomEntryUID = {
+	--[uidLookup] = unique number,
 
 	MID_DelveRep = 10,
 	MID_DelveStash = 9,
@@ -158,6 +172,7 @@ do
 	};
 end
 
+
 local TooltipFuncs = {};
 do
 	ActivityUtil.TooltipFuncs = TooltipFuncs;
@@ -166,6 +181,7 @@ do
 		return GetDBBool("LandingPage_AdvancedTooltip");
 	end
 
+	--Similar to Bullet list
 	local function Tooltip_AddListNewLine(tooltip, text, r, g, b)
 		tooltip:AddLine("|TInterface/AddOns/Plumber/Art/Tooltip/TabChar_Dash:0:0|t"..text, r, g, b);
 	end
@@ -181,8 +197,10 @@ do
 		end
 	end
 
-	function TooltipFuncs.DevouredEnergyPod(tooltip)
 
+	function TooltipFuncs.DevouredEnergyPod(tooltip)
+		--Devoured Energy-Pod (20)  Translocated Gorger
+		--Add item count if mount not learnt
 		if API.IsMountCollected(2602) then return true end;
 		local quantityRequired = 20;
 		tooltip:AddLine(" ");
@@ -294,6 +312,7 @@ do
 	end
 end
 
+
 local function CreateChildrenFromQuestList(list)
 	local tbl = {};
 	for i, questID in ipairs(list) do
@@ -302,6 +321,7 @@ local function CreateChildrenFromQuestList(list)
 	return tbl
 end
 ActivityUtil.CreateChildrenFromQuestList = CreateChildrenFromQuestList;
+
 
 local SortFuncs = {};
 do
@@ -346,6 +366,7 @@ do
 	end
 end
 
+
 local function InitQuestData(info)
 	local questClassification = info.questClassification or GetQuestClassification(info.questID);
 
@@ -371,15 +392,16 @@ local function InitQuestData(info)
 	end
 end
 
-do
+
+do  --DynamicQuestDataProvider  Dynamic Quests are acquired using Game API, instead of using a pre-determined table
 	local MapMetaQuestLines = {
-		[2339] = {
-			5572,
+		[2339] = {  --Dornogal
+			5572,   --Worldsoul: Weekly Meata
 		},
 	};
 
 	local MapQuests = {
-		[2339] = {
+		[2339] = {  --Dornogal
 			{name = "Sparks of War: Azj-Khahet", questID = 81796, shownIfOnQuest = true},
 			{name = "Sparks of War: Isle of Dorn", questID = 81793, shownIfOnQuest = true},
 			{name = "Sparks of War: The Ringing Deeps", questID = 81794, shownIfOnQuest = true},
@@ -387,8 +409,8 @@ do
 			{name = "Sparks of War: Undermine", questID = 86853, shownIfOnQuest = true},
 		},
 
-		[2393] = {
-
+		[2393] = {  --Silvermoon
+			--Weekly Meta (https://www.wowhead.com/quests/midnight/meta-quests#0+1+13;name=Midnight%3A)
 			{name = "Midnight: Vaults of Atal'Utek", questID = 98232, shownIfOnQuest = true},
 			{name = "Midnight: Abundance", questID = 93890, shownIfOnQuest = true},
 			{name = "Midnight: Arcantina", questID = 93767, shownIfOnQuest = true},
@@ -406,6 +428,7 @@ do
 			{name = "Midnight: World Boss", questID = 93913, shownIfOnQuest = true},
 			{name = "Midnight: World Quests", questID = 93766, shownIfOnQuest = true},
 
+			--Dungeon Quest
 			{name = "Windrunner Spire", questID = 93751, shownIfOnQuest = true},
 			{name = "Murder Row", questID = 93752, shownIfOnQuest = true},
 			{name = "Magister's Terrace", questID = 93753, shownIfOnQuest = true},
@@ -415,6 +438,7 @@ do
 			{name = "Voidscar Arena", questID = 93757, shownIfOnQuest = true},
 			{name = "Nexus-Point Xenas", questID = 93758, shownIfOnQuest = true},
 
+			--PVP
 			{name = "Sparks of War: Eversong Woods", questID = 93423, shownIfOnQuest = true},
 			{name = "Sparks of War: Zul'Aman", questID = 93424, shownIfOnQuest = true},
 			{name = "Sparks of War: Harandar", questID = 93425, shownIfOnQuest = true},
@@ -427,7 +451,8 @@ do
 	end
 
 	local DynamicQuestMaps = {
-
+		--Automatically find repeatable quests from these maps
+		--[uiMapID] = categoryID,
 	};
 
 	function DynamicQuestDataProvider:Reset()
@@ -528,14 +553,14 @@ do
 	end
 
 	function DynamicQuestDataProvider:AddQuestsFromQuestLine(questLineID, uiMapID)
-		local questIDs = C_QuestLine.GetQuestLineQuests(questLineID);
+		local questIDs = C_QuestLine.GetQuestLineQuests(questLineID);   --Dornogal meta
 		if questIDs then
 			local n = self.questsByMap[uiMapID] and #self.questsByMap[uiMapID] or 0;
 			for _, questID in ipairs(questIDs) do
 				if not self.addedQuests[questID] then
 					local questLineInfo = GetQuestLineInfo(questID);
 					if questLineInfo and ShownIfOnQuest(questID) then
-
+						--print(questLineInfo.questID, questLineInfo.questName, questLineInfo.isHidden)
 						InitQuestData(questLineInfo);
 						if ShownQuestClassification[questLineInfo.questClassification] then
 							self.addedQuests[questID] = true;
@@ -562,11 +587,13 @@ do
 		return self.questsByMap[uiMapID]
 	end
 
+
 	addon.CallbackRegistry:Register("LandingPage.SetActivityQuestMaps", function(activityQuestMap)
 		DynamicQuestMaps = activityQuestMap or {};
 		DynamicQuestDataProvider:Reset();
 	end);
 end
+
 
 function ActivityUtil.GetActivityData(dataIndex)
 	if SortedActivity then
@@ -574,9 +601,16 @@ function ActivityUtil.GetActivityData(dataIndex)
 	end
 end
 
+
 local QuestNames = {};
 local ItemNames = {};
 
+
+--- GetActivityName
+--- @param dataIndex number
+--- @param questID any
+--- @return string name
+--- @return boolean isLocalized
 function ActivityUtil.GetActivityName(dataIndex, questID)
 	local v = SortedActivity[dataIndex];
 	if v then
@@ -585,7 +619,7 @@ function ActivityUtil.GetActivityName(dataIndex, questID)
 		end
 
 		if v.localizedName and ((not questID) or (questID and v.questID and questID == v.questID)) then
-
+			--Entry's questID may change, in this case don't use cache
 			return v.localizedName, true
 		end
 
@@ -627,6 +661,7 @@ function ActivityUtil.GetActivityName(dataIndex, questID)
 	return "", true
 end
 
+
 function ActivityUtil.StoreQuestActivityName(questID, localizedName)
 	if questID and localizedName and localizedName ~= "" then
 		QuestNames[questID] = localizedName;
@@ -651,6 +686,7 @@ function ActivityUtil.ShouldShowActivity(data)
 	return true
 end
 
+
 local function IndexData(activityData)
 	local n = 0;
 	for _, category in ipairs(activityData) do
@@ -667,6 +703,12 @@ local function IndexData(activityData)
 	return n
 end
 
+--- Flatten the activityData table into a list.
+---@param activityData table?
+---@param n number Total number of entries
+---@param numCompleted number Number of completed entries
+---@param displayedList table
+---@param numIgnored number Number of ignored entries
 local function FlattenData(activityData, n, numCompleted, displayedList, numIgnored)
 	if not activityData then return n, numCompleted, numIgnored end
 
@@ -711,7 +753,7 @@ local function FlattenData(activityData, n, numCompleted, displayedList, numIgno
 					entry.localizedName = format("%s/%s %s", numCompletedChildren, totalChildren, entry.label);
 				end
 			elseif entry.questPool then
-
+				--Mutually Exclusive quests: Fortify Runestones
 				if not entry.icon then
 					entry.icon = QuestIcon.WEEKLY_QUEST;
 				end
@@ -846,7 +888,9 @@ local function FlattenData(activityData, n, numCompleted, displayedList, numIgno
 				end
 
 				if entry.isWeeklyQuest then
-
+					--if not entry.atlas then
+					--    entry.atlas = QuestIconAtlas.WEEKLY_QUEST;
+					--end
 					if not entry.icon then
 						entry.icon = QuestIcon.WEEKLY_QUEST;
 					end
@@ -908,10 +952,11 @@ local function FlattenData(activityData, n, numCompleted, displayedList, numIgno
 end
 
 function ActivityUtil.GetSortedActivity()
-
+	--Wipe old data
 	MapQuestData = nil;
 	DynamicQuestDataProvider:Reset();
 	DynamicQuestDataProvider:QueryQuests();
+
 
 	local displayedList = {};
 	local n = 0;
@@ -965,6 +1010,8 @@ function ActivityUtil.ToggleCollapsed(dataIndex)
 			SetCategoryCollapsed(v.categoryID, v.isCollapsed);
 		end
 
+		--print(dataIndex, v.localizedName or v.name, v.isDynamicQuest, v.questMapID, v.isCollapsed);
+
 		return v.isCollapsed
 	end
 end
@@ -974,13 +1021,15 @@ function ActivityUtil.SetHideCompleted(state)
 end
 addon.CallbackRegistry:RegisterSettingCallback("LandingPage_Activity_HideCompleted", ActivityUtil.SetHideCompleted);
 
+
 addon.CallbackRegistry:Register("LandingPage.SetActivityData", function(data)
 	if data then
 		ActivityData = data;
 	end
 end);
 
-do
+
+do	-- Manage Mode
 	local IGNORE_LIST_DBKEY = "LandingPage_Activity_IgnoreList";
 
 	function ActivityUtil.IsManageModeSupported()
@@ -996,7 +1045,7 @@ do
 		if not inManageMode then
 			if ActivityUtil.ignoredListDirty then
 				ActivityUtil.ignoredListDirty = nil;
-
+				-- Save ignored entries
 				local tbl = {};
 				for uid, ignored in pairs(IgnoredEntry) do
 					if ignored then
@@ -1035,3 +1084,54 @@ do
 	end;
 end
 
+
+--[[
+function Debug_YeetQuests(uiMapID)
+	uiMapID = uiMapID or C_Map.GetBestMapForUnit("player");
+
+	local function PrintMetaQuests(quests)
+		for index, questLineInfo in ipairs(quests) do
+			if questLineInfo.isMeta or true then
+				if not questLineInfo.questName then
+					questLineInfo.questName = API.GetQuestName(questLineInfo.questID);
+				end
+				print(index, questLineInfo.questName, questLineInfo.questLineID)
+			end
+		end
+	end
+
+	PrintMetaQuests(C_QuestLine.GetAvailableQuestLines(uiMapID));
+	PrintMetaQuests(C_TaskQuest.GetQuestsOnMap(uiMapID));
+end
+
+function Debug_YeetActiveQuestLineQuests()
+	local questIDs = C_QuestLine.GetQuestLineQuests(5572);   --Dornogal meta
+	for _, questID in ipairs(questIDs) do
+		local questLineInfo = C_QuestLine.GetQuestLineInfo(questID);
+		if questLineInfo then
+			print(questLineInfo.questID, questLineInfo.questName, questLineInfo.isHidden)
+		end
+	end
+end
+--]]
+
+--Debug Event Listener
+--[[
+do
+	local EL = CreateFrame("Frame");
+
+	local DynamicEvents = {
+		"QUEST_LOG_UPDATE",
+		"QUEST_REMOVED",
+		"QUEST_ACCEPTED",
+		"QUEST_TURNED_IN",
+		"QUESTLINE_UPDATE",
+		"TASK_PROGRESS_UPDATE",
+	};
+	API.RegisterFrameForEvents(EL, DynamicEvents);
+
+	EL:SetScript("OnEvent", function(self, event, ...)
+		print(event, ...)
+	end)
+end
+--]]

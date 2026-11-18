@@ -2,24 +2,20 @@
 
     <Script file="petsPanelMixins.lua"/>
 
-    <!-- template for the square overlays over the 10 pet type "buttons" -->
     <Texture name="RematchTypeBarOverlayTemplate" desaturated="true" file="Interface\Buttons\CheckButtonHilight" alphaMode="ADD" alpha="0.75" hidden="true" virtual="true">
         <Size x="25" y="25"/>
         <Color r="1.0" g="1.0" b="0.82"/>
     </Texture>
 
-    <!-- template for the 3 typebar tabs (Pet Type, Strong Vs, Tough Vs). the bordering tab texture is a part of TypeBar.TabbedBorder -->
     <Button name="RematchTypeBarTabTemplate" mixin="RematchTypeBarTabMixin" virtual="true">
         <Size x="70" y="24"/>
         <Layers>
             <Layer level="BORDER">
-                <!-- colored (yellow, green, red) "selected" texture to accent a selected tab -->
                 <Texture parentKey="Selected" file="Interface\AddOns\Rematch\textures\typebar" setAllPoints="true">
                     <TexCoords left="0" right="0.13671875" top="0.765625" bottom="0.859375"/>
                 </Texture>
             </Layer>
             <Layer level="ARTWORK">
-                <!-- filled texture when a tab contains selected types -->
 				<Texture parentKey="HasStuff" file="Interface\PaperDollInfoFrame\UI-Character-Tab-Highlight" alphaMode="ADD" alpha=".5" hidden="true">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="-2" y="-7"/>
@@ -28,7 +24,6 @@
 					<TexCoords left="0" right="1" top="0.40625" bottom="0.75"/>
 					<Color r="1" g="1" b=".75"/>
 				</Texture>
-                <!-- text on the tab (Pet Type, Strong Vs, Tough Vs) -->
                 <FontString parentKey="Text" inherits="GameFontHighlightSmall">
                     <Anchors>
                         <Anchor point="CENTER" x="0" y="-2"/>
@@ -36,7 +31,6 @@
                 </FontString>
             </Layer>
             <Layer level="OVERLAY">
-                <!-- border highlight for unselected tabs -->
                 <Texture parentKey="Highlight" file="Interface\AddOns\Rematch\textures\typebar" alphaMode="ADD" alpha="0.33" hidden="true">
                     <Size x="72" y="21"/>
                     <Anchors>
@@ -56,11 +50,9 @@
         </Scripts>
     </Button>
 
-
     <Frame parentKey="PetsPanel" parent="RematchFrame">
         <Frames>
 
-            <!-- Top contains the searchbar, typebar and filter button -->
             <Frame parentKey="Top" inherits="RematchPanelInsetFrameTemplate">
                 <Size x="0" y="29"/>
                 <Anchors>
@@ -99,7 +91,6 @@
                             </OnTextChanged>
                         </Scripts>
                     </EditBox>
-                    <!-- typebar is a tabbed box for quickly choosing family, strong vs, tough vs -->
                     <Frame parentKey="TypeBar">
                         <Size x="267" y="54"/>
                         <Anchors>
@@ -107,7 +98,6 @@
                         </Anchors>
                         <Layers>
                             <Layer level="BORDER">
-                                <!-- TabbedBorder includes the outline of the tabs as well as border overlays for the 10 pet types -->
                                 <Texture parentKey="TabbedBorder" file="Interface\AddOns\Rematch\textures\typebar">
                                     <Size x="267" y="54"/>
                                     <Anchors>
@@ -118,7 +108,6 @@
                                 </Texture>
                             </Layer>
                             <Layer level="ARTWORK">
-                                <!-- the 10 type "buttons" unfortunately textures can't inherit script handlers yet so they need to be declared on each -->
                                 <Texture parentArray="Buttons" file="Interface\Icons\Pet_Type_Humanoid" mixin="RematchTextureMouseMixin">
                                     <Size x="23" y="23"/>
                                     <Anchors>
@@ -239,7 +228,6 @@
                                         <OnMouseUp method="OnMouseUp"/>
                                     </Scripts>
                                 </Texture>
-                                <!-- level 25 button is for quickly filtering level 25 rares -->
                                 <Texture parentKey="Level25Button" file="Interface\AddOns\Rematch\textures\levels" mixin="RematchTextureMouseMixin">
                                     <Size x="19" y="19"/>
                                     <Anchors>
@@ -254,7 +242,6 @@
                                     </Scripts>
                                 </Texture>
                             </Layer>
-                            <!-- the 10 yellow/green/red borders around a pet type button to show it's selected -->
                             <Layer level="OVERLAY">
                                 <Texture parentArray="Selecteds" inherits="RematchTypeBarOverlayTemplate">
                                     <Anchors><Anchor point="TOPLEFT" x="4" y="-25"/></Anchors>
@@ -286,7 +273,6 @@
                                 <Texture parentArray="Selecteds" inherits="RematchTypeBarOverlayTemplate">
                                     <Anchors><Anchor point="TOPLEFT" x="238" y="-25"/></Anchors>
                                 </Texture>
-                                <!-- highlight of the level 25 button -->
                                 <Texture parentKey="Level25Highlight" file="Interface\Common\GoldRing" alphaMode="ADD" hidden="true">
                                     <Size x="19" y="19"/>
                                     <Anchors>
@@ -312,7 +298,6 @@
                                     <Anchor point="TOPLEFT" x="172" y="0"/>
                                 </Anchors>
                             </Button>
-                            <!-- clear button to right of tabs -->
                             <Button parentKey="Clear" inherits="RematchClearButtonTemplate">
                                 <Anchors>
                                     <Anchor point="TOPRIGHT" x="-4" y="-2"/>
@@ -327,7 +312,6 @@
                     </Frame>
                 </Frames>
             </Frame>
-            <!-- ResultsBar only shows when the list is filtered, to show how many pets listed -->
             <Frame parentKey="ResultsBar" inherits="RematchPanelInsetFrameTemplate" hidden="true">
                 <Size x="0" y="26"/>
                 <Anchors>
@@ -362,7 +346,6 @@
 					</Button>
 				</Frames>
             </Frame>
-            <!-- List is the main list of pets -->
             <Frame parentKey="List" inherits="RematchAutoScrollBoxTemplate">
                 <Anchors>
                     <Anchor point="TOPLEFT" relativeKey="$parent.Top" relativePoint="BOTTOMLEFT" x="0" y="-2"/>

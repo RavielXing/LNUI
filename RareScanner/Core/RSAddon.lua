@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 function private.NewLib(name)

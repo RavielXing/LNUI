@@ -79,4 +79,3 @@ function RematchAbilityBarButtonMixin:OnClick(button)
         end
     end
 end
-

@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 local function MigrateFormat()
   if addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MIGRATION) == 0 then
@@ -115,7 +114,6 @@ end
 local function CompareCurrent()
   local toMod = addonTable.CustomiseDialog.CategoriesExportTable()
   local defaultImport = C_EncodingUtil.DeserializeJSON(
-
     addonTable.CategoryViews.Constants.DefaultImport[math.max(1, addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DEFAULT_IMPORT))]
   )
 
@@ -125,7 +123,6 @@ local function CompareCurrent()
 
   for index, toModEntry in ipairs(toMod.order) do
     local defaultEntry = defaultImport.order[index]
-
     if defaultEntry ~= toModEntry and (defaultEntry:sub(1, 1) ~= "_" or toModEntry:sub(1, 1) ~= "_") then
       return false
     end
@@ -143,7 +140,6 @@ local function SetupCategories()
     if displayOrderForCmp[1] == "default_auto_recents" then
       table.remove(displayOrderForCmp, 1)
     end
-
     if tCompare(displayOrderForCmp, addonTable.CategoryViews.Constants.OldDefaults) or #displayOrder == 0 or CompareCurrent() then
 
       addonTable.CustomiseDialog.CategoriesImport(C_EncodingUtil.DeserializeJSON(addonTable.CategoryViews.Constants.DefaultImport[addonTable.CategoryViews.Constants.DefaultImportVersion]))
@@ -159,7 +155,6 @@ local function SetupCategories()
     end
     addonTable.Config.Set(addonTable.Config.Options.CATEGORY_DEFAULT_IMPORT, addonTable.CategoryViews.Constants.DefaultImportVersion)
   end
-
   if #addonTable.Config.Get(addonTable.Config.Options.AUTOMATIC_CATEGORIES_ADDED) > 0 then
     local newAdded = {}
     for _, source in ipairs(addonTable.Config.Get(addonTable.Config.Options.AUTOMATIC_CATEGORIES_ADDED)) do

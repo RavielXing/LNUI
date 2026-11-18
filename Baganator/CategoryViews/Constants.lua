@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 if not Syndicator then
   return

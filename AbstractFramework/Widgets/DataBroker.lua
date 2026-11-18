@@ -34,4 +34,4 @@ function AF.NewMinimapButton(name, icon, db, onClick, tooltip, onEnter, onLeave)
     LibDBIcon:Register(name, dataBroker, db)
     return dataBroker
 end
-
+

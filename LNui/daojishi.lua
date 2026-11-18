@@ -1,5 +1,4 @@
 ﻿U1PLUG["daojishi"] = function()
--- ─── 随机倒计时 ───────────────────────────────
 local function GetGradientRGB(fraction)
     fraction = math.max(0, math.min(1, fraction))
     if fraction >= 0.5 then
@@ -58,7 +57,7 @@ local function SetProposalTimerText(dialog, secs)
         local bar = CreateFrame("StatusBar", nil, container)
         bar:SetPoint("TOPLEFT", container, "TOPLEFT", 6, -6)
         bar:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -6, 6)
-        bar:SetStatusBarTexture("Interface\\AddOns\\LNui\\Media\\123.tga") -- 材质
+        bar:SetStatusBarTexture("Interface\\AddOns\\LNui\\Media\\123.tga")
 
         bar:SetMinMaxValues(0, secs)
         bar:SetValue(secs)
@@ -69,7 +68,7 @@ local function SetProposalTimerText(dialog, secs)
     local container = dialog.bqtProgressBarContainer
     local bar = dialog.bqtProgressBar
     container:ClearAllPoints()
-    container:SetPoint("TOP", dialog, "BOTTOM", 0, 5) -- 位置调整
+    container:SetPoint("TOP", dialog, "BOTTOM", 0, 5)
     container:Show()
     bar:Show()
 
@@ -82,7 +81,7 @@ local function SetProposalTimerText(dialog, secs)
     if not dialog.bqtTimerLabel then
         local label = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         local font, _, flags = GameFontNormalSmall:GetFont()
-        label:SetFont(font, 13, "OUTLINE") -- 字体调整
+        label:SetFont(font, 13, "OUTLINE")
         label:SetWidth(bar:GetWidth())
         label:SetJustifyH("CENTER")
         label:SetPoint("CENTER", bar, "CENTER", 0, 0)
@@ -160,7 +159,6 @@ local function EnsureUpdating()
     end
 end
 
--- ─── 事件监听 ─────────────────────────────────
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("LFG_PROPOSAL_SHOW")
 eventFrame:RegisterEvent("LFG_PROPOSAL_SUCCEEDED")

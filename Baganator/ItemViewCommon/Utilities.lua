@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 function addonTable.Utilities.GetAllCharacters(searchText)
@@ -116,7 +115,6 @@ end
 
 function addonTable.Utilities.AddBagTransferManager(parent)
   parent.transferManager = CreateFrame("Frame", nil, parent)
-
   addonTable.CallbackRegistry:RegisterCallback("TransferCancel", function(self)
     self:SetScript("OnUpdate", nil)
     if self.modes ~= nil then
@@ -137,13 +135,11 @@ function addonTable.Utilities.AddBagTransferManager(parent)
       completeFunc()
     elseif status == addonTable.Constants.SortStatus.WaitingMove then
       local pending = #modes
-
       self.timer = C_Timer.NewTimer(1, function()
         self.timer = nil
         addonTable.CallbackRegistry:TriggerEvent("TransferCancel")
         retryFunc()
       end)
-
       for _, m in ipairs(self.modes) do
         Syndicator.CallbackRegistry:RegisterCallback(m, function(_, _, affected)
           local anyChanges = false
@@ -157,7 +153,6 @@ function addonTable.Utilities.AddBagTransferManager(parent)
           pending = pending - 1
           if pending == 0 then
             addonTable.CallbackRegistry:TriggerEvent("TransferCancel")
-
             self.timer = C_Timer.NewTimer(0.1, function()
               self.timer = nil
               retryFunc()
@@ -278,7 +273,6 @@ function addonTable.Utilities.AddScrollBar(self)
   self.ScrollChild.scrollable = true
   self.Container:SetParent(self.ScrollChild)
   self.Container:ClearAllPoints()
-
   self.Container:SetPoint("TOPLEFT", 2, -2)
   ScrollUtil.InitScrollBoxWithScrollBar(self.ScrollBox, self.ScrollBar, CreateScrollBoxLinearView())
   ScrollUtil.AddManagedScrollBarVisibilityBehavior(self.ScrollBox, self.ScrollBar)

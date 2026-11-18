@@ -3,7 +3,6 @@ local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
 
 local LABEL_HEIGHT = 14
-
 local TRACK_HEIGHT = 10
 local THUMB_WIDTH, THUMB_HEIGHT = 6, 14
 local NATURAL_WIDTH = 160

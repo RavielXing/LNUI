@@ -2749,4 +2749,4 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.RevengeInTheRumblingWastes)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain13)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TiredOfRest)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.FrolickingInTheFetidGrotto)
-
+

@@ -2158,4 +2158,3 @@ end
 function lib:EasyMenu_Initialize( frame, level, menuList )
 	easyMenu_Initialize( frame, level, menuList )
 end
-

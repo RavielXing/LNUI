@@ -310,19 +310,12 @@ local function GridOpts(opts, t)
     opts.anchor = type(pos) == "table" and type(pos[1]) == "string" and pos[1] or false
 end
 
--- The 邊框顏色 option. A fixed colour also drops the dispel-school tint, and that tint is a
-
 local function RingOpts(opts, t, fallback)
     local fixed = I.GetFixedBorderColor(t.borderColor)
     opts.fixedRing = fixed and true or false
     opts.borderColor = fixed and { fixed[1], fixed[2] or 0, fixed[3] or 0, 1 } or fallback or false
 end
 
--- useConfigColor: take the ring colour from the indicator's own 顏色 setting instead of
-
--- fix from MiliUI: 永恆（WoW Forever）的法術每一階各有 spellID、容器只認 ID —— 把玩家法術書裡同名各階
--- 補進集合（F.ExpandSpellRanks，Utils.lua 的永恆區塊；學到新的一階時那邊會重推指示器）。
--- 正式服原表回傳，不複製。
 local function ExpandRanks(ids)
     if Cell.isForever and F.ExpandSpellRanks then
         return F.ExpandSpellRanks(ids)
@@ -376,9 +369,6 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             onlyMine = (t.castBy == "me") or nil,
             orientation = t.orientation,
         }
-        -- glow (發光): the style goes over as-is minus the colour (structural -- fresh
-
-        -- Glow timing (every indicator with a 發光 section; a layout the options page has not
 
         local g = t.glowOptions
         local timing = t.glowTiming
@@ -1471,10 +1461,8 @@ function I.CreateRaidDebuffs(parent)
                     shortSeconds        = f.shortSeconds or secs.short,
 
                     importantMaxDuration = f.limit == true and (f.limitSeconds or secs.limit) or false,
-                    -- 首領技能驚嘆號. Absent = off, same as the options checkbox shows it;
 
                     bossBadge           = t.bossBadge == true,
-                    -- 可驅散加號: the schools THIS spec can dispel, or false (never nil -- a nil
 
                     dispelBadge         = t.dispelBadge == true
                         and Cell.AuraContainerCore.GetMyDispelTypes() or false,
@@ -1517,8 +1505,6 @@ local function PrivateAuras_UpdatePrivateAuraAnchor(self, unit)
     end
 
     if unit then
-
-        -- number is shown centered ON the icon. (The separate below-icon "X秒" text is always
 
         local _showCountdownFrame, _showCountdownNumbers = true, true
 
@@ -1921,7 +1907,6 @@ local function StatusText_ShowTimer(self)
         if showGuid and not startTimeCache[showGuid] then startTimeCache[showGuid] = GetTime() end
     end
 
-    -- UpdateStatusText 每次重繪都會再叫一次；已有 ticker 就沿用，否則舊的蓋掉後永遠取消不到、越疊越多
     if self.ticker then return end
     self.ticker = C_Timer.NewTicker(1, function()
         if not self.parent.states.guid and self.parent.states.unit then
@@ -2990,8 +2975,6 @@ function I.UpdateHealthThresholds()
     Cell.vars.healthThresholds = Cell.vars.currentLayoutTable.indicators[Cell.defaults.indicatorIndices.healthThresholds].thresholds
     F.Sort(Cell.vars.healthThresholds, 1, "ascending")
 end
-
--- power word : shield 怀旧服API太落后，蛋疼！
 
 function I.CreatePowerWordShield(parent)
     local powerWordShield = CreateFrame("Frame", parent:GetName().."PowerWordShield", parent.widgets.indicatorFrame, "BackdropTemplate")

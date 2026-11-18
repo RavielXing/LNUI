@@ -2,44 +2,32 @@ local _, Addon = ...
 local ActionButton = {}
 
 local function GetActionButtonCommand(id)
-
     if id <= 0 then
         return
-
     elseif id <= 12 then
         return "ACTIONBUTTON" .. id
-
     elseif id <= 24 then
         return
-
     elseif id <= 36 then
         return "MULTIACTIONBAR3BUTTON" .. (id - 24)
-
     elseif id <= 48 then
         return "MULTIACTIONBAR4BUTTON" .. (id - 36)
-
     elseif id <= 60 then
         return "MULTIACTIONBAR2BUTTON" .. (id - 48)
-
     elseif id <= 72 then
         return "MULTIACTIONBAR1BUTTON" .. (id - 60)
-
     elseif id <= 132 then
         return
-
     elseif id <= 144 then
         return "MULTIACTIONBAR5BUTTON" .. (id - 132)
-
     elseif id <= 156 then
         return "MULTIACTIONBAR6BUTTON" .. (id - 144)
-
     elseif id <= 168 then
         return "MULTIACTIONBAR7BUTTON" .. (id - 156)
     end
 end
 
 function ActionButton:OnCreate(id)
-
     self:SetAttributeNoHandler("action", 0)
     self:SetAttributeNoHandler("commandName", GetActionButtonCommand(id) or ("CLICK %s:HOTKEY"):format(self:GetName()))
     self:SetAttributeNoHandler("showgrid", 0)
@@ -55,15 +43,7 @@ function ActionButton:OnCreate(id)
 
         if self:GetAttribute('action') ~= id then
             self:SetAttribute('action', id)
-
-            local show = (self:GetAttribute("showgrid") > 0 or HasAction(id))
-                and not self:GetAttribute("statehidden")
-
-            if show then
-                self:Show(true)
-            else
-                self:Hide(true)
-            end
+            self:RunAttribute("UpdateShown")
         end
     ]])
 
@@ -93,15 +73,18 @@ function ActionButton:OnCreate(id)
 
         if (prevValue ~= value) or force then
             self:SetAttribute("showgrid", value)
+            self:RunAttribute("UpdateShown")
+        end
+    ]])
 
-            local show = (value > 0 or HasAction(self:GetAttribute("action")))
-                and not self:GetAttribute("statehidden")
+    self:SetAttributeNoHandler("UpdateShown", [[
+        local show = (self:GetAttribute("showgrid") > 0 or HasAction(self:GetAttribute("action")))
+            and not self:GetAttribute("statehidden")
 
-            if show then
-                self:Show(true)
-            else
-                self:Hide(true)
-            end
+        if show then
+            self:Show(true)
+        else
+            self:Hide(true)
         end
     ]])
 

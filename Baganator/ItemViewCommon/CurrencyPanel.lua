@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 local sounds = {
   567422,
@@ -375,7 +374,6 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
     row.rightIcon:SetTexture(details.icon)
     row.rightIcon:SetTexCoord(0.08, 0.96, 0.08, 0.96)
     if GameTooltip.SetCurrencyByID then
-
       row:SetScript("OnEnter", function()
         row.warbandIcon:SetShown(details.isWarband or details.isWarbandTransfer)
         row.UpdateTooltip = function()
@@ -412,7 +410,6 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
         end
       end)
     else
-
       row:SetScript("OnEnter", function()
         GameTooltip:SetOwner(row, "ANCHOR_LEFT")
         GameTooltip:SetText(details.name, 1, 1, 1)
@@ -495,7 +492,6 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
     local tokenVisible = TokenFrame:IsVisible()
     HideUIPanel(CharacterFrame)
     HideUIPanel(TokenFrame)
-
     self.SetParent(CharacterFrame, UIParent)
     self.SetParent(TokenFrame, CharacterFrame)
     Unmute()
@@ -521,7 +517,6 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
         end
       end
       TokenFrame.ScrollBox:ClearAllPoints()
-
       TokenFrame.ScrollBox:SetHeight(30 * C_CurrencyInfo.GetCurrencyListSize())
       TokenFrame.ScrollBox:SetWidth(200)
       TokenFrame.ScrollBox:SetPoint("TOPLEFT", UIParent)

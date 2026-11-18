@@ -176,7 +176,7 @@ function battleResFrame:PLAYER_ENTERING_WORLD()
     local _, instanceType, difficulty = GetInstanceInfo()
 
     if instanceType == "raid" then
-        if IsEncounterInProgress() then --如果 上线时/重载界面后 已在boss战中
+        if IsEncounterInProgress() then
             battleResFrame:Show()
         else
             battleResFrame:RegisterEvent("SPELL_UPDATE_CHARGES")

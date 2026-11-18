@@ -6,7 +6,6 @@ local BATCH_VERSION = 1
 local INDENT = 22
 local LIST_HEIGHT = 280
 local DUNGEON_ICON_SIZE = 16
-
 local ZOOMED_MARKUP = {}
 for index, coord in ipairs(UI.Icon.ZOOMED_COORDS) do ZOOMED_MARKUP[index] = math.floor(coord * 1000 + 0.5) end
 
@@ -170,7 +169,6 @@ end
 function MDT:ImportRouteBatch(entries)
   initializeDB()
   local imported = {}
-
   local nextIndex = {}
   for _, entry in ipairs(entries) do
     local preset = CopyTable(entry.route)
@@ -204,7 +202,6 @@ end
 function MDT:OpenRouteBatchImportDialog(routes, onDone)
   initializeDB()
   MDT:HideAllDialogs()
-
   local unique, seenUIDs = {}, {}
   for _, route in ipairs(routes) do
     if not (route.uid and seenUIDs[route.uid]) then unique[#unique + 1] = route end
@@ -367,7 +364,6 @@ local function buildRoutePicker(content, groups, picked, onPick)
   for _, group in ipairs(groups) do
     groupBoxes[group] = UI.Checkbox(scroll.content, {
       id = "dungeon"..group.dungeonIdx, label = dungeonTitle(group.dungeonIdx, group.name),
-
       onChange = function(value)
         for _, preset in ipairs(group.routes) do
           if shown[preset] then picked[preset] = value or nil end
@@ -398,7 +394,6 @@ function MDT:BuildMultipleRoutesExport(content, dialog)
     UI.Text(content, { id = "noRoutes", text = L["routeBatchNoRoutes"], color = "text.secondary" })
     return
   end
-
   local available, anyPicked = {}, false
   for _, group in ipairs(groups) do
     for _, preset in ipairs(group.routes) do
@@ -416,7 +411,6 @@ function MDT:BuildMultipleRoutesExport(content, dialog)
   end
   selected = buildRoutePicker(content, groups, batchSelection, function()
     updateCount()
-
     output:SetValue("")
     output:SetLabel(L["Export string"])
     MDT.copyHelper:SmartHide()
@@ -586,7 +580,6 @@ function MDT:API_ImportRoutes(texts, callback)
     end
   end
   if #routes == 0 then return false, lastProblem or L["Invalid import string"] end
-
   if not MDT:IsCompatibleVersion() then return false, L["incompatibleVersionError"] end
   if MDT:CheckAddonConflicts() then return false, L["routeBatchAddonConflict"] end
   MDT:Async(function()

@@ -459,4 +459,3 @@ function RematchMenuSideButtonMixin:OnClick(button)
         info.editFunc(info,parent.subject)
     end
 end
-

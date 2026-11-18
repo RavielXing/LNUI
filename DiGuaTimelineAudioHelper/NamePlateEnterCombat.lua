@@ -479,4 +479,4 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         addonTable.UnitTargetTickers[unitTarget] = ticker
     end
 end)
-
+

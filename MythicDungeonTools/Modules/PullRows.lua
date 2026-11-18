@@ -11,14 +11,11 @@ MDT.EnemyRing = {
 
 local NUMBER_WIDTH = 18
 local PORTRAIT = 27
-
 local PORTRAIT_RING = PORTRAIT + 4
 local PORTRAIT_OVERLAP = 4
 local MAX_PORTRAITS = 7
-
 local COUNT_OVERHANG = 3
 local ROW_HEIGHT = 34
-
 local TINT_MUTE = 0.5
 local TINT_BACKGROUND = 0.07
 local TINT_FROM, TINT_TO = 0.9, 0.18
@@ -44,7 +41,6 @@ function PullRow:kitUpdatePortraitHover()
       break
     end
   end
-
   if IsControlKeyDown() and MDT:IsEnemyHoverCardShown() then
     self.kitHeldByCtrl = true
     return
@@ -68,11 +64,9 @@ function PullRow:kitWatchPortraits(watching)
 end
 
 function PullRow:OnCreate()
-
   self.kitTint = self:CreateTexture(nil, "BACKGROUND", nil, 1)
   self.kitTint:SetAllPoints()
   self.kitTint:SetColorTexture(1, 1, 1, 1)
-
   self.kitComplete = self:CreateTexture(nil, "ARTWORK")
   self.kitComplete:SetPoint("BOTTOMLEFT")
   self.kitComplete:SetPoint("BOTTOMRIGHT")
@@ -100,7 +94,6 @@ function PullRow:OnCreate()
     end
     portrait:SetFrameLevel(self:GetFrameLevel() + MAX_PORTRAITS - i + 1)
     portrait:EnableMouse(false)
-
     portrait.ring = portrait:CreateTexture(nil, "ARTWORK", nil, 1)
     portrait.ring:SetTexture(MDT.EnemyRing.texture)
     portrait.ring:SetTexCoord(unpack(MDT.EnemyRing.coords))
@@ -152,7 +145,6 @@ function PullRow:kitFitPortraits()
   local item = self.kitItem
   if not item then return end
   local valuesWidth = math.max(self.kitCumulative:GetUnboundedStringWidth(), self.kitPull:GetUnboundedStringWidth())
-
   local width = self:GetWidth()
   local room = width > 0 and width - Theme.Space("md") - valuesWidth - Theme.Space("sm") or math.huge
   local left = Theme.Space("xs") + NUMBER_WIDTH + Theme.Space("sm")
@@ -180,11 +172,9 @@ function PullRow:Bind(item)
   end
   self.kitComplete:SetShown(item.completes == true)
   self.kitCumulative:SetText(item.cumulativeText)
-
   local pull, health = item.pullText, item.healthText
   if health then pull = pull ~= "" and pull.." · "..health or health end
   self.kitPull:SetText(pull)
-
   for _, text in ipairs({ self.kitCumulative, self.kitPull }) do text:SetWidth(math.ceil(text:GetUnboundedStringWidth())) end
   self:kitFitPortraits()
 end

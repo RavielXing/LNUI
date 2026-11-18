@@ -1,6 +1,4 @@
-
 local BattleGroundEnemies = BattleGroundEnemies
-
 local Data = select(2, ...)
 
 local L = Data.L
@@ -391,7 +389,6 @@ function BattleGroundEnemies:GetNameSpecNameYAdjust(playerCountConfig, playerBut
   local specConfig = playerCountConfig and playerCountConfig.ButtonModules and playerCountConfig.ButtonModules.SpecName
   local points = specConfig and specConfig.Points
   local specOffsetY = (points and points[1] and points[1].OffsetY) or 0
-
   return reserved / 4 - specOffsetY / 2 - 1
 end
 

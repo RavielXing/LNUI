@@ -298,12 +298,10 @@ local function WhisperPopSenderLooksLikeRealmSuffixOnly(name)
 	return ok and r or false
 end
 
---- Infinite/Forever dual names use a space ("主名 副名"); slash /w cannot parse them.
 local function WhisperPopNameHasDualSpace(name)
 	return type(name) == "string" and strfind(name, " ", 1, true) ~= nil
 end
 
---- 缓存本人名/服务器（旧壳代填已去掉；登录与用前兜底）
 local function WhisperPopEnsurePlayerRealm()
 	if type(addon.player) ~= "string" or addon.player == "" then
 		local ok, n = pcall(UnitName, "player")
@@ -370,7 +368,6 @@ local function WhisperPopIsSurnameClient()
 	return false
 end
 
---- Retail: repair GUID-bug "名 服" → "名-服" for display/whisper (no SV rewrite). Forever dual names untouched.
 local function WhisperPopRepairRetailSpaceRealm(text)
 	if type(text) ~= "string" or text == "" or WhisperPopIsSurnameClient() then
 		return text
@@ -443,7 +440,6 @@ local function WhisperPopResolveSelfWhisperSessionName(name, guid)
 	if type(p) ~= "string" or p == "" then
 		return name
 	end
-	-- Dual names: keep "主名 副名" only; classic: name-realm.
 	local selfFull
 	if WhisperPopNameHasDualSpace(p) or type(r) ~= "string" or r == "" then
 		selfFull = p
@@ -654,7 +650,6 @@ WhisperPopNameNeedsRetry = function(name)
 	return not ok or need
 end
 
--- 名称补全（已进列表后的定时重试，非延迟队列）：间隔 0.7→1.0s（2026-05-20 轻量化）；MAX/EXTRA_* 次数未改。
 local WHISPER_NAME_RETRY_DELAY_SEC = 1.0
 local WHISPER_NAME_RETRY_MAX = 3
 local WHISPER_NAME_RETRY_EXTRA_LINE = 5
@@ -912,36 +907,6 @@ function addon:WhisperPopScheduleWhisperNameRetries(direction, text, name, flag,
 	end)
 end
 
---[[--------------------------------------------------------------------
-  WhisperPop 延迟队列（deferredWhisperEvents）— 调度与漏记排查（2026-05-20）
-
-  设计：尾插轮转 + C_Timer 泵；无队列空闲 OnUpdate。入队/回放逻辑未删，只调「多久再试」与「少打重复 API」。
-
-  【重试「次数」— 与改 CPU 前一致，勿随意改小，否则可能漏记】
-  - LINE_FETCH：快 8 + 慢 12；/reload 恢复行 +24 → 单条最多约 44 次 deferredLineFetchAttempts
-  - OPAQUE_LOCK_POLL_MAX = 48：锁聊无 line/无快照时 opaque 轮询次数上限
-  - UNLOCK_NO_LINE_RETRIES = 40：已解锁仍无 lineID 时的轮询次数上限
-  - PUMP_BURST = 20：单轮最多处理条数（只影响排水速度，不丢队里消息；改小不会漏，只会更慢进列表）
-
-  【重试「间隔」— 有意从亚秒改为 1s（轻量化；解锁后 3～10s 进列表可接受）】
-  - 原：锁聊轮询 0.65s；stall 曾误用 After(0) 每帧；无 line 0.12s
-  - 现：DEFERRED_RETRY_INTERVAL_SEC = 1.0 → 锁聊 / stall / 无 line / 本轮有进展但队列未空，均约 1s 后再泵
-  - 禁止：stall 或「零进展」路径使用 After(0, WhisperPop_DeferredPump)（曾导致 <10 条队列 ~50% CPU）
-
-  【/reload 额外泵时刻 — 有意修改，非次数】
-  - 原：0.25, 0.6, 1.15, 3, 6, 10 秒
-  - 现：DEFERRED_RESTORE_PUMP_AFTER_SEC = { 1, 2, 3, 8, 10, 15 }
-
-  【只省 CPU、不改变是否入队/是否最终回放 — 漏记排查时优先怀疑「次数」与暴雪 line/secret】
-  - WhisperPopDeferredItemHasSnapshot → Prepare 跳过 GetChatLine*（已有 capturedPlain 或可用 args）
-  - 无快照且有 lineID：仍尾插 + 定时再试；Refresh 由最多 3 次改为 1 次（同 line 少打重复 API）
-  - WhisperPopRefreshChatArgsOnce：入队路径由 Twice 改为 Once
-  - RequestDeferredPump 的 After(0)：仅同帧合并多次请求，不是 stall 重试间隔
-
-  【续 7 曾临时改小次数，续 8 已回退】勿再将 OPAQUE / UNLOCK_NO_LINE / LINE_FETCH / PUMP_BURST 改小除非接受漏记风险。
-
-  相关汇总：D:\插件备份\WhisperPop_修改汇总.md（2026-05-20 续 4～8）
-----------------------------------------------------------------------]]
 local DEFERRED_RETRY_INTERVAL_SEC = 1.0
 local DEFERRED_LOCK_POLL_SEC = DEFERRED_RETRY_INTERVAL_SEC
 local DEFERRED_LINE_FETCH_MAX = 8
@@ -1053,7 +1018,6 @@ local function WhisperPopPrepareDeferredItem(item)
 		return
 	end
 	local nArg = math.max(tonumber(item.n) or 18, 18)
-	-- 有快照：不调用 GetChatLine*（不漏记；正文/名已在入队捕获或 args 中）
 	if WhisperPopDeferredItemHasSnapshot(item) then
 		WhisperPopApplyCapturedPlainToItem(item)
 		local lidPeek = item.args[11]
@@ -1083,7 +1047,6 @@ local function WhisperPopPrepareDeferredItem(item)
 			lidPeek = bor
 		end
 	end
-	-- 无快照：仅有 lineID 时 Refresh 一次，再尾插重试（次数见文件头 LINE_FETCH / OPAQUE / UNLOCK_NO_LINE）
 	if type(lidPeek) == "number" and lidPeek > 0 then
 		WhisperPopRefreshDeferredChatArgs(item.event, item.args, nArg, item)
 	end
@@ -1280,9 +1243,6 @@ WhisperPop_DeferredPump = function()
 		deferredWhisperFrame:Hide()
 		return
 	end
-
-	-- 泵尾调度（间隔见文件头 DEFERRED_*；勿对 stall 用 After(0)）：
-	-- processed>0 且队列未空 → 1s 续泵（非漏记；原 needSoonPump+After(0) 未真正调度已废除）
 
 	if processed > 0 and #deferredWhisperEvents > 0 then
 		if C_Timer and C_Timer.After then
@@ -1834,7 +1794,6 @@ local function WhisperPop_IsNameIgnored(playerName)
 	return false
 end
 
--- 自建轻量复制窗（角色名 / 反馈链接共用）：EditBox 原生 Ctrl+C，禁调 CopyToClipboard
 local function WhisperPop_CopyChordModifierDown()
 	return (IsControlKeyDown and IsControlKeyDown()) or (IsMetaKeyDown and IsMetaKeyDown()) or false
 end
@@ -1889,7 +1848,6 @@ local function WhisperPop_EnsureCopyTextDialog()
 	end
 	WhisperPop_BindCopyChordClose(f)
 
-	-- 顶栏拖动条（点标题区域可拖）
 	local drag = CreateFrame("Frame", nil, f)
 	drag:SetPoint("TOPLEFT", 8, -4)
 	drag:SetPoint("TOPRIGHT", -8, -4)
@@ -1936,7 +1894,6 @@ local function WhisperPop_EnsureCopyTextDialog()
 	return f
 end
 
---- text：要复制的内容；title：窗标题
 function addon:ShowCopyTextPopup(text, title)
 	if type(text) ~= "string" or text == "" then
 		return

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
@@ -23,7 +22,6 @@ function RSSearchMixin:OnLoad()
 end
 
 function RSSearchMixin:OnShow()
-
 	if (not RSConfigDB.IsShowingWorldMapSearcher()) then
 		self.EditBox:SetText("")
 		RSGeneralDB.SetWorldMapTextFilter(nil)

@@ -19,6 +19,15 @@ U1RegisterAddon("!BaudErrorFrame", {
         end,
     },
     {
+        var = "Silent",
+        text = LOCALE_zhCN and "屏蔽'插件导致界面行为失效'的聊天提示" or "屏蔽'插件導致介面行為失效'的聊天提示",
+        getvalue = function() return BaudErrorFrameConfig["Silent"] end,
+        default = true,
+        callback = function(cfg, v, loading)
+            BaudErrorFrameConfig["Silent"] = v;
+        end,
+    },
+    {
         getvalue = function() return BaudErrorFrameConfig["PlaySound"] end,
         var = "PlaySound",
         text = LOCALE_zhCN and "发生错误时播放音效" or "發生錯誤時播放音效",

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSDragonGlyphDB = private.NewLib("RareScannerDragonGlyphDB")

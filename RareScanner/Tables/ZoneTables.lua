@@ -27,14 +27,12 @@ private.CONTINENT_ZONE_IDS = {
 }
 
 private.SUBZONES_IDS = {
-
 	[672] = {719};
 	[276] = {725};
 	[627] = {628,629};
 }
 
 private.ZONES_WITHOUT_VIGNETTE = {
-
 	[77] = { 82 };
 	[10] = { 11 };
 	[69] = { 74 };
@@ -140,15 +138,12 @@ private.ZONES_WITHOUT_VIGNETTE = {
 	[274] = { 285 };
 	[462] = { 474 };
 	[425] = { 437 };
-
 	[2022] = { 1706 };
 	[2024] = { 1707 };
 	[2025] = { 1708 };
-
 }
 
 private.RESETABLE_KILLS_ZONE_IDS = {
-
 	[539] = { "all" };
 	[550] = { "all" };
 	[535] = { "all" };
@@ -226,7 +221,6 @@ private.PERMANENT_KILLS_ZONE_IDS = {
 }
 
 private.MONSTER_EMOTE = {
-
 	["TR28"] = 153206;
 	["TR35"] = 150342;
 	["CC61"] = 154701;
@@ -234,9 +228,7 @@ private.MONSTER_EMOTE = {
 	["CC88"] = 152113;
 	["JD41"] = 153200;
 	["JD99"] = 153205;
-
 	["As the earthen machinery turns, something begins to stir in the nearby lake."] = 220285;
-
 	["The shadow of a hungering beast moves over the city."] = 216046;
 	["La sombra de una bestia hambrienta se mueve sobre la ciudad."] = 216046;
 }
@@ -249,7 +241,6 @@ private.MAP_RENOWN_IDS = {
 }
 
 private.SPELL_IDS_ENTITY = {
-
 	[1269521] = { id = 540505, isContainer = true, isNpc = false };
 	[1235378] = { id = 540505, isContainer = true, isNpc = false };
 }

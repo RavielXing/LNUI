@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSAchievementDB = private.NewLib("RareScannerAchievementDB")
@@ -15,12 +14,12 @@ local function QueryAchievementState(achievementID)
 	if (cachedAchievements[achievementID]) then
 		return
 	end
-
+	
 	cachedAchievements[achievementID] = {}
 
 	local _, _, _, completed, _, _, _, _, _, icon, _, _, _, _, _ = GetAchievementInfo(achievementID)
-	if (not completed) then
-		local achievementNumCriteria = GetAchievementNumCriteria(achievementID)
+	if (not completed) then		
+		local achievementNumCriteria = GetAchievementNumCriteria(achievementID) 
 		if (achievementNumCriteria == 0) then
 			cachedAchievements[achievementID][0] = true
 		else
@@ -43,32 +42,31 @@ local function IsAchievementCompleted(achievementID, entityID, questIDs, criteri
 	if (cachedAchievements[achievementID][0] or (not isContainer and cachedAchievements[achievementID][entityID]) or (criteriaIndex and cachedAchievements[achievementID][criteriaIndex])) then
 		return false
 	end
-
+	
 	if (not cachedCompletedAchievement[achievementID] and questIDs) then
 		for _, questID in ipairs(questIDs) do
 			if (cachedAchievements[achievementID][questID]) then
 				return false
-
 			elseif (isContainer and not C_QuestLog.IsQuestFlaggedCompletedOnAccount(questID)) then
 				return false
 			end
 		end
 	end
-
+	
 	return true
 end
 
 function RSAchievementDB.GetCachedAchievementLink(achievementID)
 	if (achievementID) then
 		QueryAchievementState(achievementID)
-
+		
 		if (not cachedAchievements[achievementID].link) then
 			cachedAchievements[achievementID].link = GetAchievementLink(achievementID)
 		end
-
+		
 		return cachedAchievements[achievementID].link
 	end
-
+	
 	return nil
 end
 
@@ -77,7 +75,7 @@ function RSAchievementDB.GetCachedAchievementIcon(achievementID)
 		local _, _, _, _, _, _, _, _, _, icon, _, _, _, _, _ = GetAchievementInfo(achievementID)
 		return icon
 	end
-
+	
 	return nil
 end
 
@@ -87,7 +85,7 @@ function RSAchievementDB.GetNotCompletedAchievementIDsByMap(entityID, mapID, ach
 		while (not private.ACHIEVEMENT_ZONE_IDS[parentMapID] and parentMapID) do
 			parentMapID = RSMapDB.GetParentMapID(parentMapID)
 		end
-
+		
 		if (parentMapID and private.ACHIEVEMENT_ZONE_IDS[parentMapID]) then
 			local notCompletedAchievementIDs = { }
 			for _, achievementID in ipairs(private.ACHIEVEMENT_ZONE_IDS[parentMapID]) do
@@ -95,7 +93,7 @@ function RSAchievementDB.GetNotCompletedAchievementIDsByMap(entityID, mapID, ach
 					tinsert(notCompletedAchievementIDs, achievementID);
 				end
 			end
-
+			
 			return notCompletedAchievementIDs
 		end
 	end

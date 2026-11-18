@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSTextTags = private.NewLib("RareScannerTextTags")
@@ -140,7 +139,6 @@ function RSTextTags.ParseText(text, callback)
 		if (replacement and replacement ~= "") then
 			return string.format("[%s]", replacement)
 		else
-
 			return string.format("{%s:%s}", tagType, idStr)
 		end
 	end)

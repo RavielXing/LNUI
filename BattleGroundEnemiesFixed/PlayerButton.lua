@@ -1,4 +1,3 @@
-
 local Data = select(2, ...)
 
 local BattleGroundEnemies = BattleGroundEnemies
@@ -58,7 +57,6 @@ local function dragOnUpdate(self)
     return
   end
   if InCombatLockdown() then
-
     return
   end
   local cx, cy = GetCursorPosition()
@@ -74,7 +72,6 @@ local function beginDrag(target)
     return false
   end
   if InCombatLockdown() then
-
     return false
   end
   local left, top = target:GetLeft(), target:GetTop()
@@ -96,6 +93,7 @@ local function endDrag()
   return target
 end
 
+local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 local LRC = LibStub("LibRangeCheck-3.0")
 
 local classHarmSpells = {
@@ -214,7 +212,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   )
   playerButton:RegisterForClicks("AnyUp")
   if isEnemyButton then
-
     playerButton:SetAttribute("useOnKeyDown", false)
   end
   playerButton:SetPropagateMouseMotion(true)
@@ -242,7 +239,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   playerButton.UnitIDs = { TargetedByEnemy = {} }
 
   playerButton:SetScript("OnSizeChanged", function(self, width, height)
-
     self:DispatchEvent("PlayerButtonSizeChanged", width, height)
   end)
 
@@ -262,7 +258,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:OnDragStop()
-
     local parent = endDrag() or self:GetParent()
     if not parent then
       return
@@ -284,20 +279,18 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     else
       self.playerCountConfig.Position_X = parent:GetRight() * scale
     end
+    AceConfigRegistry:NotifyChange("BattleGroundEnemiesFixed")
   end
 
   function playerButton:UpdateAll(temporaryUnitID, skipSnapshot)
     local updateStuffWithEvents = false
     local unitID
-
     if temporaryUnitID then
       updateStuffWithEvents = true
       unitID = temporaryUnitID
-
     else
       if self.unitID then
         unitID = self.unitID
-
         if (not self.PlayerIsEnemy) or self.UnitIDs.HasAllyUnitID then
           updateStuffWithEvents = true
 
@@ -313,7 +306,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     end
 
     if updateStuffWithEvents then
-
       if (temporaryUnitID or not self.PlayerIsEnemy) and not skipSnapshot then
         self:UNIT_POWER_FREQUENT(unitID)
         self:UNIT_HEALTH(unitID)
@@ -347,7 +339,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:UpdateRaidTargetIcon(forceIndex)
-
     if self.PlayerIsEnemy and BattleGroundEnemies.states.real.isInArena and not forceIndex then
       if self.RaidTargetIconIndex then
         self.RaidTargetIconIndex = nil
@@ -362,7 +353,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       newIndex = GetRaidTargetIndex(unit)
       if newIndex and not issecretvalue(newIndex) then
         if newIndex == 8 and (not self.RaidTargetIconIndex or self.RaidTargetIconIndex ~= 8) then
-
           if
             BattleGroundEnemies:GetActiveStates().isRatedBG
             and BattleGroundEnemies.db.profile.RBG.TargetCalling_NotificationEnable
@@ -381,9 +371,7 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:UpdateCrowdControlCooldown(unitID)
-
     local spellId = C_PvP.GetArenaCrowdControlInfo(unitID)
-
     local durationObj = C_PvP.GetArenaCrowdControlDuration and C_PvP.GetArenaCrowdControlDuration(unitID)
 
     if not self.Trinket or not spellId then
@@ -394,7 +382,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     self.Trinket:DisplayTrinket(spellId)
 
     if durationObj then
-
       if BattleGroundEnemies.states.real.isInArena then
         self.Trinket:SetAlpha(1)
       else
@@ -402,7 +389,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       end
 
       if self.Trinket.Cooldown.SetCooldownFromDurationObject then
-
         self.Trinket.Cooldown:SetCooldownFromDurationObject(durationObj)
       end
       return true
@@ -417,10 +403,8 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     local durationObj = C_PvP.GetArenaCrowdControlDuration(unitID)
     if durationObj then
       self.Trinket:ResetFakeCooldown()
-
       self.Trinket:DisplayTrinket(nil)
       if self.Trinket.Cooldown.SetCooldownFromDurationObject then
-
         self.Trinket.Cooldown:SetCooldownFromDurationObject(durationObj)
       end
     end
@@ -440,7 +424,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:UpdateUnitID(unitID, targetUnitID, skipSnapshot, residualElection)
-
     if self.PlayerIsEnemy and not UnitExists(unitID) then
       return
     end
@@ -449,10 +432,8 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     self.unitID = unitID
     self.TargetUnitID = targetUnitID
     if self.SpecClassPriority then
-
       local isCompoundEnemyToken = self.SpecClassPriority:IsCompoundLiveCCUnit(unitID)
       if not isCompoundEnemyToken and (not skipSnapshot or previousUnitID ~= unitID) then
-
         self.SpecClassPriority:SyncLiveCCUnit(unitID, true)
       elseif isCompoundEnemyToken and (previousUnitID ~= unitID or residualElection) then
         self.SpecClassPriority:SetLiveCCUnit(nil)
@@ -547,7 +528,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     if self.SpecClassPriority then
       self.SpecClassPriority:SetLiveCCUnit(nil)
     end
-
     self.TargetUnitID = nil
     self:UpdateRange(false)
 
@@ -589,13 +569,11 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     end
     if unitID then
       unitIDs.HasAllyUnitID = false
-
       local skipSnapshot = value ~= unitID or residualReassign == true
       local residualElection = residualReassign == true and value == unitID
       self:UpdateUnitID(unitID, unitID .. "target", skipSnapshot, residualElection)
     elseif unitIDs.Ally then
       unitIDs.HasAllyUnitID = true
-
       local allyButton = BattleGroundEnemies.Allies:GetAllyButtonByUnitID(unitIDs.Ally)
       if allyButton and allyButton == self then
         self:UpdateUnitID(unitIDs.Ally, unitIDs.Ally .. "target")
@@ -617,7 +595,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     self.healthBar:SetPoint("TOPLEFT", self, "TOPLEFT")
     self.healthBar:SetPoint("TOPRIGHT", self, "TOPRIGHT")
     self.healthBar:SetHeight(math.max(0.01, self:GetHeight() - powerHeight))
-
     self.healthBar.cachedBarWidth = nil
 
     local bottomAnchor = showPower and self.Power or self.healthBar
@@ -672,7 +649,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
                   moduleFrameOnButton:SetScale(scale)
                   if relativeFrame:GetNumPoints() > 0 then
                     local effectiveScale = moduleFrameOnButton:GetEffectiveScale()
-
                     local offsetY = pointConfig.OffsetY or 0
                     if moduleName == "Name" and BattleGroundEnemies.GetNameSpecNameYAdjust then
                       offsetY = offsetY + BattleGroundEnemies:GetNameSpecNameYAdjust(self.playerCountConfig, self)
@@ -685,16 +661,11 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
                       offsetY / effectiveScale
                     )
                   else
-
                     allModulesSet = false
                   end
-
                 else
-
                 end
-
               else
-
               end
             end
           end
@@ -799,7 +770,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     end
 
     self:SetWidth(conf.BarWidth)
-
     local specNameExtra = BattleGroundEnemies.GetSpecNameReservedHeight
         and BattleGroundEnemies:GetSpecNameReservedHeight(conf, self)
       or 0
@@ -854,7 +824,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
 
       if self.PlayerIsEnemy then
         if self.PlayerDetails.PlayerArenaUnitID then
-
           newAttributes.unit = self.PlayerDetails.PlayerArenaUnitID
           newAttributes.type1 = "target"
           newAttributes.type2 = "focus"
@@ -868,7 +837,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       end
 
       if setupUsualAttributes then
-
         newAttributes.type1 = "macro"
         newAttributes.type2 = "macro"
         newAttributes.type3 = "macro"
@@ -888,7 +856,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
           elseif bindingType == "Focus" then
             newAttributes["macrotext" .. i] = "/targetexact " .. targetName .. "\n" .. "/focus\n" .. "/targetlasttarget"
           else
-
             local template = BattleGroundEnemies.db.profile[self.PlayerType][mouseButtons[i] .. "Value"]
             if type(template) == "string" then
               newAttributes["macrotext" .. i] = template:gsub("%%n", targetName)
@@ -957,7 +924,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   local maxHealths = {}
 
   function playerButton:FakeUnitHealth()
-
     if self.isDead then
       return 0
     end
@@ -965,7 +931,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
 
     local roll = math_random(0, 100)
     if roll == 0 then
-
       self:PlayerIsDead()
       return 0
     else
@@ -984,7 +949,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:UpdateHealth(unitID, health, healthMissing, healthPercent, maxHealth)
-
     if unitID and not BattleGroundEnemies.betweenRounds then
       local isDeadOrGhost = UnitIsDeadOrGhost(unitID)
       if isDeadOrGhost then
@@ -1008,7 +972,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:UNIT_HEALTH(unitID)
-
     if BattleGroundEnemies.betweenRounds then
       return
     end
@@ -1034,13 +997,11 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       healthMissing = maxHealth - health
       healthPercent = maxHealth > 0 and (health / maxHealth) * 100 or 0
     elseif isAlly then
-
       health = UnitHealth(queryID)
       healthMissing = UnitHealthMissing(queryID)
       maxHealth = UnitHealthMax(queryID)
       healthPercent = UnitHealthPercent(queryID, true, CurveConstants.ScaleTo100)
     else
-
       health = UnitHealth(queryID, true)
       healthMissing = UnitHealthMissing(queryID, true)
       maxHealth = UnitHealthMax(queryID)
@@ -1051,12 +1012,10 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   function playerButton:ApplyRangeIndicatorSettings()
-
     for frameName, enableRange in pairs(self.config.RangeIndicator_Frames) do
       if self[frameName] then
         self[frameName]:SetAlpha(1)
       else
-
         self.config.RangeIndicator_Frames[frameName] = nil
       end
     end
@@ -1072,7 +1031,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
 
       RequestCrowdControlSpell(unitID)
     end
-
     self:DispatchEvent("ArenaOpponentShown", unitID)
   end
 
@@ -1125,7 +1083,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
           end
         end
       end
-
       self.wasInRange = nil
       return
     end
@@ -1155,16 +1112,13 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     if not self.config.RangeIndicator_Enabled then
       return
     end
-
     if not BattleGroundEnemies.states.userIsAlive then
       self:UpdateRange(false, true)
       return
     end
 
     local myInRange = false
-
     if UnitExists(unitID) then
-
       if not UnitIsVisible(unitID) then
         myInRange = false
         self:UpdateRange(myInRange)
@@ -1229,7 +1183,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     if not self.isShown then
       return
     end
-
     local queryID = unitID
     if not queryID or not UnitExists(queryID) then
       queryID = self.unitID
@@ -1286,7 +1239,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     local newTargetPlayerButton
 
     if self.TargetUnitID and UnitExists(self.TargetUnitID) then
-
       newTargetPlayerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(self.TargetUnitID, "Enemies")
       if not newTargetPlayerButton then
         newTargetPlayerButton = BattleGroundEnemies.Allies:GetAllyButtonByUnitID(self.TargetUnitID)
@@ -1341,7 +1293,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
 
   playerButton.Counter = {}
   playerButton:SetScript("OnEvent", function(self, event, ...)
-
     if not BattleGroundEnemies:IsInPvPInstance() then
       return
     end

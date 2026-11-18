@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -33,13 +32,13 @@ local orderedMarkers
 local function GetOrderedMarkers()
 	if (not orderedMarkers) then
 		orderedMarkers = {}
-
+	
 		for _, v in pairs(private.TARGET_MARKERS) do
 			orderedMarkers[#orderedMarkers+1] = v
 		end
 		table.sort(orderedMarkers, function(a,b) return string.upper(a) < string.upper(b) end)
 	end
-
+	
 	return orderedMarkers
 end
 
@@ -306,11 +305,10 @@ function RSGeneralOptions.GetGeneralOptions()
 						end
 					end,
 					validate = function(_, value)
-
 						if (value and not RSMacro.IsAvailableMacroSlot()) then
 							return AL["ENABLE_SCAN_MACRO_ERROR"]
 						end
-
+						
 						return true
 					end,
 					width = "full",

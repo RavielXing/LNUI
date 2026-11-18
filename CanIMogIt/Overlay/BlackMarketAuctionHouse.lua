@@ -53,4 +53,4 @@ local function OnBlackMarketUpdate(event, ...)
 end
 CanIMogIt.eventFrame:AddSmartEvent(OnBlackMarketUpdate, {"BLACK_MARKET_ITEM_UPDATE"})
 CanIMogIt:RegisterMessage("OptionUpdate", function () OnBlackMarketUpdate("BLACK_MARKET_ITEM_UPDATE") end)
-
+

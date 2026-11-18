@@ -2,17 +2,25 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 
+
 local CreateKeyChordStringUsingMetaKeyState = CreateKeyChordStringUsingMetaKeyState;
 
+
 local MainFrame;
+
 
 local WHICH_DUMMY = "PLUMBER_SHARED_POPUP_CONTAINER";
 
 local SharedDialogInfo = {
 	text = "",
 	hideOnEscape = true,
-
+	--OnHide = function(dialog, data)
+		-- InsertedFrame is released by StaticPopup_OnHide, but the dialog is still shown
+		-- Hide the dialog otherwise it will be a blank window
+	--	StaticPopup_Hide(WHICH_DUMMY, data)
+	--end,
 };
+
 
 local StaticPopupMixin = {};
 do
@@ -38,6 +46,7 @@ do
 			offsetY = offsetY + 24;
 		end
 
+		-- Widgets like checkbox are vertically aligned
 		if self.topWidget and self.widgetSpanY then
 			offsetY = offsetY + 16;
 			self.topWidget:ClearAllPoints();
@@ -45,6 +54,7 @@ do
 			offsetY = offsetY + self.widgetSpanY;
 		end
 
+		-- Red buttons like Confirm/Cancel are horizontally aligned
 		if self.firstButton and self.buttonSpanX then
 			offsetY = offsetY + 16;
 			widgetWidth = math.max(widgetWidth, self.buttonSpanX);
@@ -79,6 +89,7 @@ do
 		EditBoxBorder:SetCornerSizeByScale(0.5);
 		EditBoxBorder:SetUsingParentLevel(true);
 		EditBoxBorder:SetColor(0.5, 0.5, 0.5);
+
 
 		local function CreateCheckbox()
 			return addon.CreateCheckbox(self);
@@ -267,6 +278,7 @@ do
 	end
 end
 
+
 local EditBoxMixin = {};
 do
 	function EditBoxMixin:OnEnter()
@@ -345,6 +357,7 @@ do
 	end
 end
 
+
 local function CreatePopup()
 	if MainFrame then return; end
 
@@ -358,7 +371,16 @@ local function CreatePopup()
 
 	StaticPopupDialogs[WHICH_DUMMY] = SharedDialogInfo;
 
+	--[[ -- This one taints, so we instead add our frame as an InsertedFrame in WoW StaticPopup
+	RegisterGameMenuEscHandler(GameMenuEscPriority.Dialog, function()
+		if MainFrame:IsShown() then
+			MainFrame:Hide();
+			return true;
+		end
+	end);
+	--]]
 end
+
 
 local function ShowClipboard(text, copySuccessMessage)
 	CreatePopup();
@@ -395,6 +417,7 @@ local function ShowClipboard(text, copySuccessMessage)
 end
 addon.ShowClipboard = ShowClipboard;
 
+
 local function ShowCustomPopup(popupInfo)
 	CreatePopup();
 
@@ -409,6 +432,7 @@ local function ShowCustomPopup(popupInfo)
 	StaticPopup_Show(WHICH_DUMMY, nil, nil, nil, MainFrame);
 end
 addon.ShowCustomPopup = ShowCustomPopup;
+
 
 local function HideCustomPopup(identifier)
 	if MainFrame then

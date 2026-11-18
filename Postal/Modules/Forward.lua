@@ -12,7 +12,6 @@ function Postal_Forward:Postal_Forward_ForwardMailItemsEvent(event,...)
 	Postal_Forward_ForwardMailItems(2)
 end
 
--- Create Forward button and hook OnClick event
 function Postal_Forward:OnEnable()
 	if not PostalForwardButton then
 		PostalForwardButton = CreateFrame("Button", "OpenMailForwardButton", OpenMailFrame, "UIPanelButtonTemplate")
@@ -27,13 +26,11 @@ function Postal_Forward:OnEnable()
 	self:SecureHook("InboxFrame_OnClick", Postal_Forward_OpenMailFrameUpdated)
 end
 
--- Disabling modules unregisters all events/hook automatically
 function Postal_Forward:OnDisable()
 	Postal_Forward:UnregisterAllEvents()
 	if OpenMailForwardButton then OpenMailForwardButton:Hide() end
 end
 
--- Check if table contains a specific value
 local function contains(table, val)
    for i=1,#table do
       if table[i] == val then 
@@ -43,7 +40,6 @@ local function contains(table, val)
    return false
 end
 
--- Check if a mail message contains any stackable item attachments 
 local function ContainsStackableItem(messageindex)
 	local hasItem, itemID, itemIndex, itemStackCount
 	hasItem = select(8, GetInboxHeaderInfo(messageindex))
@@ -58,27 +54,21 @@ local function ContainsStackableItem(messageindex)
 	return false
 end
 
--- Calculate current bag free space
 local function FreeBagSpace()
 	local bagID
 	local FreeSpace = 0
 	for bagID = 0, 4, 1 do
 		local numberOfFreeSlots, bagType
---		if Postal.WOWBCClassic then
---			numberOfFreeSlots, bagType = GetContainerNumFreeSlots(bagID)
---		else
 			numberOfFreeSlots, bagType = C_Container.GetContainerNumFreeSlots(bagID)
---		end
 		FreeSpace = FreeSpace + numberOfFreeSlots
 	end
 	return FreeSpace
 end
 
--- Uses Containers free space tables to find and return location of latest item added to inventory
 local function Postal_Inventory_Change(action)
 	local bagID, Key
 	local TempTable = {}
-	if action == 1 then	-- take snap shot of current container free space tables and store
+	if action == 1 then
 		wipe(PostalForwardTable)
 		for bagID = 0, 4, 1 do
 			if Postal.WOWBCClassic then
@@ -89,7 +79,7 @@ local function Postal_Inventory_Change(action)
 		end
 		return 0, 0
 	end
-	if action == 2 then	-- take new snap shot of current container free space tables and compared with stored one
+	if action == 2 then
 		wipe(TempTable)
 		for bagID = 0, 4, 1 do
 			if Postal.WOWBCClassic then
@@ -106,21 +96,16 @@ local function Postal_Inventory_Change(action)
 	end
 end
 
--- Enable/Disable Forward button as appropriate for current selected mail
 function Postal_Forward_OpenMailFrameUpdated()
 	if not OpenMailFrame:IsVisible() then return end
 	OpenMailForwardButton:Enable()
 	local packageIcon, stationeryIcon, sender, subject, money, CODAmount, daysLeft, hasItem, wasRead, wasReturned, textCreated, canReply, isGM = GetInboxHeaderInfo(InboxFrame.openMailID)
 	if hasItem == nil then hasItem = 0 end
-	-- Disable if mail contains money or was sent COD
 	if money > 0 or CODAmount > 0 then OpenMailForwardButton:Disable() end
-	-- Disable if mail attachments exceed current free bag space
 	if FreeBagSpace() - hasItem < 0 then OpenMailForwardButton:Disable() end
-	-- Disable if mail attachments are of stackable items
 	if ContainsStackableItem(InboxFrame.openMailID) then OpenMailForwardButton:Disable() end
 end
 
--- Generate Forward mail
 function Postal_Forward_OpenMail_Forward()
 	MailFrameTab_OnClick(nil, 2)
 	SendMailNameEditBox:SetText("")
@@ -140,7 +125,6 @@ function Postal_Forward_OpenMail_Forward()
 	Postal_Forward_ForwardMailItems(1)
 end
 
--- Deal with attachments that need forwarded
 function Postal_Forward_ForwardMailItems(action)
 	local bagID, itemID, itemIndex, hasItem
 	hasItem = select(8, GetInboxHeaderInfo(InboxFrame.openMailID))

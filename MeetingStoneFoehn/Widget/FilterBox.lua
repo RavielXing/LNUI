@@ -1,4 +1,3 @@
--- FilterBox.lua
 
 BuildEnv(...)
 

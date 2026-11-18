@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSTelemetryEngine = private.NewLib("RareScannerTelemetryEngine")
@@ -10,7 +9,6 @@ local RSTelemetryComm = private.ImportLib("RareScannerTelemetryComm")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 
 function RSTelemetryEngine.ParseCreatureGUID(guid)
-
 	if (issecretvalue(guid) or type(guid) ~= "string") then
 		return false
 	end
@@ -61,7 +59,6 @@ local currentShardID = nil
 local lastShardUpdateTime = 0
 
 function RSTelemetryEngine.UpdateCurrentShard(guid)
-
 	local now = GetTime()
 	if (now - lastShardUpdateTime < RSConstants.TELEMETRY_SHARD_UPDATE_SECONDS) then
 		return
@@ -75,7 +72,6 @@ function RSTelemetryEngine.UpdateCurrentShard(guid)
 end
 
 local function RecordSpawn(npcID, shardID, spawnUID, mapID)
-
 	local sampleID = string.format("%s-%s", shardID, spawnUID)
 	if (processedSampleIDs[sampleID]) then
 		RSTelemetryDB.IncreaseStat("creaturesRepeated")
@@ -262,7 +258,6 @@ local function NormalizeScheduleConfig(schedule)
 			return nil
 		end
 	elseif (type(schedule) == "table") then
-
 		if (#schedule > 0 or schedule[1] ~= nil) then
 			targetMinutes = {}
 			for _, m in ipairs(schedule) do
@@ -275,7 +270,6 @@ local function NormalizeScheduleConfig(schedule)
 			end
 			table.sort(targetMinutes)
 		else
-
 			if (schedule.period and type(schedule.period) == "number" and schedule.period > 0 and schedule.period <= 60) then
 				targetMinutes = {}
 				for m = 0, 59, schedule.period do
@@ -476,7 +470,6 @@ local function GetLearnedPeriodSchedule(samples)
 	end
 
 	for _, period in ipairs(SCHEDULE_PERIODS) do
-
 		local residueCounts = {}
 		for _, sample in ipairs(samples) do
 			local residue = GetMinuteOfHour(sample.spawnTime) % period
@@ -514,7 +507,6 @@ local function GetObservedRespawns(samples)
 	local respawns = {}
 	local lastRespawn, lastSpawnTime = nil, nil
 	for _, sample in ipairs(samples) do
-
 		if (sample.deathTime and not sample.gap and not sample.live) then
 			table.insert(respawns, sample.spawnTime - sample.deathTime)
 
@@ -530,7 +522,6 @@ local function GetObservedRespawns(samples)
 	end
 
 	table.sort(respawns)
-
 	local firstIndex = 1
 	local maxRespawn = respawns[#respawns]
 	if (#respawns >= RSConstants.TELEMETRY_MIN_SAMPLES_MAX_FILTER) then
@@ -589,7 +580,6 @@ function RSTelemetryEngine.GetEstimatedRespawn(npcID)
 	local schedule = RSNpcDB.GetNpcSchedule(npcID)
 	local isLearnedSchedule = false
 	if (not schedule) then
-
 		local spawnSamples = {}
 		for _, sample in ipairs(samples) do
 			if (not sample.live) then

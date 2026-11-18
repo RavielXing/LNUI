@@ -101,7 +101,6 @@ function lib:Acquire(key, ...)
     end
 
     if select("#", ...) > 0 then
-
         local ok, msg = pcall(tooltip.SetColumnLayout, tooltip, ...)
 
         if not ok then
@@ -140,7 +139,6 @@ local frameHeap = lib.frameHeap
 local function AcquireFrame(parent)
     local frame = tremove(frameHeap) or CreateFrame("Frame", nil, nil, BackdropTemplateMixin and "BackdropTemplate")
     frame:SetParent(parent)
-
     return frame
 end
 
@@ -153,7 +151,6 @@ local function ReleaseFrame(frame)
     ClearFrameScripts(frame)
 
     tinsert(frameHeap, frame)
-
 end
 
 local timerHeap = lib.timerHeap
@@ -296,7 +293,6 @@ function labelPrototype:SetupCell(tooltip, value, justification, font, leftPaddi
     end
 
     fontString:SetWidth(width - (leftPadding + rightPadding))
-
     local height = fontString:GetHeight()
 
     fontString:SetWidth(0)
@@ -404,7 +400,6 @@ function ReleaseTooltip(tooltip)
     layoutCleaner.registry[tooltip] = nil
 
     if TooltipBackdropTemplateMixin and not tooltip.NineSlice then
-
         tooltip = nil
     end
 
@@ -453,25 +448,22 @@ local tableHeap = lib.tableHeap
 
 function AcquireTable()
     local tbl = tremove(tableHeap) or {}
-
     return tbl
 end
 
 function ReleaseTable(tableInstance)
     wipe(tableInstance)
     tinsert(tableHeap, tableInstance)
-
 end
 
 function InitializeTooltip(tooltip, key)
-
     if TooltipBackdropTemplateMixin then
         NineSlicePanelMixin.OnLoad(tooltip.NineSlice)
     else
     	if (not libTipTooltip) then
     		libTipTooltip = CreateFrame("GameTooltip", "LibQTipTooltip", UIParent, "GameTooltipTemplate")
         end
-
+        
         local backdrop = libTipTooltip:GetBackdrop()
         tooltip:SetBackdrop(backdrop)
 
@@ -735,12 +727,10 @@ end
 
 function tipPrototype:SetCellMarginH(size)
     if #self.lines > 0 then
-
        return
     end
 
     if not size or type(size) ~= "number" or size < 0 then
-
         return
     end
 
@@ -877,7 +867,6 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
     local prevCell = cells[colNum]
 
     if prevCell then
-
         justification = justification or prevCell._justification
         colSpan = colSpan or prevCell._colSpan
 
@@ -886,15 +875,12 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
         end
 
         if provider == nil or prevCell._provider == provider then
-
             cell = prevCell
             provider = cell._provider
         else
-
             cells[colNum] = ReleaseCell(prevCell)
         end
     elseif prevCell == nil then
-
         provider = provider or tooltip.labelProvider
         justification = justification or tooltip.columns[colNum].justification or "LEFT"
         colSpan = colSpan or 1
@@ -912,9 +898,7 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
             error("ColSpan too big, cell extends beyond right-most column", 3)
         end
     else
-
         rightColNum = max(colNum, tooltipWidth + colSpan)
-
         colSpan = 1 + rightColNum - colNum
     end
 
@@ -946,13 +930,11 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
     cell:Show()
 
     if colSpan > 1 then
-
         local colRange = colNum .. "-" .. rightColNum
 
         tooltip.colspans[colRange] = max(tooltip.colspans[colRange] or 0, width)
         layoutCleaner:RegisterForCleanup(tooltip)
     else
-
         EnlargeColumn(tooltip, tooltip.columns[colNum], width)
     end
 
@@ -1172,7 +1154,6 @@ do
     end
 
     function tipPrototype:SetCell(lineNum, colNum, value, ...)
-
         if type(lineNum) ~= "number" then
             error("line number must be a number, not: " .. tostring(lineNum), 2)
         elseif lineNum < 1 or lineNum > #self.lines then
@@ -1250,7 +1231,6 @@ local scripts = {
     OnReceiveDrag = function(frame, ...)
         frame:_OnReceiveDrag_func(frame._OnReceiveDrag_arg, ...)
     end,
-
 	OnEvent = function(frame, ...)
 		frame:_OnEvent_func(frame._OnEvent_arg, ...)
 	end,
@@ -1271,7 +1251,7 @@ function SetFrameScript(frame, script, func, arg)
             frame:SetScript(script, nil)
         end
     end
-
+	
 	if script == "OnEvent" then
 		if func then
 			frame:RegisterEvent("MODIFIER_STATE_CHANGED")
@@ -1395,7 +1375,7 @@ end
 
 local function GetTipAnchor(frame, original)
     local x, y = frame:GetCenter()
-
+    
     if (original) then
 		if not x or not y then return "TOPLEFT", "BOTTOMLEFT" end
 		local hhalf = (x > UIParent:GetWidth() * 2 / 3) and "RIGHT" or (x < UIParent:GetWidth() / 3) and "LEFT" or "LEFT"
@@ -1444,4 +1424,3 @@ end
 
 SLASH_LibQTip1 = "/qtip"
 _G.SlashCmdList["LibQTip"] = PrintStats
-

@@ -2,15 +2,16 @@ local _, addon = ...
 local RemixAPI = addon.RemixAPI
 if not RemixAPI then return end;
 
+
 local GetActiveArtifactAbility = RemixAPI.DataProvider.GetActiveArtifactAbility;
 local GetSpellName = C_Spell.GetSpellName;
 
-local COMMAND_LART = "lart";
+local COMMAND_LART = "lart";    --Legion Artifact
 local UNKNOWN = addon.L["Spell Not Known"];
 
 local function WriteFunc_lart(body)
 	local header = "#plumber:"..COMMAND_LART;
-	local icon = 134400;
+	local icon = 134400;    --This will reset macro icon and change it to spell texture
 	local spellID = GetActiveArtifactAbility();
 	local text;
 	if spellID then
@@ -34,7 +35,7 @@ addon.CallbackRegistry:Register("TimerunningSeason", function(seasonID)
 
 			events = {
 				"TRAIT_CONFIG_UPDATED",
-
+				--"SPELLS_CHANGED",
 			},
 
 			writeFunc = WriteFunc_lart,

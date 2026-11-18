@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -22,7 +21,7 @@ ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_FOUND] = AL["MAP_ANIMATIONS_ON_FOU
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_CLICK] = AL["MAP_ANIMATIONS_ON_CLICK"];
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_BOTH] = AL["MAP_ANIMATIONS_ON_BOTH"];
 
-function RSMapOptions.GetMapOptions()
+function RSMapOptions.GetMapOptions()	
 	if (not options) then
 		options = {
 			type = "group",
@@ -422,7 +421,7 @@ function RSMapOptions.GetMapOptions()
 							width = "double",
 						},
 					}
-				},
+				}, 
 				waypoints = {
 					type = "group",
 					order = 7,
@@ -880,15 +879,15 @@ function RSMapOptions.GetMapOptions()
 				}
 			}
 		}
-
+		
 		for i = 1, private.db.map.overlayMaxColours, 1 do
 			options.args.spawnSpots.args["colour"..i] = {}
 			options.args.spawnSpots.args["colour"..i].name = string.format(AL["MAP_SPAWN_SPOTS_COLOUR"], i)
 			options.args.spawnSpots.args["colour"..i].desc = string.format(AL["MAP_SPAWN_SPOTS_COLOUR"], i)
 			options.args.spawnSpots.args["colour"..i].order = i
 			options.args.spawnSpots.args["colour"..i].type = "color"
-			options.args.spawnSpots.args["colour"..i].get = function()
-				return RSConfigDB.GetWorldMapOverlayColour(i)
+			options.args.spawnSpots.args["colour"..i].get = function() 
+				return RSConfigDB.GetWorldMapOverlayColour(i) 
 			end
 			options.args.spawnSpots.args["colour"..i].set = function(_, r, g, b)
 				RSConfigDB.SetWorldMapOverlayColour(i, r, g, b)

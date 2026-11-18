@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSTelemetry = private.NewLib("RareScannerTelemetry")
@@ -23,7 +22,6 @@ local wasInGroup = nil
 
 function RSTelemetry.InitializeComm()
 	if (RSConfigDB.IsTelemetryEnabled()) then
-
 		RSTelemetryDB.RegisterLogin()
 		if (not heartbeat) then
 			heartbeat = C_Timer.NewTicker(RSConstants.TELEMETRY_HEARTBEAT_SECONDS, RSTelemetryDB.UpdateLastOnline)
@@ -34,7 +32,6 @@ function RSTelemetry.InitializeComm()
 end
 
 function RSTelemetry.OnLogout()
-
 	if (heartbeat) then
 		RSTelemetryDB.UpdateLastOnline()
 	end
@@ -48,7 +45,6 @@ end
 
 function RSTelemetry.OnGroupRosterUpdate()
 	if (RSConfigDB.IsTelemetryEnabled()) then
-
 		local isInGroup = IsInGroup() or IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
 		if (wasInGroup ~= nil and wasInGroup ~= isInGroup) then
 			RSTelemetry.OnZoneChanged(false)
@@ -294,7 +290,6 @@ local function PrintNpcReport(npcID)
 	if (est.samples > 0) then
 		RSLogger:PrintTelemetryMessage(string.format(AL["TELEMETRY_SAMPLES"], Value(est.samples), Value(est.respawnSamples)))
 		if (est.respawnSamples > 0) then
-
 			if (est.isExactRespawn and not est.hasStaticConfig) then
 				RSLogger:PrintTelemetryMessage(string.format(AL["TELEMETRY_EXACT_LEARNED"], Value(FormatDuration(est.minRespawn))))
 			elseif (est.observedMinRespawn == est.observedMaxRespawn) then

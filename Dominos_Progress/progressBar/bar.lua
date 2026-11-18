@@ -11,47 +11,56 @@ local NATIVE_FONT = 'TextStatusBarText'
 
 local PLAIN_TEXTURE = [[Interface\TargetingFrame\UI-StatusBar]]
 
+local HAS_BORDER_ART = Dominos:IsGameType('forever')
+
 local BORDER_OUTSET = 2
 
-local DIVIDER_WIDTH = 3
-
-local GAP_ALPHA = 0.5
+local TEXT_OFFSET_Y = 1
 
 local TRANSPARENT_COLOR = CreateColor(0, 0, 0, 0)
 
-local SMOOTH_FILL = Enum.StatusBarInterpolation.ExponentialEaseOut
-local INSTANT_FILL = Enum.StatusBarInterpolation.Immediate
+local DESATURATED_TINT_BOOST = 1.6
+
+local function getStockFont()
+	return _G[NATIVE_FONT]:GetFont()
+end
+
+local function brightenTint(r, g, b, a)
+	local boost = math.min(DESATURATED_TINT_BOOST, 1 / math.max(r, g, b, 0.001))
+	return r * boost, g * boost, b * boost, a
+end
+
+local function snapToPixel(value, pixel)
+	return Round(value / pixel) * pixel
+end
+
+local function getSegmentEdges(i, segW, divW, pixel)
+	local gaps = (i - 1) * divW
+	return snapToPixel((i - 1) * segW, pixel) + gaps, snapToPixel(i * segW, pixel) + gaps
+end
 
 local function atlasExists(atlas)
 	return atlas and C_Texture.GetAtlasInfo(atlas)
 end
 
 local function createSegment(parent)
-	local segment = CreateFrame('Frame', nil, parent)
+	local segment = CreateFrame('StatusBar', nil, parent)
+	segment:SetMinMaxValues(0, 100)
+	segment:SetValue(0)
+	segment:EnableMouse(false)
 
-	local bg = segment:CreateTexture(nil, 'ARTWORK')
+	local bg = segment:CreateTexture(nil, 'BACKGROUND')
 	bg:SetAllPoints(segment)
 	segment.bg = bg
 
-	local bonus = CreateFrame('StatusBar', nil, segment)
-	bonus:SetMinMaxValues(0, 100)
-	bonus:SetValue(0)
-	bonus:EnableMouse(false)
-	bonus:SetAllPoints(segment)
-	segment.bonus = bonus
-
-	local value = CreateFrame('StatusBar', nil, bonus)
+	local value = CreateFrame('StatusBar', nil, segment)
 	value:SetMinMaxValues(0, 100)
 	value:SetValue(0)
 	value:EnableMouse(false)
-	value:SetAllPoints(bonus)
+	value:SetAllPoints(segment)
 	segment.value = value
 
 	return segment
-end
-
-local function createDivider(parent)
-	return parent:CreateTexture(nil, 'ARTWORK')
 end
 
 function ProgressBar:GetDefaults()
@@ -89,13 +98,13 @@ function ProgressBar:New(id, modes)
 	local bar = ProgressBar.proto.New(self, id)
 
 	bar.modes = loadedModes
-	bar.mode = nil
+	bar.appliedMode = nil
 	bar.provider = nil
-	bar.autoMode = nil
+	bar.lastAutoMode = nil
 	bar.lastShowText = nil
 	bar.displayConditions = nil
-	bar.tipValue, bar.tipMax, bar.tipBonus = nil, nil, nil
-	bar:Layout()
+	bar.shownText = nil
+
 	bar:Refresh()
 
 	return bar
@@ -137,14 +146,16 @@ function ProgressBar:OnCreate()
 
 	local text = overlay:CreateFontString(nil, 'OVERLAY', NATIVE_FONT)
 	text:SetDrawLayer('OVERLAY', 1)
-	text:SetPoint('CENTER', 0, 1)
+	text:SetJustifyH('CENTER')
+	text:SetJustifyV('MIDDLE')
+	text:SetWordWrap(false)
+	text:SetPoint('CENTER', 0, TEXT_OFFSET_Y)
 	self.text = text
 
 	local border = overlay:CreateTexture(nil, 'OVERLAY')
-	local borderInfo = C_Texture.GetAtlasInfo(NATIVE_BORDER_ATLAS)
+	local borderInfo = HAS_BORDER_ART and C_Texture.GetAtlasInfo(NATIVE_BORDER_ATLAS)
 
 	if borderInfo then
-
 		local capWidth = borderInfo.height
 		local capHeight = math.floor((borderInfo.height - 1) / 2)
 
@@ -158,8 +169,6 @@ function ProgressBar:OnCreate()
 end
 
 function ProgressBar:OnLoadSettings()
-	self:UpgradeSettings()
-
 	self:Layout()
 	self:UpdateFont()
 	self:UpdateClickThrough()
@@ -167,7 +176,7 @@ function ProgressBar:OnLoadSettings()
 end
 
 function ProgressBar:OnSetScale()
-	self:UpdateBorder()
+	self:Layout()
 end
 
 function ProgressBar:CanClickThrough()
@@ -194,7 +203,6 @@ function ProgressBar:OnMediaRegistered(mediaType, key)
 end
 
 function ProgressBar:Refresh()
-
 	if self:UsesAutoHide() and self:GetDisplayConditions() ~= self.displayConditions then
 		self:UpdateDisplayConditions()
 	end
@@ -202,8 +210,8 @@ function ProgressBar:Refresh()
 	if not self:IsModeLocked() then
 		local autoMode = self:GetAutoMode()
 
-		if autoMode ~= self.autoMode then
-			self.autoMode = autoMode
+		if autoMode ~= self.lastAutoMode then
+			self.lastAutoMode = autoMode
 			Addon.Config:SetBarMode(self.id, autoMode)
 		end
 	end
@@ -214,15 +222,14 @@ end
 function ProgressBar:ApplyMode()
 	local mode = self:GetMode()
 
-	if mode ~= self.mode then
-		self.mode = mode
+	if mode ~= self.appliedMode then
+		self.appliedMode = mode
 		self.provider = Addon.dataProviders[mode]
-		self.shownMax = nil
-		self.tipValue = nil
+		self:InvalidateShownValues()
 		self:UpdateTextures()
 	end
 
-	self:Update()
+	self:UpdateDisplay()
 end
 
 function ProgressBar:SetMode(mode)
@@ -253,7 +260,6 @@ function ProgressBar:GetAutoMode()
 end
 
 function ProgressBar:HasActiveMode()
-
 	if not self.modes then
 		return false
 	end
@@ -293,7 +299,7 @@ end
 
 function ProgressBar:SetAutoSwitchModes(enable)
 	self.sets.lockMode = not enable
-	self.autoMode = nil
+	self.lastAutoMode = nil
 	self:Refresh()
 end
 
@@ -321,54 +327,49 @@ function ProgressBar:UsesAutoHide()
 	return self.sets.autoHide or false
 end
 
-function ProgressBar:Update()
+function ProgressBar:UpdateDisplay()
+	local value, max, bonus = self.provider:GetValues()
+	value = tonumber(value) or 0
+	max = tonumber(max) or 0
+	bonus = tonumber(bonus) or 0
 
-	if not self.provider then
-		return
+	self:UpdateText(value, max, bonus)
+
+	if self.nativeAtlas and self.provider:GetNativeTextures() ~= self.nativeAtlas then
+		self:UpdateTextures()
+	else
+		self:UpdateColors()
 	end
 
-	local value, max, bonus = self.provider:GetValues()
-	value, max, bonus = tonumber(value) or 0, tonumber(max) or 0, tonumber(bonus) or 0
-
-	self:UpdateValues(value, max, bonus)
-	self:UpdateText(value, max, bonus)
-	self:UpdateColors()
-
-	if value ~= self.tipValue or max ~= self.tipMax or bonus ~= self.tipBonus then
-		self.tipValue = value
-		self.tipMax = max
-		self.tipBonus = bonus
+	if value ~= self.shownValue or max ~= self.shownMax or bonus ~= self.shownBonus then
+		self.shownValue = value
+		self.shownMax = max
+		self.shownBonus = bonus
+		self:UpdateFill(value, max, bonus)
 		self:RefreshTooltip()
 	end
 end
 
-function ProgressBar:UpdateValues(value, max, bonus)
+function ProgressBar:UpdateFill(value, max, bonus)
 	value = math.min(value, max)
 	bonus = bonus > 0 and math.min(value + bonus, max) or bonus
 
-	local segmentValue = max / self:GetSegmentCount()
-    for i = 1, self:GetSegmentCount() do
-        local segment = self.segments[i]
-        if not segment then
-            segment = createSegment(self)
-            self.segments[i] = segment
-        end
+	local segments = self.segments
+	local count = self:GetSegmentCount()
+	local scale = max > 0 and (100 * count / max) or 0
 
-		local start = (i - 1) * segmentValue
-		local valuePercent = Round(100 * Clamp(value - start, 0, segmentValue) / segmentValue)
-		local bonusPercent = Round(100 * Clamp(bonus - start, 0, segmentValue) / segmentValue)
+	for i = 1, count do
+		local start = (i - 1) * 100
 
-		segment.value:SetValue(valuePercent)
-		segment.bonus:SetValue(bonusPercent)
+		segments[i].value:SetValue(Round(Clamp(value * scale - start, 0, 100)))
+		segments[i]:SetValue(Round(Clamp(bonus * scale - start, 0, 100)))
 	end
 end
 
-function ProgressBar:SetSmoothFill(enable)
-	self.sets.smoothFill = enable and true or false
-end
-
-function ProgressBar:UsesSmoothFill()
-	return self.sets.smoothFill
+function ProgressBar:InvalidateShownValues()
+	self.shownValue = nil
+	self.shownMax = nil
+	self.shownBonus = nil
 end
 
 function ProgressBar:GetTooltipAnchor()
@@ -414,27 +415,19 @@ end
 function ProgressBar:Layout()
 	local width, height = self:GetDesiredWidth(), self:GetDesiredHeight()
 	local padW, padH = self:GetPadding()
-	local segCount = math.max(self:GetSegmentCount(), 1)
-	local divCount = math.max(segCount - 1, 0)
-
-	local divW = self:GetDividerWidth()
-	local divH = height
-
-	local segW = (width - (divCount * divW)) / segCount
-	local segH = height
-
-	local created = false
+	local segCount = self:GetSegmentCount()
+	local segW, divW, pixel = self:GetSegmentMetrics()
 
 	for i = 1, segCount do
 		local segment = self.segments[i]
 		if not segment then
 			segment = createSegment(self)
 			self.segments[i] = segment
-			created = true
 		end
 
-		segment:SetSize(segW, segH)
-		segment:SetPoint('LEFT', (i - 1) * (segW + divW) + padW, 0)
+		local left, right = getSegmentEdges(i, segW, divW, pixel)
+		segment:SetSize(right - left, height)
+		segment:SetPoint('LEFT', left + padW, 0)
 		segment:Show()
 	end
 
@@ -442,35 +435,11 @@ function ProgressBar:Layout()
 		self.segments[i]:Hide()
 	end
 
-	for i = 1, divCount do
-		local divider = self.dividers[i]
-		if not divider then
-			divider = createDivider(self)
-			self.dividers[i] = divider
-			created = true
-		end
-
-		divider:SetSize(divW, divH)
-		divider:SetPoint('LEFT', i * segW + (i - 1) * divW + padW, 0)
-		divider:Show()
-	end
-
-	for i = divCount + 1, #self.dividers do
-		self.dividers[i]:Hide()
-	end
-
-	local text = self.text
-	text:SetWidth(width)
-	text:SetWordWrap(false)
+	self.text:SetWidth(width)
 
 	self:UpdateBorder()
 
 	self:TrySetSize(width + padW * 2, height + padH * 2)
-
-	if created then
-		self:UpdateTextures()
-		self:UpdateColors()
-	end
 end
 
 function ProgressBar:SetDesiredWidth(width)
@@ -493,21 +462,37 @@ end
 
 function ProgressBar:SetSegmentCount(count)
 	self.sets.numButtons = count
+
 	self:Layout()
-	self:Update()
+	self:UpdateTextures()
+	self:InvalidateShownValues()
+	self:UpdateDisplay()
 end
 
 function ProgressBar:GetSegmentCount()
 	return math.max(1, self.sets.numButtons)
 end
 
+function ProgressBar:GetSegmentMetrics()
+	local pixel = PixelUtil.GetPixelToUIUnitFactor() / self:GetEffectiveScale()
+	local count = self:GetSegmentCount()
+
+	local divW = self:GetDividerWidth()
+	if divW > 0 then
+		divW = math.max(snapToPixel(divW, pixel), pixel)
+	end
+
+	local segW = (self:GetDesiredWidth() - (count - 1) * divW) / count
+	return segW, divW, pixel
+end
+
 function ProgressBar:SetDividerWidth(width)
-    self.sets.spacing = math.max(tonumber(width) or 0, 0)
-    self:Layout()
+	self.sets.spacing = tonumber(width) or 0
+	self:Layout()
 end
 
 function ProgressBar:GetDividerWidth()
-    return math.max(self.sets.spacing or 0, 0)
+	return math.max(self.sets.spacing or 0, 0)
 end
 
 function ProgressBar:HasBorderArt()
@@ -517,7 +502,11 @@ end
 function ProgressBar:UpdateBorder()
 	local border = self.border
 	local capWidth = self.borderCapWidth
-	if not (capWidth and self:ShowingBorder()) then
+	local showBorder = capWidth ~= nil and self:ShowingBorder()
+
+	self:UpdateDividers(showBorder)
+
+	if not showBorder then
 		border:Hide()
 		return
 	end
@@ -533,6 +522,37 @@ function ProgressBar:UpdateBorder()
 	border:Show()
 end
 
+function ProgressBar:UpdateDividers(showBorder)
+	local dividers = self.dividers
+	local divCount = 0
+
+	if showBorder and atlasExists(NATIVE_DIVIDER_ATLAS) then
+		local height = self:GetDesiredHeight()
+		local padW = self:GetPadding()
+		local segW, divW, pixel = self:GetSegmentMetrics()
+
+		divCount = self:GetSegmentCount() - 1
+
+		for i = 1, divCount do
+			local divider = dividers[i]
+			if not divider then
+				divider = self:CreateTexture(nil, 'ARTWORK')
+				divider:SetAtlas(NATIVE_DIVIDER_ATLAS)
+				dividers[i] = divider
+			end
+
+			local _, right = getSegmentEdges(i, segW, divW, pixel)
+			divider:SetSize(divW, height)
+			divider:SetPoint('LEFT', right + padW, 0)
+			divider:Show()
+		end
+	end
+
+	for i = divCount + 1, #dividers do
+		dividers[i]:Hide()
+	end
+end
+
 function ProgressBar:SetShowBorder(enable)
 	self.sets.display.border = enable and true or false
 	self:UpdateBorder()
@@ -544,11 +564,8 @@ end
 
 function ProgressBar:GetNativeAtlases()
 	local provider = self.provider
-	if not provider then
-		return
-	end
 
-	if self:HasTexture() or not provider.GetNativeTextures or provider:IsRecolored() then
+	if self:HasTexture() or not provider.GetNativeTextures then
 		return
 	end
 
@@ -561,70 +578,90 @@ function ProgressBar:GetNativeAtlases()
 end
 
 function ProgressBar:UpdateTextures()
-	local provider = self.provider
-	if not provider then
-		return
-	end
-
 	local valueAtlas, bonusAtlas = self:GetNativeAtlases()
+	self.nativeAtlas = valueAtlas
+
+	local provider = self.provider
+	self.tintsFill = not valueAtlas or provider:IsRecolored() or provider.tintsStockArt
+	self:InvalidateShownColors()
 
 	if valueAtlas then
-		for _, segment in pairs(self.segments) do
+		local desaturate = self.tintsFill
+
+		for _, segment in ipairs(self.segments) do
 			segment.value:SetStatusBarTexture(valueAtlas)
+			segment.value:GetStatusBarTexture():SetDesaturated(desaturate)
 			segment.value:SetStatusBarColor(1, 1, 1, 1)
 
-			segment.bonus:SetStatusBarTexture(bonusAtlas)
-			segment.bonus:SetStatusBarColor(1, 1, 1, 1)
+			segment:SetStatusBarTexture(bonusAtlas)
+			segment:GetStatusBarTexture():SetDesaturated(desaturate)
+			segment:SetStatusBarColor(1, 1, 1, 1)
 
 			segment.bg:SetAtlas(NATIVE_BACKGROUND_ATLAS)
 			segment.bg:SetVertexColor(1, 1, 1, 1)
 		end
-
-		for _, divider in pairs(self.dividers) do
-			divider:SetAtlas(NATIVE_DIVIDER_ATLAS)
-		end
 	else
 		local texture = self:HasTexture() and LSM:Fetch('statusbar', self:GetTextureID()) or PLAIN_TEXTURE
 
-		for _, segment in pairs(self.segments) do
+		for _, segment in ipairs(self.segments) do
 			segment.value:SetStatusBarTexture(texture)
-			segment.bonus:SetStatusBarTexture(texture)
+			segment.value:GetStatusBarTexture():SetDesaturated(false)
+
+			segment:SetStatusBarTexture(texture)
+			segment:GetStatusBarTexture():SetDesaturated(false)
+
 			segment.bg:SetTexture(texture)
 		end
+	end
 
-		for _, divider in pairs(self.dividers) do
-			divider:SetColorTexture(0, 0, 0, 0)
-		end
+	self:UpdateColors()
 
-		self:UpdateColors()
+	if self.shownValue then
+		self:UpdateFill(self.shownValue, self.shownMax, self.shownBonus)
 	end
 end
 
 function ProgressBar:UpdateColors()
-	local provider = self.provider
-	if not provider then
+	if not self.tintsFill then
 		return
 	end
 
-	if not self:GetNativeAtlases() then
-		local valueColor = provider:GetColor()
+	local provider = self.provider
 
-		local bonusColor
-		if provider and provider.GetBonusColor then
-			bonusColor = provider:GetBonusColor()
-		else
-			bonusColor = TRANSPARENT_COLOR
-		end
+	local valueColor = provider:GetColor()
+	local bonusColor = provider.GetBonusColor and provider:GetBonusColor() or TRANSPARENT_COLOR
 
-		local r, g, b, a = valueColor:GetRGBA()
-		local br, bg, bb, ba = bonusColor:GetRGBA()
+	if valueColor == self.shownColor and bonusColor == self.shownBonusColor then
+		return
+	end
 
-		for _, segment in pairs(self.segments) do
-			segment.value:SetStatusBarColor(r, g, b, a)
-			segment.bonus:SetStatusBarColor(br, bg, bb, ba)
+	self.shownColor = valueColor
+	self.shownBonusColor = bonusColor
+
+	local r, g, b, a = valueColor:GetRGBA()
+	local br, bg, bb, ba = bonusColor:GetRGBA()
+
+	local tintsBackground = not self.nativeAtlas
+
+	local vr, vg, vb, va = r, g, b, a
+	if self.nativeAtlas then
+		vr, vg, vb, va = brightenTint(r, g, b, a)
+		br, bg, bb, ba = brightenTint(br, bg, bb, ba)
+	end
+
+	for _, segment in ipairs(self.segments) do
+		segment.value:SetStatusBarColor(vr, vg, vb, va)
+		segment:SetStatusBarColor(br, bg, bb, ba)
+
+		if tintsBackground then
 			segment.bg:SetVertexColor(r / 2, g / 2, b / 2, a / 2)
 		end
 	end
+end
+
+function ProgressBar:InvalidateShownColors()
+	self.shownColor = nil
+	self.shownBonusColor = nil
 end
 
 function ProgressBar:SetTextureID(textureID)
@@ -643,7 +680,7 @@ end
 local function refreshText(bar)
 	bar:UpdateClickThrough()
 	bar:UpdateTextShown()
-	bar:Update()
+	bar:UpdateDisplay()
 end
 
 function ProgressBar:UpdateText(value, max, bonus)
@@ -657,7 +694,10 @@ function ProgressBar:UpdateText(value, max, bonus)
 		text = self.provider:GetText(self:GetTextFormat(), options, value, max, bonus)
 	end
 
-	self.text:SetText(text)
+	if text ~= self.shownText then
+		self.shownText = text
+		self.text:SetText(text)
+	end
 end
 
 function ProgressBar:UpdateTextShown(hovered)
@@ -670,7 +710,7 @@ end
 
 function ProgressBar:SetTextFormat(textFormat)
 	self.sets.textFormat = textFormat
-	self:Update()
+	self:UpdateDisplay()
 end
 
 function ProgressBar:GetTextFormat()
@@ -679,7 +719,7 @@ end
 
 function ProgressBar:SetShowLabel(enable)
 	self.sets.showLabel = enable and true or false
-	self:Update()
+	self:UpdateDisplay()
 end
 
 function ProgressBar:ShowingLabel()
@@ -688,7 +728,7 @@ end
 
 function ProgressBar:SetShowBonus(enable)
 	self.sets.showBonus = enable and true or false
-	self:Update()
+	self:UpdateDisplay()
 end
 
 function ProgressBar:ShowingBonus()
@@ -739,7 +779,7 @@ end
 
 function ProgressBar:SetAbbreviateNumbers(enable)
 	self.sets.abbreviateNumbers = enable and true or false
-	self:Update()
+	self:UpdateDisplay()
 end
 
 function ProgressBar:AbbreviatesNumbers()
@@ -747,7 +787,7 @@ function ProgressBar:AbbreviatesNumbers()
 end
 
 function ProgressBar:UpdateFont()
-	local stockPath = _G[NATIVE_FONT]:GetFont()
+	local stockPath = getStockFont()
 	local fontID = self:GetFontID()
 	local fontPath = fontID and LSM:Fetch('font', fontID) or stockPath
 	local size, outline = self:GetFontSize(), self:GetFontOutline()
@@ -778,7 +818,12 @@ function ProgressBar:SetFontSize(size)
 end
 
 function ProgressBar:GetFontSize()
-	return self.sets.fontSize or Round((select(2, _G[NATIVE_FONT]:GetFont())))
+	if self.sets.fontSize then
+		return self.sets.fontSize
+	end
+
+	local _, size = getStockFont()
+	return Round(size)
 end
 
 function ProgressBar:SetFontOutline(outline)
@@ -792,7 +837,8 @@ function ProgressBar:GetFontOutline()
 		return outline
 	end
 
-	local flags = select(3, _G[NATIVE_FONT]:GetFont()) or ''
+	local _, _, flags = getStockFont()
+	flags = flags or ''
 
 	if flags:find('THICKOUTLINE', 1, true) then
 		return 'THICKOUTLINE'

@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 
 function Addon:CreateHiddenFrame(...)
@@ -28,7 +27,6 @@ do
     local colorsByHex = setmetatable({}, { __mode = 'v' })
 
     function Addon:GetColorFromHex(hex)
-
         local color = colorsByHex[hex]
         if color then
             return color
@@ -67,7 +65,6 @@ do
 end
 
 do
-
     local function class_Extend(class, method, func)
         if not (type(method) == 'string' and type(func) == 'function') then
             error('Usage: Class:Extend("method", func)', 2)
@@ -95,7 +92,6 @@ do
         end
 
         class.Bind = function(_, object)
-
             local source = class
             local seen = {}
 
@@ -120,7 +116,6 @@ do
 end
 
 do
-
     local function animation_OnPlay(self)
         self.start = _G.GetTime()
     end
@@ -157,7 +152,6 @@ do
             local sequence, animation
 
             local function func(toAlpha, delay, duration)
-
                 if not sequence then
                     if ApproximatelyEqual(frame:GetAlpha(), toAlpha, 0.01) then
                         return
@@ -171,9 +165,7 @@ do
 
                 if animation:IsDelaying() then
                     delay = math.max(delay - (_G.GetTime() - animation.start), 0)
-
                 elseif animation:IsPlaying() then
-
                     delay = 0
 
                     local from = animation:GetFromAlpha()

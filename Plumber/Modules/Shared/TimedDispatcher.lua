@@ -3,9 +3,11 @@ local _, addon = ...
 local TimedDispatcher = CreateFrame("Frame");
 addon.TimedDispatcher = TimedDispatcher;
 
+
 local Def = {
 	DefaultTooltipDelay = 0.5,
 };
+
 
 local function Callback_ShowTooltipIfFocused(widget)
 	if widget and widget.ShowTooltip then
@@ -14,6 +16,7 @@ local function Callback_ShowTooltipIfFocused(widget)
 		end
 	end
 end
+
 
 function TimedDispatcher:OnUpdate(elapsed)
 	self.t = self.t + elapsed;

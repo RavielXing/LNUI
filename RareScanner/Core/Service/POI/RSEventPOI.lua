@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -28,19 +27,19 @@ function RSEventPOI.GetEventPOI(eventID, mapID, eventInfo, alreadyFoundInfo)
 	POI.foundTime = alreadyFoundInfo and alreadyFoundInfo.foundTime
 	POI.isCompleted = RSEventDB.IsEventCompleted(eventID)
 	POI.isDiscovered = POI.isCompleted or alreadyFoundInfo ~= nil
-
+	
 	if (eventInfo) then
 		POI.worldmap = eventInfo.worldmap
 		POI.achievementIDs = RSAchievementDB.GetNotCompletedAchievementIDsByMap(eventID, mapID, eventInfo.achievementID, eventInfo.questID, eventInfo.criteria)
 	end
-
+	
 	if (alreadyFoundInfo and alreadyFoundInfo.mapID == mapID) then
 		POI.x = alreadyFoundInfo.coordX
 		POI.y = alreadyFoundInfo.coordY
 	else
 		POI.x, POI.y = RSEventDB.GetInternalEventCoordinates(eventID, mapID)
 	end
-
+	
 	if (POI.isCompleted) then
 		POI.Texture = RSConstants.BLUE_EVENT_TEXTURE
 	elseif (RSRecentlySeenTracker.IsRecentlySeen(eventID, POI.x, POI.y)) then
@@ -50,24 +49,24 @@ function RSEventPOI.GetEventPOI(eventID, mapID, eventInfo, alreadyFoundInfo)
 	else
 		POI.Texture = RSConstants.NORMAL_EVENT_TEXTURE
 	end
-
+	
 	if (eventInfo and eventInfo.prof) then
 		POI.iconAtlas = RSConstants.PROFFESION_ICON_ATLAS
 	elseif (RSUtils.GetTableLength(POI.achievementIDs) > 0) then
 		POI.iconAtlas = RSConstants.ACHIEVEMENT_ICON_ATLAS
 	end
-
+	
 	return POI
 end
 
 local function IsEventPOIFiltered(eventID, mapID, eventInfo, vignetteGUIDs, areaPOIs, onWorldMap, onMinimap)
 	local name = RSEventDB.GetEventName(eventID) or AL["EVENT"]
-
+	
 	if (name and RSGeneralDB.GetWorldMapTextFilter() and not RSUtils.Contains(name, RSGeneralDB.GetWorldMapTextFilter())) then
 		RSLogger:PrintDebugMessageEntityID(eventID, string.format("Saltado Evento [%s]: Filtrado por nombre [%s][%s].", eventID, name, RSGeneralDB.GetWorldMapTextFilter()))
 		return true
-	end
-
+	end	
+	
 	if (RSEventDB.IsDisabledEvent(eventID)) then
 		RSLogger:PrintDebugMessageEntityID(eventID, string.format("Saltado Evento [%s]: Parte de un evento (mundial) desactivado.", eventID))
 		return true
@@ -114,20 +113,20 @@ local function IsEventPOIFiltered(eventID, mapID, eventInfo, vignetteGUIDs, area
 			end
 		end
 	end
-
+	
 	return false
 end
 
 function RSEventPOI.GetMapEventPOI(eventID, mapID, vignetteGUIDs, areaPOIs, onWorldMap, onMinimap, recentlySeenInfo)
 	local ignoreShowing = onMinimap and RSConfigDB.IsIgnoringWorldMapFiltersOnMinimap()
-
+	
 	if (not RSConfigDB.IsShowingEvents() and not ignoreShowing) then
 		RSLogger:PrintDebugMessageEntityID(eventID, string.format("Saltado Evento [%s]: Iconos de eventos deshabilitado.", eventID))
 		return
 	end
-
+	
 	local alreadyFoundInfo = recentlySeenInfo or RSGeneralDB.GetAlreadyFoundEntity(eventID, RSConstants.EVENT_VIGNETTE)
-
+	
 	if (not RSConfigDB.IsShowingNotDiscoveredEvents() and not ignoreShowing and not alreadyFoundInfo) then
 		return
 	end

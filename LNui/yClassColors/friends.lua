@@ -150,7 +150,6 @@ end
 
 if FriendsTooltip then
 
-    --没有其他好办法
     SetOrHookScript(FriendsTooltip, "OnHide", function()
         for i=1, FRIENDS_TOOLTIP_MAX_GAME_ACCOUNTS do
             local line = _G["FriendsTooltipGameAccount"..i.."Name"];
@@ -189,7 +188,6 @@ if FriendsTooltip then
                 local gameAccountInfoString = _G["FriendsTooltipGameAccount"..gameAccountIndex.."Info"];
 
                 if (gameAccountInfo.clientProgram == BNET_CLIENT_WOW) then
-                    -- 把系统显示的角色名称加上颜色
                     local class = gameAccountInfo and CLASS_ENG[gameAccountInfo.className]
                     if class then
                         local old = characterNameString:GetText() or ""
@@ -203,7 +201,6 @@ if FriendsTooltip then
                         end
                     end
 
-                    -- 不同版本的魔兽额外显示等级 种族 地区
                     if gameAccountInfo.wowProjectID ~= WOW_PROJECT_ID then
                         local raceName = accountInfo.gameAccountInfo.raceName or UNKNOWN;
                         local areaName = accountInfo.gameAccountInfo.areaName or "";
@@ -218,7 +215,6 @@ if FriendsTooltip then
                         end
                     end
 
-                    -- 改了区域之后显示中国，改回来
                     local areaName = gameAccountInfo.isWowMobile and LOCATION_MOBILE_APP or (gameAccountInfo.areaName or UNKNOWN);
                     local realmName = gameAccountInfo.realmDisplayName or gameAccountInfo.realmID or UNKNOWN;
                     if not gameAccountInfo.isInCurrentRegion then
@@ -232,4 +228,4 @@ if FriendsTooltip then
         end
     end)
 end
-
+

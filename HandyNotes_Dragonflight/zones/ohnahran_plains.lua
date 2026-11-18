@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -820,7 +819,6 @@ map.nodes[51985839] = Treasure({
 
 map.nodes[56007878] = ns.node.ElementalChest({
     quest = 71033,
-
     label = L['chest_of_the_flood'],
     rewards = {
         Item({item = 192055}),
@@ -1934,6 +1932,7 @@ map.nodes[57473193] = Ohnahra()
 
 map.nodes[71473180] = Collectible({
     icon = 237385,
+    scale = 1.5,
     requires = ns.requirement.Reputation(2503, 4, true),
     interval = ns.Intervals.AylaagCampInterval({id = 0}),
     rewards = {
@@ -1944,6 +1943,7 @@ map.nodes[71473180] = Collectible({
 
 map.nodes[70666300] = Collectible({
     icon = 237385,
+    scale = 1.5,
     requires = ns.requirement.Reputation(2503, 4, true),
     interval = ns.Intervals.AylaagCampInterval({id = 1}),
     rewards = {
@@ -1954,12 +1954,28 @@ map.nodes[70666300] = Collectible({
 
 map.nodes[55375224] = Collectible({
     icon = 237385,
+    scale = 1.5,
     requires = ns.requirement.Reputation(2503, 4, true),
     interval = ns.Intervals.AylaagCampInterval({id = 2}),
     rewards = {
         Achievement({id = 16462, criteria = 55482})
     },
     pois = {POI({71473180})}
+})
+
+ns.hooks.areapoi.Add(ns.groups.MISC, {
+    [7101] = {
+        interval = ns.Intervals.AylaagCampInterval({id = 1}),
+        rewards = {Achievement({id = 16462, criteria = 55481})}
+    },
+    [7102] = {
+        interval = ns.Intervals.AylaagCampInterval({id = 0}),
+        rewards = {Achievement({id = 16462, criteria = 55480})}
+    },
+    [7103] = {
+        interval = ns.Intervals.AylaagCampInterval({id = 2}),
+        rewards = {Achievement({id = 16462, criteria = 55482})}
+    }
 })
 
 map.nodes[61236436] = ns.node.MoteOfNaszuro({
@@ -2180,4 +2196,3 @@ map.nodes[58303170] = PrismaticLeaperSchool()
 map.nodes[61508230] = PrismaticLeaperSchool()
 map.nodes[64303850] = PrismaticLeaperSchool()
 map.nodes[86105250] = PrismaticLeaperSchool()
-

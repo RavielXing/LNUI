@@ -1,6 +1,4 @@
-
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local GetArenaOpponentIndex = BattleGroundEnemies.GetArenaOpponentIndex
@@ -16,7 +14,6 @@ local hasSpellDiminishAPI = C_SpellDiminish and C_SpellDiminish.GetSpellDiminish
 local hasSpellDiminishEnums = Enum and Enum.SpellDiminishCategory
 
 local categoryEnumToKey = {}
-
 local categoryKeyToInfo = {}
 
 local fallbackCategoryData = {
@@ -43,7 +40,6 @@ if hasSpellDiminishEnums then
   }
   for _, entry in ipairs(enumTable) do
     categoryEnumToKey[entry.enum] = entry.key
-
     local info = hasSpellDiminishAPI and C_SpellDiminish.GetSpellDiminishCategoryInfo(entry.enum)
     if info then
       categoryKeyToInfo[entry.key] = {
@@ -58,7 +54,6 @@ end
 for _, fb in ipairs(fallbackCategoryData) do
   if not categoryKeyToInfo[fb.key] then
     categoryEnumToKey[fb.enum] = fb.key
-
     categoryKeyToInfo[fb.key] = {
       name = fb.name,
       icon = nil,
@@ -188,7 +183,6 @@ local options = function(location)
       order = 5,
       args = (function()
         local args = Data.AddCooldownSettings(location.Cooldown)
-
         args.ShowDRCountSpacer = {
           type = "description",
           name = " ",
@@ -392,7 +386,6 @@ local function createNewDrFrame(playerButton, container)
   drFrame.ApplyChildFrameSettings = function(self)
     self.Cooldown:ApplyCooldownSettings(container.config.Cooldown, true, { 0, 0, 0, 0.5 })
     self:SetDisplayType()
-
     if self.input and self.input.arenaSource then
       applyArenaDrFrameSettings(self)
       copyArenaDrDisplay(self, self.input.arenaSource)
@@ -504,9 +497,7 @@ local function pollLoCForUnit(container, unitToken)
           local input = container:FindInputByAttribute("drCat", catKey)
 
           if not container.locActiveCategories[catKey] then
-
             if not input then
-
               container:NewInput({
                 drCat = catKey,
                 status = 1,
@@ -516,17 +507,14 @@ local function pollLoCForUnit(container, unitToken)
               })
               container:Display()
             else
-
               if input.status < 2 then
                 input.status = input.status + 1
                 input.startTime = GetTime()
                 input.duration = 16
-
                 container:Display()
               end
             end
           end
-
         end
       end
     end
@@ -564,7 +552,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     else
       self:SetAlpha(0)
     end
-
     self:Show()
   end
 
@@ -639,7 +626,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     end
 
     if isImmune then
-
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -647,7 +633,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     elseif showCountdown then
-
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -655,7 +640,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     else
-
       if input and inputIdx then
         self:RemoveFromInput(inputIdx)
         self:Display()
@@ -676,7 +660,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     if self.diminishEventReceived then
       return
     end
-
     if BattleGroundEnemies.states.real.isInBattleground then
       return
     end
@@ -728,7 +711,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     local catKey = testCategories[math.random(1, #testCategories)]
     local input, inputIdx = self:FindInputByAttribute("drCat", catKey)
     if input then
-
       if input.status >= 2 then
         if inputIdx then
           self:RemoveFromInput(inputIdx)
@@ -739,7 +721,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
         input.duration = 16
       end
     else
-
       if #self.inputs < TEST_MAX_ICONS then
         self:NewInput({
           drCat = catKey,

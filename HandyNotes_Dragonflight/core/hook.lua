@@ -1,4 +1,3 @@
-
 local _, ns = ...
 local Class = ns.Class
 
@@ -15,15 +14,12 @@ ns.hooks = {
 
 local Hook = Class('Hook', nil, {
     showLabel = false,
-
     showSublabel = false,
     sublabelSpaceBefore = true,
     sublabelSpaceAfter = false,
-
     showNote = false,
     noteSpaceBefore = true,
     noteSpaceAfter = false,
-
     showRewards = true,
     rewardsSpaceBefore = false,
     rewardsSpaceAfter = false
@@ -41,7 +37,6 @@ end
 for type, hookTable in pairs(ns.hooks) do
     hookTable.Add = function(group, pois, options)
         for id, poi in pairs(pois) do
-
             local interval = poi.interval
             if interval == true then
                 interval = ns.Intervals.LiveEvent({areaPoiID = id})
@@ -344,7 +339,6 @@ local function HookAllPOIS()
             showNote = true,
             sublabelSpaceBefore = false,
             rewardsSpaceBefore = true,
-
             label = poi.label,
             note = poi.note,
             sublabel = poi.sublabel,
@@ -382,7 +376,6 @@ local function HookAllPOIS()
             showNote = true,
             sublabelSpaceBefore = false,
             rewardsSpaceBefore = true,
-
             label = node.label,
             note = node.note,
             sublabel = node.sublabel,
@@ -428,7 +421,6 @@ local function HookAllPOIS()
     hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
         local hookInfo = ns.hooks.vignette[self.vignetteID]
         if not hookInfo then
-
             local info = C_VignetteInfo.GetVignetteInfo(self.vignetteGUID)
             local guid = info and info.objectGUID
             local npcID = guid and

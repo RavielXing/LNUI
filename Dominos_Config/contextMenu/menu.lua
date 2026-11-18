@@ -357,7 +357,6 @@ refresher:SetScript('OnUpdate', function(self)
         menu:RefreshControls()
 
         if menu:NeedsRebuild() then
-
             local focus = GetCurrentKeyBoardFocus()
 
             if IsMouseButtonDown('LeftButton') or (focus and isDescendantOf(focus, menu)) then
@@ -390,7 +389,6 @@ function Manager:CloseFreed()
 end
 
 function Manager:ACTIONBAR_COUNT_UPDATED()
-
     C_Timer.After(0, function()
         self:CloseFreed()
 

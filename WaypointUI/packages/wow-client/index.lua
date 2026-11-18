@@ -8,4 +8,4 @@ WoWClient.IS_CLASSIC_ERA = WoWClient_Versioning.IS_CLASSIC_ERA
 WoWClient.IS_CLASSIC_TBC = WoWClient_Versioning.IS_CLASSIC_TBC
 WoWClient.IS_CLASSIC_MISTS = WoWClient_Versioning.IS_CLASSIC_MISTS
 WoWClient.IS_CLASSIC_ALL = WoWClient_Versioning.IS_CLASSIC_ALL
-
+

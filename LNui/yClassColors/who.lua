@@ -6,17 +6,13 @@ if WhoList_InitButton then
     hooksecurefunc("WhoList_InitButton", function(button, elementData)
         local info = elementData.info;
 
-        --名字也用职业颜色
         if info.filename then
             local classTextColor = RAID_CLASS_COLORS[info.filename];
 
             button.Name:SetTextColor(classTextColor.r, classTextColor.g, classTextColor.b);
         end
 
-        --级别用难度颜色
         button.Level:SetText(ycc.diffColor[info.level] .. info.level .. '|r');
-
-        --地区/工会和玩家一样显示为绿色
 
         local variableColumnTable = { info.area, info.fullGuildName, info.raceStr };
         local variableText = variableColumnTable[var_idx];
@@ -64,4 +60,4 @@ else
         end
     end)
 end
-
+

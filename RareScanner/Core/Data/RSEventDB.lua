@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSEventDB = private.NewLib("RareScannerEventDB")
@@ -151,7 +150,7 @@ function RSEventDB.IsDisabledEvent(eventID)
 		local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
 		return eventInfo and eventInfo.event and not RSTimeUtils.IsHolidayEventActive(eventInfo.event)
 	end
-
+	
 	return false
 end
 
@@ -234,15 +233,13 @@ end
 function RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, includeSubmaps)
 	local eventIDs = RSEventDB.GetEventIDsByMapID(mapID, includeSubmaps)
 	local eventIDsWithNames = nil
-
+	
 	if (RSUtils.GetTableLength(eventIDs) > 0) then
 		eventIDsWithNames = {}
 		for _, eventID in ipairs(eventIDs) do
 			local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
 			if (eventInfo and eventInfo.prof and not RSProfessionDB.HasPlayerProfession(eventInfo.prof)) then
-
 			elseif (RSEventDB.IsDisabledEvent(eventID)) then
-
 			else
 				local eventName = RSEventDB.GetEventName(eventID)
 				if (eventName) then
@@ -252,9 +249,9 @@ function RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, includeSubmaps)
 				end
 			end
 		end
-
+		
 		return eventIDsWithNames
 	end
-
+	
 	return eventIDsWithNames
 end

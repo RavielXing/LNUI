@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 
 local SCHEMA_VERSION = 3
@@ -90,7 +89,6 @@ do
                 anchor.relFrame = newIds[id]
             end
         elseif type(anchor) == 'string' then
-
             local id = tonumber(anchor:sub(1, -3))
 
             if id and newIds[id] then
@@ -123,7 +121,6 @@ do
             elseif newIds[id] then
                 renumbered[newIds[id]] = sets
             end
-
         end
 
         for id = 1, maxId do
@@ -148,7 +145,6 @@ do
 
     Migrations[3] = function(sv)
         for _, profile in profiles(sv) do
-
             if profile.showgrid ~= nil then
                 profile.showEmptyButtons = profile.showgrid
                 profile.showgrid = nil
@@ -158,7 +154,6 @@ do
             profile.ab = ab
 
             if not ab.addresses then
-
                 local count = ab.count or 14
                 local length = math.floor(168 / count)
                 local frames = type(profile.frames) == 'table' and profile.frames or {}
@@ -178,6 +173,8 @@ do
                 ab.count = count
                 ab.length = length
                 ab.addresses = true
+            elseif ab.count == nil then
+                ab.count = 14
             end
         end
     end

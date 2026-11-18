@@ -35,8 +35,7 @@ map.nodes[63168567] = Rare({
     faction = 'Horde',
     note = L['lower_floor'],
     rewards = {
-        Transmog({item = 3053, type = L['mail']}),
-        Transmog({item = 3693, type = L['unknown']})
+        Transmog({item = 3053, type = L['mail']})
     }
 })
 

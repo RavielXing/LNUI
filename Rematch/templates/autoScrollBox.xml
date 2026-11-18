@@ -14,7 +14,6 @@
         </Layers>
     </Frame>
 
-    <!-- template for a stretchable bordered selected texture -->
     <Frame name="RematchAutoScrollBoxSelectTemplate" useParentLevel="true" hidden="true" virtual="true">
         <Layers>
             <Layer level="OVERLAY">
@@ -148,14 +147,13 @@
             <Frame parentKey="ScrollBox" inherits="WowScrollBoxList">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-4"/>
-                    <Anchor point="BOTTOMRIGHT" x="-22" y="4"/> <!-- x was -29 with WowTrimScrollBar -->
+                    <Anchor point="BOTTOMRIGHT" x="-22" y="4"/>
                 </Anchors>
             </Frame>
-            <!-- <EventFrame parentKey="ScrollBar" inherits="WowTrimScrollBar"> -->
             <EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
                 <Anchors>
-                    <Anchor point="TOPRIGHT" x="-5" y="-18"/> <!-- was -6,-3 with WowTrimScrollBar -->
-                    <Anchor point="BOTTOMRIGHT" x="-5" y="13"/> <!-- was -6,2 with WowTrimScrollBar -->
+                    <Anchor point="TOPRIGHT" x="-5" y="-18"/>
+                    <Anchor point="BOTTOMRIGHT" x="-5" y="13"/>
                 </Anchors>
             </EventFrame>
             <Button parentKey="ScrollToTopButton" mixin="RematchAutoScrollBoxScrollToEndMixin">
@@ -230,9 +228,7 @@
                     <OnClick method="OnClick"/>
                 </Scripts>
             </Button>
-            <!-- this takes up empty space at the bottom of the list to capture mouse events/clicks -->
             <Button parentKey="CaptureButton" registerForClicks="AnyUp" hidden="true"/>
-            <!-- this is a flash to appear over a listbutton in response to autoScrollFrame:BlingIndex(index) -->
             <Frame parentKey="Bling" useParentLevel="true" hidden="true">
                 <Layers>
                     <Layer level="BACKGROUND" textureSubLevel="7">

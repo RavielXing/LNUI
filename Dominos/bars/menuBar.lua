@@ -184,7 +184,7 @@ end
 
 function MenuBar:SetEnableMenuButton(container, enabled)
     local key = container.button:GetName()
-
+    
     enabled = enabled and true
 
     if enabled then
@@ -268,7 +268,6 @@ function MenuBarModule:DetachButtons()
 end
 
 function MenuBarModule:OnFirstLoad()
-
     local perf = MainMenuMicroButton and MainMenuMicroButton.MainMenuBarPerformanceBar
     if perf then
         perf:ClearAllPoints()

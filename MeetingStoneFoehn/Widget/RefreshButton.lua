@@ -1,4 +1,3 @@
--- 带转圈图标的刷新按钮，列表和面板顶上都在用。
 BuildEnv(...)
 
 local RefreshButton = Addon:NewClass('RefreshButton', 'Button.UIMenuButtonStretchTemplate') do

@@ -17,6 +17,7 @@ HornButton:SetSize(20, 20);
 HornButton:SetMotionScriptsWhileDisabled(true);
 HornButton:RegisterForClicks("LeftButtonUp");
 
+
 local PrivateFrame = CreateFrame("Frame");
 PrivateFrame:Hide();
 
@@ -26,7 +27,7 @@ end
 PrivateFrame.validateFunc = AlwaysFalse;
 
 function PrivateFrame:GetGlobalUnlockTime()
-
+	--This time is stored in our SavedVariable
 	local db = PlumberDB;
 
 	if db and db.announceButtonLockUntil and type(db.announceButtonLockUntil) == "number" then
@@ -122,6 +123,10 @@ function PrivateFrame:LockButton(reason, overridePreviousReason)
 	CAN_SEND_MESSAGE = false;
 	HornButton:Disable();
 
+	--Disable Reason
+	--#1 In cooldown (start OnClick)
+	--#2 Shared by another player (search chat)
+	--#3 Target soon despawn
 end
 
 function PrivateFrame:GetLockReason()
@@ -175,6 +180,7 @@ PrivateFrame:SetScript("OnEvent", function(self, event, ...)
 	end
 end);
 
+
 function HornButton:OnMouseDown(button)
 	if self:IsEnabled() and button == "LeftButton" then
 		self.Icon:SetPoint("CENTER", self, "CENTER", 0, -1);
@@ -205,7 +211,7 @@ function HornButton:OnClick()
 	end
 
 	if CAN_SEND_MESSAGE and msg then
-
+		--print(msg);
 		local channelID = C_ChatInfo.GetGeneralChannelID();
 		if channelID then
 			C_ChatInfo.SendChatMessage(msg, "CHANNEL", nil, channelID);
@@ -239,7 +245,7 @@ function HornButton:RefreshOnEnter()
 end
 
 function HornButton:OnShow()
-
+	--PrivateFrame:Show();
 end
 
 function HornButton:OnHide()
@@ -264,7 +270,7 @@ function HornButton:OnEnter()
 	else
 		self.Highlight:Hide();
 		local lockReason, hasTimer = PrivateFrame:GetLockReason();
-		tooltip:AddLine(lockReason, 1.000, 0.282, 0.000, true);
+		tooltip:AddLine(lockReason, 1.000, 0.282, 0.000, true); --WARNING_FONT_COLOR
 		if hasTimer then
 			local seconds = PrivateFrame:GetLockRemainingSeconds();
 			if seconds and seconds > 0 then
@@ -293,7 +299,7 @@ end
 function HornButton:Init()
 	local tex = "Interface/AddOns/Plumber/Art/Button/HornButton";
 
-	self.Highlight = self:CreateTexture(nil, "OVERLAY");
+	self.Highlight = self:CreateTexture(nil, "OVERLAY");    --HIGHLIGHT layers doesn't work well when SetMotionScriptsWhileDisabled = true
 	self.Highlight:Hide();
 	self.Highlight:SetSize(32, 32);
 	self.Highlight:SetPoint("CENTER", self, "CENTER", 0, 0);
@@ -363,10 +369,44 @@ local function GetAnnounceButton()
 end
 addon.GetAnnounceButton = GetAnnounceButton;
 
+
+
 do
 	local locale = GetLocale();
 	if locale == "ruRU" then
 		DELENSION = ": ";
 	end
 end
+--Debug
+--[[
+local function ProcessChatMessage(msg)
+	local uiMapID, x, y = GetWaypointFromText(msg);
+	if uiMapID then
+		print(uiMapID, x, y)
+	end
+end
 
+function PrintChatWaypoints()
+	SearchChatHistory(ProcessChatMessage);
+end
+
+function Debug_WaypointsMatch()
+	local uiMapID = C_Map.GetBestMapForUnit("player");
+	local posVector = C_Map.GetUserWaypointPositionForMap(uiMapID);
+
+	if posVector then
+		local x, y = posVector:GetXY();
+		local LocationDataProvider = API.DreamseedUtil;
+		local isClose;
+
+		for creatureID, position in LocationDataProvider:EnumerateSpawnLocations() do
+			isClose = AreWaypointsClose(x, y, position[1], position[2]);
+			if isClose then
+				local name = LocationDataProvider:GetPlantNameByCreatureID(creatureID);
+				print(name)
+				break
+			end
+		end
+	end
+end
+--]]

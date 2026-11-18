@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local ADDON_NAME, private = ...
@@ -100,7 +99,7 @@ local function GetNextMidnightRareNPC(npcID)
     if (not currentIndex) then
         return
     end
-
+    
     local nextIndex = currentIndex + 1
     if (nextIndex > #sorted) then
         nextIndex = 1
@@ -121,9 +120,9 @@ local function MidnightPrePatch_PrintNextSpawn(npcID)
 			else
 				RSLogger:PrintMessage(string.format(AL["PRE_PATCH_NEXTSPAWN"], name))
 			end
-
+	
 			RSGeneralDB.SetRecentlySeen(nextSpawningNPC)
-
+			
 			RSGeneralDB.SetWorldMapTextFilter(name)
 			RSConfigDB.SetClearingWorldMapSearcher(false)
 			RSProvider.RefreshAllDataProviders()
@@ -144,37 +143,33 @@ end
 local prevNpc = nil
 local lastTimeFound = nil
 function RareScanner:MidnightPrePatch_Initialize()
-
 	if (not RSConstants.EVENTS[RSConstants.MIDNIGHT_PRE_PATCH_EVENT]) then
 		return
 	end
 
 	local original_AddAlert = RSButtonHandler.AddAlert
 	function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
-		original_AddAlert(button, vignetteInfo, isNavigating)
+		original_AddAlert(button, vignetteInfo, isNavigating)		
 		local _, _, _, _, _, id, _ = strsplit("-", vignetteInfo.objectGUID);
 		local entityID = tonumber(id)
-
+		
 		if (not entityID or not RSUtils.Contains(MIDNIGHT_RARES_SPAWNING_ORDER, entityID)) then
-
 			return
 		end
-
+		
 		if (not prevNpc and private.dbglobal.midnightSpawningTimers and private.dbglobal.midnightSpawningTimers[entityID] and private.dbglobal.midnightSpawningTimers[entityID] - C_DateAndTime.GetServerTimeLocal() > MIN_TIME_TO_SKIP_RECALC) then
 			prevNpc = entityID
-
 			return
 		end
-
+		
 		if ((prevNpc and prevNpc == entityID) or (lastTimeFound and C_DateAndTime.GetServerTimeLocal() - lastTimeFound >= MAX_TIME_TO_SKIP_RECALC)) then
-
 			return
 		end
-
+		
 		if (not prevNpc) then
 			RSLogger:PrintMessage(AL["PRE_PATCH_FIRST_FOUND"])
 		end
-
+		
 		prevNpc = entityID
 		lastTimeFound = C_DateAndTime.GetServerTimeLocal()
 		MidnightPrePatch_CalculateSpawningTimers(entityID);
@@ -197,7 +192,7 @@ function RareScanner:MidnightPrePatch_Initialize()
 		original_PrintHelp()
 		print("|cFFFBFF00   /"..RARESCANNERS_CMD.." "..RSConstants.CMD_MIDNIGHT_PRE_PATCH.." |cFF00FFFB"..AL["CMD_HELP_MIDNIGHT_PRE_PATCH"])
 	end
-
+	
 	local original_SlashCommand = RSCommandLine.SlashCommand
 	function RSCommandLine.SlashCommand(command, ...)
 		if (command == RSConstants.CMD_MIDNIGHT_PRE_PATCH) then
@@ -205,7 +200,7 @@ function RareScanner:MidnightPrePatch_Initialize()
 				RSLogger:PrintMessage(AL["PRE_PATCH_MIDNIGHT_NO_TIMERS"])
 				return
 			end
-
+			
 			local spawnTimers = {}
 			for _, npcID in ipairs(MIDNIGHT_RARES_SPAWNING_ORDER) do
 				local spawnTime = private.dbglobal.midnightSpawningTimers[npcID]
@@ -216,13 +211,13 @@ function RareScanner:MidnightPrePatch_Initialize()
 			        })
 			    end
 			end
-
+			
 			if (RSUtils.GetTableLength(spawnTimers) > 0) then
 				table.sort(spawnTimers, function(a, b)
 				    return a.time < b.time
 				end)
-
-				local achievementNumCriteria = GetAchievementNumCriteria(TWO_MINUTES_MIDNIGHT)
+				
+				local achievementNumCriteria = GetAchievementNumCriteria(TWO_MINUTES_MIDNIGHT)				
 				for _, spawnTimer in ipairs(spawnTimers) do
 					local completed = false
 					for i = 1, achievementNumCriteria do
@@ -232,7 +227,7 @@ function RareScanner:MidnightPrePatch_Initialize()
 							break
 						end
 					end
-
+					
 					if (completed) then
 						RSLogger:PrintMessage(string.format("[%s]: %s", RSTimeUtils.TimeStampToClock(spawnTimer.time, false, true), RSNpcDB.GetNpcName(spawnTimer.npcID)))
 					else
@@ -253,7 +248,7 @@ function RareScanner:MidnightPrePatch_Initialize()
 			RSConfigDB.SetClearingWorldMapSearcher(true)
 		end
 	end)
-
+	
 	hooksecurefunc("SetItemRef", function(link, text, button, chatFrame)
 		local linkType, addon, mapID, x, y = strsplit(":", link)
 		if (linkType == "addon" and addon == "RareScannerMidnight") then

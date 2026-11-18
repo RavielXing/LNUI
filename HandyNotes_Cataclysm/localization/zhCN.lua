@@ -124,4 +124,3 @@ L['options_icons_glop_family_desc'] = '显示 {achievement:5446} 成就中任务
 L['options_icons_rock_lover_desc'] = '显示 {achievement:5449} 成就中 {npc:49956} 的位置。'
 
 L['options_icons_whale_shark_desc'] = '显示 {achievement:4975} 成就中 {npc:40728} 的位置。'
-

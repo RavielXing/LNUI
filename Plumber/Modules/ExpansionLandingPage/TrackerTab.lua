@@ -4,8 +4,10 @@ local L = addon.L;
 local LandingPageUtil = addon.LandingPageUtil;
 local CallbackRegistry = addon.CallbackRegistry;
 
+
 local MainContextMenu = LandingPageUtil.MainContextMenu;
 local IsQuestCompleted = API.IsQuestCompleted;
+
 
 local TrackerTab;
 local EditorPopup;
@@ -13,7 +15,9 @@ local PopupLayouts = {};
 local DropdownInfoGetters = {};
 local SearchResultMenu = {};
 
+
 local POPUP_WIDTH = 408;
+
 
 local Enum_TrackerTypes = {
 	"Boss",
@@ -26,6 +30,7 @@ local TrackerTypeXID = {};
 for k, v in ipairs(Enum_TrackerTypes) do
 	TrackerTypeXID[v] = k;
 end
+
 
 local TrackingList = {};
 do
@@ -230,7 +235,8 @@ do
 	end
 end
 
-do
+
+do  --DropdownInfoGetters
 	local function GetSelectedTrackerTypeText()
 		local trackerTypeID = EditorPopup and EditorPopup.trackerTypeID;
 		if trackerTypeID and Enum_TrackerTypes[trackerTypeID] then
@@ -267,6 +273,7 @@ do
 
 		return tbl
 	end
+
 
 	local function GetValidDifficulties(getterFunc, ...)
 		local instanceID, encounterID = EditorPopup.instanceID, EditorPopup.encounterID;
@@ -320,6 +327,7 @@ do
 		end
 	end
 
+
 	function DropdownInfoGetters.GenericEntryContextMenu(entryButton)
 		local data = entryButton.data;
 		if data then
@@ -341,6 +349,7 @@ do
 	end
 end
 
+
 local LabelFrameMixin = {};
 do
 	function LabelFrameMixin:SetOptionEnabled(state)
@@ -356,9 +365,10 @@ do
 	end
 end
 
+
 local EditorPopupMixin = {};
 local EditorPopup_Init;
-do
+do  --EditorPopupMixin
 	function EditorPopupMixin:ReleaseAllObjects()
 		self.LabelFramePool:ReleaseAll();
 		self.DropdownButtonPool:ReleaseAll();
@@ -483,7 +493,7 @@ do
 						obj:SetText(self[v.valueKey] or "");
 					end
 					if v.disabledFromEditing then
-
+						--The primary ID for exisiting tracker should not be modified
 						enabled = false;
 					end
 				end
@@ -607,10 +617,12 @@ do
 		self.Header = Header;
 		Header:SetPoint("CENTER", self, "TOP", 0, -4);
 
+
 		local Divider = LandingPageUtil.CreateMajorDivider(self);
 		self.Divider = Divider;
 		Divider:SetPoint("CENTER", self, "CENTER", 0, 0);
 		Divider:SetWidth(POPUP_WIDTH - 32);
+
 
 		local function LabelFrame_Create()
 			local f = CreateFrame("Frame", nil, self);
@@ -629,6 +641,7 @@ do
 		local LabelFramePool = LandingPageUtil.CreateObjectPool(LabelFrame_Create);
 		self.LabelFramePool = LabelFramePool;
 
+
 		local widgetWidth = 192;
 
 		local function DropdownButton_Create()
@@ -639,6 +652,7 @@ do
 
 		local DropdownButtonPool = LandingPageUtil.CreateObjectPool(DropdownButton_Create);
 		self.DropdownButtonPool = DropdownButtonPool;
+
 
 		local function Checkbox_Create()
 			local f = LandingPageUtil.CreateCheckboxButton(self);
@@ -652,6 +666,7 @@ do
 
 		local CheckboxPool = LandingPageUtil.CreateObjectPool(Checkbox_Create, nil, Checkbox_OnRemove);
 		self.CheckboxPool = CheckboxPool;
+
 
 		local function EditBox_Create()
 			local f = LandingPageUtil.CreateEditBox(self);
@@ -667,6 +682,7 @@ do
 
 		local EditBoxPool = LandingPageUtil.CreateObjectPool(EditBox_Create, nil, EditBox_OnRemove);
 		self.EditBoxPool = EditBoxPool;
+
 
 		local redButtonOffsetY = 24;
 		local redButtonGap = 16;
@@ -689,7 +705,8 @@ do
 	end
 end
 
-do
+
+do  --EditorPopupMixin:CanSaveOptions
 	function EditorPopupMixin:UpdateSaveButton(forceEnabled)
 		local enabled;
 		local failureReason;
@@ -704,7 +721,7 @@ do
 	end
 
 	function EditorPopupMixin:CanSaveOptions()
-
+		--Override
 	end
 
 	function EditorPopupMixin:CanSaveOptions_False()
@@ -726,7 +743,7 @@ do
 	end
 
 	function EditorPopupMixin:CanSaveOptions_Quest()
-
+		--We also update some widgets here
 		local valid, failureReason;
 		local questID = self.questID;
 		local editBoxText;
@@ -763,7 +780,7 @@ do
 	end
 
 	function EditorPopupMixin:CanSaveOptions_Rare()
-
+		--We also update some widgets here
 		local valid, failureReason;
 		local creatureID = self.creatureID;
 		local editBoxText;
@@ -822,6 +839,7 @@ do
 		return valid, failureReason
 	end
 
+
 	function EditorPopupMixin:TrySave()
 		local success;
 
@@ -835,7 +853,7 @@ do
 					success = TrackingList:AddRareCreature(self.creatureID, self.flagQuestID, self.rareAccountwide);
 				end
 			end
-		elseif self.selectedData then
+		elseif self.selectedData then   --Edit exisiting entry
 			local selectedData = self.selectedData;
 			local trackerTypeID = selectedData.typeID;
 			if trackerTypeID == TrackerTypeXID.Quest then
@@ -848,12 +866,13 @@ do
 		TrackerTab:MarkForUpdate();
 
 		if success then
-
+			--print("Saved Successfully")
 		end
 
 		EditorPopup:Hide();
 	end
 end
+
 
 local function SearchBox_HasStickyFocus(searchBox)
 	if searchBox:IsMouseOver() or SearchResultMenu:IsFocused() then
@@ -877,7 +896,7 @@ local function SearchBox_QusetID(searchBox, questID)
 end
 
 local function SearchBox_CreatureID(searchBox, creatureID)
-
+	--API.GetCreatureName
 	EditorPopup.creatureID = creatureID;
 	EditorPopup:UpdateSaveButton();
 end
@@ -903,7 +922,8 @@ local function Checkbox_Accountwide_Rare_OnClick(checkbox, state)
 	EditorPopup.rareAccountwide = state;
 end
 
-do
+
+do  --SearchResultMenu
 	function SearchResultMenu:OnLoad()
 		self.OnLoad = nil;
 		LandingPageUtil.CreateMenuFrame(TrackerTab, self);
@@ -957,8 +977,8 @@ do
 
 			local format = string.format;
 			local displayedName;
-			local nameFormat1 = "%s, |cff808080%s|r";
-			local nameFormat2 = "|cff808080%s|r, %s";
+			local nameFormat1 = "%s, |cff808080%s|r";   --Grey instance name
+			local nameFormat2 = "|cff808080%s|r, %s";   --Grey boss name
 
 			local widgets = {};
 			for k, v in ipairs(results) do
@@ -999,7 +1019,8 @@ do
 	end
 end
 
-do
+
+do  --PopupLayouts
 	local SharedHeader = {type = "Dropdown", label = L["Type"], widgetKey = "TrackerTypeDropdown", menuInfoGetter = DropdownInfoGetters.NewTrackerType, valueGetter = DropdownInfoGetters.GetSelectedTrackerTypeText};
 
 	PopupLayouts.HomePage = {
@@ -1046,6 +1067,7 @@ do
 	};
 end
 
+
 local GenericEntryButtonMixin = {};
 do
 	function GenericEntryButtonMixin:OnClick(button)
@@ -1076,6 +1098,7 @@ do
 	end
 end
 
+
 local TrackerTabMixin = {};
 do
 	local DynamicEvents = {
@@ -1084,7 +1107,7 @@ do
 	};
 
 	local OptionalEvents = {
-
+		--For Classic
 		"QUESTLINE_UPDATE",
 	};
 
@@ -1134,6 +1157,8 @@ do
 		self.Init = nil;
 		EditorPopup_Init();
 
+
+		--Right List
 		local headerWidgetOffsetY = -10;
 		local Checkbox_HideCompleted = LandingPageUtil.CreateCheckboxButton(self);
 		self.Checkbox_HideCompleted = Checkbox_HideCompleted;
@@ -1155,6 +1180,8 @@ do
 			TrackerTab:OpenEditorPopup();
 		end);
 
+
+		--ScrollView
 		local ScrollView = LandingPageUtil.CreateScrollViewForTab(self, -32);
 		ScrollView:SetScrollBarOffsetY(-4);
 
@@ -1174,6 +1201,7 @@ do
 		end
 
 		ScrollView:AddTemplate("GenericEntryButton", GenericEntryButton_Create, GenericEntryButton_OnAcquired, GenericEntryButton_OnRemoved);
+
 
 		TrackingList:Init();
 	end
@@ -1293,6 +1321,7 @@ do
 	end
 end
 
+
 local function CreateTrackerTab(f)
 	TrackerTab = f;
 	API.Mixin(f, TrackerTabMixin);
@@ -1301,6 +1330,7 @@ local function CreateTrackerTab(f)
 	f:SetScript("OnHide", f.OnHide);
 	f:SetScript("OnEvent", f.OnEvent);
 end
+
 
 if not addon.IS_MISTS then
 	LandingPageUtil.AddTab(

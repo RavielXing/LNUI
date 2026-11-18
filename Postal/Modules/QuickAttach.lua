@@ -4,15 +4,10 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 Postal_QuickAttach.description = L["Allows you to quickly attach different trade items types to a mail."]
 Postal_QuickAttach.description2 = L[ [[|cFFFFCC00*|r A default recipient name can be specified by right clicking on a button.
 |cFFFFCC00*|r Which bags are used by this feature can be set in the main menu.]] ]
--- Trade Goods supported itemType for C_Item.GetItemInfo() by WoW release version
--- Classic: Trade Goods(0), Reagent(5, 0)
--- BCC: Cloth(5), Leather(6), Metal & Stone(7), Meat(8), Herb(9), Enchanting(12), Jewelcrafting(4), Parts(1), Elemental(10), Devices(3), Explosives(2), Materials(13), Other(11)
--- Shadowlands: Cloth(5), Leather(6), Metal & Stone(7), Cooking(8), Herb(9), Enchanting(12), Inscription(16), Jewelcrafting(4), Parts(1), Elemental(10), Optional Reagents(18), Other(11)
-local QAButtonPos = 0 -- Needed due to lack of static variables in lua
-local QAButtonDialogInfo = "" -- Name|classID|subclassID
+local QAButtonPos = 0
+local QAButtonDialogInfo = ""
 local QAButtons
 
--- Set a button's GameTooltip
 local function SetQAButtonGameTooltip(button, toolTip)
 	button:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
@@ -24,10 +19,9 @@ local function SetQAButtonGameTooltip(button, toolTip)
 	end)
 end
 
--- Create QuickAttach button
 local function CreateQAButton(name, texture, classID, subclassID, toolTip)
 	local ofsxBase, ofsyBase, ofsyGap = 0, 0, 0
-	local scale = 0.73 -- gives good results for classic and retail
+	local scale = 0.73
 	local TempButton, QAButtonCharName
 	TempButton = CreateFrame("Button", name, SendMailFrame, "ActionButtonTemplate")
 	local buttonHeight = math.floor(TempButton:GetHeight() + 0.5)
@@ -44,7 +38,6 @@ local function CreateQAButton(name, texture, classID, subclassID, toolTip)
 	QAButtonPos = QAButtonPos + 1
 end
 
--- Hide QuickAttach Buttons
 local function Postal_QuickAttachHideButtons()
 	local i, name
 	for i = 1, #QAButtons, 1 do
@@ -53,7 +46,6 @@ local function Postal_QuickAttachHideButtons()
 	end
 end
 
--- Show QuickAttach Buttons
 local function Postal_QuickAttachShowButtons()
 	local i, name
 	for i = 1, #QAButtons, 1 do
@@ -62,7 +54,6 @@ local function Postal_QuickAttachShowButtons()
 	end
 end
 
--- Create QuickAttach buttons and hook OnClick events
 function Postal_QuickAttach:OnEnable()
 	if not Postal_QuickAttachButton1 then
 		QAButtons = {}
@@ -138,14 +129,6 @@ function Postal_QuickAttach:OnEnable()
 			table.insert(QAButtons, {"Postal_QuickAttachButton15", "Interface/Icons/Ability_Ensnare", 7, -1, L["Trade Goods"]})
 		end
 		if Postal.WOWRetail == true then
---			table.insert(QAButtons, {"Postal_QuickAttachButton1", GetSpellTexture(3908), 7, 5, L["Cloth"]})
---			table.insert(QAButtons, {"Postal_QuickAttachButton2", GetSpellTexture(2108), 7, 6, L["Leather"]})
---			table.insert(QAButtons, {"Postal_QuickAttachButton3", GetSpellTexture(2656), 7, 7, L["Metal & Stone"]})
---			table.insert(QAButtons, {"Postal_QuickAttachButton4", GetSpellTexture(2550), 7, 8, L["Cooking"]})
---			table.insert(QAButtons, {"Postal_QuickAttachButton5", GetSpellTexture(2383), 7, 9, L["Herb"]})
---			table.insert(QAButtons, {"Postal_QuickAttachButton6", GetSpellTexture(7411), 7, 12, L["Enchanting"]})
---			table.insert(QAButtons, {"Postal_QuickAttachButton7", GetSpellTexture(45357), 7, 16, L["Inscription"]})
---			table.insert(QAButtons, {"Postal_QuickAttachButton8", GetSpellTexture(25229), 7, 4, L["Jewelcrafting"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton1", 4620681, 7, 5, L["Cloth"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton2", 4620678, 7, 6, L["Leather"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton3", 4625105, 7, 7, L["Metal & Stone"]})
@@ -167,13 +150,11 @@ function Postal_QuickAttach:OnEnable()
 	Postal_QuickAttachShowButtons()
 end
 
--- Disabling modules unregisters all events/hook automatically
 function Postal_QuickAttach:OnDisable()
 	Postal_QuickAttach:UnregisterAllEvents()
 	Postal_QuickAttachHideButtons()
 end
 
--- Return how many free item slots are in the current send mail
 local function SendMailNumberOfFreeSlots()
 	local itemIndex, NumberOfFreeSlots
 	NumberOfFreeSlots = ATTACHMENTS_MAX_SEND
@@ -185,13 +166,11 @@ local function SendMailNumberOfFreeSlots()
 	return NumberOfFreeSlots
 end
 
--- Take an action based on a QuickAttach button click
 function Postal_QuickAttachButtonClick(button, classID, subclassID)
 	if (button ==  "LeftButton") then Postal_QuickAttachLeftButtonClick(classID, subclassID) end
 	if (button ==  "RightButton") then Postal_QuickAttachRightButtonClick(classID, subclassID) end
 end
 
--- Attach as many items as possible of the specified type to the current send mail.
 function Postal_QuickAttachLeftButtonClick(classID, subclassID)
 	local bagID, bindType, itemclassID, itemID, itemsubclassID, locked, numberOfSlots, slot, slotIndex
 	local name = Postal_QuickAttachGetQAButtonCharName(classID, subclassID)
@@ -263,14 +242,12 @@ function Postal_QuickAttachLeftButtonClick(classID, subclassID)
 	end
 end
 
--- Set the default recipient name to be filled in for the specified type.
 function Postal_QuickAttachRightButtonClick(classID, subclassID)
 	local name = Postal_QuickAttachGetQAButtonCharName(classID, subclassID)
 	QAButtonDialogInfo = name.."|"..classID.."|"..subclassID
 	StaticPopup_Show("POSTAL_QUICKATTACH_CHARACTER_NAME")
 end
 
--- Check if a default character name for the specified type has been set and return it.
 function Postal_QuickAttachGetQAButtonCharName(classID, subclassID)
 	local db = Postal.db.profile
 	if not (db.QuickAttach) then return "" end
@@ -285,7 +262,6 @@ function Postal_QuickAttachGetQAButtonCharName(classID, subclassID)
 	return ""
 end
 
--- Set and store a default character name for the specified type.
 local function Postal_QuickAttachSetQAButtonCharName(name, classID, subclassID)
 	local db = Postal.db.profile
 	local buttonString = ("%s|%s|%s"):format(name, classID, subclassID)
@@ -310,14 +286,13 @@ local function Postal_QuickAttachSetQAButtonCharName(name, classID, subclassID)
 	end	
 end
 
--- Define static popup for default character name dialog.
 StaticPopupDialogs["POSTAL_QUICKATTACH_CHARACTER_NAME"] = {
 	text = L["Default recipient:"],
 	button1 = ACCEPT,
 	button2 = CANCEL,
 	hasEditBox = 1,
 	maxLetters = 128,
-	editBoxWidth = 350,  -- Needed in Cata
+	editBoxWidth = 350,
 	OnAccept = function(self)
 		local name, classID, subclassID = strsplit("|", QAButtonDialogInfo)
 		name = strtrim(StaticPopup1EditBox:GetText())
@@ -344,7 +319,6 @@ StaticPopupDialogs["POSTAL_QUICKATTACH_CHARACTER_NAME"] = {
 	hideOnEscape = 1
 }
 
--- Creat QuickAttach Menu
 function Postal_QuickAttach.ModuleMenu(self, level)
 	if not level then return end
 	local info = self.info

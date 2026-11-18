@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -129,7 +128,7 @@ function RSCommandLine.SlashCommand(command, ...)
 							RSLogger:PrintMessage(value)
 						end
 					end
-
+					
 					private.refreshCustomNpcs = true
 					LibStub("AceConfigRegistry-3.0"):NotifyChange("RareScanner Custom NPCs")
 				end
@@ -145,7 +144,7 @@ function RSCommandLine.SlashCommand(command, ...)
 	else
 		RSCommandLine.PrintHelp()
 	end
-
+	
 	if (refreshMap) then
 		RSProvider.RefreshAllDataProviders()
 		RSMinimap.RefreshAllData(true)
@@ -270,7 +269,7 @@ function RSCommandLine.CmdToggleDragonGlyphs()
 	end
 end
 
-function RSCommandLine.Initialize(addon)
+function RSCommandLine.Initialize(addon) 
 	addon:RegisterChatCommand(RARESCANNER_CMD, RSCommandLine.SlashCommand)
 	addon:RegisterChatCommand(RARESCANNERS_CMD, RSCommandLine.SlashCommand)
 end

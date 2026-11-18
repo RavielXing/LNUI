@@ -1,4 +1,3 @@
-<!-- Tabs\Selling directory manifest -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Script file="Dialogs.lua" />
 

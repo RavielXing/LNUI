@@ -1,4 +1,3 @@
-
 local FOLDER_NAME, private = ...
 
 private.DRAKEWATCHER_QUESTS = {

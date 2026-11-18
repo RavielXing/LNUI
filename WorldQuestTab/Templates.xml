@@ -4,9 +4,6 @@
 
 	<Script file="Templates.lua"/>
 	
-	<!--
-		Constom Fonts
-	-->
 	<FontFamily name="WQT_NumberFontOutline" virtual="true">
 		<Member alphabet="roman">
 			<Font font="Fonts\FRIZQT__.TTF" height="10" outline="NORMAL">
@@ -59,10 +56,6 @@
 			</Font>
 		</Member>
 	</FontFamily>
-	
-	<!--
-		Container Buttons and Frames
-	-->
 	
 	<Button name="WQT_ContainerButtonTemplate" virtual="true">
 		<Mixins>

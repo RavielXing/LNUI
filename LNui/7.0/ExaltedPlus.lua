@@ -5,10 +5,8 @@ U1PLUG["ExaltedPlus"] = function()
     local factions, buln, frame = {}, function(v) return v end, CreateFrame("frame")
     ExaltedPlusFactions = {}
 
-    -- 12.1 API: 缓存 SetWatchedFaction 函数
     local SetWatchedFactionByID = C_Reputation.SetWatchedFactionByID or C_Reputation.SetWatchedFactionByIndex
 
-    -- 节流控制
     local UPDATE_THROTTLE = 0.3
     local lastFullUpdate = 0
     local pendingUpdate = false
@@ -28,14 +26,12 @@ U1PLUG["ExaltedPlus"] = function()
                 faction.max = max
                 faction.reward = reward
             else
-                -- 12.1: 清理无巅峰数据的阵营，防止表无限增长
                 factions[id] = nil
                 ExaltedPlusFactions[id] = nil
             end
         end
     end
 
-    -- 只更新指定行，不遍历整个列表
     local function UpdateRow(row)
         local fact = row.factionID and factions[row.factionID]
         if fact and fact.value and fact.max then
@@ -68,7 +64,6 @@ U1PLUG["ExaltedPlus"] = function()
         lastFullUpdate = now
         pendingUpdate = false
 
-        -- 清理已不存在的行引用，防止内存泄漏
         for id, fact in pairs(factions) do
             if fact.row and (not fact.row.GetParent or not fact.row:GetParent()) then
                 fact.row = nil
@@ -89,7 +84,6 @@ U1PLUG["ExaltedPlus"] = function()
         frame.enumfactions()
         frame.repframevis = ReputationFrame:IsVisible()
 
-        -- 只查找一次监视条，缓存结果
         if not frame.watchbar or not frame.watchbar.GetParent then
             for _, container in pairs(StatusTrackingBarManager.barContainers or {}) do
                 for _, bar in pairs(container.bars or {}) do
@@ -103,9 +97,6 @@ U1PLUG["ExaltedPlus"] = function()
         end
     end
 
-    -- OnUpdate 优化：无动画需求时直接返回；
-    -- 增加快速路径：声望面板未打开且无需监视条脉冲时，
-    -- 不遍历阵营表（日常状态下每帧仅两次布尔判断）
     frame:SetScript("OnUpdate", function(self, elapsed)
         if pendingUpdate then
             frame.update()
@@ -167,9 +158,7 @@ U1PLUG["ExaltedPlus"] = function()
     end
 
     hooksecurefunc("EmbeddedItemTooltip_SetItemByQuestReward", function()
-        -- 12.1: 减少不必要的全量更新，只做最小化数据刷新
         frame.enumfactions()
-        -- FIX: 安全获取鼠标焦点，兼容 11.0+ (GetMouseFocus 已移除)
         local mf
         if GetMouseFoci then
             local foci = GetMouseFoci()
@@ -187,7 +176,6 @@ U1PLUG["ExaltedPlus"] = function()
     end)
 
     hooksecurefunc(ReputationEntryMixin, "Initialize", function(row)
-        -- 12.1 关键优化：不再调用昂贵的 frame.update()，只更新当前行
         if row.factionID and C_Reputation.IsFactionParagon(row.factionID) then
             factions[row.factionID] = factions[row.factionID] or {}
             factions[row.factionID].row = row
@@ -196,7 +184,6 @@ U1PLUG["ExaltedPlus"] = function()
         end
     end)
 
-    -- 延迟全量更新，降低峰值
     local updateTimer
     local function QueueUpdate()
         if updateTimer then return end
@@ -206,14 +193,13 @@ U1PLUG["ExaltedPlus"] = function()
         end)
     end
 
-    -- 经验条/声望条变更时队列更新
     hooksecurefunc(StatusTrackingBarManager, "UpdateBarsShown", QueueUpdate)
 
     ExaltedPlusLastFactions = {}
     local lastFactionCacheTime = 0
     function EP_RefreshAllFactions()
         local now = GetTime()
-        if now - lastFactionCacheTime < 1 then return end  -- 1秒节流
+        if now - lastFactionCacheTime < 1 then return end
         lastFactionCacheTime = now
         wipe(ExaltedPlusLastFactions)
         for i = 1, C_Reputation.GetNumFactions() do
@@ -245,13 +231,10 @@ U1PLUG["ExaltedPlus"] = function()
         local watchedFactionData = C_Reputation.GetWatchedFactionData()
         local oldName = watchedFactionData and watchedFactionData.name
 
-        -- 修复: 读取子选项"满级后自动追踪刚提升的声望"(autotrace)，
-        -- 关闭该选项后不再自动追踪刚提升的声望。
         local autoTrace = U1GetCfgValue and U1GetCfgValue("LNui", "ExaltedPlus/autotrace", true)
-        if autoTrace == nil then autoTrace = true end -- 读取失败时按默认开启处理
+        if autoTrace == nil then autoTrace = true end
 
         if autoTrace and UnitLevel("player") == MAX_PLAYER_LEVEL and not isGuild and oldName ~= faction then
-            -- 12.1: 优先使用 ID 设置，避免按索引的不可靠性
             if SetWatchedFactionByID then
                 SetWatchedFactionByID(info.id)
             elseif C_Reputation.SetWatchedFactionByIndex then
@@ -271,7 +254,6 @@ U1PLUG["ExaltedPlus"] = function()
     end
 
     ChatFrame_AddMessageEventFilter('CHAT_MSG_COMBAT_FACTION_CHANGE', function(_, _, msg, ...)
-        -- 预编译 pattern 减少 GC
         local kind, name, added = 1, strmatch(msg, gsub(FACTION_STANDING_INCREASED_GENERIC, "%%%d?$?s", "(.+)"))
         if not name then
             kind, name, added = 2, strmatch(msg, (gsub(FACTION_STANDING_INCREASED, "%%[ds]", "(.+)")))

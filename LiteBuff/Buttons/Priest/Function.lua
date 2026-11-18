@@ -8,4 +8,4 @@ button:SetSpell(1706)
 button:SetAttribute("spell", button.spell)
 button:RequireSpell(1706)
 button:SetFlyProtect("type1", "spell")
-
+

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -87,7 +86,6 @@ function WorldMapOptionsButtonMixin:AddGroupButton(group, level)
     end
 
     if group.name == 'misc' then
-
         for coord, node in pairs(map.nodes) do
             if node.group[1] == group then
                 icon = node.icon
@@ -335,11 +333,9 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
                 end
             }, 2)
         else
-
             self:AddGroupOptions(L_UIDROPDOWNMENU_MENU_VALUE, 2)
         end
     elseif level == 3 then
-
         self:AddGroupOptions(L_UIDROPDOWNMENU_MENU_VALUE, 3)
     end
 end

@@ -70,7 +70,6 @@ local conflictCheckFrame = CreateFrame("Frame")
 conflictCheckFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 conflictCheckFrame:SetScript("OnEvent", function(self, event, ...)
   if event == "PLAYER_ENTERING_WORLD" then
-
     for _, candidate in pairs(candidates) do
       if candidate.detected then
         candidate.onDetect()
@@ -88,7 +87,6 @@ function MDT:CheckAddonConflicts()
     local candidate = candidates[name]
     if loaded and candidate then
       if candidate.version then
-
         local version = C_AddOns.GetAddOnMetadata(i, "Version"):gsub("%.", "")
         local versionNum = tonumber(version)
         candidate.detected = versionNum ~= nil and versionNum <= candidate.version
@@ -108,7 +106,6 @@ end
 
 function MDT:ShowConflictFrame()
   local labelText = L["conflictPrompt"]
-
   for _, candidate in pairs(candidates) do
     if candidate.detected then
       local updateNote = "\n- |cFFFF0000"..candidate.name.."|r"

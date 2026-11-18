@@ -70,7 +70,6 @@ local function CreatePane()
     P.Point(sideDD, "TOPLEFT", enabledCB, "TOPLEFT", 0, -55)
     sideDD:SetItems({
 
-        --! translated as the MOUSE buttons ("左键" / "右键"), not as directions
         {["text"] = L["LEFT"], ["value"] = "left", ["onClick"] = function() Save("side", "left") end},
         {["text"] = L["RIGHT"], ["value"] = "right", ["onClick"] = function() Save("side", "right") end},
     })

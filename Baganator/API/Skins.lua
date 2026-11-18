@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 addonTable.Utilities.OnAddonLoaded("Masque", function()

@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local ADDON_NAME, private = ...
@@ -80,7 +79,6 @@ local function ShadowlandsPrePatch_AddNextSpawningTimerCell(tooltip, npcID)
 end
 
 function RareScanner:ShadowlandsPrePatch_Initialize()
-
 	if (not RSConstants.EVENTS[RSConstants.SHADOWLANDS_PRE_PATCH_EVENT]) then
 		return
 	end
@@ -88,10 +86,10 @@ function RareScanner:ShadowlandsPrePatch_Initialize()
 	local original_AddAlert = RSButtonHandler.AddAlert
 	function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		original_AddAlert(button, vignetteInfo, isNavigating)
-
+		
 		local _, _, _, _, _, id, _ = strsplit("-", vignetteInfo.objectGUID);
 		local entityID = tonumber(id)
-
+		
 		if (not entityID) then
 			return
 		end

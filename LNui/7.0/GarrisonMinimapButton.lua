@@ -1,6 +1,3 @@
---[[------------------------------------------------------------
-职业大厅按钮处理 2016.9
----------------------------------------------------------------]]
 local ProcessGarrisonLandingPageMMB = function()
     if LibDBIcon10_GLPMMB then return end
     local LibDBIcon = LibStub("LibDBIcon-1.0")
@@ -65,7 +62,6 @@ local ProcessGarrisonLandingPageMMB = function()
     hooksecurefunc(glpmmb, "Hide", function() glpmmb:ClearAllPoints() glpmmb:SetAllPoints(dbicon) dbicon:Hide() end)
     if glpmmb:IsShown() then dbicon:Show() else dbicon:Hide() end
 
-    --其他动画不用设置
     GarrisonLandingPageMinimapButton.LoopingGlow:SetSize(36,36)
 
 end

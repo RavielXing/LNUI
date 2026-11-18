@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 local LibStub = _G.LibStub
 
@@ -62,25 +61,25 @@ function RSContainerDB.IncreaseTimesOpened(containerGUID)
 	if (not containerGUID) then
 		return
 	end
-
+	
 	local _, _, _, _, _, id = strsplit("-", containerGUID)
 	local containerID = id and tonumber(id) or nil
-
+	
 	if (not containerID) then
 		return
 	end
-
+	
 	if (not private.dbglobal.container_counters) then
 		private.dbglobal.container_counters = {}
 	end
-
+	
 	if (previousOpenedGuids[containerGUID]) then
 		return
 	end
-
+	
 	private.dbglobal.container_counters[containerID] = (private.dbglobal.container_counters[containerID] or 0) + 1
 	previousOpenedGuids[containerGUID] = true
-
+	
 	C_Timer.After(60, function()
 		previousOpenedGuids[containerGUID] = nil
 	end)
@@ -125,7 +124,7 @@ function RSContainerDB.GetInternalContainerInfoByMapID(containerID, mapID)
 					return containerInfo
 				end
 			end
-
+			
 			for internalMapID, zoneInfo in pairs (RSContainerDB.GetInternalContainerInfo(containerID).zoneID) do
 				if (RSMapDB.IsMapInParentMap(mapID, internalMapID)) then
 					local containerInfo = {}
@@ -170,12 +169,11 @@ function RSContainerDB.GetInternalContainerCoordinates(containerID, mapID)
 end
 
 function RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
-
 	local playerMapPosition = C_Map.GetPlayerMapPosition(mapID, "player")
 	local playerx, playery
 	if (playerMapPosition) then
 		playerx, playery = playerMapPosition:GetXY()
-
+		
 		if (not playerx or not playery) then
 			local playerMapID = C_Map.GetBestMapForUnit("player")
 			playerMapPosition = C_Map.GetPlayerMapPosition(playerMapID, "player")
@@ -185,7 +183,7 @@ function RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
 			end
 		end
 	end
-
+	
 	if (playerx and playery) then
 		local overlay = RSContainerDB.GetInternalContainerOverlay(containerID, mapID)
 		if (overlay) then
@@ -201,18 +199,17 @@ function RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
 					coords[distance].y = yo
 				end
 			end
-
+			
 			if (RSUtils.GetTableLength(distances) > 0) then
 				local minDistance = min(unpack(distances))
 				return coords[minDistance].x, coords[minDistance].y
 			end
 		end
 	end
-
+	
 	local x, y = RSContainerDB.GetInternalContainerCoordinates(containerID, mapID)
 	if (x and y) then
 		return x, y
-
 	else
 		return playerx, playery
 	end
@@ -274,7 +271,7 @@ function RSContainerDB.IsDisabledEvent(containerID)
 		local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 		return containerInfo and containerInfo.event and not RSTimeUtils.IsHolidayEventActive(containerInfo.event)
 	end
-
+	
 	return false
 end
 
@@ -413,7 +410,6 @@ end
 
 function RSContainerDB.GetContainerName(containerID)
 	if (containerID) then
-
 		if (containerID == 408719) then
 			private.dbglobal.object_names[GetLocale()][containerID] = AL[string.format("CONTAINER_%s", containerID)]
 			return AL[string.format("CONTAINER_%s", containerID)]
@@ -625,15 +621,13 @@ end
 function RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID, includeSubmaps)
 	local containerIDs = RSContainerDB.GetContainerIDsByMapID(mapID, includeSubmaps)
 	local containerIDsWithNames = nil
-
+	
 	if (RSUtils.GetTableLength(containerIDs) > 0) then
 		containerIDsWithNames = {}
 		for _, containerID in ipairs(containerIDs) do
 			local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 			if (containerInfo and containerInfo.prof and not RSProfessionDB.HasPlayerProfession(containerInfo.prof)) then
-
 			elseif (RSContainerDB.IsDisabledEvent(containerID)) then
-
 			else
 				local containerName = RSContainerDB.GetContainerName(containerID)
 				if (containerName) then
@@ -643,10 +637,10 @@ function RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID, includeSubma
 				end
 			end
 		end
-
+		
 		return containerIDsWithNames
 	end
-
+	
 	return containerIDsWithNames
 end
 
@@ -671,16 +665,16 @@ function RSContainerDB.IsRepeatable(containerID)
 	if (containerInfo and containerInfo.repeatable) then
 		return true
 	end
-
+	
 	return false
 end
 
 function RSContainerDB.GetFinalContainerID(containerPreEventID)
 	local containerID = tonumber(containerPreEventID)
-
+	
 	while (RSConstants.CONTAINERS_WITH_PRE_EVENT[containerID]) do
 		containerID = RSConstants.CONTAINERS_WITH_PRE_EVENT[containerID]
 	end
-
+	
 	return containerID
 end

@@ -42,7 +42,7 @@ map.nodes[40802920] = Rare({
     }
 })
 
-map.nodes[64405070] = ns.node.AnniversaryRare({
+map.nodes[62105840] = ns.node.AnniversaryBoss({
     id = 167749,
     quest = 60214,
     rewards = {
@@ -59,8 +59,29 @@ map.nodes[64405070] = ns.node.AnniversaryRare({
         Transmog({item = 186467, slot = L['gun']}),
         Transmog({item = 186466, slot = L['2h_axe']}),
         Transmog({item = 186468, slot = L['dagger']}),
-        Spacer(), Mount({item = 186469, id = 293}),
+        Spacer(),
+        Mount({item = 186469, id = 293}),
+        Mount({item = 208572, id = 1798}),
+        Mount({item = 43959, id = 286, faction = 'Alliance'}),
+        Mount({item = 44083, id = 287, faction = 'Horde'}),
         Toy({item = 186501})
+    }
+})
+
+map.nodes[33705560] = ns.node.AnniversaryBoss({
+    id = 226646,
+    quest = 84282,
+    rewards = {
+        Mount({item = 87771, id = 473})
+    }
+})
+
+map.nodes[46002890] = ns.node.AnniversaryBoss({
+    id = 227257,
+    quest = 84256,
+    rewards = {
+        Mount({item = 43959, id = 286, faction = 'Alliance'}),
+        Mount({item = 44083, id = 287, faction = 'Horde'})
     }
 })
 

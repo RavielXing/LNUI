@@ -3,14 +3,9 @@ local Postal_CarbonCopy = Postal:NewModule("CarbonCopy", "AceEvent-3.0", "AceHoo
 local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 Postal_CarbonCopy.description = L["Allows you to copy the contents of a mail."]
 
--- luacheck: globals InboxFrame OpenMailScrollFrame
-
 function Postal_CarbonCopy:OnEnable()
-	-- 12.1.5: OpenMail_Update 全局函数已移除，不再 Hook。
-	-- 改为监听 MAIL_INBOX_UPDATE，在邮件内容变化时刷新按钮。
 	self:RegisterEvent("MAIL_INBOX_UPDATE", "OpenMail_Update")
 
-	-- 如果邮件已经打开，主动刷新一次
 	if InboxFrame and InboxFrame.openMailID then
 		self:OpenMail_Update()
 	end
@@ -27,7 +22,6 @@ function Postal_CarbonCopy:OpenMail_Update()
 	if not InboxFrame.openMailID then return end
 	local bodyText, _, _, isInvoice = GetInboxText(InboxFrame.openMailID)
 
-	-- Show or hide the button as necessary
 	if isInvoice or (bodyText and #bodyText > 0) then
 		if self.CreateButton then
 			self:CreateButton()
@@ -41,7 +35,6 @@ function Postal_CarbonCopy:OpenMail_Update()
 end
 
 function Postal_CarbonCopy:CopyMail()
-	-- Build the string
 	local _, _, sender, subject = GetInboxHeaderInfo(InboxFrame.openMailID)
 	sender = FROM.." "..(sender or UNKNOWN).."\r\n"
 	subject = MAIL_SUBJECT_LABEL.." "..subject.."\r\n\r\n"
@@ -77,7 +70,6 @@ function Postal_CarbonCopy:CopyMail()
 		end
 	end
 
-	-- Copy to frame
 	if Postal.CreateAboutFrame then
 		Postal:CreateAboutFrame()
 	end

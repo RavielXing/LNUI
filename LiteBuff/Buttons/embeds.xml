@@ -46,11 +46,9 @@
 	<Script file="Shaman\Shields.lua"/>
 	<Script file="Shaman\Weapon.lua"/>
 
-
 	<Script file="Evoker\GroupAura.lua"/>
 
 	<Script file="DemonHunter\Function.lua"/>
-
 
         <Script file="Common\ConsumableScan.lua"/>
         <Script file="Common\ItemWheelButton.lua"/>

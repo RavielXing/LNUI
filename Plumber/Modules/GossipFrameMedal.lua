@@ -1,4 +1,4 @@
-
+-- Replace default gossip icon with Dragonriding course medal
 local _, addon = ...
 
 local EL = CreateFrame("Frame");
@@ -8,6 +8,11 @@ local UnitName = addon.API.Secret_GetUnitName;
 
 local RACE_TIMES = "^Race Times";
 local Timekeepers = {};
+
+-- Due to secrets we will hardcode these names
+-- local SpecialNPCs = {
+-- 	234643,     --Omtroid, Ecological Succession
+-- };
 
 local RankIcons = {
 	[1] = "Interface\\AddOns\\Plumber\\Art\\GossipIcons\\Medal_Gold",
@@ -20,6 +25,7 @@ local function IsDragonRacingNPC()
 	local name = UnitName("npc");
 	return name and Timekeepers[name] == true
 end
+
 
 do
 	local locale = GetLocale();
@@ -125,6 +131,7 @@ do
 	end
 end
 
+
 local function UpdateGossipIcons_Default(ranks)
 	local f = GossipFrame;
 
@@ -154,6 +161,7 @@ end
 
 local UpdateGossipIcons = UpdateGossipIcons_Default;
 
+
 local function ProcessLines(...)
 	local n = select('#', ...);
 	local i = 1;
@@ -165,8 +173,8 @@ local function ProcessLines(...)
 	while i < n do
 		line = select(i, ...);
 
-		if match(line, "[Cc][Ff][Ff][Ff][Ff][Dd]100") then
-			i = i + 1;
+		if match(line, "[Cc][Ff][Ff][Ff][Ff][Dd]100") then  --title: Normal, Advanced, Reverse, etc.
+			i = i + 1;  --player record follows the title
 			line = select(i, ...);
 			medal = match(line, "medal%-small%-(%a+)");
 			if medal then
@@ -180,9 +188,9 @@ local function ProcessLines(...)
 					rankID = 4;
 				end
 			else
-
+				--No Attempts
 				rankID = 4;
-				i = i + 1;
+				i = i + 1;  --Gold time follows player record (if not reached gold)
 			end
 			ranks[k] = rankID;
 			k = k + 1;
@@ -194,7 +202,7 @@ local function ProcessLines(...)
 		EL:QueryAuraTooltipInto();
 	else
 		UpdateGossipIcons(ranks);
-		EL:QueryAuraTooltipInto();
+		EL:QueryAuraTooltipInto();    --Sometimes the tooltip data is partial so we keep querying x times
 	end
 end
 
@@ -204,7 +212,7 @@ local function ProcessAuraByAuraInstanceID(auraInstanceID)
 		EL:WatchDataInstanceID(info.dataInstanceID);
 		ProcessLines(strsplit("\r", info.lines[2].leftText));
 	else
-
+		--Tooltip data not ready
 		EL:QueryAuraTooltipInto(auraInstanceID)
 	end
 end
@@ -218,7 +226,7 @@ local function EL_OnUpdate(self, elapsed)
 
 		if self.auraInstanceID then
 			ProcessAuraByAuraInstanceID(self.auraInstanceID);
-
+			--print("Delayed Process")
 		end
 	end
 end
@@ -255,15 +263,18 @@ function EL:WatchDataInstanceID(dataInstanceID)
 	end
 end
 
+
+
 local function ProcessFunc(auraInfo)
 	if auraInfo.icon == 237538 then
-
+		--API.SaveLocalizedText(auraInfo.name);
 		if string.find(auraInfo.name, RACE_TIMES) then
 			ProcessAuraByAuraInstanceID(auraInfo.auraInstanceID);
 			return true
 		end
 	end
 end
+
 
 function EL:UpdateRaceTimesFromAura()
 	if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
@@ -277,6 +288,7 @@ function EL:UpdateRaceTimesFromAura()
 	AuraUtil.ForEachAura(unit, filter, nil, ProcessFunc, usePackedAura);
 end
 
+
 local function EL_OnEvent(self, event, ...)
 	if event == "GOSSIP_SHOW" then
 		if IsDragonRacingNPC() then
@@ -286,7 +298,7 @@ local function EL_OnEvent(self, event, ...)
 			EL:ResetQueryCounter();
 			EL:UpdateRaceTimesFromAura();
 		end
-
+		--API.SaveLocalizedText(UnitName("npc"));
 	elseif event == "GOSSIP_CLOSED" then
 		self:PostDataFullyRetrieved();
 
@@ -309,6 +321,7 @@ local function EL_OnEvent(self, event, ...)
 		end
 	end
 end
+
 
 local TEMP_RANKS;
 
@@ -343,6 +356,8 @@ function EL:EnableModule()
 	self:RegisterEvent("GOSSIP_SHOW");
 	self:SetScript("OnEvent", EL_OnEvent);
 
+
+	--Find compatible addons
 	local IsAddOnLoaded = C_AddOns.IsAddOnLoaded;
 
 	if IsAddOnLoaded("Immersion") then
@@ -353,6 +368,7 @@ function EL:EnableModule()
 		end
 	end
 
+	--addon.API.LoadCreatureNameWithCallback(SpecialNPCs, OnCreatureNameReceived);
 end
 
 function EL:DisableModule()
@@ -370,6 +386,7 @@ local function EnableModule(state)
 		EL:DisableModule();
 	end
 end
+
 
 do
 	local L = addon.L;

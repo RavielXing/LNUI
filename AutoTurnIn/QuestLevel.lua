@@ -1,14 +1,4 @@
 
--- 【目标追踪器（ObjectiveTrackerFrame）taint 约定，勿破坏】
--- 12.1.x 里暴雪追踪器每次排版都会走 ShouldShowMawBuffs()，它内部直接调用
--- C_UnitAuras.GetAuraDataByIndex("player", 1, "MAW")。追踪器的执行一旦被插件污染，
--- 就会反复抛 "Auras cannot be accessed when secret while tainted by '...'"，
--- LayoutContents 中断，任务进度卡住（WoWUIBugs #882）。
-
--- 因此本文件对追踪器只做「读」：读 module.usedBlocks / block.HeaderText 的位置，
--- 绝不写入追踪器或它的模块，不把任何框体挂进它的框体树，也不 hook 它的任何函数。
--- 等级标签全部画在我们自己的 trackerOverlay 上（父框体是 UIParent）。
-
 AutoTurnIn.QuestLevelFormat = "[%d] %s"
 AutoTurnIn.WatchFrameLevelFormat = "[%d%s%s]"
 AutoTurnIn.QuestTypesIndex = {
@@ -80,8 +70,10 @@ local function HookTitleText(fontString, getQuestID)
 	hookedText[fontString] = true
 	local updating, previousQuestID, previousText, previousResult
 	hooksecurefunc(fontString, "SetText", function(_, text)
-		-- 秘文光环阶段（副本/场景战役）里不要回写暴雪的任务日志标题：
-		-- 这时的 SetText/等级数据都可能被 secret 挡住，硬写只会制造新的污染。
+		local profile = AutoTurnIn.db and AutoTurnIn.db.profile
+		if not (profile and profile.enabled and profile.questlevel) then
+			return
+		end
 		if AutoTurnIn:ShouldHoldTrackerWork() then
 			return
 		end
@@ -100,7 +92,7 @@ local function HookTitleText(fontString, getQuestID)
 		previousQuestID, previousText, previousResult = questID, originalText, result
 		if result ~= text then
 			updating = true
-			fontString:SetText(result)
+			AutoTurnIn:SecureCall(fontString.SetText, fontString, result)
 			updating = false
 		end
 	end)
@@ -192,7 +184,6 @@ function AutoTurnIn:UpdateQuestLevelOverlay()
 		return
 	end
 	local profile = self.db and self.db.profile
-	-- 未开启时不碰追踪器：连 module 都不读。
 	if not (profile and profile.enabled and profile.watchlevel) then
 		for i = 1, #trackerLabels do
 			trackerLabels[i]:Hide()
@@ -205,18 +196,10 @@ function AutoTurnIn:UpdateQuestLevelOverlay()
 		return
 	end
 
-	-- 秘文光环阶段（副本/场景战役/地下堡）里暴雪追踪器的排版本来就脆弱，
-	-- 这时候连它的数据都不要去碰：读取过程中任何一个 secret 值都可能把
-	-- 这条链弄脏，进而让 ShouldShowMawBuffs() 报错（WoWUIBugs #882）。
-	-- 等级标签是静态信息，等脱离该状态后下一帧自然就补上了。
 	if AutoTurnIn:ShouldHoldTrackerWork() then
 		return
 	end
 
-	-- 只读遍历暴雪追踪器模块里已有的 block，取标题文字的位置，把等级标签画到我们
-	-- 自己的 trackerOverlay 上。全程不写入 block / module / 追踪器，也不把标签挂进
-	-- 追踪器，避免污染追踪器排版（否则会触发 ShouldShowMawBuffs() ->
-	-- GetAuraDataByIndex() 的 secret 报错，WoWUIBugs #882）。
 	local count = 0
 	for _, name in ipairs(trackerModuleNames) do
 		local module = _G[name]

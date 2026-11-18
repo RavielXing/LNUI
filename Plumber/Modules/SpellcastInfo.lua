@@ -1,3 +1,4 @@
+-- Show the info of your target's spell that's being cast
 
 local _, addon = ...
 if addon.IS_RETAIL then return end;
@@ -5,13 +6,13 @@ if addon.IS_RETAIL then return end;
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
-local GetUnitIDGeneral = API.GetUnitIDGeneral;
+local GetUnitIDGeneral = API.GetUnitIDGeneral;      --Creature/Pet/GameObject/Vehicle
 
-local IMPORTANT_CAST_TIME = 1000;
+local IMPORTANT_CAST_TIME = 1000;                   --Important spell (millisecond). No info when the cast/channel time is below this value
 
-local IsInInstance = IsInInstance;
+local IsInInstance = IsInInstance;                  --Save open world boss unit
 local UnitExists = UnitExists;
-local UnitIsBossMob = UnitIsBossMob;
+local UnitIsBossMob = UnitIsBossMob;                --Don't save boss spell
 local UnitCastingInfo = UnitCastingInfo;
 local UnitChannelInfo = UnitChannelInfo;
 local DoesSpellExist = C_Spell.DoesSpellExist;
@@ -19,8 +20,10 @@ local tsort = table.sort;
 local pairs = pairs;
 local ipairs = ipairs;
 
+
 local CURRENT_UID = nil;
-local TOOLTIP_SPELL_ID = true;
+local TOOLTIP_SPELL_ID = true;          --Add spellID to our tooltip (Controlled by PlumberDB.SpellcastingInfoSpellID)
+
 
 local function GetUnitCastingSpellID(unit)
 	local _, spellID;
@@ -30,6 +33,7 @@ local function GetUnitCastingSpellID(unit)
 	end
 	return spellID
 end
+
 
 local SpellDatabase = {};
 do
@@ -118,13 +122,18 @@ do
 	end
 end
 
+
 local EL = CreateFrame("Frame");
 do
 	local SpellEvents = {
 		"UNIT_SPELLCAST_CHANNEL_START",
 		"UNIT_SPELLCAST_START",
-		"UNIT_SPELLCAST_SUCCEEDED",
+		"UNIT_SPELLCAST_SUCCEEDED",         --Instant spells don't trigger START
 
+		--"UNIT_SPELLCAST_CHANNEL_STOP",
+		--"UNIT_SPELLCAST_STOP",
+		--"UNIT_SPELLCAST_EMPOWER_START",   --Unused by monsters?
+		--"UNIT_SPELLCAST_EMPOWER_STOP",
 	};
 
 	function EL:OnEvent(event, ...)
@@ -179,21 +188,23 @@ do
 		self:UnregisterEvent("PLAYER_TARGET_CHANGED");
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD");
 		self:UnregisterEvent("ZONE_CHANGED_NEW_AREA");
-
+		--Keep PLAYER_LOGOUT so it saves sessionData
 	end
 
 	function EL:ProcessSpellcast(unitTarget, castGUID, spellID)
-
+		--local name, text, texture, startTimeMS, endTimeMS, isTradeSkill, castID, notInterruptible, spellID2 = UnitCastingInfo(self.unit);
+		--return self:EvaluateSpell(endTimeMS, startTimeMS, text, texture, spellID or spellID2, notInterruptible);
 		SpellDatabase:AddSpell(CURRENT_UID, spellID);
 	end
 
 	function EL:ProcessSpellChannel(unitTarget, castGUID, spellID)
-
+		--local name, text, texture, startTimeMS, endTimeMS, isTradeSkill, notInterruptible, spellID2, isEmpowered, numEmpowerStages = UnitChannelInfo(self.unit);
+		--return self:EvaluateSpell(endTimeMS, startTimeMS, text, texture, spellID or spellID2, notInterruptible);
 		SpellDatabase:AddSpell(CURRENT_UID, spellID);
 	end
 
 	function EL:EvaluateSpell(endTimeMS, startTimeMS, text, texture, spellID, notInterruptible)
-
+		--Unused
 		if (not spellID) or (endTimeMS - startTimeMS < IMPORTANT_CAST_TIME) then
 			return
 		end
@@ -205,8 +216,9 @@ do
 	end
 end
 
+
 local SpellBarOverlayMixin = {};
-do
+do  --CastingBar / SpellBar
 	function SpellBarOverlayMixin:OnEvent(event, ...)
 		if self:IsMouseMotionFocus() then
 			self:OnEnter();
@@ -273,7 +285,7 @@ local function AttachFrameToCastingBar(bar, overlay)
 	end
 
 	if bar.Icon and false then
-
+		--We temporarily disable this because we might encounter negative area if the icon is on the right
 		f:SetPoint("TOPLEFT", bar.Icon, "TOPLEFT", 0, 0);
 	else
 		f:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0);
@@ -283,8 +295,9 @@ local function AttachFrameToCastingBar(bar, overlay)
 	return f
 end
 
+
 local ModifyUnitPopupMenu;
-do
+do  --UnitPopup / Menu
 	local GetSpellTexture = C_Spell.GetSpellTexture;
 	local GetSpellName = C_Spell.GetSpellName;
 
@@ -302,7 +315,7 @@ do
 	end
 
 	local function SubmenuButtonResponder(data, menuInputData, menu)
-		return 1
+		return 1    --MenuResponse.Open
 	end
 
 	local function Menu_OnLeave()
@@ -328,6 +341,7 @@ do
 
 					if spells then
 						rootDescription:CreateDivider();
+						--rootDescription:CreateTitle("Bestiary");
 
 						local submenu = rootDescription:CreateButton(L["Abilities"]);
 
@@ -406,14 +420,16 @@ do
 	end
 end
 
-local AttachedBars = {
 
+local AttachedBars = {
+	--[GlobalName] = {unit = unit},
 	TargetFrameSpellBar = {unit = "target"},
 	FocusFrameSpellBar = {unit = "focus"},
 
 	ElvUF_Target_CastBar = {unit = "target"},
 	ElvUF_Focus_CastBar = {unit = "focus"},
 };
+
 
 local function EnableModule(state)
 	if state then
@@ -445,6 +461,7 @@ local function EnableModule(state)
 	ModifyUnitPopupMenu(state);
 	TOOLTIP_SPELL_ID = PlumberDB and PlumberDB.SpellcastingInfoSpellID ~= false;
 end
+
 
 do
 	local moduleData = {

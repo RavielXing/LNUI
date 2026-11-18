@@ -1,4 +1,3 @@
-
 local AddonName, AddonTable = ...
 local Addon = LibStub('AceAddon-3.0'):NewAddon(AddonTable, AddonName, 'AceEvent-3.0', 'AceConsole-3.0')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -152,7 +151,6 @@ function Addon:Load()
         end
     end
 
-    self.Frame:ForEach('RestoreAnchor')
     self:GetModule('ButtonThemer'):Reskin()
 
     self.callbacks:Fire('LAYOUT_LOADED')
@@ -244,7 +242,6 @@ function Addon:GetDatabaseDefaults()
     return {
         profile = {
             possessBar = self:IsGameType("vanilla") and "pet" or 1,
-
             applyButtonTheme = true,
             sticky = true,
             linkedOpacity = false,
@@ -257,10 +254,10 @@ function Addon:GetDatabaseDefaults()
             showTooltipsCombat = true,
             showSpellGlows = true,
             showSpellAnimations = true,
+            splitTotemBars = false,
             useOverrideUI = not self:IsGameType('vanilla'),
 
             ab = {
-
                 count = 8,
                 length = NUM_ACTIONBAR_BUTTONS,
                 rightClickUnit = "player"
@@ -290,7 +287,6 @@ function Addon:GetDatabaseDefaults()
 end
 
 function Addon:UpgradeDatabase()
-
     if self.db.global.configVersion == nil then
         self.db.global.configVersion = self.DB_SCHEMA_VERSION
     end
@@ -714,6 +710,19 @@ function Addon:ThemingButtons()
     return self.db.profile.applyButtonTheme
 end
 
+function Addon:SetSplitTotemBars(enable)
+    enable = enable and true or false
+
+    if enable ~= self.db.profile.splitTotemBars then
+        self.db.profile.splitTotemBars = enable
+        self.callbacks:Fire('SPLIT_TOTEM_BARS_CHANGED', enable)
+    end
+end
+
+function Addon:SplittingTotemBars()
+    return self.db.profile.splitTotemBars
+end
+
 function Addon:SetOverrideBar(id)
     local prevBar = self:GetOverrideBar()
 
@@ -828,7 +837,6 @@ function Addon:GetAlignmentGridSize()
 end
 
 function Addon:GetAlignmentGridScale()
-
     local gridScale = GetScreenHeight() / (Addon:GetAlignmentGridSize() * 2)
     return gridScale, gridScale
 end

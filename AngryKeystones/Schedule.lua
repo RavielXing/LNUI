@@ -7,7 +7,6 @@ local requestPartyKeystones
 
 local affixSchedule = {
 
-	-- Information from(资料来自)：https://www.wowhead.com/guide/midnight/mythic-plus-season-1-overview
 	{ [1] = 165, [2] = 162, [3] = 10, [4] = 9 , [5] = 147, },
 	{ [1] = 165, [2] = 158, [3] = 9 , [4] = 10, [5] = 147, },
 	{ [1] = 165, [2] = 160, [3] = 10, [4] = 9 , [5] = 147, },

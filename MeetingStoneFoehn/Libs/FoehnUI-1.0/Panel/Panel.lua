@@ -1,32 +1,22 @@
--- 主窗：外框用暴雪的PortraitFrameTemplate（见Panel.xml），中间一块内嵌底（Inset），底下一排页签。
--- 各页面用RegisterPanel登记进来，点页签切换；每页可以有自己的上下留白（内嵌底跟着挪）。
--- 只服务集合石：页签只有窗口底下这一种，页面登记只认业务用到的几种参数。
 local UI = LibStub('FoehnUI-1.0')
 
 local PanelMixin = UI:NewMixin('PanelMethods')
 
 local DEFAULT_TOP, DEFAULT_BOTTOM = 60, 26
 local DEFAULT_PADDING = 10
--- 页签排在窗口底边下面：第一颗的左下角离窗口左下角(10, -30)。
 local TAB_LEFT, TAB_DROP = 10, -30
--- 模板整个缺了时自己补的标题字和关闭钮的位置。
 local TITLE_Y = -4
 local CLOSE_X = -1
--- 暴雪模板把石头底放在BACKGROUND子层-1，比内嵌底的大理石底（-5）高，会把它盖住；压到-6，跟暴雪带内嵌底的窗口一样。
 local ROCK_SUBLEVEL = -6
 
--- 主窗靠的暴雪件（Art.lua里兜底为panelNative的那些）缺了时，整窗换成纯色：窗口底、标题条、1像素边、内嵌底。
--- 建窗时就定，不会建到一半再换；平时一张纹理都不多。
 local SOLID_FRAME = { 0.045, 0.04, 0.035, 1 }
 local SOLID_TITLE = { 0.09, 0.085, 0.075, 1 }
 local SOLID_EDGE = { 0.28, 0.24, 0.18, 1 }
 local SOLID_INSET = { 0.02, 0.02, 0.025, 0.95 }
--- 要藏掉的暴雪件（PortraitFrameTemplate里的子键）。头像圈也藏：边框没了它会悬在左上角，眼睛按钮回到窗口左上。
 local FRAME_ART_KEYS = { 'Bg', 'TopTileStreaks', 'NineSlice', 'PortraitContainer' }
 
 local function OnShow(self)
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
-    -- 头一回打开时还没选过页，默认第一页；开着的时候用代码选过的，保持那一页。
     if not self.selectedPage and self.pages[1] then
         self:SelectTab(1)
     else
@@ -38,7 +28,6 @@ local function OnHide()
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
 end
 
--- 关闭钮只藏自己这个窗口，不走暴雪的HideUIPanel（窗口没进暴雪的面板管理，战斗里调它还会被拦）。
 local function CloseOnClick(button)
     button:GetParent():Hide()
 end
@@ -49,7 +38,6 @@ local function Solid(frame, layer, color, sublevel)
     return texture
 end
 
--- 一条1像素的边：贴着窗口的哪条边（point1、point2）、往外挪多少。
 local function Edge(frame, point1, point2, x, y, vertical)
     local edge = Solid(frame, 'OVERLAY', SOLID_EDGE)
     edge:SetPoint(point1, x, y)
@@ -61,7 +49,6 @@ local function Edge(frame, point1, point2, x, y, vertical)
     end
 end
 
--- 换纯色：藏掉暴雪的件，铺自己的色块。模板在（只是图集缺）就用它的标题字和关闭钮；两样都没有时补最简的。
 local function UseSolidArt(self)
     for _, key in ipairs(FRAME_ART_KEYS) do
         local region = self[key]
@@ -117,7 +104,6 @@ function PanelMixin:Constructor()
         UseSolidArt(self)
     else
         self.Bg:SetDrawLayer('BACKGROUND', ROCK_SUBLEVEL)
-        -- PortraitFrameTemplate把标题放在TitleContainer里，位置由暴雪摆好，别再动。
         self.titleText = self.TitleContainer.TitleText
     end
     self.CloseButton:SetScript('OnClick', CloseOnClick)
@@ -147,7 +133,6 @@ function PanelMixin:GetText()
     return self.titleText:GetText()
 end
 
--- 内嵌底离窗口上下边的距离。切页时按那一页登记的值重设。
 function PanelMixin:SetTopHeight(height)
     self.topHeight = height
     self.Inset:SetPoint('TOPLEFT', 4, -height)
@@ -166,14 +151,12 @@ function PanelMixin:GetBottomHeight()
     return self.bottomHeight
 end
 
--- 只有'BOTTOM'一种（页签挂在窗口底下）；留着这个方法是业务建窗时会调。
 function PanelMixin:SetTabStyle(style)
     if style ~= 'BOTTOM' then
         error(('FoehnUI Panel: unsupported tab style "%s"'):format(tostring(style)), 2)
     end
 end
 
--- 居中、先藏起来，按flag打开或关掉暴雪UI面板布局那几个属性（ShowUIPanel会看）。
 function PanelMixin:EnableUIPanel(flag)
     self:SetPoint('CENTER')
     self:Hide()
@@ -193,10 +176,6 @@ local function FindPage(pages, key, field)
     end
 end
 
--- 两种写法：
---   RegisterPanel(名字, 页面, 内边距, 上留白, 下留白)，后三个可省；
---   RegisterPanel(名字, 页面, {after = 另一页的名字, padding=, topHeight=, bottomHeight=})。
--- 省掉的上下留白取登记那一刻窗口的值；内边距默认10。
 function PanelMixin:RegisterPanel(name, panel, padding, topHeight, bottomHeight)
     local after
     if type(padding) == 'table' then
@@ -241,7 +220,6 @@ function PanelMixin:GetTab(index)
     return tab
 end
 
--- 按登记顺序从左往右排，每颗按字宽定宽。选中哪页按页记，中间插进来新页也不会跑偏。
 function PanelMixin:LayoutTabs()
     local pages, selected = self.pages, self.selectedPage
     local previous
@@ -260,7 +238,6 @@ function PanelMixin:LayoutTabs()
     end
 end
 
--- 切到第index页：内嵌底按这页的留白挪好，这页显示、别的页藏起来。重复选同一页也照走一遍。
 function PanelMixin:SelectTab(index)
     local pages = self.pages
     local target = pages[index]
@@ -300,16 +277,12 @@ function PanelMixin:FlashTabByPanel(panel, flag)
     end
 end
 
--- Esc关窗：暴雪按名字遍历UISpecialFrames，挨个问IsShown、是就Hide。
--- 往里放一个假的“窗口”代表所有登记过的面板，问它时看有没有开着的，叫它藏时把开着的都藏掉。
--- 面板本身不用起全局名字。
 local SPECIAL_NAME = 'FoehnUISpecialFrames'
 local specialPanels = {}
 
 local Closer = {}
 
 function Closer:IsShown()
-    -- 对话框开着时Esc只关对话框；CloseSpecialWindows会把所有special frame都藏掉，这里让主窗让位。
     if UI.dialogOpen then
         return false
     end

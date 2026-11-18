@@ -1,38 +1,37 @@
 U1PLUG["DamageValue"] = function()
---by:简繁,伤害统计始终简化数值
 
 local NumberData = {
 	config = CreateAbbreviateConfig({
 		{
-			breakpoint = 1e10,--123.46亿
+			breakpoint = 1e10,
 			abbreviation = LOCALE_zhCN and "亿" or "億",
 			significandDivisor = 1e6,
 			fractionDivisor = 100,
 			abbreviationIsGlobal = false
 		},
 		{
-			breakpoint = 1e9,--12.35亿
+			breakpoint = 1e9,
 			abbreviation = LOCALE_zhCN and "亿" or "億",
 			significandDivisor = 1e6,
 			fractionDivisor = 100,
 			abbreviationIsGlobal = false
 		},
 		{
-			breakpoint = 1e8,--1.23亿
+			breakpoint = 1e8,
 			abbreviation = LOCALE_zhCN and "亿" or "億",
 			significandDivisor = 1e6,
 			fractionDivisor = 100,
 			abbreviationIsGlobal = false
 		},
 		{
-			breakpoint = 1e6,--123.46万
+			breakpoint = 1e6,
 			abbreviation = LOCALE_zhCN and "万" or "萬",
 			significandDivisor = 1e2,
 			fractionDivisor = 100,
 			abbreviationIsGlobal = false
 		},
 		{
-			breakpoint = 1e4,--1.23万
+			breakpoint = 1e4,
 			abbreviation = LOCALE_zhCN and "万" or "萬",
 			significandDivisor = 1e2,
 			fractionDivisor = 100,
@@ -51,8 +50,6 @@ local NumberData = {
 local METER_KEY = "meter"
 local VALUE_FONT_SIZE, VALUE_FONT_FLAGS = 13, "OUTLINE"
 
--- 公共小工具
-
 local function IsCombat()
 	return InCombatLockdown and InCombatLockdown() or false
 end
@@ -64,8 +61,6 @@ local function Abbrev(value)
 	end
 	return nil
 end
-
--- 1. 数值文本接管
 
 local function GetMainValue(entry)
 	if entry.valuePerSecond and entry:ShowsValuePerSecondAsPrimary() then
@@ -202,15 +197,6 @@ local function InstallEntryHook()
 	if ok then entryHooked = true end
 end
 
--- 2. 位置 / 尺寸
---    位置：交给暴雪"编辑模式"数据。原生伤害统计主窗口(DamageMeter 帧)继承
---          EditModeDamageMeterSystemTemplate，它的位置权威来自 Edit Mode 布局，
---          不是 SavedVariables。所以普通拖动结束后，我们走和编辑模式拖动
---          完全相同的链路(OnSystemPositionChange + C_EditMode.SaveLayouts)，
---          把锚点写进 edit-mode-cache，退出游戏/删 WTF 记录都不会丢位置。
---    尺寸：编辑模式不负责尺寸，仍由本插件记 (w/h)。
---    所有框架动作只在脱战执行，战斗中一律挂起。
-
 local pendingContainers = {}
 local pendingSetup = false
 
@@ -271,10 +257,7 @@ local function SetPos(frame, pos)
 		pendingContainers[frame] = true
 		return
 	end
-	-- 只用一个锚点还原位置，尺寸单独给：
-	-- 记录里若残留第二个锚点(右下角)，会把窗口拽回旧坐标，这里一律只取第一个
 	local first = pos.points[1]
-	-- 先留一份当前锚点：万一设点失败，恢复原样，绝不能让窗口变成"无锚点"(会被丢到左上角)
 	local backup = BuildPos(frame).points
 
 	frame.U1ApplyingPos = true
@@ -292,8 +275,6 @@ local function SetPos(frame, pos)
 	frame.U1ApplyingPos = nil
 end
 
--- 用 securecall 调暴雪自己的方法：既拿得到它需要的东西，也不会把
--- EditModeManagerFrame 连带污染(taint)，进而影响它之后移动动作条等受保护框架。
 local function SecureCall(func, ...)
 	if not func then return false end
 	if _G.securecall then
@@ -303,20 +284,11 @@ local function SecureCall(func, ...)
 	return (pcall(func, ...))
 end
 
--- 把窗口当前锚点写进暴雪"编辑模式"的布局数据并立即落盘。
--- 这正是编辑模式拖动结束时走的链路：
-
---   -> EditModeManagerFrame:UpdateSystemAnchorInfo(写入 systemInfo.anchorInfo)
-
--- 所以普通拖动和编辑模式拖动写的是同一份数据，删掉 SavedVariables 也不会丢位置。
 local function SavePositionToEditMode(container)
 	local manager = _G.EditModeManagerFrame
 	if not (manager and container and container.system and container.OnSystemPositionChange) then return false end
 	if not (_G.C_EditMode and C_EditMode.SaveLayouts and manager.layoutInfo) then return false end
 
-	-- 预设布局(Preset)下暴雪自己都不保存——它的 SaveLayoutChanges 会弹"新建布局"对话框，
-	-- 因为写进预设布局的改动只存在内存里，重载就被丢掉。遇到这种情况别假装成功，
-	-- 直接返回 false，让调用方保留本插件自建的坐标记录（至少重载、重进游戏还在原位）。
 	if manager.IsActiveLayoutPreset then
 		local isPreset
 		pcall(function() isPreset = manager:IsActiveLayoutPreset() end)
@@ -324,13 +296,7 @@ local function SavePositionToEditMode(container)
 	end
 
 	if not SecureCall(container.OnSystemPositionChange, container) then return false end
-	-- 走暴雪"编辑模式保存"按钮用的同一个入口：
 
-	--     -> PrepareSystemsForSave()(断开吸附/把锚点落成 UIParent 相对锚点)
-
-	--     -> 触发 EditMode.SavedLayouts 事件
-	-- 之前只调 C_EditMode.SaveLayouts，少了 PrepareSystemsForSave 和那个事件，
-	-- 数据在本机内存里变了、但没真正按"已保存的布局"落盘，重载就回到旧位置。
 	local saved = manager.SaveLayouts and SecureCall(manager.SaveLayouts, manager) or false
 	if not saved then
 		if not pcall(C_EditMode.SaveLayouts, manager.layoutInfo) then return false end
@@ -339,8 +305,6 @@ local function SavePositionToEditMode(container)
 		end
 	end
 
-	-- 回读校验：布局里确实有这个系统的锚点，且和窗口当前位置一致
-	-- （避免布局里没有该系统 / 写盘失败时误判成功，把自建记录丢掉）
 	local info
 	pcall(function()
 		info = manager:GetActiveLayoutSystemInfo(container.system, container.systemIndex)
@@ -356,10 +320,6 @@ local function SavePositionToEditMode(container)
 	return true
 end
 
--- 修复历史遗留：之前"记住尺寸"的尝试往编辑模式数据里写过第二个锚点(anchorInfo2)。
--- 只要它还在，拖动时只有第一个锚点会更新，右下角那个锚点仍指着旧坐标，
--- 于是重载 / 重进游戏后，窗口被这对锚点拽回拖动之前的位置。
--- 这里把它彻底清掉：布局数据里删掉 anchorInfo2，窗口本身也恢复成"单锚点 + 当前尺寸"。
 local function CollapseSecondAnchor(container)
 	local manager = _G.EditModeManagerFrame
 	if not (manager and container and container.system) then return false end
@@ -368,7 +328,7 @@ local function CollapseSecondAnchor(container)
 	local changed = false
 	if container:GetNumPoints() > 1 then
 		local point, relTo, relPoint, x, y = container:GetPoint(1)
-		if point then	-- 没有第一个锚点就别动，免得把窗口清成"无锚点"
+		if point then
 			local w, h = container:GetSize()
 			local ok = pcall(function()
 				container:ClearAllPoints()
@@ -393,7 +353,6 @@ local function CollapseSecondAnchor(container)
 	return changed
 end
 
--- 位置交给编辑模式数据以后，本插件这边只留尺寸
 local function KeepSizeOnly(container)
 	local save = GetSaveTable()
 	if not save then return end
@@ -408,8 +367,6 @@ local function ApplyPosition(container)
 		return
 	end
 
-	-- 0. 先清掉历史遗留的第二个锚点，它会把窗口拽回拖动前的位置。
-	--    清完立刻按当前位置回写一遍并落盘，这样重载/重进游戏都不会再被拽回去。
 	if CollapseSecondAnchor(container) then
 		SavePositionToEditMode(container)
 	end
@@ -419,8 +376,6 @@ local function ApplyPosition(container)
 	if not pos then return end
 
 	if pos.points and #pos.points > 0 then
-		-- 旧记录（本插件自建坐标）：先还原，再一次性升级进编辑模式数据，
-		-- 升级成功后自建记录降级为只存尺寸，位置从此由编辑模式负责。
 		SetPos(container, pos)
 		if SavePositionToEditMode(container) then
 			KeepSizeOnly(container)
@@ -521,16 +476,13 @@ local function AttachDrag(dragFrame, window, container)
 		window.U1DragInfo = nil
 		if not info then return end
 
-		-- 普通拖动 = 编辑模式拖动：位置写进编辑模式布局数据并落盘
 		pcall(container.SetUserPlaced, container, false)
-		-- 先清掉第二个锚点，保证写进去的是一条干净的"单锚点位置"
 		CollapseSecondAnchor(container)
 		if SavePositionToEditMode(container) then
 			KeepSizeOnly(container)
 			return
 		end
 
-		-- 编辑模式数据不可用（布局里没有这个系统）时才退回自建坐标记录
 		local save = GetSaveTable()
 		if not save then return end
 		if info.points and #info.points > 1 then
@@ -610,8 +562,6 @@ local function CreateResizeHandle(window, container)
 			pendingContainers[container] = true
 		else
 			pcall(container.SetUserPlaced, container, false)
-			-- 缩放手柄不改位置；位置同步进编辑模式数据，我们只记尺寸
-			-- （同样先清掉第二个锚点，否则下次登录位置会被它拽回旧坐标）
 			CollapseSecondAnchor(container)
 			if SavePositionToEditMode(container) then
 				KeepSizeOnly(container)
@@ -631,10 +581,6 @@ end
 local function SetupContainer(container)
 	if container.U1MeterHooked then return end
 	container.U1MeterHooked = true
-
-	-- 这里不再 hooksecurefunc(SetPoint) 去"抢回"窗口位置：
-	-- 窗口位置的权威是编辑模式数据，暴雪重新锚定就是它该做的事，
-	-- 插件再插一手只会和编辑模式互相拉锯。
 
 	container:HookScript("OnShow", function()
 		if IsEditModeOpen() then return end
@@ -746,8 +692,6 @@ local function HookEditMode()
 				local baseline = c.U1EditBaseline
 				c.U1EditBaseline = nil
 				if baseline and not IsSameConfig(c, baseline) then
-					-- 玩家在编辑模式里动过窗口：位置已由编辑模式自己写好并保存，
-					-- 本插件不再存第二份坐标，只保留尺寸
 					KeepSizeOnly(c)
 				elseif baseline then
 					ApplyPosition(c)

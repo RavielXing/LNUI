@@ -1,11 +1,7 @@
 U1PLUG["elong"] = function()
 
--- 根据嗜血/英勇减益检测播放音乐
-
--- 创建主框架
 local EnhBloodlust = CreateFrame("frame")
 
--- 配置设置
 local config = {
     sound = {
         {"Interface/AddOns/LNui/sounds/elong.mp3", 42}
@@ -17,36 +13,28 @@ local config = {
     soundCutDuration = 42,
     enableTrueRandomize = false,
 
-    -- 触发设置
-    cooldown = 42,      -- 冷却时间(秒)，防止重复触发
+    cooldown = 42,
 }
-
--- 嗜血减益ID定义
 
 local SATED_SPELL_IDS = {
-    [57723] = true,   -- 筋疲力尽 (部落嗜血)
-    [57724] = true,   -- 心满意足 (联盟英勇)
-    [80354] = true,   -- 时空错位 (法师时间扭曲)
-    [95809] = true,   -- 疯狂 (猎人宠物远古狂乱)
-    [160455] = true,  -- 疲倦 (德鲁伊嗜血)
-    [264689] = true,  -- 疲倦 (经典版)
-    [390435] = true,  -- 筋疲力尽 (DF版本)
+    [57723] = true,
+    [57724] = true,
+    [80354] = true,
+    [95809] = true,
+    [160455] = true,
+    [264689] = true,
+    [390435] = true,
 }
-
--- 全局变量
 
 local isPlaying = false
 local currentSoundHandle = nil
 local originalSoundChannel = 0
 
--- 状态管理
-local hasSated = false           -- 当前是否有嗜血减益
-local lastTriggerTime = 0        -- 上次触发时间（冷却控制）
+local hasSated = false
+local lastTriggerTime = 0
 local playOrder = {}
-local isLoginSyncDone = false    -- 登录/重载同步是否完成
-local satedRemoveTimer = nil     -- 减益消失延迟确认定时器
-
--- 音效通道管理
+local isLoginSyncDone = false
+local satedRemoveTimer = nil
 
 local function IncreaseSoundChannel()
     if not config.enableIncreaseChannel then return end
@@ -60,8 +48,6 @@ local function RestoreSoundChannel()
     if not config.enableIncreaseChannel then return end
     C_CVar.SetCVar("Sound_NumChannels", originalSoundChannel)
 end
-
--- 播放顺序管理
 
 local function RefillPlayOrder()
     local soundCount = #config.sound
@@ -90,8 +76,6 @@ local function GetNextMusicIndex()
     return table.remove(playOrder, 1)
 end
 
--- 音乐控制
-
 local function StopCurrentSound()
     if currentSoundHandle then
         StopSound(currentSoundHandle)
@@ -101,9 +85,6 @@ local function StopCurrentSound()
     end
 end
 
--- 核心检测逻辑
-
--- 检查当前是否有嗜血减益
 local function CheckHasSatedDebuff()
     for spellId in pairs(SATED_SPELL_IDS) do
         local aura = C_UnitAuras.GetPlayerAuraBySpellID(spellId)
@@ -114,16 +95,13 @@ local function CheckHasSatedDebuff()
     return false
 end
 
--- 触发播放
 local function TriggerBloodlust()
     local currentTime = GetTime()
 
-    -- 检查冷却
     if currentTime - lastTriggerTime < config.cooldown then
         return false
     end
 
-    -- 检查是否正在播放
     if isPlaying then
         return false
     end
@@ -134,7 +112,6 @@ local function TriggerBloodlust()
 
     lastTriggerTime = currentTime
 
-    -- 播放音乐
     IncreaseSoundChannel()
 
     local selectedIndex = GetNextMusicIndex()
@@ -157,7 +134,6 @@ local function TriggerBloodlust()
 
         local duration = config.enableSoundCut and config.soundCutDuration or (musicData[2] + 1)
 
-        -- 播放结束后清理
         C_Timer.After(duration, function()
             StopCurrentSound()
         end)
@@ -169,30 +145,24 @@ local function TriggerBloodlust()
     end
 end
 
--- 事件处理
-
 EnhBloodlust:SetScript("OnEvent", function(self, event, ...)
     if self[event] then
         return self[event](self, event, ...)
     end
 end)
 
--- 初始化：延迟同步状态，防止重载界面后立即触发
 EnhBloodlust:RegisterEvent("PLAYER_ENTERING_WORLD")
 function EnhBloodlust:PLAYER_ENTERING_WORLD()
     isLoginSyncDone = false
 
-    -- 清理可能残留的定时器
     if satedRemoveTimer then
         satedRemoveTimer:Cancel()
         satedRemoveTimer = nil
     end
 
     C_Timer.After(2, function()
-        -- 同步当前状态
         hasSated = CheckHasSatedDebuff()
 
-        -- 如果进入世界时已经有减益，设置冷却时间防止立即触发
         if hasSated then
             lastTriggerTime = GetTime()
         end
@@ -201,9 +171,6 @@ function EnhBloodlust:PLAYER_ENTERING_WORLD()
     end)
 end
 
--- 核心事件：检测减益变化
--- 0.1s 节流：UNIT_AURA 在战斗/进出副本时高频触发，每次遍历 7 个嗜血 spellID
--- 查询开销大；节流后不影响减益检测的实时性（毫秒级）
 local lastAuraCheck = 0
 EnhBloodlust:RegisterEvent("UNIT_AURA")
 function EnhBloodlust:UNIT_AURA(event, unit)
@@ -215,15 +182,12 @@ function EnhBloodlust:UNIT_AURA(event, unit)
 
     local currentHasSated = CheckHasSatedDebuff()
 
-    -- 登录/重载同步完成前，只更新状态，不触发播放
     if not isLoginSyncDone then
         hasSated = currentHasSated
         return
     end
 
-    -- 状态从"无"变"有"：获得嗜血减益，触发音乐
     if currentHasSated and not hasSated then
-        -- 取消可能存在的消失确认定时器
         if satedRemoveTimer then
             satedRemoveTimer:Cancel()
             satedRemoveTimer = nil
@@ -231,23 +195,19 @@ function EnhBloodlust:UNIT_AURA(event, unit)
         hasSated = true
         TriggerBloodlust()
 
-    -- 状态从"有"变"无"：嗜血减益消失
     elseif not currentHasSated and hasSated then
         if not satedRemoveTimer then
             satedRemoveTimer = C_Timer.NewTimer(1.0, function()
-                -- 1秒后再次确认减益是否真的消失了
                 if not CheckHasSatedDebuff() then
                     hasSated = false
                     StopCurrentSound()
                 end
-                -- 如果减益其实还在（闪烁），hasSated 保持 true，不会触发重复播放
                 satedRemoveTimer = nil
             end)
         end
     end
 end
 
--- 登出清理
 EnhBloodlust:RegisterEvent("PLAYER_LOGOUT")
 function EnhBloodlust:PLAYER_LOGOUT()
     if satedRemoveTimer then
@@ -256,8 +216,6 @@ function EnhBloodlust:PLAYER_LOGOUT()
     end
     StopCurrentSound()
 end
-
--- 初始化播放顺序
 
 RefillPlayOrder()
 

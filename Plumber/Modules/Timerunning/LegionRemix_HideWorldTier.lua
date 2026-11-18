@@ -2,6 +2,7 @@ local _, addon = ...
 
 local FRAME_NAME = "UIWidgetBelowMinimapContainerFrame";
 
+
 local EL = CreateFrame("Frame");
 
 function EL:HideContainer()
@@ -57,6 +58,7 @@ function EL:EnableModule(state)
 		end
 	end
 end
+
 
 do
 	local EnableModule = function(state)

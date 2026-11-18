@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 function Baganator.API.GetInventoryInfo(itemLink, sameConnectedRealm, sameFaction)
@@ -289,7 +288,7 @@ for _, skin in ipairs(blockedSkins) do
   end
 end
 
-local validViews = {"backpack" }
+local validViews = {"backpack"}
 local validPositions = {"top_left", "bottom_left"}
 addonTable.API.customRegions = {
 }
@@ -311,7 +310,6 @@ function Baganator.API.RegisterRegion(label, id, viewType, position, frame)
 end
 
 local queuedLayoutUpdate = false
-
 function Baganator.API.RequestLayoutUpdate()
   if not queuedLayoutUpdate then
     queuedLayoutUpdate = true

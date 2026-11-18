@@ -623,7 +623,6 @@ local options = {
 			{ type = "Check", var = "healthBarClassColor", label = "生命条职业染色", tip = "启用此选项将会使生命条以角色职业色显示", enabled = function(factory) return factory:GetConfigValue("enableBars") and factory:GetConfigValue("healthBar") end, y = 2, x = 130, belongsTo = "healthBarColor" },
 			{ type = "Check", var = "enableHealthBarColorLowHP", label = "低血量变色", tip = "勾选后启用低血量时生命条变色功能" .. (LibFroznFunctions.hasWoWFlavor.unitCanBeSecretValue and ".\n注意：若目标为秘密值单位且已开启生命条，将回退使用默认生命条。" or ""), enabled = function(factory) return factory:GetConfigValue("enableBars") and factory:GetConfigValue("healthBar") end },
 			{ type = "Color", var = "healthBarColorLowHP", label = "低血量生命条颜色", tip = "目标低血量时生命条的颜色。", enabled = function(factory) return factory:GetConfigValue("enableBars") and factory:GetConfigValue("healthBar") and factory:GetConfigValue("enableHealthBarColorLowHP") end, x = 130, belongsTo = "enableHealthBarColorLowHP" },
-			--{ type = "Check", var = "hideDefaultBar", label = "隐藏默认生命条", tip = "启用此选项以隐藏默认生命条", enabled = function(factory) return factory:GetConfigValue("enableBars") end },
 			{ type = "Check", var = "hideDefaultBar", label = "隐藏默认生命条", tip = "启用此选项以隐藏默认生命条" .. (LibFroznFunctions.hasWoWFlavor.unitCanBeSecretValue and ".\n注意：若该单位为秘密值属性且已启用血条显示，则降级使用原生默认血条。" or ""), enabled = function(factory) return factory:GetConfigValue("enableBars") end },
 
 			{ type = "Header", label = "法力值", enabled = function(factory) return factory:GetConfigValue("enableBars") end },

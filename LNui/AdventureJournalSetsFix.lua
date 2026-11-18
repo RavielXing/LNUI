@@ -1,4 +1,3 @@
--- 冒险指南查看套装原属性小插件，https://bbs.nga.cn/read.php?tid=47453558，## Author: 彭佳欣
 
 local setsFixHooked = false
 

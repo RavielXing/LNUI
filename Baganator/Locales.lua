@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -27,6 +26,7 @@ L["XS_GUILD_BANK"] = "%s's Guild Bank"
 L["ALL_CHARACTERS"] = "All Characters"
 L["CURRENCIES"] = "Currencies"
 L["BAG_SLOTS"] = "Bag Slots"
+L["LOCK_ITEMS"] = "Lock Items"
 L["GUILD_BANK"] = "Guild Bank"
 L["BANK_DATA_MISSING_HINT"] = "Bank data missing. Visit a banker with %s to populate this view."
 L["WARBAND_BANK_DATA_MISSING_HINT"] = "Warband Bank data missing. Visit a banker with any character to populate this view."
@@ -45,6 +45,7 @@ L["TRACKED"] = "Tracked"
 L["ACTION_TO_TRACK_TEXT"] = "Shift-click currency or drop item"
 
 L["CUSTOMISE_BAGANATOR"] = "Customise Baganator"
+L["CUSTOMISE"] = "Customise"
 L["BAG_VIEW_TYPE"] = "Bag view type"
 L["BANK_VIEW_TYPE"] = "Bank view type"
 L["SINGLE_BAG"] = "Single bag"
@@ -98,6 +99,11 @@ L["SHOW_BUTTONS"] = "Show buttons"
 L["ALWAYS"] = "Always"
 L["WHEN_HOLDING_ALT"] = "When holding Alt"
 L["LAYOUT"] = "Layout"
+L["COMMON"] = "Common"
+L["SIZING"] = "Sizing"
+L["BUTTONS"] = "Buttons"
+L["SWAP_LAYOUT"] = "Swap Layout"
+L["DEFAULT_VISIBILITY"] = "Default visibility"
 L["THEME"] = "Theme"
 L["CATEGORIES"] = "Categories"
 L["FROM_THE_TOP"] = "From the top"
@@ -449,6 +455,9 @@ L["SLASH_CATEGORIES"] = "categories"
 L["SLASH_CATEGORIES_HELP"] = "Show categories matching or not matching items in their tooltips."
 L["SLASH_UNKNOWN_COMMAND"] = "Unknown command '%s'"
 L["CATEGORY_SETTINGS_HAVE_BEEN_RESET"] = "Category settings have been reset"
+
+L["TOGGLE"] = "Toggle"
+L["CLEAR_RECENTS"] = "Clear Recents"
 
 local L = Locales.zhTW
 L["ACCOUNT_GOLD_X"] = "帳號金幣：%s"

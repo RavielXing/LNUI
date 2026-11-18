@@ -1,31 +1,10 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-    <!-- Ace3、LibStub、LibDataBroker、LibDBIcon由整合包的!!!Libs提供（toc的Dependencies），
-         插件目录里没有这些文件，引用了只会每次登录报一串"Couldn't open"。出独立版时把下面两段解开 -->
-    <!--
-    <Script file="LibStub\LibStub.lua" />
-    <Script file="CallbackHandler-1.0\CallbackHandler-1.0.lua" />
-    <Script file="AceAddon-3.0\AceAddon-3.0.lua" />
-    <Script file="AceEvent-3.0\AceEvent-3.0.lua" />
-    <Script file="AceTimer-3.0\AceTimer-3.0.lua" />
-    <Script file="AceBucket-3.0\AceBucket-3.0.lua" />
-    <Script file="AceHook-3.0\AceHook-3.0.lua" />
-    <Script file="AceDB-3.0\AceDB-3.0.lua" />
-    -->
-    <!-- 不带LibShowUIPanel-1.0：没人调用它，它的战斗中代开面板在12.1已失效（代理框被SetForbidden），
-         剩下的两个ShowUIPanel/HideUIPanel后置钩子会在战斗里往别人的面板上写属性 -->
 
-    <!-- 自有基础库，互不引用；顺序：命名空间最先（之后的文件才能BuildEnv），模块库要AceAddon（由!!!Libs提供）。
-         FoehnEnv的Release.lua不在这里，在Load.xml最后一行 -->
     <Script file="FoehnEnv-1.0\FoehnEnv-1.0.lua" />
     <Script file="FoehnClass-1.0\FoehnClass-1.0.lua" />
     <Script file="FoehnInvoke-1.0\FoehnInvoke-1.0.lua" />
     <Script file="FoehnModule-1.0\FoehnModule-1.0.lua" />
 
-    <!-- 自有界面库：主窗、列表、控件、弹窗、菜单都在这里 -->
     <Include file="FoehnUI-1.0\FoehnUI-1.0.xml" />
 
-    <!--
-    <Script file="LibDataBroker-1.1\LibDataBroker-1.1.lua" />
-    <Script file="LibDBIcon-1.0\LibDBIcon-1.0.lua" />
-    -->
 </Ui>

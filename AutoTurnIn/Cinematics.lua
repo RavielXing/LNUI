@@ -10,26 +10,64 @@ local function shouldSkipVideo(flag)
     return ((flag == 2 and IsInInstance()) or flag == 3)
 end
 
+local deferFrame = CreateFrame("Frame")
+deferFrame:Hide()
+deferFrame:SetScript("OnEvent", function()
+    deferFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    local profile = AutoTurnIn.db and AutoTurnIn.db.profile
+    if not profile then
+        return
+    end
+
+    if AutoTurnIn.defer.cinematic then
+        AutoTurnIn.defer.cinematic = false
+        if shouldSkipVideo(profile.skip_cinematics) then
+            AutoTurnIn:SecureCall(CinematicFrame_CancelCinematic)
+            AutoTurnIn:Print(L["cinematic skipped"])
+        end
+    end
+
+    local movieId = AutoTurnIn.defer.movieId
+    if movieId then
+        AutoTurnIn.defer.movieId = nil
+        if shouldSkipVideo(profile.skip_movies) then
+            AutoTurnIn.db.skippedMovieId = movieId
+            AutoTurnIn:SecureCall(GameMovieFinished)
+            AutoTurnIn:Print(L["movie skipped. Replay avaialbe with /au replay"])
+        end
+    end
+end)
+
 function AutoTurnIn:CINEMATIC_START()
-    if shouldSkipVideo(AutoTurnIn.db.profile.skip_cinematics) then
+    local profile = AutoTurnIn.db and AutoTurnIn.db.profile
+    if not profile then
+        return
+    end
+    if shouldSkipVideo(profile.skip_cinematics) then
         if InCombatLockdown() then
             AutoTurnIn.defer.cinematic = true
+            deferFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
             return
         end
-        CinematicFrame_CancelCinematic()
+        AutoTurnIn:SecureCall(CinematicFrame_CancelCinematic)
         self:Print(L["cinematic skipped"])
     end
 end
 
 function AutoTurnIn:PLAY_MOVIE(...)
-    if shouldSkipVideo(AutoTurnIn.db.profile.skip_movies) then
+    local profile = AutoTurnIn.db and AutoTurnIn.db.profile
+    if not profile then
+        return
+    end
+    if shouldSkipVideo(profile.skip_movies) then
         local _, movieId = ...
         if InCombatLockdown() then
             AutoTurnIn.defer.movieId = movieId
+            deferFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
             return
         end
         AutoTurnIn.db.skippedMovieId = movieId
-        GameMovieFinished()
+        AutoTurnIn:SecureCall(GameMovieFinished)
         self:Print(L["movie skipped. Replay avaialbe with /au replay"])
     end
 end

@@ -1,16 +1,12 @@
 U1PLUG["touxiang"] = function()
 
--- 自定义血条材质路径
 local CUSTOM_STATUS_BAR_TEXTURE = "Interface\\AddOns\\LNui\\Media\\123.tga"
 
--- 字体设置配置
 local FONT_CONFIG = {
     font = STANDARD_TEXT_FONT,
     size = 13,
     shadow = "OUTLINE"
 }
-
--- 新增：检测是否在PVP实例中
 
 local function IsInPVPInstance()
     local _, instanceType = IsInInstance()
@@ -25,8 +21,6 @@ local function IsInPVPInstance()
     end
     return false
 end
-
--- 辅助函数：获取各种框架引用
 
 local function GetTargetHealthBar()
     if TargetFrameHealthBar then return TargetFrameHealthBar end
@@ -126,7 +120,6 @@ local function GetToTFrame(parentFrame, parentName)
     return nil
 end
 
--- 获取小队成员血条
 local function GetPartyHealthBar(unit)
     if not unit then return nil end
     if PartyFrame and PartyFrame.PartyMemberFramePool then
@@ -146,10 +139,7 @@ local function GetPartyHealthBar(unit)
     return nil
 end
 
--- 前置声明：小队框架文字显示设置
 local SetupPartyFrameText
-
--- 字体设置函数
 
 local function SetStatusBarTextFont(statusBar)
     if not statusBar then return end
@@ -164,7 +154,6 @@ local function SetStatusBarTextFont(statusBar)
     end
 end
 
--- 应用字体到所有相关框架
 local function ApplyFontToAllFrames()
     if PlayerFrameHealthBar then SetStatusBarTextFont(PlayerFrameHealthBar) end
     local playerMana = GetPlayerManaBar()
@@ -183,7 +172,6 @@ local function ApplyFontToAllFrames()
     local totBar = GetTargetTargetHealthBar()
     if totBar then SetStatusBarTextFont(totBar) end
 
-    -- 小队框架
     if PartyFrame and PartyFrame.PartyMemberFramePool then
         for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
             if frame then
@@ -237,7 +225,6 @@ local function GetSafeText(textObject)
     return text
 end
 
--- === 获取职业颜色 ===
 local function GetClassColor(unit)
     if not UnitExists(unit) then return nil end
     if UnitIsPlayer(unit) then
@@ -256,7 +243,6 @@ local function GetClassColor(unit)
     return nil
 end
 
--- === 获取职业颜色（支持 NPC 队员按职业染色） ===
 local function GetPartyClassColor(unit)
     if not UnitExists(unit) then return nil end
     if UnitIsPlayer(unit) then
@@ -292,7 +278,6 @@ local function GetClassIconCoordsByID()
     return classIconCoordsByID
 end
 
--- === 着色血条（并应用自定义材质） ===
 local targetBackgroundTexture = nil
 
 local function UpdateTargetFrameSpecialEffects()
@@ -427,7 +412,6 @@ local function ColorUnitHealthBar(unit)
     end
 end
 
--- === 添加职业图标及点击交易功能 ===
 local function AddTradeIconToTargetFrame()
     if not TargetFrame then return end
 
@@ -560,38 +544,36 @@ local function HookMouseEvents(frame)
     end)
 end
 
--- 3D 头像
-
-local TX3D_SETTLE_SECONDS     = 0.05  -- 模型连续稳定渲染多久才交接
-local TX3D_FAST_WAIT_SECONDS  = 3     -- 快轮询窗口（秒）
-local TX3D_SLOW_WAIT_SECONDS  = 2     -- 慢等待间隔上限
-local TX3D_MAX_LAYOUT_RETRIES = 12    -- 框体布局未就绪时的重试次数
-local TX3D_BINDING_RETRIES    = 3     -- 旧版 SetUnit 返回 false 的重试额度（现在只认报错，保留兜底）
-local TX3D_PORTRAIT_ZOOM      = 1     -- 1 = 头部特写，0 = 全身
-local TX3D_PORTRAIT_HOOKED    = false -- 是否已挂上 SetPortraitTexture 后的补压
-local TX3D_TOT_INSET          = 2     -- 目标的目标/焦点的目标 叠加层向内收的像素（别盖住圆框描边）
-local TX3D_TOT_NUDGE_X        = 1     -- 叠加层整体位移：正=右（实测此值最居中）
-local TX3D_TOT_NUDGE_Y        = -1    -- 叠加层整体位移：正=下
+local TX3D_SETTLE_SECONDS     = 0.05
+local TX3D_FAST_WAIT_SECONDS  = 3
+local TX3D_SLOW_WAIT_SECONDS  = 2
+local TX3D_MAX_LAYOUT_RETRIES = 12
+local TX3D_BINDING_RETRIES    = 3
+local TX3D_PORTRAIT_ZOOM      = 1
+local TX3D_PORTRAIT_HOOKED    = false
+local TX3D_TOT_INSET          = 2
+local TX3D_TOT_NUDGE_X        = 1
+local TX3D_TOT_NUDGE_Y        = -1
 local TX3D_OVERLAY_FRAMES = {
-    "CharacterFrame",      -- 角色框（C）
-    "WardrobeFrame",       -- 幻化/外观
-    "TransmogFrame",       -- 旧版幻化框（不存在则自动跳过）
-    "InspectFrame",        -- 观察
-    "DressingRoomFrame",   -- 试衣间
-    "VoidStorageFrame",    -- 虚空仓库
-    "BankFrame",           -- 银行
-    "GuildBankFrame",      -- 公会银行
-    "MailFrame",           -- 邮箱
-    "FriendsFrame",        -- 好友
-    "GuildFrame",          -- 公会
-    "PetJournalFrame",     -- 宠物手册
-    "CollectionsJournal",  -- 收藏册
-    "AuctionHouseFrame",   -- 拍卖行
-    "SpellbookFrame",      -- 法术书
-    "AchievementsFrame",   -- 成就
-    "QuestLogFrame",       -- 任务日志
-    "CalendarFrame",       -- 日历
-    "EncounterJournal",    -- 冒险指南
+    "CharacterFrame",
+    "WardrobeFrame",
+    "TransmogFrame",
+    "InspectFrame",
+    "DressingRoomFrame",
+    "VoidStorageFrame",
+    "BankFrame",
+    "GuildBankFrame",
+    "MailFrame",
+    "FriendsFrame",
+    "GuildFrame",
+    "PetJournalFrame",
+    "CollectionsJournal",
+    "AuctionHouseFrame",
+    "SpellbookFrame",
+    "AchievementsFrame",
+    "QuestLogFrame",
+    "CalendarFrame",
+    "EncounterJournal",
 }
 
 local TX3D_EMPTY_EVENTS = {}
@@ -664,12 +646,10 @@ local function ShouldShowClassIconInsteadOf3D(unit)
     return false
 end
 
--- 判断一个非玩家单位是不是玩家的宠物/召唤物（猎人宠物、术士宠物、死骑食尸鬼、图腾等）
 local function IsPlayerPetUnit(unit)
     if type(unit) ~= "string" or unit == "" then return false end
     if txRead(UnitIsUnit, unit, "pet") == true then return true end
     if txRead(UnitIsPlayer, unit) == true then return false end
-    -- 宠物/守护/图腾都由玩家控制；副本里的普通 NPC 不是
     if txRead(UnitPlayerControlled, unit) == true then return true end
     return false
 end
@@ -848,10 +828,6 @@ local function RectsOverlap(l1, b1, w1, h1, l2, b2, w2, h2)
     return not (r1 <= l2 or r2 <= l1 or t1 <= b2 or t2 <= b1)
 end
 
--- 单位规格表
-
--- 暴雪的 PetFrame / TargetofTarget 系列框体都把头像和遮罩直接挂在框体上
--- （parentKey = Portrait / PortraitMask），显式取，避免递归扫描挑到同名的装饰贴图
 local function ResolveFramePortrait(frame)
     local p = frame.Portrait
     if txIsObject(p, "Texture") then return p end
@@ -906,7 +882,6 @@ local TX3D_SPEC = {
         resolveMask = ResolveFramePortraitMask,
         maskAtlas = "CircleMask",
         onTop = true,
-        -- 目标的目标显示的是玩家宠物（猎人/术士/死骑等）时，副本里也照常出 3D
         allowPet = true,
         events = { "PLAYER_TARGET_CHANGED", "UNIT_TARGET", "GROUP_ROSTER_UPDATE" },
     },
@@ -921,16 +896,11 @@ local TX3D_SPEC = {
         resolveMask = ResolveFramePortraitMask,
         maskAtlas = "CircleMask",
         onTop = true,
-        -- 焦点的目标显示的是玩家宠物时，同样出 3D
         allowPet = true,
         events = { "PLAYER_FOCUS_CHANGED", "UNIT_TARGET", "GROUP_ROSTER_UPDATE" },
     },
-    -- 玩家宠物框（猎人宠物、术士宠物、死亡骑士食尸鬼等）
-    -- PetFrame 的控件：PetPortrait（parentKey = Portrait）、PortraitMask（CircleMask）
-    -- 头像由 UnitFramePortrait_Update 通过 SetPortraitTexture 写入，现有 alpha guard 可直接接管
     pet = {
         suffix = "Pet",
-        -- 载具状态下暴雪的宠物框会临时改为显示玩家单位，这里跟随框体自身的 unit，避免模型和头像对不上
         unit = function()
             local frame = PetFrame
             local u = frame and frame.unit
@@ -938,17 +908,13 @@ local TX3D_SPEC = {
             return "pet"
         end,
         frame = function() return PetFrame end,
-        -- PetFrame.Portrait（贴图名 PetPortrait）、PetFrame.PortraitMask（CircleMask）
         resolvePortrait = ResolveFramePortrait,
         resolveMask = ResolveFramePortraitMask,
         containers = {},
         portraits = {},
         masks = {},
         maskAtlas = "CircleMask",
-        -- 宠物框本身在 LOW 层，3D 层跟随它的层、压在本框贴图下面一层；
-        -- 若沿用玩家框的 BACKGROUND，模型会被丢到所有底层窗口后面，宠物框这么小几乎看不见
         hostStrata = "container",
-        -- 玩家自己的单位，不属于副本里“非玩家单位不做 3D”的限制范围
         ownUnit = true,
         events = { "UNIT_PET", "PET_UI_UPDATE" },
     },
@@ -956,8 +922,8 @@ local TX3D_SPEC = {
 
 local TX3D_UNITS = {}
 local TX3D_PARTY = {}
-local TX3D_ALL = {}     -- 全部 controller（含小队），用于统一刷新遮挡状态
-local TX3D_PARTY_RETRY = 0   -- 池帧刚分配、unit 还没写入时的重试计数
+local TX3D_ALL = {}
+local TX3D_PARTY_RETRY = 0
 
 local previousInstance = _G.LNuiTx3D
 if previousInstance and previousInstance.Shutdown then
@@ -1057,8 +1023,6 @@ local function CreatePortraitUnit(spec)
             if exists == false then return false end
             local visible = txRead(UnitIsVisible, unit)
             if visible == false then return false end
-            -- 玩家自己的宠物属于自家单位，和小队里的 NPC 不同，副本里也照常显示 3D；
-            -- 目标的目标 / 焦点的目标 这类叠加层如果显示的是玩家宠物（猎人/术士/死骑），同样放行
             if txRead(UnitIsPlayer, unit) == false and IsInInstanceContent()
                and not spec.ownUnit
                and not (spec.allowPet and IsPlayerPetUnit(unit)) then
@@ -1133,14 +1097,10 @@ local function CreatePortraitUnit(spec)
         clearModel()
         modelRequested = true
         local ok, success = pcall(model.SetUnit, model, unit, false)
-        -- 部分生物模型（宠物）在 blend=false 的调用上会直接返回 false，不能就此放弃，换默认参数再绑一次
         if not ok or success == false then
             local okRetry = pcall(model.SetUnit, model, unit)
             if not okRetry and not ok then return nil end
         end
-        -- SetUnit 对生物模型（宠物 / NPC / 图腾 / 守护）常常返回 false 甚至 nil，但模型其实已经绑上；
-        -- 暴雪自己的框体也只靠 OnModelLoaded 判断，拿返回值一票否决会把宠物整块判死。
-        -- 这里只保证“调用没有抛错”，模型是否真就绪交给 resourcesReady / OnModelLoaded 继续等。
         pcall(model.SetPosition, model, 0, 0, 0)
         return true
     end
@@ -1174,7 +1134,6 @@ local function CreatePortraitUnit(spec)
             hostBaseLevel = level + 6
             hostEscalated = true
         else
-            -- 个别框体（宠物框）需要跟父框同层，否则模型会被同层的其它窗口压住
             local inherit = spec.hostStrata == "container" and type(strata) == "string"
             pcall(host.SetFrameStrata, host, inherit and strata or "BACKGROUND")
             hostBaseLevel = math.max(level - 1, 0)
@@ -1329,8 +1288,6 @@ local function CreatePortraitUnit(spec)
             end
         end
 
-        -- 几何量必须提前算好：宠物框 / 目标的目标 / 焦点的目标 常常是战斗中才第一次出现，
-        -- 那时不能再 configure，所以这里只校验 3D 开关，不要求单位存在或框体可见
         if suspended or not Is3DPortraitEnabled() then return false end
 
         host:ClearAllPoints()
@@ -1463,7 +1420,6 @@ local function CreatePortraitUnit(spec)
             end
             if not cameraReady then
                 if not pcall(model.SetPortraitZoom, model, TX3D_PORTRAIT_ZOOM) then
-                    -- 生物类模型不一定支持头像特写镜头：退默认镜头继续跑，别因为这一步整块放弃 3D
                     pcall(model.SetPortraitZoom, model, 0)
                 end
                 if not pcall(model.SetAlpha, model, 1) then
@@ -1525,9 +1481,6 @@ local function CreatePortraitUnit(spec)
 
     refresh = function()
         if not events then return end
-        -- 宠物框 / 目标的目标 / 焦点的目标 常常是在战斗中才第一次出现，
-        -- 而框体布局不能在战斗中改（configure 会直接拒绝执行），
-        -- 所以脱战期间只要还没建过渲染层就先把 host 建好，战斗中只走 tryCombatRebind 显示
         if not txInCombat() and not host then
             configuring = true
             pcall(configure)
@@ -1803,8 +1756,6 @@ local function HookToTFrameRefresh(parentFrame, parentName, key)
     frame:HookScript("OnHide", resync)
 end
 
--- 宠物框：只在 PetFrame 真正存在时才注册，避免框体没加载出来就把控制器判成 layout 失败
--- PetFrame 由 Blizzard_UnitFrame 创建，正常都比本插件早；万一晚到，由 Init3DPortraits 里的补注册兜住
 local function EnsurePetPortrait()
     if not txWidget(PetFrame) then return false end
     if TX3D_UNITS.pet then return true end
@@ -1829,7 +1780,6 @@ local function InitPetPortraitWithRetry(attempt)
         if controller then controller.apply() end
         return
     end
-    -- PetFrame 由暴雪 UI 创建，偶发晚于本插件；多补几次，避免只等一次就放弃
     if attempt < 8 then
         C_Timer.After(0.25, function()
             InitPetPortraitWithRetry(attempt + 1)
@@ -2000,8 +1950,6 @@ if previousInstance then
     pcall(Init3DOcclusion)
 end
 
--- 主事件处理框架
-
 local mainFrame = CreateFrame("Frame")
 mainFrame:RegisterEvent("PLAYER_LOGIN")
 mainFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
@@ -2168,40 +2116,37 @@ HookMouseEvents(PlayerFrame)
 HookMouseEvents(TargetFrame)
 HookMouseEvents(FocusFrame)
 
--- 血量/能量文字格式化（万/亿简写）
--- 单位 = significandDivisor × fractionDivisor（万 = 1e4，亿 = 1e8）
--- 小数位 = log10(fractionDivisor)：1 = 0 位，10 = 1 位，100 = 2 位
 local numberFormatConfig = CreateAbbreviateConfig({
     {
-        breakpoint = 1e10,--123.46亿
+        breakpoint = 1e10,
         abbreviation = LOCALE_zhCN and "亿" or "億",
         significandDivisor = 1e6,
         fractionDivisor = 100,
         abbreviationIsGlobal = false
     },
     {
-        breakpoint = 1e9,--12.35亿
+        breakpoint = 1e9,
         abbreviation = LOCALE_zhCN and "亿" or "億",
         significandDivisor = 1e6,
         fractionDivisor = 100,
         abbreviationIsGlobal = false
     },
     {
-        breakpoint = 1e8,--1.23亿
+        breakpoint = 1e8,
         abbreviation = LOCALE_zhCN and "亿" or "億",
         significandDivisor = 1e6,
         fractionDivisor = 100,
         abbreviationIsGlobal = false
     },
     {
-        breakpoint = 1e7,--1234.57万
+        breakpoint = 1e7,
         abbreviation = LOCALE_zhCN and "万" or "萬",
         significandDivisor = 1e2,
         fractionDivisor = 100,
         abbreviationIsGlobal = false
     },
     {
-        breakpoint = 1e4,--1.23万
+        breakpoint = 1e4,
         abbreviation = LOCALE_zhCN and "万" or "萬",
         significandDivisor = 1e2,
         fractionDivisor = 100,
@@ -2393,7 +2338,6 @@ local function HookPowerBar(statusBar, unit)
     end)
 end
 
--- === 小队框架文字显示设置 ===
 SetupPartyFrameText = function()
     local frames = {}
     if PartyFrame and PartyFrame.PartyMemberFramePool then
@@ -2454,7 +2398,6 @@ if UnitFrameManaBar_OnUpdate then
     hooksecurefunc("UnitFrameManaBar_OnUpdate", UpdatePowerText)
 end
 
--- === 血量/能量文字事件处理 ===
 local healthTextFrame = CreateFrame("Frame")
 healthTextFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 healthTextFrame:RegisterEvent("PLAYER_FOCUS_CHANGED")
@@ -2515,7 +2458,6 @@ healthTextFrame:SetScript("OnEvent", function(self, event, unit)
     end
 end)
 
--- === 初始化时立即应用 ===
 local initFrame = CreateFrame("Frame")
 initFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 initFrame:SetScript("OnEvent", function(self, event)
@@ -2555,7 +2497,6 @@ initFrame:SetScript("OnEvent", function(self, event)
     initFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
 end)
 
------- 一些小修改 -------
 local function IsPlayerHitNumberHidden()
     if U1GetCfgValue then
         return U1GetCfgValue("LNui", "touxiang/hidePlayerHitNumber", true) == true
@@ -2586,7 +2527,6 @@ if IsPlayerHitNumberHidden() then
     if PetHitIndicator then PetHitIndicator:Hide() end
 end
 
--- 隐藏目标框体名字下的蓝色背景颜色
 if TargetFrame and TargetFrame.TargetFrameContent and TargetFrame.TargetFrameContent.TargetFrameContentMain then
     local repColor = TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor
     if repColor then
@@ -2594,7 +2534,6 @@ if TargetFrame and TargetFrame.TargetFrameContent and TargetFrame.TargetFrameCon
     end
 end
 
--- 隐藏宠物头像血量数字
 local petFrame = CreateFrame("Frame")
 petFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 petFrame:RegisterEvent("CVAR_UPDATE")

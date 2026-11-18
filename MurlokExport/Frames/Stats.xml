@@ -194,7 +194,6 @@
 							<Color r="1" g="1" b="1" a="1"/>
 						</FontString>
 
-						
 						<FontString name="$parentMinorStats" inherits="GameFontNormal" parentKey="minorStats" text="MURLOKEXPORT_STATS_MINOR">
 							<Anchors>
 								<Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="10" y="-200"/>

@@ -3,8 +3,11 @@ local L = addon.L;
 local API = addon.API;
 local Mixin = API.Mixin;
 
+
+---@class LandingPageUtil
 local LandingPageUtil = {};
 addon.LandingPageUtil = LandingPageUtil;
+
 
 local TEXTURE_FILE = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBorder_TWW";
 
@@ -13,8 +16,9 @@ local ipairs = ipairs;
 local tinsert = table.insert;
 local tremove = table.remove;
 
+
 local CreateObjectPool;
-do
+do  --Object Pool
 	local ObjectPoolMixin = {};
 
 	function ObjectPoolMixin:ReleaseAll()
@@ -118,6 +122,7 @@ do
 	LandingPageUtil.CreateObjectPool = CreateObjectPool;
 end
 
+
 local function CreateThreeSliceTextures(frame, layer, leftKey, centerKey, rightKey, textureFile, leftOffset, rightOffset)
 	local Left = frame[leftKey];
 	if not Left then
@@ -162,6 +167,10 @@ local function SetupThreeSliceHighlight(frame, textureFile, leftOffset, rightOff
 end
 API.SetupThreeSliceHighlight = SetupThreeSliceHighlight;
 
+
+---LandingPage: Set GameTooltip title and optional descriptions.
+---@param title string
+---@param lines string|table|nil
 local function SetTooltip(title, lines)
 	local tooltip = GameTooltip;
 	tooltip:SetText(title, 1, 1, 1, 1, true);
@@ -176,6 +185,7 @@ local function SetTooltip(title, lines)
 	end
 end
 LandingPageUtil.SetTooltip = SetTooltip;
+
 
 local ExpansionThemeFrameMixin = {};
 do
@@ -192,6 +202,7 @@ do
 		self.CloseButton.frameToClose = frameToClose;
 	end
 
+
 	function LandingPageUtil.CreateExpansionThemeFrame(parent, expansionID)
 		local tex = TEXTURE_FILE;
 
@@ -205,7 +216,7 @@ do
 		f.Background = Background;
 		Background:SetPoint("TOPLEFT", f.pieces[1], "TOPLEFT", 4, -4);
 		Background:SetPoint("BOTTOMRIGHT", f.pieces[9], "BOTTOMRIGHT", -4, 4);
-		Background:SetColorTexture(0.067, 0.040, 0.024);
+		Background:SetColorTexture(0.067, 0.040, 0.024);    --3/255, 5/255, 16/255
 
 		f:SetTexture(tex);
 		f.pieces[1]:SetTexCoord(0/1024, 128/1024, 0/1024, 128/1024);
@@ -263,12 +274,13 @@ do
 	end
 end
 
+
 local ListCategoryButtonMixin = {};
 do
 	local MinimizeButtonMixin = {};
 
 	function MinimizeButtonMixin:OnMouseDown()
-		if self.isCollapsed then
+		if self.isCollapsed then    --"+"
 			self.Texture:SetTexCoord(964/1024, 1012/1024, 184/1024, 232/1024);
 		else
 			self.Texture:SetTexCoord(964/1024, 1012/1024, 264/1024, 312/1024);
@@ -276,7 +288,7 @@ do
 	end
 
 	function MinimizeButtonMixin:OnMouseUp()
-		if self.isCollapsed then
+		if self.isCollapsed then    --"+"
 			self.Texture:SetTexCoord(900/1024, 948/1024, 184/1024, 232/1024);
 		else
 			self.Texture:SetTexCoord(964/1024, 1012/1024, 120/1024, 168/1024);
@@ -286,6 +298,7 @@ do
 	function MinimizeButtonMixin:OnClick()
 		self:GetParent():SetCollapsed(not self.isCollapsed, true);
 	end
+
 
 	local CustomizeButtonMixin = {};
 
@@ -300,6 +313,7 @@ do
 	function CustomizeButtonMixin:OnClick()
 		addon.LandingPageUtil.DropdownMenu:ToggleMenu(self, self:GetParent().menuInfoGetter);
 	end
+
 
 	local function CreateUtilityButton(listCategoryButton, buttonMixin)
 		local button = CreateFrame("Button", nil, listCategoryButton);
@@ -323,6 +337,7 @@ do
 		button:SetScript("OnClick", button.OnClick);
 		return button;
 	end
+
 
 	function ListCategoryButtonMixin:SetName(name)
 		self.Name:SetText(name);
@@ -411,10 +426,11 @@ do
 	function LandingPageUtil.CreateListCategoryButton(parent, name, onEnterFunc)
 		local f = CreateFrame("Button", nil, parent);
 		Mixin(f, ListCategoryButtonMixin);
-		f:SetSize(240, 32);
+		f:SetSize(240, 32); --debug
 
 		f.bg = f:CreateTexture(nil, "BACKGROUND");
 		f.bg:SetAllPoints(true);
+		--f.bg:SetColorTexture(1, 1, 1, 0.2);
 
 		f.Name = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Name:SetPoint("LEFT", f, "LEFT", 28, 0);
@@ -440,6 +456,7 @@ do
 		return f
 	end
 end
+
 
 local PlayUISound;
 do
@@ -472,7 +489,8 @@ do
 	LandingPageUtil.PlayUISound = PlayUISound;
 end
 
-do
+
+do  --TabUtil
 	local Tabs = {};
 	local SelectedTabIndex = 1;
 	local SelectedTabKay;
@@ -499,7 +517,8 @@ do
 	end
 
 	function LandingPageUtil.ReplaceTab(newTabInfo)
-
+		--If found the same key, replace
+		--Otherwise add this tab
 		local found;
 
 		for i, tabInfo in ipairs(Tabs) do
@@ -598,7 +617,7 @@ do
 	end
 
 	function LandingPageUtil.SelectTabByDelta(delta)
-
+		--Prev -1, Next +1
 		local index = SelectedTabIndex + (delta > 0 and 1 or -1);
 		local numTabs = #Tabs;
 		if index < 0 then
@@ -612,36 +631,38 @@ do
 	end
 end
 
+
 local AtlasUtil = {};
 addon.AtlasUtil = AtlasUtil;
-do
+do  --Atlas
 	local FACTION_ICONS = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/MajorFactionIcons.png";
 	local FACTION_ICONS_COORDS = {
+		--[factionID] = {icon l, r, t, b, highlight l, r, t, b}
+		[2590] = {0  , 128,   0, 128},    --Council of Dornogal
+		[2594] = {128, 256,   0, 128},    --The Assembly of the Deeps
+		[2570] = {256, 384,   0, 128},    --Hallowfall Arathi
+		[2600] = {384, 512,   0, 128},    --Severed Threads
+		[2653] = {512, 640,   0, 128},    --Cartels of Undermine
+		[2685] = {640, 768,   0, 128},    --Gallagio Loyalty Rewards Club
+		[2688] = {768, 896,   0, 128},    --Flame's Radiance
+		[2658] = {896,1024,   0, 128},    --The K'aresh Trust
+		[2736] = {0  , 128, 256, 384},    --Manaforge Vandals
 
-		[2590] = {0  , 128,   0, 128},
-		[2594] = {128, 256,   0, 128},
-		[2570] = {256, 384,   0, 128},
-		[2600] = {384, 512,   0, 128},
-		[2653] = {512, 640,   0, 128},
-		[2685] = {640, 768,   0, 128},
-		[2688] = {768, 896,   0, 128},
-		[2658] = {896,1024,   0, 128},
-		[2736] = {0  , 128, 256, 384},
+		[2710] = {128, 256, 256, 384},    --Silvermoon Court
+		[2696] = {256, 384, 256, 384},    --Amani Tribe
+		[2704] = {384, 512, 256, 384},    --Hara'ti
+		[2699] = {512, 640, 256, 384},    --The Singularity
 
-		[2710] = {128, 256, 256, 384},
-		[2696] = {256, 384, 256, 384},
-		[2704] = {384, 512, 256, 384},
-		[2699] = {512, 640, 256, 384},
-
-		[2764] = {640, 768, 256, 384},
-		[2742] = {768, 896, 256, 384},
-		[2792] = {896,1024, 256, 384},
-		[2772] = {0  , 128, 512, 640},
-		[2836] = {128, 256, 512, 640},
+		[2764] = {640, 768, 256, 384},    --Prey
+		[2742] = {768, 896, 256, 384},    --Delves
+		[2792] = {896,1024, 256, 384},    --Ritual Sites
+		[2772] = {0  , 128, 512, 640},    --Zul'jarra's Forces
+		[2836] = {128, 256, 512, 640},    --The Labyrinth of Kindo'jan
 	};
 
-	FACTION_ICONS_COORDS[2808] = FACTION_ICONS_COORDS[2764];
-	FACTION_ICONS_COORDS[2796] = FACTION_ICONS_COORDS[2742];
+	FACTION_ICONS_COORDS[2808] = FACTION_ICONS_COORDS[2764];	--Prey S2
+	FACTION_ICONS_COORDS[2796] = FACTION_ICONS_COORDS[2742];	--Delves S2
+
 
 	local function SetTextureDimension(textureObject, file, width, height, l, r, t, b, useTrilinearFilter)
 		if useTrilinearFilter then
@@ -653,7 +674,7 @@ do
 	end
 
 	function AtlasUtil.SetFactionIcon(textureObject, factionID)
-
+		--SetAtlas(string.format("majorfactions_icons_%s512", factionData.textureKit))
 		local v = FACTION_ICONS_COORDS[factionID];
 		if v then
 			SetTextureDimension(textureObject, FACTION_ICONS, 1024, 1024, v[1], v[2], v[3], v[4]);
@@ -672,9 +693,10 @@ do
 	end
 end
 
+
 local MainDropdownMenu;
 local MainContextMenu;
-do
+do  --Dropdown Menu
 	local SharedMenuMixin = {};
 	local MenuButtonMixin = {};
 
@@ -720,7 +742,7 @@ do
 			if self.blizzardTheme then
 				self.Text:SetTextureColor(1, 0.82, 0);
 			else
-				self.Text:SetTextColor(148/255, 124/255, 102/255);
+				self.Text:SetTextColor(148/255, 124/255, 102/255);  --0.804, 0.667, 0.498
 			end
 			return
 		end
@@ -732,7 +754,7 @@ do
 				if self.blizzardTheme then
 					self.Text:SetTextColor(1, 1, 1);
 				else
-					self.Text:SetTextColor(215/255, 192/255, 163/255);
+					self.Text:SetTextColor(215/255, 192/255, 163/255);  --0.922, 0.871, 0.761
 				end
 			end
 			self.LeftTexture:SetDesaturated(false);
@@ -859,6 +881,7 @@ do
 
 		return f
 	end
+
 
 	function SharedMenuMixin:SetSize(width, height)
 		if width < 40 then
@@ -1071,6 +1094,9 @@ do
 			end
 		end
 
+		-- We also use this for EditModeDropdownFrame, whose border is greyscale
+		-- Desaturated to match color
+
 		local a = blizzardTheme and 0.9 or 1;
 		for _, p in ipairs(self.Frame.Background.pieces) do
 			p:SetDesaturated(blizzardTheme);
@@ -1115,6 +1141,7 @@ do
 		Frame:SetClampedToScreen(true);
 		self:SetPaddingV(6);
 
+
 		local f = addon.CreateNineSliceFrame(Frame, "ExpansionBorder_TWW");
 		Frame.Background = f;
 		f:SetUsingParentLevel(true);
@@ -1132,6 +1159,7 @@ do
 		f.pieces[8]:SetTexCoord(544/1024, 736/1024, 544/1024, 576/1024);
 		f.pieces[9]:SetTexCoord(736/1024, 768/1024, 544/1024, 576/1024);
 
+
 		local NoContentAlert = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		self.NoContentAlert = NoContentAlert;
 		NoContentAlert:Hide();
@@ -1143,6 +1171,7 @@ do
 			NoContentAlert:SetText(self.noContentAlertText);
 		end
 
+
 		local function MenuButton_Create()
 			return CreateMenuButton(Frame);
 		end
@@ -1153,17 +1182,20 @@ do
 
 		self.buttonPool = CreateObjectPool(MenuButton_Create, nil, MenuButton_OnAcquire);
 
+
 		local function Texture_Create()
 			local tex = Frame:CreateTexture(nil, "OVERLAY");
 			return tex
 		end
 		self.texturePool = CreateObjectPool(Texture_Create);
 
+
 		self.Highlight = LandingPageUtil.CreateButtonHighlight(Frame);
 		self.Highlight.Texture:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/DropdownMenu");
 		self.Highlight.Texture:SetTexCoord(368/512, 512/512, 0/512, 48/512);
 		self.Highlight.Texture:SetVertexColor(119/255, 96/255, 74/255);
 		self.Highlight.Texture:SetBlendMode("ADD");
+
 
 		if self.noAutoHide then
 			Frame:SetScript("OnShow", function()
@@ -1204,6 +1236,7 @@ do
 		end
 	end
 
+
 	local function CreateMenuFrame(parent, obj)
 		obj = obj or {};
 		Mixin(obj, SharedMenuMixin);
@@ -1212,16 +1245,19 @@ do
 	end
 	LandingPageUtil.CreateMenuFrame = CreateMenuFrame;
 
+
 	MainDropdownMenu = CreateMenuFrame(UIParent, {name = "MainDropdownMenu"});
 	MainDropdownMenu.fitToOwner = true;
 	LandingPageUtil.DropdownMenu = MainDropdownMenu;
+
 
 	MainContextMenu = CreateMenuFrame(UIParent, {name = "MainContextMenu"});
 	MainContextMenu.openAtCursorPosition = true;
 	LandingPageUtil.MainContextMenu = MainContextMenu;
 end
 
-do
+
+do  --Dropdown Button
 	local DropdownButtonMixin = {};
 
 	function DropdownButtonMixin:OnEnter()
@@ -1356,7 +1392,8 @@ do
 	end
 end
 
-do
+
+do  --Red Button
 	local RedButtonMixin = {};
 
 	function RedButtonMixin:SetButtonText(text)
@@ -1502,7 +1539,8 @@ do
 	LandingPageUtil.CreateRedButton = CreateRedButton;
 end
 
-do
+
+do  --Button Highlight
 	local function CreateButtonHighlight(parent)
 		local f = CreateFrame("Frame", nil, parent);
 		f:Hide();
@@ -1519,7 +1557,8 @@ do
 	LandingPageUtil.CreateButtonHighlight = CreateButtonHighlight;
 end
 
-do
+
+do  --Checkbox Button
 	local CheckboxButtonMixin = {};
 
 	function CheckboxButtonMixin:OnEnter()
@@ -1666,7 +1705,8 @@ do
 	end
 end
 
-do
+
+do  --IconTextButton
 	local BasicIconTextButtonMixin = {};
 
 	function BasicIconTextButtonMixin:OnMouseDown()
@@ -1813,7 +1853,8 @@ do
 	end
 end
 
-do
+
+do  --MajorDivider
 	function LandingPageUtil.CreateMajorDivider(parent)
 		local f = CreateFrame("Frame", nil, parent);
 		f:SetSize(128, 4);
@@ -1836,13 +1877,14 @@ do
 	end
 end
 
-do
+
+do  --Expansion Select
 	local ExpansionList;
 	local CurrentExpansionID;
 	local ExpansionData = {
-		[11] = {name = EXPANSION_NAME10},
-		[12] = {name = EXPANSION_NAME11, isWIP = false},
-		[5] = {name = EXPANSION_NAME4},
+		[11] = {name = EXPANSION_NAME10},   --TWW
+		[12] = {name = EXPANSION_NAME11, isWIP = false},   --MID
+		[5] = {name = EXPANSION_NAME4},     --MOP
 	};
 
 	if addon.IS_RETAIL then
@@ -1852,7 +1894,7 @@ do
 	end
 
 	function LandingPageUtil.AddExpansionData(expansionID, field, data)
-
+		-- index: We treat Vanilla as 1
 		if not ExpansionData[expansionID] then
 			ExpansionData[expansionID] = {};
 		end
@@ -1939,21 +1981,23 @@ do
 	end
 end
 
-do
-	LandingPageUtil.UpdateMinimapButtonVisibility = function()
 
+do  --Minimap Button
+	LandingPageUtil.UpdateMinimapButtonVisibility = function()
+		--Override
 	end
 
 	LandingPageUtil.HideMinimapButtonAlert = function()
-
+		--Override
 	end
 
 	LandingPageUtil.ShowMinimapButtonAlert = function(text)
-
+		--Override
 	end
 end
 
-do
+
+do	--PlumberStrikethroughNumberMixin
 	PlumberStrikethroughNumberMixin = {};
 
 	local BreakUpLargeNumbers = BreakUpLargeNumbers;
@@ -1988,15 +2032,17 @@ do
 	end
 end
 
-do
-	function LandingPageUtil.HandleTraitTreeCurrencyChanged(treeID)
 
+do	--ExpansionFeature
+	function LandingPageUtil.HandleTraitTreeCurrencyChanged(treeID)
+		--Override
 	end
 
 	function LandingPageUtil.HasAnyPurchasableTrait()
 		return false;
 	end
 end
+
 
 function LandingPageUtil.DisplayInactiveCurrencies(owner, currencyIDs)
 	if owner and currencyIDs then
@@ -2011,3 +2057,52 @@ function LandingPageUtil.DisplayInactiveCurrencies(owner, currencyIDs)
 	end
 end
 
+
+--[[
+do  --SoftTargetName
+	local EL = CreateFrame("Frame");
+
+	function EL:OnEvent(event, ...)
+		if event == "NAME_PLATE_UNIT_ADDED" then
+			local unit = ...
+			local nameplate = C_NamePlate.GetNamePlateForUnit(unit);
+			if nameplate then
+				local f = nameplate.UnitFrame.SoftTargetFrame;
+				if f:IsShown() then
+					if not f.SoftTargetFontString then
+						f.SoftTargetFontString = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+						f.SoftTargetFontString:SetPoint("TOP", f.Icon, "BOTTOM", 0, -4);
+					end
+					f.SoftTargetFontString:SetText(UnitName(unit));
+					f.SoftTargetFontString:Show();
+
+					local textureFile = f.Icon:GetTexture();
+					--To determine if the interaction is in range:
+					if string.find(string.lower(textureFile), "unable") then
+						f.SoftTargetFontString:SetTextColor(0.5, 0.5, 0.5);
+					else
+						f.SoftTargetFontString:SetTextColor(1, 0.82, 0);
+					end
+					self.softTargetUnit = unit;
+				else
+					if f.SoftTargetFontString then
+						f.SoftTargetFontString:Hide();
+					end
+				end
+			end
+		elseif event == "PLAYER_SOFT_INTERACT_CHANGED" then
+			local oldTarget, newTarget = ...
+			if not newTarget then
+				self.softTargetUnit = nil;
+			end
+			if self.softTargetUnit then
+				self:OnEvent("NAME_PLATE_UNIT_ADDED", self.softTargetUnit);
+			end
+		end
+	end
+
+	EL:SetScript("OnEvent", EL.OnEvent);
+	EL:RegisterEvent("NAME_PLATE_UNIT_ADDED");
+	EL:RegisterEvent("PLAYER_SOFT_INTERACT_CHANGED");
+end
+--]]

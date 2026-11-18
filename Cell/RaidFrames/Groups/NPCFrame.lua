@@ -591,4 +591,3 @@ function F.UpdateNPCFrameAnchor()
     if (npcFrame:GetAttribute("partyTargets") and true or false) == want then return end
     NPCFrame_UpdateLayout(Cell.vars.currentLayout, "pet-arrangement")
 end
-

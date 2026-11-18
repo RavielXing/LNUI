@@ -34,7 +34,6 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["animationStyle"] = "border",
             ["auraType"] = auraType,
             ["auras"] = {},
-            -- 發光 section: "none" is what turns the glow off -- the type list has no "None"
 
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",

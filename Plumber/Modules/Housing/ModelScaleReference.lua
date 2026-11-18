@@ -1,17 +1,24 @@
+--Track: Blizzard_HousingTemplates/Blizzard_HousingCatalogFilters.lua
+
 
 local _, addon = ...
 local API = addon.API;
 
+
 local After = C_Timer.After;
 
-local REF_UNIT = 0.51399;
+
+local REF_UNIT = 0.51399;   --Banana Length 0.52336
+
 
 local MODULE_ENABLED = false;
 local SHOW_REF_MODEL = false;
 local MODEL_DB_KEY = "DecorModelScaleRef_ShowBanana";
 
+
 local RefActors = {};
 local FooterFrames = {};
+
 
 local function Round(n)
 	return math.floor(n * 1000 + 0.5) / 1000
@@ -62,6 +69,7 @@ local function OnModelLoadedCallback(self)
 				local l = string.format("%.2f", Round(depth / REF_UNIT));
 				local w = string.format("%.2f", Round(width / REF_UNIT));
 				local h = string.format("%.2f", Round(height / REF_UNIT));
+				--print(string.format("%s x %s x %s ba", l, w, h))
 
 				self.plumberRefActor.FooterFrame:SetText(string.format("%s x %s x %s ba", l, w, h));
 			end
@@ -73,7 +81,7 @@ local function GetDeltaModifierForCameraMode(self, mode)
 	if mode == 1 then
 		return .008;
 	elseif mode == 2 then
-		return -.008;
+		return -.008;   --Reverse Pitch
 	elseif mode == 3 then
 		return .008;
 	elseif mode == 4 then
@@ -89,6 +97,7 @@ local function GetDeltaModifierForCameraMode(self, mode)
 	end
 	return 0.0;
 end
+
 
 local FooterFrameMixin = {};
 do
@@ -155,6 +164,7 @@ do
 	end
 end
 
+
 local BananaButtonMixin = {};
 do
 	function BananaButtonMixin:OnEnter()
@@ -211,14 +221,61 @@ do
 	end
 end
 
+
+--Test SourceInfo
+--[[
+do
+	--StoragePanel watcher
+	local function Load()
+		local f = HouseEditorFrame.StoragePanel;
+
+		local function UpdateChatFrame()
+			if f:IsVisible() then
+				--if f:IsCollapsed() then
+			else
+
+			end
+		end
+
+		f:HookScript("OnShow", UpdateChatFrame)
+		f:HookScript("OnHide", UpdateChatFrame);
+	end
+
+	EventUtil.ContinueOnAddOnLoaded("Blizzard_HouseEditor", Load);
+	--]]
+
+
+	--[[    --ElvUI Chat Fix
+	local f = CreateFrame("Frame");
+	f:RegisterEvent("HOUSE_EDITOR_MODE_CHANGED");
+
+	f:SetScript("OnEvent", function(self)
+		local isActive = C_HouseEditor.IsHouseEditorActive();
+		if isActive ~= self.isActive then
+			self.isActive = isActive;
+			if isActive then
+				if LeftChatPanel then
+					LeftChatPanel:SetParent(HousingControlsFrame);
+				end
+			else
+				if LeftChatPanel then
+					LeftChatPanel:SetParent(ElvUIParent);
+				end
+			end
+		end
+	end);
+end
+--]]
+
+
 local function ModelScene_OnUpdate(self, elapsed)
 	if self.activeCamera then
 		local yawDirection = self.yawDirection;
 		local increment = self.increment;
 		if yawDirection == "left" then
-			self.activeCamera:AdjustYaw(-1, 0, increment);
+			self.activeCamera:AdjustYaw(-1, 0, increment);  --AdjustYaw(-1, -1, increment)
 		elseif yawDirection == "right" then
-			self.activeCamera:AdjustYaw(1, 0, increment);
+			self.activeCamera:AdjustYaw(1, 0, increment);   --AdjustYaw(1, 1, increment)
 		end
 
 		self.activeCamera:OnUpdate(elapsed);
@@ -232,14 +289,19 @@ local function SharedPreviewFrame_OnLoad(previewFrame)
 	local actor = modelScene:GetActorByTag(tag);
 	if not actor then return end;
 
+
+	--NEW_ACTOR = ModelScene:CreateActor(nil, "PlumberHousingDecorActorTemplate");
+	--ModelScene.tagToActor[tag] = NEW_ACTOR;
 	actor:SetOnModelLoadedCallback(OnModelLoadedCallback);
 
+
 	local refActor = modelScene:CreateActor();
-	refActor:SetModelByFileID(647739);
+	refActor:SetModelByFileID(647739);    --528752
 	refActor:SetYaw(math.pi * 0.5);
 	refActor:Hide();
 	actor.plumberRefActor = refActor;
 	table.insert(RefActors, refActor);
+
 
 	if previewFrame.PreviewCatalogEntryInfo then
 		hooksecurefunc(previewFrame, "PreviewCatalogEntryInfo", function(_, catalogEntryInfo)
@@ -255,14 +317,17 @@ local function SharedPreviewFrame_OnLoad(previewFrame)
 
 	modelScene:SetScript("OnUpdate", ModelScene_OnUpdate);
 
+
 	local activeCamera = modelScene:GetActiveCamera();
 	if activeCamera then
 		activeCamera.GetDeltaModifierForCameraMode = GetDeltaModifierForCameraMode;
 		activeCamera:SetLeftMouseButtonYMode(ORBIT_CAMERA_MOUSE_MODE_PITCH_ROTATION, true);
 	end
 
+
 	local controlFrame = previewFrame.ModelSceneControls;
 	controlFrame:SetPoint("BOTTOM", 0, 8);
+
 
 	local FooterFrame = CreateFrame("Frame", nil, modelScene);
 	FooterFrame:SetSize(24, 32);
@@ -283,6 +348,8 @@ local function SharedPreviewFrame_OnLoad(previewFrame)
 	Mixin(BananaButton, BananaButtonMixin);
 	BananaButton:OnLoad();
 
+
+	--Slightly adjust default pitch
 	hooksecurefunc(modelScene, "TransitionToModelSceneID", function()
 		if MODULE_ENABLED then
 			local camera = modelScene:GetActiveCamera();
@@ -305,10 +372,12 @@ local function HousingModelPreview_OnLoad()
 	SharedPreviewFrame_OnLoad(HousingModelPreviewFrame.ModelPreview);
 end
 
+
 local BlizzardAddOns = {
 	{name = "Blizzard_HousingDashboard", callback = HousingDashboard_OnLoad},
 	{name = "Blizzard_HousingModelPreview", callback = HousingModelPreview_OnLoad},
 };
+
 
 do
 	local function EnableModule(state)
@@ -356,3 +425,12 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
+
+--[[
+PlumberHousingDecorActorMixin = CreateFromMixins(ModelSceneActorMixin);
+do
+	function PlumberHousingDecorActorMixin:OnModelLoaded()
+		print("LOADED")
+	end
+end
+--]]

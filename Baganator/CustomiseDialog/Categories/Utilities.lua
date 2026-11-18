@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.GetColorSwatch(parent, label, Save)
@@ -46,7 +45,6 @@ function addonTable.CustomiseDialog.GetColorSwatch(parent, label, Save)
       colorSwatch.currentColor = colorSwatch.pendingColor
       colorSwatch:SetColorRGB(1, 1, 1)
       Save()
-
       colorSwatch:GetScript("OnLeave")(colorSwatch)
       colorSwatch:GetScript("OnEnter")(colorSwatch)
       colorSwatch.pendingColor = nil

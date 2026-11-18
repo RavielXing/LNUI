@@ -239,7 +239,6 @@ do
 		frame:SetMaxResize(wCfg.max, hCfg.max + 4)
 	end
 
-	-- 右下角斜阶三点缩放柄。按下时改 TOPLEFT，避免 CENTER 锚点 StartSizing 跳动。
 	local grip = CreateFrame("Button", frame:GetName().."ResizeGrip", frame)
 	grip:SetSize(16, 16)
 	grip:SetPoint("BOTTOMRIGHT", -3, 3)

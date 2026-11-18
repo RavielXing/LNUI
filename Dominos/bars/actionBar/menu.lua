@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 local function getAppearanceControls(bar)
@@ -7,7 +6,6 @@ local function getAppearanceControls(bar)
     for _, prop in ipairs(bar.ButtonProps) do
         tinsert(controls, {
             type = 'check',
-
             name = (prop == 'Counts' and 'ShowCountText') or ('Show' .. prop),
             get = 'Showing' .. prop,
             set = 'SetShow' .. prop

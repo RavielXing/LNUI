@@ -40,8 +40,8 @@ local bossIdToName = {
 }
 
 local instanceBossOverrides = {
-    [362] = {  -- 雷电王座
-        [13] = 831,  -- 莱登
+    [362] = {
+        [13] = 831,
     },
 }
 
@@ -105,38 +105,10 @@ local function LoadList()
         tierNames[tier] = name
     end
 
-    -- fix from MiliUI: 永恆（WoW Forever）沒有冒險指南（Blizzard_EncounterJournal 不載入、
-    -- EJ_GetNumTiers 是 0、EJ_GetCurrentTier 可能是 nil），EJ_SelectTier 只在有資料時叫
     if currentTier and num > 0 then
         EJ_SelectTier(currentTier)
     end
 end
-
---[[
-local CURRENT_SEASON = {
-    1194, -- 塔扎维什
-    860, -- 重返卡拉赞
-    1178, -- 麦卡贡行动
-    558, -- 钢铁码头
-    536, -- 恐轨车站
-    -- 226
-}
-
-local function LoadDungeonsForCurrentSeason()
-    encounterJournalList["Current Season"] = {}
-    for i, journalInstanceID in pairs(CURRENT_SEASON) do
-        local name, _, _, image = EJ_GetInstanceInfo(journalInstanceID)
-
-        local instanceTable = {["name"]=name, ["id"]=journalInstanceID, ["image"]=image, ["bosses"]={}}
-        tinsert(encounterJournalList["Current Season"], instanceTable)
-
-        -- overwrite instanceNameMapping
-        instanceNameMapping[name] = "Current Season"..":"..i..":"..journalInstanceID
-
-        LoadBossList(journalInstanceID, instanceTable["bosses"])
-    end
-end
-]]
 
 LoadExpansion = function(eName)
     if loadedExpansion == eName then return end
@@ -263,7 +235,6 @@ local function LoadDebuffs()
         end
     end
 
-    -- texplore(loadedDebuffs[477]) -- 悬槌堡
 end
 
 local function UpdateRaidDebuffs()
@@ -1344,7 +1315,6 @@ local function CreateDetailsFrame()
     conditionText:SetText(L["Condition"])
     conditionText:SetPoint("TOPLEFT", useElapsedTimeCB, "BOTTOMLEFT", 0, -10)
 
-    -- conditionDropDown TODO: 同时持有另一个debuff
     conditionDropDown = Cell.CreateDropdown(detailsContentFrame, 117)
     conditionDropDown:SetPoint("TOPLEFT", conditionText, "BOTTOMLEFT", 0, -1)
     conditionDropDown:SetItems({
@@ -2259,7 +2229,6 @@ local function ShowTab(tab)
         debuffsTab:Show()
         UpdatePreviewButton()
 
-        -- fix from MiliUI: 永恆（WoW Forever）的冒險指南是空的，tierNames 沒有東西就不選
         if not loadedExpansion and #tierNames > 0 then
             expansionDropdown:SetSelectedItem(1)
             LoadExpansion(tierNames[#tierNames])

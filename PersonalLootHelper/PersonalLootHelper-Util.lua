@@ -72,8 +72,6 @@ local function GetBroadcastChannel(isHighPriority)
 	return channel
 end
 
--- 12.x 客户端已移除部分 *_FONT_COLOR_CODE 全局，这里统一取色并自带兜底，
--- 避免任何一处颜色常量缺失时 string 拼接直接报 "attempt to concatenate a nil value"。
 local function GetFontColorCode(colorName, fallback)
 	local colorCode = _G[colorName .. '_FONT_COLOR_CODE']
 	if type(colorCode) == 'string' and colorCode ~= '' then
@@ -143,7 +141,6 @@ function PLH_GetWhisperMessage(itemLink, message)
 	else
 		itemLink = tostring(itemLink)
 	end
-	-- 用函数做替换串，避免物品链接里的 % 被当作捕获引用
 	return (message:gsub('%%item', function() return itemLink end))
 end
 
@@ -183,4 +180,3 @@ function PLH_PreemptWait(waitType)
 	waitTables[waitType] = {}
 	return waiting
 end
-

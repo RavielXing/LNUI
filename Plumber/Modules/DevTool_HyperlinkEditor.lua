@@ -1,6 +1,7 @@
 local _, addon = ...
 local API = addon.API;
 
+
 local Editor = {};
 local EditBoxUtil = {};
 
@@ -11,6 +12,7 @@ local Constants = {
 	NumberFont = "Fonts\\ARIALN.TTF",
 	NumberHeight = 12,
 };
+
 
 local ReceptorMixin = {};
 do
@@ -84,6 +86,7 @@ do
 		self.OutputBox:SetCursorPosition(0);
 	end
 
+
 	function Editor:Init()
 		if self.MainFrame then return end;
 
@@ -116,6 +119,7 @@ do
 			end
 		end);
 
+
 		local Receptor = CreateFrame("Button", nil, f);
 		self.Receptor = Receptor;
 		Receptor:SetSize(40, 40);
@@ -134,7 +138,9 @@ do
 		Receptor.Icon = Receptor:CreateTexture(nil, "ARTWORK");
 		Receptor.Icon:SetAllPoints(true);
 
+
 		self.ObjectPool = API.CreateObjectPool(EditBoxUtil.CreateEditBox);
+
 
 		local OutputBox = CreateFrame("EditBox", nil, f);
 		self.OutputBox = OutputBox;
@@ -180,6 +186,7 @@ do
 		return hyperlink
 	end
 end
+
 
 do
 	local EditBoxMixin = {};

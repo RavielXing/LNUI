@@ -2564,4 +2564,4 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.SuspiciousMinds)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.MemoriesOfTheSky)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain19)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain27)
-
+

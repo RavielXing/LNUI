@@ -1,13 +1,16 @@
+-- Add a checkbox to toggle Plumber Elements in Edit Mode
 
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
+
 
 local UIParent = UIParent;
 local MainFrame = CreateFrame("Frame", nil, UIParent);
 MainFrame:Hide();
 
 local DBKEY_MASTER = "EditModeShowPlumberUI";
+
 
 local ModuleInfo = {};
 
@@ -33,6 +36,7 @@ local function UpdateModuleVisibilities()
 	end
 	return anyOn
 end
+
 
 function MainFrame:Init()
 	self.Init = nil;
@@ -74,6 +78,7 @@ function MainFrame:Init()
 	Checkbox:SetTooltip(Checkbox_GetTooltip);
 
 	Checkbox:SetOnCheckedFunc(UpdateModuleVisibilities);
+
 
 	local width, height = Checkbox:GetSize();
 	self:SetSize(width + 32, height + 32);
@@ -124,7 +129,7 @@ function MainFrame:EnterEditMode()
 	end
 
 	if EditModeManagerExpandedFrame then
-
+		--Addon Compatibility: Edit Mode Expanded (https://github.com/teelolws/EditModeExpanded)
 		self.secondaryOwner = EditModeManagerExpandedFrame;
 	end
 
@@ -151,6 +156,7 @@ function MainFrame:ShowModules(state)
 		end
 	end
 end
+
 
 EventRegistry:RegisterCallback("EditMode.Enter", MainFrame.EnterEditMode, MainFrame);
 EventRegistry:RegisterCallback("EditMode.Exit", MainFrame.ExitEditMode, MainFrame);

@@ -1,4 +1,3 @@
--- 最近玩友面板：玩家列表，上面是职业、职责、搜索筛选。
 BuildEnv(...)
 
 RecentPanel = Addon:NewModule(CreateFrame('Frame', nil, MainPanel), 'RecentPanel', 'AceEvent-3.0')
@@ -154,14 +153,12 @@ function RecentPanel:OnInitialize()
     local MemberList = UI:GetClass('DataGridView'):New(self) do
         MemberList:SetAllPoints(self)
         MemberList:SetItemHeight(32)
-        -- 行与行之间不留缝。
         MemberList:SetItemSpacing(0)
         MemberList:SetScrollStep(9)
         MemberList:SetItemClass(Addon:GetClass('RecentItem'))
         MemberList:SetSortHandler(function(player)
             return player:BaseSortHandler()
         end)
-        -- 第二个参数：表头字一律居中，数据格各列还按自己的style。
         MemberList:InitHeader({
             {
                 key         = 'Flag',
@@ -205,8 +202,6 @@ function RecentPanel:OnInitialize()
                 width       = 50,
                 style       = 'ICON',
                 showHandler = function(player)
-                    -- 没分职责（NONE或nil）时这个函数什么都不返回也不报错，pcall判不出来，
-                    -- 坐标全是nil会把整张职责图集压成一格显示。
                     local l, r, t, b = GetTexCoordsForRoleSmallCircle(player:GetRole())
                     if not l then
                         return NONE
@@ -344,7 +339,6 @@ function RecentPanel:BatchDelete()
     end
 end
 
-
 function RecentPanel:ToggleUnitMenu(anchor, player)
     UI:ToggleMenu(anchor, {
         {
@@ -371,7 +365,6 @@ function RecentPanel:ToggleUnitMenu(anchor, player)
         },
         {
             text = L['加入屏蔽'],
-            -- 不看浏览页的过滤装没装好：存档照写，内存表由Profile:Block自己补建。
             func = function()
                 Profile:Block(player:GetName(), Profile.BLOCK_RECENT, L['玩家'])
             end,

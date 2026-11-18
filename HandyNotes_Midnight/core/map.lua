@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 
@@ -56,7 +55,6 @@ function Map:AddNode(coord, node)
 
     for _, group in pairs(node.group) do
         if group ~= ns.groups.QUEST then
-
             if self.settings then ns.CreateGroupOptions(self, group) end
 
             if not self.groups[group.name] then
@@ -69,7 +67,6 @@ function Map:AddNode(coord, node)
     rawset(self.nodes, coord, node)
 
     if node.parent then
-
         local x, y = HandyNotes:getXY(coord)
         local wx, wy = HBD:GetWorldCoordinatesFromZone(x, y, self.id)
         if not (wx and wy) then
@@ -77,7 +74,6 @@ function Map:AddNode(coord, node)
                 format('Missing world coords: (%d: %d) => ???', self.id, coord))
         end
         for i, parent in ipairs(node.parent) do
-
             local px, py = HBD:GetZoneCoordinatesFromWorld(wx, wy, parent.id)
             if not (px and py) then
                 error(format('Missing map coords: (%d: %d) => (%d: ???)',
@@ -114,7 +110,6 @@ function Map:CanFocus(node)
 end
 
 function Map:CanDisplay(node, coord, minimap)
-
     if node ~= self.intro and not self.phased then return false end
 
     if not node.minimap and minimap then return false end
@@ -134,7 +129,6 @@ function Map:IsNodeEnabled(node, coord, minimap)
     if not self:CanDisplay(node, coord, minimap) then return false end
 
     for _, group in pairs(node.group) do
-
         if group:IsEnabled() and group:GetDisplay(self.id) then
             return node:IsEnabled()
         end
@@ -145,7 +139,6 @@ end
 
 function Map:Prepare()
     for coord, node in pairs(self.nodes) do
-
         if not node._prepared then
             node:Prepare()
             node._prepared = true
@@ -216,7 +209,6 @@ function MinimapDataProvider:AcquirePin(template, ...)
 end
 
 function MinimapDataProvider:RefreshAllData()
-
     if GetCVar('rotateMinimap') == '1' and self.facing == nil then return end
 
     HBDPins:RemoveAllMinimapIcons(MinimapPinsKey)
@@ -231,7 +223,6 @@ function MinimapDataProvider:RefreshAllData()
             local hovered = map:IsHovered(coord)
 
             if focused or hovered then
-
                 local glow = node:GetGlow(map.id, true, focused)
                 if glow then
                     glow[1] = coord
@@ -291,7 +282,6 @@ function MinimapPinMixin:OnReleased()
 end
 
 function MinimapPinMixin:UpdateRotation()
-
     if self.rotation == nil or self.provider.facing == nil then return end
     self.texture:SetRotation(self.rotation + math.pi * 2 - self.provider.facing)
 end
@@ -340,7 +330,6 @@ function WorldMapDataProvider:RefreshAllData(fromOnShow)
             local hovered = map:IsHovered(coord)
 
             if focused or hovered then
-
                 local glow = node:GetGlow(map.id, false, focused)
                 if glow then
                     glow[1] = coord
@@ -357,7 +346,6 @@ function WorldMapDataProvider:RefreshAllData(fromOnShow)
             elseif _G['HandyNotes_ZarPluginsDevelopment'] and
                 (ns.IsInstance(node, ns.node.Rare) or
                     ns.IsInstance(node, ns.node.Treasure)) and not node.quest then
-
                 local glow = node:GetGlow(map.id, false)
                 if glow then
                     glow[1] = coord
@@ -370,7 +358,6 @@ function WorldMapDataProvider:RefreshAllData(fromOnShow)
 end
 
 function WorldMapPinMixin:OnLoad()
-
     self:UseFrameLevelType('PIN_FRAME_LEVEL_MAP_HIGHLIGHT')
 end
 
@@ -398,7 +385,6 @@ function WorldMapPinMixin:OnReleased()
 end
 
 function WorldMapPinMixin:ApplyFrameLevel()
-
     MapCanvasPinMixin.ApplyFrameLevel(self)
     self:SetFrameLevel(self:GetFrameLevel() + self.frameOffset)
 end

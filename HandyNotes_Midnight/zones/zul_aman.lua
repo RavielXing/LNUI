@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -249,7 +248,6 @@ map.nodes[46838186] = Treasure({
         Mount({item = 257223, id = 2778})
     },
     pois = {
-
         POI({points = 54772240, label = '{item:259220}'}),
         POI({points = 34543348, label = '{item:259223}'}),
         POI({points = 51578491, label = '{item:259221}'}),

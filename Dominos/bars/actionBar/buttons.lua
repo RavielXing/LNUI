@@ -4,9 +4,7 @@ local ActionButtons = CreateFrame('Frame', nil, nil, 'SecureHandlerAttributeTemp
 local ACTION_BUTTON_NAME_TEMPLATE = AddonName .. "ActionButton%d"
 
 ActionButtons.ShowGridReasons = {
-
     GAME_EVENT = 2,
-    SPELLBOOK_SHOWN = 4,
 
     KEYBOUND_EVENT = 16,
     SHOW_EMPTY_BUTTONS_PER_BAR = 32
@@ -16,7 +14,6 @@ ActionButtons.buttons = {}
 ActionButtons:Execute([[ ActionButtons = table.new() ]])
 
 function ActionButtons:Initialize()
-
     self:SetScript("OnEvent", function(f, event, ...) f[event](f, ...); end)
     self:RegisterEvent("ACTIONBAR_HIDEGRID")
     self:RegisterEvent("ACTIONBAR_SHOWGRID")
@@ -61,10 +58,7 @@ function ActionButtons:Initialize()
     self:WrapScript(ActionButton1, "OnAttributeChanged", [[
         if name ~= "showgrid" then return end
 
-        for reason = 2, 4, 2 do
-            local show = value % (reason * 2) >= reason
-            control:RunAttribute("SetShowGrid", show, reason)
-        end
+        control:RunAttribute("SetShowGrid", value % 4 >= 2, 2)
     ]])
 
     if ActionButtonSpellAlertManager then
@@ -160,9 +154,23 @@ local ActionButton_AttributeChanged = [[
             ActionButtons[self] = value
             control:CallMethod("OnActionChanged", self:GetName(), value, prevValue)
         end
-    elseif name == "showgrid" and type(value) == "number" and value % 2 == 1 then
-        self:SetAttribute("showgrid", value - 1)
+    elseif name == "showgrid" and type(value) == "number" then
+        local filtered = (value % 4 - value % 2) + (value % 64 - value % 16)
+
+        if filtered ~= value then
+            self:SetAttribute("showgrid", filtered)
+        end
     end
+]]
+
+local ActionButton_PreHide = [[
+    if not self:IsShown() then
+        return nil, "hidden"
+    end
+]]
+
+local ActionButton_PostHide = [[
+    self:RunAttribute("UpdateShown")
 ]]
 
 local ActionButton_PostClick = [[
@@ -186,37 +194,27 @@ local ActionButton_ReceiveDragAfter = [[
 local function GetActionButtonName(id)
     if id <= 0 then
         return
-
     elseif id <= 12  then
         if Addon:UsingBlizzardKeybindHandlers()  then
             return ('ActionButton%d'):format(id)
         end
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-
     elseif id <= 24 then
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-
     elseif id <= 36 then
         return ("MultiBarRightButton%d"):format(id - 24)
-
     elseif id <= 48 then
         return ("MultiBarLeftButton%d"):format(id - 36)
-
     elseif id <= 60 then
         return ("MultiBarBottomRightButton%d"):format(id - 48)
-
     elseif id <= 72 then
         return ("MultiBarBottomLeftButton%d"):format(id - 60)
-
     elseif id <= 132 then
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-
     elseif id <= 144 then
         return ("MultiBar5Button%d"):format(id - 132)
-
     elseif id <= 156 then
         return ("MultiBar6Button%d"):format(id - 144)
-
     elseif id <= 168 then
         return ("MultiBar7Button%d"):format(id - 156)
     end
@@ -252,9 +250,7 @@ function ActionButtons:GetOrCreateActionButton(id, parent, name)
 
         button:OnCreate(id)
         created = true
-
     elseif self.buttons[button] == nil then
-
         SafeMixin(button, Addon.ActionButton)
 
         button:SetParent(parent)
@@ -267,12 +263,13 @@ function ActionButtons:GetOrCreateActionButton(id, parent, name)
     end
 
     if created then
-
         self:WrapScript(button, "OnAttributeChanged", ActionButton_AttributeChanged)
         self:WrapScript(button, "PostClick", ActionButton_PostClick)
         self:WrapScript(button, "OnReceiveDrag", ActionButton_ReceiveDragBefore, ActionButton_ReceiveDragAfter)
 
-        if not button:UsesBlizzardBindings() then
+        if button:UsesBlizzardBindings() then
+            self:WrapScript(button, "OnHide", ActionButton_PreHide, ActionButton_PostHide)
+        else
             self:AddCastOnKeyPressSupport(button)
         end
 

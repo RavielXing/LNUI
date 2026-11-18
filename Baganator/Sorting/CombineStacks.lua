@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 local itemIDToStackSize = {}
 
@@ -24,7 +23,6 @@ local function DoMovement(stacks)
       local targetStacks = math.ceil(total / stackSize)
 
       if #stacksForItem > targetStacks or fullStacks ~= targetFullStacks then
-
         local partials = tFilter(stacksForItem, function(a) return a.item.itemCount ~= stackSize end, true)
         table.sort(partials, function(a, b) return a.item.itemCount < b.item.itemCount end)
 
@@ -33,7 +31,6 @@ local function DoMovement(stacks)
         local sourceLocation = ItemLocation:CreateFromBagAndSlot(source.bagID, source.slotID)
         local targetLocation = ItemLocation:CreateFromBagAndSlot(target.bagID, target.slotID)
         if not C_Item.IsLocked(sourceLocation) and not C_Item.IsLocked(targetLocation) then
-
           C_Container.PickupContainerItem(source.bagID, source.slotID)
           C_Container.PickupContainerItem(target.bagID, target.slotID)
           ClearCursor()
@@ -64,7 +61,6 @@ local function GetBagStacks(bags, bagIDs, callback)
       if item.itemLink then
         stacks[item.itemID] = stacks[item.itemID] or {}
         local location = ItemLocation:CreateFromBagAndSlot(bagID, slot)
-
         if C_Item.DoesItemExist(location) then
           table.insert(stacks[item.itemID], {item = item, bagID = bagID, slotID = slot})
         end

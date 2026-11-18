@@ -501,7 +501,6 @@ local function onCommReceived(self, prefix, message, distribution, sender)
   if isUILoaded() and uiHandlers then
     return uiHandlers.OnCommReceived(prefix, message, distribution, sender)
   end
-
   if prefix == MDT.presetCommPrefix then
     pendingPresetComms[#pendingPresetComms + 1] = { prefix, message, distribution, sender }
   end
@@ -590,7 +589,6 @@ eventFrame:SetScript("OnEvent", function(self, event)
     local dungeonToolsButton = minimapIcon.objects and minimapIcon.objects.DungeonTools
     if dungeonToolsButton then dungeonToolsButton:SetScript("OnClick", function() MDT:ShowInterface() end) end
   end
-
   local reopen = db.openAfterReload
   db.openAfterReload = nil
   if reopen or (db.loadOnStartUp and db.devMode) then MDT:ShowInterface(true) end

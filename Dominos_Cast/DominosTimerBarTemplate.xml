@@ -10,7 +10,6 @@
             </AnimationGroup>
         </Animations>
         <Frames>
-            <!-- we use a separate frame to contain the border so that it shows up over the status bars -->
             <Frame parentKey="border" setAllPoints="true" virtual="true"/>
             <StatusBar parentKey="statusBar">
                 <Layers>
@@ -35,7 +34,6 @@
         <Layers>
             <Layer level="ARTWORK">
                 <Texture parentKey="icon">
-                    <!-- trim the edges of the texture to remove borders -->
                     <TexCoords top="0.08" left="0.08" bottom="0.92" right="0.92"/>
                 </Texture>
             </Layer>

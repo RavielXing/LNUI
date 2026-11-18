@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 function addonTable.Transfers.AddToTrade(toMove)
   if #toMove == 0 then

@@ -2,17 +2,18 @@ local _, addon = ...
 local LandingPageUtil = addon.LandingPageUtil;
 local GetFactionStatusText = addon.API.GetFactionStatusText;
 
+
 local TillersSubFactions = {
-	1277,
-	1275,
-	1282,
-	1283,
-	1281,
-	1273,
-	1279,
-	1276,
-	1278,
-	1280,
+	1277,     --Chee Chee
+	1275,     --Ella
+	1282,     --Fish Fellreed
+	1283,     --Farmer Fung
+	1281,     --Gina Mudclaw
+	1273,     --Jogu the Drunk
+	1279,     --Haohan Mudclaw
+	1276,     --Old Hillpaw
+	1278,     --Sho
+	1280,     --Tina Mudclaw
 };
 
 local function AppendTooltip_TillersSubFactions(tooltip)
@@ -30,21 +31,35 @@ local function AppendTooltip_TillersSubFactions(tooltip)
 	end
 end
 
+
 local ResourceList = {
-	{currencyID = 697},
-	{currencyID = 738},
-	{currencyID = 402},
+	{currencyID = 697},     --Elder Charm of Good Fortune
+	{currencyID = 738},     --Lesser Charm of Good Fortune
+	{currencyID = 402},     --Ironpaw Token
+
 
 	{isHeader = true, name = " "},
-	{faction = 1337},
-	{faction = 1341},
-	{faction = 1269},
-	{faction = 1270},
-	{faction = 1271},
-	{faction = 1269},
-	{faction = 1302},
-	{faction = 1272, appendTooltipFunc = AppendTooltip_TillersSubFactions},
+	{faction = 1337},       --Klaxxi
+	{faction = 1341},       --August Celestials
+	{faction = 1269},       --Golden Lotus
+	{faction = 1270},       --Shado-Pan
+	{faction = 1271},       --Order of the Cloud Serpent
+	{faction = 1269},       --Golden Lotus
+	{faction = 1302},       --Anglers
+	{faction = 1272, appendTooltipFunc = AppendTooltip_TillersSubFactions},       --Tillers
 
+	--[[
+	{faction = 1277},     --Chee Chee
+	{faction = 1275},     --Ella
+	{faction = 1282},     --Fish Fellreed
+	{faction = 1283},     --Farmer Fung
+	{faction = 1281},     --Gina Mudclaw
+	{faction = 1273},     --Jogu the Drunk
+	{faction = 1279},     --Haohan Mudclaw
+	{faction = 1276},     --Old Hillpaw
+	{faction = 1278},     --Sho
+	{faction = 1280},     --Tina Mudclaw
+	--]]
 };
 
 addon.CallbackRegistry:Trigger("LandingPage.SetResourceList", ResourceList);

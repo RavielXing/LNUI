@@ -5693,4 +5693,3 @@ function MCL_frames:RestoreFrameSize()
         MCL_mainFrame:SetSize(width, height)
     end
 end
-

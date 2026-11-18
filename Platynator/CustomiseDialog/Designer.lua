@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -812,9 +811,7 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
     snappingAmount = snappingAmount or 3
     local snapped = true
     local iteration = 0
-
     while snapped and
-
       iteration < 200
       do
 
@@ -826,7 +823,6 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
         snapX, snapY, xLock, yLock = UpdateWidgetPoints(preview, w, snappingAmount, offsets[indexIndex].x, offsets[indexIndex].y)
         local o = offsets[indexIndex]
         if math.abs(snapX) >= pixelStep/2 and not o.xLock or math.abs(snapY) >= pixelStep/2 and not o.yLock then
-
           o.xLock = o.xLock or xLock
           o.yLock = o.yLock or yLock
           if o.xLock then

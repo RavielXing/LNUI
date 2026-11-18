@@ -1,17 +1,24 @@
+--We override ExpansionLandingPageMinimapButton
 
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
 local FactionUtil = addon.FactionUtil;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+
 
 local function Plumber_ToggleLandingPage()
 	PlumberExpansionLandingPage:ToggleUI();
 end
 
+-- C_Garrison.IsOnGarrisonMap()
+
+--Global Declares
 _G.Plumber_ToggleLandingPage = Plumber_ToggleLandingPage;
 
+
+--Addon Compartment
 local IDENTIFIER = "PlumberLandingPage";
 
 local function AddonCompartment_OnClick()
@@ -32,6 +39,7 @@ end
 local function AddonCompartment_OnLeave(menuButton)
 	GameTooltip:Hide();
 end
+
 
 local EL = CreateFrame("Frame");
 EL:RegisterEvent("LOADING_SCREEN_DISABLED");
@@ -95,6 +103,7 @@ function EL.EnableModule(state)
 	LandingPageUtil.UpdateMinimapButtonVisibility();
 end
 
+
 do
 	local moduleData = {
 		name = L["ModuleName NewExpansionLandingPage"],
@@ -116,3 +125,5 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
+--- Command for Screenshot:
+--- /script local n="PlumberExpansionLandingPage";local f=_G[n];f:SetParent(nil);f:SetScale(768/720);f:ClearAllPoints();f:SetPoint("CENTER", 0, 0);for k, v in ipairs(UISpecialFrames) do if v==n then table.remove(UISpecialFrames, i) end end

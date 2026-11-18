@@ -24,4 +24,3 @@ function addonTable.Search.GetBaseInfo(cacheData)
 end
 
 Syndicator.Search.GetBaseInfo = addonTable.Search.GetBaseInfo
-

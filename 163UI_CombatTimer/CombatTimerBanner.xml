@@ -118,7 +118,6 @@
    		</Animations>
    	</Frame>
 
-
     <Frame name="CombatTimerLeaveBanner" parent="UIParent" hidden="true" alpha="0.75">
    		<Size x="128" y="128"/>
    		<Anchors>

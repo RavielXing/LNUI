@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 local Frame = Addon:CreateClass('Frame')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -78,6 +77,8 @@ function Frame:New(id)
     FlyPaper.AddFrame(AddonName, id, frame)
     active[id] = frame
 
+    frame:ReattachAnchored()
+
     return frame
 end
 
@@ -137,6 +138,8 @@ function Frame:Free(deleteSettings)
 
     FlyPaper.RemoveFrame(AddonName, self.id, self)
 
+    self:DetachAnchored()
+
     self:ClearAllPoints()
     self:SetUserPlaced(false)
     self:Hide()
@@ -176,7 +179,6 @@ function Frame:OnSetScale(newScale)
 end
 
 function Frame:LoadSettings()
-
     self.sets = Addon:GetFrameSets(self.id)
         or Addon:SetFrameSets(self.id, self:GetDefaults())
 
@@ -340,7 +342,6 @@ function Frame:UpdateAlpha()
 end
 
 function Frame:GetExpectedAlpha()
-
     if Addon:IsLinkedOpacityEnabled() then
         local anchor = self:GetSavedAnchor()
         if anchor and type(anchor.GetExpectedAlpha) == "function" then
@@ -390,7 +391,6 @@ local function isFocus(frame)
     end
 
     for _, focus in ipairs(GetMouseFoci()) do
-
         if focus == WorldFrame then
             if frame:IsMouseOver(1, -1, -1, 1) then
                 return true
@@ -505,7 +505,6 @@ function Frame:ShowingInPetBattleUI()
 end
 
 function Frame:AttachChild(child)
-
     local managed = child.layoutParent and child.layoutParent.showingFrames
     if managed then
         child.ignoreFramePositionManager = true
@@ -786,6 +785,23 @@ function Frame:IfAnchored(method, ...)
     return false
 end
 
+function Frame:DetachAnchored()
+    for _, frame in pairs(active) do
+        if frame:IsAnchoredToFrame(self) then
+            frame:SaveRelativePosition()
+            frame:RestorePosition()
+        end
+    end
+end
+
+function Frame:ReattachAnchored()
+    for _, frame in pairs(active) do
+        if frame ~= self and frame:GetSavedAnchor() == self and not frame:IsAnchoredToFrame(self) then
+            frame:RestoreAnchor()
+        end
+    end
+end
+
 function Frame:IsAnchored()
     if self:GetSavedAnchor() then
         return true
@@ -811,7 +827,6 @@ end
 Frame.stickyTolerance = 8
 
 function Frame:Stick()
-
     if Addon:Sticky() and not IsModifiedClick("DOMINOS_IGNORE_STICKY_FRAMES") then
         if self:StickToFrame() or self:StickToGrid() or self:StickToEdge() then
             return true

@@ -7,10 +7,6 @@ local ICON1 = [[|TInterface\AddOns\MeetingStoneFoehn\Media\DataBroker:12:12:0:0:
 local ICON2 = [[|TInterface\AddOns\MeetingStoneFoehn\Media\DataBroker:12:12:0:0:128:32:32:65:0:32|t]]
 local TEXT_FORMAT = format('%s %%d   %s %%d', ICON1, ICON2)
 
--- 悬浮条的位置：存、恢复、拖动（2.0起自写，替代LibWindow-1.1）
--- 存档格式跟LibWindow-1.1一模一样，老存档直接能用：storage里point/x/y/scale；
--- x、y是乘过缩放的屏幕坐标，以UIParent上离窗口最近的那条边/那个角（都不近就中心）为基准，换分辨率时贴着同一条边。
--- 只服务悬浮条这一个框，没做LibWindow的滚轮缩放、按Alt才接鼠标这些用不上的功能。
 local abs = math.abs
 
 local function SavePanelPosition(frame, storage)
@@ -63,7 +59,6 @@ local function RestorePanelPosition(frame, storage)
         point = 'CENTER'
     end
     if not point then
-        -- 只有坐标没有锚点：照LibWindow的处理，先按左上角贴屏幕左下角的坐标放，下一帧换算成最近的边存回去。
         frame:SetPoint('TOPLEFT', frame:GetParent(), 'BOTTOMLEFT', x, y)
         C_Timer.After(0, function()
             SavePanelPosition(frame, storage)
@@ -97,7 +92,6 @@ function DataBroker:OnInitialize()
             GameTooltip:SetOwner(owner, anchor)
             GameTooltip:SetText(L['集合石'])
             if C_LFGList.HasActiveEntryInfo() then
-                -- 跟悬浮窗文字（UpdateLabel）一样取第2个返回值：活跃数，不算已拒绝/失效的。
                 GameTooltip:AddDoubleLine(ICON1 .. L['申请人数'], (select(2, C_LFGList.GetNumApplicants())), 1, 1, 1, 1, 1, 1)
             else
                 GameTooltip:AddDoubleLine(ICON1 .. L['申请中活动'], (select(2, C_LFGList.GetNumApplications())), 1, 1, 1, 1, 1, 1)
@@ -142,7 +136,6 @@ function DataBroker:OnInitialize()
             BrokerPanel:SetScript('OnClick', BrokerObject.OnClick)
             BrokerPanel:RegisterForClicks('anyUp')
         end
-        -- 用全账号位置还是本角色位置，改了要重载（Profile:SaveGlobalOption的needReload），这里只选一次。
         if Profile:GetGlobalPanelPos() == true then
             self.panelStorage = self.globalStorage
         else
@@ -187,10 +180,8 @@ function DataBroker:OnInitialize()
     BrokerObject.icon = [[Interface\AddOns\MeetingStoneFoehn\Media\Mark\0]]
 
     self:RegisterEvent('LFG_LIST_APPLICATION_STATUS_UPDATED', 'UpdateLabel')
-    -- 两个都要注册：LFG_LIST_APPLICANT_UPDATED只是某个申请人变了，标签计数要靠列表变化这条。
     self:RegisterEvent('LFG_LIST_APPLICANT_LIST_UPDATED')
     self:RegisterEvent('LFG_LIST_APPLICANT_UPDATED')
-    -- UpdateLabel看HasActiveEntryInfo()，活动创建或撤下时标签要在两个计数之间切。
     self:RegisterEvent('LFG_LIST_ACTIVE_ENTRY_UPDATE', 'UpdateLabel')
     self:RegisterMessage('MEETINGSTONE_ACTIVITIES_COUNT_UPDATED')
     self:RegisterMessage('MEETINGSTONE_SETTING_CHANGED')
@@ -258,7 +249,6 @@ local flashs = {
         shown = function()
             return ApplicantPanel:IsVisible()
         end,
-        -- 闪的是“管理活动”那颗页签：登记成页签的是ManagerPanel，申请人列表只是它里面的一块。
         panel = ManagerPanel,
     },
 }
@@ -286,14 +276,9 @@ function DataBroker:UpdateFlash()
 end
 
 function DataBroker:SetMinimapButtonGlow(enable)
-    -- 这把锁跟暴雪共用同一个名字（LFGList.lua里设的），后写的覆盖先写的。
-    -- 第3个参数是眼睛脉冲几次，nil是一直响；暴雪给非队长只响6次，不传就会变成一直响，所以照暴雪给。
     local numPings
     if enable and not UnitIsGroupLeader('player', LE_PARTY_CATEGORY_HOME) then
         numPings = 6
     end
 	QueueStatusButton:SetGlowLock("lfglist-applicant", enable, numPings);
 end
-
--- 别为了让提示音走主声道去改暴雪排队眼睛动画的OnLoop脚本：会连带静掉暴雪自己的排队提示音。
--- 申请提示音由ApplicantPanel自己用Master声道播。

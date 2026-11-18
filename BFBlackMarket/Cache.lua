@@ -211,4 +211,4 @@ EventRegistry:RegisterCallback("SetItemRef", function(_, link)
         BFBM.OpenCurrentFrame(nil, nil, server)
     end
 end)
-
+

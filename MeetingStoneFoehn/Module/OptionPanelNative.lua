@@ -1,24 +1,14 @@
 BuildEnv(...)
 
--- 设置页（游戏原生样式）：左分类、右单列滚动、顶上搜索、底栏按键。
--- 选项表、SettingPanel:OnInitialize在OptionPanel.lua；这里只管怎么画，不改选项表。
--- Module.xml里排在OptionPanel.lua后面：OnInitialize调BuildNativeOptions时这里的方法早已定义好。
-
 local NAV_WIDTH = 150
 local NAV_ITEM_HEIGHT = 32
--- 不按order的摆法：
--- NATIVE_FIRST：排到所在分类的最前面；NATIVE_PINNED：不进滚动列表、不进搜索，固定在设置页底栏。
 local NATIVE_FIRST = { ['col1.ui.uiScale'] = true }
 local NATIVE_PINNED = { ['col1.ui.key'] = true }
 local KEY_BAR_PATH = { 'col1', 'ui', 'key' }
--- 底栏在窗口底部那条边框带里（内嵌底下面，跟右下角重载脚注同一带、黑白名单页底部按钮同一高度）；
--- 标签离窗口左边20，按钮紧跟在标签右边。
 local KEY_BAR_LEFT = 20
 local KEY_BAR_BOTTOM = 4
 local KEY_BAR_GAP = 10
 
--- 左分类、右单列滚动。只管渲染，不改options表。
--- prefix是这一组的路径（'col1.ui'）：NATIVE_FIRST里的项排最前，其余按order。
 local function SortedArgs(group, prefix)
     local list = {}
     for key, option in pairs(group.args or {}) do
@@ -120,9 +110,6 @@ function SettingPanel:OptionText(path, field)
     return value
 end
 
--- 原生设置页的控件按“用途:选项路径”各建一份，以后每次重排只挪位置、刷新值，不再新建。
--- 框体建出来就销毁不了，每点一次勾选、每敲一个字都整页重建的话，控件和命名滑条只增不减。
--- 一个选项在任何一个视图（某个分类、搜索结果）里最多出现一次，所以每条路径一份就够。
 function SettingPanel:NativeWidget(key, create)
     local widget = self.nativeWidgets[key]
     if not widget then
@@ -136,7 +123,6 @@ function SettingPanel:NativeWidget(key, create)
     return widget
 end
 
--- 按键行在等按键的话停下来，把键盘、滚轮还给游戏。切分类、进出搜索、重排、关设置页都走这里；没在等就什么都不做，重复调没事。
 function SettingPanel:StopNativeKeyCapture()
     for _, widget in pairs(self.nativeWidgets) do
         if widget.waiting and widget.StopCapture then
@@ -146,8 +132,6 @@ function SettingPanel:StopNativeKeyCapture()
     end
 end
 
--- 滑条下的输入框还有焦点的话收掉（收焦点=确认，按框里的字提交一次）。切分类、进出搜索、重排、关设置页都走这里。
--- 点框外的监听正常在失焦时注销；这里再注销一次，万一哪条路失焦没走OnEditFocusLost，也不会挂在藏起来的框上。
 function SettingPanel:StopNativeInput()
     for _, widget in pairs(self.nativeWidgets) do
         local input = widget.inputBox
@@ -160,7 +144,6 @@ function SettingPanel:StopNativeInput()
     end
 end
 
--- 重排开头：上一次摆出来的都藏掉，置灰过的字退回建出来时的颜色。
 function SettingPanel:BeginNativeLayout()
     self:StopNativeKeyCapture()
     self:StopNativeInput()
@@ -178,7 +161,6 @@ function SettingPanel:BeginNativeLayout()
     self.nativeContent:SetWidth(math.max(1, self.nativeScroll:GetWidth() - 24))
 end
 
--- 重排收尾：offset是要保持的滚动位置（重排后内容变短就夹到底）。
 function SettingPanel:EndNativeLayout(y, offset)
     local scroll = self.nativeScroll
     self.nativeContent:SetHeight(math.max(1, y))
@@ -187,8 +169,6 @@ function SettingPanel:EndNativeLayout(y, offset)
     self:RefreshNativeKeyBar()
 end
 
--- 取消搜索：清空搜索框（清空会走OnTextChanged→SearchNativeOptions，回到分类页）。
--- 点导航、关掉/切走设置页都算取消；框里本来就空的话什么都不用做。
 function SettingPanel:CancelNativeSearch()
     local box = self.nativeSearchBox
     if not box then
@@ -198,14 +178,11 @@ function SettingPanel:CancelNativeSearch()
     if box:GetText() ~= '' then
         box:SetText('')
     elseif self.nativeSearching then
-        -- 框里已经空了但还在搜索视图（不该出现，兜一下）：照清空的路子走一遍。
         self.nativeSearchText = ''
         self:SearchNativeOptions()
     end
 end
 
--- 按当前视图重排、滚动位置不动：点了勾选以后别的项的disabled/hidden可能跟着变，得重排，但不能跳回顶上，
--- 也不能从搜索结果跳回分类。
 function SettingPanel:RefreshNative()
     if self.nativeSearching then
         self:RenderNativeSearchResults(true)
@@ -321,11 +298,8 @@ function SettingPanel:AddNativeExecute(option, path, key, y)
     return self:AddNativeDescription(key, desc, y, 0) + 8
 end
 
--- 滑条模板（UISliderTemplateWithLabels）没写尺寸，只设宽不设高的话高度是0，轨道和滑块都看不见；高度照暴雪OptionsSliderTemplate给17。
--- 模板的标题挂在滑条上沿外面，0.5/2.0挂在下沿外面、左右各伸出去4：滑条往下让出标题那一行、左右各缩进4，行高把上下的字都算进去。
 local SLIDER_HEIGHT = 17
 local SLIDER_LABEL_SPACE = 18
--- 滑条下面：0.5/2.0贴两端，中间放一个小输入框；框顶离滑条底2、高20，下面再留2。
 local SLIDER_INPUT_WIDTH = 60
 local SLIDER_INPUT_HEIGHT = 20
 local SLIDER_INPUT_GAP = 2
@@ -336,7 +310,6 @@ local function FormatRangeValue(value)
     return string.format('%.1f', value)
 end
 
--- 输入框里的字 -> 能设的值：解析不出来返回nil；夹到上下限，按步长取整（1.46→1.5，0.2→0.5，9→2.0）。
 local function ParseRangeInput(text, low, high, step)
     local value = tonumber((tostring(text or ''):gsub('^%s+', ''):gsub('%s+$', '')))
     if not value or value ~= value then
@@ -356,7 +329,6 @@ function SettingPanel:AddNativeRange(option, path, key, y)
     local disabled = self:OptionFlag(path, 'disabled')
 
     local slider = self:NativeWidget('option:' .. key, function()
-        -- 带标签的滑条模板按全局名找Text/Low/High，名字只在第一次建的时候取一个。
         self.nativeSliderIndex = (self.nativeSliderIndex or 0) + 1
         local sliderName = 'MeetingStoneSettingSlider' .. self.nativeSliderIndex
         local s = CreateFrame('Slider', sliderName, content, 'UISliderTemplateWithLabels')
@@ -365,11 +337,8 @@ function SettingPanel:AddNativeRange(option, path, key, y)
         s.lowText = _G[sliderName .. 'Low']
         s.highText = _G[sliderName .. 'High']
         s.valueText = s:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
-        -- 当前值跟标题同一行，靠右。
         s.valueText:SetPoint('BOTTOMRIGHT', s, 'TOPRIGHT', 0, 0)
 
-        -- 滑条正下方居中的小输入框：手输数值。只在确认时写设置，打字过程中不写。
-        -- 回车、Esc、Tab、点别处、切分类/搜索/关页，凡是失焦都算确认（OnEditFocusLost里统一提交）。
         local input = CreateFrame('EditBox', nil, s, 'InputBoxTemplate')
         input:SetSize(SLIDER_INPUT_WIDTH, SLIDER_INPUT_HEIGHT)
         input:SetPoint('TOP', s, 'BOTTOM', 0, -SLIDER_INPUT_GAP)
@@ -379,21 +348,17 @@ function SettingPanel:AddNativeRange(option, path, key, y)
         local function Commit()
             local low, high = s:GetMinMaxValues()
             local value = ParseRangeInput(input:GetText(), low, high, s.step)
-            -- 跟拖滑条走同一条路：SetValue→OnValueChanged→写设置（缩放0.5秒后生效）。值没变就不写。
             if value and math.abs(value - s:GetValue()) > 1e-6 then
                 s:SetValue(value)
             end
-            -- 空的、乱填的都退回当前值。
             input:SetText(FormatRangeValue(s:GetValue()))
         end
         input:SetScript('OnEnterPressed', input.ClearFocus)
         input:SetScript('OnEscapePressed', input.ClearFocus)
         input:SetScript('OnTabPressed', input.ClearFocus)
         input:SetScript('OnEditFocusGained', function()
-            -- 按键框还在等按键的话先停：键盘已经归输入框了，按钮别再显示“按任意键”。
             self:StopNativeKeyCapture()
             input:HighlightText()
-            -- 点别处：客户端不一定会收走输入框焦点，自己听全局按下鼠标，按在框外就当确认。
             input:RegisterEvent('GLOBAL_MOUSE_DOWN')
         end)
         input:SetScript('OnEditFocusLost', function()
@@ -409,12 +374,10 @@ function SettingPanel:AddNativeRange(option, path, key, y)
         s.inputBox = input
 
         s:SetScript('OnValueChanged', function(_, value)
-            -- 重排时程序设值也会进这里，那不是玩家拖的，不写设置。
             if not s.syncing then
                 self:OptionSet(path, value)
             end
             s.valueText:SetText(FormatRangeValue(value))
-            -- 玩家正在框里打字时不改框里的字。
             if not input:HasFocus() then
                 input:SetText(FormatRangeValue(value))
             end
@@ -461,7 +424,6 @@ local BINDING_IGNORE = {
     RSHIFT = true, RCTRL = true, RALT = true,
 }
 
--- OnMouseDown给的鼠标键名 -> 按键名：中键BUTTON3，侧键Button4/5…→BUTTON4/5…（跟Ace的按键控件一样）。左右键是BUTTON1/2，被上面忽略。
 local function MouseButtonKey(button)
     if button == 'LeftButton' then
         return 'BUTTON1'
@@ -474,7 +436,6 @@ local function MouseButtonKey(button)
     return n and ('BUTTON' .. n) or nil
 end
 
--- 按键按钮（底栏用）。按键项只有一个、固定在底栏（NATIVE_PINNED），列表里不画按键行；以后真要在列表里加按键行，用这个建法、parent传内容框。
 function SettingPanel:CreateNativeKeyButton(option, path, parent)
     local b = CreateFrame('Button', nil, parent, 'UIPanelButtonTemplate')
     b:SetSize(180, 22)
@@ -514,7 +475,6 @@ function SettingPanel:CreateNativeKeyButton(option, path, parent)
             end
         end
         StopCapture()
-        -- 新键已经绑在别的功能上，先问要不要覆盖（选项表里的confirm），点确定才改。
         local confirm = option.confirm
         if type(confirm) == 'function' then
             confirm = confirm(path, k)
@@ -533,8 +493,6 @@ function SettingPanel:CreateNativeKeyButton(option, path, parent)
         ShowCurrent()
     end
 
-    -- 左/右键只管开始、取消等按键；中键、侧键在等按键时由OnMouseDown当成要绑的键。
-    -- 按下就触发（跟Ace的按键控件一样）；中键/侧键这一下也会进OnClick，按键名不是左右键直接不理，所以不会同时开/关捕获。
     b:RegisterForClicks('AnyDown')
     b:SetScript('OnClick', function(_, button)
         if button and button ~= 'LeftButton' and button ~= 'RightButton' then
@@ -544,7 +502,6 @@ function SettingPanel:CreateNativeKeyButton(option, path, parent)
             StopCapture()
             ShowCurrent()
         else
-            -- 搜索框有焦点时键盘还在它那儿：开始等待前收掉，否则F9之类的键按键框收不到。
             if self.nativeSearchBox then
                 self.nativeSearchBox:ClearFocus()
             end
@@ -576,15 +533,12 @@ function SettingPanel:CreateNativeKeyButton(option, path, parent)
             end
         end
     end)
-    -- 设了OnKeyDown、OnMouseWheel脚本，客户端会顺手把键盘、滚轮打开（Ace的按键控件也是设完脚本马上关）。
-    -- 不关的话这个按钮一显示就吞掉所有按键，“界面”这一页开着游戏快捷键全失灵。只在点了按钮、等按键的时候开。
     StopCapture()
     return b
 end
 
 function SettingPanel:AddNativeOption(option, path, y)
     local key = table.concat(path, '.')
-    -- 固定在底栏的项不进列表（底栏自己摆，见BuildNativeKeyBar）。
     if NATIVE_PINNED[key] or self:OptionFlag(path, 'hidden') then
         return y
     end
@@ -627,7 +581,6 @@ function SettingPanel:AddNativeGroup(path, y)
     return y
 end
 
--- keepScroll：按原位置重排（点勾选、改尺寸）；否则回到顶上，搜索结果第一行就是第一条命中，不再往下滚。
 function SettingPanel:RenderNativeCategory(index, keepScroll)
     local category = self.nativeCategories and self.nativeCategories[index]
     if not category or not self.nativeContent then
@@ -650,7 +603,6 @@ function SettingPanel:RenderNativeCategory(index, keepScroll)
     end
 end
 
--- 记下这次摆出来的行：重排开头（BeginNativeLayout）按它把置灰的字退回原色；y是这一行在内容里的纵坐标。
 function SettingPanel:RegisterNativeRow(key, label, y)
     if not label then
         return
@@ -662,7 +614,6 @@ function SettingPanel:RegisterNativeRow(key, label, y)
     self.nativeRowByPath[key] = { label = label, y = y }
 end
 
--- 颜色码、贴图码不进索引：项名后面挂的重载星号是|cffff8000*|r，不剥的话搜“ff”“c”之类会命中所有要重载的项。
 local function PlainText(text)
     return (tostring(text):gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('|T.-|t', ''))
 end
@@ -683,7 +634,6 @@ function SettingPanel:BuildNativeSearchIndex()
             if child.type == 'group' then
                 walk(childPath, child, category)
             elseif NATIVE_PINNED[table.concat(childPath, '.')] then
-                -- 固定在底栏、所有分类和搜索时都看得见，不进搜索：搜“按键”不出命中，也不会出两份控件。
             elseif child.type == 'toggle' or child.type == 'execute' or child.type == 'range' then
                 local name = self:OptionText(childPath, 'name') or key
                 local desc = self:OptionText(childPath, 'desc') or ''
@@ -691,7 +641,6 @@ function SettingPanel:BuildNativeSearchIndex()
                     path = childPath,
                     key = table.concat(childPath, '.'),
                     category = category,
-                    -- 名字和说明用换行隔开：用空格的话，搜一个空格会命中全部，搜“名字结尾+说明开头”也会跨着命中。
                     text = PlainText(tostring(name) .. '\n' .. tostring(desc)):lower(),
                 }
             end
@@ -723,7 +672,6 @@ function SettingPanel:SearchNativeOptions()
     self:RenderNativeSearchResults()
 end
 
--- 搜索结果：按分类平铺全部命中。分类标题只在这个分类里真有一行摆出来时才出（命中的项被hidden藏着就不算）。
 function SettingPanel:RenderNativeSearchResults(keepScroll)
     if not self.nativeContent then
         return
@@ -764,13 +712,9 @@ function SettingPanel:RenderNativeSearchResults(keepScroll)
         empty:SetText(L['没有匹配项'])
         y = 20
     end
-    -- 新搜索从顶上开始：搜索结果里第一行就是第一条命中，再往下滚会把第一个分类标题滚出去。
     self:EndNativeLayout(y, offset)
 end
 
--- 底栏：按键设置固定在设置页底部的边框带里，所有分类、搜索时都在，不跟列表滚。
--- 底栏是个普通框，不设OnKeyDown/OnMouseWheel、不开键盘；按钮建好即StopCapture（CreateNativeKeyButton），
--- 重排开头和设置页OnHide照样经StopNativeKeyCapture释放（缓存键还是option:col1.ui.key，调试脚本按它找）。
 function SettingPanel:BuildNativeKeyBar()
     local path = KEY_BAR_PATH
     local option = self:OptionNode(path)
@@ -794,7 +738,6 @@ function SettingPanel:BuildNativeKeyBar()
     self.nativeKeyBar = { frame = bar, label = label, button = button, path = path }
 end
 
--- 每次重排收尾按存档刷一遍底栏按钮（显示当前键、可不可用）；还在等按键的已经在重排开头放掉了。
 function SettingPanel:RefreshNativeKeyBar()
     local bar = self.nativeKeyBar
     if not bar then
@@ -830,7 +773,6 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
     nav:SetWidth(NAV_WIDTH)
     self.nativeNav = {}
 
-    -- 搜索时点导航（包括当前这一个）= 取消搜索、进这个分类。
     local function SelectCategory(index)
         if self.nativeSearching then
             self.nativeCategory = index
@@ -907,7 +849,6 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
             bar:SetValue(bar:GetValue() - delta * 24)
         end
     end)
-    -- 开着设置页拖主窗时每帧都来：重建设置项太重，等松手再排一次。
     local function Relayout()
         if self:IsVisible() then
             self:RefreshNative()
@@ -945,7 +886,6 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
         self.nativeSearchText = searchBox:GetQuery()
         self:SearchNativeOptions()
     end)
-    -- 跟缩放输入框一样：点进搜索框就停掉按键框的等待。
     searchBox:HookScript('OnEditFocusGained', function()
         self:StopNativeKeyCapture()
     end)
@@ -961,11 +901,9 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
     end
     footnote:SetText(reloadMark:sub(2) .. ' ' .. L['改动后需要重载界面'])
 
-    -- 每次打开都按存档现读一遍（别处可能改过），回到顶上。
     self:HookScript('OnShow', function()
         self:RenderNativeCategory(self.nativeCategory)
     end)
-    -- 关掉主窗、切到别的页签都算取消搜索：下次打开是干净的分类页，不带搜索词。按键行还在等按键的也停下。
     self:HookScript('OnHide', function()
         self:StopNativeKeyCapture()
         self:StopNativeInput()

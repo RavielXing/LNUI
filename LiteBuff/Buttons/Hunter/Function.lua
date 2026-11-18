@@ -51,4 +51,4 @@ function button:OnSpellUpdate()
 end
 
 ApplySpell()
-
+

@@ -13,7 +13,6 @@ function Gold:GetValues()
 		for _, c in pairs(DataStore:GetCharacters()) do
 			realm = realm + DataStore:GetMoney(c)
 		end
-
 		realm = math.max(realm - gold, 0)
 	end
 

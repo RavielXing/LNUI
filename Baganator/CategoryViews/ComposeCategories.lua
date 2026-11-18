@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local inventorySlots = {
@@ -109,7 +108,6 @@ local function GetAuto(category, everything)
     for _, groupPath in ipairs(TSM_API.GetGroupPaths({})) do
       local parts = {strsplit("`", groupPath)}
       if #parts > prevLevel then
-
         attachedItems[#searches + 1] = attachedItems[#searches]
         attachedItems[#searches] = nil
         table.insert(searches, #searches, "__start")

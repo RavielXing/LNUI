@@ -112,7 +112,7 @@ map.nodes[51364878] = BLRare({
     }
 })
 
-map.nodes[33604960] = ns.node.AnniversaryRare({
+map.nodes[33604960] = ns.node.AnniversaryBoss({
     id = 121818,
     quest = 47461,
     rewards = {

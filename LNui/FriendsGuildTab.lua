@@ -1,7 +1,4 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
---[[------------------------------------------------------------
-旧公会界面
----------------------------------------------------------------]]
 do
     SLASH_OLD_GUILD1 = "/oldguild"
     SlashCmdList["OLD_GUILD"] = function(msg)

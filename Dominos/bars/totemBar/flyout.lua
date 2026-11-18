@@ -1,6 +1,6 @@
 if not (MultiCastActionBarFrame and UnitClassBase('player') == 'SHAMAN') then return end
 
-local AddonName, Addon = ...
+local _, Addon = ...
 
 local TotemArt = Addon.TotemArt
 local TotemFlyout = {}
@@ -12,7 +12,7 @@ local SPACING = 2
 
 local HIDE_DELAY = 0.25
 
-local ENDCAP = 2 + TotemArt.ARROW_HEIGHT
+local ENDCAP_SIZE = 2 + TotemArt.ARROW_HEIGHT
 
 local DIRECTIONS = {
     UP = { point = 'BOTTOM', relPoint = 'TOP', far = 'TOP', x = 0, y = 1 },
@@ -31,15 +31,15 @@ local totemButton_OnClick = [[
     if button == 'LeftButton' then
         if not HasAction(self:GetAttribute('action')) then
             if not down then
-                arrow:RunAttribute('ToggleList')
+                arrow:RunAttribute('ToggleFlyout')
             end
 
             return false
         end
 
-        -- casting closes the list
-        if list:IsShown() then
-            list:Hide()
+        -- casting closes the flyout
+        if flyout:IsShown() then
+            flyout:Hide()
             arrow:RunAttribute('ShowArrow')
         end
     end
@@ -47,25 +47,24 @@ local totemButton_OnClick = [[
 
 local totemButton_OnEnter = [[
     if hovered ~= self then
-        list:Hide()
+        flyout:Hide()
     end
 
     hovered = self
-    arrow:CallMethod('SetSlot', self:GetAttribute('totemSlot'))
+    arrow:CallMethod('SetHoveredSlot', self:GetAttribute('totemSlot'))
 
     arrow:ClearAllPoints()
     arrow:SetPoint(arrow:GetAttribute('flyoutPoint'), self, arrow:GetAttribute('flyoutRelPoint'))
 
-    -- the list takes the arrow's place while it's open
-    if not list:IsShown() then
+    -- the flyout replaces the arrow while open
+    if not flyout:IsShown() then
         arrow:RunAttribute('ShowArrow')
     end
 ]]
 
-local arrow_ToggleList = [[
-    -- the arrow is hidden while the list is open, so this is a button click
-    if list:IsShown() then
-        list:Hide()
+local arrow_ToggleFlyout = [[
+    if flyout:IsShown() then
+        flyout:Hide()
         self:RunAttribute('ShowArrow')
         return
     end
@@ -88,38 +87,37 @@ local arrow_ToggleList = [[
         local entry = entries[i]
 
         if i <= numEntries then
-            local offset = ListPadding + (i - 1) * EntryStep
+            local offset = FlyoutPadding + (i - 1) * EntryStep
 
             entry:SetAttribute('action', action)
             entry:SetAttribute('spell', i == 1 and 0 or spells[i - 1])
             entry:ClearAllPoints()
-            entry:SetPoint(point, list, point, x * offset, y * offset)
+            entry:SetPoint(point, flyout, point, x * offset, y * offset)
             entry:Show()
         else
             entry:Hide()
         end
     end
 
-    local length = numEntries * EntryStep - ListSpacing + ListPadding + ListEndcap
+    local length = numEntries * EntryStep - FlyoutSpacing + FlyoutPadding + FlyoutEndcap
 
     if x == 0 then
-        list:SetWidth(ListThickness)
-        list:SetHeight(length)
+        flyout:SetWidth(FlyoutThickness)
+        flyout:SetHeight(length)
     else
-        list:SetWidth(length)
-        list:SetHeight(ListThickness)
+        flyout:SetWidth(length)
+        flyout:SetHeight(FlyoutThickness)
     end
 
-    -- on the button's edge, where the arrow was
-    list:ClearAllPoints()
-    list:SetPoint(point, hovered, self:GetAttribute('flyoutRelPoint'))
+    flyout:ClearAllPoints()
+    flyout:SetPoint(point, hovered, self:GetAttribute('flyoutRelPoint'))
 
-    list:Show()
-    list:RegisterAutoHide(HideDelay)
-    list:AddToAutoHide(hovered)
+    flyout:Show()
+    flyout:RegisterAutoHide(HideDelay)
+    flyout:AddToAutoHide(hovered)
     arrow:Hide()
 
-    self:CallMethod('UpdateListArt', slot)
+    self:CallMethod('UpdateFlyoutArt', slot)
 ]]
 
 local function entry_OnEnter(self)
@@ -140,21 +138,22 @@ end
 
 local FlyoutMixin = {}
 
-function FlyoutMixin:UpdateListArt(slot)
+function FlyoutMixin:UpdateFlyoutArt(slot)
     local direction = self:GetAttribute('flyoutDirection')
 
-    TotemArt:SetFlyout(self.list.cap, self.list.body, slot, direction)
-    TotemArt:SetClose(self.close, slot, direction)
+    TotemArt:SetFlyoutArt(self.flyout.cap, self.flyout.body, slot, direction)
+    TotemArt:SetCloseArt(self.close, slot, direction)
 
     for _, entry in ipairs(self.entries) do
         if entry:IsShown() then
             local spellId = entry:GetAttribute('spell')
 
             if spellId and spellId > 0 then
-                entry.icon:SetTexture(C_Spell.GetSpellTexture(spellId))
+                local icon = C_Spell.GetSpellTexture(spellId)
+                entry.icon:SetTexture(icon)
                 entry.icon:SetTexCoord(0, 1, 0, 1)
             else
-                TotemArt:SetEmptySlot(entry.icon, slot)
+                TotemArt:SetEmptySlotArt(entry.icon, slot)
             end
         end
     end
@@ -166,8 +165,10 @@ function FlyoutMixin:SetDirection(direction)
     end
 
     local d = DIRECTIONS[direction]
-    local list, close = self.list, self.close
-    local thickness, capLength = TotemArt.FLYOUT_THICKNESS, TotemArt.FLYOUT_CAP_LENGTH
+    local flyout = self.flyout
+    local close = self.close
+    local thickness = TotemArt.FLYOUT_THICKNESS
+    local capLength = TotemArt.FLYOUT_CAP_LENGTH
 
     self:SetAttribute('flyoutDirection', direction)
     self:SetAttribute('flyoutPoint', d.point)
@@ -175,35 +176,35 @@ function FlyoutMixin:SetDirection(direction)
     self:SetAttribute('flyoutX', d.x)
     self:SetAttribute('flyoutY', d.y)
 
-    list:Hide()
+    flyout:Hide()
     self:Hide()
     self:SetSize(TotemArt:GetArrowSize(direction))
 
     close:ClearAllPoints()
-    close:SetPoint(d.far, list, d.far)
+    close:SetPoint(d.far, flyout, d.far)
     close:SetSize(TotemArt:GetArrowSize(direction))
 
-    list.cap:ClearAllPoints()
-    list.cap:SetPoint(d.far, list, d.far, -d.x * TotemArt.FLYOUT_CAP_INSET, -d.y * TotemArt.FLYOUT_CAP_INSET)
+    flyout.cap:ClearAllPoints()
+    flyout.cap:SetPoint(d.far, flyout, d.far, -d.x * TotemArt.FLYOUT_CAP_INSET, -d.y * TotemArt.FLYOUT_CAP_INSET)
 
-    list.body:ClearAllPoints()
-    list.body:SetPoint(d.far, list.cap, d.point)
-    list.body:SetPoint(d.point, list, d.point)
+    flyout.body:ClearAllPoints()
+    flyout.body:SetPoint(d.far, flyout.cap, d.point)
+    flyout.body:SetPoint(d.point, flyout, d.point)
 
     if TotemArt:IsSideways(direction) then
-        list.cap:SetSize(capLength, thickness)
-        list.body:SetHeight(thickness)
+        flyout.cap:SetSize(capLength, thickness)
+        flyout.body:SetHeight(thickness)
     else
-        list.cap:SetSize(thickness, capLength)
-        list.body:SetWidth(thickness)
+        flyout.cap:SetSize(thickness, capLength)
+        flyout.body:SetWidth(thickness)
     end
 
-    TotemArt:SetArrow(self, self.slot, direction)
+    TotemArt:SetArrowArt(self, self.hoveredSlot, direction)
 end
 
-function FlyoutMixin:SetSlot(slot)
-    self.slot = slot
-    TotemArt:SetArrow(self, slot, self:GetAttribute('flyoutDirection'))
+function FlyoutMixin:SetHoveredSlot(slot)
+    self.hoveredSlot = slot
+    TotemArt:SetArrowArt(self, slot, self:GetAttribute('flyoutDirection'))
 end
 
 function FlyoutMixin:HookButton(button)
@@ -229,11 +230,11 @@ function FlyoutMixin:UnhookButton(button)
 end
 
 local function wrapCloseOnClick(frame, arrow)
-    arrow:WrapScript(frame, 'OnClick', [[ return nil, 'close' ]], [[ list:Hide() ]])
+    arrow:WrapScript(frame, 'OnClick', [[ return nil, 'close' ]], [[ flyout:Hide() ]])
 end
 
-local function createEntry(list, arrow, index)
-    local entry = CreateFrame('Button', ('%sTotemFlyoutEntry%d'):format(AddonName, index), list, 'SecureActionButtonTemplate')
+local function createEntry(flyout, arrow)
+    local entry = CreateFrame('Button', nil, flyout, 'SecureActionButtonTemplate')
     entry:SetSize(ENTRY_SIZE, ENTRY_SIZE)
     entry:RegisterForClicks('LeftButtonUp')
     entry:SetAttribute('type', 'multispell')
@@ -257,8 +258,8 @@ local function createEntry(list, arrow, index)
     return entry
 end
 
-local function createClose(list, arrow)
-    local close = CreateFrame('Button', AddonName .. 'TotemFlyoutClose', list, 'SecureActionButtonTemplate')
+local function createClose(flyout, arrow)
+    local close = CreateFrame('Button', nil, flyout, 'SecureActionButtonTemplate')
     close:RegisterForClicks('LeftButtonUp')
     close:SetAttribute('useOnKeyDown', false)
     close:SetNormalTexture(TotemArt.TEXTURE_FILE)
@@ -270,7 +271,7 @@ local function createClose(list, arrow)
 end
 
 function TotemFlyout:Create(bar)
-    local arrow = CreateFrame('Button', AddonName .. 'TotemFlyout', bar, 'SecureHandlerClickTemplate')
+    local arrow = CreateFrame('Button', nil, bar, 'SecureHandlerClickTemplate')
     arrow:SetFrameStrata('HIGH')
     arrow:SetNormalTexture(TotemArt.TEXTURE_FILE)
     arrow:SetHighlightTexture(TotemArt.TEXTURE_FILE, 'ADD')
@@ -279,41 +280,41 @@ function TotemFlyout:Create(bar)
     Mixin(arrow, FlyoutMixin)
     arrow.entries = {}
 
-    local list = CreateFrame('Frame', AddonName .. 'TotemFlyoutList', bar, 'SecureHandlerBaseTemplate')
-    list:SetFrameStrata('DIALOG')
-    list:SetSize(TotemArt.FLYOUT_THICKNESS, TotemArt.FLYOUT_THICKNESS)
-    list:EnableMouse(true)
-    list:Hide()
+    local flyout = CreateFrame('Frame', nil, bar, 'SecureHandlerBaseTemplate')
+    flyout:SetFrameStrata('DIALOG')
+    flyout:SetSize(TotemArt.FLYOUT_THICKNESS, TotemArt.FLYOUT_THICKNESS)
+    flyout:EnableMouse(true)
+    flyout:Hide()
 
-    list.cap = list:CreateTexture(nil, 'BACKGROUND')
-    list.body = list:CreateTexture(nil, 'BACKGROUND')
+    flyout.cap = flyout:CreateTexture(nil, 'BACKGROUND')
+    flyout.body = flyout:CreateTexture(nil, 'BACKGROUND')
 
-    arrow.list = list
-    arrow.close = createClose(list, arrow)
+    arrow.flyout = flyout
+    arrow.close = createClose(flyout, arrow)
 
-    arrow:SetFrameRef('list', list)
+    arrow:SetFrameRef('flyout', flyout)
 
     arrow:Execute(([[
         arrow = self
-        list = self:GetFrameRef('list')
+        flyout = self:GetFrameRef('flyout')
         entries = table.new()
         hovered = nil
 
         HideDelay = %g
         EntryStep = %d
-        ListPadding = %d
-        ListSpacing = %d
-        ListThickness = %d
-        ListEndcap = %d
-    ]]):format(HIDE_DELAY, ENTRY_SIZE + SPACING, PADDING, SPACING, TotemArt.FLYOUT_THICKNESS, ENDCAP))
+        FlyoutPadding = %d
+        FlyoutSpacing = %d
+        FlyoutThickness = %d
+        FlyoutEndcap = %d
+    ]]):format(HIDE_DELAY, ENTRY_SIZE + SPACING, PADDING, SPACING, TotemArt.FLYOUT_THICKNESS, ENDCAP_SIZE))
 
     for i = 1, MAX_ENTRIES do
-        arrow.entries[i] = createEntry(list, arrow, i)
+        arrow.entries[i] = createEntry(flyout, arrow)
     end
 
     arrow:SetAttribute('ShowArrow', arrow_Show)
-    arrow:SetAttribute('ToggleList', arrow_ToggleList)
-    arrow:SetAttribute('_onclick', [[ self:RunAttribute('ToggleList') ]])
+    arrow:SetAttribute('ToggleFlyout', arrow_ToggleFlyout)
+    arrow:SetAttribute('_onclick', [[ self:RunAttribute('ToggleFlyout') ]])
 
     arrow:SetDirection('UP')
 

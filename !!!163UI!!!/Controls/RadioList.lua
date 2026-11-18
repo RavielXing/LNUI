@@ -191,4 +191,4 @@ end
 for _, t in next, { 'radio', 'checklist' } do
     CtlRegister(t, function() return creator(t) end)
 end
-
+

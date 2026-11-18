@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 addonTable.Display.NameplateMixin = {}
@@ -47,7 +46,6 @@ function addonTable.Display.NameplateMixin:OnLoad()
 end
 
 function addonTable.Display.NameplateMixin:OnSizeChanged()
-
   self.sizeChangeCount = 0
   self:SetScript("OnUpdate", function()
     self.sizeChangeCount = self.sizeChangeCount + 1
@@ -59,7 +57,6 @@ function addonTable.Display.NameplateMixin:OnSizeChanged()
 end
 
 function addonTable.Display.NameplateMixin:ShouldNotSize()
-
   if not self.unit then
     return true
   end
@@ -367,7 +364,6 @@ cvarMonitor:SetScript("OnEvent", function()
 end)
 
 function addonTable.Display.NameplateMixin:UpdateSoftInteract()
-
   local hasCursorTexture = false
   if ((doEnemyIcon and UnitIsUnit(self.interactUnit, "softenemy")) or
     (doFriendIcon and UnitIsUnit(self.interactUnit, "softfriend")) or

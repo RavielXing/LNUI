@@ -4,7 +4,6 @@ local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()
 
 local COLORS = {
-
     valid = { 1, 0.82, 0, 0.5 },
     partial = { 1, 0.5, 0, 0.5 },
     invalid = { 1, 0.1, 0.1, 0.5 },

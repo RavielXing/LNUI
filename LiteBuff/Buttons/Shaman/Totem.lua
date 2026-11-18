@@ -42,4 +42,4 @@ function button:OnSpellUpdate()
 	RegisterTotemByList()
 	button:SetScrollable(spellList, "spell1")
 end
-
+

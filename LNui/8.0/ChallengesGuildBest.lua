@@ -52,7 +52,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     if U1DBG and U1DBG.hideAbyGuildBest then return end
     if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end
 
-    -- 本周大秘境面板显示
     local MPDisplay = _G["MyMythicPlusDisplay"]
     if not MPDisplay then
         MPDisplay = CreateFrame("Frame", "MyMythicPlusDisplay", UIParent, "BackdropTemplate")
@@ -72,7 +71,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         MPDisplay:SetScript("OnDragStart", MPDisplay.StartMoving)
         MPDisplay:SetScript("OnDragStop", MPDisplay.StopMovingOrSizing)
 
-        -- 分区标题：黄色文字 + 两侧横线 (全原生绘制)
         local function CreateSectionTitle(parent, text)
             local container = CreateFrame("Frame", nil, parent)
             container:SetSize(246, 16)
@@ -94,7 +92,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             return container
         end
 
-        -- 上半部：本周低保记录
         local title1 = CreateSectionTitle(MPDisplay, "本周低保记录")
         title1:SetPoint("TOP", MPDisplay, "TOP", 0, -12)
 
@@ -105,7 +102,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         MPDisplay.upperDisplay:SetJustifyH("LEFT")
         MPDisplay.upperDisplay:SetSpacing(2)
 
-        -- 下半部：本周大米详情
         local title2 = CreateSectionTitle(MPDisplay, "本周大米详情")
         title2:SetPoint("TOP", MPDisplay.upperDisplay, "BOTTOM", 0, -14)
 
@@ -117,7 +113,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         MPDisplay.lowerDisplay:SetSpacing(2)
     end
 
-    -- 12.1 至暗之夜 S2 赛季副本短名
     local SHORT_NAMES = {
         [588] = "毒牙", [399] = "红玉", [250] = "神庙", [249] = "诸王",
         [584] = "夺目", [585] = "虚空", [586] = "洞穴", [587] = "密谋",
@@ -128,12 +123,10 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         return icon4 or icon3 or 136116
     end
 
-    -- 生成上半部(本周低保记录)与下半部(本周大米详情)文本
     local function GetPanelContent()
         local wRuns = C_MythicPlus.GetRunHistory(false, true) or {}
         table.sort(wRuns, function(a, b) return a.level > b.level end)
 
-        -- 上半部：本周低保记录 (本周钥石记录，按层数降序，最多 8 条)
         local upper = {}
         if #wRuns == 0 then
             table.insert(upper, "|cffff0000本周暂无记录|r")
@@ -155,7 +148,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             end
         end
 
-        -- 下半部：本周大米详情 (赛季副本池，短名 + 本图层数)
         local mapTable = C_ChallengeMode.GetMapTable() or {}
         local aggregated = {}
         for _, id in ipairs(mapTable) do aggregated[id] = { runs = {} } end
@@ -193,7 +185,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         MPDisplay.upperDisplay:SetText(upperText)
         MPDisplay.lowerDisplay:SetText(lowerText)
 
-        -- 动态高度：两栏标题 + 正文，保证内容不被裁剪
         local function TextHeight(fs, text)
             local h = fs:GetStringHeight()
             if h and h > 1 then return h end
@@ -207,7 +198,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         MPDisplay:SetHeight(math.max(90 + h1 + h2, 60))
     end
 
-    -- 公会最佳成绩功能
     local function updateGuildBest()
         local best = AbyChallengesFrameGuildBest
         if not best then return end
@@ -231,14 +221,11 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         end
     end
 
-    -- 折叠按钮 (史诗钥石地下城窗口右上角, X 关闭按钮左侧)
-    -- 点击折叠/展开"本周低保记录/本周大米详情"面板, 开关状态按角色保存
     local foldBtn
     local IsPanelCollapsed
     local SetPanelCollapsed
     local UpdateFoldButton
 
-    -- 面板显示控制
     local updateTimer = nil
 
     local function ShowAndUpdatePanel()
@@ -304,7 +291,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         ShowAndUpdatePanel()
     end
 
-    -- 折叠按钮实现
     IsPanelCollapsed = function()
         U1DB = U1DB or {}
         return U1DB.abyMPCollapsed == true
@@ -320,9 +306,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         end
     end
 
-    -- 折叠图标字符：已折叠显示 "+"，已展开显示 "−"（U+2212 减号）
-    -- 不用半角 "-"：按 FRIZQT 字体实测（20 磅），"+" 墨迹 8x8，"-" 只有 5x2，衬得太小；
-    -- U+2212 为 8x2，与 "+" 等宽、笔画同为 2px，两个状态才配成一对
     local function FoldGlyph()
         return IsPanelCollapsed() and "+" or "="
     end
@@ -337,10 +320,8 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         end
     end
 
-    -- 折叠按钮的位置参数：X 负值向左，Y 正值向上（Y 越大越靠上）
     local FOLD_BTN_OFFSET_X = -6
     local FOLD_BTN_OFFSET_Y = 2.5
-    -- 未取到关闭按钮时，相对 PVEFrame 右上角的备用参数
     local FOLD_BTN_FALLBACK_X = -44
     local FOLD_BTN_FALLBACK_Y = -2.5
 
@@ -384,7 +365,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     CreateFoldButton()
     UpdateFoldButton()
 
-    -- 评分信息提示
     local scoreInfo = ChallengesFrame.WeeklyInfo.Child.DungeonScoreInfo
     if scoreInfo then
         SetOrHookScript(scoreInfo, "OnEnter", function()
@@ -403,7 +383,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         end)
     end
 
-    -- 低保提示信息
     local drops  = { nil,  292, 295, 298, 302, 305, 305, 308, 308, 311, 311,}
     local levels = { nil,  305, 305, 308, 308, 311, 315, 315, 315, 318, 318,}
     local function getline(i, curr)
@@ -435,9 +414,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     end
 end)
 
---[[------------------------------------------------------------
-点击打开宝库奖励，暴雪已自带
----------------------------------------------------------------]]
 local ShowWeeklyRewards = function()
     if not IsAddOnLoaded("Blizzard_WeeklyRewards") then
         LoadAddOn("Blizzard_WeeklyRewards");
@@ -445,9 +421,6 @@ local ShowWeeklyRewards = function()
     CoreUIToggleFrame(WeeklyRewardsFrame)
 end
 
---[[------------------------------------------------------------
-始终显示本周史诗地下城记录 (宝库提示)
----------------------------------------------------------------]]
 CoreDependCall("Blizzard_WeeklyRewards", function()
     if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end
     local function showAllMythicHistory()
@@ -527,9 +500,6 @@ CoreDependCall("Blizzard_WeeklyRewards", function()
     end
 end)
 
---[[------------------------------------------------------------
-大米分数显示 --abyuiPW
----------------------------------------------------------------]]
 CoreDependCall("Blizzard_ChallengesUI", function()
     if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end
     local SHORT_NAMES = {
@@ -715,7 +685,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     end)
 end)
 
---第一次打开PVE界面跳到大米窗口
 local first = true
 hooksecurefunc("PVEFrame_ToggleFrame", function()
     if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end

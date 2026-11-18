@@ -1,4 +1,3 @@
-
 local _, ns = ...
 
 local function ItemStatus(itemID, numNeed, note, spacer)
@@ -56,7 +55,6 @@ local function RenderPinTooltip(pin)
     ns.PrepareLinks(pin.note)
 
     C_Timer.After(0, function()
-
         GameTooltip:SetText(ns.RenderLinks(pin.label, true))
 
         if pin.location then

@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 if not Syndicator then
@@ -71,7 +70,6 @@ do
   groupings["type"] = {}
 
   local subTypes = {
-
     0, 0,
     0, 1,
     0, 2,

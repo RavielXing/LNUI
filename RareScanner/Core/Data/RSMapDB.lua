@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
@@ -26,12 +25,11 @@ local function BelongsToMap(entityID, mapID, mapIDs, infoAlreadyFound, alreadyCh
 			end
 		end
 	end
-
+	
 	if (map) then
 		if (RSUtils.Contains(map, RSConstants.ALL_ZONES) or RSUtils.Contains(map, C_Map.GetMapArtID(mapID))) then
 			return true
 		end
-
 	elseif (not alreadyChecked) then
 		if (infoAlreadyFound) then
 			return BelongsToMap(entityID, infoAlreadyFound.mapID, mapIDs, infoAlreadyFound, true)
@@ -75,7 +73,6 @@ local function GetExceptionParents()
 end
 
 local function GetDirectParents(mapID)
-
 	local parents = GetExceptionParents()[mapID]
 	if (parents) then
 		return parents
@@ -180,7 +177,7 @@ function RSMapDB.GetContinentInfo(mapID)
 	if (mapID and RSMapDB.GetContinents()[mapID]) then
 		return RSMapDB.GetContinents()[mapID]
 	end
-
+	
 	return nil
 end
 
@@ -251,7 +248,6 @@ function RSMapDB.GetSubMapIDs(mapID, onlyDirectChildren)
 		if (not seen[candidateMapID]) then
 			seen[candidateMapID] = true
 			if ((not onlyDirectChildren or apiChildMapIDs[candidateMapID] or RSMapDB.GetMapAncestors(candidateMapID)[1] == mapID) and not RSMapDB.IsInstanceMap(candidateMapID)) then
-
 				if (not onlyDirectChildren or not IsMapHiddenInNavBar(candidateMapID)) then
 					tinsert(subMapIDs, candidateMapID)
 				end
@@ -272,7 +268,6 @@ function RSMapDB.GetActiveMapIDsWithNamesByMapID(mapID, onlyDirectChildren)
 	local continentInfo = RSMapDB.GetContinents()[mapID]
 	if (continentInfo) then
 		for _, zoneMapID in ipairs(continentInfo.zones) do
-
 			if (not onlyDirectChildren or not IsMapHiddenInNavBar(zoneMapID)) then
 				tinsert(mapIDs, zoneMapID)
 			end
@@ -292,7 +287,6 @@ function RSMapDB.GetActiveMapIDsWithNamesByMapID(mapID, onlyDirectChildren)
 				end
 			end
 		end
-
 	else
 		tinsert(mapIDs, mapID)
 		for _, subMapID in ipairs(RSMapDB.GetSubMapIDs(mapID, onlyDirectChildren)) do
@@ -302,7 +296,6 @@ function RSMapDB.GetActiveMapIDsWithNamesByMapID(mapID, onlyDirectChildren)
 
 	local mapIDsWithNames = {}
 	for _, mapID_ in ipairs (mapIDs) do
-
 		if (not RSMapDB.IsInstanceMap(mapID_)) then
 			local mapName = RSMapDB.GetMapName(mapID_)
 			if (mapName) then
@@ -336,18 +329,15 @@ end
 
 function RSMapDB.GetContinentOfMap(mapID)
 	if (mapID) then
-
 		if (cachedContinentMapIDs[mapID]) then
 			return cachedContinentMapIDs[mapID]
 		end
-
+		
 		local mapInfo = C_Map.GetMapInfo(mapID)
 		if (mapInfo) then
-
 			if (mapInfo.mapType ~= Enum.UIMapType.Dungeon and mapInfo.mapType ~= Enum.UIMapType.Orphan) then
 				while (mapInfo.parentMapID > 0 and mapInfo.parentMapID ~= RSConstants.AZEROTH and mapInfo.parentMapID ~= RSConstants.COSMIC) do
 					mapInfo = C_Map.GetMapInfo(mapInfo.parentMapID)
-
 					if (mapInfo.mapID == RSConstants.EASTERN_KINGDOMS_MIDNIGHT_CONTINENT) then
 						break
 					end
@@ -356,12 +346,12 @@ function RSMapDB.GetContinentOfMap(mapID)
 				return mapInfo.mapID
 			end
 		end
-
+		
 		if (not cachedContinentMapIDs[mapID]) then
 			return GetContinentOfMapDB(mapID)
 		end
 	end
-
+	
 	return nil
 end
 
@@ -372,7 +362,7 @@ function RSMapDB.GetParentMapID(mapID)
 			return mapInfo.parentMapID
 		end
 	end
-
+	
 	return nil
 end
 
@@ -486,11 +476,9 @@ end
 function RSMapDB.GetMapName(mapID)
 	local mapInfo = C_Map.GetMapInfo(mapID)
 	if (mapInfo) then
-
 		if (AL["ZONE_"..mapID] ~= "ZONE_"..mapID) then
 			return string.format(AL["ZONE_"..mapID], mapInfo.name)
 		else
-
 			local mapGroupID = C_Map.GetMapGroupID(mapID);
 			if (not mapGroupID) then
 			   	return mapInfo.name
@@ -506,15 +494,15 @@ function RSMapDB.GetMapName(mapID)
 			   		if (mapInfo.name ~= mapGroupMemberInfo.name) then
 			      		return string.format("%s (%s)", mapInfo.name, mapGroupMemberInfo.name)
 			      	end
-
+			      	
 			      	break;
 			   	end
   			end
-
+  			
 			return mapInfo.name
 		end
 	end
-
+	
 	return AL["ZONES_CONTINENT_LIST"][mapID]
 end
 
@@ -522,13 +510,13 @@ local function GetEntitiesByMapID(mapID, entityType)
 	if (private.MAP_ENTITIES[mapID] and private.MAP_ENTITIES[mapID][C_Map.GetMapArtID(mapID)]) then
 		return private.MAP_ENTITIES[mapID][C_Map.GetMapArtID(mapID)][entityType]
 	end
-
+	
 	return nil
 end
 
 function RSMapDB.GetEntitiesByMapID(mapID, entityType, includeChildMaps)
 	local entitiesInMap = GetEntitiesByMapID(mapID, entityType) or {}
-
+	
 	if (includeChildMaps) then
 		for _, submapID in ipairs(GetChildren(mapID) or {}) do
 			local entitiesInSubMap = GetEntitiesByMapID(submapID, entityType)
@@ -541,6 +529,6 @@ function RSMapDB.GetEntitiesByMapID(mapID, entityType, includeChildMaps)
 	if (RSUtils.GetTableLength(entitiesInMap) > 0) then
 		return entitiesInMap
 	end
-
+	
 	return nil
 end

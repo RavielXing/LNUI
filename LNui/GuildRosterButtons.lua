@@ -1,11 +1,6 @@
 ﻿local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 U1PLUG["GuildRosterButtons"] = function()
 
---[[------------------------------------------------------------
-把工会玩家状态的下拉列表变成按钮，方便选择
-GuildRosterViewDropdown_Initialize()
----------------------------------------------------------------]]
-
 local VIEWS = {
 	"playerStatus",
 	"guildStatus",

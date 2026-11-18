@@ -41,4 +41,4 @@ function button:OnSpellUpdate()
 	RegisterCurseByList()
 	button:SetScrollable(spellList, "spell1")
 end
-
+

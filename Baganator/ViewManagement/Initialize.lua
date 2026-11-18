@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local currentFrameGroup
@@ -84,22 +83,18 @@ local function SetupBackpackHooks()
     if not backpackView:IsShown() then
       addonTable.CallbackRegistry:TriggerEvent("BagShow")
     end
-
     C_Timer.After(0, function()
       backpackView.SearchWidget.SearchBox:SetFocus()
     end)
   end)
 
   table.insert(bagButtons, MainMenuBarBackpackButton)
-
   for i = 0, 3 do
     table.insert(bagButtons, _G["CharacterBag" .. i .. "Slot"])
   end
-
   if CharacterReagentBag0Slot then
     table.insert(bagButtons, CharacterReagentBag0Slot)
   end
-
   if KeyRingButton then
     table.insert(bagButtons, KeyRingButton)
   end
@@ -109,7 +104,6 @@ local function SetupBackpackHooks()
 
   local function DirectToggleOnly()
     local stack = debugstack()
-
     if stack:match("OpenAllBags") or stack:match("CloseAllBags") or stack:match("Radial") then
       return
     end
@@ -134,7 +128,6 @@ local function SetupBackpackHooks()
 
   hooksecurefunc("OpenBag", function()
     local stack = debugstack()
-
     if stack:match("AlertFrameSystems.lua") then
       addonTable.CallbackRegistry:TriggerEvent("BagShow")
     end
@@ -426,7 +419,6 @@ local hidden = CreateFrame("Frame")
 hidden:Hide()
 
 local function HideDefaultBackpack()
-
   for i = 1, 6 do
     _G["ContainerFrame" .. i]:SetParent(hidden)
   end
@@ -437,7 +429,6 @@ local function HideDefaultBackpack()
     local frame = CreateFrame("Frame")
     frame:RegisterEvent("VARIABLES_LOADED")
     frame:SetScript("OnEvent", function()
-
       SetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_HUD_REVAMP_BAG_CHANGES, true)
       SetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_BAG_SLOTS_AUTHENTICATOR, true)
       SetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_MOUNT_EQUIPMENT_SLOT_FRAME, true)
@@ -450,7 +441,6 @@ local function HideDefaultBackpack()
 end
 
 local function HideDefaultBank()
-
   for i = 7, 13 do
     if _G["ContainerFrame" .. i] then
       _G["ContainerFrame" .. i]:SetParent(hidden)
@@ -485,7 +475,6 @@ local function SetupCharacterSelect(frameGroup)
 
   local function SetPositions()
     characterSelect:ClearAllPoints()
-
     local setting = addonTable.Config.Get(addonTable.Config.Options.CHARACTER_SELECT_POSITION)
     if type(setting[2]) == "table" or type(setting[2]) == "string" then
       setting[2] = nil
@@ -652,4 +641,19 @@ function addonTable.ViewManagement.GenerateFrameGroup(frameGroup)
 
   SetupCharacterSelect(frameGroup)
   SetupCurrencyPanel(frameGroup)
+end
+
+addonTable.CallbackRegistry:RegisterCallback("CloseAll", function()
+  addonTable.CallbackRegistry:TriggerEvent("BagHide")
+  addonTable.CallbackRegistry:TriggerEvent("BankHide")
+  addonTable.CallbackRegistry:TriggerEvent("CharacterSelectHide")
+  addonTable.CallbackRegistry:TriggerEvent("CurrencyPanelHide")
+end)
+
+if addonTable.Constants.IsGamepadInUse then
+  local monitor = CreateFrame("Frame")
+  monitor:RegisterEvent("PLAYER_REGEN_DISABLED")
+  monitor:SetScript("OnEvent", function()
+    addonTable.CallbackRegistry:TriggerEvent("CloseAll")
+  end)
 end

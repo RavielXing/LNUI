@@ -1,4 +1,3 @@
-
 local Data = select(2, ...)
 local print = Data.print
 
@@ -260,7 +259,6 @@ Data.TrinketData = {
   [42292] = { cd = trinketCD, itemID = 37865 },
   [208683] = { cd = 120 },
   [336126] = { cd = 120 },
-
   [196029] = { cd = false },
   [336128] = { cd = false },
   [363117] = { cd = false },
@@ -272,55 +270,42 @@ Data.ClassList = {}
 
 do
   local specIdToRessource = {
-
     [250] = "RUNIC_POWER",
     [251] = "RUNIC_POWER",
     [252] = "RUNIC_POWER",
-
     [577] = "FURY",
     [581] = "PAIN",
-
     [102] = "LUNAR_POWER",
     [103] = "ENERGY",
     [104] = "RAGE",
     [105] = "MANA",
-
     [1467] = "MANA",
     [1468] = "MANA",
     [1473] = "MANA",
-
     [253] = "FOCUS",
     [254] = "FOCUS",
     [255] = "FOCUS",
-
     [62] = "MANA",
     [63] = "MANA",
     [64] = "MANA",
-
     [268] = "ENERGY",
     [269] = "ENERGY",
     [270] = "MANA",
-
     [65] = "MANA",
     [66] = "MANA",
     [70] = "MANA",
-
     [256] = "MANA",
     [257] = "MANA",
     [258] = "INSANITY",
-
     [259] = "ENERGY",
     [260] = "ENERGY",
     [261] = "ENERGY",
-
     [262] = "MAELSTROM",
     [263] = "MAELSTROM",
     [264] = "MANA",
-
     [265] = "MANA",
     [266] = "MANA",
     [267] = "MANA",
-
     [71] = "RAGE",
     [72] = "RAGE",
     [73] = "RAGE",
@@ -366,4 +351,3 @@ do
     end
   end
 end
-

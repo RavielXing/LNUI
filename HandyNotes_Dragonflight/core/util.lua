@@ -5,7 +5,6 @@ local NameResolver = {cache = {}, persisted = {}, prepared = {}}
 function NameResolver:Load(db)
     if not (db and db.global) then return end
     db.global.npcNames = db.global.npcNames or {}
-
     if db.global.npcNameLocale ~= GetLocale() then
         wipe(db.global.npcNames)
         db.global.npcNameLocale = GetLocale()
@@ -22,7 +21,6 @@ end
 
 function NameResolver:Prepare(link, refresh)
     if self:IsLink(link) and not self.prepared[link] then
-
         self.prepared[link] = true
         if refresh or not (self.cache[link] or self.persisted[link]) then
             self:Resolve(link, refresh, true)
@@ -31,7 +29,6 @@ function NameResolver:Prepare(link, refresh)
 end
 
 function NameResolver:Resolve(link, refresh, quiet)
-
     if not self:IsLink(link) then return link or UNKNOWN end
 
     if not self.prepared[link] then
@@ -48,7 +45,6 @@ function NameResolver:Resolve(link, refresh, quiet)
             local line = tooltipData.lines and tooltipData.lines[1]
             if line then
                 name = line.leftText or UNKNOWN
-
                 if issecretvalue(name) then
                     secret = true
                     name = UNKNOWN
@@ -56,7 +52,6 @@ function NameResolver:Resolve(link, refresh, quiet)
             end
         end
         if name == UNKNOWN then
-
             if not secret and not quiet then
                 ns.Debug('NameResolver returned UNKNOWN:', link)
             end
@@ -69,7 +64,6 @@ end
 
 local activeCalenderEvents = {}
 local function UpdateActiveCalendarEvents()
-
     local current = C_DateAndTime.GetCurrentCalendarTime()
     C_Calendar.SetAbsMonth(current.month, current.year)
 
@@ -77,7 +71,6 @@ local function UpdateActiveCalendarEvents()
     local day = current.monthDay
     for i = 1, C_Calendar.GetNumDayEvents(0, day) do
         local event = C_Calendar.GetDayEvent(0, day, i)
-
         local eventID = event and event.eventID
         if eventID and not (issecretvalue and issecretvalue(eventID)) then
             activeCalenderEvents[eventID] = true
@@ -86,7 +79,6 @@ local function UpdateActiveCalendarEvents()
 
     local nextDay = (((23 - current.hour) * 60) + (60 - current.minute)) * 60 +
                         5
-
     C_Timer.After(nextDay, UpdateActiveCalendarEvents)
 end
 
@@ -111,7 +103,6 @@ local function PrepareLinks(str)
 end
 
 local function RenderLinks(str, nameOnly)
-
     local links, _ = str:gsub('{(%l+):(%d+)(%l*)}', function(type, id, suffix)
         id = tonumber(id)
         if type == 'npc' then
@@ -182,7 +173,6 @@ local function RenderLinks(str, nameOnly)
         end
         return type .. '+' .. id
     end)
-
     local function renderNonNumeric(str, nameOnly)
         local result = str:gsub('{(%l+):([^{}]+)}', function(type, text)
             if nameOnly then return text end
@@ -226,7 +216,6 @@ local nodeTextKeys = {'label', 'sublabel', 'note', 'rlabel', 'location'}
 
 local function PreloadSecretNPCs(refresh)
     if not ns.maps then return end
-
     local inInstance = IsInInstance()
     local keep = {}
     local function preload(text)
@@ -256,7 +245,6 @@ local function PreloadSecretNPCs(refresh)
             end
         end
     end
-
     if not inInstance then
         for link in pairs(NameResolver.persisted) do
             if not keep[link] then NameResolver.persisted[link] = nil end
@@ -305,7 +293,6 @@ local function NewLocale(locale)
 end
 
 local function AsTable(value, class)
-
     if type(value) == 'nil' then return end
     if type(value) ~= 'table' then return {value} end
     if class and ns.IsInstance(value, class) then return {value} end
@@ -313,7 +300,6 @@ local function AsTable(value, class)
 end
 
 local function AsIDTable(value)
-
     if type(value) == 'nil' then return end
     if type(value) ~= 'table' then return {{id = value}} end
     if value.id then return {value} end

@@ -62,4 +62,4 @@ L["Use gray icon for dungeons and raids that are locked to any extent"] = true
 L["Use Lockout Alpha"] = true
 L["Zone Alpha"] = true
 L["Zone Scale"] = true
-
+

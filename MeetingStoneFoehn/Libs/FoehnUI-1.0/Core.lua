@@ -1,6 +1,3 @@
--- FoehnUI-1.0：集合石焚风版自己的界面库。
--- 类机制用FoehnClass-1.0（业务的Addon:NewClass也在用它）。本库不进插件命名空间、不读插件的全局变量，
--- 要用插件的东西（缩放、文本、开关）一律由调用方传进来。
 local UI = LibStub:NewLibrary('FoehnUI-1.0', 1)
 if not UI then
     return
@@ -13,7 +10,6 @@ local type, pairs, select, error, tostring = type, pairs, select, error, tostrin
 UI.classes = UI.classes or {}
 UI.mixins = UI.mixins or {}
 
--- 混入就是一张只放函数的表。拼类时按名字把函数逐个拷到类上，后拷的同名函数覆盖先拷的。
 function UI:NewMixin(name)
     if self.mixins[name] then
         error(('FoehnUI: mixin "%s" is already defined'):format(tostring(name)), 2)
@@ -46,7 +42,6 @@ function UI:Embed(target, ...)
     return target
 end
 
--- super跟FoehnClass一样：暴雪控件类型串（'Frame'、'Slider.某模板'）或者另一个类。
 function UI:NewClass(name, super, ...)
     if self.classes[name] then
         error(('FoehnUI: class "%s" is already defined'):format(tostring(name)), 2)
@@ -59,7 +54,6 @@ function UI:NewClass(name, super, ...)
     return class
 end
 
--- 按钮的常态、指着、灰掉三种字体一次设好，控件里到处要这三句。指着不变色的传nil。
 function UI:SetButtonFonts(button, normal, highlight, disabled)
     button:SetNormalFontObject(normal)
     if highlight then
@@ -68,7 +62,6 @@ function UI:SetButtonFonts(button, normal, highlight, disabled)
     button:SetDisabledFontObject(disabled)
 end
 
--- 找不到就报错，不返回nil：调用方拿nil去New只会在更远的地方报一句看不懂的错。
 function UI:GetClass(name)
     local class = self.classes[name]
     if not class then
@@ -77,8 +70,6 @@ function UI:GetClass(name)
     return class
 end
 
--- 拖尺寸：玩家按住主窗右下角拖的那段时间里，窗口每帧都在变尺寸。这期间各控件只挪几何（框的大小、列宽），
--- 要整轮重排的（量可见行数、重建设置项）先登记在这里，松手时统一跑一次。登记按框去重，后登记的覆盖先登记的。
 local sizingDeferred = {}
 UI.sizing = false
 
@@ -94,7 +85,6 @@ function UI:BeginSizing()
     self.sizing = true
 end
 
--- 松手：先清标记，再跑登记的重排（重排里再改尺寸就按平时的路走）。藏着的框不跑，等它显示时自己会重排。
 function UI:EndSizing()
     self.sizing = false
     for frame, func in pairs(sizingDeferred) do

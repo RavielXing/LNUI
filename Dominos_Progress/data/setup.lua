@@ -1,6 +1,32 @@
 local _, Addon = ...
 
-local TEXT_FORMATS = { 'value', 'valueMax', 'valueMaxPercent', 'valueMaxRemaining', 'percent', 'remaining' }
+local TEXT_FORMATS = {
+	'value',
+	'valueRemaining',
+	'valuePercent',
+	'valueRemainingPercent',
+	'valueMax',
+	'valueMaxRemaining',
+	'valueMaxPercent',
+	'valueMaxRemainingPercent',
+	'percent',
+	'remaining',
+	'remainingPercent',
+}
+
+local TEXT_FORMAT_PARTS = {
+	value = { value = true },
+	valueRemaining = { value = true, remaining = true },
+	valuePercent = { value = true, percent = true },
+	valueRemainingPercent = { value = true, remaining = true, percent = true },
+	valueMax = { value = true, max = true },
+	valueMaxRemaining = { value = true, max = true, remaining = true },
+	valueMaxPercent = { value = true, max = true, percent = true },
+	valueMaxRemainingPercent = { value = true, max = true, remaining = true, percent = true },
+	percent = { percent = true },
+	remaining = { remaining = true },
+	remainingPercent = { remaining = true, percent = true },
+}
 
 local DataProvider = {}
 local inheritDataProvider = { __index = DataProvider }
@@ -22,6 +48,7 @@ local TextTemplates = {
 	label = '%s: %s',
 	progress = '%s / %s',
 	detail = '%s (%s)',
+	separator = ', ',
 	remaining = '-%s',
 	bonus = '(+%s)',
 	suffix = '(%s)'
@@ -50,22 +77,43 @@ function DataProvider:GetText(textFormat, options, value, max, bonus)
 end
 
 function DataProvider:FormatProgress(textFormat, value, max, formatNumber)
-	if textFormat == 'percent' then
-		return self:FormatPercent(value, max)
-	elseif textFormat == 'remaining' then
-		return self:FormatRemaining(max - value, formatNumber)
+	local parts = TEXT_FORMAT_PARTS[textFormat] or TEXT_FORMAT_PARTS.valueMax
+	local text
+
+	if parts.value then
+		text = self:FormatValue(value, formatNumber)
+
+		if parts.max and max > 0 then
+			text = TextTemplates.progress:format(text, self:FormatValue(max, formatNumber))
+		end
 	end
 
-	local text = self:FormatValue(value, formatNumber)
-	if textFormat == 'value' or max <= 0 then
-		return text
+	local detail
+
+	if parts.remaining and value < max then
+		local remaining = self:FormatRemaining(max - value, formatNumber)
+
+		if text then
+			detail = remaining
+		else
+			text = remaining
+		end
 	end
 
-	text = TextTemplates.progress:format(text, self:FormatValue(max, formatNumber))
-	if textFormat == 'valueMaxPercent' then
-		return TextTemplates.detail:format(text, self:FormatPercent(value, max))
-	elseif textFormat == 'valueMaxRemaining' and value < max then
-		return join(text, self:FormatRemaining(max - value, formatNumber))
+	local percent = parts.percent and self:FormatPercent(value, max)
+
+	if percent then
+		if not text then
+			text = percent
+		elseif detail then
+			detail = detail .. TextTemplates.separator .. percent
+		else
+			detail = percent
+		end
+	end
+
+	if detail then
+		return TextTemplates.detail:format(text, detail)
 	end
 	return text
 end
@@ -110,10 +158,6 @@ end
 Addon.TextTemplates = TextTemplates
 
 Addon.textFormats = TEXT_FORMATS
-
-function Addon.GetMaxPlayerLevel()
-	return (GetMaxLevelForPlayerExpansion or GetMaxPlayerLevel)()
-end
 
 Addon.DataProvider = DataProvider
 

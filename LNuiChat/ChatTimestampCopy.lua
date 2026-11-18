@@ -15,7 +15,6 @@ local function IsSecretString(str)
 end
 
 -- 功能门控：客户端检测与开关集中由 LNuiCompat 管理（详见 LNuiCompat.lua），
--- 本文件只在入口处查询，不做任何客户端类型判断。
 local Compat = _G.LNuiChatCompat
 local function FeatureAvailable()
     return not Compat or Compat:IsFeatureAvailable("TimestampCopy")
@@ -116,8 +115,6 @@ local function newSetItemRef(link, text, button, ...)
     return true
 end
 
--- 安装复制链接钩子（幂等）。仅在实际启用本功能时安装：
--- 无限服上 showTimestamps 为受保护 CVar，本功能整体降级，钩子一并不装。
 local function InstallHooks()
     if _G.LNuiChat_TSC_Hooked then return end
     _G.LNuiChat_TSC_Hooked = true

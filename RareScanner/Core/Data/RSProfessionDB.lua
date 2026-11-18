@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSProfessionDB = private.NewLib("RareScannerProfessionDB")
@@ -8,7 +7,7 @@ local function HasProffesion(index, prof)
 		local _, _, _, _, _, _, skillLine, _, _, _ = GetProfessionInfo(index)
 		return skillLine and skillLine == prof
 	end
-
+	
 	return false
 end
 
@@ -30,6 +29,6 @@ function RSProfessionDB.HasPlayerProfession(prof)
 	if (HasProffesion(pindex5, prof)) then
 		return true
 	end
-
+	
 	return false
 end

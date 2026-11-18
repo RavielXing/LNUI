@@ -1,8 +1,5 @@
 <Bindings>
-	<!-- modified clicks -->
 	<ModifiedClick action="DOMINOS_IGNORE_STICKY_FRAMES" default="ALT"/>
-
-	<!-- buttons without a Blizzard binding. named in bars/actionBar/module.lua -->
 
 	<Binding name="CLICK DominosActionButton13:HOTKEY" category="Dominos" header="Dominos Action Page 2" />
 	<Binding name="CLICK DominosActionButton14:HOTKEY" category="Dominos" />

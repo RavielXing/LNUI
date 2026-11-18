@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 
 local Class = ns.Class
@@ -20,7 +19,6 @@ local RenownedBeast = ns.node.RenownedBeast
 
 local Achievement = ns.reward.Achievement
 local Decor = ns.reward.Decor
-
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local Reputation = ns.reward.Reputation
@@ -240,7 +238,6 @@ iqd.nodes[55712913] = Rare({
     rewards = {
         Transmog({item = 267271, type = L['plate']}),
         Transmog({item = 267267, type = L['leather']})
-
     }
 })
 
@@ -249,7 +246,6 @@ iqd.nodes[37093830] = Rare({
     quest = 95010,
     rewards = {
         Transmog({item = 267268, type = L['cloth']})
-
     }
 })
 

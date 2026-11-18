@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 local PAGE_SIZE = 12
@@ -112,7 +111,6 @@ local function addTotemSets(totemPage)
 end
 
 local function addActionPages()
-
     local hasTotems = Addon:IsGameType('cata', 'wrath', 'forever')
 
     local section = addRegion {

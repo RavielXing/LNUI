@@ -6,17 +6,13 @@ local tinsert, pairs, ipairs, tonumber, type, floor, min, max, unpack, CreateFra
 
 local QUESTION_MARK_ICON = 134400
 local RAID_TARGET_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_"
-
 local CLASS_ICON_PATH = "Interface\\Icons\\ClassIcon_"
-
 local ROLE_ATLASES = {
   tank = { "UI-LFG-RoleIcon-Tank", "roleicon-tiny-tank" },
   healer = { "UI-LFG-RoleIcon-Healer", "roleicon-tiny-healer" },
   dps = { "UI-LFG-RoleIcon-DPS", "roleicon-tiny-dps" },
 }
-
 local ROLE_ICON_TEXTURE = "Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES"
-
 local ROLE_COORDS = {
   tank = { 0, 19, 22, 41 },
   healer = { 20, 39, 1, 20 },
@@ -27,7 +23,6 @@ local MARKER_NAMES = { "star", "circle", "diamond", "triangle", "moon", "square"
 local MARKER_ALIASES = { x = 7 }
 local CLASS_TOKENS = { "DEATHKNIGHT", "DEMONHUNTER", "DRUID", "EVOKER", "HUNTER", "MAGE", "MONK", "PALADIN", "PRIEST",
   "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR" }
-
 local ENGLISH_CLASS_NAMES = {
   DEATHKNIGHT = "Death Knight",
   DEMONHUNTER = "Demon Hunter",
@@ -53,7 +48,6 @@ local function isUsableValue(value)
 end
 
 local savedIcons
-
 local function spellExists(spellId)
   if not C_Spell.DoesSpellExist then return true end
   local exists = C_Spell.DoesSpellExist(spellId)
@@ -66,7 +60,6 @@ local function getSavedIcons()
   local db = MDT:GetDB()
   local build = select(2, GetBuildInfo())
   local cache = db.presetTextIconCache
-
   if type(cache) ~= "table" or cache.build ~= build then
     cache = { build = build, icons = {} }
     db.presetTextIconCache = cache
@@ -80,7 +73,6 @@ local function onSpellDataLoaded(_, _, spellId, success)
   pendingSpells[spellId] = nil
   if not success then return end
   sessionIcons[spellId] = nil
-
   if spellLoadFrame.redrawQueued then return end
   spellLoadFrame.redrawQueued = true
   C_Timer.After(0.1, function()
@@ -92,7 +84,6 @@ end
 
 local requestedSpells = {}
 local function requestSpellData(spellId)
-
   if requestedSpells[spellId] then return end
   requestedSpells[spellId] = true
   if not spellExists(spellId) then return end
@@ -147,7 +138,6 @@ local function getSpellName(spellId, fallback)
 end
 
 local ZOOMED_COORDS = MDT.UI.Icon.ZOOMED_COORDS
-
 local ZOOMED_MARKUP_SIZE = 1000
 local ZOOMED_MARKUP_COORDS = {}
 for i, coord in ipairs(ZOOMED_COORDS) do ZOOMED_MARKUP_COORDS[i] = floor(coord * ZOOMED_MARKUP_SIZE + 0.5) end
@@ -177,11 +167,9 @@ local function getMarkerIndex(name)
   local index = tonumber(name:match("^rt(%d)$"))
   if index and index >= 1 and index <= 8 then return index end
   for i, markerName in ipairs(MARKER_NAMES) do
-
     if markerName == name or (_G["RAID_TARGET_"..i] or ""):lower() == name then return i end
   end
   if MARKER_ALIASES[name] then return MARKER_ALIASES[name] end
-
   return ICON_TAG_LIST and ICON_TAG_LIST[name]
 end
 
@@ -208,7 +196,6 @@ local function renderTag(tag)
   if not name then return end
   name = name:lower()
   if name == "spell" then
-
     local spellId = parseId(argument:match("^(%d+)"))
     if not spellId then return end
     local icon = MDT:GetPresetTextSpellIcon(spellId)
@@ -249,7 +236,6 @@ function MDT:RenderPresetTextTags(text, size, icons)
       else
         local iconCoords = { 0, 1, 0, 1 }
         for i, coord in ipairs(coords or {}) do iconCoords[i] = coord / textureSize end
-
         tinsert(icons, { texture = tonumber(texture) or texture, coords = iconCoords })
       end
       return icons.blank
@@ -444,7 +430,6 @@ local function layoutPicker()
 
   local spellId = parseId(query)
   if spellId then
-
     local icon = MDT:GetPresetTextSpellIcon(spellId, true)
     if icon ~= false then
       placeSection(L["Spell ID"], { {
@@ -583,7 +568,6 @@ function MDT:CreatePresetTextIconPicker(parent, onPick)
   picker.noResults:Hide()
 
   picker:SetScript("OnShow", function()
-
     if picker.search:GetText() ~= "" then
       picker.search:SetText("")
     else

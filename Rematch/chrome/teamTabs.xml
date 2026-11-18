@@ -2,7 +2,6 @@
 
 	<Button name="RematchTeamTabTemplate" registerForDrag="LeftButton" registerForClicks="AnyUp" mixin="RematchTeamTabMixin" useParentLevel="true" virtual="true">
 		<Size x="36" y="44"/>
-		<!-- main part of button is 40x44 from topleft with 40x4 at bottom for shadow -->
 		<HitRectInsets>
 			<AbsInset left="0" right="0" top="-2" bottom="2"/>
 		</HitRectInsets>
@@ -57,7 +56,6 @@
             </Layer>
         </Layers>
         <Frames>
-            <!-- positioned over a tab to be the recipient of a dragged team -->
             <Frame parentKey="GlowTab" hidden="true">
                 <Size x="36" y="44"/>
                 <Layers>

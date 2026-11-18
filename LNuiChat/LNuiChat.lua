@@ -71,8 +71,6 @@ local function SafeCopy(str)
     return "[Protected]"
 end
 
--- 第一部分：聊天输入框位置调整
-
 function _G.LNuiChat_UpdateInputPosition(chatInput)
     if not chatInput then
         if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox and DEFAULT_CHAT_FRAME.editBox:IsVisible() then
@@ -94,7 +92,6 @@ function _G.LNuiChat_UpdateInputPosition(chatInput)
     local attachTo = globalDB.inputAttachTo or db.inputAttachTo or "chatframe"
     local hasMoved = db.hasMoved or false
 
-    -- “依附聊天窗口”模式下保持系统默认行为，不干预其他窗口的输入框
     if attachTo ~= "channelbar" then
         if chatInput ~= (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox) then return end
     end
@@ -125,8 +122,6 @@ function _G.LNuiChat_UpdateInputPosition(chatInput)
     end
 end
 
--- 任意聊天窗口的输入框显示/切换频道时，系统会重新把它锚定到所属聊天窗口，
--- 这里在事件之后强制按当前依附设置重新定位（仅“依附聊天条”模式需要纠正）
 local function HookEditBoxPositioning()
     for i = 1, NUM_CHAT_WINDOWS do
         local editBox = _G["ChatFrame"..i.."EditBox"]
@@ -148,15 +143,10 @@ local function AdjustChatInputPosition()
     _G.LNuiChat_UpdateInputPosition()
 end
 
--- 第二部分：免ALT键查看输入记录
-
 local chatHistory = {}
 local chatHistoryIndex = 0
 local MAX_HISTORY = 20
 
--- 安全读取编辑框的 ALT 方向键模式：
--- 12.1.5 在受保护/受污染调用路径（如 ActivateChat、AddHistoryLine）中，
--- GetAltArrowKeyMode() 可能返回“秘密布尔值”，直接 if 判断会报错，故用 pcall 包裹。
 local function IsAltArrowMode(editBox)
     if not editBox then return false end
     local ok, on = pcall(function()
@@ -229,8 +219,6 @@ function _G.LNuiChat_GetAltArrowMode()
     return db.altArrowMode
 end
 
--- 第三部分：TAB频道切换功能
-
 local function IsInstanceChatUsable()
     local inInstance, instanceType = IsInInstance()
     return inInstance and instanceType == "pvp"
@@ -255,7 +243,6 @@ local cycles = {
         if IsShiftKeyDown() then h, r, step = currNum - 1, 1, -1 end
         for i = h, r, step do
             local channelNum, channelName = GetChannelName(i)
-            -- 频道名在聊天限制期间是 secret 值：匹配失败只当作没命中，不能中断 TAB 循环、更不能报错
             local okName, isWorld = pcall(string_find, channelName, "大脚世界频道")
             if channelNum and channelNum > 0 and okName and isWorld then
                 editbox:SetAttribute("channelTarget", i)
@@ -267,13 +254,11 @@ local cycles = {
     {chatType = "SAY", use = function() return true end},
 }
 
--- 保存原始的 TAB 处理函数
 local originalCustomTabPressed = ChatEdit_CustomTabPressed
 
 local function LNuiChat_CustomTabPressed(editBox)
     if not editBox then return end
     local text = tostring(editBox:GetText() or "")
-    -- 输入以 "/" 开头时，交回原始处理
     if strsub(text, 1, 1) == "/" then
         if originalCustomTabPressed then
             securecall(originalCustomTabPressed, editBox)
@@ -285,11 +270,9 @@ local function LNuiChat_CustomTabPressed(editBox)
     local cycleCount = #cycles
     local handled = false
 
-    -- 切换到 cycles[j] 指向的频道，并同步输入框头部颜色
     local function SwitchToChannel(j)
         editBox:SetAttribute("chatType", cycles[j].chatType)
         SafeChatEditUpdateHeader(editBox)
-        -- TAB 切换频道立即记录，金色流光实时跟随
         if _G.LNuiChat_RecordChatType then
             local ct = editBox:GetAttribute("chatType")
             local chT, tT
@@ -309,7 +292,6 @@ local function LNuiChat_CustomTabPressed(editBox)
         return false
     end
 
-    -- 定位当前频道在循环表中的位置
     local currIndex = nil
     for i = 1, cycleCount do
         if cycles[i].chatType == currChatType then
@@ -319,7 +301,6 @@ local function LNuiChat_CustomTabPressed(editBox)
     end
 
     if currIndex then
-        -- 普通频道：从下一个开始顺序查找，末尾回绕到开头
         local startIndex = (currChatType == "CHANNEL") and currIndex or (currIndex + 1)
         handled = TrySwitchRange(startIndex, cycleCount)
         if not handled then
@@ -345,8 +326,6 @@ local function InitializeTabSwitch()
         ChatEdit_CustomTabPressed = LNuiChat_CustomTabPressed
     end
 end
-
--- 第四部分：聊天链接鼠标提示功能
 
 local function OnHyperlinkEnter(frame, link, button)
     if not link or type(link) ~= "string" then return end
@@ -381,8 +360,6 @@ local function InitializeChatLinkTooltip()
     end
     LNRT.chatLinkTooltipHooked = true
 end
-
--- 第五部分：聊天表情
 
 _G.LNuiChatEmote = _G.LNuiChatEmote or {}
 
@@ -599,21 +576,16 @@ function _G.LNuiChatEmote.Toggle()
     else EmoteTableFrame:Show() end
 end
 
--- 第六部分：密语粘性设置
-
 local function InitializeWhisperSticky()
     C_Timer.After(0.1, function()
         if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
         local globalDB = _G.LNuiChatDB.global or {}
         local enabled = globalDB.whisperStickyEnabled
-        -- 无限服可能不存在战网密语类型（BN_WHISPER）：逐项安全设置，避免 nil 索引报错
         local sticky = enabled and 1 or 0
         if ChatTypeInfo and ChatTypeInfo["WHISPER"] then ChatTypeInfo["WHISPER"].sticky = sticky end
         if ChatTypeInfo and ChatTypeInfo["BN_WHISPER"] then ChatTypeInfo["BN_WHISPER"].sticky = sticky end
     end)
 end
-
--- 第七部分：表情动作
 
 _G.LNuiChatEmoteSearch = _G.LNuiChatEmoteSearch or {}
 
@@ -1015,13 +987,11 @@ function _G.LNuiChatEmoteSearch.Toggle()
     end
 end
 
--- 第八部分：智能默认频道
-
 local UnitName, GetRealmName = UnitName, GetRealmName
 
 local smartDefault = _G.LNuiChat_SmartState or {
-    hooked = false,        -- 钩子是否已安装
-    skipNextApply = false, -- 本次打开为显式指定频道（按钮/斜杠/密语标签），跳过智能切换
+    hooked = false,
+    skipNextApply = false,
     wasInGroup = false,
     wasInRaid = false,
     lastKey = nil,
@@ -1103,7 +1073,6 @@ local function ResolveButtonKey(chatType, channelTarget)
     if chatType == "INSTANCE_CHAT" then return "instance" end
     if chatType == "GUILD" or chatType == "OFFICER" then return "guild" end
     if chatType == "CHANNEL" and channelTarget then
-        -- 频道名在聊天限制期间是 secret 值：整段用 pcall 兜住，读不出就当作识别失败
         local okCalc, key = pcall(function()
             local num = tonumber(channelTarget) or channelTarget
             local _, name = GetChannelName(num)
@@ -1362,8 +1331,6 @@ if not smartEventFrame.lnuiRegistered then
         end
     end)
 end
-
--- 第九部分：统一初始化
 
 local addonName = "LNuiChat"
 

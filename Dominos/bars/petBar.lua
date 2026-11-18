@@ -38,7 +38,6 @@ function PetBar:GetDefaults()
 end
 
 function PetBar:IsOverrideBar()
-
     return Addon.db.profile.possessBar == self.id
 end
 

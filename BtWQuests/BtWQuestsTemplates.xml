@@ -400,9 +400,6 @@
 							</Layer>
 						</Layers>
 						<Scripts>
-							<!-- <OnLoad function="BtWQuestsSearchBoxSearchProgressBar_OnLoad"/>
-							<OnShow function="BtWQuestsSearchBoxSearchProgressBar_OnShow"/>
-							<OnHide function="BtWQuestsSearchBoxSearchProgressBar_OnHide"/> -->
 						</Scripts>
 						<BarTexture file="Interface\TargetingFrame\UI-StatusBar"/>
 					</StatusBar>
@@ -601,11 +598,9 @@
 					</OnClick>
 					<OnEnter>
 						_G[self:GetName().."SwatchBg"]:SetVertexColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
-						<!-- UIDropDownMenu_StopCounting(self:GetParent():GetParent()); -->
 					</OnEnter>
 					<OnLeave>
 						_G[self:GetName().."SwatchBg"]:SetVertexColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b);
-						<!-- UIDropDownMenu_StartCounting(self:GetParent():GetParent()); -->
 					</OnLeave>
 				</Scripts>
 				<NormalTexture parentKey="NormalTexture" file="Interface\ChatFrame\ChatFrameColorSwatch"/>
@@ -626,12 +621,10 @@
 					<OnEnter>
 						self.texture:SetAlpha(1.0);
 						self:GetParent().Highlight:Show();
-						<!-- UIDropDownMenu_StopCounting(self:GetParent():GetParent()); -->
 					</OnEnter>
 					<OnLeave>
 						self.texture:SetAlpha(0);
 						self:GetParent().Highlight:Hide();
-						<!-- UIDropDownMenu_StartCounting(self:GetParent():GetParent()); -->
 					</OnLeave>
 					<OnMouseDown>
 						self.texture:SetPoint("TOPLEFT", 1, -1);
@@ -646,21 +639,6 @@
 					</OnClick>
 				</Scripts>
 			</Button>
-			<!--Button parentKey="InvisibleButton" hidden="true">
-				<Anchors>
-					<Anchor point="TOPLEFT"/>
-					<Anchor point="BOTTOMLEFT"/>
-					<Anchor point="RIGHT" relativeKey="$parent.ColorSwatch" relativePoint="LEFT">
-						<Offset>
-							<AbsDimension x="0" y="0"/>
-						</Offset>
-					</Anchor>
-				</Anchors>
-				<Scripts>
-					<OnEnter function="UIDropDownMenuButtonInvisibleButton_OnEnter"/>
-					<OnLeave function="UIDropDownMenuButtonInvisibleButton_OnLeave"/>
-				</Scripts>
-			</Button-->
 		</Frames>
 		<Scripts>
 			<OnLoad>
@@ -1041,7 +1019,6 @@
 		</Scripts>
 	</Frame>
 	
-
 	<Frame name="BtWQuestsLineTemplate" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND" textureSubLevel="-3">
@@ -1140,12 +1117,12 @@
             <Layer level="ARTWORK" textureSubLevel="-2">
                 <Texture parentKey="HeroicTexture" file="Interface\Minimap\UI-DungeonDifficulty-Button" hidden="true">
                     <Size>
-                        <AbsDimension x="64" y="40"/><!-- x="64" y="46"-->
+                        <AbsDimension x="64" y="40"/>
                     </Size>							
                     <Anchors>
-                        <Anchor point="TOPRIGHT" x="13" y="-6"/><!-- x="13" y="2"-->
+                        <Anchor point="TOPRIGHT" x="13" y="-6"/>
                     </Anchors>							
-                    <TexCoords left="0.0" right="0.25" top="0.1203125" bottom="0.4140625"/><!-- top="0.0703125" bottom="0.4140625"-->
+                    <TexCoords left="0.0" right="0.25" top="0.1203125" bottom="0.4140625"/>
                 </Texture>
                 <Texture parentKey="MythicTexture" file="Interface\Minimap\UI-DungeonDifficulty-Button" hidden="true">
                     <Size>
@@ -1154,7 +1131,7 @@
                     <Anchors>
                         <Anchor point="TOPRIGHT" x="13" y="-6"/>
                     </Anchors>							
-                    <TexCoords left="0.25" right="0.5" top="0.1203125" bottom="0.4140625"/><!-- top="0.0703125" bottom="0.4140625"-->
+                    <TexCoords left="0.25" right="0.5" top="0.1203125" bottom="0.4140625"/>
                 </Texture>
             </Layer>
 			<Layer level="ARTWORK" textureSubLevel="1">
@@ -1473,11 +1450,6 @@
 						<Anchor point="TOPLEFT" x="6" y="-6"/>
 						<Anchor point="BOTTOMRIGHT" x="-6" y="6"/>
 					</Anchors>
-					<!-- <Anchors>
-						<Anchor point="TOPLEFT" x="1" y="-1"/>
-						<Anchor point="BOTTOMRIGHT" x="0" y="1"/>
-					</Anchors>
-					<TexCoords left="0" right="0.68359375" top="0" bottom="0.7421875"/> -->
 				</Texture>
 			</Layer>
 			<Layer level="OVERLAY">

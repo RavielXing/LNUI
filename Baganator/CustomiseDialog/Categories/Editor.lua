@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 BaganatorCustomiseDialogCategoriesEditorMixin = {}
 
@@ -644,7 +643,6 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsEditor()
       local itemID = tonumber(itemIDString)
       local details = "i:" .. itemID
       for _, mods in pairs(categoryMods) do
-
         if mods.addedItems then
           mods.addedItems[details] = nil
         end
@@ -788,7 +786,6 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsGrid(container)
 
   local cachedItemButtonCounter = 0
   local function GetCachedItemButton()
-
     if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
       return CreateFrame("ItemButton", nil, container, "BaganatorRetailCachedItemButtonTemplate")
     else

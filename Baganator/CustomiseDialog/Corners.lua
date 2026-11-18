@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local arrayName = "icon_%s_corner_array"

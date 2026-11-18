@@ -234,7 +234,6 @@ for i = 1, 15 do
     b:SetAllPoints(placeholders[i])
     b.isSpotlight = true
 
-    --! 天杀的 Secure Codes
     SecureHandlerSetFrameRef(b, "placeholder", placeholders[i])
     wrapFrame:WrapScript(b, "OnShow", [[
         self:GetFrameRef("placeholder"):Hide()

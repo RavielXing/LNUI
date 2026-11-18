@@ -295,4 +295,3 @@ function rematch.targetInfo:GetLocations(npcID)
         return UNKNOWN
     end
 end
-

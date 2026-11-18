@@ -124,4 +124,3 @@ L['options_icons_glop_family_desc'] = 'Displays the quest location for the {achi
 L['options_icons_rock_lover_desc'] = 'Displays the location and path to {npc:49956} for the {achievement:5449} achievement.'
 
 L['options_icons_whale_shark_desc'] = 'Displays the location of {npc:40728} for the {achievement:4975} achievement.'
-

@@ -14,8 +14,9 @@ local TILLED_SOIL_ID = 58563;
 local NEED_WATER_ID = 63163;
 local SPELL_PARCHED = 115824;
 
-local SEED_ITEM = {
 
+local SEED_ITEM = {
+	--{79104},    --Watering Can
 	{79104, 0, 79102, 89328, 80590, 80592, 80594, 80593, 80591, 89329, 80595, 89326},
 	{0, 0, 85216, 85217, 89202, 85215, 89233, 89197},
 	{0, 0, 85267, 85268, 85269},
@@ -34,6 +35,7 @@ do
 		PLANT_NEED_WATER[creatureID] = true;
 	end
 end
+
 
 local function DoesPlantNeedWater()
 	local aura = GetBuffDataByIndex("target", 1);
@@ -55,7 +57,7 @@ function EL:SetupZoneTrigger(maps)
 	if not ZoneTriggerModule then
 		local module = API.CreateZoneTriggeredModule("halfhill");
 		ZoneTriggerModule = module;
-		ZoneTriggerModule:SetValidZones(376);
+		ZoneTriggerModule:SetValidZones(376);   --Valley of Four Winds
 
 		local function OnEnterZoneCallback()
 			EL:ListenEvents(true);
@@ -108,7 +110,7 @@ function EL:ListenEvents(state)
 end
 
 function EL:OnTargetSoil(creatureID)
-
+	--if self.isTargetingSoil then return end;
 	self.isTargetingSoil = true;
 
 	self:ShowQuickSlot(true, creatureID);
@@ -155,7 +157,7 @@ function EL:ShowQuickSlot(state, creatureID)
 			end
 		end
 
-		local isCasting = true;
+		local isCasting = true;     --false means the it's a channeling spell
 		QuickSlot:SetButtonData(itemIDs, spellIDs, QUICKSLOT_NAME, isCasting);
 		QuickSlot:ShowUI();
 		QuickSlot:SetHeaderText("", true);
@@ -177,6 +179,7 @@ function EL:OnEvent(event, ...)
 		end
 	end
 end
+
 
 local function EnableModule(state)
 	if state then

@@ -7,7 +7,6 @@ local LABEL_HEIGHT = 14
 local LINE_HEIGHT = 14
 local NATURAL_WIDTH = 160
 local WHEEL_STEP = 28
-
 local COPY_GRACE = 0.5
 
 local function trackCtrl(edit)
@@ -19,7 +18,6 @@ function Methods:GetValue() return self.kitProps.value end
 function Methods:Focus() self.kitEdit:SetFocus() end
 function Methods:ClearFocus() self.kitEdit:ClearFocus() end
 function Methods:SelectAll() self.kitEdit:HighlightText(0, -1) end
-
 function Methods:SetCursor(position) self.kitEdit:SetCursorPosition(position) end
 
 local function repaint(self)
@@ -65,7 +63,6 @@ local function fitHeight(self)
   if not self.kitProps.multiline then return end
   local measure = self.kitTextMeasure
   measure:SetWidth(math.max(1, self.kitEdit:GetWidth()))
-
   measure:SetText((self.kitEdit:GetText() or ""):gsub("\n$", "\n ").." ")
   local height = math.max(self.kitScroll:GetHeight(), math.ceil(measure:GetStringHeight()) + 2)
   if math.abs(self.kitEdit:GetHeight() - height) > 0.5 then self.kitEdit:SetHeight(height) end
@@ -259,7 +256,6 @@ UI.Define({
     end)
     UI.Script(self.kitEdit, "OnCursorChanged", function(edit, x, y, _, height)
       if not self.kitProps.multiline or not y then return end
-
       if x == self.kitCursorX and y == self.kitCursorY then return end
       self.kitCursorX, self.kitCursorY = x, y
       local offset = self.kitScroll:GetVerticalScroll()

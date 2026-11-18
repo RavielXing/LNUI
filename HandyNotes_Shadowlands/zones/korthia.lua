@@ -857,4 +857,3 @@ local dusklight = Class('Dusklight', Collectible, {
 })()
 
 map.nodes[25725108] = dusklight
-

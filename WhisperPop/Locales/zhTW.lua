@@ -1,6 +1,4 @@
 
--- 繁體中文本地化文件
-
 if GetLocale() ~= "zhTW" then return end
 
 local _, addon = ...

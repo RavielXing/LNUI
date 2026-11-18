@@ -4,7 +4,6 @@
     <Button name="RematchToolbarButtonTemplate" mixin="RematchToolbarButtonMixin" registerForClicks="AnyUp,AnyDown" registerForDrag="LeftButton" inherits="SecureActionButtonTemplate" virtual="true" hidden="true">
         <Size x="32" y="32"/>
         <Layers>
-            <!-- Icon is in background layer so the border overlaps it-->
             <Layer level="BACKGROUND">
                 <Texture parentKey="Icon">
                     <Size x="28" y="28"/>
@@ -15,7 +14,6 @@
                 </Texture>
             </Layer>
             <Layer level="BORDER">
-                <!-- vertical line to left of the button to make it look more inset -->
                 <Texture parentKey="Border" file="Interface\FrameGeneral\GeneralFrameInsetBorders">
                     <Size x="4" y="31"/>
                     <Anchors>
@@ -25,14 +23,12 @@
                 </Texture>
             </Layer>
             <Layer level="OVERLAY">
-                <!-- red "down" arrow to cancel effect -->
                 <Texture parentKey="Cancel" file="Interface\Buttons\UI-MicroStream-Red" hidden="true">
                     <Size x="24" y="24"/>
                     <Anchors>
                         <Anchor point="BOTTOMRIGHT" x="2" y="-2"/>
                     </Anchors>
                 </Texture>
-                <!-- little number count in corner for items that have a quantity -->
 				<FontString parentKey="Count" inherits="SystemFont_Shadow_Med1_Outline">
 					<Anchors>
 						<Anchor point="BOTTOMRIGHT" x="-1" y="5"/>
@@ -41,7 +37,6 @@
             </Layer>
         </Layers>
         <Frames>
-            <!-- cooldown spinner -->
             <Cooldown parentKey="Cooldown" inherits="CooldownFrameTemplate">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="1" y="-1"/>
@@ -61,6 +56,5 @@
             <OnDragStart method="OnDragStart"/>
         </Scripts>
     </Button>
-
 
 </Ui>

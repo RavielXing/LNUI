@@ -89,7 +89,6 @@ local function GetDataInfo(listType, id)
 end
 
 local function Frame_UpdateButton(self, button, data)
-	-- ITEM/SPELL/TABLE 才自动填图标名；"icon" 等仅建控件，内容由 OnButtonUpdate 负责。
 	local lt = self.listType
 	if lt == "ITEM" or lt == "SPELL" or lt == "TABLE" then
 		button._dataLink = nil

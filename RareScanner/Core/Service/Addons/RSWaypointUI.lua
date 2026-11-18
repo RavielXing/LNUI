@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSWaypointUI = private.NewLib("RareScannerWaypointUI")
@@ -13,7 +12,7 @@ local waypointui_waypoint
 local function AddWaypointUIWaypoint(mapID, x, y, name)
 	if (WaypointUIAPI and mapID and x and y and name) then
 		RSWaypointUI.RemoveCurrentWaypoints()
-
+		
 		local fixedX = RSUtils.FixCoord(x)
 		local fixedY = RSUtils.FixCoord(y)
 		if (fixedX and fixedY) then
@@ -23,7 +22,7 @@ local function AddWaypointUIWaypoint(mapID, x, y, name)
                 x = fixedX * 100,
                 y = fixedY * 100,
             })
-
+            
 			waypointui_waypoint = true
 		end
 	end
@@ -33,7 +32,7 @@ function RSWaypointUI.AddChatWaypoint(mapID, x, y, name)
 	if (not RSConfigDB.IsAddingchatWaypointUIWaypoints()) then
 		return
 	end
-
+	
 	AddWaypointUIWaypoint(mapID, x, y, name)
 end
 
@@ -41,7 +40,7 @@ function RSWaypointUI.AddWorldMapWaypoint(mapID, x, y, name)
 	if (not RSConfigDB.IsAddingWorldMapWaypointUIWaypoints()) then
 		return
 	end
-
+	
 	AddWaypointUIWaypoint(mapID, x, y, name)
 end
 
@@ -49,16 +48,15 @@ function RSWaypointUI.AddAutomaticWaypoint(mapID, x, y, name)
 	if (not RSConfigDB.IsWaypointUISupportEnabled() or not RSConfigDB.IsAddingWaypointUIWaypointsAutomatically()) then
 		return
 	end
-
+	
 	AddWaypointUIWaypoint(mapID, x, y, name)
 end
 
 function RSWaypointUI.AddWaypoint(mapID, x, y, name)
-
 	if (not RSConfigDB.IsWaypointUISupportEnabled()) then
 		return
 	end
-
+	
 	AddWaypointUIWaypoint(mapID, x, y, name)
 end
 

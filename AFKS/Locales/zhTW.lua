@@ -1,5 +1,6 @@
 if GetLocale() ~= "zhTW" then return end
 
+-- Variables
 AFKS_CHATBAR_TEXT = "|cffff7fff悄悄話|r(%s) |cff00fffe戰網|r(%s) |cffffc0c0頻道|r(%s)"
 AFKS_CHATBAR_GUILD = "|cff40ff40公會|r(%s)"
 AFKS_NOGUILD = "沒有公會"
@@ -16,3 +17,4 @@ AFKS_ANIMATION_BOW = "鞠躬"
 AFKS_ANIMATION_CHEER = "歡呼"
 AFKS_ANIMATION_APPLAUSE = "鼓掌"
 AFKS_ANIMATION_FLEX = "強壯"
+AFKS_ANIMATION_TRAIN = "火車"

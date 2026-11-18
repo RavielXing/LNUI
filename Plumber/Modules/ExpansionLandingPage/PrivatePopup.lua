@@ -1,8 +1,10 @@
+-- A popup within Landing Page
+-- Currently unused
 
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 
 local Def = {
 	PopupWidth = 408,
@@ -12,6 +14,7 @@ local Def = {
 };
 
 local PopupFrame;
+
 
 local PopupFrameMixin = {};
 do
@@ -50,6 +53,7 @@ do
 	end
 end
 
+
 local function PopupFrame_Init()
 	if PopupFrame then return; end
 
@@ -64,20 +68,24 @@ local function PopupFrame_Init()
 	f:EnableMouse(true);
 	f:EnableMouseMotion(true);
 
+	-- Frame background
 	local NineSlice = LandingPageUtil.CreateExpansionThemeFrame(f, 10);
 	f.NineSlice = NineSlice;
 	NineSlice:ShowCloseButton(false);
 	NineSlice:SetCloseButtonOwner(f);
 
+	-- Header/Title area
 	local Header = LandingPageUtil.CreateListCategoryButton(f, L["New Tracker Title"]);
 	f.Header = Header;
 	Header:SetPoint("CENTER", f, "TOP", 0, -4);
 
+	-- Unused Divider
 	local Divider = LandingPageUtil.CreateMajorDivider(f);
 	f.Divider = Divider;
 	Divider:Hide();
 	Divider:SetWidth(Def.PopupWidth - 32);
 
+	-- Save and Cancel buttons
 	local redButtonOffsetY = Def.PopupSidePadding;
 	local redButtonGap = Def.RedButtonGap;
 	local redbuttonWidth = 0.5 * (Def.PopupWidth - redButtonGap - 2*redButtonOffsetY);

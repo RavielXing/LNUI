@@ -195,7 +195,6 @@ function Cell.StartRainbowText(fs, reverse)
     fs.updater:SetScript("OnUpdate", function(self, elapsed)
 
         local hue = pos
-        -- NOTE: lua 正则匹配中文，不知道会不会有问题
         str = fs.text:gsub("[%z\1-\127\194-\244][\128-\191]*", function(char)
             colorSelect:SetColorHSV(hue,1,1)
             col = CreateColor(colorSelect:GetColorRGB())

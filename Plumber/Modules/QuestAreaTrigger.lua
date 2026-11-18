@@ -6,6 +6,7 @@ addon.QuestAreaTrigger = EL;
 
 local QuestCallbacks = {};
 
+
 local IsOnQuest = C_QuestLog.IsOnQuest;
 local IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted;
 local IsInsideQuestBlob = C_Minimap.IsInsideQuestBlob;
@@ -30,6 +31,7 @@ else
 	end
 end
 
+
 do
 	function EL:OnEvent(event, ...)
 		if event == "PLAYER_ENTERING_WORLD" then
@@ -42,7 +44,7 @@ do
 		end
 	end
 	EL:SetScript("OnEvent", EL.OnEvent);
-	EL:RegisterEvent("PLAYER_ENTERING_WORLD");
+	EL:RegisterEvent("PLAYER_ENTERING_WORLD");  --debug
 
 	function EL:OnQuestBlobStateChanged(questID, isInside)
 		if questID and QuestCallbacks[questID] then
@@ -61,6 +63,7 @@ do
 		end
 	end
 end
+
 
 function EL:AddAreaChangedCallback(questID, callback)
 	if not QuestCallbacks[questID] then

@@ -1,8 +1,6 @@
-
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.Initialize()
-
   local optionsFrame = CreateFrame("Frame")
 
   local instructions = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge3")

@@ -1,8 +1,6 @@
-
 local addonTable = select(2, ...)
 
 local function AddBankTabSettingsToTooltip(tooltip, depositFlags)
-
   if not tooltip or not depositFlags then
     return;
   end
@@ -280,7 +278,6 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:RemoveSearchMatches(get
 
   local status
   local counts = addonTable.Transfers.CountByItemIDs(bagSlots)
-
   if not self.transferState.counts or not tCompare(counts, self.transferState.counts, 2) then
     self.transferState.counts = counts
     status = addonTable.Transfers.FromBagsToBags(matches, Syndicator.Constants.AllBagIndexes, bagSlots)
@@ -485,7 +482,6 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:ShowTab(tabIndex, isLiv
     for index, tab in ipairs(Syndicator.API.GetWarband(1).bank) do
       if index == self.currentTab or self.currentTab == 0 then
         table.insert(bagData, tab.slots)
-
       else
         table.insert(bagData, {})
       end
@@ -550,7 +546,6 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:ShowTab(tabIndex, isLiv
   end
 
   if self.BankMissingHint:IsShown() then
-
     local minWidth = self.BankMissingHint:GetWidth()
     local maxHeight = 30
 

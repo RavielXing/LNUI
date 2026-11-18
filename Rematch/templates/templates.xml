@@ -2,28 +2,20 @@
 
     <Script file="templates.lua"/>
 
-    <!-- when creating frames with lua that should useParentLevel -->
     <Frame name="RematchUseParentLevelTemplate" useParentLevel="true" virtual="true"/>
 
-    <!--==================-->
-    <!-- Backdrop/Borders -->
-    <!--==================-->
-
-    <!-- backdrop with just a border -->
     <Frame name="RematchBorderBackdropTemplate" inherits="TooltipBorderBackdropTemplate" virtual="true">
         <KeyValues>
             <KeyValue key="backdropBorderColor" value="REMATCH_BORDER_BACKGROUND_COLOR" type="global"/>
         </KeyValues>
     </Frame>
 
-    <!-- backdrop with just a red border -->
     <Frame name="RematchBorderRedBackdropTemplate" inherits="TooltipBorderBackdropTemplate" virtual="true">
         <KeyValues>
             <KeyValue key="backdropBorderColor" value="REMATCH_BORDER_RED_COLOR" type="global"/>
         </KeyValues>
     </Frame>
 
-    <!-- backdrop with a border and a solid dark grey background -->
     <Frame name="RematchSolidBackdropTemplate" inherits="BackdropTemplate" virtual="true">
         <KeyValues>
             <KeyValue key="backdropInfo" value="REMATCH_SOLID_BACKDROP_STYLE" type="global"/>
@@ -32,7 +24,6 @@
         </KeyValues>
     </Frame>
 
-    <!-- backdrop with a border and a solid light grey background and a dark shadow over most (tooltips, menus) -->
     <Frame name="RematchShadowBackdropTemplate" inherits="BackdropTemplate" virtual="true">
         <KeyValues>
             <KeyValue key="backdropInfo" value="REMATCH_SOLID_BACKDROP_STYLE" type="global"/>
@@ -52,11 +43,6 @@
         </Layers>
     </Frame>
 
-    <!--********-->
-    <!-- Panels -->
-    <!--********-->
-
-    <!-- little red titlebar buttons across top of window (pin, minimize/maximize, close, etc.) -->
     <Button name="RematchTitlebarButtonTemplate" mixin="RematchTitlebarButtonMixin" virtual="true">
         <Size x="22" y="22"/>
 		<HitRectInsets left="-2" right="-2" top="-2" bottom="-2"/>
@@ -74,13 +60,8 @@
         </Scripts>
     </Button>
 
-    <!-- RematchDefaultPanelTemplate and RematchDefaultPanelTemplateWithInset are intended to replace
-         BasicFrameTemplate and BasicFrameTemplateWithInset to be styled like DefaultPanelTemplate;
-         but without everything shifted 4 pixels to the right or the 500 framelevel craziness -->
-
     <Frame name="RematchDefaultPanelTemplate" virtual="true">
         <Frames>
-            <!-- red X in topright; not inheriting UIPanelCloseButton so it's not at 510 framelevel -->
             <Button parentKey="CloseButton" inherits="RematchTitlebarButtonTemplate">
                 <Anchors>
                     <Anchor point="TOPRIGHT" x="-1" y="-1"/>
@@ -116,7 +97,7 @@
                     <Anchors>
                         <Anchor point="BOTTOMRIGHT" x="3" y="-3"/>
                     </Anchors>
-                    <Color r="0.85" g="0.85" b="0.85"/> <!-- Fix for Blizzard's version having this corner lighter than the rest -->
+                    <Color r="0.85" g="0.85" b="0.85"/>
                 </Texture>
                 <Texture parentKey="Top" atlas="_UI-Frame-Metal-EdgeTop" useAtlasSize="true">
                     <Anchors>
@@ -230,7 +211,6 @@
 		</Layers>
     </Frame>
 
-    <!-- recreating InsetFrameTemplate without the NineSlice stuff or Bg -->
     <Frame name="RematchInsetFrameTemplate" virtual="true">
         <Layers>
             <Layer level="BORDER" textureSubLevel="-1">
@@ -282,7 +262,6 @@
         </Layers>
     </Frame>
 
-    <!-- inset frame template with a dark marble background -->
     <Frame name="RematchPanelInsetFrameTemplate" inherits="RematchInsetFrameTemplate" virtual="true">
         <Layers>
             <Layer level="BACKGROUND" textureSubLevel="-1">
@@ -291,7 +270,6 @@
         </Layers>
     </Frame>
 
-    <!-- inset frame template with a brown/gold background -->
     <Frame name="RematchGoldInsetFrameTemplate" inherits="RematchInsetFrameTemplate" virtual="true">
         <Layers>
             <Layer level="BACKGROUND" textureSubLevel="-1">
@@ -302,9 +280,6 @@
         </Layers>
     </Frame>
 
-    <!-- inherit to show/hide simple tooltips when/if .tooltipTitle and .tooltipBody are defined -->
-    <!-- inherit="append" makes it safe to inherit this to frames with their own OnEnter/OnLeave -->
-    <!-- if this is inherited last (eg. inherits="MyTemplate,RematchTooltipScripts") -->
     <Frame name="RematchTooltipScripts" mixin="RematchTooltipScriptsMixin" virtual="true">
         <Scripts>
             <OnEnter method="TooltipOnEnter" inherit="append"/>
@@ -312,14 +287,10 @@
         </Scripts>
     </Frame>
 
-    <!-- panel buttons mimic the red UIPanelButtonTemplate, but 23 height instead of 22, text pushes down-left,
-         and highlight is more consistently styled with whole-texture highlight like rematch's composite buttons.
-         because some buttons can change width, they use multiple textures broken apart -->
     <Button name="RematchPanelButtonTemplate" mixin="RematchPanelButtonMixin" virtual="true">
         <Size x="0" y="23"/>
         <Layers>
             <Layer level="BACKGROUND">
-                <!-- left end -->
                 <Texture parentArray="Back" file="Interface\Buttons\UI-Panel-Button-Down">
                     <Size x="12" y="23"/>
                     <Anchors>
@@ -328,7 +299,6 @@
                     </Anchors>
                     <TexCoords left="0" right="0.09375" top="0" bottom="0.71875"/>
                 </Texture>
-                <!-- right end -->
                 <Texture parentArray="Back" file="Interface\Buttons\UI-Panel-Button-Down">
                     <Size x="12" y="23"/>
                     <Anchors>
@@ -337,7 +307,6 @@
                     </Anchors>
                     <TexCoords left="0.53125" right="0.625" top="0" bottom="0.71875"/>
                 </Texture>
-                <!-- middle -->
                 <Texture parentArray="Back" file="Interface\Buttons\UI-Panel-Button-Down">
                     <Size x="0" y="23"/>
                     <Anchors>
@@ -348,7 +317,6 @@
                 </Texture>
             </Layer>
             <Layer level="BORDER">
-                <!-- left end -->
                 <Texture parentArray="Highlight" file="Interface\Buttons\UI-Panel-Button-Up" alphaMode="ADD" alpha="0.33" hidden="true">
                     <Size x="12" y="23"/>
                     <Anchors>
@@ -356,7 +324,6 @@
                     </Anchors>
                     <TexCoords left="0" right="0.09375" top="0" bottom="0.71875"/>
                 </Texture>
-                <!-- right end -->
                 <Texture parentArray="Highlight" file="Interface\Buttons\UI-Panel-Button-Up" alphaMode="ADD" alpha="0.33" hidden="true">
                     <Size x="12" y="23"/>
                     <Anchors>
@@ -364,7 +331,6 @@
                     </Anchors>
                     <TexCoords left="0.53125" right="0.625" top="0" bottom="0.71875"/>
                 </Texture>
-                <!-- middle -->
                 <Texture parentArray="Highlight" file="Interface\Buttons\UI-Panel-Button-Up" alphaMode="ADD" alpha="0.33" hidden="true">
                     <Size x="0" y="23"/>
                     <Anchors>
@@ -394,7 +360,6 @@
         </Scripts>
     </Button>
 
-    <!-- a checkbutton template with auto-adjusting hitrectinsets and highlighting text to mimic panel buttons -->
     <CheckButton name="RematchCheckButtonTemplate" mixin="RematchCheckButtonMixin" motionScriptsWhileDisabled="true" virtual="true">
         <Size x="26" y="26"/>
         <Layers>
@@ -420,7 +385,6 @@
         </Scripts>
     </CheckButton>
 
-    <!-- radio button is a checkbutton styled with radio textures; it uses GetChecked etc like a checkbutton -->
     <CheckButton name="RematchRadioButtonTemplate" inherits="RematchCheckButtonTemplate" virtual="true">
         <NormalTexture file="Interface\AddOns\Rematch\textures\checkbuttons">
             <TexCoords left="0" right="0.25" top="0.25" bottom="0.5"/>
@@ -439,8 +403,6 @@
         </DisabledCheckedTexture>
     </CheckButton>
 
-
-    <!-- the +/- All button at top of expandable/collapsable lists -->
     <Button name="RematchAllButtonTemplate" mixin="RematchAllButtonMixin" virtual="true">
         <Size x="64" y="24"/>
         <Layers>
@@ -469,7 +431,6 @@
         </Scripts>
     </Button>
 
-    <!-- little white circle with an X in it to clear editboxes, typebar tabs, etc. -->
     <Button name="RematchClearButtonTemplate" mixin="RematchClearButtonMixin" ignoreParentAlpha="true" virtual="true">
         <Size x="18" y="18"/>
         <HitRectInsets>
@@ -494,7 +455,6 @@
         </Scripts>
     </Button>
 
-    <!-- basic editbox with a clear button and no instructions -->
     <EditBox name="RematchEditBoxTemplate" mixin="RematchEditBoxMixin" enableMouse="true" autoFocus="false" virtual="true">
         <Size x="80" y="24"/>
         <TextInsets>
@@ -542,7 +502,6 @@
         <FontString inherits="GameFontHighlight"/>
     </EditBox>
 
-    <!-- editbox with a search icon and "Search" instructions -->
     <EditBox name="RematchSearchBoxTemplate" inherits="RematchEditBoxTemplate" virtual="true">
         <TextInsets>
             <AbsInset left="24" right="19" top="1" bottom="-1"/>
@@ -566,7 +525,6 @@
         </Layers>
     </EditBox>
 
-    <!-- 24x24 grey button with an icon overlay -->
     <Button name="RematchSmallGreyButtonTemplate" mixin="RematchSmallGreyButtonMixin" virtual="true">
         <Size x="24" y="24"/>
         <Layers>
@@ -594,7 +552,6 @@
         </Scripts>
     </Button>
 
-    <!-- base grey panel buttons are 80x24 default; use keyvalue coord = widthxheight dimension for other sizes -->
     <Button name="RematchGreyPanelButtonTemplate" mixin="RematchGreyPanelButtonMixin" virtual="true">
         <Size x="80" y="24"/>
         <Layers>
@@ -625,7 +582,6 @@
         </Scripts>
     </Button>
 
-    <!-- grey panel button with an arrow for pet, team and queue buttons at the topright of their panel -->
     <Button name="RematchFilterButtonTemplate" inherits="RematchGreyPanelButtonTemplate" virtual="true">
         <Layers>
             <Layer level="ARTWORK">
@@ -678,12 +634,10 @@
         </Scripts>
     </Button>
 
-    <!-- round buttons with a thin gold border -->
     <Button name="RematchRoundButtonTemplate" mixin="RematchRoundButtonMixin" virtual="true">
         <Size x="40" y="40"/>
         <Layers>
             <Layer level="BACKGROUND">
-                <!-- button.Texture is the image to display masked to a circle -->
                 <Texture parentKey="Texture" file="Interface\Icons\INV_Misc_QuestionMark" setAllPoints="true"/>
                 <MaskTexture parentKey="TextureMask" file="Interface\CharacterFrame\TempPortraitAlphaMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE">
                     <Anchors>
@@ -696,7 +650,6 @@
                 </MaskTexture>
             </Layer>
             <Layer level="BORDER">
-                <!-- button.Highlight is the same image with an alphaMode ADD -->
                 <Texture parentKey="Highlight" setAllPoints="true" alphaMode="ADD" alpha="0.5" hidden="true"/>
                 <MaskTexture parentKey="HighlightMask" file="Interface\CharacterFrame\TempPortraitAlphaMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE">
                     <Anchors>
@@ -709,7 +662,6 @@
                 </MaskTexture>
             </Layer>
             <Layer level="ARTWORK">
-                <!-- thin gold border around button.Texture -->
                 <Texture file="Interface\PetBattles\PetBattleHUD">
                     <Anchors>
                         <Anchor point="TOPLEFT" x="0" y="1"/>
@@ -719,7 +671,6 @@
                 </Texture>
             </Layer>
             <Layer level="OVERLAY">
-                <!-- button.SearchHit is a thick gold border to accent the button (visual that this is the cause of the search hit) -->
                 <Texture parentKey="SearchHit" file="Interface\Garrison\GarrLanding-TradeSkillTimerFill" hidden="true">
                     <Anchors>
                         <Anchor point="TOPLEFT" x="-1" y="1"/>
@@ -733,21 +684,11 @@
         </Scripts>
     </Button>
 
-    <!-- 20x20 notes button used in badge area of lists -->
     <Texture name="RematchNotesButtonTemplate" mixin="RematchNotesButtonMixin" file="Interface\AddOns\Rematch\textures\badges-borders" virtual="true">
         <Size x="20" y="20"/>
         <TexCoords left="0.625" right="0.75" top="0.125" bottom="0.25"/>
-        <!-- Blizzard bug: texture script handlers can't be inherited unless at least one is defined; just defining all -->
-        <!-- <Scripts>
-            <OnEnter method="OnEnter"/>
-            <OnLeave method="OnLeave"/>
-            <OnMouseDown method="OnMouseDown"/>
-            <OnMouseUp method="OnMouseUp"/>
-            <OnClick method="OnClick"/>
-        </Scripts> -->
     </Texture>
 
-    <!-- header for lists; this doesn't include any script handlers; just a SetBack and SetExpanded -->
     <Button name="RematchHeaderListButtonTemplate" mixin="RematchHeaderListButtonMixin" virtual="true">
         <Size x="0" y="26"/>
         <Layers>
@@ -774,7 +715,6 @@
         </Layers>
     </Button>
 
-    <!-- placeholder for empty list headers; non-interactive -->
     <Button name="RematchPlaceholderListButtonTemplate" virtual="true">
         <Size x="0" y="26"/>
         <Layers>
@@ -790,12 +730,10 @@
         </Layers>
     </Button>
 
-    <!-- tabs meant to be stretchable over variable-width text; always 24px tall -->
     <Button name="RematchStretchTabTemplate" mixin="RematchStretchTabMixin" virtual="true">
         <Size x="70" y="24"/>
         <Layers>
             <Layer level="BACKGROUND" textureSubLevel="1">
-                <!-- filled texture when a tab contains selected types -->
 				<Texture parentKey="HasStuff" file="Interface\PaperDollInfoFrame\UI-Character-Tab-Highlight" alphaMode="ADD" alpha=".5" hidden="true">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="-2" y="-7"/>
@@ -835,7 +773,6 @@
                 </FontString>
             </Layer>
             <Layer level="OVERLAY">
-                <!-- Highlights[1] through [3] are for unselected tabs only -->
                 <Texture parentArray="Highlights" file="Interface\AddOns\Rematch\textures\typebar" alphaMode="ADD" alpha="0.33" hidden="true">
                     <Size x="16" y="21"/>
                     <Anchors>
@@ -868,7 +805,6 @@
         </Scripts>
     </Button>
 
-    <!-- animates a flash at the top of the background layer -->
     <Frame name="RematchBlingAreaTemplate" useParentLevel="true" hidden="true" virtual="true">
         <Layers>
             <Layer level="BACKGROUND" textureSubLevel="7">
@@ -894,6 +830,5 @@
             </OnShow>
         </Scripts>
     </Frame>
-
 
 </Ui>

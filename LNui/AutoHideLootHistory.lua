@@ -1,4 +1,3 @@
--- 自动关闭战利品投掷窗口，作者：听到风潮 @ NGA,https://nga.178.com/read.php?tid=46549484
 
 U1PLUG["AutoHideLootHistory"] = function()
 

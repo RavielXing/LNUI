@@ -45,41 +45,6 @@
         </Frames>
       </Frame>
 
-      <!-- Export options -->
-      <!-- TODO: Uncomment this to continue working on export via whisper -->
-      <!-- <Frame inherits="AuctionatorConfigurationRadioButtonGroup" parentKey="ExportOption">
-        <KeyValues>
-          <KeyValue key="groupHeadingText" value="AUCTIONATOR_L_EXPORT_AS" type="global"/>
-        </KeyValues>
-        <Anchors>
-          <Anchor point="BOTTOMLEFT" relativeKey="$parent" relativePoint="BOTTOMLEFT" y="32" x="4" />
-          <Anchor point="RIGHT" relativeKey="$parent" relativePoint="CENTER" />
-        </Anchors>
-        <Frames>
-          <Frame inherits="AuctionatorConfigurationRadioButton">
-            <KeyValues>
-              <KeyValue key="labelText" value="AUCTIONATOR_L_EXPORT_STRING" type="global"/>
-              <KeyValue key="value" value="0" type="number"/>
-            </KeyValues>
-          </Frame>
-          <Frame inherits="AuctionatorConfigurationRadioButton">
-            <KeyValues>
-              <KeyValue key="labelText" value="AUCTIONATOR_L_EXPORT_WHISPER" type="global"/>
-              <KeyValue key="value" value="1" type="number"/>
-            </KeyValues>
-          </Frame>
-        </Frames>
-      </Frame>
-
-      <Frame parentKey="Recipient" inherits="AuctionatorConfigurationTextInput" hidden="true">
-        <Anchors>
-          <Anchor point="LEFT" relativeKey="$parent" relativePoint="CENTER" />
-          <Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" relativePoint="BOTTOMRIGHT" />
-          <Anchor point="BOTTOMLEFT" relativeKey="$parent.ExportOption" relativePoint="BOTTOMRIGHT" y="7" />
-        </Anchors>
-      </Frame> -->
-
-      <!-- Action Buttons -->
       <Button parentKey="CloseDialog" inherits="UIPanelCloseButtonNoScripts">
         <Anchors>
           <Anchor point="TOPRIGHT" relativeKey="$parent" relativePoint="TOPRIGHT" />

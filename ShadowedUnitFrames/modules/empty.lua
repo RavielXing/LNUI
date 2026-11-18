@@ -62,4 +62,4 @@ function Empty:UpdateColor(frame)
 	color = color or frame.emptyBar.background.overrideColor or fallbackColor
 	frame.emptyBar.background:SetVertexColor(color.r, color.g, color.b, ShadowUF.db.profile.bars.alpha)
 end
-
+

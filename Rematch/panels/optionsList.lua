@@ -250,4 +250,3 @@ rematch.optionsList = {
 	{type="text", group=20, isHelp=true, text=rematch.utils:GetBadgeAsText(13,16,true).."\124cffb0b0b0 "..L["Team or pet has notes"]},
 
 }
-

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSTooltipScanners = private.NewLib("RareScannerTooltipScanners")
@@ -361,10 +360,10 @@ end
 
 local function ScanItem(tooltipData, value)
 	local foundText = false
-
+	
 	if (tooltipData and tooltipData.lines) then
 		for i=1, #tooltipData.lines do
-			if (tooltipData.lines[i]) then
+			if (tooltipData.lines[i]) then	
 				local toolTipText = tooltipData.lines[i].leftText
 				if (toolTipText and RSUtils.Contains(toolTipText, value)) then
 					foundText = true
@@ -373,7 +372,7 @@ local function ScanItem(tooltipData, value)
 			end
 		end
 	end
-
+	
 	return foundText
 end
 

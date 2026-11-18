@@ -1037,4 +1037,4 @@ local obj = CreateFrame("Frame")
 UpdateMetatable(CreateFrame("StatusBar"))
 UpdateMetatable(obj:CreateTexture())
 UpdateMetatable(obj:CreateMaskTexture())
-
+

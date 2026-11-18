@@ -20,4 +20,4 @@ RegisterShieldByList()
 function button:OnSpellUpdate()
 	RegisterShieldByList()
 end
-
+

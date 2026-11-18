@@ -1,17 +1,9 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 if U1IsAddonEnabled and U1IsAddonEnabled("Battle Pet Current Stats") then return end
---[[------------------------------------------------------------
-## Title: Battle Pet Current Stats
-## Notes: Displays the stats of battle pets in play during a pet battle.
-## Notes-zhCN: 在默认的对战界面上显示双方当前激活宠物的攻击、速度和血量，以便做好预判。
-## Author: Gello
-## Version: 1.0.2 - 2016.8.13
----------------------------------------------------------------]]
 local frame = CreateFrame("Frame")
 frame.notSetUp = true
 frame.texCoords = {Power={0,.5,0,.5}, Speed={0,.5,.5,1}, Health={.5,1,.5,1}}
 
--- 12.1: 字体回退检测，避免文件不存在时反复查询文件系统导致内存/性能开销
 local function GetValidFontPath()
     local customFont = "Interface\\AddOns\\LNui\\7.0\\BattlePetCurrentStats_Aziti.ttf"
     local testFont = CreateFont("BattlePetStatsFontTest")
@@ -20,7 +12,6 @@ local function GetValidFontPath()
     if actualFont then
         return customFont
     else
-        -- 回退到系统默认字体
         return "Fonts\\ARKai_T.ttf"
     end
 end
@@ -46,7 +37,6 @@ function frame:CreateWidget(parent,widgetType,anchor,xoff)
     widget.icon:SetTexCoord(unpack(frame.texCoords[widgetType]))
   end
   widget.text = widget:CreateFontString(nil,"ARTWORK")
-  -- 12.1: 使用经过存在性检测的字体路径，避免无效文件查询
   widget.text:SetFont(validFontPath, 15, "")
   widget.text:SetPoint("LEFT",widget.icon,"RIGHT",1,0)
   widget:SetPoint("TOP",parent,anchor,xoff,-1)

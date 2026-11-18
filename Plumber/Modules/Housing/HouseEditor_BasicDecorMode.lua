@@ -1,7 +1,8 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-local Housing = addon.Housing;
+local Housing = addon.Housing;  --Housing.HouseEditorController
+
 
 local C_HousingDecor = C_HousingDecor;
 local GetHoveredDecorInfo = C_HousingDecor.GetHoveredDecorInfo;
@@ -10,17 +11,19 @@ local IsHouseEditorActive = C_HouseEditor.IsHouseEditorActive;
 local IsDecorSelected = C_HousingBasicMode.IsDecorSelected;
 local GetCatalogDecorInfo = Housing.GetCatalogDecorInfo;
 
+
 local Handler = Housing.HouseEditorController.CreateModeHandler("BasicDecor");
 local DisplayFrame;
 
-local DisplayFrameMixin = {};
-do
-	function DisplayFrameMixin:UpdateVisuals()
 
+local DisplayFrameMixin = {};
+do  --UI
+	function DisplayFrameMixin:UpdateVisuals()
+		--Dummy for HouseEditorInstructionsContainerMixin:CallOnChildrenThenUpdateLayout
 	end
 
 	function DisplayFrameMixin:UpdateControl()
-
+		--Dummy for HouseEditorInstructionsContainerMixin:CallOnChildrenThenUpdateLayout
 	end
 
 	function DisplayFrameMixin:SetHotkey(instruction, bindingText)
@@ -50,7 +53,7 @@ do
 		self.Control.Icon:SetAtlas("housing-hotkey-icon-leftclick");
 		self.Control.Icon:Show();
 		self.InstructionText:SetText(HOUSING_DECOR_SELECT_INSTRUCTION);
-		self.InstructionText:SetFontObject("GameFontHighlightMedium");
+		self.InstructionText:SetFontObject("GameFontHighlightMedium");  --GameFontHighlightLarge
 	end
 
 	local function FadeIn_OnUpdate(self, elapsed)
@@ -98,6 +101,7 @@ do
 	end
 end
 
+
 do
 	function Handler:Init()
 		self.Init = nil;
@@ -106,7 +110,7 @@ do
 		for _, v in ipairs(container.UnselectedInstructions) do
 			v:Hide();
 		end
-		container.UnselectedInstructions = {};
+		container.UnselectedInstructions = {}; --luacheck: ignore --122
 
 		if not DisplayFrame then
 			DisplayFrame = CreateFrame("Frame", nil, container, "PlumberHouseEditorInstructionTemplate");
@@ -128,6 +132,7 @@ do
 			BudgetValue:SetText(5);
 			BudgetValue:SetTextColor(232/255, 215/255, 140/255);
 
+
 			local SubFrame = CreateFrame("Frame", nil, DisplayFrame, "PlumberHouseEditorInstructionTemplate");
 			DisplayFrame.SubFrame = SubFrame;
 			SubFrame:SetPoint("TOPRIGHT", DisplayFrame, "BOTTOMRIGHT", 0, 0);
@@ -135,15 +140,16 @@ do
 			SubFrame:SetHotkey(L["Duplicate"], Handler:CurrentGetDupeKeyName());
 		end
 
-		container.UnselectedInstructions = {DisplayFrame};
+		container.UnselectedInstructions = {DisplayFrame}; --luacheck: ignore --122
 
 		if IsDecorSelected() then
 			DisplayFrame:Hide();
 		end
 	end
 
+
 	Handler.dynamicEvents = {
-		"HOUSE_EDITOR_MODE_CHANGED",
+		"HOUSE_EDITOR_MODE_CHANGED",    --1 Enum.HouseEditorMode.BasicDecor
 		"HOUSING_BASIC_MODE_HOVERED_TARGET_CHANGED",
 	};
 
@@ -185,7 +191,7 @@ do
 	end
 
 	function Handler:OnHoveredTargetChanged(hasHoveredTarget, targetType)
-
+		--HousingBasicModeTargetType: 0 None, 1 Decor, 2 House
 		if hasHoveredTarget then
 			if not self.isUpdating then
 				self.t = 0;
@@ -224,7 +230,7 @@ do
 	function Handler:ProcessHoveredDecor()
 		self.decorInstanceInfo = nil;
 		if IsHoveringDecor() then
-			local info = GetHoveredDecorInfo();
+			local info = GetHoveredDecorInfo(); --HousingDecorInstanceInfo, see Interface/AddOns/Blizzard_APIDocumentationGenerated/HousingDecorSharedDocumentation.lua
 			if info then
 				if self.dupeEnabled then
 					self:RegisterEvent("MODIFIER_STATE_CHANGED");
@@ -264,12 +270,25 @@ do
 		local entryID = self:GetHoveredDecorEntryID();
 		if not entryID then return end;
 
+		--[[
+		if (not C_HousingDecor.IsPreviewState() and self.entryInfo.quantity + self.entryInfo.remainingRedeemable <= 0) then
+			return;
+		end
+
+		if self:IsBundleItem() then
+			local numPlaced = self:GetNumDecorPlaced();
+			if numPlaced >= self.bundleItemInfo.quantity then
+				return;
+			end
+		end
+		--]]
+
 		local decorPlaced = C_HousingDecor.GetSpentPlacementBudget();
 		local maxDecor = C_HousingDecor.GetMaxPlacementBudget();
 		local hasMaxDecor = C_HousingDecor.HasMaxPlacementBudget();
 
 		if hasMaxDecor and decorPlaced >= maxDecor then
-
+			--StaticPopup_Show("HOUSING_MAX_DECOR_REACHED");
 			return
 		end
 
@@ -289,6 +308,7 @@ do
 			self:TryDuplicateItem();
 		end
 	end
+
 
 	Handler.DuplicateKeyOptions = {
 		{name = CTRL_KEY_TEXT, key = "LCTRL"},
@@ -320,8 +340,9 @@ do
 	end
 end
 
+
 local OptionToggle_OnClick;
-do
+do  --Options
 	local function InfoGetter_DecorHoverSettings()
 		local tbl = {
 			key = "DecorHoverSettings",
@@ -369,6 +390,7 @@ do
 		addon.LandingPageUtil.DropdownMenu:ToggleMenu(self, InfoGetter_DecorHoverSettings);
 	end
 end
+
 
 do
 	local function EnableModule(state)

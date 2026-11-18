@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -30,13 +29,10 @@ function RSTimeUtils.GetCovenantAssaultResetTime(weekley)
 	local c = C_DateAndTime.GetCurrentCalendarTime()
 	local regionID = GetCurrentRegion()
 	if (regionID == 2 or regionID == 4 or regionID == 5) then
-
 		if (c.weekday == WEEKDAYS.THURSDAY and c.hour >= RESET_FIRST_HOUR) then
 			return CalculateAssaultResetTime((WEEKDAYS.SATURDAY - c.weekday) + WEEKDAYS.SUNDAY, RESET_SECOND_HOUR, weekley)
-
 		elseif (c.weekday > WEEKDAYS.THURSDAY and c.weekday <= WEEKDAYS.SATURDAY) then
 			return CalculateAssaultResetTime((WEEKDAYS.SATURDAY - c.weekday) + WEEKDAYS.SUNDAY, RESET_SECOND_HOUR, weekley)
-
 		elseif (c.weekday == WEEKDAYS.SUNDAY and c.hour < RESET_SECOND_HOUR) then
 			return CalculateAssaultResetTime(0, RESET_SECOND_HOUR, weekley)
 		else
@@ -47,13 +43,10 @@ function RSTimeUtils.GetCovenantAssaultResetTime(weekley)
 			end
 		end
 	elseif (regionID == 3) then
-
 		if (c.weekday == WEEKDAYS.WEDNESDAY and c.hour >= RESET_FIRST_HOUR) then
 			return CalculateAssaultResetTime(WEEKDAYS.SATURDAY - c.weekday, RESET_SECOND_HOUR, weekley)
-
 		elseif (c.weekday > WEEKDAYS.WEDNESDAY and c.weekday < WEEKDAYS.SATURDAY) then
 			return CalculateAssaultResetTime(WEEKDAYS.SATURDAY - c.weekday, RESET_SECOND_HOUR, weekley)
-
 		elseif (c.weekday == WEEKDAYS.SATURDAY and c.hour < RESET_SECOND_HOUR) then
 			return CalculateAssaultResetTime(0, RESET_SECOND_HOUR, weekley)
 		else
@@ -64,13 +57,10 @@ function RSTimeUtils.GetCovenantAssaultResetTime(weekley)
 			end
 		end
 	else
-
 		if (c.weekday == WEEKDAYS.TUESDAY and c.hour >= RESET_FIRST_HOUR) then
 			return CalculateAssaultResetTime(WEEKDAYS.FRIDAY - c.weekday, RESET_SECOND_HOUR, weekley)
-
 		elseif (c.weekday > WEEKDAYS.TUESDAY and c.weekday < WEEKDAYS.FRIDAY) then
 			return CalculateAssaultResetTime(WEEKDAYS.FRIDAY - c.weekday, RESET_SECOND_HOUR, weekley)
-
 		elseif (c.weekday == WEEKDAYS.FRIDAY and c.hour < RESET_SECOND_HOUR) then
 			return CalculateAssaultResetTime(0, RESET_SECOND_HOUR, weekley)
 		else
@@ -114,7 +104,7 @@ function RSTimeUtils.IsHolidayEventActive(eventID)
 
 	local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime()
 	local numDayEvents = C_Calendar.GetNumDayEvents(0, currentCalendarTime.monthDay)
-
+	
 	if (numDayEvents and numDayEvents > 0) then
 		for index = 1, numDayEvents do
 			local info = C_Calendar.GetHolidayInfo(0, currentCalendarTime.monthDay, index)
@@ -123,7 +113,7 @@ function RSTimeUtils.IsHolidayEventActive(eventID)
 	      	end
 		end
 	end
-
+	
 	return false
 end
 

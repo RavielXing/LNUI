@@ -9,8 +9,6 @@ Postal_Select.description2 = [[|cFFFFCC00*|r Selected mail will be batch opened 
 |cFFFFCC00*|r Select will skip CoD mails and mails from Blizzard.
 |cFFFFCC00*|r Disable the Verbose option to stop the chat spam while opening mail.]]
 
--- luacheck: globals InboxFrame
-
 local _G = getfenv(0)
 local currentMode = nil
 local selectedMail = {}
@@ -43,7 +41,6 @@ updateFrame:SetScript("OnUpdate", function(self, elapsed)
 	end
 end)
 
-
 local lastSeen,lastRefill = 0,0
 
 local function updateMailCounts()
@@ -70,7 +67,6 @@ local function printTooMuchMail()
 
 end
 
--- WoW 10.0 Release Show/Hide Frame Handlers
 function Postal_Select:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(eventName, ...)
 	local paneType = ...
 	if paneType ==  Enum.PlayerInteractionType.MailInfo then Postal_Select:MAIL_SHOW() end
@@ -82,7 +78,6 @@ function Postal_Select:PLAYER_INTERACTION_MANAGER_FRAME_HIDE(eventName, ...)
 end
 
 function Postal_Select:OnEnable()
-	--create the open button
 	if not openButton then
 		openButton = CreateFrame("Button", "PostalSelectOpenButton", InboxFrame, "UIPanelButtonTemplate")
 		openButton:SetWidth(120)
@@ -93,7 +88,6 @@ function Postal_Select:OnEnable()
 		openButton:SetFrameLevel(openButton:GetFrameLevel() + 1)
 	end
 
-	--create the return button
 	if not returnButton then
 		returnButton = CreateFrame("Button", "PostalSelectReturnButton", InboxFrame, "UIPanelButtonTemplate")
 		returnButton:SetWidth(120)
@@ -104,14 +98,12 @@ function Postal_Select:OnEnable()
 		returnButton:SetFrameLevel(returnButton:GetFrameLevel() + 1)
 	end
 
-	--indent to make room for the checkboxes
 	MailItem1:SetPoint("TOPLEFT", "InboxFrame", "TOPLEFT", 29, -68)
 	for i = 1, 7 do
 		_G["MailItem"..i.."ExpireTime"]:SetPoint("TOPRIGHT", "MailItem"..i, "TOPRIGHT", 10, -4)
 		_G["MailItem"..i]:SetWidth(280)
 	end
 
-	--now create the checkboxes
 	for i = 1, 7 do
 		if not _G["PostalInboxCB"..i] then
 			local CB = CreateFrame("CheckButton", "PostalInboxCB"..i, _G["MailItem"..i], "InterfaceOptionsCheckButtonTemplate")
@@ -128,8 +120,6 @@ function Postal_Select:OnEnable()
 		end
 	end
 
-	-- 12.1.5: InboxFrame_Update 全局函数已移除，不再尝试 RawHook。
-	-- 改为监听 MAIL_INBOX_UPDATE 事件来刷新复选框状态。
 	self:RegisterEvent("MAIL_INBOX_UPDATE")
 
 	if Postal.WOWBCClassic then
@@ -141,14 +131,12 @@ function Postal_Select:OnEnable()
 	InboxTooMuchMail.Show = printTooMuchMail
 	InboxTooMuchMail:Hide()
 
-	-- For enabling after a disable
 	openButton:Show()
 	returnButton:Show()
 	for i = 1, 7 do
 		_G["PostalInboxCB"..i]:Show()
 	end
 
-	-- 如果邮箱已经打开，主动刷新一次复选框
 	if InboxFrame and InboxFrame:IsVisible() then
 		self:InboxFrame_Update()
 	end
@@ -156,7 +144,6 @@ end
 
 function Postal_Select:OnDisable()
 	self:Reset()
-	-- 不再需要 Unhook InboxFrame_Update
 	openButton:Hide()
 	returnButton:Hide()
 	MailItem1:SetPoint("TOPLEFT", "InboxFrame", "TOPLEFT", 28, -80)
@@ -179,7 +166,6 @@ function Postal_Select:MAIL_SHOW()
 	self:RegisterEvent("MAIL_INBOX_UPDATE")
 	self:BuildUniqueIDs()
 
-	-- 邮箱打开时也刷新一次
 	self:InboxFrame_Update()
 end
 
@@ -443,7 +429,6 @@ function Postal_Select:ProcessNext()
 end
 
 function Postal_Select:InboxFrame_Update()
-	-- 保留原有函数供内部调用，但不再作为全局 Hook 的目标
 	for i = 1, 7 do
 		local index = i + (InboxFrame.pageNum-1)*7
 		local CB = _G["PostalInboxCB"..i]
@@ -496,12 +481,10 @@ function Postal_Select:MAIL_INBOX_UPDATE()
 	end
 	self:BuildUniqueIDs()
 
-	-- 在 Return 模式下，用事件驱动继续处理
 	if currentMode == 2 then
 		updateFrame:Show()
 	end
 
-	-- 同时刷新复选框状态
 	self:InboxFrame_Update()
 end
 

@@ -373,4 +373,3 @@ function Highlight:UpdateClassification(frame)
 	frame.highlight.hasClassification = UnitClassification(frame.unitSUF)
 	self:Update(frame)
 end
-

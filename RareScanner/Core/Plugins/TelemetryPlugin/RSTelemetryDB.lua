@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSTelemetryDB = private.NewLib("RareScannerTelemetryDB")
@@ -221,7 +220,6 @@ function RSTelemetryDB.GetKill(shardID, npcID)
 
 	local killData = telemetry.recentKills[shardID][npcID]
 	if (killData and killData.timestamp and (GetServerTime() - killData.timestamp) <= MAX_KILL_CACHE_AGE) then
-
 		if (not RSTelemetryDB.IsGuidTimeReliable() and killData.session ~= telemetry.session) then
 			return nil
 		end
@@ -375,7 +373,6 @@ end
 
 local function GetSampleRejectionReason(npcID, sample)
 	if (not IsValidSampleFormat(npcID, sample)) then
-
 		if (type(sample) == "table" and IsFiniteNumber(sample.spawnTime) and IsFiniteNumber(sample.deathTime)) then
 			local respawnSeconds = sample.spawnTime - sample.deathTime
 			if (respawnSeconds < RSConstants.TELEMETRY_MIN_RESPAWN_SECONDS) then
@@ -548,7 +545,6 @@ function RSTelemetryDB.GetRecentRespawnSamples(maxCount, maxPerNpc, excludedSend
 		local newestSamples = {}
 		for _, sample in ipairs(npcData.samples) do
 			if (sample.deathTime and (not excludedSender or sample.sender ~= excludedSender)) then
-
 				local position = #newestSamples + 1
 				while (position > 1 and IsBetterSample(sample, newestSamples[position - 1])) do
 					position = position - 1

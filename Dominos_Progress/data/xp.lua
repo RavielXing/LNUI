@@ -1,5 +1,7 @@
 local _, Addon = ...
 
+local getMaxPlayerLevel = GetMaxLevelForPlayerExpansion or GetMaxPlayerLevel
+
 local Experience = {
 	colorKeys = { "xp", "xp_bonus" }
 }
@@ -69,11 +71,10 @@ function Experience:GetNativeTextures()
 end
 
 function Experience:IsActive()
-
 	if IsPlayerAtEffectiveMaxLevel and IsPlayerAtEffectiveMaxLevel() then
 		return false
 	end
-	if UnitLevel("player") >= Addon.GetMaxPlayerLevel() then
+	if UnitLevel("player") >= getMaxPlayerLevel() then
 		return false
 	end
 	return not IsXPUserDisabled()

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 
 local Addon = LibStub('AceAddon-3.0'):NewAddon(ADDON_NAME, 'AceBucket-3.0',
@@ -44,9 +43,7 @@ local function InitializeDropdownMenu(level, mapID, coord)
         }, level)
 
         if select(2, C_AddOns.IsAddOnLoaded('TomTom')) then
-
             LibDD:UIDropDownMenu_AddButton(spacer, level)
-
             LibDD:UIDropDownMenu_AddButton({
                 text = L['context_menu_add_tomtom'],
                 notCheckable = 1,
@@ -55,7 +52,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
                     TomTom:SetClosestWaypoint(false)
                 end
             }, level)
-
             for i, group in pairs(node.group) do
                 if group ~= ns.groups.MISC then
                     LibDD:UIDropDownMenu_AddButton({
@@ -68,7 +64,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
                     }, level)
                 end
             end
-
             if node.fgroup then
                 LibDD:UIDropDownMenu_AddButton({
                     text = L['context_menu_add_focus_group_tomtom'],
@@ -79,7 +74,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
                     end
                 }, level)
             end
-
             LibDD:UIDropDownMenu_AddButton(spacer, level)
         end
 

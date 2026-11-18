@@ -1,8 +1,6 @@
-
 local addonTable = select(2, ...)
 
 local function AddBankTabSettingsToTooltip(tooltip, depositFlags)
-
   if not tooltip or not depositFlags then
     return;
   end
@@ -491,7 +489,6 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
     for index, tab in ipairs(Syndicator.API.GetCharacter(self.lastCharacter).bankTabs) do
       if index == self.currentTab or self.currentTab == 0 then
         table.insert(bagData, tab.slots)
-
       else
         table.insert(bagData, {})
       end
@@ -554,7 +551,6 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
   end
 
   if self.BankMissingHint:IsShown() then
-
     local minWidth = self.BankMissingHint:GetWidth()
     local maxHeight = 30
 

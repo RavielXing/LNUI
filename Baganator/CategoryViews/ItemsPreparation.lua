@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 BaganatorCategoryViewsItemsPreparationMixin = {}
@@ -12,7 +11,6 @@ function BaganatorCategoryViewsItemsPreparationMixin:ResetCaches()
 end
 
 function BaganatorCategoryViewsItemsPreparationMixin:PrepareItems(everything, callback)
-
   local waiting = 0
   local loopComplete = false
   local processedKey = {}

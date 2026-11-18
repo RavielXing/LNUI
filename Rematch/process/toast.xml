@@ -119,9 +119,6 @@
 				</Layers>
 			</Frame>
 		</Frames>
-		<!-- <Scripts>
-			<OnClick function="AchievementAlertFrame_OnClick"/>
-		</Scripts> -->
 	</Button>
 
     <Script file="toast.lua"/>

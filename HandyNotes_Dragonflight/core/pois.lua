@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local HBD = LibStub('HereBeDragons-2.0')
@@ -39,14 +38,12 @@ end
 
 function POI:IsCompleted()
     if self.quest and self.questAny then
-
         for i, quest in ipairs(self.quest) do
             if C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return true
             end
         end
     elseif self.quest then
-
         for i, quest in ipairs(self.quest) do
             if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return false
@@ -58,7 +55,6 @@ function POI:IsCompleted()
 end
 
 function POI:IsEnabled()
-
     if self.questDeps then
         for i, quest in ipairs(self.questDeps) do
             if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
@@ -71,7 +67,6 @@ function POI:IsEnabled()
 end
 
 function POI:Render(map, template)
-
     for i = 1, #self, 1 do map:AcquirePin(template, self, self[i]) end
 end
 
@@ -127,7 +122,6 @@ end
 local Path = Class('Path', POI)
 
 function Path:Render(map, template)
-
     for i = 1, #self, 1 do
         map:AcquirePin(template, self, CIRCLE, self[i])
         if i < #self then
@@ -249,7 +243,6 @@ end
 local Arrow = Class('Arrow', Line)
 
 function Arrow:Render(map, template)
-
     Line.Render(self, map, template)
     map:AcquirePin(template, self, ARROW, self[1], self[2])
 end

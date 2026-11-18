@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local keysMapping = addonTable.sortItemFieldMap
@@ -103,7 +102,6 @@ end
 local PriorityItems = {
   6948,
 }
-
 local PriorityMap = {}
 for _, itemID in ipairs(PriorityItems) do
   PriorityMap[itemID] = true

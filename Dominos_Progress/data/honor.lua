@@ -1,7 +1,6 @@
 if not IsWatchingHonorAsXP then return end
 
 local _, Addon = ...
-
 local Honor = {
 	colorKeys = { 'honor' }
 }

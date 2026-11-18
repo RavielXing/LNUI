@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 addonTable.CallbackRegistry = CreateFromMixins(CallbackRegistryMixin)
 addonTable.CallbackRegistry:OnLoad()
@@ -72,7 +71,6 @@ addonTable.Utilities.OnAddonLoaded("Baganator", function()
     frame:RegisterEvent("PLAYER_LOGIN")
     frame:SetScript("OnEvent", function()
       frame:UnregisterEvent("PLAYER_LOGIN")
-
       C_Timer.After(0, function()
         addonTable.ShowWelcome()
       end)

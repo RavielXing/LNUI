@@ -172,4 +172,3 @@ function rematch.collectionInfo:GetWinStats(limit)
     end
     return winStats
 end
-

@@ -10,4 +10,4 @@ local button = addon:CreateActionButton("MageFunction", '缓落', nil, nil, 'DUA
 button:SetAttribute("type", "spell")
 button:RequireSpell(130)
 button:SetScrollable(spellList)
-
+

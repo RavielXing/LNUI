@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -86,7 +85,6 @@ function RareScannerDataProviderMixin:RemoveAllData()
 end
 
 function RareScannerDataProviderMixin:ShowGuideLayer(entityID, mapID, parentPin)
-
 	local guide = nil
 	local isNpc = false
 	local isContainer = false
@@ -97,7 +95,7 @@ function RareScannerDataProviderMixin:ShowGuideLayer(entityID, mapID, parentPin)
 	elseif (RSContainerDB.GetInternalContainerInfo(entityID)) then
 		guide = RSGuideDB.GetContainerGuide(entityID, mapID)
 		isContainer = true
-	else
+	else 
 		guide = RSGuideDB.GetEventGuide(entityID, mapID)
 		isEvent = true
 	end
@@ -151,7 +149,6 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 
 	local currentGuideActive = nil
 	for _, POI in ipairs (POIs) do
-
 		local filtered = false
 		if (POI.isNpc) then
 			for pin in WorldMapFrame:EnumeratePinsByTemplate("AreaPOIPinTemplate") do
@@ -184,7 +181,6 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 				end
 
 				for _, childPOI in ipairs (POI.POIs) do
-
 					if (RSGeneralDB.HasOverlayActive(childPOI.entityID) and (not currentGuideActive or currentGuideActive ~= childPOI.entityID)) then
 						pin:ShowOverlay(childPOI)
 						currentGuideActive = childPOI.entityID
@@ -206,11 +202,11 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 			end
 		end
 	end
-
+	
 	if (RSGeneralDB.GetGuideActive()) then
 		self:ShowGuideLayer(RSGeneralDB.GetGuideActive(), mapID)
 	end
-
+	
 	if (self:GetMap():GetMapFrame():IsShown()) then
 		self:ShowAnimations()
 	end

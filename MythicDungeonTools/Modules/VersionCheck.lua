@@ -32,7 +32,6 @@ local remoteChangeLog
 local buildChangeLogText
 local buildPlayerVersionsText
 local activeTab = "changelog"
-
 local view
 
 local function getFullName(unit)

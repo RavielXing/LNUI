@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSGuideDB = private.NewLib("RareScannerGuideDB")

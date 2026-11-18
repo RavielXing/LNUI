@@ -58,7 +58,6 @@ function Fonts.FallbackAlphabet(text, locale)
 end
 
 Fonts.objects = { plain = {}, outline = {} }
-
 Fonts.fallbacks = { plain = {}, outline = {} }
 local VARIANTS = { plain = { suffix = "", flags = "" }, outline = { suffix = "_outline", flags = "OUTLINE" } }
 Fonts.locale = "enUS"

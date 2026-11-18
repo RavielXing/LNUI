@@ -94,4 +94,4 @@ L["WEATHERED_CRESTS_SHORT"] = "陳舊"
 L["X_RARE"] = "%d (稀有)"
 L["X_REQUIRED_Y"] = "%sx %s"
 L["X_UPGRADES"] = "%s 升級"
-
+

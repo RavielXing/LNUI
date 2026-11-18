@@ -115,8 +115,6 @@ local function SetOnUpdate(indicator, debuffType, icon, stack, extra, ringColor)
         local tex = type(icon) == "function" and icon() or icon
         indicator:SetCooldown(GetTime(), 13, debuffType, tex, stack or 0, false, extra)
 
-        --! A fixed ring (the 邊框顏色 option) was already painted by SetCooldown, for every
-
         if not debuffType and not indicator.fixedBorderColor then
             local c = ringColor or BUFF_RING_COLOR
             if indicator.border then
@@ -485,10 +483,6 @@ local function InitIndicator(indicatorName)
                 indicator[i].cooldown:SetScript("OnCooldownDone", nil)
             end)
         end
-
-        --   首領技能驚嘆號 "!": in game it rides on the boss/role group's icons; the preview has
-
-        --   可驅散加號 "+": in game it is decided per aura -- a school THIS spec can dispel -- so
 
         function indicator:UpdateBadgePreview()
             local ACC = Cell.AuraContainerCore
@@ -889,7 +883,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 if t["glowOptions"] then
                     indicator:SetupGlow(t["glowOptions"])
                 end
-                -- glow timing (every indicator with a 發光 section; the preview approximates
 
                 if indicator.SetGlowTiming then
                     indicator:SetGlowTiming(t["glowTiming"])
@@ -1835,7 +1828,6 @@ local function ShowIndicatorSettings(id)
         settingsTable = indicatorSettings[indicatorName]
 
     else
-        -- 發光 section: "glowSection" = container path (buff icon / icons / rect / block), all
 
         if indicatorType == "icon" then
             settingsTable = {"enabled", "auras", "borderColor", "animationStyle", indicatorTable["auraType"] == "buff" and "glowSection" or "glowSection:manual", CELL_RECTANGULAR_CUSTOM_INDICATOR_ICONS and "size" or "size-square", "position", "frameLevel", "stackText", "font1:stackFont", "durationText:color", "font2:durationFont"}
@@ -2107,8 +2099,6 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting, value)
             end)
-
-        -- glowSection (every indicator with a 發光 section): glowTiming "none" / "aura" /
 
         elseif currentSetting == "glowSection" or currentSetting == "glowSection:manual" then
             local allowPandemic = currentSetting == "glowSection"

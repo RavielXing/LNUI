@@ -2,15 +2,12 @@
 
     <Script file="menus.lua"/>
 
-    <!-- this is a parent frame template for each menu level -->
     <Frame name="RematchMenuFrameTemplate" mixin="RematchMenuFrameMixin" clampedToScreen="true" inherits="RematchShadowBackdropTemplate" enableMouse="true" hidden="true" virtual="true">
 		<KeyValues>
 			<KeyValue key="isRematchMenu" value="true" type="boolean"/>
 			<KeyValue key="timer" value="0" type="number"/>
 		</KeyValues>
 		<Frames>
-            <!-- Title is the top part of the menu with a brown/gold background to display
-                what menu is being shown in the Title.Text fontstring below -->
 			<Frame parentKey="Title" useParentLevel="true">
 				<Anchors>
 					<Anchor point="TOPLEFT" x="3" y="-3"/>
@@ -50,7 +47,6 @@
 		</Scripts>
     </Frame>
 
-	<!-- the menu item buttons that display all text/options (aside from title which is a part of the parent frame) -->
 	<Button name="RematchMenuButtonTemplate" mixin="RematchMenuButtonMixin" virtual="true">
 		<Size x="0" y="20"/>
 		<Layers>
@@ -60,7 +56,6 @@
 						<Anchor point="TOPLEFT" x="-2" y="0"/>
 						<Anchor point="BOTTOMRIGHT" x="2" y="0"/>
 					</Anchors>
-					<!-- <Color r=".25" g=".5" b="1" a=".25"/> -->
 					<Color r="1" g="1" b="1" a="0.1"/>
 				</Texture>
 			</Layer>
@@ -102,7 +97,6 @@
 		</Scripts>
 	</Button>
 
-	<!-- single frame contains the delete and edit buttons for menus with deleteButton or editButton -->
 	<Frame name="RematchMenuSideButtons">
 		<Size x="32" y="16"/>
 		<Frames>

@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 local statesByType = {
@@ -25,7 +24,6 @@ end
 
 function BarStates:Load(config)
     local function addState(state)
-
         if state.id == 'base' or state.id == 'override' then
             error(('Bar state id %q is reserved'):format(state.id), 2)
         end

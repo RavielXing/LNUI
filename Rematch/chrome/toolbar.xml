@@ -2,7 +2,6 @@
 
     <Frame parentKey="ToolBar" parent="RematchFrame" inherits="InsetFrameTemplate">
         <Frames>
-            <!-- total pets button at left of toolbar-->
             <Button parentKey="TotalsButton">
                 <Size x="108" y="28"/>
                 <Anchors>
@@ -18,7 +17,6 @@
                         </Texture>
                     </Layer>
                     <Layer level="BORDER">
-                        <!-- vertical line to right of the button to make it look more inset -->
                         <Texture parentKey="Border" file="Interface\FrameGeneral\GeneralFrameInsetBorders">
                             <Size x="4" y="31"/>
                             <Anchors>
@@ -56,8 +54,6 @@
                     </OnClick>
                 </Scripts>
             </Button>
-            <!-- achievement total displays in modes 2 and 3 only and stretches between TotalsButton and
-                 the leftmost toolbar button, with a button centered in this to handle the mouseover/click -->
             <Frame parentKey="AchievementTotal">
                 <Size x="100" y="32"/>
 				<Layers>
@@ -70,7 +66,6 @@
 						</Texture>
 					</Layer>
 					<Layer level="OVERLAY">
-						<!-- Text and its attendant textures are anchored relative to center of stretched frame -->
 						<Fontstring parentKey="Text" inherits="GameFontNormalLarge">
 							<Anchors>
 								<Anchor point="CENTER" x="-15" y="0"/>
@@ -99,8 +94,6 @@
 					</Layer>
 				</Layers>
 				<Frames>
-					<!-- this button captures mouseover/click for text+icon portion of this stretched frame;
-							 we don't want the whole span of the achievement frame clickable -->
 					<Button>
 						<Size x="0" y="32"/>
 						<Anchors>
@@ -121,7 +114,6 @@
 					</Button>
 				</Frames>
             </Frame>
-            <!-- toolbar buttons on right side of toolbar; anchored during config -->
             <Button parentKey="HealButton" parentArray="Buttons" inherits="RematchToolbarButtonTemplate">
                 <KeyValues>
                     <KeyValue key="button" value="HealButton"/>
@@ -148,7 +140,6 @@
                     <KeyValue key="icon" value="Interface\Icons\inv_helm_cloth_petsafari_a_01"/>
                 </KeyValues>
 				<Frames>
-					<!-- when .Shine shown, the safari hat has a "starburst" fade in/out as it grows and rotates -->
 					<Frame parentKey="Shine" setAllPoints="true" hidden="true">
 						<Animations>
 							<AnimationGroup parentKey="Fade" looping="REPEAT">
@@ -259,7 +250,6 @@
                     <KeyValue key="icon" value="Interface\Icons\INV_Misc_Dice_01"/>
                     <KeyValue key="tooltipTitle" value="Load Random Pets"/>
                     <KeyValue key="tooltipBody" value="Load a set of random high level pets. If the recent target's pets are known, random pets are preferred if they are strong vs and tough vs the opponent pets."/>
-                    <!-- <KeyValue key="alwaysUpdate" value="true" type="boolean"/> -->
                 </KeyValues>
             </Button>
             <Button parentKey="SummonPetButton" parentArray="Buttons" inherits="RematchToolbarButtonTemplate">

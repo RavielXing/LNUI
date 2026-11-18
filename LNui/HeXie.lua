@@ -1,24 +1,15 @@
 local CVar = CreateFrame("Frame")
 CVar:RegisterEvent("PLAYER_ENTERING_WORLD")
 CVar:SetScript("OnEvent", function(_, event, isInitialLogin, isReloadingUi)
-    -- 只在首次登录或重载UI时设置CVar；切换地图/进出副本也会触发
-    -- PLAYER_ENTERING_WORLD（此时两个参数均为 false），重复 SetCVar
-    -- 会触发 CVAR_UPDATE 事件链并产生额外开销
     if not (isInitialLogin or isReloadingUi) then return end
-    C_CVar.SetCVar("displayFreeBagSlots",0)                              --背包剩余空间    1:开启      0:关闭
-    C_CVar.SetCVar("xpBarText",1)                                        --经验条数值显示    1:开启      0:关闭
-    -- SetCVar("statusText",1)                                       --显示状态数值（上载具后载具两边的血量+蓝量 数值），0：只在鼠标移到上方时显示状态数字      1：永远显示 (注：7.0开始载具蓝量不能显示，是游戏的问题)
-    C_CVar.SetCVar("screenshotQuality",10)                               --截图品质(10最高) 
-    C_CVar.SetCVar("screenshotFormat", "jpg")                             --截图格式，tga或jpg 
-    -- SetCVar("weatherDensity",3)                                   --天气效果 1-3表示效果，0是关闭 
-    C_CVar.SetCVar("cameraTerrainTilt",0)                                --镜头跟随地形，爬坡时往上，下坡时往下     1:开启      0:关闭
-    C_CVar.SetCVar("minimapTrackingShowAll",1) --追踪任务目标数据
-    -- SetCVar("UberTooltips", 1)     -- 鼠标提示显示技能说明					启用：1		禁用：0
-    -- SetCVar("GxAllowCachelessShaderMode", 0)    -- 修复 WoW 10.0 卡顿
+    C_CVar.SetCVar("displayFreeBagSlots",0)
+    C_CVar.SetCVar("xpBarText",1)
+    C_CVar.SetCVar("screenshotQuality",10)
+    C_CVar.SetCVar("screenshotFormat", "jpg")
+    C_CVar.SetCVar("cameraTerrainTilt",0)
+    C_CVar.SetCVar("minimapTrackingShowAll",1)
 end)
 
---过图前鼠标指向声望条，过图后会报错修正（12.0兼容版）
--- 使用 hooksecurefunc 避免 taint 污染，防止 secret number 错误
 if ReputationParagonFrame_SetupParagonTooltip then
 hooksecurefunc("ReputationParagonFrame_SetupParagonTooltip", function(frame)
    local currentValue, threshold = C_Reputation.GetFactionParagonInfo(frame.factionID);
@@ -28,10 +19,8 @@ hooksecurefunc("ReputationParagonFrame_SetupParagonTooltip", function(frame)
 end)
 end
 
---套装管理器20套上限
 MAX_EQUIPMENT_SETS_PER_PLAYER = 100
 
---装备面板显示当前等级和最高等级
 if PaperDollFrame_SetItemLevel then
 hooksecurefunc('PaperDollFrame_SetItemLevel', function(self, unit)
    if (unit ~= 'player') then return end
@@ -51,7 +40,6 @@ hooksecurefunc('PaperDollFrame_SetItemLevel', function(self, unit)
 end)
 end
 
--- 输入坐标标记位置
 local WayPointPositionButton = CreateFrame("Button", "WayPointPositionButton",
                                            WorldMapFrame.BorderFrame.TitleContainer,
                                            "UIPanelButtonTemplate")
@@ -72,7 +60,6 @@ function WayPointPositionButton:OnShow()
 end
 WayPointPositionButton:SetScript("OnShow", WayPointPositionButton.OnShow)
 
--- 设置目标位置
 function WayPointPositionButton:SetWayPoint(desX, desY)
     local currentViewMapID = WorldMapFrame:GetMapID()
     if C_Map.CanSetUserWaypointOnMap(currentViewMapID) then
@@ -85,7 +72,6 @@ function WayPointPositionButton:SetWayPoint(desX, desY)
     end
 end
 
--- 点击定位按钮
 function WayPointPositionButton.OnClick(widget, button, down)
     if button == "RightButton" then
         C_Map.ClearUserWaypoint()
@@ -102,7 +88,6 @@ function WayPointPositionButton.OnClick(widget, button, down)
             local xl = WayPointContainer.CoordX:GetText():len()
             local yl = WayPointContainer.CoordY:GetText():len()
             if xl ~= 0 and yl ~= 0 then
-                -- 使用tonumber将文本转换为数字，支持小数
                 local x = tonumber(WayPointContainer.CoordX:GetText())
                 local y = tonumber(WayPointContainer.CoordY:GetText())
                 if x and y then
@@ -121,7 +106,6 @@ end
 
 WayPointPositionButton:SetScript("OnClick", WayPointPositionButton.OnClick)
 
--- 地图切换
 function WayPointPositionButton:OnMapChanged()
     local currentViewMapID = WorldMapFrame:GetMapID()
     if C_Map.CanSetUserWaypointOnMap(currentViewMapID) then
@@ -134,7 +118,6 @@ end
 hooksecurefunc(WorldMapFrame, "OnMapChanged",
                WayPointPositionButton.OnMapChanged)
 
--- 显示鼠标提示
 function WayPointPositionButton:ShowTooltip(event)
     if event == "OnEnter" then
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
@@ -156,7 +139,7 @@ end)
 local WayPointContainer = CreateFrame("Frame", "WayPointContainer",
                                       WorldMapFrame)
 WayPointContainer:SetFrameStrata("DIALOG")
-WayPointContainer:SetWidth(120) -- 增加宽度以容纳更多字符
+WayPointContainer:SetWidth(120)
 WayPointContainer:SetHeight(25)
 
 function WayPointContainer:ChangePointWithWorldMapFrameSize()
@@ -179,7 +162,6 @@ function WayPointContainer:Close()
     WayPointContainer:Hide()
 end
 
--- 输入tab
 local function OnCoordTabPressed(editBox)
     if editBox == WayPointContainer.CoordX then
         WayPointContainer.CoordX:ClearFocus()
@@ -190,7 +172,6 @@ local function OnCoordTabPressed(editBox)
     end
 end
 
--- 输入回车
 local function OnCoordEnterPressed(editBox)
     if editBox == WayPointContainer.CoordX then
         if editBox:GetText():len() ~= 0 then
@@ -217,30 +198,26 @@ local function OnCoordEnterPressed(editBox)
     end
 end
 
--- 创建坐标输入框
 WayPointContainer.CoordY = CreateFrame("EditBox", "WayPointCoordY",
                                        WayPointContainer, "InputBoxTemplate")
 WayPointContainer.CoordY:SetAutoFocus(false)
-WayPointContainer.CoordY:SetSize(45, 20) -- 增加宽度
-WayPointContainer.CoordY:SetNumeric(false) -- 设置为false以支持小数点
-WayPointContainer.CoordY:SetMaxLetters(7) -- 允许更多字符，如"100.00"
-WayPointContainer.CoordY:SetPoint("LEFT", WayPointContainer, "CENTER", 5, 0) -- 调整位置
+WayPointContainer.CoordY:SetSize(45, 20)
+WayPointContainer.CoordY:SetNumeric(false)
+WayPointContainer.CoordY:SetMaxLetters(7)
+WayPointContainer.CoordY:SetPoint("LEFT", WayPointContainer, "CENTER", 5, 0)
 WayPointContainer.CoordY:SetScript("OnTabPressed", OnCoordTabPressed)
 WayPointContainer.CoordY:SetScript("OnEnterPressed", OnCoordEnterPressed)
 
--- 限制只能输入数字和小数点
 local function SanitizeCoordInput(self)
     local text = self:GetText()
-    -- 仅保留数字和最多一个小数点
     local newText = text:gsub("[^0-9.]", "")
     local firstDot = newText:find("%.")
     if firstDot then
         local before = newText:sub(1, firstDot)
         local after = newText:sub(firstDot+1):gsub("%.", "")
-        after = after:sub(1, 2) -- 最多2位小数
+        after = after:sub(1, 2)
         newText = before .. after
     end
-    -- 限制整数部分3位（0-100）
     local numPart = newText:match("(%d+)") or ""
     if #numPart > 3 then
         newText = newText:sub(1, 3) .. (newText:match("%..*") or "")
@@ -255,23 +232,20 @@ WayPointContainer.CoordY:SetScript("OnTextChanged", SanitizeCoordInput)
 WayPointContainer.CoordX = CreateFrame("EditBox", "WayPointCoordX",
                                        WayPointContainer, "InputBoxTemplate")
 WayPointContainer.CoordX:SetAutoFocus(false)
-WayPointContainer.CoordX:SetSize(45, 20) -- 增加宽度
-WayPointContainer.CoordX:SetNumeric(false) -- 设置为false以支持小数点
-WayPointContainer.CoordX:SetMaxLetters(7) -- 允许更多字符，如"100.00"
-WayPointContainer.CoordX:SetPoint("RIGHT", WayPointContainer, "CENTER", -10, 0) -- 调整位置
+WayPointContainer.CoordX:SetSize(45, 20)
+WayPointContainer.CoordX:SetNumeric(false)
+WayPointContainer.CoordX:SetMaxLetters(7)
+WayPointContainer.CoordX:SetPoint("RIGHT", WayPointContainer, "CENTER", -10, 0)
 WayPointContainer.CoordX:SetScript("OnTabPressed", OnCoordTabPressed)
 WayPointContainer.CoordX:SetScript("OnEnterPressed", OnCoordEnterPressed)
 
--- 对X坐标框也应用相同的文本验证
 WayPointContainer.CoordX:SetScript("OnTextChanged", SanitizeCoordInput)
 
 WayPointContainer:Hide()
 
---屏蔽小地图插件数字
 AddonCompartmentFrame:HookScript("OnShow", AddonCompartmentFrame.Hide)
 AddonCompartmentFrame:Hide()
 
---屏蔽右键点击设置框体（12.0兼容版：使用hooksecurefunc避免taint）
 if UnitFrame_UpdateTooltip then
 hooksecurefunc("UnitFrame_UpdateTooltip", function(self)
 	GameTooltip_SetDefaultAnchor(GameTooltip, self);
@@ -283,7 +257,6 @@ hooksecurefunc("UnitFrame_UpdateTooltip", function(self)
 end)
 end
 
---宏框架扩大，作者：KeiraMetz 
 local resizeMacroFrame = CreateFrame("FRAME", nil)
 resizeMacroFrame:RegisterEvent("ADDON_LOADED")
 resizeMacroFrame:SetScript("OnEvent", function (self, event, a1, ...)
@@ -312,11 +285,10 @@ resizeMacroFrame:SetScript("OnEvent", function (self, event, a1, ...)
     end
 end)
 
---================================ 角色面板：修理费 ================================--
 do
-    local ENABLE_REPAIR_COST_ROW = true      -- 不想显示这一行时改成 false
-    local STAT_KEY = "LNUI_REPAIR_COST"      -- 内部标识，避免与暴雪已有属性重名
-    local COIN_ICON_SIZE = 12                -- 金币图标高度（行高 15 像素）
+    local ENABLE_REPAIR_COST_ROW = true
+    local STAT_KEY = "LNUI_REPAIR_COST"
+    local COIN_ICON_SIZE = 12
 
     local LABEL_TEXT = "修理"
     local TIP_TITLE = "修理费"
@@ -324,7 +296,6 @@ do
     local TIP_OK = "当前已装备物品完好，无需修理"
     local TIP_UNKNOWN = "有 %d 件装备需要修理，但当前客户端读不到修理价格"
 
-    -- 12.x 全局 GetCoinTextureString 已移除，优先用 C_CurrencyInfo 版本（与 Killauctionlowprice.lua 保持一致）
     local function GetCoinString(copper)
         copper = copper or 0
         if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
@@ -335,7 +306,6 @@ do
         return tostring(copper)
     end
 
-    -- 单件装备的修理费（铜），取不到返回 0
     local function GetSlotRepairCost(slot)
         if not (C_TooltipInfo and C_TooltipInfo.GetInventoryItem) then
             return 0
@@ -354,7 +324,6 @@ do
         return 0
     end
 
-    -- 装备耐久，用来统计“有几件需要修理”
     local function GetSlotDurability(slot)
         local getDurability = (C_Item and C_Item.GetInventoryItemDurability) or GetInventoryItemDurability
         if not getDurability then
@@ -367,7 +336,6 @@ do
         return cur, max
     end
 
-    -- 累加 1~19 号装备栏的修理费（没有耐久的部位天然为 0）
     local function GetTotalRepairCost()
         local total, damaged, costed = 0, 0, 0
         for slot = 1, 19 do
@@ -382,7 +350,7 @@ do
             end
         end
         if damaged == 0 then
-            damaged = costed   -- 拿不到耐久数据时退回用“有修理费的件数”
+            damaged = costed
         end
         return total, damaged
     end
@@ -393,7 +361,6 @@ do
             return
         end
 
-        -- 取数失败也不影响面板其它属性行的渲染
         local ok, total, damaged = pcall(GetTotalRepairCost)
         if not ok or type(total) ~= "number" then
             total, damaged = 0, 0
@@ -415,8 +382,6 @@ do
         statFrame:Show()
     end
 
-    -- 把这一行追加到暴雪“强化”属性分类表的最后（也就是属性列表的最下面），
-    -- 位置 / 隔行底色 / 刷新时机都由暴雪自己的排版逻辑维护
     local inserted = false
     local function InsertRepairCostStat()
         if inserted then return true end
@@ -428,7 +393,7 @@ do
 
         for _, category in ipairs(PAPERDOLL_STATCATEGORIES) do
             if category.categoryFrame == "EnhancementsCategory" and type(category.stats) == "table" then
-                table.insert(category.stats, { stat = STAT_KEY })  -- 追加到末尾
+                table.insert(category.stats, { stat = STAT_KEY })
                 inserted = true
                 return true
             end
@@ -439,7 +404,6 @@ do
     if ENABLE_REPAIR_COST_ROW then
         InsertRepairCostStat()
 
-        -- 暴雪的角色面板是随 UI 一起加载的，但为防加载顺序变化，登录 / 插件加载完成后再补一次
         local loader = CreateFrame("Frame")
         loader:RegisterEvent("ADDON_LOADED")
         loader:RegisterEvent("PLAYER_LOGIN")
@@ -452,7 +416,6 @@ do
             end
         end)
 
-        -- 耐久变化或换装后，角色面板开着就立即重排，关着就等下次打开
         local refresher = CreateFrame("Frame")
         refresher:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
         refresher:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")

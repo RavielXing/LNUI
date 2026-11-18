@@ -6,9 +6,9 @@ MDT.SidebarModel = Model
 
 local MAX_PORTRAITS = 7
 
-function Model.FormatPercent(value, total)
+function Model.FormatPercent(value, total, precise)
   local percent = total > 0 and value / total * 100 or 0
-  return string.format("%.1f%%", percent)
+  return string.format(precise and "%.2f%%" or "%.1f%%", percent)
 end
 
 function Model.ForcesTone(current, max)
@@ -131,9 +131,9 @@ function Model.PullItems(pulls, ctx)
     local r, g, b = ctx.pullColor(index)
     local pullText = ""
     if forces > 0 then
-      pullText = "+"..(ctx.useForcesCount and tostring(forces) or Model.FormatPercent(forces, total))
+      pullText = "+"..(ctx.useForcesCount and tostring(forces) or Model.FormatPercent(forces, total, ctx.preciseForcesPercent))
     end
-    local cumulativeText = ctx.useForcesCount and tostring(cumulative) or Model.FormatPercent(cumulative, total)
+    local cumulativeText = ctx.useForcesCount and tostring(cumulative) or Model.FormatPercent(cumulative, total, ctx.preciseForcesPercent)
     local healthText = ctx.showHealth and health > 0 and ctx.formatHealth(health) or nil
     local completes = not completed and total > 0 and previous < total and cumulative >= total and index < #pulls
     if completes then completed = true end
@@ -273,7 +273,6 @@ function Model.RouteGroups(ctx)
         isCurrent = idx == ctx.presetIdx,
         isLive = ctx.liveActive and preset.uid ~= nil and preset.uid == ctx.livePresetUID,
       }
-
       local mine = ctx.customRouteOrder or idx == 1 or not createdBy or Model.IsAuthoredBy(createdBy, ctx.player)
       local group = entry.isLive and groups.live or mine and groups.routes or others
       group[#group + 1] = entry

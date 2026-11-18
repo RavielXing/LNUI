@@ -104,11 +104,14 @@ do
 	end
 end
 
+
 local function NewGetItems(categoryID)
 	return DataProvider:GetCategoryItems(categoryID, true)
 end
 
 C_AddOns.LoadAddOn("Blizzard_AccountStore");
+
+
 
 local function GetTransmogCardModelSceneActor(card)
 	local useNativeForm = true;
@@ -155,6 +158,7 @@ local function SetupMagnifierForCard(card, itemID)
 	end);
 end
 
+
 local function ModifyCard_TransmogSet(self)
 	local itemInfo = self.itemInfo;
 	local transmogSetID = itemInfo.transmogSetID;
@@ -168,13 +172,15 @@ local function ModifyCard_TransmogSet(self)
 
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(self, "ANCHOR_RIGHT");
-
+			--tooltip:SetItemByID(itemID);
 			local tooltipInfo = {
 				getterName = "GetItemByID",
 				getterArgs = { itemID },
 
 				linePreCall = function(tooltip, lineData)
-
+					--if lineData.type ~= 0 then    --debug
+					--    print(lineData.type, lineData.leftText)
+					--end
 					if lineData.type == Enum.TooltipDataLineType.ItemName or lineData.type == Enum.TooltipDataLineType.EquipSlot then
 						return false
 					else
@@ -223,6 +229,7 @@ local function ModifyCard_TransmogSet(self)
 		self:UnlockHighlight();
 	end);
 
+	--Change default facing
 	if itemInfo.transmogSetID then
 		local classID, subClassID = select(6, C_Item.GetItemInfoInstant(itemID));
 		if classID == 2 then
@@ -239,8 +246,9 @@ local function ModifyCard_TransmogSet(self)
 end
 
 local function ModifyLayout()
-
+	--Increase header height to fit our checkbox
 	local MainFrame = AccountStoreFrame;
+
 
 	Magnifier = CreateFrame("Button", nil, MainFrame);
 	Magnifier:SetSize(24, 24);
@@ -250,14 +258,17 @@ local function ModifyLayout()
 	Magnifier:SetHighlightAtlas(atlas, "ADD");
 	Magnifier:Hide();
 
+
 	local INSET_TOP_OFFSET = -50;
 	MainFrame.LeftInset:SetPoint("TOPLEFT", 4, INSET_TOP_OFFSET);
 	MainFrame.RightInset:SetPoint("TOPRIGHT", -6, INSET_TOP_OFFSET);
 	MainFrame.CategoryList:SetPoint("TOPLEFT", 12, INSET_TOP_OFFSET - 8);
 	MainFrame.StoreDisplay:SetPoint("TOPLEFT", MainFrame.CategoryList, "TOPRIGHT", 28 - 12, 4);
 
+
+	--CategoryList ScrollFrame Behavior
 	local highlightWidth = 170;
-	MainFrame.CategoryList:SetWidth(174);
+	MainFrame.CategoryList:SetWidth(174);    --162
 	local view = MainFrame.CategoryList.ScrollBox:GetView();
 	view:SetPadding(4, 0, 0, 0, 0, 0);
 	MainFrame.CategoryList.ScrollBar:SetHideIfUnscrollable(true);
@@ -265,7 +276,8 @@ local function ModifyLayout()
 
 	view:SetElementInitializer("AccountStoreCategoryTemplate", function(button, elementData)
 		button:SetCategory(elementData.categoryID);
-
+		--
+		--button:SetWidth(192);
 		if not button.PlumberItemCount then
 			local hl = button:GetHighlightTexture();
 			hl:SetWidth(highlightWidth);
@@ -289,13 +301,16 @@ local function ModifyLayout()
 	end);
 
 	MainFrame.CategoryList:OnStoreFrontSet(Constants.AccountStoreConsts.PlunderstormStoreFrontID);
+	--Increase frame height so we don't need to scroll the category
+	MainFrame:SetHeight(568);   --537
 
-	MainFrame:SetHeight(568);
 
+	--Store Display / ItemRack
 	hooksecurefunc(MainFrame.StoreDisplay, "SetPage", function(f, page)
 		local rack = f.currentItemRack;
 		if f.categoryID and rack then
-
+			--print(rack.maxCards)
+			--AccountStoreBaseCardMixin:OnEnter
 			local categoryType = DataProvider:GetCategoryType(f.categoryID);
 			local modifyFunc;
 
@@ -314,7 +329,10 @@ local function ModifyLayout()
 		end
 	end);
 
+
+	--Default to naked
 	Enum.AccountStoreItemFlag.DisplayDefaultArmor = 256;
+
 
 	local Notification = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
 	Notification:Hide();
@@ -322,6 +340,8 @@ local function ModifyLayout()
 	Notification:SetPoint("CENTER", MainFrame.StoreDisplay, "CENTER", 0, 24);
 	Notification:SetJustifyH("CENTER");
 
+
+	--Add Checkbox to show uncollected only
 	local Checkbox = CreateFrame("Frame", nil, MainFrame, "ResizeCheckButtonTemplate");
 	Checkbox:SetPoint("TOPRIGHT", MainFrame, "TOPRIGHT", -36, -24);
 	Checkbox.labelFont = "GameFontNormal";
@@ -365,6 +385,7 @@ local function ModifyLayout()
 	local isUserInput = true;
 	Checkbox:SetControlChecked(initialState, isUserInput);
 
+
 	local EventListener = CreateFrame("Frame", nil, MainFrame);
 
 	local function EventListener_OnUpdate(self, elapsed)
@@ -388,6 +409,8 @@ local function ModifyLayout()
 	end);
 	EventListener:RegisterEvent("ACCOUNT_STORE_ITEM_INFO_UPDATED");
 
+
+	--Change currency display to show token needed to buy all item
 	MainFrame.StoreDisplay.Footer.CurrencyAvailable:SetScript("OnEnter", function(onEnterSelf)
 		local tooltip = GetAppropriateTooltip();
 		tooltip:SetOwner(onEnterSelf, "ANCHOR_RIGHT");
@@ -407,6 +430,7 @@ local function ModifyLayout()
 	end);
 end
 
+
 do
 	local FRAME_MODIFIED = false;
 	local DummyOwner = {};
@@ -417,6 +441,7 @@ do
 			ModifyLayout();
 		end
 	end
+
 
 	local function EnableModule(state)
 		if state then

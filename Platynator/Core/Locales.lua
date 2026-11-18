@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 addonTable.Locales = CopyTable(PLATYNATOR_LOCALES.enUS)
 for key, translation in pairs(PLATYNATOR_LOCALES[GetLocale()]) do

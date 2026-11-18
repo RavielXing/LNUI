@@ -183,6 +183,11 @@ function Node:Render(tooltip, focusable)
     local color, text
     local rlabel = self.rlabel or ''
 
+    if self.rlabelSuffix and rawget(self, 'rlabel') ~= nil then
+        rlabel = (#rlabel > 0) and (rlabel .. ' ' .. self.rlabelSuffix) or
+                     self.rlabelSuffix
+    end
+
     if self.questCount and self.quest and #self.quest then
         local count = 0
         for i, quest in ipairs(self.quest) do
@@ -503,6 +508,7 @@ end
 
 local RareElite = Class('RareElite', Rare, {
     rlabel = '(' .. ns.color.Gray(L['elite']) .. ')',
+    rlabelSuffix = '(' .. ns.color.Gray(L['elite']) .. ')',
     scale = 1.8
 })
 
@@ -516,17 +522,20 @@ function RareElite.getters:icon()
     end
 end
 
-function RareElite.getters:label()
-    local label = NPC.getters.label(self)
-    if ns:GetOpt('show_npc_id') then
-        label = label .. ' (' .. ns.color.White(self.id) .. ')'
-    end
-    return label
-end
+local Boss = Class('Boss', Rare, {
+    rlabel = '(' .. ns.color.Gray(L['boss']) .. ')',
+    rlabelSuffix = '(' .. ns.color.Gray(L['boss']) .. ')',
+    scale = 2.5
+})
 
-function RareElite:IsEnabled()
-    if ns:GetOpt('hide_done_rares') and self:IsCollected() then return false end
-    return NPC.IsEnabled(self)
+function Boss.getters:icon()
+    if self:IsCollected() then
+        return 'star_skull_w'
+    elseif not self:IsCollected(ns.reward.Reputation) then
+        return 'star_skull_p'
+    else
+        return 'star_skull_g'
+    end
 end
 
 local SkyridingRace = Class('SkyridingRace', Collectible,
@@ -1107,6 +1116,7 @@ ns.node = {
     Quest = Quest,
     Rare = Rare,
     RareElite = RareElite,
+    Boss = Boss,
     Treasure = Treasure,
     Vendor = Vendor
 }

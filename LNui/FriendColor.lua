@@ -12,40 +12,37 @@ if FriendsFrame_UpdateFriendButton then
         local accountInfo = C_BattleNet.GetFriendAccountInfo(friendbutton.id)
         if not accountInfo then return end
         local gameInfo = accountInfo.gameAccountInfo
-        local areaName = gameInfo.areaName	--区域名
-        local realmDisplayName = gameInfo.realmDisplayName	--服务器
-        local characterName = gameInfo.characterName --角色名
-        local bnname = Ambiguate(accountInfo.battleTag,"short")	--战网名
-        local className = gameInfo.className	--职业名
-        local level = gameInfo.characterLevel	--等级
-        --local factionName = gameInfo.factionName--阵营
-        local gamename = gameInfo.wowProjectID	--游戏id,1是正式服,11是wlk
-        local rich = gameInfo.richPresence	--丰富返回游戏版本-区域-服务器
-        --标题栏
+        local areaName = gameInfo.areaName
+        local realmDisplayName = gameInfo.realmDisplayName
+        local characterName = gameInfo.characterName
+        local bnname = Ambiguate(accountInfo.battleTag,"short")
+        local className = gameInfo.className
+        local level = gameInfo.characterLevel
+        local gamename = gameInfo.wowProjectID
+        local rich = gameInfo.richPresence
         local class = characterName and className and classTokens[className]
         if class then
             friendbutton.name:SetText(bnname.."|c"..RAID_CLASS_COLORS[class].colorStr.." ("..characterName..")".."|r    ")
         end
 
-        --信息栏
         if realmDisplayName and areaName and gamename == 1 then
             friendbutton.info:SetText(areaName.."-"..realmDisplayName.."-"..level)
         elseif areaName and gamename == 14 then
-            local _,fwq = strsplit("-",rich)	--怀旧服只要服务器名字
+            local _,fwq = strsplit("-",rich)
             if realmDisplayName then
                 friendbutton.info:SetText("CTM".."-"..areaName.."-"..realmDisplayName.."-"..level)
             elseif fwq then
                 friendbutton.info:SetText("CTM".."-"..areaName.."-"..fwq.."-"..level)
             end
         elseif areaName and gamename == 11 then
-            local _,fwq = strsplit("-",rich)	--怀旧服只要服务器名字
+            local _,fwq = strsplit("-",rich)
             if realmDisplayName then
                 friendbutton.info:SetText("WLK".."-"..areaName.."-"..realmDisplayName.."-"..level)
             elseif fwq then
                 friendbutton.info:SetText("WLK".."-"..areaName.."-"..fwq.."-"..level)
             end
         elseif areaName and gamename == 2 then
-            local _,fwq = strsplit("-",rich)	--怀旧服只要服务器名字
+            local _,fwq = strsplit("-",rich)
             if realmDisplayName then
                 friendbutton.info:SetText("(怀旧60)".."-"..areaName.."-"..realmDisplayName.."-"..level)
             elseif fwq then
@@ -53,7 +50,6 @@ if FriendsFrame_UpdateFriendButton then
             end
         end
 
-        --对比游戏版本
         if mygame > 90000 then
             if not gamename or gamename == 1 then
                 friendbutton.name:SetAlpha(1)

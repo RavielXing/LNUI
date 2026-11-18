@@ -7,7 +7,6 @@ local NAMES = {
     stats="属",
 }
 
--- 局部化常用函数
 local print, format, C_Timer = print, string.format, C_Timer
 local UnitName, GetRealmName = UnitName, GetRealmName
 local GetCVar, SetCVar = GetCVar, SetCVar
@@ -19,11 +18,9 @@ local pairs = pairs
 local type = type
 local math = math
 
--- 图标路径常量
 local LN_ICON = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r "
 
 -- 功能门控：客户端检测与开关集中由 LNuiChatCompat 管理（详见 LNuiCompat.lua），
--- 本文件只对不可用功能的设置项做禁用提示，不做客户端类型判断。
 local Compat = _G.LNuiChatCompat
 local function FeatureAvailable(featureId)
     return not Compat or Compat:IsFeatureAvailable(featureId)
@@ -33,14 +30,12 @@ local function Print(msg)
     print(LN_ICON .. msg)
 end
 
--- 获取全局设置（跨角色）
 local function GetGlobalDB()
     if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
     if not _G.LNuiChatDB.global then _G.LNuiChatDB.global = {} end
     return _G.LNuiChatDB.global
 end
 
--- 获取角色特定设置
 local function GetCharDB()
     if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
     local charKey = UnitName("player") .. "-" .. GetRealmName()
@@ -48,7 +43,6 @@ local function GetCharDB()
     return _G.LNuiChatDB[charKey]
 end
 
--- 缓存引用减少全局查找
 local cbRef = nil
 local function GetChannelBar()
     if cbRef then return cbRef end
@@ -56,16 +50,12 @@ local function GetChannelBar()
     return cbRef
 end
 
--- 初始化聊天条所有设置
-
 local function ResetAllChatBarSettings()
     local db = _G.LNuiChatDB
     if not db then return end
 
-    -- 全局设置
     db.global = {}
 
-    -- 聊天条本体的设置
     db.pos               = nil
     db.hasMoved          = false
     db.visible           = {}
@@ -79,8 +69,6 @@ local function ResetAllChatBarSettings()
     db.worldBlockEnabled = false
     db.inputAttachTo     = nil
 end
-
--- 自定义确认框
 
 local initConfirmFrame
 
@@ -113,7 +101,6 @@ local function ShowInitConfirm(onConfirm)
             tile = true, tileSize = 32, edgeSize = 32,
             insets = { left = 8, right = 8, top = 8, bottom = 8 },
         })
-        -- 强制不透明深色底，避免被皮肤插件改透明导致看不清字
         f:SetBackdropColor(0.05, 0.05, 0.05, 1)
         f:SetBackdropBorderColor(0.8, 0.65, 0.2, 1)
 
@@ -172,8 +159,6 @@ local function ShowInitConfirm(onConfirm)
 
     initConfirmFrame:Show()
 end
-
--- 设置面板刷新
 
 function _G.LNuiChatSettings_Update()
     local panel = _G.LNuiChatSettingsPanel
@@ -377,7 +362,6 @@ local function CreatePanel()
         if col > 0 then y = y - rowHeight end
         y = y - 15
 
-        -- ==================== 时间戳点击复制功能设置 ====================
         local timestampCopyTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         timestampCopyTitle:SetPoint("TOPLEFT", 16, y)
         timestampCopyTitle:SetText("|cffffd7002、时间戳点击复制功能|r")
@@ -397,7 +381,6 @@ local function CreatePanel()
 
         timestampCopyCheck:SetChecked(globalDB.timestampCopyEnabled)
 
-        -- 无限服上该功能整体降级：禁用复选框并给出提示（正式服不受影响）
         if not FeatureAvailable("TimestampCopy") then
             timestampCopyCheck:Disable()
             timestampCopyCheck:SetChecked(false)
@@ -428,7 +411,6 @@ local function CreatePanel()
         timestampCopyHint:SetPoint("TOPLEFT", 20, y)
         timestampCopyHint:SetText("提示：此设置对所有角色生效，关闭后时间戳将恢复为暴雪原生样式")
 
-        -- ==================== 皮肤风格设置 ====================
         y = y - 30
         local skinTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         skinTitle:SetPoint("TOPLEFT", 16, y)
@@ -499,7 +481,6 @@ local function CreatePanel()
         skinHint:SetPoint("TOPLEFT", 20, y)
         skinHint:SetText("提示：透明风格完全隐藏背景和边框，仅显示图标/文字，悬停时有轻微高亮效果。现代亮黑风格使用现代UI纹理，悬停显示箭头指示。")
 
-        -- ==================== 布局方向设置 ====================
         y = y - 30
         local layoutTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         layoutTitle:SetPoint("TOPLEFT", 16, y)
@@ -552,7 +533,6 @@ local function CreatePanel()
         layoutHint:SetPoint("TOPLEFT", 20, y)
         layoutHint:SetText("提示：竖向排列时聊天条将垂直显示，适合放在屏幕两侧")
 
-        -- ==================== 输入框位置设置 ====================
         y = y - 30
         local inputAttachTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         inputAttachTitle:SetPoint("TOPLEFT", 16, y)
@@ -605,7 +585,6 @@ local function CreatePanel()
         inputAttachHint:SetPoint("TOPLEFT", 20, y)
         inputAttachHint:SetText("提示：选择\"依附于聊天条\"后，输入框将跟随聊天条移动，宽度也会与聊天条保持一致")
 
-        -- ==================== 缩放设置 ====================
         y = y - 30
         local scaleTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         scaleTitle:SetPoint("TOPLEFT", 16, y)
@@ -654,7 +633,6 @@ local function CreatePanel()
         scaleHint:SetPoint("TOPLEFT", 20, y)
         scaleHint:SetText("提示：拖动滑块调整缩放比例（70%-200%）。建议缩放后选择\"依附于聊天条\"以同步宽度。")
 
-        -- ==================== 配色方案设置 ====================
         y = y - 30
         local colorTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         colorTitle:SetPoint("TOPLEFT", 16, y)
@@ -707,7 +685,6 @@ local function CreatePanel()
         hint:SetPoint("TOPLEFT", 20, y)
         hint:SetText("提示：默认金色方案显示效果最佳，彩色方案各频道按钮显示不同颜色")
 
-        -- ==================== 密语设置 ====================
         y = y - 30
         local whisperTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         whisperTitle:SetPoint("TOPLEFT", 16, y)
@@ -729,7 +706,6 @@ local function CreatePanel()
         stickyCheck:SetChecked(stickyEnabled)
 
         local function ApplyWhisperSticky(enabled)
-            -- 无限服可能不存在战网密语类型（BN_WHISPER）：逐项安全设置，避免 nil 索引报错
             local sticky = enabled and 1 or 0
             if ChatTypeInfo and ChatTypeInfo["WHISPER"] then ChatTypeInfo["WHISPER"].sticky = sticky end
             if ChatTypeInfo and ChatTypeInfo["BN_WHISPER"] then ChatTypeInfo["BN_WHISPER"].sticky = sticky end
@@ -749,7 +725,6 @@ local function CreatePanel()
         whisperHint:SetPoint("TOPLEFT", 20, y)
         whisperHint:SetText("提示：取消粘性后，每次发送密语后输入框会自动切换回普通频道")
 
-        -- ==================== 图标模式设置 ====================
         y = y - 30
         local iconModeTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         iconModeTitle:SetPoint("TOPLEFT", 16, y)
@@ -783,7 +758,6 @@ local function CreatePanel()
         iconModeHint:SetPoint("TOPLEFT", 20, y)
         iconModeHint:SetText("提示：关闭后，聊天条将显示纯文字按钮（骰、世、重等将显示为文字）")
 
-        -- ==================== 小地图按钮设置 ====================
         y = y - 30
         local minimapTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         minimapTitle:SetPoint("TOPLEFT", 16, y)
@@ -814,7 +788,6 @@ local function CreatePanel()
         minimapHint:SetPoint("TOPLEFT", 20, y)
         minimapHint:SetText("提示：隐藏后可通过命令 /lnset 或 /lnsettings 打开设置")
 
-        -- ==================== 免ALT键查看输入记录 ====================
         y = y - 30
         local altArrowTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         altArrowTitle:SetPoint("TOPLEFT", 16, y)
@@ -845,7 +818,6 @@ local function CreatePanel()
         altArrowHint:SetPoint("TOPLEFT", 20, y)
         altArrowHint:SetText("提示：开启后，聊天输入框无需按住Alt键即可用方向键移动光标和浏览历史记录")
 
-        -- ==================== 金色流光提示框 ====================
         y = y - 30
         local glowTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         glowTitle:SetPoint("TOPLEFT", 16, y)
@@ -878,7 +850,6 @@ local function CreatePanel()
         glowHint:SetPoint("TOPLEFT", 20, y)
         glowHint:SetText("提示：回车进入的默认频道按钮会以金色流光高亮，关闭后将不再显示")
 
-        -- ==================== 社区频道快捷按钮 ====================
         y = y - 30
         local communityTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         communityTitle:SetPoint("TOPLEFT", 16, y)
@@ -898,7 +869,6 @@ local function CreatePanel()
 
         communityCheck:SetChecked(GetGlobalDB().communityButtonsEnabled)
 
-        -- 无限服上社区（C_Club）体系不存在：禁用复选框并给出提示（正式服不受影响）
         if not FeatureAvailable("CommunityButtons") then
             communityCheck:Disable()
             communityCheck:SetChecked(false)
@@ -918,7 +888,6 @@ local function CreatePanel()
         communityHint:SetPoint("TOPLEFT", 20, y)
         communityHint:SetText("提示：开启后，聊天条将显示已加入社区频道的快捷按钮")
 
-        -- ==================== 自动切换频道设置 ====================
         y = y - 30
         local smartDefaultTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         smartDefaultTitle:SetPoint("TOPLEFT", 16, y)
@@ -952,7 +921,6 @@ local function CreatePanel()
         smartDefaultHint:SetPoint("TOPLEFT", 20, y)
         smartDefaultHint:SetText("提示：关闭后，按回车打开聊天框将不再自动切换到记忆频道/小队/团队")
 
-        -- ==================== 重置按钮顺序 ====================
         y = y - 30
         local resetOrderTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         resetOrderTitle:SetPoint("TOPLEFT", 16, y)
@@ -980,7 +948,6 @@ local function CreatePanel()
         resetOrderHint:SetPoint("TOPLEFT", 20, y)
         resetOrderHint:SetText("提示：按住 Ctrl + 鼠标右键拖动按钮即可排序，点击此按钮可恢复默认顺序")
 
-        -- ==================== 初始化聊天条 ====================
         y = y - 30
         local initTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         initTitle:SetPoint("TOPLEFT", 16, y)
@@ -1009,8 +976,6 @@ local function CreatePanel()
 
     return f
 end
-
--- 小地图设置按钮
 
 local function CreateMinimapButton()
     if _G.LNuiChatMinimapBtn then return end

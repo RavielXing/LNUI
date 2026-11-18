@@ -9,7 +9,6 @@ AboutPanel.aboutTable = AboutPanel.aboutTable or {}
 AboutPanel.aboutFrame = AboutPanel.aboutFrame or {}
 
 local setmetatable, tostring, rawset, pairs, pcall = setmetatable, tostring, rawset, pairs, pcall
-
 local GetLocale, CreateFrame = GetLocale, CreateFrame
 local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
 
@@ -54,7 +53,6 @@ elseif locale == "deDE" then
 	L["Email"] = "E-Mail"
 	L["License"] = "Lizenz"
 	L["Localizations"] = "Lokalisierungen"
-
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "Repository"
 	L["Version"] = "Version"
@@ -72,7 +70,6 @@ elseif locale == "esES" or locale == "esMX" then
 	L["Email"] = "Email"
 	L["License"] = "Licencia"
 	L["Localizations"] = "Idiomas"
-
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "Repositorio"
 	L["Version"] = "Versión"
@@ -107,7 +104,6 @@ elseif locale == "itIT" then
 	L["Email"] = "E-mail"
 	L["License"] = "Licenza"
 	L["Localizations"] = "Localizzazioni"
-
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "Deposito"
 	L["Version"] = "Versione"
@@ -125,7 +121,6 @@ elseif locale == "koKR" then
 	L["Email"] = "전자 우편"
 	L["License"] = "라이센스"
 	L["Localizations"] = "현지화"
-
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "리포지토리"
 	L["Version"] = "버전"
@@ -143,7 +138,6 @@ elseif locale == "ptBR" then
 	L["Email"] = "E-mail"
 	L["License"] = "Licença"
 	L["Localizations"] = "Localizações"
-
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "Repositório"
 	L["Version"] = "Versão"
@@ -178,7 +172,6 @@ elseif locale == "zhCN" then
 	L["Email"] = "电子邮件"
 	L["License"] = "许可"
 	L["Localizations"] = "本地化"
-
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "知识库"
 	L["Version"] = "版本"
@@ -443,13 +436,13 @@ function AboutPanel:CreateAboutPanel(addon, parent)
 		frame.OnCommit = frame.okay;
 		frame.OnDefault = frame.default;
 		frame.OnRefresh = frame.refresh;
-
+		
 		local AceConfigDialog = LibStub("AceConfigDialog-3.0")
-		local BlizOptionsIDMap = AceConfigDialog.BlizOptionsIDMap
+		local BlizOptionsIDMap = AceConfigDialog.BlizOptionsIDMap			
 		local category = Settings.RegisterCanvasLayoutCategory(frame, frame.name)
 		BlizOptionsIDMap[frame.name] = category.ID
-
-		Settings.RegisterAddOnCategory(category);
+				
+		Settings.RegisterAddOnCategory(category);		
 		AboutPanel.aboutFrame[addon] = frame
 	end
 

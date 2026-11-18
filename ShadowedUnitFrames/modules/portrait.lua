@@ -156,4 +156,3 @@ function Portrait:Update(frame, event)
 		end
 	end
 end
-

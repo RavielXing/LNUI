@@ -1,4 +1,3 @@
-
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -33,7 +32,7 @@ LibDialog:Register(RSConstants.EXPLORER_FILTERING_DIALOG, {
             	LibDialog:Dismiss(RSConstants.EXPLORER_FILTERING_DIALOG)
             end,
         },
-    },
+    },          
 })
 
 LibDialog:Register(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS, {
@@ -43,44 +42,44 @@ LibDialog:Register(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS, {
         {
             text = YES,
             on_click = function(self, mouseButton, down)
-				RSConfigDB.SetFilteringByExplorerResults(true);
-
+				RSConfigDB.SetFilteringByExplorerResults(true); 
+				
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_MOUNTS]) then
 					RSConfigDB.SetShowingMissingMounts(true)
 				else
 					RSConfigDB.SetShowingMissingMounts(false)
 				end
-
+				
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_PETS]) then
 					RSConfigDB.SetShowingMissingPets(true)
 				else
 					RSConfigDB.SetShowingMissingPets(false)
 				end
-
+				
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_TOYS]) then
 					RSConfigDB.SetShowingMissingToys(true)
 				else
 					RSConfigDB.SetShowingMissingToys(false)
 				end
-
+				
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_APPEARANCES]) then
 					RSConfigDB.SetShowingMissingAppearances(true)
 				else
 					RSConfigDB.SetShowingMissingAppearances(false)
 				end
-
+				
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_CLASS_APPEARANCES]) then
 					RSConfigDB.SetShowingMissingClassAppearances(true)
 				else
 					RSConfigDB.SetShowingMissingClassAppearances(false)
 				end
-
+				
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_DRAKEWATCHER]) then
 					RSConfigDB.SetShowingMissingDrakewatcher(true)
 				else
 					RSConfigDB.SetShowingMissingDrakewatcher(false)
 				end
-
+				
 				for groupKey, _ in pairs(RSCollectionsDB.GetItemGroups()) do
 					if (self.data.filters[string.format(RSConstants.EXPLORER_FILTER_DROP_CUSTOM, groupKey)]) then
 						RSConfigDB.SetShowingCustomItems(groupKey, true)
@@ -88,7 +87,7 @@ LibDialog:Register(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS, {
 						RSConfigDB.SetShowingCustomItems(groupKey, false)
 					end
 				end
-
+				
 				RSLogger:PrintMessage(AL["LOG_LOOT_FILTERS_APPLIED"])
             end,
         },
@@ -98,7 +97,7 @@ LibDialog:Register(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS, {
                 LibDialog:Dismiss(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS)
             end,
         },
-    },
+    },          
 })
 
 LibDialog:Register(RSConstants.EXPLORER_SCAN_NOT_DONE, {
@@ -117,7 +116,7 @@ LibDialog:Register(RSConstants.EXPLORER_SCAN_NOT_DONE, {
             	LibDialog:Dismiss(RSConstants.EXPLORER_SCAN_NOT_DONE)
             end,
         },
-    },
+    },          
 })
 
 LibDialog:Register(RSConstants.ITEM_LIST_VALIDATION_ERROR, {
@@ -149,7 +148,7 @@ LibDialog:Register(RSConstants.DELETE_GROUP_CONFIRMATION, {
             	LibDialog:Dismiss(RSConstants.DELETE_GROUP_CONFIRMATION)
             end,
         },
-    },
+    },          
 })
 
 LibDialog:Register(RSConstants.RESET_ROUTE_CONFIRMATION, {
@@ -168,5 +167,5 @@ LibDialog:Register(RSConstants.RESET_ROUTE_CONFIRMATION, {
             	LibDialog:Dismiss(RSConstants.RESET_ROUTE_CONFIRMATION)
             end,
         },
-    },
+    },          
 })

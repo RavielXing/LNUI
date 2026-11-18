@@ -1,6 +1,5 @@
 <Ui>
 
-    <!-- most of the work is done by regular PetListButtonTemplates, but some overrides for queue -->
     <Button name="RematchNormalQueueListButtonTemplate" mixin="RematchQueueListButtonMixin" inherits="RematchNormalPetListButtonTemplate" virtual="true">
         <KeyValues>
             <KeyValue key="forQueue" value="true" type="boolean"/>
@@ -23,7 +22,6 @@
 
     <Frame parentKey="QueuePanel" parent="RematchFrame">
         <Frames>
-            <!-- PreferencesFrame is an inset frame in topleft with a preferences button within -->
             <Frame parentKey="PreferencesFrame" inherits="RematchPanelInsetFrameTemplate">
                 <Size x="29" y="29"/>
                 <Anchors>
@@ -36,7 +34,6 @@
                         </Anchors>
                         <KeyValues>
                             <KeyValue key="icon" value="Interface\AddOns\Rematch\textures\badges-borderless"/>
-                            <!-- <KeyValue key="coords" value="0.87890625,0.99609375,0.12890625,0.24609375"/> -->
                             <KeyValue key="coords" value="0.75390625,0.87109375,0.12890625,0.24609375"/>
                             <KeyValue key="isPreferencesButton" value="true" type="boolean"/>
                         </KeyValues>
@@ -54,7 +51,6 @@
                     </Button>
                 </Frames>
             </Frame>
-            <!-- Top contains the number of pets in queue and Queue button -->
             <Frame parentKey="Top" inherits="RematchPanelInsetFrameTemplate">
                 <Size x="0" y="29"/>
                 <Anchors>
@@ -62,7 +58,6 @@
                     <Anchor point="TOPRIGHT"/>
                 </Anchors>
                 <Frames>
-                    <!-- Queue button in topright to open menu to change sort and other queue settings -->
                     <Button parentKey="QueueButton" inherits="RematchFilterButtonTemplate">
                         <Anchors>
                             <Anchor point="TOPRIGHT" x="-3" y="-3"/>
@@ -85,7 +80,6 @@
                     </Layer>
                 </Layers>
             </Frame>
-            <!-- StatusBar shows when queue has auto sort enabled or preferences paused -->
             <Frame parentKey="StatusBar" inherits="RematchPanelInsetFrameTemplate">
                 <Size x="0" y="26"/>
                 <Anchors>
@@ -93,7 +87,6 @@
                     <Anchor point="TOPRIGHT" relativeKey="$parent.Top" relativePoint="BOTTOMRIGHT" x="0" y="-2"/>
                 </Anchors>
                 <Frames>
-                    <!-- clear button to right of status bar -->
                     <Button parentKey="Clear" inherits="RematchClearButtonTemplate">
                         <Anchors>
                             <Anchor point="RIGHT" x="-4" y="0"/>
@@ -116,7 +109,6 @@
                     </Layer>
                 </Layers>
             </Frame>
-            <!-- List is the main list of pets in the queue -->
             <Frame parentKey="List" inherits="RematchAutoScrollBoxTemplate">
                 <Anchors>
                     <Anchor point="TOPLEFT" relativeKey="$parent.StatusBar" relativePoint="BOTTOMLEFT" x="0" y="-2"/>
@@ -134,10 +126,8 @@
 					</Layer>
 				</Layers>
                 <Frames>
-                    <!-- stretched over teams/targets panels, contains a glow line/area to show where a team/group dropped -->
                     <Frame parentKey="GlowFrame" clipChildren="true" frameStrata="DIALOG" hidden="true" setAllPoints="true">
                         <Frames>
-                            <!-- glowing/pulsing line that appears where a team/group will be inserted -->
                             <Frame parentKey="GlowLine" hidden="true">
                                 <Size x="248" y="8"/>
                                 <Layers>

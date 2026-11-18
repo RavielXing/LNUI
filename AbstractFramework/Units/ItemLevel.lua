@@ -265,4 +265,4 @@ function IL.GetCache(guid)
         return cache[guid].itemLevel, GetTime() - cache[guid].lastUpdate
     end
 end
-
+

@@ -69,7 +69,6 @@ end)
 
 local last = 0
 function MDT.GROUP_ROSTER_UPDATE()
-
   local now = GetTime()
   if last < now - 1 then
     if not MDT.main_frame then return end

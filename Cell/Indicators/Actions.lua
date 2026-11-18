@@ -7,11 +7,6 @@ local I = Cell.iFuncs
 
 local orientation, speed
 
--- [15:10] SPELL_HEAL 秋静葉 秋静葉 6262 治疗石
--- [15:10] SPELL_CAST_SUCCESS 秋静葉 nil 6262 治疗石
--- [15:13] SPELL_HEAL 秋静葉 秋静葉 307192 灵魂治疗药水
--- [15:13] SPELL_CAST_SUCCESS 秋静葉 nil 307192 灵魂治疗药水
-
 local function Display(b, ...)
     b.indicators.actions:Display(...)
 end

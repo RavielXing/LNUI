@@ -4,7 +4,6 @@ local LSM = LibStub("LibSharedMedia-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Dominos-CastBar")
 
 local ICON_OVERRIDES = {
-
     [136235] = 136243
 }
 

@@ -2,16 +2,19 @@ local _, addon = ...
 local RemixAPI = addon.RemixAPI
 if not RemixAPI then return end;
 
+
 local API = addon.API;
 local L = addon.L;
 local GetInventoryItemID = GetInventoryItemID;
 local GetSpellTexture = C_Spell.GetSpellTexture;
 local DataProvider = RemixAPI.DataProvider;
 
+
 local TEXTURE_FILE = "Interface/AddOns/Plumber/Art/Timerunning/LegionPaperDollWidget.png";
 
+
 local Controller = CreateFrame("Frame");
-do
+do  --Controller
 	Controller.WidgetContainer = CreateFrame("Frame");
 	Controller.WidgetContainer:SetSize(24, 24);
 
@@ -76,22 +79,22 @@ do
 	end
 
 	function Controller:UpdatePosition_OnShow()
-
+		--adjustment for serveral addons/WA
 		local WidgetContainer = Controller.WidgetContainer;
 
 		if CSPilvl then
-
+			--Chonky Character Sheet    wago.io/bRl2gJIgz
 			WidgetContainer:ClearAllPoints();
-			WidgetContainer:SetPoint("CENTER", CSPilvl, "RIGHT", 22, 0);
+			WidgetContainer:SetPoint("CENTER", CSPilvl, "RIGHT", 22, 0);     --anchor changed after swapping items, IDK why
 		elseif C_AddOns.IsAddOnLoaded("DejaCharacterStats") then
 			WidgetContainer:ClearAllPoints();
 			WidgetContainer:SetPoint("CENTER", PaperDollFrame, "TOPRIGHT", -1, -84);
-		elseif GwDressingRoomGear then
+		elseif GwDressingRoomGear then   --GW2 UI
 			WidgetContainer:SetParent(GwDressingRoomGear);
 			WidgetContainer:ClearAllPoints();
 			WidgetContainer:SetPoint("CENTER", GwDressingRoomGear, "TOPRIGHT", 12, -60);
 		elseif CharacterFrame and CharacterStatsPane and CharacterStatsPane.ItemLevelFrame then
-
+			--A universal approach to align to the ItemLevelFrame center    (DejaCharStats)
 			local anchor = CharacterStatsPane.ItemLevelFrame;
 			local _, anchorY = anchor:GetCenter();
 			if anchorY then
@@ -250,6 +253,7 @@ do
 	end
 end
 
+
 local CreatePaperDollWidget;
 do
 	local PaperDollWidgetSharedMixin = {};
@@ -270,6 +274,7 @@ do
 
 	end
 end
+
 
 local IconPoolUtil = {};
 do
@@ -323,6 +328,8 @@ do
 
 	Controller:AddOnEnabledCallbacks(IconPoolUtil.LoadSettings);
 end
+
+
 
 local LegionWidget = CreatePaperDollWidget("PlumberLegionRemixPaperDollWidgetTemplate");
 do
@@ -406,15 +413,16 @@ do
 
 	function LegionWidget:ShowTooltip(fadeIn)
 		local tooltip = self.Tooltip;
-		tooltip:SetParent(UIParent);
+		tooltip:SetParent(UIParent);    --Change parent so FrameStrata can work
 
 		local isLoaded = true;
 		local text3;
 
-		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(3292);
+		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(3292);    --Infinite Knowledge
 		if currencyInfo then
 			text3 = string.format("|cffe6cc80%s:|r |cffffffff%s/%s|r\n", currencyInfo.name, currencyInfo.quantity, currencyInfo.maxQuantity);
 		end
+
 
 		local spellsAndRanks = DataProvider:GetIncreasedTraitSpellsAndRanks();
 		if spellsAndRanks then
@@ -486,7 +494,7 @@ do
 
 		if addon.GetDBBool("LegionRemix_PaperDollTraitDetail") and nextUpgradeInfo and nextUpgradeInfo.nextEntryID then
 			local TraitTooltipFrame = RemixAPI.GetTraitTooltipFrame();
-
+			--TraitTooltipFrame:SetTooltipSpell(nextSpellID);
 			TraitTooltipFrame:SetTooltipTrait(nextUpgradeInfo.nextEntryID, nextUpgradeInfo.nextRank);
 			TraitTooltipFrame:SetOwner(self);
 			TraitTooltipFrame:SetParent(tooltip);
@@ -557,8 +565,8 @@ do
 		end
 	end
 
-	local IconPool;
-	local ValidSlots = {
+	local IconPool;     --ItemButton SubIconTexture
+	local ValidSlots = {    --Neck, Rings, Trinkets
 		2, 11, 12, 13, 14
 	};
 
@@ -626,7 +634,8 @@ do
 	end);
 end
 
-do
+
+do  --EquipmentFlyout
 	local moduleEnabled = false;
 	local FlyoutIconPool = IconPoolUtil:CreateSubIconPool();
 	local EQUIPMENTFLYOUT_FIRST_SPECIAL_LOCATION = EQUIPMENTFLYOUT_FIRST_SPECIAL_LOCATION or 0xFFFFFFFD;
@@ -639,6 +648,7 @@ do
 		if not(style == 2 or style == 3) then return end;
 
 		local flyout = EquipmentFlyoutFrame;
+		--if not (flyout and flyout:IsVisible()) then return end;
 
 		local buttons = flyout.buttons;
 		local numButtons = flyout.numItemButtons or 0;
@@ -664,11 +674,13 @@ do
 		end
 	end
 
+
 	IconPoolUtil:AddUpdator(function()
 		if EquipmentFlyoutFrame:IsVisible() then
 			UpdateFlyout();
 		end
 	end);
+
 
 	local isHooked = false;
 	local function HookItemButtonFunctions()

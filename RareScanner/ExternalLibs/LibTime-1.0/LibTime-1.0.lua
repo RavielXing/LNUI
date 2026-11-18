@@ -44,7 +44,6 @@ local function toggleChatFramesTimePlayedMsgEvent()
 		end
 	end
 	if not chatFrames then
-
 		chatFrames = {};
 		for i=1, 10 do
 			local frame = _G["ChatFrame"..i];
@@ -58,7 +57,6 @@ local function toggleChatFramesTimePlayedMsgEvent()
 			end
 		end
 	else
-
 		for i=1, #chatFrames do
 			if _G["ChatFrame"..chatFrames[i]] then
 				RegisterEvent(_G["ChatFrame"..chatFrames[i]],"TIME_PLAYED_MSG");
@@ -69,13 +67,10 @@ local function toggleChatFramesTimePlayedMsgEvent()
 end
 
 local function DoRequestTimePlayed()
-
 	if playedTotal then
 		return
 	end
-
 	toggleChatFramesTimePlayedMsgEvent();
-
 	if IsPlayerLoggedIn then
 		RequestTimePlayed();
 	end
@@ -103,7 +98,6 @@ function events.PLAYER_LOGIN()
 	local hours, minutes, seconds = GetGameTime();
 	playedSession = time();
 	if tonumber(seconds) then
-
 		lib.GetGameTime = GetGameTime;
 	else
 		minute = minutes;
@@ -118,7 +112,6 @@ end
 function events.TIME_PLAYED_MSG(...)
 	playedTotal, playedLevel = ...;
 	if chatFrames and #chatFrames>0 then
-
 		toggleChatFramesTimePlayedMsgEvent();
 	end
 	UIParent:UnregisterEvent("TIME_PLAYED_MSG");
@@ -199,7 +192,6 @@ function lib.RequestPlayedTime()
 	if playedTotal then
 		return
 	end
-
 	if IsPlayerLoggedIn then
 		DoRequestTimePlayed();
 	else
@@ -449,7 +441,6 @@ do
 		L["Tuvalu"] = "Tuvalu"
 		L["Ulaanbaatar"] = "Ulán Bator"
 		L["Uruguay"] = "Uruguay"
-
 		L["Uzbekistan"] = "Uzbekistán"
 		L["Vanuatu"] = "Vanuatu"
 		L["Venezuela"] = "Venezuela"
@@ -564,7 +555,6 @@ do
 		L["Tuvalu"] = "Tuvalu"
 		L["Ulaanbaatar"] = "Oulan-Bator"
 		L["Uruguay"] = "Uruguay"
-
 		L["Uzbekistan"] = "Ouzbékistan"
 		L["Vanuatu"] = "Vanuatu"
 		L["Venezuela"] = "Venezuela"
@@ -679,7 +669,6 @@ do
 		L["Tuvalu"] = "Tuvalù"
 		L["Ulaanbaatar"] = "Ulan Bator"
 		L["Uruguay"] = "Uruguay"
-
 		L["Uzbekistan"] = "Uzbekistan"
 		L["Vanuatu"] = "Vanuatu"
 		L["Venezuela"] = "Venezuela"
@@ -794,7 +783,6 @@ do
 		L["Tuvalu"] = "투발루"
 		L["Ulaanbaatar"] = "울란바토르"
 		L["Uruguay"] = "우루과이"
-
 		L["Uzbekistan"] = "우즈베키스탄"
 		L["Vanuatu"] = "바누아투"
 		L["Venezuela"] = "베네수엘라"
@@ -909,7 +897,6 @@ do
 		L["Tuvalu"] = "Tuvalu"
 		L["Ulaanbaatar"] = "Ulaanbaatar"
 		L["Uruguay"] = "Uruguai"
-
 		L["Uzbekistan"] = "Uzbequistão"
 		L["Vanuatu"] = "Vanuatu"
 		L["Venezuela"] = "Venezuela"
@@ -1024,7 +1011,6 @@ do
 		L["Tuvalu"] = "Тувалу"
 		L["Ulaanbaatar"] = "Улан-Батор"
 		L["Uruguay"] = "Уругвай"
-
 		L["Uzbekistan"] = "Узбекистан"
 		L["Vanuatu"] = "Вануату"
 		L["Venezuela"] = "Венесуэла"
@@ -1139,7 +1125,6 @@ do
 		L["Tuvalu"] = "图瓦卢"
 		L["Ulaanbaatar"] = "乌兰巴托"
 		L["Uruguay"] = "乌拉圭"
-		--L["US Central Standart Time (CST)"] = "美国中部标准时间 (CST)"
 		L["Uzbekistan"] = "乌兹别克斯坦"
 		L["Vanuatu"] = "瓦努阿图"
 		L["Venezuela"] = "委内瑞拉"
@@ -1254,7 +1239,6 @@ do
 		L["Tuvalu"] = "圖瓦盧"
 		L["Ulaanbaatar"] = "烏蘭巴托"
 		L["Uruguay"] = "烏拉圭"
-		--L["US Central Standart Time (CST)"] = "美國中部標準時間 (CST)"
 		L["Uzbekistan"] = "烏茲別克斯坦"
 		L["Vanuatu"] = "瓦努阿圖"
 		L["Venezuela"] = "委內瑞拉"

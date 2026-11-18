@@ -1729,4 +1729,3 @@ function Tags:IdentifyEvents(code, parentTag)
 
 	return string.trim(eventList or "")
 end
-

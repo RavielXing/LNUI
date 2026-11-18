@@ -4,8 +4,6 @@ Cell.defaults.builtIns = 30
 
 Cell.defaults.importantDebuffSeconds = { short = 8, limit = 60 }
 
--- the pack's pink for the Pandemic (無損刷新) fill on buff rects / blocks. NewPandemicColor()
-
 Cell.defaults.pandemicColor = { 1, 0.425, 0.916, 1 }
 function Cell.defaults.NewPandemicColor()
     local c = Cell.defaults.pandemicColor
@@ -356,7 +354,6 @@ Cell.defaults.layout = {
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "TOPRIGHT", 2, 1, {1, 1, 1}},
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
-            -- 發光 section: off is timing "none", the type starts on a real one (same on the
 
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",

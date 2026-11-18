@@ -2,13 +2,6 @@
     xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/FrameXML/UI_shared.xsd">
 
     <GameTooltip name="AFTooltipTemplate" mixin="GameTooltipDataMixin" frameStrata="TOOLTIP" clampedToScreen="true" hidden="true" virtual="true">
-        <!-- <KeyValues>
-            <KeyValue key="textLeft1Font" value="AF_FONT_TITLE" type="string"/>
-            <KeyValue key="textRight1Font" value="AF_FONT_TITLE" type="string"/>
-            <KeyValue key="textLeft2Font" value="AF_FONT_NORMAL" type="string"/>
-            <KeyValue key="textRight2Font" value="AF_FONT_NORMAL" type="string"/>
-            <KeyValue key="layoutType" value="TooltipDefaultLayout" type="string"/>
-        </KeyValues> -->
         <Layers>
             <Layer level="ARTWORK">
                 <FontString name="$parentTextLeft1" inherits="AF_FONT_TOOLTIP_HEADER" justifyH="LEFT" hidden="true"/>

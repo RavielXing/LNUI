@@ -278,7 +278,6 @@ local function CreateMiscPane()
     end)
     translitCB:SetPoint("TOPLEFT", alwaysUpdateAurasCB, "BOTTOMLEFT", 0, -9)
 
-    -- fix from MiliUI: 除錯主控台（同 /cell debug）
     local debugConsoleBtn = Cell.CreateButton(miscPane, L["Debug Console"], "accent-hover", {137, 20})
     debugConsoleBtn:SetPoint("TOPLEFT", translitCB, "BOTTOMLEFT", 0, -9)
     debugConsoleBtn:SetScript("OnClick", function()

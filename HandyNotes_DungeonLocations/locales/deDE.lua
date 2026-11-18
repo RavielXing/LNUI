@@ -63,4 +63,4 @@ L["Use gray icon for dungeons and raids that are locked to any extent"] = "Verwe
 L["Use Lockout Alpha"] = "Sperrdeckkraft verwenden"
 L["Zone Alpha"] = "Deckkraft auf Zone"
 L["Zone Scale"] = "Größe auf Zone"
-
+

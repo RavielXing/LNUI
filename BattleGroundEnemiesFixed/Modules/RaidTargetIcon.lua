@@ -1,6 +1,4 @@
-
 local BattleGroundEnemies = BattleGroundEnemies
-
 local Data = select(2, ...)
 
 local BackdropTemplateMixin = BackdropTemplateMixin
@@ -60,7 +58,6 @@ function raidTargetIcon:AttachToPlayerButton(playerButton)
     if not self.config then
       return
     end
-
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end

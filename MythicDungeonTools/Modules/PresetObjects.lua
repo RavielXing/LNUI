@@ -94,7 +94,6 @@ function MDT:SetPresetNotesMovable(movable)
 end
 
 function MDT:StorePresetObject(obj, ignoreScale, preset)
-
   if not ignoreScale then
     local scale = self:GetScale()
     if obj.n then
@@ -108,7 +107,6 @@ function MDT:StorePresetObject(obj, ignoreScale, preset)
   end
   preset = preset or self:GetCurrentPreset()
   preset.objects = preset.objects or {}
-
   local pos = 1
   for k, v in ipairs(preset.objects) do
     pos = pos + 1
@@ -126,7 +124,6 @@ function MDT:StorePresetObject(obj, ignoreScale, preset)
 end
 
 function MDT:UpdatePresetObjectOffsets(idx, x, y, preset, silent)
-
   local scale = self:GetScale()
   x = self:Round(x * (1 / scale), 1)
   y = self:Round(y * (1 / scale), 1)
@@ -142,7 +139,6 @@ function MDT:UpdatePresetObjectOffsets(idx, x, y, preset, silent)
       end
     end
   end
-
   if not silent then self:DrawAllPresetObjects() end
 end
 
@@ -159,7 +155,6 @@ function MDT:DrawAllPresetObjects()
       self:DrawPresetObject(obj, objectIndex, scale, currentPreset, currentSublevel)
       coroutine.yield()
     end
-
   end, "DrawAllPresetObjects", true)
 end
 
@@ -172,7 +167,6 @@ function MDT:DrawPresetObject(obj, objectIndex, scale, currentPreset, currentSub
       end
     end
   end
-
   local color = {}
   if obj.d[3] == currentSublevel and obj.d[4] then
     if obj.tx then
@@ -185,12 +179,10 @@ function MDT:DrawPresetObject(obj, objectIndex, scale, currentPreset, currentSub
     else
       obj.d[1] = obj.d[1] or 5
       color.r, color.g, color.b = self:HexToRGB(obj.d[5])
-
       if not color.r or not color.g or not color.b then
         color.r, color.g, color.b = 1, 1, 1
         obj.d[5] = "ffffff"
       end
-
       local x1, y1, x2, y2
       local lastx, lasty
       for _, coord in pairs(obj.l) do
@@ -212,7 +204,6 @@ function MDT:DrawPresetObject(obj, objectIndex, scale, currentPreset, currentSub
           y2 = y2 * scale
           self:DrawLine(x1, y1, x2, y2, obj.d[1] * 0.3 * scale, color, obj.d[7], nil, obj.d[6], obj.d[2], nil,
             objectIndex)
-
           if obj.d[7] then
             self:DrawCircle(x1, y1, obj.d[1] * 0.3 * scale, color, nil, obj.d[6], nil, objectIndex)
             self:DrawCircle(x2, y2, obj.d[1] * 0.3 * scale, color, nil, obj.d[6], nil, objectIndex)
@@ -220,13 +211,11 @@ function MDT:DrawPresetObject(obj, objectIndex, scale, currentPreset, currentSub
           x1, y1, x2, y2 = nil, nil, nil, nil
         end
       end
-
       if obj.t and lastx and lasty then
         lastx = lastx * scale
         lasty = lasty * scale
         self:DrawTriangle(lastx, lasty, obj.t[1], obj.d[1] * scale, color, nil, obj.d[6], nil, objectIndex)
       end
-
       if obj.l then
         local lineCount = 0
         for _, _ in pairs(obj.l) do
@@ -243,12 +232,10 @@ end
 function MDT:RemovePresetObject(preset, objectIndex)
   local obj = preset.objects[objectIndex]
   tremove(preset.objects, objectIndex)
-
   if preset.objects[objectIndex] == obj then preset.objects[objectIndex] = nil end
 end
 
 function MDT:DeletePresetObjects(preset, silent)
-
   if not silent then MDT:ClearPresetTextSelection(true) end
   preset = preset or self:GetCurrentPreset()
   if preset == self:GetCurrentPreset() then silent = false end
@@ -262,9 +249,7 @@ function MDT:DeletePresetObjects(preset, silent)
 end
 
 function MDT:PresetObjectStepBack(preset, silent, ignoreLiveSession)
-
   if not MDT:AreFramesInitialized() then return end
-
   if not ignoreLiveSession then
     local _, discardedNew, deletedText = MDT:ClearPresetTextSelection(true)
     if discardedNew or deletedText then return end
@@ -290,7 +275,6 @@ end
 
 function MDT:PresetObjectStepForward(preset, silent, ignoreLiveSession)
   if not MDT:AreFramesInitialized() then return end
-
   if not ignoreLiveSession then
     if MDT:IsEditingNewPresetText() then return end
     MDT:ClearPresetTextSelection()
@@ -317,7 +301,6 @@ end
 local objectIndex
 local originalX, originalY
 function MDT:StartMovingObject()
-
   MDT:DrawAllPresetObjects()
   MDT.drawingActive = true
   local frame = MDT.main_frame
@@ -342,17 +325,14 @@ function MDT:StartMovingObject()
 end
 
 function MDT:HideAllPresetObjects()
-
   for _, tex in pairs(activeTextures) do
     tex:Hide()
   end
-
   if noteFramePool then
     for _, note in pairs(noteFramePool.active) do
       note:Hide()
     end
   end
-
   MDT:HidePresetTexts()
 end
 
@@ -403,7 +383,6 @@ function MDT:StartEraserDrawing()
           tex:Hide()
           if tex.coords then
             local x1, y1, x2, y2 = unpack(tex.coords)
-
             for k, v in pairs(activeTextures) do
               if v.points then
                 if (v.points[1] == x1 and v.points[2] == y1) or (v.points[1] == x2 and v.points[2] == y2) then
@@ -411,7 +390,6 @@ function MDT:StartEraserDrawing()
                 end
               end
             end
-
             local currentPreset = MDT:GetCurrentPreset()
             for objectIndex, obj in pairs(currentPreset.objects) do
               if objectIndex == highestObjectIdx then
@@ -531,7 +509,6 @@ local function toggleNoteEditor(note)
       local text = UI.EditBox(content, { id = "noteText", multiline = true, lines = NOTE_EDITOR_LINES, value = note.tooltipText, autoFocus = true })
       local footer = UI.Row(content, { align = "end" })
       UI.Button(footer, { id = "saveNote", text = L["Save note"], variant = "primary", onClick = function()
-
         for _, active in pairs(noteFramePool.active) do
           if active.noteIdx == editor.noteIdx then
             active.tooltipText = text:GetValue()
@@ -577,7 +554,6 @@ function MDT:DrawNote(x, y, text, objectIndex)
     noteFramePool = MDT.CreateFramePool("Button", MDT.main_frame.mapPanelFrame, "QuestPinTemplate")
   end
   local scale = MDT:GetScale()
-
   local note = noteFramePool:Acquire()
   note.noteIdx = #noteFramePool.active
   note.objectIndex = objectIndex
@@ -607,7 +583,6 @@ function MDT:DrawNote(x, y, text, objectIndex)
   note.tooltipText = text or ""
 
   note:RegisterForClicks("AnyUp")
-
   function note:OpenEditBox()
     toggleNoteEditor(note)
   end

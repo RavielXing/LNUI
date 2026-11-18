@@ -95,7 +95,6 @@ end
 function PowerBarModule:OnFirstLoad()
 	local ppb = PlayerPowerBarAlt
 	if ppb then
-
 		ppb:SetMovable(true)
 		ppb:SetUserPlaced(true)
 

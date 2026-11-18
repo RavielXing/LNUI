@@ -1,6 +1,7 @@
 local _, addon = ...
 local LandingPageUtil = addon.LandingPageUtil;
 
+
 local GetLFGQueuedList = GetLFGQueuedList;
 local GetLFGProposal = GetLFGProposal;
 local GetLFGRoleUpdate = GetLFGRoleUpdate;
@@ -9,9 +10,25 @@ local GetLFGCategoryForID = GetLFGCategoryForID;
 local GetLFGQueueStats = GetLFGQueueStats;
 local GetLFGMode = GetLFGMode;
 
+
 local LE_LFG_CATEGORY_RF = LE_LFG_CATEGORY_RF or 3;
 
+
+--[[
+	LE_LFG_CATEGORY_LFD = 1,    --LOOKING_FOR_DUNGEON
+	LE_LFG_CATEGORY_LFR = 2,    --LOOKING_FOR_RAID
+	LE_LFG_CATEGORY_RF = 3,     --RAID_FINDER
+	LE_LFG_CATEGORY_SCENARIO = 4,   --SCENARIOS
+
+	LFG_QUEUE_STATUS_UPDATE
+	LFG_UPDATE ?
+--]]
+
+
+--Use cache for getting LFG info
+
 local EL = CreateFrame("Frame");
+
 
 function EL:OnEvent(event, ...)
 	self.t = 1;
@@ -72,7 +89,21 @@ function EL:FullUpdate()
 	self:ListenEvents(true);
 end
 
-do
+--[[
+do  --Dungeon Finder
+	function YeetJoinableDungeons()
+		for i = 1, GetNumRandomDungeons() do
+			local id, name = GetLFGRandomDungeonInfo(i);
+			local isAvailableForAll, isAvailableForPlayer, hideIfNotJoinable = IsLFGDungeonJoinable(id);
+			if isAvailableForAll then
+				print(id, name);
+			end
+		end
+	end
+end
+--]]
+
+do  --"Public" Method
 	function LandingPageUtil.IsQueuingDungeon(lfgDungeonID)
 		if not EL.queuedList then
 			EL:FullUpdate();
@@ -132,7 +163,11 @@ do
 
 		if not activeID then return end;
 
+		--TO-DO: Show queue progress
 		local hasData, leaderNeeds, tankNeeds, healerNeeds, dpsNeeds, totalTanks, totalHealers, totalDPS, instanceType, instanceSubType, instanceName, averageWait, tankWait, healerWait, damageWait, myWait, queuedTime = GetLFGQueueStats(category, activeID);
+		--print(instanceName, averageWait, queuedTime);
+		--print(tankNeeds, healerNeeds, dpsNeeds, totalTanks, totalHealers, totalDPS);
 
+		--tankNeeds: remaining number
 	end
 end

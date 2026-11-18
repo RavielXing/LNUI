@@ -36,4 +36,3 @@ L["mouseover"] = "滑鼠目標"
 L["pet"] = "寵物"
 L["playertarget"] = "目標"
 end
-

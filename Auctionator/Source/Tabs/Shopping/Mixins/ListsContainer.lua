@@ -408,4 +408,3 @@ function AuctionatorShoppingTabListsContainerMixin:Populate()
   end
   self.ScrollBox:SetDataProvider(CreateDataProvider(rows), true)
 end
-

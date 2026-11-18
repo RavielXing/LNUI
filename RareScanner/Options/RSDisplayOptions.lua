@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -17,7 +16,7 @@ local RSMap = private.ImportLib("RareScannerMap")
 
 local options
 
-function RSDisplayOptions.GetDisplayOptions()
+function RSDisplayOptions.GetDisplayOptions()	
 	if (not options) then
 		options = {
 			type = "group",
@@ -48,11 +47,10 @@ function RSDisplayOptions.GetDisplayOptions()
 					desc = AL["KEYBINDING_TARGET_DESC"],
 					get = function() return RSConfigDB.GetClickKeybinding() end,
 					set = function(_, value)
-
 						if (RSConfigDB.GetClickKeybinding()) then
 							SetBinding(RSConfigDB.GetClickKeybinding())
 						end
-
+						
 						RSConfigDB.SetClickKeybinding(value)
 						if (value) then
 							SetBindingClick(value, RSConstants.RS_BUTTON_NAME, "LeftButton")
@@ -62,10 +60,9 @@ function RSDisplayOptions.GetDisplayOptions()
 						if (value) then
 							local bindingAction = C_KeyBindings.GetBindingByKey(value);
 							if (bindingAction) then
-
 								local key1, key2 = GetBindingKey(bindingAction)
 								local isExactMatch = (key1 and key1:upper() == value:upper()) or (key2 and key2:upper() == value:upper())
-
+								
 								if (isExactMatch) then
 									if (not RSUtils.Contains(bindingAction, RSConstants.RS_BUTTON_NAME)) then
 										return string.format(AL["KEYBINDING_ERROR"], bindingAction)
@@ -75,7 +72,7 @@ function RSDisplayOptions.GetDisplayOptions()
 								end
 							end
 						end
-
+						
 						return true
 					end,
 					width = 0.7,
@@ -88,11 +85,10 @@ function RSDisplayOptions.GetDisplayOptions()
 					desc = AL["KEYBINDING_HIDE_DESC"],
 					get = function() return RSConfigDB.GetHideKeybinding() end,
 					set = function(_, value)
-
 						if (RSConfigDB.GetHideKeybinding()) then
 							SetBinding(RSConfigDB.GetHideKeybinding())
 						end
-
+						
 						RSConfigDB.SetHideKeybinding(value)
 						if (value) then
 							SetBindingClick(value, RSConstants.RS_BUTTON_NAME, "RightButton")
@@ -109,7 +105,7 @@ function RSDisplayOptions.GetDisplayOptions()
 								end
 							end
 						end
-
+						
 						return true
 					end,
 					width = 0.7,
@@ -274,7 +270,7 @@ function RSDisplayOptions.GetDisplayOptions()
 					get = function() return RSConfigDB.IsShowingMinimapButton() end,
 					set = function(_, value)
 						RSConfigDB.SetShowingMinimapButton(value)
-						RSMinimap.ToggleMinimapButton()
+						RSMinimap.ToggleMinimapButton() 
 					end,
 					width = "full",
 				},
@@ -286,7 +282,7 @@ function RSDisplayOptions.GetDisplayOptions()
 					get = function() return RSConfigDB.IsShowingWorldmapButton() end,
 					set = function(_, value)
 						RSConfigDB.SetShowingWorldmapButton(value)
-						RSMap.ToggleWorldmapButton()
+						RSMap.ToggleWorldmapButton() 
 					end,
 					width = "full",
 				},

@@ -1,4 +1,3 @@
-
 local ADDON_NAME, private = ...
 
 local RSRecentlySeenTracker = private.NewLib("RareScannerRecentlySeenTracker")
@@ -24,7 +23,7 @@ local function InitResetRecentlySeenTimer()
 	if (RESET_RECENTLY_SEEN_TIMER) then
 		return
 	end
-
+	
 	RESET_RECENTLY_SEEN_TIMER = C_Timer.NewTicker(RSConstants.CHECK_RESET_RECENTLY_SEEN_TIMER, function()
 		if (not RSMinimap) then
 			RSMinimap = private.ImportLib("RareScannerMinimap")
@@ -33,36 +32,32 @@ local function InitResetRecentlySeenTimer()
 		local refreshWorldMap = false
 		for entityID, entityInfo in pairs (recently_seen_entities) do
 			local currenTime = time()
-
+			
 			if (type(entityInfo) == "number") then
 				if (currenTime > (entityInfo + RSConstants.RECENTLY_SEEN_RESET_TIMER)) then
-
 					recently_seen_entities[entityID] = nil
 					RSGeneralDB.DeleteRecentlySeen(entityID)
 					RSMinimap.RefreshEntityState(entityID)
 					refreshWorldMap = true
-				end
-
+				end			
 			else
 				for xy, info in pairs (entityInfo) do
 					local RESET_TIMER = RSConstants.RECENTLY_SEEN_RESET_TIMER
 					local isInInstance, _ = IsInInstance()
-
+					
 					if (isInInstance) then
 						RESET_TIMER = RSConstants.RECENTLY_SEEN_INSTANCE_RESET_TIMER
 					end
-
+					
 					if (currenTime > (entityInfo[xy].time + RESET_TIMER)) then
 						if (RSUtils.GetTableLength(recently_seen_entities[entityID]) == 1) then
 							recently_seen_entities[entityID] = nil
-
 							RSGeneralDB.DeleteRecentlySeen(entityID)
 							RSMinimap.RefreshEntityState(entityID)
 							refreshWorldMap = true
 							break;
 						else
 							recently_seen_entities[entityID][xy] = nil
-
 							RSMinimap.RefreshEntityState(entityID)
 							refreshWorldMap = true
 						end
@@ -70,7 +65,7 @@ local function InitResetRecentlySeenTimer()
 				end
 			end
 		end
-
+		
 		if (refreshWorldMap and WorldMapFrame:IsShown()) then
 			RSProvider.RefreshAllDataProviders()
 		end
@@ -81,31 +76,30 @@ function RSRecentlySeenTracker.AddRecentlySeen(entityID, atlasName, isNavigating
 	if (not entityID) then
 		return
 	end
-
+	
 	if (isNavigating) then
 		return
 	end
-
+	
 	InitResetRecentlySeenTimer()
-
+	
 	local currentTime = time()
-
+	
 	if (not RSGeneralDB.GetAlreadyFoundEntity(entityID, atlasName)) then
 		return
 	end
-
+	
 	local shouldAnimate = false
-
+	
 	if (RSNpcDB.IsMultiZoneSpawn(entityID) or RSContainerDB.IsRepeatable(entityID)) then
-
 		if (not mapID or not x or not y) then
 			return
 		end
-
+		
 		if (not recently_seen_entities[entityID]) then
 			recently_seen_entities[entityID] = {}
 		end
-
+		
 		local xy = x.."_"..y
 		recently_seen_entities[entityID][xy] = {}
 		recently_seen_entities[entityID][xy].x = x
@@ -113,19 +107,17 @@ function RSRecentlySeenTracker.AddRecentlySeen(entityID, atlasName, isNavigating
 		recently_seen_entities[entityID][xy].mapID = mapID
 		recently_seen_entities[entityID][xy].atlasName = atlasName
 		recently_seen_entities[entityID][xy].time = currentTime
-
+		
 		RSGeneralDB.SetRecentlySeen(entityID)
 		shouldAnimate = true
-
 	elseif (not recently_seen_entities[entityID]) then
 		recently_seen_entities[entityID] = currentTime
 		RSGeneralDB.SetRecentlySeen(entityID)
 		shouldAnimate = true
-
 	end
-
+	
 	if (shouldAnimate) then
-		if ((RSConstants.IsNpcAtlas(atlasName) and RSConfigDB.IsShowingAnimationForNpcs() and RSConfigDB.GetAnimationForNpcs() ~= RSConstants.MAP_ANIMATIONS_ON_CLICK) or
+		if ((RSConstants.IsNpcAtlas(atlasName) and RSConfigDB.IsShowingAnimationForNpcs() and RSConfigDB.GetAnimationForNpcs() ~= RSConstants.MAP_ANIMATIONS_ON_CLICK) or 
 				(RSConstants.IsContainerAtlas(atlasName) and RSConfigDB.IsShowingAnimationForContainers() and RSConfigDB.GetAnimationForContainers() ~= RSConstants.MAP_ANIMATIONS_ON_CLICK) or
 				(RSConstants.IsEventAtlas(atlasName) and RSConfigDB.IsShowingAnimationForEvents() and RSConfigDB.GetAnimationForEvents() ~= RSConstants.MAP_ANIMATIONS_ON_CLICK)) then
 			RSRecentlySeenTracker.AddPendingAnimation(entityID, mapID, x, y)
@@ -135,19 +127,17 @@ end
 
 function RSRecentlySeenTracker.RemoveRecentlySeen(entityID)
 	local entityInfo = recently_seen_entities[entityID]
-
+	
 	if (not entityInfo) then
-
 		return nil
 	end
-
+	
 	if (type(entityInfo) == "number") then
-
 		recently_seen_entities[entityID] = nil
 		RSGeneralDB.DeleteRecentlySeen(entityID)
 		return nil
 	end
-
+	
 	local minDistance = nil
 	local bestXY = nil
 	local totalEntries = 0
@@ -176,7 +166,6 @@ function RSRecentlySeenTracker.RemoveRecentlySeen(entityID)
 	end
 
 	if (not bestXY or not minDistance) then
-
 		return nil
 	end
 
@@ -205,16 +194,16 @@ function RSRecentlySeenTracker.IsRecentlySeen(entityID, x, y)
 	if (not entityID) then
 		return false
 	end
-
+	
 	local entityInfo = recently_seen_entities[entityID]
 	if (not entityInfo) then
 		return RSGeneralDB.IsRecentlySeen(entityID)
 	end
-
+	
 	if (type(entityInfo) == "number") then
 		return true
 	end
-
+	
 	for _, info in pairs (entityInfo) do
 		if (info.x == x and info.y == y) then
 			return true
@@ -232,42 +221,40 @@ function RSRecentlySeenTracker.ShouldPlayAnimation(entityID, mapID, x, y)
 	if (not entityID) then
 		return false
 	end
-
+	
 	local pingAnimationInfo = ping_animations[tonumber(entityID)]
 	if (not pingAnimationInfo) then
 		return false
 	elseif (pingAnimationInfo == true) then
 		return true
 	end
-
+	
 	if (not mapID or not x or not y) then
 		return true
 	end
 
 	for xy, info in pairs (pingAnimationInfo) do
 		if (info.mapID == tostring(mapID) and info.x == tostring(x) and info.y == tostring(y)) then
-
 			return true
 		end
 	end
-
+	
 	return false
 end
 
-function RSRecentlySeenTracker.AddPendingAnimation(entityID, mapID, x, y, refreshWorldMap)
+function RSRecentlySeenTracker.AddPendingAnimation(entityID, mapID, x, y, refreshWorldMap)	
 	if (not ping_animations[entityID]) then
 		ping_animations[entityID] = {}
 	end
-
+	
 	local multiSpawn = RSNpcDB.IsMultiZoneSpawn(entityID) or RSContainerDB.IsRepeatable(entityID)
-
+	
 	if (multiSpawn and mapID and mapID ~= "" and x and y) then
-
 		if (ping_animations[entityID] == true) then
 			ping_animations[entityID] = {}
 		end
-
-		local xy = x.."_"..y
+		
+		local xy = x.."_"..y		
 		ping_animations[entityID][xy] = {}
 		ping_animations[entityID][xy].x = RSUtils.tostring(x)
 		ping_animations[entityID][xy].y = RSUtils.tostring(y)
@@ -275,7 +262,7 @@ function RSRecentlySeenTracker.AddPendingAnimation(entityID, mapID, x, y, refres
 	else
 		ping_animations[entityID] = true
 	end
-
+	
 	if (refreshWorldMap and WorldMapFrame:IsShown()) then
 		RSProvider.RefreshAllDataProviders()
 	end
@@ -285,7 +272,7 @@ function RSRecentlySeenTracker.DeletePendingAnimation(entityID, mapID, x, y, ref
 	if (not entityID) then
 		return
 	end
-
+	
 	local entityIDnumber = tonumber(entityID)
 	if (x and y and type(ping_animations[entityIDnumber]) == "table") then
 		local xy = x.."_"..y

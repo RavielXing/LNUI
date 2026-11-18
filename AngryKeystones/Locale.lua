@@ -329,4 +329,3 @@ function Locale:Rumor(gossip)
 		return clues[current_locale] and clues[current_locale][rumors[current_locale][gossip]]
 	end
 end
-

@@ -389,4 +389,3 @@ for _, Regex in pairs(PawnRegexes) do
 	end
 end
 PawnRegexes = FilteredRegexes
-

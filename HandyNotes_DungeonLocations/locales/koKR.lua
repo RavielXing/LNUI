@@ -64,4 +64,4 @@ L["Use gray icon for dungeons and raids that are locked to any extent"] = "하�
 L["Use Lockout Alpha"] = "귀속 투명도 사용"
 L["Zone Alpha"] = "지역 투명도"
 L["Zone Scale"] = "지역 크기 비율"
-
+

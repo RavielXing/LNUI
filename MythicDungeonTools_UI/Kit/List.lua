@@ -48,7 +48,6 @@ local function handleLeave(handle)
   if row.kitList then row.kitList:kitRowHover(row, false) end
 end
 local function handleWheel(handle, delta) rowWheel(handle.kitRow, delta) end
-
 local function handleClick(handle, button) rowClick(handle.kitRow, button) end
 
 local function createHandle(row)
@@ -100,7 +99,6 @@ local function releaseRow(row)
   if row.kitKind.mixin.OnUnbind then row.kitKind.mixin.OnUnbind(row) end
   UI.Tooltip.Hide(row)
   if row.kitHandle then UI.Tooltip.Hide(row.kitHandle) end
-
   row:Hide()
   row.kitItem, row.kitIndex, row.kitKey, row.kitSig, row.kitList, row.kitHovered = nil, nil, nil, nil, nil, nil
   row:ClearAllPoints()
@@ -305,7 +303,6 @@ local function liftUpdate(self, drag, elapsed, cursorY)
   local first, last = members[1], members[#members]
   local height = heights[held]
   local y = math.max(tops[first], math.min(tops[last] + heights[last] - height, cursorY + self.kitOffset - drag.grab))
-
   local position, order = 1, {}
   for _, index in ipairs(members) do
     if index ~= held then
@@ -342,7 +339,6 @@ local function dragUpdate(self, elapsed)
   local _, cursorY = GetCursorPosition()
   local localY = viewport:GetTop() - cursorY / viewport:GetEffectiveScale()
   local viewH = viewport:GetHeight()
-
   if drag.lift and not drag.moved then drag.moved = math.abs(localY - drag.startY) > LIFT_SLOP end
   local speed = (drag.lift and not drag.moved) and 0
     or ListMath.AutoScroll(localY, viewH, Theme.data.motion.dragEdge, Theme.data.motion.dragScrollMax)
@@ -467,7 +463,6 @@ function Methods:kitDragFinish(commit)
   self.kitDrag = nil
   local pending = self.kitPendingItems
   if pending then
-
     if drag.lift and groupSignature(pending, drag.dragGroup) ~= drag.group then commit = false end
     self.kitPendingItems = nil
     self:SetItems(pending)

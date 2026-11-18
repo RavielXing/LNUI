@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local function ToHSL(r, g, b)

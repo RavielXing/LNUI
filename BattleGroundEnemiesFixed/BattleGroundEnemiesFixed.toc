@@ -8,7 +8,7 @@
 ## Category: PVP
 ## Category-zhCN: PVP
 ## Category-zhTW: PVP
-## Version: 12.1.5.6
+## Version: 12.1.5.8
 ## Author: RBGDEV
 ## Notes: Credit to BattleGroundEnemies for the original code, author: Bullsei
 ## SavedVariables: BattleGroundEnemiesDB
@@ -17,22 +17,22 @@
 ## X-Wago-ID: kNM3PmKz
 ## X-WoWI-ID: 27022
 
-#@no-lib-strip@
 embeds.xml
-#@end-no-lib-strip@
 
 Locales.lua
 
 Helpers.lua
 Data.lua
 Defaults.lua
-Main.lua
 dbupgrades.lua
+Database.lua
+Main.lua
 ImportExport.lua
 Mainframe.lua
 PlayerButton.lua
 
 Modules\ContainerTemplate.lua
+Modules\CastBar.lua
 Modules\HealthBar.lua
 Modules\Level.lua
 Modules\Name.lua
@@ -48,4 +48,5 @@ Modules\CombatIndicator.lua
 Modules\Trinket.lua
 Modules\DR.lua
 
+ProfileOptions.lua
 Options.lua

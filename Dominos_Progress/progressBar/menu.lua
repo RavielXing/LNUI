@@ -73,8 +73,7 @@ ProgressBar.contextMenu = Dominos.Frame.contextMenu:Extend {
 				locale = 'Dominos-Progress',
 				get = 'UsesAutoHide',
 				set = 'SetAutoHide'
-			},
-
+			}
 		}
 	},
 	{
@@ -90,7 +89,6 @@ ProgressBar.contextMenu = Dominos.Frame.contextMenu:Extend {
 				get = 'ShowingBorder',
 				set = 'SetShowBorder'
 			},
-
 			{
 				type = 'texture',
 				name = 'Texture',

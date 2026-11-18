@@ -2,11 +2,13 @@ local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 local GetDBBool = addon.GetDBBool;
+
 
 PlumberLandingPageMinimapButtonMixin = {};
 local ButtonMixin = PlumberLandingPageMinimapButtonMixin;
+
 
 local EL = CreateFrame("Frame");
 local DragController = CreateFrame("Frame", nil, UIParent);
@@ -14,22 +16,27 @@ local UIParentContainer = CreateFrame("Frame", nil, UIParent);
 local MiniButton;
 local MenuSchematic;
 
+
 local Def = {
 	TextureFile = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/LandingButton.png",
 	ButtonBaseSize = 36,
-	ReLockCountdown = 2,
-	DragStartThreshold = 8,
+	ReLockCountdown = 2,        --After unlocking minimap position, re-lock it after x seconds when the button loses focus
+	DragStartThreshold = 8,     --Mouse-down and move this distance to initiate repositioning
 };
+
 
 local Options = {};
 local OrderHallUtil = {};
-local ButtonManager = {};
+local ButtonManager = {};       --For handling LibDataBroker and LibDBIcon
 
-do
+
+do  --ButtonMixin
 	function ButtonMixin:OnLoad()
 		if not MiniButton then
 			MiniButton = self;
 
+			--Some minimap addon overrides SetPoint to prevent moving
+			--We disable our drag to move feature when this API is modified
 			ButtonManager.SetPoint = self.SetPoint;
 			ButtonManager.SetParent = self.SetParent;
 			ButtonManager.SetSize = self.SetSize;
@@ -240,7 +247,8 @@ do
 	end
 end
 
-do
+
+do  --Button Drag Lock / Instructions
 	function ButtonMixin:ShowDragInstruction(state)
 		self.VisualContainer.WarningTexture:SetShown(state);
 		self.InstructionFrame:SetShown(state);
@@ -262,7 +270,8 @@ do
 	end
 end
 
-do
+
+do  --Button Position/Anchor
 	local function MinimapButton_SetAngle(button, radian)
 		local x, y = math.cos(radian), math.sin(radian);
 		local radialOffset = 6;
@@ -364,6 +373,7 @@ do
 			self.SetObjectPosition = SetObjectPosition;
 		end
 
+		--MiniButton:ClearAllPoints();
 		MiniButton:OnDragStart();
 
 		self.t = 1;
@@ -387,6 +397,9 @@ do
 	end
 
 	function DragController:Stop()
+		--Stage1: PreDrag
+		--Stage2: ListenShift
+		--Stage3: Dragging
 
 		self:SetScript("OnUpdate", nil);
 		self.x, self.y = 0, 0;
@@ -411,6 +424,7 @@ do
 		self:Stop();
 	end
 	DragController:SetScript("OnHide", DragController.OnHide);
+
 
 	function ButtonMixin:OnDragStart()
 		self.VisualContainer:SetScale(1);
@@ -455,8 +469,9 @@ do
 		end
 	end
 
-	do
 
+	do  --So that when Unaffected change from false to true, HidingBar won't throw errors when hovering over the button
+		--Because HidingBar use button:GetParent() to find its bar
 		UIParentContainer.config = {};
 
 		function UIParentContainer.enter()
@@ -467,7 +482,8 @@ do
 	end
 end
 
-do
+
+do  --Order Hall, RightClickMenu
 	function OrderHallUtil.ToggleBlizzardJourneys()
 		if API.CheckAndDisplayErrorIfInCombat() then return end;
 		if not EncounterJournal then
@@ -519,6 +535,7 @@ do
 		local info2 = C_Garrison.GetInProgressMissions(garrFollowerTypeID);
 		return info1 ~= nil or info2 ~= nil
 
+		--For BFA Mission, the API returns nil if the feature isn't unlocked
 	end
 
 	function OrderHallUtil.GetNumCompletedMission(garrTypeID)
@@ -562,15 +579,24 @@ do
 	end
 
 	local OrderHallButtons = {
-
+		--WoD Garrison
 		{type = "Button", name = GARRISON_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_6_0_Garrison},
 
+		--LEG Class Hall
 		{type = "Button", name = ORDER_HALL_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_7_0_Garrison},
 
+		--BFA Missions
 		{type = "Button", name = GARRISON_TYPE_8_0_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_8_0_Garrison},
 
+		--Covenant Sanctum
 		{type = "Button", name = GARRISON_TYPE_9_0_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_9_0_Garrison, IsEnabledFunc = OrderHallUtil.IsCovenantUnlocked},
 
+
+		--No DF or TWW landing page due to taint
+		--{type = "Divider"},
+
+		--{type = "Button", name = DRAGONFLIGHT_LANDING_PAGE_TITLE, OnClick = function() ELPOverride.OpenExpansionLandingPage(LE_EXPANSION_DRAGONFLIGHT) end},
+		--{type = "Button", name = WAR_WITHIN_LANDING_PAGE_TITLE, OnClick = function() ELPOverride.OpenExpansionLandingPage(LE_EXPANSION_WAR_WITHIN) end},
 	};
 
 	for _, v in ipairs(OrderHallButtons) do
@@ -620,7 +646,7 @@ do
 
 			table.insert(MenuSchematic.objects, {type = "Divider"});
 		else
-
+			--Add a button to open the other UI
 			if Options.GetChoice_PrimaryUI() == 2 then
 				table.insert(MenuSchematic.objects, {type = "Button", name = L["Abbr NewExpansionLandingPage"],
 					OnClick = function()
@@ -642,7 +668,7 @@ do
 			table.insert(MenuSchematic.objects, v);
 		end
 
-		if C_PlayerInfo.IsExpansionLandingPageUnlockedForPlayer(11) then
+		if C_PlayerInfo.IsExpansionLandingPageUnlockedForPlayer(11) then -- LE_EXPANSION_MIDNIGHT
 			local name = RUNES_OF_POWER .. " (Blizzard)";
 			table.insert(MenuSchematic.objects, {type = "Button", name = name, OnClick = OrderHallUtil.ToggleNativeLandingPage});
 		end
@@ -668,13 +694,13 @@ do
 
 		local uiMapID = API.GetPlayerContinent();
 		if uiMapID then
-			if uiMapID == 572 then
+			if uiMapID == 572 then  --Draenor Garrison
 				OrderHallButtons[1].OnClick();
 				return true
-			elseif uiMapID == 619 then
+			elseif uiMapID == 619 then  --Broken Isles, Class Hall
 				OrderHallButtons[2].OnClick();
 				return true
-			elseif uiMapID == 875 or uiMapID == 876 then
+			elseif uiMapID == 875 or uiMapID == 876 then    --BFA
 				OrderHallButtons[3].OnClick();
 				return true
 			elseif uiMapID == 1550 then
@@ -761,6 +787,7 @@ do
 		end
 	end
 
+
 	function ButtonManager.OpenContextMenu(widget)
 		InitMenuSchematic();
 		local contextData = {};
@@ -770,7 +797,8 @@ do
 	end
 end
 
-do
+
+do	--Notification / Alert / Banner
 	local MinimapAlertType = {
 		Generic = {autoHide = true},
 
@@ -786,9 +814,10 @@ do
 	function ButtonMixin:AlertFrame_Init()
 		local f = self.AlertFrame;
 
+		--API.DisableSharpening(f.BorderTop);
 		f.BorderTop:SetTexture(Def.TextureFile);
 		f.BorderTop:SetTexCoord(256/512, 512/512, 264/512, 312/512);
-
+		--API.DisableSharpening(f.BorderBottom);
 		f.BorderBottom:SetTexture(Def.TextureFile);
 		f.BorderBottom:SetTexCoord(256/512, 512/512, 264/512, 312/512);
 
@@ -826,7 +855,7 @@ do
 
 		local function AlertFrame_AnimOut_OnUpdate(_self, elapsed)
 			_self.t = _self.t + elapsed;
-			if _self.t >= 5 then
+			if _self.t >= 5 then -- auto hide after 5 second
 				_self.alpha = _self.alpha - 4 * elapsed;
 				if _self.alpha <= 0 then
 					_self.alpha = 0;
@@ -882,6 +911,7 @@ do
 		end);
 	end
 
+
 	function LandingPageUtil.HideMinimapButtonAlert(alertType)
 		if MiniButton then
 			if (not alertType) or (alertType == MiniButton.alertType) then
@@ -915,7 +945,8 @@ do
 	end
 end
 
-do
+
+do  --Button Settings/Customize
 	Options.ButtonBaseSizes = {24, 36};
 
 	function Options.GetChoice_PrimaryUI()
@@ -1112,18 +1143,21 @@ do
 		ButtonManager:UpdateVisibility();
 	end
 
+
 	LandingPageUtil.ToggleMinimapSettings = function()
 		if MiniButton then
 			MiniButton:ToggleSettings();
 		end
 	end
 
+	---@diagnostic disable-next-line: duplicate-set-field
 	LandingPageUtil.UpdateMinimapButtonVisibility = function()
 		ButtonManager:UpdateVisibility();
 	end
 end
 
-do
+
+do  --ButtonManager
 	ButtonManager.dataObjectName = "PlumberLandingButton";
 	ButtonManager.showPumberButton = true;
 
@@ -1169,10 +1203,12 @@ do
 
 		if LibStub then
 			if C_AddOns.IsAddOnLoaded("HidingBar") then
-
+				--Avoid showing 3 buttons by default (1 from ours, and 2 from libs)
+				--Button visibility will be handled by this addon
 				self.isLibDBIconFound = false;
 				return
 			end
+
 
 			local silent = true;
 			local LibDataBroker = LibStub("LibDataBroker-1.1", silent);
@@ -1273,7 +1309,8 @@ do
 	end
 end
 
-do
+
+do  --Event Listener
 	local function MiniButton_Enable(state)
 		MiniButton.VisualContainer:SetShown(state);
 		MiniButton:EnableMouse(state);
@@ -1291,6 +1328,7 @@ do
 
 	CallbackRegistry:Register("EditMode.Enter", MiniButton_UpdateEnableState);
 	CallbackRegistry:Register("EditMode.Exit", MiniButton_UpdateEnableState);
+
 
 	function EL:OnEvent(event, ...)
 		if MiniButton then
@@ -1317,7 +1355,8 @@ do
 	API.RegisterFrameForEvents(EL, StaticEvents);
 end
 
-do
+
+do  --Debug
 	local function ResetSettings()
 		local defaults = {
 			LandingButton_ShowButton = true,

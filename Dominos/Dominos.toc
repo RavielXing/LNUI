@@ -11,14 +11,14 @@
 ## Notes: A main actionbar replacement
 ## Notes-zhCN: 一种动作条替换方案
 ## Author: Tuller
-## Version: 12.0.1
+## Version: 12.0.4
 ## X-Website: https://github.com/tullamods/Dominos
 ## SavedVariables: DominosDB
 ## LoadSavedVariablesFirst: 1
 ## OptionalDeps: Ace3, LibKeyBound-1.0, LibSharedMedia-3.0, Masque, FlyPaper, LibDualSpec-1.0
+
 ## ExcludeLoadGameType: plunderstorm, wowhack
 # stuff required for the addon to work
-
 embeds.xml
 localization\default.lua
 localization\enUS.lua

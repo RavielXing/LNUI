@@ -1,3 +1,6 @@
+-- The ActionButton only functions when out of combat
+-- Compared with Sescure Flyout: This flyout's position and layout are eaiser to adjust than our secure flyout.
+
 
 local _, addon = ...
 local API = addon.API;
@@ -15,9 +18,11 @@ local FlyoutButtonMixin = {};
 local SpellFlyout = CreateFrame("Frame", nil, UIParent);
 addon.InsecureSpellFlyout = SpellFlyout;
 
+
 local BUTTON_SIZE = 45;
 local BUTTON_GAP = 2;
 local MAX_BUTTON_PER_ROW = 4;
+
 
 local function SetupClampedFrame(frame)
 	local offset = 4;
@@ -25,7 +30,7 @@ local function SetupClampedFrame(frame)
 	frame:SetClampRectInsets(-offset, offset, offset, -offset);
 end
 
-do
+do --SpellFlyout Main
 	SpellFlyout:Hide();
 	SpellFlyout:SetFrameStrata("FULLSCREEN");
 
@@ -136,7 +141,9 @@ do
 	end
 
 	function SpellFlyout:OnMouseDown(button)
-
+		--if self.activeAction then
+		--    print(button, self.activeAction)
+		--end
 	end
 
 	function SpellFlyout:Init()
@@ -227,6 +234,8 @@ do
 		end
 	end
 
+	---@param tag string Unique name
+	---@param actions table?
 	function SpellFlyout:SetActions(tag, actions)
 		self:ReleaseButtons();
 		self.tag = tag;
@@ -290,12 +299,14 @@ do
 		end
 	end
 
+	---Trigger postClickCallback(flyoutButton)
+	---@param postClickCallback function?
 	function SpellFlyout:SetFlyoutButtonPostClickCallback(postClickCallback)
 		self.postClickCallback = postClickCallback;
 	end
 
 	function SpellFlyout:SetOwner(owner)
-
+		--owner is ActionBarButton
 		self.owner = owner;
 	end
 
@@ -315,7 +326,7 @@ do
 				elseif orientation == "RIGHT" then
 					self:SetArrowDirection("left");
 					self:SetPoint("LEFT", owner, "RIGHT", cursorOffset, 0);
-				else
+				else -- "TOP"
 					self:SetArrowDirection("down");
 					self:SetPoint("BOTTOMLEFT", owner, "TOP", -0.5* BUTTON_SIZE - BUTTON_GAP, cursorOffset);
 				end
@@ -356,7 +367,8 @@ do
 	end
 end
 
-do
+
+do  --Action Bar Addon Supports
 	local ActionGetter = {};
 
 	local DirectionGetter = {};
@@ -365,9 +377,10 @@ do
 	local ScaleGetter = {};
 	ScaleGetter.methodsToTry = {};
 
+
 	function SpellFlyout:UpdateCompatibleAddOns()
 		local addons = {
-
+			--LibActionButton-1.0
 			"ElvUI", "NDui",
 		};
 
@@ -386,6 +399,8 @@ do
 	end
 	SpellFlyout:RegisterEvent("PLAYER_ENTERING_WORLD");
 
+
+	-- ActionGetter
 	function ActionGetter.Blizzard(focus)
 		if focus.action and type(focus.action) == "number" then
 			return focus.action
@@ -403,6 +418,8 @@ do
 	end
 	SpellFlyout.GetActionFromMouseFocus = ActionGetter.LibActionButton;
 
+
+	-- DirectionGetter
 	function DirectionGetter.Blizzard(focus)
 		return focus.bar and focus.bar.flyoutDirection or "UP"
 	end
@@ -438,13 +455,16 @@ do
 		end
 	end
 
+
+	-- ScaleGetter
 	function ScaleGetter.Blizzard(focus)
 		return focus:GetParent():GetScale()
 	end
 	SpellFlyout.GetFlyoutScaleFromMouseFocus = ScaleGetter.Blizzard;
 end
 
-do
+
+do  --FlyoutButtonMixin
 	function FlyoutButtonMixin:OnLoad()
 		local file = "Interface/AddOns/Plumber/Art/Frame/SpellFlyout";
 
@@ -480,6 +500,12 @@ do
 			self.tooltipMethod = "SetSpellByID";
 			if not IsPlayerSpell(self.id) then
 				self:SetUsableVisual(false);
+			end
+			if self.Subtext and action.tooltipRightText then
+				local rank = string.match(action.tooltipRightText, "%d+");
+				if rank then
+					self.Subtext:SetText(rank);
+				end
 			end
 		elseif self.actionType == "item" then
 			if API.IsToyItem(self.id) then
@@ -539,7 +565,13 @@ do
 		if self.tooltipMethod then
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(self, "ANCHOR_RIGHT");
-			tooltip[self.tooltipMethod](tooltip, self.id);
+			if self.actionType == "spell" then
+				local isPet = nil;
+				local showSubtext = true;
+				tooltip[self.tooltipMethod](tooltip, self.id, isPet, showSubtext);
+			else
+				tooltip[self.tooltipMethod](tooltip, self.id);
+			end
 			self:AppendExtraTooltip(tooltip);
 			tooltip:Show();
 			self.UpdateTooltip = self.ShowTooltip;
@@ -566,12 +598,17 @@ do
 		self.Cooldown:Clear();
 		self.Cooldown:Hide();
 		self:SetUsableVisual(true);
+		if self.Subtext then
+			self.Subtext:SetText(nil);
+		end
 	end
 
 	function FlyoutButtonMixin:OnRemoved()
 		self:ClearAction();
 	end
 
+
+	--Default Actions
 	function FlyoutButtonMixin:SetRandomFavoritePet()
 		self.tooltipMethod = "SetSpellByID";
 		self.id = 243819;
@@ -595,7 +632,7 @@ do
 			self.id = petGUID;
 			local icon = select(9, C_PetJournal.GetPetInfoByPetID(petGUID));
 			self.Icon:SetTexture(icon);
-		elseif speciesID then
+		elseif speciesID then   --Summoning not owned pet causes errors
 			local speciesName, icon = C_PetJournal.GetPetInfoBySpeciesID(speciesID);
 			self.tooltipText = speciesName;
 			self.Icon:SetTexture(icon);

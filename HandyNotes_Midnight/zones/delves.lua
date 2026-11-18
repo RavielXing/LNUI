@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -365,7 +364,6 @@ local DELVE_REWARDS = {
 }
 
 local DELVE_AREA_POIS = {
-
     [8433] = DELVE_REWARDS['the_grudge_pit'],
     [8439] = DELVE_REWARDS['the_darkway'],
     [8425] = DELVE_REWARDS['collegiate_calamity'],

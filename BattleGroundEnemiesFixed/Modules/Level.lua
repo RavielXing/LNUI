@@ -1,6 +1,4 @@
-
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local MaxLevel = GetMaxPlayerLevel()

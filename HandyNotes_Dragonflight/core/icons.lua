@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 
 local ICONS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\core\\artwork\\icons'

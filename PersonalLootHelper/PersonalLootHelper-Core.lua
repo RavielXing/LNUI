@@ -12,7 +12,6 @@ local COLOR_LOWER_ILVL 				= _G.RED_FONT_COLOR_CODE
 local COLOR_BOE						= _G.ORANGE_FONT_COLOR_CODE
 local COLOR_BUTTON_TEXT				= _G.YELLOW_FONT_COLOR_CODE
 
--- 未安装 PLH 的拾取者：悬停“求装备”按钮时的首次提示（此前引用了未定义的全局 warning，导致拼接 nil 报错）
 local WHISPER_WARNING				= "拾取者没有使用 PLH：如果这件装备你需要，可以直接密语对方求装备。密语内容可在 [/plh] 选项界面里自定义。"
 
 local GFII_results = {}

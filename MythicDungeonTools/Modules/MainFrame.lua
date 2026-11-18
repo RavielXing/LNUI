@@ -44,7 +44,6 @@ local function saveWindowPlacement(dropped)
     return
   end
   local point, relativeTo, relativePoint, x, y = f:GetPoint()
-
   if point ~= relativePoint or (relativeTo ~= Root and relativeTo ~= UIParent) then
     point, relativePoint = "TOPLEFT", "TOPLEFT"
     x, y = f:GetLeft() - Root:GetLeft(), f:GetTop() - Root:GetTop()
@@ -154,7 +153,6 @@ function MDT:HideInterface()
 end
 
 function MDT:CreateMenu()
-
   local UI = MDT.UI
   local closeButton = UI.CloseButton(self.main_frame, { onClick = function() self:HideInterface() end })
   closeButton:SetPoint("TOPRIGHT", self.main_frame.sidePanel, "TOPRIGHT", -4, -4)
@@ -227,7 +225,6 @@ function MDT:GetScale()
 end
 
 local oldScrollValues = {}
-
 function MDT:StartScaling()
   local f = self.main_frame
   oldScrollValues.oldScrollH = f.scrollFrame:GetHorizontalScroll()
@@ -316,7 +313,6 @@ local function fitToRoot()
   local fullWidth, fullHeight, fullscreenScale = MDT:GetFullScreenSizes()
   local minScale = min(minNonFullscreenScale, fullscreenScale)
   f:SetResizeBounds(sizex * minScale, sizey * minScale, sizex * fullscreenScale, sizey * fullscreenScale)
-
   local shownMaximized = MDT:IsShownMaximized()
   if db.maximized then
     if not shownMaximized or abs(f:GetWidth() - fullWidth) > 0.5 or abs(f:GetHeight() - fullHeight) > 0.5 then MDT:Maximize() end
@@ -338,7 +334,6 @@ function MDT:SetUserScale(scale)
     return
   end
   local left, top, height = normalWindowCorner()
-
   local ratio = db.uiScale / scale
   local rootWidth, rootHeight = MDT.UI.Root:GetSize()
   local _, _, fullscreenScale = MDT:GetFullScreenSizes(rootWidth * ratio, rootHeight * ratio)
@@ -348,7 +343,6 @@ function MDT:SetUserScale(scale)
   db.xoffset = left * ratio + MDT:GetNavigationSidebarWidth()
   db.yoffset = top * ratio - panelHeight
   db.uiScale = MDT.UI.SetUserScale(scale)
-
   C_Timer.After(0, fitToRoot)
 end
 
@@ -395,7 +389,6 @@ function MDT:MakeTopBottomTextures(frame)
     frame.topPanelString:SetTextColor(1, 1, 1, 1)
     frame.topPanelString:SetJustifyH("CENTER")
     frame.topPanelString:SetJustifyV("MIDDLE")
-
     frame.topPanelString:SetHeight(20)
     frame.topPanelString:SetText("Mythic Dungeon Tools")
     frame.topPanelString:ClearAllPoints()
@@ -443,10 +436,8 @@ function MDT:MakeTopBottomTextures(frame)
   frame.bottomLeftPanelString:SetJustifyV("MIDDLE")
   frame.bottomLeftPanelString:SetPoint("LEFT", frame.bottomPanel, "LEFT", 0, 0)
   frame.bottomLeftPanelString:SetTextColor(1, 1, 1, 1)
-
   frame.bottomLeftPanelString:SetText(" v"..C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version"))
   frame.bottomLeftPanelString:Show()
-
   frame.bottomLeftPanelString.clickArea = CreateFrame("Button", "MDTBottomLeftPanelClickArea", frame)
   local clickArea = frame.bottomLeftPanelString.clickArea
   clickArea:Show()
@@ -569,7 +560,6 @@ function MDT:ResetMainFramePos()
     db.windowPartlyOffScreen = defaults.windowPartlyOffScreen
     local rescaled
     db.uiScale, rescaled = MDT.UI.SetUserScale(defaults.uiScale)
-
     if not rescaled then MDT:Minimize() end
     MDT:Settings_Refresh()
   end, 'resetMainFramePos')
@@ -638,7 +628,6 @@ function MDT:InitializeMainFrame()
 
   local version = C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version"):gsub("%.", "")
   db.version = tonumber(version)
-
   anchorWindow(db.xoffset, db.yoffset)
   main_frame.contextDropdown = CreateFrame("frame", "MDTContextDropDown", nil, "UIDropDownMenuTemplate")
   MDT:CheckCurrentZone(true)
@@ -683,7 +672,6 @@ function MDT:InitializeMainFrame()
   coroutine.yield()
 
   framesInitialized = true
-
   if db.maximized then MDT:Maximize() end
   fitToRoot()
   initSpinner:Hide()

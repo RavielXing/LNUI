@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacing, callback)
@@ -133,7 +132,6 @@ function addonTable.CustomiseDialog.GetDraggable(callback, movedCallback)
   local frame = CreateFrame("Frame", nil, UIParent)
   frame:SetSize(80, 20)
   frame.background = frame:CreateTexture(nil, "OVERLAY", nil)
-
   frame.background:SetAtlas("auctionhouse-nav-button-highlight")
   frame.background:SetAllPoints()
   frame.text = frame:CreateFontString(nil, nil, "GameFontNormal")
@@ -242,7 +240,6 @@ function addonTable.CustomiseDialog.GetBasicDropdown(parent)
   end
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
-
   end
   frame.Label = label
   frame.DropDown = dropdown
@@ -250,4 +247,45 @@ function addonTable.CustomiseDialog.GetBasicDropdown(parent)
   addonTable.Skins.AddFrame("Dropdown", frame.DropDown)
 
   return frame
+end
+
+function addonTable.CustomiseDialog.GetSubTabsContainer(container, tabContainers)
+  container.wrappers = {}
+
+  local Tabs = {}
+  local lastTab
+  for _, setup in ipairs(tabContainers) do
+    local tabContainer = setup.generator(container)
+    tabContainer:SetPoint("TOPLEFT", 0, -45)
+    tabContainer:SetPoint("BOTTOMRIGHT")
+
+    local tabButton = addonTable.CustomiseDialog.Components.GetTab(container, setup.name)
+    if lastTab then
+      tabButton:SetPoint("LEFT", lastTab, "RIGHT", 5, 0)
+    else
+      tabButton:SetPoint("TOPLEFT", 0 + addonTable.Constants.ButtonFrameOffset + 10, 0)
+    end
+    lastTab = tabButton
+    tabContainer.button = tabButton
+    tabButton:SetScript("OnClick", function()
+      for _, c in ipairs(container.wrappers) do
+        PanelTemplates_DeselectTab(c.button)
+        c:Hide()
+      end
+      PanelTemplates_SelectTab(tabButton)
+      tabContainer:Show()
+    end)
+    tabContainer:Hide()
+
+    table.insert(Tabs, tabButton)
+    table.insert(container.wrappers, tabContainer)
+  end
+  container.Tabs = Tabs
+  PanelTemplates_SetNumTabs(container, #container.Tabs)
+
+  container:SetScript("OnShow", function()
+    Tabs[1]:Click()
+  end)
+
+  return container
 end

@@ -831,4 +831,3 @@ end
 for addon in next, sink.embeds do
 	sink:Embed(addon)
 end
-

@@ -1,14 +1,3 @@
---[[
-	localization.tw.lua
-	zhTW (convert from zhCN)
-		xuxianhe@gmail.com
-        yaroot##gmail#com
-		
-	
-	2020/5/7 New translations by 彩虹ui https://www.facebook.com/rainbowui/
-	2019/10/5 New translations by Kal.L
-	Triditional Chinese 繁體中文
-]]
 
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'zhTW')
 if not L then return end
@@ -30,7 +19,6 @@ L.FrameLevel = "框架層數"
 L.Layout = "外觀"
 L.LinkedOpacity = "吸附的快捷列繼承相同的透明度"
 L.Modifiers = "輔助鍵"
-
 L.Padding = "內距"
 L.Paging = "切換"
 L.PossessBar = "載具/操控列使用"
@@ -40,7 +28,6 @@ L.QuickPaging = "快速切換"
 L.RCUPlayer = "自己"
 L.ResetProfile = "重置設定檔..."
 L.RightClickUnit = "右鍵點擊的目標是"
-
 L.Scale = "縮放大小"
 L.Set = "設定"
 L.ShowBindingText = "顯示快捷鍵文字"

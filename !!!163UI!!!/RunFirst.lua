@@ -192,4 +192,4 @@ hooksecurefunc("StartChargeCooldown", function(self)
         checkActionBarButtonEventsFrame(self)
     end
 end)
-
+

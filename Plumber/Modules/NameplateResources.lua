@@ -1,11 +1,13 @@
 local _, addon = ...
 local API = addon.API;
 
+
 local GetNamePlateForUnit = C_NamePlate.GetNamePlateForUnit;
 local UnitWidgetSet = UnitWidgetSet;
 local GetStatusBarWidgetVisualizationInfo = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo;
 local pairs = pairs;
 local Secret_CanAccess = API.Secret_CanAccess;
+
 
 local EL = CreateFrame("Frame");
 EL.unitQueue = {};
@@ -59,7 +61,7 @@ function EL:ProcessUnits()
 			self.unitQueue[unit] = false;
 			local widgetSetID = UnitWidgetSet(unit);
 			if widgetSetID then
-
+				--print(widgetSetID, UnitName(unit))
 				if WidgetSetInfo[widgetSetID] then
 					self:SetupNameplateWidget(unit, WidgetSetInfo[widgetSetID]);
 				end
@@ -81,6 +83,7 @@ function EL:RequestProcessUnits()
 	self.t = 0;
 	self:SetScript("OnUpdate", self.ProcessUnits_OnUpdate);
 end
+
 
 function EL:RemoveUnitWidget(unit)
 	if self.unitWidgets[unit] then
@@ -139,6 +142,7 @@ function EL:SetupNameplateWidget(unit, widgetInfo)
 	end
 end
 
+
 do
 	local WidgetMixin = {};
 
@@ -177,6 +181,7 @@ do
 	end
 end
 
+
 local ZoneTriggerModule;
 
 local function EnableModule(state)
@@ -184,7 +189,7 @@ local function EnableModule(state)
 		if not ZoneTriggerModule then
 			local module = API.CreateZoneTriggeredModule("hallowfall");
 			ZoneTriggerModule = module;
-			module:SetValidZones(2215);
+			module:SetValidZones(2215);     --Hallowfall
 
 			local function OnEnterZoneCallback(mapID)
 				EL:EnableModule(true);
@@ -223,22 +228,23 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
+
 local function AddWidgetInfo(widgetSets, info)
 	for _, widgetSetID in ipairs(widgetSets) do
 		WidgetSetInfo[widgetSetID] = info;
 	end
 end
 
-do
+do  --Keyflame
 	local Keyflame = {
-		837,
-		838,
-		839,
-		846,
-		847,
-		848,
-		849,
-		850,
+		837,    --Fungal Field
+		838,    --Whirring Field
+		839,    --Light's Blooming
+		846,    --Stillstone Pond
+		847,    --Torchlight Mine
+		848,    --Duskrise Acreage
+		849,    --Faded Shore
+		850,    --Bleak Sand
 
 		989,
 		990,
@@ -259,10 +265,10 @@ do
 	AddWidgetInfo(Keyflame, widgetInfo);
 end
 
-do
+do  --Croakit
 	WidgetSetInfo[1082] = {
 		type = "item",
-		id = 211474,
+		id = 211474,    --Shadowblind Grouper
 		position = "bottom",
 		requiredWidgetID = 5616,
 	};

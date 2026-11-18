@@ -12,4 +12,4 @@ button:SetFlyProtect("type1", "spell", "type2", "spell")
 
 button:SetAttribute("spell", button.spell)
 button:SetAttribute("spell2", button.spell2)
-
+

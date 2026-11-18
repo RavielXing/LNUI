@@ -120,7 +120,6 @@ local function itemWidth(item)
   local leading = (item.kind == "choice" or item.kind == "toggle") and GLYPH_SIZE + 2 or (item.icon and ICON_SIZE) or 0
   local width = pad * 2 + textWidth(item.text, item.kind == "title" and "small" or "body")
   if leading > 0 then width = width + leading + gap end
-
   width = width + gap * 2 + textWidth(item.detail, "small") + textWidth(item.trailing, "small")
   if item.kind == "submenu" then width = width + gap + GLYPH_SIZE end
   return width

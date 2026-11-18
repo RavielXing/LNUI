@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 function addonTable.Utilities.GetRectFromRegion(region, scale, anchor, shouldScaleAnchor)

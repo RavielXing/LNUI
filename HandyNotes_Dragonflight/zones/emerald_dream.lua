@@ -1,4 +1,3 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -249,7 +248,6 @@ map.nodes[41107328] = Rare({
     quest = 78213,
     location = L['in_small_cave'],
     rewards = {
-
         Transmog({item = 208343, slot = L['cloth']}),
         Transmog({item = 208339, slot = L['plate']}),
         Transmog({item = 208379, slot = L['1h_axe']}),
@@ -472,7 +470,6 @@ map.nodes[74002700] = Node({
         DC.GrottoNetherwingDrake.BarbedTail,
         DC.GrottoNetherwingDrake.ShortHorns,
         DC.GrottoNetherwingDrake.TripleSpikedCrest, Spacer(),
-
         Currency({id = 2003})
     }
 })
@@ -1026,15 +1023,12 @@ map.nodes[51265990] = Dreamfruit({
                 62911,
                 62912,
                 62913,
-
                 62915,
-
                 62919,
                 62920,
                 62921,
                 62922,
                 62923
-
             }
         })
     }
@@ -1050,13 +1044,10 @@ map.nodes[52847357] = Dreamfruit({
         Achievement({
             id = 19310,
             criteria = {
-
                 62914,
-
                 62916,
                 62917,
                 62918,
-
                 62924,
                 62925,
                 62926,
@@ -1078,13 +1069,10 @@ map.nodes[46276304] = Dreamfruit({
         Achievement({
             id = 19310,
             criteria = {
-
                 62914,
-
                 62916,
                 62917,
                 62918,
-
                 62924,
                 62925,
                 62926,
@@ -1108,7 +1096,6 @@ map.nodes[68002700] = DruidGlyph({
     scale = 1.5,
     note = L['druid_glyphs_note'],
     rewards = {
-
         Section('{spell:24858}'),
         DG.Moonkin.FireMoonkin:Note('{npc:210601}'),
         Spacer(),
@@ -1142,7 +1129,6 @@ map.nodes[68002700] = DruidGlyph({
         Spacer(),
         Section('{spell:276012}'),
         DG.Aquatic.PrismaticWhiskerfish:Note('{spell:51294}, ' .. L['amirdrassil'])
-
     }
 })
 
@@ -1667,7 +1653,6 @@ local SeedbloomVendor = Class('SeedbloomVendor', Vendor, {
         Section(ns.requirement.Reputation(2574, 18, true):GetText()),
         Mount({item = 209950, id = 1810, count = '1'}),
         Mount({item = 209947, id = 1808, count = '1'}),
-
         Mount({item = 210057, id = 1817, count = '1'}),
         Mount({item = 210058, id = 1816, count = '1'})
     }
@@ -1698,9 +1683,7 @@ local Elianna = Class('Elianna', Vendor, {
 })
 
 function Elianna.getters:note()
-
     local n = format('\124T1394953:0\124t \124cFF00FF00[%s]\124r', L['dream_energy_name'])
-
     local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(2649)
     local q = currencyInfo.quantity
     local m = currencyInfo.maxQuantity

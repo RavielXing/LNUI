@@ -696,4 +696,4 @@ end
 if MySlot.regevent then
     Share.Init()
 end
-
+

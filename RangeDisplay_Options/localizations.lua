@@ -206,4 +206,3 @@ L["Warning Sound"] = "警告音效"
 L["Warning Sound Name"] = "警告音效名稱"
 L["Width"] = "寬度"
 end
-
