@@ -199,11 +199,14 @@ end
 function P:EnableOrDisableAddOn(addons)
     if(addons) then
         for k, v in pairs(addons) do
-            local origin = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid)>=2
-            if v==1 then
-                if not origin then U1EnableAddOn(k) end
-            else
-                if origin then U1DisableAddOn(k) end
+            -- lnui: 受保护插件不允许被方案关闭
+            if not U1KeepProtectedEnabled(k) then
+                local origin = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid)>=2
+                if v==1 then
+                    if not origin then U1EnableAddOn(k) end
+                else
+                    if origin then U1DisableAddOn(k) end
+                end
             end
         end
     end
@@ -283,7 +286,9 @@ function P:ApplySharedToCurrent()
             U1DB.addons[k] = v
             -- lnui: 修复"开启共享后 LATER 插件位置无法保存/恢复"——
             local info = U1GetAddonInfo and U1GetAddonInfo(k)
-            if info and info.load and info.load ~= "NORMAL" then
+            if U1KeepProtectedEnabled(k) then
+                -- lnui: 受保护插件不允许被共享启停关掉
+            elseif info and info.load and info.load ~= "NORMAL" then
             else
                 local curEnabled = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid) >= 2
                 local wantEnabled = v == 1

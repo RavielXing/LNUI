@@ -1,3 +1,4 @@
+<!-- Tabs directory manifest -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Include file="DataProviders\Manifest.xml" />
   <Include file="ResultsListing\Manifest.xml" />

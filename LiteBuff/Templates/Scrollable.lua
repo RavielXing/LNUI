@@ -128,10 +128,20 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	scrollSnippet = scrollSnippet.."\n"..SURFIX
 
 	local index = SavedIndex(button)
+	local previousCount = button.scrollAttributeCount or 0
+	for i = #spellList + 1, previousCount do
+		button:SetAttribute("spellList"..i, nil)
+	end
+	if button.scrollAttr and button.scrollAttr ~= attr then
+		button:SetAttribute(button.scrollAttr, nil)
+	end
+	button.scrollAttributeCount = #spellList
+	button.scrollAttr = attr
 
 	button:SetAttribute("_onmousewheel", scrollSnippet)
 	button:SetAttribute("index", index)
 	button:SetAttribute("spellCount", #spellList)
+	button:SetAttribute(attr, nil)
 	button:SetAttribute("scrollattr", attr)
 
 	local i

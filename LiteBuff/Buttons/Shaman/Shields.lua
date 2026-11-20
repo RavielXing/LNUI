@@ -8,10 +8,9 @@ local button = addon:CreateActionButton("ShamanShields1", L["shields"], nil, 360
 
 local function RegisterShieldByList()
 	button:SetSpell(192106)
-	if (IsSpellKnown(52127)) then
-		button:SetSpell2(52127)
-		button:SetAttribute("spell2", button.spell2)
-	end
+	local spell2 = IsSpellKnown(52127) and 52127 or nil
+	button:SetSpell2(spell2)
+	button:SetAttribute("spell2", button.spell2)
 	button:SetAttribute("spell", button.spell)
 end
 button:SetFlyProtect("type1", "spell", "type2", "spell")

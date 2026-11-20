@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -8,11 +11,19 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = ns.Map({id = 23, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[33604680] = Rare({
     id = 10826,
-    rewards = {Transmog({item = 16039, type = L['2h_sword']})},
+    rewards = {Transmog({item = 16039, type = L['2h_sword']})}, -- Ta'Kierthan Songblade
     pois = {
         ns.poi.Path({
             33204782, 33454847, 33994885, 34574922, 35244888, 35724838,
@@ -21,52 +32,56 @@ map.nodes[33604680] = Rare({
             34424596, 33914642, 33394685, 33254750, 33234817, 33724863
         })
     }
-})
+}) -- Lord Darkscythe
 
 map.nodes[36026203] = Rare({
     id = 10817,
-    rewards = {Transmog({item = 7479, type = L['leather']})}
-})
+    rewards = {Transmog({item = 7479, type = L['leather']})} -- Ranger Helm
+}) -- Duggan Wildhammer
 
 map.nodes[35652135] = Rare({
     id = 10819,
-    rewards = {Transmog({item = 9970, type = L['plate']})}
-})
+    rewards = {Transmog({item = 9970, type = L['plate']})} -- Embossed Plate Leggings
+}) -- Baron Bloodbane
 
 map.nodes[47392128] = Rare({
     id = 10824,
     rewards = {
-        Transmog({item = 7544, type = L['cloak']}),
-        Transmog({item = 7531, type = L['leather']}),
-        Transmog({item = 7469, type = L['cloth']})
+        Transmog({item = 7544, type = L['cloak']}), -- Champion's Cape
+        Transmog({item = 7531, type = L['leather']}), -- Cabalist Boots
+        Transmog({item = 7469, type = L['cloth']}) -- Regal Leggings
     }
-})
+}) -- Death-Hunter Hawkspear
 
 map.nodes[23497857] = Rare({
     id = 51053,
     note = L['in_crypt'],
-    rewards = {Transmog({item = 7468, type = L['cloth']})}
-})
+    rewards = {Transmog({item = 7468, type = L['cloth']})} -- Regal Robe
+}) -- Quirix
 
 map.nodes[39405560] = Rare({
     id = 50779,
-    rewards = {Transmog({item = 9919, type = L['cloak']})}
-})
+    rewards = {Transmog({item = 9919, type = L['cloak']})} -- Tracker's Cloak
+}) -- Sporeggon
 
 map.nodes[64141211] = Rare({
     id = 10823,
-    rewards = {Transmog({item = 10089, type = L['plate']})}
-})
+    rewards = {Transmog({item = 10089, type = L['plate']})} -- Gothic Sabatons
+}) -- Zul'Brin Warpbranch
 
 map.nodes[79003900] = Rare({
     id = 10821,
-    rewards = {Transmog({item = 9928, type = L['mail']})}
-})
+    rewards = {Transmog({item = 9928, type = L['mail']})} -- Brigade Breastplate
+}) -- Hed'mush the Rotting
 
 map.nodes[55206860] = Rare({
     id = 1843,
-    rewards = {Transmog({item = 7544, type = L['cloak']})}
-})
+    rewards = {Transmog({item = 7544, type = L['cloak']})} -- Champion's Cape
+}) -- Foreman Jerris
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[45602780] = Safari.Bat({
     pois = {
@@ -115,11 +130,11 @@ map.nodes[45602780] = Safari.Bat({
             72006360, 72205360, 72404940, 72605400, 73606100, 73805620
         })
     }
-})
+}) -- Bat
 
 map.nodes[11206560] = Safari.BlackRat({
     pois = {POI({10606400, 11206560, 35008520})}
-})
+}) -- Black Rat
 
 map.nodes[58804500] = Safari.FesteringMaggot({
     pois = {
@@ -154,7 +169,7 @@ map.nodes[58804500] = Safari.FesteringMaggot({
             73405580, 73605560, 74206080
         })
     }
-})
+}) -- Festering Maggot
 
 map.nodes[29806480] = Safari.InfectedFawn({
     pois = {
@@ -206,7 +221,7 @@ map.nodes[29806480] = Safari.InfectedFawn({
             73206540, 73805600
         })
     }
-})
+}) -- Infected Fawn
 
 map.nodes[25206300] = Safari.InfectedSquirrel({
     pois = {
@@ -235,7 +250,11 @@ map.nodes[25206300] = Safari.InfectedSquirrel({
             66603500, 66805040, 67802720, 67804840, 69604860
         })
     }
-})
+}) -- Infected Squirrel
+
+-------------------------------------------------------------------------------
+-------------------------- THE SCAVENGER ACHIEVEMENT --------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[22501660] = ns.node.ScavengerPool(3876)
 map.nodes[26101550] = ns.node.ScavengerPool(3876)

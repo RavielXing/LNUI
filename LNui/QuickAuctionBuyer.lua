@@ -459,12 +459,19 @@ local function GetItemCountSafe(itemID)
     return 0
 end
 
-local function GetItemNameSafe(itemID)
-    if C_Item and C_Item.GetItemInfo then
-        local info = C_Item.GetItemInfo(itemID)
-        return (info and info.itemName) or ("物品" .. tostring(itemID))
+local function GetItemInfoSafe(itemID)
+    if not (C_Item and C_Item.GetItemInfo) then return nil end
+    local itemName, _, itemQuality, itemLevel = C_Item.GetItemInfo(itemID)
+    if type(itemName) == "table" then
+        local info = itemName
+        return info.itemName, info.itemQuality, info.itemLevel
     end
-    return "物品" .. tostring(itemID)
+    return itemName, itemQuality, itemLevel
+end
+
+local function GetItemNameSafe(itemID)
+    local itemName = GetItemInfoSafe(itemID)
+    return itemName or ("物品" .. tostring(itemID))
 end
 
 local function GetItemIconSafe(itemID)
@@ -483,19 +490,13 @@ local function GetItemQualitySafe(itemID)
         local q = C_Item.GetItemQualityByID(itemID)
         if q ~= nil then return q end
     end
-    if C_Item and C_Item.GetItemInfo then
-        local info = C_Item.GetItemInfo(itemID)
-        return (info and info.itemQuality) or 0
-    end
-    return 0
+    local _, itemQuality = GetItemInfoSafe(itemID)
+    return itemQuality or 0
 end
 
 local function GetItemLevelSafe(itemID)
-    if C_Item and C_Item.GetItemInfo then
-        local info = C_Item.GetItemInfo(itemID)
-        return (info and info.itemLevel) or 0
-    end
-    return 0
+    local _, _, itemLevel = GetItemInfoSafe(itemID)
+    return itemLevel or 0
 end
 
 local COLOR_TIP_COUNT_HIGH = {0.72, 0.54, 0.18}
@@ -505,13 +506,10 @@ local function GetItemSearchName(itemID)
     local cached = itemNameCache[itemID]
     if cached then return cached end
 
-    if C_Item and C_Item.GetItemInfo then
-        local info = C_Item.GetItemInfo(itemID)
-        local name = info and info.itemName
-        if name and name ~= "" then
-            itemNameCache[itemID] = name
-            return name
-        end
+    local name = GetItemInfoSafe(itemID)
+    if name and name ~= "" then
+        itemNameCache[itemID] = name
+        return name
     end
     return nil
 end
@@ -955,11 +953,11 @@ end
 local function ShowTab(tabID)
     PanelTemplates_SetTab(frame, tabID)
     for i = 1, #TAB_DEFS do
-        local c = BuildTab(i)
-        if c then
-            if i == tabID then c:Show() else c:Hide() end
-        end
+        local c = tabContents[i]
+        if c and i ~= tabID then c:Hide() end
     end
+    local selected = BuildTab(tabID)
+    if selected then selected:Show() end
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 end
 
@@ -1123,7 +1121,9 @@ frame:SetScript("OnEvent", function(self, event)
         StopWatcher()
         HideAll()
     elseif event == "BAG_UPDATE" then
-        ScheduleRefreshButtons()
+        if frame:IsShown() or minimizeIcon:IsShown() then
+            ScheduleRefreshButtons()
+        end
     elseif event == "PLAYER_LOGIN" then
         RefreshAllButtons()
     end

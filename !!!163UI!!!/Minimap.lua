@@ -267,6 +267,12 @@ function U1_MMBRestoreAll()
 end
 
 local hasGameMenuFrameHeight = false
+local function updateGameMenuHeight(self)
+    local height = GameMenuFrame:GetHeight()
+    if height and height > 0 and self:GetHeight() ~= height then
+        self:SetHeight(height)
+    end
+end
 function U1MMB_CreateContainer()
     local ct = WW:Frame(nil, UUI(), "BackdropTemplate"):Key("mmbct"):TL("$parent", "TR", 13,8):Size(43,200):Backdrop("Interface\\DialogFrame\\UI-DialogBox-Background", nil, 5, 3):un();
     CoreUIDrawBorder(ct, 1, "U1T_InnerBorder", 16, UUI.Tex'UI2-border-inner-corner', 16, true)
@@ -292,6 +298,13 @@ function U1MMB_CreateContainer()
 
     CoreHookScript(ct, "OnHide", U1_MMBOnFrameHide);
     CoreHookScript(ct, "OnShow", U1_MMBOnFrameShow);
+
+    CoreHookScript(GameMenuFrame, "OnShow", function(self)
+        if self.mmbct then updateGameMenuHeight(self.mmbct) end
+    end)
+    hooksecurefunc(GameMenuFrame, "Layout", function(self)
+        if self.mmbct then updateGameMenuHeight(self.mmbct) end
+    end)
 end
 
 function U1MMB_GetContainer()
@@ -299,7 +312,6 @@ function U1MMB_GetContainer()
     return GameMenuFrame:IsVisible() and GameMenuFrame.mmbct or UUI().mmbct;
 end
 
-local function updateGameMenuHeight(self) self:SetHeight(GameMenuFrame:GetHeight()) end
 function U1_MMBUpdateUI()
     local ct = U1MMB_GetContainer();
 
@@ -358,8 +370,7 @@ function U1_MMBUpdateUI()
         PADDING_Y = PADDING_Y + modi
         OFFSET_Y = OFFSET_Y + modi/2
         PADDING_X = PADDING_X + (modi >= 6 and 3 or 0)
-        ct:SetHeight(MAX_HEIGHT)
-        RunOnNextFrameKey(ct, updateGameMenuHeight)
+        updateGameMenuHeight(ct)
     else
         ct:SetHeight(height)
     end

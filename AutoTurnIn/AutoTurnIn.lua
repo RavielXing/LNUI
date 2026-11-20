@@ -52,52 +52,6 @@ AutoTurnIn.defer = {
 	getQuestRewardIndex = nil,
 }
 
-AutoTurnIn.deferredHookActions = {}
-AutoTurnIn.deferredHookTimerPending = false
-AutoTurnIn.deferredHookFrame = CreateFrame("Frame")
-
-function AutoTurnIn:FlushDeferredHookActions()
-	if InCombatLockdown() then
-		self.deferredHookFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-		return
-	end
-
-	self.deferredHookFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
-	local actions = self.deferredHookActions
-	self.deferredHookActions = {}
-
-	for _, action in pairs(actions) do
-		xpcall(action, geterrorhandler())
-	end
-
-	if next(self.deferredHookActions) then
-		self:ScheduleDeferredHookFlush()
-	end
-end
-
-function AutoTurnIn:ScheduleDeferredHookFlush()
-	if self.deferredHookTimerPending then
-		return
-	end
-
-	self.deferredHookTimerPending = true
-	C_Timer.After(0, function()
-		AutoTurnIn.deferredHookTimerPending = false
-		AutoTurnIn:FlushDeferredHookActions()
-	end)
-end
-
-function AutoTurnIn:DeferHookAction(key, action)
-	self.deferredHookActions[key] = action
-	self:ScheduleDeferredHookFlush()
-end
-
-AutoTurnIn.deferredHookFrame:SetScript("OnEvent", function(_, event)
-	if event == "PLAYER_REGEN_ENABLED" then
-		AutoTurnIn:ScheduleDeferredHookFlush()
-	end
-end)
-
 local db
 local defaults = CopyTable(ptable.defaults)
 local function makeWeaponToggle(index, _order)
@@ -302,6 +256,7 @@ local options = {
 							arg = "questlevel",
 							width  = "full",
 							order = 10,
+							set = function(info, v) db[info.arg] = v; AutoTurnIn:QuestLevelHooks() end,
 						},
 						watchlevel = {
 							type = "toggle",
@@ -310,6 +265,7 @@ local options = {
 							arg = "watchlevel",
 							width  = "full",
 							order = 20,
+							set = function(info, v) db[info.arg] = v; AutoTurnIn:QuestLevelHooks() end,
 						},
 						questshare = {
 							type = "toggle",
@@ -1380,18 +1336,44 @@ local function RefreshGossipFrameState()
 	end
 end
 
-local function DeferQuestFrameRefresh()
-	AutoTurnIn:DeferHookAction("quest-frame", RefreshQuestFrameState)
+-- 不再 hook QuestFrame/GossipFrame 的 Show/Hide：hooksecurefunc 会把插件代码插进
+-- 暴雪执行流，框体显隐之后常紧跟 UIParent_ManageFramePositions 一类会驱动追踪器
+-- MarkDirty 的调用，被插脏后下一帧排版在 ShouldShowMawBuffs() 里读 secret 光环报错
+-- （WoWUIBugs #882）。这里改成只读轮询，不往暴雪执行流里插任何代码。
+local frameWatcher = CreateFrame("Frame")
+local frameWatcherElapsed = 0
+local questFrameShown, gossipFrameShown
+
+local function IsFrameShown(frame)
+	local shown = frame:IsShown()
+	if IsSecretValue(shown) then
+		return nil
+	end
+	return shown
 end
 
-local function DeferGossipFrameRefresh()
-	AutoTurnIn:DeferHookAction("gossip-frame", RefreshGossipFrameState)
+local function WatchFrames()
+	local shown = IsFrameShown(QuestFrame)
+	if shown ~= nil and shown ~= questFrameShown then
+		questFrameShown = shown
+		RefreshQuestFrameState()
+	end
+
+	shown = IsFrameShown(GossipFrame)
+	if shown ~= nil and shown ~= gossipFrameShown then
+		gossipFrameShown = shown
+		RefreshGossipFrameState()
+	end
 end
 
-hooksecurefunc(QuestFrame, "Hide", DeferQuestFrameRefresh)
-hooksecurefunc(GossipFrame, "Hide", DeferGossipFrameRefresh)
-hooksecurefunc(QuestFrame, "Show", DeferQuestFrameRefresh)
-hooksecurefunc(GossipFrame, "Show", DeferGossipFrameRefresh)
+frameWatcher:SetScript("OnUpdate", function(_, elapsed)
+	frameWatcherElapsed = frameWatcherElapsed + elapsed
+	if frameWatcherElapsed < 0.2 then
+		return
+	end
+	frameWatcherElapsed = 0
+	WatchFrames()
+end)
 
 function AutoTurnIn:dump(o)
 	DevTools_Dump(o, "value");

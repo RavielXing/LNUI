@@ -228,7 +228,7 @@ end
 
 local function Button_FindAura(self, unit, mine)
 	if not unit then return end
-	if unit ~= "player" and C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then return end
+	if addon:AreUnitAurasSecret(unit) then return end
 
 	local spellID = addon:ResolveSpellID(self.auraName or self.spell)
 	local conflictsById = self.conflictsById
@@ -345,6 +345,19 @@ local fake_icon2 = setmetatable({}, {
 		return noop
 	end,
 })
+
+local function ApplyButtonTemplate(button, flagList, flag, applied)
+	if applied[flag] then return end
+	applied[flag] = true
+	local data = templates.GetRegisteredTemplate(flag)
+	if not data then return end
+	for other in pairs(data.others) do
+		if flagList[other] then
+			ApplyButtonTemplate(button, flagList, other, applied)
+		end
+	end
+	data.func(button)
+end
 
 local lastButton
 function templates.CreateActionButton(key, category, title, duration, ...)
@@ -499,11 +512,9 @@ function templates.CreateActionButton(key, category, title, duration, ...)
 	button.RequireGroupSpell = templates.ButtonRequireGroupSpell
 
 	button.flagList = templates.ParseFlags(...)
+	local appliedTemplates = {}
 	for flag in pairs(button.flagList) do
-		local data = templates.GetRegisteredTemplate(flag)
-		if data then
-			data.func(button)
-		end
+		ApplyButtonTemplate(button, button.flagList, flag, appliedTemplates)
 	end
 
 	button.__163_UpdateButton = Button_UpdateButton_163

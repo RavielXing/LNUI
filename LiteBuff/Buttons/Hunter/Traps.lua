@@ -17,6 +17,7 @@ local activatedTraps = {}
 
 local function RegisterTrap(id, duration, trapType, auraFlag)
 	local data = addon:BuildSpellList(spellList, id)
+	if not data then return end
 	data.duration = duration
 	data.origDuration = duration
 	data.trapType = trapType

@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.CallbackRegistry = CreateFromMixins(CallbackRegistryMixin)
@@ -50,7 +51,7 @@ function addonTable.Core.GetDesignByName(name)
       if text:sub(1, 1) == "{" then
         _, design = pcall(C_EncodingUtil.DeserializeJSON, text)
       else
-        local _, decoded = pcall(C_EncodingUtil.DecodeBase64, text:sub(9))
+        local _, decoded = pcall(C_EncodingUtil.DecodeBase64, text:sub(9)) -- !PLATY!1!
         local _, decompressed = pcall(C_EncodingUtil.DecompressString, decoded)
         _, design = pcall(C_EncodingUtil.DeserializeCBOR, decompressed)
       end

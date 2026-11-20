@@ -9,7 +9,7 @@
 ## Category-zhTW: 管理
 ## Author: warbaby(爱不易), 雪白的黑牛（老农整合包）
 ## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, LNuiVersionCheckerDB
-## Version: v20261118
+## Version: v20261120
 
 VersionChecker.lua
 touxiang.lua
@@ -61,3 +61,4 @@ DamageValue.lua
 daojishi.lua
 AdventureJournalSetsFix.lua
 ActionBar.lua
+ArcaneMage.lua

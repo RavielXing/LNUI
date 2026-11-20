@@ -1,8 +1,30 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 
 local HBD = LibStub('HereBeDragons-2.0')
 local HBDPins = LibStub('HereBeDragons-Pins-2.0')
+
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
+--[[
+
+Base class for all maps.
+
+    id (integer): MapID value for this map
+    intro (Node): An intro node to display when phased
+    patch (integer): Only add map/nodes if current patch is new enough (default: Classic)
+    phased (boolean): If false, hide all nodes except the intro node.
+    settings (boolean): Create a settings panel for this map (default: false).
+    secret (boolean): Mark this map as restricted content whose unit names are
+        secret values, so npc references in its node text are preloaded
+        (default: false).
+
+--]]
 
 local Map = Class('Map', nil, {
     id = 0,
@@ -32,6 +54,7 @@ function Map:Initialize(attrs)
             end
         })
 
+        -- auto-register this map
         if ns.maps[self.id] then
             error('Map already registered: ' .. self.id)
         end
@@ -55,8 +78,11 @@ function Map:AddNode(coord, node)
 
     for _, group in pairs(node.group) do
         if group ~= ns.groups.QUEST then
+            -- Initialize group defaults and UI controls for this map if the group does
+            -- not inherit its settings and defaults from a parent map
             if self.settings then ns.CreateGroupOptions(self, group) end
 
+            -- Keep track of all groups associated with this map
             if not self.groups[group.name] then
                 self.groups[#self.groups + 1] = group
                 self.groups[group.name] = true
@@ -66,7 +92,9 @@ function Map:AddNode(coord, node)
 
     rawset(self.nodes, coord, node)
 
+    -- Add node to each parent map ID requested
     if node.parent then
+        -- Calculate world coordinates for the node
         local x, y = HandyNotes:getXY(coord)
         local wx, wy = HBD:GetWorldCoordinatesFromZone(x, y, self.id)
         if not (wx and wy) then
@@ -74,6 +102,7 @@ function Map:AddNode(coord, node)
                 format('Missing world coords: (%d: %d) => ???', self.id, coord))
         end
         for i, parent in ipairs(node.parent) do
+            -- Calculate parent zone coordinates and add node
             local px, py = HBD:GetZoneCoordinatesFromWorld(wx, wy, parent.id)
             if not (px and py) then
                 error(format('Missing map coords: (%d: %d) => (%d: ???)',
@@ -110,10 +139,13 @@ function Map:CanFocus(node)
 end
 
 function Map:CanDisplay(node, coord, minimap)
+    -- Check if the zone is still phased
     if node ~= self.intro and not self.phased then return false end
 
+    -- Minimap may be disabled for this node
     if not node.minimap and minimap then return false end
 
+    -- Node may be faction restricted
     if node.faction and node.faction ~= ns.faction then return false end
 
     return true
@@ -122,13 +154,17 @@ end
 function Map:IsNodeEnabled(node, coord, minimap)
     local db = ns.addon.db
 
+    -- Check for dev force enable
     if ns:GetOpt('force_nodes') or ns.dev_force then return true end
 
+    -- Check if we've been hidden by the user
     if db.char[self.id .. '_coord_' .. coord] then return false end
 
+    -- Check if the node is disabled in the current context
     if not self:CanDisplay(node, coord, minimap) then return false end
 
     for _, group in pairs(node.group) do
+        -- Check if group is enable and checked/unchecked and then check for prerequisites and quest (or custom) completion
         if group:IsEnabled() and group:GetDisplay(self.id) then
             return node:IsEnabled()
         end
@@ -139,12 +175,14 @@ end
 
 function Map:Prepare()
     for coord, node in pairs(self.nodes) do
+        -- prepare each node once to ensure its dependent data is loaded
         if not node._prepared then
             node:Prepare()
             node._prepared = true
         end
     end
 
+    -- Sort groups by type, order and name
     table.sort(self.groups, function(a, b)
         if a.type ~= b.type then return a.type < b.type end
         if a.order ~= b.order then return a.order < b.order end
@@ -167,6 +205,10 @@ end
 
 function Map:IsFocused(coord) return self.focused[coord] end
 function Map:IsHovered(coord) return self.hovered[coord] end
+
+-------------------------------------------------------------------------------
+---------------------------- MINIMAP DATA PROVIDER ----------------------------
+-------------------------------------------------------------------------------
 
 local MinimapPinsKey = ADDON_NAME .. 'MinimapPins'
 local MinimapDataProvider = CreateFrame('Frame', ADDON_NAME .. 'MinimapDP')
@@ -195,7 +237,7 @@ end
 function MinimapDataProvider:AcquirePin(template, ...)
     local pin = next(self.pool)
     if pin then
-        self.pool[pin] = nil
+        self.pool[pin] = nil -- remove it from the pool
     else
         pin = CreateFrame('Button', ADDON_NAME .. 'Pin' .. (#self.pins + 1),
             Minimap, template)
@@ -209,6 +251,7 @@ function MinimapDataProvider:AcquirePin(template, ...)
 end
 
 function MinimapDataProvider:RefreshAllData()
+    -- Skip refresh if rotate minimap is on and we failed to get a facing value
     if GetCVar('rotateMinimap') == '1' and self.facing == nil then return end
 
     HBDPins:RemoveAllMinimapIcons(MinimapPinsKey)
@@ -223,12 +266,14 @@ function MinimapDataProvider:RefreshAllData()
             local hovered = map:IsHovered(coord)
 
             if focused or hovered then
+                -- If this icon has a glow enabled, render it
                 local glow = node:GetGlow(map.id, true, focused)
                 if glow then
-                    glow[1] = coord
+                    glow[1] = coord -- update POI coord for this placement
                     glow:Render(self, MinimapPinTemplate)
                 end
 
+                -- Render any POIs this icon has registered
                 if node.pois then
                     for i, poi in ipairs(node.pois) do
                         if poi:IsEnabled() then
@@ -282,6 +327,8 @@ function MinimapPinMixin:OnReleased()
 end
 
 function MinimapPinMixin:UpdateRotation()
+    -- If the pin has a rotation, its original value will be stored in the
+    -- `rotation` attribute. Update to accommodate player facing.
     if self.rotation == nil or self.provider.facing == nil then return end
     self.texture:SetRotation(self.rotation + math.pi * 2 - self.provider.facing)
 end
@@ -302,6 +349,10 @@ ns.addon:RegisterEvent('MINIMAP_UPDATE_ZOOM',
 ns.addon:RegisterEvent('CVAR_UPDATE', function(_, varname)
     if varname == 'ROTATE_MINIMAP' then MinimapDataProvider:RefreshAllData() end
 end)
+
+-------------------------------------------------------------------------------
+--------------------------- WORLD MAP DATA PROVIDER ---------------------------
+-------------------------------------------------------------------------------
 
 local WorldMapDataProvider = CreateFromMixins(MapCanvasDataProviderMixin)
 local WorldMapPinTemplate = ADDON_NAME .. 'WorldMapPinTemplate'
@@ -330,12 +381,14 @@ function WorldMapDataProvider:RefreshAllData(fromOnShow)
             local hovered = map:IsHovered(coord)
 
             if focused or hovered then
+                -- If this icon has a glow enabled, render it
                 local glow = node:GetGlow(map.id, false, focused)
                 if glow then
-                    glow[1] = coord
+                    glow[1] = coord -- update POI coord for this placement
                     glow:Render(self:GetMap(), WorldMapPinTemplate)
                 end
 
+                -- Render any POIs this icon has registered
                 if node.pois then
                     for i, poi in ipairs(node.pois) do
                         if poi:IsEnabled() then
@@ -346,9 +399,12 @@ function WorldMapDataProvider:RefreshAllData(fromOnShow)
             elseif _G['HandyNotes_ZarPluginsDevelopment'] and
                 (ns.IsInstance(node, ns.node.Rare) or
                     ns.IsInstance(node, ns.node.Treasure)) and not node.quest then
+                -- Special red glow for certain common node types missing quest IDs
+                -- This helps highlight things that still need to be looted/killed
+                -- during development of new patches.
                 local glow = node:GetGlow(map.id, false)
                 if glow then
-                    glow[1] = coord
+                    glow[1] = coord -- update POI coord for this placement
                     glow.r, glow.g, glow.b = 1, 0, 0
                     glow:Render(self:GetMap(), WorldMapPinTemplate)
                 end
@@ -358,6 +414,8 @@ function WorldMapDataProvider:RefreshAllData(fromOnShow)
 end
 
 function WorldMapPinMixin:OnLoad()
+    -- The MAP_HIGHLIGHT frame level is well below the level standard
+    -- HandyNotes pins use, preventing mouseover conflicts
     self:UseFrameLevelType('PIN_FRAME_LEVEL_MAP_HIGHLIGHT')
 end
 
@@ -385,6 +443,8 @@ function WorldMapPinMixin:OnReleased()
 end
 
 function WorldMapPinMixin:ApplyFrameLevel()
+    -- Allow frame level adjustments in POIs even if the current frame level
+    -- type has a range of only 1 frame level
     MapCanvasPinMixin.ApplyFrameLevel(self)
     self:SetFrameLevel(self:GetFrameLevel() + self.frameOffset)
 end
@@ -394,6 +454,14 @@ function WorldMapPinMixin:OnMouseEnter()
 end
 
 function WorldMapPinMixin:OnMouseLeave() GameTooltip:Hide() end
+
+-------------------------------------------------------------------------------
+------------------------------- HANDYNOTES HOOKS ------------------------------
+-------------------------------------------------------------------------------
+
+-- HandyNotes removes its data provider from the world map when the global
+-- enable/disable checkbox is toggled at the top of its UI window. We need
+-- to do the same thing here or our paths will still display.
 
 local OnEnable = HandyNotes.OnEnable
 local OnDisable = HandyNotes.OnDisable
@@ -410,6 +478,8 @@ function HandyNotes:OnDisable()
         WorldMapFrame:RemoveDataProvider(WorldMapDataProvider)
     end
 end
+
+-------------------------------------------------------------------------------
 
 ns.Map = Map
 ns.MinimapDataProvider = MinimapDataProvider

@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -8,24 +11,36 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = ns.Map({id = 199, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[42004260] = Rare({
     id = 5863,
     rewards = {
-        Transmog({item = 1539, type = L['staff']}),
-        Transmog({item = 6564, type = L['cloak']})
+        Transmog({item = 1539, type = L['staff']}), -- Gnarled Hermit's Staff
+        Transmog({item = 6564, type = L['cloak']}) -- Shimmering Cloak
     },
     pois = {POI({42003780, 44204200})}
-})
+}) -- Geopriest Gukk'rok
 
 map.nodes[47808860] = Rare({
     id = 5849,
     faction = 'Horde',
     rewards = {
-        Transmog({item = 4785, type = L['cloth']})
+        Transmog({item = 4785, type = L['cloth']}) -- Brimstone Belt
     }
-})
+}) -- Digger Flameforge <Excavation Specialist>
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[47805160] = Safari.Adder({
     pois = {
@@ -36,11 +51,11 @@ map.nodes[47805160] = Safari.Adder({
             47808160, 48006260, 50607420, 51605100, 51805480
         })
     }
-})
+}) -- Adder
 
 map.nodes[47805160] = Safari.CheetahCub({
     pois = {POI({41001740, 41002040, 41002060, 41201800})}
-})
+}) -- Cheetah Cub
 
 map.nodes[46203280] = Safari.EmeraldBoa({
     pois = {
@@ -59,7 +74,7 @@ map.nodes[46203280] = Safari.EmeraldBoa({
             55404140, 55404440, 56004140
         })
     }
-})
+}) -- Emerald Boa
 
 map.nodes[45604220] = Safari.GiraffeCalf({
     pois = {
@@ -85,7 +100,7 @@ map.nodes[45604220] = Safari.GiraffeCalf({
             51405440, 51605360
         })
     }
-})
+}) -- Giraffe Calf
 
 map.nodes[44807260] = Safari.PrairieDog({
     pois = {
@@ -104,7 +119,7 @@ map.nodes[44807260] = Safari.PrairieDog({
             49407600, 50207720
         })
     }
-})
+}) -- Prairie Dog
 
 map.nodes[45403540] = Safari.SmallFrog({
     pois = {
@@ -126,4 +141,4 @@ map.nodes[45403540] = Safari.SmallFrog({
             54804500, 55004340, 55204220, 55204420, 55404140, 55604280, 56004140
         })
     }
-})
+}) -- Small Frog

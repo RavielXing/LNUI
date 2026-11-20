@@ -48,7 +48,6 @@ local button = addon:CreateActionButton('MagePortal', '传送门', nil, nil, 'DU
 local _scrollSnippet = [[
     local spell2 = self:GetAttribute('spell2List'..index)
     self:SetAttribute('spell2', spell2)
-    self:CallMethod('SetSpell2', spell2)
 ]]
 
 button:SetFlyProtect()
@@ -82,8 +81,8 @@ local update = function()
     table.sort(knownPairs, function(a, b) return a.tele > b.tele end)
 
     for _, pair in ipairs(knownPairs) do
-        addon:BuildSpellList(spellList, pair.tele)
-        addon:BuildSpellList(spellList2, pair.portal)
+        addon:BuildSpellList(spellList, pair.portal)
+        addon:BuildSpellList(spellList2, pair.tele)
     end
 
     if(#spellList > 0) then
@@ -91,12 +90,13 @@ local update = function()
             button:SetAttribute('spell2List'..count, tbl.spell)
         end
 
-        if(not button:IsShown()) then button:Show() end
+        if not button:GetAttribute("disabled") and not button:IsShown() then button:Show() end
         button:SetScrollable(spellList, 'spell1', _scrollSnippet)
         button.spellList2 = spellList2
         button:__163_UpdateButton()
         button:__UpdateScrollAttr_163()
         button:InvokeMethod'OnTalentSwitch'
+        button:SetAttribute('spell2', button.spell2)
     else
         if(button:IsShown()) then button:Hide() end
     end

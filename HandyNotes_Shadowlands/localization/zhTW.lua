@@ -2,8 +2,16 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
 
+-------------------------------------------------------------------------------
+---------------------------------- COVENANTS ----------------------------------
+-------------------------------------------------------------------------------
+
 L['covenant_required'] = '需要 %s 誓盟成員。'
 L['anima_channeled'] = '靈魄連接到 %s'
+
+-------------------------------------------------------------------------------
+--------------------------------- SHADOWLANDS ---------------------------------
+-------------------------------------------------------------------------------
 
 L['squirrels_note'] = '你必須對小動物而不是戰寵使用表情 /love'
 L['options_icons_squirrels'] = '{achievement:14731}'
@@ -11,6 +19,10 @@ L['options_icons_squirrels_desc'] = '顯示 {achievement:14731} 成就中小動�
 
 L['options_icons_safari'] = '{achievement:14867}'
 L['options_icons_safari_desc'] = nil
+
+-------------------------------------------------------------------------------
+---------------------------------- ARDENWEALD ---------------------------------
+-------------------------------------------------------------------------------
 
 L['deifir_note'] = '騎上圈內的稀有並使用 {spell:319566} 和 {spell:319575} 使其減速和昏迷。'
 L['faeflayer_note'] = '瀑布後面隱藏的小洞穴內。'
@@ -138,6 +150,10 @@ L['soulshape_well_fed_cat_note'] = [[
 
 和 {npc:181582} 交談後吃飽的貓的選項會立刻變為可使用的
 ]]
+
+-------------------------------------------------------------------------------
+----------------------------------- BASTION -----------------------------------
+-------------------------------------------------------------------------------
 
 L['aegeon_note'] = '在附近區域殺死敵人直到執法者艾吉昂作為增援刷新'
 L['ascended_council_note'] = '與其他四名玩家，同時點擊五個神廟的暮鐘召喚志士試煉場的 {npc:170899}。'
@@ -277,6 +293,10 @@ L['zolla_note'] = '我們非常嚴肅看待我們的防禦。無論大小，我�
 
 L['soulshape_otter_soul'] = '選取目標 {npc:181682} 並使用表情 /hug'
 
+-------------------------------------------------------------------------------
+----------------------------------- KORTHIA -----------------------------------
+-------------------------------------------------------------------------------
+
 L['carriage_crusher_note'] = '跟隨 {npc:180182} 進入淵喉並且防禦他直到 {npc:180246} 來進攻.'
 L['chamber_note'] = '使用從 {npc:178257} 取得的 {item:186718} 來修理古老傳送器. 使用維修好的古老傳送器來進入房間.'
 L['consumption_note'] = [[
@@ -359,6 +379,10 @@ L['options_icons_mawsworn_cache_desc'] = '顯示淵誓儲物箱的位置'
 L['options_icons_mawsworn_cache'] = '淵誓儲物箱 (每日)'
 L['options_icons_nest_materials_desc'] = '顯示不尋常材料之巢的位置'
 L['options_icons_nest_materials'] = '不尋常材料之巢 (每日)'
+
+-------------------------------------------------------------------------------
+---------------------------------- MALDRAXXUS ---------------------------------
+-------------------------------------------------------------------------------
 
 L['chelicerae_note'] = '摧毀 {npc:159885} 後啟動稀有。'
 L['deepscar_note'] = '可能出現在苦痛劇場的多個入口。'
@@ -470,6 +494,10 @@ L['options_icons_crypt_couture_desc'] = '{achievement:14763} 成就中自訂死�
 
 L['soulshape_saurid_note'] = '在一個小洞窟內. 選取目標 {npc:182105} 並使用表情 /bow'
 
+-------------------------------------------------------------------------------
+---------------------------------- REVENDRETH ---------------------------------
+-------------------------------------------------------------------------------
+
 L['amalgamation_of_filth_note'] = '當世界任務 {wq:苦差事：拆除小隊} 可做時點選一個垃圾箱並使用 {spell:324115} 進入水裡。'
 L['amalgamation_of_light_note'] = '移動全部三個鏡子陷阱釋放稀有。'
 L['amalgamation_of_sin_note'] = '在世界任務 {wq:召喚你的罪孽} 的期間拾取能量催化劑有機會獲得 {item:180376} 並使用它來召喚稀有。'
@@ -577,6 +605,10 @@ L['spectral_feed_note'] = [[
 |cFFFF8C00{item:187811} 會持續10分鐘並且需要60分鐘重生|r
 ]]
 
+-------------------------------------------------------------------------------
+----------------------------------- THE MAW -----------------------------------
+-------------------------------------------------------------------------------
+
 L['return_to_the_maw'] = '重返淵喉'
 L['maw_intro_note'] = '從 {npc:162804} 開始指引任務線以解鎖淵喉的稀有和事件。'
 
@@ -636,6 +668,7 @@ L['box_of_torments_note'] = '在悲慘之牢下方開啟 {npc:173837}.'
 L['tormentors_notes_note'] = '拾取 {npc:173811} 的屍體.'
 L['words_of_warden_note'] = '在一些罐子後面的石頭上檢查 {npc:173841}.'
 
+-- Locations given relative to a map area name
 L['nexus_area_calcis_branch'] = nil
 L['nexus_area_calcis_crystals'] = nil
 L['nexus_area_cradle_bridge'] = nil
@@ -651,6 +684,7 @@ L['nexus_area_torment_rock'] = nil
 L['nexus_area_zone_edge'] = nil
 L['nexus_area_zovaal_edge'] = nil
 L['nexus_area_zovaal_wall'] = nil
+-- Locations given relative to a named cave/cavern
 L['nexus_cave_anguish_lower'] = nil
 L['nexus_cave_anguish_outside'] = nil
 L['nexus_cave_anguish_upper'] = nil
@@ -665,6 +699,7 @@ L['nexus_cave_ledge'] = nil
 L['nexus_cave_prodigum'] = nil
 L['nexus_cave_soulstained'] = nil
 L['nexus_cave_torturer'] = nil
+-- Locations given relative to a named NPC
 L['nexus_npc_akros'] = nil
 L['nexus_npc_dekaris'] = nil
 L['nexus_npc_dolos'] = nil
@@ -677,11 +712,13 @@ L['nexus_npc_portal'] = nil
 L['nexus_npc_talaporas'] = nil
 L['nexus_npc_thanassos'] = nil
 L['nexus_npc_willbreaker'] = nil
+-- Locations given relative to the main path/road nearby
 L['nexus_road_below'] = nil
 L['nexus_road_cave'] = nil
 L['nexus_road_mawrats'] = nil
 L['nexus_road_next'] = nil
 L['nexus_room_ramparts'] = nil
+-- Random locations described as best as possible
 L['nexus_misc_crystal_ledge'] = nil
 L['nexus_misc_floating_cage'] = nil
 L['nexus_misc_below_ramparts'] = nil
@@ -775,6 +812,10 @@ L['kyrian_assault_note'] = '{item:185993} 在每次進攻戰可拾取一次'
 L['kyrian_assault_quantity_note1'] = '狡狐已找到'
 L['kyrian_assault_quantity_note2'] = '在熔爐附近跳舞'
 
+-------------------------------------------------------------------------------
+---------------------- TORGHAST, THE TOWER OF THE DAMNED ----------------------
+-------------------------------------------------------------------------------
+
 L['torghast_the_tower_of_the_damned'] = '『譴罪之塔』托迦司'
 L['torghast_reward_sublabel'] = '|cFFFF8C00大多數區域共享獎勵|r'
 L['torghast_boss_note'] = '由通過 |cffffff00『譴罪之塔』托迦司|r 後的各個首領掉落'
@@ -813,6 +854,10 @@ L['many_many_things_section'] = '完成 |cffffff00[{achievement:15079}]|r'
 
 L['the_runecarver'] = '{npc:164937}'
 L['clearing_the_fog_suffix'] = '記憶已解鎖'
+
+-------------------------------------------------------------------------------
+-------------------------------- ZERETH MORTIS --------------------------------
+-------------------------------------------------------------------------------
 
 local HIDDEN_ALCOVE = [[
 要到達 |cFFFFFD00%s密室|r:

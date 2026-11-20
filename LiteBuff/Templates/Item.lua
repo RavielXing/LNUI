@@ -49,6 +49,7 @@ local function Button_OnBagUpdate(self)
 		self.itemId, self.itemName, self.itemIcon = nil
 		self.itemCount = 0
 		self.itemCooldownExpires = 0
+		self.icon.cooldown:Hide()
 	end
 
 	self:UpdateTimer()

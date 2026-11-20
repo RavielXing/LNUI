@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -53,7 +54,6 @@ L["CATEGORY_GROUPS"] = "Category groups"
 L["RESET_POSITIONS"] = "Reset Positions"
 L["LOCK_WINDOWS"] = "Lock windows"
 L["CHANGE_WINDOW_ANCHORS"] = "Change window anchors"
-L["SHOW_SORT_BUTTON"] = "Show sort button"
 L["ITEM_QUALITY"] = "Item Quality"
 L["ITEM_TYPE"] = "Item Type"
 L["ITEM_NAME"] = "Item Name"
@@ -860,6 +860,7 @@ L["XS_BAGS"] = "%s 的背包"
 L["XS_BANK"] = "%s 的銀行"
 L["XS_BANK_AND_BAGS"] = "%s 的銀行和背包"
 L["XS_GUILD_BANK"] = "%s 的公會銀行"
+
 
 local L = Locales.zhCN
 L["ACCOUNT_GOLD_X"] = "帐号金币：%s"

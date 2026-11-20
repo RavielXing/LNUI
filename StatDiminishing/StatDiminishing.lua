@@ -1685,7 +1685,7 @@ do
 	local attrElapsed = 0
 	attrHud:SetScript("OnUpdate", function(_, delta)
 		attrElapsed = attrElapsed + delta
-		if attrElapsed < 0.2 then return end
+		if attrElapsed < 0.1 then return end
 		attrElapsed = 0
 		UpdateAttrHud()
 	end)

@@ -15,9 +15,11 @@ function AuctionatorConfigHorizontalRadioButtonGroupMixin:SetupRadioButtons()
         self:RadioSelected(child)
       end
 
+      -- Hacky; only works for strings < 50 in width
       size = size + 50
     end
   end
 
+  -- 8 is for bottom padding
   self:SetSize(size, 48)
 end

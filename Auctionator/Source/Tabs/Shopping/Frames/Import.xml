@@ -38,6 +38,7 @@
         </Anchors>
       </Frame>
 
+      <!-- Action Buttons -->
       <Button parentKey="CloseDialog" inherits="UIPanelCloseButtonNoScripts">
         <Anchors>
           <Anchor point="TOPRIGHT" relativeKey="$parent" relativePoint="TOPRIGHT"/>

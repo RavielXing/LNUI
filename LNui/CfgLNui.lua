@@ -22,6 +22,7 @@ U1RegisterAddon("LNui", {
     title = LOCALE_zhCN and "老农工具箱" or "老农工具箱",
     defaultEnable = 1,
     load = "NORMAL",
+    protected = 1, -- lnui: 与 !!!163UI!!! 一致,本插件不可被停用
     tags = { TAG_MANAGEMENT, TAG_GOOD },
     icon = [[Interface\AddOns\!!!163UI!!!\Textures\UI2-icon]],
     desc = LOCALE_zhCN and "各种贴心小功能" or "各种贴心小功能",
@@ -76,6 +77,16 @@ U1RegisterAddon("LNui", {
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
         tip = LOCALE_zhCN and "说明`在随机或PVP排队界面显示到期时间。" or "說明`在隨機或PVP排隊界面顯示到期時間。",
+    },
+
+    {
+        var = "ArcaneMage",
+        text = LOCALE_zhCN and "奥术涌动倒数提醒" or "奧術涌動倒數提醒",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`奥术涌动剩余4秒提醒：准备奥术之魂321。" or "說明`奧術涌動 剩餘4秒 提醒：準備奧術之魂321。",
     },
 
     {

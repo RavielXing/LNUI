@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
@@ -13,21 +16,28 @@ local Pet = ns.reward.Pet
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+
 local map = Map({id = 109, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 local Lorthander = Class('lorthander', Rare, {
     id = 18697,
     fgroup = 'lorthander',
     rewards = {
-        Achievement({id = 1312, criteria = 4506}),
-        Transmog({item = 31201, slot = L['cloak']})
+        Achievement({id = 1312, criteria = 4506}), -- Bloody Rare
+        Transmog({item = 31201, slot = L['cloak']}) -- Illidari Cloak
     }
-})
+}) -- Chief Engineer Lorthander
 
 map.nodes[59306600] = Lorthander({
     note = L['lorhtander_note_manaforge'],
     pois = {
         Path({ns.poi.Circle({origin = 59306600, radius = 2})})
+        -- POI({58606400, 58806260, 59206240, 59206720, 59806680, 60806560})
     }
 })
 
@@ -50,9 +60,9 @@ local EverCore = Class('evercore', Rare, {
     id = 18698,
     fgroup = 'evercore',
     rewards = {
-        Achievement({id = 1312, criteria = 4511})
+        Achievement({id = 1312, criteria = 4511}) -- Bloody Rare
     }
-})
+}) -- Ever-Core the Punisher
 
 map.nodes[64104821] = EverCore({
     pois = {
@@ -88,13 +98,13 @@ local Nuramoc = Class('nuramoc', Rare, {
     id = 20932,
     fgroup = 'nuramoc',
     rewards = {
-        Achievement({id = 1312, criteria = 4519}),
-        Transmog({item = 31212, slot = L['cloth']}),
-        Transmog({item = 31211, slot = L['leather']}),
-        Transmog({item = 31210, slot = L['mail']}),
-        Transmog({item = 31209, slot = L['plate']})
+        Achievement({id = 1312, criteria = 4519}), -- Bloody Rare
+        Transmog({item = 31212, slot = L['cloth']}), -- Chimaerahide Leggings
+        Transmog({item = 31211, slot = L['leather']}), -- Chimaerahide Pants
+        Transmog({item = 31210, slot = L['mail']}), -- Chimaerascale Legguards
+        Transmog({item = 31209, slot = L['plate']}) -- Chimaerascale Legplates
     }
-})
+}) -- Nuramoc
 
 map.nodes[36572305] = Nuramoc({
     pois = {
@@ -135,6 +145,10 @@ map.nodes[57206020] = Nuramoc({
     pois = {POI({54205980, 56405880, 57206020, 63605880, 65605820})}
 })
 
+-------------------------------------------------------------------------------
+-------------------------------- OUTLAND SAFARI -------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[48407820] = Safari.FledglingNetherRay({
     pois = {
         POI({
@@ -160,7 +174,7 @@ map.nodes[48407820] = Safari.FledglingNetherRay({
             67404640, 67404660, 67406540, 67604640, 67604660, 67606540, 68604500
         })
     }
-})
+}) -- Fledgling Nether Ray
 
 map.nodes[35006480] = Safari.NetherRoach({
     pois = {
@@ -194,7 +208,11 @@ map.nodes[35006480] = Safari.NetherRoach({
             67606440, 68204060, 69804520
         })
     }
-})
+}) -- Nether Roach
+
+-------------------------------------------------------------------------------
+-------------------------------- CRAZY FOR CATS -------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[43523526] = ns.node.Collectible({
     id = 20980,
@@ -207,4 +225,4 @@ map.nodes[43523526] = ns.node.Collectible({
         Pet({item = 29363, id = 136}), Pet({item = 29364, id = 137}),
         Pet({item = 29902, id = 139}), Pet({item = 29958, id = 145})
     }
-})
+}) -- Dealer Rashaad - Siamese Cat

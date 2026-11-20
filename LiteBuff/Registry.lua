@@ -2,11 +2,17 @@
 local type = type
 local tinsert = tinsert
 local ipairs = ipairs
+local InCombatLockdown = InCombatLockdown
 
 local _, addon = ...
 
 function addon:ApplyButtonEnabled(button, enabled)
 	if not button then return end
+	if InCombatLockdown() then
+		button.pendingEnabled = enabled and true or false
+		return
+	end
+	button.pendingEnabled = nil
 	if not enabled then
 		button:Disable()
 	elseif button:IsEnabled() then
@@ -44,7 +50,25 @@ function addon:ApplyButtonEnabledStates()
 	end
 end
 
+function addon:ApplyPendingButtonStates()
+	if InCombatLockdown() then return end
+	if self.pendingSpacing ~= nil then
+		self:SetButtonSpacing(self.pendingSpacing)
+	end
+	for i = 1, #actionButtons do
+		local button = actionButtons[i]
+		if button.pendingEnabled ~= nil then
+			self:ApplyButtonEnabled(button, button.pendingEnabled)
+		end
+	end
+end
+
 function addon:SetButtonSpacing(spacing)
+	if InCombatLockdown() then
+		self.pendingSpacing = spacing
+		return
+	end
+	self.pendingSpacing = nil
 	for i = 2, #actionButtons do
 		local button = actionButtons[i]
 		button:SetAttribute("spacing", spacing)

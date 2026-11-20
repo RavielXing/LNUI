@@ -8,8 +8,9 @@ local function SetFocusHotkey(frame)
 end
 
 local function CreateFrame_Hook(type, name, parent, template)
-	if template == "SecureUnitButtonTemplate" then
-		SetFocusHotkey(_G[name])
+	if template == "SecureUnitButtonTemplate" and name and not InCombatLockdown() then
+		local frame = _G[name]
+		if frame then SetFocusHotkey(frame) end
 	end
 end
 

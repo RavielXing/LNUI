@@ -70,7 +70,8 @@ end
 
 function templates.ButtonRequireSpell(button, id)
 	if type(id) == "number" then
-		local spell = C_Spell.GetSpellInfo(id).name
+		local info = C_Spell.GetSpellInfo(id)
+		local spell = info and info.name
 		if spell then
 			button.OnValidate = Button_OnValidate
 			button:SetAttribute("reqspellid", id)

@@ -2,8 +2,16 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
+-------------------------------------------------------------------------------
+------------------------------------ COMMON -----------------------------------
+-------------------------------------------------------------------------------
+
 L['options_icons_safari'] = 'Kalimdor / Eastern Kingdoms Safari'
 L['options_icons_safari_desc'] = 'Display battle pet locations for the {achievement:6585} and {achievement:6586} achievements.'
+
+-------------------------------------------------------------------------------
+--------------------------------- MOUNT HYJAL ---------------------------------
+-------------------------------------------------------------------------------
 
 L['hyjal_phase0'] = 'Phase 0 - Pre Invasion'
 L['hyjal_phase1'] = 'Phase 1 - Invasion'
@@ -24,7 +32,7 @@ To advance into Phase 4b you need 150 {currency:416} for {quest:29214}.
 
 You earn {currency:416} from daily quests.
 ]]
-L['hyjal_phase5_note'] = 'To advance into Phase 5 you need to complete {quest:29215} and {quest:29182}.'
+L['hyjal_phase5_note'] = 'To advance into Phase 5 you need to complete {quest:29215} and {quest:29182}.' -- review
 
 L['portal_molten_front'] = 'Portal to the Molten Front'
 L['portal_mount_hyjal'] = 'Portal to Mount Hyjal'
@@ -63,8 +71,8 @@ While on the quest {daily:29147}, obtain 65 stacks of {spell:100957}.
 ]]
 
 L['angry_little_squirrel_note'] = 'Pull an enemy to the tree and an {npc:52195} will bonk on its head.'
-L['hyjal_bear_cub_note'] = 'While on the quest {daily:29161}, throw a {npc:52688} on a {npc:52795}'
-L['child_of_tortolla_note'] = 'While on the quest {daily:29101}, instead of punting a turtle into the water, punt it at a {npc:52219}.'
+L['hyjal_bear_cub_note'] = 'While on the quest {daily:29161}, throw a {npc:52688} on a {npc:52795}' -- review
+L['child_of_tortolla_note'] = 'While on the quest {daily:29101}, instead of punting a turtle into the water, punt it at a {npc:52219}.' -- review
 L['ready_for_raiding_2_note'] = 'Slay the following {title:Lieutenant of Flame} in {location:Ragnaros\' Reach} without getting hit by their special attacks.'
 L['flawless_victory_note'] = 'Solo kill a {npc:52552} without taking any damage from {spell:97243} or {spell:96688}.'
 L['gang_war_note'] = 'Win a duel in {location:Sethria\'s Roost} while on the quest {daily:29128}.'
@@ -89,6 +97,10 @@ L['options_icons_death_from_above_desc'] = 'Displays the locations for the {achi
 L['options_icons_infernal_ambassadors_desc'] = 'Displays the locations for the {achievement:5869} achievement.'
 L['options_icons_fireside_chat_desc'] = 'Displays the locations of NPCs for the {achievement:5870} achievement.'
 L['options_icons_molten_flow_master_desc'] = 'Displays the locations for the {achievement:5871} achievement.'
+
+-------------------------------------------------------------------------------
+----------------------------------- DEEPHOLM ----------------------------------
+-------------------------------------------------------------------------------
 
 L['portal_to_therazane'] = 'Portal to Therazane\'s Throne'
 L['portal_to_earth_temple'] = 'Portal to Temple of Earth'
@@ -123,4 +135,16 @@ L['options_icons_fungalophobia_desc'] = 'Displays the quest location for the {ac
 L['options_icons_glop_family_desc'] = 'Displays the quest location for the {achievement:5446} achievement.'
 L['options_icons_rock_lover_desc'] = 'Displays the location and path to {npc:49956} for the {achievement:5449} achievement.'
 
+-------------------------------------------------------------------------------
+----------------------------------- VASHJIR -----------------------------------
+-------------------------------------------------------------------------------
+
 L['options_icons_whale_shark_desc'] = 'Displays the location of {npc:40728} for the {achievement:4975} achievement.'
+
+-------------------------------------------------------------------------------
+------------------------------ TWILIGHT HIGHLANDS -----------------------------
+-------------------------------------------------------------------------------
+
+-------------------------------------------------------------------------------
+------------------------------------ ULDUM ------------------------------------
+-------------------------------------------------------------------------------

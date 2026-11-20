@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
@@ -14,13 +17,19 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
+-------------------------------------------------------------------------------
+
 local map = Map({id = 121, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[40255237] = Rare({
     id = 32447,
     rewards = {
-        Achievement({id = 2257, criteria = 8115}),
-        Transmog({item = 44677, slot = L['plate']})
+        Achievement({id = 2257, criteria = 8115}), -- Frostbitten
+        Transmog({item = 44677, slot = L['plate']}) -- Eternal Observer's Legplates
     },
     pois = {
         Path({40425237, 40425562, 40425887, 40426381}),
@@ -29,47 +38,55 @@ map.nodes[40255237] = Rare({
             45636625, 44146819
         }), Path({29007164, 29007857, 29008280, 25128280, 20608280})
     }
-})
+}) -- Zul'Drak Sentinel
 
 map.nodes[22007060] = Rare({
     id = 32471,
     rewards = {
-        Achievement({id = 2257, criteria = 8116}),
-        Transmog({item = 44686, slot = L['leather']})
+        Achievement({id = 2257, criteria = 8116}), -- Frostbitten
+        Transmog({item = 44686, slot = L['leather']}) -- Ethereal Terror Handwraps
     },
     pois = {
         POI({
             18007060, 26607120, 24807680, 21207980, 23206160, 27205440, 14605680
         })
     }
-})
+}) -- Griegen
 
 local TerrorSpinner = Rare({
     id = 32475,
     fgroup = 'terrorspinner',
     rewards = {
-        Achievement({id = 2257, criteria = 8117}),
-        Transmog({item = 44685, slot = L['mail']})
+        Achievement({id = 2257, criteria = 8117}), -- Frostbitten
+        Transmog({item = 44685, slot = L['mail']}) -- Calcified Web Spaulders
     }
-})
+}) -- Terror Spinner
 
-map.nodes[77204300] = TerrorSpinner
+map.nodes[77204300] = TerrorSpinner -- position confirmed
 map.nodes[81253540] = TerrorSpinner
 map.nodes[71302905] = TerrorSpinner
 map.nodes[71802355] = TerrorSpinner
 map.nodes[60903620] = TerrorSpinner
 map.nodes[52453210] = TerrorSpinner
 
+-------------------------------------------------------------------------------
+------------------- TO ALL THE SQUIRRELS WHO SHARED MY LIFE -------------------
+-------------------------------------------------------------------------------
+
 map.nodes[44976090] = Squirrel({
     id = 6653,
     rewards = {Achievement({id = 2557, criteria = 7})}
-})
+}) -- Huge Toad
 
 map.nodes[44606780] = Collectible({
     id = 28202,
     icon = 132196,
     rewards = {Achievement({id = 2556, criteria = 8})}
-})
+}) -- Zul'Drak Rat
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[58005400] = Safari.ArcticHare({
     pois = {
@@ -79,7 +96,7 @@ map.nodes[58005400] = Safari.ArcticHare({
             71602240, 73801880, 75202260
         })
     }
-})
+}) -- Arctic Hare
 
 map.nodes[27407680] = Safari.HugeToad({
     pois = {
@@ -94,9 +111,9 @@ map.nodes[27407680] = Safari.HugeToad({
             44805700, 44806080, 45006680, 45806280, 46606540
         })
     }
-})
+}) -- Huge Toad
 
-map.nodes[15007420] = Safari.Snake({pois = {POI({15007420, 35206300})}})
+map.nodes[15007420] = Safari.Snake({pois = {POI({15007420, 35206300})}}) -- Snake
 
 map.nodes[41808220] = Safari.WaterWaveling({
     pois = {
@@ -114,7 +131,11 @@ map.nodes[41808220] = Safari.WaterWaveling({
             45608120, 46007820
         })
     }
-})
+}) -- Water Waveling
+
+-------------------------------------------------------------------------------
+-------------------------------- MISCELLANEOUS --------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[48425635] = Node({
     id = 30007,
@@ -123,6 +144,6 @@ map.nodes[48425635] = Node({
     quest = {12932, 12933, 12934, 12935, 12936, 12948},
     questCount = true,
     rewards = {
-        Achievement({id = 4958, criteria = 2})
+        Achievement({id = 4958, criteria = 2}) -- The First Rule of Ring of Blood is You Don't Talk About Ring of Blood
     }
-})
+}) -- Amphitheater of Anguish in Zul'Drak

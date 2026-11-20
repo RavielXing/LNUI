@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -6,21 +9,32 @@ local Map = ns.Map
 local Treasure = ns.node.Treasure
 
 local Achievement = ns.reward.Achievement
+-- local Pet = ns.reward.Pet
+-- local Spacer = ns.reward.Spacer
 
-local atn = Map({id = 2535, settings = false, secret = true})
-local she = Map({id = 2502, settings = false, secret = true})
-local par = Map({id = 2545, settings = false, secret = true})
-local cal = Map({id = 2547, settings = false, secret = true})
-local tdw = Map({id = 2525, settings = false, secret = true})
-local tcr = Map({id = 2504, settings = false, secret = true})
-local gru = Map({id = 2510, settings = false, secret = true})
-local gom = Map({id = 2505, settings = false, secret = true})
-local sks = Map({id = 2528, settings = false, secret = true})
-local skl = Map({id = 2571, settings = false, secret = true})
-local sgp = Map({id = 2506, settings = false, secret = true})
+-- local POI = ns.poi.POI
+-- local Path = ns.poi.Path
 
-local rog = Map({id = 2633, settings = false, secret = true})
-local gni = Map({id = 2635, settings = false, secret = true})
+-------------------------------------------------------------------------------
+
+local atn = Map({id = 2535, settings = false, secret = true}) -- Atal'aman
+local she = Map({id = 2502, settings = false, secret = true}) -- The Shadow Enclave
+local par = Map({id = 2545, settings = false, secret = true}) -- Parhelion Plaza
+local cal = Map({id = 2547, settings = false, secret = true}) -- Collegiate Calamity
+local tdw = Map({id = 2525, settings = false, secret = true}) -- The Darkway
+local tcr = Map({id = 2504, settings = false, secret = true}) -- Twilight Crypts
+local gru = Map({id = 2510, settings = false, secret = true}) -- The Grudge Pit
+local gom = Map({id = 2505, settings = false, secret = true}) -- The Gulf of Memory - (Upper Rootway)
+local sks = Map({id = 2528, settings = false, secret = true}) -- Sunkiller Sanctum (Upper)- or 2540
+local skl = Map({id = 2571, settings = false, secret = true}) -- Sunkiller Sanctum (Lower)
+local sgp = Map({id = 2506, settings = false, secret = true}) -- Shadowguard Point
+
+-- local tor = Map({id = 2507, settings = false}) -- Torment's Rise ?
+
+local rog = Map({id = 2633, settings = false, secret = true}) -- The Ring of Glory
+local gni = Map({id = 2635, settings = false, secret = true}) -- Gnarldor Isle
+
+-------------------------------------------------------------------------------
 
 local SturdyChestCriteria = {
     id = 1,
@@ -42,7 +56,11 @@ local SturdyChest = Class('SturdyChest', Treasure, {
             }
         end
     }
-})
+}) -- Sturdy Chest
+
+-------------------------------------------------------------------------------
+---------------------------------- ATAL'AMAN ----------------------------------
+-------------------------------------------------------------------------------
 
 atn.nodes[48345051] = SturdyChest({
     achievementID = 61863,
@@ -62,6 +80,10 @@ atn.nodes[53006534] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
+-------------------------------------------------------------------------------
+------------------------------ THE SHADOW ENCLAVE -----------------------------
+-------------------------------------------------------------------------------
+
 she.nodes[54598488] = SturdyChest({
     achievementID = 61892,
     quest = 94001,
@@ -79,6 +101,10 @@ she.nodes[55903437] = SturdyChest({
     quest = 94028,
     rlabel = ns.status.Gray('#3')
 })
+
+-------------------------------------------------------------------------------
+------------------------------- PARHELION PLAZA -------------------------------
+-------------------------------------------------------------------------------
 
 par.nodes[09635031] = SturdyChest({
     achievementID = 61893,
@@ -98,6 +124,10 @@ par.nodes[22446108] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
+-------------------------------------------------------------------------------
+----------------------------- COLLEGIATE CALAMITY -----------------------------
+-------------------------------------------------------------------------------
+
 cal.nodes[30951246] = SturdyChest({
     achievementID = 61894,
     quest = 94018,
@@ -115,6 +145,10 @@ cal.nodes[81283209] = SturdyChest({
     quest = 94029,
     rlabel = ns.status.Gray('#3')
 })
+
+-------------------------------------------------------------------------------
+--------------------------------- THE DARKWAY ---------------------------------
+-------------------------------------------------------------------------------
 
 tdw.nodes[53104305] = SturdyChest({
     achievementID = 61895,
@@ -134,6 +168,10 @@ tdw.nodes[41584824] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
+-------------------------------------------------------------------------------
+------------------------------- TWILIGHT CRYPTS -------------------------------
+-------------------------------------------------------------------------------
+
 tcr.nodes[56828579] = SturdyChest({
     achievementID = 61896,
     quest = 94020,
@@ -152,6 +190,10 @@ tcr.nodes[46934989] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
+-------------------------------------------------------------------------------
+-------------------------------- THE GRUDGE PIT -------------------------------
+-------------------------------------------------------------------------------
+
 gru.nodes[69763165] = SturdyChest({
     achievementID = 61897,
     quest = 94022,
@@ -169,6 +211,10 @@ gru.nodes[67535956] = SturdyChest({
     quest = 94021,
     rlabel = ns.status.Gray('#3')
 })
+
+-------------------------------------------------------------------------------
+------------------------------ THE GULF OF MEMORY -----------------------------
+-------------------------------------------------------------------------------
 
 gom.nodes[54232518] = SturdyChest({
     achievementID = 61898,
@@ -189,6 +235,10 @@ gom.nodes[55432615] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
+-------------------------------------------------------------------------------
+------------------------------ SUNKILLER SANCTUM ------------------------------
+-------------------------------------------------------------------------------
+
 sks.nodes[38144902] = SturdyChest({
     achievementID = 61899,
     quest = 94042,
@@ -206,6 +256,10 @@ skl.nodes[60114079] = SturdyChest({
     quest = 94024,
     rlabel = ns.status.Gray('#3')
 })
+
+-------------------------------------------------------------------------------
+------------------------------ SHADOWGUARD POINT ------------------------------
+-------------------------------------------------------------------------------
 
 sgp.nodes[58636052] = SturdyChest({
     achievementID = 61900,
@@ -225,6 +279,10 @@ sgp.nodes[58264151] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
+-------------------------------------------------------------------------------
+------------------------------ THE RING OF GLORY ------------------------------
+-------------------------------------------------------------------------------
+
 rog.nodes[44162260] = SturdyChest({
     achievementID = 63171,
     quest = 96807,
@@ -243,11 +301,15 @@ rog.nodes[48569484] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
+-------------------------------------------------------------------------------
+-------------------------------- GNARLDOR ISLE --------------------------------
+-------------------------------------------------------------------------------
+
 gni.nodes[60446812] = SturdyChest({
     achievementID = 63170,
     quest = 96802,
     rlabel = ns.status.Gray('#1')
-})
+}) -- [Delver's Arcane Golem] mount drop random or fixed?
 
 gni.nodes[52414084] = SturdyChest({
     achievementID = 63170,
@@ -261,16 +323,19 @@ gni.nodes[28674169] = SturdyChest({
     rlabel = ns.status.Gray('#3')
 })
 
+-------------------------------------------------------------------------------
+-------------------------------- DELVE REWARDS --------------------------------
+-------------------------------------------------------------------------------
 local maps = {
-    ns.maps[2395],
-    ns.maps[2393],
-    ns.maps[2424],
-    ns.maps[2413],
-    ns.maps[2405],
-    ns.maps[2444],
-    ns.maps[2437],
-    ns.maps[2536],
-    ns.maps[2512]
+    ns.maps[2395], -- Eversong Woods
+    ns.maps[2393], -- Silvermoon City
+    ns.maps[2424], -- Isle of Quel'Danas
+    ns.maps[2413], -- Harandar
+    ns.maps[2405], -- Voidstorm
+    ns.maps[2444], -- Slayer's Rise
+    ns.maps[2437], -- Zul'Aman
+    ns.maps[2536], -- Atal'Aman
+    ns.maps[2512] -- The Coiled Isle
 }
 
 for _, m in pairs(maps) do
@@ -281,89 +346,90 @@ end
 local DELVE_REWARDS = {
 
     ['the_grudge_pit'] = {
-        Achievement({id = 61897, criteria = SturdyChestCriteria}),
-        Achievement({id = 61724, criteria = {110982, 110983, 110984, 116109}}),
-        Achievement({id = 61713, oneline = true, criteria = {110909}}),
-        Achievement({id = 61716, oneline = true, criteria = {110939}}),
-        Achievement({id = 61719, oneline = true, criteria = {110969}})
+        Achievement({id = 61897, criteria = SturdyChestCriteria}), -- The Grudge Pit Discoveries
+        Achievement({id = 61724, criteria = {110982, 110983, 110984, 116109}}), -- The Grudge Pit Stories
+        Achievement({id = 61713, oneline = true, criteria = {110909}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110939}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110969}}) -- Midnight Delver Tank III
     },
     ['the_darkway'] = {
-        Achievement({id = 61895, criteria = SturdyChestCriteria}),
-        Achievement({id = 61728, criteria = {111009, 111010, 111011}}),
-        Achievement({id = 61713, oneline = true, criteria = {110911}}),
-        Achievement({id = 61716, oneline = true, criteria = {110941}}),
-        Achievement({id = 61719, oneline = true, criteria = {110971}})
+        Achievement({id = 61895, criteria = SturdyChestCriteria}), -- The Darkway Discoveries
+        Achievement({id = 61728, criteria = {111009, 111010, 111011}}), -- The Darkway Stories
+        Achievement({id = 61713, oneline = true, criteria = {110911}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110941}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110971}}) -- Midnight Delver Tank III
     },
     ['collegiate_calamity'] = {
-        Achievement({id = 61894, criteria = SturdyChestCriteria}),
-        Achievement({id = 61726, criteria = {110994, 110995, 110996, 116104}}),
-        Achievement({id = 61713, oneline = true, criteria = {110912}}),
-        Achievement({id = 61716, oneline = true, criteria = {110942}}),
-        Achievement({id = 61719, oneline = true, criteria = {110972}})
+        Achievement({id = 61894, criteria = SturdyChestCriteria}), -- Collegiate Calamity Discoveries
+        Achievement({id = 61726, criteria = {110994, 110995, 110996, 116104}}), -- Collegiate Calamity Stories
+        Achievement({id = 61713, oneline = true, criteria = {110912}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110942}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110972}}) -- Midnight Delver Tank III
     },
     ['parhelion_plaza'] = {
-        Achievement({id = 61893, criteria = SturdyChestCriteria}),
-        Achievement({id = 61725, criteria = {110985, 110986, 110987, 116106}}),
-        Achievement({id = 61713, oneline = true, criteria = {110910}}),
-        Achievement({id = 61716, oneline = true, criteria = {110940}}),
-        Achievement({id = 61719, oneline = true, criteria = {110970}})
+        Achievement({id = 61893, criteria = SturdyChestCriteria}), -- Parhelion Plaza Discoveries
+        Achievement({id = 61725, criteria = {110985, 110986, 110987, 116106}}), -- Parhelion Plaza Stories
+        Achievement({id = 61713, oneline = true, criteria = {110910}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110940}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110970}}) -- Midnight Delver Tank III
     },
     ['the_shadow_enclave'] = {
-        Achievement({id = 61892, criteria = SturdyChestCriteria}),
-        Achievement({id = 61727, criteria = {111003, 111004, 111005, 116105}}),
-        Achievement({id = 61713, oneline = true, criteria = {110906}}),
-        Achievement({id = 61716, oneline = true, criteria = {110937}}),
-        Achievement({id = 61719, oneline = true, criteria = {110967}})
+        Achievement({id = 61892, criteria = SturdyChestCriteria}), -- The Shadow Enclave Discoveries
+        Achievement({id = 61727, criteria = {111003, 111004, 111005, 116105}}), -- The Shadow Enclave Stories
+        Achievement({id = 61713, oneline = true, criteria = {110906}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110937}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110967}}) -- Midnight Delver Tank III
     },
     ['twilight_crypts'] = {
-        Achievement({id = 61896, criteria = SturdyChestCriteria}),
-        Achievement({id = 61730, criteria = {111006, 111007, 111008, 116108}}),
-        Achievement({id = 61713, oneline = true, criteria = {110915}}),
-        Achievement({id = 61716, oneline = true, criteria = {110945}}),
-        Achievement({id = 61719, oneline = true, criteria = {110975}})
+        Achievement({id = 61896, criteria = SturdyChestCriteria}), -- Twilight Crypts Discoveries
+        Achievement({id = 61730, criteria = {111006, 111007, 111008, 116108}}), -- Twilight Crypts Stories
+        Achievement({id = 61713, oneline = true, criteria = {110915}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110945}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110975}}) -- Midnight Delver Tank III
     },
     ['atalaman'] = {
-        Achievement({id = 61863, criteria = SturdyChestCriteria}),
-        Achievement({id = 61729, criteria = {111000, 111001, 111002, 116107}}),
-        Achievement({id = 61713, oneline = true, criteria = {110908}}),
-        Achievement({id = 61716, oneline = true, criteria = {110938}}),
-        Achievement({id = 61719, oneline = true, criteria = {110968}})
+        Achievement({id = 61863, criteria = SturdyChestCriteria}), -- Atal'aman Discoveries
+        Achievement({id = 61729, criteria = {111000, 111001, 111002, 116107}}), -- Atal'aman Stories
+        Achievement({id = 61713, oneline = true, criteria = {110908}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110938}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110968}}) -- Midnight Delver Tank III
     },
     ['shadowguard_point'] = {
-        Achievement({id = 61900, criteria = SturdyChestCriteria}),
-        Achievement({id = 61733, criteria = {110991, 110992, 110993, 116110}}),
-        Achievement({id = 61713, oneline = true, criteria = {110905}}),
-        Achievement({id = 61716, oneline = true, criteria = {110936}}),
-        Achievement({id = 61719, oneline = true, criteria = {110966}})
+        Achievement({id = 61900, criteria = SturdyChestCriteria}), -- Shadowguard Point Discoveries
+        Achievement({id = 61733, criteria = {110991, 110992, 110993, 116110}}), -- Shadowguard Point Stories
+        Achievement({id = 61713, oneline = true, criteria = {110905}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110936}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110966}}) -- Midnight Delver Tank III
     },
     ['sunkiller_sanctum'] = {
-        Achievement({id = 61899, criteria = SturdyChestCriteria}),
-        Achievement({id = 61732, criteria = {110988, 110989, 110990}}),
-        Achievement({id = 61713, oneline = true, criteria = {110913}}),
-        Achievement({id = 61716, oneline = true, criteria = {110943}}),
-        Achievement({id = 61719, oneline = true, criteria = {110973}})
+        Achievement({id = 61899, criteria = SturdyChestCriteria}), -- Sunkiller Sanctum Discoveries
+        Achievement({id = 61732, criteria = {110988, 110989, 110990}}), -- Sunkiller Sanctum Stories
+        Achievement({id = 61713, oneline = true, criteria = {110913}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110943}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110973}}) -- Midnight Delver Tank III
     },
     ['the_gulf_of_memory'] = {
-        Achievement({id = 61898, criteria = SturdyChestCriteria}),
-        Achievement({id = 61731, criteria = {110997, 110998, 110999}}),
-        Achievement({id = 61713, oneline = true, criteria = {110914}}),
-        Achievement({id = 61716, oneline = true, criteria = {110944}}),
-        Achievement({id = 61719, oneline = true, criteria = {110974}})
+        Achievement({id = 61898, criteria = SturdyChestCriteria}), -- The Gulf of Memory Discoveries
+        Achievement({id = 61731, criteria = {110997, 110998, 110999}}), -- The Gulf of Memory Stories
+        Achievement({id = 61713, oneline = true, criteria = {110914}}), -- Midnight Delver Damage Dealer III
+        Achievement({id = 61716, oneline = true, criteria = {110944}}), -- Midnight Delver Healer III
+        Achievement({id = 61719, oneline = true, criteria = {110974}}) -- Midnight Delver Tank III
     },
     ['the_ring_of_glory'] = {
-        Achievement({id = 63171, criteria = SturdyChestCriteria}),
-        Achievement({id = 63436, criteria = {115865, 115866, 115867}})
+        Achievement({id = 63171, criteria = SturdyChestCriteria}), -- The Ring of Glory Discoveries
+        Achievement({id = 63436, criteria = {115865, 115866, 115867}}) -- The Ring of Glory Stories
     },
     ['gnarldor_isle'] = {
-        Achievement({id = 63170, criteria = SturdyChestCriteria}),
-        Achievement({id = 63437, criteria = {115862, 115863, 115864}})
+        Achievement({id = 63170, criteria = SturdyChestCriteria}), -- Gnarldor Isle Discoveries
+        Achievement({id = 63437, criteria = {115862, 115863, 115864}}) -- Gnarldor Isle Stories
     },
     ['torments_rise'] = {
-        Achievement({id = 61797, criteria = {111080, 111081}})
+        Achievement({id = 61797, criteria = {111080, 111081}}) -- My Shady Nemesis
     }
 }
 
 local DELVE_AREA_POIS = {
+    -- NORMAL DELVES ----------------------------------------------------------
     [8433] = DELVE_REWARDS['the_grudge_pit'],
     [8439] = DELVE_REWARDS['the_darkway'],
     [8425] = DELVE_REWARDS['collegiate_calamity'],
@@ -375,6 +441,7 @@ local DELVE_AREA_POIS = {
     [8429] = DELVE_REWARDS['sunkiller_sanctum'],
     [8435] = DELVE_REWARDS['the_gulf_of_memory'],
 
+    -- BOUNTIFUL DELVES -------------------------------------------------------
     [8434] = DELVE_REWARDS['the_grudge_pit'],
     [8440] = DELVE_REWARDS['the_darkway'],
     [8426] = DELVE_REWARDS['collegiate_calamity'],
@@ -386,8 +453,10 @@ local DELVE_AREA_POIS = {
     [8430] = DELVE_REWARDS['sunkiller_sanctum'],
     [8436] = DELVE_REWARDS['the_gulf_of_memory'],
 
+    -- NEMESIS DELVES -----------------------------------------------------------
     [8445] = DELVE_REWARDS['torments_rise'],
 
+    -- 12.1 DELVES -------------------------------------------------------------
     [8761] = DELVE_REWARDS['gnarldor_isle'],
     [8759] = DELVE_REWARDS['gnarldor_isle'],
     [8760] = DELVE_REWARDS['gnarldor_isle'],

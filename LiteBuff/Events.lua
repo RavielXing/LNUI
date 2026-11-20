@@ -23,13 +23,18 @@ local EVENTS_DEF = {
 	BAG_UPDATE_COOLDOWN = { method = "OnBagUpdate" },
 	PLAYER_TALENT_UPDATE = { method = "OnTalentUpdate" },
 	UNIT_STATS = { method = "OnStatsUpdate", arg1 = "player" },
-	RAID_ROSTER_UPDATE = { method = "OnRosterUpdate" },
+	GROUP_ROSTER_UPDATE = { method = "OnRosterChanged" },
+	RAID_ROSTER_UPDATE = { method = "OnRosterChanged" },
 	UNIT_PET = { method = "OnPlayerPet", arg1 = "player" },
 	PLAYER_TOTEM_UPDATE = { method = "OnPlayerPet" },
 }
 
-local inCombat
+local inCombat = InCombatLockdown() and 1 or nil
 local methodPool = {}
+local COMBAT_DEFERRED = {
+	OnSpellUpdate = true,
+	OnTalentSwitch = true,
+}
 
 local function FireAllEvents()
 	for _, data in pairs(EVENTS_DEF) do
@@ -55,6 +60,11 @@ local function CurrentSpecID()
 end
 
 local function OnTalentSwitch()
+	if InCombatLockdown() then
+		methodPool.OnTalentSwitch = 1
+		return
+	end
+
 	local db = addon.chardb.talents
 	if type(db) ~= "table" then
 		db = {}
@@ -81,11 +91,16 @@ local updateElapsed = 0
 local EVENT_THROTTLE = addon.TUNING.eventThrottle
 local function Frame_OnUpdate(self, elapsed)
 	updateElapsed = updateElapsed + elapsed
-	if updateElapsed > EVENT_THROTTLE then
+	if updateElapsed >= EVENT_THROTTLE and next(methodPool) then
 		updateElapsed = 0
-		for method in pairs(methodPool) do
-			NotifyButtons(method)
-			methodPool[method] = nil
+		local pending = methodPool
+		methodPool = {}
+		for method in pairs(pending) do
+			if inCombat and COMBAT_DEFERRED[method] then
+				methodPool[method] = 1
+			else
+				NotifyButtons(method)
+			end
 		end
 	end
 end
@@ -152,7 +167,7 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 		self:SetScript("OnUpdate", Frame_OnUpdate)
 
 	elseif event == "PLAYER_ENTERING_WORLD" then
-		if addon.specID ~= CurrentSpecID() and not InCombatLockdown() then
+		if addon.specID ~= CurrentSpecID() then
 			OnTalentSwitch()
 		end
 		FireAllEvents()
@@ -164,6 +179,13 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		inCombat = nil
+		if addon.ApplyPendingButtonStates then
+			addon:ApplyPendingButtonStates()
+		end
+		if methodPool.OnTalentSwitch then
+			methodPool.OnTalentSwitch = nil
+			OnTalentSwitch()
+		end
 		FireAllEvents()
 		NotifyButtons("OnLeaveCombat")
 		Frame_OnUpdate(self, 1000)
@@ -222,7 +244,11 @@ f:RegisterEvent'PLAYER_SPECIALIZATION_CHANGED'
 function addon:__163_OnSpellChanged(callback)
 	_callbacks[callback] = true
 	if IsLoggedIn() then
-		pcall(callback)
+		if InCombatLockdown() then
+			f:RegisterEvent(_regen)
+		else
+			pcall(callback)
+		end
 	else
 		f:RegisterEvent'PLAYER_LOGIN'
 	end

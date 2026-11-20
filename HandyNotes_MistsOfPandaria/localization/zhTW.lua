@@ -2,6 +2,10 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
 
+-------------------------------------------------------------------------------
+-------------------------------- TIMELESS ISLE --------------------------------
+-------------------------------------------------------------------------------
+
 L['cavern_of_lost_spirits'] = '在 {location:失落靈魂洞穴} 內.'
 L['looted_twice'] = '這隻角色還沒有殺過這隻稀有. 每天它可以被拾取兩次.'
 L['neverending_spritewood'] = nil
@@ -40,6 +44,10 @@ L['mist_covered_treasure_chest_note'] = nil
 L['ropebound_treasure_chest_note'] = '從繩子上走到寶箱處.'
 L['sunken_treasure_note'] = '在沈船附近擊殺菁英取得鑰匙.'
 
+-------------------------------------------------------------------------------
+--------------------------------- ACROSS ZONES --------------------------------
+-------------------------------------------------------------------------------
+
 L['zandalari_warbringer_note'] = nil
 L['zandalari_warbringer_killed'] = nil
 
@@ -49,6 +57,10 @@ L['options_icons_squirrels_desc'] = nil
 
 L['options_icons_lorewalker'] = nil
 L['options_icons_lorewalker_desc'] = nil
+
+-------------------------------------------------------------------------------
+--------------------------------- Jade Forest ---------------------------------
+-------------------------------------------------------------------------------
 
 L['ancient_pick'] = '{item:85777} 在 {location:綠石採石場} 內的較低樓層.'
 L['ships_locker'] = '沈船的儲物箱'
@@ -60,32 +72,60 @@ L['offering_of_rememberance_note'] = '內含大約30金.'
 L['stash_of_gems'] = '藏匿的寶石'
 L['stash_of_gems_note'] = '內含大約7金與寶石.'
 
+-------------------------------------------------------------------------------
+------------------------------- Krasarang Wilds -------------------------------
+-------------------------------------------------------------------------------
+
 L['equipment_locker'] = '裝備藏寶箱'
+
+-------------------------------------------------------------------------------
+------------------------------- The Veiled Stair ------------------------------
+-------------------------------------------------------------------------------
 
 L['forgotten_lockbox'] = '被遺忘的帶鎖箱'
 L['forgotten_lockbox_note'] = '在旅館的2樓內.\n內含大約10金.'
 
+-------------------------------------------------------------------------------
+--------------------------- Vale of Eternal Blossoms --------------------------
+-------------------------------------------------------------------------------
+
 L['guolai_halls'] = nil
 L['guolai_cache'] = nil
 
-L['lost_adventurers_belongings'] = '失蹤冒險者的所有物'
-L['lost_adventurers_belongings_note'] = '內含大約97金.'
-L['momos_treasure_chest'] = '莫莫的藏寶箱'
-L['momos_treasure_chest_note'] = '內含大約10金.'
-L['hozen_treasure_cache'] = '猴人藏寶箱'
-L['hozen_treasure_cache_note'] = '內含大約99金.'
-L['rikktiks_tick_remover'] = '黎克堤的小箱子'
-L['stolen_sprite_treasure'] = '失竊的妖精寶藏'
-L['stolen_sprite_treasure_note'] = '內含大約104金.'
-L['sturdy_yaungol_spear'] = nil
-L['sprites_cloth_chest'] = nil
+-------------------------------------------------------------------------------
+-------------------------------- Kun Lai Summit -------------------------------
+-------------------------------------------------------------------------------
 
-L['abandoned_crate_of_goods'] = nil
+L['lost_adventurers_belongings'] = '失蹤冒險者的所有物' -- wowhead.com/object=213774
+L['lost_adventurers_belongings_note'] = '內含大約97金.'
+L['momos_treasure_chest'] = '莫莫的藏寶箱' -- wowhead.com/object=214407
+L['momos_treasure_chest_note'] = '內含大約10金.'
+L['hozen_treasure_cache'] = '猴人藏寶箱' -- wowhead.com/object=213769
+L['hozen_treasure_cache_note'] = '內含大約99金.'
+L['rikktiks_tick_remover'] = '黎克堤的小箱子' -- wowhead.com/object=213793
+L['stolen_sprite_treasure'] = '失竊的妖精寶藏' -- wowhead.com/object=213770
+L['stolen_sprite_treasure_note'] = '內含大約104金.'
+L['sturdy_yaungol_spear'] = nil -- wowhead.com/object=213842
+L['sprites_cloth_chest'] = nil -- wowhead.com/object=213751
+
+-------------------------------------------------------------------------------
+------------------------------- Townlong Steppes ------------------------------
+-------------------------------------------------------------------------------
+
+L['abandoned_crate_of_goods'] = nil -- wowhead.com/object=213961
 L['abandoned_crate_of_goods_note'] = nil
+
+-------------------------------------------------------------------------------
+----------------------------- Valley of Four Winds ----------------------------
+-------------------------------------------------------------------------------
 
 L['cache_of_pilfered_goods'] = nil
 L['virmen_treasure_cache'] = '兔妖寶藏貯藏箱'
 L['mysterious_fruit_pile'] = nil
+
+-------------------------------------------------------------------------------
+------------------------------- Isle of Thunder -------------------------------
+-------------------------------------------------------------------------------
 
 L['options_icons_kroshik'] = '{achievement:8108}'
 L['options_icons_kroshik_desc'] = nil

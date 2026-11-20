@@ -1,7 +1,11 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
+-- Used to delay vendoring the next set of items until they'll probably succeed
 local waitingOnMoney = 0
 local lastTime = 0
+-- Persist Shift down status across successive vendoring for the same set of
+-- items
 local shiftLock = false
 local shiftTime = 0
 

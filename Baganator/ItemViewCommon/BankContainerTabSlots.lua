@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 addonTable.ItemViewCommon.BankContainerTabSlotsMixin = {}
@@ -104,6 +105,7 @@ function addonTable.ItemViewCommon.BankContainerTabSlotsMixin:Update(character, 
     end
   end
 
+  -- Show cached bag slots when viewing cached bags for other characters
   if not isLive then
     local showCached = addonTable.Config.Get(self.config)
     for index = 2, #containerInfo[self.mode] do

@@ -1,4 +1,4 @@
-## Interface: 120105,120107,16001
+﻿## Interface: 120105,120107,16001
 ## Title:|cff19CCF9[LNui][聊天]|r LNuiChat
 ## Title-zhCN:|cff19CCF9[LNui][聊天]|r 老农聊天条
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 老農聊天條
@@ -7,12 +7,17 @@
 ## Category: 聊天
 ## Category-zhCN: 聊天
 ## Category-zhTW: 聊天
-## Notes: 聊天频道快捷条，请通过 ESC -> 选项 -> 插件 -> LNuiChat 打开设置。
+## Notes: 聊天频道快捷条，请通过 ESC -> 选项 -> 插件 -> LNuiChat 打开设置；输入 /lndiag 可输出诊断信息。
+## Notes-zhTW: 聊天頻道快捷條，請透過 ESC -> 選項 -> 插件 -> LNuiChat 開啟設定；輸入 /lndiag 可輸出診斷資訊。
 ## Author: 雪白的黑牛（老农整合包）
-## Version: v20261111
+## Version: v20261119
 ## X-Curse-Project-ID: 1545517
 ## SavedVariables: LNuiChatDB
 ## X-Category: Chat
+
+Locale/Locale.lua
+Locale/zhTW.lua
+Locale/enUS.lua
 
 LNuiCompat.lua
 ChannelBar.lua
@@ -21,3 +26,4 @@ ChannelBarSettings.lua
 BDChatLog.lua
 ChatTimestampCopy.lua
 StatsReport.lua
+LNuiDiag.lua

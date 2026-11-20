@@ -1,4 +1,11 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
+
+-------------------------------------------------------------------------------
+-------------------------------- ICONS & GLOWS --------------------------------
+-------------------------------------------------------------------------------
 
 local ICONS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\core\\artwork\\icons'
 local GLOWS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\core\\artwork\\glows'
@@ -9,10 +16,11 @@ local function Glow(name) return GLOWS .. '\\' .. name .. '.blp' end
 local DEFAULT_ICON = 454046
 local DEFAULT_GLOW = Glow('square_icon')
 
-ns.icons = {
+ns.icons = { -- name => path
 
     bag = {Icon('bag'), Glow('bag')},
 
+    -- Red, Blue, Yellow, Purple, Green, Pink, Lime, Navy, Teal
     chest_bk = {Icon('chest_black'), Glow('chest')},
     chest_bl = {Icon('chest_blue'), Glow('chest')},
     chest_bn = {Icon('chest_brown'), Glow('chest')},
@@ -74,6 +82,8 @@ ns.icons = {
     war_mode_flags = {Icon('war_mode_flags'), nil},
     war_mode_swords = {Icon('war_mode_swords'), nil},
 
+    ------------------------------ MISCELLANEOUS ------------------------------
+
     alliance = {Icon('alliance'), nil},
     horde = {Icon('horde'), nil},
 
@@ -92,6 +102,10 @@ ns.icons = {
     check_yw = {Icon('check_yellow'), nil}
 }
 
+-------------------------------------------------------------------------------
+------------------------------- HELPER FUNCTIONS ------------------------------
+-------------------------------------------------------------------------------
+
 local function GetIconPath(name)
     if type(name) == 'number' then return name end
     local info = ns.icons[name]
@@ -100,7 +114,7 @@ end
 
 local function GetIconLink(name, size, offsetX, offsetY)
     local link = '|T' .. GetIconPath(name) .. ':' .. (size or 0) .. ':' ..
-                     (size or 0)
+                     (size or 0) -- if size is nil icon will be textHeight
     if offsetX and offsetY then
         link = link .. ':' .. offsetX .. ':' .. offsetY
     end

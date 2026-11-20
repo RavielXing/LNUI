@@ -359,7 +359,7 @@ function UUI.SetAddonTooltip(addonName, tip)
             for i=1, depNum do
                 local depName = select(i, C_AddOns.GetAddOnDependencies(name));
                 local _, _, _, _, depReason = C_AddOns.GetAddOnInfo(depName)
-                local depEnabled = C_AddOns.GetAddOnEnableState(name, U1PlayerGuid)>=2
+                local depEnabled = C_AddOns.GetAddOnEnableState(depName, U1PlayerGuid)>=2
                 local status, reasonInfo = UUI.getAddonStatus(nil, C_AddOns.IsAddOnLoaded(depName), depEnabled, depReason, C_AddOns.IsAddOnLoadOnDemand(depName));
                 tip:AddLine(UUI.formatTip(L["依赖"], depName.." "..(reasonInfo or status)), 1, 1, 1)
             end
@@ -645,12 +645,7 @@ function UUI.Top.Create(main)
     local hint = TplGlowHint(main.reload, "$parentReloadHint", 240):Key("hint"):BOTTOM("$parent", "TOP", 0, 20):Hide():un()
     hint.text:SetText(L["请双击按钮（防止误操作）"]);
 
-    main.collect = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
-    :SetScript("OnClick", function(self) U1SelectAddon("163UI_MoreOptions") UUI.Right.TabChange(1) end)
-    :un()
-    CoreUIEnableTooltip(main.collect, LOCALE_zhCN and "额外设置" or "額外設置", LOCALE_zhCN and "一些暴雪取消了设置界面，但却有意义的设置选项" or "一些暴雪取消了設置界面，但卻有意義的設置選項")
-    UUI.AddChangeWithColsButton(main.collect, LOCALE_zhCN and "额外设置" or "額外設置", LOCALE_zhCN and "额外" or "額外")
-
+    -- lnui: 额外设置面板已并入老农设置,顶栏的"额外设置"按钮移除
     main.profile = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
     :HookScript("OnMouseUp", function(self)
         if not U1ProfileFrame then U1Profiles:CreateFrame() return end
@@ -716,7 +711,7 @@ function UUI.Top.Create(main)
     -- StaticPopupDialogs[lnuiReleaseLinkDialog] = {
         -- StaticPopup_Show(lnuiReleaseLinkDialog)
 
-    CoreUIAnchor(main,"TOPRIGHT","TOPRIGHT",-28-20,-12,"RIGHT", "LEFT",-8,0, main.setting, main.collect, main.profile, main.profilesio, main.reload, main.changelog, main.lnui);--lnui，, 指南参数main.zhinan
+    CoreUIAnchor(main,"TOPRIGHT","TOPRIGHT",-28-20,-12,"RIGHT", "LEFT",-8,0, main.setting, main.profile, main.profilesio, main.reload, main.changelog, main.lnui);--lnui，, 指南参数main.zhinan
 end
 
 function UUI.Top.ToggleQuickSettingDropDown(self)

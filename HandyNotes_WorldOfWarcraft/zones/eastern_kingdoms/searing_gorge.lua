@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -9,54 +12,66 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = ns.Map({id = 32, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[57802440] = RareElite({
     id = 50846,
     rewards = {
-        Transmog({item = 9924, type = L['leather']}),
-        Transmog({item = 10185, type = L['cloak']})
+        Transmog({item = 9924, type = L['leather']}), -- Tracker's Tunic
+        Transmog({item = 10185, type = L['cloak']}) -- Swashbuckler's Cape
     }
-})
+}) -- Slavermaw
 
 map.nodes[66004620] = Rare({
     id = 50948,
     rewards = {
-        Transmog({item = 9937, type = L['cloth']}),
-        Transmog({item = 10091, type = L['plate']})
+        Transmog({item = 9937, type = L['cloth']}), -- Abjurer's Bands
+        Transmog({item = 10091, type = L['plate']}) -- Gothic Plate Leggings
     }
-})
+}) -- Crystalback
 
 map.nodes[38204440] = Rare({
     id = 8283,
-    rewards = {Transmog({item = 10060, type = L['cloak']})}
-})
+    rewards = {Transmog({item = 10060, type = L['cloak']})} -- Duskwoven Cape
+}) -- Slave Master Blackheart
 
 map.nodes[71201780] = Rare({
     id = 50876,
     rewards = {
-        Transmog({item = 10201, type = L['plate']}),
-        Transmog({item = 9962, type = L['mail']})
+        Transmog({item = 10201, type = L['plate']}), -- Overlord's Greaves
+        Transmog({item = 9962, type = L['mail']}) -- Warmonger's Greaves
     }
-})
+}) -- Avis
 
 map.nodes[35005200] = Rare({
     id = 51010,
     location = L['in_small_cave'],
     rewards = {
-        Transmog({item = 9962, type = L['mail']}),
-        Transmog({item = 9945, type = L['cloth']})
+        Transmog({item = 9962, type = L['mail']}), -- Warmonger's Greaves
+        Transmog({item = 9945, type = L['cloth']}) -- Abjurer's Sash
     }
-})
+}) -- Snips
 
 map.nodes[18403880] = Rare({
     id = 51002,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 7523, type = L['cloth']}),
-        Transmog({item = 10069, type = L['leather']})
+        Transmog({item = 7523, type = L['cloth']}), -- Gossamer Shoulderpads
+        Transmog({item = 10069, type = L['leather']}) -- Righteous Bracers
     }
-})
+}) -- Scorpoxx
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[32404520] = Safari.AshSpiderling({
     pois = {
@@ -101,7 +116,7 @@ map.nodes[32404520] = Safari.AshSpiderling({
             73202500, 74001960, 74402560, 74602320, 74602540, 74801960, 76802040
         })
     }
-})
+}) -- Ash Spiderling
 
 map.nodes[54006160] = Safari.FireBeetle({
     pois = {
@@ -125,7 +140,7 @@ map.nodes[54006160] = Safari.FireBeetle({
             68605420, 72403020, 72603000
         })
     }
-})
+}) -- Fire Beetle
 
 map.nodes[50005260] = Safari.LavaCrab({
     pois = {
@@ -146,7 +161,7 @@ map.nodes[50005260] = Safari.LavaCrab({
             57804540, 57804580, 57807660, 58407440, 58407460, 58607440, 58607480
         })
     }
-})
+}) -- Lava Crab
 
 map.nodes[49405140] = Safari.MoltenHatchling({
     pois = {
@@ -167,4 +182,4 @@ map.nodes[49405140] = Safari.MoltenHatchling({
             58207700, 58407380, 58607420, 58607460, 58607700
         })
     }
-})
+}) -- Molten Hatchling

@@ -1,3 +1,4 @@
+<!-- Tabs/Sell/Mixins directory manifest -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Script file="PostWatch.lua"/>
   <Script file="SaleItem.lua"/>

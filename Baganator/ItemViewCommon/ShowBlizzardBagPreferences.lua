@@ -1,3 +1,5 @@
+-- Copy-and-pasted from -- Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function ContainerFrame_IsMainBank(id)
@@ -59,6 +61,7 @@ local function AddButtons_BagCleanup(description, bagID)
     checkbox:SetResponse(MenuResponse.Close);
   end
 
+  -- ignore junk selling from this bag or backpack
   if not ContainerFrame_IsMainBank(bagID) then
     local function IsSelected()
       if ContainerFrame_IsBackpack(bagID) then
@@ -107,6 +110,7 @@ function addonTable.ItemViewCommon.AddBlizzardBagContextMenu(originBagID)
         else
           name = BAG_NAME_BAG_1:gsub("1", tostring(index - 1))
         end
+        ---@diagnostic disable-next-line: missing-parameter
         local submenu = rootDescription:CreateButton(name);
         if addonTable.Config.Get(addonTable.Config.Options.SORT_METHOD) == "blizzard" then
           AddButtons_BagFilters(submenu, bagID);
@@ -115,6 +119,7 @@ function addonTable.ItemViewCommon.AddBlizzardBagContextMenu(originBagID)
       end
     end
     if showReagents and addonTable.Utilities.GetBagType(bagIndexes[#bagIndexes]) == "reagentBag" then
+        ---@diagnostic disable-next-line: missing-parameter
         local submenu = rootDescription:CreateButton(addonTable.Locales.REAGENTS);
         AddButtons_BagCleanup(submenu, bagIndexes[#bagIndexes]);
     end

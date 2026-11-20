@@ -8,12 +8,13 @@ local templates = addon.templates
 local function Button_OnTick(self)
 	if self.timersChanged then
 		self.timersChanged = nil
+		self.lastUpdated = GetTime()
 		self:UpdateTimer()
 	else
 		local lastUpdated = self.lastUpdated
 		local now = GetTime()
 		if not lastUpdated or now - lastUpdated > 2 then
-			lastUpdated = now
+			self.lastUpdated = now
 			self.timersChanged = nil
 			self:UpdateTimer()
 		else

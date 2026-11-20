@@ -1,3 +1,4 @@
+﻿local L = _G.LNuiL or function(key) return key end
 
 local addonName = ...
 local _, classFile = UnitClass("player")
@@ -217,12 +218,12 @@ local function InsertToCurrentChat()
 
     local report = BuildStatsReport()
     if not report or report == "" then
-        Print("属性获取失败，请重试！", "ff0000")
+        Print(L("属性获取失败，请重试！"), "ff0000")
         return
     end
 
     if report:find(string.char(124), 1, true) then
-        Print("通报内容包含非法字符，已取消插入！", "ff0000")
+        Print(L("通报内容包含非法字符，已取消插入！"), "ff0000")
         return
     end
 
@@ -257,12 +258,12 @@ local function SendStatsReport(channel)
 
     local report = BuildStatsReport()
     if not report or report == "" then
-        Print("属性获取失败，请重试！", "ff0000")
+        Print(L("属性获取失败，请重试！"), "ff0000")
         return
     end
 
     if report:find(string.char(124), 1, true) then
-        Print("通报内容包含非法字符，已取消发送！", "ff0000")
+        Print(L("通报内容包含非法字符，已取消发送！"), "ff0000")
         return
     end
 
@@ -270,26 +271,26 @@ local function SendStatsReport(channel)
         SendChatMessage(report, "SAY")
     elseif channel == "PARTY" then
         if IsInGroup() then SendChatMessage(report, "PARTY")
-        else Print("不在队伍中！", "ff0000"); return end
+        else Print(L("不在队伍中！"), "ff0000"); return end
     elseif channel == "RAID" then
         if IsInRaid() then SendChatMessage(report, "RAID")
-        else Print("不在团队中！", "ff0000"); return end
+        else Print(L("不在团队中！"), "ff0000"); return end
     elseif channel == "GUILD" then
         if IsInGuild() then SendChatMessage(report, "GUILD")
-        else Print("不在公会中！", "ff0000"); return end
+        else Print(L("不在公会中！"), "ff0000"); return end
     elseif channel == "INSTANCE" then
         if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then SendChatMessage(report, "INSTANCE_CHAT")
-        else Print("不在副本队伍中！", "ff0000"); return end
+        else Print(L("不在副本队伍中！"), "ff0000"); return end
     elseif channel == "WHISPER" then
         local target = UnitName("target")
         if target and UnitIsPlayer("target") then
             SendChatMessage(report, "WHISPER", nil, target)
-        else Print("请先选中一个玩家目标！", "ff0000"); return end
+        else Print(L("请先选中一个玩家目标！"), "ff0000"); return end
     elseif channel == "CHANNEL" then
         local channelNum = GetChannelName("大脚世界频道")
         if channelNum and channelNum > 0 then
             SendChatMessage(report, "CHANNEL", nil, channelNum)
-        else Print("未加入大脚世界频道！", "ff0000"); return end
+        else Print(L("未加入大脚世界频道！"), "ff0000"); return end
     else
         SendChatMessage(report, "SAY")
     end

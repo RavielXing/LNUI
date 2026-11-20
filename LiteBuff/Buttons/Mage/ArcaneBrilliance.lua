@@ -13,5 +13,9 @@ button:RequireSpell(1459)
 button:SetFlyProtect()
 
 function button:OnGroupVerifyUnit(unit)
-	return UnitPowerType(unit) == 0
+	local powerType = UnitPowerType(unit)
+	if issecretvalue and issecretvalue(powerType) then
+		return false
+	end
+	return powerType == 0
 end

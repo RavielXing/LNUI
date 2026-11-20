@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -16,63 +19,69 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
+-------------------------------------------------------------------------------
+
 local map = Map({id = 650, settings = true})
-local tt_hoc = Map({id = 652, settings = true})
+local tt_hoc = Map({id = 652, settings = true}) -- Thunder Totem - Hall of Chieftains
 local neltharions_vault = Map({id = 657})
-local grotto = Map({id = 659})
-local tt = Map({id = 750, settings = true})
+local grotto = Map({id = 659}) -- Stonedark Grotto
+local tt = Map({id = 750, settings = true}) -- Thunder Totem
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[43404750] = Rare({
     id = 100230,
     quest = 40413,
     note = L['amateur_hunters_note'],
     rewards = {
-        Achievement({id = 11264, criteria = 33336}),
-        Transmog({item = 131781, slot = L['plate']})
+        Achievement({id = 11264, criteria = 33336}), -- Adventurer of Highmountain
+        Transmog({item = 131781, slot = L['plate']}) -- Plate Hiking Boots
     }
-})
+}) -- Amateur Hunters ("Sure-Shot" Arnie, Ryael Dawndrifter, Dargok Thunderuin)
 
 map.nodes[48675008] = Rare({
     id = 97220,
     quest = 39784,
     note = L['arru_note'],
     rewards = {
-        Achievement({id = 11264, criteria = 33324})
+        Achievement({id = 11264, criteria = 33324}) -- Adventurer of Highmountain
     }
-})
+}) -- Arru
 
 map.nodes[36661635] = Rare({
     id = 98299,
     quest = 40084,
     rewards = {
-        Achievement({id = 11264, criteria = 33375})
+        Achievement({id = 11264, criteria = 33375}) -- Adventurer of Highmountain
     }
-})
+}) -- Bodash the Hoarder
 
 map.nodes[38044566] = Rare({
     id = 97449,
     quest = 40405,
     note = L['in_small_cave'],
     rewards = {
-        Achievement({id = 11264, criteria = 33328}),
-        Transmog({item = 131761, slot = L['leather']})
+        Achievement({id = 11264, criteria = 33328}), -- Adventurer of Highmountain
+        Transmog({item = 131761, slot = L['leather']}) -- Thick Bristly Hood
     }
-})
+}) -- Bristlemaul
 
 map.nodes[56417256] = Rare({
     id = 94877,
     quest = 39235,
     rewards = {
-        Transmog({item = 138396, slot = L['mail']})
+        Transmog({item = 138396, slot = L['mail']}) -- Mighty Chain Footpads
     }
-})
+}) -- Brogrul the Mighty
 
 map.nodes[43971131] = Rare({
     id = 97933,
     quest = 39994,
     rewards = {
-        Achievement({id = 11264, criteria = 33331}),
-        Transmog({item = 131798, slot = L['leather']})
+        Achievement({id = 11264, criteria = 33331}), -- Adventurer of Highmountain
+        Transmog({item = 131798, slot = L['leather']}) -- Faded Swashbuckler's Jerkin
     },
     pois = {
         Path({
@@ -80,7 +89,7 @@ map.nodes[43971131] = Rare({
             45081277, 45521249, 46001229
         })
     }
-})
+}) -- Crab Rider Grmlrml
 
 map.nodes[48394017] = Rare({
     id = 97345,
@@ -88,45 +97,71 @@ map.nodes[48394017] = Rare({
     note = L['rocfeather_kite_note'],
     fgroup = 'rocfeather_kite',
     rewards = {
-        Achievement({id = 11264, criteria = 33326}),
-        Item({item = 131809})
+        Achievement({id = 11264, criteria = 33326}), -- Adventurer of Highmountain
+        Item({item = 131809}) -- Gleaming Roc Feather for Rocfeather Skyhorn Kite
     }
-})
+}) -- Crawshuk the Hungry
 
 map.nodes[54414115] = Rare({
     id = 100495,
     quest = 40414,
     note = L['devouring_darkness_note'] .. '\n\n' .. L['in_cave'],
     rewards = {
-        Achievement({id = 11264, criteria = 33337}),
-        Transmog({item = 131780, slot = L['cloth']})
+        Achievement({id = 11264, criteria = 33337}), -- Adventurer of Highmountain
+        Transmog({item = 131780, slot = L['cloth']}) -- Void Slippers
     },
     pois = {POI({55134426})}
-})
+}) -- Devouring Darkness
+
+-- map.nodes[36404870] = Rare({
+--     id = 110378,
+--     quest = 44503, -- 44898 bonus roll
+--     rewards = {
+--         Achievement({id = 11160, criteria = 32094}), -- Unleashed Monstrosities
+--         Transmog({item = 141538, slot = L['cloak']}), -- Giant's Handkerchief
+--         Transmog({item = 141429, slot = L['leather']}), -- Wax-Sealed Leather Bracers
+--         Transmog({item = 141433, slot = L['mail']}), -- Assorted Dragonscale Bracers
+--         Transmog({item = 141439, slot = L['plate']}), -- Ettinbone Bracers
+--         Transmog({item = 141428, slot = L['cloth']}) -- Snowdrift Bracers
+--     }
+-- }) -- Drugon the Frostblood (world boss)
 
 map.nodes[43807560] = RareElite({
     id = 96072,
     quest = 45508,
     rewards = {
-        Transmog({item = 131796, slot = L['leather']})
+        Transmog({item = 131796, slot = L['leather']}) -- Roggumsoggum's Boppers
     }
-})
+}) -- Durguth
 
 map.nodes[40975773] = Rare({
     id = 97793,
     quest = 39963,
     note = L['flamescale_note'],
     rewards = {
-        Transmog({item = 131773, slot = L['mail']})
+        Transmog({item = 131773, slot = L['mail']}) -- Flamescale Mail
     }
-})
+}) -- Flamescale
+
+-- map.nodes[50005000] = Rare({
+--     id = 99929,
+--     quest = 44504, -- 44899 bonus roll
+--     rewards = {
+--         Achievement({id = 11160, criteria = 32095}), -- Unleashed Monstrosities
+--         Transmog({item = 141539, slot = L['cloak']}), -- Ragged Azsharan Sail Fragment
+--         Transmog({item = 141476, slot = L['plate']}), -- Kezan Pirate's Mitts
+--         Transmog({item = 141475, slot = L['leather']}), -- Salt-Stained Tuskarr Gloves
+--         Transmog({item = 141466, slot = L['mail']}), -- Blackwater Raider Handguards
+--         Transmog({item = 141470, slot = L['cloth']}) -- Faded Bloodsail Handwraps
+--     }
+-- }) -- Flotsam (world boss)
 
 map.nodes[55806129] = Rare({
     id = 96590,
     quest = 40347,
     rewards = {
-        Achievement({id = 11264, criteria = 33320}),
-        Transmog({item = 131775, slot = L['plate']})
+        Achievement({id = 11264, criteria = 33320}), -- Adventurer of Highmountain
+        Transmog({item = 131775, slot = L['plate']}) -- Da Basher's Toy Armor
     },
     pois = {
         Path({
@@ -134,32 +169,32 @@ map.nodes[55806129] = Rare({
             56766126, 56866021, 56815938
         })
     }
-})
+}) -- Gurbog da Basher
 
 map.nodes[51084825] = Rare({
     id = 97326,
     quest = 39802,
     rewards = {
-        Achievement({id = 11264, criteria = 33325})
+        Achievement({id = 11264, criteria = 33325}) -- Adventurer of Highmountain
     }
-})
+}) -- Hartli the Snatcher
 
 map.nodes[50803456] = Rare({
     id = 98024,
     quest = 40406,
     rewards = {
-        Achievement({id = 11264, criteria = 33332})
+        Achievement({id = 11264, criteria = 33332}) -- Adventurer of Highmountain
     },
     pois = {POI({51493734})}
-})
+}) -- Luggut the Eggeater
 
 map.nodes[45923033] = Rare({
     id = 96410,
     quest = 39646,
     rewards = {
-        Achievement({id = 11264, criteria = 33319}),
-        Transmog({item = 131791, slot = L['cloth']}),
-        Toy({item = 131900})
+        Achievement({id = 11264, criteria = 33319}), -- Adventurer of Highmountain
+        Transmog({item = 131791, slot = L['cloth']}), -- Felbreath Bloodsinger Robe
+        Toy({item = 131900}) -- Majestic Elderhorn Hoof
     },
     pois = {
         Path({
@@ -172,49 +207,49 @@ map.nodes[45923033] = Rare({
             44322806, 44592853, 44912901, 45122951, 45363003, 45923033
         })
     }
-})
+}) -- Majestic Elderhorn
 
 map.nodes[49182711] = Rare({
     id = 96621,
     quest = 40242,
     rewards = {
-        Achievement({id = 11264, criteria = 33321})
+        Achievement({id = 11264, criteria = 33321}) -- Adventurer of Highmountain
     }
-})
+}) -- Mellok, Son of Torok
 
 map.nodes[46680745] = Rare({
     id = 98311,
     quest = 40096,
     note = L['mrrklr_note'],
     rewards = {
-        Achievement({id = 11264, criteria = 33333})
+        Achievement({id = 11264, criteria = 33333}) -- Adventurer of Highmountain
     }
-})
+}) -- Mrrklr
 
 map.nodes[54544063] = Rare({
     id = 97593,
     quest = 39866,
     note = L['mytna_talonscreech_note'],
     rewards = {
-        Achievement({id = 11264, criteria = 33329}),
-        Transmog({item = 131792, slot = L['cloak']})
+        Achievement({id = 11264, criteria = 33329}), -- Adventurer of Highmountain
+        Transmog({item = 131792, slot = L['cloak']}) -- Harefoot Pinnacle Wrap
     }
-})
+}) -- Mynta Talonscreech
 
 map.nodes[47607380] = RareElite({
     id = 95204,
     quest = 39435,
     rewards = {
-        Transmog({item = 131793, slot = L['cloth']})
+        Transmog({item = 131793, slot = L['cloth']}) -- Oubdob's Smashin' Sweatband
     }
-})
+}) -- Oubdob da Smasher
 
 map.nodes[44695492] = Rare({
     id = 101077,
     quest = 40681,
     rewards = {
-        Achievement({id = 11264, criteria = 33338}),
-        Transmog({item = 131730, slot = L['leather']})
+        Achievement({id = 11264, criteria = 33338}), -- Adventurer of Highmountain
+        Transmog({item = 131730, slot = L['leather']}) -- Darksaber Leather Belt
     },
     pois = {
         Path({
@@ -222,55 +257,55 @@ map.nodes[44695492] = Rare({
             45525599, 45715479, 45375481, 44865457
         })
     }
-})
+}) -- Sekhan
 
 map.nodes[51032570] = Rare({
     id = 97093,
     quest = 39762,
     rewards = {
-        Achievement({id = 11264, criteria = 33322}),
-        Transmog({item = 131791, slot = L['cloth']})
+        Achievement({id = 11264, criteria = 33322}), -- Adventurer of Highmountain
+        Transmog({item = 131791, slot = L['cloth']}) -- Felbreath Bloodsinger Robe
     }
-})
+}) -- Shara Felbreath
 
 map.nodes[51403180] = Rare({
     id = 95872,
     quest = 39465,
     note = L['in_small_cave'],
     rewards = {
-        Achievement({id = 11264, criteria = 33318}),
-        Transmog({item = 131769, slot = L['cloth']})
+        Achievement({id = 11264, criteria = 33318}), -- Adventurer of Highmountain
+        Transmog({item = 131769, slot = L['cloth']}) -- The Taskmaster's Wristwraps
     },
     pois = {POI({50993200})}
-})
+}) -- Skullhat
 
 map.nodes[41483178] = Rare({
     id = 98890,
     quest = 40175,
     rewards = {
-        Achievement({id = 11264, criteria = 33335})
+        Achievement({id = 11264, criteria = 33335}) -- Adventurer of Highmountain
     }
-})
+}) -- Slumber
 
 map.nodes[53805120] = Rare({
     id = 97653,
     quest = 39872,
     note = L['taurson_note'] .. '\n\n' .. L['in_waterfall_cave'],
     rewards = {
-        Achievement({id = 11264, criteria = 33330}),
-        Transmog({item = 131800, slot = L['plate']})
+        Achievement({id = 11264, criteria = 33330}), -- Adventurer of Highmountain
+        Transmog({item = 131800, slot = L['plate']}) -- The Beastly Boxer
     },
     pois = {POI({54065085})}
-})
+}) -- Taurson - The Beastly Boxer
 
 map.nodes[41964161] = Rare({
     id = 97203,
     quest = 39782,
     rewards = {
-        Achievement({id = 11264, criteria = 33323}),
-        Pet({item = 129175, id = 1752})
+        Achievement({id = 11264, criteria = 33323}), -- Adventurer of Highmountain
+        Pet({item = 129175, id = 1752}) -- Crispin
     }
-})
+}) -- Tenpak Flametotem -- The Exiled Shaman
 
 map.nodes[52755819] = Rare({
     id = 100303,
@@ -278,14 +313,26 @@ map.nodes[52755819] = Rare({
     label = L['unethical_adventurers'],
     note = L['unethical_adventurers_note'],
     rewards = {
-        Achievement({id = 11264, criteria = 33340}),
-        Transmog({item = 131767, slot = L['plate']}),
-        Transmog({item = 140681, slot = L['leather']}),
-        Transmog({item = 140683, slot = L['cloth']}),
-        Transmog({item = 140682, slot = L['cloth']}),
-        Transmog({item = 140680, slot = L['mail']})
+        Achievement({id = 11264, criteria = 33340}), -- Adventurer of Highmountain
+        Transmog({item = 131767, slot = L['plate']}), -- Xander's Gauntlets
+        Transmog({item = 140681, slot = L['leather']}), -- Jak's Gloves
+        Transmog({item = 140683, slot = L['cloth']}), -- Darkful's Mitts
+        Transmog({item = 140682, slot = L['cloth']}), -- Zenobia's Handwraps
+        Transmog({item = 140680, slot = L['mail']}) -- Lysander's Lovindle Bracers
     }
-})
+}) -- Unethical Adventurers
+
+-- map.nodes[28205280] = Rare({id = 104481}) -- Ala'washte
+-- map.nodes[57004840] = Rare({id = 104513}) -- Defilia
+-- map.nodes[54407460] = Rare({id = 101649}) -- Frostshard
+-- map.nodes[58604860] = Rare({id = 104517}) -- Mawat'aki
+-- map.nodes[33802160] = Rare({id = 104484}) -- Olokk the Shipbreaker
+-- map.nodes[52605840] = Rare({id = 104524}) -- Ormagrogg
+-- map.nodes[47003300] = Rare({id = 99846, class = 'SHAMAN'}) -- Raging Earth
+
+-------------------------------------------------------------------------------
+---------------------------------- TREASURES ----------------------------------
+-------------------------------------------------------------------------------
 
 local TreasuresOfHighmountain = Achievement({
     id = 11257,
@@ -303,7 +350,7 @@ map.nodes[52325139] = Treasure({
     label = L['totally_safe_treasure_chest'],
     quest = 39766,
     rewards = {
-        Achievement({id = 11264, criteria = 33334}),
+        Achievement({id = 11264, criteria = 33334}), -- Adventurer of Highmountain
         TreasuresOfHighmountain
     }
 })
@@ -469,7 +516,7 @@ map.nodes[47634406] = Treasure({
     note = L['rocfeather_kite_note'],
     fgroup = 'rocfeather_kite',
     rewards = {
-        TreasuresOfHighmountain, Item({item = 131926})
+        TreasuresOfHighmountain, Item({item = 131926}) -- Delicate Roc Feather for Rocfeather Skyhorn Kite
     }
 })
 
@@ -504,7 +551,7 @@ map.nodes[39307620] = Treasure({
     label = L['treasure_chest'],
     quest = 40473,
     rewards = {TreasuresOfHighmountain}
-})
+}) -- probably phased
 
 map.nodes[40983446] = Treasure({
     label = L['treasure_chest'],
@@ -523,6 +570,11 @@ map.nodes[53625103] = Treasure({
     rewards = {
         TreasuresOfHighmountain, Item({item = 131810}), Toy({item = 131811})
     }
+    -- ,pois = {
+    --     Path({53625103,48394017}), -- Gleaming Roc Feather
+    --     Path({53625103,47634406}), -- Delicate Roc Feather
+    --     Path({53625103,49643775}) -- Shimmering Roc Feather
+    -- }
 })
 
 grotto.nodes[36067252] = Treasure({
@@ -538,7 +590,7 @@ map.nodes[49643775] = Treasure({
     note = L['rocfeather_kite_note'],
     fgroup = 'rocfeather_kite',
     rewards = {
-        TreasuresOfHighmountain, Item({item = 131927})
+        TreasuresOfHighmountain, Item({item = 131927}) -- Shimmering Roc Feather for Rocfeather Skyhorn Kite
     }
 })
 
@@ -600,53 +652,57 @@ map.nodes[49647128] = Treasure({
     pois = {POI({45007240})}
 })
 
+-------------------------------------------------------------------------------
+--------------------------------- BATTLE PETS ---------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[47606900] = PetBattle({
     id = 99077,
     note = L['bredda_tenderhide_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31531}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 6, oneline = true}),
-        Achievement({id = 9687, criteria = 6, oneline = true}),
-        Achievement({id = 9688, criteria = 6, oneline = true}),
-        Achievement({id = 9689, criteria = 6, oneline = true}),
-        Achievement({id = 9690, criteria = 6, oneline = true}),
-        Achievement({id = 9691, criteria = 6, oneline = true}),
-        Achievement({id = 9692, criteria = 6, oneline = true}),
-        Achievement({id = 9693, criteria = 6, oneline = true}),
-        Achievement({id = 9694, criteria = 6, oneline = true}),
-        Achievement({id = 9695, criteria = 6, oneline = true})
+        Achievement({id = 9686, criteria = 6, oneline = true}), -- Aquatic
+        Achievement({id = 9687, criteria = 6, oneline = true}), -- Beast
+        Achievement({id = 9688, criteria = 6, oneline = true}), -- Critter
+        Achievement({id = 9689, criteria = 6, oneline = true}), -- Dragon
+        Achievement({id = 9690, criteria = 6, oneline = true}), -- Elemental
+        Achievement({id = 9691, criteria = 6, oneline = true}), -- Flying
+        Achievement({id = 9692, criteria = 6, oneline = true}), -- Humanoid
+        Achievement({id = 9693, criteria = 6, oneline = true}), -- Magic
+        Achievement({id = 9694, criteria = 6, oneline = true}), -- Mechanical
+        Achievement({id = 9695, criteria = 6, oneline = true}) -- Undead
     }
-})
+}) -- Bredda Tenderhide
 
 map.nodes[41803580] = PetBattle({
     id = 99150,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['grixis_tinypop_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31532}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 7, oneline = true}),
-        Achievement({id = 9687, criteria = 7, oneline = true}),
-        Achievement({id = 9688, criteria = 7, oneline = true}),
-        Achievement({id = 9689, criteria = 7, oneline = true}),
-        Achievement({id = 9690, criteria = 7, oneline = true}),
-        Achievement({id = 9691, criteria = 7, oneline = true}),
-        Achievement({id = 9692, criteria = 7, oneline = true}),
-        Achievement({id = 9693, criteria = 7, oneline = true}),
-        Achievement({id = 9694, criteria = 7, oneline = true}),
-        Achievement({id = 9695, criteria = 7, oneline = true})
+        Achievement({id = 9686, criteria = 7, oneline = true}), -- Aquatic
+        Achievement({id = 9687, criteria = 7, oneline = true}), -- Beast
+        Achievement({id = 9688, criteria = 7, oneline = true}), -- Critter
+        Achievement({id = 9689, criteria = 7, oneline = true}), -- Dragon
+        Achievement({id = 9690, criteria = 7, oneline = true}), -- Elemental
+        Achievement({id = 9691, criteria = 7, oneline = true}), -- Flying
+        Achievement({id = 9692, criteria = 7, oneline = true}), -- Humanoid
+        Achievement({id = 9693, criteria = 7, oneline = true}), -- Magic
+        Achievement({id = 9694, criteria = 7, oneline = true}), -- Mechanical
+        Achievement({id = 9695, criteria = 7, oneline = true}) -- Undead
     }
-})
+}) -- Grixis Tinypop
 
 map.nodes[53205300] = PetBattle({
     id = 104782,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31533})}
-})
+}) -- Hungry Icefang
 
 map.nodes[43200760] = PetBattle({
     id = 105841,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31534})}
-})
+}) -- Lil'idan
 
 grotto.nodes[47744458] = PetBattle({
     id = 104553,
@@ -655,24 +711,28 @@ grotto.nodes[47744458] = PetBattle({
     parent = {id = map.id, note = L['in_cave'], pois = {POI({42572533})}},
     rewards = {
         Achievement({id = 10876, criteria = 31535}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 8, oneline = true}),
-        Achievement({id = 9687, criteria = 8, oneline = true}),
-        Achievement({id = 9688, criteria = 8, oneline = true}),
-        Achievement({id = 9689, criteria = 8, oneline = true}),
-        Achievement({id = 9690, criteria = 8, oneline = true}),
-        Achievement({id = 9691, criteria = 8, oneline = true}),
-        Achievement({id = 9692, criteria = 8, oneline = true}),
-        Achievement({id = 9693, criteria = 8, oneline = true}),
-        Achievement({id = 9694, criteria = 8, oneline = true}),
-        Achievement({id = 9695, criteria = 8, oneline = true})
+        Achievement({id = 9686, criteria = 8, oneline = true}), -- Aquatic
+        Achievement({id = 9687, criteria = 8, oneline = true}), -- Beast
+        Achievement({id = 9688, criteria = 8, oneline = true}), -- Critter
+        Achievement({id = 9689, criteria = 8, oneline = true}), -- Dragon
+        Achievement({id = 9690, criteria = 8, oneline = true}), -- Elemental
+        Achievement({id = 9691, criteria = 8, oneline = true}), -- Flying
+        Achievement({id = 9692, criteria = 8, oneline = true}), -- Humanoid
+        Achievement({id = 9693, criteria = 8, oneline = true}), -- Magic
+        Achievement({id = 9694, criteria = 8, oneline = true}), -- Mechanical
+        Achievement({id = 9695, criteria = 8, oneline = true}) -- Undead
     }
-})
+}) -- Odrogg
 
 map.nodes[32705760] = PetBattle({
     id = 98572,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31536})}
-})
+}) -- Rocko
+
+-------------------------------------------------------------------------------
+----------------------------- BROKEN ISLES SAFARI -----------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[44005120] = ns.node.Safari.BlackFootedFoxKit({
     pois = {

@@ -30,11 +30,13 @@ end
 
 function AuctionatorIncrementalScanFrameMixin:OnEvent(event, ...)
   if event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then
-    self.info = {}
+    self.info = {} -- New search results so reset info
     self.rawScan = {}
 
     local browseResults = C_AuctionHouse.GetBrowseResults()
-
+    -- Check this is probably the start of a new batch, as the UPDATED event
+    -- will fire when doing other specific items searches (to update the price
+    -- and quantity) on any size search results.
     if #browseResults <= Auctionator.Constants.SummaryBatchSize then
       self:AddPrices(browseResults)
       self:NextStep()
@@ -82,16 +84,17 @@ function AuctionatorIncrementalScanFrameMixin:FireProgressEvent()
 
   local dbCount = Auctionator.Database:GetItemCount()
 
+  -- 10% complete after making the browse request
   local progress = 0.1
 
   if dbCount == 0 then
-
+    -- 50% done if we don't have anything in the database
     progress = 0.5
   elseif dbCount > infoCount then
-
+    -- 10%-90% complete when processing browse results
     progress = progress + 0.8 * infoCount / dbCount
   else
-
+    -- 90% if got more browse results than prices already in the database
     progress = 0.9
   end
 

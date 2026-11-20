@@ -1,3 +1,4 @@
+﻿local L = _G.LNuiL or function(key) return key end
 local string_gsub, table_insert, table_concat, type, tostring, pcall, ipairs, select, math, strsub =
       string.gsub, table.insert, table.concat, type, tostring, pcall, ipairs, select, math, string.sub
 local GetChannelName = GetChannelName
@@ -175,6 +176,7 @@ local function EnableChatHistory()
 
             editBox:HookScript("OnKeyDown", function(self, key)
                 if key ~= "UP" and key ~= "DOWN" then return end
+                if IsAltArrowMode(self) then return end
                 local count = #chatHistory
                 if count == 0 then return end
 
@@ -224,35 +226,98 @@ local function IsInstanceChatUsable()
     return inInstance and instanceType == "pvp"
 end
 
-local cycles = {
-    {chatType = "SAY", use = function() return true end},
-    {chatType = "YELL", use = function() return true end},
-    {chatType = "PARTY", use = function() return IsInGroup() end},
-    {chatType = "RAID", use = function() return IsInRaid() end},
-    {chatType = "INSTANCE_CHAT", use = function() return IsInstanceChatUsable() end},
-    {chatType = "GUILD", use = function() return IsInGuild() end},
-    {chatType = "CHANNEL", use = function(_, editbox)
-        local currChatType = editbox:GetAttribute("chatType")
-        local currNum
-        if currChatType ~= "CHANNEL" then
-            currNum = IsShiftKeyDown() and 21 or 0
-        else
-            currNum = editbox:GetAttribute("channelTarget")
+local TAB_CHAT_TYPES = {
+    say = "SAY",
+    yell = "YELL",
+    party = "PARTY",
+    raid = "RAID",
+    instance = "INSTANCE_CHAT",
+    guild = "GUILD",
+}
+
+local TAB_CHANNEL_KEYWORDS = {
+    general = "综合",
+    trade = "交易",
+    lfg = "寻求组队",
+    newbie = "新手聊天",
+    world = "大脚世界频道",
+}
+
+local FALLBACK_TAB_CYCLE = {
+    {chatType = "SAY"},
+    {chatType = "YELL"},
+    {chatType = "PARTY"},
+    {chatType = "RAID"},
+    {chatType = "INSTANCE_CHAT"},
+    {chatType = "GUILD"},
+}
+
+local function IsTabChatTypeUsable(chatType)
+    if chatType == "PARTY" then return IsInGroup() end
+    if chatType == "RAID" then return IsInRaid() end
+    if chatType == "INSTANCE_CHAT" then return IsInstanceChatUsable() end
+    if chatType == "GUILD" then return IsInGuild() end
+    return true
+end
+
+local function CollectChannels()
+    local channels = {}
+    local scanMax = 20
+    if GetNumDisplayChannels then
+        local total = GetNumDisplayChannels()
+        if total and total > scanMax then scanMax = total end
+    end
+    for i = 1, scanMax do
+        local id, name = GetChannelName(i)
+        if id and id > 0 and name then
+            channels[#channels + 1] = {id = id, name = name}
         end
-        local h, r, step = currNum + 1, 20, 1
-        if IsShiftKeyDown() then h, r, step = currNum - 1, 1, -1 end
-        for i = h, r, step do
-            local channelNum, channelName = GetChannelName(i)
-            local okName, isWorld = pcall(string_find, channelName, "大脚世界频道")
-            if channelNum and channelNum > 0 and okName and isWorld then
-                editbox:SetAttribute("channelTarget", i)
-                return true
+    end
+    return channels
+end
+
+local function FindChannelInList(channels, keyword)
+    for _, channel in ipairs(channels) do
+        local okFind, found = pcall(string_find, channel.name, keyword)
+        if okFind and found then return channel.id end
+    end
+end
+
+local function BuildTabCycle()
+    local bar = _G.ChannelBar
+    local buttons = bar and bar.activeButtons
+    if not buttons or #buttons == 0 then return FALLBACK_TAB_CYCLE end
+
+    local cycle = {}
+    local channels
+    local function ResolveChannel(keyword)
+        if not channels then channels = CollectChannels() end
+        return FindChannelInList(channels, keyword)
+    end
+
+    for _, btn in ipairs(buttons) do
+        local key = btn.cfgKey
+        local chatType = key and TAB_CHAT_TYPES[key]
+        if chatType then
+            if IsTabChatTypeUsable(chatType) then
+                table_insert(cycle, {chatType = chatType})
+            end
+        elseif key and strsub(key, 1, 5) == "comm_" then
+            local target = btn.cfg and btn.cfg.channelTarget
+            if target and target > 0 then
+                table_insert(cycle, {chatType = "CHANNEL", channelTarget = target})
+            end
+        elseif key and TAB_CHANNEL_KEYWORDS[key] then
+            local index = ResolveChannel(TAB_CHANNEL_KEYWORDS[key])
+            if index then
+                table_insert(cycle, {chatType = "CHANNEL", channelTarget = index})
             end
         end
-        return false
-    end},
-    {chatType = "SAY", use = function() return true end},
-}
+    end
+
+    if #cycle == 0 then return FALLBACK_TAB_CYCLE end
+    return cycle
+end
 
 local originalCustomTabPressed = ChatEdit_CustomTabPressed
 
@@ -266,56 +331,59 @@ local function LNuiChat_CustomTabPressed(editBox)
         return
     end
 
-    local currChatType = editBox:GetAttribute("chatType")
-    local cycleCount = #cycles
-    local handled = false
-
-    local function SwitchToChannel(j)
-        editBox:SetAttribute("chatType", cycles[j].chatType)
-        SafeChatEditUpdateHeader(editBox)
-        if _G.LNuiChat_RecordChatType then
-            local ct = editBox:GetAttribute("chatType")
-            local chT, tT
-            if ct == "CHANNEL" then chT = editBox:GetAttribute("channelTarget")
-            elseif ct == "WHISPER" or ct == "BN_WHISPER" then tT = editBox:GetAttribute("tellTarget") end
-            _G.LNuiChat_RecordChatType(ct, chT, tT)
-        end
-    end
-
-    local function TrySwitchRange(from, to)
-        for j = from, to do
-            if cycles[j].use(cycles[j], editBox) then
-                SwitchToChannel(j)
-                return true
-            end
-        end
-        return false
-    end
-
-    local currIndex = nil
-    for i = 1, cycleCount do
-        if cycles[i].chatType == currChatType then
-            currIndex = i
-            break
-        end
-    end
-
-    if currIndex then
-        local startIndex = (currChatType == "CHANNEL") and currIndex or (currIndex + 1)
-        handled = TrySwitchRange(startIndex, cycleCount)
-        if not handled then
-            handled = TrySwitchRange(1, currIndex)
-        end
-    else
-        handled = TrySwitchRange(1, cycleCount)
-    end
-
-    if not handled then
+    local cycle = BuildTabCycle()
+    local cycleCount = #cycle
+    if cycleCount <= 1 then
         if originalCustomTabPressed then
             securecall(originalCustomTabPressed, editBox)
         end
+        return
+    end
+
+    local currChatType = editBox:GetAttribute("chatType")
+    local currChannelTarget = (currChatType == "CHANNEL") and editBox:GetAttribute("channelTarget") or nil
+
+    local currIndex = nil
+    for i = 1, cycleCount do
+        local entry = cycle[i]
+        if entry.chatType == currChatType then
+            if entry.chatType ~= "CHANNEL" or entry.channelTarget == currChannelTarget then
+                currIndex = i
+                break
+            end
+        end
+    end
+
+    local step = IsShiftKeyDown() and -1 or 1
+    local nextIndex
+    if currIndex then
+        nextIndex = ((currIndex - 1 + step) % cycleCount) + 1
+    else
+        nextIndex = 1
+    end
+
+    local entry = cycle[nextIndex]
+    local ok = pcall(function()
+        editBox:SetAttribute("chatType", entry.chatType)
+        if entry.chatType == "CHANNEL" then
+            editBox:SetAttribute("channelTarget", entry.channelTarget)
+        end
+        SafeChatEditUpdateHeader(editBox)
+    end)
+
+    if ok then
+        if _G.LNuiChat_RecordChatType then
+            local chatType = editBox:GetAttribute("chatType")
+            local channelTarget, tellTarget
+            if chatType == "CHANNEL" then channelTarget = editBox:GetAttribute("channelTarget")
+            elseif chatType == "WHISPER" or chatType == "BN_WHISPER" then tellTarget = editBox:GetAttribute("tellTarget") end
+            _G.LNuiChat_RecordChatType(chatType, channelTarget, tellTarget)
+        end
+    elseif originalCustomTabPressed then
+        securecall(originalCustomTabPressed, editBox)
     end
 end
+_G.LNuiChat_CustomTabPressed = LNuiChat_CustomTabPressed
 
 local function InitializeTabSwitch()
     if LNRT.tabSwitchHooked then return end
@@ -427,6 +495,7 @@ local emotes = {
 }
 
 local EmoteTableFrame = nil
+local EmoteSearchFrame = nil
 local fmtstring = nil
 local customEmoteStartIndex = 1
 local emotePatterns = {}
@@ -436,8 +505,15 @@ local function BuildEmotePatterns(iconSize)
     local key = tostring(iconSize)
     if fmtCache[key] then return fmtCache[key] end
     local patterns = {}
+    local loc = (_G.LNuiL and _G.LNuiL.currentLocale) or "zhCN"
     for i = customEmoteStartIndex, #emotes do
-        patterns[emotes[i][1]] = format("\124T%s:%d\124t", emotes[i][2], iconSize)
+        local tok = emotes[i][1]
+        local tex = format("\124T%s:%d\124t", emotes[i][2], iconSize)
+        patterns[tok] = tex
+        if loc ~= "zhCN" then
+            local alt = L(tok)
+            if alt ~= tok then patterns[alt] = tex end
+        end
     end
     fmtCache[key] = patterns
     return patterns
@@ -782,7 +858,17 @@ local filteredIndices = {}
 local MAX_BUTTONS = 30
 local emoteButtons = {}
 
+local EnsureEmoteButtons
+
 local textBuilder = {}
+
+local function EmoteDisplayName(e)
+    local loc = (_G.LNuiL and _G.LNuiL.currentLocale) or "zhCN"
+    if loc == "enUS" then
+        return e.en or e.token or "", nil
+    end
+    return L(e.zh or e.en or e.token), e.en
+end
 
 local function UpdateEmoteList(query)
     wipe(filteredIndices)
@@ -823,9 +909,11 @@ local function UpdateEmoteList(query)
         EmoteSearchFrame.content:SetHeight(math.max(1, count * 30))
     end
 
-    for i = 1, MAX_BUTTONS do
+    EnsureEmoteButtons(count)
+
+    for i = 1, count do
         local b = emoteButtons[i]
-        if i <= count then
+        if b then
             local e = EmoteList[filteredIndices[i]]
             b._emote = e
             local tb = textBuilder
@@ -833,21 +921,21 @@ local function UpdateEmoteList(query)
             tb[ti] = "|cff00ff00"; ti = ti + 1
             tb[ti] = e.token; ti = ti + 1
             tb[ti] = "|r  —  "; ti = ti + 1
-            if e.zh then
-                tb[ti] = e.zh; ti = ti + 1
-                if e.en then
-                    tb[ti] = " ("; ti = ti + 1
-                    tb[ti] = e.en; ti = ti + 1
-                    tb[ti] = ")"; ti = ti + 1
-                end
-            else
-                tb[ti] = e.en or ""; ti = ti + 1
+            local name, sub = EmoteDisplayName(e)
+            tb[ti] = name; ti = ti + 1
+            if sub and sub ~= "" and string_lower(sub) ~= string_lower(name) then
+                tb[ti] = " ("; ti = ti + 1
+                tb[ti] = sub; ti = ti + 1
+                tb[ti] = ")"; ti = ti + 1
             end
             b.text:SetText(table_concat(tb, "", 1, ti - 1))
             b:Show()
-        else
-            b:Hide()
         end
+    end
+
+    for i = count + 1, #emoteButtons do
+        local b = emoteButtons[i]
+        if b then b:Hide() end
     end
 end
 
@@ -891,6 +979,16 @@ local function CreateEmoteButton(i, content)
     return b
 end
 
+EnsureEmoteButtons = function(count)
+    local content = EmoteSearchFrame and EmoteSearchFrame.content
+    if not content then return end
+    for i = #emoteButtons + 1, count do
+        local b = CreateEmoteButton(i, content)
+        b:Hide()
+        emoteButtons[i] = b
+    end
+end
+
 local function InitEmoteSearchFrame()
     if EmoteSearchFrame then return EmoteSearchFrame end
 
@@ -910,7 +1008,7 @@ local function InitEmoteSearchFrame()
 
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 12, -10)
-    title:SetText("表情动作")
+    title:SetText(L("表情动作"))
 
     local closeBtn = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", -6, -6)
@@ -933,18 +1031,18 @@ local function InitEmoteSearchFrame()
     search:SetScript("OnTextChanged", function(self) UpdateEmoteList(self:GetText()) end)
     search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus(); UpdateEmoteList("") end)
-    search:SetText("搜索表情（中/英/拼音）")
+    search:SetText(L("搜索表情（中/英/拼音）"))
     frame.searchBox = search
 
     local clearBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     clearBtn:SetSize(60, 24)
     clearBtn:SetPoint("LEFT", search, "RIGHT", 8, 0)
-    clearBtn:SetText("清空")
+    clearBtn:SetText(L("清空"))
     clearBtn:SetScript("OnClick", function() search:SetText(""); search:ClearFocus(); UpdateEmoteList("") end)
 
     local help = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     help:SetPoint("TOPLEFT", search, "BOTTOMLEFT", 0, -6)
-    help:SetText("左键执行 · 右键插入")
+    help:SetText(L("左键执行 · 右键插入"))
 
     local scrollFrame = CreateFrame("ScrollFrame", "LNEmoteSearchScroll", frame, "UIPanelScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -8)

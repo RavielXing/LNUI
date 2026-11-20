@@ -3,6 +3,7 @@
 
 --   LNuiChat 面向正式服 12.1.5 开发。无限服（WoW Forever）共享正式服主分支
 
+local L = _G.LNuiL or function(key) return key end
 local print = print
 local type, ipairs, pairs, tostring = type, ipairs, pairs, tostring
 local pcall = pcall
@@ -94,7 +95,7 @@ function Compat:IsForeverClient()
 end
 
 function Compat:GetClientName()
-    return self:IsForeverClient() and "无限服" or "正式服"
+    return L(self:IsForeverClient() and "无限服" or "正式服")
 end
 
 local FEATURES = {
@@ -131,7 +132,26 @@ end
 
 function Compat:GetFeatureDesc(featureId)
     local f = featureId and FEATURES[featureId]
-    return f and f.desc or featureId
+    return f and L(f.desc) or featureId
+end
+
+function Compat:CanReadValue(v)
+    if v == nil then return true end
+    local canAccess = _G.canaccessvalue
+    if type(canAccess) == "function" then
+        local ok, res = pcall(canAccess, v)
+        if ok then return res and true or false end
+    end
+    if type(v) == "string" then
+        local ok = pcall(string_sub, v, 1, 1)
+        return ok and true or false
+    end
+    local ok = pcall(tostring, v)
+    return ok and true or false
+end
+
+function Compat:IsOpaqueValue(v)
+    return not self:CanReadValue(v)
 end
 
 local function PrintMsg(msg)
@@ -150,22 +170,22 @@ SlashCmdList.LNUICHATCOMPAT = function(msg)
         if msg == "forever" then value = true
         elseif msg == "retail" then value = false end
         _G.LNuiChatDB.compat.forceForeverClient = value
-        PrintMsg("客户端检测覆盖已设为 |cffffd700" .. msg .. "|r，输入 /reload 后生效。")
+        PrintMsg(string.format(L("客户端检测覆盖已设为 |cffffd700%s|r，输入 /reload 后生效。"), msg))
         return
     end
 
     local override = GetManualOverride()
-    PrintMsg("当前客户端判定：|cffffd700" .. Compat:GetClientName() .. "|r"
-        .. (override ~= nil and "（手动覆盖）" or "（自动检测）"))
+    PrintMsg(string.format(L("当前客户端判定：|cffffd700%s|r"), Compat:GetClientName())
+        .. (override ~= nil and L("（手动覆盖）") or L("（自动检测）")))
     local ids = {}
     for id in pairs(FEATURES) do ids[#ids + 1] = id end
     table_sort(ids)
     for _, id in ipairs(ids) do
         local ok = Compat:IsFeatureAvailable(id)
-        PrintMsg(string.format("%s %s：%s",
+        PrintMsg(string.format(L("%s %s：%s"),
             ok and "|cff00ff00√|r" or "|cffff0000×|r",
-            FEATURES[id].desc or id,
-            ok and "可用" or "已关闭（" .. (FEATURES[id].reason or "") .. "）"))
+            L(FEATURES[id].desc or id),
+            ok and L("可用") or string.format(L("已关闭（%s）"), L(FEATURES[id].reason or ""))))
     end
-    PrintMsg("用法：/lncompat forever|retail|auto 设置强制覆盖，/lncompat 查看状态。")
+    PrintMsg(L("用法：/lncompat forever|retail|auto 设置强制覆盖，/lncompat 查看状态。"))
 end

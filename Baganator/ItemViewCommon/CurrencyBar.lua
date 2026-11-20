@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCurrencyWidgetMixin = {}
 
@@ -116,6 +117,7 @@ local function ShowCurrencies(self, character)
       fontString:SetText(currencyText)
 
       if GameTooltip.SetCurrencyByID then
+        -- Show retail currency tooltip
         fontString.button:SetScript("OnEnter", function()
           GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
           GameTooltip:SetCurrencyByID(details.currencyID)
@@ -127,6 +129,8 @@ local function ShowCurrencies(self, character)
           end
         end)
       else
+        -- SetCurrencyByID doesn't exist on classic, but we want to show the
+        -- other characters info via the tooltip anyway
         fontString.button:SetScript("OnEnter", function()
           GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
           Syndicator.Tooltips.AddCurrencyLines(GameTooltip, details.currencyID)

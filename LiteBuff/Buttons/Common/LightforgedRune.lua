@@ -21,6 +21,14 @@ local currentItemId = RUNE_ITEMS.TIDAL
 
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 
+local function GetSafeItemCount(itemId)
+	local count = GetItemCount(itemId) or 0
+	if issecretvalue and issecretvalue(count) then
+		return nil
+	end
+	return count
+end
+
 local lastBagScan = 0
 local cachedPreferredRune = nil
 
@@ -31,10 +39,16 @@ local function GetPreferredRuneItem()
     end
     lastBagScan = now
 
+    local tidalCount = GetSafeItemCount(RUNE_ITEMS.TIDAL)
+    local soulCount = GetSafeItemCount(RUNE_ITEMS.SOUL_EATING)
+    if tidalCount == nil or soulCount == nil then
+        return cachedPreferredRune or currentItemId
+    end
+
     local preferred = RUNE_ITEMS.TIDAL
-    if GetItemCount(RUNE_ITEMS.TIDAL) > 0 then
+    if tidalCount > 0 then
         preferred = RUNE_ITEMS.TIDAL
-    elseif GetItemCount(RUNE_ITEMS.SOUL_EATING) > 0 then
+    elseif soulCount > 0 then
         preferred = RUNE_ITEMS.SOUL_EATING
     end
 
@@ -56,6 +70,11 @@ local button = addon:CreateActionButton("LightforgedRune", "符文", nil, 3600, 
 
 local function SetupRuneItem()
     local preferredItem = GetPreferredRuneItem()
+    if InCombatLockdown() then
+        button.deferredRuneItem = preferredItem
+        return
+    end
+    button.deferredRuneItem = nil
     currentItemId = preferredItem
     button:SetItem(preferredItem)
     button:RequireItem(preferredItem)
@@ -64,6 +83,12 @@ local function SetupRuneItem()
 end
 
 SetupRuneItem()
+
+button:HookMethod("OnLeaveCombat", function(self)
+    if self.deferredRuneItem then
+        SetupRuneItem()
+    end
+end)
 
 button:SetFlyProtect("type", "item")
 button.icon.text:Hide()
@@ -109,13 +134,13 @@ end
 function button:OnUpdateTimer(spell)
     local preferredItem = GetPreferredRuneItem()
 
-    if currentItemId ~= preferredItem then
+    if currentItemId ~= preferredItem or (self.deferredRuneItem and not InCombatLockdown()) then
         SetupRuneItem()
     end
 
     local now = GetTime()
     if now - lastCountUpdate >= 1 then
-        cachedItemCount = GetItemCount(currentItemId)
+        cachedItemCount = GetSafeItemCount(currentItemId) or cachedItemCount
         lastCountUpdate = now
     end
     self.itemCount = cachedItemCount
@@ -125,7 +150,7 @@ function button:OnUpdateTimer(spell)
     local expires = addon:GetUnitBuffTimer("player", AURA_NAME)
     if expires then
         self.icon.text:Hide()
-        return 1, expires
+        return "G", expires
     end
 
     if CONFLICTS then

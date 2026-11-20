@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local IsTapped = addonTable.Display.Utilities.IsTappedUnit
@@ -129,7 +130,7 @@ function addonTable.Display.RegisterForColorEvents(frame, settings, defaultColor
         if not frame.colorState.caches[c] then
           frame.colorState.caches[c] = true
           addonTable.Cache:RegisterCallback(frame.unit, c, function()
-            if frame.unit then
+            if frame.unit then -- Shield against deactivation of the widget
               frame:ColorEventHandler("FORCED")
             end
           end)
@@ -149,6 +150,7 @@ function addonTable.Display.RegisterForColorEvents(frame, settings, defaultColor
     end
   end
 
+  -- Set the color at least once
   frame:ColorEventHandler("FORCED")
 end
 
@@ -319,6 +321,13 @@ function addonTable.Display.GetColor(settings, state, unit)
         local guid = UnitGUID(unit)
         if not issecretvalue(guid) and C_FriendList.IsFriend(guid) then
           table.insert(colorQueue, {color = s.colors.friend})
+        end
+      end
+    elseif s.kind == "recent" then
+      if UnitIsPlayer(unit) then
+        local guid = UnitGUID(unit)
+        if not issecretvalue(guid) and C_RecentAllies.IsRecentAllyByGUID(guid) then
+          table.insert(colorQueue, {color = s.colors.recent})
         end
       end
     elseif s.kind == "classColors" then

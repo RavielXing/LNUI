@@ -579,6 +579,11 @@ local function applyU1Addons(states)
 			local aname = strlower(name)
 			local info = U1GetAddonInfo and U1GetAddonInfo(aname)
 			if info and not info.temporarilyForceDisable then
+				if info.protected then
+					-- lnui: 受保护插件不允许被导入的配置关掉
+					state = 1
+					U1KeepProtectedEnabled(aname)
+				end
 				if info.dummy then
 					U1DB.addons[aname] = state
 					count = count + 1

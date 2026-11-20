@@ -1,6 +1,8 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function AddBankTabSettingsToTooltip(tooltip, depositFlags)
+  -- Copied Blizzard function
   if not tooltip or not depositFlags then
     return;
   end
@@ -27,8 +29,8 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnLoad()
 
   self.bankType = Enum.BankType.Character
 
-  addonTable.Utilities.AddBagSortManager(self)
-  addonTable.Utilities.AddBagTransferManager(self)
+  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
+  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -123,8 +125,6 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnLoad()
   self.purchaseButton:SetScript("OnLeave", function()
     GameTooltip:Hide()
   end)
-
-  self.ToggleAllCharacters:SetPoint("TOPLEFT", self, addonTable.Constants.ButtonFrameOffset, -1 + addonTable.Constants.ButtonFrameOffsetTop)
 
   addonTable.Skins.AddFrame("SideTabButton", self.purchaseButton)
   addonTable.Skins.AddFrame("Button", self.DepositReagentsButton)
@@ -304,6 +304,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:SetupBlizzardFram
     local tabInfo = Syndicator.API.GetCharacter(self.lastCharacter).bankTabs[self.currentTab]
     local bagID = Syndicator.Constants.AllBankIndexes[self.currentTab]
 
+    -- Workaround so that the tab edit UI shows the details for the current tab
     self.TabSettingsMenu.GetBankPanel = function()
       return {
         GetTabData = function(tabID)
@@ -458,6 +459,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:HighlightCurrentT
   end
 end
 
+-- Used to ensure translated button text doesn't cause buttons to overlap
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:GetButtonsWidth(sideSpacing)
   return addonTable.Constants.ButtonFrameOffset + sideSpacing - 2
 end
@@ -482,6 +484,11 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
 
   self.searchToApply = self.searchToApply or self.refreshState[addonTable.Constants.RefreshReason.Searches] or self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets]
 
+  self:GetParent().ButtonsManager:AddButton("topLeft", "allCharacters")
+  if self.isLive then
+    self:GetParent().ButtonsManager:AddButton(self.DepositReagents)
+  end
+
   local characterData = Syndicator.API.GetCharacter(self.lastCharacter)
 
   addonTable.Utilities.AddGeneralDropSlot(self, function()
@@ -489,6 +496,8 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
     for index, tab in ipairs(Syndicator.API.GetCharacter(self.lastCharacter).bankTabs) do
       if index == self.currentTab or self.currentTab == 0 then
         table.insert(bagData, tab.slots)
+      -- mark tabs as unavailable for dropping into if they aren't the current
+      -- one
       else
         table.insert(bagData, {})
       end
@@ -519,12 +528,6 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
     end
   end
 
-  local searchText = self:GetParent().SearchWidget.SearchBox:GetText()
-
-  self:GetParent().AllButtons = {}
-  tAppendAll(self:GetParent().AllButtons, self:GetParent().AllFixedButtons)
-  tAppendAll(self:GetParent().AllButtons, self.TopButtons)
-
   local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
 
   self:UpdateTabs()
@@ -534,7 +537,6 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
   self.DepositReagentsButton:SetShown(self.isLive)
   if self.isLive then
     self.buttonsWidth = self.DepositReagentsButton:GetWidth() + 10
-    table.insert(self:GetParent().AllButtons, self.DepositIntoReagentsBankButton)
     self.DepositReagentsButton:ClearAllPoints()
     self.DepositReagentsButton:SetPoint("LEFT", self, addonTable.Constants.ButtonFrameOffset + sideSpacing - 2, 0)
     self.DepositReagentsButton:SetPoint("BOTTOM", self, 0, 6)
@@ -551,9 +553,6 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
   end
 
   if self.BankMissingHint:IsShown() then
-    local minWidth = self.BankMissingHint:GetWidth()
-    local maxHeight = 30
-
     for _, layout in ipairs(self.Container.Layouts) do
       layout:Hide()
     end

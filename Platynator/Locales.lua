@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -152,6 +153,7 @@ L["DEFAULT"] = "Default"
 L["COMBAT"] = "Combat"
 L["FRIENDLY_PLAYER"] = "Friendly Player"
 L["ENEMY_PLAYER"] = "Enemy Player"
+L["RECENT_PLAYER"] = "Recent Player"
 L["SHOW_ON_INTERRUPT"] = "Show on interrupt"
 L["CANNOT_ALTER_AURAS_IN_COMBAT"] = "Cannot alter auras in combat"
 L["PRIORITY"] = "Priority"
@@ -833,6 +835,7 @@ L["WIDTH_RESTRICTION"] = "寬度限制"
 L["WORLD"] = "世界"
 L["WORLD_BOSS"] = "世界首領"
 L["X_AURAS"] = "%d 光環"
+
 
 local L = Locales.zhCN
 L["ABBREVIATE_LARGE_VALUES"] = "缩写大数值"

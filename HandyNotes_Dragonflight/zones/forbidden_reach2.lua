@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -37,13 +40,19 @@ local ItemStatus = ns.tooltip.ItemStatus
 
 local DC = ns.DRAGON_CUSTOMIZATIONS
 
+-------------------------------------------------------------------------------
+
 local map = Map({id = 2151, settings = true})
 
-local dragonskullIsland = Map({id = 2150, settings = false})
-local froststoneVault = Map({id = 2154, settings = false})
-local siegeCreche = Map({id = 2100, settings = false})
-local supportCreche = Map({id = 2101, settings = false})
-local warCreche = Map({id = 2102, settings = false})
+local dragonskullIsland = Map({id = 2150, settings = false}) -- Dragonskull Island
+local froststoneVault = Map({id = 2154, settings = false}) -- Froststone Vault
+local siegeCreche = Map({id = 2100, settings = false}) -- The Siege Crech
+local supportCreche = Map({id = 2101, settings = false}) -- The Support Creche
+local warCreche = Map({id = 2102, settings = false}) -- The War Creche
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[58174826] = RareElite({
     id = 200584,
@@ -51,15 +60,15 @@ map.nodes[58174826] = RareElite({
     quest = 73111,
     location = L['in_small_cave'],
     rewards = {
-        Achievement({id = 17525, criteria = 58458}),
-        Pet({item = 193364, id = 3291}),
-        Spacer(), Section(L['shared_drops']), Item({item = 204276}),
-        Mount({item = 192772, id = 1619}),
-        Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58458}), -- Champion of the Forbidden Reach
+        Pet({item = 193364, id = 3291}), -- Scruffles
+        Spacer(), Section(L['shared_drops']), Item({item = 204276}), -- Untapped Forbidden Knowledge
+        Mount({item = 192772, id = 1619}), -- Ancient Salamanther
+        Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     },
-    pois = {POI({58934944})}
-})
+    pois = {POI({58934944})} -- Entrance
+}) -- Vraken the Hunter
 
 map.nodes[28303794] = RareElite({
     id = 200537,
@@ -67,23 +76,23 @@ map.nodes[28303794] = RareElite({
     quest = 73095,
     location = L['in_water_cave'],
     rewards = {
-        Achievement({id = 17525, criteria = 58459}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58459}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     },
-    pois = {POI({27184089})}
-})
+    pois = {POI({27184089})} -- Entrance
+}) -- Gahz'raxes
 
 map.nodes[41021436] = RareElite({
     id = 200579,
     vignette = 5489,
     quest = 73100,
     rewards = {
-        Achievement({id = 17525, criteria = 58460}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58460}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Ishyra
 
 map.nodes[47722071] = RareElite({
     id = 200600,
@@ -91,12 +100,12 @@ map.nodes[47722071] = RareElite({
     quest = 73117,
     location = L['in_small_cave'],
     rewards = {
-        Achievement({id = 17525, criteria = 58461}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58461}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     },
-    pois = {POI({46961955})}
-})
+    pois = {POI({46961955})} -- Entrance
+}) -- Reisa the Drowned
 
 supportCreche.nodes[35254374] = RareElite({
     id = 200610,
@@ -106,11 +115,11 @@ supportCreche.nodes[35254374] = RareElite({
     note = L['duzalgor_note'],
     parent = {id = map.id, pois = {POI({36673239})}},
     rewards = {
-        Achievement({id = 17525, criteria = 58462}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58462}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Duzalgor
 
 map.nodes[43736121] = RareElite({
     id = 200681,
@@ -118,37 +127,37 @@ map.nodes[43736121] = RareElite({
     quest = 73150,
     location = L['in_small_cave'],
     rewards = {
-        Achievement({id = 17525, criteria = 58463}),
-        Pet({item = 193374, id = 3293}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58463}), -- Champion of the Forbidden Reach
+        Pet({item = 193374, id = 3293}), -- Ashenwing
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     },
     pois = {
-        POI({41176055, 41526214, 41995819, 43565838})
+        POI({41176055, 41526214, 41995819, 43565838}) -- Entrances
     }
-})
+}) -- Bonesifter Marwak
 
 map.nodes[44727943] = RareElite({
     id = 200717,
     vignette = 5498,
     quest = 73152,
     rewards = {
-        Achievement({id = 17525, criteria = 58464}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58464}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Galakhad
 
 map.nodes[43949052] = RareElite({
     id = 200721,
     vignette = 5500,
     quest = 73154,
     rewards = {
-        Achievement({id = 17525, criteria = 58465}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58465}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Grugoth the Hullcrusher
 
 map.nodes[59695883] = RareElite({
     id = 200885,
@@ -156,14 +165,14 @@ map.nodes[59695883] = RareElite({
     quest = 73222,
     location = L['in_small_cave'],
     rewards = {
-        Achievement({id = 17525, criteria = 58466}),
-        DC.WindborneVelocidrake.PlatedNeck,
-        Spacer(), Section(L['shared_drops']), Mount({item = 192772, id = 1619}),
-        Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58466}), -- Champion of the Forbidden Reach
+        DC.WindborneVelocidrake.PlatedNeck, --
+        Spacer(), Section(L['shared_drops']), Mount({item = 192772, id = 1619}), -- Ancient Salamanther
+        Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     },
-    pois = {POI({60845827})}
-})
+    pois = {POI({60845827})} -- Entrance
+}) -- Lady Shaz'ra
 
 map.nodes[72986738] = RareElite({
     id = 200904,
@@ -171,12 +180,12 @@ map.nodes[72986738] = RareElite({
     quest = 73229,
     location = L['in_small_cave'],
     rewards = {
-        Achievement({id = 17525, criteria = 58467}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58467}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     },
-    pois = {POI({70776649, 72086535, 71006875, 71906968})}
-})
+    pois = {POI({70776649, 72086535, 71006875, 71906968})} -- Entrances
+}) -- Veltrax
 
 map.nodes[67924531] = RareElite({
     id = 201181,
@@ -185,12 +194,12 @@ map.nodes[67924531] = RareElite({
     location = L['in_small_cave'],
     note = L['mad_eye_carrey_note'],
     rewards = {
-        Achievement({id = 17525, criteria = 58468}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58468}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     },
-    pois = {POI({69024597})}
-})
+    pois = {POI({69024597})} -- Entrance
+}) -- Mad-Eye Carrey
 
 map.nodes[61723400] = RareElite({
     id = 201013,
@@ -198,12 +207,12 @@ map.nodes[61723400] = RareElite({
     quest = 73409,
     note = L['wymslayer_angvardi_note'],
     rewards = {
-        Achievement({id = 17525, criteria = 58469}),
-        DC.WindborneVelocidrake.WhiteHorns,
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58469}), -- Champion of the Forbidden Reach
+        DC.WindborneVelocidrake.WhiteHorns, --
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Wyrmslayer Angvardi
 
 warCreche.nodes[42958468] = RareElite({
     id = 200960,
@@ -212,24 +221,24 @@ warCreche.nodes[42958468] = RareElite({
     location = L['in_the_war_creche'],
     parent = {id = map.id, pois = {POI({51895982})}},
     rewards = {
-        Achievement({id = 17525, criteria = 58470}),
-        Pet({item = 191930, id = 3261}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58470}), -- Champion of the Forbidden Reach
+        Pet({item = 191930, id = 3261}), -- Wakyn
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Warden Entrix
 
 map.nodes[36731223] = RareElite({
     id = 200956,
     vignette = 5519,
     quest = 73366,
     rewards = {
-        Achievement({id = 17525, criteria = 58471}),
-        DC.WindborneVelocidrake.ShriekerPattern, Currency({id = 2118}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 192772, id = 1619}),
-        Item({item = 202196})
+        Achievement({id = 17525, criteria = 58471}), -- Champion of the Forbidden Reach
+        DC.WindborneVelocidrake.ShriekerPattern, Currency({id = 2118}), -- Elemental Overflow
+        Spacer(), Section(L['shared_drops']), Mount({item = 192772, id = 1619}), -- Ancient Salamanther
+        Item({item = 202196}) -- Zskera Vault Key
     }
-})
+}) -- "Captain" Ookbeard
 
 warCreche.nodes[67355579] = RareElite({
     id = 200978,
@@ -238,11 +247,11 @@ warCreche.nodes[67355579] = RareElite({
     location = L['in_the_war_creche'],
     parent = {id = map.id, pois = {POI({51895982})}},
     rewards = {
-        Achievement({id = 17525, criteria = 58472}),
-        Spacer(), Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58472}), -- Champion of the Forbidden Reach
+        Spacer(), Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Pyrachniss
 
 siegeCreche.nodes[58993931] = RareElite({
     id = 200911,
@@ -251,12 +260,14 @@ siegeCreche.nodes[58993931] = RareElite({
     location = L['in_the_siege_creche'],
     parent = {id = map.id, pois = {POI({74425466})}},
     rewards = {
-        Achievement({id = 17525, criteria = 58473}),
+        Achievement({id = 17525, criteria = 58473}), -- Champion of the Forbidden Reach
         DC.WindborneVelocidrake.HeavyScales, Spacer(),
-        Section(L['shared_drops']), Item({item = 202196}),
-        Currency({id = 2118})
+        Section(L['shared_drops']), Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Volcanakk
+
+-------------------------------------------------------------------------------
 
 local LootSpecialist = Class('LootSpecialist', Rare, {
     id = 203353,
@@ -265,13 +276,13 @@ local LootSpecialist = Class('LootSpecialist', Rare, {
     note = L['loot_specialist_note'],
     fgroup = 'loot_specialist',
     rewards = {
-        Achievement({id = 17525, criteria = 58830}),
+        Achievement({id = 17525, criteria = 58830}), -- Champion of the Forbidden Reach
         DC.CliffsideWylderdrake.CoiledHorns, Spacer(),
-        Section(L['shared_drops']), Item({item = 204276}),
-        Item({item = 202196}),
-        Currency({id = 2118})
+        Section(L['shared_drops']), Item({item = 204276}), -- Untapped Forbidden Knowledge
+        Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Loot Specialist
 
 map.nodes[14971438] = LootSpecialist()
 map.nodes[47394256] = LootSpecialist()
@@ -282,11 +293,15 @@ dragonskullIsland.nodes[28984051] = LootSpecialist({
     parent = {id = map.id, pois = {POI({74353661})}}
 })
 
+-------------------------------------------------------------------------------
+------------------------------ PROFESSION RARES  ------------------------------
+-------------------------------------------------------------------------------
+
 local ProfessionRare = Class('ProfessionRare', NPC, {
     icon = 'peg_rd',
     scale = 1.5,
     group = ns.groups.PROFESSION_RARES
-})
+}) -- Profession Rare
 
 function ProfessionRare.getters:sublabel()
     return format(L['profession_required'], self.profession:GetName())
@@ -320,24 +335,24 @@ local Tectonus = Class('Tectonus', ProfessionRare, {
     vignette = 5493,
     quest = 74300,
     profession = ns.professions.MINING,
-    summoningItem = 203418,
-    summoningObject = L['pr_rumbling_deposit'],
+    summoningItem = 203418, -- Amplified Quaking Stone
+    summoningObject = L['pr_rumbling_deposit'], -- Rumbling Deposit
     fgroup = 'fgroup_tectonus',
     rewards = {
-        Achievement({id = 17525, criteria = 58474})
+        Achievement({id = 17525, criteria = 58474}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Tectonus
 
 map.nodes[62098142] = Tectonus()
 
 map.nodes[43264887] = Tectonus({
     location = L['in_small_cave'],
-    pois = {POI({45284287})}
+    pois = {POI({45284287})} -- Entrance
 })
 
 map.nodes[78743554] = Tectonus({
     location = L['in_dragonskull_island'],
-    pois = {POI({74353661})}
+    pois = {POI({74353661})} -- Entrance
 })
 
 dragonskullIsland.nodes[57157211] = Tectonus({
@@ -349,13 +364,13 @@ local SirPinchalot = Class('SirPinchalot', ProfessionRare, {
     vignette = 5494,
     quest = 74305,
     profession = ns.professions.FISHING,
-    summoningItem = 203419,
-    summoningObject = L['pr_empty_crab_trap'],
+    summoningItem = 203419, -- Elusive Croaking Crab
+    summoningObject = L['pr_empty_crab_trap'], -- Empty Crab Trap
     fgroup = 'fgroup_sirpinchalot',
     rewards = {
-        Achievement({id = 17525, criteria = 58475})
+        Achievement({id = 17525, criteria = 58475}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Sir Pinchalot
 
 map.nodes[70524149] = SirPinchalot()
 map.nodes[23076701] = SirPinchalot()
@@ -366,15 +381,15 @@ local Manathema = Class('Manathema', ProfessionRare, {
     vignette = 5495,
     quest = 74306,
     profession = ns.professions.ENCHANTING,
-    summoningItem = 203410,
-    summoningObject = L['pr_book_of_arcane_entities'],
-    summoningReagent = 203401,
-    summoningRecipe = 203423,
+    summoningItem = 203410, -- Glowing Crystal Bookmark
+    summoningObject = L['pr_book_of_arcane_entities'], -- Book of Arcane Entities
+    summoningReagent = 203401, -- Dull Crystal
+    summoningRecipe = 203423, -- Formula: Glowing Crystal Bookmark
     fgroup = 'fgroup_manathema',
     rewards = {
-        Achievement({id = 17525, criteria = 58476})
+        Achievement({id = 17525, criteria = 58476}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Manathema
 
 map.nodes[55633611] = Manathema({location = L['in_the_lost_atheneum']})
 
@@ -382,7 +397,7 @@ map.nodes[47106485] = Manathema()
 
 map.nodes[46207802] = Manathema({
     location = L['in_the_war_creche'],
-    pois = {POI({51935970})}
+    pois = {POI({51935970})} -- Entrance
 })
 
 warCreche.nodes[43017871] = Manathema({location = L['in_the_war_creche']})
@@ -392,18 +407,18 @@ local Snarfang = Class('Snarfang', ProfessionRare, {
     vignette = 5496,
     quest = 74307,
     profession = ns.professions.LEATHERWORKING,
-    summoningItem = 203414,
-    summoningObject = L['pr_tuskarr_tanning_rack'],
-    summoningReagent = 203405,
-    summoningRecipe = 203427,
+    summoningItem = 203414, -- Reinforced Pristine Leather
+    summoningObject = L['pr_tuskarr_tanning_rack'], -- Tuskarr Tanning Rack
+    summoningReagent = 203405, -- Pristine Pelt
+    summoningRecipe = 203427, -- Pattern: Reinforced Pristine Leather
     fgroup = 'fgroup_snarfang',
     rewards = {
-        Achievement({id = 17525, criteria = 58477}),
-        Item({item = 203648}),
-        Item({item = 190456}),
-        Currency({id = 2118})
+        Achievement({id = 17525, criteria = 58477}), -- Champion of the Forbidden Reach
+        Item({item = 203648}), -- Primalist Necklace
+        Item({item = 190456}), -- Artisan's Mettle
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Snarfang
 
 map.nodes[37134711] = Snarfang()
 map.nodes[48724945] = Snarfang()
@@ -414,15 +429,15 @@ local Gareed = Class('Gareed', ProfessionRare, {
     vignette = 5499,
     quest = 74321,
     profession = ns.professions.TAILORING,
-    summoningItem = 203415,
-    summoningObject = L['pr_tuskarr_kite_post'],
-    summoningReagent = 203406,
-    summoningRecipe = 203428,
+    summoningItem = 203415, -- Morqut Kite
+    summoningObject = L['pr_tuskarr_kite_post'], -- Tuskarr Kite Post
+    summoningReagent = 203406, -- Torn Morqut Kite
+    summoningRecipe = 203428, -- Pattern: Morqut Kite
     fgroup = 'fgroup_gareed',
     rewards = {
-        Achievement({id = 17525, criteria = 58478})
+        Achievement({id = 17525, criteria = 58478}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Gareed
 
 map.nodes[57654840] = Gareed()
 map.nodes[31185342] = Gareed()
@@ -433,13 +448,13 @@ local Faunos = Class('Faunos', ProfessionRare, {
     vignette = 5501,
     quest = 74322,
     profession = ns.professions.SKINNING,
-    summoningItem = 203417,
-    summoningObject = L['pr_raw_argali_pelts'],
+    summoningItem = 203417, -- Razor-Sharp Animal Bone
+    summoningObject = L['pr_raw_argali_pelts'], -- Raw Argali Pelts
     fgroup = 'fgroup_faunos',
     rewards = {
-        Achievement({id = 17525, criteria = 58479})
+        Achievement({id = 17525, criteria = 58479}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Faunos
 
 map.nodes[45013659] = Faunos()
 map.nodes[50488602] = Faunos()
@@ -450,15 +465,15 @@ local TidesmithZarviss = Class('TidesmithZarviss', ProfessionRare, {
     vignette = 5502,
     quest = 74325,
     profession = ns.professions.BLACKSMITHING,
-    summoningItem = 203408,
-    summoningObject = L['pr_farescale_shrine'],
-    summoningReagent = 203399,
-    summoningRecipe = 203421,
+    summoningItem = 203408, -- Ceremonial Trident
+    summoningObject = L['pr_farescale_shrine'], -- Farscale Shrine
+    summoningReagent = 203399, -- Damaged Trident
+    summoningRecipe = 203421, -- Plans: Ceremonial Trident
     fgroup = 'fgroup_tidesmithzarviss',
     rewards = {
-        Achievement({id = 17525, criteria = 58480})
+        Achievement({id = 17525, criteria = 58480}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Tidesmith Zarviss
 
 map.nodes[67257598] = TidesmithZarviss()
 map.nodes[63096158] = TidesmithZarviss()
@@ -473,22 +488,22 @@ local Arcantrix = Class('Arcantrix', ProfessionRare, {
     vignette = 5503,
     quest = 74328,
     profession = ns.professions.INSCRIPTION,
-    summoningItem = 203412,
-    summoningObject = L['pr_spellsworn_ward'],
-    summoningReagent = 203403,
-    summoningRecipe = 203425,
+    summoningItem = 203412, -- Dispelling Rune
+    summoningObject = L['pr_spellsworn_ward'], -- Spellsword Ward
+    summoningReagent = 203403, -- Hastily Scrawled Rune
+    summoningRecipe = 203425, -- Technique: Dispellng Rune
     fgroup = 'fgroup_arcantrix',
     rewards = {
-        Achievement({id = 17525, criteria = 58481})
+        Achievement({id = 17525, criteria = 58481}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Arcantrix
 
 map.nodes[61256441] = Arcantrix()
 map.nodes[49264174] = Arcantrix()
 
 map.nodes[48347324] = Arcantrix({
     location = L['in_the_war_creche'],
-    pois = {POI({51935970})}
+    pois = {POI({51935970})} -- Entrance
 })
 
 warCreche.nodes[53105781] = Arcantrix({location = L['in_the_war_creche']})
@@ -498,13 +513,13 @@ local Kangalo = Class('Kangalo', ProfessionRare, {
     vignette = 5504,
     quest = 74329,
     profession = ns.professions.HERBALISM,
-    summoningItem = 203416,
-    summoningObject = L['pr_awakened_soil'],
+    summoningItem = 203416, -- Dormant Lifebloom Seeds
+    summoningObject = L['pr_awakened_soil'], -- Awakened Soil
     fgroup = 'fgroup_kangalo',
     rewards = {
-        Achievement({id = 17525, criteria = 58482})
+        Achievement({id = 17525, criteria = 58482}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Kangalo
 
 map.nodes[35354005] = Kangalo()
 map.nodes[40265336] = Kangalo()
@@ -516,15 +531,15 @@ local Fimbul = Class('Fimbul', ProfessionRare, {
     vignette = 5505,
     quest = 74330,
     profession = ns.professions.ENGINEERING,
-    summoningItem = 203411,
-    summoningObject = L['pr_damaged_buzzspire'],
-    summoningReagent = 203402,
-    summoningRecipe = 203424,
+    summoningItem = 203411, -- Gnomish Voicebox
+    summoningObject = L['pr_damaged_buzzspire'], -- Damaged Buzzspire 505
+    summoningReagent = 203402, -- Broken Gnomish Voicebox
+    summoningRecipe = 203424, -- Schematic: Gnomish Voicebox
     fgroup = 'fgroup_fimbul',
     rewards = {
-        Achievement({id = 17525, criteria = 58483})
+        Achievement({id = 17525, criteria = 58483}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Fimbul
 
 map.nodes[44307465] = Fimbul()
 map.nodes[54707279] = Fimbul()
@@ -535,15 +550,15 @@ local AgniBlazehoof = Class('AgniBlazehoof', ProfessionRare, {
     vignette = 5506,
     quest = 74331,
     profession = ns.professions.ALCHEMY,
-    summoningItem = 203407,
-    summoningObject = L['pr_volatile_brazier'],
-    summoningReagent = 203398,
-    summoningRecipe = 203420,
+    summoningItem = 203407, -- Draconic Suppression Powder
+    summoningObject = L['pr_volatile_brazier'], -- Volatile Brazier
+    summoningReagent = 203398, -- Essence of Dampening
+    summoningRecipe = 203420, -- Recipe: Draconic Suppression Powder
     fgroup = 'fgroup_agniblazehoof',
     rewards = {
-        Achievement({id = 17525, criteria = 58484})
+        Achievement({id = 17525, criteria = 58484}) -- Champion of the Forbidden Reach
     }
-})
+}) -- Agni Blazehoof
 
 map.nodes[56393902] = AgniBlazehoof()
 map.nodes[67256157] = AgniBlazehoof()
@@ -554,16 +569,16 @@ local Luttrok = Class('Luttrok', ProfessionRare, {
     vignette = 5507,
     quest = 74332,
     profession = ns.professions.COOKING,
-    summoningItem = 203409,
-    summoningObject = L['pr_spiceless_stew'],
-    summoningReagent = 203400,
-    summoningRecipe = 203422,
+    summoningItem = 203409, -- Sparkling Spice Pouch
+    summoningObject = L['pr_spiceless_stew'], -- Spiceless Stew
+    summoningReagent = 203400, -- Lackluster Spices
+    summoningRecipe = 203422, -- Recipe: Sparkling Spice Pouch
     fgroup = 'fgroup_luttrok',
     rewards = {
-        Achievement({id = 17525, criteria = 58485}),
-        Pet({item = 193235, id = 3285})
+        Achievement({id = 17525, criteria = 58485}), -- Champion of the Forbidden Reach
+        Pet({item = 193235, id = 3285}) -- Luvvy
     }
-})
+}) -- Luttrok
 
 map.nodes[40265337] = Luttrok()
 map.nodes[54484598] = Luttrok()
@@ -574,45 +589,53 @@ local Amephyst = Class('Amephyst', ProfessionRare, {
     vignette = 5508,
     quest = 74333,
     profession = ns.professions.JEWELCRAFTING,
-    summoningItem = 203413,
-    summoningObject = L['pr_resonant_crystal'],
-    summoningReagent = 203404,
-    summoningRecipe = 203426,
+    summoningItem = 203413, -- Tuning Fork
+    summoningObject = L['pr_resonant_crystal'], -- Resonant Crystal
+    summoningReagent = 203404, -- Crystal Fork
+    summoningRecipe = 203426, -- Design: Tuning Fork
     fgroup = 'fgroup_amephyst',
     rewards = {
-        Achievement({id = 17525, criteria = 58486}),
-        Recipe({item = 204219, profession = 755})
+        Achievement({id = 17525, criteria = 58486}), -- Champion of the Forbidden Reach
+        Recipe({item = 204219, profession = 755}) -- Design: Unstable Elementium
     }
-})
+}) -- Amephyst
 
 map.nodes[28925706] = Amephyst({
     location = L['in_cave'],
-    pois = {POI({31006084})}
+    pois = {POI({31006084})} -- Entrance
 })
 
 map.nodes[42694483] = Amephyst({
     location = L['in_small_cave'],
-    pois = {POI({45284287})}
+    pois = {POI({45284287})} -- Entrance
 })
 
 map.nodes[81193376] = Amephyst({
     location = L['in_dragonskull_island'],
-    pois = {POI({74723614})}
+    pois = {POI({74723614})} -- Entrance
 })
 
 dragonskullIsland.nodes[84045351] = Amephyst({
     location = L['in_dragonskull_island']
 })
 
+-------------------------------------------------------------------------------
+---------------------------------- TREASURES ----------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[48947352] = ns.node.ElementalChest({
     label = L['storm_bound_chest_label'],
     quest = 74567,
     areaPOI = 7415,
     rewards = {
-        Item({item = 202196}),
-        Item({item = 204577})
+        Item({item = 202196}), -- Zskera Vault Key
+        Item({item = 204577}) -- Condensed Nature Magic
     }
-})
+}) -- Storm-Bound Chest
+
+-------------------------------------------------------------------------------
+------------------------------ WAR SUPPLY CHESTS ------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[15001480] = WarSupply({fgroup = 'supply_forbidden_reach'})
 map.nodes[31405380] = WarSupply({fgroup = 'supply_forbidden_reach'})
@@ -622,57 +645,69 @@ map.nodes[50104390] = WarSupply({fgroup = 'supply_forbidden_reach'})
 map.nodes[59003900] = WarSupply({fgroup = 'supply_forbidden_reach'})
 map.nodes[70707710] = WarSupply({fgroup = 'supply_forbidden_reach'})
 
+-------------------------------------------------------------------------------
+--------------------------------- BATTLE PETS ---------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[13095369] = PetBattle({
     id = 200689,
-    rewards = {Achievement({id = 17541, criteria = 58574})}
-})
+    rewards = {Achievement({id = 17541, criteria = 58574})} -- Global Swarming
+}) -- Wildfire
 
 map.nodes[18371315] = PetBattle({
     id = 200769,
-    rewards = {Achievement({id = 17541, criteria = 58572})}
-})
+    rewards = {Achievement({id = 17541, criteria = 58572})} -- Global Swarming
+}) -- Vortex
 
 map.nodes[67251238] = PetBattle({
     id = 200770,
-    rewards = {Achievement({id = 17541, criteria = 58573})}
-})
+    rewards = {Achievement({id = 17541, criteria = 58573})} -- Global Swarming
+}) -- Temblor
 
 map.nodes[89366022] = PetBattle({
     id = 200772,
-    rewards = {Achievement({id = 17541, criteria = 58575})}
-})
+    rewards = {Achievement({id = 17541, criteria = 58575})} -- Global Swarming
+}) -- Flow
+
+-------------------------------------------------------------------------------
+-------------------------------- DRAGON GLYPHS --------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[18431305] = Dragonglyph({
     rewards = {Achievement({id = 17411, criteria = 1})}
-})
+}) -- Forbidden Reach Glyph Hunter: Warlord's Perch
 
 map.nodes[20529141] = Dragonglyph({
     rewards = {Achievement({id = 17411, criteria = 2})}
-})
+}) -- Forbidden Reach Glyph Hunter: Talon's Watch
 
 map.nodes[62533242] = Dragonglyph({
     rewards = {Achievement({id = 17411, criteria = 3})}
-})
+}) -- Forbidden Reach Glyph Hunter: Froststone Peak
 
 map.nodes[79433260] = Dragonglyph({
     rewards = {Achievement({id = 17411, criteria = 4})}
-})
+}) -- Forbidden Reach Glyph Hunter: Dragonskull Island
 
 map.nodes[77315509] = Dragonglyph({
     rewards = {Achievement({id = 17411, criteria = 5})}
-})
+}) -- Forbidden Reach Glyph Hunter: Stormsunder Mountain
 
 map.nodes[48526895] = Dragonglyph({
     rewards = {Achievement({id = 17411, criteria = 6})}
-})
+}) -- Forbidden Reach Glyph Hunter: The Frosted Spine
 
 map.nodes[59066506] = Dragonglyph({
     rewards = {Achievement({id = 17411, criteria = 7})}
-})
+}) -- Forbidden Reach Glyph Hunter: Talonlord's Perch
 
 map.nodes[37743063] = Dragonglyph({
     rewards = {Achievement({id = 17411, criteria = 8})}
-})
+}) -- Forbidden Reach Glyph Hunter: Caldera of the Menders
+
+-------------------------------------------------------------------------------
+------------------------------- FORBIDDEN HOARD -------------------------------
+-------------------------------------------------------------------------------
 
 local ForbiddenHoard = Class('ForbiddenHoard', Collectible, {
     label = L['forbidden_hoard_label'],
@@ -681,7 +716,7 @@ local ForbiddenHoard = Class('ForbiddenHoard', Collectible, {
     vignette = {5463, 5614},
     group = ns.groups.FORBIDDEN_HOARD,
     rewards = {
-        Achievement({id = 17526, criteria = 58487}),
+        Achievement({id = 17526, criteria = 58487}), -- Treasures of the Forbidden Reach
         Achievement({
             id = 17529,
             criteria = {
@@ -689,14 +724,14 @@ local ForbiddenHoard = Class('ForbiddenHoard', Collectible, {
                 qty = true,
                 suffix = L['forbidden_spoils_suffix']
             }
-        }),
-        DC.CliffsideWylderdrake.CoiledHorns, Item({item = 202667}),
-        Item({item = 202668}),
-        Item({item = 202669}),
-        Item({item = 202670}),
-        Item({item = 202196})
+        }), -- Forbidden Spoils
+        DC.CliffsideWylderdrake.CoiledHorns, Item({item = 202667}), -- Sealed Artifact Scroll
+        Item({item = 202668}), -- Sealed Spirit Scroll
+        Item({item = 202669}), -- Sealed Fish Scroll
+        Item({item = 202670}), -- Sealed Knowledge Scroll
+        Item({item = 202196}) -- Zskera Vault Key
     }
-})
+}) -- Forbidden Hoard
 
 map.nodes[28414200] = ForbiddenHoard()
 map.nodes[39192452] = ForbiddenHoard()
@@ -722,50 +757,54 @@ map.nodes[62584946] = ForbiddenHoard()
 map.nodes[62954380] = ForbiddenHoard()
 map.nodes[67756834] = ForbiddenHoard()
 
+-------------------------------------------------------------------------------
+------------------------ FROSTSTONE VAULT PRIMAL STORM ------------------------
+-------------------------------------------------------------------------------
+
 local FSV_PS = {
     ['all'] = {
         note = L['gooey_snailemental_note'],
         rewards = {
-            Achievement({id = 17540, criteria = {58567, 58568, 58569, 58570}}),
-            Item({item = 199749, quest = 70753}),
-            Item({item = 199691, quest = 70723}),
-            Item({item = 199750, quest = 70754}),
-            Item({item = 199748, quest = 70752}),
-            Mount({item = 192785, id = 1627})
+            Achievement({id = 17540, criteria = {58567, 58568, 58569, 58570}}), -- Under the Weather
+            Item({item = 199749, quest = 70753}), -- Primal Air Core
+            Item({item = 199691, quest = 70723}), -- Primal Earth Core
+            Item({item = 199750, quest = 70754}), -- Primal Fire Core
+            Item({item = 199748, quest = 70752}), -- Primal Water Core
+            Mount({item = 192785, id = 1627}) -- Gooey Snailemental
         }
     },
     [7408] = {
         note = L['gooey_snailemental_note'],
         rewards = {
-            Achievement({id = 17540, criteria = 58567}),
-            Spacer(), Item({item = 199749, quest = 70753}),
-            Mount({item = 192785, id = 1627})
+            Achievement({id = 17540, criteria = 58567}), -- Under the Weather
+            Spacer(), Item({item = 199749, quest = 70753}), -- Primal Air Core
+            Mount({item = 192785, id = 1627}) -- Gooey Snailemental
         }
-    },
+    }, -- Air
     [7409] = {
         note = L['gooey_snailemental_note'],
         rewards = {
-            Achievement({id = 17540, criteria = 58568}),
-            Spacer(), Item({item = 199691, quest = 70723}),
-            Mount({item = 192785, id = 1627})
+            Achievement({id = 17540, criteria = 58568}), -- Under the Weather
+            Spacer(), Item({item = 199691, quest = 70723}), -- Primal Earth Core
+            Mount({item = 192785, id = 1627}) -- Gooey Snailemental
         }
-    },
+    }, -- Earth
     [7410] = {
         note = L['gooey_snailemental_note'],
         rewards = {
-            Achievement({id = 17540, criteria = 58569}),
-            Spacer(), Item({item = 199750, quest = 70754}),
-            Mount({item = 192785, id = 1627})
+            Achievement({id = 17540, criteria = 58569}), -- Under the Weather
+            Spacer(), Item({item = 199750, quest = 70754}), -- Primal Fire Core
+            Mount({item = 192785, id = 1627}) -- Gooey Snailemental
         }
-    },
+    }, -- Fire
     [7411] = {
         note = L['gooey_snailemental_note'],
         rewards = {
-            Achievement({id = 17540, criteria = 58570}),
-            Spacer(), Item({item = 199748, quest = 70752}),
-            Mount({item = 192785, id = 1627})
+            Achievement({id = 17540, criteria = 58570}), -- Under the Weather
+            Spacer(), Item({item = 199748, quest = 70752}), -- Primal Water Core
+            Mount({item = 192785, id = 1627}) -- Gooey Snailemental
         }
-    }
+    } -- Water
 }
 
 local FroststoneVaultPrimalStorm = Class('FroststoneVaultPrimalStorm',
@@ -795,6 +834,10 @@ map.nodes[60103875] = FroststoneVaultPrimalStorm()
 
 ns.hooks.areapoi.Add(ns.groups.FROSTSTONE_VAULT_STORM, FSV_PS)
 
+-------------------------------------------------------------------------------
+------------------------------- SMALL TREASURES -------------------------------
+-------------------------------------------------------------------------------
+
 local SMALLTREASURE = Collectible({
     label = L['small_treasures_label'],
     icon = 'chest_rd',
@@ -807,7 +850,7 @@ local SMALLTREASURE = Collectible({
                 58488, 58489, 58491, 58492, 58493, 58494, 58495, 58496, 58497,
                 58498
             }
-        }),
+        }), -- Treasures of the Forbidden Reach
         Achievement({
             id = 17528,
             criteria = {
@@ -815,11 +858,11 @@ local SMALLTREASURE = Collectible({
                 qty = true,
                 suffix = L['hoarder_of_the_forbidden_reach_suffix']
             }
-        }),
-        Item({item = 202196}),
-        Currency({id = 2118})
+        }), -- Hoarder of the Forbidden Reach
+        Item({item = 202196}), -- Zskera Vault Key
+        Currency({id = 2118}) -- Elemental Overflow
     }
-})
+}) -- Small Treasure
 
 map.nodes[17935425] = SMALLTREASURE
 map.nodes[29704826] = SMALLTREASURE
@@ -885,75 +928,87 @@ dragonskullIsland.nodes[42454551] = SMALLTREASURE
 dragonskullIsland.nodes[51466065] = SMALLTREASURE
 dragonskullIsland.nodes[69933512] = SMALLTREASURE
 
-map.nodes[31822621] = SignalTransmitter({quest = 73143})
-map.nodes[39988182] = SignalTransmitter({quest = 73145})
-map.nodes[78035110] = SignalTransmitter({quest = 73144})
+-------------------------------------------------------------------------------
+------------------- WYRMHOLE GENERATOR - SIGNAL TRANSMITTER -------------------
+-------------------------------------------------------------------------------
+
+map.nodes[31822621] = SignalTransmitter({quest = 73143}) -- Caldera of the Menders
+map.nodes[39988182] = SignalTransmitter({quest = 73145}) -- Sharpscale Coast
+map.nodes[78035110] = SignalTransmitter({quest = 73144}) -- Stormsunder Mountain
+
+-------------------------------------------------------------------------------
+------------------------------ ELUSIVE CREATURES ------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[41905742] = ElusiveCreature({
     label = '{npc:202436}',
     quest = 74232,
     rewards = {
-        Item({item = 193218}),
-        Item({item = 193211}),
-        Achievement({id = 18833, criteria = 61481})
+        Item({item = 193218}), -- Dense Hide
+        Item({item = 193211}), -- Resilient Leather
+        Achievement({id = 18833, criteria = 61481}) -- Elusive Legends of the Dragon Isles
     },
     pois = {Path({ns.poi.Circle({origin = 41905742, radius = 4})})}
-})
+}) -- Elusive Frienzied Amberfir
 
 map.nodes[45804040] = ElusiveCreature({
     label = '{npc:202441}',
     quest = 74233,
     rewards = {
-        Item({item = 193218}),
-        Item({item = 193211}),
-        Item({item = 204092}),
-        Achievement({id = 18833, criteria = 61482})
+        Item({item = 193218}), -- Dense Hide
+        Item({item = 193211}), -- Resilient Leather
+        Item({item = 204092}), -- Auric Fleece
+        Achievement({id = 18833, criteria = 61482}) -- Elusive Legends of the Dragon Isles
     },
     pois = {Path({ns.poi.Circle({origin = 45804040, radius = 2})})}
-})
+}) -- Elusive Auric Argali
+
+-------------------------------------------------------------------------------
+-------------------------------- ZSKERA VAULTS --------------------------------
+-------------------------------------------------------------------------------
 
 local ZSKERA_VAULTS_REWARDS = {
-    Achievement({id = 17509}),
+    Achievement({id = 17509}), -- Every Door, Everywhere, All At Once
     Achievement({
         id = 17413,
         criteria = {id = 1, qty = true, suffix = L['door_buster_suffix']}
-    }),
-    DC.RenewedProtoDrake.Antlers,
-    Spacer(),
-    Pet({item = 193851, id = 3332}),
-    Pet({item = 193853, id = 3331}),
-    Pet({item = 193908, id = 3338}),
-    Pet({item = 204079, id = 3476}),
-    Pet({item = 193835, id = 3323}),
-    Pet({item = 193854, id = 3333}),
-    Pet({item = 193363, id = 3290}),
-    Spacer(),
-    Toy({item = 204257}),
-    Toy({item = 204256}),
-    Toy({item = 204262}),
-    Toy({item = 203852}),
-    Toy({item = 204687}),
-    Spacer(),
-    Recipe({item = 204073, profession = 185}),
-    Spacer(),
-    Mount({item = 192790, id = 1634}),
-    Spacer(),
+    }), -- Door Buster
+    DC.RenewedProtoDrake.Antlers, -- Renewed Proto-Drake: Antlers
+    Spacer(), -- Pets
+    Pet({item = 193851, id = 3332}), -- Patos
+    Pet({item = 193853, id = 3331}), -- Emmah
+    Pet({item = 193908, id = 3338}), -- Kobaldt
+    Pet({item = 204079, id = 3476}), -- Gilded Mechafrog
+    Pet({item = 193835, id = 3323}), -- Brightfeather
+    Pet({item = 193854, id = 3333}), -- Berylmane
+    Pet({item = 193363, id = 3290}), -- Bunbo
+    Spacer(), -- Toys
+    Toy({item = 204257}), -- Holoviewer: The Lady of Dreams
+    Toy({item = 204256}), -- Holoviewer: The Scarlet Queen
+    Toy({item = 204262}), -- Holoviewer: The timeless One
+    Toy({item = 203852}), -- Spore-Bound Essence
+    Toy({item = 204687}), -- Obsidian Battle Horn
+    Spacer(), -- Recipe
+    Recipe({item = 204073, profession = 185}), -- Ratcipe: Deviously Deviled Eggs
+    Spacer(), -- Mount
+    Mount({item = 192790, id = 1634}), -- Mossy Mammoth
+    Spacer(), -- Other Achievements
     Achievement({
         id = 17530,
         criteria = {
-            58660,
-            58661,
-            58507
+            58660, -- Living Book
+            58661, -- Opera of the Aspects
+            58507 -- The Old Gods and the Ordering of Azeroth (Annotated)
         }
-    }),
+    }), -- Librarian of the Reach
     Achievement({
         id = 17315,
         criteria = {
-            1,
-            4,
-            8
+            1, -- Journal Entry: The Creches
+            4, -- Journal Entry: Silence
+            8 -- Sending Stone: The Prisoner
         }
-    })
+    }) -- While We Were Sleeping
 }
 
 map.nodes[29265268] = Collectible({
@@ -962,16 +1017,18 @@ map.nodes[29265268] = Collectible({
     note = L['zskera_vaults_note'],
     fgroup = 'zskera_vaults',
     group = ns.groups.ZSKERA_VAULTS,
-    requires = ns.requirement.Quest(73159),
+    requires = ns.requirement.Quest(73159), -- Exploring Our Past
     areaPOI = 7414,
     rewards = ZSKERA_VAULTS_REWARDS,
     pois = {
         Path({29265268, 29267350}),
         Path({Circle({origin = 29267800, radius = 3})})
     }
-})
+}) -- Zskera Vaults
 
 ns.hooks.areapoi.Add(ns.groups.ZSKERA_VAULTS, {[7414] = ZSKERA_VAULTS_REWARDS})
+
+------------------------- RENEWED PROTO-DRAKE: ANTLERS ------------------------
 
 map.nodes[28268000] = Collectible({
     label = '{item:204278}',
@@ -981,11 +1038,13 @@ map.nodes[28268000] = Collectible({
     note = L['neltharions_toolkit_note'],
     group = ns.groups.ZSKERA_VAULTS,
     fgroup = 'zskera_vaults',
-    requires = ns.requirement.Quest(73159),
+    requires = ns.requirement.Quest(73159), -- Exploring Our Past
     rewards = {
-        DC.RenewedProtoDrake.Antlers
+        DC.RenewedProtoDrake.Antlers -- Renewed Proto-Drake: Antlers
     }
-})
+}) -- Neltharion's Toolkit
+
+----------------------- RATCIPE: DEVIOUSLY DEVILVED EGGS ----------------------
 
 local RecipeRat = Class('RecipeRat', Collectible, {
     label = '{npc:202982}',
@@ -993,11 +1052,11 @@ local RecipeRat = Class('RecipeRat', Collectible, {
     icon = 4509424,
     fgroup = 'zskera_vaults',
     group = ns.groups.ZSKERA_VAULTS,
-    requires = ns.requirement.Quest(73159),
+    requires = ns.requirement.Quest(73159), -- Exploring Our Past
     rewards = {
-        Recipe({item = 204073, profession = 185})
+        Recipe({item = 204073, profession = 185}) -- Ratcipe: Deviously Deviled Eggs
     }
-})
+}) -- Recipe Rat
 
 function RecipeRat.getters:note()
     local note = L['recipe_rat_note_1']
@@ -1009,17 +1068,19 @@ end
 
 map.nodes[28267800] = RecipeRat()
 
+----------------------------- MOUNT: MOSSY MAMMOTH ----------------------------
+
 local MossyMammoth = Class('MossyMammoth', Collectible, {
     label = '{item:192790}',
     location = L['in_zskera_vaults'],
     icon = 4034841,
     fgroup = 'zskera_vaults',
     group = ns.groups.ZSKERA_VAULTS,
-    requires = ns.requirement.Quest(73159),
+    requires = ns.requirement.Quest(73159), -- Exploring Our Past
     rewards = {
-        Mount({item = 192790, id = 1634})
+        Mount({item = 192790, id = 1634}) -- Mossy Mammoth
     }
-})
+}) -- Mossy Mammoth
 
 function MossyMammoth.getters:note()
     local function HasItem(id) return C_Item.GetItemCount(id, true) > 0 end
@@ -1029,11 +1090,11 @@ function MossyMammoth.getters:note()
     end
 
     local steps = {
-        [1] = {complete = false, item = 204363},
-        [2] = {complete = false, item = 204364},
-        [3] = {complete = false, item = 204366},
-        [4] = {complete = false, item = 204367},
-        [5] = {complete = false, item = 192790},
+        [1] = {complete = false, item = 204363}, -- Particularly Ordinary Egg
+        [2] = {complete = false, item = 204364}, -- Magically Altered Egg
+        [3] = {complete = false, item = 204366}, -- Egg of Unknown Contents
+        [4] = {complete = false, item = 204367}, -- Sleeping Ancient Mammoth
+        [5] = {complete = false, item = 192790}, -- Mossy Mammoth
         [6] = {complete = false}
     }
 
@@ -1072,6 +1133,8 @@ end
 
 map.nodes[30267800] = MossyMammoth()
 
+------------------------- TOY: TINY BOX OF TINY ROCKS -------------------------
+
 map.nodes[30268000] = Collectible({
     label = '{achievement:18559}',
     location = L['in_zskera_vaults'],
@@ -1080,13 +1143,21 @@ map.nodes[30268000] = Collectible({
     fgroup = 'zskera_vaults',
     group = ns.groups.ZSKERA_VAULTS,
     rewards = {
-        Achievement({id = 18559, criteria = {id = 1, qty = true}}),
-        Toy({item = 207099})
+        Achievement({id = 18559, criteria = {id = 1, qty = true}}), -- Many Boxes, Many Rockses
+        Toy({item = 207099}) -- Tiny Box of Tiny Rocks
     }
-})
+}) -- TOY: Tiny Box of Tiny Rocks
+
+-------------------------------------------------------------------------------
+------------------ DRAGONSCALE EXPEDITION: THE HIGHEST PEAKS ------------------
+-------------------------------------------------------------------------------
 
 map.nodes[54573460] = Flag({quest = 73699})
 map.nodes[36903792] = Flag({quest = 73700})
+
+-------------------------------------------------------------------------------
+---------------------------- LIBRARIAN OF THE REACH ---------------------------
+-------------------------------------------------------------------------------
 
 local LibraryBook = Class('LibraryBook', Collectible,
     {icon = 4549135, group = ns.groups.LIBRARY})
@@ -1097,7 +1168,7 @@ warCreche.nodes[52405962] = LibraryBook({
     note = format(L['library_note'], L['spellsworn_missive_label'], 204338),
     parent = {id = map.id, pois = {POI({51895982})}},
     rewards = {Achievement({id = 17530, criteria = 58501})}
-})
+}) -- The Burden of Lapisagos
 
 froststoneVault.nodes[64775677] = LibraryBook({
     label = L['confiscated_journal_label'],
@@ -1105,31 +1176,35 @@ froststoneVault.nodes[64775677] = LibraryBook({
     note = format(L['library_note'], L['confiscated_journal_label'], 204316),
     parent = {id = map.id, pois = {POI({60793775})}},
     rewards = {Achievement({id = 17530, criteria = 58502})}
-})
+}) -- A Soldier's Journal
 
 map.nodes[71036732] = LibraryBook({
     label = L['farscale_manifesto_label'],
     note = format(L['library_note'], L['farscale_manifesto_label'], 204335),
     rewards = {Achievement({id = 17530, criteria = 58503})}
-})
+}) -- A Song of the Depths
 
 map.nodes[34910896] = LibraryBook({
     label = L['pirate_proclamation_label'],
     note = format(L['library_note'], L['pirate_proclamation_label'], 204328),
     rewards = {Achievement({id = 17530, criteria = 58504})}
-})
+}) -- Return of the Nightsquall
 
 map.nodes[57446349] = LibraryBook({
     label = L['lost_expeditions_notes_label'],
     note = format(L['library_note'], L['lost_expeditions_notes_label'], 204321),
     rewards = {Achievement({id = 17530, criteria = 58505})}
-})
+}) -- Expedition Notes
 
 map.nodes[61533375] = LibraryBook({
     label = L['vrykul_tome_label'],
     note = format(L['library_note'], L['vrykul_tome_label'], 204317),
     rewards = {Achievement({id = 17530, criteria = 58506})}
-})
+}) -- Words of the Wyrmslayer
+
+-------------------------------------------------------------------------------
+-------------------------------- SCROLL HUNTER --------------------------------
+-------------------------------------------------------------------------------
 
 local ScrollHunter = Class('ScrollHunter', Collectible, {
     icon = 4549192,
@@ -1138,37 +1213,46 @@ local ScrollHunter = Class('ScrollHunter', Collectible, {
         Achievement({
             id = 17532,
             criteria = {id = 1, qty = true, suffix = L['scroll_hunter_suffix']}
-        })
+        }) -- Scroll Hunter
     }
-})
+}) -- Scroll Hunter
 
 local DracthyrRunestone = Class('DracthyrRunestone', ScrollHunter, {
     label = L['dracthyr_runestone_label'],
-    note = format(L['scroll_hunter_note'], 202667,
-    202871,
-    2507
+    note = format(L['scroll_hunter_note'], 202667, -- Sealed Artifact Scroll
+    202871, -- Draconic Artifact
+    2507 -- Dragonscale Expedition
     )
-})
+}) -- Dracthyr Runestone
 
 map.nodes[39593108] = DracthyrRunestone()
 
 local SpiritOfBlessing = Class('SpiritOfBlessing', ScrollHunter, {
     label = '{npc:201006}',
-    note = format(L['scroll_hunter_note'], 202668,
-    202872,
-    2503
+    note = format(L['scroll_hunter_note'], 202668, -- Sealed Spirit Scroll
+    202872, -- Token of Blessing
+    2503 -- Maruuk Centaur
     )
-})
+}) -- Spirit of Blessing
 
 map.nodes[60515053] = SpiritOfBlessing()
 
+-- local WondrousFish = Class('WondrousFish', ScrollHunter, {
+--     label = '{npc:200958}',
+--     note = format(L['scroll_hunter_note'],
+--         202669, -- Sealed Fish Scroll
+--         202854, -- Wondrous Fish
+--         2511 -- Iskaara Tuskarr
+--     )
+-- }) -- Wondrous Fish
+
 local MysteriousWritings = Class('MysteriousWritings', ScrollHunter, {
     label = '{item:202870}',
-    note = format(L['scroll_hunter_note'], 202670,
-    202870,
-    2510
+    note = format(L['scroll_hunter_note'], 202670, -- Sealed Knowledge Scroll
+    202870, -- Mysterious Writings
+    2510 -- Valdrakken Accord
     )
-})
+}) -- Mysterious Writings
 
 map.nodes[58147167] = MysteriousWritings()
 
@@ -1176,6 +1260,10 @@ dragonskullIsland.nodes[56317256] = MysteriousWritings({
     location = L['in_dragonskull_island'],
     parent = {id = map.id, pois = {POI({74353661})}}
 })
+
+-------------------------------------------------------------------------------
+---------------------------- WHILE WE WERE SLEEPING ---------------------------
+-------------------------------------------------------------------------------
 
 local ScalecommanderItem = Class('scalecommander_item', Collectible, {
     icon = 134422,
@@ -1197,56 +1285,60 @@ map.nodes[59646492] = ScalecommanderItem({
     quest = 73110,
     rewards = {Achievement({id = 17315, criteria = 2})},
     item = {202329, 204200}
-})
+}) -- Journal Entry: Experiments
 
 map.nodes[50884345] = ScalecommanderItem({
     allianceLabel = '{quest:73113}',
     hordeLabel = '{quest:74880}',
     rewards = {Achievement({id = 17315, criteria = 3})},
     item = {204221, 202335}
-})
+}) -- Journal Entry: Relics
 
 map.nodes[58957238] = ScalecommanderItem({
     allianceLabel = '{quest:73109}',
     hordeLabel = '{quest:74900}',
     location = L['in_the_high_creche'],
     rewards = {Achievement({id = 17315, criteria = 5})},
-    pois = {POI({58666933})},
+    pois = {POI({58666933})}, -- Entrance
     item = {204250, 202328}
-})
+}) -- Receiving Stone: Final Warning
 
 map.nodes[58407053] = ScalecommanderItem({
     allianceLabel = '{quest:72944}',
     hordeLabel = '{quest:74901}',
     location = L['in_the_high_creche'],
     rewards = {Achievement({id = 17315, criteria = 6})},
-    pois = {POI({58666933})},
+    pois = {POI({58666933})}, -- Entrance
     item = {204251, 202203}
-})
+}) -- Sending Stone: Protest
 
 map.nodes[55393586] = ScalecommanderItem({
     allianceLabel = '{quest:73107}',
     hordeLabel = '{quest:74902}',
     location = L['in_the_lost_atheneum'],
     rewards = {Achievement({id = 17315, criteria = 7})},
-    pois = {POI({55103837})},
+    pois = {POI({55103837})}, -- Entrance
     item = {204252, 202326}
-})
+}) -- Sending Stone: Initial Report
+
+-------------------------------------------------------------------------------
+----------------------------------- CLUED IN ----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[55424648] = ns.node.CluedIn({
-    label = L['sun_bleached_vase'],
+    label = L['sun_bleached_vase'], -- Sun-Bleached Vase
     quest = 77424
 })
 
 map.nodes[54933669] = ns.node.CluedIn({
-    label = L['untranslated_tome'],
+    label = L['untranslated_tome'], -- Untranslated Tome
     quest = 77424,
     location = L['untranslated_tome_note'],
-    pois = {POI({55103878})}
+    pois = {POI({55103878})} -- Entrance
 })
 
 map.nodes[56383872] = ns.node.CluedIn({
-    label = L['mysterious_boot'],
+    label = L['mysterious_boot'], -- Mysterious Boot
     quest = 77424,
     location = L['mysterious_boot_note']
 })
@@ -1269,85 +1361,105 @@ map.nodes[10591156] = ns.node.CluedIn({
     location = L['overgrown_fishing_bench_note']
 })
 
+-------------------------------------------------------------------------------
+-------------------------------- GOGGLE WOBBLE --------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[77143837] = ns.node.GoggleWobble({
     rewards = {Achievement({id = 19791, criteria = 65405})}
 })
 
+-------------------------------------------------------------------------------
+----------------------------- JUST ONE MORE THING -----------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[53004700] = ns.node.JustOneMoreThing({
     quest = {79601, 79600, 79599},
-    rewards = {Achievement({id = 19792, criteria = 65408})}
-})
+    rewards = {Achievement({id = 19792, criteria = 65408})} -- Lost Atheneum
+}) -- Research: Dracthyr of Forbidden Reach -- 77424
 
 map.nodes[17001600] = ns.node.JustOneMoreThing({
     quest = {79613, 79612, 79611},
-    rewards = {Achievement({id = 19792, criteria = 65413})}
-})
+    rewards = {Achievement({id = 19792, criteria = 65413})} -- Winglord's Perch
+}) -- Research: Drakonid of Forbidden Reach -- 77362
+
+-------------------------------------------------------------------------------
+----------------------------------- VENDORS -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[35615948] = Vendor({
     id = 200559,
     note = L['treysh_note'],
     rewards = {
-        Transmog({item = 204562, slot = L['2h_mace']}),
-        Transmog({item = 204563, slot = L['1h_mace']}),
-        Transmog({item = 204564, slot = L['gun']}),
-        Transmog({item = 204566, slot = L['offhand']}),
-        Transmog({item = 204569, slot = L['fist']}),
-        Transmog({item = 204570, slot = L['dagger']}),
-        Spacer(),
-        Mount({item = 201719, id = 1686}),
-        Mount({item = 201704, id = 1684}),
-        Mount({item = 201702, id = 1683}),
-        Mount({item = 201720, id = 1685}),
-        Mount({item = 198808, id = 1664}),
-        Mount({item = 198809, id = 1667}),
-        Mount({item = 198811, id = 1668}),
-        Mount({item = 198810, id = 1665})
+        Transmog({item = 204562, slot = L['2h_mace']}), -- Maruuk Maul
+        Transmog({item = 204563, slot = L['1h_mace']}), -- Morqut Club
+        Transmog({item = 204564, slot = L['gun']}), -- Dragonscale Expeditioner's Rifle
+        Transmog({item = 204566, slot = L['offhand']}), -- Journal of the Forbidden Reach
+        Transmog({item = 204569, slot = L['fist']}), -- Valdrakken Talons
+        Transmog({item = 204570, slot = L['dagger']}), -- Valdrakken Pocketknife
+        Spacer(), -- Mounts
+        Mount({item = 201719, id = 1686}), -- Obsidian Vorquin
+        Mount({item = 201704, id = 1684}), -- Sapphire Vorquin
+        Mount({item = 201702, id = 1683}), -- Crimson Vorquin
+        Mount({item = 201720, id = 1685}), -- Bronze Vorquin
+        Mount({item = 198808, id = 1664}), -- Guardian Vorquin
+        Mount({item = 198809, id = 1667}), -- Armored Vorquin Leystrider
+        Mount({item = 198811, id = 1668}), -- Majestic Armored Vorquin
+        Mount({item = 198810, id = 1665}) -- Swift Armored Vorquin
     }
-})
+}) -- Treysh <Quartermaster>
 
 map.nodes[34325997] = Vendor({
     label = L['renown_envoy_label'],
     note = L['renown_envoy_note'],
     rewards = {
-        Section('{npc:200566}'),
-        Pet({item = 191915, id = 3259, count = 2000}),
-        Spacer(), Section('{npc:200562}'),
-        Pet({item = 193850, id = 3330, count = 25000}),
-        Spacer(), Section('{npc:200564}'),
-        Mount({item = 204382, id = 1467, count = 100000}),
-        Spacer(), Section('{npc:200563}'),
+        Section('{npc:200566}'), -- Cataloger Daela
+        Pet({item = 191915, id = 3259, count = 2000}), -- Shaggy
+        Spacer(), Section('{npc:200562}'), -- Turik
+        Pet({item = 193850, id = 3330, count = 25000}), -- Buckie
+        Spacer(), Section('{npc:200564}'), -- Storykeepe Ashekh
+        Mount({item = 204382, id = 1467, count = 100000}), -- Noble Bruffalon
+        Spacer(), Section('{npc:200563}'), -- Kraxxus
         DC.SetCount(DC.WindborneVelocidrake.ExposedFinnedNeck, 2500),
         DC.SetCount(DC.HighlandDrake.TaperedNose, 2500)
     }
-})
+}) -- Cataloger Daela, Turik, Storykeeper Ashekh, and Kraxxus <Renown Envoys>
 
 map.nodes[35905744] = Vendor({
     id = 202445,
     note = L['trader_hagarth_note'],
     rewards = {
-        Recipe({item = 203420, profession = 171, count = 10}),
-        Recipe({item = 203421, profession = 164, count = 10}),
-        Recipe({item = 203422, profession = 185, count = 10}),
-        Recipe({item = 203423, profession = 333, count = 10}),
-        Recipe({item = 203424, profession = 202, count = 10}),
-        Recipe({item = 203425, profession = 773, count = 10}),
-        Recipe({item = 203426, profession = 755, count = 10}),
-        Recipe({item = 203427, profession = 165, count = 10}),
-        Recipe({item = 203428, profession = 197, count = 10})
+        Recipe({item = 203420, profession = 171, count = 10}), -- Recipe: Draconic Suppression Powder
+        Recipe({item = 203421, profession = 164, count = 10}), -- Plans: Ancient Ceremonial Trident
+        Recipe({item = 203422, profession = 185, count = 10}), -- Recipe: Sparkling Spice Pouch
+        Recipe({item = 203423, profession = 333, count = 10}), -- Formula: Glowing Crystal Bookmark
+        Recipe({item = 203424, profession = 202, count = 10}), -- Schematic: Gnomish Voicebox
+        Recipe({item = 203425, profession = 773, count = 10}), -- Technique: Arcane Dispelling Rune
+        Recipe({item = 203426, profession = 755, count = 10}), -- Design: Crystal Tuning Fork
+        Recipe({item = 203427, profession = 165, count = 10}), -- Pattern: Reinforced Pristine Leather
+        Recipe({item = 203428, profession = 197, count = 10}) -- Pattern: Traditional Morqut Kite
     }
-})
+}) -- Trader Hag'arth <Artisan's Consortium Quartermaster>
+
+-------------------------------------------------------------------------------
+-------------------------------- MISCELLANEOUS --------------------------------
+-------------------------------------------------------------------------------
+
+---------------------------- PET: MOTE OF NASZ'URO ----------------------------
 
 map.nodes[36043426] = ns.node.MoteOfNaszuro({
     quest = 76188,
     note = L['naszuro_caldera_of_the_menders']
-})
+}) -- Caldera of the Menders
+
+----------------------------- SPELLSWORN GATEWAYS -----------------------------
 
 local SpellswornGateway = Class('SpellswornGateway', Node, {
     label = L['spellsworn_gateway'],
     icon = 'portal_pp',
     scale = 1.5,
     fgroup = 'spellsworn_gateway'
-})
+}) -- Spellsworn Gateway
 
 warCreche.nodes[46984738] = SpellswornGateway({
     pois = {Path({46984738, 49915424})}
@@ -1355,17 +1467,19 @@ warCreche.nodes[46984738] = SpellswornGateway({
 
 warCreche.nodes[49915424] = SpellswornGateway()
 
+----------------------------- GEMSTONES OF RETURN -----------------------------
+
 local GemstoneOfReturn = Class('GemstoneOfReturn', Node, {
     label = L['gemstone_of_return'],
     icon = 'portal_gn',
     scale = 1.5,
     fgroup = 'gemstone_of_return'
-})
+}) -- Gemstone of Return
 
 warCreche.nodes[47808130] = GemstoneOfReturn({
     pois = {Arrow({47808130, 67030720})}
-})
+}) -- Warden Entrix
 
 warCreche.nodes[65376249] = GemstoneOfReturn({
     pois = {Arrow({65376249, 67030720})}
-})
+}) -- Pyrachniss

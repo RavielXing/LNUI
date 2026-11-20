@@ -5,6 +5,7 @@ TS.Frame = function() return _G[TS.FRAME_NAME] end
 TS.ui_names = {}
 
 local MIN_WIDTH = 400
+local EMPTY_PLAYER = {}
 
 local f = WW:Frame(TS.FRAME_NAME, UIParent, "ButtonFrameTemplate"):TOP(-110, -230):Size(728,450):Hide():SetAlpha(0.95):SetMovable(true):SetToplevel(true)
 f:SetResizable(true):SetResizeBounds(MIN_WIDTH,200,728,1000):SetClampedToScreen(true)
@@ -30,12 +31,12 @@ function TS:SetStatusText(text)
     for k,v in pairs(animateText) do
         if(k==text)then
             v.count=((v.count or 0)+1)%4
-            if(v[v.count]) then
-                text = v[v.count]
-            else
-                for i=1,v.count do text=text.."." end
-                v[v.count]=text
+            if not v[v.count] then
+                local dots = text
+                for i=1,v.count do dots = dots.."." end
+                v[v.count] = dots
             end
+            text = v[v.count]
         end
     end
     f.status = f.status or f:CreateFontString(nil, "ARTWORK", "GameFontHighlight"):BL(8,8):un()
@@ -49,11 +50,7 @@ function TS.SetTab(index)
     local tab = TS.TABS[index]
     local ids, names, tips, widths = tab.specialIDs or tab.ids, tab.names, tab.tips, tab.widths
     if tab.dynamic_columns then
-        if tab.tab == "千钧一发" then
-            ids, names, tips, widths = TS.GetDynamicColumnsForCuttingEdge()
-        elseif tab.tab == "坚韧钥石" then
-            ids, names, tips, widths = TS.GetDynamicColumnsForKeystone()
-        end
+        ids, names, tips, widths = TS.GetDynamicColumns(tab)
     end
 
     local TAB_OFFSET = -1
@@ -106,11 +103,9 @@ function TS.SetTab(index)
     for i=1, #f.scroll.buttons do
         local btn = f.scroll.buttons[i]
         local left = 0
-        local onlyTab1 = 0
         for j, col in ipairs(TS.cols) do
             if index ~= 1 and col.onlyTab1 then
                 btn.widgets[j]:Hide()
-                onlyTab1 = onlyTab1 + 1
             elseif j > TS.NUM_FIX_COLUMNS + #ids then
                 btn.widgets[j]:Hide()
                 btn.widgets[j].ids = nil
@@ -199,10 +194,10 @@ function TS.CreateButtons(f)
         local count = 0
         for i=1, #TS.ui_names do
             local player = TS.db.players[TS.ui_names[i]]
-            if player.selected then
+            if player and player.selected then
                 player.inspected = false
                 player.gsGot = false
-                if true or IsControlKeyDown() or IsAltKeyDown() then player.compared = nil end
+                player.compared = nil
                 count = count + 1
             end
         end
@@ -211,7 +206,7 @@ function TS.CreateButtons(f)
             TS:UIUpdate()
             TS:StartCheckTimer(0.5)
         else
-            U1Message("请至少选择一个团员")
+            U1Message(L["BtnAnnNoSelect"])
         end
     end)
     CoreUIEnableTooltip(btnScan(), L["BtnRescanTipTitle"], L["BtnRescanTip"])
@@ -256,6 +251,7 @@ function TS.CreateButtons(f)
         end
     end)
     UIDropDownMenu_SetSelectedValue(drop(), f().tabIdx or 1)
+    UIDropDownMenu_SetText(drop(), TS.TABS[f().tabIdx or 1].tab)
 
     local btnPrev = f:Button('$parentBtnPrev', nil, 'btnPrev')
     :SetSize(32, 32)
@@ -333,7 +329,7 @@ function TS.CreateScroll(f)
     end
 
     scroll.updateFunc = function(self, btn, id)
-        btn.player = TS.db.players[TS.ui_names[id]]
+        btn.player = (TS.db and TS.db.players[TS.ui_names[id]]) or EMPTY_PLAYER
         btn.player_name = TS.ui_names[id]
         for j=1, #TS.cols do
             local col = TS.cols[j]
@@ -360,17 +356,30 @@ function TS:UIUpdateNames()
     if TS.currSort and TS.currSortFunc then
         table.sort(TS.ui_names, TS.currSortFunc)
     end
-    if f():IsVisible() then
+    if f().scroll and f():IsVisible() then
         f.scroll.update()
     end
 end
 
-function TS:UIUpdate(flashing)
-    if f():IsVisible() then
+local uiFlushPending, uiFlushFlash = false, false
+local ScheduleUIFlush = RunOnNextFrameKey or function(key, func) RunOnNextFrame(func) end
+
+local function FlushUI()
+    uiFlushPending = false
+    local flash = uiFlushFlash
+    uiFlushFlash = false
+    if f().scroll and f():IsVisible() then
         f.scroll.update()
-    else
-        if flashing then UICoreFrameFlash(LibDBIcon10_TeamStats.icon, 0.5 , 0.5, -1, 1, 0, 0) end
+    elseif flash and LibDBIcon10_TeamStats then
+        UICoreFrameFlash(LibDBIcon10_TeamStats.icon, 0.5 , 0.5, -1, 1, 0, 0)
     end
+end
+
+function TS:UIUpdate(flashing)
+    if flashing then uiFlushFlash = true end
+    if uiFlushPending then return end
+    uiFlushPending = true
+    ScheduleUIFlush("AbyTeamStats_UIUpdate", FlushUI)
 end
 
 function TeamStatsUI_CreateMinimapButton()
@@ -401,8 +410,10 @@ function TeamStatsUI_INIT()
         if(self.infoDialog and not TS.db.noRemind) then
             self.infoDialog:Show();
         end
-        LibDBIcon10_TeamStats.icon.showWhenDone = 1
-        UICoreFrameFlashStop(LibDBIcon10_TeamStats.icon)
+        if LibDBIcon10_TeamStats then
+            LibDBIcon10_TeamStats.icon.showWhenDone = 1
+            UICoreFrameFlashStop(LibDBIcon10_TeamStats.icon)
+        end
         TS.SetTab(self.tabIdx or 1)
         self.scroll.update()
     end)

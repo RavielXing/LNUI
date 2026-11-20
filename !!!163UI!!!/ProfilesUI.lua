@@ -299,7 +299,7 @@ do
         local prof = U1Profiles:GetProfileByIndex(index, ptype)
 
         if U1Profiles:IsSharedProfile(prof) then
-            U1Message(LOCALE_zhCN and "[共享启停][全局通用配置]受保护,不能通过加载按钮加载。如需应用到当前角色,请使用额外设置中的[单次复制共享配置到当前角色]。" or "[共用啟停][全帳號通用配置]受保護,不能通過載入按鈕載入。如需套用到當前角色,請使用額外設置中的[單次複製共用配置到當前角色]。")
+            U1Message(LOCALE_zhCN and "[共享启停][全局通用配置]受保护,不能通过加载按钮加载。如需应用到当前角色,请使用老农设置中的[单次复制共享配置到当前角色]。" or "[共用啟停][全帳號通用配置]受保護,不能通過載入按鈕載入。如需套用到當前角色,請使用老農設置中的[單次複製共用配置到當前角色]。")
             return
         end
 

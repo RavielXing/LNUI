@@ -5,6 +5,13 @@
     inherits="AuctionatorConfigurationTooltip"
     virtual="true"
   >
+    <!--
+      <KeyValues>
+        <KeyValue key="titleText" value="" type="string"/>
+        <KeyValue key="tooltipTitleText" value="" type="string"/>
+        <KeyValue key="tooltipText" value="" type="string"/>
+      </KeyValues>
+    -->
     <Size y="50" x="150" />
 
     <Scripts>

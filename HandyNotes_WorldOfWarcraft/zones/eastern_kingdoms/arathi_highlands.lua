@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -8,64 +11,76 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = ns.Map({id = 14, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[68606660] = Rare({
     id = 2606,
     rewards = {
-        Transmog({item = 2622, type = L['cloth']}),
-        Transmog({item = 5257, type = L['cloak']})
+        Transmog({item = 2622, type = L['cloth']}), -- Nimar's Tribal Headdress
+        Transmog({item = 5257, type = L['cloak']}) -- Dark Hooded Cape
     }
-})
+}) -- Nimar the Slayer
 
 map.nodes[14198693] = Rare({
     id = 2779,
     location = L['in_water'],
     rewards = {
-        Transmog({item = 7484, type = L['leather']}),
-        Transmog({item = 9878, type = L['cloth']})
+        Transmog({item = 7484, type = L['leather']}), -- Ranger Wristguards
+        Transmog({item = 9878, type = L['cloth']}) -- Sorcerer Hat
     }
-})
+}) -- Prince Nazjak
 
 map.nodes[30096133] = Rare({
     id = 51067,
-    rewards = {Transmog({item = 6611, type = L['cloth']})}
-})
+    rewards = {Transmog({item = 6611, type = L['cloth']})} -- Sage's Sash
+}) -- Glint
 
 map.nodes[56055698] = Rare({
     id = 50940,
-    rewards = {Transmog({item = 9796, type = L['cloth']})}
-})
+    rewards = {Transmog({item = 9796, type = L['cloth']})} -- Ivycloth Mantle
+}) -- Swee
 
 map.nodes[24104470] = Rare({
     id = 2603,
     location = L['in_cave'],
-    rewards = {Transmog({item = 5256, type = L['1h_mace']})},
+    rewards = {Transmog({item = 5256, type = L['1h_mace']})}, -- Kovork's Rattle
     pois = {POI({28644534})}
-})
+}) -- Kovork
 
 map.nodes[27572777] = Rare({
     id = 2600,
-    rewards = {Transmog({item = 5181, type = L['cloak']})}
-})
+    rewards = {Transmog({item = 5181, type = L['cloak']})} -- Vibrant Silk Cape
+}) -- Singer
 
 map.nodes[79602960] = Rare({
     id = 2609,
     location = L['in_cave'],
     rewards = {
-        Transmog({item = 5742, type = L['dagger']})
+        Transmog({item = 5742, type = L['dagger']}) -- Gemstone Dagger
     },
     pois = {POI({78263678})}
-})
+}) -- Geomancer Flintdagger
 
 map.nodes[62808100] = Rare({
     id = 2605,
     location = L['in_cave'],
-    rewards = {Transmog({item = 9904, type = L['mail']})},
+    rewards = {Transmog({item = 9904, type = L['mail']})}, -- Jazeraint Pauldrons
     pois = {POI({63287765})}
-})
+}) -- Zalas Witherbark
 
-map.nodes[16006560] = Safari.Cat({pois = {POI({16006560, 18406760})}})
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
+
+map.nodes[16006560] = Safari.Cat({pois = {POI({16006560, 18406760})}}) -- Cat
 
 map.nodes[37604500] = Safari.GrasslandsCottontail({
     pois = {
@@ -92,7 +107,7 @@ map.nodes[37604500] = Safari.GrasslandsCottontail({
             71004340, 71204380
         })
     }
-})
+}) -- Grasslands Cottontail
 
 map.nodes[47604500] = Safari.PrairieDog({
     pois = {
@@ -104,7 +119,7 @@ map.nodes[47604500] = Safari.PrairieDog({
             55205160, 57003900, 61405300, 61605260, 65404740, 65604740, 65604760
         })
     }
-})
+}) -- PrairieDog
 
 map.nodes[47607880] = Safari.Rat({
     pois = {
@@ -113,7 +128,7 @@ map.nodes[47607880] = Safari.Rat({
             49804060, 49804180, 69003520, 69003560
         })
     }
-})
+}) -- Rat
 
 map.nodes[39207120] = Safari.SmallFrog({
     pois = {
@@ -128,7 +143,7 @@ map.nodes[39207120] = Safari.SmallFrog({
             63606780, 63806900, 65006740, 65006760, 65206420, 65406460
         })
     }
-})
+}) -- Small Frog
 
 map.nodes[46004940] = Safari.TinyTwister({
     pois = {
@@ -139,4 +154,4 @@ map.nodes[46004940] = Safari.TinyTwister({
             47005300, 47605040, 47605060, 47605320, 47605360
         })
     }
-})
+}) -- Tiny Twister

@@ -27,7 +27,9 @@ local function RegisterTotemByList()
 	for _, spellId in next, totemList do
 		if (IsSpellKnown(spellId)) then
 			local data = addon:BuildSpellList(spellList, spellId)
-			totemNames[data.spell] = data
+			if data then
+				totemNames[data.spell] = data
+			end
 		end
 	end
 end

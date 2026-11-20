@@ -1,4 +1,6 @@
 local GetNumAddOns = GetNumAddOns or C_AddOns.GetNumAddOns
+local GetAddOnMemoryUsage = GetAddOnMemoryUsage or C_AddOns.GetAddOnMemoryUsage
+local UpdateAddOnMemoryUsage = UpdateAddOnMemoryUsage or C_AddOns.UpdateAddOnMemoryUsage
 local addonName = ...
 
 local skipTalkingHead
@@ -80,7 +82,7 @@ U1PLUG["shuangjikongge"] = function()
                 if #options == 1 then
                     self._count = (self._count or 0) + 1
                     if self._count <= 2 then U1Message(LOCALE_zhCN and "你通过双击空格选择了唯一对话选项。" or "你通過雙擊空格選擇了唯一對話選項。") end
-                    C_GossipInfo.SelectOption(options[1].gossipOptionID)
+                    securecall(C_GossipInfo.SelectOption, options[1].gossipOptionID)
                 end
             end
 
@@ -187,43 +189,65 @@ do
     SLASH_EALIGN_UPDATED2 = "/wangge"
     local DEFAULT_SQUARE = 30
     local f, square
-    SlashCmdList["EALIGN_UPDATED"] = function(msg)
-        square = tonumber(msg) or DEFAULT_SQUARE
-        if f and f:IsVisible() then
-            f:Hide()
-            f = nil
-        else
+
+    local function UpdateGrid()
+        if not f then
             f = CreateFrame('Frame', "ALIGN163FRAME", UIParent)
-            f:SetAllPoints(UIParent)
             f.verticals = {}
             f.horizons = {}
-            f:Show()
-
-            local screenW = GetScreenWidth()
-            local screenH = GetScreenHeight()
-
-            local numVertical = math.floor(screenW / square)
-            for i = 0, numVertical do
-                local t = f:CreateTexture(nil, 'BACKGROUND', nil, -8)
-                f.verticals[i+1] = t
-                t:SetColorTexture(i == numVertical/2 and 1 or 0, 0, 0, 0.5)
-
-                local x = i * square
-                t:SetPoint('TOPLEFT', f, 'TOPLEFT', x - 1, 0)
-                t:SetPoint('BOTTOMRIGHT', f, 'BOTTOMLEFT', x + 1, 0)
-            end
-
-            local numHorizontal = math.floor(screenH / square)
-            for i = 0, numHorizontal do
-                local t = f:CreateTexture(nil, 'BACKGROUND', nil, -8)
-                f.horizons[i+1] = t
-                t:SetColorTexture(i == numHorizontal/2 and 1 or 0, 0, 0, 0.5)
-
-                local y = -i * square
-                t:SetPoint('TOPLEFT', f, 'TOPLEFT', 0, y + 1)
-                t:SetPoint('BOTTOMRIGHT', f, 'TOPRIGHT', 0, y - 1)
-            end
         end
+        f:SetAllPoints(UIParent)
+
+        local screenW = GetScreenWidth()
+        local screenH = GetScreenHeight()
+        local numVertical = math.floor(screenW / square)
+        local numHorizontal = math.floor(screenH / square)
+
+        for i = 0, numVertical do
+            local t = f.verticals[i + 1]
+            if not t then
+                t = f:CreateTexture(nil, 'BACKGROUND', nil, -8)
+                f.verticals[i + 1] = t
+            end
+            t:SetColorTexture(i == numVertical/2 and 1 or 0, 0, 0, 0.5)
+            t:ClearAllPoints()
+            local x = i * square
+            t:SetPoint('TOPLEFT', f, 'TOPLEFT', x - 1, 0)
+            t:SetPoint('BOTTOMRIGHT', f, 'BOTTOMLEFT', x + 1, 0)
+            t:Show()
+        end
+        for i = numVertical + 2, #f.verticals do
+            f.verticals[i]:Hide()
+        end
+
+        for i = 0, numHorizontal do
+            local t = f.horizons[i + 1]
+            if not t then
+                t = f:CreateTexture(nil, 'BACKGROUND', nil, -8)
+                f.horizons[i + 1] = t
+            end
+            t:SetColorTexture(i == numHorizontal/2 and 1 or 0, 0, 0, 0.5)
+            t:ClearAllPoints()
+            local y = -i * square
+            t:SetPoint('TOPLEFT', f, 'TOPLEFT', 0, y + 1)
+            t:SetPoint('BOTTOMRIGHT', f, 'TOPRIGHT', 0, y - 1)
+            t:Show()
+        end
+        for i = numHorizontal + 2, #f.horizons do
+            f.horizons[i]:Hide()
+        end
+    end
+
+    SlashCmdList["EALIGN_UPDATED"] = function(msg)
+        square = tonumber(msg) or DEFAULT_SQUARE
+        if square <= 0 then square = DEFAULT_SQUARE end
+        square = math.max(2, math.floor(square + 0.5))
+        if f and f:IsVisible() then
+            f:Hide()
+            return
+        end
+        UpdateGrid()
+        f:Show()
     end
 end
 

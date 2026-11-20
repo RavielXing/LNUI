@@ -1,24 +1,24 @@
 AuctionatorRetailImportTemplatedListElementMixin = {};
 
 function AuctionatorRetailImportTemplatedListElementMixin:InitElement(...)
-
+	-- Override in your mixin.
 end
 
 function AuctionatorRetailImportTemplatedListElementMixin:UpdateDisplay()
-
+	-- Override in your mixin.
 	assert("Your templated list element must define a display method");
 end
 
 function AuctionatorRetailImportTemplatedListElementMixin:OnSelected()
-
+	-- Override in your mixin.
 end
 
 function AuctionatorRetailImportTemplatedListElementMixin:OnEnter()
-
+	-- Override in your mixin.
 end
 
 function AuctionatorRetailImportTemplatedListElementMixin:OnLeave()
-
+	-- Override in your mixin.
 end
 
 function AuctionatorRetailImportTemplatedListElementMixin:Populate(listIndex)
@@ -42,6 +42,7 @@ end
 function AuctionatorRetailImportTemplatedListElementMixin:GetList()
 	return self:GetParent();
 end
+
 
 AuctionatorRetailImportTemplatedListMixin = {};
 
@@ -88,7 +89,7 @@ function AuctionatorRetailImportTemplatedListMixin:CheckListInitialization()
 
 	self:InitializeList();
 	self:InitializeElements();
-
+	
 	self.isInitialized = true;
 end
 
@@ -101,7 +102,7 @@ function AuctionatorRetailImportTemplatedListMixin:GetElementInitializationArgs(
 end
 
 function AuctionatorRetailImportTemplatedListMixin:InitializeElements()
-
+	-- We use a local sub-function to capture the variadic parameters and avoid unpacking multiple times.
 	local function InitializeAllElementFrames(...)
 		for i = 1, self:GetNumElementFrames() do
 			self:GetElementFrame(i):InitElement(...);
@@ -188,7 +189,7 @@ function AuctionatorRetailImportTemplatedListMixin:RefreshListDisplay()
 
 	local numResults = self.getNumResultsFunction();
 	local lastDisplayedOffset = self:DisplayList(numResults);
-
+	
 	self:UpdatedSelectedHighlight();
 
 	if self.refreshCallback ~= nil then
@@ -213,7 +214,7 @@ function AuctionatorRetailImportTemplatedListMixin:DisplayList(numResults)
 			elementFrame:Hide();
 		end
 	end
-
+	
 	return lastDisplayedOffset;
 end
 
@@ -234,29 +235,29 @@ function AuctionatorRetailImportTemplatedListMixin:EnumerateElementFrames()
 end
 
 function AuctionatorRetailImportTemplatedListMixin:CanInitialize()
-	return true;
+	return true; -- May be implemented by derived mixins.
 end
 
 function AuctionatorRetailImportTemplatedListMixin:InitializeList()
-
+	-- Implemented by derived mixins.
 	error("This must be implemented for a templated list to function.");
 end
 
 function AuctionatorRetailImportTemplatedListMixin:GetNumElementFrames()
-
+	-- Implemented by derived mixins.
 	error("This must be implemented for a templated list to function.");
 end
 
 function AuctionatorRetailImportTemplatedListMixin:GetElementFrame(frameIndex)
-
+	-- Implemented by derived mixins.
 	error("This must be implemented for a templated list to function.");
 end
 
 function AuctionatorRetailImportTemplatedListMixin:GetListOffset()
-
+	-- Implemented by derived mixins.
 	error("This must be implemented for a templated list to function.");
 end
 
 function AuctionatorRetailImportTemplatedListMixin:ResetDisplay()
-
+	-- Implemented by derived mixins.
 end

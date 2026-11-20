@@ -7,33 +7,19 @@ local function TSFrame()
     return _G[TS.FRAME_NAME]
 end
 
-local CLASS_LOCALIZED = {
-    ["WARRIOR"] = "战士",
-    ["PALADIN"] = "圣骑士",
-    ["HUNTER"] = "猎人",
-    ["ROGUE"] = "潜行者",
-    ["PRIEST"] = "牧师",
-    ["DEATHKNIGHT"] = "死亡骑士",
-    ["SHAMAN"] = "萨满祭司",
-    ["MAGE"] = "法师",
-    ["WARLOCK"] = "术士",
-    ["MONK"] = "武僧",
-    ["DRUID"] = "德鲁伊",
-    ["DEMONHUNTER"] = "恶魔猎手",
-    ["EVOKER"] = "唤魔师",
-}
-
 local function GetLocalizedClass(class)
-    return CLASS_LOCALIZED[class] or "未知职业"
+    if not class then return "未知职业" end
+    return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class]) or class
 end
 
 local function GetPlayerAnnText(name)
-    local tab = TS.TABS[TSFrame().tabIdx]
+    local tab = TS.TABS[TSFrame().tabIdx or 1]
+    if not tab then return end
     table.wipe(annLine)
     local player = TS.db.players[name]
     if(player) then
         tinsert(annLine, "★")
-        tinsert(annLine, player.name)
+        tinsert(annLine, player.name or name)
         tinsert(annLine, " ")
         tinsert(annLine, GetLocalizedClass(player.class))
 
@@ -43,7 +29,7 @@ local function GetPlayerAnnText(name)
             tinsert(annLine, player.gs and format("%.1f", player.gs) or "未知")
         end
 
-        if tab.tab == "史诗钥石评分" then
+        if tab.special == "season_mythic" then
             if player.mscore then
                 tinsert(annLine, " ")
                 tinsert(annLine, "钥石评分:")
@@ -68,23 +54,25 @@ local function GetPlayerAnnText(name)
                 end
             end
 
-        elseif tab.tab == "千钧一发" then
+        elseif tab.any_done then
             tinsert(annLine, " 千钧一发:")
             local firstBoss = true
             for i, idData in ipairs(tab.ids) do
                 local completed = false
-                if type(idData) == "table" then
-                    for _, id in ipairs(idData) do
-                        local statId = TS.mirror[id]
-                        if statId and player.stats and player.stats[statId] and player.stats[statId] > 0 then
-                            completed = true
-                            break
+                if player.stats then
+                    if type(idData) == "table" then
+                        for _, id in ipairs(idData) do
+                            local statId = TS.mirror[id]
+                            if statId and (tonumber(player.stats[statId]) or 0) > 0 then
+                                completed = true
+                                break
+                            end
                         end
-                    end
-                else
-                    local statId = TS.mirror[idData]
-                    if statId and player.stats and player.stats[statId] and player.stats[statId] > 0 then
-                        completed = true
+                    else
+                        local statId = TS.mirror[idData]
+                        if statId and (tonumber(player.stats[statId]) or 0) > 0 then
+                            completed = true
+                        end
                     end
                 end
 
@@ -101,7 +89,7 @@ local function GetPlayerAnnText(name)
                 tinsert(annLine, "无")
             end
 
-        elseif tab.tab == "坚韧钥石（第1赛季）" then
+        elseif tab.special == "resilient" then
             tinsert(annLine, " 坚韧钥石:")
             local first = true
             for i, idData in ipairs(tab.ids) do
@@ -122,46 +110,27 @@ local function GetPlayerAnnText(name)
             end
 
         else
-            if player.mscore and tab.tab ~= "史诗钥石评分" then
+            if player.mscore and tab.special ~= "season_mythic" then
                 tinsert(annLine, " ")
                 tinsert(annLine, "钥石评分:")
                 tinsert(annLine, player.mscore or 0)
             end
 
-            if tab.any_done then
-                tinsert(annLine, " 千钧一发:")
-                local first = true
-                for i, ids in ipairs(tab.ids) do
-                    local progress = TeamStatsUI_GetAchievementOrStaticText(player, ids)
-                    if progress and progress ~= "?" and progress ~= "-" and progress ~= "0" then
-                        if not first then
-                            tinsert(annLine, ",")
-                        else
-                            first = false
+            for i, ids in ipairs(tab.ids or {}) do
+                if tab.reports == nil or tab.reports[i] then
+                    if type(ids) == "table" then
+                        local progress, max = TeamStatsUI_GetAchievementOrStaticText(player, ids)
+                        if progress and progress ~= 0 then
+                            tinsert(annLine, " ")
+                            tinsert(annLine, tab.names[i])
+                            tinsert(annLine, progress.."/"..max)
                         end
-                        tinsert(annLine, tab.names[i])
-                    end
-                end
-                if first then
-                    tinsert(annLine, "无")
-                end
-            else
-                for i, ids in ipairs(tab.ids or {}) do
-                    if tab.reports == nil or tab.reports[i] then
-                        if type(ids) == "table" then
-                            local progress, max = TeamStatsUI_GetAchievementOrStaticText(player, ids)
-                            if progress and progress ~= 0 then
-                                tinsert(annLine, " ")
-                                tinsert(annLine, tab.names[i])
-                                tinsert(annLine, progress.."/"..max)
-                            end
-                        else
-                            local text = TeamStatsUI_GetAchievementOrStaticText(player, ids)
-                            if text ~= "?" and text ~= "-" then
-                                tinsert(annLine, " ")
-                                tinsert(annLine, tab.names[i])
-                                tinsert(annLine, text)
-                            end
+                    else
+                        local text = TeamStatsUI_GetAchievementOrStaticText(player, ids)
+                        if text ~= "?" and text ~= "-" then
+                            tinsert(annLine, " ")
+                            tinsert(annLine, tab.names[i])
+                            tinsert(annLine, text)
                         end
                     end
                 end
@@ -178,7 +147,7 @@ StaticPopupDialogs["TEAMSTATS_ANN"] = {
     button1 = YES,
     button2 = CANCEL,
     OnAccept = function(self)
-       local tab = TS.TABS[TSFrame().tabIdx]
+       local tab = TS.TABS[TSFrame().tabIdx or 1]
        local channel = self.data[1]
        local target = self.data[2]
        local selectedNames = self.data[3]

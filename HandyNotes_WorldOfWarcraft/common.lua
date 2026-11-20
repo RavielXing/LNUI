@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -17,28 +20,106 @@ local Spacer = ns.reward.Spacer
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
 
+-------------------------------------------------------------------------------
+
 ns.expansion = 1
+
+-------------------------------------------------------------------------------
+------------------------------------ GROUPS -----------------------------------
+-------------------------------------------------------------------------------
 
 ns.groups.SAFARI = Group('safari', 4048818, {defaults = ns.GROUP_HIDDEN})
 
 ns.groups.CRAZYFORCATS = Group('crazyforcats', 656579,
     {defaults = ns.GROUP_HIDDEN})
 
-local function IsAnniversaryEvent()
+-------------------------------------------------------------------------------
+------------------------------ ANNIVERSARY EVENT ------------------------------
+-------------------------------------------------------------------------------
+
+--[[
+
+The anniversary calendar event keeps its title pattern but changes its event id
+and localized title every year, and the 590 "WoW's Anniversary" placeholder never
+shows up in the C_Calendar API. Its calendar icon, however, is unique to the
+event and stable across years, so match on that instead of localized titles.
+
+The holiday ships three icon file ids per art set (start/ongoing/end), and
+GetDayEvent().iconTexture returns the one matching the day, so accept all three:
+
+    1084434/1084433/1084432 - WoW's 10th-19th Anniversary
+    6238552/6238551/6238550 - WoW's 20th Anniversary and later
+
+If Blizzard ever gives the event new art, add the new ids here.
+
+--]]
+
+local anniversaryIcons = {
+    [1084434] = true, -- WoW's 10th-19th Anniversary
+    [1084433] = true,
+    [1084432] = true,
+    [6238552] = true, -- WoW's 20th Anniversary and later
+    [6238551] = true,
+    [6238550] = true
+}
+
+local anniversaryEventActive = false
+
+-- The calendar lists the holiday on its first and last days, but it is only
+-- active between the start/end times, so check the clock on those days.
+local function IsEventActive(event)
+    local sequenceType = event.sequenceType
+    if issecretvalue and issecretvalue(sequenceType) then return true end
+    if sequenceType == 'ONGOING' then return true end
+
+    local calendarTime = sequenceType == 'END' and event.endTime or
+                             event.startTime
+    local hour = calendarTime and calendarTime.hour
+    local minute = calendarTime and calendarTime.minute
+    if not hour or not minute or
+        (issecretvalue and (issecretvalue(hour) or issecretvalue(minute))) then
+        return true -- fall back to showing the event all day
+    end
+
+    local now = C_DateAndTime.GetCurrentCalendarTime()
+    local nowMinutes = now.hour * 60 + now.minute
+    local eventMinutes = hour * 60 + minute
+
+    if sequenceType == 'END' then return nowMinutes < eventMinutes end
+    return nowMinutes >= eventMinutes
+end
+
+local function ScanAnniversaryEvent()
     local day = C_DateAndTime.GetCurrentCalendarTime().monthDay
-    C_Calendar.SetMonth(0)
+    C_Calendar.SetMonth(0) -- set calendar to current month
 
     for i = 1, C_Calendar.GetNumDayEvents(0, day) do
         local event = C_Calendar.GetDayEvent(0, day, i)
+        local calendarType = event and event.calendarType
+        local iconTexture = event and event.iconTexture
+        -- 12.x: calendar fields can be secret values in restricted content
+        local secret = (issecretvalue and issecretvalue(calendarType)) or
+                           (issecretvalue and issecretvalue(iconTexture))
 
-        if event.calendarType == 'HOLIDAY' and (
-            event.title:match('WoW\'s %d%d%l%l Anniversary') or
-            event.title:match('%d%d. Geburtstag von WoW') or
-            event.title:match('%d%de anniversaire de Wo') or
-            event.title:match('%d%d-я годовщина Wo') or
-            event.title:match('魔兽世界.*周年')
-        ) then return true end
+        if not secret and calendarType == 'HOLIDAY' and
+            anniversaryIcons[iconTexture] and IsEventActive(event) then
+            return true
+        end
     end
+    return false
+end
+
+local function IsAnniversaryEvent()
+    -- Calendar values are secret while chat messaging is locked down
+    -- (instances, battlegrounds); reuse the last known result instead.
+    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and
+        C_ChatInfo.InChatMessagingLockdown() then
+        return anniversaryEventActive
+    end
+
+    local ok, active = pcall(ScanAnniversaryEvent)
+    if ok then anniversaryEventActive = active end
+    return anniversaryEventActive
 end
 
 ns.node.AnniversaryBoss = Class('AnniversaryBoss', Boss, {
@@ -57,33 +138,44 @@ ns.node.AnniversaryNPC = Class('AnniversaryNPC', NPC, {
     end
 })
 
+-------------------------------------------------------------------------------
+------------------------- ANNIVERSARY BOSS DROPS ------------------------------
+-------------------------------------------------------------------------------
+-- Adds the special anniversary world boss drops to the official pins.
+
 local AnniversaryDoomwalkerDrops = {
-    Mount({item = 186469, id = 293}),
-    Mount({item = 208572, id = 1798}),
-    Mount({item = 43959, id = 286, faction = 'Alliance'}),
-    Mount({item = 44083, id = 287, faction = 'Horde'}),
-    Toy({item = 186501})
+    Mount({item = 186469, id = 293}), -- Illidari Doomhawk
+    Mount({item = 208572, id = 1798}), -- Azure Worldchiller
+    Mount({item = 43959, id = 286, faction = 'Alliance'}), -- Grand Black War Mammoth (A)
+    Mount({item = 44083, id = 287, faction = 'Horde'}), -- Grand Black War Mammoth (H)
+    Toy({item = 186501}) -- Doomwalker Trophy Stand
 }
 
-ns.hook.Vignette({vignetteID = 6518, rewards = {
-    Mount({item = 43959, id = 286, faction = 'Alliance'}),
-    Mount({item = 44083, id = 287, faction = 'Horde'})
-}})
+ns.hook.Vignette({
+    vignetteID = 6518,
+    rewards = { -- Archavon the Stone Watcher
+        Mount({item = 43959, id = 286, faction = 'Alliance'}), -- Grand Black War Mammoth (A)
+        Mount({item = 44083, id = 287, faction = 'Horde'}) -- Grand Black War Mammoth (H)
+    }
+})
 
-ns.hook.Vignette({vignetteID = 6519, rewards = {
-    Mount({item = 87771, id = 473})
-}})
+ns.hook.Vignette({
+    vignetteID = 6519,
+    rewards = { -- Sha of Anger
+        Mount({item = 87771, id = 473}) -- Reins of the Heavenly Onyx Cloud Serpent
+    }
+})
 
-ns.hook.Vignette({vignetteID = 6520, rewards = AnniversaryDoomwalkerDrops})
+ns.hook.Vignette({vignetteID = 6520, rewards = AnniversaryDoomwalkerDrops}) -- Doomwalker
 
 local NightmareSharedDrops = {
-    Transmog({item = 150429, slot = L['dagger']}),
-    Transmog({item = 150412, slot = L['1h_mace']}),
-    Transmog({item = 150393, slot = L['1h_sword']}),
-    Transmog({item = 150403, slot = L['crossbow']}),
-    Transmog({item = 150408, slot = L['staff']}),
-    Transmog({item = 150411, slot = L['cloak']}),
-    Transmog({item = 150383, slot = L['staff']})
+    Transmog({item = 150429, slot = L['dagger']}), -- Emerald Dragonfang
+    Transmog({item = 150412, slot = L['1h_mace']}), -- Hammer of Bestial Fury
+    Transmog({item = 150393, slot = L['1h_sword']}), -- Nightmare Blade
+    Transmog({item = 150403, slot = L['crossbow']}), -- Polished Ironwood Crossbow
+    Transmog({item = 150408, slot = L['staff']}), -- Staff of Rampant Growth
+    Transmog({item = 150411, slot = L['cloak']}), -- Green Dragonskin Cloak
+    Transmog({item = 150383, slot = L['staff']}) -- Amberseal Keeper
 }
 
 local function NightmareDrops(drops)
@@ -91,74 +183,80 @@ local function NightmareDrops(drops)
     for _, reward in ipairs(drops) do rewards[#rewards + 1] = reward end
     rewards[#rewards + 1] = Spacer()
     rewards[#rewards + 1] = Section(L['shared_drops'])
-    for _, reward in ipairs(NightmareSharedDrops) do rewards[#rewards + 1] = reward end
+    for _, reward in ipairs(NightmareSharedDrops) do
+        rewards[#rewards + 1] = reward
+    end
     return rewards
 end
 
 ns.hooks.areapoi.Add(ns.groups.MISC, {
-    [8164] = {
-        Transmog({item = 150419, slot = L['cloth']}),
-        Transmog({item = 150425, slot = L['cloth']}),
-        Transmog({item = 150543, slot = L['leather']}),
-        Transmog({item = 150544, slot = L['mail']}),
-        Transmog({item = 150422, slot = L['plate']}),
-        Transmog({item = 150417, slot = L['cloak']}),
-        Transmog({item = 150424, slot = L['wand']}),
-        Transmog({item = 150428, slot = L['fist']}),
-        Transmog({item = 150423, slot = L['dagger']}),
-        Transmog({item = 150421, slot = L['2h_sword']})
+    [8164] = { -- Azuregos
+        Transmog({item = 150419, slot = L['cloth']}), -- Crystal Adorned Crown
+        Transmog({item = 150425, slot = L['cloth']}), -- Snowblind Shoes
+        Transmog({item = 150543, slot = L['leather']}), -- Sapphire-Encrusted Tunic
+        Transmog({item = 150544, slot = L['mail']}), -- Mana-Frosted Pauldrons
+        Transmog({item = 150422, slot = L['plate']}), -- Unmelting Ice Girdle
+        Transmog({item = 150417, slot = L['cloak']}), -- Drape of Benediction
+        Transmog({item = 150424, slot = L['wand']}), -- Cold Snap
+        Transmog({item = 150428, slot = L['fist']}), -- Eskhandar's Left Claw
+        Transmog({item = 150423, slot = L['dagger']}), -- Fang of the Mystics
+        Transmog({item = 150421, slot = L['2h_sword']}) -- Typhoon
     },
-    [8165] = {
-        Transmog({item = 150380, slot = L['cloak']}),
-        Transmog({item = 150385, slot = L['cloth']}),
-        Transmog({item = 150386, slot = L['cloth']}),
-        Transmog({item = 150381, slot = L['leather']}),
-        Transmog({item = 150382, slot = L['leather']}),
-        Transmog({item = 150379, slot = L['mail']}),
-        Transmog({item = 150427, slot = L['1h_mace']}),
-        Transmog({item = 150383, slot = L['staff']}),
-        Spacer(),
-        Pet({item = 230011, id = 4679})
+    [8165] = { -- Lord Kazzak
+        Transmog({item = 150380, slot = L['cloak']}), -- Eskhandar's Pelt
+        Transmog({item = 150385, slot = L['cloth']}), -- Fel Infused Leggings
+        Transmog({item = 150386, slot = L['cloth']}), -- Blacklight Bracer
+        Transmog({item = 150381, slot = L['leather']}), -- Flayed Doomguard Belt
+        Transmog({item = 150382, slot = L['leather']}), -- Doomhide Gauntlets
+        Transmog({item = 150379, slot = L['mail']}), -- Infernal Headcage
+        Transmog({item = 150427, slot = L['1h_mace']}), -- Empyrean Demolisher
+        Transmog({item = 150383, slot = L['staff']}), -- Amberseal Keeper
+        Spacer(), --
+        Pet({item = 230011, id = 4679}) -- Lil'Kaz
     },
-    [8166] = NightmareDrops({
-        Transmog({item = 150401, slot = L['leather']}),
-        Transmog({item = 150399, slot = L['cloth']}),
-        Transmog({item = 150402, slot = L['plate']}),
-        Transmog({item = 150398, slot = L['leather']}),
-        Transmog({item = 150400, slot = L['mail']})
+    [8166] = NightmareDrops({ -- Lethon
+        Transmog({item = 150401, slot = L['leather']}), -- Deviate Growth Cap
+        Transmog({item = 150399, slot = L['cloth']}), -- Black Bark Wristbands
+        Transmog({item = 150402, slot = L['plate']}), -- Gauntlets of the Shining Light
+        Transmog({item = 150398, slot = L['leather']}), -- Dark Heart Pants
+        Transmog({item = 150400, slot = L['mail']}) -- Malignant Footguards
     }),
-    [8167] = NightmareDrops({
-        Transmog({item = 150405, slot = L['leather']}),
-        Transmog({item = 150415, slot = L['leather']}),
-        Transmog({item = 150416, slot = L['cloth']}),
-        Transmog({item = 150410, slot = L['plate']}),
-        Transmog({item = 150406, slot = L['mail']})
+    [8167] = NightmareDrops({ -- Emeriss
+        Transmog({item = 150405, slot = L['leather']}), -- Circlet of Restless Dreams
+        Transmog({item = 150415, slot = L['leather']}), -- Dragonspur Wraps
+        Transmog({item = 150416, slot = L['cloth']}), -- Gloves of Delusional Power
+        Transmog({item = 150410, slot = L['plate']}), -- Acid Inscribed Greaves
+        Transmog({item = 150406, slot = L['mail']}) -- Boots of the Endless Moor
     }),
-    [8168] = NightmareDrops({
-        Transmog({item = 150395, slot = L['leather']}),
-        Transmog({item = 150413, slot = L['plate']}),
-        Transmog({item = 150414, slot = L['mail']}),
-        Transmog({item = 150390, slot = L['plate']}),
-        Transmog({item = 150394, slot = L['cloth']})
+    [8168] = NightmareDrops({ -- Taerar
+        Transmog({item = 150395, slot = L['leather']}), -- Unnatural Leather Spaulders
+        Transmog({item = 150413, slot = L['plate']}), -- Dragonbone Wristguards
+        Transmog({item = 150414, slot = L['mail']}), -- Ancient Corroded Leggings
+        Transmog({item = 150390, slot = L['plate']}), -- Strangely Glyphed Legplates
+        Transmog({item = 150394, slot = L['cloth']}) -- Mendicant's Slippers
     }),
-    [8169] = NightmareDrops({
-        Transmog({item = 150409, slot = L['offhand']}),
-        Transmog({item = 150387, slot = L['plate']}),
-        Transmog({item = 150391, slot = L['cloth']}),
-        Transmog({item = 150397, slot = L['cloth']}),
-        Transmog({item = 150389, slot = L['mail']}),
-        Transmog({item = 150396, slot = L['leather']})
+    [8169] = NightmareDrops({ -- Ysondre
+        Transmog({item = 150409, slot = L['offhand']}), -- Trance Stone
+        Transmog({item = 150387, slot = L['plate']}), -- Acid Inscribed Pauldrons
+        Transmog({item = 150391, slot = L['cloth']}), -- Jade Inlaid Vestments
+        Transmog({item = 150397, slot = L['cloth']}), -- Belt of the Dark Bog
+        Transmog({item = 150389, slot = L['mail']}), -- Leggings of the Demented Mind
+        Transmog({item = 150396, slot = L['leather']}) -- Boots of Fright
     }),
-    [8170] = {
-        Mount({item = 186469, id = 293}),
-        Mount({item = 208572, id = 1798}),
-        Mount({item = 43959, id = 286, faction = 'Alliance'}),
-        Mount({item = 44083, id = 287, faction = 'Horde'}),
-        Spacer(),
-        Mount({item = 87771, id = 473}),
-        Toy({item = 186501})
+    [8170] = { -- The Gatecrashers
+        Mount({item = 186469, id = 293}), -- Illidari Doomhawk
+        Mount({item = 208572, id = 1798}), -- Azure Worldchiller
+        Mount({item = 43959, id = 286, faction = 'Alliance'}), -- Grand Black War Mammoth (A)
+        Mount({item = 44083, id = 287, faction = 'Horde'}), -- Grand Black War Mammoth (H)
+        Spacer(), --
+        Mount({item = 87771, id = 473}), -- Reins of the Heavenly Onyx Cloud Serpent
+        Toy({item = 186501}) -- Doomwalker Trophy Stand
     }
 })
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
@@ -172,14 +270,14 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21509, oneline = true}),
             Pet({id = 635})
         }
-    }),
+    }), -- Also in Drustvar, BfA; Spires of Arak, Legion;
     AlpineChipmunk = Class('AlpineChipmunk', Safari, {
         id = 62189,
         rewards = {
             Achievement({id = 6585, criteria = 21728, oneline = true}),
             Pet({id = 487})
         }
-    }),
+    }), -- Also in Highmountain, Legion; Drustvar, BfA;
     AlpineHare = Class('AlpineHare', Safari, {
         id = 61690,
         rewards = {
@@ -208,7 +306,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21665, oneline = true}),
             Pet({id = 427})
         }
-    }),
+    }), -- Also in Talador, Draenor
     AshViper = Class('AshViper', Safari, {
         id = 61385,
         rewards = {
@@ -216,7 +314,7 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21624, oneline = true}),
             Pet({id = 425})
         }
-    }),
+    }), -- Also in Suramar, Legion;
     BabyApe = Class('BabyApe', Safari, {
         id = 61324,
         rewards = {
@@ -254,7 +352,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21511, oneline = true}),
             Pet({id = 398})
         }
-    }),
+    }), -- Also in Drustvar, BfA
     BlightedSquirrel = Class('BlightedSquirrel', Safari, {
         id = 61890,
         rewards = {
@@ -269,7 +367,7 @@ ns.node.Safari = {
             Achievement({id = 6587, criteria = 21674, oneline = true}),
             Pet({id = 449})
         }
-    }),
+    }), -- Also in Gorgrond, Draenor
     Cat = Class('Cat', Safari, {
         id = 62019,
         rewards = {
@@ -304,7 +402,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21625, oneline = true}),
             Pet({id = 393})
         }
-    }),
+    }), -- also in Val'sharah, Legion; Gorgrond, Draenor
     CoralSnake = Class('CoralSnake', Safari, {
         id = 62190,
         rewards = {
@@ -374,14 +472,14 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21630, oneline = true}),
             Pet({id = 396})
         }
-    }),
+    }), -- Also in Azsuna, Val'sharah, Legion
     ElfinRabbit = Class('ElfinRabbit', Safari, {
         id = 62178,
         rewards = {
             Achievement({id = 6585, criteria = 21713, oneline = true}),
             Pet({id = 479})
         }
-    }),
+    }), -- Also in Val'sharah, The Dreamgrove, Legion
     EmeraldBoa = Class('EmeraldBoa', Safari, {
         id = 62127,
         rewards = {
@@ -425,14 +523,14 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21702, oneline = true}),
             Pet({id = 478})
         }
-    }),
+    }), -- Also in Tiragarde Sound, BfA; Azsuna, Legion
     ForestSpiderling = Class('ForestSpiderling', Safari, {
         id = 61320,
         rewards = {
             Achievement({id = 6586, criteria = 21655, oneline = true}),
             Pet({id = 407})
         }
-    }),
+    }), -- Also in Shadowmoon Valley, Draenor; Drustvar, BfA; Highmountain, Legion
     Frog = Class('Frog', Safari, {
         id = 62312,
         rewards = {
@@ -461,7 +559,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21616, oneline = true}),
             Pet({id = 430})
         }
-    }),
+    }), -- Also in Gorgrond, Draenor
     GrasslandsCottontail = Class('GrasslandsCottontail', Safari, {
         id = 61704,
         rewards = {
@@ -475,7 +573,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21708, oneline = true}),
             Pet({id = 464})
         }
-    }),
+    }), -- Also in Azsuna, Legion
     Hare = Class('Hare', Safari, {
         id = 61751,
         rewards = {
@@ -490,7 +588,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21715, oneline = true}),
             Pet({id = 483})
         }
-    }),
+    }), -- Also in Tanaan Jungle, Draenor
     HugeToad = Class('HugeToad', Safari, {
         id = 61368,
         rewards = {
@@ -630,7 +728,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21663, oneline = true}),
             Pet({id = 391})
         }
-    }),
+    }), -- also in Highmountain, Legion
     MountainSkunk = Class('MountainSkunk', Safari, {
         id = 61677,
         rewards = {
@@ -639,7 +737,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21688, oneline = true}),
             Pet({id = 633})
         }
-    }),
+    }), -- Stormheim, Legion
     Mouse = Class('Mouse', Safari, {
         id = 61143,
         rewards = {
@@ -715,7 +813,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21516, oneline = true}),
             Pet({id = 417})
         }
-    }),
+    }), -- Also in Drustvar, BFA; Highmountain, Spires of Arak, Legion;
     RatSnake = Class('RatSnake', Safari, {
         id = 61258,
         rewards = {
@@ -745,7 +843,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21651, oneline = true}),
             Pet({id = 452})
         }
-    }),
+    }), -- Also in Talador, Legion
     RedridgeRat = Class('RedridgeRat', Safari, {
         id = 61168,
         rewards = {
@@ -768,7 +866,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21517, oneline = true}),
             Pet({id = 424})
         }
-    }),
+    }), -- Also in Drustvar, BFA;
     RoboChick = Class('RoboChick', Safari, {
         id = 62119,
         rewards = {
@@ -797,7 +895,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21703, oneline = true}),
             Pet({id = 496})
         }
-    }),
+    }), -- also in Highmountain, Legion
     SandKitten = Class('SandKitten', Safari, {
         id = 62257,
         rewards = {
@@ -837,7 +935,7 @@ ns.node.Safari = {
             Achievement({id = 6589, criteria = 21640, oneline = true}),
             Pet({id = 560})
         }
-    }),
+    }), -- Also in Frostfire Ridge, Draenor
     ShimmershellSnail = Class('ShimmershellSnail', Safari, {
         id = 62246,
         rewards = {
@@ -853,7 +951,7 @@ ns.node.Safari = {
             Achievement({id = 6589, criteria = 21706, oneline = true}),
             Pet({id = 388})
         }
-    }),
+    }), -- also in Waking Shores, Azure Span, Dragonflight; Nagrand, Draenor
     Sidewinder = Class('Sidewinder', Safari, {
         id = 62523,
         rewards = {
@@ -884,7 +982,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21633, oneline = true}),
             Pet({id = 397})
         }
-    }),
+    }), -- also in Nagrand, Draenor; Val'sharah, Legion
     SmallFrog = Class('SmallFrog', Safari, {
         id = 61071,
         rewards = {
@@ -980,7 +1078,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21522, oneline = true}),
             Pet({id = 379})
         }
-    }),
+    }), -- also in Drustvar, BFA; Highmountain, Legion; Spires of Arak, Nagrand, Draenor
     Stinkbug = Class('Stinkbug', Safari, {
         id = 62256,
         rewards = {
@@ -1010,7 +1108,7 @@ ns.node.Safari = {
             Achievement({id = 6588, criteria = 21659, oneline = true}),
             Pet({id = 401})
         }
-    }),
+    }), -- also in spires of arak, Draenor
     StripeTailedScorpid = Class('StripeTailedScorpid', Safari, {
         id = 61440,
         rewards = {
@@ -1093,7 +1191,7 @@ ns.node.Safari = {
             Achievement({id = 6586, criteria = 21660, oneline = true}),
             Pet({id = 405})
         }
-    }),
+    }), -- also in Tanaan jungle, Draenor
     TurquoiseTurtle = Class('TurquoiseTurtle', Safari, {
         id = 62121,
         rewards = {
@@ -1107,7 +1205,7 @@ ns.node.Safari = {
             Achievement({id = 6585, criteria = 21700, oneline = true}),
             Pet({id = 469})
         }
-    }),
+    }), -- also in mount Hyjal, Deepholm,  Cataclysm
     TwilightIguana = Class('TwilightIguana', Safari, {
         id = 62255,
         rewards = {
@@ -1161,13 +1259,25 @@ ns.node.Safari = {
     })
 }
 
+-------------------------------------------------------------------------------
+-------------------------------- CRAZY FOR CATS -------------------------------
+-------------------------------------------------------------------------------
+
 ns.node.CrazyForCats = Class('CrazyForCats', Collectible,
     {icon = 656579, group = ns.groups.CRAZYFORCATS})
+
+-------------------------------------------------------------------------------
+------------------------------ ZUL'GURUB (10.0.7) -----------------------------
+-------------------------------------------------------------------------------
 
 ns.groups.SECRETS_OF_ZULGURUB = ns.Group('secrets_of_zulgurub', 132528, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
+
+-------------------------------------------------------------------------------
+-------------------------- THE SCAVENGER ACHIEVEMENT --------------------------
+-------------------------------------------------------------------------------
 
 local ScavengerPool = ns.Class('scavengerpool', ns.node.Collectible,
     {icon = 132765})

@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -18,145 +21,151 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+
 local map = Map({id = 885, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[50905540] = RareElite({
     id = 127118,
     quest = 48820,
     rewards = {
         Achievement({id = 12078, criteria = 37605}),
-        Transmog({item = 153312, slot = L['2h_sword']}),
-        Transmog({item = 152886, slot = L['cloth']}),
-        Transmog({item = 152888, slot = L['cloth']}),
-        Transmog({item = 152884, slot = L['cloth']}),
-        Transmog({item = 152881, slot = L['cloth']}),
-        Transmog({item = 152887, slot = L['cloth']}),
-        Transmog({item = 152883, slot = L['cloth']}),
-        Transmog({item = 152889, slot = L['cloth']}),
-        Transmog({item = 152885, slot = L['cloth']})
+        Transmog({item = 153312, slot = L['2h_sword']}), -- Praetor's Ornamental Greatsword
+        Transmog({item = 152886, slot = L['cloth']}), -- Zealous Felslinger's Visage
+        Transmog({item = 152888, slot = L['cloth']}), -- Zealous Felslinger's Epaulets
+        Transmog({item = 152884, slot = L['cloth']}), -- Zealous Felslinger's Robe
+        Transmog({item = 152881, slot = L['cloth']}), -- Zealous Felslinger's Girdle
+        Transmog({item = 152887, slot = L['cloth']}), -- Zealous Felslinger's Leggings
+        Transmog({item = 152883, slot = L['cloth']}), -- Zealous Felslinger's Boots
+        Transmog({item = 152889, slot = L['cloth']}), -- Zealous Felslinger's Cuffs
+        Transmog({item = 152885, slot = L['cloth']}) -- Zealous Felslinger's Handwraps
     }
-})
+}) -- Worldsplitter Skuul
 
 map.nodes[53002930] = RareElite({
     id = 127291,
     quest = 48822,
     rewards = {Achievement({id = 12078, criteria = 37613})}
-})
+}) -- Watcher Aival
 
 map.nodes[53003600] = RareElite({
     id = 126199,
     quest = 48810,
     rewards = {
         Achievement({id = 12078, criteria = 37649}),
-        Mount({item = 152903, id = 981})
+        Mount({item = 152903, id = 981}) -- Biletooth Gnasher
     }
-})
+}) -- Vrax'thul
 
 map.nodes[55302160] = RareElite({
     id = 127300,
     quest = 48824,
     rewards = {
         Achievement({id = 12078, criteria = 37614}),
-        Transmog({item = 153319, slot = L['2h_mace']}),
-        Transmog({item = 152886, slot = L['cloth']}),
-        Transmog({item = 152888, slot = L['cloth']}),
-        Transmog({item = 152884, slot = L['cloth']}),
-        Transmog({item = 152881, slot = L['cloth']}),
-        Transmog({item = 152887, slot = L['cloth']}),
-        Transmog({item = 152883, slot = L['cloth']}),
-        Transmog({item = 152889, slot = L['cloth']}),
-        Transmog({item = 152885, slot = L['cloth']})
+        Transmog({item = 153319, slot = L['2h_mace']}), -- Ardent Vindicator's Greatmace
+        Transmog({item = 152886, slot = L['cloth']}), -- Zealous Felslinger's Visage
+        Transmog({item = 152888, slot = L['cloth']}), -- Zealous Felslinger's Epaulets
+        Transmog({item = 152884, slot = L['cloth']}), -- Zealous Felslinger's Robe
+        Transmog({item = 152881, slot = L['cloth']}), -- Zealous Felslinger's Girdle
+        Transmog({item = 152887, slot = L['cloth']}), -- Zealous Felslinger's Leggings
+        Transmog({item = 152883, slot = L['cloth']}), -- Zealous Felslinger's Boots
+        Transmog({item = 152889, slot = L['cloth']}), -- Zealous Felslinger's Cuffs
+        Transmog({item = 152885, slot = L['cloth']}) -- Zealous Felslinger's Handwraps
     }
-})
+}) -- Void Warden Valsuran
 
 map.nodes[55804610] = RareElite({
     id = 122999,
     quest = 49241,
     rewards = {Achievement({id = 12078, criteria = 37656})}
-})
+}) -- Gar'zoth
 
 map.nodes[57403350] = RareElite({
     id = 122947,
     quest = 49240,
     rewards = {
         Achievement({id = 12078, criteria = 37658}),
-        Transmog({item = 153327, slot = L['dagger']}),
-        Transmog({item = 152946, slot = L['plate']}),
-        Transmog({item = 152944, slot = L['plate']}),
-        Transmog({item = 152949, slot = L['plate']}),
-        Transmog({item = 152943, slot = L['plate']}),
-        Transmog({item = 152945, slot = L['plate']}),
-        Transmog({item = 152948, slot = L['plate']}),
-        Transmog({item = 152942, slot = L['plate']}),
-        Transmog({item = 152947, slot = L['plate']})
+        Transmog({item = 153327, slot = L['dagger']}), -- Mystic Wakener's Dagger
+        Transmog({item = 152946, slot = L['plate']}), -- World-Defiler's Casque
+        Transmog({item = 152944, slot = L['plate']}), -- World-Defiler's Shoulderplates
+        Transmog({item = 152949, slot = L['plate']}), -- World-Defiler's Cuirass
+        Transmog({item = 152943, slot = L['plate']}), -- World-Defiler's Girdle
+        Transmog({item = 152945, slot = L['plate']}), -- World-Defiler's Tuille
+        Transmog({item = 152948, slot = L['plate']}), -- World-Defiler's Sabatons
+        Transmog({item = 152942, slot = L['plate']}), -- World-Defiler's Wristguards
+        Transmog({item = 152947, slot = L['plate']}) -- World-Defiler's Gauntlets
     }
-})
+}) -- Mistress Il'thendra
 
 map.nodes[58501180] = RareElite({
     id = 127703,
     quest = 48968,
     note = L['doomcaster_suprax_note'],
     rewards = {
-        Achievement({id = 12078, criteria = 37663}), Toy({item = 153194})
+        Achievement({id = 12078, criteria = 37663}), Toy({item = 153194}) -- Legion Communication Orb
     }
-})
+}) -- Doomcaster Suprax
 
 map.nodes[60704800] = RareElite({
     id = 126946,
     quest = 48815,
     rewards = {
-        Achievement({id = 12078, criteria = 37608}), Item({item = 151543})
+        Achievement({id = 12078, criteria = 37608}), Item({item = 151543}) -- Technique: Glyph of Fel-Touched Shards
     }
-})
+}) -- Inquisitor Vethroz
 
 map.nodes[61302130] = RareElite({
     id = 127376,
     quest = 48865,
     rewards = {Achievement({id = 12078, criteria = 37606})}
-})
+}) -- Chief Alchemist Munculus
 
 map.nodes[61306520] = RareElite({
     id = 126338,
     quest = 48814,
     rewards = {
-        Achievement({id = 12078, criteria = 37616}), Toy({item = 153126})
+        Achievement({id = 12078, criteria = 37616}), Toy({item = 153126}) -- Micro-Artillery Controller
     }
-})
+}) -- Wrath-Lord Yarez
 
 map.nodes[61803690] = RareElite({
     id = 122958,
     quest = 49183,
     rewards = {
         Achievement({id = 12078, criteria = 37657}),
-        Mount({item = 152905, id = 979})
+        Mount({item = 152905, id = 979}) -- Crimson Slavermaw
     }
-})
+}) -- Blistermaw
 
 map.nodes[62205350] = RareElite({
     id = 126254,
     quest = 48813,
     rewards = {Achievement({id = 12078, criteria = 37612})}
-})
+}) -- Lieutenant Xakaar
 
 map.nodes[63952175] = RareElite({
     id = 127288,
     quest = 48821,
     rewards = {
         Achievement({id = 12078, criteria = 37615}),
-        Mount({item = 152790, id = 955})
+        Mount({item = 152790, id = 955}) -- Vile Fiend
     },
     pois = {POI({62902500})}
-})
+}) -- Houndmaster Kerrax
 
 map.nodes[64102090] = RareElite({
     id = 126040,
     quest = 48809,
     rewards = {
         Achievement({id = 12078, criteria = 37647}),
-        Mount({item = 152903, id = 981})
+        Mount({item = 152903, id = 981}) -- Biletooth Gnasher
     },
     pois = {POI({65602640})}
-})
+}) -- Puscilla
 
 map.nodes[64935150] = RareElite({
     id = 126208,
@@ -165,15 +174,15 @@ map.nodes[64935150] = RareElite({
     rewards = {
         Achievement({id = 12078, criteria = 37607}),
         Section(L['fel_spotted_egg_contains']),
-        Mount({item = 152840, id = 976}),
-        Mount({item = 152841, id = 975}),
-        Mount({item = 152842, id = 974}),
-        Mount({item = 152843, id = 906}),
-        Pet({item = 153054, id = 2118}),
-        Pet({item = 153055, id = 2119})
+        Mount({item = 152840, id = 976}), -- Scintillating Mana Ray
+        Mount({item = 152841, id = 975}), -- Felglow Mana Ray
+        Mount({item = 152842, id = 974}), -- Vibrant Mana Ray
+        Mount({item = 152843, id = 906}), -- Darkspore Mana Ray
+        Pet({item = 153054, id = 2118}), -- Docile Skyfin
+        Pet({item = 153055, id = 2119}) -- Fel-Afflicted Skyfin
     },
     pois = {POI({64244811})}
-})
+}) -- Varga
 
 map.nodes[65005300] = RareElite({
     id = 126115,
@@ -181,17 +190,17 @@ map.nodes[65005300] = RareElite({
     note = L['ven_orn_note'],
     rewards = {Achievement({id = 12078, criteria = 37648})},
     pois = {POI({65005600})}
-})
+}) -- Ven'orn
 
 map.nodes[65008240] = RareElite({
     id = 127706,
     quest = 48971,
     note = L['reziera_the_seer_note'],
     rewards = {
-        Achievement({id = 12078, criteria = 37664}), Toy({item = 153293})
+        Achievement({id = 12078, criteria = 37664}), Toy({item = 153293}) -- Sightless Eye
     },
     pois = {POI({59494489}), Path({59494489, 65008240})}
-})
+}) -- Reziera the Seer
 
 map.nodes[66701800] = RareElite({
     id = 127705,
@@ -199,46 +208,46 @@ map.nodes[66701800] = RareElite({
     note = L['mother_rosula_note'],
     rewards = {
         Achievement({id = 12078, criteria = 37665}),
-        Pet({item = 153252, id = 2135})
+        Pet({item = 153252, id = 2135}) -- Rebellious Imp
     },
     pois = {POI({65602640})}
-})
+}) -- Mother Rosula
 
 map.nodes[73607200] = RareElite({
     id = 127090,
     quest = 48817,
     rewards = {
         Achievement({id = 12078, criteria = 37611}),
-        Transmog({item = 153324, slot = L['shield']}),
-        Transmog({item = 152886, slot = L['cloth']}),
-        Transmog({item = 152888, slot = L['cloth']}),
-        Transmog({item = 152884, slot = L['cloth']}),
-        Transmog({item = 152881, slot = L['cloth']}),
-        Transmog({item = 152887, slot = L['cloth']}),
-        Transmog({item = 152883, slot = L['cloth']}),
-        Transmog({item = 152889, slot = L['cloth']}),
-        Transmog({item = 152885, slot = L['cloth']})
+        Transmog({item = 153324, slot = L['shield']}), -- Eredath Vigilant's Bastion
+        Transmog({item = 152886, slot = L['cloth']}), -- Zealous Felslinger's Visage
+        Transmog({item = 152888, slot = L['cloth']}), -- Zealous Felslinger's Epaulets
+        Transmog({item = 152884, slot = L['cloth']}), -- Zealous Felslinger's Robe
+        Transmog({item = 152881, slot = L['cloth']}), -- Zealous Felslinger's Girdle
+        Transmog({item = 152887, slot = L['cloth']}), -- Zealous Felslinger's Leggings
+        Transmog({item = 152883, slot = L['cloth']}), -- Zealous Felslinger's Boots
+        Transmog({item = 152889, slot = L['cloth']}), -- Zealous Felslinger's Cuffs
+        Transmog({item = 152885, slot = L['cloth']}) -- Zealous Felslinger's Handwraps
     }
-})
+}) -- Admiral Rel'var
 
 map.nodes[76405590] = RareElite({
     id = 127096,
     quest = 48818,
     rewards = {Achievement({id = 12078, criteria = 37609})}
-})
+}) -- All-Seer Xanarian
 
 map.nodes[84358112] = RareElite({
     id = 127700,
     quest = 48967,
-    requires = ns.requirement.Quest(49007),
+    requires = ns.requirement.Quest(49007), -- Commander On Deck!
     note = L['squadron_commander_vishax_note'],
     rewards = {
-        Achievement({id = 12078, criteria = 37662}), Toy({item = 153253})
+        Achievement({id = 12078, criteria = 37662}), Toy({item = 153253}) -- S.F.E. Interceptor
     },
     pois = {
         POI({77577478}), POI({87788010}), Path({77577478, 87788010, 84358112})
     }
-})
+}) -- Squadron Commander Vishax
 
 map.nodes[82676554] = RareElite({
     id = 127084,
@@ -248,7 +257,11 @@ map.nodes[82676554] = RareElite({
     pois = {
         POI({80456267}), POI({81147061}), Path({80456267, 81147061, 82676554})
     }
-})
+}) -- Commander Texlaz
+
+-------------------------------------------------------------------------------
+--------------------------- THE MANY-FACED DEVOURER ---------------------------
+-------------------------------------------------------------------------------
 
 local TheManyFacedDevourer = Class('TheManyFacedDevourer', RareElite, {
     id = 127581,
@@ -256,19 +269,19 @@ local TheManyFacedDevourer = Class('TheManyFacedDevourer', RareElite, {
     requiredItems = {152786, 152991, 152992, 152993},
     rewards = {
         Achievement({id = 12078, criteria = 37660}),
-        Pet({item = 153195, id = 2136})
+        Pet({item = 153195, id = 2136}) -- Uuna's Doll
     },
     pois = {
-        POI({53003600}),
-        Path({54803910, 53003600}),
-        POI({52403530}),
-        Path({54803910, 52403530}),
-        POI({65602640}),
-        Path({54803910, 65602640}),
-        POI({65901940}),
-        Path({65602640, 65901940}),
-        POI({50405600}),
-        Path({54803910, 50405600})
+        POI({53003600}), -- (152786) Call of the Devourer
+        Path({54803910, 53003600}), -- Bone Effigy >> Call of the Devourer
+        POI({52403530}), -- (152991) Fiend Bone
+        Path({54803910, 52403530}), -- Bone Effigy >> Fiend Bone
+        POI({65602640}), -- (152992) Imp Bone (Entrance)
+        Path({54803910, 65602640}), -- Bone Effigy >> Imp Bone (Entrance)
+        POI({65901940}), -- (152992) Imp Bone
+        Path({65602640, 65901940}), -- Imp Bone (Entrance) >> Imp Bone
+        POI({50405600}), -- (152993) Ur'zul Bone
+        Path({54803910, 50405600}) -- Bone Effigy >> Ur'zul Bone
     }
 })
 
@@ -292,75 +305,83 @@ end
 
 map.nodes[54803910] = TheManyFacedDevourer()
 
+-------------------------------------------------------------------------------
+---------------------------------- TREASURES ----------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[58906140] = Treasure({
     quest = 49017,
-    requires = ns.requirement.Quest(47994),
+    requires = ns.requirement.Quest(47994), -- Forming a Bond (Lightforged Warframe)
     note = L['lightforged_warframe_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37695})}
-})
+}) -- Forgotten Legion Supplies
 
 map.nodes[52102720] = Treasure({
     quest = 49019,
-    requires = ns.requirement.Quest(47287),
+    requires = ns.requirement.Quest(47287), -- The Vindicaar Matrix Core (Light's Judgement)
     note = L['lights_judgement_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37697})}
-})
+}) -- Fel-Bound Chest
 
 map.nodes[65903980] = Treasure({
     quest = 49018,
-    requires = ns.requirement.Quest(47287),
+    requires = ns.requirement.Quest(47287), -- The Vindicaar Matrix Core (Light's Judgement)
     note = L['lights_judgement_treasure_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37696}),
-        Transmog({item = 153308, slot = L['1h_mace']})
+        Transmog({item = 153308, slot = L['1h_mace']}) -- Unyielding Peacekeeper's Cudgel
     }
-})
+}) -- Ancient Legion War Cache
 
 map.nodes[57406360] = Treasure({
     quest = 49159,
-    requires = ns.requirement.Quest(48107),
+    requires = ns.requirement.Quest(48107), -- The Sigil of Awakening (Shroud of Arcane Echoes)
     note = L['shroud_of_arcane_echoes_treasures_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37960}),
-        Transmog({item = 153285, slot = L['cloth']})
+        Transmog({item = 153285, slot = L['cloth']}) -- Augari Wakener's Mantle
     }
-})
+}) -- Missing Augari Chest
 
 map.nodes[49005930] = Treasure({
     quest = 49020,
     rewards = {
         Achievement({id = 12074, criteria = 37698}),
-        Transmog({item = 153291, slot = L['staff']})
+        Transmog({item = 153291, slot = L['staff']}) -- Spectral Censorite's Staff
     }
-})
+}) -- Legion Treasure Hoard
 
 map.nodes[75705260] = Treasure({
     quest = 49021,
     rewards = {Achievement({id = 12074, criteria = 37699})}
-})
+}) -- Timeworn Fel Chest
+
+-------------------------------------------------------------------------------
+--------------------------------- DAILY CHESTS --------------------------------
+-------------------------------------------------------------------------------
 
 local LWSupplies = Class('LWSupplies', Treasure, {
     group = ns.groups.LEGION_WAR_SUPPLIES,
     label = L['legion_war_supplies'],
     note = L['legion_war_supplies_note'],
-    requires = ns.requirement.Quest(47473),
+    requires = ns.requirement.Quest(47473), -- Sizing Up The Opposition
     rewards = {
-        Transmog({item = 153339, slot = L['plate']}),
-        Transmog({item = 153342, slot = L['plate']}),
-        Transmog({item = 153340, slot = L['plate']}),
-        Transmog({item = 153341, slot = L['plate']}),
-        Transmog({item = 153338, slot = L['plate']}),
-        Transmog({item = 153345, slot = L['plate']}),
-        Transmog({item = 153344, slot = L['plate']}),
-        Transmog({item = 153343, slot = L['plate']}),
-        Transmog({item = 152886, slot = L['cloth']}),
-        Transmog({item = 152888, slot = L['cloth']}),
-        Transmog({item = 152884, slot = L['cloth']}),
-        Transmog({item = 152881, slot = L['cloth']}),
-        Transmog({item = 152887, slot = L['cloth']}),
-        Transmog({item = 152883, slot = L['cloth']}),
-        Transmog({item = 152889, slot = L['cloth']}),
-        Transmog({item = 152885, slot = L['cloth']})
+        Transmog({item = 153339, slot = L['plate']}), -- Triumvirate High Guard's Casque
+        Transmog({item = 153342, slot = L['plate']}), -- Triumvirate High Guard's Pauldrons
+        Transmog({item = 153340, slot = L['plate']}), -- Triumvirate High Guard's Breastplate
+        Transmog({item = 153341, slot = L['plate']}), -- Triumvirate High Guard's Greatbelt
+        Transmog({item = 153338, slot = L['plate']}), -- Triumvirate High Guard's Leggings
+        Transmog({item = 153345, slot = L['plate']}), -- Triumvirate High Guard's Warboots
+        Transmog({item = 153344, slot = L['plate']}), -- Triumvirate High Guard's Bracers
+        Transmog({item = 153343, slot = L['plate']}), -- Triumvirate High Guard's Gauntlets
+        Transmog({item = 152886, slot = L['cloth']}), -- Zealous Felslinger's Visage
+        Transmog({item = 152888, slot = L['cloth']}), -- Zealous Felslinger's Epaulets
+        Transmog({item = 152884, slot = L['cloth']}), -- Zealous Felslinger's Robe
+        Transmog({item = 152881, slot = L['cloth']}), -- Zealous Felslinger's Girdle
+        Transmog({item = 152887, slot = L['cloth']}), -- Zealous Felslinger's Leggings
+        Transmog({item = 152883, slot = L['cloth']}), -- Zealous Felslinger's Boots
+        Transmog({item = 152889, slot = L['cloth']}), -- Zealous Felslinger's Cuffs
+        Transmog({item = 152885, slot = L['cloth']}) -- Zealous Felslinger's Handwraps
     }
 })
 
@@ -439,21 +460,29 @@ map.nodes[58204030] = LWS9
 map.nodes[59903580] = LWS9
 map.nodes[58503120] = LWS9
 
-map.nodes[51604160] = ns.node.AnomalousAnimal(128019, 13)
-map.nodes[56605420] = ns.node.AnomalousAnimal(128020, 14)
-map.nodes[56002860] = ns.node.AnomalousAnimal(128021, 15)
-map.nodes[64006580] = ns.node.AnomalousAnimal(128022, 16)
-map.nodes[76807380] = ns.node.AnomalousAnimal(128023, 17)
-map.nodes[59804000] = ns.node.AnomalousAnimal(128024, 18)
+-------------------------------------------------------------------------------
+-------------------------- ANOMALOUS ANIMALS OF ARGUS -------------------------
+-------------------------------------------------------------------------------
+
+map.nodes[51604160] = ns.node.AnomalousAnimal(128019, 13) -- Watcher
+map.nodes[56605420] = ns.node.AnomalousAnimal(128020, 14) -- Bloat
+map.nodes[56002860] = ns.node.AnomalousAnimal(128021, 15) -- Earseeker
+map.nodes[64006580] = ns.node.AnomalousAnimal(128022, 16) -- Pilfer
+map.nodes[76807380] = ns.node.AnomalousAnimal(128023, 17) -- Minixis
+map.nodes[59804000] = ns.node.AnomalousAnimal(128024, 18) -- One-of-Many
+
+-------------------------------------------------------------------------------
+-------------------------------- MISCELLANEOUS --------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[60154552] = Collectible({
     id = 128134,
     icon = 1387707,
     note = L['orix_the_all_seer_note'],
     rewards = {
-        Item({item = 153226, note = '500'}),
-        Toy({item = 153204, note = '1000'}),
-        Pet({item = 153026, id = 2115, note = '1000'})
+        Item({item = 153226, note = '500'}), -- Observer's Locus Resonator
+        Toy({item = 153204, note = '1000'}), -- All-Seer's Eye
+        Pet({item = 153026, id = 2115, note = '1000'}) -- Cross Gazer
     },
     pois = {POI({59494489})}
-})
+}) -- Orix the All-Seer

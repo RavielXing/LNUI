@@ -1123,7 +1123,7 @@ function U1LoadAddOnBackend(name)
         for _, other in ipairs(ii.conflicts) do
             if C_AddOns.IsAddOnLoaded(other) then
                 U1DisableAddOn(name)
-                return false, LOCALE_zhCN and "不能与-" or "不能與-"..U1GetAddonTitle(other)..LOCALE_zhCN and "-同时开启" or "-同時開啟"
+                return false, (LOCALE_zhCN and "不能与-" or "不能與-")..U1GetAddonTitle(other)..(LOCALE_zhCN and "-同时开启" or "-同時開啟")
             end
         end
     end
@@ -1208,6 +1208,11 @@ function U1ToggleAddon(name, enabled, noset, deepToggleChildren, bundleSim)
 
     local info = addonInfo[name];
     if not info then
+        return
+    end
+    -- lnui: 受保护插件不允许被关闭
+    if info.protected and not info.temporarilyForceDisable and not enabled then
+        U1KeepProtectedEnabled(name)
         return
     end
     if info.temporarilyForceDisable and info.vendor then
@@ -1822,7 +1827,7 @@ local function loadAddon()
 
     else
         if #addonToLoad==0 and not initComplete then
-            RunNextFrame(function()
+            RunOnNextFrame(function()
                 U1Message(L["全部插件加载完毕。"] .. (U1DBG.lastReloadTime and format(LOCALE_zhCN and "本次重载用时%.1f秒。" or "本次重载用时%.1f秒。", GetTime() - U1DBG.lastReloadTime) or "") .. U1.get_timestamp())
             end)
             initComplete = true;

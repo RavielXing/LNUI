@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb)
@@ -603,6 +604,27 @@ addonTable.CustomiseDialog.ColorsConfig = {
         end,
         getter = function(details)
           return details.colors.guild
+        end,
+      },
+    },
+  },
+  ["recent"] = {
+    label = addonTable.Locales.RECENT_PLAYER,
+    default = {
+      kind = "recent",
+      colors = {
+        recent = GetColor("00adf0")
+      },
+    },
+    entries = {
+      {
+        label = addonTable.Locales.RECENT_PLAYER,
+        kind = "colorPicker",
+        setter = function(details, value)
+        details.colors.recent = value
+        end,
+        getter = function(details)
+        return details.colors.recent
         end,
       },
     },

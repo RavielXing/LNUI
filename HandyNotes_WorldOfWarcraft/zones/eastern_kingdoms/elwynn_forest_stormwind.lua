@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -8,51 +11,64 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = ns.Map({id = 37, settings = true})
+-- local northshire = ns.Map({id = 425, settings = true})
 local stormwind = ns.Map({id = 84, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[31006560] = Rare({
     id = 99,
     rewards = {
-        Transmog({item = 6201, type = L['leather']}),
-        Transmog({item = 1917, type = L['dagger']})
+        Transmog({item = 6201, type = L['leather']}), -- Lithe Boots
+        Transmog({item = 1917, type = L['dagger']}) -- Jeweled Dagger
     }
-})
+}) -- Morgaine the Sly
 
 map.nodes[38608360] = Rare({
     id = 79,
     rewards = {
-        Transmog({item = 6147, type = L['leather']}),
-        Transmog({item = 1913, type = L['1h_mace']})
+        Transmog({item = 6147, type = L['leather']}), -- Ratty Old Belt
+        Transmog({item = 1913, type = L['1h_mace']}) -- Studded Blackjack
     }
-})
+}) -- Narg the Taskmaster
 
 ns.Map({id = 40}).nodes[51403020] = Rare({
     id = 471,
     rewards = {
-        Transmog({item = 6148, type = L['cloth']}),
-        Transmog({item = 3000, type = L['leather']})
+        Transmog({item = 6148, type = L['cloth']}), -- Web-Covered Boots
+        Transmog({item = 3000, type = L['leather']}) -- Brood Mother Carapace
     },
     parent = {{id = map.id, location = L['in_cave'], pois = {POI({61675366})}}}
-})
+}) -- Mother Fang
 
 map.nodes[67083960] = Rare({
     id = 472,
-    rewards = {Transmog({item = 5744, type = L['1h_sword']})}
-})
+    rewards = {Transmog({item = 5744, type = L['1h_sword']})} -- Pale Skinner
+}) -- Fedfennel
 
 map.nodes[27608880] = Rare({
     id = 100,
-    rewards = {Transmog({item = 38513, type = L['leather']})}
-})
+    rewards = {Transmog({item = 38513, type = L['leather']})} -- Boarhide Leggings
+}) -- Gruff Swiftbite
 
 map.nodes[50608300] = Rare({
     id = 61,
     rewards = {
-        Transmog({item = 6202, type = L['cloth']}),
-        Transmog({item = 6203, type = L['shield']})
+        Transmog({item = 6202, type = L['cloth']}), -- Fingerless Gloves
+        Transmog({item = 6203, type = L['shield']}) -- Thuggish Shield
     }
-})
+}) -- Thuros Lightfingers
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[35406860] = Safari.BlackLamb({
     pois = {
@@ -81,15 +97,15 @@ map.nodes[35406860] = Safari.BlackLamb({
             87407120, 87607100, 87607920
         })
     }
-})
+}) -- Black Lamb
 
 map.nodes[44205240] = Safari.Cat({
     pois = {POI({43405280, 44005260, 44205240, 44405380, 44605340, 44605360})}
-})
+}) -- Cat
 
 map.nodes[77806620] = Safari.Chicken({
     pois = {POI({77406520, 77606540, 77806620, 77806660, 79006760, 79206740})}
-})
+}) -- Chicken
 
 map.nodes[37005600] = Safari.Fawn({
     pois = {
@@ -98,7 +114,7 @@ map.nodes[37005600] = Safari.Fawn({
             38006320, 40006180, 40605700, 42006300, 42605540, 56607420
         })
     }
-})
+}) -- Fawn
 
 map.nodes[34005140] = Safari.Rabbit({
     pois = {
@@ -107,7 +123,7 @@ map.nodes[34005140] = Safari.Rabbit({
             38805540, 40805480, 44405500
         })
     }
-})
+}) -- Rabbit
 
 stormwind.nodes[71802880] = Safari.Rabbit({
     parent = map.id,
@@ -117,7 +133,7 @@ stormwind.nodes[71802880] = Safari.Rabbit({
             79406460, 79806420
         })
     }
-})
+}) -- Rabbit
 
 map.nodes[48806540] = Safari.SmallFrog({
     pois = {
@@ -155,7 +171,7 @@ map.nodes[48806540] = Safari.SmallFrog({
             82808760, 83808780
         })
     }
-})
+}) -- Small Frog
 
 stormwind.nodes[49608160] = Safari.Squirrel({
     parent = map.id,
@@ -176,7 +192,7 @@ stormwind.nodes[49608160] = Safari.Squirrel({
             79606420, 79606460, 80206340, 80601100, 81201340, 85601540, 85602060
         })
     }
-})
+}) -- Squirrel
 
 map.nodes[44405520] = Safari.Squirrel({
     pois = {
@@ -188,7 +204,7 @@ map.nodes[44405520] = Safari.Squirrel({
             64407940, 87206680
         })
     }
-})
+}) -- Squirrel
 
 stormwind.nodes[59404100] = Safari.StormwindRat({
     parent = map.id,
@@ -204,7 +220,7 @@ stormwind.nodes[59404100] = Safari.StormwindRat({
             78406380, 78606340, 78606380
         })
     }
-})
+}) -- Stormwind Rat
 
 map.nodes[41608360] = Safari.StormwindRat({
     pois = {
@@ -213,7 +229,11 @@ map.nodes[41608360] = Safari.StormwindRat({
             41608480, 41808340, 42008780, 42808460, 62205400
         })
     }
-})
+}) -- Stormwind Rat
+
+-------------------------------------------------------------------------------
+-------------------------------- CRAZY FOR CATS -------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[44215344] = ns.node.CrazyForCats({
     faction = 'Alliance',
@@ -228,7 +248,7 @@ map.nodes[44215344] = ns.node.CrazyForCats({
         ns.reward.Pet({item = 8487, id = 43}),
         ns.reward.Pet({item = 8488, id = 45})
     }
-})
+}) -- Donni Anthania - Cat Carrier (Bombay), Cat Carrier (Cornish Rex), Cat Carrier (Orange Tabby), Cat Carrier (Silver Tabby)
 
 stormwind.nodes[44215344] = ns.node.CrazyForCats({
     parent = map.id,
@@ -245,4 +265,4 @@ stormwind.nodes[44215344] = ns.node.CrazyForCats({
         ns.reward.Pet({item = 8487, id = 43}),
         ns.reward.Pet({item = 8488, id = 45})
     }
-})
+}) -- Lil Timmy - White Kitten

@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -25,24 +28,31 @@ local Arrow = ns.poi.Arrow
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+
 local NECROLORD = ns.covenants.NEC
 local VENTHYR = ns.covenants.VEN
 local NIGHTFAE = ns.covenants.FAE
 
 local map = Map({id = 1525, settings = true})
 
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[53247300] = RareElite({
     id = 166393,
     quest = 59854,
+    -- TODO: maybe doesn't need WQ anymore? check back later
     note = L['amalgamation_of_filth_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48814}),
-        Transmog({item = 183729, slot = L['leather']})
+        Transmog({item = 183729, slot = L['leather']}) -- Filth-Splattered Headcover
     },
     pois = {
-        POI({52747386, 53857251, 54537436, 53897368})
+        POI({52747386, 53857251, 54537436, 53897368}) -- Rubbish Box
     }
-})
+}) -- Amalgamation of Filth
 
 map.nodes[25304850] = Rare({
     id = 164388,
@@ -50,14 +60,14 @@ map.nodes[25304850] = Rare({
     note = L['amalgamation_of_light_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48811}),
-        Transmog({item = 179926, slot = L['cloth']}),
-        Transmog({item = 179924, slot = L['leather']}),
-        Transmog({item = 179653, slot = L['mail']}),
-        Transmog({item = 179925, slot = L['plate']}),
-        Item({item = 180688}),
-        Pet({item = 180586, id = 2892})
+        Transmog({item = 179926, slot = L['cloth']}), -- Light-Infused Tunic
+        Transmog({item = 179924, slot = L['leather']}), -- Light-Infused Jacket
+        Transmog({item = 179653, slot = L['mail']}), -- Light-Infused Hauberk
+        Transmog({item = 179925, slot = L['plate']}), -- Light-Infused Breastplate
+        Item({item = 180688}), -- Infused Remnant of Light
+        Pet({item = 180586, id = 2892}) -- Lightbinders
     }
-})
+}) -- Amalgamation of Light
 
 map.nodes[65782914] = Rare({
     id = 170434,
@@ -65,18 +75,18 @@ map.nodes[65782914] = Rare({
     note = L['amalgamation_of_sin_note'],
     rewards = {
         Achievement({id = 14310, criteria = 50029}),
-        Transmog({item = 183730, slot = L['plate']})
+        Transmog({item = 183730, slot = L['plate']}) -- Sinstone-Studded Greathelm
     }
-})
+}) -- Amalgamation of Sin
 
 map.nodes[35817052] = Rare({
     id = 166576,
     quest = 59893,
     rewards = {
         Achievement({id = 14310, criteria = 48816}),
-        Transmog({item = 183731, slot = L['plate']})
+        Transmog({item = 183731, slot = L['plate']}) -- Smolder-Tempered Legplates
     }
-})
+}) -- Azgar
 
 map.nodes[35003230] = Rare({
     id = 166292,
@@ -84,9 +94,9 @@ map.nodes[35003230] = Rare({
     note = L['bog_beast_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48818}),
-        Pet({item = 180588, id = 2896})
+        Pet({item = 180588, id = 2896}) -- Bucket of Primordial Sludge
     }
-})
+}) -- Bog Beast
 
 map.nodes[66555946] = Rare({
     id = 165206,
@@ -96,7 +106,7 @@ map.nodes[66555946] = Rare({
         Achievement({id = 14310, criteria = 48810}),
         Achievement({id = 14833, criteria = 49869, covenant = NECROLORD})
     }
-})
+}) -- Endlurker
 
 map.nodes[37084742] = Rare({
     id = 166710,
@@ -104,9 +114,9 @@ map.nodes[37084742] = Rare({
     note = L['executioner_aatron_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48819}),
-        Transmog({item = 183737, slot = L['plate']})
+        Transmog({item = 183737, slot = L['plate']}) -- Aatron's Stone Girdle
     }
-})
+}) -- Executioner Aatron
 
 map.nodes[43055183] = Rare({
     id = 161310,
@@ -114,14 +124,14 @@ map.nodes[43055183] = Rare({
     note = L['executioner_adrastia_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48807}),
-        Transmog({item = 180502, slot = L['leather']})
+        Transmog({item = 180502, slot = L['leather']}) -- Adrastia's Executioner Gloves
     },
     pois = {
         Path({
             43055183, 41525104, 41264940, 42734893, 44135004, 44435182, 43055183
         })
     }
-})
+}) -- Executioner Adrastia
 
 map.nodes[62484716] = RareElite({
     id = 166521,
@@ -129,10 +139,10 @@ map.nodes[62484716] = RareElite({
     note = L['famu_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48815}),
-        Transmog({item = 183739, slot = L['cloth']}),
-        Mount({item = 180582, id = 1379})
+        Transmog({item = 183739, slot = L['cloth']}), -- Endmire Wristwarmers
+        Mount({item = 180582, id = 1379}) -- Endmire Flyer
     }
-})
+}) -- Famu the Infinite
 
 map.nodes[32641545] = RareElite({
     id = 159496,
@@ -141,13 +151,13 @@ map.nodes[32641545] = RareElite({
     requires = ns.requirement.GarrisonTalent(1259, L['anima_channeled']),
     note = L['madalav_note'],
     rewards = {
-        Transmog({item = 180489, slot = L['1h_sword']}),
-        Transmog({item = 180939, slot = L['cloak'], covenant = VENTHYR})
+        Transmog({item = 180489, slot = L['1h_sword']}), -- Forgemaster's Many-Fold Rapier
+        Transmog({item = 180939, slot = L['cloak'], covenant = VENTHYR}) -- Mantle of the Forgemaster's Dark Blades
     },
     pois = {
-        POI({32661483})
+        POI({32661483}) -- Madalav's Hammer
     }
-})
+}) -- Forgemaster Madalav
 
 map.nodes[20485298] = Rare({
     id = 167464,
@@ -155,9 +165,9 @@ map.nodes[20485298] = Rare({
     note = L['grand_arcanist_dimitri_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48821}),
-        Transmog({item = 180503, slot = L['dagger']})
+        Transmog({item = 180503, slot = L['dagger']}) -- Grand Arcanist's Soulblade
     }
-})
+}) -- Grand Arcanist Dimitri
 
 map.nodes[45847919] = Rare({
     id = 165290,
@@ -166,31 +176,31 @@ map.nodes[45847919] = Rare({
     requires = ns.requirement.GarrisonTalent(1256, L['anima_channeled']),
     note = L['harika_note'],
     rewards = {
-        Transmog({item = 183720, slot = L['leather']}),
-        Mount({item = 180461, id = 1310, covenant = VENTHYR})
+        Transmog({item = 183720, slot = L['leather']}), -- Dredbatskin Jerkin
+        Mount({item = 180461, id = 1310, covenant = VENTHYR}) -- Horrid Brood Dredwing
     },
     pois = {
-        POI({43257769})
+        POI({43257769}) -- Ballista Bolt
     }
-})
+}) -- Harika the Horrid
 
 map.nodes[51985179] = RareElite({
     id = 166679,
     quest = 59900,
     rewards = {
         Achievement({id = 14310, criteria = 48817}),
-        Mount({item = 180581, id = 1298, covenant = VENTHYR})
+        Mount({item = 180581, id = 1298, covenant = VENTHYR}) -- Hopecrusher Gargon
     }
-})
+}) -- Hopecrusher
 
 map.nodes[61717949] = Rare({
     id = 166993,
     quest = 60022,
     rewards = {
         Achievement({id = 14310, criteria = 48820}),
-        Item({item = 180705, class = 'HUNTER'})
+        Item({item = 180705, class = 'HUNTER'}) -- Gargon Training Manual
     }
-})
+}) -- Huntmaster Petrus
 
 map.nodes[21803590] = Rare({
     id = 160640,
@@ -200,9 +210,9 @@ map.nodes[21803590] = Rare({
     rewards = {
         Achievement({id = 14310, criteria = 48801}),
         Achievement({id = 14833, criteria = 49868, covenant = NECROLORD}),
-        Transmog({item = 183735, slot = L['cloth']})
+        Transmog({item = 183735, slot = L['cloth']}) -- Rogue Sinstealer's Mantle
     }
-})
+}) -- Innervus
 
 map.nodes[67978179] = Rare({
     id = 165152,
@@ -210,10 +220,10 @@ map.nodes[67978179] = Rare({
     note = L['leeched_soul_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48809}),
-        Transmog({item = 183736, slot = L['cloth']}),
-        Pet({item = 180585, id = 2897})
+        Transmog({item = 183736, slot = L['cloth']}), -- Pride Resistant Handwraps
+        Pet({item = 180585, id = 2897}) -- Bottled Up Rage
     }
-})
+}) -- Leeched Soul
 
 map.nodes[75976161] = RareElite({
     id = 161891,
@@ -221,9 +231,9 @@ map.nodes[75976161] = RareElite({
     note = L['lord_mortegore_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48808}),
-        Transmog({item = 180501, slot = L['mail']})
+        Transmog({item = 180501, slot = L['mail']}) -- Skull-Formed Headcage
     }
-})
+}) -- Lord Mortegore
 
 map.nodes[49003490] = Rare({
     id = 170048,
@@ -231,9 +241,9 @@ map.nodes[49003490] = Rare({
     note = L['manifestation_of_wrath_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48822}),
-        Pet({item = 180585, id = 2897})
+        Pet({item = 180585, id = 2897}) -- Bottled Up Rage
     }
-})
+}) -- Manifestation of Wrath
 
 map.nodes[38316914] = Rare({
     id = 160675,
@@ -241,9 +251,9 @@ map.nodes[38316914] = Rare({
     note = L['scrivener_lenua_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48800}),
-        Pet({item = 180587, id = 2893})
+        Pet({item = 180587, id = 2893}) -- Animated Tome
     }
-})
+}) -- Scrivener Lenua
 
 map.nodes[67443048] = Rare({
     id = 162481,
@@ -251,42 +261,44 @@ map.nodes[67443048] = Rare({
     note = L['sinstone_hoarder_note'],
     rewards = {
         Achievement({id = 14310, criteria = 50030}),
-        Transmog({item = 183732, slot = L['mail']})
+        Transmog({item = 183732, slot = L['mail']}) -- Sinstone-Linked Greaves
     }
-})
+}) -- Sinstone Hoarder
 
 map.nodes[34045555] = Rare({
     id = 160857,
     quest = 58263,
     note = L['sire_ladinas_note'],
     rewards = {
-        Achievement({id = 14310, criteria = 48806}), Toy({item = 180873})
+        Achievement({id = 14310, criteria = 48806}), Toy({item = 180873}) -- Smolderheart
     }
-})
+}) -- Sire Ladinas
 
 map.nodes[78934975] = Rare({
     id = 160392,
     quest = 58130,
     note = L['soulstalker_doina_note'],
     rewards = {Achievement({id = 14310, criteria = 48799})}
-})
+}) -- Soulstalker Doina
 
 map.nodes[31312324] = RareElite({
     id = 159503,
     quest = 62220,
     rewards = {
         Achievement({id = 14310, criteria = 48803}),
-        Transmog({item = 180488, slot = L['plate']})
+        Transmog({item = 180488, slot = L['plate']}) -- Fist-Forged Breastplate
     }
-})
+}) -- Stonefist
 
 map.nodes[66507080] = Rare({
     id = 165253,
     quest = 59595,
     rewards = {
         Achievement({id = 14310, criteria = 48812})
+        -- Item({item=179363, quest=60517}) -- The Toll of the Road
+        -- quest id for this never actually flips true?
     }
-})
+}) -- Tollkeeper Varaboss
 
 map.nodes[43007910] = Rare({
     id = 155779,
@@ -294,9 +306,9 @@ map.nodes[43007910] = Rare({
     note = L['tomb_burster_note'],
     rewards = {
         Achievement({id = 14310, criteria = 48802}),
-        Pet({item = 180584, id = 2891})
+        Pet({item = 180584, id = 2891}) -- Blushing Spiderling
     }
-})
+}) -- Tomb Burster
 
 map.nodes[38607200] = RareElite({
     id = 160821,
@@ -313,104 +325,108 @@ map.nodes[38607200] = RareElite({
                 end
                 return Item.IsObtained(self)
             end
-        }),
-        Mount({item = 182589, id = 1391})
+        }), -- Impressionable Gorger Spawn
+        Mount({item = 182589, id = 1391}) -- Loyal Gorger
     }
-})
+}) -- Worldedge Gorger
+
+-------------------------------------------------------------------------------
+---------------------------------- TREASURES ----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[51855954] = Treasure({
     quest = 59888,
     rewards = {
-        Achievement({id = 14314, criteria = 50902}), Item({item = 182744})
+        Achievement({id = 14314, criteria = 50902}), Item({item = 182744}) -- Ornate Belt Buckle
     }
-})
+}) -- Abandoned Curios
 
 map.nodes[69327795] = Treasure({
     quest = 59833,
     rewards = {
-        Achievement({id = 14314, criteria = 50896}), Toy({item = 179393})
+        Achievement({id = 14314, criteria = 50896}), Toy({item = 179393}) -- Mirror of Envious Dreams
     }
-})
+}) -- Chest of Envious Dreams
 
 map.nodes[64187265] = Treasure({
     quest = 59883,
     rewards = {Achievement({id = 14314, criteria = 50897})}
-})
+}) -- Filcher's Prize
 
 map.nodes[46395817] = Treasure({
     quest = 59886,
     rewards = {Achievement({id = 14314, criteria = 50900})}
-})
+}) -- Fleeing Soul's Bundle
 
 map.nodes[47335536] = Treasure({
     quest = 62243,
     note = L['forbidden_chamber_note'],
     rewards = {
-        Achievement({id = 14314, criteria = 50084}), Toy({item = 184075})
+        Achievement({id = 14314, criteria = 50084}), Toy({item = 184075}) -- Stonewrought Sentry
     }
-})
+}) -- Forbidden Chamber
 
 map.nodes[75465542] = Treasure({
     quest = 59887,
     note = L['gilded_plum_chest_note'],
     rewards = {
-        Achievement({id = 14314, criteria = 50901}), Item({item = 179390})
+        Achievement({id = 14314, criteria = 50901}), Item({item = 179390}) -- Tantalizingly Large Golden Plum
     },
     pois = {Path({74625754, 75095665, 75465542, 76015458, 76455372})}
-})
+}) -- Gilded Plum Chest
 
 map.nodes[37726925] = Treasure({
     quest = 61990,
     note = L['lost_quill_note'],
     rewards = {
         Achievement({id = 14314, criteria = 50076}),
-        Pet({item = 182613, id = 3008})
+        Pet({item = 182613, id = 3008}) -- Lost Quill
     }
-})
+}) -- Lost Quill
 
 map.nodes[29693723] = Treasure({
     quest = 62198,
     requires = ns.requirement.Currency(1820, 30),
     rewards = {
-        Achievement({id = 14314, criteria = 50081}), Toy({item = 182780})
+        Achievement({id = 14314, criteria = 50081}), Toy({item = 182780}) -- Muckpool Cookpot
     }
-})
+}) -- Makeshift Muckpool
 
 map.nodes[79993697] = Treasure({
     quest = 62156,
     note = L['rapier_fearless_note'],
     rewards = {Achievement({id = 14314, criteria = 50079})}
-})
+}) -- Rapier of the Fearless
 
 map.nodes[61525864] = Treasure({
     quest = 59885,
     note = L['remlates_cache_note'],
     rewards = {Achievement({id = 14314, criteria = 50899})}
-})
+}) -- Remlate's Hidden Cache
 
 map.nodes[31055506] = Treasure({
     quest = 59889,
     note = L['smuggled_cache_note'],
     rewards = {
         Achievement({id = 14314, criteria = 50895}),
-        Item({item = 182738, quest = 62189})
+        Item({item = 182738, quest = 62189}) -- Bundle of Smuggled Parasol Components
     }
-})
+}) -- Smuggled Cache
 
 map.nodes[38394424] = Treasure({
     quest = 61999,
     rewards = {
-        Achievement({id = 14314, criteria = 50077}), Toy({item = 182694})
+        Achievement({id = 14314, criteria = 50077}), Toy({item = 182694}) -- Stylish Black Parasol
     }
-})
+}) -- Stylish Parasol
 
 map.nodes[63367398] = Treasure({
     quest = 62199,
     note = L['taskmaster_trove_note'],
     rewards = {
-        Achievement({id = 14314, criteria = 50082}), Toy({item = 183986})
+        Achievement({id = 14314, criteria = 50082}), Toy({item = 183986}) -- Bondable Sinstone
     }
-})
+}) -- Taskmaster's Trove
 
 map.nodes[57374337] = Treasure({
     quest = 62063,
@@ -418,100 +434,110 @@ map.nodes[57374337] = Treasure({
     note = L['the_count_note'],
     rewards = {
         Achievement({id = 14314, criteria = 50078}),
-        Pet({item = 182612, id = 3009})
+        Pet({item = 182612, id = 3009}) -- The Count's Pendant
     }
-})
+}) -- The Count
 
 map.nodes[70176005] = Treasure({
     quest = 62164,
     note = L['dredglaive_note'],
     rewards = {
         Achievement({id = 14314, criteria = 50080}),
-        Transmog({item = 177807, slot = L['warglaive']})
+        Transmog({item = 177807, slot = L['warglaive']}) -- Vyrtha's Dredglaive
     }
-})
+}) -- Vrytha's Dredglaive
 
 map.nodes[68446445] = Treasure({
     quest = 59884,
     rewards = {Achievement({id = 14314, criteria = 50898})}
-})
+}) -- Wayfarer's Abandoned Spoils
+
+-------------------------------------------------------------------------------
 
 map.nodes[73597539] = Treasure({
     quest = 62196,
     label = L['forgotten_anglers_rod'],
     rewards = {
-        Toy({item = 180993})
+        Toy({item = 180993}) -- Bat Visage Bobber
     }
-})
+}) -- Forgotten Angler's Rod
+
+-------------------------------------------------------------------------------
+--------------------------------- BATTLE PETS ---------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[25263799] = PetBattle({
     id = 173303,
     rewards = {Achievement({id = 14625, criteria = 49409})}
-})
+}) -- Scorch
 
 map.nodes[25662361] = PetBattle({
     id = 175781,
     rewards = {Achievement({id = 14881, criteria = 51051})}
-})
+}) -- Sewer Creeper
 
 map.nodes[53004149] = PetBattle({
     id = 175782,
     rewards = {Achievement({id = 14881, criteria = 51052})}
-})
+}) -- The Countess
 
 map.nodes[39945249] = PetBattle({
     id = 173315,
     note = L['sylla_note'],
     rewards = {
         Achievement({id = 14625, criteria = 49408}), ns.reward.Spacer(),
-        Achievement({id = 14868, criteria = 1, oneline = true}),
-        Achievement({id = 14869, criteria = 1, oneline = true}),
-        Achievement({id = 14870, criteria = 1, oneline = true}),
-        Achievement({id = 14871, criteria = 1, oneline = true}),
-        Achievement({id = 14872, criteria = 1, oneline = true}),
-        Achievement({id = 14873, criteria = 1, oneline = true}),
-        Achievement({id = 14874, criteria = 1, oneline = true}),
-        Achievement({id = 14875, criteria = 1, oneline = true}),
-        Achievement({id = 14876, criteria = 1, oneline = true}),
-        Achievement({id = 14877, criteria = 1, oneline = true})
+        Achievement({id = 14868, criteria = 1, oneline = true}), -- Aquatic
+        Achievement({id = 14869, criteria = 1, oneline = true}), -- Beast
+        Achievement({id = 14870, criteria = 1, oneline = true}), -- Critter
+        Achievement({id = 14871, criteria = 1, oneline = true}), -- Dragon
+        Achievement({id = 14872, criteria = 1, oneline = true}), -- Elemental
+        Achievement({id = 14873, criteria = 1, oneline = true}), -- Flying
+        Achievement({id = 14874, criteria = 1, oneline = true}), -- Humanoid
+        Achievement({id = 14875, criteria = 1, oneline = true}), -- Magic
+        Achievement({id = 14876, criteria = 1, oneline = true}), -- Mechanical
+        Achievement({id = 14877, criteria = 1, oneline = true}) -- Undead
     }
-})
+}) -- Sylla
 
 map.nodes[61354121] = PetBattle({
     id = 173331,
     note = L['addius_note'],
     rewards = {
         Achievement({id = 14625, criteria = 49406}), ns.reward.Spacer(),
-        Achievement({id = 14868, criteria = 3, oneline = true}),
-        Achievement({id = 14869, criteria = 3, oneline = true}),
-        Achievement({id = 14870, criteria = 3, oneline = true}),
-        Achievement({id = 14871, criteria = 3, oneline = true}),
-        Achievement({id = 14872, criteria = 3, oneline = true}),
-        Achievement({id = 14873, criteria = 3, oneline = true}),
-        Achievement({id = 14874, criteria = 3, oneline = true}),
-        Achievement({id = 14875, criteria = 3, oneline = true}),
-        Achievement({id = 14876, criteria = 3, oneline = true}),
-        Achievement({id = 14877, criteria = 3, oneline = true})
+        Achievement({id = 14868, criteria = 3, oneline = true}), -- Aquatic
+        Achievement({id = 14869, criteria = 3, oneline = true}), -- Beast
+        Achievement({id = 14870, criteria = 3, oneline = true}), -- Critter
+        Achievement({id = 14871, criteria = 3, oneline = true}), -- Dragon
+        Achievement({id = 14872, criteria = 3, oneline = true}), -- Elemental
+        Achievement({id = 14873, criteria = 3, oneline = true}), -- Flying
+        Achievement({id = 14874, criteria = 3, oneline = true}), -- Humanoid
+        Achievement({id = 14875, criteria = 3, oneline = true}), -- Magic
+        Achievement({id = 14876, criteria = 3, oneline = true}), -- Mechanical
+        Achievement({id = 14877, criteria = 3, oneline = true}) -- Undead
     }
-})
+}) -- Addius the Tormentor
 
 map.nodes[67626608] = PetBattle({
     id = 173324,
     note = L['eyegor_note'],
     rewards = {
         Achievement({id = 14625, criteria = 49407}), ns.reward.Spacer(),
-        Achievement({id = 14868, criteria = 2, oneline = true}),
-        Achievement({id = 14869, criteria = 2, oneline = true}),
-        Achievement({id = 14870, criteria = 2, oneline = true}),
-        Achievement({id = 14871, criteria = 2, oneline = true}),
-        Achievement({id = 14872, criteria = 2, oneline = true}),
-        Achievement({id = 14873, criteria = 2, oneline = true}),
-        Achievement({id = 14874, criteria = 2, oneline = true}),
-        Achievement({id = 14875, criteria = 2, oneline = true}),
-        Achievement({id = 14876, criteria = 2, oneline = true}),
-        Achievement({id = 14877, criteria = 2, oneline = true})
+        Achievement({id = 14868, criteria = 2, oneline = true}), -- Aquatic
+        Achievement({id = 14869, criteria = 2, oneline = true}), -- Beast
+        Achievement({id = 14870, criteria = 2, oneline = true}), -- Critter
+        Achievement({id = 14871, criteria = 2, oneline = true}), -- Dragon
+        Achievement({id = 14872, criteria = 2, oneline = true}), -- Elemental
+        Achievement({id = 14873, criteria = 2, oneline = true}), -- Flying
+        Achievement({id = 14874, criteria = 2, oneline = true}), -- Humanoid
+        Achievement({id = 14875, criteria = 2, oneline = true}), -- Magic
+        Achievement({id = 14876, criteria = 2, oneline = true}), -- Mechanical
+        Achievement({id = 14877, criteria = 2, oneline = true}) -- Undead
     }
-})
+}) -- Eyegor
+
+-------------------------------------------------------------------------------
+---------------------------------- CARRIAGES ----------------------------------
+-------------------------------------------------------------------------------
 
 local Carriage = Class('Carriage', NPC, {
     icon = 'horseshoe_g',
@@ -533,7 +559,7 @@ map.nodes[50217067] = Carriage({
             42116124, 42836046, 43485973, 43605910
         })
     }
-})
+}) -- Banewood Carriage
 
 map.nodes[54784842] = Carriage({
     id = 174750,
@@ -547,7 +573,7 @@ map.nodes[54784842] = Carriage({
             53994806, 54544773, 54784842
         })
     }
-})
+}) -- Chalice Carriage
 
 map.nodes[63865885] = Carriage({
     id = 158336,
@@ -562,7 +588,7 @@ map.nodes[63865885] = Carriage({
             64566066, 64405968, 63865885, 63015872, 62535921
         })
     }
-})
+}) -- Darkhaven Carriage
 
 map.nodes[57263726] = Carriage({
     id = 174751,
@@ -576,7 +602,7 @@ map.nodes[57263726] = Carriage({
             53773623, 53713765, 53843907, 54674041, 55173969, 55593869, 55923724
         })
     }
-})
+}) -- Old Gate Carriage
 
 map.nodes[66727652] = Carriage({
     id = 161879,
@@ -590,7 +616,7 @@ map.nodes[66727652] = Carriage({
             68838042, 68358046
         })
     }
-})
+}) -- Pridefall Carriage
 
 map.nodes[47694787] = Carriage({
     id = 174754,
@@ -605,7 +631,11 @@ map.nodes[47694787] = Carriage({
             49954673, 49174676, 48464699, 47694787, 47134703, 46644671
         })
     }
-})
+}) -- The Castle Carriage
+
+-------------------------------------------------------------------------------
+------------------------------ CASTLE SINRUNNERS ------------------------------
+-------------------------------------------------------------------------------
 
 local Sinrunner = Class('Sinrunner', NPC, {
     icon = 'horseshoe_o',
@@ -630,7 +660,7 @@ map.nodes[41304731] = Sinrunner({
             42044416, 42084502, 42054607
         })
     }
-})
+}) -- Hole in the Wall => Ramparts => Hole in the Wall
 
 map.nodes[39464455] = Sinrunner({
     id = 174032,
@@ -648,7 +678,7 @@ map.nodes[39464455] = Sinrunner({
             42044416, 42084502, 42054607, 41464669, 41304731
         })
     }
-})
+}) -- The Abandoned Purlieu => Hole in the Wall
 
 map.nodes[40153776] = Sinrunner({
     id = 174032,
@@ -665,7 +695,7 @@ map.nodes[40153776] = Sinrunner({
             42034311, 42044416, 42084502, 42054607, 41464669, 41304731
         })
     }
-})
+}) -- Dominance Gate => Hole in the Wall
 
 map.nodes[60346271] = Sinrunner({
     id = 174032,
@@ -683,7 +713,7 @@ map.nodes[60346271] = Sinrunner({
             60183876, 60633892, 60763966
         })
     }
-})
+}) -- Darkhaven => Old Gate
 
 map.nodes[55246221] = Sinrunner({
     id = 174032,
@@ -699,7 +729,7 @@ map.nodes[55246221] = Sinrunner({
             59433974, 59763915, 60183876, 60633892, 60763966
         })
     }
-})
+}) -- Wildwall => Old Gate
 
 map.nodes[71624105] = Sinrunner({
     id = 174032,
@@ -716,7 +746,7 @@ map.nodes[71624105] = Sinrunner({
             63235874, 62585910, 62446025, 62436123, 62936212, 63396186
         })
     }
-})
+}) -- Absolution Crypt => Darkhaven
 
 map.nodes[77394882] = Sinrunner({
     id = 174032,
@@ -731,7 +761,7 @@ map.nodes[77394882] = Sinrunner({
             63235874, 62585910, 62446025, 62436123, 62936212, 63396186
         })
     }
-})
+}) -- Edge of Sin => Darkhaven
 
 map.nodes[76365372] = Sinrunner({
     id = 174032,
@@ -745,7 +775,7 @@ map.nodes[76365372] = Sinrunner({
             64005885, 63235874, 62585910, 62446025, 62436123, 62936212, 63396186
         })
     }
-})
+}) -- Edge of Sin => Darkhaven
 
 map.nodes[69635800] = Sinrunner({
     id = 174032,
@@ -758,7 +788,7 @@ map.nodes[69635800] = Sinrunner({
             62436123, 62936212, 63396186
         })
     }
-})
+}) -- Edge of Sin => Darkhaven
 
 map.nodes[48836885] = Sinrunner({
     id = 174032,
@@ -778,7 +808,7 @@ map.nodes[48836885] = Sinrunner({
             39485259, 39245155, 39335039, 39724939, 40174839, 40564749, 40844697
         })
     }
-})
+}) -- Wanecrypt Hill => Hole in the Wall
 
 map.nodes[54926234] = Sinrunner({
     id = 174032,
@@ -795,7 +825,7 @@ map.nodes[54926234] = Sinrunner({
             40564749, 40844697
         })
     }
-})
+}) -- Wildwall => Hole in the Wall
 
 map.nodes[53535504] = Sinrunner({
     id = 174032,
@@ -810,7 +840,7 @@ map.nodes[53535504] = Sinrunner({
             39485259, 39245155, 39335039, 39724939, 40174839, 40564749, 40844697
         })
     }
-})
+}) -- Briar Gate => Hole in the Wall
 
 map.nodes[44035641] = Sinrunner({
     id = 174032,
@@ -823,7 +853,11 @@ map.nodes[44035641] = Sinrunner({
             39724939, 40174839, 40564749, 40844697
         })
     }
-})
+}) -- Charred Ramparts => Hole in the Wall
+
+-------------------------------------------------------------------------------
+------------------------------- DREDBAT STATUES -------------------------------
+-------------------------------------------------------------------------------
 
 local Dredbat = Class('Dredbat', NPC, {
     id = 161015,
@@ -840,6 +874,10 @@ map.nodes[35093507] = Dredbat({pois = {Arrow({35093507, 38123686})}})
 map.nodes[57246125] = Dredbat({pois = {Arrow({57246125, 60286116})}})
 map.nodes[60396117] = Dredbat({pois = {Arrow({60396117, 57495549})}})
 map.nodes[64076201] = Dredbat({pois = {Arrow({64076201, 70125719})}})
+
+-------------------------------------------------------------------------------
+------------------------------ ABSOLUTION FOR ALL -----------------------------
+-------------------------------------------------------------------------------
 
 local SOULS = {
     64894834, 65404450, 65704610, 65904250, 66274301, 67894205, 68165149,
@@ -886,11 +924,15 @@ for _, coord in ipairs(RITUALISTS) do
     })
 end
 
+-------------------------------------------------------------------------------
+------------------------ ITS ALWAYS SINNY IN REVENDRETH -----------------------
+-------------------------------------------------------------------------------
+
 local Inquisitor = Class('Inquisitor', NPC, {
     icon = 'peg_rd',
     scale = 1.3,
     group = ns.groups.INQUISITORS,
-    pois = {POI({72995199})}
+    pois = {POI({72995199})} -- Archivist Fane
 })
 
 map.nodes[76185212] = Inquisitor({
@@ -898,77 +940,81 @@ map.nodes[76185212] = Inquisitor({
     note = L['inquisitor_note'],
     requires = ns.requirement.Item(172999),
     rewards = {Achievement({id = 14276, criteria = 48136})}
-})
+}) -- Inquisitor Traian
 
 map.nodes[64714638] = Inquisitor({
     id = 156918,
     note = L['inquisitor_note'],
     requires = ns.requirement.Item(172998),
     rewards = {Achievement({id = 14276, criteria = 48135})}
-})
+}) -- Inquisitor Otilia
 
 map.nodes[67274339] = Inquisitor({
     id = 156919,
     note = L['inquisitor_note'],
     requires = ns.requirement.Item(172997),
     rewards = {Achievement({id = 14276, criteria = 48134})}
-})
+}) -- Inquisitor Petre
 
 map.nodes[69764722] = Inquisitor({
     id = 156916,
     note = L['inquisitor_note'],
     requires = ns.requirement.Item(172996),
     rewards = {Achievement({id = 14276, criteria = 48133})}
-})
+}) -- Inquisitor Sorin
 
 map.nodes[75304415] = Inquisitor({
     id = 159152,
     note = L['high_inquisitor_note'],
     requires = ns.requirement.Item(173000),
     rewards = {Achievement({id = 14276, criteria = 48137})}
-})
+}) -- High Inquisitor Gabi
 
 map.nodes[71254236] = Inquisitor({
     id = 159153,
     note = L['high_inquisitor_note'],
     requires = ns.requirement.Item(173001),
     rewards = {Achievement({id = 14276, criteria = 48138})}
-})
+}) -- High Inquisitor Radu
 
 map.nodes[72085313] = Inquisitor({
     id = 159155,
     note = L['high_inquisitor_note'],
     requires = ns.requirement.Item(173006),
     rewards = {Achievement({id = 14276, criteria = 48140})}
-})
+}) -- High Inquisitor Dacian
 
 map.nodes[69775225] = Inquisitor({
     id = 159154,
     note = L['high_inquisitor_note'],
     requires = ns.requirement.Item(173005),
     rewards = {Achievement({id = 14276, criteria = 48139})}
-})
+}) -- High Inquisitor Magda
 
 map.nodes[69664542] = Inquisitor({
     id = 159157,
     note = L['grand_inquisitor_note'],
     requires = ns.requirement.Item(173008),
     rewards = {Achievement({id = 14276, criteria = 48142})}
-})
+}) -- Grand Inquisitor Aurica
 
 map.nodes[64485273] = Inquisitor({
     id = 159156,
     note = L['grand_inquisitor_note'],
     requires = ns.requirement.Item(173007),
     rewards = {Achievement({id = 14276, criteria = 48141})}
-})
+}) -- Grand Inquisitor Nicu
+
+-------------------------------------------------------------------------------
+--------------------------------- CRYPT KICKER --------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[72384967] = NPC({
     id = 176056,
     icon = 133706,
     group = ns.groups.CRYPT_KICKER,
     note = L['bell_of_shame_note'],
-    requires = ns.requirement.Quest(57928),
+    requires = ns.requirement.Quest(57928), -- Atonement Crypt Key
     rewards = {
         Achievement({
             id = 14273,
@@ -979,7 +1025,7 @@ map.nodes[72384967] = NPC({
             })
         })
     }
-})
+}) -- Bell of Shame (Gahiji the Tomb Raider)
 
 local AtonementCrypt = Node({
     label = L['atonement_crypt_label'],
@@ -987,7 +1033,7 @@ local AtonementCrypt = Node({
     scale = 1.2,
     group = ns.groups.CRYPT_KICKER,
     note = L['atonement_crypt_note'],
-    requires = ns.requirement.Quest(57928),
+    requires = ns.requirement.Quest(57928), -- Atonement Crypt Key
     rewards = {
         Achievement({
             id = 14273,
@@ -998,7 +1044,7 @@ local AtonementCrypt = Node({
             })
         })
     }
-})
+}) -- Atonement Crypt
 
 map.nodes[68615334] = AtonementCrypt
 map.nodes[68925414] = AtonementCrypt
@@ -1020,7 +1066,7 @@ local AtonementCryptKey = Node({
     scale = 1.0,
     group = ns.groups.CRYPT_KICKER,
     note = L['atonement_crypt_key_note'],
-    requires = ns.requirement.Quest(57928),
+    requires = ns.requirement.Quest(57928), -- Atonement Crypt Key
     rewards = {
         Achievement({
             id = 14273,
@@ -1031,7 +1077,7 @@ local AtonementCryptKey = Node({
             })
         })
     }
-})
+}) -- Atonement Crypt Key
 
 map.nodes[67024378] = AtonementCryptKey
 map.nodes[69664544] = AtonementCryptKey
@@ -1046,6 +1092,10 @@ map.nodes[73554968] = AtonementCryptKey
 map.nodes[74454970] = AtonementCryptKey
 map.nodes[75104712] = AtonementCryptKey
 
+-------------------------------------------------------------------------------
+------------------- TO ALL THE SQUIRRELS I'VE LOVED AND LOST ------------------
+-------------------------------------------------------------------------------
+
 map.nodes[70907650] = Squirrel({
     id = 174844,
     rewards = {Achievement({id = 14731, criteria = 50264})},
@@ -1054,7 +1104,7 @@ map.nodes[70907650] = Squirrel({
             70407640, 70407660, 70807660, 71007640, 72407740, 72607860, 72807800
         })
     }
-})
+}) -- Shardling
 
 map.nodes[39004930] = Squirrel({
     id = 165767,
@@ -1072,13 +1122,17 @@ map.nodes[39004930] = Squirrel({
             60207600, 60207900, 60807720, 61006680, 61006780, 61407620, 61807900
         })
     }
-})
+}) -- Emaciated Bat
 
 map.nodes[56005800] = Squirrel({
     id = 174646,
     rewards = {Achievement({id = 14731, criteria = 50266})},
     pois = {POI({56005820, 56205880})}
-})
+}) -- Murky Creeper
+
+-------------------------------------------------------------------------------
+-------------------------------- BROKEN MIRRORS -------------------------------
+-------------------------------------------------------------------------------
 
 local MIRROR_ICONS = {'portal_rd', 'portal_bl', 'portal_gn', 'portal_pp'}
 local MIRRORS = {
@@ -1110,58 +1164,59 @@ local BrokenMirror = Class('BrokenMirror', Node, {
     group = ns.groups.BROKEN_MIRROR,
     scale = 1.5,
     rewards = {
-        Transmog({item = 183972, slot = L['dagger']}),
-        Transmog({item = 183973, slot = L['dagger']}),
-        Transmog({item = 183976, slot = L['dagger']}),
-        Transmog({item = 183978, slot = L['dagger']}),
-        ns.reward.Spacer(), Transmog({item = 181121, slot = L['cloth']}),
-        Transmog({item = 181122, slot = L['cloth']}),
-        Transmog({item = 181123, slot = L['cloth']}),
-        Transmog({item = 181124, slot = L['cloth']}),
-        Transmog({item = 181125, slot = L['cloth']}),
-        Transmog({item = 181126, slot = L['cloth']}),
-        Transmog({item = 181127, slot = L['cloth']}),
-        Transmog({item = 181128, slot = L['cloth']}),
-        Transmog({item = 181129, slot = L['cloak']}),
-        Transmog({item = 181058, slot = L['leather']}),
-        Transmog({item = 181059, slot = L['leather']}),
-        Transmog({item = 181060, slot = L['leather']}),
-        Transmog({item = 181061, slot = L['leather']}),
-        Transmog({item = 181062, slot = L['leather']}),
-        Transmog({item = 181063, slot = L['leather']}),
-        Transmog({item = 181064, slot = L['leather']}),
-        Transmog({item = 181065, slot = L['leather']}),
-        Transmog({item = 181066, slot = L['cloak']}),
-        Transmog({item = 181085, slot = L['mail']}),
-        Transmog({item = 181086, slot = L['mail']}),
-        Transmog({item = 181087, slot = L['mail']}),
-        Transmog({item = 181088, slot = L['mail']}),
-        Transmog({item = 181089, slot = L['mail']}),
-        Transmog({item = 181090, slot = L['mail']}),
-        Transmog({item = 181091, slot = L['mail']}),
-        Transmog({item = 181092, slot = L['mail']}),
-        Transmog({item = 181093, slot = L['cloak']}),
-        Transmog({item = 181022, slot = L['plate']}),
-        Transmog({item = 181023, slot = L['plate']}),
-        Transmog({item = 181024, slot = L['plate']}),
-        Transmog({item = 181025, slot = L['plate']}),
-        Transmog({item = 181026, slot = L['plate']}),
-        Transmog({item = 181027, slot = L['plate']}),
-        Transmog({item = 181028, slot = L['plate']}),
-        Transmog({item = 181029, slot = L['plate']}),
-        Transmog({item = 181030, slot = L['cloak']}),
-        ns.reward.Spacer(),
-        Transmog({item = 183707, slot = L['cloak']}),
-        Transmog({item = 183710, slot = L['cloak']}),
-        Transmog({item = 183711, slot = L['cloak']}),
-        ns.reward.Spacer(), Pet({item = 183855, id = 3012}),
-        Mount({item = 183798, id = 1389})
+        Transmog({item = 183972, slot = L['dagger']}), -- Forgotten Venthyr Winged Kris
+        Transmog({item = 183973, slot = L['dagger']}), -- Lost Winged Ritual Kris
+        Transmog({item = 183976, slot = L['dagger']}), -- Rogue Researcher's Dagger
+        Transmog({item = 183978, slot = L['dagger']}), -- Silver-Etched Hopebreaker Dirk
+        ns.reward.Spacer(), Transmog({item = 181121, slot = L['cloth']}), -- Soulbreaker's Burnished Vestments
+        Transmog({item = 181122, slot = L['cloth']}), -- Soulbreaker's Burnished Slippers
+        Transmog({item = 181123, slot = L['cloth']}), -- Soulbreaker's Burnished Handwraps
+        Transmog({item = 181124, slot = L['cloth']}), -- Soulbreaker's Burnished Hood
+        Transmog({item = 181125, slot = L['cloth']}), -- Soulbreaker's Burnished Leggings
+        Transmog({item = 181126, slot = L['cloth']}), -- Soulbreaker's Burnished Mantle
+        Transmog({item = 181127, slot = L['cloth']}), -- Soulbreaker's Burnished Sash
+        Transmog({item = 181128, slot = L['cloth']}), -- Soulbreaker's Burnished Wraps
+        Transmog({item = 181129, slot = L['cloak']}), -- Soulbreaker's Burnished Drape
+        Transmog({item = 181058, slot = L['leather']}), -- Burnished Death Shroud Vest
+        Transmog({item = 181059, slot = L['leather']}), -- Burnished Death Shroud Boots
+        Transmog({item = 181060, slot = L['leather']}), -- Burnished Death Shroud Gloves
+        Transmog({item = 181061, slot = L['leather']}), -- Burnished Death Shroud Hood
+        Transmog({item = 181062, slot = L['leather']}), -- Burnished Death Shroud Breeches
+        Transmog({item = 181063, slot = L['leather']}), -- Burnished Death Shroud Spaulders
+        Transmog({item = 181064, slot = L['leather']}), -- Burnished Death Shroud Belt
+        Transmog({item = 181065, slot = L['leather']}), -- Burnished Death Shroud Bindings
+        Transmog({item = 181066, slot = L['cloak']}), -- Burnished Death Shroud Cloak
+        Transmog({item = 181085, slot = L['mail']}), -- Fearstalker's Burnished Hauberk
+        Transmog({item = 181086, slot = L['mail']}), -- Fearstalker's Burnished Sabatons
+        Transmog({item = 181087, slot = L['mail']}), -- Fearstalker's Burnished Gauntlets
+        Transmog({item = 181088, slot = L['mail']}), -- Fearstalker's Burnished Helm
+        Transmog({item = 181089, slot = L['mail']}), -- Fearstalker's Burnished Leggings
+        Transmog({item = 181090, slot = L['mail']}), -- Fearstalker's Burnished Monnion
+        Transmog({item = 181091, slot = L['mail']}), -- Fearstalker's Burnished Belt
+        Transmog({item = 181092, slot = L['mail']}), -- Fearstalker's Burnished Bracers
+        Transmog({item = 181093, slot = L['cloak']}), -- Fearstalker's Burnished Cloak
+        Transmog({item = 181022, slot = L['plate']}), -- Dread Sentinel's Burnished Headgear
+        Transmog({item = 181023, slot = L['plate']}), -- Dread Sentinel's Burnished Chestplate
+        Transmog({item = 181024, slot = L['plate']}), -- Dread Sentinel's Burnished Greatboots
+        Transmog({item = 181025, slot = L['plate']}), -- Dread Sentinel's Burnished Grips
+        Transmog({item = 181026, slot = L['plate']}), -- Dread Sentinel's Burnished Legguards
+        Transmog({item = 181027, slot = L['plate']}), -- Dread Sentinel's Burnished Spaulders
+        Transmog({item = 181028, slot = L['plate']}), -- Dread Sentinel's Burnished Girdle
+        Transmog({item = 181029, slot = L['plate']}), -- Dread Sentinel's Burnished Vambraces
+        Transmog({item = 181030, slot = L['cloak']}), -- Dread Sentinel's Burnished Cloak
+        ns.reward.Spacer(), --
+        Transmog({item = 183707, slot = L['cloak']}), -- Mantle of Burnished Blades
+        Transmog({item = 183710, slot = L['cloak']}), -- Burnished Sinstone Chain
+        Transmog({item = 183711, slot = L['cloak']}), -- Burnished Crypt Keeper's Mantle
+        ns.reward.Spacer(), Pet({item = 183855, id = 3012}), -- Stony's Infused Ruby
+        Mount({item = 183798, id = 1389}) -- Silessa's Battle Harness
     }
 })
 
 function BrokenMirror:IsCompleted()
     if Node.IsCompleted(self) then return true end
     for i = 1, 4 do
+        -- count as completed if *any* quest for another mirror group is completed
         if i ~= self.mirror_group then
             for _, mirror in pairs(MIRRORS[i]) do
                 for i, quest in ipairs(mirror.quest) do
@@ -1189,25 +1244,37 @@ for i = 1, 4 do
     end
 end
 
+-------------------------------------------------------------------------------
+--------------------------------- LOYAL GORGER --------------------------------
+-------------------------------------------------------------------------------
+
+-- Daily completion: 61843
+
 map.nodes[59305700] = Collectible({
     id = 173499,
     icon = 3601543,
     quest = {
-        61839,
-        61840,
-        61842,
-        61844,
-        62044,
-        62045,
-        62046
+        61839, -- Nipping at the Undergrowth
+        61840, -- Vineroot on the Menu
+        61842, -- Vineroot Will Not Do
+        61844, -- Hungry Hungry Gorger
+        62044, -- Standing Toe to Toe
+        62045, -- Ready for More
+        62046 -- A New Pack
     },
     questDeps = 61188,
     questCount = true,
     note = L['loyal_gorger_note'],
     rewards = {
-        Mount({item = 182589, id = 1391})
+        Mount({item = 182589, id = 1391}) -- Loyal Gorger
     }
 })
+
+-------------------------------------------------------------------------------
+------------------------------ SINRUNNER BLANCHY ------------------------------
+-------------------------------------------------------------------------------
+
+-- daily completed: 62107
 
 local Blanchy = Class('Blanchy', Collectible, {
     id = 173468,
@@ -1215,7 +1282,7 @@ local Blanchy = Class('Blanchy', Collectible, {
     quest = {62038, 62042, 62047, 62049, 62048, 62050},
     questCount = true,
     rewards = {
-        Mount({item = 182614, id = 1414})
+        Mount({item = 182614, id = 1414}) -- Blanchy's Reins
     }
 })
 
@@ -1240,21 +1307,29 @@ end
 
 map.nodes[62874341] = Blanchy()
 
+-------------------------------------------------------------------------------
+---------------------------------- SOULSHAPES ---------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[63184276] = Soulshape({
     id = 181660,
     icon = 2027864,
     note = L['soulshape_chicken_note'],
     rewards = {
-        Item({item = 187813, quest = 64941, covenant = NIGHTFAE})
+        Item({item = 187813, quest = 64941, covenant = NIGHTFAE}) -- Chicken Soul
     }
-})
+}) -- Chicken Soul
 
 map.nodes[63756169] = Node({
     label = L['spectral_feed_label'],
     icon = 134058,
     covenant = NIGHTFAE,
     note = L['spectral_feed_note']
-})
+}) -- Spectral Feed
+
+-------------------------------------------------------------------------------
+------------------------------ SHADOWLANDS SAFARI -----------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[39005000] = Safari.DuskyDredwingPup({
     pois = {
@@ -1285,7 +1360,7 @@ map.nodes[39005000] = Safari.DuskyDredwingPup({
             67003940, 67403960
         })
     }
-})
+}) -- Dusky Dredwing Pup
 
 map.nodes[49407900] = Safari.LostSoul({
     pois = {
@@ -1297,9 +1372,9 @@ map.nodes[49407900] = Safari.LostSoul({
             52003040, 52207180, 52607660, 78604760
         })
     }
-})
+}) -- Lost Soul
 
-map.nodes[55805960] = Safari.MireCreeper({pois = {POI({55805960, 56005920})}})
+map.nodes[55805960] = Safari.MireCreeper({pois = {POI({55805960, 56005920})}}) -- MireCreeper
 
 map.nodes[55407740] = Safari.RosetippedSpiderling({
     pois = {
@@ -1325,7 +1400,7 @@ map.nodes[55407740] = Safari.RosetippedSpiderling({
             76205480, 76404440, 77405240, 77604840, 77804700, 77804980
         })
     }
-})
+}) -- Rosetipped Spiderling
 
 map.nodes[64205440] = Safari.WitheringCreeper({
     pois = {
@@ -1342,4 +1417,4 @@ map.nodes[64205440] = Safari.WitheringCreeper({
             76204200, 76605680
         })
     }
-})
+}) -- Withering Creeper

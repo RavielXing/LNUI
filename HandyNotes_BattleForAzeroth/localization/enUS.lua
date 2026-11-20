@@ -2,6 +2,10 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
+-------------------------------------------------------------------------------
+----------------------------------- DRUSTVAR ----------------------------------
+-------------------------------------------------------------------------------
+
 L['ancient_sarco_note'] = 'Open the {object:Ancient Sarcophagus} to summon waves of {npc:128181}.'
 L['beshol_note'] = 'Open the {object:Obviously Safe Chest} to summon the rare.'
 L['cottontail_matron_note'] = 'Study the {object:Beastly Ritual Skull} to summon the rare.'
@@ -26,6 +30,9 @@ L['runebound_cache_note'] = runebound .. 'Left -> Bottom -> Top -> Right'
 L['runebound_chest_note'] = runebound .. 'Left -> Right -> Bottom -> Top'
 L['runebound_coffer_note'] = runebound .. 'Right -> Top -> Left -> Bottom'
 
+-- NOTE: These quotes (and for trainers in other zones) were taken from the quotes
+-- for this NPC on Wowhead. If no quotes were listed, I started a battle with the NPC
+-- and jotted down the opening line. Adds a little flavor to the tooltips.
 L['captain_hermes_note'] = 'Yeah! Crustacean power!'
 L['dilbert_mcclint_note'] = 'Hey there, name\'s {npc:140461}, Infestation Management. Always nice to battle a fellow arachnoid enthusiast.'
 L['fizzie_spark_note'] = 'You think your pets have a chance against my Azerite infused team? You wish!'
@@ -51,6 +58,10 @@ L['options_icons_ember_relics_desc'] = 'Display relic locations for the {achieve
 L['options_icons_ember_relics'] = '{achievement:13082}'
 
 L['linda_deepwater_note'] = 'To gain access, you must complete {npc:136458}\'s quest line just outside of {location:Anyport}.'
+
+-------------------------------------------------------------------------------
+----------------------------------- MECHAGON ----------------------------------
+-------------------------------------------------------------------------------
 
 L['avenger_note'] = 'When {npc:155254} is in {location:Rustbolt}, kill the {npc:151159} (runs all over the zone) to spawn.'
 L['beastbot_note'] = 'Craft a {item:168045} at {npc:150359} to activate.'
@@ -101,6 +112,10 @@ L['mechagon_snooter_note'] = '{npc:154769} (pretty rare) and {npc:154767} share 
 L['battlepet_secondary_only_note'] = 'Can be found only as secondary pet.'
 L['mechagon_explode_note'] = '{note:Beware, it can {spell:90096}, which will kill it and you won\'t be able to catch it.}'
 
+-------------------------------------------------------------------------------
+----------------------------------- NAZJATAR ----------------------------------
+-------------------------------------------------------------------------------
+
 L['naz_intro_note'] = 'Complete the introductory quest chain to unlock rares, treasures, and world quests on {location:Nazjatar}.'
 
 L['alga_note'] = 'CAUTION: Cloaked with four adds!'
@@ -139,7 +154,7 @@ L['arcane_chest_02'] = 'Inside the building upstairs.'
 L['arcane_chest_03'] = 'On the second level.'
 L['arcane_chest_04'] = 'In the water above the waterfall.'
 L['arcane_chest_05'] = 'In the ruins.'
-L['arcane_chest_06'] = ''
+L['arcane_chest_06'] = '' -- in the open
 L['arcane_chest_07'] = 'In the back of a cave. Entrance in {location:Zanj\'ir Wash} to the east.'
 L['arcane_chest_08'] = 'Hidden under some starfish.'
 L['arcane_chest_09'] = 'In a cave behind {npc:154914}.'
@@ -220,6 +235,10 @@ L['options_icons_misc_nazj_desc'] = 'Display the location of {location:Murloco\'
 L['options_icons_fabious'] = '{npc:65090}'
 L['options_icons_fabious_desc'] = 'Display possible locations of {npc:65090} for the {item:169201} mount.'
 
+-------------------------------------------------------------------------------
+------------------------------------ NAZMIR -----------------------------------
+-------------------------------------------------------------------------------
+
 L['captain_mukala_note'] = 'Attempt to loot the {object:Cursed Chest} to summon the {npc:125232}.'
 L['enraged_water_note'] = 'Examine the {npc:134295} to summon the elemental.'
 L['lucille_note'] = 'Talk to {npc:134297} to summon the rare.'
@@ -251,6 +270,10 @@ L['hoppin_sad_53426'] = 'Under a few roots.'
 
 L['options_icons_hoppin_sad'] = '{achievement:13028}'
 L['options_icons_hoppin_sad_desc'] = 'Display {npc:143317} locations for the {achievement:13028} achievement.'
+
+-------------------------------------------------------------------------------
+------------------------------- STORMSONG VALLEY ------------------------------
+-------------------------------------------------------------------------------
 
 L['in_basement'] = 'In the basement.'
 L['jakala_note'] = 'Talk to {npc:140925}.'
@@ -295,6 +318,10 @@ L['options_icons_tidesage_legends'] = '{achievement:13051}'
 L['options_icons_tidesage_legends_desc'] = 'Display ancient scroll locations for the {achievement:13051} achievement.'
 
 L['long_forgotten_rum_note'] = 'To enter the cave, {quest:50697} must be completed from {npc:134710} in {location:Deadwash}. Also sold by {npc:137040} in {location:Drustvar}.'
+
+-------------------------------------------------------------------------------
+------------------------------- TIRAGARDE SOUND -------------------------------
+-------------------------------------------------------------------------------
 
 L['honey_slitherer_note'] = 'Talk to {npc:137176} to summon the rare.'
 L['tempestria_note'] = 'Inspect the {object:Suspicious Pile of Meat} to summon the rare.'
@@ -342,6 +369,10 @@ Recruit each one to complete the achievement. You will need to check the zone ma
 ]]
 L['options_icons_upright_citizens'] = '{achievement:13285}'
 L['options_icons_upright_citizens_desc'] = 'Display NPC locations for the {achievement:13285} achievement.'
+
+-------------------------------------------------------------------------------
+------------------------------------ ULDUM ------------------------------------
+-------------------------------------------------------------------------------
 
 L['uldum_intro_note'] = 'Complete the introductory quest chain to unlock rares, treasures and assault quests in {location:Uldum}.'
 
@@ -405,6 +436,10 @@ L['raiding_fleet'] = 'Burn all of the boats using the quest item.'
 L['slave_camp'] = 'Open all of the nearby cages.'
 L['unsealed_tomb'] = 'Protect {npc:152439} from waves of mobs.'
 
+-------------------------------------------------------------------------------
+------------------------------------- VALE ------------------------------------
+-------------------------------------------------------------------------------
+
 L['vale_intro_note'] = 'Complete the introductory quest chain to unlock rares, treasures and assault quests in the {location:Vale of Eternal Blossoms}.'
 
 L['big_blossom_mine'] = 'Inside the {location:Big Blossom Mine}. Entrance to the north-east.'
@@ -450,6 +485,10 @@ L['vault_of_souls'] = 'Open the vault and destroy all the statues.'
 L['void_conduit'] = 'Click the Void Conduit and squish the watching eyes.'
 L['war_banner'] = 'Burn the banners and kill waves of mobs until the commander appears.'
 L['weighted_artifact'] = 'Pick up the {object:Oddly Heavy Vase} and navigate the maze back to the pedestal. Getting stunned by a statue drops the vase.'
+
+-------------------------------------------------------------------------------
+----------------------------------- VISIONS -----------------------------------
+-------------------------------------------------------------------------------
 
 L['colored_potion'] = 'Colored Potion'
 L['colored_potion_note'] = [[
@@ -524,6 +563,10 @@ L['options_icons_visions_mail_desc'] = 'Display mailbox locations for the {item:
 L['options_icons_visions_misc'] = 'Miscellaneous'
 L['options_icons_visions_misc_desc'] = 'Display rare, toy, potion and ethereal locations inside horrific visions.'
 
+-------------------------------------------------------------------------------
+------------------------------------ VOLDUN -----------------------------------
+-------------------------------------------------------------------------------
+
 L['bloodwing_bonepicker_note'] = 'Collect the {npc:136390} at the summit to summon the vulture.'
 L['nezara_note'] = 'Cut the ropes attached to all four {npc:128952s} to release the rare.'
 L['vathikur_note'] = 'Kill the {npc:126894s} to summon the rare.'
@@ -557,6 +600,10 @@ L['options_icons_scavenger_of_the_sands_desc'] = 'Show junk item locations for t
 
 L['elusive_alpaca'] = 'Feed {item:161128} to the {npc:162681} to learn it as a mount. Appears for 10 minutes in one location, then a long respawn.'
 
+-------------------------------------------------------------------------------
+---------------------------------- WARFRONTS ----------------------------------
+-------------------------------------------------------------------------------
+
 L['boulderfist_outpost'] = 'Inside {location:Boulderfist Outpost} (a large cave). Entrance to the northeast.'
 L['burning_goliath_note'] = 'When defeated, a {npc:141663} will spawn near {npc:141668}.'
 L['cresting_goliath_note'] = 'When defeated, a {npc:141658} will spawn near {npc:141668}.'
@@ -564,6 +611,10 @@ L['rumbling_goliath_note'] = 'When defeated, a {npc:141659} will spawn near {npc
 L['thundering_goliath_note'] = 'When defeated, a {npc:141648} will spawn near {npc:141668}.'
 L['echo_of_myzrael_note'] = 'Once all four elemental goliaths are defeated, {npc:141668} will appear.'
 L['frightened_kodo_note'] = 'Despawns after a few minutes. Guaranteed to spawn after a server restart.'
+
+-------------------------------------------------------------------------------
+----------------------------------- ZULDAZAR ----------------------------------
+-------------------------------------------------------------------------------
 
 L['murderbeak_note'] = 'Toss the chum into the sea, then kill {npc:134780s} until {npc:134782} spawns.'
 L['vukuba_note'] = 'Investigate the {npc:134049}, then kill waves of {npc:134047s} until {npc:134048} spawns.'
@@ -607,6 +658,10 @@ L['azuresail_note'] = 'Shares a short respawn timer with {npc:135512} and {npc:1
 L['thunderfoot_note'] = 'Shares a short respawn timer with {npc:135510} and {npc:135508}.\n\n' .. shared_dinos
 L['options_icons_life_finds_a_way'] = '{achievement:13048}'
 L['options_icons_life_finds_a_way_desc'] = 'Display fearsome dinosaur locations for the {achievement:13048} achievement.'
+
+-------------------------------------------------------------------------------
+--------------------------------- ACROSS ZONES --------------------------------
+-------------------------------------------------------------------------------
 
 L['goramor_note'] = 'Purchase a {item:163563} from {npc:126833} and feed it to {npc:143644}. {npc:126833} is located in a small cave near the {location:Terrace of Sorrows}.'
 L['makafon_note'] = 'Purchase an {item:163564} from {npc:124034} in {location:Scaletrader Post} and feed it to {npc:130922}.'
@@ -657,6 +712,7 @@ L['sausage_sampler_note'] = 'Eat one of every sausage to earn the achievement.'
 L['options_icons_sausage_sampler'] = '{achievement:13087}'
 L['options_icons_sausage_sampler_desc'] = 'Display vendor locations for the {achievement:13087} achievement.'
 
+-- For Horde, include a note about drinks that must be purchased on the AH
 local horde_sheets = (UnitFactionGroup('player') == 'Horde') and [[ The following drinks are unavailable to Horde and must be purchased on the auction house:
 
 • {item:163639}

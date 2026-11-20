@@ -4,6 +4,7 @@ local L = TeamStats.L
 _G["TeamStats"] = TeamStats
 
 local InspectLess = LibStub("LibInspectLess-1.0")
+local RP = RequestProtection
 
 TeamStats.names = {}
 TeamStats.temp_data = {}
@@ -12,21 +13,16 @@ local TABS = TeamStats.TABS
 local VBOSSES = TeamStats.VERSION_BOSSES
 local CHECK_DELAY = 3
 local CHECK_INTERVAL = 1.5
-local INSPECT_TIMEOUT = 3
+local MYTHIC_REFRESH = 60
+local COMPARE_TIMEOUT = 10
 local MAX_KEEP_DAYS = 2
+local INSPECT_MAX_AGE = 3600
+local DB_MIN_VERSION = 20170301
 local PLAYER_REALM = GetRealmName()
-local UNKNOWN_TARGET = "未知目标"
+local UNKNOWN_TARGET = UNKNOWNOBJECT
+local ENABLE_COMPARE = true
 
-local function GetPlayerData(name)
-    if TeamStats.names[name] ~= nil then
-        local player = TeamStats.db.players[name]
-        if not player then
-            player = {}
-            TeamStats.db.players[name] = player
-        end
-        return player
-    end
-end
+local YIELD_PLAYER = {}
 
 local function SafeString(v)
     if issecretvalue and type(issecretvalue) == "function" and issecretvalue(v) then
@@ -61,12 +57,8 @@ local function UnitFullName(unit)
     name = SafeString(name) or UNKNOWNOBJECT
     realm = SafeString(realm)
     if not realm or realm == "" then
-        local playerRealm = SafeString(PLAYER_REALM)
-        if not playerRealm or playerRealm == "" then
-            PLAYER_REALM = GetRealmName()
-            playerRealm = SafeString(PLAYER_REALM)
-        end
-        realm = playerRealm or "?"
+        PLAYER_REALM = SafeString(GetRealmName()) or PLAYER_REALM
+        realm = PLAYER_REALM or "?"
     end
     return name.."-"..realm
 end
@@ -95,78 +87,24 @@ local function GetAchieveOrStatById(id, isStat, isPlayer)
     end
 end
 
-local SLOT_NAME = { "头", "项", "肩", "", "胸", "腰", "裤", "鞋", "腕", "手", "戒", "戒", "饰", "饰", "披", "武", "副", "", "", }
-
-local function SaveGearScore(name, unit, isPlayer)
-    local player = GetPlayerData(name)
-    if not player then
-        player = {}
-        TeamStats.db.players[name] = player
-    end
-    if(player) then
-        local gem_info, waist_extra_slot = U1GetUnitGemInfo(unit)
-        local total_enchant, has_enchant, missing_enchant = U1GetUnitEnchantInfo(unit, waist_extra_slot)
-        player.gem_info = gem_info
-
-        if(not player.gsGot) then
-            local classID = select(3, UnitClass(unit))
-            local specID = isPlayer and GetSpecializationInfo(GetSpecialization()) or GetInspectSpecialization(unit)
-
-            local avgLevel, color, pvp, totalLevel, count, slotCount, itemLinks = U1GetInventoryLevel(unit, true)
-            if avgLevel and avgLevel > 0 then
-                player.gs = avgLevel
-                player.re = pvp
-                player.bad = count~=slotCount
-                player.gsGot = true
-                C_Timer.After(0, function()
-                    TeamStats:UIUpdate(not isPlayer)
-                end)
-            end
-        end
-    end
+local function AchieveValue(id, isPlayer)
+    local ok, value = pcall(GetAchieveOrStatById, id, true, isPlayer)
+    if not ok then return 0 end
+    return value
 end
 
-local function SaveTalents(name, unit, isPlayer)
-    local player = GetPlayerData(name)
+local function EnsurePlayer(name)
+    local db = TeamStats.db
+    if not db or not db.players then return YIELD_PLAYER end
+    local player = db.players[name]
     if not player then
         player = {}
-        TeamStats.db.players[name] = player
+        db.players[name] = player
     end
-    local inspecting = not isPlayer;
-    if(inspecting)then
-        local active = GetInspectSpecialization(unit)
-        active = (active and active>0) and select(2, GetSpecializationInfoByID(active));
-        player.talent1 = active
-    else
-        local active = GetActiveSpecGroup()
-        active = active and GetSpecialization(false, false, active);
-        active = active and select(2, GetSpecializationInfo(active));
-        player.talent1 = active
-    end
-    player.inspected = time()
-    C_Timer.After(0, function()
-        TeamStats:UIUpdate()
-        TeamStats:SetStatusText("已获得["..(player.name or name or UNKNOWNOBJECT).."]的天赋和GS")
-    end)
+    return player
 end
 
-local function SaveAchievements(name, unit, isPlayer)
-    local player = TeamStats.db.players[name]
-    if not player then
-        player = {}
-        TeamStats.db.players[name] = player
-    end
-    local list = {}
-    for i, id in ipairs(TeamStats.db.map) do
-        list[i] = GetAchieveOrStatById(id, true, isPlayer)
-    end
-    player.stats = list
-    player.compared = time()
-    TeamStats:UIUpdate()
-    TeamStats:SetStatusText("已获得["..(player.name or name or UNKNOWNOBJECT).."]的成就资料")
-end
-
-function TeamStats:TransformMythicSummary(summary)
+local function TransformMythicSummary(summary)
     if not summary or not summary.runs then return end
     local tbl = {}
     for _, v in ipairs(summary.runs) do
@@ -175,6 +113,71 @@ function TeamStats:TransformMythicSummary(summary)
         tbl[v.challengeModeID] = format("%s(%s)", color:WrapTextInColorCode(v.mapScore), levelText)
     end
     return tbl
+end
+
+local function RefreshMythic(name, unit, force)
+    local player = EnsurePlayer(name)
+    local data = TeamStats.temp_data[name]
+    if not data then
+        data = {}
+        TeamStats.temp_data[name] = data
+    end
+    local now = GetTime()
+    if force or not data.at or now - data.at >= MYTHIC_REFRESH then
+        data.at = now
+        local summary = C_PlayerInfo.GetPlayerMythicPlusRatingSummary(unit)
+        if summary then
+            player.mscore = summary.currentSeasonScore or player.mscore
+            data.mythic = TransformMythicSummary(summary)
+        end
+    end
+    return player
+end
+
+local function SaveGearScore(name, unit, isPlayer)
+    local player = EnsurePlayer(name)
+    player.gem_info = U1GetUnitGemInfo(unit)
+    if player.gsGot then return end
+
+    local avgLevel, _, pvp, _, count, slotCount = U1GetInventoryLevel(unit, true)
+    if avgLevel and avgLevel > 0 then
+        player.gs = avgLevel
+        player.re = pvp
+        player.bad = count ~= slotCount
+        player.gsGot = true
+        TeamStats:UIUpdate(not isPlayer)
+    end
+end
+
+local function SaveTalents(name, unit, isPlayer)
+    local player = EnsurePlayer(name)
+    local talent
+    if isPlayer then
+        local group = GetActiveSpecGroup()
+        local active = group and GetSpecialization(false, false, group)
+        talent = active and select(2, GetSpecializationInfo(active))
+    else
+        local active = GetInspectSpecialization(unit)
+        talent = (active and active > 0) and select(2, GetSpecializationInfoByID(active)) or nil
+    end
+    player.talent1 = talent
+    player.inspected = time()
+    TeamStats:UIUpdate()
+    TeamStats:SetStatusText("已获得["..(player.name or name or UNKNOWNOBJECT).."]的天赋和GS")
+end
+
+local function SaveAchievements(name, unit, isPlayer)
+    local player = EnsurePlayer(name)
+    local map = TeamStats.db and TeamStats.db.map or {}
+    local stats = {}
+    for i, id in ipairs(map) do
+        stats[i] = AchieveValue(id, isPlayer)
+    end
+    player.stats = stats
+    player.compared = time()
+    player.comparedAt = nil
+    TeamStats:UIUpdate()
+    TeamStats:SetStatusText("已获得["..(player.name or name or UNKNOWNOBJECT).."]的成就资料")
 end
 
 function TeamStats:OnInitialize()
@@ -194,21 +197,26 @@ function TeamStats:OnInitialize()
 end
 
 function TeamStats:DEFAULT_EVENT(event, ...)
-    debug(event, ...)
 end
 
 function TeamStats:PLAYER_LOGIN()
     self:StartCheckTimer(CHECK_DELAY)
 end
 
-function TeamStats:UNIT_INVENTORY_CHANGED(event, unitId)
-    if IsUnitIdentitySecret(unitId) then
-        return
-    end
-    local player = TeamStats.db.players[UnitFullName(unitId)]
+function TeamStats:ResetPlayer(name)
+    local player = TeamStats.db and TeamStats.db.players[name]
     if player then
         player.inspected = false
         player.gsGot = false
+        return true
+    end
+end
+
+function TeamStats:UNIT_INVENTORY_CHANGED(event, unitId)
+    if not self.db or not unitId or IsUnitIdentitySecret(unitId) then
+        return
+    end
+    if self:ResetPlayer(UnitFullName(unitId)) then
         self:StartCheckTimer(1)
     end
 end
@@ -218,19 +226,17 @@ function TeamStats:PLAYER_EQUIPMENT_CHANGED(event, unitId)
 end
 
 function TeamStats:PLAYER_SPECIALIZATION_CHANGED(event, unit)
-    return TeamStats:UNIT_INVENTORY_CHANGED(event, unit)
+    return TeamStats:UNIT_INVENTORY_CHANGED(event, unit or "player")
 end
 
 function TeamStats:GROUP_ROSTER_UPDATE()
     if not IsInGroup() then
         TeamStats.solo = true
-    else
-        if TeamStats.solo then
-            TeamStats.solo = nil
-            for name, _ in pairs(TeamStats.names) do
-                TeamStats.names[name] = nil
-                TeamStats.temp_data[name] = nil
-            end
+    elseif TeamStats.solo then
+        TeamStats.solo = nil
+        for name in pairs(TeamStats.names) do
+            TeamStats.names[name] = nil
+            TeamStats.temp_data[name] = nil
         end
     end
     self:StartUpdateNameTimer(0.2)
@@ -240,40 +246,45 @@ TeamStats.UNIT_NAME_UPDATE = TeamStats.GROUP_ROSTER_UPDATE
 TeamStats.UNIT_PORTRAIT_UPDATE = TeamStats.GROUP_ROSTER_UPDATE
 
 function TeamStats:VARIABLES_LOADED()
-    TeamStats.db = TeamStatsDB
-    if TeamStats.db == nil or not TeamStats.db.VERSION or TeamStats.db.VERSION < 20170301 then
-        TeamStats.db = TeamStats:GetDefaultDB()
+    local db = TeamStatsDB
+    if not db or not db.VERSION or db.VERSION < DB_MIN_VERSION then
+        db = TeamStats:GetDefaultDB()
     end
-    TeamStatsDB = TeamStats.db
-    TeamStats.db.names = TeamStats.db.names or TeamStats.names
-    TeamStats.names = TeamStats.db.names
+    db.players = db.players or {}
+    db.names = db.names or TeamStats.names
 
-    local oldPlayers = TeamStats.db.players
-    TeamStats.db.players = {}
-    for k, v in pairs(oldPlayers) do
-        TeamStats.db.players[k] = v
-    end
+    TeamStats.db = db
+    TeamStatsDB = db
+    TeamStats.names = db.names
 
     self:ReMapData()
-
-    local now = time()
-    for k, v in pairs(TeamStats.db.players) do
-        if not v.compared or now - v.compared > MAX_KEEP_DAYS*24*60*60 then
-            TeamStats.db.players[k] = nil
-        end
-    end
+    self:PurgePlayers()
 
     self:GROUP_ROSTER_UPDATE()
     if TeamStatsUI_CreateMinimapButton then TeamStatsUI_CreateMinimapButton() end
 end
 
+function TeamStats:PurgePlayers()
+    local db = TeamStats.db
+    local now = time()
+    local keep = MAX_KEEP_DAYS * 86400
+    for name, player in pairs(db.players) do
+        local stamp = player.compared or player.comparedAt
+        if player.unknown or not stamp or now - stamp > keep then
+            db.players[name] = nil
+            db.names[name] = nil
+            TeamStats.temp_data[name] = nil
+        end
+    end
+end
+
 function TeamStats:PLAYER_REGEN_DISABLED()
     TeamStats:SetStatusText(L["StatusPaused"]);
-    if self.comparing then
-        self.comparing = false
-    end
-    if InspectLess and InspectLess.GetUnit and InspectLess:GetUnit() then
-        InspectLess.origins["ClearInspectPlayer"]()
+    self.comparingName = nil
+    self.comparingUnit = nil
+    self.comparingDeadline = nil
+    if InspectLess and InspectLess.origins and InspectLess.origins["ClearInspectPlayer"] then
+        pcall(InspectLess.origins["ClearInspectPlayer"])
     end
 end
 
@@ -290,19 +301,17 @@ local party_units, raid_units = {"player"}, {}
 for i=1, MAX_PARTY_MEMBERS do table.insert(party_units, "party"..i) end
 for i=1, MAX_RAID_MEMBERS do table.insert(raid_units, "raid"..i) end
 local current_names = {}
+
 function TeamStats:OnUpdateNameTimer()
     self.updateNameTimer = nil
     table.wipe(current_names)
+
     local units = IsInRaid() and raid_units or party_units
     for _, unit in ipairs(units) do
         if UnitExists(unit) then
             if IsUnitIdentitySecret(unit) then
                 local placeholderKey = UNKNOWN_TARGET.."-"..unit
-                local player = TeamStats.db.players[placeholderKey]
-                if not player then
-                    player = {}
-                    TeamStats.db.players[placeholderKey] = player
-                end
+                local player = EnsurePlayer(placeholderKey)
                 player.name = UNKNOWN_TARGET
                 player.unknown = true
                 current_names[placeholderKey] = true
@@ -312,65 +321,58 @@ function TeamStats:OnUpdateNameTimer()
                     return
                 end
                 local fullname = UnitFullName(unit)
-                local player = TeamStats.db.players[fullname]
-                if not player then
-                    player = {}
-                    TeamStats.db.players[fullname] = player
-                end
+                local player = EnsurePlayer(fullname)
                 player.name = UnitName(unit)
-                player.heath = UnitHealthMax(unit)
                 player.class = select(2, UnitClass(unit))
-                local summary = C_PlayerInfo.GetPlayerMythicPlusRatingSummary(unit)
-                TeamStats.temp_data[fullname] = TeamStats.temp_data[fullname] or {}
-                TeamStats.temp_data[fullname]["mythic"] = TeamStats:TransformMythicSummary(summary)
-                player.mscore = summary and summary.currentSeasonScore or player.mscore
+                player.unknown = nil
+                RefreshMythic(fullname, unit)
                 current_names[fullname] = true
             end
         end
     end
 
-    for name, _ in pairs(TeamStats.names) do
+    for name in pairs(TeamStats.names) do
         if not current_names[name] then
-            TeamStats.names[name] = false
+            local player = TeamStats.db.players[name]
+            if player and player.unknown then
+                TeamStats.db.players[name] = nil
+                TeamStats.temp_data[name] = nil
+                TeamStats.names[name] = nil
+            else
+                TeamStats.names[name] = false
+            end
         end
     end
 
     local now = time()
-    for name, _ in pairs(current_names) do
+    for name in pairs(current_names) do
         if not TeamStats.names[name] then
             local player = TeamStats.db.players[name]
-            if player.inspected and now - player.inspected > 60*60 then
+            if player and player.inspected and now - player.inspected > INSPECT_MAX_AGE then
                 player.inspected = false
                 player.gsGot = false
             end
         end
         TeamStats.names[name] = true
-        current_names[name] = nil
     end
-
-    if(false and DEBUG_MODE) then
-        for k,v in pairs(TeamStats.db.players) do
-            TeamStats.names[k] = true
-        end
-    end
+    table.wipe(current_names)
 
     self:StartCheckTimer(0.2)
     TeamStats:UIUpdateNames()
 end
 
 function TeamStats:GetDefaultDB()
-    local version, build  = GetBuildInfo()
-    local db = {
+    return {
         VERSION = TeamStats.DATA_VERSION,
         minimapPos = 354,
-        players = {
-        }
+        players = {},
+        names = {},
     }
-    return db
 end
 
 function TeamStats:ReMapData()
-    local oldMap = TeamStats.db.map
+    local db = TeamStats.db
+    local oldMap = db.map
     local mapping = {}
     for _, tab in ipairs(TABS) do
         for _, id in ipairs(tab.ids or {}) do
@@ -395,14 +397,11 @@ function TeamStats:ReMapData()
 
     table.sort(mapping)
 
-    local rebuild = false
-    if oldMap == nil then
-        assert(#TeamStats.db.players==0, "Mapping info is missing, this should not happen.")
-        table.wipe(TeamStats.db.players)
-        rebuild = true
-    else
-        for i,id in ipairs(oldMap) do
-            if mapping[i]~=id then
+    local rebuild = true
+    if oldMap and #oldMap == #mapping then
+        rebuild = false
+        for i=1, #mapping do
+            if mapping[i] ~= oldMap[i] then
                 rebuild = true
                 break
             end
@@ -410,24 +409,27 @@ function TeamStats:ReMapData()
     end
 
     if rebuild then
-        TeamStats.db.map = mapping
+        db.map = mapping
 
         local oldStats = {}
-        for _, player in pairs(TeamStats.db.players) do
+        for _, player in pairs(db.players) do
             if player.stats then
                 table.wipe(oldStats)
-                for i, value in ipairs(player.stats) do
-                    if oldMap[i] then oldStats[oldMap[i]] = value end
-                end
-                for i, id in ipairs(mapping) do
-                    local value = oldStats[id]
-                    if value == nil then
-                        player.stats[i] = 0
-                        player.compared = nil
-                    else
-                        player.stats[i] = value
+                if oldMap then
+                    for i, value in ipairs(player.stats) do
+                        if oldMap[i] then oldStats[oldMap[i]] = value end
                     end
                 end
+                local stats = {}
+                for i, id in ipairs(mapping) do
+                    local value = oldStats[id]
+                    stats[i] = value or 0
+                    if value == nil then
+                        player.comparedAt = player.comparedAt or player.compared
+                        player.compared = nil
+                    end
+                end
+                player.stats = stats
             end
         end
         oldStats = nil
@@ -437,14 +439,15 @@ function TeamStats:ReMapData()
 
     TeamStats.mirror = TeamStats.mirror or {}
     table.wipe(TeamStats.mirror)
-    for i=1,#TeamStats.db.map do
-        TeamStats.mirror[TeamStats.db.map[i]] = i
+    for i=1,#db.map do
+        TeamStats.mirror[db.map[i]] = i
     end
 end
 
 function TeamStats:StartCheckTimer(delay)
     self.checkTimer = self.checkTimer or self:ScheduleTimer("OnCheck", delay)
 end
+
 function TeamStats:StartUpdateNameTimer(delay)
     if InCombatLockdown() then
         self.queueForNameUpdate = true;
@@ -457,8 +460,16 @@ function TeamStats:OnCheck()
     self.checkTimer = nil
 
     if InCombatLockdown() then
-        TeamStats:PLAYER_REGEN_DISABLED();
+        self:PLAYER_REGEN_DISABLED()
         return
+    end
+    if not TeamStats.db then return end
+
+    local now = GetTime()
+    if self.comparingName and now > (self.comparingDeadline or 0) then
+        self.comparingName = nil
+        self.comparingUnit = nil
+        self.comparingDeadline = nil
     end
 
     local units = IsInRaid() and raid_units or party_units
@@ -469,44 +480,40 @@ function TeamStats:OnCheck()
         local unit = units[i]
         if not UnitExists(unit) then break end
 
-        if IsUnitIdentitySecret(unit) then
-        else
+        if not IsUnitIdentitySecret(unit) then
             local name = UnitFullName(unit)
-            local curr = TeamStats.db.players[name]
-            if not curr then
-                curr = {}
-                TeamStats.db.players[name] = curr
-            end
-            local summary = C_PlayerInfo.GetPlayerMythicPlusRatingSummary(unit)
-            curr.mscore = summary and summary.currentSeasonScore or curr.mscore
+            local player = RefreshMythic(name, unit)
 
             if UnitIsUnit("player", unit) then
-                if not curr.inspected then
-                    gotOne = true;
+                if not player.inspected then
+                    gotOne = true
                     SaveTalents(name, unit, true)
                     SaveGearScore(name, unit, true)
                 end
 
-                if not curr.compared then
-                    gotOne = true;
+                if not player.compared then
+                    gotOne = true
                     SaveAchievements(name, unit, true)
                 end
-
             else
-                if not curr.compared then
+                if not player.compared then
                     allDone = false
-                    if self:CanCompare(unit) then
-                        gotOne = true;
-                        if not self.comparing then
-                        end
+                    if ENABLE_COMPARE and RP and RP.Call and not self.comparingName and self:CanCompare(unit) then
+                        gotOne = true
+                        self.comparingName = name
+                        self.comparingUnit = unit
+                        self.comparingDeadline = now + COMPARE_TIMEOUT
+                        RP:Call("SetAchievementComparisonUnit", unit, function(success)
+                            TeamStats:OnCompareResult(name, unit, success)
+                        end)
                     end
                 end
 
-                if not curr.inspected then
+                if not player.inspected then
                     allDone = false
                     if InspectLess:IsNotBlocking() and (InspectLess:IsReady() or not InspectLess:GetGUID()) then
                         if self:CanInspect(unit) then
-                            gotOne = true;
+                            gotOne = true
                             InspectLess:SafeNotifyInspect(unit, false)
                         end
                     end
@@ -527,8 +534,12 @@ function TeamStats:CanCompare(unit)
     if IsUnitIdentitySecret(unit) then
         return false
     end
-    return (not AchievementFrame or not AchievementFrameComparison:IsVisible()) and UnitIsVisible(unit)
+    if AchievementFrame and AchievementFrameComparison and AchievementFrameComparison:IsVisible() then
+        return false
+    end
+    return UnitIsVisible(unit)
 end
+
 function TeamStats:CanInspect(unit)
     if IsUnitIdentitySecret(unit) then
         return false
@@ -536,18 +547,20 @@ function TeamStats:CanInspect(unit)
     return (not InspectFrame or not InspectFrame:IsShown()) and (not Examiner or not Examiner:IsShown()) and UnitIsVisible(unit) and CanInspect(unit)
 end
 
-local i = 1
-function TeamStats.CompareCallback(success, cause, ...)
-    if success then
-        SaveAchievements(TeamStats.comparing, TeamStats.comparingUnit, false)
+function TeamStats:OnCompareResult(name, unit, success)
+    if self.comparingName == name then
+        self.comparingName = nil
+        self.comparingUnit = nil
+        self.comparingDeadline = nil
     end
-    TeamStats.comparing = false
+    if not success or not TeamStats.names[name] or not UnitExists(unit) then
+        return
+    end
+    if IsUnitIdentitySecret(unit) or UnitFullName(unit) ~= name then
+        return
+    end
+    SaveAchievements(name, unit, false)
 end
-
-function TeamStats:OnEnable()
-end
-
-TeamStats:OnInitialize()
 
 function TeamStats:InspectLess_InspectItemReady(event, unit, guid)
     if IsUnitIdentitySecret(unit) then
@@ -567,6 +580,8 @@ function TeamStats:InspectLess_InspectReady(event, unit, guid, done)
         end
     end
 end
+
+TeamStats:OnInitialize()
 
 InspectLess.RegisterCallback(TeamStats, "InspectLess_InspectItemReady")
 InspectLess.RegisterCallback(TeamStats, "InspectLess_InspectReady")

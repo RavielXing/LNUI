@@ -26,7 +26,9 @@ local function RegisterCurseByList()
 	for _, spellId in next, curseList do
 		if (IsSpellKnown(spellId)) then
 			local data = addon:BuildSpellList(spellList, spellId)
-			curseNames[data.spell] = data
+			if data then
+				curseNames[data.spell] = data
+			end
 		end
 	end
 end

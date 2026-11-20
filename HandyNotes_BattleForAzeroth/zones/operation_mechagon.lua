@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local _, ns = ...
 local L = ns.locale
 local Class = ns.Class
@@ -5,10 +8,18 @@ local Group = ns.Group
 local Map = ns.Map
 local NPC = ns.node.NPC
 
+-------------------------------------------------------------------------------
+
 ns.groups.MECH_BUFF = Group('mech_buffs')
+
+-------------------------------------------------------------------------------
 
 local map = Map({id = 1490, settings = true, secret = true})
 local nodes = map.nodes
+
+-------------------------------------------------------------------------------
+---------------------------------- BUFF BOTS ----------------------------------
+-------------------------------------------------------------------------------
 
 local Buff = Class('Buff', NPC, {group = ns.groups.MECH_BUFF, scale = 0.75})
 local GREASE = Buff({id = 155911, icon = 252178, note = L['grease_bot_note']})
@@ -64,3 +75,8 @@ nodes[68005440] = WELDING
 nodes[69405270] = WELDING
 nodes[71906280] = WELDING
 nodes[76005440] = WELDING
+
+-- nodes[67305350] = Clone(GREASE, {note=L["grease_bot_note"]..'\n'..L["cave_spawn"]})
+-- nodes[66905350] = Clone(SHOCK, {note=L["shock_bot_note"]..'\n'..L["cave_spawn"]})
+-- nodes[65605560] = Clone(WELDING, {note=L["welding_bot_note"]..'\n'..L["cave_spawn"]})
+-- nodes[69005310] = Clone(WELDING, {note=L["welding_bot_note"]..'\n'..L["cave_spawn"]})

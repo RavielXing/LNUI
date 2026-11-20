@@ -35,15 +35,14 @@ U1PLUG["CastBar"] = function()
     }
 
     local function GetChannelSpellInfo(unit)
-        local results = {UnitChannelInfo(unit)}
-        if #results == 0 then return nil, nil end
+        local name, _, _, _, _, _, _, spellID = UnitChannelInfo(unit)
+        if not name then return nil, nil end
 
-        if type(results[1]) == "table" then
-            local info = results[1]
-            return info.spellID, info.name
+        if type(name) == "table" then
+            return name.spellID, name.name
         end
 
-        return results[8], results[1]
+        return spellID, name
     end
 
     local function SetupCastBarStyle()
@@ -227,7 +226,10 @@ U1PLUG["CastBar"] = function()
         local remaining = self.maxValue - self.value
 
         local castInfo = UnitCastingInfo("player")
-        local channelSpellID, channelName = GetChannelSpellInfo("player")
+        local channelSpellID, channelName
+        if not castInfo then
+            channelSpellID, channelName = GetChannelSpellInfo("player")
+        end
         local isChanneling = (channelSpellID ~= nil or channelName ~= nil)
 
         if castInfo then
@@ -335,19 +337,21 @@ U1PLUG["CastBar"] = function()
 
     local castevent = CreateFrame("Frame")
 
-    castevent:RegisterEvent("UNIT_SPELLCAST_START")
-    castevent:RegisterEvent("UNIT_SPELLCAST_STOP")
-    castevent:RegisterEvent("UNIT_SPELLCAST_DELAYED")
-    castevent:RegisterEvent("UNIT_SPELLCAST_FAILED")
-    castevent:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED")
-
-    castevent:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
-    castevent:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
-    castevent:RegisterEvent("UNIT_SPELLCAST_CHANNEL_UPDATE")
-
-    castevent:RegisterEvent("UNIT_SPELLCAST_EMPOWER_START")
-    castevent:RegisterEvent("UNIT_SPELLCAST_EMPOWER_UPDATE")
-    castevent:RegisterEvent("UNIT_SPELLCAST_EMPOWER_STOP")
+    for _, event in ipairs({
+        "UNIT_SPELLCAST_START",
+        "UNIT_SPELLCAST_STOP",
+        "UNIT_SPELLCAST_DELAYED",
+        "UNIT_SPELLCAST_FAILED",
+        "UNIT_SPELLCAST_INTERRUPTED",
+        "UNIT_SPELLCAST_CHANNEL_START",
+        "UNIT_SPELLCAST_CHANNEL_STOP",
+        "UNIT_SPELLCAST_CHANNEL_UPDATE",
+        "UNIT_SPELLCAST_EMPOWER_START",
+        "UNIT_SPELLCAST_EMPOWER_UPDATE",
+        "UNIT_SPELLCAST_EMPOWER_STOP",
+    }) do
+        castevent:RegisterUnitEvent(event, "player")
+    end
 
     castevent:SetScript("OnEvent", OnCastEvent)
 

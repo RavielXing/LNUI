@@ -228,6 +228,7 @@
         </Frames>
       </Frame>
 
+      <!-- Action Buttons -->
       <Button parentKey="Finished" inherits="UIPanelDynamicResizeButtonTemplate" text="">
         <Anchors>
           <Anchor point="TOPRIGHT" relativeKey="$parent.Inset" relativePoint="BOTTOMRIGHT" />

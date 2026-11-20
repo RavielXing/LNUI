@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorSingleViewBankViewCharacterViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterViewMixin)
 
@@ -36,6 +37,7 @@ function BaganatorSingleViewBankViewCharacterViewMixin:ApplySearch(text)
 end
 
 function BaganatorSingleViewBankViewCharacterViewMixin:AllocateBankBags(character)
+  -- Copied from SingleViews/BagView.lua
   local newDetails = addonTable.SingleViews.GetCollapsingBagDetails(character, "bank", Syndicator.Constants.AllBankIndexes, Syndicator.Constants.BankBagSlotsCount)
   if self.bagDetailsForComparison.bank == nil or not tCompare(self.bagDetailsForComparison.bank, newDetails, 15) then
     self.bagDetailsForComparison.bank = CopyTable(newDetails)
@@ -64,6 +66,7 @@ function BaganatorSingleViewBankViewCharacterViewMixin:NotifyBagUpdate(updatedBa
     bagGroup.live:MarkBagsPending("bank", updatedBags)
   end
 
+  -- Update cached views with current items when bank closed or on login
   if self.isLive == nil or self.isLive == true then
     for _, bagGroup in ipairs(self.CollapsingBankBags) do
       bagGroup.cached:MarkBagsPending("bank", updatedBags)
@@ -80,10 +83,6 @@ function BaganatorSingleViewBankViewCharacterViewMixin:UpdateForCharacter(charac
   if self.lastCharacter ~= character then
     return
   end
-
-  self:GetParent().AllButtons = {}
-  tAppendAll(self:GetParent().AllButtons, self:GetParent().AllFixedButtons)
-  tAppendAll(self:GetParent().AllButtons, self.TopButtons)
 
   if self.BankMissingHint:IsShown() then
     for _, details in ipairs(self.CollapsingBankBags) do
@@ -139,6 +138,7 @@ function BaganatorSingleViewBankViewCharacterViewMixin:UpdateForCharacter(charac
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then
     self.bankHeight = activeBank:GetHeight()
 
+    -- Copied from SingleViews/BagView.lua
     self.bankHeight = self.bankHeight + addonTable.SingleViews.ArrangeCollapsibles(activeBankBagCollapsibles, activeBank, self.CollapsingBankBags)
 
     self.buttonsWidth = 0
@@ -156,27 +156,9 @@ function BaganatorSingleViewBankViewCharacterViewMixin:UpdateForCharacter(charac
           button:SetPoint("BOTTOM", self, "BOTTOM", 0, 6)
           button:SetPoint("LEFT", self.Container, -2, 0)
         end
-        table.insert(self:GetParent().AllButtons, button)
+        self:GetParent().ButtonsManager:AddButton(button)
         lastButton = button
       end
-    end
-
-    if self.BuyReagentBankButton:IsShown() then
-      table.insert(self:GetParent().AllButtons, self.BuyReagentBankButton)
-      self.BuyReagentBankButton:ClearAllPoints()
-      if lastButton then
-        self.BuyReagentBankButton:SetPoint("TOPLEFT", lastButton, "TOPRIGHT", 5, 0)
-      else
-        self.BuyReagentBankButton:SetPoint("LEFT", activeBank, -2, 0)
-        self.BuyReagentBankButton:SetPoint("BOTTOM", 0, 6)
-      end
-      self.buttonsWidth = self.buttonsWidth + self.BuyReagentBankButton:GetWidth()
-    end
-    if self.DepositIntoReagentsBankButton:IsShown() then
-      table.insert(self:GetParent().AllButtons, self.DepositIntoReagentsBankButton)
-      self.DepositIntoReagentsBankButton:ClearAllPoints()
-      self.DepositIntoReagentsBankButton:SetPoint("TOPLEFT", lastButton, "TOPRIGHT", 5, 0)
-      self.buttonsWidth = self.buttonsWidth + self.DepositIntoReagentsBankButton:GetWidth()
     end
 
     activeBank:ClearAllPoints()

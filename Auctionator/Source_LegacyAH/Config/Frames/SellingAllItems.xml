@@ -68,6 +68,10 @@
         </Anchors>
         <Frames>
           <Frame inherits="AuctionatorConfigurationRadioButton">
+            <!--
+              The values here should be populated by Auctionator.Config.SalesTypes but I don't know
+              how to do that programmatically?
+            -->
             <KeyValues>
               <KeyValue key="labelText" value="AUCTIONATOR_L_PERCENTAGE" type="global"/>
               <KeyValue key="value" value="percentage" type="string"/>

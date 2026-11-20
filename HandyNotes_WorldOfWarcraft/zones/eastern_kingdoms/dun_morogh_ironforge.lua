@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -8,61 +11,73 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = ns.Map({id = 27, settings = true})
 local ironforge = ns.Map({id = 87, settings = true})
 local new_tinkertown = ns.Map({id = 469, settings = true})
 local coldridge_valley = ns.Map({id = 427, settings = true})
 
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[67805880] = Rare({
     id = 1130,
-    rewards = {Transmog({item = 2069, type = L['leather']})}
-})
+    rewards = {Transmog({item = 2069, type = L['leather']})} -- Black Bear Hide Vest
+}) -- Bjarn
 
 new_tinkertown.nodes[40804520] = Rare({
     id = 8503,
     parent = map.id,
     rewards = {
-        Transmog({item = 10554, type = L['cloth']}),
-        Transmog({item = 10553, type = L['cloth']})
+        Transmog({item = 10554, type = L['cloth']}), -- Foreman Pants
+        Transmog({item = 10553, type = L['cloth']}) -- Foreman Vest
     }
-})
+}) -- Gibblewilt
 
 new_tinkertown.nodes[67603580] = Rare({
     id = 1132,
     parent = map.id,
     rewards = {
-        Transmog({item = 3224, type = L['cloth']}),
-        Transmog({item = 1965, type = L['leather']})
+        Transmog({item = 3224, type = L['cloth']}), -- Silver-Lined Bracers
+        Transmog({item = 1965, type = L['leather']}) -- White Wolf Gloves
     }
-})
+}) -- Timber
 
 new_tinkertown.nodes[29806660] = Rare({
     id = 1260,
     location = L['in_cave'],
     parent = map.id,
     rewards = {
-        Transmog({item = 2546, type = L['mail']}),
-        Transmog({item = 3223, type = L['1h_mace']})
+        Transmog({item = 2546, type = L['mail']}), -- Royal Frostmane Girdle
+        Transmog({item = 3223, type = L['1h_mace']}) -- Frostmane Scepter
     }
-})
+}) -- Great Father Arctikus
 
 ns.Map({id = 29}).nodes[32245270] = Rare({
     id = 1137,
     rewards = {
-        Transmog({item = 3008, type = L['cloak']}),
-        Transmog({item = 3225, type = L['dagger']})
+        Transmog({item = 3008, type = L['cloak']}), -- Wendigo Fur Cloak
+        Transmog({item = 3225, type = L['dagger']}) -- Bloodstained Knife
     },
     parent = {id = map.id, location = L['in_cave'], pois = {POI({49335208})}}
-})
+}) -- Edan the Howler
 
 ns.Map({id = 31}).nodes[54924013] = Rare({
     id = 1119,
     rewards = {
-        Transmog({item = 763, type = L['leather']}),
-        Transmog({item = 2254, type = L['2h_mace']})
+        Transmog({item = 763, type = L['leather']}), -- Ice-Covered Bracers
+        Transmog({item = 2254, type = L['2h_mace']}) -- Icepane Warhammer
     },
     parent = {id = map.id, location = L['in_cave'], pois = {POI({77875490})}}
-})
+}) -- Hammerspine
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[55404560] = Safari.AlpineHare({
     pois = {
@@ -84,7 +99,7 @@ map.nodes[55404560] = Safari.AlpineHare({
             83205740, 85805700, 87202200, 88605160, 88605260
         })
     }
-})
+}) -- Alpine Hare
 
 new_tinkertown.nodes[46404640] = Safari.AlpineHare({
     parent = map.id,
@@ -97,7 +112,7 @@ new_tinkertown.nodes[46404640] = Safari.AlpineHare({
             54406280, 58804180, 59806800, 64402760, 71205560, 71805660, 77405600
         })
     }
-})
+}) -- Alpine Hare
 
 coldridge_valley.nodes[56204860] = Safari.AlpineHare({
     parent = map.id,
@@ -107,7 +122,7 @@ coldridge_valley.nodes[56204860] = Safari.AlpineHare({
             70603660, 73003520
         })
     }
-})
+}) -- Alpine Hare
 
 map.nodes[27203600] = Safari.IrradiatedRoach({
     pois = {
@@ -116,7 +131,7 @@ map.nodes[27203600] = Safari.IrradiatedRoach({
             28003760, 28803760
         })
     }
-})
+}) -- Irradiated Roach
 
 ironforge.nodes[42808040] = Safari.LongTailedMole({
     parent = map.id,
@@ -130,7 +145,7 @@ ironforge.nodes[42808040] = Safari.LongTailedMole({
             64200560, 64600500, 72001540, 74601300, 75001080, 75002320, 75602100
         })
     }
-})
+}) -- Long-Tailed Mole
 
 map.nodes[56803660] = Safari.SnowCub({
     pois = {
@@ -156,7 +171,7 @@ map.nodes[56803660] = Safari.SnowCub({
             87604140, 87604160, 88005340, 88005360
         })
     }
-})
+}) -- Snow Cub
 
 new_tinkertown.nodes[48605740] = Safari.SnowCub({
     parent = map.id,
@@ -166,12 +181,16 @@ new_tinkertown.nodes[48605740] = Safari.SnowCub({
             41603620, 41803680, 47805800, 48605740, 50204340, 67605080, 72805780
         })
     }
-})
+}) -- Snow Cub
 
 coldridge_valley.nodes[62405020] = Safari.SnowCub({
     parent = map.id,
     pois = {POI({56002980, 62405020, 67605680})}
-})
+}) -- Snow Cub
+
+-------------------------------------------------------------------------------
+-------------------------------- CRAZY FOR CATS -------------------------------
+-------------------------------------------------------------------------------
 
 new_tinkertown.nodes[45605280] = ns.node.CrazyForCats({
     parent = map.id,
@@ -187,4 +206,4 @@ new_tinkertown.nodes[45605280] = ns.node.CrazyForCats({
             45805560, 46005540, 46605440, 46605460, 46605560, 46805340, 47605360
         })
     }
-})
+}) -- Fluxfire Feline

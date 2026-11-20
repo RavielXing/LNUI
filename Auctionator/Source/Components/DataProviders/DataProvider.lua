@@ -10,6 +10,7 @@ function AuctionatorDataProviderMixin:OnLoad()
 
   self.searchCompleted = false
 
+  -- Just so I don't have to test for update functions later
   self.onEntryProcessed = function(_)
     self:NotifyCacheUsed()
   end
@@ -27,7 +28,8 @@ function AuctionatorDataProviderMixin:OnUpdate(elapsed)
 end
 
 function AuctionatorDataProviderMixin:Reset()
-
+   -- Last set of results passed to self.onUpdate. Used to avoid errors with out
+   -- of range indexes if :GetEntry is called before the OnUpdate fires.
   self.cachedResults = self.cachedResults or self.results or {}
 
   self.results = {}
@@ -39,17 +41,22 @@ function AuctionatorDataProviderMixin:Reset()
   self:SetDirty()
 end
 
+-- Derive: This will be used to help with sorting and filtering unique entries
 function AuctionatorDataProviderMixin:UniqueKey(entry)
 end
 
+-- Derive: This is the template for sorting the dataset contained by this provider
 function AuctionatorDataProviderMixin:Sort(fieldName, sortDirection)
 end
 
+-- Sets sorting fieldName/sortDirection to use as data is being processed. Set
+-- either to nil to disable any sorting.
 function AuctionatorDataProviderMixin:SetPresetSort(fieldName, sortDirection)
   self.presetSort.key = fieldName
   self.presetSort.direction = sortDirection
 end
 
+-- Uses sortingIndex to restore original order before sorting
 function AuctionatorDataProviderMixin:ClearSort()
   self:SetPresetSort(nil, nil)
   table.sort(self.results, function(left, right)
@@ -58,10 +65,30 @@ function AuctionatorDataProviderMixin:ClearSort()
   self:SetDirty()
 end
 
+
+-- Derive: This defines the Results Listing table layout
+-- The table layout should be an array of table layout column entries consisting of:
+--   1. REQUIRED headerTemplate - String
+--      The name of the frame template that should be used for the column header
+--   2. OPTIONAL headerParameters - Array<Any>
+--      An array of any elements that we want to pass to the column header; these will
+--      be supplied to the column header's Init method
+--   3. REQUIRED headerText - String
+--      The text that should be displayed in the column header
+--   4. REQUIRED cellTemplate - String
+--      The name of the frame template that should be used for cells in this column
+--   5. OPTIONAL cellParameters - Array<Any>
+--      An array of any elements that we want to pass to the cell; these will be
+--      supplied to the cell's Init method
+--   6. OPTIONAL width - Integer
+--      If supplied, this will be used to define the column's fixed width.
+--      If omitted, the column will use ColumnWidthConstraints.Fill from TableBuilder
 function AuctionatorDataProviderMixin:GetTableLayout()
   return {}
 end
 
+-- Derive: This sets table which stores the options for saving the customised
+-- column view.  If this is nil, it won't be possible to customise the columns.
 function AuctionatorDataProviderMixin:GetColumnHideStates()
   return nil
 end
@@ -71,6 +98,7 @@ function AuctionatorDataProviderMixin:GetRowTemplate()
 end
 
 function AuctionatorDataProviderMixin:GetEntryAt(index)
+  -- Auctionator.Debug.Message("INDEX", index)
 
   return self.cachedResults[index]
 end
@@ -122,6 +150,8 @@ function AuctionatorDataProviderMixin:AppendEntries(entries, isLastSetOfResults)
   end
 end
 
+-- We process a limited number of entries every frame to avoid freezing the
+-- client.
 function AuctionatorDataProviderMixin:CheckForEntriesToProcess()
   if #self.entriesToProcess == 0 then
     if self.isDirty then
@@ -155,6 +185,7 @@ function AuctionatorDataProviderMixin:CheckForEntriesToProcess()
       self.insertedKeys[key] = entry
       table.insert(self.results, entry)
 
+      --Used to keep items in a consistent order when fields are identical and sorting
       entry.sortingIndex = #self.results
 
       self.onEntryProcessed(entry)

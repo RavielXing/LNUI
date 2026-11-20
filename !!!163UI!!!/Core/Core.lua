@@ -224,14 +224,24 @@ core.frame = CreateFrame("Frame")
 local runOnNextCount = 0
 local runOnNextFrame = {}
 local runOnNextKeyCount = 0
-local runOnNextKey = setmetatable({}, {__newindex = function(t, k, v) rawset(t, k, v) runOnNextKeyCount=runOnNextKeyCount+1 end})
+local runOnNextKey = {}
+
+local function updateNextFrameState()
+    if runOnNextCount > 0 or runOnNextKeyCount > 0 then
+        core.frame:Show()
+    else
+        core.frame:Hide()
+    end
+end
+
 core.frame:SetScript("OnUpdate", function(self)
     if runOnNextKeyCount > 0 then
-        for k,v in next, runOnNextKey do
+        local callbacks = runOnNextKey
+        runOnNextKey = {}
+        runOnNextKeyCount = 0
+        for k,v in next, callbacks do
             safecall(v, k);
-            runOnNextKey[k] = nil
         end
-        runOnNextKeyCount = 0;
     end
     if runOnNextCount > 0 then
         local oldCount = runOnNextCount
@@ -242,13 +252,17 @@ core.frame:SetScript("OnUpdate", function(self)
             end
             wipe(v);
         end
-        runOnNextCount = runOnNextCount - oldCount;
-        for i=1, runOnNextCount do
-            u1copy(runOnNextFrame[i+runOnNextCount], runOnNextFrame[i]);
-            wipe(runOnNextFrame[i+runOnNextCount]);
+        local remaining = runOnNextCount - oldCount
+        for i=1, remaining do
+            local oldIndex = oldCount + i
+            u1copy(runOnNextFrame[oldIndex], runOnNextFrame[i]);
+            wipe(runOnNextFrame[oldIndex]);
         end
+        runOnNextCount = remaining
     end
+    updateNextFrameState()
 end)
+core.frame:Hide()
 
 function RunOnNextFrame(func, ...)
     runOnNextCount = runOnNextCount+1;
@@ -261,14 +275,26 @@ function RunOnNextFrame(func, ...)
     for i=1,select("#", ...) do
         data[i+1]=select(i, ...);
     end
+    updateNextFrameState()
+end
+
+local function setRunOnNextFrameKey(key, func)
+    local oldFunc = runOnNextKey[key]
+    if oldFunc ~= nil and func == nil then
+        runOnNextKeyCount = runOnNextKeyCount - 1
+    elseif oldFunc == nil and func ~= nil then
+        runOnNextKeyCount = runOnNextKeyCount + 1
+    end
+    runOnNextKey[key] = func
+    updateNextFrameState()
 end
 
 function RunOnNextFrameKey(key, func)
-    runOnNextKey[key] = func;
+    setRunOnNextFrameKey(key, func)
 end
 
 function RunOnNextFrameKeyCancel(key)
-    runOnNextKey[key] = nil;
+    setRunOnNextFrameKey(key, nil)
 end
 
 local CoreDispatchEventFunc;
@@ -324,7 +350,6 @@ function CoreFireEvent(event, ...)
 end
 
 function CoreDependCall(addon, func, ...)
-    local func = type(func) == "function" and func or _G[func];
     local func = type(func) == "function" and func or _G[func];
     if(C_AddOns.IsAddOnLoaded(addon) and type(func)=="function") then
         func(...)
@@ -392,7 +417,7 @@ CoreScheduleTimer(true, 0.2, function()
             local v = eventTable[i]
             local timer = v[3];
             if timer then
-                timer = timer - 0.1
+                timer = timer - 0.2
                 if timer<=0 then
                     if v[4] then
                         safecall(v[1], event);
@@ -589,7 +614,7 @@ end
 local function createEnumAndHookClosure(creationFuncHook)
     local flag = "_aby_hooked"
     return function (pool, includeInactive)
-        RunNextFrame(function()
+        RunOnNextFrame(function()
             for one in pool:EnumerateActive() do
                 if not one[flag] then
                     creationFuncHook(one, pool.frameType, pool.frameTemplate)
@@ -841,26 +866,30 @@ end)
 local debugFrame = CreateFrame("Frame")
 local fpsStartTime, fpsCount, fpsTotalCount, fpsTotalTime = nil, 0, 0, 0
 debugFrame:SetScript("OnUpdate", function(self)
-    if fpsStartTime then fpsCount = fpsCount + 1 end
+    fpsCount = fpsCount + 1
 end)
+debugFrame:Hide()
 
 debugFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 debugFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 debugFrame:SetScript("OnEvent", function(self, event, ...)
     if event=="PLAYER_REGEN_ENABLED" then
+        self:Hide()
         if fpsStartTime and DEBUG_MODE then
             local time = GetTime() - fpsStartTime;
             local fps = fpsCount / time
             fpsTotalCount = fpsTotalCount + fpsCount
             fpsTotalTime = fpsTotalTime + time
-            fpsStartTime = nil
             if time>10 then
-                U1Message(format("本次战斗帧数: %.1f，平均: %.1f", fpsCount/time, fpsTotalCount/fpsTotalTime))
+                U1Message(format("本次战斗帧数: %.1f，平均: %.1f", fps, fpsTotalCount/fpsTotalTime))
             end
-            fpsCount = 0
         end
-    elseif event=="PLAYER_REGEN_DISABLED" then
+        fpsStartTime = nil
+        fpsCount = 0
+    elseif event=="PLAYER_REGEN_DISABLED" and DEBUG_MODE then
         fpsStartTime = GetTime()
+        fpsCount = 0
+        self:Show()
     end
 end)
 

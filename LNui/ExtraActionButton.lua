@@ -1,5 +1,7 @@
 U1PLUG["ExtraActionButton"] = function()
 
+local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
+
 function U1ExtraAction1Show(self)
     local _, spellID = GetActionInfo(121);
     if not spellID or not HasExtraActionBar() then
@@ -8,7 +10,9 @@ function U1ExtraAction1Show(self)
     end
     local texture = spellID == 106466 and "SpellPush-Frame-Ysera" or "SpellPush-Frame"
     self.style:SetTexture("Interface\\UnitPowerBarAlt\\"..texture);
-    self.icon:SetTexture(GetSpellTexture(spellID))
+    if GetSpellTexture then
+        self.icon:SetTexture(GetSpellTexture(spellID))
+    end
 end
 
 local btn = WW:CheckButton("U1ExtraAction1", UIParent, "ActionButtonTemplate, SecureActionButtonTemplate"):Hide():Size(52):CENTER(-300, -100)

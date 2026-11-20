@@ -43,6 +43,11 @@ local function Button_GetBuffStatus(self, unit)
 end
 
 local function Button_OnUpdateTimer(self)
+	local group = addon:IsGrouped()
+	if group and addon:AreUnitAurasSecret(group..1) then
+		return self.status, self.expires
+	end
+
 	local cache = self.cache
 	wipe(cache)
 	wipe(self.missings)
@@ -61,7 +66,7 @@ local function Button_OnUpdateTimer(self)
 	if cache.has and cache.miss then
 		status = "Y"
 	elseif cache.has then
-		status = nil
+		status = "G"
 	else
 		status = "R"
 	end
@@ -109,6 +114,10 @@ templates.RegisterTemplate("GROUP_AURA", function(button)
 	button.AddGroupTooltip = Button_AddGroupTooltip
 	button.OnTooltipText = Button_AddGroupTooltip
 	button.OnUpdateTimer = Button_OnUpdateTimer
+	button:HookMethod("OnRosterChanged", function(self)
+		self.timersChanged = nil
+		self:UpdateTimer()
+	end)
 	button.OnPlayerAura = function(self)
 		local now = GetTime()
 		if not self._nextGroupAuraRefresh or now >= self._nextGroupAuraRefresh then

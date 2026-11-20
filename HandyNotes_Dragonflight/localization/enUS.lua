@@ -2,6 +2,10 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
+-------------------------------------------------------------------------------
+--------------------------------- DRAGON ISLES --------------------------------
+-------------------------------------------------------------------------------
+
 L['gem_cluster_note'] = 'The required item can be found at Renown 21 with the {faction:2507} in {object:Expedition Scout\'s Pack} and {object:Disturbed Dirt}.'
 
 L['options_icons_bonus_boss'] = 'Bonus Elites'
@@ -195,6 +199,10 @@ L['just_one_more_thing_note'] = 'Have to complete any world quest {wq:Research: 
 L['options_icons_just_one_more_thing'] = '{achievement:19792}'
 L['options_icons_just_one_more_thing_desc'] = 'Display progress for each criteria for {achievement:19792} achievement.'
 
+-------------------------------------------------------------------------------
+-------------------------------- THE AZURE SPAN -------------------------------
+-------------------------------------------------------------------------------
+
 L['bisquis_note'] = 'Cook Legendary soup at the Community Feast in {location:Iskaara}, then defeat {npc:197557}.\n\n%s'
 L['blightfur_note'] = 'Talk to {npc:193633} to summon the rare.'
 L['brackenhide_rare_note'] = 'These rares spawn in a set rotation of {npc:197344} > {npc:197353} > {npc:197354} > {npc:197356} on a 10 minute timer.\n\n%s'
@@ -318,6 +326,10 @@ L['meat_storage_location_a'] = 'On the beach surrounded by {npc:96239s}.'
 L['meat_storage_location_b'] = 'Near a cave behind {npc:187192}.'
 L['meat_storage_location_c'] = 'In a small cave behind the {npc:197130} and {npc:186226}.'
 
+-------------------------------------------------------------------------------
+------------------- FORBIDDEN REACH (DRACTHYR STARTING ZONE) ------------------
+-------------------------------------------------------------------------------
+
 L['bag_of_enchanted_wind'] = 'Bag of Enchanted Wind'
 L['bag_of_enchanted_wind_note'] = 'Located up in the tower.'
 L['hessethiash_treasure'] = 'Hessethiash\'s Poorly Hidden Treasure'
@@ -325,6 +337,10 @@ L['lost_draconic_hourglass'] = 'Lost Draconic Hourglass'
 L['suspicious_bottle_treasure'] = 'Suspicious Bottle'
 L['mysterious_wand'] = 'Mysterious Wand'
 L['mysterious_wand_note'] = 'Pick up the {object:Crystal Key} and place it into the {object:Crystal Focus}.'
+
+-------------------------------------------------------------------------------
+------------------------- FORBIDDEN REACH (MAIN ZONE) -------------------------
+-------------------------------------------------------------------------------
 
 L['in_dragonskull_island'] = 'Within {location:Dragonskull Island}.'
 L['in_froststone_vault'] = 'Within {location:Froststone Vault}.'
@@ -454,6 +470,10 @@ L['forgotten_fishing_pole_note'] = 'On the ground level.'
 L['overgrown_fishing_bench'] = 'Overgrown Fishing Bench'
 L['overgrown_fishing_bench_note'] = 'An overgrown rock, hard to see.'
 
+-------------------------------------------------------------------------------
+------------------------------- OHN'AHRAN PLAINS ------------------------------
+-------------------------------------------------------------------------------
+
 L['eaglemaster_niraak_note'] = 'Kill nearby {npc:186295s} and {npc:186299s} to spawn the rare.'
 L['hunter_of_the_deep_note'] = 'Click on the weapon rack and shoot fish until the rare spawns.'
 L['porta_the_overgrown_note'] = 'Find 5x {item:194426} at the bottom of the {location:Mirror of the Sky} on the west, then spread the soil at {npc:191953} to spawn the rare.'
@@ -563,6 +583,10 @@ L['prismatic_leaper_school_note'] = 'Speak with {npc:195935} in {location:Iskaar
 L['aylaag_spear'] = 'Aylaag Spear'
 L['dedication_plaquard'] = 'Dedication Plaquard'
 
+-------------------------------------------------------------------------------
+--------------------------------- THALDRASZUS ---------------------------------
+-------------------------------------------------------------------------------
+
 L['ancient_protector_note'] = 'Kill nearby {npc:193244} to get {item:197708}. Combine 5 {item:197708} to create a {item:197733} and use it to activate nearby {object:Titanic Reactors}.'
 L['blightpaw_note'] = 'Talk to {npc:193222} nearby and agree to help him.'
 L['corrupted_proto_dragon_note'] = 'Inspect the {object:Corrupted Dragon Egg} to spawn the rare.'
@@ -665,6 +689,10 @@ L['investigators_pocketwatch_note_c'] = '3. Quickly get to the waterfall and dri
 
 L['ominous_portal_label'] = 'Ominous Portal'
 L['ominous_portal_note'] = 'Every 30 minutes an {object:Ominous Portal} will spawn.\n\n5 minutes later {npc:214984} will spawn several bosses. Defeat {npc:215141}, {npc:215147}, and {npc:215146} for your chance at the rewards.\n\n{note:There is no daily loot lockout.}'
+
+-------------------------------------------------------------------------------
+------------------------------- THE WAKING SHORE ------------------------------
+-------------------------------------------------------------------------------
 
 L['brundin_the_dragonbane_note'] = 'The Qalashi War Party travels on their {npc:192737} to this tower.'
 L['captain_lancer_note'] = 'Spawns immediately after completing the {spell:388945} event.'
@@ -842,6 +870,10 @@ L['emptied_hourglass'] = 'Emptied Hourglass'
 L['rusted_signal_horn'] = 'Rusted Signal Horn'
 L['rusted_signal_horn_note'] = 'On the top floor.'
 
+-------------------------------------------------------------------------------
+-------------------------------- Zaralek Cavern -------------------------------
+-------------------------------------------------------------------------------
+
 L['in_deepflayer_nest'] = 'Within {location:Deepflayer Nest}'
 
 L['brulsef_the_stronk_note'] = 'Loot your rewards from the {object:Chest of Massive Gains}.\n\n{bug:Don\'t defeat him while he\'s channeling {spell:412495} or casting {spell:412492}, otherwise there will be no chest after defeating him.}'
@@ -917,6 +949,10 @@ L['rusted_dirt_pale_note'] = '{note:Dispearing after clicking the other {object:
 L['niffen_pickaxe'] = 'Niffen Pickaxe'
 L['chipped_grub_pot'] = 'Chipped Grub Pot'
 L['chipped_grub_pot_note'] = 'On the top of the tower.'
+
+-------------------------------------------------------------------------------
+-------------------------------- Emerald Dream --------------------------------
+-------------------------------------------------------------------------------
 
 L['options_icons_emerald_dream_safari'] = '{achievement:19401}'
 L['options_icons_emerald_dream_safari_desc'] = 'Display battle pet locations for the {achievement:19401} achievement.'
@@ -1094,15 +1130,22 @@ L['alarashinu_note_stage5'] = 'Imbue {npc:213308} with your fel flame.'
 L['alarashinu_note_stage6'] = 'Loot {npc:213381} and receive {item:210961}.'
 L['alarashinu_note_end'] = 'Return to {npc:213029}, and he has a bonus dialog after you get this warglaive.'
 
+-------------------------------------------------------------------------------
+------------------------------ SECRETS OF AZEROTH -----------------------------
+-------------------------------------------------------------------------------
+
+-- Secrets of Azeroth: Clue 1
 L['soa_01_rlabel'] = '(Clue 1)'
 L['soa_01_golden_chalice_note'] = 'Place the {item:208056} in the {location:Valdrakken Treasury Hoard} in {location:Valdrakken}.'
 
+-- Secrets of Azeroth: Clue 2
 L['soa_02_rlabel'] = '(Clue 2)'
 L['soa_02_kathos_note'] = 'Speak to {npc:206864} to receive {item:207105}.\n\nTake the {item:207105} to {npc:186448} in {location:Iskaara} in {location:The Azure Span}.'
 L['soa_02_shomko_note_a'] = 'Speak to {npc:186448} to receive {item:207580}.'
 L['soa_02_shomko_note_b'] = 'Place {item:207580} at {object:Ceremonial Spear} in {location:Riplash Strand} in the {location:Borean Tundra} in {location:Northrend}.'
 L['soa_02_shomko_note_c'] = '{note:Be sure to stick around and kill {npc:208182} to receive {item:207594}.}'
 
+-- Secrets of Azeroth: Clue 3
 L['soa_03_rlabel'] = '(Clue 3)'
 L['soa_03_fangli_hoot_note_a'] = 'Speak with {npc:207696} to recieve {item:207802}. You\'ll need to build {item:207827} by collecting various pieces:'
 L['soa_03_fangli_hoot_note_b'] = 'Trade 5x {item:207956} with {npc:185548} for {item:207814} in {location:Valdrakken}.'
@@ -1123,11 +1166,13 @@ L['soa_03_shakey_note_a'] = 'Speak with {npc:198586} to receive {item:207816}.'
 L['soa_03_shakey_note_b'] = 'Pay {npc:198586}\'s bar tab of %s at {location:The Dragon\'s Hoard} in {location:Valdrakken}.'
 L['soa_03_shakey_note_c'] = 'Enter {location:The Dragon\'s Hoard} through the secret entrance by {emote:/bow} at the {object:Odd Statue} at the back of {location:The Roasted Ram}.'
 
+-- Secrets of Azeroth: Clue 4
 L['soa_04_rlabel'] = '(Clue 4)'
 L['soa_04_locker_label'] = 'Preservationist\'s Locker'
 L['soa_04_sazsel_note_a'] = 'Loot the {item:208130} from within the {object:Preservationist\'s Locker} on the top floor of {location:The Roasted Ram} and bring to {npc:208620} in {location:Valdrakken}.'
 L['soa_04_sazsel_note_b'] = 'Once appraised return the banner back to the chest and return to {npc:207697}.'
 
+-- Secrets of Azeroth: Clue 5
 L['soa_05_rlabel'] = '(Clue 5)'
 L['soa_05_torch_of_pyrreth_note_a'] = 'Activate the 3 {object:Ancient Lever} found around {location:Life-Binder Conservatory} in {location:The Waking Shores} to reveal the {item:208135}.'
 L['soa_05_torch_of_pyrreth_note_b'] = 'Once collected return to {npc:206864} at {location:The Roasted Ram} in {location:Valdrakken}.'
@@ -1138,18 +1183,21 @@ L['soa_05_ancient_lever_note_b'] = 'Inside the ruined tower.'
 L['soa_05_ancient_lever_note_c'] = 'Inside the building near {npc:186823} and {npc:186825}.'
 L['soa_05_enchanted_box_label'] = 'Enchanted Box'
 
+-- Secrets of Azeroth: Clue 6
 L['soa_06_rlabel'] = '(Clue 6)'
 L['soa_06_unvieled_tablet_label'] = 'Unveiled Tablet'
 L['soa_06_unvieled_tablet_note_a'] = 'Talk to {npc:207696} to complete the quest {quest:77284} and to obtain {item:208137}.\n\nThen travel to {location:Vakthros} in {location:The Azure Span}.'
 L['soa_06_unvieled_tablet_note_b'] = 'Use the {item:208092} at the base of the pylon in {location:Vakthros} in {location:The Azure Span} to reveal the {object:Unveiled Tablet}.'
 L['soa_06_unvieled_tablet_note_c'] = 'Loot the {item:208143} and return to {npc:207696} in {location:Valdrakken} to complete the secret.'
 
+-- Secrets of Azeroth: Clue 7
 L['soa_07_rlabel'] = '(Clue 7)'
 L['soa_07_brazier_label'] = 'Ancient Incense Brazier'
 L['soa_07_brazier_note_a'] = 'Talk to {npc:185562} to complete the quest {quest:77303} and to obtain {item:208144}.\n\nHead to the {location:Ohn\'ahran Plains} by {location:The Eternal Kurgans}.'
 L['soa_07_brazier_note_b'] = 'Use the {item:208135} to ignite the {object:Ancient Incense Brazier} within the ancient burial mound.'
 L['soa_07_idol_note'] = 'Loot the revealed {item:207730} next to the {object:Ancient Incense Brazier} and return to {location:Valdrakken}.'
 
+-- Secrets of Azeroth: Clue 8
 L['soa_08_rlabel'] = '(Clue 8)'
 L['soa_08_kathos_note'] = 'Speak to {npc:206864} to receive {item:206948}.\n\nFly into the {location:Shifting Sands} in {location:Thaldraszus} and use the {item:207730} to find 3x {item:208191}.'
 L['soa_08_time_lost_fragment_note'] = 'Use the {item:207730} to find 3x {item:208191} in the {location:Shifting Sands} in {location:Thaldraszus}.\n\nCombine all 3x to create {item:208146} and return to {npc:206864} in {location:Valdrakken}.'
@@ -1157,6 +1205,7 @@ L['soa_08_tl_fragment_location_a'] = 'Under a small tree.'
 L['soa_08_tl_fragment_location_b'] = 'Between two large boulders.'
 L['soa_08_tl_fragment_location_c'] = 'At the bottom of the small river.'
 
+-- Secrets of Azeroth: Clue 9
 L['soa_09_rlabel'] = '(Clue 9)'
 L['soa_09_bobby_note'] = 'Speak to {npc:207696} to start the quest {quest:77653}. Turn in the quest at {npc:195769} to receive {item:208486}.\n\nThen travel to {location:Sylvan Glade} in {location:Ohn\'ahran Plains}.'
 L['soa_09_hastily_scrawled_stone_label'] = 'Hastily Scrawled Stone'
@@ -1164,12 +1213,14 @@ L['soa_09_hastily_scrawled_stone_note'] = 'Use the {item:208092} to reveal the {
 L['soa_09_ancient_key_mold_label'] = 'Ancient Key Mold'
 L['soa_09_ancient_key_mold_note'] = 'Loot the {object:Ancient Key Mold} to receive {item:208827} to start the quest {quest:77822}.\n\nReturn to {npc:195769} in {location:Valdrakken}.'
 
+-- Secrets of Azeroth: Clue 10
 L['soa_10_rlabel'] = '(Clue 10)'
 L['soa_10_tyrs_titan_key_note'] = 'Pick up the quest {quest:77829} from {npc:207696} and go to {npc:210837} to obtain {item:208829}.\n\nCollect {item:208835} and {item:208836} in the {location:Waking Shores} to reforge the key at the {location:Obsidian Citadel}.'
 L['soa_10_rose_gold_dust_note'] = 'Collect 50x {item:208835}, use your {item:207730} to find the small red pebbles on the floor.\n\nGo to {npc:210837} at the {location:Obsidian Citadel} after you found 50x {item:208835} and 8x {item:208836}.'
 L['soa_10_igneous_flux_note'] = 'Collect 8x {item:208836} at various locations in the {location:Waking Shores} where lava meets salt water.\n\nGo to {npc:210837} at the {location:Obsidian Citadel} after you found 50x {item:208835} and 8x {item:208836}.'
 L['soa_10_weaponsmith_koref_note'] = 'Speak to {npc:210837} and start the quest {quest:77831} to help him reforge {item:208831} with the ingredients and your {item:208092}.'
 
+-- Secrets of Azeroth: Clue 11
 L['soa_11_rlabel'] = '(Clue 11)'
 L['soa_11_rlabel_optional'] = '(Clue 11 - Optional)'
 L['soa_11_kathos_note'] = 'Talk to {npc:206864}, you will receiving {item:208852}. Head to {npc:195543} in {location:Ohn\'ahran Plains} to ask him about the Banner.'
@@ -1184,10 +1235,12 @@ L['soa_11_marker_5_label'] = 'Fifth Marker'
 L['soa_11_marker_5_note'] = 'If {wq:Web Victims} quest is active it must be completed before using the {item:208092} to burn away the webs and reveal the clue.'
 L['soa_11_burial_banner_note'] = 'Venture deep in the cave and get to the top floor once you encounter a ramp, at the end of the top floor you will find a place to deposit the {item:208852}.'
 
+-- Secrets of Azeroth: Clue 12
 L['soa_12_rlabel'] = '(Clue 12)'
 L['soa_12_bobby_note'] = 'Talk with {npc:207696} to receive {item:208888}.\n\nGo to {location:Old Karazhan} and clear your way till after {npc:15691}, to make your way into the {location:Guardian\'s Library}. You will need to find a tome there, use your {item:207730} to track it down.'
 L['soa_12_ancient_tome_note'] = 'Search for tomes with your {item:207730} until you find {item:208889} and bring it back to {npc:207696} in {location:Valdrakken}.'
 
+-- Secrets of Azeroth: Clue 13
 L['soa_13_rlabel'] = '(Clue 13)'
 L['soa_13_bobby_note'] = 'Talk to {npc:207696} to start the quest {quest:77928}.'
 L['soa_13_great_place_a_label'] = 'Auction House Bill of Sale'
@@ -1203,12 +1256,14 @@ L['soa_13_great_place_e_note'] = 'Behind the vendor stand in {location:The Artis
 L['soa_13_great_place_f_label'] = 'Note to Kritha'
 L['soa_13_great_place_f_note'] = 'On a crate inside {location:The Dragon\'s Hoard}.\n\nYou need to {emote:/bow} to the {npc:189827} in {location:The Roasted Ram} to enter the secret bar.'
 
+-- Secrets of Azeroth: Clue 14
 L['soa_14_rlabel'] = '(Clue 14)'
 L['soa_14_tithris_note'] = 'Speak to {npc:185562}, he will give you {item:208942}. Afterwards go to {location:Stormshroud Peak} in {location:Thaldraszus}.'
 L['soa_14_buried_object_label'] = 'Buried Object (%d)'
 L['soa_14_tablet_label'] = 'Titan-Inscribed Tablet (%d)'
 L['soa_14_tablet_note'] = 'Use the {item:208092} to reveal the {object:Titan-Inscribed Tablet}. Follow the {item:206696} coordinates to the {object:Buried Object} and dig up the {item:209795}.'
 
+-- Secrets of Azeroth: Clue 15
 L['soa_15_rlabel'] = '(Clue 15)'
 L['soa_15_kathos_note'] = 'Speak with {npc:206864} to complete the quest {quest:77959} to obtain {item:208958}. Then Fly to {location:Tyrhold} and complete a series of tasks.'
 L['soa_15_tyrhold_statue_label'] = 'Tyrhold Statue'
@@ -1228,6 +1283,7 @@ Place the {item:209555} in the console to reveal the {item:208980}.
 Loot the Cache and return the {item:209555} to {npc:206864} who spawned nearby after you revealed the {item:208980}.
 ]]
 
+-- Community Rumor Mill
 L['buried_satchel_note'] = 'Loot the {item:208142} from the {object:Loose Dirt Mound}.'
 L['buried_satchel_sublabel'] = '{note:This is NOT a {item:208142} location.}'
 
@@ -1253,6 +1309,7 @@ L['bs_bronze_dragonshrine'] = 'Bronze Dragonshrine'
 L['options_icons_secrets_of_azeroth'] = 'Secrets of Azeroth'
 L['options_icons_secrets_of_azeroth_desc'] = 'Display clue locations for {location:Secrets of Azeroth}.'
 
+-- Mimiron's Jumpjets Mount
 L['soa_mjj_list_note'] = 'Collect all 3 parts  and assemble them at the {object:Empowered Arcane Forge} to recieve {item:210022}:'
 L['soa_mjj_part1_note'] = 'Have 3 players channeling the braziers with their {item:208092} to summon the {npc:210398}. He will drop the {item:208984}.'
 L['soa_mjj_part2_note'] = [[{note:You will need at least 4 people around you for this part.}
@@ -1261,6 +1318,10 @@ In {location:Irontree Woods}, you will find a giant {npc:210417} and a {object:M
 
 Once the elemental sucks 4 people in, it will explode and drop {item:209781}! Anyone in the area can loot it.]]
 L['soa_mjj_part3_note'] = '{item:209055} will be waiting for you right in front of the {object:Dark Portal} in the {location:Blasted Lands}! Be careful of {npc:23082} and NPCs in the area, as it does take a 12-second cast to loot the part.'
+
+-------------------------------------------------------------------------------
+------------------------------- WARCRAFT RUMBLE -------------------------------
+-------------------------------------------------------------------------------
 
 L['rumble_coin_bag'] = 'Rumble Coin Bag'
 L['rumble_foil_bag'] = 'Rumble Foil Bag'
@@ -1288,6 +1349,10 @@ L['wr_dur_foil_01'] = 'Behind some supply crates.'
 
 L['options_icons_warcraft_rumble'] = 'Warcraft Rumble'
 L['options_icons_warcraft_rumble_desc'] = 'Display {object:Rumble Coin Bag} and {object:Rumble Foil Bag} locations for the {object:Warcraft Rumble} crossover promotion.'
+
+-------------------------------------------------------------------------------
+--------------------------------- AMIRDRASSIL ---------------------------------
+-------------------------------------------------------------------------------
 
 L['kaldorei_backpack_label'] = 'Kaldorei Backpack'
 L['kaldorei_bag_label'] = 'Kaldorei Bag'

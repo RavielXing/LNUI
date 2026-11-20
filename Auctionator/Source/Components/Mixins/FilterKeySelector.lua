@@ -54,7 +54,7 @@ function AuctionatorFilterKeySelectorMixin:InitializeLevels(rootDescription, lev
 
   prefix = prefix or ""
 
-  for _, category in ipairs(allCategories) do
+  for _, category in ipairs(allCategories) do 
     if not category:HasFlag("WOW_TOKEN_FLAG") and not category.implicitFilter then
       local key = prefix .. category.name
       local desc = rootDescription:CreateRadio(category.name, function()

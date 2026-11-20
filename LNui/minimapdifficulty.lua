@@ -25,9 +25,15 @@ F.CreateFS = function(parent, text, fontsize, justify, anchor, x, y)
 end
 
 local instDifficulty = _G.MinimapCluster.InstanceDifficulty
-instDifficulty:UnregisterAllEvents()
-instDifficulty:Hide()
-instDifficulty.Show = function() end
+if instDifficulty then
+    instDifficulty:Hide()
+    hooksecurefunc(instDifficulty, "Show", function(self)
+        self:Hide()
+    end)
+    hooksecurefunc(instDifficulty, "SetShown", function(self, shown)
+        if shown then self:Hide() end
+    end)
+end
 
 local Diff = CreateFrame("Frame", "EKMinimapDungeonIcon", Minimap)
 Diff:SetSize(48, 48)

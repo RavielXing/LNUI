@@ -10,8 +10,7 @@ SLASH_EA1 = "/ab"
 local f
 SlashCmdList["EA"] = function()
 	if f then
-		f:Hide()
-		f = nil
+		if f:IsVisible() then f:Hide() else f:Show() end
 	else
 		f = CreateFrame('Frame', nil, UIParent)
 		f:SetAllPoints(UIParent)

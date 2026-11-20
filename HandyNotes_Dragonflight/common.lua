@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -20,7 +23,13 @@ local Spacer = ns.reward.Spacer
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
 
+-------------------------------------------------------------------------------
+
 ns.expansion = 10
+
+-------------------------------------------------------------------------------
+------------------------------------ GROUPS -----------------------------------
+-------------------------------------------------------------------------------
 
 ns.groups.CLAN_CHEST = Group('clan_chest', 'chest_bk', {
     defaults = ns.GROUP_HIDDEN,
@@ -77,6 +86,7 @@ ns.groups.ELUSIVE_CREATURE = Group('elusive_creature', 644271, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
+        -- Only display group for skinning players
         if not ns.professions.SKINNING:HasProfession() then return false end
         return ns.Group.IsEnabled(self)
     end
@@ -131,6 +141,7 @@ ns.groups.RICH_SOIL = Group('rich_soil', 4554355, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
+        -- Only display group for herbalism players
         if not ns.professions.HERBALISM:HasProfession() then return false end
         return Group.IsEnabled(self)
     end
@@ -155,6 +166,7 @@ ns.groups.SIGNAL_TRANSMITTER = Group('signal_transmitter', 4548860, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
+        -- Only display group for engineering players
         if not ns.professions.ENGINEERING:HasProfession() then
             return false
         end
@@ -221,6 +233,8 @@ ns.groups.WAR_SUPPLY = Group('war_supplies', 'star_chest_g', {
     defaults = ns.GROUP_HIDDEN75,
     type = ns.group_types.EXPANSION
 })
+
+-------------------------------------------------------------------------------
 
 ns.groups.ANCESTOR = Group('ancestor', 135946, {
     defaults = ns.GROUP_HIDDEN,
@@ -444,14 +458,26 @@ ns.groups.JUST_ONE_MORE_THING = Group('just_one_more_thing', 1411833, {
     achievement = 19792
 })
 
+-------------------------------------------------------------------------------
+-------------------------------- DRAGON GLYPHS --------------------------------
+-------------------------------------------------------------------------------
+
 local Dragonglyph = Class('Dragonglyph', Collectible, {
     icon = 4728198,
     label = L['dragon_glyph'],
     group = ns.groups.DRAGON_GLYPH,
-    requires = ns.requirement.Quest(68795)
+    requires = ns.requirement.Quest(68795) -- Dragonriding
 })
 
 ns.node.Dragonglyph = Dragonglyph
+
+-------------------------------------------------------------------------------
+---------------------------- DRAGON CUSTOMIZATIONS ----------------------------
+-------------------------------------------------------------------------------
+
+-- This is a collection of all the open-world dragon customizations that are
+-- obtainable. Many of these are available from multiple sources, so this
+-- gives us a single easy spot to keep their data and reference it elsewhere.
 
 ns.DRAGON_CUSTOMIZATIONS = {
     RenewedProtoDrake = {
@@ -497,7 +523,7 @@ ns.DRAGON_CUSTOMIZATIONS = {
         HornedBack = Manuscript({item = 197354, quest = 69555}),
         HornedJaw = Manuscript({item = 197385, quest = 69586}),
         ImpalerHorns = Manuscript({item = 197379, quest = 69580}),
-        LoveArmor = Manuscript({item = 211812, quest = 79088}),
+        LoveArmor = Manuscript({item = 211812, quest = 79088}), -- 10.2.5
         MalevolentHorns = Manuscript({item = 202279, quest = 73056}),
         ManedCrest = Manuscript({item = 197363, quest = 69564}),
         ManedTail = Manuscript({item = 197405, quest = 69606}),
@@ -784,7 +810,7 @@ ns.DRAGON_CUSTOMIZATIONS = {
         LightBlueAndCopperArmor = Manuscript({item = 203301, quest = 73789}),
         LongChinHorn = Manuscript({item = 203309, quest = 73797}),
         LongJawHorns = Manuscript({item = 203341, quest = 73832}),
-        LunarFestivalArmor = Manuscript({item = 211868, quest = 79112}),
+        LunarFestivalArmor = Manuscript({item = 211868, quest = 79112}), -- 10.2.5
         PairedHorns = Manuscript({item = 203336, quest = 73826}),
         PlatedBrow = Manuscript({item = 203307, quest = 73795}),
         PointedNose = Manuscript({item = 203348, quest = 73839}),
@@ -875,14 +901,18 @@ ns.DRAGON_CUSTOMIZATIONS.SetCount = function(dc, count)
     end
 end
 
+-------------------------------------------------------------------------------
+------------------ DRAGONSCALE EXPEDITION: THE HIGHEST PEAKS ------------------
+-------------------------------------------------------------------------------
+
 local Flag = Class('Flag', Collectible, {
     icon = 1723999,
-    label = L['dragonscale_expedition_flag'],
-    rlabel = ns.tooltip.ReputationGain(250, 2507),
+    label = L['dragonscale_expedition_flag'], -- Dragonscale Expedition Flag
+    rlabel = ns.tooltip.ReputationGain(250, 2507), -- Dragonscale Expedition
     group = ns.groups.FLAG,
     requires = {
-        ns.requirement.Reputation(2507, 6, true),
-        ns.requirement.GarrisonTalent(2164)
+        ns.requirement.Reputation(2507, 6, true), -- Dragonscale Expedition
+        ns.requirement.GarrisonTalent(2164) -- Cartographer Flag
     },
     rewards = {
         Achievement({
@@ -897,14 +927,18 @@ local Flag = Class('Flag', Collectible, {
 
 ns.node.Flag = Flag
 
+-------------------------------------------------------------------------------
+------------------- WYRMHOLE GENERATOR - SIGNAL TRANSMITTER -------------------
+-------------------------------------------------------------------------------
+
 local SignalTransmitter = Class('SignalTransmitter', Collectible, {
     label = L['signal_transmitter_label'],
     icon = 4548860,
     note = L['signal_transmitter_note'],
     group = ns.groups.SIGNAL_TRANSMITTER,
     requires = {
-        ns.requirement.Profession(202, 2827),
-        ns.requirement.Toy(198156)
+        ns.requirement.Profession(202, 2827), -- DF Engineering
+        ns.requirement.Toy(198156) -- Wyrmhole Generator
     },
     IsEnabled = function(self)
         if not ns.PlayerHasProfession(202) then return false end
@@ -913,9 +947,13 @@ local SignalTransmitter = Class('SignalTransmitter', Collectible, {
     IsCompleted = function(self)
         return C_QuestLog.IsQuestFlaggedCompleted(self.quest[1])
     end
-})
+}) -- Wyrmhole Generator Signal Transmitter
 
 ns.node.SignalTransmitter = SignalTransmitter
+
+-------------------------------------------------------------------------------
+----------------------------- FRAGMENTS OF HISTORY ----------------------------
+-------------------------------------------------------------------------------
 
 local Fragment = Class('Fragment', Collectible, {
     icon = 134908,
@@ -927,178 +965,217 @@ local Fragment = Class('Fragment', Collectible, {
 })
 
 function Fragment.getters:note()
+    -- Ask Emilia Bellocq first
     return not C_QuestLog.IsQuestFlaggedCompleted(70231) and
                L['fragment_requirement_note']
 end
 
 ns.node.Fragment = Fragment
 
+-------------------------------------------------------------------------------
+-------------------------------- DISTURBED DIRT -------------------------------
+-------------------------------------------------------------------------------
+
 local Disturbeddirt = Class('Disturbed_dirt', Node, {
     icon = 1060570,
     label = L['disturbed_dirt'],
     group = ns.groups.DISTURBED_DIRT,
     requires = {
-        ns.requirement.Quest(70813),
-        ns.requirement.Item(191294)
+        ns.requirement.Quest(70813), -- Digging Up Treasure
+        ns.requirement.Item(191294) -- Small Expedition Shovel
     },
     rewards = {
-        Item({item = 190453}),
-        Transmog({item = 201386, slot = L['polearm']}),
-        Transmog({item = 201388, slot = L['staff']}),
-        Transmog({item = 201390, slot = L['2h_axe']}),
-        Item({item = 194540, quest = 67046}),
-        Item({item = 199061, quest = 70527}),
-        Item({item = 199066, quest = 70535}),
-        Item({item = 199068, quest = 70537}),
-        Item({item = 199062, quest = 70528}),
-        Item({item = 199067, quest = 70536}),
-        Item({item = 198852, quest = 70407}),
-        Item({item = 198843, quest = 70392}),
-        Item({item = 199065, quest = 70534}),
-        Item({item = 192055}),
-        Currency({id = 2003})
+        Item({item = 190453}), -- Spark of Ingenuity
+        Transmog({item = 201386, slot = L['polearm']}), -- Drakonid Defender's Pike
+        Transmog({item = 201388, slot = L['staff']}), -- Dragonspawn Wingtipped Staff
+        Transmog({item = 201390, slot = L['2h_axe']}), -- Devastating Drakonid Waraxe
+        Item({item = 194540, quest = 67046}), -- Nokhud Armorer's Notes
+        Item({item = 199061, quest = 70527}), -- A Guide to Rare Fish
+        Item({item = 199066, quest = 70535}), -- Letter of Caution
+        Item({item = 199068, quest = 70537}), -- Time-Lost Memo
+        Item({item = 199062, quest = 70528}), -- Ruby Gem Cluster Map
+        Item({item = 199067, quest = 70536}), -- Precious Plans
+        Item({item = 198852, quest = 70407}), -- Bear Termination Orders
+        Item({item = 198843, quest = 70392}), -- Emerald Gardens Explorer's Notes
+        Item({item = 199065, quest = 70534}), -- Sorrowful Letter
+        Item({item = 192055}), -- Dragon Isles Artifact
+        Currency({id = 2003}) -- Dragon Isles Supplies
     }
 })
 
 ns.node.Disturbeddirt = Disturbeddirt
 
+-------------------------------------------------------------------------------
+--------------------------- EXPEDITION SCOUT'S PACKS --------------------------
+-------------------------------------------------------------------------------
+
 local Scoutpack = Class('Scoutpack', Node, {
     icon = 4562583,
     label = L['scout_pack'],
     group = ns.groups.SCOUT_PACK,
-    requires = ns.requirement.Quest(70822),
+    requires = ns.requirement.Quest(70822), -- Lost Expedition Scouts
     rewards = {
-        Item({item = 191784}),
-        Mount({item = 192764, id = 1617}),
-        Transmog({item = 201387, slot = L['polearm']}),
-        Transmog({item = 201388, slot = L['staff']}),
-        Transmog({item = 201390, slot = L['2h_axe']}),
-        Transmog({item = 201392, slot = L['1h_sword']}),
-        Transmog({item = 201395, slot = L['1h_sword']}),
-        Transmog({item = 201396, slot = L['fist']}),
-        Item({item = 194540, quest = 67046}),
-        Item({item = 199061, quest = 70527}),
-        Item({item = 199066, quest = 70535}),
-        Item({item = 199068, quest = 70537}),
-        Item({item = 199062, quest = 70528}),
-        Item({item = 199067, quest = 70536}),
-        Item({item = 198852, quest = 70407}),
-        Item({item = 198843, quest = 70392}),
-        Item({item = 192055}),
-        Currency({id = 2003})
+        Item({item = 191784}), -- Dragon Shard of Knowledge
+        Mount({item = 192764, id = 1617}), -- Verdant Skitterfly
+        Transmog({item = 201387, slot = L['polearm']}), -- Dragon Knight's Halberd
+        Transmog({item = 201388, slot = L['staff']}), -- Dragonspawn Wingtipped Staff
+        Transmog({item = 201390, slot = L['2h_axe']}), -- Devastating Drakonid Waraxe
+        Transmog({item = 201392, slot = L['1h_sword']}), -- Dragon Noble's Cutlass
+        Transmog({item = 201395, slot = L['1h_sword']}), -- Dragon Wingcrest Scimitar
+        Transmog({item = 201396, slot = L['fist']}), -- Dracthyr Claw Extensions
+        Item({item = 194540, quest = 67046}), -- Nokhud Armorer's Notes
+        Item({item = 199061, quest = 70527}), -- A Guide to Rare Fish
+        Item({item = 199066, quest = 70535}), -- Letter of Caution
+        Item({item = 199068, quest = 70537}), -- Time-Lost Memo
+        Item({item = 199062, quest = 70528}), -- Ruby Gem Cluster Map
+        Item({item = 199067, quest = 70536}), -- Precious Plans
+        Item({item = 198852, quest = 70407}), -- Bear Termination Orders
+        Item({item = 198843, quest = 70392}), -- Emerald Gardens Explorer's Notes
+        Item({item = 192055}), -- Dragon Isles Artifact
+        Currency({id = 2003}) -- Dragon Isles Supplies
+        -- Currency({id = 2245}) -- Flightstones
     }
 })
 
 ns.node.Scoutpack = Scoutpack
 
+-------------------------------------------------------------------------------
+------------------------------ Magic-Bound Chest ------------------------------
+-------------------------------------------------------------------------------
+
+-- Ice Bound Chest         377540 -- cosmetics, maps,       same spawn points as Magic Bound Chest
 local MagicBoundChest = Class('MagicBoundChest', Node, {
     icon = 'chest_tl',
     label = L['magicbound_chest'] .. ' / ' .. L['ice_bound_chest'],
     group = ns.groups.MAGICBOUND_CHEST,
-    requires = ns.requirement.Reputation(2507, 16, true),
+    requires = ns.requirement.Reputation(2507, 16, true), -- Dragonscale Expedition
     rewards = {
-        Item({item = 191784}),
-        Item({item = 199062, quest = 70528}),
-        Item({item = 198843, quest = 70392}),
-        Item({item = 194540, quest = 67046}),
-        Item({item = 199067, quest = 70536}),
-        Item({item = 192055}),
-        Currency({id = 2003})
+        Item({item = 191784}), -- Dragon Shard of Knowledge
+        Item({item = 199062, quest = 70528}), -- Ruby Gem Cluster Map
+        Item({item = 198843, quest = 70392}), -- Emerald Gardens Explorer's Notes
+        Item({item = 194540, quest = 67046}), -- Nokhud Armorer's Notes
+        Item({item = 199067, quest = 70536}), -- Precious Plans
+        Item({item = 192055}), -- Dragon Isles Artifact
+        Currency({id = 2003}) -- Dragon Isles Supplies
     }
 })
 
 ns.node.MagicBoundChest = MagicBoundChest
+
+-------------------------------------------------------------------------------
+------------------------------ TUSKARR TACKLEBOX ------------------------------
+-------------------------------------------------------------------------------
 
 local TuskarrTacklebox = Class('TuskarrTacklebox', Node, {
     label = L['tuskarr_tacklebox'],
     icon = 'chest_yw',
     group = ns.groups.TUSKARR_TACKLEBOX,
     requires = {
-        ns.requirement.Reputation(2511, 27, true),
-        ns.requirement.Quest(70952)
+        ns.requirement.Reputation(2511, 27, true), -- Iskaara Tuskarr
+        ns.requirement.Quest(70952) -- Abandoned or Hidden Caches
     },
     rewards = {
-        Item({item = 194730}),
-        Item({item = 194966}),
-        Item({item = 194967}),
-        Item({item = 194968}),
-        Item({item = 194969}),
-        Item({item = 194970}),
-        Spacer(), Item({item = 199338}),
-        Item({item = 199339}),
-        Item({item = 199340}),
-        Spacer(), Item({item = 198438}),
-        Currency({id = 2003})
+        Item({item = 194730}), -- Scalebelly Mackerel
+        Item({item = 194966}), -- Thousandbite Piranha
+        Item({item = 194967}), -- Aileron Seamoth
+        Item({item = 194968}), -- Cerulean Spinefish
+        Item({item = 194969}), -- Temporal Dragonhead
+        Item({item = 194970}), -- Islefin Dorado
+        Spacer(), Item({item = 199338}), -- Copper Coin of the Isle
+        Item({item = 199339}), -- Silver Coin of the Isle
+        Item({item = 199340}), -- Gold Coin of the Isle
+        Spacer(), Item({item = 198438}), -- Draconic Recipe in a Bottle
+        Currency({id = 2003}) -- Dragon Isles Supplies
     }
 })
 
 ns.node.TuskarrTacklebox = TuskarrTacklebox
 
+-------------------------------------------------------------------------------
+---------------------------------- REED CHEST ---------------------------------
+-------------------------------------------------------------------------------
+
 ns.node.ReedChest = Class('ReedChest', Node, {
     label = L['reed_chest'],
-    icon = 'chest_yw',
+    icon = 'chest_yw', -- TODO change color
     group = ns.groups.REED_CHEST,
     rewards = {
-        Item({item = 191784}),
-        Item({item = 199061, quest = 70527}),
-        Item({item = 199068, quest = 70537}),
-        Item({item = 194540, quest = 67046}),
-        Item({item = 192055}),
-        Item({item = 200071}),
-        Currency({id = 2003})
+        Item({item = 191784}), -- Dragon Shard of Knowledge
+        Item({item = 199061, quest = 70527}), -- A Guide to Rare Fish
+        Item({item = 199068, quest = 70537}), -- Time-Lost Memo
+        Item({item = 194540, quest = 67046}), -- Nokhud Armorer's Notes
+        Item({item = 192055}), -- Dragon Isles Artifact
+        Item({item = 200071}), -- Sacred Tuskarr Totem
+        Currency({id = 2003}) -- Dragon Isles Supplies
     }
 })
+
+-------------------------------------------------------------------------------
+---------------------------- DRACTHYR SUPPLY CHEST ----------------------------
+-------------------------------------------------------------------------------
 
 ns.node.DracthyrSupplyChest = Class('DracthyrSupplyChest', Node, {
     label = L['dracthyr_supply_chest'],
     icon = 'chest_bl',
     group = ns.groups.DRACTHYR_SUPPLY_CHEST,
     rewards = {
-        Item({item = 191784}),
-        Item({item = 199061, quest = 70527}),
-        Item({item = 199066, quest = 70535}),
-        Item({item = 194540, quest = 67046}),
-        Item({item = 199068, quest = 70537}),
-        Item({item = 192055}),
-        Item({item = 200071}),
-        Currency({id = 2003})
+        Item({item = 191784}), -- Dragon Shard of Knowledge
+        Item({item = 199061, quest = 70527}), -- A Guide to Rare Fish
+        Item({item = 199066, quest = 70535}), -- Letter of Caution
+        Item({item = 194540, quest = 67046}), -- Nokhud Armorer's Notes
+        Item({item = 199068, quest = 70537}), -- Time-Lost Memo
+        Item({item = 192055}), -- Dragon Isles Artifact
+        Item({item = 200071}), -- Sacred Tuskarr Totem
+        Currency({id = 2003}) -- Dragon Isles Supplies
     }
 })
+
+-------------------------------------------------------------------------------
+------------------------------- SIMMERING CHEST -------------------------------
+-------------------------------------------------------------------------------
 
 ns.node.SimmeringChest = Class('SimmeringChest', Node, {
     label = L['simmering_chest'],
     icon = 'chest_gn',
     group = ns.groups.SIMMERING_CHEST,
     rewards = {
-        Item({item = 191784}),
-        Transmog({item = 201446, slot = L['shield']}),
-        Transmog({item = 201445, slot = L['1h_sword']}),
-        Item({item = 199061, quest = 70527}),
-        Item({item = 194540, quest = 67046}),
-        Item({item = 199068, quest = 70537}),
-        Item({item = 194486}),
-        Item({item = 192055}),
-        Item({item = 199906}),
-        Currency({id = 2003})
+        Item({item = 191784}), -- Dragon Shard of Knowledge
+        Transmog({item = 201446, slot = L['shield']}), -- Primal Revenant's Firewall
+        Transmog({item = 201445, slot = L['1h_sword']}), -- Primal Revenant's Emberblade
+        Item({item = 199061, quest = 70527}), -- A Guide to Rare Fish
+        Item({item = 194540, quest = 67046}), -- Nokhud Armorer's Notes
+        Item({item = 199068, quest = 70537}), -- Time-Lost Memo
+        Item({item = 194486}), -- Plans: Shield of the Hearth
+        Item({item = 192055}), -- Dragon Isles Artifact
+        Item({item = 199906}), -- Titan Relic
+        Currency({id = 2003}) -- Dragon Isles Supplies
     }
 })
+
+-------------------------------------------------------------------------------
+------------------------------- FROSTBOUND CHEST ------------------------------
+-------------------------------------------------------------------------------
 
 ns.node.FrostboundChest = Class('FrostboundChest', Node, {
     label = L['frostbound_chest'],
     icon = 'chest_gn',
     group = ns.groups.FROSTBOUND_CHEST,
     rewards = {
-        Item({item = 191784}),
-        Transmog({item = 201443, slot = L['shield']}),
-        Transmog({item = 201442, slot = L['1h_sword']}),
-        Item({item = 199065, quest = 70534}),
-        Item({item = 199066, quest = 70535}),
-        Item({item = 199068, quest = 70537}),
-        Item({item = 192055}),
-        Item({item = 199906}),
-        Currency({id = 2003})
+        Item({item = 191784}), -- Dragon Shard of Knowledge
+        Transmog({item = 201443, slot = L['shield']}), -- Primal Revenant's Icewall
+        Transmog({item = 201442, slot = L['1h_sword']}), -- Primal Revenant's Frostblade
+        Item({item = 199065, quest = 70534}), -- Sorrowful Letter
+        Item({item = 199066, quest = 70535}), -- Letter of Caution
+        Item({item = 199068, quest = 70537}), -- Time-Lost Memo
+        Item({item = 192055}), -- Dragon Isles Artifact
+        Item({item = 199906}), -- Titan Relic
+        Currency({id = 2003}) -- Dragon Isles Supplies
     }
 })
+
+-------------------------------------------------------------------------------
+--------------------- TO ALL THE SQUIRRELS HIDDEN TIL NOW ---------------------
+-------------------------------------------------------------------------------
 
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
@@ -1107,6 +1184,10 @@ local Squirrel = Class('Squirrel', Collectible, {
 })
 
 ns.node.Squirrel = Squirrel
+
+-------------------------------------------------------------------------------
+----------------------------- THAT'S PRETTY NEAT! -----------------------------
+-------------------------------------------------------------------------------
 
 local PrettyNeat = Class('PrettyNeat', Collectible, {
     icon = 133707,
@@ -1121,33 +1202,49 @@ local PrettyNeat = Class('PrettyNeat', Collectible, {
         end
         return true
     end
-})
+}) -- That's Pretty Neat!
 
 ns.node.PrettyNeat = PrettyNeat
+
+-------------------------------------------------------------------------------
+------------------------------ A LEGENDARY ALBUM ------------------------------
+-------------------------------------------------------------------------------
 
 local LegendaryCharacter = Class('LegendaryCharacter', Collectible, {
     icon = 1109168,
     group = ns.groups.LEGENDARY_ALBUM,
     requires = {
-        ns.requirement.Reputation(2507, 8, true),
-        ns.requirement.GarrisonTalent(2169)
+        ns.requirement.Reputation(2507, 8, true), -- Dragonscale Expedition
+        ns.requirement.GarrisonTalent(2169) -- Lucky Rock
     }
-})
+}) -- A Legendary Album
 
 ns.node.LegendaryCharacter = LegendaryCharacter
+
+-------------------------------------------------------------------------------
+---------------------- ANCIENT STONES OF THE DRAGON ISLES ---------------------
+-------------------------------------------------------------------------------
 
 local AncientStone = Class('AncientStone', Collectible, {
     label = L['ancient_stone_label'],
     icon = 134461,
     group = ns.groups.ANCIENT_STONES
-})
+}) -- Ancient Stone
 
 ns.node.AncientStone = AncientStone
 
+-------------------------------------------------------------------------------
+----------------------------- DRAGON ISLES SAFARI -----------------------------
+-------------------------------------------------------------------------------
+
 local Safari = Class('Safari', Collectible,
-    {icon = 'paw_g', group = ns.groups.SAFARI})
+    {icon = 'paw_g', group = ns.groups.SAFARI}) -- Dragon Isles Safari
 
 ns.node.Safari = Safari
+
+-------------------------------------------------------------------------------
+------------------------------- ELEMENTAL CHESTS ------------------------------
+-------------------------------------------------------------------------------
 
 local ElementalChest = Class('ElementalChest', ns.node.Treasure, {
     icon = 'chest_rd',
@@ -1165,30 +1262,44 @@ local ElementalChest = Class('ElementalChest', ns.node.Treasure, {
 
 ns.node.ElementalChest = ElementalChest
 
+-------------------------------------------------------------------------------
+------------------------------ WAR SUPPLY CRATES ------------------------------
+-------------------------------------------------------------------------------
+
 local WarSupply = Class('WarSupply', Node, {
     icon = 'star_chest_g',
     scale = 1.5,
     label = '{npc:135238}',
     rlabel = ns.GetIconLink('war_mode_swords', 16),
-    quest = {72376, 72377},
+    quest = {72376, 72377}, -- first loot of the day rewards Conquest and extra Bloody Tokens
     note = L['war_supply_chest_note'],
     requires = ns.requirement.WarMode,
     rewards = {
-        Achievement({id = 16613, criteria = {id = 1, qty = true}}),
-        Recipe({item = 201257, profession = 165}),
-        Recipe({item = 201259, profession = 165}),
-        Recipe({item = 201256, profession = 164}),
-        Recipe({item = 201258, profession = 197}),
-        Item({item = 190451}),
-        Currency({id = 2123, note = '+200'}),
-        Currency({id = 1602, note = '+60'}),
-        Currency({id = 1792, note = '+100'})
+        -- Achievement({id = 19294, criteria = {id = 1, qty = true}}), -- Tour of Duty: Emerald Dream
+        -- Achievement({id = 17851, criteria = {id = 1, qty = true}}), -- Tour of Duty: Zaralek Cavern
+        -- Achievement({id = 16592, criteria = {id = 1, qty = true}}), -- Tour of Duty: The Waking Shores
+        -- Achievement({id = 16594, criteria = {id = 1, qty = true}}), -- Tour of Duty: The Azure Span
+        -- Achievement({id = 16593, criteria = {id = 1, qty = true}}), -- Tour of Duty: Thaldraszus
+        -- Achievement({id = 16595, criteria = {id = 1, qty = true}}), -- Tour of Duty: Ohn'ahran Plains
+        -- Achievement({id = 16615, criteria = {id = 1, qty = true}}), -- Blood Bank
+        Achievement({id = 16613, criteria = {id = 1, qty = true}}), -- Finder's Keepers
+        Recipe({item = 201257, profession = 165}), -- Bloodstained Pattern: Infurious Hide
+        Recipe({item = 201259, profession = 165}), -- Bloodstained Pattern: Infurious Scales
+        Recipe({item = 201256, profession = 164}), -- Bloodstained Plans: Infurious Alloy
+        Recipe({item = 201258, profession = 197}), -- Bloodstained Pattern: Infurious Wildercloth Bolt
+        Item({item = 190451}), -- Rousing Ire
+        Currency({id = 2123, note = '+200'}), -- Bloody Tokens
+        Currency({id = 1602, note = '+60'}), -- Conquest
+        Currency({id = 1792, note = '+100'}) -- Honor
     },
     group = ns.groups.WAR_SUPPLY
 })
 
 ns.node.WarSupply = WarSupply
 
+-------------------------------------------------------------------------------
+---------------------------------- INTERVALS ----------------------------------
+-------------------------------------------------------------------------------
 ns.Intervals = ns.Intervals or {}
 
 ns.Intervals.Interval14h = Class('Interval14h', ns.Interval, {
@@ -1197,43 +1308,45 @@ ns.Intervals.Interval14h = Class('Interval14h', ns.Interval, {
         us = 1677335400,
         cn = 1676255400,
         tw = 1675701000
-    },
-    offset = 1800,
-    interval = 50400,
+    }, -- initial spawn time of the first rare to calculate other rares
+    offset = 1800, -- time between rares
+    interval = 50400, -- inverval of a single rare
     text = L['rare_14h']
 })
 
+-- Rare order of the 14h rotation, keyed by the interval id used on each node.
 ns.Intervals.Interval14hRares = {
-    [0] = {npc = 193210, map = 2025},
-    [1] = {npc = 186827, map = 2022},
-    [2] = {npc = 193251, map = 2024},
-    [3] = {npc = 193227, map = 2023},
-    [4] = {npc = 193240, map = 2025},
-    [5] = {npc = 193132, map = 2022},
-    [6] = {npc = 193234, map = 2025},
-    [7] = {npc = 193688, map = 2025, placeholder = true},
-    [8] = {npc = 193149, map = 2024},
-    [9] = {npc = 193173, map = 2023},
-    [10] = {npc = 193666, map = 2025},
-    [11] = {npc = 193120, map = 2022},
-    [12] = {npc = 193246, map = 2025},
-    [13] = {npc = 193118, map = 2022},
-    [14] = {npc = 196010, map = 2023},
-    [15] = {npc = 193146, map = 2025},
-    [16] = {npc = 186200, map = 2022},
-    [17] = {npc = 193170, map = 2023},
-    [18] = {npc = 193176, map = 2025},
-    [19] = {npc = 193228, map = 2022},
-    [20] = {npc = 193123, map = 2023},
-    [21] = {npc = 193258, map = 2025},
-    [22] = {npc = 193152, map = 2022},
-    [23] = {npc = 193269, map = 2024},
-    [24] = {npc = 193235, map = 2023},
-    [25] = {npc = 193220, map = 2025},
-    [26] = {npc = 193135, map = 2022},
-    [27] = {npc = 193212, map = 2023}
+    [0] = {npc = 193210, map = 2025}, -- Phleep
+    [1] = {npc = 186827, map = 2022}, -- Magmaton
+    [2] = {npc = 193251, map = 2024}, -- Gruffy
+    [3] = {npc = 193227, map = 2023}, -- Ronsak the Decimator
+    [4] = {npc = 193240, map = 2025}, -- Riverwalker Tamopo
+    [5] = {npc = 193132, map = 2022}, -- Amethyzar the Glittering
+    [6] = {npc = 193234, map = 2025}, -- Eldoren the Reborn
+    [7] = {npc = 193688, map = 2025, placeholder = true}, -- Phenran (not in rotation)
+    [8] = {npc = 193149, map = 2024}, -- Skag the Thrower
+    [9] = {npc = 193173, map = 2023}, -- Mikrin of the Raging Winds
+    [10] = {npc = 193666, map = 2025}, -- Rokmur
+    [11] = {npc = 193120, map = 2022}, -- Smogswog the Firebreather
+    [12] = {npc = 193246, map = 2025}, -- Matriarch Remalla
+    [13] = {npc = 193118, map = 2022}, -- O'nank Shorescour
+    [14] = {npc = 196010, map = 2023}, -- Researcher Sneakwing
+    [15] = {npc = 193146, map = 2025}, -- Treasure-Mad Trambladd
+    [16] = {npc = 186200, map = 2022}, -- Harkyn Grymstone
+    [17] = {npc = 193170, map = 2023}, -- Fulgurb
+    [18] = {npc = 193176, map = 2025}, -- Sandana the Tempest
+    [19] = {npc = 193228, map = 2022}, -- Snappy
+    [20] = {npc = 193123, map = 2023}, -- Steamgill
+    [21] = {npc = 193258, map = 2025}, -- Tempestrian
+    [22] = {npc = 193152, map = 2022}, -- Massive Magmashell
+    [23] = {npc = 193269, map = 2024}, -- Grumbletrunk
+    [24] = {npc = 193235, map = 2023}, -- Oshigol
+    [25] = {npc = 193220, map = 2025}, -- Broodweaver Araznae
+    [26] = {npc = 193135, map = 2022}, -- Azra's Prized Peony
+    [27] = {npc = 193212, map = 2023} -- Malsegan
 }
 
+-- The rare that follows this one in the rotation.
 function ns.Intervals.Interval14h:NextRare()
     if not self.id then return nil end
     local id = (self.id + 1) % 28
@@ -1249,6 +1362,7 @@ local function FormatIntervalText(self)
     local text = ns.Interval.GetText(self)
     if not text then return nil end
 
+    -- Base text is: description, blank line, countdown, clock.
     local lines = {}
     for line in (text .. '\n'):gmatch('(.-)\n') do
         if line ~= '' then lines[#lines + 1] = line end
@@ -1309,8 +1423,8 @@ function ns.Intervals.Interval14h:GetText()
         clockText = date(timeFormat, NextSpawn) .. ' ' ..
                         (L['local_time'] or 'Local Time')
     else
-        clockText = date(timeFormat, ns.ServerClockEpoch(NextSpawn)) ..
-                        ' ' .. (L['server_time'] or 'Server Time')
+        clockText = date(timeFormat, ns.ServerClockEpoch(NextSpawn)) .. ' ' ..
+                        (L['server_time'] or 'Server Time')
     end
 
     local timeBlock = label .. ' ' .. countdown .. '\n' ..
@@ -1322,7 +1436,8 @@ function ns.Intervals.Interval14h:GetText()
 
     local mapInfo = C_Map.GetMapInfo(nextRare.map)
     local zone = mapInfo and mapInfo.name or ''
-    local text = format(template, '{npc:' .. nextRare.npc .. '}', zone, timeBlock)
+    local text = format(template, '{npc:' .. nextRare.npc .. '}', zone,
+        timeBlock)
     ns.PrepareLinks(text)
     return text
 end
@@ -1339,7 +1454,9 @@ ns.Intervals.BrackenhideInterval = Class('BrackenhideInterval', ns.Interval, {
     text = L['brackenhide_rare_note']
 })
 
-function ns.Intervals.BrackenhideInterval:GetText() return FormatIntervalText(self) end
+function ns.Intervals.BrackenhideInterval:GetText()
+    return FormatIntervalText(self)
+end
 
 ns.Intervals.FeastInterval = Class('FeastInterval', ns.Interval, {
     initial = {
@@ -1369,7 +1486,13 @@ ns.Intervals.AylaagCampInterval = Class('AylaagCampInterval', ns.Interval, {
     text = L['aylaag_camp_note']
 })
 
-function ns.Intervals.AylaagCampInterval:GetText() return FormatIntervalText(self) end
+function ns.Intervals.AylaagCampInterval:GetText()
+    return FormatIntervalText(self)
+end
+
+-------------------------------------------------------------------------------
+------------------------------- ELEMENTAL STORMS ------------------------------
+-------------------------------------------------------------------------------
 
 local ELEMENTAL_STORM_AREA_POIS = {
     [7221] = 'thunderstorm',
@@ -1426,56 +1549,56 @@ local ELEMENTAL_STORM_MOB_ACHIVEMENTS = {
             qty = true,
             suffix = L['elemental_overflow_obtained_suffix']
         }
-    }),
+    }), -- Elemental Overload
     [2022] = {
-        ['thunderstorm'] = 16463,
-        ['sandstorm'] = 16465,
-        ['firestorm'] = 16466,
-        ['snowstorm'] = 16467
-    },
+        ['thunderstorm'] = 16463, -- Thunderstorms in the Waking Shores
+        ['sandstorm'] = 16465, -- Sandstorms in the Waking Shores
+        ['firestorm'] = 16466, -- Firestorms in the Waking Shores
+        ['snowstorm'] = 16467 -- Snowstorms in the Waking Shores
+    }, -- Waking Shores
     [2023] = {
-        ['thunderstorm'] = 16475,
-        ['sandstorm'] = 16477,
-        ['firestorm'] = 16478,
-        ['snowstorm'] = 16479
-    },
+        ['thunderstorm'] = 16475, -- Thunderstorms in the Ohnahran Plains
+        ['sandstorm'] = 16477, -- Sandstorms in the Ohnahran Plains
+        ['firestorm'] = 16478, -- Firestorms in the Ohnahran Plains
+        ['snowstorm'] = 16479 -- Snowstorms in the Ohnahran Plains
+    }, -- Ohn'ahran Plains
     [2024] = {
-        ['thunderstorm'] = 16480,
-        ['sandstorm'] = 16481,
-        ['firestorm'] = 16482,
-        ['snowstorm'] = 16483
-    },
+        ['thunderstorm'] = 16480, -- Thunderstorms in the Azure Span
+        ['sandstorm'] = 16481, -- Sandstorms in the Azure Span
+        ['firestorm'] = 16482, -- Firestorms in the Azure Span
+        ['snowstorm'] = 16483 -- Snowstorms in the Azure Span
+    }, -- Azure Span
     [2025] = {
-        ['thunderstorm'] = 16485,
-        ['sandstorm'] = 16486,
-        ['firestorm'] = 16487,
-        ['snowstorm'] = 16488
-    },
+        ['thunderstorm'] = 16485, -- Thunderstorms in Thaldraszus
+        ['sandstorm'] = 16486, -- Sandstorms in Thaldraszus
+        ['firestorm'] = 16487, -- Firestorms in Thaldraszus
+        ['snowstorm'] = 16488 -- Snowstorms in Thaldraszus
+    }, -- Thaldraszus
     [2085] = {
-        ['thunderstorm'] = 16485,
-        ['sandstorm'] = 16486,
-        ['firestorm'] = 16487,
-        ['snowstorm'] = 16488
-    }
+        ['thunderstorm'] = 16485, -- Thunderstorms in Thaldraszus
+        ['sandstorm'] = 16486, -- Sandstorms in Thaldraszus
+        ['firestorm'] = 16487, -- Firestorms in Thaldraszus
+        ['snowstorm'] = 16488 -- Snowstorms in Thaldraszus
+    } -- The Primalist Future
 }
 
 local ELEMENTAL_STORM_BOSS_ACHIEVEMENTS = {
     ['thunderstorm'] = Achievement({
         id = 16461,
         criteria = {55464, 55468, 55470, 55475}
-    }),
+    }), -- Stormed Off (Thunderstorm bosses only)
     ['sandstorm'] = Achievement({
         id = 16461,
         criteria = {55463, 55467, 55469, 55476}
-    }),
+    }), -- Stormed Off (Sandstorm bosses only)
     ['firestorm'] = Achievement({
         id = 16461,
         criteria = {55461, 55465, 55471, 55477}
-    }),
+    }), -- Stormed Off (Firestorm bosses only)
     ['snowstorm'] = Achievement({
         id = 16461,
         criteria = {55462, 55466, 55472, 55473, 55474, 55478}
-    })
+    }) -- Stormed Off (Snowstorm bosses only)
 }
 
 local ELEMENTAL_STORM_PET_REWARDS = {
@@ -1483,46 +1606,46 @@ local ELEMENTAL_STORM_PET_REWARDS = {
         item = 200263,
         id = 3310,
         note = L['elemental_storm_thunderstorm']
-    }),
+    }), -- Echo of the Heights
     ['sandstorm'] = Pet({
         item = 200183,
         id = 3355,
         note = L['elemental_storm_sandstorm']
-    }),
+    }), -- Echo of the Cave
     ['firestorm'] = Pet({
         item = 200255,
         id = 3289,
         note = L['elemental_storm_firestorm']
-    }),
+    }), -- Echo of the Inferno
     ['snowstorm'] = Pet({
         item = 200260,
         id = 3299,
         note = L['elemental_storm_snowstorm']
-    })
+    }) -- Echo of the Depths
 }
 
 local ELEMENTAL_STORM_FORMULA_REWARDS = {
-    ['all'] = Recipe({item = 194641, profession = 755}),
+    ['all'] = Recipe({item = 194641, profession = 755}), -- Design: Elemental Lariat
     ['thunderstorm'] = Recipe({
         item = 200911,
         profession = 333,
         note = L['elemental_storm_thunderstorm']
-    }),
+    }), -- Formula: Illusion: Primal Air
     ['sandstorm'] = Recipe({
         item = 200912,
         profession = 333,
         note = L['elemental_storm_sandstorm']
-    }),
+    }), -- Formula: Illusion: Primal Earth
     ['firestorm'] = Recipe({
         item = 200913,
         profession = 333,
         note = L['elemental_storm_firestorm']
-    }),
+    }), -- Formula: Illusion: Primal Fire
     ['snowstorm'] = Recipe({
         item = 200914,
         profession = 333,
         note = L['elemental_storm_snowstorm']
-    })
+    }) -- Formula: Illusion: Primal Frost
 }
 
 local function prepTransmog(item, slot, note)
@@ -1532,24 +1655,24 @@ end
 
 local ELEMENTAL_STORM_TRANSMOG_REWARDS = {
     ['thunderstorm'] = {
-        prepTransmog(200180, L['staff'], '{npc:193653}'),
-        prepTransmog(200170, L['bow'], '{npc:193647}'),
-        prepTransmog(200136, L['plate'], '{npc:193674}')
+        prepTransmog(200180, L['staff'], '{npc:193653}'), -- Crystallized Lightning Staff
+        prepTransmog(200170, L['bow'], '{npc:193647}'), -- Stormbringer Bow
+        prepTransmog(200136, L['plate'], '{npc:193674}') -- Monsoonic Armguards
     },
     ['sandstorm'] = {
-        prepTransmog(200231, L['shield'], '{npc:193644}'),
-        prepTransmog(200145, L['2h_sword'], '{npc:193652}')
+        prepTransmog(200231, L['shield'], '{npc:193644}'), -- Flaming Stonescale Bulwark
+        prepTransmog(200145, L['2h_sword'], '{npc:193652}') -- Hilted Monolith
     },
     ['firestorm'] = {
-        prepTransmog(200307, L['1h_axe'], '{npc:193650}'),
-        prepTransmog(200150, L['1h_mace'], '{npc:193648}'),
-        prepTransmog(200155, L['shield'], '{npc:193675}'),
-        prepTransmog(200181, L['1h_sword'], '{npc:193686}')
+        prepTransmog(200307, L['1h_axe'], '{npc:193650}'), -- Viciously Hooked Cleaver
+        prepTransmog(200150, L['1h_mace'], '{npc:193648}'), -- Infernum's Furnace
+        prepTransmog(200155, L['shield'], '{npc:193675}'), -- Haphazardly Welded Protector
+        prepTransmog(200181, L['1h_sword'], '{npc:193686}') -- Blade of Blazing Torment
     },
     ['snowstorm'] = {
-        prepTransmog(200301, L['polearm'], '{npc:193645}'),
-        prepTransmog(200311, L['1h_mace'], '{npc:193655}'),
-        prepTransmog(200250, L['warglaive'], '{npc:193677}')
+        prepTransmog(200301, L['polearm'], '{npc:193645}'), -- Reclaimed Tuskarr Harpoon
+        prepTransmog(200311, L['1h_mace'], '{npc:193655}'), -- Bonespike Mallet
+        prepTransmog(200250, L['warglaive'], '{npc:193677}') -- Frost Tipped Glaive
     }
 }
 
@@ -1605,7 +1728,7 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_MOB_ACHIVEMENTS['all'],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['all'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['all'][2], Spacer(),
-        Section(L['elemental_storm_thunderstorm']),
+        Section(L['elemental_storm_thunderstorm']), -- Thunderstorm Rewards
         getStormAchievement(self.mapID, 'thunderstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['thunderstorm'],
         ELEMENTAL_STORM_PET_REWARDS['thunderstorm'],
@@ -1615,7 +1738,8 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['thunderstorm'][3],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['thunderstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['thunderstorm'][2],
-        Spacer(), Section(L['elemental_storm_sandstorm']),
+        -- DC.RenewedProtoDrake.PurpleHair, DC.WindborneVelocidrake.SweptHorns,
+        Spacer(), Section(L['elemental_storm_sandstorm']), -- Sandstorm Rewards
         getStormAchievement(self.mapID, 'sandstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['sandstorm'],
         ELEMENTAL_STORM_PET_REWARDS['sandstorm'],
@@ -1624,7 +1748,8 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['sandstorm'][2],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['sandstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['sandstorm'][2],
-        Spacer(), Section(L['elemental_storm_firestorm']),
+        -- DC.WindborneVelocidrake.ClubTail, DC.CliffsideWylderdrake.BlackHorns,
+        Spacer(), Section(L['elemental_storm_firestorm']), -- Firestorm Rewards
         getStormAchievement(self.mapID, 'firestorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['firestorm'],
         ELEMENTAL_STORM_PET_REWARDS['firestorm'],
@@ -1635,7 +1760,8 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['firestorm'][4],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['firestorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['firestorm'][2],
-        Spacer(), Section(L['elemental_storm_snowstorm']),
+        -- DC.RenewedProtoDrake.ImpalerHorns, DC.HighlandDrake.ToothyMouth,
+        Spacer(), Section(L['elemental_storm_snowstorm']), -- Snowstorm Rewards
         getStormAchievement(self.mapID, 'snowstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['snowstorm'],
         ELEMENTAL_STORM_PET_REWARDS['snowstorm'],
@@ -1645,6 +1771,7 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['snowstorm'][3],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['snowstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['snowstorm'][2],
+        -- DC.HighlandDrake.FinnedBack, DC.CliffsideWylderdrake.FinnedCheek,
         Spacer(), ELEMENTAL_STORM_FORMULA_REWARDS['all']
     }
 end
@@ -1657,7 +1784,7 @@ hooksecurefunc(AreaPOIPinMixin, 'TryShowTooltip', function(self)
         local group = ns.groups.ELEMENTAL_STORM
         local stormType = ELEMENTAL_STORM_AREA_POIS[self.areaPoiID]
 
-        if ELEMENTAL_STORM_MOB_ACHIVEMENTS[mapID] then
+        if ELEMENTAL_STORM_MOB_ACHIVEMENTS[mapID] then -- check if current map has rewards
             if stormType and group:GetDisplay(mapID) then
                 local rewards = {
                     ELEMENTAL_STORM_MOB_ACHIVEMENTS['all'], Spacer(),
@@ -1693,14 +1820,74 @@ hooksecurefunc(AreaPOIPinMixin, 'TryShowTooltip', function(self)
     end
 end)
 
+-------------------------------------------------------------------------------
+------------------------------ ELUSIVE CREATURES ------------------------------
+-------------------------------------------------------------------------------
+
 local ElusiveCreature = ns.Class('ElusiveCreature', ns.node.Node, {
     icon = 644271,
-    requires = ns.requirement.Item(193906),
+    requires = ns.requirement.Item(193906), -- Elusive Creature Bait
     group = ns.groups.ELUSIVE_CREATURE,
     note = L['elusive_creature_note']
-})
+}) -- Elusive Creature
 
 ns.node.ElusiveCreature = ElusiveCreature
+
+-- Achievement({id = 18831, criteria = 61435}) -- Elusive Beasts of the Dragon Isles - Elusive Salamanther
+-- Achievement({id = 18831, criteria = 61438}) -- Elusive Beasts of the Dragon Isles - Elusive Proto Dragon
+-- Achievement({id = 18831, criteria = 61440}) -- Elusive Beasts of the Dragon Isles - Elusive Lava Phoenix
+-- Achievement({id = 18831, criteria = 61442}) -- Elusive Beasts of the Dragon Isles - Elusive Fiery Dreadsquall
+-- Achievement({id = 18831, criteria = 61444}) -- Elusive Beasts of the Dragon Isles - Elusive Rockfang
+-- Achievement({id = 18831, criteria = 61447}) -- Elusive Beasts of the Dragon Isles - Elusive Hornstrider
+-- Achievement({id = 18831, criteria = 61449}) -- Elusive Beasts of the Dragon Isles - Elusive Bull
+-- Achievement({id = 18831, criteria = 61451}) -- Elusive Beasts of the Dragon Isles - Elusive Ottuk
+-- Achievement({id = 18831, criteria = 61453}) -- Elusive Beasts of the Dragon Isles - Elusive Magmammoth Bull
+-- Achievement({id = 18831, criteria = 61455}) -- Elusive Beasts of the Dragon Isles - Elusive Prime Proto Dragon
+-- Achievement({id = 18831, criteria = 61457}) -- Elusive Beasts of the Dragon Isles - Elusive Elder Rockfang
+-- Achievement({id = 18831, criteria = 61459}) -- Elusive Beasts of the Dragon Isles - Elusive Rimeclaw Bear
+-- Achievement({id = 18831, criteria = 61461}) -- Elusive Beasts of the Dragon Isles - Elusive Argali
+-- Achievement({id = 18831, criteria = 61463}) -- Elusive Beasts of the Dragon Isles - Elusive Deepflayer
+-- Achievement({id = 18831, criteria = 61465}) -- Elusive Beasts of the Dragon Isles - Elusive Viper (Lava)
+-- Achievement({id = 18831, criteria = 61467}) -- Elusive Beasts of the Dragon Isles - Elusive Deepstrider
+-- Achievement({id = 18831, criteria = 61469}) -- Elusive Beasts of the Dragon Isles - Elusive Viper (Rock)
+-- Achievement({id = 18831, criteria = 61471}) -- Elusive Beasts of the Dragon Isles - Elusive Sulfurstrider
+-- Achievement({id = 18831, criteria = 61437}) -- Elusive Beasts of the Dragon Isles - Elusive Vorquin
+-- Achievement({id = 18831, criteria = 61439}) -- Elusive Beasts of the Dragon Isles - Elusive Thunder Lizard
+-- Achievement({id = 18831, criteria = 61441}) -- Elusive Beasts of the Dragon Isles - Elusive Magmammoth
+-- Achievement({id = 18831, criteria = 61443}) -- Elusive Beasts of the Dragon Isles - Elusive Snapdragon
+-- Achievement({id = 18831, criteria = 61445}) -- Elusive Beasts of the Dragon Isles - Elusive Feral Bakar
+-- Achievement({id = 18831, criteria = 61448}) -- Elusive Beasts of the Dragon Isles - Elusive Crystalspine
+-- Achievement({id = 18831, criteria = 61450}) -- Elusive Beasts of the Dragon Isles - Elusive Stonegazer
+-- Achievement({id = 18831, criteria = 61452}) -- Elusive Beasts of the Dragon Isles - Elusive Slyvern
+-- Achievement({id = 18831, criteria = 61454}) -- Elusive Beasts of the Dragon Isles - Elusive Prime Salamanther
+-- Achievement({id = 18831, criteria = 61456}) -- Elusive Beasts of the Dragon Isles - Elusive Storm Lizard
+-- Achievement({id = 18831, criteria = 61458}) -- Elusive Beasts of the Dragon Isles - Elusive Elder Slyvern
+-- Achievement({id = 18831, criteria = 61460}) -- Elusive Beasts of the Dragon Isles - Elusive Elder Armoredon
+-- Achievement({id = 18831, criteria = 61462}) -- Elusive Beasts of the Dragon Isles - Elusive Elder Argali
+-- Achievement({id = 18831, criteria = 61464}) -- Elusive Beasts of the Dragon Isles - Elusive Stoneclaw
+-- Achievement({id = 18831, criteria = 61466}) -- Elusive Beasts of the Dragon Isles - Elusive Lavafang
+-- Achievement({id = 18831, criteria = 61468}) -- Elusive Beasts of the Dragon Isles - Elusive Colossal Deepstrider
+-- Achievement({id = 18831, criteria = 61470}) -- Elusive Beasts of the Dragon Isles - Elusive Shalefang
+-- Achievement({id = 18831, criteria = 61472}) -- Elusive Beasts of the Dragon Isles - Elusive Colossal Sulfurstrider
+
+-- Achievement({id = 18832, criteria = 61473}) -- Elusive Legend of the Dragon Isles - Elusive Elder Drake
+-- X Achievement({id = 18832, criteria = 61474}) -- Elusive Legend of the Dragon Isles - Elusive Tempest Lizard
+-- X Achievement({id = 18832, criteria = 61475}) -- Elusive Legend of the Dragon Isles - Elusive Deepwater Salamanther
+-- X Achievement({id = 18832, criteria = 61476}) -- Elusive Legend of the Dragon Isles - Elusive Cliffdweller Vorquin
+-- Achievement({id = 18832, criteria = 61477}) -- Elusive Legend of the Dragon Isles - Elusive Frenzied Amberfur
+-- X Achievement({id = 18832, criteria = 61478}) -- Elusive Legend of the Dragon Isles - Elusive Crystalscale Stonecleaver
+-- X Achievement({id = 18832, criteria = 61479}) -- Elusive Legend of the Dragon Isles - Elusive Elder Frigidpelt
+-- X Achievement({id = 18832, criteria = 61480}) -- Elusive Legend of the Dragon Isles - Elusive Ferocious Titanfang
+-- Achievement({id = 18832, criteria = 61481}) -- Elusive Legend of the Dragon Isles - Elusive Proto Skyterror
+-- X Achievement({id = 18832, criteria = 61482}) -- Elusive Legend of the Dragon Isles - Elusive Flourishing Quillbloom
+-- Achievement({id = 18832, criteria = 61483}) -- Elusive Legend of the Dragon Isles - Elusive Auric Argali
+-- Achievement({id = 18832, criteria = 61484}) -- Elusive Legend of the Dragon Isles - Elusive Magma Cobra
+
+-- The ones marked with a X have been added to existing Elusive Creature nodes.
+
+-------------------------------------------------------------------------------
+---------------------------- PET: MOTE OF NASZ'URO ----------------------------
+-------------------------------------------------------------------------------
 
 ns.node.MoteOfNaszuro = Class('MoteOfNaszuro', Collectible, {
     icon = 5098442,
@@ -1708,28 +1895,32 @@ ns.node.MoteOfNaszuro = Class('MoteOfNaszuro', Collectible, {
     rewards = {Pet({item = 206040, id = 3581})}
 })
 
+-------------------------------------------------------------------------------
+--------------------------------- GRAND HUNTS ---------------------------------
+-------------------------------------------------------------------------------
+
 local GRAND_HUNT_BAG_REWARDS = {
-    Mount({item = 192791, id = 1635}),
-    Pet({item = 200276, id = 3311}),
-    Pet({item = 200290, id = 3325})
+    Mount({item = 192791, id = 1635}), -- Plainswalker Bearer
+    Pet({item = 200276, id = 3311}), -- Ohuna Companion
+    Pet({item = 200290, id = 3325}) -- Bakar Companion
 }
 
 local GRAND_HUNT_AREA_POIS = {
-    [7089] = GRAND_HUNT_BAG_REWARDS,
-    [7090] = GRAND_HUNT_BAG_REWARDS,
-    [7091] = GRAND_HUNT_BAG_REWARDS,
-    [7092] = GRAND_HUNT_BAG_REWARDS,
-    [7093] = GRAND_HUNT_BAG_REWARDS,
-    [7094] = GRAND_HUNT_BAG_REWARDS,
-    [7095] = GRAND_HUNT_BAG_REWARDS,
-    [7096] = GRAND_HUNT_BAG_REWARDS,
-    [7097] = GRAND_HUNT_BAG_REWARDS,
-    [7053] = GRAND_HUNT_BAG_REWARDS,
-    [7099] = GRAND_HUNT_BAG_REWARDS,
-    [7342] = GRAND_HUNT_BAG_REWARDS,
-    [7343] = GRAND_HUNT_BAG_REWARDS,
-    [7344] = GRAND_HUNT_BAG_REWARDS,
-    [7345] = GRAND_HUNT_BAG_REWARDS
+    [7089] = GRAND_HUNT_BAG_REWARDS, -- Western Ohnahran Plains Hunt
+    [7090] = GRAND_HUNT_BAG_REWARDS, -- Eastern Ohnahran Plains Hunt
+    [7091] = GRAND_HUNT_BAG_REWARDS, -- Southern Waking Shore
+    [7092] = GRAND_HUNT_BAG_REWARDS, -- Eastern Waking Shore
+    [7093] = GRAND_HUNT_BAG_REWARDS, -- Northern Waking Shore
+    [7094] = GRAND_HUNT_BAG_REWARDS, -- Western Azure Span Hunt
+    [7095] = GRAND_HUNT_BAG_REWARDS, -- Eastern Azure Span Hunt
+    [7096] = GRAND_HUNT_BAG_REWARDS, -- Southern Azure Span Hunt
+    [7097] = GRAND_HUNT_BAG_REWARDS, -- Southern Thaldrazus Hunt
+    [7053] = GRAND_HUNT_BAG_REWARDS, -- Northern Ohnahran Plains Hunt
+    [7099] = GRAND_HUNT_BAG_REWARDS, -- Northern Thaldraszus Hunt
+    [7342] = GRAND_HUNT_BAG_REWARDS, -- Grand Hunts (Ohnahran Plains
+    [7343] = GRAND_HUNT_BAG_REWARDS, -- Grand Hunts (The Waking Shore)
+    [7344] = GRAND_HUNT_BAG_REWARDS, -- Grand Hunts (Thaldraszus)
+    [7345] = GRAND_HUNT_BAG_REWARDS -- Grand Hunts (The Azure Span)
 }
 
 local GrandHunt = Class('GrandHunt', Collectible, {
@@ -1743,15 +1934,15 @@ local GrandHunt = Class('GrandHunt', Collectible, {
         end
         return true
     end
-})
+}) -- Grand Hunts
 
 function GrandHunt.getters:rewards()
     local rewards = {
-        Achievement({id = 16544}),
+        Achievement({id = 16544}), -- Grand Hunter
         Achievement({
             id = 16541,
             criteria = {id = 1, qty = true, suffix = L['longhunter_suffix']}
-        }),
+        }), -- Longhunter
         Achievement({
             id = 16545,
             criteria = {
@@ -1759,22 +1950,22 @@ function GrandHunt.getters:rewards()
                 qty = true,
                 suffix = L['the_best_at_what_i_do_suffix']
             }
-        }),
-        Achievement({id = 16540, criteria = self.criteria}),
+        }), -- The Best at What I Do
+        Achievement({id = 16540, criteria = self.criteria}), -- Hunt Master
         Achievement({
             id = 16543,
             criteria = {
-                55746,
-                55747,
-                55748,
-                55749,
-                55750,
-                55751,
-                55752,
-                55753,
-                55754
+                55746, -- Bakar Companion Color: Brown
+                55747, -- Bakar Companion Color: White
+                55748, -- Bakar Companion Color: Orange
+                55749, -- Bakar Companion Color: Golden Brown
+                55750, -- Bakar Companion Color: Black
+                55751, -- Ohuna Companion Color: Red
+                55752, -- Ohuna Companion Color: Dark
+                55753, -- Ohuna Companion Color: Sepia
+                55754 -- Ohuna Companion Color: Brown
             }
-        })
+        }) -- Tetrachromancer
     }
     for k, v in pairs(GRAND_HUNT_BAG_REWARDS) do table.insert(rewards, v) end
     return rewards
@@ -1784,15 +1975,19 @@ ns.node.GrandHunt = GrandHunt
 
 ns.hooks.areapoievent.Add(ns.groups.GRAND_HUNTS, GRAND_HUNT_AREA_POIS)
 
+-------------------------------------------------------------------------------
+---------------------------- RARE VIGNETTE TOOLTIPS ---------------------------
+-------------------------------------------------------------------------------
+
 hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
     if select(2, C_AddOns.IsAddOnLoaded('RareScanner')) then
         local status, result = pcall(function()
             return _G['RareScannerDB'].profiles.Default.map
                        .tooltipsOnIngameIcons
         end)
-        if status == true then
+        if status == true then -- Config found - we should respect it
             if result == true then return end
-        else
+        else -- Config not found - we should assume its "true"
             return
         end
     end
@@ -1819,18 +2014,22 @@ hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
     GameTooltip:Show()
 end)
 
+-------------------------------------------------------------------------------
+---------------------------------- DREAMSURGE ---------------------------------
+-------------------------------------------------------------------------------
+
 local Celestine = Class('Celestine', Vendor, {
     id = 210608,
     sublabel = L['dreamsurge_sublabel'],
     note = L['celestine_vendor_note'],
     rewards = {
-        Mount({item = 198824, id = 1671, count = '1000'}),
-        Toy({item = 209858, count = '500'}),
-        Toy({item = 209944, count = '500'}),
-        Pet({item = 205024, id = 3523, count = '250'}),
-        Pet({item = 205010, id = 3516, count = '250'})
+        Mount({item = 198824, id = 1671, count = '1000'}), -- Duskwing Ohuna
+        Toy({item = 209858, count = '500'}), -- Dreamsurge Remnant
+        Toy({item = 209944, count = '500'}), -- Friendsurge Defenders
+        Pet({item = 205024, id = 3523, count = '250'}), -- Cheddar
+        Pet({item = 205010, id = 3516, count = '250'}) -- Crimson Swoglet
     }
-})
+}) -- Celestine of the Harvest
 
 ns.node.Celestine = Celestine
 
@@ -1840,7 +2039,7 @@ local RenewedMagmammoth = Class('RenewedMagmammoth', Collectible, {
     vignette = 5751,
     sublabel = L['dreamsurge_sublabel'],
     rewards = {
-        Mount({item = 192807, id = 1645})
+        Mount({item = 192807, id = 1645}) -- Renewed Magmammoth
     }
 })
 
@@ -1851,21 +2050,29 @@ end
 
 ns.node.RenewedMagmammoth = RenewedMagmammoth
 
+-------------------------------------------------------------------------------
+---------------------------------- RICH SOIL ----------------------------------
+-------------------------------------------------------------------------------
+
 local RichSoil = Class('RichSoil', Node, {
     label = L['rich_soil_label'],
     icon = 4554355,
     group = ns.groups.RICH_SOIL,
     note = L['rich_soil_note']
-})
+}) -- Rich Soil
 
 ns.node.RichSoil = RichSoil
+
+-------------------------------------------------------------------------------
+----------------------------------- CLUED IN ----------------------------------
+-------------------------------------------------------------------------------
 
 local CluedIn = Class('CluedIn', Collectible, {
     icon = 618973,
     note = L['clued_in_note'],
     rewards = {
         Achievement({
-            id = 19787,
+            id = 19787, -- Clued In
             criteria = {
                 id = 1,
                 qty = true,
@@ -1878,59 +2085,71 @@ local CluedIn = Class('CluedIn', Collectible, {
 
 ns.node.CluedIn = CluedIn
 
+-------------------------------------------------------------------------------
+-------------------------------- GOGGLE WOBBLE --------------------------------
+-------------------------------------------------------------------------------
+
 local GoggleWobble = Class('GoggleWobble', Collectible, {
     id = 207763,
     icon = 133023,
     note = L['goggle_wobble_note'],
-    requires = ns.requirement.Spell(414539),
+    requires = ns.requirement.Spell(414539), -- Technoscryers
     group = ns.groups.GOGGLE_WOBBLE
-})
+}) -- Goggle Wobble
 
 ns.node.GoggleWobble = GoggleWobble
+
+-------------------------------------------------------------------------------
+----------------------------- JUST ONE MORE THING -----------------------------
+-------------------------------------------------------------------------------
 
 local JustOneMoreThing = Class('JustOneMoreThing', Collectible, {
     questCount = true,
     icon = 1411833,
     note = L['just_one_more_thing_note'],
     group = ns.groups.JUST_ONE_MORE_THING
-})
+}) -- Just One More Thing
 
 ns.node.JustOneMoreThing = JustOneMoreThing
 
+-------------------------------------------------------------------------------
+-------------------------------- WORLD BOSSES ---------------------------------
+-------------------------------------------------------------------------------
+
 ns.hooks.worldquest.Add(ns.groups.RARE, {
-    [69930] = {
-        Transmog({item = 200736, slot = L['cloth']}),
-        Transmog({item = 200739, slot = L['leather']}),
-        Transmog({item = 200740, slot = L['mail']}),
-        Transmog({item = 200742, slot = L['plate']})
+    [69930] = { -- Basrikron
+        Transmog({item = 200736, slot = L['cloth']}), -- Belt of Living Earth
+        Transmog({item = 200739, slot = L['leather']}), -- Stony Cragwalkers
+        Transmog({item = 200740, slot = L['mail']}), -- Petrified Bracelets
+        Transmog({item = 200742, slot = L['plate']}) -- Hardened Shale Breastplate
     },
-    [69929] = {
-        Transmog({item = 200687, slot = L['cloth']}),
-        Transmog({item = 200688, slot = L['leather']}),
-        Transmog({item = 200733, slot = L['mail']}),
-        Transmog({item = 200734, slot = L['plate']})
+    [69929] = { -- Strunraan
+        Transmog({item = 200687, slot = L['cloth']}), -- Stormshale Cuffs
+        Transmog({item = 200688, slot = L['leather']}), -- Tights of Twisting Winds
+        Transmog({item = 200733, slot = L['mail']}), -- Storm Chaser's Waistguard
+        Transmog({item = 200734, slot = L['plate']}) -- Striders of the Sky's Misery
     },
-    [69927] = {
-        Transmog({item = 200654, slot = L['cloth']}),
-        Transmog({item = 200660, slot = L['leather']}),
-        Transmog({item = 200661, slot = L['mail']}),
-        Transmog({item = 200663, slot = L['plate']})
+    [69927] = { -- Bazual
+        Transmog({item = 200654, slot = L['cloth']}), -- Magmatic Vestments
+        Transmog({item = 200660, slot = L['leather']}), -- Cinderfang Wrap
+        Transmog({item = 200661, slot = L['mail']}), -- Basalt Brood Stompers
+        Transmog({item = 200663, slot = L['plate']}) -- Shackles of the Dreaded Flame
     },
-    [69928] = {
-        Transmog({item = 200743, slot = L['cloth']}),
-        Transmog({item = 200744, slot = L['leather']}),
-        Transmog({item = 200745, slot = L['mail']}),
-        Transmog({item = 200746, slot = L['plate']}),
-        Transmog({item = 200763, slot = L['cloak']})
+    [69928] = { -- Liskanoth
+        Transmog({item = 200743, slot = L['cloth']}), -- Frozen Footwraps
+        Transmog({item = 200744, slot = L['leather']}), -- Glacial Bindings
+        Transmog({item = 200745, slot = L['mail']}), -- Horns of the Futurebane
+        Transmog({item = 200746, slot = L['plate']}), -- Icebound Girdle
+        Transmog({item = 200763, slot = L['cloak']}) -- Frosted Scale Drape
     },
-    [74892] = {
-        Transmog({item = 204409, slot = L['cloth']}),
-        Transmog({item = 204408, slot = L['cloth']}),
-        Transmog({item = 204418, slot = L['leather']}),
-        Transmog({item = 204419, slot = L['leather']}),
-        Transmog({item = 204426, slot = L['mail']}),
-        Transmog({item = 204425, slot = L['mail']}),
-        Transmog({item = 204431, slot = L['plate']}),
-        Transmog({item = 204432, slot = L['plate']})
+    [74892] = { -- The Zaqali Elders
+        Transmog({item = 204409, slot = L['cloth']}), -- Heatbinder's Burning Slippers
+        Transmog({item = 204408, slot = L['cloth']}), -- Gholna's Lavaborne Legwraps
+        Transmog({item = 204418, slot = L['leather']}), -- Ashen Zaralek Cuirass
+        Transmog({item = 204419, slot = L['leather']}), -- Cavernous Foliage Wristbands
+        Transmog({item = 204426, slot = L['mail']}), -- Blazestalker's Smelted Cleats
+        Transmog({item = 204425, slot = L['mail']}), -- Crown of the Twin Elders
+        Transmog({item = 204431, slot = L['plate']}), -- Epaulets of Draconic Conquest
+        Transmog({item = 204432, slot = L['plate']}) -- Vakan's Shale Greatbelt
     }
 })

@@ -17,8 +17,10 @@ function AuctionatorResultsListingMixin:Init(dataProvider)
 
   self.ScrollArea.ScrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnDataRangeChanged, self.ApplyHiding, self)
 
+  -- Create an instance of table builder - note that the ScrollFrame we reference
+  -- mixes a TableBuilder implementation in
   self.tableBuilder = AuctionatorRetailImportCreateTableBuilder()
-
+  -- Set the frame that will be used for header columns for this tableBuilder
   self.tableBuilder:SetHeaderContainer(self.HeaderContainer)
 
   self:InitializeTable()
@@ -158,12 +160,14 @@ function AuctionatorResultsListingMixin:CustomiseColumns()
       hideStates[headerText] = MoreThanOneVisible() and not hideStates[headerText]
       menu:Close()
 
+      -- End context menu stuff
       self:UpdateDimensionsForHiding()
       self:ApplyHiding()
     end, unpack(listing))
   end
 end
 
+-- Hide cells and column header
 local function SetColumnShown(column, isShown)
   column:GetHeaderFrame():SetShown(isShown)
   for _, cell in pairs(column.cells) do
@@ -171,6 +175,7 @@ local function SetColumnShown(column, isShown)
   end
 end
 
+-- Prevent hidden columns displaying and overlapping visible ones
 function AuctionatorResultsListingMixin:ApplyHiding()
   local hidingDetails = self.dataProvider:GetColumnHideStates()
   if hidingDetails == nil then
@@ -197,6 +202,7 @@ function AuctionatorResultsListingMixin:UpdateDimensionsForHiding()
   for index, column in ipairs(self.tableBuilder:GetColumns()) do
     local columnEntry = self.columnSpecification[index]
 
+    -- Import default value if hidden state not already set.
     if hidingDetails[columnEntry.headerText] == nil then
       hidingDetails[columnEntry.headerText] = columnEntry.defaultHide or false
     end
@@ -220,6 +226,8 @@ function AuctionatorResultsListingMixin:UpdateDimensionsForHiding()
     end
   end
 
+  -- Checking that at least one column will fill up empty space, if there isn't
+  -- one, the first visible column is modified to do so.
   if not anyFlexibleWidths then
     visibleColumn:SetFillConstraints(1.0, 0)
   end

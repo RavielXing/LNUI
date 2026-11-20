@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
@@ -16,12 +19,17 @@ local Toy = ns.reward.Toy
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+
 local Rare = Class('TimelessRare', ns.node.Rare)
 local RareElite = ns.node.RareElite
 
 function Rare:Render(tooltip)
     ns.node.Rare.Render(self, tooltip)
 
+    -- If two quests are given, the first is flipped the first time you ever
+    -- loot the rare and the second is the daily tracker. On the first day, you
+    -- can loot each rare twice.
     if self.quest and #self.quest == 2 then
         if not C_QuestLog.IsQuestFlaggedCompleted(self.quest[1]) then
             tooltip:AddLine(' ')
@@ -30,47 +38,53 @@ function Rare:Render(tooltip)
     end
 end
 
+-------------------------------------------------------------------------------
+
 local map = Map({id = 554, settings = true})
-local lostspirits = Map({id = 555})
+local lostspirits = Map({id = 555}) -- Cavern of Lost Spirits
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[34403250] = RareElite({
     id = 73666,
     quest = {33288, 33312},
     note = L['archiereus_note'],
-    rewards = {Achievement({id = 8714, criteria = 31})},
-    pois = {POI({42805480})}
-})
+    rewards = {Achievement({id = 8714, criteria = 31})}, -- Timeless Champion
+    pois = {POI({42805480})} -- Mistweaver Ku
+}) -- Archiereus of Flame
 
 map.nodes[62097715] = RareElite({
     id = 72775,
     quest = {33276, 33301},
     rewards = {
-        Achievement({id = 8714, criteria = 23986}),
-        Achievement({id = 8728, criteria = 24034}),
-        Pet({id = 1338, item = 104169})
+        Achievement({id = 8714, criteria = 23986}), -- Timeless Champion
+        Achievement({id = 8728, criteria = 24034}), -- Gulp Froglet
+        Pet({id = 1338, item = 104169}) -- Gulp Froglet
     },
-    pois = {POI({62097715, 63607260, 64807460, 65606980, 66806660})}
-})
+    pois = {POI({62097715, 63607260, 64807460, 65606980, 66806660})} -- Spawns
+}) -- Bufo
 
 map.nodes[25063598] = Rare({
     id = 72045,
     quest = {33318, 32966},
     note = L['chelon_note'],
     rewards = {
-        Achievement({id = 8714, criteria = 23974}),
-        Achievement({id = 8728, criteria = 24072}),
-        Toy({item = 86584})
+        Achievement({id = 8714, criteria = 23974}), -- Timeless Champion
+        Achievement({id = 8728, criteria = 24072}), -- Hardened Shell
+        Toy({item = 86584}) -- Hardened Shell
     }
-})
+}) -- Chelon
 
 map.nodes[62384384] = RareElite({
     id = 73171,
     quest = {33274, 33299},
     rewards = {
-        Achievement({id = 8714, criteria = 23996}),
-        Achievement({id = 8728, criteria = {24055, 24074}}),
-        Toy({item = 104302}),
-        Item({item = 106130})
+        Achievement({id = 8714, criteria = 23996}), -- Timeless Champion
+        Achievement({id = 8728, criteria = {24055, 24074}}), -- Blackflame Daggers, Big Bag of Herbs
+        Toy({item = 104302}), -- Blackflame Daggers
+        Item({item = 106130}) -- Big Bag of Herbs
     },
     pois = {
         Path({
@@ -78,30 +92,30 @@ map.nodes[62384384] = RareElite({
             69814461, 69044288, 66614262, 64434227, 62384384, 60624841
         })
     }
-})
+}) -- Champion of the Black Flame
 
 map.nodes[54165289] = RareElite({
     id = 73175,
     quest = {33286, 33310},
     rewards = {
-        Achievement({id = 8714, criteria = 23981}),
-        Achievement({id = 8728, criteria = {24054, 24038}}),
-        Item({item = 104299}),
-        Item({item = 104261})
+        Achievement({id = 8714, criteria = 23981}), -- Timeless Champion
+        Achievement({id = 8728, criteria = {24054, 24038}}), -- Falling Flame, Glowing Blue Ash
+        Item({item = 104299}), -- Falling Flame
+        Item({item = 104261}) -- Glowing Blue Ash
     }
-})
+}) -- Cinderfall
 
 map.nodes[43896989] = Rare({
     id = 72049,
     quest = {33319, 32967},
     note = L['cranegnasher_note'],
     rewards = {
-        Achievement({id = 8714, criteria = 23976}),
-        Achievement({id = 8728, criteria = 24041}),
-        Item({item = 104268})
+        Achievement({id = 8714, criteria = 23976}), -- Timeless Champion
+        Achievement({id = 8728, criteria = 24041}), -- Pristine Stalker Hide
+        Item({item = 104268}) -- Pristine Stalker Hide
     },
-    pois = {POI({45238400})}
-})
+    pois = {POI({45238400})} -- Fishgorged Cranes
+}) -- Cranegnasher
 
 map.nodes[26082283] = RareElite({
     id = 73281,
@@ -109,12 +123,12 @@ map.nodes[26082283] = RareElite({
     requires = ns.requirement.Item(104115),
     note = L['dread_ship_note'],
     rewards = {
-        Achievement({id = 8714, criteria = 23987}),
-        Achievement({id = 8728, criteria = 24050}),
-        Toy({item = 104294})
+        Achievement({id = 8714, criteria = 23987}), -- Timeless Champion
+        Achievement({id = 8728, criteria = 24050}), -- Rime of the Time-Lost Mariner
+        Toy({item = 104294}) -- Rime of the Time-Lost Mariner
     },
-    pois = {POI({26322792})}
-})
+    pois = {POI({26322792})} -- Cursed Gravestone
+}) -- Dread Ship Vazuvius
 
 map.nodes[30535067] = Rare({
     id = 73158,
@@ -129,15 +143,15 @@ map.nodes[30535067] = Rare({
             41074082, 42176766, 42706996, 44306167, 44755486, 45095358
         })
     }
-})
+}) -- Emerald Gander
 
 map.nodes[14215240] = RareElite({
     id = 73279,
     quest = {33289, 33313},
     note = L['evermaw_note'],
     rewards = {
-        Achievement({id = 8714, criteria = 23990}),
-        Item({item = 104115})
+        Achievement({id = 8714, criteria = 23990}), -- Timeless Champion
+        Item({item = 104115}) -- Mist-Filled Spirit Lantern
     },
     pois = {
         Path({
@@ -157,17 +171,17 @@ map.nodes[14215240] = RareElite({
             42599776, 40289655, 38019499, 35819325, 33019113
         })
     }
-})
+}) -- Evermaw
 
 map.nodes[44003400] = RareElite({
     id = 73172,
     quest = {33285, 33309},
     rewards = {
         Achievement({id = 8714, criteria = 23995}),
-        Achievement({id = 8728, criteria = 24053}),
-        Item({item = 104298, note = L['trinket']})
+        Achievement({id = 8728, criteria = 24053}), -- Ordon Death Chime
+        Item({item = 104298, note = L['trinket']}) -- Ordon Death Chime
     }
-})
+}) -- Flintlord Gairan
 
 map.nodes[64002700] = RareElite({
     id = 73282,
@@ -175,22 +189,22 @@ map.nodes[64002700] = RareElite({
     quest = {33275, 33300},
     rewards = {
         Achievement({id = 8714, criteria = 23982}),
-        Achievement({id = 8728, criteria = 24027}),
-        Pet({id = 1328, item = 104159})
+        Achievement({id = 8728, criteria = 24027}), -- Ruby Droplet
+        Pet({id = 1328, item = 104159}) -- Ruby Droplet
     },
-    pois = {POI({34305520})}
-})
+    pois = {POI({34305520})} -- Highwind Albatross
+}) -- Garnia
 
 map.nodes[62086372] = RareElite({
     id = 72970,
     quest = {33291, 33315},
     rewards = {
         Achievement({id = 8714, criteria = 23988}),
-        Achievement({id = 8728, criteria = {24039, 24040}}),
-        Toy({item = 104262}),
-        Item({item = 104263})
+        Achievement({id = 8728, criteria = {24039, 24040}}), -- Odd Polished Stone, Glinting Pile of Stone
+        Toy({item = 104262}), -- Odd Polished Stone
+        Item({item = 104263}) -- Glinting Pile of Stone
     }
-})
+}) -- Golganarr
 
 map.nodes[24805500] = Rare({
     id = 73161,
@@ -198,8 +212,8 @@ map.nodes[24805500] = Rare({
     note = L['great_turtle_furyshell_note'],
     rewards = {
         Achievement({id = 8714, criteria = 23969}),
-        Achievement({id = 8728, criteria = 24072}),
-        Toy({item = 86584})
+        Achievement({id = 8728, criteria = 24072}), -- Hardened Shell
+        Toy({item = 86584}) -- Hardened Shell
     },
     pois = {
         Path({24134948, 23174726, 22024583, 21494263}),
@@ -208,18 +222,18 @@ map.nodes[24805500] = Rare({
             22456783, 23155999, 23455775, 23584919, 23606338, 23665353,
             24565808, 24785905, 25165270, 25605832, 25645600, 25765788,
             25867230, 26045024
-        })
+        }) -- Stationary spawns
     }
-})
+}) -- Great Turtle Furyshell
 
 map.nodes[42387523] = Rare({
     id = 72909,
     quest = {33260, 33294},
     rewards = {
         Achievement({id = 8714, criteria = 23970}),
-        Achievement({id = 8728, criteria = {24047, 24046}}),
-        Pet({id = 1345, item = 104291}),
-        Item({item = 104290})
+        Achievement({id = 8728, criteria = {24047, 24046}}), -- Swarmling of Gu'chi, Sticky Silkworm Goo
+        Pet({id = 1345, item = 104291}), -- Swarmling of Gu'chi
+        Item({item = 104290}) -- Sticky Silkworm Goo
     },
     pois = {
         Path({
@@ -228,15 +242,15 @@ map.nodes[42387523] = Rare({
             40198236, 40647913, 42387523, 41467211
         })
     }
-})
+}) -- Gu'chi the Swarmbringer
 
 map.nodes[65875660] = RareElite({
     id = 73167,
     quest = {33287, 33311},
     rewards = {
         Achievement({id = 8714, criteria = 23984}),
-        Achievement({id = 8728, criteria = 24081}),
-        Mount({item = 104269, id = 561})
+        Achievement({id = 8728, criteria = 24081}), -- Reins of the Thundering Onyx Cloud Serpent
+        Mount({item = 104269, id = 561}) -- Thundering Onyx Cloud Serpent
     },
     pois = {
         Path({
@@ -246,7 +260,7 @@ map.nodes[65875660] = RareElite({
             67983779, 66533830, 65313914, 63603966, 62514052, 61364126
         })
     }
-})
+}) -- Huolon
 
 map.nodes[28764361] = RareElite({
     id = 73163,
@@ -254,8 +268,8 @@ map.nodes[28764361] = RareElite({
     note = L['imperial_python_note'],
     rewards = {
         Achievement({id = 8714, criteria = 23989}),
-        Achievement({id = 8728, criteria = 24029}),
-        Pet({item = 104161, id = 1330})
+        Achievement({id = 8728, criteria = 24029}), -- Death Adder Hatchling
+        Pet({item = 104161, id = 1330}) -- Death Adder Hatchling
     },
     pois = {
         POI({
@@ -264,7 +278,7 @@ map.nodes[28764361] = RareElite({
             50684582, 53325823
         })
     }
-})
+}) -- Imperial Python
 
 map.nodes[34046916] = Rare({
     id = 73160,
@@ -278,17 +292,17 @@ map.nodes[34046916] = Rare({
             41046615, 41203741, 43905468, 44785287, 46046378
         })
     }
-})
+}) -- Ironfur Steelhorn
 
 map.nodes[53298314] = RareElite({
     id = 73169,
     quest = {33281, 33306},
     rewards = {
         Achievement({id = 8714, criteria = 23994}),
-        Achievement({id = 8728, criteria = 24068}),
-        Toy({item = 104331})
+        Achievement({id = 8728, criteria = 24068}), -- Warning Sign
+        Toy({item = 104331}) -- Warning Sign
     }
-})
+}) -- Jakur of Ordon
 
 map.nodes[34088384] = Rare({
     id = 72193,
@@ -296,20 +310,20 @@ map.nodes[34088384] = Rare({
     note = L['karkanos_note'],
     rewards = {
         Achievement({id = 8714, criteria = 23973}),
-        Achievement({id = 8728, criteria = 24079}),
-        Item({item = 104035})
+        Achievement({id = 8728, criteria = 24079}), -- Giant Purse of Timeless Coins
+        Item({item = 104035}) -- Giant Purse of Timeless Coins
     }
-})
+}) -- Karkanos
 
 map.nodes[67254421] = Rare({
     id = 73277,
     quest = {33273, 33298},
     rewards = {
         Achievement({id = 8714, criteria = 23979}),
-        Achievement({id = 8728, criteria = 24025}),
-        Pet({id = 1323, item = 104156})
+        Achievement({id = 8728, criteria = 24025}), -- Ashleaf Spriteling
+        Pet({id = 1323, item = 104156}) -- Ashleaf Spriteling
     }
-})
+}) -- Leafmender
 
 map.nodes[18036202] = RareElite({
     id = 73166,
@@ -317,8 +331,8 @@ map.nodes[18036202] = RareElite({
     note = L['monstrous_spineclaw_note'],
     rewards = {
         Achievement({id = 8714, criteria = 23985}),
-        Achievement({id = 8728, criteria = 24033}),
-        Pet({item = 104168, id = 1337})
+        Achievement({id = 8728, criteria = 24033}), -- Spineclaw Crab
+        Pet({item = 104168, id = 1337}) -- Spineclaw Crab
     },
     pois = {
         POI({
@@ -331,7 +345,7 @@ map.nodes[18036202] = RareElite({
             70466704, 71396302
         })
     }
-})
+}) -- Monstrous Spineclaw
 
 map.nodes[60768795] = Rare({
     id = 72048,
@@ -339,10 +353,10 @@ map.nodes[60768795] = Rare({
     note = L['rattleskew_note'],
     rewards = {
         Achievement({id = 8714, criteria = 23977}),
-        Achievement({id = 8728, criteria = 24065}),
-        Item({item = 104321, note = L['trinket']})
+        Achievement({id = 8728, criteria = 24065}), -- Captain Zvezdan's Lost Leg
+        Item({item = 104321, note = L['trinket']}) -- Captain Zvezdan's Lost Leg
     }
-})
+}) -- Rattleskew
 
 lostspirits.nodes[42153233] = RareElite({
     id = 73157,
@@ -351,28 +365,28 @@ lostspirits.nodes[42153233] = RareElite({
     parent = {id = map.id, pois = {POI({43624055})}},
     rewards = {
         Achievement({id = 8714, criteria = 23980}),
-        Achievement({id = 8728, criteria = 24063}),
-        Item({item = 104313, note = L['trinket']})
+        Achievement({id = 8728, criteria = 24063}), -- Golden Moss
+        Item({item = 104313, note = L['trinket']}) -- Golden Moss
     }
-})
+}) -- Rock Moss
 
 map.nodes[59004880] = Rare({
     id = 71864,
-    quest = 32960,
+    quest = 32960, -- 33164
     note = L['spelurk_note'],
     rewards = {
         Achievement({id = 8714, criteria = 23975}),
-        Achievement({id = 8728, criteria = 24064}),
-        Item({item = 104320})
+        Achievement({id = 8728, criteria = 24064}), -- Cursed Talisman
+        Item({item = 104320}) -- Cursed Talisman
     },
     pois = {
         POI({
             22403870, 25007190, 32006150, 32603280, 33805450, 37704110,
             39607780, 42805540, 47308080, 48005120, 50407170, 52206260,
             55107290, 55305030, 55605930, 63104530, 64507230, 65405170, 68406040
-        })
+        }) -- Lost Artifact locations
     }
-})
+}) -- Spelurk
 
 lostspirits.nodes[48116069] = Rare({
     id = 72769,
@@ -381,22 +395,22 @@ lostspirits.nodes[48116069] = Rare({
     parent = {id = map.id, pois = {POI({43624055})}},
     rewards = {
         Achievement({id = 8714, criteria = 23978}),
-        Achievement({id = 8728, criteria = {24060, 24037}}),
-        Pet({id = 1348, item = 104307}),
-        Item({item = 104258})
+        Achievement({id = 8728, criteria = {24060, 24037}}), -- Jadefire Spirit, Glowing Green Ash
+        Pet({id = 1348, item = 104307}), -- Jadefire Spirit
+        Item({item = 104258}) -- Glowing Green Ash
     },
     pois = {
         POI({
             48006094, 54797178, 55633192, 62283465, 65236484, 70776311, 74443334
-        })
+        }) -- Caverns spawns
     }
-})
+}) -- Spirit of Jadefire
 
 map.nodes[71348293] = RareElite({
     id = 73704,
     quest = {33280, 33305},
     rewards = {Achievement({id = 8714, criteria = 24144})}
-})
+}) -- Stinkbraid
 
 map.nodes[54094240] = RareElite({
     id = 72808,
@@ -404,40 +418,40 @@ map.nodes[54094240] = RareElite({
     note = L['in_small_cave'],
     rewards = {
         Achievement({id = 8714, criteria = 23983}),
-        Achievement({id = 8728, criteria = 24041}),
-        Item({item = 104268})
+        Achievement({id = 8728, criteria = 24041}), -- Pristine Stalker Hide
+        Item({item = 104268}) -- Pristine Stalker Hide
     }
-})
+}) -- Tsavo'ka
 
 map.nodes[43002500] = RareElite({
     id = 73173,
     quest = {33284, 33308},
     rewards = {
         Achievement({id = 8714, criteria = 23993}),
-        Achievement({id = 8728, criteria = 24059}),
-        Item({item = 104306})
+        Achievement({id = 8728, criteria = 24059}), -- Sunset Stone
+        Item({item = 104306}) -- Sunset Stone
     }
-})
+}) -- Urdur the Cauterizer
 
 map.nodes[57617660] = RareElite({
     id = 73170,
-    quest = {33321, 33322},
+    quest = {33321, 33322}, -- 44696
     rewards = {
         Achievement({id = 8714, criteria = 23992}),
-        Achievement({id = 8728, criteria = 24058}),
-        Item({item = 104305})
+        Achievement({id = 8728, criteria = 24058}), -- Ashen Stone
+        Item({item = 104305}) -- Ashen Stone
     }
-})
+}) -- Watcher Osu
 
 map.nodes[47248803] = Rare({
     id = 72245,
     quest = {32997, 33316},
     rewards = {
         Achievement({id = 8714, criteria = 23971}),
-        Achievement({id = 8728, criteria = 24056}),
-        Item({item = 104303})
+        Achievement({id = 8728, criteria = 24056}), -- Rain Stone
+        Item({item = 104303}) -- Rain Stone
     }
-})
+}) -- Zesqua
 
 map.nodes[37797773] = Rare({
     id = 71919,
@@ -445,10 +459,14 @@ map.nodes[37797773] = Rare({
     note = L['zhugon_note'],
     rewards = {
         Achievement({id = 8714, criteria = 23972}),
-        Achievement({id = 8728, criteria = 24032}),
-        Pet({item = 104167, id = 1336})
+        Achievement({id = 8728, criteria = 24032}), -- Skunky Alemental
+        Pet({item = 104167, id = 1336}) -- Skunky Alemental
     }
-})
+}) -- Zhu-Gon Sour
+
+-------------------------------------------------------------------------------
+---------------------------------- TREASURES ----------------------------------
+-------------------------------------------------------------------------------
 
 local MossCoveredChest = Class('MossCoveredChest', Treasure, {
     label = L['moss_covered_chest'],
@@ -497,7 +515,7 @@ lostspirits.nodes[62853535] = Treasure({
     note = L['cavern_of_lost_spirits'],
     parent = {id = map.id, pois = {POI({43624055})}},
     rewards = {Achievement({id = 8729, criteria = 2})}
-})
+}) -- Skull-Covered Chest
 
 map.nodes[47602760] = Treasure({
     quest = 33210,
@@ -511,7 +529,7 @@ map.nodes[47602760] = Treasure({
             48183671, 49913713, 51603783
         })
     }
-})
+}) -- Blazing Chest
 
 local SturdyChest = Class('SturdyChest', Treasure {
     icon = 'chest_bn',
@@ -519,31 +537,35 @@ local SturdyChest = Class('SturdyChest', Treasure {
     rewards = {Achievement({id = 8729, criteria = 4})}
 })
 
-map.nodes[28203520] = SturdyChest({quest = 33204, note = L['albatros_note']})
-map.nodes[26806490] = SturdyChest({quest = 33205, note = L['albatros_note']})
-map.nodes[64607040] = SturdyChest({quest = 33206})
-map.nodes[59204950] = SturdyChest({quest = 33207, note = L['spelurk_cave']})
+map.nodes[28203520] = SturdyChest({quest = 33204, note = L['albatros_note']}) -- Sturdy Chest
+map.nodes[26806490] = SturdyChest({quest = 33205, note = L['albatros_note']}) -- Sturdy Chest
+map.nodes[64607040] = SturdyChest({quest = 33206}) -- Sturdy Chest
+map.nodes[59204950] = SturdyChest({quest = 33207, note = L['spelurk_cave']}) -- Sturdy Chest
 
 map.nodes[69503290] = Treasure({
     quest = 33208,
     label = L['smoldering_chest'],
     icon = 'chest_yw',
     rewards = {Achievement({id = 8729, criteria = 5})}
-})
+}) -- Smoldering Chest
 
 map.nodes[54007820] = Treasure({
     quest = 33209,
     label = L['smoldering_chest'],
     icon = 'chest_yw',
     rewards = {Achievement({id = 8729, criteria = 5})}
-})
+}) -- Smoldering Chest
 
 map.nodes[59164040] = Treasure({
     label = L['timeless_chest'],
     note = L['timeless_chest_note'],
     requires = ns.requirement.Item(101538),
-    rewards = {Pet({item = 104202, id = 1343})}
+    rewards = {Pet({item = 104202, id = 1343})} -- Bonkers
 })
+
+-------------------------------------------------------------------------------
+--------------------------- EXTREME TREASURE HUNTER ---------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[49676941] = Treasure({
     quest = 32969,
@@ -555,7 +577,7 @@ map.nodes[49676941] = Treasure({
         POI({51607460}),
         Path({51607460, 51157221, 51067103, 50596978, 49676941})
     }
-})
+}) -- Gleaming Treasure Chest
 
 map.nodes[53934723] = Treasure({
     quest = 32968,
@@ -564,7 +586,7 @@ map.nodes[53934723] = Treasure({
     scale = 1.5,
     rewards = {Achievement({id = 8726, criteria = 24019})},
     pois = {POI({60204590}), Path({60204590, 57804728, 55144409, 53934723})}
-})
+}) -- Rope-Bound Treasure Chest
 
 map.nodes[58506010] = Treasure({
     quest = 32971,
@@ -572,7 +594,11 @@ map.nodes[58506010] = Treasure({
     icon = 'star_chest_g',
     scale = 1.5,
     rewards = {Achievement({id = 8726, criteria = 24020})}
-})
+}) -- Mist-Covered Treasure Chest
+
+-------------------------------------------------------------------------------
+--------------------- WHERE THERE'S PIRATES, THERE'S BOOTY --------------------
+-------------------------------------------------------------------------------
 
 map.nodes[22705890] = Treasure({
     quest = 32956,
@@ -581,9 +607,9 @@ map.nodes[22705890] = Treasure({
     scale = 1.5,
     rewards = {Achievement({id = 8727, criteria = 24022})},
     pois = {
-        POI({16905710})
+        POI({16905710}) -- Cave Entrance
     }
-})
+}) -- Blackguard's Jetsam
 
 map.nodes[70608090] = Treasure({
     quest = 32970,
@@ -591,7 +617,7 @@ map.nodes[70608090] = Treasure({
     scale = 1.5,
     note = L['gleaming_treasure_satchel_note'],
     rewards = {Achievement({id = 8727, criteria = 24023})}
-})
+}) -- Gleaming Treasure Satchel
 
 map.nodes[40409300] = Treasure({
     quest = 32957,
@@ -601,10 +627,14 @@ map.nodes[40409300] = Treasure({
     note = L['sunken_treasure_note'],
     rewards = {
         Achievement({id = 8727, criteria = 24021}),
-        Achievement({id = 8728, criteria = 24024}),
-        Toy({item = 134024})
+        Achievement({id = 8728, criteria = 24024}), -- Cursed Swabby Helmet
+        Toy({item = 134024}) -- Cursed Swabby Helmet
     }
-})
+}) -- Sunken Treasure
+
+-------------------------------------------------------------------------------
+------------------------------- TIMELESS LEGENDS ------------------------------
+-------------------------------------------------------------------------------
 
 local TimelessLegends = Class('TimelessLegends', ns.node.Collectible, {
     icon = 839611,
@@ -634,6 +664,10 @@ map.nodes[32006150] = TimelessLegends()
 map.nodes[32603280] = TimelessLegends()
 map.nodes[22403870] = TimelessLegends()
 
+-------------------------------------------------------------------------------
+-------------------------------- ROLO'S RIDDLE --------------------------------
+-------------------------------------------------------------------------------
+
 local GlintingSand = Class('GlintingSand', ns.node.Collectible, {
     icon = 'peg_gn',
     label = L['glinting_sand'],
@@ -643,7 +677,7 @@ local GlintingSand = Class('GlintingSand', ns.node.Collectible, {
         return C_QuestLog.IsOnQuest(32974) or
                    C_QuestLog.IsQuestFlaggedCompleted(32974)
     end,
-    reward = Achievement({id = 8730})
+    reward = Achievement({id = 8730}) --
 })
 
 map.nodes[25596013] = GlintingSand()
@@ -670,7 +704,7 @@ map.nodes[49376940] = ns.node.Collectible({
     icon = 'peg_gn',
     quest = 32974,
     IsEnabled = function(self) return C_QuestLog.IsOnQuest(32974) end,
-    reward = Achievement({id = 8730})
+    reward = Achievement({id = 8730}) -- Rolo's Riddle
 })
 
 map.nodes[34602670] = ns.node.Collectible({
@@ -678,7 +712,7 @@ map.nodes[34602670] = ns.node.Collectible({
     icon = 'peg_gn',
     quest = 32975,
     IsEnabled = function(self) return C_QuestLog.IsOnQuest(32975) end,
-    reward = Achievement({id = 8730})
+    reward = Achievement({id = 8730}) -- Rolo's Riddle
 })
 
 map.nodes[65902330] = ns.node.Collectible({
@@ -687,71 +721,83 @@ map.nodes[65902330] = ns.node.Collectible({
     note = L['albatros_note'],
     quest = 32976,
     IsEnabled = function(self) return C_QuestLog.IsOnQuest(32976) end,
-    pois = {POI({34305520})},
-    reward = Achievement({id = 8730})
+    pois = {POI({34305520})}, -- Highwind Albatross
+    reward = Achievement({id = 8730}) -- Rolo's Riddle
 })
+
+-------------------------------------------------------------------------------
+----------------------------- TIMELESS NUTRIMENTS -----------------------------
+-------------------------------------------------------------------------------
 
 local TimelessNutriment = Class('TimelessNutriment', ns.node.Collectible,
     {icon = 608949})
 
 map.nodes[29404970] = TimelessNutriment({
     rewards = {Achievement({id = 8722, criteria = 24000})}
-})
+}) -- Ripe Crispfruit
 
 map.nodes[24405220] = TimelessNutriment({
     rewards = {Achievement({id = 8722, criteria = 24001})}
-})
+}) -- Sand-Covered Egg
 
 map.nodes[59506310] = TimelessNutriment({
     rewards = {Achievement({id = 8722, criteria = 24002})}
-})
+}) -- Charged Crystal
 
 map.nodes[54107600] = TimelessNutriment({
     rewards = {Achievement({id = 8722, criteria = 24003})}
-})
+}) -- Huge Yak Roast
 
 map.nodes[70205590] = TimelessNutriment({
     rewards = {Achievement({id = 8722, criteria = 24005})}
-})
+}) -- Roasted Seed
 
 map.nodes[48403600] = TimelessNutriment({
     rewards = {Achievement({id = 8722, criteria = 24004})}
-})
+}) -- Fire Poppy
 
 map.nodes[66387396] = TimelessNutriment({
     rewards = {Achievement({id = 8722, criteria = 24129})}
-})
+}) -- Southsea Firebrew
+
+-------------------------------------------------------------------------------
+------------------------------ EYES ON THE GROUND -----------------------------
+-------------------------------------------------------------------------------
 
 local EyesOnTheGround = Class('EyesOnTheGround', ns.node.Collectible,
     {icon = 608949})
 
 map.nodes[18505380] = EyesOnTheGround({
     rewards = {Achievement({id = 8725, criteria = 24011})}
-})
+}) -- Giant Clam
 
 map.nodes[25505520] = EyesOnTheGround({
     rewards = {Achievement({id = 8725, criteria = 24012})}
-})
+}) -- Glinting Sand
 
 map.nodes[31505020] = EyesOnTheGround({
     rewards = {Achievement({id = 8725, criteria = 24013})}
-})
+}) -- Crane Nest
 
 map.nodes[43103900] = EyesOnTheGround({
     rewards = {Achievement({id = 8725, criteria = 24014})}
-})
+}) -- Eeerie Crystal
 
 map.nodes[56607850] = EyesOnTheGround({
     rewards = {Achievement({id = 8725, criteria = 24015})}
-})
+}) -- Ordon Supplies
 
 map.nodes[72805600] = EyesOnTheGround({
     rewards = {Achievement({id = 8725, criteria = 24016})}
-})
+}) -- Firestorm Egg
 
 map.nodes[51003150] = EyesOnTheGround({
     rewards = {Achievement({id = 8725, criteria = 24017})}
-})
+}) -- Fiery Altar of Ordos
+
+-------------------------------------------------------------------------------
+-------------------------------- MISCELLANEOUS --------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[46177088] = Node({
     quest = 32961,
@@ -759,8 +805,8 @@ map.nodes[46177088] = Node({
     label = L['neverending_spritewood'],
     note = L['neverending_spritewood_note'],
     rewards = {
-        Achievement({id = 8728, criteria = 24028}),
-        Pet({item = 104160, id = 1329})
+        Achievement({id = 8728, criteria = 24028}), -- Dandelion Frolicker
+        Pet({item = 104160, id = 1329}) -- Dandelion Frolicker
     }
 })
 
@@ -771,6 +817,6 @@ lostspirits.nodes[53395699] = NPC({
     note = L['cavern_of_lost_spirits'] .. ' ' .. L['zarhym_note'],
     parent = {id = map.id, pois = {POI({43624055})}},
     rewards = {
-        Achievement({id = 8743})
+        Achievement({id = 8743}) -- Zarhym Altogether
     }
-})
+}) -- Zarhym

@@ -59,7 +59,8 @@ local function HasBuffByName(name)
         return false
     end
     if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
-        return false
+        markDataUnknown()
+        return nil
     end
     for i = 1, 40 do
         local aura = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
@@ -388,7 +389,7 @@ local function MissingEntries()
     end
 
     local function PetStateReadable()
-        if C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret and C_Secrets.ShouldUnitIdentityBeSecret("player") then
+        if C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret and C_Secrets.ShouldUnitIdentityBeSecret("pet") then
             markDataUnknown()
             return false
         end
@@ -633,10 +634,14 @@ local function MissingEntries()
         elseif not hasFortitude then
             add("缺少" .. SpellName(21562), GetIcon(21562), 21562)
         end
-        local shadow = IsSpellKnown(SHADOWFORM_SPELL_ID) and HasShadowform() or false
-        if shadow == nil then
+        local knowsShadowform = IsSpellKnown(SHADOWFORM_SPELL_ID)
+        local shadow
+        if knowsShadowform then
+            shadow = HasShadowform()
+        end
+        if knowsShadowform and shadow == nil then
             markUnknown()
-        elseif IsSpellKnown(SHADOWFORM_SPELL_ID) and not shadow then
+        elseif knowsShadowform and not shadow then
             add("缺少" .. SpellName(SHADOWFORM_SPELL_ID), GetIcon(SHADOWFORM_SPELL_ID), SHADOWFORM_SPELL_ID)
         end
     end

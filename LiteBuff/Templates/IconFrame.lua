@@ -7,26 +7,27 @@ local templates = addon.templates
 
 local function IconFrame_UpdateCooldown(self)
 	local spell = self.data and self.data.id
-	if spell then
-		local spellCooldownInfo = C_Spell.GetSpellCooldown(spell)
-		if spellCooldownInfo then
-			local start, duration, enable = spellCooldownInfo.startTime, spellCooldownInfo.duration, spellCooldownInfo.isEnabled
-			local ok = pcall(function()
-				if start and start > 0 and duration > 0 and enable then
-					self.cooldown:SetCooldown(start, duration)
-					self.cooldown:Show()
-				else
-					self.cooldown:Hide()
-				end
-			end)
-			if not ok then
-				self.cooldown:Hide()
-			end
-		else
-			self.cooldown:Hide()
-		end
+	local cooldown = self.cooldown
+	if not spell or (C_Secrets and C_Secrets.ShouldSpellCooldownBeSecret and C_Secrets.ShouldSpellCooldownBeSecret(spell)) then
+		cooldown:Hide()
+		return
+	end
+
+	local info = C_Spell.GetSpellCooldown(spell)
+	local start = info and info.startTime
+	local duration = info and info.duration
+	local enable = info and info.isEnabled
+	if issecretvalue and (issecretvalue(start) or issecretvalue(duration) or issecretvalue(enable)) then
+		cooldown:Hide()
+		return
+	end
+
+	local enabled = enable == true or (type(enable) == "number" and enable > 0)
+	if type(start) == "number" and type(duration) == "number" and start > 0 and duration > 0 and enabled then
+		cooldown:SetCooldown(start, duration)
+		cooldown:Show()
 	else
-		self.cooldown:Hide()
+		cooldown:Hide()
 	end
 end
 

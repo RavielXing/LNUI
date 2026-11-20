@@ -235,15 +235,27 @@ function AutoTurnIn:ShowQuestLevelInWatchFrame()
 end
 
 function AutoTurnIn:QuestLevelHooks()
-	local pool = GetQuestTitlePool()
-	if pool and not hookedPools[pool] then
-		hookedPools[pool] = true
-		hooksecurefunc(pool, "Acquire", function()
-			AutoTurnIn:ShowQuestLevelInLog()
-		end)
+	local profile = self.db and self.db.profile
+	if not profile then
+		return
+	end
+
+	-- 开关关着就一个钩子都不装、一个框都不建：钩子体即使用开关提前 return，
+	-- 也会把插件代码插进暴雪执行流，从而可能弄脏追踪器的延迟排版（#882）。
+	if profile.questlevel then
+		local pool = GetQuestTitlePool()
+		if pool and not hookedPools[pool] then
+			hookedPools[pool] = true
+			hooksecurefunc(pool, "Acquire", function()
+				AutoTurnIn:ShowQuestLevelInLog()
+			end)
+		end
 		self:ShowQuestLevelInLog()
 	end
-	self:ShowQuestLevelInWatchFrame()
+
+	if profile.watchlevel then
+		self:ShowQuestLevelInWatchFrame()
+	end
 
 	if not questLevelEvents then
 		questLevelEvents = CreateFrame("Frame")

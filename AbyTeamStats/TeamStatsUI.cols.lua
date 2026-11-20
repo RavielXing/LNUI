@@ -1,114 +1,54 @@
 local _, TS = ...
 local L = TS.L
 
-function TS.GetDynamicColumnsForCuttingEdge()
-    local tab = TS.TABS[TS.Frame().tabIdx]
-    if not tab.dynamic_columns then return tab.ids, tab.names, tab.tips, tab.widths end
-
-    local dynamic_ids = {}
-    local dynamic_names = {}
-    local dynamic_tips = {}
-    local dynamic_widths = {}
-    local completed_columns = {}
-
-    if not TS.ui_names or not TS.db.players then
-        return tab.ids, tab.names, tab.tips, tab.widths
-    end
-
-    for _, name in ipairs(TS.ui_names) do
-        local player = TS.db.players[name]
-        if player and player.stats then
-            for i, idData in ipairs(tab.ids) do
-                local completed = false
-                if type(idData) == "table" then
-                    for _, id in ipairs(idData) do
-                        local statId = TS.mirror[id]
-                        if statId and player.stats[statId] and player.stats[statId] > 0 then
-                            completed = true
-                            break
-                        end
-                    end
-                else
-                    local statId = TS.mirror[idData]
-                    if statId and player.stats[statId] and player.stats[statId] > 0 then
-                        completed = true
-                    end
-                end
-                if completed then
-                    completed_columns[i] = true
-                end
-            end
-        end
-    end
-
-    for i, idData in ipairs(tab.ids) do
-        if completed_columns[i] then
-            table.insert(dynamic_ids, idData)
-            table.insert(dynamic_names, tab.names[i])
-            table.insert(dynamic_tips, tab.tips[i])
-            table.insert(dynamic_widths, tab.widths[i])
-        end
-    end
-
-    if #dynamic_ids == 0 then
-        table.insert(dynamic_ids, tab.ids[1])
-        table.insert(dynamic_names, tab.names[1])
-        table.insert(dynamic_tips, tab.tips[1])
-        table.insert(dynamic_widths, tab.widths[1])
-    end
-
-    return dynamic_ids, dynamic_names, dynamic_tips, dynamic_widths
+local function StatProgress(player, id)
+    local statId = TS.mirror[id]
+    if not statId or not player.stats then return 0 end
+    return tonumber(player.stats[statId]) or 0
 end
 
-function TS.GetDynamicColumnsForKeystone()
-    local tab = TS.TABS[TS.Frame().tabIdx]
+function TS.GetDynamicColumns(tab)
     if not tab.dynamic_columns then return tab.ids, tab.names, tab.tips, tab.widths end
 
-    local dynamic_ids = {}
-    local dynamic_names = {}
-    local dynamic_tips = {}
-    local dynamic_widths = {}
-    local completed_columns = {}
+    local ids, names, tips, widths = {}, {}, {}, {}
+    local completed = {}
+    local keepScore = tab.dynamic_columns == "keystone"
 
-    if not TS.ui_names or not TS.db.players then
-        return tab.ids, tab.names, tab.tips, tab.widths
-    end
-
-    for _, name in ipairs(TS.ui_names) do
-        local player = TS.db.players[name]
-        if player and player.stats then
-            for i, idData in ipairs(tab.ids) do
-                local completed = false
-                if idData ~= 0 then
-                    local statId = TS.mirror[idData]
-                    if statId and player.stats[statId] and player.stats[statId] > 0 then
-                        completed = true
+    if TS.ui_names and TS.db and TS.db.players then
+        for _, name in ipairs(TS.ui_names) do
+            local player = TS.db.players[name]
+            if player and player.stats then
+                for i, idData in ipairs(tab.ids) do
+                    if not completed[i] then
+                        local done = false
+                        if type(idData) == "table" then
+                            for _, id in ipairs(idData) do
+                                if StatProgress(player, id) > 0 then done = true break end
+                            end
+                        elseif idData ~= 0 then
+                            done = StatProgress(player, idData) > 0
+                        end
+                        completed[i] = done or nil
                     end
-                end
-                if completed then
-                    completed_columns[i] = true
                 end
             end
         end
     end
 
     for i, idData in ipairs(tab.ids) do
-        if completed_columns[i] or idData == 0 then
-            table.insert(dynamic_ids, idData)
-            table.insert(dynamic_names, tab.names[i])
-            table.insert(dynamic_tips, tab.tips[i])
-            table.insert(dynamic_widths, tab.widths[i])
+        if completed[i] or (keepScore and idData == 0) then
+            ids[#ids+1] = idData
+            names[#names+1] = tab.names[i]
+            tips[#tips+1] = tab.tips[i]
+            widths[#widths+1] = tab.widths[i]
         end
     end
 
-    if #dynamic_ids == 0 then
-        table.insert(dynamic_ids, tab.ids[1])
-        table.insert(dynamic_names, tab.names[1])
-        table.insert(dynamic_tips, tab.tips[1])
-        table.insert(dynamic_widths, tab.widths[1])
+    if #ids == 0 then
+        ids[1], names[1], tips[1], widths[1] = tab.ids[1], tab.names[1], tab.tips[1], tab.widths[1]
     end
 
-    return dynamic_ids, dynamic_names, dynamic_tips, dynamic_widths
+    return ids, names, tips, widths
 end
 
 local ExtraColumnCreator = function(col, btn, idx)
@@ -118,44 +58,31 @@ local ExtraColumnCreator = function(col, btn, idx)
 end
 
 local ExtraColumnUpdater = function(line, widget, idx, colIdx)
-    local tab = TS.TABS[TS.Frame().tabIdx]
-    local text, r, g, b = "", 1, 1, 1
     local ids = widget.ids
-if tab.tab == "坚韧钥石（第1赛季）" then
+    local tab = TS.TABS[TS.Frame().tabIdx or 1]
+    local text, r, g, b = "", 1, 1, 1
+
     if ids == 0 then
-        local player = line.player
-        local score = player.mscore or 0
-        local color = C_ChallengeMode.GetDungeonScoreRarityColor(score)
-        text, r, g, b = score, color.r, color.g, color.b
-    else
-            text = TeamStatsUI_GetAchievementOrStaticText(line.player, ids)
-            if text == "?" then
-                r,g,b = 0.5,0.5,0.5
-            elseif text == "-" then
-                r,g,b = 1,0.2,0.2
-            else
-                r,g,b = 0.5,1,0.5
-            end
+        local score = tonumber(line.player.mscore)
+        if score then
+            local color = C_ChallengeMode.GetDungeonScoreRarityColor(score) or HIGHLIGHT_FONT_COLOR
+            text, r, g, b = score, color.r, color.g, color.b
+        else
+            text, r, g, b = "?", 0.5, 0.5, 0.5
         end
     elseif tab.special == "season_mythic" then
-        if ids == 0 then
-            local player = line.player
-            local color = C_ChallengeMode.GetDungeonScoreRarityColor(player.mscore or 0)
-            text, r, g, b = player.mscore or "?", color.r, color.g, color.b
-        else
-            local data = TS.temp_data[line.player_name]
-            data = data and data["mythic"]
-            if data then
-                text = data[ids] or "-"
-                if text == "-" then
-                    r,g,b = 1,0.2,0.2
-                end
-            else
-                text, r, g, b = "?", 0.5,0.5,0.5
+        local data = TS.temp_data[line.player_name]
+        data = data and data["mythic"]
+        if data then
+            text = data[ids] or "-"
+            if text == "-" then
+                r,g,b = 1,0.2,0.2
             end
+        else
+            text, r, g, b = "?", 0.5,0.5,0.5
         end
     elseif type(ids) == "table" then
-        local progress, max, total = TeamStatsUI_GetAchievementOrStaticText(line.player, ids)
+        local progress, max = TeamStatsUI_GetAchievementOrStaticText(line.player, ids)
         if progress == 0 then
             text,r,g,b = "-",1,0.2,0.2
         elseif tab.any_done then
@@ -216,7 +143,7 @@ function TS.SetupColumns(f)
     local targetBtnOnEnter = function(self)
         if self.line.player and self.line.player.unknown then
             self.tooltipLines = self.tooltipLines or {}
-            self.tooltipLines[1] = self.line.player.name or "未知目标"
+            self.tooltipLines[1] = self.line.player.name or UNKNOWNOBJECT
             self.tooltipLines[2] = "无法安全读取该成员"
             CoreUIShowTooltip(self, "ANCHOR_LEFT")
         else
@@ -236,16 +163,67 @@ function TS.SetupColumns(f)
         if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
         self.line:UnlockHighlight()
     end
-    local legendBtnOnEnter = function(self)
-        self.line:LockHighlight()
-        if not self._link then return end
-        ShoppingTooltip1:SetOwner(self, "ANCHOR_LEFT");
-        ShoppingTooltip1:SetHyperlink(self._link);
-        ShoppingTooltip1:Show();
+
+    local function onSelectClick(self)
+        local line = self:GetParent()
+        local player = TS.db.players[line.player_name]
+        if player then
+            player.selected = self:GetChecked()
+        end
     end
-    local legendBtnOnLeave = function(self)
-        if ShoppingTooltip1:GetOwner() == self then ShoppingTooltip1:Hide() end
-        self.line:UnlockHighlight()
+
+    local function onSelectAllClick(self)
+        local state = self:GetChecked()
+        for i=1,#TS.ui_names do
+            local player = TS.db.players[TS.ui_names[i]]
+            if player then
+                player.selected = state
+            end
+        end
+        f.scroll.update()
+    end
+
+    local function onNameUpdate(line, widget, idx, colIdx)
+        local fullName = TS.ui_names[idx]
+        if not InCombatLockdown() then
+            local target = line.target
+            if not target or target:GetObjectType() ~= "Button" then
+                target = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
+                target.line = line
+                target:RegisterForClicks("AnyUp", "AnyDown")
+                target:SetAttribute("type", "macro")
+                target:SetAttribute("ctrl-type1", "macro")
+                target:SetFrameStrata("HIGH")
+                target:SetScript("OnEnter", targetBtnOnEnter)
+                target:SetScript("OnLeave", targetBtnOnLeave)
+                line.target = target
+            end
+            target:ClearAllPoints()
+            target:SetParent(line)
+            target:SetPoint("TOPLEFT", line, "TOPLEFT", TS.cols[1].width+2, 0)
+            target:SetPoint("BOTTOMRIGHT", line, 0, 0)
+            if not (line.player and line.player.unknown) and fullName and fullName:find("%-") then
+                target:SetAttribute("macrotext", "/target "..fullName)
+                target:SetAttribute("ctrl-macrotext1", "/cleartarget\n/target "..fullName.."\n/run if UnitExists('target') and CanInspect('target') then InspectUnit('target') else U1Message('无法观察 "..fullName.."') end")
+            else
+                target:SetAttribute("macrotext", "")
+                target:SetAttribute("ctrl-macrotext1", "/run U1Message('无效的玩家名称')")
+            end
+            target:Show()
+        end
+        if line.player and line.player.unknown then
+            widget:SetText(line.player.name or UNKNOWNOBJECT)
+            widget:SetTextColor(0.5, 0.5, 0.5)
+        elseif TS.names[TS.ui_names[idx]] then
+            CoreUISetTextWithClassColor(widget, line.player.name, line.player.class)
+        else
+            if not line.player.name then
+                widget:SetText(TS.ui_names[idx]:gsub("%-.+$", ""))
+            else
+                widget:SetText(line.player.name)
+            end
+            widget:SetTextColor(0.5, 0.5, 0.5)
+        end
     end
 
     TS.cols = {
@@ -253,24 +231,14 @@ function TS.SetupColumns(f)
             header = function(btn, col)
                 local cb = WW(btn):CheckButton(nil, "UICheckButtonTemplate"):Size(24,24):BL(0,-3):un()
                 CoreUIEnableTooltip(cb, "全选/取消全选", "选择玩家用于发布通告")
-                cb:SetScript("OnClick", function(self)
-                    local state = self:GetChecked();
-                    for i=1,#TS.ui_names do
-                        if TS.db.players[TS.ui_names[i]] then
-                            TS.db.players[TS.ui_names[i]].selected = state;
-                        end
-                    end
-                    f.scroll.update();
-                end)
+                cb:SetScript("OnClick", onSelectAllClick)
             end,
             headerSpan = 1,
             width = 20,
             offset = {1,-2},
             create = function(col,b,idx)
-                TS.UIPlayerSelected = TS.UIPlayerSelected or function(self) self:GetParent().player.selected = self:GetChecked() end
-                return b:CheckButton(nil, "UICheckButtonTemplate"):Size(col.width,20):SetScript("OnClick", TS.UIPlayerSelected);
+                return b:CheckButton(nil, "UICheckButtonTemplate"):Size(col.width,20):SetScript("OnClick", onSelectClick);
             end,
-            layout = function(parent) end,
             update = function(line, widget, idx, colIdx)
                 widget:SetChecked(not not line.player.selected);
             end,
@@ -285,48 +253,7 @@ function TS.SetupColumns(f)
                 if TS.currSort > 0 or force then return r else return not r end
             end,
             create = function(col,btn,idx) return btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"):SetJustifyH("CENTER"):Size(col.width, 24) end,
-            update = function(line, widget, idx, colIdx)
-                local fullName = TS.ui_names[idx]
-                if not InCombatLockdown() then
-                    local target = line.target
-                    if not target or target:GetObjectType() ~= "Button" then
-                        target = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
-                        target.line = line
-                        target:RegisterForClicks("AnyUp", "AnyDown")
-                        target:SetAttribute("type", "macro")
-                        target:SetAttribute("ctrl-type1", "macro")
-                        target:SetFrameStrata("HIGH")
-                        target:SetScript("OnEnter", targetBtnOnEnter)
-                        target:SetScript("OnLeave", targetBtnOnLeave)
-                        line.target = target
-                    end
-                    target:ClearAllPoints()
-                    target:SetParent(line)
-                    target:SetPoint("TOPLEFT", line, "TOPLEFT", TS.cols[1].width+2, 0)
-                    target:SetPoint("BOTTOMRIGHT", line, 0, 0)
-                    if not (line.player and line.player.unknown) and fullName and fullName:find("%-") then
-                        target:SetAttribute("macrotext", "/target "..fullName)
-                        target:SetAttribute("ctrl-macrotext1", "/cleartarget\n/target "..fullName.."\n/run if UnitExists('target') and CanInspect('target') then InspectUnit('target') else U1Message('无法观察 "..fullName.."') end")
-                    else
-                        target:SetAttribute("macrotext", "")
-                        target:SetAttribute("ctrl-macrotext1", "/run U1Message('无效的玩家名称')")
-                    end
-                    target:Show()
-                end
-                if line.player and line.player.unknown then
-                    widget:SetText(line.player.name or "未知目标")
-                    widget:SetTextColor(0.5, 0.5, 0.5)
-                elseif TS.names[TS.ui_names[idx]] then
-                    CoreUISetTextWithClassColor(widget, line.player.name, line.player.class)
-                else
-                    if not line.player.name then
-                        widget:SetText(TS.ui_names[idx]:gsub("%-.+$", ""))
-                    else
-                        widget:SetText(line.player.name)
-                    end
-                    widget:SetTextColor(0.5, 0.5, 0.5)
-                end
-            end,
+            update = onNameUpdate,
         },
         {
             width = 40,
@@ -367,7 +294,7 @@ function TS.SetupColumns(f)
             update = function(line, widget, idx, colIdx)
                 local player = line.player
                 local talent = player.talent1
-                CoreUISetTextWithClassColor(widget, talent and talent:sub(1,6) or (player.inspected and "无" or "?"), line.player.class)
+                CoreUISetTextWithClassColor(widget, talent and talent:sub(1,6) or (player.inspected and "无" or "?"), player.class)
                 if not player.inspected then widget:SetTextColor(0.5,0.5,0.5,1) end
             end,
         },
@@ -383,17 +310,12 @@ function TS.SetupColumns(f)
             create = function(col,btn,idx) return btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"):SetJustifyH("CENTER"):Size(col.width, 24) end,
             update = function(line, widget, idx, colIdx)
                 local player = line.player
-                local gems = "|cff7f7f7f(?)|r"
-                if player.gem_info then
-                    local _, _, count = player.gem_info:find("%d/(%d)")
-                    count = count or 0
-                    gems = "|cffffffff("..count..")|r"
-                end
                 widget:SetText(player.gs and format("%s%.1f", (player.bad and "|cffffd200*|r" or ""), player.gs) or "?")
-                if not player.gsGot then widget:SetTextColor(0.5,0.5,0.5) else widget:SetTextColor(1,1,1) end
-
-                local r, b, g = U1GetInventoryLevelColor(player.gs)
-                if not player.gsGot then widget:SetTextColor(0.5,0.5,0.5,1) else widget:SetTextColor(r,b,g) end
+                if not player.gsGot then widget:SetTextColor(0.5,0.5,0.5)
+                else
+                    local r, g, b = U1GetInventoryLevelColor(player.gs)
+                    widget:SetTextColor(r,g,b)
+                end
             end
         },
         {
@@ -414,13 +336,12 @@ function TS.SetupColumns(f)
                     local s = ""
                     for i=1, #VBOSSES, 2 do
                         local id, bossname = VBOSSES[i], VBOSSES[i+1]
-                        local statId = TS.mirror[id]
-                        local text = stats and stats[statId] or 0
+                        local text = tonumber(stats and stats[TS.mirror[id]]) or 0
                         s = s .. (text > 0 and "|cff7fff7f" or "|cff959697") .. bossname .. "|r"
                     end
                     widget:SetText(s)
                 end
-            end
+            end,
         },
         {
             header = "钥石评分",
@@ -436,7 +357,7 @@ function TS.SetupColumns(f)
             update = function(line, widget, idx, colIdx)
                 local player = line.player
                 widget:SetText(player.mscore or "?")
-                local color = C_ChallengeMode.GetDungeonScoreRarityColor(player.mscore or 0)
+                local color = C_ChallengeMode.GetDungeonScoreRarityColor(player.mscore or 0) or HIGHLIGHT_FONT_COLOR
                 widget:SetTextColor(color.r, color.g, color.b)
             end
         },
@@ -464,8 +385,6 @@ function TS.SetupColumns(f)
     end
 
     f.headers={}
-    local TAB_OFFSET = -1
-    local left = 2
     for i, col in ipairs(TS.cols) do
         if i>TS.NUM_FIX_COLUMNS and not TS.NUM_FIX_HEADERS then TS.NUM_FIX_HEADERS=#f.headers end
         if col.header then
@@ -481,6 +400,5 @@ function TS.SetupColumns(f)
                 CoreUIEnableTooltip(btn, type(col.header)=="string" and col.header or "说明", col.tip)
             end
         end
-        left = left + col.offset[1] + (col.width or TS.DEFAULT_COL_WIDTH)
     end
 end

@@ -1,8 +1,16 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local print = print
 function addonTable.Utilities.Message(text)
   print(LINK_FONT_COLOR:WrapTextInColorCode("Baganator") .. ": " .. text)
+end
+
+function addonTable.Utilities.InitFrameWithMixin(parent, mixin)
+  local f = CreateFrame("Frame", nil, parent)
+  Mixin(f, mixin)
+  f:OnLoad()
+  return f
 end
 
 do
@@ -20,6 +28,7 @@ do
 
   local AddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 
+  -- Necessary because cannot nest EventUtil.ContinueOnAddOnLoaded
   function addonTable.Utilities.OnAddonLoaded(addonName, callback)
     if select(2, AddOnLoaded(addonName)) then
       xpcall(callback, CallErrorHandler)

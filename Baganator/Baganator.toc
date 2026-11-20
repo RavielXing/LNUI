@@ -8,7 +8,7 @@
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## ExcludeLoadGameType: wowhack
-## Version: 862
+## Version: 866
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
@@ -56,6 +56,7 @@ Transfers\AddToTrade.lua
 ItemViewCommon\Utilities.lua
 ItemViewCommon\Search.lua
 ItemViewCommon\Search.xml
+ItemViewCommon\Buttons.lua
 ItemViewCommon\ItemButton.lua
 ItemViewCommon\ItemButton.xml
 ItemViewCommon\Pools.lua

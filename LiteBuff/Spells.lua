@@ -150,6 +150,10 @@ function addon:ResolveSpellID(buff)
 	end
 end
 
+function addon:AreUnitAurasSecret(unit)
+	return unit ~= "player" and C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() and true or false
+end
+
 function addon:GetUnitBuffTimer(unit, buff, mine)
 	if not unit or not buff then
 		return
@@ -172,7 +176,7 @@ function addon:GetUnitBuffTimer(unit, buff, mine)
 		return
 	end
 
-	if unit ~= "player" and C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
+	if self:AreUnitAurasSecret(unit) then
 		return
 	end
 

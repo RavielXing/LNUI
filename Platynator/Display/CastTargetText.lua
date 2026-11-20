@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.Display.CastTargetTextMixin = {}

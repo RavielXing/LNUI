@@ -1,7 +1,8 @@
 local _, LiteBuff = ...
 local L = LiteBuff.L
 
-local iconID = C_Spell.GetSpellInfo(150544).iconID
+local mountSpellInfo = C_Spell.GetSpellInfo(150544)
+local iconID = mountSpellInfo and mountSpellInfo.iconID
 
 local button = LiteBuff:CreateActionButton('IntelliMount', '智能坐骑', nil, nil, 'DUAL')
 button:SetFlyProtect('type1', 'macro', 'type2', 'macro')

@@ -11,8 +11,7 @@
 ## Notes: 自动获取全团成员的平均装备等级/韧性/副本击杀次数统计,以列表的方式集中呈现。
 ## Author: warbaby(爱不易)
 ## SavedVariables: TeamStatsDB
-## SavedVariablesPerCharacter: TeamStatsPCDB
-## Version: 20261101
+## Version: 20261119
 
 Libs\LibInspectLess-1.0.lua
 
@@ -23,3 +22,4 @@ TeamStats.lua
 TeamStatsUI.ann.lua
 TeamStatsUI.cols.lua
 TeamStatsUI.lua
+CfgAbyTeamStats.lua

@@ -3,7 +3,6 @@
     <Include file="..\..\!!!163UI!!!\Configs\CfgExample.lua"/>
     <Include file="..\..\!BaudErrorFrame\Cfg!BaudErrorFrame.lua"/>
     <Include file="..\..\163UI_CombatTimer\Cfg163UI_CombatTimer.lua"/>
-    <Include file="..\..\163UI_MoreOptions\Cfg163UI_MoreOptions.lua"/>
     <Include file="..\..\AngryKeystones\CfgAngryKeystones.lua"/>
     <Include file="..\..\AutoTurnIn\CfgAutoTurnIn.lua"/>
     <Include file="..\..\BlizzMove\CfgBlizzMove.lua"/>

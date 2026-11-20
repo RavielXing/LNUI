@@ -1,3 +1,4 @@
+﻿local L = _G.LNuiL or function(key) return key end
 local ADDON_NAME = "ChatTimestampCopy"
 local LINK_NAME = 'chattscopy'
 local LINK_LEN = #LINK_NAME
@@ -7,10 +8,11 @@ local strsub, strfind, strgsub = string.sub, string.find, string.gsub
 local format = string.format
 local GetCVar, SetCVar = GetCVar, SetCVar
 local CreateFrame = CreateFrame
-local wipe = wipe
 
 local function IsSecretString(str)
     if type(str) ~= "string" then return false end
+    local compat = _G.LNuiChatCompat
+    if compat then return compat:IsOpaqueValue(str) end
     return not pcall(function() str:gsub("", "") end)
 end
 
@@ -140,6 +142,7 @@ local function showTimestampsCvar()
     end
 
     local cvalue = GetCVar("showTimestamps")
+    if not cvalue or IsSecretString(cvalue) then return end
     cvalue = CleanTextForCopy(cvalue)
     if cvalue == _G.LNuiChat_TSC_Old then return end
     _G.LNuiChat_TSC_Old = cvalue
@@ -154,6 +157,14 @@ local function showTimestampsCvar()
     _G.LNuiChat_TSC_Updating = true
     SetCVar("showTimestamps", format("|cff959697|H%s:-1|h%s|h|r", LINK_NAME, cvalue))
     _G.LNuiChat_TSC_Updating = false
+
+    local applied = GetCVar("showTimestamps")
+    if type(applied) == "string" and not IsSecretString(applied) and not strfind(applied, LINK_NAME, 1, true) then
+        if not _G.LNuiChat_TSC_Warned then
+            _G.LNuiChat_TSC_Warned = true
+            print(L("|cff19CCF9[老农聊天条]:|r |cffff7d7d当前客户端不允许改写时间戳设置，时间戳点击复制已失效|r"))
+        end
+    end
 end
 
 local function Initialize()
@@ -188,7 +199,7 @@ end
 _G.ChatTimestampCopy = {
     Enable = function()
         if not FeatureAvailable() then
-            print("|cff19CCF9[老农聊天条]:|r |cffff7d7d时间戳点击复制功能在当前客户端不可用|r")
+            print(L("|cff19CCF9[老农聊天条]:|r |cffff7d7d时间戳点击复制功能在当前客户端不可用|r"))
             return
         end
         local db = GetDB()

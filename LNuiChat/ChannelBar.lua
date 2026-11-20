@@ -1,3 +1,4 @@
+﻿local L = _G.LNuiL or function(key) return key end
 local addonName = ...
 local ChannelBar = _G.ChannelBar
 if not ChannelBar then
@@ -39,6 +40,13 @@ end
 local function SafeChatEditSendText(editBox, chatType)
     if ChatEdit_SendText then
         securecall(ChatEdit_SendText, editBox, chatType)
+    end
+end
+
+local function SafeChatEditActivateChat(editBox)
+    local activate = _G.ChatEdit_ActivateChat
+    if activate then
+        securecall(activate, editBox)
     end
 end
 
@@ -126,6 +134,8 @@ local DEFAULT_SKIN = "BLIZZARD"
 local DB = nil
 local activeButtons = ChannelBar.activeButtons or {}
 ChannelBar.activeButtons = activeButtons
+local buttonRegistry = {}
+local communityKeys = {}
 local countdownState = {isCounting = false, timerHandle = nil, trigger = nil}
 local rebuildDebounce = nil
 
@@ -155,6 +165,14 @@ local function Print(msg, color)
     print(LNicon .. "|cff" .. color .. "[老农聊天条]:|r " .. msg)
 end
 
+-- 大脚世界频道只存在于简体客户端；繁体/英文客户端自动关闭该按钮与屏蔽状态
+local function IsWorldChannelSupported()
+    local ok, loc = pcall(function() return GetLocale() end)
+    if not ok or type(loc) ~= "string" or loc == "" then return true end
+    return loc == "zhCN"
+end
+_G.LNuiChat_IsWorldChannelSupported = IsWorldChannelSupported
+
 local function GetDB()
     if DB then return DB end
     if not _G.LNuiChatDB then
@@ -166,7 +184,9 @@ local function GetDB()
     if db.hasMoved == nil then db.hasMoved = false end
     if db.iconMode == nil then db.iconMode = true end
     if db.layout == nil then db.layout = "horizontal" end
-    if db.worldBlockEnabled ~= nil then ChannelBar.worldBlockEnabled = db.worldBlockEnabled end
+    if db.worldBlockEnabled ~= nil then
+        ChannelBar.worldBlockEnabled = (db.worldBlockEnabled == true) and IsWorldChannelSupported() or false
+    end
     if db.scale == nil then db.scale = 1 end
     if db.skinStyle == nil then db.skinStyle = DEFAULT_SKIN end
     DB = db
@@ -174,15 +194,22 @@ local function GetDB()
 end
 
 local function FindChannelByKeyword(keyword)
-    for i = 1, 20 do
+    local scanMax = 20
+    if GetNumDisplayChannels then
+        local n = GetNumDisplayChannels()
+        if n and n > scanMax then scanMax = n end
+    end
+    for i = 1, scanMax do
         local id, name = GetChannelName(i)
         if id and id > 0 and name and type(name) == "string" then
-            local okFind = true
-            if type(issecretvalue) == "function" then
+            local readable = true
+            if Compat then
+                readable = Compat:CanReadValue(name)
+            elseif type(issecretvalue) == "function" then
                 local ok, secret = pcall(issecretvalue, name)
-                okFind = ok and not secret
+                readable = ok and not secret
             end
-            if okFind then
+            if readable then
                 local okMatch, found = pcall(str_find, name, keyword)
                 if okMatch and found then return id, name end
             end
@@ -215,6 +242,7 @@ local function GetSkinStyle()
 end
 
 local function IsVisible(key)
+    if key == "world" and not IsWorldChannelSupported() then return false end
     local db = GetDB()
     if db.visible[key] == nil then
         if key == "newbie" or key == "trade" or key == "lfg" then return false end
@@ -290,9 +318,10 @@ local function ToggleWorldBlock(btn)
             end
         end
     end
-    local statusText = ChannelBar.worldBlockEnabled and "|cffff0000【已屏蔽】|r" or "|cff00ff00【未屏蔽】|r"
-    local actionText = ChannelBar.worldBlockEnabled and "不再接收大脚世界频道消息！" or "恢复接收大脚世界频道消息！"
-    print(LNicon .. "|cff19CCF9[老农聊天条]:|r 大脚世界频道 " .. statusText .. " - " .. actionText)
+    local statusText = ChannelBar.worldBlockEnabled and ("|cffff0000" .. L("【已屏蔽】") .. "|r")
+        or ("|cff00ff00" .. L("【未屏蔽】") .. "|r")
+    local actionText = ChannelBar.worldBlockEnabled and L("不再接收大脚世界频道消息！") or L("恢复接收大脚世界频道消息！")
+    print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. string.format(L("%s %s - %s"), L("大脚世界频道"), statusText, actionText))
 end
 
 local ALL_BUTTONS = {
@@ -312,23 +341,18 @@ local ALL_BUTTONS = {
             if C_PartyInfo and C_PartyInfo.DoReadyCheck then C_PartyInfo.DoReadyCheck()
             elseif DoReadyCheck then DoReadyCheck() end
         end)
-        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 就位确认失败") end
-    end, rightFunc=function()
-        local ok = pcall(function()
-            if C_PartyInfo and C_PartyInfo.DoCountdown then HandleCountdown(10, "Right") end
-        end)
-        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败") end
+        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("就位确认失败")) end
     end, tooltip="左键：就位确认\n右键双击：离开队伍"},
     {key="countdown", text="倒", func=function()
         local ok = pcall(function()
             if C_PartyInfo and C_PartyInfo.DoCountdown then HandleCountdown(5, "Left") end
         end)
-        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败") end
+        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("倒计时失败")) end
     end, rightFunc=function()
         local ok = pcall(function()
             if C_PartyInfo and C_PartyInfo.DoCountdown then HandleCountdown(10, "Right") end
         end)
-        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败") end
+        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("倒计时失败")) end
     end, tooltip="左键：5秒倒计时\n右键：10秒倒计时"},
     {key="roll", text="骰", func=function() RandomRoll(1,100) end, rightFunc=function() if GroupLootHistoryFrame then GroupLootHistoryFrame:Show() end end, tooltip="左键：Roll点\n右键：掷骰记录"},
     {key="copy", text="复", func=function()
@@ -336,7 +360,7 @@ local ALL_BUTTONS = {
         else if ChatCopy then ChatCopy:CopyFromFrame() end end
     end, rightFunc=function()
         if _G.LNuiChat_ToggleMemo then _G.LNuiChat_ToggleMemo()
-        else print(LNicon .. "|cff19CCF9[老农聊天条]:|r 备忘笔记模块未加载！") end
+        else print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("备忘笔记模块未加载！")) end
     end, tooltip="左键：历史聊天\n右键：备忘笔记"},
     {key="emote", text="表", func=function() if LNuiChatEmote then LNuiChatEmote.Toggle() end end, rightFunc=function() if _G.LNuiChatEmoteSearch then _G.LNuiChatEmoteSearch.Toggle() end end, tooltip="左键：表情图标\n右键：表情动作"},
     {key="stats", text="属", isStats=true, feature="StatsReport", func=function()
@@ -346,7 +370,7 @@ local ALL_BUTTONS = {
     end, tooltip="左键：属性通报到当前频道\n右键：属性通报到小队\nShift+左键：通报到团队\nShift+右键：通报到公会\nAlt+左键：密语当前目标\n中键：通报到大脚世界频道"},
     {key="reload", text="重", func=function() ReloadUI() end, rightFunc=function()
         if not IsInInstance() then ResetInstances()
-        else print(LNicon .. "|cff19CCF9[老农聊天条]:|r 副本中无法重置副本！") end
+        else print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("副本中无法重置副本！")) end
     end, tooltip="左键双击：重载\n右键：重置副本"},
 }
 
@@ -535,7 +559,7 @@ end
 function ChannelBar:SetButtonVisible(key, show)
     local db = GetDB()
     db.visible[key] = show
-    self:ScheduleRebuild()
+    self:BuildActive()
 end
 
 function ChannelBar:GetAllButtonConfigs()
@@ -547,7 +571,7 @@ function ChannelBar:GetAllButtonConfigs()
 end
 function ChannelBar:GetButtonVisibility() return GetDB().visible end
 
-function ChannelBar:UpdateColors()
+function ChannelBar:ApplyColors()
     RefreshColorScheme()
     for _, btn in ipairs(activeButtons) do
         if btn and btn.cfgText then
@@ -560,8 +584,12 @@ function ChannelBar:UpdateColors()
             end
         end
     end
-    local schemeName = ChannelBar.colorScheme == "COLORFUL" and "彩色" or "默认金色"
-    Print("已切换到" .. schemeName .. "方案！")
+end
+
+function ChannelBar:UpdateColors()
+    self:ApplyColors()
+    local schemeName = L(ChannelBar.colorScheme == "COLORFUL" and "彩色" or "默认金色")
+    Print(string.format(L("已切换到%s方案！"), tostring(schemeName)))
 end
 
 function ChannelBar:SetIconMode(enabled)
@@ -575,11 +603,23 @@ function ChannelBar:GetIconMode()
     return db.iconMode ~= false
 end
 
+function ChannelBar:Relayout()
+    local layout = GetLayout()
+    local count = #activeButtons
+    RelayoutButtons()
+    if layout == "vertical" then
+        self:SetSize(BUTTON_SIZE, math.max(10, count * BUTTON_SIZE + (count - 1) * BUTTON_GAP))
+    else
+        self:SetSize(math.max(10, count * BUTTON_SIZE + (count - 1) * BUTTON_GAP), BUTTON_SIZE)
+    end
+    if _G.LNuiChat_UpdateInputPosition then _G.LNuiChat_UpdateInputPosition() end
+end
+
 function ChannelBar:SetLayout(layout)
     local db = GetDB()
     db.layout = layout
-    self:ScheduleRebuild()
-    Print("已切换到" .. (layout == "vertical" and "竖向" or "横向") .. "排列！")
+    self:Relayout()
+    Print(string.format(L("已切换到%s排列！"), L(layout == "vertical" and "竖向" or "横向")))
 end
 
 function ChannelBar:GetLayout() return GetLayout() end
@@ -599,8 +639,8 @@ function ChannelBar:SetSkinStyle(style)
     local db = GetDB()
     db.skinStyle = style or DEFAULT_SKIN
     self:ScheduleRebuild()
-    local styleName = style == "ELVUI" and "ELVUI扁平" or (style == "TRANSPARENT" and "透明风格" or (style == "DROPDOWN" and "现代亮黑" or "暴雪经典"))
-    Print("已切换到" .. styleName .. "皮肤风格！")
+    local styleName = L(style == "ELVUI" and "ELVUI扁平" or (style == "TRANSPARENT" and "透明风格" or (style == "DROPDOWN" and "现代亮黑" or "暴雪经典")))
+    Print(string.format(L("已切换到%s皮肤风格！"), tostring(styleName)))
 end
 
 function ChannelBar:GetSkinStyle() return GetSkinStyle() end
@@ -620,7 +660,7 @@ function HandleCountdown(seconds, trigger)
         if cd.timerHandle then cd.timerHandle:Cancel() end
         C_PartyInfo.DoCountdown(0)
         cd.isCounting = false; cd.timerHandle = nil; cd.trigger = nil
-        Print("倒计时已取消！")
+        Print(L("倒计时已取消！"))
     else
         if cd.isCounting then
             if cd.timerHandle then cd.timerHandle:Cancel() end
@@ -753,7 +793,7 @@ local function BtnOnEnter_Dropdown(self)
     local cfg = self.cfg
     if cfg and cfg.tooltip then
         GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT", 0, 5)
-        GameTooltip:SetText(cfg.tooltip, 1,1,1,1,true)
+        GameTooltip:SetText(L(cfg.tooltip), 1,1,1,1,true)
         GameTooltip:Show()
     end
     wowStyle2Refresh(self)
@@ -772,7 +812,7 @@ local function BtnOnEnter_Flat(self, cfg, skin, isTransparent)
     end
     if cfg.tooltip then
         GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT", 0, 5)
-        GameTooltip:SetText(cfg.tooltip, 1,1,1,1,true)
+        GameTooltip:SetText(L(cfg.tooltip), 1,1,1,1,true)
         GameTooltip:Show()
     end
 end
@@ -791,7 +831,7 @@ end
 local function BtnOnEnter_Blizzard(self, cfg)
     if cfg.tooltip then
         GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT", 0, 5)
-        GameTooltip:SetText(cfg.tooltip, 1,1,1,1,true)
+        GameTooltip:SetText(L(cfg.tooltip), 1,1,1,1,true)
         GameTooltip:Show()
     end
 end
@@ -800,8 +840,11 @@ local function BtnOnLeave_Blizzard() GameTooltip:Hide() end
 
 local function WorldBtnOnEnter(self, skin, isElvUI, isTransparent, isDropdown)
     GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT", 0, 5)
-    local status = ChannelBar.worldBlockEnabled and "|cffff0000【已屏蔽】|r" or "|cff00ff00【未屏蔽】|r"
-    GameTooltip:SetText("左键单击：世界频道发言\nShift+左键：切换屏蔽/接收\n右键单击：加入/离开频道\n\n当前状态：" .. status .. "\n注意：屏蔽时消息不会保留", 1,1,1,1,true)
+    local status = ChannelBar.worldBlockEnabled and ("|cffff0000" .. L("【已屏蔽】") .. "|r") or ("|cff00ff00" .. L("【未屏蔽】") .. "|r")
+    GameTooltip:SetText(L("左键单击：世界频道发言\nShift+左键：切换屏蔽/接收\n右键单击：加入/离开频道"), 1,1,1,1,true)
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(L("当前状态：") .. status)
+    GameTooltip:AddLine(L("注意：屏蔽时消息不会保留"))
     if isElvUI or isTransparent then
         if self.SetBackdropBorderColor then self:SetBackdropBorderColor(0.8, 0.6, 0.1, 1) end
     end
@@ -840,25 +883,25 @@ local function HandleWorldButtonClick(btn, button, cfg)
             if id and id > 0 then
                 if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
                 OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
-            else Print("未加入大脚世界频道，右键点击加入！") end
+            else Print(L("未加入大脚世界频道，右键点击加入！")) end
         end
     elseif button == "RightButton" then
         if IsInMythicPlus() then
-            Print("史诗钥匙地下城中无法加入/离开频道！")
+            Print(L("史诗钥匙地下城中无法加入/离开频道！"))
             return
         end
 
         local id, name = GetChannelName("大脚世界频道")
         local editBox = ChatEdit_ChooseBoxForSend()
         if not editBox then
-            Print("无法获取聊天输入框！")
+            Print(L("无法获取聊天输入框！"))
             return
         end
 
         if not name then
             editBox:SetText("/join 大脚世界频道")
             securecall(ChatEdit_SendText, editBox, 1)
-            Print("已加入大脚世界频道！")
+            Print(L("已加入大脚世界频道！"))
         else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
@@ -866,14 +909,14 @@ local function HandleWorldButtonClick(btn, button, cfg)
                 editBox:SetText("/leave 大脚世界频道")
             end
             securecall(ChatEdit_SendText, editBox, 1)
-            Print("已离开大脚世界频道！")
+            Print(L("已离开大脚世界频道！"))
         end
     end
 end
 
 local function HandleNewbieButtonClick(button, cfg)
     if button == "RightButton" and IsInMythicPlus() then
-        Print("史诗钥匙地下城中无法加入/离开频道！")
+        Print(L("史诗钥匙地下城中无法加入/离开频道！"))
         return
     end
 
@@ -881,14 +924,14 @@ local function HandleNewbieButtonClick(button, cfg)
     if button == "RightButton" then
         local editBox = ChatEdit_ChooseBoxForSend()
         if not editBox then
-            Print("无法获取聊天输入框！")
+            Print(L("无法获取聊天输入框！"))
             return
         end
 
         if not id then
             editBox:SetText("/join 新手聊天")
             securecall(ChatEdit_SendText, editBox, 1)
-            Print("已加入新手聊天频道！")
+            Print(L("已加入新手聊天频道！"))
         else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
@@ -896,19 +939,19 @@ local function HandleNewbieButtonClick(button, cfg)
                 editBox:SetText("/leave 新手聊天")
             end
             securecall(ChatEdit_SendText, editBox, 1)
-            Print("已离开新手聊天频道！")
+            Print(L("已离开新手聊天频道！"))
         end
     else
         if id and id > 0 then
             if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
             OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
-        else Print("未加入新手聊天频道，右键点击加入！") end
+        else Print(L("未加入新手聊天频道，右键点击加入！")) end
     end
 end
 
 local function HandleTradeButtonClick(button)
     if button == "RightButton" and IsInMythicPlus() then
-        Print("史诗钥匙地下城中无法加入/离开频道！")
+        Print(L("史诗钥匙地下城中无法加入/离开频道！"))
         return
     end
 
@@ -916,14 +959,14 @@ local function HandleTradeButtonClick(button)
     if button == "RightButton" then
         local editBox = ChatEdit_ChooseBoxForSend()
         if not editBox then
-            Print("无法获取聊天输入框！")
+            Print(L("无法获取聊天输入框！"))
             return
         end
 
         if not id then
             editBox:SetText("/join 交易")
             securecall(ChatEdit_SendText, editBox, 1)
-            Print("已加入交易频道！")
+            Print(L("已加入交易频道！"))
         else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
@@ -931,19 +974,19 @@ local function HandleTradeButtonClick(button)
                 editBox:SetText("/leave 交易")
             end
             securecall(ChatEdit_SendText, editBox, 1)
-            Print("已离开交易频道！")
+            Print(L("已离开交易频道！"))
         end
     else
         if id and id > 0 then
             if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
             OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
-        else Print("未加入交易频道，右键点击加入！") end
+        else Print(L("未加入交易频道，右键点击加入！")) end
     end
 end
 
 local function HandleLFGButtonClick(button)
     if button == "RightButton" and IsInMythicPlus() then
-        Print("史诗钥匙地下城中无法加入/离开频道！")
+        Print(L("史诗钥匙地下城中无法加入/离开频道！"))
         return
     end
 
@@ -951,14 +994,14 @@ local function HandleLFGButtonClick(button)
     if button == "RightButton" then
         local editBox = ChatEdit_ChooseBoxForSend()
         if not editBox then
-            Print("无法获取聊天输入框！")
+            Print(L("无法获取聊天输入框！"))
             return
         end
 
         if not id then
             editBox:SetText("/join 寻求组队")
             securecall(ChatEdit_SendText, editBox, 1)
-            Print("已加入寻求组队频道！")
+            Print(L("已加入寻求组队频道！"))
         else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
@@ -966,13 +1009,13 @@ local function HandleLFGButtonClick(button)
                 editBox:SetText("/leave 寻求组队")
             end
             securecall(ChatEdit_SendText, editBox, 1)
-            Print("已离开寻求组队频道！")
+            Print(L("已离开寻求组队频道！"))
         end
     else
         if id and id > 0 then
             if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
             OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
-        else Print("未加入寻求组队频道，右键点击加入！") end
+        else Print(L("未加入寻求组队频道，右键点击加入！")) end
     end
 end
 
@@ -982,7 +1025,7 @@ local function HandleGeneralButtonClick(button)
         if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
         OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
     else
-        Print("未加入综合频道！")
+        Print(L("未加入综合频道！"))
     end
 end
 
@@ -992,7 +1035,7 @@ local function HandleCountdownButtonClick(button)
     local ok = pcall(function()
         if C_PartyInfo and C_PartyInfo.DoCountdown then HandleCountdown(seconds, trigger) end
     end)
-    if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败") end
+    if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("倒计时失败")) end
 end
 
 local function HandleReadyButtonClick(btn, button)
@@ -1005,9 +1048,9 @@ local function HandleReadyButtonClick(btn, button)
                 if IsInGroup() then
                     if C_PartyInfo and C_PartyInfo.LeaveParty then C_PartyInfo.LeaveParty()
                     elseif LeaveParty then LeaveParty() end
-                else print(LNicon .. "|cff19CCF9[老农聊天条]:|r 不在队伍中！") end
+                else print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("不在队伍中！")) end
             end)
-            if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 离开队伍失败") end
+            if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("离开队伍失败")) end
         else
             btn.lastRightClickTime = now
             if btn.rightClickTimer then btn.rightClickTimer:Cancel() end
@@ -1020,7 +1063,7 @@ local function HandleReadyButtonClick(btn, button)
             if C_PartyInfo and C_PartyInfo.DoReadyCheck then C_PartyInfo.DoReadyCheck()
             elseif DoReadyCheck then DoReadyCheck() end
         end)
-        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r 就位确认失败") end
+        if not ok then print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L("就位确认失败")) end
     end
 end
 
@@ -1328,6 +1371,12 @@ function ChannelBar:RefreshCommunityButtons()
     end
 end
 
+local function GetRenderIconMode(cfg)
+    if cfg.isCommunity then return false end
+    if GetDB().iconMode == false then return false end
+    return ICONS[cfg.text] ~= nil
+end
+
 local function CreateButton(cfg, prevBtn)
     local skinKey = GetSkinStyle()
     local skin = SKIN_STYLES[skinKey] or SKIN_STYLES[DEFAULT_SKIN]
@@ -1352,7 +1401,7 @@ local function CreateButton(cfg, prevBtn)
     btn.cfgText = cfg.text
     btn.cfg = cfg
 
-    local iconData = ICONS[cfg.text]
+    local iconData = (not cfg.isCommunity) and ICONS[cfg.text] or nil
     local db = GetDB()
     local useIconMode = db.iconMode ~= false
 
@@ -1366,7 +1415,7 @@ local function CreateButton(cfg, prevBtn)
         btn.iconTexture = icon
         btn.isIconMode = true
     else
-        btn:SetText(cfg.text)
+        btn:SetText(L(cfg.text))
         btn:SetNormalFontObject(skin.font)
         btn:SetHighlightFontObject(skin.font)
         local color = GetColorForText(cfg.text)
@@ -1454,13 +1503,13 @@ local function CreateButton(cfg, prevBtn)
     if cfg.key == "stats" then btn:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp")
     else btn:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
 
-    if cfg.text == "重" then btn.lastClickTime = 0 end
+    if cfg.key == "reload" then btn.lastClickTime = 0 end
     if cfg.key == "ready" then btn.lastRightClickTime = 0; btn.rightClickTimer = nil end
 
     btn:SetScript("OnClick", function(self, button)
         if self._justDragged then return end
         if IsControlKeyDown() then return end
-        if cfg.text == "重" and button == "LeftButton" then
+        if cfg.key == "reload" and button == "LeftButton" then
             local now = GetTime()
             if now - self.lastClickTime <= 0.3 then self.lastClickTime = 0; ReloadUI()
             else self.lastClickTime = now end
@@ -1471,7 +1520,7 @@ local function CreateButton(cfg, prevBtn)
         if cfg.isGeneral then HandleGeneralButtonClick(button); return end
         if cfg.isTrade then HandleTradeButtonClick(button); return end
         if cfg.isLFG then HandleLFGButtonClick(button); return end
-        if cfg.text == "倒" then HandleCountdownButtonClick(button); return end
+        if cfg.key == "countdown" then HandleCountdownButtonClick(button); return end
         if cfg.key == "ready" then HandleReadyButtonClick(self, button); return end
         if cfg.key == "stats" then HandleStatsButtonClick(button); return end
         if cfg.isCommunity then HandleCommunityButtonClick(self, button, cfg); return end
@@ -1510,7 +1559,7 @@ local function CreateButton(cfg, prevBtn)
             local db = GetDB()
             db.pos = {x=ChannelBar:GetLeft(), y=ChannelBar:GetBottom()}
             db.hasMoved = true
-            Print("位置已保存！")
+            Print(L("位置已保存！"))
             if _G.LNuiChat_UpdateInputPosition then _G.LNuiChat_UpdateInputPosition() end
             return
         end
@@ -1519,6 +1568,10 @@ local function CreateButton(cfg, prevBtn)
             StopButtonDrag(true)
         end
     end)
+
+    btn._skinStyle = GetSkinStyle()
+    btn._renderIcon = iconData and useIconMode and true or false
+    buttonRegistry[cfg.key] = btn
 
     return btn
 end
@@ -1682,81 +1735,139 @@ function ChannelBar:UpdateDefaultIndicator()
     end
 end
 
-function ChannelBar:Rebuild()
-    for _, btn in ipairs(activeButtons) do
-        if btn then btn:Hide(); btn:SetParent(nil) end
+function ChannelBar:EnsureButton(cfg)
+    local btn = buttonRegistry[cfg.key]
+    if btn then
+        local sameCfg = (btn.cfg == cfg)
+        if not sameCfg and btn.cfg then
+            sameCfg = btn.cfg.text == cfg.text and btn.cfg.channelTarget == cfg.channelTarget
+        end
+        if sameCfg and btn._skinStyle == GetSkinStyle() and btn._renderIcon == GetRenderIconMode(cfg) then
+            btn.cfg = cfg
+            btn.cfgText = cfg.text
+            return btn
+        end
+        btn:Hide()
+        btn:SetParent(nil)
+        buttonRegistry[cfg.key] = nil
     end
-    wipe(activeButtons)
-    RefreshCommunityInfoList()
+    btn = CreateButton(cfg, nil)
+    btn:Hide()
+    buttonRegistry[cfg.key] = btn
+    return btn
+end
 
-    local prev = nil
-    local count = 0
-    local layout = GetLayout()
+function ChannelBar:CleanupButtons()
+    local valid = {}
+    for _, key in ipairs(communityKeys) do valid[key] = true end
+    local staleKeys
+    for key in pairs(buttonRegistry) do
+        if string.sub(key, 1, 5) == "comm_" and not valid[key] then
+            staleKeys = staleKeys or {}
+            staleKeys[#staleKeys + 1] = key
+        end
+    end
+    if not staleKeys then return end
+    for _, key in ipairs(staleKeys) do
+        local btn = buttonRegistry[key]
+        buttonRegistry[key] = nil
+        if btn then
+            btn:Hide()
+            btn:SetParent(nil)
+        end
+    end
+end
+
+function ChannelBar:BuildActive()
     local order = GetButtonOrder()
-    local communityInserted = false
-
+    local list = {}
     local worldVisible = false
+
     for _, key in ipairs(order) do
         local cfg = GetCfgByKey(key)
-        if cfg and key == "world" and IsVisible(cfg.key) then
+        if cfg and key == "world" and IsVisible(key) and FeatureAvailable(cfg.feature) then
             worldVisible = true
             break
         end
     end
 
+    local function Add(key)
+        local btn = buttonRegistry[key]
+        if btn then list[#list + 1] = btn end
+    end
+
+    local communityInserted = false
     for _, key in ipairs(order) do
         local cfg = GetCfgByKey(key)
-        if cfg and IsVisible(cfg.key) and FeatureAvailable(cfg.feature) then
-            if worldVisible and key == "world" and not communityInserted then
-                for _, info in ipairs(communityInfoList) do
-                    local cbtn = CreateButton(info, prev)
-                    tinsert(activeButtons, cbtn)
-                    prev = cbtn
-                    count = count + 1
-                end
+        if cfg and IsVisible(key) and FeatureAvailable(cfg.feature) then
+            if key == "world" and not communityInserted then
+                for _, communityKey in ipairs(communityKeys) do Add(communityKey) end
                 communityInserted = true
             end
-            local btn = CreateButton(cfg, prev)
-            tinsert(activeButtons, btn)
-            prev = btn
-            count = count + 1
-            if not worldVisible and key == "guild" and not communityInserted then
-                for _, info in ipairs(communityInfoList) do
-                    local cbtn = CreateButton(info, prev)
-                    tinsert(activeButtons, cbtn)
-                    prev = cbtn
-                    count = count + 1
-                end
+            Add(key)
+            if key == "guild" and not worldVisible and not communityInserted then
+                for _, communityKey in ipairs(communityKeys) do Add(communityKey) end
                 communityInserted = true
             end
         end
     end
-
-    if layout == "vertical" then
-        local h = math.max(10, count * BUTTON_SIZE + (count-1) * BUTTON_GAP)
-        self:SetSize(BUTTON_SIZE, h)
-    else
-        local w = math.max(10, count * BUTTON_SIZE + (count-1) * BUTTON_GAP)
-        self:SetSize(w, BUTTON_SIZE)
+    if not communityInserted then
+        for _, communityKey in ipairs(communityKeys) do Add(communityKey) end
     end
 
-    if count == 0 then
+    wipe(activeButtons)
+    for i = 1, #list do activeButtons[i] = list[i] end
+
+    local keep = {}
+    for _, btn in ipairs(activeButtons) do keep[btn] = true end
+    for _, btn in pairs(buttonRegistry) do
+        if not keep[btn] then btn:Hide() end
+    end
+    for _, btn in ipairs(activeButtons) do btn:Show() end
+
+    if #activeButtons == 0 then
         self:Hide()
-        Print("所有按钮已隐藏！")
+        Print(L("所有按钮已隐藏！"))
     else
         self:Show()
     end
 
-    if _G.LNuiChat_UpdateInputPosition then _G.LNuiChat_UpdateInputPosition() end
+    self:Relayout()
 
     for _, btn in ipairs(activeButtons) do
-        if btn and btn.cfgKey == "world" then
+        if btn.cfgKey == "world" then
             self:UpdateWorldButtonVisual(btn)
             break
         end
     end
 
+    self:ApplyColors()
     self:UpdateDefaultIndicator()
+end
+
+function ChannelBar:Rebuild()
+    for _, btn in ipairs(activeButtons) do
+        if btn then btn:Hide() end
+    end
+    wipe(activeButtons)
+
+    RefreshCommunityInfoList()
+
+    wipe(communityKeys)
+    for _, info in ipairs(communityInfoList) do
+        communityKeys[#communityKeys + 1] = info.key
+        self:EnsureButton(info)
+    end
+
+    for _, key in ipairs(GetButtonOrder()) do
+        local cfg = GetCfgByKey(key)
+        if cfg and FeatureAvailable(cfg.feature) then
+            self:EnsureButton(cfg)
+        end
+    end
+
+    self:CleanupButtons()
+    self:BuildActive()
 end
 
 local channelAbbreviations = {
@@ -1852,7 +1963,8 @@ if not ChannelBar.lnuiEventsSet then
     if event == "ADDON_LOADED" and name == addonName then
         self:UnregisterEvent("ADDON_LOADED")
         GetDB()
-        if DB.worldBlockEnabled ~= nil then ChannelBar.worldBlockEnabled = DB.worldBlockEnabled end
+        -- 繁体/英文客户端没有大脚世界频道，屏蔽状态一并失效，避免"屏蔽开着却找不到按钮"
+        ChannelBar.worldBlockEnabled = DB.worldBlockEnabled == true and IsWorldChannelSupported()
         local db = GetDB()
         self:ClearAllPoints()
         if db.pos then

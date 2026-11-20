@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -10,26 +13,38 @@ local Toy = ns.reward.Toy
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = ns.Map({id = 210, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[67802560] = Rare({
     id = 1552,
     rewards = {
-        Transmog({item = 4478, type = L['mail']}),
-        Transmog({item = 1604, type = L['2h_sword']})
+        Transmog({item = 4478, type = L['mail']}), -- Iridescent Scale Leggings
+        Transmog({item = 1604, type = L['2h_sword']}) -- Chromatic Sword
     }
-})
+}) -- Scale Belly
 
 map.nodes[36406720] = RareElite({
     id = 108715,
     location = L['in_water'],
-    rewards = {Toy({item = 138415})}
-})
+    rewards = {Toy({item = 138415})} -- Slightly-Chewed Insult Book
+}) -- Ol' Eary
 
 map.nodes[43604920] = Rare({
     id = 2541,
-    rewards = {Transmog({item = 5028, type = L['offhand']})}
-})
+    rewards = {Transmog({item = 5028, type = L['offhand']})} -- Lord Sakrasis' Scepter
+}) -- Lord Sakrasis
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[52804360] = Safari.Beetle({
     parent = 224,
@@ -52,7 +67,7 @@ map.nodes[52804360] = Safari.Beetle({
             63804140, 65403120, 66403540, 66603800, 66605360
         })
     }
-})
+}) -- Beetle
 
 map.nodes[63208080] = Safari.BabyApe({
     parent = 224,
@@ -66,7 +81,7 @@ map.nodes[63208080] = Safari.BabyApe({
             64408540, 64807600, 64808080, 64808340, 64808360, 65007840, 65007860
         })
     }
-})
+}) -- Baby Ape
 
 map.nodes[51405360] = Safari.CrimsonMoth({
     parent = 224,
@@ -78,7 +93,7 @@ map.nodes[51405360] = Safari.CrimsonMoth({
             51805500, 52005100, 52205400
         })
     }
-})
+}) -- Crimson Moth
 
 map.nodes[46205540] = Safari.ForestSpiderling({
     parent = 224,
@@ -90,7 +105,7 @@ map.nodes[46205540] = Safari.ForestSpiderling({
             61408680, 62408160, 63008600, 63402940
         })
     }
-})
+}) -- Forest Spiderling
 
 map.nodes[50804120] = Safari.LizardHatchling({
     parent = 224,
@@ -113,7 +128,7 @@ map.nodes[50804120] = Safari.LizardHatchling({
             63403100, 63602920
         })
     }
-})
+}) -- Lizard Hatchling
 
 map.nodes[42006840] = Safari.LongTailedMole({
     parent = 224,
@@ -123,7 +138,7 @@ map.nodes[42006840] = Safari.LongTailedMole({
             43207120, 64003020
         })
     }
-})
+}) -- Long-Tailed Mole
 
 map.nodes[42007440] = Safari.Roach({
     parent = 224,
@@ -132,7 +147,7 @@ map.nodes[42007440] = Safari.Roach({
             39807260, 41607300, 42006840, 42007440, 42007460, 43007160, 43207120
         })
     }
-})
+}) -- Roach
 
 map.nodes[45608320] = Safari.StrandCrab({
     parent = 224,
@@ -165,7 +180,7 @@ map.nodes[45608320] = Safari.StrandCrab({
             65208460, 65407740, 65407760, 65408440
         })
     }
-})
+}) -- Strand Crab
 
 map.nodes[49803540] = Safari.TreePython({
     parent = 224,
@@ -191,7 +206,7 @@ map.nodes[49803540] = Safari.TreePython({
             63007780, 63008600, 63203120, 63402920, 63602920
         })
     }
-})
+}) -- Tree Python
 
 map.nodes[42607260] = Safari.WharfRat({
     parent = 224,
@@ -202,7 +217,11 @@ map.nodes[42607260] = Safari.WharfRat({
             43406940, 43606940, 43606960
         })
     }
-})
+}) -- Wharf Rat
+
+-------------------------------------------------------------------------------
+-------------------------- THE SCAVENGER ACHIEVEMENT --------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[33103780] = ns.node.ScavengerPool(3873)
 map.nodes[33203060] = ns.node.ScavengerPool(3873)

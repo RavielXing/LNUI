@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -11,50 +14,66 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = Map({id = 69, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[53606460] = Rare({
     id = 90816,
     rewards = {
-        Transmog({item = 7489, type = L['mail']}),
-        Transmog({item = 7475, type = L['cloth']})
+        Transmog({item = 7489, type = L['mail']}), -- Captain's Gauntlets
+        Transmog({item = 7475, type = L['cloth']}) -- Regal Cuffs
     }
-})
+}) -- Skystormer <The Unruly>
 
 map.nodes[49603060] = Rare({
     id = 43488,
     rewards = {
-        Transmog({item = 7407, type = L['leather']})
+        Transmog({item = 7407, type = L['leather']}) -- Infiltrator Armor
     }
-})
+}) -- Mordei the Earthrender
 
 map.nodes[49002080] = Rare({
     id = 5345,
     rewards = {
-        Transmog({item = 7461, type = L['mail']})
+        Transmog({item = 7461, type = L['mail']}) -- Knight's Bracers
     }
-})
+}) -- Diamond Head
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[51601080] = ns.node.AnniversaryBoss({
     id = 121912,
     quest = 47463,
     rewards = {
-        Transmog({item = 150391, slot = L['cloth']}),
-        Transmog({item = 150397, slot = L['cloth']}),
-        Transmog({item = 150396, slot = L['leather']}),
-        Transmog({item = 150389, slot = L['mail']}),
-        Transmog({item = 150387, slot = L['plate']}),
-        Transmog({item = 150409, slot = L['offhand']}),
+        Transmog({item = 150391, slot = L['cloth']}), -- Jade Inlaid Vestments
+        Transmog({item = 150397, slot = L['cloth']}), -- Belt of the Dark Bog
+        Transmog({item = 150396, slot = L['leather']}), -- Boots of Fright
+        Transmog({item = 150389, slot = L['mail']}), -- Leggings of the Demented Mind
+        Transmog({item = 150387, slot = L['plate']}), -- Acid Inscribed Pauldrons
+        Transmog({item = 150409, slot = L['offhand']}), -- Trance Stone
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 150429, slot = L['dagger']}),
-        Transmog({item = 150412, slot = L['1h_mace']}),
-        Transmog({item = 150393, slot = L['1h_sword']}),
-        Transmog({item = 150403, slot = L['crossbow']}),
-        Transmog({item = 150408, slot = L['staff']}),
-        Transmog({item = 150411, slot = L['cloak']}),
-        Transmog({item = 150383, slot = L['staff']})
+        Transmog({item = 150429, slot = L['dagger']}), -- Emerald Dragonfang
+        Transmog({item = 150412, slot = L['1h_mace']}), -- Hammer of Bestial Fury
+        Transmog({item = 150393, slot = L['1h_sword']}), -- Nightmare Blade
+        Transmog({item = 150403, slot = L['crossbow']}), -- Polished Ironwood Crossbow
+        Transmog({item = 150408, slot = L['staff']}), -- Staff of Rampant Growth
+        Transmog({item = 150411, slot = L['cloak']}), -- Green Dragonskin Cloak
+        Transmog({item = 150383, slot = L['staff']}) -- Amberseal Keeper
     }
-})
+}) -- Ysondre
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[61003160] = Safari.NetherFaerieDragon({
     pois = {
@@ -70,7 +89,7 @@ map.nodes[61003160] = Safari.NetherFaerieDragon({
             64604440, 64604460
         })
     }
-})
+}) -- Nether Faerie Dragon
 
 map.nodes[53001060] = Safari.Snake({
     pois = {
@@ -89,7 +108,7 @@ map.nodes[53001060] = Safari.Snake({
             76404020, 78804340, 80604000, 80804460
         })
     }
-})
+}) -- Snake
 
 map.nodes[54005360] = Safari.Squirrel({
     pois = {
@@ -103,7 +122,11 @@ map.nodes[54005360] = Safari.Squirrel({
             72206300, 72403660, 72404640, 75803860, 80804460, 81204020, 84403860
         })
     }
-})
+}) -- Squirrel
+
+-------------------------------------------------------------------------------
+-------------------------- THE SCAVENGER ACHIEVEMENT --------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[24304670] = ns.node.ScavengerPool(3875)
 map.nodes[29105570] = ns.node.ScavengerPool(3875)

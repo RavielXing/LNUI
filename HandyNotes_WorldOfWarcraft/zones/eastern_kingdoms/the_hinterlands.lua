@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -10,34 +13,46 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
+-------------------------------------------------------------------------------
+------------------------------------- MAP -------------------------------------
+-------------------------------------------------------------------------------
+
 local map = ns.Map({id = 26, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[64808160] = Rare({
     id = 8217,
     rewards = {
-        Transmog({item = 17050, type = L['cloth']})
+        Transmog({item = 17050, type = L['cloth']}) -- Chan's Imperial Robes
     }
-})
+}) -- Mith'rethis the Enchanter
 
 map.nodes[63602800] = ns.node.AnniversaryBoss({
     id = 121821,
     quest = 47463,
     rewards = {
-        Transmog({item = 150399, type = L['cloth']}),
-        Transmog({item = 150401, type = L['leather']}),
-        Transmog({item = 150398, type = L['leather']}),
-        Transmog({item = 150400, type = L['mail']}),
-        Transmog({item = 150402, type = L['plate']}),
+        Transmog({item = 150399, type = L['cloth']}), -- Black Bark Wristbands
+        Transmog({item = 150401, type = L['leather']}), -- Deviate Growth Cap
+        Transmog({item = 150398, type = L['leather']}), -- Dark Heart Pants
+        Transmog({item = 150400, type = L['mail']}), -- Malignant Footguards
+        Transmog({item = 150402, type = L['plate']}), -- Gauntlets of the Shining Light
         Spacer(), Section(L['shared_drops']),
-        Transmog({item = 150429, type = L['dagger']}),
-        Transmog({item = 150412, type = L['1h_mace']}),
-        Transmog({item = 150393, type = L['1h_sword']}),
-        Transmog({item = 150403, type = L['crossbow']}),
-        Transmog({item = 150408, type = L['staff']}),
-        Transmog({item = 150411, type = L['cloak']}),
-        Transmog({item = 150383, type = L['staff']})
+        Transmog({item = 150429, type = L['dagger']}), -- Emerald Dragonfang
+        Transmog({item = 150412, type = L['1h_mace']}), -- Hammer of Bestial Fury
+        Transmog({item = 150393, type = L['1h_sword']}), -- Nightmare Blade
+        Transmog({item = 150403, type = L['crossbow']}), -- Polished Ironwood Crossbow
+        Transmog({item = 150408, type = L['staff']}), -- Staff of Rampant Growth
+        Transmog({item = 150411, type = L['cloak']}), -- Green Dragonskin Cloak
+        Transmog({item = 150383, type = L['staff']}) -- Amberseal Keeper
     }
-})
+}) -- Lethon
+
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[33806720] = Safari.BrownMarmot({
     pois = {
@@ -78,7 +93,7 @@ map.nodes[33806720] = Safari.BrownMarmot({
             68605400, 70606240, 75405220, 76008160
         })
     }
-})
+}) -- Brown Marmot
 
 map.nodes[60606540] = Safari.Cockroach({
     pois = {
@@ -91,7 +106,7 @@ map.nodes[60606540] = Safari.Cockroach({
             70804840, 72805340
         })
     }
-})
+}) -- Cockroach
 
 map.nodes[60005280] = Safari.Hare({
     pois = {
@@ -118,7 +133,7 @@ map.nodes[60005280] = Safari.Hare({
             69604600, 71606000, 75407120, 75608460
         })
     }
-})
+}) -- Hare
 
 map.nodes[57204400] = Safari.JadeOozeling({
     pois = {
@@ -128,7 +143,7 @@ map.nodes[57204400] = Safari.JadeOozeling({
             58004080, 58004260, 58804300, 59004220, 59604160, 59804140, 60004280
         })
     }
-})
+}) -- Jade Oozeling
 
 map.nodes[57604240] = Safari.Maggot({
     pois = {
@@ -138,7 +153,7 @@ map.nodes[57604240] = Safari.Maggot({
             60207820, 60207880, 62207460, 62407560, 62607540
         })
     }
-})
+}) -- Maggot
 
 map.nodes[53203920] = Safari.Rat({
     pois = {
@@ -147,4 +162,4 @@ map.nodes[53203920] = Safari.Rat({
             62406580, 73005320
         })
     }
-})
+}) -- Rat

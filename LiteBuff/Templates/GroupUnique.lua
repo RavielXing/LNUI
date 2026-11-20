@@ -11,6 +11,10 @@ local function Button_OnTooltipText(self, tooltip)
 end
 
 local function Button_OnUpdateTimer(self, spell)
+	local group = addon:IsGrouped()
+	if group and addon:AreUnitAurasSecret(group..1) then
+		return self.status, self.expires
+	end
     if self.alertIcon then self.alertIcon:Hide() end
 	self.affectedUnit = nil
 	local allowSelf = self.allowSelf

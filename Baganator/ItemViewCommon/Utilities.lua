@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.Utilities.GetAllCharacters(searchText)
@@ -62,10 +63,6 @@ function addonTable.Utilities.GetAllGuilds(searchText)
   return guilds
 end
 
-function addonTable.Utilities.ShouldShowSortButton()
-  return addonTable.Config.Get(addonTable.Config.Options.SHOW_SORT_BUTTON)
-end
-
 function addonTable.Utilities.CountEmptySlots(cachedBag)
   local empty = 0
   for _, slotContents in ipairs(cachedBag) do
@@ -106,7 +103,7 @@ function addonTable.Utilities.AddBagSortManager(parent)
         self:Cancel()
         retryFunc()
       end)
-    else
+    else -- waiting item data or item unlock
       self:SetScript("OnUpdate", retryFunc)
     end
   end
@@ -115,6 +112,8 @@ end
 
 function addonTable.Utilities.AddBagTransferManager(parent)
   parent.transferManager = CreateFrame("Frame", nil, parent)
+  -- Tidy up all the recovery methods so they don't trigger after everything is
+  -- complete
   addonTable.CallbackRegistry:RegisterCallback("TransferCancel", function(self)
     self:SetScript("OnUpdate", nil)
     if self.modes ~= nil then
@@ -135,11 +134,14 @@ function addonTable.Utilities.AddBagTransferManager(parent)
       completeFunc()
     elseif status == addonTable.Constants.SortStatus.WaitingMove then
       local pending = #modes
+      -- Recovery method if the Blizzard APIs stop responding when moving items
       self.timer = C_Timer.NewTimer(1, function()
         self.timer = nil
         addonTable.CallbackRegistry:TriggerEvent("TransferCancel")
         retryFunc()
       end)
+      -- Wait for all affected caches to update before moving onto the next
+      -- action
       for _, m in ipairs(self.modes) do
         Syndicator.CallbackRegistry:RegisterCallback(m, function(_, _, affected)
           local anyChanges = false
@@ -153,6 +155,8 @@ function addonTable.Utilities.AddBagTransferManager(parent)
           pending = pending - 1
           if pending == 0 then
             addonTable.CallbackRegistry:TriggerEvent("TransferCancel")
+            -- We save the timer so a TransferCancel event will be effective if
+            -- done while this timer is pending.
             self.timer = C_Timer.NewTimer(0.1, function()
               self.timer = nil
               retryFunc()
@@ -160,7 +164,7 @@ function addonTable.Utilities.AddBagTransferManager(parent)
           end
         end, self)
       end
-    else
+    else -- waiting item data or item unlock
       self:SetScript("OnUpdate", retryFunc)
     end
   end
@@ -169,6 +173,8 @@ function addonTable.Utilities.AddBagTransferManager(parent)
   end)
 end
 
+-- Prevent coin icons getting offset on varying screen resolutions by removing
+-- the coin icon offset
 function addonTable.Utilities.GetMoneyString(amount, splitThousands)
   local result = GetMoneyString(amount, splitThousands)
   result = result:gsub("0:0:2:0", "12"):gsub("|T", " |T")
@@ -273,6 +279,8 @@ function addonTable.Utilities.AddScrollBar(self)
   self.ScrollChild.scrollable = true
   self.Container:SetParent(self.ScrollChild)
   self.Container:ClearAllPoints()
+  -- Offset is to prevent default item buttons getting edges cropped on edges of
+  -- container
   self.Container:SetPoint("TOPLEFT", 2, -2)
   ScrollUtil.InitScrollBoxWithScrollBar(self.ScrollBox, self.ScrollBar, CreateScrollBoxLinearView())
   ScrollUtil.AddManagedScrollBarVisibilityBehavior(self.ScrollBox, self.ScrollBar)
@@ -325,12 +333,13 @@ function addonTable.Utilities.GetBagType(bagID, itemID)
   elseif bagID == Enum.BagIndex.Keyring then
     return "keyring"
   else
-    return 0
+    return 0 -- regular bag
   end
 end
 
+-- Anchor is relative to UIParent
 function addonTable.Utilities.ConvertAnchorToCorner(targetCorner, frame)
-  local _ = frame:GetRect()
+  local _ = frame:GetRect() -- Force evaluation of the position of the frame
   if targetCorner == "TOPLEFT" then
     return "TOPLEFT", frame:GetLeft(), frame:GetTop() - UIParent:GetTop()/frame:GetScale()
   elseif targetCorner == "TOPRIGHT" then
@@ -366,7 +375,7 @@ function addonTable.Utilities.GetSpacing()
   return sideSpacing, topSpacing, searchSpacing
 end
 
-function addonTable.Utilities.AddButtons(allButtons, lastButton, parent, spacing, regionDetails)
+function addonTable.Utilities.AddButtons(lastButton, parent, spacing, regionDetails)
   local buttonsWidth = 0
   for _, details in ipairs(regionDetails) do
     local button = details.frame
@@ -376,7 +385,6 @@ function addonTable.Utilities.AddButtons(allButtons, lastButton, parent, spacing
       buttonsWidth = buttonsWidth + spacing + button:GetWidth()
       button:SetPoint("LEFT", lastButton, "RIGHT", spacing, 0)
       lastButton = button
-      table.insert(allButtons, button)
     end
   end
 
@@ -447,6 +455,7 @@ else
 
     result = not C_Item.IsBound(details.itemLocation) and currentDurability == maxDurability
 
+    -- Determine if the item is at max charges (if it has charges)
     if result and select(6, C_Item.GetItemInfoInstant(details.itemID)) == Enum.ItemClass.Consumable and C_Item.GetItemSpell(details.itemID) and details.itemLocation.bagID ~= nil then
       local _, spellID = C_Item.GetItemSpell(details.itemID)
       if not C_Spell.IsSpellDataCached(spellID) then
@@ -489,4 +498,12 @@ do
       timer = nil
     end)
   end
+end
+
+function addonTable.Utilities.SwapLayout()
+  local currentBags = addonTable.Config.Get(addonTable.Config.Options.BAG_VIEW_TYPE)
+  local currentBank = addonTable.Config.Get(addonTable.Config.Options.BANK_VIEW_TYPE)
+
+  addonTable.Config.Set(addonTable.Config.Options.BAG_VIEW_TYPE, currentBags == "category" and "single" or "category")
+  addonTable.Config.Set(addonTable.Config.Options.BANK_VIEW_TYPE, currentBank == "category" and "single" or "category")
 end

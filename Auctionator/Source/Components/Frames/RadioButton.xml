@@ -1,5 +1,14 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <!-- Template for a radio button with label -->
   <Frame name="AuctionatorConfigurationRadioButton" mixin="AuctionatorConfigRadioButtonMixin" inherits="AuctionatorConfigurationTooltip" virtual="true">
+    <!--
+      <KeyValues>
+        <KeyValue key="value" value="" type="string"/>
+        <KeyValue key="labelText" value="" type="string"/>
+        <KeyValue key="tooltipTitleText" value="" type="string"/>
+        <KeyValue key="tooltipText" value="" type="string"/>
+      </KeyValues>
+    -->
     <Size y="20" />
     <Scripts>
       <OnLoad method="OnLoad"/>

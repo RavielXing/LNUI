@@ -2,6 +2,11 @@
 ..\FrameXML\UI.xsd">
 	<Frame name="AuctionatorRetailImportMoneyDenominationDisplayTemplate" mixin="AuctionatorRetailImportMoneyDenominationDisplayMixin" virtual="true">
 		<Size x="32" y="13"/>
+		<!-- This key value is required and determines the denomination to display.
+		<KeyValues>
+			<KeyValue key="displayType" value="MoneyDenominationDisplayType.Copper" type="global"/>
+		</KeyValues>
+		-->
 		<Layers>
 			<Layer level="ARTWORK">
 				<Texture parentKey="Icon">
@@ -27,6 +32,18 @@
 
 	<Frame name="AuctionatorRetailImportMoneyDisplayFrameTemplate" mixin="AuctionatorRetailImportMoneyDisplayFrameMixin" virtual="true">
 		<Size x="128" y="13"/>
+		<!--
+			hideCopper: Hides the copper amount.
+			leftAlign: Aligns the display to the left of the frame instead of the right.
+			resizeToFit: Changes width based on the amount displayed.
+			useAuctionHouseIcons: Use the newer auction house money icons. This may become the default in the future.
+		<KeyValues>
+			<KeyValue key="hideCopper" value="true" type="boolean"/>
+			<KeyValue key="leftAlign" value="true" type="boolean"/>
+			<KeyValue key="resizeToFit" value="true" type="boolean"/>
+			<KeyValue key="useAuctionHouseIcons" value="true" type="boolean"/>
+		</KeyValues>
+		-->
 		<Frames>
 			<Frame parentKey="CopperDisplay" inherits="AuctionatorRetailImportMoneyDenominationDisplayTemplate">
 				<KeyValues>

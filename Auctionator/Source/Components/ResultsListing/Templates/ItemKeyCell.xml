@@ -6,6 +6,7 @@
     enableMouse="true"
     virtual="true"
   >
+    <!-- Copy and paste from AuctionHouseTableCellItemDisplayTemplate -->
     <Size x="0" y="16"/>
 
     <Layers>

@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -26,46 +29,51 @@ local Entrance = ns.poi.Entrance
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 local Spacer = ns.reward.Spacer
+-------------------------------------------------------------------------------
 
-local map = Map({id = 2413, settings = true})
+local map = Map({id = 2413, settings = true}) -- or 2480
 local den = Map({id = 2576, settings = true})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[51164535] = Rare({
     id = 248741,
-    quest = 91832,
+    quest = 91832, -- 94712
     rewards = {
         Achievement({id = 61264, criteria = 109039}),
         Reputation({id = 2704, gain = 50, quest = 94712}),
-        Transmog({item = 264530, type = L['cloth']}),
-        Transmog({item = 264622, type = L['dagger']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264530, type = L['cloth']}), -- Grimfur Mittens
+        Transmog({item = 264622, type = L['dagger']}), -- Grimfang Shank
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Rhazul
 
 map.nodes[68714070] = Rare({
     id = 249844,
-    quest = 92137,
+    quest = 92137, -- 94713
     rewards = {
         Achievement({id = 61264, criteria = 109040}),
         Reputation({id = 2704, gain = 50, quest = 94713}),
-        Transmog({item = 264544, type = L['leather']}),
-        Transmog({item = 264538, type = L['cloth']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264544, type = L['leather']}), -- Grounded Death Cap
+        Transmog({item = 264538, type = L['cloth']}), -- Translucent Membrane Slippers
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Chironex
 
 map.nodes[69175986] = Rare({
     id = 249849,
-    quest = 92142,
+    quest = 92142, -- 94714
     rewards = {
         Achievement({id = 61264, criteria = 109041}),
         Reputation({id = 2704, gain = 50, quest = 94714}),
-        Transmog({item = 264553, type = L['leather']}),
-        Transmog({item = 264592, type = L['cloak']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264553, type = L['leather']}), -- Deepspore Leather Galoshes
+        Transmog({item = 264592, type = L['cloak']}), -- Ha'kalawe's Flawless Wing
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     },
     pois = {
         Path({
@@ -74,200 +82,204 @@ map.nodes[69175986] = Rare({
             70196238, 69546295
         })
     }
-})
+}) -- Ha'kalawe
 
 map.nodes[72636928] = Rare({
     id = 249902,
-    quest = 92148,
+    quest = 92148, -- 94715
     rewards = {
         Achievement({id = 61264, criteria = 109042}),
         Reputation({id = 2704, gain = 50, quest = 94715}),
-        Transmog({item = 264532, type = L['cloth']}),
-        Transmog({item = 264650, type = L['1h_mace']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264532, type = L['cloth']}), -- Robes of Flowing Truths
+        Transmog({item = 264650, type = L['1h_mace']}), -- Truthspreader's Truth Spreader
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Tallcap the Truthspreader
 
 map.nodes[59934684] = Rare({
     id = 249962,
-    quest = 92154,
+    quest = 92154, -- 94716
     rewards = {
         Achievement({id = 61264, criteria = 109043}),
         Reputation({id = 2704, gain = 50, quest = 94716}),
-        Transmog({item = 264571, type = L['plate']}),
-        Transmog({item = 264566, type = L['mail']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264571, type = L['plate']}), -- Ironleaf Wristguards
+        Transmog({item = 264566, type = L['mail']}), -- Lashtongue's Leaffroggers
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Queen Lashtongue
 
 map.nodes[64574794] = Rare({
     id = 249997,
-    quest = 92161,
+    quest = 92161, -- 94717
     rewards = {
         Achievement({id = 61264, criteria = 109044}),
         Reputation({id = 2704, gain = 50, quest = 94717}),
-        Transmog({item = 264626, type = L['offhand']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264626, type = L['offhand']}), -- Scepter of Radiant Conversion
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Chlorokyll
 
 map.nodes[56383299] = Rare({
     id = 250180,
-    quest = 92170,
+    quest = 92170, -- 94719
     rewards = {
         Achievement({id = 61264, criteria = 109046}),
         Reputation({id = 2704, gain = 50, quest = 94719}),
-        Transmog({item = 264568, type = L['mail']}),
-        Transmog({item = 264639, type = L['1h_axe']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264568, type = L['mail']}), -- Serrated Scale Gauntlets
+        Transmog({item = 264639, type = L['1h_axe']}), -- Razorfang Hacker
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Serrasa
 
 map.nodes[45933134] = Rare({
     id = 250226,
-    quest = 92172,
+    quest = 92172, -- 92720
     rewards = {
         Achievement({id = 61264, criteria = 109047}),
         Reputation({id = 2704, gain = 50, quest = 94720}),
-        Transmog({item = 264550, type = L['leather']}),
-        Transmog({item = 264649, type = L['1h_mace']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264550, type = L['leather']}), -- Fungal Stalker's Stockings
+        Transmog({item = 264649, type = L['1h_mace']}), -- Mindrot Claw-Hammer
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     },
     pois = {Path({45422935, 45762998, 46033063, 45933134, 45803201, 46143260})}
-})
+}) -- Mindrot
 
 map.nodes[40654299] = Rare({
     id = 250231,
-    quest = 92176,
+    quest = 92176, -- 94721
     rewards = {
         Achievement({id = 61264, criteria = 109048}),
         Reputation({id = 2704, gain = 50, quest = 94721}),
-        Transmog({item = 264562, type = L['mail']}),
-        Transmog({item = 264644, type = L['1h_axe']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264562, type = L['mail']}), -- Plated Grove Vest
+        Transmog({item = 264644, type = L['1h_axe']}), -- Crawler's Mindscythe
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Dracaena
 
 map.nodes[36597516] = Rare({
     id = 250246,
-    quest = 92183,
+    quest = 92183, -- 94722
     rewards = {
         Achievement({id = 61264, criteria = 109049}),
         Reputation({id = 2704, gain = 50, quest = 94722}),
-        Transmog({item = 264581, type = L['plate']}),
-        Transmog({item = 264633, type = L['staff']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264581, type = L['plate']}), -- Bloombark Spaulders
+        Transmog({item = 264633, type = L['staff']}), -- Treetop Battlestave
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Treetop
 
 map.nodes[27277032] = Rare({
     id = 250321,
     location = L['in_cave'],
-    quest = 92191,
+    quest = 92191, -- 94724
     rewards = {
         Achievement({id = 61264, criteria = 109051}),
         Reputation({id = 2704, gain = 50, quest = 94724}),
-        Transmog({item = 264576, type = L['plate']}),
-        Transmog({item = 264567, type = L['mail']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264576, type = L['plate']}), -- Slatescale Grips
+        Transmog({item = 264567, type = L['mail']}), -- Rockscale Hood
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Pterrock
 
 map.nodes[39696070] = Rare({
     id = 250347,
-    quest = 92193,
+    quest = 92193, -- 94725
     rewards = {
         Achievement({id = 61264, criteria = 109052}),
         Reputation({id = 2704, gain = 50, quest = 94725}),
-        Transmog({item = 264540, type = L['leather']}),
-        Transmog({item = 264534, type = L['cloth']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264540, type = L['leather']}), -- Mirevine Wristguards
+        Transmog({item = 264534, type = L['cloth']}), -- Bogvine Shoulderguards
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Ahl'ua'huhi
 
 map.nodes[65553269] = RareElite({
     id = 250086,
-    quest = 92168,
+    quest = 92168, -- 94718
     rewards = {
         Achievement({id = 61264, criteria = 109045}),
         Reputation({id = 2704, gain = 50, quest = 94718}),
-        Transmog({item = 264578, type = L['plate']}),
-        Transmog({item = 264635, type = L['staff']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264578, type = L['plate']}), -- Stumpy's Terrorplate
+        Transmog({item = 264635, type = L['staff']}), -- Stumpy's Stump
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Stumpy
 
 map.nodes[28118181] = RareElite({
     id = 250317,
-    quest = 92190,
+    quest = 92190, -- 94723
     rewards = {
         Achievement({id = 61264, criteria = 109050}),
         Reputation({id = 2704, gain = 50, quest = 94723}),
-        Transmog({item = 264591, type = L['cloak']}),
-        Transmog({item = 264616, type = L['1h_sword']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264591, type = L['cloak']}), -- Radiant Petalwing's Feather
+        Transmog({item = 264616, type = L['1h_sword']}), -- Lightblighted Sapdrinker
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Oro'ohna
 
 map.nodes[44201658] = RareElite({
     id = 250358,
-    quest = 92194,
+    quest = 92194, -- 94726
     rewards = {
         Achievement({id = 61264, criteria = 109053}),
         Reputation({id = 2704, gain = 50, quest = 94726}),
-        Transmog({item = 264614, type = L['shield']}),
-        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}),
-        Mount({item = 252012, id = 2708})
+        Transmog({item = 264614, type = L['shield']}), -- Fungal Cap Guard
+        Spacer(), Section(L['shared_drops']), Mount({item = 246735, id = 2615}), -- Rootstalker Grimlynx
+        Mount({item = 252012, id = 2708}) -- Vibrant Petalwing
     }
-})
+}) -- Annulus the Worldshaker
+
+-------------------------------------------------------------------------------
+---------------------------------- TREASURES ----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[71683100] = Treasure({
     quest = 92424,
     rewards = {
         Achievement({id = 61263, criteria = 109033}), Toy({item = 258963})
     }
-})
+}) -- Failed Shroom Jumper's Satchel
 
 map.nodes[47065025] = Treasure({
     quest = 92426,
     rewards = {Achievement({id = 61263, criteria = 109034})}
-})
+}) -- Burning Branch of the World Tree
 
 map.nodes[73656535] = Treasure({
     quest = 92427,
     rewards = {
-        Achievement({id = 61263, criteria = 109035}),
-        Transmog({item = 263289})
+        Achievement({id = 61263, criteria = 109035}), --
+        Transmog({item = 263289}) -- Sporelord's Authority
     }
-})
+}) -- Sporelord's Fight Prize
 
 map.nodes[62905124] = Treasure({
     quest = 92431,
     rewards = {
-        Achievement({id = 61263, criteria = 109036}),
-        Transmog({item = 263287})
+        Achievement({id = 61263, criteria = 109036}), --
+        Transmog({item = 263287}) -- Reliquary-Keeper's Lost Shortbow
     }
-})
+}) -- Reliquary's Lost Paintbrush
 
 map.nodes[55693943] = Treasure({
     quest = 92436,
     rewards = {
         Achievement({id = 61263, criteria = 109037}),
-        Pet({item = 258903, id = 4927})
+        Pet({item = 258903, id = 4927}) -- [Percival]
 
     }
-})
+}) -- Kemet's Simmering Cauldron
 
 map.nodes[51154755] = Treasure({
     label = L['altar_of_innocence'],
@@ -275,9 +287,9 @@ map.nodes[51154755] = Treasure({
     quest = 93130,
     note = L['altar_of_innocence_note'],
     pois = {
-        POI({points = {51105049}, label = '{item:256882}'})
+        POI({points = {51105049}, label = '{item:256882}'}) -- A Tattered Ball
     }
-})
+}) -- Altar of Innocence
 
 map.nodes[47185314] = Treasure({
     label = L['altar_of_vigor'],
@@ -285,9 +297,9 @@ map.nodes[47185314] = Treasure({
     quest = 93145,
     note = L['altar_of_vigor_note'],
     pois = {
-        POI({points = {45145412}, label = '{item:257024}'})
+        POI({points = {45145412}, label = '{item:257024}'}) -- Lost Hunting Knife
     }
-})
+}) -- Altar of Vigor
 
 map.nodes[51155856] = Treasure({
     label = L['altar_of_wisdom'],
@@ -295,9 +307,9 @@ map.nodes[51155856] = Treasure({
     quest = 93146,
     note = L['altar_of_wisdom_note'],
     pois = {
-        POI({points = {51395600}, label = '{item:257054}'})
+        POI({points = {51395600}, label = '{item:257054}'}) -- A Rolled-Up Pillow
     }
-})
+}) -- Altar of Wisdom
 
 den.nodes[47235078] = Treasure({
     quest = 93144,
@@ -306,7 +318,7 @@ den.nodes[47235078] = Treasure({
     rewards = {
         Achievement({id = 61263, criteria = 110254}), Toy({item = 259084})
     }
-})
+}) -- Gift of the Cycle
 
 map.nodes[26736759] = Treasure({
     quest = 93508,
@@ -314,86 +326,101 @@ map.nodes[26736759] = Treasure({
     note = L['impenatrably_sealed_gourd_note'],
     rewards = {
         Achievement({id = 61263, criteria = 110255}),
-        Pet({item = 260730, id = 4948})
+        Pet({item = 260730, id = 4948}) -- [Perturbed Sporebat]
     },
     pois = {Entrance({27536797})}
-})
+}) -- Impenatrably Sealed Gourd
+-- Loot [Mysterious Red Fluid] (260251) from the nearby {object:Dangling Jug}
+-- loot [Mysterious Purple Fluid] (260250) from the nearby {object:Hanging Flask}
+-- click on {object:Durable Vase} and add the fluids to get [Fizzing Fluid] (260266) then loot the treasure from the Sealed Gourd
 
 map.nodes[46656778] = Treasure({
-    quest = 93650,
+    quest = 93650, -- 93652 when ringing dong
     note = L['sporespawned_cache_note'],
     rewards = {
         Achievement({id = 61263, criteria = 110256}),
-        Mount({item = 256423, id = 2747})
+        Mount({item = 256423, id = 2747}) -- Untained Grove Crawler
     },
     pois = {
         POI({color = 'Red', points = {41306790}, label = L['fungal_mallet']})
     }
-})
+}) -- Sporespawned Cache
 
 map.nodes[40642802] = Treasure({
-    requires = ns.requirement.Item(260531, 150),
+    requires = ns.requirement.Item(260531, 150), -- Crystalized Resin Fragment
     quest = 93587,
     rewards = {
         Achievement({id = 61263, criteria = 110257}),
-        Mount({item = 252017, id = 2713})
+        Mount({item = 252017, id = 2713}) -- Ruddy Sporeglider
     }
-})
+}) -- Peculiar Cauldron
+-- Flame Harded Sap of Teldrassil (loots 2-7x Crystalized Resin Fragment) - item:260531
+-- found in the river from approx 39682090 to 49925115
 
-map.nodes[34772469] = PT.Alchemy({quest = 89113, id = 238534})
-map.nodes[66345085] = PT.Blacksmithing({quest = 89182, id = 238545})
-map.nodes[37756522] = PT.Enchanting({quest = 89104, id = 238552})
-map.nodes[65725022] = PT.Enchanting({quest = 89105, id = 238553})
-map.nodes[68004981] = PT.Engineering({quest = 89136, id = 238559})
-map.nodes[51115571] = PT.Herbalism({quest = 89155, id = 238475})
-map.nodes[38326704] = PT.Herbalism({quest = 89162, id = 238468})
-map.nodes[76135105] = PT.Herbalism({quest = 89157, id = 238473})
-map.nodes[36662506] = PT.Herbalism({quest = 89159, id = 238471})
-map.nodes[52754998] = PT.Inscription({quest = 89071, id = 238576})
-map.nodes[52435261] = PT.Inscription({quest = 89070, id = 238575})
-map.nodes[36102517] = PT.Leatherworking({quest = 89095, id = 238594})
-map.nodes[51695132] = PT.Leatherworking({quest = 89094, id = 238593})
-map.nodes[38836586] = PT.Mining({quest = 89151, id = 238603})
-map.nodes[69524917] = PT.Skinning({quest = 89168, id = 238630})
-map.nodes[76095108] = PT.Skinning({quest = 89166, id = 238628})
-map.nodes[70565090] = PT.Tailoring({quest = 89078, id = 238612})
-map.nodes[69765105] = PT.Tailoring({quest = 89081, id = 238615})
+-------------------------------------------------------------------------------
+----------------------------- PROFESSION TREASURES ----------------------------
+-------------------------------------------------------------------------------
+map.nodes[34772469] = PT.Alchemy({quest = 89113, id = 238534}) -- Vial of Rootlands Oddities
+map.nodes[66345085] = PT.Blacksmithing({quest = 89182, id = 238545}) -- Rutaani Floratender's Sword
+map.nodes[37756522] = PT.Enchanting({quest = 89104, id = 238552}) -- Entropic Shard
+map.nodes[65725022] = PT.Enchanting({quest = 89105, id = 238553}) -- Primal Essence Orb
+map.nodes[68004981] = PT.Engineering({quest = 89136, id = 238559}) -- Expeditious Pylon
+map.nodes[51115571] = PT.Herbalism({quest = 89155, id = 238475}) -- Planting Shovel
+map.nodes[38326704] = PT.Herbalism({quest = 89162, id = 238468}) -- Bloomed Bud
+map.nodes[76135105] = PT.Herbalism({quest = 89157, id = 238473}) -- Harvester's Sickle (dupe spawn in Zul aman???)
+map.nodes[36662506] = PT.Herbalism({quest = 89159, id = 238471}) -- Lightbloom Root
+map.nodes[52754998] = PT.Inscription({quest = 89071, id = 238576}) -- Leftover Sanguithorn Pigment
+map.nodes[52435261] = PT.Inscription({quest = 89070, id = 238575}) -- Intrepid Explorer's Marker
+map.nodes[36102517] = PT.Leatherworking({quest = 89095, id = 238594}) -- Haranir Leatherworking Knife
+map.nodes[51695132] = PT.Leatherworking({quest = 89094, id = 238593}) -- Haranir Leatherworking Mallet
+map.nodes[38836586] = PT.Mining({quest = 89151, id = 238603}) -- Spare Expedition Torch
+map.nodes[69524917] = PT.Skinning({quest = 89168, id = 238630}) -- Primal Hide
+map.nodes[76095108] = PT.Skinning({quest = 89166, id = 238628}) -- Lightbloom Afflicted Hide
+map.nodes[70565090] = PT.Tailoring({quest = 89078, id = 238612}) -- A Child's Stuffy
+map.nodes[69765105] = PT.Tailoring({quest = 89081, id = 238615}) -- Wooden Weaving Sword
 
+-------------------------------------------------------------------------------
+---------------------------- HARANDAR GLYPH HUNTER ----------------------------
+-------------------------------------------------------------------------------
 map.nodes[60244436] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110364})}
-})
+}) -- Blossoming Terrace, Harandar
 
 map.nodes[47075321] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110365})}
-})
+}) -- The Cradle, Harandar
 
 map.nodes[34502360] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 112628})}
-})
+}) -- Roots of Teldrassil, Harandar
 
 map.nodes[69304593] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110367})}
-})
+}) -- Roots of Amirdrassil, Harandar
 
 map.nodes[54123558] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110368})}
-})
+}) -- Blooming Lattice, Harandar
 
 map.nodes[73012599] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110369})}
-})
+}) -- Roots of Nordrassil, Harandar
 
 map.nodes[44546280] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110370})}
-})
+}) -- Fungara Village, Harandar
 
 map.nodes[26536139] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110366})}
-})
+}) -- Roots of Shaladrassil, Harandar
 
 map.nodes[61866750] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110371})}
-})
+}) -- Rift of Aln, Harandar
+
+-------------------------------------------------------------------------------
+------------------------- MIDNIGHT: THE HIGHEST PEAKS -------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[49407592] = Telescope({
     quest = 94548,
@@ -425,6 +452,7 @@ map.nodes[68162597] = Telescope({
     criteria = 111584,
     repfaction = 2704
 })
+----------------------------- MIDNIGHT LORE HUNTER ----------------------------
 
 map.nodes[33336084] = LoreObject({
     quest = 93556,
@@ -432,7 +460,7 @@ map.nodes[33336084] = LoreObject({
         Achievement({id = 62104, criteria = 111824}),
         Reputation({id = 2704, gain = 250, quest = 93556})
     }
-})
+}) -- Ancient Runestone
 
 map.nodes[55665402] = LoreObject({
     quest = 93554,
@@ -440,7 +468,7 @@ map.nodes[55665402] = LoreObject({
         Achievement({id = 62104, criteria = 111823}),
         Reputation({id = 2704, gain = 250, quest = 93554})
     }
-})
+}) -- Tarnished Mural
 
 map.nodes[72443809] = LoreObject({
     quest = 93557,
@@ -448,7 +476,7 @@ map.nodes[72443809] = LoreObject({
         Achievement({id = 62104, criteria = 111825}),
         Reputation({id = 2704, gain = 250, quest = 93557})
     }
-})
+}) -- Derelict Mural
 
 map.nodes[68212379] = LoreObject({
     quest = 93558,
@@ -456,10 +484,16 @@ map.nodes[68212379] = LoreObject({
         Achievement({id = 62104, criteria = 111826}),
         Reputation({id = 2704, gain = 250, quest = 93558})
     }
-})
+}) -- Forgotten Mural
 
-map.nodes[36354839] = Moth({quest = 92196, renown = 1})
-map.nodes[36112639] = Moth({quest = 92197, renown = 1})
+-------------------------------- GLOWING MOTHS --------------------------------
+
+-- Glowing Moth, first moth triggered quest 92231 and gives item 251881 which starts quest 92448
+-- moths give 1x currency 3385 (Luminous Dust)
+-- 120 in total to find
+
+map.nodes[36354839] = Moth({quest = 92196, renown = 1}) -- Group 1
+map.nodes[36112639] = Moth({quest = 92197, renown = 1}) -- Group 1
 map.nodes[49882551] = Moth({quest = 92198, renown = 1})
 map.nodes[55002755] = Moth({quest = 92199, renown = 1})
 map.nodes[66306282] = Moth({quest = 92200, renown = 1})
@@ -587,6 +621,8 @@ map.nodes[41066735] = Moth({quest = 92314, renown = 9})
 map.nodes[69444898] = Moth({quest = 92315, renown = 9, location = L['in_cave']})
 map.nodes[75835015] = Moth({quest = 92316, renown = 9})
 
+-------------------------------------------------------------------------------
+
 map.nodes[66166169] = ns.node.NPC({
     icon = 1670851,
     id = 247220,
@@ -601,6 +637,8 @@ map.nodes[66166169] = ns.node.NPC({
     }
 })
 
+-------------------------- MORE THAN JUST THEIR ROOTS -------------------------
+
 local MoreThanJustThierRoots = ns.node.MoreThanJustThierRoots
 
 map.nodes[20002500] = Class('more_than_just_thier_roots', ns.node.Collectible, {
@@ -611,8 +649,8 @@ map.nodes[20002500] = Class('more_than_just_thier_roots', ns.node.Collectible, {
     rewards = {
         Achievement({
             id = 62188,
-            criteria = {111946, 111947, 111948, 111949, 111950}
-        })
+            criteria = {111946, 111947, 111948, 111949, 111950} -- Chonon, Funnid, Kawayn, Or'jan, Zhakir
+        }) -- More Than Just Their Roots,
     },
     getters = {
         note = function()
@@ -649,26 +687,70 @@ local val = Map({id = 641, settings = true})
 mnt.nodes[58422998] = MoreThanJustThierRoots({
     id = 245103,
     note = L['chonon_note'],
-    rewards = {Achievement({id = 62188, criteria = 111946})}
+    rewards = {Achievement({id = 62188, criteria = 111946})} -- Chonon (on the roots)
 })
 ami.nodes[34225261] = MoreThanJustThierRoots({
     id = 245107,
     note = L['funnid_note'],
-    rewards = {Achievement({id = 62188, criteria = 111947})}
+    rewards = {Achievement({id = 62188, criteria = 111947})} -- Funnid (up in the tree)
 })
 hil.nodes[50824257] = MoreThanJustThierRoots({
     id = 251936,
     note = L['kawayn_note'],
-    rewards = {Achievement({id = 62188, criteria = 111948})}
+    rewards = {Achievement({id = 62188, criteria = 111948})} -- Kawayn (on top of the trunk)
 })
 drk.nodes[33206678] = MoreThanJustThierRoots({
     id = 245105,
-    rewards = {Achievement({id = 62188, criteria = 111949})}
+    rewards = {Achievement({id = 62188, criteria = 111949})} -- Or'jan
 })
 val.nodes[46713541] = MoreThanJustThierRoots({
     id = 245106,
-    rewards = {Achievement({id = 62188, criteria = 111950})}
+    rewards = {Achievement({id = 62188, criteria = 111950})} -- Zhakir
 })
+
+--[[ MIDNIGHT: Chronicler of the Harani - https://www.wowhead.com/beta/achievement=61344/chronicler-of-the-haranir
+
+https://www.wowhead.com/beta/quest=88994/the-cauldron-of-echoes
+[59982090] = {vignette=7372, label="Echoes of Our Past: Fading History"}, 93475
+[59711852] = {vignette=7373, label="Echoes of Our Past: Alndust"}, 93474
+[61141595] = {vignette=7374, label="Echoes of Our Past: Dangerous Memories"},  93473
+
+https://www.wowhead.com/beta/quest=88993/weynans-ward
+[41563588] = {vignette=7370, label="Laments of Wey'nan: Hunting Purpose"}, 93471
+[43233732] = {vignette=7369, label="Laments of Wey'nan: Finding Hope"}, 93470
+[42303547] = {vignette=7371, label="Laments of Wey'nan: There Must Be More"}, 93472
+
+https://www.wowhead.com/beta/quest=88996/the-echoless-flame
+91516
+[64853844] = {vignette=7378, label="Words of Obayo: The Flame"}, 93482
+cave enterance 61383815 for both below
+[62603568] = {vignette=7380, label="Words of Obayo: The Silence"}, 39480
+[61433498] = {vignette=7379, label="Words of Obayo: The Rift"}, 93481
+
+https://www.wowhead.com/beta/quest=88997/russulas-outreach
+-- 91517
+[63434013] = {vignette=7381, label="Tending the Lands: The Conflict"}, 93485
+[61023895] = {vignette=7382, label="Tending the Lands: The Plan"}, 93484
+[61413718] = {vignette=7383, label="Tending the Lands: The Cycle"}, 93483
+
+
+https://www.wowhead.com/beta/quest=88995/alnharas-bloom
+91455/89284
+[55036627] = {vignette=7376, label="Seeker's Trail: Seeking Peace"},93478
+[53686695] = {vignette=7375, label="Seeker's Trail: Call of Aln'hara"},93479
+[55936686] = {vignette=7377, label="Seeker's Trail: Unending Mission"},93476
+
+
+https://www.wowhead.com/beta/quest=88998/root-of-the-world maybe right quest id?
+w
+89284/91518
+[40803630] = {vignette=7384, label="Ways of the Roots: Serving"}, 93488
+[41483413] = {vignette=7385, label="Ways of the Roots: Growing"}, 93487
+[40493470] = {vignette=7386, label="Ways of the Roots: Pruning"}, 93486
+]] --
+-------------------------------------------------------------------------------
+------------------------------------ SAFARI -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[72806790] = Safari.AzureSporebat({
     pois = {
@@ -686,6 +768,8 @@ map.nodes[41506980] = Safari.Silkcrawler({
     pois = {POI({41506980, 57804410, 39403380, 61902720, 48455859, 50462682})}
 })
 map.nodes[61101950] = Safari.Waddles({})
+
+------------------------------- RENOWNED BEASTS -------------------------------
 
 map.nodes[66694772] = RenownedBeast({
     label = '{npc:245690}',

@@ -1,3 +1,5 @@
+if not U1RegisterAddon then return end
+
 U1RegisterAddon("AbyTeamStats", {
     title = LOCALE_zhCN and "团员信息统计" or "團員信息統計",
     defaultEnable = 0,

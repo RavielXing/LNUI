@@ -52,6 +52,13 @@ local INSTANCES3 = {
 
 local TABS = {}
 
+local ALL_INSTANCES = {}
+for _, list in ipairs({ INSTANCES, INSTANCES2, INSTANCES3 }) do
+    for _, ins in ipairs(list) do
+        ALL_INSTANCES[#ALL_INSTANCES+1] = ins
+    end
+end
+
 do
     local tab = FIRST_TAB
     local one = { ids = {}, names = {}, tips = {}, tab = tab.tab, widths = {}, reports = {} }
@@ -65,37 +72,7 @@ do
         end
     end
 
-    for i, ins in ipairs(INSTANCES) do
-        for j, diff in ipairs(ins.diff) do
-            if diff and #diff > 0 then
-                local bosses = {}
-                for k = 1, #ins.bosses do
-                    bosses[k] = ins.bosses[k][j + 1]
-                end
-                table.insert(one.ids, bosses)
-                table.insert(one.names, diff)
-                table.insert(one.reports, ins.report == nil and true or ins.report)
-                table.insert(one.widths, 63)
-            end
-        end
-    end
-
-    for i, ins in ipairs(INSTANCES2) do
-        for j, diff in ipairs(ins.diff) do
-            if diff and #diff > 0 then
-                local bosses = {}
-                for k = 1, #ins.bosses do
-                    bosses[k] = ins.bosses[k][j + 1]
-                end
-                table.insert(one.ids, bosses)
-                table.insert(one.names, diff)
-                table.insert(one.reports, ins.report == nil and true or ins.report)
-                table.insert(one.widths, 63)
-            end
-        end
-    end
-
-    for i, ins in ipairs(INSTANCES3) do
+    for _, ins in ipairs(ALL_INSTANCES) do
         for j, diff in ipairs(ins.diff) do
             if diff and #diff > 0 then
                 local bosses = {}
@@ -126,7 +103,7 @@ table.insert(TABS, {
 table.insert(TABS, {
     tab = "千钧一发",
     any_done = true,
-    dynamic_columns = true,
+    dynamic_columns = "cutting_edge",
     ids = {
         {-63651}, {-61625}, {-61492}, {-61627},
         {-41625}, {-41297}, {-40254},
@@ -187,7 +164,8 @@ table.insert(TABS, {
 local ResilientTip = "钥石坚韧等级（铁钥匙），钥石等级不会降低至相应层数之下|n|cff19CCF9此数据为角色所属战网下的最高进度，可能并非角色本身的坚韧等级，建议根据史诗钥石分数综合进行判断|r"
 table.insert(TABS, {
     tab = "坚韧钥石（第2赛季）",
-    dynamic_columns = true,
+    special = "resilient",
+    dynamic_columns = "keystone",
     ids = {0, -62417, -62418, -62419, -62420, -62421, -62422, -62423, -62424, -62425, -62426, -62427, -62428, -62429, -62430, -62431, -62432, -62433, -62434, -62435},
     widths = {60, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48,},
     names = {"钥石评分", "12","13","14","15","16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30",},

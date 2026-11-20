@@ -2,8 +2,16 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
+-------------------------------------------------------------------------------
+---------------------------------- COVENANTS ----------------------------------
+-------------------------------------------------------------------------------
+
 L['covenant_required'] = 'Requires a member of the %s covenant.'
 L['anima_channeled'] = 'anima channeled to %s.'
+
+-------------------------------------------------------------------------------
+--------------------------------- SHADOWLANDS ---------------------------------
+-------------------------------------------------------------------------------
 
 L['squirrels_note'] = 'You must use the emote {emote:/love} on critters not battle pets.'
 L['options_icons_squirrels'] = '{achievement:14731}'
@@ -11,6 +19,10 @@ L['options_icons_squirrels_desc'] = 'Display the locations of critters for {achi
 
 L['options_icons_safari'] = '{achievement:14867}'
 L['options_icons_safari_desc'] = 'Display battle pet locations for the {achievement:14867} achievement.'
+
+-------------------------------------------------------------------------------
+---------------------------------- ARDENWEALD ---------------------------------
+-------------------------------------------------------------------------------
 
 L['deifir_note'] = 'Ride the rare around in a circle and use {spell:319566} and {spell:319575} to slow and stun him.'
 L['faeflayer_note'] = 'In a small cave hidden behind a waterfall.'
@@ -138,6 +150,10 @@ L['soulshape_well_fed_cat_note'] = [[
 
 A Cat Soul (Well Fed) option will immediately become available when talking with {npc:181582}
 ]]
+
+-------------------------------------------------------------------------------
+----------------------------------- BASTION -----------------------------------
+-------------------------------------------------------------------------------
 
 L['aegeon_note'] = 'Kill enemies in the surrounding area until {npc:171009} spawns as a reinforcement.'
 L['ascended_council_note'] = 'With four other players, click the five temple {object:Vesper} at the same time to summon the {npc:170899} at {location:Aspirant\'s Crucible}.'
@@ -277,6 +293,10 @@ L['zolla_note'] = 'We take our defenses very seriously. Whether small or large, 
 
 L['soulshape_otter_soul'] = 'Target {npc:181682} and {emote:/hug}'
 
+-------------------------------------------------------------------------------
+----------------------------------- KORTHIA -----------------------------------
+-------------------------------------------------------------------------------
+
 L['carriage_crusher_note'] = 'Follow the {npc:180182} into {location:The Maw} and defend it until the {npc:180246} attacks.'
 L['chamber_note'] = 'Use a {item:186718} from {npc:178257} on the {object:Ancient Teleporter} to access the chamber.'
 L['consumption_note'] = [[
@@ -359,6 +379,10 @@ L['options_icons_mawsworn_cache_desc'] = 'Display the locations of {object:Mawsw
 L['options_icons_mawsworn_cache'] = 'Mawsworn Caches'
 L['options_icons_nest_materials_desc'] = 'Display the locations of {object:Nest of Unusual Materials}.'
 L['options_icons_nest_materials'] = 'Nest of Unusual Materials'
+
+-------------------------------------------------------------------------------
+---------------------------------- MALDRAXXUS ---------------------------------
+-------------------------------------------------------------------------------
 
 L['chelicerae_note'] = 'Destroy the {npc:159885} to activate the rare.'
 L['deepscar_note'] = 'Can appear in multiple entrances to the {location:Theater of Pain}.'
@@ -469,6 +493,10 @@ L['options_icons_crypt_couture'] = '{achievement:14763}'
 L['options_icons_crypt_couture_desc'] = 'Necrotic Acolyte disguise customization locations for {achievement:14763} achievement.'
 
 L['soulshape_saurid_note'] = 'In a small cave. Target the {npc:182105} and {emote:/bow}'
+
+-------------------------------------------------------------------------------
+---------------------------------- REVENDRETH ---------------------------------
+-------------------------------------------------------------------------------
 
 L['amalgamation_of_filth_note'] = 'When the world quest {wq:Dirty Job: Demolition Detail} is available click on a {object:Rubbish Box} and use {spell:324115} into the water.'
 L['amalgamation_of_light_note'] = 'Move all three {object:Mirror Trap} to release the rare.'
@@ -598,6 +626,10 @@ L['spectral_feed_note'] = [[
 {note:{item:187811} has a 10 minute timer and 60 minute respawn.}
 ]]
 
+-------------------------------------------------------------------------------
+----------------------------------- THE MAW -----------------------------------
+-------------------------------------------------------------------------------
+
 L['return_to_the_maw'] = 'Return to {location:The Maw}'
 L['maw_intro_note'] = 'Begin the introductory quest chain from {npc:162804} to unlock rares and events in {location:The Maw}.'
 
@@ -657,6 +689,7 @@ L['box_of_torments_note'] = 'Open the {npc:173837} under the {location:Tremaculu
 L['tormentors_notes_note'] = 'Loot the corpse of {npc:173811}.'
 L['words_of_warden_note'] = 'Examine the {object:Paper Scrap} on a rock behind some pots.'
 
+-- Locations given relative to a map area name
 L['nexus_area_calcis_branch'] = 'Up on a crystal branch in {location:Calcis} (use grapple point)'
 L['nexus_area_calcis_crystals'] = 'Behind some teal crystals in {location:Calcis}'
 L['nexus_area_cradle_bridge'] = 'Beneath the bridge in {location:Ruin\'s Cradle}'
@@ -672,6 +705,7 @@ L['nexus_area_torment_rock'] = 'On a rock in the {location:Planes of Torment}'
 L['nexus_area_zone_edge'] = 'Along the edge of the zone'
 L['nexus_area_zovaal_edge'] = 'Along the edge of {location:Zovaal\'s Cauldron}'
 L['nexus_area_zovaal_wall'] = 'Along the wall below {location:Zovaal\'s Cauldron}'
+-- Locations given relative to a named cave/cavern
 L['nexus_cave_anguish_lower'] = 'In the {location:Pit of Anguish} (lower level)'
 L['nexus_cave_anguish_outside'] = 'Outside the {location:Pit of Anguish}'
 L['nexus_cave_anguish_upper'] = 'In the {location:Pit of Anguish} (upper level)'
@@ -686,6 +720,7 @@ L['nexus_cave_ledge'] = 'In a small cave below a ledge'
 L['nexus_cave_prodigum'] = 'In a small cave in the {location:Prodigum}'
 L['nexus_cave_soulstained'] = 'In a small cave in the {location:Soulstained Fields}'
 L['nexus_cave_torturer'] = 'Inside the {location:Torturer\'s Hovel}'
+-- Locations given relative to a named NPC
 L['nexus_npc_akros'] = 'Atop the stairs next to {npc:170787}'
 L['nexus_npc_dekaris'] = 'At the top of the peak where {npc:157964} resides'
 L['nexus_npc_dolos'] = 'On the ground behind {npc:170711}'
@@ -698,11 +733,13 @@ L['nexus_npc_portal'] = 'On a small rock behind the {npc:167531}'
 L['nexus_npc_talaporas'] = 'By the staircase to {npc:170302}\'s platform'
 L['nexus_npc_thanassos'] = 'On the back of {npc:170731}\'s platform'
 L['nexus_npc_willbreaker'] = 'In the corner behind a {npc:168233}'
+-- Locations given relative to the main path/road nearby
 L['nexus_road_below'] = 'On the ground below the main road'
 L['nexus_road_cave'] = 'In a small cave below the road'
 L['nexus_road_mawrats'] = 'In a pack of mawrats beside the road'
 L['nexus_road_next'] = 'Next to the main path'
 L['nexus_room_ramparts'] = 'In a small room below the ramparts'
+-- Random locations described as best as possible
 L['nexus_misc_crystal_ledge'] = 'On a rock ledge by some teal crystals'
 L['nexus_misc_floating_cage'] = 'On a floating cage (use grapple points)'
 L['nexus_misc_below_ramparts'] = 'Along the bottom of the ramparts'
@@ -796,6 +833,10 @@ L['kyrian_assault_note'] = 'The {item:185993} can be looted once per assault'
 L['kyrian_assault_quantity_note1'] = '{npc:179096} found'
 L['kyrian_assault_quantity_note2'] = '{emote:/dance} near forges'
 
+-------------------------------------------------------------------------------
+---------------------- TORGHAST, THE TOWER OF THE DAMNED ----------------------
+-------------------------------------------------------------------------------
+
 L['torghast_the_tower_of_the_damned'] = 'Torghast, the Tower of the Damned'
 L['torghast_reward_sublabel'] = '{note:Rewards shared between most wings}'
 L['torghast_boss_note'] = 'Dropped by various bosses throughout {location:Torghast, the Tower of the Damned} '
@@ -823,7 +864,7 @@ L['torghast_layer8'] = 'Complete Layer 8'
 
 L['phantasma_note'] = 'Phantasma'
 L['bloating_fodder_note'] = 'Bloating Fodder burst'
-L['flawless_master_note'] = 'Complete |cffffff00[{achievement:15322}]|r achievement.'
+L['flawless_master_note'] = 'Complete |cffffff00[{achievement:15322}]|r achievement.' -- |cffffff00 coloring obsolete or on purpose?
 L['tower_ranger_note'] = 'Complete |cffffff00[{achievement:15324}]|r achievement.'
 
 L['the_jailers_gauntlet_note'] = '{note:Bosses do not count towards} |cffffff00{achievement:14498}|r achievement.'
@@ -834,6 +875,10 @@ L['many_many_things_section'] = 'Complete |cffffff00[{achievement:15079}]|r achi
 
 L['the_runecarver'] = '{npc:164937}'
 L['clearing_the_fog_suffix'] = 'Memories unlocked'
+
+-------------------------------------------------------------------------------
+-------------------------------- ZERETH MORTIS --------------------------------
+-------------------------------------------------------------------------------
 
 local HIDDEN_ALCOVE = [[
 To access the {location:%s Alcove}:
@@ -876,7 +921,7 @@ To entice {npc:180978} to the surface, an {item:187923} must be created.
 5. Locate {npc:182194} at the pond south of the {location:Seat of the Primus} in {location:Maldraxxus}. Ask her to craft the finished {item:187923}.
 
 6. Use the {item:187923}, allowing you to see the {object:Aurelid Cluster} fishing pool near {npc:180978} for 15min. Fish in it to summon {npc:180978} to the surface.
-]]
+]] -- Breaking my rule of no coords in the notes for this one
 L['orixal_note'] = 'Shares a spawn with the {npc:185487} patrolling the area.'
 L['protector_first_ones_note'] = 'Requires two people. Bring the matching runes to each console (found in the surrounding area) to open the barrier.'
 L['the_engulfer_note'] = 'Defend {npc:183505} until {npc:183516} jumps out of the rift.'

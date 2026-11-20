@@ -143,6 +143,7 @@
         </FontString>
       </Layer>
 
+        <!-- Total price (money display [non editable]) -->
       <Layer level="BACKGROUND">
         <FontString inherits="GameFontNormal" parentKey="Total" Text="AUCTIONATOR_L_TOTAL_PRICE">
           <Anchors>

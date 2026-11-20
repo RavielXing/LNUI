@@ -1,3 +1,4 @@
+﻿local L = _G.LNuiL or function(key) return key end
 
 local addonName = ...
 
@@ -5,6 +6,9 @@ local CL_Config = {
     OlderEntryCount     = 300,
     RecentEntryCount    = 100,
     MaxTotalEntries     = 400,
+
+    LogKeepDays         = 30,
+    OtherCharTabEntries = 200,
 
     EditBoxMinHeight    = 100,
 
@@ -18,6 +22,7 @@ local CL_Config = {
     CharOrder = {
     },
 }
+_G.LNuiChat_CL_Config = CL_Config
 
 local frame = _G.LNuiChat_BDCLFrame
 if not frame then
@@ -25,6 +30,7 @@ if not frame then
     _G.LNuiChat_BDCLFrame = frame
 end
 local preLoginMessages = {}
+local CL_MaintainLogs
 
 local function CL_AddSessionSeparator()
     if not frame.ownCharDB then return end
@@ -94,6 +100,8 @@ frame:SetScript("OnEvent", function(self, event, ...)
 
         local _, classTag = UnitClass("player")
         self.ownCharDB["_class"] = classTag
+
+        if CL_MaintainLogs then CL_MaintainLogs(charKey) end
 
         CL_AddSessionSeparator()
 
@@ -210,6 +218,8 @@ local CL_PLACEHOLDER_COLOR = 0xA0A0A0
 
 local function CL_IsSecretValue(v)
     if v == nil then return false end
+    local compat = _G.LNuiChatCompat
+    if compat then return compat:IsOpaqueValue(v) end
     if type(v) == "string" then
         return not (pcall(string.sub, v, 1, 1))
     end
@@ -277,22 +287,93 @@ local function CL_TrimLogData(logData)
     end
 end
 
-_G.LNuiChat_CL_CompactAllLogs = function()
-    if not frame.ownCharDB then return end
-    for tabName, logData in pairs(frame.ownCharDB) do
-        if type(logData) == "table" and tabName:match("^ChatFrame%d+$") then
-            local maxEntries = CL_Config.MaxTotalEntries
-            if #logData > maxEntries then
-                local excess = #logData - maxEntries
-                for i = 1, #logData - excess do
-                    logData[i] = logData[i + excess]
-                end
-                for i = #logData - excess + 1, #logData do
-                    logData[i] = nil
-                end
+local function CL_IsLogTabKey(key)
+    return type(key) == "string" and key:match("^ChatFrame%d+$") ~= nil
+end
+
+local function CL_TrimToCount(logData, maxEntries)
+    local total = #logData
+    if total <= maxEntries then return false end
+    local excess = total - maxEntries
+    for i = 1, maxEntries do
+        logData[i] = logData[i + excess]
+    end
+    for i = maxEntries + 1, total do
+        logData[i] = nil
+    end
+    return true
+end
+
+local function CL_PruneLogTabByAge(logData, cutoff)
+    local total = #logData
+    if total <= 0 then return false end
+
+    local firstKeep = 1
+    for i = total, 1, -1 do
+        local entry = logData[i]
+        local ts = type(entry) == "table" and tonumber(entry.ts)
+        if ts and ts > 0 and ts < cutoff then
+            firstKeep = i + 1
+            break
+        end
+    end
+    if firstKeep <= 1 then return false end
+
+    local keepCount = total - firstKeep + 1
+    for i = 1, keepCount do
+        logData[i] = logData[firstKeep + i - 1]
+    end
+    for i = keepCount + 1, total do
+        logData[i] = nil
+    end
+    return true
+end
+
+local function CL_PruneCharDB(charDB, cutoff, maxPerTab)
+    if type(charDB) ~= "table" then return end
+    for key, logData in pairs(charDB) do
+        if CL_IsLogTabKey(key) and type(logData) == "table" then
+            if cutoff then CL_PruneLogTabByAge(logData, cutoff) end
+            if maxPerTab then CL_TrimToCount(logData, maxPerTab) end
+            if #logData == 0 then charDB[key] = nil end
+        end
+    end
+end
+
+local function CL_GetLogCutoff()
+    local keepDays = tonumber(CL_Config.LogKeepDays)
+    if not keepDays or keepDays <= 0 then return nil end
+    return time() - keepDays * 86400
+end
+
+CL_MaintainLogs = function(currentCharKey)
+    local db = _G.LNuiChatDB
+    if type(db) ~= "table" then return end
+
+    local globalDB = type(db.global) == "table" and db.global or nil
+    if globalDB then
+        local keepDays = tonumber(globalDB.logKeepDays)
+        if keepDays then CL_Config.LogKeepDays = keepDays end
+        local otherCap = tonumber(globalDB.otherCharTabEntries)
+        if otherCap then CL_Config.OtherCharTabEntries = otherCap end
+    end
+
+    local cutoff = CL_GetLogCutoff()
+    for charKey, charDB in pairs(db) do
+        if charKey ~= "global" and type(charKey) == "string" and type(charDB) == "table" then
+            if charKey == currentCharKey then
+                CL_PruneCharDB(charDB, cutoff, nil)
+            else
+                CL_PruneCharDB(charDB, cutoff, CL_Config.OtherCharTabEntries)
             end
         end
     end
+end
+_G.LNuiChat_CL_MaintainLogs = CL_MaintainLogs
+
+_G.LNuiChat_CL_CompactAllLogs = function()
+    if not frame.ownCharDB then return end
+    CL_PruneCharDB(frame.ownCharDB, CL_GetLogCutoff(), CL_Config.MaxTotalEntries)
 end
 
 local function CL_GetLogViewRange(totalEntries, view)    totalEntries = tonumber(totalEntries) or 0
@@ -1505,7 +1586,7 @@ local function CL_EnsureMainFrame()
     searchBox:SetAutoFocus(false)
     searchBox:SetFontObject(ChatFontNormal)
     searchBox:SetMaxLetters(100)
-    searchBox.Instructions:SetText("搜索当前标签")
+    searchBox.Instructions:SetText(L("搜索当前标签"))
 
     local searchDebounce = nil
     local function ClearSearchState()
@@ -1792,14 +1873,14 @@ local function CL_EnsureMainFrame()
     btnOlder:SetPoint("BOTTOMLEFT", MainFrame, "BOTTOMLEFT", 30, 2)
     btnOlder:SetFontString(btnOlder:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"))
     btnOlder:GetFontString():SetPoint("CENTER", 0, 2)
-    btnOlder:SetText("较早")
+    btnOlder:SetText(L("较早"))
 
     local btnRecent = CreateFrame("Button", nil, MainFrame)
     btnRecent:SetSize(80, 26)
     btnRecent:SetPoint("LEFT", btnOlder, "RIGHT", 6, 0)
     btnRecent:SetFontString(btnRecent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"))
     btnRecent:GetFontString():SetPoint("CENTER", 0, 2)
-    btnRecent:SetText("最近")
+    btnRecent:SetText(L("最近"))
 
     MainFrame.OlderViewButton  = btnOlder
     MainFrame.RecentViewButton = btnRecent
@@ -1846,7 +1927,7 @@ local function CL_EnsureMainFrame()
         end
 
         local totalEntries = MainFrame.totalEntries or 0
-        viewLabel:SetText(string.format("总计 %d 条", totalEntries))
+        viewLabel:SetText(string.format(L("总计 %d 条"), totalEntries))
     end
 
     local btnDeleteView = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
@@ -1857,10 +1938,10 @@ local function CL_EnsureMainFrame()
 
     MainFrame.UpdateDeleteButtonText = function()
         if MainFrame.searchResults then
-            MainFrame.DeleteViewButton:SetText("删除所有搜索结果")
+            MainFrame.DeleteViewButton:SetText(L("删除所有搜索结果"))
         else
             local visibleCount = MainFrame._visibleEntries and #MainFrame._visibleEntries or 0
-            MainFrame.DeleteViewButton:SetText(string.format("删除视图内 %d 条", visibleCount))
+            MainFrame.DeleteViewButton:SetText(string.format(L("删除视图内 %d 条"), visibleCount))
         end
         MainFrame.UpdateLogViewButtons()
     end
@@ -1921,11 +2002,11 @@ local function CL_EnsureMainFrame()
     keywordHintIcon:SetNormalTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
     keywordHintIcon:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:AddLine("|cffff9900关键词过滤|r")
-        GameTooltip:AddLine("只阻止命中的新消息写入存档", 1, 1, 1, true)
-        GameTooltip:AddLine("|cffF76666回车确认|r   多个关键词用分号隔开", 1, 1, 1, true)
+        GameTooltip:AddLine(L("|cffff9900关键词过滤|r"))
+        GameTooltip:AddLine(L("只阻止命中的新消息写入存档"), 1, 1, 1, true)
+        GameTooltip:AddLine(L("|cffF76666回车确认|r   多个关键词用分号隔开"), 1, 1, 1, true)
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("可用如 [5. 大脚] 的方式过滤频道", 0.55, 0.55, 0.55, true)
+        GameTooltip:AddLine(L("可用如 [5. 大脚] 的方式过滤频道"), 0.55, 0.55, 0.55, true)
         GameTooltip:Show()
     end)
     keywordHintIcon:SetScript("OnLeave", GameTooltip_Hide)
@@ -2158,7 +2239,7 @@ local function CL_UpdateMemoColorWarning(popup, text)
     if not warn then return end
     local count = CL_CountMemoOpenColors(text)
     if count > 0 then
-        warn:SetText("颜色代码未闭合，缺少 " .. count .. " 个 ||r")
+        warn:SetText(string.format(L("颜色代码未闭合，缺少 %d 个 ||r"), count))
         warn:Show()
     else
         warn:Hide()
@@ -2233,7 +2314,7 @@ local function CL_EnsureMemoPopup()
 
     local titleText = popup:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     titleText:SetPoint("TOP", popup, "TOP", 0, -15)
-    titleText:SetText("备忘笔记")
+    titleText:SetText(L("备忘笔记"))
     titleText:SetTextColor(1, 1, 1)
 
     popup.TabButtons = {}
@@ -2277,7 +2358,7 @@ local function CL_EnsureMemoPopup()
     editorBg:SetBackdropBorderColor(0.5, 0.5, 0.5, 0.8)
     popup.MemoLimitText = popup:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     popup.MemoLimitText:SetPoint("BOTTOMLEFT", popup, "BOTTOMLEFT", 24, 8)
-    popup.MemoLimitText:SetText("本页即将达到单页最大存储限制，请及时清理。")
+    popup.MemoLimitText:SetText(L("本页即将达到单页最大存储限制，请及时清理。"))
     popup.MemoLimitText:SetTextColor(1.0, 0.82, 0.0, 1)
     popup.MemoLimitText:Hide()
     popup.MemoColorWarnText = popup:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")

@@ -1,10 +1,15 @@
 local ADDON_NAME, ns = ...
 
+-------------------------------------------------------------------------------
+------------------------------- DATAMINE TOOLTIP ------------------------------
+-------------------------------------------------------------------------------
+
 local NameResolver = {cache = {}, persisted = {}, prepared = {}}
 
 function NameResolver:Load(db)
     if not (db and db.global) then return end
     db.global.npcNames = db.global.npcNames or {}
+    -- names are localized: drop the cache when the client language changes
     if db.global.npcNameLocale ~= GetLocale() then
         wipe(db.global.npcNames)
         db.global.npcNameLocale = GetLocale()
@@ -21,6 +26,13 @@ end
 
 function NameResolver:Prepare(link, refresh)
     if self:IsLink(link) and not self.prepared[link] then
+        -- Resolve loads the name from a separate tooltip (not the main one,
+        -- which can become unresponsive) and caches it when possible; inside
+        -- restricted content it is a secret value and stays unresolved until
+        -- the next zone change.
+        -- Preparing is speculative: a name may not be loaded yet when a map is
+        -- prepared, so failures are not reported here (the render path still
+        -- reports them).
         self.prepared[link] = true
         if refresh or not (self.cache[link] or self.persisted[link]) then
             self:Resolve(link, refresh, true)
@@ -29,12 +41,16 @@ function NameResolver:Prepare(link, refresh)
 end
 
 function NameResolver:Resolve(link, refresh, quiet)
+    -- may be passed a raw name or a hyperlink to be resolved
     if not self:IsLink(link) then return link or UNKNOWN end
 
+    -- all npcs must be prepared ahead of time to avoid breaking the resolver
     if not self.prepared[link] then
         ns.Debug('ERROR: npc link not prepared:', link)
     end
 
+    -- refresh ignores the cached name so renames get picked up; on failure
+    -- the old cached name is left untouched
     local name
     if not refresh then name = self.cache[link] or self.persisted[link] end
     if name == nil then
@@ -45,13 +61,16 @@ function NameResolver:Resolve(link, refresh, quiet)
             local line = tooltipData.lines and tooltipData.lines[1]
             if line then
                 name = line.leftText or UNKNOWN
-                if issecretvalue(name) then
+                -- 11.x+: NPC names from tooltips can be secret values;
+                -- these can't be compared or cached, fall back to UNKNOWN
+                if issecretvalue and issecretvalue(name) then
                     secret = true
                     name = UNKNOWN
                 end
             end
         end
         if name == UNKNOWN then
+            -- secret values are expected inside restricted content
             if not secret and not quiet then
                 ns.Debug('NameResolver returned UNKNOWN:', link)
             end
@@ -62,8 +81,13 @@ function NameResolver:Resolve(link, refresh, quiet)
     return name
 end
 
+-------------------------------------------------------------------------------
+------------------------------- CALENDAR EVENTS -------------------------------
+-------------------------------------------------------------------------------
+
 local activeCalenderEvents = {}
 local function UpdateActiveCalendarEvents()
+    -- set Calendar to current month
     local current = C_DateAndTime.GetCurrentCalendarTime()
     C_Calendar.SetAbsMonth(current.month, current.year)
 
@@ -71,20 +95,29 @@ local function UpdateActiveCalendarEvents()
     local day = current.monthDay
     for i = 1, C_Calendar.GetNumDayEvents(0, day) do
         local event = C_Calendar.GetDayEvent(0, day, i)
+        -- 12.0+: C_Calendar event fields can be secret values; using them as
+        -- a table key raises "cannot be indexed with secret keys". Skip
+        -- those entries rather than aborting the whole scan.
         local eventID = event and event.eventID
         if eventID and not (issecretvalue and issecretvalue(eventID)) then
             activeCalenderEvents[eventID] = true
         end
     end
 
+    -- hours until midnight + minutes unit midnight + 5 extra seconds
     local nextDay = (((23 - current.hour) * 60) + (60 - current.minute)) * 60 +
                         5
+    -- this will call UpdateActiveCalendarEvents after midnight
     C_Timer.After(nextDay, UpdateActiveCalendarEvents)
 end
 
 local function IsCalendarEventActive(eventID)
     return activeCalenderEvents[eventID] and true or false
 end
+
+-------------------------------------------------------------------------------
+-------------------------------- LINK RENDERER --------------------------------
+-------------------------------------------------------------------------------
 
 local function PrepareLinks(str)
     if not str then return end
@@ -93,16 +126,17 @@ local function PrepareLinks(str)
         if type == 'npc' then
             NameResolver:Prepare(('unit:Creature-0-0-0-0-%d'):format(id))
         elseif type == 'item' then
-            C_Item.RequestLoadItemDataByID(id)
+            C_Item.RequestLoadItemDataByID(id) -- prime item info
         elseif type == 'daily' or type == 'quest' then
-            C_QuestLog.RequestLoadQuestByID(id)
+            C_QuestLog.RequestLoadQuestByID(id) -- prime quest title
         elseif type == 'spell' then
-            C_Spell.RequestLoadSpellData(id)
+            C_Spell.RequestLoadSpellData(id) -- prime spell info
         end
     end
 end
 
 local function RenderLinks(str, nameOnly)
+    -- render numeric ids
     local links, _ = str:gsub('{(%l+):(%d+)(%l*)}', function(type, id, suffix)
         id = tonumber(id)
         if type == 'npc' then
@@ -137,7 +171,7 @@ local function RenderLinks(str, nameOnly)
             end
             if not name then return type .. '+' .. id end
             if nameOnly then return name end
-            return ns.color.NPC(name)
+            return ns.color.NPC(name) -- TODO: colorize based on standing?
         elseif type == 'item' then
             local name, link, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(id)
             if link and icon then
@@ -173,6 +207,7 @@ local function RenderLinks(str, nameOnly)
         end
         return type .. '+' .. id
     end)
+    -- render commonly colored text
     local function renderNonNumeric(str, nameOnly)
         local result = str:gsub('{(%l+):([^{}]+)}', function(type, text)
             if nameOnly then return text end
@@ -214,8 +249,14 @@ end
 
 local nodeTextKeys = {'label', 'sublabel', 'note', 'rlabel', 'location'}
 
+-- Resolve npc references in maps marked secret up front while the player is
+-- outside, since unit names inside restricted content are secret values and
+-- cannot be resolved on demand. Only these names are saved; everything else
+-- resolved during play stays in the session cache and is dropped on reload.
 local function PreloadSecretNPCs(refresh)
     if not ns.maps then return end
+    -- names cannot be resolved inside restricted content, so only prime the
+    -- cache while outside; the saved names cover the rest of the session
     local inInstance = IsInInstance()
     local keep = {}
     local function preload(text)
@@ -245,12 +286,17 @@ local function PreloadSecretNPCs(refresh)
             end
         end
     end
+    -- saved names are limited to what the secret maps reference
     if not inInstance then
         for link in pairs(NameResolver.persisted) do
             if not keep[link] then NameResolver.persisted[link] = nil end
         end
     end
 end
+
+-------------------------------------------------------------------------------
+------------------------------- PLAYER FUNCTIONS ------------------------------
+-------------------------------------------------------------------------------
 
 local function PlayerHasItem(item, count)
     return C_Item.GetItemCount(item, true) >=
@@ -265,6 +311,10 @@ local function PlayerHasProfession(skillID)
     return false
 end
 
+-------------------------------------------------------------------------------
+------------------------------ DATABASE FUNCTIONS -----------------------------
+-------------------------------------------------------------------------------
+
 local function GetDatabaseTable(...)
     local db = _G[ADDON_NAME .. 'DB']
     for _, key in ipairs({...}) do
@@ -273,6 +323,20 @@ local function GetDatabaseTable(...)
     end
     return db
 end
+
+-------------------------------------------------------------------------------
+------------------------------- LOCALE FUNCTIONS ------------------------------
+-------------------------------------------------------------------------------
+
+--[[
+
+Wrap the AceLocale NewLocale() function to return a slightly modified locale
+table. This table will ignore assignments of `nil`, allowing locales to include
+noop translation lines in their files without overriding the default enUS
+strings. This allows us to keep all the locale files in sync with the exact
+same keys in the exact same order even before actual translations are done.
+
+--]]
 
 local AceLocale = LibStub('AceLocale-3.0')
 local LOCALES = {}
@@ -292,7 +356,12 @@ local function NewLocale(locale)
     return wrapper
 end
 
+-------------------------------------------------------------------------------
+------------------------------- TABLE CONVERTERS ------------------------------
+-------------------------------------------------------------------------------
+
 local function AsTable(value, class)
+    -- normalize to table of scalars
     if type(value) == 'nil' then return end
     if type(value) ~= 'table' then return {value} end
     if class and ns.IsInstance(value, class) then return {value} end
@@ -300,6 +369,7 @@ local function AsTable(value, class)
 end
 
 local function AsIDTable(value)
+    -- normalize to table of id objects
     if type(value) == 'nil' then return end
     if type(value) ~= 'table' then return {{id = value}} end
     if value.id then return {value} end
@@ -309,6 +379,10 @@ local function AsIDTable(value)
     return value
 end
 
+-------------------------------------------------------------------------------
+----------------------------- REPUTATION FORMATTER ----------------------------
+-------------------------------------------------------------------------------
+
 local REP_LEVELS = {3000, 6000, 12000, 21000}
 
 local function FormatReputation(amount)
@@ -316,8 +390,10 @@ local function FormatReputation(amount)
         if amount < v then return amount .. '/' .. v end
         amount = amount - v
     end
-    return tostring(amount)
+    return tostring(amount) -- shouldn't get here
 end
+
+-------------------------------------------------------------------------------
 
 ns.AsIDTable = AsIDTable
 ns.AsTable = AsTable

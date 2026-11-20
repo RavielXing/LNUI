@@ -76,8 +76,8 @@ do
 
     function e:PrintBuyResult(succeed, quantity)
         if not self.lowest_item then return nil end
-        local lowestInfo = C_Item.GetItemInfo(self.lowest_item.itemID)
-        local itemName = lowestInfo and lowestInfo.itemName
+        local itemName = C_Item.GetItemInfo(self.lowest_item.itemID)
+        if type(itemName) == "table" then itemName = itemName.itemName end
         local price_string
         if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
             price_string = C_CurrencyInfo.GetCoinTextureString(self.lowest_item.unitPrice)

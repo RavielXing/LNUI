@@ -1,5 +1,11 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+<!-- Template for a title for a numeric input -->
   <Frame name="AuctionatorConfigurationGroupTitle" mixin="AuctionatorConfigGroupTitleMixin" virtual="true">
+    <!--
+      <KeyValues>
+        <KeyValue key="subHeadingText" value="" type="string"/>
+      </KeyValues>
+    -->
     <Scripts>
       <OnLoad method="InitializeRadioButtonGroup"/>
     </Scripts>

@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 function addonTable.Display.Initialize()
@@ -16,6 +17,7 @@ function addonTable.Display.Initialize()
   manager:OnLoad()
 end
 
+---@class PlatynatorDisplayManager: Frame
 addonTable.Display.ManagerMixin = {}
 function addonTable.Display.ManagerMixin:OnLoad()
   self.styleIndex = 0
@@ -338,7 +340,7 @@ function addonTable.Display.ManagerMixin:RestylePoolsStaggered(step)
 
   self:AllocateEnoughPools()
 
-  if addonTable.Utilities.IsChangesRestricted() then
+  if addonTable.Utilities.IsChangesRestricted() then -- Can do the rest lazily as we know it doesn't affect auras
     return
   end
 
@@ -394,7 +396,7 @@ function addonTable.Display.ManagerMixin:UpdateMovement()
     C_CVar.SetCVar("nameplateTopInset", insets.top)
     C_CVar.SetCVar("nameplateBottomInset", insets.bottom)
     local speed = addonTable.Config.Get(addonTable.Config.Options.STACK_MOTION_SPEED)
-    C_CVar.SetCVar("nameplateMotionSpeed", speed * 0.1)
+    C_CVar.SetCVar("nameplateMotionSpeed", speed * 0.1) -- Scaled down due to larger values giving wonky results
   end
 end
 
@@ -581,6 +583,7 @@ end
 
 function addonTable.Display.ManagerMixin:Install(unit)
   local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
+  -- NOTE: the nameplate _name_ does not correspond to the unit
   if nameplate and unit and (addonTable.Constants.IsRetail or not UnitIsUnit("player", unit)) then
     addonTable.Cache:AddUnit(unit)
     local globalScale = addonTable.Config.Get(addonTable.Config.Options.GLOBAL_SCALE)
@@ -697,7 +700,7 @@ end
 
 function addonTable.Display.ManagerMixin:GetBaseOffset(unit)
   local offset = self.baseOffsetFriendly
-  if not UnitIsFriend("player", unit) and UnitReaction(unit, "player") ~= 4  then
+  if not UnitIsFriend("player", unit) and UnitReaction(unit, "player") ~= 4 --[[different neutral check due to np behaviour]] then
     offset = self.baseOffsetEnemy
   end
   return offset
@@ -873,6 +876,7 @@ end
 function addonTable.Display.ManagerMixin:UpdateBaseNamePlateInfo()
   if addonTable.Constants.IsRetail then
     local namePlateSize = GetCVarNumberOrDefault(NamePlateConstants.SIZE_CVAR);
+    -- Remove aura height
     local namePlateScale = NamePlateConstants.NAME_PLATE_SCALES[namePlateSize] or NamePlateConstants.NAME_PLATE_SCALES[Enum.NamePlateSize.Medium];
     local _
     _, self.baseBlizzHeight = C_NamePlate.GetNamePlateSize()
@@ -922,6 +926,7 @@ function addonTable.Display.ManagerMixin:OnEvent(eventName, ...)
     if self.styleTicker then
       self.styleTicker:Cancel()
       self.styleTicker = nil
+      -- Necessary, as we can't redo auras in combat (12.1 restrictions)
       self:RestylePools()
     end
   elseif eventName == "PLAYER_REGEN_ENABLED" then
@@ -953,6 +958,7 @@ function addonTable.Display.ManagerMixin:OnEvent(eventName, ...)
     self:GeneratePools()
   elseif eventName == "VARIABLES_LOADED" then
     if addonTable.Constants.IsClassic then
+      -- Need to disable them to prevent inexplicable taint errors
 
       C_CVar.SetCVarBitfield(NamePlateConstants.ENEMY_NPC_AURA_DISPLAY_CVAR, Enum.NamePlateEnemyNpcAuraDisplay.Debuffs, false)
       C_CVar.SetCVarBitfield(NamePlateConstants.ENEMY_NPC_AURA_DISPLAY_CVAR, Enum.NamePlateEnemyNpcAuraDisplay.Buffs, false)

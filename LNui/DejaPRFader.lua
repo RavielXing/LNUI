@@ -19,42 +19,18 @@ CompactRaidFrameManager:HookScript("OnLeave", function(self)
 end)
 
 local function CheckMouseOver(self)
+	local handler
 	if self:IsMouseOver() and not self.collapsed then
-		self:GetScript("OnEnter")(self)
+		handler = self:GetScript("OnEnter")
 	else
-		self:GetScript("OnLeave")(self)
+		handler = self:GetScript("OnLeave")
 	end
+	if handler then handler(self) end
 end
 
 hooksecurefunc("CompactRaidFrameManager_Collapse", function(self) CheckMouseOver(CompactRaidFrameManager) end)
 hooksecurefunc("CompactRaidFrameManager_Expand", function(self) CheckMouseOver(CompactRaidFrameManager) end)
 
 CompactRaidFrameManager:HookScript("OnShow", function(self) CheckMouseOver(CompactRaidFrameManager) end)
-
-local function CRFCUpdate(self)
-	if InCombatLockdown() then
-		if not CompactRaidFrameContainer._prfInCombat then
-			CompactRaidFrameContainer._prfInCombat = true
-			CompactRaidFrameContainer:UnregisterAllEvents();
-		end
-	else
-		if CompactRaidFrameContainer._prfInCombat then
-			CompactRaidFrameContainer._prfInCombat = nil
-			CompactRaidFrameContainer:RegisterEvent("DISPLAY_SIZE_CHANGED");
-			CompactRaidFrameContainer:RegisterEvent("UI_SCALE_CHANGED");
-			CompactRaidFrameContainer:RegisterEvent("GROUP_ROSTER_UPDATE");
-			CompactRaidFrameContainer:RegisterEvent("UNIT_FLAGS");
-			CompactRaidFrameContainer:RegisterEvent("PLAYER_FLAGS_CHANGED");
-			CompactRaidFrameContainer:RegisterEvent("PLAYER_ENTERING_WORLD");
-			CompactRaidFrameContainer:RegisterEvent("PARTY_LEADER_CHANGED");
-			CompactRaidFrameContainer:RegisterEvent("RAID_TARGET_UPDATE");
-			CompactRaidFrameContainer:RegisterEvent("PLAYER_TARGET_CHANGED");
-			CompactRaidFrameContainer:SetParent(UIParent)
-		end
-	end
-end
-
-hooksecurefunc("CompactUnitFrame_UpdateVisible", CRFCUpdate)
-hooksecurefunc("CompactUnitFrame_UpdateAll", CRFCUpdate)
 
 end

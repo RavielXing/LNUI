@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -17,9 +20,15 @@ local Transmog = ns.reward.Transmog
 local POI = ns.poi.POI
 local Path = ns.poi.Path
 
+-------------------------------------------------------------------------------
+
 local map = Map({id = 630, settings = true})
 local nar = Map({id = 631})
 local cove = Map({id = 632})
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[35483320] = Rare({
     id = 107657,
@@ -27,7 +36,7 @@ map.nodes[35483320] = Rare({
     note = L['shaliman_note'],
     rewards = {
         Achievement({id = 11261, criteria = 33372}),
-        Transmog({item = 141868, slot = L['cloth']})
+        Transmog({item = 141868, slot = L['cloth']}) -- Shal'imanacles
     },
     pois = {
         Path({
@@ -35,7 +44,7 @@ map.nodes[35483320] = Rare({
             35883393, 35703445, 35383458
         })
     }
-})
+}) -- Arcanist Shal'iman
 
 map.nodes[59861206] = Rare({
     id = 90244,
@@ -43,9 +52,9 @@ map.nodes[59861206] = Rare({
     note = L['arcavellus_note'],
     rewards = {
         Achievement({id = 11261, criteria = 33262}),
-        Transmog({item = 129085, slot = L['cloth']})
+        Transmog({item = 129085, slot = L['cloth']}) -- Arcavellus' Unbound Spaulders
     }
-})
+}) -- Arcavellus
 
 map.nodes[32352992] = Rare({
     id = 91187,
@@ -53,27 +62,27 @@ map.nodes[32352992] = Rare({
     note = L['beacher_note'],
     rewards = {
         Achievement({id = 11261, criteria = 33268}),
-        Transmog({item = 129067, slot = L['plate']})
+        Transmog({item = 129067, slot = L['plate']}) -- Sand-Blasted Pauldrons
     },
     pois = {Path({32083009, 32352992, 32532875, 32722834, 33352833})}
-})
+}) -- Beacher
 
 map.nodes[29295365] = Rare({
     id = 107327,
     quest = 42417,
     rewards = {
-        Transmog({item = 129079, slot = L['leather']})
+        Transmog({item = 129079, slot = L['leather']}) -- Bile-Resistant Boots
     }
-})
+}) -- Bilebrain
 
 map.nodes[55144573] = Rare({
     id = 107127,
     quest = 42450,
     rewards = {
         Achievement({id = 11261, criteria = 33270}),
-        Transmog({item = 129086, slot = L['plate']})
+        Transmog({item = 129086, slot = L['plate']}) -- Brawlgoth's Choker
     }
-})
+}) -- Brawlgoth
 
 map.nodes[59304630] = Rare({
     id = 91100,
@@ -82,68 +91,68 @@ map.nodes[59304630] = Rare({
     rewards = {
         Achievement({id = 11261, criteria = 32403}),
         Achievement({id = 11186, criteria = 1}),
-        Transmog({item = 129068, slot = L['mail']})
+        Transmog({item = 129068, slot = L['mail']}) -- Legion Lord's Spaulder
     }
-})
+}) -- Brogozog
 
 map.nodes[33434116] = Rare({
     id = 107105,
-    quest = 44670,
+    quest = 44670, -- 42277
     note = L['in_small_cave'],
     rewards = {
-        Transmog({item = 141869, slot = L['leather']})
+        Transmog({item = 141869, slot = L['leather']}) -- Broodmother Armor
     },
     pois = {POI({33314250})}
-})
+}) -- Broodmother Lizax
 
 map.nodes[52372300] = Rare({
     id = 91289,
     quest = 38268,
     rewards = {
-        Transmog({item = 129063, slot = L['leather']})
+        Transmog({item = 129063, slot = L['leather']}) -- Darkbane Visage
     }
-})
+}) -- Cailyn Paledoom
 
 map.nodes[53454397] = Rare({
     id = 89846,
     quest = 37821,
     rewards = {
         Achievement({id = 11261, criteria = 33250}),
-        Transmog({item = 129066, slot = L['leather']})
+        Transmog({item = 129066, slot = L['leather']}) -- Nar'thalas Guard Mantle
     }
-})
+}) -- Captain Volo'ren
 
 map.nodes[65645690] = Rare({
     id = 106990,
     quest = 42221,
     note = L['chief_bitterbrine_note'],
     rewards = {Achievement({id = 11261, criteria = 33269})}
-})
+}) -- Chief Bitterbrine
 
-Map({id = 633}).nodes[62783072] = Rare({
+Map({id = 633}).nodes[62783072] = Rare({ -- remove??
     id = 108255,
     quest = 42699,
     parent = {id = map.id, pois = {POI({56096851})}}
-})
+}) -- Coura, Mistress of Arcana
 
 map.nodes[51143172] = Rare({
     id = 90057,
     quest = 37869,
     rewards = {
         Achievement({id = 11261, criteria = 33259}),
-        Transmog({item = 129084, slot = L['mail']})
+        Transmog({item = 129084, slot = L['mail']}) -- Daggerbeak's Nesting Legguards
     }
-})
+}) -- Daggerbeak
 
 map.nodes[50525203] = Rare({
     id = 112637,
-    quest = 44081,
+    quest = 44081, -- 37869
     note = L['devious_sunrunner_note'],
     rewards = {Achievement({id = 11261, criteria = 33272})},
     pois = {
-        POI({60274618})
+        POI({60274618}) -- Ley Portal
     }
-})
+}) -- Devious Sunrunner
 
 map.nodes[43152815] = Rare({
     id = 91579,
@@ -153,7 +162,7 @@ map.nodes[43152815] = Rare({
         Achievement({id = 11261, criteria = 32402}),
         Achievement({id = 11186, criteria = 1})
     }
-})
+}) -- Doomlord Kazrok
 
 map.nodes[43532458] = Rare({
     id = 105938,
@@ -162,43 +171,43 @@ map.nodes[43532458] = Rare({
     rewards = {
         Achievement({id = 11261, criteria = 32401}),
         Achievement({id = 11186, criteria = 1}),
-        Transmog({item = 129087, slot = L['leather']})
+        Transmog({item = 129087, slot = L['leather']}) -- Smooth Felwing Wraps
     }
-})
+}) -- Felwing
 
 map.nodes[45205783] = RareElite({
     id = 89884,
     quest = 37824,
     rewards = {
         Achievement({id = 11261, criteria = 33258}),
-        Transmog({item = 129090, slot = L['cloak']})
+        Transmog({item = 129090, slot = L['cloak']}) -- Bosun's Acid-Blotched Cape
     }
-})
+}) -- Flog the Captain-Eater
 
 map.nodes[65164000] = Rare({
     id = 89816,
     quest = 37820,
     note = L['golza_note'],
     rewards = {Achievement({id = 11261, criteria = 33249})}
-})
+}) -- Golza the Iron Fin
 
 map.nodes[30784800] = Rare({
     id = 107136,
     quest = 42286,
     rewards = {
-        Transmog({item = 141873, slot = L['mail']})
+        Transmog({item = 141873, slot = L['mail']}) -- Felstalker Leash Belt
     }
-})
+}) -- Houndmaster Stroxis
 
 map.nodes[35325038] = Rare({
     id = 90803,
-    quest = 38037,
+    quest = 38037, -- 43427
     note = L['infernal_lord_note'],
     rewards = {
         Achievement({id = 11261, criteria = 33264}),
-        Transmog({item = 129083, slot = L['plate']})
+        Transmog({item = 129083, slot = L['plate']}) -- Greathelm of Infernal Lords
     }
-})
+}) -- Infernal Lord
 
 map.nodes[28435219] = Rare({
     id = 107269,
@@ -206,18 +215,18 @@ map.nodes[28435219] = Rare({
     note = L['inquisitor_tivos_note'],
     rewards = {
         Achievement({id = 11261, criteria = 33374}),
-        Transmog({item = 141874, slot = L['cloth']})
+        Transmog({item = 141874, slot = L['cloth']}) -- Inquisitor's Corrupted Cincture
     },
     pois = {
-        POI({26824905})
+        POI({26824905}) -- Legion Portal
     }
-})
+}) -- Inquisitor Tivos
 
 map.nodes[50043466] = Rare({
     id = 89865,
     quest = 37823,
     rewards = {Achievement({id = 11261, criteria = 33257})}
-})
+}) -- Mrrgrl the Tide Reaver
 
 map.nodes[49500880] = Rare({
     id = 90217,
@@ -225,109 +234,115 @@ map.nodes[49500880] = Rare({
     note = L['in_small_cave'],
     rewards = {
         Achievement({id = 11261, criteria = 33261}),
-        Transmog({item = 129061, slot = L['cloth']})
+        Transmog({item = 129061, slot = L['cloth']}) -- Cowl of Azure Vengeance
     },
     pois = {
-        POI({50140777})
+        POI({50140777}) -- Cave Entrance
     }
-})
+}) -- Normantis the Deposed
 
 map.nodes[56112907] = Rare({
     id = 90901,
     quest = 38061,
     rewards = {
         Achievement({id = 11261, criteria = 33265}),
-        Transmog({item = 138395, slot = L['leather']})
+        Transmog({item = 138395, slot = L['leather']}) -- Meowl's Mane
     }
-})
+}) -- Pridelord Meowl
 
 map.nodes[32604875] = Rare({
     id = 109504,
     quest = 44108,
     rewards = {
         Achievement({id = 11261, criteria = 33271}),
-        Transmog({item = 129075, slot = L['cloak']})
+        Transmog({item = 129075, slot = L['cloak']}) -- Ragemaw's Hide
     },
     pois = {
-        POI({34814982})
+        POI({34814982}) -- Cave Entrance
     }
-})
+}) -- Ragemaw
 
 map.nodes[41014179] = Rare({
     id = 89016,
     quest = 37537,
     rewards = {
         Achievement({id = 11261, criteria = 33377}),
-        Transmog({item = 129080, slot = L['leather']})
+        Transmog({item = 129080, slot = L['leather']}) -- Alpha Seal Handwraps
     }
-})
+}) -- Ravyn-Drath
 
 map.nodes[67135159] = Rare({
     id = 90505,
     quest = 37989,
     rewards = {
         Achievement({id = 11261, criteria = 33263}),
-        Transmog({item = 129064, slot = L['plate']})
+        Transmog({item = 129064, slot = L['plate']}) -- Arcanetic Plate Greaves
     }
-})
+}) -- Syphonus & Leodrath
 
 map.nodes[58687964] = Rare({
     id = 108136,
     quest = 44671,
     note = L['in_cave'],
     rewards = {
-        Transmog({item = 129081, slot = L['plate']})
+        Transmog({item = 129081, slot = L['plate']}) -- The Heavyweight Belt
     },
     pois = {
-        POI({58447849})
+        POI({58447849}) -- Cave Entrance
     }
-})
+}) -- The Muscle
 
 map.nodes[59685517] = Rare({
     id = 89850,
     quest = 37822,
     rewards = {
         Achievement({id = 11261, criteria = 33251}),
-        Transmog({item = 129065, slot = L['cloth']})
+        Transmog({item = 129065, slot = L['cloth']}) -- The Shadow Oracle's Leggings
     }
-})
+}) -- The Oracle
 
 map.nodes[61306200] = Rare({
     id = 91113,
     quest = 38217,
     rewards = {
         Achievement({id = 11261, criteria = 33267}),
-        Transmog({item = 129062, slot = L['mail']})
+        Transmog({item = 129062, slot = L['mail']}) -- Scale Helm of the Frigid Depths
     }
-})
+}) -- Tide Behemoth
 
 map.nodes[47453446] = Rare({
     id = 89650,
     quest = 37726,
     rewards = {
         Achievement({id = 11261, criteria = 33248}),
-        Transmog({item = 129082, slot = L['cloth']})
+        Transmog({item = 129082, slot = L['cloth']}) -- Valiyaka's Weathered Handwraps
     }
-})
+}) -- Valiyaka the Stormbringer
 
 map.nodes[37274322] = Rare({
     id = 107113,
     quest = 42280,
     rewards = {
         Achievement({id = 11261, criteria = 33373}),
-        Transmog({item = 141875, slot = L['mail']})
+        Transmog({item = 141875, slot = L['mail']}) -- Hauberk of the Wrathblade
     }
-})
+}) -- Vorthax
 
 map.nodes[49105520] = Rare({
     id = 90164,
     quest = 37909,
     rewards = {
         Achievement({id = 11261, criteria = 33260}),
-        Transmog({item = 129069, slot = L['mail']})
+        Transmog({item = 129069, slot = L['mail']}) -- Stalker Collar Bracers
     },
     pois = {Path({51475623, 50325564, 49555540, 48105415, 47855347, 47365290})}
-})
+}) -- Warbringer Mox'na
+
+-------------------------------------------------------------------------------
+---------------------------------- TREASURES ----------------------------------
+-------------------------------------------------------------------------------
+
+-- 46 / 49 Treasures ( 3 Missing, criteriatree id = 53746 )
 
 local Treasure = Class('Treasure', Treasure, {
     label = L['small_treasure_chest'],
@@ -359,7 +374,7 @@ map.nodes[49384536] = Treasure({
     quest = 37828,
     label = L['treasure_chest'],
     rewards = {
-        Toy({item = 122681})
+        Toy({item = 122681}) -- Sternfathom's Pet Journal
     }
 })
 
@@ -383,7 +398,7 @@ map.nodes[58381229] = Treasure({
     label = L['treasure_chest'],
     note = L['treasure_37980'],
     pois = {
-        POI({58701410})
+        POI({58701410}) -- Ley Portal
     }
 })
 
@@ -392,7 +407,7 @@ map.nodes[65066978] = Treasure({
     label = L['seemingly_unguarded_treasure'],
     note = L['seemingly_unguarded_treasure_note'],
     rewards = {
-        Item({item = 129070, note = L['ring']})
+        Item({item = 129070, note = L['ring']}) -- Ring of the Dread Pirate Bob
     }
 })
 
@@ -406,7 +421,7 @@ map.nodes[42600810] = Treasure({
 map.nodes[49415800] = Treasure({
     quest = 38370,
     rewards = {
-        Item({item = 141882, note = L['ring']})
+        Item({item = 141882, note = L['ring']}) -- Eternal Groom's Wedding Band
     }
 })
 
@@ -439,7 +454,7 @@ nar.nodes[61968380] = Treasure({
 
 nar.nodes[71802155] = Treasure({
     quest = 42285,
-    note = L['in_academy'],
+    note = L['in_academy'], -- quest progress
     parent = {id = map.id, pois = {POI({53794043})}}
 })
 
@@ -508,17 +523,21 @@ map.nodes[53611813] = Treasure({quest = 44104, note = L['in_small_cave']})
 map.nodes[26254713] = Treasure({quest = 44105, note = L['in_small_cave']})
 map.nodes[54875214] = Treasure({quest = 44405, note = L['in_small_cave']})
 
+-------------------------------------------------------------------------------
+--------------------------------- BATTLE PETS ---------------------------------
+-------------------------------------------------------------------------------
+
 map.nodes[50004140] = PetBattle({
     id = 106476,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31520})}
-})
+}) -- Beguiling Orb
 
 map.nodes[65604100] = PetBattle({
     id = 105898,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31518})}
-})
+}) -- Blottis
 
 map.nodes[46404040] = PetBattle({
     id = 106552,
@@ -526,30 +545,34 @@ map.nodes[46404040] = PetBattle({
         L['nightwatcher_merayl_note'],
     rewards = {
         Achievement({id = 10876, criteria = 31521}), ns.reward.Spacer(),
-        Achievement({id = 9686, criteria = 1, oneline = true}),
-        Achievement({id = 9687, criteria = 1, oneline = true}),
-        Achievement({id = 9688, criteria = 1, oneline = true}),
-        Achievement({id = 9689, criteria = 1, oneline = true}),
-        Achievement({id = 9690, criteria = 1, oneline = true}),
-        Achievement({id = 9691, criteria = 1, oneline = true}),
-        Achievement({id = 9692, criteria = 1, oneline = true}),
-        Achievement({id = 9693, criteria = 1, oneline = true}),
-        Achievement({id = 9694, criteria = 1, oneline = true}),
-        Achievement({id = 9695, criteria = 1, oneline = true})
+        Achievement({id = 9686, criteria = 1, oneline = true}), -- Aquatic
+        Achievement({id = 9687, criteria = 1, oneline = true}), -- Beast
+        Achievement({id = 9688, criteria = 1, oneline = true}), -- Critter
+        Achievement({id = 9689, criteria = 1, oneline = true}), -- Dragon
+        Achievement({id = 9690, criteria = 1, oneline = true}), -- Elemental
+        Achievement({id = 9691, criteria = 1, oneline = true}), -- Flying
+        Achievement({id = 9692, criteria = 1, oneline = true}), -- Humanoid
+        Achievement({id = 9693, criteria = 1, oneline = true}), -- Magic
+        Achievement({id = 9694, criteria = 1, oneline = true}), -- Mechanical
+        Achievement({id = 9695, criteria = 1, oneline = true}) -- Undead
     }
-})
+}) -- Nightwatcher Merayl
 
 map.nodes[43400860] = PetBattle({
     id = 106417,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31522})}
-})
+}) -- Vinu
 
 map.nodes[53141620] = PetBattle({
     id = 106542,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31523})}
-})
+}) -- Wounded Azurewing Whelpling
+
+-------------------------------------------------------------------------------
+------------------------- HIGHER DIMENSIONAL LEARNING--------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[46904143] = Collectible({
     id = 107376,
@@ -558,20 +581,20 @@ map.nodes[46904143] = Collectible({
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     rewards = {
-        Achievement({id = 11175}),
-        Item({item = 140493})
+        Achievement({id = 11175}), -- Higher Dimensional Learning
+        Item({item = 140493}) -- Adept's Guide to Dimensional Rifting
     }
-})
+}) -- Veridis Fallon
 
 local Book = Class('Book', Collectible, {
     icon = 134915,
-    requires = ns.requirement.Reputation(1900, 7),
+    requires = ns.requirement.Reputation(1900, 7), -- Court of Farondis (Revered)
     group = ns.groups.HIGHER_DIMENSIONAL_LEARNING,
     getters = {
         rewards = function(self)
             return {
-                Achievement({id = 11175, criteria = self.criteriaID}),
-                Item({item = 140493})
+                Achievement({id = 11175, criteria = self.criteriaID}), -- Higher Dimensional Learning
+                Item({item = 140493}) -- Adept's Guide to Dimensional Rifting
             }
         end
     }
@@ -582,7 +605,7 @@ map.nodes[68105110] = Book({
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32196
-})
+}) --  Dimensional Rifting Ch. 1 - Navigating Through Time
 
 map.nodes[55207150] = Book({
     sublabel = L['book_2'],
@@ -590,14 +613,14 @@ map.nodes[55207150] = Book({
         L['higher_dimensional_learning_disclaimer'] .. '\n\n' ..
         L['higher_dimensional_learning_location'],
     criteriaID = 32197
-})
+}) -- Dimensional Rifting Ch. 2 - Holy Places to Many
 
 map.nodes[33301110] = Book({
     sublabel = L['book_3'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32198
-})
+}) -- Dimensional Rifting Ch. 3 - Water, Just Water
 
 map.nodes[58301220] = Book({
     sublabel = L['book_4'],
@@ -605,21 +628,21 @@ map.nodes[58301220] = Book({
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32199,
     pois = {POI({58701420})}
-})
+}) -- Dimensional Rifting Ch. 4 - Risks and Rewards
 
 map.nodes[53102190] = Book({
     sublabel = L['book_5'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32200
-})
+}) -- Dimensional Rifting Ch. 5 - Finding Others Along the Way
 
 map.nodes[61104630] = Book({
     sublabel = L['book_6'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32201
-})
+}) -- Dimensional Rifting Ch. 6 - Pent Up Energy
 
 map.nodes[55604820] = Book({
     sublabel = L['book_7'],
@@ -627,7 +650,11 @@ map.nodes[55604820] = Book({
         L['higher_dimensional_learning_disclaimer'] .. '\n\n' ..
         L['higher_dimensional_learning_location'],
     criteriaID = 32202
-})
+}) -- Dimensional Rifting Ch. 7 - Our Legacy
+
+-------------------------------------------------------------------------------
+----------------------------- BROKEN ISLES SAFARI -----------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[43001900] = ns.node.Safari.AlbatrossChick({
     pois = {

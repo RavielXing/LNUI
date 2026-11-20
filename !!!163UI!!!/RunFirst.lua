@@ -34,7 +34,21 @@ local function _u1NormalizeAddonName(name)
 	if type(name) == "string" then return name:lower() end
 end
 
+-- lnui: 受保护插件(插件中心/老农工具箱)不允许被关闭,统一在此纠正状态,返回 true 表示该插件受保护
+U1KeepProtectedEnabled = function(name)
+	local n = _u1NormalizeAddonName(name)
+	local info = n and U1GetAddonInfo and U1GetAddonInfo(n)
+	if not info or not info.protected then return false end
+	-- lnui: 作者标记"版本更新暂时禁用"的插件优先,不受保护限制
+	if info.temporarilyForceDisable then return false end
+	if U1DB and U1DB.addons then U1DB.addons[n] = 1 end
+	if C_AddOns.GetAddOnEnableState(n, U1PlayerGuid) < 2 then U1EnableAddOn(n) end
+	return true
+end
+
 U1DisableAddOn = function(name)
+	-- lnui: 受保护插件不允许被关闭,所有停用路径在此拦截
+	if U1KeepProtectedEnabled(name) then return end
 	C_AddOns.DisableAddOn(name, U1PlayerGuid)
 	if U1DB and U1DB.shareAddonEnable and U1Profiles then
 		local n = _u1NormalizeAddonName(name)
@@ -62,9 +76,10 @@ f01:SetScript("OnEvent", function(self)
 
     u1debug = DEBUG_MODE and CoreDebug or noop
     if U1DB and U1DB.configs then
-        local c = U1DB.configs["163ui_moreoptions/cvar_nameplateMaxDistance"]
+        -- lnui: 额外设置已并入老农设置,姓名板距离选项的配置路径随之变为 !!!163ui!!!
+        local c = U1DB.configs["!!!163ui!!!/cvar_nameplateMaxDistance"]
         if c == "0" or c == "nil" then
-            U1DB.configs["163ui_moreoptions/cvar_nameplateMaxDistance"] = "60"
+            U1DB.configs["!!!163ui!!!/cvar_nameplateMaxDistance"] = "60"
         end
     end
     local dist = GetCVar("nameplateMaxDistance")

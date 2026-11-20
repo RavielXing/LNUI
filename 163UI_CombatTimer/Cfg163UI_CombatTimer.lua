@@ -11,13 +11,32 @@ U1RegisterAddon("163UI_CombatTimer", {
 
     toggle = function(name, info, enable, justload)
         if enable then
+            if U1CT_SetClassIcon then U1CT_SetClassIcon() end
+            if U1CT_ApplyLockPosition then U1CT_ApplyLockPosition() end
+            if U1CT_ApplyScale then U1CT_ApplyScale() end
+            if U1CT_ApplyAnimTiming then U1CT_ApplyAnimTiming() end
+            if U1CT_ApplyStyle then
+                U1CT_ApplyStyle(true)
+                U1CT_ApplyStyle(false)
+            end
+            if U1CT_StartTimer then
+                if UnitAffectingCombat("player") then
+                    U1CT_StartTimer(true)
+                else
+                    U1CT_StartTimer(false)
+                end
+            end
             U1CT:RegisterEvent("PLAYER_REGEN_DISABLED")
             U1CT:RegisterEvent("PLAYER_REGEN_ENABLED")
             U1CT:RegisterEvent("ENCOUNTER_START")
             U1CT:RegisterEvent("ENCOUNTER_END")
-            CoreUIShowOrHide(U1CT, U1GetCfgValue(name, "timer"))
+            U1CT:RegisterEvent("PLAYER_ENTERING_WORLD")
+            if U1CT_UpdateVisibility then U1CT_UpdateVisibility() end
         else
             U1CT:UnregisterAllEvents()
+            U1CT.start = nil
+            U1CT:SetScript("OnUpdate", nil)
+            if U1CT.Anim then U1CT.Anim:Stop() end
             U1CT:Hide()
         end
     end,
@@ -58,44 +77,9 @@ U1RegisterAddon("163UI_CombatTimer", {
         range = { 0.5, 2.5, 0.1 },
         default = 1.5,
         callback = function(cfg, v, loading)
-            if CombatTimerEnterBanner and CombatTimerEnterBanner.Anim then
-                local anim = CombatTimerEnterBanner.Anim
-                if anim.BG1Alpha then anim.BG1Alpha:SetStartDelay(v) end
-                if anim.TitleAlpha then anim.TitleAlpha:SetStartDelay(v) end
-                if anim.BLAlpha then anim.BLAlpha:SetStartDelay(v) end
-                if anim.IconAlpha then anim.IconAlpha:SetStartDelay(v) end
-                if anim.BG1Scale then anim.BG1Scale:SetStartDelay(v) end
-                if anim.TitleScale then anim.TitleScale:SetStartDelay(v) end
-                if anim.BLScale then anim.BLScale:SetStartDelay(v) end
-                if anim.IconScale then anim.IconScale:SetStartDelay(v) end
-                if anim.BG1Translation then anim.BG1Translation:SetStartDelay(v) end
-                if anim.TitleTranslation then anim.TitleTranslation:SetStartDelay(v) end
-                if anim.BonusLabelTranslation then anim.BonusLabelTranslation:SetStartDelay(v) end
-                if anim.IconTranslation then anim.IconTranslation:SetStartDelay(v) end
-                if anim.LeftFactionAlpha then anim.LeftFactionAlpha:SetStartDelay(v) end
-                if anim.LeftFactionScale then anim.LeftFactionScale:SetStartDelay(v) end
-                if anim.LeftFactionTranslation then anim.LeftFactionTranslation:SetStartDelay(v) end
-                if anim.RightFactionAlpha then anim.RightFactionAlpha:SetStartDelay(v) end
-                if anim.RightFactionScale then anim.RightFactionScale:SetStartDelay(v) end
-                if anim.RightFactionTranslation then anim.RightFactionTranslation:SetStartDelay(v) end
+            if U1CT_ApplyAnimTiming then
+                U1CT_ApplyAnimTiming()
             end
-
-            if CombatTimerLeaveBanner and CombatTimerLeaveBanner.Anim then
-                local anim = CombatTimerLeaveBanner.Anim
-                if anim.BG1Alpha then anim.BG1Alpha:SetStartDelay(v) end
-                if anim.TitleAlpha then anim.TitleAlpha:SetStartDelay(v) end
-                if anim.BG1Scale then anim.BG1Scale:SetStartDelay(v) end
-                if anim.TitleScale then anim.TitleScale:SetStartDelay(v) end
-                if anim.BG1Translation then anim.BG1Translation:SetStartDelay(v) end
-                if anim.TitleTranslation then anim.TitleTranslation:SetStartDelay(v) end
-                if anim.LeftFactionAlpha then anim.LeftFactionAlpha:SetStartDelay(v) end
-                if anim.LeftFactionScale then anim.LeftFactionScale:SetStartDelay(v) end
-                if anim.LeftFactionTranslation then anim.LeftFactionTranslation:SetStartDelay(v) end
-                if anim.RightFactionAlpha then anim.RightFactionAlpha:SetStartDelay(v) end
-                if anim.RightFactionScale then anim.RightFactionScale:SetStartDelay(v) end
-                if anim.RightFactionTranslation then anim.RightFactionTranslation:SetStartDelay(v) end
-            end
-
             if loading then return end
             if U1CT_PlayBanner then
                 U1CT_PlayBanner(true)
@@ -117,6 +101,11 @@ U1RegisterAddon("163UI_CombatTimer", {
             text = LOCALE_zhCN and "主要文字" or "主要文字",
             var = "title",
             default = LOCALE_zhCN and "进入战斗" or "進入戰鬥",
+            callback = function(cfg, v, loading)
+                if U1CT_ApplyStyle then U1CT_ApplyStyle(true) end
+                if loading then return end
+                if U1CT_PlayBanner then U1CT_PlayBanner(true) end
+            end,
         },
         {
             type = "spin",
@@ -125,21 +114,7 @@ U1RegisterAddon("163UI_CombatTimer", {
             range = { 12, 36, 1 },
             default = 22,
             callback = function(cfg, v, loading)
-                if CombatTimerEnterBanner and CombatTimerEnterBanner.Title then
-                    local font = CombatTimerEnterBanner.Title:GetFont()
-                    if font then
-                        CombatTimerEnterBanner.Title:SetFont(font, v)
-                    end
-                end
-                if CombatTimerEnterBanner and CombatTimerEnterBanner.TitleFlash then
-                    local font = CombatTimerEnterBanner.TitleFlash:GetFont()
-                    if font then
-                        CombatTimerEnterBanner.TitleFlash:SetFont(font, v)
-                    end
-                end
-                if not loading and U1CT_PlayBanner then
-                    U1CT_PlayBanner(true)
-                end
+                if U1CT_ApplyStyle then U1CT_ApplyStyle(true) end
             end
         },
         {
@@ -147,6 +122,11 @@ U1RegisterAddon("163UI_CombatTimer", {
             text = LOCALE_zhCN and "次要文字" or "次要文字",
             var = "label",
             default = LOCALE_zhCN and "战斗计时" or "戰鬥計時",
+            callback = function(cfg, v, loading)
+                if U1CT_ApplyStyle then U1CT_ApplyStyle(true) end
+                if loading then return end
+                if U1CT_PlayBanner then U1CT_PlayBanner(true) end
+            end,
         },
         {
             type = "spin",
@@ -155,15 +135,7 @@ U1RegisterAddon("163UI_CombatTimer", {
             range = { 10, 24, 1 },
             default = 14,
             callback = function(cfg, v, loading)
-                if CombatTimerEnterBanner and CombatTimerEnterBanner.BonusLabel then
-                    local font = CombatTimerEnterBanner.BonusLabel:GetFont()
-                    if font then
-                        CombatTimerEnterBanner.BonusLabel:SetFont(font, v)
-                    end
-                end
-                if not loading and U1CT_PlayBanner then
-                    U1CT_PlayBanner(true)
-                end
+                if U1CT_ApplyStyle then U1CT_ApplyStyle(true) end
             end
         },
     },
@@ -214,6 +186,11 @@ U1RegisterAddon("163UI_CombatTimer", {
             text = LOCALE_zhCN and "提示文字" or "提示文字",
             var = "title",
             default = LOCALE_zhCN and "离开战斗" or "離開戰鬥",
+            callback = function(cfg, v, loading)
+                if U1CT_ApplyStyle then U1CT_ApplyStyle(false) end
+                if loading then return end
+                if U1CT_PlayBanner then U1CT_PlayBanner(false) end
+            end,
         },
         {
             type = "spin",
@@ -222,23 +199,9 @@ U1RegisterAddon("163UI_CombatTimer", {
             range = { 12, 36, 1 },
             default = 22,
             callback = function(cfg, v, loading)
-                if CombatTimerLeaveBanner and CombatTimerLeaveBanner.Title then
-                    local font = CombatTimerLeaveBanner.Title:GetFont()
-                    if font then
-                        CombatTimerLeaveBanner.Title:SetFont(font, v)
-                    end
-                end
-                if CombatTimerLeaveBanner and CombatTimerLeaveBanner.TitleFlash then
-                    local font = CombatTimerLeaveBanner.TitleFlash:GetFont()
-                    if font then
-                        CombatTimerLeaveBanner.TitleFlash:SetFont(font, v)
-                    end
-                end
-                if not loading and U1CT_PlayBanner then
-                    U1CT_PlayBanner(false)
-                end
+                if U1CT_ApplyStyle then U1CT_ApplyStyle(false) end
             end
-        }
+        },
     },
 
     {
@@ -258,7 +221,11 @@ U1RegisterAddon("163UI_CombatTimer", {
         var = "timer",
         default = true,
         callback = function(cfg, v, loading)
-            CoreUIShowOrHide(U1CT, v)
+            if U1CT_UpdateVisibility then
+                U1CT_UpdateVisibility()
+            else
+                CoreUIShowOrHide(U1CT, v)
+            end
         end,
 
         {
@@ -280,9 +247,43 @@ U1RegisterAddon("163UI_CombatTimer", {
                 end
             end,
         },
+        {
+            text = LOCALE_zhCN and "计时数字缩放" or "計時數字縮放",
+            var = "timer_scale",
+            type = "spin",
+            range = { 0.6, 2.0, 0.1 },
+            default = 1,
+            tip = LOCALE_zhCN and "说明`调整计时器整体的显示大小`原尺寸为 1.0" or "說明`調整計時器整體的顯示大小`原尺寸為 1.0",
+            callback = function(cfg, v, loading)
+                if U1CT_ApplyScale then U1CT_ApplyScale() end
+            end,
+        },
+        {
+            text = LOCALE_zhCN and "非战斗时显示" or "非戰鬥時顯示",
+            var = "show_idle",
+            default = true,
+            tip = LOCALE_zhCN and "说明`关闭后只在战斗中出现计时器`离开战斗立即隐藏" or "說明`關閉後只在戰鬥中出現計時器`離開戰鬥立即隱藏",
+            callback = function(cfg, v, loading)
+                if U1CT_UpdateVisibility then U1CT_UpdateVisibility() end
+            end,
+        },
+        {
+            text = LOCALE_zhCN and "计时精度" or "計時精度",
+            var = "timer_precision",
+            type = "drop",
+            options = {
+                LOCALE_zhCN and "0.01 秒（百分之一）" or "0.01 秒（百分之一）", 0.01,
+                LOCALE_zhCN and "0.1 秒（十分之一）" or "0.1 秒（十分之一）", 0.1,
+            },
+            default = 0.01,
+            tip = LOCALE_zhCN and "说明`0.01 秒刷新更细腻，0.1 秒更省性能`只影响小数位的显示" or "說明`0.01 秒刷新更細膩，0.1 秒更省效能`只影響小數位的顯示",
+            callback = function(cfg, v, loading)
+                if U1CT_ApplyPrecision then U1CT_ApplyPrecision() end
+            end,
+        },
     },
 
-	{
+    {
         text = LOCALE_zhCN and "显示职业图标" or "顯示職業圖標",
         var = "show_class_icon",
         default = true,
@@ -294,6 +295,19 @@ U1RegisterAddon("163UI_CombatTimer", {
             if U1CT_PlayBanner then
                 U1CT_PlayBanner(true)
             end
-		end,
+        end,
+    },
+
+    {
+        text = LOCALE_zhCN and "上次战斗时长" or "上次戰鬥時長",
+        var = "last_duration",
+        visible = false,
+        default = 0,
+    },
+    {
+        text = LOCALE_zhCN and "最长战斗时长" or "最長戰鬥時長",
+        var = "best_duration",
+        visible = false,
+        default = 0,
     },
 })

@@ -15,13 +15,15 @@ local function RegisterWeaponByList()
 		{ id = 462757, name = '雷霆打击结界',  },
 		{ id = 33757, name = '风怒武器', },
 	}
+	local spell2
 	for _, spell in next, WeaponList do
 		if (IsSpellKnown(spell.id)) then
-			button:SetSpell2(spell.id)
-			button:SetAttribute("spell2", button.spell2)
+			spell2 = spell.id
 			break
 		end
 	end
+	button:SetSpell2(spell2)
+	button:SetAttribute("spell2", button.spell2)
 	button:SetAttribute("spell", button.spell)
 end
 button:SetFlyProtect("type1", "spell", "type2", "spell")

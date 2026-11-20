@@ -202,7 +202,7 @@ function AuctionatorShoppingItemMixin:GetItemString()
     tier = tonumber(self.TierContainer.DropDown:GetValue()),
     quantity = tonumber(self.PurchaseQuantity:GetNumber()),
   }
-
+  
   return Auctionator.Search.ReconstituteAdvancedSearch(search)
 end
 

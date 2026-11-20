@@ -1,3 +1,6 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -27,6 +30,18 @@ local Green = ns.status.Green
 local Red = ns.status.Red
 
 local QuestStatus = ns.tooltip.QuestStatus
+
+-------------------------------------------------------------------------------
+
+-- ------|-------------|-----------|---------------|
+-- storm | regular map | storm map | show sublabel |
+-- ------|-------------|-----------|---------------|
+--   1   |     NO      |    YES    |      YES      | Rares, Treasures, Fragments
+-- ------|-------------|-----------|---------------|
+--   2   |     YES     |    YES    |      YES      | Thrayir, Eyes of the Siren, Runed Treasure Cache
+-- ------|-------------|-----------|---------------|
+--   3   |     YES     |    YES    |      NO       | Prismatic Snapdragon
+-- ------|-------------|-----------|---------------|
 
 local function ProcessStorm(node)
     if not node.storm then return end
@@ -58,8 +73,14 @@ function StormMap:CanDisplay(node, coord, minimap)
     return Map.CanDisplay(self, node, coord, minimap)
 end
 
+-------------------------------------------------------------------------------
+
 local map = StormMap({id = 2369, patch = 110007, settings = true})
-local tfv = StormMap({id = 2375, patch = 110007, settings = false})
+local tfv = StormMap({id = 2375, patch = 110007, settings = false}) -- The Forgotten Vault
+
+-------------------------------------------------------------------------------
+----------------------------- THE FORGOTTEN VAULT -----------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[45992076] = Collectible({
     clabel = L['change_map'],
@@ -74,59 +95,67 @@ map.nodes[45992076] = Collectible({
         Achievement({
             id = 41046,
             criteria = {
-                70798,
-                70795
+                70798, -- Gunnlod the Sea-Drinker
+                70795 -- Shardsong
             }
-        }), Mount({item = 232639, id = 2322}),
-        Spacer(), Section(L['shared_drops']), Toy({item = 235017})
+        }), Mount({item = 232639, id = 2322}), -- Thrayir, Eyes of the Siren
+        Spacer(), Section(L['shared_drops']), Toy({item = 235017}) -- Glittering Vault Shard
     },
     storm = 3
-})
+}) -- The Forgotten Vault
+
+-------------------------------------------------------------------------------
+------------------------------------ RARES ------------------------------------
+-------------------------------------------------------------------------------
+
+---------------------------------- EXCAVATION ---------------------------------
 
 map.nodes[26206546] = RareElite({
     id = 229982,
     location = L['in_cave'],
     note = L['the_drowned_lair_note'],
     pois = {Entrance({31756503})},
-    quest = 85672,
+    quest = 85672, -- hidden, also 84874 also 85938, not 85760 ![The Drowned Lair]
     rewards = {Achievement({id = 41046, criteria = 70791})},
     vignette = 6754
-})
+}) -- Nerathor
 
 map.nodes[57726612] = RareElite({
     id = 228201,
     location = L['in_cave'],
     note = L['the_drain_note'],
     pois = {Entrance({61477357})},
-    quest = 85669,
+    quest = 85669, -- hidden, also 85937, not 85753 ![The Drain]
     rewards = {Achievement({id = 41046, criteria = 70792})},
     vignette = 6517
-})
+}) -- Gravesludge
 
 map.nodes[37115497] = RareElite({
     id = 229992,
     location = L['in_cave'],
     note = L['shuddering_hollow_note'],
     pois = {Entrance({42785666})},
-    quest = 85437,
+    quest = 85437, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70793})},
     vignette = 6610
-})
+}) -- Stalagnarok
 
 local EXCAVATION_POIS = {
-    [8149] = map.nodes[57726612].rewards,
-    [8150] = map.nodes[37115497].rewards,
-    [8152] = map.nodes[26206546].rewards
+    [8149] = map.nodes[57726612].rewards, -- Gravesludge (The Drain)
+    [8150] = map.nodes[37115497].rewards, -- Stalagnarok (Shuddering Halow)
+    [8152] = map.nodes[26206546].rewards -- Nerathor (The Drowned Lair)
 }
 
 ns.hooks.areapoievent.Add(ns.groups.RARE, EXCAVATION_POIS)
 
+------------------------------- VYKRUL AND NAGA -------------------------------
+
 map.nodes[53283383] = RareElite({
     id = 228601,
-    quest = 84801,
+    quest = 84801, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70796})},
     vignette = 6531
-})
+}) -- Ghostmaker
 
 map.nodes[34151392] = RareElite({
     id = 228155,
@@ -138,10 +167,10 @@ map.nodes[34151392] = RareElite({
             33891472, 33931299, 34551282
         })
     },
-    quest = 84796,
+    quest = 84796, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70797})},
     vignette = 6529
-})
+}) -- Grimgull
 
 map.nodes[67391919] = RareElite({
     id = 231090,
@@ -154,85 +183,91 @@ map.nodes[67391919] = RareElite({
             69972597, 71162428, 72392361, 73702462, 75262397, 76222240, 76242016
         })
     },
-    quest = 86933,
+    quest = 86933, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70799})},
     vignette = 6607
-})
+}) -- Snacker
 
 map.nodes[46787812] = RareElite({
     id = 228151,
-    quest = 84794,
+    quest = 84794, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70800})},
     vignette = 6526
-})
+}) -- Wreckwater
 
 tfv.nodes[66465635] = RareElite({
     id = 228159,
-    quest = 84797,
+    quest = 84797, -- hidden, also 85956 (on kill)
     rewards = {
-        Achievement({id = 41046, criteria = 70798}),
-        Spacer(), Section(L['shared_drops']), Toy({item = 235017})
+        Achievement({id = 41046, criteria = 70798}), --
+        Spacer(), Section(L['shared_drops']), Toy({item = 235017}) -- Glittering Vault Shard
     },
     vignette = 6527
-})
+}) -- Gunnlod the Sea-Drinker
 
 tfv.nodes[28072475] = Rare({
     id = 227550,
-    quest = 86779,
+    quest = 86779, -- hidden
     rewards = {
-        Achievement({id = 41046, criteria = 70795}),
-        Spacer(), Section(L['shared_drops']), Toy({item = 235017})
+        Achievement({id = 41046, criteria = 70795}), --
+        Spacer(), Section(L['shared_drops']), Toy({item = 235017}) -- Glittering Vault Shard
     },
     vignette = 6666
-})
+}) -- Shardsong
+
+------------------------------------ VYKRUL -----------------------------------
 
 map.nodes[32457405] = RareElite({
     id = 227545,
-    quest = 84792,
+    quest = 84792, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70805})},
     sublabel = L['vrykul_sublabel'],
     vignette = 6525
-})
+}) -- Ikir the Flotsurge
 
 map.nodes[63948729] = RareElite({
     id = 230137,
-    quest = 84805,
+    quest = 84805, -- hidden, also 84840 (on kill)
     rewards = {Achievement({id = 41046, criteria = 70806})},
     sublabel = L['vrykul_sublabel'],
     vignette = 6590
-})
+}) -- Asbjorn the Bloodsoaked
+
+------------------------------------- NAGA ------------------------------------
 
 map.nodes[36147261] = RareElite({
     id = 228154,
-    quest = 84795,
+    quest = 84795, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70794})},
     sublabel = L['naga_sublabel'],
     vignette = 6530
-})
+}) -- Bloodbrine
 
 map.nodes[61758953] = RareElite({
     id = 229852,
-    quest = 84802,
+    quest = 84802, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70801})},
     sublabel = L['naga_sublabel'],
     vignette = 6581
-})
+}) -- Coralweaver Calliso
 
 map.nodes[56068410] = RareElite({
     id = 229853,
-    quest = 84803,
+    quest = 84803, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70802})},
     sublabel = L['naga_sublabel'],
     vignette = 6582
-})
+}) -- Siris the Sea Scorpion
+
+----------------------------------- PIRATES -----------------------------------
 
 map.nodes[66128495] = RareElite({
     id = 228583,
-    quest = 84800,
+    quest = 84800, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70803})},
     sublabel = L['pirate_sublabel'],
     vignette = 6580
-})
+}) -- Chef Chum Platter
 
 map.nodes[60698921] = RareElite({
     id = 228580,
@@ -243,37 +278,39 @@ map.nodes[60698921] = RareElite({
             53868257, 54188155
         }), POI({54188155})
     },
-    quest = 84799,
+    quest = 84799, -- hidden
     rewards = {Achievement({id = 41046, criteria = 70804})},
     sublabel = L['pirate_sublabel'],
     vignette = 6577
-})
+}) -- Plank-Master Bluebelly
+
+------------------------------- SEAFURY TEMPEST -------------------------------
 
 map.nodes[55968404] = Rare({
     id = 231356,
     storm = 1,
-    quest = 85404,
+    quest = 85404, -- hidden
     vignette = 6616
-})
+}) -- Brinebough
 
 map.nodes[33027359] = RareElite({
     id = 231357,
-    quest = 85405,
-    rewards = {Item({item = 232569})},
+    quest = 85405, -- hidden, also 85113 (on kill)
+    rewards = {Item({item = 232569})}, -- Cyclonic Runekey
     storm = 1,
     vignette = 6617
-})
+}) -- Zek'ul the Shipbreaker
 
 tfv.nodes[37967648] = Rare({
     id = 231368,
-    quest = 85406,
+    quest = 85406, -- hidden
     rewards = {
-        Item({item = 232571}),
-        Spacer(), Section(L['shared_drops']), Toy({item = 235017})
+        Item({item = 232571}), -- Whirling Runekey
+        Spacer(), Section(L['shared_drops']), Toy({item = 235017}) -- Glittering Vault Shard
     },
     storm = 1,
     vignette = 6619
-})
+}) -- Ksvir the Forgotten
 
 map.nodes[42976324] = Rare({
     id = 231353,
@@ -288,116 +325,134 @@ map.nodes[42976324] = Rare({
             40316325, 40016158, 39446012, 38505913, 37455844
         })
     },
-    quest = 85403,
+    quest = 85403, -- hidden
     storm = 1,
     vignette = 6615
-})
+}) -- Tempest Talon
 
 map.nodes[50005000] = Rare({
     id = 228547,
     location = L['slaughtershell_location'],
     pois = {Path({Circle({origin = 50005000, radius = 28})})},
-    quest = 84798,
+    quest = 84798, -- hidden
     storm = 1,
     vignette = 6524
-})
+}) -- Slaughtershell
+
+-------------------------------------------------------------------------------
+---------------------------------- TREASURES ----------------------------------
+-------------------------------------------------------------------------------
+
+----------------------- TRANSMOG (PURPLE ITEMS IN WORLD) ----------------------
 
 map.nodes[36925304] = Treasure({
     label = '{item:233955}',
-    quest = 87446,
+    quest = 87446, -- hidden
     location = L['in_cave'],
     pois = {Entrance({42785666})},
-    rewards = {Transmog({item = 233955, slot = L['2h_axe']})}
-})
+    rewards = {Transmog({item = 233955, slot = L['2h_axe']})} -- Iron Mining Pick
+}) -- Iron Mining Pick
 
 map.nodes[40284188] = Treasure({
     label = '{item:233957}',
-    quest = 86764,
-    rewards = {Transmog({item = 233957, slot = L['offhand']})}
-})
+    quest = 86764, -- hidden
+    rewards = {Transmog({item = 233957, slot = L['offhand']})} -- Kul Tiran Lumberer's Hatchet
+}) -- Kul Tiran Lumberer's Hatchet
 
 map.nodes[39405340] = Treasure({
     label = '{item:233831}',
-    quest = 86767,
+    quest = 86767, -- hidden
     location = L['in_building'],
-    rewards = {Transmog({item = 233831, slot = L['dagger']})}
-})
+    rewards = {Transmog({item = 233831, slot = L['dagger']})} -- Minnow's Favorite Blade
+}) -- Minnow's Favorite Blade
 
 map.nodes[41704600] = Treasure({
     label = '{item:233916}',
-    quest = 86766,
+    quest = 86766, -- hidden
     location = L['in_building'],
-    rewards = {Transmog({item = 233916})}
-})
+    rewards = {Transmog({item = 233916})} -- Ashvane Issued Workboots
+}) -- Ashvane Issued Workboots
 
 tfv.nodes[26502340] = Treasure({
     label = '{item:233834}',
     note = L['stone_carvers_scamseax_note'],
-    quest = 86732,
-    requires = ns.requirement.Spell(1216785),
-    rewards = {Transmog({item = 233834, slot = L['dagger']})},
+    quest = 86732, -- hidden
+    requires = ns.requirement.Spell(1216785), -- Glittering Vault Shard
+    rewards = {Transmog({item = 233834, slot = L['dagger']})}, -- Stone Carver's Scramseax
     pois = {
-        POI({points = {28037055, 32197949, 35487877}, color = 'Yellow'})
+        POI({points = {28037055, 32197949, 35487877}, color = 'Yellow'}) -- Radiant Citrine
     }
-})
+}) -- Stone Carver's Scramseax
+
+------------- FLAME-BLESSED IRON QUEST ITEMS (GOLD ITEMS IN WORLD) ------------
 
 map.nodes[57937837] = Treasure({
     label = '{item:232439}',
     note = L['flame_blessed_iron_item'],
-    quest = 85716,
+    quest = 85716, -- ![Rune-Seared Spear]
     rewards = {Item({item = 232439, quest = 85716})}
-})
+}) -- Rune-Seared Spear
 
 map.nodes[60726280] = Treasure({
     label = '{item:228665}',
     note = L['flame_blessed_iron_item'],
-    quest = 84547,
+    quest = 84547, -- ![Redemption Guaranteed]
     rewards = {Item({item = 228665, quest = 84547})}
-})
+}) -- Empty Kaja'Cola
+
+-------------------------------- MISC TREASURES -------------------------------
 
 map.nodes[67557351] = Treasure({
     label = L['unsolved_amethyst_runelock'],
     location = L['in_small_cave'],
-    quest = 84839,
-    rewards = {Transmog({item = 229026, type = L['leather']})}
-})
+    quest = 84839, -- hidden, also 84792 (on solve)
+    rewards = {Transmog({item = 229026, type = L['leather']})} -- Earthen Deckhand's Bindings
+}) -- Unsolved Amethyst Runelock
 
 map.nodes[74035329] = Treasure({
     label = L['barnacle_encrusted_chest'],
     location = L['in_water'],
-    quest = 86765,
-    rewards = {Transmog({item = 233910})}
-})
+    quest = 86765, -- hidden
+    rewards = {Transmog({item = 233910})} -- Salt-Stained Sweatcap
+}) -- Barnacle-Encrusted Chest
 
 map.nodes[62449084] = Treasure({
     label = L['bilge_rat_supply_chest'],
     note = L['bilge_rat_supply_chest_note'],
     pois = {
-        POI({59796910}),
+        POI({59796910}), -- First Mate Shellshock
         Path({59796910, 62449084})
     },
-    quest = 84529,
+    quest = 84529, -- hidden
     sublabel = L['pirate_sublabel'],
-    requires = ns.requirement.Item(228621)
-})
+    requires = ns.requirement.Item(228621) -- Bilge Rat Supply Key
+}) -- Bilge Rat Supply Chest
 
 map.nodes[68409440] = Treasure({
     label = L['pilfered_earthen_chest'],
     location = L['in_water'],
-    quest = 84527,
+    quest = 84527, -- hidden
     sublabel = L['naga_sublabel'],
-    rewards = {Transmog({item = 229181, slot = L['2h_mace']})}
-})
+    rewards = {Transmog({item = 229181, slot = L['2h_mace']})} -- Ordained Forge Maul
+}) -- Pilfered Earthen Chest
+
+-------------------------------------------------------------------------------
+------------------------------------ VENDOR -----------------------------------
+-------------------------------------------------------------------------------
 
 map.nodes[69984855] = Vendor({
     id = 234390,
     note = L['soweezi_note'],
     rewards = {
-        Mount({item = 233058, id = 2333, count = 10000}),
-        Toy({item = 234473, count = 750}),
-        Pet({item = 234395, id = 4727, count = 750})
+        Mount({item = 233058, id = 2333, count = 10000}), -- Soweezi's Vintage Waveshredder
+        Toy({item = 234473, count = 750}), -- Soweezi's Comfy Lawn Chair
+        Pet({item = 234395, id = 4727, count = 750}) -- Skitterbite
     }
-})
+}) -- Soweezi
+
+-------------------------------------------------------------------------------
+----------- ACHIEVEMENT: TREASURES OF THE STORM (RUNED STORM CHEST) -----------
+-------------------------------------------------------------------------------
 
 local ThunderousFragmentItem = Class('TurbulentFragment', Item, {item = 232605})
 
@@ -407,9 +462,9 @@ function ThunderousFragmentItem:GetStatus()
 end
 
 function ThunderousFragmentItem:IsObtained()
-    if ns.PlayerHasItem(232605, 5) then return true end
-    if ns.PlayerHasItem(232573, 1) then return true end
-    if C_QuestLog.IsQuestFlaggedCompleted(85803) then return true end
+    if ns.PlayerHasItem(232605, 5) then return true end -- Thunderous Fragment
+    if ns.PlayerHasItem(232573, 1) then return true end -- Thunderous Runekey
+    if C_QuestLog.IsQuestFlaggedCompleted(85803) then return true end -- hidden
     return false
 end
 
@@ -419,7 +474,7 @@ local RunedStormChest = Class('RunedStormChest', Collectible, {
     scale = 1.3,
     label = L['runed_storm_chest_label'],
     note = L['runed_storm_chest_note'],
-    requires = ns.requirement.Quest(84726),
+    requires = ns.requirement.Quest(84726), -- ![Uncovered Mysteries]
     rewards = {
         Achievement({
             id = 41131,
@@ -428,9 +483,9 @@ local RunedStormChest = Class('RunedStormChest', Collectible, {
                 qty = true,
                 suffix = L['runed_storm_chest_suffix']
             }
-        }), ThunderousFragmentItem()
+        }), ThunderousFragmentItem() -- Thunderous Fragment
     }
-})
+}) -- Runed Storm Chest
 
 map.nodes[37327537] = RunedStormChest()
 map.nodes[39094415] = RunedStormChest()
@@ -485,12 +540,18 @@ tfv.nodes[31792774] = RunedStormChest({storm = 2})
 tfv.nodes[44406609] = RunedStormChest({storm = 2})
 tfv.nodes[64005061] = RunedStormChest({storm = 2})
 
+-------------------------------------------------------------------------------
+-------------------------------- MISCELLEANOUS --------------------------------
+-------------------------------------------------------------------------------
+
+---------------------- MOUNT: THRAYIR, EYES OF THE SIREN ----------------------
+
 local Thrayir = Class('Thrayir', Collectible, {
     icon = 897087,
     label = '{item:232639}',
-    rewards = {Mount({item = 232639, id = 2322})},
+    rewards = {Mount({item = 232639, id = 2322})}, -- Thrayir, Eyes of the Siren
     storm = 2
-})
+}) -- Thrayir, Eyes of the Siren
 
 function Thrayir.getters:note()
     local function getStatus(runekeyQuest, runekeyItem)
@@ -534,50 +595,52 @@ local TurbulentFragment = Class('TurbulentFragment', ns.node.Node, {
     label = '{item:234327}',
     storm = 1,
     rewards = {TurbulentFragmentItem()}
-})
+}) -- Turbulent Fragment
 
 map.nodes[38195178] = TurbulentFragment({
     location = L['turbulent_fragment_a'],
-    quest = 86436
+    quest = 86436 -- hidden
 })
 
 map.nodes[67087844] = TurbulentFragment({
     location = L['turbulent_fragment_b'],
-    quest = 86437
+    quest = 86437 -- hidden
 })
 
 map.nodes[52393859] = TurbulentFragment({
     location = L['turbulent_fragment_c'],
     pois = {Entrance({50644142})},
-    quest = 86435
+    quest = 86435 -- hidden
 })
+
+------------------------- MOUNT: PRISTMATIC SNAPDRAGON ------------------------
 
 local PristmaticSnapdragon = Class('PristmaticSnapdragon', Collectible, {
     icon = 2027958,
     quest = {
-        86482,
-        86483,
-        86484,
-        86485
+        86482, -- ![A Lifeline]
+        86483, -- ![Snap To It]
+        86484, -- ![Temper Like A Tempest]
+        86485 -- ![A Loyal Friend]
     },
-    requires = ns.requirement.Quest(84726),
+    requires = ns.requirement.Quest(84726), -- ![Uncovered Mysteries]
     rewards = {
-        Mount({item = 233489, id = 2469})
+        Mount({item = 233489, id = 2469}) -- Pristmatic Snapdragon
     },
     storm = 3
-})
+}) -- Pristmatic Snapdragon
 
 function PristmaticSnapdragon.getters:label()
     if C_QuestLog.IsQuestFlaggedCompleted(self.quest[1]) then
-        return '{npc:235237}'
+        return '{npc:235237}' -- Growing Snapdragon Runt
     end
     if C_QuestLog.IsQuestFlaggedCompleted(self.quest[2]) then
-        return '{npc:235243}'
+        return '{npc:235243}' -- Maturing Pristmatic Snapdragon
     end
     if C_QuestLog.IsQuestFlaggedCompleted(self.quest[3]) then
-        return '{npc:235250}'
+        return '{npc:235250}' -- Mature Pristmatic Snapdragon
     end
-    return '{npc:235216}'
+    return '{npc:235216}' -- Starving Snapdragon Runt
 end
 
 function PristmaticSnapdragon.getters:note()
@@ -605,35 +668,37 @@ end
 
 map.nodes[71004862] = PristmaticSnapdragon()
 
+-------------------------------- PET: MARMADUKE -------------------------------
+
 map.nodes[39305424] = Collectible({
     fgroup = 'marmaduke',
     icon = 4048816,
     label = '{item:233027}',
     note = L['marmaduke_note'],
-    quest = 86240,
-    requires = ns.requirement.Quest(85573),
-    rewards = {Item({item = 233027, bag = true})}
-})
+    quest = 86240, -- hidden
+    requires = ns.requirement.Quest(85573), -- ![Laid to Rest at Last]
+    rewards = {Item({item = 233027, bag = true})} -- Well Loved Squeaky Toy
+}) -- Well Loved Squeaky Toy
 
 map.nodes[52834591] = Collectible({
     fgroup = 'marmaduke',
     icon = 5279603,
     label = '{npc:234365}',
     note = L['marmaduke_note'],
-    quest = 86240,
-    requires = ns.requirement.Quest(85573)
-})
+    quest = 86240, -- hidden
+    requires = ns.requirement.Quest(85573) -- ![Laid to Rest at Last]
+}) -- Marmaduke (Item Turn In)
 
 map.nodes[68324496] = Collectible({
     fgroup = 'marmaduke',
     icon = 5279603,
     label = '{npc:234365}',
     note = L['marmaduke_note'],
-    quest = 86261,
-    requires = ns.requirement.Quest(85573),
-    rewards = {Pet({item = 233056, id = 4708})},
+    quest = 86261, -- ![Homeward Bound to Safer Shores]
+    requires = ns.requirement.Quest(85573), -- ![Laid to Rest at Last]
+    rewards = {Pet({item = 233056, id = 4708})}, -- Marmaduke
     pois = {
-        Path({Circle({origin = 39305424, radius = 2})}),
-        Path({Circle({origin = 52834591, radius = 2})})
+        Path({Circle({origin = 39305424, radius = 2})}), -- Well Loved Squeaky Toy
+        Path({Circle({origin = 52834591, radius = 2})}) -- Marmaduke (Item Turn In)
     }
-})
+}) -- Marmaduke (Quest Turn In)

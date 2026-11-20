@@ -1,4 +1,4 @@
-
+-- Filter based on the game-level needed to craft/use a crafted item
 Auctionator.Search.Filters.CraftedLevelMixin = {}
 
 local CRAFTED_EVENTS = {
@@ -18,7 +18,7 @@ function Auctionator.Search.Filters.CraftedLevelMixin:Init(filterTracker, browse
   self.browseResult = browseResult
   self.limits = limits
   self.filterTracker = filterTracker
-
+  
   self:TryComplete()
 end
 
@@ -33,6 +33,9 @@ function Auctionator.Search.Filters.CraftedLevelMixin:TryComplete()
       return
     end
 
+    -- We check this first as some items don't ever give a result for
+    -- C_AuctionHouse.GetExtraBrowse info. If this passes the object probably
+    -- has an extra browse info value.
     if not IsCraftedCategory(itemInfo[12]) then
       self:PostComplete(false)
       return
@@ -50,11 +53,11 @@ end
 function Auctionator.Search.Filters.CraftedLevelMixin:InRange(craftedLevel)
   return
     (
-
+      --Minimum level check
       self.limits.min == nil or
       self.limits.min <= craftedLevel
     ) and (
-
+      --Maximum level check
       self.limits.max == nil or
       self.limits.max >= craftedLevel
     )

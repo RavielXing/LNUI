@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 618
+    local version = 619
     local minVersion = 1.0
 
     local function InitDB()
@@ -244,21 +244,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月18日更新内容][618版]：|r
-1.老农插件中心(!!!163UI!!!)升级到20261118
-|cff959697  -- 新增“配置分享”功能，通过字符串分享老农整合包配置|r
-2.老农工具箱(LNui)升级到20261118
-3.AFK屏保(AFKS)升级到1.12.3
-4.背包增强插件(Baganator)升级到862
-5.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.8
-6.多米诺动作条(Dominos)升级到12.0.4
-7.地图标记(HandyNotes)各模块升级到172
-8.全职业天赋汇总(MurlokExport) 升级到20261117.062559
-9.大米路线规划(MythicDungeonTools)升级到6.3.34
-10.姓名板助手(Platynator)升级到547
-11.背包物品同步(Syndicator)升级到291
-12.稀有精英探测(RareScanner)升级到12.1.5.7
-13.便捷小工具插件(Plumber)升级到1.9.7-e
+        content:SetText([[|cff19CCF9[2026年11月XX日更新内容][619版]：|r
+1.老农插件中心(!!!163UI!!!)升级到20261120
+|cff959697  -- “额外设置”功能合并到“老农设置”里
+  -- Interface\AddOns里，如有 163UI_MoreOptions 文件夹，请删除|r
+2.老农工具箱(LNui)升级到20261119
+3.地图标记(HandyNotes)各模块升级到173
+4.全职业天赋汇总(MurlokExport) 升级到20261120.053852
+6.装备比较评分(Pawn)升级到2.14.4
+7.拍卖小助手(Auctionator)升级到349
+8.便捷小工具插件(Plumber)升级到1.9.7-f
+9.战斗计时(163UI_CombatTimer)升级到20261119
+10.背包增强插件(Baganator)升级到866
+11.老农聊天条(LNuiChat)升级到20261119
+12.团员信息统计(AbyTeamStats)升级到20261119
+13.智能快捷按钮(LiteBuff)升级到20261120
+14.姓名板助手(Platynator)升级到548
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -520,7 +521,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
       scale = 0.98,
       layer = 2,
       anchor = {"TOPLEFT", -140, 50},
-      displayTypes = {"percentage"},
+      displayTypes = {"percentage"}, -- or "absolute", or both
       maxWidth = 0,
       color = GetColor("FFFFFF"),
       align = "CENTER",
@@ -727,7 +728,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
       scale = 1,
       layer = 2,
       anchor = {"TOPLEFT", -140, 50},
-      displayTypes = {"percentage"},
+      displayTypes = {"percentage"}, -- or "absolute", or both
       color = GetColor("FFFFFF"),
       maxWidth = 0,
       align = "CENTER",

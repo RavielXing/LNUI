@@ -2,6 +2,10 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
+-------------------------------------------------------------------------------
+---------------------------------- KHAZ ALGAR ---------------------------------
+-------------------------------------------------------------------------------
+
 L['options_icons_delve_rewards'] = 'Delve Rewards'
 L['options_icons_delve_rewards_desc'] = 'Display {location:Delve} rewards on tooltips.'
 
@@ -20,6 +24,10 @@ L['options_icons_flight_master_desc'] = 'Display {npc:Flight Master} locations f
 
 L['options_icons_worldsoul_memories'] = 'Worldsoul Memories'
 L['options_icons_worldsoul_memories_desc'] = 'Display rewards for {object:Worldsoul Memories}.'
+
+-------------------------------------------------------------------------------
+--------------------------------- ISLE OF DORN --------------------------------
+-------------------------------------------------------------------------------
 
 L['alunira_note'] = 'Collect 10x {item:224025} from mobs on the {location:Isle of Dorn} and combine them into a {item:224026} to remove her {spell:451570}.'
 L['violet_hold_prisoner'] = 'Violet Hold Prisoner'
@@ -63,6 +71,10 @@ L['aradan_note_step_3'] = '3. ({dot:Red}) Jump down the shaft then run up the st
 L['aradan_note_step_4'] = '4. ({dot:Green}) Run to the edge of the cliff and use the {item:220770} while targeting {npc:213428}.'
 L['aradan_note_step_5'] = '5. {npc:213428} will recognize the hammer and fly down, allowing you to tame him.'
 L['aradan_note_end'] = '{note:{item:220770} is not consumed on use so you can tame all 5 model variations or help a fellow hunter.}'
+
+-------------------------------------------------------------------------------
+-------------------------------- RINGING DEEPS --------------------------------
+-------------------------------------------------------------------------------
 
 L['forgotten_treasure_note'] = 'Open {object:Buried Treasure}s nearby to get the {item:217960}.'
 L['kaja_cola_machine_note'] = 'Purchase drinks in the following order: {item:223741} > {item:223743} > {item:223744} > {item:223742}.'
@@ -132,6 +144,10 @@ L['for_the_collective_suffix'] = 'ore contributed'
 L['for_the_collective_location'] = 'On top of the building. Use the nearby {object:Wooden Plank} to build a ramp.'
 L['options_icons_for_the_collective'] = '{achievement:40630}'
 L['options_icons_for_the_collective_desc'] = 'Display {npc:228056} locations for {achievement:40630}.'
+
+-------------------------------------------------------------------------------
+---------------------------------- HALLOWFALL ---------------------------------
+-------------------------------------------------------------------------------
 
 L['arathi_loremaster_note'] = 'Speak with {npc:221630} within {location:Mereldar} and answer several questions correctly to receive {item:225659}.\n\nAnswers can be found within books located around {location:Hallowfall}.'
 L['caesper_note'] = 'Purchase {item:225238} from ({dot:Blue}) {npc:217645} in {location:Dunelle\'s Kindness}, {location:Hallowfall}.\n\nFeed it to {npc:225948} and follow him to the treasure.'
@@ -238,6 +254,10 @@ L['options_icons_fighter_desc'] = 'Show {object:Nightfall} elite locations for {
 L['suspicious_document_label'] = 'Suspicious Document'
 L['suspicious_document_note'] = 'Open the {object:Suspicious Document} to summon a {object:Nightfall} elite.'
 
+-------------------------------------------------------------------------------
+---------------------------------- AZJ-KAHET ----------------------------------
+-------------------------------------------------------------------------------
+
 L['options_icons_itsy_bitsy_spider'] = '{achievement:40624}'
 L['options_icons_itsy_bitsy_spider_desc'] = 'Display weave-rat locations for {achievement:40624} achievement.'
 
@@ -311,6 +331,10 @@ L['options_icons_back_to_the_wall_desc'] = 'Display {npc:222119} locations for {
 L['arathi_prisoner_suffix'] = 'Arathi prisoners saved'
 L['arathi_prisoner_note'] = 'Free webbed-wrapped {npc:222119}.'
 
+-------------------------------------------------------------------------------
+------------------------------------ DELVES -----------------------------------
+-------------------------------------------------------------------------------
+
 L['sturdy_chest'] = 'Sturdy Chest'
 L['sturdy_chest_suffix'] = 'Sturdy Chest found'
 
@@ -333,6 +357,10 @@ L['tuk_chest_2_note'] = '{note:Only available in the "Runaway Evolution" and "To
 L['tuk_chest_3_note'] = '{note:Only available in the "Runaway Evolution" and "Weaver Rescue" story variants.}'
 L['sss_chest_2_location'] = 'Across the metal beam.'
 
+-------------------------------------------------------------------------------
+---------------------------------- SIREN ISLE ---------------------------------
+-------------------------------------------------------------------------------
+
 L['the_drowned_lair_note'] = 'Contribute {currency:3090} to {location:The Drowned Lair} at the {object:Siren Isle Command Map} to open this cave and spawn the rare.'
 L['the_drain_note'] = 'Contribute {currency:3090} to {location:The Drain} at the {object:Siren Isle Command Map} to open this cave and spawn the rare.'
 L['shuddering_hollow_note'] = 'Contribute {currency:3090} to {location:Shuddering Hollow} at the {object:Siren Isle Command Map} to open this cave and spawn the rare.'
@@ -341,7 +369,7 @@ L['vrykul_sublabel'] = '{note:Only available with {npc:Bloodwake Vrykul} on the 
 L['naga_sublabel'] = '{note:Only available with {npc:Naga} on the island.}'
 L['pirate_sublabel'] = '{note:Only available with {npc:pirates} on the island.}'
 
-L['storm_required'] = 'Requires active %s storm on {location:Siren Isle}.'
+L['storm_required'] = 'Requires active %s storm on {location:Siren Isle}.' -- %s becomes "(icon) [Seafury Tempest]"
 L['slaughtershell_location'] = 'Roams around the entire {location:Siren Isle}.'
 
 L['within_the_forgotten_vault'] = 'Use the {object:Singing Tablet} within {location:The Sacred Hollow} to enter the vault.\n\nThe vault contains treasures, a toy, a mount, and {npc:231368}.'
@@ -373,12 +401,12 @@ L['turbulent_fragment_b'] = 'Loot the {object:Runic Fragment} in front of the co
 L['turbulent_fragment_c'] = 'Loot the {object:Runic Fragment} held by the {npc:Kul Tiran} ghost inside the {location:Spirit Scarred Cave}.'
 
 L['prismatic_snapdragon_note_start'] = 'Over the course of 10 days, help save the {npc:235216} in the {location:Flotsam Shoal} to recieve {item:233489}.\n\n{note:You can miss a day but there is no catch-up mechanic}.'
-L['prismatic_day'] = 'Day %d'
+L['prismatic_day'] = 'Day %d' -- "Day 1" or "Day 4" or "Day 7"
 
-L['pris_quest_1'] = 'A Lifeline'
-L['pris_quest_2'] = 'Snap To It'
-L['pris_quest_3'] = 'Temper Like A Tempest'
-L['pris_quest_4'] = 'A Loyal Friend'
+L['pris_quest_1'] = 'A Lifeline' -- 86482
+L['pris_quest_2'] = 'Snap To It' -- 86483
+L['pris_quest_3'] = 'Temper Like A Tempest' -- 86484
+L['pris_quest_4'] = 'A Loyal Friend' -- 86485
 
 L['unsolved_amethyst_runelock'] = 'Unsolved Amethyst Runelock'
 L['bilge_rat_supply_chest'] = 'Bilge Rat Supply Chest'
@@ -388,11 +416,16 @@ L['stone_carvers_scamseax_note'] = 'Collect a {object:Radiant Citrine} ({dot:Yel
 
 L['marmaduke_note'] = '1. Collect the {item:233027} from the top floor of the {location:Salt and Shanty} inn and bring it to {npc:234365}.\n\n{note:{npc:234365} patrols between the cliff and the {location:Flotsam Shoal}.}\n\n2. After giving him the toy, head back to {location:Flotsam Shoal} and complete {quest:86261} to receive {item:233056}.'
 
+-------------------------------------------------------------------------------
+------------------------------ SECRETS OF AZEROTH -----------------------------
+-------------------------------------------------------------------------------
+
 L['options_icons_secrets_of_azeroth'] = 'Secrets of Azeroth'
 L['options_icons_secrets_of_azeroth_desc'] = 'Display clue locations for {location:Secrets of Azeroth}.'
 
 L['alyx_kickoff_note'] = 'Speak with {npc:226683} to enable the new Secrets of Azeroth puzzles.'
 
+-- L['celebration_crates_label'] = 'Celebration Crates'
 L['celebration_crates_note'] = 'Find and return all {object:Celebration Crates} hidden throughout {location:Azeroth}.'
 
 L['1_soggy_celebration_crate_note'] = 'Purchase a {item:225996} from {npc:143029} ({dot:Blue}) at {location:The Dive Bar} and give it to {npc:189119} to reveal the {item:226200}.'
@@ -412,29 +445,39 @@ L['mysterious_bones_note'] = 'Collect the {item:228772} hidden behind {npc:71533
 
 L['crates_found'] = 'crates found'
 
+-------------------------------------------------------------------------------
+-------------------------------- RATT'S REVENGE -------------------------------
+-------------------------------------------------------------------------------
+
 L['options_icons_ratts_revenge'] = '{achievement:40967}'
 L['options_icons_ratts_revenge_desc'] = 'Display secret locations for {achievement:40967}.'
 
+-- INERT PECULIAR KEY
 L['inert_peculiar_key_note'] = 'Hidden within the trunk of large hollow tree behind the crate.\n\n{note:Next Location:}\nIf you {bug:do not} have {item:228938} go to {location:Dornogal} in {location:Khaz Algar}.\n\nIf you |cFF00FF00do|r have the {item:228938} go to {location:Deadwind Pass} in {location:Eastern Kingdoms}.'
 
+-- PECULIAR GEM
 L['carefully_penned_note'] = 'Talk with the {npc:230042} while wearing the {title:Detective} title to receive {quest:84684}.\n\n{note:Next Location:} {location:Azj-Kahet}'
 L['unfinished_note'] = 'In a small cave in {location:Deepwalker Pass} surrounded by a ring of {npc:229596}.\n\n{note:Next Location:} {location:City of Threads}'
 L['hastily_scrawled_note'] = 'High up on the ledge overlooking the {location:City of Threads}.\n\n{note:Next Location:} {location:Hallowfall}'
 L['water_resistant_note'] = 'In the center of a hidden lake high up in the cliff between {location:Azj-Kahet} and {location:Hallowfall}.\n\n{note:Next Location:} {location:Faerin\'s Advance} in {location:Azj-Kahet}'
 L['peculiar_gem_note'] = 'Take the hidden hole entrance within the cave down to {location:Pillar-nest Vosh}.\n\n{note:The hole is hidden against the wall and requires some clever jumping.}\n\nApproach {npc:233550} and she will run away dropping the {item:228938}.\n\n{note:Next Location:}\nIf you {bug:do not} have {item:228941} go to {location:Un\'Goro Crater} in {location:Kalimdor}.\n\nIf you |cFF00FF00do|r have the {item:228941} go to {location:Deadwind Pass} in {location:Eastern Kingdoms}.'
 
+-- KARAZHAN CATACOMBS
 L['karazhan_catacombs_label'] = 'Karazhan Catacombs'
 L['karazhan_catacombs_entrance_note'] = 'Collect the {item:228941} starting in {location:Un\'Goro Crater} in {location:Kalimdor}\n\nCollect the {item:228938} starting in {location:Dornogal} in {location:Khaz Algar}\n\nCombine the gem and the key to form the {item:44124}.\n\nWith the {item:44124} in your bag and the {item:208092} active approach the gate to reveal a red instance entrance.'
 
+-- ORB 1
 L['orb_1_label'] = 'Orb 1'
 L['orb_1_note'] = 'Use the {item:208092} at each location involving {npc:228249} and gain 1 of 3 stacks of {spell:153715}.'
 L['orb_1_locations'] = '1. {location:Northern Barrens} in {location:Kalimdor}\n2. {location:Nagrand} in {location:Draenor}\n3. {location:Maldraxxus} in {location:The Shadowlands}'
 L['humble_monument'] = 'Humble Monument'
 L['olgra_location'] = '{note:Location changes based on the completion of {quest:35170}.}'
 
+-- ORB 2
 L['orb_2_label'] = 'Orb 2'
 L['orb_2_note'] = 'Stand next to the {npc:153297} using one of the following gifts of {npc:147393}:\n\n{item:168123}\n{item:175140}\n{item:168004}\n\nSummon {item:49912} and using one of the following costumes:\n\n{item:229413}\n{item:116812}\n\nType {emote:/pray} and wait to receive the {item:53156}.\n\n{note:Other players around completing the above steps you can also obtain {item:53156}.}\n\nReturn to the {location:Karazhan Catacombs} and use the key to open both doors in the room with the fountain.'
 
+-- ORB 3
 L['orb_3_label'] = 'Orb 3'
 
 L['astral_soup_label'] = 'Astral Soup'
@@ -462,17 +505,20 @@ L['slot_machine_note_d'] = '{npc:186650} in {location:Ohn\'ahran Plains}\n'
 L['slot_machine_note_e'] = '{object:Code}: 777, 77777 or 7777777'
 L['slot_machine_vendor_note'] = 'Purchase these items for the {object:"Feeling Lucky?" Slot Machine}.'
 
+-- ORB 4
 L['orb_4_label'] = 'Orb 4'
 L['vashti_note'] = 'Purchase {item:228987} from {npc:91079} for %s.'
 L['uthers_tomb_label'] = 'Uther\'s Tomb'
 L['uthers_tomb_note'] = 'Summon a {npc:231482} to {location:Uther\'s Tomb} in the {location:Western Plaguelands}.\n\nUse a {item:228987} sold by {npc:91079} in {location:Azsuna} or have a Warlock use {spell:342601}.\n\nOnce you die and resurrect, read the hidden graffiti.\n\n{note:The graffiti will remain as long as the {npc:231482} stays alive, so do not kill it!}'
 
+-- ORB 5
 L['orb_5_label'] = 'Orb 5'
 L['jeremy_feasel_note'] = '{npc:232048} is hidden in the {location:Cavern of Lost Spirits} in the {location:Timeless Isle}.\n\nDefeat {npc:232048} in a pet battle using only battle pets from past secrets.%s\n\nOnce you win, complete {quest:84781} to receive the {item:228995}.\n\nYou can now visit the {npc:230310} in {location:Booty Bay}.'
 L['zarhym_note'] = 'Speak with {npc:71876} within the cave to enter the spirit realm.'
 L['pointless_treasure_salesman_location'] = 'Hidden within the goblin statue at {location:Janeiro\'s Point}.'
 L['pointless_treasure_salesman_note'] = 'Purchase the {item:228996}:'
 
+-- ORB 6
 L['orb_6_label'] = 'Orb 6'
 L['blood_altar_label'] = 'Blood Altar'
 L['corrupt_altar_label'] = 'Corrupt Altar'
@@ -490,6 +536,7 @@ L['void_altar_note'] = '{object:%s}: {pet:1234}, {pet:2434}, or {pet:4543}\n\n{o
 L['chest_of_acquisitions_label'] = 'Chest of Acquisitions'
 L['chest_of_acquisitions_note'] = '1. Appease all the spirits at the altars in {location:Zul\'Gurub} in {location:Northern Stranglethorn}.\n\n2. Equip the {item:228966} and loot the {object:Chest of Acquisitions} to receive the {item:229007}.'
 
+-- Orb 7
 L['orb_7_label'] = 'Orb 7'
 L['orb_7_summary'] = '1. Begin at on the {location:Isle of the Watchers} in {location:Azsuna}.\n\n2. Empower your {pet:1716} with the various {object:Owl of the Watchers} statues around the island.\n\n3. Enter the {location:Vault of the Wardens} and defeat the bosses to reveal a secret {item:229046}.\n\n4. Use the {item:229046} to begin a challenging logic puzzle and ultimately reveal a chest containing the {item:229054}.'
 
@@ -500,6 +547,7 @@ L['owl_of_the_watchers_note'] = '{note:Only 3 statues are active at one time.}\n
 L['sentry_statue_note'] = '1. Defeat {npc:95885} to open the secret room within the {location:Chamber of Night}.\n\n2. Defeat the remaining bosses including {npc:95888}.\n\n3. Bring the {spell:204481} back to the secret room along with your {pet:1716} to spawn the {item:229046}.\n\n4. Bring the {item:229046} to {npc:95887} room.'
 L['sentry_note'] = '1. Place the {item:229046} here at the entrance to spawn a {npc:109300}.\n\n2. Interact with the {npc:109300} to begin the puzzle. The goal is to lower all {npc:98082} into the floor.\n\n3. Once complete, loot the {object:Treasure of the Wardens} to recieve the {item:229054}.'
 
+-- Orb 8
 L['orb_8_label'] = 'Orb 8'
 
 L['enigma_machine_label'] = 'Enigma Machine'
@@ -520,9 +568,14 @@ L['rats_label'] = 'Rats'
 L['lock_label'] = 'Lock %d'
 L['code_label'] = '%d on %s'
 
+-- Orb 9
 L['orb_9_label'] = 'Orb 9'
 
 L['ak_decryption_console_note'] = 'Back to the hidden hole, entrance within the cave down to {location:Pillar-nest Vosh} in {location:Azj-Kahet}.\n\nEquip your {item:228966} to reveal a hidden platform.\n\nTarget the {npc:230383} and use the {item:228996} to reach platform. Enter the code and open the {object:Encrypted Chest} to recieve the {item:229348}.\n\n{object:Code}: 84847078'
+
+-------------------------------------------------------------------------------
+---------------------------------- UNDERMINE ----------------------------------
+-------------------------------------------------------------------------------
 
 L['requires_ally'] = '{note:Must be allied with |cFFFFFF00{faction:%d}|r.}'
 L['complete_event'] = 'Speak with {npc:%d} and complete the event to summon.'
@@ -598,6 +651,10 @@ L['upgrade_turbo_handcrank'] = '{item:232984} (Turbo): Combine all 5 pieces coll
 L['blazefeather_peacock_note'] = 'After completing the {quest:83421} storyline, speak with {npc:226555} to pay %s to summon a trainable {npc:226561}.'
 L['radioactive_subject_note'] = 'Use nearby pipes and combination of {item:237276}, {item:109076}, {item:231099} or any other jumping puzzle tricks to reach the roof of the {location:Steamwheedle Laboratories} building in {location:The Vatworks}.'
 L['george_the_big_pinch_note'] = 'Quickly click all 5 {npc:238189} to recieve {spell:1219679} and allow you to tame {npc:233938}.'
+
+-------------------------------------------------------------------------------
+----------------------------------- K'ARESH -----------------------------------
+-------------------------------------------------------------------------------
 
 L['options_icons_karesh_lore_hunter'] = '{achievement:60890}'
 L['options_icons_karesh_lore_hunter_desc'] = 'Display lore object locations for {achievement:60890} achievement.'

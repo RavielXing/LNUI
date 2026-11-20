@@ -41,7 +41,9 @@ addon:BuildSpellList(spellList, 83245)
 local i
 for i = 1, 5 do
 	local data = spellList[i]
-	data.rawName = data.spell
+	if data then
+		data.rawName = data.spell
+	end
 end
 
 local DISMISS = addon:BuildSpellList(nil, 2641)
@@ -93,11 +95,11 @@ function button:PET_STABLE_UPDATE()
 				end
 			end
 		end
-		if icon and name then
+		if icon and name and spellList[i] then
 			spellList[i].icon = icon
 			spellList[i].spell = name
 			maxIndex = i
-		else
+		elseif spellList[i] then
 			spellList[i].icon = "Interface\\Icons\\Ability_Hunter_BeastCall"
 			spellList[i].spell = spellList[i].rawName
 		end

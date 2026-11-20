@@ -1,3 +1,4 @@
+<!-- DataProviders directory manifest -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Script file="ItemStringLoading.lua"/>
   <Script file="BuyAuctions.lua"/>

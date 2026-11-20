@@ -759,12 +759,10 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
 	end
 end)
 
-C_Timer.NewTicker(5, function()
-	if IsCombat() then
-		pendingSetup = true
-		return
+C_Timer.NewTicker(10, function()
+	if not IsCombat() then
+		SetupAllWindows()
 	end
-	SetupAllWindows()
 end)
 
 SetupAllWindows()

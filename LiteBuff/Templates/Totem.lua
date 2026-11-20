@@ -4,7 +4,8 @@ local C_Spell = C_Spell
 local _, addon = ...
 local templates = addon.templates
 
-local RIGHTSPELL = C_Spell.GetSpellInfo(36936)
+local rightSpellInfo = C_Spell.GetSpellInfo(36936)
+local RIGHTSPELL = rightSpellInfo and rightSpellInfo.name or 36936
 
 local function Button_OnUpdateTimer(self, spell)
 	for i = 1, 4 do
