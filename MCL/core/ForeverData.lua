@@ -1,4 +1,3 @@
-
 local _, MCLcore = ...;
 
 MCLcore.sectionNames = {}

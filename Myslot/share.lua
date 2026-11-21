@@ -1,4 +1,3 @@
-
 local _, MySlot = ...
 
 local L = MySlot.L
@@ -696,4 +695,3 @@ end
 if MySlot.regevent then
     Share.Init()
 end
-

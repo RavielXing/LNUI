@@ -25,7 +25,7 @@ local function BelongsToMap(entityID, mapID, mapIDs, infoAlreadyFound, alreadyCh
 			end
 		end
 	end
-	
+
 	if (map) then
 		if (RSUtils.Contains(map, RSConstants.ALL_ZONES) or RSUtils.Contains(map, C_Map.GetMapArtID(mapID))) then
 			return true
@@ -177,7 +177,7 @@ function RSMapDB.GetContinentInfo(mapID)
 	if (mapID and RSMapDB.GetContinents()[mapID]) then
 		return RSMapDB.GetContinents()[mapID]
 	end
-	
+
 	return nil
 end
 
@@ -332,7 +332,7 @@ function RSMapDB.GetContinentOfMap(mapID)
 		if (cachedContinentMapIDs[mapID]) then
 			return cachedContinentMapIDs[mapID]
 		end
-		
+
 		local mapInfo = C_Map.GetMapInfo(mapID)
 		if (mapInfo) then
 			if (mapInfo.mapType ~= Enum.UIMapType.Dungeon and mapInfo.mapType ~= Enum.UIMapType.Orphan) then
@@ -346,12 +346,12 @@ function RSMapDB.GetContinentOfMap(mapID)
 				return mapInfo.mapID
 			end
 		end
-		
+
 		if (not cachedContinentMapIDs[mapID]) then
 			return GetContinentOfMapDB(mapID)
 		end
 	end
-	
+
 	return nil
 end
 
@@ -362,7 +362,7 @@ function RSMapDB.GetParentMapID(mapID)
 			return mapInfo.parentMapID
 		end
 	end
-	
+
 	return nil
 end
 
@@ -494,15 +494,15 @@ function RSMapDB.GetMapName(mapID)
 			   		if (mapInfo.name ~= mapGroupMemberInfo.name) then
 			      		return string.format("%s (%s)", mapInfo.name, mapGroupMemberInfo.name)
 			      	end
-			      	
+
 			      	break;
 			   	end
   			end
-  			
+
 			return mapInfo.name
 		end
 	end
-	
+
 	return AL["ZONES_CONTINENT_LIST"][mapID]
 end
 
@@ -510,13 +510,13 @@ local function GetEntitiesByMapID(mapID, entityType)
 	if (private.MAP_ENTITIES[mapID] and private.MAP_ENTITIES[mapID][C_Map.GetMapArtID(mapID)]) then
 		return private.MAP_ENTITIES[mapID][C_Map.GetMapArtID(mapID)][entityType]
 	end
-	
+
 	return nil
 end
 
 function RSMapDB.GetEntitiesByMapID(mapID, entityType, includeChildMaps)
 	local entitiesInMap = GetEntitiesByMapID(mapID, entityType) or {}
-	
+
 	if (includeChildMaps) then
 		for _, submapID in ipairs(GetChildren(mapID) or {}) do
 			local entitiesInSubMap = GetEntitiesByMapID(submapID, entityType)
@@ -529,6 +529,6 @@ function RSMapDB.GetEntitiesByMapID(mapID, entityType, includeChildMaps)
 	if (RSUtils.GetTableLength(entitiesInMap) > 0) then
 		return entitiesInMap
 	end
-	
+
 	return nil
 end

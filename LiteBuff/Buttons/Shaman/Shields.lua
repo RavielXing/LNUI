@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
 local _, addon = ...
@@ -19,4 +18,3 @@ RegisterShieldByList()
 function button:OnSpellUpdate()
 	RegisterShieldByList()
 end
-

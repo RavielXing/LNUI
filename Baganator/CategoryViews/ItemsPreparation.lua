@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 BaganatorCategoryViewsItemsPreparationMixin = {}
@@ -12,7 +11,7 @@ function BaganatorCategoryViewsItemsPreparationMixin:ResetCaches()
 end
 
 function BaganatorCategoryViewsItemsPreparationMixin:PrepareItems(everything, callback)
-  -- Ensure junk plugins calculate correctly
+
   local waiting = 0
   local loopComplete = false
   local processedKey = {}
@@ -29,7 +28,8 @@ function BaganatorCategoryViewsItemsPreparationMixin:PrepareItems(everything, ca
     if not processedKey[key] then
       if not seen then
         seen = CopyTable(item)
-        if seen.isJunkGetter or seen.isUpgradeGetter then
+        addonTable.Sorting.AddSortKeys({seen})
+        if seen.classID ~= -1 and (seen.isJunkGetter or seen.isUpgradeGetter) then
           if not C_Item.IsItemDataCachedByID(seen.itemID) then
             if C_Item.GetItemInfoInstant(seen.itemID) ~= nil then
               waiting = waiting + 1
@@ -47,7 +47,6 @@ function BaganatorCategoryViewsItemsPreparationMixin:PrepareItems(everything, ca
             seen.isUpgrade = seen.isUpgradeGetter and seen.isUpgradeGetter()
           end
         end
-        addonTable.Sorting.AddSortKeys({seen})
         self.seenData[key] = seen
       end
       seen.setInfo = item.setInfo
@@ -57,9 +56,6 @@ function BaganatorCategoryViewsItemsPreparationMixin:PrepareItems(everything, ca
       setmetatable(item, {__index = seen, __newindex = seen})
     end
 
-    -- Needs to be set here as the later code will ensure fields are shared,
-    -- when invertedItemCount shouldn't be
-    -- Special case for ammo and potions to ensure smallest stacks used first
     if isAmmoReversed and (item.classID == projectile or item.classID == potion) and not isReversed then
       rawset(item, "invertedItemCount", item.itemCount)
     else

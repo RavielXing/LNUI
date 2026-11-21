@@ -36,7 +36,7 @@ local function GetRawNote(entityID, mapID, minieventID)
 		else
 			return string.format(AL["NOTE_MOTHS_RENOWN9"], "")
 		end
-	
+
 	elseif (entityID == RSConstants.WINGFLAYER_CRUEL) then
 		return string.format(AL["NOTE_ANIMA_CONDUCTOR"], AL["NOTE_KYRIAN"], AL["NOTE_TEMPLE_COURAGE"], AL[string.format("NOTE_%s", entityID)])
 	elseif (RSUtils.Contains(RSConstants.CITADEL_LOYALTY_NPCS, entityID)) then
@@ -57,17 +57,17 @@ local function GetRawNote(entityID, mapID, minieventID)
 		return string.format(AL["NOTE_ANIMA_CONDUCTOR"], AL["NOTE_NIGHT_FAE"], AL["NOTE_TIRNA_SCITHE"], AL[string.format("NOTE_%s", entityID)])
 	elseif (entityID == RSConstants.LARGE_LUNARLIGHT_POD) then
 		return string.format(AL["NOTE_ANIMA_CONDUCTOR"], AL["NOTE_NIGHT_FAE"], AL["NOTE_GLITTERFALL_BASIN"], AL[string.format("NOTE_%s", entityID)])
-	
+
 	elseif (AL[string.format("NOTE_%s", entityID)] ~= string.format("NOTE_%s", entityID)) then
 		return AL[string.format("NOTE_%s", entityID)]
 	elseif (AL[string.format("NOTE_%s_%s", entityID, mapID)] ~= string.format("NOTE_%s_%s", entityID, mapID)) then
 		return AL[string.format("NOTE_%s_%s", entityID, mapID)]
 	end
-	
+
 	if (AL[string.format("NOTE_GLYPH_%s", entityID)] ~= string.format("NOTE_GLYPH_%s", entityID)) then
 		return AL[string.format("NOTE_GLYPH_%s", entityID)]
 	end
-	
+
 	if (RSUtils.Contains(RSConstants.ORATOR_KLOE_NPCS, entityID)) then
 		return AL["NOTE_ORATOR_KLOE_NPCS"]
 	elseif (RSUtils.Contains(RSConstants.DAFFODIL_NPCS, entityID)) then
@@ -117,7 +117,7 @@ local function GetRawNote(entityID, mapID, minieventID)
 	elseif (RSUtils.Contains(RSConstants.FLAMES_RADIANCE_INCURSION_NPCS, entityID)) then
 		return AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS"]
 	end
-	
+
 	if (RSUtils.Contains(RSConstants.RUNE_CONSTRUCTS_CONTAINERS, entityID)) then
 		return AL["NOTE_RUNE_CONSTRUCTS_CONTAINERS"]
 	elseif (RSUtils.Contains(RSConstants.GRAPPLING_GROWTH_CONTAINERS, entityID)) then

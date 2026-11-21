@@ -1,4 +1,3 @@
-
 local IsShiftKeyDown = IsShiftKeyDown
 local strtrim = strtrim
 local strlower = strlower

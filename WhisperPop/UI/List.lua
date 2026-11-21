@@ -1,4 +1,3 @@
-
 local type = type
 local CreateFrame = CreateFrame
 local tinsert = tinsert

@@ -63,4 +63,3 @@ L["Use gray icon for dungeons and raids that are locked to any extent"] = "Use u
 L["Use Lockout Alpha"] = "Usar bloqueio de Alfa"
 L["Zone Alpha"] = "Alfa da Zona"
 L["Zone Scale"] = "Escala da Zona"
-

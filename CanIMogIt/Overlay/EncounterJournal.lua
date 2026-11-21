@@ -1,4 +1,3 @@
-
 function EncounterJournalFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then

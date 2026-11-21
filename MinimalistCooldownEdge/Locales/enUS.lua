@@ -1,4 +1,3 @@
-
 local L = LibStub("AceLocale-3.0"):NewLocale("MinimalistCooldownEdge", "enUS", true)
 if not L then return end
 

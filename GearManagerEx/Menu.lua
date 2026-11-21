@@ -1,11 +1,9 @@
-
 local type = type
 local strfind = strfind
 local HideDropDownMenu = HideDropDownMenu
 local ToggleDropDownMenu = ToggleDropDownMenu
 local UIDropDownMenu_AddButton = UIDropDownMenu_AddButton
 local GameTooltip = GameTooltip
-local NUM_GEARSET_ICONS_SHOWN = NUM_GEARSET_ICONS_SHOWN
 local _G = _G
 
 local _, addon = ...
@@ -103,7 +101,7 @@ function addon:ToggleMenu(parent, point, relativeTo, relativePoint, xOffset, yOf
 	frame.point = point
 	frame.relativeTo = relativeTo
 	frame.relativePoint = relativePoint
-	frame.xOffset = type(xOffset) == "number" and yOffset or 0
+	frame.xOffset = type(xOffset) == "number" and xOffset or 0
 	frame.yOffset = type(yOffset) == "number" and yOffset or 0
 
 	if lastOwner ~= relativeTo then
@@ -122,11 +120,13 @@ local function BuildMenu()
 	UIDropDownMenu_AddButton({ text = L["rename set"], disabled = not addon.activeSet or addon.activeSet ~= curSetName, func = OnMenuRenameSet, notCheckable = 1 })
 	UIDropDownMenu_AddButton({ text = L["put into bank"], disabled = not addon.bankOpened, func = OnMenuDepositSet, notCheckable = 1 })
 	UIDropDownMenu_AddButton({ text = L["take from bank"], disabled = not addon.bankOpened, func = OnMenuWithdrawSet, notCheckable = 1 })
+	UIDropDownMenu_AddButton({ text = L["show helm"], checked = addon.db.showHelms[curSetName] == 1, func = OnMenuShowHelm })
+	UIDropDownMenu_AddButton({ text = L["show cloak"], checked = addon.db.showCloaks[curSetName] == 1, func = OnMenuShowCloak })
 	if GetNumSpecializations() > 1 then
 		local numSpecs = GetNumSpecializations();
 		local sex = UnitSex("player");
 		for i = 1, numSpecs do
-			local _, name, description, icon = GetSpecializationInfo(i, false, false, nil, sex);
+			local _, name = GetSpecializationInfo(i, false, false, nil, sex);
 			UIDropDownMenu_AddButton({ text = L["bind to"]..name, checked = C_EquipmentSet.GetEquipmentSetForSpec(i) == curSetID, func = t_funcs_OnMenuBindSetToTalent[i], isNotRadio = true })
 		end
 	end
@@ -147,11 +147,13 @@ function addon:BuildDewdropMenu(dewdrop)
 	dewdrop:AddLine("text", L["rename set"], "disabled", not addon.activeSet or addon.activeSet ~= curSetName, "func", OnMenuRenameSet)
 	dewdrop:AddLine("text", L["put into bank"], "disabled", not addon.bankOpened, "func", OnMenuDepositSet)
 	dewdrop:AddLine("text", L["take from bank"], "disabled", not addon.bankOpened, "func", OnMenuWithdrawSet)
+	dewdrop:AddLine("text", L["show helm"], "checked", addon.db.showHelms[curSetName] == 1, "func", OnMenuShowHelm)
+	dewdrop:AddLine("text", L["show cloak"], "checked", addon.db.showCloaks[curSetName] == 1, "func", OnMenuShowCloak)
 	if GetNumSpecializations() > 1 then
 		local numSpecs = GetNumSpecializations();
 		local sex = UnitSex("player");
 		for i = 1, numSpecs do
-			local _, name, description, icon = GetSpecializationInfo(i, false, false, nil, sex);
+			local _, name = GetSpecializationInfo(i, false, false, nil, sex);
 			dewdrop:AddLine("text", L["bind to"]..name, "checked", C_EquipmentSet.GetEquipmentSetForSpec(i) == curSetID, "func", t_funcs_OnMenuBindSetToTalent[i])
 		end
 	end
@@ -175,7 +177,7 @@ EMPANEL:HookScript("OnShow", function(self)
 	end
 	managerPaneShown = 1
 	for i = 1, 20 do
-		local button = nil
+		local button = _G["GearSetButton"..i]
 		if button then
 			button:HookScript("OnMouseDown", GearSetButton_OnMouseDown)
 		end

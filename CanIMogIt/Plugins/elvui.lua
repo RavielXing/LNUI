@@ -1,4 +1,3 @@
-
 if C_AddOns.IsAddOnLoaded("ElvUI") then
 
     function ElvUI_CIMIUpdateIcon(self)

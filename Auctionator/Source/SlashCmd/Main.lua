@@ -4,7 +4,6 @@ function Auctionator.SlashCmd.Initialize()
   SLASH_Auctionator2 = "/atr"
 end
 
---Update SLASH_COMMAND_DESCRIPTIONS in Commands.lua for new commands
 local SLASH_COMMANDS = {
   ["p"] = Auctionator.SlashCmd.Post,
   ["post"] = Auctionator.SlashCmd.Post,

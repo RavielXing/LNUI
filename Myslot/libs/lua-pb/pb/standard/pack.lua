@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.pack = {}
@@ -491,4 +490,3 @@ function _M.register_msg(mt)
 		return data
 	end
 end
-

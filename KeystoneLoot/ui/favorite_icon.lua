@@ -1,4 +1,3 @@
-
 local AddonName, KeystoneLoot = ...;
 
 local Favorites = KeystoneLoot.Favorites;

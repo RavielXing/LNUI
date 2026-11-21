@@ -1,4 +1,3 @@
-
 BtWQuestsDatabase:AddQuestsTable({
     [10339] = {
         name = "The Ethereum",

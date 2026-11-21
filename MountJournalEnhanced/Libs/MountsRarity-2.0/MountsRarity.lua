@@ -1,4 +1,3 @@
-
 local MINOR = 202611010628
 local MountsRarity = LibStub:NewLibrary("MountsRarity-2.0", MINOR)
 if not MountsRarity then return end

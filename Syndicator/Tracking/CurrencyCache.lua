@@ -48,6 +48,7 @@ end
 
 function SyndicatorCurrencyCacheMixin:OnEvent(eventName, ...)
   if eventName == "CURRENCY_DISPLAY_UPDATE" then
+
     local currencyID = ...
     if currencyID ~= nil then
       if SYNDICATOR_DATA.Characters[self.currentCharacter].currencies[currencyID] == nil then

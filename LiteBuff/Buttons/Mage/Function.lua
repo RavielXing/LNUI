@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "MAGE" then return end
 local _, addon = ...
 local L = addon.L
@@ -10,4 +9,3 @@ local button = addon:CreateActionButton("MageFunction", '缓落', nil, nil, 'DUA
 button:SetAttribute("type", "spell")
 button:RequireSpell(130)
 button:SetScrollable(spellList)
-

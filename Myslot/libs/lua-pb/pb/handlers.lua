@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 ADDONSELF.luapb.handlers = {}
 
@@ -42,4 +41,3 @@ function _M.register(_type, format, callback)
 	local list = handler_registry[_type]
 	list[format] = callback
 end
-

@@ -63,6 +63,7 @@ function AceConsole:RegisterChatCommand( command, func, persist )
 	end
 	_G["SLASH_"..name.."1"] = "/"..command:lower()
 	AceConsole.commands[command] = name
+
 	if not persist then
 		if not AceConsole.weakcommands[self] then AceConsole.weakcommands[self] = {} end
 		AceConsole.weakcommands[self][command] = func
@@ -122,6 +123,7 @@ function AceConsole:GetArgs(str, numargs, startpos)
 	startpos = pos
 
 	while true do
+
 		local _
 		pos,_,ch = strfind(str, delim_or_pipe, pos)
 
@@ -130,12 +132,14 @@ function AceConsole:GetArgs(str, numargs, startpos)
 		if ch=="|" then
 
 			if strsub(str,pos,pos+1)=="|H" then
+
 				pos=strfind(str, "|h", pos+2)
 				if not pos then break end
 
 				pos=strfind(str, "|h", pos+2)
 				if not pos then break end
 			elseif strsub(str,pos, pos+1) == "|T" then
+
 				pos=strfind(str, "|t", pos+2)
 				if not pos then break end
 			end
@@ -143,6 +147,7 @@ function AceConsole:GetArgs(str, numargs, startpos)
 			pos=pos+2
 
 		else
+
 			return strsub(str, startpos, pos-1), AceConsole:GetArgs(str, numargs-1, pos+1)
 		end
 

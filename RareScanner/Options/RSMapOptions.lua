@@ -879,7 +879,7 @@ function RSMapOptions.GetMapOptions()
 				}
 			}
 		}
-		
+
 		for i = 1, private.db.map.overlayMaxColours, 1 do
 			options.args.spawnSpots.args["colour"..i] = {}
 			options.args.spawnSpots.args["colour"..i].name = string.format(AL["MAP_SPAWN_SPOTS_COLOUR"], i)

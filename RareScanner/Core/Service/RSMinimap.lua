@@ -54,7 +54,7 @@ function RSMinimap.LoadMinimapButton()
 			tooltip:AddLine(AL["MINIMAP_ICON_TOOLTIP2"], 1, 1, 1)
 		end
 	})
-	
+
 	ldi:Register(MINIMAP_BUTTON_NAME, RareScannerMinimapLDB, RSConfigDB.GetMMinimapButtonDB()) 
 end
 
@@ -73,15 +73,15 @@ local guideFramesPool
 
 function RSMinimap.RemoveAllData()
 	HBD_Pins:RemoveAllMinimapIcons(RSMinimap)
-	
+
 	if (pinFramesPool) then
 		pinFramesPool:ReleaseAll()
 	end
-	
+
 	if (overlayFramesPool) then
 		overlayFramesPool:ReleaseAll()
 	end
-	
+
 	if (guideFramesPool) then
 		guideFramesPool:ReleaseAll()
 	end
@@ -91,10 +91,10 @@ local function AddMinimapPin(POI)
 	if (not POI) then
 		return
 	end
-	
+
 	local pin = pinFramesPool:Acquire()
 	pin.POI = POI
-		
+
 	if (not POI.worldmap) then
 		pin.Texture:SetTexture(POI.Texture)
 		pin.Texture:SetScale(RSConfigDB.GetIconsMinimapScale())
@@ -111,7 +111,7 @@ function RSMinimap.RefreshAllData(forzed)
 		RSMinimap.RemoveAllData()
 		return
 	end
-	
+
 	if (not RSConfigDB:IsShowingMinimapIcons()) then
 		RSMinimap.RemoveAllData()
 		return
@@ -142,11 +142,11 @@ function RSMinimap.RefreshAllData(forzed)
 	for _, POI in ipairs (POIs) do
 		AddMinimapPin(POI)
 	end
-	
+
 	for entityID, _ in pairs (RSGeneralDB.GetAllOverlayActive()) do
 		RSMinimap.AddOverlay(entityID)
 	end
-	
+
 	if (RSGeneralDB.GetGuideActive()) then
 		RSMinimap.AddGuide(RSGeneralDB.GetGuideActive())
 	end
@@ -170,14 +170,14 @@ function RSMinimap.RefreshEntityState(entityID)
 				pinExists = true
 				HBD_Pins:RemoveMinimapIcon(RSMinimap, pin)
 				local isRecentlySeenSpot = POI.isRecentlySeenSpot
-				
+
 				local isFiltered = false
 				if (POI.isNpc) then
 					local alreadyFoundInfo = RSGeneralDB.GetAlreadyFoundEntity(entityID, RSConstants.NPC_VIGNETTE)
 					if (alreadyFoundInfo and isRecentlySeenSpot) then
 						alreadyFoundInfo = GetPinFoundInfo(alreadyFoundInfo, POI)
 					end
-					
+
 					POI = RSNpcPOI.GetNpcPOI(entityID, POI.mapID, RSNpcDB.GetInternalNpcInfo(entityID), alreadyFoundInfo)
 					if (POI.isDead and not RSConfigDB.IsShowingAlreadyKilledNpcs()) then
 						isFiltered = true
@@ -187,7 +187,7 @@ function RSMinimap.RefreshEntityState(entityID)
 					if (alreadyFoundInfo and isRecentlySeenSpot) then
 						alreadyFoundInfo = GetPinFoundInfo(alreadyFoundInfo, POI)
 					end
-					
+
 					POI = RSContainerPOI.GetContainerPOI(entityID, POI.mapID, RSContainerDB.GetInternalContainerInfo(entityID), alreadyFoundInfo)
 					if (POI.isOpened and not RSConfigDB.IsShowingAlreadyOpenedContainers()) then
 						isFiltered = true
@@ -199,13 +199,13 @@ function RSMinimap.RefreshEntityState(entityID)
 						isFiltered = true
 					end
 				end
-				
+
 				if (isRecentlySeenSpot and not RSRecentlySeenTracker.IsRecentlySeen(entityID, POI.x, POI.y)) then
 					isFiltered = true
 				elseif (not POI.x or not POI.y) then
 					isFiltered = true
 				end
-				
+
 				if (isFiltered) then
 					RSLogger:PrintDebugMessage(string.format("RSMinimap.RefreshEntityState[RELEASED][%s,x=%s,y=%s]", entityID, tostring(POI.x), tostring(POI.y)))
 					pinFramesPool:Release(pin)
@@ -219,13 +219,13 @@ function RSMinimap.RefreshEntityState(entityID)
 						HBD_Pins:AddMinimapIconMap(RSMinimap, pin, POI.mapID, RSUtils.FixCoord(POI.x), RSUtils.FixCoord(POI.y), false, false)
 					end
 				end
-				
+
 				if (not RSNpcDB.IsMultiZoneSpawn(entityID) and not RSContainerDB.IsRepeatable(entityID)) then
 					break
 				end
 			end
 		end
-		
+
 		if (not pinExists) then
 			if (not previousMapID) then
 				return
@@ -235,7 +235,7 @@ function RSMinimap.RefreshEntityState(entityID)
 					return
 				end
 			end
-	
+
 			AddMinimapPin(RSMap.GetMapEntityPOI(entityID, previousMapID, false, true))
 		end
 	end
@@ -265,12 +265,12 @@ function RSMinimap.AddOverlay(entityID)
 	if (not mapID or mapID == 0) then
 		return
 	end
-	
+
 	local overlayActive = RSGeneralDB.GetOverlayActive(entityID)
 	if (not overlayActive) then
 		return
 	end
-	
+
 	local isNpc = false
 	local isContainer = false
 	if (RSNpcDB.GetInternalNpcInfo(entityID)) then
@@ -278,11 +278,11 @@ function RSMinimap.AddOverlay(entityID)
 	elseif (RSContainerDB.GetInternalContainerInfo(entityID)) then
 		isContainer = true
 	end
-	
+
 	if ((isNpc and not RSNpcDB.IsInternalNpcInMap(entityID, mapID)) or (isContainer and not RSContainerDB.IsInternalContainerInMap(entityID, mapID))) then
 		return
 	end
-	
+
 	if (not overlayFramesPool) then
 		overlayFramesPool = CreateFramePool("FRAME", Minimap, "RSMinimapPinTemplate");
 	end
@@ -310,7 +310,7 @@ function RSMinimap.AddOverlay(entityID)
 			elseif (isContainer) then
 				pin.POI.name = RSContainerDB.GetContainerName(entityID)
 			end
-			
+
 			pin.Texture:SetTexture(RSConstants.OVERLAY_SPOT_TEXTURE)
 			pin.Texture:SetVertexColor(r, g, b, 0.7)
 			pin.IconTexture:SetAtlas(pin.POI.iconAtlas)
@@ -336,11 +336,11 @@ function RSMinimap.AddGuide(entityID)
 	if (not mapID or mapID == 0) then
 		return
 	end
-	
+
 	if (not RSGeneralDB.GetGuideActive() or RSGeneralDB.GetGuideActive() ~= entityID) then
 		return
 	end
-	
+
 	if (not guideFramesPool) then
 		guideFramesPool = CreateFramePool("FRAME", Minimap, "RSMinimapPinTemplate");
 	end

@@ -102,6 +102,7 @@ function addonTable.Config.InitializeData()
 end
 
 function addonTable.Config.Get(name)
+
   if SYNDICATOR_CONFIG == nil then
     return addonTable.Config.Defaults[name]
   else

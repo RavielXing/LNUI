@@ -15,13 +15,16 @@ local function ColorCallback(self, r, g, b, a, isAlpha)
 	if not self.HasAlpha then
 		a = 1
 	end
+
 	if r == self.r and g == self.g and b == self.b and a == self.a then
 		return
 	end
 	self:SetColor(r, g, b, a)
 	if ColorPickerFrame:IsVisible() then
+
 		self:Fire("OnValueChanged", r, g, b, a)
 	else
+
 		if isAlpha then
 			self:Fire("OnValueConfirmed", r, g, b, a)
 		end

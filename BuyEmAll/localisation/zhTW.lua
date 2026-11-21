@@ -1,4 +1,3 @@
-
 if GetLocale() == "zhTW" then
 	BuyEmAll.L = {
 	MAX				= "最多",

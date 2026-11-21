@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 ADDONSELF.luapb.buffer = {}
 
@@ -49,4 +48,3 @@ function _M.new()
 	end
 	return setmetatable({}, mt)
 end
-

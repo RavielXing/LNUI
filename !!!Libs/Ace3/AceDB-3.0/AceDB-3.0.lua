@@ -22,6 +22,7 @@ local function copyTable(src, dest)
 	if type(src) == "table" then
 		for k,v in pairs(src) do
 			if type(v) == "table" then
+
 				v = copyTable(v, dest[k])
 			end
 			dest[k] = v
@@ -31,10 +32,13 @@ local function copyTable(src, dest)
 end
 
 local function copyDefaults(dest, src)
+
 	for k, v in pairs(src) do
 		if k == "*" or k == "**" then
 			if type(v) == "table" then
+
 				local mt = {
+
 					__index = function(t,k2)
 							if k2 == nil then return nil end
 							local tbl = {}
@@ -44,12 +48,14 @@ local function copyDefaults(dest, src)
 						end,
 				}
 				setmetatable(dest, mt)
+
 				for dk, dv in pairs(dest) do
 					if not rawget(src, dk) and type(dv) == "table" then
 						copyDefaults(dv, v)
 					end
 				end
 			else
+
 				local mt = {__index = function(t,k2) return k2~=nil and v or nil end}
 				setmetatable(dest, mt)
 			end
@@ -70,23 +76,30 @@ local function copyDefaults(dest, src)
 end
 
 local function removeDefaults(db, defaults, blocker)
+
 	setmetatable(db, nil)
+
 	for k,v in pairs(defaults) do
 		if k == "*" or k == "**" then
 			if type(v) == "table" then
+
 				for key, value in pairs(db) do
 					if type(value) == "table" then
+
 						if defaults[key] == nil and (not blocker or blocker[key] == nil) then
 							removeDefaults(value, v)
+
 							if next(value) == nil then
 								db[key] = nil
 							end
+
 						elseif k == "**" then
 							removeDefaults(value, v, defaults[key])
 						end
 					end
 				end
 			elseif k == "*" then
+
 				for key, value in pairs(db) do
 					if defaults[key] == nil and v == value then
 						db[key] = nil
@@ -94,11 +107,13 @@ local function removeDefaults(db, defaults, blocker)
 				end
 			end
 		elseif type(v) == "table" and type(db[k]) == "table" then
+
 			removeDefaults(db[k], v, blocker and blocker[k])
 			if next(db[k]) == nil then
 				db[k] = nil
 			end
 		else
+
 			if db[k] == defaults[k] and (not blocker or blocker[k] == nil) then
 				db[k] = nil
 			end
@@ -137,6 +152,7 @@ local dbmt = {
 				if section == "profile" then
 					local new = initSection(t, section, "profiles", key, defaults)
 					if new then
+
 						t.callbacks:Fire("OnNewProfile", t, key)
 					end
 				elseif section == "profiles" then
@@ -221,6 +237,7 @@ local function initdb(sv, defaults, defaultProfile, olddb, parent)
 
 	local profileKey
 	if not parent then
+
 		if not sv.profileKeys then sv.profileKeys = {} end
 
 		if sv.profileKeys[charKey] then
@@ -238,6 +255,7 @@ local function initdb(sv, defaults, defaultProfile, olddb, parent)
 
 		sv.profileKeys[charKey] = profileKey
 	else
+
 		profileKey = parent.keys.profile or defaultProfile or charKey
 
 		sv.profileKeys = nil
@@ -266,6 +284,7 @@ local function initdb(sv, defaults, defaultProfile, olddb, parent)
 	local db = setmetatable(olddb or {}, dbmt)
 
 	if not rawget(db, "callbacks") then
+
 		if not CallbackHandler then CallbackHandler = LibStub:GetLibrary("CallbackHandler-1.0", true) end
 		db.callbacks = CallbackHandler and CallbackHandler:New(db) or CallbackDummy
 	end
@@ -275,6 +294,7 @@ local function initdb(sv, defaults, defaultProfile, olddb, parent)
 			db[name] = func
 		end
 	else
+
 		db.RegisterDefaults = DBObjectLib.RegisterDefaults
 		db.ResetProfile = DBObjectLib.ResetProfile
 	end
@@ -282,6 +302,7 @@ local function initdb(sv, defaults, defaultProfile, olddb, parent)
 	db.profiles = sv.profiles
 	db.keys = keyTbl
 	db.sv = sv
+
 	db.defaults = defaults
 	db.parent = parent
 
@@ -299,6 +320,7 @@ local function logoutHandler(frame, event)
 			local sv = rawget(db, "sv")
 			for section in pairs(rawget(db, "keys")) do
 				if rawget(sv, section) then
+
 					if section ~= "global" and (section ~= "profiles" or rawget(db, "parent")) then
 						for key in pairs(sv[section]) do
 							if not next(sv[section][key]) then
@@ -318,6 +340,7 @@ local function logoutHandler(frame, event)
 			local namespaces = rawget(sv, "namespaces")
 			if namespaces then
 				for name in pairs(namespaces) do
+
 					if namespaces[name].profiles and not next(namespaces[name].profiles) then
 						namespaces[name].profiles = nil
 					end
@@ -378,6 +401,7 @@ function DBObjectLib:SetProfile(name)
 	self.callbacks:Fire("OnProfileShutdown", self)
 
 	if oldProfile and defaults then
+
 		removeDefaults(oldProfile, defaults)
 	end
 
@@ -453,6 +477,7 @@ function DBObjectLib:DeleteProfile(name, silent)
 	if self.sv.namespaces then
 		for nsname, data in pairs(self.sv.namespaces) do
 			if self.children and self.children[nsname] then
+
 			elseif data.profiles then
 				data.profiles[name] = nil
 			end
@@ -499,8 +524,11 @@ function DBObjectLib:CopyProfile(name, silent)
 	if self.sv.namespaces then
 		for nsname, data in pairs(self.sv.namespaces) do
 			if self.children and self.children[nsname] then
+
 			elseif data.profiles then
+
 				data.profiles[self.keys.profile] = {}
+
 				copyTable(data.profiles[name], data.profiles[self.keys.profile])
 			end
 		end
@@ -530,7 +558,9 @@ function DBObjectLib:ResetProfile(noChildren, noCallbacks)
 	if self.sv.namespaces and not noChildren then
 		for nsname, data in pairs(self.sv.namespaces) do
 			if self.children and self.children[nsname] then
+
 			elseif data.profiles then
+
 				data.profiles[self.keys.profile] = nil
 			end
 		end
@@ -562,6 +592,7 @@ function DBObjectLib:ResetDB(defaultProfile)
 	end
 
 	self.callbacks:Fire("OnDatabaseReset", self)
+
 	self.callbacks:Fire("OnProfileChanged", self, self.keys["profile"])
 
 	return self

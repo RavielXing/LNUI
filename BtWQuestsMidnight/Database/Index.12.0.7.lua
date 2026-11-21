@@ -1,4 +1,3 @@
-
 if select(4, GetBuildInfo()) ~= 120007 then
     return
 end
@@ -7183,4 +7182,3 @@ BtWQuestsDatabase:AddSearchBuckets({
 })
 ]])()
 end
-

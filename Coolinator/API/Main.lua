@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 function Coolinator.API.ImportString(importText, resultName)

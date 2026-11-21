@@ -2,66 +2,82 @@ local ADDON_NAME, ItemInfoOverlay = ...
 
 local Utils = ItemInfoOverlay:NewModule("utils")
 
+--- 数据库
+
+-- 一些物品使用 BonusID 区分物品升级路线
 local BONUS_ID_DATABASE = {
-    [13653] = { trackStringID = TRACK_STRING_ID_HERO, season = 34 },
-    [13654] = { trackStringID = TRACK_STRING_ID_MYTH, season = 34 },
+    -- 至暗之夜第一赛季
+    [13653] = { trackStringID = TRACK_STRING_ID_HERO, season = 34 },    -- 晋升虚空锻造: 英雄
+    [13654] = { trackStringID = TRACK_STRING_ID_MYTH, season = 34 },    -- 晋升虚空锻造: 史诗
 }
 
+-- 双唯一物品
+-- (除了"装备唯一"外, 还有其他"装备唯一: XXX"限制的物品
+-- 由于暴雪API的限制, 此类物品在 C_Item.GetItemUniquenessByID 中无法获取第二个装备唯一条目)
 local DOUBLE_UNIQUENESS_DATABASE = {
-    [215133] = {2, 512},
-    [241140] = {2, 512},
-    [251513] = {2, 512},
+    [215133] = {2, 512},    -- 知己之矶
+    [241140] = {2, 512},    -- 艾泽拉斯的祝福印戒
+    [251513] = {2, 512},    -- 神灵崇拜者的指环
 }
 
+-- 物品附魔部位
 local EQUIP_LOC_CAN_ENCHANT = {
-    INVTYPE_HEAD = {120, 999},
-    INVTYPE_NECK = {0, 120},
-    INVTYPE_SHOULDER = true,
-    INVTYPE_CLOAK = {0, 170},
-    INVTYPE_CHEST = true,
-    INVTYPE_ROBE = true,
-    INVTYPE_WRIST = {0, 170},
-    INVTYPE_HAND = {0, 120},
-    INVTYPE_WAIST = false,
-    INVTYPE_LEGS = true,
-    INVTYPE_FEET = true,
-    INVTYPE_FINGER = true,
-    INVTYPE_WEAPON = true,
-    INVTYPE_RANGED = true,
-    INVTYPE_2HWEAPON = true,
-    INVTYPE_WEAPONMAINHAND = true,
-    INVTYPE_WEAPONOFFHAND = true,
-    INVTYPE_RANGEDRIGHT = true,
-    INVTYPE_SHIELD = {0, 120},
-    INVTYPE_HOLDABLE = {0, 120},
+    INVTYPE_HEAD = {120, 999},      -- 头部 (至暗之夜 120+)
+    INVTYPE_NECK = {0, 120},        -- 颈部
+    INVTYPE_SHOULDER = true,        -- 肩部 (至暗之夜 120+)
+    INVTYPE_CLOAK = {0, 170},       -- 背部
+    INVTYPE_CHEST = true,           -- 胸部
+    INVTYPE_ROBE = true,            -- 胸部 (搞不懂为啥胸甲会有两种装备位置)
+    INVTYPE_WRIST = {0, 170},       -- 手腕
+    INVTYPE_HAND = {0, 120},        -- 手部
+    INVTYPE_WAIST = false,          -- 腰部
+    INVTYPE_LEGS = true,            -- 腿部
+    INVTYPE_FEET = true,            -- 脚部
+    INVTYPE_FINGER = true,          -- 手指
+    INVTYPE_WEAPON = true,          -- 武器
+    INVTYPE_RANGED = true,          -- 远程武器
+    INVTYPE_2HWEAPON = true,        -- 双手武器
+    INVTYPE_WEAPONMAINHAND = true,  -- 主手武器
+    INVTYPE_WEAPONOFFHAND = true,   -- 副手武器
+    INVTYPE_RANGEDRIGHT = true,     -- 远程武器
+    INVTYPE_SHIELD = {0, 120},      -- 盾牌
+    INVTYPE_HOLDABLE = {0, 120},    -- 副手
 }
 
+-- 添加插槽用的物品
 local SOCKET_SETTING_ITEMS = {
-    [213777] = {213777, "professions"},
-    [275707] = {275707, "greatVault"},
-    [276187] = {276187, "pvp"},
-    [263897] = {263897, "greatVault"},
-    [257535] = {257535, "pvp"},
+    [213777] = {213777, "professions"},  -- 卓越珠宝师的底座(珠宝加工)
+    -- 至暗之夜 S2
+    [275707] = {275707, "greatVault"},  -- 毒瘴珠宝镶嵌器(宏伟宝库)
+    [276187] = {276187, "pvp"},         -- 烈毒珠宝师的底座(PvP)
+    -- 至暗之夜 S1
+    [263897] = {263897, "greatVault"},  -- 光耀珠宝镶嵌器(宏伟宝库)
+    [257535] = {257535, "pvp"},         -- 星河珠宝师的底座(PvP)
 }
 
+-- 物品插槽最大数量
 local EQUIP_LOC_MAX_SOCKETS = {
-    expansion = {
+    expansion = {   -- 资料片中添加插槽的物品
         [LE_EXPANSION_DRAGONFLIGHT] = {
+            -- 多层勋章镶嵌底座 已被移除
+
         },
         [LE_EXPANSION_WAR_WITHIN] = {
             INVTYPE_NECK = { 2, SOCKET_SETTING_ITEMS[213777], false },
             INVTYPE_FINGER = { 2, SOCKET_SETTING_ITEMS[213777], false }
         },
     },
-    season = {
+    season = {      -- 赛季内有效的添加插槽的物品
         [37] = {
             minItemLevel = 266,
+            -- 至暗之夜S2
             INVTYPE_HEAD = { 1, SOCKET_SETTING_ITEMS[275707], SOCKET_SETTING_ITEMS[257535] },
             INVTYPE_WAIST = { 1, SOCKET_SETTING_ITEMS[275707], SOCKET_SETTING_ITEMS[257535] },
             INVTYPE_WRIST = { 1, SOCKET_SETTING_ITEMS[275707], SOCKET_SETTING_ITEMS[257535] },
         },
         [34] = {
             minItemLevel = 220,
+            -- 至暗之夜S1 /星河珠宝师的底座(PvP)
             INVTYPE_HEAD = { 1, SOCKET_SETTING_ITEMS[263897], SOCKET_SETTING_ITEMS[257535] },
             INVTYPE_WAIST = { 1, SOCKET_SETTING_ITEMS[263897], SOCKET_SETTING_ITEMS[257535] },
             INVTYPE_WRIST = { 1, SOCKET_SETTING_ITEMS[263897], SOCKET_SETTING_ITEMS[257535] },
@@ -69,6 +85,9 @@ local EQUIP_LOC_MAX_SOCKETS = {
     }
 }
 
+--- 计算结果缓存
+
+-- 装等染色文本缓存 (键为物品链接+装等; 升级/附魔/宝石都会改变链接, 天然不存在脏数据)
 local coloredItemLevelCache = {}
 local itemUpgradeInfoCache = {}
 local averageItemLevelCache = nil
@@ -88,6 +107,7 @@ local function GetCachedAverageItemLevel()
     return averageItemLevelCache
 end
 
+-- 玩具箱查询缓存 (学习到新玩具时由 NEW_TOY_ADDED 事件失效)
 function Utils.GetToyInfoCached(itemID)
     local cached = toyInfoCache[itemID]
     if cached ~= nil then
@@ -108,6 +128,8 @@ function Utils.PlayerHasToyCached(itemID)
     return has
 end
 
+--- 框体
+
 local INVAILD_OVERLAY = {
     SetItemFromLocation = function() end,
     SetItemFromLink = function() end
@@ -115,6 +137,7 @@ local INVAILD_OVERLAY = {
 
 function Utils.GetItemInfoOverlay(frame, type)
     if type == false then
+        -- 禁止显示
         if frame.ItemInfoOverlay then
             ItemInfoOverlay:GetModule("itemInfoOverlay"):ReleaseItemInfoOverlay(frame)
         end
@@ -141,7 +164,10 @@ function Utils.GetItemInfoOverlay(frame, type)
     end
 end
 
+--- 链接解析
+
 function Utils.GetLinkTypeAndID(link)
+    -- 返回: 链接分类, 元数据, ID, 显示内容
     return strmatch(link, "\124c[\\a-zA-Z0-9:]+\124H([A-Za-z]+):(([0-9]+):[^\124]+)\124h(%b[])\124h\124r")
 end
 
@@ -206,6 +232,8 @@ function Utils.GetItemLinkDataTable(link)
     end
 end
 
+--- 鼠标提示信息解析
+
 local PVP_ITEM_LEVEL_TOOLTIP_PATTERN = PVP_ITEM_LEVEL_TOOLTIP:gsub("%%d", "(%%d+)")
 
 function Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
@@ -225,17 +253,17 @@ function Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
 end
 
 local ITEM_STATS = {
-    "ITEM_MOD_STRENGTH_SHORT",
-    "ITEM_MOD_AGILITY_SHORT",
-    "ITEM_MOD_INTELLECT_SHORT",
-    "ITEM_MOD_STAMINA_SHORT",
-    "ITEM_MOD_CRIT_RATING_SHORT",
-    "ITEM_MOD_HASTE_RATING_SHORT",
-    "ITEM_MOD_MASTERY_RATING_SHORT",
-    "ITEM_MOD_VERSATILITY",
-    "ITEM_MOD_CR_SPEED_SHORT",
-    "ITEM_MOD_CR_LIFESTEAL_SHORT",
-    "ITEM_MOD_CR_AVOIDANCE_SHORT",
+    "ITEM_MOD_STRENGTH_SHORT",          -- 力量
+    "ITEM_MOD_AGILITY_SHORT",           -- 敏捷
+    "ITEM_MOD_INTELLECT_SHORT",         -- 智力
+    "ITEM_MOD_STAMINA_SHORT",           -- 耐力
+    "ITEM_MOD_CRIT_RATING_SHORT",       -- 爆击
+    "ITEM_MOD_HASTE_RATING_SHORT",      -- 急速
+    "ITEM_MOD_MASTERY_RATING_SHORT",    -- 精通
+    "ITEM_MOD_VERSATILITY",             -- 全能
+    "ITEM_MOD_CR_SPEED_SHORT",          -- 加速
+    "ITEM_MOD_CR_LIFESTEAL_SHORT",      -- 吸血
+    "ITEM_MOD_CR_AVOIDANCE_SHORT",      -- 闪避
 }
 
 function Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
@@ -261,6 +289,8 @@ function Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
         return stats, primaryStat
     end
 end
+
+--- RGB转换
 
 function Utils.GetRGBAFromHexColor(hex)
     if strsub(hex, 1, 1) ~= "#" then
@@ -303,8 +333,10 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
         expacID, setID, isCraftingReagent = C_Item.GetItemInfo(itemLink)
 
     if ItemInfoOverlay:GetConfig("color.itemLevel") == 1 then
+        -- 固定颜色
         r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.custom"))
     elseif ItemInfoOverlay:GetConfig("color.itemLevel") == 2 then
+        -- 基于物品品质染色
         local itemQuality = C_Item.GetItemQualityByID(itemLink)
         if itemQuality then
             r, g, b = C_Item.GetItemQualityColor(itemQuality)
@@ -316,6 +348,7 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
     if ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade") then
         local trackStringID
         if C_Item.IsEquippableItem(itemLink) then
+            -- 升级轨道信息按链接缓存 (该API开销较大)
             local itemUpgradeInfo = itemUpgradeInfoCache[itemLink]
             if itemUpgradeInfo == nil then
                 itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
@@ -326,6 +359,7 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
                     trackStringID = itemUpgradeInfo.trackStringID
                 end
             else
+                -- 通过bonusID判断
                 local itemLinkData = Utils.GetItemLinkDataTable(itemLink)
                 if itemLinkData and itemLinkData.bonusIDs then
                     for _, bonusID in pairs(itemLinkData.bonusIDs) do
@@ -339,42 +373,56 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
                 end
             end
         elseif (classID == Enum.ItemClass.Reagent and subclassID == Enum.ItemReagentSubclass.ContextToken) or (classID == Enum.ItemClass.Miscellaneous and subclassID == Enum.ItemMiscellaneousSubclass.Junk and itemQuality >= Enum.ItemQuality.Epic) then
+            -- 珍玩 / 套装兑换物
             local tooltipInfo = C_TooltipInfo.GetHyperlink(itemLink)
             if tooltipInfo and tooltipInfo.lines and tooltipInfo.lines[2] then
                 if tooltipInfo.lines[2].leftText:find(PLAYER_DIFFICULTY6) then
+                    -- 史诗难度 对应神话
                     trackStringID = TRACK_STRING_ID_MYTH
                 elseif tooltipInfo.lines[2].leftText:find(PLAYER_DIFFICULTY2) then
+                    -- 英雄难度 对应英雄
                     trackStringID = TRACK_STRING_ID_HERO
                 elseif tooltipInfo.lines[2].leftText:find(PLAYER_DIFFICULTY3) then
+                    -- 随机团队 对应老兵
                     trackStringID = TRACK_STRING_ID_VETERAN
                 elseif tooltipInfo.lines[2].type == Enum.TooltipDataLineType.ItemLevel then
+                    -- 没有难度行, 直接进入物品等级: 普通难度 对应勇士
                     trackStringID = TRACK_STRING_ID_CHAMPION
                 end
             end
         end
 
         if trackStringID == TRACK_STRING_ID_MYTH or (isPvP and trackStringID == TRACK_STRING_ID_CHAMPION) then
+            -- 神话
             r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.myth"))
         elseif trackStringID == TRACK_STRING_ID_HERO or (isPvP and trackStringID == TRACK_STRING_ID_VETERAN) then
+            -- 英雄
             r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.hero"))
         elseif trackStringID == TRACK_STRING_ID_CHAMPION or (isPvP and trackStringID == TRACK_STRING_ID_EXPLORER) then
+            -- 勇士
             r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.champion"))
         elseif trackStringID == TRACK_STRING_ID_VETERAN then
+            -- 老兵
             r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.veteran"))
         elseif trackStringID == TRACK_STRING_ID_ADVENTURER or trackStringID == TRACK_STRING_ID_EXPLORER then
+            -- 探索者 / 冒险者
             r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.explorer"))
         end
 
         if ItemInfoOverlay:GetConfig("color.itemLevel") == 1 then
+            -- 传家宝/神器/传说物品 通常拥有其特殊的升级方式
+            -- 当默认使用固定颜色时，这些物品以品质染色以凸显其特殊的升级模式
             if itemQuality and itemQuality >= 5 then
                 r, g, b = C_Item.GetItemQualityColor(itemQuality)
             end
         end
     end
 
+    -- 低等级物品染色 (平均装等按换装事件缓存, 不再逐物品调用)
     if type(itemLevel) == "number" and ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel") then
         local itemQuality = C_Item.GetItemQualityByID(itemLink)
         if itemQuality and itemQuality < 5 and itemLevel < select(1, GetCachedAverageItemLevel()) - ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel.threshold") then
+            -- 传说品质以下 / 物品等级 < 最高平均物品等级 - 设置的等级差
             r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel.color"))
         end
     end
@@ -384,7 +432,9 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
     return result
 end
 
-local COMBAT_RATING_DECREASING = {
+--- 属性递减计算
+
+local COMBAT_RATING_DECREASING = {  -- 递减曲线: 爆击, 急速, 精通, 全能
     { 200, 126, 0 },
     { 80, 66, 0.5 },
     { 60, 54, 0.6 },
@@ -393,7 +443,7 @@ local COMBAT_RATING_DECREASING = {
     { 30, 30, 0.9 },
 }
 
-local COMBAT_RATING_DECREASING2 = {
+local COMBAT_RATING_DECREASING2 = { -- 递减曲线: 加速, 吸血, 闪避
     {100, 49, 0},
     {20, 17, 0.4},
     {15, 14, 0.6},
@@ -421,6 +471,7 @@ local function UpdateCombatStatsRatings()
     statsRatings[UnitLevel("player")] = {}
 
     for i, stat in pairs(COMBAT_RATINGS) do
+        -- 这好用多了
         statsRatings[UnitLevel("player")][i] = 1 /  GetCombatRatingBonusForCombatRatingValue(stat[1], 1)
     end
 end
@@ -444,6 +495,7 @@ function Utils.CalculateStatsRatings(stat, statNum, level)
 
     if statNum and statNum > 0 and statsRatings and statsRatings[level] and statsRatings[level][stat] then
         local bonus = statNum / statsRatings[level][stat]
+        -- 递减计算
         local decreasing = COMBAT_RATINGS[stat] and COMBAT_RATINGS[stat][2]
         if decreasing then
             for i, data in ipairs(decreasing) do
@@ -456,6 +508,8 @@ function Utils.CalculateStatsRatings(stat, statNum, level)
         return bonus
     end
 end
+
+--- 装备信息数据
 
 local PRELOAD_UNIQUENESS_LINKS = {
     "|cnIQ4:|Hitem:215134::::::::80:102::13:1:3524:2:40:1277:38:4:::::|h[这是个\"装备唯一: 美化\"物品]|h|r"
@@ -492,6 +546,7 @@ end
 
 local function isPvpItem(itemLink, pvpItemLevel)
     if not pvpItemLevel then
+        -- 没有PvP物品等级
         return false
     end
 
@@ -502,6 +557,7 @@ local function isPvpItem(itemLink, pvpItemLevel)
     or itemEquipLoc == "INVTYPE_CHEST" or itemEquipLoc == "INVTYPE_ROBE"
     or itemEquipLoc == "INVTYPE_HAND"
     or itemEquipLoc == "INVTYPE_LEGS" then
+        -- 是套装部位 且拥有套装ID
         return false
     end
 
@@ -556,6 +612,7 @@ function Utils.IsPerferedArmorType(classID, subclassID, itemEquipLoc)
     if PERFERRED_ARMOR_TYPE then
         if classID == 4 and subclassID >= 1 and subclassID <= 4 then
             if itemEquipLoc == "INVTYPE_CLOAK" then
+                -- 披风总是布甲, 排除
                 return true
             else
                 return PERFERRED_ARMOR_TYPE == subclassID
@@ -564,6 +621,7 @@ function Utils.IsPerferedArmorType(classID, subclassID, itemEquipLoc)
             return true
         end
     else
+        -- 未知偏好类型
         return true
     end
 end
@@ -571,6 +629,7 @@ end
 function Utils:AfterLogin()
     UpdateCombatStatsRatings()
 
+    -- 预载入装备唯一信息名称
     for _, link in ipairs(PRELOAD_UNIQUENESS_LINKS) do
         local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = C_Item.GetItemUniquenessByID(link)
         if limitCategoryID and limitCategoryName then
@@ -578,11 +637,13 @@ function Utils:AfterLogin()
         end
     end
 
+    -- 换装/学习玩具时使对应缓存失效
     self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
     self:RegisterEvent("NEW_TOY_ADDED")
 end
 
 function Utils:PLAYER_EQUIPMENT_CHANGED()
+    -- 换装会影响平均装等(低装等染色基准)与升级信息
     Utils.InvalidateItemCaches()
 end
 

@@ -81,8 +81,8 @@ local update = function()
     table.sort(knownPairs, function(a, b) return a.tele > b.tele end)
 
     for _, pair in ipairs(knownPairs) do
-        addon:BuildSpellList(spellList, pair.portal)
-        addon:BuildSpellList(spellList2, pair.tele)
+        addon:BuildSpellList(spellList, pair.tele)
+        addon:BuildSpellList(spellList2, pair.portal)
     end
 
     if(#spellList > 0) then

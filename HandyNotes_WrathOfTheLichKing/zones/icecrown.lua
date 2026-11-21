@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
@@ -16,22 +13,16 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-
 local map = Map({id = 118, settings = true})
-
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 local Jorfus = Class('jorfus', Rare, {
     id = 32501,
     fgroup = 'jorfus',
     rewards = {
-        Achievement({id = 2257, criteria = 2}), -- Frostbitten
+        Achievement({id = 2257, criteria = 2}),
         Transmog({item = 44695, slot = L['plate']})
     }
-}) -- High Thane Jorfus
+})
 
 map.nodes[32006980] = Jorfus({pois = {Path({35407000, 32006980, 31606240})}})
 map.nodes[49608520] = Jorfus({
@@ -51,10 +42,10 @@ local Hildana = Class('hildana', Rare, {
     id = 32495,
     fgroup = 'hildana',
     rewards = {
-        Achievement({id = 2257, criteria = 3}), -- Frostbitten
-        Transmog({item = 44697, slot = L['mail']}) -- Val'kyr Vestments
+        Achievement({id = 2257, criteria = 3}),
+        Transmog({item = 44697, slot = L['mail']})
     }
-}) -- Hildana Deathstealer
+})
 
 map.nodes[59105330] = Hildana({
     pois = {
@@ -75,8 +66,8 @@ map.nodes[28524547] = Hildana({
 map.nodes[61004180] = Rare({
     id = 32487,
     rewards = {
-        Achievement({id = 2257, criteria = 23}), -- Frostbitten
-        Transmog({item = 44696, slot = L['leather']}) -- Giant's Toewrap
+        Achievement({id = 2257, criteria = 23}),
+        Transmog({item = 44696, slot = L['leather']})
     },
     pois = {
         Path({
@@ -86,22 +77,14 @@ map.nodes[61004180] = Rare({
             59684093, 61274193, 62764323, 64204527, 65034760, 65305021,
             65935258, 66765473, 67255701, 67665910, 68036101, 68256314,
             68536527, 68846724, 68336896
-        }) -- path estimated
+        })
     }
-}) -- Putridus the Ancient
-
--------------------------------------------------------------------------------
-------------------- TO ALL THE SQUIRRELS WHO SHARED MY LIFE -------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[66602505] = Squirrel({
     id = 32498,
     rewards = {Achievement({id = 2557, criteria = 5})}
-}) -- Glacier Penguin
-
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[59206040] = Safari.Cockroach({
     pois = {
@@ -123,7 +106,7 @@ map.nodes[59206040] = Safari.Cockroach({
             77606360, 77606660, 78605580, 78806420, 78806540, 78806560
         })
     }
-}) -- Cockroach
+})
 
 map.nodes[72804340] = Safari.ScourgedWhelpling({
     pois = {
@@ -139,4 +122,4 @@ map.nodes[72804340] = Safari.ScourgedWhelpling({
             74804320, 75003820, 75004580, 75203320, 75203360, 76203580
         })
     }
-}) -- Scourged Whelpling
+})

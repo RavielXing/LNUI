@@ -7,7 +7,7 @@ function Auctionator.Config.InitializeFrames()
     "Selling",
     "SellingAllItems",
     "SellingShortcuts",
-    --"Quantities",
+
     "Cancelling",
 
     "Profile",

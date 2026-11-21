@@ -1,5 +1,3 @@
-
--- https://coronalabs.com/blog/2014/09/02/tutorial-printing-table-contents/
 function Auctionator.Utilities.TablePrint( t, name )
   if not Auctionator.Debug.IsOn() then
     return
@@ -8,7 +6,7 @@ function Auctionator.Utilities.TablePrint( t, name )
   name = name or 'Unknown'
 
   print( '*************** TABLE ' .. name .. ' *****************' )
-  -- print( 'Utilities.Print', debugstack( 2, 1, 0 ) )
+
   local print_r_cache={}
 
   local function sub_print_r(t,indent)

@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 BaganatorSingleViewBackpackViewMixin = CreateFromMixins(BaganatorItemViewCommonBackpackViewMixin)
@@ -87,7 +86,6 @@ function BaganatorSingleViewBackpackViewMixin:NotifyBagUpdate(updatedBags)
     bagGroup.live:MarkBagsPending("bags", updatedBags)
   end
 
-  -- Update cached views with current items when live or on login
   if self.isLive == nil or self.isLive == true then
     self.Container.BagCached:MarkBagsPending("bags", updatedBags)
     for _, bagGroup in ipairs(self.CollapsingBags) do
@@ -201,8 +199,6 @@ function BaganatorSingleViewBackpackViewMixin:UpdateForCharacter(character, isLi
     self.CurrencyWidget:AddGamepadLeft(bottomButtons[#bottomButtons])
   end
 
-  -- Necessary extra call as collapsing bag region buttons get updated
-  -- out-of-sync with everything else
   self.ButtonsManager:Arrange()
 
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then

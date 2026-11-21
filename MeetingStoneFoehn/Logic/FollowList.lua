@@ -1,5 +1,12 @@
 BuildEnv(...)
 
+-- 关注队长（白名单）：只记名单、只做标记，不改排序、不自动邀请、不参与过滤。
+-- 存档在MEETINGSTONE_UI_DB.FOLLOW_LIST，全账号一份，格式照屏蔽名单（BlockMeta.lua）：n是名字，tm是关注时间（yymmddhhmm），
+-- 同下标是同一个人，新的插最前面；nt是玩家自己填的备注，按名字存（{ 名字 = 备注 }），没写过备注的人不占地方。
+-- 名字一律存“名字-服务器”（Profile:BlockKey，跟屏蔽名单同一个键），换到别的服的角色上也不会认错人。
+-- 跟屏蔽名单互斥：同一个人只能在一张名单里。关注时从黑名单拿掉（Follow），点名屏蔽时取消关注（YieldToBlock，
+-- 由Profile:Block调），备注跟着人走；标题传染不碰关注的人（见BlockMeta.lua的Block）。老存档两边都有按屏蔽优先清（Reconcile）。
+-- 名单变了发MEETINGSTONE_FOLLOW_CHANGED，浏览列表（标记）和名单页各自收了去刷。
 FollowList = {}
 
 local NOTE_MAX_BYTES = 255
@@ -19,6 +26,7 @@ local function listOf()
     return list
 end
 
+-- 认人的表（名字 → true），过滤器不用它，只有浏览列表的队长列、提示框、右键菜单查。名单一改就整张重建（名单不长，改得也少）。
 local followMap
 local revision = 0
 
@@ -43,10 +51,12 @@ local function Changed()
     Addon:SendMessage('MEETINGSTONE_FOLLOW_CHANGED')
 end
 
+-- 名单版本号：名单页靠它认要不要重造行（勾选能留着），只增不减。改备注不算。
 function FollowList.GetRevision()
     return revision
 end
 
+-- 队长是不是关注着的。名字读不到（nil、空串、secret）一律不是。
 function FollowList.IsFollowed(name)
     if type(name) ~= 'string' or issecretvalue(name) or name == '' then
         return false
@@ -61,6 +71,9 @@ local function Log(msg)
     end
 end
 
+-- 关注一个人，返回这次是不是新加的。提示跟屏蔽一样受“显示屏蔽提示”管。
+-- 这个人在黑名单里就先解除屏蔽（Profile:Unblock，存档和过滤用的内存表一起删、浏览列表收消息刷），
+-- 黑名单上写过的备注带过来，再写进关注名单。
 function FollowList.Follow(name)
     if type(name) ~= 'string' or issecretvalue(name) then
         return false
@@ -100,6 +113,8 @@ function FollowList.Follow(name)
     return true
 end
 
+-- 点名屏蔽之前由Profile:Block调：这个人关注着就取消关注，返回关注时写的备注（没写过是空串），给黑名单接着用。
+-- 没关注返回nil、什么都不动。
 function FollowList.YieldToBlock(name)
     if not FollowList.IsFollowed(name) then
         return nil
@@ -111,6 +126,10 @@ function FollowList.YieldToBlock(name)
     return note
 end
 
+-- 老存档两张名单都有同一个人时清一次：屏蔽优先（留黑名单、取消关注）。
+-- 两边都有只会是降级到不认关注名单的旧版本时屏蔽了关注的人，后做的是屏蔽，所以留屏蔽；看到的结果仍照旧藏掉。
+-- 不静默丢：关注的备注在黑名单那边没写过就带过去；清了谁不管“显示屏蔽提示”开没开都提示一行。
+-- 每次会话由Profile:RebuildBlockMaps（登录时）调一次，没有重叠就空转。返回清掉几个人。
 local RECONCILE_SHOW = 5
 
 function FollowList.Reconcile()
@@ -148,6 +167,7 @@ function FollowList.Reconcile()
     return count
 end
 
+-- 取消关注：set = { 名单里存的名字 = true }，返回删了几条。备注一起删。
 function FollowList.Unfollow(set)
     local list = listOf()
     local outNames, outTimes = {}, {}
@@ -177,6 +197,7 @@ function FollowList.Unfollow(set)
     return removed
 end
 
+-- 按名字取消关注（右键菜单用）：名字先换成名单里的键。
 function FollowList.UnfollowName(name)
     local key = type(name) == 'string' and not issecretvalue(name) and Profile:BlockKey(name)
     if not key then
@@ -189,6 +210,7 @@ function FollowList.GetNum()
     return #listOf().n
 end
 
+-- 第index条：名字（“名字-服务器”）、关注时间（“2026-11-01 20:30”）。
 function FollowList.GetEntry(index)
     local list = listOf()
     local name = list.n[index]
@@ -200,6 +222,7 @@ function FollowList.GetEntry(index)
     return name, timeText
 end
 
+-- 名字拆成名字、服务器两段给名单页分列显示；没有服务器段（本服名当时没拿到）服务器那格空着。
 function FollowList.SplitName(name)
     if type(name) ~= 'string' then
         return '', ''
@@ -217,6 +240,8 @@ function FollowList.GetNote(name)
     return type(note) == 'string' and note or ''
 end
 
+-- 写备注：跟屏蔽名单的备注同一套规矩（去两头空白、空串清掉、超过上限按字截断），名单和版本号都不动。
+-- 返回：写没写，第二个值为真表示截断过。
 function FollowList.SetNote(name, text)
     if type(name) ~= 'string' or not GetMap()[name] then
         return false
@@ -245,4 +270,5 @@ function FollowList.SetNote(name, text)
 end
 
 FollowList.NOTE_MAX_BYTES = NOTE_MAX_BYTES
+-- 浏览列表队长名前、提示框队长那行后面挂的标记（团队标记里的星星，跟“特殊”列的图标分开）。
 FollowList.MARK = '|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t'

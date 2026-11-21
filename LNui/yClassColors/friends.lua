@@ -228,4 +228,3 @@ if FriendsTooltip then
         end
     end)
 end
-

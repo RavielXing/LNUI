@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
 local ConfigLocale = Addon:GetLocale()

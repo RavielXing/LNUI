@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
   Baganator.API.RegisterContainerSort(addonTable.Locales.BLIZZARD, "blizzard", function(isReverse, containerType)
@@ -28,9 +27,9 @@ addonTable.Utilities.OnAddonLoaded("tdPack2", function()
   local addon = LibStub('AceAddon-3.0'):GetAddon("tdPack2")
   local bagButton = CreateFrame("Button", nil, UIParent)
   local bankButton = CreateFrame("Button", nil, UIParent)
-  ---@diagnostic disable-next-line: undefined-field
+
   addon:SetupButton(bagButton, false)
-  ---@diagnostic disable-next-line: undefined-field
+
   addon:SetupButton(bankButton, true)
   Baganator.API.RegisterContainerSort("tdPack2", "tdpack2", function(isReverse, containerType)
     local button = isReverse and "RightButton" or "LeftButton"

@@ -1,4 +1,3 @@
-
 function CanIMogIt:IsItemDecor(itemLink)
     local catalogEntryInfo = C_HousingCatalog.GetCatalogEntryInfoByItem(itemLink)
     if catalogEntryInfo and catalogEntryInfo.entryID and catalogEntryInfo.entryID.entryType == 1 then

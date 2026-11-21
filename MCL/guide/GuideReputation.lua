@@ -1,4 +1,3 @@
-
 local Guide = MCL_GUIDE
 local _, MCLcore = ...
 local L = MCLcore.L or {}

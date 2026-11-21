@@ -20,7 +20,7 @@ function RSLootMixin:OnLoad()
 		if (event ~= "MODIFIER_STATE_CHANGED") then
 			return
 		end
-	
+
 		if (down == 1) then
 			local toolTip = self:GetParent().LootBarToolTip
 			if (IsShiftKeyDown() and not IsAltKeyDown() and not IsControlKeyDown() and toolTip:IsShown()) then
@@ -41,7 +41,7 @@ function RSLootMixin:OnEnter()
 		toolTip:SetOwner(self:GetParent():GetParent(), RSConfigDB:GetLootTooltipPosition())
 		toolTip:SetHyperlink(self.itemLink)
 		toolTip:SetParent(self)
-	
+
 		RSLootTooltip.AddRareScannerInformation(toolTip, itemLink, self.itemID, itemClassID, itemSubClassID, self.dropChance)
 
 		toolTip:Show()

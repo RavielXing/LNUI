@@ -1,47 +1,39 @@
-
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local RaidCheck = addon.RaidCheck;
 local DataProvider = RaidCheck.DataProvider;
 
-
 local GetInstanceInfo = GetInstanceInfo;
 local IsLegacyDifficulty = IsLegacyDifficulty;
 local IsEncounterComplete = C_RaidLocks.IsEncounterComplete;
-local GetInstanceInfoForSelector = API.GetInstanceInfoForSelector;    --See ExpansionLandingPage\API_Encounter.lua
+local GetInstanceInfoForSelector = API.GetInstanceInfoForSelector;
 local GetInstanceEncounters = API.GetInstanceEncounters;
 
-
-local DifficultyAnnouncer = CreateFrame("Frame", "PlumberInstanceDifficultyAnnouncer", UIParent, "PlumberPropagateMouseTemplate");    --Show difficulty when entering the instance
+local DifficultyAnnouncer = CreateFrame("Frame", "PlumberInstanceDifficultyAnnouncer", UIParent, "PlumberPropagateMouseTemplate");
 RaidCheck.DifficultyAnnouncer = DifficultyAnnouncer;
-local SelectorUI = CreateFrame("Frame", "PlumberInstanceDifficultySelector", UIParent);             --Show difficulty selector at the entrance
+local SelectorUI = CreateFrame("Frame", "PlumberInstanceDifficultySelector", UIParent);
 RaidCheck.SelectorUI = SelectorUI;
 DifficultyAnnouncer:Hide();
 SelectorUI:Hide();
-local DummyFrame;   --Edit Mode: For Reposition
-
+local DummyFrame;
 
 local function SetupFont(fontString, fontHeight)
 	local font = GameFontNormal:GetFont();
 	fontString:SetFont(font, fontHeight or 14, "OUTLINE");
 end
 
-
 local ColorCodes = {
-	"c6c6c6",   --Unfinished Instance
-	"f55a4f",   --Red
-	"5e5e5e",   --Grey
+	"c6c6c6",
+	"f55a4f",
+	"5e5e5e",
 };
-
 
 local MapThemes = {
-	--1: Blue  2:Green
-	[118] = 1,  --Icecrown
-	--[646] = 2,  --Broken Shore
-	--[885] = 2,  --Antoran Wastes
-};
 
+	[118] = 1,
+
+};
 
 local Def = {
 	ButtonMinWidth = 128,
@@ -56,14 +48,12 @@ local Def = {
 	TextureFile = "Interface/AddOns/Plumber/Art/RaidCheck/DifficultySelector.png",
 };
 
-
 local function IsDisplayedRaidDifficultySolid()
 	if IsInGroup() and (not IsInRaid()) and (not UnitIsGroupLeader("player")) then
 		return false
 	end
 	return true
 end
-
 
 local function CanChangeDifficulty()
 	if IsInInstance() then
@@ -74,13 +64,12 @@ local function CanChangeDifficulty()
 		return false
 	end
 
-	if IsInGroup(2) then    --LE_PARTY_CATEGORY_INSTANCE
+	if IsInGroup(2) then
 		return false
 	end
 
 	return true
 end
-
 
 local function ShowLockoutTooltip(self, instanceName, difficultyName, instanceID, showInstruction)
 	local dead = BOSS_DEAD or "Defeated";
@@ -137,7 +126,6 @@ local function ShowLockoutTooltip(self, instanceName, difficultyName, instanceID
 	tooltip:Show();
 end
 
-
 local function GetSavedInstanceIndex(_instanceID, _difficultyID)
 	local name, _, _, difficultyID, _, _, _, _, _, _, _, _, _, instanceID;
 	local GetSavedInstanceInfo = GetSavedInstanceInfo;
@@ -149,13 +137,11 @@ local function GetSavedInstanceIndex(_instanceID, _difficultyID)
 	end
 end
 
-
 local function SetupFrameClamp(frame)
 	frame:SetClampedToScreen(true);
 	local offset = 8;
 	frame:SetClampRectInsets(-offset, offset, offset, -offset);
 end
-
 
 local function LoadFramePosition()
 	local setupFunc;
@@ -183,7 +169,6 @@ local function LoadFramePosition()
 end
 RaidCheck.LoadFramePosition = LoadFramePosition;
 
-
 local function SaveFramePosition()
 	if not DummyFrame then return end;
 
@@ -209,7 +194,6 @@ local function SaveFramePosition()
 
 	LoadFramePosition();
 end
-
 
 local DifficultyButtonMixin = {};
 do
@@ -379,7 +363,6 @@ do
 	end
 end
 
-
 local TitleButtonMixin = {};
 do
 	local function CanResetInstances()
@@ -444,8 +427,7 @@ do
 	end
 end
 
-
-do  --SelectorUI
+do
 	local BAR_IDLE_ALPHA = 0.5;
 
 	function SelectorUI:CreateBasicElements()
@@ -454,12 +436,10 @@ do  --SelectorUI
 		local OpaqueFrame = CreateFrame("Frame", nil, self);
 		self.OpaqueFrame = OpaqueFrame;
 
-
 		local Bar = CreateFrame("Frame", nil, self);
 		self.Bar = Bar;
 		Bar:SetSize(128, Def.BarTextureHeight);
 		Bar:SetPoint("BOTTOM", self, "BOTTOM", 0, 0);
-
 
 		local disableSharpenging = true;
 		local BarBGs = API.CreateThreeSliceTextures(self.Bar, "BORDER", 20, Def.BarTextureHeight, 0, texture, disableSharpenging);
@@ -468,15 +448,12 @@ do  --SelectorUI
 		BarBGs[2]:SetTexCoord(40/1024, 216/1024, 0/1024, 96/1024);
 		BarBGs[3]:SetTexCoord(216/1024, 256/1024, 0/1024, 96/1024);
 
-
 		local Title = self.OpaqueFrame:CreateFontString(nil, "OVERLAY");
 		self.Title = Title;
 		SetupFont(Title);
 		Title:SetJustifyH("CENTER");
 		Title:SetPoint("TOP", self, "TOP", 0, 0);
-		Title:SetTextColor(0.9, 0.81, 0.67);    --AREA_NAME_FONT_COLOR
-		--Title:SetShadowOffset(1, -1);
-
+		Title:SetTextColor(0.9, 0.81, 0.67);
 
 		local ButtonBackground = CreateFrame("Frame", nil, self.Bar);
 		self.ButtonBackground = ButtonBackground;
@@ -494,7 +471,6 @@ do  --SelectorUI
 		self.Init = nil;
 		local texture = Def.TextureFile;
 
-
 		self:SetSize(96, 64);
 		self:SetPoint("TOP", UIParent, "TOP", 0, Def.DefaultTopOffset);
 		self:SetAlpha(0);
@@ -503,14 +479,12 @@ do  --SelectorUI
 		self:CreateBasicElements();
 		self.Bar:SetAlpha(BAR_IDLE_ALPHA);
 
-
 		local Shadow = self.Bar:CreateTexture(nil, "BACKGROUND");
 		Shadow:SetTexture(texture);
 		Shadow:SetTexCoord(768/1024, 1024/1024, 0/1024, 256/1024)
 		Shadow:SetPoint("CENTER", self, "CENTER", 0, 0);
 		Shadow:SetSize(1200, 400);
 		Shadow:SetAlpha(0.65);
-
 
 		local TitleButton = CreateFrame("Button", nil, self);
 		self.TitleButton = TitleButton;
@@ -519,7 +493,6 @@ do  --SelectorUI
 		TitleButton:SetPoint("CENTER", self.Title, "CENTER", 0, 0);
 		TitleButton:SetSize(32, 24);
 		TitleButton:SetHitRectInsets(0, 0, -8, 0);
-
 
 		local InaccuracyAlert = self.OpaqueFrame:CreateFontString(nil, "OVERLAY");
 		self.InaccuracyAlert = InaccuracyAlert;
@@ -532,7 +505,6 @@ do  --SelectorUI
 		InaccuracyAlert:SetText(L["Difficulty Not Accurate"]);
 		InaccuracyAlert:Hide();
 
-
 		local ButtonHighlight = self.Bar:CreateTexture(nil, "OVERLAY");
 		self.ButtonHighlight = ButtonHighlight;
 		ButtonHighlight:SetSize(Def.ButtonMinWidth, Def.BarTextureHeight);
@@ -541,7 +513,6 @@ do  --SelectorUI
 		ButtonHighlight:SetBlendMode("ADD");
 		ButtonHighlight:SetAlpha(0.5);
 		ButtonHighlight:Hide();
-
 
 		local function DifficultyButton_Create()
 			local obj = CreateFrame("Button", nil, self.Bar);
@@ -558,7 +529,6 @@ do  --SelectorUI
 		local difficultyButtonPool = addon.LandingPageUtil.CreateObjectPool(DifficultyButton_Create, DifficultyButton_OnAcquire);
 		self.difficultyButtonPool = difficultyButtonPool;
 
-
 		local MotionFrame = CreateFrame("Frame", nil, self, "PlumberPropagateMouseTemplate");
 		self.MotionFrame = MotionFrame;
 		MotionFrame:SetSize(640, 128);
@@ -571,17 +541,14 @@ do  --SelectorUI
 			self:BarFadeOut();
 		end);
 
-
 		local LoadingIndicator = CreateFrame("Frame", nil, self.OpaqueFrame, "PlumberLoadingIndicatorTemplate");
 		self.LoadingIndicator = LoadingIndicator;
 		LoadingIndicator.autoHide = true;
 		LoadingIndicator:Hide();
 		LoadingIndicator:SetFrameLevel(20);
 
-
 		self.FocusSolver = API.CreateFocusSolver(self);
 		self.FocusSolver:SetDelay(0.2);
-
 
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
@@ -887,16 +854,14 @@ do  --SelectorUI
 	end
 
 	function SelectorUI:LinkProgressInChat(difficultyID)
-		--Dungeon progress sent as plain text for some reason?
 
 		local index = self:GetSavedInstanceIndex(difficultyID);
 		if index then
-			return API.ChatInsertLink(GetSavedInstanceChatLink(index));  --Dungeon progress sent as plain text for some reason?
+			return API.ChatInsertLink(GetSavedInstanceChatLink(index));
 		end
 	end
 
 	function SelectorUI:UpdateLockedDifficultyID()
-		-- For legacy raids pre SoO
 
 		self.difficultyID = nil;
 
@@ -914,15 +879,14 @@ do  --SelectorUI
 					end
 				end
 				if anyComplete then
-					--print("Active Lockout on:", API.GetRaidDifficultyString(difficultyID));
+
 				end
 			end
 		end
 	end
 end
 
-
-do  --DifficultyAnnouncer
+do
 	DifficultyAnnouncer:SetFrameStrata("HIGH");
 	local UpdateFrame;
 
@@ -947,22 +911,6 @@ do  --DifficultyAnnouncer
 		SetupFont(Text2, 16);
 		Text2:SetPoint("TOP", Text1, "BOTTOM", 0, -4);
 
-
-		--[[
-		local Banner = self:CreateTexture(nil, "ARTWORK");
-		self.Banner = Banner;
-		local bannerHeight = 48;
-		local bannerRatio = 6;
-		Banner:SetSize(bannerRatio * bannerHeight, 48);
-		Banner:SetPoint("CENTER", self, "CENTER", 0, 0);
-		Banner:SetTexCoord(0, 0.7617187, 0, 0.65625);
-
-		local offsetH = 0.1;
-		local coordV = (0.7617187 - 2 * offsetH)/bannerRatio/2;
-		Banner:SetTexCoord(offsetH, 0.7617187 - offsetH, 0.65625/2 - coordV, 0.65625/2 + coordV)
-		--]]
-
-
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
 		self:SetScript("OnEnter", self.OnEnter);
@@ -976,7 +924,7 @@ do  --DifficultyAnnouncer
 
 	function DifficultyAnnouncer:Enable(state)
 		if state then
-			--self:RegisterEvent("RAID_INSTANCE_WELCOME");
+
 			self:RegisterEvent("LOADING_SCREEN_DISABLED");
 			self:SetScript("OnEvent", self.OnEvent);
 			if not UpdateFrame then
@@ -985,7 +933,7 @@ do  --DifficultyAnnouncer
 		else
 			self.instanceID = nil;
 			self:Hide();
-			--self:UnregisterEvent("RAID_INSTANCE_WELCOME");
+
 			self:UnregisterEvent("LOADING_SCREEN_DISABLED");
 			if UpdateFrame then
 				UpdateFrame:SetScript("OnUpdate", nil);
@@ -1057,7 +1005,7 @@ do  --DifficultyAnnouncer
 		end
 
 		if difficultyID and difficultyID > 0 and instanceID and instanceType and (instanceType == "raid" or instanceType == "party" or instanceType == "scenario") then
-			--local difficultyName = API.GetRaidDifficultyString(difficultyID);
+
 			self.instanceName = name;
 			self.difficultyName = difficultyName;
 			self.instanceID = instanceID;
@@ -1070,9 +1018,7 @@ do  --DifficultyAnnouncer
 
 			local journalInstanceID = C_EncounterJournal.GetInstanceForGameMap(instanceID);
 			if journalInstanceID then
-				--EJ_SelectInstance(journalInstanceID);
-				--local instanceName, description, bgImage, _, loreImage, buttonImage, dungeonAreaMapID, _, _, mapID, covenantID = EJ_GetInstanceInfo();
-				--self.Banner:SetTexture(loreImage);
+
 				self.encounters = GetInstanceEncounters(journalInstanceID, difficultyID);
 			else
 				self.encounters = nil;
@@ -1144,8 +1090,7 @@ do  --DifficultyAnnouncer
 	end);
 end
 
-
-do  --Edit Mode Reposition
+do
 	local DummyFrameMixin = {};
 
 	function RaidCheck.ExitEditMode()
@@ -1322,7 +1267,6 @@ do  --Edit Mode Reposition
 			obj:SetWidth(buttonWidth);
 		end
 
-
 		self.selectionOffsetTop = 4;
 		local uiName = L["ModuleName InstanceDifficulty"];
 		local hideLabel = true;
@@ -1332,7 +1276,6 @@ do  --Edit Mode Reposition
 
 		LoadFramePosition();
 	end
-
 
 	function RaidCheck.EnterEditMode()
 		DummyFrame_Init();

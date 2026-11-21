@@ -1,4 +1,3 @@
-
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)

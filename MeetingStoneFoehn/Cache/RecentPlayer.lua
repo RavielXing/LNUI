@@ -1,3 +1,4 @@
+-- 最近玩友列表里的一行：记着这个人跟哪次活动、什么职业、装等多少。
 BuildEnv(...)
 
 RecentPlayer = Addon:NewClass('RecentPlayer', Object)
@@ -39,6 +40,8 @@ function RecentPlayer:UpdateSortValue()
         self:GetName())
 end
 
+-- 时间变了排序键得重算：上面的缓存只在第一次排序时算，今天又一起打过的人不重算就一直排在老位置。
+-- 字段名照Object:Define的约定（self._Time）。
 function RecentPlayer:SetTime(value)
     self._baseSortValue = nil
     self._Time = value

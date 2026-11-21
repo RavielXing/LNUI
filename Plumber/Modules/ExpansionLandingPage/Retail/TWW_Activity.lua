@@ -1,50 +1,38 @@
 local _, addon = ...
 local L = addon.L;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil;
 local ActivityUtil = addon.ActivityUtil;
 
-
 local DelvesBonusRepQuestFlags = {
-	{questID = 91453, factionID = 2658, accountwide = true},	--Karesh
-	{questID = 87407, factionID = 2653, accountwide = true},	--Cartels
-	{questID = 83317, factionID = 2590, accountwide = true},	--Council
-	{questID = 83318, factionID = 2594, accountwide = true},	--Deeps
-	{questID = 83320, factionID = 2570, accountwide = true},	--Arathi
-	{questID = 83319, factionID = 2600, accountwide = true},	--Severed
+	{questID = 91453, factionID = 2658, accountwide = true},
+	{questID = 87407, factionID = 2653, accountwide = true},
+	{questID = 83317, factionID = 2590, accountwide = true},
+	{questID = 83318, factionID = 2594, accountwide = true},
+	{questID = 83320, factionID = 2570, accountwide = true},
+	{questID = 83319, factionID = 2600, accountwide = true},
 };
-
 
 local function SetupFunc_WeeklyBonusRenown(tooltip)
 	ActivityUtil.TooltipFuncs.WeeklyBonusRenown(tooltip, DelvesBonusRepQuestFlags);
 	return true
 end
 
-
-local ActivityData = {  --Constant
-	--questClassification: 5 is recurring
+local ActivityData = {
 
 	{isHeader = true, name = "Delves", localizedName = DELVES_LABEL, categoryID = 10000,
 		entries = {
 			{name = "The Key to Success", questID = 84370, isWeeklyQuest = true, accountwide = true},
-			--{name = "Delver\'s Bounty", itemID = 233071, flagQuest = 86371, icon = 1064187, conditions = ActivityUtil.Conditions.DelversBounty, tooltipItem = 233071},
 
 			{name = "Coffer Keys", label = L["Restored Coffer Key"], questClassification = 5, tooltipSetter = ActivityUtil.TooltipFuncs.WeeklyRestoredCofferKey, icon = 4622270, removeIconBorder = true,
 				children = ActivityUtil.CreateChildrenFromQuestList(addon.WeeklyRewardsConstant.CofferKeyFlags),
 				uidLookup = "TWW_CofferKey",
 			},
 
-			--[[
-			{name = "Coffer Key Shards", label = L["Coffer Key Shard"], questClassification = 5, tooltipSetter = ActivityUtil.TooltipFuncs.WeeklyCofferKeyShard, icon = 133016, removeIconBorder = true,
-				children = ActivityUtil.CreateChildrenFromQuestList(addon.WeeklyRewardsConstant.CofferKeyShardFlags),
-				uidLookup = "TWW_CofferKeyShard",
-			},
-			--]]
-
 			{name = "Bonus Renowns", label = L["Bountiful Delves Rep Label"], icon = 3726261, tooltipSetter = SetupFunc_WeeklyBonusRenown, children = DelvesBonusRepQuestFlags, uidLookup = "TWW_DelveRep"},
 		}
 	},
 
-	{isHeader = true, name = "K\'aresh", factionID = 2658, categoryID = 2658, uiMapID = 2371, --areaID = 15792 (Oasis)
+	{isHeader = true, name = "K\'aresh", factionID = 2658, categoryID = 2658, uiMapID = 2371,
 		entries = {
 			{name = "More Than Just a Phase", questID = 91093, isWeeklyQuest = true, uiMapID = 2371},
 			{name = "Ecological Succession", questID = 85460, isWeeklyQuest = true, uiMapID = 2371},
@@ -52,9 +40,6 @@ local ActivityData = {  --Constant
 			{name = "Food Run", questID = 85461, isWeeklyQuest = true, uiMapID = 2371},
 			{name = "A Reel Problem", questID = 90545, isWeeklyQuest = true, uiMapID = 2371},
 
-			--{name = "Eliminate Grubber", questID = 90126, isWeeklyQuest = true, uiMapID = 2371, conditions = ActivityUtil.Conditions.KareshWarrant},   --one-time?
-
-			--the following don't reward rep
 			{name = "Funny Buzzness", questID = 89195, shownIfOnQuest = true, uiMapID = 2371},
 			{name = "Leafing Things on the Ground", questID = 89221, shownIfOnQuest = true, uiMapID = 2371},
 			{name = "Bu-zzz", questID = 89209, shownIfOnQuest = true, uiMapID = 2371},
@@ -77,10 +62,9 @@ local ActivityData = {  --Constant
 			{name = "Ray Ranching", questID = 89197, shownIfOnQuest = true, uiMapID = 2371},
 			{name = "Sizing Them Up", questID = 85710, shownIfOnQuest = true, uiMapID = 2371},
 
-			--Devourer Attack
 			{name = "Devourer Attack", label = L["Devourer Attack"], uiMapID = 2371, questClassification = 5, tooltipSetter = ActivityUtil.TooltipFuncs.DevouredEnergyPod, addChildrenToTooltip = true,
 				children = {
-					--Sorted by location: North-South
+
 					{name = "Devourer Attack: The Oasis", questID = 84993, uiMapID = 2371},
 					{name = "Devourer Attack: Eco-dome: Primus", questID = 86447, uiMapID = 2371},
 					{name = "Devourer Attack: Atrium", questID = 86464, uiMapID = 2371},
@@ -100,7 +84,7 @@ local ActivityData = {  --Constant
 	{isHeader = true, name = "The Assembly of the Deeps", factionID = 2594, categoryID = 2594, uiMapID = 2214,
 		entries = {
 			{name = "Rollin\' Down in the Deeps", questID = 82946, isWeeklyQuest = true, uiMapID = 2214},
-			{name = "Gearing Up for Trouble", questID = 83333, isWeeklyQuest = true, uiMapID = 2214}, --Awakening the Machine
+			{name = "Gearing Up for Trouble", questID = 83333, isWeeklyQuest = true, uiMapID = 2214},
 		}
 	},
 
@@ -124,7 +108,7 @@ local ActivityData = {  --Constant
 			{name = "Many Jobs, Handle It!", questID = 85869, isWeeklyQuest = true, uiMapID = 2346},
 			{name = "Urge to Surge", questID = 86775, isWeeklyQuest = true, uiMapID = 2346},
 			{name = "Reduce, Reuse, Resell", questID = 85879, isWeeklyQuest = true, uiMapID = 2346},
-			{name = "Completed C.H.E.T.T. List", itemID = 235053, localizedName = L["Completed CHETT List"], conditions = ActivityUtil.Conditions.ItemReadyToTurnInWhenLooted_ItemName,   --The incompleted and completed items have the same itemID, needs checking count by name
+			{name = "Completed C.H.E.T.T. List", itemID = 235053, localizedName = L["Completed CHETT List"], conditions = ActivityUtil.Conditions.ItemReadyToTurnInWhenLooted_ItemName,
 				icon = 134391, tooltip = L["Ready To Turn In Tooltip"], uiMapID = 2346},
 		}
 	},
@@ -144,8 +128,7 @@ local ActivityData = {  --Constant
 
 LandingPageUtil.AddExpansionData(11, "activity", ActivityData);
 
-
 local DynamicQuestMaps = {
-	[2339] = "map2339",     --Dornogal
+	[2339] = "map2339",
 };
 LandingPageUtil.AddExpansionData(11, "activityQuestMap", DynamicQuestMaps);

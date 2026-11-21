@@ -1,5 +1,4 @@
-﻿
-ShadowUF = select(2, ...)
+﻿ShadowUF = select(2, ...)
 
 local L = ShadowUF.L
 ShadowUF.dbRevision = 76

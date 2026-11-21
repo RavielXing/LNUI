@@ -708,8 +708,6 @@ function UUI.Top.Create(main)
     UUI.AddChangeWithColsButton(main.lnui, "发布地址", "发布")
 
     -- local lnuiReleaseLinkDialog = "163UIUI_Release_Link_zhinan" --可以随便定义，发布地址功能
-    -- StaticPopupDialogs[lnuiReleaseLinkDialog] = {
-        -- StaticPopup_Show(lnuiReleaseLinkDialog)
 
     CoreUIAnchor(main,"TOPRIGHT","TOPRIGHT",-28-20,-12,"RIGHT", "LEFT",-8,0, main.setting, main.profile, main.profilesio, main.reload, main.changelog, main.lnui);--lnui，, 指南参数main.zhinan
 end

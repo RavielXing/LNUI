@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "MONK" then return end
 
 local _, addon = ...
@@ -35,4 +34,3 @@ button:HookMethod("OnEnterWorld", ApplySpell2)
 function button:OnSpellUpdate()
 	ApplySpell2()
 end
-

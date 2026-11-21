@@ -202,11 +202,11 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 			end
 		end
 	end
-	
+
 	if (RSGeneralDB.GetGuideActive()) then
 		self:ShowGuideLayer(RSGeneralDB.GetGuideActive(), mapID)
 	end
-	
+
 	if (self:GetMap():GetMapFrame():IsShown()) then
 		self:ShowAnimations()
 	end

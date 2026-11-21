@@ -1,4 +1,3 @@
-
 MapsterFogClearData =
 {
 	[2] = {

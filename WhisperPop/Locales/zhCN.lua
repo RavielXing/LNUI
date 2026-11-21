@@ -1,4 +1,3 @@
-
 -- 简体中文本地化文件
 
 if GetLocale() ~= "zhCN" then return end

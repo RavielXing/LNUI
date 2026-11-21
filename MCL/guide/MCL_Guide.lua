@@ -1,4 +1,3 @@
-
 MCL_GUIDE = MCL_GUIDE or {}
 local Guide = MCL_GUIDE
 local _, MCLcore = ...
@@ -16,7 +15,7 @@ Guide.mapAliases    = {}
 MCL_GUIDE_SETTINGS = MCL_GUIDE_SETTINGS or {}
 
 local DEFAULT_SETTINGS = {
-    showZonePanel      = false,      -- show mount panel on world map，lnui
+    showZonePanel      = false,
     showMapPins        = false,--lnui
     showRarePins       = false,--lnui
     showGuideStar      = true,

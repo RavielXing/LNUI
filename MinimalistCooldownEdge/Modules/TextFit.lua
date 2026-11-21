@@ -1,4 +1,3 @@
-
 local _, addon = ...
 local metrics = {}
 local watched = setmetatable({}, addon.weakMeta)

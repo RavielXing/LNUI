@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 local offsetSize = addonTable.Constants.nativeSize - 4

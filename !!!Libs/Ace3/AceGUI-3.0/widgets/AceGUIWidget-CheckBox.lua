@@ -1,4 +1,4 @@
-local Type, Version = "CheckBox", 27
+local Type, Version = "CheckBox", 28
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
@@ -60,6 +60,7 @@ local methods = {
 		self:SetType()
 		self:SetValue(false)
 		self:SetTriState(nil)
+
 		self:SetWidth(200)
 		self:SetImage()
 		self:SetDisabled(nil)
@@ -105,6 +106,7 @@ local methods = {
 			self.check:SetDesaturated(false)
 			check:Show()
 		else
+
 			if self.tristate and value == nil then
 				self.check:SetDesaturated(true)
 				check:Show()
@@ -157,6 +159,7 @@ local methods = {
 	["ToggleChecked"] = function(self)
 		local value = self:GetValue()
 		if self.tristate then
+
 			if value then
 				self:SetValue(nil)
 			elseif value == nil then
@@ -180,12 +183,12 @@ local methods = {
 				f:ClearAllPoints()
 				f:SetPoint("TOPLEFT", self.checkbg, "TOPRIGHT", 5, -21)
 				f:SetWidth(self.frame.width - 30)
-				f:SetPoint("RIGHT", self.frame, "RIGHT", -30, 0)
 				f:SetJustifyH("LEFT")
 				f:SetJustifyV("TOP")
 				self.desc = f
 			end
 			self.desc:Show()
+
 			self.desc:SetText(desc)
 			self:SetHeight(28 + self.desc:GetStringHeight())
 		else
@@ -193,6 +196,7 @@ local methods = {
 				self.desc:SetText("")
 				self.desc:Hide()
 			end
+
 			self:SetHeight(24)
 		end
 	end,

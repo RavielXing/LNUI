@@ -1,11 +1,4 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local _, ns = ...
-
--------------------------------------------------------------------------------
----------------------------- TOOLTIP TEXT SHORTCUTS ---------------------------
--------------------------------------------------------------------------------
 
 local function ItemStatus(itemID, numNeed, note, spacer)
     local txt
@@ -40,7 +33,7 @@ local function QuestStatus(questID, identifier, note, spacer)
         txt = txt .. ns.status.Red(identifier)
     end
     if note then txt = txt .. ' ' .. note end
-    if spacer then txt = txt .. '\n' end -- adds a blank line after the status text
+    if spacer then txt = txt .. '\n' end
     return txt
 end
 
@@ -48,10 +41,6 @@ local function ReputationGain(value, factionID)
     local factionName = ns.api.GetFactionInfoByID(factionID)
     return ns.status.LightBlue('+' .. value .. ' ' .. factionName)
 end
-
--------------------------------------------------------------------------------
---------------------------------- PIN TOOLTIP ---------------------------------
--------------------------------------------------------------------------------
 
 local function RenderPinTooltip(pin)
     local x, _ = pin:GetCenter()
@@ -66,16 +55,14 @@ local function RenderPinTooltip(pin)
     ns.PrepareLinks(pin.note)
 
     C_Timer.After(0, function()
-        -- label
+
         GameTooltip:SetText(ns.RenderLinks(pin.label, true))
 
-        -- location
         if pin.location then
             GameTooltip:AddLine(ns.RenderLinks(pin.location, true), 1, 1, 1,
                 true)
         end
 
-        -- note
         if pin.note and ns:GetOpt('show_notes') then
             GameTooltip:AddLine(ns.RenderLinks(pin.note), 1, 1, 1, true)
         end

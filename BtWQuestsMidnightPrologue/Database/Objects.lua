@@ -1,3 +1,2 @@
-
 BtWQuestsDatabase:AddObjectsTable({
 })

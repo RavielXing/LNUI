@@ -1,4 +1,3 @@
-
 local FOLDER_NAME, private = ...
 
 private.CONTINENT_ZONE_IDS = {

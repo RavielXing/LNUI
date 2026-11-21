@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 
@@ -184,7 +183,7 @@ end
 
 function MenuBar:SetEnableMenuButton(container, enabled)
     local key = container.button:GetName()
-    
+
     enabled = enabled and true
 
     if enabled then

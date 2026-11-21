@@ -1,4 +1,3 @@
-
 local CoreUICreateModernScrollBar_OnValueChanged = function(self, value)
     self:GetParent():SetVerticalScroll(value)
 end

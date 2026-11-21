@@ -1,4 +1,3 @@
-
 local lib, oldminor = LibStub:NewLibrary('Krowi_WorldMapButtons-1.4', 11);
 
 if not lib then

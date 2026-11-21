@@ -50,7 +50,7 @@ function RSDisplayOptions.GetDisplayOptions()
 						if (RSConfigDB.GetClickKeybinding()) then
 							SetBinding(RSConfigDB.GetClickKeybinding())
 						end
-						
+
 						RSConfigDB.SetClickKeybinding(value)
 						if (value) then
 							SetBindingClick(value, RSConstants.RS_BUTTON_NAME, "LeftButton")
@@ -62,7 +62,7 @@ function RSDisplayOptions.GetDisplayOptions()
 							if (bindingAction) then
 								local key1, key2 = GetBindingKey(bindingAction)
 								local isExactMatch = (key1 and key1:upper() == value:upper()) or (key2 and key2:upper() == value:upper())
-								
+
 								if (isExactMatch) then
 									if (not RSUtils.Contains(bindingAction, RSConstants.RS_BUTTON_NAME)) then
 										return string.format(AL["KEYBINDING_ERROR"], bindingAction)
@@ -72,7 +72,7 @@ function RSDisplayOptions.GetDisplayOptions()
 								end
 							end
 						end
-						
+
 						return true
 					end,
 					width = 0.7,
@@ -88,7 +88,7 @@ function RSDisplayOptions.GetDisplayOptions()
 						if (RSConfigDB.GetHideKeybinding()) then
 							SetBinding(RSConfigDB.GetHideKeybinding())
 						end
-						
+
 						RSConfigDB.SetHideKeybinding(value)
 						if (value) then
 							SetBindingClick(value, RSConstants.RS_BUTTON_NAME, "RightButton")
@@ -105,7 +105,7 @@ function RSDisplayOptions.GetDisplayOptions()
 								end
 							end
 						end
-						
+
 						return true
 					end,
 					width = 0.7,

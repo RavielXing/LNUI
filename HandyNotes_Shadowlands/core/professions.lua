@@ -1,13 +1,5 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local _, ns = ...
 
--------------------------------------------------------------------------------
---------------------------------- PROFESSIONS ---------------------------------
--------------------------------------------------------------------------------
-
--- LuaFormatter off
 ns.professions = {
     ALCHEMY = {
         name = 'Alchemy',
@@ -93,13 +85,8 @@ ns.professions = {
         variantID = {2540, 2539, 2538, 2537, 2536, 2535, 2534, 2533, 2759, 2831, 2883, 2918}
     }
 }
--- LuaFormatter on
-
--------------------------------------------------------------------------------
 
 ns.professionsBySkillID = {}
-
--------------------------------------------------------------------------------
 
 local function GetName(self)
     return C_TradeSkillUI.GetTradeSkillDisplayName(self.skillID)
@@ -111,11 +98,8 @@ for name, profession in pairs(ns.professions) do
     profession.GetName = GetName
     profession.HasProfession = HasProfession
 
-    -- add reverse lookup
     ns.professionsBySkillID[profession.skillID] = profession
 end
-
--------------------------------------------------------------------------------
 
 local function getProfessionBySkillID(skillID)
     return ns.professionsBySkillID[skillID]

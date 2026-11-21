@@ -1,12 +1,5 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local _, ns = ...
 local Class = ns.Class
-
--------------------------------------------------------------------------------
-------------------------------------- HOOK ------------------------------------
--------------------------------------------------------------------------------
 
 ns.hooks = {
     areapoi = {},
@@ -21,15 +14,15 @@ ns.hooks = {
 
 local Hook = Class('Hook', nil, {
     showLabel = false,
-    --
+
     showSublabel = false,
     sublabelSpaceBefore = true,
     sublabelSpaceAfter = false,
-    --
+
     showNote = false,
     noteSpaceBefore = true,
     noteSpaceAfter = false,
-    --
+
     showRewards = true,
     rewardsSpaceBefore = false,
     rewardsSpaceAfter = false
@@ -42,16 +35,12 @@ end
 function Hook:AddHook(attrs)
     if attrs then for k, v in pairs(attrs) do self[k] = v end end
     return self
-end -- just for now to prevent lua error on Vignettes
+end
 
 for type, hookTable in pairs(ns.hooks) do
     hookTable.Add = function(group, pois, options)
         for id, poi in pairs(pois) do
-            -- an entry is either a plain list of rewards or a table holding
-            -- `rewards` and/or `interval` (show the time remaining for this
-            -- scheduled area POI). `interval` is either true (server scheduled
-            -- event) or a table with its own GetText(), e.g. for events whose
-            -- cycle is not part of the event scheduler.
+
             local interval = poi.interval
             if interval == true then
                 interval = ns.Intervals.LiveEvent({areaPoiID = id})
@@ -77,10 +66,6 @@ for type, hookTable in pairs(ns.hooks) do
     end
 end
 
--------------------------------------------------------------------------------
------------------------------------ VIGNETTE ----------------------------------
--------------------------------------------------------------------------------
-
 local Vignette = Class('Vignette', Hook, {
     type = 'vignette',
     rewardsSpaceBefore = false,
@@ -100,10 +85,6 @@ function Vignette:Initialize(attrs)
     end
 end
 
--------------------------------------------------------------------------------
--------------------------------- HOOKSECUREFUNC -------------------------------
--------------------------------------------------------------------------------
-
 local function renderTooltip(self, POI, tooltip)
     if not POI then return 'no-poi' end
     tooltip = tooltip or GameTooltip
@@ -120,26 +101,22 @@ local function renderTooltip(self, POI, tooltip)
         return 'group-hidden'
     end
 
-    -- Add LABEL to tooltip if provided/enabled
     if POI.showLabel and POI.label then
         tooltip:SetText(ns.RenderLinks(POI.label, true))
     end
 
-    -- Add SUBLABEL to tooltip if provided/enabled
     if POI.showSublabel and POI.sublabel then
         if POI.sublabelSpaceBefore then tooltip:AddLine(' ') end
         tooltip:AddLine(ns.RenderLinks(POI.sublabel, true), 1, 1, 1)
         if POI.sublabelSpaceAfter then tooltip:AddLine(' ') end
     end
 
-    -- Add NOTE to tooltip if provided/enabled
     if POI.showNote and POI.note and ns:GetOpt('show_notes') then
         if POI.rewardsSpaceBefore then tooltip:AddLine(' ') end
         tooltip:AddLine(ns.RenderLinks(POI.note), 1, 1, 1, true)
         if POI.rewardsSpaceAfter then tooltip:AddLine(' ') end
     end
 
-    -- Add REWARDS to tooltip if provided/enabled
     if POI.showRewards and POI.rewards and ns:GetOpt('show_loot') then
         if POI.rewardsSpaceBefore then tooltip:AddLine(' ') end
         for _, reward in ipairs(POI.rewards) do
@@ -148,8 +125,6 @@ local function renderTooltip(self, POI, tooltip)
         if POI.rewardsSpaceAfter then tooltip:AddLine(' ') end
     end
 
-    -- Time remaining for scheduled events (see ns.Intervals), hidden when
-    -- there is no event data for this POI
     if POI.interval then
         local intervalText = POI.interval:GetText()
         if intervalText then
@@ -159,7 +134,7 @@ local function renderTooltip(self, POI, tooltip)
                 lines[#lines + 1] = line
             end
             if #lines > 0 and lines[#lines] == '' then
-                lines[#lines] = nil -- trailing break added by the .. '\n'
+                lines[#lines] = nil
             end
             for i, line in ipairs(lines) do
                 if line == '' then
@@ -176,7 +151,6 @@ local function renderTooltip(self, POI, tooltip)
 end
 
 local function HookAllPOIS()
-    --------------------------------- AREA POI --------------------------------
 
     hooksecurefunc(AreaPOIPinMixin, 'OnMouseEnter', function(self)
         local type = 'areapoi'
@@ -194,8 +168,6 @@ local function HookAllPOIS()
         renderTooltip(self, hookInfo)
     end)
 
-    ----------------------------- AREA POI EVENT ------------------------------
-
     hooksecurefunc(AreaPOIEventPinMixin, 'OnMouseEnter', function(self)
         local poi = ns.hooks['areapoievent'][self.poiInfo.areaPoiID]
         if not poi then return end
@@ -211,10 +183,6 @@ local function HookAllPOIS()
         renderTooltip(self, hookInfo)
     end)
 
-    ------------------------- WORLD QUEST TOOLTIP ----------------------------
-
-    -- 12.x: tooltip text can be a secret value; comparing or measuring it
-    -- throws, so every value read off the tooltip is guarded
     local function isSecret(value)
         if not issecretvalue then return false end
         local ok, secret = pcall(issecretvalue, value)
@@ -236,8 +204,6 @@ local function HookAllPOIS()
             return data.id, owner
         end
 
-        -- World quest pins do not always expose the quest through the owner,
-        -- so fall back to the localized quest title in the tooltip.
         local line = _G[tooltip:GetName() .. 'TextLeft1']
         local title = line and line:GetText()
         if title and not isSecret(title) then
@@ -252,8 +218,6 @@ local function HookAllPOIS()
         return nil, owner
     end
 
-    -- Adds the reward block once per tooltip build. The line count kept on
-    -- the frame tells whether our lines are still there after a rebuild.
     local function addWorldQuestRewards(tooltip, owner, poi, questID)
         local attached = tooltip._handyNotesWorldQuest or {}
         local marker = attached[ns]
@@ -301,8 +265,6 @@ local function HookAllPOIS()
 
     hookWQTooltipFrame(GameTooltip)
 
-    ---------------------- WORLD QUEST TRACKER (compat) -----------------------
-
     local function hookWorldQuestTracker()
         local wqt = _G.WorldQuestTrackerAddon or _G.WorldQuestTracker
         if wqt and type(wqt.ShowWorldQuestTooltip) == 'function' then
@@ -342,8 +304,6 @@ local function HookAllPOIS()
     end)
     C_Timer.After(3, hookWorldQuestTracker)
 
-    ----------------------------- DELVE ENTRANCE ------------------------------
-
     hooksecurefunc(DelveEntrancePinMixin, 'OnMouseEnter', function(self)
         local poi = ns.hooks['delve'][self.poiInfo.areaPoiID]
         if not poi then return end
@@ -371,8 +331,6 @@ local function HookAllPOIS()
         renderTooltip(self, hookInfo)
     end)
 
-    ---------------------- DRAGONRIDING / SKYRIDING RACE ----------------------
-
     hooksecurefunc(DragonridingRacePinMixin, 'OnMouseEnter', function(self)
         local poitype = 'skyridingrace'
         local poi = ns.hooks[poitype][self.poiInfo.areaPoiID]
@@ -384,7 +342,7 @@ local function HookAllPOIS()
             showNote = true,
             sublabelSpaceBefore = false,
             rewardsSpaceBefore = true,
-            --
+
             label = poi.label,
             note = poi.note,
             sublabel = poi.sublabel,
@@ -405,7 +363,7 @@ local function HookAllPOIS()
         function(self) GameTooltip:Hide() end)
 
     hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
-        if self.vignetteID ~= 5104 then return end -- Bronze Timekeeper
+        if self.vignetteID ~= 5104 then return end
         local mapID = self:GetMap().mapID
         local x, y = self:GetPosition()
 
@@ -422,7 +380,7 @@ local function HookAllPOIS()
             showNote = true,
             sublabelSpaceBefore = false,
             rewardsSpaceBefore = true,
-            --
+
             label = node.label,
             note = node.note,
             sublabel = node.sublabel,
@@ -432,8 +390,6 @@ local function HookAllPOIS()
 
         renderTooltip(self, hookInfo)
     end)
-
-    ------------------------ ENCOUNTER JOURNAL TOOLTIP ------------------------
 
     hooksecurefunc(EncounterJournalPinMixin, 'OnMouseEnter', function(self)
         local poi = ns.hooks.encounter[self.encounterID]
@@ -447,8 +403,6 @@ local function HookAllPOIS()
 
         renderTooltip(self, hookInfo)
     end)
-
-    ----------------------------- LEGEND TOOLTIP ------------------------------
 
     local legendHandled = false
 
@@ -469,13 +423,10 @@ local function HookAllPOIS()
     hooksecurefunc(LegendHighlightablePoiPinMixin, 'OnLegendPinMouseLeave',
         function(self) legendHandled = false end)
 
-    -------------------------------- VIGNETTE ---------------------------------
-
     hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
         local hookInfo = ns.hooks.vignette[self.vignetteID]
         if not hookInfo then
-            -- World boss vignettes can be matched by their NPC id when the
-            -- rewards are registered as a world quest hook.
+
             local info = C_VignetteInfo.GetVignetteInfo(self.vignetteGUID)
             local guid = info and info.objectGUID
             local npcID = guid and
@@ -502,8 +453,6 @@ local function HookAllPOIS()
         renderTooltip(self, hookInfo)
     end)
 end
-
--------------------------------------------------------------------------------
 
 ns.HookAllPOIS = HookAllPOIS
 

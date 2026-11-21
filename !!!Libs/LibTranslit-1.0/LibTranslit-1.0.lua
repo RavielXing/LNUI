@@ -1,4 +1,3 @@
-
 local MAJOR_VERSION = "LibTranslit-1.0"
 local MINOR_VERSION = 4
 

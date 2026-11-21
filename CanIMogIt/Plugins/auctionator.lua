@@ -1,4 +1,3 @@
-
 if C_AddOns.IsAddOnLoaded("Auctionator") then
 
     CanIMogIt.ICON_LOCATIONS["AUCTIONATOR"] = {"LEFT", 0, 0}

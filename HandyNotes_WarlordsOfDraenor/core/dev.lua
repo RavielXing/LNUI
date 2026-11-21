@@ -1,28 +1,6 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
--------------------------------------------------------------------------------
---------------------------------- DEVELOPMENT ---------------------------------
--------------------------------------------------------------------------------
-
---[[
-
-To enable all development settings and functionality:
-
-    1. Tweak any setting in the addon and exit the game.
-    2. Open the settings file for this addon.
-        WTF/Account/<account>/SavedVariables/HandyNotes_<this_addon>.lua
-    3. Add a new line under profiles => Default.
-        ["development"] = true,
-    4. Save and star the game. You should now see development settings
-       at the bottom of the addon settings window.
-
---]]
-
--- Register all addons objects for the CTRL+ALT handler
 local plugins = 'HandyNotes_ZarPlugins'
 if _G[plugins] == nil then _G[plugins] = {} end
 _G[plugins][#_G[plugins] + 1] = ns
@@ -30,7 +8,6 @@ _G[plugins][#_G[plugins] + 1] = ns
 local function BootstrapDevelopmentEnvironment()
     _G['HandyNotes_ZarPluginsDevelopment'] = true
 
-    -- Add development settings to the UI
     ns.options.args.GeneralTab.args.DevelopmentHeader = {
         type = 'header',
         name = L['options_dev_settings'],
@@ -65,7 +42,6 @@ local function BootstrapDevelopmentEnvironment()
         order = 104
     }
 
-    -- Print debug messages for each quest ID that is flipped
     local QTFrame = CreateFrame('Frame', ADDON_NAME .. 'QT')
     local history = ns.GetDatabaseTable('quest_id_history')
     local lastCheck = GetTime()
@@ -81,7 +57,7 @@ local function BootstrapDevelopmentEnvironment()
 
     if ns:GetOpt('show_debug_quest') then
         C_Timer.After(2, function()
-            -- Give some time for quest info to load in before we start
+
             for id = 65000, max_quest_id do
                 quests[id] = C_QuestLog.IsQuestFlaggedCompleted(id)
             end
@@ -95,8 +71,7 @@ local function BootstrapDevelopmentEnvironment()
                         end
                     end
                     if #changed <= 10 then
-                        -- changing zones will sometimes cause thousands of quest
-                        -- ids to flip state, we do not want to report on those
+
                         for i, args in ipairs(changed) do
                             table.insert(history, 1, args)
                             print('Quest', args[2], 'changed:', args[3], '=>',
@@ -118,7 +93,7 @@ local function BootstrapDevelopmentEnvironment()
 
     if ns:GetOpt('show_debug_currency') then
         C_Timer.After(2, function()
-            -- Give some time for currency info to load in before we start
+
             for id = 1, 3000 do
                 local c = C_CurrencyInfo.GetCurrencyInfo(id) or false
                 if c then currency[id] = c.quantity end
@@ -158,7 +133,6 @@ local function BootstrapDevelopmentEnvironment()
         end)
     end
 
-    -- Listen for LCTRL + LALT when the map is open to force display nodes
     local IQFrame = CreateFrame('Frame', ADDON_NAME .. 'IQ', WorldMapFrame)
     local groupPins = WorldMapFrame.pinPools.GroupMembersPinTemplate
     IQFrame:SetPropagateKeyboardInput(true)
@@ -176,7 +150,7 @@ local function BootstrapDevelopmentEnvironment()
                     _ns.addon:RefreshImmediate()
                 end
             end
-            -- Hide player pins on the map
+
             groupPins:GetNextActive():Hide()
         end
     end)
@@ -190,12 +164,11 @@ local function BootstrapDevelopmentEnvironment()
                     _ns.addon:RefreshImmediate()
                 end
             end
-            -- Show player pins on the map
+
             groupPins:GetNextActive():Show()
         end
     end)
 
-    -- Slash commands
     SLASH_PETID1 = '/petid'
     SlashCmdList['PETID'] = function(name)
         if #name == 0 then return print('Usage: /petid NAME') end
@@ -219,10 +192,6 @@ local function BootstrapDevelopmentEnvironment()
     end
 
 end
-
--------------------------------------------------------------------------------
-
--- Debug function that prints entries from the quest id history
 
 _G[ADDON_NAME .. 'QuestHistory'] = function(count)
     local history = ns.GetDatabaseTable('quest_id_history')
@@ -258,11 +227,6 @@ _G[ADDON_NAME .. 'CurrencyHistory'] = function(count)
     end
 end
 
--------------------------------------------------------------------------------
-
--- Debug function that iterates over each pin template and removes it from the
--- map. This is helpful for determining which template a pin is coming from.
-
 local hidden = {}
 _G[ADDON_NAME .. 'RemovePins'] = function()
     for k, v in pairs(WorldMapFrame.pinPools) do
@@ -274,8 +238,6 @@ _G[ADDON_NAME .. 'RemovePins'] = function()
         end
     end
 end
-
--------------------------------------------------------------------------------
 
 function ns.Debug(...)
     if not ns.addon.db then return end
@@ -292,8 +254,6 @@ function ns.Error(...)
     if ns:GetOpt('development') then print(ns.color.Red('ERROR:'), ...) end
 end
 
--------------------------------------------------------------------------------
-
 _G[ADDON_NAME .. 'ScanQuestObjectives'] =
     function(start, end_)
         local function attemptObjectiveInfo(quest, index)
@@ -308,7 +268,5 @@ _G[ADDON_NAME .. 'ScanQuestObjectives'] =
             for j = 0, 10, 1 do attemptObjectiveInfo(i, j) end
         end
     end
-
--------------------------------------------------------------------------------
 
 ns.BootstrapDevelopmentEnvironment = BootstrapDevelopmentEnvironment

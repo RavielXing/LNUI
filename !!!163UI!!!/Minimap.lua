@@ -504,6 +504,7 @@ function U1_MMBCreateCoordsButton()
     btn.pht:SetPoint("TOP", btn, "BOTTOM", 0, 0)
     btn.pht:SetFont(btn.pht:GetFont(), 11, "OUTLINE")
     btn.pht:SetText("-----")
+    btn.pht:Hide()
     local resetEvents = { ["GROUP_JOINED"] = 1, ["GROUP_LEFT"] = 1, ["PLAYER_ENTERING_WORLD"] = 1, ["ZONE_CHANGED_NEW_AREA"] = 1 }
     for k, _ in pairs(resetEvents) do btn:RegisterEvent(k) end
     btn:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
@@ -511,6 +512,7 @@ function U1_MMBCreateCoordsButton()
     btn:RegisterEvent("NAME_PLATE_UNIT_ADDED")
     btn:SetScript("OnEvent", function(self, event, arg1)
         if event == "PLAYER_ENTERING_WORLD" then
+            if not U1DBG.MMBPhaseDefHide then U1DBG.MMBPhaseDefHide = true U1DBG.MMBPhaseHide = true end
             CoreUIShowOrHide(btn.pht, not U1DBG.MMBPhaseHide)
             if U1DB.MinimapPhaseId then btn.pht:SetText(U1DB.MinimapPhaseId) end
         end
@@ -548,7 +550,7 @@ function U1_MMBCreateCoordsButton()
             fot:SetFormattedText("%.1f-%.1f", px * 100, py * 100);
         end
     end
-    CoreUIEnableTooltip(btn, LOCALE_zhCN and "当前坐标" or "當前坐標", LOCALE_zhCN and "双击左键发送到聊天框\n\n坐标框下数字为位面ID, 点击右键可隐藏。变灰时表示不确定，鼠标随便划过一个NPC或怪可确定位面ID" or "雙擊左鍵發送到聊天框\n\n坐標框下數字為位面ID, 點擊右鍵可隱藏。變灰時表示不確定，鼠標隨便劃過一個NPC或怪可確定位面ID")
+    CoreUIEnableTooltip(btn, LOCALE_zhCN and "当前坐标" or "當前坐標", LOCALE_zhCN and "双击左键发送到聊天框\n\n坐标框下数字为位面ID, 点击右键可显示/隐藏。变灰时表示不确定，鼠标随便划过一个NPC或怪可确定位面ID" or "雙擊左鍵發送到聊天框\n\n坐標框下數字為位面ID, 點擊右鍵可顯示/隱藏。變灰時表示不確定，鼠標隨便劃過一個NPC或怪可確定位面ID")
     btn:SetScript("OnClick", function(self, button)
         if button ~= "RightButton" then return end
         U1DBG.MMBPhaseHide = btn.pht:IsShown()

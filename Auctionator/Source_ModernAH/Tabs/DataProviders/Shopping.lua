@@ -87,7 +87,6 @@ function AuctionatorShoppingTabDataProviderMixin:PrettifyData(entries)
   return entries
 end
 
-
 function AuctionatorShoppingTabDataProviderMixin:UniqueKey(entry)
   return Auctionator.Utilities.ItemKeyString(entry.itemKey)
 end

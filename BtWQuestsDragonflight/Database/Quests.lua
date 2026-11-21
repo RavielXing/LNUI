@@ -1,4 +1,3 @@
-
 BtWQuestsDatabase:AddQuestsTable({
     [64863] = {
         name = "Arcane Guardians",

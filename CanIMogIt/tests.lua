@@ -1,4 +1,3 @@
-
 CanIMogIt.Tests = {}
 
 local testsAdele = {

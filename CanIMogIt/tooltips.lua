@@ -1,4 +1,3 @@
-
 local function addDoubleLine(tooltip, left_text, right_text)
     tooltip:AddDoubleLine(left_text, right_text)
 end

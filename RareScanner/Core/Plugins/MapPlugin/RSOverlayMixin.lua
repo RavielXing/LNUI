@@ -36,7 +36,7 @@ function RSOverlayMixin:OnMouseEnter()
 	end
 
 	RSTooltip.Tooltip:SetOwner(self, "ANCHOR_CURSOR")
-	
+
 	if (self.childPOI) then
 		RSTooltip.Tooltip:SetText(self.childPOI.name)
 	elseif (self.pin.POI) then

@@ -1,4 +1,3 @@
-
 local REVISION = 36;
 if (type(AzOptionsFactory) == "table") and (AzOptionsFactory.vers >= REVISION) then
 	return;

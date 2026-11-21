@@ -16,6 +16,7 @@ local serInf, serInfMac = "1.#INF", "inf"
 local serNegInf, serNegInfMac = "-1.#INF", "-inf"
 
 local function SerializeStringHelper(ch)
+
 	local n = strbyte(ch)
 	if n==30 then
 		return "\126\122"
@@ -33,6 +34,7 @@ local function SerializeStringHelper(ch)
 end
 
 local function SerializeValue(v, res, nres)
+
 	local t=type(v)
 
 	if t=="string" then
@@ -43,6 +45,7 @@ local function SerializeValue(v, res, nres)
 	elseif t=="number" then
 		local str = tostring(v)
 		if tonumber(str)==v   then
+
 			res[nres+1] = "^N"
 			res[nres+2] = str
 			nres=nres+2
@@ -139,6 +142,7 @@ local function DeserializeValue(iter,single,ctl,data)
 	end
 
 	if ctl=="^^" then
+
 		return
 	end
 
@@ -169,6 +173,7 @@ local function DeserializeValue(iter,single,ctl,data)
 	elseif ctl=="^Z" then
 		res = nil
 	elseif ctl=="^T" then
+
 		res = {}
 		local k,v
 		while true do
@@ -202,6 +207,7 @@ function AceSerializer:Deserialize(str)
 	local iter = gmatch(str, "(^.)([^^]*)")
 	local ctl,data = iter()
 	if not ctl or ctl~="^1" then
+
 		return false, "Supplied data is not AceSerializer data (rev 1)"
 	end
 

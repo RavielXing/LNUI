@@ -1,5 +1,4 @@
-﻿
-local addonName, addon = ...
+﻿local addonName, addon = ...
 
 local WQT = addon.WQT;
 

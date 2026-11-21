@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -13,21 +10,12 @@ local Treasure = ns.node.Treasure
 
 local Achievement = ns.reward.Achievement
 
--------------------------------------------------------------------------------
-------------------------------------- MAPS ------------------------------------
--------------------------------------------------------------------------------
-
--- The Labyrinth of Kindo'Jan
 local map = Map({id = 2647, settings = false, secret = true})
--- The Labyrinth of Kindo'Jan (lower)
+
 local map2 = Map({id = 2671, settings = false, secret = true})
 
 map.groups[#map.groups + 1] = ns.groups.DELVE_REWARDS
 map.groups[ns.groups.DELVE_REWARDS] = true
-
--------------------------------------------------------------------------------
--------------------------------- STURDY CHESTS --------------------------------
--------------------------------------------------------------------------------
 
 local SturdyChest = Class('SturdyChest', Treasure, {
     icon = 'chest_yw',
@@ -47,7 +35,7 @@ local SturdyChest = Class('SturdyChest', Treasure, {
             }
         end
     }
-}) -- Sturdy Chest
+})
 
 local function AddSturdyChest(coordinate, quest, rlabel, note, m, requires)
     m = m or map
@@ -71,7 +59,6 @@ local function AddRenownChest(coordinate, quest, rlabel, level, note, m)
     AddSturdyChest(coordinate, quest, rlabel, note, m, RENOWN[level])
 end
 
--- no requirement
 AddSturdyChest(46886438, 97131, '#1')
 AddSturdyChest(36966986, 98602, '#2')
 AddSturdyChest(21776859, 98607, '#3')
@@ -89,34 +76,34 @@ AddSturdyChest(40754541, 98648, '#14', L['c_underneath_bridge'])
 AddSturdyChest(47674001, 98649, '#15')
 AddSturdyChest(45954837, 98650, '#16')
 AddSturdyChest(86906330, 98634, '#17', L['in_water'])
--- Renown 3 (Akil'zon)
-AddRenownChest(38768342, 98605, '#18', 3) -- 2
-AddRenownChest(38038346, 98606, '#19', 3) -- 2
-AddRenownChest(30561565, 98626, '#20', 3) -- 2
-AddRenownChest(30481502, 98627, '#21', 3) -- 2
+
+AddRenownChest(38768342, 98605, '#18', 3)
+AddRenownChest(38038346, 98606, '#19', 3)
+AddRenownChest(30561565, 98626, '#20', 3)
+AddRenownChest(30481502, 98627, '#21', 3)
 AddRenownChest(89007800, 98635, '#22', 3)
 AddRenownChest(88507725, 98636, '#23', 3)
--- Renown 5 (Jan'alai)
-AddRenownChest(27483301, 98613, '#24', 5) -- 2
-AddRenownChest(27943455, 98615, '#25', 5) -- 2
--- Renown 7 (Nalorakk)
+
+AddRenownChest(27483301, 98613, '#24', 5)
+AddRenownChest(27943455, 98615, '#25', 5)
+
 AddRenownChest(65404260, 98630, '#26', 7)
 AddRenownChest(64704310, 98632, '#27', 7)
 AddRenownChest(27308100, 98609, '#28', 7)
 AddRenownChest(26808120, 98610, '#29', 7)
--- Renown 9 (Halazzi)
+
 AddRenownChest(67355175, 98641, '#30', 9)
 AddRenownChest(66305180, 98639, '#31', 9)
 AddRenownChest(11705480, 98616, '#32', 9)
 AddRenownChest(09305470, 98617, '#33', 9)
 AddRenownChest(10505570, 98618, '#34', 9)
--- Flooded Chamber
+
 AddSturdyChest(61654412, 98604, '#35', L['flooded_chamber'])
 AddSturdyChest(61174348, 98614, '#36', L['flooded_chamber'])
 AddSturdyChest(61534357, 98640, '#37', L['flooded_chamber'])
 AddSturdyChest(61514472, 98619, '#38', L['flooded_chamber'])
 AddSturdyChest(61164480, 98631, '#39', L['flooded_chamber'])
--- lower level (map 2671), shown on both maps
+
 AddSturdyChest(28692312, 98620, '#40', '{area:17030}', map)
 AddSturdyChest(28692312, 98620, '#40', '{area:17030}', map2)
 AddSturdyChest(22142959, 98621, '#41', '{area:17030}', map)
@@ -128,11 +115,6 @@ AddRenownChest(22991163, 98623, '#43', 5, '{area:17030}', map2)
 AddSturdyChest(21403670, 98603, '#44', '{area:17030}', map)
 AddSturdyChest(21403670, 98603, '#44', '{area:17030}', map2)
 
--------------------------------------------------------------------------------
---------------------------------- LOCKED DOOR ---------------------------------
--------------------------------------------------------------------------------
-
--- 18801820 is on the lower map
 local LOWER_LEVEL_POIS = {POI({points = {18801820}, color = 'Yellow'})}
 
 local LockedDoor = Class('LockedDoor', Collectible, {
@@ -152,14 +134,10 @@ local LockedDoor = Class('LockedDoor', Collectible, {
             color = 'Yellow'
         })
     }
-}) -- Locked Door
+})
 
 map.nodes[84002500] = LockedDoor()
 map2.nodes[84002500] = LockedDoor({pois = LOWER_LEVEL_POIS})
-
--------------------------------------------------------------------------------
------------------------------- MISLAID TREASURES ------------------------------
--------------------------------------------------------------------------------
 
 local MislaidTreasure = Class('MislaidTreasure', Collectible, {
     icon = 7298691,
@@ -171,13 +149,9 @@ local MislaidTreasure = Class('MislaidTreasure', Collectible, {
         Achievement({id = 63727, criteria = {id = 1, qty = true}}),
         Achievement({id = 63728, criteria = {id = 1, qty = true}})
     }
-}) -- Mislaid Treasure
+})
 
 map.nodes[80002500] = MislaidTreasure()
-
--------------------------------------------------------------------------------
---------------------------------- MY LABYRINTH --------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[88002500] = Collectible({
     icon = 237388,
@@ -185,11 +159,7 @@ map.nodes[88002500] = Collectible({
     scale = 1.5,
     group = ns.groups.TREASURE,
     rewards = {Achievement({id = 63723, criteria = {id = 1, qty = true}})}
-}) -- My Labyrinth
-
--------------------------------------------------------------------------------
------------------------------------ HEXMASKS ----------------------------------
--------------------------------------------------------------------------------
+})
 
 local function AddHexmask(m, pois)
     m.nodes[84003100] = Hexmask({
@@ -210,21 +180,13 @@ AddHexmask(map, {
 
 AddHexmask(map2, LOWER_LEVEL_POIS)
 
--------------------------------------------------------------------------------
-------------------------------- FLOODED CHAMBER -------------------------------
--------------------------------------------------------------------------------
-
 map.nodes[56934409] = Node({
     label = L['flooded_chamber'],
     note = L['flooded_chamber_note'],
     icon = 'peg_bl',
     scale = 2,
     group = ns.groups.TREASURE
-}) -- Underwater entrance
-
--------------------------------------------------------------------------------
------------------------------------- DOORS ------------------------------------
--------------------------------------------------------------------------------
+})
 
 local function AddDoor(m, target)
     m.nodes[31003240] = Node({
@@ -243,19 +205,15 @@ end
 AddDoor(map, map2)
 AddDoor(map2, map)
 
--------------------------------------------------------------------------------
--------------------------------- DELVE REWARDS --------------------------------
--------------------------------------------------------------------------------
-
 local DELVE_REWARDS = {
     ['labyrinth_of_kindo_jan'] = {
-        Achievement({id = 63717, criteria = {id = 1, qty = true}}), -- Kindo'jan's Labyrinth Discoveries
-        Achievement({id = 63728, criteria = {id = 1, qty = true}}), -- A Few More Can't Hurt
-        Achievement({id = 63723, criteria = {id = 1, qty = true}}), -- My Labyrinth
-        Achievement({id = 63719, criteria = {id = 1, qty = true}}), -- Lock and Key Master
-        Achievement({id = 63721, oneline = true}), -- The Labyrinth of Kindo'Jan
-        Achievement({id = 63722, oneline = true}), -- Who's Labyrinth
-        Achievement({id = 63720, oneline = true}) -- Happy Hexmask Collector
+        Achievement({id = 63717, criteria = {id = 1, qty = true}}),
+        Achievement({id = 63728, criteria = {id = 1, qty = true}}),
+        Achievement({id = 63723, criteria = {id = 1, qty = true}}),
+        Achievement({id = 63719, criteria = {id = 1, qty = true}}),
+        Achievement({id = 63721, oneline = true}),
+        Achievement({id = 63722, oneline = true}),
+        Achievement({id = 63720, oneline = true})
     }
 }
 

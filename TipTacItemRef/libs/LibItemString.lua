@@ -1,4 +1,3 @@
-
 local REVISION = 6;
 if (type(LibItemString) == "table") and (REVISION <= LibItemString.REVISION) then
 	return;

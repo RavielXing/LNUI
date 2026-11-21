@@ -1,4 +1,3 @@
-
 local REVISION = 90000 + tonumber(("$Revision: 119 $"):match("%d+"))
 if (LibKeyBoundBaseLocale10 and REVISION <= LibKeyBoundBaseLocale10.BASEREVISION) then
 	return

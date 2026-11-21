@@ -1,4 +1,3 @@
-
 local min, max, floor = min, max, floor
 local tostring, tonumber, strtrim, format = tostring, tonumber, strtrim, format
 local CreateFrame, GameTooltip = CreateFrame, GameTooltip

@@ -1,4 +1,3 @@
-
 local addonName, ptable = ...
 local L, C = ptable.L, ptable.CONST
 local Q_DAILY, Q_EXCEPTDAILY = 2, 3
@@ -32,6 +31,66 @@ end
 
 function AutoTurnIn:ShouldHoldTrackerWork()
 	return InCombatLockdown() or self:IsAuraSecretPhase()
+end
+
+-- 暴雪 #882（WoWUIBugs）：Blizzard_MawBuffs 的 ShouldShowMawBuffs() 在 secret 光环期间
+-- 无保护地调用 GetAuraDataByIndex("player", 1, "MAW")，只要 ScenarioObjectiveTracker:LayoutContents()
+-- 的执行带任何插件污染就直接抛错，并让整条追踪器排版中断（任务进度卡住）。
+
+-- 本插件天生无法避免成为污染源：securecall 只保证“被调函数不把污染回传给调用方”，
+-- 从插件（tainted）里 securecall(AcceptQuest / GetQuestReward / ...) 时，暴雪任务 UI
+-- 仍然在污染上下文里执行，它顺手写到的追踪器几何/脏标记就会被标成 AutoTurnIn。
+-- 因此这里按暴雪自己的修复思路补一层守卫：光环读不出来时，直接回答 false。
+local mawGuardWatcher = CreateFrame("Frame")
+mawGuardWatcher:RegisterEvent("ADDON_LOADED")
+mawGuardWatcher:SetScript("OnEvent", function()
+	if AutoTurnIn.db then
+		AutoTurnIn:InstallMawBuffsGuard()
+	end
+end)
+
+function AutoTurnIn:IsMawGuardEnabled()
+	local profile = self.db and self.db.profile
+	return (profile == nil) or (profile.mawguard ~= false)
+end
+
+function AutoTurnIn:AreMawAurasReadable()
+	local reader = (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) or GetAuraDataByIndex
+	if type(reader) ~= "function" then
+		return true
+	end
+	return pcall(reader, "player", 1, "MAW")
+end
+
+function AutoTurnIn:InstallMawBuffsGuard()
+	if not self:IsMawGuardEnabled() then
+		return
+	end
+	if type(ShouldShowMawBuffs) ~= "function" then
+		return
+	end
+	if self.mawBuffGuard and ShouldShowMawBuffs == self.mawBuffGuard then
+		return
+	end
+
+	local original = ShouldShowMawBuffs
+	local guard = function(...)
+		if not AutoTurnIn:AreMawAurasReadable() then
+			return false
+		end
+		return original(...)
+	end
+
+	self.mawBuffOriginal = original
+	self.mawBuffGuard = guard
+	ShouldShowMawBuffs = guard
+end
+
+function AutoTurnIn:RemoveMawBuffsGuard()
+	if self.mawBuffGuard and ShouldShowMawBuffs == self.mawBuffGuard and self.mawBuffOriginal then
+		ShouldShowMawBuffs = self.mawBuffOriginal
+	end
+	self.mawBuffGuard = nil
 end
 
 AutoTurnIn.ldb, AutoTurnIn.allowed = nil, nil
@@ -426,6 +485,7 @@ function AutoTurnIn:OnInitialize()
 
 	self:CinematickHooks()
 	self:QuestLevelHooks()
+	self:InstallMawBuffsGuard()
 end
 
 function AutoTurnIn:OnProfileChanged(event, database, newProfileKey)
@@ -1433,8 +1493,26 @@ function AutoTurnIn:ShowOptions(args)
 	if InCombatLockdown() then return end
 
 	local arg1 = AutoTurnIn:GetArgs(args, 1)
+	local arg2 = AutoTurnIn:GetArgs(args, 2)
 	if arg1 == nil or arg1 == "" then
 		LibStub("AceConfigDialog-3.0"):Open(self.optionCategory)
+	end
+
+	if arg1 == "mawguard" then
+		if arg2 == "off" then
+			db.mawguard = false
+			AutoTurnIn:RemoveMawBuffsGuard()
+			self:Print("Maw 守卫已关闭（暴雪 #882 未修复前会再次报错并卡任务追踪）")
+		else
+			db.mawguard = true
+			AutoTurnIn:InstallMawBuffsGuard()
+			self:Print("Maw 守卫已开启（secret 光环期间 ShouldShowMawBuffs 返回 false）")
+		end
+	end
+
+	if arg1 == "taint" then
+		pcall(C_CVar.SetCVar, "taintLog", "2")
+		self:Print("taintLog 已设为 2，复现后把 Logs\\taint.log 发我")
 	end
 
 	if arg1 == "on" and not db.enabled then

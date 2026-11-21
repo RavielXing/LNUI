@@ -62,6 +62,7 @@ local methods = {
 	["SetImageSize"] = function(self, width, height)
 		self.image:SetWidth(width)
 		self.image:SetHeight(height)
+
 		if self.label:IsShown() then
 			self:SetHeight(height + 25)
 		else

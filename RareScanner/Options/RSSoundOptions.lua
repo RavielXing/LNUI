@@ -22,23 +22,23 @@ private.CHANNELS = {
 
 local function GetSoundList()
 	local defaultList = {} 
-	
+
 	for name, file in pairs (RSConstants.DEFAULT_SOUNDS) do
 		defaultList[name] = file
 	end
-	
+
 	if (RSConfigDB.GetCustomSounds()) then
 		for name, file in pairs (RSConfigDB.GetCustomSounds()) do
 			defaultList[name] = string.format(RSConstants.EXTERNAL_SOUND_FOLDER, RSConfigDB.GetCustomSoundsFolder(), file)
 		end
 	end
-	
+
 	return defaultList;
 end
 
 local function AddNewSound(name)
 	RSConfigDB.AddCustomSound(name)
-	
+
 	options.args[name] = {
 		type = "group",
 		name = name,
@@ -89,7 +89,7 @@ local function AddNewSound(name)
 				end,
 				set = function(_, value)
 					RSConfigDB.AddCustomSound(name, value)
-					
+
 					options.args.soundPlayed.values = GetSoundList()
 					options.args.soundObjectPlayed.values = GetSoundList()
 				end,
@@ -103,7 +103,7 @@ local function AddNewSound(name)
 				func = function()
 					options.args[name] = nil
 					RSConfigDB.DeleteCustomSound(name)
-					
+
 					options.args.soundPlayed.values = GetSoundList()
 					options.args.soundObjectPlayed.values = GetSoundList()
 				end,
@@ -242,7 +242,7 @@ function RSSoundOptions.GetSoundOptions()
 						if (not value or value == '') then
 							return false
 						end
-						
+
 						return true
 					end,
 					disabled = function() return RSConfigDB.IsPlayingSound() and RSConfigDB.IsPlayingObjectsSound() end,
@@ -262,14 +262,14 @@ function RSSoundOptions.GetSoundOptions()
 						if (not value or value == '') then
 							return false
 						end
-						
+
 						return true
 					end,
 					disabled = function() return RSConfigDB.IsPlayingSound() and RSConfigDB.IsPlayingObjectsSound() end,
 				},
 			},
 		}
-		
+
 		if (RSConfigDB.GetCustomSounds()) then
 			for name, _ in pairs (RSConfigDB.GetCustomSounds()) do
 				AddNewSound(name)

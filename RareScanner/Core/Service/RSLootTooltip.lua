@@ -54,7 +54,7 @@ local function AddTSMInfo(tooltip, source, itemLink, itemID, separatorAdded)
 				end
 			end
 		end
-		
+
 		if (value) then
 			if (not separatorAdded) then
 				tooltip:AddLine(" ")
@@ -73,7 +73,7 @@ function RSLootTooltip.AddRareScannerInformation(tooltip, itemLink, itemID, item
 	if (dropChance and dropChance > 0) then
 		tooltip:AddLine(string.format("%s: %s", RSUtils.TextColor(AL["LOOT_DROP_CHANCE"], "FFFF00"), dropChance.."%"))
 	end
-	
+
 	if (RSConfigDB.IsShowingLootTSMTooltip()) then
 		local added = false
 		for _, source in ipairs(RSConstants.TSM_SOURCES) do
@@ -88,7 +88,7 @@ function RSLootTooltip.AddRareScannerInformation(tooltip, itemLink, itemID, item
 		tooltip:AddLine("|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:0:32|t "..RSUtils.TextColor(string.format(AL["LOOT_TOGGLE_FILTER"], C_Item.GetItemClassInfo(itemClassID), C_Item.GetItemSubClassInfo(itemClassID, itemSubClassID)), "00FF00"))
 		tooltip:AddLine("|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:128:160|t "..RSUtils.TextColor(AL["LOOT_TOGGLE_INDIVIDUAL_FILTER"], "FFFF00"))
 	end
-	
+
 	if (RSConfigDB.IsShowingCovenantRequirement()) then
 		if (RSUtils.Contains(RSConstants.ITEMS_REQUIRE_NECROLORD, itemID)) then
 			tooltip:AddLine(string.format(AL["LOOT_COVENANT_REQUIREMENT"], AL["NOTE_NECROLORDS"]), 0.3,0.7,0.2)
@@ -100,11 +100,11 @@ function RSLootTooltip.AddRareScannerInformation(tooltip, itemLink, itemID, item
 			tooltip:AddLine(string.format(AL["LOOT_COVENANT_REQUIREMENT"], AL["NOTE_KYRIAN"]), 0,0.7,1)
 		end
 	end
-	
+
 	if (RSConstants.DEBUG_MODE) then
 		tooltip:AddLine(itemID, 1,1,0)
 	end
-	
+
 	if (CanIMogIt and RSConfigDB.IsShowingLootCanimogitTooltip()) then
 		tooltip:AddLine(CanIMogIt:GetTooltipText(itemLink))
 	end

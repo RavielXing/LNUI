@@ -1,4 +1,3 @@
-
 local AnimatingFrames = {};
 
 local AnimUpdateFrame = CreateFrame("Frame");

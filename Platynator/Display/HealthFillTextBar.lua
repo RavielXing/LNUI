@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.Display.HealthFillTextBarMixin = {}
 
 function addonTable.Display.HealthFillTextBarMixin:PostInit()
-  if self.details.background.applyColor then -- Apply tint to colours
+  if self.details.background.applyColor then
     self.modColors = addonTable.Display.Utilities.TintAutoColors(self.details.autoColors, self.details.background.color)
   end
 
@@ -19,7 +18,6 @@ function addonTable.Display.HealthFillTextBarMixin:SetUnit(unit)
     self:SaveName()
     self:SetText(self.defaultText)
 
-    -- Disable animation for initial setup
     local animate = self.animate
     self.animate = nil
     self:UpdateHealth(addonTable.Cache:Get(self.unit, "health"))

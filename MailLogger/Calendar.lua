@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 local Calendar = Addon.Calendar

@@ -24,7 +24,7 @@ function RSEntityStateHandler.SetDeadNpcByZone(npcID, mapID, loadingAddon, fromR
 	end
 
 	RSRecentlySeenTracker.RemoveRecentlySeen(npcID)
-	
+
 	local alreadyFoundInfo = RSGeneralDB.GetAlreadyFoundEntity(npcID, RSConstants.NPC_VIGNETTE)
 	local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 
@@ -79,15 +79,15 @@ function RSEntityStateHandler.SetDeadNpc(npcID, loadingAddon, fromRespawn)
 	if (not npcID) then
 		return
 	end
-	
+
 	if (not fromRespawn and RSNpcDB.IsNpcKilled(npcID)) then
 		return
 	end
-	
+
 	local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 	if (npcInfo) then
 		local x, y = RSRecentlySeenTracker.RemoveRecentlySeen(npcID)
-	
+
 		if (RSNpcDB.IsInternalNpcMultiZone(npcID)) then
 			local playerZoneID = C_Map.GetBestMapForUnit("player")
 			if (not playerZoneID and not fromRespawn and not loadingAddon) then
@@ -117,21 +117,21 @@ function RSEntityStateHandler.SetDeadNpc(npcID, loadingAddon, fromRespawn)
 				RSLogger:PrintDebugMessage(string.format("El NPC [%s] ya dispone de questID [%s]", npcID, unpack(npcInfo.questID)))
 			end
 		end
-	
+
 		if (RSGeneralDB.HasGuideActive(npcID) and RSNpcDB.IsNpcKilled(npcID)) then
 			RSGeneralDB.RemoveGuideActive()
 			RSMinimap.RemoveGuide(npcID)
 		end
-	
+
 		if (RSGeneralDB.HasOverlayActive(npcID) and RSNpcDB.IsNpcKilled(npcID)) then
 			RSGeneralDB.RemoveOverlayActive(npcID)
 			RSMinimap.RemoveOverlay(npcID)
 		end
-		
+
 		if (not loadingAddon) then
 			RSMinimap.HideIcon(npcID, x, y)
 		end
-		
+
 	elseif (RSGeneralDB.GetAlreadyFoundEntity(npcID, RSConstants.NPC_VIGNETTE)) then
 		RSNpcDB.SetNpcKilled(npcID)
 	end
@@ -223,15 +223,15 @@ function RSEntityStateHandler.SetContainerOpen(containerID, loadingAddon, fromRe
 	if (not containerID) then
 		return
 	end
-	
+
 	if (not fromRespawn and RSContainerDB.IsContainerOpened(containerID)) then
 		return
 	end
-	
+
 	local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)	
 	if (containerInfo) then	
 		local x, y = RSRecentlySeenTracker.RemoveRecentlySeen(containerID)
-	
+
 		if (RSContainerDB.IsInternalContainerMultiZone(containerID)) then
 			local playerZoneID = C_Map.GetBestMapForUnit("player")
 			if (not playerZoneID and not fromRespawn and not loadingAddon) then
@@ -263,17 +263,17 @@ function RSEntityStateHandler.SetContainerOpen(containerID, loadingAddon, fromRe
 				RSLogger:PrintDebugMessage(string.format("El Contenedor [%s] ya dispone de questID [%s]", containerID, unpack(RSContainerDB.GetContainerQuestIdFound(containerID))))
 			end
 		end
-	
+
 		if (RSGeneralDB.HasGuideActive(containerID) and RSContainerDB.IsContainerOpened(containerID)) then
 			RSGeneralDB.RemoveGuideActive()
 			RSMinimap.RemoveGuide(containerID)
 		end
-	
+
 		if (RSGeneralDB.HasOverlayActive(containerID) and RSContainerDB.IsContainerOpened(containerID)) then
 			RSGeneralDB.RemoveOverlayActive(containerID)
 			RSMinimap.RemoveOverlay(containerID)
 		end
-		
+
 		if (not loadingAddon) then
 			if (RSContainerDB.IsRepeatable(containerID)) then
 				if (x and y) then
@@ -283,7 +283,7 @@ function RSEntityStateHandler.SetContainerOpen(containerID, loadingAddon, fromRe
 				RSMinimap.HideIcon(containerID)
 			end
 		end
-		
+
 	elseif (RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE)) then
 		RSContainerDB.SetContainerOpened(containerID)
 	end
@@ -334,15 +334,15 @@ function RSEntityStateHandler.SetEventCompleted(eventID, loadingAddon, fromRespa
 	if (not eventID) then
 		return
 	end
-	
+
 	if (not fromRespawn and RSEventDB.IsEventCompleted(eventID)) then
 		return
 	end
-	
+
 	local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
 	if (eventInfo) then
 		local x, y = RSRecentlySeenTracker.RemoveRecentlySeen(eventID)
-	
+
 		if (RSEventDB.IsInternalEventMultiZone(eventID)) then
 			local playerZoneID = C_Map.GetBestMapForUnit("player")
 			if (not playerZoneID and not fromRespawn and not loadingAddon) then
@@ -362,7 +362,7 @@ function RSEntityStateHandler.SetEventCompleted(eventID, loadingAddon, fromRespa
 			SetEventCompletedByZone(eventID, eventInfo.zoneID, loadingAddon, fromRespawn)
 		end
 	end
-	
+
 	if (not loadingAddon and not fromRespawn and RSConstants.DEBUG_MODE) then
 		if ((not eventInfo or not eventInfo.questID) and not RSEventDB.GetEventQuestIdFound(eventID)) then
 			RSLogger:PrintDebugMessage(string.format("Evento [%s]. Buscando questID...", eventID))
@@ -383,7 +383,7 @@ function RSEntityStateHandler.SetEventCompleted(eventID, loadingAddon, fromRespa
 		RSGeneralDB.RemoveOverlayActive(eventID)
 		RSMinimap.RemoveOverlay(eventID)
 	end
-		
+
 	if (not loadingAddon) then
 		RSMinimap.HideIcon(eventID)
 	end

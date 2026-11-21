@@ -1,4 +1,3 @@
-
 local AddOnName, AddOn = ...
 
 local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded

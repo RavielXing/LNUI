@@ -1,180 +1,317 @@
-local LibDD = LibStub:GetLibrary("LibUIDropDownMenu-4.0")
+local LibDD = LibStub and LibStub:GetLibrary("LibUIDropDownMenu-4.0")
 
-tdDropDownDB = {}
-
-local profiles = {}
-local events = {}
-local L = tdDropDown_Locale
 local O = tdDropDown_Option
+local L = tdDropDown_Locale
 
-StaticPopupDialogs["TDDROPDOWN_DELETE_ALL"] = {preferredIndex = 3,
-    text = L.DelAll,
-    button1 = YES,
-    button2 = CANCEL,
-    OnAccept = function(self, profile)
-        if tdDropDownDB[profile] then
-            table.wipe(tdDropDownDB[profile])
-        end
-    end,
-    timeout = 0,
-    hideOnEscape = 1,
-    whileDead = 1,
-    exclusive = 1,
+local format = string.format
+local min = math.min
+
+tdDropDownDB = tdDropDownDB or {}
+
+if not LibDD then
+	local function Noop() end
+	tdCreateDropDown, tdCreateDropDownDirect = Noop, Noop
+	tdInsertValueIfNotExist, tdHookSendMail, tdHookAuctionSearch = Noop, Noop, Noop
+
+	local f = CreateFrame("Frame")
+	f:RegisterEvent("PLAYER_LOGIN")
+	f:SetScript("OnEvent", function()
+		print("|cffff0000!tdDropDown:|r 未检测到 LibUIDropDownMenu-4.0，请先启用 !!!Libs。")
+	end)
+	return
+end
+
+local ARROW_INSET = 19
+local ARROW_WIDTH = 24
+local ARROW_HEIGHT = 25
+local MIN_WIDTH = 40
+local MAX_PAGES = 3
+local DEFAULT_PAGE_SIZE = 25
+local TEXT_LIMIT = 80
+
+local profiles, events, fired, pending = {}, {}, {}, {}
+
+local ALIAS = {
+	BrowseName = "AuctionHouseFrame.SearchBar.SearchBox",
 }
 
-O.MAX = O.MAX and tonumber(O.MAX) or 40
+local LEGACY = {
+	{ from = "TradeSkillFrame.SearchBox", to = "ProfessionsFrame.CraftingPage.RecipeList.SearchBox" },
+	{ from = "AchievementFrame.searchBox", to = "AchievementFrame.SearchBox" },
+	{ from = "FriendsFrameBroadcastInput", to = "FriendsFrameBattlenetFrame.BroadcastFrame.EditBox" },
+	{ from = "BuyName" },
+	{ from = "TradeSkillFrameSearchBox" },
+}
 
-local function IsInList(list, text)
-	for key, value in ipairs(list) do
-		if value == text then
-			return key
+local PLACEHOLDER = {}
+
+StaticPopupDialogs["TDDROPDOWN_DELETE_ALL"] = {
+	text = L.DelAll,
+	button1 = YES,
+	button2 = CANCEL,
+	OnAccept = function(_, profile)
+		local list = tdDropDownDB[profile]
+		if list then
+			table.wipe(list)
+		end
+	end,
+	timeout = 0,
+	hideOnEscape = 1,
+	whileDead = 1,
+	exclusive = 1,
+}
+
+do
+	local function Add(text)
+		if type(text) == "string" then
+			PLACEHOLDER[text:lower()] = true
+		end
+	end
+	Add(_G.SEARCH)
+	Add(L.Search)
+	Add("搜索")
+	Add("搜尋")
+end
+
+local function PageSize()
+	return math.max(tonumber(O.MAX) or DEFAULT_PAGE_SIZE, 5)
+end
+
+local function MaxEntries()
+	return PageSize() * MAX_PAGES
+end
+
+local function Trim(text)
+	return (text:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function Ellipsis(text, limit)
+	if type(text) ~= "string" or #text <= limit then
+		return text
+	end
+	local cut = limit
+	while cut > 1 do
+		local byte = text:byte(cut)
+		if byte < 0x80 or byte >= 0xC0 then
+			break
+		end
+		cut = cut - 1
+	end
+	return text:sub(1, cut - 1) .. "…"
+end
+
+local function GetProfile(profile)
+	local list = tdDropDownDB[profile]
+	if type(list) ~= "table" then
+		list = {}
+		tdDropDownDB[profile] = list
+	end
+	return list
+end
+
+local function FindInList(list, text)
+	if not text then return end
+	local lower = text:lower()
+	for i = #list, 1, -1 do
+		local value = list[i]
+		if type(value) == "string" and value:lower() == lower then
+			return i
 		end
 	end
 end
 
-local function RemoveFromList(list, text)
-	for key, value in ipairs(list) do
-		if value and text and value:lower() == text:lower() then
-            table.remove(list, key)
-			return key
-		end
+local function AddToList(list, text)
+	if not text or text == "" then return end
+
+	local pos = FindInList(list, text)
+	if pos then
+		table.remove(list, pos)
+	end
+	table.insert(list, 1, text)
+
+	local limit = MaxEntries()
+	for i = #list, limit + 1, -1 do
+		list[i] = nil
 	end
 end
 
-local function ToSortString(text)
-	return format("%10d%s", string.len(text), text)
+local function GetEditBoxText(editbox)
+	local text = editbox:GetText()
+	if not text then return end
+	text = Trim(text)
+	if text == "" or PLACEHOLDER[text:lower()] then return end
+	return text
 end
 
 local function tdDropDown_HeaderClick(self)
-	local pos = IsInList(tdDropDownDB[self.owner.profile], self.value)
+	local owner = self.owner
+	local list = GetProfile(owner.profile)
+	local pos = FindInList(list, self.value)
+
 	if pos then
-		tremove(tdDropDownDB[self.owner.profile], pos)
-		self.owner.editbox:SetText("")
+		table.remove(list, pos)
+		owner.editbox:SetText("")
 	else
-		tinsert(tdDropDownDB[self.owner.profile], self.value)
+		AddToList(list, self.value)
 	end
-	sort(tdDropDownDB[self.owner.profile], function(a, b)
-		return ToSortString(a) < ToSortString(b)
-	end)
 end
 
 local function tdDropDown_ButtonClick(self)
-	self.owner.editbox:SetText(self.value)
-	if self.owner.click then
-		self.owner.click()
+	local owner = self.owner
+	owner.editbox:SetText(self.value)
+	if type(owner.click) == "function" then
+		owner.click()
 	end
 end
 
-local function tdDropdown_DeleteAll(self, arg1)
-    StaticPopup_Show("TDDROPDOWN_DELETE_ALL", nil, nil, arg1);
+local function tdDropdown_DeleteAll(_, profile)
+	StaticPopup_Show("TDDROPDOWN_DELETE_ALL", nil, nil, profile)
 end
 
-local function tdDropDown_Initialize(self, dropdown, level)
+local function tdDropDown_Initialize(dropdown, level)
 	level = level or 1
+	local list = GetProfile(dropdown.profile)
+	local count = #list
+	local page = PageSize()
+	local text = GetEditBoxText(dropdown.editbox)
 
-	local list = tdDropDownDB[dropdown.profile]
-	local text = dropdown.editbox:GetText()
-	local info = {}
+	if level == 1 then
+		if text then
+			LibDD:UIDropDownMenu_AddButton({
+				owner = dropdown,
+				notCheckable = 1,
+				text = format(FindInList(list, text) and L.Del or L.Add, Ellipsis(text, TEXT_LIMIT)),
+				value = text,
+				func = tdDropDown_HeaderClick,
+			}, level)
 
-	if not text or text == "" or text == L.Search then text = nil end
-
-	if text and level == 1 then
-		local str = IsInList(list, text) and L.Del or L.Add
-
-		info = { owner = dropdown, notCheckable = 1,}
-		info.text = format(str, text)
-		info.value = text;
-		info.func = tdDropDown_HeaderClick
-		LibDD:UIDropDownMenu_AddButton(info, 1)
-
-		if #(list) > 0 then
-			LibDD:UIDropDownMenu_AddSeparator(level)
+			if count > 0 then
+				LibDD:UIDropDownMenu_AddSeparator(level)
+			end
+		elseif count == 0 then
+			LibDD:UIDropDownMenu_AddButton({
+				text = L.Empty,
+				isTitle = 1,
+				notCheckable = 1,
+				disabled = 1,
+			}, level)
 		end
 	end
 
-	info = { owner = dropdown, func = tdDropDown_ButtonClick, fontObject = ChatFontNormal, }
+	local start = (level - 1) * page + 1
+	local last = min(start + page - 1, count)
 
-	local start  = (level - 1) * O.MAX + 1
-	for i = start, start + O.MAX - 1 do
-		if not list[i] then
-			break
+	for i = start, last do
+		local value = list[i]
+		if type(value) == "string" then
+			LibDD:UIDropDownMenu_AddButton({
+				owner = dropdown,
+				fontObject = ChatFontNormal,
+				text = Ellipsis(value, TEXT_LIMIT),
+				value = value,
+				func = tdDropDown_ButtonClick,
+			}, level)
 		end
-		info.text = list[i]
-		info.value = list[i];
-		LibDD:UIDropDownMenu_AddButton(info, level)
 	end
 
-	if #(list) > start + O.MAX - 1 then
+	if count > last then
 		LibDD:UIDropDownMenu_AddSeparator(level)
-		info.notCheckable = 1
-		info.text = L.Next
-		info.value = nil
-		info.func = nil
-		info.hasArrow = true
-		info.fontObject = nil
-		LibDD:UIDropDownMenu_AddButton(info, level)
-    end
+		LibDD:UIDropDownMenu_AddButton({
+			notCheckable = 1,
+			hasArrow = 1,
+			text = format(L.Next, last + 1, min(last + page, count)),
+		}, level)
+	end
 
-    if #list > 0 and level == 1 then
+	if level == 1 and count > 0 then
 		LibDD:UIDropDownMenu_AddSeparator(level)
-
-        info = { owner = dropdown, notCheckable = 1, }
-        info.text = L.DelAll;
-        info.value = L.DelAll;
-        info.func = tdDropdown_DeleteAll;
-        info.arg1 = dropdown.profile;
-		LibDD:UIDropDownMenu_AddButton(info, 1)
-    end
+		LibDD:UIDropDownMenu_AddButton({
+			owner = dropdown,
+			notCheckable = 1,
+			text = L.DelAll,
+			func = tdDropdown_DeleteAll,
+			arg1 = dropdown.profile,
+		}, level)
+	end
 end
 
 local function GetObjectByPath(path)
-    local curr = _G
-    for _, v in ipairs({strsplit(".", path)}) do
-        local next = curr[v]
-        if not next then return end
-        curr = next
-    end
-    return curr
+	if type(path) ~= "string" then return end
+
+	local node = _G
+	for key in path:gmatch("[^%.]+") do
+		if type(node) ~= "table" then return end
+		node = node[key]
+		if node == nil then return end
+	end
+	return node
 end
 
-local setting_by_us
 local function hookSetWidth(self, width)
-	if setting_by_us then return end
-	setting_by_us = 1
+	if self.tdSettingWidth then return end
+	self.tdSettingWidth = true
+	self:SetWidth(math.max(width - ARROW_INSET, MIN_WIDTH))
+	self.tdSettingWidth = nil
+end
 
-	self:SetWidth(width - 19)
-	setting_by_us = nil
+local function SetWidthSafely(editbox, width)
+	editbox.tdSettingWidth = true
+	editbox:SetWidth(math.max(width - ARROW_INSET, MIN_WIDTH))
+	editbox.tdSettingWidth = nil
+end
+
+local function ShrinkEditBox(editbox, keep)
+	if keep and not editbox.tdShrinkHooked then
+		editbox.tdShrinkHooked = true
+		hooksecurefunc(editbox, "SetWidth", hookSetWidth)
+	end
+
+	local function Apply()
+		if editbox.tdWidthAdjusted then return end
+		local width = editbox:GetWidth()
+		if not width or width <= 0 then return end
+		editbox.tdWidthAdjusted = true
+		SetWidthSafely(editbox, width)
+	end
+
+	Apply()
+	if not editbox.tdWidthAdjusted then
+		C_Timer.After(1, Apply)
+	end
+end
+
+local function MoveEditBox(editbox)
+	for i = 1, editbox:GetNumPoints() do
+		local point, relative, relativePoint, x, y = editbox:GetPoint(i)
+		if relative and point and point:find("RIGHT") then
+			editbox:SetPoint(point, relative, relativePoint, x - ARROW_INSET, y)
+		end
+	end
 end
 
 local function CreateDropDown(profile, short, move, click, over, short_hook)
-	if not profile then return end
+	if not profile then return false end
 
-	local editbox = GetObjectByPath(profile == "BrowseName" and "AuctionHouseFrame.SearchBar.SearchBox" or profile)
-	if not editbox then return end
+	local editbox = GetObjectByPath(ALIAS[profile] or profile)
+	if not editbox then return false end
+	if editbox.tdDropDown then return true end
 
-	tdDropDownDB[profile] = tdDropDownDB[profile] or {}
+	GetProfile(profile)
 
-	local name = editbox:GetName() or profile
-	local dropdown = LibDD:Create_UIDropDownMenu(name.."Dropdown", editbox)
+	local name = (editbox:GetName() or profile):gsub("%.", "_")
+	local dropdown = LibDD:Create_UIDropDownMenu(name .. "Dropdown", editbox)
+	editbox.tdDropDown = dropdown
 
-	local width = editbox:GetWidth()
 	if short or short_hook then
-		editbox:SetWidth(width - 19)
-	end
-	if short_hook then
-		hooksecurefunc(editbox, "SetWidth", hookSetWidth)
-	end
-	if move then
-        for i=1, editbox:GetNumPoints() do
-			local point, relative, rpoint, x, y = editbox:GetPoint(i)
-			if string.find(point, "RIGHT") then
-				editbox:SetPoint(point, relative, rpoint, x - 19, y)
-			end
-		end
+		ShrinkEditBox(editbox, short_hook)
 	end
 
-	local button = CreateFrame("Button", name.."Button", editbox)
-	button:SetWidth(24);button:SetHeight(25)
+	if move then
+		MoveEditBox(editbox)
+	end
+
+	local button = CreateFrame("Button", name .. "Button", editbox)
+	button:SetSize(ARROW_WIDTH, ARROW_HEIGHT)
 	button:SetNormalTexture("Interface/ChatFrame/UI-ChatIcon-ScrollDown-Up")
 	button:SetPushedTexture("Interface/ChatFrame/UI-ChatIcon-ScrollDown-Down")
 	button:SetHighlightTexture("Interface/Buttons/UI-Common-MouseHilight")
@@ -185,84 +322,157 @@ local function CreateDropDown(profile, short, move, click, over, short_hook)
 	end
 	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
-	button.dropdown = dropdown
 	dropdown.editbox = editbox
 	dropdown.profile = profile
 	dropdown.click = click
+	button.dropdown = dropdown
+	editbox.tdDropDownButton = button
 
-	button:SetScript("OnClick", function(self, arg1)
-		if arg1 == "LeftButton" then
-			LibDD:ToggleDropDownMenu(1, nil, self.dropdown, self, - width , 0)
+	button:SetScript("OnClick", function(self, mouseButton)
+		local owner = self.dropdown
+		if mouseButton == "LeftButton" then
+			local width = owner.editbox:GetWidth() or 0
+			LibDD:ToggleDropDownMenu(1, nil, owner, self, -width, 0)
 		else
-			self.dropdown.editbox:SetText("")
+			owner.editbox:SetText("")
 		end
 	end)
+
 	button:SetScript("OnEnter", function(self)
+		local list = GetProfile(self.dropdown.profile)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText(format(L.Num, #(tdDropDownDB[self.dropdown.profile])), 1, 1, 1)
-		GameTooltip:AddLine(L.ShowList)
-		GameTooltip:AddLine(L.ClearInput)
+		GameTooltip:SetText(format(L.Num, #list), 1, 1, 1)
+		GameTooltip:AddLine(L.ShowList, nil, nil, nil, 1)
+		GameTooltip:AddLine(L.ClearInput, nil, nil, nil, 1)
 		GameTooltip:Show()
 	end)
+
 	button:SetScript("OnLeave", function()
 		GameTooltip:Hide()
 	end)
-	button.HandlesGlobalMouseEvent = function(_, buttonID, event) return event == "GLOBAL_MOUSE_DOWN" and buttonID == "LeftButton" end
 
-	LibDD:UIDropDownMenu_Initialize(dropdown, function(self, level) tdDropDown_Initialize(self, dropdown, level) end, O.Menu and "MENU" or nil);
+	button.HandlesGlobalMouseEvent = function(_, buttonID, event)
+		return event == "GLOBAL_MOUSE_DOWN" and buttonID == "LeftButton"
+	end
+
+	LibDD:UIDropDownMenu_Initialize(dropdown, function(_, level)
+		tdDropDown_Initialize(dropdown, level)
+	end, O.Menu and "MENU" or nil)
+
+	return true
 end
 
-local f = CreateFrame("Frame")
-f:SetScript("OnEvent", function(self, event, ...)
-	if event == "VARIABLES_LOADED" then
-		local old
-		old = "TradeSkillFrame.SearchBox" if tdDropDownDB[old] then tdDropDownDB["ProfessionsFrame.CraftingPage.RecipeList.SearchBox"] = tdDropDownDB[old] tdDropDownDB[old] = nil end
-		old = "AchievementFrame.searchBox" if tdDropDownDB[old] then tdDropDownDB["AchievementFrame.SearchBox"] = tdDropDownDB[old] tdDropDownDB[old] = nil end
-		old = "FriendsFrameBroadcastInput" if tdDropDownDB[old] then tdDropDownDB["FriendsFrameBattlenetFrame.BroadcastFrame.EditBox"] = tdDropDownDB[old] tdDropDownDB[old] = nil end
-		old = "BuyName"; tdDropDownDB[old] = nil
-		old = "TradeSkillFrameSearchBox"; tdDropDownDB[old] = nil
+local function TryCreate(opt)
+	local ready = CreateDropDown(opt.profile, opt.short, opt.move, opt.click, opt.over, opt.short_hook)
+	if ready then
+		pending[opt.profile] = nil
+		if type(opt.hook) == "function" then
+			opt.hook()
+		end
+	else
+		pending[opt.profile] = opt
 	end
-	if profiles[event] then
-		for key = #profiles[event],1,-1 do
-			local value = profiles[event][key];
-			if value.func(...) then
-				CreateDropDown(value.profile, value.short, value.move, value.click, value.over, value.short_hook)
-				if value.hook then value.hook() end
-				tremove(profiles[event], key)
+	return ready
+end
+
+local function RetryPending()
+	for profile, opt in pairs(pending) do
+		if CreateDropDown(opt.profile, opt.short, opt.move, opt.click, opt.over, opt.short_hook) then
+			pending[profile] = nil
+			if type(opt.hook) == "function" then
+				opt.hook()
 			end
 		end
-		if #(profiles[event]) <= 0 then
-			self:UnregisterEvent(event)
-			events[event] = nil
+	end
+end
+
+local function MigrateLegacyProfiles()
+	for _, entry in ipairs(LEGACY) do
+		local old = tdDropDownDB[entry.from]
+		if old then
+			if entry.to and not tdDropDownDB[entry.to] then
+				tdDropDownDB[entry.to] = old
+			end
+			tdDropDownDB[entry.from] = nil
 		end
+	end
+end
+
+local retry = CreateFrame("Frame")
+retry:RegisterEvent("ADDON_LOADED")
+retry:RegisterEvent("PLAYER_ENTERING_WORLD")
+retry:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
+retry:SetScript("OnEvent", function()
+	RetryPending()
+end)
+
+local f = CreateFrame("Frame", "tdDropDownEventFrame")
+f:RegisterEvent("PLAYER_LOGOUT")
+f:SetScript("OnEvent", function(self, event, ...)
+	if event == "VARIABLES_LOADED" then
+		fired[event] = true
+		MigrateLegacyProfiles()
+	elseif event == "PLAYER_LOGOUT" then
+		for profile, list in pairs(tdDropDownDB) do
+			if type(list) == "table" and #list == 0 then
+				tdDropDownDB[profile] = nil
+			end
+		end
+		return
+	else
+		fired[event] = true
+	end
+
+	local list = profiles[event]
+	if not list then return end
+
+	for i = #list, 1, -1 do
+		local opt = list[i]
+		if opt.func(...) then
+			table.remove(list, i)
+			TryCreate(opt)
+		end
+	end
+
+	if #list == 0 then
+		self:UnregisterEvent(event)
+		events[event] = nil
 	end
 end)
 
 function tdInsertValueIfNotExist(profile, value)
-	local list = tdDropDownDB[profile];
-	if value and value:len()> 0 then
-        RemoveFromList(list, value);
-		table.insert(list, 1, value);
-	end
+	if not profile or type(value) ~= "string" then return end
+
+	value = Trim(value)
+	if value == "" or PLACEHOLDER[value:lower()] then return end
+
+	AddToList(GetProfile(profile), value)
 end
 
-function tdCreateDropDown(table)
-	if not table or not table.profile then return end
+function tdCreateDropDown(opt)
+	if not opt or not opt.profile then return end
 
-	local event = table.event or "VARIABLES_LOADED"
-	local func = table.func or function() return true end
+	local event = opt.event or "VARIABLES_LOADED"
+	local func = opt.func or function() return true end
+	local entry = {
+		profile = opt.profile,
+		func = func,
+		short = opt.short,
+		move = opt.move,
+		click = opt.click,
+		over = opt.over,
+		hook = opt.hook,
+		short_hook = opt.short_hook,
+	}
+
+	if fired[event] then
+		TryCreate(entry)
+		return
+	end
 
 	profiles[event] = profiles[event] or {}
-	tinsert(profiles[event], {
-		profile = table.profile,
-		func = func,
-		short = table.short,
-		move = table.move,
-		click = table.click,
-		over = table.over,
-		hook = table.hook,
-		short_hook = table.short_hook,
-	})
+	table.insert(profiles[event], entry)
+
 	if not events[event] then
 		f:RegisterEvent(event)
 		events[event] = true

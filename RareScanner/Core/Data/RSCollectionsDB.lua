@@ -287,16 +287,16 @@ local ALL_CLASSES_MASK = 0x1FFF
 
 local function PlayerCanUseItem(itemID)
 	local _, _, _, itemEquipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
-	
+
 	if (itemEquipLoc == Enum.InventoryType.IndexCloakType) then
 		return true
 	end
-	
+
 	local classProf = CLASS_MISSING_APPEARNACES[playerClassIndex]
 	if (classProf and classProf[classID] and classProf[classID][subclassID]) then
 		return true
 	end
-	
+
 	return false
 end
 
@@ -310,25 +310,25 @@ local function UpdateEntityCollection(itemID, entityID, source, itemType)
 		ResetEntitiesCollectionsLoot()
 		allLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()
 	end
-	
+
 	local sourceLoot = allLoot[source]
 	if (not sourceLoot) then
 		sourceLoot = {}
 		allLoot[source] = sourceLoot
 	end
-	
+
 	local entityLoot = sourceLoot[entityID]
 	if (not entityLoot) then
 		entityLoot = {}
 		sourceLoot[entityID] = entityLoot
 	end
-	
+
 	local itemTypeList = entityLoot[itemType]
 	if (not itemTypeList) then
 		itemTypeList = {}
 		entityLoot[itemType] = itemTypeList
 	end
-	
+
 	if (not RSUtils.Contains(itemTypeList, itemID)) then
 		table.insert(itemTypeList, itemID)
 	end
@@ -338,13 +338,13 @@ local function UpdateNotCollectedToys(routines, routineTextOutput)
 	local collectedShown = C_ToyBox.GetCollectedShown();
 	local uncollectedShown = C_ToyBox.GetUncollectedShown();
 	local unusableShown = C_ToyBox.GetUnusableShown();
-	
+
 	C_ToyBox.SetCollectedShown(false);
 	C_ToyBox.SetUncollectedShown(true);
 	C_ToyBox.SetUnusableShown(true);
 	C_ToyBox.SetAllExpansionTypeFilters(true);
 	C_ToyBox.SetFilterString("");
-		
+
 	for i=1,C_PetJournal.GetNumPetSources() do
 		if (i == 1) then
 			C_ToyBox.SetSourceTypeFilter(i, true)
@@ -352,9 +352,9 @@ local function UpdateNotCollectedToys(routines, routineTextOutput)
 			C_ToyBox.SetSourceTypeFilter(i, false)
 		end
 	end
-	
+
 	private.dbglobal.not_colleted_toys = {}
-	
+
 	local notCollectedToyRoutine = RSRoutines.LoopIndexRoutineNew()
 	notCollectedToyRoutine:Init(
 		C_ToyBox.GetNumFilteredToys,
@@ -372,9 +372,9 @@ local function UpdateNotCollectedToys(routines, routineTextOutput)
 			C_ToyBox.SetUnusableShown(unusableShown);
 			C_ToyBox.SetAllExpansionTypeFilters(true);
 			C_ToyBox.SetAllSourceTypeFilters(true);
-			
+
 			RSLogger:PrintDebugMessage(string.format("UpdateNotCollectedToys. [%s no conseguidos].", context.counter or 0))
-			
+
 			if (routineTextOutput) then
 				routineTextOutput:SetText(string.format(AL["EXPLORER_MISSING_TOYS"], context.counter or 0))
 			end
@@ -398,7 +398,7 @@ local function CheckUpdateToy(itemID, entityID, source, checkedItems)
 			checkedItems[RSConstants.ITEM_TYPE.TOY][itemID] = true
 			return true
 		end
-	
+
 		return false
 	end
 end
@@ -410,12 +410,12 @@ function RSCollectionsDB.RemoveNotCollectedToy(itemID, callback)
 			notCollectedToys[itemID] = nil
 			RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedToy[%s]: Eliminado coleccionable conseguido.", itemID))
 		end
-		
+
 		local allEntitiesCollectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()
 		if (not allEntitiesCollectionsLoot) then
 			return
 		end
-		
+
 		local refresh = false
 		for source, entities in pairs (allEntitiesCollectionsLoot) do
 			for entityID, itemTypes in pairs (entities) do
@@ -430,10 +430,10 @@ function RSCollectionsDB.RemoveNotCollectedToy(itemID, callback)
 								RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedToy[%s]: Eliminado coleccionable de la lista de la entidad [%s].", itemID, entityID))
 								table.remove(lootList, i)
 							end
-							
+
 							if (RSUtils.GetTableLength(itemTypes) == 0) then
 								entities[entityID] = nil
-								
+
 								if (RSConfigDB.IsAutoFilteringOnCollect()) then
 									if (source == RSConstants.ITEM_SOURCE.NPC) then
 										RSConfigDB.SetNpcFiltered(entityID)
@@ -450,7 +450,7 @@ function RSCollectionsDB.RemoveNotCollectedToy(itemID, callback)
 									end
 								end
 							end
-							
+
 							refresh = true
 							break
 						end
@@ -458,7 +458,7 @@ function RSCollectionsDB.RemoveNotCollectedToy(itemID, callback)
 				end
 			end
 		end
-		
+
 		if (refresh and callback) then
 			callback()
 		end
@@ -468,12 +468,12 @@ end
 local function UpdateNotCollectedPetIDs(routines, routineTextOutput)
 	local filterCollected = C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED)
 	local filterNotCollected = C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_NOT_COLLECTED)
-	
+
 	C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, false)
 	C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_NOT_COLLECTED, true)
 	C_PetJournal.SetAllPetTypesChecked(true)
 	C_PetJournal.ClearSearchFilter()
-	
+
 	for i=1,C_PetJournal.GetNumPetSources() do
 		if (i == 1 or i == 4) then
 			C_PetJournal.SetPetSourceChecked(i, true)
@@ -481,9 +481,9 @@ local function UpdateNotCollectedPetIDs(routines, routineTextOutput)
 			C_PetJournal.SetPetSourceChecked(i, false)
 		end
 	end
-	
+
 	private.dbglobal.not_colleted_pets_ids = {}
-	
+
 	local notCollectedPetIDs = RSRoutines.LoopIndexRoutineNew()
 	notCollectedPetIDs:Init(
 		C_PetJournal.GetNumPets,
@@ -498,9 +498,9 @@ local function UpdateNotCollectedPetIDs(routines, routineTextOutput)
 			C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, filterCollected)
 			C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_NOT_COLLECTED, filterNotCollected)
 			C_PetJournal.SetAllPetSourcesChecked(true)
-			
+
 			RSLogger:PrintDebugMessage(string.format("UpdateNotCollectedPetIDs. [%s no conseguidas].", context.counter or 0))
-			
+
 			if (routineTextOutput) then
 				routineTextOutput:SetText(string.format(AL["EXPLORER_MISSING_PETS"], context.counter or 0))
 			end
@@ -517,7 +517,7 @@ local function GetPetItemIDs(creatureID)
 	if (creatureID) then
 		return private.DROPPED_PET_IDS[creatureID]
 	end
-	
+
 	return nil
 end
 
@@ -529,7 +529,7 @@ function RSCollectionsDB.GetCreatureID(itemID)
 			end
 		end
 	end
-	
+
 	return nil
 end
 
@@ -547,7 +547,7 @@ local function CheckUpdatePet(itemID, entityID, source, checkedItems)
 				return true
 			end
 		end
-		
+
 		return false
 	end
 end
@@ -560,17 +560,17 @@ function RSCollectionsDB.RemoveNotCollectedPet(petGUID, callback)
 			RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedPet[%s]: No se ha localizado el creatureID asociado.", petGUID))
 			return
 		end
-		
+
 		if (notCollectedPetsIDs[creatureID]) then
 			notCollectedPetsIDs[creatureID] = nil
 			RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedPet[%s]: Eliminado coleccionable conseguido.", petGUID))
 		end
-		
+
 		local allEntitiesCollectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()
 		if (not allEntitiesCollectionsLoot) then
 			return
 		end
-		
+
 		local refresh = false
 		for source, entities in pairs (allEntitiesCollectionsLoot) do
 			for entityID, itemTypes in pairs (entities) do
@@ -585,10 +585,10 @@ function RSCollectionsDB.RemoveNotCollectedPet(petGUID, callback)
 								RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedPet[%s]: Eliminado coleccionable de la lista de la entidad [%s].", petGUID, entityID))
 								table.remove(lootList, i)
 							end
-							
+
 							if (RSUtils.GetTableLength(itemTypes) == 0) then
 								entities[entityID] = nil
-								
+
 								if (RSConfigDB.IsAutoFilteringOnCollect()) then
 									if (source == RSConstants.ITEM_SOURCE.NPC) then
 										RSConfigDB.SetNpcFiltered(entityID)
@@ -605,7 +605,7 @@ function RSCollectionsDB.RemoveNotCollectedPet(petGUID, callback)
 									end
 								end
 							end
-							
+
 							refresh = true
 							break
 						end
@@ -613,7 +613,7 @@ function RSCollectionsDB.RemoveNotCollectedPet(petGUID, callback)
 				end
 			end
 		end
-		
+
 		if (refresh and callback) then
 			callback()
 		end
@@ -624,16 +624,16 @@ local function UpdateNotCollectedMountIDs(routines, routineTextOutput)
 	local colletedFilter = C_MountJournal.GetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED)
 	local notColletedFilter = C_MountJournal.GetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED)
 	local notUnusableFilter = C_MountJournal.GetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_UNUSABLE)
-	
+
 	C_MountJournal.SetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_COLLECTED, false);
 	C_MountJournal.SetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED, true);
 	C_MountJournal.SetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_UNUSABLE, true);
 	C_MountJournal.SetSearch("");
 	C_MountJournal.SetAllSourceFilters(true)
 	C_MountJournal.SetAllTypeFilters(true)
-	
+
 	private.dbglobal.not_colleted_mounts_ids = {}
-		
+
 	local notCollectedMountIDs = RSRoutines.LoopIndexRoutineNew()
 	notCollectedMountIDs:Init(
 		C_MountJournal.GetNumMounts,
@@ -648,7 +648,7 @@ local function UpdateNotCollectedMountIDs(routines, routineTextOutput)
 			C_MountJournal.SetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_COLLECTED, colletedFilter);
 			C_MountJournal.SetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED, notColletedFilter);
 			C_MountJournal.SetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_UNUSABLE, notUnusableFilter);
-			
+
 			for _, mountID in ipairs (private.HIDDEN_MOUNT_IDS) do
 				local name, _, _, _, _, _, _, _, _, _, isCollected, _ = C_MountJournal.GetMountInfoByID(mountID)
 				if (not isCollected) then
@@ -656,9 +656,9 @@ local function UpdateNotCollectedMountIDs(routines, routineTextOutput)
 					context.counter = (context.counter or 0) + 1
 				end
 			end
-			
+
 			RSLogger:PrintDebugMessage(string.format("UpdateNotCollectedMountIDs. [%s no conseguidas].", context.counter or 0))
-			
+
 			if (routineTextOutput) then
 				routineTextOutput:SetText(string.format(AL["EXPLORER_MISSING_MOUNTS"], context.counter or 0))
 			end
@@ -675,7 +675,7 @@ local function GetMountItemID(mountID)
 	if (mountID) then
 		return private.DROPPED_MOUNT_IDS[mountID]
 	end
-	
+
 	return nil
 end
 
@@ -687,7 +687,7 @@ local function GetMountID(itemID)
 			end
 		end
 	end
-	
+
 	return nil
 end
 
@@ -705,7 +705,7 @@ local function CheckUpdateMount(itemID, entityID, source, checkedItems)
 				return true
 			end
 		end
-		
+
 		return false
 	end
 end
@@ -714,17 +714,17 @@ function RSCollectionsDB.RemoveNotCollectedMount(mountID, callback)
 	local notCollectedMountsIDs = GetNotCollectedMountsIDs()
 	if (mountID and notCollectedMountsIDs) then
 		RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedMount[%s]", mountID))
-	
+
 		if (notCollectedMountsIDs[mountID]) then
 			notCollectedMountsIDs[mountID] = nil
 			RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedMount[%s]: Eliminado coleccionable conseguido.", mountID))
 		end
-		
+
 		local allEntitiesCollectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()
 		if (not allEntitiesCollectionsLoot) then
 			return
 		end
-		
+
 		local refresh = false
 		for source, entities in pairs (allEntitiesCollectionsLoot) do
 			for entityID, itemTypes in pairs (entities) do
@@ -739,10 +739,10 @@ function RSCollectionsDB.RemoveNotCollectedMount(mountID, callback)
 								RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedMount[%s]: Eliminado coleccionable de la lista de la entidad [%s].", mountID, entityID))
 								table.remove(lootList, i)
 							end
-							
+
 							if (RSUtils.GetTableLength(itemTypes) == 0) then
 								entities[entityID] = nil
-								
+
 								if (RSConfigDB.IsAutoFilteringOnCollect()) then
 									if (source == RSConstants.ITEM_SOURCE.NPC) then
 										RSConfigDB.SetNpcFiltered(entityID)
@@ -759,7 +759,7 @@ function RSCollectionsDB.RemoveNotCollectedMount(mountID, callback)
 									end
 								end
 							end
-							
+
 							refresh = true
 							break
 						end
@@ -767,7 +767,7 @@ function RSCollectionsDB.RemoveNotCollectedMount(mountID, callback)
 				end
 			end
 		end
-		
+
 		if (refresh and callback) then
 			callback()
 		end
@@ -784,10 +784,10 @@ local function AddAppearanceClassItemID(classID, itemID)
             RSLogger:PrintDebugMessage("Limpiada tabla classes_appearances_item_id por cambio de formato a Bitmask.")
         end
 	end
-	
+
 	local currentMask = private.dbglobal.classes_appearances_item_id[itemID] or 0
 	local classMask = CLASS_MASKS[classID] or 0
-	
+
 	private.dbglobal.classes_appearances_item_id[itemID] = bit.bor(currentMask, classMask)
 end
 
@@ -795,7 +795,7 @@ local function DropAppearanceClassItemID(classID, itemID)
 	if (private.dbglobal.classes_appearances_item_id and private.dbglobal.classes_appearances_item_id[itemID]) then
 		local currentMask = private.dbglobal.classes_appearances_item_id[itemID]
 		local classMask = CLASS_MASKS[classID] or 0
-		
+
 		local newMask = bit.band(currentMask, bit.bnot(classMask))
 		if (newMask == 0) then
 			private.dbglobal.classes_appearances_item_id[itemID] = nil
@@ -809,11 +809,11 @@ local function AddAppearanceItemID(appearanceID, itemID, isDrop)
 	if (not private.dbglobal.appearances_item_id) then
 		private.dbglobal.appearances_item_id = {}
 	end
-	
+
 	if (not private.dbglobal.appearances_item_id[appearanceID]) then
 		private.dbglobal.appearances_item_id[appearanceID] = {}
 	end
-	
+
 	if (not RSUtils.Contains(private.dbglobal.appearances_item_id[appearanceID], itemID)) then
 		table.insert(private.dbglobal.appearances_item_id[appearanceID], itemID)
 	end
@@ -826,7 +826,7 @@ local function AddAppearanceItemID(appearanceID, itemID, isDrop)
 		if (not private.dbglobal.item_appearances_drops[itemID]) then
 			private.dbglobal.item_appearances_drops[itemID] = {}
 		end
-		
+
 		private.dbglobal.item_appearances_drops[itemID][appearanceID] = true
 	end
 end
@@ -834,13 +834,13 @@ end
 local function DropAppearanceItemID(appearanceID, itemID)
 	if (private.dbglobal.appearances_item_id and private.dbglobal.appearances_item_id[appearanceID]) then
 		local itemsTable = private.dbglobal.appearances_item_id[appearanceID]
-		
+
 		for i = #itemsTable, 1, -1 do
 			if (itemsTable[i] == itemID) then
 				table.remove(itemsTable, i)
 			end
 		end
-		
+
 		if (#itemsTable == 0) then
 			private.dbglobal.appearances_item_id[appearanceID] = nil
 		end
@@ -876,7 +876,7 @@ local function DropNotCollectedAppearance(appearanceID)
 			if (notCollectedItems[itemID]) then
 				RSLogger:PrintDebugMessage(string.format("DropNotCollectedAppearance[%s]. Eliminado item [%s].", appearanceID, itemID))
 				notCollectedItems[itemID] = nil
-				
+
 				if (classesAppearances) then
 					classesAppearances[itemID] = nil
 				end
@@ -901,27 +901,27 @@ local function GetAppearanceItemIDs(appearanceID)
 	if (private.dbglobal.appearances_item_id) then
 		return private.dbglobal.appearances_item_id[appearanceID]
 	end
-	
+
 	return nil
 end
 
 local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 	private.dbglobal.not_colleted_appearances_item_ids = {}
 	private.dbglobal.item_appearances_drops = {}
-	
+
 	C_TransmogCollection.SetUncollectedShown(true);
 	C_TransmogCollection.SetAllFactionsShown(true);
 	C_TransmogCollection.SetAllRacesShown(true);
 	C_TransmogCollection.SetSearch(Enum.TransmogSearchType.Items, "");
-	
+
 	local slotGroupInfo = C_TransmogOutfitInfo.GetSlotGroupInfo()
 	for _, groupData in pairs(slotGroupInfo) do
 		for _, appearanceInfo in ipairs(groupData.appearanceSlotInfo) do
 			local transmogLocation = TransmogUtil.GetTransmogLocation(appearanceInfo.slotName, appearanceInfo.type, appearanceInfo.isSecondary);
-			
+
 			for _, categoryID in ipairs (TRANSMOG_LOCATIONS[appearanceInfo.slotName]) do
 				local visualsList = C_TransmogCollection.GetCategoryAppearances(categoryID, transmogLocation)
-				
+
 				if (private.MISSING_SOURCES[categoryID]) then
 					local notCollectedAppearanceItemIDs = RSRoutines.LoopIndexRoutineNew()
 					notCollectedAppearanceItemIDs:Init(
@@ -930,13 +930,13 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 							if (not context.counter) then
 								context.counter = 0
 							end
-							
+
 							local visualItemID = private.MISSING_SOURCES[context.arguments[1]][i]
 							local sVisualID, sItemID = strsplit(";",visualItemID)
-							
+
 							local visualID = tonumber(sVisualID)
 							local itemID = tonumber(sItemID)
-								
+
 							if (visualsList) then
 								local collected = false
 								local inVisualList = false
@@ -947,15 +947,15 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 										break
 									end	
 								end
-								
+
 								if (not collected and not C_TransmogCollection.PlayerHasTransmog(itemID, visualID)) then	
 									context.counter = context.counter + 1
 									AddAppearanceItemID(visualID, itemID, true)
-								
+
 									if (not private.dbglobal.not_colleted_appearances_item_ids[itemID]) then
 										private.dbglobal.not_colleted_appearances_item_ids[itemID] = true
 									end
-									
+
 									if (not inVisualList) then
 										local item = Item:CreateFromItemID(itemID)
 										item:ContinueOnItemLoad(function()
@@ -978,7 +978,7 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 								end
 							end
 							RSLogger:PrintDebugMessage(string.format("UpdateNotCollectedAppearanceItemIDs. [%s] [%s no conseguidas (ocultas)].", name, context.counter or "0"))
-						
+
 							if (routineTextOutput) then
 							end
 						end,
@@ -986,7 +986,7 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 					)
 					table.insert(routines, notCollectedAppearanceItemIDs)
 				end
-				
+
 				if (visualsList) then
 				    local notCollectedAppearanceItemIDs = RSRoutines.LoopIndexRoutineNew()
 				    notCollectedAppearanceItemIDs:Init(
@@ -995,15 +995,15 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 				            if (not context.counter) then
 				                context.counter = 0
 				            end
-				            
+
 				            if (not context.processedCollected) then
 				                context.processedCollected = {}
 				            end
-				            
+
 				            if (visualsList[j]) then
 				                local currentVisualID = visualsList[j].visualID
 				                local previousVisualID
-				                
+
 				                local isCollectedByAnyClass = false
 				                for classID = 1, GetNumClasses() do
 				                    local sources = C_TransmogCollection.GetValidAppearanceSourcesForClass(currentVisualID, classID, context.arguments[1], context.arguments[2]);
@@ -1019,7 +1019,7 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 				                    	break 
 				                    end
 				                end
-				                
+
 				                for classID = 1, GetNumClasses() do
 				                    local sources = C_TransmogCollection.GetValidAppearanceSourcesForClass(currentVisualID, classID, context.arguments[1], context.arguments[2]);
 				                    if (sources) then
@@ -1027,26 +1027,26 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 				                            for k = 1, #sources do
 				                                local itemID = sources[k].itemID
 				                                local sourceType = sources[k].sourceType
-				                                
+
 			                                    if (sourceType == 1 or sourceType == 3 or sourceType == 4) then
 			                                        if (not GetAppearanceItemIDs(sources[k].visualID) or not RSUtils.Contains(GetAppearanceItemIDs(sources[k].visualID), itemID)) then
 			                                            local isDrop = (sourceType == 1 or sourceType == 4)
 			                                            AddAppearanceItemID(sources[k].visualID, itemID, isDrop)
 			                                        end
-				                                        
+
 			                                    	local key = itemID .. "_" .. classID
 													if (not context.processedCollected[key]) then
 														if (not previousVisualID or previousVisualID ~= sources[k].visualID) then
 															context.counter = context.counter + 1
 															previousVisualID = sources[k].visualID
 														end
-														
+
 														AddAppearanceClassItemID(classID, itemID)
-													
+
 														if (not private.dbglobal.not_colleted_appearances_item_ids[itemID]) then
 															private.dbglobal.not_colleted_appearances_item_ids[itemID] = true
 														end
-													
+
 														context.processedCollected[key] = previousVisualID
 													end
 			                                    end
@@ -1055,7 +1055,7 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 				                            for k = 1, #sources do
 										        local itemID = sources[k].itemID
 										        local sourceType = sources[k].sourceType
-										        
+
 										        if (sourceType == 1 or sourceType == 3 or sourceType == 4) then
 										            local isDrop = (sourceType == 1 or sourceType == 4)
 										            local shouldClean = false
@@ -1066,7 +1066,7 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 										                local hasPendingDrop = private.dbglobal.item_appearances_drops 
 										                    and private.dbglobal.item_appearances_drops[itemID] 
 										                    and next(private.dbglobal.item_appearances_drops[itemID]) ~= nil
-										                
+
 										                shouldClean = not hasPendingDrop
 										            end
 
@@ -1075,7 +1075,7 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 										                    private.dbglobal.not_colleted_appearances_item_ids[itemID] = nil
 										                    DropAppearanceItemID(currentVisualID, itemID)
 										                end
-										                
+
 										                DropAppearanceClassItemID(classID, itemID)
 										            end
 										        end
@@ -1096,11 +1096,11 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 				                end
 				            end
 				            RSLogger:PrintDebugMessage(string.format("UpdateNotCollectedAppearanceItemIDs. [%s] [%s no conseguidas].", name, context.counter or "0"))
-				            
+
 				            if (routineTextOutput) then
 				                routineTextOutput:SetText(string.format(AL["EXPLORER_MISSING_APPEARANCES"], context.counter or "0", name))
 				            end
-				            
+
 				            context.processedCollected = nil
 				        end,
 				        categoryID,
@@ -1116,20 +1116,20 @@ end
 local function CheckUpdateAppearance(itemID, entityID, source, checkedItems)
 	if (checkedItems[RSConstants.ITEM_TYPE.APPEARANCE][itemID]) then
 		UpdateEntityCollection(itemID, entityID, source, RSConstants.ITEM_TYPE.APPEARANCE)
-		
+
 		return true
 	else				
 		local notCollectedAppearanceItemIDs = GetNotCollectedAppearanceItemIDs()
 		if (notCollectedAppearanceItemIDs and notCollectedAppearanceItemIDs[itemID]) then
 			UpdateEntityCollection(itemID, entityID, source, RSConstants.ITEM_TYPE.APPEARANCE)
-			
+
 			if (not checkedItems[RSConstants.ITEM_TYPE.APPEARANCE][itemID]) then
 				checkedItems[RSConstants.ITEM_TYPE.APPEARANCE][itemID] = true
 			end
-			
+
 			return true
 		end
-		
+
 		return false
 	end
 end
@@ -1139,26 +1139,26 @@ function RSCollectionsDB.IsNotCollectedClassAppearance(itemID)
 	if (not notCollectedAppearanceItemIDs) then
 		return false
 	end
-	
+
 	if (not private.dbglobal.classes_appearances_item_id) then
 		return false
 	end
-	
+
 	local itemMask = private.dbglobal.classes_appearances_item_id[itemID]
-	
+
 	if (not itemMask) then
 		if (notCollectedAppearanceItemIDs[itemID] and PlayerCanUseItem(itemID)) then
 			return true
 		end
-	
+
 		return false
 	end
-	
+
 	local classMask = CLASS_MASKS[playerClassIndex] or 0
 	if (bit.band(itemMask, classMask) ~= 0) then
 		return true
 	end
-	
+
 	return false
 end
 
@@ -1167,11 +1167,11 @@ function RSCollectionsDB.IsNotcollectedAppearance(itemID)
 	if (not notCollectedAppearanceItemIDs) then
 		return false
 	end
-	
+
 	if (notCollectedAppearanceItemIDs[itemID]) then
 		return true
 	end
-	
+
 	return false
 end
 
@@ -1183,15 +1183,15 @@ local hasRemovedAnyApperance = false
 local function RemoveNextAppearance()
 	if (#removeAppearanceQueue == 0) then
 		isRemovingAppearance = false
-		
+
 		if (hasRemovedAnyApperance and pendingRemoveApperanceCallback) then
 			local callback = pendingRemoveApperanceCallback
 			callback()
 		end
-		
+
 		pendingRemoveApperanceCallback = nil
 		hasRemovedAnyApperance = false
-		
+
 		return
 	end
 
@@ -1220,7 +1220,7 @@ local function RemoveNextAppearance()
 			entities,
 			function(context, entityID, entityLoot)
 				local lootList = entityLoot[RSConstants.ITEM_TYPE.APPEARANCE]
-				
+
 				if (lootList and #lootList > 0) then
 					local lootRoutine = RSRoutines.InvertedLoopIndexRoutineNew()
 					lootRoutine:Init(
@@ -1257,12 +1257,12 @@ local function RemoveNextAppearance()
 							end
 						end
 					)
-					
+
 					tinsert(routines, lootRoutine)
 				end
 			end
 		)
-		
+
 		tinsert(routines, entityScanRoutine)
 	end
 
@@ -1273,7 +1273,7 @@ local function RemoveNextAppearance()
 		if (dropped) then
 			hasRemovedAnyApperance = true
 		end
-		
+
 		RemoveNextAppearance()
 	end)
 end
@@ -1296,7 +1296,7 @@ end
 
 local function UpdateNotCollectedDrakewatchers(routines, routineTextOutput)
 	private.dbglobal.not_colleted_drakewatchers = {}
-	
+
 	local notCollectedDrakewatcherRoutine = RSRoutines.LoopRoutineNew()
 	notCollectedDrakewatcherRoutine:Init(
 		function() return private.DRAKEWATCHER_QUESTS end,
@@ -1333,7 +1333,7 @@ local function CheckUpdateDrakewatcher(itemID, entityID, source, checkedItems)
 			checkedItems[RSConstants.ITEM_TYPE.DRAKEWATCHER][itemID] = true
 			return true
 		end
-	
+
 		return false
 	end
 end
@@ -1346,12 +1346,12 @@ function RSCollectionsDB.RemoveNotCollectedDrakewatcher(spellID, callback)
 			notCollectedDrakewatchers[itemID] = nil
 			RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedDrakewatcher[%s]: Eliminado Manuscrito de dracovigía conseguido.", itemID))
 		end
-		
+
 		local allEntitiesCollectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()
 		if (not allEntitiesCollectionsLoot) then
 			return
 		end
-		
+
 		local refresh = false
 		for source, entities in pairs (allEntitiesCollectionsLoot) do
 			for entityID, itemTypes in pairs (entities) do
@@ -1366,10 +1366,10 @@ function RSCollectionsDB.RemoveNotCollectedDrakewatcher(spellID, callback)
 								RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedDrakewatcher[%s]: Eliminado coleccionable de la lista de la entidad [%s].", itemID, entityID))
 								table.remove(lootList, i)
 							end
-							
+
 							if (RSUtils.GetTableLength(itemTypes) == 0) then
 								entities[entityID] = nil
-								
+
 								if (RSConfigDB.IsAutoFilteringOnCollect()) then
 									if (source == RSConstants.ITEM_SOURCE.NPC) then
 										RSConfigDB.SetNpcFiltered(entityID)
@@ -1386,7 +1386,7 @@ function RSCollectionsDB.RemoveNotCollectedDrakewatcher(spellID, callback)
 									end
 								end
 							end
-							
+
 							refresh = true
 							break
 						end
@@ -1394,7 +1394,7 @@ function RSCollectionsDB.RemoveNotCollectedDrakewatcher(spellID, callback)
 				end
 			end
 		end
-		
+
 		if (refresh and callback) then
 			callback()
 		end
@@ -1403,7 +1403,7 @@ end
 
 local function UpdateNotCollectedDecors(routines, routineTextOutput, catalogSearcherCallback)
 	local searcher = C_HousingCatalog.CreateCatalogSearcher()
-	
+
 	searcher:SetAllowedIndoors(true)
 	searcher:SetAllowedOutdoors(true)
 	searcher:SetCollected(false)
@@ -1412,15 +1412,15 @@ local function UpdateNotCollectedDecors(routines, routineTextOutput, catalogSear
 	searcher:SetOwnedOnly(false)
 	searcher:SetSearchText("")
 	searcher:SetUncollected(true)
-	
+
 	searcher:SetResultsUpdatedCallback(function()
 		local catalogSearchResults = searcher:GetCatalogSearchResults()
-	    
+
 	    private.dbglobal.not_colleted_decors = {}
 	    if (not private.dbglobal.decors_items_ids) then
 	    	private.dbglobal.decors_items_ids = {}
 	    end
-	    
+
 		local notCollectedDecorRoutine = RSRoutines.LoopIndexRoutineNew()
 		notCollectedDecorRoutine:Init(
 			function() return catalogSearchResults end,
@@ -1435,17 +1435,17 @@ local function UpdateNotCollectedDecors(routines, routineTextOutput, catalogSear
 			end,
 			function(context)				
 				RSLogger:PrintDebugMessage(string.format("UpdateNotCollectedDecors. [%s no conseguidos].", context.counter or 0))
-				
+
 				if (routineTextOutput) then
 					routineTextOutput:SetText(string.format(AL["EXPLORER_MISSING_DECORS"], context.counter or 0))
 				end
 			end
 		)
 		table.insert(routines, notCollectedDecorRoutine)
-		
+
 		catalogSearcherCallback()
 	end)
-	
+
 	C_Timer.After(1, function() searcher:RunSearch() end)
 end
 
@@ -1457,7 +1457,7 @@ local function GetDecorItemID(decorID)
 	if (decorID and private.dbglobal.decors_items_ids) then
 		return private.dbglobal.decors_items_ids[decorID]
 	end
-	
+
 	return nil
 end
 
@@ -1472,7 +1472,7 @@ local function CheckUpdateDecor(itemID, entityID, source, checkedItems)
 			checkedItems[RSConstants.ITEM_TYPE.DECOR][itemID] = true
 			return true
 		end
-	
+
 		return false
 	end
 end
@@ -1484,17 +1484,17 @@ function RSCollectionsDB.RemoveNotCollectedDecor(decorID, callback)
 		if (not itemID) then
 			return
 		end
-		
+
 		if (notCollectedDecors[itemID]) then
 			notCollectedDecors[itemID] = nil
 			RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedDecor[%s]: Eliminado coleccionable conseguido.", itemID))
 		end
-		
+
 		local allEntitiesCollectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()
 		if (not allEntitiesCollectionsLoot) then
 			return
 		end
-		
+
 		local refresh = false
 		for source, entities in pairs (allEntitiesCollectionsLoot) do
 			for entityID, itemTypes in pairs (entities) do
@@ -1509,10 +1509,10 @@ function RSCollectionsDB.RemoveNotCollectedDecor(decorID, callback)
 								RSLogger:PrintDebugMessage(string.format("RemoveNotCollectedDecor[%s]: Eliminado coleccionable de la lista de la entidad [%s].", itemID, entityID))
 								table.remove(lootList, i)
 							end
-							
+
 							if (RSUtils.GetTableLength(itemTypes) == 0) then
 								entities[entityID] = nil
-								
+
 								if (RSConfigDB.IsAutoFilteringOnCollect()) then
 									if (source == RSConstants.ITEM_SOURCE.NPC) then
 										RSConfigDB.SetNpcFiltered(entityID)
@@ -1529,7 +1529,7 @@ function RSCollectionsDB.RemoveNotCollectedDecor(decorID, callback)
 									end
 								end
 							end
-							
+
 							refresh = true
 							break
 						end
@@ -1537,7 +1537,7 @@ function RSCollectionsDB.RemoveNotCollectedDecor(decorID, callback)
 				end
 			end
 		end
-		
+
 		if (refresh and callback) then
 			callback()
 		end
@@ -1548,11 +1548,11 @@ function RSCollectionsDB.GetItemGroups()
 	if (not private.dbglobal.explorer_item_groups) then
 		private.dbglobal.explorer_item_groups = {}
 	end
-	
+
 	if (RSUtils.GetTableLength(private.dbglobal.explorer_item_groups) == 0) then
 		RSCollectionsDB.AddItemGroup(AL["EXPLORER_CUSTOM_ITEMS_GROUP_DEFAULT"])
 	end
-	
+
 	return private.dbglobal.explorer_item_groups
 end
 
@@ -1563,7 +1563,7 @@ function RSCollectionsDB.SetGroupName(groupKey, value)
 				return
 			end
 		end
-		
+
 		private.dbglobal.explorer_item_groups[groupKey] = strtrim(value)
 	end
 end
@@ -1576,7 +1576,7 @@ function RSCollectionsDB.GetGroupKeyByName(groupName)
 			end
 		end
 	end
-	
+
 	return nil
 end
 
@@ -1587,17 +1587,17 @@ function RSCollectionsDB.AddItemGroup(value)
 				return
 			end
 		end
-		
+
 		local key = 1
 		if (RSUtils.GetTableLength(private.dbglobal.explorer_item_groups) > 0) then
 			local keys = {}
 			for k, _ in pairs (private.dbglobal.explorer_item_groups) do
 				tinsert(keys, k)
 			end
-			
+
 			key = math.max(unpack(keys)) + 1
 		end
-		
+
 		private.dbglobal.explorer_item_groups[key] = strtrim(value)
 		return key
 	end
@@ -1606,19 +1606,19 @@ end
 function RSCollectionsDB.DeleteItemGroup(key)
 	if (key) then
 		private.dbglobal.explorer_item_groups[key] = nil
-		
+
 		if (private.dbglobal.explorer_item_list) then
 			private.dbglobal.explorer_item_list[key] = nil
 		end
-		
+
 		RSConfigDB.SetSearchingCustom(key, nil)
-		
+
 		RSConfigDB.SetShowingCustomItems(key, nil)
-		
+
 		local droppedGroupKey = string.format(RSConstants.ITEM_TYPE.CUSTOM, key)
 		if (RSCollectionsDB.GetAllEntitiesCollectionsLoot()) then
 			local routines = {}
-			
+
 			for source, info in pairs (RSCollectionsDB.GetAllEntitiesCollectionsLoot()) do
 				local removeDroppedGroupRoutine = RSRoutines.LoopRoutineNew()
 				removeDroppedGroupRoutine:Init(
@@ -1627,7 +1627,7 @@ function RSCollectionsDB.DeleteItemGroup(key)
 						if (RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source][entityID][droppedGroupKey]) then
 							RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source][entityID][droppedGroupKey] = nil
 						end
-										
+
 						if (RSUtils.GetTableLength(RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source][entityID]) == 0) then
 							RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source][entityID] = nil
 						end
@@ -1636,7 +1636,7 @@ function RSCollectionsDB.DeleteItemGroup(key)
 				)
 				tinsert(routines, removeDroppedGroupRoutine)
 			end
-		
+
 			local chainRoutines = RSRoutines.ChainLoopRoutineNew()
 			chainRoutines:Init(routines)
 			chainRoutines:Run(function(context) end)
@@ -1649,17 +1649,17 @@ function RSCollectionsDB.AddGroupItem(key, itemID)
 		if (not private.dbglobal.explorer_item_list) then
 			private.dbglobal.explorer_item_list = {}
 		end
-		
+
 		if (not private.dbglobal.explorer_item_list[key]) then
 			private.dbglobal.explorer_item_list[key] = {}
 		end
-		
+
 		for _, itemID_ in ipairs(private.dbglobal.explorer_item_list[key]) do
 			if (itemID == itemID_) then
 				return
 			end
 		end
-		
+
 		tinsert(private.dbglobal.explorer_item_list[key], itemID)
 	end
 end
@@ -1685,7 +1685,7 @@ function RSCollectionsDB.HasGroupItems(key)
 	if (key and private.dbglobal.explorer_item_list and private.dbglobal.explorer_item_list[key]) then
 		return true
 	end
-	
+
 	return false
 end
 
@@ -1696,7 +1696,7 @@ local function CheckUpdateCustom(itemID, entityID, source, checkedItems, customG
 			return true
 		end
 	end
-	
+
 	for groupKey, _ in pairs(RSCollectionsDB.GetItemGroups()) do
 		local itemIDs = RSCollectionsDB.GetGroupItems(groupKey)
 		if (itemIDs and RSUtils.Contains(itemIDs, itemID)) then
@@ -1717,11 +1717,11 @@ function RSCollectionsDB.UpdateEntityCollectibles(entityID, items, source)
 	if (source and RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source]) then
 		RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source][entityID] = nil
 	end
-	
+
 	if (not items) then
 		return
 	end
-	
+
 	local checkedItems = {}
 	checkedItems[RSConstants.ITEM_TYPE.UNKNOWN] = {}
 	checkedItems[RSConstants.ITEM_TYPE.APPEARANCE] = {}
@@ -1730,14 +1730,14 @@ function RSCollectionsDB.UpdateEntityCollectibles(entityID, items, source)
 	checkedItems[RSConstants.ITEM_TYPE.MOUNT] = {}
 	checkedItems[RSConstants.ITEM_TYPE.DRAKEWATCHER] = {}
 	checkedItems[RSConstants.ITEM_TYPE.DECOR] = {}
-	
+
 	local customGroupKeys = {}
 	for groupKey, _ in pairs(RSCollectionsDB.GetItemGroups()) do
 		local itemTypeCustomKey = string.format(RSConstants.ITEM_TYPE.CUSTOM, groupKey)
 		tinsert(customGroupKeys, itemTypeCustomKey)
 		checkedItems[itemTypeCustomKey] = {}
 	end
-	
+
 	for _, itemID in ipairs (items) do
 		if (not checkedItems[RSConstants.ITEM_TYPE.UNKNOWN][itemID]) then
 			local isToy = checkedItems[RSConstants.ITEM_TYPE.TOY][itemID]
@@ -1752,39 +1752,39 @@ function RSCollectionsDB.UpdateEntityCollectibles(entityID, items, source)
 					isAppearance = true
 				end
 			end
-			
+
 			if (not isAppearance and not isPet and not isMount and not isDrake and not isDecor) then
 				if (CheckUpdateToy(itemID, entityID, source, checkedItems)) then
 					isToy = true
 				end
 			end
-					
+
 			if (not isAppearance and not isToy and not isMount and not isDrake and not isDecor) then
 				if (CheckUpdatePet(itemID, entityID, source, checkedItems)) then
 					isPet = true
 				end
 			end
-			
+
 			if (not isAppearance and not isToy and not isPet and not isDrake and not isDecor) then
 				if (CheckUpdateMount(itemID, entityID, source, checkedItems)) then
 					isMount = true
 				end
 			end
-			
+
 			if (not isAppearance and not isToy and not isPet and not isMount and not isDecor) then
 				if (CheckUpdateDrakewatcher(itemID, entityID, source, checkedItems)) then
 					isDrake = true
 				end
 			end
-			
+
 			if (not isAppearance and not isToy and not isPet and not isMount and not isDrake) then
 				if (CheckUpdateDecor(itemID, entityID, source, checkedItems)) then
 					isDecor = true
 				end
 			end
-	
+
 			CheckUpdateCustom(itemID, entityID, source, checkedItems, customGroupKeys)
-			
+
 			if (not isAppearance and 
 				not isPet and 
 				not isToy and 
@@ -1792,7 +1792,7 @@ function RSCollectionsDB.UpdateEntityCollectibles(entityID, items, source)
 				not isDrake and 
 				not isDecor and 
 				not RSUtils.ContainsKeyValue(checkedItems, customGroupKeys, itemID)) then
-				
+
 				checkedItems[RSConstants.ITEM_TYPE.UNKNOWN][itemID] = true
 			end
 		end
@@ -1820,39 +1820,39 @@ local function CheckUpdateCollectibles(checkedItems, customGroupKeys, getter, so
 							isAppearance = true
 						end
 					end
-					
+
 					if (not isAppearance and not isPet and not isMount and not isDrake and not isDecor) then
 						if (CheckUpdateToy(itemID, entityID, source, checkedItems)) then
 							isToy = true
 						end
 					end
-							
+
 					if (not isAppearance and not isToy and not isMount and not isDrake and not isDecor) then
 						if (CheckUpdatePet(itemID, entityID, source, checkedItems)) then
 							isPet = true
 						end
 					end
-					
+
 					if (not isAppearance and not isToy and not isPet and not isDrake and not isDecor) then
 						if (CheckUpdateMount(itemID, entityID, source, checkedItems)) then
 							isMount = true
 						end
 					end
-			
+
 					if (not isAppearance and not isToy and not isPet and not isMount and not isDecor) then
 						if (CheckUpdateDrakewatcher(itemID, entityID, source, checkedItems)) then
 							isDrake = true
 						end
 					end
-			
+
 					if (not isAppearance and not isToy and not isPet and not isMount and not isDrake) then
 						if (CheckUpdateDecor(itemID, entityID, source, checkedItems)) then
 							isDecor = true
 						end
 					end
-			
+
 					CheckUpdateCustom(itemID, entityID, source, checkedItems, customGroupKeys)
-					
+
 					if (not isAppearance and 
 						not isPet and 
 						not isToy and 
@@ -1860,7 +1860,7 @@ local function CheckUpdateCollectibles(checkedItems, customGroupKeys, getter, so
 						not isDrake and 
 						not isDecor and 
 						not RSUtils.ContainsKeyValue(checkedItems, customGroupKeys, itemID)) then
-						
+
 						checkedItems[RSConstants.ITEM_TYPE.UNKNOWN][itemID] = true
 					end
 				end
@@ -1868,10 +1868,10 @@ local function CheckUpdateCollectibles(checkedItems, customGroupKeys, getter, so
 		end,
 		function(context)
 			RSLogger:PrintDebugMessage(string.format("CheckUpdateCollectibles. [%s]. Finalizada rutina.", source == RSConstants.ITEM_SOURCE.NPC and "NPCs" or "Contenedores"))
-			
+
 			if (routineTextOutput) then
 				local count = RSUtils.GetTableLength(RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source])
-				
+
 				if (source == RSConstants.ITEM_SOURCE.NPC) then
 					RSLogger:PrintDebugMessage(string.format("CheckUpdateCollectibles. [NPCs]. Detectados [%s] con coleccionables.", count))
 					routineTextOutput:SetText(string.format(AL["EXPLORER_FOUND_NPCS"], count))
@@ -1889,7 +1889,7 @@ local function UpdateEntitiesCollections(callback, routineTextOutput, manualScan
 	private.dbglobal.lastCollectionsScanVersion = RSConstants.CURRENT_LOOT_DB_VERSION
 
 	ResetEntitiesCollectionsLoot()
-	
+
 	local checkedItems = {}
 	checkedItems[RSConstants.ITEM_TYPE.UNKNOWN] = {}
 	checkedItems[RSConstants.ITEM_TYPE.APPEARANCE] = {}
@@ -1905,13 +1905,13 @@ local function UpdateEntitiesCollections(callback, routineTextOutput, manualScan
 		tinsert(customGroupKeys, itemTypeCustomKey)
 		checkedItems[itemTypeCustomKey] = {}
 	end
-	
+
 	local routines = {}
-	
+
 	local function ProcessNpcPhase(onNpcsFinished)
 		local npcRoutines = {}
 		CheckUpdateCollectibles(checkedItems, customGroupKeys, RSNpcDB.GetAllInteralNpcLoot, RSConstants.ITEM_SOURCE.NPC, npcRoutines, routineTextOutput)
-		
+
 		local npcChain = RSRoutines.ChainLoopRoutineNew()
 		npcChain:Init(npcRoutines)
 		npcChain:Run(function()
@@ -1919,11 +1919,11 @@ local function UpdateEntitiesCollections(callback, routineTextOutput, manualScan
 			if onNpcsFinished then onNpcsFinished() end
 		end)
 	end
-	
+
 	local function ProcessContainerPhase(onContainersFinished)
 		local containerRoutines = {}
 		CheckUpdateCollectibles(checkedItems, customGroupKeys, RSContainerDB.GetAllInteralContainerLoot, RSConstants.ITEM_SOURCE.CONTAINER, containerRoutines, routineTextOutput)
-		
+
 		local containerChain = RSRoutines.ChainLoopRoutineNew()
 		containerChain:Init(containerRoutines)
 		containerChain:Run(function()
@@ -1931,7 +1931,7 @@ local function UpdateEntitiesCollections(callback, routineTextOutput, manualScan
 			if onContainersFinished then onContainersFinished() end
 		end)
 	end
-		
+
 	ProcessNpcPhase(function()
 		ProcessContainerPhase(function()
 			checkedItems = nil
@@ -1945,20 +1945,20 @@ end
 local loaded = false
 local function LoadNotCollectedItems(callback, routineTextOutput, manualScan)
 	RSLogger:PrintMessage(AL["LOG_FETCHING_COLLECTIONS"])
-	
+
 	local routines = {}
 	UpdateNotCollectedToys(routines, routineTextOutput)
 	UpdateNotCollectedPetIDs(routines, routineTextOutput)
 	UpdateNotCollectedMountIDs(routines, routineTextOutput)
 	UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 	UpdateNotCollectedDrakewatchers(routines, routineTextOutput)
-	
+
 	UpdateNotCollectedDecors(routines, routineTextOutput, function()
 		local chainRoutines = RSRoutines.ChainLoopRoutineNew()
 		chainRoutines:Init(routines)
 		chainRoutines:Run(function(context)
 			C_TransmogCollection.SetDefaultFilters()
-								
+
 			loaded = true
 			routineTextOutput:SetText(AL["LOG_FILTERING_ENTITIES"])
 			UpdateEntitiesCollections(callback, routineTextOutput, manualScan)
@@ -1974,7 +1974,7 @@ local function FindProfile(name)
 			return true
 		end
 	end
-	
+
 	return false
 end
 
@@ -1998,21 +1998,21 @@ function RSCollectionsDB.ApplyFilters(filters, callback)
 				i = i + 1
 				backupProfileName = string.format("%s-%s_col_%s", name, realmName, i)
 			end
-			
+
 			private.dbm:SetProfile(backupProfileName)
 			private.dbm:CopyProfile(currentProfile, true)
 			RSLogger:PrintMessage(string.format(AL["COLLECTION_FILTERS_PROFILE_BACKUP_CREATED"], backupProfileName))
 		end
 	end
-	
+
 	local routines = {}
-	
+
 	RSConfigDB.FilterAllNpcs(routines)
 	RSConfigDB.FilterAllContainers(routines)
-	
+
 	if (RSCollectionsDB.GetAllEntitiesCollectionsLoot() and RSCollectionsDB.GetAllEntitiesCollectionsLoot()[RSConstants.ITEM_SOURCE.NPC]) then
 		local collectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()[RSConstants.ITEM_SOURCE.NPC]
-		
+
 		local removeNPCFilterByCollectionRoutine = RSRoutines.LoopRoutineNew()
 		removeNPCFilterByCollectionRoutine:Init(
 			RSNpcDB.GetAllInternalNpcInfo,
@@ -2055,10 +2055,10 @@ function RSCollectionsDB.ApplyFilters(filters, callback)
 						end
 					end
 				end
-				
+
 				if (removeFilter) then
 					RSConfigDB.DeleteNpcFiltered(npcID)
-					
+
 					for npcIDpostEvent, npcIDPpreEvent in pairs (RSConstants.NPCS_WITH_PRE_NPCS) do
 						if (npcIDpostEvent == npcID or npcIDPpreEvent == npcID) then
 							RSConfigDB.DeleteNpcFiltered(npcIDpostEvent)
@@ -2074,10 +2074,10 @@ function RSCollectionsDB.ApplyFilters(filters, callback)
 		)
 		table.insert(routines, removeNPCFilterByCollectionRoutine)
 	end
-	
+
 	if (RSCollectionsDB.GetAllEntitiesCollectionsLoot() and RSCollectionsDB.GetAllEntitiesCollectionsLoot()[RSConstants.ITEM_SOURCE.CONTAINER]) then
 		local collectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()[RSConstants.ITEM_SOURCE.CONTAINER]
-		
+
 		local removeContainerFilterByCollectionRoutine = RSRoutines.LoopRoutineNew()
 		removeContainerFilterByCollectionRoutine:Init(
 			RSContainerDB.GetAllInternalContainerInfo,
@@ -2129,7 +2129,7 @@ function RSCollectionsDB.ApplyFilters(filters, callback)
 						end
 					end
 				end
-				
+
 				if (removeFilter) then
 					RSConfigDB.DeleteContainerFiltered(containerID)
 				end
@@ -2140,12 +2140,12 @@ function RSCollectionsDB.ApplyFilters(filters, callback)
 		)
 		table.insert(routines, removeContainerFilterByCollectionRoutine)
 	end
-			
+
 	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
 	chainRoutines:Init(routines)
 	chainRoutines:Run(function(context)	
 		RSLogger:PrintDebugMessage("ApplyFilters: Finalizado proceso.")
-		
+
 		if (callback) then
 			callback()
 		end
@@ -2165,15 +2165,15 @@ function RSCollectionsDB.GetEntityCollectionsLoot(entityID, type)
 			if (RSConfigDB.IsShowingMissingMounts() and entityCollectionsLoot[RSConstants.ITEM_TYPE.MOUNT]) then
 				items = RSUtils.JoinTables(items, entityCollectionsLoot[RSConstants.ITEM_TYPE.MOUNT])
 			end
-			
+
 			if (RSConfigDB.IsShowingMissingPets() and entityCollectionsLoot[RSConstants.ITEM_TYPE.PET]) then
 				items = RSUtils.JoinTables(items, entityCollectionsLoot[RSConstants.ITEM_TYPE.PET])
 			end
-			
+
 			if (RSConfigDB.IsShowingMissingToys() and entityCollectionsLoot[RSConstants.ITEM_TYPE.TOY]) then
 				items = RSUtils.JoinTables(items, entityCollectionsLoot[RSConstants.ITEM_TYPE.TOY])
 			end
-			
+
 			if (RSConfigDB.IsShowingMissingAppearances() and entityCollectionsLoot[RSConstants.ITEM_TYPE.APPEARANCE]) then
 				if (RSConfigDB.IsShowingMissingClassAppearances()) then
 					for _, itemID in pairs (entityCollectionsLoot[RSConstants.ITEM_TYPE.APPEARANCE]) do
@@ -2185,15 +2185,15 @@ function RSCollectionsDB.GetEntityCollectionsLoot(entityID, type)
 					items = RSUtils.JoinTables(items, entityCollectionsLoot[RSConstants.ITEM_TYPE.APPEARANCE])
 				end
 			end
-			
+
 			if (RSConfigDB.IsShowingMissingDrakewatcher() and entityCollectionsLoot[RSConstants.ITEM_TYPE.DRAKEWATCHER]) then
 				items = RSUtils.JoinTables(items, entityCollectionsLoot[RSConstants.ITEM_TYPE.DRAKEWATCHER])
 			end
-			
+
 			if (RSConfigDB.IsShowingMissingDecors() and entityCollectionsLoot[RSConstants.ITEM_TYPE.DECOR]) then
 				items = RSUtils.JoinTables(items, entityCollectionsLoot[RSConstants.ITEM_TYPE.DECOR])
 			end
-			
+
 			for groupKey, _ in pairs(RSCollectionsDB.GetItemGroups()) do
 				local droppedGroupKey = string.format(RSConstants.ITEM_TYPE.CUSTOM, groupKey)
 				if (RSConfigDB.IsShowingCustomItems(groupKey) and entityCollectionsLoot[droppedGroupKey]) then
@@ -2202,7 +2202,7 @@ function RSCollectionsDB.GetEntityCollectionsLoot(entityID, type)
 			end
 		end
 	end
-	
+
 	return items
 end
 
@@ -2210,6 +2210,6 @@ function RSCollectionsDB.IsCollectionsScanDoneWithCurrentVersion()
 	if (private.dbglobal.lastCollectionsScanVersion and private.dbglobal.lastCollectionsScanVersion == RSConstants.CURRENT_LOOT_DB_VERSION) then
 		return true
 	end
-	
+
 	return false
 end

@@ -1,4 +1,3 @@
-
 local _, Data = ...
 
 local BattleGroundEnemies = BattleGroundEnemies

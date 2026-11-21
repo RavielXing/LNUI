@@ -1,4 +1,3 @@
-
 local UnitIsUnit = UnitIsUnit
 local NONE = "|cff808080"..NONE.."|r"
 

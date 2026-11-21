@@ -1,4 +1,3 @@
-
 local addon = "WorldQuestTracker"
 
 local function AddWorldQuestTrackerHook()

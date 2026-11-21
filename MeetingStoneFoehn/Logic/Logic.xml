@@ -1,13 +1,18 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- 另有4个Logic文件不在这里：SeasonDungeons、FriendCache、BlockMeta、MarkedPlayers，在Load.xml里按加载期先后单独排，原因见那边的注释 -->
     <Script file="Recent.lua"/>
     <Script file="Restriction.lua"/>
     <Script file="LfgService.lua"/>
+    <!-- 浏览页搜索时下推给服务端的过滤参数，只拼参数不碰界面 -->
     <Script file="ServerFilter.lua"/>
     <Script file="FanList.lua"/>
     <Script file="ApplicantFilter.lua"/>
     <Script file="GroupFilter.lua"/>
+    <!-- 关注队长（白名单）：只记名单、只做标记；名单页在Module\BlockList.lua -->
     <Script file="FollowList.lua"/>
+    <!-- 英雄榜/WCL链接：slug表在前，拼网址的在后 -->
     <Script file="RealmSlugs.lua"/>
     <Script file="CharacterLink.lua"/>
+    <!-- 队友钥石的通讯和缓存；界面在Module\PartyKeystoneFrame.lua -->
     <Script file="PartyKeystone.lua"/>
 </Ui>

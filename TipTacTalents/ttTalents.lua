@@ -1,4 +1,3 @@
-
 local MOD_NAME = ...;
 local PARENT_MOD_NAME = "TipTac";
 local ttt = CreateFrame("Frame", MOD_NAME, nil, BackdropTemplateMixin and "BackdropTemplate");

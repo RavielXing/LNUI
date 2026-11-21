@@ -1,4 +1,3 @@
-
 local Masque = LibStub and LibStub("Masque", true)
 if not Masque then return end
 

@@ -16,7 +16,7 @@ function RSLootDB.SetItemAsToy(itemID)
 		if (not private.dbglobal.toys) then
 			private.dbglobal.toys = {}
 		end
-		
+
 		if (not RSUtils.Contains(private.dbglobal.toys, itemID)) then
 			table.insert(private.dbglobal.toys, itemID)
 		end
@@ -27,6 +27,6 @@ function RSLootDB.IsToy(itemID)
 	if (itemID and private.dbglobal.toys and RSUtils.Contains(private.dbglobal.toys, itemID)) then
 		return true;
 	end
-	
+
 	return false
 end

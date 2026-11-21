@@ -28,14 +28,14 @@ function RSContainerPOI.GetContainerPOI(containerID, mapID, containerInfo, alrea
 	POI.foundTime = alreadyFoundInfo and alreadyFoundInfo.foundTime
 	POI.isOpened = RSContainerDB.IsContainerOpened(containerID)
 	POI.isDiscovered = POI.isOpened or alreadyFoundInfo ~= nil
-	
+
 	if (containerInfo) then
 		POI.worldmap = containerInfo.worldmap
 		POI.factionID = containerInfo.factionID
 		POI.minieventID = containerInfo.minieventID
 		POI.achievementIDs = RSAchievementDB.GetNotCompletedAchievementIDsByMap(containerID, mapID, containerInfo.achievementID, containerInfo.questID, containerInfo.criteria, true)
 	end
-	
+
 	if (alreadyFoundInfo and alreadyFoundInfo.mapID == mapID) then
 		POI.x = alreadyFoundInfo.coordX
 		POI.y = alreadyFoundInfo.coordY
@@ -54,7 +54,7 @@ function RSContainerPOI.GetContainerPOI(containerID, mapID, containerInfo, alrea
 	else
 		POI.Texture = RSConstants.NORMAL_CONTAINER_TEXTURE
 	end
-	
+
 	if (containerInfo and containerInfo.prof) then
 		POI.iconAtlas = RSConstants.PROFFESION_ICON_ATLAS
 	elseif (RSUtils.Contains(RSConstants.CONTAINERS_WITHOUT_VIGNETTE, containerID)) then
@@ -71,12 +71,12 @@ end
 local function IsContainerPOIFiltered(containerID, mapID, containerInfo, vignetteGUIDs, areaPOIs, onWorldMap, onMinimap)
 	local name = RSContainerDB.GetContainerName(containerID) or AL["CONTAINER"]
 	local ignoreShowing = onMinimap and RSConfigDB.IsIgnoringWorldMapFiltersOnMinimap()
-	
+
 	if (RSContainerDB.IsDisabledEvent(containerID)) then
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Parte de un evento desactivado.", containerID))
 		return true
 	end
-	
+
 	if (name and RSGeneralDB.GetWorldMapTextFilter() and not RSUtils.Contains(name, RSGeneralDB.GetWorldMapTextFilter())) then
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Filtrado por nombre [%s][%s].", containerID, name, RSGeneralDB.GetWorldMapTextFilter()))
 		return true
@@ -92,17 +92,17 @@ local function IsContainerPOIFiltered(containerID, mapID, containerInfo, vignett
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Filtrado en opciones (filtro completo o mapa del mundo).", containerID))
 		return true
 	end
-	
+
 	local isMinieventWithFilter = false;
 	if (containerInfo and containerInfo.minieventID) then
 		isMinieventWithFilter = RSConstants.MINIEVENTS_WORLDMAP_FILTERS[containerInfo.minieventID].active
-		
+
 		if (RSConfigDB.IsMinieventFiltered(containerInfo.minieventID) and not ignoreShowing) then
 			RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Filtrado minievento [%s].", containerID, containerInfo.minieventID))
 			return true
 		end
 	end
-	
+
 	local isNotCompletedAchievement = false
 	if (containerInfo) then
 		isNotCompletedAchievement = RSUtils.GetTableLength(RSAchievementDB.GetNotCompletedAchievementIDsByMap(containerID, mapID, containerInfo.achievementID, containerInfo.questID, containerInfo.criteria, true)) > 0;
@@ -111,17 +111,17 @@ local function IsContainerPOIFiltered(containerID, mapID, containerInfo, vignett
 			return true
 		end
 	end
-	
+
 	if (not RSConfigDB.IsShowingNotTrackeableContainers() and not ignoreShowing and RSUtils.Contains(RSConstants.CONTAINERS_WITHOUT_VIGNETTE, containerID)) then
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Filtrado contenedor no rastreable.", containerID))
 		return true
 	end
-	
+
 	if (not RSConfigDB.IsShowingProfessionContainers() and not ignoreShowing and containerInfo and containerInfo.prof) then
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Filtrado contenedor de profesion.", containerID))
 		return true
 	end
-	
+
 	local isNotTrackable = RSUtils.Contains(RSConstants.CONTAINERS_WITHOUT_VIGNETTE, containerID)
 	if (not RSConfigDB.IsShowingOtherContainers() and not ignoreShowing and not isNotCompletedAchievement and (not containerInfo or not containerInfo.prof) and not isMinieventWithFilter and not isNotTrackable) then
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Filtrado otro contenedor.", containerID))
@@ -149,14 +149,14 @@ local function IsContainerPOIFiltered(containerID, mapID, containerInfo, vignett
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Esta abierto.", containerID))
 		return true
 	end
-	
+
 	if (containerInfo and containerInfo.prof) then
 		if (not RSProfessionDB.HasPlayerProfession(containerInfo.prof)) then
 			RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Profesión incorrecta.", containerID))
 			return true
 		end
 	end
-	
+
 	if (containerInfo and containerInfo.achievementID and RSConfigDB.IsAchievementContainerFilterEnabled()) then
 		if (containerInfo.questID) then
 			for _, questID in ipairs(containerInfo.questID) do
@@ -166,18 +166,18 @@ local function IsContainerPOIFiltered(containerID, mapID, containerInfo, vignett
 				end
 			end
 		end
-		
+
 		if (RSUtils.GetTableLength(RSAchievementDB.GetNotCompletedAchievementIDsByMap(containerID, mapID, containerInfo.achievementID, containerInfo.questID, containerInfo.criteria, true)) == 0) then
 			RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Parte de logro completa.", containerID))
 			return true
 		end
 	end
-	
+
 	if (containerInfo and containerInfo.repeatable and not containerInfo.prof and RSConfigDB.IsRepeatableContainerFilterEnabled()) then
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Repetible y filtrado.", containerID))
 		return true
 	end
-	
+
 	if (containerInfo and containerInfo.renown and not RSConfigDB.IsShowingRenownContainers() and private.MAP_RENOWN_IDS[mapID] and private.MAP_RENOWN_IDS[mapID].containers) then
 		local factionData = C_MajorFactions.GetMajorFactionData(private.MAP_RENOWN_IDS[mapID].factionID)
 		if (factionData and factionData.renownLevel < containerInfo.renown) then
@@ -198,7 +198,7 @@ local function IsContainerPOIFiltered(containerID, mapID, containerInfo, vignett
 			end
 		end
 	end
-	
+
 	for _, areaPoiID in ipairs(areaPOIs) do
 		local poiInfo = C_AreaPoiInfo.GetAreaPOIInfo(mapID, areaPoiID);
 		if (poiInfo) then
@@ -214,12 +214,12 @@ end
 
 function RSContainerPOI.GetMapContainerPOI(containerID, mapID, vignetteGUIDs, areaPOIs, onWorldMap, onMinimap, recentlySeenInfo)
 	local ignoreShowing = onMinimap and RSConfigDB.IsIgnoringWorldMapFiltersOnMinimap()
-	
+
 	if (not RSConfigDB.IsShowingContainers() and not ignoreShowing) then
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Iconos de contenedores deshabilitado.", containerID))
 		return
 	end
-	
+
 	local alreadyFoundInfo = recentlySeenInfo or RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE)
 
 	if (not RSConfigDB.IsShowingNotDiscoveredContainers() and not alreadyFoundInfo and not ignoreShowing) then
@@ -230,7 +230,7 @@ function RSContainerPOI.GetMapContainerPOI(containerID, mapID, vignetteGUIDs, ar
 		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Visto hace demasiado tiempo.", containerID))
 		return
 	end
-	
+
 	local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 	if (not IsContainerPOIFiltered(containerID, mapID, containerInfo, vignetteGUIDs, areaPOIs, onWorldMap, onMinimap)) then
 		return RSContainerPOI.GetContainerPOI(containerID, mapID, containerInfo, alreadyFoundInfo)

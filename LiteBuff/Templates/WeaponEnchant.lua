@@ -1,4 +1,3 @@
-
 local ipairs = ipairs
 local RegisterStateDriver = RegisterStateDriver
 local GetWeaponEnchantInfo = GetWeaponEnchantInfo

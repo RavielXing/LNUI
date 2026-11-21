@@ -6,8 +6,10 @@ local BINDING_KEY = 'MEETINGSTONE_TOGGLE'
 local UIScaleTimer = nil
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
+-- 改了要重载的项，名字后面挂这个橙色星号，页底有一行说明。
 local RELOAD_MARK = ' |cffff8000*|r'
 
+-- col1：窗口在哪、怎么打开
 local function BuildUiColumn(order)
     return {
         type = 'group',
@@ -62,6 +64,7 @@ local function BuildUiColumn(order)
                             return not Profile:GetSetting('panel')
                         end
                     },
+                    -- 全账号。改了要当场藏/露按钮、关掉时清缓存，所以不走globalOptions那套，自己写get/set。
                     enablePartyKeystone = {
                         type = 'toggle',
                         name = L['显示队友钥石按钮'],
@@ -83,6 +86,7 @@ local function BuildUiColumn(order)
                         max = 2.0,
                         step = 0.1,
                         get = function()
+                            -- 没设过就按1.0显示，跟MainPanel一致，不然滑条没有位置。
                             return Profile:GetSetting('uiscale') or DEFAULT_CONFIG.fallback.uiscale
                         end,
                         set = function(info, key)
@@ -101,6 +105,11 @@ local function BuildUiColumn(order)
                         get = function()
                             return GetBindingKey(BINDING_KEY)
                         end,
+                        -- 这里只管第一个键（框里显示的那个），玩家在暴雪按键设置里配的第二个键留着，跟暴雪那边两格各管各的一样。
+                        -- 新键等于原来的第二个键：就只剩这一个键（第二个升成第一个，不再重复绑）。
+                        -- 清空（按Esc，key是空串）：只解第一个键，第二个键还在、框里接着显示它，要清再清一次。
+                        -- 第二个键先解再绑，是为了让它排在新键后面，GetBindingKey取第一个时拿到的是新键。
+                        -- 战斗中不改：改按键在战斗锁定里不保证生效，提示一句，框按get读回原来的键。
                         set = function(info, key)
                             if InCombatLockdown() then
                                 System:Log(ERR_NOT_IN_COMBAT)
@@ -108,6 +117,7 @@ local function BuildUiColumn(order)
                             end
                             local first, second = GetBindingKey(BINDING_KEY)
                             if key ~= '' then
+                                -- 客户端不收的键（SetBinding返回false）：原来的键都不动，聊天框说一句。
                                 if SetBinding(key, BINDING_KEY) == false then
                                     System:Log(L['按键绑定失败：%s']:format(key))
                                     return
@@ -136,6 +146,7 @@ local function BuildUiColumn(order)
     }
 end
 
+-- col2：列表长什么样
 local function BuildListColumn(order)
     return {
         type = 'group',
@@ -187,6 +198,8 @@ local function BuildListColumn(order)
                         width = 'full',
                         order = order(),
                     },
+                    -- 悬停时现读，改了下次悬停就生效，不进SaveGlobalOption的needReload。
+                    -- 地下城、团本各一个，只管各自分类（Tooltips.lua），别的分类不出名字。
                     memberNameInTooltipDungeon = {
                         type = 'toggle',
                         name = L['地下城提示框显示队员名字'],
@@ -213,6 +226,7 @@ local function BuildListColumn(order)
                             return not IsAddOnLoaded("ElvUI_WindTools")
                         end
                     },
+                    -- 全账号，走上面的globalOptions；开菜单时现读，不用重载。
                     enableArmoryLink = {
                         type = 'toggle',
                         name = L['右键菜单显示英雄榜链接'],
@@ -220,6 +234,8 @@ local function BuildListColumn(order)
                         width = 'full',
                         order = order(),
                     },
+                    -- 置顶悬浮申请队伍：默认开，键在存档根上（Profile:GetExtra/SetExtra，默认值由DEFAULT_CONFIG.extra补齐）。
+                    -- 改了实时生效：SetExtra发MEETINGSTONE_EXTRA_CHANGED，BrowsePanel收着切冻结判定并刷新列表，不用重载。
                     pinAppliedGroup = {
                         type = 'toggle',
                         name = L['置顶悬浮申请队伍'],
@@ -229,6 +245,7 @@ local function BuildListColumn(order)
                         get = function() return Profile:GetExtra('PIN_APPLIED_GROUP') end,
                         set = function(_, v) Profile:SetExtra('PIN_APPLIED_GROUP', v and true or false) end,
                     },
+                    -- 只有装了老农/163UI的用户能看到这一项（FanList.Enabled），默认开。
                     laonongMarquee = {
                         type = 'toggle',
                         name = L['老农粉丝队伍流光效果'],
@@ -251,6 +268,7 @@ local function BuildListColumn(order)
     }
 end
 
+-- col3：哪些队伍会被藏掉、什么时候出声出字、一次性操作
 local function BuildFilterColumn(order)
     return {
         type = 'group',
@@ -292,6 +310,8 @@ local function BuildFilterColumn(order)
                         width = 'full',
                         order = order(),
                     },
+                    -- 存档根上的键（不在角色设置里），默认值由Profile:OnInitialize补齐。
+                    -- 只管打不打字，不影响哪些队伍显示，所以改了不用刷新列表。
                     ignoreTipsLog = {
                         type = 'toggle',
                         name = L['显示屏蔽提示'],
@@ -301,6 +321,7 @@ local function BuildFilterColumn(order)
                         get = function() return Profile:GetExtra('IGNORE_TIPS_LOG') end,
                         set = function(_, v) Profile:SetExtra('IGNORE_TIPS_LOG', v) end,
                     },
+                    -- 进组提示（JoinedNotice.lua）：每次进组现读开关，改了立即生效；不影响列表，不用进LIST_EXTRA。
                     joinedNotice = {
                         type = 'toggle',
                         name = L['进组提示'],
@@ -312,12 +333,14 @@ local function BuildFilterColumn(order)
                     },
                 },
             },
+            -- 存档根上的键，默认值由Profile:OnInitialize补齐；读照旧走LoginInviteGuard.IsEnabled（它在ADDON_LOADED就要读，那时可能还没补）。
             extraFeature = {
                 type = 'group',
                 name = L['额外功能'],
                 inline = true,
                 order = order(),
                 args = {
+                    -- 名字里的\n是手动的：中文在FontString里不一定按字断行，靠自动换行会被整行截掉。
                     autoDeclineLoginInvite = {
                         type = 'toggle',
                         name = L['自动拒绝进入游戏10秒内的所有\n非集合石组队邀请（防广告脚本）'],
@@ -335,6 +358,7 @@ local function BuildFilterColumn(order)
                 inline = true,
                 order = order(),
                 args = {
+                    -- 账号级开关：按当前专精的职责申请。改完立刻生效，不用重载。
                     quickJoin = {
                         type = 'toggle',
                         name = L['双击加入'],
@@ -360,6 +384,7 @@ local function BuildFilterColumn(order)
                             Profile:ClearHistory()
                         end
                     },
+                    -- 申请卡住时的恢复口子（见BrowsePanel:CancelAllApplications）。只清申请，不动自己挂的活动。
                     cancelApplications = {
                         type = 'execute',
                         name = L['强制清空所有申请'],
@@ -405,6 +430,9 @@ function SettingPanel:OnInitialize()
         ['globalPanelPos']    = true,
     }
 
+    -- 分col1/col2/col3三个子组，每组再按用途分块（inline组，块名就是标题），设置页左边的分类就是这些块；
+    -- 路径名OptionPanelNative.lua里写死了几处（排最前、固定底栏），改名要一起改。
+    -- 叶子收到的items[#items]还是叶子自己的键，顶层的get/set照旧按键分流。
     local options = {
         type = 'group',
         name = L['设置'],
@@ -435,6 +463,7 @@ function SettingPanel:OnInitialize()
         }
     }
 
+    -- 渲染在OptionPanelNative.lua；页底的重载说明用同一个星号，传过去，不在那边再定义一份。
     self:BuildNativeOptions(options, RELOAD_MARK)
 end
 

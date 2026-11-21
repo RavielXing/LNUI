@@ -61,4 +61,3 @@ L["SHIFT + %s to reset the position."] = "SHIFT + %s to reset the position."
 L["This addon makes the Blizzard windows movable."] = "This addon makes the Blizzard windows movable."
 L["To temporarily move a window just %s the window and drag it to where you want it for the current game session."] = "To temporarily move a window just %s the window and drag it to where you want it for the current game session."
 L["Version:"] = "Version:"
-

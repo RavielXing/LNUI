@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 addonTable.Display.TotemStatusBarMixin = CreateFromMixins(addonTable.Display.BaseDurationStatusBarMixin)

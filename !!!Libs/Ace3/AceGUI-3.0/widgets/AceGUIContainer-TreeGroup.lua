@@ -251,7 +251,9 @@ local function Dragger_OnMouseUp(frame)
 	local self = treeframe.obj
 	local treeframeParent = treeframe:GetParent()
 	treeframe:StopMovingOrSizing()
+
 	treeframe:SetUserPlaced(false)
+
 	treeframe:SetHeight(0)
 	treeframe:ClearAllPoints()
 	treeframe:SetPoint("TOPLEFT", treeframeParent, "TOPLEFT",0,0)
@@ -261,7 +263,9 @@ local function Dragger_OnMouseUp(frame)
 	status.treewidth = treeframe:GetWidth()
 
 	treeframe.obj:Fire("OnTreeResize",treeframe:GetWidth())
+
 	treeframe.obj:OnWidthSet(status.fullwidth)
+
 	treeframe.obj:DoLayout()
 end
 
@@ -374,6 +378,7 @@ local methods = {
 		end
 
 		if not self.tree then return end
+
 		local status = self.status or self.localstatus
 		local groupstatus = status.groups
 		local tree = self.tree
@@ -400,18 +405,22 @@ local methods = {
 		status.scrollToSelection = nil
 
 		if numlines <= maxlines then
+
 			status.scrollvalue = 0
 			self:ShowScroll(false)
 			first, last = 1, numlines
 		else
 			self:ShowScroll(true)
+
 			self.noupdate = true
 			self.scrollbar:SetMinMaxValues(0, numlines - maxlines)
+
 			if numlines - status.scrollvalue < maxlines then
 				status.scrollvalue = numlines - maxlines
 			end
 			self.noupdate = nil
 			first, last = status.scrollvalue+1, status.scrollvalue + maxlines
+
 			if scrollToSelection and status.selected then
 				local show
 				for i,line in ipairs(lines) do
@@ -420,8 +429,11 @@ local methods = {
 					end
 				end
 				if not show then
+
 				elseif show>=first and show<=last then
+
 				else
+
 					if show<first then
 						status.scrollvalue = show-1
 					else

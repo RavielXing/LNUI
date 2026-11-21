@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.unpack = {}
@@ -525,4 +524,3 @@ end
 function set_make_int64(func)
 	make_int64 = func
 end
-

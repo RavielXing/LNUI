@@ -1,4 +1,3 @@
-
 local MOD_NAME = ...;
 local PARENT_MOD_NAME = "TipTac";
 local f = CreateFrame("Frame",MOD_NAME,UIParent,BackdropTemplateMixin and "BackdropTemplate");

@@ -1,4 +1,3 @@
-
 local btn = QuickJoinToastButton
 local hider = CreateFrame("Frame", UIParent)
 hider:SetPoint("BOTTOMLEFT", -500, -500)

@@ -23819,4 +23819,3 @@ function module:Test_DBM(phase,boss)
 	module:TriggerBossPhase("1")
 	module:DBMRecallEncounterStartEvents()
 end
-

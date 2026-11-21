@@ -1,4 +1,3 @@
-
 local BtWQuests = BtWQuests
 local Database = BtWQuests.Database
 local L = BtWQuests.L

@@ -1,4 +1,3 @@
-
 function LootRollFrame_CIMIUpdateIcon(self)
     if not self then return end
     local lootID = self:GetParent():GetParent().rollID

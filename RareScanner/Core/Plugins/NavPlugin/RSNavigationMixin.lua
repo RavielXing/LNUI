@@ -56,7 +56,7 @@ end
 
 function RSNavigationMixin:AddNext(mapID, x, y, name, atlasName, objectGUID)
 	local lastVignetteInfo = navigationCache[#navigationCache]
-	
+
 	local vignetteInfo = {}
 	vignetteInfo.mapID = mapID
 	vignetteInfo.x = x
@@ -64,11 +64,11 @@ function RSNavigationMixin:AddNext(mapID, x, y, name, atlasName, objectGUID)
 	vignetteInfo.name = name
 	vignetteInfo.atlasName = atlasName
 	vignetteInfo.objectGUID = objectGUID
-	
+
 	if (not lastVignetteInfo or lastVignetteInfo.objectGUID ~= objectGUID) then
 		table.insert(navigationCache, vignetteInfo)
 	end
-	
+
 	self.ShowAnim:Play();
 
 	if (not private.db.display.navigationLockEntity) then

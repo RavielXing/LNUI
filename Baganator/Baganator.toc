@@ -8,7 +8,7 @@
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## ExcludeLoadGameType: wowhack
-## Version: 866
+## Version: 867
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA

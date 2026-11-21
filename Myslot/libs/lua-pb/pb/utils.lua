@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 ADDONSELF.luapb.utils = {}
 
@@ -31,4 +30,3 @@ function _M.copy(tab)
 	end
 	return tab
 end
-

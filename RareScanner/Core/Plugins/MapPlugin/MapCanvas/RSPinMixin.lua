@@ -25,7 +25,7 @@ function RSPinMixin:ApplyCurrentPosition()
 	if (not self.x or not self.y) then
 		return
 	end
-	
+
 	local mapFrame = RSWorldMap:GetMapFrame()
 	local canvas = WorldMapFrame:GetCanvasContainer()
 
@@ -62,12 +62,12 @@ function RSPinMixin:UpdateScale()
 	if (not self.x or not self.y) then
 		return
 	end
-	
+
 	RSWorldMap:WaitForCanvasReady(function(isReady)
 		if (not isReady) then
 			return
 		end
-		
+
 		local scale;
 		if (self.startScale and self.endScale) then
 			local parentScaleFactor = 1.0 / WorldMapFrame:GetCanvasScale();
@@ -75,7 +75,7 @@ function RSPinMixin:UpdateScale()
 		else
 			scale = 1;
 		end
-		
+
 		self:SetScale(scale);
 		self:ApplyCurrentPosition()
 	end)

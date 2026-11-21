@@ -51,6 +51,7 @@ local methods = {
 }
 
 local function Constructor()
+
 	local label = AceGUI:Create("Label")
 
 	local frame = label.frame

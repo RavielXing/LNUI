@@ -214,4 +214,5 @@ do
 end
 
 Syndicator.Search.DumpClassicTooltip = addonTable.Utilities.DumpClassicTooltip
+
 Syndicator.Search.GetBaseInfoFromList = addonTable.Search.GetBaseInfoFromList

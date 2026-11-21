@@ -1,4 +1,3 @@
-
 local wipe = wipe
 local select = select
 local type = type

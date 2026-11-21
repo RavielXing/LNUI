@@ -1,4 +1,3 @@
-
 local addonName, addonTable = ...
 
 local SOULWELL_MSG_PREFIX = "DIGUA_SOULWELL"

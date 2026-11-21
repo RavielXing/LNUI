@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.repeated = {}
@@ -144,4 +143,3 @@ function _M.new(field)
 	end
 	return new_basic_repeated(field)
 end
-

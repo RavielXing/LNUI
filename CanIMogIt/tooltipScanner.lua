@@ -1,4 +1,3 @@
-
 CIMIScanTooltip = {}
 
 local function IsColorValRed(colorVal)

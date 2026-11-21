@@ -1,4 +1,3 @@
-
 local InCombatLockdown = InCombatLockdown
 local IsFlying = IsFlying
 local GetSpecialization = GetSpecialization

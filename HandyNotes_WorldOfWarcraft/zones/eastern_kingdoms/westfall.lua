@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -12,34 +9,26 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
-
 local map = ns.Map({id = 52, settings = true})
 local deadmines = ns.Map({id = 55, settings = true, secret = true})
-
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[42402960] = Rare({
     id = 572,
     rewards = {
-        Transmog({item = 1314, type = L['leather']}), -- Ghoul Fingers
-        Transmog({item = 1387, type = L['2h_sword']}) -- Ghoulfang
+        Transmog({item = 1314, type = L['leather']}),
+        Transmog({item = 1387, type = L['2h_sword']})
     }
-}) -- Leprithus
+})
 
 local Vultros = Class('vultros', Rare, {
     id = 462,
     fgroup = 'vultros',
     rewards = {
-        Transmog({item = 115348, type = L['cloak']}), -- Feathered Cape
-        Transmog({item = 115349, type = L['dagger']}), -- Talon of Vultros
-        Transmog({item = 68743, type = L['cloak']}) -- Imbued Infantry Cloak
+        Transmog({item = 115348, type = L['cloak']}),
+        Transmog({item = 115349, type = L['dagger']}),
+        Transmog({item = 68743, type = L['cloak']})
     }
-}) -- Vultros
+})
 
 map.nodes[57601940] = Vultros()
 map.nodes[54602460] = Vultros()
@@ -51,30 +40,30 @@ local Marisa = Class('marisa', Rare, {
     id = 599,
     fgroup = 'marisa',
     rewards = {
-        Transmog({item = 4660, type = L['cloth']}), -- Walking Boots
-        Transmog({item = 3019, type = L['cloth']}) -- Noble's Robe
+        Transmog({item = 4660, type = L['cloth']}),
+        Transmog({item = 3019, type = L['cloth']})
     }
-}) -- Marisa du'Paige
+})
 
 deadmines.nodes[52805460] = Marisa({parent = map.id})
 deadmines.nodes[37605640] = Marisa()
-deadmines.nodes[56047070] = Marisa() -- confirmed
+deadmines.nodes[56047070] = Marisa()
 
 map.nodes[42607660] = Rare({
     id = 596,
     note = 'in deadmines',
     rewards = {
-        Transmog({item = 3902, type = L['staff']}), -- Staff of Nobles
-        Transmog({item = 1933, type = L['staff']}) -- Staff of Conjuring
+        Transmog({item = 3902, type = L['staff']}),
+        Transmog({item = 1933, type = L['staff']})
     }
-}) -- Brainwashed Noble
+})
 
 map.nodes[54531045] = Rare({
     id = 519,
     rewards = {
-        Transmog({item = 3188, type = L['2h_sword']}), -- Coral Claymore
-        Transmog({item = 120952, type = L['mail']}), -- Slarkhide
-        Transmog({item = 6180, type = L['mail']}) -- Slarkskin
+        Transmog({item = 3188, type = L['2h_sword']}),
+        Transmog({item = 120952, type = L['mail']}),
+        Transmog({item = 6180, type = L['mail']})
     },
     pois = {
         ns.poi.Path({
@@ -85,35 +74,35 @@ map.nodes[54531045] = Rare({
             55231023, 55740967, 56250917, 56230988, 56011040
         })
     }
-}) -- Slark
+})
 
 ns.Map({id = 54, settings = true}).nodes[63972217] = Rare({
     id = 1424,
     parent = {id = map.id, pois = {POI({44562502})}, location = L['in_cave']},
     rewards = {
-        Transmog({item = 6206, type = L['2h_axe']}), -- Rock Chipper
-        Transmog({item = 6205, type = L['2h_mace']}) -- Burrowing Shovel
+        Transmog({item = 6206, type = L['2h_axe']}),
+        Transmog({item = 6205, type = L['2h_mace']})
     }
-}) -- Master Digger
+})
 
 map.nodes[63557313] = Rare({
     id = 506,
     rewards = {
-        Transmog({item = 2204, type = L['2h_sword']}), -- Brashclaw's Skewer
-        Transmog({item = 2203, type = L['2h_axe']}) -- Brashclaw's Chopper
+        Transmog({item = 2204, type = L['2h_sword']}),
+        Transmog({item = 2203, type = L['2h_axe']})
     }
-}) -- Sergeant Brashclaw
+})
 
 local Reaper = Class('Reaper', Rare, {
     id = 573,
     fgroup = 'reaper',
     rewards = {
-        Transmog({item = 4434, type = L['cloth']}), -- Scarecrow Trousers
-        Transmog({item = 6267, type = L['cloth']}), -- Disciple's Pants
-        Transmog({item = 6269, type = L['leather']}), -- Pioneer Trousers
-        Transmog({item = 6337, type = L['mail']}) -- Infantry Leggings
+        Transmog({item = 4434, type = L['cloth']}),
+        Transmog({item = 6267, type = L['cloth']}),
+        Transmog({item = 6269, type = L['leather']}),
+        Transmog({item = 6337, type = L['mail']})
     }
-}) -- Foe Reaper 4000
+})
 
 map.nodes[38805160] = Reaper()
 map.nodes[44403520] = Reaper()
@@ -123,11 +112,11 @@ map.nodes[63206040] = Reaper()
 map.nodes[28877465] = Rare({
     id = 520,
     rewards = {
-        Transmog({item = 6179, type = L['cloak']}), -- Privateer's Cape
-        Transmog({item = 2235, type = L['dagger']}), -- Brackclaw
-        Transmog({item = 9786, type = L['cloak']}), -- Raider's Cloak
-        Transmog({item = 9763, type = L['mail']}), -- Cadet Leggings
-        Transmog({item = 9756, type = L['leather']}) -- Nomad Trousers
+        Transmog({item = 6179, type = L['cloak']}),
+        Transmog({item = 2235, type = L['dagger']}),
+        Transmog({item = 9786, type = L['cloak']}),
+        Transmog({item = 9763, type = L['mail']}),
+        Transmog({item = 9756, type = L['leather']})
     },
     pois = {
         ns.poi.Path({
@@ -137,11 +126,7 @@ map.nodes[28877465] = Rare({
             28757197, 28507115, 28167040, 27906959, 27916870
         })
     }
-}) -- Brack
-
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[55603080] = Safari.Chicken({
     pois = {
@@ -150,7 +135,7 @@ map.nodes[55603080] = Safari.Chicken({
             51403160, 51603120, 55403140, 55603080, 56202940, 56202960, 56203180
         })
     }
-}) -- Chicken
+})
 
 map.nodes[54601720] = Safari.Mouse({
     pois = {
@@ -159,7 +144,7 @@ map.nodes[54601720] = Safari.Mouse({
             59802000, 59803260
         })
     }
-}) -- Mouse
+})
 
 map.nodes[40204960] = Safari.PrairieDog({
     pois = {
@@ -170,7 +155,7 @@ map.nodes[40204960] = Safari.PrairieDog({
             66406900, 66606720, 67207020
         })
     }
-}) -- PrairieDog
+})
 
 map.nodes[34602300] = Safari.ShoreCrab({
     pois = {
@@ -199,7 +184,7 @@ map.nodes[34602300] = Safari.ShoreCrab({
             54600940, 55000960, 55800780, 56201040, 56201060, 56601040, 56801060
         })
     }
-}) -- Shore Crab
+})
 
 map.nodes[62602080] = Safari.SmallFrog({
     pois = {
@@ -209,7 +194,7 @@ map.nodes[62602080] = Safari.SmallFrog({
             63802320, 63802700, 64002620, 65804640, 66004660, 66804960, 67205140
         })
     }
-}) -- Small Frog
+})
 
 map.nodes[43801720] = Safari.Snake({
     pois = {
@@ -221,9 +206,9 @@ map.nodes[43801720] = Safari.Snake({
             55606180, 56002880, 57804580, 58001520, 59002820, 61202720
         })
     }
-}) -- Snake
+})
 
-map.nodes[53605180] = Safari.Squirrel({pois = {POI({53605180, 64402520})}}) -- Squirrel
+map.nodes[53605180] = Safari.Squirrel({pois = {POI({53605180, 64402520})}})
 
 map.nodes[44803460] = Safari.TinyHarvester({
     pois = {
@@ -240,4 +225,4 @@ map.nodes[44803460] = Safari.TinyHarvester({
             58601760, 60806100, 62006140, 62206300, 62605840, 62806020, 64206060
         })
     }
-}) -- Tiny Harvester
+})

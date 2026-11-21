@@ -1,4 +1,3 @@
-
 local Type, Version = "SFX-Info", 2
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 

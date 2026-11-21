@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 function Addon.GetActionState(slot)

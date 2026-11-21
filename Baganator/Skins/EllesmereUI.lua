@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 local addonName = ...
 
@@ -43,7 +42,7 @@ local skinners = {
         frame.QuestMarker:Hide()
         if questTexture:IsShown() then
           local textureID = questTexture:GetTexture()
-          if textureID == 368362 then -- quest border only
+          if textureID == 368362 then
             frame.QuestMarker:Show()
           end
           frame.IconBorder:SetVertexColor(1, 0.82, 0)

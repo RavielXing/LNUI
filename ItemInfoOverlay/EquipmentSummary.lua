@@ -267,6 +267,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         self:ToggleStats()
     end
 
+    -- 重新计算宽度
     if itemLevelWidth == 0 then
         local temp = self.ItemLevel:GetText()
         self.ItemLevel:SetText("999")
@@ -345,6 +346,7 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
             itemLevel = Utils.GetColoredItemLevelText(itemLevel, itemLink)
         end
 
+        -- 从API获取属性, 而非鼠标提示, 避免绿字分布被附魔/宝石污染
         local stats = C_Item.GetItemStats(itemLink)
         if Module:GetConfig(CONFIG_STAT_ICON) and stats then
             self:ToggleStats(
@@ -375,6 +377,7 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
                 local level = itemUpgradeInfo.currentLevel.."/"..itemUpgradeInfo.maxLevel
 
                 if itemUpgradeInfo.maxLevel == 0 then
+                    -- 过时, 已无法再升级的物品
                     level = "-/-"
                 end
 
@@ -396,6 +399,7 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
 
                 self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(itemUpgradeText, itemLink))
             elseif string.find(itemLink, "|A:") then
+                -- 分离制造物品的品质图标
                 self.ItemLink:SetWidth(itemLinkWidth)
                 local level = string.match(itemLink, "|A:.+|a")
                 itemLink = itemLink:gsub("|A:.+|a", "")
@@ -560,14 +564,14 @@ function IIOEquipmentSummaryFrameMixin:UpdateAppearance()
 
     self:SetBackdropColor(0, 0, 0, Module:GetConfig(CONFIG_BACKDROP_ALPHA) * 0.01)
 
-    local width = 12
-            + (Module:GetConfig(CONFIG_SLOT_NAME) and (Module:GetConfig(CONFIG_FONT_SIZE) * 3) or 0)
-            + ((Module:GetConfig(CONFIG_SLOT_NAME) and Module:GetConfig(CONFIG_STAT_ICON)) and 2 or 0)
-            + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 3) or 0)
-            + ((Module:GetConfig(CONFIG_SLOT_NAME) or Module:GetConfig(CONFIG_STAT_ICON)) and 8 or 0)
-            + itemLevelWidth + 8 + itemLinkWidth
-            + (Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK) and itemUpgradeWidth + 8 or 0)
-            + 12
+    local width = 12                                                                                        -- 左侧边距
+            + (Module:GetConfig(CONFIG_SLOT_NAME) and (Module:GetConfig(CONFIG_FONT_SIZE) * 3) or 0)        -- 槽位名称宽度
+            + ((Module:GetConfig(CONFIG_SLOT_NAME) and Module:GetConfig(CONFIG_STAT_ICON)) and 2 or 0)      -- 槽位名称与属性图标间距
+            + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 3) or 0)    -- 属性图标宽度
+            + ((Module:GetConfig(CONFIG_SLOT_NAME) or Module:GetConfig(CONFIG_STAT_ICON)) and 8 or 0)       -- 槽位名称/属性图标与物品等级间距
+            + itemLevelWidth + 8 + itemLinkWidth                                                            -- 物品等级和物品名称宽度
+            + (Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK) and itemUpgradeWidth + 8 or 0)                   -- 物品升级宽度
+            + 12                                                                                            -- 右侧边距
 
     self:SetWidth(width)
 
@@ -611,7 +615,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
             local link = GetInventoryItemLink(self.unit, i)
 
             if link then
-                local itemName, _, itemQuality, _, itemMinLevel, itemType, itemSubType,
+                local itemName, _, itemQuality, _, itemMinLevel, itemType, itemSubType, 
                 itemStackCount, itemEquipLoc, itemTexture, sellPrice, classID, subclassID, bindType,
                 expacID, setID, isCraftingReagent = C_Item.GetItemInfo(link)
 
@@ -628,6 +632,8 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 else
                 end
 
+                -- 从鼠标提示中获取物品属性, 以获得正确的主属性及附魔、宝石提供的属性
+
                 local stats, pstat = Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
 
                 if stats then
@@ -635,10 +641,12 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                         totalStats[stat] = (totalStats[stat] or 0) + value
                     end
                 end
+                -- 主要属性
                 if not primaryStat and pstat then
                     primaryStat = pstat
                 end
 
+                -- 附魔和插槽数量检查
                 local canEnchant = Utils.ItemCanEnchant(itemLevel, itemEquipLoc)
                 local hasEnchant
                 local numItemSetBonus, maxItemSetBonus = 0, 0
@@ -664,12 +672,14 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                     end
                 end
 
+                -- 宝石检查
                 for j = 1, 3 do
                     local gemID = C_Item.GetItemGemID(link, j)
 
                     if gemID then
                         gemNum = gemNum + 1
 
+                        -- 如果有未加载的宝石，则在加载后刷新
                         local gemItem = Item:CreateFromItemID(gemID)
 
                         if not gemItem:IsItemDataCached() then
@@ -680,7 +690,9 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                     end
                 end
 
+                -- 套装物品
                 if Module:GetConfig(CONFIG_ITEM_SETS) then
+                    -- 套装物品
                     if setID then
                         if itemSets[setID] then
                             itemSets[setID] = itemSets[setID] + 1
@@ -691,9 +703,10 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                             numItemSets = numItemSets + 1
                         end
                     end
+                    -- 装备唯一物品
                     local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = Utils.GetItemUniquenessByID(link)
                     if Module:GetConfig(CONFIG_ITEM_SETS_UNIQUE) and isUnique and limitCategoryID then
-                        if limitCategoryCount > 1 then
+                        if limitCategoryCount > 1 then  -- 忽略仅能装备一件的装备唯一分类
                             if itemUnique[limitCategoryID] then
                                 itemUnique[limitCategoryID][1] = itemUnique[limitCategoryID][1] + 1
                             else
@@ -705,8 +718,10 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 end
 
                 if Module:GetConfig(CONFIG_ITEM_LEVEL_STYLE) == 2 then
+                    -- 使用PvP物品等级
                     entry:SetItemFromUnitInventory(self.unit, i, link, pvpItemLevel or itemLevel)
                 elseif Module:GetConfig(CONFIG_ITEM_LEVEL_STYLE) == 1 and currentItemLevel == pvpItemLevel then
+                    -- 随PvP状态动态调整
                     entry:SetItemFromUnitInventory(self.unit, i, link, pvpItemLevel or itemLevel)
                 else
                     entry:SetItemFromUnitInventory(self.unit, i, link, itemLevel)
@@ -794,7 +809,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 format("    %s: \n", ITEM_MOD_MASTERY_RATING_SHORT)..
                 format("    %s: \n", ITEM_MOD_VERSATILITY)
             )
-            local text2 = (
+            local text2 = ( -- 属性数值
                 "\n"..
                 format("|cffffffff%d|r\n", totalStats[primaryStat] or 0)..
                 format("|cffffffff%d|r\n", totalStats.ITEM_MOD_STAMINA_SHORT or 0)..
@@ -803,7 +818,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_MASTERY_RATING_SHORT or 0)..
                 format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_VERSATILITY or 0)
             )
-            local text3 = (
+            local text3 = ( -- 属性百分比
                 "\n\n\n"..
                 format(" |c%s%s|r\n", (critBonus2 and "ffffff00") or "ff00ff00", (critBonus and format("%.1f%%", critBonus)) or "")..
                 format(" |c%s%s|r\n", (hasteBonus2 and "ffffff00") or "ff00ff00", (hasteBonus and format("%.1f%%", hasteBonus)) or "")..
@@ -811,6 +826,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 format(" |c%s%s|r\n", (versBonus2 and "ffffff00") or "ff00ff00", (versBonus and format("%.1f%%|cff7f7f7f/|r%.1f%%", versBonus, versBonus / 2)) or "")
             )
 
+            -- 次要属性 (加速 吸血 闪避)
             if totalStats.ITEM_MOD_CR_SPEED_SHORT and totalStats.ITEM_MOD_CR_SPEED_SHORT > 0 then
                 local bonus, bonus2 = Utils.CalculateStatsRatings("ITEM_MOD_CR_SPEED_SHORT", totalStats.ITEM_MOD_CR_SPEED_SHORT, level)
                 text1 = text1..format("    %s: \n", ITEM_MOD_CR_SPEED_SHORT)
@@ -977,11 +993,13 @@ function Module:ADDON_LOADED(AddOnName)
 end
 Module:RegisterEvent("ADDON_LOADED")
 
+-- 装备变更: 刷新总览
 function Module:PLAYER_EQUIPMENT_CHANGED()
     IIOEquipmentSummaryPlayerFrame:Refresh()
 end
 Module:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 
+-- 玩家物品栏更新: 刷新总览
 function Module:UNIT_INVENTORY_CHANGED(unit)
     if unit == "player" then
         IIOEquipmentSummaryPlayerFrame:Refresh()
@@ -989,11 +1007,13 @@ function Module:UNIT_INVENTORY_CHANGED(unit)
 end
 Module:RegisterEvent("UNIT_INVENTORY_CHANGED")
 
+-- 平均装等更新: 更新装等和专精
 function Module:PLAYER_AVG_ITEM_LEVEL_UPDATE()
     IIOEquipmentSummaryPlayerFrame:Refresh()
 end
 Module:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
 
+-- 玩家专精改变: 更新装等和专精
 function Module:ACTIVE_PLAYER_SPECIALIZATION_CHANGED()
     IIOEquipmentSummaryPlayerFrame:Refresh()
 end

@@ -16,6 +16,7 @@ function addonTable.Search.GetGroupingKey(item, callback)
       callback(lower .. "_" .. tostring(item.itemID))
     else
       local linkParts = {strsplit(":", item.itemLink)}
+
       for i = 9, 13 do
         linkParts[i] = ""
       end

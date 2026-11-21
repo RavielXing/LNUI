@@ -1,7 +1,6 @@
 local function ValidateState(callerID, searchTerms)
   Auctionator.API.InternalVerifyID(callerID)
 
-  --Validate arguments
   local cloned = Auctionator.Utilities.VerifyListTypes(searchTerms, "string")
   if not cloned then
     Auctionator.API.ComposeError(
@@ -17,7 +16,6 @@ local function ValidateState(callerID, searchTerms)
     end
   end
 
-  -- Validate state
   if (not AuctionHouseFrame or not AuctionHouseFrame:IsShown()) and
      (not AuctionFrame      or not AuctionFrame:IsShown()) then
     Auctionator.API.ComposeError(callerID, "Auction house is not open")
@@ -27,12 +25,11 @@ local function ValidateState(callerID, searchTerms)
 end
 
 local function StartSearch(callerID, cloned)
-  -- Show the shopping list tab for results
+
   AuctionatorTabs_Shopping:Click()
 
   local listName = callerID .. " (" .. AUCTIONATOR_L_TEMPORARY_LOWER_CASE .. ")"
 
-  -- Remove any old searches
   if Auctionator.Shopping.ListManager:GetIndexForName(listName) ~= nil then
     Auctionator.Shopping.ListManager:Delete(listName)
   end
@@ -55,7 +52,7 @@ end
 
 function Auctionator.API.v1.MultiSearchExact(callerID, searchTerms)
   local cloned = ValidateState(callerID, searchTerms)
-  -- Make all the terms advanced search terms  which are exact
+
   for index, term in ipairs(cloned) do
     cloned[index] = '"' .. term .. '"'
   end

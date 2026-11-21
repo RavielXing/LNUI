@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 local ActionBarsModule = Addon:NewModule('ActionBars', 'AceEvent-3.0')

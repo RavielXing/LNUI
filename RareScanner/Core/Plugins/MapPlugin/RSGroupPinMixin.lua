@@ -60,7 +60,7 @@ end
 
 function RSGroupPinMixin:OnReleased()
 	RSPinMixin.OnReleased(self)
-	
+
 	if (self.HighlightRingAnim:IsPlaying()) then
 		self.HighlightRingAnim:Stop()
 	end
@@ -111,24 +111,24 @@ function RSGroupPinMixin:ShowOverlay(childPOI)
 
 	if (overlay) then
 		local hasOverlayActive = RSGeneralDB.HasOverlayActive(childPOI.entityID);
-		
+
 		local r, g, b, replacedEntityID = RSGeneralDB.AddOverlayActive(childPOI.entityID)
-		
+
 		if (replacedEntityID) then
 			for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
 				if (pin:GetEntityID() == replacedEntityID) then
 					self:GetMap():RemovePin(pin)
 				end
 			end
-			
+
 			RSMinimap.RemoveOverlay(replacedEntityID)
 		end
-		
+
 		for _, coordinates in ipairs (overlay) do
 			local x, y = strsplit("-", coordinates)
 			self:GetMap():AcquirePin("RSOverlayTemplate", tonumber(x), tonumber(y), r, g, b, childPOI, self);
 		end
-		
+
 		if (not hasOverlayActive) then
 			RSMinimap.AddOverlay(childPOI.entityID)
 		end

@@ -1,4 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- 外框直接用暴雪的对话框边框：菱形金属边+深色底，都是游戏自带资源。 -->
     <Frame name="FoehnUIDialogTemplate" virtual="true">
         <Frames>
             <Frame parentKey="Border" inherits="SecureDialogBorderDarkTemplate" setAllPoints="true" />

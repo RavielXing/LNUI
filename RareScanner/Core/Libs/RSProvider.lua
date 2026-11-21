@@ -29,9 +29,9 @@ function RSProvider.RefreshAllDataProviders()
 	if (not RareScannerBlizzardMapProvider) then
 		RareScannerBlizzardMapProvider = private.ImportLib("RareScannerBlizzardMapProvider")
 	end
-	
+
 	RareScannerBlizzardMapProvider:RefreshAllData()
-	
+
 	local RSRoute = private.ImportLib("RareScannerRoute")
 	RSRoute.OnMapEntitiesChanged()
 end

@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
 local _, addon = ...
 local L = addon.L
@@ -51,4 +50,3 @@ function button:OnSpellUpdate()
 end
 
 ApplySpell()
-

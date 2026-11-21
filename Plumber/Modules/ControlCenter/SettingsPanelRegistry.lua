@@ -2,12 +2,10 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 
-
 local MainFrame = addon.ControlCenter.SettingsPanel;
 
 local BlizzardPanel = CreateFrame("Frame", nil, UIParent);
 BlizzardPanel:Hide();
-
 
 if Settings then
 	local category = Settings.RegisterCanvasLayoutCategory(BlizzardPanel, "Plumber");
@@ -19,7 +17,7 @@ if Settings then
 		MainFrame:ClearAllPoints();
 		MainFrame:SetParent(BlizzardPanel);
 		MainFrame:SetPoint("TOPLEFT", self, "TOPLEFT", -10, 6);
-		--MainFrame:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0);
+
 		MainFrame:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 0, 0);
 	end);
 
@@ -28,13 +26,9 @@ if Settings then
 		MainFrame:Hide();
 	end);
 
-	--local bg = BlizzardPanel:CreateTexture(nil, "BACKGROUND");
-	--bg:SetAllPoints(true);
-	--bg:SetColorTexture(1, 0, 0, 0.5);
 end
 
-
-do  --Press Escape to close
+do
 	local CloseDummy = CreateFrame("Frame", "PlumberSettingsPanelSpecialFrame", UIParent);
 	CloseDummy:Hide();
 	table.insert(UISpecialFrames, CloseDummy:GetName());
@@ -56,8 +50,7 @@ do  --Press Escape to close
 	end);
 end
 
-
-do  --Globals, AddOn Compartment
+do
 	local function Plumber_ToggleSettings()
 		if BlizzardPanel:IsShown() then return end;
 
@@ -71,7 +64,6 @@ do  --Globals, AddOn Compartment
 		end
 	end
 	_G.Plumber_ToggleSettings = Plumber_ToggleSettings;
-
 
 	local IDENTIFIER = "PlumberSettings";
 
@@ -99,9 +91,7 @@ do  --Globals, AddOn Compartment
 
 	API.AddButtonToAddonCompartment(IDENTIFIER, L["Module Category Plumber"], "Interface/AddOns/Plumber/Art/Logo/PlumberLogo64", AddonCompartment_OnClick, AddonCompartment_OnEnter, AddonCompartment_OnLeave);
 
-
 	API.CreateSlashCommand(Plumber_ToggleSettings, "plumber");
-
 
 	local EL = CreateFrame("Frame");
 

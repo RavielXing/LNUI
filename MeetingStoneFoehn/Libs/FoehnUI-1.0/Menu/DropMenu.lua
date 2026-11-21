@@ -1,14 +1,28 @@
+-- 弹出菜单（下拉框的菜单、右键菜单）。一级菜单带着自己的各级子菜单（chain[1]是自己，chain[n]是第n级），
+-- 子菜单第一次用到时才建。样式两种：'MENU'是提示框那种细边（右键菜单），不写是对话框那种粗边（下拉框）。
+
+-- 菜单表每一项的字段（都可选）：
+
+--   hasArrow + menuTable：二级菜单（悬停展开）
+--   func(主人, 这一项, 菜单, 勾选态)：点了调；带confirm就先弹询问框（confirmInput给输入框宽度时弹输入框），
+--     确认后按弹窗的回调格式调func(是否确定, 输入的字, 主人, 这一项)；confirmKey、confirmDefault、confirmMaxBytes照传给弹窗
+--   notClickable：点了什么都不做；keepShownOnClick：点了不收起；refreshParentOnClick：点了刷新上一级
+--   tooltipTitle、tooltipText、tooltipMore(提示框, 这一项)、tooltipOnButton、tooltipWhileDisabled：悬停提示
+-- checked、disabled、hidden、fontObject可以是函数，调用时传(这一项, 主人)；text是函数时传(主人)。
+-- 主人有SetItem方法（下拉框）的话，点了把这一项交给它。
 local UI = LibStub('FoehnUI-1.0')
 
 local type, select, max, tremove = type, select, math.max, table.remove
 
 local DropMenu = UI:NewClass('DropMenu', UI:GetClass('MenuList'))
 
+-- 菜单项高：比暴雪默认的16高两成（252口径），只管菜单。
 local ITEM_HEIGHT = 19.2
 local MENU_PADDING = 15
 local LIST_PADDING_X, LIST_PADDING_Y = 18, 15
 local SUBMENU_Y = 10
 local SUBMENU_LEVEL_GAP = 5
+-- 跟着鼠标打开时，菜单左上角相对鼠标的偏移。
 local CURSOR_X, CURSOR_Y = 20, -2
 local DEFAULT_SCALE = 1
 
@@ -25,8 +39,10 @@ local LIST_BACKDROP = {
     insets = { left = 11, right = 12, top = 12, bottom = 9 },
 }
 
+-- 所有一级菜单。开一个就把别的收掉。
 local topMenus = {}
 
+-- 菜单缩放跟主面板一致，由插件告诉本库怎么取（本库不读插件的设置）。没告诉就是1。
 local scaleSource
 
 function UI:SetMenuScaleSource(source)
@@ -40,6 +56,7 @@ local function Resolve(value, item, owner)
     return value
 end
 
+-- 菜单表可以直接给，也可以给一个现生成的函数。
 local function MenuTableOf(source)
     if type(source) == 'function' then
         source = source()
@@ -58,6 +75,7 @@ local function DropHidden(menuTable, owner)
     end
 end
 
+-- 一级菜单的“鼠标在不在菜单上”要看整条链：指着子菜单时一级菜单不能收。
 local function ChainMouseOver(controller)
     for _, menu in ipairs(controller:GetParent().chain) do
         if menu:IsMouseOver() then
@@ -67,6 +85,7 @@ local function ChainMouseOver(controller)
     return false
 end
 
+-- 暴雪自己的老式下拉菜单开着时收掉我们的，两个菜单别叠在一起。
 local function BlizzardMenuShown()
     return DropDownList1 and DropDownList1:IsVisible()
 end
@@ -153,10 +172,14 @@ function DropMenu:OnShow()
     end
 end
 
+-- 一级收起时子菜单跟着收。
 function DropMenu:OnHide()
     self:Close(self.level + 1)
 end
 
+-- 打开第level级。第四个参数起：可选的最多显示几项（数字或nil），然后是锚点（同SetPoint的参数），
+-- 锚点写'cursor'就开在鼠标处，不写就按主人在屏幕上半还是下半往下或往上开。
+-- 菜单表里hidden为真的项会被直接从表里删掉。
 function DropMenu:Open(level, menuTable, owner, ...)
     menuTable = MenuTableOf(menuTable)
     if not menuTable then
@@ -183,10 +206,12 @@ function DropMenu:Open(level, menuTable, owner, ...)
 
     local menu = self:GetLevelMenu(level)
     menu:SetOwner(owner)
+    -- 换了菜单表才回到第一项；同一张表再开时留在上次滚到的位置。
     if menu:GetItemList() ~= menuTable then
         menu:SetItemList(menuTable)
         menu:SetOffset(1)
     end
+    -- 二级菜单沿用这个上限（OnItemEnter里传下去）。
     menu.maxItem = maxItem
     menu:SetRowCount(maxItem)
     menu:SetScrollStep(max((maxItem or 0) - 1, 1))
@@ -198,9 +223,11 @@ function DropMenu:Open(level, menuTable, owner, ...)
     end
     menu:Show()
     menu:Refresh()
+    -- 菜单的父级都是UIParent，再乘一个跟主面板一样的缩放，大小就跟面板一致。
     menu:SetScale(scaleSource and scaleSource() or DEFAULT_SCALE)
 end
 
+-- 同一个主人再点一次是收起。
 function DropMenu:Toggle(level, menuTable, owner, ...)
     local menu = self:GetLevelMenu(level or 1)
     local sameOwnerShown = menu:IsShown() and menu:GetOwner() == owner
@@ -241,6 +268,7 @@ function DropMenu:GetOpenPosition(owner, point, ...)
         local scale = owner:GetEffectiveScale()
         return 'TOPLEFT', owner, 'TOPLEFT', x / scale - owner:GetLeft() + CURSOR_X, y / scale - owner:GetTop() + CURSOR_Y
     end
+    -- 主人下面的空不比上面少就往下开，否则往上开。
     local roomBelow, roomAbove = owner:GetBottom(), GetScreenHeight() - owner:GetTop()
     if roomBelow < roomAbove then
         return 'BOTTOMLEFT', owner, 'TOPLEFT'
@@ -248,6 +276,7 @@ function DropMenu:GetOpenPosition(owner, point, ...)
     return 'TOPLEFT', owner, 'BOTTOMLEFT'
 end
 
+-- 子菜单定好宽以后再定位：右边放不下就开在上一级的左边。
 function DropMenu:PlaceSubMenu()
     local _, anchor = self:GetPoint(1)
     if not anchor then
@@ -262,6 +291,7 @@ function DropMenu:PlaceSubMenu()
     end
 end
 
+-- 分隔线项：只画一条线，不能点、不留勾选位和箭头。
 local function FormatSeparator(button)
     button:SetSeparator(true)
     button:SetText()
@@ -270,6 +300,7 @@ local function FormatSeparator(button)
     button:Disable()
 end
 
+-- 灰掉的项灰字，标题项金字，两种都点不了。
 local DISABLED_FONT, TITLE_FONT = 'GameFontDisableSmallLeft', 'GameFontNormalSmallLeft'
 
 function DropMenu:OnItemFormatted(button, item)
@@ -323,6 +354,8 @@ function DropMenu:OnItemClick(button, item)
     end
 end
 
+-- 菜单项的悬停提示：标题白字、正文金黄自动换行、tooltipMore自己往里加。灰掉的项默认不提示。
+-- tooltipOnButton挂在这一项旁边（按钮在屏幕左半往右开，右半往左开），否则放游戏默认位置。
 local function ShowItemTooltip(button, item)
     local title, body, more = item.tooltipTitle, item.tooltipText, item.tooltipMore
     local wanted = title or body or more

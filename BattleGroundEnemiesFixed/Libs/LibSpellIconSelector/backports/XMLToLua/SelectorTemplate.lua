@@ -1,4 +1,3 @@
-
 local AddonName, Data = ...
 
 Data.Templates = Data.Templates or {}

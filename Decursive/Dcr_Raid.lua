@@ -1,4 +1,3 @@
-
 local addonName, T = ...;
 if not T._FatalError then
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
@@ -606,4 +605,3 @@ do
 end
 
 T._LoadedFiles["Dcr_Raid.lua"] = "2.9.0-RC4";
-

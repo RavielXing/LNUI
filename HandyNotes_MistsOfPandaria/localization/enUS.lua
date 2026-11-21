@@ -2,10 +2,6 @@ local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
 
--------------------------------------------------------------------------------
--------------------------------- TIMELESS ISLE --------------------------------
--------------------------------------------------------------------------------
-
 L['cavern_of_lost_spirits'] = 'Inside the {location:Cavern of Lost Spirits}.'
 L['looted_twice'] = 'You\'ve never killed this rare on this character. It can be looted twice today.'
 L['neverending_spritewood'] = 'Neverending Spritewood'
@@ -57,10 +53,6 @@ Click the {object:Gleaming Crane Statue} to fly up to the treasure.
 L['ropebound_treasure_chest_note'] = 'Walk on the ropes to the treasure.'
 L['sunken_treasure_note'] = 'Kill elites on the sunken ship for the key.'
 
--------------------------------------------------------------------------------
---------------------------------- ACROSS ZONES --------------------------------
--------------------------------------------------------------------------------
-
 L['zandalari_warbringer_note'] = [[
 Can be looted multiple times a day.
 
@@ -75,10 +67,6 @@ L['options_icons_squirrels_desc'] = 'Display the locations of critters for {achi
 L['options_icons_lorewalker'] = '{achievement:6548}'
 L['options_icons_lorewalker_desc'] = 'Display the locations for {achievement:6548} achievement.'
 
--------------------------------------------------------------------------------
---------------------------------- Jade Forest ---------------------------------
--------------------------------------------------------------------------------
-
 L['ancient_pick'] = '{item:85777} is inside the {location:Greenstone Quarry} on the lower level.'
 L['ships_locker'] = 'Ship\'s Locker'
 L['ships_locker_note'] = 'in the sunken ship. Contains about 96 Gold.'
@@ -89,60 +77,32 @@ L['offering_of_rememberance_note'] = 'Contains about 30 Gold.'
 L['stash_of_gems'] = 'Stash of Gems'
 L['stash_of_gems_note'] = 'Contains about 7 Gold and Gems.'
 
--------------------------------------------------------------------------------
-------------------------------- Krasarang Wilds -------------------------------
--------------------------------------------------------------------------------
-
 L['equipment_locker'] = 'Equipment Locker'
-
--------------------------------------------------------------------------------
-------------------------------- The Veiled Stair ------------------------------
--------------------------------------------------------------------------------
 
 L['forgotten_lockbox'] = 'Forgotten Lockbox'
 L['forgotten_lockbox_note'] = 'In the tavern on the second floor.\nContains about 10 Gold.'
 
--------------------------------------------------------------------------------
---------------------------- Vale of Eternal Blossoms --------------------------
--------------------------------------------------------------------------------
-
 L['guolai_halls'] = 'In the {location:Guo-Lai Halls}'
 L['guolai_cache'] = 'Find a {item:87779} and open an {object:Ancient Guo-Lai Cache}.'
 
--------------------------------------------------------------------------------
--------------------------------- Kun Lai Summit -------------------------------
--------------------------------------------------------------------------------
-
-L['lost_adventurers_belongings'] = 'Lost Adventurer\'s Belongings' -- wowhead.com/object=213774
+L['lost_adventurers_belongings'] = 'Lost Adventurer\'s Belongings'
 L['lost_adventurers_belongings_note'] = 'Contains about 97 Gold.'
-L['momos_treasure_chest'] = 'Mo-Mo\'s Treasure Chest' -- wowhead.com/object=214407
+L['momos_treasure_chest'] = 'Mo-Mo\'s Treasure Chest'
 L['momos_treasure_chest_note'] = 'Contains about 10 Gold.'
-L['hozen_treasure_cache'] = 'Hozen Treasure Cache' -- wowhead.com/object=213769
+L['hozen_treasure_cache'] = 'Hozen Treasure Cache'
 L['hozen_treasure_cache_note'] = 'Contains about 99 Gold.'
-L['rikktiks_tick_remover'] = 'Rikktik\'s Tiny Chest' -- wowhead.com/object=213793
-L['stolen_sprite_treasure'] = 'Stolen Sprite Treasure' -- wowhead.com/object=213770
+L['rikktiks_tick_remover'] = 'Rikktik\'s Tiny Chest'
+L['stolen_sprite_treasure'] = 'Stolen Sprite Treasure'
 L['stolen_sprite_treasure_note'] = 'Contains about 104 Gold.'
-L['sturdy_yaungol_spear'] = 'Stash of Yaungol Weapons' -- wowhead.com/object=213842
-L['sprites_cloth_chest'] = 'Sprite\'s Cloth Chest' -- wowhead.com/object=213751
+L['sturdy_yaungol_spear'] = 'Stash of Yaungol Weapons'
+L['sprites_cloth_chest'] = 'Sprite\'s Cloth Chest'
 
--------------------------------------------------------------------------------
-------------------------------- Townlong Steppes ------------------------------
--------------------------------------------------------------------------------
-
-L['abandoned_crate_of_goods'] = 'Abandoned Crate of Goods' -- wowhead.com/object=213961
+L['abandoned_crate_of_goods'] = 'Abandoned Crate of Goods'
 L['abandoned_crate_of_goods_note'] = 'Contains about 103 Gold.'
-
--------------------------------------------------------------------------------
------------------------------ Valley of Four Winds ----------------------------
--------------------------------------------------------------------------------
 
 L['cache_of_pilfered_goods'] = 'Cache of Pilfered Goods'
 L['virmen_treasure_cache'] = 'Virmen Treasure Cache'
 L['mysterious_fruit_pile'] = 'Mysterious Fruit Pile'
-
--------------------------------------------------------------------------------
-------------------------------- Isle of Thunder -------------------------------
--------------------------------------------------------------------------------
 
 L['options_icons_kroshik'] = '{achievement:8108}'
 L['options_icons_kroshik_desc'] = 'Display the locations for {achievement:8108} achievement.'

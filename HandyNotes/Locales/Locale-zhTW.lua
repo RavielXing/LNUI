@@ -1,5 +1,4 @@
-﻿
-local L = LibStub("AceLocale-3.0"):NewLocale("HandyNotes", "zhTW")
+﻿local L = LibStub("AceLocale-3.0"):NewLocale("HandyNotes", "zhTW")
 if not L then return end
 
 L[ [=[
@@ -40,4 +39,3 @@ L["These settings control the look and feel of the HandyNotes icons."] = "這些
 L["Title"] = "標題"
 L["World Map Icon Alpha"] = "世界地圖圖示透明度"
 L["World Map Icon Scale"] = "世界地圖圖示大小"
-

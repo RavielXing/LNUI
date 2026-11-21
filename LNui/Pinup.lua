@@ -1,5 +1,4 @@
-﻿
-Pinup = { Version = 1.0002 }
+﻿Pinup = { Version = 1.0002 }
 local _
 
 Pinup.SetPinAtSelf = function()

@@ -23,6 +23,7 @@ end
 
 local methods = {
 	["OnAcquire"] = function(self)
+
 		self:SetHeight(24)
 		self:SetWidth(200)
 		self:SetDisabled(false)

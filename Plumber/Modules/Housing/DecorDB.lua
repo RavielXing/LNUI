@@ -1,12 +1,8 @@
 local _, addon = ...
 local Database = addon.Housing.Database;
 
-
 Database.DecorAchievement = {
-	--[decorID] = {decorItemID, achievementID},
 
-
-	--These decor names don't match their achievement reward texts
 	[3890] = {247750, 40612},
 	[3982] = {247843, 11340},
 	[4042] = {248011, 42273},
@@ -14,9 +10,6 @@ Database.DecorAchievement = {
 	[4841] = {248808, 940},
 	[7621] = {250403, 42692},
 	[11751] = {257721, 10398},
-
-
-	--Some decor sources may change (Legion Remix ones)
 
 	[750] = {245429, 42274},
 	[752] = {245448, 11124},
@@ -197,10 +190,8 @@ Database.DecorAchievement = {
 	[17523] = {265799, 62158},
 };
 
-
 Database.DecorItem = {
-	--We no longer need this after 12.0.0
-	--itemID will be available in API
+
 	[10324] = 254316,
 	[10334] = 254395,
 	[10335] = 254396,

@@ -128,7 +128,7 @@ function RSCommandLine.SlashCommand(command, ...)
 							RSLogger:PrintMessage(value)
 						end
 					end
-					
+
 					private.refreshCustomNpcs = true
 					LibStub("AceConfigRegistry-3.0"):NotifyChange("RareScanner Custom NPCs")
 				end
@@ -144,7 +144,7 @@ function RSCommandLine.SlashCommand(command, ...)
 	else
 		RSCommandLine.PrintHelp()
 	end
-	
+
 	if (refreshMap) then
 		RSProvider.RefreshAllDataProviders()
 		RSMinimap.RefreshAllData(true)

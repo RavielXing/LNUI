@@ -1,4 +1,3 @@
-
 local addonName, T = ...;
 if not T._FatalError then
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
@@ -3590,4 +3589,3 @@ function D:registerHistoryDebuffForSound()
 end
 
 T._LoadedFiles["Dcr_opt.lua"] = "2.9.0-RC4";
-

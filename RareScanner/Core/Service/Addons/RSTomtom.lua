@@ -12,7 +12,7 @@ local tomtom_waypoint
 local function AddTomtomWaypoint(mapID, x, y, name)
 	if (TomTom and mapID and x and y and name) then
 		RSTomtom.RemoveCurrentWaypoints()
-		
+
 		local fixedX = RSUtils.FixCoord(x)
 		local fixedY = RSUtils.FixCoord(y)
 		if (fixedX and fixedY) then
@@ -31,7 +31,7 @@ function RSTomtom.AddChatWaypoint(mapID, x, y, name)
 	if (not RSConfigDB.IsAddingchatTomtomWaypoints()) then
 		return
 	end
-	
+
 	AddTomtomWaypoint(mapID, x, y, name)
 end
 
@@ -39,7 +39,7 @@ function RSTomtom.AddWorldMapWaypoint(mapID, x, y, name)
 	if (not RSConfigDB.IsAddingWorldMapTomtomWaypoints()) then
 		return
 	end
-	
+
 	AddTomtomWaypoint(mapID, x, y, name)
 end
 
@@ -47,7 +47,7 @@ function RSTomtom.AddAutomaticWaypoint(mapID, x, y, name)
 	if (not RSConfigDB.IsTomtomSupportEnabled() or not RSConfigDB.IsAddingTomtomWaypointsAutomatically()) then
 		return
 	end
-	
+
 	AddTomtomWaypoint(mapID, x, y, name)
 end
 
@@ -55,7 +55,7 @@ function RSTomtom.AddWaypoint(mapID, x, y, name)
 	if (not RSConfigDB.IsTomtomSupportEnabled()) then
 		return
 	end
-	
+
 	AddTomtomWaypoint(mapID, x, y, name)
 end
 

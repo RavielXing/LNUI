@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 local L = Addon.L
 

@@ -193,7 +193,59 @@ local function GetDB()
     return db
 end
 
+-- 频道名随客户端语种不同（简体/繁体/英文），用候选名匹配，避免写死简体名在繁体客户端失效
+local CHANNEL_NAMES = {
+    newbie  = { zhCN = "新手聊天", zhTW = "新手上路", enUS = "Newcomer Chat" },
+    general = { zhCN = "综合",     zhTW = "綜合",     enUS = "General" },
+    trade   = { zhCN = "交易",     zhTW = "交易",     enUS = "Trade" },
+    lfg     = { zhCN = "寻求组队", zhTW = "尋求組隊", enUS = "Looking For Group" },
+    world   = { zhCN = "大脚世界频道", zhTW = "大腳世界頻道", enUS = "Dajiao World" },
+}
+
+local CHANNEL_EXTRA = {
+    newbie  = { "新手聊天", "新手上路", "新手頻道", "新兵頻道", "新人頻道", "Newcomer Chat" },
+    general = { "综合", "綜合", "General" },
+    trade   = { "交易", "Trade" },
+    lfg     = { "寻求组队", "尋求組隊", "Looking For Group" },
+    world   = { "大脚世界频道", "大腳世界頻道", "Dajiao World" },
+}
+
+local function GetClientLocale()
+    local ok, loc = pcall(function() return GetLocale() end)
+    if ok and type(loc) == "string" and loc ~= "" then return loc end
+    return "zhCN"
+end
+
+local function GetChannelCandidates(key)
+    local set = CHANNEL_NAMES[key]
+    if not set then return nil end
+    local loc = GetClientLocale()
+    local out, seen = {}, {}
+    local function add(n)
+        if type(n) == "string" and n ~= "" and not seen[n] then
+            seen[n] = true
+            out[#out + 1] = n
+        end
+    end
+    add(set[loc])
+    add(set.zhCN)
+    add(set.zhTW)
+    add(set.enUS)
+    for _, n in ipairs(CHANNEL_EXTRA[key] or {}) do add(n) end
+    return out
+end
+
+local function GetJoinChannelName(key)
+    local set = CHANNEL_NAMES[key]
+    if not set then return nil end
+    return set[GetClientLocale()] or set.zhCN
+end
+
 local function FindChannelByKeyword(keyword)
+    local cands
+    if type(keyword) == "table" then cands = keyword else cands = { keyword } end
+    if #cands == 0 then return nil, nil end
+
     local scanMax = 20
     if GetNumDisplayChannels then
         local n = GetNumDisplayChannels()
@@ -210,10 +262,19 @@ local function FindChannelByKeyword(keyword)
                 readable = ok and not secret
             end
             if readable then
-                local okMatch, found = pcall(str_find, name, keyword)
-                if okMatch and found then return id, name end
+                local plain = name:gsub("%s+", ""):lower()
+                for _, kw in ipairs(cands) do
+                    local key = kw:gsub("%s+", ""):lower()
+                    local okMatch, found = pcall(function() return plain:find(key, 1, true) end)
+                    if okMatch and found then return id, name end
+                end
             end
         end
+    end
+
+    for _, kw in ipairs(cands) do
+        local id = GetChannelName(kw)
+        if type(id) == "number" and id > 0 then return id, kw end
     end
     return nil, nil
 end
@@ -879,7 +940,7 @@ local function HandleWorldButtonClick(btn, button, cfg)
         if IsShiftKeyDown() then
             ToggleWorldBlock(btn)
         else
-            local id = GetChannelName("大脚世界频道")
+            local id = FindChannelByKeyword(GetChannelCandidates("world"))
             if id and id > 0 then
                 if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
                 OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
@@ -891,7 +952,7 @@ local function HandleWorldButtonClick(btn, button, cfg)
             return
         end
 
-        local id, name = GetChannelName("大脚世界频道")
+        local id, name = FindChannelByKeyword(GetChannelCandidates("world"))
         local editBox = ChatEdit_ChooseBoxForSend()
         if not editBox then
             Print(L("无法获取聊天输入框！"))
@@ -899,14 +960,14 @@ local function HandleWorldButtonClick(btn, button, cfg)
         end
 
         if not name then
-            editBox:SetText("/join 大脚世界频道")
+            editBox:SetText("/join " .. tostring(GetJoinChannelName("world")))
             securecall(ChatEdit_SendText, editBox, 1)
             Print(L("已加入大脚世界频道！"))
         else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
-                editBox:SetText("/leave 大脚世界频道")
+                editBox:SetText("/leave " .. tostring(GetJoinChannelName("world")))
             end
             securecall(ChatEdit_SendText, editBox, 1)
             Print(L("已离开大脚世界频道！"))
@@ -920,7 +981,7 @@ local function HandleNewbieButtonClick(button, cfg)
         return
     end
 
-    local id, name = FindChannelByKeyword("新手聊天")
+    local id, name = FindChannelByKeyword(GetChannelCandidates("newbie"))
     if button == "RightButton" then
         local editBox = ChatEdit_ChooseBoxForSend()
         if not editBox then
@@ -929,14 +990,14 @@ local function HandleNewbieButtonClick(button, cfg)
         end
 
         if not id then
-            editBox:SetText("/join 新手聊天")
+            editBox:SetText("/join " .. tostring(GetJoinChannelName("newbie")))
             securecall(ChatEdit_SendText, editBox, 1)
             Print(L("已加入新手聊天频道！"))
         else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
-                editBox:SetText("/leave 新手聊天")
+                editBox:SetText("/leave " .. tostring(GetJoinChannelName("newbie")))
             end
             securecall(ChatEdit_SendText, editBox, 1)
             Print(L("已离开新手聊天频道！"))
@@ -955,7 +1016,7 @@ local function HandleTradeButtonClick(button)
         return
     end
 
-    local id, name = FindChannelByKeyword("交易")
+    local id, name = FindChannelByKeyword(GetChannelCandidates("trade"))
     if button == "RightButton" then
         local editBox = ChatEdit_ChooseBoxForSend()
         if not editBox then
@@ -964,14 +1025,14 @@ local function HandleTradeButtonClick(button)
         end
 
         if not id then
-            editBox:SetText("/join 交易")
+            editBox:SetText("/join " .. tostring(GetJoinChannelName("trade")))
             securecall(ChatEdit_SendText, editBox, 1)
             Print(L("已加入交易频道！"))
         else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
-                editBox:SetText("/leave 交易")
+                editBox:SetText("/leave " .. tostring(GetJoinChannelName("trade")))
             end
             securecall(ChatEdit_SendText, editBox, 1)
             Print(L("已离开交易频道！"))
@@ -990,7 +1051,7 @@ local function HandleLFGButtonClick(button)
         return
     end
 
-    local id, name = FindChannelByKeyword("寻求组队")
+    local id, name = FindChannelByKeyword(GetChannelCandidates("lfg"))
     if button == "RightButton" then
         local editBox = ChatEdit_ChooseBoxForSend()
         if not editBox then
@@ -999,14 +1060,14 @@ local function HandleLFGButtonClick(button)
         end
 
         if not id then
-            editBox:SetText("/join 寻求组队")
+            editBox:SetText("/join " .. tostring(GetJoinChannelName("lfg")))
             securecall(ChatEdit_SendText, editBox, 1)
             Print(L("已加入寻求组队频道！"))
         else
             if id and id > 0 then
                 editBox:SetText("/leave " .. id)
             else
-                editBox:SetText("/leave 寻求组队")
+                editBox:SetText("/leave " .. tostring(GetJoinChannelName("lfg")))
             end
             securecall(ChatEdit_SendText, editBox, 1)
             Print(L("已离开寻求组队频道！"))
@@ -1020,7 +1081,7 @@ local function HandleLFGButtonClick(button)
 end
 
 local function HandleGeneralButtonClick(button)
-    local id, name = FindChannelByKeyword("综合")
+    local id, name = FindChannelByKeyword(GetChannelCandidates("general"))
     if id and id > 0 then
         if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType("CHANNEL", id, nil) end
         OpenChatPreserveText("/"..id.." ", "CHANNEL", id)

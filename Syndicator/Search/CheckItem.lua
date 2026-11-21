@@ -76,6 +76,7 @@ local ReagentCheck
 if addonTable.Constants.IsClassic then
   ReagentCheck = function(details)
     GetClassSubClass(details)
+
     return details.classID == 7 and details.subClassID ~= 2 and details.subClassID ~= 3
   end
 else
@@ -210,6 +211,7 @@ local function KnowledgeCheck(details)
     return nil
   end
   local spellInfo = C_Spell.GetSpellInfo(spellID)
+
   return spellName == baseKnowledgeName and (spellInfo.iconID == 236225 or spellInfo.iconID == 136175)
 end
 
@@ -968,6 +970,7 @@ end
 
 local classRestrictionsPattern = ITEM_CLASSES_ALLOWED:gsub("%%s", ".+")
 local multipleUniquesPattern = ITEM_UNIQUE_MULTIPLE:gsub("%%d", ".+")
+
 local function TierTokenCheck(details)
   GetInvType(details)
   GetClassSubClass(details)
@@ -1321,14 +1324,17 @@ for _, quality in pairs(Enum.ItemQuality) do
 end
 
 local keyringBagFamily = bit.lshift(1, 9 - 1)
-AddKeywordLocalised("KEYWORD_KEY", function(details)
+local function KeyringCheck(details)
   local itemFamily = C_Item.GetItemFamily(details.itemID)
   if itemFamily == nil then
     return
   else
     return bit.band(keyringBagFamily, itemFamily) ~= 0
   end
-end, addonTable.Locales.GROUP_ITEM_TYPE)
+end
+
+AddKeywordLocalised("KEYWORD_KEY", KeyringCheck, addonTable.Locales.GROUP_ITEM_TYPE)
+AddKeywordManual(KEYRING:lower(), "keyring", KeyringCheck, addonTable.Locales.GROUP_ITEM_TYPE)
 
 local fishingBagFamily = bit.lshift(1, 16 - 1)
 AddKeywordLocalised("KEYWORD_FISH", function(details)
@@ -1577,6 +1583,7 @@ end
 local GetItemLevel
 
 if addonTable.Constants.IsRetail then
+
   local ITEM_LEVEL_PATTERN = ITEM_LEVEL:gsub("%%d", "(%%d+)")
   GetItemLevel = function(details)
     if details.itemID == addonTable.Constants.BattlePetCageID then
@@ -1751,6 +1758,7 @@ local function GetTooltipSpecialTerms(details)
     for _, line in ipairs(details.tooltipInfoSpell.lines) do
       local term = line.leftText:match("^|cFF......(.*)|r$")
       if term then
+
         table.insert(details.searchKeywords, (term:lower():gsub("\226\128\147", "-"):gsub("\194\160", " ")))
       else
         local match = line.leftText:match("^" .. ITEM_SPELL_TRIGGER_ONUSE .. ".*") or line.leftText:match("^" .. ITEM_SPELL_TRIGGER_ONEQUIP .. ".*") or (UPGRADE_PATH_PATTERN and line.leftText:match(UPGRADE_PATH_PATTERN)) or line.leftText:match(REQUIRES_PATTERN)
@@ -1817,6 +1825,7 @@ local function PatternSearch(searchString)
 end
 
 local savedMatches = {}
+
 local savedRejects = {}
 
 local function ApplyKeyword(searchString)
@@ -1833,6 +1842,7 @@ local function ApplyKeyword(searchString)
           break
         end
       end
+
       local check = function(details)
         local matches = matchesTextToUse(details, searchString)
         local finalDoNotCache = false
@@ -1841,12 +1851,14 @@ local function ApplyKeyword(searchString)
         elseif matches then
           return true
         end
+
         if not details.keywordMatchInfo then
           details.keywordMatchInfo = {}
         end
         local miss = false
         for _, k in ipairs(keywords) do
           if details.keywordMatchInfo[k] == nil then
+
             local result, doNotCache = KEYWORDS_TO_CHECK[k](details, searchString)
             finalDoNotCache = doNotCache or finalDoNotCache
             if result then
@@ -1862,6 +1874,7 @@ local function ApplyKeyword(searchString)
               miss = true
             end
           elseif details.keywordMatchInfo[k] then
+
             return true, finalDoNotCache
           end
         end
@@ -1946,6 +1959,7 @@ local function ApplyTokens(tokens, startIndex)
   local level = 0
   local checkLevel = {}
   local checkPart = {}
+
   local function ScanBack(newLevel)
     while level > newLevel do
       local oldLevel = level
@@ -2012,6 +2026,7 @@ local function ProcessTerms(text)
     index = 1
     text = text:gsub("||", "|")
     while index < #text do
+
       local opIndexStart, opIndexEnd, op = text:find("%s*([%~%&%|%(%)%!])%s*", index)
       if op then
         local lead = text:sub(index, opIndexStart - 1)
@@ -2054,6 +2069,9 @@ function addonTable.Search.CheckItem(details, searchString)
 
   local doNotCache
   result, doNotCache = check(details, searchString)
+  if result == nil and details.classID == -1 then
+    result = false
+  end
   if not doNotCache then
     details.fullMatchInfo[searchString] = result
   end
@@ -2077,9 +2095,11 @@ function addonTable.Search.InitializeSearchEngine()
     [7] = "tradeskill",
     [8] = "item enhancement",
     [9] = "recipe",
+
     [11] = "quiver",
     [12] = "quest",
     [13] = "key",
+
     [15] = "miscellaneous",
     [16] = "glyph",
     [17] = "battle pets",
@@ -2162,6 +2182,7 @@ function addonTable.Search.InitializeSearchEngine()
   end
 
   local armorTypesToCheck = {
+
     [2] = "leather",
     [3] = "mail",
     [4] = "plate",
@@ -2187,6 +2208,7 @@ function addonTable.Search.InitializeSearchEngine()
       end, addonTable.Locales.GROUP_ARMOR_TYPE)
     end
   end
+
   AddKeywordManual(C_Item.GetItemSubClassInfo(Enum.ItemClass.Armor, 1):lower(), "cloth", function(details)
     GetClassSubClass(details)
     return details.classID == Enum.ItemClass.Armor and details.subClassID == Enum.ItemArmorSubclass.Cloth
@@ -2210,6 +2232,7 @@ function addonTable.Search.InitializeSearchEngine()
     [11] = "bear claws",
     [12] = "catclaws",
     [13] = "fist weapons",
+
     [15] = "daggers",
     [16] = "thrown",
     [17] = "spears",
@@ -2226,6 +2249,7 @@ function addonTable.Search.InitializeSearchEngine()
   if addonTable.Constants.IsEra or addonTable.Constants.IsForever then
     weaponTypesToCheck[20] = "fishing pole"
   end
+
   for subClass, english in pairs(weaponTypesToCheck) do
     local keyword = C_Item.GetItemSubClassInfo(Enum.ItemClass.Weapon, subClass)
     if keyword ~= nil then

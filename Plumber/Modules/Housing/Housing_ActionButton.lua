@@ -1,14 +1,8 @@
--- Create Action Buttons to Teleport to Alliance, Horde Homes, and Leave home.
--- Thanks to Console Port dev Munk, a mysterious helper that works in extreme weather, and of course myelf for reviving Teleport Home macro in Midnight.
-
-
 local _, addon = ...
 local Housing = addon.Housing;
 
-
 local TeleportHomeButtons = {};
 Housing.TeleportHomeButtons = TeleportHomeButtons;
-
 
 local TeleportButtonMixin = {};
 do
@@ -36,8 +30,6 @@ do
 	end
 
 	function TeleportButtonMixin:SetAction_ReturnHome()
-		-- C_Housing.ReturnAfterVisitingHouse
-		-- Spell:1270311, it uses a generic hearthstone icon, the actual icon exist as atlas teleport-out-button
 
 		self.neighborhoodGUID = nil;
 		self.houseGUID = nil;
@@ -65,7 +57,6 @@ do
 	end
 end
 
-
 local function CreateTeleportHomeButton(index)
 	local f = CreateFrame("Button", "PLMR_HOME"..index, nil, "SecureActionButtonTemplate");
 	Mixin(f, TeleportButtonMixin);
@@ -75,7 +66,6 @@ local function CreateTeleportHomeButton(index)
 	return f
 end
 
-
 local ActionButtonKeys = {
 	"CurrentFaction", "Alliance", "Horde", "Leave",
 };
@@ -84,9 +74,7 @@ for index, key in ipairs(ActionButtonKeys) do
 end
 ActionButtonKeys = nil;
 
-
 TeleportHomeButtons.Leave:SetAction_ReturnHome();
-
 
 function Housing.GetTeleportHomeMacro()
 	return "/click "..TeleportHomeButtons.CurrentFaction:GetName();

@@ -4,10 +4,8 @@ local API = addon.API;
 local _G = _G;
 local pairs = pairs;
 
-
 local StaticPopupUtil = CreateFrame("Frame");
 addon.StaticPopupUtil = StaticPopupUtil;
-
 
 function StaticPopupUtil:FindFrame(which)
 	local f;
@@ -49,7 +47,7 @@ function StaticPopupUtil:AttachWidgetToStaticPopup(which, widget, direction)
 		offsetY = f:GetTop() + 4;
 	else
 		point = "TOP";
-		offsetY = f:GetBottom() - 12;   --To avoide "YES" "NO" button
+		offsetY = f:GetBottom() - 12;
 	end
 
 	widget:ClearAllPoints();
@@ -146,7 +144,6 @@ function StaticPopupUtil:RequestUpdate()
 end
 
 local function StaticPopup_Show_Callback(which, ...)
-	-- ...: text_arg1, text_arg2, data, insertedFrame, customOnHideScript
 
 	if which and StaticPopupUtil.staticPopupHandlers[which] then
 		local hideOriginalPopup = StaticPopupUtil.staticPopupHandlers[which](which, ...);
@@ -156,9 +153,6 @@ local function StaticPopup_Show_Callback(which, ...)
 	end
 end
 
----Set a callback for a type of StaticPopup.
----@param which string
----@param callback function
 function StaticPopupUtil:SetStaticPopupHandler(which, callback)
 	if not self.staticPopupHandlers then
 		self.staticPopupHandlers = {};

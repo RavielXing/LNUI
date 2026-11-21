@@ -150,7 +150,7 @@ function RSEventDB.IsDisabledEvent(eventID)
 		local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
 		return eventInfo and eventInfo.event and not RSTimeUtils.IsHolidayEventActive(eventInfo.event)
 	end
-	
+
 	return false
 end
 
@@ -233,7 +233,7 @@ end
 function RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, includeSubmaps)
 	local eventIDs = RSEventDB.GetEventIDsByMapID(mapID, includeSubmaps)
 	local eventIDsWithNames = nil
-	
+
 	if (RSUtils.GetTableLength(eventIDs) > 0) then
 		eventIDsWithNames = {}
 		for _, eventID in ipairs(eventIDs) do
@@ -249,9 +249,9 @@ function RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, includeSubmaps)
 				end
 			end
 		end
-		
+
 		return eventIDsWithNames
 	end
-	
+
 	return eventIDsWithNames
 end

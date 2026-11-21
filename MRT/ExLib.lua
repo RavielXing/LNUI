@@ -1,4 +1,3 @@
-
 local GlobalAddonName, ExRT = ...
 local isExRT = GlobalAddonName == "MRT"
 

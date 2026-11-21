@@ -1,4 +1,3 @@
-
 local wipe = wipe
 local tinsert = table.insert
 

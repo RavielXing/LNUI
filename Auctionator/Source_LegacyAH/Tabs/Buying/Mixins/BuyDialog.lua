@@ -113,7 +113,6 @@ function AuctionatorBuyDialogMixin:LoadForPurchasing()
     if Auctionator.Config.Get(Auctionator.Config.Options.CHAIN_BUY_STACKS) and self.auctionData.nextEntry ~= nil and not self.auctionData.nextEntry.isOwned then
       local nextEntry = self.auctionData.nextEntry
 
-      -- Show warning if the price increases a lot
       local oldUnitPrice = self.auctionData.stackPrice / self.auctionData.stackSize
       local newUnitPrice = nextEntry.stackPrice / nextEntry.stackSize
       local priceIncrease = math.floor((newUnitPrice - oldUnitPrice) / oldUnitPrice * 100)

@@ -16,8 +16,51 @@ if not GetContainerItemInfo then
     UseContainerItem = UseContainerItem or C_Container.UseContainerItem
 end
 
+if not CoreOnEvent then
+    local listeners = {}
+    local bus = CreateFrame("Frame")
+    bus:SetScript("OnEvent", function(_, event, ...)
+        local list = listeners[event]
+        if list then
+            for i = 1, #list do
+                list[i](event, ...)
+            end
+        end
+    end)
+    function CoreOnEvent(event, func, frame)
+        if frame and type(frame) == "table" then
+            frame:RegisterEvent(event)
+            frame[event] = func
+            return frame
+        end
+        local list = listeners[event]
+        if not list then
+            list = {}
+            listeners[event] = list
+            bus:RegisterEvent(event)
+        end
+        tinsert(list, func)
+        return bus
+    end
+end
+
+if not CoreScheduleTimer then
+    function CoreScheduleTimer(repeating, delay, callback, arg)
+        if repeating then
+            return C_Timer.NewTicker(delay, function() callback(arg) end)
+        end
+        return C_Timer.NewTimer(delay, function() callback(arg) end)
+    end
+end
+
+if not CoreUISetScale then
+    function CoreUISetScale(frame, scale)
+        frame:SetScale(scale)
+    end
+end
+
 local InCombatLockdown = InCombatLockdown
-local GetContainerItemLink = C_Container.GetContainerItemLink
+local GetContainerItemLink = GetContainerItemLink or C_Container.GetContainerItemLink
 local GetInventoryItemLink = GetInventoryItemLink
 local strfind = strfind
 local tonumber = tonumber
@@ -33,16 +76,16 @@ local format = format
 local tostring = tostring
 local tinsert = tinsert
 local StaticPopup_Show = StaticPopup_Show
-function GMGetEquipmentSetInfoByName(name)
-    local equipmentSetID = C_EquipmentSet.GetEquipmentSetID(name);
+
+local function GetEquipmentSetInfoByName(name)
+    local equipmentSetID = C_EquipmentSet.GetEquipmentSetID(name)
     if equipmentSetID then
-        return C_EquipmentSet.GetEquipmentSetInfo(equipmentSetID);
+        return C_EquipmentSet.GetEquipmentSetInfo(equipmentSetID)
     end
 end
-local GetEquipmentSetInfoByName = GMGetEquipmentSetInfoByName
-local SaveEquipmentSet = SaveEquipmentSet
 local ModifyEquipmentSet = ModifyEquipmentSet
-local EquipmentManager_EquipSet = EquipmentManager_EquipSet
+local EquipSet = C_EquipmentSet.UseEquipmentSet or EquipmentManager_EquipSet
+local GetSetItemIDs = GetEquipmentSetItemIDs or C_EquipmentSet.GetEquipmentSetItemIDs
 
 local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 
@@ -86,10 +129,10 @@ end
 local addonName, addon = ...
 _G["GearManagerEx"] = addon
 addon.version = GetAddOnMetadata(addonName, "Version") or "1.0"
-addon.name = LOCALE_zhCN and "一键换装" or "一鍵換裝"
 addon.db = { stripped = {}, showHelms = {}, showCloaks = {}, toolbar = {} }
 
 local L = addon.L
+addon.name = L["addon name"]
 local callbacks = {}
 
 local function GetItemId(bag, slot)
@@ -107,12 +150,12 @@ local function GetItemId(bag, slot)
 end
 
 local function UseContainerItemById(containers, itemId)
-	if (itemId or 0) <= 0 or InCombatLockdown() then
+    if (itemId or 0) <= 0 or InCombatLockdown() then
         return
     end
 
-    local bag, slot
-    for _, bag in ipairs(containers) do
+    for i = 1, #containers do
+        local bag = containers[i]
         for slot = 1, GetContainerNumSlots(bag) do
             local id = GetItemId(bag, slot)
             if id == itemId then
@@ -123,46 +166,42 @@ local function UseContainerItemById(containers, itemId)
     end
 end
 
-local function CheckSetEquipped(name)
-    if not name then
-        return false
+local function ApplyShowFlags(name)
+    if InCombatLockdown() then
+        return
     end
 
-    local setID = C_EquipmentSet.GetEquipmentSetID(name)
-    local _, icon, _, isEquipped = C_EquipmentSet.GetEquipmentSetInfo(setID)
-    return isEquipped
+    local show = addon.db.showHelms[name]
+    if type(show) == "number" then
+        ShowHelm(show == 1)
+    end
+
+    show = addon.db.showCloaks[name]
+    if type(show) == "number" then
+        ShowCloak(show == 1)
+    end
 end
 
 local function UpdateWornSet(silent)
-    local equipped = {}
-    local i, id, name
-    for i = 0, 19 do
-        equipped[i] = GetItemId(i) or 0
-    end
-
     local ids = C_EquipmentSet.GetEquipmentSetIDs()
-    for i,id in ipairs(ids) do
-        local setName = C_EquipmentSet.GetEquipmentSetInfo(id)
-        if CheckSetEquipped(setName) then
-            name = setName
+    local name, setID
+    for i = 1, #ids do
+        local setName, _, id, isEquipped = C_EquipmentSet.GetEquipmentSetInfo(ids[i])
+        if isEquipped then
+            name, setID = setName, id
             break
         end
     end
 
-    if name ~= addon.activeSet then
-		HideDropDownMenu(1)
+    if name ~= addon.activeSet or setID ~= addon.activeId then
+        HideDropDownMenu(1)
         local prevName = addon.activeSet
-        addon.activeId, addon.activeSet = id, name
+        addon.activeId, addon.activeSet = setID, name
         if name then
-            local show = addon.db.showHelms[name]
-            if type(show) == "number" then
+            ApplyShowFlags(name)
+            if not silent then
+                addon:Print(format(L["wore set"], name))
             end
-
-            show = addon.db.showCloaks[name]
-            if type(show) == "number" then
-            end
-
-            if not silent then addon:Print(format(L["wore set"], name)) end
         end
 
         addon:OnActiveSetChanged(name, prevName)
@@ -211,11 +250,22 @@ function addon:GetActiveSet()
     end
 end
 
-local BANKS = { -1, 5, 6, 7, 8, 9, 10, 11 }
-local BAGS = { 0, 1, 2, 3, 4 }
+local BAGS = {}
+for i = 0, NUM_BAG_SLOTS do
+    BAGS[i + 1] = i
+end
+
+local BANKS = { BANK_CONTAINER or -1 }
+do
+    local first = (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS + 1) + 1
+    for i = first, first + (NUM_BANKBAGSLOTS or 7) - 1 do
+        tinsert(BANKS, i)
+    end
+end
+
 function addon:BankSet(name, deposit)
     if addon.bankOpened and type(name) == "string" then
-        local setids = GetEquipmentSetItemIDs(name)
+        local setids = GetSetItemIDs(name)
         if not setids then
             return
         end
@@ -232,18 +282,22 @@ function addon:BankSet(name, deposit)
 end
 
 function addon:BindSetToTalent(setId, talentId)
-	local numSpecs = GetNumSpecializations();
-	if talentId < 1 or talentId > numSpecs then
-		return
-	end
+    if type(setId) ~= "number" then
+        return
+    end
 
-    local currentSpecIndex = C_EquipmentSet.GetEquipmentSetAssignedSpec(setId);
-    if type(setId) == "number" then
-        if talentId ~= C_EquipmentSet.GetEquipmentSetAssignedSpec(setId) then
-            C_EquipmentSet.AssignSpecToEquipmentSet(setId, talentId)
-        else
-            C_EquipmentSet.UnassignEquipmentSetSpec(setId);
-        end
+    local numSpecs = GetNumSpecializations()
+    if talentId < 1 or talentId > numSpecs then
+        return
+    end
+
+    if talentId ~= C_EquipmentSet.GetEquipmentSetAssignedSpec(setId) then
+        C_EquipmentSet.AssignSpecToEquipmentSet(setId, talentId)
+    else
+        C_EquipmentSet.UnassignEquipmentSetSpec(setId)
+    end
+
+    if PaperDollEquipmentManagerPane_Update then
         PaperDollEquipmentManagerPane_Update(true)
     end
 end
@@ -336,17 +390,22 @@ function addon:DeleteSet(setID)
             return
         end
         local frame = StaticPopup_Show("CONFIRM_DELETE_EQUIPMENT_SET", name)
-        frame.data = setID
+        if frame then
+            frame.data = setID
+        end
         return 1
     end
 end
 
 function addon:EquipSetByIndex(id)
-	if not InCombatLockdown() and type(id) == "number" then
-        local ids = C_EquipmentSet.GetEquipmentSetIDs()
-        if ids and ids[id] then
-            EquipmentManager_EquipSet(ids[id])
-        end
+    if InCombatLockdown() or type(id) ~= "number" then
+        return
+    end
+
+    local ids = C_EquipmentSet.GetEquipmentSetIDs()
+    local setID = ids and ids[id]
+    if setID and EquipSet then
+        EquipSet(setID)
     end
 end
 
@@ -370,7 +429,7 @@ function addon:ToggleShowHelm(name)
     local show = addon.db.showHelms[name] == 1 and 0 or 1
     addon.db.showHelms[name] = show
 
-    if addon.activeSet == name then
+    if addon.activeSet == name and not InCombatLockdown() then
         ShowHelm(show == 1)
     end
 end
@@ -383,12 +442,12 @@ function addon:ToggleShowCloak(name)
     local show = addon.db.showCloaks[name] == 1 and 0 or 1
     addon.db.showCloaks[name] = show
 
-    if addon.activeSet == name then
+    if addon.activeSet == name and not InCombatLockdown() then
         ShowCloak(show == 1)
     end
 end
 
-local needEquipSet, needCheck, updateElapsed
+local needCheck, updateElapsed
 local frame = CreateFrame("Frame")
 addon.frame = frame
 frame:Hide()
@@ -433,16 +492,18 @@ frame:SetScript("OnEvent", function(self, event, id)
         if addon.db.talentBind then
             local specs = GetNumSpecializations()
             local found
-            for i=1, specs do
-                local setId = C_EquipmentSet.GetEquipmentSetForSpec(i)
-                if setId then found = true break end
+            for i = 1, specs do
+                if C_EquipmentSet.GetEquipmentSetForSpec(i) then
+                    found = true
+                    break
+                end
             end
             if not found then
                 for spec, name in pairs(addon.db.talentBind) do
                     local setId = C_EquipmentSet.GetEquipmentSetID(name)
                     if setId then
                         C_EquipmentSet.AssignSpecToEquipmentSet(setId, spec)
-                        addon:Print("已使用暴雪接口将套装'"..name.."'绑定于'"..select(2, GetSpecializationInfo(spec)).."'专精")
+                        addon:Print(format(L["bound to spec"], name, select(2, GetSpecializationInfo(spec))))
                     end
                 end
             end
@@ -450,17 +511,17 @@ frame:SetScript("OnEvent", function(self, event, id)
         end
 
     elseif event == "PLAYER_LOGIN" then
-        updateElapsed = -3
+        updateElapsed = 0
         needCheck = "login"
         self:Show()
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         needCheck = 1
+        self:Show()
     elseif event == "EQUIPMENT_SETS_CHANGED" then
         local name
         for name in pairs(addon.db.showHelms) do
             if not GetEquipmentSetInfoByName(name) then
                 addon.db.showHelms[name] = nil
-                addon.db.showCloaks[name] = nil
             end
         end
 
@@ -476,22 +537,26 @@ end)
 
 frame:SetScript("OnUpdate", function(self, elapsed)
     updateElapsed = (updateElapsed or 0) + elapsed
-	if updateElapsed > 0.2 then
+    if updateElapsed > 0.2 then
         updateElapsed = 0
-
-	if needCheck then
-            UpdateWornSet(needCheck=="login")
+        if needCheck then
+            UpdateWornSet(needCheck == "login")
             needCheck = nil
+        end
+        if not needCheck then
+            self:Hide()
         end
     end
 end)
 
-hooksecurefunc("GearSetButton_OnEnter", function(self)
-    if type(self.name) == "string" and self.name ~= "" and GameTooltipTextLeft1:GetText() == self.name then
-        GameTooltip:AddLine(L["tooltip prompt"], 0, 1, 0, 1)
-        GameTooltip:Show()
-    end
-end)
+if GearSetButton_OnEnter then
+    hooksecurefunc("GearSetButton_OnEnter", function(self)
+        if type(self.name) == "string" and self.name ~= "" and GameTooltipTextLeft1:GetText() == self.name then
+            GameTooltip:AddLine(L["tooltip prompt"], 0, 1, 0, 1)
+            GameTooltip:Show()
+        end
+    end)
+end
 
 BINDING_HEADER_GEARMANAGEREX_TITLE = addon.name
 BINDING_NAME_GEARMANAGEREX_QUICKSTRIP = L["quick strip"]
@@ -573,7 +638,7 @@ do
                 local player, bank, bags, void, slot, bag = EquipmentManager_UnpackLocation(loc);
                 if bags and bag and slot then
                     if GetContainerItemLink(bag, slot) == nil then
-                        local cbag, cslot, foundlink = findInBag(curr)
+                        local cbag, cslot = findInBag()
                         if cbag and cslot then
                             PickupContainerItem(cbag, cslot)
                             PickupContainerItem(bag, slot)

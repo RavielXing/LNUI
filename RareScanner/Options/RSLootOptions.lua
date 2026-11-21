@@ -64,12 +64,12 @@ local main_categories
 local function GetMainCategories()
 	if (not main_categories) then
 		main_categories = {}
-		
+
 		for k, v in pairs(private.ITEM_CLASSES) do
 			main_categories[k] = C_Item.GetItemClassInfo(k)
 		end
 	end
-	
+
 	return main_categories
 end
 
@@ -139,11 +139,11 @@ local customLine = "custom_%s_line"
 
 function RSLootOptions.GetLootOptions()	
 	local customItemsPosition = 10
-	
+
 	if (not options) then
 		private.loot_toggle_all = true
 		private.loot_main_category_ID = nil
-		
+
 		options = {
 			type = "group",
 			name = AL["LOOT_OPTIONS"],
@@ -436,12 +436,12 @@ function RSLootOptions.GetLootOptions()
 											private.loot_main_category_ID = 0
 											LoadSubcategoryCombo(private.loot_main_category_ID)
 										end
-		
+
 										return private.loot_main_category_ID
 									end,
 									set = function(_, key, value)
 										private.loot_main_category_ID = key
-		
+
 										LoadSubcategoryCombo(key)
 									end,
 									width = "normal",
@@ -463,7 +463,7 @@ function RSLootOptions.GetLootOptions()
 										else
 											private.loot_toggle_all = true
 										end
-		
+
 										for k, _ in pairs(options.args.filters.args.category_filters.args.lootFilters.values) do
 											RSConfigDB.SetLootFilterByCategory(private.loot_main_category_ID, k, private.loot_toggle_all)
 										end
@@ -623,7 +623,7 @@ function RSLootOptions.GetLootOptions()
 			},
 		}
 	end
-		
+
 	for groupKey, groupName in pairs(RSCollectionsDB.GetItemGroups()) do
 		options.args.filters.args[string.format(customLine, groupKey)] = {
 			order = customItemsPosition,
@@ -639,6 +639,6 @@ function RSLootOptions.GetLootOptions()
 		}
 		customItemsPosition = customItemsPosition + 1
 	end
-	
+
 	return options
 end

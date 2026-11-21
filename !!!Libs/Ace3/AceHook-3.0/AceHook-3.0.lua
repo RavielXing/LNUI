@@ -43,6 +43,7 @@ function AceHook:Embed( target )
 		target[v] = self[v]
 	end
 	self.embeded[target] = true
+
 	target.hooks = target.hooks or {}
 	return target
 end
@@ -55,6 +56,7 @@ function createHook(self, handler, orig, secure, failsafe)
 	local uid
 	local method = type(handler) == "string"
 	if failsafe and not secure then
+
 		uid = function(...)
 			if actives[uid] then
 				if method then
@@ -65,7 +67,9 @@ function createHook(self, handler, orig, secure, failsafe)
 			end
 			return orig(...)
 		end
+
 	else
+
 		uid = function(...)
 			if actives[uid] then
 				if method then
@@ -77,6 +81,7 @@ function createHook(self, handler, orig, secure, failsafe)
 				return orig(...)
 			end
 		end
+
 	end
 	return uid
 end
@@ -141,6 +146,7 @@ function hook(self, obj, method, handler, script, secure, raw, forceSecure, usag
 
 	if uid then
 		if actives[uid] then
+
 		end
 
 		if handlers[uid] == handler then
@@ -276,6 +282,7 @@ function AceHook:Unhook(obj, method)
 	end
 
 	if not uid or not actives[uid] then
+
 		return false
 	end
 
@@ -323,6 +330,7 @@ function AceHook:UnhookAll()
 end
 
 function AceHook:IsHooked(obj, method)
+
 	if type(obj) == "string" then
 		if registry[self][obj] and actives[registry[self][obj]] then
 			return true, handlers[registry[self][obj]]

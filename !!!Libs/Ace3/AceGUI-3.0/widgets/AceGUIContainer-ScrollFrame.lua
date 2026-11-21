@@ -79,6 +79,7 @@ local methods = {
 		local status = self.status or self.localstatus
 		local height, viewheight = self.scrollframe:GetHeight(), self.content:GetHeight()
 		local offset = status.offset or 0
+
 		if viewheight < height + 2 then
 			if self.scrollBarShown then
 				self.scrollBarShown = nil
@@ -141,6 +142,7 @@ local methods = {
 		content.height = height
 	end
 }
+
 local function Constructor()
 	local frame = CreateFrame("Frame", nil, UIParent)
 	local num = AceGUI:GetNextWidgetNum(Type)
@@ -160,6 +162,7 @@ local function Constructor()
 	scrollbar:SetValue(0)
 	scrollbar:SetWidth(16)
 	scrollbar:Hide()
+
 	scrollbar:SetScript("OnValueChanged", ScrollBar_OnScrollValueChanged)
 
 	local scrollbg = scrollbar:CreateTexture(nil, "BACKGROUND")

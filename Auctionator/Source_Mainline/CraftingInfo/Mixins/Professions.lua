@@ -16,8 +16,6 @@ function AuctionatorCraftingInfoProfessionsFrameMixin:OnLoad()
     end
   end
 
-  -- Uses Init rather than an event as the event handler can fire before the
-  -- ProfessionsPane pane has finished initialising a recipe
   hooksecurefunc(self:GetParent(), "Init", Update)
 
   self:GetParent():RegisterCallback(ProfessionsRecipeSchematicFormMixin.Event.AllocationsModified, Update)
@@ -88,8 +86,6 @@ function AuctionatorCraftingInfoProfessionsFrameMixin:UpdateSearchButton()
   self.CustomQuantity:Hide()
 end
 
--- Checks for case when there are no regeants, for example a DK Runeforging
--- crafting view.
 function AuctionatorCraftingInfoProfessionsFrameMixin:IsAnyReagents()
   local schematicForm = self:GetParent()
   local recipeInfo = schematicForm:GetRecipeInfo()

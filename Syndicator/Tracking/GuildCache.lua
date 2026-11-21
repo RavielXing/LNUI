@@ -82,6 +82,7 @@ function SyndicatorGuildCacheMixin:GetGuildKey()
   local guildKey = guildName .. "-" .. realm
 
   local isCreating = SYNDICATOR_DATA.Guilds[guildKey] == nil
+
   InitGuild(guildKey, guildName, realm)
 
   if isCreating and self.currentGuild == nil then
@@ -126,6 +127,7 @@ function SyndicatorGuildCacheMixin:OnEvent(eventName, ...)
       data.money = GetGuildBankMoney()
       addonTable.CallbackRegistry:TriggerEvent("GuildCacheUpdate", self.currentGuild)
     end
+
   elseif eventName == "GUILD_ROSTER_UPDATE" or eventName == "PLAYER_GUILD_UPDATE" then
     self:GetGuildKey()
   elseif eventName == "LOADING_SCREEN_DISABLED" then
@@ -167,6 +169,7 @@ function SyndicatorGuildCacheMixin:ProcessTransfers(changed)
     for tabIndex in pairs(changed) do
       indexes[tabIndex] = nil
     end
+
     if next(indexes) ~= nil then
       for tabIndex in pairs(indexes) do
         QueryGuildBankTab(tabIndex)

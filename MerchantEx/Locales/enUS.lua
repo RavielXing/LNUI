@@ -1,4 +1,3 @@
-
 MERCHANTEX_LOCALE = {
 	["title"] = "[老农整合包]",
 	["auto options"] = "Automatic options",

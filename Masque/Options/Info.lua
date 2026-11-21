@@ -1,4 +1,3 @@
-
 local MASQUE, Core = ...
 
 local pairs, tostring = pairs, tostring

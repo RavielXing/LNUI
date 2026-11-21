@@ -1,4 +1,3 @@
-
 local addonName, addonTable = ...
 
 local INSTANCE_JINJI = 1762

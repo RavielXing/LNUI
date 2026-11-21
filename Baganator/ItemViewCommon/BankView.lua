@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorItemViewCommonBankViewMixin = {}
 
@@ -160,7 +159,7 @@ function BaganatorItemViewCommonBankViewMixin:OnShow()
       end
     end
     Select()
-    C_Timer.After(0, Select) -- Necessary because if the tabs were only shown this frame they won't select properly
+    C_Timer.After(0, Select)
   end
 end
 
@@ -243,7 +242,6 @@ end
 function BaganatorItemViewCommonBankViewMixin:GetBankType()
   return self.currentTab and self.currentTab.bankType
 end
-
 
 function BaganatorItemViewCommonBankViewMixin:OnTabFinished(firstButton, lastButton)
   self.ButtonsManager:Arrange()

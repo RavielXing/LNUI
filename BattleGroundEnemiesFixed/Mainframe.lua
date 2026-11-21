@@ -1,4 +1,3 @@
-
 local Data = select(2, ...)
 
 local BattleGroundEnemies = BattleGroundEnemies

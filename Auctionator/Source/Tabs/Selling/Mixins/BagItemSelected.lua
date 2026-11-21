@@ -42,13 +42,6 @@ function AuctionatorBagItemSelectedMixin:ProcessCursor(callback)
     return
   end
 
-  -- Case when picking up a key from your keyring in classic, WoW doesn't always
-  -- give a valid item location for the cursor, causing an error unless we
-  -- either:
-  --  1. Ignore it
-  --  2. Replace the location with one that is valid based on a hook on bag
-  --  clicks.
-  -- We use 2.
   if not location:HasAnyLocation() then
     Auctionator.Debug.Message("AuctionatorBagItemSelected", "recovering")
     location = ItemLocation:CreateFromBagAndSlot(seenBag, seenSlot)
@@ -86,8 +79,6 @@ local function HookForPickup(bag, slot)
   seenSlot = slot
 end
 
--- For classic record clicks on bag items so that we can make keyring items
--- being picked up and placed in the Selling tab work.
 if C_Container and C_Container.PickupContainerItem then
   hooksecurefunc(C_Container, "PickupContainerItem", HookForPickup)
 end

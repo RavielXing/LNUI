@@ -17,6 +17,7 @@ local type, tostring, select, pairs = type, tostring, select, pairs
 local error, assert = error, assert
 
 AceConfigRegistry.validated = {
+
 	cmd = {},
 	dropdown = {},
 	dialog = {},
@@ -199,6 +200,7 @@ end
 
 local function validate(options,errlvl,...)
 	errlvl=(errlvl or 0)+1
+
 	if type(options)~="table" then
 		err(": expected a table, got a "..type(options), errlvl,...)
 	end

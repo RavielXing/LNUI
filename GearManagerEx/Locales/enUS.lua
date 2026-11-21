@@ -1,4 +1,3 @@
-
 local _, addon = ...
 addon.L = setmetatable({
 	["wear set"] = "Wear set",
@@ -31,9 +30,14 @@ addon.L = setmetatable({
 	["hide toolbar"] = "Hide toolbar",
 	["show toolbar"] = "Show toolbar",
 	["reset toolbar"] = "Reset toolbar",
-
-    ["create new"] = "创建套装方案",
-    ["tooltip replace"] = "<ALT点击左键替换此套方案>",
+	["show helm"] = "Show helm",
+	["show cloak"] = "Show cloak",
+	["bank"] = "Bank",
+	["addon name"] = "GearManagerEx",
+	["cannot wear back in combat"] = "Cannot wear back automatically in combat, please use a set button or equip manually.",
+	["bound to spec"] = "Bound set |cff00ff00%s|r to |cff00ff00%s|r spec through the Blizzard API.",
+	["create new"] = "Create new set",
+	["tooltip replace"] = "<Alt-click to replace this set>",
 }, { __index = function(t, i)
     t[i] = i
     return i

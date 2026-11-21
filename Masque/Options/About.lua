@@ -1,4 +1,3 @@
-
 local _, Core = ...
 
 local table_concat, tostring = table.concat, tostring

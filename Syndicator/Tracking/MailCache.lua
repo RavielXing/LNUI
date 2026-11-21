@@ -146,9 +146,11 @@ end
 function SyndicatorMailCacheMixin:OnEvent(eventName, ...)
   if eventName == "MAIL_INBOX_UPDATE" then
     self:SetScript("OnUpdate", self.ScanMail)
+
   elseif eventName == "MAIL_FAILED" then
     FrameUtil.UnregisterFrameForEvents(self, PENDING_OUTGOING_EVENTS)
     self.pendingOutgoingMail = nil
+
   elseif eventName == "MAIL_SEND_SUCCESS" or eventName == "MAIL_SUCCESS" then
     local characterData = SYNDICATOR_DATA.Characters[self.pendingOutgoingMail.recipient]
     characterData.mail = characterData.mail or {}

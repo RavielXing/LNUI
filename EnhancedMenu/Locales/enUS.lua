@@ -2,6 +2,7 @@ select( 2, ... ).L = setmetatable({
 	["ENHANCED_MENU"] = "Enhanced Menu",
 	["PRESS_TO_COPY"] = "Press CTRL + C to copy",
 	["COPIED_TO_CLIP"] = "Copied to clipboard",
+	["TARGET_UNAVAILABLE"] = "Character info is unavailable",
 	["GUILD_INVITE"] = "Guild Invite",
 	["COPY_NAME"] = "Copy Name",
 	["SEND_WHO"] = "Who",

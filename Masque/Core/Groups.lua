@@ -1,4 +1,3 @@
-
 local MASQUE, Core = ...
 
 local error, setmetatable, type = error, setmetatable, type

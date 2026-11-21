@@ -12,7 +12,7 @@ function RSWorldMap:OnLoad()
 	self.pinTemplateTypes = {};
 	self.dataProviders = {};
 	self:GetMapFrame()
-	
+
 	if (RSConfigDB.IsShowingPlayerPinOnTop()) then
 		self:CreatePlayerPin()
 	end
@@ -39,11 +39,11 @@ function RSWorldMap:GetMapFrame()
         else
             canvas = WorldMapFrame:GetCanvasContainer()
         end
-        
+
         self.mapFrame = CreateFrame("Frame", nil, canvas)
         self.mapFrame:SetAllPoints(canvas)
         self.mapFrame:SetFrameLevel(canvas:GetFrameLevel() + 10)
-        
+
         EventRegistry:RegisterCallback("MapCanvas.MapSet", function(_, mapID)
             if (WorldMapFrame:GetMapID() ~= mapID) then
                 return
@@ -53,7 +53,7 @@ function RSWorldMap:GetMapFrame()
             for provider in pairs(RSWorldMap.dataProviders) do
                 provider:OnMapChanged()
             end
-            
+
             if (RSConstants.DEBUG_MODE) then
                 RSWorldMap:UpdateDebugText(string.format("MAPID-ARTID [%s]-[%s]", mapID, C_Map.GetMapArtID(mapID)))
             end
@@ -63,7 +63,7 @@ function RSWorldMap:GetMapFrame()
             end
             RSRoute.RefreshRoute()
         end)
-        
+
         local function UpdateAllPinsScale()
             for pinTemplate, pool in pairs(RSWorldMap.pinPools) do
                 for pin in pool:EnumerateActive() do
@@ -77,7 +77,7 @@ function RSWorldMap:GetMapFrame()
                 UpdateAllPinsScale()
             end
         end)
-        
+
         if WorldMapFrame.OnCanvasScaleChanged then
             hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", function()
                 UpdateAllPinsScale()
@@ -99,15 +99,15 @@ function RSWorldMap:GetMapFrame()
                 self:SetScript("OnUpdate", nil)
             end)
         end
-        
+
         self.mapFrame:SetScript("OnShow", function()
             RSWorldMap:OnShow()
         end)
-        
+
         self.mapFrame:SetScript("OnHide", function()
             RSWorldMap:OnHide()
         end)
-        
+
         if (RSConstants.DEBUG_MODE) then
             self.mapFrame.debugText = self.mapFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             self.mapFrame.debugText:SetFont("Fonts\\FRIZQT__.TTF", 30, "OUTLINE")
@@ -115,7 +115,7 @@ function RSWorldMap:GetMapFrame()
             self.mapFrame.debugText:SetTextColor(1, 1, 0)
         end
     end
-    
+
     return self.mapFrame
 end
 
@@ -155,22 +155,22 @@ function RSWorldMap:AcquirePin(pinTemplate, ...)
 	if (not pinTemplate) then
 		return
 	end
-	
+
 	if (not self.pinPools[pinTemplate]) then
 		local pinTemplateType = self:GetPinTemplateType(pinTemplate);
 		self.pinPools[pinTemplate] = CreateFramePool(pinTemplateType, self:GetMapFrame(), pinTemplate, OnPinReleased);
 	end
-	
+
 	local pin, newPin = self.pinPools[pinTemplate]:Acquire();
-	
+
 	if (newPin) then
 		pin:OnLoad()
 	end
-	
+
 	pin:OnAcquired(...);
 	pin.pinTemplate = pinTemplate
 	pin:Show();
-	
+
 	return pin
 end
 
@@ -234,10 +234,10 @@ function RSWorldMap:CreatePlayerPin()
 	local lastX, lastY, lastScale, lastFacing
     local function OnUpdateHandler(self, elapsed)
     	if not WorldMapFrame or not WorldMapFrame:IsShown() then return end
-    
+
         local mapID = RSWorldMap:GetMapID()
         if not mapID then return end
-        
+
         local pos = C_Map.GetPlayerMapPosition(mapID, "player")
         if not pos then 
             pin:Hide()
@@ -245,7 +245,7 @@ function RSWorldMap:CreatePlayerPin()
         else
             pin:Show() 
         end
-        
+
         local scale = (1.0 / WorldMapFrame:GetCanvasScale())
         if (scale ~= lastScale) then
             self:SetScale(scale)
@@ -255,7 +255,7 @@ function RSWorldMap:CreatePlayerPin()
         local width, height = canvas:GetWidth(), canvas:GetHeight()
         local x = (pos.x * width) / scale
         local y = -(pos.y * height) / scale
-        
+
         if (x ~= lastX or y ~= lastY) then
             self:SetPoint("CENTER", canvas, "TOPLEFT", x, y)
             lastX, lastY = x, y
@@ -267,7 +267,7 @@ function RSWorldMap:CreatePlayerPin()
             lastFacing = facing
         end
     end
-    
+
     local function UpdatePinState()
     	if (not WorldMapFrame:IsShown() or IsInInstance()) then
             pin:Hide()
@@ -278,7 +278,7 @@ function RSWorldMap:CreatePlayerPin()
         pin:Show()
         pin:SetScript("OnUpdate", OnUpdateHandler)
     end
-    
+
     EventRegistry:RegisterCallback("MapCanvas.MapSet", function(_, mapID)
         UpdatePinState()
     end)
@@ -286,7 +286,7 @@ function RSWorldMap:CreatePlayerPin()
     self.mapFrame:HookScript("OnShow", function()
         UpdatePinState()
     end)
-    
+
     self.mapFrame:HookScript("OnHide", function()
         pin:Hide()
         pin:SetScript("OnUpdate", nil)

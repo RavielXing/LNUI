@@ -1,4 +1,3 @@
-
 local type = type
 local InCombatLockdown = InCombatLockdown
 

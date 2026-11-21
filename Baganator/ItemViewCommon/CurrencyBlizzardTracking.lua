@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local isSyncing = false
@@ -61,15 +60,13 @@ function addonTable.ItemViewCommon.SyncCurrenciesTrackedWithBlizzard()
 
   ApplyBlizzard()
 
-  -- Update currencies when they are watched/unwatched in Blizz UI
   EventRegistry:RegisterCallback("TokenFrame.OnTokenWatchChanged", function()
     ApplyBlizzard()
   end)
-  -- Needed to get currencies to load correctly on classic versions of WoW
+
   addonTable.Utilities.OnAddonLoaded("Blizzard_TokenUI", function()
     ApplyBlizzard()
 
-    -- Wrath Classic
     if ManageBackpackTokenFrame then
       hooksecurefunc("ManageBackpackTokenFrame", function()
         ApplyBlizzard()
@@ -81,7 +78,7 @@ end
 function addonTable.ItemViewCommon.SetCurrencyTrackedBlizzard(toTrackCurrencyID, state)
   if Syndicator.Constants.IsRetail or Syndicator.Constants.IsForever then
     C_CurrencyInfo.SetCurrencyBackpackByID(toTrackCurrencyID, state)
-  else -- Only versions of classic with currency (due to checks earlier)
+  else
     local index = 0
     while index < GetCurrencyListSize() do
       index = index + 1

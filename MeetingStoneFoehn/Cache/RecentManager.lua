@@ -1,3 +1,4 @@
+-- 最近玩友里一次活动的记录：一个activityCode挂一批玩家。
 BuildEnv(...)
 
 RecentManager = Addon:NewClass('RecentManager', Object)
@@ -14,6 +15,10 @@ RecentManager:InitAttr{
     'ActivityCode',
 }
 
+-- players是这次活动记过的人（数组，面板按它列）。byName按名字认人、inList认“这个对象在不在数组里”，
+-- 组队时每个队员都要查一次（Recent:CacheRecent，2秒一轮），别每次从头扫整张数组。
+-- 同名的人数组里可能有两条（老存档），byName只记数组里靠前的那条，跟原来从头扫拿到的是同一条。
+-- 名字读不到（nil）的不进byName，照旧从头扫。
 function RecentManager:Constructor(activityCode)
     self.players = {}
     self.byName = {}
@@ -51,6 +56,7 @@ function RecentManager:AddUnit(player)
     return tinsert(self.players, player)
 end
 
+-- 删掉以后，同名的如果还剩别的条目，byName换成数组里最靠前的那条（不然按名字就查不到它了）。
 function RecentManager:RemoveUnit(player)
     if not self.inList[player] then
         return

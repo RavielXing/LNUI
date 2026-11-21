@@ -1,4 +1,3 @@
-
 local _, addon = ...
 local ICON_SIZE = addon.TUNING.iconSize
 local TEXT_REFRESH = addon.TUNING.textRefresh

@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Group = ns.Group
@@ -20,15 +17,7 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
-
 local map = Map({id = 207, settings = true})
-
--------------------------------------------------------------------------------
------------------------------------- GROUPS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.groups.FUNGAL_FRENZY = Group('fungal_frenzy', 134528, {
     defaults = ns.GROUP_HIDDEN,
@@ -65,49 +54,41 @@ ns.groups.BROODMOTHER = Group('broodmother', 433446, {
     label = '{achievement:5447}'
 })
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
-
 local Aeonaxx = Class('Aeonaxx', Rare, {
     id = 50062,
     fgroup = 'aeonaxx',
     rewards = {Mount({item = 63042, id = 393})}
 })
 
-map.nodes[42004360] = Aeonaxx() -- Spawn Point North West
-map.nodes[43005080] = Aeonaxx() -- Spawn Point West
-map.nodes[49105560] = Aeonaxx() -- Spawn Point Center
-map.nodes[50506350] = Aeonaxx() -- Spawn Point South
-map.nodes[53703970] = Aeonaxx() -- Spawn Point North East
-map.nodes[55005410] = Aeonaxx() -- Spawn Point East
+map.nodes[42004360] = Aeonaxx()
+map.nodes[43005080] = Aeonaxx()
+map.nodes[49105560] = Aeonaxx()
+map.nodes[50506350] = Aeonaxx()
+map.nodes[53703970] = Aeonaxx()
+map.nodes[55005410] = Aeonaxx()
 
 map.nodes[37608160] = Rare({
     id = 50059,
     rewards = {Transmog({item = 67237, slot = L['cloth']})},
     pois = {POI({32807640, 39208360, 43208660, 45808420})}
-}) -- Golgarok
+})
 
 map.nodes[61202260] = Rare({
     id = 49822,
     rewards = {Pet({item = 64494, id = 279})},
     pois = {POI({58402560})}
-}) -- Jadefang
+})
 
 map.nodes[55202440] = Rare({
     id = 50060,
     rewards = {Transmog({item = 67238, slot = L['plate']})}
-}) -- Terborus
+})
 
 map.nodes[43106080] = RareElite({
     id = 50061,
     rewards = {Transmog({item = 69876, slot = L['mail']})},
     pois = {Path({ns.poi.Circle({origin = 50005250, radius = 9})})}
-}) -- Xariona
-
--------------------------------------------------------------------------------
--------------------------------- FUNGAL FRENZY --------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[58301342] = Collectible({
     id = 43804,
@@ -126,7 +107,7 @@ map.nodes[58301342] = Collectible({
                 67664553, 68474510, 70514052, 69964098, 70164116, 70104220,
                 69924162, 69674154
             }
-        }), -- Shrinkshroom
+        }),
         POI({
             color = 'Red',
             size = 0.5,
@@ -137,7 +118,7 @@ map.nodes[58301342] = Collectible({
                 77624847, 77634370, 77634513, 77674341, 77764047, 77775098,
                 77814567, 78053889, 78174957, 78184792, 78424764
             }
-        }), -- Poolstool
+        }),
         POI({
             color = 'Blue',
             size = 0.5,
@@ -149,7 +130,7 @@ map.nodes[58301342] = Collectible({
                 70915011, 71113027, 71724521, 74135185, 74513752, 75314349,
                 76604439, 77124459, 75373822
             }
-        }), -- Shuffletruffle
+        }),
         POI({
             color = 'LightBlue',
             size = 0.5,
@@ -160,7 +141,7 @@ map.nodes[58301342] = Collectible({
                 73513595, 73893655, 74934977, 75385315, 76035238, 76294901,
                 76724605, 76734635
             }
-        }) -- Trapcap
+        })
     }
 })
 
@@ -171,8 +152,8 @@ map.nodes[55371414] = Collectible({
     note = L['rock_lover_note'],
     group = ns.groups.ROCK_LOVER,
     rewards = {
-        Achievement({id = 5449, criteria = {id = 15644, qty = true}}), -- Rock Lover
-        Pet({item = 60869, id = 265}) -- Pebble
+        Achievement({id = 5449, criteria = {id = 15644, qty = true}}),
+        Pet({item = 60869, id = 265})
     },
     pois = {
         Path({
@@ -181,7 +162,7 @@ map.nodes[55371414] = Collectible({
             64082798, 62812727, 62162731, 61182668, 60072634, 59102615, 58402560
         }), POI({58402560}), POI({63072089, icon = 136024, size = 0.8})
     }
-}) -- Pyrite Stonetender
+})
 
 map.nodes[59591404] = Collectible({
     id = 44973,
@@ -189,22 +170,18 @@ map.nodes[59591404] = Collectible({
     quest = 28390,
     group = {ns.groups.GLOP_FAMILY, ns.groups.FUNGALOPHOBIA},
     rewards = {
-        Achievement({id = 5446, criteria = {id = 15640, qty = true}}), -- The Glop Family Line
-        Achievement({id = 5445}) -- Fungalophobia
+        Achievement({id = 5446, criteria = {id = 15640, qty = true}}),
+        Achievement({id = 5445})
     }
-}) -- Ruberick
+})
 
 map.nodes[54581430] = Collectible({
     id = 43806,
     icon = 433446,
     quest = 28391,
     group = ns.groups.BROODMOTHER,
-    rewards = {Achievement({id = 5447})} -- My Very Own Broodmother
-}) -- Terrath the Steady
-
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
+    rewards = {Achievement({id = 5447})}
+})
 
 map.nodes[57401100] = Safari.AmethystShaleHatchling({
     pois = {
@@ -217,7 +194,7 @@ map.nodes[57401100] = Safari.AmethystShaleHatchling({
             71606280, 72006400, 73606440, 74405120, 74605120
         })
     }
-}) -- Amethyst Shale Hatchling
+})
 
 map.nodes[69603860] = Safari.TopazShaleHatchling({
     pois = {
@@ -230,11 +207,11 @@ map.nodes[69603860] = Safari.TopazShaleHatchling({
             73206120, 73406200, 73806000, 73806420, 74206140, 74206160
         })
     }
-}) -- Topaz Shale Hatchling
+})
 
 map.nodes[56808480] = Safari.TwilightBeetle({
     pois = {POI({59603800, 60404600, 61603160, 63003020})}
-}) -- Twilight Beetle
+})
 
 map.nodes[63405440] = Safari.TwilightSpider({
     pois = {
@@ -245,11 +222,7 @@ map.nodes[63405440] = Safari.TwilightSpider({
             64403360, 64603240, 64603400
         })
     }
-}) -- Twilight Spider
-
--------------------------------------------------------------------------------
--------------------------------- MISCELLANEOUS --------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[49275030] = ns.node.Node({
     label = L['portal_to_therazane'],

@@ -1,4 +1,3 @@
-
 local cfgreg = LibStub("AceConfigRegistry-3.0")
 
 local MAJOR, MINOR = "AceConfigCmd-3.0", 14
@@ -198,6 +197,7 @@ local function showhelp(info, inputpos, tab, depth, noHead)
 		local v = refTbl[k]
 		if not checkhidden(info, inputpos, v) then
 			if v.type ~= "description" and v.type ~= "header" then
+
 				local name, desc = v.name, v.desc
 				if type(name) == "function" then
 					name = callfunction(info, v, 'name')
@@ -306,9 +306,11 @@ local function handle(info, inputpos, tab, depth, retfalse)
 				info[depth+1] = k
 				if handle(info, inputpos, v, depth+1, true)==false then
 					info[depth+1] = nil
+
 				else
 					return
 				end
+
 			elseif strlower(arg)==strlower(k:gsub(" ", "_")) then
 				info[depth+1] = k
 				return handle(info,nextpos,v,depth+1)
@@ -316,11 +318,13 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		end
 
 		if retfalse then
+
 			info.handler,info.handler_at = oldhandler,oldhandler_at
 			info.set,info.set_at = oldset,oldset_at
 			info.get,info.get_at = oldget,oldget_at
 			info.func,info.func_at = oldfunc,oldfunc_at
 			info.validate,info.validate_at = oldvalidate,oldvalidate_at
+
 			return false
 		end
 
@@ -331,6 +335,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 	local strInput = strsub(info.input,inputpos);
 
 	if tab.type=="execute" then
+
 		do_final(info, inputpos, tab, "func")
 
 	elseif tab.type=="input" then
@@ -347,12 +352,14 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", strInput)
 
 	elseif tab.type=="toggle" then
+
 		local b
 		local str = strtrim(strlower(strInput))
 		if str=="" then
 			b = callmethod(info, inputpos, tab, "get")
 
 			if tab.tristate then
+
 				if b then
 					b = nil
 				elseif b == nil then
@@ -382,6 +389,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", b)
 
 	elseif tab.type=="range" then
+
 		local val = tonumber(strInput)
 		if not val then
 			usererr(info, inputpos, "'"..strInput.."' - "..L["expected number"])
@@ -402,6 +410,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", val)
 
 	elseif tab.type=="select" then
+
 		local str = strtrim(strlower(strInput))
 
 		local values = tab.values
@@ -442,6 +451,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", str)
 
 	elseif tab.type=="multiselect" then
+
 		local str = strtrim(strlower(strInput))
 
 		local values = tab.values
@@ -467,7 +477,9 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 		local sels = {}
 		for v in str:gmatch("[^ ]+") do
+
 			local opt, val = v:match('(.+)=(.+)')
+
 			if not opt then
 				opt = v
 			end
@@ -488,6 +500,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 			if val then
 				if val == L["on"] or val == L["off"] or (tab.tristate and val == L["default"]) then
+
 					sels[opt] = val
 				else
 					if tab.tristate then
@@ -498,6 +511,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 					return
 				end
 			else
+
 				sels[opt] = true
 			end
 		end
@@ -506,9 +520,11 @@ local function handle(info, inputpos, tab, depth, retfalse)
 			local newval
 
 			if (val == true) then
+
 				local b = callmethod(info, inputpos, tab, "get", opt)
 
 				if tab.tristate then
+
 					if b then
 						b = nil
 					elseif b == nil then
@@ -521,6 +537,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 				end
 				newval = b
 			else
+
 				if val==L["on"] then
 					newval = true
 				elseif val==L["off"] then
@@ -534,8 +551,10 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		end
 
 	elseif tab.type=="color" then
+
 		local str = strtrim(strlower(strInput))
 		if str == "" then
+
 			return
 		end
 
@@ -550,8 +569,10 @@ local function handle(info, inputpos, tab, depth, retfalse)
 
 		if hasAlpha then
 			if str:len() == 8 and str:find("^%x*$")  then
+
 				r,g,b,a = tonumber(str:sub(1, 2), 16) / 255, tonumber(str:sub(3, 4), 16) / 255, tonumber(str:sub(5, 6), 16) / 255, tonumber(str:sub(7, 8), 16) / 255
 			else
+
 				r,g,b,a = str:match("^([%d%.]+) ([%d%.]+) ([%d%.]+) ([%d%.]+)$")
 				r,g,b,a = tonumber(r), tonumber(g), tonumber(b), tonumber(a)
 			end
@@ -561,19 +582,24 @@ local function handle(info, inputpos, tab, depth, retfalse)
 			end
 
 			if r >= 0.0 and r <= 1.0 and g >= 0.0 and g <= 1.0 and b >= 0.0 and b <= 1.0 and a >= 0.0 and a <= 1.0 then
+
 			elseif r >= 0 and r <= 255 and g >= 0 and g <= 255 and b >= 0 and b <= 255 and a >= 0 and a <= 255 then
+
 				r = r / 255
 				g = g / 255
 				b = b / 255
 				a = a / 255
 			else
+
 				usererr(info, inputpos, format(L["'%s' - values must all be either in the range 0..1 or 0..255."], str))
 			end
 		else
 			a = 1.0
 			if str:len() == 6 and str:find("^%x*$") then
+
 				r,g,b = tonumber(str:sub(1, 2), 16) / 255, tonumber(str:sub(3, 4), 16) / 255, tonumber(str:sub(5, 6), 16) / 255
 			else
+
 				r,g,b = str:match("^([%d%.]+) ([%d%.]+) ([%d%.]+)$")
 				r,g,b = tonumber(r), tonumber(g), tonumber(b)
 			end
@@ -582,11 +608,14 @@ local function handle(info, inputpos, tab, depth, retfalse)
 				return
 			end
 			if r >= 0.0 and r <= 1.0 and g >= 0.0 and g <= 1.0 and b >= 0.0 and b <= 1.0 then
+
 			elseif r >= 0 and r <= 255 and g >= 0 and g <= 255 and b >= 0 and b <= 255 then
+
 				r = r / 255
 				g = g / 255
 				b = b / 255
 			else
+
 				usererr(info, inputpos, format(L["'%s' - values must all be either in the range 0-1 or 0-255."], str))
 			end
 		end
@@ -594,8 +623,10 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", r,g,b,a)
 
 	elseif tab.type=="keybinding" then
+
 		local str = strtrim(strlower(strInput))
 		if str == "" then
+
 			return
 		end
 		local value = keybindingValidateFunc(str:upper())
@@ -607,6 +638,7 @@ local function handle(info, inputpos, tab, depth, retfalse)
 		do_final(info, inputpos, tab, "set", value)
 
 	elseif tab.type=="description" then
+
 	else
 		err(info, inputpos, "unknown options table item type '"..tostring(tab.type).."'")
 	end

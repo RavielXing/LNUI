@@ -1,4 +1,3 @@
-
 local MASQUE, Core = ...
 
 assert(LibStub, MASQUE.." requires LibStub.")

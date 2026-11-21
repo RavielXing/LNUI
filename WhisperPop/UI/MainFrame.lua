@@ -1,4 +1,3 @@
-
 local format = format
 local CreateFrame = CreateFrame
 local IsShiftKeyDown = IsShiftKeyDown

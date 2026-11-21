@@ -463,7 +463,7 @@ function InitializeTooltip(tooltip, key)
     	if (not libTipTooltip) then
     		libTipTooltip = CreateFrame("GameTooltip", "LibQTipTooltip", UIParent, "GameTooltipTemplate")
         end
-        
+
         local backdrop = libTipTooltip:GetBackdrop()
         tooltip:SetBackdrop(backdrop)
 
@@ -1251,7 +1251,7 @@ function SetFrameScript(frame, script, func, arg)
             frame:SetScript(script, nil)
         end
     end
-	
+
 	if script == "OnEvent" then
 		if func then
 			frame:RegisterEvent("MODIFIER_STATE_CHANGED")
@@ -1375,7 +1375,7 @@ end
 
 local function GetTipAnchor(frame, original)
     local x, y = frame:GetCenter()
-    
+
     if (original) then
 		if not x or not y then return "TOPLEFT", "BOTTOMLEFT" end
 		local hhalf = (x > UIParent:GetWidth() * 2 / 3) and "RIGHT" or (x < UIParent:GetWidth() / 3) and "LEFT" or "LEFT"

@@ -1,5 +1,4 @@
-﻿
-local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Progress', 'zhTW')
+﻿local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Progress', 'zhTW')
 if not L then return end
 
 L.GoldGoal = "金錢目標數量"

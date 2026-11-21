@@ -314,9 +314,15 @@ local function CreatePanel()
         local configs = cb.GetAllButtonConfigs and cb:GetAllButtonConfigs() or {}
         local y, col = -70, 0
 
+        -- 繁体/英文客户端没有大脚世界频道：列表不显示该行，全选/全不选也不写这个键
+        local worldUnsupported = _G.LNuiChat_IsWorldChannelSupported
+            and not _G.LNuiChat_IsWorldChannelSupported()
+
         all:SetScript("OnClick", function()
             for _, cfg in ipairs(configs) do
-                if cb.SetButtonVisible then cb:SetButtonVisible(cfg.key, true) end
+                if cfg.key ~= "world" or not worldUnsupported then
+                    if cb.SetButtonVisible then cb:SetButtonVisible(cfg.key, true) end
+                end
             end
             for _, box in pairs(f.boxes) do
                 if box and box.SetChecked then box:SetChecked(true) end
@@ -325,7 +331,9 @@ local function CreatePanel()
 
         none:SetScript("OnClick", function()
             for _, cfg in ipairs(configs) do
-                if cb.SetButtonVisible then cb:SetButtonVisible(cfg.key, false) end
+                if cfg.key ~= "world" or not worldUnsupported then
+                    if cb.SetButtonVisible then cb:SetButtonVisible(cfg.key, false) end
+                end
             end
             for _, box in pairs(f.boxes) do
                 if box and box.SetChecked then box:SetChecked(false) end
@@ -336,37 +344,30 @@ local function CreatePanel()
         local rowHeight = 26
 
         for _, cfg in ipairs(configs) do
-            local x = 20 + col * colWidth
+            if cfg.key ~= "world" or not worldUnsupported then
+                local x = 20 + col * colWidth
 
-            local box = CreateFrame("CheckButton", "LNSet_"..cfg.key, content, "InterfaceOptionsCheckButtonTemplate")
-            box:SetPoint("TOPLEFT", x, y)
-            box:SetSize(22, 22)
+                local box = CreateFrame("CheckButton", "LNSet_"..cfg.key, content, "InterfaceOptionsCheckButtonTemplate")
+                box:SetPoint("TOPLEFT", x, y)
+                box:SetSize(22, 22)
 
-            local lbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-            lbl:SetPoint("LEFT", box, "RIGHT", 3, 0)
-            local worldUnsupported = (cfg.key == "world")
-                and _G.LNuiChat_IsWorldChannelSupported
-                and not _G.LNuiChat_IsWorldChannelSupported()
-            lbl:SetText(L(NAMES[cfg.key] or cfg.text) .. " (" .. cfg.key .. ")"
-                .. (worldUnsupported and ("  " .. L("（当前客户端无此频道）")) or ""))
-            lbl:SetFontObject("GameFontHighlightSmall")
+                local lbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+                lbl:SetPoint("LEFT", box, "RIGHT", 3, 0)
+                lbl:SetText(L(NAMES[cfg.key] or cfg.text) .. " (" .. cfg.key .. ")")
+                lbl:SetFontObject("GameFontHighlightSmall")
 
-            box.key = cfg.key
-            box:SetScript("OnClick", function(self)
-                local checked = self:GetChecked()
-                local bar = GetChannelBar()
-                if bar and bar.SetButtonVisible then bar:SetButtonVisible(self.key, checked) end
-            end)
+                box.key = cfg.key
+                box:SetScript("OnClick", function(self)
+                    local checked = self:GetChecked()
+                    local bar = GetChannelBar()
+                    if bar and bar.SetButtonVisible then bar:SetButtonVisible(self.key, checked) end
+                end)
 
-            if worldUnsupported then
-                box:Disable()
-                box:SetChecked(false)
+                f.boxes[cfg.key] = box
+
+                col = col + 1
+                if col >= 4 then col = 0; y = y - rowHeight end
             end
-
-            f.boxes[cfg.key] = box
-
-            col = col + 1
-            if col >= 4 then col = 0; y = y - rowHeight end
         end
 
         if col > 0 then y = y - rowHeight end

@@ -1,4 +1,3 @@
-
 local CallbackHandler = LibStub("CallbackHandler-1.0")
 
 local MAJOR, MINOR = "NumyAceEvent-3.0", 2

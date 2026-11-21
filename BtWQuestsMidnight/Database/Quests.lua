@@ -1,4 +1,3 @@
-
 BtWQuestsDatabase:AddQuestsTable({
     [86509] = {
         name = "Friend or Fiend",

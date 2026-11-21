@@ -1,4 +1,3 @@
-
 local AceGUI = LibStub("AceGUI-3.0")
 
 local min, max, floor = math.min, math.max, math.floor
@@ -137,6 +136,7 @@ do
 
 	local function OnAcquire(self)
 		self.frame:SetParent(UIParent)
+
 	end
 
 	local function OnRelease(self)

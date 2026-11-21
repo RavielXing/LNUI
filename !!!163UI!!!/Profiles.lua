@@ -1,4 +1,3 @@
-
 local _, _NS = ...
 local L = _NS.L
 U1Profiles = {}

@@ -1,17 +1,32 @@
 local _, SELFAQ = ...
 
-local merge = SELFAQ.merge
-local initSV = SELFAQ.initSV
 local L = SELFAQ.L
 
-SELFAQ.version = "1.0.1"
+SELFAQ.version = "1.0.2"
 
-SELFAQ.enableDebug = false
+SELFAQ.defaultFont = [[Fonts\FRIZQT__.TTF]]
 
 SELFAQ.player = UnitName("player")
 
 SELFAQ.slots = {}
 SELFAQ.slotFrames = {}
+SELFAQ.dropButtons = {}
+SELFAQ.dropPool = {}
+
+SELFAQ.defaults = {
+    x = 600,--lnui
+    y = -200,--lnui
+    point = "CENTER",
+    locked = false,
+    enableItemBar = true,
+    enableItemBarSlot = { [13] = true, [14] = true },
+    barZoom = 1,--lnui，大小
+    buttonSpacingNew = 5,
+    hideBackdrop = false,
+    hotkeyFontSize = 8,
+    fontPath = SELFAQ.defaultFont,
+    enableTooltip = false,
+}
 
 SELFAQ.slotToName = {
 	[1] = L["Head"],

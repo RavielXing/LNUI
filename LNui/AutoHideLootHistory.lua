@@ -1,4 +1,3 @@
-
 U1PLUG["AutoHideLootHistory"] = function()
 
 local frame = CreateFrame("Frame")

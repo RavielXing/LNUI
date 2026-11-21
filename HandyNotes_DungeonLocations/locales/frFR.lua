@@ -71,4 +71,3 @@ Utilisez l'icône grise pour les donjons et les raids qui sont verrouillés sous
 L["Use Lockout Alpha"] = "Utiliser le verrouillage Alpha"
 L["Zone Alpha"] = "Zone Alpha"
 L["Zone Scale"] = "Zone échelle"
-

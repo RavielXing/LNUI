@@ -1,4 +1,3 @@
-
 local REVISION = 21;
 if (type(AzDropDown) == "table") and (AzDropDown.vers >= REVISION) then
 	return;

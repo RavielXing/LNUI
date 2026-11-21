@@ -1741,6 +1741,18 @@ local presets = {
   },
 }
 
+local legacyPresets = {
+  ["delvers-bounty"] = true,
+  ["brawl-weekly"] = true,
+}
+
+local function DefaultPresetEnable(key, entry)
+  if entry.expansion then
+    return entry.expansion >= SI.DefaultShowExpansion
+  end
+  return not legacyPresets[key]
+end
+
 local function UpdateQuestStore(store, questID)
   wipe(store)
 
@@ -1940,9 +1952,9 @@ function Module:OnInitialize()
     }
   end
 
-  for key in pairs(presets) do
+  for key, entry in pairs(presets) do
     if type(SI.db.Progress.Enable[key]) ~= "boolean" then
-      SI.db.Progress.Enable[key] = true
+      SI.db.Progress.Enable[key] = DefaultPresetEnable(key, entry)
     end
 
     if type(SI.db.Progress.Order[key]) ~= "number" then
@@ -1989,6 +2001,13 @@ function Module:OnInitialize()
       SI.db.Progress.Enable[map[i]] = SI.db.Tooltip["Progress" .. i]
     end
     SI.db.Tooltip["Progress" .. i] = nil
+  end
+
+  if not SI.db.ProgressExpansionApplied then
+    for key, entry in pairs(presets) do
+      SI.db.Progress.Enable[key] = DefaultPresetEnable(key, entry)
+    end
+    SI.db.ProgressExpansionApplied = true
   end
 
   for _, db in pairs(SI.db.Toons) do

@@ -1,4 +1,3 @@
-
 function u1copy(fromTable, toTable)
     toTable = toTable or {}
     if not fromTable then return end

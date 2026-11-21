@@ -51,7 +51,7 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		else
 			RSConfigDB.SetDefaultContainerFilter(RSConstants.ENTITY_FILTER_ALL)
 		end
-		
+
 		local fixContainerFilters = RSRoutines.LoopRoutineNew()
 		fixContainerFilters:Init(
 			function() return private.db.general.filteredContainers end,
@@ -78,7 +78,7 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		else
 			RSConfigDB.SetDefaultNpcFilter(RSConstants.ENTITY_FILTER_ALL)
 		end
-		
+
 		local fixNpcFilters = RSRoutines.LoopRoutineNew()
 		fixNpcFilters:Init(
 			function() return private.db.general.filteredRares end,
@@ -104,7 +104,7 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		else
 			RSConfigDB.SetDefaultEventFilter(RSConstants.ENTITY_FILTER_ALL)
 		end
-		
+
 		local fixEventFilters = RSRoutines.LoopRoutineNew()
 		fixEventFilters:Init(
 			function() return private.db.general.filteredEvents end,
@@ -130,7 +130,7 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		else
 			RSConfigDB.SetDefaultZoneFilter(RSConstants.ENTITY_FILTER_ALL)
 		end
-		
+
 		local fixZoneFilters = RSRoutines.LoopRoutineNew()
 		fixZoneFilters:Init(
 			function() return private.db.general.filteredZones end,
@@ -149,7 +149,7 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		)
 		table.insert(routines, fixZoneFilters)
 	end
-	
+
 	if (RSUtils.GetTableLength(private.dbglobal.custom_npcs) > 0) then
 		local needFix = false
 		for customNpcID, customNpcInfo in pairs (private.dbglobal.custom_npcs) do
@@ -158,7 +158,7 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 				break;
 			end
 		end
-		
+
 		if (needFix) then
 			local fixCustomNpcs = RSRoutines.LoopRoutineNew()
 			fixCustomNpcs:Init(
@@ -180,7 +180,7 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 							customNpcInfo.y = RSUtils.Rpad(tostring(customNpcInfo.y):gsub('(0%.)',''), 4, '0')
 						end
 					end
-					
+
 					private.dbglobal.custom_npcs[customNpcID] = customNpcInfo
 				end, 
 				function(context)			
@@ -209,11 +209,11 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 			end, 
 			function(context)
 				RSLogger:PrintDebugMessage("RSDataBaseFixes: Dividida alreadyFound DB")
-					
+
 				for _, entityID in ipairs(idsRemove) do
 					private.dbglobal.rares_found[entityID] = nil
 				end
-				
+
 				RSLogger:PrintDebugMessage("RSDataBaseFixes: Limpiado alreadyFound (rares) DB")
 			end
 		)

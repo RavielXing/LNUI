@@ -64,9 +64,6 @@ do
     body:SetJustifyH("CENTER")
 
     local GAP_TEXT_BUTTON, GAP_BUTTON = 12, 8
-    local BTN_PAD_X, BTN_PAD_Y = 40, 12
-    local BTN_MIN_W, BTN_MAX_W = 410, 560
-    local BTN_MIN_H = 26
     local buttons = {}
     local function rebuild(activeList)
         for _, b in ipairs(buttons) do b:Hide(); b:SetParent(nil) end
@@ -76,39 +73,18 @@ do
             local label = e.label .. (e.recommended and RECOMMEND or "")
             tinsert(names, "  " .. (e.recommended and "|cff00ff00" or "|cffff0000") .. label .. "|r")
         end
-
-        local widest, buttonsH = 0, 0
-        for _, entry in ipairs(activeList) do
-            local btn = CreateFrame("Button", nil, dlg, "UIPanelButtonTemplate")
-            local label = entry.label .. (entry.recommended and RECOMMEND or "")
-            if entry.recommended then label = "|cff00ff00" .. label .. "|r" end
-            btn:SetText((LOCALE_zhCN and "只开启 " or "只開啟 ") .. label)
-            local text = btn:GetFontString()
-            local textW, textH = text:GetStringWidth(), text:GetStringHeight()
-            local btnW = math.min(math.max(textW + BTN_PAD_X, BTN_MIN_W), BTN_MAX_W)
-            if textW + BTN_PAD_X > BTN_MAX_W then
-                text:SetWidth(BTN_MAX_W - BTN_PAD_X)
-                text:SetJustifyH("CENTER")
-                textH = text:GetStringHeight()
-            end
-            local btnH = math.max(textH + BTN_PAD_Y, BTN_MIN_H)
-            btn:SetSize(btnW, btnH)
-            widest = math.max(widest, btnW)
-            buttonsH = buttonsH + btnH
-            tinsert(buttons, btn)
-        end
-
-        local nextW = math.max(420, widest + 40)
-        dlg:SetWidth(nextW)
-        body:SetWidth(nextW - 30)
         body:SetText(LOCALE_zhCN and
             table.concat(names, "\n") ..
             "\n\n同时开启可能出现重复弹窗、组队申请与邀请错乱。\n点下面按钮只保留对应插件，其余将被关闭并自动重载："
             or table.concat(names, "\n") ..
             "\n\n同時開啟可能出現重複彈窗、組隊申請與邀請錯亂。\n點下面按鈕只保留對應插件，其餘將被關閉並自動重載：")
         local anchor = body
-        for i, btn in ipairs(buttons) do
-            local entry = activeList[i]
+        for _, entry in ipairs(activeList) do
+            local btn = CreateFrame("Button", nil, dlg, "UIPanelButtonTemplate")
+            btn:SetSize(390, 22)
+            local label = entry.label .. (entry.recommended and RECOMMEND or "")
+            if entry.recommended then label = "|cff00ff00" .. label .. "|r" end
+            btn:SetText((LOCALE_zhCN and "只开启 " or "只開啟 ") .. label)
             btn:SetPoint("TOP", anchor, "BOTTOM", 0, -(anchor == body and GAP_TEXT_BUTTON or GAP_BUTTON))
             anchor = btn
             btn:SetScript("OnClick", function()
@@ -126,8 +102,9 @@ do
                 dlg:Hide()
                 ReloadUI()
             end)
+            tinsert(buttons, btn)
         end
-        dlg:SetHeight(46 + body:GetStringHeight() + GAP_TEXT_BUTTON + buttonsH + (#activeList - 1) * GAP_BUTTON + 14)
+        dlg:SetHeight(46 + body:GetStringHeight() + GAP_TEXT_BUTTON + #activeList * 22 + (#activeList - 1) * GAP_BUTTON + 14)
     end
 
     local function checkConflict()

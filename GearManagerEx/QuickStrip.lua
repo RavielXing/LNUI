@@ -22,7 +22,6 @@ local UIErrorsFrame = UIErrorsFrame
 local _, addon = ...
 local L = addon.L
 local DURASLOTS = { 16, 17, 18, 5, 7, 1, 3, 8, 10, 6, 9 }
-local DURASLOTS_MAP = {} for _,v in ipairs(DURASLOTS) do DURASLOTS_MAP[v] = true end
 local lastOpt = 0
 
 local function IsEquippableSlot(slot)
@@ -31,7 +30,7 @@ end
 
 local function GetItemLocked()
     local bag, slot
-    for bag = 0, 4 do
+    for bag = 0, NUM_BAG_SLOTS do
         for slot = 1, GetContainerNumSlots(bag) do
             if select(3, GetContainerItemInfo(bag, slot)) then
                 return bag, slot
@@ -43,7 +42,7 @@ end
 local function GetAvailableBags()
     local bags = {}
     local i
-    for i = 0, 4 do
+    for i = 0, NUM_BAG_SLOTS do
         local slots, family = GetContainerNumFreeSlots(i)
         bags[i] = (family == 0) and slots or 0
     end
@@ -52,7 +51,7 @@ end
 
 local function GetFirstAvailableBag(bags)
     local i
-    for i = 0, 4 do
+    for i = 0, NUM_BAG_SLOTS do
         if bags[i] > 0 then
             return i
         end
@@ -62,7 +61,7 @@ end
 local function FindContainerItem(lnk, allowLocked)
     if type(lnk) == "string" then
         local bag, slot
-        for bag = 0, 4 do
+        for bag = 0, NUM_BAG_SLOTS do
             for slot = 1, GetContainerNumSlots(bag) do
                 local _, _, locked, _, _, _, link = GetContainerItemInfo(bag, slot)
                 if (allowLocked or not locked) and link == lnk then
@@ -96,16 +95,27 @@ end
 local temp = {}
 local function StripOff()
     local count = 0
+    local stripAll = IsControlKeyDown() or IsShiftKeyDown()
     table.wipe(temp)
-    for i = 1, 17 do
-        local strip_all = IsControlKeyDown() or IsShiftKeyDown()
-        if i ~= 4 and (strip_all or DURASLOTS_MAP[i]) then
+
+    if stripAll then
+        for i = 1, 19 do
+            if i ~= 4 and i ~= 19 then
+                local lnk = GetInventoryItemLink("player", i)
+                if lnk and IsEquippableSlot(i) then
+                    temp[i] = lnk
+                end
+            end
+        end
+    else
+        for _, i in ipairs(DURASLOTS) do
             local lnk = GetInventoryItemLink("player", i)
-            if lnk and IsEquippableSlot(i) and (strip_all or GetInventoryItemDurability(i) or ((i==16 or i==17) and select(3, GetItemInfo(lnk))==6)) then
+            if lnk and IsEquippableSlot(i) and (GetInventoryItemDurability(i) or (((i == 16 or i == 17 or i == 18) and select(3, GetItemInfo(lnk)) == 6))) then
                 temp[i] = lnk
             end
         end
     end
+
     local bags = GetAvailableBags()
     for i, lnk in pairs(temp) do
         local bag = GetFirstAvailableBag(bags)
@@ -142,6 +152,9 @@ local function WearBack()
                 if CursorHasItem() then
                     EquipCursorItem(inv)
                     count = count + 1
+                    if CursorHasItem() then
+                        ClearCursor()
+                    end
                 end
             end
         end
@@ -163,8 +176,8 @@ function addon:QuickStrip()
 
     ClearCursor()
     if VerifyStrippedDB() then
-        if(InCombatLockdown()) then
-            addon:Print(LOCALE_zhCN and "战斗中无法自动穿回, 请点击套装按钮或手工装备" or "戰鬥中無法自動穿回, 請點擊套裝按鈕或手工裝備", 1,1,0)
+        if InCombatLockdown() then
+            addon:Print(L["cannot wear back in combat"], 1, 1, 0)
         else
             addon:Print(format(L["wore back"], WearBack()))
         end

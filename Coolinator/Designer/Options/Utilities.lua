@@ -1,4 +1,3 @@
-
 local addonTable = select(2, ...)
 
 addonTable.Designer.Options.pixelStep = 0.5

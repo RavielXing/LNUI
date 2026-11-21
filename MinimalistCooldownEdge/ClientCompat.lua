@@ -1,4 +1,3 @@
-
 local addonName, ns = ...
 local Client = {}
 ns.ClientCompat = Client

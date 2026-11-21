@@ -1,4 +1,3 @@
-
 local MOD_NAME = ...;
 local PARENT_MOD_NAME = "TipTac";
 local TipTac = _G[PARENT_MOD_NAME];

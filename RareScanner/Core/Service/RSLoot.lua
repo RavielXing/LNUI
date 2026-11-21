@@ -97,7 +97,7 @@ local function IsConduitAlreadyCollected(itemID)
 	if (not itemID) then
 		return false;
 	end
-	
+
 	if (next(conduits) == nil) then
 		for conduitType = 0, 3 do
 			for _, collectionData in pairs(C_Soulbinds.GetConduitCollection(conduitType)) do
@@ -109,7 +109,7 @@ local function IsConduitAlreadyCollected(itemID)
 	elseif (conduits[itemID]) then
 		return true
 	end
-	
+
 	return false;
 end
 
@@ -127,10 +127,10 @@ local function IsFilteredByCategory(itemLink, itemID, itemClassID, itemSubClassI
 		if (IsToy(itemLink, itemID)) then
 			return false
 		end
-		
+
 		return true
 	end
-	
+
 	return false
 end
 
@@ -139,7 +139,7 @@ local function IsCollectionFiltered(type, entityID, itemID)
 	if (RSUtils.Contains(items, itemID)) then
 		return false
 	end
-	
+
 	RSLogger:PrintDebugMessageItemID(itemID, string.format("Item [%s]. Filtrado por estar ya conseguido o estar filtrado en el explorador", itemID))
 	return true
 end
@@ -149,7 +149,7 @@ function RSLoot.IsFiltered(entityID, itemID, itemLink, itemRarity, itemEquipLoc,
 		RSLogger:PrintDebugMessageItemID(itemID, string.format("Item [%s]. Filtrado por su calidad.", itemID))
 		return true
 	end
-	
+
 	if (RSConfigDB.GetItemFiltered(itemID)) then
 		RSLogger:PrintDebugMessageItemID(itemID, string.format("Item [%s]. Filtrado individualmente.", itemID))
 		return true
@@ -175,14 +175,14 @@ function RSLoot.IsFiltered(entityID, itemID, itemLink, itemRarity, itemEquipLoc,
 		RSLogger:PrintDebugMessageItemID(itemID, string.format("Item [%s]. Filtrado por no poder usarlo.", itemID))
 		return true;
 	end
-	
+
 	if (RSConfigDB.IsFilteringAnimaItems()) then
 		if (RSTooltipScanners.ScanLoot(itemLink, WORLD_QUEST_REWARD_FILTERS_ANIMA)) then
 			RSLogger:PrintDebugMessageItemID(itemID, string.format("Item [%s]. Filtrado por ser un objeto que da ánima.", itemID))
 			return true
 		end
 	end
-	
+
 	if (RSConfigDB.IsFilteringConduitItems()) then
 		if (C_Soulbinds.IsItemConduitByItemInfo(itemLink)) then
 			if (IsConduitAlreadyCollected(itemID)) then
@@ -197,7 +197,7 @@ function RSLoot.IsFiltered(entityID, itemID, itemLink, itemRarity, itemEquipLoc,
 			end
 		end
 	end
-	
+
 	if (RSConfigDB.IsFilteringByExplorerResults() and RSUtils.GetTableLength(RSCollectionsDB.GetAllEntitiesCollectionsLoot()) > 0) then
 		return IsCollectionFiltered(RSConstants.ITEM_SOURCE.NPC, entityID, itemID) and IsCollectionFiltered(RSConstants.ITEM_SOURCE.CONTAINER, entityID, itemID)
 	end
@@ -206,6 +206,6 @@ function RSLoot.IsFiltered(entityID, itemID, itemLink, itemRarity, itemEquipLoc,
 		RSLogger:PrintDebugMessageItemID(itemID, string.format("Item [%s]. Filtrado por su categoria.", itemID))
 		return true
 	end
-	
+
 	return false
 end

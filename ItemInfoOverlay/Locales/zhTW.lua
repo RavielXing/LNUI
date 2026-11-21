@@ -155,6 +155,7 @@ L["itemInfoOverlay.itemLevel.fontSize"] = "物品等級文字大小"
 L["itemInfoOverlay.itemLevel.title"] = "顯示物品等級"
 L["itemInfoOverlay.itemLevel.tooltip"] = "在物品圖示上顯示裝備類物品、套裝兌換物的物品等級\n\n傳奇鑰石的層數也會顯示在圖示上"
 L["itemInfoOverlay.itemType.alias"] = {
+
 }
 L["itemInfoOverlay.itemType.font"] = "物品分類字型"
 L["itemInfoOverlay.itemType.fontSize"] = "物品分類文字大小"

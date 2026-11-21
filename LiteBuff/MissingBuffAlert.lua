@@ -1,4 +1,3 @@
-
 local _, addon = ...
 local GetTime = GetTime
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost

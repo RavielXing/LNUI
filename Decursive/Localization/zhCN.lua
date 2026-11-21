@@ -1,4 +1,3 @@
-
 local addonName, T = ...;
 if not T._FatalError then
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {

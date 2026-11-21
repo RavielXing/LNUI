@@ -1,4 +1,3 @@
-
 local _, addon = ...
 local C_Spell = C_Spell
 local C_UnitAuras = C_UnitAuras

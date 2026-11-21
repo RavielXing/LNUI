@@ -1,4 +1,3 @@
-
 local IsShiftKeyDown = IsShiftKeyDown
 local min = min
 local max = max

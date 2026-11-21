@@ -1,4 +1,3 @@
-
 local containerFrameContainer = nil
 local combinedBagsContainerFrame = nil
 local bankFramePanel = nil

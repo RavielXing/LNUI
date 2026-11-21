@@ -9,7 +9,8 @@
 ## Category-zhTW: 界面
 ## Notes: Adds tabs to the right side of the professions window to switch between professions. command: /pst ?
 ## Author: BlueRaven
-## Version: 1.0.1
+## Version: 1.0.2
 ## SavedVariables: ProfessionSideTabsDB
+## OptionalDeps: Blizzard_Professions
 
 ProfessionSideTabs.lua

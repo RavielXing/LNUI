@@ -1,4 +1,3 @@
-
 local _, addon = ...
 BINDING_HEADER_LITEBUFF_MOUNT = "Intelli Mount";
 BINDING_NAME_LITEBUFF_MOUNT_NORMAL = "Intelli Favorite Mount";

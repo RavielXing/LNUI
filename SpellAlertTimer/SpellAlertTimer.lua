@@ -1,5 +1,4 @@
-﻿
-local addonName, ns = ...
+﻿local addonName, ns = ...
 if not DoesTemplateExist("CustomAuraContainerTemplate") then return end
 
 ns.Debug = false

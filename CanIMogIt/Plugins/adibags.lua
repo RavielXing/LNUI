@@ -1,4 +1,3 @@
-
 if C_AddOns.IsAddOnLoaded("AdiBags") then
 
     function AdiBagsItemButton_CIMIUpdateIcon(self)

@@ -1,4 +1,3 @@
-
 local STANDARD_TEXT_FONT = STANDARD_TEXT_FONT
 local GameTooltip = GameTooltip
 

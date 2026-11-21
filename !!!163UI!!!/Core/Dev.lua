@@ -218,7 +218,7 @@ function CoreDebug(...)
     local stack = debugstack(2, 1, 0);
     local pos = stack:find("\n")
     stack = pos and stack:sub(1, pos-1) or stack;
-    --[string "@Interface\AddOns\LNui\8.0\ChallengesGuildBest.lua"]:143: in function <...ace\AddOns\LNui\8.0\ChallengesGuildBest.lua:123>
+
     local parts = {strsplit(":", stack)};
     local params = {...}
     for i=1,#params do params[i] = tostring(params[i]) end
@@ -249,4 +249,3 @@ C_Timer.After(0, function()
         end
     end)
 end)
-

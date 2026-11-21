@@ -1,4 +1,3 @@
-
 local url = "http://www.wowace.com/addons/saved_instances/localization/"
 
 local SI, L = unpack((select(2, ...)))

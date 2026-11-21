@@ -1,4 +1,3 @@
-
 local specData = {
 
     [250] = {

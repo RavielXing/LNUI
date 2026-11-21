@@ -36,12 +36,14 @@ end
 
 local newWidget, delWidget
 do
+
 	if oldminor and oldminor < 29 and AceGUI.objPools then
 		AceGUI.objPools = nil
 	end
 
 	AceGUI.objPools = AceGUI.objPools or {}
 	local objPools = AceGUI.objPools
+
 	function newWidget(widgetType)
 		if not WidgetRegistry[widgetType] then
 			error("Attempt to instantiate unknown widget type", 2)
@@ -57,12 +59,14 @@ do
 			newObj.AceGUIWidgetVersion = WidgetVersions[widgetType]
 		else
 			objPools[widgetType][newObj] = nil
+
 			if not newObj.AceGUIWidgetVersion or newObj.AceGUIWidgetVersion < WidgetVersions[widgetType] then
 				return newWidget(widgetType)
 			end
 		end
 		return newObj
 	end
+
 	function delWidget(obj,widgetType)
 		if not objPools[widgetType] then
 			objPools[widgetType] = {}
@@ -96,6 +100,7 @@ function AceGUI:Create(widgetType)
 		else
 			error(("Widget type %s doesn't supply an OnAcquire Function"):format(widgetType))
 		end
+
 		safecall(widget.SetLayout, widget, "List")
 		safecall(widget.ResumeLayout, widget)
 		return widget
@@ -112,6 +117,7 @@ function AceGUI:Release(widget)
 
 	if widget.OnRelease then
 		widget:OnRelease()
+
 	end
 	for k in pairs(widget.userdata) do
 		widget.userdata[k] = nil
@@ -299,6 +305,7 @@ do
 
 	WidgetContainerBase.DoLayout = function(self)
 		self:PerformLayout()
+
 	end
 
 	WidgetContainerBase.AddChild = function(self, child, beforeWidget)
@@ -498,8 +505,11 @@ end
 AceGUI:RegisterLayout("Flow",
 	function(content, children)
 		if layoutrecursionblock then return end
+
 		local height = 0
+
 		local usedwidth = 0
+
 		local rowheight = 0
 		local rowoffset = 0
 
@@ -519,6 +529,7 @@ AceGUI:RegisterLayout("Flow",
 			local frameheight = frame.height or frame:GetHeight() or 0
 			local framewidth = frame.width or frame:GetWidth() or 0
 			lastframeoffset = frameoffset
+
 			frameoffset = child.alignoffset or (frameheight / 2)
 
 			if child.width == "relative" then
@@ -528,6 +539,7 @@ AceGUI:RegisterLayout("Flow",
 			frame:Show()
 			frame:ClearAllPoints()
 			if i == 1 then
+
 				frame:SetPoint("TOPLEFT", content)
 				rowheight = frameheight
 				rowoffset = frameoffset
@@ -538,12 +550,16 @@ AceGUI:RegisterLayout("Flow",
 					oversize = true
 				end
 			else
+
 				if usedwidth == 0 or ((framewidth) + usedwidth > width) or child.width == "fill" then
 					if isfullheight then
+
 						break
 					end
+
 					rowstart:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(height + (rowoffset - rowstartoffset) + 3))
 					height = height + rowheight + 3
+
 					rowstart = frame
 					rowstartoffset = frameoffset
 					rowheight = frameheight
@@ -552,6 +568,7 @@ AceGUI:RegisterLayout("Flow",
 					if usedwidth > width then
 						oversize = true
 					end
+
 				else
 
 					rowoffset = math_max(rowoffset, frameoffset)
@@ -700,9 +717,11 @@ AceGUI:RegisterLayout("Table",
 			end
 
 			if colObj.weight then
+
 				totalWeight = totalWeight + (colObj.weight or 1)
 			else
 				if not colObj.width or colObj.width <= 0 then
+
 					for row=1,rows do
 						local child = t[(row - 1) * #cols + col]
 						if child then
@@ -716,6 +735,7 @@ AceGUI:RegisterLayout("Table",
 
 					laneH[col] = math_max(colObj.min or colObj[1] or 0, math_min(laneH[col], colObj.max or colObj[2] or laneH[col]))
 				else
+
 					laneH[col] = colObj.width < 1 and colObj.width * totalH or colObj.width
 				end
 				extantH = math_max(0, extantH - laneH[col])

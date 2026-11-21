@@ -1,4 +1,3 @@
-
 local LIB_NAME = "LibFroznFunctions-1.0";
 local LIB_MINOR = 68;
 

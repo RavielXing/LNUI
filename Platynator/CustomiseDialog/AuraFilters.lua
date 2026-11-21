@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function Announce()
@@ -89,7 +88,7 @@ local function GetAuraOptions(parent, kind)
   local ScrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar")
   ScrollBar:SetPoint("TOPRIGHT", -10, -35)
   ScrollBar:SetPoint("BOTTOMRIGHT", -10, 10)
-  --addonTable.Skins.AddFrame("TrimScrollBar", ScrollBar)
+
   local ScrollChild = CreateFrame("Frame", nil, ScrollBox)
   ScrollChild.scrollable = true
   ScrollUtil.InitScrollBoxWithScrollBar(ScrollBox, ScrollBar, CreateScrollBoxLinearView())
@@ -286,7 +285,7 @@ local function GetDeduplicateOptions(parent)
   local ScrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar")
   ScrollBar:SetPoint("TOPRIGHT", -10, -35)
   ScrollBar:SetPoint("BOTTOMRIGHT", -10, 10)
-  --addonTable.Skins.AddFrame("TrimScrollBar", ScrollBar)
+
   local ScrollChild = CreateFrame("Frame", nil, ScrollBox)
   ScrollChild.scrollable = true
   ScrollUtil.InitScrollBoxWithScrollBar(ScrollBox, ScrollBar, CreateScrollBoxLinearView())

@@ -1,5 +1,6 @@
-
 BuildEnv(...)
+
+-- 列表行（基类ListRow）和自定义格子（基类ListCell）都在FoehnUI里，新旧两个列表引擎都用这一套。
 
 local BrowseItem = Addon:NewClass('BrowseItem', UI:GetClass('ListRow'))
 
@@ -59,6 +60,7 @@ end
 
 local ApplicantItem = Addon:NewClass('ApplicantItem', UI:GetClass('ListRow'))
 
+-- 斑马纹逐行交替，取值跟“最近玩友”那列一致；块底只用来圈出一个申请人的整块，淡到几乎看不出。
 local STRIPE_ALPHA = 0.1
 local BLOCK_ALPHA = 0.02
 
@@ -84,6 +86,7 @@ function ApplicantItem:Constructor()
     self.bg = bg
 end
 
+-- 斑马纹按行号上色，每次绑数据都重上一遍，行被复用也不会留着上一次的颜色。
 function ApplicantItem:SetID(i)
     self:SuperCall('SetID', i)
 
@@ -91,6 +94,8 @@ function ApplicantItem:SetID(i)
     self.stripe:SetColorTexture(color.r, color.g, color.b, STRIPE_ALPHA)
 end
 
+-- 组首行传这组最后一个可见行（单人就是自己），块底从这行盖到那一行；组内其余行传nil，块底藏掉。
+-- 邀请、拒绝、状态字看的是“是不是组首”，不看块底显没显示。
 function ApplicantItem:SetBlockRange(endButton)
     self.blockEnd = endButton
     self.bg:ClearAllPoints()
@@ -106,6 +111,8 @@ end
 function ApplicantItem:GetBlockEnd()
     return self.blockEnd
 end
+
+-- 单元格
 
 local RoleItem = Addon:NewClass('RoleItem', UI:GetClass('ListCell'))
 
@@ -144,9 +151,11 @@ function RoleItem:SetMember(applicant)
     local healer = applicant:IsHealer()
     local damage = applicant:IsDamage()
     local result = applicant:GetResult()
+    -- 不是队长/助理时职责图标只显示、不能点（管理页对他们不再整块盖住）。
     local touchy = applicant:GetTouchy() and CanManageApplicants()
 
     local role1 = tank and 'TANK' or (healer and 'HEALER' or (damage and 'DAMAGER'))
+    -- 三个职责都读不到（受限时被清成nil）就不画：拿nil取纹理坐标什么也不返回，SetTexCoord会报参数错。
     if not role1 then
         self.RoleIcon1:Hide()
         self.RoleIcon2:Hide()
@@ -192,6 +201,7 @@ end
 
 local OperationGrid = Addon:NewClass('OperationGrid', UI:GetClass('ListCell'))
 
+-- 这组从组首到块尾一共几个可见行（行号是列表下标，同组连着）。组首滚出去时，从第一个露出来的成员行算。
 local function BlockRows(row)
     local last = row:GetBlockEnd()
     local n = last and last:GetID() - row:GetID() + 1 or 1
@@ -199,25 +209,27 @@ local function BlockRows(row)
 end
 
 function OperationGrid:Constructor()
+    -- 转圈由回调在真发出邀请/拒绝后再开（ApplicantPanel），这里先转的话被拦下时就一直转着。
     local function ButtonOnClick(object)
         self:GetParent():FireHandler(object.Handler)
     end
 
-    local InviteButton = CreateFrame('Button', nil, self, 'UIMenuButtonStretchTemplate') do
+    local InviteButton = UI:CreatePressButton(self) do
         InviteButton:SetSize(70, 22)
         InviteButton:SetPoint('TOPLEFT', 10, -5)
         InviteButton:SetScript('OnClick', ButtonOnClick)
         InviteButton.Handler = 'OnInviteClick'
     end
 
-    local DeclineButton = CreateFrame('Button', nil, self, 'UIMenuButtonStretchTemplate') do
+    local DeclineButton = UI:CreatePressButton(self) do
         DeclineButton:SetSize(24, 22)
         DeclineButton:SetPoint('TOPLEFT', InviteButton, 'TOPRIGHT', 3, 0)
         DeclineButton:SetPoint('BOTTOMLEFT', InviteButton, 'BOTTOMRIGHT', 3, 0)
         DeclineButton:SetScript('OnClick', ButtonOnClick)
         DeclineButton.Handler = 'OnDeclineClick'
 
-        local Icon = DeclineButton:CreateTexture(nil, 'ARTWORK')
+        -- 红叉建在内容框里（同RefreshButton的图标）。
+        local Icon = UI:GetPressContent(DeclineButton):CreateTexture(nil, 'ARTWORK')
         Icon:SetPoint('CENTER')
         Icon:SetAtlas('groupfinder-icon-redx', true)
     end
@@ -229,6 +241,7 @@ function OperationGrid:Constructor()
         Spinner:Hide()
     end
 
+    -- 状态字的位置跟着这一组占几行走（SetBlockLayout）。
     local StatusText = self:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall') do
         StatusText:SetPoint('CENTER')
         StatusText:Show()
@@ -244,6 +257,7 @@ function OperationGrid:SetMember(applicant, activityID)
     local status = applicant:GetStatus()
     local numMembers = applicant:GetNumMembers()
 
+	-- 活动已解散或过期时拿不到info，按0走下面的无限人数分支，别去索引nil。
 	local activityInfo = GetActivityInfo(activityID);
 	local numAllowed = activityInfo and activityInfo.maxNumPlayers or 0;
 
@@ -251,10 +265,12 @@ function OperationGrid:SetMember(applicant, activityID)
         numAllowed = MAX_RAID_MEMBERS
     end
 
+    -- 单人挂牌时GetNumGroupMembers是0，挂牌的人自己也占一个位置。
     local currentCount = math.max(GetNumGroupMembers(LE_PARTY_CATEGORY_HOME), 1)
     local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
     if issecretvalue(numInvited) then numInvited = 0 end
 
+    -- 邀请、拒绝只在一组的第一个可见行给，而且得是队长/助理；不是的只看状态字，不给按钮。
     local row = self:GetParent()
     local first = row:IsBlockStart()
     local enable = first and CanManageApplicants()
@@ -274,6 +290,7 @@ function OperationGrid:SetMember(applicant, activityID)
     end
 end
 
+-- 跨两行以上才有地方放两行字，写“邀请队伍（N）”；单人、组里只露一行时按钮22高，写“邀请”。
 function OperationGrid:SetInviteButton(enable, numMembers, tall)
     if enable then
         self.InviteButton:Show()
@@ -287,6 +304,8 @@ function OperationGrid:SetInviteButton(enable, numMembers, tall)
     end
 end
 
+-- 邀请、拒绝从本行顶下5起，往下盖住这组rows个可见行、底部留5；状态字和转圈在这一块的竖直正中。
+-- 伸到下面几行的部分要高过那几行的格子，不然被盖住、也点不到。单人rows=1，22高。
 function OperationGrid:SetBlockLayout(rows)
     local owner = self:GetParent():GetOwner()
     local height = rows * owner:GetItemHeight() + (rows - 1) * owner:GetItemSpacing()
@@ -306,6 +325,8 @@ function OperationGrid:SetSpinner(enable)
     self.StatusText:Hide()
 end
 
+-- 状态字只写在一组的第一个可见行（跟邀请按钮一个位置）；不是队长/助理的没有按钮，照样看状态字。
+-- 别的行藏掉：格子按行复用，不藏的话挂着上一个人的状态。
 function OperationGrid:SetText(text)
     local first = self:GetParent():IsBlockStart()
     self.StatusText:SetShown(first)
@@ -319,6 +340,7 @@ end
 
 local SummaryGrid = Addon:NewClass('SummaryGrid', UI:GetClass('ListCell'))
 
+-- 说明被暴雪隐藏时的占位，跟提示框同一个：暴雪全局有就用它，没有就用本地化兜底；文件加载时取一次。
 local HIDDEN_COMMENT_TEXT = rawget(_G, 'CENSORED_LFG_COMMENT') or L['说明已被隐藏']
 
 function SummaryGrid:Constructor()
@@ -337,7 +359,7 @@ function SummaryGrid:Constructor()
         PendingLabel:SetJustifyH('RIGHT')
     end
 
-    local CancelButton = CreateFrame('Button', nil, self, 'UIMenuButtonStretchTemplate') do
+    local CancelButton = UI:CreatePressButton(self) do
         CancelButton:SetSize(26, 24)
         CancelButton:SetPoint('RIGHT', -9, 0)
         CancelButton:Hide()
@@ -345,7 +367,7 @@ function SummaryGrid:Constructor()
             self:GetParent():FireHandler('OnItemDecline')
         end)
 
-        local Icon = CancelButton:CreateTexture(nil, 'ARTWORK') do
+        local Icon = UI:GetPressContent(CancelButton):CreateTexture(nil, 'ARTWORK') do
             Icon:SetAtlas('groupfinder-icon-redx', true)
             Icon:SetPoint('CENTER')
         end
@@ -421,14 +443,17 @@ function SummaryGrid:SetActivity(activity)
     self.expiration = expiration
     self.voiceChat = voiceChat
     self.Spinner:SetShown(pendingStatus == 'applied')
+    -- comment是secret时SetText会中断整行格式化，先清空；secret文本本身读不出来。
     local comment = activity:GetComment()
     if activity:IsTitleHidden() then
+        -- 暴雪替玩家藏起来的说明，列表这一格也别露原文。
         self.Summary:SetText(HIDDEN_COMMENT_TEXT)
     elseif issecretvalue(comment) then
         self.Summary:SetText('')
     else
         self.Summary:SetText(comment or '')
     end
+    -- 换字体对象会触发文字重排，状态没变就别换。
     local delisted, finished = activity:IsDelisted(), activity:IsApplicationFinished()
     if issecretvalue(delisted) then delisted = false end
     if issecretvalue(finished) then finished = false end
@@ -517,6 +542,8 @@ function SummaryGrid:SetActivity(activity)
     end
 end
 
+-- 每帧都会进来，但显示只精确到秒：字面只由剩下的整秒数决定（%d截掉小数，剩余时长不为负，截断就是向下取整），
+-- 整秒数没变就不写。按整秒数记，不按队伍记：这一格换绑到别的队伍时，整秒数一样字面就一样，不用另外作废。
 function SummaryGrid:UpdateExpiration()
     local duration = 0
     local now = GetTime()

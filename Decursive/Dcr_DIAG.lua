@@ -1,4 +1,3 @@
-
 local _G                = _G;
 local GetFramerate      = _G.GetFramerate;
 local GetNetStats       = _G.GetNetStats;

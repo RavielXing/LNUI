@@ -1,4 +1,3 @@
-
 local MASQUE, Core = ...
 
 local error, pairs, select, type = error, pairs, select, type

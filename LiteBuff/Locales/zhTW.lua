@@ -1,4 +1,3 @@
-
 if GetLocale() ~= "zhTW" then return end
 BINDING_HEADER_LITEBUFF_MOUNT = "智能坐騎快速鍵";
 BINDING_NAME_LITEBUFF_MOUNT_NORMAL = "智能偏好坐騎";

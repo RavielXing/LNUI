@@ -1,3 +1,4 @@
+-- 所有数据对象的基类：给个字段名列表就自动生成Get（Is开头的字段用原名）和Set访问器。
 BuildEnv(...)
 
 Object = Addon:NewClass('Object')

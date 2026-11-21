@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 ADDONSELF.base64 = {}
 

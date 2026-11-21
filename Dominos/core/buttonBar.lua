@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 local ButtonBar = Addon:CreateClass('Frame', Addon.Frame)
 

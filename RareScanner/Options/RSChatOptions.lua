@@ -49,7 +49,7 @@ function RSChatOptions.GetChatOptions()
 						if (value and strtrim(value) == '') then
 							value = nil
 						end
-						
+
 						RSConfigDB.SetChatWindowName(value)
 						RSLogger:CreateChatFrame(value)
 					end,

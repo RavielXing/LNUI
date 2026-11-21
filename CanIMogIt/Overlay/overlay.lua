@@ -1,4 +1,3 @@
-
 local resetDelay = .3
 
 function CIMI_CheckOverlayIconEnabled()

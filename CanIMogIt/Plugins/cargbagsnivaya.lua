@@ -1,4 +1,3 @@
-
 if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
 
     function CargBagsNivaya_CIMIUpdateIcon(self)

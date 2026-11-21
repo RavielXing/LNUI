@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
 local IsSpellKnown = IsSpellKnown
@@ -44,4 +43,3 @@ function button:OnSpellUpdate()
 	RegisterTotemByList()
 	button:SetScrollable(spellList, "spell1")
 end
-

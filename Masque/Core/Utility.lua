@@ -1,4 +1,3 @@
-
 local _, Core = ...
 
 local _G, ipairs, type = _G, ipairs, type

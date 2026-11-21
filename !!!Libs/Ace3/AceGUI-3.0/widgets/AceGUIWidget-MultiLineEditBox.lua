@@ -9,6 +9,7 @@ local CreateFrame, UIParent = CreateFrame, UIParent
 local _G = _G
 
 if not AceGUIMultiLineEditBoxInsertLink then
+
 	if ChatFrameUtil and ChatFrameUtil.InsertLink then
 		hooksecurefunc(ChatFrameUtil, "InsertLink", function(...) return _G.AceGUIMultiLineEditBoxInsertLink(...) end)
 	elseif ChatEdit_InsertLink then

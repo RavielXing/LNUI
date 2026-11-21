@@ -1,4 +1,3 @@
-
 local _, Core = ...
 local WOW_RETAIL = Core.WOW_RETAIL
 local WOW_CLASSIC = not WOW_RETAIL

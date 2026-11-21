@@ -1,12 +1,19 @@
+-- 表格列表DataGridView：Model（数据）+ Engine（摆行）+ 这里的表头、列定义、格子分发。
+-- 列定义就挂在表头按钮上（key、width、style、class、enableMouse和各个处理器），sortButtons[i]就是第i列。
+-- 行类由业务SetItemClass给（继承ListRow），列没写class的格子用ListCell。
+-- 本库只按"行契约"调行：New(parent, highlightWithoutChecked)、SetOwner、SetID、SetHeight、SetChecked、
+-- Show/Hide、FireFormat、SetSelectable、Group；格子只调New(row, style)、EnableMouse、SetText、SetIcon、GetFontString。
 local UI = LibStub('FoehnUI-1.0')
 
 local ipairs, error, tinsert = ipairs, error, table.insert
 local floor = math.floor
 
+-- 表头按钮
 local Header = UI:NewClass('ListHeaderButton', 'Button')
 
 local HEADER_HEIGHT = 19
 local TAB_TEXTURE = [[Interface\FriendsFrame\WhoFrame-ColumnTabs]]
+-- 页签底图切三段（左帽、右帽、中间拉伸），坐标是这张图上的位置。
 local TAB_TOP, TAB_BOTTOM = 0, 0.59375
 local TAB_LEFT_CAP = { width = 5, l = 0, r = 0.078125, point = 'TOPLEFT' }
 local TAB_RIGHT_CAP = { width = 4, l = 0.90625, r = 0.96875, point = 'TOPRIGHT' }
@@ -28,6 +35,7 @@ local function MakeCap(button, spec)
     return cap
 end
 
+-- 左键：点同一列翻转升降序，点别的列换成按那一列排（列表的SetSortHandler就是这个语义）。
 local function HeaderOnClick(self)
     if self.sortHandler then
         self:GetParent():SetSortHandler(self.sortHandler)
@@ -64,6 +72,7 @@ function Header:Constructor()
     self:SetScript('OnClick', HeaderOnClick)
 end
 
+-- 表头字的对齐：默认靠左，'CENTER'居中。数据格的对齐另由列的style管。
 function Header:SetLabelAlign(align)
     local label = self:GetFontString()
     label:ClearAllPoints()
@@ -74,6 +83,7 @@ function Header:SetLabelAlign(align)
     end
 end
 
+-- 箭头跟在字后面; 窄列('@'这种)会顶出表头右边, 改贴右边放。
 local function PlaceSortArrow(header)
     local arrow, label = header.SortArrow, header:GetFontString()
     arrow:ClearAllPoints()
@@ -85,6 +95,7 @@ local function PlaceSortArrow(header)
     end
 end
 
+-- 'UP'是降序、'DOWN'是升序，nil不显示。
 function Header:ShowSortArrow(direction)
     local arrow = self.SortArrow
     if direction == 'UP' then
@@ -100,10 +111,13 @@ function Header:ShowSortArrow(direction)
     end
 end
 
+-- 表格列表
 local DataGridView = UI:NewClass('DataGridView', 'Frame', 'ListModel', 'ListEngine')
 
+-- 活着的列表（弱引用），排查用。
 DataGridView.instances = setmetatable({}, { __mode = 'k' })
 
+-- 列没给class时用的格子类。
 local DefaultCell = UI:GetClass('ListCell')
 
 function DataGridView:Constructor()
@@ -111,13 +125,16 @@ function DataGridView:Constructor()
     self:InitEngine()
     self.sortButtons = {}
     self.columnX = {}
+    -- 列定义里写的宽度之和（等比放大的基准），和上一次放大用的增量。
     self.baseColumnTotal = 0
     self.columnGrowth = 0
+    -- 走单槽回调（跟旧库一样）：业务要是自己SetCallback了同名事件，就整个接管建格子、填格子。
     self:SetCallback('OnItemCreated', self.OnItemCreated)
     self:SetCallback('OnItemFormatted', self.OnItemFormatted)
     DataGridView.instances[self] = true
 end
 
+-- headerStyle只管表头字的对齐；列定义里的headerStyle优先，没写用第二个参数（整张表的默认）。
 function DataGridView:AddHeader(column, headerStyle)
     local header = UI:GetClass('ListHeaderButton'):New(self)
     header:SetSize(column.width, HEADER_HEIGHT)
@@ -137,6 +154,7 @@ function DataGridView:AddHeader(column, headerStyle)
 
     local headers = self.sortButtons
     local n = #headers
+    -- 相邻两列压1像素（表头和格子都这样），边框才不会画成两条。
     if n > 0 then
         header:SetPoint('LEFT', headers[n], 'RIGHT', -1, 0)
         self.columnX[n + 1] = self.columnX[n] + headers[n].width - 1
@@ -161,10 +179,12 @@ function DataGridView:SetHeaderPoint(...)
     first:SetPoint(...)
 end
 
+-- 表头按钮（同时也是列定义），给业务包点击脚本（比如右键回到默认排序）。返回的就是内部那张表，别往里加减。
 function DataGridView:GetHeaderButtons()
     return self.sortButtons
 end
 
+-- 按key取列定义，业务可以换它的处理器（比如包一层图标）。
 function DataGridView:GetColumn(key)
     for _, header in ipairs(self.sortButtons) do
         if header.key == key then
@@ -184,6 +204,9 @@ function DataGridView:UpdateSortArrows()
     end
 end
 
+-- 列宽等比
+-- 主窗能往大拖（不能小于默认尺寸）。列表跟主窗等宽增减，所以“列表比默认宽了多少”就是主窗比默认宽了多少。
+-- 主窗是往上找第一个带defaultWidth的父框（UI:EnablePanelResize记的），找不到就当没放大，跟以前一样只有最后一格跟着行拉。
 local function FindResizablePanel(frame)
     local parent = frame:GetParent()
     while parent do
@@ -194,6 +217,7 @@ local function FindResizablePanel(frame)
     end
 end
 
+-- 找到了才记住；没找到不记，主窗晚一步装把手也能接上。
 function DataGridView:GetWidthGrowth()
     local panel = self.resizablePanel
     if not panel then
@@ -204,12 +228,14 @@ function DataGridView:GetWidthGrowth()
         self.resizablePanel = panel
     end
     local growth = panel:GetWidth() - panel.defaultWidth
+    -- 还没摆好的窗口宽度是0，只放大不缩小，算出负数就当没放大。
     if growth < 0 then
         return 0
     end
     return growth
 end
 
+-- 一格的左边和宽度。最后一格不设宽：它两头都钉在行上，跟着行宽走。
 local function PlaceCell(cell, x, width)
     cell:SetPoint('TOPLEFT', x, 0)
     cell:SetPoint('BOTTOMLEFT', x, 0)
@@ -227,6 +253,9 @@ local function PlaceRowCells(row, headers, columnX, count)
     end
 end
 
+-- 整张表头加宽growth，按各列原宽同一比例分：按累计右边取整，每列误差不超过1像素，零头都落在最后一列。
+-- 所以表头右边跟列表右边的相对位置不变（默认尺寸时growth是0，一个像素都不动）。
+-- 表头和已经造出来的行（滚动区、冻结条）一起改；之后新造的行按columnX建，自然对齐。
 function DataGridView:ApplyColumnWidths()
     local growth = self:GetWidthGrowth()
     if growth == self.columnGrowth then
@@ -253,6 +282,7 @@ function DataGridView:ApplyColumnWidths()
         end
         header.width = right - left
         header:SetWidth(header.width)
+        -- 相邻两列压1像素，跟AddHeader一样。
         columnX[i] = left - (i - 1)
         left = right
     end
@@ -266,6 +296,7 @@ function DataGridView:ApplyColumnWidths()
         PlaceRowCells(rows[k], headers, columnX, count)
     end
 
+    -- 窄列放大以后箭头可能不用再贴右了，按新宽度重摆。
     for i = 1, count do
         local header = headers[i]
         if header.SortArrow:IsShown() then
@@ -274,6 +305,7 @@ function DataGridView:ApplyColumnWidths()
     end
 end
 
+-- 行造好时（OnItemCreated）按列建格子：格子挂在row[key]上，最后一列拉到行的右边。
 function DataGridView:OnItemCreated(row)
     local headers, columnX = self.sortButtons, self.columnX
     local count = #headers
@@ -297,6 +329,8 @@ function DataGridView:OnItemCreated(row)
     end
 end
 
+-- 每次画行（FireFormat→OnItemFormatted）按列跑处理器：show给文字颜色和图标，text只给文字颜色，
+-- icon只给图标（返回值原样透传给SetIcon），format拿格子自己画。
 function DataGridView:OnItemFormatted(row, data)
     if not data then
         return

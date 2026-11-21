@@ -86,10 +86,10 @@ function RareScanner:ShadowlandsPrePatch_Initialize()
 	local original_AddAlert = RSButtonHandler.AddAlert
 	function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		original_AddAlert(button, vignetteInfo, isNavigating)
-		
+
 		local _, _, _, _, _, id, _ = strsplit("-", vignetteInfo.objectGUID);
 		local entityID = tonumber(id)
-		
+
 		if (not entityID) then
 			return
 		end

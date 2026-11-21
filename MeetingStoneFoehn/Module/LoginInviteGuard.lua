@@ -1,11 +1,18 @@
 BuildEnv(...)
 
+-- 设置页“额外功能”里那个开关：登录或换角色进入游戏后10秒内，普通组队邀请一律拒掉（好友、公会也拒）。
+-- 只管PARTY_INVITE_REQUEST。集合石的申请和邀请走的是C_LFGList那条路（LFGListInviteDialog），不发这个事件，碰不到；
+-- 集合石自己也从不发普通组队邀请。
 LoginInviteGuard = {}
 
 local WINDOW = 10
+-- 重载标记多久内算数。重载要是中途崩了，标记会留到下次登录，太旧的不认，免得把那次登录当成重载。
 local RELOAD_MARK_TTL = 120
 
+-- 窗口截止的GetTime()，0就是没开窗。
 local deadline = 0
+-- 登录/换角色进来时记一笔：进世界先开一次窗，等加载画面收了（玩家真正看见场景）再按那一刻重开一次。
+-- 只对这一次登录有效，换地图、/reload都不走。
 local loginPending = false
 
 function LoginInviteGuard.IsEnabled()
@@ -16,6 +23,8 @@ function LoginInviteGuard.IsEnabled()
     return value == true
 end
 
+-- 普通邀请弹的是PARTY_INVITE；邀请带职责时弹的是LFGInvitePopup（GameEvent.HandlePartyInviteRequest），两个都收。
+-- 暴雪自己处理邀请取消时也是这两句（GameEvent.HandlePartyInviteCancel）。
 local function HidePopups()
     StaticPopup_Hide('PARTY_INVITE')
     if LFGInvitePopup then
@@ -23,13 +32,16 @@ local function HidePopups()
     end
 end
 
+-- 每拒一条在聊天框说一句，不带名字：邀请人名字可能是secret，也不读。
 local function Decline()
     DeclineGroup()
     HidePopups()
+    -- 弹框的是暴雪那边的事件处理，正常比我们先跑；万一这回排在后面，下一帧再收一次。
     C_Timer.After(0, HidePopups)
     System:Log(format(L['已自动拒绝一个组队邀请（进入游戏%d秒内）'], WINDOW))
 end
 
+-- 开窗时已经挂着的邀请（加载屏里就收到的，或者晚加载之前收到的）也一起拒。
 local function Arm()
     deadline = GetTime() + WINDOW
     if LoginInviteGuard.IsEnabled()
@@ -45,16 +57,20 @@ frame:RegisterEvent('LOADING_SCREEN_DISABLED')
 frame:RegisterEvent('PARTY_INVITE_REQUEST')
 frame:SetScript('OnEvent', function(self, event, ...)
     if event == 'PARTY_INVITE_REQUEST' then
+        -- 事件参数一个都不读：邀请人名字可能是secret，也用不着。
         if deadline == 0 or GetTime() > deadline or not LoginInviteGuard.IsEnabled() then
             return
         end
         Decline()
     elseif event == 'PLAYER_ENTERING_WORLD' then
+        -- isInitialLogin：登录和换角色进入时是真，/reload和普通换地图、传送都是假。
         local isInitialLogin, isReloadingUi = ...
         if isReloadingUi then
+            -- /reload不开窗；加载时万一开过也在这里关掉。
             loginPending = false
             deadline = 0
         elseif isInitialLogin then
+            -- 进世界和玩家看见场景差几秒（加载画面还要收），两处都开，取更晚的那个。
             loginPending = true
             Arm()
         else
@@ -75,6 +91,8 @@ frame:SetScript('OnEvent', function(self, event, ...)
         if type(db) == 'table' then
             db.RELOAD_AT = nil
         end
+        -- 装了AddonLoader时集合石登录后才加载（toc里的X-LoadOn-Always: delayed），进入世界那个事件已经过去了，
+        -- 只能在这里判：没有新鲜的重载标记就算登录或换角色。窗口从加载这一刻起算，拿不到进入世界的时刻。
         if IsLoggedIn() then
             local isReload = type(mark) == 'number' and math.abs(GetServerTime() - mark) <= RELOAD_MARK_TTL
             if not isReload then
@@ -84,6 +102,8 @@ frame:SetScript('OnEvent', function(self, event, ...)
     end
 end)
 
+-- 重载前记一笔，存档跟着重载一起写盘，晚加载那条路靠它认出这次是重载。/reload和插件列表的“重载界面”都走C_UI.Reload。
+-- 开关关着就不记：关着的话重载完也不会拒，用不上。
 hooksecurefunc(C_UI, 'Reload', function()
     if type(MEETINGSTONE_UI_DB) == 'table' and LoginInviteGuard.IsEnabled() then
         MEETINGSTONE_UI_DB.RELOAD_AT = GetServerTime()

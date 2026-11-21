@@ -1,4 +1,3 @@
-
 if C_AddOns.IsAddOnLoaded("Bagnon") then
 
     function BagnonItemButton_CIMIUpdateIcon(self)

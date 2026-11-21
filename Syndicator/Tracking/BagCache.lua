@@ -46,7 +46,9 @@ end
 
 function SyndicatorBagCacheMixin:OnLoad()
   FrameUtil.RegisterFrameForEvents(self, {
+
     "BAG_UPDATE",
+
     "BAG_CONTAINER_UPDATE",
 
     "BANKFRAME_OPENED",
@@ -54,6 +56,7 @@ function SyndicatorBagCacheMixin:OnLoad()
     "PLAYERBANKSLOTS_CHANGED",
   })
   if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
+
     self:RegisterEvent("TRADE_SKILL_ITEM_CRAFTED_RESULT")
 
     self:RegisterEvent("BANK_TABS_CHANGED")
@@ -63,6 +66,7 @@ function SyndicatorBagCacheMixin:OnLoad()
     self:RegisterEvent("PLAYERBANKBAGSLOTS_CHANGED")
   end
   if addonTable.Constants.IsRetail then
+
     self:RegisterEvent("ITEM_CHANGED")
     self:RegisterEvent("CHALLENGE_MODE_START")
     self:RegisterEvent("CHALLENGE_MODE_COMPLETED")
@@ -177,12 +181,14 @@ function SyndicatorBagCacheMixin:OnEvent(eventName, ...)
       end
       self:QueueCaching()
     end)
+
   elseif eventName == "TRADE_SKILL_ITEM_CRAFTED_RESULT" then
     self.craftingTime = time()
   end
 end
 
 function SyndicatorBagCacheMixin:SetupPending()
+
   self.pending = GetEmptyPending()
 end
 
@@ -395,6 +401,7 @@ function SyndicatorBagCacheMixin:OnUpdate()
   local loopsFinished = false
 
   local function DoSlot(bagID, slotID, bag)
+
     local location = {bagID = bagID, slotIndex = slotID}
     local itemID = C_Item.DoesItemExist(location) and C_Item.GetItemID(location)
     bag[slotID] = {}

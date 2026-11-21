@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 
@@ -138,4 +137,3 @@ _M.zigzag32 = zigzag32
 
 _M.unzigzag64 = unzigzag64
 _M.unzigzag32 = unzigzag32
-

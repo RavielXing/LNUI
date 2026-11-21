@@ -1,5 +1,4 @@
-﻿
-local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-CastBar', 'zhTW')
+﻿local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-CastBar', 'zhTW')
 if not L then return end
 L.Display_time = "顯示時間"
 L.Display_icon = '顯示圖示'

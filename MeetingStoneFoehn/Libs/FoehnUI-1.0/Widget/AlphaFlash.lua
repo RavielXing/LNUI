@@ -1,3 +1,5 @@
+-- 一张会呼吸的贴图：显示时透明度来回渐变，藏起来就停。小地图信息条上有新申请时那道光用它。
+-- 贴图和动画的几个设置方法直接转给里面的贴图、透明度动画，调用方按普通贴图的用法设。
 local UI = LibStub('FoehnUI-1.0')
 
 local AlphaFlash = UI:NewClass('AlphaFlash', 'Frame')

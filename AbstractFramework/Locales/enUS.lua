@@ -88,4 +88,3 @@ AF.L = setmetatable({
 if AF.L.DAMAGER == "Damage" then
     AF.L.DAMAGER = "Damager"
 end
-

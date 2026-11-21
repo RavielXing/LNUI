@@ -1,4 +1,3 @@
-
 local MAJOR, MINOR = "AceAddon-3.0", 13
 local AceAddon, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
@@ -24,6 +23,7 @@ local function errorhandler(err)
 end
 
 local function safecall(func, ...)
+
 	if type(func) == "function" then
 		return xpcall(func, errorhandler, ...)
 	end
@@ -235,6 +235,7 @@ local pmixins = {
 	enabledState = true,
 	IsModule = IsModule,
 }
+
 function Embed(target, skipPMixins)
 	for k, v in pairs(mixins) do
 		target[k] = v
@@ -294,6 +295,7 @@ function AceAddon:DisableAddon(addon)
 			local lib = LibStub:GetLibrary(embeds[i], true)
 			if lib then safecall(lib.OnEmbedDisable, lib, addon) end
 		end
+
 		local modules = addon.orderedModules
 		for i = 1, #modules do
 			self:DisableAddon(modules[i])
@@ -320,9 +322,12 @@ local BlizzardEarlyLoadAddons = {
 }
 
 local function onEvent(this, event, arg1)
+
 	if (event == "ADDON_LOADED"  and (arg1 == nil or not BlizzardEarlyLoadAddons[arg1])) or event == "PLAYER_LOGIN" then
+
 		while(#AceAddon.initializequeue > 0) do
 			local addon = tremove(AceAddon.initializequeue, 1)
+
 			if event == "ADDON_LOADED" then addon.baseName = arg1 end
 			AceAddon:InitializeAddon(addon)
 			tinsert(AceAddon.enablequeue, addon)

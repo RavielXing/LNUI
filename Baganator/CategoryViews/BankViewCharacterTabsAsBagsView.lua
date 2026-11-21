@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin)
 
@@ -89,7 +88,7 @@ function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:GetSearchMatc
 end
 
 function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:NotifyBagUpdate(updatedBags)
-  --self.LayoutManager:NotifyBagUpdate(updatedBags.bank)
+
 end
 
 function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(character, tabIndex, isLive)
@@ -145,7 +144,6 @@ function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(chara
     addonTable.CategoryViews.ComputeGamepadGrid(self.activeLayouts, self:GetParent().SearchWidget.SearchBox, {self.isLive and self.DepositReagentsButton or nil}, function(b)
       self.CurrencyWidget:AddGamepadUp(b)
     end)
-
 
     addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
 

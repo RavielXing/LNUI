@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "WARLOCK" then return end
 
 local IsSpellKnown = IsSpellKnown
@@ -43,4 +42,3 @@ function button:OnSpellUpdate()
 	RegisterCurseByList()
 	button:SetScrollable(spellList, "spell1")
 end
-

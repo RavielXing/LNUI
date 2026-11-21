@@ -104,7 +104,7 @@ function RSTimeUtils.IsHolidayEventActive(eventID)
 
 	local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime()
 	local numDayEvents = C_Calendar.GetNumDayEvents(0, currentCalendarTime.monthDay)
-	
+
 	if (numDayEvents and numDayEvents > 0) then
 		for index = 1, numDayEvents do
 			local info = C_Calendar.GetHolidayInfo(0, currentCalendarTime.monthDay, index)
@@ -113,7 +113,7 @@ function RSTimeUtils.IsHolidayEventActive(eventID)
 	      	end
 		end
 	end
-	
+
 	return false
 end
 

@@ -70,7 +70,6 @@ end
 function AuctionatorDirectSearchProviderMixin:GetSearchProvider()
   Auctionator.Debug.Message("AuctionatorDirectSearchProviderMixin:GetSearchProvider()")
 
-  --Run the query, and save extra filter data for processing
   return function(searchTerm)
     Auctionator.AH.SendBrowseQuery(searchTerm.query)
     self.currentFilter = searchTerm.extraFilters
@@ -82,7 +81,6 @@ end
 function AuctionatorDirectSearchProviderMixin:HasCompleteTermResults()
   Auctionator.Debug.Message("AuctionatorDirectSearchProviderMixin:HasCompleteTermResults()")
 
-  --Loaded all the terms from API, and we have filtered every item
   return Auctionator.AH.HasFullBrowseResults() and self.waiting == 0
 end
 
@@ -111,7 +109,7 @@ end
 
 function AuctionatorDirectSearchProviderMixin:ProcessSearchResults(addedResults)
   Auctionator.Debug.Message("AuctionatorDirectSearchProviderMixin:ProcessSearchResults()")
-  
+
   if not self.registeredForEvents then
     self.registeredForEvents = true
     Auctionator.EventBus:Register(self, INTERNAL_SEARCH_EVENTS)
@@ -148,7 +146,6 @@ function AuctionatorDirectSearchProviderMixin:ReceiveEvent(eventName, results)
     self:AddResults(results)
   end
 end
-
 
 function AuctionatorDirectSearchProviderMixin:RegisterProviderEvents()
   self:RegisterEvents(ADVANCED_SEARCH_EVENTS)

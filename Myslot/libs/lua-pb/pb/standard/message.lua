@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.message = {}

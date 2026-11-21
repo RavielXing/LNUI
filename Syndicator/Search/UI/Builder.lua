@@ -80,6 +80,7 @@ local TermType = {
   ItemLevelEquals = 6,
   AuctionValueLess = 7,
   AuctionValueMore = 8,
+
   AuctionValueEquals = 9,
 }
 
@@ -117,6 +118,7 @@ local function GetComponent(text)
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueLess, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
   elseif text:match("^>%d+[gsc]$") then
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueMore, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
+
   elseif text:match("^=?%d+[gsc]$") then
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueEquals, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
   elseif text ~= "(" and text ~= ")" then
@@ -141,9 +143,11 @@ local function ProcessTerms(rawText)
 
   do
     rawText = rawText:gsub("^%s*(.-)%s*$", "%1")
+
     local index = 1
     rawText = rawText:gsub("||", "|")
     while index < #rawText do
+
       local opIndexStart, opIndexEnd, op = rawText:find("%s*([%~%&%|%(%)%!])%s*", index)
       if op then
         local lead = rawText:sub(index, opIndexStart - 1)
@@ -171,6 +175,7 @@ local function ProcessTerms(rawText)
   end
 
   for _, t in ipairs(tokens) do
+
     while current.subType == OperatorType.Not and #current.value > 0 do
       table.remove(index)
       current = GetByIndex(root, index)
@@ -181,6 +186,7 @@ local function ProcessTerms(rawText)
 
     local c = GetComponent(t)
     if t == "(" then
+
       c = GetComponent("|")
       c.brackets = true
       table.insert(current.value, c)
@@ -190,6 +196,7 @@ local function ProcessTerms(rawText)
       table.remove(index)
       current = GetByIndex(root, index)
     elseif t == "!" then
+
       if current == root and #root.value == 0 then
         root = c
       else
@@ -198,6 +205,7 @@ local function ProcessTerms(rawText)
       end
       current = c
     elseif t == "|" then
+
       if current.subType == OperatorType.All and #current.value <= 1 then
         c.value = current.value
         c.brackets = current.brackets
@@ -210,6 +218,7 @@ local function ProcessTerms(rawText)
           root = c
         end
         current = c
+
       elseif current.subType ~= OperatorType.Any then
         if #index == 0 then
           c.value = {root}
@@ -225,6 +234,7 @@ local function ProcessTerms(rawText)
         end
       end
     elseif t == "&" then
+
       if current.subType == OperatorType.Any and #current.value <= 1 then
         c.value = current.value
         c.brackets = current.brackets
@@ -237,11 +247,13 @@ local function ProcessTerms(rawText)
           root = c
         end
         current = c
+
       elseif current.subType == OperatorType.Any then
         table.insert(c.value, table.remove(current.value))
         table.insert(current.value, c)
         table.insert(index, #current.value)
         current = c
+
       elseif current.subType == OperatorType.Not then
         if #index == 0 then
           c.value = {root}
@@ -833,6 +845,7 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     rootDescription:CreateTitle(REPLACE)
     GetKeywordMenu(rootDescription, index, self.callbackRegistry, "Swap")
     rootDescription:CreateDivider()
+
     local wrapButton = rootDescription:CreateButton(addonTable.Locales.WRAP_WITH)
     GetOperatorMenu(wrapButton, index, self.callbackRegistry, "Wrap")
     rootDescription:CreateDivider()
@@ -1144,6 +1157,7 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
     rootDescription:CreateTitle(REPLACE)
     GetOperatorMenu(rootDescription, index, self.callbackRegistry, "Swap")
     rootDescription:CreateDivider()
+
     local wrapButton = rootDescription:CreateButton(addonTable.Locales.WRAP_WITH)
     GetOperatorMenu(wrapButton, index, self.callbackRegistry, "Wrap")
     if self.component.value[1] and (#index > 0 or self.component.value[1].type == RootType.Operator) then

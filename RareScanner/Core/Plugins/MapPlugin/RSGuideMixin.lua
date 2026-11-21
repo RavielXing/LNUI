@@ -70,7 +70,7 @@ function RSGuideMixin:OnMouseEnter()
 	if (targetPin and not targetPin.ShowPingAnim:IsPlaying() and not targetPin:IsReputationHighlight()) then
 		targetPin.ShowPingAnim:Play()
 	end
-	
+
 	if (self.POI.tooltip) then
 		RSTooltip.Tooltip:SetOwner(self, "ANCHOR_CURSOR")
 

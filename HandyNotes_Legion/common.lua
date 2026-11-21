@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Group = ns.Group
 local Class = ns.Class
@@ -12,13 +9,7 @@ local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
 local Transmog = ns.reward.Transmog
 
--------------------------------------------------------------------------------
-
 ns.expansion = 7
-
--------------------------------------------------------------------------------
------------------------------------- GROUPS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.groups.ANCIENT_EREDAR_CACHE = Group('ancient_eredar_cache', 'chest_bk',
     {defaults = ns.GROUP_HIDDEN75})
@@ -33,10 +24,6 @@ ns.groups.LEGION_WAR_SUPPLIES = Group('legion_war_supplies', 'chest_bk',
 ns.groups.SAFARI = Group('safari', 4048818, {defaults = ns.GROUP_HIDDEN})
 ns.groups.VOID_SEEPED_CACHE = Group('void_seeped_cache', 'chest_bk',
     {defaults = ns.GROUP_HIDDEN75})
-
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
@@ -81,7 +68,7 @@ ns.node.Safari = {
         id = 110826,
         rewards = {
             Achievement({id = 11233, criteria = 33139, oneline = true}),
-            Achievement({id = 14729, criteria = 50225}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50225}),
             Pet({id = 1914})
         }
     }),
@@ -110,7 +97,7 @@ ns.node.Safari = {
         id = 88542,
         rewards = {
             Achievement({id = 11233, criteria = 33127, oneline = true}),
-            Achievement({id = 14729, criteria = 50234}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50234}),
             Pet({id = 1761})
         }
     }),
@@ -132,7 +119,7 @@ ns.node.Safari = {
         id = 97323,
         rewards = {
             Achievement({id = 11233, criteria = 33116, oneline = true}),
-            Achievement({id = 14729, criteria = 50222}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50222}),
             Pet({id = 1731})
         }
     }),
@@ -154,7 +141,7 @@ ns.node.Safari = {
         id = 110741,
         rewards = {
             Achievement({id = 11233, criteria = 33138, oneline = true}),
-            Achievement({id = 14729, criteria = 50227}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50227}),
             Pet({id = 1913})
         }
     }),
@@ -162,7 +149,7 @@ ns.node.Safari = {
         id = 97080,
         rewards = {
             Achievement({id = 11233, criteria = 33110, oneline = true}),
-            Achievement({id = 14729, criteria = 50232}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50232}),
             Pet({id = 1712})
         }
     }),
@@ -184,7 +171,7 @@ ns.node.Safari = {
         id = 97118,
         rewards = {
             Achievement({id = 11233, criteria = 33111, oneline = true}),
-            Achievement({id = 14729, criteria = 50231}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50231}),
             Pet({id = 1713})
         }
     }),
@@ -276,7 +263,7 @@ ns.node.Safari = {
         id = 97952,
         rewards = {
             Achievement({id = 11233, criteria = 33126, oneline = true}),
-            Achievement({id = 14729, criteria = 50233}), -- To All the Squirrels ...
+            Achievement({id = 14729, criteria = 50233}),
             Pet({id = 1750})
         }
     }),
@@ -296,10 +283,6 @@ ns.node.Safari = {
     })
 }
 
--------------------------------------------------------------------------------
--------------------------- ANOMALOUS ANIMALS OF ARGUS -------------------------
--------------------------------------------------------------------------------
-
 ns.node.AnomalousAnimal = Class('AnomalousAnimal', ns.node.Collectible,
     {group = ns.groups.PET_BATTLE, icon = 'paw_g'})
 
@@ -307,163 +290,159 @@ function ns.node.AnomalousAnimal:Initialize(id, i)
     ns.node.Collectible.Initialize(self)
     self.id = id
     self.rewards = {
-        Achievement({id = 12088, criteria = i, oneline = true}), -- Anomalous Animals of Argus
+        Achievement({id = 12088, criteria = i, oneline = true}),
         ns.reward.Spacer(),
-        Achievement({id = 12089, criteria = i, oneline = true}), -- Aquatic
-        Achievement({id = 12091, criteria = i, oneline = true}), -- Beast
-        Achievement({id = 12092, criteria = i, oneline = true}), -- Critter
-        Achievement({id = 12093, criteria = i, oneline = true}), -- Dragon
-        Achievement({id = 12094, criteria = i, oneline = true}), -- Elemental
-        Achievement({id = 12095, criteria = i, oneline = true}), -- Flying
-        Achievement({id = 12096, criteria = i, oneline = true}), -- Humanoid
-        Achievement({id = 12097, criteria = i, oneline = true}), -- Magic
-        Achievement({id = 12098, criteria = i, oneline = true}), -- Mechanical
-        Achievement({id = 12099, criteria = i, oneline = true}) -- Undead
+        Achievement({id = 12089, criteria = i, oneline = true}),
+        Achievement({id = 12091, criteria = i, oneline = true}),
+        Achievement({id = 12092, criteria = i, oneline = true}),
+        Achievement({id = 12093, criteria = i, oneline = true}),
+        Achievement({id = 12094, criteria = i, oneline = true}),
+        Achievement({id = 12095, criteria = i, oneline = true}),
+        Achievement({id = 12096, criteria = i, oneline = true}),
+        Achievement({id = 12097, criteria = i, oneline = true}),
+        Achievement({id = 12098, criteria = i, oneline = true}),
+        Achievement({id = 12099, criteria = i, oneline = true})
     }
 end
 
--------------------------------------------------------------------------------
--------------------------------- WORLD BOSSES ---------------------------------
--------------------------------------------------------------------------------
-
 ns.hooks.worldquest.Add(ns.groups.RARE, {
-    [42270] = { -- Nithogg
-        Transmog({item = 141414, slot = L['cloth']}), -- Hood of Scorned Brood
-        Transmog({item = 141418, slot = L['leather']}), -- Helm of the Mountain Recluse
-        Transmog({item = 141420, slot = L['mail']}), -- Coif of Unstable Discharge
-        Transmog({item = 141424, slot = L['plate']}), -- Stormbattered Casque
-        Transmog({item = 141541, slot = L['cloak']}) -- Windwhipped Greatcloak
+    [42270] = {
+        Transmog({item = 141414, slot = L['cloth']}),
+        Transmog({item = 141418, slot = L['leather']}),
+        Transmog({item = 141420, slot = L['mail']}),
+        Transmog({item = 141424, slot = L['plate']}),
+        Transmog({item = 141541, slot = L['cloak']})
     },
-    [42269] = { -- The Soultakers
-        Transmog({item = 141434, slot = L['cloth']}), -- Cord of Kept Souls
-        Transmog({item = 141444, slot = L['leather']}), -- Hel-Cursed Belt
-        Transmog({item = 141436, slot = L['mail']}), -- Helchain Waistguard
-        Transmog({item = 141442, slot = L['plate']}) -- Sea-Reaver's Girdle
+    [42269] = {
+        Transmog({item = 141434, slot = L['cloth']}),
+        Transmog({item = 141444, slot = L['leather']}),
+        Transmog({item = 141436, slot = L['mail']}),
+        Transmog({item = 141442, slot = L['plate']})
     },
-    [42779] = { -- Shar'thos
-        Transmog({item = 141495, slot = L['cloth']}), -- Robe of Fever Dreams
-        Transmog({item = 141487, slot = L['leather']}), -- Raiments of Waking Nightmares
-        Transmog({item = 141491, slot = L['mail']}), -- Hauberk of the Snarled Vale
-        Transmog({item = 141481, slot = L['plate']}), -- Chestplate of Blackened Emeralds
-        Transmog({item = 141542, slot = L['cloak']}) -- Despoiled Dreamthread Cloak
+    [42779] = {
+        Transmog({item = 141495, slot = L['cloth']}),
+        Transmog({item = 141487, slot = L['leather']}),
+        Transmog({item = 141491, slot = L['mail']}),
+        Transmog({item = 141481, slot = L['plate']}),
+        Transmog({item = 141542, slot = L['cloak']})
     },
-    [43192] = { -- Levantus
-        Transmog({item = 141435, slot = L['cloth']}), -- Whirlpool Gloves
-        Transmog({item = 141440, slot = L['leather']}), -- Seaweed "Leather" Mitts
-        Transmog({item = 141431, slot = L['mail']}), -- Hook-Fingered Gauntlets
-        Transmog({item = 141441, slot = L['plate']}) -- Chum-Chopper Gauntlets
+    [43192] = {
+        Transmog({item = 141435, slot = L['cloth']}),
+        Transmog({item = 141440, slot = L['leather']}),
+        Transmog({item = 141431, slot = L['mail']}),
+        Transmog({item = 141441, slot = L['plate']})
     },
-    [42819] = { -- Humongris
-        Transmog({item = 141416, slot = L['cloth']}), -- Padawsen's Squished Pauldrons
-        Transmog({item = 141445, slot = L['leather']}), -- Mantle of the Aspiring Spellgiant
-        Transmog({item = 141422, slot = L['mail']}), -- Shoulderguards of Unimaginative Magic
-        Transmog({item = 141426, slot = L['plate']}), -- Shoulderplates of Oversized Sorcery
-        Transmog({item = 141540, slot = L['cloak']}) -- Coerced Wizard's Cloak
+    [42819] = {
+        Transmog({item = 141416, slot = L['cloth']}),
+        Transmog({item = 141445, slot = L['leather']}),
+        Transmog({item = 141422, slot = L['mail']}),
+        Transmog({item = 141426, slot = L['plate']}),
+        Transmog({item = 141540, slot = L['cloak']})
     },
-    [43193] = { -- Calamir
-        Transmog({item = 141443, slot = L['cloth']}), -- Sandals of Frozen Ash
-        Transmog({item = 141430, slot = L['leather']}), -- Mana-Tanned Sandals
-        Transmog({item = 141432, slot = L['mail']}), -- Frostburned Sabatons
-        Transmog({item = 141437, slot = L['plate']}) -- Warboots of Smoldering Fury
+    [43193] = {
+        Transmog({item = 141443, slot = L['cloth']}),
+        Transmog({item = 141430, slot = L['leather']}),
+        Transmog({item = 141432, slot = L['mail']}),
+        Transmog({item = 141437, slot = L['plate']})
     },
-    [43513] = { -- Na'zak the Fiend
-        Transmog({item = 141415, slot = L['cloth']}), -- Na'zak's Dusty Pantaloons
-        Transmog({item = 141417, slot = L['leather']}), -- Desiccated Leather Pants
-        Transmog({item = 141421, slot = L['mail']}), -- Venomscarred Chain Leggings
-        Transmog({item = 141425, slot = L['plate']}) -- Avalanche Resistant Legplates
+    [43513] = {
+        Transmog({item = 141415, slot = L['cloth']}),
+        Transmog({item = 141417, slot = L['leather']}),
+        Transmog({item = 141421, slot = L['mail']}),
+        Transmog({item = 141425, slot = L['plate']})
     },
-    [43448] = { -- Drugon the Frostblood
-        Transmog({item = 141428, slot = L['cloth']}), -- Snowdrift Bracers
-        Transmog({item = 141429, slot = L['leather']}), -- Wax-Sealed Leather Bracers
-        Transmog({item = 141433, slot = L['mail']}), -- Assorted Dragonscale Bracers
-        Transmog({item = 141439, slot = L['plate']}), -- Ettinbone Bracers
-        Transmog({item = 141538, slot = L['cloak']}) -- Giant's Handkerchief
+    [43448] = {
+        Transmog({item = 141428, slot = L['cloth']}),
+        Transmog({item = 141429, slot = L['leather']}),
+        Transmog({item = 141433, slot = L['mail']}),
+        Transmog({item = 141439, slot = L['plate']}),
+        Transmog({item = 141538, slot = L['cloak']})
     },
-    [43512] = { -- Ana-Mouz
-        Transmog({item = 141427, slot = L['cloth']}), -- Sheer Felthreaded Robe
-        Transmog({item = 141419, slot = L['leather']}), -- Skimpy Demonleather Tunic
-        Transmog({item = 141423, slot = L['mail']}), -- Crop Top Chain Hauberk
-        Transmog({item = 141413, slot = L['plate']}), -- Low-Cut Chestplate
-        Transmog({item = 141448, slot = L['cloak']}) -- Imp Mother's Loincloth
+    [43512] = {
+        Transmog({item = 141427, slot = L['cloth']}),
+        Transmog({item = 141419, slot = L['leather']}),
+        Transmog({item = 141423, slot = L['mail']}),
+        Transmog({item = 141413, slot = L['plate']}),
+        Transmog({item = 141448, slot = L['cloak']})
     },
-    [43985] = { -- Flotsam
-        Transmog({item = 141470, slot = L['cloth']}), -- Faded Bloodsail Handwraps
-        Transmog({item = 141475, slot = L['leather']}), -- Salt-Stained Tuskarr Gloves
-        Transmog({item = 141466, slot = L['mail']}), -- Blackwater Raider Handguards
-        Transmog({item = 141476, slot = L['plate']}), -- Kezan Pirate's Mitts
-        Transmog({item = 141539, slot = L['cloak']}) -- Ragged Azsharan Sail Fragment
+    [43985] = {
+        Transmog({item = 141470, slot = L['cloth']}),
+        Transmog({item = 141475, slot = L['leather']}),
+        Transmog({item = 141466, slot = L['mail']}),
+        Transmog({item = 141476, slot = L['plate']}),
+        Transmog({item = 141539, slot = L['cloak']})
     },
-    [44287] = { -- Withered J'im
-        Transmog({item = 141449, slot = L['cloth']}), -- Mana Scavenger's Mask
-        Transmog({item = 141453, slot = L['leather']}), -- Magic-Warped Hood
-        Transmog({item = 141455, slot = L['mail']}), -- Cave Skulker's Helm
-        Transmog({item = 141459, slot = L['plate']}), -- Manacrystal-Adorned Helmet
-        Transmog({item = 141543, slot = L['cloak']}) -- Drape of the Mana-Starved
+    [44287] = {
+        Transmog({item = 141449, slot = L['cloth']}),
+        Transmog({item = 141453, slot = L['leather']}),
+        Transmog({item = 141455, slot = L['mail']}),
+        Transmog({item = 141459, slot = L['plate']}),
+        Transmog({item = 141543, slot = L['cloak']})
     },
-    [46947] = { -- Brutallus
-        Transmog({item = 147732, slot = L['cloth']}), -- Leggings of Echoing Calamity
-        Transmog({item = 147739, slot = L['leather']}), -- Rigid Meteorguard Gauntlets
-        Transmog({item = 147742, slot = L['leather']}), -- Violent Zealot's Shoulderpads
-        Transmog({item = 147747, slot = L['mail']}), -- Armbands of Crude Strategy
-        Transmog({item = 147748, slot = L['plate']}), -- Gauntlets of Dreadful Tenacity
-        Transmog({item = 147749, slot = L['plate']}) -- Polished Felfury Helmet
+    [46947] = {
+        Transmog({item = 147732, slot = L['cloth']}),
+        Transmog({item = 147739, slot = L['leather']}),
+        Transmog({item = 147742, slot = L['leather']}),
+        Transmog({item = 147747, slot = L['mail']}),
+        Transmog({item = 147748, slot = L['plate']}),
+        Transmog({item = 147749, slot = L['plate']})
     },
-    [91790] = { -- Brutallus
-        Transmog({item = 147732, slot = L['cloth']}), -- Leggings of Echoing Calamity
-        Transmog({item = 147739, slot = L['leather']}), -- Rigid Meteorguard Gauntlets
-        Transmog({item = 147742, slot = L['leather']}), -- Violent Zealot's Shoulderpads
-        Transmog({item = 147747, slot = L['mail']}), -- Armbands of Crude Strategy
-        Transmog({item = 147748, slot = L['plate']}), -- Gauntlets of Dreadful Tenacity
-        Transmog({item = 147749, slot = L['plate']}) -- Polished Felfury Helmet
+    [91790] = {
+        Transmog({item = 147732, slot = L['cloth']}),
+        Transmog({item = 147739, slot = L['leather']}),
+        Transmog({item = 147742, slot = L['leather']}),
+        Transmog({item = 147747, slot = L['mail']}),
+        Transmog({item = 147748, slot = L['plate']}),
+        Transmog({item = 147749, slot = L['plate']})
     },
-    [46948] = { -- Malificus
-        Transmog({item = 147735, slot = L['cloth']}), -- Cuffs of Fearful Service
-        Transmog({item = 147733, slot = L['cloth']}), -- Doomsayer's Ritualistic Vestment
-        Transmog({item = 147740, slot = L['leather']}), -- Plague-Resistant Headcover
-        Transmog({item = 147741, slot = L['leather']}), -- Legguards of Unholy Disdain
-        Transmog({item = 147745, slot = L['mail']}), -- Taloned Brain-Scrapers
-        Transmog({item = 147744, slot = L['mail']}), -- Treads of Disorderly Retreat
-        Transmog({item = 147750, slot = L['plate']}), -- Malicious Zealot's Legplates
-        Transmog({item = 147764, slot = L['cloak']}) -- Cloak of Growing Mistrust
+    [46948] = {
+        Transmog({item = 147735, slot = L['cloth']}),
+        Transmog({item = 147733, slot = L['cloth']}),
+        Transmog({item = 147740, slot = L['leather']}),
+        Transmog({item = 147741, slot = L['leather']}),
+        Transmog({item = 147745, slot = L['mail']}),
+        Transmog({item = 147744, slot = L['mail']}),
+        Transmog({item = 147750, slot = L['plate']}),
+        Transmog({item = 147764, slot = L['cloak']})
     },
-    [91791] = { -- Malificus
-        Transmog({item = 147735, slot = L['cloth']}), -- Cuffs of Fearful Service
-        Transmog({item = 147733, slot = L['cloth']}), -- Doomsayer's Ritualistic Vestment
-        Transmog({item = 147740, slot = L['leather']}), -- Plague-Resistant Headcover
-        Transmog({item = 147741, slot = L['leather']}), -- Legguards of Unholy Disdain
-        Transmog({item = 147745, slot = L['mail']}), -- Taloned Brain-Scrapers
-        Transmog({item = 147744, slot = L['mail']}), -- Treads of Disorderly Retreat
-        Transmog({item = 147750, slot = L['plate']}), -- Malicious Zealot's Legplates
-        Transmog({item = 147764, slot = L['cloak']}) -- Cloak of Growing Mistrust
+    [91791] = {
+        Transmog({item = 147735, slot = L['cloth']}),
+        Transmog({item = 147733, slot = L['cloth']}),
+        Transmog({item = 147740, slot = L['leather']}),
+        Transmog({item = 147741, slot = L['leather']}),
+        Transmog({item = 147745, slot = L['mail']}),
+        Transmog({item = 147744, slot = L['mail']}),
+        Transmog({item = 147750, slot = L['plate']}),
+        Transmog({item = 147764, slot = L['cloak']})
     },
-    [46945] = { -- Si'vash
-        Transmog({item = 147731, slot = L['cloth']}), -- Cowl of Plumbed Depths
-        Transmog({item = 147736, slot = L['cloth']}), -- Dockthrasher Cinch
-        Transmog({item = 147737, slot = L['leather']}), -- Shorebreaker Robes
-        Transmog({item = 147746, slot = L['mail']}), -- Glistening Seaspray Legguards
-        Transmog({item = 147751, slot = L['plate']}), -- Si'vashi Guard's Breastplate
-        Transmog({item = 147752, slot = L['plate']}) -- Pauldrons of the Engulfing Tide
+    [46945] = {
+        Transmog({item = 147731, slot = L['cloth']}),
+        Transmog({item = 147736, slot = L['cloth']}),
+        Transmog({item = 147737, slot = L['leather']}),
+        Transmog({item = 147746, slot = L['mail']}),
+        Transmog({item = 147751, slot = L['plate']}),
+        Transmog({item = 147752, slot = L['plate']})
     },
-    [91792] = { -- Si'vash
-        Transmog({item = 147731, slot = L['cloth']}), -- Cowl of Plumbed Depths
-        Transmog({item = 147736, slot = L['cloth']}), -- Dockthrasher Cinch
-        Transmog({item = 147737, slot = L['leather']}), -- Shorebreaker Robes
-        Transmog({item = 147746, slot = L['mail']}), -- Glistening Seaspray Legguards
-        Transmog({item = 147751, slot = L['plate']}), -- Si'vashi Guard's Breastplate
-        Transmog({item = 147752, slot = L['plate']}) -- Pauldrons of the Engulfing Tide
+    [91792] = {
+        Transmog({item = 147731, slot = L['cloth']}),
+        Transmog({item = 147736, slot = L['cloth']}),
+        Transmog({item = 147737, slot = L['leather']}),
+        Transmog({item = 147746, slot = L['mail']}),
+        Transmog({item = 147751, slot = L['plate']}),
+        Transmog({item = 147752, slot = L['plate']})
     },
-    [47061] = { -- Apocron
-        Transmog({item = 147730, slot = L['cloth']}), -- Ashen Worldscorcher Gloves
-        Transmog({item = 147734, slot = L['cloth']}), -- Spaulders of Forgotten Worlds
-        Transmog({item = 147738, slot = L['leather']}), -- Doom-Herald's Footpads
-        Transmog({item = 147743, slot = L['mail']}), -- Harness of Devouring Flame
-        Transmog({item = 147753, slot = L['plate']}) -- Reaver's Rattling Girdle
+    [47061] = {
+        Transmog({item = 147730, slot = L['cloth']}),
+        Transmog({item = 147734, slot = L['cloth']}),
+        Transmog({item = 147738, slot = L['leather']}),
+        Transmog({item = 147743, slot = L['mail']}),
+        Transmog({item = 147753, slot = L['plate']})
     },
-    [91789] = { -- Apocron
-        Transmog({item = 147730, slot = L['cloth']}), -- Ashen Worldscorcher Gloves
-        Transmog({item = 147734, slot = L['cloth']}), -- Spaulders of Forgotten Worlds
-        Transmog({item = 147738, slot = L['leather']}), -- Doom-Herald's Footpads
-        Transmog({item = 147743, slot = L['mail']}), -- Harness of Devouring Flame
-        Transmog({item = 147753, slot = L['plate']}) -- Reaver's Rattling Girdle
+    [91789] = {
+        Transmog({item = 147730, slot = L['cloth']}),
+        Transmog({item = 147734, slot = L['cloth']}),
+        Transmog({item = 147738, slot = L['leather']}),
+        Transmog({item = 147743, slot = L['mail']}),
+        Transmog({item = 147753, slot = L['plate']})
     }
 })

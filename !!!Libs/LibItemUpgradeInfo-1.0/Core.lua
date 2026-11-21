@@ -525,4 +525,3 @@ do
 		debugFrame:Show()
 	end
 end
-

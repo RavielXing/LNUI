@@ -1,4 +1,3 @@
-
 local ACETAB_MAJOR, ACETAB_MINOR = 'AceTab-3.0', 11
 local AceTab, oldminor = LibStub:NewLibrary(ACETAB_MAJOR, ACETAB_MINOR)
 
@@ -56,7 +55,9 @@ end
 
 local fallbacks, notfallbacks = {}, {}
 local pmolengths = {}
+
 function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite)
+
 	if type(descriptor) ~= 'string' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'descriptor' - string expected.", 3) end
 	if prematches and type(prematches) ~= 'string' and type(prematches) ~= 'table' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'prematches' - string, table, or nil expected.", 3) end
 	if type(wordlist) ~= 'function' and type(wordlist) ~= 'table' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'wordlist' - function or table expected.", 3) end
@@ -72,9 +73,11 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 		notfallbacks[descriptor] = true
 	else
 		pmtable = {}
+
 		if not prematches then
 			pmtable[1] = ""
 			fallbacks[descriptor] = true
+
 		elseif type(prematches) == 'string' then
 			pmtable[1] = prematches
 			if prematches == "" then
@@ -141,6 +144,7 @@ local function gcbs(s1, s2)
 end
 
 local cursor
+
 local previousLength, cMatch, matched, postmatch
 local function cycleTab(this)
 	cMatch = 0
@@ -182,6 +186,7 @@ local text_precursor, text_all, text_pmendToCursor
 local pms, pme, pmt, prematchStart, prematchEnd, text_prematch, entry
 local function fillMatches(this, desc, fallback)
 	entry = registry[desc]
+
 	for _, f in ipairs(entry.listenframes) do
 		if f == this then
 
@@ -205,6 +210,7 @@ local function fillMatches(this, desc, fallback)
 					prematchStart, prematchEnd, text_prematch = 0, 0, ''
 				end
 				if prematchStart then
+
 					text_pmendToCursor = strsub(text_precursor, prematchEnd + 1)
 
 					pmolengths[desc] = entry.pmoverwrite == true and #text_prematch or entry.pmoverwrite or 0
@@ -258,6 +264,7 @@ function AceTab:OnTabPressed(this)
 	text_precursor = getTextBeforeCursor(this) or ''
 
 	this.at3lastMatch = this.at3curMatch > 0 and (this.at3lastMatch or this.at3origWord)
+
 	if text_precursor == this.at3_last_precursor then
 		return cycleTab(this)
 	else
@@ -290,6 +297,7 @@ function AceTab:OnTabPressed(this)
 	end
 
 	if numMatches == 1 then
+
 		this:HighlightText(this.at3matchStart-1, cursor)
 
 		this:Insert(firstMatch)
@@ -298,17 +306,20 @@ function AceTab:OnTabPressed(this)
 
 		allGCBS = nil
 		for desc, matches in pairs(this.at3matches) do
+
 			if hasNonFallback and fallbacks[desc] then break end
 
 			DEFAULT_CHAT_FRAME:AddMessage(desc..":")
 
 			local usagefunc = registry[desc].usagefunc
 			if not usagefunc then
+
 				for m, fm in pairs(matches) do
 					DEFAULT_CHAT_FRAME:AddMessage(fm)
 					allGCBS = gcbs(allGCBS, m)
 				end
 			else
+
 				setGCBS = nil
 				for m in pairs(matches) do
 					setGCBS = gcbs(setGCBS, m)
@@ -332,6 +343,7 @@ function AceTab:OnTabPressed(this)
 			end
 
 			if next(matches) then
+
 				this.at3curMatch = 1
 				this.at3origWord = strsub(text_precursor, this.at3matchStart, this.at3matchStart + pmolengths[desc] - 1) .. allGCBS or ""
 				this.at3origMatch = allGCBS or ""

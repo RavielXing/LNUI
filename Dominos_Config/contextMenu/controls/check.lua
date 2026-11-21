@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 local function row_OnEnter(row)

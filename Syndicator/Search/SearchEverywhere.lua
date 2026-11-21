@@ -365,6 +365,7 @@ local function GetLink(source, searchTerm, text)
   else
     return text
   end
+
   local moddedLink = source.itemLink:gsub(":", "("):gsub("%|",")")
   local moddedTerm = searchTerm:gsub(":", "(")
   return "|Haddon:SyndicatorSearch:" .. moddedTerm .. ":" .. mode .. ":" .. source[mode] .. ":" .. source.container .. ":" .. moddedLink .. "|h" .. "[" .. text .. "]" .. "|h"
@@ -410,6 +411,7 @@ end
 EventRegistry:RegisterCallback("SetItemRef", function(_, link)
     local linkType, addonName, searchText, mode, entity, container, itemLink = strsplit(":", link)
     if linkType == "addon" and addonName == "SyndicatorSearch" then
+
       itemLink = itemLink:gsub("%(", ":"):gsub("%)", "|")
       searchText = searchText:gsub("%(", ":")
       addonTable.ShowItemLocationCallback(mode, entity, container, itemLink, searchText)
@@ -438,7 +440,9 @@ function addonTable.Search.SearchEverywhereAndPrintResults(searchTerm)
     end)
   end)
 end
+
 Syndicator.Search.RunMegaSearchAndPrintResults = addonTable.Search.SearchEverywhereAndPrintResults
+
 Syndicator.Search.SearchEverywhereAndPrintResults = addonTable.Search.SearchEverywhereAndPrintResults
 Syndicator.Search.RequestSearchEverywhereResults = addonTable.Search.RequestSearchEverywhereResults
 Syndicator.Search.CombineSearchEverywhereResults = addonTable.Search.CombineSearchEverywhereResults

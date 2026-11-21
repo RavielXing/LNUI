@@ -5,10 +5,8 @@ local L = addon.L;
 local API = addon.API;
 local CallbackRegistry = addon.CallbackRegistry;
 
-
 local RemixAPI = {};
 addon.RemixAPI = RemixAPI;
-
 
 local ipairs = ipairs;
 local C_RemixArtifactUI = C_RemixArtifactUI;
@@ -24,31 +22,25 @@ local PurchaseRank = C_Traits.PurchaseRank;
 local GetConfigInfo = C_Traits.GetConfigInfo;
 local GetIncreasedTraitData = C_Traits.GetIncreasedTraitData;
 
-
 local GetInventoryItemID = GetInventoryItemID;
 local InCombatLockdown = InCombatLockdown;
-
 
 local DataProvider = {};
 local EventListener = CreateFrame("Frame");
 local CommitUtil = CreateFrame("Frame");
 local MASTER_ENABLED = false;
 
-
 RemixAPI.DataProvider = DataProvider;
 RemixAPI.CommitUtil = CommitUtil;
 
-
-local CURRENCY_ID_IP = 3268;	--Infinite Knowledge: 3292
---traitSystemID = 33	--C_Traits.GetConfigIDBySystemID
-
+local CURRENCY_ID_IP = 3268;
 
 local function IsCurrencyEnough(numUnspent, costs)
 	return (#costs == 0) or costs[1].amount <= numUnspent
 end
 
 local function UnequipInventorySlot(slotID)
-	--Test, Debug
+
 	if InCombatLockdown() then return end;
 
 	local action = EquipmentManager_UnequipItemInSlot(slotID)
@@ -57,69 +49,67 @@ local function UnequipInventorySlot(slotID)
 	end
 end
 
-
-do	--DataProvider
+do
 	DataProvider.traitNameCache = {};
 	DataProvider.traitSpellCache = {};
 
 	DataProvider.ArtifactTracks = {
-		--[index] = {majorNodeID1, majorNodeID2, ...}
 
-		{	--1
-			108114, --Call of the Forest
-			108106, --Souls of the Caw
-			108110, --Highmountain Fortitude
-			108120, --Waking Frenzy
-			108121, --Dreamweaving
+		{
+			108114,
+			108106,
+			108110,
+			108120,
+			108121,
 		},
 
-		{	--2
-			108113, --Twisted Crusade
-			108702, --Touch of Malice
-			108105, --I Am My Scars!
-			108132, --Call of the Legion
-			108975, --Felspike
+		{
+			108113,
+			108702,
+			108105,
+			108132,
+			108975,
 		},
 
-		{	--3
-			108111, --Naran's Everdisc
-			108102, --Volatile Magics
-			108103, --[Selection] Arcane Aegis / Arcane Ward
-			108107, --Temporal Retaliation
-			108118, --Arcane Inspiration
+		{
+			108111,
+			108102,
+			108103,
+			108107,
+			108118,
 		},
 
-		{	--4
-			108112, --Tempest Wrath
-			108108, --Terror From Below
-			108104, --[Selection] Storm Surger / Brewing Storm
-			108119, --Thunderstruck
-			108699, --Churning Waters
+		{
+			108112,
+			108108,
+			108104,
+			108119,
+			108699,
 		},
 
-		{	--5
-			108875, --Vindicator's Judgment
-			109265, --Light's Vengeance
-			109260, --Flight of the Val'kyr
-			109262, --Xe'ra's Embrace
-			109272, --Empyreal Orders
+		{
+			108875,
+			109265,
+			109260,
+			109262,
+			109272,
 		},
 	};
 
 	DataProvider.IncreasableTraits = {
-		{108106, 133489, 138275}, --Souls of the Caw
-		{108110, 133493, 138279}, --Highmountain Fortitude
-		{108702, 134248, 139024}, --Touch of Malice
-		{108105, 133488, 138274}, --I Am My Scars!
-		{108132, 133525, 138311}, --Call of the Legion ??
-		{108102, 133485, 138271}, --Volatile Magics
-		{108103, 133486, 138272}, --Arcane Aegis
-		{108103, 133508, 138294}, --Arcane Ward
-		{108107, 133490, 138276}, --Temporal Retaliation
-		{108108, 133491, 138277}, --Terror From Below
-		{108104, 133487, 138273}, --Storm Surger
-		{108104, 135715, 140470}, --Brewing Storm
-		{109265, 135326, 140093}, --Light's Vengeance
+		{108106, 133489, 138275},
+		{108110, 133493, 138279},
+		{108702, 134248, 139024},
+		{108105, 133488, 138274},
+		{108132, 133525, 138311},
+		{108102, 133485, 138271},
+		{108103, 133486, 138272},
+		{108103, 133508, 138294},
+		{108107, 133490, 138276},
+		{108108, 133491, 138277},
+		{108104, 133487, 138273},
+		{108104, 135715, 140470},
+		{109265, 135326, 140093},
 	};
 
 	DataProvider.ArtifactAbilitySpells = {
@@ -131,50 +121,48 @@ do	--DataProvider
 	};
 
 	DataProvider.SelectionNodes = {
-		--Arcane Shield, Storm
+
 		[108103] = true,
 		[108104] = true,
 	};
 
 	DataProvider.ForbiddenNodes = {
-		--11.2.5.62687 Bug: If a choice node has rank bonus from equipment, then it cannot be unleaned (cannot Apply Changes)
+
 		[3] = {
-			{108103, 133486, 138272}, --Arcane Aegis
-			{108103, 133508, 138294}, --Arcane Ward
+			{108103, 133486, 138272},
+			{108103, 133508, 138294},
 		},
 		[4] = {
-			{108104, 133487, 138273}, --Storm Surger
-			{108104, 135715, 140470}, --Brewing Storm
+			{108104, 133487, 138273},
+			{108104, 135715, 140470},
 		},
 	};
 
 	DataProvider.PurchaseRoute_Basic = {
-		--{nodeID, entryID, definitionID}
-		--entryID and definitionID can be inferred
-		108115, --Remix Time
-		108182, --Prim +1
-		108181, --STA +9
-		108878, --SPD +4
-		108180, --Nostwin's Impatience
 
-		--Purchase all small nodes, go up first
-		108165, --SPD +8
-		108172, --STA +13
-		--Down
-		108260, --SPD +8
-		108166, --STA +13
-		--Up
-		108523, --Momentus's Perseverance
-		108874, --Prim +2
-		108869, --Prim +2
-		--Down
-		108701, --Moratari's Calculation
-		108251, --SPD +8
-		108873, --Eternus's Ambition
-		108868, --Prim +2
-		108169, --STA +13
-		--Up
-		108870, --Erus's Aggression
+		108115,
+		108182,
+		108181,
+		108878,
+		108180,
+
+		108165,
+		108172,
+
+		108260,
+		108166,
+
+		108523,
+		108874,
+		108869,
+
+		108701,
+		108251,
+		108873,
+		108868,
+		108169,
+
+		108870,
 	};
 
 	DataProvider.JewelrySlots = {
@@ -182,12 +170,12 @@ do	--DataProvider
 	};
 
 	local function IsValidNodeInfo(nodeInfo)
-		--Enum.TraitNodeType: 3 (SubTreeSelection)
+
 		return (nodeInfo) and (nodeInfo.type ~= 3) and (nodeInfo.isVisible) and (nodeInfo.posY >= 0)
 	end
 
 	local function IsValidEntry(entryInfo)
-		--Enum.TraitNodeEntryType: 3 (SpendSmallCircle)
+
 		return entryInfo.type ~= 3
 	end
 
@@ -213,8 +201,6 @@ do	--DataProvider
 	end
 
 	function DataProvider:UpdateConfigInfo()
-		--traitTreeID is always 1161
-		--configID is different for each artifact weawpon
 
 		local traitTreeID = C_RemixArtifactUI.GetCurrTraitTreeID() or 1161;
 		local configID = traitTreeID and GetConfigIDByTreeID(traitTreeID);
@@ -311,7 +297,7 @@ do	--DataProvider
 	end
 
 	function DataProvider:CanPreActivateArtifactTrack()
-		--True if an artifact ability is purchased or can be purchased
+
 		if (self:GetActiveArtifactTrackIndex() ~= nil) then
 			return false
 		else
@@ -341,7 +327,7 @@ do	--DataProvider
 	end
 
 	function DataProvider:GetItemNameByID(itemID)
-		--Cache jewelry name
+
 		if not self.itemNameCache then
 			self.itemNameCache = {};
 		end
@@ -363,8 +349,7 @@ do	--DataProvider
 			for _, v in ipairs(nodes) do
 				nodeID, entryID = v[1], v[2];
 				nodeInfo = self:GetNodeInfo(nodeID);
-				--local increasedRanks = nodeInfo and nodeInfo.ranksincreased or 0;
-				--For choice node, use this
+
 				local increasedRanks = nodeInfo.entryIDToRanksIncreased and nodeInfo.entryIDToRanksIncreased[entryID] or 0;
 				if increasedRanks > 0 then
 					local increasedTraitDataList = GetIncreasedTraitData(nodeID, entryID);
@@ -375,11 +360,9 @@ do	--DataProvider
 						local slotID = 0;
 						local itemID = 0;
 
-						--local numPointsIncreased = increasedTraitData.numPointsIncreased;
 						if not items then
 							items = {};
 						end
-						--GetInventoryItemID: itemName to slotName
 
 						for _, _slotID in ipairs(self.JewelrySlots) do
 							local _itemID = GetInventoryItemID("player", _slotID);
@@ -411,98 +394,6 @@ do	--DataProvider
 		end
 		return items
 	end
-
-	--[[
-	function DataProvider:GetTreeInfo()
-		if not PlumberDevData then
-			PlumberDevData = {};
-		end
-		PlumberDevData.RemixArtifact = {};
-
-		local itemID = C_RemixArtifactUI.GetCurrArtifactItemID();
-		local traitTreeID = C_RemixArtifactUI.GetCurrTraitTreeID();
-		local configID = itemID and traitTreeID and C_Traits.GetConfigIDByTreeID(traitTreeID);
-		if configID then
-			local configInfo = GetConfigInfo(configID);
-			local treeID = configInfo.treeIDs[1];
-			local nodeIDs = C_Traits.GetTreeNodes(treeID);
-			local n = 0;
-			for i, nodeID in ipairs(nodeIDs) do
-				local nodeInfo = GetNodeInfo(configID, nodeID);	--nodeInfo.ranksincreased
-				if IsValidNodeInfo(nodeInfo) then
-					for _, entryID in ipairs(nodeInfo.entryIDs) do
-						--local entryID = nodeInfo.activeEntry and nodeInfo.activeEntry.entryID or nodeInfo.entryIDs[1];
-						local entryInfo = GetEntryInfo(configID, entryID);
-						if IsValidEntry(entryInfo)  then	--nodeInfo.canPurchaseRank or nodeInfo.canRefundRank
-							local definitionInfo = GetDefinitionInfo(entryInfo.definitionID);
-							local spellID = definitionInfo and definitionInfo.spellID;
-							local spellInfo = spellID and C_Spell.GetSpellInfo(spellID);
-							if spellInfo then
-								local icon = spellInfo.iconID or spellInfo.originalIconID;
-								local name = spellInfo.name or spellID;
-								local rankText = nodeInfo.currentRank.."/"..nodeInfo.maxRanks;
-								local ranksIncreased = nodeInfo.ranksIncreased or 0;
-								--Debug_SaveTraitInfo(nodeID, entryID, entryInfo.definitionID, name);
-								print(string.format("|T%s:16:16|t %s  Rank: %s, EntryID: %s", icon, name, rankText, entryID));
-								if ranksIncreased > 0 then
-									rankText = rankText..string.format("(+%d)", nodeInfo.ranksIncreased);
-									local increasedTraitDataList = GetIncreasedTraitData(nodeID, entryID);
-									print(nodeID, entryID);
-									for _index, increasedTraitData in ipairs(increasedTraitDataList) do
-										local r, g, b = C_Item.GetItemQualityColor(increasedTraitData.itemQualityIncreasing);
-										local qualityColor = CreateColor(r, g, b, 1);
-										local coloredItemName = qualityColor:WrapTextInColorCode(increasedTraitData.itemNameIncreasing);
-										local wrapText = true;
-										local numPointsIncreased = increasedTraitData.numPointsIncreased;
-										print(numPointsIncreased, coloredItemName);
-										--GameTooltip_AddColoredLine(tooltip, TALENT_FRAME_INCREASED_RANKS_TEXT:format(numPointsIncreased, coloredItemName), GREEN_FONT_COLOR, wrapText);
-									end
-								end
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-	--]]
-
-	--[[
-	function DataProvider:GetIncreasedTraits()
-		local GetIncreasedTraitData = GetIncreasedTraitData;
-		local isLoaded = true;
-		for _, v in ipairs(self.IncreasableTraits) do
-			local nodeID, entryID, definitionID = v[1], v[2], v[3];
-			local increasedTraitDataList = GetIncreasedTraitData(nodeID, entryID);
-			if increasedTraitDataList and #increasedTraitDataList > 0 then
-				local definitionInfo = GetDefinitionInfo(definitionID);
-				local spellID = definitionInfo and definitionInfo.spellID;
-				--local spellInfo = spellID and C_Spell.GetSpellInfo(spellID);
-				if spellID then
-					if C_Spell.IsSpellDataCached(spellID) then
-						local spellInfo = C_Spell.GetSpellInfo(spellID);
-						local spellName = spellInfo.name;
-						local spellIcon = spellInfo.iconID or spellInfo.originalIconID;
-						local totalIncreased = 0;
-						for _index, increasedTraitData in ipairs(increasedTraitDataList) do
-							local r, g, b = C_Item.GetItemQualityColor(increasedTraitData.itemQualityIncreasing);
-							local qualityColor = CreateColor(r, g, b, 1);
-							local coloredItemName = qualityColor:WrapTextInColorCode(increasedTraitData.itemNameIncreasing);
-							local wrapText = true;
-							local numPointsIncreased = increasedTraitData.numPointsIncreased;
-							totalIncreased = totalIncreased + numPointsIncreased;
-							--print(numPointsIncreased, coloredItemName);
-							--GameTooltip_AddColoredLine(tooltip, TALENT_FRAME_INCREASED_RANKS_TEXT:format(numPointsIncreased, coloredItemName), GREEN_FONT_COLOR, wrapText);
-						end
-						print(string.format("+%d |T%s:16:16|t |cffffd100%s|r", totalIncreased, spellIcon, spellName))
-					else
-						isLoaded = false;
-					end
-				end
-			end
-		end
-	end
-	--]]
 
 	function DataProvider:GetIncreasedTraitRankForNodeEntry(nodeID, entryID)
 		local totalIncreased = 0;
@@ -536,7 +427,6 @@ do	--DataProvider
 
 	function DataProvider:UpdateClassSpecInfo()
 		local specIndex = C_SpecializationInfo.GetSpecialization();
-		--local itemSpecIndex = C_RemixArtifactUI.GetCurrItemSpecIndex();	--need artifact being equipped
 
 		if specIndex ~= self.specIndex then
 			self.specIndex = specIndex;
@@ -553,7 +443,7 @@ do	--DataProvider
 	end
 
 	function DataProvider:GetNumUnspentPower()
-		--local treeID = 1161;	--1162
+
 		local configID = self:GetCurrentConfigID();
 		if configID then
 			local configInfo = GetConfigInfo(configID);
@@ -581,10 +471,10 @@ do	--DataProvider
 		if numUnspent < 125 then return end;
 
 		for i, nodeID in ipairs(nodeIDs) do
-			local nodeInfo = GetNodeInfo(configID, nodeID);	--nodeInfo.ranksincreased
+			local nodeInfo = GetNodeInfo(configID, nodeID);
 			if IsValidNodeInfo(nodeInfo) then
 				for _, entryID in ipairs(nodeInfo.entryIDs) do
-					if CanPurchaseRank(configID, nodeID, entryID) then	--nodeInfo.canPurchaseRank or nodeInfo.canRefundRank
+					if CanPurchaseRank(configID, nodeID, entryID) then
 						if numUnspent >= self:GetCost(nodeID) then
 							local isSelectionNode = nodeInfo.type == 2;
 							return nodeID, entryID, isSelectionNode, needMassPurchase
@@ -634,7 +524,7 @@ do	--DataProvider
 		local nodeInfo, nodeID, entryID;
 		local shouldChooseArtifactTrack;
 
-		nodeID = 108700;	--Paragon Node
+		nodeID = 108700;
 		nodeInfo = self:GetNodeInfo(nodeID);
 
 		if nodeInfo.canPurchaseRank then
@@ -652,24 +542,12 @@ do	--DataProvider
 					nodeID = _nodeInfo.visibleEdges[1].targetNode;
 					_nodeInfo = self:GetNodeInfo(nodeID);
 					if _nodeInfo and _nodeInfo.canPurchaseRank then
-						--entryID = _nodeInfo.entryIDs[1];
+
 						entryID = self:GetLastSelectedEntryID(nodeID, _nodeInfo.entryIDs);
 						break
 					end
 				end
-				--[[
-				for i = 2, #trackData do
-					nodeID = trackData[i][1];
-					if type(nodeID) == "table" then
-						nodeID = nodeID[1];
-					end
-					nodeInfo = self:GetNodeInfo(nodeID);
-					if nodeInfo.canPurchaseRank then
-						entryID = nodeInfo.entryIDs[1];
-						break
-					end
-				end
-				--]]
+
 			else
 				for _, _nodeID in ipairs(self.PurchaseRoute_Basic) do
 					nodeInfo = self:GetNodeInfo(_nodeID);
@@ -723,8 +601,7 @@ do	--DataProvider
 			local current = numUnspent;
 			local diff = threshold - numUnspent;
 			if diff <= 0 then
-				--Diff becomes negative when player receives lots of power at once to upgrade more than 1 trait
-				--We will automatically upgrade the second trait after CURRENCY_DISPLAY_UPDATE
+
 				diff = 0;
 				current = threshold;
 				if CommitUtil.enableAutoUpgrade then
@@ -740,7 +617,7 @@ do	--DataProvider
 			local entryInfo = self:GetEntryInfo(traitInfo.entryID);
 			if entryInfo then
 				if entryInfo.type == 3 then
-					--SpendSmallCircle: Stat Bonus
+
 					line2 = C_Spell.GetSpellDescription(nextSpellID);
 					if line2 then
 						line2 = string.gsub(line2, "[%.。]%s*$", "");
@@ -786,7 +663,7 @@ do	--DataProvider
 					current = 100,
 				};
 			elseif self:DoesNextUpgradeRequireMaxPlayerLevel() then
-				local nextEntryID = 134246;	--node:108700
+				local nextEntryID = 134246;
 				local nextSpellID = self:GetTraitSpell(nextEntryID);
 				tbl = {
 					line1 = L["Unlock Level Requirement Format"]:format(80),
@@ -806,7 +683,7 @@ do	--DataProvider
 	end
 
 	function DataProvider:GetLastSelectedEntryID(nodeID, entryIDs)
-		--For selection nodes
+
 		local entryID, saved;
 		if #entryIDs == 1 then
 			entryID = entryIDs[1];
@@ -838,7 +715,7 @@ do	--DataProvider
 
 			if not entryID then
 				saved = false;
-				entryID = entryIDs[2];	--We use the 2nd one to avoid Arcane Aegis, which changes Moving Backward bahavior
+				entryID = entryIDs[2];
 			end
 		end
 		return entryID, saved
@@ -895,10 +772,6 @@ do	--DataProvider
 		self:UpdateClassSpecInfo();
 	end
 
-
-
-
-	--Saved Variables
 	function DataProvider:GetLastArtifactTrackIndexForCurrentSpec()
 		if not self.playerDB then return end;
 
@@ -931,19 +804,18 @@ do	--DataProvider
 	end
 end
 
-
 do
 	EventListener.dynamicEvents = {
 		"CURRENCY_DISPLAY_UPDATE",
-		"REMIX_ARTIFACT_ITEM_SPECS_LOADED",		--return loadSuccessful
-		"REMIX_ARTIFACT_UPDATE",				--Seems to only trigger when Shift RightClick artifact weapons
+		"REMIX_ARTIFACT_ITEM_SPECS_LOADED",
+		"REMIX_ARTIFACT_UPDATE",
 		"ACTIVE_TALENT_GROUP_CHANGED",
 		"TRAIT_CONFIG_UPDATED",
 	};
 
 	function EventListener:Enable(state)
 		if state then
-			--self:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED");
+
 			API.RegisterFrameForEvents(self, self.dynamicEvents);
 			self:SetScript("OnEvent", self.OnEvent);
 
@@ -979,21 +851,13 @@ do
 			if self.t > 1.0 then
 				self.currencyDirty = nil;
 
-				--[[
-				local unspent = DataProvider:GetNumUnspentPower();
-				if unspent then
-					print("Unspent:", unspent);
-				end
-				--]]
-				--local nodeID, entryID = DataProvider:GetPurchasableTrait();
 				local traitInfo = DataProvider:GetNextTraitForUpgrade(true);
 				if traitInfo then
 					local traitName = DataProvider:GetTraitName(traitInfo.entryID);
 					if traitInfo.shouldChooseArtifactTrack then
-						--print("You can choose an Artifact Ability");
+
 					end
 
-					--print("You can upgrade: "..traitName);
 					if CommitUtil.enableAutoUpgrade then
 						if InCombatLockdown() then
 							CommitUtil:TryPurchaseUpgradeAfterCombat();
@@ -1029,22 +893,22 @@ do
 	end
 
 	function EventListener:OnEvent(event, ...)
-		--TRAIT_CONFIG_UPDATED fires upon initial login for all artifact including the uncollected ones
+
 		if event == "CURRENCY_DISPLAY_UPDATE" then
-			--The value we need changes after TRAIT_TREE_CURRENCY_INFO_UPDATED
+
 			local currencyID = ...
 			if currencyID == CURRENCY_ID_IP then
 				self.currencyDirty = true;
 				self:RequestUpdate();
 			end
 		else
-			--print(event, ...);
+
 			if event == "ACTIVE_TALENT_GROUP_CHANGED" then
 				self.specDirty = true;
 				self:RequestUpdate();
 			elseif event == "REMIX_ARTIFACT_UPDATE" then
 				DataProvider:UpdateConfigInfo();
-				--RemixAPI.ShowArtifactUI();
+
 			elseif event == "BAG_UPDATE_DELAYED" then
 				self:UnregisterEvent(event);
 				if InCombatLockdown() then
@@ -1065,8 +929,7 @@ do
 	end
 end
 
-
-do	--CommitUtil
+do
 	function CommitUtil:Enable(state)
 		if state then
 			self:SetScript("OnEvent", self.OnEvent);
@@ -1146,49 +1009,15 @@ do	--CommitUtil
 
 	function CommitUtil:OnUpdate_Commit(elapsed)
 		self.t = self.t + elapsed;
-		if self.t >= 2 then	--maximumCommitTime
+		if self.t >= 2 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
 			self.commitedConfigID = nil;
 		end
 	end
 
-	--[[
-	function CommitUtil:OnUpdate_Purchase(elapsed)
-		self.t = self.t + elapsed;
-		if self.t > 0.016 then
-			self.t = 0;
-			self:SetScript("OnUpdate", nil);
-
-			local nodeID, entryID, isSelectionNode, needMassPurchase = DataProvider:GetPurchasableTrait();
-			if nodeID then
-				--print(nodeID, DataProvider:GetTraitName(entryID), isSelectionNode and "Choice" or "");
-				local success;
-				if needMassPurchase then
-					success = C_Traits.TryPurchaseToNode(self.configID, nodeID);
-				elseif isSelectionNode then
-					success = C_Traits.SetSelection(self.configID, nodeID, entryID);
-				else
-					success = PurchaseRank(self.configID, nodeID);
-				end
-
-				if success then
-					self.anySuccessPurchase = true;
-					self:SetScript("OnUpdate", self.OnUpdate_Purchase);
-					return
-				end
-			end
-
-			if self.anySuccessPurchase then
-				self.anySuccessPurchase = nil;
-				self:SetCommitStarted(self.configID);
-			end
-		end
-	end
-	--]]
-
 	function CommitUtil:TryPurchaseBasicTraits()
-		--Select all traits to the left the Artifact abilities
+
 		local configID = DataProvider:GetCurrentConfigID();
 		if not configID then return false end;
 
@@ -1211,7 +1040,6 @@ do	--CommitUtil
 		end
 
 		local configID = DataProvider:GetCurrentConfigID();
-
 
 		local success = C_Traits.TryPurchaseToNode(configID, nodeID);
 		if success then
@@ -1241,8 +1069,6 @@ do	--CommitUtil
 			end
 		end
 
-		--DataProvider:IsSelectionNode(traitInfo.nodeID)
-
 		if self.anySuccessPurchase then
 			self:SetCommitStarted(configID);
 			if autoPurchase then
@@ -1254,7 +1080,7 @@ do	--CommitUtil
 	end
 
 	function CommitUtil:TryPurchaseParagon()
-		--Limits Unbound
+
 		if self:IsCommitingInProcess() then
 			return
 		end
@@ -1262,11 +1088,9 @@ do	--CommitUtil
 		local configID = DataProvider:GetCurrentConfigID();
 		if not configID then return end;
 		local nodeID, entryID = 108700, 134246;
-		--while PurchaseRank(configID, nodeID) do
-		--	self.anySuccessPurchase = true;
-		--end
+
 		if C_Traits.TryPurchaseToNode(configID, nodeID) then
-			--This will purchase to as much as possible
+
 			self.anySuccessPurchase = true;
 		end
 	end
@@ -1277,7 +1101,7 @@ do	--CommitUtil
 		for itemID, v in pairs(replacedEquipment) do
 			UnequipInventorySlot(v.slotID);
 		end
-		self:RegisterEvent("BAG_UPDATE_DELAYED");	--In question
+		self:RegisterEvent("BAG_UPDATE_DELAYED");
 	end
 
 	function CommitUtil:ReEquipItems(replacedEquipment, fromRequery)
@@ -1299,8 +1123,8 @@ do	--CommitUtil
 			local GetContainerItemID = C_Container.GetContainerItemID;
 			local GetContainerItemInfo = C_Container.GetContainerItemInfo;
 
-			local fromIndex = 0;	--BACKPACK_CONTAINER
-			local toIndex = 4;		--NUM_TOTAL_EQUIPPED_BAG_SLOTS - 1
+			local fromIndex = 0;
+			local toIndex = 4;
 
 			for bag = fromIndex, toIndex do
 				for slot = 1, C_Container.GetContainerNumSlots(bag) do
@@ -1331,7 +1155,7 @@ do	--CommitUtil
 							end
 
 							if numPending <= 0 then
-								--print("Reequip Complete");
+
 								self.failedItems = nil;
 								return true
 							end
@@ -1341,8 +1165,7 @@ do	--CommitUtil
 			end
 
 			if numPending > 0 and not fromRequery then
-				--Something is wrong
-				--print("TRY REEQUIP AGAIN");
+
 				self.failedItems = API.CopyTable(replacedEquipment);
 				EventListener:ListenBagUpdateDelayed();
 			else
@@ -1367,12 +1190,7 @@ do	--CommitUtil
 
 		local items = DataProvider:GetForbiddenSelectionNodeItems();
 		if items then
-			--print("Unequip these items before changing traits:")
-			--for _, v in ipairs(items) do
-			--	print(v.slotID, v.coloredItemName);
-			--end
 
-			--Auto unequip/re-equip
 			local total = #items;
 			local numFound = 0;
 			if CalculateTotalNumberOfFreeBagSlots() > total then
@@ -1429,7 +1247,7 @@ do	--CommitUtil
 				end
 			end
 		else
-			--print("Cannot Purchase", DataProvider:GetTraitName(entryID));
+
 		end
 
 		self:TryPurchaseParagon();
@@ -1441,14 +1259,13 @@ do	--CommitUtil
 	end
 
 	function CommitUtil:TryPurchaseAllTraits()
-		--We run this after player changes spec and has unspent power
+
 		local activeTrackIndex = DataProvider:GetActiveArtifactTrackIndex();
 		if not activeTrackIndex then
 			activeTrackIndex = DataProvider:GetLastArtifactTrackIndexForCurrentSpec() or 1;
 		end
 		self:TryPurchaseArtifactTrack(activeTrackIndex);
 
-		--Disable tutorial
 		if DataProvider.specIndex then
 			C_CVar.SetCVarBitfield("closedRemixArtifactTutorialFrames", DataProvider.specIndex, true);
 		end
@@ -1457,13 +1274,13 @@ do	--CommitUtil
 	function CommitUtil:TryPurchaseNextUpgrade()
 		local traitInfo = DataProvider:GetNextTraitForUpgrade(true);
 		if traitInfo then
-			--local traitName = DataProvider:GetTraitName(traitInfo.entryID);
+
 			CommitUtil:TryPurchaseToNode(traitInfo.nodeID);
 		end
 	end
 
 	function CommitUtil:TryPurchaseSelectionNode(nodeID, entryID)
-		--We only use this when the Selection Node has a commited entry
+
 		if InCombatLockdown() or self:IsCommitingInProcess() then return end;
 
 		local nodeInfo = DataProvider:GetNodeInfo(nodeID);
@@ -1489,9 +1306,7 @@ do	--CommitUtil
 			end
 			if canChangeEntry then
 				self:ClearPendingChanges();
-				--local success = configID and C_Traits.RefundAllRanks(configID, nodeID);
-				--According to wiki: You should not use the C_Traits.PurchaseRank or C_Traits.RefundRank APIs on selection nodes.
-				--https://warcraft.wiki.gg/wiki/API_C_Traits.SetSelection
+
 				local configID = DataProvider:GetCurrentConfigID();
 				if configID and C_Traits.SetSelection(configID, nodeID, entryID) then
 					self:SetCommitStarted(configID);
@@ -1518,7 +1333,7 @@ do	--CommitUtil
 
 		local spellID;
 		local entryInfo = DataProvider:GetEntryInfo(entryID);
-		if entryInfo then	--nodeInfo.canPurchaseRank or nodeInfo.canRefundRank
+		if entryInfo then
 			local definitionInfo = GetDefinitionInfo(entryInfo.definitionID);
 			spellID = definitionInfo and definitionInfo.spellID;
 		end
@@ -1541,68 +1356,19 @@ do	--CommitUtil
 			addon.LootUI.QueueDisplaySpell(data);
 		end
 
-		--local spellLink = string.format("|Hspell:%d:0|h[%s]|h", spellID, name);
 		local spellLink = C_Spell.GetSpellLink(spellID);
 		local msg = string.format("|cffffd100%s:|r %s", L["Rank Increased"], spellLink);
 		API.PrintMessage(msg);
 	end
 
-
 	_G.Plumber_ActivateArtifactTrack = function(index)
-		--Global API
+
 		CommitUtil:TryPurchaseArtifactTrack(index);
 	end
 end
 
-
---do	--Debug
-	--[[
-	EventRegistry:RegisterCallback("TalentDisplay.TooltipCreated", function(_, node, tooltip)
-		local nodeInfo = node.nodeInfo;
-		if nodeInfo then
-			tooltip:AddLine(" ");
-
-			local nodeID = nodeInfo.ID;
-			tooltip:AddDoubleLine("ID", nodeID);
-			for _, entryID in ipairs(nodeInfo.entryIDs) do
-				tooltip:AddDoubleLine("entryID", entryID);
-			end
-
-			if node.entryInfo then
-				tooltip:AddDoubleLine("definitionID", node.entryInfo.definitionID);
-			end
-
-			tooltip:AddLine(" ");
-			tooltip:AddDoubleLine("canPurchaseRank", tostring(nodeInfo.canPurchaseRank));
-
-			local configID = GetConfigIDByTreeID(1161);
-			if configID then
-				local costs = GetNodeCost(configID, nodeID);
-				if (not costs) or #costs == 0 then
-					tooltip:AddLine("No Cost");
-				else
-					for _, cost in ipairs(costs) do
-						tooltip:AddDoubleLine("TraitCurrencyID: "..cost.ID, cost.amount);
-					end
-				end
-			end
-
-			tooltip:AddDoubleLine("posX", nodeInfo.posX);
-			tooltip:AddDoubleLine("posY", nodeInfo.posY);
-			tooltip:AddDoubleLine("nodeInfo.type", nodeInfo.type);
-			tooltip:AddDoubleLine("maxRanks", nodeInfo.maxRanks or "Nil");
-			if nodeInfo.visibleEdges and nodeInfo.visibleEdges[1] then
-				tooltip:AddDoubleLine("visibleEdges[1].targetNode", nodeInfo.visibleEdges[1].targetNode);
-			end
-		end
-		tooltip:Show();
-	end);
-	--]]
---end
-
-
 local ExtraTooltipModule = {};
-do	--GameTooltip Infinite Power, Knowledge, Epoch Challenges
+do
 	local GameTooltipCurrencyManager = addon.GameTooltipManager:GetCurrencyManager();
 	local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
 
@@ -1615,7 +1381,7 @@ do	--GameTooltip Infinite Power, Knowledge, Epoch Challenges
 	end
 
 	local function GetPowerGainedMultiplier()
-		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(3292);    --Infinite Knowledge
+		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(3292);
 		local rank = currencyInfo and currencyInfo.quantity or 0;
 		local currentValue = GetPowerGainedMultiplierByRank(rank);
 		local nextValue;
@@ -1653,7 +1419,7 @@ do	--GameTooltip Infinite Power, Knowledge, Epoch Challenges
 							tooltip:AddLine(L["Infinite Knowledge Bonus Next Format"]:format(percentage), 0.5, 0.5, 0.5, true);
 						end
 					else
-						tooltip:AddLine(L["Infinite Knowledge Tooltip"], 0.400, 0.733, 1.00, true);	--BRIGHTBLUE_FONT_COLOR
+						tooltip:AddLine(L["Infinite Knowledge Tooltip"], 0.400, 0.733, 1.00, true);
 					end
 					return true
 				end
@@ -1677,12 +1443,11 @@ do	--GameTooltip Infinite Power, Knowledge, Epoch Challenges
 		GameTooltipCurrencyManager:AddSubModule(CurrencyTooltipModule);
 	end
 
-
 	local ItemTooltipModule = {};
 	do
 		function ItemTooltipModule:ProcessData(tooltip, itemID)
 			if self.enabled then
-				if itemID == 254267 then	--Fragmented Memento of Epoch Challenges
+				if itemID == 254267 then
 					local yield = 50000 * GetPowerGainedMultiplier();
 					tooltip:AddLine(" ");
 					tooltip:AddLine(L["Infinite Power Yield Format"]:format(BreakUpLargeNumbers(yield)), 1, 0.82, 0, true);
@@ -1708,18 +1473,15 @@ do	--GameTooltip Infinite Power, Knowledge, Epoch Challenges
 		GameTooltipItemManager:AddSubModule(ItemTooltipModule);
 	end
 
-
 	function ExtraTooltipModule:SetEnabled(enabled)
 		CurrencyTooltipModule:SetEnabled(enabled)
 		ItemTooltipModule:SetEnabled(enabled)
 	end
 end
 
-
---For other modules
 do
 	RemixAPI.GetActiveArtifactTrackIndex = function()
-		--return DataProvider:GetActiveArtifactTrackIndex()
+
 		local IsSpellKnown = API.IsSpellKnown;
 		for index, spellID in ipairs(DataProvider.ArtifactAbilitySpells) do
 			if IsSpellKnown(spellID) then
@@ -1746,14 +1508,13 @@ do
 	end
 end
 
-
-do	--Module Registry
+do
 	local function EnableModule(state)
 		if state and not MASTER_ENABLED then
 			DataProvider:OnLoad();
-			--UIParent:UnregisterEvent("REMIX_ARTIFACT_UPDATE");
+
 		elseif not state and MASTER_ENABLED then
-			--UIParent:RegisterEvent("REMIX_ARTIFACT_UPDATE");
+
 		else
 			return
 		end
@@ -1796,43 +1557,3 @@ do	--Module Registry
 
 	addon.ControlCenter:AddModule(moduleData);
 end
-
-
---[[
-	ArtifactInfo is only obtainable when player Shift Right Click the weapon and keep the UI open!
-	/run SocketInventoryItem(16)
-	/dump C_RemixArtifactUI.ItemInSlotIsRemixArtifact(16)
-
-	--HasIncreasedRanks, TalentButtonSpendMixin:AddTooltipInfo
-	do
-		local increasedTraitDataList = GetIncreasedTraitData(self:GetNodeID(), self:GetEntryID());
-		for	_index, increasedTraitData in ipairs(increasedTraitDataList) do
-			local r, g, b = C_Item.GetItemQualityColor(increasedTraitData.itemQualityIncreasing);
-			local qualityColor = CreateColor(r, g, b, 1);
-			local coloredItemName = qualityColor:WrapTextInColorCode(increasedTraitData.itemNameIncreasing);
-			local wrapText = true;
-			GameTooltip_AddColoredLine(tooltip, TALENT_FRAME_INCREASED_RANKS_TEXT:format(increasedTraitData.numPointsIncreased, coloredItemName), GREEN_FONT_COLOR, wrapText);
-		end
-	end
-
-	C_Traits.GetTreeCurrencyInfo(configID, treeID, excludeStagedChanges)
-	/dump C_Traits.GetConfigIDByTreeID(1161)	--	TraitSystemID: 31
-	/run C_RemixArtifactUI.ClearRemixArtifactItem();	--This reset the active configID to current artifact.
-
-
-	--C_RemixArtifactUI.GetCurrItemSpecIndex()
-	--REMIX_ARTIFACT_ITEM_SPECS_LOADED
-
-	--local success = C_CVar.SetCVarBitfield("closedRemixArtifactTutorialFrames", specIndex, true);
-
-	EventRegistry:TriggerEvent("RemixArtifactFrame.VisibilityUpdated", shown);
-
-
-	PlaySound(SOUNDKIT.UI_CLASS_TALENT_CLOSE_WINDOW);	SOUNDKIT.UI_CLASS_TALENT_OPEN_WINDOW
-
-	BLZ uses RemixArtifactFrame.Model as background. See RemixArtifactFrameMixin:RefreshBackgroundModel()
-
-
-	Achievement Category: 15554(Main), 15562
-	https://wago.tools/db2/Achievement?filter%5BReward_lang%5D=Infinite%20Knowledge&page=2&sort%5BID%5D=asc
---]]

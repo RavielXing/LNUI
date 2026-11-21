@@ -1,4 +1,4 @@
-local Type, Version = "TabGroup", 38
+local Type, Version = "TabGroup", 39
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
@@ -30,6 +30,7 @@ local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, ma
 		tabText:SetWidth(0);
 		textWidth = tabText:GetWidth();
 	end
+
 	if ( absoluteSize ) then
 		if ( absoluteSize < sideWidths) then
 			width = 1;
@@ -40,11 +41,13 @@ local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, ma
 		end
 		tabText:SetWidth(width);
 	else
+
 		if ( padding ) then
 			width = textWidth + padding;
 		else
 			width = textWidth + 24;
 		end
+
 		if ( maxWidth and width > maxWidth ) then
 			if ( padding ) then
 				width = maxWidth + padding;
@@ -84,6 +87,7 @@ local function PanelTemplates_DeselectTab(tab)
 	left:Show();
 	middle:Show();
 	right:Show();
+
 	tab:Enable();
 	local text = tab.Text or _G[name.."Text"];
 	text:SetPoint("CENTER", tab, "CENTER", (tab.deselectedTextX or 0), (tab.deselectedTextY or 2));
@@ -105,6 +109,7 @@ local function PanelTemplates_SelectTab(tab)
 	left:Hide();
 	middle:Hide();
 	right:Hide();
+
 	tab:Disable();
 	tab:SetDisabledFontObject(GameFontHighlightSmall);
 	local text = tab.Text or _G[name.."Text"];
@@ -130,8 +135,10 @@ local function PanelTemplates_SetDisabledTabState(tab)
 	left:Show();
 	middle:Show();
 	right:Show();
+
 	tab:Disable();
 	tab.text = tab:GetText();
+
 	tab:SetDisabledFontObject(GameFontDisableSmall);
 	local leftDisabled = tab.LeftDisabled or _G[name.."LeftDisabled"];
 	local middleDisabled = tab.MiddleDisabled or _G[name.."MiddleDisabled"];
@@ -361,6 +368,7 @@ local methods = {
 		local usedwidth = 0
 
 		for i = 1, #tablist do
+
 			if usedwidth ~= 0 and (width - usedwidth - widths[i]) < 0 then
 				rowwidths[numrows] = usedwidth + 10
 				rowends[numrows] = i - 1
@@ -373,8 +381,11 @@ local methods = {
 		rowends[numrows] = #tablist
 
 		if numrows > 1 then
+
 			if rowends[numrows-1] == numtabs-1 then
+
 				if (numrows == 2 and rowends[numrows-1] > 2) or (rowends[numrows] - rowends[numrows-1] > 2) then
+
 					if (rowwidths[numrows] + widths[numtabs-1]) <= width then
 						rowends[numrows-1] = rowends[numrows-1] - 1
 						rowwidths[numrows] = rowwidths[numrows] + widths[numtabs-1]
@@ -415,7 +426,7 @@ local methods = {
 
 	["OnWidthSet"] = function(self, width)
 		local content = self.content
-		local contentwidth = width - 60
+		local contentwidth = width - 22
 		if contentwidth < 0 then
 			contentwidth = 0
 		end

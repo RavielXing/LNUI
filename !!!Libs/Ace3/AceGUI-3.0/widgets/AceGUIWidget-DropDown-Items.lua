@@ -1,4 +1,3 @@
-
 local AceGUI = LibStub("AceGUI-3.0")
 
 local select, assert = select, assert
@@ -29,6 +28,7 @@ local function fixstrata(strata, parent, ...)
 end
 
 local ItemBase = {
+
 	version = 2000,
 	counter = 0,
 }
@@ -119,6 +119,7 @@ function ItemBase.SetOnEnter(self, func)
 end
 
 function ItemBase.Create(type)
+
 	local count = AceGUI:GetNextWidgetNum(type)
 	local frame = CreateFrame("Button", "AceGUI30DropDownItem"..count)
 	local self = {}

@@ -1,310 +1,281 @@
 local _, SELFAQ = ...
 
-local debug = SELFAQ.debug
-local clone = SELFAQ.clone
-local diff = SELFAQ.diff
 local L = SELFAQ.L
-local GetItemLink = SELFAQ.GetItemLink
-local player = SELFAQ.player
 
-SELFAQ.color = function(color, text)
-    return "|cFF"..color..text.."|r"
+function SELFAQ.openSettings()
+	if not SELFAQ.top then
+		return
+	end
+
+	if SELFAQ.categoryID then
+		Settings.OpenToCategory(SELFAQ.categoryID)
+	else
+		InterfaceOptionsFrame_OpenToCategory(SELFAQ.top)
+		InterfaceOptionsFrame_OpenToCategory(SELFAQ.top)
+	end
 end
 
 function SELFAQ.settingInit()
+	if SELFAQ.f then
+		return
+	end
 
-    if SELFAQ.f ~= nil then
-        return
-    end
+	local top = CreateFrame("Frame", "GearBarOptionsFrame", UIParent, "BackdropTemplate")
+	top.name = "GearBar"
+	SELFAQ.top = top
 
-    local top = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    SELFAQ.top = top
-    top.name = "GearBar"
+	local f = CreateFrame("Frame", nil, top)
+	f:SetAllPoints(top)
+	SELFAQ.f = f
+	f.checkbox = {}
 
-    local f = CreateFrame("Frame", nil, top)
-    f:SetAllPoints(top)
-    SELFAQ.f = f
+	local yOffset = -15
 
-    f.checkbox = {}
+	do
+		local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+		t:SetText(L["GearBar "]..SELFAQ.version.."  |cFFFF0000by MonZ |r")
+		t:SetPoint("TOPLEFT", f, 16, yOffset)
+	end
 
-    local yOffset = -15
+	yOffset = yOffset - 30
 
-    do
-        local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-        t:SetText(L["GearBar "]..SELFAQ.version.."  |cFFFF0000by MonZ |r")
-        t:SetPoint("TOPLEFT", f, 16, yOffset)
-    end
+	local function buildLine(yPos, width)
+		local line = f:CreateTexture(nil, "ARTWORK")
+		line:SetHeight(1)
+		line:SetWidth(width or 380)
+		line:SetPoint("TOPLEFT", f, 16, yPos)
+		line:SetColorTexture(0.3, 0.3, 0.3, 0.8)
+	end
 
-    yOffset = yOffset - 30
+	local function buildCheckbox(text, key, xPos, yPos, onClick)
+		local b = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+		b:SetPoint("TOPLEFT", f, xPos, yPos)
+		b:SetChecked(AQSV[key])
 
-    local function buildLine(yPos, width)
-        local line = f:CreateTexture(nil, "ARTWORK")
-        line:SetHeight(1)
-        line:SetWidth(width or 380)
-        line:SetPoint("TOPLEFT", f, 16, yPos)
-        line:SetColorTexture(0.3, 0.3, 0.3, 0.8)
-    end
+		b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		b.text:SetPoint("LEFT", b, "RIGHT", 0, 0)
+		b.text:SetText(text)
+		b:SetScript("OnClick", function()
+			AQSV[key] = not AQSV[key]
+			b:SetChecked(AQSV[key])
 
-    local function buildCheckbox(text, key, xPos, yPos)
-        local b = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
-        b:SetPoint("TOPLEFT", f, xPos, yPos)
-        b:SetChecked(AQSV[key])
+			if onClick then
+				onClick(AQSV[key])
+			end
+		end)
 
-        b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        b.text:SetPoint("LEFT", b, "RIGHT", 0, 0)
-        b.text:SetText(text)
-        b:SetScript("OnClick", function()
-            AQSV[key] = not AQSV[key]
-            b:SetChecked(AQSV[key])
+		f.checkbox[key] = b
+		return b
+	end
 
-            if key == "enableItemBar" then
-                if not AQSV.enableItemBar then
-                    SELFAQ.bar:Hide()
-                else
-                    SELFAQ.bar:Show()
-                end
-            end
+	local function buildSlotCheckbox(text, slot_id, xPos, yPos)
+		local b = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+		b:SetPoint("TOPLEFT", f, xPos, yPos)
+		b:SetChecked(AQSV.enableItemBarSlot[slot_id])
 
-            if key == "locked" then
-                AQSV.hideBackdrop = AQSV.locked
-                f.checkbox["hideBackdrop"]:SetChecked(AQSV.hideBackdrop)
-                SELFAQ.lockItemBar()
-                SELFAQ.hideBackdrop()
-            end
+		b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		b.text:SetPoint("LEFT", b, "RIGHT", 0, 0)
+		b.text:SetText(text)
+		b:SetScript("OnClick", function()
+			AQSV.enableItemBarSlot[slot_id] = not AQSV.enableItemBarSlot[slot_id]
+			b:SetChecked(AQSV.enableItemBarSlot[slot_id])
+			SELFAQ.requestRebuild()
+		end)
+	end
 
-            if key == "hideBackdrop" then
-                SELFAQ.hideBackdrop()
-            end
-        end)
+	local function buildSectionTitle(text, yPos)
+		local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+		t:SetText("|cFFFFD100"..text.."|r")
+		t:SetPoint("TOPLEFT", f, 16, yPos)
+		return t
+	end
 
-        f.checkbox[key] = b
-        return b
-    end
+	local function buildEditBox(value, xPos, yPos, width, justify)
+		local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+		e:SetFontObject("GameFontHighlight")
+		e:SetSize(width, 30)
+		e:SetJustifyH(justify or "CENTER")
+		e:SetPoint("TOPLEFT", f, xPos, yPos)
+		e:SetAutoFocus(false)
+		e:SetText(value)
+		e:SetCursorPosition(0)
+		return e
+	end
 
-    local function buildSlotCheckbox(text, slot_id, xPos, yPos)
-        local b = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
-        b:SetPoint("TOPLEFT", f, xPos, yPos)
-        b:SetChecked(AQSV.enableItemBarSlot[slot_id])
+	local function buildHint(text, anchor)
+		local hint = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		hint:SetText("|cFFFF0000"..text.."|r")
+		hint:SetPoint("LEFT", anchor, "RIGHT", 10, 0)
+		return hint
+	end
 
-        b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        b.text:SetPoint("LEFT", b, "RIGHT", 0, 0)
-        b.text:SetText(text)
-        b:SetScript("OnClick", function()
-            AQSV.enableItemBarSlot[slot_id] = not AQSV.enableItemBarSlot[slot_id]
-            b:SetChecked(AQSV.enableItemBarSlot[slot_id])
-        end)
-    end
+	local function buildLabel(text, xPos, yPos)
+		local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		t:SetText(text)
+		t:SetPoint("TOPLEFT", f, xPos, yPos)
+		return t
+	end
 
-    local function buildSectionTitle(text, yPos)
-        local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        t:SetText("|cFFFFD100"..text.."|r")
-        t:SetPoint("TOPLEFT", f, 16, yPos)
-        return t
-    end
+	buildSectionTitle(L["Enable Equipment Bar"], yOffset)
 
-    local editBoxX = 100
+	buildCheckbox(L["Enable Equipment Bar"], "enableItemBar", 16, yOffset - 20, function(enabled)
+		if enabled then
+			SELFAQ.bar:Show()
+		else
+			SELFAQ.bar:Hide()
+		end
+	end)
 
-    buildSectionTitle(L["Enable Equipment Bar"], yOffset)
-    buildCheckbox(L["Enable Equipment Bar"], "enableItemBar", 16, yOffset - 20)
-    buildCheckbox(L["Lock Equipment Bar"], "locked", 16, yOffset - 45)
-    buildCheckbox(L["Hide Equipment Bar Background"], "hideBackdrop", 16, yOffset - 70)
-    buildCheckbox(L["Show Equipment Tooltip"], "enableTooltip", 16, yOffset - 95)
+	buildCheckbox(L["Lock Equipment Bar"], "locked", 16, yOffset - 45, function()
+		SELFAQ.applyLock()
+	end)
 
-    do
-        local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        t:SetText(L["Button Zoom"])
-        t:SetPoint("TOPLEFT", f, 250, yOffset - 30)
+	buildCheckbox(L["Hide Equipment Bar Background"], "hideBackdrop", 16, yOffset - 70, function()
+		SELFAQ.hideBackdrop()
+	end)
 
-        local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-        e:SetFontObject("GameFontHighlight")
-        e:SetWidth(50)
-        e:SetHeight(30)
-        e:SetJustifyH("CENTER")
-        e:SetPoint("TOPLEFT", f, 340, yOffset - 20)
-        e:SetAutoFocus(false)
-        e:SetText(AQSV.barZoom)
-        e:SetCursorPosition(0)
-        e:SetScript("OnEnterPressed", function(self)
-            self:ClearFocus()
-            local v = tonumber(self:GetText())
-            if not v then v = 1 end
-            self:SetText(v)
-            AQSV.barZoom = v
-            SELFAQ.bar:SetScale(AQSV.barZoom)
-        end)
+	buildCheckbox(L["Show Equipment Tooltip"], "enableTooltip", 16, yOffset - 95)
 
-        local hint = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        hint:SetText("|cFFFF0000"..L["#Effective after ENTER"].."|r")
-        hint:SetPoint("LEFT", e, "RIGHT", 10, 0)
-    end
+	do
+		buildLabel(L["Button Zoom"], 250, yOffset - 30)
 
-    do
-        local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        t:SetText(L["Button Spacing"])
-        t:SetPoint("TOPLEFT", f, 250, yOffset - 55)
+		local e = buildEditBox(AQSV.barZoom, 340, yOffset - 20, 50)
+		e:SetScript("OnEnterPressed", function(self)
+			self:ClearFocus()
 
-        local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-        e:SetFontObject("GameFontHighlight")
-        e:SetWidth(50)
-        e:SetHeight(30)
-        e:SetJustifyH("CENTER")
-        e:SetPoint("TOPLEFT", f, 340, yOffset - 45)
-        e:SetAutoFocus(false)
-        e:SetText(AQSV.buttonSpacingNew)
-        e:SetCursorPosition(0)
-        e:SetScript("OnEnterPressed", function(self)
-            self:ClearFocus()
-            local v = tonumber(self:GetText())
-            if not v then v = 3 end
-            self:SetText(v)
-            AQSV.buttonSpacingNew = v
-            SELFAQ.relayoutBar()
-        end)
-    end
+			local v = tonumber(self:GetText()) or 1
+			v = math.max(0.5, math.min(3, v))
 
-    do
-        local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        t:SetText(L["Hotkey Font Size"])
-        t:SetPoint("TOPLEFT", f, 250, yOffset - 105)
+			self:SetText(v)
+			AQSV.barZoom = v
+			SELFAQ.bar:SetScale(v)
+			SELFAQ.relayoutBar()
+		end)
 
-        local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-        e:SetFontObject("GameFontHighlight")
-        e:SetWidth(50)
-        e:SetHeight(30)
-        e:SetJustifyH("CENTER")
-        e:SetPoint("TOPLEFT", f, 340, yOffset - 95)
-        e:SetAutoFocus(false)
-        e:SetText(AQSV.hotkeyFontSize)
-        e:SetCursorPosition(0)
-        e:SetScript("OnEnterPressed", function(self)
-            self:ClearFocus()
-            local v = tonumber(self:GetText())
-            if not v then v = 8 end
-            self:SetText(v)
-            AQSV.hotkeyFontSize = v
-            if SELFAQ.slotFrames then
-                for _, button in pairs(SELFAQ.slotFrames) do
-                    if button.shortcut then
-                        local fontPath = AQSV.fontPath or [[Fonts\FRIZQT__.TTF]]
-                        button.shortcut:SetFont(fontPath, v, "OUTLINE")
-                    end
-                end
-            end
-        end)
-    end
+		buildHint(L["#Effective after ENTER"], e)
+	end
 
-    do
-        local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        t:SetText(L["Font Path"])
-        t:SetPoint("TOPLEFT", f, 16, yOffset - 130)
+	do
+		buildLabel(L["Button Spacing"], 250, yOffset - 55)
 
-        local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-        e:SetFontObject("GameFontHighlight")
-        e:SetWidth(350)
-        e:SetHeight(30)
-        e:SetJustifyH("LEFT")
-        e:SetPoint("TOPLEFT", f, 100, yOffset - 125)
-        e:SetAutoFocus(false)
-        e:SetText(AQSV.fontPath)
-        e:SetCursorPosition(0)
-        e:SetScript("OnEnterPressed", function(self)
-            self:ClearFocus()
-            local path = self:GetText()
-            if path == "" then
-                path = [[Fonts\FRIZQT__.TTF]]
-            end
-            self:SetText(path)
-            AQSV.fontPath = path
-            if SELFAQ.slotFrames then
-                for _, button in pairs(SELFAQ.slotFrames) do
-                    if button.shortcut then
-                        button.shortcut:SetFont(path, AQSV.hotkeyFontSize or 8, "OUTLINE")
-                    end
-                    if button.text then
-                        button.text:SetFont(path, 16, "OUTLINE")
-                    end
-                end
-            end
-            if SELFAQ.itemButtons then
-                for _, button in pairs(SELFAQ.itemButtons) do
-                    if button.text then
-                        button.text:SetFont(path, 16, "OUTLINE")
-                    end
-                end
-            end
-        end)
+		local e = buildEditBox(AQSV.buttonSpacingNew, 340, yOffset - 45, 50)
+		e:SetScript("OnEnterPressed", function(self)
+			self:ClearFocus()
 
-        local hint = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        hint:SetText("|cFFFF0000"..L["#Effective after ENTER"].."|r")
-        hint:SetPoint("LEFT", e, "RIGHT", 10, 0)
-    end
+			local v = tonumber(self:GetText()) or 5
+			v = math.max(0, math.min(20, math.floor(v)))
 
-    yOffset = yOffset - 155
-    buildLine(yOffset)
-    yOffset = yOffset - 10
+			self:SetText(v)
+			AQSV.buttonSpacingNew = v
+			SELFAQ.relayoutBar()
+		end)
 
-    do
-        local title = buildSectionTitle(L["Equipment Bar Button"], yOffset)
+		buildHint(L["#Effective after ENTER"], e)
+	end
 
-        local hint = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        hint:SetText("|cFFFF0000"..L["#Effective after Reload UI"].."|r")
-        hint:SetPoint("LEFT", title, "RIGHT", 10, 0)
-    end
+	do
+		buildLabel(L["Hotkey Font Size"], 250, yOffset - 105)
 
-    yOffset = yOffset - 22
+		local e = buildEditBox(AQSV.hotkeyFontSize, 340, yOffset - 95, 50)
+		e:SetScript("OnEnterPressed", function(self)
+			self:ClearFocus()
 
-    local col4 = {16, 110, 210, 310}
+			local v = tonumber(self:GetText()) or 8
+			v = math.max(1, math.min(32, math.floor(v)))
 
-    buildSlotCheckbox(L["Trinket "]..1, 13, col4[1], yOffset)
-    buildSlotCheckbox(L["Trinket "]..2, 14, col4[2], yOffset)
-    buildSlotCheckbox(L["MainHand"], 16, col4[3], yOffset)
-    buildSlotCheckbox(L["OffHand"], 17, col4[4], yOffset)
+			self:SetText(v)
+			AQSV.hotkeyFontSize = v
+			SELFAQ.applyFont()
+		end)
 
-    yOffset = yOffset - 25
+		buildHint(L["#Effective after ENTER"], e)
+	end
 
-    buildSlotCheckbox(L["Ranged"], 18, col4[1], yOffset)
-    buildSlotCheckbox(L["Head"], 1, col4[2], yOffset)
-    buildSlotCheckbox(L["Neck"], 2, col4[3], yOffset)
-    buildSlotCheckbox(L["Shoulder"], 3, col4[4], yOffset)
+	do
+		buildLabel(L["Font Path"], 16, yOffset - 130)
 
-    yOffset = yOffset - 25
+		local e = buildEditBox(AQSV.fontPath, 100, yOffset - 125, 350, "LEFT")
+		e:SetScript("OnEnterPressed", function(self)
+			self:ClearFocus()
 
-    buildSlotCheckbox(L["Chest"], 5, col4[1], yOffset)
-    buildSlotCheckbox(L["Waist"], 6, col4[2], yOffset)
-    buildSlotCheckbox(L["Legs"], 7, col4[3], yOffset)
-    buildSlotCheckbox(L["Feet"], 8, col4[4], yOffset)
+			local path = self:GetText()
+			if path == "" then
+				path = SELFAQ.defaultFont
+			end
 
-    yOffset = yOffset - 25
+			self:SetText(path)
+			AQSV.fontPath = path
+			SELFAQ.applyFont()
+		end)
 
-    buildSlotCheckbox(L["Wrist"], 9, col4[1], yOffset)
-    buildSlotCheckbox(L["Hands"], 10, col4[2], yOffset)
-    buildSlotCheckbox(L["Back"], 15, col4[3], yOffset)
-    buildSlotCheckbox(L["Finger "]..1, 11, col4[4], yOffset)
+		buildHint(L["#Effective after ENTER"], e)
+	end
 
-    yOffset = yOffset - 25
+	yOffset = yOffset - 155
+	buildLine(yOffset)
+	yOffset = yOffset - 10
 
-    buildSlotCheckbox(L["Finger "]..2, 12, col4[1], yOffset)
+	buildSectionTitle(L["Equipment Bar Button"], yOffset)
 
-    yOffset = yOffset - 35
-    buildLine(yOffset)
-    yOffset = yOffset - 15
+	yOffset = yOffset - 22
 
-    do
-        local btn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-        btn:SetSize(120, 25)
-        btn:SetPoint("TOPLEFT", f, 16, yOffset)
-        btn:SetText(L["Reload UI"])
-        btn:SetScript("OnClick", function()
-            ReloadUI()
-        end)
-    end
+	local col4 = {16, 110, 210, 310}
 
-    yOffset = yOffset - 40
-    local totalHeight = math.abs(yOffset) + 10
-    local totalWidth = 600
+	buildSlotCheckbox(L["Trinket "]..1, 13, col4[1], yOffset)
+	buildSlotCheckbox(L["Trinket "]..2, 14, col4[2], yOffset)
+	buildSlotCheckbox(L["MainHand"], 16, col4[3], yOffset)
+	buildSlotCheckbox(L["OffHand"], 17, col4[4], yOffset)
 
-    top:SetSize(totalWidth, totalHeight)
+	yOffset = yOffset - 25
 
-    InterfaceOptions_AddCategory(top)
+	buildSlotCheckbox(L["Ranged"], 18, col4[1], yOffset)
+	buildSlotCheckbox(L["Head"], 1, col4[2], yOffset)
+	buildSlotCheckbox(L["Neck"], 2, col4[3], yOffset)
+	buildSlotCheckbox(L["Shoulder"], 3, col4[4], yOffset)
 
+	yOffset = yOffset - 25
+
+	buildSlotCheckbox(L["Chest"], 5, col4[1], yOffset)
+	buildSlotCheckbox(L["Waist"], 6, col4[2], yOffset)
+	buildSlotCheckbox(L["Legs"], 7, col4[3], yOffset)
+	buildSlotCheckbox(L["Feet"], 8, col4[4], yOffset)
+
+	yOffset = yOffset - 25
+
+	buildSlotCheckbox(L["Wrist"], 9, col4[1], yOffset)
+	buildSlotCheckbox(L["Hands"], 10, col4[2], yOffset)
+	buildSlotCheckbox(L["Back"], 15, col4[3], yOffset)
+	buildSlotCheckbox(L["Finger "]..1, 11, col4[4], yOffset)
+
+	yOffset = yOffset - 25
+
+	buildSlotCheckbox(L["Finger "]..2, 12, col4[1], yOffset)
+
+	yOffset = yOffset - 35
+	buildLine(yOffset)
+	yOffset = yOffset - 15
+
+	do
+		local btn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+		btn:SetSize(120, 25)
+		btn:SetPoint("TOPLEFT", f, 16, yOffset)
+		btn:SetText(L["Reload UI"])
+		btn:SetScript("OnClick", function()
+			ReloadUI()
+		end)
+	end
+
+	yOffset = yOffset - 40
+	local totalHeight = math.abs(yOffset) + 10
+	local totalWidth = 600
+
+	top:SetSize(totalWidth, totalHeight)
+
+	if Settings and Settings.RegisterCanvasLayoutCategory then
+		local category = Settings.RegisterCanvasLayoutCategory(top, "GearBar")
+		Settings.RegisterAddOnCategory(category)
+		SELFAQ.categoryID = category.ID
+	else
+		InterfaceOptions_AddCategory(top)
+	end
 end

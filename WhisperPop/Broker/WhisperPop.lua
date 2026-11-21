@@ -1,5 +1,4 @@
-﻿
-local addon = WhisperPop
+﻿local addon = WhisperPop
 local L = addon.L
 
 local GRAY_NONE = "|cff9d9d9d"..NONE.."|r"

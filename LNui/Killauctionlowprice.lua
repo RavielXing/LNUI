@@ -1,4 +1,3 @@
-
 do
     local e = CreateFrame("Frame")
 

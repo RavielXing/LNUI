@@ -1,4 +1,3 @@
-
 local MAJOR, MINOR = "LibTime-1.0", tonumber((gsub("r41","r",""))) or 999;
 local lib = LibStub:NewLibrary(MAJOR, MINOR);
 

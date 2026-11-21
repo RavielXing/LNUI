@@ -1,3 +1,8 @@
+-- 弹出式的短列表：搜索候选、下拉菜单都是它。一列、定高行，行数有上限（超了出滚动条、滚轮翻），框高按行数撑，
+-- 打开自动尺寸后框宽也按最宽的那一行撑（菜单用；候选框两边都锚住了，宽度由锚点定）。
+-- 条目少（几十条），每次刷新把露出来的几行全重画，不做浏览页那种按需摆行。刷新推到下一帧、同一帧里多次只跑一次。
+-- 行用ListRow的子类：点击、悬停转成列表的OnItemClick/OnItemEnter/OnItemLeave，画行发OnItemFormatted(行, 条目)。
+-- 选中只有两种：NONE（菜单）和RADIO（候选框）。RADIO记着选中的下标和条目（.selectedItem，业务换列表前会读它）。
 local UI = LibStub('FoehnUI-1.0')
 
 local floor, max, min = math.floor, math.max, math.min
@@ -5,7 +10,9 @@ local floor, max, min = math.floor, math.max, math.min
 local MenuList = UI:NewClass('MenuList', 'Frame.BackdropTemplate')
 
 local DEFAULT_ITEM_HEIGHT = 20
+-- 自动宽度时内容区最窄这么宽。
 local MIN_AUTO_WIDTH = 20
+-- 滚动条上下各让出一个箭头的高。
 local SCROLLBAR_ARROW = 16
 
 function MenuList:Constructor()
@@ -16,6 +23,8 @@ function MenuList:Constructor()
     self.paddingLeft, self.paddingRight, self.paddingTop, self.paddingBottom = 0, 0, 0, 0
     self:SetScript('OnShow', self.Refresh)
 end
+
+-- 数据和尺寸
 
 function MenuList:SetItemList(list)
     self.itemList = list
@@ -48,6 +57,7 @@ function MenuList:GetItemHeight()
     return self.itemHeight
 end
 
+-- 跟旧写法一样：只给一个数就是四边一样，只给左右就是上下跟左边一样。
 function MenuList:SetPadding(left, right, top, bottom)
     left = left or 0
     self.paddingLeft = left
@@ -61,6 +71,7 @@ function MenuList:GetPadding()
     return self.paddingLeft, self.paddingRight, self.paddingTop, self.paddingBottom
 end
 
+-- 只支持一列。旧接口设列数时顺手把滚动步长设成列数（一行），照旧。
 function MenuList:SetColumnCount(count)
     self.columnCount = count
     self:SetScrollStep(count)
@@ -70,6 +81,7 @@ function MenuList:GetColumnCount()
     return 1
 end
 
+-- 最多露几行；不设就是有多少露多少。
 function MenuList:SetRowCount(count)
     self.rowCount = count
 end
@@ -90,6 +102,8 @@ function MenuList:GetAutoSize()
     return self.autoSize
 end
 
+-- 滚动
+
 function MenuList:SetScrollStep(step)
     self.scrollStep = step
     if self.ScrollBar then
@@ -105,6 +119,7 @@ local function MaxOffset(self)
     return max(1, self:GetItemCount() - min(self:GetRowCount(), self:GetItemCount()) + 1)
 end
 
+-- 第一行显示第几条。超出范围夹到边上。
 function MenuList:SetOffset(offset)
     self.offset = min(max(floor(offset + 0.5), 1), MaxOffset(self))
     self:Refresh()
@@ -114,6 +129,7 @@ function MenuList:GetOffset()
     return self.offset
 end
 
+-- 滚动条拖动、点箭头时调。
 function MenuList:ScrollToRow(row)
     self:SetOffset(row)
 end
@@ -122,6 +138,7 @@ local function OnMouseWheel(self, delta)
     self:SetOffset(self.offset - delta * self.scrollStep)
 end
 
+-- 第一次需要滚的时候才建滚动条、才接滚轮；不需要滚时滚轮留给底下的框。
 local function GetScrollBar(self)
     local bar = self.ScrollBar
     if not bar then
@@ -139,6 +156,8 @@ local function ScrollBarWidth(self)
     local bar = self.ScrollBar
     return bar and bar:IsShown() and bar:GetFixedWidth() or 0
 end
+
+-- 选中
 
 function MenuList:SetSelectMode(mode)
     self.radio = mode:upper() == 'RADIO' or nil
@@ -171,6 +190,7 @@ function MenuList:GetSelectedItem()
     return self:GetItem(self.selected)
 end
 
+-- 按条目找回下标（换过列表、条目挪了位置），找不到就清掉选中。
 function MenuList:SetSelectedItem(item)
     if not self.radio then
         return
@@ -182,6 +202,8 @@ function MenuList:SetSelectedItem(item)
     end
     self:SetSelected(nil)
 end
+
+-- 行
 
 function MenuList:SetOwner(owner)
     self.owner = owner
@@ -212,11 +234,14 @@ local function GetRow(self, i)
     return row
 end
 
+-- 行高、边距变了，或者滚动条出现/消失（右边让不让位），重新摆一遍已有的行。
 function MenuList:UpdateContentSize()
     for i, row in ipairs(self.rows) do
         PlaceRow(self, row, i)
     end
 end
+
+-- 刷新
 
 local function OnFrame(self)
     self:SetScript('OnUpdate', nil)
@@ -263,6 +288,7 @@ function MenuList:Update()
     end
 
     self:Fire('OnRefresh')
+    -- 列表换过了，按条目把选中找回来。
     if self.selectedItem then
         self:SetSelectedItem(self.selectedItem)
     end

@@ -24,7 +24,7 @@ function RSDragonGlyphPOI.GetDragonGlyphPOI(glyphID, mapID, glyphInfo)
 	POI.mapID = mapID
 	POI.x, POI.y = RSDragonGlyphDB.GetInternalDragonGlyphCoordinates(glyphID, mapID)
 	POI.achievementLink = GetAchievementLink(glyphID)
-	
+
 	POI.Texture = RSConstants.DRAGON_GLYPH_TEXTURE
 	return POI
 end
@@ -47,7 +47,7 @@ function RSDragonGlyphPOI.GetDragonGlyphPOIs(mapID)
 			RSLogger:PrintDebugMessageEntityID(glyphID, string.format("Saltado Glifo [%s]: En distinta zona.", glyphID))
 			filtered = true
 		end
-	
+
 		local name = RSDragonGlyphDB.GetDragonGlyphName(glyphID)
 		if (name and RSGeneralDB.GetWorldMapTextFilter() and not RSUtils.Contains(name, RSGeneralDB.GetWorldMapTextFilter())) then
 			RSLogger:PrintDebugMessageEntityID(glyphID, string.format("Saltado Glifo [%s]: Filtrado por nombre [%s][%s].", glyphID, name, RSGeneralDB.GetWorldMapTextFilter()))

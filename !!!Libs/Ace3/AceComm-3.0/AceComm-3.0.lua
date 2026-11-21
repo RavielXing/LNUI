@@ -1,4 +1,3 @@
-
 local CallbackHandler = LibStub("CallbackHandler-1.0")
 local CTL = assert(ChatThrottleLib, "AceComm-3.0 requires ChatThrottleLib")
 
@@ -70,6 +69,7 @@ function AceComm:SendCommMessage(prefix, text, distribution, target, prio, callb
 
 	local forceMultipart
 	if match(text, "^[\001-\009]") then
+
 		if textlen+1 > maxtextlen then
 			forceMultipart = true
 		else
@@ -78,6 +78,7 @@ function AceComm:SendCommMessage(prefix, text, distribution, target, prio, callb
 	end
 
 	if not forceMultipart and textlen <= maxtextlen then
+
 		CTL:SendAddonMessage(prio, prefix, text, distribution, target, queueName, ctlCallback, textlen)
 	else
 		maxtextlen = maxtextlen - 1
@@ -130,10 +131,12 @@ do
 		local olddata = spool[key]
 
 		if not olddata then
+
 			return
 		end
 
 		if type(olddata)~="table" then
+
 			local t = new()
 			t[1] = olddata
 			t[2] = message
@@ -149,16 +152,19 @@ do
 		local olddata = spool[key]
 
 		if not olddata then
+
 			return
 		end
 
 		spool[key] = nil
 
 		if type(olddata) == "table" then
+
 			tinsert(olddata, message)
 			AceComm.callbacks:Fire(prefix, tconcat(olddata, ""), distribution, sender)
 			compost[olddata] = true
 		else
+
 			AceComm.callbacks:Fire(prefix, olddata..message, distribution, sender)
 		end
 	end
@@ -188,8 +194,10 @@ local function OnEvent(self, event, prefix, message, distribution, sender)
 			elseif control==MSG_ESCAPE then
 				AceComm.callbacks:Fire(prefix, rest, distribution, sender)
 			else
+
 			end
 		else
+
 			AceComm.callbacks:Fire(prefix, message, distribution, sender)
 		end
 	else

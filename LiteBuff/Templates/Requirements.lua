@@ -1,4 +1,3 @@
-
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 local IsSpellKnown = IsSpellKnown
 local RegisterStateDriver = RegisterStateDriver

@@ -1,4 +1,3 @@
-
 local major = "SpellRange-1.0"
 local minor = 24
 

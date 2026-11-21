@@ -1,5 +1,4 @@
-﻿
-local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'zhCN')
+﻿local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'zhCN')
 if not L then return end
 
 L.ActionBarBehavior = "动作条行为"

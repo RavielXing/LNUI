@@ -271,7 +271,7 @@ function RSGroupPOI.GetGroupPOI(POIs)
 				end
 			end
 		end
-		
+
 		for _, POI in ipairs(POIs) do
 			if (POI.iconAtlas) then
 				groupPOI.iconAtlas = POI.iconAtlas

@@ -1,4 +1,3 @@
-
 local FlyPaper = LibStub:NewLibrary('LibFlyPaper-2.0', 2)
 if not FlyPaper then return end
 

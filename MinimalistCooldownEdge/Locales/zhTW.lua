@@ -1,4 +1,3 @@
-
 local L = LibStub("AceLocale-3.0"):NewLocale("MinimalistCooldownEdge", "zhTW")
 if not L then return end
 L["ForeverAuras"] = true

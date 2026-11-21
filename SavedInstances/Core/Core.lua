@@ -77,6 +77,16 @@ for i = 0, GetExpansionLevel() do
   end
 end
 
+-- 12.0 至暗之夜（Midnight）为默认显示的资料片，其余资料片默认隐藏
+SI.DefaultShowExpansion = 11
+
+function SI:DefaultInstanceShow(expansion)
+  if expansion and expansion >= SI.DefaultShowExpansion then
+    return "always"
+  end
+  return "never"
+end
+
 function SI:QuestInfo(questid)
   if not questid or questid == 0 then
     return nil
@@ -232,23 +242,43 @@ SI.defaultDB = {
     TrackPlayed = true,
     AugmentBonus = true,
     CurrencyValueColor = true,
-    Currency515 = true,
-    Currency2588 = true,
-    Currency3363 = true,
-    Currency3508 = true,
-    Currency3316 = true,
-    Currency3448 = true,
-    Currency3546 = true,
+    Currency2803 = true,
     Currency3028 = true,
+    Currency3256 = true,
+    Currency3257 = true,
+    Currency3258 = true,
+    Currency3259 = true,
+    Currency3260 = true,
+    Currency3261 = true,
+    Currency3262 = true,
+    Currency3263 = true,
+    Currency3264 = true,
+    Currency3265 = true,
+    Currency3266 = true,
     Currency3310 = true,
+    Currency3316 = true,
+    Currency3319 = true,
+    Currency3356 = true,
+    Currency3363 = true,
+    Currency3373 = true,
+    Currency3376 = true,
+    Currency3377 = true,
+    Currency3379 = true,
+    Currency3392 = true,
+    Currency3393 = true,
+    Currency3400 = true,
+    Currency3405 = true,
     Currency3418 = true,
-    Currency3465 = true,
-    Currency3509 = true,
     Currency3442 = true,
     Currency3443 = true,
     Currency3444 = true,
     Currency3445 = true,
     Currency3446 = true,
+    Currency3448 = true,
+    Currency3465 = true,
+    Currency3508 = true,
+    Currency3509 = true,
+    Currency3546 = true,
     CurrencyMax = false,
     CurrencyEarned = true,
     CurrencySortName = false,
@@ -866,7 +896,7 @@ function SI:UpdateInstanceData()
         instance = {}
         SI.db.Instances[info.name] = instance
       end
-      instance.Show = instance.Show or "saved"
+      instance.Show = instance.Show or SI:DefaultInstanceShow(info.expansion)
       instance.WorldBoss = eid
       instance.Expansion = info.expansion
       instance.RecLevel = info.level
@@ -916,6 +946,13 @@ function SI:UpdateInstanceData()
         renames = renames + 1
       end
     end
+  end
+
+  if not SI.db.ExpansionShowApplied then
+    for _, inst in pairs(SI.db.Instances) do
+      inst.Show = SI:DefaultInstanceShow(inst.Expansion)
+    end
+    SI.db.ExpansionShowApplied = true
   end
 
   Config:BuildOptions()
@@ -995,7 +1032,7 @@ function SI:UpdateInstance(id)
     newinst = true
   end
   SI.db.Instances[name] = instance
-  instance.Show = instance.Show or "saved"
+  instance.Show = instance.Show or SI:DefaultInstanceShow(expansionLevel)
   instance.Encounters = nil
   instance.LFDupdated = nil
   instance.LFDID = id
@@ -2279,6 +2316,13 @@ function SI:OnInitialize()
   for _, id in ipairs(SI.currency) do
     local name = "Currency" .. id
     db.Tooltip[name] = (db.Tooltip[name] == nil and SI.defaultDB.Tooltip[name]) or db.Tooltip[name]
+  end
+  if not db.CurrencyExpansionApplied then
+    for _, id in ipairs(SI.currency) do
+      local name = "Currency" .. id
+      db.Tooltip[name] = SI.defaultDB.Tooltip[name] == true
+    end
+    db.CurrencyExpansionApplied = true
   end
   local currtmp = {}
   for _, idx in ipairs(currency) do

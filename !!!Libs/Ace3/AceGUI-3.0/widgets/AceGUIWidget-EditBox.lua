@@ -10,6 +10,7 @@ local CreateFrame, UIParent = CreateFrame, UIParent
 local _G = _G
 
 if not AceGUIEditBoxInsertLink then
+
 	if ChatFrameUtil and ChatFrameUtil.InsertLink then
 		hooksecurefunc(ChatFrameUtil, "InsertLink", function(...) return _G.AceGUIEditBoxInsertLink(...) end)
 	elseif ChatEdit_InsertLink then
@@ -112,6 +113,7 @@ end
 
 local methods = {
 	["OnAcquire"] = function(self)
+
 		self:SetWidth(200)
 		self:SetDisabled(false)
 		self:SetLabel()

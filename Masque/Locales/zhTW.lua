@@ -1,4 +1,3 @@
-
 if GetLocale() ~= "zhTW" then return end
 
 local _, Core = ...
@@ -130,4 +129,3 @@ L["An enhanced version of the classic button style."] = "經典按鈕樣式的�
 L["An enhanced version of the modern button style."] = "巨龍崛起按鈕樣式的加強版。"
 L["The default classic button style."] = "預設的經典按鈕樣式。"
 L["The default modern button style."] = "預設的巨龍崛起按鈕樣式。"
-

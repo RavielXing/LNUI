@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 
 local Class = ns.Class
@@ -11,17 +8,9 @@ local Orange = ns.status.Orange
 local Red = ns.status.Red
 local White = ns.color.White
 
--------------------------------------------------------------------------------
-
 local function Icon(icon) return '|T' .. icon .. ':0:0:1:-1|t ' end
 
--- in zhCN’s built-in font, ARHei.ttf, the glyph of U+2022 <bullet> is missing.
--- use U+00B7 <middle dot> instead.
 local bullet = (GetLocale() == 'zhCN' and '·' or '•')
-
--------------------------------------------------------------------------------
------------------------------------- REWARD -----------------------------------
--------------------------------------------------------------------------------
 
 local Reward = Class('Reward')
 
@@ -34,13 +23,11 @@ function Reward:IsEnabled()
         return false
     end
 
-    -- Check faction
     if self.faction then
         if ns:GetOpt('ignore_faction_restrictions') then return true end
         if self.faction ~= ns.faction then return false end
     end
 
-    -- Check class
     if self.class then
         if ns:GetOpt('ignore_class_restrictions') then return true end
         if self.class ~= ns.class then return false end
@@ -52,7 +39,6 @@ end
 function Reward:IsObtainable() return true end
 function Reward:IsObtained() return true end
 
--- These functions drive the appearance of the tooltip
 function Reward:GetLines() return function() end end
 function Reward:GetCategoryIcon() end
 function Reward:GetStatus() end
@@ -64,21 +50,17 @@ function Reward:Render(tooltip)
     local text = self:GetText()
     local status = self:GetStatus()
 
-    -- Add category icon (if registered)
     local icon = self:GetCategoryIcon()
     if text and icon then text = Icon(icon) .. text end
 
-    -- Add indent if requested
     if self.indent then text = '   ' .. text end
 
-    -- Render main line and optional status
     if text and status then
         tooltip:AddDoubleLine(text, status)
     elseif text then
         tooltip:AddLine(text)
     end
 
-    -- Render follow-up lines (example: achievement criteria)
     for text, status, r, g, b in self:GetLines() do
         if text and status then
             tooltip:AddDoubleLine(text, status, r, g, b)
@@ -87,10 +69,6 @@ function Reward:Render(tooltip)
         end
     end
 end
-
--------------------------------------------------------------------------------
------------------------------------ SECTION -----------------------------------
--------------------------------------------------------------------------------
 
 local Section = Class('Section', Reward)
 
@@ -104,19 +82,11 @@ function Section:Render(tooltip)
     tooltip:AddLine(ns.RenderLinks(self.title, true) .. ':')
 end
 
--------------------------------------------------------------------------------
------------------------------------- SPACER -----------------------------------
--------------------------------------------------------------------------------
-
 local Spacer = Class('Spacer', Reward)
 
 function Spacer:IsEnabled() return true end
 
 function Spacer:Render(tooltip) tooltip:AddLine(' ') end
-
--------------------------------------------------------------------------------
----------------------------------- HUNTER PET ---------------------------------
--------------------------------------------------------------------------------
 
 local HunterPet = Class('HunterPet', Reward, {type = L['hunter_pet']})
 
@@ -131,10 +101,6 @@ function HunterPet:GetStatus()
     local status = Orange(L['unobtainable'])
     return not self:IsObtainable() and status or nil
 end
-
--------------------------------------------------------------------------------
---------------------------------- ACHIEVEMENT ---------------------------------
--------------------------------------------------------------------------------
 
 local Achievement = Class('Achievement', Reward)
 
@@ -199,10 +165,9 @@ function Achievement:GetLines()
     local completed = self:IsObtained()
     local index = 0
     return function()
-        -- ignore sub-lines if oneline is enabled or no criteria were given
+
         if self.oneline or not self.criteria then return end
 
-        -- increment our criteria counter
         index = index + 1
         if index > #self.criteria then return end
 
@@ -233,10 +198,6 @@ function Achievement:GetLines()
     end
 end
 
--------------------------------------------------------------------------------
-------------------------------------- BUFF ------------------------------------
--------------------------------------------------------------------------------
-
 local Buff = Class('Buff', Reward, {type = L['buff']})
 
 function Buff:Initialize(attrs)
@@ -253,7 +214,7 @@ function Buff:GetStatus()
     local aura = C_UnitAuras.GetPlayerAuraBySpellID(self.id)
     if aura then
         local applications = aura.applications
-        -- 12.x: aura fields are secret in restricted content
+
         if not applications or (issecretvalue and issecretvalue(applications)) then
             return nil
         end
@@ -263,25 +224,17 @@ function Buff:GetStatus()
     return Red('0/' .. stacks)
 end
 
--------------------------------------------------------------------------------
------------------------------------ CURRENCY ----------------------------------
--------------------------------------------------------------------------------
-
 local Currency = Class('Currency', Reward, {type = L['currency']})
 
 function Currency:GetText()
     local info = C_CurrencyInfo.GetCurrencyInfo(self.id)
     local text = C_CurrencyInfo.GetCurrencyLink(self.id, 0)
     text = text .. ' (' .. self.type .. ')'
-    if self.note then -- additional info
+    if self.note then
         text = text .. ' (' .. self.note .. ')'
     end
     return Icon(info.iconFileID) .. text
 end
-
--------------------------------------------------------------------------------
------------------------------------ FOLLOWER ----------------------------------
--------------------------------------------------------------------------------
 
 local Follower = Class('Follower', Reward)
 
@@ -329,10 +282,6 @@ end
 function Follower:GetStatus()
     return self:IsObtained() and Green(L['known']) or Red(L['missing'])
 end
-
--------------------------------------------------------------------------------
-------------------------------------- ITEM ------------------------------------
--------------------------------------------------------------------------------
 
 local Item = Class('Item', Reward)
 
@@ -391,13 +340,13 @@ function Item:GetText()
     if self.isCosmetic then
         local type = self.type and ', ' .. self.type or ''
         text = text .. ' (' .. L['cosmetic'] .. type .. ')'
-    elseif self.type then -- mount, pet, toy, etc
+    elseif self.type then
         text = text .. ' (' .. self.type .. ')'
     end
     if self.count then
         text = text .. string.format(' (%sx)', BreakUpLargeNumbers(self.count))
     end
-    if self.note then -- additional info
+    if self.note then
         text = text .. ' (' .. ns.RenderLinks(self.note, true) .. ')'
     end
     return Icon(self.itemIcon) .. text
@@ -422,10 +371,6 @@ function Item:GetStatus()
     end
 end
 
--------------------------------------------------------------------------------
------------------------------------ HEIRLOOM ----------------------------------
--------------------------------------------------------------------------------
-
 local Heirloom = Class('Heirloom', Item, {type = L['heirloom']})
 
 function Heirloom:IsObtained() return C_Heirloom.PlayerHasHeirloom(self.item) end
@@ -435,16 +380,8 @@ function Heirloom:GetStatus()
     return collected and Green(L['known']) or Red(L['missing'])
 end
 
--------------------------------------------------------------------------------
----------------------------------- MANUSCRIPT ---------------------------------
--------------------------------------------------------------------------------
-
 local Manuscript = Class('Manuscript', Item,
     {display_option = 'show_manuscript_rewards'})
-
--------------------------------------------------------------------------------
------------------------------------- MOUNT ------------------------------------
--------------------------------------------------------------------------------
 
 local Mount = Class('Mount', Item,
     {display_option = 'show_mount_rewards', type = L['mount']})
@@ -457,10 +394,6 @@ function Mount:GetStatus()
     local collected = select(11, C_MountJournal.GetMountInfoByID(self.id))
     return collected and Green(L['known']) or Red(L['missing'])
 end
-
--------------------------------------------------------------------------------
-------------------------------------- PET -------------------------------------
--------------------------------------------------------------------------------
 
 local Pet = Class('Pet', Item,
     {display_option = 'show_pet_rewards', type = L['pet']})
@@ -483,16 +416,12 @@ function Pet:GetStatus()
     return (n > 0) and Green(n .. '/' .. m) or Red(n .. '/' .. m)
 end
 
--------------------------------------------------------------------------------
------------------------------------- QUEST ------------------------------------
--------------------------------------------------------------------------------
-
 local Quest = Class('Quest', Reward)
 
 function Quest:Initialize(attrs)
     Reward.Initialize(self, attrs)
     if type(self.id) == 'number' then self.id = {self.id} end
-    C_QuestLog.GetTitleForQuestID(self.id[1]) -- fetch info from server
+    C_QuestLog.GetTitleForQuestID(self.id[1])
 end
 
 function Quest:IsObtained()
@@ -523,10 +452,6 @@ function Quest:GetStatus()
     end
 end
 
--------------------------------------------------------------------------------
------------------------------------- RECIPE -----------------------------------
--------------------------------------------------------------------------------
-
 local Recipe = Class('Recipe', Item, {
     display_option = 'show_recipe_rewards',
     type = L['recipe']
@@ -540,15 +465,12 @@ function Recipe:Initialize(attrs)
     end
 end
 
--- Tooltip Documentation:
--- https://warcraft.wiki.gg/wiki/Patch_10.0.2/API_changes
--- https://warcraft.wiki.gg/wiki/Patch_10.1.0/API_changes
 function Recipe:IsObtained()
     local info = C_TooltipInfo.GetItemByID(self.item)
     if info then
         local KnownLineType = Enum.TooltipDataLineType.RestrictedSpellKnown
         for _, line in ipairs(info.lines) do
-            -- 12.x: tooltip text can be secret; prefer the line type
+
             local lineType = line.type
             if lineType and not (issecretvalue and issecretvalue(lineType)) and
                 lineType == KnownLineType then return true end
@@ -573,10 +495,6 @@ function Recipe:GetStatus()
     return status
 end
 
--------------------------------------------------------------------------------
------------------------------------- SPELL ------------------------------------
--------------------------------------------------------------------------------
-
 local Spell = Class('Spell', Item, {type = L['spell']})
 
 function Spell:IsObtained() return IsSpellKnown(self.spell) end
@@ -585,10 +503,6 @@ function Spell:GetStatus()
     local collected = IsSpellKnown(self.spell)
     return collected and Green(L['known']) or Red(L['missing'])
 end
-
--------------------------------------------------------------------------------
------------------------------------- TITLE ------------------------------------
--------------------------------------------------------------------------------
 
 local Title = Class('Title', Reward, {type = L['title']})
 
@@ -616,10 +530,6 @@ function Title:GetStatus()
     return self:IsObtained() and Green(L['known']) or Red(L['missing'])
 end
 
--------------------------------------------------------------------------------
-------------------------------------- TOY -------------------------------------
--------------------------------------------------------------------------------
-
 local Toy = Class('Toy', Item,
     {display_option = 'show_toy_rewards', type = L['toy']})
 
@@ -629,12 +539,6 @@ function Toy:GetStatus()
     local collected = PlayerHasToy(self.item)
     return collected and Green(L['known']) or Red(L['missing'])
 end
-
--------------------------------------------------------------------------------
----------------------------------- APPEARANCE ---------------------------------
--------------------------------------------------------------------------------
-
--- Ensemble, Arsenal, Illusion
 
 local Appearance = Class('Appearance', Item, {
     display_option = 'show_transmog_rewards',
@@ -646,7 +550,7 @@ function Appearance:IsObtained()
     local info = C_TooltipInfo.GetItemByID(self.item)
     if info then
         for _, line in ipairs(info.lines) do
-            -- 12.x: tooltip fields can be secret values
+
             local lineType = line.type
             if lineType and not (issecretvalue and issecretvalue(lineType)) and
                 lineType == KnownLineType then return true end
@@ -658,17 +562,11 @@ function Appearance:GetStatus()
     return self:IsObtained() and Green(L['known']) or Red(L['missing'])
 end
 
--------------------------------------------------------------------------------
------------------------------------ TRANSMOG ----------------------------------
--------------------------------------------------------------------------------
-
 local Transmog = Class('Transmog', Item,
     {display_option = 'show_transmog_rewards'})
 
 local CTC = C_TransmogCollection
 
--- Icons for the player's own specs which can loot the item, so a reward row
--- answers "can my class use this?" at a glance.
 local CSI = C_SpecializationInfo
 local GetNumSpecializations = CSI.GetNumSpecializations or
                                   _G.GetNumSpecializations
@@ -678,7 +576,6 @@ local GetSpecializationInfo = CSI.GetSpecializationInfo or
 local IndexNeckType = Enum.InventoryType.IndexNeckType
 local IndexFingerType = Enum.InventoryType.IndexFingerType
 
--- Returns the icons of the player's specs which can loot the item.
 local function GetSpecIcons(itemID)
     if not itemID then return end
 
@@ -688,9 +585,7 @@ local function GetSpecIcons(itemID)
         allowed = {}
         for i, specID in ipairs(lootSpecs) do allowed[specID] = true end
     else
-        -- Legion and later items give no spec data when every spec can loot
-        -- them. Necks and fingers cannot be told apart from role-restricted
-        -- trinkets, so accessories fall back to all of the player's specs.
+
         local _, _, _, _, _, _, _, _, equipLoc, _, _, classID, _, _, expacID =
             C_Item.GetItemInfo(itemID)
         local isAccessory = equipLoc == 'INVTYPE_NECK' or equipLoc ==
@@ -714,7 +609,7 @@ end
 function Transmog:Initialize(attrs)
     Item.Initialize(self, attrs)
     if self.slot then
-        self.type = self.slot -- backwards compat
+        self.type = self.slot
     end
 end
 
@@ -750,8 +645,7 @@ function Transmog:IsKnown()
         end
         return false
     end
-    -- Only count the item's own source: shared-model appearances from
-    -- other items must not mark this reward as collected.
+
     local _, sourceID = CTC.GetItemInfo(self.item)
     if sourceID then
         return CTC.PlayerHasTransmogItemModifiedAppearance(sourceID)
@@ -770,22 +664,14 @@ end
 
 function Transmog:IsObtainable()
     if not Item.IsObtainable(self) then return false end
-    -- Cosmetic cloaks do not behave well with the GetItemSpecInfo() function.
-    -- They return an empty table even though you can get the item to drop.
-    -- local _, _, _, ilvl, _, _, _, _, equipLoc = C_Item.GetItemInfo(self.item)
-    -- if not (ilvl == 1 and equipLoc == 'INVTYPE_CLOAK' and self.isCosmetic) then
-    --     -- No longer checking specs since any class can drop transmog items
-    --     -- Verify the item drops for any of the players specs
-    --     -- local specs = C_Item.GetItemSpecInfo(self.item)
-    --     -- if type(specs) == 'table' and #specs == 0 then return false end
-    -- end
+
     return true
 end
 
 function Transmog:IsObtained()
-    -- Check if the player knows the appearance
+
     if self:IsKnown() then return true end
-    -- Verify the player can obtain and learn the item's appearance
+
     if not (self:IsObtainable() and self:IsLearnable()) then return true end
     return false
 end
@@ -796,23 +682,13 @@ function Transmog:GetStatus()
 
     if not collected then
         if not self:IsLearnable() then status = Orange(L['unlearnable']) end
-        -- Removed unobtainable check since any class can drop transmog items
-        -- elseif not self:IsObtainable() then
-        --     status = Orange(L['unobtainable'])
-        -- end
 
-        -- show which of the player's specs can loot the item, so long as the
-        -- appearance is still missing
         local icons = GetSpecIcons(self.item)
         if icons then status = icons .. ' ' .. status end
     end
 
     return status
 end
-
--------------------------------------------------------------------------------
----------------------------------- REPUTATION ---------------------------------
--------------------------------------------------------------------------------
 
 local Reputation = Class('Reputation', Reward,
     {display_option = 'show_rep_rewards', type = L['rep']})
@@ -856,10 +732,6 @@ function Reputation:IsObtained()
     return true
 end
 
--------------------------------------------------------------------------------
------------------------------------- DECOR ------------------------------------
--------------------------------------------------------------------------------
-
 local Decor = Class('Decor', Reward,
     {display_option = 'show_decor_rewards', type = L['decor']})
 
@@ -873,7 +745,7 @@ function Decor:Initialize(attrs)
             error('Decor() reward requires an decor id or item to be set')
         end
         self.itemLink = C_HousingDecor.GetDecorName(self.id) or L['retrieving']
-        self.itemIcon = 7252953 -- C_HousingDecor.GetDecorIcon(self.id)
+        self.itemIcon = 7252953
     end
 end
 
@@ -881,16 +753,6 @@ function Decor:GetText()
     if self.item then return Item.GetText(self) end
     return Icon(self.itemIcon) .. self.itemLink .. ' (' .. self.type .. ')'
 end
-
--- function Decor:GetStatus()
---     if not self.item then return end
-
---     local item = C_HousingCatalog.GetCatalogEntryInfoByItem(self.item, true) -- In the beta this API does NOT return any OwnedInfo
---     local owned = item.numStored + item.numPlaced
---     return L['decor_owned']:format(owned or 0)
--- end
-
--------------------------------------------------------------------------------
 
 ns.reward = {
     Reward = Reward,

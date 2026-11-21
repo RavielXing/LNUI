@@ -139,7 +139,22 @@ local function GetPartyHealthBar(unit)
     return nil
 end
 
+local function IsBossUnit(unit)
+    return type(unit) == "string" and unit:match("^boss%d$") ~= nil
+end
+
+local function GetBossHealthBar(unit)
+    if not IsBossUnit(unit) then return nil end
+    local index = unit:match("^boss(%d)$")
+    local frame = index and _G["Boss"..index.."TargetFrame"]
+    if frame then
+        return frame.HealthBar or frame.healthbar
+    end
+    return nil
+end
+
 local SetupPartyFrameText
+local SetupBossFrames
 
 local function SetStatusBarTextFont(statusBar)
     if not statusBar then return end
@@ -373,6 +388,14 @@ local function ColorUnitHealthBar(unit)
             end
         end
 
+    elseif IsBossUnit(unit) then
+        local bar = GetBossHealthBar(unit)
+        if not bar then return end
+        bar:SetStatusBarColor(1, 0, 0)
+        bar:SetStatusBarDesaturated(true)
+        bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
+        SetStatusBarTextFont(bar)
+
     elseif unit and unit:match("^party%d$") then
         local bar = GetPartyHealthBar(unit)
         if not bar then return end
@@ -399,11 +422,13 @@ local function ColorUnitHealthBar(unit)
         bar = FocusFrame.healthbar
     elseif unit == "targettarget" then
         bar = GetTargetTargetHealthBar()
+    elseif IsBossUnit(unit) then
+        bar = GetBossHealthBar(unit)
     elseif unit and unit:match("^party%d$") then
         bar = GetPartyHealthBar(unit)
     end
 
-    if bar and bar.TextString and not (unit and unit:match("^party%d$")) then
+    if bar and bar.TextString and not IsBossUnit(unit) and not (unit and unit:match("^party%d$")) then
         local currentText = GetSafeText(bar.TextString)
         if currentText == nil then return end
         if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
@@ -1857,13 +1882,15 @@ local function RefreshParty3DPortraits()
         end
     end
 
-    for frame, controller in pairs(TX3D_PARTY) do
-        if not active[frame] then
-            TX3D_PARTY[frame] = nil
-            for i = #TX3D_ALL, 1, -1 do
-                if TX3D_ALL[i] == controller then table.remove(TX3D_ALL, i) end
+    if #frames > 0 then
+        for frame, controller in pairs(TX3D_PARTY) do
+            if not active[frame] then
+                TX3D_PARTY[frame] = nil
+                for i = #TX3D_ALL, 1, -1 do
+                    if TX3D_ALL[i] == controller then table.remove(TX3D_ALL, i) end
+                end
+                if controller.shutdown then pcall(controller.shutdown) end
             end
-            if controller.shutdown then pcall(controller.shutdown) end
         end
     end
 
@@ -1895,7 +1922,13 @@ end
 local function RefreshAll3DOcclusion()
     local overlaysShown = AnyOverlayShown()
     for _, controller in ipairs(TX3D_ALL) do
-        controller.suspend(overlaysShown and controller.isOccluded())
+        if controller.hasDisplay() then
+            if overlaysShown and controller.isOccluded() then
+                controller.suspend(true)
+            end
+        elseif not overlaysShown then
+            controller.suspend(false)
+        end
     end
 end
 
@@ -1942,22 +1975,19 @@ if previousInstance then
     pcall(Init3DOcclusion)
 end
 
-local TX3D_COLOR_UNITS = { "target", "focus", "targettarget", "party1", "party2", "party3", "party4", "party5" }
-local TX3D_PARTY_UNITS = { "party1", "party2", "party3", "party4", "party5" }
-local TX3D_HEALTH_UNITS = { "player", "target", "focus", "targettarget", "party1", "party2", "party3", "party4", "party5" }
-local partyUpdateTimer
-
 local mainFrame = CreateFrame("Frame")
 mainFrame:RegisterEvent("PLAYER_LOGIN")
 mainFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 mainFrame:RegisterEvent("PLAYER_FOCUS_CHANGED")
-mainFrame:RegisterUnitEvent("UNIT_HEALTH", unpack(TX3D_HEALTH_UNITS))
-mainFrame:RegisterUnitEvent("UNIT_MAXHEALTH", unpack(TX3D_HEALTH_UNITS))
-mainFrame:RegisterUnitEvent("UNIT_FACTION", unpack(TX3D_COLOR_UNITS))
+mainFrame:RegisterEvent("UNIT_HEALTH")
+mainFrame:RegisterEvent("UNIT_MAXHEALTH")
+mainFrame:RegisterEvent("UNIT_FACTION")
 mainFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
 mainFrame:RegisterEvent("PARTY_MEMBER_ENABLE")
-mainFrame:RegisterUnitEvent("UNIT_NAME_UPDATE", unpack(TX3D_PARTY_UNITS))
+mainFrame:RegisterEvent("UNIT_NAME_UPDATE")
 mainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+mainFrame:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
+mainFrame:RegisterEvent("ADDON_LOADED")
 
 mainFrame:SetScript("OnEvent", function(self, event, ...)
     local unit = ...
@@ -1988,6 +2018,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             end
             HookPartyFrames()
             SetupPartyFrameText()
+            SetupBossFrames()
 
             ApplyFontToAllFrames()
             RefreshAll3DPortraits()
@@ -2015,9 +2046,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
         Refresh3DUnit("focustarget")
 
     elseif event == "GROUP_ROSTER_UPDATE" or event == "PARTY_MEMBER_ENABLE" then
-        if partyUpdateTimer then return end
-        partyUpdateTimer = C_Timer.NewTimer(0.3, function()
-            partyUpdateTimer = nil
+        C_Timer.After(0.3, function()
             for i = 1, 5 do
                 local pUnit = "party"..i
                 if UnitExists(pUnit) then
@@ -2032,19 +2061,57 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             Refresh3DUnit("focustarget")
         end)
 
+    elseif event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" then
+        C_Timer.After(0.1, SetupBossFrames)
+
+    elseif event == "ADDON_LOADED" then
+        if unit == "Blizzard_BossFrames" then
+            SetupBossFrames()
+        end
+
     elseif event == "UNIT_NAME_UPDATE" then
+        if unit and unit:match("^party%d$") then
+            ColorUnitHealthBar(unit)
+        elseif IsBossUnit(unit) then
+            SetupBossFrames()
+        end
+
+    elseif event == "UNIT_FACTION" then
+        if unit == "target" or unit == "focus" or unit == "targettarget" or (unit and unit:match("^party%d$")) or IsBossUnit(unit) then
+            ColorUnitHealthBar(unit)
+        end
+
+    elseif (event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH") then
+        if unit == "player" or unit == "target" or unit == "focus" or unit == "targettarget" then
+            local bar
+            if unit == "player" then
+                bar = PlayerFrame.healthbar
+            elseif unit == "target" then
+                bar = TargetFrame.healthbar
+            elseif unit == "focus" then
+                bar = FocusFrame.healthbar
+            elseif unit == "targettarget" then
+                bar = GetTargetTargetHealthBar()
+            end
+
+            if bar and bar.TextString then
+                local currentText = GetSafeText(bar.TextString)
+                if currentText ~= nil then
+                    if currentText == "" and TextStatusBar_UpdateTextString then
+                        pcall(TextStatusBar_UpdateTextString, bar)
+                    end
+                end
+            end
+
+            ColorUnitHealthBar(unit)
+        end
+
         if unit and unit:match("^party%d$") then
             ColorUnitHealthBar(unit)
         end
 
-    elseif event == "UNIT_FACTION" then
-        if unit == "target" or unit == "focus" or unit == "targettarget" or (unit and unit:match("^party%d$")) then
-            ColorUnitHealthBar(unit)
-        end
-
-    elseif event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
-        if unit == "player" or unit == "target" or unit == "focus" or unit == "targettarget" or (unit and unit:match("^party%d$")) then
-            ColorUnitHealthBar(unit)
+        if IsBossUnit(unit) then
+            SetupBossFrames()
         end
 
     elseif event == "PLAYER_ENTERING_WORLD" then
@@ -2179,7 +2246,7 @@ local function GetPowerValues(unit)
     return nil, nil, powerType
 end
 
-local function GetPartyHealthPercent(statusBar, unit)
+local function GetUnitHealthPercent(statusBar, unit)
     local current, max = GetHealthValues(unit)
     local ok, percent = pcall(function()
         if not current or not max then return nil end
@@ -2208,8 +2275,8 @@ local function UpdateHealthText(statusBar)
         if statusBar.RightText then statusBar.RightText:SetText("") end
         return
     end
-    if statusBar._touxiangIsParty or (unit and unit:match("^party%d$")) then
-        local percent = GetPartyHealthPercent(statusBar, unit)
+    if statusBar._touxiangIsParty or statusBar._touxiangIsBoss or (unit and (unit:match("^party%d$") or IsBossUnit(unit))) then
+        local percent = GetUnitHealthPercent(statusBar, unit)
         if percent then
             if statusBar.TextString then statusBar.TextString:SetText(percent .. "%") end
             if statusBar.RightText then statusBar.RightText:SetText("") end
@@ -2244,7 +2311,7 @@ end
 local function UpdatePowerText(statusBar)
     if not statusBar or not statusBar.unit then return end
     local unit = statusBar.unit
-    if statusBar._touxiangIsParty or (unit and unit:match("^party%d$")) then
+    if statusBar._touxiangIsParty or statusBar._touxiangIsBoss or (unit and (unit:match("^party%d$") or IsBossUnit(unit))) then
         if statusBar.TextString then statusBar.TextString:SetText("") end
         if statusBar.RightText then statusBar.RightText:SetText("") end
         if statusBar.LeftText then statusBar.LeftText:SetText("") end
@@ -2296,16 +2363,9 @@ local function HookHealthBar(statusBar, unit)
         statusBar.unit = unit
     end
     SetStatusBarTextFont(statusBar)
-    statusBar:HookScript("OnUpdate", function(self, elapsed)
-        local remaining = (self._touxiangHealthRefresh or 0) - (elapsed or 0)
-        if remaining > 0 then
-            self._touxiangHealthRefresh = remaining
-            return
-        end
-        self._touxiangHealthRefresh = 0.1
+    statusBar:HookScript("OnUpdate", function(self)
         UpdateHealthText(self)
     end)
-    UpdateHealthText(statusBar)
 end
 
 local function HookPowerBar(statusBar, unit)
@@ -2315,16 +2375,9 @@ local function HookPowerBar(statusBar, unit)
         statusBar.unit = unit
     end
     SetStatusBarTextFont(statusBar)
-    statusBar:HookScript("OnUpdate", function(self, elapsed)
-        local remaining = (self._touxiangPowerRefresh or 0) - (elapsed or 0)
-        if remaining > 0 then
-            self._touxiangPowerRefresh = remaining
-            return
-        end
-        self._touxiangPowerRefresh = 0.1
+    statusBar:HookScript("OnUpdate", function(self)
         UpdatePowerText(self)
     end)
-    UpdatePowerText(statusBar)
 end
 
 SetupPartyFrameText = function()
@@ -2351,6 +2404,36 @@ SetupPartyFrameText = function()
             if manaBar then
                 manaBar._touxiangIsParty = true
                 HookPowerBar(manaBar, unit)
+            end
+        end
+    end
+end
+
+SetupBossFrames = function()
+    for i = 1, (MAX_BOSS_FRAMES or 5) do
+        local unit = "boss"..i
+        local frame = _G["Boss"..i.."TargetFrame"]
+        if frame then
+            if not frame._touxiangBossHooked then
+                frame._touxiangBossHooked = true
+                frame:HookScript("OnShow", function()
+                    ColorUnitHealthBar(unit)
+                    SetupBossFrames()
+                end)
+            end
+
+            local healthBar = frame.HealthBar or frame.healthbar
+            local manaBar = frame.ManaBar or frame.manabar
+            if healthBar then
+                healthBar._touxiangIsBoss = true
+                HookHealthBar(healthBar, unit)
+                ColorUnitHealthBar(unit)
+                UpdateHealthText(healthBar)
+            end
+            if manaBar then
+                manaBar._touxiangIsBoss = true
+                HookPowerBar(manaBar, unit)
+                UpdatePowerText(manaBar)
             end
         end
     end
@@ -2392,9 +2475,9 @@ healthTextFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 healthTextFrame:RegisterEvent("PLAYER_FOCUS_CHANGED")
 healthTextFrame:RegisterEvent("PLAYER_TALENT_UPDATE")
 healthTextFrame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
-healthTextFrame:RegisterUnitEvent("UNIT_HEALTH", "player", "target", "focus", "targettarget")
-healthTextFrame:RegisterUnitEvent("UNIT_MAXHEALTH", "player", "target", "focus", "targettarget")
-healthTextFrame:RegisterUnitEvent("UNIT_POWER_UPDATE", "player", "target", "focus", "targettarget")
+healthTextFrame:RegisterEvent("UNIT_HEALTH")
+healthTextFrame:RegisterEvent("UNIT_MAXHEALTH")
+healthTextFrame:RegisterEvent("UNIT_POWER_UPDATE")
 healthTextFrame:SetScript("OnEvent", function(self, event, unit)
     if event == "PLAYER_TARGET_CHANGED" then
         UpdateTargetFrame()
@@ -2481,6 +2564,7 @@ initFrame:SetScript("OnEvent", function(self, event)
 
         ApplyFontToAllFrames()
         SetupPartyFrameText()
+        SetupBossFrames()
     end)
 
     initFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
@@ -2530,8 +2614,7 @@ petFrame:SetScript("OnEvent", function()
     C_Timer.After(0.1, function()
         local texts = {PetFrameHealthBarTextRight, PetFrameHealthBarText}
         for _, text in ipairs(texts) do
-            if text and text:IsObjectType("FontString") and not text._touxiangPetTextHooked then
-                text._touxiangPetTextHooked = true
+            if text and text:IsObjectType("FontString") then
                 text:Hide()
                 hooksecurefunc(text, "Show", function() text:Hide() end)
                 hooksecurefunc(text, "SetShown", function(self, shown)

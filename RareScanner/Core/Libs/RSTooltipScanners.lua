@@ -360,7 +360,7 @@ end
 
 local function ScanItem(tooltipData, value)
 	local foundText = false
-	
+
 	if (tooltipData and tooltipData.lines) then
 		for i=1, #tooltipData.lines do
 			if (tooltipData.lines[i]) then	
@@ -372,7 +372,7 @@ local function ScanItem(tooltipData, value)
 			end
 		end
 	end
-	
+
 	return foundText
 end
 

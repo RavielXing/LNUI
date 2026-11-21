@@ -1,17 +1,13 @@
---Automatically add Dreamseed locations to Super Track
---Waypoints Priority: 1.Growing (haven't contributed)  2.Chest Available  3.Growing (contributed)
-
-
 local _, addon = ...
 local API = addon.API;
 
 local WIDGET_UPDATE_INTERVAL = 2;
-local WAYPOINT_MIN_DISTANCE = 10;   --Don't add waypoint if it's closeby
-local WAYPOINT_PRIOTIRY_DISTANCE = 180;  --Prioritize location that is within x yd away from player --253 yd is where Dreamseed Chest shown on WorldMap
+local WAYPOINT_MIN_DISTANCE = 10;
+local WAYPOINT_PRIOTIRY_DISTANCE = 180;
 local VIGID_BOUNTY = 5971;
 local MAPID_EMRALD_DREAM = 2200;
 
-local DreamseedUtil = API.DreamseedUtil;    --Defined in Dreamseed.lua
+local DreamseedUtil = API.DreamseedUtil;
 local GetCreatureIDFromGUID = API.GetCreatureIDFromGUID;
 local GetPlayerMapCoord = API.GetPlayerMapCoord;
 
@@ -24,18 +20,11 @@ local tsort = table.sort;
 
 local EL;
 local MODULE_ENABLED = false;
-local DREAMSEED_FLAGS = {};    --key: creatureID
+local DREAMSEED_FLAGS = {};
 local CHEST_VIGNETTE_X_CREATURE = {};
-local NAME_DREAMSEED_CHEST = nil; --Localized later by API
-local FOCUSED_CREATURE;     --Plant shown on the Arrow
-local PRIORITIZE_CHEST = false;   --if false, don't add new waypoints so player can go back and collect rewards
-
-
---Flags
---0: not spawned or not growing
---1: growing, contributed
---2: finished growing, has rewards (chest)
---3: growing, haven't contributed
+local NAME_DREAMSEED_CHEST = nil;
+local FOCUSED_CREATURE;
+local PRIORITIZE_CHEST = false;
 
 local FLAG_ICON = {
 	[0] = "Dreamseed-Active",
@@ -66,18 +55,14 @@ function DreamseedUtil:IsNavigatorPrioritizingReward()
 	return PRIORITIZE_CHEST
 end
 
-
 local function SortFunc_Generic(loc1, loc2)
-	--locationData: creatureID, x, y, flag, remainingTime, distance
 
-	--Prioritize nearyby spawned chest
 	if loc1[4] == 2 and loc1[6] < WAYPOINT_PRIOTIRY_DISTANCE then
 		return true
 	elseif loc2[4] == 2 and loc2[6] < WAYPOINT_PRIOTIRY_DISTANCE then
 		return false
 	end
 
-	--If there are two uncontributed plants, prioritize the one whose time is running out
 	if loc1[4] == 3 and loc2[4] == 3 then
 		if loc1[5] + 60 < loc2[5] then
 			return true
@@ -96,7 +81,7 @@ local function SortFunc_Generic(loc1, loc2)
 end
 
 local function SortFunc_RewardFirst(loc1, loc2)
-	--Prioritize nearyby spawned chest
+
 	if loc1[4] == 2 then
 		if loc2[4] == 2 then
 			return loc1[6] < loc2[6]
@@ -109,7 +94,7 @@ local function SortFunc_RewardFirst(loc1, loc2)
 
 	if loc1[4] == 1 then
 		if loc2[4] == 1 then
-			--prioritize time
+
 			return loc1[5] < loc2[5]
 		else
 			return true
@@ -124,7 +109,6 @@ local function SortFunc_RewardFirst(loc1, loc2)
 
 	return false
 end
-
 
 local function UpdateWaypoints()
 	if not (SuperTrackFrame and SuperTrackFrame:CanReceiveDataFromNavigator()) then return end;
@@ -147,10 +131,10 @@ local function UpdateWaypoints()
 		info = C_VignetteInfo.GetVignetteInfo(vignetteGUID);
 		if info then
 			if info.vignetteID == VIGID_BOUNTY then
-				--Soil
+
 				local creatureID = GetCreatureIDFromGUID(info.objectGUID);
 			elseif CHEST_VIGNETTE_X_CREATURE[info.vignetteID] then
-				--Dreamseed Chest
+
 				if not NAME_DREAMSEED_CHEST then
 					NAME_DREAMSEED_CHEST = info.name or "Dreamseed Chest";
 					NAME_DREAMSEED_CHEST = "|cff19ff19"..(NAME_DREAMSEED_CHEST or "Dreamseed Chest").."|r";
@@ -194,7 +178,7 @@ local function UpdateWaypoints()
 			else
 				if isActive then
 					if remainingTime > 5 then
-						--We hide the uncontributed plant that is about to despawn
+
 						flag = 3;
 					else
 						flag = 0;
@@ -251,9 +235,9 @@ local function UpdateWaypoints()
 				plantName = NAME_DREAMSEED_CHEST;
 			else
 				plantName = DreamseedUtil:GetPlantNameByCreatureID(data[1]);
-				if flag == 3 then   --haven't contributed
-					--plantName = plantName.."|TInterface/AddOns/Plumber/Art/MapPin/RedDot:8:8:4:4|t";
-				elseif flag == 1 then   --has reward but still growing
+				if flag == 3 then
+
+				elseif flag == 1 then
 					plantName = "|cffcccccc"..plantName.."|r";
 				end
 			end
@@ -334,7 +318,6 @@ local function EnableEventListener(state)
 	end
 end
 
-
 local ZoneTriggerModule;
 
 local function EnableModule(state)
@@ -377,7 +360,7 @@ end
 do
 	local moduleData = {
 		name = addon.L["ModuleName Navigator_Dreamseed"],
-		dbKey = "Navigator_Dreamseed",   --WorldMapPinSeedPlanting
+		dbKey = "Navigator_Dreamseed",
 		description = addon.L["ModuleDescription Navigator_Dreamseed"],
 		toggleFunc = EnableModule,
 		moduleAddedTime = 1702258000,

@@ -1,116 +1,170 @@
 local _, SELFAQ = ...
 
-local debug = SELFAQ.debug
-local clone = SELFAQ.clone
-local diff = SELFAQ.diff
 local L = SELFAQ.L
-local player = SELFAQ.player
 local GetItemTexture = SELFAQ.GetItemTexture
 local otherSlot = SELFAQ.otherSlot
 
+local SLOT_SIZE = 40
+
+local function barWidth(count, spacing)
+	return math.max(count * (SLOT_SIZE + spacing) - spacing, SLOT_SIZE)
+end
+
 function SELFAQ.customSlots()
 	local new = {}
-	for k,v in pairs(AQSV.enableItemBarSlot) do
-		if v then
-			table.insert(new, k)
+	for slot, enabled in pairs(AQSV.enableItemBarSlot) do
+		if enabled then
+			table.insert(new, slot)
 		end
 	end
 	table.sort(new, function(a, b)
 		local aT = (a == 13 or a == 14) and 0 or 1
 		local bT = (b == 13 or b == 14) and 0 or 1
-		if aT ~= bT then return aT < bT end
+		if aT ~= bT then
+			return aT < bT
+		end
 		return a < b
 	end)
 	SELFAQ.slots = new
 end
 
-function SELFAQ.createItemBar()
+function SELFAQ.savePosition()
+	local point, _, _, x, y = SELFAQ.bar:GetPoint()
+	if point then
+		AQSV.point, AQSV.x, AQSV.y = point, x, y
+	end
+end
 
-	if SELFAQ.bar ~= nil then
+function SELFAQ.lockInScreen()
+	local bar = SELFAQ.bar
+	if not bar then
 		return
 	end
 
-	local f = CreateFrame("Button", "GearBar_ItemBar", UIParent)
-	SELFAQ.bar = f
-	SELFAQ.list = {}
-	SELFAQ.itemButtons = {}
+	local left, right = bar:GetLeft(), bar:GetRight()
+	local top, bottom = bar:GetTop(), bar:GetBottom()
+	if not (left and right and top and bottom) then
+		return
+	end
+
+	local maxWidth, maxHeight = UIParent:GetWidth(), UIParent:GetHeight()
+
+	if right >= 0 and left <= maxWidth and top <= maxHeight and bottom >= 0 then
+		return
+	end
+
+	AQSV.point, AQSV.x, AQSV.y = "CENTER", SELFAQ.defaults.x, SELFAQ.defaults.y
+	bar:ClearAllPoints()
+	bar:SetPoint(AQSV.point, AQSV.x, AQSV.y)
+end
+
+function SELFAQ.applyLock()
+	local bar = SELFAQ.bar
+	if not bar then
+		return
+	end
+
+	if AQSV.locked then
+		bar:SetMovable(false)
+		bar:RegisterForDrag()
+	else
+		bar:SetMovable(true)
+		bar:RegisterForDrag("LeftButton")
+	end
+
+	if bar.dragArea then
+		bar.dragArea:EnableMouse(not AQSV.locked)
+	end
+end
+
+function SELFAQ.lockItemBar()
+	SELFAQ.applyLock()
+
+	local checkbox = SELFAQ.f and SELFAQ.f.checkbox
+	if checkbox and checkbox["locked"] then
+		checkbox["locked"]:SetChecked(AQSV.locked)
+	end
+end
+
+function SELFAQ.hideBackdrop()
+	local bar = SELFAQ.bar
+	if not bar or not bar.texture then
+		return
+	end
+
+	if AQSV.hideBackdrop then
+		bar.texture:Hide()
+	else
+		bar.texture:Show()
+	end
+end
+
+function SELFAQ.createItemBar()
+	if SELFAQ.bar then
+		return
+	end
 
 	SELFAQ.customSlots()
 
+	local spacing = AQSV.buttonSpacingNew
+	local f = CreateFrame("Button", "GearBar_ItemBar", UIParent)
+	SELFAQ.bar = f
+
 	f:SetFrameStrata("MEDIUM")
-	f:SetWidth(#SELFAQ.slots * (40 + AQSV.buttonSpacingNew) - AQSV.buttonSpacingNew)
-	f:SetHeight(40)
+	f:SetFrameLevel(1)
+	f:SetSize(barWidth(#SELFAQ.slots, spacing), SLOT_SIZE)
 	f:SetScale(AQSV.barZoom)
-
+	f:SetClampedToScreen(true)
 	f:EnableMouse(true)
-
-	SELFAQ.bar:SetMovable(not AQSV.locked)
-	if AQSV.locked then
-		SELFAQ.bar:RegisterForDrag("")
-	else
-		SELFAQ.bar:RegisterForDrag("LeftButton")
-	end
+	f:RegisterForDrag("LeftButton")
+	f:SetPoint(AQSV.point, AQSV.x, AQSV.y)
+	SELFAQ.lockInScreen()
 
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
-		local point, _, _, x, y = self:GetPoint()
-		AQSV.point = point
-		AQSV.x = x
-		AQSV.y = y
+		SELFAQ.savePosition()
 	end)
 
-    local t = f:CreateTexture(nil, "BACKGROUND")
-    f.texture = t
+	local t = f:CreateTexture(nil, "BACKGROUND")
+	f.texture = t
 	t:SetTexture("Interface\\Tooltips\\UI-Tooltip-Background")
 	t:SetAllPoints(f)
 	t:SetVertexColor(0, 0, 0, 0.6)
 
-	local titleBg = CreateFrame("Frame", nil, f)
-	titleBg:SetFrameLevel(1)
-	titleBg:EnableMouse(true)
-	f.titleBg = titleBg
-
-	titleBg:SetScript("OnMouseDown", function(self, button)
+	local dragArea = CreateFrame("Frame", nil, f)
+	dragArea:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, 0)
+	dragArea:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, 0)
+	dragArea:SetHeight(8)
+	dragArea:SetFrameLevel(3)
+	dragArea:EnableMouse(true)
+	dragArea:SetScript("OnMouseDown", function(_, button)
 		if button == "LeftButton" and not AQSV.locked then
 			f:StartMoving()
 		end
 	end)
-	titleBg:SetScript("OnMouseUp", function(self, button)
+	dragArea:SetScript("OnMouseUp", function(_, button)
 		if button == "LeftButton" then
 			f:StopMovingOrSizing()
-			local point, _, _, x, y = f:GetPoint()
-			AQSV.point = point
-			AQSV.x = x
-			AQSV.y = y
+			SELFAQ.savePosition()
 		end
 	end)
+	f.dragArea = dragArea
 
-	local title = titleBg:CreateFontString(nil, "OVERLAY")
-	title:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], 10, "OUTLINE")
-	title:SetText(" ")
-	title:SetTextColor(1, 1, 1, 0.6)
-	title:SetPoint("CENTER", titleBg, 0, 0)
-	f.title = title
+	f:SetScript("OnShow", function()
+		SELFAQ.updateSlotCooldowns()
+	end)
 
-	titleBg:SetWidth(10)
-	titleBg:SetHeight(10)
-	titleBg:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, 0)
+	f:SetScript("OnHide", function()
+		SELFAQ.hideAllDropButtons()
+	end)
 
 	SELFAQ.hideBackdrop()
-
-  	f:SetFrameLevel(1)
-
-	f:SetPoint(AQSV.point, AQSV.x, AQSV.y)
-
+	SELFAQ.applyLock()
 	SELFAQ.createMenu()
 
-	f.TimeSinceLastUpdate = 0
-	f.Interval = 0.1
-	f:SetScript("OnUpdate", SELFAQ.cooldownUpdate)
-
-	for k,v in pairs(SELFAQ.slots) do
-		SELFAQ.createItemButton( v, k )
+	for position, slot in ipairs(SELFAQ.slots) do
+		SELFAQ.createItemButton(slot, position)
 	end
 
 	if AQSV.enableItemBar then
@@ -120,18 +174,23 @@ function SELFAQ.createItemBar()
 	end
 
 	SELFAQ.bindingSlot()
-
 end
 
 function SELFAQ.relayoutBar()
-	if not SELFAQ.bar or not SELFAQ.slotFrames then return end
+	local bar = SELFAQ.bar
+	if not bar then
+		return
+	end
+
 	local spacing = AQSV.buttonSpacingNew
-	SELFAQ.bar:SetWidth(#SELFAQ.slots * (40 + spacing) - spacing)
-	for k, v in pairs(SELFAQ.slots) do
-		local button = SELFAQ.slotFrames[v]
+	bar:SetWidth(barWidth(#SELFAQ.slots, spacing))
+
+	for position, slot in ipairs(SELFAQ.slots) do
+		local button = SELFAQ.slotFrames[slot]
 		if button then
+			button.position = position
 			button:ClearAllPoints()
-			button:SetPoint("TOPLEFT", SELFAQ.bar, (k - 1) * (40 + spacing), 0)
+			button:SetPoint("TOPLEFT", bar, (position - 1) * (SLOT_SIZE + spacing), 0)
 		end
 	end
 end
@@ -139,43 +198,33 @@ end
 function SELFAQ.createMenu()
 	local menuFrame = CreateFrame("Frame", nil, SELFAQ.bar, "UIDropDownMenuTemplate")
 
-	local menu = {}
-
-	menu[1] = {}
-	menu[1]["text"] = L[" Settings"]
-	menu[1]["func"] = function()
-		InterfaceOptionsFrame_OpenToCategory(SELFAQ.top);
-		InterfaceOptionsFrame_OpenToCategory(SELFAQ.top);
-	end
-
-	menu[2] = {}
-	menu[2]["text"] = L[" Lock frame"]
-	menu[2]["checked"] = AQSV.locked
-	menu[2]["func"] = function()
-		AQSV.locked = not AQSV.locked
-		SELFAQ.lockItemBar()
-	end
-
-	menu[3] = {}
-	menu[3]["text"] = L[" Close"]
-	menu[3]["func"] = function()
-	end
-
-	SELFAQ.menuList = menu
+	local menu = {
+		{ text = L[" Settings"], func = function() SELFAQ.openSettings() end },
+		{ text = L[" Lock frame"], checkable = true, func = function()
+			AQSV.locked = not AQSV.locked
+			SELFAQ.lockItemBar()
+		end },
+		{ text = L[" Close"], func = function() end },
+	}
 
 	local function Menu_Initialize(self, level)
-		for i=1, #SELFAQ.menuList do
+		for _, entry in ipairs(menu) do
 			local info = UIDropDownMenu_CreateInfo()
-			info.text = SELFAQ.menuList[i]["text"]
-			info.func = SELFAQ.menuList[i]["func"]
-			info.checked = SELFAQ.menuList[i]["checked"]
-			info.notCheckable = not SELFAQ.menuList[i]["checked"]
+			info.text = entry.text
+			info.func = entry.func
+			info.notCheckable = not entry.checkable
+
+			if entry.checkable then
+				info.isNotRadio = true
+				info.checked = AQSV.locked
+			end
+
 			UIDropDownMenu_AddButton(info, level)
 		end
 	end
 
-	SELFAQ.bar:RegisterForClicks("RightButtonDown");
-	SELFAQ.bar:SetScript('OnClick', function(self, button)
+	SELFAQ.bar:RegisterForClicks("RightButtonUp")
+	SELFAQ.bar:SetScript("OnClick", function(_, button)
 		if button == "RightButton" then
 			UIDropDownMenu_Initialize(menuFrame, Menu_Initialize)
 			ToggleDropDownMenu(1, nil, menuFrame, "cursor", 0, 0)
@@ -183,384 +232,415 @@ function SELFAQ.createMenu()
 	end)
 end
 
-function SELFAQ.lockItemBar()
-
-	SELFAQ.menuList[2]["checked"] = AQSV.locked
-
-	SELFAQ.bar:SetMovable(not AQSV.locked)
-	if AQSV.locked then
-		SELFAQ.bar:RegisterForDrag("")
-	else
-		SELFAQ.bar:RegisterForDrag("LeftButton")
+function SELFAQ.createItemButton(slot_id, position)
+	local button = SELFAQ.slotFrames[slot_id]
+	if button then
+		button.position = position
+		button:Show()
+		return button
 	end
 
-	SELFAQ.f.checkbox["locked"]:SetChecked(AQSV.locked)
-end
+	button = CreateFrame("Button", "AQButton"..slot_id, SELFAQ.bar, "SecureActionButtonTemplate")
+	button:SetSize(SLOT_SIZE, SLOT_SIZE)
+	button:SetFrameLevel(2)
+	button:EnableMouse(true)
+	button:RegisterForClicks("AnyUp")
+	button:SetAttribute("type1", "macro")
+	button:SetAttribute("macrotext1", "/use "..slot_id)
+	button.slotId = slot_id
+	button.position = position
 
-function SELFAQ.createItemButton( slot_id, position )
+	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
+	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
+	bg:SetPoint("TOPLEFT", -5, 5)
+	bg:SetPoint("BOTTOMRIGHT", 5, -5)
 
-	local itemId = GetInventoryItemID("player", slot_id)
-	local itemTexture = ""
-	if itemId then
-		itemTexture = GetItemTexture(itemId)
-	else
-		_, itemTexture = GetInventorySlotInfo(SELFAQ.slotName[slot_id])
-	end
+	local hl = button:CreateTexture(nil, "HIGHLIGHT")
+	hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+	hl:SetBlendMode("ADD")
+	hl:SetAllPoints(button)
 
-	local button = CreateFrame("Button", "AQButton"..slot_id, SELFAQ.bar, "SecureActionButtonTemplate")
+	local push = button:CreateTexture(nil, "ARTWORK")
+	push:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+	push:SetAllPoints(button)
+	button:SetPushedTexture(push)
 
-	button:SetSize(40, 40)
-	button.itemId = itemId
-
-   	button:EnableMouse(true)
-   	button:RegisterForClicks("AnyDown", "AnyUp")
-
-	button:SetAttribute("type", "macro")
-	button:SetAttribute("macrotext", "/use "..slot_id)
-
-  	button:SetFrameLevel(2)
-
-  	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
-  	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
-  	bg:SetPoint("TOPLEFT", -5, 5)
-  	bg:SetPoint("BOTTOMRIGHT", 5, -5)
-  	button.bg = bg
-
-  	local hl = button:CreateTexture(nil, "HIGHLIGHT")
-  	hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
-  	hl:SetBlendMode("ADD")
-  	hl:SetAllPoints(button)
-
-  	local push = button:CreateTexture(nil, "ARTWORK")
-  	push:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
-  	push:SetAllPoints(button)
-  	button:SetPushedTexture(push)
-
-    local t = button:CreateTexture(nil, "ARTWORK")
-	t:SetTexture(itemTexture)
+	local t = button:CreateTexture(nil, "ARTWORK")
 	t:SetAllPoints(button)
 	button.texture = t
 
-	local tf = CreateFrame("Frame", nil, button)
-	tf:SetAllPoints(button)
-	tf:SetFrameLevel(4)
+	local textFrame = CreateFrame("Frame", nil, button)
+	textFrame:SetAllPoints(button)
+	textFrame:SetFrameLevel(4)
 
-	local text = tf:CreateFontString(nil, "OVERLAY")
-	text:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], 16, "OUTLINE")
-    text:SetPoint("CENTER", button, 0, 0)
-    text:SetText("")
-    button.text = text
+	local shortcut = textFrame:CreateFontString(nil, "OVERLAY")
+	shortcut:SetFont(AQSV.fontPath or SELFAQ.defaultFont, AQSV.hotkeyFontSize or 8, "OUTLINE")
+	shortcut:SetPoint("TOPRIGHT", button, -2, -2)
+	shortcut:SetJustifyH("RIGHT")
+	shortcut:SetText("")
+	shortcut:Hide()
+	button.shortcut = shortcut
 
-    local shortcut = tf:CreateFontString(nil, "OVERLAY")
-	shortcut:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], AQSV.hotkeyFontSize or 8, "OUTLINE")
-    shortcut:SetPoint("TOPRIGHT", button, -2, -2)
-    shortcut:SetJustifyH("RIGHT")
-    shortcut:SetText("")
-    shortcut:Hide()
-    button.shortcut = shortcut
+	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+	cooldown:SetAllPoints(button)
+	cooldown:SetDrawEdge(false)
+	cooldown:SetDrawBling(false)
+	cooldown:SetSwipeColor(0, 0, 0, 0.8)
+	button.cooldown = cooldown
 
-    local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
-    cooldown:SetAllPoints(button)
-    cooldown:SetDrawEdge(false)
-    cooldown:SetDrawBling(false)
-    cooldown:SetSwipeColor(0, 0, 0, 0.8)
-    button.cooldown = cooldown
+	button:SetPoint("TOPLEFT", SELFAQ.bar, (position - 1) * (SLOT_SIZE + AQSV.buttonSpacingNew), 0)
 
-   	button:SetPoint("TOPLEFT", SELFAQ.bar, (position - 1) * (40 + AQSV.buttonSpacingNew), 0)
-   	button:Show()
-
-   	button:SetScript("OnEnter", function(self)
-		SELFAQ.showDropdown(slot_id, position)
+	button:SetScript("OnEnter", function(self)
+		SELFAQ.showDropdown(self.slotId, self.position)
 		if AQSV.enableTooltip and self.itemId then
 			GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-			GameTooltip:SetInventoryItem("player", slot_id)
+			GameTooltip:SetInventoryItem("player", self.slotId)
 			GameTooltip:Show()
 		end
 	end)
-   	button:SetScript("OnLeave", function( self )
-   		SELFAQ.hideItemDropdown( 0.5 )
-   		if AQSV.enableTooltip then
-   			GameTooltip:Hide()
-   		end
-   	end)
 
-   	SELFAQ.slotFrames[slot_id] = button
+	button:SetScript("OnLeave", function()
+		SELFAQ.hideItemDropdown(0.5)
+		if AQSV.enableTooltip then
+			GameTooltip:Hide()
+		end
+	end)
+
+	SELFAQ.slotFrames[slot_id] = button
+
+	return button
 end
 
-function SELFAQ.hideBackdrop()
-	if AQSV.hideBackdrop then
-		if SELFAQ.bar.texture then SELFAQ.bar.texture:Hide() end
-		if SELFAQ.bar.titleBg then SELFAQ.bar.titleBg:Hide() end
-	else
-		if SELFAQ.bar.texture then SELFAQ.bar.texture:Show() end
-		if SELFAQ.bar.titleBg then SELFAQ.bar.titleBg:Show() end
-	end
+function SELFAQ.createDropButton()
+	local button = CreateFrame("Button", nil, UIParent)
+	button:SetFrameStrata("HIGH")
+	button:SetSize(SLOT_SIZE, SLOT_SIZE)
+	button:EnableMouse(true)
+	button:RegisterForClicks("AnyUp")
+
+	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
+	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
+	bg:SetPoint("TOPLEFT", -5, 5)
+	bg:SetPoint("BOTTOMRIGHT", 5, -5)
+
+	local hl = button:CreateTexture(nil, "HIGHLIGHT")
+	hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+	hl:SetBlendMode("ADD")
+	hl:SetAllPoints(button)
+
+	local push = button:CreateTexture(nil, "ARTWORK")
+	push:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+	push:SetAllPoints(button)
+	button:SetPushedTexture(push)
+
+	local t = button:CreateTexture(nil, "ARTWORK")
+	t:SetAllPoints(button)
+	button.texture = t
+
+	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+	cooldown:SetAllPoints(button)
+	cooldown:SetDrawEdge(false)
+	cooldown:SetDrawBling(false)
+	cooldown:SetSwipeColor(0, 0, 0, 0.8)
+	button.cooldown = cooldown
+
+	button:SetScript("OnEnter", function(self)
+		SELFAQ.cancelDropdownTimer()
+		if AQSV.enableTooltip and self.itemId then
+			GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+			GameTooltip:SetItemByID(self.itemId)
+			GameTooltip:Show()
+		end
+	end)
+
+	button:SetScript("OnLeave", function()
+		SELFAQ.hideItemDropdown(0.5)
+		if AQSV.enableTooltip then
+			GameTooltip:Hide()
+		end
+	end)
+
+	button:SetScript("OnClick", function(self)
+		local itemId, slot = self.itemId, self.slotId
+		SELFAQ.hideAllDropButtons()
+		if itemId and slot then
+			SELFAQ.equipByID(itemId, slot)
+		end
+	end)
+
+	return button
 end
 
-function SELFAQ.showDropdown(slot_id, position, force, pass_id)
-
-	if not pass_id then
-		pass_id = slot_id
+function SELFAQ.acquireDropButton(itemID)
+	local button = table.remove(SELFAQ.dropPool)
+	if not button then
+		button = SELFAQ.createDropButton()
 	end
 
-	if not SELFAQ.items then
+	button.itemId = SELFAQ.reverseId(itemID)
+	button.texture:SetTexture(GetItemTexture(button.itemId) or "Interface\\Icons\\INV_Misc_QuestionMark")
+
+	SELFAQ.dropButtons[itemID] = button
+
+	return button
+end
+
+function SELFAQ.pruneItemButtons()
+	if not SELFAQ.itemInBags then
 		return
 	end
 
-	if not SELFAQ.items[slot_id] then
-		return
+	for itemID, button in pairs(SELFAQ.dropButtons) do
+		if not SELFAQ.itemInBags[itemID] then
+			button:Hide()
+			SELFAQ.dropButtons[itemID] = nil
+			table.insert(SELFAQ.dropPool, button)
+		end
+	end
+end
+
+function SELFAQ.hideAllDropButtons()
+	for _, button in pairs(SELFAQ.dropButtons) do
+		button:Hide()
+	end
+end
+
+function SELFAQ.cancelDropdownTimer()
+	SELFAQ.dropdownToken = nil
+end
+
+function SELFAQ.hideItemDropdown(delay)
+	local token = {}
+	SELFAQ.dropdownToken = token
+
+	C_Timer.After(delay or 0.5, function()
+		if SELFAQ.dropdownToken ~= token then
+			return
+		end
+
+		SELFAQ.dropdownToken = nil
+		SELFAQ.hideAllDropButtons()
+		SELFAQ.showingSlot = nil
+		SELFAQ.showingPosition = nil
+	end)
+end
+
+function SELFAQ.shouldFlipDropdown(count)
+	local bar = SELFAQ.bar
+	if not bar then
+		return false
 	end
 
-	SELFAQ.itemDropdownTimestamp = nil
+	local top, bottom = bar:GetTop(), bar:GetBottom()
+	if not (top and bottom) then
+		return false
+	end
+
+	local rows = math.ceil(count / 4)
+	local needed = (10 + (SLOT_SIZE + AQSV.buttonSpacingNew) * rows) * (AQSV.barZoom or 1)
+
+	local spaceAbove = top
+	local spaceBelow = UIParent:GetHeight() - bottom
+
+	return spaceAbove < needed and spaceBelow > spaceAbove
+end
+
+function SELFAQ.showDropdown(slot_id, position)
+	SELFAQ.cancelDropdownTimer()
+	SELFAQ.hideAllDropButtons()
 
 	SELFAQ.showingSlot = slot_id
 	SELFAQ.showingPosition = position
 
-	local index = 1
-	local itemId1 = GetInventoryItemID("player", slot_id)
-	local itemId2 = GetInventoryItemID("player", otherSlot(slot_id))
-
-	for k,v in pairs(SELFAQ.items[slot_id]) do
-		local rid = SELFAQ.reverseId(v)
-
-		if rid ~= itemId1 and rid ~= itemId2 then
-			SELFAQ.createItemDropdown(v, (position - 1) * (40 + AQSV.buttonSpacingNew), index, pass_id)
-			index = index + 1
-		end
-	end
-
-	for k,v in pairs(SELFAQ.itemButtons) do
-		if not tContains(SELFAQ.items[slot_id], k) then
-			v:Hide()
-		end
-	end
-end
-
-function SELFAQ.hideItemDropdown( delay )
-	SELFAQ.itemDropdownTimestamp = GetTime()
-	SELFAQ.itemDropdownDelay =  delay
-end
-
-function SELFAQ.doHideItemDropdown()
-	if SELFAQ.itemDropdownTimestamp then
-		if GetTime() - SELFAQ.itemDropdownTimestamp > SELFAQ.itemDropdownDelay then
-			for k,v in pairs(SELFAQ.itemButtons) do
-	   		v:Hide()
-	   	end
-	   	SELFAQ.itemDropdownTimestamp = nil
-			SELFAQ.showingSlot = nil
-			SELFAQ.showingPosition = nil
-		end
-	end
-end
-
-function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
-
-	if item_id == 0 then
+	local list = SELFAQ.items and SELFAQ.items[slot_id]
+	if not list or #list == 0 then
 		return
 	end
 
-	local pass_id = slot_id
+	local equipped1 = GetInventoryItemID("player", slot_id)
+	local equipped2 = GetInventoryItemID("player", otherSlot(slot_id))
 
-	local rid = SELFAQ.reverseId(item_id)
+	local candidates = 0
+	for _, itemID in ipairs(list) do
+		local rid = SELFAQ.reverseId(itemID)
+		if rid ~= equipped1 and rid ~= equipped2 then
+			candidates = candidates + 1
+		end
+	end
 
-	position = position - 1
+	SELFAQ.dropdownFlip = SELFAQ.shouldFlipDropdown(candidates)
 
-	local newX = math.floor(position / 4)
-	local newY = position % 4 + 1
+	local index = 0
+	for _, itemID in ipairs(list) do
+		local rid = SELFAQ.reverseId(itemID)
+		if rid ~= equipped1 and rid ~= equipped2 then
+			index = index + 1
+			SELFAQ.placeDropButton(itemID, position, index, slot_id)
+		end
+	end
+end
 
-   	local button
+function SELFAQ.placeDropButton(itemID, position, index, slot_id)
+	local button = SELFAQ.dropButtons[itemID]
+	if not button then
+		button = SELFAQ.acquireDropButton(itemID)
+	end
 
-   	if SELFAQ.itemButtons[item_id] then
-   		button = SELFAQ.itemButtons[item_id]
-   	else
-   		button = CreateFrame("Button", nil, UIParent)
-   	end
+	button.itemId = SELFAQ.reverseId(itemID)
+	button.slotId = slot_id
 
-   	button.pass_id = pass_id
+	local step = SLOT_SIZE + AQSV.buttonSpacingNew
+	local gap = 10
+	local column = math.floor((index - 1) / 4)
+	local row = (index - 1) % 4
+	local x = (position - 1) * step + column * step
 
-	button:SetPoint("TOPLEFT", SELFAQ.bar, x + newX * (40 + AQSV.buttonSpacingNew), 5+(40 + AQSV.buttonSpacingNew) * newY)
+	button:ClearAllPoints()
+	if SELFAQ.dropdownFlip then
+		button:SetPoint("TOPLEFT", SELFAQ.bar, "BOTTOMLEFT", x, -(gap + step * row))
+	else
+		button:SetPoint("BOTTOMLEFT", SELFAQ.bar, "TOPLEFT", x, gap + step * row)
+	end
 	button:SetScale(AQSV.barZoom)
 
-   	button:Show()
+	local start, duration, enable = C_Container.GetItemCooldown(button.itemId)
+	if duration and duration > 0 and enable then
+		button.cooldown:SetCooldown(start, duration)
+		button.cooldown:Show()
+	else
+		button.cooldown:Hide()
+	end
 
-   	if SELFAQ.itemButtons[item_id] then
-   		SELFAQ.itemButtons[item_id].inSlot = slot_id
-		return
-   	end
-
-	button:SetFrameStrata("HIGH")
-
-	button:SetSize(40, 40)
-
-	local itemTexture = GetItemTexture(rid)
-
-  	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
-  	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
-  	bg:SetPoint("TOPLEFT", -5, 5)
-  	bg:SetPoint("BOTTOMRIGHT", 5, -5)
-
-  	local hl = button:CreateTexture(nil, "HIGHLIGHT")
-  	hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
-  	hl:SetBlendMode("ADD")
-  	hl:SetAllPoints(button)
-
-  	local push = button:CreateTexture(nil, "ARTWORK")
-  	push:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
-  	push:SetAllPoints(button)
-  	button:SetPushedTexture(push)
-
-    local t = button:CreateTexture(nil, "ARTWORK")
-	t:SetTexture(itemTexture)
-	t:SetAllPoints(button)
-
-	local tf = CreateFrame("Frame", nil, button)
-	tf:SetAllPoints(button)
-	tf:SetFrameLevel(101)
-
-	local text = tf:CreateFontString(nil, "OVERLAY")
-	text:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], 16, "OUTLINE")
-    text:SetPoint("CENTER", button, 0, 0)
-    text:SetText("")
-    button.text = text
-
-   	button:SetScript("OnEnter", function(self)
-		SELFAQ.itemDropdownTimestamp = nil
-		if AQSV.enableTooltip then
-			local rid = SELFAQ.reverseId(item_id)
-			if rid then
-				GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-				GameTooltip:SetItemByID(rid)
-				GameTooltip:Show()
-			end
-		end
-	end)
-   	button:SetScript("OnLeave", function( self )
-   		SELFAQ.hideItemDropdown( 0.5 )
-   		if AQSV.enableTooltip then
-   			GameTooltip:Hide()
-   		end
-   	end)
-
-	button.inSlot = slot_id
-
-   	button:EnableMouse(true)
-   	button:RegisterForClicks("AnyDown");
-	button:SetScript('OnClick', function(self, b)
-
-	    for k,v in pairs(SELFAQ.itemButtons) do
-   		v:Hide()
-   	end
-
-   		local slot = button.inSlot
-
-        if not SELFAQ.playerCanEquip() then
-            return
-        else
-        	SELFAQ.equipByID(item_id, slot)
-        end
-
-	end)
-
-   	SELFAQ.itemButtons[item_id] = button
+	button:Show()
 end
 
-function SELFAQ.updateItemButton( slot_id )
-	local itemId = GetInventoryItemID("player", slot_id)
+function SELFAQ.updateItemButton(slot_id)
 	local button = SELFAQ.slotFrames[slot_id]
+	if not button then
+		return
+	end
 
-	if not button then return end
-
+	local itemId = GetInventoryItemID("player", slot_id)
 	button.itemId = itemId
 
-	local itemTexture = ""
-	if itemId then
-		itemTexture = GetItemTexture(itemId)
-	else
-		_, itemTexture = GetInventorySlotInfo(SELFAQ.slotName[slot_id])
-	end
-
-	if button.texture then
-		button.texture:SetTexture(itemTexture)
-	end
-end
-
-function SELFAQ.bindingSlot( )
-	if UnitAffectingCombat("player") then return end
-
-	for k,v in pairs(SELFAQ.slotFrames) do
-		ClearOverrideBindings(v)
-
-		v.shortcut:SetText("")
-		v.shortcut:Hide()
-
-		local keys = {GetBindingKey("GEARBAR_BUTTON"..k)}
-
-		for k1,v1 in pairs(keys) do
-
-			if v1 and v1 ~= "" then
-				SetOverrideBindingClick(v, false, v1, "AQButton"..k)
-
-				v.shortcut:SetText(v1)
-				v.shortcut:Show()
-			end
+	local texture = itemId and GetItemTexture(itemId)
+	if not texture then
+		local slotName = SELFAQ.slotName[slot_id]
+		if slotName then
+			local _, slotTexture = GetInventorySlotInfo(slotName)
+			texture = slotTexture
 		end
 	end
 
+	button.texture:SetTexture(texture)
 end
 
-function SELFAQ.cooldownUpdate( self, elapsed )
-	self.TimeSinceLastUpdate = self.TimeSinceLastUpdate + elapsed;
+function SELFAQ.updateSlotCooldowns()
+	local bar = SELFAQ.bar
+	if not bar then
+		return
+	end
 
-    if (self.TimeSinceLastUpdate > self.Interval) then
-        self.TimeSinceLastUpdate = 0
+	for _, slot in ipairs(SELFAQ.slots) do
+		local button = SELFAQ.slotFrames[slot]
+		if button then
+			local itemId = GetInventoryItemID("player", slot)
+			local start, duration, enable = 0, 0, false
 
-        SELFAQ.doHideItemDropdown()
-
-		for k,v in pairs(SELFAQ.itemButtons) do
-			if v:IsShown() then
-				local rid = SELFAQ.reverseId(k)
-
-			    local start, duration, enable = C_Container.GetItemCooldown(rid)
-			    if start and duration and enable then
-				    local rest =(duration - GetTime() + start)
-
-				    if duration > 0 and rest > 0 then
-				    	v.text:SetText(math.floor(rest))
-				    else
-				    	v.text:SetText("")
-				    end
-			    end
+			if itemId then
+				start, duration, enable = C_Container.GetItemCooldown(itemId)
 			end
-		end
 
-    	for key, value in pairs(SELFAQ.slots) do
-
-    		local button = SELFAQ.slotFrames[value]
-
-    		if button == nil then
-    			return
-    		end
-
-    		local itemId = GetInventoryItemID("player", value)
-
-    		if itemId then
-			    local start, duration, enable = C_Container.GetItemCooldown(itemId)
-			    if start and duration and enable then
-				    local rest = duration - GetTime() + start
-
-				    if duration > 0 and rest > 0 then
-				    	button.cooldown:SetCooldown(start, duration)
-				    	button.cooldown:Show()
-				    else
-				    	button.cooldown:Hide()
-				    end
-			    end
-			else
+			if itemId and duration and duration > 0 and enable then
+				if button.cooldownStart ~= start or button.cooldownDuration ~= duration then
+					button.cooldownStart = start
+					button.cooldownDuration = duration
+					button.cooldown:SetCooldown(start, duration)
+				end
+			elseif button.cooldownStart then
+				button.cooldownStart = nil
+				button.cooldownDuration = nil
 				button.cooldown:Hide()
-    		end
+			end
+		end
+	end
+end
 
-    	end
+function SELFAQ.applyFont()
+	local path = AQSV.fontPath or SELFAQ.defaultFont
 
-    end
+	for _, button in pairs(SELFAQ.slotFrames) do
+		if button.shortcut then
+			button.shortcut:SetFont(path, AQSV.hotkeyFontSize or 8, "OUTLINE")
+		end
+	end
+end
+
+function SELFAQ.bindingSlot()
+	if InCombatLockdown() or not SELFAQ.bar then
+		return
+	end
+
+	for _, slot in ipairs(SELFAQ.slots) do
+		local button = SELFAQ.slotFrames[slot]
+		if button then
+			ClearOverrideBindings(button)
+
+			button.shortcut:SetText("")
+			button.shortcut:Hide()
+
+			local keys = { GetBindingKey("GEARBAR_BUTTON"..slot) }
+			local shown = {}
+
+			for _, key in ipairs(keys) do
+				if key and key ~= "" then
+					SetOverrideBindingClick(button, false, key, button:GetName())
+					table.insert(shown, key)
+				end
+			end
+
+			if #shown > 0 then
+				button.shortcut:SetText(table.concat(shown, "\n"))
+				button.shortcut:Show()
+			end
+		end
+	end
+end
+
+function SELFAQ.rebuildBar()
+	if not SELFAQ.bar or InCombatLockdown() then
+		return
+	end
+
+	SELFAQ.customSlots()
+
+	for slot, button in pairs(SELFAQ.slotFrames) do
+		if not SELFAQ.contains(SELFAQ.slots, slot) then
+			ClearOverrideBindings(button)
+			button:Hide()
+		end
+	end
+
+	for position, slot in ipairs(SELFAQ.slots) do
+		local button = SELFAQ.slotFrames[slot]
+		if button then
+			button.position = position
+			button:Show()
+		else
+			SELFAQ.createItemButton(slot, position)
+		end
+	end
+
+	SELFAQ.relayoutBar()
+	SELFAQ.bindingSlot()
+	SELFAQ.updateAllItems()
+end
+
+function SELFAQ.requestRebuild()
+	if InCombatLockdown() then
+		SELFAQ.pendingRebuild = true
+		return
+	end
+
+	SELFAQ.rebuildBar()
 end

@@ -1,11 +1,4 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local _, ns = ...
-
--------------------------------------------------------------------------------
------------------------------------- CLASS ------------------------------------
--------------------------------------------------------------------------------
 
 ns.Class = function(name, parent, attrs)
     if type(name) ~= 'string' then error('name param must be a string') end
@@ -23,12 +16,10 @@ ns.Class = function(name, parent, attrs)
         end,
 
         __index = function(self, index)
-            -- Walk up the class hierarchy and check for a static value
-            -- followed by a getter function on each parent class
+
             local _Class = Class
             repeat
-                -- Use rawget to skip __index on Class, we want to
-                -- check each class object individually
+
                 local value = rawget(_Class, index)
                 if value ~= nil then return value end
                 local getter = _Class.getters[index]
@@ -59,25 +50,20 @@ ns.Class = function(name, parent, attrs)
 
         __tostring = function() return '<class "' .. name .. '">' end,
 
-        -- Make parent class attributes accessible on child class objects
         __index = parent
     })
 
     if parent then
-        -- Set parent class and allow parent class setters to be used
+
         Class.__parent = parent
         setmetatable(Class.setters, {__index = parent.setters})
     elseif not Class.Initialize then
-        -- Add default Initialize() method for base class
+
         Class.Initialize = function(self) end
     end
 
     return Class
 end
-
--------------------------------------------------------------------------------
------------------------------------ HELPERS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.IsClass = function(class)
     return type(class) == 'table' and class.getters and class.setters

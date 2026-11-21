@@ -1,3 +1,5 @@
+-- 浏览页刷新按钮左边的“队友钥石”按钮：悬停出GameTooltip，左键发自己的钥匙，右键同步队友。
+-- 数据全由PartyKeystone给，这里只管显示；别的钥石插件的框一概不碰。
 BuildEnv(...)
 
 PartyKeystoneFrame = Addon:NewModule('PartyKeystoneFrame', 'AceEvent-3.0')
@@ -15,7 +17,7 @@ local function ReasonText(reason)
 end
 
 function PartyKeystoneFrame:OnInitialize()
-    local button = CreateFrame('Button', nil, BrowsePanel, 'UIMenuButtonStretchTemplate')
+    local button = UI:CreatePressButton(BrowsePanel)
     do
         button:SetSize(83, 31)
         button:SetPoint('RIGHT', BrowsePanel.RefreshButton, 'LEFT', 0, 0)
@@ -39,11 +41,13 @@ function PartyKeystoneFrame:OnInitialize()
     self:RegisterMessage('MEETINGSTONE_PARTY_KEYSTONE_UPDATED', 'OnKeystoneUpdated')
     self:RegisterMessage('MEETINGSTONE_PARTY_KEYSTONE_ROSTER', 'OnRosterChanged')
     self:RegisterMessage('MEETINGSTONE_PARTY_KEYSTONE_OPTION', 'OnOptionChanged')
+    -- 按钮只在地下城分类露出来，浏览页切活动类型时跟着判一次。
     self:RegisterMessage('MEETINGSTONE_BROWSE_ACTIVITY_CHANGED', 'UpdateButton')
 
     BrowsePanel:HookScript('OnHide', function()
         self:HideTooltip()
     end)
+    -- 浏览页重新打开时活动下拉可能已经恢复好了，但不会为此再发一次活动切换消息，这里补判一次。
     BrowsePanel:HookScript('OnShow', function()
         self:UpdateButton()
     end)
@@ -51,6 +55,7 @@ function PartyKeystoneFrame:OnInitialize()
     self:UpdateButton()
 end
 
+-- 只在地下城分类、开关开着、不在团队时露出来；没组队也显示，左键能发“说”。
 function PartyKeystoneFrame:UpdateButton()
     local button = self.Button
     if not button then
@@ -75,6 +80,9 @@ function PartyKeystoneFrame:ShowTooltip()
     self:RenderTooltip()
 end
 
+-- GameTooltip是全局共用的：名单变动、换分类、关开关都会走到这里，那时它可能正挂在背包、头像这些别处，
+-- 只收自己挂出来的那次。
+-- 上次点击失败的那句红字只陪这一次悬停：移开就清，过几分钟再悬停不再挂着旧原因。
 function PartyKeystoneFrame:HideTooltip()
     self.hovering = false
     self.status = nil
@@ -94,6 +102,7 @@ function PartyKeystoneFrame:RenderTooltip()
     tooltip:AddLine(L['右键同步钥石信息'], 0.8, 0.8, 0.8)
 
     local roster = PartyKeystone:GetRoster()
+    -- 没数据的人：请求等够了还没回就是“未响应”，跟“无钥石”（对方明确说没有）分开。
     local missing = PartyKeystone:IsReplyOverdue() and L['未响应'] or L['未知']
     for _, member in ipairs(roster) do
         local key = PartyKeystone:Get(member.fullName)

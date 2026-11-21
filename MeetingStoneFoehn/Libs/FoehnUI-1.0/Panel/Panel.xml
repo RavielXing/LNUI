@@ -1,4 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- 主窗外框：暴雪的PortraitFrameTemplate（金属角、头像位），暴雪改版时跟着变。
+         这里只补暴雪没有的内嵌底；眼睛按钮在MainPanel.lua，底部页签在Panel.lua。 -->
     <Frame name="FoehnUIPanelNativeTemplate" inherits="PortraitFrameTemplate" virtual="true">
         <Frames>
             <Frame parentKey="Inset" inherits="InsetFrameTemplate" useParentLevel="true">
@@ -9,5 +11,6 @@
             </Frame>
         </Frames>
     </Frame>
+    <!-- 页签：暴雪模板建出来就是显示的，OnShow会去读父框；先藏住，等主窗挂好父框再Show。 -->
     <Button name="FoehnUITabButtonNativeTemplate" inherits="PanelTabButtonTemplate" virtual="true" hidden="true"/>
 </Ui>

@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 local function create(parent)

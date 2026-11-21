@@ -1,4 +1,3 @@
-
 local MSQ = LibStub("Masque", true)
 if not MSQ then return end
 

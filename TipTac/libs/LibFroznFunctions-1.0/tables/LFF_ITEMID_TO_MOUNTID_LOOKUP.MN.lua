@@ -1,4 +1,3 @@
-
 local TABLE_NAME = "LFF_ITEMID_TO_MOUNTID_LOOKUP";
 local TABLE_MINOR = 6;
 

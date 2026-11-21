@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -13,15 +10,7 @@ local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
-
 local map = Map({id = 17, settings = true})
-
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[48753194] = ns.node.Collectible({
     id = 7363,
@@ -29,79 +18,79 @@ map.nodes[48753194] = ns.node.Collectible({
     scale = 1.5,
     icon = 132596,
     rewards = {
-        Transmog({item = 13102, type = L['cloth']}), -- Cassandra's Grace
-        Transmog({item = 13009, type = L['leather']}), -- Cow King's Hide
-        Transmog({item = 13008, type = L['cloth']}), -- Dalewind Trousers
-        Transmog({item = 6660, type = L['dagger']}), -- Julie's Dagger
-        Transmog({item = 13144, type = L['cloth']}), -- Serenity Belt
-        Transmog({item = 13052, type = L['2h_sword']}), -- Warmonger
-        Transmog({item = 1203, type = L['shield']}), -- Aegis of Stormwind
-        Transmog({item = 13014, type = L['1h_axe']}), -- Axe of Rin'ji
-        Transmog({item = 13027, type = L['1h_mace']}), -- Bonesnapper
-        Transmog({item = 13122, type = L['cloak']}), -- Dark Phantom Cape
-        Transmog({item = 13120, type = L['leather']}), -- Deepfury Bracers
-        Transmog({item = 13018, type = L['2h_axe']}), -- Executioner's Cleaver
-        Transmog({item = 9433, type = L['cloth']}), -- Forgotten Wraps
-        Transmog({item = 13074, type = L['plate']}), -- Golem Shard Leggings
-        Transmog({item = 13139, type = L['gun']}), -- Guttbuster
-        Transmog({item = 13073, type = L['plate']}), -- Mugthol's Helm
-        Transmog({item = 13111, type = L['leather']}), -- Sandals of the Insurgent
-        Transmog({item = 754, type = L['1h_sword']}), -- Shortsword of Vengeance
-        Transmog({item = 13039, type = L['crossbow']}), -- Skull Splitting Crossbow
-        Transmog({item = 13059, type = L['polearm']}), -- Stoneraven
-        Transmog({item = 13134, type = L['mail']}), -- Belt of the Gladiator
-        Transmog({item = 8190, type = L['1h_sword']}), -- Hanzo Sword
-        Transmog({item = 4090, type = L['1h_mace']}), -- Mug O' Hurt
-        Transmog({item = 1607, type = L['staff']}), -- Soulkeeper
-        Transmog({item = 1721, type = L['1h_mace']}), -- Viking Warhammer
-        Transmog({item = 13109, type = L['cloak']}), -- Blackflame Cape
-        Transmog({item = 13046, type = L['2h_mace']}), -- Blanchard's Stout
-        Transmog({item = 13021, type = L['bow']}), -- Needle Threader
-        Transmog({item = 13065, type = L['wand']}), -- Wand of Allistarj
-        Transmog({item = 13112, type = L['leather']}), -- Winged Helm
-        Transmog({item = 13066, type = L['plate']}), -- Wyrmslayer Spaulders
-        Transmog({item = 13030, type = L['offhand']}), -- Basilisk Bone
-        Transmog({item = 13043, type = L['2h_sword']}), -- Blade of the Titans
-        Transmog({item = 13055, type = L['polearm']}), -- Bonechewer
-        Transmog({item = 2564, type = L['leather']}), -- Elven Spirit Claws
-        Transmog({item = 13022, type = L['bow']}), -- Gryphonwing Long Bow
-        Transmog({item = 13067, type = L['plate']}), -- Hydralick Armor
-        Transmog({item = 13035, type = L['1h_sword']}), -- Serpent Slicer
-        Transmog({item = 13125, type = L['mail']}), -- Elven Chain Boots
-        Transmog({item = 13076, type = L['plate']}), -- Giantslayer Bracers
-        Transmog({item = 13128, type = L['mail']}), -- High Bergg Helm
-        Transmog({item = 13082, type = L['shield']}), -- Mountainside Buckler
-        Transmog({item = 4091, type = L['dagger']}), -- Widowmaker
-        Transmog({item = 13126, type = L['mail']}), -- Battlecaller Gauntlets
-        Transmog({item = 1720, type = L['staff']}) -- Tanglewood Staff
+        Transmog({item = 13102, type = L['cloth']}),
+        Transmog({item = 13009, type = L['leather']}),
+        Transmog({item = 13008, type = L['cloth']}),
+        Transmog({item = 6660, type = L['dagger']}),
+        Transmog({item = 13144, type = L['cloth']}),
+        Transmog({item = 13052, type = L['2h_sword']}),
+        Transmog({item = 1203, type = L['shield']}),
+        Transmog({item = 13014, type = L['1h_axe']}),
+        Transmog({item = 13027, type = L['1h_mace']}),
+        Transmog({item = 13122, type = L['cloak']}),
+        Transmog({item = 13120, type = L['leather']}),
+        Transmog({item = 13018, type = L['2h_axe']}),
+        Transmog({item = 9433, type = L['cloth']}),
+        Transmog({item = 13074, type = L['plate']}),
+        Transmog({item = 13139, type = L['gun']}),
+        Transmog({item = 13073, type = L['plate']}),
+        Transmog({item = 13111, type = L['leather']}),
+        Transmog({item = 754, type = L['1h_sword']}),
+        Transmog({item = 13039, type = L['crossbow']}),
+        Transmog({item = 13059, type = L['polearm']}),
+        Transmog({item = 13134, type = L['mail']}),
+        Transmog({item = 8190, type = L['1h_sword']}),
+        Transmog({item = 4090, type = L['1h_mace']}),
+        Transmog({item = 1607, type = L['staff']}),
+        Transmog({item = 1721, type = L['1h_mace']}),
+        Transmog({item = 13109, type = L['cloak']}),
+        Transmog({item = 13046, type = L['2h_mace']}),
+        Transmog({item = 13021, type = L['bow']}),
+        Transmog({item = 13065, type = L['wand']}),
+        Transmog({item = 13112, type = L['leather']}),
+        Transmog({item = 13066, type = L['plate']}),
+        Transmog({item = 13030, type = L['offhand']}),
+        Transmog({item = 13043, type = L['2h_sword']}),
+        Transmog({item = 13055, type = L['polearm']}),
+        Transmog({item = 2564, type = L['leather']}),
+        Transmog({item = 13022, type = L['bow']}),
+        Transmog({item = 13067, type = L['plate']}),
+        Transmog({item = 13035, type = L['1h_sword']}),
+        Transmog({item = 13125, type = L['mail']}),
+        Transmog({item = 13076, type = L['plate']}),
+        Transmog({item = 13128, type = L['mail']}),
+        Transmog({item = 13082, type = L['shield']}),
+        Transmog({item = 4091, type = L['dagger']}),
+        Transmog({item = 13126, type = L['mail']}),
+        Transmog({item = 1720, type = L['staff']})
     }
 })
 
 local BLRare = Class('BLRare', ns.node.Rare, {
     rewards = {
-        Item({item = 8244}), -- Flawless Draenethyst Sphere
-        Item({item = 10593}) -- Imperfect Draenethyst Fragment
+        Item({item = 8244}),
+        Item({item = 10593})
     },
     IsCompleted = function() return map.nodes[48753194]:IsCompleted() end,
     IsEnabled = function() return map.nodes[48753194]:IsEnabled() end
-}) -- Blasted Lands Rare
+})
 
-map.nodes[73625527] = BLRare({id = 8298}) -- Akubar the Seer
-map.nodes[31087015] = BLRare({id = 45260}) -- Bkackleaf
-map.nodes[60697510] = BLRare({id = 45258}) -- Cassia the Slitherqueen
-map.nodes[47601460] = BLRare({id = 8301}) -- Clack the Reaver
-map.nodes[52582737] = BLRare({id = 8302}) -- Deatheye
-map.nodes[36982852] = BLRare({id = 8304}) -- Dreadscorn
-map.nodes[55604000] = BLRare({id = 8303}) -- Grunter
-map.nodes[46813939] = BLRare({id = 8297}) -- Magronos the Unyielding
+map.nodes[73625527] = BLRare({id = 8298})
+map.nodes[31087015] = BLRare({id = 45260})
+map.nodes[60697510] = BLRare({id = 45258})
+map.nodes[47601460] = BLRare({id = 8301})
+map.nodes[52582737] = BLRare({id = 8302})
+map.nodes[36982852] = BLRare({id = 8304})
+map.nodes[55604000] = BLRare({id = 8303})
+map.nodes[46813939] = BLRare({id = 8297})
 map.nodes[46402660] = BLRare({
     id = 8296,
     location = L['in_cave'],
     pois = {POI({45103042})}
-}) -- Mojo the Twisted
-map.nodes[60482959] = BLRare({id = 45257}) -- Mordak Nightbender
-map.nodes[32184441] = BLRare({id = 45262}) -- Narixxus the Doombringer
-map.nodes[49313534] = BLRare({id = 8300}) -- Ravage
+})
+map.nodes[60482959] = BLRare({id = 45257})
+map.nodes[32184441] = BLRare({id = 45262})
+map.nodes[49313534] = BLRare({id = 8300})
 map.nodes[61284050] = BLRare({
     id = 8299,
     pois = {
@@ -111,7 +100,7 @@ map.nodes[61284050] = BLRare({
             64833702, 64783561, 64403428, 63673316
         })
     }
-}) -- Spiteflayer
+})
 map.nodes[51364878] = BLRare({
     id = 7846,
     pois = {
@@ -121,26 +110,22 @@ map.nodes[51364878] = BLRare({
             54484473, 55954515, 56864618, 57504751, 57824902, 57785045, 57615140
         })
     }
-}) -- Teremus the Devourer
+})
 
 map.nodes[33604960] = ns.node.AnniversaryBoss({
     id = 121818,
     quest = 47461,
     rewards = {
-        Transmog({item = 150380, slot = L['cloak']}), -- Eskhandar's Pelt
-        Transmog({item = 150385, slot = L['cloth']}), -- Fel Infused Leggings
-        Transmog({item = 150386, slot = L['cloth']}), -- Blacklight Bracer
-        Transmog({item = 150381, slot = L['leather']}), -- Flayed Doomguard Belt
-        Transmog({item = 150382, slot = L['leather']}), -- Doomhide Gauntlets
-        Transmog({item = 150379, slot = L['mail']}), -- Infernal Headcage
-        Transmog({item = 150427, slot = L['1h_mace']}), -- Empyrean Demolisher
-        Transmog({item = 150383, slot = L['staff']}) -- Amberseal Keeper
+        Transmog({item = 150380, slot = L['cloak']}),
+        Transmog({item = 150385, slot = L['cloth']}),
+        Transmog({item = 150386, slot = L['cloth']}),
+        Transmog({item = 150381, slot = L['leather']}),
+        Transmog({item = 150382, slot = L['leather']}),
+        Transmog({item = 150379, slot = L['mail']}),
+        Transmog({item = 150427, slot = L['1h_mace']}),
+        Transmog({item = 150383, slot = L['staff']})
     }
-}) -- Lord Kazzak
-
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[51403860] = Safari.FireBeetle({
     pois = {
@@ -163,7 +148,7 @@ map.nodes[51403860] = Safari.FireBeetle({
             71405320, 71804820, 71805340, 71805360
         })
     }
-}) -- Fire Beetle
+})
 
 map.nodes[53602980] = Safari.Scorpid({
     pois = {
@@ -177,7 +162,7 @@ map.nodes[53602980] = Safari.Scorpid({
             67603220, 68003980, 68806340, 69606340, 69807300
         })
     }
-}) -- Scorpid
+})
 
 map.nodes[59806040] = Safari.Scorpling({
     pois = {
@@ -191,15 +176,11 @@ map.nodes[59806040] = Safari.Scorpling({
             65206040, 65206060
         })
     }
-}) -- Scorpling
+})
 
 map.nodes[45407960] = Safari.Spider({
     pois = {POI({39407460, 45407960, 61606540})}
-}) -- Spider
-
--------------------------------------------------------------------------------
--------------------------- THE SCAVENGER ACHIEVEMENT --------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[43209080] = ns.node.ScavengerPool(3876)
 map.nodes[46708850] = ns.node.ScavengerPool(3876)

@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.Display.CastTimeLeftTextMixin = {}
@@ -58,7 +57,6 @@ function addonTable.Display.CastTimeLeftTextMixin:Strip()
   end
   self:UnregisterAllEvents()
 end
-
 
 if addonTable.Constants.IsSecretsActive then
   function addonTable.Display.CastTimeLeftTextMixin:ApplyCasting(state)

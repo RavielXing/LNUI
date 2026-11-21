@@ -1,4 +1,3 @@
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
 if (not LibFroznFunctions.isWoWFlavor.MN) then

@@ -1,4 +1,3 @@
-
 local MAJOR, MINOR = "LibSharedMedia-3.0", 12000005
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 

@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
 
 local GetSpellTexture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture

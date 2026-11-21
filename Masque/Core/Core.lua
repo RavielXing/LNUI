@@ -1,4 +1,3 @@
-
 local _, Core = ...
 
 local type, string_find = type, string.find

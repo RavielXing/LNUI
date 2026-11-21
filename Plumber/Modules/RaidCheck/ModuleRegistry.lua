@@ -1,7 +1,6 @@
 local _, addon = ...
 local RaidCheck = addon.RaidCheck;
 
-
 do
 	local MODULE_ENABLED = false;
 

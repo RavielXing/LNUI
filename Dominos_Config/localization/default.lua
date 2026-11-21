@@ -1,5 +1,4 @@
-﻿
-local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-Config", "enUS", true)
+﻿local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-Config", "enUS", true)
 
 L.ActionBarBehavior = "Action Bar Behavior"
 L.ActionBarNumber = _G.HUD_EDIT_MODE_ACTION_BAR_LABEL

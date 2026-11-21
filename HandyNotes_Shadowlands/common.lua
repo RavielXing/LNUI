@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Group = ns.Group
@@ -17,13 +14,7 @@ local Reward = ns.reward.Reward
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
 
--------------------------------------------------------------------------------
-
 ns.expansion = 9
-
--------------------------------------------------------------------------------
------------------------------------- ICONS ------------------------------------
--------------------------------------------------------------------------------
 
 local ICONS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\artwork\\icons'
 local GLOWS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\artwork\\glows'
@@ -36,55 +27,32 @@ ns.icons.cov_sigil_nf = {Icon('covenant_nightfae'), nil}
 ns.icons.cov_sigil_vn = {Icon('covenant_venthyr'), nil}
 ns.icons.tormentor = {Icon('tormentor'), Glow('tormentor')}
 
--------------------------------------------------------------------------------
----------------------------------- CALLBACKS ----------------------------------
--------------------------------------------------------------------------------
-
--- ns.addon:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED', function()
---     -- Listen for aura applied/removed events so we can refresh when the player
---     -- enters and exits the rift in Korthia and the Maw
---     local _, e, _, _, _, _, _, _, t, _, _, s = CombatLogGetCurrentEventInfo()
---     if (e == 'SPELL_AURA_APPLIED' or e == 'SPELL_AURA_REMOVED') and t ==
---         UnitName('player') and (s == 352795 or s == 354870) then
---         C_Timer.After(1, function() ns.addon:Refresh() end)
---     end
--- end)
-
 ns.addon:RegisterEvent('UNIT_SPELLCAST_SUCCEEDED', function(...)
-    -- Watch for a spellcast event that signals the kitten was pet.
-    -- https://www.wowhead.com/spell=321337/petting
-    -- Watch for a spellcast event for collecting a shard
-    -- https://shadowlands.wowhead.com/spell=335400/collecting
+
     local _, source, _, spellID = ...
     if source == 'player' and (spellID == 321337 or spellID == 335400) then
         C_Timer.After(1, function() ns.addon:Refresh() end)
     end
 end)
 
--------------------------------------------------------------------------------
------------------------------- CALLING TREASURES ------------------------------
--------------------------------------------------------------------------------
+local GILDED_WADER = Pet({item = 180866, id = 2938})
 
--- Add reward information to Blizzard's vignette treasures for callings
-
-local GILDED_WADER = Pet({item = 180866, id = 2938}) -- Gilded Wader
-
-local BLEAKWOOD_CHEST = {Pet({item = 180592, id = 2901})} -- Trapped Stonefiend
-local BROKEN_SKYWARD_BELL = {GILDED_WADER, Toy({item = 184415})} -- Soothing Vesper
+local BLEAKWOOD_CHEST = {Pet({item = 180592, id = 2901})}
+local BROKEN_SKYWARD_BELL = {GILDED_WADER, Toy({item = 184415})}
 local DECAYED_HUSK = {
-    Transmog({item = 179593, slot = L['cloth']}), -- Darkreach Mask
-    Transmog({item = 179594, slot = L['leather']}) -- Witherscorn Guise
+    Transmog({item = 179593, slot = L['cloth']}),
+    Transmog({item = 179594, slot = L['leather']})
 }
-local GILDED_CHEST = {Toy({item = 184418})} -- Acrobatic Steward
+local GILDED_CHEST = {Toy({item = 184418})}
 local HIDDEN_HOARD = {GILDED_WADER}
-local HUNT_SHADEHOUNDS = {Mount({item = 184167, id = 1304})} -- Mawsworn Soulhunter
-local SECRET_TREASURE = {Pet({item = 180589, id = 2894})} -- Burdened Soul
+local HUNT_SHADEHOUNDS = {Mount({item = 184167, id = 1304})}
+local SECRET_TREASURE = {Pet({item = 180589, id = 2894})}
 local SILVER_STRONGBOX = {GILDED_WADER}
 local SLIME_COATED_CRATE = {
-    Pet({item = 181262, id = 2952}), -- Bubbling Pustule
-    Toy({item = 184447}) -- Kevin's Party Supplies
+    Pet({item = 181262, id = 2952}),
+    Toy({item = 184447})
 }
-local SPOUTING_GROWTH = {Pet({item = 181173, id = 2949})} -- Skittering Venomspitter
+local SPOUTING_GROWTH = {Pet({item = 181173, id = 2949})}
 
 local VIGNETTES = {
     [4173] = SECRET_TREASURE,
@@ -141,10 +109,6 @@ ns.hook.Vignette({
     rewardsSpaceAfter = false
 })
 
--------------------------------------------------------------------------------
----------------------------------- COVENANTS ----------------------------------
--------------------------------------------------------------------------------
-
 ns.covenants = {
     KYR = {id = 1, icon = 'cov_sigil_ky', assault = 63824},
     VEN = {id = 2, icon = 'cov_sigil_vn', assault = 63822},
@@ -163,7 +127,6 @@ local function ProcessCovenant(node)
     local subl = ns.color.Orange(string.format(str, name))
     local ricon = ns.GetIconLink(covenant.icon, 13)
 
-    -- not compatible with rlabel getters
     if not node.getters.rlabel then
         node.rlabel = node.rlabel and node.rlabel .. ' ' .. ricon or ricon
     end
@@ -183,10 +146,6 @@ function Reward:IsObtainable()
     end
     return true
 end
-
--------------------------------------------------------------------------------
------------------------------------- GROUPS -----------------------------------
--------------------------------------------------------------------------------
 
 ns.groups.ANIMA_SHARD = Group('anima_shard', 'crystal_b', {
     defaults = ns.GROUP_HIDDEN,
@@ -335,8 +294,7 @@ ns.groups.ZOVAAL_VAULT = Group('zovault', 'star_chest_g',
 ns.groups.ANIMA_VESSEL = Group('anima_vessel', 'chest_tl', {
     defaults = ns.GROUP_ALPHA75,
     IsEnabled = function(self)
-        -- Anima vessels and caches cannot be seen until the "Vault Anima Tracker"
-        -- upgrade is purchased from the Death's Advance quartermaster
+
         if not C_QuestLog.IsQuestFlaggedCompleted(64061) then
             return false
         end
@@ -347,9 +305,9 @@ ns.groups.ANIMA_VESSEL = Group('anima_vessel', 'chest_tl', {
 ns.groups.BROKEN_MIRROR = Group('broken_mirror', 3854020, {
     defaults = ns.GROUP_ALPHA75,
     IsEnabled = function(self)
-        -- Broken mirrors are Venthyr-only (might have completed the quest and then swapped covenants)
+
         if C_Covenants.GetActiveCovenantID() ~= 2 then return false end
-        -- Broken mirrors cannot be accessed until the quest "Repair and Restore" is completed
+
         if not C_QuestLog.IsQuestFlaggedCompleted(59740) then
             return false
         end
@@ -362,7 +320,7 @@ ns.groups.RELIC = Group('relic', 'star_chest_b', {
     type = ns.group_types.ACHIEVEMENT,
     achievement = 14734,
     IsEnabled = function(self)
-        -- Relics cannot be collected until the quest "What Must Be Found" is completed
+
         if not C_QuestLog.IsQuestFlaggedCompleted(64506) then
             return false
         end
@@ -375,7 +333,7 @@ ns.groups.CORELESS_AUTOMA = Group('coreless_automa', 4327618, {
     type = ns.group_types.ACHIEVEMENT,
     achievement = 15542,
     IsEnabled = function(self)
-        -- Coreless automa cannot be controlled by Pocopoc until the quest "Core Control" is complete
+
         if not C_QuestLog.IsQuestFlaggedCompleted(65700) then
             return false
         end
@@ -389,10 +347,6 @@ ns.groups.SAFARI = Group('safari', 3046536, {
     achievement = 15542
 })
 
--------------------------------------------------------------------------------
----------------------------------- SOULSHAPES ---------------------------------
--------------------------------------------------------------------------------
-
 local Soulshape = Class('Soulshape', Collectible, {
     covenant = ns.covenants.FAE,
     IsEnabled = function(self)
@@ -405,10 +359,6 @@ local Soulshape = Class('Soulshape', Collectible, {
 
 ns.node.Soulshape = Soulshape
 
--------------------------------------------------------------------------------
-------------------- TO ALL THE SQUIRRELS I'VE LOVED AND LOST ------------------
--------------------------------------------------------------------------------
-
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
@@ -417,23 +367,17 @@ local Squirrel = Class('Squirrel', Collectible, {
 
 ns.node.Squirrel = Squirrel
 
--------------------------------------------------------------------------------
-------------------------------------- MAPS ------------------------------------
--------------------------------------------------------------------------------
-
 local SLMap = Class('ShadowlandsMap', Map)
 
 function SLMap:Prepare()
     Map.Prepare(self)
     for coord, node in pairs(self.nodes) do
-        -- Update rlabel and sublabel for covenant-restricted nodes
+
         ProcessCovenant(node)
     end
 end
 
 ns.Map = SLMap
-
--------------------------------------------------------------------------------
 
 local RiftMap = Class('RiftMap', SLMap)
 
@@ -449,17 +393,13 @@ function RiftMap:Prepare()
 end
 
 function RiftMap:CanDisplay(node, coord, minimap)
-    -- check node's rift availability (nil=no, 1=yes, 2=both)
+
     if self.rifted and not node.rift then return false end
     if not self.rifted and node.rift == 1 then return false end
     return SLMap.CanDisplay(self, node, coord, minimap)
 end
 
 ns.RiftMap = RiftMap
-
--------------------------------------------------------------------------------
---------------------------------- REQUIREMENTS --------------------------------
--------------------------------------------------------------------------------
 
 local Venari = Class('Venari', ns.requirement.Requirement)
 
@@ -471,10 +411,6 @@ end
 function Venari:IsMet() return C_QuestLog.IsQuestFlaggedCompleted(self.quest) end
 
 ns.requirement.Venari = Venari
-
--------------------------------------------------------------------------------
------------------------------------- SAFARI -----------------------------------
--------------------------------------------------------------------------------
 
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
@@ -657,107 +593,103 @@ ns.node.Safari = {
     })
 }
 
--------------------------------------------------------------------------------
--------------------------------- WORLD BOSSES ---------------------------------
--------------------------------------------------------------------------------
-
 ns.hooks.worldquest.Add(ns.groups.RARE, {
-    [61813] = { -- Valinor, the Light of Eons
-        Transmog({item = 184170, slot = L['cloth']}), -- Doubtweaver's Handwraps
-        Transmog({item = 184136, slot = L['leather']}), -- Anima-Charged Wristbanding
-        Transmog({item = 184125, slot = L['mail']}), -- Servo-Chain Waistguard
-        Transmog({item = 184139, slot = L['plate']}), -- Valinor's Ground Pounders
-        Transmog({item = 184132, slot = L['plate']}), -- Oversized Centurion Helm
-        Transmog({item = 184141, slot = L['cloak']}) -- Shroud of the Penitent
+    [61813] = {
+        Transmog({item = 184170, slot = L['cloth']}),
+        Transmog({item = 184136, slot = L['leather']}),
+        Transmog({item = 184125, slot = L['mail']}),
+        Transmog({item = 184139, slot = L['plate']}),
+        Transmog({item = 184132, slot = L['plate']}),
+        Transmog({item = 184141, slot = L['cloak']})
     },
-    [66614] = { -- Valinor, the Light of Eons
-        Transmog({item = 184170, slot = L['cloth']}), -- Doubtweaver's Handwraps
-        Transmog({item = 184136, slot = L['leather']}), -- Anima-Charged Wristbanding
-        Transmog({item = 184125, slot = L['mail']}), -- Servo-Chain Waistguard
-        Transmog({item = 184139, slot = L['plate']}), -- Valinor's Ground Pounders
-        Transmog({item = 184132, slot = L['plate']}), -- Oversized Centurion Helm
-        Transmog({item = 184141, slot = L['cloak']}) -- Shroud of the Penitent
+    [66614] = {
+        Transmog({item = 184170, slot = L['cloth']}),
+        Transmog({item = 184136, slot = L['leather']}),
+        Transmog({item = 184125, slot = L['mail']}),
+        Transmog({item = 184139, slot = L['plate']}),
+        Transmog({item = 184132, slot = L['plate']}),
+        Transmog({item = 184141, slot = L['cloak']})
     },
-    [61816] = { -- Mortanis
-        Transmog({item = 184133, slot = L['cloth']}), -- Spine Crawler Waistcord
-        Transmog({item = 184140, slot = L['leather']}), -- Bone-Cleated Footpads
-        Transmog({item = 184128, slot = L['mail']}), -- Mortanis's Ribcage
-        Transmog({item = 184173, slot = L['mail']}), -- Bone Crushing Vicegrips
-        Transmog({item = 184135, slot = L['plate']}) -- Shoulderblade Vambraces
+    [61816] = {
+        Transmog({item = 184133, slot = L['cloth']}),
+        Transmog({item = 184140, slot = L['leather']}),
+        Transmog({item = 184128, slot = L['mail']}),
+        Transmog({item = 184173, slot = L['mail']}),
+        Transmog({item = 184135, slot = L['plate']})
     },
-    [66617] = { -- Mortanis
-        Transmog({item = 184133, slot = L['cloth']}), -- Spine Crawler Waistcord
-        Transmog({item = 184140, slot = L['leather']}), -- Bone-Cleated Footpads
-        Transmog({item = 184128, slot = L['mail']}), -- Mortanis's Ribcage
-        Transmog({item = 184173, slot = L['mail']}), -- Bone Crushing Vicegrips
-        Transmog({item = 184135, slot = L['plate']}) -- Shoulderblade Vambraces
+    [66617] = {
+        Transmog({item = 184133, slot = L['cloth']}),
+        Transmog({item = 184140, slot = L['leather']}),
+        Transmog({item = 184128, slot = L['mail']}),
+        Transmog({item = 184173, slot = L['mail']}),
+        Transmog({item = 184135, slot = L['plate']})
     },
-    [61815] = { -- Oranomonos the Everbranching
-        Transmog({item = 184127, slot = L['cloth']}), -- Slippers of the Leafy Undergrowth
-        Transmog({item = 184172, slot = L['leather']}), -- Seed-Tender's Handwraps
-        Transmog({item = 184129, slot = L['leather']}), -- Oranomonos's Diaphanous Leggings
-        Transmog({item = 184126, slot = L['mail']}), -- Ironroot Bindings
-        Transmog({item = 184138, slot = L['plate']}) -- Stonebark Girdle
+    [61815] = {
+        Transmog({item = 184127, slot = L['cloth']}),
+        Transmog({item = 184172, slot = L['leather']}),
+        Transmog({item = 184129, slot = L['leather']}),
+        Transmog({item = 184126, slot = L['mail']}),
+        Transmog({item = 184138, slot = L['plate']})
     },
-    [66616] = { -- Oranomonos the Everbranching
-        Transmog({item = 184127, slot = L['cloth']}), -- Slippers of the Leafy Undergrowth
-        Transmog({item = 184172, slot = L['leather']}), -- Seed-Tender's Handwraps
-        Transmog({item = 184129, slot = L['leather']}), -- Oranomonos's Diaphanous Leggings
-        Transmog({item = 184126, slot = L['mail']}), -- Ironroot Bindings
-        Transmog({item = 184138, slot = L['plate']}) -- Stonebark Girdle
+    [66616] = {
+        Transmog({item = 184127, slot = L['cloth']}),
+        Transmog({item = 184172, slot = L['leather']}),
+        Transmog({item = 184129, slot = L['leather']}),
+        Transmog({item = 184126, slot = L['mail']}),
+        Transmog({item = 184138, slot = L['plate']})
     },
-    [61814] = { -- Nurgash Muckformed
-        Transmog({item = 184131, slot = L['cloth']}), -- Comfortable Slumberwraps
-        Transmog({item = 184137, slot = L['cloth']}), -- Sinstone Shoulderpadding
-        Transmog({item = 184130, slot = L['leather']}), -- Nurgash's Belt of Many Sinstones
-        Transmog({item = 184134, slot = L['mail']}), -- Jingling Stone Stompers
-        Transmog({item = 184171, slot = L['plate']}) -- Hardened Castle Crushers
+    [61814] = {
+        Transmog({item = 184131, slot = L['cloth']}),
+        Transmog({item = 184137, slot = L['cloth']}),
+        Transmog({item = 184130, slot = L['leather']}),
+        Transmog({item = 184134, slot = L['mail']}),
+        Transmog({item = 184171, slot = L['plate']})
     },
-    [66615] = { -- Nurgash Muckformed
-        Transmog({item = 184131, slot = L['cloth']}), -- Comfortable Slumberwraps
-        Transmog({item = 184137, slot = L['cloth']}), -- Sinstone Shoulderpadding
-        Transmog({item = 184130, slot = L['leather']}), -- Nurgash's Belt of Many Sinstones
-        Transmog({item = 184134, slot = L['mail']}), -- Jingling Stone Stompers
-        Transmog({item = 184171, slot = L['plate']}) -- Hardened Castle Crushers
+    [66615] = {
+        Transmog({item = 184131, slot = L['cloth']}),
+        Transmog({item = 184137, slot = L['cloth']}),
+        Transmog({item = 184130, slot = L['leather']}),
+        Transmog({item = 184134, slot = L['mail']}),
+        Transmog({item = 184171, slot = L['plate']})
     },
-    [64531] = { -- Mor'geth
-        Transmog({item = 186357, slot = L['cloth']}), -- Sorrowful Trousers
-        Transmog({item = 186355, slot = L['cloth']}), -- Wristwraps of Anguish
-        Transmog({item = 186360, slot = L['leather']}), -- Tormented Soul Harness
-        Transmog({item = 186361, slot = L['leather']}), -- Grips of Unleashed Suffering
-        Transmog({item = 186368, slot = L['mail']}), -- Mor'geth's Gauntlets of Damnation
-        Transmog({item = 186366, slot = L['mail']}), -- Stygian Chain Greaves
-        Transmog({item = 186372, slot = L['plate']}), -- Tormentor's Greatbelt
-        Transmog({item = 186370, slot = L['plate']}) -- Caged Legplates
+    [64531] = {
+        Transmog({item = 186357, slot = L['cloth']}),
+        Transmog({item = 186355, slot = L['cloth']}),
+        Transmog({item = 186360, slot = L['leather']}),
+        Transmog({item = 186361, slot = L['leather']}),
+        Transmog({item = 186368, slot = L['mail']}),
+        Transmog({item = 186366, slot = L['mail']}),
+        Transmog({item = 186372, slot = L['plate']}),
+        Transmog({item = 186370, slot = L['plate']})
     },
-    [66618] = { -- Mor'geth
-        Transmog({item = 186357, slot = L['cloth']}), -- Sorrowful Trousers
-        Transmog({item = 186355, slot = L['cloth']}), -- Wristwraps of Anguish
-        Transmog({item = 186360, slot = L['leather']}), -- Tormented Soul Harness
-        Transmog({item = 186361, slot = L['leather']}), -- Grips of Unleashed Suffering
-        Transmog({item = 186368, slot = L['mail']}), -- Mor'geth's Gauntlets of Damnation
-        Transmog({item = 186366, slot = L['mail']}), -- Stygian Chain Greaves
-        Transmog({item = 186372, slot = L['plate']}), -- Tormentor's Greatbelt
-        Transmog({item = 186370, slot = L['plate']}) -- Caged Legplates
+    [66618] = {
+        Transmog({item = 186357, slot = L['cloth']}),
+        Transmog({item = 186355, slot = L['cloth']}),
+        Transmog({item = 186360, slot = L['leather']}),
+        Transmog({item = 186361, slot = L['leather']}),
+        Transmog({item = 186368, slot = L['mail']}),
+        Transmog({item = 186366, slot = L['mail']}),
+        Transmog({item = 186372, slot = L['plate']}),
+        Transmog({item = 186370, slot = L['plate']})
     },
-    [65143] = { -- Antros
-        Transmog({item = 190621, slot = L['cloth']}), -- Dealic Deterrent Stockings
-        Transmog({item = 190620, slot = L['cloth']}), -- Sav'thul's Calamitous Tantour
-        Transmog({item = 190619, slot = L['leather']}), -- Antecedent's Aliform Joggers
-        Transmog({item = 190618, slot = L['leather']}), -- Lattice of the Distant Keeper
-        Transmog({item = 190617, slot = L['mail']}), -- Destruction-Core Handlers
-        Transmog({item = 190616, slot = L['mail']}), -- Controlled Sequence Clasp
-        Transmog({item = 190614, slot = L['plate']}), -- Antros' Entrusted Bascinet
-        Transmog({item = 190615, slot = L['plate']}) -- Cosmic Guardian's Casing
+    [65143] = {
+        Transmog({item = 190621, slot = L['cloth']}),
+        Transmog({item = 190620, slot = L['cloth']}),
+        Transmog({item = 190619, slot = L['leather']}),
+        Transmog({item = 190618, slot = L['leather']}),
+        Transmog({item = 190617, slot = L['mail']}),
+        Transmog({item = 190616, slot = L['mail']}),
+        Transmog({item = 190614, slot = L['plate']}),
+        Transmog({item = 190615, slot = L['plate']})
     },
-    [66619] = { -- Antros
-        Transmog({item = 190621, slot = L['cloth']}), -- Dealic Deterrent Stockings
-        Transmog({item = 190620, slot = L['cloth']}), -- Sav'thul's Calamitous Tantour
-        Transmog({item = 190619, slot = L['leather']}), -- Antecedent's Aliform Joggers
-        Transmog({item = 190618, slot = L['leather']}), -- Lattice of the Distant Keeper
-        Transmog({item = 190617, slot = L['mail']}), -- Destruction-Core Handlers
-        Transmog({item = 190616, slot = L['mail']}), -- Controlled Sequence Clasp
-        Transmog({item = 190614, slot = L['plate']}), -- Antros' Entrusted Bascinet
-        Transmog({item = 190615, slot = L['plate']}) -- Cosmic Guardian's Casing
+    [66619] = {
+        Transmog({item = 190621, slot = L['cloth']}),
+        Transmog({item = 190620, slot = L['cloth']}),
+        Transmog({item = 190619, slot = L['leather']}),
+        Transmog({item = 190618, slot = L['leather']}),
+        Transmog({item = 190617, slot = L['mail']}),
+        Transmog({item = 190616, slot = L['mail']}),
+        Transmog({item = 190614, slot = L['plate']}),
+        Transmog({item = 190615, slot = L['plate']})
     }
 })

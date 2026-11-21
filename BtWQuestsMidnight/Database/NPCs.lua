@@ -1,4 +1,3 @@
-
 BtWQuestsDatabase:AddNPCsTable({
     [235386] = {
         name = "Magister Umbric",

@@ -1,4 +1,3 @@
-
 local function AddArkInventoryHooks()
     local ArkInventory = _G["ArkInventory"]
 

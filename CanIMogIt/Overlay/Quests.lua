@@ -1,4 +1,3 @@
-
 local function GetItemLinkForQuests(rewardType, id)
     local questInfoFrame = _G["QuestInfoFrame"]
     if questInfoFrame.questLog then
@@ -84,4 +83,3 @@ local function QuestOverlayEvents(event, ...)
         end
     end
 end
-

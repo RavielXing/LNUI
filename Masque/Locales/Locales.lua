@@ -1,4 +1,3 @@
-
 local _, Core = ...
 
 local L = {}
@@ -9,4 +8,3 @@ Core.Locale = setmetatable(L, {
 		return k
 	end
 })
-

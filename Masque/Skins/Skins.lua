@@ -1,4 +1,3 @@
-
 local _, Core = ...
 
 local error, rawget, setmetatable = error, rawget, setmetatable

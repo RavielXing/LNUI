@@ -1,4 +1,3 @@
-
 function CIMI_AddToFrameSets(parentFrame, funcUpdateText)
     if parentFrame and not parentFrame.CanIMogItOverlay then
         local frame = CreateFrame("Frame", "CIMIOverlayFrame_"..tostring(parentFrame:GetName()), parentFrame)

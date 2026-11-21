@@ -1,4 +1,3 @@
-
 local LibBlzSettings = LibStub("LibBlzSettings-1.0")
 
 local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
@@ -32,8 +31,8 @@ function LibBlzSettingsEditboxControlMixin:OnLoad()
         editbox:SetTextColor(0.5, 0.5, 0.5)
     end)
 
-    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)
-    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)
+    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    -- 回车清楚焦点
+    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   -- ESC清除焦点
 end
 
 function LibBlzSettingsEditboxControlMixin:Init(initializer)
@@ -45,7 +44,7 @@ function LibBlzSettingsEditboxControlMixin:Init(initializer)
     self.Editbox:SetText(setting:GetValue())
     self.Editbox:SetTooltipFunc(initTooltip)
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-        if userInput and not IMECandidatesFrame:IsShown() then
+        if userInput and not IMECandidatesFrame:IsShown() then  -- 限制: 用户输入/输入法框体未显示
             self:OnEditboxValueChanged(editbox:GetText())
         end
     end)
@@ -143,8 +142,8 @@ function LibBlzSettingsCheckboxEditboxControlMixin:OnLoad()
         editbox:SetTextColor(0.5, 0.5, 0.5)
     end)
 
-    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)
-    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)
+    self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    -- 回车清楚焦点
+    self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   -- ESC清除焦点
 
     Mixin(self.Editbox, DefaultTooltipMixin)
 
@@ -175,7 +174,7 @@ function LibBlzSettingsCheckboxEditboxControlMixin:Init(initializer)
     self.Editbox:SetTooltipFunc(initEditboxTooltip)
     self.Editbox:SetText(editboxSetting:GetValue())
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-        if userInput and not IMECandidatesFrame:IsShown() then
+        if userInput and not IMECandidatesFrame:IsShown() then  -- 限制: 用户输入/输入法框体未显示
             self:OnEditboxValueChanged(editbox:GetText())
         end
     end)

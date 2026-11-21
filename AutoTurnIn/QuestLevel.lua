@@ -1,4 +1,3 @@
-
 AutoTurnIn.QuestLevelFormat = "[%d] %s"
 AutoTurnIn.WatchFrameLevelFormat = "[%d%s%s]"
 AutoTurnIn.QuestTypesIndex = {

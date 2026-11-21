@@ -1,4 +1,3 @@
-
 local function BlackMarketFrame_OnUpdate(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -53,4 +52,3 @@ local function OnBlackMarketUpdate(event, ...)
 end
 CanIMogIt.eventFrame:AddSmartEvent(OnBlackMarketUpdate, {"BLACK_MARKET_ITEM_UPDATE"})
 CanIMogIt:RegisterMessage("OptionUpdate", function () OnBlackMarketUpdate("BLACK_MARKET_ITEM_UPDATE") end)
-

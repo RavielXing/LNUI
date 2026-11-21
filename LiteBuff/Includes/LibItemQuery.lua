@@ -1,4 +1,3 @@
-
 local type = type
 local InCombatLockdown = InCombatLockdown
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo

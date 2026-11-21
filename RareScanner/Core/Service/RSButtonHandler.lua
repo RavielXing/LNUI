@@ -36,20 +36,20 @@ local function GetVignetteInfoGUID(vignetteInfo)
 	if (vignetteInfo.vignetteGUID) then
 		return vignetteInfo.vignetteGUID
 	end
-	
+
 	return vignetteInfo.objectGUID
 end
 
 local function FixVignetteInfo(vignetteInfo)
 	local _, _, _, _, _, id, _ = strsplit("-", vignetteInfo.objectGUID);
 	local entityID = tonumber(id)
-	
+
 	if (not entityID) then
 		return
 	end
-	
+
 	local mapID = RSGeneralDB.GetBestMapForUnit(entityID, vignetteInfo.atlasName)
-	
+
 	if (RSConstants.NPCS_WITH_PRE_EVENT[entityID]) then
 		local rareNpcID = RSNpcDB.GetFinalNpcID(entityID)
 		RSGeneralDB.RemoveAlreadyFoundEntity(entityID, RSConstants.NPC_VIGNETTE)
@@ -65,7 +65,7 @@ local function FixVignetteInfo(vignetteInfo)
 		entityID = rareNpcID
 		vignetteInfo.preEvent = true
 	end
-	
+
 	if (RSConstants.CONTAINERS_WITH_PRE_EVENT[entityID]) then
 		local containerID = RSContainerDB.GetFinalContainerID(entityID)
 		RSGeneralDB.RemoveAlreadyFoundEntity(entityID, RSConstants.CONTAINER_VIGNETTE)
@@ -73,23 +73,23 @@ local function FixVignetteInfo(vignetteInfo)
 		if (containerName) then
 			vignetteInfo.name = containerName
 		end
-		
+
 		vignetteInfo.atlasName = RSConstants.CONTAINER_VIGNETTE
 		entityID = containerID
 		vignetteInfo.preEvent = true
 	end
-	
+
 	if (vignetteInfo.type and vignetteInfo.type == Enum.VignetteType.Torghast and not RSUtils.Contains(RSConstants.EVENTS_WITH_NPC_VIGNETTE, entityID)) then
 		local npcName = RSNpcDB.GetNpcName(entityID)
 		if (npcName) then
 			vignetteInfo.name = npcName
 		end
 	end
-	
+
 	if (RSUtils.Contains(RSConstants.CONTAINER_WITH_NPC_VIGNETTE, entityID) or RSContainerDB.GetInternalContainerInfo(entityID)) then
 		vignetteInfo.atlasName = RSConstants.CONTAINER_VIGNETTE
 	end
-	
+
 	if (mapID and vignetteInfo.atlasName == RSConstants.NPC_VIGNETTE_ELITE and (mapID == RSConstants.VALLEY_OF_ETERNAL_BLOSSOMS_MAPID or mapID == RSConstants.ULDUM_MAPID)) then
 		vignetteInfo.atlasName = RSConstants.EVENT_VIGNETTE
 	end
@@ -105,7 +105,7 @@ local function FixVignetteInfo(vignetteInfo)
 	if (RSUtils.Contains(RSConstants.NPCS_WITH_CONTAINER_VIGNETTE, entityID)) then
 		vignetteInfo.atlasName = RSConstants.NPC_VIGNETTE
 	end
-	
+
 	if (RSUtils.Contains(RSConstants.EVENTS_WITH_NPC_VIGNETTE, entityID)) then
 		vignetteInfo.atlasName = RSConstants.EVENT_VIGNETTE
 	end
@@ -113,29 +113,29 @@ local function FixVignetteInfo(vignetteInfo)
 	if (entityID == RSConstants.CATACOMBS_CACHE or RSUtils.Contains(RSConstants.CONTAINERS_WITH_NPC_VIGNETTE, entityID)) then
 		vignetteInfo.atlasName = RSConstants.CONTAINER_VIGNETTE
 	end
-	
+
 	if (RSUtils.Contains(RSConstants.CONTAINERS_WITH_EVENT_VIGNETTE, entityID)) then
 		vignetteInfo.atlasName = RSConstants.CONTAINER_VIGNETTE
 	end
-	
+
 	if (RSConstants.IsContainerAtlas(vignetteInfo.atlasName) and (not vignetteInfo.name or string.gsub(vignetteInfo.name, "", "") == "")) then
 		vignetteInfo.name = AL["CONTAINER"]
 	end
-	
+
 	if (vignetteInfo.atlasName == RSConstants.NPC_VIGNETTE_BOSS and RSUtils.Contains(RSConstants.WORLDBOSSES, entityID)) then
 		vignetteInfo.atlasName = RSConstants.NPC_VIGNETTE
 	end
-	
+
 	if (vignetteInfo.atlasName == RSConstants.EVENT_SCRAP_VIGNETTE and mapID == RSConstants.UNDERMINE) then
 		vignetteInfo.atlasName = RSConstants.EVENT_VIGNETTE
 	end
-	
+
 	if (vignetteInfo.atlasName == RSConstants.CONTAINER_GLOWING_MOTHS_OBJECT and mapID == RSConstants.HARANDAR) then
 		vignetteInfo.atlasName = RSConstants.CONTAINER_VIGNETTE
 	elseif (vignetteInfo.atlasName == RSConstants.CONTAINER_GLOWING_MOTHS_OBJECT and mapID == RSConstants.EVERSONG_WOODS) then
 		vignetteInfo.atlasName = RSConstants.CONTAINER_VIGNETTE
 	end
-	
+
 	if (entityID == RSConstants.MISLAID_CURIOSITY) then
 		local mapID = C_Map.GetBestMapForUnit("player")
 		if (mapID) then
@@ -153,7 +153,7 @@ local function FixVignetteInfo(vignetteInfo)
 			end
 		end
 	end
-	
+
 	return entityID, vignetteInfo
 end
 
@@ -225,12 +225,12 @@ local function UpdateRareFound(entityID, vignetteInfo, coordinates)
 	else
 		RSGeneralDB.AddAlreadyFoundEntity(entityID, mapID, vignettePosition.x, vignettePosition.y, artID, atlasName)
 	end
-	
+
 	if (RSConstants.IsNpcAtlas(vignetteInfo.atlasName)) then
 		local RSRoute = private.ImportLib("RareScannerRoute")
 		RSRoute.OnEntityFound(entityID, mapID, vignettePosition.x, vignettePosition.y)
 	end
-	
+
 	return vignettePosition, mapID
 end
 
@@ -264,14 +264,14 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 				end
 			end
 		end
-		
+
 		if (vignetteInfo.x and vignetteInfo.y) then
 			vignettePosition.x = vignetteInfo.x
 			vignettePosition.y = vignetteInfo.y
 			foundMapID = select(2, UpdateRareFound(entityID, vignetteInfo, vignettePosition))
 		else
 			vignettePosition, foundMapID = UpdateRareFound(entityID, vignetteInfo)
-			
+
 			if (not vignettePosition) then
 				if (RSConstants.IsNpcAtlas(vignetteInfo.atlasName)) then
 					wipe(tempVignettePos)
@@ -287,7 +287,7 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 		if (RSNpcDB.IsNpcKilled(entityID)) then
 			RSNpcDB.DeleteNpcKilled(entityID)
 		end
-		
+
 		if (RSConstants.IsContainerAtlas(vignetteInfo.atlasName) and not RSConfigDB.IsScanningForContainers()) then
 			return
 		elseif (RSConstants.IsContainerAtlas(vignetteInfo.atlasName) and RSConfigDB.IsContainerFiltered(entityID)) then
@@ -310,39 +310,39 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 			return
 		elseif (RSConstants.IsContainerAtlas(vignetteInfo.atlasName)) then		
 			RSContainerDB.SetContainerName(entityID, vignetteInfo.name)
-	
+
 			if (RSContainerDB.IsContainerOpened(entityID)) then
 				RSContainerDB.SetContainerReseteable(entityID)
 				RSContainerDB.DeleteContainerOpened(entityID)
 				RSLogger:PrintDebugMessage(string.format("Contenedor [%s]. Detectado como reseteable (cuando no lo estaba)", entityID))
 			end
-			
+
 			if (RSConfigDB.IsContainerFilteredOnlyAlerts(entityID)) then
 				RSRecentlySeenTracker.AddRecentlySeen(entityID, vignetteInfo.atlasName, false, foundMapID, vignettePosition.x, vignettePosition.y)
 				return true
 			end
-	
+
 			if (not RSConfigDB.IsShowingGarrisonCache()) then
 				if (RSUtils.Contains(RSConstants.GARRISON_CACHE_IDS, entityID)) then
 					RSLogger:PrintDebugMessage("Contenedor de la ciudadela filtrado")
 					return
 				end
 			end
-	
+
 			if (not RSConfigDB.IsButtonDisplayingForContainers()) then
 				RSRecentlySeenTracker.AddRecentlySeen(entityID, vignetteInfo.atlasName, false, foundMapID, vignettePosition.x, vignettePosition.y)
 				RSWaypoints.AddAutomaticWaypoint(mapID, vignettePosition.x, vignettePosition.y, vignetteInfo.name)
-	
+
 				if (RSNotificationTracker.IsAlreadyNotificated(vignetteInfo.id, false, entityID)) then
 					RSLogger:PrintDebugMessage(string.format("El contenedor [%s] se ignora porque se ha avisado de esta hace menos de 2 minutos", entityID))
 					return
 				else
 					RSNotificationTracker.AddNotification(vignetteInfo.id, false, entityID)
-					
+
 					if (RSConfigDB.IsFlashingWindowsTaskbar()) then
 						FlashClientIcon()
 					end
-					
+
 					RSAudioAlerts.PlaySoundAlert(vignetteInfo.atlasName)
 					button:DisplayMessages(entityID, vignetteInfo.preEvent and string.format(AL["PRE_EVENT"], vignetteInfo.name) or vignetteInfo.name)
 					return true
@@ -353,7 +353,7 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 				RSLogger:PrintDebugMessage(string.format("El evento [%s] se ignora porque tiene el atlas [%s] y no esta en una zona donde se quiera rastrear", entityID, vignetteInfo.atlasName))
 				return
 			end
-			
+
 			if (not RSNpcDB.GetInternalNpcInfo(entityID)) then
 				RSEventDB.SetEventName(entityID, vignetteInfo.name)
 			end
@@ -369,7 +369,7 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 		if (RSConfigDB.IsFlashingWindowsTaskbar()) then
 			FlashClientIcon()
 		end
-				
+
 		button:DisplayMessages(entityID, vignetteInfo.preEvent and string.format(AL["PRE_EVENT"], vignetteInfo.name) or vignetteInfo.name)
 		RSAudioAlerts.PlaySoundAlert(vignetteInfo.atlasName)
 	end
@@ -391,7 +391,7 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 				local eventName = RSEventDB.GetEventName(entityID)
 				button.name = eventName and eventName or vignetteInfo.name
 			end
-			
+
 			button.mapID = mapID
 			button.preEvent = vignetteInfo.preEvent
 			button.atlasName = vignetteInfo.atlasName
@@ -428,7 +428,7 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 	end
 
 	RSRecentlySeenTracker.AddRecentlySeen(entityID, vignetteInfo.atlasName, isNavigating, foundMapID, vignettePosition.x, vignettePosition.y)
-	
+
 	if (RSConfigDB.IsShowingAutoGuidanceIcons()) then
 		local guide = false
 		if (RSConstants.IsNpcAtlas(vignetteInfo.atlasName)) then
@@ -438,13 +438,13 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 		else
 			guide = RSGuideDB.GetEventGuide(entityID, mapID)
 		end
-		
+
 		local guideEntityID = RSGeneralDB.GetGuideActive()
 		if (guideEntityID) then
 			RSGeneralDB.RemoveGuideActive()
 			RSMinimap.RemoveGuide(guideEntityID)
 		end
-		
+
 		if (guide) then
 			RSGeneralDB.SetGuideActive(entityID)
 			RSMinimap.AddGuide(entityID)
@@ -460,14 +460,14 @@ local function ShowAlerts(button)
 		if (ShowAlert(button, vignetteInfo, false) and not refreshMinimap) then
 			refreshMinimap = true
 		end
-		
+
 	    foundAlerts[k] = nil
 	end
-	
+
 	if (refreshMinimap) then
 		RSMinimap.RefreshAllData(true)
 	end
-	
+
 	if (RSUtils.GetTableLength(foundAlerts) > 0) then
 		BUTTON_TIMER = C_Timer.NewTimer(RSConstants.BUTTON_TIMER, function()
 			ShowAlerts(button)
@@ -485,16 +485,16 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		RSLogger:PrintDebugMessage("Se ha intentado notificar algo para lo que no ha llegado vignetteInfo")
 		return
 	end
-	
+
 	if (RSConstants.DEBUG_MODE and RSConstants.DEBUG_ATLAS_VIGNETTE) then
 		RSLogger:PrintDebugMessage(string.format("Vignette ATLAS [%s][%s]", vignetteInfo.atlasName, vignetteInfo.objectGUID))
 	end
-	
+
 	local entityID, vignetteInfo = FixVignetteInfo(vignetteInfo)
 	if (not entityID or not vignetteInfo) then
 		return
 	end
-	
+
 	if (not isNavigating) then
 		local trackingSystem = vignetteInfo.trackingSystem
 		if (not vignetteInfo.simulated) then
@@ -512,11 +512,11 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 
 	local mapID = RSGeneralDB.GetBestMapForUnit(entityID, vignetteInfo.atlasName)
 	local isInInstance, _ = IsInInstance()
-	
+
 	if (not isNavigating) then
 		RSTelemetry.OnEntityFound(entityID, vignetteInfo, mapID)
 	end
-	
+
 	if (RSConstants.IsNpcAtlas(vignetteInfo.atlasName) and RSUtils.Contains(RSConstants.IGNORED_VIGNETTES_NPCS, entityID)) then
 		RSLogger:PrintDebugMessage(string.format("El NPC [%s] se ignora por estar ignorado", entityID))
 		return
@@ -560,12 +560,12 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		RSLogger:PrintDebugMessageEntityID(entityID, string.format("La entidad [%s] se ignora por tener un icono de evento de cuerno pero estar su zona ignorada", entityID))
 		return
 	end
-	
+
 	if (isNavigating) then
 		ShowAlert(button, vignetteInfo, isNavigating)
 	else
 		foundAlerts[GetVignetteInfoGUID(vignetteInfo)] = vignetteInfo
-		
+
 		if (not PREFOUND_TIMER) then
 			PREFOUND_TIMER = C_Timer.NewTicker(RSConstants.PREFOUND_TIMER, function()
 				for entityID, info in pairs(preFoundAlerts) do
@@ -577,9 +577,9 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		end
 		if (not IS_PROCESSING_ALERTS) then
 			IS_PROCESSING_ALERTS = true
-			
+
 			ShowAlerts(button)
-			
+
 			BUTTON_TIMER = C_Timer.NewTimer(RSConstants.BUTTON_TIMER, function()
 				ShowAlerts(button)
 			end)

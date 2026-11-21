@@ -1,4 +1,3 @@
-
 function Auctionator.Utilities.ValidatePercentage(value)
   if value < 0 then
     Auctionator.Utilities.Message(

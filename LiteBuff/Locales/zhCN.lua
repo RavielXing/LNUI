@@ -1,4 +1,3 @@
-
 if GetLocale() ~= "zhCN" then return end
 BINDING_HEADER_LITEBUFF_MOUNT = "智能坐骑快捷键";
 BINDING_NAME_LITEBUFF_MOUNT_NORMAL = "智能偏好坐骑";

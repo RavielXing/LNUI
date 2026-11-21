@@ -68,23 +68,23 @@ function RSNpcDB.IncreaseTimesKilled(npcGUID)
 	if (not npcGUID) then
 		return
 	end
-	
+
 	local npcID = C_CreatureInfo.GetCreatureID(npcGUID)
 	if (not npcID or not RSNpcDB.GetInternalNpcInfo(npcID)) then
 		return
 	end
-	
+
 	if (not private.dbglobal.npc_counters) then
 		private.dbglobal.npc_counters = {}
 	end
-	
+
 	if (previousKilledGuids[npcGUID]) then
 		return
 	end
-	
+
 	private.dbglobal.npc_counters[npcID] = (private.dbglobal.npc_counters[npcID] or 0) + 1
 	previousKilledGuids[npcGUID] = true
-	
+
 	C_Timer.After(60, function()
 		previousKilledGuids[npcGUID] = nil
 	end)
@@ -124,7 +124,7 @@ function RSNpcDB.SetCustomNpcInfo(npcID, info)
 		RSLogger:PrintDebugMessage(string.format("SetCustomNpcInfo[%s]: Ignorado por no tener todos los datos rellenos", npcID))
 		return
 	end
-	
+
 	local zones = {}
 	local completedZonesCounter = 0
 	for zoneID, _ in pairs (info.zones) do
@@ -133,7 +133,7 @@ function RSNpcDB.SetCustomNpcInfo(npcID, info)
 			zones[mapID] = {}
 			zones[mapID].artID = { C_Map.GetMapArtID(mapID) }
 			zones[mapID].overlay = {}
-			
+
 			local index = 1
 			for coordinatePair in string.gmatch(info.coordinates[zoneID], '([^,]+)') do
 				local coordx, coordy = 	strsplit("-", coordinatePair, 2)
@@ -141,11 +141,11 @@ function RSNpcDB.SetCustomNpcInfo(npcID, info)
 					zones[mapID].x = coordx
 					zones[mapID].y = coordy
 				end
-				
+
 				index = index + 1
 				table.insert(zones[mapID].overlay, string.format("%s-%s", coordx, coordy))
 			end
-			
+
 			completedZonesCounter = completedZonesCounter + 1
 		else
 			local mapID = tonumber(zoneID)
@@ -153,7 +153,7 @@ function RSNpcDB.SetCustomNpcInfo(npcID, info)
 			completedZonesCounter = completedZonesCounter + 1
 		end
 	end
-	
+
 	local npcIDnumber = tonumber(npcID)
 	private.dbglobal.custom_npcs[npcIDnumber] = {}
 	private.dbglobal.custom_npcs[npcIDnumber].displayID = tonumber(info.displayID or "0")
@@ -161,10 +161,10 @@ function RSNpcDB.SetCustomNpcInfo(npcID, info)
 	private.dbglobal.custom_npcs[npcIDnumber].noVignette = true
 	private.dbglobal.custom_npcs[npcIDnumber].group = info.group
 	private.dbglobal.custom_npcs[npcIDnumber].custom = true
-	
+
 	if (completedZonesCounter > 1) then
 		private.dbglobal.custom_npcs[npcIDnumber].zoneID = zones
-		
+
 		for mapID, zoneInfo in pairs (zones) do
 			local artID = ""
 			if (type(zoneInfo.artID) == "table") then
@@ -182,12 +182,12 @@ function RSNpcDB.SetCustomNpcInfo(npcID, info)
 			private.dbglobal.custom_npcs[npcIDnumber].y = zoneInfo.y
 			private.dbglobal.custom_npcs[npcIDnumber].overlay = zoneInfo.overlay
 		end
-		
+
 		RSLogger:PrintDebugMessage(string.format("SetCustomNpcInfo[%s]: %s", npcIDnumber, string.format("zoneID:%s,artID:%s,x:%s,y:%s,displayID:%s", private.dbglobal.custom_npcs[npcIDnumber].zoneID or "", ((type(private.dbglobal.custom_npcs[npcIDnumber].artID) == "table" and unpack(private.dbglobal.custom_npcs[npcIDnumber].artID)) or private.dbglobal.custom_npcs[npcIDnumber].artID or "") or "", private.dbglobal.custom_npcs[npcIDnumber].x or "", private.dbglobal.custom_npcs[npcIDnumber].y or "", private.dbglobal.custom_npcs[npcIDnumber].displayID or "")))
 	end
-	
+
 	private.NPC_INFO[npcIDnumber] = private.dbglobal.custom_npcs[npcIDnumber]
-	
+
 	RSNpcDB.DeleteNpcKilled(npcIDnumber)
 end
 
@@ -202,11 +202,11 @@ function RSNpcDB.DeleteCustomNpcInfo(npcID)
 	if (not npcID) then
 		return
 	end
-	
+
 	private.dbglobal.custom_npcs[tonumber(npcID)] = nil
 	private.NPC_INFO[tonumber(npcID)] = nil
 	private.dbglobal.rares_found[tonumber(npcID)] = nil
-	
+
 	RSNpcDB.DeleteCustomNpcLoot(npcID)
 end
 
@@ -214,16 +214,16 @@ function RSNpcDB.DeleteCustomNpcZone(npcID, zoneID)
 	if (not npcID or not zoneID) then
 		return false
 	end
-	
+
 	local npcIDnumber = tonumber(npcID)
 	local mapID = tonumber(zoneID)
-	
+
 	if (not private.dbglobal.custom_npcs[npcIDnumber]) then
 		return false
 	else
 		if (type(private.dbglobal.custom_npcs[npcIDnumber].zoneID) == "table") then
 			private.dbglobal.custom_npcs[npcIDnumber].zoneID[mapID] = nil
-			
+
 			if (RSUtils.GetTableLength(private.dbglobal.custom_npcs[npcIDnumber].zoneID) == 1) then
 				for lastMapID, zoneInfo in pairs (private.dbglobal.custom_npcs[npcIDnumber].zoneID) do
 					private.dbglobal.custom_npcs[npcIDnumber].zoneID = lastMapID
@@ -231,9 +231,9 @@ function RSNpcDB.DeleteCustomNpcZone(npcID, zoneID)
 					private.dbglobal.custom_npcs[npcIDnumber].x = zoneInfo.x
 					private.dbglobal.custom_npcs[npcIDnumber].y = zoneInfo.y
 					private.dbglobal.custom_npcs[npcIDnumber].overlay = zoneInfo.overlay
-					
+
 					private.NPC_INFO[npcIDnumber] = private.dbglobal.custom_npcs[npcIDnumber]
-					
+
 					RSLogger:PrintDebugMessage(string.format("RSNpcDB.DeleteCustomNpcZone[%s]: Eliminada zona %s", npcIDnumber, mapID))
 					return false
 				end
@@ -258,10 +258,10 @@ function RSNpcDB.AddCustomNpcGroup(value)
 			for k, _ in pairs (private.dbglobal.custom_npcs_groups) do
 				tinsert(keys, k)
 			end
-			
+
 			key = math.max(unpack(keys)) + 1
 		end
-		
+
 		private.dbglobal.custom_npcs_groups[key] = value
 		return key
 	end
@@ -302,7 +302,7 @@ function RSNpcDB.GetCustomGroupsByMapID(mapID)
 					tinsert(groups,npcInfo.group)
 				end
 			end
-			
+
 			for internalMapID, _ in pairs (npcInfo.zoneID) do
 				if (RSMapDB.IsMapInParentMap(mapID, internalMapID) and not RSUtils.Contains(groups, npcInfo.group)) then
 					tinsert(groups,npcInfo.group)
@@ -314,7 +314,7 @@ function RSNpcDB.GetCustomGroupsByMapID(mapID)
 			end
 		end
 	end
-	
+
 	return groups
 end
 
@@ -322,7 +322,7 @@ function RSNpcDB.IsCustomNpcInGroup(npcID, group)
 	if (not group or not npcID) then
 		return false
 	end
-	
+
 	local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 	if (not npcInfo) then
 		return false
@@ -331,7 +331,7 @@ function RSNpcDB.IsCustomNpcInGroup(npcID, group)
 	elseif (npcInfo.group == group) then
 		return true
 	end
-	
+
 	return false
 end
 
@@ -344,7 +344,7 @@ function RSNpcDB.GetAllInternalNpcInfo()
 		internalNpcsMerged = true
 		RSLogger:PrintDebugMessage("GetAllInternalNpcInfo: Mezclada la tabla de NPCs internos con la de personalizados.")
 	end
-	
+
 	return private.NPC_INFO
 end
 
@@ -357,7 +357,7 @@ local function GetCustomNpcIDsByMapID(mapID)
 					tinsert(npcIDs,npcID)
 				end
 			end
-			
+
 			for internalMapID, _ in pairs (npcInfo.zoneID) do
 				if (RSMapDB.IsMapInParentMap(mapID, internalMapID)) then
 					tinsert(npcIDs,npcID)
@@ -367,13 +367,13 @@ local function GetCustomNpcIDsByMapID(mapID)
 			if (npcInfo.zoneID == mapID) then
 				tinsert(npcIDs,npcID)
 			end
-			
+
 			if (RSMapDB.IsMapInParentMap(mapID, npcInfo.zoneID)) then
 				tinsert(npcIDs,npcID)
 			end
 		end
 	end
-	
+
 	return npcIDs
 end
 
@@ -465,7 +465,7 @@ function RSNpcDB.GetInternalNpcInfoByMapID(npcID, mapID)
 					return npcInfo
 				end
 			end
-			
+
 			for internalMapID, zoneInfo in pairs (RSNpcDB.GetInternalNpcInfo(npcID).zoneID) do
 				if (RSMapDB.IsMapInParentMap(mapID, internalMapID)) then
 					local npcInfo = {}
@@ -507,7 +507,7 @@ function RSNpcDB.GetInternalNpcCoordinates(npcID, mapID)
 			if (npcInfo.custom) then
 				return RSUtils.FixCoord(npcInfo.x), RSUtils.FixCoord(npcInfo.y)
 			end
-			
+
 			return RSUtils.FixCoord(RSUtils.Lpad(npcInfo.x, 4, '0')), RSUtils.FixCoord(RSUtils.Lpad(npcInfo.y, 4, '0'))
 		end
 	end
@@ -520,7 +520,7 @@ function RSNpcDB.GetBestInternalNpcCoordinates(npcID, mapID)
 	local playerx, playery
 	if (playerMapPosition) then
 		playerx, playery = playerMapPosition:GetXY()
-		
+
 		if (not playerx or not playery) then
 			local playerMapID = C_Map.GetBestMapForUnit("player")
 			playerMapPosition = C_Map.GetPlayerMapPosition(playerMapID, "player")
@@ -530,7 +530,7 @@ function RSNpcDB.GetBestInternalNpcCoordinates(npcID, mapID)
 			end
 		end
 	end
-	
+
 	if (playerx and playery) then
 		local overlay = RSNpcDB.GetInternalNpcOverlay(npcID, mapID)
 		if (overlay) then
@@ -546,14 +546,14 @@ function RSNpcDB.GetBestInternalNpcCoordinates(npcID, mapID)
 					coords[distance].y = yo
 				end
 			end
-			
+
 			if (RSUtils.GetTableLength(distances) > 0) then
 				local minDistance = min(unpack(distances))
 				return coords[minDistance].x, coords[minDistance].y
 			end
 		end
 	end
-	
+
 	local x, y = RSNpcDB.GetInternalNpcCoordinates(npcID, mapID)
 	if (x and y) then
 		return x, y
@@ -622,7 +622,7 @@ function RSNpcDB.IsWorldMap(npcID)
 		local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 		return npcInfo and npcInfo.worldmap
 	end
-	
+
 	return false
 end
 
@@ -631,7 +631,7 @@ function RSNpcDB.IsDisabledEvent(npcID)
 		local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 		return npcInfo and npcInfo.event and not RSTimeUtils.IsHolidayEventActive(npcInfo.event)
 	end
-	
+
 	return false
 end
 
@@ -643,7 +643,7 @@ function RSNpcDB.GetAllInteralNpcLoot()
 			internalNpcLoot[npcID] = items
 		end
 	end
-	
+
 	return internalNpcLoot
 end
 
@@ -688,7 +688,7 @@ function RSNpcDB.SetCustomNpcLoot(npcID, loot)
 	if (not private.dbglobal.custom_loot) then
 		private.dbglobal.custom_loot = {}
 	end
-	
+
 	private.dbglobal.custom_loot[tonumber(npcID)] = loot
 	RSLogger:PrintDebugMessage(string.format("RSNpcDB.SetCustomNpcLoot[%s]: Añadido loot", npcID))
 end
@@ -820,7 +820,7 @@ end
 function RSNpcDB.GetActiveNpcIDsWithNamesByMapID(mapID, includeSubmaps)
 	local npcIDs = RSNpcDB.GetNpcIDsByMapID(mapID, nil, includeSubmaps)
 	local npcIDsWithNames = nil
-	
+
 	if (RSUtils.GetTableLength(npcIDs) > 0) then
 		npcIDsWithNames = {}
 		for _, npcID in ipairs(npcIDs) do
@@ -836,24 +836,24 @@ function RSNpcDB.GetActiveNpcIDsWithNamesByMapID(mapID, includeSubmaps)
 				end
 			end
 		end
-		
+
 		return npcIDsWithNames
 	end
-	
+
 	return npcIDsWithNames
 end
 
 function RSNpcDB.GetNpcId(name, mapID)
 	if (name and mapID) then
 		local upperName = string.upper(name)
-	
+
 		for npcID, npcName in pairs(RSNpcDB.GetAllNpcNames()) do
 			if (string.upper(npcName) == upperName and RSNpcDB.IsInternalNpcInMap(npcID, mapID, true)) then
 				return npcID;
 			end
 		end
 	end
-	
+
 	return nil
 end
 
@@ -863,16 +863,16 @@ function RSNpcDB.IsMultiZoneSpawn(npcID)
 	elseif (RSNpcDB.GetCustomNpcInfo(npcID)) then
 		return true
 	end
-	
+
 	return false
 end
 
 function RSNpcDB.GetFinalNpcID(npcPreEventID)
 	local npcID = tonumber(npcPreEventID)
-	
+
 	while (RSConstants.NPCS_WITH_PRE_EVENT[npcID]) do
 		npcID = RSConstants.NPCS_WITH_PRE_EVENT[npcID]
 	end
-	
+
 	return npcID
 end

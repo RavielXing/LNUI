@@ -1005,4 +1005,3 @@ function ShadowUF:LoadDefaultLayout(useMerge)
 
 	finalizeData(config, useMerge)
 end
-

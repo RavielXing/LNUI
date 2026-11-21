@@ -1,37 +1,32 @@
 local _, SELFAQ = ...
 
-local debug = SELFAQ.debug
-local clone = SELFAQ.clone
-local L = SELFAQ.L
-local player = SELFAQ.player
-local initSV = SELFAQ.initSV
-local GetItemTexture = SELFAQ.GetItemTexture
-local GetItemEquipLoc = SELFAQ.GetItemEquipLoc
-local loopSlots = SELFAQ.loopSlots
-local GetItemLink = SELFAQ.GetItemLink
-local chatInfo = SELFAQ.chatInfo
-local popupInfo = SELFAQ.popupInfo
+local itemKeyCache = {}
 
-function SELFAQ.addonInit()
+local function itemSortKey(id)
+    local cached = itemKeyCache[id]
+    if cached then
+        return cached[1], cached[2]
+    end
 
-        SELFAQ.customSlots()
+    local _, _, quality, iLevel = C_Item.GetItemInfo(id)
+    if not quality then
+        return 0, 0
+    end
 
-        SELFAQ.updateAllItems( )
+    itemKeyCache[id] = { quality, iLevel or 0 }
 
-        SELFAQ.settingInit()
-
+    return quality, iLevel or 0
 end
 
 function SELFAQ.scanBagItems()
-
     SELFAQ.items = {}
     SELFAQ.itemInBags = {}
 
-    if not SELFAQ.slots or #SELFAQ.slots == 0 then
-        SELFAQ.customSlots()
+    if #SELFAQ.slots == 0 then
+        return
     end
 
-    for bag = 0, 4 do
+    for bag = 0, NUM_BAG_SLOTS do
         local numSlots = C_Container.GetContainerNumSlots(bag)
         for slot = 1, numSlots do
             local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -39,20 +34,44 @@ function SELFAQ.scanBagItems()
                 local itemID = info.itemID
                 local slotID = SELFAQ.GetItemSlot(itemID)
 
-                if slotID and slotID > 0 then
-                    for _, v in pairs(SELFAQ.slots) do
-                        if v == slotID or (SELFAQ.isSharedSlot(slotID, v)) then
-                            if not SELFAQ.items[v] then
-                                SELFAQ.items[v] = {}
+                if slotID then
+                    for _, targetSlot in ipairs(SELFAQ.slots) do
+                        if targetSlot == slotID or SELFAQ.isSharedSlot(slotID, targetSlot) then
+                            local list = SELFAQ.items[targetSlot]
+                            if not list then
+                                list = {}
+                                SELFAQ.items[targetSlot] = list
                             end
-                            if not tContains(SELFAQ.items[v], itemID) then
-                                table.insert(SELFAQ.items[v], itemID)
+
+                            if not SELFAQ.contains(list, itemID) then
+                                table.insert(list, itemID)
                             end
-                            SELFAQ.itemInBags[itemID] = bag * 100 + slot
+
+                            if not SELFAQ.itemInBags[itemID] then
+                                SELFAQ.itemInBags[itemID] = { bag, slot }
+                            end
                         end
                     end
                 end
             end
+        end
+    end
+
+    for _, list in pairs(SELFAQ.items) do
+        if #list > 1 then
+            table.sort(list, function(a, b)
+                local qa, ia = itemSortKey(a)
+                local qb, ib = itemSortKey(b)
+
+                if qa ~= qb then
+                    return qa > qb
+                end
+                if ia ~= ib then
+                    return ia > ib
+                end
+
+                return a < b
+            end)
         end
     end
 end
@@ -64,39 +83,19 @@ function SELFAQ.isSharedSlot(itemSlot, targetSlot)
     if (itemSlot == 13 or itemSlot == 14) and (targetSlot == 13 or targetSlot == 14) then
         return true
     end
-    if (itemSlot == 16) and (targetSlot == 16 or targetSlot == 17) then
+    if itemSlot == 16 and (targetSlot == 16 or targetSlot == 17) then
         return true
     end
     return false
 end
 
-function SELFAQ.pruneItemButtons()
-    if not SELFAQ.itemButtons then
-        return
-    end
-
-    local bagged = SELFAQ.itemInBags or {}
-
-    for itemID, button in pairs(SELFAQ.itemButtons) do
-        if not bagged[itemID] then
-            button:Hide()
-            button:SetScript("OnEnter", nil)
-            button:SetScript("OnLeave", nil)
-            button:SetScript("OnClick", nil)
-            button:SetParent(nil)
-            SELFAQ.itemButtons[itemID] = nil
-        end
-    end
-end
-
 function SELFAQ.updateAllItems()
-
     SELFAQ.scanBagItems()
-
     SELFAQ.pruneItemButtons()
 
-    for k, v in pairs(SELFAQ.slots) do
-        SELFAQ.updateItemButton(v)
+    for _, slot in ipairs(SELFAQ.slots) do
+        SELFAQ.updateItemButton(slot)
     end
 
+    SELFAQ.updateSlotCooldowns()
 end

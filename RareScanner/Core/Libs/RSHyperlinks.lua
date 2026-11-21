@@ -71,7 +71,7 @@ function RSHyperlinks.HookHyperLinks()
 		local linkType, addon, type, entityIDs, mapIDs, x, y, foundTimes = strsplit(":", link)
 		if (linkType == "addon" and addon == "RareScanner") then
 			local entityID = tonumber(entityIDs)
-			
+
 			local name
 			if (type == NPC_TYPE) then
 				name = RSNpcDB.GetNpcName(entityID)
@@ -80,7 +80,7 @@ function RSHyperlinks.HookHyperLinks()
 			else
 				name = RSEventDB.GetEventName(entityID)
 			end
-			
+
 			if (button == "LeftButton") then
 				if (IsShiftKeyDown() and IsAltKeyDown()) then
 				else
@@ -92,7 +92,7 @@ function RSHyperlinks.HookHyperLinks()
 					alreadyFound.foundTime = foundTime
 					alreadyFound.coordX = x
 					alreadyFound.coordY = y
-					
+
 					if (type == NPC_TYPE) then
 						pin.POI = RSNpcPOI.GetNpcPOI(entityID, mapID, RSNpcDB.GetInternalNpcInfo(entityID), alreadyFound)
 					elseif (type == CONTAINER_TYPE) then
@@ -100,7 +100,7 @@ function RSHyperlinks.HookHyperLinks()
 					elseif (type == EVENT_TYPE) then
 						pin.POI = RSEventPOI.GetEventPOI(entityID, mapID, RSEventDB.GetInternalEventInfo(entityID), alreadyFound)
 					end
-					
+
 					local showTooltip = true
 					if (pin.tooltip) then
 						RSTooltip.HideTooltip(pin.tooltip, true)
@@ -117,13 +117,13 @@ function RSHyperlinks.HookHyperLinks()
 					RSWaypoints.AddChatMapWaypoint(mapIDs, x, y, name)
 				elseif (IsShiftKeyDown()) then
 					RSWaypoints.AddIngameWaypoint(mapIDs, x, y)
-					
+
 					local generalID = GetGeneralChatID()
 					local waypointHyperlink = C_Map.GetUserWaypointHyperlink()
 					if (not generalID or not waypointHyperlink) then
 						return
 					end
-					
+
 					C_ChatInfo.SendChatMessage(string.format(AL["CHAT_NOTIFICATION_RARE"], name, waypointHyperlink), "CHANNEL", nil, generalID)
 				end
 			end

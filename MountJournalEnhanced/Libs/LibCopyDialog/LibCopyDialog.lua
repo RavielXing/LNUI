@@ -1,4 +1,3 @@
-
 assert(LibStub, "LibStub is not installed!")
 
 local LibName = "LibCopyDialog"

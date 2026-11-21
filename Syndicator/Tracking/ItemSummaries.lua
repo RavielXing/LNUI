@@ -42,6 +42,7 @@ function SyndicatorItemSummariesMixin:OnLoad()
     end
   end
   self.SV = SYNDICATOR_SUMMARIES
+
   addonTable.CallbackRegistry:RegisterCallback("BagCacheUpdate", function(_, characterName, updates)
     if next(updates.bags) and not next(updates.bank) and not self.SV.Characters.Pending[characterName] and updates.containerBags and not updates.containerBags.bags and not updates.containerBags.bank then
       self.SV.Characters.Pending[characterName] = CharacterUpdates.Bags

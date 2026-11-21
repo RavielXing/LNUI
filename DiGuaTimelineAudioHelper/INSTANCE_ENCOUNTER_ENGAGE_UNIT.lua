@@ -1,4 +1,3 @@
-
 local addonName, addonTable = ...
 
 addonTable.Boss2623EngageCount = 0

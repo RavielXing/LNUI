@@ -15,17 +15,16 @@ end
 function Auctionator.DatabaseMixin:SetPrice(dbKey, buyoutPrice, available)
   if not self.db[dbKey] then
     self.db[dbKey] = {
-      l={}, -- Lowest low price on a given day
-      h={}, -- Highest low price on a given day
-      a={}, -- Highest quantity seen on a given day
-      m=0   -- Last seen minimum price
+      l={},
+      h={},
+      a={},
+      m=0
     }
   end
 
   local priceData = self.db[dbKey]
   priceData.m = buyoutPrice
 
-  -- Record price history
   local lowestLow  = priceData.l[daysSinceZero]
   local highestLow = priceData.h[daysSinceZero]
 
@@ -34,14 +33,12 @@ function Auctionator.DatabaseMixin:SetPrice(dbKey, buyoutPrice, available)
     highestLow = buyoutPrice
   end
 
-  -- save memory by only saving lowestLow when different from highestLow
   if buyoutPrice < highestLow and (lowestLow == nil or buyoutPrice < lowestLow) then
     priceData.l[daysSinceZero] = buyoutPrice
   end
 
   if available ~= nil then
-    -- Compatibility for databases without "Available" information in them, all
-    -- databases prior to December 2020 would not have the "a" field in them
+
     if priceData.a == nil then
       priceData.a = {}
     end
@@ -57,7 +54,7 @@ function Auctionator.DatabaseMixin:SetPrice(dbKey, buyoutPrice, available)
   local cutoffDay = self.cutoffDay
 
   local daysToRemove = {}
-  -- Prune old days
+
   for day, _ in pairs(priceData.h) do
     if tonumber(day) <= cutoffDay then
       priceData.h[day] = nil
@@ -99,8 +96,6 @@ end
 
 local PROCESS_STEP = 350
 
---Takes all the items with a list of their prices, and determines the minimum
---price.
 function Auctionator.DatabaseMixin:ProcessScan(itemIndexes, callback)
   if self.ticker then
     self.ticker:Cancel()
@@ -172,7 +167,7 @@ function Auctionator.DatabaseMixin:GetPriceHistory(dbKey)
      rawDay = day,
      minSeen = itemData.l[day] or itemData.h[day],
      maxSeen = itemData.h[day],
-     -- Compatibility for when the a[vailable] field is unavailable
+
      available = itemData.a and itemData.a[day],
    })
  end

@@ -1,4 +1,3 @@
-
 local L = BtWQuests.L
 L["ANCIENT_WAYGATES"] = "Ancient Waygates"
 L["AZEROTHIAN_ARCHIVES"] = "Azerothian Archives"

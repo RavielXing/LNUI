@@ -1,4 +1,3 @@
-
 local function ArrayContains(a, item)
     for i=1,#a do
         if a[i] == item then

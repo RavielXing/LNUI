@@ -187,10 +187,10 @@ end
 local function IsPointInsideMinimapShape(u, v)
     local shapeName = (GetMinimapShape and GetMinimapShape()) or "ROUND"
     local shape = minimap_shapes[shapeName] or minimap_shapes["ROUND"]
-    
+
     local quadIdx = (u < 0) and 1 or 3
     local isRound = (v < 0) and shape[quadIdx + 1] or shape[quadIdx]
-    
+
     if (isRound) then
         return (u * u + v * v) <= (MINIMAP_EDGE_RATIO * MINIMAP_EDGE_RATIO)
     else
@@ -382,7 +382,7 @@ local function ShowProgressBar(percent)
     if (not bar) then 
         return 
     end
-    
+
     local r, g, b = RSConfigDB.GetRouteColour()
     bar.statusBar:SetStatusBarColor(r, g, b, 0.85)
     bar.statusBar:SetValue(percent)
@@ -743,7 +743,7 @@ local function IsValidNpcTarget(poi)
     if (not poi or not poi.isNpc or not poi.x or not poi.y) then 
         return false 
     end
-    
+
     if (not RSConfigDB.IsShowingNpcs()) then 
         return false 
     end

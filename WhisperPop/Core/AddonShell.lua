@@ -1,4 +1,3 @@
-
 local PRIVATE = {}
 
 local function EmbedEvents(object)

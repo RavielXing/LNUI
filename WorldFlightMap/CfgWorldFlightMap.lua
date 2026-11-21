@@ -8,20 +8,8 @@ U1RegisterAddon("WorldFlightMap", {
     icon = [[Interface\Icons\Icon_PetFamily_Flying]],
 
     toggle = function(name, info, enable, justload)
-        if not WorldFlightMapFrame then return end
-        if not justload then
-            if enable then
-                TaxiFrame:UnregisterEvent("TAXIMAP_CLOSED");
-                UIParent:UnregisterEvent("TAXIMAP_OPENED");
-                WorldFlightMapFrame:RegisterEvent('TAXIMAP_OPENED')
-                WorldFlightMapFrame:RegisterEvent('TAXIMAP_CLOSED')
-            else
-                TaxiFrame:RegisterEvent("TAXIMAP_CLOSED");
-                UIParent:RegisterEvent("TAXIMAP_OPENED");
-                WorldFlightMapFrame:UnregisterEvent('TAXIMAP_CLOSED')
-                WorldFlightMapFrame:UnregisterEvent('TAXIMAP_OPENED')
-            end
-        end
+        if justload or not WorldFlightMap then return end
+        WorldFlightMap:SetEnabled(enable and true or false)
     end
 });
 

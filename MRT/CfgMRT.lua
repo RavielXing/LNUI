@@ -18,4 +18,3 @@ U1RegisterAddon("MRT", {
     { text = LOCALE_zhCN and "标记助手" or "標記助手", callback = function(cfg, v, loading) SlashCmdList["mrtSlash"]("mm") end },
     { text = LOCALE_zhCN and "切换小地图按钮" or "切換小地圖按鈕", callback = function(cfg, v, loading) SlashCmdList["mrtSlash"]("icon") end },
 });
-

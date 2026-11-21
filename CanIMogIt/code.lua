@@ -1,4 +1,3 @@
-
 local L = CanIMogIt.L
 
 CanIMogIt.DressUpModel = CreateFrame('DressUpModel')

@@ -1,4 +1,3 @@
-
 CanIMogIt = LibStub("AceAddon-3.0"):NewAddon("CanIMogIt", "AceConsole-3.0", "AceEvent-3.0")
 
 CanIMogIt.Print = CanIMogIt.Print

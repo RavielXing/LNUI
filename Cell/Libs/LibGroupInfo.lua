@@ -1,4 +1,3 @@
-
 local MAJOR, MINOR = "LibGroupInfo", 7
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end

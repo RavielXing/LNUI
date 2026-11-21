@@ -1,9 +1,5 @@
--- Extend search results (custom keywords)
-
-
 local _, addon = ...
 local API = addon.API;
-
 
 local ipairs = ipairs;
 local find = string.find;
@@ -14,12 +10,11 @@ local GetChildProfessionInfo = C_TradeSkillUI.GetChildProfessionInfo;
 local GetFilteredRecipeIDs_Old = C_TradeSkillUI.GetFilteredRecipeIDs;
 local GetRecipeSchematic = C_TradeSkillUI.GetRecipeSchematic;
 
-
 local MODULE_ENABLED = false;
 local MainFrame;
 
 local Def = {
-	UIMinWidth = 240,   --274
+	UIMinWidth = 240,
 	UIMinHeight = 40,
 	UIMaxHeight = 100,
 
@@ -30,12 +25,10 @@ local Def = {
 	ResultFormat = "%s, |cff808080%s|r",
 };
 
-
 local ProfessionModule = {};
-do  --ProfessionModule
+do
 	local NameRecipeIDList_Alchemy;
 	local NameRecipeIDList_Inscription;
-
 
 	local function LoadDyeNames(profession)
 		local GetDyePigmentName = addon.Housing.GetDyePigmentName;
@@ -91,7 +84,6 @@ do  --ProfessionModule
 		end
 	end
 
-
 	local function FindPigment_Alchemy(tbl, text)
 		if not NameRecipeIDList_Alchemy then
 			NameRecipeIDList_Alchemy = {};
@@ -111,13 +103,12 @@ do  --ProfessionModule
 	ProfessionModule[13] = FindPigment_Inscription;
 end
 
-
-do  --Deprecated Global API Overwrite
+do
 	local function GetFilteredRecipeIDs_New()
 		local info = GetChildProfessionInfo();
 		if info and info.profession and ProfessionModule[info.profession] then
 			local tbl = GetFilteredRecipeIDs_Old() or {};
-			local text = GetRecipeItemNameFilter(); --already lowercased
+			local text = GetRecipeItemNameFilter();
 			ProfessionModule[info.profession](tbl, text)
 
 			return tbl
@@ -126,22 +117,18 @@ do  --Deprecated Global API Overwrite
 		end
 	end
 
-	--C_TradeSkillUI.GetFilteredRecipeIDs = GetFilteredRecipeIDs_New;
 end
-
 
 local function OpenToRecipe(recipeID)
 	local recipeInfo = recipeID and C_TradeSkillUI.GetRecipeInfo(recipeID);
 	if recipeInfo then
 		C_TradeSkillUI.SetRecipeItemNameFilter(recipeInfo.name);
 		C_Timer.After(0, function()
-			C_TradeSkillUI.OpenRecipe(recipeID);    --This API find recipe on the Filtered list!
+			C_TradeSkillUI.OpenRecipe(recipeID);
 		end);
 	end
 
-	--ProfessionsUtil.OpenProfessionFrameToRecipe(recipeID);  --Taint after clicking Minimize button
 end
-
 
 local CreateListButton;
 do
@@ -160,7 +147,7 @@ do
 	end
 
 	function RecipeListButtonMixin:UpdateVisual()
-		--PROFESSION_RECIPE_COLOR
+
 		if self:IsMouseMotionFocus() then
 			self.Label:SetTextColor(1, 1, 1);
 		else
@@ -179,7 +166,6 @@ do
 		end
 		self:UpdateVisual();
 	end
-
 
 	function CreateListButton(parent)
 		local f = CreateFrame("Button", nil, parent);
@@ -205,8 +191,6 @@ do
 	end
 end
 
-
-
 local SearchSuggestionUIMixin = {};
 do
 	function SearchSuggestionUIMixin:RequestUpdate()
@@ -228,7 +212,7 @@ do
 		local info = GetChildProfessionInfo();
 		if info and info.profession and ProfessionModule[info.profession] then
 			local recipeIDs = {};
-			local text = GetRecipeItemNameFilter(); --already lowercased
+			local text = GetRecipeItemNameFilter();
 			if strlenutf8(text) > 1 then
 				ProfessionModule[info.profession](recipeIDs, text);
 				if #recipeIDs > 0 then
@@ -310,7 +294,7 @@ do
 			if f:IsVisible() then
 				self:ClearAllPoints();
 				self.hasStickyFocus = f.HasStickyFocus ~= nil;
-				if self.hasStickyFocus then --MinimizedSearchBox
+				if self.hasStickyFocus then
 					self:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", f.plumberMenuOffsetX, 4);
 				else
 					self:SetPoint("BOTTOMLEFT", f, "TOPLEFT", f.plumberMenuOffsetX, 4);
@@ -345,7 +329,6 @@ do
 	end
 end
 
-
 local function SearchBox_OnTextChanged(self, userInput)
 	if MainFrame and MODULE_ENABLED then
 		MainFrame:RequestUpdate();
@@ -366,7 +349,6 @@ local function HookSearchBox(searchBox, offsetX)
 		searchBox:HookScript("OnEnterPressed", SearchBox_OnEnterPressed);
 	end
 end
-
 
 local function HideUI()
 	if MainFrame then
@@ -390,13 +372,11 @@ local function CreateUI()
 	MainFrame.Background:SetCornerSize(8);
 	MainFrame.Background:CoverParent(0);
 
-
 	local ScrollBar = addon.ControlCenter.CreateScrollBarWithDynamicSize(MainFrame);
 	ScrollBar:SetPoint("TOPRIGHT", MainFrame, "TOPRIGHT", 0, -2)
 	ScrollBar:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", 0, 2);
 	MainFrame.ScrollBar = ScrollBar;
 	ScrollBar:UpdateThumbRange();
-
 
 	local ScrollView = API.CreateScrollView(MainFrame, ScrollBar);
 	MainFrame.ScrollView = ScrollView;
@@ -407,7 +387,6 @@ local function CreateUI()
 	ScrollView:OnSizeChanged();
 	ScrollView:SetBottomOvershoot(Def.ListPaddingV);
 
-
 	local function ListButton_Create()
 		local obj = CreateListButton(ScrollView);
 		return obj
@@ -415,12 +394,8 @@ local function CreateUI()
 
 	ScrollView:AddTemplate("ListButton", ListButton_Create);
 
-
 	MainFrame:SetScript("OnShow", SearchBox_OnTextChanged);
 end
-
-
-
 
 local function Blizzard_Professions_OnLoaded(ProfessionsFrame)
 	if MainFrame then return end;
@@ -430,16 +405,14 @@ local function Blizzard_Professions_OnLoaded(ProfessionsFrame)
 	local CraftingPage = ProfessionsFrame.CraftingPage;
 
 	HookSearchBox(CraftingPage.RecipeList.SearchBox, -3);
-	HookSearchBox(CraftingPage.MinimizedSearchBox, -38);    --Avoide Maximize/Close buttons
+	HookSearchBox(CraftingPage.MinimizedSearchBox, -38);
 
 	MainFrame:SetParent(CraftingPage);
 	MainFrame:SetFrameStrata("HIGH");
 	MainFrame:SetFixedFrameStrata(true);
 end
 
-
-
-do  --Module Registry
+do
 	local DummyOwner = {};
 
 	local function EnabledModule(state)

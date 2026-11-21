@@ -28,7 +28,7 @@ local continent_map_ids
 local function GetContinentMapIds()
 	if (not continent_map_ids) then
 		continent_map_ids = {}
-		
+
 		for k, v in pairs(RSMapDB.GetContinents()) do
 			if (v.zonefilter) then
 				if (v.id) then
@@ -39,7 +39,7 @@ local function GetContinentMapIds()
 			end
 		end
 	end
-	
+
 	return continent_map_ids
 end
 
@@ -58,7 +58,7 @@ local function LoadSubmapCombo(continentID)
 		end
 	end
 end
-			
+
 local currentOrder
 local events = {}
 
@@ -70,9 +70,9 @@ local function ResetResults()
 		options.args[string.format(filterLine, eventID)] = nil
 		options.args[string.format(filterTypeLine, eventID)] = nil
 	end
-	
+
 	events = {}
-	
+
 	currentOrder = 6
 end
 
@@ -127,7 +127,7 @@ local function SearchEventByZoneID(mapID, eventName, isContinentZone)
 	if (not isContinentZone) then
 		ResetResults();
 	end
-	
+
 	if (mapID) then
 		local eventIDsWithNames = RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, true)
 		if (RSUtils.GetTableLength(eventIDsWithNames) > 0) then
@@ -138,7 +138,7 @@ local function SearchEventByZoneID(mapID, eventName, isContinentZone)
 			end
 		end
 	end
-	
+
 	if (not isContinentZone) then
 		for _, eventID in ipairs (RSUtils.GetSortedKeysByValue(events, function(a, b) return a < b end)) do
 			AddEvent(events[eventID], eventID)
@@ -148,7 +148,7 @@ end
 
 local function SearchEventByContinentID(continentID, eventName)
 	ResetResults();
-	
+
 	if (continentID) then
 		local continent = RSMapDB.GetContinents()[continentID]
 		if (continent and continent.zones) then
@@ -156,7 +156,7 @@ local function SearchEventByContinentID(continentID, eventName)
 				SearchEventByZoneID(zoneID, eventName, true)
 			end
 		end
-	
+
 		for _, eventID in ipairs (RSUtils.GetSortedKeysByValue(events, function(a, b) return a < b end)) do
 			AddEvent(events[eventID], eventID)
 		end
@@ -179,7 +179,7 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 					get = function(_, value) return private.filter_events_input end,
 					set = function(_, value)
 						private.filter_events_input = value
-						
+
 						if (private.filter_events_subzones) then
 							if (not value or string.len(value) < 3) then
 								SearchEventByZoneID(private.filter_events_subzones, value)
@@ -291,7 +291,7 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 								RSConfigDB.SetEventFiltered(eventID)
 							end
 						end
-						
+
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
@@ -305,14 +305,14 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 						for eventID, _ in pairs(events) do
 							RSConfigDB.DeleteEventFiltered(eventID)
 						end
-						
+
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
 				},
 			},
 		}
-		
+
 		LoadSubmapCombo(RSConstants.CURRENT_MAP_ID)
 
 		SearchEventByZoneID(RSConstants.CURRENT_SUBMAP_ID)

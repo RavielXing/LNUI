@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.standardmod = {}
@@ -354,4 +353,3 @@ end
 function set_make_int64(func)
 	return funpack.set_make_int64(func)
 end
-

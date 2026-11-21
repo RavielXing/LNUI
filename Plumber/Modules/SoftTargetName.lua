@@ -1,11 +1,7 @@
--- Requisite: /console SoftTargetIconGameObject 1
-
-
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local Round = API.Round;
-
 
 local UIParent = UIParent;
 local UnitName = UnitName;
@@ -23,7 +19,6 @@ local UnitChannelInfo = UnitChannelInfo;
 local UnitCastingDuration = UnitCastingDuration;
 local UnitChannelDuration = UnitChannelDuration;
 local Secret_CanAccess = API.Secret_CanAccess;
-
 
 local Display = CreateFrame("Frame");
 local EL = CreateFrame("Frame");
@@ -49,9 +44,8 @@ local Settings = {
 	IS_MODERN = addon.IS_MODERN,
 };
 
-
 local IgnoredGameObjects = {
-	[35591] = true,     --Fish Bobber (Other bobbers may have different ids)
+	[35591] = true,
 };
 
 local SpecialGameObjects = {};
@@ -60,9 +54,6 @@ local function IsHousingAvailable()
 	return addon.IS_RETAIL;
 end
 
-
--- For nameplate addons that create their own SoftInteractIcon
--- Align our radial cast bar to the center of their texture
 local SoftInteractIconGetters = {
 	Blizzard = function(nameplate)
 		return nameplate.UnitFrame.SoftTargetFrame.Icon;
@@ -77,13 +68,11 @@ local SoftInteractIconGetters = {
 	end,
 };
 
-
-do  --Display
+do
 	Display:Hide();
 	Display:SetSize(16, 16);
 	Display:SetIgnoreParentScale(true);
 	Display.TooltipWatcher = CreateFrame("Frame", nil, Display);
-
 
 	local function CreateTextBackground(parent, fontString, height, extensionX)
 		height = height or 32;
@@ -208,7 +197,7 @@ do  --Display
 	end
 
 	function Display:UpdateInHouseStatus(state)
-		if not IsHousingAvailable() then return end;    --Forever does not have Housing
+		if not IsHousingAvailable() then return end;
 
 		if state ~= nil then
 			self.inHouseArea = state;
@@ -520,7 +509,7 @@ do  --Display
 						break
 					end
 				else
-					if index == numLines and line.type == 8 then  --quest criteria
+					if index == numLines and line.type == 8 then
 						Display:SetSubtext(line.leftText, (self.unabled and Colors.UnabledColor) or line.leftColor, self.subtextFontHeight);
 					end
 				end
@@ -556,8 +545,7 @@ do  --Display
 	end
 end
 
-
-do  --EL
+do
 	function EL:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
 		if self.t > 0.03 then
@@ -596,7 +584,6 @@ do  --EL
 			local f = nameplate.UnitFrame.SoftTargetFrame;
 			if f and f:IsShown() then
 				local unitID = GetUnitIDGeneral(unit);
-				--print("GameObject:", unitID);
 
 				if unitID and IgnoredGameObjects[unitID] then
 					Display:Hide();
@@ -619,15 +606,12 @@ do  --EL
 				local hasCursorTexture = SetUnitCursorTexture(Display.InteractIcon, unit);
 				local textureFile = Display.InteractIcon:GetAtlas();
 
-				--Icon size is determined by SoftTargetFrame
-				f:SetSize(Settings.iconSize, Settings.iconSize);  --Game default: 24, Ours: 16
-				--local textureFile = f.Icon:GetAtlas();
+				f:SetSize(Settings.iconSize, Settings.iconSize);
 
 				if not textureFile then
 					textureFile = f.Icon:GetTexture();
 				end
 
-				--To determine if the interaction is in range:
 				local unabled = (not textureFile) or string.find(string.lower(textureFile), "unable");
 				Display.unabled = unabled;
 				if unabled then
@@ -680,8 +664,6 @@ do  --EL
 				Display:Hide();
 			end
 
-			--Fix the Elite icon on GameObject nameplate
-			--CompactUnitFrame_UpdateClassificationIndicator(nameplate.UnitFrame);
 			if nameplate.UnitFrame.ClassificationFrame then
 				nameplate.UnitFrame.ClassificationFrame:Hide();
 			end
@@ -726,11 +708,10 @@ do  --EL
 	end
 end
 
-
 local OptionToggle_OnClick;
-do  --Options, Settings
+do
 	Settings.FontSizes = {
-		--{titleHeight, subtextHeight}
+
 		{14, 12},
 		{15, 13},
 		{16, 14},
@@ -799,9 +780,8 @@ do  --Options, Settings
 			{type = "Checkbox", label = L["SoftTargetName QuestObjective"], tooltip = Options_ShowObjectives_Tooltip, onClickFunc = Options_ShowObjectives_OnClick, dbKey = "SoftTarget_Objectives"},
 
 			{type = "Divider"},
-			--{type = "Header", label = L["SoftTargetName Option Condition Header"]};
-			{type = "Checkbox", label = L["SoftTargetName ShowNPC"], tooltip = L["SoftTargetName ShowNPC Tooltip"], onClickFunc = CheckboxShared_OnClick, dbKey = "SoftTarget_ShowNPC"},
 
+			{type = "Checkbox", label = L["SoftTargetName ShowNPC"], tooltip = L["SoftTargetName ShowNPC Tooltip"], onClickFunc = CheckboxShared_OnClick, dbKey = "SoftTarget_ShowNPC"},
 
 			{type = "Divider", validityCheckFunc = IsHousingAvailable},
 			{type = "Header", label = L["SC Housing"], validityCheckFunc = IsHousingAvailable},
@@ -818,8 +798,7 @@ do  --Options, Settings
 	end
 end
 
-
-do  --Module Registery
+do
 	local function EnableModule(state)
 		if state and not EL.enabled then
 			EL.enabled = true;
@@ -879,12 +858,11 @@ do  --Module Registery
 	addon.ControlCenter:AddModule(moduleData);
 end
 
-
-do  --SpecialGameObjects
+do
 	local function SubtextFunc_Currency(currencyID, useMaxQuantity, requiredNumber)
 		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(currencyID);
 		if currencyInfo then
-			--local name = currencyInfo.name;
+
 			local numOwned = currencyInfo.quantity;
 			local icon = currencyInfo.iconFileID;
 			local maxQuantity = useMaxQuantity and currencyInfo.maxQuantity or requiredNumber;
@@ -925,26 +903,23 @@ do  --SpecialGameObjects
 		end
 	end
 
-
 	local function SubtextFunc_RestoredCofferKey()
 		return SubtextFunc_Currency(3028, false, 1)
 	end
 	SpecialGameObjects[413590] = SubtextFunc_RestoredCofferKey;
 	SpecialGameObjects[584514] = SubtextFunc_RestoredCofferKey;
 
-
 	local function SubtextFunc_AncientMana()
 		return SubtextFunc_Currency(1155, true)
 	end
-	SpecialGameObjects[252408] = SubtextFunc_AncientMana;   --Ancient Mana Shard +15
-	SpecialGameObjects[252772] = SubtextFunc_AncientMana;   --Ancient Mana Shard +30
-	SpecialGameObjects[252774] = SubtextFunc_AncientMana;   --Ancient Mana Shard +50 (item)
-
+	SpecialGameObjects[252408] = SubtextFunc_AncientMana;
+	SpecialGameObjects[252772] = SubtextFunc_AncientMana;
+	SpecialGameObjects[252774] = SubtextFunc_AncientMana;
 
 	local function SubtextFunc_MisplacedTome()
 		return SubtextFunc_Item(242241)
 	end
-	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome; --Coalesced Light
+	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome;
 	SpecialGameObjects[531478] = SubtextFunc_MisplacedTome;
-	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;	--Ranger's Cache
+	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;
 end

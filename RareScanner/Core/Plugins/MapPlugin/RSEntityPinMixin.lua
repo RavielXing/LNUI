@@ -53,7 +53,7 @@ function RSEntityPinMixin:OnMouseDown(button)
 	if (not self.POI) then
 		return
 	end
-	
+
 	local entityID = self.POI.entityID
 	if (button == "LeftButton") then		
 		if (IsShiftKeyDown() and IsAltKeyDown()) then
@@ -111,7 +111,7 @@ function RSEntityPinMixin:OnMouseDown(button)
 			else
 				self:ShowGuide(self.POI.mapID)
 			end
-			
+
 			if (RSTooltip.HideTooltip(self.tooltip)) then
 				self.tooltip = nil
 			end
@@ -131,7 +131,7 @@ function RSEntityPinMixin:ShowOverlay()
 
 	if (overlay) then
 		local hasOverlayActive = RSGeneralDB.HasOverlayActive(self.POI.entityID);
-		
+
 		local r, g, b, replacedEntityID = RSGeneralDB.AddOverlayActive(self.POI.entityID)
 
 		if (replacedEntityID) then
@@ -140,7 +140,7 @@ function RSEntityPinMixin:ShowOverlay()
 					self:GetMap():RemovePin(pin)
 				end
 			end
-			
+
 			RSMinimap.RemoveOverlay(replacedEntityID)
 		else
 			for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
@@ -149,12 +149,12 @@ function RSEntityPinMixin:ShowOverlay()
 				end
 			end
 		end
-		
+
 		for _, coordinates in ipairs (overlay) do
 			local x, y = strsplit("-", coordinates)
 			self:GetMap():AcquirePin("RSOverlayTemplate", RSUtils.FixCoord(x), RSUtils.FixCoord(y), r, g, b, self.groupPin and self.POI or self, self.groupPin);
 		end
-		
+
 		if (not hasOverlayActive) then
 			RSMinimap.AddOverlay(self.POI.entityID)
 		end
@@ -186,7 +186,7 @@ end
 
 function RSEntityPinMixin:OnReleased()
 	RSPinMixin.OnReleased(self)
-    
+
 	if (self.HighlightRingAnim:IsPlaying()) then
 		self.HighlightRingAnim:Stop()
 	end

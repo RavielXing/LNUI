@@ -28,7 +28,7 @@ local continent_map_ids
 local function GetContinentMapIds()
 	if (not continent_map_ids) then
 		continent_map_ids = {}
-		
+
 		for k, v in pairs(RSMapDB.GetContinents()) do
 			if (v.zonefilter) then
 				if (v.id) then
@@ -39,7 +39,7 @@ local function GetContinentMapIds()
 			end
 		end
 	end
-	
+
 	return continent_map_ids
 end
 
@@ -58,7 +58,7 @@ local function LoadSubmapCombo(continentID)
 		end
 	end
 end
-			
+
 local currentOrder
 local containers = {}
 
@@ -70,9 +70,9 @@ local function ResetResults()
 		options.args[string.format(filterLine, containerID)] = nil
 		options.args[string.format(filterTypeLine, containerID)] = nil
 	end
-	
+
 	containers = {}
-	
+
 	currentOrder = 6
 end
 
@@ -127,7 +127,7 @@ local function SearchContainerByZoneID(mapID, containerName, isContinentZone)
 	if (not isContinentZone) then
 		ResetResults();
 	end
-	
+
 	if (mapID) then
 		local containerIDsWithNames = RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID, true)
 		if (RSUtils.GetTableLength(containerIDsWithNames) > 0) then
@@ -138,7 +138,7 @@ local function SearchContainerByZoneID(mapID, containerName, isContinentZone)
 			end
 		end
 	end
-	
+
 	if (not isContinentZone) then
 		for _, containerID in ipairs (RSUtils.GetSortedKeysByValue(containers, function(a, b) return a < b end)) do
 			AddContainer(containers[containerID], containerID)
@@ -148,7 +148,7 @@ end
 
 local function SearchContainerByContinentID(continentID, containerName)
 	ResetResults();
-		
+
 	if (continentID) then
 		local continent = RSMapDB.GetContinents()[continentID]
 		if (continent and continent.zones) then
@@ -156,7 +156,7 @@ local function SearchContainerByContinentID(continentID, containerName)
 				SearchContainerByZoneID(zoneID, containerName, true)
 			end
 		end
-	
+
 		for _, containerID in ipairs (RSUtils.GetSortedKeysByValue(containers, function(a, b) return a < b end)) do
 			AddContainer(containers[containerID], containerID)
 		end
@@ -290,7 +290,7 @@ function RSContainerFiltersOptions.GetContainerFiltersOptions()
 								RSConfigDB.SetContainerFiltered(containerID)
 							end
 						end
-						
+
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
@@ -304,14 +304,14 @@ function RSContainerFiltersOptions.GetContainerFiltersOptions()
 						for containerID, containerName in pairs(containers) do
 							RSConfigDB.DeleteContainerFiltered(containerID)
 						end
-						
+
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
 				},
 			}
 		}
-		
+
 		LoadSubmapCombo(RSConstants.CURRENT_MAP_ID)
 
 		SearchContainerByZoneID(RSConstants.CURRENT_SUBMAP_ID)

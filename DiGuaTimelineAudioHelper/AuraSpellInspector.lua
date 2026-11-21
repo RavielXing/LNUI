@@ -1,4 +1,3 @@
-
 local addonName, addonTable = ...
 
 local function Log(msg)
@@ -124,4 +123,3 @@ SlashCmdList["DIGUAASQ"] = function(msg)
         end
     end
 end
-

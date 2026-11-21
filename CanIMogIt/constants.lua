@@ -1,4 +1,3 @@
-
 local L = CanIMogIt.L
 
 CanIMogIt.KNOWN_ICON = "|TInterface\\Addons\\CanIMogIt\\Icons\\KNOWN:0|t "

@@ -1,4 +1,3 @@
-
 local function GetAuctionHouseItemLink(auctionHouseButton)
     local rowData = auctionHouseButton.rowData
     if rowData then

@@ -9,4 +9,3 @@ button:SetSpell2(188501)
 button:SetAttribute("spell", button.spell)
 button:SetAttribute("spell2", button.spell2)
 button:SetFlyProtect("type1", "spell", "type2", "spell")
-

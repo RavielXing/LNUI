@@ -1,4 +1,3 @@
-
 local _,rematch = ...
 rematch.localization = setmetatable({},{__index=function(self,key) return key end})
 

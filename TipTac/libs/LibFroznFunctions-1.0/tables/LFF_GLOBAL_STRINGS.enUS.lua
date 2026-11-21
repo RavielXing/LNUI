@@ -1,4 +1,3 @@
-
 local TABLE_NAME = "LFF_GLOBAL_STRINGS";
 local TABLE_MINOR = 4;
 

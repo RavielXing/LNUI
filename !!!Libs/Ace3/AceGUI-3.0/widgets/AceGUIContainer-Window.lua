@@ -66,6 +66,7 @@ do
 	end
 
 	local function SetStatusText(self,text)
+
 	end
 
 	local function Hide(self)

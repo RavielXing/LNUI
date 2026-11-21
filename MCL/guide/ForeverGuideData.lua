@@ -1,4 +1,3 @@
-
 MCL_GUIDE_DATA = MCL_GUIDE_DATA or {}
 
 MCL_GUIDE_DATA.mounts = {

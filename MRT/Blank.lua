@@ -192,4 +192,3 @@ SlashCmdList["covhelpSlash"] = function (arg)
 	SF_Show()
 end
 SLASH_covhelpSlash1 = "/covenanthelper"
-

@@ -89,6 +89,7 @@ if addonTable.Constants.IsClassic then
   addonTable.Constants.AllBankIndexes = {
     Enum.BagIndex.Bank,
   }
+
   for i = 1, addonTable.Constants.BankBagSlotsCount do
     addonTable.Constants.AllBankIndexes[i + 1] = NUM_BAG_SLOTS + i
   end
@@ -133,6 +134,7 @@ local AccountBoundTooltipLinesNotBound = {
 }
 addonTable.Constants.AccountBoundTooltipLines = {}
 addonTable.Constants.AccountBoundTooltipLinesNotBound = {}
+
 for _, line in pairs(AccountBoundTooltipLines) do
   table.insert(addonTable.Constants.AccountBoundTooltipLines, line)
 end

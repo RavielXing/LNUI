@@ -1,5 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- 顺序有讲究：Core先建库和类表；两个混入（Model、Engine）要在Grid拼类之前登记；滚动条类、格子类Grid里用 -->
     <Script file="Core.lua" />
+    <!-- 外观资源清单和登录时的缺件检查：主窗、候选框建出来时要问它 -->
     <Script file="Art.lua" />
     <Script file="List\ScrollBar.lua" />
     <Script file="List\Row.lua" />
@@ -7,25 +9,32 @@
     <Script file="List\Model.lua" />
     <Script file="List\Engine.lua" />
     <Script file="List\Grid.lua" />
+    <!-- 小控件：彼此不依赖，只用Core -->
     <Script file="Widget\CheckBox.lua" />
     <Script file="Widget\TitleWidget.lua" />
     <Script file="Widget\VerticalLine.lua" />
     <Script file="Widget\AlphaFlash.lua" />
+    <Script file="Widget\PressButton.lua" />
     <Script file="Widget\InputBox.lua" />
+    <!-- 弹窗要在富文本前面：富文本的网址链接点了调CallUrlDialog -->
     <Include file="DialogBox.xml" />
     <Script file="DialogBox.lua" />
     <Script file="Dialog.lua" />
     <Script file="Widget\SummaryHtml.lua" />
+    <!-- 提示框类和SetTooltip混入；短列表在Row、ScrollBar之后，候选框在短列表之后 -->
     <Script file="Widget\Tooltip.lua" />
     <Script file="List\MenuList.lua" />
     <Script file="Widget\AutoComplete.lua" />
+    <!-- 菜单链：收起控制器、菜单项、菜单（用短列表、提示框、弹窗）、下拉框和右键菜单 -->
     <Script file="Menu\AutoHide.lua" />
     <Script file="Menu\DropMenuItem.lua" />
     <Script file="Menu\DropMenu.lua" />
     <Script file="Menu\Dropdown.lua" />
+    <!-- 主窗：面板三个混入、页签按钮（用AlphaFlash）、主窗模板（XML，继承PortraitFrameTemplate）、主窗本体（用混入和页签按钮） -->
     <Script file="Panel\Mixins.lua" />
     <Script file="Panel\TabButtonNative.lua" />
     <Include file="Panel\Panel.xml" />
     <Script file="Panel\Panel.lua" />
+    <!-- 主窗右下角的拉伸把手（Core里的拖尺寸登记，Grid按它记的默认尺寸算列宽） -->
     <Script file="Panel\ResizeGrip.lua" />
 </Ui>

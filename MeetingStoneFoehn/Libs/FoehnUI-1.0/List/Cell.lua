@@ -1,3 +1,8 @@
+-- 表格的格子基类。一格是一个Button，带一行字（Text）和一个图标（Icon），列定义的style决定显示哪个：
+--   'LEFT' / 'RIGHT' / 'NORMAL'（不写就是它）：只有字，靠左 / 靠右 / 居中；
+--   'ICON' 或 'ICON:宽:高'：只有图标，居中，默认16×16。
+-- 格子上的鼠标事件转给列表：列表:Fire(事件名, 格子, 这一行的数据, 列key)，紧接着再发一次"事件名_列key"。
+-- 点格子等于点这一行（选中、右键菜单照走行的逻辑），指着格子时整行亮。
 local UI = LibStub('FoehnUI-1.0')
 
 local Cell = UI:NewClass('ListCell', 'Button')
@@ -12,6 +17,7 @@ local TEXT_FONTS = {
     RIGHT = 'GameFontHighlightRight',
     NORMAL = 'GameFontHighlight',
 }
+-- 图标格的字不显示，也给个字体：业务的处理器照样会往图标格里写字（比如"无"），没字体的字串写不进去。
 local ICON_FONT = 'GameFontHighlight'
 
 function Cell:Constructor(_, style)
@@ -26,6 +32,7 @@ function Cell:Constructor(_, style)
         self.iconHeight = tonumber(height)
     end
 
+    -- 图标和字两样都建，style只决定亮哪一样（处理器两样都会调）。
     local icon = self:CreateTexture(nil, 'OVERLAY')
     icon:SetSize(self.iconWidth or DEFAULT_ICON_SIZE, self.iconHeight or self.iconWidth or DEFAULT_ICON_SIZE)
     if isIcon then
@@ -52,6 +59,8 @@ function Cell:Constructor(_, style)
     self:SetScript('OnLeave', self.OnLeave)
 end
 
+-- 事件
+-- "事件名_列key"按需拼一次就记着，指着、点格子时不再拼串。
 local keyedNames = {}
 
 local function KeyedName(name, key)
@@ -90,6 +99,7 @@ function Cell:OnClick(button, down)
     end
 end
 
+-- 指着格子时整行亮（禁用的行不亮），离开就灭；行自己的进出逻辑照走。
 local function Hover(cell, entering)
     local row = cell:GetParent()
     if entering and row:IsEnabled() then
@@ -114,6 +124,9 @@ function Cell:OnLeave()
     Hover(self, false)
 end
 
+-- 图标
+-- 处理器也可以直接给一段内嵌纹理串"|T路径:高:宽:x偏移:y偏移:图宽:图高:左:右:上:下|t"（申请人的阵营列就这么给）。
+-- 每种串只解析一次，结果记着，画行时不再切串。
 local inlineCache = {}
 
 local function ReadFields(body, out)
@@ -152,6 +165,8 @@ local function ParseInline(s)
     return entry
 end
 
+-- left可以是数（四个坐标挨着给）、也可以是{左, 右, 上, 下}这样的表（CLASS_ICON_TCOORDS），不给就整张图。
+-- 宽高不给按列style里的，再不给16。
 function Cell:SetIcon(icon, left, right, top, bottom, width, height)
     local texture = self.Icon
     if not icon or icon == '' then

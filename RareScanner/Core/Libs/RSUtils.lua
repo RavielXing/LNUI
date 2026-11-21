@@ -60,7 +60,7 @@ function RSUtils.JoinTables(table1, table2)
 	if (joined) then
 		return joinedTable
 	end
-	
+
 	return nil
 end
 
@@ -68,12 +68,12 @@ function RSUtils.GetTableLength(table)
 	if (not table) then
 		return 0
 	end
-	
+
 	local getN = 0
 	for n in pairs(table) do 
     	getN = getN + 1 
 	end
-	
+
   	return getN
 end
 
@@ -90,12 +90,12 @@ end
 
 function RSUtils.GetSortedKeysByValue(tbl, sortFunction)
 	local keys = {}
-	
+
 	if (tbl) then
 		for key in pairs(tbl) do
 	    	table.insert(keys, key)
 	 	end
-	
+
 	  	table.sort(keys, function(a, b)
 	    	return sortFunction(tbl[a], tbl[b])
 	  	end)
@@ -149,7 +149,7 @@ function RSUtils.ContainsKeyValue(table, keyTable, value)
 	if (not table or not keyTable or not value) then
 		return false
 	end
-	
+
 	if (type(table) ~= "table") then
 		return false
 	elseif (type(keyTable) ~= "table") then
@@ -163,12 +163,12 @@ function RSUtils.ContainsKeyValue(table, keyTable, value)
 					break
 				end
 			end
-			
+
 			if (currentKey and table[currentKey][value]) then
 				return true
 			end
 		end
-		
+
 		return false
 	end
 end
@@ -181,7 +181,7 @@ function RSUtils.Lpad(s, l, c)
 	if (type(s) ~= "string") then
 		s = tostring(s)
 	end
-	
+
 	local res = string.rep(c or ' ', l - #s) .. s
 	return res, res ~= s
 end
@@ -190,7 +190,7 @@ function RSUtils.Rpad(s, l, c)
 	if (type(s) ~= "string") then
 		s = tostring(s)
 	end
-	
+
 	if (l - #s > 0) then
 		local res = s.. string.rep(c or ' ', l - #s)
 		return res, res ~= s
@@ -203,7 +203,7 @@ function RSUtils.tostring(s)
 	if (s) then
 		return tostring(s)
 	end
-	
+
 	return nil
 end
 
@@ -211,7 +211,7 @@ function RSUtils.IsNumber(n)
 	if (n and type(n) == "number") then
 		return true
 	end
-	
+
 	return false
 end
 

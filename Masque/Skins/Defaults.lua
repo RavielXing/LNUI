@@ -1,4 +1,3 @@
-
 local _, Core = ...
 
 local Hidden = {Hide = true}

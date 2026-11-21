@@ -1,4 +1,3 @@
-
 local MAJOR = 'LibKeyBound-1.0'
 local MINOR = 100000 + 4
 

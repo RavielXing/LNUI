@@ -1,13 +1,11 @@
 local _, addon = ...
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil;
 local CreateButton = LandingPageUtil.CreateItemUpgradeButton;
-
 
 local BUTTON_WIDTH, BUTTON_HEIGHT = 36, 40;
 local BUTTON_GAP = 2;
 local ItemUpgradeFrame;
-
 
 local ItemUpgradeFrameMixin = {};
 do
@@ -43,7 +41,7 @@ do
 		end
 
 		if #activeCurrencyIDs == 0 then
-			activeCurrencyIDs[1] = self.currencyIDs[1]; -- Default to track the highest tier
+			activeCurrencyIDs[1] = self.currencyIDs[1];
 		end
 
 		local n = 0;
@@ -94,13 +92,6 @@ function LandingPageUtil.CreateItemUpgradeFrame(parent)
 		button.displayedMax = 999;
 		f.currencyXButton[currencyID] = button;
 	end
-
-	--[[    --Valorstones Removed. Replaced by 5 tiers of crests in Midnight
-	local button = CreateButton(parent);
-	table.insert(buttons, button);
-	button:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
-	button.currencyID = ItemUpgradeConstant.BaseCurrencyID;
-	--]]
 
 	local width = #buttons * (BUTTON_WIDTH + BUTTON_GAP) - BUTTON_GAP;
 	local height = BUTTON_HEIGHT;

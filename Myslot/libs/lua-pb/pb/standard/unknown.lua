@@ -1,4 +1,3 @@
-
 local _, ADDONSELF = ...
 ADDONSELF.luapb.unknown = {}
 
@@ -45,4 +44,3 @@ _M.new = new
 setmetatable(_M, {
 __call = function(_) return new() end
 })
-

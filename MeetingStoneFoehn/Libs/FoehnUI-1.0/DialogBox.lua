@@ -1,3 +1,6 @@
+-- 对话框：警告、询问、输入、复制网址共用一张框。
+-- 外框是暴雪Dialog九宫格（菱形金属边），里面铺深色底；按钮、输入框都用暴雪控件。
+-- 暴雪件缺了时不用它，走Dialog.lua里那套StaticPopup。
 local UI = LibStub('FoehnUI-1.0')
 
 local select, type, unpack = select, type, unpack
@@ -19,6 +22,7 @@ local function NewRequest(kind, callback, ...)
     return { kind = kind, callback = callback, n = select('#', ...), ... }
 end
 
+-- 警告框只回传参数；询问、输入框前面加(是否确定, 输入的字)。
 local function Call(request, ok, text)
     local callback = request.callback
     if type(callback) ~= 'function' then
@@ -93,6 +97,8 @@ function DialogBox:Constructor()
     edit:SetScript('OnEscapePressed', function()
         self:Cancel()
     end)
+    -- 这个输入框是多行模板，不接回车的话回车就是换行，备注里会存进换行符。
+    -- 输入框回车=确定（跟暴雪StaticPopup一样）；复制框里回车什么都不做。设了这个脚本以后回车不再插换行。
     edit:SetScript('OnEnterPressed', function()
         local request = self.request
         if request and request.kind == INPUT then
@@ -262,6 +268,7 @@ function DialogBox:Accept()
         return
     end
     local text = self.Input:IsShown() and self.EditBox:GetText() or nil
+    -- 粘贴进来的换行也去掉：输入框要的都是一行字。
     if text and request.kind == INPUT then
         text = text:gsub('[\r\n]+', ' ')
     end

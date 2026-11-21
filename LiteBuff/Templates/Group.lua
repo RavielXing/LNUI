@@ -1,4 +1,3 @@
-
 local GetTime = GetTime
 
 local _, addon = ...

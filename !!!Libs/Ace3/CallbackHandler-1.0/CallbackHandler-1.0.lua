@@ -39,10 +39,12 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 		registry.recurse = oldrecurse
 
 		if registry.insertQueue and oldrecurse==0 then
+
 			for event,callbacks in pairs(registry.insertQueue) do
 				local first = not rawget(events, event) or not next(events[event])
 				for object,func in pairs(callbacks) do
 					events[event][object] = func
+
 					if first and registry.OnUsed then
 						registry.OnUsed(registry, target, event)
 						first = nil
@@ -69,6 +71,7 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 		local regfunc
 
 		if type(method) == "string" then
+
 			if type(self) ~= "table" then
 				error("Usage: "..RegisterName.."(\"eventname\", \"methodname\"): self was not a table?", 2)
 			elseif self==target then
@@ -84,6 +87,7 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 				regfunc = function(...) self[method](self,...) end
 			end
 		else
+
 			if type(self)~="table" and type(self)~="string" and type(self)~="thread" then
 				error("Usage: "..RegisterName.."(self or \"addonId\", eventname, method): 'self or addonId': table or string or thread expected.", 2)
 			end
@@ -97,11 +101,14 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 		end
 
 		if events[eventname][self] or registry.recurse<1 then
+
 			events[eventname][self] = regfunc
+
 			if registry.OnUsed and first then
 				registry.OnUsed(registry, target, eventname)
 			end
 		else
+
 			registry.insertQueue = registry.insertQueue or setmetatable({},meta)
 			registry.insertQueue[eventname][self] = regfunc
 		end
@@ -116,6 +123,7 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 		end
 		if rawget(events, eventname) and events[eventname][self] then
 			events[eventname][self] = nil
+
 			if registry.OnUnused and not next(events[eventname]) then
 				registry.OnUnused(registry, target, eventname)
 			end
@@ -146,6 +154,7 @@ function CallbackHandler.New(_self, target, RegisterName, UnregisterName, Unregi
 				for eventname, callbacks in pairs(events) do
 					if callbacks[self] then
 						callbacks[self] = nil
+
 						if registry.OnUnused and not next(callbacks) then
 							registry.OnUnused(registry, target, eventname)
 						end

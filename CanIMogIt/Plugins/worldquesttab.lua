@@ -1,4 +1,3 @@
-
 local addon = "WorldQuestTab"
 
 local function AddWorldQuestTabHook()

@@ -1,4 +1,3 @@
-
 -- LNuiCompat.lua —— 客户端检测与功能门控（集中管理，唯一入口）
 
 --   LNuiChat 面向正式服 12.1.5 开发。无限服（WoW Forever）共享正式服主分支

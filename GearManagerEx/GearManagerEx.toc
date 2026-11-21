@@ -8,8 +8,9 @@
 ## Category: 管理
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
-## Version: 202600922
+## Version: 20261121
 ## Author: Abin
+## OptionalDeps: !!!163UI!!!
 ## SavedVariablesPerCharacter: GearManagerExDB
 
 Locales\enUS.lua

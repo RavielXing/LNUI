@@ -1,4 +1,3 @@
-
 local GOLD_PATTERN = gsub(GOLD_AMOUNT, "%%d*%s*", "")
 local SILVER_PATTERN = gsub(SILVER_AMOUNT, "%%d*%s*", "")
 local COPPER_PATTERN = gsub(COPPER_AMOUNT, "%%d*%s*", "")

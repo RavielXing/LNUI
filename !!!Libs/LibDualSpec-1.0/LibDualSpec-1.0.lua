@@ -1,4 +1,3 @@
-
 local MAJOR, MINOR = "LibDualSpec-1.0", 35
 assert(LibStub, MAJOR.." requires LibStub")
 local lib, minor = LibStub:NewLibrary(MAJOR, MINOR)

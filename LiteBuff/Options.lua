@@ -1,4 +1,3 @@
-
 local SlashCmdList = SlashCmdList
 
 local addonName, addon = ...

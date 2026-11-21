@@ -1,4 +1,3 @@
-
 local MCL, MCLcore = ...;
 
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo

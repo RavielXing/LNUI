@@ -145,6 +145,7 @@ local function SetupTooltips()
         local _, itemLink = TooltipUtil.GetDisplayedItem(tooltip)
 
         local info = tooltip.processingInfo
+
         if not info or info.excludeLines then
           return
         end
@@ -154,6 +155,7 @@ local function SetupTooltips()
           if newItemLink ~= nil then
             itemLink = newItemLink
           end
+
         elseif info and info.getterName == "GetItemKey" then
           local itemID = info.getterArgs[1]
           local _, newItemLink = C_Item.GetItemInfo(itemID)
@@ -221,6 +223,7 @@ local function SetupTooltips()
     if ItemRefTooltip.SetCurrencyByID then
       hooksecurefunc(ItemRefTooltip, "SetCurrencyByID", AddToCurrencyTooltip)
     end
+
     if GameTooltip.SetCraftItem then
       hooksecurefunc(GameTooltip, "SetCraftItem", function(_, recipeIndex, reagentIndex)
         if AddItemCheck() then
@@ -235,6 +238,7 @@ local function SetupTooltips()
       if not AddItemCheck() or not addonTable.ItemSummaries then
         return
       end
+
       local name = C_PetJournal.GetPetInfoBySpeciesID(speciesID)
       local itemString = "battlepet"
       for _, part in ipairs({speciesID, level, breedQuality, maxHealth, power, speed}) do
@@ -259,6 +263,7 @@ end
 
 function addonTable.Tracking.Initialize()
   local frame = CreateFrame("Frame")
+
   frame:RegisterEvent("PLAYER_LOGIN")
   frame:SetScript("OnEvent", function()
     frame:UnregisterEvent("PLAYER_LOGIN")

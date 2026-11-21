@@ -1,4 +1,3 @@
-
 BuildEnv(...)
 
 FilterBox = Addon:NewClass('FilterBox', 'Frame')

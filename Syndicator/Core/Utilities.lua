@@ -164,7 +164,9 @@ end
 function addonTable.Utilities.IsEquipment(itemLink)
   local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(itemLink)
   return classID ~= nil and (
+
     classID == Enum.ItemClass.Armor or classID == Enum.ItemClass.Weapon
+
     or classID == Enum.ItemClass.Profession
   )
 end

@@ -1,4 +1,3 @@
-
 local ipairs = ipairs
 local tonumber = tonumber
 local GetScreenHeight = GetScreenHeight
@@ -90,7 +89,7 @@ local function CreateToolButton(id)
 
     local icon = button:CreateTexture(button:GetName().."Icon", "ARTWORK")
     button.icon = icon
-    button:RegisterForClicks("AnyUp", "LeftButtonDown")
+    button:RegisterForClicks("AnyUp")
 
     button:RegisterForDrag("LeftButton")
 
@@ -183,6 +182,9 @@ local function CreateToolButton(id)
         checked:Hide()
         button:SetNormalFontObject("GameFontNormalSmall")
         button:SetHighlightFontObject("GameFontHighlightSmall")
+        local label = button:CreateFontString(button:GetName().."Label", "OVERLAY", "GameFontNormalSmall")
+        label:SetPoint("CENTER")
+        button.label = label
         icon:SetPoint("TOPLEFT", 2, -2)
         icon:SetPoint("BOTTOMRIGHT", -2, 2)
         icon:SetTexCoord(0.04, 0.96, 0.04, 0.96)
@@ -219,10 +221,10 @@ local function CreateToolButton(id)
         button.SetNumeric = function(self, numeric)
             if numeric then
                 self.icon:Hide()
-                self:SetText(self:GetID())
+                self.label:SetText(tostring(self:GetID()))
             else
                 self.icon:Show()
-                self:SetText()
+                self.label:SetText("")
             end
         end
     end
@@ -245,11 +247,14 @@ local function UpdateButtonsChecked(name)
     UpdateTooltip()
 end
 
+local pendingStatusUpdate
 local function UpdateButtonsStatus()
 	if InCombatLockdown() then
+		pendingStatusUpdate = 1
 		return
 	end
 
+	pendingStatusUpdate = nil
     local setIDs = C_EquipmentSet.GetEquipmentSetIDs()
     local count = #setIDs
     local id, button
@@ -262,7 +267,9 @@ local function UpdateButtonsStatus()
             button.name = name
             button.setID = id
             button:SetAttribute("macrotext", name and "/equipset "..name)
-            button.icon:SetTexture(icon)
+            if icon then
+                button.icon:SetTexture(icon)
+            end
             button:Show()
         end
     end
@@ -363,12 +370,15 @@ end
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("EQUIPMENT_SETS_CHANGED")
 frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 
 frame:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_ENTERING_WORLD" or event == "EQUIPMENT_SETS_CHANGED" then
         UpdateButtonsStatus()
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         UpdateTooltip()
+    elseif event == "PLAYER_REGEN_ENABLED" and pendingStatusUpdate then
+        UpdateButtonsStatus()
     end
 end)
 
@@ -501,7 +511,7 @@ local function OnConfirmScale(value)
         value = 300
     end
     db.scale = value
-    frame:SetScale(value / 100)
+    CoreUISetScale(frame, value / 100)
 end
 
 local function OnConfirmSpacing(value)
@@ -554,11 +564,12 @@ UIDropDownMenu_Initialize(menu, function()
 end, "MENU")
 
 GearManagerEx_OnMenuHide = function(v)
-    db.hide = v and 1 or nil
 	if InCombatLockdown() then
 		addon:Print(ERR_NOT_IN_COMBAT, 1, 0, 0);
 		return
 	end
+
+    db.hide = v and 1 or nil
     if db.hide then
         frame:Hide()
     else

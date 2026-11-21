@@ -1,4 +1,3 @@
-
 local addon, TNI = ...
 
 local LNR = LibStub("LibNameplateRegistry-1.0")

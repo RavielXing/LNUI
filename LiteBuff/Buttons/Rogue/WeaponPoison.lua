@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "ROGUE" then return end
 
 local _, addon = ...
@@ -56,4 +55,3 @@ function button2:OnSpellUpdate()
     local selected = spellList2[button2.index]
     button2:SetAttribute("spell2", selected and selected.id)
 end
-

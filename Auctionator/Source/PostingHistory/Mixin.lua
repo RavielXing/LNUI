@@ -13,8 +13,6 @@ function Auctionator.PostingHistoryMixin:AddEntry(key, price, quantity, bidPrice
     self.db[key] = {}
   end
 
-  -- Remove bid price because the wrong value is reported for multiple stacks
-  -- posted
   if Auctionator.Constants.IsLegacyAH then
     bidPrice = nil
   end
@@ -37,12 +35,12 @@ function Auctionator.PostingHistoryMixin:PruneKey(key)
   local price = itemInfo[#itemInfo].price
 
   local index = #itemInfo - 1
-  --Combine any items of the same price and same day
+
   while index > 0 do
     local otherTime = date("*t", itemInfo[index].time)
     if itemInfo[index].price == price and
         IsSameDay(currentTime, otherTime) then
-      -- Combine quantities
+
       itemInfo[#itemInfo].quantity = itemInfo[#itemInfo].quantity + itemInfo[index].quantity
       table.remove(itemInfo, index)
     end

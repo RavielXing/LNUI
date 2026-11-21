@@ -1,4 +1,3 @@
-
 MCL_GUIDE_VENDOR_DATA = {
 
     [6] = { { npc = "Katie Stokx", zone = "Stormwind City", m = 1519, x = 77, y = 67.8 } },

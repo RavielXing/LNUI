@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -25,10 +22,6 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-------------------------------------- MAP -------------------------------------
--------------------------------------------------------------------------------
-
 local map = Map({id = 525, settings = true})
 
 local bladespireCitadel = Map({id = 526})
@@ -37,18 +30,14 @@ local bladespireThrone = Map({id = 528})
 
 local garrison = Map({id = 590})
 
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
-
 local Gorok = Rare({
     id = 50992,
     note = L['multiple_spawn_note'],
     rewards = {
-        Mount({item = 116674, id = 627}) -- Great Greytusk
+        Mount({item = 116674, id = 627})
     },
     fgroup = 'gorok'
-}) -- Gorok
+})
 
 map.nodes[63407940] = Gorok
 map.nodes[22806640] = Gorok
@@ -56,7 +45,7 @@ map.nodes[64805300] = Gorok
 map.nodes[51805060] = Gorok
 map.nodes[58001840] = Gorok
 
-map.nodes[26035567] = Rare({id = 77513, quest = 34129}) -- Coldstomp the Griever
+map.nodes[26035567] = Rare({id = 77513, quest = 34129})
 
 map.nodes[26923196] = Rare({
     id = 77527,
@@ -64,37 +53,37 @@ map.nodes[26923196] = Rare({
     note = L['in_cave'],
     rewards = {Transmog({item = 111475, slot = L['2h_mace']})},
     pois = {POI({27133079})}
-}) -- The Beater
+})
 
 map.nodes[27265001] = Rare({
     id = 78867,
     quest = 34497,
     rewards = {Toy({item = 111476})}
-}) -- Breathless
+})
 
 map.nodes[28206620] = Rare({
     id = 78606,
     quest = 34470,
     rewards = {Item({item = 111666})}
-}) -- Pale Fishmonger
+})
 
 map.nodes[33872295] = RareElite({
     id = 71721,
     quest = 32941,
     rewards = {Item({item = 101436})}
-}) -- Canyon Icemother
+})
 
 map.nodes[36953382] = Rare({
     id = 76918,
     quest = 33938,
     rewards = {Transmog({item = 111576, slot = L['cloth']})}
-}) -- Primalist Mur'og
+})
 
 map.nodes[38241610] = Rare({
     id = 82620,
     quest = 37383,
     rewards = {Transmog({item = 119399, slot = L['1h_mace']})}
-}) -- Son of Goramal
+})
 
 map.nodes[38636291] = Rare({
     id = 80312,
@@ -102,33 +91,33 @@ map.nodes[38636291] = Rare({
     note = L['in_cave'],
     rewards = {Transmog({item = 112077, slot = L['mail']})},
     pois = {POI({38226348})}
-}) -- Grutush the Pillager
+})
 
 map.nodes[40562758] = Rare({
     id = 79145,
     quest = 34559,
     rewards = {Transmog({item = 111477, slot = L['leather']})}
-}) -- Yaga the Scarred
+})
 
 map.nodes[40664708] = RareElite({
     id = 72294,
     quest = 33014,
     rewards = {Transmog({item = 111490, slot = L['dagger']})}
-}) -- Cindermaw
+})
 
-map.nodes[40351209] = Rare({id = 79104, quest = 34522}) -- Ug'lok the Frozen
+map.nodes[40351209] = Rare({id = 79104, quest = 34522})
 
 map.nodes[41386831] = Rare({
     id = 80242,
     quest = 34843,
     rewards = {Transmog({item = 111953, slot = L['leather']})}
-}) -- Chillfang
+})
 
 map.nodes[42452173] = Rare({
     id = 82614,
     quest = 37387,
     rewards = {Transmog({item = 119356, slot = L['cloth']})}
-}) -- Moltnoma
+})
 
 map.nodes[43480885] = Rare({
     id = 82618,
@@ -136,7 +125,7 @@ map.nodes[43480885] = Rare({
     rewards = {
         Transmog({item = 119379, slot = L['offhand']}), Toy({item = 119163})
     }
-}) -- Tor'goroth
+})
 
 map.nodes[44581524] = Rare({
     id = 82617,
@@ -144,7 +133,7 @@ map.nodes[44581524] = Rare({
     note = L['in_cave'],
     rewards = {Transmog({item = 119362, slot = L['leather']})},
     pois = {POI({45811420})}
-}) -- Slogtusk the Corpse-Eater
+})
 
 map.nodes[47005520] = Rare({
     id = 80235,
@@ -152,78 +141,78 @@ map.nodes[47005520] = Rare({
     note = L['in_cave'],
     rewards = {Transmog({item = 111955, slot = L['cloak']})},
     pois = {POI({46015745})}
-}) -- Gurun
+})
 
 map.nodes[48562415] = Rare({
     id = 82616,
     quest = 37386,
     rewards = {Transmog({item = 119390, slot = L['shield']})}
-}) -- Jabberjaw
+})
 
-map.nodes[50395275] = Rare({id = 80190, quest = 34825}) -- Gruuk
+map.nodes[50395275] = Rare({id = 80190, quest = 34825})
 
-map.nodes[54712238] = Rare({id = 71665, quest = 32918}) -- Giant-Slayer Kul
+map.nodes[54712238] = Rare({id = 71665, quest = 32918})
 
 map.nodes[54286918] = Rare({
     id = 76914,
     quest = 34131,
     rewards = {Transmog({item = 111484, slot = L['1h_sword']})},
     pois = {Path({54196788, 54286918, 54707037})}
-}) -- Coldtusk
+})
 
 map.nodes[58213643] = Rare({
     id = 78151,
     quest = 34130,
     rewards = {Currency({id = 824})},
     pois = {Path({56813838, 57653743, 58213643, 58583524, 58783383, 58733269})}
-}) -- Huntmaster Kuang
+})
 
 map.nodes[61602640] = Rare({
     id = 79678,
     quest = 34708,
     rewards = {Transmog({item = 112078, slot = L['leather']})}
-}) -- Jehil the Climber
+})
 
 map.nodes[65753131] = Rare({
     id = 74613,
     quest = 33843,
     note = L['in_cave'],
     pois = {POI({64323227})}
-}) -- Broodmother Reeg'ak
+})
 
 map.nodes[67037867] = Rare({
     id = 78621,
     quest = 34477,
     rewards = {Transmog({item = 112086, slot = L['cloth']})}
-}) -- Cyclonic Fury
+})
 
-map.nodes[68091986] = Rare({id = 87348, quest = 37382}) -- Hoarfrost
+map.nodes[68091986] = Rare({id = 87348, quest = 37382})
 
-map.nodes[72472279] = Rare({id = 87351, quest = 37381}) -- Mother of Goren
+map.nodes[72472279] = Rare({id = 87351, quest = 37381})
 
 map.nodes[70962760] = Rare({
     id = 72364,
     quest = 33562,
     rewards = {Transmog({item = 111545, slot = L['fist']})}
-}) -- Gorg'ak the Lava Guzzler
+})
 
 map.nodes[70623916] = RareElite({
     id = 87356,
     quest = 37379,
     rewards = {Item({item = 119416})}
-}) -- Vrok the Ancient
+})
 
 map.nodes[71014735] = RareElite({
     id = 74971,
     quest = 33504,
     rewards = {Transmog({item = 107661, slot = L['offhand']})}
-}) -- Firefury Giant
+})
 
 map.nodes[72423308] = Rare({
     id = 78265,
     quest = 34361,
     rewards = {Transmog({item = 111534, slot = L['plate']})}
-}) -- The Bone Crawler
+})
 
 map.nodes[66562556] = Rare({
     id = 87352,
@@ -233,7 +222,7 @@ map.nodes[66562556] = Rare({
         Transmog({item = 119349, slot = L['cloak']}), Toy({item = 119180})
     },
     pois = {POI({66982507})}
-}) -- Gibblette the Cowardly
+})
 
 map.nodes[70732940] = RareElite({
     id = 87357,
@@ -246,48 +235,48 @@ map.nodes[70732940] = RareElite({
             69582983, 70732940
         })
     }
-}) -- Valkor
+})
 
 map.nodes[76556355] = Rare({
     id = 77526,
     quest = 34132,
     rewards = {Transmog({item = 112094, slot = L['leather']})}
-}) -- Scout Goreseeker
+})
 
 map.nodes[83604720] = Rare({
     id = 87622,
     quest = 37402,
     rewards = {Transmog({item = 119366, slot = L['leather']})}
-}) -- Ogom the Mangler
+})
 
-map.nodes[85005220] = Rare({id = 87600, quest = 37556}) -- Jaluk the Pacifist
+map.nodes[85005220] = Rare({id = 87600, quest = 37556})
 
 map.nodes[86604880] = Rare({
     id = 84392,
     quest = 37401,
     rewards = {Transmog({item = 119359, slot = L['leather']})}
-}) -- Ragore Driftstalker
+})
 
-map.nodes[86605180] = Rare({id = 84376, quest = 37403}) -- Earthshaker Holar
+map.nodes[86605180] = Rare({id = 84376, quest = 37403})
 
 map.nodes[87004640] = Rare({
     id = 84374,
     quest = 37404,
     rewards = {Transmog({item = 119372, slot = L['mail']})}
-}) -- Kaga the Ironbender
+})
 
 map.nodes[88605740] = Rare({
     id = 84378,
     quest = 37525,
     rewards = {Transmog({item = 119365, slot = L['leather']})}
-}) -- Ak'ox the Slaughterer
+})
 
 map.nodes[13205060] = RareElite({
     id = 81001,
     rewards = {
-        Mount({item = 116794, id = 657}) -- Garn Nighthowl
+        Mount({item = 116794, id = 657})
     }
-}) -- Nok-Karosh
+})
 
 map.nodes[62604220] = RareElite({
     id = 72156,
@@ -298,11 +287,7 @@ map.nodes[62604220] = RareElite({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 112110, slot = L['shield']})
     }
-}) -- Borrok the Devourer
-
--------------------------------------------------------------------------------
----------------------------------- TREASURES ----------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[09834534] = Treasure({
     label = L['sealed_jug_treasure'],
@@ -313,7 +298,7 @@ map.nodes[09834534] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 111407})
     }
-}) -- Sealed Jug
+})
 
 map.nodes[16124972] = Treasure({
     label = L['supply_dump_treasure'],
@@ -324,7 +309,7 @@ map.nodes[16124972] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) -- Supply Dump
+})
 
 map.nodes[19211201] = Treasure({
     label = L['lucky_coin_treasure'],
@@ -335,7 +320,7 @@ map.nodes[19211201] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 111408})
     }
-}) -- Lucky Coin
+})
 
 map.nodes[21685076] = Treasure({
     label = L['pale_loot_sack_treasure'],
@@ -348,7 +333,7 @@ map.nodes[21685076] = Treasure({
         }), Currency({id = 824})
     },
     pois = {POI({19485064})}
-}) -- Pale Loot Sack
+})
 
 map.nodes[23971291] = Treasure({
     label = L['snow_covered_strongbox_treasure'],
@@ -361,7 +346,7 @@ map.nodes[23971291] = Treasure({
         }), Currency({id = 824})
     },
     pois = {POI({23391204})}
-}) -- Snow-Covered Strongbox
+})
 
 map.nodes[25502045] = Treasure({
     label = L['gnawed_bone_treasure'],
@@ -372,7 +357,7 @@ map.nodes[25502045] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 111415, slot = L['dagger']})
     }
-}) -- Gnawed Bone
+})
 
 map.nodes[26503640] = Treasure({
     label = L['gorrthoggs_personal_reserve_treasure'],
@@ -383,7 +368,7 @@ map.nodes[26503640] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) -- Gorr'thogg's Personal Reserve
+})
 
 map.nodes[27654280] = Treasure({
     label = L['slaves_stash_treasure'],
@@ -394,7 +379,7 @@ map.nodes[27654280] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 43696})
     }
-}) -- Slave's Stash
+})
 
 map.nodes[34202347] = Treasure({
     label = L['thunderlord_cache_treasure'],
@@ -405,7 +390,7 @@ map.nodes[34202347] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 107658, slot = L['polearm']}), Currency({id = 824})
     }
-}) -- Thunderlord Cache
+})
 
 map.nodes[37265915] = Treasure({
     label = L['raided_loot_treasure'],
@@ -416,7 +401,7 @@ map.nodes[37265915] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) -- Raided Loot
+})
 
 map.nodes[40932013] = Treasure({
     label = L['envoys_satchel_treasure'],
@@ -427,7 +412,7 @@ map.nodes[40932013] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 110536})
     }
-}) -- Envoy's Satchel
+})
 
 map.nodes[42161930] = Treasure({
     label = L['burning_pearl_treasure'],
@@ -438,7 +423,7 @@ map.nodes[42161930] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 120341, note = L['trinket']})
     }
-}) -- Burning Pearl
+})
 
 map.nodes[42663175] = Treasure({
     label = L['crag_leapers_cache_treasure'],
@@ -449,7 +434,7 @@ map.nodes[42663175] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 112187, slot = L['mail']})
     }
-}) -- Crag-Leaper's Cache
+})
 
 map.nodes[43675562] = Treasure({
     label = L['forgotten_supplies_treasure'],
@@ -460,7 +445,7 @@ map.nodes[43675562] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) -- Forgotten Supplies
+})
 
 map.nodes[56717186] = Treasure({
     label = L['iron_horde_munitions_treasure'],
@@ -471,7 +456,7 @@ map.nodes[56717186] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) -- Iron Horde Munitions
+})
 
 map.nodes[57175216] = Treasure({
     label = L['frozen_orc_skeleton_treasure'],
@@ -482,7 +467,7 @@ map.nodes[57175216] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 111554, note = L['trinket']})
     }
-}) -- Frozen Orc Skeleton
+})
 
 map.nodes[64722574] = Treasure({
     label = L['survivalists_cache_treasure'],
@@ -493,7 +478,7 @@ map.nodes[64722574] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) -- Survivalist's Cache
+})
 
 map.nodes[66722641] = Treasure({
     label = L['goren_leftovers_treasure'],
@@ -506,7 +491,7 @@ map.nodes[66722641] = Treasure({
         }), Currency({id = 824})
     },
     pois = {POI({66982507})}
-}) -- Goren Leftovers
+})
 
 map.nodes[68124586] = Treasure({
     label = L['grimfrost_treasure_treasure'],
@@ -517,7 +502,7 @@ map.nodes[68124586] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) -- Grimfrost Treasure
+})
 
 map.nodes[68916910] = Treasure({
     label = L['iron_horde_supplies_treasure'],
@@ -528,7 +513,7 @@ map.nodes[68916910] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Currency({id = 824})
     }
-}) -- Iron Horde Supplies
+})
 
 garrison.nodes[38086286] = Treasure({
     quest = 34936,
@@ -543,7 +528,7 @@ garrison.nodes[38086286] = Treasure({
     },
     pois = {POI({31196910})},
     parent = 525
-}) -- Lady Sena's Materials Stash
+})
 
 garrison.nodes[74565692] = Treasure({
     label = L['lady_senas_other_materials_stash_treasure'],
@@ -556,7 +541,7 @@ garrison.nodes[74565692] = Treasure({
         }), Currency({id = 824})
     },
     parent = 525
-}) -- Lady Sena's Other Materials Stash
+})
 
 map.nodes[21740962] = Treasure({
     label = L['lagoon_pool_treasure'],
@@ -568,7 +553,7 @@ map.nodes[21740962] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Toy({item = 108739})
     }
-}) -- Lagoon Pool
+})
 
 map.nodes[23172495] = Treasure({
     label = L['arena_masters_war_horn_treasure'],
@@ -579,7 +564,7 @@ map.nodes[23172495] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Toy({item = 108735})
     }
-}) -- Arena Master's War Horn
+})
 
 map.nodes[24232712] = Treasure({
     label = L['spectators_chest_treasure'],
@@ -591,7 +576,7 @@ map.nodes[24232712] = Treasure({
         }), Item({item = 63293})
     },
     pois = {POI({25003000})}
-}) -- Spectator's Chest
+})
 
 map.nodes[24204860] = Treasure({
     label = L['frozen_frostwolf_axe_treasure'],
@@ -604,7 +589,7 @@ map.nodes[24204860] = Treasure({
         }), Transmog({item = 110689, slot = L['1h_axe']})
     },
     pois = {POI({25245128})}
-}) -- Frozen Frostwolf Axe
+})
 
 map.nodes[30475088] = Treasure({
     label = L['time_warped_tower_treasure'],
@@ -616,7 +601,7 @@ map.nodes[30475088] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 107662, note = L['neck']})
     }
-}) -- Time-Warped Tower
+})
 
 map.nodes[38323781] = Treasure({
     label = L['obsidian_petroglyph_treasure'],
@@ -627,7 +612,7 @@ map.nodes[38323781] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 112087})
     }
-}) -- Obsidian Petroglyph
+})
 
 map.nodes[39661718] = Treasure({
     label = L['cragmaul_cache_treasure'],
@@ -639,7 +624,7 @@ map.nodes[39661718] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Item({item = 120945}), Currency({id = 823})
     }
-}) -- Cragmaul Cache
+})
 
 map.nodes[54853545] = Treasure({
     label = L['young_orc_traveler_treasure'],
@@ -652,7 +637,7 @@ map.nodes[54853545] = Treasure({
         }), Item({item = 107273})
     },
     fgroup = 'orc_couple'
-}) -- Young Orc Traveler
+})
 
 map.nodes[63401471] = Treasure({
     label = L['young_orc_woman_treasure'],
@@ -665,7 +650,7 @@ map.nodes[63401471] = Treasure({
         }), Item({item = 107272})
     },
     fgroup = 'orc_couple'
-}) -- Young Orc Woman
+})
 
 map.nodes[64386583] = Treasure({
     label = L['wiggling_egg_treasure'],
@@ -677,7 +662,7 @@ map.nodes[64386583] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Pet({item = 117564, id = 1471})
     }
-}) -- Wiggling Egg
+})
 
 map.nodes[50161868] = Treasure({
     label = '{npc:75120}',
@@ -688,7 +673,7 @@ map.nodes[50161868] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         }), Transmog({item = 112096, slot = L['mail']})
     }
-}) -- Clumsy Cragmaul Brute
+})
 
 map.nodes[36253226] = Treasure({
     quest = 34649,
@@ -700,13 +685,13 @@ map.nodes[36253226] = Treasure({
             criteria = {id = 1, qty = true, suffix = L['treasures_discovered']}
         })
     }
-}) -- Smoldering True Iron Deposit
+})
 
 local BladeSpireTreasure = Class('BladeSpireTreasure', Treasure, {
     getters = {
         requirement = function(self)
             if (UnitFactionGroup('player') == 'Horde') then
-                return ns.requirement.Quest(33657) -- Moving In
+                return ns.requirement.Quest(33657)
             else
                 return nil
             end
@@ -737,83 +722,75 @@ local BladeSpireTreasure = Class('BladeSpireTreasure', Treasure, {
 bladespireCitadel.nodes[44706450] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35570
-}) -- Ogre Booty
+})
 
 bladespireCitadel.nodes[48976779] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35369,
     note = L['up_some_crates_note']
-}) -- Ogre Booty
+})
 
 bladespireCitadel.nodes[53172786] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35368,
     note = L['up_some_crates_note']
-}) -- Ogre Booty
+})
 
 bladespireCourtyard.nodes[36412881] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35347,
     currencyID = 824
-}) -- Ogre Booty
+})
 
 bladespireCourtyard.nodes[37096987] = BladeSpireTreasure({
     label = L['doorogs_secret_stash_treasure'],
     quest = 35370,
-    -- note = L['doorogs_secret_stash_treasure_note'], -- is it really needed?
+
     itemID = 113189
-}) -- Doorog's Secret Stash
+})
 
 bladespireCourtyard.nodes[46251563] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35371,
     note = L['up_some_crates_note']
-}) -- Ogre Booty
+})
 
 bladespireCourtyard.nodes[51351790] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35567,
     currencyID = 824
-}) -- Ogre Booty
+})
 
 bladespireCourtyard.nodes[52115206] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35373,
     note = L['up_some_crates_note']
-}) -- Ogre Booty
+})
 
 bladespireCourtyard.nodes[70556776] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35569,
-    -- note = L['in_the_vault_note'], -- is it really needed?
+
     currencyID = 824
-}) -- Ogre Booty
+})
 
 bladespireCourtyard.nodes[76726217] = BladeSpireTreasure({
     label = L['ogre_booty_treasure'],
     quest = 35568,
-    -- note = L['in_the_vault_note'], -- is it really needed?
+
     currencyID = 824
-}) -- Ogre Booty
+})
 
 bladespireThrone.nodes[31426704] = BladeSpireTreasure({
     label = L['gorrthoggs_personal_reserve_treasure'],
     quest = 35367,
     itemID = 113108
-}) -- Gorr'thogg's Personal Reserve
-
--------------------------------------------------------------------------------
---------------------------------- BATTLE PETS ---------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[68606460] = PetBattle({
     id = 87122,
     rewards = {Achievement({id = 9724, criteria = 27013})}
-}) -- Gargra
-
--------------------------------------------------------------------------------
------------------------------ WRITING IN THE SNOW -----------------------------
--------------------------------------------------------------------------------
+})
 
 local TatteredJournalPage = Collectible({
     id = 82833,
@@ -821,8 +798,8 @@ local TatteredJournalPage = Collectible({
     group = ns.groups.WRITING_IN_THE_SNOW,
     note = L['multiple_spawn_note'],
     rewards = {
-        Achievement({id = 9531, faction = 'Horde'}), -- Writing in the Snow
-        Achievement({id = 9530, faction = 'Alliance'}) -- Writing in the Snow
+        Achievement({id = 9531, faction = 'Horde'}),
+        Achievement({id = 9530, faction = 'Alliance'})
     }
 })
 
@@ -836,17 +813,13 @@ map.nodes[46411589] = TatteredJournalPage
 map.nodes[47891895] = TatteredJournalPage
 map.nodes[48541459] = TatteredJournalPage
 
--------------------------------------------------------------------------------
------------------------------- BREAKER OF CHAINS ------------------------------
--------------------------------------------------------------------------------
-
 local Slave = Class('Slave', Collectible, {
     scale = 1.1,
     group = ns.groups.BREAKER_OF_CHAINS,
     rewards = {
         Achievement({
             id = 9533,
-            criteria = ({id = 1, qty = true, suffix = L['slaves_freed']}) -- Breaker of Chains
+            criteria = ({id = 1, qty = true, suffix = L['slaves_freed']})
         })
     }
 })
@@ -881,10 +854,6 @@ map.nodes[40901168] = PrisonerCage
 map.nodes[39931658] = PrisonerCage
 map.nodes[37491793] = PrisonerCage
 
--------------------------------------------------------------------------------
--------------------------- DELECTABLE OGRE DELICACIES -------------------------
--------------------------------------------------------------------------------
-
 local Delicacy = Collectible({
     label = L['delectable_ogre_delicacies_label'],
     note = L['delectable_ogre_delicacies_note'],
@@ -893,7 +862,7 @@ local Delicacy = Collectible({
     group = ns.groups.DELECTABLE_OGRE_DELICACIES,
     requires = ns.requirement.Quest(35637),
     rewards = {
-        Achievement({id = 9534}) -- Delectable Ogre Delicacies
+        Achievement({id = 9534})
     }
 })
 
@@ -907,16 +876,12 @@ map.nodes[45281156] = Delicacy
 map.nodes[38231920] = Delicacy
 map.nodes[37691664] = Delicacy
 
--------------------------------------------------------------------------------
----------------------------------- VOIDTALON ----------------------------------
--------------------------------------------------------------------------------
-
 local Voidtalon = Collectible({
     icon = 1094600,
     label = L['edge_of_reality'],
     note = L['edge_of_reality_note'],
     rewards = {
-        Mount({id = 682, item = 121815}) -- Voidtalon of the Dark Star
+        Mount({id = 682, item = 121815})
     }
 })
 
@@ -925,17 +890,13 @@ map.nodes[52401818] = Voidtalon
 map.nodes[53801732] = Voidtalon
 map.nodes[48002740] = Voidtalon
 
--------------------------------------------------------------------------------
----------------------------------- FOLLOWERS ----------------------------------
--------------------------------------------------------------------------------
-
 map.nodes[65053951] = Collectible({
     id = 74977,
     icon = 132355,
     note = L['weaponsmith_na_shra_follower_note'],
     faction = 'Horde',
     rewards = {Follower({id = 179, icon = 132355})}
-}) -- Weaponsmith Na'Shra
+})
 
 map.nodes[65906080] = Collectible({
     id = 79607,
@@ -944,15 +905,15 @@ map.nodes[65906080] = Collectible({
     note = L['dagg_follower_note'],
     rewards = {Follower({id = 32, icon = 132320})},
     pois = {POI({39602800}), Path({65906080, 39602800})}
-}) -- Dagg
+})
 
 map.nodes[68001900] = Collectible({
-    label = '{quest:34464}', -- Mysterious Boots
+    label = '{quest:34464}',
     icon = 135932,
     group = ns.groups.GARRFOLLOWER,
     note = L['image_of_archmage_vargoth_follower_note'],
     rewards = {Quest({id = 34464}), Follower({id = 190, icon = 135932})}
-}) -- Image of Archmage Vargoth
+})
 
 map.nodes[52634042] = Collectible({
     id = 78208,
@@ -961,7 +922,7 @@ map.nodes[52634042] = Collectible({
     note = L['shadow_hunter_rala_follower_note'],
     faction = 'Horde',
     rewards = {Follower({id = 180, icon = 236179})}
-}) -- Shadow Hunter Rala
+})
 
 map.nodes[59453179] = Collectible({
     id = 79229,
@@ -970,23 +931,19 @@ map.nodes[59453179] = Collectible({
     note = L['gronnstalker_rokash_follower_note'],
     faction = 'Horde',
     rewards = {Follower({id = 183, icon = 236179})}
-}) -- Gronnstalker Rokash
-
--------------------------------------------------------------------------------
----------------------------------- SQUIRRELS ----------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[65177799] = ns.node.Squirrel({
     id = 88985,
-    rewards = {Achievement({id = 14728, criteria = 8})} -- To All the Squirrels Through Time and Space
-}) -- Frostfur Rat
+    rewards = {Achievement({id = 14728, criteria = 8})}
+})
 
 map.nodes[66277641] = ns.node.Squirrel({
     id = 88441,
-    rewards = {Achievement({id = 14728, criteria = 9})} -- To All the Squirrels Through Time and Space
-}) -- Icespine Hatchling
+    rewards = {Achievement({id = 14728, criteria = 9})}
+})
 
 map.nodes[64747906] = ns.node.Squirrel({
     id = 88427,
-    rewards = {Achievement({id = 14728, criteria = 10})} -- To All the Squirrels Through Time and Space
-}) -- Twilight Wasp
+    rewards = {Achievement({id = 14728, criteria = 10})}
+})

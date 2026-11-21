@@ -1,4 +1,3 @@
-
 local addonName, addonTable = ...
 
 local eventCounter = 0

@@ -1,4 +1,3 @@
-
 if select(2, UnitClass("player")) ~= "MONK" then return end
 
 local _, addon = ...
@@ -12,4 +11,3 @@ button:SetFlyProtect("type1", "spell", "type2", "spell")
 
 button:SetAttribute("spell", button.spell)
 button:SetAttribute("spell2", button.spell2)
-

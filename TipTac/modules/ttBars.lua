@@ -1,4 +1,3 @@
-
 local MOD_NAME = ...;
 
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");

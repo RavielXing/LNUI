@@ -1,4 +1,3 @@
-
 local addonName, T = ...;
 if not T._FatalError then
     StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
@@ -2049,4 +2048,3 @@ function D:LocalizeBindings ()
 end
 
 T._LoadedFiles["DCR_init.lua"] = "2.9.0-RC4";
-

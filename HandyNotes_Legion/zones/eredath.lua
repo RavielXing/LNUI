@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -20,59 +17,53 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-
 local map = Map({id = 882, settings = true})
-
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[27203000] = RareElite({
     id = 126869,
     quest = 48707,
     rewards = {Achievement({id = 12078, criteria = 37631})}
-}) -- Captain Faruq
+})
 
 map.nodes[30104020] = RareElite({
     id = 126887,
     quest = 48709,
     rewards = {
         Achievement({id = 12078, criteria = 37629}),
-        Pet({item = 153056, id = 2120}), -- Grasping Manifestation
-        Item({item = 153034}) -- Technique: Glyph of the Voidling
+        Pet({item = 153056, id = 2120}),
+        Item({item = 153034})
     }
-}) -- Ataxon
+})
 
 map.nodes[33704780] = RareElite({
     id = 126867,
     quest = 48705,
     rewards = {
         Achievement({id = 12078, criteria = 37633}),
-        Mount({item = 152844, id = 973}) -- Lambent Mana Ray
+        Mount({item = 152844, id = 973})
     }
-}) -- Venomtail Skyfin
+})
 
 map.nodes[35003710] = RareElite({
     id = 126885,
     quest = 48708,
     rewards = {Achievement({id = 12078, criteria = 37630})}
-}) -- Umbraliss
+})
 
 map.nodes[36005900] = RareElite({
     id = 126896,
     quest = 48711,
     rewards = {Achievement({id = 12078, criteria = 37627})}
-}) -- Herald of Chaos
+})
 
 map.nodes[36702390] = RareElite({
     id = 126865,
     quest = 48703,
     rewards = {
-        Achievement({id = 12078, criteria = 37635}), Toy({item = 153183}), -- Barrier Generator
-        Transmog({item = 153322, slot = L['shield']}) -- Eredath Vigilant's Shield
+        Achievement({id = 12078, criteria = 37635}), Toy({item = 153183}),
+        Transmog({item = 153322, slot = L['shield']})
     }
-}) -- Vigilant Thanos
+})
 
 map.nodes[38705570] = RareElite({
     id = 126860,
@@ -80,7 +71,7 @@ map.nodes[38705570] = RareElite({
     note = L['kaara_the_pale_note'],
     rewards = {Achievement({id = 12078, criteria = 37638})},
     pois = {POI({38615559})}
-}) -- Kaara the Pale
+})
 
 map.nodes[39106660] = RareElite({
     id = 126868,
@@ -88,16 +79,16 @@ map.nodes[39106660] = RareElite({
     note = L['turek_the_lucid_note'],
     rewards = {
         Achievement({id = 12078, criteria = 37632}),
-        Transmog({item = 153306, slot = L['1h_axe']}) -- Oronaar Miner's Piercer
+        Transmog({item = 153306, slot = L['1h_axe']})
     },
     pois = {POI({39106665})}
-}) -- Turek the Lucid
+})
 
 map.nodes[41101150] = RareElite({
     id = 126864,
     quest = 48702,
     rewards = {Achievement({id = 12078, criteria = 37636})}
-}) -- Feasel the Muffin Thief
+})
 
 map.nodes[43004810] = RareElite({
     id = 126898,
@@ -106,276 +97,268 @@ map.nodes[43004810] = RareElite({
     rewards = {
         Achievement({id = 12078, criteria = 37626}),
         Section(L['fel_spotted_egg_contains']),
-        Mount({item = 152840, id = 976}), -- Scintillating Mana Ray
-        Mount({item = 152841, id = 975}), -- Felglow Mana Ray
-        Mount({item = 152842, id = 974}), -- Vibrant Mana Ray
-        Mount({item = 152843, id = 906}), -- Darkspore Mana Ray
-        Pet({item = 153054, id = 2118}), -- Docile Skyfin
-        Pet({item = 153055, id = 2119}) -- Fel-Afflicted Skyfin
+        Mount({item = 152840, id = 976}),
+        Mount({item = 152841, id = 975}),
+        Mount({item = 152842, id = 974}),
+        Mount({item = 152843, id = 906}),
+        Pet({item = 153054, id = 2118}),
+        Pet({item = 153055, id = 2119})
     }
-}) -- Sabuul
+})
 
 map.nodes[43806040] = RareElite({
     id = 126862,
     quest = 48700,
     rewards = {
-        Achievement({id = 12078, criteria = 37637}), Toy({item = 153193}) -- Baarut the Brisk
+        Achievement({id = 12078, criteria = 37637}), Toy({item = 153193})
     }
-}) -- Baruut the Bloodthirsty
+})
 
 map.nodes[44507170] = RareElite({
     id = 122838,
     quest = 48692,
     rewards = {
         Achievement({id = 12078, criteria = 37654}),
-        Transmog({item = 153296, slot = L['1h_sword']}) -- Spectral Consul's Cutter
+        Transmog({item = 153296, slot = L['1h_sword']})
     }
-}) -- Shadowcaster Voruun
+})
 
 map.nodes[48104060] = RareElite({
     id = 126899,
     quest = 48713,
     rewards = {
         Achievement({id = 12078, criteria = 37625}),
-        Transmog({item = 153302, slot = L['1h_sword']}) -- Honed Jed'hin Scimitar
+        Transmog({item = 153302, slot = L['1h_sword']})
     }
-}) -- Jed'hin Champion Vorusk
+})
 
 map.nodes[48805200] = RareElite({
     id = 126913,
     quest = 48935,
     rewards = {
-        Achievement({id = 12078, criteria = 37617}), Item({item = 153203}) -- Ancient Fishing Line
+        Achievement({id = 12078, criteria = 37617}), Item({item = 153203})
     }
-}) -- Slithon the Last
+})
 
 map.nodes[49800930] = RareElite({
     id = 126912,
     quest = 48721,
     rewards = {
         Achievement({id = 12078, criteria = 37618}),
-        Mount({item = 152904, id = 980}) -- Acid Belcher
+        Mount({item = 152904, id = 980})
     }
-}) -- Skreeg the Devourer
+})
 
 map.nodes[52906760] = RareElite({
     id = 126815,
     quest = 48693,
     rewards = {Achievement({id = 12078, criteria = 37640})}
-}) -- Soultwisted Monstrosity
+})
 
 map.nodes[63806460] = RareElite({
     id = 126866,
     quest = 48704,
     rewards = {
-        Achievement({id = 12078, criteria = 37634}), Toy({item = 153183}), -- Barrier Generator
-        Transmog({item = 153323, slot = L['shield']}) -- Eredath Vigilant's Crest
+        Achievement({id = 12078, criteria = 37634}), Toy({item = 153183}),
+        Transmog({item = 153323, slot = L['shield']})
     }
-}) -- Vigilant Kuro
+})
 
 map.nodes[55506010] = RareElite({
     id = 126852,
     quest = 48695,
     rewards = {
         Achievement({id = 12078, criteria = 37639}),
-        Mount({item = 152814, id = 970}), -- Maddened Chaosrunner
-        Transmog({item = 153269, slot = L['1h_axe']}) -- Enclave Aspirant's Waraxe
+        Mount({item = 152814, id = 970}),
+        Transmog({item = 153269, slot = L['1h_axe']})
     }
-}) -- Wrangler Kravos
+})
 
 map.nodes[56901460] = RareElite({
     id = 126910,
     quest = 48720,
     rewards = {Achievement({id = 12078, criteria = 37619})}
-}) -- Commander Xethgar
+})
 
 map.nodes[57002780] = RareElite({
     id = 125497,
     quest = 48716,
     rewards = {
         Achievement({id = 12078, criteria = 37623}),
-        Transmog({item = 153269, slot = L['1h_axe']}) -- Enclave Aspirant's Axe
+        Transmog({item = 153269, slot = L['1h_axe']})
     }
-}) -- Overseer Y'Sorna
+})
 
 map.nodes[58903760] = RareElite({
     id = 124440,
     quest = 48714,
     rewards = {
         Achievement({id = 12078, criteria = 37624}),
-        Transmog({item = 153315, slot = L['2h_sword']}) -- Praetor's Ornamental Warblade
+        Transmog({item = 153315, slot = L['2h_sword']})
     }
-}) -- Overseer Y'Beda
+})
 
 map.nodes[61002980] = RareElite({
     id = 125498,
     quest = 48717,
     rewards = {
         Achievement({id = 12078, criteria = 37622}),
-        Transmog({item = 153257, slot = L['1h_mace']}) -- Isolon Anchorite's Gavel
+        Transmog({item = 153257, slot = L['1h_mace']})
     }
-}) -- Overseer Y'Morna
+})
 
 map.nodes[61405040] = RareElite({
     id = 126900,
     quest = 48718,
     rewards = {
-        Achievement({id = 12078, criteria = 37621}), Toy({item = 153179}), -- Blue Conservatory Scroll
-        Toy({item = 153181}), -- Red Conservatory Scroll
-        Toy({item = 153180}), -- Yellow Conservatory Scroll
-        Transmog({item = 153309, slot = L['1h_mace']}) -- Unyielding Peacekeeper's Mace
+        Achievement({id = 12078, criteria = 37621}), Toy({item = 153179}),
+        Toy({item = 153181}),
+        Toy({item = 153180}),
+        Transmog({item = 153309, slot = L['1h_mace']})
     }
-}) -- Instructor Tarahna
+})
 
 map.nodes[66812841] = RareElite({
     id = 126908,
     quest = 48719,
     rewards = {Achievement({id = 12078, criteria = 37620})},
     pois = {POI({63912958})}
-}) -- Zul'tan the Numerous
+})
 
 map.nodes[70204600] = RareElite({
     id = 126889,
     quest = 48710,
     rewards = {
         Achievement({id = 12078, criteria = 37628}),
-        Transmog({item = 153292, slot = L['staff']}) -- Spectral Censorite's Spire
+        Transmog({item = 153292, slot = L['staff']})
     }
-}) -- Sorolis the Ill-Fated
-
--------------------------------------------------------------------------------
----------------------------------- TREASURES ----------------------------------
--------------------------------------------------------------------------------
+})
 
 map.nodes[40205140] = Treasure({
     quest = 48747,
-    requires = ns.requirement.Quest(47994), -- Forming a Bond (Lightforged Warframe)
+    requires = ns.requirement.Quest(47994),
     note = L['lightforged_warframe_treasure_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37598}),
-        Transmog({item = 153328, slot = L['dagger']}) -- Mystic Wakener's Shiv
+        Transmog({item = 153328, slot = L['dagger']})
     }
-}) -- Void-Tinged Chest
+})
 
 map.nodes[43400450] = Treasure({
     quest = 48743,
-    requires = ns.requirement.Quest(47994), -- Forming a Bond (Lightforged Warframe)
+    requires = ns.requirement.Quest(47994),
     note = L['lightforged_warframe_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37595})}
-}) -- Eredar Treasure Cache
+})
 
 map.nodes[50603840] = Treasure({
     quest = 48744,
-    requires = ns.requirement.Quest(47287), -- The Vindicaar Matrix Core (Light's Judgement)
+    requires = ns.requirement.Quest(47287),
     note = L['lights_judgement_treasure_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37596}),
-        Transmog({item = 153325, slot = L['shield']}) -- Eredath Vigilant's Redoubt
+        Transmog({item = 153325, slot = L['shield']})
     }
-}) -- Chest of Ill-Gotten Gains
+})
 
 map.nodes[62207120] = Treasure({
     quest = 48745,
-    requires = ns.requirement.Quest(47287), -- The Vindicaar Matrix Core (Light's Judgement)
+    requires = ns.requirement.Quest(47287),
     note = L['lights_judgement_treasure_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37597}),
-        Transmog({item = 153286, slot = L['cloth']}) -- Augari Wakener's Cuffs
+        Transmog({item = 153286, slot = L['cloth']})
     }
-}) -- Student's Surprising Surplus
+})
 
 map.nodes[40806980] = Treasure({
     quest = 49153,
-    requires = ns.requirement.Quest(48107), -- The Sigil of Awakening (Shroud of Arcane Echoes)
+    requires = ns.requirement.Quest(48107),
     note = L['shroud_of_arcane_echoes_treasures_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37957}),
-        Transmog({item = 153281, slot = L['cloth']}) -- Augari Wakener's Handwraps
+        Transmog({item = 153281, slot = L['cloth']})
     }
-}) -- Augari Goods
+})
 
 map.nodes[62202240] = Treasure({
     quest = 49151,
-    requires = ns.requirement.Quest(48107), -- The Sigil of Awakening (Shroud of Arcane Echoes)
+    requires = ns.requirement.Quest(48107),
     note = L['shroud_of_arcane_echoes_treasures_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37956}),
-        Transmog({item = 153282, slot = L['cloth']}) -- Augari Wakener's Leggings
+        Transmog({item = 153282, slot = L['cloth']})
     }
-}) -- Secret Augari Chest
+})
 
 map.nodes[70602730] = Treasure({
     quest = 49129,
-    requires = ns.requirement.Quest(48107), -- The Sigil of Awakening (Shroud of Arcane Echoes)
+    requires = ns.requirement.Quest(48107),
     note = L['shroud_of_arcane_echoes_treasures_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37955}),
-        Transmog({item = 153280, slot = L['cloth']}) -- Augari Wakener's Circlet
+        Transmog({item = 153280, slot = L['cloth']})
     }
-}) -- Augari-Runed Chest
+})
 
 map.nodes[27304010] = Treasure({
     quest = 48750,
     note = L['goblin_glider_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37601})},
     pois = {POI({30204400}), Path({30204400, 27304010})}
-}) -- Shattered House Chest
+})
 
 map.nodes[43395443] = Treasure({
     quest = 48751,
     note = L['goblin_glider_treasure_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37602}),
-        Transmog({item = 153313, slot = L['2h_sword']}) -- Praetor's Ornamental Claymore
+        Transmog({item = 153313, slot = L['2h_sword']})
     },
     pois = {POI({45105310}), Path({45105310, 43395443})}
-}) -- Doomseeker's Treasure
+})
 
 map.nodes[70305976] = Treasure({
     quest = 48748,
     note = L['goblin_glider_treasure_note'],
     rewards = {
         Achievement({id = 12074, criteria = 37599}),
-        Transmog({item = 153279, slot = L['cloth']}) -- Augari Wakener's Cord
+        Transmog({item = 153279, slot = L['cloth']})
     },
     pois = {POI({68075723}), Path({68075723, 70305976})}
-}) -- Augari Secret Stash
+})
 
 map.nodes[57027686] = Treasure({
     quest = 48749,
     rewards = {
         Achievement({id = 12074, criteria = 37600}),
-        Transmog({item = 153267, slot = L['1h_axe']}) -- Enclave Aspirant's Hatchet
+        Transmog({item = 153267, slot = L['1h_axe']})
     },
     pois = {POI({57087407}), Path({57087407, 57117525, 57627617, 57027686})}
-}) -- Desperate Eredar's Cache
-
--------------------------------------------------------------------------------
---------------------------------- DAILY CHESTS --------------------------------
--------------------------------------------------------------------------------
+})
 
 local AECache = Class('AECache', Treasure, {
     group = ns.groups.ANCIENT_EREDAR_CACHE,
     label = L['ancient_eredar_cache'],
     note = L['ancient_eredar_cache_note'],
-    requires = ns.requirement.Quest(48107), -- The Sigil of Awakening
+    requires = ns.requirement.Quest(48107),
     rewards = {
-        Transmog({item = 153331, slot = L['plate']}), -- Eredath Lightseeker's Helmet
-        Transmog({item = 153334, slot = L['plate']}), -- Eredath Lightseeker's Spaulders
-        Transmog({item = 153332, slot = L['plate']}), -- Eredath Lightseeker's Chestpiece
-        Transmog({item = 153333, slot = L['plate']}), -- Eredath Lightseeker's Waistplate
-        Transmog({item = 153330, slot = L['plate']}), -- Eredath Lightseeker's Greaves
-        Transmog({item = 153337, slot = L['plate']}), -- Eredath Lightseeker's Treads
-        Transmog({item = 153336, slot = L['plate']}), -- Eredath Lightseeker's Armguards
-        Transmog({item = 153335, slot = L['plate']}), -- Eredath Lightseeker's Handguards
-        Transmog({item = 153271, slot = L['cloth']}), -- Forgotten Conservatory Helm
-        Transmog({item = 153276, slot = L['cloth']}), -- Forgotten Conservatory Amice
-        Transmog({item = 153288, slot = L['cloth']}), -- Forgotten Conservatory Robes
-        Transmog({item = 153270, slot = L['cloth']}), -- Forgotten Conservatory Sash
-        Transmog({item = 153273, slot = L['cloth']}), -- Forgotten Conservatory Leggings
-        Transmog({item = 153275, slot = L['cloth']}), -- Forgotten Conservatory Slippers
-        Transmog({item = 153277, slot = L['cloth']}), -- Forgotten Conservatory Wristwraps
-        Transmog({item = 153272, slot = L['cloth']}) -- Forgotten Conservatory Gloves
+        Transmog({item = 153331, slot = L['plate']}),
+        Transmog({item = 153334, slot = L['plate']}),
+        Transmog({item = 153332, slot = L['plate']}),
+        Transmog({item = 153333, slot = L['plate']}),
+        Transmog({item = 153330, slot = L['plate']}),
+        Transmog({item = 153337, slot = L['plate']}),
+        Transmog({item = 153336, slot = L['plate']}),
+        Transmog({item = 153335, slot = L['plate']}),
+        Transmog({item = 153271, slot = L['cloth']}),
+        Transmog({item = 153276, slot = L['cloth']}),
+        Transmog({item = 153288, slot = L['cloth']}),
+        Transmog({item = 153270, slot = L['cloth']}),
+        Transmog({item = 153273, slot = L['cloth']}),
+        Transmog({item = 153275, slot = L['cloth']}),
+        Transmog({item = 153277, slot = L['cloth']}),
+        Transmog({item = 153272, slot = L['cloth']})
     }
 })
 
@@ -470,13 +453,11 @@ map.nodes[48704980] = AEC6
 map.nodes[50605580] = AEC6
 map.nodes[59305870] = AEC6
 
--------------------------------------------------------------------------------
-
 local VSCache = Class('VSCache', Treasure, {
     group = ns.groups.VOID_SEEPED_CACHE,
     label = L['void_seeped_cache'],
     note = L['void_seeped_cache_note'],
-    requires = ns.requirement.Quest(48107) -- The Sigil of Awakening
+    requires = ns.requirement.Quest(48107)
 })
 
 local VSC1 = VSCache({quest = 48361, icon = 'chest_pk'})
@@ -514,13 +495,9 @@ map.nodes[33602380] = VSC2
 map.nodes[34102070] = VSC2
 map.nodes[32502140] = VSC2
 
--------------------------------------------------------------------------------
--------------------------- ANOMALOUS ANIMALS OF ARGUS -------------------------
--------------------------------------------------------------------------------
-
-map.nodes[67604400] = ns.node.AnomalousAnimal(128013, 7) -- Bucky
-map.nodes[69805200] = ns.node.AnomalousAnimal(128014, 8) -- Snozz
-map.nodes[60007100] = ns.node.AnomalousAnimal(128015, 9) -- Gloamwing
-map.nodes[35805400] = ns.node.AnomalousAnimal(128016, 10) -- Shadeflicker
-map.nodes[31803160] = ns.node.AnomalousAnimal(128017, 11) -- Corrupted Blood of Argus
-map.nodes[74603620] = ns.node.AnomalousAnimal(128018, 12) -- Mar'cuus
+map.nodes[67604400] = ns.node.AnomalousAnimal(128013, 7)
+map.nodes[69805200] = ns.node.AnomalousAnimal(128014, 8)
+map.nodes[60007100] = ns.node.AnomalousAnimal(128015, 9)
+map.nodes[35805400] = ns.node.AnomalousAnimal(128016, 10)
+map.nodes[31803160] = ns.node.AnomalousAnimal(128017, 11)
+map.nodes[74603620] = ns.node.AnomalousAnimal(128018, 12)

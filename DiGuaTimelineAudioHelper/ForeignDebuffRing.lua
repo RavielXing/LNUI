@@ -1,4 +1,3 @@
-
 local addonName, addonTable = ...
 
 local RING_PATH = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Ring_20px.tga"

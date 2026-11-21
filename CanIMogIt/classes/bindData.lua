@@ -1,4 +1,3 @@
-
 CanIMogIt.BindData = {}
 CanIMogIt.BindData.__index = CanIMogIt.BindData
 

@@ -1,4 +1,3 @@
-
 local buttons = {}
 
 function MerchantFrame_CIMIUpdateIcon(self)

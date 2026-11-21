@@ -1,7 +1,15 @@
 BuildEnv(...)
 
+-- 浏览页的申请操作：设置页“强制清空所有申请”，以及满5条时双击第6支的“取消一条再申请”。
+-- 跟BrowseMenu.lua一样，只给BrowsePanel挂方法，加载在BrowsePanel之后。
+
+-- 取消时算“还挂着”的申请：已申请、收到邀请还没回，以及队伍申请还在等职责确认的。
+-- 接受了邀请正在进组的不动，已经结束的（被拒、超时、取消过）也不用动。
 local CANCELABLE_STATUS = { applied = true, invited = true }
 
+-- 设置页“强制清空所有申请”：申请卡住（一直算“正在申请”，申请和建队都被挡）时，不用退到角色选择就能清掉。
+-- 只取消申请，自己挂的活动不碰。先把每条都读一遍，有一条读不到（secret）就一条都不动，免得清一半。
+-- 取消是发给服务端的，回来的状态更新照常刷列表和申请按钮。结果在聊天框说一行。
 function BrowsePanel:CancelAllApplications()
     if not (C_LFGList.GetApplications and C_LFGList.CancelApplication) then
         System:Log(L['这个版本没有取消申请的接口'])
@@ -38,8 +46,10 @@ function BrowsePanel:CancelAllApplications()
     System:Log(format(L['已清空%d条申请'], #ids))
 end
 
+-- 替换取消发出后多少秒内再双击只提示“还在取消中”，超时就当没这回事（事件丢了也不会一直挡着）。
 local REPLACE_CANCEL_GUARD = 10
 
+-- 申请满5条时挑“剩余时间最短”的那条（最早申请的）。读不到任何一条（secret）就不挑，整次不做。
 local function PickEarliestExpiring()
     local apps = C_LFGList.GetApplications()
     if type(apps) ~= 'table' or issecrettable(apps) then
@@ -49,6 +59,7 @@ local function PickEarliestExpiring()
     for i = 1, #apps do
         local id = apps[i]
         local _, appStatus, pendingStatus, appDuration = C_LFGList.GetApplicationInfo(id)
+        -- 时长也得在判真假之前挡：对secret判真假本身就报错。
         if issecretvalue(id) or issecretvalue(appStatus) or issecretvalue(pendingStatus) or issecretvalue(appDuration) then
             return nil
         end
@@ -61,6 +72,7 @@ local function PickEarliestExpiring()
     return pickId, pickDuration
 end
 
+-- 要取消的那条申请的活动名（不用标题：可能被暴雪隐藏）。对象不在列表里就按搜索结果的活动ID现取，都读不到给'?'。
 local function ApplicationActivityName(id)
     local activity = LfgService:GetActivity(id)
     local name = activity and activity:GetName()
@@ -81,16 +93,19 @@ local function ApplicationActivityName(id)
     return '?'
 end
 
+-- 满5条时双击：确认后取消剩余时间最短的那条，不自动连申。名额没空出来前再双击只提示。
 function BrowsePanel:OfferReplaceApplication(activity, reason)
     if not (C_LFGList.GetApplications and C_LFGList.CancelApplication) then
         Restriction:NotifyBlocked(reason)
         return
     end
+    -- 满额时也可能同时有邀请在等；先按双击原有的检查走一遍，别把邀请/职责确认晾着。
     local ok, stateReason = self:CheckQuickApplyState()
     if not ok then
         Restriction:NotifyBlocked(stateReason)
         return
     end
+    -- 双击的这支本来就申请不了（申请过、下架、满员、自己在里面）就别让玩家白取消一条，照原样给原因。
     ok, stateReason = self:CheckQuickApplyTarget(activity)
     if not ok then
         Restriction:NotifyBlocked(stateReason)
@@ -111,12 +126,14 @@ function BrowsePanel:OfferReplaceApplication(activity, reason)
         Restriction:NotifyBlocked(reason)
         return
     end
+    -- 框里写的是要取消的那条，不是双击的这支。
     local name = ApplicationActivityName(id)
     UI:CallMessageDialog(format(L['申请已满，要取消剩余时间最短的一条吗？\n%s（还剩%s）\n取消后等名额空出来再双击申请。'],
         name, SecondsToTime(duration, false, false, 1)), function(accepted)
         if not accepted then
             return
         end
+        -- 框开着的时候别的申请被拒或超时了，名额已经空出来，就别再多取消一条。
         local _, numActive = C_LFGList.GetNumApplications()
         if not issecretvalue(numActive) and type(numActive) == 'number' and numActive < MAX_LFG_LIST_APPLICATIONS then
             System:Log(L['已经有空名额了，直接双击申请'])

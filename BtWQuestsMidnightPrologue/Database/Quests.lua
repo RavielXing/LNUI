@@ -1,4 +1,3 @@
-
 BtWQuestsDatabase:AddQuestsTable({
     [90759] = {
         name = "The Cult Within",

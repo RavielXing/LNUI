@@ -10,7 +10,7 @@ local defaults = {
 
 function core:init(event, name)
     if name == "Blizzard_PlayerSpells" then
-        -- add cancel/delete button to loadouts
+
         local ls = PlayerSpellsFrame.TalentsFrame.LoadSystem
         local f = ls.Dropdown
         f.OnMenuOpened = function(dropdown)

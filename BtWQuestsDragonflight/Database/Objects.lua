@@ -1,4 +1,3 @@
-
 BtWQuestsDatabase:AddObjectsTable({
     [376451] = {
         name = "Bronze Stopwatch",

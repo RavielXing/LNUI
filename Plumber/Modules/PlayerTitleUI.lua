@@ -2,7 +2,6 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 
-
 local GetNumTitles = GetNumTitles;
 local IsTitleKnown = IsTitleKnown;
 local GetTitleName = GetTitleName;
@@ -10,7 +9,6 @@ local GetCurrentTitle = GetCurrentTitle;
 local find = string.find;
 local lower = string.lower;
 local strtrim = strtrim;
-
 
 local Module = {};
 local TitleDataProvider = {};
@@ -20,7 +18,6 @@ local Manager;
 local OriginalUpdateFunc;
 
 local STRIPE_COLOR = {r = 0.9, g = 0.9, b = 1};
-
 
 local SortFunc = {};
 do
@@ -32,7 +29,6 @@ do
 		return a.id < b.id
 	end
 end
-
 
 local GetTitles = {};
 do
@@ -118,8 +114,7 @@ do
 	end
 end
 
-
-do  --TitleDataProvider
+do
 	function TitleDataProvider:ClearKnownTitles()
 		self.knownTitles = nil;
 	end
@@ -158,9 +153,8 @@ do  --TitleDataProvider
 	end
 end
 
-
 local FilterButtonMixin = {};
-do  --Filter
+do
 	Module.showEarned = true;
 	Module.showUnearned = false;
 
@@ -172,19 +166,17 @@ do  --Filter
 		},
 
 		onMenuClosedCallback = function()
-			--Reset the filter if the user closes the filter without selecting any criteria
+
 			if not (Module.showEarned or Module.showUnearned) then
 				Module:ResetFilter();
 			end
 		end,
 	};
 
-	--API.TranslateContextMenu
-
 	function FilterButtonMixin:SetVisual(id)
-		if id == 1 then      --Hollow Grey
+		if id == 1 then
 			self.Icon:SetTexCoord(0.5, 0.75, 0, 0.25);
-		elseif id == 2 then  --Solid Yellow
+		elseif id == 2 then
 			self.Icon:SetTexCoord(0, 0.25, 0, 0.25);
 		end
 		self.visualID = id;
@@ -239,9 +231,8 @@ do  --Filter
 		self:SetScript("OnMouseUp", self.OnMouseUp);
 		self.Icon:SetAlpha(0.67);
 		self:SetVisual(1);
-		self:SetHitRectInsets(-2, -2, -4, 0);   --Extend the hitbox to 24x24
+		self:SetHitRectInsets(-2, -2, -4, 0);
 	end
-
 
 	function Module:ResetFilter()
 		if self.getTitleFunc ~= GetTitles.Earned then
@@ -266,7 +257,7 @@ do  --Filter
 				self.getTitleFunc = GetTitles.Unearned;
 				valid = true;
 			else
-				--Don't update if none of the criteria is selected
+
 				self.getTitleFunc = GetTitles.None;
 				valid = false;
 			end
@@ -289,7 +280,6 @@ do  --Filter
 	end
 end
 
-
 function Module:Init()
 	self.Init = nil;
 
@@ -299,7 +289,6 @@ function Module:Init()
 
 	Manager = PaperDollFrame.TitleManagerPane;
 
-
 	local rightOffset = 28;
 
 	Header = CreateFrame("Frame", nil, Manager);
@@ -307,10 +296,8 @@ function Module:Init()
 	Header:SetPoint("TOPRIGHT", Manager, "TOPRIGHT", -8 + rightOffset, -2);
 	Header:SetHeight(20);
 
-	--debugBG
 	local bg = Header:CreateTexture(nil, "BACKGROUND");
 	bg:SetAllPoints(true);
-	--bg:SetColorTexture(1, 0, 0, 0.5);
 
 	Header:SetScript("OnShow", function()
 
@@ -324,9 +311,8 @@ function Module:Init()
 		Module:ResetFilter();
 	end);
 
-
 	Searchbox = CreateFrame("EditBox", nil, Header, "SearchBoxTemplate");
-	Searchbox:SetSize(160, 20); --160 184
+	Searchbox:SetSize(160, 20);
 	Searchbox:SetPoint("TOPLEFT", Header, "TOPLEFT", 0, 0);
 
 	Searchbox:SetScript("OnTextChanged", function(_self, userInput)
@@ -344,7 +330,6 @@ function Module:Init()
 		end
 	end);
 
-
 	FilterButton = CreateFrame("Button", nil, Header);
 
 	FilterButton:SetSize(20, 20);
@@ -359,8 +344,6 @@ function Module:Init()
 	API.Mixin(FilterButton, FilterButtonMixin);
 	FilterButton:OnLoad();
 
-
-	--3rd Party Addon Skin
 	API.SetupSkinExternal(Searchbox);
 end
 
@@ -369,7 +352,6 @@ function Module:SetSearchboxInstructions(text)
 	Searchbox.Instructions:SetText(text);
 	Searchbox.instructionText = text;
 end
-
 
 local function TitlesPane_UpdateScrollBox()
 	local dataProvider = CreateDataProvider();
@@ -427,8 +409,7 @@ local function TitlesPane_InitButton(button, elementData)
 	end
 end
 
-
-local PROCESS_PER_SEC = 600;    --10 per frame, fps 60
+local PROCESS_PER_SEC = 600;
 
 local function OnUpdate_Search(self, elapsed)
 	if TitleDataProvider.knownTitles then
@@ -492,7 +473,6 @@ function Module:SearchByKeyword(keyword)
 	end
 end
 
-
 local function Override_TitlesPane_Update()
 	if Header.isSearching then
 		return
@@ -514,7 +494,7 @@ local function Override_TitlesPane_Update()
 		table.sort(titles, SortFunc.Alphabet);
 
 		if showRemoveTitle then
-			--Don't add "No Title" button if the filter is set to "unearned" only
+
 			titles[1].name = PLAYER_TITLE_NONE;
 			titles[1].id = -1;
 			titles[1].earned = true;
@@ -549,7 +529,6 @@ function Module:UpdateIfShown()
 	end
 end
 
-
 function Module:EnableModule(state)
 	if state and not self.enabled then
 		self.enabled = true;
@@ -564,9 +543,7 @@ function Module:EnableModule(state)
 		Manager.ScrollBox:SetPoint("TOPLEFT", Manager, "TOPLEFT", 0, -22);
 		Manager.ScrollBox:SetPoint("BOTTOMRIGHT", Manager, "BOTTOMRIGHT", -4, 4);
 
-		--!Override Global API!
 		_G.PaperDollTitlesPane_Update = Override_TitlesPane_Update;
-		--_G.PaperDollTitlesPane_InitButton = TitlesPane_InitButton;
 
 		local view = Manager.ScrollBox:GetView();
 		view:SetElementInitializer("PlayerTitleButtonTemplate", function(button, elementData)
@@ -574,15 +551,6 @@ function Module:EnableModule(state)
 		end);
 
 		self:ResetFilter();
-		--[[
-		local function TitleButton_OnClick(self)
-			if self.titleId == -1 or IsTitleKnown(self.titleId) then
-				PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF);
-				SetCurrentTitle(self.titleId);
-			end
-		end
-		_G.PlayerTitleButton_OnClick = TitleButton_OnClick;
-		--]]
 
 	elseif (not state) and self.enabled then
 		self.enabled = nil;
@@ -605,9 +573,6 @@ function Module:EnableModule(state)
 	end
 end
 
-
-
-
 local function EnableModule(state)
 	Module:EnableModule(state);
 end
@@ -628,138 +593,3 @@ do
 
 	addon.ControlCenter:AddModule(moduleData);
 end
-
-
-
-
---Unused. Investigating the Title Spam since 11.0.5
---[[
-local PLAYER_NAME;
-
-local EL = CreateFrame("Frame");
-EL.titleStatus = {};
-EL.numTitles = 0;
-
-function EL:OnUpdate(elapsed)
-	self.t = self.t + elapsed;
-	if self.t >= 0.5 then
-		self.t = nil;
-		self:SetScript("OnUpdate", nil);
-		self:CheckStatusChange();
-	end
-end
-
-function EL:RequestUpdateTitleStatus()
-	self.t = 0;
-	self:SetScript("OnUpdate", self.OnUpdate);
-end
-
-function EL:CacheTitleStatus()
-	local numTitles = GetNumTitles() or 0;
-	if numTitles ~= self.numTitles then
-		self.numTitles = numTitles;
-		self.titleStatus = {};
-		for i = 1, numTitles do
-			self.titleStatus[i] = IsTitleKnown(i);
-		end
-	end
-end
-
-function EL:CheckStatusChange()
-	local isKnown;
-	local changes = {};
-	local n = 0;
-
-	for i = 1, self.numTitles do
-		isKnown = IsTitleKnown(i);
-		if self.titleStatus[i] ~= isKnown then
-			self.titleStatus[i] = isKnown;
-			n = n + 1;
-			if isKnown then
-				changes[n] = i;
-			else
-				changes[n] = -i;
-			end
-		end
-	end
-
-	if n > 0 then
-		self:DisplayTitleChange(changes);
-	end
-end
-
-local function GetFormattedTitle(id)
-	--CharacterFrame uses UnitPVPName to get titled name
-	local name = GetTitleName(id);
-	if name then
-		if find(name, " $") then
-			return name .. PLAYER_NAME
-		else
-			return PLAYER_NAME .. ", " .. name
-		end
-	end
-	return ""
-end
-
-local function DisplayChatMessage(text, r, g, b)
-	r = r or 1;
-	g = g or 1;
-	b = b or 0;
-	DEFAULT_CHAT_FRAME:AddMessage(text, r, g, b);   --Default System Messages: FFFF00
-end
-
-function EL:DisplayTitleChange(changes)
-	local maxShown = 10;
-	local numAdded = 0;
-
-	for i, id in ipairs(changes) do
-		if id > 0 then
-			numAdded = numAdded + 1;
-			DisplayChatMessage(string.format(NEW_TITLE_EARNED, GetFormattedTitle(id)))
-		elseif id < 0 then
-			DisplayChatMessage(string.format(OLD_TITLE_LOST, GetFormattedTitle(-id)))
-		end
-		if numAdded > maxShown then
-			local overflow = #changes - maxShown;
-			DisplayChatMessage(string.format(LFG_LIST_AND_MORE, overflow))
-			break
-		end
-	end
-end
-
-
-function EL:ListenEvents(state)
-	if state then
-		self:RegisterUnitEvent("KNOWN_TITLES_UPDATE", "player");
-		self:RegisterUnitEvent("UNIT_NAME_UPDATE", "player");
-		self:SetScript("OnEvent", self.OnEvent);
-	else
-		self:UnregisterEvent("KNOWN_TITLES_UPDATE");
-		self:UnregisterEvent("UNIT_NAME_UPDATE");
-	end
-end
-
-function EL:OnEvent(event, ...)
-	if event == "PLAYER_ENTERING_WORLD" then
-		PLAYER_NAME = UnitName("player");
-		self:UnregisterEvent(event);
-		self:CacheTitleStatus();
-	elseif event == "KNOWN_TITLES_UPDATE" then
-		self:RequestUpdateTitleStatus();
-	end
-end
-
-EL:ListenEvents(true);
-EL:RegisterEvent("PLAYER_ENTERING_WORLD");
-
-
-local match = string.match;
-local MATCH_TITLE = string.gsub(NEW_TITLE_EARNED or "You have earned the title '%s'.", "%%s", "%(.+%)");
-
-local function RemoveTitleAnnouncement(self, event, text)
-	if text and match(text, MATCH_TITLE) then
-		return true
-	end
-end
-ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", RemoveTitleAnnouncement)
---]]

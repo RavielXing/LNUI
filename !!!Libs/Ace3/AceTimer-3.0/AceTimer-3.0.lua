@@ -1,4 +1,3 @@
-
 local MAJOR, MINOR = "AceTimer-3.0", 17
 local AceTimer, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
@@ -7,6 +6,7 @@ AceTimer.activeTimers = AceTimer.activeTimers or {}
 local activeTimers = AceTimer.activeTimers
 
 local type, unpack, next, error, select = type, unpack, next, error, select
+
 local GetTime, C_TimerAfter = GetTime, C_Timer.After
 
 local function new(self, loop, func, delay, ...)
@@ -29,14 +29,17 @@ local function new(self, loop, func, delay, ...)
 	timer.callback = function()
 		if not timer.cancelled then
 			if type(timer.func) == "string" then
+
 				timer.object[timer.func](timer.object, unpack(timer, 1, timer.argsCount))
 			else
 				timer.func(unpack(timer, 1, timer.argsCount))
 			end
 
 			if timer.looping and not timer.cancelled then
+
 				local time = GetTime()
 				local ndelay = timer.delay - (time - timer.ends)
+
 				if ndelay < 0.01 then ndelay = 0.01 end
 				C_TimerAfter(ndelay, timer.callback)
 				timer.ends = time + ndelay
@@ -108,9 +111,11 @@ function AceTimer:TimeLeft(id)
 end
 
 if oldminor and oldminor < 10 then
+
 	AceTimer.frame:SetScript("OnUpdate", nil)
 	AceTimer.frame:SetScript("OnEvent", nil)
 	AceTimer.frame:UnregisterAllEvents()
+
 	for object,timers in next, AceTimer.selfs do
 		for handle,timer in next, timers do
 			if type(timer) == "table" and timer.callback then
@@ -120,6 +125,7 @@ if oldminor and oldminor < 10 then
 				else
 					newTimer = AceTimer.ScheduleTimer(timer.object, timer.callback, timer.when - GetTime(), timer.arg)
 				end
+
 				activeTimers[newTimer] = nil
 				activeTimers[handle] = newTimer
 				newTimer.handle = handle
@@ -130,13 +136,16 @@ if oldminor and oldminor < 10 then
 	AceTimer.hash = nil
 	AceTimer.debug = nil
 elseif oldminor and oldminor < 17 then
+
 	AceTimer.inactiveTimers = nil
 	AceTimer.frame = nil
 	local oldTimers = AceTimer.activeTimers
+
 	AceTimer.activeTimers = {}
 	activeTimers = AceTimer.activeTimers
 	for handle, timer in next, oldTimers do
 		local newTimer
+
 		local duration, elapsed = timer:GetDuration(), timer:GetElapsed()
 		timer:GetParent():Stop()
 		if timer.looping then
@@ -144,6 +153,7 @@ elseif oldminor and oldminor < 17 then
 		else
 			newTimer = AceTimer.ScheduleTimer(timer.object, timer.func, duration - elapsed, unpack(timer.args, 1, timer.argsCount))
 		end
+
 		activeTimers[newTimer] = nil
 		activeTimers[handle] = newTimer
 		newTimer.handle = handle

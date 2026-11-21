@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
@@ -15,18 +12,12 @@ local Transmog = ns.reward.Transmog
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
--------------------------------------------------------------------------------
-
 local map = Map({id = 108, settings = true})
-
--------------------------------------------------------------------------------
------------------------------------- RARES ------------------------------------
--------------------------------------------------------------------------------
 
 map.nodes[49407100] = Rare({
     id = 18689,
     rewards = {
-        Achievement({id = 1312, criteria = 4509}) -- Bloody Rare
+        Achievement({id = 1312, criteria = 4509})
     },
     pois = {
         POI({
@@ -40,19 +31,19 @@ map.nodes[49407100] = Rare({
             39636817, 38976784, 38536715, 38186656, 37546655
         })
     }
-}) -- Crippler
+})
 
 local Jurim = Class('jurim', Rare, {
     id = 18686,
     fgroup = 'jurim',
     rewards = {
-        Achievement({id = 1312, criteria = 4510}), -- Bloody Rare
-        Transmog({item = 31236, slot = L['cloth']}), -- Grim Slippers
-        Transmog({item = 31235, slot = L['leather']}), -- Grim Boots
-        Transmog({item = 31233, slot = L['mail']}), -- Grim Greaves
-        Transmog({item = 31232, slot = L['plate']}) -- Grim Sabatons
+        Achievement({id = 1312, criteria = 4510}),
+        Transmog({item = 31236, slot = L['cloth']}),
+        Transmog({item = 31235, slot = L['leather']}),
+        Transmog({item = 31233, slot = L['mail']}),
+        Transmog({item = 31232, slot = L['plate']})
     }
-}) -- Doomsayer Jurim
+})
 
 map.nodes[64493941] = Jurim({
     pois = {
@@ -75,7 +66,7 @@ map.nodes[49812524] = Jurim({
             44312607, 43662623, 43062655, 42392660, 41802630, 41322585
         })
     }
-}) -- confirmed
+})
 map.nodes[35893990] = Jurim({
     pois = {
         Path({
@@ -90,13 +81,13 @@ local Okrek = Class('okrek', Rare, {
     id = 18685,
     fgroup = 'okrek',
     rewards = {
-        Achievement({id = 1312, criteria = 4520}), -- Bloody Rare
-        Transmog({item = 31231, slot = L['cloth']}), -- Feathered Sash
-        Transmog({item = 31229, slot = L['leather']}), -- Feathered Waistband
-        Transmog({item = 31228, slot = L['mail']}), -- Feathered Belt
-        Transmog({item = 31227, slot = L['plate']}) -- Feathered Girdle
+        Achievement({id = 1312, criteria = 4520}),
+        Transmog({item = 31231, slot = L['cloth']}),
+        Transmog({item = 31229, slot = L['leather']}),
+        Transmog({item = 31228, slot = L['mail']}),
+        Transmog({item = 31227, slot = L['plate']})
     }
-}) -- Okrek
+})
 
 map.nodes[56556849] = Okrek({
     pois = {
@@ -110,10 +101,6 @@ map.nodes[58922406] = Okrek()
 map.nodes[49601822] = Okrek()
 map.nodes[31044312] = Okrek()
 
--------------------------------------------------------------------------------
--------------------------------- OUTLAND SAFARI -------------------------------
--------------------------------------------------------------------------------
-
 map.nodes[57805500] = Safari.FlayerYoungling({
     pois = {
         POI({
@@ -123,7 +110,7 @@ map.nodes[57805500] = Safari.FlayerYoungling({
             68005140, 68005160, 78405300, 79804780
         })
     }
-}) -- Flayer Youngling
+})
 
 map.nodes[36605180] = Safari.Rat({
     pois = {
@@ -134,7 +121,7 @@ map.nodes[36605180] = Safari.Rat({
             53602960, 54203280, 64005560, 64605240, 64805260, 66605360, 66805340
         })
     }
-}) -- Rat
+})
 
 map.nodes[49403480] = Safari.Skunk({
     pois = {
@@ -150,7 +137,7 @@ map.nodes[49403480] = Safari.Skunk({
             67604180, 68203840, 68403860, 69008840, 70003380, 70804520
         })
     }
-}) -- Skunk
+})
 
 map.nodes[58803620] = Safari.Squirrel({
     pois = {
@@ -165,7 +152,7 @@ map.nodes[58803620] = Safari.Squirrel({
             68403860, 69008840, 70203400, 70804520
         })
     }
-}) -- Squirrel
+})
 
 map.nodes[41005260] = Safari.StripeTailedScorpid({
     pois = {
@@ -178,7 +165,7 @@ map.nodes[41005260] = Safari.StripeTailedScorpid({
             52805920, 52805960
         })
     }
-}) -- Stripe-Tailed Scorpid
+})
 
 map.nodes[41802460] = Safari.WarpstalkerHatchling({
     pois = {
@@ -206,4 +193,4 @@ map.nodes[41802460] = Safari.WarpstalkerHatchling({
             71204900, 72203100, 72203620
         })
     }
-}) -- Warpstalker Hatchling
+})

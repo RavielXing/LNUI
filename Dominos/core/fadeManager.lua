@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 local FadeManager = Addon:NewModule('FadeManager', 'AceEvent-3.0')

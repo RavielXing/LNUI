@@ -30,6 +30,7 @@ end
 function SyndicatorEquippedCacheMixin:OnEvent(eventName, ...)
   if eventName == "PLAYER_EQUIPMENT_CHANGED" then
     local slot = ...
+
     if slot >= C_Container.ContainerIDToInventoryID(1) then
       return
     end

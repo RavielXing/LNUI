@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 
 local Config = Addon.Config
@@ -561,4 +560,3 @@ function SetWindow:Initialize()
         e:SetPoint("TOPLEFT", 45, -425)
 end
 end
-

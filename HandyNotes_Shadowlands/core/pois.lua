@@ -1,6 +1,3 @@
--------------------------------------------------------------------------------
----------------------------------- NAMESPACE ----------------------------------
--------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local HBD = LibStub('HereBeDragons-2.0')
@@ -10,8 +7,6 @@ local ARROW = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\arrow'
 local CIRCLE = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\circle'
 local LINE = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\line'
 
--------------------------------------------------------------------------------
-
 local function ResetPin(pin)
     pin.texture:SetRotation(0)
     pin.texture:SetTexCoord(0, 1, 0, 1)
@@ -19,26 +14,20 @@ local function ResetPin(pin)
     pin.frameOffset = 0
     pin.rotation = nil
     pin:SetAlpha(1)
-    if pin.SetScalingLimits then -- World map only!
+    if pin.SetScalingLimits then
         pin:SetScalingLimits(nil, nil, nil)
     end
     return pin.texture
 end
-
--------------------------------------------------------------------------------
---------------------------- POI (Point of Interest) ---------------------------
--------------------------------------------------------------------------------
 
 local POI = Class('POI')
 
 function POI:Initialize(attrs)
     for k, v in pairs(attrs) do self[k] = v end
 
-    -- normalize table values
     self.quest = ns.AsTable(self.quest)
     self.questDeps = ns.AsTable(self.questDeps)
 
-    -- normalize points = {} back into the POI itself for legacy reasons
     if self.points then
         self.points = ns.AsTable(self.points)
         for k, v in ipairs(self.points) do self[k] = v end
@@ -49,14 +38,14 @@ end
 
 function POI:IsCompleted()
     if self.quest and self.questAny then
-        -- Completed if *any* attached quest ids are true
+
         for i, quest in ipairs(self.quest) do
             if C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return true
             end
         end
     elseif self.quest then
-        -- Completed only if *all* attached quest ids are true
+
         for i, quest in ipairs(self.quest) do
             if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return false
@@ -68,7 +57,7 @@ function POI:IsCompleted()
 end
 
 function POI:IsEnabled()
-    -- Not enabled if any dependent quest ids are false
+
     if self.questDeps then
         for i, quest in ipairs(self.questDeps) do
             if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
@@ -81,7 +70,7 @@ function POI:IsEnabled()
 end
 
 function POI:Render(map, template)
-    -- draw POI at every coord
+
     for i = 1, #self, 1 do map:AcquirePin(template, self, self[i]) end
 end
 
@@ -105,10 +94,6 @@ function POI:Draw(pin, xy)
     return HandyNotes:getXY(xy)
 end
 
--------------------------------------------------------------------------------
-------------------------------------- GLOW ------------------------------------
--------------------------------------------------------------------------------
-
 local Glow = Class('Glow', POI)
 
 function Glow:Draw(pin, xy)
@@ -130,7 +115,7 @@ function Glow:Draw(pin, xy)
     if self.r then t:SetVertexColor(self.r, self.g, self.b, self.a or 0.5) end
 
     pin.frameOffset = 1
-    if pin.SetScalingLimits then -- World map only!
+    if pin.SetScalingLimits then
         pin:SetScalingLimits(1, 1.0, 1.2)
     end
     pin:SetAlpha(hn_alpha * self.alpha)
@@ -138,14 +123,10 @@ function Glow:Draw(pin, xy)
     return HandyNotes:getXY(xy)
 end
 
--------------------------------------------------------------------------------
-------------------------------------- PATH ------------------------------------
--------------------------------------------------------------------------------
-
 local Path = Class('Path', POI)
 
 function Path:Render(map, template)
-    -- draw a circle at every coord and a line between them
+
     for i = 1, #self, 1 do
         map:AcquirePin(template, self, CIRCLE, self[i])
         if i < #self then
@@ -161,11 +142,9 @@ function Path:Draw(pin, type, xy1, xy2)
     t:SetVertexColor(unpack(color))
     t:SetTexture(type)
 
-    -- constant size for minimaps, variable size for world maps
     local size = pin.minimap and 4 or (pin.parentHeight * 0.003)
     local line_width = pin.minimap and 60 or (pin.parentHeight * 0.05)
 
-    -- apply user scaling
     size = size * ns:GetOpt('poi_scale')
     line_width = line_width * ns:GetOpt('poi_scale')
 
@@ -200,10 +179,6 @@ function Path:Draw(pin, type, xy1, xy2)
     end
 end
 
--------------------------------------------------------------------------------
--------------------------------- SHAPE: CIRCLE --------------------------------
--------------------------------------------------------------------------------
-
 local function Circle(attrs)
     local coords = {}
     local origin = attrs.origin
@@ -220,10 +195,6 @@ local function Circle(attrs)
     return unpack(coords)
 end
 
--------------------------------------------------------------------------------
--------------------------------- SHAPE: SQUARE --------------------------------
--------------------------------------------------------------------------------
-
 local function Square(attrs)
     local coords = {}
     local origin = attrs.origin
@@ -239,20 +210,14 @@ local function Square(attrs)
     return unpack(coords)
 end
 
--------------------------------------------------------------------------------
-------------------------------------- LINE ------------------------------------
--------------------------------------------------------------------------------
-
 local Line = Class('Line', Path)
 
 function Line:Initialize(attrs)
     Path.Initialize(self, attrs)
 
-    -- draw a segmented line between two far-away points
     local x1, y1 = HandyNotes:getXY(self[1])
     local x2, y2 = HandyNotes:getXY(self[2])
 
-    -- find an appropriate number of segments
     self.distance = sqrt(((x2 - x1) * 1.85) ^ 2 + (y2 - y1) ^ 2)
     self.segments = max(floor(self.distance / 0.015), 1)
 
@@ -280,23 +245,18 @@ function Line:Render(map, template)
     end
 end
 
--------------------------------------------------------------------------------
------------------------------------- ARROW ------------------------------------
--------------------------------------------------------------------------------
-
 local Arrow = Class('Arrow', Line)
 
 function Arrow:Render(map, template)
-    -- draw a segmented line and the head of the arrow
+
     Line.Render(self, map, template)
     map:AcquirePin(template, self, ARROW, self[1], self[2])
 end
 
 function Arrow:Draw(pin, type, xy1, xy2)
     local x, y = Line.Draw(self, pin, type, xy1, xy2)
-    if x and y then return x, y end -- circle or line
+    if x and y then return x, y end
 
-    -- constant size for minimaps, variable size for world maps
     local head_length = pin.minimap and 40 or (pin.parentHeight * 0.04)
     local head_width = pin.minimap and 15 or (pin.parentHeight * 0.015)
     head_length = head_length * ns:GetOpt('poi_scale')
@@ -322,10 +282,6 @@ function Arrow:Draw(pin, type, xy1, xy2)
     return x2, y2
 end
 
--------------------------------------------------------------------------------
------------------------------------ ENTRANCE ----------------------------------
--------------------------------------------------------------------------------
-
 local Entrance = Class('Entrance', POI)
 
 function Entrance:Initialize(attrs)
@@ -333,8 +289,6 @@ function Entrance:Initialize(attrs)
 
     self.label = L['poi_entrance_label']
 end
-
--------------------------------------------------------------------------------
 
 ns.poi = {
     POI = POI,

@@ -25,7 +25,7 @@ local function CheckRespawnTimers()
 		function() return RSNpcDB.GetAllNpcsKilledRespawnTimes() end,
 		function(context, npcID, respawnTime)
 			local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
-		
+
 			if (respawnTime > 0 and respawnTime < time()) then
 				local hasRespawn = true
 				if (npcInfo and npcInfo.questID) then
@@ -39,18 +39,18 @@ local function CheckRespawnTimers()
 							break
 						end
 					end
-					
+
 					if (questCompleted) then
 						RSLogger:PrintDebugMessageEntityID(npcID, string.format("CheckRespawnTimers [NPC: %s], sigue muerto acorde a su quest", npcID))
-						
+
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetDeadNpc(npcID, nil, true)
 						end
-						
+
 						hasRespawn = false
 					end
 				end
-	
+
 				if (hasRespawn) then
 					RSLogger:PrintDebugMessageEntityID(npcID, string.format("CheckRespawnTimers [NPC: %s]. Respawn!", npcID))
 					RSNpcDB.DeleteNpcKilled(npcID)
@@ -66,7 +66,7 @@ local function CheckRespawnTimers()
 		function() return RSContainerDB.GetAllContainersOpenedRespawnTimes() end,
 		function(context, containerID, respawnTime)
 			local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
-				
+
 			if (respawnTime > 0 and respawnTime < time()) then
 				local hasRespawn = true
 				if (containerInfo and containerInfo.questID) then
@@ -80,18 +80,18 @@ local function CheckRespawnTimers()
 							break
 						end
 					end
-					
+
 					if (questCompleted) then
 						RSLogger:PrintDebugMessage(string.format("CheckRespawnTimers [Contenedor: %s], sigue cerrado acorde a su quest", containerID))
-						
+
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetContainerOpen(containerID, nil, true)
 						end
-						
+
 						hasRespawn = false
 					end
 				end
-	
+
 				if (hasRespawn) then
 					RSLogger:PrintDebugMessage(string.format("CheckRespawnTimers [Contenedor: %s]. Respawn!", containerID))
 					RSContainerDB.DeleteContainerOpened(containerID)
@@ -107,7 +107,7 @@ local function CheckRespawnTimers()
 		function() return RSEventDB.GetAllEventsCompletedRespawnTimes() end,
 		function(context, eventID, respawnTime)
 			local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
-			
+
 			if (respawnTime > 0 and respawnTime < time()) then
 				local hasRespawn = true
 				if (eventInfo and eventInfo.questID) then
@@ -121,14 +121,14 @@ local function CheckRespawnTimers()
 							break
 						end
 					end
-						
+
 					if (questCompleted) then
 						RSLogger:PrintDebugMessage(string.format("CheckRespawnTimers [Evento: %s], sigue completo acorde a su quest", eventID))
-						
+
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetEventCompleted(eventID, nil, true)
 						end
-						
+
 						hasRespawn = false
 					end
 				end
@@ -142,7 +142,7 @@ local function CheckRespawnTimers()
 			end
 		end)
 	tinsert(routines, checkRespawnEventsRoutine)
-	
+
 	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
 	chainRoutines:Init(routines)
 	chainRoutines:Run(function(context)

@@ -62,8 +62,10 @@ local function TryNotifyInspect(unit)
         end
 
         if lastInspectGuid == guid and lastInspectTime + 3 <= GetTime() then
+            -- 3秒内已尝试观察的单位不再覆盖
             return
         elseif playerItemLevelCache[guid] and playerItemLevelCache[guid][1] + 60 > GetTime() then
+            -- 装等有效时间在1分钟内的 不再尝试更新
             return
         end
 
@@ -98,11 +100,13 @@ TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(self
 end)
 
 hooksecurefunc("InspectUnit", function (unit)
+
     isBlzInspecting = true
     isIIOInspecting = false
 end)
 
 hooksecurefunc("NotifyInspect", function(unit)
+
     lastInspectTime = GetTime()
     lastInspectGuid = UnitGUID(unit)
 
@@ -110,6 +114,7 @@ hooksecurefunc("NotifyInspect", function(unit)
 end)
 
 hooksecurefunc("ClearInspectPlayer", function()
+
     lastInspectTime = nil
     lastInspectGuid = nil
     isBlzInspecting = false
@@ -121,7 +126,9 @@ function Module:INSPECT_READY(guid)
 
     if Module:GetConfig(CONFIG_ITEM_LEVEL) then
         local unit = UnitTokenFromGUID(guid)
+
         if unit then
+
             local itemLevel = C_PaperDollInfo.GetInspectItemLevel(unit)
             playerItemLevelCache[guid] = { GetTime(), itemLevel }
 

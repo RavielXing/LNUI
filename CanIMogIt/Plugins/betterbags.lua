@@ -1,4 +1,3 @@
-
 if C_AddOns.IsAddOnLoaded("BetterBags") then
     local betterBags = LibStub("AceAddon-3.0"):GetAddon("BetterBags")
     local events = betterBags:GetModule("Events")

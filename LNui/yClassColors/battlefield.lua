@@ -44,4 +44,3 @@ hooksecurefunc('WorldStateScoreFrame_Update', function()
         end
     end
 end)
-

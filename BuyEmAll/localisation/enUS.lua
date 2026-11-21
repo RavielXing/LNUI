@@ -1,4 +1,3 @@
-
 BuyEmAll.DefaultL = {
 	MAX 			= "Max",
 	STACK 			= "Stack",

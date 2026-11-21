@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 local ActionBook = Addon:NewModule('ActionBook')
 

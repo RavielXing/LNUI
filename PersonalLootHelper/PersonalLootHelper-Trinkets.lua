@@ -1,4 +1,3 @@
-
 local TRINKET_AGILITY_DPS = {
 
 	[173943] = true,

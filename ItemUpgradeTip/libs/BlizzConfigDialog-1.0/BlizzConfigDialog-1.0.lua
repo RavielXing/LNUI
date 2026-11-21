@@ -1,4 +1,3 @@
-
 local LibStub = LibStub
 local reg = LibStub("AceConfigRegistry-3.0")
 

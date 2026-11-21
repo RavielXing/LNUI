@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 local function MigrateFormat()
   if addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MIGRATION) == 0 then
@@ -76,8 +75,6 @@ local function MigrateFormat()
   end
 end
 
--- Somehow on older versions a few users have missing SectionEnds for their
--- sections, or the SectionEnd is in the wrong place, this fixes that.
 function addonTable.CategoryViews.FixAnyBrokenSections()
   local displayOrder = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER)
 
@@ -116,11 +113,16 @@ end
 
 local function CompareCurrent()
   local toMod = addonTable.CustomiseDialog.CategoriesExportTable()
-  local defaultImport = C_EncodingUtil.DeserializeJSON(
-  -- math.max(1 in case the user has an old category layout from before the
-  -- defaults import was added
-    addonTable.CategoryViews.Constants.DefaultImport[math.max(1, addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DEFAULT_IMPORT))]
-  )
+
+  local exportedImport = addonTable.CategoryViews.Constants.DefaultImport[math.max(1, addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DEFAULT_IMPORT))]
+  local rawData
+  if exportedImport:match("^%{") then
+    rawData = C_EncodingUtil.DeserializeJSON(exportedImport)
+  else
+    rawData = C_EncodingUtil.DeserializeCBOR(C_EncodingUtil.DecompressString(C_EncodingUtil.DecodeBase64(exportedImport:sub(7))))
+  end
+
+  local defaultImport = addonTable.CustomiseDialog.CategoriesImportNoSet(rawData)
 
   if #toMod.order ~= #defaultImport.order then
     return false
@@ -128,7 +130,7 @@ local function CompareCurrent()
 
   for index, toModEntry in ipairs(toMod.order) do
     local defaultEntry = defaultImport.order[index]
-    -- Complicated comparison to account for change in section storage
+
     if defaultEntry ~= toModEntry and (defaultEntry:sub(1, 1) ~= "_" or toModEntry:sub(1, 1) ~= "_") then
       return false
     end
@@ -146,10 +148,15 @@ local function SetupCategories()
     if displayOrderForCmp[1] == "default_auto_recents" then
       table.remove(displayOrderForCmp, 1)
     end
-    -- If the layout hasn't been changed, or has only had "Recent (Auto)" added
+
     if tCompare(displayOrderForCmp, addonTable.CategoryViews.Constants.OldDefaults) or #displayOrder == 0 or CompareCurrent() then
 
-      addonTable.CustomiseDialog.CategoriesImport(C_EncodingUtil.DeserializeJSON(addonTable.CategoryViews.Constants.DefaultImport[addonTable.CategoryViews.Constants.DefaultImportVersion]))
+      local text = addonTable.CategoryViews.Constants.DefaultImport[addonTable.CategoryViews.Constants.DefaultImportVersion]
+      if text:match("{") then
+        addonTable.CustomiseDialog.CategoriesImport(C_EncodingUtil.DeserializeJSON(text))
+      else
+        addonTable.CustomiseDialog.CategoriesImport(C_EncodingUtil.DeserializeCBOR(C_EncodingUtil.DecompressString(C_EncodingUtil.DecodeBase64(text:sub(7)))))
+      end
       Mixin(addonTable.Config.Get(addonTable.Config.Options.CATEGORY_SECTIONS, oldSections))
       addonTable.Config.Set(addonTable.Config.Options.CATEGORY_MODIFICATIONS, oldCategoryMods)
       local newAdded = {}
@@ -162,7 +169,7 @@ local function SetupCategories()
     end
     addonTable.Config.Set(addonTable.Config.Options.CATEGORY_DEFAULT_IMPORT, addonTable.CategoryViews.Constants.DefaultImportVersion)
   end
-  -- Bugfix for AUTOMATIC_CATEGORIES_ADDED being set wrong in previous versions
+
   if #addonTable.Config.Get(addonTable.Config.Options.AUTOMATIC_CATEGORIES_ADDED) > 0 then
     local newAdded = {}
     for _, source in ipairs(addonTable.Config.Get(addonTable.Config.Options.AUTOMATIC_CATEGORIES_ADDED)) do
@@ -190,7 +197,6 @@ local function SetupAddRemoveItems()
     previousCategory = fromCategory
   end)
 
-  -- Remove the item from its current category and add it to the new one
   addonTable.CallbackRegistry:RegisterCallback("CategoryAddItemEnd", function(_, toCategory)
     local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
     local details = addonTable.CategoryViews.Utilities.GetAddedItemData(activeItemID, activeItemLink)
@@ -201,7 +207,6 @@ local function SetupAddRemoveItems()
       end
     end
 
-    -- Either the target doesn't exist or this is a remove from category request
     if not toCategory then
       addonTable.Config.Set(addonTable.Config.Options.CATEGORY_MODIFICATIONS, CopyTable(categoryMods))
       return

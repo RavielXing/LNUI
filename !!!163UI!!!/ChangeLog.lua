@@ -46,24 +46,31 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月20日更新内容][619版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月22日更新内容][621版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20261120
 |cff959697  -- “额外设置”功能合并到“老农设置”里
   -- Interface\AddOns里，如有 163UI_MoreOptions 文件夹，请删除|r
 2.老农工具箱(LNui)升级到20261119
 3.地图标记(HandyNotes)各模块升级到173
-4.全职业天赋汇总(MurlokExport) 升级到20261120.053852
-6.装备比较评分(Pawn)升级到2.14.4
+4.全职业天赋汇总(MurlokExport) 升级到20261121.053214
+6.装备比较评分(Pawn)升级到2.14.7
 7.拍卖小助手(Auctionator)升级到349
 8.便捷小工具插件(Plumber)升级到1.9.7-f
 9.战斗计时(163UI_CombatTimer)升级到20261119
-10.背包增强插件(Baganator)升级到866
-11.老农聊天条(LNuiChat)升级到20261119
+10.背包增强插件(Baganator)升级到867
+11.老农聊天条(LNuiChat)升级到20261121
 12.团员信息统计(AbyTeamStats)升级到20261119
 13.智能快捷按钮(LiteBuff)升级到20261120
-14.姓名板助手(Platynator)升级到548
+14.姓名板助手(Platynator)升级到549
+15.装备装等观察(ItemInfoOverlay)升级到2.4.24
+16.背包物品同步(Syndicator)升级到292
+17.库文件(!!!Libs)升级到20261121
+18.一键换装(GearManagerEx)升级到20261121
+19.饰品管理(GearBar)升级到20261121
+20.世界飞行地图(WorldFlightMap)升级到20261121
+21.集合石(MeetingStoneFoehn)升级到2.1.1
 
-|cff19CCF9[2026年11月18日更新内容][618版]：|r
+|cff19CCF9[2026年11月18日更新内容][618-620版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20261118
 |cff959697  -- 新增“配置分享”功能，通过字符串分享老农整合包配置|r
 2.老农工具箱(LNui)升级到20261118

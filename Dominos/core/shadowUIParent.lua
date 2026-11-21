@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 local ShadowUIParent = Addon:CreateHiddenFrame('Frame', nil, UIParent)

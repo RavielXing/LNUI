@@ -1,4 +1,3 @@
-
 local addonName, addonTable = ...
 
 addonTable.UnitTargetTriggered = addonTable.UnitTargetTriggered or {}
@@ -479,4 +478,3 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         addonTable.UnitTargetTickers[unitTarget] = ticker
     end
 end)
-

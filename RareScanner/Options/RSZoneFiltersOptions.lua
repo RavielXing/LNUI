@@ -27,7 +27,7 @@ local continent_map_ids
 local function GetContinentMapIds()
 	if (not continent_map_ids) then
 		continent_map_ids = {}
-		
+
 		for k, v in pairs(RSMapDB.GetContinents()) do
 			if (v.zonefilter) then
 				if (v.id) then
@@ -38,10 +38,10 @@ local function GetContinentMapIds()
 			end
 		end
 	end
-	
+
 	return continent_map_ids
 end
-			
+
 local currentOrder
 local zones = {}
 
@@ -53,9 +53,9 @@ local function ResetResults()
 		options.args[string.format(filterLine, zoneID)] = nil
 		options.args[string.format(filterTypeLine, zoneID)] = nil
 	end
-	
+
 	zones = {}
-	
+
 	currentOrder = 6
 end
 
@@ -108,20 +108,20 @@ end
 
 local function SearchZoneByContinentID(continentID, zoneName)
 	ResetResults();
-	
+
 	if (continentID) then
 		for mapID, name in pairs(RSMapDB.GetActiveMapIDsWithNamesByMapID(continentID)) do
 			if (not zoneName or RSUtils.Contains(name, zoneName)) then
 				zones[mapID] = name
 			end
 		end
-	
+
 		for _, zoneID in ipairs (RSUtils.GetSortedKeysByValue(zones, function(a, b) return a < b end)) do
 			AddZone(zones[zoneID], zoneID)
 		end
 	end
 end
-		
+
 function RSZoneFiltersOptions.GetZoneFiltersOptions()	
 	if (not options) then
 		options = {
@@ -205,7 +205,7 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 								RSConfigDB.SetZoneFiltered(zoneID)
 							end
 						end
-						
+
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,
@@ -219,7 +219,7 @@ function RSZoneFiltersOptions.GetZoneFiltersOptions()
 						for zoneID, _ in pairs(zones) do
 							RSConfigDB.DeleteZoneFiltered(zoneID)
 						end
-						
+
 						RSMinimap.RefreshAllData(true)
 					end,
 					width = 1,

@@ -2335,4 +2335,3 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain25)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain30)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain31)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain32)
-

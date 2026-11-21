@@ -1,4 +1,3 @@
-
 local MAJOR, MINOR = "LibBlzSettings-1.0", 12010001
 
 local LibBlzSettings = LibStub:NewLibrary(MAJOR, MINOR)
@@ -12,17 +11,26 @@ LibBlzSettings.SETTING_TYPE = {
 }
 
 LibBlzSettings.CONTROL_TYPE = {
-    CHECKBOX = 1,
-    SLIDER = 2,
-    DROPDOWN = 3,
-    BUTTON = 9,
-    SECTION_HEADER = 10,
-    CHECKBOX_AND_SLIDER = 22,
-    CHECKBOX_AND_DROPDOWN = 23,
-    CHECKBOX_AND_BUTTON = 29,
-    CUSTOM_SETTINGS_CONTROL = 51,
-    CUSTOM_FRAME = 52,
-    LIB_SHARED_MEDIA_DROPDOWN = 101,
+    -- Single Control                   单一控件
+    CHECKBOX = 1,                       -- 选择框
+    SLIDER = 2,                         -- 滑动条
+    DROPDOWN = 3,                       -- 下拉菜单
+    -- EDITBOX = 4,                        -- 输入框(预留)
+    -- COLOR = 5,                          -- 颜色选择
+    -- UI Element                       界面元素
+    BUTTON = 9,                         -- 按钮
+    SECTION_HEADER = 10,                -- 表头文字
+    -- KEY_BINDING = 11,                -- 按键绑定(预留)
+    -- Compound Control                 复合控件
+    CHECKBOX_AND_SLIDER = 22,           -- 选择框和滑动条
+    CHECKBOX_AND_DROPDOWN = 23,         -- 选择框和下拉菜单
+    -- CHECKBOX_AND_EDITBOX = 24,          -- 选择框和输入框(预留)
+    -- CHECKBOX_AND_COLOR = 25,            -- 选择框和颜色选择(预留)
+    CHECKBOX_AND_BUTTON = 29,           -- 选择框和按钮
+    -- Custom                           自定义
+    CUSTOM_SETTINGS_CONTROL = 51,       -- 自定义控件
+    CUSTOM_FRAME = 52,                  -- 自定义框体 (非控制器 例如: 预览、表头等...)
+    LIB_SHARED_MEDIA_DROPDOWN = 101,    -- 下拉菜单用以选择一种LibSharedMedia素材类型, 需要LibSharedMedia-3.0库(这应当在你的插件中包含), 否则不会显示
 }
 
 local SETTING_TYPE = LibBlzSettings.SETTING_TYPE
@@ -38,7 +46,7 @@ local SETTING_TYPE_REQUIRE = {
 }
 
 local CONTROL_TYPE_METADATA = {
-    [CONTROL_TYPE.CHECKBOX] = {
+    [CONTROL_TYPE.CHECKBOX] = {                 -- 选择框
         setting = {
             varType = Settings.VarType.Boolean
         },
@@ -64,7 +72,7 @@ local CONTROL_TYPE_METADATA = {
             return setting, initializer
         end
     },
-    [CONTROL_TYPE.SLIDER] = {
+    [CONTROL_TYPE.SLIDER] = {                   -- 滑动条
         setting = {
             varType = Settings.VarType.Number
         },
@@ -104,7 +112,7 @@ local CONTROL_TYPE_METADATA = {
             return setting, initializer
         end
     },
-    [CONTROL_TYPE.DROPDOWN] = {
+    [CONTROL_TYPE.DROPDOWN] = {                 -- 下拉菜单
         setting = {},
         requireArguments = {
             options = function (data)
@@ -149,7 +157,7 @@ local CONTROL_TYPE_METADATA = {
             return setting, initializer
         end
     },
-    [CONTROL_TYPE.BUTTON] = {
+    [CONTROL_TYPE.BUTTON] = {                   -- 按钮
         requireArguments = {
             execute = "function"
         },
@@ -178,7 +186,7 @@ local CONTROL_TYPE_METADATA = {
             return nil, initializer
         end
     },
-    [CONTROL_TYPE.SECTION_HEADER] = {
+    [CONTROL_TYPE.SECTION_HEADER] = {           -- 表头文字
         requireArguments = {
             name = "string",
         },
@@ -195,7 +203,7 @@ local CONTROL_TYPE_METADATA = {
             return nil, initializer
         end
     },
-    [CONTROL_TYPE.CHECKBOX_AND_SLIDER] = {
+    [CONTROL_TYPE.CHECKBOX_AND_SLIDER] = {      -- 选择框和滑动条
         setting = {
             inherits = CONTROL_TYPE.CHECKBOX
         },
@@ -219,7 +227,7 @@ local CONTROL_TYPE_METADATA = {
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
-                setting = checkboxSetting,
+                setting = checkboxSetting,  -- 把选择框的设置项单独加进去 子选项才会跟着该选项锁定
                 cbSetting = checkboxSetting,
                 cbLabel = dataTbl.name,
                 cbTooltip = dataTbl.tooltip,
@@ -239,7 +247,7 @@ local CONTROL_TYPE_METADATA = {
             return checkboxSetting, initializer
         end
     },
-    [CONTROL_TYPE.CHECKBOX_AND_DROPDOWN] = {
+    [CONTROL_TYPE.CHECKBOX_AND_DROPDOWN] = {    -- 选择框和下拉菜单
         setting = {
             inherits = CONTROL_TYPE.CHECKBOX,
         },
@@ -254,7 +262,7 @@ local CONTROL_TYPE_METADATA = {
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
-                setting = checkboxSetting,
+                setting = checkboxSetting,  -- 把选择框的设置项单独加进去 子选项才会跟着该选项锁定
                 cbSetting = checkboxSetting,
                 cbLabel = dataTbl.name,
                 cbTooltip = dataTbl.tooltip,
@@ -278,7 +286,7 @@ local CONTROL_TYPE_METADATA = {
             return checkboxSetting, initializer
         end
     },
-    [CONTROL_TYPE.CHECKBOX_AND_BUTTON] = {
+    [CONTROL_TYPE.CHECKBOX_AND_BUTTON] = {      -- 选择框和按钮
         setting = {
             inherits = CONTROL_TYPE.CHECKBOX
         },
@@ -309,7 +317,7 @@ local CONTROL_TYPE_METADATA = {
             return checkboxSetting, initializer
         end
     },
-    [CONTROL_TYPE.CUSTOM_SETTINGS_CONTROL] = {
+    [CONTROL_TYPE.CUSTOM_SETTINGS_CONTROL] = {  -- 自定义控件
         setting = {},
         requireArguments = {
             varType = function(data)
@@ -340,7 +348,7 @@ local CONTROL_TYPE_METADATA = {
             return setting, initializer
         end
     },
-    [CONTROL_TYPE.CUSTOM_FRAME] = {
+    [CONTROL_TYPE.CUSTOM_FRAME] = {             -- 自定义框体
         requireArguments = {
             template = "string",
         },
@@ -460,6 +468,7 @@ function LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, 
         setting = Settings.RegisterProxySetting(category, addOnName.."."..dataTbl.key, varType, dataTbl.name or name, default, dataTbl.getValue, dataTbl.setValue)
     end
 
+    -- 当值改变时调用回调函数
     if type(dataTbl.onValueChanged) == "function" then
         local function OnValueChanged(_, value)
             dataTbl.onValueChanged(value)
@@ -506,7 +515,7 @@ function Utils.CreateOptions(options, isCheckboxDropdown)
 
         for _, entry in ipairs(entrys) do
             if varType == Settings.VarType.String then
-                container:Add(tostring(entry[1]), entry[2], entry[3])
+                container:Add(tostring(entry[1]), entry[2], entry[3])   
             else
                 if isCheckboxDropdown then
                     container:AddCheckbox(entry[1], entry[2], entry[3])
@@ -527,15 +536,19 @@ function Utils.CheckControl(dataTbl, controlType)
 
     if CONTROL_TYPE_METADATA[controlType] then
         if CONTROL_TYPE_METADATA[controlType].setting then
+            -- 检查设置键名
             if type(dataTbl.key) ~= "string" then
                 return false
             end
+            -- 检查要求
             if type(CONTROL_TYPE_METADATA[controlType].setting.require) == "function" and not CONTROL_TYPE_METADATA[controlType].setting.require() then
                 return false
             end
+            -- 检查继承类型
             if CONTROL_TYPE_METADATA[controlType].setting.inherits and not Utils.CheckControl(dataTbl, CONTROL_TYPE_METADATA[controlType].setting.inherits) then
                 return false
             end
+            -- 检查选项类型
             if type(SETTING_TYPE_REQUIRE[dataTbl.settingType]) == "table" then
                 for k, varType in pairs(SETTING_TYPE_REQUIRE[dataTbl.settingType]) do
                     if not (dataTbl[k] and (
@@ -549,12 +562,14 @@ function Utils.CheckControl(dataTbl, controlType)
                 return false
             end
         end
+        -- 检查必要参数完整性
         if CONTROL_TYPE_METADATA[controlType].requireArguments then
             for k, varType in pairs(CONTROL_TYPE_METADATA[controlType].requireArguments) do
+                -- 检查必要参数是否完整
                 if not (dataTbl[k] and (
-                    (CONTROL_TYPE_METADATA[varType] and Utils.CheckControl(dataTbl[k], varType)) or
-                    (type(varType) == "string" and type(dataTbl[k]) == varType) or
-                    (type(varType) == "function" and varType(dataTbl[k]))
+                    (CONTROL_TYPE_METADATA[varType] and Utils.CheckControl(dataTbl[k], varType)) or -- 子选项
+                    (type(varType) == "string" and type(dataTbl[k]) == varType) or                  -- 对应类型
+                    (type(varType) == "function" and varType(dataTbl[k]))                           -- 检查函数
                 )) then
                     return false
                 end
@@ -580,6 +595,7 @@ local function SetupControl(addOnName, category, layout, dataTbl, database)
             return
         end
         if type(CONTROL_TYPE_METADATA[dataTbl.controlType].buildFunction) == "function" then
+            -- 指定额外的表 (而不是分类使用的表) 来储存数据
             if type(dataTbl.database) == "table" then
                 database = dataTbl.database
             elseif type(dataTbl.database) == "string" and type(_G[dataTbl.database]) == "table" then
@@ -605,14 +621,17 @@ local function SetupControl(addOnName, category, layout, dataTbl, database)
             end
 
             if dataTbl.canSearch == false then
+                -- 忽略搜索
                 initializer:SetSearchIgnoredInLayout(layout)
             end
 
             if CONTROL_TYPE_METADATA[dataTbl.controlType].setting then
+                -- 添加可更改标记
                 if type(dataTbl.isModifiable) == "function" then
                     initializer:AddModifyPredicate(dataTbl.isModifiable)
                 end
 
+                -- 构建子配置项
                 if dataTbl.subSettings then
                     local isModifiable
                     if type(dataTbl.subSettingsModifiable) == "function" then
@@ -641,41 +660,53 @@ local function BuildCategory(addOnName, dataTbl, database, parentCategory)
     local category, layout
     if parentCategory then
         if dataTbl.frame then
+            -- 传统布局(使用框体)
             category, layout = Settings.RegisterCanvasLayoutSubcategory(parentCategory, dataTbl.frame, dataTbl.name)
         else
+            -- 纵向布局
             category, layout = Settings.RegisterVerticalLayoutSubcategory(parentCategory, dataTbl.name)
         end
         registeredCategories[addOnName.."."..dataTbl.name] = category
     else
         if dataTbl.frame then
+            -- 传统布局(使用框体)
             category, layout = Settings.RegisterCanvasLayoutCategory(dataTbl.frame, dataTbl.name or addOnName)
         else
+            -- 纵向布局
             category, layout = Settings.RegisterVerticalLayoutCategory(dataTbl.name or addOnName)
         end
         registeredCategories[addOnName] = category
     end
 
+    -- 仅纵向布局才继续初始化
     if layout:IsVerticalLayout() then
 
         if type(database) == "table" then
+            -- 提供了表类型作为数据库, 不做额外处理
         elseif type(database) == "string" and type(_G[database]) == "table" then
+            -- 提供字符串类型, 且对应的全局变量为表类型: 将其作为数据库使用
             database = _G[database]
         else
+            -- 如果未指定数据库, 变量将储存到这个空表
+            -- 实际上这个表不会被游戏储存, Reload或登出后所有储存的变量都会丢失
             database = {}
         end
 
+        -- 如果此选项分类指定了储存数据用的数据表 将覆盖指定的数据库(此数据库也将应用至子分类以及子选项中)
         if type(dataTbl.database) == "table" then
             database = dataTbl.database
         elseif type(dataTbl.database) == "string" and type(_G[dataTbl.database]) == "table" then
             database = _G[dataTbl.database]
         end
 
+        -- 注册设置项目
         if type(dataTbl.settings) == "table" then
             for _, settingDataTbl in ipairs(dataTbl.settings) do
                 SetupControl(addOnName, category, layout, settingDataTbl, database)
             end
         end
 
+        -- 注册子选项菜单
         if not parentCategory and type(dataTbl.subCategorys) == "table" then
             for _, subDataTbl in ipairs(dataTbl.subCategorys) do
                 BuildCategory(addOnName, subDataTbl, database, category)
@@ -686,6 +717,14 @@ local function BuildCategory(addOnName, dataTbl, database, parentCategory)
     return category, layout
 end
 
+--[[
+    STATIC
+    - mustChooseKey boolean 若为false, 可以选择不绑定任何按键
+    - altTooltip    string  ALT键鼠标提示信息
+    - ctrlTooltip   string  CTRL键鼠标提示信息
+    - shiftTooltip  string  SHIFT键鼠标提示信息
+    - noneTooltip   string  不绑定键位的鼠标提示信息
+]]
 function LibBlzSettings.ModifiedClickOptions(mustChooseKey, altTooltip, ctrlTooltip, shiftTooltip, noneTooltip)
     return {
         {value = "ALT", name = ALT_KEY, tooltip = altTooltip},
@@ -705,6 +744,12 @@ function LibBlzSettings.RegisterControl(name, buildFunction, requireArguments, s
     end
 end
 
+--[[
+    - addOnName     string  插件名称, 这个名称将作为Settings中设置项内部的键名前缀
+    - dataTbl       table   选项数据表
+    - database      table   储存数据的表, 它必须是一个table类型, 否则选项菜单能够正常工作, 但是你所有的选项都不会被保存
+    - addToOptions  boolean 如果留空或为true, LibBlzSettings将会将此分类页面直接添加到选项菜单的插件页下
+]]
 function LibBlzSettings:RegisterVerticalSettingsTable(addOnName, dataTbl, database, addToOptions)
     if addToOptions == nil then
         addToOptions = true

@@ -1,4 +1,3 @@
-
 local function upgrade_checklist(v)
     if(type(v) == 'string') then
         local cfg = {}
@@ -191,4 +190,3 @@ end
 for _, t in next, { 'radio', 'checklist' } do
     CtlRegister(t, function() return creator(t) end)
 end
-

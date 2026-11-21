@@ -1,4 +1,3 @@
-
 local MOD_NAME = ...;
 local tt = CreateFrame("Frame", MOD_NAME, UIParent, BackdropTemplateMixin and "BackdropTemplate");
 tt:Hide();

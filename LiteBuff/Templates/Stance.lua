@@ -1,4 +1,3 @@
-
 local _, addon = ...
 local templates = addon.templates
 

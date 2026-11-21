@@ -235,12 +235,13 @@ local TAB_CHAT_TYPES = {
     guild = "GUILD",
 }
 
+-- 频道名随客户端语种不同，Tab 循环用候选名匹配（简体/繁体/英文）
 local TAB_CHANNEL_KEYWORDS = {
-    general = "综合",
-    trade = "交易",
-    lfg = "寻求组队",
-    newbie = "新手聊天",
-    world = "大脚世界频道",
+    general = { "综合", "綜合", "General" },
+    trade   = { "交易", "Trade" },
+    lfg     = { "寻求组队", "尋求組隊", "Looking For Group" },
+    newbie  = { "新手聊天", "新手上路", "新手頻道", "新兵頻道", "Newcomer Chat" },
+    world   = { "大脚世界频道", "大腳世界頻道", "Dajiao World" },
 }
 
 local FALLBACK_TAB_CYCLE = {
@@ -277,9 +278,18 @@ local function CollectChannels()
 end
 
 local function FindChannelInList(channels, keyword)
+    local cands
+    if type(keyword) == "table" then cands = keyword else cands = { keyword } end
     for _, channel in ipairs(channels) do
-        local okFind, found = pcall(string_find, channel.name, keyword)
-        if okFind and found then return channel.id end
+        local name = channel.name
+        if type(name) == "string" then
+            local plain = name:gsub("%s+", ""):lower()
+            for _, kw in ipairs(cands) do
+                local key = kw:gsub("%s+", ""):lower()
+                local okFind, found = pcall(function() return plain:find(key, 1, true) end)
+                if okFind and found then return channel.id end
+            end
+        end
     end
 end
 
@@ -1175,15 +1185,21 @@ local function ResolveButtonKey(chatType, channelTarget)
             local num = tonumber(channelTarget) or channelTarget
             local _, name = GetChannelName(num)
             if not name then return nil end
-            local function nameHas(keyword)
-                local okFind, found = pcall(string_find, name, keyword)
-                return okFind and found and true or false
+            local plain = name:gsub("%s+", ""):lower()
+            local function nameHas(...)
+                local list = { ... }
+                for _, kw in ipairs(list) do
+                    local key = kw:gsub("%s+", ""):lower()
+                    local okFind, found = pcall(function() return plain:find(key, 1, true) end)
+                    if okFind and found then return true end
+                end
+                return false
             end
-            if nameHas("大脚世界频道") or nameHas("BigFoot") then return "world" end
-            if nameHas("新手") then return "newbie" end
-            if nameHas("综合") then return "general" end
-            if nameHas("交易") then return "trade" end
-            if nameHas("寻求组队") then return "lfg" end
+            if nameHas("大脚世界频道", "大腳世界頻道", "BigFoot", "Dajiao") then return "world" end
+            if nameHas("新手", "Newcomer") then return "newbie" end
+            if nameHas("综合", "綜合", "General") then return "general" end
+            if nameHas("交易", "Trade") then return "trade" end
+            if nameHas("寻求组队", "尋求組隊", "Looking For Group") then return "lfg" end
             if _G.ChannelBar and _G.ChannelBar.IsCommunityChannelNumber
                and _G.ChannelBar:IsCommunityChannelNumber(num) then
                 return "comm_" .. num
