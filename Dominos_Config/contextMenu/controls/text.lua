@@ -1,3 +1,6 @@
+-- a labeled box for several lines of text. the text is only applied once the
+-- user is done editing, so that partly typed values aren't saved
+
 local _, Addon = ...
 
 local BORDER_INSET = 6
@@ -15,6 +18,7 @@ end
 local function refresh(control)
     local editBox = control.EditBoxFrame:GetEditBox()
 
+    -- never rewrite text that is being typed
     if editBox:HasFocus() then
         return
     end
@@ -131,6 +135,7 @@ local function bind(control)
 
     refresh(control)
 
+    -- the box keeps its scroll position from the last bar it showed
     local scrollBox = control.EditBoxFrame:GetScrollBox()
     if scrollBox.ScrollToBegin then
         scrollBox:ScrollToBegin()
@@ -140,6 +145,7 @@ local function bind(control)
 end
 
 local function release(control)
+    -- losing focus applies the text to the bar it was typed for
     control.EditBoxFrame:GetEditBox():ClearFocus()
     Addon:HideControlTooltip(control)
 

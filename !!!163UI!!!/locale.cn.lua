@@ -222,7 +222,7 @@ L["Change profile name: "] = "修改方案名称："
 L["Shared Profile"] = "全局通用配置"
 L["Apply to All Visible Characters"] = "立即应用到所有可见角色"
 
-L["|cffcd1a1c【爱不易】|r- "] = "|cff19CCF9[老农整合包-|cFFFFFF00621|r版]|r- "
+L["|cffcd1a1c【爱不易】|r- "] = "|cff19CCF9[老农整合包-|cFFFFFF00623|r版]|r- "
 
 L["全部插件"] = true
 

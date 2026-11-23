@@ -2,6 +2,10 @@ local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local ProgressBar = Addon.ProgressBar
 
+--------------------------------------------------------------------------------
+-- Context menu
+--------------------------------------------------------------------------------
+
 local function choices(prefix, ...)
 	local items = {}
 	for i = 1, select('#', ...) do
@@ -89,6 +93,7 @@ ProgressBar.contextMenu = Dominos.Frame.contextMenu:Extend {
 				get = 'ShowingBorder',
 				set = 'SetShowBorder'
 			},
+			-- the default entry is the stock look
 			{
 				type = 'texture',
 				name = 'Texture',
@@ -96,36 +101,9 @@ ProgressBar.contextMenu = Dominos.Frame.contextMenu:Extend {
 				get = 'GetTextureID',
 				set = 'SetTextureID'
 			},
-			{
-				type = 'font',
-				name = 'Font',
-				default = DEFAULT,
-				get = 'GetFontID',
-				set = 'SetFontID'
-			},
-			{
-				type = 'dropdown',
-				name = 'FontOutline',
-				items = {
-					{ value = '',        text = 'FontOutline_NONE' },
-					{ value = 'OUTLINE', text = 'FontOutline_OUTLINE' },
-					{
-						value = 'THICKOUTLINE',
-						text = 'FontOutline_THICKOUTLINE'
-					}
-				},
-				get = 'GetFontOutline',
-				set = 'SetFontOutline'
-			},
-			{
-				type = 'slider',
-				name = 'FontSize',
-				min = 6,
-				max = 32,
-				softLimits = true,
-				get = 'GetFontSize',
-				set = 'SetFontSize'
-			},
+			'FontDropdown',
+			'FontOutlineDropdown',
+			'FontSizeSlider',
 			{ type = 'header', name = 'Content' },
 			{
 				type = 'check',

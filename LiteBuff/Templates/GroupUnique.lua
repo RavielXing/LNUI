@@ -1,3 +1,10 @@
+------------------------------------------------------------
+-- GroupUnique.lua
+--
+-- Abin
+-- 2012/1/26
+------------------------------------------------------------
+
 local UnitIsUnit = UnitIsUnit
 local NONE = "|cff808080"..NONE.."|r"
 
@@ -6,23 +13,25 @@ local L = addon.L
 local templates = addon.templates
 
 local function Button_OnTooltipText(self, tooltip)
+	if self.status == "U" then
+		tooltip:AddLine(L["auras unknown"], 0.6, 0.6, 0.6, 1)
+		return
+	end
 	tooltip:AddLine(L["affected target"]..(addon:GetColoredUnitName(self.affectedUnit) or NONE), 1, 1, 1, 1)
 end
 
 local function Button_OnUpdateTimer(self, spell)
-	local group = addon:IsGrouped()
-	if group and addon:AreUnitAurasSecret(group..1) then
-		return self.status, self.expires
-	end
     if self.alertIcon then self.alertIcon:Hide() end
 	self.affectedUnit = nil
+	local unknown
 	local allowSelf = self.allowSelf
 	if allowSelf then
-		local expires = addon:GetUnitBuffTimer("player", spell, 1)
+		local expires, _, secret = addon:QueryUnitBuff("player", spell, 1)
 		if expires then
 			self.affectedUnit = "player"
 			return "NONE", expires
 		end
+		unknown = secret
 	end
 
 	local key, count = addon:IsGrouped()
@@ -31,14 +40,22 @@ local function Button_OnUpdateTimer(self, spell)
 		for i = 1, count do
 			local unit = key..i
 			if allowSelf or not UnitIsUnit(unit, "player") then
-				local expires = addon:GetUnitBuffTimer(unit, spell, 1)
+				local expires, _, secret = addon:QueryUnitBuff(unit, spell, 1)
 				if expires then
 					self.affectedUnit = unit
 					return "NONE", expires
 				end
+				if secret then
+					unknown = true
+				end
 			end
 		end
     end
+
+	-- 有人读不到就不能说谁都没有, 也不弹缺失图标
+	if unknown then
+		return "U"
+	end
 
     if self.alertMissing and addon:GetSetting("alertMissing") then
         if self.alertMissing ~= 1 and addon:GetUnitBuffTimer("player", self.alertMissing) then return end

@@ -3,6 +3,7 @@ AuctionatorListExportFrameMixin = {}
 function AuctionatorListExportFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorListExportFrameMixin:OnLoad()")
 
+  -- Setup scrolling region
   local view = CreateScrollBoxLinearView()
   view:SetPadding(5, 5, 0, 0, 0)
   view:SetPanExtent(50)
@@ -18,6 +19,16 @@ function AuctionatorListExportFrameMixin:OnLoad()
   if self:GetParent().dialogs then
     table.insert(self:GetParent().dialogs, self.copyTextDialog)
   end
+
+  -- self.ExportOption:SetOnChange(function(selectedValue)
+  --   if selectedValue == Auctionator.Constants.EXPORT_TYPES.WHISPER then
+  --     self.Recipient:Show()
+  --     self.Recipient:SetFocus()
+  --   else
+  --     self.Recipient:Hide()
+  --   end
+  -- end)
+  -- self.ExportOption:SetSelectedValue(Auctionator.Constants.EXPORT_TYPES.STRING)
 
   self.checkBoxPool = CreateFramePool("Frame", self.ScrollBox.ListListingFrame, "AuctionatorConfigurationCheckbox")
 end
@@ -96,8 +107,18 @@ function AuctionatorListExportFrameMixin:OnExportClicked()
     end
   end
 
+  -- if self.ExportOption:GetValue() == 0 then
     self:Hide()
     self.copyTextDialog:SetExportString(exportString)
     self.copyTextDialog:Show()
+  -- else
+    -- Addon messages can not exceed 254 characters, so do lists one by one?
+    -- for checkbox in self.checkBoxPool:EnumerateActive() do
+    --   if checkbox:IsVisible() and checkbox:GetChecked() then
+    --     C_ChatInfo.SendAddonMessage( "Auctionator", Auctionator.Shopping.Lists.GetBatchExportString(checkbox:GetText()), "WHISPER", self.Recipient:GetText())
+    --   end
+    -- end
+    -- C_ChatInfo.SendAddonMessage( "Auctionator", exportString, "WHISPER", self.Recipient:GetText())
+  -- end
 
 end

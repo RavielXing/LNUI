@@ -245,7 +245,7 @@ checkbox:SetScript("OnClick", function(self, button)
 	end
 end);
 
-local QUICK_SWITCH_HINT = "自动交接\n左键：开启/关闭自动交接任务\n右键：设置选项\n\n按住热键(默认SHIFT)点击NPC，则暂时停用或启用自动交接。"
+local QUICK_SWITCH_HINT = "自动交接\n左键：开关\n右键：设置\nShift+点NPC：临时关闭"
 
 checkbox:EnableMouse(true)
 checkbox:SetScript("OnEnter", function(self)

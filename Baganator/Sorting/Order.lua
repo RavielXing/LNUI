@@ -1,5 +1,8 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
+-- See comment in Sorting/ItemFields.lua.
+-- Values generated are cached across the current sort iteration.
 local keysMapping = addonTable.sortItemFieldMap
 
 local itemMetatable = {
@@ -12,6 +15,7 @@ local itemMetatable = {
   end
 }
 
+-- Different sort modes, with different sorting criteria based on item data keys
 local allSortKeys = {
   ["quality"] = {
     "priority",
@@ -20,7 +24,7 @@ local allSortKeys = {
     "sortedInvSlotID",
     "sortedSubClassID",
     "itemLevelRaw",
-    "invertedExpansion",
+    "invertedExpansion", -- table.remove removes this on classic
     "itemName",
     "craftingQuality",
     "invertedItemID",
@@ -34,7 +38,7 @@ local allSortKeys = {
     "sortedInvSlotID",
     "sortedSubClassID",
     "invertedItemLevelRaw",
-    "invertedExpansion",
+    "invertedExpansion", -- table.remove removes this on classic
     "invertedQuality",
     "itemName",
     "invertedCraftingQuality",
@@ -48,7 +52,7 @@ local allSortKeys = {
     "sortedClassID",
     "sortedInvSlotID",
     "sortedSubClassID",
-    "invertedExpansion",
+    "invertedExpansion", -- table.remove removes this on classic
     "itemName",
     "invertedItemLevelRaw",
     "invertedQuality",
@@ -64,7 +68,7 @@ local allSortKeys = {
     "sortedClassID",
     "sortedInvSlotID",
     "sortedSubClassID",
-    "invertedExpansion",
+    "invertedExpansion", -- table.remove removes this on classic
     "invertedQuality",
     "invertedItemLevelRaw",
     "itemName",
@@ -92,6 +96,8 @@ local allSortKeys = {
   }
 }
 
+-- Remove expansion sort criteria on classic, as there isn't much expansion
+-- content to sort among
 if addonTable.Constants.IsClassic then
   table.remove(allSortKeys["quality"], tIndexOf(allSortKeys["quality"], "invertedExpansion"))
   table.remove(allSortKeys["name"], tIndexOf(allSortKeys["name"], "invertedExpansion"))
@@ -100,9 +106,10 @@ if addonTable.Constants.IsClassic then
 end
 
 local PriorityItems = {
-  6948,
+  6948, -- Hearthstone
 }
-
+-- Fast lookup for items that should always be sorted to the start of the bag's
+-- items
 local PriorityMap = {}
 for _, itemID in ipairs(PriorityItems) do
   PriorityMap[itemID] = true
@@ -120,7 +127,7 @@ function addonTable.Sorting.AddSortKeys(list)
         local _
         _, _, _, _, _, item.classID, item.subClassID = C_Item.GetItemInfoInstant(item.itemID)
       end
-      if item.classID == nil then
+      if item.classID == nil then -- Fallback for broken items
         item.classID, item.subClassID = -1, -1
       end
       item.invSlotID = C_Item.GetItemInventoryTypeByID(item.itemID) or -1

@@ -4,6 +4,7 @@ local Output = Addon.Output
 local Config = Addon.Config
 local L = Addon.L
 
+--初始化Export窗口
 function Output:Initialize()
     local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate")
     f:SetWidth(360)
@@ -43,7 +44,7 @@ function Output:Initialize()
     end)
     f:Hide()
 	self.background = f
-    do
+    do -- 创建框体标题栏纹理
         local t = f:CreateTexture(nil, "ARTWORK")
         t:SetTexture("Interface/DialogFrame/UI-DialogBox-Header")
         t:SetWidth(360)
@@ -51,14 +52,14 @@ function Output:Initialize()
         t:SetPoint("TOP", f, 0, 12)
         f.texture = t
     end
-    do
+    do -- 创建框体标题
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
         t:SetText("")
         t:SetPoint("TOP", f.texture, 0, -14)
         self.title = t
     end
-    do
-        local cls = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+    do -- 下部按钮群
+        local cls = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 关闭按钮
         cls:SetWidth(50)
         cls:SetHeight(23)
         cls:SetPoint("BOTTOMLEFT", 290, 10)
@@ -67,39 +68,39 @@ function Output:Initialize()
             f:Hide()
             Addon.Calendar.background:Hide()
         end)
-        local all = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local all = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示全部
         all:SetWidth(70)
         all:SetHeight(23)
         all:SetPoint("BOTTOMLEFT", 220, 10)
         all:SetText(L["All"])
         all:SetScript("OnClick", function(self) Addon.Config.Mode = "ALL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
         Addon.Config.OnlyThisCharacter = false
-        local tl = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local tl = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示交易
         tl:SetWidth(50)
         tl:SetHeight(23)
         tl:SetPoint("BOTTOMLEFT", 20, 10)
         tl:SetText(L["Trades"])
         tl:SetScript("OnClick", function(self) Addon.Config.Mode = "TRADE" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        local ml = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local ml = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示邮件
         ml:SetWidth(50)
         ml:SetHeight(23)
         ml:SetPoint("BOTTOMLEFT", 70, 10)
         ml:SetText(L["Mails"])
         ml:SetScript("OnClick", function(self) Addon.Config.Mode = "MAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        local sm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local sm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示收件
         sm:SetWidth(50)
         sm:SetHeight(23)
         sm:SetPoint("BOTTOMLEFT", 120, 10)
         sm:SetText(L["Sent"])
         sm:SetScript("OnClick", function(self) Addon.Config.Mode = "SMAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        local rm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+        local rm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示发件
         rm:SetWidth(50)
         rm:SetHeight(23)
         rm:SetPoint("BOTTOMLEFT", 170, 10)
         rm:SetText(L["Received"])
         rm:SetScript("OnClick", function(self) Addon.Config.Mode = "RMAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
 	end
-    do
+    do -- 角色筛选下拉菜单
         local d = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["Alt Name"])
@@ -125,6 +126,7 @@ function Output:Initialize()
                     Addon.Config.SelectName = text[v.value]
                     UIDropDownMenu_SetText(d, text[v.value])
                     CloseDropDownMenus()
+                    -- 切換角色後，若正處於過濾狀態，則刷新日曆
                     if Addon.Config.OnlyThisCharacter then
                         Addon:GetAvailableDate(false)
                         Addon:RefreshCalendar()
@@ -163,6 +165,7 @@ function Output:Initialize()
                 sift:SetText(L["Sift"])
                 Addon:PrintTradeLog(Config.Mode, nil)
             end
+            -- 點擊篩選/取消篩選時，更新日曆可用日期並刷新顯示
             Addon:GetAvailableDate(false)
             Addon:RefreshCalendar()
         end)
@@ -171,7 +174,7 @@ function Output:Initialize()
         self.dropdownlist = d
         self.dropdownbutton = sift
     end
-    do
+    do -- 带Scroll的可编辑输出窗口
         local t = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
         t:SetPoint("TOPLEFT", f, 25, -70)
         t:SetWidth(290)

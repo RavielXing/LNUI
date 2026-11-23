@@ -24,7 +24,7 @@ function Auctionator.Search.GetItemClassCategories(categoryKey)
   if lookup ~= nil then
     return lookup
   elseif categoryKey ~= "" then
-
+    -- Compatibility with old category format
     return Auctionator.Search.GetItemClassOldCategories(categoryKey)
   end
 end

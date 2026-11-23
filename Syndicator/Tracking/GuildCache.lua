@@ -1,3 +1,4 @@
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 SyndicatorGuildCacheMixin = {}
@@ -82,7 +83,7 @@ function SyndicatorGuildCacheMixin:GetGuildKey()
   local guildKey = guildName .. "-" .. realm
 
   local isCreating = SYNDICATOR_DATA.Guilds[guildKey] == nil
-
+  -- No guild found cached, create it
   InitGuild(guildKey, guildName, realm)
 
   if isCreating and self.currentGuild == nil then
@@ -127,7 +128,7 @@ function SyndicatorGuildCacheMixin:OnEvent(eventName, ...)
       data.money = GetGuildBankMoney()
       addonTable.CallbackRegistry:TriggerEvent("GuildCacheUpdate", self.currentGuild)
     end
-
+  -- Potential change to guild name
   elseif eventName == "GUILD_ROSTER_UPDATE" or eventName == "PLAYER_GUILD_UPDATE" then
     self:GetGuildKey()
   elseif eventName == "LOADING_SCREEN_DISABLED" then
@@ -169,7 +170,8 @@ function SyndicatorGuildCacheMixin:ProcessTransfers(changed)
     for tabIndex in pairs(changed) do
       indexes[tabIndex] = nil
     end
-
+    -- If an item has been moved from another tab that hasn't reported a change
+    -- query that tab to get the the change
     if next(indexes) ~= nil then
       for tabIndex in pairs(indexes) do
         QueryGuildBankTab(tabIndex)

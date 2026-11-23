@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin)
 
@@ -88,7 +89,7 @@ function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:GetSearchMatc
 end
 
 function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:NotifyBagUpdate(updatedBags)
-
+  --self.LayoutManager:NotifyBagUpdate(updatedBags.bank)
 end
 
 function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(character, tabIndex, isLive)
@@ -109,13 +110,12 @@ function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(chara
   end
 
   local characterData = Syndicator.API.GetCharacter(character)
-  local bagTypes = addonTable.CategoryViews.Utilities.GetBagTypes(characterData, "bank", Syndicator.Constants.AllBankIndexes)
+  local bagTypes = addonTable.CategoryViews.Utilities.GetBagTypes(characterData, "characterBank", Syndicator.Constants.AllBankIndexes)
   local bagWidth = addonTable.Config.Get(addonTable.Config.Options.BANK_VIEW_WIDTH)
   local bagData = {}
   local bagIndexes
   for _, tab in ipairs(characterData.bankTabs) do
     table.insert(bagData, tab.slots)
-    table.insert(bagTypes, 0)
   end
   bagIndexes = Syndicator.Constants.AllBankIndexes
   self.LayoutManager:Layout(bagData, bagWidth, bagTypes, bagIndexes, sideSpacing, topSpacing, function(maxWidth, maxHeight, firstVisible, lastVisible)
@@ -144,6 +144,7 @@ function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(chara
     addonTable.CategoryViews.ComputeGamepadGrid(self.activeLayouts, self:GetParent().SearchWidget.SearchBox, {self.isLive and self.DepositReagentsButton or nil}, function(b)
       self.CurrencyWidget:AddGamepadUp(b)
     end)
+
 
     addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
 

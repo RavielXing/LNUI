@@ -46,7 +46,20 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月22日更新内容][621版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月23日更新内容][623版]：|r
+1.老农聊天条(LNuiChat)升级到20261122
+2.拍卖小助手(Auctionator)升级到351
+3.背包增强插件(Baganator)升级到868
+4.多米诺动作条(Dominos)升级到12.1.0
+5.装备比较评分(Pawn)升级到2.14.8
+6.姓名板助手(Platynator)升级到550
+7.背包物品同步(Syndicator)升级到293
+8.交易记录助手(MailLogger)升级到2.1.6
+9.全职业天赋汇总(MurlokExport) 升级到20261122.045753
+10.智能快捷按钮(LiteBuff)升级到20261122
+11.修复一些已知问题
+
+|cff19CCF9[2026年11月22日更新内容][621、622版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20261120
 |cff959697  -- “额外设置”功能合并到“老农设置”里
   -- Interface\AddOns里，如有 163UI_MoreOptions 文件夹，请删除|r

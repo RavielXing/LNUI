@@ -1,5 +1,11 @@
-﻿local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-Config", "enUS", true)
+﻿-------------------------------------------------------------------------------
+-- Dominos Config Localization
+-- English (Default)
+-------------------------------------------------------------------------------
 
+local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-Config", "enUS", true)
+
+-- general options
 L.ActionBarBehavior = "Action Bar Behavior"
 L.ActionBarNumber = _G.HUD_EDIT_MODE_ACTION_BAR_LABEL
 L.ActionBarSize = "Action Bar Size"
@@ -36,22 +42,30 @@ L.StickyBars = "Sticky Bars"
 L.ThemeActionButtons = "Theme Action Buttons (Requires Reload)"
 L.ThemeActionButtonsDesc = "Applies some custom style adjustments to action buttons when enabled, and leave them untouched when not"
 
+-- action button coloring
 L.Color = COLOR
 L.Colors = _G.COLORS
 
+-- profiles
 L.CopyProfile = "Copy Profile..."
 L.Profiles = "Profiles"
 L.ResetProfile = "Reset Profile..."
 L.Set = "Set"
 
+-- bar menus
 L.Advanced = _G.ADVANCED_LABEL
 L.Appearance = _G.APPEARANCE_LABEL
 L.Bar = "Bar %d"
 L.Behavior = "Behavior"
 L.ClickThrough = "Enable Click Through"
-L.Content = "Content"
+L.Header_Bar = "Bar"
+L.Header_Text = "Text"
 L.Border = "Border"
-L.BorderSize = "Border Size"
+L.Content = "Content"
+L.Show = SHOW
+L.Style = "Style"
+L.BorderSize = "Size"
+L.ColorResetTip = "Right click or Shift click to reset"
 L.DrawOrder = "Draw Order"
 L.Enable = ENABLE
 L.FadedOpacity = "Faded Opacity"
@@ -90,17 +104,18 @@ L.RowOffset = "Row Offset"
 L.RowSpacing = "Row Spacing"
 L.Scale = "Scale"
 L.Spacing = "Spacing"
-L.Style = "Style"
 L.Texture = "Texture"
 L.Visibility = "Visibility"
 L.Width = "Width"
 
+-- bar specific
 L.BagBarShowBags = "Show Bag Slots"
 L.BagBarShowKeyRing = "Show Keyring"
 L.ExtraBarShowBlizzardTexture = "Show Blizzard Texture"
 L.ShowInOverrideUI = "Show With Override UI"
 L.ShowInPetBattleUI = "Show With Pet Battle UI"
 
+-- show states
 L.CustomConditions = "Macro Conditionals"
 L.ShowAlways = _G.HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_ALWAYS
 L.ShowCustom = _G.CUSTOM
@@ -113,6 +128,7 @@ L.ShowStates = "Show States"
 L.ShowStatesDescription = "Enter a macro conditional that results in show, hide, or an opacity value from 0 to 100. For example: [combat]100;50"
 L.ShowWithTarget = "With Target"
 
+-- paging
 L.BarInState = "%s in %s"
 L.BarState = "%s: %s"
 L.Modifiers = "Modifiers"
@@ -123,15 +139,18 @@ L.PagingUnset = "Unset"
 L.QuickPaging = "Quick Paging"
 L.Targeting = _G.BINDING_HEADER_TARGETING
 
+-- action book
 L.ActionBook = "Action Book"
 L.ShowWithSpellbook = "Show with Spellbook"
 
+-- paging states
 L.State_DRAGONRIDING = _G.GENERIC_TRAIT_FRAME_DRAGONRIDING_TITLE
 L.State_HARM = "Harm"
 L.State_HELP = "Help"
 L.State_NOTARGET = "No Target"
 L.State_SHIELD = "Shield Equipped"
 
+-- derived translations
 L.State_ALTSHIFT = strjoin("-", ALT_KEY_TEXT, SHIFT_KEY_TEXT)
 L.State_CTRLALT = strjoin("-", CTRL_KEY_TEXT, ALT_KEY_TEXT)
 L.State_CTRLALTSHIFT = strjoin("-", CTRL_KEY_TEXT, ALT_KEY_TEXT, SHIFT_KEY_TEXT)

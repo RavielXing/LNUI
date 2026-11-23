@@ -22,8 +22,8 @@ U1RegisterAddon("LNui", {
     title = LOCALE_zhCN and "老农工具箱" or "老农工具箱",
     defaultEnable = 1,
     load = "NORMAL",
-    protected = 1, -- lnui: 与 !!!163UI!!! 一致,本插件不可被停用
-    tags = { TAG_MANAGEMENT, TAG_GOOD },
+    protected = 1,  --无法被关闭
+    tags = { TAG_MANAGEMENT },
     icon = [[Interface\AddOns\!!!163UI!!!\Textures\UI2-icon]],
     desc = LOCALE_zhCN and "各种贴心小功能" or "各种贴心小功能",
     nopic = 1,

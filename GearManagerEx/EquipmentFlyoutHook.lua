@@ -1,6 +1,3 @@
-local _, addon = ...
-local L = addon.L
-
 if EquipmentFlyout_CreateButton then
     hooksecurefunc("EquipmentFlyout_CreateButton", function()
         for _, button in ipairs(EquipmentFlyoutFrame.buttons) do
@@ -22,19 +19,10 @@ if EquipmentFlyout_CreateButton then
                                 ClearCursor();
                                 PickupInventoryItem(slot)
                                 if CursorHasItem() then
-                                    for i = 0, NUM_BAG_SLOTS do
-                                        local free = GetContainerNumFreeSlots(i)
-                                        if free > 0 then
-                                            if i == 0 then
-                                                PutItemInBackpack()
-                                            else
-                                                PutItemInBag(ContainerIDToInventoryID(i))
-                                            end
-                                            break
+                                    for i=0, 4 do
+                                        if GetContainerNumFreeSlots(i) > 0 then
+                                            if i==0 then PutItemInBackpack() else PutItemInBag(i) end
                                         end
-                                    end
-                                    if CursorHasItem() then
-                                        ClearCursor()
                                     end
                                 end
                             else
@@ -43,14 +31,10 @@ if EquipmentFlyout_CreateButton then
                         end
                     end
                 end)
-
-                local labelBank = button:CreateFontString(nil, "OVERLAY")
-                button.labelBank = labelBank
-                labelBank:SetPoint("BOTTOM", button, "BOTTOM", 0, 0)
-                local font = ChatFontNormal:GetFont()
-                labelBank:SetFont(font, 10, "OUTLINE")
-                labelBank:SetText(L["bank"])
-                labelBank:Hide()
+                WW(button):CreateFontString():Key("labelBank")
+                :Size(40, 12):BOTTOM(0,0)
+                :SetFontObject(ChatFontNormal):SetFontHeightAndFlags(10, "OUTLINE")
+                :SetText("银行"):Hide():up():un()
             end
         end
     end)

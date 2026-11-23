@@ -1,3 +1,4 @@
+-- vanilla specific states
 local _, Addon = ...
 
 Addon.BarStates:LoadClass{

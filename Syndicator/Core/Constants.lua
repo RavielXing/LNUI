@@ -1,3 +1,4 @@
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 local build = select(4, GetBuildInfo())
@@ -89,7 +90,7 @@ if addonTable.Constants.IsClassic then
   addonTable.Constants.AllBankIndexes = {
     Enum.BagIndex.Bank,
   }
-
+  -- Workaround for the enum containing the wrong values for the bank bag slots
   for i = 1, addonTable.Constants.BankBagSlotsCount do
     addonTable.Constants.AllBankIndexes[i + 1] = NUM_BAG_SLOTS + i
   end
@@ -117,9 +118,10 @@ addonTable.Constants.Events = {
   "AuctionValueSourceChanged"
 }
 
+-- Hidden currencies for all characters tooltips as they are shared between characters
 addonTable.Constants.SharedCurrencies = {
-  2032,
-  3292,
+  2032, -- Trader's Tender
+  3292, -- Infinite Knowledge
 }
 
 local AccountBoundTooltipLines = {
@@ -134,7 +136,7 @@ local AccountBoundTooltipLinesNotBound = {
 }
 addonTable.Constants.AccountBoundTooltipLines = {}
 addonTable.Constants.AccountBoundTooltipLinesNotBound = {}
-
+-- Done this way because not all the lines exist on all clients
 for _, line in pairs(AccountBoundTooltipLines) do
   table.insert(addonTable.Constants.AccountBoundTooltipLines, line)
 end

@@ -1,3 +1,7 @@
+--------------------------------------------------------------------------------
+-- Handles fading out frames when not moused over
+--------------------------------------------------------------------------------
+
 local _, Addon = ...
 
 local FadeManager = Addon:NewModule('FadeManager', 'AceEvent-3.0')
@@ -67,4 +71,5 @@ function FadeManager:Remove(frame)
     end
 end
 
+-- exports
 Addon.FadeManager = FadeManager

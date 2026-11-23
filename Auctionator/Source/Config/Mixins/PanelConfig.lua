@@ -32,10 +32,12 @@ function AuctionatorPanelConfigMixin:OnShow()
   self.shownSettings = true
 end
 
+-- Derive
 function AuctionatorPanelConfigMixin:Cancel()
   Auctionator.Debug.Message("AuctionatorPanelConfigMixin:Cancel() Unimplemented")
 end
 
+-- Derive
 function AuctionatorPanelConfigMixin:Save()
   Auctionator.Debug.Message("AuctionatorPanelConfigMixin:Save() Unimplemented")
 end

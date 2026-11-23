@@ -39,6 +39,7 @@ function OverrideController:OnLoad()
 	self:SetAttributeNoHandler("_onhide", [[ self:SetAttribute("overrideui", 0) ]])
 	self:SetAttributeNoHandler('overrideui', OverrideActionBar:IsVisible())
 
+	-- init
 	self:Execute([[ myFrames = table.new() ]])
 
 	for attribute, driver in pairs {
@@ -70,6 +71,7 @@ function OverrideController:Add(frame)
 	self:SetFrameRef('add', frame)
 	self:Execute([[ table.insert(myFrames, self:GetFrameRef('add')) ]])
 
+	-- initialize state
 	frame:SetAttribute('state-overrideui', tonumber(self:GetAttribute('overrideui')) == 1)
 	frame:SetAttribute('state-petbattleui', tonumber(self:GetAttribute('petbattleui')) == 1)
 	frame:SetAttribute('state-overridepage', self:GetAttribute('overridepage') or 0)
@@ -101,10 +103,13 @@ function OverrideController:SetShowOverrideUI(show)
 	end
 end
 
+-- returns true if the player is in a state where they should be using actions
+-- normally found on the override bar
 function OverrideController:OverrideBarActive()
 	return (self:GetAttribute("overridepage") or 0) > 10
 end
 
 OverrideController:OnLoad()
 
+-- exports
 Addon.OverrideController = OverrideController

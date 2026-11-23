@@ -1,5 +1,14 @@
+--------------------------------------------------------------------------------
+-- Pet Bar
+-- A movable action bar for pets
+--------------------------------------------------------------------------------
+
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
+
+--------------------------------------------------------------------------------
+-- Pet Button Setup
+--------------------------------------------------------------------------------
 
 local PetButtons = setmetatable({}, {
     __index = function(self, index)
@@ -16,6 +25,10 @@ local PetButtons = setmetatable({}, {
         return button
     end
 })
+
+--------------------------------------------------------------------------------
+-- The Pet Bar
+--------------------------------------------------------------------------------
 
 local PetBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
@@ -37,6 +50,8 @@ function PetBar:GetDefaults()
 end
 
 function PetBar:IsOverrideBar()
+    -- TODO: make overrideBar a property of the bar itself instead of a global
+    -- setting
     return Addon.db.profile.possessBar == self.id
 end
 
@@ -101,6 +116,7 @@ function PetBar:UpdateTransparent(force)
     end
 end
 
+-- keybound events
 function PetBar:KEYBOUND_ENABLED()
     self:ForButtons("Show")
 end
@@ -114,6 +130,7 @@ function PetBar:KEYBOUND_DISABLED()
     end
 end
 
+-- binding text
 function PetBar:ShowingBindingText()
     local result = self.sets.showBindingText
 
@@ -152,6 +169,10 @@ PetBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
         }
     }
 }
+
+--------------------------------------------------------------------------------
+-- the module
+--------------------------------------------------------------------------------
 
 local PetBarModule = Addon:NewModule('PetBar')
 

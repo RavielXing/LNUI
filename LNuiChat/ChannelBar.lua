@@ -165,13 +165,43 @@ local function Print(msg, color)
     print(LNicon .. "|cff" .. color .. "[老农聊天条]:|r " .. msg)
 end
 
--- 大脚世界频道只存在于简体客户端；繁体/英文客户端自动关闭该按钮与屏蔽状态
-local function IsWorldChannelSupported()
+-- 大脚世界频道：简体客户端原生可用；繁体客户端由用户在设置中显式开启后可用；英文客户端不提供
+-- 频道名固定使用简体“大脚世界频道”，不随客户端语系改动，否则会加入另一个繁体频道
+local DAJIAO_WORLD_CHANNEL_NAME = "大脚世界频道"
+
+local function GetClientLocale()
     local ok, loc = pcall(function() return GetLocale() end)
-    if not ok or type(loc) ~= "string" or loc == "" then return true end
-    return loc == "zhCN"
+    if ok and type(loc) == "string" and loc ~= "" then return loc end
+    return "zhCN"
 end
+
+local function IsTraditionalClient()
+    return GetClientLocale() == "zhTW"
+end
+
+local function IsDajiaoWorldEnabled()
+    local db = _G.LNuiChatDB
+    return (db and db.global and db.global.dajiaoWorldEnabled) == true
+end
+
+local function IsWorldChannelSupported()
+    local loc = GetClientLocale()
+    if loc == "zhCN" then return true end
+    if loc == "zhTW" then return IsDajiaoWorldEnabled() end
+    return false
+end
+
+-- 客户端是否具备大脚世界频道能力（繁体还需用户开启），用于设置面板决定是否显示相关选项
+local function IsWorldChannelCapable()
+    local loc = GetClientLocale()
+    return loc == "zhCN" or loc == "zhTW"
+end
+
 _G.LNuiChat_IsWorldChannelSupported = IsWorldChannelSupported
+_G.LNuiChat_IsWorldChannelCapable = IsWorldChannelCapable
+_G.LNuiChat_IsTraditionalClient = IsTraditionalClient
+_G.LNuiChat_IsDajiaoWorldEnabled = IsDajiaoWorldEnabled
+_G.LNuiChat_DajiaoWorldChannelName = DAJIAO_WORLD_CHANNEL_NAME
 
 local function GetDB()
     if DB then return DB end
@@ -184,6 +214,8 @@ local function GetDB()
     if db.hasMoved == nil then db.hasMoved = false end
     if db.iconMode == nil then db.iconMode = true end
     if db.layout == nil then db.layout = "horizontal" end
+    if not db.global then db.global = {} end
+    if db.global.dajiaoWorldEnabled == nil then db.global.dajiaoWorldEnabled = false end
     if db.worldBlockEnabled ~= nil then
         ChannelBar.worldBlockEnabled = (db.worldBlockEnabled == true) and IsWorldChannelSupported() or false
     end
@@ -194,12 +226,13 @@ local function GetDB()
 end
 
 -- 频道名随客户端语种不同（简体/繁体/英文），用候选名匹配，避免写死简体名在繁体客户端失效
+-- 大脚世界频道例外：任何客户端都固定使用简体频道名
 local CHANNEL_NAMES = {
     newbie  = { zhCN = "新手聊天", zhTW = "新手上路", enUS = "Newcomer Chat" },
     general = { zhCN = "综合",     zhTW = "綜合",     enUS = "General" },
     trade   = { zhCN = "交易",     zhTW = "交易",     enUS = "Trade" },
     lfg     = { zhCN = "寻求组队", zhTW = "尋求組隊", enUS = "Looking For Group" },
-    world   = { zhCN = "大脚世界频道", zhTW = "大腳世界頻道", enUS = "Dajiao World" },
+    world   = { zhCN = DAJIAO_WORLD_CHANNEL_NAME, zhTW = DAJIAO_WORLD_CHANNEL_NAME, enUS = DAJIAO_WORLD_CHANNEL_NAME },
 }
 
 local CHANNEL_EXTRA = {
@@ -207,14 +240,8 @@ local CHANNEL_EXTRA = {
     general = { "综合", "綜合", "General" },
     trade   = { "交易", "Trade" },
     lfg     = { "寻求组队", "尋求組隊", "Looking For Group" },
-    world   = { "大脚世界频道", "大腳世界頻道", "Dajiao World" },
+    world   = { DAJIAO_WORLD_CHANNEL_NAME },
 }
-
-local function GetClientLocale()
-    local ok, loc = pcall(function() return GetLocale() end)
-    if ok and type(loc) == "string" and loc ~= "" then return loc end
-    return "zhCN"
-end
 
 local function GetChannelCandidates(key)
     local set = CHANNEL_NAMES[key]
@@ -236,6 +263,7 @@ local function GetChannelCandidates(key)
 end
 
 local function GetJoinChannelName(key)
+    if key == "world" then return DAJIAO_WORLD_CHANNEL_NAME end
     local set = CHANNEL_NAMES[key]
     if not set then return nil end
     return set[GetClientLocale()] or set.zhCN
@@ -277,6 +305,157 @@ local function FindChannelByKeyword(keyword)
         if type(id) == "number" and id > 0 then return id, kw end
     end
     return nil, nil
+end
+
+-- 繁体客户端的大脚世界频道：加入/离开与总开关（仅在用户开启后生效）
+local dajiaoJoinTicker = nil
+
+local function FindDajiaoWorldChannel()
+    return FindChannelByKeyword({ DAJIAO_WORLD_CHANNEL_NAME })
+end
+
+local function GetDajiaoJoinAPI()
+    if type(_G.JoinPermanentChannel) == "function" then return _G.JoinPermanentChannel end
+    if type(JoinPermanentChannel) == "function" then return JoinPermanentChannel end
+    if type(_G.C_ChatInfo) == "table" and type(_G.C_ChatInfo.JoinPermanentChannel) == "function" then
+        return _G.C_ChatInfo.JoinPermanentChannel
+    end
+    return nil
+end
+
+local function GetDajiaoLeaveAPI()
+    if type(_G.LeaveChannelByName) == "function" then return _G.LeaveChannelByName end
+    if type(LeaveChannelByName) == "function" then return LeaveChannelByName end
+    return nil
+end
+
+-- 与暴雪 /join 的处理保持一致：补登记默认聊天框的频道列表，保证消息着色与频道下拉正常
+local function SyncDajiaoChannelMirror(zoneChannel)
+    local frame = DEFAULT_CHAT_FRAME
+    if not frame or type(frame.channelList) ~= "table" then return end
+    local list = frame.channelList
+    local name = DAJIAO_WORLD_CHANNEL_NAME
+    for _, value in ipairs(list) do
+        if type(value) == "string" and value:lower() == name:lower() then return end
+    end
+    local i = 1
+    while list[i] do i = i + 1 end
+    list[i] = name
+    if type(frame.zoneChannelList) == "table" then
+        frame.zoneChannelList[i] = zoneChannel or 0
+    end
+end
+
+local function JoinDajiaoWorldChannel()
+    if FindDajiaoWorldChannel() then return true end
+
+    local api = GetDajiaoJoinAPI()
+    if api then
+        local frameID = DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME:GetID() or 1
+        local ok, zoneChannel = pcall(api, DAJIAO_WORLD_CHANNEL_NAME, nil, frameID, 1)
+        if ok then
+            pcall(SyncDajiaoChannelMirror, zoneChannel)
+            return true
+        end
+    end
+
+    -- 兜底：通过聊天输入框执行 /join（频道名同样是简体，不受客户端语系影响）
+    local editBox = ChatEdit_ChooseBoxForSend and ChatEdit_ChooseBoxForSend()
+    if not editBox then return false end
+    pcall(function()
+        editBox:SetText("/join " .. DAJIAO_WORLD_CHANNEL_NAME)
+        securecall(ChatEdit_SendText, editBox, 1)
+    end)
+    return true
+end
+
+local function LeaveDajiaoWorldChannel()
+    local id = FindDajiaoWorldChannel()
+    if not id then return false end
+
+    local api = GetDajiaoLeaveAPI()
+    if api then
+        local ok = pcall(api, DAJIAO_WORLD_CHANNEL_NAME)
+        if ok then return true end
+    end
+
+    local editBox = ChatEdit_ChooseBoxForSend and ChatEdit_ChooseBoxForSend()
+    if not editBox then return false end
+    pcall(function()
+        editBox:SetText("/leave " .. tostring(id))
+        securecall(ChatEdit_SendText, editBox, 1)
+    end)
+    return true
+end
+
+-- 登录/切换地区后确保频道存在：加入需要一点时间，短时轮询几次即可
+local function ScheduleDajiaoWorldJoin(verbose)
+    if not IsTraditionalClient() or not IsDajiaoWorldEnabled() then return end
+    if FindDajiaoWorldChannel() then return end
+    if dajiaoJoinTicker then return end
+
+    local attempts = 0
+    local function Stop()
+        if dajiaoJoinTicker then dajiaoJoinTicker:Cancel() end
+        dajiaoJoinTicker = nil
+    end
+
+    dajiaoJoinTicker = C_Timer.NewTicker(2.5, function()
+        if FindDajiaoWorldChannel() then
+            Stop()
+            if verbose then Print(L("大脚世界频道已加入！")) end
+            return
+        end
+        if not IsTraditionalClient() or not IsDajiaoWorldEnabled() then
+            Stop()
+            return
+        end
+        attempts = attempts + 1
+        if attempts > 3 then
+            Stop()
+            if verbose then
+                Print(L("大脚世界频道自动加入失败，请右键点击聊天条上的“世”按钮手动加入"))
+            end
+            return
+        end
+        JoinDajiaoWorldChannel()
+    end)
+end
+
+function ChannelBar:SetDajiaoWorldEnabled(enabled)
+    local db = GetDB()
+    enabled = enabled and true or false
+    db.global.dajiaoWorldEnabled = enabled
+
+    if dajiaoJoinTicker then dajiaoJoinTicker:Cancel() end
+    dajiaoJoinTicker = nil
+
+    if not enabled then
+        local left = LeaveDajiaoWorldChannel()
+        ChannelBar.worldBlockEnabled = false
+        self:Rebuild()
+        Print(left and L("大脚世界频道已关闭，已离开频道！") or L("大脚世界频道已关闭！"))
+        return
+    end
+
+    -- 开启后强制显示“世”按钮，并恢复之前的屏蔽状态
+    db.visible.world = true
+    ChannelBar.worldBlockEnabled = db.worldBlockEnabled == true
+    self:Rebuild()
+
+    if not IsTraditionalClient() then return end
+    if FindDajiaoWorldChannel() then
+        Print(L("大脚世界频道已开启！"))
+    else
+        Print(L("大脚世界频道已开启，正在加入频道…"))
+        ScheduleDajiaoWorldJoin(true)
+    end
+end
+
+_G.LNuiChat_SetDajiaoWorldEnabled = function(enabled)
+    if ChannelBar and ChannelBar.SetDajiaoWorldEnabled then
+        ChannelBar:SetDajiaoWorldEnabled(enabled)
+    end
 end
 
 local function RefreshColorScheme()
@@ -2057,6 +2236,7 @@ if not ChannelBar.lnuiEventsSet then
         end
     elseif event == "PLAYER_ENTERING_WORLD" then
         C_Timer.After(1.5, function() self:RefreshCommunityButtons() end)
+        C_Timer.After(2, function() ScheduleDajiaoWorldJoin() end)
     elseif event == "CHANNEL_LEFT" then
         self:RefreshCommunityButtons()
     end

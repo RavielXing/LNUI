@@ -1,4 +1,4 @@
-if BattlePetToolTip_Show ~= nil then
+if BattlePetToolTip_Show ~= nil then -- not Auctionator.Constants.IsClassic
   hooksecurefunc (_G, "BattlePetToolTip_Show",
     function(speciesID, ...)
       Auctionator.Tooltip.AddPetTip(speciesID)
@@ -8,6 +8,7 @@ end
 
 local TooltipHandlers = {}
 
+-- This is called when mousing over an item in your bags
 TooltipHandlers["SetBagItem"] = function(tip, bag, slot)
   local itemLocation = ItemLocation:CreateFromBagAndSlot(bag, slot)
 
@@ -19,6 +20,7 @@ TooltipHandlers["SetBagItem"] = function(tip, bag, slot)
   end
 end
 
+-- This is called when mousing over an item in a merchant window (Buyback Pane)
 TooltipHandlers["SetBuybackItem"] = function(tip, slotIndex)
   local itemLink = GetBuybackItemLink(slotIndex)
   local _, _, _, itemCount = GetBuybackItemInfo(slotIndex);
@@ -33,6 +35,7 @@ local GetMerchantItemInfo = GetMerchantItemInfo or function(index)
   end
 end
 
+-- This is called when mousing over an item in a merchant window (Merchant Pane)
 TooltipHandlers["SetMerchantItem"] = function(tip, index)
   local itemLink = GetMerchantItemLink(index)
   local _, _, _, itemCount = GetMerchantItemInfo(index);
@@ -40,6 +43,7 @@ TooltipHandlers["SetMerchantItem"] = function(tip, index)
   Auctionator.Tooltip.ShowTipWithPricing(tip, itemLink, itemCount)
 end
 
+-- This is called when mousing over an item in your bank, or a bag in your bag list
 TooltipHandlers["SetInventoryItem"] = function(tip, unit, slot)
   local itemLink = GetInventoryItemLink(unit, slot)
   local itemCount = GetInventoryItemCount(unit, slot)
@@ -49,6 +53,9 @@ TooltipHandlers["SetInventoryItem"] = function(tip, unit, slot)
   end
 end
 
+-- This is called when mousing over an item in your guild bank
+-- Guild banks don't keep track of pets inside them correctly, so showing the AH
+-- price is difficult.
 TooltipHandlers["SetGuildBankItem"] = function(tip, tab, slot)
   local itemLink = GetGuildBankItemLink(tab, slot)
   local _, itemCount = GetGuildBankItemInfo(tab, slot)
@@ -56,8 +63,9 @@ TooltipHandlers["SetGuildBankItem"] = function(tip, tab, slot)
   Auctionator.Tooltip.ShowTipWithPricing(tip, itemLink, itemCount)
 end
 
-if GameTooltip.SetRecipeReagentItem then
-
+if GameTooltip.SetRecipeReagentItem then -- Dragonflight onwards
+  -- Reagent in Dragonflight recipe tradeskill page, only for reagents without a
+  -- quality rating.
   TooltipHandlers["SetRecipeReagentItem"] = function( tip, recipeID, slotID )
     local recipeLevel
     if ProfessionsFrame and ProfessionsFrame.CraftingPage:IsVisible() then
@@ -80,7 +88,7 @@ if GameTooltip.SetRecipeReagentItem then
   end
 end
 
-if GameTooltip.SetRecipeResultItem then
+if GameTooltip.SetRecipeResultItem then -- Dragonflight onwards
   TooltipHandlers["SetRecipeResultItem"] = function(tip, recipeID, reagents, allocations, recipeLevel, qualityID)
     local outputInfo = C_TradeSkillUI.GetRecipeOutputItemData(recipeID, reagents, allocations, qualityID)
     local outputLink = outputInfo and outputInfo.hyperlink
@@ -103,7 +111,7 @@ if GameTooltip.SetItemByGUID then
   end
 end
 
-if GameTooltip.SetTradeSkillItem then
+if GameTooltip.SetTradeSkillItem then -- Classic
   TooltipHandlers["SetTradeSkillItem"] = function(tip, recipeIndex, reagentIndex)
     local itemLink, itemCount
     if reagentIndex ~= nil then
@@ -117,7 +125,7 @@ if GameTooltip.SetTradeSkillItem then
   end
 end
 
-if GameTooltip.SetCraftItem then
+if GameTooltip.SetCraftItem then -- TBC classic and earlier
   TooltipHandlers["SetCraftItem"] = function(tip, recipeIndex, reagentIndex)
     local itemLink, itemCount
     if reagentIndex ~= nil then
@@ -131,6 +139,7 @@ if GameTooltip.SetCraftItem then
   end
 end
 
+-- This is called when mousing over an item in the loot window
 TooltipHandlers["SetLootItem"] = function (tip, slot)
   if LootSlotHasItem(slot) then
     local itemLink, _, itemCount = GetLootSlotLink(slot);
@@ -139,6 +148,8 @@ TooltipHandlers["SetLootItem"] = function (tip, slot)
   end
 end
 
+-- TODO Haven't tested this so making an educated guess:
+-- This is called when mousing over an item in the loot roll window
 TooltipHandlers["SetLootRollItem"] = function (tip, slot)
   local itemLink = GetLootRollItemLink(slot)
 
@@ -147,6 +158,7 @@ TooltipHandlers["SetLootRollItem"] = function (tip, slot)
   Auctionator.Tooltip.ShowTipWithPricing(tip, itemLink, itemCount)
 end
 
+-- This is called when mousing over an item in a quest window
 TooltipHandlers["SetQuestItem"] = function (tip, type, index)
   local itemLink = GetQuestItemLink(type, index)
 
@@ -155,6 +167,7 @@ TooltipHandlers["SetQuestItem"] = function (tip, type, index)
   Auctionator.Tooltip.ShowTipWithPricing(tip, itemLink, itemCount)
 end
 
+-- This is called when mousing over an item in a quest description in your quest log
 TooltipHandlers["SetQuestLogItem"] = function (tip, type, index)
   local itemLink = GetQuestLogItemLink(type, index)
 
@@ -168,6 +181,7 @@ TooltipHandlers["SetQuestLogItem"] = function (tip, type, index)
   Auctionator.Tooltip.ShowTipWithPricing(tip, itemLink, itemCount)
 end
 
+-- This is called when mousing over an item in the send mail window
 TooltipHandlers["SetSendMailItem"] = function (tip, id)
   local _, _, _, itemCount = GetSendMailItem(id)
   local itemLink = GetSendMailItemLink(id);
@@ -175,6 +189,9 @@ TooltipHandlers["SetSendMailItem"] = function (tip, id)
   Auctionator.Tooltip.ShowTipWithPricing(tip, itemLink, itemCount)
 end
 
+-- This occurs when:
+-- 1. mousing over an item in the Open Mail frame
+-- 2. mousing over an item in the Inbox frame
 TooltipHandlers["SetInboxItem"] = function(tip, index, attachIndex)
   if Auctionator.Config.Get(Auctionator.Config.Options.MAILBOX_TOOLTIPS) then
     local attachmentIndex = attachIndex or 1
@@ -187,6 +204,7 @@ TooltipHandlers["SetInboxItem"] = function(tip, index, attachIndex)
   end
 end
 
+-- This occurs when mousing over an item in the Inbox frame
 hooksecurefunc("InboxFrameItem_OnEnter",
   function(self)
     local itemCount = select(8, GetInboxHeaderInfo(self.index))
@@ -220,6 +238,7 @@ hooksecurefunc("InboxFrameItem_OnEnter",
   end
 );
 
+-- Occurs when mousing over  items I'm trading
 TooltipHandlers["SetTradePlayerItem"] = function (tip, id)
   local itemLink = GetTradePlayerItemLink(id)
   if itemLink ~= nil then
@@ -229,6 +248,7 @@ TooltipHandlers["SetTradePlayerItem"] = function (tip, id)
   end
 end
 
+-- Occurs when mousing over items other player are trading
 TooltipHandlers["SetTradeTargetItem"] = function (tip, id)
   local itemLink = GetTradeTargetItemLink(id)
   if itemLink ~= nil then
@@ -260,20 +280,24 @@ if GameTooltip.SetItemKey then
       itemLink = select(2, tip:GetItem())
     end
     if itemLink then
-
+      -- Necessary as for recipes the crafted item is returned info.hyperlink,
+      -- so we check we actually got the recipe item
       if C_Item.GetItemInfoInstant(itemLink) ~= itemID then
         itemLink = select(2, C_Item.GetItemInfo(itemID))
       end
-      Auctionator.Tooltip.ShowTipWithPricingDBKey(
-        tip,
-        Auctionator.Utilities.DBKeyFromBrowseResult({itemKey = {itemID = itemID, itemLevel = itemLevel, itemSuffix = itemSuffix, battlePetSpeciesID = 0}}),
-        itemLink,
-        1
-      )
+      Auctionator.Utilities.DBKeyFromItemKey({itemID = itemID, itemLevel = itemLevel, itemSuffix = itemSuffix, battlePetSpeciesID = 0}, function(allDBKeys)
+        Auctionator.Tooltip.ShowTipWithPricingDBKey(
+          tip,
+          allDBKeys,
+          itemLink,
+          1
+        )
+      end)
     end
   end
 end
 
+-- Occurs when mousing over items in the Refer-a-Friend frame, and a few other places
 TooltipHandlers["SetItemByID"] = function (tip, itemID)
   if not itemID then
     return
@@ -284,10 +308,13 @@ TooltipHandlers["SetItemByID"] = function (tip, itemID)
   Auctionator.Tooltip.ShowTipWithPricing(tip, itemLink, 1)
 end
 
+-- Occurs mainly with addons (Blizzard and otherwise)
 TooltipHandlers["SetHyperlink"] = function (tip, itemLink)
   Auctionator.Tooltip.ShowTipWithPricing(tip, itemLink, 1)
 end
 
+-- Magic to update the tooltip with the prices when it is cleared and still
+-- retain stack size information
 if TooltipDataProcessor and C_TooltipInfo then
   local function ValidateTooltip(tooltip)
     if tooltip == GameTooltip or tooltip == GameTooltipTooltip or tooltip == ItemRefTooltip or tooltip == GarrisonShipyardMapMissionTooltipTooltip then
@@ -297,7 +324,7 @@ if TooltipDataProcessor and C_TooltipInfo then
       return false
     end
     local name = tooltip:GetName() or ""
-    return name:match("^NotGameTooltip") or name:match("^RSMap")
+    return name:match("^NotGameTooltip") or name:match("^RSMap") -- Standard protocol, or RareScanner
   end
   TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
     if ValidateTooltip(tooltip) then
@@ -312,7 +339,7 @@ if TooltipDataProcessor and C_TooltipInfo then
     end
   end)
 else
-
+  -- This occurs when clicking on an item link (i.e. in chat)
   hooksecurefunc(ItemRefTooltip, "SetHyperlink", TooltipHandlers["SetHyperlink"])
 
   for func, handler in pairs(TooltipHandlers) do

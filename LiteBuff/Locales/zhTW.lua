@@ -1,3 +1,10 @@
+------------------------------------------------------------
+-- zhTW.lua
+--
+-- Abin
+-- 2010/10/3
+------------------------------------------------------------
+
 if GetLocale() ~= "zhTW" then return end
 BINDING_HEADER_LITEBUFF_MOUNT = "智能坐騎快速鍵";
 BINDING_NAME_LITEBUFF_MOUNT_NORMAL = "智能偏好坐騎";
@@ -18,6 +25,8 @@ addon.L = {
 	["all have"] = "全有",
 	["none has"] = "全無",
 	["misses"] = "缺少(%d): ",
+	["auras unknown"] = "受限場景讀不到光環, 暫時判斷不了",
+	["unknown count"] = "另有%d人讀不到",
 	["left click"] = "左鍵: ",
 	["intelli favorite mount"] = "智能偏好坐騎",
 	["right click"] = "右鍵: ",

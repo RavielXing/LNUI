@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -90,6 +91,9 @@ local function UpdateWidgetPoints(preview, w, snapping, offsetX, offsetY)
     snapY = RoundPixel(y) - y
   end
 
+  -- snapX, snapY used to offset other widgets to keep them all consistent to each other
+  -- xLock, yLock used to prevent a widget shifting because its been centered on an axis
+  -- (this prevents infinite loops from the shifts bouncing around)
   return snapX, snapY, xLock, yLock
 end
 
@@ -811,9 +815,10 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
     snappingAmount = snappingAmount or 3
     local snapped = true
     local iteration = 0
-
+    -- Shift items around until we reach a happy medium where everything is approximately in the same
+    -- relative place to the other items as it was before moving, complex because of allowing widgets to snap to center points
     while snapped and
-
+      -- Capped iterations to a reasonably high number that it isn't expected to reach (unless dozens of items are selected)
       iteration < 200
       do
 
@@ -825,7 +830,7 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
         snapX, snapY, xLock, yLock = UpdateWidgetPoints(preview, w, snappingAmount, offsets[indexIndex].x, offsets[indexIndex].y)
         local o = offsets[indexIndex]
         if math.abs(snapX) >= pixelStep/2 and not o.xLock or math.abs(snapY) >= pixelStep/2 and not o.yLock then
-
+          -- See UpdateWidgetPoints for usage of xLock/yLock
           o.xLock = o.xLock or xLock
           o.yLock = o.yLock or yLock
           if o.xLock then
@@ -902,6 +907,7 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
         local design = addonTable.CustomiseDialog.GetCurrentDesign()
         table.remove(design[kind], tIndexOf(design[kind], details))
 
+        -- Update hidden widget indexes
         local keys = GetKeysArray(hiddenIndexes)
         hiddenIndexes = {}
         for _, k in ipairs(keys) do
@@ -1518,6 +1524,7 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
           if w.details == autoSelectedDetails then
             selectionIndexes = {index}
 
+            -- Update hidden widget indexes
             local keys = GetKeysArray(hiddenIndexes)
             hiddenIndexes = {}
             for _, k in ipairs(keys) do

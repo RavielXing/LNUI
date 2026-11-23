@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 local IsGuildSlotLocked = addonTable.Transfers.IsGuildItemLocked
 
@@ -28,8 +29,13 @@ local modes = {
   "GuildCacheUpdate",
 }
 
+-- Runs one step of the transfer operation. Returns a value indicating if this
+-- needs to be run again on a later frame.
+-- toMove: Items requested to move {itemID: number, tabIndex: number, slotID: number}
+-- bagIDs: The IDs of bags involved with taking or receiving items
+-- bagTargets: Slots for the items to move to (all empty)
 function addonTable.Transfers.FromGuildToBags(toMove, bagIDs, bagTargets)
-  if #toMove == 0 or InCombatLockdown() then
+  if #toMove == 0 or InCombatLockdown() then -- Transfers breaks during combat due to Blizzard restrictions
     return addonTable.Constants.SortStatus.Complete
   end
   if Syndicator.API.IsBagEventPending() or Syndicator.API.IsGuildEventPending() then
@@ -52,10 +58,11 @@ function addonTable.Transfers.FromGuildToBags(toMove, bagIDs, bagTargets)
 
   local bagChecks = addonTable.Sorting.GetBagUsageChecks(bagIDs)
 
+  -- Prioritise special bags
   bagTargets = addonTable.Transfers.SortChecksFirst(bagChecks, bagTargets)
 
   local locked, moved, infoPending = false, false, false
-
+  -- Move items if possible
   for _, item in ipairs(toMove) do
     local stackLimit = C_Item.GetItemMaxStackSizeByID(item.itemID)
     if stackLimit == nil then

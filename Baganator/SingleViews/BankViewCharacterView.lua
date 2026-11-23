@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorSingleViewBankViewCharacterViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterViewMixin)
 
@@ -36,7 +37,7 @@ function BaganatorSingleViewBankViewCharacterViewMixin:ApplySearch(text)
 end
 
 function BaganatorSingleViewBankViewCharacterViewMixin:AllocateBankBags(character)
-
+  -- Copied from SingleViews/BagView.lua
   local newDetails = addonTable.SingleViews.GetCollapsingBagDetails(character, "bank", Syndicator.Constants.AllBankIndexes, Syndicator.Constants.BankBagSlotsCount)
   if self.bagDetailsForComparison.bank == nil or not tCompare(self.bagDetailsForComparison.bank, newDetails, 15) then
     self.bagDetailsForComparison.bank = CopyTable(newDetails)
@@ -65,6 +66,7 @@ function BaganatorSingleViewBankViewCharacterViewMixin:NotifyBagUpdate(updatedBa
     bagGroup.live:MarkBagsPending("bank", updatedBags)
   end
 
+  -- Update cached views with current items when bank closed or on login
   if self.isLive == nil or self.isLive == true then
     for _, bagGroup in ipairs(self.CollapsingBankBags) do
       bagGroup.cached:MarkBagsPending("bank", updatedBags)
@@ -118,7 +120,7 @@ function BaganatorSingleViewBankViewCharacterViewMixin:UpdateForCharacter(charac
   local bankWidth = addonTable.Config.Get(addonTable.Config.Options.BANK_VIEW_WIDTH)
 
   if self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] or self.refreshState[addonTable.Constants.RefreshReason.ItemTextures] or self.refreshState[addonTable.Constants.RefreshReason.Flow] or self.refreshState[addonTable.Constants.RefreshReason.Layout] then
-    local characterData = Syndicator.API.GetCharacter(character) 
+    local characterData = Syndicator.API.GetCharacter(character)
     local bagData = characterData and characterData.bank
 
     activeBank:ShowBags(bagData, character, Syndicator.Constants.AllBankIndexes, self.lastBankBagDetails.mainIndexesToUse, bankWidth)
@@ -136,6 +138,7 @@ function BaganatorSingleViewBankViewCharacterViewMixin:UpdateForCharacter(charac
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then
     self.bankHeight = activeBank:GetHeight()
 
+    -- Copied from SingleViews/BagView.lua
     self.bankHeight = self.bankHeight + addonTable.SingleViews.ArrangeCollapsibles(activeBankBagCollapsibles, activeBank, self.CollapsingBankBags)
 
     self.buttonsWidth = 0

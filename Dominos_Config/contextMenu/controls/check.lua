@@ -1,6 +1,9 @@
+-- a check box with a label. the whole row is clickable
+
 local _, Addon = ...
 
 local function row_OnEnter(row)
+    -- the bar may have changed since the menu last looked
     if row.def then
         Addon:RefreshControl(row)
     end
@@ -23,6 +26,7 @@ local function hitbox_OnClick(hitbox)
     hitbox:GetParent().CheckButton:Click()
 end
 
+-- the hitbox covers the check box, so highlight it by hand
 local function hitbox_OnEnter(hitbox)
     local row = hitbox:GetParent()
 
@@ -55,6 +59,7 @@ local function create(parent)
     label.layoutIndex = 2
     row.Label = label
 
+    -- an invisible button over the whole row, so the label is clickable too
     local hitbox = CreateFrame('Button', nil, row)
     hitbox:SetAllPoints(row)
     hitbox:SetFrameLevel(checkbox:GetFrameLevel() + 1)
@@ -99,6 +104,13 @@ Addon:RegisterControlType('check', {
     Release = release
 })
 
+--------------------------------------------------------------------------------
+-- the check box other controls put in front of their label (sliderWithCheck,
+-- dropdownWithCheck). it reads and writes def.check, and calls
+-- onToggle(control) when it flips so the control can dim itself. the control's
+-- own OnEnter/OnLeave run for the hitbox too
+--------------------------------------------------------------------------------
+
 local function controlCheck_OnClick(checkbox)
     local control = checkbox.control
 
@@ -115,6 +127,7 @@ local function controlCheckHitbox_OnClick(hitbox)
     hitbox.control.CheckButton:Click()
 end
 
+-- the hitbox covers the check box, so highlight it by hand
 local function controlCheckHitbox_OnEnter(hitbox)
     local control = hitbox.control
 
@@ -129,6 +142,8 @@ local function controlCheckHitbox_OnLeave(hitbox)
     control:GetScript('OnLeave')(control)
 end
 
+--- the caller anchors the check box. the label goes right of it
+--- @return table checkbox
 function Addon:AddControlCheck(control, label, onToggle)
     local checkbox = CreateFrame('CheckButton', nil, control, 'MinimalCheckboxTemplate')
     checkbox:SetScript('OnClick', controlCheck_OnClick)
@@ -140,6 +155,8 @@ function Addon:AddControlCheck(control, label, onToggle)
     label:SetHeight(checkbox:GetHeight())
     label:SetPoint('LEFT', checkbox, 'RIGHT', 3, 0)
 
+    -- an invisible button over the check box and label, so the label is
+    -- clickable too
     local hitbox = CreateFrame('Button', nil, control)
     hitbox:SetPoint('TOPLEFT', checkbox)
     hitbox:SetPoint('BOTTOMRIGHT', label)

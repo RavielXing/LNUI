@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb)
@@ -1356,6 +1357,7 @@ addonTable.CustomiseDialog.ColorsConfigOrder = {
   "quest",
   "party",
   "guild",
+  "recent",
   "friendList",
   "pvpFlagged",
   "classColors",

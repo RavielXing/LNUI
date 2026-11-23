@@ -9,6 +9,8 @@ local minTabWidth = 36
 function AuctionatorTabContainerMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorTabContainerMixin:OnLoad()")
 
+  -- Tabs are sorted to avoid inconsistent ordering based on the addon loading
+  -- order
   table.sort(
     Auctionator.Tabs.State.knownTabs,
     function(left, right)
@@ -30,6 +32,7 @@ function AuctionatorTabContainerMixin:OnLoad()
     _G[buttonFrameName] = LibAHTab:GetButton(buttonFrameName)
     table.insert(AuctionatorAHTabsContainer.Tabs, _G[buttonFrameName])
 
+    -- Apply small tabs if enabled
     _G[buttonFrameName]:HookScript("OnShow", function(tab)
       if Auctionator.Config.Get(Auctionator.Config.Options.SMALL_TABS) then
         PanelTemplates_TabResize(tab, padding, absoluteSize, minTabWidth)

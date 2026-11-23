@@ -1,3 +1,4 @@
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 function addonTable.Search.GetBaseInfoFromList(cachedItems)
@@ -54,6 +55,7 @@ if addonTable.Constants.IsRetail then
     end
   end)
 
+  -- Get the first spot the transmog preview will show the item on
   local SlotMap = {
     INVTYPE_HEAD = 1,
     INVTYPE_NECK = 2,
@@ -80,6 +82,8 @@ if addonTable.Constants.IsRetail then
 
   local cache = {}
 
+  -- Used to get appearance source ID for transmog when the C_TransmogCollection
+  -- APIs don't work.
   function addonTable.Search.RecoverTransmogInfo(itemLink)
     if not C_Item.IsDressableItemByID(itemLink) then
       return nil
@@ -120,7 +124,7 @@ do
   local priceSources = {}
   priceSources["none"] = {
     func = function(itemLink)
-      return -2
+      return -2 -- special value, says everything matches this price
     end,
     priority = 1000,
     validation = function() return true end
@@ -213,6 +217,7 @@ do
   end)
 end
 
+-- Compatibility
 Syndicator.Search.DumpClassicTooltip = addonTable.Utilities.DumpClassicTooltip
-
+-- Exposed
 Syndicator.Search.GetBaseInfoFromList = addonTable.Search.GetBaseInfoFromList

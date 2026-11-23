@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.ImportData(import, name, overwrite)
@@ -8,6 +9,7 @@ function addonTable.CustomiseDialog.ImportData(import, name, overwrite)
   if import.version <= 2 then
     import.kind = "categories"
   end
+
 
   if import.kind == "categories" then
     addonTable.CustomiseDialog.CategoriesImport(import)

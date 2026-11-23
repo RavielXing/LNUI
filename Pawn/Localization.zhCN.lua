@@ -1,4 +1,13 @@
-﻿local function PawnUseThisLocalization()
+﻿-- Pawn by Vger-Azjol-Nerub
+-- www.vgermods.com
+-- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
+-- See Readme.md for more information.
+
+--
+-- Chinese (Simplified) resources
+------------------------------------------------------------
+
+local function PawnUseThisLocalization()
 PawnLocal =
 {
 	["AverageItemLevelIgnoringRarityTooltipLine"] = "平均物品等级",
@@ -704,6 +713,8 @@ PawnLocal.TooltipParsing = {
 	["WeaponDamageShadowExact"] = "^# 点暗影伤害$",
 }
 
+-- Special case: wands use different text on Classic.
+-- So, patch things up here.
 if VgerCore.IsClassic or VgerCore.IsForever or VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
 
 	local TooltipParsing_Classic =
@@ -842,5 +853,6 @@ PawnLocal.Specs =
 
 end
 
+-- Initiate self-destruct sequence.
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

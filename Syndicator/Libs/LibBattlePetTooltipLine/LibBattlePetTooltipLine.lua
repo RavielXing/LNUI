@@ -13,6 +13,7 @@ local function PetTooltipShow(tooltip)
   tooltip.PetType:SetPoint("RIGHT", -padding, 0)
 end
 
+-- Revert changes to the tooltip
 local function DefaultSetup(self)
   self:SetWidth(260)
   self.PetType:ClearAllPoints()

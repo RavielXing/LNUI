@@ -1,6 +1,16 @@
-﻿local AddonName = ...
+﻿--[[
+	Localization.lua
+		Translations for Dominos
+
+	English: Default language
+--]]
+
+local AddonName = ...
 local L = LibStub('AceLocale-3.0'):NewLocale(AddonName, 'enUS', true)
 
+-- bars
+-- fully saying "Dominos Action Bar %d Button %d" gets cut off in the default
+-- bindings editor
 L.ActionBarButtonDisplayName = AddonName .. " Bar %d Button %d"
 L.ActionBarDisplayName = HUD_EDIT_MODE_ACTION_BAR_LABEL
 L.AlertsBarDisplayName = "Alerts"
@@ -20,24 +30,26 @@ L.TipRollBar = 'Displays frames for rolling on items when in a group.'
 L.TotemBarDisplayName = HUD_EDIT_MODE_TOTEM_ACTION_BAR_LABEL
 L.TotemSetHint = 'Right click or scroll to change totem set'
 
+-- config and binding modes
 L.AlignmentGridSize = "Grid Density"
 L.AlignmentGridSizeTooltip = "How many grid lines are drawn across the screen. Higher values make a finer grid for bars to snap to."
-L.BindingEnterTip = 'Shift-Left Click to enter binding mode'
-L.BindingExitTip = 'Shift-Left Click to exit binding mode'
-L.ConfigEnterTip = 'Left Click to enter configuration mode'
-L.ConfigExitTip = 'Left Click to exit configuration mode'
+L.BindingEnterTip = 'Shift click to enter Binding Mode'
+L.BindingExitTip = 'Shift click to exit Binding Mode'
+L.ConfigEnterTip = 'Click to enter Configuration Mode'
+L.ConfigExitTip = 'Click to exit Configuration Mode'
 L.ConfigMode = 'Configuration Mode'
-L.ConfigModeHelp = 'Drag any bar to move it. Right Click to configure. Middle Click or Shift-Right Click to toggle visibility.'
+L.ConfigModeHelp = 'Drag any bar to move it. Right click or Shift click to configure. Middle click or Shift right click to toggle visibility.'
 L.Hidden = _G.HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_HIDDEN
-L.HideBar = 'Middle Click or Shift-Right Click to hide'
-L.KeyboardMovementTip = "Use movement keys to adjust position."
-L.SetAlpha = 'Mousewheel to set opacity (|cffffffff%d|r)'
+L.HideBar = 'Middle click or Shift right click to hide'
+L.KeyboardMovementTip = 'Use movement keys to adjust position'
+L.SetAlpha = 'Mouse wheel to set opacity (|cffffffff%d|r)'
 L.ShowAlignmentGrid = HUD_EDIT_MODE_SHOW_GRID
-L.ShowBar = 'Middle Click or Shift-Right Click to show'
-L.ShowConfig = 'Right Click to configure'
+L.ShowBar = 'Middle click or Shift right click to show'
+L.ShowConfig = 'Right click or Shift click to configure'
 L.Shown = "Shown"
-L.ShowOptionsTip = 'Right Click to show the options menu'
+L.ShowOptionsTip = 'Right click to show the options menu'
 
+-- slash commands
 L.ActionBarsDesc = 'Sets the number of action bars and buttons per bar, like 8x12 (up to 168 buttons in all)'
 L.ActionsDesc = 'Opens the action book'
 L.ConfigDesc = 'Toggles configuration mode'
@@ -59,6 +71,7 @@ L.SetSpacingDesc = 'Sets the spacing level for <frameList>'
 L.ShowFramesDesc = 'Shows the given <frameList>'
 L.ToggleFramesDesc = 'Toggles the given <frameList>'
 
+-- profiles
 L.AvailableProfiles = 'Available Profiles'
 L.CantDeleteCurrentProfile = 'Cannot delete the current profile'
 L.InvalidProfile = 'Invalid profile "%s"'
@@ -68,11 +81,13 @@ L.ProfileDeleted = 'Deleted profile "%s"'
 L.ProfileLoaded = 'Set profile to "%s"'
 L.ProfileReset = 'Reset profile "%s"'
 
+-- updates and warnings
 L.ActionBarsMigrated = "Action bars now follow Blizzard's ordering. Check your bars and move any actions or keybinds that ended up in the wrong place."
 L.SavedVariablesNotMigrated = "Failed to update your settings, disabling for this session. Please report this error at %s"
 L.SavedVariablesTooNew = "Your settings are from a newer version, disabling for this session. Please update to the latest version."
 L.Updated = 'Updated to v%s'
 
+-- action slot regions
 L.ActionPageRegion = 'Action Page %d'
 L.ActionPagesRegion = 'Action Pages'
 L.BonusBarRegion = 'Bonus Bar %d'

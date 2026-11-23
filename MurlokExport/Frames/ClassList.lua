@@ -229,17 +229,18 @@ end
 
 function ClassListFrameMixin:TabOnClick(tab)
 	self:UpdateClassList(tab.displayMode)
-
+	-- a PvP list hides the consumables, also when the selected spec is not in it
 	UIMurlokExport.EquipmentsListFrame:UpdateConsumables()
 	if self.activeClassId and self.activeSpecId and self.activeHero then
 		local function predicate(edata) return edata.classId == self.activeClassId and edata.specId == self.activeSpecId and edata.hero == self.activeHero end
     	local button = self.ClassScrollBox:FindFrameByPredicate(function(frame, edata) return predicate(edata) end)
 		if button and not UIMurlokExport.TraitsTreeFrame:GetPreviewMode() then
-
+			-- self.ClassScrollBox:ScrollToElementDataByPredicate(function(edata) return predicate(edata) end, button.elementData, ScrollBoxConstants.AlignNearest, true)			
 			button:OnClick("LeftButton")
 		end
 	end
 end
+
 
 function ClassListFrameMixin:SetDisplayMode(tab)
 	if tab.displayMode == self.displayMode then

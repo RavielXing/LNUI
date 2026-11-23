@@ -1,3 +1,4 @@
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 SyndicatorVoidCacheMixin = {}
@@ -9,6 +10,7 @@ local VOID_STORAGE_EVENTS = {
 local VOID_STORAGE_PAGES = 2
 local VOID_STORAGE_MAX = 80
 
+-- Assumed to run after PLAYER_LOGIN
 function SyndicatorVoidCacheMixin:OnLoad()
   if CanUseVoidStorage == nil then
     return

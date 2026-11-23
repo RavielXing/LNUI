@@ -1,3 +1,4 @@
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 SyndicatorBagCacheMixin = {}
@@ -44,19 +45,22 @@ local function GetInfo(slotInfo)
   }
 end
 
+
+-- Assumed to run after PLAYER_LOGIN
 function SyndicatorBagCacheMixin:OnLoad()
   FrameUtil.RegisterFrameForEvents(self, {
-
+    -- Regular bag items updating
     "BAG_UPDATE",
-
+    -- Bag replaced
     "BAG_CONTAINER_UPDATE",
 
+    -- Bank open/close (used to determine whether to cache or not)
     "BANKFRAME_OPENED",
     "BANKFRAME_CLOSED",
     "PLAYERBANKSLOTS_CHANGED",
   })
   if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
-
+    -- Bank items reagent bank updating
     self:RegisterEvent("TRADE_SKILL_ITEM_CRAFTED_RESULT")
 
     self:RegisterEvent("BANK_TABS_CHANGED")
@@ -66,7 +70,7 @@ function SyndicatorBagCacheMixin:OnLoad()
     self:RegisterEvent("PLAYERBANKBAGSLOTS_CHANGED")
   end
   if addonTable.Constants.IsRetail then
-
+    -- Keystone level changing due to start/end of an M+ dungeon
     self:RegisterEvent("ITEM_CHANGED")
     self:RegisterEvent("CHALLENGE_MODE_START")
     self:RegisterEvent("CHALLENGE_MODE_COMPLETED")
@@ -137,6 +141,7 @@ function SyndicatorBagCacheMixin:OnEvent(eventName, ...)
       self:QueueCaching()
     end
 
+  -- Guessing that these events may be fired when a new warband tab is purchased
   elseif eventName == "BANK_TABS_CHANGED" then
     if self.bankOpen then
       self:ScanBankTabs()
@@ -181,14 +186,15 @@ function SyndicatorBagCacheMixin:OnEvent(eventName, ...)
       end
       self:QueueCaching()
     end)
-
+  -- We keep the time of the last crafted item to avoid processing spurious bank
+  -- update events during and shortly after loading screens.
   elseif eventName == "TRADE_SKILL_ITEM_CRAFTED_RESULT" then
     self.craftingTime = time()
   end
 end
 
 function SyndicatorBagCacheMixin:SetupPending()
-
+  -- Used to batch updates until the next OnUpdate tick
   self.pending = GetEmptyPending()
 end
 
@@ -401,7 +407,8 @@ function SyndicatorBagCacheMixin:OnUpdate()
   local loopsFinished = false
 
   local function DoSlot(bagID, slotID, bag)
-
+    -- Create raw location as optimisation (~20% time saving)
+    -- Equivalent to ItemLocation:CreateFromBagAndSlot(bagID, slotID)
     local location = {bagID = bagID, slotIndex = slotID}
     local itemID = C_Item.DoesItemExist(location) and C_Item.GetItemID(location)
     bag[slotID] = {}
@@ -437,6 +444,7 @@ function SyndicatorBagCacheMixin:OnUpdate()
       DoSlot(bagID, slotID, bagData)
     end
   end
+
 
   if not addonTable.Constants.CharacterBankTabsActive then
     local bank = SYNDICATOR_DATA.Characters[self.currentCharacter].bank

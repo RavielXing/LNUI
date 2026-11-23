@@ -1,3 +1,4 @@
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 SyndicatorItemSummariesMixin = {}
@@ -42,7 +43,7 @@ function SyndicatorItemSummariesMixin:OnLoad()
     end
   end
   self.SV = SYNDICATOR_SUMMARIES
-
+  -- Optimisation as bags are most frequently updated container
   addonTable.CallbackRegistry:RegisterCallback("BagCacheUpdate", function(_, characterName, updates)
     if next(updates.bags) and not next(updates.bank) and not self.SV.Characters.Pending[characterName] and updates.containerBags and not updates.containerBags.bags and not updates.containerBags.bank then
       self.SV.Characters.Pending[characterName] = CharacterUpdates.Bags
@@ -60,6 +61,8 @@ function SyndicatorItemSummariesMixin:OnLoad()
   self:Cleanup()
 end
 
+-- Tidy up summaries from removed characters and guilds (work around unknown
+-- deletion bug)
 function SyndicatorItemSummariesMixin:Cleanup()
   for realm, realmData in pairs(self.SV.Characters.ByRealm) do
     for character in pairs(realmData) do
@@ -92,6 +95,8 @@ end
 function SyndicatorItemSummariesMixin:GenerateCharacterSummary(characterName, state)
   local details = SYNDICATOR_DATA.Characters[characterName]
 
+  -- Edge case sometimes removed characters are leftover in the queue, so check
+  -- details exist
   if details == nil then
     return
   end
@@ -186,6 +191,8 @@ function SyndicatorItemSummariesMixin:GenerateCharacterSummary(characterName, st
       end
     end
 
+    -- or because the mail is a newer key that might not exist on another
+    -- character yet
     for _, item in pairs(details.mail or {}) do
       if item.itemLink then
         local key = addonTable.Utilities.GetItemKey(item.itemLink)
@@ -194,6 +201,8 @@ function SyndicatorItemSummariesMixin:GenerateCharacterSummary(characterName, st
       end
     end
 
+    -- or because the equipped is a newer key that might not exist on another
+    -- character yet
     for _, item in pairs(details.equipped or {}) do
       if item.itemLink then
         local key = addonTable.Utilities.GetItemKey(item.itemLink)
@@ -202,6 +211,8 @@ function SyndicatorItemSummariesMixin:GenerateCharacterSummary(characterName, st
       end
     end
 
+    -- or because the void is a newer key that might not exist on another
+    -- character yet
     for _, page in pairs(details.void or {}) do
       for _, item in ipairs(page) do
         if item.itemLink then
@@ -212,6 +223,8 @@ function SyndicatorItemSummariesMixin:GenerateCharacterSummary(characterName, st
       end
     end
 
+    -- or because the mail is a newer key that might not exist on another
+    -- character yet
     for _, item in pairs(details.auctions or {}) do
       if item.itemLink then
         local key = addonTable.Utilities.GetItemKey(item.itemLink)
@@ -228,6 +241,8 @@ function SyndicatorItemSummariesMixin:GenerateGuildSummary(guildName)
   local summary = {}
   local details = SYNDICATOR_DATA.Guilds[guildName]
 
+  -- Edge case sometimes removed guilds are leftover in the queue, so check
+  -- details exist
   if details == nil then
     return
   end

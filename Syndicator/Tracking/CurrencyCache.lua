@@ -1,7 +1,9 @@
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 SyndicatorCurrencyCacheMixin = {}
 
+-- Assumed to run after PLAYER_LOGIN
 function SyndicatorCurrencyCacheMixin:OnLoad()
   self:RegisterEvent("PLAYER_MONEY")
 
@@ -48,11 +50,12 @@ end
 
 function SyndicatorCurrencyCacheMixin:OnEvent(eventName, ...)
   if eventName == "CURRENCY_DISPLAY_UPDATE" then
-
+    -- We do not use the quantity argument in the event as it is wrong for
+    -- Conquest currency changes
     local currencyID = ...
     if currencyID ~= nil then
       if SYNDICATOR_DATA.Characters[self.currentCharacter].currencies[currencyID] == nil then
-        self:ScanAllCurrencies()
+        self:ScanAllCurrencies() -- used to get header information
       else
         local info = C_CurrencyInfo.GetCurrencyInfo(currencyID)
         SYNDICATOR_DATA.Characters[self.currentCharacter].currencies[currencyID] = info.quantity
@@ -121,7 +124,7 @@ function SyndicatorCurrencyCacheMixin:ScanAllCurrencies()
         C_CurrencyInfo.ExpandCurrencyList(toCollapse[index], false)
       end
     end
-  else
+  else -- Only versions of classic with currency (due to checks earlier)
     local index = 0
     local toCollapse = {}
     while index < GetCurrencyListSize() do
@@ -159,6 +162,7 @@ function SyndicatorCurrencyCacheMixin:ScanAllCurrencies()
   self:SetScript("OnUpdate", self.OnUpdate)
 end
 
+-- Event is fired in OnUpdate to avoid multiple events per-frame
 function SyndicatorCurrencyCacheMixin:OnUpdate()
   self:SetScript("OnUpdate", nil)
 

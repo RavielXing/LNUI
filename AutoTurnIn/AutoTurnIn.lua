@@ -40,58 +40,11 @@ end
 -- 本插件天生无法避免成为污染源：securecall 只保证“被调函数不把污染回传给调用方”，
 -- 从插件（tainted）里 securecall(AcceptQuest / GetQuestReward / ...) 时，暴雪任务 UI
 -- 仍然在污染上下文里执行，它顺手写到的追踪器几何/脏标记就会被标成 AutoTurnIn。
--- 因此这里按暴雪自己的修复思路补一层守卫：光环读不出来时，直接回答 false。
-local mawGuardWatcher = CreateFrame("Frame")
-mawGuardWatcher:RegisterEvent("ADDON_LOADED")
-mawGuardWatcher:SetScript("OnEvent", function()
-	if AutoTurnIn.db then
-		AutoTurnIn:InstallMawBuffsGuard()
-	end
-end)
-
-function AutoTurnIn:IsMawGuardEnabled()
-	local profile = self.db and self.db.profile
-	return (profile == nil) or (profile.mawguard ~= false)
-end
-
-function AutoTurnIn:AreMawAurasReadable()
-	local reader = (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) or GetAuraDataByIndex
-	if type(reader) ~= "function" then
-		return true
-	end
-	return pcall(reader, "player", 1, "MAW")
-end
-
-function AutoTurnIn:InstallMawBuffsGuard()
-	if not self:IsMawGuardEnabled() then
-		return
-	end
-	if type(ShouldShowMawBuffs) ~= "function" then
-		return
-	end
-	if self.mawBuffGuard and ShouldShowMawBuffs == self.mawBuffGuard then
-		return
-	end
-
-	local original = ShouldShowMawBuffs
-	local guard = function(...)
-		if not AutoTurnIn:AreMawAurasReadable() then
-			return false
-		end
-		return original(...)
-	end
-
-	self.mawBuffOriginal = original
-	self.mawBuffGuard = guard
-	ShouldShowMawBuffs = guard
-end
-
-function AutoTurnIn:RemoveMawBuffsGuard()
-	if self.mawBuffGuard and ShouldShowMawBuffs == self.mawBuffGuard and self.mawBuffOriginal then
-		ShouldShowMawBuffs = self.mawBuffOriginal
-	end
-	self.mawBuffGuard = nil
-end
+-- 之前用插件闭包顶替 ShouldShowMawBuffs 兜底，这条做法本身就是新的污染源：
+-- 追踪器排版一旦调到它，整段排版（含全局 UIWidget 容器池）都被标成 AutoTurnIn，
+-- 被污染的容器之后被地图 AreaPOI 工具提示复用时，就会在
+-- Blizzard_UIWidgetTemplateTextWithState.lua:35 对 secret 的 textHeight 做算术炸掉。
+-- 所以这里不再替换暴雪全局，只保留“自己在 secret 光环期间不碰追踪器”的约束。
 
 AutoTurnIn.ldb, AutoTurnIn.allowed = nil, nil
 AutoTurnIn.funcList = {[1] = function() return false end, [2]=IsAltKeyDown, [3]=IsControlKeyDown, [4]=IsShiftKeyDown}
@@ -485,7 +438,6 @@ function AutoTurnIn:OnInitialize()
 
 	self:CinematickHooks()
 	self:QuestLevelHooks()
-	self:InstallMawBuffsGuard()
 end
 
 function AutoTurnIn:OnProfileChanged(event, database, newProfileKey)
@@ -1247,24 +1199,17 @@ end
 local hintTooltip
 
 local function CreateHintTooltip()
-	local tip = CreateFrame("Frame", "AutoTurnInHintTooltip", UIParent)
+	-- 不自绘背景和字体：直接套游戏自带的 GameTooltip 模板，边框/底色/字号都跟着暴雪走
+	local tip = CreateFrame("GameTooltip", "AutoTurnInHintTooltip", UIParent, "GameTooltipTemplate")
 	tip:SetFrameStrata("TOOLTIP")
 	tip:SetClampedToScreen(true)
-
-	local border = tip:CreateTexture(nil, "BACKGROUND")
-	border:SetAllPoints()
-	border:SetColorTexture(0.45, 0.45, 0.45, 0.95)
-
-	local background = tip:CreateTexture(nil, "BACKGROUND")
-	background:SetPoint("TOPLEFT", 1, -1)
-	background:SetPoint("BOTTOMRIGHT", -1, 1)
-	background:SetColorTexture(0.05, 0.05, 0.05, 0.95)
-
-	tip.text = tip:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	tip.text:SetPoint("TOPLEFT", 8, -8)
-	tip.text:SetPoint("BOTTOMRIGHT", -8, 8)
-	tip.text:SetJustifyH("LEFT")
-	tip.text:SetWordWrap(true)
+	-- 字号小一号：模板默认 12 号，这里换成 GameFontHighlightSmall，框也跟着变矮
+	for i = 1, 12 do
+		local left = _G["AutoTurnInHintTooltipTextLeft" .. i]
+		local right = _G["AutoTurnInHintTooltipTextRight" .. i]
+		if left then left:SetFontObject(GameFontHighlightSmall) end
+		if right then right:SetFontObject(GameFontHighlightSmall) end
+	end
 	tip:Hide()
 	return tip
 end
@@ -1278,21 +1223,9 @@ function AutoTurnIn:ShowHintTooltip(owner, text, anchor)
 	if not hintTooltip then
 		hintTooltip = CreateHintTooltip()
 	end
-	hintTooltip.text:SetText(text)
-	hintTooltip.text:SetWidth(204)
-	hintTooltip:SetWidth(220)
-	hintTooltip:ClearAllPoints()
-	if anchor == "BELOW" then
-		hintTooltip:SetPoint("TOPRIGHT", owner, "BOTTOMRIGHT", 0, -6)
-	else
-		hintTooltip:SetPoint("TOPLEFT", owner, "BOTTOMRIGHT", 6, 0)
-	end
+	hintTooltip:SetOwner(owner, (anchor == "BELOW") and "ANCHOR_BOTTOMRIGHT" or "ANCHOR_RIGHT")
+	hintTooltip:SetText(text)
 	hintTooltip:Show()
-	local height = hintTooltip.text:GetStringHeight()
-	if type(height) ~= "number" or height <= 0 then
-		height = 28
-	end
-	hintTooltip:SetHeight(height + 16)
 end
 
 function AutoTurnIn:HideHintTooltip()
@@ -1315,11 +1248,15 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 	end
 
 	if (not self.IgnoreButton[frame]) then
+		-- 挂到 QuestFrame/GossipFrame 下面，靠父框体的显隐直接同步关闭，不做任何 hook
 		self.IgnoreButton[frame] = CreateFrame("CheckButton", "NPCIgnoreButton" .. frame,
-												UIParent,
+												GlobalFrame,
 												ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
 		_G["NPCIgnoreButton" .. frame.."Text"]:SetText((GetLocale()=="zhCN" and "自动交接: " or "自動交接: ") .. L["ignorenpc"])--lnui
 		self.IgnoreButton[frame]:SetFrameStrata("DIALOG")
+		self.IgnoreButton[frame]:SetScript("OnHide", function()
+			AutoTurnIn:HideHintTooltip()
+		end)
 	end
 
 	local IgnoreButton = self.IgnoreButton[frame]
@@ -1401,7 +1338,6 @@ end
 -- MarkDirty 的调用，被插脏后下一帧排版在 ShouldShowMawBuffs() 里读 secret 光环报错
 -- （WoWUIBugs #882）。这里改成只读轮询，不往暴雪执行流里插任何代码。
 local frameWatcher = CreateFrame("Frame")
-local frameWatcherElapsed = 0
 local questFrameShown, gossipFrameShown
 
 local function IsFrameShown(frame)
@@ -1426,12 +1362,8 @@ local function WatchFrames()
 	end
 end
 
-frameWatcher:SetScript("OnUpdate", function(_, elapsed)
-	frameWatcherElapsed = frameWatcherElapsed + elapsed
-	if frameWatcherElapsed < 0.2 then
-		return
-	end
-	frameWatcherElapsed = 0
+-- 每帧只读看一眼显隐，不再做 0.2 秒节流：打开时勾选框和框体同一帧出现，关闭靠父框体连带隐藏
+frameWatcher:SetScript("OnUpdate", function()
 	WatchFrames()
 end)
 
@@ -1480,9 +1412,12 @@ function AutoTurnIn:LibDataStructure()
 					end
 				end,
 				OnTooltipShow = function(tooltip)
-					tooltip:AddLine(addonName .. " quest helper", 1, 1, 1)
-					tooltip:AddLine("Left mouse button shows options.")
-					tooltip:AddLine("Right mouse button toggle addon on/off.")
+					-- 部分 LDB 显示条（泰坦面板一类）会把 GameTooltip 本体传进来，
+					-- 直接用污染态 AddLine 会把 GameTooltip 标成 AutoTurnIn，之后游戏
+					-- 往任意工具提示挂 widgetset 时执行就带污染（AreaPOI 地图提示即如此）。
+					AutoTurnIn:SecureCall(tooltip.AddLine, tooltip, addonName .. " quest helper", 1, 1, 1)
+					AutoTurnIn:SecureCall(tooltip.AddLine, tooltip, "Left mouse button shows options.")
+					AutoTurnIn:SecureCall(tooltip.AddLine, tooltip, "Right mouse button toggle addon on/off.")
 				end
 			})
 		end
@@ -1496,18 +1431,6 @@ function AutoTurnIn:ShowOptions(args)
 	local arg2 = AutoTurnIn:GetArgs(args, 2)
 	if arg1 == nil or arg1 == "" then
 		LibStub("AceConfigDialog-3.0"):Open(self.optionCategory)
-	end
-
-	if arg1 == "mawguard" then
-		if arg2 == "off" then
-			db.mawguard = false
-			AutoTurnIn:RemoveMawBuffsGuard()
-			self:Print("Maw 守卫已关闭（暴雪 #882 未修复前会再次报错并卡任务追踪）")
-		else
-			db.mawguard = true
-			AutoTurnIn:InstallMawBuffsGuard()
-			self:Print("Maw 守卫已开启（secret 光环期间 ShouldShowMawBuffs 返回 false）")
-		end
 	end
 
 	if arg1 == "taint" then

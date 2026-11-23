@@ -9,7 +9,7 @@
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## Author: NGA_MonZ
-## Version: 20261121
+## Version: 20261104
 ## Notes-zhCN: 轻量级饰品装备管理
 ## SavedVariablesPerCharacter: AQSV
 

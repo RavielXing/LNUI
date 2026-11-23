@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 621
+    local version = 623
     local minVersion = 1.0
 
     local function InitDB()
@@ -244,29 +244,18 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月22日更新内容][621版]：|r
-1.老农插件中心(!!!163UI!!!)升级到20261120
-|cff959697  -- “额外设置”功能合并到“老农设置”里
-  -- Interface\AddOns里，如有 163UI_MoreOptions 文件夹，请删除|r
-2.老农工具箱(LNui)升级到20261119
-3.地图标记(HandyNotes)各模块升级到173
-4.全职业天赋汇总(MurlokExport) 升级到20261121.053214
-6.装备比较评分(Pawn)升级到2.14.7
-7.拍卖小助手(Auctionator)升级到349
-8.便捷小工具插件(Plumber)升级到1.9.7-f
-9.战斗计时(163UI_CombatTimer)升级到20261119
-10.背包增强插件(Baganator)升级到867
-11.老农聊天条(LNuiChat)升级到20261121
-12.团员信息统计(AbyTeamStats)升级到20261119
-13.智能快捷按钮(LiteBuff)升级到20261120
-14.姓名板助手(Platynator)升级到549
-15.装备装等观察(ItemInfoOverlay)升级到2.4.24
-16.背包物品同步(Syndicator)升级到292
-17.库文件(!!!Libs)升级到20261121
-18.一键换装(GearManagerEx)升级到20261121
-19.饰品管理(GearBar)升级到20261121
-20.世界飞行地图(WorldFlightMap)升级到20261121
-21.集合石(MeetingStoneFoehn)升级到2.1.1
+        content:SetText([[|cff19CCF9[2026年11月23日更新内容][623版]：|r
+1.老农聊天条(LNuiChat)升级到20261122
+2.拍卖小助手(Auctionator)升级到351
+3.背包增强插件(Baganator)升级到868
+4.多米诺动作条(Dominos)升级到12.1.0
+5.装备比较评分(Pawn)升级到2.14.8
+6.姓名板助手(Platynator)升级到550
+7.背包物品同步(Syndicator)升级到293
+8.交易记录助手(MailLogger)升级到2.1.6
+9.全职业天赋汇总(MurlokExport) 升级到20261122.045753
+10.智能快捷按钮(LiteBuff)升级到20261122
+11.修复一些已知问题
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

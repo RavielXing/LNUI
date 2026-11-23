@@ -9,7 +9,7 @@
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## ExcludeLoadGameType: wowhack
-## Version: 292
+## Version: 293
 ## Author: plusmouse
 ## SavedVariables: SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
 

@@ -1,4 +1,13 @@
-﻿local function PawnUseThisLocalization()
+﻿-- Pawn by Vger-Azjol-Nerub
+-- www.vgermods.com
+-- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
+-- See Readme.md for more information.
+
+--
+-- Chinese (Traditional) resources
+------------------------------------------------------------
+
+local function PawnUseThisLocalization()
 PawnLocal =
 {
 	["AverageItemLevelIgnoringRarityTooltipLine"] = "平均物品等級",
@@ -86,7 +95,7 @@ PawnLocal =
 		["DominationSocketInfo"] = "平均統治碎片的套接字值。",
 		["DpsInfo"] = [=[每秒武器傷害。
 若你想為不同武器的DPS估值, 請看 "特定武器屬性" 部份]=],
-
+		--[[Translation missing --]]
 		["ExpertiseInfo"] = "Expertise. Negates your enemy's chances to dodge and parry.",
 		["FeralApInfo"] = "Feral Attack Power.  Increases the damage of druid attacks when in feral forms.  Does not include attack power gained from strength and agility.",
 		["FireResistInfo"] = "Fire Resistance.  Reduces the damage taken from fire-based attacks.",
@@ -120,7 +129,7 @@ PawnLocal =
 		["PlateInfo"] = "此物若為鎧甲，則增計多少分數。",
 		["PvPPowerInfo"] = "PvP能量. 使你的能力，給其他玩家（但不包括生物）造成更多的傷害，並在某些PVP的情況下，你的治療法術治療其他玩家。",
 		["RapInfo"] = "Ranged Attack Power.  Increases the damage of ranged physical attacks.  Does not include attack power gained from agility.",
-
+		--[[Translation missing --]]
 		["ResilienceInfo"] = "Resilience. Reduces the chance that you'll be critically hit, and decreases the damage of critical hits that you do take.",
 		["ShadowResistInfo"] = "Shadow Resistance.  Reduces the damage taken from shadow-based attacks.",
 		["ShadowSpellDamageInfo"] = "Shadow damage.  Increases the damage dealt by your shadow spells.",
@@ -137,7 +146,7 @@ PawnLocal =
 		["SpellCritInfo"] = "Spell critical strike.  Increases the chance that your spells will hit with increased potency.",
 		["SpellDamageInfo"] = "Spell damage.  Increases the damage dealt by your offensive spells.",
 		["SpellHitInfo"] = "Spell Hit.  Increases the chance that your damaging spells hit the target, especially bosses.",
-
+		--[[Translation missing --]]
 		["SpellPenetrationInfo"] = "Spell Penetration. Negates an enemy's resistances to your spells.",
 		["SpellPowerInfo"] = "",
 		["SpiritInfo"] = "Spirit.  Affects your out-of-combat mana regeneration.",
@@ -581,7 +590,7 @@ PawnLocal.TooltipParsing = {
 	["HasteCombined"] = "^	裝備：使你的攻擊速度和施法速度提高#%%。$",
 	["HasteRating"] = "^裝備: 提高#點加速。$",
 	["HasteRating2"] = "^UNUSED$",
-
+	--[[Translation missing --]]
 	["HasteRatingShort"] = "^%+?# Haste Rating$",
 	["HaventCollectedAppearance"] = "^你還沒收集到這個外觀$",
 	["Healing"] = "^%+# 治療法術$",
@@ -728,6 +737,8 @@ PawnLocal.TooltipParsing = {
 	["WeaponDamageShadowExact"] = "^#點暗影傷害$",
 }
 
+-- Special case: weapons actually use different text on live versus classic.
+-- So, patch things up here.
 if VgerCore.IsClassic or VgerCore.IsForever then
 
 	local TooltipParsing_Classic =
@@ -918,5 +929,6 @@ PawnLocal.Specs =
 
 end
 
+-- Initiate self-destruct sequence.
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

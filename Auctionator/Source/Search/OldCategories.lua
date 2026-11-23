@@ -1,3 +1,24 @@
+-- OLD: Kept to maintain compatibility with shopping lists existing prior to
+-- April 2022.
+--
+-- This is the original mapping of category strings to a class id, subclass id,
+-- and optionally inventory id.
+--
+--  Auctionator.Search.OldCategories is an empty table on load, need to populate
+--  with the possible categories
+--
+--  Here's what one entry looks like:
+--  {
+--    classID    = integer (corresponding to Auctionator.Constants.ValidItemClassIDs )
+--    name       = string  (resolved by GetItemClassInfo( classID ))
+--    category     = table   (new QueryAuctionItems categoryData format, { classID, subClassID (nil), inventoryType (nil) } )
+--    subClasses = {
+--      classID  = integer (subClassID)
+--      name     = string  (resolved by GetItemSubClassInfo( subClassID ))
+--      category   = table   (new QueryAuctionItems categoryData format, { classID, subClassID, inventoryType? } )
+--    }
+--  }
+
 local INVENTORY_TYPE_IDS = Auctionator.Constants.INVENTORY_TYPE_IDS
 
 local OldCategories = {}
@@ -20,6 +41,9 @@ function Auctionator.Search.OldCategory:new( options )
   return options
 end
 
+--Given a key and category (classID and subClassID supplied, assumed to be for
+--armor), creates a new category for each possible inventory slot.
+--Returns array of new categories
 local function GenerateArmorInventorySlots(parentKey, parentCategory)
   local inventorySlots = {}
   for index = 1, #INVENTORY_TYPE_IDS do
@@ -63,6 +87,7 @@ local function GenerateSubClasses( classID, parentKey )
 
       table.insert( subClasses, subClass )
 
+      --Armor special case, adds inventory slot categories
       if classID == Enum.ItemClass.Armor then
         local inventorySlots = GenerateArmorInventorySlots(subClass.key, category)
         for _, slot in ipairs(inventorySlots) do

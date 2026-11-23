@@ -1,3 +1,4 @@
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 addonTable.CallbackRegistry = CreateFromMixins(CallbackRegistryMixin)

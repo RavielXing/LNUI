@@ -1,17 +1,23 @@
+
 local AddonName, Addon = ...
 
 local Config = Addon.Config
 local TradeLog = Addon.TradeLog
+--local Panel = Addon.Panel
+--local ScrollFrame = Addon.ScrollFrame
 local SetWindow = Addon.SetWindow
 local L = Addon.L
 
+-- Local API提升效率
 local t_insert = table.insert
 local t_remove = table.remove
 
+-- 初始化SetWindow
 function SetWindow:Initialize()
+    -- 创建SetWindow框体
     local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate")
     f:SetWidth(380)
-    f:SetHeight(510)
+    f:SetHeight(450)
     f:SetBackdrop({
         bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
         edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -49,7 +55,7 @@ function SetWindow:Initialize()
     end
     f:Hide()
     self.background = f
-    do
+    do -- 创建框体标题栏纹理
         local t = f:CreateTexture(nil, "ARTWORK")
         t:SetTexture("Interface/DialogFrame/UI-DialogBox-Header")
         t:SetWidth(360)
@@ -57,12 +63,12 @@ function SetWindow:Initialize()
         t:SetPoint("TOP", f, 0, 12)
         f.texture = t
     end
-    do
+    do -- 创建框体标题
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
         t:SetText(string.format("|cFFFF6633" .. AddonName .. "|r" .. " v" .. Addon.Version))
         t:SetPoint("TOP", f.texture, 0, -14)
     end
-    do
+    do -- 创建关闭按钮
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         b:SetWidth(130)
         b:SetHeight(25)
@@ -70,16 +76,17 @@ function SetWindow:Initialize()
         b:SetText(CLOSE)
         b:SetScript("OnClick", function() f:Hide() end)
     end
-    do
+    do -- 插件開關
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Enable |cFFBA55D3MailLogger|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
         c:SetPoint("TOPLEFT", 40, -40)
+--      c:SetPoint("TOPLEFT", 210, -75)
         t:SetPoint("LEFT", c, "RIGHT", 5, 0)
         c:SetScript("OnShow", function(self) self:SetChecked(Config.EnableML) end)
         c:SetScript("OnClick", function(self) Config.EnableML = self:GetChecked() end)
     end
-    do
+    do -- 密語開關
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Enable |cFF00CD00Whisper|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
@@ -88,7 +95,7 @@ function SetWindow:Initialize()
         c:SetScript("OnShow", function(self) self:SetChecked(Config.EnableWhisper) end)
         c:SetScript("OnClick", function(self) Config.EnableWhisper = self:GetChecked() end)
     end
-    do
+    do -- 输出至團隊
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Send to |cFFF0F000Public|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
@@ -97,7 +104,7 @@ function SetWindow:Initialize()
         c:SetScript("OnShow", function(self) self:SetChecked(Config.SendToPublic) end)
         c:SetScript("OnClick", function(self) Config.SendToPublic = self:GetChecked() end)
     end
-    do
+    do -- 小地图按钮
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Show |cFF4169E1Minimap Button|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
@@ -121,7 +128,8 @@ function SetWindow:Initialize()
             end
         end)
     end
-    do
+    do -- 永久記錄及保存時常設置及顯示
+	-- 保存时长EditBox
         local t1 = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
         t1:SetText(L["Trade Log Days"])
         local t2 = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -168,6 +176,8 @@ function SetWindow:Initialize()
         t1:SetPoint("TOPLEFT", 213, -115)
         e:SetPoint("LEFT", t1, "RIGHT", 8, 0)
         t2:SetPoint("LEFT", e, "RIGHT", 2, 0)
+--      self.days = e
+		--永久記錄
 		local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Log |cFFFF7F50Every Day|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
@@ -183,7 +193,7 @@ function SetWindow:Initialize()
 			end
 		end)
     end
-	do
+	do	-- 分割符號
 		local l = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         l:SetText("")
         l:SetHeight(2)
@@ -191,7 +201,7 @@ function SetWindow:Initialize()
         l:Disable()
 		l:SetPoint("TOPLEFT", 40, -147)
 	end
-	do
+	do	-- 清理小號數據下拉菜單及按鈕
 		local d = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
 		local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
 		t:SetText(L["Alt Name"])
@@ -235,14 +245,15 @@ function SetWindow:Initialize()
 		UIDropDownMenu_SetButtonWidth(d, 120)
 		d:SetPoint("LEFT", t, "RIGHT", 0, 0)
 
-		local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
-        local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
-        local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+		local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") --刪除按鈕
+        local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 確認按鈕
+        local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 拒絕按鈕
 		b:SetWidth(80)
 		b:SetHeight(25)
 		b:SetPoint("LEFT", d, "RIGHT", 0, 2)
 		b:SetText(L["Remove"])
 		b:SetScript("OnClick", function()
+			-- delete alt date
             by:Show()
             bn:Show()
             C_Timer.After(5, function()
@@ -300,7 +311,7 @@ function SetWindow:Initialize()
 		self.dropdownlist = d
 		self.dropdownbutton = b
 	end
-	do
+	do -- 顯示記錄
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         b:SetWidth(120)
         b:SetHeight(25)
@@ -316,10 +327,10 @@ function SetWindow:Initialize()
 			Addon:RefreshCalendar()
 		 end)
 	end
-	do
-        local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
-        local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
-        local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
+	do	-- 清空數據庫按鈕
+        local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 清空按鈕
+        local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 確認按鈕
+        local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 拒絕按鈕
         b:SetWidth(80)
         b:SetHeight(25)
         b:SetPoint("TOPLEFT", 170, -200)
@@ -372,7 +383,7 @@ function SetWindow:Initialize()
             bn:Hide()
         end)
 	end
-	do
+	do	-- 分割符號
 		local l = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         l:SetText("")
         l:SetHeight(2)
@@ -380,14 +391,15 @@ function SetWindow:Initialize()
         l:Disable()
 		l:SetPoint("TOPLEFT", 40, -238)
 	end
-	do
+	do	--todo: 忽略物品列表相關：輸入文本框*1，顯示忽略列表按鈕*1，還原忽略列表按鈕*1，添加按鈕*1，刪除按鈕*1，帶滾動條的顯示區*1
+        -- 标题
         do
             local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
             t:SetText(L["Ignore Items List"])
             t:SetWidth(120)
             t:SetPoint("TOPLEFT", 40, -265)
         end
-        do
+        do --滚动条显示框
             local t = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
             t:SetPoint("TOPLEFT", 40, -285)
             t:SetWidth(120)
@@ -424,10 +436,12 @@ function SetWindow:Initialize()
             t:Hide()
         end
         do
+            -- 輸入框提示
             local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
             t:SetText(L["Add/Remove Item"])
             t:SetPoint("TOPLEFT", 200, -255)
             t:SetWidth(120)
+            -- 忽略物品输入框
             local input = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
             input:SetWidth(125)
             input:SetHeight(25)
@@ -446,6 +460,8 @@ function SetWindow:Initialize()
                 self:ClearFocus()
             end)
             input:SetPoint("TOPLEFT", 215, -282)
+            -- 添加、删除、还原按钮
+            -- 添加
             local a = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             a:SetWidth(60)
             a:SetHeight(25)
@@ -468,6 +484,7 @@ function SetWindow:Initialize()
                     self.export:Disable()
                 end
             end)
+            -- 刪除
             local r = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             r:SetWidth(60)
             r:SetHeight(25)
@@ -490,6 +507,7 @@ function SetWindow:Initialize()
                     self.export:Disable()
                 end
             end)
+            -- 還原
             local d = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             d:SetWidth(130)
             d:SetHeight(25)
@@ -512,6 +530,7 @@ function SetWindow:Initialize()
                 self.export:Disable()
             end)
         end
+        -- 显示忽略列表
         self.export:GetParent():Show()
         self.export:Enable()
         local msg = ""
@@ -525,38 +544,6 @@ function SetWindow:Initialize()
         end
         self.export:Disable()
 	end
-	do
-		local l = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
-        l:SetText("")
-        l:SetHeight(2)
-        l:SetWidth(300)
-        l:Disable()
-		l:SetPoint("TOPLEFT", 40, -392)
-	end
-    do
-        local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
-        t:SetText(L["|cFFFF33CCFeedback & Update: |r"])
-        t:SetWidth(300)
-        t:SetPoint("TOPLEFT", 40, -405)
-        local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-        e:SetWidth(295)
-        e:SetHeight(25)
-        e:SetAutoFocus(false)
-        e:SetMaxLetters(500)
-        e:SetScript("OnEnterPressed", function(self)
-            self:ClearFocus()
-        end)
-        e:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
-        e:SetScript("OnEscapePressed", function(self)
-            self:SetText(L["Feedback & Update Link"])
-            self:SetCursorPosition(0)
-            self:ClearFocus()
-        end)
-        e:SetScript("OnShow", function(self)
-            self:SetText(L["Feedback & Update Link"])
-            self:SetCursorPosition(0)
-            self:ClearFocus()
-        end)
-        e:SetPoint("TOPLEFT", 45, -425)
 end
-end
+
+--  

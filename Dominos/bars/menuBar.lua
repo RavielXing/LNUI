@@ -1,8 +1,16 @@
+--------------------------------------------------------------------------------
+-- Menu Bar, by Goranaws
+-- A movable bar for the micro menu buttons
+-- Things get a bit trickier with this one, as the buttons shift around when
+-- entering a pet battle, or using the override UI
+--------------------------------------------------------------------------------
+
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 
 local MicroButtons = {}
 
+-- generate containers for all of the micro buttons
 do
     local displayNames = setmetatable(
         {
@@ -36,6 +44,24 @@ do
         }
     )
 
+    local buttonInfos = MicroMenu:GenerateButtonInfos()
+
+    local hasStoreButton = ContainsIf(buttonInfos, function(buttonInfo)
+        return buttonInfo.button == StoreMicroButton
+    end)
+
+    local function isStoreButtonShown()
+        if not hasStoreButton then
+            return false
+        end
+
+        if C_StorePublic.IsEnabled() then
+            return true
+        end
+
+        return GetCurrentRegionName() ~= "CN"
+    end
+
     local function attach(container)
         local button = container.button
 
@@ -68,19 +94,19 @@ do
 
         local buttonName = buttonInfo.button:GetName()
         if buttonName == "StoreMicroButton" then
-            return C_StorePublic.IsEnabled()
+            return isStoreButtonShown()
         elseif buttonName == "GuildMicroButton" then
             return not C_CVar.GetCVarBool("useClassicGuildUI")
         elseif buttonName == "SocialsMicroButton" then
             return C_CVar.GetCVarBool("useClassicGuildUI")
         elseif buttonName == "HelpMicroButton" then
-            return not C_StorePublic.IsEnabled()
+            return not isStoreButtonShown()
         else
             return true
         end
     end
 
-    for _, buttonInfo in ipairs(MicroMenu:GenerateButtonInfos()) do
+    for _, buttonInfo in ipairs(buttonInfos) do
         local button = buttonInfo.button
         if button then
             local container = CreateFrame('Frame', ('%s%sContainer'):format(AddonName, button:GetName()),
@@ -98,6 +124,10 @@ do
         end
     end
 end
+
+--------------------------------------------------------------------------------
+-- bar
+--------------------------------------------------------------------------------
 
 local MenuBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
@@ -142,6 +172,8 @@ MenuBar:Extend('OnDetachButton', function(_, button)
     button:DetachButton()
 end)
 
+-- the containers are just placeholders, so apply click through to the contained
+-- micro buttons as well
 function MenuBar:UpdateClickThrough()
     MenuBar.proto.UpdateClickThrough(self)
 
@@ -183,7 +215,7 @@ end
 
 function MenuBar:SetEnableMenuButton(container, enabled)
     local key = container.button:GetName()
-
+    
     enabled = enabled and true
 
     if enabled then
@@ -206,11 +238,16 @@ function MenuBar:SetEnableMenuButton(container, enabled)
     self:ReloadButtons()
 end
 
+--------------------------------------------------------------------------------
+-- context menu
+--------------------------------------------------------------------------------
+
 MenuBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
     {
         addPanel = 'Appearance',
         after = 'General',
 
+        -- which micro buttons to show on the bar
         controls = function()
             local controls = {}
 
@@ -235,7 +272,12 @@ MenuBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
     }
 }
 
+-- exports
 Addon.MenuBar = MenuBar
+
+--------------------------------------------------------------------------------
+-- module
+--------------------------------------------------------------------------------
 
 local MenuBarModule = Addon:NewModule('MenuBar', 'AceEvent-3.0')
 
@@ -267,20 +309,25 @@ function MenuBarModule:DetachButtons()
 end
 
 function MenuBarModule:OnFirstLoad()
+    -- the performance bar actually appears under the game menu button if you
+    -- move it somewhere else
     local perf = MainMenuMicroButton and MainMenuMicroButton.MainMenuBarPerformanceBar
     if perf then
         perf:ClearAllPoints()
         perf:SetPoint('BOTTOM', 0, 0)
     end
 
+    -- banish the micro menu container so that it does not show up in edit mode
     if MicroMenuContainer then
         MicroMenuContainer:SetParent(Addon.ShadowUIParent)
     end
 
+    -- attach buttons if the MicroMenu isn't currently part of the override/petbattle ui
     if MicroMenu:GetParent() == MicroMenuContainer or (MicroMenu:GetParent() == OverrideActionBar and Addon:UsingOverrideUI()) then
         self:AttachButtons()
     end
 
+    -- watch for MicroMenu parent changes and attach/detach buttons as needed
     hooksecurefunc(MicroMenu, 'SetParent', function(_, parent)
         if parent == OverrideActionBar and Addon:UsingOverrideUI() then
             self:DetachButtons()
@@ -291,6 +338,8 @@ function MenuBarModule:OnFirstLoad()
         end
     end)
 
+    -- the pet battle frame doesn't reparent the MicroMenu when exiting, so
+    -- so reattach based on the event
     if PetBattleFrame then
         self:RegisterEvent('PET_BATTLE_CLOSE', 'AttachButtons')
     end
@@ -312,6 +361,8 @@ function MenuBarModule:OnFirstLoad()
         repositionHelpdeskTicketButton()
     end
 
+    -- a consistent bug in classic clients, AchievementFrameAchievements_OnEvent
+    -- tries to call a function that does not exist
     if AchievementMicroButton_Update == nil and not Addon:IsGameType("standard", "forever") then
         AchievementMicroButton_Update = function() end
     end

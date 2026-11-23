@@ -241,7 +241,7 @@ local TAB_CHANNEL_KEYWORDS = {
     trade   = { "交易", "Trade" },
     lfg     = { "寻求组队", "尋求組隊", "Looking For Group" },
     newbie  = { "新手聊天", "新手上路", "新手頻道", "新兵頻道", "Newcomer Chat" },
-    world   = { "大脚世界频道", "大腳世界頻道", "Dajiao World" },
+    world   = { "大脚世界频道" },
 }
 
 local FALLBACK_TAB_CYCLE = {

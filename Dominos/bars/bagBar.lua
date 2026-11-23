@@ -1,6 +1,11 @@
+--------------------------------------------------------------------------------
+--	Bag Bar - A bar for holding bag buttons
+--------------------------------------------------------------------------------
+
 local AddonName, Addon = ...
 local L = LibStub("AceLocale-3.0"):GetLocale(AddonName)
 
+-- register buttons for use later
 local BagButtons = {}
 
 local BagBar = Addon:CreateClass('Frame', Addon.ButtonBar)
@@ -35,6 +40,7 @@ function BagBar:GetDefaults()
     end
 end
 
+-- Frame Overrides
 BagBar:Extend(
     'OnCreate',
     function(self)
@@ -99,6 +105,7 @@ do
     end
 end
 
+-- the most slots the bar can show, not the number shown now
 function BagBar:MaxLength()
     local count = 1 + NUM_BAG_SLOTS
 
@@ -143,6 +150,8 @@ if Addon:IsGameType("standard") then
     end
 end
 
+-- the bag bar has variable sized buttons, so use a bit of a more complicated
+-- layout function to better help with this.
 function BagBar:Layout()
     local buttonCount = math.min(self:NumButtons(), #self.buttons)
     local columnCount = Clamp(self:NumColumns(), 1, buttonCount)
@@ -168,6 +177,7 @@ function BagBar:Layout()
         KeyRingButton:UpdateOrientation(self:IsHorizontal())
     end
 
+    -- Measure the widest button in each column and tallest in each row.
     for column = 1, columnCount do
         columnWidths[column] = 0
     end
@@ -197,6 +207,7 @@ function BagBar:Layout()
         rowHeights[row] = math.max(rowHeights[row], buttonHeight)
     end
 
+    -- Calculate each column's and row's starting offset.
     local gridWidth, gridHeight = 0, 0
 
     for column = 1, columnCount do
@@ -211,6 +222,7 @@ function BagBar:Layout()
     gridWidth = gridWidth - columnSpacing
     gridHeight = gridHeight - rowSpacing
 
+    -- Place each button in its grid cell.
     for buttonIndex = 1, buttonCount do
         local row = buttonRows[buttonIndex]
         local column = buttonColumns[buttonIndex]
@@ -258,6 +270,10 @@ BagBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
     }
 }
 
+--------------------------------------------------------------------------------
+--	module
+--------------------------------------------------------------------------------
+
 local BagBarModule = Addon:NewModule('BagBar', 'AceEvent-3.0')
 
 function BagBarModule:Load()
@@ -278,6 +294,7 @@ function BagBarModule:OnFirstLoad()
         BagsBar:SetParent(Addon.ShadowUIParent)
     end
 
+    -- use our own handling for the blizzard bag bar
     if BagsBar then
         EventRegistry:UnregisterCallback("MainMenuBarManager.OnExpandChanged", BagsBar)
         hooksecurefunc(BagsBar, "Layout", function() self:LayoutBagBar() end)
@@ -409,13 +426,17 @@ function BagBarModule:RegisterKeyRingButton()
 
         hooksecurefunc(KeyRingButton, "UpdateOrientation", updateRotation)
 
+        -- commented out because this seems angry in Forever at the moment
+        -- hooksecurefunc(KeyRingButton, "UpdateTextures", updateRotation)
         self:RegisterButton('KeyRingButton')
         return
     end
 
     if Addon:IsGameType("vanilla", "tbc") then
+        -- force hide the old keyring button
         KeyRingButton:Hide()
 
+        -- setup the dominos specific one
         local keyring = CreateFrame('CheckButton', AddonName .. 'KeyRingButton', UIParent, 'ItemButtonTemplate')
 
         keyring:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
@@ -454,6 +475,7 @@ function BagBarModule:RegisterKeyRingButton()
             end
         end)
 
+        -- prevent the button from coming back
         hooksecurefunc('MainMenuBar_UpdateKeyRing', function()
             KeyRingButton:Hide()
         end)

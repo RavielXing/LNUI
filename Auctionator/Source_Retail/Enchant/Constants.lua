@@ -21,7 +21,8 @@ local ENCHANT_REAGENTS = {
 Auctionator.Enchant.DE_TABLE = {
   [LE_EXPANSION_SHADOWLANDS or LE_EXPANSION_9_0] = {
     [Enum.ItemQuality.Uncommon] = {
-
+      -- This example has 33.3% drop chance of 1, 33.3% drop chance of 2 and a
+      -- 33.3% drop chance of 3
       [ENCHANT_REAGENTS.SOUL_DUST] = {0.333, 0.333, 0.333}
     },
     [Enum.ItemQuality.Rare]  = {

@@ -1,3 +1,10 @@
+------------------------------------------------------------
+-- zhCN.lua
+--
+-- Abin
+-- 2010/10/3
+------------------------------------------------------------
+
 if GetLocale() ~= "zhCN" then return end
 BINDING_HEADER_LITEBUFF_MOUNT = "智能坐骑快捷键";
 BINDING_NAME_LITEBUFF_MOUNT_NORMAL = "智能偏好坐骑";
@@ -18,6 +25,8 @@ addon.L = {
 	["all have"] = "全有",
 	["none has"] = "全无",
 	["misses"] = "缺少(%d): ",
+	["auras unknown"] = "受限场景读不到光环, 暂时判断不了",
+	["unknown count"] = "另有%d人读不到",
 	["left click"] = "左键: ",
 	["intelli favorite mount"] = "智能偏好坐骑",
 	["right click"] = "右键: ",

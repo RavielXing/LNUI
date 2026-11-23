@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.Display.NameplateMixin = {}
@@ -45,8 +46,9 @@ function addonTable.Display.NameplateMixin:OnLoad()
   end
 end
 
-function addonTable.Display.NameplateMixin:OnSizeChanged()
 
+function addonTable.Display.NameplateMixin:OnSizeChanged()
+  -- Optimisation to avoid recalculating anchors/sizes while nameplate scales up/down
   self.sizeChangeCount = 0
   self:SetScript("OnUpdate", function()
     self.sizeChangeCount = self.sizeChangeCount + 1
@@ -57,8 +59,10 @@ function addonTable.Display.NameplateMixin:OnSizeChanged()
   end)
 end
 
+-- Avoid pixel-perfecting the alignment if the scale hasn't changed, or its
+-- shrinking cause the nameplate is disappearing
 function addonTable.Display.NameplateMixin:ShouldNotSize()
-
+  -- Detect sizing down, which we should ignore
   if not self.unit then
     return true
   end
@@ -160,6 +164,7 @@ function addonTable.Display.NameplateMixin:Install(nameplate, offsetY)
     end
   end
 
+  -- We force a sizing immediately to avoid 0 size widgets breaking the textures from the Blizz animations
   self:ApplyPixelPerfectSizing()
   addonTable.Display.LayerWidgets(self.widgets)
   self:SetScript("OnUpdate", nil)
@@ -225,6 +230,7 @@ function addonTable.Display.NameplateMixin:SetUnit(unit)
       addonTable.Display.SetUnitUpdateLegacyAuras(self, self.unit)
     end
     self.AurasManager:SetUnit(self.unit)
+
 
     self:UpdateCastingState(addonTable.Cache:Get(self.unit, "cast"))
     addonTable.Cache:RegisterCallback(self.unit, "cast", function(state)
@@ -366,7 +372,7 @@ cvarMonitor:SetScript("OnEvent", function()
 end)
 
 function addonTable.Display.NameplateMixin:UpdateSoftInteract()
-
+  -- From Blizzard code, modified
   local hasCursorTexture = false
   if ((doEnemyIcon and UnitIsUnit(self.interactUnit, "softenemy")) or
     (doFriendIcon and UnitIsUnit(self.interactUnit, "softfriend")) or

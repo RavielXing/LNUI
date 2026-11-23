@@ -1,3 +1,4 @@
+
 if GetLocale() ~= "zhTW" then return end
 local _, addon = ...
 local L = addon.L
@@ -32,12 +33,4 @@ L["please type value"] = "請輸入\"%s\"數值 (%d-%d):"
 L["hide toolbar"] = "隱藏快捷列"
 L["show toolbar"] = "顯示快捷列"
 L["reset toolbar"] = "重置快捷列"
-L["show helm"] = "顯示頭盔"
-L["show cloak"] = "顯示披風"
-L["bank"] = "銀行"
-L["addon name"] = "一鍵換裝"
-L["cannot wear back in combat"] = "戰鬥中無法自動穿回，請點擊套裝按鈕或手工裝備。"
-L["bound to spec"] = "已使用暴雪介面將套裝 |cff00ff00%s|r 綁定於 |cff00ff00%s|r 專精。"
-
-L["create new"] = "創建套裝方案"
-L["tooltip replace"] = "<ALT點擊左鍵替換此套方案>"
+

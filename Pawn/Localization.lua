@@ -1,4 +1,14 @@
-﻿local function PawnUseThisLocalization()
+﻿-- Pawn by Vger-Azjol-Nerub
+-- www.vgermods.com
+-- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
+-- See Readme.md for more information.
+
+--
+-- English resources
+------------------------------------------------------------
+
+
+local function PawnUseThisLocalization()
 PawnLocal =
 {
 	["AverageItemLevelIgnoringRarityTooltipLine"] = "Average item level",
@@ -775,5 +785,6 @@ PawnLocal.Specs =
 
 end
 
+-- Initiate self-destruct sequence.
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

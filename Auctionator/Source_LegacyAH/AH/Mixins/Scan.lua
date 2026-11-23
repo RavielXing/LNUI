@@ -16,6 +16,7 @@ end
 function AuctionatorAHScanFrameMixin:IsOnLastPage()
   Auctionator.Debug.Message("AuctionatorAHScanFrameMixin:IsOnLastPage()")
 
+  --Loaded all the terms from API
   return (
     (self.endPage ~= -1 and self.nextPage > self.endPage) or
     GetNumAuctionItems("list") < Auctionator.Constants.MaxResultsPerPage

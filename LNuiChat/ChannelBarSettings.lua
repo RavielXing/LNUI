@@ -51,6 +51,47 @@ local function GetChannelBar()
     return cbRef
 end
 
+-- 聊天记录条数统计：仅用于“立即清理聊天记录”前后对比提示，不依赖其它模块
+local LOG_NON_CHAR_KEYS = { global = true, Memo = true, compat = true, buttonOrder = true }
+
+local function CountChatLogEntries()
+    local db = _G.LNuiChatDB
+    if type(db) ~= "table" then return 0 end
+    local total = 0
+    for key, value in pairs(db) do
+        if type(key) == "string" and not LOG_NON_CHAR_KEYS[key] and type(value) == "table" then
+            for tabKey, tabData in pairs(value) do
+                if type(tabKey) == "string" and tabKey:match("^ChatFrame%d+$") and type(tabData) == "table" then
+                    total = total + #tabData
+                end
+            end
+        end
+    end
+    return total
+end
+
+local function CleanChatLogs()
+    local maintain = _G.LNuiChat_CL_MaintainLogs
+    if type(maintain) ~= "function" then
+        Print(L("|cffff0000聊天记录清理未就绪（BDChatLog 未加载）|r"))
+        return
+    end
+
+    local before = CountChatLogEntries()
+    local charKey = tostring(UnitName("player") or "?") .. "-" .. tostring(GetRealmName() or "?")
+    local ok, err = pcall(maintain, charKey)
+    if not ok then
+        Print(format(L("|cffff0000清理失败：%s|r"), tostring(err)))
+        return
+    end
+
+    local after = CountChatLogEntries()
+    Print(format(L("清理完成：%d → %d 条，释放 %d 条"), before, after, before - after))
+    if after == before then
+        Print(L("当前没有可清理的记录（未超天数、未超其他角色上限）"))
+    end
+end
+
 local function ResetAllChatBarSettings()
     local db = _G.LNuiChatDB
     if not db then return end
@@ -263,6 +304,28 @@ function _G.LNuiChatSettings_Update()
         end
         panel.communityCheck:SetChecked(communityEnabled)
     end
+
+    -- 大脚世界频道总开关（仅繁体客户端有控件）
+    if panel.dajiaoCheck then
+        panel.dajiaoCheck:SetChecked(globalDB.dajiaoWorldEnabled == true)
+    end
+
+    -- 未开启总开关时（繁体客户端），“世”按钮的显示项禁用，避免勾选后找不到按钮
+    local worldBox = panel.boxes.world
+    if worldBox then
+        local worldSupported = true
+        if _G.LNuiChat_IsWorldChannelSupported then
+            worldSupported = _G.LNuiChat_IsWorldChannelSupported() and true or false
+        end
+        if worldSupported then
+            worldBox:Enable()
+            if worldBox.label then worldBox.label:SetAlpha(1) end
+        else
+            worldBox:Disable()
+            worldBox:SetChecked(false)
+            if worldBox.label then worldBox.label:SetAlpha(0.5) end
+        end
+    end
 end
 
 local function CreatePanel()
@@ -314,29 +377,30 @@ local function CreatePanel()
         local configs = cb.GetAllButtonConfigs and cb:GetAllButtonConfigs() or {}
         local y, col = -70, 0
 
-        -- 繁体/英文客户端没有大脚世界频道：列表不显示该行，全选/全不选也不写这个键
-        local worldUnsupported = _G.LNuiChat_IsWorldChannelSupported
-            and not _G.LNuiChat_IsWorldChannelSupported()
+        -- 英文客户端没有大脚世界频道：列表不显示该行，全选/全不选也不写这个键
+        -- 繁体客户端保留该行，但需先在「19、大脚世界频道」中开启总开关
+        local worldUnavailable = _G.LNuiChat_IsWorldChannelCapable
+            and not _G.LNuiChat_IsWorldChannelCapable()
 
         all:SetScript("OnClick", function()
             for _, cfg in ipairs(configs) do
-                if cfg.key ~= "world" or not worldUnsupported then
+                if cfg.key ~= "world" or not worldUnavailable then
                     if cb.SetButtonVisible then cb:SetButtonVisible(cfg.key, true) end
                 end
             end
             for _, box in pairs(f.boxes) do
-                if box and box.SetChecked then box:SetChecked(true) end
+                if box and box.SetChecked and box:IsEnabled() then box:SetChecked(true) end
             end
         end)
 
         none:SetScript("OnClick", function()
             for _, cfg in ipairs(configs) do
-                if cfg.key ~= "world" or not worldUnsupported then
+                if cfg.key ~= "world" or not worldUnavailable then
                     if cb.SetButtonVisible then cb:SetButtonVisible(cfg.key, false) end
                 end
             end
             for _, box in pairs(f.boxes) do
-                if box and box.SetChecked then box:SetChecked(false) end
+                if box and box.SetChecked and box:IsEnabled() then box:SetChecked(false) end
             end
         end)
 
@@ -344,7 +408,7 @@ local function CreatePanel()
         local rowHeight = 26
 
         for _, cfg in ipairs(configs) do
-            if cfg.key ~= "world" or not worldUnsupported then
+            if cfg.key ~= "world" or not worldUnavailable then
                 local x = 20 + col * colWidth
 
                 local box = CreateFrame("CheckButton", "LNSet_"..cfg.key, content, "InterfaceOptionsCheckButtonTemplate")
@@ -357,6 +421,7 @@ local function CreatePanel()
                 lbl:SetFontObject("GameFontHighlightSmall")
 
                 box.key = cfg.key
+                box.label = lbl
                 box:SetScript("OnClick", function(self)
                     local checked = self:GetChecked()
                     local bar = GetChannelBar()
@@ -372,6 +437,14 @@ local function CreatePanel()
 
         if col > 0 then y = y - rowHeight end
         y = y - 15
+
+        -- 繁体客户端“世”按钮依赖底部第 19 项总开关，这里补一行说明，避免勾选后找不到按钮
+        if _G.LNuiChat_IsTraditionalClient and _G.LNuiChat_IsTraditionalClient() then
+            local worldRowHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+            worldRowHint:SetPoint("TOPLEFT", 20, y)
+            worldRowHint:SetText(L("提示：“世”按钮需先在设置底部「18、大脚世界频道」中开启"))
+            y = y - 18
+        end
 
         local timestampCopyTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         timestampCopyTitle:SetPoint("TOPLEFT", 16, y)
@@ -977,11 +1050,7 @@ local function CreatePanel()
         cleanLogBtn:SetPoint("TOPLEFT", 20, y)
         cleanLogBtn:SetText(L("立即清理聊天记录"))
         cleanLogBtn:SetScript("OnClick", function()
-            if _G.LNuiChat_Diag and _G.LNuiChat_Diag.Clean then
-                _G.LNuiChat_Diag.Clean()
-            else
-                Print(L("|cffff0000诊断模块未加载，无法清理|r"))
-            end
+            CleanChatLogs()
         end)
 
         y = y - 22
@@ -990,32 +1059,9 @@ local function CreatePanel()
         cleanLogHint:SetText(L("提示：按当前保留规则立即清理一次，并在聊天框提示释放了多少条"))
 
         y = y - 30
-        local diagTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-        diagTitle:SetPoint("TOPLEFT", 16, y)
-        diagTitle:SetText(L("|cffffd70016、诊断与维护|r"))
-        y = y - 25
-
-        local diagBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
-        diagBtn:SetSize(160, 22)
-        diagBtn:SetPoint("TOPLEFT", 20, y)
-        diagBtn:SetText(L("输出诊断信息"))
-        diagBtn:SetScript("OnClick", function()
-            if _G.LNuiChat_Diag and _G.LNuiChat_Diag.Run then
-                _G.LNuiChat_Diag.Run()
-            else
-                Print(L("|cffff0000诊断模块未加载|r"))
-            end
-        end)
-
-        y = y - 22
-        local diagHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
-        diagHint:SetPoint("TOPLEFT", 20, y)
-        diagHint:SetText(L("提示：把插件状态写入聊天框（版本/按钮/频道/Tab/存档/冲突），可截图发给作者；命令 /lndiag 等价"))
-
-        y = y - 30
         local resetOrderTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         resetOrderTitle:SetPoint("TOPLEFT", 16, y)
-        resetOrderTitle:SetText(L("|cffffd70017、重置按钮顺序|r"))
+        resetOrderTitle:SetText(L("|cffffd70016、重置按钮顺序|r"))
         y = y - 25
 
         local resetOrderBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
@@ -1042,7 +1088,7 @@ local function CreatePanel()
         y = y - 30
         local initTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         initTitle:SetPoint("TOPLEFT", 16, y)
-        initTitle:SetText(L("|cffffd70018、初始化聊天条|r"))
+        initTitle:SetText(L("|cffffd70017、初始化聊天条|r"))
         y = y - 25
 
         local initBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
@@ -1061,6 +1107,39 @@ local function CreatePanel()
         local initHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         initHint:SetPoint("TOPLEFT", 20, y)
         initHint:SetText(L("提示：将老农聊天条的全部设置恢复为默认值（不影响聊天记录和备忘录）"))
+
+        -- 仅繁体客户端显示：大脚世界频道总开关
+        if _G.LNuiChat_IsTraditionalClient and _G.LNuiChat_IsTraditionalClient() then
+            y = y - 30
+            local dajiaoTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+            dajiaoTitle:SetPoint("TOPLEFT", 16, y)
+            dajiaoTitle:SetText(L("|cffffd70018、大脚世界频道（繁体客户端）|r"))
+            y = y - 25
+
+            local dajiaoCheck = CreateFrame("CheckButton", "LNDajiaoWorldCheck", content, "InterfaceOptionsCheckButtonTemplate")
+            dajiaoCheck:SetPoint("TOPLEFT", 20, y)
+            dajiaoCheck:SetSize(24, 24)
+            f.dajiaoCheck = dajiaoCheck
+
+            local dajiaoLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            dajiaoLbl:SetPoint("LEFT", dajiaoCheck, "RIGHT", 5, 0)
+            dajiaoLbl:SetText(L("开启大脚世界频道（自动加入并显示“世”按钮）"))
+
+            dajiaoCheck:SetChecked(GetGlobalDB().dajiaoWorldEnabled == true)
+            dajiaoCheck:SetScript("OnClick", function(self)
+                local enabled = self:GetChecked()
+                GetGlobalDB().dajiaoWorldEnabled = enabled
+                if _G.LNuiChat_SetDajiaoWorldEnabled then
+                    _G.LNuiChat_SetDajiaoWorldEnabled(enabled)
+                end
+                _G.LNuiChatSettings_Update()
+            end)
+
+            y = y - 22
+            local dajiaoHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+            dajiaoHint:SetPoint("TOPLEFT", 20, y)
+            dajiaoHint:SetText(L("提示：频道名固定为简体“大脚世界频道”，加入后聊天条显示“世”按钮，可用 Tab 循环切换"))
+        end
 
         content:SetHeight(math.max(1260, -y + 30))
         _G.LNuiChatSettings_Update()

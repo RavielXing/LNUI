@@ -1,3 +1,10 @@
+-- query = {
+--   searchString -> string
+--   minLevel -> int?
+--   maxLevel -> int?
+--   itemClassFilters -> itemClassFilter[]
+--   isExact -> boolean?
+-- }
 function Auctionator.AH.QueryAuctionItems(query)
   Auctionator.AH.Internals.scan:StartQuery(query, 0, -1)
 end
@@ -14,6 +21,7 @@ function Auctionator.AH.AbortQuery()
   Auctionator.AH.Internals.scan:AbortQuery()
 end
 
+-- Event ThrottleUpdate will fire whenever the state changes
 function Auctionator.AH.IsNotThrottled()
   return Auctionator.AH.Internals.throttling:IsReady()
 end
@@ -32,6 +40,7 @@ function Auctionator.AH.PostAuction(...)
   PostAuction(...)
 end
 
+-- view is a string and must be "list", "owner" or "bidder"
 function Auctionator.AH.DumpAuctions(view)
   local auctions = {}
   for index = 1, GetNumAuctionItems(view) do
@@ -41,7 +50,7 @@ function Auctionator.AH.DumpAuctions(view)
     local entry = {
       info = auctionInfo,
       itemLink = itemLink,
-      timeLeft = timeLeft - 1,
+      timeLeft = timeLeft - 1, --Offset to match Retail time parameters
       index = index,
     }
     table.insert(auctions, entry)

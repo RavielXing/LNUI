@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local generator = {
@@ -132,6 +133,10 @@ function addonTable.ItemViewCommon.ButtonsMixin:Arrange()
   end
   if prevRight and prevLeft then
     addonTable.Gamepad.LinkButtons(prevLeft, "Right", prevRight)
+  end
+
+  if addonTable.Constants.IsGamepadInUse and self:GetParent().CloseButton then
+    self:GetParent().CloseButton:Hide()
   end
 
   local shown = true

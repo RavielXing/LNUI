@@ -1,5 +1,7 @@
 local _, core = ...
 
+-- Global string per group and slot of GorlocConsumables.GetLayout(). A group or slot missing
+-- here is one Gorloc Consumables added after this was written, and is left out.
 local GroupNames = {
 	["consumables"] = "MURLOKEXPORT_CATEGORY_CONSUMABLES",
 	["enchants"] = "MURLOKEXPORT_CONSUMABLES_ENCHANTS",
@@ -24,6 +26,8 @@ local SlotNames = {
 	["gems"] = "MURLOKEXPORT_CONSUMABLES_GEMS"
 }
 
+-- Searches the Auction House for an item by name, the way its own search bar does, across every
+-- category. Does nothing when the Auction House is not open.
 local function SearchAuctionHouse(name)
 	if not (name and AuctionHouseFrame and AuctionHouseFrame:IsVisible()) then
 		return
@@ -33,6 +37,8 @@ local function SearchAuctionHouse(name)
 	AuctionHouseFrame.SearchBar:StartSearch()
 end
 
+-- A list of one spec's recommendations, shown in the Equipment panel. The panel at the Auction
+-- House was here up to 1.7.3 and is now part of Gorloc Consumables itself.
 ConsumablesListFrameMixin = {}
 function ConsumablesListFrameMixin:OnLoad()
 	local view = CreateScrollBoxListLinearView()
@@ -49,6 +55,8 @@ function ConsumablesListFrameMixin:OnLoad()
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view)
 end
 
+-- Returns whether Gorloc Consumables has data for specId.
+-- GetSpec builds a new copy on every call, so it only runs when the spec changes.
 function ConsumablesListFrameMixin:SetSpec(specId)
 	if specId ~= self.specId then
 		self.specId = specId
@@ -59,13 +67,16 @@ function ConsumablesListFrameMixin:SetSpec(specId)
 	return self.spec ~= nil
 end
 
+-- One header per group, then a row per recommendation: every best entry labelled with its
+-- slot, followed by the slot's options, indented, dimmed and labelled as an alternative.
+-- An entry the guide comments on carries that note, its links turned into names by FormatNote.
 function ConsumablesListFrameMixin:Refresh(api)
 	local dataProvider = CreateDataProvider()
 	if self.spec then
 		for _, layout in ipairs(api.GetLayout()) do
 			local slots = GroupNames[layout.group] and self.spec[layout.group]
 			if slots then
-
+				-- the header goes in with the group's first row, so a group with no rows has none
 				local header = {header = _G[GroupNames[layout.group]]}
 				local function insert(ref, slot, option)
 					if header then
@@ -92,6 +103,7 @@ function ConsumablesListFrameMixin:Refresh(api)
 	self.ScrollBox:SetDataProvider(dataProvider)
 end
 
+-- Notes are newer than API_VERSION 1, so an older Gorloc Consumables has neither them nor FormatNote.
 function ConsumablesListFrameMixin:FormatNote(api, ref)
 	if ref.note and api.FormatNote then
 		return api.FormatNote(ref.note)
@@ -108,7 +120,7 @@ function ConsumablesListRowMixin:Init(elementData)
 	self.Slot:SetText(elementData.slot)
 	self:SetAlpha(elementData.option and 0.5 or 1)
 	self.Icon:SetPoint("LEFT", elementData.option and 24 or 8, 0)
-
+	-- with a note, name and slot move up to make room for it below the name
 	local offset = elementData.note and 7 or 0
 	self.Slot:SetPoint("RIGHT", -8, offset)
 	self.Name:SetPoint("LEFT", self.Icon, "RIGHT", 8, offset)
@@ -120,7 +132,7 @@ function ConsumablesListRowMixin:Init(elementData)
 		self.Name:SetText(C_Spell.GetSpellName(self.ref.id))
 		self.Name:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
 	else
-
+		-- names and quality need the item in the client cache, which it may not be yet
 		local item = Item:CreateFromItemID(self.ref.id)
 		self.Icon:SetTexture(item:GetItemIcon())
 		self.Name:SetText("")
@@ -155,6 +167,7 @@ function ConsumablesListRowMixin:OnLeave()
 	GameTooltip_Hide()
 end
 
+-- A plain click on an item searches the Auction House for it, when it is open.
 function ConsumablesListRowMixin:OnClick()
 	if IsModifiedClick() then
 		local link = self:GetLink()

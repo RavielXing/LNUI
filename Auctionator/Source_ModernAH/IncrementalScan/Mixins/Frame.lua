@@ -30,18 +30,22 @@ end
 
 function AuctionatorIncrementalScanFrameMixin:OnEvent(event, ...)
   if event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then
-    self.info = {}
+    self.info = {} -- New search results so reset info
     self.rawScan = {}
 
     local browseResults = C_AuctionHouse.GetBrowseResults()
-
+    -- Check this is probably the start of a new batch, as the UPDATED event
+    -- will fire when doing other specific items searches (to update the price
+    -- and quantity) on any size search results.
     if #browseResults <= Auctionator.Constants.SummaryBatchSize then
-      self:AddPrices(browseResults)
-      self:NextStep()
+      self:AddPrices(browseResults, function()
+        self:NextStep()
+      end)
     end
   elseif event == "AUCTION_HOUSE_BROWSE_RESULTS_ADDED" then
-    self:AddPrices(...)
-    self:NextStep()
+    self:AddPrices(..., function()
+      self:NextStep()
+    end)
 
   elseif event == "AUCTION_HOUSE_CLOSED" and self.doingFullScan then
     self.doingFullScan = false
@@ -64,6 +68,8 @@ function AuctionatorIncrementalScanFrameMixin:InitiateScan()
     self.previousDatabaseCount = Auctionator.Database:GetItemCount()
     self.doingFullScan = true
 
+    self.queued = 0
+
     Auctionator.EventBus:Fire(self, Auctionator.IncrementalScan.Events.ScanStart)
     self:FireProgressEvent()
   else
@@ -82,42 +88,54 @@ function AuctionatorIncrementalScanFrameMixin:FireProgressEvent()
 
   local dbCount = Auctionator.Database:GetItemCount()
 
+  -- 10% complete after making the browse request
   local progress = 0.1
 
   if dbCount == 0 then
-
+    -- 50% done if we don't have anything in the database
     progress = 0.5
   elseif dbCount > infoCount then
-
+    -- 10%-90% complete when processing browse results
     progress = progress + 0.8 * infoCount / dbCount
   else
-
+    -- 90% if got more browse results than prices already in the database
     progress = 0.9
   end
 
   Auctionator.EventBus:Fire(self, Auctionator.IncrementalScan.Events.ScanProgress, progress)
 end
 
-function AuctionatorIncrementalScanFrameMixin:AddPrices(results)
+function AuctionatorIncrementalScanFrameMixin:AddPrices(results, callback)
   Auctionator.Debug.Message("AuctionatorIncrementalScanFrameMixin:AddPrices()", results)
 
+  local queued, loopComplete = 0, false
   for _, resultInfo in ipairs(results) do
     if resultInfo.totalQuantity ~= 0 then
-      local allDBKeys = Auctionator.Utilities.DBKeyFromBrowseResult(resultInfo)
+      queued = queued + 1
+      Auctionator.Utilities.DBKeyFromItemKey(resultInfo.itemKey, function(allDBKeys)
+        for index, dbKey in ipairs(allDBKeys) do
+          if self.info[dbKey] == nil then
+            self.info[dbKey] = {}
+          end
 
-      for index, dbKey in ipairs(allDBKeys) do
-        if self.info[dbKey] == nil then
-          self.info[dbKey] = {}
+          table.insert(self.info[dbKey],
+            { price = resultInfo.minPrice, available = resultInfo.totalQuantity }
+          )
+        end
+        if self.doingFullScan then
+          table.insert(self.rawScan, resultInfo)
         end
 
-        table.insert(self.info[dbKey],
-          { price = resultInfo.minPrice, available = resultInfo.totalQuantity }
-        )
-      end
-      if self.doingFullScan then
-        table.insert(self.rawScan, resultInfo)
-      end
+        queued = queued - 1
+        if loopComplete and queued == 0 then
+          callback()
+        end
+      end)
     end
+  end
+  loopComplete = true
+  if queued == 0 then
+    callback()
   end
 
   if self.doingFullScan then

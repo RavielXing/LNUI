@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function ToHSL(r, g, b)
@@ -72,7 +73,9 @@ local frameBackdropInfo = {
   edgeSize = 9,
 }
 
-local color = CreateColor(0.05, 0.05, 0.05)
+--local color = CreateColor(65/255, 137/255, 64/255) -- green
+--local color = CreateColor(65/255, 138/255, 180/255) -- blue
+local color = CreateColor(0.05, 0.05, 0.05) -- black
 
 local possibleVisuals = {
   "BotLeftCorner", "BotRightCorner", "BottomBorder", "LeftBorder", "RightBorder",
@@ -84,7 +87,7 @@ local function RemoveFrameTextures(frame)
     if frame[key] then
       frame[key]:Hide()
       frame[key]:SetTexture()
-      frame[key] = nil
+      frame[key] = nil -- Necessary as classic NineSlice pieces have names which clash
     end
   end
   if frame.NineSlice then

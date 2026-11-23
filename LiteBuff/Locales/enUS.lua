@@ -1,3 +1,10 @@
+------------------------------------------------------------
+-- enUS.lua
+--
+-- Abin
+-- 2010/10/3
+------------------------------------------------------------
+
 local _, addon = ...
 BINDING_HEADER_LITEBUFF_MOUNT = "Intelli Mount";
 BINDING_NAME_LITEBUFF_MOUNT_NORMAL = "Intelli Favorite Mount";
@@ -17,6 +24,8 @@ addon.L = {
 	["all have"] = "All have",
 	["none has"] = "None has",
 	["misses"] = "Misses (%d): ",
+	["auras unknown"] = "Auras hidden by addon restrictions, can't tell",
+	["unknown count"] = "%d more unreadable",
 	["left click"] = "Left-click: ",
 	["intelli favorite mount"] = "Intelli Favorite Mount",
 	["right click"] = "Right-click: ",

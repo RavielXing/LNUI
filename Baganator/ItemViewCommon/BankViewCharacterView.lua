@@ -1,10 +1,11 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 BaganatorItemViewCommonBankViewCharacterViewMixin = {}
 
 function BaganatorItemViewCommonBankViewCharacterViewMixin:OnLoad()
-  addonTable.Utilities.AddBagSortManager(self)
-  addonTable.Utilities.AddBagTransferManager(self)
+  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
+  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -246,7 +247,6 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:OnFinished(forceResiz
     local sideSpacing, topSpacing, searchSpacing = addonTable.Utilities.GetSpacing()
 
     local buttonPadding = 5
-    local additionalPadding = 0
     if addonTable.Config.Get(addonTable.Config.Options.REDUCE_SPACING) then
       buttonPadding = 3
     end

@@ -1,3 +1,4 @@
+-- Get vendor or auction cost of an item depending on which is available
 local function GetCostByItemID(itemID, multiplier)
   local vendorPrice = Auctionator.API.v1.GetVendorPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
   local auctionPrice = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
@@ -26,6 +27,7 @@ local function GetByMinCostOption(reagents, multiplier)
   return min
 end
 
+-- Go through all allocated reagents and get the total auction value of them
 local function GetAllocatedCosts(reagentSlotSchematic, slotAllocations)
   local total = 0
   for _, reagent in ipairs(reagentSlotSchematic.reagents) do
@@ -51,13 +53,14 @@ function Auctionator.CraftingInfo.CalculateCraftCost(recipeSchematic, transactio
     if #reagentSlotSchematic.reagents > 0 then
       local selected = 0
       local slotAllocations = transaction:GetAllocations(slotIndex)
-
+      -- Sometimes allocations may be missing, so check they exist
       if slotAllocations ~= nil then
         selected = slotAllocations:Accumulate()
-
+        -- Select the value of the allocated reagents only including optional ones
         total = total + GetAllocatedCosts(reagentSlotSchematic, slotAllocations)
       end
-
+      -- Calculate using the lowest priced quality for remaining mandatatory
+      -- reagents that aren't allocated
       if reagentSlotSchematic.reagentType == Enum.CraftingReagentType.Basic and selected ~= reagentSlotSchematic.quantityRequired then
         total = total + GetByMinCostOption(reagentSlotSchematic.reagents, reagentSlotSchematic.quantityRequired - selected)
       end

@@ -60,6 +60,7 @@ function AuctionatorUndercutScanMixin:OnHide()
   ClearOverrideBindings(self)
   Auctionator.EventBus:Unregister(self, THROTTLE_EVENTS)
 
+  -- Stop scan when changing away from the Cancelling tab
   Auctionator.AH.AbortQuery()
   self:EndScan()
 end
@@ -115,7 +116,7 @@ function AuctionatorUndercutScanMixin:NextStep()
 
     self:NextStep()
   elseif self.seenUndercutDetails[cleanLink] ~= nil then
-
+    --The price has already been seen and reported by an event, so move on.
     self:NextStep()
   else
     Auctionator.Debug.Message("undercut scan searching for undercuts", self.currentAuction.itemLink, cleanLink)
@@ -193,7 +194,7 @@ function AuctionatorUndercutScanMixin:ProcessScanResult(results, gotAllResults)
     local resultCleanLink = Auctionator.Search.GetCleanItemLink(r.itemLink)
     local unitPrice = Auctionator.Utilities.ToUnitPrice(r)
     local itemID = C_Item.GetItemInfoInstant(resultCleanLink)
-
+    -- Assumes that scan results are sorted by Blizzard column unitprice
     if unitPrice ~= 0 and (
         cleanLink == resultCleanLink or
         (ignoreItemSuffix and itemID == itemIDWanted)) then

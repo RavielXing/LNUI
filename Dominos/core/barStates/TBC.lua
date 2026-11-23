@@ -1,3 +1,4 @@
+-- burning crusade specific states
 local _, Addon = ...
 
 Addon.BarStates:LoadClass{

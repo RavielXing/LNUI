@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local classicBorderFrames = {
@@ -12,7 +13,7 @@ local function UpdateButtonFrameVisuals(frame)
   frame.Bg:SetAlpha(alpha)
   frame.TopTileStreaks:SetAlpha(alpha)
 
-  if frame.NineSlice then
+  if frame.NineSlice then -- retail
     frame.NineSlice:SetAlpha(alpha)
     frame.NineSlice:SetShown(not noFrameBorders)
     if noFrameBorders then
@@ -28,7 +29,7 @@ local function UpdateButtonFrameVisuals(frame)
         frame[key]:SetShown(not noFrameBorders)
       end
     end
-  elseif frame.TitleBg then
+  elseif frame.TitleBg then -- older classic builds
     frame.TitleBg:SetAlpha(alpha)
     for _, key in ipairs(classicBorderFrames) do
       frame[key]:SetAlpha(alpha)

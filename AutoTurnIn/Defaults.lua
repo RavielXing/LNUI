@@ -34,7 +34,6 @@ privateTable.defaults = {
 		skip_movies = 1,
 		map_coords = true,
 		map_coords = false,--LNUI
-		mawguard = true,--LNUI 暴雪 #882 兜底守卫
 		IGNORED_NPC = {
 			["87391"] = "fate-twister-seress",
 			["88570"] = "Fate-Twister Tiklal",

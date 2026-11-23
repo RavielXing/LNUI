@@ -1,3 +1,4 @@
+-- Assumes both item keys have the same item ID and/or battle pet species id
 function Auctionator.Selling.DoesItemMatchFromKey(originalItemKey, originalItemLink, targetItemKey, targetItemLink)
   local matchType = Auctionator.Config.Get(Auctionator.Config.Options.SELLING_ITEM_MATCHING)
 
@@ -24,6 +25,7 @@ function Auctionator.Selling.DoesItemMatchFromKey(originalItemKey, originalItemL
   return true
 end
 
+-- Assumes both item keys have the same item ID and/or battle pet species id
 function Auctionator.Selling.DoesItemMatchFromLink(originalItemLink, targetItemKey, targetItemLink)
   local matchType = Auctionator.Config.Get(Auctionator.Config.Options.SELLING_ITEM_MATCHING)
 

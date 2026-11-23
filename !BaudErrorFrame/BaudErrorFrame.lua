@@ -313,51 +313,8 @@ local CheckButtons = {
     {Text="重登录时不清除错误信息", SavedVar="SaveToVariable", Default=false},
     {Text="在聊天窗中显示错误信息", SavedVar="Messages", Default=false},
     {Text="显示'插件被阻止'的错误(安全污染)", SavedVar="Taint", Default=false},
-    {Text="屏蔽聊天窗'插件导致界面行为失效'提示", SavedVar="Silent", Default=true},
     {Text="播放音效", SavedVar="PlaySound", Default=false},
 };
-
-local BlockedChatPatterns = {
-    "导致界面行为失效",
-    "界面行为失效",
-    "只对暴雪的UI开放",
-    "只對暴雪的UI開放",
-    "has been blocked from an action",
-    "tried to call the protected function",
-    "only available to the Blizzard UI",
-};
-
-local function BaudIsBlockedChatText(Text)
-    if type(Text) ~= "string" then
-        return false;
-    end
-    for Index = 1, #BlockedChatPatterns do
-        if Text:find(BlockedChatPatterns[Index], 1, true) then
-            return true;
-        end
-    end
-    return false;
-end
-
-local function BaudBlockedChatIsSilent(Text)
-    if not Config or not Config.Silent then
-        return false;
-    end
-    local ok, Blocked = pcall(BaudIsBlockedChatText, Text);
-    return ok and Blocked;
-end
-
-local function BaudBlockedChatFilter(self, Event, Text)
-    return BaudBlockedChatIsSilent(Text);
-end
-
-do
-    local ChatFrameUtil = _G.ChatFrameUtil;
-    local AddFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or _G.ChatFrame_AddMessageEventFilter;
-    if type(AddFilter) == "function" then
-        pcall(AddFilter, "CHAT_MSG_SYSTEM", BaudBlockedChatFilter);
-    end
-end
 
 local function BaudErrorFrameCreateLocalButton()
     local btn = WW:Button(nil,BaudErrorFrameEditBox):Size(36, 12):SetButtonFont(ChatFontSmall):SetAlpha(0.5)
@@ -401,7 +358,7 @@ local function BaudErrorFrameEditBoxUpdate()
 end
 
 local function BaudErrorFrameShowError(Error)
-    if Config.Messages and not BaudBlockedChatIsSilent(Error) then
+    if Config.Messages then
         DEFAULT_CHAT_FRAME:AddMessage(Error,0.8,0.1,0.1);
     end
     if(GetTime() > SoundTime)and Config.PlaySound then
@@ -609,11 +566,6 @@ function BaudErrorFrame_OnLoad(self)
             StaticPopup_Hide(which);
         end
     end);
-
-    UIParent:UnregisterEvent("MACRO_ACTION_BLOCKED");
-    UIParent:UnregisterEvent("ADDON_ACTION_BLOCKED");
-    UIParent:UnregisterEvent("MACRO_ACTION_FORBIDDEN");
-    UIParent:UnregisterEvent("ADDON_ACTION_FORBIDDEN");
 
     self:SetResizable(true);
     self:SetResizeBounds(400,300,UIParent:GetWidth()-100,UIParent:GetHeight()-100);

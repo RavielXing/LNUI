@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local print = print
@@ -27,6 +28,7 @@ do
 
   local AddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 
+  -- Necessary because cannot nest EventUtil.ContinueOnAddOnLoaded
   function addonTable.Utilities.OnAddonLoaded(addonName, callback)
     if select(2, AddOnLoaded(addonName)) then
       xpcall(callback, CallErrorHandler)

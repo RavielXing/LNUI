@@ -1,4 +1,14 @@
+------------------------------------------------------------
+-- Main.lua
+--
+-- Abin
+-- 2011/11/13
+--
+-- 主体: 按钮模板(创建/属性/事件/状态更新), 通用渲染与提示
+------------------------------------------------------------
+
 local _, addon = ...
+-- 数值在Core.lua的addon.TUNING
 local ICON_SIZE = addon.TUNING.iconSize
 local TEXT_REFRESH = addon.TUNING.textRefresh
 local AURA_SCAN_MAX = addon.TUNING.auraScanMax
@@ -111,6 +121,9 @@ local function Button_UpdateStatus(self)
 	elseif self.status == "R" then
 		self.icon.icon:SetVertexColor(1, 0.3, 0.1)
 		self.icon.border:Hide()
+	elseif self.status == "U" then
+		-- 光环读不到: 灰框, 和"有/缺/全无"分开
+		self.icon.border:SetVertexColor(0.3, 0.3, 0.3)
 	else
 		self.icon.border:Hide()
 	end
@@ -125,6 +138,7 @@ end
 local function Button_OnDragStop(self)
 	local frame = addon.frame
 	frame:StopMovingOrSizing()
+	-- 显式存档(暴雪自带的SetUserPlaced是账号级, 控制不了作用域)
 	local point, _, relativePoint, x, y = frame:GetPoint(1)
 	addon:SavePosition("framePos", point, relativePoint, x, y)
 end
@@ -145,11 +159,23 @@ local function Button_UpdateTimer(self)
 end
 
 local function Button_OnUpdateTimer(self, spell)
-	local expires = addon:GetUnitBuffTimer("player", spell)
-	if not expires and self.auraMap and self.auraMap[spell] then
-		expires = addon:GetUnitBuffTimer("player", self.auraMap[spell])
+	-- 只看自己身上的单体buff: 读不到时给U, 不再当成没有
+	local expires, _, unknown = addon:QueryUnitBuff("player", spell)
+	if not expires then
+		local mapped = self.auraMap and self.auraMap[spell]
+		if mapped then
+			local mappedExpires, _, mappedUnknown = addon:QueryUnitBuff("player", mapped)
+			expires = mappedExpires
+			unknown = unknown or mappedUnknown
+		end
 	end
-	return expires and "G" or "NONE", expires
+	if expires then
+		return "G", expires
+	end
+	if unknown then
+		return "U"
+	end
+	return "NONE"
 end
 
 local function Button_OnEvent(self, event, ...)
@@ -218,6 +244,7 @@ local function Button_CompareAura(self, aura)
 	return aura and (aura == self.auraName or aura == self.spell or Button_IsConflict(self, aura))
 end
 
+-- 玩家单查GetPlayerAuraBySpellID, 其他单位一次循环; 同时匹配主buff和冲突buff, 不扫两遍
 local function SafeNum(v, default)
 	if issecretvalue and issecretvalue(v) then
 		return default
@@ -225,11 +252,41 @@ local function SafeNum(v, default)
 	return v ~= nil and v or default
 end
 
+-- 光环受限时: 主buff、冲突buff各按法术三态查; 都没找到且其中有读不到的, 第5个返回值给true
+local function FindAuraRestricted(self, unit, spellID, mine)
+	local unknown
+	if spellID then
+		local expires, count, secret = addon:QueryUnitBuff(unit, spellID, mine)
+		if expires then
+			return expires, count
+		end
+		unknown = secret
+	end
+	local conflictsById = self.conflictsById
+	if conflictsById then
+		for cid in pairs(conflictsById) do
+			local expires, count, secret = addon:QueryUnitBuff(unit, cid, mine)
+			if expires then
+				local info = C_Spell.GetSpellInfo(cid)
+				return expires, count, cid, info and info.iconID
+			end
+			if secret then
+				unknown = true
+			end
+		end
+	end
+	if unknown then
+		return nil, nil, nil, nil, true
+	end
+end
+
 local function Button_FindAura(self, unit, mine)
 	if not unit then return end
-	if addon:AreUnitAurasSecret(unit) then return end
 
 	local spellID = addon:ResolveSpellID(self.auraName or self.spell)
+	if addon:AreAurasRestricted() then
+		return FindAuraRestricted(self, unit, spellID, mine)
+	end
 	local conflictsById = self.conflictsById
 
 	if unit == "player" then
@@ -240,6 +297,7 @@ local function Button_FindAura(self, unit, mine)
 			end
 		end
 		if not conflictsById then return end
+		-- 主buff没查到, 只扫冲突buff
 		for i = 1, AURA_SCAN_MAX do
 			local auraData = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
 			if not auraData then break end
@@ -285,6 +343,8 @@ local function Button_FindAura(self, unit, mine)
 end
 
 local function Button_OnEnable(self)
+	-- 禁用期间NotifyButtons会整条跳过这个按钮, 那段刷新得在这里补:
+	-- 不补的话图标、滚轮序号和左键绑的技能要重载才回来
 	local wasDisabled = self:GetAttribute("disabled")
 	self:SetAttribute("disabled", nil)
 	if type(self.OnValidate) ~= "function" or self:OnValidate() then
@@ -292,6 +352,7 @@ local function Button_OnEnable(self)
 	end
 	Button_InvokeMethod(self, "OnEnable", InCombatLockdown())
 	if wasDisabled and not InCombatLockdown() then
+		-- 先重建可滚轮列表(会把序号拨回1), 再把存档里的序号装回去
 		Button_InvokeMethod(self, "OnSpellUpdate", false)
 		Button_InvokeMethod(self, "OnTalentSwitch")
 	end
@@ -325,6 +386,7 @@ end
 local function Button_UpdateButton_163(self)
 	local growth = addon:GetSetting("growh") and 'RIGHT' or 'DOWN'
 	local gap = addon:GetSetting("gap")
+	-- 按钮尺寸: 10.0之后固定, 不再跟设置走
 	local iconsize = ICON_SIZE
 
 	self:SetAttribute('x-growth', growth)
@@ -339,12 +401,14 @@ local function Button_UpdateButton_163(self)
 end
 
 local noop = function() end
+-- 没有第二图标的按钮用这个空壳顶着: 调它的任何方法都是空操作; __index只返回noop, 不往表里写键
 local fake_icon2 = setmetatable({}, {
 	__index = function(t, i)
 		return noop
 	end,
 })
 
+-- 模板有依赖(data.others), 先装依赖再装自己; 同一个模板只装一次
 local function ApplyButtonTemplate(button, flagList, flag, applied)
 	if applied[flag] then return end
 	applied[flag] = true
@@ -532,6 +596,10 @@ function addon:RefreshLiteBuffs()
 	end
 end
 
+----------------------------------------------
+-- Flag handlers
+----------------------------------------------
+
 local function NormalizeFlag(flag)
 	if type(flag) == "string" then
 		flag = strtrim(strupper(flag))
@@ -578,6 +646,10 @@ end
 function templates.GetRegisteredTemplate(flag)
 	return regTemplates[NormalizeFlag(flag)]
 end
+
+----------------------------------------------
+-- Embeds simple templates
+----------------------------------------------
 
 local function Button_OnTooltipRightText(self, tooltip, _, spell)
 	if spell then

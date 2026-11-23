@@ -1,5 +1,13 @@
 local _, SELFAQ = ...
 
+local color = SELFAQ.color
+
+SELFAQ.color =  function( rgb, text )
+    return "|cFF"..rgb..text.."|r"
+end
+
+local color = SELFAQ.color
+
 local L = setmetatable({}, {
     __index = function(table, key)
         if key then
