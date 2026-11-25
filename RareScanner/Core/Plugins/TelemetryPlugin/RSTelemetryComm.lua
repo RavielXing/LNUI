@@ -1,14 +1,29 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSTelemetryComm = private.NewLib("RareScannerTelemetryComm")
 
+-- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
 
+-- Ace libraries
 local AceComm = LibStub("AceComm-3.0")
 AceComm:Embed(RSTelemetryComm)
+
+---============================================================================
+-- Messages
+-- A message groups several items separated by "|". Each item has its fields separated by ",":
+--   Kill:   K,npcID,deathTime,shardID,mapID,spawnTime     (spawnTime is when the creature that died spawned, 0 if unknown)
+--   Sample: S,npcID,spawnTime,respawnSeconds,shardID[,1][,offlineSeconds][,L]  (respawnSeconds is empty if the death is unknown, 1 if the
+--     respawn is not reliable because the sender was offline in between, and the seconds that he was offline; the shard is 0-0-0 if unknown)
+--   Request: Q                                           (asks the guild when connecting, or the group when joining it, for recent samples)
+--   Claim:   C,requesterHash                              (a member says that he will answer the request)
+---============================================================================
 
 local ITEM_SEPARATOR = "|"
 local ITEM_KILL = "K"
@@ -16,16 +31,21 @@ local ITEM_SAMPLE = "S"
 local ITEM_REQUEST = "Q"
 local ITEM_CLAIM = "C"
 
+-- The shard is not saved with the samples, so the samples sent when synchronizing use a shard that never matches
 local UNKNOWN_SHARD = "0-0-0"
 
+-- RSTelemetry is loaded after this library, so it can't be imported at the top
 local function IsNpcSupported(npcID)
 	return private.ImportLib("RareScannerTelemetry").IsNpcSupported(npcID)
 end
 
+-- Same with the engine
 local function IsRespawnTooLong(npcID, respawnSeconds)
 	return private.ImportLib("RareScannerTelemetryEngine").IsRespawnTooLong(npcID, respawnSeconds)
 end
 
+-- An error in the communications must never reach the players, so everything runs protected.
+-- If it fails too many times, the communications are disabled until the next reload
 local errorCount = 0
 
 local function RunProtected(func, ...)
@@ -41,6 +61,7 @@ local function RunProtected(func, ...)
 	end
 end
 
+-- Measures the time of a function (in microseconds) in debug mode, to know if the communications are expensive
 local function RunMeasured(statPrefix, func, ...)
 	local startTime = RSConstants.DEBUG_MODE and debugprofilestop()
 	func(...)
@@ -52,6 +73,7 @@ local function RunMeasured(statPrefix, func, ...)
 	end
 end
 
+-- The numbers of a message must be finite integers. tonumber also accepts "nan" and "inf", and every comparison with NaN is false
 local function ParseNumber(text)
 	local number = tonumber(text)
 	if (number and number == number and number ~= math.huge and number ~= -math.huge and number == math.floor(number)) then
@@ -61,6 +83,7 @@ local function ParseNumber(text)
 	return nil
 end
 
+--- AceComm only removes the realm of the senders of our own realm, so it is always completed to get the same hash for a player
 local function GetFullName(name)
 	if (not name:find("-", 1, true)) then
 		return name.."-"..(GetNormalizedRealmName() or "")
@@ -69,6 +92,7 @@ local function GetFullName(name)
 	return name
 end
 
+--- Short anonymous code of a player, so the names of other players are never saved
 function RSTelemetryComm.GetSenderHash(name)
 	name = GetFullName(name)
 	local hash = 5381
@@ -78,6 +102,10 @@ function RSTelemetryComm.GetSenderHash(name)
 
 	return string.format("%08x", hash)
 end
+
+---============================================================================
+-- Sending
+---============================================================================
 
 local pendingItems = {}
 local isSendScheduled = false
@@ -108,6 +136,7 @@ local function GetDistributions()
 	return distributions
 end
 
+-- Nothing is sent during combat or when the chat is restricted
 local function IsSendingRestricted()
 	return InCombatLockdown() or (C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown())
 end
@@ -137,6 +166,7 @@ end
 local function SendPendingItems()
 	isSendScheduled = false
 
+	-- If the player disables the telemetry, what is waiting to be sent is not sent
 	if (not RSConfigDB.IsTelemetryEnabled()) then
 		wipe(pendingItems)
 		return
@@ -157,6 +187,8 @@ local function SendPendingItems()
 		return
 	end
 
+	-- Each channel gets one message with the items that it still doesn't have, because someone else
+	-- could have sent some of them in only one of the channels
 	for _, distribution in ipairs(distributions) do
 		local texts = {}
 		local length = 0
@@ -178,6 +210,7 @@ local function SendPendingItems()
 		end
 	end
 
+	-- An item is finished when every channel has it, sent by us or by someone else
 	for index = #pendingItems, 1, -1 do
 		local item = pendingItems[index]
 		local isFinished = true
@@ -198,19 +231,23 @@ local function SendPendingItems()
 	end
 end
 
+--- Sends the items that are waiting, in a message for each channel. If there are more, they will be sent in the next ones
 function RSTelemetryComm.SendPendingItems()
 	RunProtected(RunMeasured, "send", SendPendingItems)
 end
 
+-- Identifies what an item tells, to not send it if someone else already did
 local function GetKillKey(npcID, shardID)
 	return string.format("K,%d,%s", npcID, shardID)
 end
 
+-- A sample with respawn tells more than one without it, so they have different keys
 local function GetSampleKey(npcID, spawnTime, hasRespawn)
 	return string.format("S,%d,%d,%d", npcID, spawnTime, hasRespawn and 1 or 0)
 end
 
 function RSTelemetryComm.SendKill(npcID, deathTime, shardID, mapID, spawnTime)
+	-- With the obfuscated GUIDs the shard and the spawn time mean nothing to the other players
 	if (not RSTelemetryDB.IsGuidTimeReliable()) then
 		return
 	end
@@ -223,7 +260,9 @@ function RSTelemetryComm.SendKill(npcID, deathTime, shardID, mapID, spawnTime)
 	})
 end
 
+--- The optional fields of a sample: the mark of the offline time and the seconds offline (the mark is empty if there is no mark)
 local function GetOfflineFields(sample)
+	-- The last field is L if the respawn was measured watching, so the others have to be there
 	if (sample.live) then
 		return string.format(",%s,%s,L", sample.gap and "1" or "", sample.offline and tostring(sample.offline) or "")
 	end
@@ -236,6 +275,7 @@ local function GetOfflineFields(sample)
 end
 
 function RSTelemetryComm.SendSample(npcID, sample, shardID)
+	-- A creature seen for the first time doesn't tell anything, and its shard only lasts during the session
 	if (not RSTelemetryDB.IsGuidTimeReliable()) then
 		if (not sample.deathTime) then
 			return
@@ -252,6 +292,7 @@ function RSTelemetryComm.SendSample(npcID, sample, shardID)
 	})
 end
 
+-- If someone else already told about it in a channel, there is no need to send it again to that channel
 local function MarkItemCovered(key, distribution)
 	for _, item in ipairs(pendingItems) do
 		if (item.key == key) then
@@ -260,12 +301,17 @@ local function MarkItemCovered(key, distribution)
 	end
 end
 
+---============================================================================
+-- Receiving
+---============================================================================
+
 local itemsReceivedBySender = {}
 
 local function IsOwnMessage(sender)
 	return RSTelemetryComm.GetSenderHash(sender) == RSTelemetryComm.GetSenderHash(GetUnitName("player", true))
 end
 
+--- Each sender can send a limited number of items per minute
 local function IsSenderAllowed(sender, itemCount)
 	local now = GetTime()
 	local senderInfo = itemsReceivedBySender[sender]
@@ -282,6 +328,7 @@ local function IsSenderAllowed(sender, itemCount)
 	return true
 end
 
+-- A limit of items processed per second in total, no matter how many players send them
 local globalWindowStart = 0
 local globalItemsCount = 0
 
@@ -300,6 +347,7 @@ local function IsGlobalLimitAllowed(itemCount)
 	return true
 end
 
+-- The context has the name of the sender, how the message was sent and if it is a dry run
 local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, isGap, offlineSeconds, isLive, context)
 	local isDryRun = context.isDryRun
 	if (not IsNpcSupported(npcID) or not RSTelemetryDB.IsValidShardID(shardID)) then
@@ -307,16 +355,19 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 		return
 	end
 
+	-- A dry run only checks that the message is correct, nothing is saved
 	if (isDryRun) then
 		RSTelemetryDB.IncreaseStat("loopbackValid")
 		return
 	end
 
+	-- With the obfuscated GUIDs a creature without respawn can't be paired with anything of the other players
 	if (not respawnSeconds and not RSTelemetryDB.IsGuidTimeReliable()) then
 		RSTelemetryDB.IncreaseStat("ignoredLive")
 		return
 	end
 
+	-- Someone has already sent it in this channel. A sample without respawn doesn't cancel one with respawn
 	MarkItemCovered(GetSampleKey(npcID, spawnTime, false), context.distribution)
 	if (respawnSeconds) then
 		MarkItemCovered(GetSampleKey(npcID, spawnTime, true), context.distribution)
@@ -332,8 +383,10 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 		live = isLive or nil,
 	}
 
+	-- If the NPC has respawned in that shard, the kill that we knew is not valid anymore
 	local knownKill = RSTelemetryDB.GetKill(shardID, npcID)
 	if (knownKill and spawnTime > knownKill.timestamp) then
+		-- A creature without death completes its respawn with the death that we know
 		if (not sample.deathTime and not IsRespawnTooLong(npcID, spawnTime - knownKill.timestamp)) then
 			sample.deathTime = knownKill.timestamp
 			local isGapChain, offlineSecondsChain = RSTelemetryDB.HasOfflineGap(knownKill.timestamp, spawnTime)
@@ -366,6 +419,7 @@ local function ReceiveKill(sender, npcID, deathTime, shardID, mapID, spawnTime, 
 		return
 	end
 
+	-- With the obfuscated GUIDs the kills of the other players can't be paired
 	if (not RSTelemetryDB.IsGuidTimeReliable()) then
 		RSTelemetryDB.IncreaseStat("ignoredLive")
 		return
@@ -373,10 +427,12 @@ local function ReceiveKill(sender, npcID, deathTime, shardID, mapID, spawnTime, 
 
 	MarkItemCovered(GetKillKey(npcID, shardID), context.distribution)
 
+	-- The creature that died spawned after the kill that we knew, so we can calculate its respawn
 	if (spawnTime and spawnTime < deathTime) then
 		ReceiveSample(sender, npcID, spawnTime, nil, shardID, false, nil, false, context)
 	end
 
+	-- Ignore the kills that we already know
 	local knownKill = RSTelemetryDB.GetKill(shardID, npcID)
 	if (knownKill and knownKill.timestamp >= deathTime - 5) then
 		RSTelemetryDB.IncreaseStat("killsKnown")
@@ -388,17 +444,23 @@ local function ReceiveKill(sender, npcID, deathTime, shardID, mapID, spawnTime, 
 	RSLogger:PrintTelemetryDebugMessage(string.format("Muerte recibida: NPC [%s] en Shard [%s] a las %s.", npcID, shardID, date("%H:%M:%S", deathTime)))
 end
 
+---============================================================================
+-- Synchronization with the guild
+---============================================================================
+
 local syncRequestTime = nil
-local answerers = {}
+local answerers = {} -- the members that announced that they answer our request, the only ones that can whisper us data
 local pendingResponses = {}
 local requestsSeen = {}
-local claimedRequests = {}
+local claimedRequests = {} -- the requests that a member has already claimed
 local responseTimes = {}
 
 local function IsSyncResponseExpected()
 	return syncRequestTime ~= nil and (GetTime() - syncRequestTime) < RSConstants.TELEMETRY_SYNC_RECEIVE_WINDOW
 end
 
+--- The members that announced an answer are forgotten when the window of the request ends, so the requests of the guild
+--- and the group don't discard the answers of each other
 local function StartSyncWindow()
 	if (not IsSyncResponseExpected()) then
 		wipe(answerers)
@@ -412,6 +474,7 @@ function RSTelemetryComm.RequestSync()
 		return
 	end
 
+	-- The guild is asked once every 30 minutes, and each guild has its own time (the player can have characters in several)
 	local guildName = GetGuildInfo("player")
 	if (not guildName) then
 		return
@@ -433,6 +496,7 @@ end
 local lastGroupRequestTime = nil
 local wasInGroup = false
 
+--- When the player joins a group, its members are asked for their samples too (the guild could be small or empty)
 function RSTelemetryComm.RequestGroupSync(attempt)
 	attempt = attempt or 1
 	local distribution = GetGroupDistribution()
@@ -440,6 +504,7 @@ function RSTelemetryComm.RequestGroupSync(attempt)
 		return
 	end
 
+	-- Joining a group of an instance usually happens with the chat restricted, so it tries again a few times
 	if (IsSendingRestricted()) then
 		if (attempt < RSConstants.TELEMETRY_SYNC_GROUP_MAX_ATTEMPTS) then
 			C_Timer.After(RSConstants.TELEMETRY_SYNC_GROUP_RETRY_INTERVAL, function()
@@ -449,6 +514,7 @@ function RSTelemetryComm.RequestGroupSync(attempt)
 		return
 	end
 
+	-- In debug mode the cooldown is short, to collect data from many groups
 	local now = GetTime()
 	local cooldown = RSConstants.DEBUG_MODE and RSConstants.TELEMETRY_SYNC_GROUP_DEBUG_COOLDOWN or RSConstants.TELEMETRY_SYNC_GROUP_COOLDOWN
 	if (lastGroupRequestTime and (now - lastGroupRequestTime) < cooldown) then
@@ -462,12 +528,15 @@ function RSTelemetryComm.RequestGroupSync(attempt)
 	return true
 end
 
+--- Development only (DEBUG_MODE): asks the guild and the group now, without waiting for the cooldowns.
+-- Returns whether the guild was asked and whether the group was asked
 function RSTelemetryComm.ForceSync()
 	lastGroupRequestTime = nil
 	RSTelemetryDB.SetLastSyncRequest(0, nil)
 	return RSTelemetryComm.RequestSync() == true, RSTelemetryComm.RequestGroupSync() == true
 end
 
+--- Called when the members of the group change. It only asks when the player was not in a group
 function RSTelemetryComm.OnGroupRosterUpdate()
 	local isInGroup = GetGroupDistribution() ~= nil
 	if (isInGroup and not wasInGroup) then
@@ -493,6 +562,7 @@ local function CountRecentResponses()
 	return count
 end
 
+--- Groups the texts in messages that fit in the limit
 local function BuildMessages(texts)
 	local messages = {}
 	local currentTexts = {}
@@ -520,6 +590,7 @@ local function SendSyncMessage(requesterName, messages, index, deadline)
 		return
 	end
 
+	-- In combat the claim has already cancelled the other members, so it waits until the requester stops accepting answers
 	if (IsSendingRestricted()) then
 		C_Timer.After(RSConstants.TELEMETRY_SYNC_MESSAGE_INTERVAL, function()
 			RunProtected(SendSyncMessage, requesterName, messages, index, deadline)
@@ -541,22 +612,27 @@ local function RespondToRequest(requesterHash)
 	local pending = pendingResponses[requesterHash]
 	pendingResponses[requesterHash] = nil
 
+	-- Someone else has already answered
 	if (not pending) then
 		RSTelemetryDB.IncreaseStat("syncResponsesCancelled")
 		return
 	end
 
+	-- The claim goes to the channel where the request came from
 	local channel = pending.isGuild and (IsInGuild() and "GUILD" or nil) or GetGroupDistribution()
 	if (not RSConfigDB.IsTelemetryEnabled() or not channel or IsSendingRestricted()) then
 		return
 	end
 	local requesterName = pending.name
 
+	-- Several requests can arrive at the same time, so the limit is checked again when answering
 	if (CountRecentResponses() >= RSConstants.TELEMETRY_SYNC_MAX_RESPONSES_PER_MINUTE) then
 		RSTelemetryDB.IncreaseStat("syncResponsesLimited")
 		return
 	end
 
+	-- The newest samples are sent, even if they were received from others, so one answer carries what the guild knows.
+	-- The requester only accepts a few samples of each NPC from a sender, and he doesn't need his own samples back
 	local texts = {}
 	local recentSamples = RSTelemetryDB.GetRecentRespawnSamples(RSConstants.TELEMETRY_SYNC_MAX_ITEMS, RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER, requesterHash)
 	for _, recentSample in ipairs(recentSamples) do
@@ -570,6 +646,7 @@ local function RespondToRequest(requesterHash)
 	table.insert(responseTimes, GetTime())
 	RSTelemetryComm:SendCommMessage(RSConstants.TELEMETRY_COMM_PREFIX, ITEM_CLAIM..","..requesterHash, channel, nil, "BULK")
 
+	-- The claim goes through the guild channel and the whisper through another route, so the whisper must not arrive first
 	local messages = BuildMessages(texts)
 	local deadline = (requestsSeen[requesterHash] or GetTime()) + RSConstants.TELEMETRY_SYNC_RECEIVE_WINDOW
 	C_Timer.After(RSConstants.TELEMETRY_SYNC_MESSAGE_INTERVAL, function()
@@ -582,6 +659,7 @@ local function ScheduleResponse(requesterHash, requesterName, isGuild, onlyIfUnc
 		return
 	end
 
+	-- Whoever has nothing to send doesn't answer, and the claim of the first one cancels the rest, so the one with more samples goes first
 	local availableSamples = #RSTelemetryDB.GetRecentRespawnSamples(RSConstants.TELEMETRY_SYNC_MAX_ITEMS, RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER, requesterHash)
 	if (availableSamples == 0) then
 		return
@@ -589,11 +667,13 @@ local function ScheduleResponse(requesterHash, requesterName, isGuild, onlyIfUnc
 
 	pendingResponses[requesterHash] = { name = requesterName, isGuild = isGuild }
 
+	-- In the second chance all the members that were not chosen wake up at the same time, so they are spread by the members online
 	local jitter = RSConstants.TELEMETRY_SYNC_RESPONSE_JITTER
 	if (onlyIfUnclaimed) then
 		local onlineMembers = (isGuild and select(3, GetNumGuildMembers()) or GetNumGroupMembers()) or 0
 		jitter = math.max(jitter, math.min(RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_MAX_JITTER, onlineMembers / 5))
 	end
+	-- The first half of the time is for the members with more samples, and inside each half the time is random
 	local poorness = 1 - math.min(1, availableSamples / RSConstants.TELEMETRY_SYNC_MAX_ITEMS)
 	local delay = RSConstants.TELEMETRY_SYNC_RESPONSE_DELAY + (jitter * (0.5 * poorness + 0.5 * math.random()))
 	C_Timer.After(delay, function()
@@ -604,6 +684,7 @@ end
 local function ReceiveRequest(requesterHash, requesterName, isGuild)
 	RSTelemetryDB.IncreaseStat("syncRequestsReceived")
 
+	-- A player can't ask to the same member too often and we don't answer too many requests
 	local now = GetTime()
 	if (requestsSeen[requesterHash] and (now - requestsSeen[requesterHash]) < RSConstants.TELEMETRY_SYNC_REQUEST_MEMORY) then
 		return
@@ -611,6 +692,7 @@ local function ReceiveRequest(requesterHash, requesterName, isGuild)
 	requestsSeen[requesterHash] = now
 	claimedRequests[requesterHash] = nil
 
+	-- The old requests are forgotten
 	for hash, time in pairs(requestsSeen) do
 		if ((now - time) >= RSConstants.TELEMETRY_SYNC_REQUEST_MEMORY) then
 			requestsSeen[hash] = nil
@@ -622,9 +704,12 @@ local function ReceiveRequest(requesterHash, requesterName, isGuild)
 		return
 	end
 
+	-- With many members online, each one answers with a probability so only a few of them do it.
+	-- The random delay is not enough, because the claims take time to arrive
 	local onlineMembers = isGuild and select(3, GetNumGuildMembers()) or GetNumGroupMembers()
 	local expectedResponders = RSConstants.TELEMETRY_SYNC_EXPECTED_RESPONDERS
 	if (not onlineMembers or onlineMembers < 1 or (onlineMembers > expectedResponders and math.random() > expectedResponders / onlineMembers)) then
+		-- Not many of them have the addon, so if nobody has claimed the request after a while, this member answers
 		RSTelemetryDB.IncreaseStat("syncRequestsSkipped")
 		C_Timer.After(RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_DELAY, function()
 			RunProtected(ScheduleResponse, requesterHash, requesterName, isGuild, true)
@@ -635,6 +720,11 @@ local function ReceiveRequest(requesterHash, requesterName, isGuild)
 	ScheduleResponse(requesterHash, requesterName, isGuild)
 end
 
+---============================================================================
+-- Receiving items
+---============================================================================
+
+-- An optional field can be empty, but if it has something it must be a valid number
 local function IsValidOptionalNumber(text, number)
 	return (text == nil or text == "" or number ~= nil)
 end
@@ -650,6 +740,7 @@ end
 local function ReceiveItem(sender, text, context)
 	local itemType, npcIDText, timeText, field4, field5, field6, field7, field8 = strsplit(",", text)
 
+	-- Requests and claims are only valid in the guild and group channels
 	if (itemType == ITEM_REQUEST or itemType == ITEM_CLAIM) then
 		if (not IsRequestDistribution(context.distribution)) then
 			return
@@ -660,12 +751,14 @@ local function ReceiveItem(sender, text, context)
 		elseif (itemType == ITEM_REQUEST) then
 			ReceiveRequest(sender, context.senderName, context.distribution == "GUILD")
 		elseif (npcIDText) then
+			-- The second field of a claim is the hash of the player that asked
 			RSTelemetryDB.IncreaseStat("syncClaimsReceived")
 			pendingResponses[npcIDText] = nil
 			if (requestsSeen[npcIDText]) then
 				claimedRequests[npcIDText] = true
 			end
 
+			-- If it is for our request, that member is the one that can whisper us the data
 			if (npcIDText == GetOwnHash()) then
 				answerers[RSTelemetryComm.GetSenderHash(context.senderName)] = GetTime()
 			end
@@ -684,6 +777,7 @@ local function ReceiveItem(sender, text, context)
 		local mapID = ParseNumber(field5)
 		local spawnTime = ParseNumber(field6)
 
+		-- If an optional field is not a valid number, the whole item is discarded
 		if (not IsValidOptionalNumber(field5, mapID) or not IsValidOptionalNumber(field6, spawnTime)) then
 			RSTelemetryDB.IncreaseStat("rejectedInvalid")
 			return
@@ -697,6 +791,9 @@ local function ReceiveItem(sender, text, context)
 			return
 		end
 
+		-- The sixth field is optional: 1 if the sender was offline between the death and the spawn.
+		-- The seventh is also optional: the seconds that he was offline
+		-- The eighth is L if the respawn was measured watching, because the sender has the GUIDs obfuscated
 		local offlineSeconds = ParseNumber(field7)
 		if ((field6 ~= nil and field6 ~= "" and field6 ~= "1") or not IsValidOptionalNumber(field7, offlineSeconds) or (field8 ~= nil and field8 ~= "" and field8 ~= "L")) then
 			RSTelemetryDB.IncreaseStat("rejectedInvalid")
@@ -707,7 +804,10 @@ local function ReceiveItem(sender, text, context)
 	end
 end
 
+-- A dry run is used to test the communications with the own messages (DEBUG_TELEMETRY_LOOPBACK).
+-- The messages are checked like any other but nothing is saved, so the data can't be corrupted
 local function ReceiveMessage(message, sender, isDryRun, distribution)
+	-- Data sent directly to us is only accepted as the answer to our request, from a member that announced it
 	if (distribution == "WHISPER") then
 		if (not IsSyncResponseExpected()) then
 			RSTelemetryDB.IncreaseStat("rejectedUnsolicited")
@@ -734,6 +834,7 @@ local function ReceiveMessage(message, sender, isDryRun, distribution)
 		end
 	end
 
+	-- Only a code of the sender is saved
 	local senderHash = RSTelemetryComm.GetSenderHash(sender)
 	if (not isDryRun) then
 		RSTelemetryDB.AddStatSender(senderHash)
@@ -748,6 +849,7 @@ local function ReceiveMessage(message, sender, isDryRun, distribution)
 	end
 end
 
+-- Called by AceComm for every message received with our prefix
 function RSTelemetryComm:OnCommReceived(prefix, message, distribution, sender)
 	if (prefix ~= RSConstants.TELEMETRY_COMM_PREFIX or issecretvalue(message) or issecretvalue(sender)) then
 		return
@@ -765,12 +867,17 @@ function RSTelemetryComm:OnCommReceived(prefix, message, distribution, sender)
 	RunProtected(RunMeasured, "receive", ReceiveMessage, message, sender, isOwnMessage, distribution)
 end
 
+---============================================================================
+-- Development only (DEBUG_MODE): simulates the answer of another player, to test the synchronization alone
+---============================================================================
+
 local SIMULATED_SENDER = "SimPlayer-SimRealm"
 
 function RSTelemetryComm.GetSimulatedSenderHash()
 	return RSTelemetryComm.GetSenderHash(SIMULATED_SENDER)
 end
 
+--- Four respawns of each NPC arrive by whisper, like the answer of a guild member. Returns the number of samples sent
 function RSTelemetryComm.SimulateSyncResponse(npcIDs)
 	local now = GetServerTime()
 	local texts = {}
@@ -781,6 +888,7 @@ function RSTelemetryComm.SimulateSyncResponse(npcIDs)
 		end
 	end
 
+	-- As if we had asked for them and that member had announced it
 	syncRequestTime = GetTime()
 	answerers[RSTelemetryComm.GetSenderHash(SIMULATED_SENDER)] = GetTime()
 	for _, message in ipairs(BuildMessages(texts)) do
@@ -790,6 +898,7 @@ function RSTelemetryComm.SimulateSyncResponse(npcIDs)
 	return #texts
 end
 
+--- Stops sending and receiving (the player has disabled the telemetry)
 function RSTelemetryComm.Disable()
 	RSTelemetryComm:UnregisterComm(RSConstants.TELEMETRY_COMM_PREFIX)
 	wipe(pendingItems)
@@ -805,6 +914,7 @@ function RSTelemetryComm.Initialize()
 	RSTelemetryComm:RegisterComm(RSConstants.TELEMETRY_COMM_PREFIX)
 	RSTelemetryComm.OnGroupRosterUpdate()
 
+	-- Ask the guild for recent samples once the player has finished loading
 	local delay = RSConstants.TELEMETRY_SYNC_START_DELAY + (math.random() * 10)
 	C_Timer.After(delay, function()
 		RunProtected(RSTelemetryComm.RequestSync)

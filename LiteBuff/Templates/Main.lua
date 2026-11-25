@@ -129,13 +129,22 @@ local function Button_UpdateStatus(self)
 	end
 end
 
+-- 主框是安全框体, StartMoving/StopMovingOrSizing战斗中会被拦: 战斗里不开始拖;
+-- 脱战前开始拖、战斗中松手的, 记下来脱战再停(Registry.lua ApplyPendingButtonStates)
 local function Button_OnDragStart(self)
-	if not addon:GetSetting("lock") then
+	if not addon:GetSetting("lock") and not InCombatLockdown() then
 		addon.frame:StartMoving()
+		addon.frameDragging = true
 	end
 end
 
 local function Button_OnDragStop(self)
+	if not addon.frameDragging then return end
+	if InCombatLockdown() then
+		addon.pendingDragStop = true
+		return
+	end
+	addon.frameDragging = nil
 	local frame = addon.frame
 	frame:StopMovingOrSizing()
 	-- 显式存档(暴雪自带的SetUserPlaced是账号级, 控制不了作用域)
@@ -159,20 +168,13 @@ local function Button_UpdateTimer(self)
 end
 
 local function Button_OnUpdateTimer(self, spell)
-	-- 只看自己身上的单体buff: 读不到时给U, 不再当成没有
+	-- 默认判断: 自己身上有没有这个buff。读不到时只有PLAYER_AURA按钮给U;
+	-- 别的按钮(传送门/控制/召唤这类)技能本身不是自己身上的buff, 读不到照旧无边框, 不能挂灰框
 	local expires, _, unknown = addon:QueryUnitBuff("player", spell)
-	if not expires then
-		local mapped = self.auraMap and self.auraMap[spell]
-		if mapped then
-			local mappedExpires, _, mappedUnknown = addon:QueryUnitBuff("player", mapped)
-			expires = mappedExpires
-			unknown = unknown or mappedUnknown
-		end
-	end
 	if expires then
 		return "G", expires
 	end
-	if unknown then
+	if unknown and self:HasFlag("PLAYER_AURA") then
 		return "U"
 	end
 	return "NONE"

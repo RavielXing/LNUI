@@ -1,8 +1,16 @@
+------------------------------------------------------------
+-- Group.lua
+--
+-- Abin
+-- 2012/2/01
+------------------------------------------------------------
+
 local GetTime = GetTime
 
 local _, addon = ...
 local L = addon.L
 local templates = addon.templates
+local GROUP_TICK = addon.TUNING.groupTick
 
 local function Button_OnTick(self)
 	if self.timersChanged then
@@ -12,7 +20,7 @@ local function Button_OnTick(self)
 	else
 		local lastUpdated = self.lastUpdated
 		local now = GetTime()
-		if not lastUpdated or now - lastUpdated > 2 then
+		if not lastUpdated or now - lastUpdated > GROUP_TICK then
 			self.lastUpdated = now
 			self.timersChanged = nil
 			self:UpdateTimer()

@@ -421,6 +421,7 @@ L["New row"] = "New row"
 L["Sequential"] = "Sequential"
 L["Frame alpha when you are out of combat while having no target and 100% mana or energy."] = "Frame alpha when you are out of combat while having no target and 100% mana or energy."
 L["Frame alpha while this unit is in combat."] = "Frame alpha while this unit is in combat."
+L["Frame strata"] = "Frame strata"
 L["Frames"] = "Frames"
 L["Friendly"] = "Friendly"
 L["Fuel"] = "Fuel"
@@ -498,6 +499,7 @@ L["Holy Power"] = "Holy Power"
 L["Hostile"] = "Hostile"
 L["How close the frame should clip with the border."] = "How close the frame should clip with the border."
 L["How far the background should be from the unit frame border."] = "How far the background should be from the unit frame border."
+L["How high the unit frames sit against the rest of the interface. Background keeps them below everything, Low matches the default Blizzard unit frames, Medium matches the action bars and windows."] = "How high the unit frames sit against the rest of the interface. Background keeps them below everything, Low matches the default Blizzard unit frames, Medium matches the action bars and windows."
 L["How large the background should tile"] = "How large the background should tile"
 L["How large the edges should be."] = "How large the edges should be."
 L["How many auras per a column for example, entering two her will create two rows that are filled up to whatever per row is set as."] = "How many auras per a column for example, entering two her will create two rows that are filled up to whatever per row is set as."
@@ -573,7 +575,9 @@ L["Let's you modify the base font size to either make it larger or smaller."] = 
 L["Level"] = "Level"
 L["Level %s - %s: %s/%s (%.2f%% done)"] = "Level %s - %s: %s/%s (%.2f%% done)"
 L["Level %s - %s: %s/%s (%.2f%% done), %s rested."] = "Level %s - %s: %s/%s (%.2f%% done), %s rested."
+L["Level (Colored by difficulty)"] = "Level (Colored by difficulty)"
 L["Level (Colored)"] = "Level (Colored)"
+L["Level colored by the difficulty the game assigns to the unit for your character, like the default target frame. If you cannot attack them then no color is returned."] = "Level colored by the difficulty the game assigns to the unit for your character, like the default target frame. If you cannot attack them then no color is returned."
 L["Level without any coloring."] = "Level without any coloring."
 L["Light"] = "Light"
 L["Link"] = "Link"
@@ -582,6 +586,7 @@ L["Link to"] = "Link to"
 L["Linked spells"] = "Linked spells"
 L["Lock frames"] = "Lock frames"
 L["Locks the unit frame positionings hiding the mover boxes."] = "Locks the unit frame positionings hiding the mover boxes."
+L["Low"] = "Low"
 L["Low health"] = "Low health"
 L["M"] = "M"
 L["MA ToT"] = "MA ToT"
@@ -1132,4 +1137,13 @@ L["Bar overlaid on the health bar with reverse fill, growing inward from the hea
 L["Bar fills missing health then overflows as reverse overlay on the health bar."] = "Bar fills missing health then overflows as reverse overlay on the health bar."
 L["Your buffs flagged to show on raid frames in combat."] = "Your buffs flagged to show on raid frames in combat."
 
+
 ShadowUF.L = L
+--[==[@debug@
+ShadowUF.L = setmetatable(ShadowUF.L, {
+	__index = function(tbl, value)
+		rawset(tbl, value, value)
+		return value
+	end,
+})
+--@end-debug@]==]

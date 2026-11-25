@@ -8,6 +8,7 @@
 if select(2, UnitClass("player")) ~= "ROGUE" then return end
 
 local _, addon = ...
+local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
 
 local CANCEL_AURA_SNIPPET = [[
@@ -19,12 +20,14 @@ local CANCEL_AURA_SNIPPET = [[
 ]]
 
 -- 右键是cancelaura, 只能按光环名字取消; spellList里的id不能直接用
+-- spell2不能留空: 暴雪的cancelaura取不到spell就退到index属性, 去取消身上第index个buff
+-- (index是滚轮序号, 一直有值)。列表为空时填按钮类别名, 它不是任何光环, 右键什么也不取消
 local function ApplyCancelSpell(button, spellList)
     local selected = spellList[button.index]
     for i = 1, #spellList do
         button:SetAttribute("spell2List"..i, spellList[i].spell)
     end
-    button:SetAttribute("spell2", selected and selected.spell)
+    button:SetAttribute("spell2", selected and selected.spell or button.category)
 end
 
 local function PoisonRightTooltip(self, tooltip)
@@ -36,7 +39,7 @@ end
 local spellList1 = {}
 
 local button1 = addon:CreateActionButton("RoguePoison1", L["damage poisons"], nil, 3600, "PLAYER_AURA", "DUAL")
--- 速效药膏的BUFFID和技能ID不同, 所以不能靠auraMap自动映射
+-- 速效药膏的BUFFID和技能ID不同
 button1.spellList2 = spellList1
 button1:SetAttribute("type2", "cancelaura")
 button1:SetFlyProtect("type1", "spell", "type2", "cancelaura")

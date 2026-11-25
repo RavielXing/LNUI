@@ -167,11 +167,6 @@ function addon:ResolveSpellID(buff)
 	end
 end
 
--- 队友/团队光环是否处于secret状态(读不到)
-function addon:AreUnitAurasSecret(unit)
-	return unit ~= "player" and C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() and true or false
-end
-
 -- 光环整体受限(战斗/首领战/钥石/PvP比赛); 受限时每个法术能不能读由ShouldSpellAuraBeSecret单独决定
 function addon:AreAurasRestricted()
 	return C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() and true or false
@@ -198,7 +193,14 @@ function addon:QueryUnitBuff(unit, buff, mine)
 	end
 
 	local aura
-	if unit == "player" then
+	if mine then
+		-- 按ID直查只给第一个实例, 别人施放的会挡住自己的; 按名字查带PLAYER过滤, 只取自己施放的那个
+		local name = C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
+		if not name or not C_UnitAuras.GetAuraDataBySpellName then
+			return nil, nil, true
+		end
+		aura = C_UnitAuras.GetAuraDataBySpellName(unit, name, "HELPFUL|PLAYER")
+	elseif unit == "player" then
 		aura = C_UnitAuras.GetPlayerAuraBySpellID(spellID)
 	elseif C_UnitAuras.GetUnitAuraBySpellID then
 		aura = C_UnitAuras.GetUnitAuraBySpellID(unit, spellID)
@@ -211,13 +213,6 @@ function addon:QueryUnitBuff(unit, buff, mine)
 			return nil, nil, true
 		end
 		return
-	end
-	-- 直查只给第一个实例; 第一个不是自己施放的, 后面有没有自己的看不到
-	if mine then
-		local sourceUnit = aura.sourceUnit
-		if (issecretvalue and issecretvalue(sourceUnit)) or sourceUnit ~= "player" then
-			return nil, nil, true
-		end
 	end
 	return SafeAuraValue(aura.expirationTime, 0), SafeAuraValue(aura.applications, 1)
 end
@@ -243,11 +238,14 @@ function addon:GetUnitBuffTimer(unit, buff, mine)
 				return SafeAuraValue(aura.expirationTime, 0), SafeAuraValue(aura.applications, 1)
 			end
 		end
-		return
+		-- 快路径只给第一个实例: 要自己施放的而第一个是别人的, 往下逐条扫
+		if not (aura and mine) or self:AreAurasRestricted() then
+			return
+		end
 	end
 
-	-- Secret状态下不要扫描其他单位的光环, 避免报错
-	if self:AreUnitAurasSecret(unit) then
+	-- 光环受限时不逐条扫, 避免报错(受限时该走QueryUnitBuff)
+	if self:AreAurasRestricted() then
 		return
 	end
 

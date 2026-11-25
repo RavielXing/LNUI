@@ -1,3 +1,10 @@
+------------------------------------------------------------
+-- Item.lua
+--
+-- Abin
+-- 2012/1/26
+------------------------------------------------------------
+
 local wipe = wipe
 local select = select
 local type = type
@@ -28,6 +35,7 @@ local function Button_OnBagUpdate(self)
 
 	if data then
 		local start, duration, enable = C_Container.GetItemCooldown(data.id)
+		-- 战斗里物品冷却可能是secret, 直接清零
 		if issecretvalue and issecretvalue(start) then start = 0 end
 		if issecretvalue and issecretvalue(duration) then duration = 0 end
 		if issecretvalue and issecretvalue(enable) then enable = false end
@@ -54,7 +62,7 @@ local function Button_OnBagUpdate(self)
 	self:UpdateTimer()
 end
 
-local function Button_SetItem(self, ...)
+local function Button_SetItem(self, ...) -- itemID, threshold, asCharges, ...
 	self.itemCount = 0
 	self.itemCooldownExpires = 0
 	wipe(self.itemList)
@@ -82,6 +90,8 @@ templates.RegisterTemplate("ITEM", function(button)
 	button.icon:SetScript("OnEvent", nil)
 	button.icon2:UnregisterAllEvents()
 	button.icon2:SetScript("OnEvent", nil)
+	-- 冷却圈由IconFrame.lua统一按法术刷, 上面的解绑管不到它; 打标记让它跳过物品按钮
+	button.icon.itemCooldown = true
 	button.itemCount = 0
 	button.itemCooldownExpires = 0
 	button.itemList = {}

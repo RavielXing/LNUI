@@ -1,12 +1,18 @@
+------------------------------------------------------------
+-- Curse.lua
+--
+-- 沐风
+-- 2025/8/13
+------------------------------------------------------------
+
 if select(2, UnitClass("player")) ~= "WARLOCK" then return end
 
-local IsSpellKnown = IsSpellKnown
 local UnitGUID = UnitGUID
 local GetTime = GetTime
 local pairs = pairs
-local GetSpecialization = GetSpecialization
 
 local _, addon = ...
+local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
 
 local spellList = {}
@@ -18,9 +24,9 @@ local function RegisterCurseByList()
 	wipe(curseNames)
 	wipe(spellList)
 	local curseList = {
-		334275,
-		702,
-		1714,
+		334275, -- 疲劳
+		702, -- 虚弱
+		1714, -- 语言
 	}
 	for _, spellId in next, curseList do
 		if (IsSpellKnown(spellId)) then
@@ -38,7 +44,9 @@ local button = addon:CreateActionButton("WARLOCKCurses", "诅咒", nil, 60, "DUA
 button:SetFlyProtect()
 button:SetScrollable(spellList, "spell1")
 
+
 function button:OnSpellUpdate()
 	RegisterCurseByList()
 	button:SetScrollable(spellList, "spell1")
 end
+

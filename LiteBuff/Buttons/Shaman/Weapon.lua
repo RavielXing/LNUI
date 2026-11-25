@@ -1,7 +1,14 @@
+------------------------------------------------------------
+-- Weapon.lua
+--
+-- 沐风
+-- 2025/8/13
+------------------------------------------------------------
+
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
-local IsSpellKnown = IsSpellKnown
 local _, addon = ...
+local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
 local spell1 = addon:BuildSpellList(nil, 318038)
 
@@ -28,6 +35,8 @@ end
 button:SetFlyProtect("type1", "spell", "type2", "spell")
 RegisterWeaponByList()
 
+
 function button:OnSpellUpdate()
 	RegisterWeaponByList()
 end
+

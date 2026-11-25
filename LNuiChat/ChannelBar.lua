@@ -72,6 +72,13 @@ local function SafeCopy(str)
     return "[Protected]"
 end
 
+-- 快捷键触发时屏蔽 Shift/Alt 判定：绑定了带 Shift/Alt 的组合键时，不应误走“屏蔽世界频道/通报团队”等分支（--lnui）
+local suppressClickModifiers = false
+local function IsClickModifierDown(isDown)
+    if suppressClickModifiers then return false end
+    return isDown()
+end
+
 local BUTTON_SIZE = 24
 local BUTTON_GAP = 1
 
@@ -1116,7 +1123,7 @@ end
 
 local function HandleWorldButtonClick(btn, button, cfg)
     if button == "LeftButton" then
-        if IsShiftKeyDown() then
+        if IsClickModifierDown(IsShiftKeyDown) then
             ToggleWorldBlock(btn)
         else
             local id = FindChannelByKeyword(GetChannelCandidates("world"))
@@ -1311,13 +1318,13 @@ local function HandleStatsButtonClick(button)
     local report = _G.LNuiChat_StatsReport
     if not report then return end
     if button == "RightButton" then
-        if IsShiftKeyDown() then report.Report("GUILD")
+        if IsClickModifierDown(IsShiftKeyDown) then report.Report("GUILD")
         else report.Report("PARTY") end
     elseif button == "MiddleButton" then
         report.Report("CHANNEL")
     elseif button == "LeftButton" then
-        if IsShiftKeyDown() then report.Report("RAID")
-        elseif IsAltKeyDown() then report.Report("WHISPER")
+        if IsClickModifierDown(IsShiftKeyDown) then report.Report("RAID")
+        elseif IsClickModifierDown(IsAltKeyDown) then report.Report("WHISPER")
         else report.InsertToCurrentChat() end
     end
 end
@@ -1611,6 +1618,76 @@ function ChannelBar:RefreshCommunityButtons()
     end
 end
 
+-- 按钮动作统一分发：鼠标点击与快捷键绑定共用同一套逻辑（--lnui）
+local function DispatchButtonClick(btn, cfg, button)
+    if not cfg then return end
+    if cfg.key == "reload" and button == "LeftButton" then
+        local now = GetTime()
+        if now - (btn.lastClickTime or 0) <= 0.3 then
+            btn.lastClickTime = 0
+            ReloadUI()
+        else
+            btn.lastClickTime = now
+        end
+        return
+    end
+    if cfg.isWorld then HandleWorldButtonClick(btn, button, cfg); return end
+    if cfg.isNewbie then HandleNewbieButtonClick(button, cfg); return end
+    if cfg.isGeneral then HandleGeneralButtonClick(button); return end
+    if cfg.isTrade then HandleTradeButtonClick(button); return end
+    if cfg.isLFG then HandleLFGButtonClick(button); return end
+    if cfg.key == "countdown" then HandleCountdownButtonClick(button); return end
+    if cfg.key == "ready" then HandleReadyButtonClick(btn, button); return end
+    if cfg.key == "stats" then HandleStatsButtonClick(button); return end
+    if cfg.isCommunity then HandleCommunityButtonClick(btn, button, cfg); return end
+    if button == "RightButton" and cfg.rightFunc then cfg.rightFunc()
+    elseif cfg.func then cfg.func()
+    elseif cfg.cmd and cfg.chatType then
+        if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType(cfg.chatType, nil, nil) end
+        OpenChatPreserveText(cfg.cmd, cfg.chatType)
+    elseif cfg.cmd then OpenChatPreserveText(cfg.cmd, "SAY") end
+end
+
+-- 快捷键没有对应按钮时（按钮尚未创建）用这个占位表承接双击计时等状态（--lnui）
+local hotkeyBindState = {lastClickTime = 0, lastRightClickTime = 0, rightClickTimer = nil}
+
+-- 社区频道按钮按当前聊天条顺序取第 N 个（--lnui）
+local function GetCommunityButtonBySlot(slot)
+    local index = 0
+    for _, btn in ipairs(activeButtons) do
+        if btn and btn.cfgKey and string.sub(btn.cfgKey, 1, 5) == "comm_" then
+            index = index + 1
+            if index == slot then return btn end
+        end
+    end
+    return nil
+end
+
+-- 频道按钮快捷键入口：ESC -> 选项 -> 按键设置 -> 老农聊天条 分类下绑定（--lnui）
+_G.LNuiChat_Binding_PressButton = function(key, button)
+    if type(key) ~= "string" or key == "" then return end
+    button = button or "LeftButton"
+
+    local cfg, btn
+    local slot = tonumber(key:match("^comm(%d+)$"))
+    if slot then
+        btn = GetCommunityButtonBySlot(slot)
+        cfg = btn and btn.cfg
+        if not cfg then
+            Print(string.format(L("未找到第 %d 个社区频道按钮！"), slot))
+            return
+        end
+    else
+        cfg = GetCfgByKey(key)
+        if not cfg or not FeatureAvailable(cfg.feature) then return end
+        btn = buttonRegistry[key] or hotkeyBindState
+    end
+
+    suppressClickModifiers = true
+    pcall(DispatchButtonClick, btn, cfg, button)
+    suppressClickModifiers = false
+end
+
 local function GetRenderIconMode(cfg)
     if cfg.isCommunity then return false end
     if GetDB().iconMode == false then return false end
@@ -1749,27 +1826,7 @@ local function CreateButton(cfg, prevBtn)
     btn:SetScript("OnClick", function(self, button)
         if self._justDragged then return end
         if IsControlKeyDown() then return end
-        if cfg.key == "reload" and button == "LeftButton" then
-            local now = GetTime()
-            if now - self.lastClickTime <= 0.3 then self.lastClickTime = 0; ReloadUI()
-            else self.lastClickTime = now end
-            return
-        end
-        if cfg.isWorld then HandleWorldButtonClick(self, button, cfg); return end
-        if cfg.isNewbie then HandleNewbieButtonClick(button, cfg); return end
-        if cfg.isGeneral then HandleGeneralButtonClick(button); return end
-        if cfg.isTrade then HandleTradeButtonClick(button); return end
-        if cfg.isLFG then HandleLFGButtonClick(button); return end
-        if cfg.key == "countdown" then HandleCountdownButtonClick(button); return end
-        if cfg.key == "ready" then HandleReadyButtonClick(self, button); return end
-        if cfg.key == "stats" then HandleStatsButtonClick(button); return end
-        if cfg.isCommunity then HandleCommunityButtonClick(self, button, cfg); return end
-        if button == "RightButton" and cfg.rightFunc then cfg.rightFunc()
-        elseif cfg.func then cfg.func()
-        elseif cfg.cmd and cfg.chatType then
-            if _G.LNuiChat_RecordChatType then _G.LNuiChat_RecordChatType(cfg.chatType, nil, nil) end
-            OpenChatPreserveText(cfg.cmd, cfg.chatType)
-        elseif cfg.cmd then OpenChatPreserveText(cfg.cmd, "SAY") end
+        DispatchButtonClick(self, cfg, button)
     end)
 
     btn:SetScript("OnMouseDown", function(self, btn2)

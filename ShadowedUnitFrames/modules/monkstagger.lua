@@ -36,6 +36,7 @@ function Stagger:UpdateMinMax(frame)
 	self:Update(frame)
 end
 
+-- Arithmetic on stagger may fail when UnitStagger returns a secret (e.g. War Mode)
 function Stagger.ComputeColorState(stagger, maxHealth)
 	maxHealth = maxHealth or 1
 	local percent = maxHealth > 0 and stagger / maxHealth or 0

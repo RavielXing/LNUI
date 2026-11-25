@@ -1,17 +1,25 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
+-- RareScanner general libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
+-- RareScanner services
 local RSLootTooltip = private.ImportLib("RareScannerLootTooltip")
+
 
 RSLootMixin = { };
 
@@ -20,7 +28,7 @@ function RSLootMixin:OnLoad()
 		if (event ~= "MODIFIER_STATE_CHANGED") then
 			return
 		end
-
+	
 		if (down == 1) then
 			local toolTip = self:GetParent().LootBarToolTip
 			if (IsShiftKeyDown() and not IsAltKeyDown() and not IsControlKeyDown() and toolTip:IsShown()) then
@@ -41,7 +49,8 @@ function RSLootMixin:OnEnter()
 		toolTip:SetOwner(self:GetParent():GetParent(), RSConfigDB:GetLootTooltipPosition())
 		toolTip:SetHyperlink(self.itemLink)
 		toolTip:SetParent(self)
-
+	
+		-- Adds extra information
 		RSLootTooltip.AddRareScannerInformation(toolTip, itemLink, self.itemID, itemClassID, itemSubClassID, self.dropChance)
 
 		toolTip:Show()
@@ -64,6 +73,7 @@ end
 function RSLootMixin:AddItem(itemID, numActive, dropChance, isUpgrade)
 	local itemLink, _, _, iconFileDataID, itemClassID, itemSubClassID = RSGeneralDB.GetItemInfo(itemID)
 
+	-- Set item icon
 	self.Icon:SetTexture(iconFileDataID)
 	self.itemID = itemID
 	self.itemLink = itemLink
@@ -73,6 +83,7 @@ function RSLootMixin:AddItem(itemID, numActive, dropChance, isUpgrade)
 	self.Upgrade:SetShown(isUpgrade)
 	self:Show()
 
+	-- Add frame and position icons
 	local colNum = numActive
 	local rowNum = floor(numActive/RSConfigDB.GetNumItemsPerRow())
 	if (floor(numActive%RSConfigDB.GetNumItemsPerRow()) == 0) then
@@ -85,6 +96,7 @@ function RSLootMixin:AddItem(itemID, numActive, dropChance, isUpgrade)
 	end
 	self:SetPoint("TOPLEFT", (self:GetWidth() * (colNum - 1)), -(self:GetHeight() * rowNum))
 
+	-- Recenter parent
 	local maxWidth
 	if (numActive < RSConfigDB.GetNumItemsPerRow()) then
 		maxWidth = numActive

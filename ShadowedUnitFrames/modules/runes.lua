@@ -71,12 +71,15 @@ local function runeMonitor(self, elapsed)
 	end
 end
 
+-- Updates the timers on runes
 function Runes:UpdateUsable(frame, event, id, usable)
+	-- Update ALL runes to be safe.
 	for i = 1, 6 do
 		if( frame.runeBar.runes[i] ) then
 			local rune = frame.runeBar.runes[i]
 			local startTime, cooldown, cooled = GetRuneCooldown(i)
-
+			
+			-- If index is somehow secret or not ready, result might be nil
 			if( cooled ~= nil ) then
 				if( not cooled ) then
 					rune.endTime = startTime + cooldown

@@ -1,6 +1,10 @@
+-------------------------------------------------------------------
+-- AddOn namespace.
+-------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
+-- RareScanner libraries
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSTextTags = private.ImportLib("RareScannerTextTags")
 

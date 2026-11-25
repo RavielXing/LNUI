@@ -115,6 +115,8 @@ function Totems:OnLayoutApplied(frame)
 	self:Update(frame)
 end
 
+-- The bar fill is timer-driven, this tick only keeps the timer text fresh.
+-- Expiry cleanup happens in Update via PLAYER_TOTEM_UPDATE, which fires with a plain slot index.
 local function totemMonitor(self, elapsed)
 	self.fontString:UpdateTags()
 end
@@ -131,6 +133,7 @@ function Totems:UpdateVisibility(frame)
 	end
 end
 
+-- An empty slot yields nil despite the doc's Nilable = false.
 local function slotDuration(id)
 	local duration = GetTotemDuration(id)
 	if not duration then return nil end
@@ -139,6 +142,8 @@ local function slotDuration(id)
 	return duration, false
 end
 
+-- GetTotemInfo returns are secret under combat restrictions, so activity is read from GetTotemDuration instead.
+-- On secret slots the occupancy boolean routes into SetAlphaFromBoolean, empty slots turn invisible without ever being branched on.
 function Totems:Update(frame)
 	local numSlots = GetNumTotemSlots and GetNumTotemSlots() or MAX_TOTEMS
 	local totalActive = 0
@@ -163,6 +168,7 @@ function Totems:Update(frame)
 			local have, _, _, _, icon = GetTotemInfo(foundSlot)
 
 			if( ShadowUF.db.profile.units[frame.unitType].totemBar.icon ) then
+				-- the icon may be secret, SetTexture accepts it
 				indicator.background:SetTexture(icon)
 				indicator.background:Show()
 			end
@@ -176,6 +182,7 @@ function Totems:Update(frame)
 
 			if secretSlot then
 				anySecret = true
+				-- GetTotemInfo may return nothing, and type() reads through secrets
 				if type(have) == "boolean" then
 					indicator:SetAlphaFromBoolean(have)
 				else

@@ -97,6 +97,30 @@ function Compat:GetClientName()
     return L(self:IsForeverClient() and "无限服" or "正式服")
 end
 
+-- 外部接管检测：Chattynator 这类重写聊天框架的插件会接管 ChatFrame1EditBox 的锚点与尺寸，
+-- 此时由它负责输入框定位，本插件不再改写锚点，避免双方 ClearAllPoints 抢锚点导致输入框偏移（--lnui）
+local EXTERNAL_CHAT_FRAME_ADDONS = { "Chattynator" }
+local externalOwner = false
+
+function Compat:IsChatFrameOwnedExternally()
+    if externalOwner then return true end
+    local isLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
+    for _, name in ipairs(EXTERNAL_CHAT_FRAME_ADDONS) do
+        if _G[name] ~= nil then
+            externalOwner = true
+            return true
+        end
+        if isLoaded then
+            local ok, loaded = pcall(isLoaded, name)
+            if ok and loaded then
+                externalOwner = true
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local FEATURES = {
     TimestampCopy = {
         available = false,

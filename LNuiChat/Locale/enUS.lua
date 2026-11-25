@@ -236,3 +236,31 @@ _G.LNuiL:Register("enUS", {
 _G.LNuiL:Register("enUS", {
     ["（当前客户端无此频道）"] = " (not available on this client)",
 })
+
+_G.LNuiL:Register("enUS", {
+    -- 聊天条频道按钮快捷键（--lnui）
+    ["提示：频道按钮可绑定快捷键：ESC → 选项 → 按键设置 →「老农聊天条」独立分类"] = "Note: channel buttons support key bindings (ESC → Options → Key Bindings → LaoNong Chat Bar category)",
+    ["就：就位确认"] = "Ready: Ready check",
+    ["倒：5秒倒计时"] = "Countdown: 5-second countdown",
+    ["骰：掷骰 1-100"] = "Roll: Random roll 1-100",
+    ["复：历史聊天记录"] = "Log: chat history",
+    ["表：表情图标"] = "Emote: emote icons",
+    ["属：属性通报（当前频道）"] = "Stats: report stats to current channel",
+    ["重：双击重载界面"] = "Reload: double-press to reload UI",
+    ["新：新手频道"] = "Newcomer: Newcomer Chat",
+    ["说：说话频道"] = "Say: Say channel",
+    ["喊：大喊频道"] = "Yell: Yell channel",
+    ["队：小队频道"] = "Party: Party channel",
+    ["团：团队频道"] = "Raid: Raid channel",
+    ["副：副本频道"] = "Instance: Instance chat",
+    ["会：公会频道"] = "Guild: Guild channel",
+    ["综：综合频道"] = "General: General channel",
+    ["寻：寻求组队频道"] = "LFG: Looking For Group",
+    ["交：交易频道"] = "Trade: Trade channel",
+    ["世：大脚世界频道"] = "World: Dajiao World Channel",
+    ["社区频道 1"] = "Community channel 1",
+    ["社区频道 2"] = "Community channel 2",
+    ["社区频道 3"] = "Community channel 3",
+    ["未找到第 %d 个社区频道按钮！"] = "No community channel button #%d on the chat bar!",
+    ["提示：检测到 Chattynator，输入框位置由它接管，本项暂不生效"] = "Hint: Chattynator detected - it controls the input box position, so this option has no effect.",
+})

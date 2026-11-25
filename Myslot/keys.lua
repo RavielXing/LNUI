@@ -439,6 +439,7 @@ local MYSLOT_BINDS = {
     ["LOOTLEFT"] = 436,
 }
 
+
 local MYSLOT_KEYS ={
     ["KEYCODE"] = 0,
     ["F1"] = 1,
@@ -572,6 +573,7 @@ local MYSLOT_KEYS ={
     ["PRINTSCREEN"] = 129,
 }
 
+
 local MYSLOT_MOD_KEYS = {
     ["SHIFT"] = 1,
     ["CTRL"] = 2,
@@ -599,8 +601,12 @@ local MYSLOT_MOD_KEYS = {
     ["CUSTOM"] = 255,
 }
 
+-- Keys carry both the legacy mod code (read by older Myslot versions) and a
+-- modifier bitmask (modmask), which newer versions prefer on import.
+-- Combos without a legacy code (e.g. ALT-CTRL-SHIFT-META) are written as CUSTOM:
+-- adding new codes would make older readers error out on import.
 local MOD_BITS = { ALT = 1, CTRL = 2, SHIFT = 4, META = 8 }
-local MOD_ORDER = { "ALT", "CTRL", "SHIFT", "META" }
+local MOD_ORDER = { "ALT", "CTRL", "SHIFT", "META" } -- WoW's canonical order
 
 local function MaskToModString(mask)
     if mask == 0 then
@@ -615,6 +621,7 @@ local function MaskToModString(mask)
     return table.concat(parts, "-")
 end
 
+-- mod string (e.g. "ALT-CTRL-SHIFT-META", "NONE") -> legacy code, modmask; nil if unsupported
 function MySlot:EncodeModKey(mod)
     local mask = 0
     if mod ~= "NONE" then
@@ -634,6 +641,7 @@ function MySlot:EncodeModKey(mod)
     return code, mask
 end
 
+-- legacy code + optional modmask -> mod string, or nil if unknown
 function MySlot:DecodeModKey(code, mask)
     if mask then
         if mask < 0 or mask > 15 then
@@ -654,6 +662,7 @@ local function r(d)
     end
     return t
 end
+
 
 MySlot.BINDS = MYSLOT_BINDS
 MySlot.KEYS = MYSLOT_KEYS

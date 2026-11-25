@@ -6,18 +6,22 @@
 local _, addon = ...
 local C_Spell = C_Spell
 local C_UnitAuras = C_UnitAuras
+local C_PaperDollInfo = C_PaperDollInfo
+-- 临时附魔接口(12.1.0起): 文档没有secret标记, 暴雪自己(SecureAuraHeader/BuffFrame)也拿"返回nil"当没有临时附魔
+local hasTemporaryEnchantAPI = C_PaperDollInfo and C_PaperDollInfo.GetTemporaryEnchantmentInfo
 local GetTime = GetTime
 local UnitClassBase = UnitClassBase
 local UnitExists = UnitExists
 local UnitIsDead = UnitIsDead
-local IsSpellKnown = IsSpellKnown
-local GetSpecialization = GetSpecialization
-local GetSpecializationInfo = GetSpecializationInfo
-local GetWeaponEnchantInfo = GetWeaponEnchantInfo
+local IsSpellKnown = addon.IsSpellKnown
+local GetSpecialization = addon.GetSpecialization
+local GetSpecializationInfo = addon.GetSpecializationInfo
 local format = format
 local tinsert = tinsert
 local wipe = wipe
 local FALLBACK_ICON = "Interface\\Icons\\INV_MISC_QUESTIONMARK"
+local GRIMOIRE_OF_SACRIFICE, GRIMOIRE_OF_SACRIFICE_BUFF = 108503, 196099 -- 术士牺牲魔典: 天赋 / 献祭后自身buff
+local GCD_MAX = 1.5 -- 公共冷却上限(秒): 基础1.5, 急速只会更短
 local shieldSlotSelections = {}
 
 -- 数据读不到(受secret保护)时统一标记: 标记后, 同一段检测里的提示都不显示(分段见MissingEntries里的Section)。
@@ -94,80 +98,37 @@ local function HasBuffByName(name)
     return false
 end
 
+-- 一个槽的临时附魔ID: 没有=nil; 读不到时第二个返回值是true
+local function SlotTempEnchant(slot)
+    local info = C_PaperDollInfo.GetTemporaryEnchantmentInfo(slot)
+    if issecretvalue and issecretvalue(info) then
+        return nil, true
+    end
+    if not info then
+        return nil
+    end
+    local id = info.enchantID
+    if issecretvalue and issecretvalue(id) then
+        return nil, true
+    end
+    return id
+end
+
+-- 主手/副手临时附魔ID; 第三个返回值true=有槽读不到
+-- 接口12.1.0起就有(toc只认120105/120107); 万一没有按读不到处理, 不提示
 local function GetEnchants()
-    local hasMH, _, _, mhID, hasOH, _, _, ohID = GetWeaponEnchantInfo()
-    local unknown = false
-    if issecretvalue and issecretvalue(hasMH) then hasMH = nil; unknown = true end
-    if issecretvalue and issecretvalue(mhID) then mhID = nil; unknown = true end
-    if issecretvalue and issecretvalue(hasOH) then hasOH = nil; unknown = true end
-    if issecretvalue and issecretvalue(ohID) then ohID = nil; unknown = true end
-    return (hasMH and mhID) or nil, (hasOH and ohID) or nil, unknown
+    if not hasTemporaryEnchantAPI then
+        return nil, nil, true
+    end
+    local mh, mhUnknown = SlotTempEnchant(16)
+    local oh, ohUnknown = SlotTempEnchant(17)
+    return mh, oh, (mhUnknown or ohUnknown) and true or false
 end
-
--- GetWeaponEnchantInfo在大秘境secret环境下可能读不到，改用扫武器tooltip兜底
--- 同一轮MissingEntries里多个附魔要连查, 共享一个节流窗口会互相踩掉后面的查询,
--- 所以改成按附魔ID缓存结果, 节流期内返回上次结果而不是false
-local enchantCache = {}
-local ENCHANT_CACHE_TTL = 1
-local function TooltipHasEnchantBySpellIDs(cacheKey, ids)
-    if not ids or #ids == 0 or not LibScanTip then
-        return false
-    end
-
-    local now = GetTime()
-    local cached = enchantCache[cacheKey]
-    if cached and now - cached.time < ENCHANT_CACHE_TTL then
-        return cached.has
-    end
-
-    local names = {}
-    for _, spellID in ipairs(ids) do
-        local info = C_Spell.GetSpellInfo(spellID)
-        local name = info and info.name
-        if name then
-            tinsert(names, name)
-        end
-    end
-
-    local has = false
-    if #names > 0 then
-        for _, slot in ipairs({16, 17}) do
-            if not has and GetInventoryItemLink("player", slot) then
-                LibScanTip:CallMethod("SetInventoryItem", "player", slot)
-                for _, name in ipairs(names) do
-                    if LibScanTip:FindText(name) then
-                        has = true
-                        break
-                    end
-                end
-            end
-        end
-    end
-
-    enchantCache[cacheKey] = { time = now, has = has }
-    return has
-end
-
-local ENCHANT_SPELL_IDS = {
-    [5400] = {318038, 319778},          -- 火舌武器
-    [6498] = {382021, 382022, 382024},  -- 大地生命武器
-    [7528] = {457481, 457496},          -- 唤潮者的护卫
-    [7143] = {433568, 433550},          -- 圣言祭礼
-    [7144] = {433583, 433584},          -- 恳求祭礼
-}
 
 -- 三态: true=有该附魔, false=没有, nil=读不到(附魔数据受保护)
 local function HasEnchant(id)
-    if C_Secrets and C_Secrets.ShouldItemEnchantmentsBeSecret and C_Secrets.ShouldItemEnchantmentsBeSecret() then
-        markDataUnknown()
-        return nil
-    end
     local mh, oh, unknown = GetEnchants()
     if id == mh or id == oh then
-        return true
-    end
-    local ids = ENCHANT_SPELL_IDS[id]
-    if ids and TooltipHasEnchantBySpellIDs(id, ids) then
         return true
     end
     if unknown then
@@ -177,7 +138,7 @@ local function HasEnchant(id)
     return false
 end
 
--- 符文熔铸附魔ID; GetWeaponEnchantInfo只返回临时附魔, 符文熔铸在itemString第3段
+-- 符文熔铸附魔ID; 临时附魔接口不管它, 符文熔铸在itemString第3段
 local RUNEFORGE_ENCHANT_IDS = {
     [3368] = true, -- 堕落十字军符文
     [3370] = true, -- 锋锐之霜符文
@@ -189,26 +150,27 @@ local RUNEFORGE_ENCHANT_IDS = {
 }
 
 -- 取武器永久附魔ID(itemString的|Hitem:物品ID:附魔ID:段)
--- 三态: 数字=附魔ID, nil=该槽无武器(或整体受保护), false=有武器但附魔段读不到
+-- 三态: 数字=附魔ID, nil=该槽无武器, false=有武器但附魔段读不到
 local function GetWeaponPermanentEnchantID(slot)
     local link = GetInventoryItemLink("player", slot)
-    if not link then
-        return nil
-    end
+    -- 先判secret再判真假: secret值不能拿来做真假判断
     if issecretvalue and type(issecretvalue) == "function" and issecretvalue(link) then
         return false
     end
+    if not link then
+        return nil
+    end
     -- 链接可能带|cnIQn品质前缀, 不能按冒号位置取, 按结构匹配
-    local enchant = string.match(link, "|Hitem:%d+:(%d+)")
-    return tonumber(enchant) or false
+    -- 没有附魔时这一段是空的(|Hitem:物品ID::...), 按0算; 整段都匹配不上才算读不到
+    local enchant = string.match(link, "|Hitem:%d+:(%d*)")
+    if not enchant then
+        return false
+    end
+    return tonumber(enchant) or 0
 end
 
 -- 三态: true=所有武器都已符文熔铸(或没武器), false=确知缺失, nil=读不到(受保护)
 local function HasRuneforge()
-    if C_Secrets and C_Secrets.ShouldItemEnchantmentsBeSecret and C_Secrets.ShouldItemEnchantmentsBeSecret() then
-        markDataUnknown()
-        return nil
-    end
     local enchants = {}
     for _, slot in ipairs({16, 17}) do
         local enchant = GetWeaponPermanentEnchantID(slot)
@@ -339,6 +301,11 @@ local function IsSpellOnCooldown(spellID)
             markDataUnknown()
             return nil
         end
+        -- 只是公共冷却不算在CD(暴雪冷却管理器同样用not isOnGCD判"真冷却"); 再限1.5秒以内,
+        -- isOnGCD要是滞后成true, 真冷却(几十秒)也不会被当成没CD
+        if info.isOnGCD and type(duration) == "number" and duration <= GCD_MAX then
+            return false
+        end
         return type(startTime) == "number" and type(duration) == "number" and duration > 0 and GetTime() < startTime + duration
     end
     if GetSpellCooldown then
@@ -411,14 +378,14 @@ local function MissingEntries()
     end
     local markUnknown = markDataUnknown   -- 分支内主动标记用(可选, 检测函数已自动标记)
     local missing = {}
-    local function add(text, icon, cast, options, fixedText)
+    local function add(text, icon, cast, options, fixedText, selectionSlot)
         if dataUnknown then
             return
         end
         if not options and cast then
             options = { cast }
         end
-        tinsert(missing, { text = text, icon = icon or FALLBACK_ICON, cast = cast, options = options, fixedText = fixedText })
+        tinsert(missing, { text = text, icon = icon or FALLBACK_ICON, cast = cast, options = options, fixedText = fixedText, selectionSlot = selectionSlot })
     end
 
     -- 宠物状态能否可靠判定: 受secret保护时读不到,
@@ -433,7 +400,7 @@ local function MissingEntries()
 
     if class == "PALADIN" then
         local auras = {32223, 465, 317920}
-        -- 默认优先虔诚光环，其次专注，最后十字军；后续可按版本/场景再调
+        -- 默认优先虔诚光环，其次专注，最后十字军
         local knownAuras = SortByPriority(KnownIDs(auras), {465, 317920, 32223})
         local anyAuraActive = false
         local auraUnknown = false
@@ -464,13 +431,28 @@ local function MissingEntries()
         for _, r in ipairs(rites) do
             if IsSpellKnown(r.skill) then
                 tinsert(knownRiteSkills, r.skill)
-                local a1 = HasAnyBuff({r.aura})
-                local a2 = HasAnyBuff({r.skill})
                 local e = HasEnchant(r.enchant)
-                if a1 == nil or a2 == nil or e == nil then
-                    riteUnknown = true
-                elseif a1 or a2 or HasBuffByName(SpellName(r.aura)) or HasBuffByName(SpellName(r.skill)) or e then
+                if e == true then
                     anyRiteActive = true
+                elseif e == false then
+                    -- 武器链接可读且没有祭礼附魔: 以它为准, 但光环要是能读就再看一眼
+                    -- 光环读不到会置dataUnknown, 这里临时存一下, 别把这条缺失也吞掉
+                    local savedUnknown = dataUnknown
+                    local a1 = HasAnyBuff({r.aura})
+                    local a2 = HasAnyBuff({r.skill})
+                    local named = HasBuffByName(SpellName(r.aura)) or HasBuffByName(SpellName(r.skill))
+                    dataUnknown = savedUnknown
+                    if a1 == true or a2 == true or named then
+                        anyRiteActive = true
+                    end
+                else
+                    local a1 = HasAnyBuff({r.aura})
+                    local a2 = HasAnyBuff({r.skill})
+                    if a1 == true or a2 == true or HasBuffByName(SpellName(r.aura)) or HasBuffByName(SpellName(r.skill)) then
+                        anyRiteActive = true
+                    else
+                        riteUnknown = true
+                    end
                 end
             end
         end
@@ -614,7 +596,7 @@ local function MissingEntries()
                     shieldSlotSelections[slot] = selected
                     usedCast[selected] = true
 
-                    add(format("缺少元素护盾(%d)", slot), GetIcon(selected), selected, available)
+                    add(format("缺少元素护盾(%d)", slot), GetIcon(selected), selected, available, nil, slot)
                 end
             else
                 wipe(shieldSlotSelections)
@@ -669,9 +651,14 @@ local function MissingEntries()
             add("武器缺少符文熔铸", GetIcon(53428), nil, nil, true)
         end
     elseif class == "WARLOCK" then
-        if not PetStateReadable() then
+        -- 牺牲魔典(天赋108503)把恶魔献祭成自身buff(196099), 这时没宠物是故意的; 没学这个天赋就不查buff
+        local sacrificed = false
+        if IsSpellKnown(GRIMOIRE_OF_SACRIFICE) then
+            sacrificed = HasBuff(GRIMOIRE_OF_SACRIFICE_BUFF)
+        end
+        if sacrificed == nil or not PetStateReadable() then
             markUnknown()
-        elseif not UnitExists("pet") or UnitIsDead("pet") then
+        elseif not sacrificed and (not UnitExists("pet") or UnitIsDead("pet")) then
             local icon, cast, options = GetPetPersistentInfo()
             add("缺失宠物", icon or 461121, cast, options, true)
         end
@@ -704,7 +691,7 @@ local function MissingEntries()
         end
     end
 
-    -- 读不到的段在add里已经跳过, 这里不再整批作废
+    -- 读不到的段在add里已经跳过
     return missing
 end
 
@@ -714,4 +701,10 @@ addon.alertData = {
     SpellName = SpellName,
     GetIcon = GetIcon,
     FallbackIcon = FALLBACK_ICON,
+    -- 提示上滚轮改盾位时写回数据层, 下一个槽的available会重新排重
+    SetSelection = function(slot, cast)
+        if slot then
+            shieldSlotSelections[slot] = cast
+        end
+    end,
 }

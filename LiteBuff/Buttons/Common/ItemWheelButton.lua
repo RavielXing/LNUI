@@ -112,11 +112,10 @@ local function UpdateCurrentItem(btn)
         btn.icon:SetIcon(icon)
     end
 
+    -- 只换物品; type/type2归飞行保护管(SetupWheel里登记), 这里重写的话飞行中背包一变就把点击放出来了
     if not InCombatLockdown() then
-        btn:SetAttribute("type", "item")
         btn:SetAttribute("item", "item:" .. leftId)
         if btn.wheel.dual then
-            btn:SetAttribute("type2", "item")
             btn:SetAttribute("item2", "item:" .. rightId)
         end
     end

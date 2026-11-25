@@ -6,6 +6,7 @@ local UnitExists = UnitExists
 local UnitIsConnected = UnitIsConnected
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitIsVisible = UnitIsVisible
+local UnitIsUnit = UnitIsUnit
 local type = type
 local pairs = pairs
 local wipe = wipe
@@ -15,12 +16,23 @@ local GetTime = GetTime
 local _, addon = ...
 local templates = addon.templates
 local L = addon.L
+local GROUP_TICK = addon.TUNING.groupTick
+local AURA_THROTTLE = addon.TUNING.groupAuraThrottle
 
 local function Button_VerifyUnit(unit)
 	if unit == "player" then
 		return 1
 	end
 	return unit and UnitExists(unit) and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) and UnitIsVisible(unit)
+end
+
+-- 团队的raidN里也有自己; 比较结果读不到时当不是自己, 宁可多算一次也不漏人
+local function IsPlayerUnit(unit)
+	local same = UnitIsUnit(unit, "player")
+	if issecretvalue and issecretvalue(same) then
+		return false
+	end
+	return same
 end
 
 -- missings里只记单位ID, 名字等悬停时(Button_AddGroupTooltip)再取
@@ -57,8 +69,15 @@ local function Button_OnUpdateTimer(self)
 	Button_GetBuffStatus(self, "player")
 	local key, count = addon:IsGrouped()
 	if key then
+		-- 自己已经按player算过; 团队里再按raidN算一次, 缺的时候名字出两遍、人数多1
+		local skipSelf = key == "raid"
 		for i = 1, count do
-			Button_GetBuffStatus(self, key..i)
+			local unit = key..i
+			if skipSelf and IsPlayerUnit(unit) then
+				skipSelf = false
+			else
+				Button_GetBuffStatus(self, unit)
+			end
 		end
 	end
 
@@ -138,22 +157,22 @@ templates.RegisterTemplate("GROUP_AURA", function(button)
 		self:UpdateTimer()
 	end)
 	-- 队友光环变化时也刷新（死亡/补buff后能及时更新）
-	-- 40人团里UNIT_AURA很频繁，这里节流到0.5秒一次，避免每次事件都全团扫描
+	-- 40人团里UNIT_AURA很频繁，这里节流(TUNING.groupAuraThrottle)，避免每次事件都全团扫描
 	button.OnPlayerAura = function(self)
 		local now = GetTime()
 		if not self._nextGroupAuraRefresh or now >= self._nextGroupAuraRefresh then
-			self._nextGroupAuraRefresh = now + 0.5
+			self._nextGroupAuraRefresh = now + AURA_THROTTLE
 			self:UpdateTimer()
 		end
 	end
 
 	-- 兜底定时刷新：战斗中可能因secret/事件缺失导致状态不更新，
-	-- 出本/脱战后靠这个2秒一次的周期刷新自动纠正
+	-- 出本/脱战后靠这个周期刷新(TUNING.groupTick)自动纠正
 	button.OnTick = function(self)
 		if self:GetAttribute("disabled") then return end
 		local now = GetTime()
 		if not self._nextGroupAuraTick or now >= self._nextGroupAuraTick then
-			self._nextGroupAuraTick = now + 2
+			self._nextGroupAuraTick = now + GROUP_TICK
 			self:UpdateTimer()
 		end
 	end

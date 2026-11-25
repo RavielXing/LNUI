@@ -1,8 +1,13 @@
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSGuideDB = private.ImportLib("RareScannerGuideDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
@@ -10,10 +15,12 @@ local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
 
+-- RareScanner general libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
 
+-- RareScanner services libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSMap = private.ImportLib("RareScannerMap")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
@@ -22,6 +29,10 @@ local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker"
 local RSRoute = private.ImportLib("RareScannerRoute")
 
 RareScannerDataProviderMixin = CreateFromMixins(RSWorldMapProviderMixin);
+
+--- --------------------------------------------------------------
+--- Animations
+-- ---------------------------------------------------------------
 
 local function PingAnimation(pin, animation, POI)
     if not animation or not POI.entityID then return end
@@ -85,6 +96,7 @@ function RareScannerDataProviderMixin:RemoveAllData()
 end
 
 function RareScannerDataProviderMixin:ShowGuideLayer(entityID, mapID, parentPin)
+	-- Gets the information of the entity
 	local guide = nil
 	local isNpc = false
 	local isContainer = false
@@ -142,13 +154,18 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 	local mapID = self:GetMap():GetMapID();
 	RSLogger:PrintDebugMessage(string.format("MAPID [%s], ARTID [%s]", mapID, C_Map.GetMapArtID(mapID)))
 
+	-- Loads new pins
 	local POIs = RSMap.GetMapPOIs(mapID, true, false)
 	if (not POIs) then
 		return
 	end
 
+	-- Adds all the POIs to the WorldMap
 	local currentGuideActive = nil
 	for _, POI in ipairs (POIs) do
+		-- Skip if an ingame vignette is already showing this entity (on AreaPOIPinTemplate)
+		-- Only vignettes on WorldMap are actually shown in this layer
+		-- If its a group it doesn't matter, because there are several entities inside
 		local filtered = false
 		if (POI.isNpc) then
 			for pin in WorldMapFrame:EnumeratePinsByTemplate("AreaPOIPinTemplate") do
@@ -159,6 +176,7 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 			end
 		end
 
+		-- If the entity is only available when shown in the world map, there is no need to fill the map with useless icons
 		if (POI.worldmap) then
 			RSLogger:PrintDebugMessageEntityID(POI.entityID, string.format("Saltado NPC [%s]: Solo se muestra cuando aparece en el mapa del mundo.", POI.entityID))
 			filtered = true
@@ -176,11 +194,15 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 			if (POI.isGroup) then
 				pin = self:GetMap():AcquirePin("RSGroupPinTemplate", POI, self);
 
+				-- Animates the ping in case the filter is on
 				if (RSGeneralDB.GetWorldMapTextFilter()) then
 					pin.ShowSearchAnim:Play();
 				end
 
+				-- Adds children overlay/guide
 				for _, childPOI in ipairs (POI.POIs) do
+					-- Adds overlay if active
+					-- Avoids adding multiple spots if the entity spawns in multiple places at the same time
 					if (RSGeneralDB.HasOverlayActive(childPOI.entityID) and (not currentGuideActive or currentGuideActive ~= childPOI.entityID)) then
 						pin:ShowOverlay(childPOI)
 						currentGuideActive = childPOI.entityID
@@ -190,10 +212,13 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 				RSLogger:PrintDebugMessageEntityID(POI.entityID, string.format("Mostrando Entidad [%s].", POI.entityID))
 				pin = self:GetMap():AcquirePin("RSEntityPinTemplate", POI, self);
 
+				-- Animates the ping in case the filter is on
 				if (RSGeneralDB.GetWorldMapTextFilter()) then
 					pin.ShowSearchAnim:Play();
 				end
 
+				-- Adds overlay if active
+				-- Avoids adding multiple spots if the entity spawns in multiple places at the same time
 				if (RSGeneralDB.HasOverlayActive(POI.entityID) and (not currentGuideActive or currentGuideActive ~= POI.entityID)) then
 					RSLogger:PrintDebugMessageEntityID(POI.entityID, string.format("Mostrando Overlay [%s].", POI.entityID))
 					pin:ShowOverlay()
@@ -202,11 +227,13 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 			end
 		end
 	end
-
+	
+	-- Adds guidance icons to the WorldMap
 	if (RSGeneralDB.GetGuideActive()) then
 		self:ShowGuideLayer(RSGeneralDB.GetGuideActive(), mapID)
 	end
-
+	
+	-- Show animations
 	if (self:GetMap():GetMapFrame():IsShown()) then
 		self:ShowAnimations()
 	end

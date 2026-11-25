@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 623
+    local version = 624
     local minVersion = 1.0
 
     local function InitDB()
@@ -244,18 +244,19 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月23日更新内容][623版]：|r
-1.老农聊天条(LNuiChat)升级到20261122
-2.拍卖小助手(Auctionator)升级到351
-3.背包增强插件(Baganator)升级到868
-4.多米诺动作条(Dominos)升级到12.1.0
-5.装备比较评分(Pawn)升级到2.14.8
-6.姓名板助手(Platynator)升级到550
-7.背包物品同步(Syndicator)升级到293
-8.交易记录助手(MailLogger)升级到2.1.6
-9.全职业天赋汇总(MurlokExport) 升级到20261122.045753
-10.智能快捷按钮(LiteBuff)升级到20261122
-11.修复一些已知问题
+        content:SetText([[|cff19CCF9[2026年11月25日更新内容][624版]：|r
+1.老农聊天条(LNuiChat)升级到20261125
+|cff959697  -- 新增频道绑定快捷键功能|r
+2.拍卖小助手(Auctionator)升级到353
+3.一键驱散(Decursive)升级到2.9.0-RC5
+4.智能快捷按钮(LiteBuff)升级到20261124
+5.全职业天赋汇总(MurlokExport) 升级到20261124.081739
+6.技能栏保存(Myslot)升级到6.3.2
+7.稀有精英探测(RareScanner)升级到12.1.5.8
+8.SUF头像增强(ShadowedUnitFrames)升级到4.6.16
+9.老农工具箱(LNui)升级到20261125
+10.饰品管理，TrinketMenu替换GearBar
+|cff959697  -- Interface\AddOns里，如有 GearBar 文件夹，请删除|r
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

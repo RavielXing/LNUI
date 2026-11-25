@@ -1,3 +1,10 @@
+------------------------------------------------------------
+-- Scrollable.lua
+--
+-- Abin
+-- 2012/1/26
+------------------------------------------------------------
+
 local type = type
 local InCombatLockdown = InCombatLockdown
 
@@ -61,12 +68,17 @@ local function Button_SetMaxIndex(self, maxIndex)
 		if self.index > maxIndex then
 			Button_OnIndexChanged(self, maxIndex, 1)
 			Button_UpdateAttribute(self, maxIndex)
+			-- 只剩1项时滚轮片段(count > 1)整段不跑, 点击属性还停在原来那项: 直接写上, 图标和点击才一致
+			if maxIndex == 1 and self.scrollAttr and self.spellList[1] then
+				self:SetAttribute(self.scrollAttr, self.spellList[1].id)
+			end
 		end
 	else
 		self:SetAttribute("spellCount", #self.spellList)
 	end
 end
 
+-- 存档里这个按钮选到第几项; 没记录或超出当前列表就落默认
 local function SavedIndex(self)
 	local index = addon:LoadData("specdb", self.key)
 	if type(index) ~= "number" or index < 1 or index > #self.spellList then
@@ -110,6 +122,7 @@ local function Button_OnTooltipScrollText(self, tooltip)
 	tooltip:AddLine(L["mouse wheel choose"]..self.category, 1, 1, 1, 1)
 end
 
+-- 战斗中不能对受保护按钮SetAttribute, 把整个滚轮配置推迟到脱战
 local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	if type(attr) ~= "string" then
 		attr = "spell"
@@ -126,7 +139,11 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	end
 	scrollSnippet = scrollSnippet.."\n"..SURFIX
 
+	-- 学会/遗忘技能时不少按钮会在OnSpellUpdate里重挂列表(变形/图腾/诅咒/毒药),
+	-- 这里直接按存档选中项装好, 不然序号被拨回1, 要等换专精或重新启用才回来
+	-- 文件加载期specdb还没就绪, 读不到就是默认项, 跟原来一样
 	local index = SavedIndex(button)
+	-- 列表变短时清掉多出来的旧项, 换属性时清掉旧属性
 	local previousCount = button.scrollAttributeCount or 0
 	for i = #spellList + 1, previousCount do
 		button:SetAttribute("spellList"..i, nil)
@@ -161,6 +178,7 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	button.ModifyListSpell = Button_ModifyListSpell
 	Button_OnIndexChanged(button, index)
 	button:HookMethod("OnTalentSwitch", Button_OnTalentSwitch)
+
 
     button.__UpdateScrollAttr_163 = Button_UpdateAttribute
 end

@@ -1,0 +1,66 @@
+<Bindings>
+    <Binding name="LNUICHAT_BTN_NEWBIE" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("newbie", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_SAY" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("say", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_YELL" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("yell", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_PARTY" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("party", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_RAID" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("raid", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_INSTANCE" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("instance", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_GUILD" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("guild", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_GENERAL" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("general", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_LFG" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("lfg", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_TRADE" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("trade", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_WORLD" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("world", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_COMM1" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("comm1", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_COMM2" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("comm2", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_COMM3" category="BINDING_HEADER_LNUICHAT">
+        LNuiChat_Binding_PressButton("comm3", "LeftButton")
+    </Binding>
+    <!-- 频道按钮与功能按钮之间空一行：分组标题留空，只作视觉分隔 -->
+    <Binding name="LNUICHAT_BTN_READY" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+        LNuiChat_Binding_PressButton("ready", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_COUNTDOWN" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+        LNuiChat_Binding_PressButton("countdown", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_ROLL" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+        LNuiChat_Binding_PressButton("roll", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_COPY" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+        LNuiChat_Binding_PressButton("copy", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_EMOTE" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+        LNuiChat_Binding_PressButton("emote", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_STATS" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+        LNuiChat_Binding_PressButton("stats", "LeftButton")
+    </Binding>
+    <Binding name="LNUICHAT_BTN_RELOAD" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+        LNuiChat_Binding_PressButton("reload", "LeftButton")
+    </Binding>
+</Bindings>

@@ -253,6 +253,21 @@ function _G.LNuiChatSettings_Update()
         panel.inputAttachChannelBar:SetChecked(attachTo == "channelbar")
     end
 
+    -- Chattynator 接管输入框位置时，本插件的输入框位置选项置灰并提示（--lnui）
+    if panel.inputAttachHint then
+        local external = _G.LNuiChatCompat and _G.LNuiChatCompat:IsChatFrameOwnedExternally()
+        local alpha = external and 0.5 or 1
+        panel.inputAttachChatFrame:SetEnabled(not external)
+        panel.inputAttachChannelBar:SetEnabled(not external)
+        panel.inputAttachChatFrameLabel:SetAlpha(alpha)
+        panel.inputAttachChannelBarLabel:SetAlpha(alpha)
+        if external then
+            panel.inputAttachHint:SetText(L("提示：检测到 Chattynator，输入框位置由它接管，本项暂不生效"))
+        else
+            panel.inputAttachHint:SetText(L("提示：选择\"依附于聊天条\"后，输入框将跟随聊天条移动，宽度也会与聊天条保持一致"))
+        end
+    end
+
     local scale = globalDB.scale or 1
     if panel.scaleSlider then
         panel.scaleSlider:SetValue(scale)
@@ -437,6 +452,12 @@ local function CreatePanel()
 
         if col > 0 then y = y - rowHeight end
         y = y - 15
+
+        -- 频道按钮快捷键提示（--lnui）
+        local hotkeyHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        hotkeyHint:SetPoint("TOPLEFT", 20, y)
+        hotkeyHint:SetText(L("提示：频道按钮可绑定快捷键：ESC → 选项 → 按键设置 →「老农聊天条」独立分类"))
+        y = y - 18
 
         -- 繁体客户端“世”按钮依赖底部第 19 项总开关，这里补一行说明，避免勾选后找不到按钮
         if _G.LNuiChat_IsTraditionalClient and _G.LNuiChat_IsTraditionalClient() then
@@ -642,6 +663,8 @@ local function CreatePanel()
         local attachChannelBarLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         attachChannelBarLbl:SetPoint("LEFT", attachChannelBarBtn, "RIGHT", 5, 0)
         attachChannelBarLbl:SetText(L("依附于聊天条"))
+        f.inputAttachChatFrameLabel = attachChatFrameLbl
+        f.inputAttachChannelBarLabel = attachChannelBarLbl
 
         attachChatFrameBtn:SetChecked(currentAttach == "chatframe")
         attachChannelBarBtn:SetChecked(currentAttach == "channelbar")
@@ -668,6 +691,7 @@ local function CreatePanel()
         local inputAttachHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         inputAttachHint:SetPoint("TOPLEFT", 20, y)
         inputAttachHint:SetText(L("提示：选择\"依附于聊天条\"后，输入框将跟随聊天条移动，宽度也会与聊天条保持一致"))
+        f.inputAttachHint = inputAttachHint
 
         y = y - 30
         local scaleTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")

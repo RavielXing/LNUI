@@ -15,6 +15,7 @@ local backend = new_backend(name, mod.compile, mod.encode, mod.decode)
 
 local function load_proto_ast(ast)
 
+	-- compile AST tree into Message definitions
 	local proto = backend.compile(ast)
 
 	return proto

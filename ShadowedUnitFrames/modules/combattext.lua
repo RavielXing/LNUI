@@ -1,6 +1,7 @@
 local Combat = {}
 ShadowUF:RegisterModule(Combat, "combatText", ShadowUF.L["Combat text"])
 
+-- Size multipliers against the base font, the frame scale carries them so the string itself is never stretched
 local flagScales = {CRITICAL = 1.5, CRUSHING = 1.5, GLANCING = 0.75}
 local actionScales = {IMMUNE = 0.75, BLOCK = 0.75}
 local zeroWoundScales = {ABSORB = 0.75, BLOCK = 0.75, RESIST = 0.75}
@@ -8,7 +9,7 @@ local zeroWoundScales = {ABSORB = 0.75, BLOCK = 0.75, RESIST = 0.75}
 function Combat:OnEnable(frame)
 	if( not frame.combatText ) then
 		frame.combatText = CreateFrame("Frame", nil, frame.highFrame)
-		frame.combatText:SetFrameStrata("HIGH")
+		frame.combatText:SetFrameStrata(ShadowUF.Units:GetStrata(3))
 		frame.combatText.feedbackText = frame.combatText:CreateFontString(nil, "ARTWORK")
 		frame.combatText.feedbackText:SetPoint("CENTER", frame.combatText, "CENTER", 0, 0)
 		frame.combatText:SetFrameLevel(frame.topFrameLevel)
@@ -39,12 +40,14 @@ function Combat:OnDisable(frame)
 	frame:UnregisterAll(self)
 end
 
+-- The amount is secret, so nothing compares it and nothing measures the string built from it, size and color come from the plain action and flags
 function Combat:Update(frame, event, unit, action, flags, amount, schoolMask)
 	if( not frame.visibility.combatText ) then return end
 
 	local text, scale = "", 1
 	local r, g, b = 1, 1, 1
 	if( action == "WOUND" ) then
+		-- The zero damage words are only reachable while the amount is plain
 		if( issecretvalue(amount) or amount ~= 0 ) then
 			scale = flagScales[flags] or 1
 			if( schoolMask ~= Enum.Damageclass.MaskPhysical ) then b = 0 end

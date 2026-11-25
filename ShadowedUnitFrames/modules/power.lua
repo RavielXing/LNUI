@@ -13,10 +13,12 @@ function Power:OnEnable(frame)
 	frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", self, "UpdateColor")
 	frame:RegisterUnitEvent("UNIT_CLASSIFICATION_CHANGED", self, "UpdateClassification")
 
+	-- run an update after returning to life
 	if ( frame.unitSUF == "player" ) then
 		frame:RegisterNormalEvent("PLAYER_UNGHOST", self, "Update")
 	end
 
+	-- UNIT_MANA fires after repopping at a spirit healer, make sure to update powers then
 	frame:RegisterUnitEvent("UNIT_MANA", self, "Update")
 
 	frame:RegisterUpdateFunc(self, "UpdateClassification")
@@ -34,6 +36,8 @@ function Power:UpdateColor(frame)
 	if not ok then return end
 	frame.powerBar.currentType = currentType
 
+	-- Overridden power types like Warlock pets, or Ulduar vehicles use "POWER_TYPE_#####" but triggers power events with "ENERGY", so this fixes that
+	-- by using the powerID to figure out the event type
 	if( not powerMap[currentType] ) then
 		frame.powerBar.currentType = powerMap[powerID] or "ENERGY"
 	end
@@ -42,6 +46,7 @@ function Power:UpdateColor(frame)
 		ShadowUF.Layout:SetBarVisibility(frame, "powerBar", currentType == "MANA")
 		if( currentType ~= "MANA" ) then return end
 	end
+
 
 	local color
 	if( frame.powerBar.minusMob ) then
@@ -81,6 +86,7 @@ function Power:UpdateClassification(frame, event, unit)
 	if( minus ~= frame.powerBar.minusMob ) then
 		frame.powerBar.minusMob = minus
 
+		-- Only need to force an update if it was event driven, otherwise the update func will hit color/etc next
 		if( event ) then
 			self:UpdateColor(frame)
 		end
@@ -91,17 +97,21 @@ function Power:Update(frame, event, unit, powerType)
 	if( event and powerType and powerType ~= frame.powerBar.currentType ) then return end
 	if( frame.powerBar.minusMob ) then return end
 
+	-- Attempt to get power values; pcall guards against compound token errors in PvP
 	local okP, currentPower = pcall(UnitPower, frame.unitSUF)
 	local okM, maxPower = pcall(UnitPowerMax, frame.unitSUF)
 	if not okP or not okM then return end
 	frame.powerBar.currentPower = currentPower
 	local interpolation = ShadowUF.Units:GetBarInterpolation(frame, event)
-
+	
+	-- Safe update for MinMax
 	local success = pcall(frame.powerBar.SetMinMaxValues, frame.powerBar, 0, maxPower, interpolation)
 	if( not success ) then
+		-- Fallback for secret values if set fails: try 0-1, or hide execution
 		frame.powerBar:SetMinMaxValues(0, 1)
 	end
 
+	-- Safe update for Value
 	local val = UnitIsDeadOrGhost(frame.unitSUF) and 0 or not UnitIsConnected(frame.unitSUF) and 0 or frame.powerBar.currentPower
 	pcall(frame.powerBar.SetValue, frame.powerBar, val, interpolation)
 end

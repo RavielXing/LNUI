@@ -46,7 +46,21 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月23日更新内容][623版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月25日更新内容][624版]：|r
+1.老农聊天条(LNuiChat)升级到20261125
+|cff959697  -- 新增频道绑定快捷键功能|r
+2.拍卖小助手(Auctionator)升级到353
+3.一键驱散(Decursive)升级到2.9.0-RC5
+4.智能快捷按钮(LiteBuff)升级到20261124
+5.全职业天赋汇总(MurlokExport) 升级到20261124.081739
+6.技能栏保存(Myslot)升级到6.3.2
+7.稀有精英探测(RareScanner)升级到12.1.5.8
+8.SUF头像增强(ShadowedUnitFrames)升级到4.6.16
+9.老农工具箱(LNui)升级到20261125
+10.饰品管理，TrinketMenu替换GearBar
+|cff959697  -- Interface\AddOns里，如有 GearBar 文件夹，请删除|r
+
+|cff19CCF9[2026年11月23日更新内容][623版]：|r
 1.老农聊天条(LNuiChat)升级到20261122
 2.拍卖小助手(Auctionator)升级到351
 3.背包增强插件(Baganator)升级到868

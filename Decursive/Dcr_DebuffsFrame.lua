@@ -1,6 +1,39 @@
+--[[
+    This file is part of Decursive.
+
+    Decursive (v 2.9.0-RC5) add-on for World of Warcraft UI
+    Copyright (C) 2006-2026 John Wellesz (Decursive AT 2072productions.com) ( http://www.2072productions.com/to/decursive.php )
+
+    Decursive is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Decursive is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Decursive.  If not, see <https://www.gnu.org/licenses/>.
+
+
+    Decursive is inspired from the original "Decursive v1.9.4" by Patrick Bohnet (Quu).
+    The original "Decursive 1.9.4" is in public domain ( www.quutar.com )
+
+    Decursive is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY.
+
+
+    This file was last updated on 2026-11-22T23:06:44Z
+--]]
+-------------------------------------------------------------------------------
+
 local addonName, T = ...;
 
+-- big ugly scary fatal error message display function {{{
 if not T._FatalError then
+    -- the beautiful error popup : {{{ -
     StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
         text = "|cFFFF0000Decursive Error:|r\n%s",
         button1 = "OK",
@@ -12,11 +45,12 @@ if not T._FatalError then
         hideOnEscape = 1,
         showAlert = 1,
         preferredIndex = 3,
-    };
+    }; -- }}}
     T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
+-- }}}
 
-if not T._LoadedFiles or not T._LoadedFiles["Dcr_lists.xml"] or not T._LoadedFiles["Dcr_lists.lua"] then
+if not T._LoadedFiles or not T._LoadedFiles["Dcr_lists.xml"] or not T._LoadedFiles["Dcr_lists.lua"] then -- XML are loaded even if LUA syntax errors exixts
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_lists.xml or Dcr_lists.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
     return;
@@ -24,6 +58,7 @@ end
 T._LoadedFiles["Dcr_DebuffsFrame.lua"] = false;
 
 local D   = T.Dcr;
+
 
 local L     = D.L;
 local LC    = D.LC;
@@ -52,7 +87,9 @@ local GetRaidTargetIndex= _G.GetRaidTargetIndex;
 local CreateFrame       = _G.CreateFrame;
 local canaccessvalue    = _G.canaccessvalue or function(_) return true; end
 
+-- NS def
 D.MicroUnitF = {};
+-- create a shortcut
 local MicroUnitF = D.MicroUnitF;
 MicroUnitF.prototype = {};
 MicroUnitF.metatable ={ __index = MicroUnitF.prototype };
@@ -63,6 +100,10 @@ function MicroUnitF:new(...)
     return instance;
 end
 
+
+
+-- Init object factory defaults
+--MicroUnitF.ExistingPerID          = {};
 MicroUnitF.ExistingPerUNIT          = {};
 MicroUnitF.UnitToMUF                = {};
 MicroUnitF.Number                   = 0;
@@ -71,6 +112,8 @@ MicroUnitF.UnitsDebuffedInRange     = 0;
 MicroUnitF.DraggingHandle           = false;
 D.ForLLDebuffedUnitsNum             = 0;
 
+
+-- using power 2 values just to OR them but only CHARMED_STATUS is ORed (it's a C style bitfield)
 local NORMAL                = DC.NORMAL;
 local ABSENT                = DC.ABSENT;
 local FAR                   = DC.FAR;
@@ -82,14 +125,17 @@ local CHARMED_STATUS        = DC.CHARMED_STATUS;
 local AFFLICTED_AND_CHARMED = DC.AFFLICTED_AND_CHARMED;
 local EMPTY_TABLE           = DC.EMPTY_TABLE;
 
+-- Those are the different colors used for the MUFs main texture
 local MF_colors = { };
 
-DC.MouseButtonsReadable = {
-    ["*%s1"]        =   L["HLP_LEFTCLICK"],
-    ["*%s2"]        =   L["HLP_RIGHTCLICK"],
-    ["*%s3"]        =   L["HLP_MIDDLECLICK"],
-    ["*%s4"]        =   L["HLP_MOUSE4"],
-    ["*%s5"]        =   L["HLP_MOUSE5"],
+
+
+DC.MouseButtonsReadable = { -- {{{
+    ["*%s1"]        =   L["HLP_LEFTCLICK"],   -- left mouse button
+    ["*%s2"]        =   L["HLP_RIGHTCLICK"],  -- right mouse button
+    ["*%s3"]        =   L["HLP_MIDDLECLICK"], -- middle mouse button
+    ["*%s4"]        =   L["HLP_MOUSE4"],      -- 4th mouse button
+    ["*%s5"]        =   L["HLP_MOUSE5"],      -- 5th mouse button
     ["ctrl-%s1"]    =   L["CTRL"]  .. "-" .. L["HLP_LEFTCLICK"],
     ["ctrl-%s2"]    =   L["CTRL"]  .. "-" .. L["HLP_RIGHTCLICK"],
     ["ctrl-%s3"]    =   L["CTRL"]  .. "-" .. L["HLP_MIDDLECLICK"],
@@ -105,25 +151,32 @@ DC.MouseButtonsReadable = {
     ["alt-%s3"]     =   L["ALT"]   .. "-" .. L["HLP_MIDDLECLICK"],
     ["alt-%s4"]     =   L["ALT"]   .. "-" .. L["HLP_MOUSE4"],
     ["alt-%s5"]     =   L["ALT"]   .. "-" .. L["HLP_MOUSE5"],
-};
+}; -- }}}
 
-local AvailableModifier = {
+-- modifier for the macro
+local AvailableModifier = { -- {{{
     "shift","ctrl","alt",
-}
+} -- }}}
+
+-- MicroUnitF STATIC methods {{{
 
 function MicroUnitF:Show()
+    -- change handle position here depending on reverse display option or in INIT?
     D.MFContainer:SetScale(D.profile.DebuffsFrameElemScale);
-    self:Place ();
+    self:Place (); -- not strickly necessary but avoid glitches when switching between profiles where the scale is different...
     D.MFContainer:Show();
     D.profile.ShowDebuffsFrame = true;
     self:ResetAllPositions();
 end
 
+-- Updates the color table
 function MicroUnitF:RegisterMUFcolors ()
+    -- MF_colors = D.profile.MF_colors; -- this should be enough but is not because D.profile can change at unexpected times....
     D:tcopy(MF_colors, D.profile.MF_colors);
 end
 
 function MicroUnitF:GetFarthestVerticalMUF()
+    -- "Everything pushes me further away..."
 
     if D.profile.DebuffsFrameVerticalDisplay then
 
@@ -146,13 +199,16 @@ function MicroUnitF:GetFarthestVerticalMUF()
 
 end
 
-function MicroUnitF:ToString()
+-- defines what is printed when the object is read as a string
+function MicroUnitF:ToString() -- {{{
     return "Decursive Micro Unit Frame Object";
-end
+end -- }}}
 
-function MicroUnitF:Create(Unit, ID)
+-- The Factory for MicroUnitF objects
+function MicroUnitF:Create(Unit, ID) -- {{{
 
     if InCombatLockdown() then
+        -- if we are fighting, postpone the call
         D:AddDelayedFunctionCall (
         "Create"..Unit, self.Create,
         Unit, ID);
@@ -163,19 +219,26 @@ function MicroUnitF:Create(Unit, ID)
         return false;
     end
 
+
+    -- create a new MUF object
     self.ExistingPerUNIT[Unit] = self:new(D.MFContainer, Unit, self.Number + 1, ID);
 
     self.Number = self.Number + 1;
 
+
     return self.ExistingPerUNIT[Unit];
-end
+end -- }}}
 
-function MicroUnitF:MFUsableNumber ()
+
+-- return the number MUFs we can use
+function MicroUnitF:MFUsableNumber () -- {{{
     return ((self.MaxUnit > D.Status.UnitNum) and D.Status.UnitNum or self.MaxUnit);
-end
+end -- }}}
 
-function MicroUnitF:ResetAllPositions ()
+-- this is used when a setting influencing MUF's position is changed
+function MicroUnitF:ResetAllPositions () -- {{{
 
+    -- Lua is great...
     D:ScheduleDelayedCall("Dcr_MicroUnitF_ResetAllPositions", function()
 
         if InCombatLockdown() then
@@ -186,7 +249,7 @@ function MicroUnitF:ResetAllPositions ()
         end
 
         if self:MFsDisplay_Update () == false then
-            D:Debug("ResetAllPositions(): |cFFFFAA33We are not ready, let's call ourself back later...|r");
+            D:Debug("ResetAllPositions(): |cFFFFAA33We are not ready, let's call ourself back later...|r"); -- LOL
             self:ResetAllPositions();
             return false;
         end
@@ -208,11 +271,12 @@ function MicroUnitF:ResetAllPositions ()
 
     end, 0.5);
 
-end
+end -- }}}
 
+-- return the anchor of a given MUF depending on its creation ID
 do
     local Anchor = { "BOTTOMLEFT", 0, 0, "BOTTOMLEFT" };
-    function MicroUnitF:GetMUFAnchor (ID)
+    function MicroUnitF:GetMUFAnchor (ID) -- {{{
 
         local RowNum, NumOnRow
 
@@ -232,15 +296,18 @@ do
         return Anchor;
     end
 
+
     function MicroUnitF:GetHelperAnchor (atBottom, withScale)
         local scale = withScale and self.Frame:GetEffectiveScale() / UIParent:GetEffectiveScale() or 1
 
         if atBottom then
+            -- set Anchor table
             self:GetMUFAnchor(D.profile.DebuffsFrameGrowToTop and 1 or self:GetFarthestVerticalMUF());
             Anchor[3] = Anchor[3] - (D.profile.DebuffsFrameYSpacing + DC.MFSIZE);
 
             return "TOPLEFT", self.Frame, Anchor[2], Anchor[3] * scale, "BOTTOMLEFT";
         else
+            -- set Anchor table
             self:GetMUFAnchor(D.profile.DebuffsFrameGrowToTop and self:GetFarthestVerticalMUF() or 1);
             Anchor[3] = Anchor[3] + (D.profile.DebuffsFrameYSpacing + DC.MFSIZE);
 
@@ -249,7 +316,8 @@ do
 
     end
 
-end
+end-- }}}
+
 
 function MicroUnitF:Delayed_MFsDisplay_Update ()
     if D.profile.ShowDebuffsFrame then
@@ -257,37 +325,53 @@ function MicroUnitF:Delayed_MFsDisplay_Update ()
     end
 end
 
-function MicroUnitF:MFsDisplay_Update ()
+-- This update the MUFs display, show and hide MUFs as necessary
+function MicroUnitF:MFsDisplay_Update () -- {{{
 
     if (not D.profile.ShowDebuffsFrame) then
         return;
     end
 
+    -- This function cannot do anything if we are fighting
     if InCombatLockdown() then
+        -- if we are fighting, postpone the call
         D:AddDelayedFunctionCall (
         "UpdateMicroUnitFrameDisplay", self.MFsDisplay_Update,
         self);
         return false;
     end
 
-    D:GetUnitArray();
+    -- Get an up to date unit array if necessary
+    D:GetUnitArray(); -- this is the only place where GetUnitArray() is called directly
 
+    -- =======
+    --  Begin
+    -- =======
+
+    -- get the number of MUFs we should display
     local NumToShow = self:MFUsableNumber();
 
+
+    -- if we don't have all the MUFs needed then return, we are not ready
     if (self.Number < NumToShow) then
         self:Delayed_MFsDisplay_Update ();
         return false;
     end
 
+
     local MF = false;
     local i = 1;
     local Old_UnitShown = self.UnitShown;
+
 
     D:Debug("Update required: NumToShow = ", NumToShow);
 
     local Unit_Array_UnitToGUID = D.Status.Unit_Array_UnitToGUID;
     local Unit_Array            = D.Status.Unit_Array;
 
+
+    -- Scan unit array in display order and show the maximum until NumToShow is reached
+    -- The ID is set for all MUFs present in our unit array
     local Updated = 0;
     for i, Unit in ipairs(Unit_Array) do
 
@@ -295,7 +379,7 @@ function MicroUnitF:MFsDisplay_Update ()
         if MF then
             MF.ID = i;
 
-            if not MF.Shown and i <= NumToShow then
+            if not MF.Shown and i <= NumToShow then -- we got this unit in our group but it's hidden
 
                 MF.Shown = true;
                 self.UnitShown = self.UnitShown + 1;
@@ -303,21 +387,26 @@ function MicroUnitF:MFsDisplay_Update ()
                 Updated = Updated + 1;
 
                 D:ScheduleDelayedCall("Dcr_Update"..MF.CurrUnit, MF.UpdateWithCS, D.db.global.DebuffsFrameRefreshRate * (0.9 + Updated / D.db.global.DebuffsFramePerUPdate), MF);
+                --D:Debug("|cFF88AA00Show schedule for MUF", Unit, "UnitShown:", self.UnitShown);
             end
         else
+            --D:errln("showhide: no muf for", Unit); -- call delay display up
             self:Delayed_MFsDisplay_Update ();
         end
 
     end
 
+    -- hide remaining units
     if self.UnitShown > NumToShow then
 
-        for Unit, MF in  pairs(self.ExistingPerUNIT) do
+        for Unit, MF in  pairs(self.ExistingPerUNIT) do -- see all the MUF we ever created and show or hide them if there corresponding unit exists
 
-            if MF.Shown and (not Unit_Array_UnitToGUID[Unit] or MF.ID > NumToShow ) then
+            -- hide
+            if MF.Shown and (not Unit_Array_UnitToGUID[Unit] or MF.ID > NumToShow ) then -- we don't have this unit but its MUF is shown
 
+                -- clear debuff before hiding to avoid leaving 'ghosts' behind... that would reappear briefly when the unit comes back
                 if D.UnitDebuffed[MF.CurrUnit] then
-                    D.UnitDebuffed[MF.CurrUnit] = false;
+                    D.UnitDebuffed[MF.CurrUnit] = false; -- used by the live-list only
                     D.ForLLDebuffedUnitsNum = D.ForLLDebuffedUnitsNum - 1;
                 end
 
@@ -326,8 +415,10 @@ function MicroUnitF:MFsDisplay_Update ()
                 MF.PrevDebuff1Prio              = false;
                 D.Stealthed_Units[MF.CurrUnit]  = false;
 
+
                 MF.Shown = false;
                 self.UnitShown = self.UnitShown - 1;
+                --D:Debug("|cFF88AA00Hiding %d (%s), scheduling update in %f|r", i, MF.CurrUnit, D.db.global.DebuffsFrameRefreshRate * i);
                 Updated = Updated + 1;
                 D:ScheduleDelayedCall("Dcr_Update"..MF.CurrUnit, MF.Update, D.db.global.DebuffsFrameRefreshRate * (0.9 + Updated / D.db.global.DebuffsFramePerUPdate), MF);
                 MF.Frame:Hide();
@@ -336,12 +427,14 @@ function MicroUnitF:MFsDisplay_Update ()
         end
     end
 
+    -- manage to get what we show in the screen
     if self.UnitShown > 0 and Old_UnitShown ~= self.UnitShown then
         MicroUnitF:Place();
     end
 
     return true;
-end
+end -- }}}
+
 
 function MicroUnitF:Delayed_Force_FullUpdate ()
     if (D.profile.ShowDebuffsFrame) then
@@ -349,25 +442,29 @@ function MicroUnitF:Delayed_Force_FullUpdate ()
     end
 end
 
-function MicroUnitF:Force_FullUpdate ()
+function MicroUnitF:Force_FullUpdate () -- {{{
     if (not D.profile.ShowDebuffsFrame) then
         return false;
     end
 
+    -- This function cannot do anything if we are fighting
     if InCombatLockdown() then
+        -- if we are fighting, postpone the call
         D:AddDelayedFunctionCall (
         "Force_FullUpdate", self.Force_FullUpdate,
         self);
         return false;
     end
 
-    D.Status.SpellsChanged = GetTime();
+    D.Status.SpellsChanged = GetTime(); -- will force an update of all MUFs attributes
 
-    D.MicroUnitF.UnitsDebuffedInRange = 0;
+    D.MicroUnitF.UnitsDebuffedInRange = 0; -- reset this now since we are no longer able to maintain it.
     local i = 1;
     for Unit, MF in  pairs(self.ExistingPerUNIT) do
 
-            MF.UnitStatus = 0;
+        --if not MF.Debuffs[1] then
+            MF.UnitStatus = 0; -- reset status to force SetColor to update
+        --end
 
         MF.CenterFontString:SetTextColor(unpack(MF_colors["COLORCHRONOS"]));
 
@@ -378,38 +475,47 @@ function MicroUnitF:Force_FullUpdate ()
     end
 
     return true
-end
+end -- }}}
 
+
+-- Those set the scalling of the MUF container
+-- SACALING FUNCTIONS (MicroUnitF Children) {{{
 do
     local UIScale = 0;
     local FrameScale = 0;
 
-    local function TestMUFCorner(x, y, margin)
+    local function TestMUFCorner(x, y, margin) -- {{{
 
+        -- if the MUF is not horizontaly outside of the screen
         if not (x < 0 or x + margin > DC.ScreenWidth) then
             x = nil;
         end
 
+        -- if the MUF is not vertically outside of the screen
         if not (y < 0 or y + margin > DC.ScreenHeight) then
             y = nil;
         end
 
         return x, y;
-    end
+    end -- }}}
 
-    function MicroUnitF.prototype:IsOnScreen(xDelta, yDelta)
+    function MicroUnitF.prototype:IsOnScreen(xDelta, yDelta) -- {{{
 
+        -- frame relative position
         local left, bottom, width, height = self.Frame:GetRect();
 
+        -- we need to check just one corner (MUFs are fix-sized squares)
         return TestMUFCorner(left * FrameScale - xDelta, bottom * FrameScale - yDelta, width * FrameScale);
 
-    end
+    end -- }}}
 
-    function MicroUnitF:Place ()
+    -- Place the MUFs container according to its scale
+    function MicroUnitF:Place () -- {{{
 
         if self.UnitShown == 0 or self.DraggingHandle then return end
 
         if InCombatLockdown() then
+            -- if we are fighting, postpone the call
             D:AddDelayedFunctionCall (
             "MicroUnitFPlace", self.Place,
             self);
@@ -429,6 +535,7 @@ do
         current_x = current_x * FrameScale;
         current_y = current_y * FrameScale;
 
+        -- If executed for the very first time, then put it in the top right corner of the screen
         if (not saved_x or not saved_y) then
             saved_x =    (UIParent:GetWidth() * UIScale) - (UIParent:GetWidth() * UIScale) / 4;
             saved_y =    (UIParent:GetHeight() * UIScale) - (UIParent:GetWidth() * UIScale) / 5;
@@ -437,6 +544,8 @@ do
             D.profile.DebuffsFrameContainer_y = saved_y;
         end
 
+
+        -- test and fix handle's position if some MUFs are out of the screen
         local Handle_x_offset = 0;
         local Handle_y_offset = 0;
         local StickToRightOffest = 0;
@@ -445,8 +554,10 @@ do
         local x_out_arrays = {};
         local y_out_arrays = {};
 
-        if D.profile.DebuffsFrameStickToRight then
+
+        if D.profile.DebuffsFrameStickToRight then -- {{{
             local FirstLineNum = 0;
+            -- get the number of max unit per line/row
             if not D.profile.DebuffsFrameVerticalDisplay then
                 if self.UnitShown > D.profile.DebuffsFramePerline then
                     FirstLineNum = D.profile.DebuffsFramePerline;
@@ -457,9 +568,12 @@ do
                 else FirstLineNum = 1; end
             end
 
+            -- get the offset of the handle we need to apply in order to align the MUFs on the right
             StickToRightOffest = FrameScale * (FirstLineNum * (DC.MFSIZE + D.profile.DebuffsFrameXSpacing) - D.profile.DebuffsFrameXSpacing );
-        end
+        end -- }}}
 
+
+        -- get a list of all MUFs which position is *saved* outside of the screen (hence the current_y - saved_y)
         for i=1, self.UnitShown do
             local MF = self.ExistingPerUNIT[ Unit_Array[i] ];
 
@@ -468,14 +582,20 @@ do
             end
         end
 
+        -- sort those lists to find the extrems
         if #x_out_arrays then table.sort(x_out_arrays) end
         if #y_out_arrays then table.sort(y_out_arrays) end
 
+
+        -- test if there is no solution -- XXX cannot work
         if (x_out_arrays[1] and x_out_arrays[1] < 0 and  (x_out_arrays[#x_out_arrays] > DC.ScreenWidth))
             or (y_out_arrays[1] and y_out_arrays[1] < 0 and  (y_out_arrays[#y_out_arrays] > DC.ScreenHeight)) then
             D:Print(D:ColorText("WARNING: Your Micro-Unit-Frames' window is too big to fit entirely on your screen, you should change MUFs display settings (scale and/or disposition)! (Type /Decursive)", "FFFF0000"));
         end
 
+        --D:Debug("MicroUnitF:Place(), outliers:", x_out_arrays[1], x_out_arrays[#x_out_arrays], y_out_arrays[1], y_out_arrays[#x_out_arrays]);
+
+        -- x
         if x_out_arrays[1] then
             if x_out_arrays[1] < 0 then
                 Handle_x_offset = -  x_out_arrays[1];
@@ -484,6 +604,7 @@ do
             end
         end
 
+        -- y
         if y_out_arrays[1] then
             if y_out_arrays[1] < 0 then
                 Handle_y_offset = -  y_out_arrays[1];
@@ -492,9 +613,14 @@ do
             end
         end
 
+        --D:Debug("MicroUnitF:Place(), handle offset:", Handle_x_offset, Handle_y_offset);
+
+
+
         saved_x = saved_x + Handle_x_offset - StickToRightOffest;
         saved_y = saved_y + Handle_y_offset;
 
+        -- set to the scaled position
         self.Frame:ClearAllPoints();
         self.Frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", saved_x/FrameScale , saved_y/FrameScale);
         D:Debug("MUF Window position set");
@@ -502,7 +628,8 @@ do
         D.MFContainerHandle:ClearAllPoints();
         D.MFContainerHandle:SetPoint(self:GetHelperAnchor());
 
-        if floor(D.MFContainerHandle:GetTop() * FrameScale + 0.5) == floor(UIParent:GetTop() * UIScale + 0.5) then
+        -- if the handle is at the top of the screen it means it's overlaping the MUF, let's move the handle somewhere else.
+        if floor(D.MFContainerHandle:GetTop() * FrameScale + 0.5) == floor(UIParent:GetTop() * UIScale + 0.5) then -- if at top
 
             D.MFContainerHandle:ClearAllPoints();
             D.MFContainerHandle:SetPoint(self:GetHelperAnchor(true));
@@ -513,18 +640,26 @@ do
 
         return true
 
-    end
 
-    function MicroUnitF:SavePos ()
+    end -- }}}
+
+    -- Save the position of the frame without its scale
+    function MicroUnitF:SavePos () -- {{{
 
         if self.UnitShown == 0 then return end
 
+
         if self.Frame:IsVisible() then
+            -- We save the unscalled position (no problem if the sacale is changed behind our back)
             D.profile.DebuffsFrameContainer_x = self.Frame:GetEffectiveScale() * self.Frame:GetLeft();
             D.profile.DebuffsFrameContainer_y = self.Frame:GetEffectiveScale() * self.Frame:GetBottom();
             D:Debug("MUF pos:", D.profile.DebuffsFrameContainer_x, D.profile.DebuffsFrameContainer_y);
 
-            if D.profile.DebuffsFrameStickToRight then
+
+            -- if we choosed to align the MUF to the right then we have to add the
+            -- width of the first line to get the original position of the handle
+
+            if D.profile.DebuffsFrameStickToRight then -- {{{
 
                 local FirstLineNum;
 
@@ -543,21 +678,27 @@ do
                 end
 
                 D.profile.DebuffsFrameContainer_x = D.profile.DebuffsFrameContainer_x + self.Frame:GetEffectiveScale() * (FirstLineNum * (DC.MFSIZE + D.profile.DebuffsFrameXSpacing) - D.profile.DebuffsFrameXSpacing);
-            end
+            end -- }}}
 
+            --      D:Debug("Frame position saved");
             D:Debug("MUF pos saved:", D.profile.DebuffsFrameContainer_x, D.profile.DebuffsFrameContainer_y);
         end
 
-    end
+    end -- }}}
 end
 
-function MicroUnitF:SetScale (NewScale)
+-- set the scaling of the MUFs container according to the user settings
+function MicroUnitF:SetScale (NewScale) -- {{{
 
+    -- Setting the new scale
     self.Frame:SetScale(NewScale);
+    -- Place the frame adapting its position to the news cale
     self:Place ();
 
-end
+end -- }}}
+-- }}}
 
+-- Update the MUF of a given unitid
 function MicroUnitF:UpdateMUFUnit(Unitid, CheckStealth, o_auraUpdateInfo)
     if not D.profile.ShowDebuffsFrame then
         return;
@@ -572,37 +713,49 @@ function MicroUnitF:UpdateMUFUnit(Unitid, CheckStealth, o_auraUpdateInfo)
         return;
     end
 
+    -- get the MUF object
     local MF = self.UnitToMUF[unit];
 
     if (MF and MF.Shown) then
+        -- The MUF will be updated only every DebuffsFrameRefreshRate seconds at most
+        -- but we don't miss any event XXX note this can be the cause of slowdown if 25 or 40 players got debuffed at the same instant, DebuffUpdateRequest is here to prevent that since 2008-02-17
         if (not D:DelayedCallExixts("Dcr_Update"..unit)) then
             D.DebuffUpdateRequest = D.DebuffUpdateRequest + 1;
             D:ScheduleDelayedCall("Dcr_Update"..unit
                 , CheckStealth and MF.UpdateWithCS or MF.Update
                 , D.db.global.DebuffsFrameRefreshRate * (0.9 + D.DebuffUpdateRequest / D.db.global.DebuffsFramePerUPdate)
-                , MF
+                , MF --, o_auraUpdateInfo
             );
 
             D:Debug("Update scheduled for, ", unit, MF.ID);
 
-            return true;
+            return true; -- return value used to aknowledge that the function actually did something
         end
     else
         D:Debug("No MUF found for ", unit, Unitid);
     end
 end
 
+-- Event management functions
+-- MUF EVENTS (MicroUnitF children) (OnEnter, OnLeave, OnLoad, OnPreClick) {{{
 do
     local UnitGUID = _G.UnitGUID;
     local GetSpellInfo = _G.C_Spell and _G.C_Spell.GetSpellInfo or _G.GetSpellInfo;
     local GetSpellName = _G.C_Spell and _G.C_Spell.GetSpellName or function (spellId) return (GetSpellInfo(spellId)) end;
-    local ttHelpLines = {};
-    local TooltipUpdate = 0;
+    local ttHelpLines = {}; -- help tooltip text
+    local TooltipUpdate = 0; -- help tooltip change update check
     local ttNumLine = 2
     D.temp_tt_taint_debug = 0
 
     local tip = CreateFrame("GameTooltip", "DcrSecretTooltip", UIParent, "SharedTooltipTemplate")
     tip:SetClampedToScreen(true)
+
+
+    local tipRA = DC.RESTRICTED_AURAS and CreateFrame("GameTooltip", "DcrTopSecretTooltip", UIParent, "GameTooltipTemplate")
+
+    if tipRA then
+        tipRA:SetClampedToScreen(true)
+    end
 
     local function ShowMUFToolTip(unit, status, debuffs)
         tip:SetOwner(D.MFContainer, "ANCHOR_NONE")
@@ -616,9 +769,10 @@ do
 
         local playerLine = string.format("%s %s", icon or "", coloredUnitName)
 
-        tip:AddLine(playerLine)
-        tip:AddLine(status)
+        tip:AddLine(playerLine) -- raidIcon - class-colored name
+        tip:AddLine(status) -- MUF Status
 
+        -- add one line per debuff with the debuff name and it's application count if > 1
         if debuffs[1] then
             for _, Debuff in ipairs(debuffs) do
                 local s_color = Debuff.s_color
@@ -638,24 +792,43 @@ do
             end
         end
 
+        -- Display the tooltip
         tip:ClearAllPoints()
         tip:SetPoint(MicroUnitF:GetHelperAnchor(false, true))
         tip:Show()
         D.temp_tt_taint_debug = D.temp_tt_taint_debug + 1
 
-        if tip:GetTop() and floor(tip:GetTop() + 40) >= floor(UIParent:GetTop()) then
+        local wasAdjusted = false
+        -- if the tooltip is at the top of the screen it means it's overlaping the MUF, let's move the tooltip beneath the first MUF.
+        if tip:GetTop() and floor(tip:GetTop() + 40) >= floor(UIParent:GetTop()) then -- if at top (the default game tooltip has a kind of padding...)
             tip:ClearAllPoints();
             tip:SetPoint(MicroUnitF:GetHelperAnchor(true, true));
+            wasAdjusted = true
+        end
+
+        if tipRA then
+            tipRA:SetOwner(D.MFContainer, "ANCHOR_NONE")
+            tipRA:ClearAllPoints()
+            tipRA:SetUnitDebuff(unit, 1, "HARMFUL|RAID_PLAYER_DISPELLABLE") -- show the first dispellable debuff as decided by Blizzard
+            tipRA:SetPoint(not wasAdjusted and "BOTTOMLEFT" or "TOPLEFT", tip, not wasAdjusted and "BOTTOMRIGHT" or "TOPRIGHT", 3, 0)
+            tipRA:Show()
+
+            if tipRA:GetRight() and floor(tipRA:GetRight() + 40) >= floor(UIParent:GetRight()) then
+                tipRA:ClearAllPoints();
+                tipRA:SetPoint(not wasAdjusted and "BOTTOMRIGHT" or "TOPRIGHT", tip, not wasAdjusted and "BOTTOMLEFT" or "TOPLEFT", 3, 0)
+            end
         end
     end
 
-    function MicroUnitF:OnEnter(frame)
+    -- This function is responsible for showing the tooltip when the mouse pointer is over a MUF
+    -- it also handles Unstable Affliction detection and warning.
+    function MicroUnitF:OnEnter(frame) -- {{{
         D.Status.MouseOveringMUF = true;
 
         local MF = frame.Object;
         local Status;
 
-        local Unit = MF.CurrUnit;
+        local Unit = MF.CurrUnit; -- shortcut
         local TooltipText = "";
 
         local unitguid = UnitGUID(Unit);
@@ -669,16 +842,18 @@ do
 
         end
 
-        MF:Update(false, false, true);
-        MF:SetClassBorder();
+        MF:Update(false, false, true); -- will reset the color early and set the current status of the MUF
+        MF:SetClassBorder(); -- set the border if it wasn't possible at the time the unit was discovered
 
         if not Unit then
-            return;
+            return; -- If the user overs the MUF before it's completely initialized
         end
 
+        --Test for unstable affliction like spells
         if MF.Debuffs[1] then
             for i, Debuff in ipairs(MF.Debuffs) do
                 if Debuff.Type then
+                    -- Create a warning if an Unstable Affliction like spell is detected
                     if canaccessvalue(Debuff.Name) and DC.IS_HARMFULL_DEBUFF[Debuff.Name] then
                         D:Println("|cFFFF0000 ==> %s !!|r (%s)", Debuff.Name, D:MakePlayerName((D:PetUnitName(      Unit, true    ))));
                         D:SafePlaySoundFile(DC.DeadlyDebuffAlert);
@@ -688,12 +863,17 @@ do
         end
 
         if D.profile.AfflictionTooltips then
+            -- set UnitStatus text
             local StatusText = "";
 
+            -- removes the CHARMED_STATUS bit from Status, we don't need it
             Status = bit.band(MF.UnitStatus,  bit.bnot(CHARMED_STATUS));
 
+            -- set the status text, just translate the bitfield to readable text
             if Status == NORMAL then
-                StatusText = L["NORMAL"];
+                local restricted = D:AurasRestricted() and "?" or ""
+
+                StatusText = L["NORMAL"] .. restricted;
 
             elseif Status == ABSENT then
                 StatusText = L["ABSENT"]:format(Unit);
@@ -719,7 +899,9 @@ do
             ShowMUFToolTip(Unit, StatusText, MF.Debuffs)
         end
 
+        -- show a help text in the Game default tooltip
         if D.profile.DebuffsFrameShowHelp then
+            -- if necessary we will update the help tooltip text
             if (D.Status.SpellsChanged ~= TooltipUpdate and not D.Status.Combat) then
                 ttHelpLines = {};
                 local MouseButtons = D.db.global.MouseButtons;
@@ -739,23 +921,35 @@ do
             D:DisplayLQTGameTooltip(ttHelpLines, frame)
         end
 
-    end
+    end -- }}}
+
 
     local function cleanAndHideToolTip()
+        -- "clean" the tooltip to make sure the UI tooltip system is not trying
+        -- to recycle lines with secret values at some points later down the
+        -- road (just a guess to fix the "Blizzard_UIWidgetTemplateTextWithState.lua:35: attempt to perform arithmetic on local 'textHeight'" tainting issue, we'll see if it works...)
         tip:ClearLines()
         for i=1, ttNumLine, 1 do
             tip:AddLine(("cleanText_%d"):format(i))
         end
 
         tip:Hide()
+
+        if tipRA then
+            tipRA:Hide()
+        end
+
         D.temp_tt_taint_debug = D.temp_tt_taint_debug - 1
+        --[==[@debug@
+        D:Debug("ttt debug: ", D.temp_tt_taint_debug)
+        --@end-debug@]==]
     end
 
-    function MicroUnitF:OnLeave(frame)
+    function MicroUnitF:OnLeave(frame) -- {{{
         D.Status.MouseOveringMUF = false;
         cleanAndHideToolTip();
 
-    end
+    end -- }}}
 
     local keyTemplate = "|cFF11FF11%s|r-|cFF11FF11%s|r";
 
@@ -788,12 +982,14 @@ do
     end
 end
 
-function MicroUnitF:OnLoad(frame)
+
+function MicroUnitF:OnLoad(frame) -- {{{
     frame:SetScript("PreClick", self.OnPreClick);
     frame:SetScript("PostClick", self.OnPostClick);
 end
+-- }}}
 
-function MicroUnitF.OnPreClick(frame, Button)
+function MicroUnitF.OnPreClick(frame, Button) -- {{{
     D:Debug("Micro unit Preclicked: ", Button);
 
     local RequestedPrio;
@@ -827,41 +1023,59 @@ function MicroUnitF.OnPreClick(frame, Button)
 
     D:Debug("RequestedPrio:", RequestedPrio);
     if DC.RESTRICTED_AURAS and RequestedPrio and D:tcheckforval(D.Status.CuringSpellsPrio, RequestedPrio) then
+        -- The active aura slot cannot be inspected in 12.1, but the click's
+        -- configured cleansing priority is known. Remember it so every MUF can
+        -- display that action's cooldown before the player clicks another unit.
         D.Status.LastCureSpellPrio = RequestedPrio
     end
 
+    -- In Midnight, secret auras can leave the legacy MUF status at NORMAL
+    -- while Blizzard's AuraButton still handles a valid dispel click. The
+    -- addon cannot inspect that aura to distinguish a successful native cast
+    -- from an empty click, so the old message would be a false positive.
     if not DC.RESTRICTED_AURAS and frame.Object.UnitStatus == NORMAL and D:tcheckforval(D.Status.CuringSpellsPrio, RequestedPrio) then
 
         D:Println(L["HLP_NOTHINGTOCURE"]);
 
+        -- detect wrong button click and prepare for not-in-line-of-sight casting failures in coordination with CLEU (unavailable in MN)
     elseif (frame.Object.UnitStatus == AFFLICTED and frame.Object.Debuffs[1] and not frame.Object.Debuffs[1].secretMode) then
         local NeededPrio = D:GiveSpellPrioNum(frame.Object.Debuffs[1].Type);
-        local Unit = frame.Object.CurrUnit;
+        local Unit = frame.Object.CurrUnit; -- shortcut
 
+
+        -- there is no spell for the requested prio ? (no spell registered to this modifier+mousebutton)
         if modifier and RequestedPrio and not D:tcheckforval(D.Status.CuringSpellsPrio, RequestedPrio) then
 
             D:Debug("No spell registered for", RequestedPrio);
 
+            -- Get the priority that would have been requested without modifiers
             local RequestedPrioNoMod = D:tGiveValueIndex(D.db.global.MouseButtons, ButtonsString);
 
+            -- Get the spell bond to this priority
             local NoModSpell = D:tGiveValueIndex(D.Status.CuringSpellsPrio, RequestedPrioNoMod)
 
+            -- If there is one and it's a user customized macro
             if NoModSpell and D.Status.FoundSpells[NoModSpell][5] then
                 D:Debug("But spell used by", ButtonsString, "is a user nacro");
+                -- let the user use the modifiers he want without yelling at him
                 RequestedPrio = RequestedPrioNoMod;
             end
         end
 
-        if not DC.RESTRICTED_AURAS then
+        if not DC.RESTRICTED_AURAS then -- wrong button clicks detection is no longer possible
             if RequestedPrio and NeededPrio ~= RequestedPrio then
                 D:errln(L["HLP_WRONGMBUTTON"]);
                 if NeededPrio and MF_colors[NeededPrio] then
                     D:Println(L["HLP_USEXBUTTONTOCURE"], D:ColorText(DC.MouseButtonsReadable[ D.db.global.MouseButtons[NeededPrio] ], D:NumToHexColor(MF_colors[NeededPrio])));
+                    --[==[@debug@
+                else
+                    D:AddDebugText("Button wrong click info bug: NeededPrio:", NeededPrio, "Unit:", Unit, "RequestedPrio:", RequestedPrio, "Button clicked:", Button, "MF_colors:", unpack(MF_colors), "Debuff Type:", frame.Object.Debuffs[1].Type);
+                    --@end-debug@]==]
                 end
             elseif RequestedPrio and D.Status.HasSpell then
                 D.Status.ClickCastingWIP = true;
                 D:Debug("ClickCastingWIP")
-                D.Status.ClickedMF = frame.Object;
+                D.Status.ClickedMF = frame.Object; -- used to update the MUF on cast success and failure to know which unit is being cured
                 D.Status.ClickedMF.SPELL_CAST_SUCCESS = false;
                 local spell = D.Status.CuringSpells[frame.Object.Debuffs[1].Type];
 
@@ -870,19 +1084,29 @@ function MicroUnitF.OnPreClick(frame, Button)
             end
         end
     end
-end
+end -- }}}
 
 function MicroUnitF:OnPostClick(frame, button)
     D:Debug("Micro unit PostClicked");
     D.Status.ClickCastingWIP = false;
 end
 
-function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
+-- }}}
+
+-- }}}
+
+
+
+-- MicroUnitF NON STATIC METHODS {{{
+-- init a new micro frame (Call internally by :new() only)
+function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID) -- {{{
 
     D:Debug("Initializing MicroUnit object", Unit, "with FrameNum=", FrameNum, " and ID", ID);
 
+
+    -- set object default variables
     self.Parent             = Container;
-    self.ID                 = ID;
+    self.ID                 = ID; -- is set by te roaming updater
     self.FrameNum           = FrameNum;
     self.ToPlace            = true;
     self.Debuffs            = EMPTY_TABLE;
@@ -902,16 +1126,18 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
     self.LastAttribUpdate   = 0;
     self.CenterText         = false;
     self.PrevCenterText     = false;
-    self.Shown              = false;
+    self.Shown              = false; -- Setting this to true will broke the stick to right option
     self.UpdateCD           = 0;
     self.RaidTargetIcon     = false;
     self.PrevRaidTargetIndex= false;
 
+    -- if it's a pet make it a little bit smaller
     local petminus = 0;
     if Unit:find("pet") then
         petminus = 4;
     end
 
+    -- create the frame
     self.Frame  = CreateFrame ("Button", nil, self.Parent, "DcrMicroUnitTemplateSecure");
     self.CooldownFrame = CreateFrame ("Cooldown", nil, self.Frame, "DcrMicroUnitCDTemplate");
     self.CooldownFrame:SetHideCountdownNumbers(not DC.RESTRICTED_AURAS)
@@ -922,6 +1148,7 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
         self.CooldownFrame:SetSwipeColor(0, 0, 0, 0.75)
         self.CooldownFrame:Show()
     end
+
 
     if DC.RESTRICTED_AURAS then
         self.auraContainer = CreateFrame("AuraContainer", nil, self.Frame, "CustomAuraContainerTemplate")
@@ -936,22 +1163,29 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
         self.CooldownFrame:SetHeight(16 - petminus);
     end
 
+    -- outer texture (the class border)
+    -- Bottom side
     self.OuterTexture1 = self.Frame:CreateTexture(nil, "BORDER", nil, 1);
     self.OuterTexture1:SetPoint("BOTTOMLEFT", self.Frame, "BOTTOMLEFT", 0, 0);
     self.OuterTexture1:SetPoint("TOPRIGHT", self.Frame, "BOTTOMRIGHT",  0, 2);
 
+    -- left side
     self.OuterTexture2 = self.Frame:CreateTexture(nil, "BORDER", nil, 1);
     self.OuterTexture2:SetPoint("TOPLEFT", self.Frame, "TOPLEFT", 0, -2);
     self.OuterTexture2:SetPoint("BOTTOMRIGHT", self.Frame, "BOTTOMLEFT", 2, 2);
 
+    -- top side
     self.OuterTexture3 = self.Frame:CreateTexture(nil, "BORDER", nil, 1);
     self.OuterTexture3:SetPoint("TOPLEFT", self.Frame, "TOPLEFT", 0, 0);
     self.OuterTexture3:SetPoint("BOTTOMRIGHT", self.Frame, "TOPRIGHT", 0, -2);
 
+    -- right side
     self.OuterTexture4 = self.Frame:CreateTexture(nil, "BORDER", nil, 1);
     self.OuterTexture4:SetPoint("TOPRIGHT", self.Frame, "TOPRIGHT", 0, -2);
     self.OuterTexture4:SetPoint("BOTTOMLEFT", self.Frame, "BOTTOMRIGHT", -2, 2);
 
+
+    -- global texture
     self.Texture = self.Frame:CreateTexture(nil, "BACKGROUND", nil, 2);
     self.Texture:SetPoint("CENTER",self.Frame ,"CENTER",0,0)
     self.Texture:SetHeight(16 - petminus);
@@ -975,12 +1209,18 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
             border:SetColorTexture(1, 1, 1, 1)
             border:Show()
 
+            -- AuraButtons become inaccessible to addon code while auras are
+            -- secret. Configure the display completely inside Blizzard's
+            -- initializeFrame callback and update only the container later.
             ab:ClearDispelTypeTextures()
             ab:AddDispelTypeTexture(border, options)
         end
 
         local setButton = function(ab, prio)
             setAuraButtonCommonSettings(ab,
+            -- Lower numeric values are higher Decursive priorities. Put those
+            -- AuraButtons above lower-priority matches when several dispel
+            -- types are present on the same unit.
             9 - prio,
             {
                 showIcon = false,
@@ -992,6 +1232,7 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
             })
         end
 
+        -- Add aura slot to restore stealth indicator
         c:AddAuraSlot(
         "DCR_STEALTH_INDICATOR",
         "HELPFUL",
@@ -1012,6 +1253,10 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
         }
         )
 
+
+        -- Create one native slot per possible cleansing-spell priority. Empty
+        -- candidate maps hide unused priorities. Slots are created in reverse
+        -- order as a second, deterministic draw-order safeguard.
         local filters = D:GetAuraCandidateFiltersByPrio(Unit, self.UnitClass)
         for prio = 7, 1, -1 do
             local slotPrio = prio
@@ -1020,6 +1265,8 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
 
             c:AddAuraSlot(
                 slotKey,
+                -- since we have one per type we do not need to rely on the RAID filter (dispellable by player), let Decursive's config take over.
+                -- There is also the DISPELLABLE filter which may be useful not sure: https://warcraft.wiki.gg/wiki/API:AuraContainer_AddAuraSlot
                 "HARMFUL",
                 {
                     sortMethod = 0,
@@ -1037,82 +1284,119 @@ function MicroUnitF.prototype:init(Container, Unit, FrameNum, ID)
         c:SetEnabled(true)
     end
 
+    -- inner Texture (Charmed special texture)
     self.InnerTexture = self.Frame:CreateTexture(nil, "OVERLAY", nil, 6);
     self.InnerTexture:SetPoint("TOPRIGHT",self.Frame ,"TOPRIGHT",0,0);
     self.InnerTexture:SetHeight(7 - petminus);
     self.InnerTexture:SetWidth(7 - petminus);
     self.InnerTexture:SetColorTexture(unpack(MF_colors[CHARMED_STATUS]));
 
+    -- CenterText Font string
     self.CenterFontString = self.Frame:CreateFontString(nil, "ARTWORK", "DcrMicroUnitChronoFont");
     self.CenterFontString:SetFont(DC.NumberFontFileName, 12.2, "THICKOUTLINE, MONOCHROME")
     self.CenterFontString:SetPoint("CENTER",self.Frame ,"CENTER",1.6,0)
     self.CenterFontString:SetPoint("BOTTOM",self.Frame ,"BOTTOM",0,1)
     self.CenterFontString:SetTextColor(unpack(MF_colors["COLORCHRONOS"]));
 
+    -- raid target icon, it's a FontString in which we use the |t texture formater as it's
+    -- the only way to set a secret texture (formating a secret string as a texture path is rejected...)
     self.RaidIconTexture = self.Frame:CreateFontString(nil, "OVERLAY", "DcrMicroUnitRaidIconFont");
     self.RaidIconTexture:SetPoint("CENTER",self.Frame ,"CENTER",3,9)
+    -- setting an explicit size to the fontString makes it glitch when it's scaled down...
+    --self.RaidIconTexture:SetHeight(16 - petminus);
+    --self.RaidIconTexture:SetWidth(16 - petminus);
 
+
+    -- a reference to this object
     self.Frame.Object = self;
 
+    -- register events
     self.Frame:RegisterForClicks("AnyUp");
     self.Frame:SetFrameStrata("MEDIUM");
 
+    -- set the frame attributes
     self:UpdateAttributes(Unit);
 
+    -- once the MF frame is set up, schedule an event to show it
     MicroUnitF:Delayed_MFsDisplay_Update();
-end
+end -- }}}
+
 
 function MicroUnitF.prototype:Update(SkipSetColor, SkipDebuffs, CheckStealth, o_auraUpdateInfo)
+
+
 
     local MF = self;
     local ActionsDone = 0;
 
     local Unit = MF.CurrUnit;
 
+    -- The unit is the same but the name isn't... (check for class change)
     if MF.CurrUnit == Unit and D.Status.Unit_Array_UnitToGUID[self.CurrUnit] ~= self.UnitGUID then
         if MF:SetClassBorder() then
-            ActionsDone = ActionsDone + 1;
+            ActionsDone = ActionsDone + 1; -- count expensive things done
         end
+        -- if the guid changed we really need to rescan the unit!
         SkipSetColor = false; SkipDebuffs = false; CheckStealth = true;
+        --[==[@debug@
+        D:Debug("|cFF00CC00MUF:Update(): Guid change rescanning", Unit, "|r");
+        --@end-debug@]==]
     end
 
+    -- Update the frame attributes if necessary (Spells priority,  unit id changes, or color config changed)
     if (D.Status.SpellsChanged ~= MF.LastAttribUpdate ) then
+        --D:Debug("Attributes update required: ", MF.ID);
         if (MF:UpdateAttributes(Unit, true)) then
-            ActionsDone = ActionsDone + 1;
-            SkipSetColor = false; SkipDebuffs = false;
+            ActionsDone = ActionsDone + 1; -- count expensive things done
+            SkipSetColor = false; SkipDebuffs = false; -- if some attributes were updated then update the rest
         end
     end
+
 
     if (not SkipSetColor) then
         if (not SkipDebuffs) then
+            -- get the manageable debuffs of this unit
             MF:SetDebuffs(o_auraUpdateInfo);
+            --D:Debug("Debuff set for ", MF.ID);
             if CheckStealth then
-                D.Stealthed_Units[MF.CurrUnit] = D:CheckUnitStealth(MF.CurrUnit);
+                D.Stealthed_Units[MF.CurrUnit] = D:CheckUnitStealth(MF.CurrUnit); -- update stealth status
+                --              D:Debug("MF:Update(): Stealth status checked as requested.");
             end
         end
 
         if (MF:SetColor()) then
-            ActionsDone = ActionsDone + 1;
+            ActionsDone = ActionsDone + 1; -- count expensive things done
         end
     end
 
     return ActionsDone;
 end
 
+
 function MicroUnitF.prototype:UpdateWithCS(o_auraUpdateInfo)
-    self:Update(false, false, true, o_auraUpdateInfo);
+    self:Update(false, false, true, o_auraUpdateInfo); -- o_auraUpdateInfo is not used for now XXX
 end
 
 function MicroUnitF.prototype:UpdateSkippingSetBuf()
     self:Update(false, true);
 end
 
+-- UPDATE attributes (Spells and Unit) {{{
+
+
+
 do
+    -- used to tell if we changed something to improve performances.
+    -- Each attribute change trigger an event...
     local ReturnValue = false;
     local tmp;
+    -- this updates the sttributes of a MUF's frame object
     function MicroUnitF.prototype:SetUnstableAttribute(attribute, value)
         self.Frame:SetAttribute(attribute, value);
         self.usedAttributes[attribute] = self.LastAttribUpdate;
+        --[==[@debug@
+        D:Debug("SetUnstableAttribute", attribute, value);
+        --@end-debug@]==]
     end
 
     function MicroUnitF.prototype:CleanDefuncUnstableAttributes()
@@ -1127,11 +1411,12 @@ do
 
     function MicroUnitF.prototype:UpdateAttributes(Unit, DoNotDelay)
 
+        -- Delay the call if we are fighting
         if InCombatLockdown() then
             if not DoNotDelay then
                 D:AddDelayedFunctionCall (
-                "MicroUnit_" .. Unit,
-                self.UpdateAttributes, self, Unit);
+                "MicroUnit_" .. Unit,                   -- UID
+                self.UpdateAttributes, self, Unit);     -- function call
             end
             return false;
         end
@@ -1142,6 +1427,7 @@ do
             self.usedAttributes = {};
         end
 
+        -- if the unit is not set
         if not self.CurrUnit then
             self.Frame:SetAttribute("unit", Unit);
 
@@ -1149,19 +1435,25 @@ do
                 self.auraContainer:SetUnit(Unit)
             end
 
+            -- UnitToMUF[] can only be set when out of fight so it remains
+            -- coherent with what is displayed when groups are changed during a
+            -- fight
+
             MicroUnitF.UnitToMUF[Unit] = self;
             self.CurrUnit = Unit;
 
             self:SetClassBorder();
 
+            -- set the return value because we did something expensive
             ReturnValue = self;
         end
 
         if (D.Status.SpellsChanged == self.LastAttribUpdate) then
-            return ReturnValue;
+            return ReturnValue; -- nothing changed
         end
 
         if self.auraContainer then
+            -- update debuff indicator
             if self.auraSlotKeys then
                 local filters = D:GetAuraCandidateFiltersByPrio(Unit, self.UnitClass)
                 for prio, slotKey in ipairs(self.auraSlotKeys) do
@@ -1172,6 +1464,7 @@ do
                 end
             end
 
+            -- update stealth indicator
             self.auraContainer:SetAuraSlotCandidateFilters(
             "DCR_STEALTH_INDICATOR",
             {
@@ -1180,27 +1473,34 @@ do
 )
         end
 
-        if self.LastAttribUpdate == 0 then
+        -- D:Debug("UpdateAttributes() executed");
+
+        if self.LastAttribUpdate == 0 then -- only once
+            -- set the mouse left-button actions on all modifiers
             self.Frame:SetAttribute("*type1", "macro");
             self.Frame:SetAttribute("ctrl-type1", "macro");
             self.Frame:SetAttribute("alt-type1", "macro");
             self.Frame:SetAttribute("shift-type1", "macro");
 
+            -- set the mouse right-button actions on all modifiers
             self.Frame:SetAttribute("*type2", "macro");
             self.Frame:SetAttribute("ctrl-type2", "macro");
             self.Frame:SetAttribute("alt-type2", "macro");
             self.Frame:SetAttribute("shift-type2", "macro");
 
+            -- set the mouse middle-button actions on all modifiers
             self.Frame:SetAttribute("*type3", "macro");
             self.Frame:SetAttribute("ctrl-type3", "macro");
             self.Frame:SetAttribute("alt-type3", "macro");
             self.Frame:SetAttribute("shift-type3", "macro");
 
+            -- set the mouse 4th-button actions on all modifiers
             self.Frame:SetAttribute("*type4", "macro");
             self.Frame:SetAttribute("ctrl-type4", "macro");
             self.Frame:SetAttribute("alt-type4", "macro");
             self.Frame:SetAttribute("shift-type4", "macro");
 
+            -- set the mouse 4th-button actions on all modifiers
             self.Frame:SetAttribute("*type5", "macro");
             self.Frame:SetAttribute("ctrl-type5", "macro");
             self.Frame:SetAttribute("alt-type5", "macro");
@@ -1209,8 +1509,10 @@ do
 
         local MouseButtons = D.db.global.MouseButtons;
 
+
         self:SetUnstableAttribute(MouseButtons[#MouseButtons - 1]:format("macrotext"), ("/target %s"):format(Unit));
         self:SetUnstableAttribute(MouseButtons[#MouseButtons    ]:format("macrotext"), ("/focus %s"):format(Unit));
+
 
         local FoundSpells = D.Status.FoundSpells;
         local ReversedCureOrder = D.Status.ReversedCureOrder;
@@ -1222,16 +1524,19 @@ do
             end
         end
 
+
+        -- clean unused attributes...
         self:CleanDefuncUnstableAttributes();
 
         self.Debuff1Prio = false;
 
+        -- the update timestamp
         self.LastAttribUpdate = D.Status.SpellsChanged;
         return self;
     end
-end
+end -- }}}
 
-function MicroUnitF.prototype:SetDebuffs(o_auraUpdateInfo)
+function MicroUnitF.prototype:SetDebuffs(o_auraUpdateInfo) -- {{{
 
     self.Debuffs, self.IsCharmed = D:UnitCurableDebuffs(self.CurrUnit);
 
@@ -1241,16 +1546,28 @@ function MicroUnitF.prototype:SetDebuffs(o_auraUpdateInfo)
         self.Debuff1Prio                = false;
         self.PrevDebuff1Prio            = false;
     end
-end
+end -- }}}
+
 
 function MicroUnitF.prototype:IsDebuffed()
+     -- due to deffered calls the unit debuffs table to which .Debuffs refers
+     -- might be emptied before it's actually used.
     return self.Debuffs[1] and true or false;
 end
 
+-- SetColor and SetClassBorder {{{
 do
+    --[=[
+    --      This closure is responsible for setting all the textures of a MUF object:
+    --          - The main color
+    --          - Showing/Hiding the charmed alert square
+    --          - The Alpha of the center and borders
+    --      This closure also set the Status of the MUF that will be used in the tooltip
+    --]=]
     local DebuffType, Unit, PreviousStatus, BorderAlpha, Class, ClassColor, ReturnValue, RangeStatus, Alpha, PrioChanged, Time, Status;
     local profile = {};
 
+    -- global access optimization
     local IsSpellInRange    = D.IsSpellInRange;
     local IsItemInRange     = _G.C_Item and _G.C_Item.IsItemInRange or _G.IsItemInRange;
     local IsUsableItem      = _G.C_Item and _G.C_Item.IsUsableItem or _G.IsUsableItem;
@@ -1290,6 +1607,8 @@ do
         local spellID = spellData and spellData[2]
 
         if spellID and spellID > 0 then
+            -- Ignore the global cooldown: the grid should only be shaded when
+            -- the last cleansing action itself cannot be used yet.
             MF.CooldownFrame:SetCooldownFromDurationObject(C_Spell.GetSpellCooldownDuration(spellID, true), true)
         elseif spellID and spellID < 0 then
             CooldownFrame_Set(MF.CooldownFrame, GetItemCooldown(-spellID))
@@ -1301,7 +1620,7 @@ do
         MF.NativeCooldownUpdate = Status.UpdateCooldown
     end
 
-    function MicroUnitF.prototype:SetColor()
+    function MicroUnitF.prototype:SetColor() -- {{{
 
         profile = D.profile;
         Status  = D.Status;
@@ -1310,8 +1629,10 @@ do
             UpdateMidnightCooldown(self)
         end
 
+        -- register default alpha of the border
         BorderAlpha =  profile.DebuffsFrameElemBorderAlpha;
 
+        -- register local variables
         DebuffType = false;
         ReturnValue = false;
         Unit = self.CurrUnit;
@@ -1319,6 +1640,10 @@ do
 
         local debuff_1 = self.Debuffs[1]
 
+
+        -- D:Debug("in set color", Unit, Status.CenterTextDisplay) TODO: -- optimize when this function is called, with UNIT_AURA, we no longer need to call it several times/s...
+
+        -- if unit not available, if a unit cease to exist (this happen often for pets)
         if not UnitExists(Unit) then
             if PreviousStatus ~= ABSENT then
                 self.Color = MF_colors[ABSENT];
@@ -1329,6 +1654,7 @@ do
                 end
             end
 
+            -- UnitIsVisible() behavior is not 100% reliable so we also use UnitLevel() that will return -1 when the Unit is too far...
         elseif not UnitIsVisible(Unit) or UnitLevel(Unit) < 1 then
             if PreviousStatus ~= FAR then
                 self.Color = MF_colors[FAR];
@@ -1341,6 +1667,7 @@ do
             end
 
         else
+            -- If the Unit is visible
             if profile.Show_Stealthed_Status and D.Stealthed_Units[Unit] and not debuff_1 then
                 if PreviousStatus ~= STEALTHED then
                     self.Color = MF_colors[STEALTHED];
@@ -1352,6 +1679,7 @@ do
                     end
                 end
 
+                -- if unit is blacklisted
             elseif Status.Blacklisted_Array[Unit] then
                 if PreviousStatus ~= BLACKLISTED then
                     self.Color = MF_colors[BLACKLISTED];
@@ -1363,16 +1691,22 @@ do
                     end
                 end
 
+                -- if the unit has some debuffs we can handle
             elseif debuff_1 then
                 DebuffType = debuff_1.Type;
 
-                self.Color = MF_colors[self.Debuff1Prio];
+                self.Color = MF_colors[self.Debuff1Prio]; -- so people can play with the color settings (don't put it after the if).
                 if self.PrevDebuff1Prio ~= self.Debuff1Prio then
                     self.PrevDebuff1Prio = self.Debuff1Prio;
                     PrioChanged = true;
                 end
 
-                if Status.CuringSpells[DebuffType] then
+
+                -- Test if the spell we are going to use is in range
+                -- Some time can elaps between the instant the debuff is detected and the instant it is shown.
+                -- Between those instants, a reconfiguration can happen (pet dies or some spells become unavailable)
+                -- So we test before calling this api that we can still cure this debuff type
+                if Status.CuringSpells[DebuffType] then -- so this will fail on MN as we cannot know the type and thus the spell except for the charm type but this will work for classes that have only one dubuff cleansing ability
                     SpellID = Status.FoundSpells[Status.CuringSpells[DebuffType]][2];
                     RangeStatus = SpellID > 0 and IsSpellInRange(Status.CuringSpells[DebuffType], Unit) or D:isItemUsable(-1 * SpellID) and IsItemInRange(-1 * SpellID, Unit);
                 else
@@ -1389,13 +1723,17 @@ do
                             self.CooldownFrame:SetCooldownFromDurationObject(C_Spell.GetSpellCooldownDuration(Status.CuringSpells[DebuffType]));
                         end
                     else
+                        --D:Debug("SetColor(): setting interface cooldown for ", -1 * SpellID, "GetItemCooldown:",  GetItemCooldown(-1 * SpellID));
                         CooldownFrame_Set (self.CooldownFrame, GetItemCooldown(-1 * SpellID));
                     end
                     self.UpdateCD = Time;
                 end
 
+                -- update the CenterText
+
                 local centerAccess = canaccessvalue(self.CenterText)
 
+                --if profile.DebuffsFrameChrono and self.Debuffs[1].ExpirationTime then
                 if profile.CenterTextDisplay ~= '4_NONE' then
 
                     if centerAccess then
@@ -1407,7 +1745,8 @@ do
                         if Status.CenterTextDisplay == '2_TELAPSED' then
                             self.CenterText = floor(debuff_1.Duration - (debuff_1.ExpirationTime - Time));
 
-                            if self.CenterText ~= self.PrevCenterText then
+                            if self.CenterText ~= self.PrevCenterText then -- do not unecessarily compute the final displayed string
+                                --D:Debug('center text update');
                                 self.CenterFontString:SetText( ((self.CenterText < 60) and self.CenterText or (floor(self.CenterText / 60) .. "\'") ));
                             end
                         elseif debuff_1.ExpirationTime > 0 then
@@ -1432,6 +1771,7 @@ do
                             or
                             (appAccess and self.CenterText > 0 and self.CenterText or "")
 
+
                         if not appAccess or self.CenterText ~= self.PrevCenterText then
                             self.CenterFontString:SetText(appCount);
                         end
@@ -1449,12 +1789,17 @@ do
                         self.PrevRaidTargetIndex = index
                     end
                 else
+                    -- string.format and FontString:SetText can forward the
+                    -- secret texture index to Blizzard without inspecting it.
+                    -- Do not retain the secret value for a later comparison.
                     local icon = string.format("|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_%d:11:11|t ", index)
                     self.RaidIconTexture:SetText(icon);
                     self.RaidTargetIcon = -1
                     self.PrevRaidTargetIndex = -1
                 end
 
+
+                -- set the status according to RangeStatus
                 if (not RangeStatus or RangeStatus == 0) then
                     Alpha = 0.40;
                     self.UnitStatus = AFFLICTED_NIR;
@@ -1464,6 +1809,7 @@ do
                     BorderAlpha = 1;
                 end
             elseif PreviousStatus ~= NORMAL then
+                -- the unit has nothing special, set the status to normal
                 self.Color = MF_colors[NORMAL];
                 self.UnitStatus = NORMAL;
                 if self.CenterText then
@@ -1477,8 +1823,9 @@ do
                     self.PrevRaidTargetIndex = false;
                 end
 
+                -- if the previous status was FAR, trigger a full rescan of the unit (combat log event does not report events for far away units)
                 if PreviousStatus == FAR then
-                    D.MicroUnitF:UpdateMUFUnit(self.CurrUnit, true);
+                    D.MicroUnitF:UpdateMUFUnit(self.CurrUnit, true); -- this is able to deal when a lot of update queries
                 end
             end
         end
@@ -1487,6 +1834,11 @@ do
             BorderAlpha = 0;
         end
 
+
+        -- set the class border color when needed (the class is unknown and the unit exists or the unit name changed)
+        --self:SetClassBorder();
+
+        -- set the alpha of the border if necessary
         if self.BorderAlpha ~= BorderAlpha then
             self.OuterTexture1:SetAlpha(BorderAlpha);
             self.OuterTexture2:SetAlpha(BorderAlpha);
@@ -1495,19 +1847,30 @@ do
 
             self.BorderAlpha = BorderAlpha;
 
+            -- set this to true because we just did something expensive...
             ReturnValue = true;
+            --D:Debug("border alpha set");
         end
 
+
+        -- Add the charm status to the bitfield (note that it's treated separatly because it's shown even if the unit is not afflicetd by anything we can cure)
         if self.IsCharmed then
             self.UnitStatus = bor(self.UnitStatus, CHARMED_STATUS);
         end
 
-        if not DebuffType then
+        -- if the unit is not afflicted or too far set the color to a lower alpha
+        if not DebuffType then -- if DebuffType was not set, it means that the unit is too far
             Alpha = self.Color[4] * profile.DebuffsFrameElemAlpha;
             self.PrevDebuff1Prio = false;
         end
 
-        if self.UnitStatus ~= PreviousStatus or self.NormalAlpha ~= profile.DebuffsFrameElemAlpha or PrioChanged then
+
+        -- Apply the colors and alphas only if necessary
+        --      The MUF status changed
+        --      The user changed the defaultAlpha
+        --      The priority (and thus the color) of the first affliction changed
+        if self.UnitStatus ~= PreviousStatus or self.NormalAlpha ~= profile.DebuffsFrameElemAlpha or PrioChanged then-- or self.FirstDebuffType ~= DebuffType) then
+
 
             if band(PreviousStatus, AFFLICTED)~=0 then
                 MicroUnitF.UnitsDebuffedInRange =  MicroUnitF.UnitsDebuffedInRange - 1;
@@ -1530,54 +1893,84 @@ do
 
             if PrioChanged then PrioChanged = false; end
 
+            --[==[@debug@
+            D:Debug('Setting MUF texture color...');
+            --@end-debug@]==]
+            -- Set the main texture
             self.Texture:SetColorTexture(self.Color[1], self.Color[2], self.Color[3], Alpha);
 
             if DC.RESTRICTED_AURAS and debuff_1 and debuff_1.secretMode and debuff_1.s_color then
                 local color = debuff_1.s_color
                 self.Texture:SetColorTexture(color.r, color.g, color.b, Alpha);
             end
+            --self.Texture:SetAlpha(Alpha);
+            --[==[@debug@
+            D:Debug('Setting MUF texture color... done');
+            --@end-debug@]==]
 
+
+
+            -- Show the charmed alert square
             if self.IsCharmed then
                 self.InnerTexture:Show();
             else
                 self.InnerTexture:Hide();
             end
 
+            --D:Debug("Color Applied, MUF Status:", self.UnitStatus);
+
+
+            -- save the current global status
             self.NormalAlpha = profile.DebuffsFrameElemAlpha;
             self.FirstDebuffType = DebuffType;
 
+            -- set this to true because we just did something expensive...
             ReturnValue = true;
         end
 
         return ReturnValue;
 
-    end
+    end -- }}}
 
-    function MicroUnitF.prototype:SetClassBorder()
+    function MicroUnitF.prototype:SetClassBorder() -- {{{
+        --D:Debug("SetClassBorder called ", D.Status.Unit_Array_UnitToGUID[self.CurrUnit] , self.UnitGUID);
         ReturnValue = false;
         if (D.profile.DebuffsFrameElemBorderShow and (D.Status.Unit_Array_UnitToGUID[self.CurrUnit] ~= self.UnitGUID or (not self.UnitClass and UnitExists(self.CurrUnit)))) then
 
+            -- Get the GUID of this unit
             self.UnitGUID = D.Status.Unit_Array_UnitToGUID[self.CurrUnit];
 
-            if self.UnitGUID then
+            if self.UnitGUID then -- can be nil because of focus...
+                -- Get its class
                 local maybeSecretClass = select(2, UnitClass(self.CurrUnit))
+                --[==[@debug@
+                if not canaccessvalue(maybeSecretClass) then D:Debug("class is secret for unit", self.CurrUnit) end
+                --@end-debug@]==]
                 Class = canaccessvalue(maybeSecretClass) and maybeSecretClass or false
             else
                 Class = false;
             end
 
+            -- if the class changed
             if (Class and Class ~= self.UnitClass) then
                 ClassColor = DC.ClassesColors[Class];
+                -- update the border color (the four borders)
                 self.OuterTexture1:SetColorTexture(  unpack(ClassColor) );
                 self.OuterTexture2:SetColorTexture(  unpack(ClassColor) );
                 self.OuterTexture3:SetColorTexture(  unpack(ClassColor) );
                 self.OuterTexture4:SetColorTexture(  unpack(ClassColor) );
 
+                -- save the class for futur reference
                 self.UnitClass = Class;
 
+                -- set this to true because we just did something expensive...
                 ReturnValue = true;
 
+                -- TODO: reset class filters here iff Blizzard losens restrictions on excluded spellIDs but it won't happen so jsut do nothing
+
+                --D:Debug("Class '%s' set for '%s'", Class, self.CurrUnit);
             elseif not Class and self.UnitClass then
+                -- if the class is not available, set it to false so this test will be done again and again until a class is found
                 self.UnitClass = false;
                 BorderAlpha = 0;
                 self.OuterTexture1:SetAlpha(BorderAlpha);
@@ -1588,40 +1981,56 @@ do
                 self.BorderAlpha = BorderAlpha;
 
                 ReturnValue = true;
+                --D:Debug("Class of unit %s is Nil", self.CurrUnit);
             end
         end
         return ReturnValue;
-    end
+    end -- }}}
 
-end
+end -- }}}
+
+
+
+
+-- }}}
 
 do
-    local MicroFrameUpdateIndex = 1;
+    local MicroFrameUpdateIndex = 1; -- MUFs are not updated all together
     local NumToShow, ActionsDone, Unit, MF, pass, UnitNum;
-    function D:DebuffsFrame_Update()
+    -- updates the micro frames if needed (called regularly by ACE event, changed in the option menu)
+    function D:DebuffsFrame_Update() -- {{{
 
         local Unit_Array = self.Status.Unit_Array;
         local UnitToGUID = self.Status.Unit_Array_UnitToGUID;
 
-        UnitNum = self.Status.UnitNum;
+        UnitNum = self.Status.UnitNum; -- we need to go through all the units to set MF.ID properly
         NumToShow = ((MicroUnitF.MaxUnit > UnitNum) and UnitNum or MicroUnitF.MaxUnit);
 
-        ActionsDone = 0;
+        ActionsDone = 0; -- used to limit the maximum number of consecutive UI actions
 
+
+        -- we don't check all the MUF at each call, only some of them (changed in the options)
         for pass = 1, self.db.global.DebuffsFramePerUPdate do
 
+            -- When all frames have been updated, go back to the first
             if (MicroFrameUpdateIndex > UnitNum) then
                 MicroFrameUpdateIndex = 1;
+                -- self:Debug("last micro frame updated,,:: %d", #self.Status.Unit_Array);
             end
 
+            -- get a unit
             Unit = Unit_Array[MicroFrameUpdateIndex];
 
+            -- should never fire unless the player choosed to ignore everything or something is wrong somewhere in the code
             if not Unit then
+                --self:Debug("Unit is nil :/");
                 return false;
             end
 
+            -- get its MUF
             MF = MicroUnitF.ExistingPerUNIT[Unit];
 
+            -- if no MUF then create it (All MUFs are created here)
             if (not MF) then
                 if not InCombatLockdown() then
                     MF = MicroUnitF:Create(Unit, MicroFrameUpdateIndex);
@@ -1629,7 +2038,15 @@ do
                 end
             end
 
+            -- place the MUF ~right where it belongs~
             if MF and MF.ToPlace ~= MicroFrameUpdateIndex and not InCombatLockdown() then
+
+                --sanity check
+                --[[
+                if MicroFrameUpdateIndex ~= MF.ID then
+                D:AddDebugText("DebuffsFrame_Update(): MicroFrameUpdateIndex ~= MF.ID", MicroFrameUpdateIndex, MF.ID, Unit, MF.CurrUnit, "ToPlace:", MF.ToPlace);
+                end
+                --]]
 
                 MF.ToPlace = MicroFrameUpdateIndex;
 
@@ -1639,38 +2056,64 @@ do
                     MF.Frame:Show();
                 end
 
+                -- test for GUID change and force a debuff update in this case
                 if UnitToGUID[MF.CurrUnit] ~= MF.UnitGUID then
-                    MF.UpdateCountDown = 0;
+                    MF.UpdateCountDown = 0; -- will force MF:Update() to be called
+                    --[==[@debug@
+                    --D:Println("|cFFFFAA55GUID change detected while placing for |r", MicroFrameUpdateIndex, UnitToGUID[MF.CurrUnit], MF.UnitGUID );
+                    --@end-debug@]==]
                 end
 
                 ActionsDone = ActionsDone + 1;
             end
 
+            -- update the MUF attributes and its colors -- this is done by an event handler now (buff/debuff received...) except when the unit has a debuff and is in range
             if MF and MicroFrameUpdateIndex <= NumToShow then
                 if not (MF.Debuffs[1] or MF.IsCharmed) and MF.UpdateCountDown ~= 0 then
                     MF.UpdateCountDown = MF.UpdateCountDown - 1;
-                else
-                    ActionsDone = ActionsDone + MF:Update(false, true);
+                else -- if MF.Debuffs or MF.IsCharmed or MF.UpdateCountDown == 0
+                    ActionsDone = ActionsDone + MF:Update(false, true);--, not ((MF.Debuffs or MF.IsCharmed) and MF.UnitStatus ~= AFFLICTED)); -- we rescan debuffs if the unit is not in spell range XXX useless now since we rescan everyone every second
                     MF.UpdateCountDown = 3;
                 end
             end
 
+            -- we are done for this frame, go to te next
             MicroFrameUpdateIndex = MicroFrameUpdateIndex + 1;
 
+            -- don't update more than 5 MUF in a row
+            -- don't loop when reaching the end, wait for the next call (useful when less MUFs than PerUpdate)
             if (ActionsDone > 5 or pass == UnitNum) then
+                --self:Debug("Max actions count reached");
                 break;
             end
 
         end
-    end
+        --    end
+    end -- }}}
 end
 
-function D:GiveSpellPrioNum (Type)
+-- This little function returns the priority of the spell corresponding to an affliction type (one spell can be used for several types)
+function D:GiveSpellPrioNum (Type) -- {{{
     return D.Status.CuringSpellsPrio[D.Status.CuringSpells[Type]];
-end
+end -- }}}
+
+
+
+
+
+
+
+
+-- old unused variables and functions
+-- UNUSED STUFF {{{
+-- Micro Frame Events, useless for now
+
+
 
 function MicroUnitF:OnAttributeChanged(self, name, value)
     D:Debug("Micro unit", name, "AttributeChanged to", value);
 end
 
-T._LoadedFiles["Dcr_DebuffsFrame.lua"] = "2.9.0-RC4";
+T._LoadedFiles["Dcr_DebuffsFrame.lua"] = "2.9.0-RC5";
+
+-- Heresy

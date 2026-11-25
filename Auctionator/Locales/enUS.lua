@@ -36,6 +36,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIG_CANCELLING_CATEGORY"] = "Cancelling"
   L["CONFIG_CANCELLING_TEXT"] = "Options to change the behaviour of the Cancelling tab."
 
+
   L["CONFIG_TOOLTIPS_CATEGORY"] = "Tooltips"
   L["CONFIG_TOOLTIPS_TEXT"] = "Options to display different auction related information of items in tooltips, in your inventory and elsewhere."
   L["CONFIG_MAIL_TOOLTIP"] = "Show auction house value of mail in tooltips"

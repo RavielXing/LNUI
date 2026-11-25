@@ -1,3 +1,23 @@
+-- Copyright (c) 2010-2014 by Robert G. Jakabosky <bobby@neoawareness.com>
+--
+-- Permission is hereby granted, free of charge, to any person obtaining a copy
+-- of this software and associated documentation files (the "Software"), to deal
+-- in the Software without restriction, including without limitation the rights
+-- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+-- copies of the Software, and to permit persons to whom the Software is
+-- furnished to do so, subject to the following conditions:
+--
+-- The above copyright notice and this permission notice shall be included in
+-- all copies or substantial portions of the Software.
+--
+-- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+-- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+-- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+-- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+-- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+-- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+-- THE SOFTWARE.
+
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.pack = {}
@@ -42,18 +62,18 @@ end
 
 local function varint64_next_byte_h_l(h, l)
 	if h ~= 0 then
-
+		-- encode lower 28 bits.
 		local b1 = bor(band(l, 0x7F), 0x80)
 		local b2 = bor(band(rshift(l, 7), 0x7F), 0x80)
 		local b3 = bor(band(rshift(l, 14), 0x7F), 0x80)
 		local b4 = bor(band(rshift(l, 21), 0x7F), 0x80)
-
+		-- encode 4 bits from low 32-bits and 3 bits from high 32-bits
 		local b5 = bor(band(rshift(l, 28), 0xF) + (band(h, 0x7) * 16), 0x80)
 		h = rshift(h, 3)
-
+		-- Use variable length encoding of 
 		return b1, b2, b3, b4, b5, varint_next_byte(h)
 	end
-
+	-- No high bits.  Use variable length encoding of low bits.
 	return varint_next_byte(l)
 end
 
@@ -66,6 +86,7 @@ local function pack_varint64_cdata(num)
 	return char(varint64_next_byte_h_l(tonumber(num / 0x100000000), tonumber(num % 0x100000000)))
 end
 
+-- convert number to unsigned int32
 local function uint32(num)
 	return num % 0x100000000
 end
@@ -101,6 +122,14 @@ local function append_raw64(buf, off, len, num, t)
 	end
 end
 
+--module(...)
+
+----------------------------------------------------------------------------------
+--
+--  Pack code.
+--
+----------------------------------------------------------------------------------
+
 local function pack_varint64(num)
 	local num, t = normalize_number(num)
 	if t == 'number' then
@@ -116,11 +145,11 @@ local function pack_varint32(num)
 	local num, t = normalize_number(num)
 	if t == 'string' then
 		if #num > 4 then
-			num = num:sub(-4)
+			num = num:sub(-4) -- only use the lowest 32-bits (4bytes)
 		end
 		return pack_varint64_raw(num)
 	end
-
+	-- only use the lowest 32-bits
 	if num >= 0x100000000 then
 		num = num % 0x100000000
 	end
@@ -148,7 +177,7 @@ end,
 
 bool = function(buf, off, len, bool)
 	local b = '\0'
-
+	-- check for true.  Make zero false.
 	if bool and bool ~= 0 then b = '\1' end
 	return append(buf, off, len, b)
 end,
@@ -195,14 +224,17 @@ string = function(buf, off, len, str)
 end,
 }
 
+--
+-- packed repeated fields
+--
 local packed = setmetatable({},{
 __index = function(tab, ftype)
 	local fpack
 	if type(ftype) == 'string' then
-
+		-- basic type
 		fpack = basic[ftype]
 	else
-
+		-- complex type (Enums)
 		fpack = ftype
 	end
 	rawset(tab, ftype, function(buf, off, len, arr)
@@ -238,27 +270,29 @@ end,
 		local field_len = 0
 		local len_off
 
+		-- reserve space for message length
 		off = off + 1
 		len_off = off
-		buf[len_off] = ''
-
+		buf[len_off] = '' -- place holder
+		-- pack unknown message
 		off, field_len = pack_unknown_fields(buf, off, 0, val)
 
+		-- encode field length.
 		local len_data = pack_varint32(field_len)
 		buf[len_off] = len_data
 
 		return off, len + field_len + #len_data
 	end
-
+	-- pack string
 	return string(buf, off, len, val)
 end,
 [3] = function(buf, off, len, val)
-
+	-- pack group fields.
 	off, len = pack_unknown_fields(buf, off, len, val)
-
+	-- pack 'End group' tag.
 	return append(buf, off, len, encode_field_tag(val.tag, 4))
 end,
-[4] = nil,
+[4] = nil, -- End group
 [5] = function(buf, off, len, val)
 	return fixed32(buf, off, len, val)
 end,
@@ -269,14 +303,17 @@ local function pack_length_field(buf, off, len, field, val)
 	local field_len = 0
 	local len_off
 
+	-- pack field tag.
 	off, len = append(buf, off, len, field.tag_type)
 
+	-- reserve space for field length
 	off = off + 1
 	len_off = off
-	buf[off] = ''
-
+	buf[off] = '' -- place holder
+	-- pack field
 	off, field_len = pack(buf, off, 0, val)
 
+	-- encode field length.
 	local len_data = pack_varint32(field_len)
 	buf[len_off] = len_data
 
@@ -288,14 +325,15 @@ local function pack_repeated(buf, off, len, field, arr, arr_len)
 	local tag = field.tag_type
 	if field.has_length then
 		for i=1, arr_len do
-
+			-- pack length-delimited field
 			off, len = pack_length_field(buf, off, len, field, arr[i])
 		end
 	else
 		for i=1, arr_len do
-
+			-- pack field tag.
 			off, len = append(buf, off, len, tag)
 
+			-- pack field value.
 			off, len = pack(buf, off, len, arr[i])
 		end
 	end
@@ -306,9 +344,9 @@ function _M.pack_unknown_fields(buf, off, len, unknowns)
 	for i=1,#unknowns do
 		local field = unknowns[i]
 		local wire = field.wire
-
+		-- pack field tag.
 		off, len = append(buf, off, len, encode_field_tag(field.tag, wire))
-
+		-- pack field
 		local pack = wire_pack[wire]
 		if not pack then
 			error("Invalid unknown field wire_type=" .. tostring(wire))
@@ -327,27 +365,28 @@ local function pack_fields(buf, off, len, msg, fields)
 			if val ~= field.default or field.is_required then
 				if field.is_repeated then
 					local val_len = #val
-
+					-- only use packed encoding when there is more then one element.
 					if field.is_packed and val_len > 1 then
-
+						-- pack length-delimited field
 						off, len = pack_length_field(buf, off, len, field, val)
 					else
-
+						-- pack repeated field
 						off, len = pack_repeated(buf, off, len, field, val, val_len)
 					end
 				elseif field.has_length then
-
+					-- pack length-delimited field
 					off, len = pack_length_field(buf, off, len, field, val)
-				else
-
+				else -- is basic type.
+					-- pack field tag.
 					off, len = append(buf, off, len, field.tag_type)
-
+			
+					-- pack field
 					off, len = field.pack(buf, off, len, val)
 				end
 			end
 		end
 	end
-
+	-- pack unknown fields
 	local unknowns = data.unknown_fields
 	if unknowns then
 		return pack_unknown_fields(buf, off, len, unknowns)
@@ -358,19 +397,24 @@ end
 local function group(buf, off, len, msg, fields, end_tag)
 	local total = 0
 	local len
-
+	-- Pack group fields.
 	off, len = pack_fields(buf, off, len, msg, fields)
-
+	-- Group end tag
 	off, len = append(buf, off, len, end_tag)
 end
 
 local function message(buf, off, len, msg, fields)
-
+	-- Pack message fields.
 	return pack_fields(buf, off, len, msg, fields)
 end
 
-local map_types = {
+--
+-- Map field types to common wire types
+--
 
+-- map types.
+local map_types = {
+-- varints
 int32  = "varint32",
 uint32 = "varint32",
 enum   = "varint32",
@@ -378,7 +422,7 @@ int64  = "varint64",
 uint64 = "varint64",
 sint32 = "svarint32",
 sint64 = "svarint64",
-
+-- bytes
 bytes  = "string",
 }
 for k,v in pairs(map_types) do
@@ -386,20 +430,20 @@ for k,v in pairs(map_types) do
 end
 
 local wire_types = {
-
+-- Varint types
 int32 = 0, int64 = 0,
 uint32 = 0, uint64 = 0,
 sint32 = 0, sint64 = 0,
 bool = 0, enum = 0,
-
+-- 64-bit fixed
 fixed64 = 1, sfixed64 = 1, double = 1,
-
+-- Length-delimited
 string = 2, bytes = 2,
 message = 2, packed = 2,
-
+-- Group (deprecated)
 group = 3, group_start = 3,
 group_end = 4,
-
+-- 32-bit fixed
 fixed32 = 5, sfixed32 = 5, float = 5,
 }
 _M.wire_types = wire_types
@@ -408,9 +452,9 @@ local register_fields
 
 local function get_type_pack(mt)
 	local pack = mt.pack
-
+	-- check if this type has a pack function.
 	if not pack then
-
+		-- create a pack function for this type.
 		if mt.is_enum then
 			local pack_enum = basic.enum
 			local values = mt.values
@@ -425,21 +469,21 @@ local function get_type_pack(mt)
 			register_fields(mt, fields, pack)
 		elseif mt.is_group then
 			local fields = mt.fields
-
+			-- encode group end tag.
 			local end_tag = encode_field_tag(mt.tag, wire_types.group_end)
 			pack = function(buf, off, len, msg)
 				return group(buf, off, len, msg, fields, end_tag)
 			end
 			register_fields(mt, fields, pack)
 		end
-
+		-- cache pack function.
 		mt.pack = pack
 	end
 	return pack
 end
 
 function register_fields(mt, fields, pack)
-
+	-- check if the fields where already registered.
 	if mt.pack then return end
 	mt.pack = pack
 	for i=1,#fields do
@@ -447,7 +491,7 @@ function register_fields(mt, fields, pack)
 		local tag = field.tag
 		local ftype = field.ftype
 		local wire_type = wire_types[ftype]
-
+		-- check if the field is a user type
 		local user_type_mt = field.user_type_mt
 		if user_type_mt then
 			field.pack = get_type_pack(user_type_mt)
@@ -466,7 +510,7 @@ function register_fields(mt, fields, pack)
 		else
 			field.pack = basic[ftype]
 		end
-
+		-- create field tag_type.
 		local tag_type = encode_field_tag(tag, wire_type)
 		field.tag_type = tag_type
 		field.wire_type = wire_type
@@ -475,9 +519,9 @@ end
 
 function _M.register_msg(mt)
 	local fields = mt.fields
-
+	-- setup 'pack' function for this message type.
 	get_type_pack(mt)
-
+	-- create encode callback closure for this message type.
 	return function(msg, depth)
 		local buf = new_buffer()
 
@@ -490,3 +534,4 @@ function _M.register_msg(mt)
 		return data
 	end
 end
+

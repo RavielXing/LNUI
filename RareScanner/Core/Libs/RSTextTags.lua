@@ -1,9 +1,17 @@
+-------------------------------------------------------------------
+-- AddOn namespace.
+-------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSTextTags = private.NewLib("RareScannerTextTags")
 
+-- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTooltipScanners = private.ImportLib("RareScannerTooltipScanners")
+
+---============================================================================
+-- Helpers
+---============================================================================
 
 local function TextColor(text, color)
 	if (RSUtils and RSUtils.TextColor) then
@@ -27,6 +35,10 @@ local function ColorizeItem(text, quality)
 	end
 	return TextColor(text, "FFFFFF")
 end
+
+---============================================================================
+-- Tag Translation API
+---============================================================================
 
 function RSTextTags.GetItemName(itemID, callback)
 	return RSTooltipScanners.GetItemName(itemID, callback)
@@ -60,11 +72,16 @@ function RSTextTags.GetAreaName(areaID)
 	return RSTooltipScanners.GetAreaName(areaID)
 end
 
+---============================================================================
+-- Parse text with tags: {item:XX}, {achievement:XX}, {npc:XX}, {quest:XX}, {spell:XX}, {map:XX}, {area:XX}
+---============================================================================
+
 function RSTextTags.ParseText(text, callback)
 	if (not text or type(text) ~= "string" or text == "") then
 		return text
 	end
 
+	-- Fast path: if no tags present, return original text immediately
 	if (not string.find(text, "{.-}")) then
 		return text
 	end
@@ -139,6 +156,7 @@ function RSTextTags.ParseText(text, callback)
 		if (replacement and replacement ~= "") then
 			return string.format("[%s]", replacement)
 		else
+			-- If not resolved yet, keep original tag intact
 			return string.format("{%s:%s}", tagType, idStr)
 		end
 	end)

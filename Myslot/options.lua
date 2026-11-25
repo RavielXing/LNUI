@@ -2,6 +2,7 @@ local _, MySlot = ...
 local L = MySlot.L
 local RegEvent = MySlot.regevent
 
+
 local f = CreateFrame("Frame", nil, UIParent)
 f.name = L["Myslot"]
 
@@ -21,6 +22,7 @@ RegEvent("ADDON_LOADED", function()
         t:SetText(L["Feedback"] .. "  farmer1992@gmail.com")
         t:SetPoint("TOPLEFT", f, 15, -50)
     end
+
 
     do
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
@@ -64,6 +66,7 @@ RegEvent("ADDON_LOADED", function()
         t:SetPoint("TOPLEFT", f, 15, -145)
     end
 
+    -- Mirrors the main window: Export on the left, Import on the right.
     local function AddIgnoreDefaultsButton(kind, text, x)
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         b:SetWidth(150)
@@ -91,6 +94,8 @@ RegEvent("ADDON_LOADED", function()
         t:SetPoint("TOPLEFT", f, 15, doffset)
     end
 
+    -- Running vertical cursor so hidden rows (e.g. Cooldown Manager on Classic)
+    -- don't leave a gap; each row advances the offset by 30px.
     local rowy = doffset - 20
     local function AddClearButton(text, what)
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
@@ -108,14 +113,18 @@ RegEvent("ADDON_LOADED", function()
     AddClearButton(L["Remove all Key Bindings"], "BINDING")
     AddClearButton(L["Remove all Macros"], "MACRO")
 
+    -- Cooldown Manager is retail-only; only offer it where supported.
     if MySlot:IsCooldownManagerSupported() then
         AddClearButton(L["Remove all Cooldown Manager"], "COOLDOWNMANAGER")
     end
 
+    -- Click Cast Bindings are retail-only; only offer it where supported.
     if MySlot:IsClickBindingSupported() then
         AddClearButton(L["Remove all Click Cast Bindings"], "CLICKBINDING")
     end
 
+    -- Talent loadouts are retail-only; this only removes the "Myslot" loadouts
+    -- that "Apply talents" created.
     if MySlot:IsTalentStringSupported() then
         AddClearButton(L["Remove 'Myslot' talent loadouts"], "TALENTLOADOUT")
     end

@@ -23,7 +23,7 @@
     <Include file="..\..\SavedInstances\CfgSavedInstances.lua"/>
     <Include file="..\..\TargetNameplateIndicator\CfgTargetNameplateIndicator.lua"/>
     <Include file="..\..\ItemInfoOverlay\CfgItemInfoOverlay.lua"/>
-    <Include file="..\..\GearBar\CfgGearBar.lua"/>
+    <Include file="..\..\TrinketMenu\CfgTrinketMenu.lua"/>
     <Include file="..\..\WhisperPop\CfgWhisperPop.lua"/>
     <Include file="..\..\WorldQuestTab\CfgWorldQuestTab.lua"/>
     <Include file="..\..\tullaRange\CfgtullaRange.lua"/>

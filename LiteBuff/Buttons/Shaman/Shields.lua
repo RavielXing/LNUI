@@ -1,6 +1,14 @@
+------------------------------------------------------------
+-- Shields.lua
+--
+-- Abin
+-- 2011/11/13
+------------------------------------------------------------
+
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
 local _, addon = ...
+local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
 
 local button = addon:CreateActionButton("ShamanShields1", L["shields"], nil, 3600, "PLAYER_AURA")
@@ -15,6 +23,8 @@ end
 button:SetFlyProtect("type1", "spell", "type2", "spell")
 RegisterShieldByList()
 
+
 function button:OnSpellUpdate()
 	RegisterShieldByList()
 end
+

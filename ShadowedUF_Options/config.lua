@@ -9,12 +9,14 @@ ShadowUF.Config = Config
 local GetSpellName = C_Spell.GetSpellName
 local GetSpellTexture = C_Spell.GetSpellTexture
 
+-- Shared by the aura text position selects (per-frame tab and the General defaults)
 local auraTextAnchorValues = {
 	["TOPLEFT"] = L["Top Left"], ["TOP"] = L["Top"], ["TOPRIGHT"] = L["Top Right"],
 	["LEFT"] = L["Left"], ["CENTER"] = L["Center"], ["RIGHT"] = L["Right"],
 	["BOTTOMLEFT"] = L["Bottom Left"], ["BOTTOM"] = L["Bottom"], ["BOTTOMRIGHT"] = L["Bottom Right"],
 }
 
+-- Shown by the color pickers when a profile has no stored value yet
 local dispelPaletteDefaults = {
 	Magic = {r = 0.2, g = 0.6, b = 1},
 	Curse = {r = 0.6, g = 0, b = 1},
@@ -24,6 +26,7 @@ local dispelPaletteDefaults = {
 	Enrage = {r = 1, g = 0.6, b = 0},
 }
 
+-- Sliders fire on every drag tick, coalesce layout reloads (~0.1s) and keep them scoped to the touched units so dragging stays smooth
 local pendingReloadUnits, pendingReloadAll, pendingReloadTimer = {}, false, nil
 local function queueLayoutReload(unit)
 	if( not unit or unit == "global" ) then
@@ -49,6 +52,7 @@ local function queueLayoutReload(unit)
 end
 Config.queueLayoutReload = queueLayoutReload
 
+-- While the color wheel is dragged the rebuild is held, and it fires the moment the mouse button is released
 local paletteWatcher
 local function applyPaletteReload()
 	ShadowUF.modules.auras:InvalidateDispelColorMap()
@@ -70,6 +74,20 @@ local function queuePaletteReload()
 		end
 	end)
 end
+
+--[[
+	The part that makes configuration a pain when you actually try is it gets unwieldly when you're adding special code to deal with
+	showing help for certain cases, swapping tabs etc that makes it work smoothly.
+
+	I'm going to have to split it out into separate files for each type to clean everything up but that takes time and I have other things
+	I want to get done with first.
+
+	-- dated 2009
+
+	In reality, this will never be cleaned up because jesus christ, I am not refactoring 7,000 lines of configuration.
+
+	*** HERE BE DRAGONS ***
+]]
 
 local unitCategories = {
 	player = {"player", "pet"},
@@ -112,7 +130,7 @@ local INDICATOR_DESC = {
 		["arenaSpec"] = L["Talent spec of your arena opponents."],
 		["dispel"] = L["Blizzard icon for the dispel type of the first dispellable aura, debuffs on friendly units and purgeable buffs on hostile ones."]
 }
-local TAG_GROUPS = {["classification"] = L["Classifications"], ["health"] = L["Health"], ["misc"] = L["Miscellaneous"], ["playerthreat"] = L["Player threat"], ["power"] = L["Power"], ["status"] = L["Status"], ["threat"] = L["Threat"],  ["classspec"] = L["Class Specific"], ["classtimer"] = L["Class Timer"]}
+local TAG_GROUPS = {["classification"] = L["Classifications"], ["health"] = L["Health"], ["misc"] = L["Miscellaneous"], ["playerthreat"] = L["Player threat"], ["power"] = L["Power"], ["status"] = L["Status"], ["threat"] = L["Threat"], --[==[["raid"] = L["Raid"],]==] ["classspec"] = L["Class Specific"], ["classtimer"] = L["Class Timer"]}
 
 local pointPositions = {["BOTTOM"] = L["Bottom"], ["TOP"] = L["Top"], ["LEFT"] = L["Left"], ["RIGHT"] = L["Right"], ["TOPLEFT"] = L["Top Left"], ["TOPRIGHT"] = L["Top Right"], ["BOTTOMLEFT"] = L["Bottom Left"], ["BOTTOMRIGHT"] = L["Bottom Right"], ["CENTER"] = L["Center"]}
 local positionList = {["C"] = L["Center"], ["RT"] = L["Right Top"], ["RC"] = L["Right Center"], ["RB"] = L["Right Bottom"], ["LT"] = L["Left Top"], ["LC"] = L["Left Center"], ["LB"] = L["Left Bottom"], ["BL"] = L["Bottom Left"], ["BC"] = L["Bottom Center"], ["BR"] = L["Bottom Right"], ["TR"] = L["Top Right"], ["TC"] = L["Top Center"], ["TL"] = L["Top Left"]}
@@ -122,6 +140,7 @@ for order, unit in pairs(ShadowUF.unitList) do unitOrder[unit] = order end
 local fullReload = {["bars"] = true, ["auras"] = true, ["backdrop"] = true, ["font"] = true, ["classColors"] = true, ["powerColors"] = true, ["healthColors"] = true, ["xpColors"] = true, ["omnicc"] = true, ["blizzardcc"] = true, ["castColors"] = true}
 local quickIDMap = {}
 
+-- Helper functions
 local function getPageDescription(info)
 	return PAGE_DESC[info[#(info)]]
 end
@@ -146,6 +165,7 @@ local function getAnchorParents(info)
 
 	anchorList["UIParent"] = L["Screen"]
 
+	-- Don't let a frame anchor to a frame thats anchored to it already (Stop infinite loops-o-doom)
 	local currentName = getFrameName(unit)
 	for _, unitID in pairs(ShadowUF.unitList) do
 		if( unitID ~= unit and ShadowUF.db.profile.positions[unitID] and ShadowUF.db.profile.positions[unitID].anchorTo ~= currentName ) then
@@ -222,6 +242,7 @@ local function isModifiersSet(info)
 	return true
 end
 
+-- These are for setting simple options like bars.texture = "Default" or locked = true
 local function set(info, value)
 	local cat, key = string.split(".", info.arg)
 	if( key == "$key" ) then key = info[#(info)] end
@@ -259,15 +280,19 @@ local function getColor(info)
 	return color.r or 0, color.g or 0, color.b or 0, color.a or 1
 end
 
+-- These are for setting complex options like units.player.auras.buffs.enabled = true or units.player.portrait.enabled = true
 local function setVariable(unit, moduleKey, moduleSubKey, key, value)
 	local configTable = unit == "global" and globalConfig or ShadowUF.db.profile.units[unit]
 
+	-- For setting options like units.player.auras.buffs.enabled = true
 	if( moduleKey and moduleSubKey and configTable[moduleKey][moduleSubKey] ) then
 		configTable[moduleKey][moduleSubKey][key] = value
 		queueLayoutReload(unit)
+	-- For setting options like units.player.portrait.enabled = true
 	elseif( moduleKey and not moduleSubKey and configTable[moduleKey] ) then
 		configTable[moduleKey][key] = value
 		queueLayoutReload(unit)
+	-- For setting options like units.player.height = 50
 	elseif( not moduleKey and not moduleSubKey ) then
 		configTable[key] = value
 		queueLayoutReload(unit)
@@ -298,6 +323,7 @@ end
 
 local function setUnit(info, value)
 	local unit = info[2]
+	-- auras, buffs, enabled / text, 1, text / portrait, enabled
 	local moduleKey, moduleSubKey, key = string.split(".", info.arg)
 	if( not moduleSubKey ) then key = moduleKey moduleKey = nil end
 	if( moduleSubKey and not key ) then key = moduleSubKey moduleSubKey = nil end
@@ -334,6 +360,7 @@ local function getUnit(info)
 	return getVariable(info[2], moduleKey, moduleSubKey, key)
 end
 
+-- Tag functions
 local function getTagName(info)
 	local tag = info[#(info)]
 	if( ShadowUF.db.profile.tags[tag] and ShadowUF.db.profile.tags[tag].name ) then
@@ -348,6 +375,7 @@ local function getTagHelp(info)
 	return ShadowUF.Tags.defaultHelp[tag] or ShadowUF.db.profile.tags[tag] and ShadowUF.db.profile.tags[tag].help
 end
 
+-- Module functions
 local function hideRestrictedOption(info)
 	local unit = type(info.arg) == "number" and info[#(info) - info.arg] or info[2]
 	local key = info[#(info)]
@@ -355,12 +383,15 @@ local function hideRestrictedOption(info)
 		return true
 	elseif( ( key == "incHeal" and not ShadowUF.modules.incHeal ) or ( key == "incAbsorb" and not ShadowUF.modules.incAbsorb ) or ( key == "healAbsorb" and not ShadowUF.modules.healAbsorb ) )  then
 		return true
+	-- Non-standard units do not support color by aggro or incoming heal
 	elseif( key == "colorAggro" or key == "colorDispel" or key == "incHeal" or key == "incAbsorb" or key == "aggro" ) then
 		return string.match(unit, "%w+target" )
+	-- Fall back for indicators, no variable table so it shouldn't be shown
 	elseif( info[#(info) - 1] == "indicators" ) then
 		if( ( unit == "global" and not globalConfig.indicators[key] ) or ( unit ~= "global" and not ShadowUF.db.profile.units[unit].indicators[key] ) ) then
 			return true
 		end
+	-- Fall back, no variable table so it shouldn't be shown
 	elseif( ( unit == "global" and not globalConfig[key] ) or ( unit ~= "global" and not ShadowUF.db.profile.units[unit][key] ) ) then
 		return true
 	end
@@ -373,6 +404,7 @@ local function getModuleOrder(info)
 	return key == "healthBar" and 1 or key == "powerBar" and 2 or key == "castBar" and 3 or 4
 end
 
+-- Expose these for modules
 Config.getAnchorParents = getAnchorParents
 Config.hideAdvancedOption = hideAdvancedOption
 Config.isUnitDisabled = isUnitDisabled
@@ -390,21 +422,31 @@ Config.getVariable = getVariable
 Config.hideRestrictedOption = hideRestrictedOption
 Config.hideBasicOption = hideBasicOption
 
+
+--------------------
+-- GENERAL CONFIGURATION
+---------------------
+
 local function writeTable(tbl)
 	local data = ""
 	for key, value in pairs(tbl) do
 		local valueType = type(value)
 
+		-- Wrap the key in brackets if it's a number
 		if( type(key) == "number" ) then
 			key = string.format("[%s]", key)
+		-- Wrap the string with quotes if it has a space in it
 		elseif( string.match(key, "[%p%s%c]") or string.match(key, "^[0-9]+$") ) then
 			key = string.format("['%s']", string.gsub(key, "'", "\\'"))
 		end
 
+		-- foo = {bar = 5}
 		if( valueType == "table" ) then
 			data = string.format("%s%s=%s;", data, key, writeTable(value))
+		-- foo = true / foo = 5
 		elseif( valueType == "number" or valueType == "boolean" ) then
 			data = string.format("%s%s=%s;", data, key, tostring(value))
+		-- foo = "bar"
 		else
 			value = tostring(value)
 			if value and string.match(value, "[\n]") then
@@ -430,18 +472,21 @@ local function loadGeneralOptions()
 	local function getMediaData(info)
 		local mediaType = info[#(info)]
 
+		-- Optimization: return cached table if exists and populated
 		if( MediaList[mediaType] and next(MediaList[mediaType]) ) then
 			return MediaList[mediaType]
 		end
 
 		MediaList[mediaType] = MediaList[mediaType] or {}
 
+		-- Only rebuild if empty
 		for _, name in pairs(SML:List(mediaType)) do
 			MediaList[mediaType][name] = name
 		end
 
 		return MediaList[mediaType]
 	end
+
 
 	local barModules = {}
 	for	key, module in pairs(ShadowUF.modules) do
@@ -531,6 +576,8 @@ local function loadGeneralOptions()
 		end,
 	}
 
+	-- Materializes all unit text tables so table.insert/table.remove work correctly.
+	-- Also cleans up orphaned entries from past buggy deletes that left text entries on some units but not on player.
 	local NUM_DEFAULT_TEXTS = 6
 	ensureTextsReady = function()
 		local playerText = ShadowUF.db.profile.units.player.text
@@ -555,6 +602,7 @@ local function loadGeneralOptions()
 				local pEntry = rawget(playerText, i)
 				if pEntry then
 					if not rawget(text, i) then
+						-- Entry missing: create from player
 						text[i] = {
 							enabled = pEntry.enabled,
 							name = pEntry.name or "",
@@ -567,6 +615,7 @@ local function loadGeneralOptions()
 							y = pEntry.y or 0,
 						}
 					else
+						-- Entry exists but may have stale structural data from past index shifts. Force-sync name and anchor from player.
 						local uEntry = rawget(text, i)
 						uEntry.name = pEntry.name
 						uEntry.anchorTo = pEntry.anchorTo
@@ -574,6 +623,7 @@ local function loadGeneralOptions()
 				end
 			end
 
+			-- Delete ALL orphaned entries, leftovers from past buggy deletes.
 			local j = playerCount + 1
 			while rawget(text, j) do
 				rawset(text, j, nil)
@@ -582,9 +632,11 @@ local function loadGeneralOptions()
 		end
 	end
 
+	-- Rebuilds all text management UI entries and tag wizard entries from current data.
 	rebuildTextEntries = function()
 		table.wipe(addTextParent.args)
 
+		-- Remove anchor parent groups from text management options
 		local keysToRemove = {}
 		for key in pairs(options.args.general.args.text.args) do
 			if type(key) == "string" and string.sub(key, 1, 1) == "$" then
@@ -595,6 +647,7 @@ local function loadGeneralOptions()
 			options.args.general.args.text.args[key] = nil
 		end
 
+		-- Wipe
 		if Config.parentTable then
 			local savedHelp = Config.parentTable.args.help
 			table.wipe(Config.parentTable.args)
@@ -605,8 +658,9 @@ local function loadGeneralOptions()
 
 		table.wipe(quickIDMap)
 
+		-- Rebuild from current data
 		for id, text in pairs(ShadowUF.db.profile.units.player.text) do
-
+			
 			if text.anchorTo ~= "" and not text.default then
 				addTextParent.args[id .. ":label"] = addTextLabel
 				addTextParent.args[tostring(id)] = addText
@@ -727,23 +781,28 @@ local function loadGeneralOptions()
 
 							layout = layout()
 
+							-- Strip position settings
 							if( not layoutData.positions ) then
 								layout.positions = nil
 							end
 
+							-- Strip visibility settings
 							if( not layoutData.visibility ) then
 								layout.visibility = nil
 							end
 
+							-- Strip any units we don't have included by default
 							for unit in pairs(layout.units) do
 								if( not ShadowUF.defaults.profile.units[unit] ) then
 									layout.units[unit] = nil
 								end
 							end
 
+							-- Check if we need move over the visibility and positions info
 							layout.positions = layout.positions or CopyTable(ShadowUF.db.profile.positions)
 							layout.visibility = layout.visibility or CopyTable(ShadowUF.db.profile.positions)
 
+							-- Now backup the profile
 							local currentLayout = ShadowUF.db:GetCurrentProfile()
 							ShadowUF.layoutImporting = true
 							ShadowUF.db:SetProfile("Import Backup")
@@ -752,6 +811,7 @@ local function loadGeneralOptions()
 							ShadowUF.db:ResetProfile()
 							ShadowUF.layoutImporting = nil
 
+							-- Overwrite everything we did import
 							ShadowUF:LoadDefaultLayout()
 							for key, data in pairs(layout) do
 								if( type(data) == "table" ) then
@@ -759,6 +819,10 @@ local function loadGeneralOptions()
 								else
 									ShadowUF.db.profile[key] = data
 								end
+							end
+
+							if( ShadowUF.isForever ) then
+								ShadowUF:RepairPetHappinessBadge()
 							end
 
 							ShadowUF:ProfilesChanged()
@@ -867,8 +931,21 @@ local function loadGeneralOptions()
 								end,
 								width = "double",
 							},
-							bossmodCastNames = {
+							frameStrata = {
 								order = 3.1,
+								type = "select",
+								name = L["Frame strata"],
+								desc = L["How high the unit frames sit against the rest of the interface. Background keeps them below everything, Low matches the default Blizzard unit frames, Medium matches the action bars and windows."],
+								values = {["BACKGROUND"] = L["Background"], ["LOW"] = L["Low"], ["MEDIUM"] = L["Medium"]},
+								set = function(info, value)
+									set(info, value)
+									ShadowUF.Units:ApplyStrata()
+								end,
+								arg = "frameStrata",
+								width = "double",
+							},
+							bossmodCastNames = {
+								order = 3.2,
 								type = "toggle",
 								name = L["Use Boss Mod Cast Name overrides"],
 								desc = L["Use spell name overrides provided by boss mods (BigWigs) on the cast bars."],
@@ -2124,17 +2201,21 @@ local function loadGeneralOptions()
 								name = L["Add"],
 								disabled = function() return not textData.name or textData.name == "" or not textData.parent end,
 								func = function(info)
+									-- Verify we entered a good name
 									textData.name = string.trim(textData.name)
 									textData.name = textData.name ~= "" and textData.name or nil
 
+									-- Ensure all units have their text tables materialized
 									ensureTextsReady()
 
+									-- Add the new entry
 									for _, unit in pairs(ShadowUF.unitList) do
 										table.insert(ShadowUF.db.profile.units[unit].text, {enabled = true, name = textData.name or "??", text = "", anchorTo = textData.parent, x = 0, y = 0, anchorPoint = "C", size = 0, width = 0.50})
 									end
 
 									rebuildTextEntries()
 
+									-- Reset
 									textData.name = nil
 									textData.parent = nil
 
@@ -2148,8 +2229,10 @@ local function loadGeneralOptions()
 		},
 	}
 
+	-- Sync all unit text tables on load (repairs any existing desyncs from past bugs)
 	ensureTextsReady()
 
+	-- Load text
 	for id, text in pairs(ShadowUF.db.profile.units.player.text) do
 		if( text.anchorTo ~= "" and not text.default ) then
 			addTextParent.args[id .. ":label"] = addTextLabel
@@ -2158,6 +2241,7 @@ local function loadGeneralOptions()
 			options.args.general.args.text.args[text.anchorTo] = addTextParent
 		end
 	end
+
 
 	Config.classTable = {
 		order = 0,
@@ -2168,6 +2252,7 @@ local function loadGeneralOptions()
 		arg = "classColors.$key",
 	}
 
+	-- RAID_CLASS_COLORS lists every class the engine knows, CLASS_SORT_ORDER only the ones this game type ships
 	local shippedClasses = {}
 	for _, classToken in ipairs(CLASS_SORT_ORDER) do shippedClasses[classToken] = true end
 	for classToken in pairs(RAID_CLASS_COLORS) do
@@ -2180,6 +2265,9 @@ local function loadGeneralOptions()
 	options.args.general.args.color.args.classColors.args.VEHICLE = Config.classTable
 end
 
+---------------------
+-- HIDE BLIZZARD FRAMES CONFIGURATION
+---------------------
 local function loadHideOptions()
 	Config.hideTable = {
 		order = function(info) return info[#(info)] == "buffs" and 1 or 2 end,
@@ -2240,7 +2328,11 @@ local function loadHideOptions()
 	}
 end
 
+---------------------
+-- UNIT CONFIGURATION
+---------------------
 local function loadUnitOptions()
+	-- This makes sure  we don't end up with any messed up positioning due to two different anchors being used
 	local function fixPositions(info)
 		local unit = info[2]
 		local key = info[#(info)]
@@ -2253,12 +2345,16 @@ local function loadUnitOptions()
 			ShadowUF.db.profile.positions[unit].relativePoint = ""
 		end
 
+		-- Reset offset if it was a manually positioned frame, and it got anchored
+		-- Why 100/-100 you ask? Because anything else requires some sort of logic applied to it
+		-- and this means the frames won't directly overlap too which is a nice bonus
 		if( key == "anchorTo" ) then
 			ShadowUF.db.profile.positions[unit].x = 100
 			ShadowUF.db.profile.positions[unit].y = -100
 		end
 	end
 
+	-- Hide raid option in party config
 	local function hideRaidOrAdvancedOption(info)
 		if( info[2] == "party" and ShadowUF.db.profile.advanced ) then return false end
 
@@ -2277,6 +2373,7 @@ local function loadUnitOptions()
 		return hideRaidOption(info)
 	end
 
+	-- Not every option should be changed via global settings
 	local function hideSpecialOptions(info)
 		local unit = info[2]
 		if( unit == "global" or unit == "partypet" ) then
@@ -2310,6 +2407,7 @@ local function loadUnitOptions()
 		local key = info[#(info)]
 		local id = unit .. key
 
+		-- Apply effective scaling if it's anchored to UIParent
 		if( ShadowUF.db.profile.positions[unit].anchorTo == "UIParent" ) then
 			value = value * (ShadowUF.db.profile.units[unit].scale * UIParent:GetScale())
 		end
@@ -2323,16 +2421,22 @@ local function loadUnitOptions()
 		local id = unit .. key
 		local coord = getPosition(info)
 
+		-- If the frame is created and it's anchored to UIParent, will return the number modified by scale
 		if( ShadowUF.db.profile.positions[unit].anchorTo == "UIParent" ) then
 			coord = coord / (ShadowUF.db.profile.units[unit].scale * UIParent:GetScale())
 		end
 
+		-- OCD, most definitely.
+		-- Pain to check coord == math.floor(coord) because floats are handled oddly with frames and return 0.99999999999435
 		return string.gsub(string.format("%.2f", coord), "%.00$", "")
 	end
 
+
+	-- TAG WIZARD
 	local tagWizard = {}
 	Config.tagWizard = tagWizard
 	do
+		-- Load tag list
 		Config.advanceTextTable = {
 			order = 1,
 			name = function(info) return getVariable(info[2], "text", quickIDMap[info[#(info)]], "name") end,
@@ -2455,6 +2559,7 @@ local function loadUnitOptions()
 					return true
 				end
 			else
+				-- If the only units that are in the global configuration have the tag filtered, then don't bother showing it
 				for modUnit in pairs(modifyUnits) do
 					if( not ShadowUF.Tags.unitBlacklist[tagGroup] or not string.match(modUnit, ShadowUF.Tags.unitBlacklist[tagGroup]) ) then
 						return false
@@ -2482,6 +2587,7 @@ local function loadUnitOptions()
 				if( unit == "global" ) then
 					table.wipe(savedTagTexts)
 
+					-- Set special tag texts based on the unit, so targettarget won't get a tag that will cause errors
 					local tagGroup = ShadowUF.Tags.defaultCategories[tag]
 					for modUnit in pairs(modifyUnits) do
 						savedTagTexts[modUnit] = getVariable(modUnit, "text", id, "text")
@@ -2505,7 +2611,9 @@ local function loadUnitOptions()
 					end
 				end
 
+			-- Removing a tag from a single unit, super easy :<
 			else
+				-- Ugly, but it works
 				for matchedTag in string.gmatch(text, "%[(.-)%]") do
 					local safeTag = "[" .. matchedTag .. "]"
 					if( string.match(safeTag, "%[" .. tag .. "%]") or string.match(safeTag, "%)" .. tag .. "%]") or string.match(safeTag, "%[" .. tag .. "%(") or string.match(safeTag, "%)" .. tag .. "%(") ) then
@@ -2534,6 +2642,7 @@ local function loadUnitOptions()
 			local text = getVariable(info[2], "text", tonumber(info[#(info) - 2]), "text")
 			local tag = info[#(info)]
 
+			-- FUN WITH PATTERN MATCHING
 			if( string.match(text, "%[" .. tag .. "%]") or string.match(text, "%)" .. tag .. "%]") or string.match(text, "%[" .. tag .. "%(") or string.match(text, "%)" .. tag .. "%(") ) then
 				return true
 			end
@@ -2562,6 +2671,7 @@ local function loadUnitOptions()
 				},
 			},
 		}
+
 
 		local function getCategoryOrder(info)
 			return info[#(info)] == "health" and 1 or info[#(info)] == "power" and 2 or info[#(info)] == "misc" and 3 or 4
@@ -2619,10 +2729,10 @@ local function loadUnitOptions()
 				},
 			},
 		}
-
+		
 		for parent, list in pairs(parentList) do
 			parent = string.sub(parent, 2)
-
+			
 			local module = ShadowUF.modules[parent]
 			if( not module or ShadowUF:IsModuleAvailable(module) ) then
 				tagWizard[parent] = Config.parentTable
@@ -2695,12 +2805,15 @@ local function loadUnitOptions()
 
 	local function reloadUnitAuras(unit)
 		queueLayoutReload(unit)
+		-- Containers can't be fully rebuilt under combat restrictions (also M+/encounters out of lockdown), make sure the deferral is replayed and announced
 		local auras = ShadowUF.modules.auras
 		if( auras.QueueAllContainerRebuilds and (InCombatLockdown() or (auras.AurasAreSecret and auras.AurasAreSecret())) ) then
 			auras:QueueAllContainerRebuilds()
 		end
 	end
 
+	-- Filter edits are runtime-mutable on the containers (the refresh fast path pushes them in place, combat included)
+	-- Dispatching the aura refresh directly skips the geometry pass and the announced rebuild, the refresh's own gates queue a silent regen reconcile for whatever is frozen structurally
 	local function reloadUnitAurasFilters(unit)
 		local auras = ShadowUF.modules.auras
 		if( not (auras and auras.OnLayoutApplied) ) then
@@ -2720,6 +2833,8 @@ local function loadUnitOptions()
 
 	local aurasDisabled = function(info) return not getVariable(info[2], "auras", info[#(info) - 2], "enabled") end
 
+	-- 12.0: New multi-frame aura configuration
+	-- Supports up to 6 frames per type (buffs/debuffs) with filter dropdown
 	local filterDescriptions = {
 		buffs = {
 			["ALL"] = L["Shows all buffs on the unit without any filtering."],
@@ -2772,6 +2887,8 @@ local function loadUnitOptions()
 		}
 	}
 
+	-- Helper to get frame config (auras.buffs[1], auras.debuffs[2], etc.)
+	-- Global page reads use the globalConfig mirror, writes fan out to every unit ticked in modifyUnits plus the mirror (setDirectUnit model)
 	local function getAuraUnitConfig(unit)
 		return unit == "global" and globalConfig or ShadowUF.db.profile.units[unit]
 	end
@@ -2808,6 +2925,7 @@ local function loadUnitOptions()
 		end
 	end
 
+	-- Container-only options (sections, sorting)
 	local function hideWithoutContainers()
 		return not (ShadowUF.modules.auras and ShadowUF.modules.auras.hasContainers)
 	end
@@ -2824,7 +2942,9 @@ local function loadUnitOptions()
 		["AuraInstanceIDOnly"] = L["Application order"],
 	}
 
+	-- Custom filters only make sense where Blizzard applies spell ID filters, buffs on assistable units and debuffs on hostile-capable ones (identity gate)
 	local friendlyOnlyUnits = {player = true, pet = true, party = true, partypet = true, raid = true, raidpet = true, maintank = true, mainassist = true}
+	-- "Hide" customs only make sense as a whole-list modifier, sections (includeOnly) don't offer them
 	local function appendCustomFilterValues(values, unit, auraType, includeOnly)
 		if( hideWithoutContainers() ) then return values end
 		if( friendlyOnlyUnits[unit] and auraType ~= "buffs" ) then return values end
@@ -2865,7 +2985,9 @@ local function loadUnitOptions()
 		end
 	end
 
+	-- Create options for a single aura frame slot
 	local function createAuraFrameOptions(frameIndex)
+		-- Disabled frames show greyed out in the tree
 		local function frameName(info)
 			local cfg = getAuraFrameConfig(info[2], info[#(info) - 1], frameIndex)
 			local name = L["Frame"] .. " " .. frameIndex
@@ -2907,6 +3029,7 @@ local function loadUnitOptions()
 					end,
 					set = function(info, value)
 						local auraType = info[#(info) - 3]
+						-- Exclusivity: disable temporary on all other buffs frames
 						if value then
 							for i = 1, 6 do
 								if i ~= frameIndex then
@@ -2949,6 +3072,7 @@ local function loadUnitOptions()
 					set = function(info, value)
 						local auraType = info[#(info) - 3]
 						local otherType = auraType == "buffs" and "debuffs" or "buffs"
+						-- Disable anchorOn on the other type if we're enabling it here
 						if value then
 							setAuraFrameValue(info[2], otherType, frameIndex, "anchorOn", false)
 						end
@@ -2959,6 +3083,7 @@ local function loadUnitOptions()
 						local otherType = auraType == "buffs" and "debuffs" or "buffs"
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
 						local otherCfg = getAuraFrameConfig(info[2], otherType, frameIndex)
+						-- Disabled if this frame is not enabled, or if the other frame is not enabled, or if the other frame has anchorOn
 						return not (cfg and cfg.enabled) or not (otherCfg and otherCfg.enabled) or (otherCfg and otherCfg.anchorOn)
 					end,
 				},
@@ -3006,6 +3131,7 @@ local function loadUnitOptions()
 							filtered[k] = v
 						end
 						filtered = appendCustomFilterValues(filtered, info[2], auraType)
+						-- No duplicate choices, drop filters already used by the sections and keep the current value
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
 						if( cfg and cfg.sections ) then
 							local own = cfg.filter or "ALL"
@@ -3024,6 +3150,7 @@ local function loadUnitOptions()
 					end,
 					set = function(info, value)
 						local auraType = info[#(info) - 3]
+						-- Disable enlarge.PLAYER when switching to PLAYER filter
 						if value == "PLAYER" then
 							local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
 							if cfg and cfg.enlarge then
@@ -3098,6 +3225,7 @@ local function loadUnitOptions()
 						local auraType = info[#(info) - 3]
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
 						local anchor = cfg and cfg.anchorPoint or "TOPLEFT"
+						-- Update x/y slider ranges based on anchor type
 						local isFree = (anchor == "FREE")
 						local halfW = isFree and math.floor(GetScreenWidth() / 2) or 100
 						local halfH = isFree and math.floor(GetScreenHeight() / 2) or 100
@@ -3272,6 +3400,7 @@ local function loadUnitOptions()
 					name = L["Enlarge my auras"],
 					desc = L["Scale up auras that were cast by the player to make them more visible."],
 					hidden = function(info)
+						-- Hide when filter is PLAYER since all auras are already player auras
 						local auraType = info[#(info) - 3]
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
 						return cfg and cfg.filter == "PLAYER"
@@ -3303,6 +3432,7 @@ local function loadUnitOptions()
 					desc = L["Scale multiplier applied to player auras when enlargement is enabled."],
 					min = 1.0, max = 2.0, step = 0.05,
 					hidden = function(info)
+						-- Hide when filter is PLAYER since all auras are already player auras
 						local auraType = info[#(info) - 3]
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
 						return cfg and cfg.filter == "PLAYER"
@@ -3372,6 +3502,7 @@ local function loadUnitOptions()
 					if( not cfg ) then return end
 					cfg.sections = cfg.sections or {}
 
+					-- Default to a filter the frame and its sections don't use yet
 					local used = { [cfg.filter or "ALL"] = true }
 					for _, section in pairs(cfg.sections) do
 						if( type(section) == "table" and section.filter ) then
@@ -3423,6 +3554,7 @@ local function loadUnitOptions()
 						values = function(info)
 							local auraType = info[#(info) - 4]
 							local values = getFilterValues(auraType, info[2], true)
+							-- No duplicate choices, drop the main filter and other sections' filters, keep this section's current value
 							local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
 							if( cfg ) then
 								local own = cfg.sections and cfg.sections[sectionIndex] and cfg.sections[sectionIndex].filter
@@ -3801,6 +3933,8 @@ local function loadUnitOptions()
 		}
 	}
 
+	-- Boss Debuffs (Private Auras) configuration
+	-- Uses Blizzard's secure AddPrivateAuraAnchor API for friendly units
 	local function getBossDebuffsCfg(info)
 		local unitCfg = ShadowUF.db.profile.units[info[2]]
 		return unitCfg and unitCfg.auras and unitCfg.auras.bossDebuffs
@@ -3811,6 +3945,7 @@ local function loadUnitOptions()
 		name = L["Boss Debuffs"],
 		order = 3,
 		hidden = function(info)
+			-- Private auras only work with stable unit tokens (player, party, raid, maintank, mainassist)
 			local unit = info[2]
 			return unit ~= "player" and unit ~= "party" and unit ~= "raid" and unit ~= "maintank" and unit ~= "mainassist"
 		end,
@@ -4008,6 +4143,7 @@ local function loadUnitOptions()
 	local function disableIfCastName(info)
 		return not getVariable(info[2], "castBar", "name", "enabled")
 	end
+
 
 	Config.barTable = {
 		order = getModuleOrder,
@@ -4228,6 +4364,7 @@ local function loadUnitOptions()
 					return cfg and cfg.auras and cfg.auras.testMode
 				end,
 				set = function(info, value)
+					-- Test mode swaps unit attributes on the frames, protected in combat
 					if( InCombatLockdown() ) then
 						ShadowUF:Print(L["Test mode cannot be toggled while in combat."])
 						return
@@ -4490,6 +4627,7 @@ local function loadUnitOptions()
 							},
 						},
 					},
+					-- SOUL SHARDS
 					barSouls = {
 						order = 4,
 						type = "group",
@@ -4599,6 +4737,7 @@ local function loadUnitOptions()
 							},
 						},
 					},
+					-- ARCANE CHARGES
 					barArcane = {
 						order = 4,
 						type = "group",
@@ -4708,6 +4847,7 @@ local function loadUnitOptions()
 							},
 						},
 					},
+					-- HOLY POWER
 					barHolyPower = {
 						order = 4,
 						type = "group",
@@ -4817,6 +4957,7 @@ local function loadUnitOptions()
 							},
 						},
 					},
+					-- SHADOW ORBS
 					barShadowOrbs = {
 						order = 4,
 						type = "group",
@@ -4926,6 +5067,7 @@ local function loadUnitOptions()
 							},
 						},
 					},
+					-- Chi
 					barChi = {
 						order = 4,
 						type = "group",
@@ -5035,6 +5177,7 @@ local function loadUnitOptions()
 							},
 						},
 					},
+					-- COMBO POINTS
 					barComboPoints = {
 						order = 4,
 						type = "group",
@@ -5144,6 +5287,7 @@ local function loadUnitOptions()
 							},
 						},
 					},
+					-- COMBO POINTS
 					barAuraPoints = {
 						order = 4,
 						type = "group",
@@ -5427,6 +5571,7 @@ local function loadUnitOptions()
 								values = {["TOP"] = L["Down"], ["BOTTOM"] = L["Up"], ["LEFT"] = L["Right"], ["RIGHT"] = L["Left"]},
 								arg = "attribPoint",
 								set = function(info, value)
+									-- If you set the frames to grow left, the columns have to grow down or up as well
 									local attribAnchorPoint = getVariable(info[2], nil, nil, "attribAnchorPoint")
 									if( ( value == "LEFT" or value == "RIGHT" ) and attribAnchorPoint ~= "BOTTOM" and attribAnchorPoint ~= "TOP" ) then
 										ShadowUF.db.profile.units[info[2]].attribAnchorPoint = "BOTTOM"
@@ -5477,6 +5622,7 @@ local function loadUnitOptions()
 								end,
 								hidden = hideRaidOrAdvancedOption,
 								set = function(info, value)
+									-- If you set the frames to grow left, the columns have to grow down or up as well
 									local attribPoint = getVariable(info[2], nil, nil, "attribPoint")
 									if( ( value == "LEFT" or value == "RIGHT" ) and attribPoint ~= "BOTTOM" and attribPoint ~= "TOP" ) then
 										ShadowUF.db.profile.units[info[2]].attribPoint = "BOTTOM"
@@ -5665,6 +5811,7 @@ local function loadUnitOptions()
 									if( ShadowUF.db.profile.advanced ) then
 										return position[info[#(info)]]
 									end
+
 
 									return position.movedAnchor or position[info[#(info)]]
 								end,
@@ -6551,6 +6698,8 @@ local function loadUnitOptions()
 				type = "group",
 				hidden = function(info)
 					if( isModifiersSet(info) ) then return true end
+					-- 12.0: Aura APIs block compound unit tokens (boss1target, party1target, etc.)
+					-- targettarget and focustarget are not compound
 					local unit = info[2]
 					if( unit ~= "global" and ShadowUF.fakeUnits[unit] and unit ~= "targettarget" and unit ~= "focustarget" ) then return true end
 					return false
@@ -6590,6 +6739,7 @@ local function loadUnitOptions()
 		Config.unitTable.args.indicators.args[indicator] = Config.indicatorTable
 	end
 
+	-- Check for unit conflicts
 	local function hideZoneConflict()
 		for _, zone in pairs(ShadowUF.db.profile.visibility) do
 			for unit, status in pairs(zone) do
@@ -6768,6 +6918,7 @@ local function loadUnitOptions()
 								end
 							end
 
+							-- Check if we have nothing else selected, if so wipe it
 							local hasUnit
 							for k in pairs(modifyUnits) do hasUnit = true break end
 							if( not hasUnit ) then
@@ -6805,6 +6956,7 @@ local function loadUnitOptions()
 		},
 	}
 
+	-- Load modules into the unit table
 	for key, module in pairs(ShadowUF.modules) do
 		local canHaveBar = module.moduleHasBar
 		for _, data in pairs(ShadowUF.defaults.profile.units) do
@@ -6819,10 +6971,12 @@ local function loadUnitOptions()
 		end
 	end
 
+	-- Load global unit
 	for k, v in pairs(Config.unitTable.args) do
 		options.args.units.args.global.args[k] = v
 	end
 
+	-- Load all of the per unit settings
 	local perUnitList = {
 		order = getUnitOrder,
 		type = "toggle",
@@ -6833,6 +6987,7 @@ local function loadUnitOptions()
 		end,
 	}
 
+	-- Enabled units list
 	local unitCatOrder = {}
 	local unitApplyQueued
 	local enabledUnits = {
@@ -6849,9 +7004,11 @@ local function loadUnitOptions()
 			end
 			ShadowUF.db.profile.units[unit].enabled = value
 
+			-- Loading units goes through protected calls (RegisterUnitWatch, header attributes)
 			local function apply()
 				ShadowUF:LoadUnits()
 
+				-- Raid enablement drives party frame visibility
 				if( ShadowUF.Units.headerFrames.party ) then
 					ShadowUF.Units:SetHeaderAttributes(ShadowUF.Units.headerFrames.party, "party")
 				end
@@ -6861,6 +7018,7 @@ local function loadUnitOptions()
 			if( InCombatLockdown() ) then
 				ShadowUF:DeferUntilRegen("loadUnits", apply, L["Unit changes will be applied after combat."])
 			elseif( not unitApplyQueued ) then
+				-- The click handler and the options tree rebuild share one CPU budget, give the heavy part its own
 				unitApplyQueued = true
 				C_Timer.After(0, function()
 					unitApplyQueued = nil
@@ -6930,6 +7088,10 @@ local function loadUnitOptions()
 	end
 end
 
+---------------------
+-- FILTER CONFIGURATION
+---------------------
+-- Accepts a numeric ID, a pasted spell link or an exact spell name
 local function resolveSpellInput(value)
 	local spellID = tonumber(value)
 	if( spellID ) then return spellID end
@@ -6942,6 +7104,7 @@ local function resolveSpellInput(value)
 	return nil
 end
 
+-- EditBox that also accepts a spell dragged from the spellbook
 local spellEditBoxRegistered
 local function registerSpellEditBox()
 	if( spellEditBoxRegistered ) then return end
@@ -6981,6 +7144,7 @@ local function loadFilterOptions()
 		end
 	end
 
+	-- Lists live in the unified custom filters, this tab only assigns them to unit frames per zone type
 	local function isExcludeFilter(name)
 		local filter = name and ShadowUF.db.profile.customFilters[name]
 		return filter and filter.mode == "exclude"
@@ -7160,6 +7324,7 @@ local function loadFilterOptions()
 		end
 	end
 
+	-- The custom filters tab owns list creation/deletion, it refreshes this tab through here
 	Config.RebuildZoneFilters = function()
 		rebuildFilters()
 		reloadUnitAuras()
@@ -7202,6 +7367,9 @@ local function loadFilterOptions()
 	rebuildFilters()
 end
 
+---------------------
+-- CUSTOM FILTER CONFIGURATION
+---------------------
 local function loadCustomFilterOptions()
 	local rebuildCustomFilters
 
@@ -7247,6 +7415,7 @@ local function loadCustomFilterOptions()
 								local filter = getFilter()
 								if( filter ) then
 									filter.mode = value
+										-- Zone assignments are mode-typed, follow the change
 									local fromKey = value == "exclude" and "zonewhite" or "zoneblack"
 									local toKey = value == "exclude" and "zoneblack" or "zonewhite"
 									for slot, assigned in pairs(ShadowUF.db.profile.filters[fromKey]) do
@@ -7258,6 +7427,7 @@ local function loadCustomFilterOptions()
 									if( Config.RebuildZoneFilters ) then
 										Config.RebuildZoneFilters()
 									end
+									-- The token cascade depends on the mode, full rebuild
 									ShadowUF.Layout:Reload()
 								end
 							end,
@@ -7275,6 +7445,7 @@ local function loadCustomFilterOptions()
 								local filter = getFilter()
 								if( filter ) then
 									filter.player = value or nil
+									-- The flag shapes the section filter strings, same rebuild as a mode change
 									ShadowUF.Layout:Reload()
 								end
 							end,
@@ -7393,10 +7564,12 @@ local function loadCustomFilterOptions()
 			args["f_" .. name] = createFilterGroup(name)
 		end
 
+		-- Lists are also assignable per zone, keep that tab in sync
 		if( Config.RebuildZoneFilters ) then
 			Config.RebuildZoneFilters()
 		end
 	end
+	-- The filter list is enumerated at build time, a profile switch refreshes it through Config:ProfilesChanged
 	Config.RebuildCustomFilters = rebuildCustomFilters
 
 	options.args.customFilters = {
@@ -7438,6 +7611,9 @@ local function loadCustomFilterOptions()
 	rebuildCustomFilters()
 end
 
+---------------------
+-- TAG CONFIGURATION
+---------------------
 local function loadTagOptions()
 	local tagData = {search = ""}
 	local function set(info, value, key)
@@ -7446,6 +7622,7 @@ local function loadTagOptions()
 			return
 		end
 
+		-- Reset loaded function + reload tags
 		if( key == "funct" ) then
 			ShadowUF.tagFunc[tagData.name] = nil
 			ShadowUF.Tags:Reload()
@@ -7504,6 +7681,7 @@ local function loadTagOptions()
 		selectDialogGroup("tags", "edit")
 	end
 
+	-- Create all of the tag editor options, if it's a default tag will show it after any custom ones
 	local tagTable = {
 		type = "execute",
 		order = function(info) return ShadowUF.Tags.defaultTags[info[#(info)]] and 100 or 1 end,
@@ -7524,6 +7702,7 @@ local function loadTagOptions()
 		return tagCategories
 	end
 
+	-- Tag configuration
 	options.args.tags = {
 		type = "group",
 		childGroups = "tab",
@@ -7824,6 +8003,7 @@ local function loadTagOptions()
 									value = string.gsub(value, "||", "|")
 									set(info, value)
 
+									-- Try and automatically identify the events this tag is going to want to use
 									if( not tagData.discovery ) then
 										tagData.eventError = nil
 										ShadowUF.db.profile.tags[tagData.name].events = ShadowUF.Tags:IdentifyEvents(value) or ""
@@ -7931,6 +8111,7 @@ local function loadTagOptions()
 		},
 	}
 
+	-- Load the initial tag list
 	for tag in pairs(ShadowUF.Tags.defaultTags) do
 		options.args.tags.args.general.args.list.args[tag] = tagTable
 	end
@@ -7940,7 +8121,11 @@ local function loadTagOptions()
 	end
 end
 
+---------------------
+-- VISIBILITY OPTIONS
+---------------------
 local function loadVisibilityOptions()
+	-- As zone units are only enabled in a certain zone... it's pointless to provide visibility options for them
 	local unitBlacklist = {}
 	for unit in pairs(ShadowUF.Units.zoneUnits) do unitBlacklist[unit] = true end
 	for unit, parent in pairs(ShadowUF.Units.childUnits) do
@@ -7971,6 +8156,7 @@ local function loadVisibilityOptions()
 			end
 		end
 
+		-- Annoying yes, but only way that works
 		ShadowUF.Units:CheckPlayerZone(true)
 
 		if( unit == "global" ) then
@@ -8139,6 +8325,9 @@ local function loadVisibilityOptions()
 	}
 end
 
+---------------------
+-- AURA INDICATORS OPTIONS
+---------------------
 local function loadAuraIndicatorsOptions()
 	local Indicators = ShadowUF.modules.auraIndicators
 	local auraFilters = Indicators.auraFilters
@@ -8217,6 +8406,7 @@ local function loadAuraIndicatorsOptions()
 		return groupAliases[converted] or name
 	end
 
+	-- Actual aura configuration
 	local auraGroupTable = {
 		order = function(info)
 			return reverseClassMap[groupName(groupMap[info[#(info)]])] and 1 or 2
@@ -8264,8 +8454,10 @@ local function loadAuraIndicatorsOptions()
 			local aura = auraMap[info[#(info) - 1]]
 			local key = info[#(info)]
 
+			-- So I don't have to load every aura to see if it only triggers if it's missing
 			if( key == "missing" ) then
 				ShadowUF.db.profile.auraIndicators.missing[aura] = value and true or nil
+			-- Changing the color
 			elseif( key == "color" ) then
 				Indicators.auraConfig[aura].r = value
 				Indicators.auraConfig[aura].g = g
@@ -8382,6 +8574,8 @@ local function loadAuraIndicatorsOptions()
 				type = "toggle",
 				name = L["Only show if missing"],
 				desc = L["Only active this aura inside an indicator if the group member does not have the aura."],
+				-- Detecting an ABSENT aura needs a point query, which only returns data for whitelisted (never secret) spells
+				-- Stays visible when already enabled so it can be turned off
 				hidden = function(info)
 					local aura = auraMap[info[#(info) - 1]]
 					if( not aura or ShadowUF.db.profile.auraIndicators.missing[aura] ) then return false end
@@ -8408,6 +8602,7 @@ local function loadAuraIndicatorsOptions()
 					ShadowUF.db.profile.auraIndicators.missing[aura] = nil
 					Indicators.auraConfig[aura] = nil
 
+					-- Check if the group should disappear
 					local groupList = getAuraGroup(info)
 					for groupID, name in pairs(groupMap) do
 						if( not groupList[name] ) then
@@ -8582,6 +8777,7 @@ local function loadAuraIndicatorsOptions()
 							ShadowUF.db.profile.auraIndicators.indicators[indicator] = nil
 							ShadowUF.db.profile.auraIndicators.filters[indicator] = nil
 
+							-- Any aura that was set to us should be swapped back to none
 							for name in pairs(ShadowUF.db.profile.auraIndicators.auras) do
 								local aura = Indicators.auraConfig[name]
 								if( aura.indicator == indicator ) then
@@ -8667,6 +8863,7 @@ local function loadAuraIndicatorsOptions()
 
 	local addAura, addLink, setGlobalUnits, globalConfig = {}, {}, {}, {}
 
+	-- Per unit enabled status
 	unitTable = {
 		order = ShadowUF.Config.getUnitOrder or 1,
 		type = "group",
@@ -8805,6 +9002,7 @@ local function loadAuraIndicatorsOptions()
 
 	local widthReset
 
+	-- Shared by the whitelist dropdown and the free spell input
 	local function addIndicatorAura(spellID, group)
 		local whitelistInfo = Indicators.whitelistedSpells[tonumber(spellID)]
 		group = group or (whitelistInfo and whitelistInfo.group) or L["Miscellaneous"]
@@ -8818,6 +9016,7 @@ local function loadAuraIndicatorsOptions()
 			auraGroupTable.args[tostring(auraID)] = auraConfigTable
 		end
 
+		-- Check if the group exists
 		local gID
 		for id, name in pairs(groupMap) do
 			if( name == group ) then
@@ -8835,12 +9034,14 @@ local function loadAuraIndicatorsOptions()
 			options.args.auraIndicators.args.auras.args.groups.args[tostring(groupID)] = auraGroupTable
 		end
 
+		-- Shunt the user to the this groups page
 		AceDialog.Status.ShadowedUF.children.auraIndicators.children.auras.status.groups.selected = tostring(gID or groupID)
 		AceRegistry:NotifyChange("ShadowedUF")
 
 		ShadowUF.Layout:Reload()
 	end
 
+	-- Actual tab view thing
 	options.args.auraIndicators = {
 		order = 4.5,
 		type = "group",
@@ -9017,6 +9218,7 @@ local function loadAuraIndicatorsOptions()
 								end,
 								func = function(info)
 									local spellID = tonumber(addAura.spell)
+									-- A typed group wins over the dropdown, same as the War Within behavior
 									local group = addAura.customGroup and string.trim(addAura.customGroup) or ""
 									if( group == "" ) then group = addAura.group end
 									addIndicatorAura(addAura.spell, group)
@@ -9258,7 +9460,9 @@ local function loadAuraIndicatorsOptions()
 		end,
 	}
 
+	-- The trees below enumerate profile data, a profile switch rebuilds them through Config:ProfilesChanged
 	local function buildAuraTrees()
+		-- Build links
 		local addedFrom = {}
 		for from, to in pairs(ShadowUF.db.profile.auraIndicators.linked) do
 			local pID = addedFrom[to]
@@ -9279,6 +9483,7 @@ local function loadAuraIndicatorsOptions()
 			linkMap[tostring(pID)] = to
 		end
 
+		-- Build the aura configuration
 		local groups = {}
 		for name in pairs(ShadowUF.db.profile.auraIndicators.auras) do
 			local aura = Indicators.auraConfig[name]
@@ -9292,6 +9497,7 @@ local function loadAuraIndicatorsOptions()
 			end
 		end
 
+		-- Now create all of the parent stuff
 		for group in pairs(groups) do
 			groupMap[tostring(groupID)] = group
 			unitTable.args.groups.args[tostring(groupID)] = unitGroupTable
@@ -9307,24 +9513,28 @@ local function loadAuraIndicatorsOptions()
 			options.args.auraIndicators.args.units.args.global.args.filters.args[type] = globalUnitFilterTable
 		end
 
+		-- Aura status by unit; compound unit tokens have no auraIndicators table (the aura APIs reject them)
 		for unit, config in pairs(ShadowUF.db.profile.units) do
 			if( config.auraIndicators ) then
 				options.args.auraIndicators.args.units.args[unit] = unitTable
 			end
 		end
 
+		-- Build class status thing
 		for classToken in pairs(RAID_CLASS_COLORS) do
 			if ShadowUF.db.profile.classColors[classToken] then
 				options.args.auraIndicators.args.classes.args[classToken] = classTable
 			end
 		end
 
+		-- Quickly build the indicator one
 		for key in pairs(ShadowUF.db.profile.auraIndicators.indicators) do
 			options.args.auraIndicators.args.indicators.args[key] = indicatorTable
 			options.args.auraIndicators.args.auras.args.filters.args[key] = auraFilterConfigTable
 		end
 	end
 
+	-- Numbered args and name-keyed entries from the previous profile go away, static keys just get re-assigned by the build
 	local function clearAuraTrees()
 		for id in pairs(auraMap) do
 			auraGroupTable.args[id] = nil
@@ -9359,6 +9569,7 @@ local function loadAuraIndicatorsOptions()
 		buildAuraTrees()
 	end
 
+	-- Automatically unlock the advanced text configuration for raid frames, regardless of advanced being enabled
 	local advanceTextTable = ShadowUF.Config.advanceTextTable
 	local originalHidden = advanceTextTable.args.sep.hidden
 	local function unlockRaidText(info)
@@ -9450,6 +9661,7 @@ local function loadOptions()
 	loadAuraIndicatorsOptions()
 	loadPerformanceOptions()
 
+	-- Ordering
 	options.args.general.order = 1
 	options.args.profile.order = 1.5
 	options.args.enableUnits.order = 2
@@ -9462,11 +9674,14 @@ local function loadOptions()
 	options.args.tags.order = 7
 	options.args.performance.order = 7.5
 
+	-- So modules can access it easier/debug
 	Config.options = options
 
+	-- Options finished loading, fire callback for any non-default modules that want to be included
 	ShadowUF:FireModuleEvent("OnConfigurationLoad")
 end
 
+-- The aura indicator and custom filter trees snapshot profile data when built, everything else reads live through dynamic getters
 function Config:ProfilesChanged()
 	if( not options ) then return end
 	if( Config.RebuildAuraIndicators ) then Config.RebuildAuraIndicators() end
@@ -9475,6 +9690,7 @@ end
 
 local defaultToggles
 function Config:Open()
+	-- The full options build does not fit the combat script budget, the first open waits for regen
 	if( not registered and InCombatLockdown() ) then
 		ShadowUF:DeferUntilRegen("openConfig", function() Config:Open() end, L["The configuration will open after combat."])
 		return
@@ -9494,10 +9710,12 @@ function Config:Open()
 
 	AceDialog:Open("ShadowedUF")
 
+	-- Clear aura test mode on all units when config window is closed
 	local aceFrame = AceDialog.OpenFrames["ShadowedUF"]
 	if( aceFrame and aceFrame.frame and not aceFrame.frame.suf_hooked ) then
 		aceFrame.frame.suf_hooked = true
 		aceFrame.frame:HookScript("OnHide", function()
+			-- Copy keys first since DisableTestMode modifies the table
 			local units = {}
 			for unitType in pairs(ShadowUF.modules.movers.testModeUnits) do
 				units[unitType] = true

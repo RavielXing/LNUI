@@ -1,7 +1,10 @@
+-- Copyright (c) 2010, Robert G. Jakabosky <bobby@sharedrealm.com> All rights reserved.
+
 local _, ADDONSELF = ...
 ADDONSELF.luapb.unknown = {}
 
 local _M = ADDONSELF.luapb.unknown
+
 
 local concat = table.concat
 local setmetatable = setmetatable
@@ -39,8 +42,11 @@ function mt:addGroup(tag)
 	return field
 end
 
+--module(...)
+
 _M.new = new
 
 setmetatable(_M, {
 __call = function(_) return new() end
 })
+

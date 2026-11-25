@@ -1,17 +1,28 @@
+------------------------------------------------------------
+-- IconFrame.lua
+------------------------------------------------------------
+
 local type = type
 local CreateFrame = CreateFrame
 
 local _, addon = ...
 local templates = addon.templates
 
+------------------------------------------------------------
+-- Icon frame
+------------------------------------------------------------
+
 local function IconFrame_UpdateCooldown(self)
+	-- 物品按钮的冷却圈画的是物品冷却(Templates/Item.lua), 不能被法术冷却刷掉
+	if self.itemCooldown then
+		return
+	end
 	local spell = self.data and self.data.id
 	local cooldown = self.cooldown
 	if not spell or (C_Secrets and C_Secrets.ShouldSpellCooldownBeSecret and C_Secrets.ShouldSpellCooldownBeSecret(spell)) then
 		cooldown:Hide()
 		return
 	end
-
 	local info = C_Spell.GetSpellCooldown(spell)
 	local start = info and info.startTime
 	local duration = info and info.duration
@@ -20,7 +31,6 @@ local function IconFrame_UpdateCooldown(self)
 		cooldown:Hide()
 		return
 	end
-
 	local enabled = enable == true or (type(enable) == "number" and enable > 0)
 	if type(start) == "number" and type(duration) == "number" and start > 0 and duration > 0 and enabled then
 		cooldown:SetCooldown(start, duration)
@@ -69,6 +79,7 @@ local function IconFrame_SetText(self, text, r, g, b)
 	end
 end
 
+-- SINGLETON: One event listener for all icon frames, weak-referenced
 local cooldownRegistry = setmetatable({}, { __mode = "k" })
 local cooldownUpdater = CreateFrame("Frame")
 cooldownUpdater:SetScript("OnEvent", function(self, event)
@@ -102,6 +113,7 @@ function templates.CreateIconFrame(parent)
 	frame.cooldown:SetDrawEdge(true)
 	frame.cooldown:SetFrameLevel(frame:GetFrameLevel())
 
+	-- Register to singleton instead of per-frame event
 	cooldownRegistry[frame] = true
 
 	frame.SetSpell = IconFrame_SetSpell

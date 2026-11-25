@@ -1,4 +1,14 @@
+------------------------------------------------------------
+-- Pets.lua
+--
+-- Abin
+-- 2011/11/13
+------------------------------------------------------------
+
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
+
+
+
 
 local GetSpellTexture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
 
@@ -9,23 +19,31 @@ local UnitIsDead = UnitIsDead
 local GetPetIcon = GetPetIcon
 
 local _, addon = ...
+local GetSpecialization = addon.GetSpecialization
+local IsPlayerSpell = addon.IsPlayerSpell
 local L = addon.L
 
+-- 安全值比较
+-- taint环境下API返回的secret string/number不能tostring/..""/format清洗,
+-- 结果也继承secret状态, 只能用issecretvalue检测或pcall保护比较.
 local function SafeEqual(a, b)
+	-- 有issecretvalue就用它
 	if issecretvalue then
 		if issecretvalue(a) or issecretvalue(b) then
-			return false
+			return false  -- secret值视为不相等, 触发更新
 		end
 		return a == b
 	end
+	-- 没有issecretvalue时用pcall兜底
 	local ok, result = pcall(function() return a == b end)
 	return ok and result or false
 end
 
+-- 判断非空字符串, 避免secret string和""直接比较报错
 local function SafeNotEmpty(s)
 	if not s then return false end
 	if issecretvalue and issecretvalue(s) then
-		return true
+		return true  -- secret string视为非空
 	end
 	return type(s) == "string" and s ~= ""
 end
@@ -65,6 +83,7 @@ function button:OnPetAlive(alive)
 	self:UpdateTimer()
 end
 
+-- FlyProtection会在进战/脱战/飞行时改图标亮度，这里按宠物是否存在覆盖回正确状态
 function button:OnFlyStateChanged(flying)
 	self.flying = flying
 	self:OnTick()
@@ -84,11 +103,13 @@ function button:PET_STABLE_UPDATE()
 	local i
 	for i = 1, 5 do
 		local icon, name
-		local spellID, isKnown = GetFlyoutSlotInfo(9, i);
+		-- 返回值是 spellID, overrideSpellID, isKnownSlot(同暴雪SpellFlyout.lua)
+		local spellID, _, isKnown = GetFlyoutSlotInfo(9, i);
 		if spellID and isKnown then
 			icon = GetSpellTexture(spellID)
 			local petIndex, petName = GetCallPetSpellInfo(spellID);
 			if petIndex and petName then
+				-- 避免secret string和""比较崩溃
 				if SafeNotEmpty(petName) then
 					name = petName
 				end
@@ -139,14 +160,18 @@ function button:OnUpdateTimer()
 	local petExists = UnitExists("pet")
 	local alive = petExists and not UnitIsDead("pet")
 	if not petExists then
+		-- 没召唤宠物：暗色即可，不闪红
 		return "NONE"
 	elseif not alive then
+		-- 宠物存在但死亡：红色
 		return "R"
 	else
+		-- 宠物活着: 亮暗由UpdatePetIconDarkness控制
 		return "NONE"
 	end
 end
 
+-- UpdateStatus会把顶点颜色重置回(1,1,1)，所以在它之后再应用一次宠物图标亮暗
 local _HunterPetsUpdateStatus = button.UpdateStatus
 function button:UpdateStatus(...)
 	_HunterPetsUpdateStatus(self, ...)
@@ -154,21 +179,27 @@ function button:UpdateStatus(...)
 end
 
 function button:OnTick()
+	-- 状态驱动的petstate可能不更新, 每次tick直接看宠物
 	local petExists = UnitExists("pet")
 	UpdatePetIconDarkness()
 	local name = UnitName("pet")
 	local icon = GetPetIcon()
+	-- API返回值都可能是secret, 用SafeEqual比较
 	if not SafeEqual(petName, name) or not SafeEqual(petIcon, icon) then
 		petName, petIcon = name, icon
 		self:UpdateTimer()
 	end
 end
 
+
 function button:OnSpellUpdate()
+	-- 射击专精没学1223323不显示; 其余还要过RequireSpell(883)那一关, 不能无条件Show
 	if GetSpecialization() == 2 and not IsPlayerSpell(1223323) then
 		button:Hide()
-	else
+	elseif button:OnValidate() then
 		button:Show()
+	else
+		button:Hide()
 	end
 end
 

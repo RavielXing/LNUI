@@ -1,6 +1,14 @@
+------------------------------------------------------------
+-- Pets.lua
+-- 术士召唤恶魔常驻按钮
+------------------------------------------------------------
+
 if select(2, UnitClass("player")) ~= "WARLOCK" then return end
 
 local _, addon = ...
+local GetSpecialization = addon.GetSpecialization
+local GetSpecializationInfo = addon.GetSpecializationInfo
+local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
 
 local wipe = wipe
@@ -19,8 +27,10 @@ local function RebuildSpellList()
 
     local order
     if specID == 266 then
+        -- 恶魔术：恶魔卫士优先，其他按常见顺序
         order = { 30146, 691, 688, 697, 366222 }
     else
+        -- 非恶魔术：地狱猎犬优先
         order = { 691, 688, 697, 366222 }
     end
 
@@ -31,6 +41,7 @@ local function RebuildSpellList()
     end
 
     if #spellList == 0 then
+        -- 专精信息未就绪时兜底加入基础恶魔
         for _, id in ipairs({ 688, 697, 691, 366222, 30146 }) do
             if IsSpellKnown(id) then
                 addon:BuildSpellList(spellList, id)

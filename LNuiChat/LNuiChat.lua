@@ -73,6 +73,9 @@ local function SafeCopy(str)
 end
 
 function _G.LNuiChat_UpdateInputPosition(chatInput)
+    -- Chattynator 等插件接管输入框定位时不再改写锚点，避免两边抢锚点导致输入框偏移（--lnui）
+    local compat = _G.LNuiChatCompat
+    if compat and compat:IsChatFrameOwnedExternally() then return end
     if not chatInput then
         if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox and DEFAULT_CHAT_FRAME.editBox:IsVisible() then
             chatInput = DEFAULT_CHAT_FRAME.editBox
@@ -331,24 +334,12 @@ end
 
 local originalCustomTabPressed = ChatEdit_CustomTabPressed
 
-local function LNuiChat_CustomTabPressed(editBox)
-    if not editBox then return end
-    local text = tostring(editBox:GetText() or "")
-    if strsub(text, 1, 1) == "/" then
-        if originalCustomTabPressed then
-            securecall(originalCustomTabPressed, editBox)
-        end
-        return
-    end
-
+-- 按方向切换聊天类型：step=1 下一个，-1 上一个（Tab 键与快捷键共用）
+local function CycleChatTypeOnEditBox(editBox, step)
+    if not editBox then return false end
     local cycle = BuildTabCycle()
     local cycleCount = #cycle
-    if cycleCount <= 1 then
-        if originalCustomTabPressed then
-            securecall(originalCustomTabPressed, editBox)
-        end
-        return
-    end
+    if cycleCount <= 1 then return false end
 
     local currChatType = editBox:GetAttribute("chatType")
     local currChannelTarget = (currChatType == "CHANNEL") and editBox:GetAttribute("channelTarget") or nil
@@ -364,7 +355,6 @@ local function LNuiChat_CustomTabPressed(editBox)
         end
     end
 
-    local step = IsShiftKeyDown() and -1 or 1
     local nextIndex
     if currIndex then
         nextIndex = ((currIndex - 1 + step) % cycleCount) + 1
@@ -389,11 +379,55 @@ local function LNuiChat_CustomTabPressed(editBox)
             elseif chatType == "WHISPER" or chatType == "BN_WHISPER" then tellTarget = editBox:GetAttribute("tellTarget") end
             _G.LNuiChat_RecordChatType(chatType, channelTarget, tellTarget)
         end
-    elseif originalCustomTabPressed then
-        securecall(originalCustomTabPressed, editBox)
+        return true
+    end
+    return false
+end
+
+local function LNuiChat_CustomTabPressed(editBox)
+    if not editBox then return end
+    local text = tostring(editBox:GetText() or "")
+    if strsub(text, 1, 1) == "/" then
+        if originalCustomTabPressed then
+            securecall(originalCustomTabPressed, editBox)
+        end
+        return
+    end
+
+    if not CycleChatTypeOnEditBox(editBox, IsShiftKeyDown() and -1 or 1) then
+        if originalCustomTabPressed then
+            securecall(originalCustomTabPressed, editBox)
+        end
     end
 end
 _G.LNuiChat_CustomTabPressed = LNuiChat_CustomTabPressed
+
+_G.BINDING_HEADER_LNUICHAT = L("老农聊天条")
+-- 按键设置中生成独立分类「老农聊天条」；条目平铺排列，仅在功能按钮前留一个空白标题用于空行分隔（--lnui）
+_G.BINDING_HEADER_LNUICHAT_TOOL = " "
+
+-- 聊天条频道按钮快捷键：按键设置列表中的显示名称（--lnui）
+_G.BINDING_NAME_LNUICHAT_BTN_NEWBIE = L("新：新手频道")
+_G.BINDING_NAME_LNUICHAT_BTN_SAY = L("说：说话频道")
+_G.BINDING_NAME_LNUICHAT_BTN_YELL = L("喊：大喊频道")
+_G.BINDING_NAME_LNUICHAT_BTN_PARTY = L("队：小队频道")
+_G.BINDING_NAME_LNUICHAT_BTN_RAID = L("团：团队频道")
+_G.BINDING_NAME_LNUICHAT_BTN_INSTANCE = L("副：副本频道")
+_G.BINDING_NAME_LNUICHAT_BTN_GUILD = L("会：公会频道")
+_G.BINDING_NAME_LNUICHAT_BTN_GENERAL = L("综：综合频道")
+_G.BINDING_NAME_LNUICHAT_BTN_LFG = L("寻：寻求组队频道")
+_G.BINDING_NAME_LNUICHAT_BTN_TRADE = L("交：交易频道")
+_G.BINDING_NAME_LNUICHAT_BTN_WORLD = L("世：大脚世界频道")
+_G.BINDING_NAME_LNUICHAT_BTN_COMM1 = L("社区频道 1")
+_G.BINDING_NAME_LNUICHAT_BTN_COMM2 = L("社区频道 2")
+_G.BINDING_NAME_LNUICHAT_BTN_COMM3 = L("社区频道 3")
+_G.BINDING_NAME_LNUICHAT_BTN_READY = L("就：就位确认")
+_G.BINDING_NAME_LNUICHAT_BTN_COUNTDOWN = L("倒：5秒倒计时")
+_G.BINDING_NAME_LNUICHAT_BTN_ROLL = L("骰：掷骰 1-100")
+_G.BINDING_NAME_LNUICHAT_BTN_COPY = L("复：历史聊天记录")
+_G.BINDING_NAME_LNUICHAT_BTN_EMOTE = L("表：表情图标")
+_G.BINDING_NAME_LNUICHAT_BTN_STATS = L("属：属性通报（当前频道）")
+_G.BINDING_NAME_LNUICHAT_BTN_RELOAD = L("重：双击重载界面")
 
 local function InitializeTabSwitch()
     if LNRT.tabSwitchHooked then return end
