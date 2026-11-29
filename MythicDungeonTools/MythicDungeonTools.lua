@@ -1,3 +1,4 @@
+
 local _, MDT = ...
 local L = MDT.L
 
@@ -32,6 +33,7 @@ function MDT:InitializeRuntime()
   db = MDT:InitializeSavedVariables()
   if not db then return end
   db.uiScale = MDT.UI.SetUserScale(db.uiScale)
+
   if not MDT.CreateDevPanel then db.devMode = false end
   MDT:InitializeFadeFrame()
   return db
@@ -68,6 +70,7 @@ MDT.dungeonEnemies = {}
 MDT.mapPOIs = {}
 MDT.dungeonSubLevels = {}
 MDT.dungeonList = {
+
   [14] = "-",
   [27] = "-",
   [28] = "-",
@@ -137,6 +140,7 @@ function MDT:FormatEnemyHealth(amount)
   if not amount then return "" end
 
   if self:GetLocaleIndex() == 9 then
+
     if amount >= 1e16 then
       return string.format("%.3f경", amount / 1e16)
     elseif amount >= 1e12 then

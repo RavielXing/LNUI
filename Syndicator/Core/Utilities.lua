@@ -1,4 +1,4 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 function addonTable.Utilities.Message(text)
@@ -18,7 +18,6 @@ do
     end
   end)
 
-  -- Necessary because cannot nest EventUtil.ContinueOnAddOnLoaded
   function addonTable.Utilities.OnAddonLoaded(addonName, callback)
     if select(2, C_AddOns.IsAddOnLoaded(addonName)) then
       callback()
@@ -146,7 +145,6 @@ local function SplitLink(linkString)
   return linkString:match("^(.*)|H(.-)|h(.*)$")
 end
 
--- Get a key to group items in inventory summaries
 function addonTable.Utilities.GetItemKey(itemLink)
   local pre, hyperlink, post = SplitLink(itemLink)
 
@@ -167,14 +165,13 @@ end
 function addonTable.Utilities.IsEquipment(itemLink)
   local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(itemLink)
   return classID ~= nil and (
-    -- Regular equipment
+
     classID == Enum.ItemClass.Armor or classID == Enum.ItemClass.Weapon
-    -- Profession equipment (retail only)
+
     or classID == Enum.ItemClass.Profession
   )
 end
 
--- Order of parameters for the battle pet hyperlink string
 local battlePetTooltip = {
   "battlePetSpeciesID",
   "battlePetLevel",
@@ -206,8 +203,6 @@ function addonTable.Utilities.RecoverBattlePetLink(tooltipInfo, itemLink, qualit
     itemString = itemString .. ":" .. tooltipInfo[key]
   end
 
-  -- Add a nil GUID and displayID so that DressUpLink will preview the battle
-  -- pet
   local speciesID = tonumber(tooltipInfo.battlePetSpeciesID)
   local displayID = select(12, C_PetJournal.GetPetInfoBySpeciesID(speciesID))
   itemString = itemString .. ":0000000000000000:" .. displayID

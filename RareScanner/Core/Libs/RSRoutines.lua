@@ -1,12 +1,9 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local RSRoutines = private.NewLib("RareScannerRoutines")
 local RSLogger = private.ImportLib("RareScannerLogger")
 
--- Presupuesto de tiempo seguro en milisegundos por frame
 local MAX_FRAME_TIME_MS = 2.0
 
 local function getBudgetMS()
@@ -15,13 +12,10 @@ local function getBudgetMS()
 		local frameDuration = 1000 / fps
 		return math.min(MAX_FRAME_TIME_MS, frameDuration * 0.15)
 	end
-	
+
 	return MAX_FRAME_TIME_MS
 end
 
------------------------------------------------------------------------
--- LoopIndexRoutine (Para iterar por índice numérico o número total)
------------------------------------------------------------------------
 local LoopIndexRoutine = {}
 LoopIndexRoutine.__index = LoopIndexRoutine
 
@@ -44,13 +38,12 @@ function LoopIndexRoutine:Run(processChunk, onfinishCallback)
 	if (self.context.finished or self.isRunning) then
 		return true
 	end
-	
+
 	self.isRunning = true
 
 	local callback = processChunk or self.context.processChunk
 	local finishCallback = onfinishCallback or self.context.onfinishCallback
 
-	-- Obtención correcta de los datos desde la función o tabla pasados como getter
 	local getterData
 	if (type(self.context.getterItems) == "function") then
 		if (self.context.arguments and #self.context.arguments > 0) then
@@ -70,7 +63,7 @@ function LoopIndexRoutine:Run(processChunk, onfinishCallback)
 	end
 
 	local function processBatch()
-		-- Si no hay ítems o se superó el límite, finaliza
+
 		if (totalCount == 0 or self.context.currentIndex > totalCount) then
 			self.context.finished = true
 			self.isRunning = false
@@ -78,7 +71,7 @@ function LoopIndexRoutine:Run(processChunk, onfinishCallback)
 			if (finishCallback) then
 				finishCallback(self.context)
 			end
-			
+
 			return true
 		end
 
@@ -115,7 +108,7 @@ function LoopIndexRoutine:Restart(callback)
 	if (callback) then
 		callback(self.context)
 	end
-	
+
 	return true
 end
 
@@ -128,13 +121,10 @@ function LoopIndexRoutine:Reset()
 		self.context.currentIndex = 1
 		self.context.finished = false
 	end
-	
+
 	self.isRunning = false
 end
 
------------------------------------------------------------------------
--- InvertedLoopIndexRoutine (Itera índices en orden inverso: de N a 1)
------------------------------------------------------------------------
 local InvertedLoopIndexRoutine = {}
 InvertedLoopIndexRoutine.__index = InvertedLoopIndexRoutine
 
@@ -157,13 +147,12 @@ function InvertedLoopIndexRoutine:Run(processChunk, onfinishCallback)
 	if (self.context.finished or self.isRunning) then
 		return true
 	end
-	
+
 	self.isRunning = true
 
 	local callback = processChunk or self.context.processChunk
 	local finishCallback = onfinishCallback or self.context.onfinishCallback
 
-	-- Obtención de los datos la primera vez
 	if (not self.totalCount) then
 		local getterData
 		if (type(self.context.getterItems) == "function") then
@@ -184,7 +173,6 @@ function InvertedLoopIndexRoutine:Run(processChunk, onfinishCallback)
 			self.totalCount = 0
 		end
 
-		-- Inicializamos el índice en el último elemento (al final)
 		self.context.currentIndex = self.totalCount
 	end
 
@@ -196,7 +184,7 @@ function InvertedLoopIndexRoutine:Run(processChunk, onfinishCallback)
 			if (finishCallback) then
 				finishCallback(self.context)
 			end
-			
+
 			return true
 		end
 
@@ -238,14 +226,11 @@ function InvertedLoopIndexRoutine:Reset()
 		self.context.currentIndex = nil
 		self.context.finished = false
 	end
-	
+
 	self.totalCount = nil
 	self.isRunning = false
 end
 
------------------------------------------------------------------------
--- LoopRoutine (Para iterar tablas clave-valor / diccionarios)
------------------------------------------------------------------------
 local LoopRoutine = {}
 LoopRoutine.__index = LoopRoutine
 
@@ -270,7 +255,7 @@ function LoopRoutine:Run(processChunk, onfinishCallback)
 	if (self.context.finished or self.isRunning) then
 		return true
 	end
-	
+
 	self.isRunning = true
 
 	local callback = processChunk or self.context.processChunk
@@ -295,7 +280,7 @@ function LoopRoutine:Run(processChunk, onfinishCallback)
 			if (finishCallback) then
 				finishCallback(self.context)
 			end
-			
+
 			return true
 		end
 
@@ -337,7 +322,7 @@ function LoopRoutine:Restart(callback)
 	if (callback) then
 		callback(self.context)
 	end
-	
+
 	return true
 end
 
@@ -350,15 +335,12 @@ function LoopRoutine:Reset()
 		self.context.currentIndex = 1
 		self.context.finished = false
 	end
-	
+
 	self.nextKey = nil
 	self.currentTable = nil
 	self.isRunning = false
 end
 
------------------------------------------------------------------------
--- ChainLoopRoutine (Ejecuta varias rutinas secuencialmente)
------------------------------------------------------------------------
 local ChainLoopRoutine = {}
 ChainLoopRoutine.__index = ChainLoopRoutine
 
@@ -382,12 +364,12 @@ function ChainLoopRoutine:Run(onfinishCallback)
 
 	if (totalRoutines == 0) then
 		RSLogger:PrintDebugMessage("ChainLoopRoutine: No hay rutinas en la cadena para ejecutar.")
-		
+
 		self.context.finished = true
 		if (onfinishCallback) then
 			onfinishCallback(self.context)
 		end
-		
+
 		return
 	end
 
@@ -397,16 +379,13 @@ function ChainLoopRoutine:Run(onfinishCallback)
 		local currentRoutine = self.context.chainLoopRoutines[currentIndex]
 
 		if (currentRoutine) then
-			--RSLogger:PrintDebugMessage(string.format("ChainLoopRoutine: Ejecutando rutina [%d/%d]", currentIndex, totalRoutines))
 
 			if (currentRoutine.Reset) then
 				currentRoutine:Reset()
 			end
 
-			-- Guardamos el callback original registrado en Init()
 			local originalCallback = currentRoutine.context and currentRoutine.context.onfinishCallback
 
-			-- Invocamos Run ejecutando el callback propio Y DESPUÉS el siguiente paso
 			currentRoutine:Run(nil, function(ctx)
 				if (originalCallback) then
 					originalCallback(ctx)
@@ -414,7 +393,6 @@ function ChainLoopRoutine:Run(onfinishCallback)
 				step(currentIndex + 1)
 			end)
 		else
-			--RSLogger:PrintDebugMessage("ChainLoopRoutine: Cadena finalizada con éxito.")
 
 			self.context.finished = true
 			self.isRunning = false
@@ -443,13 +421,10 @@ function ChainLoopRoutine:Reset()
 			end
 		end
 	end
-	
+
 	self.isRunning = false
 end
 
------------------------------------------------------------------------
--- Métodos de exportación del AddOn
------------------------------------------------------------------------
 function RSRoutines.LoopRoutineNew()
 	return LoopRoutine:New()
 end

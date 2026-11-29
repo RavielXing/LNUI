@@ -62,11 +62,14 @@ CURRENT_SEASON_RAIDS = {
     429, -- 潮缚石窟
 }
 
+-- App
+
 MIN_PLAYER_LEVEL = 10
 
 ACTIVITY_FILTER_BROWSE = 1
 ACTIVITY_FILTER_CREATE = 2
 ACTIVITY_FILTER_OTHER = 3
+
 
 INVITE_STATUS_NAMES = {
     failed = LFG_LIST_APP_CANCELLED,
@@ -407,6 +410,11 @@ CATEGORY = {
         },
     },
 }
+--/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivityGroups(a.selectedCategory, bit.bor(a.baseFilters, a.selectedFilters)))
+--/dump C_LFGList.GetActivityGroupInfo(251)
+--/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivities(a.selectedCategory, 0, bit.bor(a.baseFilters, a.selectedFilters)))
+--/dump C_LFGList.GetActivityInfo(657)
+--/dump C_LFGList.GetAvailableActivityGroups(302)
 
 RAID_CLASS_COLORS = {}
 CLASS_ICON_TCOORDS = {}

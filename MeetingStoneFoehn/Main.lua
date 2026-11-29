@@ -1,3 +1,4 @@
+
 BuildEnv(...)
 
 -- 默认设置。整合包要改默认值就改这里，玩家自己改过的不受影响。
@@ -91,7 +92,7 @@ DEFAULT_CONFIG = {
             mode  = 'avoid',
             specs = {},
         },
-        -- 浏览页大秘境、团队副本、PVP三个面板上那几行新过滤，默认全关；区间的数只是打开面板时框里显示的初值。
+        -- 浏览页大秘境、团队副本、PVP三个面板上那几行过滤，默认全关；区间的数只是打开面板时框里显示的初值。
         -- 队长大秘境评分只在地下城分类；框里默认0-9999（等于不限），手清空也是不限。
         DUNGEON_GROUP_FILTER = {
             tankOn   = false, tankMin   = 0, tankMax   = 1,
@@ -193,6 +194,7 @@ end
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local DisableAddOn = C_AddOns.DisableAddOn
+
 
 Addon = LibStub('AceAddon-3.0'):NewAddon('MeetingStone', 'AceEvent-3.0', 'FoehnModule-1.0', 'FoehnClass-1.0', 'AceHook-3.0')
 

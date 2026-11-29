@@ -9,10 +9,10 @@ Cell.frames.generalTab = generalTab
 generalTab:SetAllPoints(Cell.frames.optionsFrame)
 generalTab:Hide()
 
-local hideBlizzardPartyCB, hideBlizzardRaidCB, hideRaidManagerCB
+local hideBlizzardPartyCB, hideBlizzardRaidCB, hideRaidManagerCB, pingMarkerCB, pingMarkerSeconds
 
 local function CreateVisibilityPane()
-    local visibilityPane = Cell.CreateTitledPane(generalTab, L["Visibility"], 205, 80)
+    local visibilityPane = Cell.CreateTitledPane(generalTab, L["Visibility"], 205, 150)
     visibilityPane:SetPoint("TOPLEFT", generalTab, "TOPLEFT", 5, -5)
 
     hideBlizzardPartyCB = Cell.CreateCheckButton(visibilityPane, L["Hide Blizzard Party"], function(checked, self)
@@ -44,6 +44,22 @@ local function CreateVisibilityPane()
         popup:SetPoint("TOPLEFT", generalTab, 117, -77)
     end, L["Hide Blizzard Frames"], L["Require reload of the UI"])
     hideRaidManagerCB:SetPoint("TOPLEFT", hideBlizzardRaidCB, "BOTTOMLEFT", 0, -7)
+
+    pingMarkerCB = Cell.CreateCheckButton(visibilityPane, L["Show Ping Marker"], function(checked, self)
+        CellDB["general"]["pingMarker"] = checked
+
+        local popup = Cell.CreateConfirmPopup(generalTab, 200, L["A UI reload is required.\nDo it now?"], function()
+            ReloadUI()
+        end, nil, true)
+        popup:SetPoint("TOPLEFT", generalTab, 117, -77)
+    end, L["Show Ping Marker"], L["Shows the ping marker on a pinged group member's frame"], L["Blizzard's hidden raid frames keep running in the background while this is on"], L["Require reload of the UI"])
+    pingMarkerCB:SetPoint("TOPLEFT", hideRaidManagerCB, "BOTTOMLEFT", 0, -7)
+
+    pingMarkerSeconds = Cell.CreateSlider(L["Ping Marker Duration"], visibilityPane, 1, 10, 137, 1)
+    pingMarkerSeconds:SetPoint("TOPLEFT", pingMarkerCB, "BOTTOMLEFT", 0, -25)
+    pingMarkerSeconds.afterValueChangedFn = function(value)
+        CellDB["general"]["pingMarkerSeconds"] = value
+    end
 end
 
 local enableTooltipsCB, hideTooltipsInCombatCB, tooltipsAnchor, tooltipsAnchorText, tooltipsAnchoredTo, tooltipsAnchoredToText, tooltipsX, tooltipsY
@@ -152,7 +168,8 @@ local lockCB, fadeOutCB, menuPositionDD
 
 local function CreatePositionPane()
     local positionPane = Cell.CreateTitledPane(generalTab, L["Position"], 205, 120)
-    positionPane:SetPoint("TOPLEFT", generalTab, 5, -120)
+
+    positionPane:SetPoint("TOPLEFT", generalTab, 5, -165)
 
     lockCB = Cell.CreateCheckButton(positionPane, L["Lock Cell Frames"], function(checked, self)
         CellDB["general"]["locked"] = checked
@@ -278,6 +295,7 @@ local function CreateMiscPane()
     end)
     translitCB:SetPoint("TOPLEFT", alwaysUpdateAurasCB, "BOTTOMLEFT", 0, -9)
 
+    -- fix from MiliUI: 除錯主控台（同 /cell debug）
     local debugConsoleBtn = Cell.CreateButton(miscPane, L["Debug Console"], "accent-hover", {137, 20})
     debugConsoleBtn:SetPoint("TOPLEFT", translitCB, "BOTTOMLEFT", 0, -9)
     debugConsoleBtn:SetScript("OnClick", function()
@@ -427,6 +445,8 @@ local function ShowTab(tab)
         hideBlizzardPartyCB:SetChecked(CellDB["general"]["hideBlizzardParty"])
         hideBlizzardRaidCB:SetChecked(CellDB["general"]["hideBlizzardRaid"])
         hideRaidManagerCB:SetChecked(CellDB["general"]["hideBlizzardRaidManager"])
+        pingMarkerCB:SetChecked(CellDB["general"]["pingMarker"] ~= false)
+        pingMarkerSeconds:SetValue(tonumber(CellDB["general"]["pingMarkerSeconds"]) or 3)
 
         lockCB:SetChecked(CellDB["general"]["locked"])
         fadeOutCB:SetChecked(CellDB["general"]["fadeOut"])

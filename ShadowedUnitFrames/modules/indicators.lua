@@ -2,15 +2,11 @@ local Indicators = {list = {"status", "pvp", "leader", "resurrect", "sumPending"
 
 ShadowUF:RegisterModule(Indicators, "indicators", ShadowUF.L["Indicators"])
 
--- Leader/role/PvP/phase APIs return secrets when the unit's identity is secret (target/focus/boss in combat)
--- A boolean test on a secret is an error, so secret state just hides the indicator
 local function secretToNil(value)
 	if( issecretvalue and issecretvalue(value) ) then return nil end
 	return value
 end
 
--- Blizzard's secure delegates answer with display values that stay usable when secret (SetTexture, SetAtlas and SetAlphaFromBoolean take them), nil when the client lacks them
--- Config placeholders keep the legacy path, the movers' fake unit APIs never reach a delegate
 local function unitFrameUtil(frame, name)
 	if( frame.configMode or not UnitFrameUtil ) then return nil end
 	return UnitFrameUtil[name]
@@ -20,17 +16,15 @@ local ROLE_ATLASES = { TANK = "UI-LFG-RoleIcon-Tank", HEALER = "UI-LFG-RoleIcon-
 local ROLE_ICON_OPTIONS = { displayRoleIcon = true, textureMap = ROLE_ATLASES }
 local RAID_ROLE_TEXTURES = { MAINTANK = "Interface\\GroupFrame\\UI-Group-MainTankIcon", MAINASSIST = "Interface\\GroupFrame\\UI-Group-MainAssistIcon", VEHICLE = "Interface\\Vehicles\\UI-Vehicles-Raid-Icon" }
 local RAID_ROLE_OPTIONS = { displayRaidRoleIcon = true, textureMap = RAID_ROLE_TEXTURES }
--- Past a certain honor level the delegate swaps the faction icon for a prestige portrait, mapping that portrait to the same art keeps the faction icon in every case
+
 local PVP_TEXTURES = {
 	pvpIconFreeForAll = "Interface\\TargetingFrame\\UI-PVP-FFA", prestigePortraitNeutral = "Interface\\TargetingFrame\\UI-PVP-FFA",
 	pvpIconHorde = "Interface\\TargetingFrame\\UI-PVP-Horde", prestigePortraitHorde = "Interface\\TargetingFrame\\UI-PVP-Horde",
 	pvpIconAlliance = "Interface\\TargetingFrame\\UI-PVP-Alliance", prestigePortraitAlliance = "Interface\\TargetingFrame\\UI-PVP-Alliance",
 }
 
--- Dispel type indicator, a slot shows Blizzard's icon for whichever dispellable aura comes first (purgeable buffs on enemies), or one cell per type
--- The indicator texture is cell 1 and the others hang off it, the slot buttons just copy the cell rects, so anchor/size/x/y still work on buttons we can't touch once they exist
 local DISPEL_CELL_TYPES = {"Magic", "Curse", "Disease", "Poison", "Bleed", "Enrage"}
--- No Enrage icon in the raid frame set, the combat timeline glyph looks like it belongs so it does the job
+
 local DISPEL_ASSETS = {
 	Magic = { asset = "RaidFrame-Icon-DebuffMagic" },
 	Curse = { asset = "RaidFrame-Icon-DebuffCurse" },
@@ -142,7 +136,6 @@ local function createDispelContainer(frame, config, filter, signature)
 		container:SetPoint("TOPLEFT", frame)
 		container:SetSize(1, 1)
 
-		-- Keep each slot's own candidates around, muting swaps them out and unmuting needs them back
 		local slots = {}
 		if( config.perType ) then
 			for index, dispelType in ipairs(DISPEL_CELL_TYPES) do
@@ -163,7 +156,6 @@ local function createDispelContainer(frame, config, filter, signature)
 	return frame.indicators.dispelContainer ~= nil
 end
 
--- Slots stay quiet in config mode, plain atlases fill in so the thing can still be dragged around
 local function showDispelPlaceholders(frame, config)
 	local cells = getDispelCells(frame)
 	for index = 1, (config.perType and #DISPEL_CELL_TYPES or 1) do
@@ -193,7 +185,6 @@ function Indicators:UpdateDispel(frame)
 	end
 	hideDispelCells(frame)
 
-	-- Can't add or drop slots afterwards, so a change throws the container away and builds a fresh one, out of restrictions only
 	local auras = ShadowUF.modules.auras
 	local signature = tostring(config.perType)
 	if( container and frame.indicators.dispelSignature ~= signature ) then
@@ -243,8 +234,6 @@ function Indicators:UpdateDispel(frame)
 	if( ok ) then pcall(container.UpdateAllAuras, container) end
 end
 
--- roleIconTexture is an empty string while the icon is hidden, which the setter may reject, so alpha alone carries the (possibly secret) visibility
--- A crop left by the legacy sheet stays in force under an atlas, so the coordinates go back to full before the atlas lands
 local function applyRoleIcon(texture, info, useAtlas)
 	texture:SetTexCoord(0, 1, 0, 1)
 	if( useAtlas ) then
@@ -286,7 +275,6 @@ end
 function Indicators:UpdateClass(frame)
 	if( not frame.indicators.class or not frame.indicators.class.enabled ) then return end
 
-	-- Arena opponents are always players, and UnitIsPlayer is false during the prep phase
 	local class = frame:UnitClassToken()
 	if( class and (frame.unitType == "arena" or UnitIsPlayer(frame.unitSUF)) ) then
 		local coords = CLASS_ICON_TCOORDS[class]
@@ -337,7 +325,6 @@ function Indicators:SummonPending(frame)
 		frame.indicators.sumPending:Hide()
 	end
 end
-
 
 function Indicators:UpdateMasterLoot(frame)
 	if( not frame.indicators.masterLoot or not frame.indicators.masterLoot.enabled ) then return end
@@ -521,12 +508,10 @@ function Indicators:UpdatePetBattle(frame)
 	end
 end
 
--- Hunter pet happiness on Forever, one atlas per mood
 local HAPPINESS_ATLAS = {[1] = "UI-PetMad", [2] = "UI-PetNeutral", [3] = "UI-PetHappiness"}
 function Indicators:UpdateHappiness(frame)
 	if( not frame.indicators.happiness or not frame.indicators.happiness.enabled ) then return end
 
-	-- Both APIs ignore the unit argument, the placeholder env keys its fakes on it
 	local happiness = C_PetInfo.GetPetHappiness(frame.unitSUF)
 	local _, isHunterPet = HasPetUI(frame.unitSUF)
 	local atlas = isHunterPet and HAPPINESS_ATLAS[happiness]
@@ -538,8 +523,6 @@ function Indicators:UpdateHappiness(frame)
 	end
 end
 
--- Non-player units do not give events when they enter or leave combat, so polling is necessary
--- Shared ticker, one timer iterates all registered frames
 local combatMonitorFrames = {}
 local combatTicker = nil
 
@@ -586,7 +569,6 @@ ShadowUF.Performance:RegisterCallback("combatIndicator", function(newRate)
 	end
 end)
 
--- It looks like the combat check for players is a bit buggy when they are in a vehicle, so swap it to also check polling
 function Indicators:CheckVehicle(frame)
 	if frame.inVehicle then
 		registerCombatMonitor(frame)
@@ -613,11 +595,9 @@ local FADEOUT_TIME = 6
 function Indicators:UpdateReadyCheck(frame, event)
 	if( not frame.indicators.ready or not frame.indicators.ready.enabled ) then return end
 
-	-- We're done, and should fade it out if it's shown
 	if( event == "READY_CHECK_FINISHED" ) then
 		if( not frame.indicators.ready:IsShown() ) then return end
 
-		-- Create the central timer frame if ones not already made
 		if( not self.fadeTimer ) then
 			self.fadeTimer = CreateFrame("Frame", nil)
 			self.fadeTimer.fadeList = {}
@@ -641,18 +621,15 @@ function Indicators:UpdateReadyCheck(frame, event)
 			end)
 		end
 
-		-- Start the timer
 		self.fadeTimer.fadeList[frame.indicators.ready] = FADEOUT_TIME
 		self.fadeTimer:Show()
 
-		-- Player never responded so they are AFK
 		if( frame.indicators.ready.status == "waiting" ) then
 			frame.indicators.ready:SetAtlas(READY_CHECK_NOT_READY_TEXTURE, TextureKitConstants.IgnoreAtlasSize)
 		end
 		return
 	end
 
-	-- Have a state change in ready status
 	local status = GetReadyCheckStatus(frame.unitSUF)
 	if( not status ) then
 		frame.indicators.ready.status = nil
@@ -680,13 +657,12 @@ function Indicators:UpdateFlags(frame)
 end
 
 function Indicators:OnEnable(frame)
-	-- Forces the indicators to be above the bars/portraits/heal prediction bars, etc
+
 	if( not frame.indicators ) then
 		frame.indicators = CreateFrame("Frame", nil, frame)
 		frame.indicators:SetFrameLevel(frame.topFrameLevel + 6)
 	end
 
-	-- Now lets enable all the indicators
 	local config = ShadowUF.db.profile.units[frame.unitType]
 	if( config.indicators.status and config.indicators.status.enabled ) then
 		frame:RegisterUpdateFunc(self, "UpdateStatus")
@@ -714,8 +690,7 @@ function Indicators:OnEnable(frame)
 	end
 
 	if( config.indicators.phase and config.indicators.phase.enabled ) then
-		-- Player phase changes do not generate a phase change event. This seems to be the best
-		-- TODO: what event does fire here? frame:RegisterNormalEvent("UPDATE_WORLD_STATES", self, "UpdatePhase")
+
         frame:RegisterUpdateFunc(self, "UpdatePhase")
         frame.indicators.phase = frame.indicators.phase or frame.indicators:CreateTexture(nil, "OVERLAY")
     end
@@ -824,7 +799,6 @@ function Indicators:OnEnable(frame)
 		frame.indicators.dispelContainer:SetEnabled(false)
 	end
 
-	-- As they all share the function, register it as long as one is active
 	if( frame.indicators.leader or frame.indicators.masterLoot or frame.indicators.role or ( frame.unitSUF ~= "player" and frame.indicators.lfdRole ) ) then
 		frame:RegisterNormalEvent("GROUP_ROSTER_UPDATE", self, "GroupRosterUpdate")
 	end
@@ -874,7 +848,6 @@ function Indicators:OnLayoutApplied(frame, config)
 			layoutDispelCells(frame, dispelConfig)
 		end
 
-		-- Disable the polling
 		if( config.indicators.status and not config.indicators.status.enabled and frame.indicators.status ) then
 			unregisterCombatMonitor(frame)
 		end

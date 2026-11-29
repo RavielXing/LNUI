@@ -6,7 +6,7 @@ BuildEnv(...)
 local APPLY_SETTLE_TIME = 1
 
 function BrowsePanel:InitAutoJoin()
-
+	
     local AutoJoinCheckBox = UI:GetClass('CheckBox'):New(self)
     do
         AutoJoinCheckBox:SetPoint('LEFT', LFGListFrame.SearchPanel.SearchBox, 'RIGHT', 10, 0)
@@ -21,6 +21,7 @@ function BrowsePanel:InitAutoJoin()
         AutoJoinCheckBox:SetTooltip(L["说明"], L["自动同意所有职责确认（含随机本、战场）和集合石邀请"])
         AutoJoinCheckBox:SetTooltipAnchor("ANCHOR_BOTTOMRIGHT")
     end
+
 
     -- 职责确认框只能HookScript，别SetScript：暴雪自己的OnShow（LFDRoleCheckPopup_OnShow）管提示音、闪任务栏和乱斗事件，
     -- 覆盖掉以后不管开没开自动进组这些都没了，切出游戏的人会错过确认、超时作废。

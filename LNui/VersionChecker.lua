@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 624
+    local version = 625
     local minVersion = 1.0
 
     local function InitDB()
@@ -244,19 +244,20 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月25日更新内容][624版]：|r
-1.老农聊天条(LNuiChat)升级到20261125
-|cff959697  -- 新增频道绑定快捷键功能|r
-2.拍卖小助手(Auctionator)升级到353
-3.一键驱散(Decursive)升级到2.9.0-RC5
-4.智能快捷按钮(LiteBuff)升级到20261124
-5.全职业天赋汇总(MurlokExport) 升级到20261124.081739
-6.技能栏保存(Myslot)升级到6.3.2
-7.稀有精英探测(RareScanner)升级到12.1.5.8
-8.SUF头像增强(ShadowedUnitFrames)升级到4.6.16
-9.老农工具箱(LNui)升级到20261125
-10.饰品管理，TrinketMenu替换GearBar
-|cff959697  -- Interface\AddOns里，如有 GearBar 文件夹，请删除|r
+        content:SetText([[|cff19CCF9[2026年11月29日更新内容][625版]：|r
+1.下拉菜单增强(!tdDropDown)升级到20261127
+|cff959697  -- 新增支持“发布制造订单”界面|r
+2.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261127
+|cff959697  -- 新增“搜索物品”功能|r
+3.老农聊天条(LNuiChat)升级到20261126
+4.背包增强插件(Baganator)升级到870
+5.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.9
+6.Cell团队框架(Cell)升级到319_MiliUI
+7.全职业天赋汇总(MurlokExport) 升级到20261128.061129
+8.大米路线规划(MythicDungeonTools)升级到6.3.35
+9.便捷小工具插件(Plumber)升级到1.9.7-g
+10.老农插件中心(!!!163UI!!!)升级到20261128
+11.集合石(MeetingStoneFoehn)升级到2.2.0
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

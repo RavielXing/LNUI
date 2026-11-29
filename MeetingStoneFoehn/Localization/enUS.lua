@@ -1,5 +1,8 @@
+
 BuildEnv(...)
 
+-- English. Only written when the client locale is enUS; anything not translated here
+-- falls back to the default table (Simplified Chinese).
 -- 键就是简中原文（或zhCN.lua里的命名键）；商城、积分那些HTML页面是国服内容，没有翻。
 local L = NewLocaleTable('enUS')
 if not L then return end
@@ -45,8 +48,6 @@ L['已加入活动'] = 'Joined Groups'
 L['申请中活动'] = 'Pending Applications'
 L['好友或公会成员参与的活动'] = 'Listings with friends or guild members'
 L['老农粉丝参与的活动'] = 'Listings with 163UI fans'
-L['金牌导师'] = 'Gold Mentor'
-L['银牌导师'] = 'Silver Mentor'
 L['活动总数：%d/%d'] = 'Listings: %d/%d'
 L['当前过滤条件下没有队伍（%d支被过滤）'] = 'No groups match the current filters (%d hidden)'
 L['搜索过于频繁，请稍后再试'] = 'Searching too often. Please try again later.'
@@ -300,6 +301,10 @@ L['过滤无嗜血/英勇队伍'] = 'Need Bloodlust/Heroism'
 L['按成员职业判断（萨满、法师、猎人、唤魔师），不代表一定开得出。成员读不到时不隐藏。'] = 'Judged by member classes (Shaman, Mage, Hunter, Evoker); it does not guarantee the spell. Groups are kept when members cannot be read.'
 L['你同时在职业过滤里选了不要萨满、法师、猎人、唤魔师的全部专精，再过滤无嗜血就一个队伍都不剩。'] = 'The class filter excludes every Shaman, Mage, Hunter and Evoker spec, so requiring Bloodlust leaves no group at all.'
 L['过滤有逃兵队伍'] = 'Hide groups with deserters'
+L['正选'] = 'Include'
+L['反向'] = 'Exclude'
+L['只显示勾上的副本'] = 'Show only the checked dungeons'
+L['勾上的副本不显示，没勾的照常显示'] = 'Hide the checked dungeons; the rest show as usual'
 L['队里有人带逃兵标记（暴雪的逃跑者）就不显示，跟“特殊”列那个图标同一个判断。只管地下城；成员读不到时不隐藏。'] = 'Hide groups where a member carries the deserter mark (the same check as the icon in the Special column). Dungeons only; groups are kept when members cannot be read.'
 L['过滤已拒绝队伍'] = 'Hide declined groups'
 L['过滤所有写了说明的队伍'] = 'Hide groups with details'
@@ -348,6 +353,7 @@ L['暂时没读到本赛季团本名单，先用插件内置的名单，可能�
 L['有一项功能没能装上（第%d项），错误：%s'] = 'A feature failed to load (#%d), error: %s'
 L['读取本赛季副本时出错：%s'] = 'Error while reading this season\'s dungeons: %s'
 L['本赛季团本名单临时取用整个资料片'] = 'Season raid list is temporarily showing every raid of this expansion'
+
 
 -- 浏览页右键：一键举报广告
 L['一键举报广告'] = 'Report as Advertisement'
@@ -399,8 +405,8 @@ L['说明已被隐藏'] = 'Description hidden'
 L['显示被隐藏的标题'] = 'Show hidden title'
 L['标题被隐藏时不能按标题屏蔽'] = "Can't block by title while it is hidden"
 L['名单备注：%s'] = 'List note: %s'
-L['申请已满，要取消剩余时间最短的一条吗？\n%s（还剩%s）\n取消后等名额空出来再双击申请。'] = 'You have the maximum applications. Cancel the one expiring soonest?\n%s (%s left)\nAfter it is cancelled, wait for the slot to free up, then double-click again.'
+L['申请已满，要取消剩余时间最短的一条，改申请这支队伍吗？\n%s（还剩%s）'] = 'You have the maximum applications. Cancel the one expiring soonest and apply to this group instead?\n%s (%s left)'
 L['上一条还在取消中，稍等'] = 'The previous application is still being cancelled; wait a moment'
-L['已取消：%s'] = 'Cancelled: %s'
+L['已取消：%s，已发出申请：%s'] = 'Cancelled: %s; applied to: %s'
 L['那条申请已经不在了'] = 'That application is no longer there'
-L['已经有空名额了，直接双击申请'] = 'You already have a free slot; just double-click to apply'
+L['有空名额了，已发出申请：%s'] = 'A slot was free; applied to: %s'

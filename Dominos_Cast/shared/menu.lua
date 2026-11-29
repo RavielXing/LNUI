@@ -1,9 +1,8 @@
--- menu pieces timer bar containers share
+
 local _, Addon = ...
 
 local TimerBarMenu = {}
 
--- which texts show, as one choice. saved as the label and time checks
 local TEXT_ITEMS = {
     { value = 'LABEL_AND_TIME', text = 'Text_LABEL_AND_TIME', label = true, time = true },
     { value = 'LABEL', text = 'Text_LABEL', label = true, time = false },
@@ -62,9 +61,6 @@ local TEXT_CONTROLS = {
     'FontSizeSlider'
 }
 
--- the check shows the border and the list picks its style, whose default entry
--- is the flat one. the rest only matters while it shows. right clicking the
--- color goes back to the border's own
 local BORDER_CONTROLS = {
     {
         type = 'header',
@@ -109,10 +105,6 @@ TimerBarMenu.SizeControls = {
     }
 }
 
--- inside out: the bar, the text on it, then the border around it. a group
--- leads with what defines it, then rows that start with a check, then drop
--- downs, then sliders. the bar's own controls go after the texture
----@param barControls table[]?
 function TimerBarMenu:AppearancePanel(barControls)
     local controls = {}
 
@@ -130,8 +122,6 @@ function TimerBarMenu:AppearancePanel(barControls)
     }
 end
 
--- one of the bar's colors. right click goes back to the default. enabled, if
--- given, dims it while it doesn't apply
 function TimerBarMenu:ColorControl(key, enabled)
     return {
         type = 'color',
@@ -146,7 +136,6 @@ function TimerBarMenu:ColorControl(key, enabled)
     }
 end
 
----@param controls table[]
 function TimerBarMenu:ColorsPanel(controls)
     return {
         addPanel = 'Colors',
@@ -156,5 +145,4 @@ function TimerBarMenu:ColorsPanel(controls)
     }
 end
 
--- exports
 Addon.TimerBarMenu = TimerBarMenu

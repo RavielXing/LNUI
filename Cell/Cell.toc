@@ -8,7 +8,7 @@
 ## Category: 团队
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
-## Version: r318_MiliUI
+## Version: r319_MiliUI
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellDebugLog
@@ -52,6 +52,7 @@ RaidDebuffs\LoadRaidDebuffs.xml
 RaidFrames\UnitButton.lua
 RaidFrames\UnitButton.xml
 RaidFrames\UnitPopupFix.lua
+RaidFrames\PingMarker.lua
 RaidFrames\Groups\SoloFrame.lua
 RaidFrames\Groups\PartyFrame.lua
 RaidFrames\Groups\RaidFrame.lua

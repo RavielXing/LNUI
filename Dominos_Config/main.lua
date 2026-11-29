@@ -3,16 +3,11 @@ local Addon = LibStub('AceAddon-3.0'):NewAddon(AddonTable, AddonName, 'AceEvent-
 local ParentAddonName = C_AddOns.GetAddOnDependencies(AddonName)
 local ParentAddon = LibStub('AceAddon-3.0'):GetAddon(ParentAddonName)
 
---------------------------------------------------------------------------------
--- Interface Options Menu
---------------------------------------------------------------------------------
-
 Addon.optionsMenuPanels = { }
 
 function Addon:OnEnable()
     ParentAddon.callbacks:Fire('OPTIONS_MENU_LOADING', self)
 
-    -- register ace config options
     LibStub('AceConfig-3.0'):RegisterOptionsTable(
         ParentAddonName,
         function()
@@ -33,11 +28,9 @@ function Addon:OnEnable()
         end
     )
 
-
     ParentAddon.callbacks:Fire('OPTIONS_MENU_LOADED', self)
 end
 
--- shows the first options panel frame we have
 function Addon:ShowPrimaryOptionsPanel()
     local dialog = LibStub('AceConfigDialog-3.0')
 
@@ -57,10 +50,6 @@ function Addon:GetOptionsPanels()
     return ipairs(self.optionsMenuPanels)
 end
 
---------------------------------------------------------------------------------
--- Utility Methods
---------------------------------------------------------------------------------
-
 function Addon:GetParent()
     return ParentAddon
 end
@@ -72,9 +61,5 @@ end
 function Addon:IsGameType(...)
     return ParentAddon:IsGameType(...)
 end
-
---------------------------------------------------------------------------------
--- Exports
---------------------------------------------------------------------------------
 
 ParentAddon.Options = Addon

@@ -1,20 +1,12 @@
--- The action bars module: hides Blizzard's bars, keeps a pool of Dominos
--- action bars sized to the profile, answers what's at an address, and names
--- their key bindings
 
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 local ActionBarsModule = Addon:NewModule('ActionBars', 'AceEvent-3.0')
 
---------------------------------------------------------------------------------
--- Setup
---------------------------------------------------------------------------------
-
 local function hideBlizzardActionBars()
-    -- Blizzard's key bindings look buttons up in these
+
     local keepButtonTables = Addon:UsingBlizzardKeybindHandlers()
 
-    -- the main bar keeps its events and buttons
     local bars = {
         'MainActionBar',
         'MultiBarBottomLeft',
@@ -26,7 +18,6 @@ local function hideBlizzardActionBars()
         'MultiBar7',
     }
 
-    -- classic
     if MainMenuBar then
         tinsert(bars, 'MainMenuBar')
         tinsert(bars, 'MainMenuBarArtFrame')
@@ -61,11 +52,6 @@ local function hideBlizzardActionBars()
     end
 end
 
--- while the override or pet battle UI is shown, gives its buttons priority
--- bindings: the keys bound to Blizzard's action buttons 1-6
---
--- TODO: take the bindings from the Dominos override bar instead, and show those
--- on the override and pet battle UI
 local function setUpOverrideBindings()
     local Binder = CreateFrame("Frame", nil, nil, "SecureHandlerAttributeTemplate")
 
@@ -106,7 +92,6 @@ local function setUpOverrideBindings()
         end
     ]])
 
-    -- initial state. Settings are applied on LAYOUT_LOADED
     Binder:SetAttribute("overrideui", OverrideActionBarButton1:IsVisible() and 1 or 0)
     RegisterAttributeDriver(Binder, "petbattleui", "[petbattle]1;0")
 
@@ -122,10 +107,8 @@ local function setUpOverrideBindings()
     Addon.RegisterCallback(Binder, "LAYOUT_LOADED")
 end
 
--- the buttons in Bindings.xml. their slots are their ids
 local BOUND_BUTTON_IDS = { { 13, 24 }, { 73, 132 } }
 
--- names those buttons in the key bindings UI, by where they are now
 local function updateBindingNames()
     for _, ids in ipairs(BOUND_BUTTON_IDS) do
         for id = ids[1], ids[2] do
@@ -136,11 +119,6 @@ local function updateBindingNames()
     end
 end
 
---------------------------------------------------------------------------------
--- Lifecycle
---------------------------------------------------------------------------------
-
--- once per profile, for bars the migration couldn't renumber
 local function showMigrationNotice()
     local ab = Addon.db.profile.ab
 
@@ -177,24 +155,17 @@ function ActionBarsModule:Unload()
     self.length = nil
 end
 
---------------------------------------------------------------------------------
--- Events
---------------------------------------------------------------------------------
-
 function ActionBarsModule:ACTIONBAR_COUNT_UPDATED(_, count)
     self:SetBarCount(count)
     updateBindingNames()
 
-    -- bars were added, removed or recreated
     Addon.callbacks:Fire('ACTIONBARS_UPDATED')
 end
 
--- form macro conditions depend on form order. in combat, bars wait
 function ActionBarsModule:UPDATE_SHAPESHIFT_FORMS()
     self:ForActive('UpdateStateDriver')
 end
 
--- rebuild bars that changed in combat
 function ActionBarsModule:PLAYER_REGEN_ENABLED()
     if self.active then
         for _, bar in pairs(self.active) do
@@ -205,12 +176,6 @@ function ActionBarsModule:PLAYER_REGEN_ENABLED()
     end
 end
 
---------------------------------------------------------------------------------
--- Bars
---------------------------------------------------------------------------------
-
--- only adds or removes bars, unless the length changed, which changes every
--- bar's buttons
 function ActionBarsModule:SetBarCount(count)
     local length = Addon:GetActionBarLength()
 
@@ -242,11 +207,6 @@ function ActionBarsModule:ForActive(method, ...)
     end
 end
 
---------------------------------------------------------------------------------
--- Address Lookups
---------------------------------------------------------------------------------
-
--- the bar whose base covers an address, and the button's place in it
 function Addon:GetBarAt(address)
     for _, bar in ipairs(ActionBarsModule.active or {}) do
         local index = address - bar:GetBaseOffset()
@@ -257,7 +217,6 @@ function Addon:GetBarAt(address)
     end
 end
 
--- { bar, state } for each loaded state that pages a bar here, or nil
 function Addon:GetPagingBars(address)
     local paging
 
@@ -277,7 +236,6 @@ function Addon:GetPagingBars(address)
     return paging
 end
 
--- "Action Bar 9 Button 1", or "Bonus Bar 1 Slot 1" when no bar is there
 function Addon:GetButtonName(address)
     local bar, index = self:GetBarAt(address)
 

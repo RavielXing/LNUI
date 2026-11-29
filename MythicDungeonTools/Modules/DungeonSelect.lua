@@ -105,6 +105,7 @@ end
 
 local dungeonButtons = {}
 local BUTTON_SIZE = 40
+
 local ICON_CROP = (1 - 1 / 1.2) / 2
 local DROPDOWN_WIDTH = 180
 local seasonDropdown, sublevelDropdown
@@ -159,9 +160,11 @@ local formatTime = function(time)
     local timeMin = math.floor(time / 60)
     local timeSec = math.floor(time - (timeMin * 60))
     if timeMin < 10 then
+
       timeMin = ("0%d"):format(timeMin)
     end
     if timeSec < 10 then
+
       timeSec = ("0%d"):format(timeSec)
     end
     return ("%s:%s"):format(timeMin, timeSec)
@@ -250,6 +253,7 @@ end
 function MDT:SetDungeonList(key, dungeonIdx)
   db = MDT:GetDB()
   if dungeonIdx then
+
     for listIdx, list in ipairs(MDT.dungeonSelectionToIndex) do
       for _, dIdx in ipairs(list) do
         if dungeonIdx == dIdx and key == nil then
@@ -260,6 +264,7 @@ function MDT:SetDungeonList(key, dungeonIdx)
     end
   end
   if not key then return end
+
   local index = math.min(#dungeonSelectionToIndex, key)
   db.selectedDungeonList = index
   if seasonDropdown then seasonDropdown:SetValue(index) end
@@ -289,6 +294,7 @@ function MDT:CheckSeenDungeonLists()
   local latestDungeon = defaultSavedVars.currentDungeonIdx
   local latestSeen = db.latestDungeonSeen
   if latestSeen ~= latestDungeon then
+
     for listIndex, list in pairs(MDT.dungeonSelectionToIndex) do
       for _, dngIdx in pairs(list) do
         if dngIdx == latestDungeon then

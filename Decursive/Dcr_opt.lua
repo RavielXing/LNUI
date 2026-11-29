@@ -1,37 +1,8 @@
---[[
-    This file is part of Decursive.
-
-    Decursive (v 2.9.0-RC5) add-on for World of Warcraft UI
-    Copyright (C) 2006-2026 John Wellesz (Decursive AT 2072productions.com) ( http://www.2072productions.com/to/decursive.php )
-
-    Decursive is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    Decursive is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with Decursive.  If not, see <https://www.gnu.org/licenses/>.
-
-
-    Decursive is inspired from the original "Decursive v1.9.4" by Patrick Bohnet (Quu).
-    The original "Decursive 1.9.4" is in public domain ( www.quutar.com )
-
-    Decursive is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY.
-
-    This file was last updated on 2026-09-27T22:00:37Z
---]]
--------------------------------------------------------------------------------
 
 local addonName, T = ...;
--- big ugly scary fatal error message display function {{{
+
 if not T._FatalError then
--- the beautiful error popup : {{{ -
+
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
     button1 = "OK",
@@ -43,10 +14,10 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     hideOnEscape = 1,
     showAlert = 1,
     preferredIndex = 3,
-    }; -- }}}
+    };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
--- }}}
+
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_utils.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_utils.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
@@ -56,26 +27,18 @@ T._LoadedFiles["Dcr_opt.lua"] = false;
 
 local D = T.Dcr;
 
-local function RegisterClassLocals_Once() -- {{{
-
-
-    -- Make sure to never crash if some locals are missing (seen this happen on
-    -- Chinese clients when relying on LOCALIZED_CLASS_NAMES_MALE constant)
-    -- While that was probably caused by a badd-on redefining the constant,
-    -- it's best to stay on the safe side...
+local function RegisterClassLocals_Once()
 
     local localizedClasses = {};
 
     D:tcopy(localizedClasses, LocalizedClassList and LocalizedClassList(false) or FillLocalizedClassList({}, false));
 
-
     D.LC = setmetatable(localizedClasses, {__index = function(t,k) return k end});
 
     RegisterClassLocals_Once = nil;
-end -- }}}
+end
 
 T._CatchAllErrors = "RegisterClassLocals_Once";      RegisterClassLocals_Once();
-
 
 local L  = D.L;
 local LC = D.LC;
@@ -104,17 +67,15 @@ local _;
 local tonumber          = _G.tonumber;
 local TN                = function(string) return tonumber(string) or nil; end;
 local C_Spell           = C_Spell;
--- Default values for the option
-
 
 function D:GetDefaultsSettings()
     local DS = DC.DS;
     local DSI = DC.DSI;
 
     return {
-        -- default settings {{{
+
         class = {
-            -- Curring order (1 is the most important, 7 the lesser...)
+
             CureOrder = {
                 [DC.MAGIC]      = 1,
                 [DC.CURSE]      = 2,
@@ -126,7 +87,7 @@ function D:GetDefaultsSettings()
             },
 
             UserSpells = {
-                --Exemple / defaults
+
                 [T._C.DSI["SPELL_COUNTERSPELL"]] = {
                     Types = {DC.CHARMED},
                     Better = 10,
@@ -143,7 +104,7 @@ function D:GetDefaultsSettings()
         global = {
             SRTLerrors = {
                 ["total"] = 0
-                -- "file:line" = {date, ...}
+
             },
             debug = false,
             NonRelease = false,
@@ -156,13 +117,12 @@ function D:GetDefaultsSettings()
             LastVersionAnnounce = 0,
             LastUnpackagedAlert = 0,
 
-            -- the key to bind the macro to
             MacroBind = false,
             NoStartMessages = false,
 
             MouseButtons = {
-                "*%s1", -- left mouse button
-                "*%s2", -- right mouse button
+                "*%s1",
+                "*%s2",
                 "ctrl-%s1",
                 "ctrl-%s2",
                 "shift-%s1",
@@ -179,38 +139,34 @@ function D:GetDefaultsSettings()
                 "ctrl-%s5",
                 "shift-%s5",
                 "alt-%s5",
-                "*%s3",       -- the last two entries are always target and focus
+                "*%s3",
                 "ctrl-%s3",
             },
             BleedAutoDetection = true,
             t_BleedEffectsIDCheck = DC.MN and {
-                [396007] = true, -- Vicious Peck
-                [396093] = true, -- Savage Leap
-                [193092] = true, -- Bloodletting Sweep
-                [375937] = true, -- Rending Strike
-                [376997] = true, -- Savage Peck
-                [381683] = true, -- Swift Stab
-                [388911] = true, -- Severing Slash
-                [371005] = true, -- arcane but dispellable with cauterizing flame
-                [384134] = true, -- Pierce
-                [394628] = true, -- Peck
-                [372860] = true, -- Searing Wounds
-                [393444] = true, -- Gushing Wound
-                [413131] = true, -- Whirling Dagger
-                [413136] = true, -- Whirling Dagger
+                [396007] = true,
+                [396093] = true,
+                [193092] = true,
+                [375937] = true,
+                [376997] = true,
+                [381683] = true,
+                [388911] = true,
+                [371005] = true,
+                [384134] = true,
+                [394628] = true,
+                [372860] = true,
+                [393444] = true,
+                [413131] = true,
+                [413136] = true,
             } or {},
             t_SpellIDsSoundReg = {},
-            -- The time between each MUF update
+
             DebuffsFrameRefreshRate = 0.10,
 
-            -- The number of MUFs updated every DebuffsFrameRefreshRate
             DebuffsFramePerUPdate = 10,
 
             MFScanEverybodyTimer = 1,
             MFScanEverybodyReport = false,
-            --[=[@alpha@
-            -- MFScanEverybodyReport = true, -- UNdebuff is triggered very often, not sure when. No more need for reporting though.
-            --@end-alpha@]=]
 
             delayedDebuffOccurences = 0,
             delayedUnDebuffOccurences = 0,
@@ -218,25 +174,21 @@ function D:GetDefaultsSettings()
         },
 
         profile = {
-            -- this is the priority list of people to cure
+
             PriorityList = { },
             PriorityListClass = { },
             PrioGUIDtoNAME = { },
 
-            -- this is the people to skip
             SkipList = { },
             SkipListClass = { },
             SkipGUIDtoNAME = { },
 
-            -- The micro units debuffs frame
             ShowDebuffsFrame = true,
 
-            -- Setting to hide the MUF handle (render it mouse-non-interactive)
             HideMUFsHandle = false,
 
             AutoHideMUFs = 1,
 
-            -- The maximum number of MUFs to be displayed
             DebuffsFrameMaxCount = 80,
 
             DebuffsFrameElemScale = 1,
@@ -261,119 +213,89 @@ function D:GetDefaultsSettings()
 
             DebuffsFrameShowHelp = true,
 
-            -- position x save
             DebuffsFrameContainer_x = false,
 
-            -- position y save
             DebuffsFrameContainer_y = false,
 
-            -- reverse MUFs disaplay
             DebuffsFrameGrowToTop = false,
 
             DebuffsFrameVerticalDisplay = false,
 
-            -- Center text displayed on MUFs, defaults to time left
             CenterTextDisplay = '1_TLEFT',
 
-            -- this is wether or not to show the live-list
             HideLiveList = false,
 
             LiveListAlpha = 0.7,
 
             LiveListScale = 1.0,
 
-            -- position of the "Decursive" main bar, the live-list is anchored to this bar.
             MainBarX = false,
 
             MainBarY = false,
 
-            -- This will turn on and off the sending of messages to the default chat frame
             Print_ChatFrame = true,
 
-            -- this will send the messages to a custom frame that is moveable
             Print_CustomFrame = true,
 
-            -- this will disable error messages
             Print_Error = false,  --lnui
 
-            -- should we scan pets
             Scan_Pets = true,
 
-            -- should we ignore stealthed units? A useless option since a very long time.
             Ingore_Stealthed = false,
 
             Show_Stealthed_Status = true,
 
-            -- how many to show in the livelist
             Amount_Of_Afflicted = 3,
 
-            -- The live-list will only display units in range of your curring spell
             LV_OnlyInRange = true,
 
-            -- how many seconds to "black list" someone with a failed spell
             CureBlacklist = 5.0,
 
-            -- how often to poll for afflictions in seconds (for the live-list only)
             ScanTime = 0.3,
 
-            -- Are prio list members protected from blacklisting?
             DoNot_Blacklist_Prio_List = false,
 
-            -- Play a sound when there is something to decurse
             PlaySound = true,
 
-            -- The sound file to use
             SoundFile = DC.AfflictionSound,
 
-            -- Hide the buttons
             HideButtons = false,
 
-            -- Display text above in the custom frame
             CustomeFrameInsertBottom = false,
 
-            -- Disable tooltips in affliction list
             AfflictionTooltips = true,
 
-            -- Reverse LiveList Display
             ReverseLiveDisplay = false,
 
-            -- Hide the "Decursive" bar
             BarHidden = true,
 
-            -- if true then the live list will show only if the "Decursive" bar is shown
             LiveListTied = false,
 
-            -- allow to changes the default output window
-            OutputWindow = "DEFAULT_CHAT_FRAME", -- ACEDB CRASHES if we set it directly
-
+            OutputWindow = "DEFAULT_CHAT_FRAME",
 
             MiniMapIcon = {hide=true},
 
-            -- Display a warning if no key is mapped.
             NoKeyWarn = false,
 
-            -- Disable macro creation
             DisableMacroCreation = false,
 
-            -- Allow Decursive's macro editing
             AllowMacroEdit = false,
 
-            -- Those are the different colors used for the MUFs main textures
             MF_colors = {
-                [1]                 =   {  .8 , 0   , 0    ,  1     }, -- red
-                [2]                 =   {  .3 ,  .3 ,  .8  ,  1     }, -- blue
-                [3]                 =   {  .8 ,  .5 ,  .25 ,  1     }, -- orange
-                [4]                 =   { 1   , 0   , 1    ,  1     }, -- purple
-                [5]                 =   { 1   , 1   , 1    ,  1     }, -- white for undefined
-                [6]                 =   { 1   , 1   , 1    ,  1     }, -- white for undefined
-                [7]                 =   { 1   , 1   , 1    ,  1     }, -- white for undefined
-                [DC.NORMAL]         =   {  .0 ,  .3 ,  .1  ,   .9   }, -- dark green
-                [DC.BLACKLISTED]    =   { 0   , 0   , 0    ,  1     }, -- black
-                [DC.ABSENT]         =   {  .4 ,  .4 ,  .4  ,   .9   }, -- transparent grey
-                [DC.FAR]            =   {  .4 ,  .1 ,  .4  ,   .85  }, -- transparent purple
-                [DC.STEALTHED]      =   {  .4 ,  .6 ,  .4  ,  1     }, -- pale green
-                [DC.CHARMED_STATUS] =   { 0   , 1   , 0    ,  1     }, -- full green
-                ["COLORCHRONOS"]    =   { 0.6 , 0.1 , 0.2  ,   .6   }, -- medium red
+                [1]                 =   {  .8 , 0   , 0    ,  1     },
+                [2]                 =   {  .3 ,  .3 ,  .8  ,  1     },
+                [3]                 =   {  .8 ,  .5 ,  .25 ,  1     },
+                [4]                 =   { 1   , 0   , 1    ,  1     },
+                [5]                 =   { 1   , 1   , 1    ,  1     },
+                [6]                 =   { 1   , 1   , 1    ,  1     },
+                [7]                 =   { 1   , 1   , 1    ,  1     },
+                [DC.NORMAL]         =   {  .0 ,  .3 ,  .1  ,   .9   },
+                [DC.BLACKLISTED]    =   { 0   , 0   , 0    ,  1     },
+                [DC.ABSENT]         =   {  .4 ,  .4 ,  .4  ,   .9   },
+                [DC.FAR]            =   {  .4 ,  .1 ,  .4  ,   .85  },
+                [DC.STEALTHED]      =   {  .4 ,  .6 ,  .4  ,  1     },
+                [DC.CHARMED_STATUS] =   { 0   , 1   , 0    ,  1     },
+                ["COLORCHRONOS"]    =   { 0.6 , 0.1 , 0.2  ,   .6   },
             },
 
             TypeColors = {
@@ -387,14 +309,11 @@ function D:GetDefaultsSettings()
                 [DC.NOTYPE]     = "FFAAAAAA",
             },
 
-            -- Debuffs {{{
-            -- those debuffs prevent us from curing the unit
             DebuffsToIgnore = {
                 [DS["Banish"]]                  = true,
                 [DS["Frost Trap Aura"]]         = true,
             },
 
-            -- thoses debuffs are in fact buffs...
             BuffDebuff = {
                 [DS["DREAMLESSSLEEP"]]          = true,
                 [DS["GDREAMLESSSLEEP"]]         = true,
@@ -489,16 +408,12 @@ function D:GetDefaultsSettings()
                 ["EVOKER"] = {
                 }
             },
-            -- }}}
-
-
-
 
         }
-    } -- }}}
+    }
 end
 
-local OptionsPostSetActions = { -- {{{
+local OptionsPostSetActions = {
     ["debug"] = function(v)  D.debug = v end,
     ["HideMUFsHandle"] = function(v) D.MFContainerHandle:EnableMouse(not v); D:Print(v and "MUFs handle disabled" or "MUFs handle enabled"); end,
     ["AfflictionTooltips"] = function(v) for id,lvitem in ipairs(D.LiveList.ExistingPerID) do lvitem.Frame:EnableMouse(v); end end,
@@ -510,7 +425,7 @@ local OptionsPostSetActions = { -- {{{
     ["DebuffsFrameGrowToTop"] = function(v) D.MicroUnitF:SavePos(); D.MicroUnitF:ResetAllPositions (); end,
     ["DebuffsFrameStickToRight"] = function(v) D.MicroUnitF:SavePos(); D.MicroUnitF:ResetAllPositions (); end,
     ["DebuffsFrameVerticalDisplay"] = function(v) D.MicroUnitF:ResetAllPositions (); end,
-    ["DebuffsFrameMaxCount"] = function(v) D.MicroUnitF.MaxUnit = v; D.MicroUnitF:Delayed_MFsDisplay_Update(); end, -- just the number of MUFs is changed MFsDisplay_Update() is enough
+    ["DebuffsFrameMaxCount"] = function(v) D.MicroUnitF.MaxUnit = v; D.MicroUnitF:Delayed_MFsDisplay_Update(); end,
     ["DebuffsFramePerline"] = function(v)  D.MicroUnitF:ResetAllPositions (); end,
     ["DebuffsFrameElemScale"] = function(v) D.MicroUnitF:SetScale(D.profile.DebuffsFrameElemScale); end,
     ["DebuffsFrameRefreshRate"] = function(v) D:ScheduleRepeatedCall("Dcr_MUFupdate", D.DebuffsFrame_Update, D.db.global.DebuffsFrameRefreshRate, D); D:Debug("MUFs refresh rate changed:", D.db.global.DebuffsFrameRefreshRate, v); end,
@@ -532,9 +447,9 @@ local OptionsPostSetActions = { -- {{{
 
     ["Scan_Pets"] = function(v) D:GroupChanged ("opt CURE_PETS"); end,
     ["DisableMacroCreation"] = function(v) if v then D:SetMacroKey (nil); D:Debug("SetMacroKey (nil)"); end end,
-} -- }}}
+}
 
-function D.GetHandler (info, value) -- {{{
+function D.GetHandler (info, value)
     local source = D.db.global;
 
     if D.db.profile[info[#info]]~=nil then
@@ -549,10 +464,9 @@ function D.GetHandler (info, value) -- {{{
 
     return source[info[#info]];
 
-end -- }}}
--- Used in Ace3 option table to get feedback when setting options through command line
-function D.SetHandler (info, value) -- {{{
+end
 
+function D.SetHandler (info, value)
 
     local target = D.db.global;
 
@@ -583,7 +497,7 @@ function D.SetHandler (info, value) -- {{{
 
         D:Print(D:ColorText(D:GetOPtionPath(info), "FF00DD00"), "=>", D:ColorText(value, "FF3399EE"));
     end
-end -- }}}
+end
 
 local CombatWarning = {
     type = "description",
@@ -597,7 +511,7 @@ local SpellAssignmentsTexts = {};
 local CustomSpellMacroEditingAllowed = false;
 local function GetStaticOptions ()
 
-    local function validateSpellInput(info, v)  -- {{{
+    local function validateSpellInput(info, v)
 
         D:Debug("Validating spell id", v);
         local error = function (m) D:ColorPrint(1, 0, 0, m); return m; end;
@@ -605,10 +519,9 @@ local function GetStaticOptions ()
         local isItem = nil;
         local isPetAbility = nil;
 
-        -- We got a spell ID directly
         if tonumber(v) then
             v = tonumber(v);
-            -- test if it's valid
+
             if not GetSpellName(v) and not (GetItemInfo(v)) then
                 return error(L["OPT_INPUT_SPELL_BAD_INPUT_ID"]);
             end
@@ -616,21 +529,21 @@ local function GetStaticOptions ()
             isItem = not GetSpellName(v);
 
         elseif D:GetSpellFromLink(v) then
-            -- We got a spell link!
+
             v, isPetAbility = D:GetSpellFromLink(v);
         elseif D:GetItemFromLink(v) then
-            -- We got a item link!
+
             isItem = true;
             v = D:GetItemFromLink(v);
-        elseif type(v) == 'string' and (D:GetSpellUsefulInfoIfKnown(v)) then -- not a number, not a spell link, then a spell name?
-            -- We got a spell name!
+        elseif type(v) == 'string' and (D:GetSpellUsefulInfoIfKnown(v)) then
+
             D:Debug(v, "is a spell name in our book:", D:GetSpellUsefulInfoIfKnown(v));
             local id, isPet = D:GetSpellUsefulInfoIfKnown(v);
             v = id;
             isPetAbility = isPet;
         elseif type(v) == 'string' and (GetItemInfo(v)) then
             D:Debug(v, "is a item name:", GetItemInfo(v));
-            -- We got an item name!
+
             isItem = true;
             v = D:GetItemFromLink(select(2, GetItemInfo(v)));
         else
@@ -641,27 +554,24 @@ local function GetStaticOptions ()
             v = bit.band(0xfffff, v);
         end
 
-        -- avoid spellID/itemID collisions
         if isItem then
             v = -1 * v;
         end
 
-        -- It's a deleted default spell
         if D.classprofile.UserSpells[v] and not D.classprofile.UserSpells[v].Hidden then
             D:Debug(v);
             return error(L["OPT_INPUT_SPELL_BAD_INPUT_ALREADY_HERE"]);
         end
 
-        -- The spell is part of the default set and the user doesn't want to change the macro
         if DC.SpellsToUse[v] and not CustomSpellMacroEditingAllowed then
             return error(L["OPT_INPUT_SPELL_BAD_INPUT_DEFAULT_SPELL"]);
         end
 
         return 0, v, isItem, isPetAbility;
-    end -- }}}
+    end
 
     return {
-        -- {{{
+
         type = "group",
         name = D.name,
 
@@ -670,8 +580,7 @@ local function GetStaticOptions ()
         hidden = function () return not D:IsEnabled(); end,
         disabled = function () return not D:IsEnabled(); end,
         args = {
-            -- Command line only {{{
-            -- enable and disable
+
             enable = {
                 type = 'toggle',
                 name = L["OPT_ENABLEDECURSIVE"],
@@ -706,11 +615,9 @@ local function GetStaticOptions ()
                 desc = L["OPT_ENABLEDEBUG_DESC"],
                 order = -5,
             },
-            -- Atticus Ross rules!
-            -- }}}
 
             general = {
-                -- {{{
+
                 type = 'group',
                 name = L["OPT_GENERAL"],
                 order = 0,
@@ -869,7 +776,6 @@ local function GetStaticOptions ()
                         width = 'double',
                         func = function ()
 
-                        -- {{{
                             LibStub("AceConfigDialog-3.0"):Close(D.name);
                             if GameTooltip:IsShown() then GameTooltip:Hide(); end
                             if not D.MemoriumFrame then
@@ -880,25 +786,6 @@ local function GetStaticOptions ()
                                 f:SetFrameStrata("TOOLTIP");
                                 f:EnableKeyboard(true);
                                 f:SetScript("OnKeyUp", function (frame, event, arg1, arg2) D.MemoriumFrame:Hide(); end);
-                                --[[
-                                f:SetScript("OnShow",
-                                function ()
-                                -- I wanted to make the shadow to move over the marble very slowly as clouds
-                                -- I tried to make it rotate but the way I found would only make it rotate around its origin (which is rarely useful)
-                                -- so leaving it staedy for now... if someone got an idea, let me know.
-                                D:ScheduleRepeatingEvent("Dcr_GlorMoveShadow",
-                                function (f)
-                                local cos, sin = math.cos, math.sin;
-                                f.Shadow.Angle = f.Shadow.Angle + 1;
-                                if f.Shadow.Angle == 360 then f.Shadow.Angle = 0; end
-                                local angle = math.rad(f.Shadow.Angle);
-                                D:SetCoords(f.Shadow, cos(angle), sin(angle), 0, -sin(angle), cos(angle), 0);
-
-                                end
-                                , 1/50, f);
-                                end);
-                                f:SetScript("OnHide", function() D:CancelDelayedCall("Dcr_GlorMoveShadow"); end)
-                                --]]
 
                                 f:SetWidth(w);
                                 f:SetHeight(h);
@@ -936,13 +823,11 @@ local function GetStaticOptions ()
                                 f.Shadow:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -2, 9);
                                 f.Shadow:SetAlpha(0.1);
 
-                                ---[[
                                 f.fB = f:CreateTexture(nil,"OVERLAY")
                                 f.fB:SetTexture("Interface\\AddOns\\Decursive\\Textures\\GoldBorder")
                                 f.fB:SetTexCoord(5/512, 324/512, 6/512, 287/512);
                                 f.fB:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
                                 f.fB:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0);
-                                --]]
 
                                 f.FSt = f:CreateFontString(nil,"OVERLAY", "MailTextFontNormal");
                                 f.FSt:SetFont("Fonts\\MORPHEUS.TTF", 18 );
@@ -966,7 +851,6 @@ local function GetStaticOptions ()
 
                                 f.FSc:SetText(L["GLOR4"]);
 
-
                                 f.FSc:SetAlpha(0.80);
 
                                 f.FSl = f:CreateFontString(nil,"OVERLAY", "MailTextFontNormal");
@@ -983,53 +867,14 @@ local function GetStaticOptions ()
                             end
                             D.MemoriumFrame:Show();
 
-                            --[[
-
-                            In remembrance of Bertrand Sense
-                            1969 - 2007
-
-
-                            Friendship and affection can take their roots anywhere, those
-                            who met Glorfindal in World of Warcraft knew a man of great
-                            commitment and a charismatic leader.
-
-                            He was in life as he was in game, selfless, generous, dedicated
-                            to his friends and most of all, a passionate man.
-
-                            He left us at the age of 38 leaving behind him not just
-                            anonymous players in a virtual world, but a group of true
-                            friends who will miss him forever.
-
-                            He will always be remembered...
-
-                            --
-
-                            En souvenir de Bertrand Sense
-                            1969 - 2007
-
-                            L'amitié et l'affection peuvent prendre naissance n'importe où,
-                            ceux qui ont rencontré Glorfindal dans World Of Warcraft on
-                            connu un homme engagé et un leader charismatique.
-
-                            Il était dans la vie comme dans le jeux, désintéressé,
-                            généreux, dévoué envers les siens et surtout un homme passionné.
-
-                            Il nous a quitté à l'âge de 38 ans laissant derrière lui pas
-                            seulement des joueurs anonymes dans un monde virtuel, mais un
-                            groupe de véritables amis à qui il manquera eternellement.
-
-                            On ne l'oubliera jamais...
-
-                            --]]
-                            -- }}}
                         end,
                         order = 100,
                     },
                 }
-            }, -- }}}
+            },
 
             livelistoptions = {
-                -- {{{
+
                 type = "group",
                 name = D:ColorText(L["OPT_LIVELIST"], "FF22EE33"),
                 desc = L["OPT_LIVELIST_DESC"] .. "\n",
@@ -1126,10 +971,10 @@ local function GetStaticOptions ()
                         order = 1010,
                     },
                 },
-            }, -- // }}}
+            },
 
             MessageOptions = {
-                -- {{{
+
                 type = "group",
                 name = D:ColorText(L["OPT_MESSAGES"], "FF229966"),
                 desc = L["OPT_MESSAGES_DESC"],
@@ -1170,12 +1015,12 @@ local function GetStaticOptions ()
                         order = 123
                     },
                 }
-            }, -- }}}
+            },
 
             MicroFrameOpt = {
-                -- {{{
+
                 type = "group",
-                --childGroups = "tab",
+
                 name = D:ColorText(L["OPT_MFSETTINGS"], "FFBBCC33"),
                 desc = L["OPT_MFSETTINGS_DESC"],
                 disabled = function () return not D:IsEnabled(); end,
@@ -1198,7 +1043,7 @@ local function GetStaticOptions ()
                         order = 1,
                         disabled = function () return not D.profile.ShowDebuffsFrame and D.profile.AutoHideMUFs == 1; end,
                         args = {
-                            -- {{{
+
                             DebuffsFrameGrowToTop = {
                                 type = "toggle",
                                 name = L["OPT_GROWDIRECTION"],
@@ -1242,7 +1087,7 @@ local function GetStaticOptions ()
                                 disabled = false,
                                 set = function(info,v)
                                     D.SetHandler(info,v);
-                                    -- force all MUFs to update their attributes
+
                                     D.Status.SpellsChanged = GetTime();
                                 end
                             },
@@ -1299,7 +1144,7 @@ local function GetStaticOptions ()
                                 set = function(info,v)
                                     D.SetHandler(info, 1 - v);
                                     D.profile.DebuffsFrameElemBorderAlpha = (1 - v) / 2;
-                                    D:SetColorCurve() -- necessary to update the stealth color curve
+                                    D:SetColorCurve()
                                 end,
                                 disabled = function() return D.Status.Combat or not D.profile.DebuffsFrameElemTieTransparency end,
                                 min = 0,
@@ -1335,7 +1180,7 @@ local function GetStaticOptions ()
                                 step = 1,
                                 order = 2000,
                             },
-                            -- }}}
+
                         },
                     },
 
@@ -1347,7 +1192,7 @@ local function GetStaticOptions ()
                         order = 2,
                         disabled = function () return not D.profile.ShowDebuffsFrame and D.profile.AutoHideMUFs == 1; end,
                         args = {
-                            -- {{{
+
                             TransparencyOpts = {
                                 type = 'group',
                                 inline = true,
@@ -1452,7 +1297,7 @@ local function GetStaticOptions ()
                                         max = 100,
                                         step = 1,
                                         order = 106,
-                                    }, -- }}}
+                                    },
                                 },
                             },
                         },
@@ -1495,7 +1340,7 @@ local function GetStaticOptions ()
                         order = 3,
                         disabled = function () return not D.profile.ShowDebuffsFrame and D.profile.AutoHideMUFs == 1; end,
                         args = {
-                            -- {{{
+
                             Warning = {
                                 type = "description",
                                 name = D:ColorText(L["OPT_PERFOPTIONWARNING"], "FFFF0000"),
@@ -1523,7 +1368,7 @@ local function GetStaticOptions ()
                                 type = 'range',
                                 name = L["OPT_PERIODICRESCAN"],
                                 desc = L["OPT_PERIODICRESCAN_DESC"],
-                                min = 0, -- 0 will disable it
+                                min = 0,
                                 max = 60,
                                 step = 1,
                                 order = 2800,
@@ -1535,12 +1380,12 @@ local function GetStaticOptions ()
                                 order = 2900,
                             },
                         },
-                    }, -- }}}
+                    },
                 },
-            }, -- }}}
+            },
 
             CureOptions = {
-                -- {{{
+
                 type = "group",
                 name = D:ColorText(L["OPT_CURINGOPTIONS"], "FFFF5533"),
                 desc = L["OPT_CURINGOPTIONS_DESC"],
@@ -1552,7 +1397,7 @@ local function GetStaticOptions ()
                         return false;
                     end
                 end,
-                --childGroups = 'tab',
+
                 args = {
                     description = {name = L["OPT_CURINGOPTIONS_DESC"], order = 1, type = "description", disabled = false,},
                     DoNot_Blacklist_Prio_List = {
@@ -1674,7 +1519,7 @@ local function GetStaticOptions ()
                         name = L["OPT_BLEED_EFFECT_HOLDER"],
                         desc = L["OPT_BLEED_EFFECT_HOLDER_DESC"],
                         order = 175,
-                        --inline = true,
+
                         childGroups = 'tab',
                         args = {
                             enableDetection = {
@@ -1700,7 +1545,6 @@ local function GetStaticOptions ()
                                     local oldValue = D.db.locale.BleedEffectsKeywords;
                                     local value = v:trim() ~= "" and v:trim() or false;
 
-                                    -- remove empty lines and trim each line
                                     local cleanedValue = value and value:gsub("[\n\r]%s*[\n\r]", "\n"):gsub("[\n\r]%s+", "\n"):gsub("%s+[\n\r]", "\n") or false;
 
                                     D.db.locale.BleedEffectsKeywords = cleanedValue and cleanedValue or D.defaults.locale.BleedEffectsKeywords;
@@ -1710,8 +1554,7 @@ local function GetStaticOptions ()
                                     if newValueOrDefault:trim() ~= "" then
                                         if oldValue ~= newValueOrDefault then
                                             D.Status.P_BleedEffectsKeywords_noCase = D:makeNoCasePattern(newValueOrDefault);
-                                            -- if the identifier changes we need to reset the active table
-                                            -- so that new stuff can be found if previously ignored
+
                                             D:reset_t_CheckBleedDebuffsActiveIDs();
                                         end
                                     else
@@ -1719,10 +1562,7 @@ local function GetStaticOptions ()
                                     end
                                 end,
                                 validate = function(info, v)
-                                    -- test for pattern match exceptions
-                                    -- Note that Lua does not validate patterns before using them so they may crash depending
-                                    -- on the string being search so we search the provided input text to increase our changes
-                                    -- of getting a match but there is no guarantee, there are protections embeded in hasDescBleedEffectkeyword
+
                                     local _, errorMessage = D:hasDescBleedEffectkeyword(v, D:makeNoCasePattern(v), true);
                                     if not errorMessage then
                                         return true;
@@ -1768,10 +1608,10 @@ local function GetStaticOptions ()
                         },
                     },
                 },
-            }, -- }}}
+            },
 
             CustomSpells = {
-                -- {{{
+
                 type = "group",
                 name = D:ColorText(L["OPT_CUSTOMSPELLS"], "FF00DDDD"),
                 desc = L["OPT_CUSTOMSPELLS_DESC"],
@@ -1823,7 +1663,7 @@ local function GetStaticOptions ()
                         order = 2,
                     },
 
-                    AddCustomSpell = { -- {{{
+                    AddCustomSpell = {
                         type = 'input',
                         name = L["OPT_ADD_A_CUSTOM_SPELL"],
                         usage = L["OPT_ADD_A_CUSTOM_SPELL_DESC"],
@@ -1852,16 +1692,15 @@ local function GetStaticOptions ()
                                         D.GetSpellOrItemInfo(v)
                                     );
 
-                                    -- If it's a default spell, then copy the spell settings
                                     if DC.SpellsToUse[v] then
-                                        D:tcopy(D.classprofile.UserSpells[v].Types, DC.SpellsToUse[v].Types) -- Types is a table, protect the original
+                                        D:tcopy(D.classprofile.UserSpells[v].Types, DC.SpellsToUse[v].Types)
                                         D.classprofile.UserSpells[v].Pet                = DC.SpellsToUse[v].Pet;
                                         D.classprofile.UserSpells[v].EnhancedBy         = DC.SpellsToUse[v].EnhancedBy;
                                         D.classprofile.UserSpells[v].EnhancedByCheck    = DC.SpellsToUse[v].EnhancedByCheck;
                                         D.classprofile.UserSpells[v].Enhancements       = DC.SpellsToUse[v].Enhancements;
                                         if DC.SpellsToUse[v].UnitFiltering then
                                             D.classprofile.UserSpells[v].UnitFiltering = {};
-                                            D:tcopy(D.classprofile.UserSpells[v].UnitFiltering, DC.SpellsToUse[v].UnitFiltering) -- UnitFiltering is a table, protect the original
+                                            D:tcopy(D.classprofile.UserSpells[v].UnitFiltering, DC.SpellsToUse[v].UnitFiltering)
                                         end
                                     end
 
@@ -1873,10 +1712,10 @@ local function GetStaticOptions ()
                                 D.classprofile.UserSpells[v].MacroText = nil;
                             end
 
-                            CustomSpellMacroEditingAllowed = false; -- reset macro check box
+                            CustomSpellMacroEditingAllowed = false;
                         end,
                         validate = validateSpellInput,
-                    }, -- }}}
+                    },
 
                     IsMacro = {
                         type = 'toggle',
@@ -1888,8 +1727,6 @@ local function GetStaticOptions ()
                         set = function(info, v) CustomSpellMacroEditingAllowed = v; end,
                     },
 
-
-
                     CustomSpellsHolder = {
                         type = 'group',
                         name = L["OPT_CUSTOMSPELLS"],
@@ -1897,10 +1734,10 @@ local function GetStaticOptions ()
                         args = {},
                     }
                 },
-            }, -- }}}
+            },
 
             DebuffSkip = {
-                -- {{{
+
                 type = "group",
                 hidden = function () return not D:IsEnabled(); end,
                 disabled = function () return not D:IsEnabled(); end,
@@ -1909,10 +1746,10 @@ local function GetStaticOptions ()
                 order = 60,
                 childGroups= "tab",
                 args = {}
-            }, -- }}}
+            },
 
             Macro = {
-                -- {{{
+
                 type = "group",
                 name = D:ColorText(L["OPT_MACROOPTIONS"], "FFCC99BB"),
                 desc = L["OPT_MACROOPTIONS_DESC"],
@@ -1958,15 +1795,15 @@ local function GetStaticOptions ()
                         order = 400
                     }
                 }
-            }, -- }}}
+            },
 
             About = {
-                -- {{{
+
                 type = "group",
                 name = D:ColorText(L["OPT_ABOUT"], "FFFFFFFF"),
                 order = -1,
                 args = {
-                    -- Decursive vxx by x released on XX
+
                     Title = {
                         type = 'description',
                         name = (
@@ -2014,9 +1851,9 @@ local function GetStaticOptions ()
                     },
 
                 },
-            }, -- }}}
+            },
         },
-    } -- }}}
+    }
 end
 
 local function GetOptions()
@@ -2033,25 +1870,22 @@ local function GetOptions()
         [DC.BLEED]          = options.args.CureOptions.args.CureOrder.args.CureBleed,
     }
 
-    -- Add the number infront of the checkboxes
     for Type, CheckBox in pairs(CureCheckBoxes) do
         D:SetCureCheckBoxNum(Type, CheckBox);
     end
 
-    -- create per class filters menus
     options.args.DebuffSkip.args = D:CreateFiltersMenu();
-    -- create MUF color configuration menus
+
     D:CreateDropDownMUFcolorsMenu(options.args.MicroFrameOpt.args.MUFsColors.args);
-    -- add the affliction color pickers there too
+
     D:CreateAfflictionColorsMenu(options.args.MicroFrameOpt.args.MUFsColors.args);
-    -- create MUF's mouse buttons configuration menus
+
     options.args.MicroFrameOpt.args.MUFsMouseButtons.args = D:CreateModifierOptionMenu();
-    -- create curring spells addition submenus
+
     D:CreateAddedSpellsOptionMenu(options.args.CustomSpells.args.CustomSpellsHolder.args);
-    -- create bleeding debuffs addition submenus
+
     D:CreateBleedingDebuffsOptionMenu(options.args.CureOptions.args.BleedEffects.args.knownBleedingEffects.args);
 
-    -- Create profile options
     options.args.general.args.profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(D.db);
     options.args.general.args.profiles.order = -1;
     options.args.general.args.profiles.inline = true;
@@ -2059,7 +1893,7 @@ local function GetOptions()
     options.args.general.args.profiles.disabled = function() return D.Status.Combat or not D:IsEnabled(); end;
 
     if DC.CATACLYSM or not DC.WOWC then
-        -- Add dual-spec support
+
         local LibDualSpec = LibStub('LibDualSpec-1.0');
         LibDualSpec:EnhanceDatabase(D.db, "DecursiveDB");
         LibDualSpec:EnhanceOptions(options.args.general.args.profiles, D.db);
@@ -2070,36 +1904,13 @@ local function GetOptions()
 end
 
 function D:ExportOptions ()
-    -- Export the option table to Blizz option UI and to Ace3 option UI
 
     local prev_CatchAllErrors = T._CatchAllErrors
     T._CatchAllErrors = "ExportOptions";
     LibStub("AceConfig-3.0"):RegisterOptionsTable(D.name,  GetOptions, 'dcr');
     T._CatchAllErrors = prev_CatchAllErrors;
 
-
-    -- Don't feed the interface option panel until Blizz fixes the taint issue...
-    --[=[
-    LibStub("AceConfigDialog-3.0"):AddToBlizOptions(D.name, D.name, nil, "general");
-
-    local SubGroups_ToBlizzOptions = {
-        { D:ColorText(L["OPT_LIVELIST"], "FF22EE33"), "livelistoptions"},
-        { D:ColorText(L["OPT_MESSAGES"], "FF229966"), "MessageOptions"},
-        { D:ColorText(L["OPT_MFSETTINGS"], "FFBBCC33"), "MicroFrameOpt"},
-        { D:ColorText(L["OPT_CURINGOPTIONS"], "FFFF5533"), "CureOptions"},
-        { D:ColorText(L["OPT_CUSTOMSPELLS"], "FF00DDDD"), "CustomSpells"},
-        { D:ColorText(L["OPT_DEBUFFFILTER"], "FF99CCAA"), "DebuffSkip"},
-        { D:ColorText(L["OPT_MACROOPTIONS"], "FFCC99BB"), "Macro"},
-        { D:ColorText(L["OPT_ABOUT"], "FFFFFFFF"), "About"},
-    };
-
-    for key,values in ipairs(SubGroups_ToBlizzOptions) do
-        LibStub("AceConfigDialog-3.0"):AddToBlizOptions(D.name, values[1], D.name, values[2]);
-    end
-    --]=]
 end
-
-
 
 function D:GetCureTypeStatus (Type)
     return self:GetCureOrderTable()[Type];
@@ -2118,7 +1929,7 @@ local TypesToUName = {
 local CureCheckBoxes = false;
 function D:SetCureCheckBoxNum (Type, checkBox)
     local cureOrders = self:GetCureOrderTable();
-    -- add the priority in front of the name
+
     if (cureOrders[Type]) then
         local cureOrder = abs(cureOrders[Type])
         checkBox.name = D:ColorText(cureOrder, cureOrders[Type] > 0 and "FF00FF00" or "FF3030F0") .. " " .. L[TypesToUName[Type]];
@@ -2133,9 +1944,7 @@ function D:GetCureOrderTable ()
     local generalCureOrder = D.classprofile.CureOrder;
 
     if not activeSpec or activeSpec == 5 then
-        --[==[@debug@
-        --D:Debug("No active spec, returning general cure order table:", D:tAsString(generalCureOrder));
-        --@end-debug@]==]
+
         return generalCureOrder;
     else
         local specCureOrder = "CureOrder-"..activeSpec;
@@ -2146,9 +1955,6 @@ function D:GetCureOrderTable ()
             self:tcopy(D.classprofile[specCureOrder], generalCureOrder);
         end
 
-        --[==[@debug@
-        --D:Debug("returning specific cure order table ", specCureOrder, " for spec:", activeSpec, "table:", D:tAsString(D.classprofile[specCureOrder]));
-        --@end-debug@]==]
         return D.classprofile[specCureOrder];
     end
 end
@@ -2168,8 +1974,8 @@ function D:CheckCureOrder ()
         [DC.BLEED]          = 7,
     };
     local AuthorizedValues = {
-        [false] = true; -- LOL Yes, it's TRUE that FALSE is an authorized value xD
-        -- Other <0  values are used when there used to be a spell...
+        [false] = true;
+
         [1]     = DC.ENEMYMAGIC,
         [-11]   = DC.ENEMYMAGIC,
         [2]     = DC.MAGIC,
@@ -2187,31 +1993,29 @@ function D:CheckCureOrder ()
     };
     local GivenValues = {};
 
-
     local cureOrder = self:GetCureOrderTable();
-    -- add missing entries...
+
     for key, value in pairs(AuthorizedKeys) do
         if nil == cureOrder[key] then
             cureOrder[key] = D.defaults.class.CureOrder[key];
         end
     end
 
-    -- Validate existing entries
     local WrongValue = 0;
     for key, value in pairs(cureOrder) do
 
-        if (AuthorizedKeys[key]) then -- is this a correct type ?
-            if (AuthorizedValues[value] and not GivenValues[value]) then -- is this value authorized and not already given?
+        if (AuthorizedKeys[key]) then
+            if (AuthorizedValues[value] and not GivenValues[value]) then
                 GivenValues[value] = true;
 
-            elseif (value) then -- FALSE is the only value that can be given several times
+            elseif (value) then
                 D:Debug("Incoherent value for (key, value, Duplicate?)", key, value, GivenValues[value]);
 
-                cureOrder[key] = -20 - WrongValue; -- if the value was wrong or already given to another type
+                cureOrder[key] = -20 - WrongValue;
                 WrongValue = WrongValue + 1;
             end
         else
-            cureOrder[key] = nil; -- remove it from the table
+            cureOrder[key] = nil;
         end
     end
 
@@ -2239,12 +2043,6 @@ function D:resetExcludedSpellIDsCache(class)
     end
 end
 
--- mostly useless as it only works for NeverSecret spellIds... I discovered it
--- after finishing the implementation. I want to thank Blizzard for wasting 6
--- hours of my life due to poor documentation and badly named variable. Wasting
--- another human's time should be a crime punishable by law... How difficult
--- would it have been to name this stupid filter neverSecretExcludeSpellIDs
--- instead of excludeSpellIDs?
 function D:getClassExcludedSpellIDs(class)
 
     if not class then
@@ -2268,7 +2066,6 @@ function D:getClassExcludedSpellIDs(class)
 
     end
 
-    --D:Debug("Spell ids excluded for class", class, D:tAsString(excludedSpellIDsByClass[class]))
     return excludedSpellIDsByClass[class]
 end
 
@@ -2320,17 +2117,10 @@ function D:SetColorCurve()
             dispelTypesByPrio[prio] = {}
         end
 
-        -- ReversedCureOrder contains only enabled types that the player can
-        -- currently cure. Build an explicit set because CuringSpells still
-        -- contains spells for types disabled by the user.
         for _, afflictionType in ipairs(D.Status.ReversedCureOrder) do
             enabledTypes[afflictionType] = true
         end
 
-        -- In 12.1 aura data cannot be inspected by addon Lua. Give Blizzard a
-        -- separate candidate set for every Decursive click priority instead.
-        -- This preserves the configured spell/button mapping without reading
-        -- or branching on secret aura values.
         for _, afflictionType in ipairs(AURA_DISPEL_TYPES) do
             local spell = curingSpells[afflictionType]
             local prio = enabledTypes[afflictionType] and spell and curingSpellsPrio[spell]
@@ -2348,30 +2138,17 @@ function D:SetColorCurve()
         D.Status.auraCandidateFiltersByPrio = candidateFiltersByPrio
         D.Status.auraDispelTypesByPrio = dispelTypesByPrio
 
-        --[==[@debug@
-        --D:Debug("SetCureOrder(): typeToColor table:", D:tAsString(typeToColor));
-        --@end-debug@]==]
-
-
-        -- update our curve
         dsc:ClearPoints()
         dsc:AddPoint(0, D:NumToColorMixin(mfc[DC.NORMAL]))
         for affType, cm in pairs(typeToColor) do
-            --[==[@debug@
-            D:Debug("Adding point: ", affType, dtToBT[affType], cm)
-            --@end-debug@]==]
+
             dsc:AddPoint(dtToBT[affType], cm)
         end
 
-        --[==[@debug@
-        --D:Debug("SetCureOrder(): dsCurve points:", dsc:GetPoints());
-        --@end-debug@]==]
-
-        -- update the static stealth color curve
         local sdsc = D.Status.stealthCurve
         local adjustedStealthColor = {}
         D:tcopy(adjustedStealthColor, mfc[DC.STEALTHED])
-        -- apply the transparency plus a little more to compensate for the default status that cannot go away
+
         adjustedStealthColor[4] = adjustedStealthColor[4] * D.profile.DebuffsFrameElemAlpha * .87
         D:Debug("setting stealth cc, alpha:", adjustedStealthColor[4] )
         sdsc:ClearPoints()
@@ -2382,52 +2159,39 @@ end
 
 function D:SetCureOrder (ToChange)
 
-
     local CureOrder = self:GetCureOrderTable();
     local tmpTable = {};
     D:Debug("SetCureOrder called for prio ", CureOrder[ToChange]);
 
     if (ToChange) then
-        -- if there is a positive value, it means we want to disable this type, set it to false (see GetCureTypeStatus())
+
         if (D:GetCureTypeStatus(ToChange)) then
             CureOrder[ToChange] = false;
             D:Debug("SetCureOrder(): set to false");
-        else -- else if there was no value (or a negative one), add this type at the end (see GetCureTypeStatus())
-            CureOrder[ToChange] = 20; -- this will cause the spell to be added at the end
+        else
+            CureOrder[ToChange] = 20;
             D:Debug("SetCureOrder(): set to 20");
         end
     end
 
-    local LostSpells = {}; -- an orphanage for the lost spells :'(
+    local LostSpells = {};
     local FoundSpell = 0;
 
-    -- re-compute the position of each spell type
     for Type, Num in pairs (CureOrder) do
 
-        -- if we have a spell or if we did not unchecked the checkbox (note the difference between "checked" and "not unchecked")
         if (D.Status.CuringSpells[Type] and CureOrder[Type]) then
-            tmpTable[abs(CureOrder[Type])] = Type; -- CureOrder[Type] can have a <0 value if the spell was lost
+            tmpTable[abs(CureOrder[Type])] = Type;
             FoundSpell = FoundSpell + 1;
-        elseif (CureOrder[Type]) then -- if we don't have a spell for this type
-            --[==[@debug@
-            D:Debug("SetCureOrder(): Adding lost spell", CureOrder[Type], Type)
-            --@end-debug@]==]
-            LostSpells[abs(CureOrder[Type])] = Type;  -- save the position
+        elseif (CureOrder[Type]) then
+
+            LostSpells[abs(CureOrder[Type])] = Type;
         end
     end
 
-   -- take care of the lost spells here
-   -- Sort the lost spells so that they can be read in the correct order
    LostSpells = D:tSortUsingKeys(LostSpells);
 
-   -- Place the lost spells after the found ones but with <0 values so they
-   -- can be readded later using their former priorities
-   local AvailableSpot = (FoundSpell + 10 + 1) * -1; -- we add 10 so that they'll be re-added after any not-lost spell...
+   local AvailableSpot = (FoundSpell + 10 + 1) * -1;
 
-
-   -- if the user requested this change, then we update the saved data else we
-   -- leave it as it is so that it can go back to the previous state if the old
-   -- conditions are met again
    local newCureOrder = {}
    if (ToChange) then
        newCureOrder = CureOrder
@@ -2435,66 +2199,41 @@ function D:SetCureOrder (ToChange)
         D:tcopy(newCureOrder, CureOrder)
    end
 
-   -- D:PrintLiteral(LostSpells);
    for FormerPrio, Type in ipairs(LostSpells) do
        newCureOrder[Type] = AvailableSpot
-        --[==[@debug@
-        D:Debug("SetCureOrder(): old lost spell prio:", CureOrder[Type], Type)
-        --@end-debug@]==]
+
        AvailableSpot = AvailableSpot - 1;
    end
 
-    -- we sort the tables
     tmpTable = D:tSortUsingKeys(tmpTable);
 
-    -- apply the new priority to the types we can handle, leave their negative
-    -- value to the other
     for Num, Type in ipairs (tmpTable) do
         newCureOrder[Type] = Num;
     end
 
-    --[==[@debug@
-    D:Debug("SetCureOrder(): updated cure order table:", D:tAsString(newCureOrder), ToChange and "(saved)" or "(unsaved)" );
-    --@end-debug@]==]
-
-
-    -- create / update the ReversedCureOrder table (prio => type, ..., )
     D.Status.ReversedCureOrder = D:tReverse(newCureOrder);
 
-    --[==[@debug@
-    D:Debug("SetCureOrder(): ReversedCureOrder table:", D:tAsString(D.Status.ReversedCureOrder));
-    --@end-debug@]==]
-
-
-    -- Create spell priority table
     D.Status.CuringSpellsPrio = {};
 
-    -- some shortcuts
     local CuringSpellsPrio = D.Status.CuringSpellsPrio;
     local ReversedCureOrder = D.Status.ReversedCureOrder;
     local CuringSpells  = D.Status.CuringSpells;
 
     local DebuffType;
-    -- set the priority for each spell, Micro frames will use this to determine which button to map
+
     local affected = 1;
     for i=1, MAX_CURE_PRIORITIES do
-        DebuffType = ReversedCureOrder[i]; -- there is no gap between indexes
+        DebuffType = ReversedCureOrder[i];
         if (DebuffType and not CuringSpellsPrio[ CuringSpells[DebuffType] ] ) then
             CuringSpellsPrio[ CuringSpells[DebuffType] ] = affected;
             affected = affected + 1;
         end
     end
 
-    --[==[@debug@
-    D:Debug("SetCureOrder(): updated CuringSpells table:", D:tAsString(CuringSpells));
-    --@end-debug@]==]
-
-
     D:SetColorCurve()
 
-    -- Set the spells shortcut (former decurse key)
     D:AddDelayedFunctionCall(
-        "UpdateMacro", self.UpdateMacro,  -- dangerous call many add-ons hook APIs call there this should be delayed
+        "UpdateMacro", self.UpdateMacro,
         self)
 
     D:Debug("Spell changed");
@@ -2505,7 +2244,6 @@ function D:SetCureOrder (ToChange)
         D:ScheduleDelayedCall("scanEverybodyAfterSpellChanged", D.ScanEveryBody, 1, D)
     end
 
-    -- If no spell is selected or none is available set Decursive icon to off
     if FoundSpell ~= 0 then
         D:Debug("icon changed to ON");
         D:SetIcon(DC.IconON);
@@ -2551,7 +2289,6 @@ function D:ShowHideDebuffsFrame ()
         D.MicroUnitF:Force_FullUpdate();
     end
 
-    -- set Icon
     if not D.Status.HasSpell or D.profile.HideLiveList and not D.profile.ShowDebuffsFrame then
         D:SetIcon(DC.IconOFF);
     else
@@ -2560,15 +2297,15 @@ function D:ShowHideDebuffsFrame ()
 
 end
 
-function D:ShowHideTextAnchor() --{{{
+function D:ShowHideTextAnchor()
     if (DecursiveAnchor:IsVisible()) then
         DecursiveAnchor:Hide();
     else
         DecursiveAnchor:Show();
     end
-end --}}}
+end
 
-function D:ChangeTextFrameDirection(bottom) --{{{
+function D:ChangeTextFrameDirection(bottom)
     local button = DecursiveAnchorDirection;
     if (bottom) then
         DecursiveTextFrame:SetInsertMode("BOTTOM");
@@ -2577,10 +2314,9 @@ function D:ChangeTextFrameDirection(bottom) --{{{
         DecursiveTextFrame:SetInsertMode("TOP");
         button:SetText("^");
     end
-end --}}}
+end
 
-do -- All this block predates Ace3, it could be recoded in a much more effecicent and cleaner way now (memory POV) thanks to the "info" table given to all callbacks in Ace3.
-   -- A good example would be the code creating the MUF color configuration menu or the click assigment settings right after this block.
+do
 
     local DebuffsSkipList, DefaultDebuffsSkipList, skipByClass, DebuffAlwaysSkipList, DefaultSkipByClass;
 
@@ -2589,7 +2325,6 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
     local error = function (...) D:ColorPrint(1, 0, 0, ...); end;
 
     local RemoveFunc = function (handler)
-
 
         if DefaultDebuffsSkipList[handler["Debuff"]] then
             D.profile.DebuffsSkipList[handler["Debuff"]] = false;
@@ -2603,7 +2338,7 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
             skipByClass[class][handler["Debuff"]] = nil;
         end
 
-        D.profile.DebuffAlwaysSkipList[handler["Debuff"]] = nil; -- remove it from the table
+        D.profile.DebuffAlwaysSkipList[handler["Debuff"]] = nil;
 
         D:resetExcludedSpellIDsCache()
         D:Debug("%s removed!", handler["Debuff"]);
@@ -2624,7 +2359,7 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
             if (DefaultSkipByClass[Classe][DebuffName]) then
                 skipByClass[Classe][DebuffName] = true;
             else
-                skipByClass[Classe][DebuffName] = nil; -- Removes it
+                skipByClass[Classe][DebuffName] = nil;
             end
         end
 
@@ -2635,13 +2370,12 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
         local values = {};
 
         for i, class in pairs (DC.ClassNumToUName) do
-            if LC[class] ~= class then -- skip non existant classes in WoW classic
+            if LC[class] ~= class then
                 values[i] = D:ColorText( LC[class], "FF"..DC.HexClassColor[class]) ..
                 (DefaultSkipByClass[class][DebuffName] and D:ColorText("  *", "FFFFAA00") or "");
             end
         end
 
-        --D:Debug(unpack (values));
         return values;
 
     end
@@ -2662,7 +2396,6 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
                 local spellDesc = D.spell_desc_cache[spellID];
                 local desc;
 
-                --D:Debug("Dealing with spell description for ", spellID);
                 if spellID ~= 0 then
                     if spellDesc == "" or not spellDesc then
                         if not C_Spell.IsSpellDataCached(spellID) then
@@ -2688,7 +2421,7 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
          classes[DebuffName] = {
              type = "multiselect",
              name = "",
-             --desc = "test desc",
+
              values = ClassValues(DebuffName),
              order = num,
              get = "get",
@@ -2706,8 +2439,6 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
             };
 
          };
-
-        --classes["spacer1"] = spacer(num);
 
         num = num + 1;
 
@@ -2730,8 +2461,6 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
 
         num = num + 1;
 
-        --classes["spacer1p5"] = spacer(num);
-
         num = num + 1;
 
         classes["remove"] = {
@@ -2750,8 +2479,6 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
 
         num = num + 1;
 
-        --classes["spacer2"] = spacer(num);
-
         num = num + 1;
 
         local resetDisabled = false;
@@ -2762,7 +2489,7 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
 
         classes["reset"] = {
             type = "execute",
-            -- the two statements below are like (()?:) in C
+
             name = not resetDisabled and D:ColorText(L["OPT_RESETDEBUFF"], "FF11FF00") or L["OPT_RESETDEBUFF"],
             desc = not resetDisabled and str_format(L["OPT_RESETDTDCRDEFAULT"], DebuffName) or L["OPT_USERDEBUFF"],
             handler = {
@@ -2777,14 +2504,9 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
 
         num = num + 1;
 
-        --classes["spacer3"] = spacer(num);
-
         return classes;
     end
 
-
-
-    --Entry Templates
     local function DebuffEntryGroup (DebuffName, num, spellID)
         local IsADefault = DefaultDebuffsSkipList[DebuffName] and true;
         return {
@@ -2809,7 +2531,6 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
             error("Can't add debuff, invalid spellID:", spellID);
         end
     end
-
 
     local ReAddDefaultsDebuffs = function ()
 
@@ -2866,7 +2587,7 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
         local realName;
         D:tcopy(debuffSkipListCopy, DebuffsSkipList);
         for debuffName, spellID in pairs(debuffSkipListCopy) do
-            if spellID ~= false then -- leave removed default spells
+            if spellID ~= false then
                 if spellID ~= 0 and not C_Spell.DoesSpellExist(spellID) then
                     RemoveFunc({["Debuff"] = debuffName});
                 else
@@ -2914,7 +2635,6 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
         local DebuffsSubMenu = {};
         local num = 1;
 
-
         DebuffsSubMenu["debuffHolder"] = {
             name = L["OPT_DEBUFFFILTER"],
             type = "group",
@@ -2960,8 +2680,8 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
 
         DebuffsSubMenu["addFromHist"] = {
             type = "select",
-            name = L["OPT_ADDDEBUFFFHIST"], --"Add from Debuff history",
-            desc = L["OPT_ADDDEBUFFFHIST_DESC"], --"Add a recently dispelled debuff",
+            name = L["OPT_ADDDEBUFFFHIST"],
+            desc = L["OPT_ADDDEBUFFFHIST_DESC"],
             disabled = function () GetHistoryDebuff(); return (#DebuffHistTable == 0) end,
             values = function () return D:tMap(GetHistoryDebuff(), function (debuff) return debuff[1] end) end;
             get = function() GetHistoryDebuff(); return false; end,
@@ -2971,7 +2691,6 @@ do -- All this block predates Ace3, it could be recoded in a much more effecicen
             end,
             order = 100 + num,
         };
-
 
         local ReaddIsDisabled = CheckDefaultsPresence();
         num = num + 1;
@@ -2994,7 +2713,7 @@ do
     local tonumber = _G.tonumber;
     local L_MF_colors = {};
 
-    local function GetNameAndDesc (ColorReason) -- {{{
+    local function GetNameAndDesc (ColorReason)
         local name, desc;
 
         L_MF_colors = D.profile.MF_colors;
@@ -3031,19 +2750,18 @@ do
 
         elseif (type(ColorReason) == "string") then
 
-
             if ColorReason == "COLORCHRONOS" then
                 name = L[ColorReason];
                 desc = L["COLORCHRONOS_DESC"];
             else
                 name = "AceConfigCmd-3.0 is bugged";
                 desc = "type /decursive to use the graphical UI";
-                --D:Debug("ColorReason:", ColorReason);
+
             end
         end
 
         return {name, desc};
-    end -- }}}
+    end
 
     local retrieveColorReason = function(info)
         local ColorReason = str_sub(info[#info], 2);
@@ -3056,7 +2774,7 @@ do
     end
 
     local GetName = function (info)
-        --D:Debug(GetNameAndDesc(retrieveColorReason(info))[1]);
+
         return GetNameAndDesc(retrieveColorReason(info))[1];
     end
 
@@ -3101,23 +2819,21 @@ do
 
     function D:CreateDropDownMUFcolorsMenu(MUFsColors_args)
         L_MF_colors = D.profile.MF_colors;
-        -- /dump  LibStub("AceAddon-3.0"):GetAddon("Decursive").db.profile.MF_colors
+
         for ColorReason, Color in pairs(L_MF_colors) do
 
             if not L_MF_colors[ColorReason][4] then
                 D.profile.MF_colors[ColorReason][4] = 1;
             end
 
-            -- add a separator for the different color typs when necessary.
             if (type(ColorReason) == "number" and ColorReason == DC.NORMAL) or (type(ColorReason) == "string" and ColorReason == "COLORCHRONOS") then
                 MUFsColors_args["S" .. ColorReason] = {
                     type = "header",
                     name = "",
                     order = function (info) return GetOrder(info) - 1 end,
                 }
-                --D:Debug("Created space ", "Space" .. ColorReason, "at ", MUFsColors_args["S" .. ColorReason].order);
-            end
 
+            end
 
             MUFsColors_args["c"..ColorReason] = ColorPicker;
 
@@ -3185,7 +2901,6 @@ do
 
 end
 
--- Modifiers order choosing dynamic menu creation
 do
 
     local orderStart = 152;
@@ -3196,35 +2911,35 @@ do
 
     local function retrieveKeyComboNum (info)
         return tonumber(str_sub(info[#info], 9));
-        -- #"KeyCombo" == 8
+
     end
 
-    local function GetValues (info) -- {{{
+    local function GetValues (info)
 
         if retrieveKeyComboNum (info) == 1 then
             table.wipe(TempTable);
 
             for i=1, #D.db.global.MouseButtons do
                 TempTable[i] = D:ColorText(DC.MouseButtonsReadable[D.db.global.MouseButtons[i]],
-                        i < 7 and D:NumToHexColor(D.profile.MF_colors[i]) -- defined priorities
-                        or (i >= #D.db.global.MouseButtons - 1 and "FFFFFFFF" -- target and focus
-                        or "FFBBBBBB") -- other unused buttons
+                        i < 7 and D:NumToHexColor(D.profile.MF_colors[i])
+                        or (i >= #D.db.global.MouseButtons - 1 and "FFFFFFFF"
+                        or "FFBBBBBB")
                     );
             end
         end
 
         return TempTable;
-    end -- }}}
+    end
 
     local function GetOrder (info)
         return orderStart + retrieveKeyComboNum (info);
     end
 
     local OptionPrototype = {
-        -- {{{
+
         type = "select",
         name = function (info)
-            if not retrieveKeyComboNum (info) then return "" end -- needed because when called by command line, info is set to the parent
+            if not retrieveKeyComboNum (info) then return "" end
 
             if retrieveKeyComboNum (info) < #D.db.global.MouseButtons - 1 then
                 return D:ColorText(L["OPT_CURE_PRIORITY_NUM"]:format(retrieveKeyComboNum (info)),  D:NumToHexColor(D.profile.MF_colors[retrieveKeyComboNum (info)]));
@@ -3243,22 +2958,20 @@ do
 
             local ThisKeyComboNum = retrieveKeyComboNum (info);
 
-
-            if value ~= ThisKeyComboNum then -- we would destroy the table
+            if value ~= ThisKeyComboNum then
 
                 D:tSwap(D.db.global.MouseButtons, ThisKeyComboNum, value);
 
-                -- force all MUFs to update their attributes
                 D.Status.SpellsChanged = GetTime();
             end
         end,
         style = "dropdown",
-        -- }}}
+
     };
 
     function D:CreateModifierOptionMenu ()
         local key_Combos_Select = {
-            -- {{{
+
             ClicksAdssigmentsDesc = {
                 type = "description",
                 name = L["OPT_MUFMOUSEBUTTONS_DESC"],
@@ -3272,21 +2985,20 @@ do
                 func = function ()
                     table.wipe(D.db.global.MouseButtons);
                     D:tcopy(D.db.global.MouseButtons, D.defaults.global.MouseButtons);
-                    -- force all MUFs to update their attributes
+
                     D.Status.SpellsChanged = GetTime();
                 end,
                 order = -1,
             },
-            -- }}}
+
         };
 
         for i = 1, 7 do
             key_Combos_Select["KeyCombo" .. i] = OptionPrototype;
         end
 
-        -- create choice munu for targeting (it's always the last but one available button)
         key_Combos_Select["KeyCombo" .. #D.db.global.MouseButtons - 1] = OptionPrototype;
-        -- create choice munu for focusing (it's always the last available button)
+
         key_Combos_Select["KeyCombo" .. #D.db.global.MouseButtons] = OptionPrototype;
 
         return key_Combos_Select;
@@ -3297,7 +3009,7 @@ end
 do
 
     local t_insert      = _G.table.insert;
-    local IsSpellKnown  = nil; -- use D:isSpellReady instead
+    local IsSpellKnown  = nil;
 
     local order = 160;
 
@@ -3311,7 +3023,6 @@ do
             return D:isItemUsable(spellID * -1)
         end
     end
-
 
     local function GetColoredName(spellID)
         local spell = D.classprofile.UserSpells[spellID];
@@ -3356,7 +3067,7 @@ do
                 t_insert(spellTableTypes, curetype)
             elseif not v then
                 D:tremovebyval(spellTableTypes, curetype);
-                -- also clear the unit filtering settings if it exists
+
                 if D.classprofile.UserSpells[TN(info[#info-2])].UnitFiltering then
                     D.classprofile.UserSpells[TN(info[#info-2])].UnitFiltering[DC.LocalizableTypeNamesToTypes[info[#info]]] = nil;
                 end
@@ -3365,14 +3076,10 @@ do
                 D:ScheduleDelayedCall("Dcr_Delayed_Configure", D.Configure, 2, D);
             end
         end,
-        disabled = function (info) -- disable types edition if an enhancement is active (default types are not used in that case)
+        disabled = function (info)
             if D.classprofile.UserSpells[TN(info[#info-2])] and D.classprofile.UserSpells[TN(info[#info-2])].EnhancedByCheck then
                 return D.classprofile.UserSpells[TN(info[#info-2])].EnhancedByCheck();
             end
-
-            --if DC.SpellsToUse[TN(info[#info-2])] and D:tcheckforval(DC.SpellsToUse[TN(info[#info-2])].Types, DC.LocalizableTypeNamesToTypes[info[#info]]) then
-            --    return true;
-            --end
 
             return false;
         end,
@@ -3388,7 +3095,7 @@ do
         order = function() return order; end,
 
         hidden = function (info)
-            -- hide the option when the type is not enabled for this spell
+
             return not D:tcheckforval(D.classprofile.UserSpells[TN(info[#info-2])].Types,  DC.LocalizableTypeNamesToTypes[info[#info]])
         end,
 
@@ -3425,7 +3132,7 @@ do
         end,
         order = function() return order; end,
         args = {
-            -- an enable checkbox
+
             header = {
                 type = 'header',
                 name = function (info) return ("%s  (id: %d)"):format(GetColoredName(TN(info[#info - 1])), TN(info[#info - 1])); end,
@@ -3458,9 +3165,8 @@ do
 
                     D.classprofile.UserSpells[TN(info[#info-1])].Pet = v;
 
-                    --if isSpellUSable(TN(info[#info-1])) then
                     D:ScheduleDelayedCall("Dcr_Delayed_Configure", D.Configure, 2, D);
-                    --end
+
                 end,
                 get = function(info,v)
                     return D.classprofile.UserSpells[TN(info[#info-1])].Pet;
@@ -3503,7 +3209,6 @@ do
                 order = 110,
             },
 
-
             MacroEdition = {
                 type = 'input',
                 name = L["OPT_CUSTOM_SPELL_MACRO_TEXT"],
@@ -3522,7 +3227,7 @@ do
 
                         if D.Status.FoundSpells[D.GetSpellOrItemInfo(TN(info[#info - 1]))] then
                             D.Status.FoundSpells[D.GetSpellOrItemInfo(TN(info[#info-1]))][5] = v;
-                            D.Status.SpellsChanged = GetTime(); -- will force an update of all MUFs attributes
+                            D.Status.SpellsChanged = GetTime();
                             D:Debug("Attribute update triggered");
                         end
                     end
@@ -3531,7 +3236,7 @@ do
                 validate = function (info, v)
                     local error = function (m) D:ColorPrint(1, 0, 0, m); return m; end;
 
-                    if type(v) ~= 'string' then -- this should be impossible
+                    if type(v) ~= 'string' then
                         return error("What did you do?!?");
                     end
 
@@ -3554,7 +3259,7 @@ do
 
                 order = 115
             },
-            -- a delete button
+
             delete = {
                 type = 'execute',
                 name = function(info) return ("%s %q"):format(L["OPT_DELETE_A_CUSTOM_SPELL"], D.GetSpellOrItemInfo(TN(info[#info - 1])) or "BAD SPELL!") end,
@@ -3562,7 +3267,7 @@ do
                 width = 'double',
                 func = function (info)
 
-                    if (#info ~= 0) then -- prevent a bug from Ace3 when someone pushes several times on the delete without confirming
+                    if (#info ~= 0) then
                         if D.classprofile.UserSpells[TN(info[#info - 1])].IsDefault then
                             D.classprofile.UserSpells[TN(info[#info - 1])].Types = {};
                             D.classprofile.UserSpells[TN(info[#info - 1])].Hidden = true;
@@ -3577,14 +3282,13 @@ do
                 end,
                 order = -1,
             },
-            -- one checkbox per type
+
         },
 
     };
 
     function D:CreateAddedSpellsOptionMenu (where)
 
-        -- create type slectors
         local TypesSelector = {};
 
         for localizableTypeName, curetype in pairs(DC.LocalizableTypeNamesToTypes) do
@@ -3594,7 +3298,6 @@ do
 
         SpellSubOptions.args.cureTypes.args = TypesSelector;
 
-        -- create unitFiltering by type
         local UnitFilteringTypeSelector = {};
         for localizableTypeName, curetype in pairs(DC.LocalizableTypeNamesToTypes) do
             UnitFilteringTypeSelector[localizableTypeName] = typeUnitFilteringOption;
@@ -3603,7 +3306,6 @@ do
 
         SpellSubOptions.args.UnitFiltering.args = UnitFilteringTypeSelector;
 
-        -- create each spell option table
         for spellID, spellTable in pairs(self.classprofile.UserSpells) do
             if not spellTable.Hidden then
                 where[tostring(spellID)] = SpellSubOptions;
@@ -3656,7 +3358,7 @@ do
         return highlightedDesc;
     end
 
-    local function GetBleedEffectColoredName(spellID) -- {{{
+    local function GetBleedEffectColoredName(spellID)
         local descHasID = D:hasDescBleedEffectkeyword(D.spell_desc_cache[spellID]);
         local name = D.spell_name_cache[spellID];
         local color = 'FFFFFFFF';
@@ -3672,9 +3374,9 @@ do
         end
 
         return D:ColorText(name and ((not descHasID and "|cFFFF0000?|r " or "") .. name) or L["OPT_BLEED_EFFECT_UNKNOWN_SPELL"]:format(spellID), color);
-    end -- }}}
+    end
 
-    local bleedEffectEntry = { -- {{{
+    local bleedEffectEntry = {
         type = 'group',
         name = function(info) return GetBleedEffectColoredName(TN(info[#info])) end,
         desc = function () return false; end,
@@ -3729,9 +3431,8 @@ do
                 order = 30,
             },
 
-
         },
-    }; -- }}}
+    };
 
     function D:CreateBleedingDebuffsOptionMenu(where)
         t_BleedEffectsIDCheck = D.db.global.t_BleedEffectsIDCheck;
@@ -3786,8 +3487,6 @@ do
     function D:GetDefaultBleedEffectsKeywords()
         local keywords;
 
-        -- ENCOUNTER_JOURNAL_SECTION_FLAG13 is equal to Bleed but it appears that
-        -- many "bleeding" effect do not contain this term but rather 'Physical' so we use both.
         if _G.STRING_SCHOOL_PHYSICAL then
             local cleanedSchoolPhysical = (_G.STRING_SCHOOL_PHYSICAL:gsub("%A", ""))
 
@@ -3833,43 +3532,34 @@ do
     end
 end
 
--- to test on 2.3 : /script D:PrintLiteral(GetBindingAction(D.db.global.MacroBind));
--- to test on 2.3 : /script D:PrintLiteral(GetBindingKey(D.CONF.MACROCOMMAND));
-local SaveBindings = _G.SaveBindings or _G.AttemptToSaveBindings; -- was renamed for WOW Classic, it might happen too on retail...
+local SaveBindings = _G.SaveBindings or _G.AttemptToSaveBindings;
 
 function D:SetMacroKey ( key )
 
-    -- if the key is already correctly mapped, return here.
-    --if (key and key == D.db.global.MacroBind and GetBindingAction(key) == D.CONF.MACROCOMMAND) then
-    if D.profile.DisableMacroCreation or key and key == D.db.global.MacroBind and D:tcheckforval({GetBindingKey(D.CONF.MACROCOMMAND)}, key) then -- change for 2.3 where GetBindingAction() is no longer working
+    if D.profile.DisableMacroCreation or key and key == D.db.global.MacroBind and D:tcheckforval({GetBindingKey(D.CONF.MACROCOMMAND)}, key) then
         return;
     end
 
-    -- if the current set key is currently mapped to Decursive macro (it means we are changing the key)
-    --if (D.profile.MacroBind and GetBindingAction(D.profile.MacroBind) == D.CONF.MACROCOMMAND) then
-    if (D.db.global.MacroBind and D:tcheckforval({GetBindingKey(D.CONF.MACROCOMMAND)}, D.db.global.MacroBind) ) then -- change for 2.3 where GetBindingAction() is no longer working
+    if (D.db.global.MacroBind and D:tcheckforval({GetBindingKey(D.CONF.MACROCOMMAND)}, D.db.global.MacroBind) ) then
 
-        -- clearing redudent mapping to Decursive macro.
         local MappedKeys = {GetBindingKey(D.CONF.MACROCOMMAND)};
         for _, key in pairs(MappedKeys) do
             D:Debug("Unlinking [%s]", key);
-            SetBinding(key, nil); -- clear the binding
+            SetBinding(key, nil);
         end
 
-        -- Restore previous key state
         if (D.profile.PreviousMacroKeyAction) then
             D:Debug("Previous key action restored:", D.profile.PreviousMacroKeyAction);
             if not SetBinding(D.db.global.MacroBind, D.profile.PreviousMacroKeyAction) then
-                --  /script SetBinding ("BUTTON1", "CAMERAORSELECTORMOVE"); to communicate to people who accidently set BUUTON1 to our macro.
+
                 D:Debug("Restoration failed");
             end
         end
     end
 
-
     if (key) then
         if (GetBindingAction(key) ~= "" and GetBindingAction(key) ~= D.CONF.MACROCOMMAND) then
-            -- save current key assignement
+
             D.profile.PreviousMacroKeyAction = GetBindingAction(key)
             D:Debug("Old key action saved:", D.profile.PreviousMacroKeyAction);
             D:errln(L["MACROKEYALREADYMAPPED"], key, D.profile.PreviousMacroKeyAction);
@@ -3878,7 +3568,6 @@ function D:SetMacroKey ( key )
             D:Debug("Old key action not saved because it was mapped to nothing");
         end
 
-        -- set
         if (SetBindingMacro(key, D.CONF.MACRONAME)) then
             D.db.global.MacroBind = key;
             D:Println(L["MACROKEYMAPPINGSUCCESS"], key);
@@ -3892,8 +3581,7 @@ function D:SetMacroKey ( key )
         end
     end
 
-    -- save the bindings to disk
-    if GetCurrentBindingSet()==1 or GetCurrentBindingSet()==2 then -- GetCurrentBindingSet() may return strange values when the game is loaded without WTF folder.
+    if GetCurrentBindingSet()==1 or GetCurrentBindingSet()==2 then
         SaveBindings(GetCurrentBindingSet());
     end
 
@@ -3901,9 +3589,8 @@ end
 
 function D:AutoHideShowMUFs ()
 
-    -- This function cannot do anything if we are fighting
     if (InCombatLockdown()) then
-        -- if we are fighting, postpone the call
+
         D:AddDelayedFunctionCall (
         "CheckIfHideShow", self.AutoHideShowMUFs,
         self);
@@ -3919,19 +3606,18 @@ function D:AutoHideShowMUFs ()
 
         local shouldHide = hideBecauseInSolo or hideBecauseInSoloOrParty or hideBecauseInRaids
 
-        -- local InGroup = (GetNumRaidMembers() ~= 0 or (D.profile.AutoHideMUFs ~= 3 and GetNumPartyMembers() ~= 0) );
         D:Debug("AutoHideShowMUFs:", shouldHide, hideBecauseInSolo, hideBecauseInSoloOrParty, hideBecauseInRaids);
 
         if shouldHide then
-            -- if the frame is displayed
+
             if D.profile.ShowDebuffsFrame then
-                -- hide it
+
                 D:ShowHideDebuffsFrame ();
             end
         else
-            -- if the frame is not displayed
+
             if not D.profile.ShowDebuffsFrame then
-                -- show it
+
                 D:ShowHideDebuffsFrame ();
             end
         end
@@ -3940,8 +3626,7 @@ function D:AutoHideShowMUFs ()
     end
 end
 
-function D:QuickAccess (CallingObject, button) -- {{{
-    --D:Debug("clicked");
+function D:QuickAccess (CallingObject, button)
 
     if not D.Status.Enabled or InCombatLockdown() then
         return
@@ -3967,7 +3652,7 @@ function D:QuickAccess (CallingObject, button) -- {{{
         D:ShowHideSkipListUI();
     end
 
-end -- }}}
+end
 
 function D:registerHistoryDebuffForSound()
     if not DC.RESTRICTED_AURAS then return end
@@ -3984,5 +3669,3 @@ function D:registerHistoryDebuffForSound()
 end
 
 T._LoadedFiles["Dcr_opt.lua"] = "2.9.0-RC5";
-
--- Closer

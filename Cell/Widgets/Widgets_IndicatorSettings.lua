@@ -2349,6 +2349,8 @@ local function CreateSetting_BlockColorsTime(parent)
         { normal = 2, pct = 3, sec = 4, border = 5 })
 end
 
+-- SECONDS thresholds ("剩餘時間 < N 秒 -> colour"). Feeds the AuraContainer duration colour
+
 local DURATION_COLOR_BLOCK_HEIGHT = 88
 
 local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
@@ -2378,6 +2380,7 @@ local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
     end)
     normalColor:SetPoint("TOPLEFT", enableCB, "BOTTOMLEFT", 0, -8)
 
+    -- one seconds-threshold row: checkbox + colour + "剩餘時間 < [N] 秒". idx = colorsTable slot.
     local function BuildThresholdRow(idx, rowAnchor)
         local cb, cp, eb, txt
         cb = Cell.CreateCheckButton(widget, "", function(checked)
@@ -5182,6 +5185,7 @@ local function CreateSpellButtons(parent, class, spells, disableds)
         end)
 
         if spellId == 45438 then
+            -- 深寒凝冰 覆盖了 寒冰屏障
             spellButtons[buttonIndex].icon:SetTexture(135841)
         else
             local icon = select(2, F.GetSpellInfo(spellId))

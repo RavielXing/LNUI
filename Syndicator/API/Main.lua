@@ -1,11 +1,6 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
--- Returns details about which not hidden characters and guilds contain items
--- matching the item link.
---   itemLink: string
---   sameConnectedRealms: boolean
---   sameCurrentFaction: boolean
 function Syndicator.API.GetInventoryInfo(itemLink, sameConnectedRealm, sameFaction)
   local success, key = pcall(addonTable.Utilities.GetItemKey, itemLink)
   if not success then
@@ -18,32 +13,16 @@ end
 
 Syndicator.API.GetInventoryInfoByItemLink = Syndicator.API.GetInventoryInfo
 
--- Returns details about which not hidden characters and guilds contain items
--- matching the item ID (does not work for battle pet cages).
---   itemID: number
---   sameConnectedRealms: boolean
---   sameCurrentFaction: boolean
 function Syndicator.API.GetInventoryInfoByItemID(itemID, sameConnectedRealm, sameFaction)
   local key = addonTable.Utilities.GetItemKeyByItemID(itemID)
   return addonTable.ItemSummaries and addonTable.ItemSummaries:GetTooltipInfo(key, sameConnectedRealm == true, sameFaction == true)
 end
 
--- Returns currency counts for a specific currency on all characters
---   currencyID: number
---   sameConnectedRealms: boolean
---   sameCurrentFaction: boolean
 function Syndicator.API.GetCurrencyInfo(currencyID, sameConnectedRealm, sameFaction)
   assert(type(currencyID) == "number")
   return addonTable.Tracking.GetCurrencyTooltipData(currencyID, sameConnectedRealm == true, sameFaction == true)
 end
 
--- Set the callback used when an item's location is clicked in the /syns search results
--- callback: function(mode, entity, container, itemLink, searchText)
---    mode: "character" or "guild"
---    entity: Name of character or guild
---    container: "bag", "bank" or guild bank tab (number)
---    itemLink: Item Link for the item who's owner has been clicked on
---    searchText: Search text to help focus the item
 function Syndicator.API.RegisterShowItemLocation(callback)
   addonTable.ShowItemLocationCallback = callback
 end
@@ -52,7 +31,6 @@ function Syndicator.API.GetAllCharacters()
   return GetKeysArray(SYNDICATOR_DATA.Characters)
 end
 
--- characterFullName: string, e.g. "Martin-NormalizedRealmName"
 function Syndicator.API.GetByCharacterFullName(characterFullName)
   return SYNDICATOR_DATA.Characters[characterFullName]
 end
@@ -63,7 +41,6 @@ function Syndicator.API.GetAllGuilds()
   return GetKeysArray(SYNDICATOR_DATA.Guilds)
 end
 
--- guildFullName: string, e.g. "The Jokesters-NormalizedRealmName"
 function Syndicator.API.GetByGuildFullName(guildFullName)
   if SYNDICATOR_DATA.Guilds[guildFullName] then
     return SYNDICATOR_DATA.Guilds[guildFullName], guildFullName
@@ -113,7 +90,7 @@ function Syndicator.API.DeleteGuild(guildFullName)
 
   SYNDICATOR_DATA.Guilds[guildFullName] = nil
 
-  local realmSummary = SYNDICATOR_SUMMARIES.Guilds.ByRealm[guildData.details.realm or guildData.details.realms[1]] -- legacy guild format used realms
+  local realmSummary = SYNDICATOR_SUMMARIES.Guilds.ByRealm[guildData.details.realm or guildData.details.realms[1]]
   if realmSummary and realmSummary[guildData.details.guild] then
     realmSummary[guildData.details.guild] = nil
   end
@@ -132,7 +109,6 @@ function Syndicator.API.ToggleGuildHidden(guildFullName)
   guildData.details.show.inventory = not guildData.details.show.inventory
 end
 
--- Returns if the tracking data is ready for use
 function Syndicator.API.IsReady()
   return addonTable.Tracking.isReady
 end

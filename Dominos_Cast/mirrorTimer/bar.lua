@@ -1,4 +1,4 @@
--- a game timer takes the first free timer and keeps it until it stops
+
 local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local L = LibStub('AceLocale-3.0'):GetLocale('Dominos-CastBar')
@@ -13,7 +13,6 @@ local DEFAULT_COLORS = {
     UNKNOWN = CreateColor(1, 1, 1, 1)
 }
 
--- shown while the menu is open, so there's something to style
 local PREVIEW_TIMERS = {
     { 'BREATH', BREATH_LABEL or 'Breath' },
     { 'EXHAUSTION', EXHAUSTION_LABEL or 'Fatigue' },
@@ -35,8 +34,6 @@ function MirrorTimerBar:GetDisplayName()
     return L.MirrorTimersDisplayName
 end
 
--- new bars only. changing one means a migrations.lua step that writes the old
--- value for existing bars
 function MirrorTimerBar:GetDefaults()
     return {
         point = 'TOP',
@@ -80,16 +77,10 @@ function MirrorTimerBar:GetTimers()
     return self.timers
 end
 
---------------------------------------------------------------------------------
--- Layout
---------------------------------------------------------------------------------
-
 local function getStackLength(count, timerLength, spacing)
     return math.max(count * (timerLength + spacing) - spacing, 0)
 end
 
--- sized for every timer so the bar doesn't jump while placing it. spacing is
--- between borders, padding outside them
 function MirrorTimerBar:Layout()
     local width = self:GetDesiredWidth()
     local height = self:GetDesiredHeight()
@@ -119,7 +110,6 @@ function MirrorTimerBar:Layout()
         end
     end
 
-    -- from the first timer's center, relative to the bar's
     local start = (getStackLength(#showing, timerLength, spacing) - timerLength) / 2
 
     for i, timer in ipairs(showing) do
@@ -139,7 +129,6 @@ function MirrorTimerBar:UpdateTimerOrder()
     self:Layout()
 end
 
----@param orientation 'VERTICAL'|'HORIZONTAL'
 function MirrorTimerBar:SetOrientation(orientation)
     self.sets.orientation = orientation
     self:Layout()
@@ -158,10 +147,6 @@ function MirrorTimerBar:GetSpacing()
     return self.sets.spacing
 end
 
---------------------------------------------------------------------------------
--- Timers
---------------------------------------------------------------------------------
-
 function MirrorTimerBar:GetTimer(timerName)
     for _, timer in ipairs(self.timers) do
         if timer.timerName == timerName then
@@ -170,7 +155,6 @@ function MirrorTimerBar:GetTimer(timerName)
     end
 end
 
--- real timers win over previews
 function MirrorTimerBar:GetFreeTimer()
     for _, timer in ipairs(self.timers) do
         if not timer:IsInUse() then
@@ -185,7 +169,6 @@ function MirrorTimerBar:GetFreeTimer()
     end
 end
 
--- a game timer keeps its slot, like blizzard's
 function MirrorTimerBar:StartTimer(timerName, value, maxValue, scale, paused, timerLabel)
     local timer = self:GetTimer(timerName) or self:GetFreeTimer()
 
@@ -218,7 +201,6 @@ function MirrorTimerBar:UpdateTimers()
     for i = 1, NUM_TIMERS do
         local timerName, value, maxValue, scale, paused, timerLabel = GetMirrorTimerInfo(i)
 
-        -- it may return nothing
         if timerName and timerName ~= 'UNKNOWN' then
             active[timerName] = true
             self:StartTimer(timerName, value, maxValue, scale, paused, timerLabel)
@@ -232,7 +214,6 @@ function MirrorTimerBar:UpdateTimers()
     end
 end
 
----@return ColorMixin
 function MirrorTimerBar:GetTimerColor(timerName)
     return self:GetColor(DEFAULT_COLORS[timerName] and timerName or 'UNKNOWN')
 end
@@ -245,11 +226,6 @@ function MirrorTimerBar:UpdateColors()
     end
 end
 
---------------------------------------------------------------------------------
--- Menu
---------------------------------------------------------------------------------
-
--- timers are found by name, so previews can't repeat
 function MirrorTimerBar:GetUnusedPreviewTimer()
     for _, preview in ipairs(PREVIEW_TIMERS) do
         if not self:GetTimer(preview[1]) then
@@ -284,5 +260,4 @@ function MirrorTimerBar:OnMenuHidden()
     self:UpdateTimers()
 end
 
--- exports
 Addon.MirrorTimerBar = MirrorTimerBar

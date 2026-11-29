@@ -7,7 +7,8 @@ local MainPanel = Addon:GetModule('MainPanel')
 local Profile = Addon:GetModule('Profile')
 
 -- 赛季和职业面板
--- 左边一列是副本，勾掉哪个就不显示哪个；右边一列是人数、嗜血、逃兵、队长评分；下面是职业过滤（需要、不要，每个职业一行）。
+-- 左边一列是副本，顶上一行正选/反向：正选只显示勾上的副本，反向不显示勾上的副本，一个都没勾就是不按副本过滤；
+-- 右边一列是人数、同职、嗜血、逃兵、队长评分，从内容顶开始，跟正选/反向那行对齐；下面是职业过滤（需要、不要，每个职业一行）。
 -- 活动类型是团队副本时整块换成团队副本面板（见UpdateSeasonFilterMode）：上面团本格，中间BOSS过滤，下面人数，
 -- 职业过滤不显示，团本也不按它判。竞技场、练习赛、战场、评级战场换成PVP面板：上面人数和队长PVP评分占满一行，下面还是同一块职业过滤。
 -- 尺寸：Inset比面板左右共窄10、上下各让出26（SimplePanelTemplate），内容离Inset边10。
@@ -21,17 +22,25 @@ local CONTENT_MARGIN = 10
 local SECTION_GAP = 8
 local DUNGEON_ROW_HEIGHT = 20
 local DUNGEON_COLUMN_WIDTH = 160
+-- 副本列和右列之间的空，中间画一条竖线。英文副本名截断后最长到副本列右边差2，线两边都还留4、5。
+local COLUMN_GAP = 8
+-- 右列从哪儿开始。
+local DUNGEON_EXTRA_LEFT = CONTENT_MARGIN + DUNGEON_COLUMN_WIDTH + COLUMN_GAP
+-- 副本列从哪儿开始：内容边距再让出正选/反向那一行（行高跟副本行一样）。右列不让，从内容顶开始。
+local DUNGEON_TOP = CONTENT_MARGIN + DUNGEON_ROW_HEIGHT
 -- 集合石自建CheckBox的勾选框宽22，字在它右边2处开始。
 local CHECK_TEXT_LEFT = 22 + 2
 
 -- 工具栏多了赛季按钮（大秘境/团队副本/PvP，宽83）以后，刷新按钮右边离主窗右边多远（BrowsePanel:PlaceRefreshButton）。
 local TOOLBAR_RIGHT_WITH_SEASON = 180
+-- 底栏“过滤队长0分队伍”的勾选框中心离主窗底边中点往右多远。
+local SCORE_FILTER_X = 80
 
--- 上面四个尺寸BrowseSeasonSections.lua、BrowseGroupFilterRows.lua也要用，只在这儿定一次。
+-- 上面几个尺寸BrowseSeasonSections.lua、BrowseGroupFilterRows.lua也要用，只在这儿定一次。
 BrowsePanel.SeasonLayout = {
     CONTENT_MARGIN = CONTENT_MARGIN,
+    DUNGEON_EXTRA_LEFT = DUNGEON_EXTRA_LEFT,
     SECTION_GAP = SECTION_GAP,
-    DUNGEON_COLUMN_WIDTH = DUNGEON_COLUMN_WIDTH,
     CHECK_TEXT_LEFT = CHECK_TEXT_LEFT,
 }
 
@@ -72,8 +81,82 @@ local function CreatePanelFrame(self)
     return panel
 end
 
+-- 正选/反向两个圈，样式跟职业过滤的需要/不要一样。选的是哪个记在self.SeasonFilterExclude（反向为true），
+-- 跟副本勾选一样只在本次登录有效：面板重建（真名单到了）照旧，重载回正选。
+local SEASON_MODE_TEXT = {
+    include = { L['正选'], L['只显示勾上的副本'] },
+    exclude = { L['反向'], L['勾上的副本不显示，没勾的照常显示'] },
+}
+-- 两个圈之间的空，跟需要/不要那行一样（圈宽16+字前3，后面再空16）。
+local SEASON_MODE_GAP = 16
+
+local function CreateSeasonModeRadio(row, key, onClick)
+    local text, tip = SEASON_MODE_TEXT[key][1], SEASON_MODE_TEXT[key][2]
+    local radio = ApplicantFilterPanel.CreateRadio(row, text)
+    radio:SetScript('OnClick', onClick)
+    radio:SetScript('OnEnter', function(r)
+        GameTooltip:SetOwner(r, 'ANCHOR_RIGHT')
+        GameTooltip:SetText(text)
+        GameTooltip:AddLine(tip, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    radio:SetScript('OnLeave', GameTooltip_Hide)
+    return radio
+end
+
+local function CreateSeasonModeRow(self, panel)
+    local row = CreateFrame('Frame', nil, panel.Inset)
+    row:SetPoint('TOPLEFT', CONTENT_MARGIN, -CONTENT_MARGIN)
+    row:SetSize(DUNGEON_COLUMN_WIDTH, DUNGEON_ROW_HEIGHT)
+    local include = CreateSeasonModeRadio(row, 'include', function()
+        self:SetSeasonFilterExclude(false)
+    end)
+    include:SetPoint('LEFT', 0, 0)
+    local exclude = CreateSeasonModeRadio(row, 'exclude', function()
+        self:SetSeasonFilterExclude(true)
+    end)
+    exclude:SetPoint('LEFT', 16 + 3 + math.ceil(include.label:GetStringWidth()) + SEASON_MODE_GAP, 0)
+    self.SeasonModeRow = row
+    self.SeasonModeRadios = { include = include, exclude = exclude }
+    self:RefreshSeasonModeRadios()
+end
+
+-- 圈的亮暗按self.SeasonFilterExclude重算：CheckButton点一下自己会翻，点已经选着的那个也会把它点灭。
+function BrowsePanel:RefreshSeasonModeRadios()
+    local radios = self.SeasonModeRadios
+    if radios then
+        radios.include:SetChecked(not self.SeasonFilterExclude)
+        radios.exclude:SetChecked(self.SeasonFilterExclude == true)
+    end
+end
+
+-- 切正选/反向：勾选一个不动，只换判定。没勾任何副本、或者当前不是地下城分类时两种一样，不刷也不搜。
+-- 有勾选时结果整个换了一批，当场按新条件搜一次（这是点击，能搜），跟刷新按钮同一条路（DoSearch），受限、菜单、节流照它的规矩；
+-- 刷新按钮还在2秒冷却里就不搜，跟别的过滤变化一样让刷新按钮闪（ServerFilterChanged），没搜出去的也一样。
+function BrowsePanel:SetSeasonFilterExclude(exclude)
+    exclude = exclude or nil
+    local changed = self.SeasonFilterExclude ~= exclude
+    self.SeasonFilterExclude = exclude
+    self:RefreshSeasonModeRadios()
+    if not changed or not self.SeasonFilter then
+        return
+    end
+    -- 副本勾选只在地下城分类起作用（BrowseFilter和ServerFilter.Build都只认它）。任务、地下堡、自定义用的也是这块面板，
+    -- 在那几类下切换，列表和下推参数都不变，不刷也不搜。
+    local item = self.ActivityDropdown:GetItem()
+    if not item or item.categoryId ~= 2 then
+        return
+    end
+    self.ActivityList:InvalidateFilter()
+    self.ActivityList:Refresh()
+    if self.disableRefreshTimer or not self:DoSearch() then
+        self:ServerFilterChanged()
+    end
+end
+
 -- 左边一列副本，一个副本一个勾选框；勾选结果记在self.SeasonFilter。
 local function CreateDungeonChecks(self, panel, Dungeons)
+    CreateSeasonModeRow(self, panel)
     self.FilterChecks = {}
 
     for i, groupId in ipairs(Dungeons) do
@@ -110,7 +193,7 @@ local function CreateDungeonChecks(self, panel, Dungeons)
         -- 副本只占左边一列，右边留给人数那几行。名字太长（英文客户端）就截断，悬停看全名。
         Box:SetWidth(DUNGEON_COLUMN_WIDTH)
         if i == 1 then
-            Box:SetPoint('TOPLEFT', CONTENT_MARGIN, -CONTENT_MARGIN)
+            Box:SetPoint('TOPLEFT', CONTENT_MARGIN, -DUNGEON_TOP)
         else
             Box:SetPoint('TOPLEFT', self.FilterChecks[i - 1], 'BOTTOMLEFT')
         end
@@ -158,7 +241,7 @@ local function WatchSeasonDungeons(self, Dungeons)
                 checked[box.dungeonName] = true
             end
         end
-        -- 玩家正开着这块面板时真名单到了：重建以后照样开着（新面板建出来是关的）。
+        -- 玩家正开着这块面板时真名单到了：重建以后照样开着（重建出来的面板默认是关的）。
         local wasShown = self.SeasonFilterPanel:IsShown()
         self.SeasonFilterPanel:Hide()
         self.SeasonFilterPanel = nil
@@ -179,12 +262,13 @@ local function WatchSeasonDungeons(self, Dungeons)
     end)
 end
 
--- 职业过滤接在副本列和右边那列里较高的那个底下，副本少的赛季也不会压到右边。
+-- 职业过滤接在副本列和右边那列里较高的那个底下（左列从正选/反向那行底下开始，右列从内容顶开始），副本少的赛季也不会压到右边。
 -- PVP模式下接在PVP那块底下：垫块的高度和分割线的位置换模式时重设（UpdateSeasonFilterMode）。
 local function BuildTopAndSpec(self, panel, Dungeons)
     self:BuildDungeonExtra()
     self:BuildPvpExtra()
-    self.seasonTopHeight = math.max(#Dungeons * DUNGEON_ROW_HEIGHT, self.DungeonExtra:GetHeight())
+    self.seasonTopHeight = math.max(DUNGEON_TOP - CONTENT_MARGIN + #Dungeons * DUNGEON_ROW_HEIGHT,
+        self.DungeonExtra:GetHeight())
     local spacer = CreateFrame('Frame', nil, panel.Inset)
     spacer:SetPoint('TOPLEFT', CONTENT_MARGIN, -CONTENT_MARGIN)
     spacer:SetSize(1, self.seasonTopHeight)
@@ -193,6 +277,8 @@ local function BuildTopAndSpec(self, panel, Dungeons)
     -- 每个面板只画一次：职业过滤会单独重建（BuildSpecSection），线不跟着重建，就叠不出第二条；换模式只挪不重画。
     self.SpecSeparator = ApplicantFilterPanel.CreateSeparator(panel.Inset,
         -(CONTENT_MARGIN + self.seasonTopHeight + SECTION_GAP / 2))
+    -- 副本列和右列中间一条竖线，只在大秘境模式；两头各比上半区多出2（跟横线左右各比内容长2一样），位置在UpdateSeasonFilterMode里定。
+    self.ColumnSeparator = ApplicantFilterPanel.CreateVerticalSeparator(panel.Inset)
     self:BuildSpecSection()
 end
 
@@ -221,6 +307,8 @@ local function CreateResetButton(self, panel)
                         box:Clear()
                     end
                     self.SeasonFilter = nil
+                    self.SeasonFilterExclude = nil
+                    self:RefreshSeasonModeRadios()
                     self:ResetGroupFilter(GroupFilter.DUNGEON, self.DungeonExtra)
                 end
                 local spec = GroupFilter.GetConfig(GroupFilter.SPEC)
@@ -228,11 +316,7 @@ local function CreateResetButton(self, panel)
                 spec.mode = DEFAULT_CONFIG.extra.SPEC_FILTER.mode
                 self:RefreshSpecChecks()
             end
-            self:UpdateTakeover()
-            self:UpdateLustWarning()
-            self.ActivityList:InvalidateFilter()
-            self.ActivityList:Refresh()
-            self:ServerFilterChanged()
+            self:OnGroupFilterChanged()
         end)
     end
 end
@@ -250,6 +334,12 @@ function BrowsePanel:CreateSeasonFilterPanel()
     self:BuildRaidSection()
     self:BuildRaidExtra()
     self:BuildRaidBossBlock()
+    -- 团本面板两条横线：团本格和BOSS过滤之间、BOSS过滤和人数之间，只在团本模式，位置在UpdateSeasonFilterMode里定。
+    -- 团本区、BOSS过滤会单独重建，线不跟着建，只挪。
+    self.RaidSeparators = {
+        ApplicantFilterPanel.CreateSeparator(panel.Inset, 0),
+        ApplicantFilterPanel.CreateSeparator(panel.Inset, 0),
+    }
     self:UpdateSeasonFilterMode(true)
 end
 
@@ -266,13 +356,13 @@ function BrowsePanel:UpdateSeasonPanelWidth()
         inner = math.max(self.PvpExtra.needWidth, self.SpecSection:GetWidth())
         minWidth = RAID_PANEL_MIN_WIDTH
     else
-        inner = math.max(DUNGEON_COLUMN_WIDTH + self.DungeonExtra.needWidth, self.SpecSection:GetWidth())
+        inner = math.max(DUNGEON_EXTRA_LEFT - CONTENT_MARGIN + self.DungeonExtra.needWidth, self.SpecSection:GetWidth())
         minWidth = PANEL_MIN_WIDTH
     end
     self.SeasonFilterPanel:SetWidth(math.max(minWidth, inner + CONTENT_MARGIN * 2 + INSET_WIDTH_PAD))
 end
 
--- 团本格下面那几行（人数）离团本区的距离，UpdateSeasonFilterMode挂锚点时用。
+-- 团本格、BOSS过滤、人数三块之间的距离，横线画在正中，UpdateSeasonFilterMode挂锚点时用。
 local RAID_EXTRA_GAP = 10
 
 -- 三种模式：团队副本（分类3）是raid，PvP四个分类（竞技场4、练习赛7、战场8、评级战场9，GroupFilter.IsPvpCategory）是pvp，
@@ -324,6 +414,8 @@ function BrowsePanel:UpdateSeasonFilterMode(force)
     for _, box in ipairs(self.FilterChecks) do
         box:SetShown(mode == 'dungeon')
     end
+    self.SeasonModeRow:SetShown(mode == 'dungeon')
+    self.ColumnSeparator:SetShown(mode == 'dungeon')
     self.DungeonExtra:SetShown(mode == 'dungeon')
     self.PvpExtra:SetShown(pvp)
     self.SpecSection:SetShown(not raid)
@@ -331,6 +423,8 @@ function BrowsePanel:UpdateSeasonFilterMode(force)
     self.RaidSection:SetShown(raid)
     self.RaidExtra:SetShown(raid)
     self.RaidBossBlock:SetShown(raid)
+    self.RaidSeparators[1]:SetShown(raid)
+    self.RaidSeparators[2]:SetShown(raid)
 
     self:UpdateSeasonPanelWidth()
     if raid then
@@ -343,33 +437,39 @@ function BrowsePanel:UpdateSeasonFilterMode(force)
         self.RaidExtra:ClearAllPoints()
         self.RaidExtra:SetPoint('TOPLEFT', block, 'BOTTOMLEFT', 0, -blockGap)
         self.RaidExtra:SetPoint('TOPRIGHT', block, 'BOTTOMRIGHT', 0, -blockGap)
-        panel:SetHeight(INSET_HEIGHT_PAD + CONTENT_MARGIN * 2
-            + self.raidSectionHeight + RAID_EXTRA_GAP + block:GetHeight() + blockGap + self.RaidExtra:GetHeight())
+        local sectionBottom = CONTENT_MARGIN + self.raidSectionHeight
+        local blockBottom = sectionBottom + RAID_EXTRA_GAP + block:GetHeight()
+        ApplicantFilterPanel.PlaceSeparator(self.RaidSeparators[1], -(sectionBottom + RAID_EXTRA_GAP / 2))
+        -- BOSS过滤那块高0时（这个赛季没有BOSS表）它跟人数之间没有空当，第二条不画，第一条就隔开团本格和人数。
+        ApplicantFilterPanel.PlaceSeparator(self.RaidSeparators[2], -(blockBottom + blockGap / 2))
+        self.RaidSeparators[2]:SetShown(blockGap > 0)
+        panel:SetHeight(INSET_HEIGHT_PAD + CONTENT_MARGIN + blockBottom + blockGap + self.RaidExtra:GetHeight())
     else
         -- 职业过滤接在垫块底下，垫块跟当前上半区一样高；那条线跟着挪到两块中间。
         local top = pvp and self.PvpExtra:GetHeight() or self.seasonTopHeight
         self.SpecSpacer:SetHeight(top)
         ApplicantFilterPanel.PlaceSeparator(self.SpecSeparator, -(CONTENT_MARGIN + top + SECTION_GAP / 2))
+        if not pvp then
+            ApplicantFilterPanel.PlaceVerticalSeparator(self.ColumnSeparator, DUNGEON_EXTRA_LEFT - COLUMN_GAP / 2 - 1,
+                -(CONTENT_MARGIN - 2), -(CONTENT_MARGIN + top + 2))
+        end
         panel:SetHeight(INSET_HEIGHT_PAD + CONTENT_MARGIN * 2 + top + SECTION_GAP + self.SpecSection:GetHeight())
     end
     self:UpdateLustWarning()
 end
 
--- 成员和分数勾选
--- 建好的框按存档键挂在MemberFilterBoxes上，置灰时要找回来（UpdateTakeover）。
--- perCharacter的（坦克、治疗、输出、多选-或）存在角色存档，读写走Profile:GetRoleFilter/SetRoleFilter；
--- 其余（同职过滤）存在账号存档根上，走Profile:GetExtra/SetExtra。两边写了都发MEETINGSTONE_EXTRA_CHANGED，列表由BrowsePanel收了去刷。
-local function CreateMemberFilter(self, point, MainPanel, x, text, DB_Name, tooltip, perCharacter)
-    local get = perCharacter and Profile.GetRoleFilter or Profile.GetExtra
-    local set = perCharacter and Profile.SetRoleFilter or Profile.SetExtra
+-- 底栏职责开关（坦克、治疗、输出、多选-或），每个角色一份，读写走Profile:GetRoleFilter/SetRoleFilter，
+-- 写了发MEETINGSTONE_EXTRA_CHANGED，列表由BrowsePanel收了去刷。
+-- 建好的框按存档键挂在MemberFilterBoxes上，置灰时要找回来（UpdateTakeover）。同职过滤在大秘境面板右列（BuildDungeonExtra）。
+local function CreateMemberFilter(self, x, text, DB_Name, tooltip)
     local TCount = UI:GetClass('CheckBox'):New(self)
     do
         TCount:SetSize(24, 24)
-        TCount:SetPoint(point, MainPanel, x, 3)
+        TCount:SetPoint('BOTTOMLEFT', MainPanel, x, 3)
         TCount:SetText(text)
-        TCount:SetChecked(get(Profile, DB_Name))
+        TCount:SetChecked(Profile:GetRoleFilter(DB_Name))
         TCount:SetScript('OnClick', function()
-            set(Profile, DB_Name, not get(Profile, DB_Name))
+            Profile:SetRoleFilter(DB_Name, not Profile:GetRoleFilter(DB_Name))
         end)
     end
     if tooltip then
@@ -385,14 +485,14 @@ local function CreateMemberFilter(self, point, MainPanel, x, text, DB_Name, tool
 end
 
 -- SCORE开着时存分数下限（数字），关了存false；读的地方nil和false一样都当关。
--- 放在底栏“同职过滤”右边，锚在它的字后面：字多长（英文、繁中）都跟着往右排，不会叠上去。
+-- 放在底栏中线右边SCORE_FILTER_X处（原来“同职过滤”的位置），跟职责开关同一条底边。
 -- 右下角的活动总数左边界接在这个框的字后面（见下），受限时那句黄字太长就截断，不跟它叠。
 local function CreateScoreFilter(self, text, score)
     local DB_Name = 'SCORE'
     local filterScoreCheckBox = UI:GetClass('CheckBox'):New(self)
     do
         filterScoreCheckBox:SetSize(24, 24)
-        filterScoreCheckBox:SetPoint('LEFT', self.MemberFilterBoxes.FILTER_JOB.Text, 'RIGHT', 10, 0)
+        filterScoreCheckBox:SetPoint('BOTTOM', MainPanel, SCORE_FILTER_X, 3)
         filterScoreCheckBox:SetText(text)
         filterScoreCheckBox:SetChecked(Profile:GetExtra(DB_Name))
         filterScoreCheckBox:SetScript("OnClick", function()
@@ -442,14 +542,12 @@ function BrowsePanel:CreateSeasonFilterButton()
         self:SwitchPanel(self.AdvFilterPanel)
     end)
 
-    CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 70, L['坦克'], 'FILTER_TANK', L["隐藏已有坦克职业的队伍，允许多选"], true)
-    CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 130, L['治疗'], 'FILTER_HEALTH', L["隐藏已有治疗职业的队伍，允许多选"], true)
-    CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 190, L['输出'], 'FILTER_DAMAGE', L["隐藏输出职业满的队伍，允许多选"], true)
-    CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 250, L['多选-"或"条件'], 'FILTER_MULTY',
-        L['勾选时，显示需求任意一个左侧打钩职责的队伍。\n不勾选时，只显示同时需求左侧打钩职责的队伍。'], true)
+    CreateMemberFilter(self, 70, L['坦克'], 'FILTER_TANK', L["隐藏已有坦克职业的队伍，允许多选"])
+    CreateMemberFilter(self, 130, L['治疗'], 'FILTER_HEALTH', L["隐藏已有治疗职业的队伍，允许多选"])
+    CreateMemberFilter(self, 190, L['输出'], 'FILTER_DAMAGE', L["隐藏输出职业满的队伍，允许多选"])
+    CreateMemberFilter(self, 250, L['多选-"或"条件'], 'FILTER_MULTY',
+        L['勾选时，显示需求任意一个左侧打钩职责的队伍。\n不勾选时，只显示同时需求左侧打钩职责的队伍。'])
 
-    CreateMemberFilter(self, 'BOTTOM', MainPanel, 80, L['同职过滤'], 'FILTER_JOB',
-        string.format(L["五人副本时，隐藏已有同职责%s的队伍"], UnitClass("player")))
     CreateScoreFilter(self, L['过滤队长0分队伍'], 1)
     self:UpdateTakeover()
     -- 这格留空：这排的框都直接锚在MainPanel上，没有谁锚着它。

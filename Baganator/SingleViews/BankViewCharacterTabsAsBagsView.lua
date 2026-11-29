@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin)
 
@@ -37,7 +37,7 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:ApplySearch(tex
 end
 
 function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:AllocateBankBags(character)
-  -- Copied from SingleViews/BagView.lua
+
   local newDetails = addonTable.SingleViews.GetCollapsingBagDetails(character, "characterBank", Syndicator.Constants.AllBankIndexes, #Syndicator.Constants.AllBankIndexes, 0)
   if self.bagDetailsForComparison.characterBank == nil or not tCompare(self.bagDetailsForComparison.characterBank, newDetails, 15) then
     self.bagDetailsForComparison.characterBank = CopyTable(newDetails)
@@ -67,7 +67,6 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:NotifyBagUpdate
     bagGroup.live:MarkBagsPending("bank", updatedBags)
   end
 
-  -- Update cached views with current items when bank closed or on login
   if self.isLive == nil or self.isLive == true then
     for _, bagGroup in ipairs(self.CollapsingBankBags) do
       bagGroup.cached:MarkBagsPending("bank", updatedBags)
@@ -139,7 +138,6 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(charact
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then
     self.bankHeight = activeBank:GetHeight()
 
-    -- Copied from SingleViews/BagView.lua
     self.bankHeight = self.bankHeight + addonTable.SingleViews.ArrangeCollapsibles(activeBankBagCollapsibles, activeBank, self.CollapsingBankBags)
 
     self.buttonsWidth = 0
@@ -163,6 +161,8 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(charact
         lastButton = button
       end
     end
+
+    self:GetParent().SearchWidget:LinkDown(activeBank.buttons[1])
     if lastButton then
       addonTable.Gamepad.LinkButtons(lastButton, "Right", self.DepositReagentsButton)
       self.DepositReagentsButton:SetPoint("LEFT", lastButton, "RIGHT", 5, 0)
@@ -179,9 +179,19 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(charact
       self.CurrencyWidget:AddGamepadLeft(lastButton)
     end
 
+    if self:GetParent().SearchWidget:IsShown() then
+      self:GetParent().ButtonsManager:SetGamepadDown(self:GetParent().SearchWidget.SearchBox)
+    else
+      self:GetParent().ButtonsManager:SetGamepadDown(activeBank.buttons[1])
+    end
+
+    self:GetParent().ButtonsManager:Arrange()
+
     local all = {activeBank}
     tAppendAll(all, activeBankBagCollapsibles)
-    addonTable.SingleViews.ComputeGamepadGrid(all, self:GetParent().SearchWidget.SearchBox, allButtons, function(b)
+    addonTable.SingleViews.ComputeGamepadGrid(all,
+      self:GetParent().SearchWidget:IsVisible() and self:GetParent().SearchWidget.SearchBox or self:GetParent().ButtonsManager.active.topLeft[1] or self:GetParent().ButtonsManager.active.topRight[1],
+      allButtons, function(b)
       self.CurrencyWidget:AddGamepadUp(b)
     end)
 
@@ -199,7 +209,14 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(charact
     self.CurrencyWidget:UpdateCurrencyTextPositions(self.Container:GetWidth() - self.buttonsWidth - 5, self.Container:GetWidth())
   end
 
-  self:GetParent():OnTabFinished(activeBank.buttons[1], activeBank.buttons[#activeBank.buttons])
+  if self.showing then
+    C_Timer.After(0, function()
+      addonTable.Gamepad.SetTargetButton(self, activeBank.buttons[1])
+    end)
+    self.showing = false
+  end
+
+  self:GetParent():OnTabFinished()
 end
 
 if table.freeze then

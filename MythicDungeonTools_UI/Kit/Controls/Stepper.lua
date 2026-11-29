@@ -7,6 +7,7 @@ local ARROW = 18
 
 local Methods = {}
 function Methods:GetValue() return self.kitProps.value end
+
 function Methods:kitState() return self.kitProps.disabled and "disabled" or "normal" end
 
 local function paintArrow(button)

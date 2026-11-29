@@ -1,4 +1,3 @@
--- a title with a divider line under it, to start a section
 
 local _, Addon = ...
 
@@ -10,7 +9,7 @@ local function create(parent)
     local text = header:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
     text:SetJustifyH('LEFT')
     text:SetPoint('TOPLEFT', 0, 1)
-    -- the height comes from one line of text, so measure it before there is any
+
     text:SetText('X')
     text:SetHeight(text:GetStringHeight())
     header.Text = text
@@ -33,7 +32,7 @@ end
 local function refresh() end
 
 local function release(header)
-    -- the menu pads all but the first section
+
     header.topPadding = nil
 end
 

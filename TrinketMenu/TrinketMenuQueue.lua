@@ -1,11 +1,10 @@
---[[ TrinketMenuQueue : auto queue system ]]
 
 local _G, type, string, tonumber, table, pairs, select = _G, type, string, tonumber, table, pairs, select
 
 local IsClassic = WOW_PROJECT_ID >= WOW_PROJECT_CLASSIC
 local IsVanillaClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 
-TrinketMenu.PausedQueue = { } -- 0 or 1 whether queue is paused
+TrinketMenu.PausedQueue = { }
 
 local TRINKET_KEEP_BUFF_AFTER_SWAP = {
 	["19341"] = true,
@@ -13,9 +12,9 @@ local TRINKET_KEEP_BUFF_AFTER_SWAP = {
 
 function TrinketMenu.QueueInit()
 	TrinketMenuQueue = TrinketMenuQueue or {
-		Stats = { }, -- indexed by id of trinket, delay, priority and keep
-		Sort = { }, -- indexed by number, ids in order of use
-		Enabled = { } -- 0 or 1 whether auto queue is on for the slot
+		Stats = { },
+		Sort = { },
+		Enabled = { }
 	}
 	TrinketMenuQueue.Sort[0] = TrinketMenuQueue.Sort[0] or { }
 	TrinketMenuQueue.Sort[1] = TrinketMenuQueue.Sort[1] or { }
@@ -68,7 +67,6 @@ function TrinketMenu.GetNameByID(id)
 	end
 end
 
--- adds id to which sort if it's not already in the list
 function TrinketMenu.AddToSort(which, id)
 	if not id then
 		return
@@ -82,7 +80,6 @@ function TrinketMenu.AddToSort(which, id)
 	end
 end
 
--- populates sorts adding any new trinkets
 function TrinketMenu.PopulateSort(which)
 	TrinketMenuQueue.Sort[which] = TrinketMenuQueue.Sort[which] or { }
 	local id = TrinketMenu.GetID(which + 13)
@@ -103,7 +100,7 @@ function TrinketMenu.PopulateSort(which)
 			end
 		end
 	end
-	TrinketMenu.AddToSort(which, 0) -- id 0 is Stop
+	TrinketMenu.AddToSort(which, 0)
 end
 
 function TrinketMenu.SortScrollFrameUpdate()
@@ -123,7 +120,7 @@ function TrinketMenu.SortScrollFrameUpdate()
 				name, texture, quality = TrinketMenu.GetNameByID(list[idx])
 				itemIcon:SetTexture(texture)
 				itemName:SetText(name)
-				if quality then -- GetItemInfo may not be valid early on after patches
+				if quality then
 					r, g, b = C_Item.GetItemQualityColor(quality)
 					itemName:SetTextColor(r, g, b)
 					itemIcon:SetVertexColor(1, 1, 1)
@@ -163,7 +160,6 @@ function TrinketMenu.UnlockHighlight(frame)
 	_G[frame:GetName().."Highlight"]:Hide()
 end
 
--- shows tooltip for items in the sort list
 function TrinketMenu.SortTooltip(self)
 	local idx = FauxScrollFrame_GetOffset(TrinketMenu_SortScroll) + self:GetID()
 	local _, itemLink = C_Item.GetItemInfo(TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting][idx] or "")
@@ -189,7 +185,6 @@ function TrinketMenu.SortOnClick(self)
 	TrinketMenu.SortValidate()
 end
 
--- turns move buttons on/off, moves the list to keep selected in view and keeps the sorting slot button highlighted
 function TrinketMenu.SortValidate()
 	local selected = TrinketMenu.SortSelected
 	local list = TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting]
@@ -197,16 +192,16 @@ function TrinketMenu.SortValidate()
 	TrinketMenu_MoveUp:Enable()
 	TrinketMenu_MoveDown:Enable()
 	TrinketMenu_MoveBottom:Enable()
-	if selected == 0 or #list < 2 then -- none selected, disable all
+	if selected == 0 or #list < 2 then
 		TrinketMenu_MoveTop:Disable()
 		TrinketMenu_MoveUp:Disable()
 		TrinketMenu_MoveDown:Disable()
 		TrinketMenu_MoveBottom:Disable()
-	elseif selected == 1 then -- top selected, disable up
+	elseif selected == 1 then
 		TrinketMenu_MoveUp:Disable()
 		TrinketMenu_MoveTop:Disable()
 		TrinketMenu_MoveDown:Enable()
-	elseif selected == #list then -- bottom selected, disable down
+	elseif selected == #list then
 		TrinketMenu_MoveDown:Disable()
 		TrinketMenu_MoveBottom:Disable()
 	end
@@ -226,7 +221,7 @@ function TrinketMenu.SortValidate()
 	TrinketMenu_SortDelay:SetText(stats and (stats.delay or "0") or "0")
 	TrinketMenu_SortPriority:SetChecked(stats and stats.priority)
 	TrinketMenu_SortKeepEquipped:SetChecked(stats and stats.keep)
-	if not IsShiftKeyDown() and selected > 0 then -- keep selected visible on list, moving thumb as needed, unless shift is down
+	if not IsShiftKeyDown() and selected > 0 then
 		local parent = TrinketMenu_SortScrollScrollBar
 		local offset
 		if selected <= idx then
@@ -241,7 +236,6 @@ function TrinketMenu.SortValidate()
 	end
 end
 
--- movement buttons
 function TrinketMenu.SortMove(self)
 	TrinketMenu_SortDelay:ClearFocus()
 	local dir = ((self == TrinketMenu_MoveUp) and - 1) or ((self == TrinketMenu_MoveTop) and "top") or ((self == TrinketMenu_MoveDown) and 1) or ((self == TrinketMenu_MoveBottom) and "bottom")
@@ -302,8 +296,6 @@ function TrinketMenu.TabCheck_OnClick(self)
 	TrinketMenu.PeriodicQueueCheck()
 end
 
---[[ Auto queue processing ]]
-
 function TrinketMenu.TrinketNearReady(id)
 	local start, duration = TrinketMenu.GetItemCooldown(id)
 	if start == 0 or duration - (GetTime() - start) <= 30 then
@@ -316,7 +308,6 @@ function TrinketMenu.CanCooldown(inv)
 	return enable == 1
 end
 
--- this function quickly checks if conditions are right for a possible ProcessAutoQueue
 function TrinketMenu.PeriodicQueueCheck()
 	if not TrinketMenuQueue.Enabled[0] and not TrinketMenuQueue.Enabled[1] then
 		TrinketMenu.StopTimer("QueueUpdate")
@@ -330,32 +321,31 @@ function TrinketMenu.PeriodicQueueCheck()
 	end
 end
 
--- which = 0 or 1, decides if a trinket should be equipped and equips if so
 function TrinketMenu.ProcessAutoQueue(which)
 	local _, _, id = string.find(GetInventoryItemLink("player", 13 + which) or "", "item:(%d+)")
 	if not id then
 		return
-	end -- leave if no trinket equipped
+	end
 	local start, duration, enable = GetInventoryItemCooldown("player", 13 + which)
 	local timeLeft = GetTime() - start
 	local icon = _G["TrinketMenu_Trinket"..which.."Queue"]
 	if IsInventoryItemLocked(13 + which) then
 		return
-	end -- leave if slot being swapped
+	end
 	if (IsVanillaClassic and CastingInfo and (CastingInfo() or ChannelInfo())) or (not IsVanillaClassic and (UnitCastingInfo("player") or UnitChannelInfo("player"))) then
 		return
-	end -- leave if player is casting/channeling
+	end
 	if TrinketMenu.PausedQueue[which] then
-		icon:SetVertexColor(1, .5, .5) -- leave if SetQueue(which, "PAUSE")
+		icon:SetVertexColor(1, .5, .5)
 		return
 	end
 	if TrinketMenuQueue.Stats[id] then
 		if TrinketMenuQueue.Stats[id].keep then
 			icon:SetVertexColor(1, .5, .5)
-			return -- leave if .keep flag set on this item
+			return
 		end
 		if TrinketMenuQueue.Stats[id].delay then
-			-- leave if currently equipped trinket is on cooldown for less than its delay
+
 			if start > 0 and (duration - timeLeft) > 30 and timeLeft < TrinketMenuQueue.Stats[id].delay then
 				icon:SetDesaturated(true)
 				return
@@ -372,7 +362,7 @@ function TrinketMenu.ProcessAutoQueue(which)
 			end
 		end
 	end
-	icon:SetDesaturated(false) -- normal queue operation, reflect that in queue inset
+	icon:SetDesaturated(false)
 	icon:SetVertexColor(1, 1, 1)
 	local name
 	local ready = TrinketMenu.TrinketNearReady(id)
@@ -411,18 +401,6 @@ function TrinketMenu.ProcessAutoQueue(which)
 	end
 end
 
---[[ TrinketMenu.SetQueue and TrinketMenu.GetQueue ]]
-
--- These functions are for macros and mods to configure sort queues
-
--- TrinketMenu.SetQueue(0 or 1,"ON" or "OFF" or "PAUSE" or "RESUME" or "SORT"[,"sort list")
--- some examples:
--- TrinketMenu.SetQueue(1, "PAUSE") -- if queue is going, pause it
--- TrinketMenu.SetQueue(1, "RESUME") -- if queue is paused, resume it
--- TrinketMenu.SetQueue(1, "SORT", "Earthstrike", "Insignia of the Alliance", "Diamond Flask") -- set sort
--- TrinketMenu.SetQueue(0, "SORT", "Lifestone", "Darkmoon Card: Heroism") -- set sort for trinket 0
--- TrinketMenu.SetQueue(1, "SORT", "Pvp Profile") -- note you can replace list with a profile name
--- (a "stop the queue" is assumed at the end of the list)
 function TrinketMenu.SetQueue(which, ...)
 	local errorstub = "|cFFBBBBBBTrinketMenu:|cFFFFFFFF "
 	if not which or not tonumber(which) or which < 0 or which > 1 then
@@ -434,7 +412,7 @@ function TrinketMenu.SetQueue(which, ...)
 		return
 	end
 	if TrinketMenu_OptFrame:IsVisible() then
-		TrinketMenu_OptFrame:Hide() -- close option frame if it's up. the mess otherwise would be scary
+		TrinketMenu_OptFrame:Hide()
 	end
 	local cmd = (select(1, ...))
 	if cmd == "ON" then
@@ -450,7 +428,7 @@ function TrinketMenu.SetQueue(which, ...)
 	elseif cmd == "SORT" and (select("#", ...)) > 1 then
 		local inv, bag, slot
 		wipe(TrinketMenuQueue.Sort[which])
-		--table.setn(TrinketMenuQueue.Sort[which], 0)
+
 		local profile = TrinketMenu.GetProfileID((select(2,...)))
 		if profile then
 			for i = 2, #TrinketMenuQueue.Profiles[profile] do
@@ -458,7 +436,7 @@ function TrinketMenu.SetQueue(which, ...)
 			end
 		else
 			for i = 2, (select("#", ...)) do
-				inv, bag, slot = TrinketMenu.FindItem((select(i, ...)), true) -- include inventory
+				inv, bag, slot = TrinketMenu.FindItem((select(i, ...)), true)
 				if inv then
 					table.insert(TrinketMenuQueue.Sort[which], TrinketMenu.GetID(inv))
 				elseif bag then
@@ -477,7 +455,6 @@ function TrinketMenu.SetQueue(which, ...)
 	TrinketMenu.PeriodicQueueCheck()
 end
 
--- returns 1 or nil if queue is enabled, and a table containing an ordered list of the trinkets
 function TrinketMenu.GetQueue(which)
 	if not which or not tonumber(which) or which < 0 or which > 1 then
 		DEFAULT_CHAT_FRAME:AddMessage("|cFFBBBBBBTrinketMenu.GetQueue:|cFFFFFFFF 参数必须为 0 表示上栏位饰品，必须为 1 表示下栏位饰品。")
@@ -491,9 +468,6 @@ function TrinketMenu.GetQueue(which)
 	return TrinketMenuQueue.Enabled[which], trinketList
 end
 
---[[ Profiles ]]
-
--- add="add" or "remove" to add or remove "frame" from UISpecialFrames
 function TrinketMenu.Escable(frame, add)
 	local found
 	for i in pairs(UISpecialFrames) do
@@ -506,7 +480,6 @@ function TrinketMenu.Escable(frame, add)
 	end
 end
 
--- shows profile if show non-nil. TrinketMenu_ProfilesFrame has an OnHide that calls this with nil
 function TrinketMenu.ShowProfiles(show)
 	local normalTexture = TrinketMenu_Profiles:GetNormalTexture()
 	local pushedTexture = TrinketMenu_Profiles:GetPushedTexture()
@@ -653,7 +626,7 @@ function TrinketMenu.LoadProfile(which, idx)
 	local list = TrinketMenuQueue.Sort[which]
 	local load = TrinketMenuQueue.Profiles[idx]
 	wipe(list)
-	--table.setn(list, 0)
+
 	for i = 2, #load do
 		table.insert(list, load[i])
 	end

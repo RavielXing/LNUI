@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.CastBarMixin = {}
@@ -6,7 +6,7 @@ addonTable.Display.CastBarMixin = {}
 local GetInterruptSpell = addonTable.Display.Utilities.GetInterruptSpellPriority
 
 function addonTable.Display.CastBarMixin:PostInit()
-  if self.details.background.applyColor then -- Apply tint to colours
+  if self.details.background.applyColor then
     self.modColors = addonTable.Display.Utilities.TintAutoColors(self.details.autoColors, self.details.background.color)
   end
 

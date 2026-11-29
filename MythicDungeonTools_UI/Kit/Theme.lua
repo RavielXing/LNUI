@@ -9,6 +9,7 @@ Theme.data = {
   color = {
     ["bg.panel"] = "111113", ["bg.sunken"] = "0b0b0c", ["bg.raised"] = "17171a", ["bg.raised2"] = "1b1b1f",
     ["bg.overlay"] = "141417", ["bg.dim"] = "00000099",
+
     ["bg.hoverTint"] = "ffffff14", ["bg.selectedTint"] = "ffffff24",
     ["border.normal"] = "2b2b30", ["border.strong"] = "303036", ["border.divider"] = "1f1f23",
     ["text.normal"] = "e9e6e1", ["text.secondary"] = "cfcac2", ["text.muted"] = "8e8a84", ["text.disabled"] = "55534f", ["text.inverse"] = "111113",
@@ -27,6 +28,7 @@ Theme.data = {
   size = { sm = 22, md = 26, lg = 30, row = 28 },
   font = {
     body = { size = 12 }, small = { size = 10 }, title = { size = 15 }, heading = { size = 13 }, number = { size = 12 }, display = { size = 20 },
+
     bodyCompact = { size = 11 }, smallCompact = { size = 9 }, titleCompact = { size = 14 },
   },
   skin = {
@@ -58,6 +60,7 @@ Theme.data = {
       selected = { bg = "bg.selectedTint", border = false, text = "accent" },
       disabled = { bg = false, border = false, text = "text.disabled" },
     },
+
     bare = {
       normal = { bg = false, border = false, text = "text.muted" },
       hover = { bg = false, border = false, text = "accent" },
@@ -65,6 +68,7 @@ Theme.data = {
       selected = { bg = false, border = false, text = "accent" },
       disabled = { bg = false, border = false, text = "text.disabled" },
     },
+
     plain = {
       normal = { bg = false, border = false, text = "text.normal" },
       hover = { bg = "bg.hoverTint", border = false, text = "accent" },

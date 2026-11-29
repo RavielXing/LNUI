@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- Scrollable.lua
---
--- Abin
--- 2012/1/26
-------------------------------------------------------------
 
 local type = type
 local InCombatLockdown = InCombatLockdown
@@ -178,7 +172,6 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	button.ModifyListSpell = Button_ModifyListSpell
 	Button_OnIndexChanged(button, index)
 	button:HookMethod("OnTalentSwitch", Button_OnTalentSwitch)
-
 
     button.__UpdateScrollAttr_163 = Button_UpdateAttribute
 end

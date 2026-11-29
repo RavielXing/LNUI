@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 local IsRetailCheck = function()
@@ -177,7 +177,7 @@ local LAYOUT_BUTTON_OPTIONS = {
   GetButtonsOption(addonTable.Locales.ALL_CHARACTERS, "allCharacters"),
   GetButtonsOption(addonTable.Locales.BAG_SLOTS, "bagSlots"),
   { type = "spacing" },
-  --GetButtonsOption(addonTable.Locales.LOCK_ITEMS, "lockItems"),
+
   GetButtonsOption(addonTable.Locales.SWAP_LAYOUT, "swap"),
   GetButtonsOption(addonTable.Locales.GROUP_IDENTICAL_ITEMS,  "toggleGrouping"),
   GetButtonsOption(addonTable.Locales.TRANSFER, "transfer"),
@@ -1330,7 +1330,7 @@ function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
     frame:UnregisterEvent("PLAYER_LOGOUT")
   end)
-  -- Ensure the setting resets if the player does /reload  or /logout
+
   frame:SetScript("OnEvent", function()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
   end)

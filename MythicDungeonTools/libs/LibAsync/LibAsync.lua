@@ -1,3 +1,4 @@
+
 local LibAsync
 
 do
@@ -111,9 +112,11 @@ local function createHandler(config)
 
       while (debugprofilestop() - start < max(0.5, maxExecutionTime - elapsed) and hasData) do
         hasData = false;
+
         for name, func in pairs(handler.update) do
           if not waiting[func] then
             hasData = true;
+
             if coroutine.status(func) ~= "dead" then
               local ok, yielded, register
               local args = resumeArgs[func]
@@ -125,6 +128,7 @@ local function createHandler(config)
               end
 
               if not ok then
+
                 config.errorHandler(yielded, debugstack(func), name)
                 handler:CancelAsync(name)
               elseif coroutine.status(func) == "dead" then

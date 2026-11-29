@@ -1,9 +1,9 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 local addonName = ...
 
 function addonTable.CustomiseDialog.Initialize()
-  local customiseDialog = {} -- Stored by skin applied
+  local customiseDialog = {}
 
   addonTable.CallbackRegistry:RegisterCallback("ShowCustomise", function(_, index)
     for _, dialog in pairs(customiseDialog) do
@@ -48,8 +48,6 @@ function addonTable.CustomiseDialog.Initialize()
     return false
   end
 
-  -- Create shortcut to open Baganator options from the Blizzard addon options
-  -- panel
   do
     local optionsFrame = CreateFrame("Frame")
 
@@ -80,7 +78,6 @@ function addonTable.CustomiseDialog.Initialize()
     button:SetScript("OnClick", function()
       addonTable.CallbackRegistry:TriggerEvent("ShowCustomise")
     end)
-
 
     optionsFrame.OnCommit = function() end
     optionsFrame.OnDefault = function() end

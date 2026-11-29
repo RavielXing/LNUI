@@ -1345,6 +1345,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
+
     },
   },
   [21] = {
@@ -1361,6 +1362,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
+
     },
   },
   [22] = {
@@ -1385,6 +1387,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
+
     },
   },
   [23] = {
@@ -1404,6 +1407,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
+
     },
   },
   [24] = {
@@ -1455,6 +1459,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
     ["creatureType"] = "Aberration",
     ["level"] = 90,
     ["clones"] = {
+
     },
   },
   [26] = {
@@ -1467,6 +1472,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
     ["creatureType"] = "Aberration",
     ["level"] = 90,
     ["clones"] = {
+
     },
   },
   [27] = {
@@ -1482,6 +1488,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
       [1257126] = {},
     },
     ["clones"] = {
+
     },
   },
   [28] = {
@@ -1494,6 +1501,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
     ["creatureType"] = "Not specified",
     ["level"] = 90,
     ["clones"] = {
+
     },
   },
   [29] = {
@@ -1546,6 +1554,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
+
     },
   },
   [31] = {
@@ -1566,6 +1575,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
+
     },
   },
   [32] = {
@@ -1612,6 +1622,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
     ["clones"] = {
+
     },
   },
   [34] = {

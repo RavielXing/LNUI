@@ -1,4 +1,6 @@
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local LSM = LibStub("LibSharedMedia-3.0")
 local L = Data.L
@@ -6,7 +8,8 @@ local GetArenaOpponentIndex = BattleGroundEnemies.GetArenaOpponentIndex
 local GetActiveMatchState = C_PvP.GetActiveMatchState
 local PvPMatchState = Enum.PvPMatchState
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
-local ArenaUnitExists = IsRetail and ArenaUtil.UnitExists
+local isMopClassic = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
+local ArenaUnitExists = (IsRetail or isMopClassic) and ArenaUtil.UnitExists
 local After = C_Timer.After
 
 local PowerBarColor = PowerBarColor
@@ -42,6 +45,7 @@ local function powerUpdateImpl(self, unitID, powerToken)
     if BattleGroundEnemies.states.testmodeActive then
       self:SetValue(math_random(0, 100) / 100)
     else
+
       if self.powerToken and fullByDefault[self.powerToken] then
         self:SetMinMaxValues(0, 1)
         self:SetValue(1)
@@ -133,9 +137,10 @@ local function refreshArenaPowerVisibility(unitID)
   end
 end
 
-if IsRetail then
+if IsRetail or isMopClassic then
   power:RegisterEvent("ARENA_OPPONENT_UPDATE")
   power:SetScript("OnEvent", function(_, _, unitID)
+
     After(0, function()
       refreshArenaPowerVisibility(unitID)
     end)
@@ -154,6 +159,7 @@ function power:AttachToPlayerButton(playerButton)
     if not powerToken then
       return
     end
+
     if self.classConfirmedToken then
       return
     end
@@ -169,6 +175,7 @@ function power:AttachToPlayerButton(playerButton)
 
   function playerButton.Power:UnitIdUpdate(unitID)
     if unitID then
+
       local _, powerToken = UnitPowerType(unitID)
       if not powerToken then
         return
@@ -180,11 +187,15 @@ function power:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.Power:UpdatePower(unitID, powerToken)
+
     pcall(powerUpdateImpl, self, unitID, powerToken)
   end
 
   function playerButton.Power:ShouldShowInArena()
     local arenaIndex = GetArenaOpponentIndex(playerButton)
+    if isMopClassic and arenaIndex then
+      return ArenaUnitExists("arena" .. arenaIndex)
+    end
     return not arenaIndex or (GetActiveMatchState() == PvPMatchState.Engaged
       and (not IsRetail or ArenaUnitExists("arena" .. arenaIndex)))
   end
@@ -199,6 +210,7 @@ function power:AttachToPlayerButton(playerButton)
       return
     end
     self.classConfirmedToken = nil
+
     self:SetHeight(self.config.Height or 0.01)
     self:UpdateArenaVisibility()
 
@@ -211,11 +223,13 @@ function power:AttachToPlayerButton(playerButton)
     if not playerDetails.PlayerClass then
       return
     end
-    if not playerDetails.PlayerRole then
+    local specData = playerButton:GetSpecData()
+    local roleID = (specData and specData.roleID) or playerDetails.PlayerRole
+    if not roleID then
       return
     end
 
-    if playerDetails.PlayerRole == "HEALER" or not self.config.OnlyShowForHealers then
+    if roleID == "HEALER" or not self.config.OnlyShowForHealers then
       self:SetHeight(self.config.Height or 0.01)
     else
       self:SetHeight(0.01)
@@ -224,11 +238,14 @@ function power:AttachToPlayerButton(playerButton)
 
     local powerToken
 
-    local t = Data.Classes[playerDetails.PlayerClass]
-    if t then
-      local spec = playerDetails.PlayerSpecName
-      if spec and not (issecretvalue and issecretvalue(spec)) then
-        t = t[spec]
+    local t = specData
+    if not t then
+      t = Data.Classes[playerDetails.PlayerClass]
+      if t then
+        local spec = playerDetails.PlayerSpecName
+        if spec and not (issecretvalue and issecretvalue(spec)) then
+          t = t[spec]
+        end
       end
     end
     if t then

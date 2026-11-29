@@ -30,7 +30,7 @@ function Souls:OnLayoutApplied(frame, config)
 end
 
 function Souls:SpecChanged(frame)
-	-- update shard count on spec swap
+
 	if frame and frame.soulShards then
 		frame.soulShards.cpConfig.max = isDestruction() and 50 or 5
 		frame.soulShards.cpConfig.grouping = isDestruction() and UnitPowerDisplayMod(soulsConfig.powerType) or 1

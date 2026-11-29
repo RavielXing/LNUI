@@ -23,7 +23,6 @@ function PowerBar:GetDefaults()
 	return { point = 'CENTER', displayLayer = 'HIGH' }
 end
 
--- always reparent + position the bar due to UIParent.lua moving it whenever its shown
 PowerBar:Extend('OnCreate', function(self)
 	self.frames = {}
 
@@ -78,7 +77,6 @@ function PowerBar:Layout()
 	end
 end
 
--- module
 local PowerBarModule = Addon:NewModule('EncounterBar', 'AceEvent-3.0')
 
 function PowerBarModule:Load()
@@ -97,13 +95,10 @@ end
 function PowerBarModule:OnFirstLoad()
 	local ppb = PlayerPowerBarAlt
 	if ppb then
-		-- the standard UI will check to see if the power bar is user placed before
-		-- doing anything to its position, so mark as user placed to prevent that
-		-- from happening
+
 		ppb:SetMovable(true)
 		ppb:SetUserPlaced(true)
 
-		-- tell blizzard that we don't it to manage this frame's position
 		if not Addon:IsGameType("standard") then
 			ppb.ignoreFramePositionManager = true
 		end
@@ -112,7 +107,6 @@ function PowerBarModule:OnFirstLoad()
 	end
 end
 
--- SetUserPlaced is persistent, so revert upon logout
 function PowerBarModule:PLAYER_LOGOUT()
 	local ppb = PlayerPowerBarAlt
 	if ppb then
@@ -120,5 +114,4 @@ function PowerBarModule:PLAYER_LOGOUT()
 	end
 end
 
--- exports
 Addon.EncounterBar = PowerBar

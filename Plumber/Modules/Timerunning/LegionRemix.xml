@@ -7,7 +7,6 @@
 	<Script file="LegionRemix_HideWorldTier.lua"/>
 	<Script file="LegionRemix_LFGSpam.lua"/>
 
-
 	<Frame name="PlumberRemixArtifactUITemplate" hidden="true" virtual="true">
 		<Size x="32" y="160"/>
 	</Frame>
@@ -386,7 +385,6 @@
 			</AnimationGroup>
 		</Animations>
 	</Button>
-
 
 	<Script file="LegionRemix_PaperDoll.lua"/>
 </Ui>

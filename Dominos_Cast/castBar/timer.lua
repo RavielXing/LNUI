@@ -1,5 +1,4 @@
--- duration objects drive the fill and time text, so nothing here runs every
--- frame
+
 local _, Addon = ...
 local LSM = LibStub('LibSharedMedia-3.0')
 
@@ -8,39 +7,32 @@ local CastTimer = {}
 local SPARK_ATLAS = 'ui-castingbar-pip'
 local SPARK_WIDTH = 6
 local SPARK_ALPHA = 0.6
--- the pip has empty space above and below it
+
 local SPARK_HEIGHT_RATIO = 1.6
 
--- empowers show a band per stage plus the hold. faint ahead of the cast, lit
--- behind it, so the next stage is always in sight
 local BAND_UNLIT_ALPHA = 0.5
--- so neighbors with close colors read apart
+
 local BAND_GAP = 2
 
--- by how far along to max, so any stage count covers the same range
 local STAGE_COLORS = C_CurveUtil.CreateColorCurve()
 STAGE_COLORS:SetType(Enum.LuaCurveType.Linear)
 STAGE_COLORS:AddPoint(0, CreateColorFromRGBAHexString('FFD200FF'))
 STAGE_COLORS:AddPoint(0.5, CreateColorFromRGBAHexString('FF8000FF'))
 STAGE_COLORS:AddPoint(1, CreateColorFromRGBAHexString('FF2020FF'))
 
--- every stage is reached by the hold
 local HOLD_COLOR = CreateColorFromRGBAHexString('A1A1A1FF')
 
--- the bar's color inverted, under the fill so it's covered on the way
 local LATENCY_ALPHA = 0.5
 
 local TIME_FORMATTER = C_StringUtil.CreateNumericRuleFormatter()
 
 TIME_FORMATTER:AddBreakpoint({ threshold = 0, format = '%.1f' })
 
----@param container table the cast bar it belongs to
 function CastTimer:Create(container)
     local timer = Mixin(CreateFrame('Frame', nil, container), Addon.TimerMixin, CastTimer)
 
     timer:CreateParts()
 
-    -- under the border so it frames the icon like the fill, over the background
     local icon = timer:CreatePartTexture(timer.fill, 'ARTWORK')
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     timer.icon = icon
@@ -58,7 +50,6 @@ function CastTimer:Create(container)
     latency:SetPoint('BOTTOMRIGHT')
     timer.latency = latency
 
-    -- ends where the fill does, so bands light up as the cast reaches them
     local litBands = timer:CreatePartFrame(timer.fill)
     litBands:SetClipsChildren(true)
     litBands:Hide()
@@ -66,7 +57,6 @@ function CastTimer:Create(container)
 
     timer.bands = {}
 
-    -- already finished, so a failed cast shows a full bar
     timer.failedDuration = C_DurationUtil.CreateDuration()
 
     timer.timeBinding = C_DurationUtil.CreateDurationTextBinding()
@@ -75,10 +65,6 @@ function CastTimer:Create(container)
 
     return timer
 end
-
---------------------------------------------------------------------------------
--- Layout
---------------------------------------------------------------------------------
 
 function CastTimer:SetTimerSize(width, height)
     self.timerWidth = width
@@ -91,7 +77,6 @@ function CastTimer:SetIconShown(show)
     self:UpdateFillInset()
 end
 
--- a square icon at the left, the fill after it
 function CastTimer:UpdateFillInset()
     local width = self.timerWidth or 0
     local height = self.timerHeight or 0
@@ -114,7 +99,6 @@ function CastTimer:SetSparkShown(show)
     self:UpdateSpark()
 end
 
--- rides the fill's edge, so it moves on its own
 function CastTimer:UpdateSpark()
     local spark = self.spark
 
@@ -123,12 +107,6 @@ function CastTimer:UpdateSpark()
     spark:SetShown(self.sparkShown and self.casting)
 end
 
---------------------------------------------------------------------------------
--- Casts
---------------------------------------------------------------------------------
-
----@param duration LuaDurationObject
----@param direction Enum.StatusBarTimerDirection
 function CastTimer:StartCast(label, iconID, duration, direction)
     self.casting = true
 
@@ -145,7 +123,6 @@ function CastTimer:StartCast(label, iconID, duration, direction)
     self:FadeIn()
 end
 
--- empowers keep their bands while fading, to show the stage they went off at
 function CastTimer:FinishCast()
     self:EndCast()
     self:FadeOut(self.FINISH_FADE_DELAY)
@@ -177,11 +154,6 @@ function CastTimer:OnFadedOut()
     self:ClearEmpower()
 end
 
---------------------------------------------------------------------------------
--- Latency
---------------------------------------------------------------------------------
-
--- in seconds. nil hides it
 function CastTimer:SetLatency(latency, total)
     local strip = self.latency
 
@@ -194,19 +166,12 @@ function CastTimer:SetLatency(latency, total)
     strip:Show()
 end
 
----@param color ColorMixin
 function CastTimer:SetLatencyColor(color)
     local r, g, b = color:GetRGB()
 
     self.latency:SetColorTexture(1 - r, 1 - g, 1 - b, LATENCY_ALPHA)
 end
 
---------------------------------------------------------------------------------
--- Empowering
---------------------------------------------------------------------------------
-
--- stageEnds are seconds from the cast's start. total includes the hold. the
--- fill still runs, hidden, and the lit bands show where it is
 function CastTimer:StartEmpower(stageEnds, total)
     self:ClearEmpower()
 
@@ -217,7 +182,6 @@ function CastTimer:StartEmpower(stageEnds, total)
     self.stageEnds = stageEnds
     self.empowerTotal = total
 
-    -- plus one for the hold
     for i = 1, #stageEnds + 1 do
         local band = self.bands[i]
 
@@ -231,7 +195,6 @@ function CastTimer:StartEmpower(stageEnds, total)
         end
     end
 
-    -- in case a new texture swapped the fill's out
     local litBands = self.litBands
     litBands:ClearAllPoints()
     litBands:SetPoint('TOPLEFT', self.fill)
@@ -262,7 +225,6 @@ function CastTimer:ClearEmpower()
     self.fill:GetStatusBarTexture():SetAlpha(1)
 end
 
--- no hold, no hold band
 function CastTimer:LayoutEmpower()
     local stageEnds = self.stageEnds
     if not stageEnds then
@@ -331,7 +293,6 @@ function CastTimer:UpdateBandColors()
     end
 end
 
--- the fill stays hidden while empowering
 function CastTimer:SetTexture(textureID)
     self.textureID = textureID
     Addon.TimerMixin.SetTexture(self, textureID)
@@ -343,5 +304,4 @@ function CastTimer:SetTexture(textureID)
     self:UpdateBandTextures()
 end
 
--- exports
 Addon.CastTimer = CastTimer

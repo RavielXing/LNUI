@@ -25,8 +25,6 @@ end
 function AuctionatorTabContainerMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorTabContainerMixin:OnLoad()")
 
-  -- Tabs are sorted to avoid inconsistent ordering based on the addon loading
-  -- order
   table.sort(
     Auctionator.Tabs.State.knownTabs,
     function(left, right)

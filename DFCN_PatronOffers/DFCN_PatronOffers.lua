@@ -1412,8 +1412,8 @@ local function ApplyFinishingItemToCurrentOrder()
 		return false
 	end
 	local guestValue = GetOrderGuestMaterialsValue(order)
-	local threshold = DFCN_PatronOffersDB.finishingItemThreshold or (1500 * 10000)
-	if not ShouldUseFinishingItem(order) then return false end
+	local threshold = DFCN_PatronOffersDB.finishingItemThreshold or (1500 * 10000)	
+	if not ShouldUseFinishingItem(order) then return false end	
 	local schematicForm = orderView.OrderDetails and orderView.OrderDetails.SchematicForm
 	if not schematicForm or not schematicForm.transaction then return false end
 	local transaction = schematicForm.transaction
@@ -2030,7 +2030,7 @@ do
 			if not DFCN_PatronOffersDB.filters then DFCN_PatronOffersDB.filters = {} end
 			if DFCN_PatronOffersDB.filters.profitThreshold == nil then DFCN_PatronOffersDB.filters.profitThreshold = 0 end
 			local professionInfo = C_TradeSkillUI.GetBaseProfessionInfo()
-			local professionID = professionInfo and professionInfo.professionID or 0
+			local professionID = professionInfo and professionInfo.professionID or 0 
 			local enablePerSpec = (DFCN_PatronOffersDB.specEnabled or {})[professionID] or false
 			if ui.cbPerSpec then
 				local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
@@ -2678,7 +2678,7 @@ do
 			local thresholdText = string.format("%dG", thresholdGold)
 			local itemName = select(2, C_Item.GetItemInfo(FINISHING_ITEM_ID)) or L"Finishing Reagent"
 			local itemIcon = select(10, C_Item.GetItemInfo(FINISHING_ITEM_ID)) or 133004
-			local itemIconTag = string.format("|T%d:14:14|t", itemIcon)
+			local itemIconTag = string.format("|T%d:14:14|t", itemIcon)			
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetText(string.format(L"Tip_AutoUseFinishing", thresholdText, itemIconTag, itemName), nil, nil, nil, nil, true)
 			GameTooltip:Show()
@@ -5184,14 +5184,12 @@ lockBtn:SetNormalTexture(blankTex2)
 lockBtn:SetPushedTexture(blankTex2)
 lockBtn:SetHighlightTexture(blankTex2)
 lockBtn:SetScript("OnEnter", function(self)
-	self.text:SetTextColor(1, 1, 1)
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	GameTooltip:SetText(DFCN_PatronOffersDB.summaryFrameLocked and L"Tip_UnlockWindow" or L"Tip_LockWindow", nil, nil, nil, nil, true)
+	GameTooltip:Show()
 end)
-lockBtn:SetScript("OnLeave", function(self)
-	if DFCN_PatronOffersDB.summaryFrameLocked then
-		self.text:SetTextColor(1, 0.2, 0.2)
-	else
-		self.text:SetTextColor(0.2, 1, 0.2)
-	end
+lockBtn:SetScript("OnLeave", function()
+	GameTooltip:Hide()
 end)
 lockBtn:SetScript("OnClick", function()
 	DFCN_PatronOffersDB.summaryFrameLocked = not DFCN_PatronOffersDB.summaryFrameLocked
@@ -5201,6 +5199,9 @@ lockBtn:SetScript("OnClick", function()
 	else
 		lockBtn.text:SetTextColor(0.2, 1, 0.2)
 		lockBtn.text:SetText("U")
+	end
+	if GameTooltip:IsOwned(lockBtn) then
+		GameTooltip:SetText(DFCN_PatronOffersDB.summaryFrameLocked and L"Tip_UnlockWindow" or L"Tip_LockWindow", nil, nil, nil, nil, true)
 	end
 end)
 if DFCN_PatronOffersDB.summaryFrameLocked then
@@ -6563,15 +6564,30 @@ end
 
 SummaryFrame:RegisterEvent("BAG_UPDATE_DELAYED")
 SummaryFrame:RegisterEvent("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
+SummaryFrame:RegisterEvent("ITEM_LOCK_CHANGED")
 SummaryFrame:SetScript("OnEvent", function(self, event, ...)
-	if event == "BAG_UPDATE_DELAYED" then
+	if event == "BAG_UPDATE_DELAYED" or event == "ITEM_LOCK_CHANGED" then
+		if event == "BAG_UPDATE_DELAYED" and self:IsShown() then
+			T.UpdateSummaryWindow()
+		end
+		if not DFCN_PatronOffersDB.autoOpenRewardItems then return end
 		if self.autoUseTimer then
 			self.autoUseTimer:Cancel()
 			self.autoUseTimer = nil
 		end
+		if not self.autoUseHasTarget then
+			local count1 = C_Item.GetItemCount(246585, false, false, false, false) or 0
+			local count2 = C_Item.GetItemCount(227713, false, false, false, false) or 0
+			if issecretvalue(count1) then count1 = 0 end
+			if issecretvalue(count2) then count2 = 0 end
+			if count1 <= 0 and count2 <= 0 then
+				return
+			end
+			self.autoUseHasTarget = true
+		end
 		local function TryAutoUse()
 			if not DFCN_PatronOffersDB.autoOpenRewardItems then return end
-			if UnitCastingInfo("player") or UnitChannelInfo("player") or SpellCanTargetItem() then
+			if SpellCanTargetItem() then
 				if not self.autoUseRetryTimer then
 					self.autoUseRetryTimer = C_Timer.NewTimer(1, function()
 						self.autoUseRetryTimer = nil
@@ -6584,34 +6600,84 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 				self.autoUseRetryTimer:Cancel()
 				self.autoUseRetryTimer = nil
 			end
+			if self.autoUseWaitBag then
+				local waitInfo = C_Container.GetContainerItemInfo(self.autoUseWaitBag, self.autoUseWaitSlot)
+				local waitMatch
+				if waitInfo then
+					local waitItemID = waitInfo.itemID
+					if issecretvalue(waitItemID) then
+						waitMatch = true
+					else
+						waitMatch = waitItemID == self.autoUseWaitItemID
+					end
+				end
+				if waitMatch then
+					self.autoUseWaitPolls = (self.autoUseWaitPolls or 0) + 1
+					if self.autoUseWaitPolls <= 40 and not self.autoUseTimer then
+						self.autoUseTimer = C_Timer.NewTimer(0.2, function()
+							self.autoUseTimer = nil
+							TryAutoUse()
+						end)
+					end
+					return
+				end
+				self.autoUseWaitBag = nil
+			end
 			local autoUseItems = {246585, 227713}
 			local now = GetTime()
-			if self.lastAutoUseTime and now - self.lastAutoUseTime <= 0.5 then return end
+			if self.lastAutoUseTime then
+				local autoUseGap = now - self.lastAutoUseTime
+				if autoUseGap <= 0.2 then
+					if not self.autoUseTimer then
+						self.autoUseTimer = C_Timer.NewTimer(0.2 - autoUseGap, function()
+							self.autoUseTimer = nil
+							TryAutoUse()
+						end)
+					end
+					return
+				end
+			end
 			local hasLockedItem = false
 			for checkBag = 0, NUM_BAG_SLOTS do
 				for checkSlot = 1, C_Container.GetContainerNumSlots(checkBag) do
 					local itemInfo = C_Container.GetContainerItemInfo(checkBag, checkSlot)
-					if itemInfo and itemInfo.isLocked then
-						hasLockedItem = true
-						break
+					if itemInfo then
+						local itemLocked = itemInfo.isLocked
+						if issecretvalue(itemLocked) or itemLocked then
+							hasLockedItem = true
+							break
+						end
 					end
 				end
 				if hasLockedItem then break end
 			end
-			if hasLockedItem then return end
+			if hasLockedItem then
+				self.autoUseLockPolls = (self.autoUseLockPolls or 0) + 1
+				if self.autoUseLockPolls <= 20 and not self.autoUseTimer then
+					self.autoUseTimer = C_Timer.NewTimer(0.25, function()
+						self.autoUseTimer = nil
+						TryAutoUse()
+					end)
+				end
+				return
+			end
+			self.autoUseLockPolls = nil
 			local inInstance = IsInInstance()
 			if not inInstance then
 				local used = false
+				local foundTarget = false
 				for bag = 0, NUM_BAG_SLOTS do
 					for slot = 1, C_Container.GetContainerNumSlots(bag) do
 						local itemID = C_Container.GetContainerItemID(bag, slot)
+						local itemIDSecret = itemID and issecretvalue(itemID)
 						for _, targetID in ipairs(autoUseItems) do
-							if itemID == targetID then
+							if not itemIDSecret and itemID == targetID then
+								foundTarget = true
 								if InCombatLockdown() then break end
 								local hasFreeSlot = false
 								for checkBag = 0, NUM_BAG_SLOTS do
 									local freeSlots = C_Container.GetContainerNumFreeSlots(checkBag)
-									if freeSlots and freeSlots > 0 then
+									if freeSlots and not issecretvalue(freeSlots) and freeSlots > 0 then
 										hasFreeSlot = true
 										break
 									end
@@ -6624,6 +6690,10 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 										and (not GuildBankFrame or not GuildBankFrame:IsVisible())
 										and not MerchantFrame:IsVisible() then
 										C_Container.UseContainerItem(bag, slot)
+										self.autoUseWaitBag = bag
+										self.autoUseWaitSlot = slot
+										self.autoUseWaitItemID = targetID
+										self.autoUseWaitPolls = 0
 										SilentPrint(L"Msg_OpenRewardItem" .. itemIconTag .. itemLink)
 									end
 								else
@@ -6638,15 +6708,16 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 					end
 					if used then break end
 				end
+				if not foundTarget then
+					self.autoUseHasTarget = false
+				end
 			end
 		end
-		self.autoUseTimer = C_Timer.NewTimer(1, function()
+		self.autoUseLockPolls = nil
+		self.autoUseTimer = C_Timer.NewTimer(self.autoUseWaitBag and 0.2 or 1, function()
 			self.autoUseTimer = nil
 			TryAutoUse()
 		end)
-		if self:IsShown() then
-			T.UpdateSummaryWindow()
-		end
 	elseif event == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
 		ahReadySince = GetTime()
 		if reselectTimer then
@@ -7494,6 +7565,76 @@ do
 			sf.dfpoHooked = true
 		end
 	end)
+end
+
+do
+	local function IsQualityGateBlocked(page)
+		local db = DFCN_PatronOffersDB
+		if not db or not db.enableRecipeToolSwitch then return false end
+		local concPrefs = db.recipeConcPref
+		if type(concPrefs) ~= "table" then return false end
+		local sf = page and page.SchematicForm
+		if not sf or not sf.GetRecipeInfo or not sf.GetRecipeOperationInfo or not sf.transaction then return false end
+		local recipeInfo = sf:GetRecipeInfo()
+		if not recipeInfo or not recipeInfo.recipeID or not recipeInfo.supportsQualities then return false end
+		if not concPrefs[recipeInfo.recipeID] then return false end
+		local maxQuality = recipeInfo.maxQuality
+		if not maxQuality or maxQuality <= 1 then return false end
+		local operationInfo = sf:GetRecipeOperationInfo()
+		if type(operationInfo) ~= "table" then return false end
+		if issecrettable and issecrettable(operationInfo) then return false end
+		local quality = operationInfo.craftingQuality
+		if type(quality) ~= "number" then return false end
+		if issecretvalue(quality) or issecretvalue(maxQuality) then return false end
+		return quality < maxQuality
+	end
+	local function ApplyQualityGate(page)
+		page = page or (ProfessionsFrame and ProfessionsFrame.CraftingPage)
+		if not page or not page.SchematicForm then return end
+		local createButton, createAllButton = page.CreateButton, page.CreateAllButton
+		if not createButton or not createAllButton then return end
+		if IsQualityGateBlocked(page) then
+			page.dfpoQualityGate = true
+			if createButton:IsEnabled() then
+				createButton:SetEnabled(false)
+				createAllButton:SetEnabled(false)
+				local text = RED_FONT_COLOR:WrapTextInColorCode(L"Max Quality Concentration")
+				createButton.tooltipText = text
+				createAllButton.tooltipText = text
+			end
+		elseif page.dfpoQualityGate then
+			page.dfpoQualityGate = false
+			C_Timer.After(0, function()
+				if page.dfpoQualityGate then return end
+				page:ValidateControls()
+			end)
+		end
+	end
+	local page = ProfessionsFrame and ProfessionsFrame.CraftingPage
+	if not page or not page.ValidateControls then return end
+	hooksecurefunc(page, "ValidateControls", function()
+		ApplyQualityGate(page)
+	end)
+	EventRegistry:RegisterCallback("Professions.TransactionUpdated", function()
+		C_Timer.After(0, function()
+			ApplyQualityGate(page)
+		end)
+	end)
+	local function HookConcButton(btn)
+		if not btn or btn.dfpoQualityGateHooked or type(btn.UpdateState) ~= "function" then return end
+		btn.dfpoQualityGateHooked = true
+		hooksecurefunc(btn, "UpdateState", function(b)
+			if not b or not page.SchematicForm or b.transaction ~= page.SchematicForm.transaction then return end
+			ApplyQualityGate(page)
+		end)
+	end
+	local sf = page.SchematicForm
+	if sf then
+		if sf.Concentrate then HookConcButton(sf.Concentrate.ConcentrateToggleButton) end
+		local choices = sf.Details and sf.Details.CraftingChoicesContainer
+		local concContainer = choices and choices.ConcentrateContainer
+		if concContainer then HookConcButton(concContainer.ConcentrateToggleButton) end
+	end
 end
 
 local orig_syncOrderList = syncOrderList

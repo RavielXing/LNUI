@@ -1,3 +1,4 @@
+
 local _, addon = ...
 local API = addon.API;
 local GetCursorPosition = API.GetScaledCursorPosition;

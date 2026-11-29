@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- Statues.lua
---
--- Abin
--- 2013/7/22
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "MONK" then return end
 
@@ -28,7 +22,7 @@ function button:OnUpdateTimer()
         st = startTime or 0
         du = duration or 0
     end
-    
+
     if st > 0 and du > 0 then
         return "NONE", st + du
     end

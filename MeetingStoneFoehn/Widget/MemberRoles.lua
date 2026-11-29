@@ -130,7 +130,7 @@ local RoleIconTextures = {
 local classNameToSpecIcon = {}
 local classNameToSpecId = {}
 for classID = 1, 13 do
-	local classFile = select(2, GetClassInfo(classID))
+	local classFile = select(2, GetClassInfo(classID)) -- "WARRIOR"
 	if classFile then
 		for specIndex = 1, 4 do
 			local specId, localizedSpecName, _, icon = GetSpecializationInfoForClassID(classID, specIndex)
@@ -154,6 +154,8 @@ local C_LFGList_GetSearchResultPlayerInfo = C_LFGList.GetSearchResultPlayerInfo
 local hooksecurefunc = hooksecurefunc
 
 local roleCache = {}
+-- 一个成员一张条目表，固定这5张轮着用：UpdateGroupRoles每次先清roleCache，条目留在这里，不用每画一行给每个成员新建一张。
+local rolePool = { {}, {}, {}, {}, {} }
 local roleOrder = {
     ["TANK"] = 1,
     ["HEALER"] = 2,
@@ -286,7 +288,7 @@ local function UpdateGroupRoles(self, rows, cachedActivity)
                 local roleIndex = roleOrder[m.role]
                 if roleIndex then
                     count = count + 1
-                    if not roleCache[count] then roleCache[count] = {} end
+                    roleCache[count] = rolePool[count]
                     roleCache[count][1] = roleIndex
                     roleCache[count][2] = m.class
                     roleCache[count][3] = m.isLeader and true or false
@@ -310,7 +312,7 @@ local function UpdateGroupRoles(self, rows, cachedActivity)
         local roleIndex = role and roleOrder[role]
         if roleIndex then
             count = count + 1
-            if not roleCache[count] then roleCache[count] = {} end
+            roleCache[count] = rolePool[count]
             roleCache[count][1] = roleIndex
             roleCache[count][2] = class
             -- 搜索结果的队长恒在第1格；自己队伍那栏按单位实判（GetPartyMemberInfo的第7个返回值）。
@@ -341,7 +343,7 @@ local function CheckShowIcons(frame)
         if frame == LFGListFrame then
             isLFGList = true
             break
-
+        -- There is no such frame named MeetingStoneFrame
         elseif frame == nil then
             isLFGList = false
             break
@@ -353,7 +355,7 @@ local function CheckShowIcons(frame)
         if not Profile:GetShowClassIco() then
             return "orig"
         elseif IsAddOnLoaded("ElvUI_WindTools") and Profile:GetShowWindClassIco() then
-
+            -- Module LFGList does not initialize when PremadeGroupsFilter is loaded
             if not IsAddOnLoaded("PremadeGroupsFilter") and IsWindRoleIconEnabled() then
                 return "wind"
             else

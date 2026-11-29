@@ -1,9 +1,3 @@
---[[
-	Localization.fr.lua
-		Translations for Dominos
-
-	Spanish
---]]
 
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'esES')
 if not L then return end

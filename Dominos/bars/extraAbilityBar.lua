@@ -108,13 +108,10 @@ end
 function ExtraAbilityBarModule:OnFirstLoad()
     self:ApplyTitanPanelWorkarounds()
 
-    -- the buttons don't exist until an ability shows up
     Addon:GetModule('ButtonThemer'):CreateGroup(THEME_GROUP)
 
-    -- it can block the UI from being interactive
     ExtraActionBarFrame:EnableMouse(false)
 
-    -- leaving quick keybind mode shows the style texture again
     if ExtraActionBar_CancelForceShow then
         hooksecurefunc('ExtraActionBar_CancelForceShow', function()
             if bar then
@@ -126,7 +123,7 @@ function ExtraAbilityBarModule:OnFirstLoad()
     if ExtraAbilityContainer then
         self:ClaimExtraAbilityContainer()
     else
-        -- cata and wrath have no container
+
         ExtraActionBarFrame.ignoreFramePositionManager = true
     end
 
@@ -138,15 +135,12 @@ end
 function ExtraAbilityBarModule:ClaimExtraAbilityContainer()
     ExtraAbilityContainer.ignoreFramePositionManager = true
 
-    -- turning theming off is handled by UpdateShowBlizzardTexture
     hooksecurefunc(ExtraAbilityContainer, 'AddFrame', function()
         if bar and not bar:ShowingBlizzardTexture() then
             bar:ThemeBar(true)
         end
     end)
 
-    -- edit mode clears the flag and re-lists the container whenever a layout
-    -- is applied
     hooksecurefunc(ExtraAbilityContainer, 'ApplySystemAnchor', function(frame)
         if bar then
             bar:AttachChild(frame)
@@ -155,7 +149,7 @@ function ExtraAbilityBarModule:ClaimExtraAbilityContainer()
 end
 
 function ExtraAbilityBarModule:ClaimZoneAbilityFrame()
-    -- its buttons are created after AddFrame
+
     if ZoneAbilityFrame.UpdateDisplayedZoneAbilities then
         hooksecurefunc(ZoneAbilityFrame, 'UpdateDisplayedZoneAbilities', function()
             if bar and not bar:ShowingBlizzardTexture() then
@@ -165,7 +159,6 @@ function ExtraAbilityBarModule:ClaimZoneAbilityFrame()
     end
 end
 
--- titan panel moves these frames unless told another addon is positioning them
 function ExtraAbilityBarModule:ApplyTitanPanelWorkarounds()
     local adjust = _G.TitanMovable_AddonAdjust
     if not adjust then return end

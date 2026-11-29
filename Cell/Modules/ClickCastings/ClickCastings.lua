@@ -34,6 +34,8 @@ local function CheckChanges()
     end
 end
 
+-- {"shift-type1", "macro", "shift-macrotext1", "/cast [@mouseover] 回春术"}
+
 local slotNames = {
     [1] = _G.INVTYPE_HEAD,
     [2] = _G.INVTYPE_NECK,
@@ -523,6 +525,8 @@ local function ClearClickCastings(b)
     end
 end
 
+--! NOTE: 尝试用于修复距离过远目标的点击施法问题，但没有卵用，确认是游戏问题。
+--! NOTE: 当目标为敌对时，@范围内/距离稍微超出一点儿的 > 自动自我施法的优先级 > @距离过远的
 local function UpdatePlaceholder(b, attr)
     if not b:GetAttribute("cell") then
         b:SetAttribute("cell", attr)
@@ -566,6 +570,8 @@ local function ApplyClickCastings(b)
                 b:SetAttribute("menuaction", nil)
             end
             b:SetAttribute("menu", bindKey)
+
+        --* 已修复：实际上载具（宠物按钮）无法选中的原因是没有 SetAttribute("toggleForVehicle", false)
 
         else
             SetActionAttr(bindKey, t[2])
@@ -620,6 +626,7 @@ local function ApplyClickCastings(b)
                 b:SetAttribute(attr, "/tar ["..unit.."]\n/cast ["..unit..condition.."] "..spellName..sMaRt..fix)
                 if not Cell.isRetail then UpdatePlaceholder(b, attr) end
             else
+                -- NOTE: "spell" is not ideal, 在无效/过远的目标上会处于“等待选中目标”的状态，即鼠标指针有一圈灰/蓝色材质
 
                 b:SetAttribute(bindKey, "macro")
                 local attr = string.gsub(bindKey, "type", "macrotext")
@@ -678,6 +685,7 @@ function F.UpdateClickCastings(noReload, onlyqueued)
     end
 
     local snippet = F.GetBindingSnippet()
+    -- fix from MiliUI: 整段 secure snippet 塞進除錯主控台只會被截斷、又把別的記錄擠掉，不記
 
     F.IterateAllUnitButtons(function(b)
         F.UpdateClickCastOnFrame(b, snippet)

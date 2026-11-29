@@ -23,6 +23,12 @@ local RESET_FILTER_ON_OPEN = false
 local PAGING_X_OFFSET = -40
 local PAGING_Y_OFFSET = 90
 
+--lnui 搜索框：与页码同一高度，靠界面左侧
+local SEARCH_BOX_LEFT   = 20
+local SEARCH_BOX_WIDTH  = 150 -- 3列时右侧还要给翻页按钮留位置
+local SEARCH_BOX_HEIGHT = 20
+local SEARCH_FADE_ALPHA = 0.4 -- 未命中物品的淡化透明度
+
 local ACTION_BTN_START_X = 8
 local ACTION_BTN_WIDTH   = 32
 local ACTION_BTN_GAP     = 4
@@ -81,6 +87,7 @@ local SETTINGS_LOCALE = {
 		OnlyShow    = "仅显示",
 		HideCollected = "隐藏已收集",
 		HideCollectedNone = "全不选",
+		Search      = "搜索物品",
 		ColumnsFmt  = "%d 列",
 		RowsFmt     = "%d 行",
 	},
@@ -91,6 +98,7 @@ local SETTINGS_LOCALE = {
 		OnlyShow    = "僅顯示",
 		HideCollected = "隱藏已收集",
 		HideCollectedNone = "全不選",
+		Search      = "搜尋物品",
 		ColumnsFmt  = "%d 列",
 		RowsFmt     = "%d 行",
 	},
@@ -125,6 +133,12 @@ local filteredIndices = {}
 local ownSlots    = {}
 local ownPrevButton, ownNextButton, ownPageText = nil, nil, nil
 local settingsButton = nil
+--lnui 搜索状态
+local searchBox           = nil
+local searchText          = ""
+local searchTokens        = {}
+local searchGlows         = {}
+local searchHaystackCache = {}
 local UpdateMerchantTab = nil
 local SetFilter = nil
 local SetColumns = nil
@@ -633,6 +647,7 @@ end
 
 local function BuildFilteredList()
 	wipe(filteredIndices)
+	wipe(searchHaystackCache)
 	local missingData = false
 	for i = 1, GetMerchantNumItems() do
 		local itemId = GetMerchantItemID(i)
@@ -671,6 +686,150 @@ local function ClampPage()
 	local maxPage = PageCount()
 	if page > maxPage then page = maxPage end
 	if page < 1 then page = 1 end
+end
+
+--lnui 搜索：空格分词，支持 -词 排除；匹配不改变分页，只做高亮/置灰
+local function BuildSearchTokens(text)
+	local tokens = {}
+	text = (text or ""):lower()
+	text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+	for token in text:gmatch("%S+") do
+		tokens[#tokens + 1] = token
+	end
+	return tokens
+end
+
+--lnui 搜索文本 = 物品名 + 链接（去颜色码）+ ID，全部小写
+local function BuildItemSearchText(index)
+	local name = ""
+	local info = C_MerchantFrame.GetItemInfo(index)
+	if info and info.name then
+		name = info.name
+	end
+	if name == "" and GetMerchantItemInfo then
+		local ok, apiName = pcall(GetMerchantItemInfo, index)
+		if ok and apiName then
+			name = apiName
+		end
+	end
+	local link = GetMerchantItemLink(index) or ""
+	link = link:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+	local itemID = GetMerchantItemID(index)
+	return (name .. " " .. link .. " " .. (itemID and tostring(itemID) or "")):lower()
+end
+
+local function GetCachedSearchText(index)
+	local cached = searchHaystackCache[index]
+	if cached == nil then
+		--lnui 取数失败时按空文本处理，不影响其它物品
+		local ok, text = pcall(BuildItemSearchText, index)
+		cached = ok and text or ""
+		searchHaystackCache[index] = cached
+	end
+	return cached
+end
+
+local function ItemMatchesSearch(index)
+	local text = GetCachedSearchText(index)
+	for _, token in ipairs(searchTokens) do
+		if token:sub(1, 1) == "-" and #token > 1 then
+			if text:find(token:sub(2), 1, true) then
+				return false
+			end
+		elseif not text:find(token, 1, true) then
+			return false
+		end
+	end
+	return true
+end
+
+local function GetSearchGlow(slot)
+	local glow = searchGlows[slot]
+	if not glow then
+		local itemButton = slot.ItemButton
+		glow = itemButton:CreateTexture(nil, "OVERLAY")
+		--lnui 复用 Baganator 同款传家宝光圈做高亮，图集不存在时退回原生高光贴图
+		local ok = pcall(glow.SetAtlas, glow, "bags-glow-heirloom")
+		if ok then
+			glow:SetVertexColor(1, 0.85, 0.35)
+		else
+			glow:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+			glow:SetBlendMode("ADD")
+			glow:SetAlpha(0.6)
+		end
+		glow:SetAllPoints(itemButton.IconTexture or itemButton.icon or itemButton)
+		glow:Hide()
+		searchGlows[slot] = glow
+	end
+	return glow
+end
+
+--lnui 单个槽位套用搜索样式
+local function StyleSlotForSearch(slot, dataIndex, hasSearch)
+	local itemButton = slot.ItemButton
+	local icon = itemButton.IconTexture or itemButton.icon
+
+	if not hasSearch or not dataIndex or not C_MerchantFrame.GetItemInfo(dataIndex) then
+		slot:SetAlpha(1)
+		local glow = searchGlows[slot]
+		if glow then glow:Hide() end
+		return
+	end
+
+	local matched = ItemMatchesSearch(dataIndex)
+	local glow = GetSearchGlow(slot)
+
+	if matched then
+		--lnui 命中：正常显示 + 金色边框/名字 + 光圈
+		slot:SetAlpha(1)
+		if icon then icon:SetDesaturated(false) end
+		if itemButton.IconBorder then
+			itemButton.IconBorder:SetVertexColor(1, 0.82, 0.25)
+			itemButton.IconBorder:Show()
+		end
+		if slot.Name then slot.Name:SetTextColor(1, 0.88, 0.45) end
+		if glow then glow:Show() end
+	else
+		--lnui 未命中：置灰 + 降低透明度
+		slot:SetAlpha(SEARCH_FADE_ALPHA)
+		if icon then icon:SetDesaturated(true) end
+		if itemButton.IconBorder then
+			itemButton.IconBorder:SetVertexColor(0.35, 0.35, 0.35)
+		end
+		if glow then glow:Hide() end
+	end
+end
+
+local function ApplySearchStyles()
+	local itemsPerPage = columns * rows
+	local first = (page - 1) * itemsPerPage
+	local hasSearch = #searchTokens > 0
+
+	for i = 1, itemsPerPage do
+		--lnui 单槽容错：一个物品出错不打断整页
+		pcall(StyleSlotForSearch, GetOwnSlot(i), filteredIndices[first + i], hasSearch)
+	end
+end
+
+local function PageHasMatch(pageIndex)
+	local itemsPerPage = columns * rows
+	local first = (pageIndex - 1) * itemsPerPage
+	for i = 1, itemsPerPage do
+		local dataIndex = filteredIndices[first + i]
+		if dataIndex and C_MerchantFrame.GetItemInfo(dataIndex) and ItemMatchesSearch(dataIndex) then
+			return true
+		end
+	end
+	return false
+end
+
+local function FindFirstMatchPage()
+	for pageIndex = 1, PageCount() do
+		if PageHasMatch(pageIndex) then
+			return pageIndex
+		end
+	end
+	return nil
 end
 
 local function LayoutOwnSlots(itemsPerPage)
@@ -725,6 +884,9 @@ local function DrawPage()
 	if CanIMogIt_UpdateCustomSlots then
 		CanIMogIt_UpdateCustomSlots()
 	end
+
+	--lnui 最后套用搜索高亮，避免被其他插件覆盖
+	ApplySearchStyles()
 end
 
 local function ChangePage(delta)
@@ -781,6 +943,122 @@ local function CreatePaging()
 		end
 		ChangePage(delta > 0 and -1 or 1)
 	end)
+end
+
+--lnui 搜索框：底部靠左，与页码同一高度
+local function SetSearchText(text)
+	text = text or ""
+	if text == searchText then
+		return
+	end
+	searchText = text
+	searchTokens = BuildSearchTokens(text)
+
+	if not (MerchantFrame and MerchantFrame:IsShown() and MerchantFrame.selectedTab == 1) then
+		return
+	end
+
+	if #searchTokens == 0 then
+		DrawPage()
+		return
+	end
+
+	-- 当前页没有命中时，自动跳到第一个有命中的页
+	if not PageHasMatch(page) then
+		local matchPage = FindFirstMatchPage()
+		if matchPage and matchPage ~= page then
+			page = matchPage
+			DrawPage()
+			return
+		end
+	end
+
+	ApplySearchStyles()
+end
+
+--lnui 输入框兜底轮询：部分输入法提交文字后不触发 OnTextChanged，聚焦时每 0.2 秒同步一次
+local searchPoller = CreateFrame("Frame")
+local searchPollElapsed = 0
+
+local function SetSearchPolling(enabled)
+	if not enabled then
+		searchPoller:SetScript("OnUpdate", nil)
+		return
+	end
+	searchPollElapsed = 0
+	searchPoller:SetScript("OnUpdate", function(_, elapsed)
+		searchPollElapsed = searchPollElapsed + elapsed
+		if searchPollElapsed < 0.2 then
+			return
+		end
+		searchPollElapsed = 0
+		if not (searchBox and searchBox:IsShown()) then
+			searchPoller:SetScript("OnUpdate", nil)
+			return
+		end
+		local text = searchBox:GetText() or ""
+		if text ~= searchText then
+			pcall(SetSearchText, text)
+		end
+	end)
+end
+
+local function CreateSearchBox()
+	if searchBox or not MerchantFrame then return end
+
+	local box = CreateFrame("EditBox", "ExtendVendorSearchBox", MerchantFrame, "SearchBoxTemplate")
+	box:SetSize(SEARCH_BOX_WIDTH, SEARCH_BOX_HEIGHT)
+	box:SetFrameLevel((MerchantFrame:GetFrameLevel() or 1) + 40)
+	box:SetPoint("BOTTOMLEFT", MerchantFrame, "BOTTOMLEFT", SEARCH_BOX_LEFT, PAGING_Y_OFFSET)
+	box:SetAutoFocus(false)
+	if box.Instructions then
+		box.Instructions:SetText(SETTINGS_STRINGS.Search)
+		box.Instructions:SetWordWrap(false)
+	end
+
+	--lnui 中文输入法提交后不一定再有 userInput 事件，这里不再拦截输入法组合状态
+	box:HookScript("OnTextChanged", function(self)
+		pcall(SetSearchText, self:GetText())
+	end)
+	box:HookScript("OnEditFocusGained", function()
+		SetSearchPolling(true)
+	end)
+	box:HookScript("OnEditFocusLost", function(self)
+		SetSearchPolling(false)
+		pcall(SetSearchText, self:GetText())
+	end)
+	box:HookScript("OnEscapePressed", function(self)
+		SetSearchText("")
+		self:ClearFocus()
+	end)
+	box:HookScript("OnEnterPressed", function(self)
+		self:ClearFocus()
+	end)
+	if box.clearButton then
+		box.clearButton:SetScript("OnClick", function()
+			box:SetText("")
+			SetSearchText("")
+			box:ClearFocus()
+		end)
+	end
+
+	searchBox = box
+end
+
+local function ResetSearch()
+	searchText = ""
+	searchTokens = {}
+	if searchBox then
+		if searchBox:GetText() ~= "" then
+			searchBox:SetText("")
+		end
+		searchBox:ClearFocus()
+		searchBox:Show()
+	end
+	--lnui 清空后重绘，恢复被置灰的物品
+	if MerchantFrame and MerchantFrame:IsShown() and MerchantFrame.selectedTab == 1 then
+		DrawPage()
+	end
 end
 
 local KNOWN_ACTION_BTNS = {
@@ -883,6 +1161,7 @@ UpdateMerchantTab = function()
 	FixEmptyCurrencyInset()
 
 	if settingsButton then settingsButton:Show() end
+	if searchBox then searchBox:Show() end --lnui
 end
 
 local function LayoutBuybackPage()
@@ -1088,6 +1367,7 @@ local function Initialize()
 	CreateItemSlots()
 	CreateOwnSlots()
 	CreatePaging()
+	CreateSearchBox() --lnui
 
 	columns = ClampColumns(db and db.columns)
 	rows = ClampRows(db and db.rows)
@@ -1116,6 +1396,7 @@ local function Initialize()
 		HideOwnSlots()
 		HideOwnPaging()
 		if settingsButton then settingsButton:Hide() end
+		if searchBox then searchBox:Hide() end --lnui
 		LayoutBuybackPage()
 	end)
 end
@@ -1144,6 +1425,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
 	if event == "MERCHANT_SHOW" then
 		Initialize()
 		page = 1
+		ResetSearch() --lnui 每次打开商人界面清空搜索
 		if RESET_FILTER_ON_OPEN then
 			SetFilter(FILTER_ALL)
 		end

@@ -132,6 +132,8 @@ for i = 1, 9 do
         worldMarkButtons[i]:SetAttribute("type", "worldmarker")
         worldMarkButtons[i]:SetAttribute("marker", worldMarkIndices[i])
 
+        -- 12.1: IsRaidMarkerActive 回秘密布林，不能拿來 if；改用疊一層標記色邊框，
+        -- 交給 SetAlphaFromBoolean 決定亮不亮
         local n = P.Scale(1)
         local active = CreateFrame("Frame", nil, worldMarkButtons[i], "BackdropTemplate")
         active:SetAllPoints(worldMarkButtons[i])

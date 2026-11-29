@@ -1,7 +1,3 @@
---[[
-	localization.koKR.lua
-	translated & modified by SayClub
-]]
 
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'koKR')
 if not L then return end
@@ -45,16 +41,11 @@ L.CtrlShift = CTRL_KEY_TEXT .. '-' .. SHIFT_KEY_TEXT
 L.CtrlAlt = CTRL_KEY_TEXT .. '-ALT'
 L.CtrlAltShift = CTRL_KEY_TEXT .. '-ALT-' .. SHIFT_KEY_TEXT
 
---totems
 L.ShowTotems = '토템 표시'
 L.ShowTotemRecall = '토템의 부름 표시'
 
---extra bar
 L.ExtraBarShowBlizzardTexture = '블리자드 기본 무늬 표시'
 
---general settings panel 
-
- --profile settings panel 
 L.ResetProfile = '프로필 초기화...' 
 L.CopyProfile = '프로필 복사...' 
 L.Width = '너비'

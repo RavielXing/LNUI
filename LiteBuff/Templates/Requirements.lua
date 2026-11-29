@@ -1,11 +1,3 @@
-------------------------------------------------------------
--- Requirements.lua
---
--- Abin
--- 2012/2/03
-------------------------------------------------------------
-
-
 
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 local RegisterStateDriver = RegisterStateDriver

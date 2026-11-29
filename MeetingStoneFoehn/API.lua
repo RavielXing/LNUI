@@ -224,16 +224,6 @@ function GetClassColoredText(class, text)
 end
 
 -- 杂项
-function ListToMap(list)
-    local map = {}
-    do
-        for i, v in pairs(list) do
-            map[v] = true
-        end
-    end
-    return map
-end
-
 GetAutoCompleteItem = setmetatable({}, {
     __index = function(t, activityId)
 
@@ -259,6 +249,7 @@ GetAutoCompleteItem = setmetatable({}, {
     end,
 })
 
+-- ColorMixin
 -- 别删：C_ChallengeMode.GetDungeonScoreRarityColor内部按名字找ColorMixin，插件跑在自己的命名空间里，
 -- 没有这个键就报"unable to find mixin or metatable (ColorMixin)"。
 -- 暴雪的Color.lua在Blizzard_SharedXMLBase里，比所有插件都先加载，_G.ColorMixin一定在。
@@ -320,6 +311,8 @@ function GetSpecificDungeonOverallScoreRarityHex(score)
     return MemoScoreHex(overallScoreHex, C_ChallengeMode.GetSpecificDungeonOverallScoreRarityColor, score)
 end
 
+-- code from nga
+-- originally sourced from Blizzard_Deprecated/Deprecated_10_1_5.lua
 function GetTexCoordsForRoleSmallCircle(role)
     if (role == 'TANK') then
         return 0, 19 / 64, 22 / 64, 41 / 64

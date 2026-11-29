@@ -3,8 +3,7 @@ local AddonName, Addon = ...
 
 local Config = Addon.Config
 local TradeLog = Addon.TradeLog
---local Panel = Addon.Panel
---local ScrollFrame = Addon.ScrollFrame
+
 local SetWindow = Addon.SetWindow
 local L = Addon.L
 
@@ -81,7 +80,7 @@ function SetWindow:Initialize()
         t:SetText(L["Enable |cFFBA55D3MailLogger|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
         c:SetPoint("TOPLEFT", 40, -40)
---      c:SetPoint("TOPLEFT", 210, -75)
+
         t:SetPoint("LEFT", c, "RIGHT", 5, 0)
         c:SetScript("OnShow", function(self) self:SetChecked(Config.EnableML) end)
         c:SetScript("OnClick", function(self) Config.EnableML = self:GetChecked() end)
@@ -176,7 +175,7 @@ function SetWindow:Initialize()
         t1:SetPoint("TOPLEFT", 213, -115)
         e:SetPoint("LEFT", t1, "RIGHT", 8, 0)
         t2:SetPoint("LEFT", e, "RIGHT", 2, 0)
---      self.days = e
+
 		--永久記錄
 		local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Log |cFFFF7F50Every Day|r"])
@@ -253,7 +252,7 @@ function SetWindow:Initialize()
 		b:SetPoint("LEFT", d, "RIGHT", 0, 2)
 		b:SetText(L["Remove"])
 		b:SetScript("OnClick", function()
-			-- delete alt date
+
             by:Show()
             bn:Show()
             C_Timer.After(5, function()
@@ -545,5 +544,3 @@ function SetWindow:Initialize()
         self.export:Disable()
 	end
 end
-
---  

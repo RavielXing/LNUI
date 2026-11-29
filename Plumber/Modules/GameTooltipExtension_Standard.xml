@@ -1,8 +1,7 @@
 <Ui xsi:schemaLocation="http://www.blizzard.com/wow/ui/..\FrameXML\UI.xsd">
-	<!--This one controls all modules involving Enum.TooltipDataType.Item/Spell-->
+
 	<Script file="GameTooltip_Core.lua"/>
 
-	<!--Item Modules-->
 	<Script file="GameTooltip_Key.lua"/>
 	<Script file="GameTooltip_ReputationItem_Data.lua"/>
 	<Script file="GameTooltip_ReputationItem.lua"/>
@@ -13,8 +12,4 @@
 	<Script file="GameTooltip_RichSoil.lua"/>
 	<Script file="GameTooltip_VendorLocation.lua"/>
 
-
-	<!--No Longer Relevant-->
-	<!--Script file="GameTooltip_MountRecolor.lua"/-->
-	<!--Script file="GameTooltip_DyeDeez.lua"/-->
 </Ui>

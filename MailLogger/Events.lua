@@ -1,10 +1,9 @@
 local AddonName, Addon = ...
 
-local Frame = Addon.Frame --Frame
-local L = Addon.L --Localization
+local Frame = Addon.Frame
+local L = Addon.L
 
---Config Setting
-local Config = Addon.Config --Config
+local Config = Addon.Config
 --当前交易情况
 local TradeLog = Addon.TradeLog
 --交易输出界面
@@ -112,7 +111,7 @@ function Addon:CompareTime(TimeStr, Seconds)
 	local H, M, S = strsplit(":", TimeStr)
 	H, M, S = tonumber(H), tonumber(M), tonumber(S)
 	if not (H and M and S) then return true end
-	
+
 	local lastTime = time({year=date("%Y"), month=date("%m"), day=date("%d"), hour=H, min=M, sec=S})
 	return (time() - lastTime) > Seconds
 end
@@ -276,7 +275,6 @@ function Addon:AnnounceTrade()
     end
     do -- 發送信息
         local msg = GetMessage(Current)
---      local Target = GetWhisperTarget(Current.TargetName, Current.ServerName)
 
         if Config.EnableWhisper then
             SendChatMessage(msg, "WHISPER", nil, Current.TargetName)
@@ -295,7 +293,7 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 		local GoldColor="FFD100"
 		local SilverColor="E6E6E6"
 		local CopperColor="C8602C"
-	
+
 		local Gold = math.floor(Money / 10000)
 		local Silver = math.floor(Money / 100) - Gold * 100
 		local Copper = Money - (Gold * 100 + Silver) * 100
@@ -323,7 +321,7 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 	Output.background:Show()
 	Output.export:GetParent():Show()
 	Output.export:Enable()
-	
+
 	-- 没有记录
 	if not TradeLog or #TradeLog == 0 then
 		Output.export:SetText(L["<|cFFBA55D3MailLogger|r>There are no logs available."])
@@ -335,7 +333,7 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 	for i = #TradeLog, 1, -1 do
 		local entry = TradeLog[i]
 		local match = false
-		
+
 		if AltName then
 			if entry.PlayerName == AltName then match = true end
 		elseif SelectedDate then
@@ -349,7 +347,7 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 				match = true
 			end
 		end
-		
+
 		if match then
 			Count = Count + 1
 			if Count > 512 then
@@ -358,13 +356,13 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 			end
 		end
 	end
-	
+
 	-- 輸出字符串
 	local buffer = {}
 	for i = StartPoint, #TradeLog do
 		local entry = TradeLog[i]
 		local match = false
-		
+
 		if AltName then
 			if entry.PlayerName == AltName and (not SelectedDate or entry.Date == SelectedDate) then match = true end
 		elseif SelectedDate then
@@ -372,7 +370,7 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 		else
 			match = true
 		end
-		
+
 		if match then
 			if entry.Result == "completed" and (ListMode == "ALL" or ListMode == "TRADE") then
 				t_insert(buffer, string.format(L["[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r trades with |cFF00FF00%s|r at |cFF00FF00%s|r"], entry.Date, entry.Time, entry.PlayerName, entry.TargetName, entry.Location))
@@ -384,19 +382,18 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 				t_insert(buffer, string.format(L["[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r received item(s) from |cFF00FF00%s|r"], entry.Date, entry.Time, entry.PlayerName, entry.TargetName))
 				t_insert(buffer, "\n")
 			else
-				match = false -- Not a match for current ListMode
+				match = false
 			end
-			
+
 			if match then
-				-- Money
+
 				if entry.ReceiveMoney > 0 then
 					t_insert(buffer, "    " .. L["|cFFDAA520Receive|r "] .. GetColorMoneyString(entry.ReceiveMoney) .. "\n")
 				end
 				if entry.GiveMoney > 0 then
 					t_insert(buffer, "    " .. L["|cFFFF4500Give|r "] .. GetColorMoneyString(entry.GiveMoney) .. "\n")
 				end
-				
-				-- Enchantments (Trade only)
+
 				if entry.Result == "completed" then
 					if entry.GiveItems[7] then
 						t_insert(buffer, "    " .. L["|cFFDAA520Receive Enchantment|r: "] .. "\n    [|cFFBA55D3" .. entry.GiveItems[7].Enchantment .. "|r] -> " .. entry.GiveItems[7].ItemLink .. "\n")
@@ -405,8 +402,7 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 						t_insert(buffer, "    " .. L["|cFFFF4500Provide Enchantment|r: "] .. "\n    [|cFFBA55D3" .. entry.ReceiveItems[7].Enchantment .. "|r] -> " .. entry.ReceiveItems[7].ItemLink .. "\n")
 					end
 				end
-				
-				-- Items Receive
+
 				if (entry.Result == "completed" or entry.Result == "received") and next(entry.ReceiveItems) then
 					local hasItems = false
 					for k in pairs(entry.ReceiveItems) do if k ~= 7 then hasItems = true break end end
@@ -421,8 +417,7 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 						end
 					end
 				end
-				
-				-- Items Give
+
 				if (entry.Result == "completed" or entry.Result == "sent") and next(entry.GiveItems) then
 					local hasItems = false
 					for k in pairs(entry.GiveItems) do if k ~= 7 then hasItems = true break end end
@@ -440,7 +435,7 @@ function Addon:PrintTradeLog(ListMode, AltName, SelectedDate)
 			end
 		end
 	end
-	
+
 	Output.export:SetText(table.concat(buffer))
 	Output.export:Disable()
 end
@@ -501,14 +496,14 @@ Frame:SetScript(
 function Addon:CleanupLogs()
 	-- 清理過期或無效 TradeLog
 	if not TradeLog or #TradeLog == 0 then return end
-	
+
 	local todayTime = time()
 	local maxAge = (tonumber(Config.LogDays) or 90) * 24 * 3600
-	
+
 	for i = #TradeLog, 1, -1 do
 		local entry = TradeLog[i]
 		local remove = false
-		
+
 		-- 檢查是否無效
 		if not entry.Date or not entry.Time or not entry.TargetName or not entry.Result or 
 		   (entry.GiveMoney == 0 and entry.ReceiveMoney == 0 and not next(entry.GiveItems) and not next(entry.ReceiveItems)) then
@@ -526,7 +521,7 @@ function Addon:CleanupLogs()
 				remove = true
 			end
 		end
-		
+
 		if remove then
 			t_remove(TradeLog, i)
 		end
@@ -539,23 +534,23 @@ function Frame:ADDON_LOADED(Name)
 		return
 	end
 	self:UnregisterEvent("ADDON_LOADED") --完成加载后反注册事件
-	
+
 	Addon.VerNum = tonumber((string.gsub(Addon.Version, "%.", ""))) or 0
-	
+
 	-- 初始化數據庫
 	MailLoggerDB = MailLoggerDB or {}
 	MailLoggerDB.Config = MailLoggerDB.Config or {}
 	MailLoggerDB.TradeLog = MailLoggerDB.TradeLog or {}
 	MailLoggerDB.IgnoreItems = MailLoggerDB.IgnoreItems or {}
-	
+
 	-- 用MailLoggerDB更新config和SpellList表，以及TradeLog表
 	Addon:UpdateTable(Config, MailLoggerDB.Config)
 	Addon:UpdateTable(TradeLog, MailLoggerDB.TradeLog)
 	Addon:UpdateTable(IgnoreItems, MailLoggerDB.IgnoreItems)
-	
+
 	-- 清理過期日誌
 	Addon:CleanupLogs()
-	
+
 	local playerFullName = (UnitName("player")) .. "-" .. GetRealmName()
 	if not Config.AltList[playerFullName] then -- 添加名字到列表以便筛选
 		Config.AltList[playerFullName] = true
@@ -563,7 +558,7 @@ function Frame:ADDON_LOADED(Name)
 			Config.SelectName = playerFullName
 		end
 	end
-	
+
 	-- 初始化界面
     SetWindow:Initialize()
 	Output:Initialize()
@@ -577,7 +572,7 @@ function Frame:PLAYER_ENTERING_WORLD(isLogin, isReload)
 	if not isLogin and not isReload then
 		return
 	end
-	if Addon.LDB and Addon.LDBIcon --[[and ((IsAddOnLoaded("TitanClassic")) or (IsAddOnLoaded("Titan")))]] then
+	if Addon.LDB and Addon.LDBIcon then
 		MinimapIcon:InitBroker()
 	else
 		MinimapIcon:Initialize()
@@ -603,46 +598,7 @@ end
 function Frame:TRADE_SHOW()
 	-- 阻止小号交易相关功能
 	-- 屏蔽外会和团队之外的人交易
-	--[[
-	if Config.PreventTrade then
-		local RequestName, RequestGUID = (UnitName("npc")), UnitGUID("npc")
-		local TargetCanTradeMe = false
-		if RequestName then
-			if (UnitName("target")) == RequestName then
-				TargetCanTradeMe = true
-			end
-			if RequestGUID and not TargetCanTradeMe then
-				if IsFriend(RequestGUID) then
-					TargetCanTradeMe = true
-				end
-			end
-			if RequestGUID and IsInGuild() and not TargetCanTradeMe then
-				if IsGuildMember(RequestGUID) then
-					TargetCanTradeMe = true
-				end
-			end
-			if IsInRaid() and not TargetCanTradeMe then
-				for i = 1, GetNumGroupMembers() do
-					local u = "raid" .. i
-					if (UnitName(u)) and (UnitName(u)) == RequestName then
-						TargetCanTradeMe = true
-						break
-					end
-				end
-			elseif IsInGroup() and not TargetCanTradeMe then
-				for i = 1, GetNumGroupMembers() do
-					local u = "party" .. i
-					if (UnitName(u)) and (UnitName(u)) == RequestName then
-						TargetCanTradeMe = true
-						break
-					end
-				end
-			end
-		end
-		if not TargetCanTradeMe then
-			CloseTrade()
-		end
-	end]]
+
 	-- 开始记录合法交易
 	if not Config.EnableML then
 		return
@@ -778,7 +734,7 @@ local function RecordMailItemInfo(Index, ItemSlot) -- 公共方法，獲取郵�
 		end
 		t_insert(TradeLog, Addon:NewMail())
 	end
-	
+
 	local entry = TradeLog[#TradeLog]
 	if not entry.TargetName or not entry.Result then
 		entry["TargetName"] = SenderName
@@ -786,14 +742,14 @@ local function RecordMailItemInfo(Index, ItemSlot) -- 公共方法，獲取郵�
 		entry["Result"] = "received"
 		entry["Location"] = GetRealZoneText()
 	end
-	
+
 	t_insert(entry.ReceiveItems, {
 		["Name"] = ItemName,
 		["Number"] = Quantity,
 		["Enchantment"] = nil,
 		["ItemLink"] = ItemLink,
 	})
-	
+
 	entry["GiveMoney"] = entry["GiveMoney"] + (CODAmount or 0)
 	entry["Date"] = date("%Y-%m-%d")
 	entry["Time"] = date("%H:%M:%S")
@@ -885,7 +841,7 @@ function Frame:MAIL_SEND_INFO_UPDATE()
 
 	-- 重置物品列表
 	Current.GiveItems = {}
-	
+
 	local itemMap = {}
 	for i = 1, 12 do
 		local ItemName, _, _, Quantity = GetSendMailItem(i)

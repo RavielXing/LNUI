@@ -15,12 +15,11 @@
 ## Notes-zhTW: 顧客訂單成本及利潤自動計算，一鍵購買材料自動接單製作。支援專注管理、專業工具切換、郵件及材料收取等全流程自動化。
 ## X-Website: https://www.townlong-yak.com/addons/poff
 ## License: All rights reserved. Do not redistribute, in whole or in part, without explicit prior permission from the author.
-## Version: 1.97
+## Version: 1.98
 ## SavedVariables: DFCN_PatronOffersDB
 
 Libs/Evie.lua
 Libs/NotGameTooltip.lua
-Libs/CanIMogItCompat.lua
 Libs/exui/exui.lua
 Libs/exui/ScrollBar.lua
 Locale.lua

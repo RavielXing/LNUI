@@ -1,13 +1,7 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local ADDON_NAME, private = ...
 
 local RSGuideDB = private.NewLib("RareScannerGuideDB")
-
----============================================================================
--- NPCs guides
----============================================================================
 
 function RSGuideDB.GetNpcGuide(npcID, mapID)
 	if (npcID) then
@@ -19,10 +13,6 @@ function RSGuideDB.GetNpcGuide(npcID, mapID)
 	end
 end
 
----============================================================================
--- Container guides
----============================================================================
-
 function RSGuideDB.GetContainerGuide(containerID, mapID)
 	if (containerID) then
 		if (mapID and private.CONTAINER_GUIDE[containerID..mapID]) then
@@ -32,10 +22,6 @@ function RSGuideDB.GetContainerGuide(containerID, mapID)
 		end
 	end
 end
-
----============================================================================
--- Event guides
----============================================================================
 
 function RSGuideDB.GetEventGuide(eventID, mapID)
 	if (eventID) then

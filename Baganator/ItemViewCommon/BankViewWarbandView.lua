@@ -1,8 +1,8 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 local function AddBankTabSettingsToTooltip(tooltip, depositFlags)
-  -- Copied Blizzard function
+
   if not tooltip or not depositFlags then
     return;
   end
@@ -29,8 +29,8 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:OnLoad()
 
   self.bankType = Enum.BankType.Account
 
-  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
-  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
+  addonTable.Utilities.AddBagSortManager(self)
+  addonTable.Utilities.AddBagTransferManager(self)
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -267,7 +267,6 @@ end
 function BaganatorItemViewCommonBankViewWarbandViewMixin:RemoveSearchMatches(getItems)
   local matches = (getItems and getItems()) or self:GetSearchMatches()
 
-  -- Limit to the first 5 items (avoids slots locking up)
   local newMatches = {}
   for i = 1, 5 do
     table.insert(newMatches, matches[i])
@@ -281,8 +280,7 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:RemoveSearchMatches(get
 
   local status
   local counts = addonTable.Transfers.CountByItemIDs(bagSlots)
-  -- Only move more items if the last set moved in, or the last transfer
-  -- completed.
+
   if not self.transferState.counts or not tCompare(counts, self.transferState.counts, 2) then
     self.transferState.counts = counts
     status = addonTable.Transfers.FromBagsToBags(matches, Syndicator.Constants.AllBagIndexes, bagSlots)
@@ -302,7 +300,6 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:SetupBlizzardFramesForT
     local tabInfo = Syndicator.API.GetWarband(1).bank[self.currentTab]
     local bagID = Syndicator.Constants.AllWarbandIndexes[self.currentTab];
 
-    -- Workaround so that the tab edit UI shows the details for the current tab
     self.TabSettingsMenu.GetBankFrame = function()
       return {
         GetTabData = function(tabID)
@@ -464,7 +461,6 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:HighlightCurrentTab()
   end
 end
 
--- Used to ensure translated button text doesn't cause buttons to overlap
 function BaganatorItemViewCommonBankViewWarbandViewMixin:GetButtonsWidth(sideSpacing)
   return self.DepositItemsButton:GetWidth() + addonTable.Constants.ButtonFrameOffset + sideSpacing - 2 + self.WithdrawMoneyButton:GetWidth() + self.DepositMoneyButton:GetWidth() + sideSpacing + 15
 end
@@ -489,8 +485,7 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:ShowTab(tabIndex, isLiv
     for index, tab in ipairs(Syndicator.API.GetWarband(1).bank) do
       if index == self.currentTab or self.currentTab == 0 then
         table.insert(bagData, tab.slots)
-      -- mark tabs as unavailable for dropping into if they aren't the current
-      -- one
+
       else
         table.insert(bagData, {})
       end
@@ -552,7 +547,7 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:ShowTab(tabIndex, isLiv
   end
 
   if self.BankMissingHint:IsShown() then
-    -- Ensure bank missing hint has enough space to display
+
     local minWidth = self.BankMissingHint:GetWidth()
     local maxHeight = 30
 

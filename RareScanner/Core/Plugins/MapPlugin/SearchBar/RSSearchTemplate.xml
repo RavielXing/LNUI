@@ -3,7 +3,7 @@
 ..\..\FrameXML\UI.xsd">
 
   <Script file="RSSearchMixin.lua"/>
-  
+
   <Frame name="WorldMapRSSearchTemplate" frameStrata="HIGH" mixin="RSSearchMixin" virtual="true">
     <Size x="175" y="32" />
 	<Frames>
@@ -67,5 +67,5 @@
       <OnShow method="OnShow"/>
     </Scripts>
   </Frame>
-  
+
 </Ui>

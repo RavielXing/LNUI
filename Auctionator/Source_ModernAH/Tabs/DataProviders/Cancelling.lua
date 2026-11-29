@@ -215,7 +215,7 @@ end
 
 function AuctionatorCancellingDataProviderMixin:IsValidAuction(auctionInfo)
   return
-    --We don't handle WoW Tokens (can't cancel and no time left)
+
     auctionInfo.itemKey.itemID ~= Auctionator.Constants.WOW_TOKEN_ID and
     auctionInfo.status == 0 and
     tIndexOf(self.beenCancelled, auctionInfo.auctionID) == nil
@@ -240,7 +240,7 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions(auctions)
 
   for index, info in ipairs(auctions) do
     local price = info.buyoutAmount or info.bidAmount
-    --Only display unsold and uncancelled (yet) auctions
+
     if self:IsValidAuction(info) then
       totalOnSale = totalOnSale + price * info.quantity
       if self:FilterAuction(info) then
@@ -252,7 +252,7 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions(auctions)
           bidPrice = info.bidAmount,
           bidder = info.bidder,
           itemKey = info.itemKey,
-          itemLink = info.itemLink, -- Used for tooltips
+          itemLink = info.itemLink,
           timeLeft = info.timeLeftSeconds,
           timeLeftPretty = Auctionator.Utilities.FormatTimeLeft(info.timeLeftSeconds),
           cancelled = (tIndexOf(self.waitingforCancellation, info.auctionID) ~= nil),

@@ -1,32 +1,24 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local ADDON_NAME, private = ...
 
--- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
--- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 
--- RareScanner libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
 
--- RareScanner services libraries
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RSButtonHandler = private.ImportLib("RareScannerButtonHandler")
 
--- Next spawn timer
-local NEXT_RESPAWN = 600 --10 minutes
+local NEXT_RESPAWN = 600
 
--- Icecrown rares order (pre-patch 9.0.1)
 local SHADOWLANDS_RARES_SPAWNING_ORDER = {174065,174064,174063,174062,174061,174060,174059,174058,174057,174056,174055,174054,174053,174052,174051,174050,174049,174048,174067,174066};
 
 local function ShadowlandsPrePatch_CalculateSpawningTimers(npcID)
@@ -88,7 +80,7 @@ local function ShadowlandsPrePatch_AddNextSpawningTimerCell(tooltip, npcID)
 end
 
 function RareScanner:ShadowlandsPrePatch_Initialize()
-	-- Add hooks wherever we need them
+
 	if (not RSConstants.EVENTS[RSConstants.SHADOWLANDS_PRE_PATCH_EVENT]) then
 		return
 	end
@@ -96,10 +88,10 @@ function RareScanner:ShadowlandsPrePatch_Initialize()
 	local original_AddAlert = RSButtonHandler.AddAlert
 	function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		original_AddAlert(button, vignetteInfo, isNavigating)
-		
+
 		local _, _, _, _, _, id, _ = strsplit("-", vignetteInfo.objectGUID);
 		local entityID = tonumber(id)
-		
+
 		if (not entityID) then
 			return
 		end

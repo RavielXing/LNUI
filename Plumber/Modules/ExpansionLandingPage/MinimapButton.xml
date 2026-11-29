@@ -2,7 +2,6 @@
 	<Script file="MinimapButton.lua"/>
 
 	<Button name="PlumberLandingPageMinimapButton" mixin="PlumberLandingPageMinimapButtonMixin" registerForClicks="LeftButtonUp, RightButtonUp" clampedToScreen="true" movable="true" dontSavePosition="true" parent="UIParent" frameStrata="MEDIUM" hidden="true">
-		<!--Parent will be changed to Minimap unless user opt not no-->
 
 		<Size x="36" y="36"/>
 		<Frames>

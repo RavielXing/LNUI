@@ -6,6 +6,7 @@ local tinsert = table.insert
 local caughtErrors = {}
 
 function MDT:GetLockdownState()
+
   local states = {}
   local unavailable = false
   for _, name in ipairs({ "Map", "Chat", "Combat", "Encounter", "ChallengeMode", "PvPMatch" }) do
@@ -31,6 +32,7 @@ local function getDiagnostics(omitRoute)
     exportOK, presetExport = pcall(function() return MDT:TableToString(MDT:GetCurrentPreset()) end)
     if not exportOK or type(presetExport) ~= "string" then presetExport = "Unavailable: "..tostring(presetExport) end
   end
+
   local addonVersion = C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version")
   local locale = GetLocale()
   local dateString = date("%d/%m/%y %H:%M:%S")
@@ -158,6 +160,7 @@ local function onError(msg, stackTrace, name, omitRoute)
   numError = numError + 1
   local funcName = name or currentFunc
   local e = funcName..": "..msg
+
   for _, error in pairs(caughtErrors) do
     if error.message == e then
       error.count = error.count + 1
@@ -173,6 +176,7 @@ local function onError(msg, stackTrace, name, omitRoute)
   MDT.errorTimer = C_Timer.NewTimer(0.5, function()
     MDT:DisplayErrors(true)
   end)
+
   if numError > 100 then
     MDT:DisplayErrors(true)
   end
@@ -190,6 +194,7 @@ function MDT:GetErrors()
 end
 
 function MDT:RegisterErrorHandledFunctions()
+
   local blacklisted = {
     ["DungeonEnemies_UpdateSelected"] = true,
     ["DungeonEnemies_UpdateEnemiesAsync"] = true,
@@ -220,9 +225,11 @@ function MDT:RegisterErrorHandledFunctions()
       if type(func) == "function" and not blacklisted[funcName] then
         table[funcName] = function(...)
           currentFunc = funcName
+
           local results = packResults(xpcall(func, onError, ...))
           if not results[1] then
             if addTrace then
+
               caughtErrors[#caughtErrors].stackTrace = currentFunc..":\n"..debugstack()
             end
             return

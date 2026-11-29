@@ -1,3 +1,4 @@
+
 local _, addon = ...
 
 local HIDE_UNUSABLE = false;

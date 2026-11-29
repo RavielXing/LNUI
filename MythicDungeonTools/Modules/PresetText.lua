@@ -10,9 +10,11 @@ local GetCursorPosition, IsShiftKeyDown, IsMouseButtonDown = GetCursorPosition, 
 local TEXT_SIZES = { 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48 }
 local MIN_FONT_SIZE, MAX_FONT_SIZE = TEXT_SIZES[1], TEXT_SIZES[#TEXT_SIZES]
 local DEFAULT_FONT_SIZE = 12
+
 local ICON_MARKUP_SIZE = 12
 local DEFAULT_COLOR = "ffffff"
 local DEFAULT_ALIGN = "LEFT"
+
 local MAX_TEXT_LENGTH = 2000
 local FRAME_PADDING = 2
 local BACKGROUND_PADDING = 3
@@ -24,6 +26,7 @@ local BASIC_COLORS = { "ffffff", "9d9d9d", "ffd100", "ff8000", "ff3030", "1eff00
 local CLASS_TOKENS = { "DEATHKNIGHT", "DEMONHUNTER", "DRUID", "EVOKER", "HUNTER", "MAGE", "MONK", "PALADIN", "PRIEST",
   "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR" }
 local PALETTE_COLUMNS = 8
+
 local SELECTION_MARKER = "~MDT~SELECTION~"
 local SELECTION_COLOR = { 1, 0.82, 0, 1 }
 local BAR_BUTTON_SIZE = 18
@@ -32,7 +35,9 @@ local BAR_GROUP_SPACING = 9
 local BAR_PADDING = 4
 local RESIZE_HANDLE_SIZE = 16
 local ROTATE_HANDLE_SIZE = 5
+
 local ROTATE_HANDLE_HIT_SIZE = 10
+
 local ROTATE_HANDLE_DISTANCE = 10
 local ROTATION_SNAP = 15
 
@@ -63,6 +68,7 @@ end
 
 local function getRotation(obj)
   local degrees = tonumber(obj.d[FIELD_ROTATION])
+
   if not degrees or not (abs(degrees) <= 360) then return 0 end
   return rad(degrees % 360)
 end
@@ -88,9 +94,11 @@ local function parseRichText(text)
         color = nil
         i = i + 2
       else
+
         unitEnd = min(i + 1, length)
       end
     elseif char == "{" and text:find("^{[^{}|]+}", i) then
+
       local _, tagEnd = text:find("^{[^{}|]+}", i)
       unitEnd = tagEnd
     else
@@ -193,6 +201,7 @@ local function flushPendingUpdates()
   updateTimer = nil
   for obj, preset in pairs(pendingUpdates) do
     pendingUpdates[obj] = nil
+
     local objectIndex = findObjectIndex(preset, obj)
     if objectIndex then sendUpdatedObject(preset, objectIndex, obj) end
   end
@@ -211,6 +220,7 @@ local function storeTextObject(preset, obj)
 end
 
 local function deleteTextObject(preset, objectIndex, noRedraw)
+
   flushPendingUpdates()
   MDT:RemovePresetObject(preset, objectIndex)
   if canSendToLiveSession(preset) then MDT:LiveSession_SendNoteCommand("delete", objectIndex, "0", nil, preset) end
@@ -257,6 +267,7 @@ function MDT:ReleasePresetTexts()
     frame:Hide()
     tinsert(inactiveTextFrames, frame)
   end
+
   for button, owner in pairs(pressOwner) do
     if owner ~= MAP then pressOwner[button] = nil end
   end
@@ -268,6 +279,7 @@ local function isCursorOverText(frame)
   if not centerX then return false end
   local cursorX, cursorY = GetCursorPosition()
   local scale = frame:GetEffectiveScale()
+
   local x, y = rotatePoint(cursorX / scale - centerX, cursorY / scale - centerY, -frame.textRotation)
   return abs(x) <= frame.display:GetWidth() / 2 and abs(y) <= frame.display:GetHeight() / 2
 end
@@ -349,6 +361,7 @@ end
 local getStyleBar
 
 local function selectText(preset, obj)
+
   if styleBar and obj ~= selectedObj then styleBar.deleteConfirm:Hide() end
   selectedPreset, selectedObj = preset, obj
   if obj then getStyleBar() end
@@ -361,6 +374,7 @@ local function measureEditor()
   editor.measure:SetText(editor:GetText())
   local fontHeight = getFontSize(editing.obj) * MDT:GetScale()
   local width = max(editor.measure:GetStringWidth(), fontHeight * 3) + fontHeight
+
   editor:SetWidth(width + EDITOR_PADDING * 2)
 end
 
@@ -375,6 +389,7 @@ local function getTextMeasure(obj)
 end
 
 local function measureText(obj)
+
   local isEdited = editing and editing.obj == obj
   local text = isEdited and textEditor:GetText() or obj.d[5] or ""
   local measure = getTextMeasure(obj)
@@ -389,6 +404,7 @@ local function keepPointInPlace(obj, u, v, change)
   change()
   local newWidth, newHeight = measureText(obj)
   local newFactor = ANCHOR_WIDTH_FACTOR[getAlign(obj)]
+
   local dx, dy = rotatePoint((u - 0.5) * (width - newWidth), (0.5 - v) * (height - newHeight), getRotation(obj))
   obj.d[1] = obj.d[1] + ((0.5 - factor) * width - (0.5 - newFactor) * newWidth + dx)
   obj.d[2] = obj.d[2] + ((newHeight - height) / 2 + dy)
@@ -410,6 +426,7 @@ function MDT:CommitPresetTextEdit(keepSelected, noRedraw)
   if not editing then return end
   local state = editing
   local text = textEditor:GetText():gsub("^%s+", ""):gsub("%s+$", "")
+
   local isEmpty = not hasVisibleText(text)
   closeEditor()
 
@@ -425,9 +442,11 @@ function MDT:CommitPresetTextEdit(keepSelected, noRedraw)
       if isEmpty then
         selectText(nil, nil)
         deleteTextObject(state.preset, objectIndex, noRedraw)
+
         return true
       elseif text ~= state.obj.d[5] or state.styleChanged then
         local obj = state.obj
+
         keepPointInPlace(obj, ANCHOR_WIDTH_FACTOR[getAlign(obj)], 0, function() obj.d[5] = text end)
         sendUpdatedObject(state.preset, objectIndex, obj)
       end
@@ -450,11 +469,13 @@ function MDT:ClearPresetTextSelection(discardNew)
     discardedNew = true
   end
   local deletedText = MDT:CommitPresetTextEdit() == true
+
   selectText(nil, nil)
   return hadSelection, discardedNew, deletedText
 end
 
 function MDT:ValidatePresetTextSelection()
+
   if editing and (editing.preset ~= MDT:GetCurrentPreset() or editing.obj.d[3] ~= MDT:GetCurrentSubLevel()
         or (not editing.isNew and not editing.obj.d[4])) then
     MDT:CommitPresetTextEdit()
@@ -521,6 +542,7 @@ function MDT:ApplyPresetTextUpdate(existing, incoming)
   for key in pairs(existing) do existing[key] = nil end
   for key, value in pairs(incoming) do existing[key] = value end
   if editing and editing.obj == existing then
+
     refreshEditorStyle()
   elseif selectedObj == existing then
     updateStyleBar()
@@ -534,8 +556,10 @@ local function setStyle(field, value, sizePivot)
   local function change() obj.d[field] = value end
   if field == FIELD_ALIGN then
     if getAlign(obj) == value then return end
+
     keepPointInPlace(obj, 0, 0, change)
   elseif field == FIELD_SIZE then
+
     keepPointInPlace(obj, sizePivot or 0.5, 0, change)
   else
     change()
@@ -551,6 +575,7 @@ local function setStyle(field, value, sizePivot)
   end
   queueUpdatedObject(preset, obj)
   updateStyleBar()
+
   local frame = getFrameForObject(obj)
   if frame then
     layoutTextFrame(frame, obj)
@@ -600,6 +625,7 @@ local function captureColorSelection()
   local editor = textEditor
   local text = editor:GetText()
   local cursor = editor:GetCursorPosition()
+
   editor:SetMaxLetters(0)
   editor:Insert(SELECTION_MARKER)
   local marked = editor:GetText()
@@ -645,6 +671,7 @@ local function applyColor(hex)
     return
   end
   colorSelection = nil
+
   if editing then
     setEditorText(stripInlineColors(textEditor:GetText()))
   else
@@ -664,6 +691,7 @@ local function insertTag(tag)
   colorSelection = nil
   editor:SetFocus()
   editor:SetCursorPosition(min(editorCursorPosition or #editor:GetText(), #editor:GetText()))
+
   local length = strlenutf8 and strlenutf8(editor:GetText()) or #editor:GetText()
   if length + #tag > MAX_TEXT_LENGTH then return end
   editor:Insert(tag)
@@ -695,6 +723,7 @@ local function createBarButton(bar, tooltipText, onClick)
   button:SetScript("OnLeave", hideTooltip)
   button:SetScript("OnClick", function()
     onClick()
+
     restoreEditorFocus()
   end)
   return button
@@ -756,6 +785,7 @@ local function createColorPalette(bar)
   local step = BAR_BUTTON_SIZE + BAR_SPACING
   local row, column, y = 0, 0, -BAR_PADDING
   for i, color in ipairs(colors) do
+
     if i == firstClassColor and column > 0 then
       row, column = row + 1, 0
       y = y - step - BAR_GROUP_SPACING + BAR_SPACING
@@ -802,6 +832,7 @@ local function createAlignButton(bar)
     line.y = 4.5 - (i - 1) * 3
     tinsert(button.lines, line)
   end
+
   button:HookScript("OnClick", function(self)
     if MDTTooltip:IsOwned(self) then showButtonTooltip(self) end
   end)
@@ -889,6 +920,7 @@ local function createDeleteConfirm(bar)
 
   confirm:SetSize(BAR_PADDING + 2 + label:GetStringWidth() + 8 + BAR_BUTTON_SIZE * 2 + BAR_SPACING + BAR_PADDING,
     BAR_BUTTON_SIZE + BAR_PADDING * 2)
+
   confirm:SetScript("OnShow", function()
     bar.palette:Hide()
     bar.iconPicker:Hide()
@@ -934,10 +966,12 @@ local function hideHandle(handle)
 end
 
 local function updateResize(handle)
+
   if not IsMouseButtonDown("LeftButton") then return stopHandleDrag(handle) end
   local _, obj = getTarget()
   if obj ~= handle.obj then return stopHandleDrag(handle) end
   local x, y = MDT:GetCursorPosition()
+
   local right, up = rotatePoint(x - handle.startX, y - handle.startY, -handle.startRotation)
   local extent = max(handle.startExtent + right - up, 1)
   local size = getNearestFontSize(handle.startSize * extent / handle.startExtent)
@@ -953,6 +987,7 @@ local function updateRotate(handle)
   if not centerX then return end
   local cursorX, cursorY = GetCursorPosition()
   local scale = frame:GetEffectiveScale()
+
   local degrees = deg(atan2(centerX - cursorX / scale, cursorY / scale - centerY))
   local step = IsShiftKeyDown() and ROTATION_SNAP or 1
   degrees = floor(degrees / step + 0.5) * step % 360
@@ -1030,11 +1065,13 @@ local function getRotateHandle()
 end
 
 local function placeHandle(handle, box, rotation, size, x, y, hitSize)
+
   if handle:GetParent() ~= box then
     handle:SetParent(box)
     handle:SetFrameLevel(box:GetFrameLevel() + 2)
     handle.offsetX = nil
   end
+
   if handle:GetWidth() ~= size then
     handle:SetSize(size, size)
     local inset = (size - (hitSize or size)) / 2
@@ -1042,6 +1079,7 @@ local function placeHandle(handle, box, rotation, size, x, y, hitSize)
   end
   x, y = rotatePoint(x, y, rotation)
   handle:Show()
+
   if x == handle.offsetX and y == handle.offsetY then return false end
   handle.offsetX, handle.offsetY = x, y
   handle:ClearAllPoints()
@@ -1078,6 +1116,7 @@ end
 
 local function positionStyleBar(bar)
   updateHandles()
+
   if rotateHandle and rotateHandle.obj then return end
   local target = getTargetFrame()
   if not target then return end
@@ -1089,9 +1128,11 @@ local function positionStyleBar(bar)
   if not left or not parentLeft or not mapLeft then return end
   local scale = target:GetEffectiveScale() / parent:GetEffectiveScale()
   local mapScale = map:GetEffectiveScale() / parent:GetEffectiveScale()
+
   local minX, minY = mapLeft * mapScale - parentLeft, mapBottom * mapScale - parentBottom
   local maxX, maxY = minX + mapWidth * mapScale, minY + mapHeight * mapScale
   local targetTop = bottom + height
+
   if rotateHandle and rotateHandle:IsShown() then
     local _, knobBottom, _, knobHeight = rotateHandle:GetRect()
     if knobBottom then
@@ -1106,8 +1147,11 @@ local function positionStyleBar(bar)
   if y + barHeight > maxY then
     y = bottom * scale - parentBottom - 6 - barHeight
   end
+
   y = min(max(y, minY), maxY - barHeight)
+
   local isBelowTarget = y < top
+
   if x ~= bar.lastX or y ~= bar.lastY then
     bar.lastX, bar.lastY = x, y
     bar:ClearAllPoints()
@@ -1118,6 +1162,7 @@ end
 
 function getStyleBar()
   if styleBar then return styleBar end
+
   MDT.main_frame.mapPanelFrame:HookScript("OnHide", function()
     MDT:ClearPresetTextSelection()
   end)
@@ -1207,6 +1252,7 @@ function getStyleBar()
   bar:SetSize(x - BAR_SPACING + BAR_PADDING, BAR_BUTTON_SIZE + BAR_PADDING * 2)
   bar:SetScript("OnUpdate", positionStyleBar)
   bar:SetScript("OnShow", positionStyleBar)
+
   bar:SetScript("OnHide", function()
     bar.palette:Hide()
     bar.iconPicker:Hide()
@@ -1268,11 +1314,13 @@ local function getTextEditor()
   editor:SetScript("OnTextChanged", function()
     if editing then measureEditor() end
   end)
+
   editor:SetScript("OnCursorChanged", function(self)
     if self:HasFocus() then editorCursorPosition = self:GetCursorPosition() end
   end)
   editor:EnableMouseWheel(true)
   editor:SetScript("OnMouseWheel", function(_, delta)
+
     if IsControlKeyDown() and not IsShiftKeyDown() then
       stepFontSize(delta)
     else
@@ -1289,14 +1337,18 @@ function openEditor(preset, obj, isNew)
   MDT:CommitPresetTextEdit()
   local editor = getTextEditor()
   getStyleBar()
+
   editing = { preset = preset, obj = obj, isNew = isNew }
   selectText(nil, nil)
+
   refreshEditorStyle()
+
   setEditorText(obj.d[5] or "")
   editorCursorPosition = #editor:GetText()
   editor:Show()
   editor:SetFocus()
   updateStyleBarVisibility()
+
   for _, frame in ipairs(activeTextFrames) do
     if frame.obj == obj then frame:Hide() end
   end
@@ -1305,6 +1357,7 @@ end
 function MDT:OnTextToolMapClick()
   local x, y = MDT:GetCursorPosition()
   local scale = MDT:GetScale()
+
   y = y + DEFAULT_FONT_SIZE * scale / 2
   local obj = {
     d = { x * (1 / scale), y * (1 / scale), MDT:GetCurrentSubLevel(), true, "",
@@ -1312,6 +1365,7 @@ function MDT:OnTextToolMapClick()
     n = true,
     tx = true,
   }
+
   if not IsShiftKeyDown() then MDT:UpdateSelectedToolbarTool() end
   openEditor(MDT:GetCurrentPreset(), obj, true)
 end
@@ -1386,6 +1440,7 @@ end
 
 local function onTextMouseDown(frame, button)
   if button == "RightButton" then
+
     frame.rightDownX, frame.rightDownY = GetCursorPosition()
     forwardMouseClick("OnMouseDown", button)
     return
@@ -1407,15 +1462,18 @@ local function onTextMouseDown(frame, button)
 end
 
 local function onTextMouseUp(frame, button)
+
   if button == "RightButton" then MDT.main_frame.scrollFrame.panning = false end
   if not frame.obj then return end
   local obj = frame.obj
   local preset = MDT:GetCurrentPreset()
   if button == "LeftButton" then
     if MDT:GetCurrentToolbarTool() == "eraser" then return end
+
     if editing and editing.obj ~= obj then MDT:CommitPresetTextEdit() end
     if stopDrag(frame) then return end
     if not findObjectIndex(preset, obj) then return end
+
     local now = GetTime()
     if lastClickObj == obj and lastClickTime and now - lastClickTime < DOUBLE_CLICK_TIME then
       lastClickObj, lastClickTime = nil, nil
@@ -1439,9 +1497,11 @@ end
 function createTextFrame()
   local mapPanelFrame = MDT.main_frame.mapPanelFrame
   local frame = CreateFrame("Frame", nil, mapPanelFrame)
+
   frame:SetFrameLevel(mapPanelFrame:GetFrameLevel())
   local display = CreateFrame("Frame", nil, frame)
   display:SetPoint("CENTER")
+
   display:SetFrameLevel((getTextFrameLevels()))
   frame.display = display
   frame.background = display:CreateTexture(nil, "BACKGROUND")
@@ -1493,7 +1553,9 @@ function createTextFrame()
   end)
   frame:SetScript("OnMouseDown", function(self, button)
     local owner = getTextUnderCursor(self)
+
     if button == "LeftButton" and IsShiftKeyDown() and MDT:GetCurrentToolbarTool() == nil then owner = nil end
+
     pressOwner[button] = owner or MAP
     if owner then
       onTextMouseDown(owner, button)
@@ -1503,6 +1565,7 @@ function createTextFrame()
   end)
   frame:SetScript("OnMouseUp", function(_, button)
     local owner = pressOwner[button]
+
     if not owner or owner == MAP then return end
     pressOwner[button] = nil
     onTextMouseUp(owner, button)
@@ -1535,6 +1598,7 @@ local function placeIcons(frame, obj, text, icons, rotation, textWidth, textHeig
     end
     local lineEnd = (text:find("\n", blankEnd, true) or #text + 1) - 1
     local prefix = text:sub(lineStart, blankStart - 1)
+
     local prefixWidth = width(prefix)
     local size = width(prefix..icons.blank) - prefixWidth
     local x = factor * (textWidth - width(text:sub(lineStart, lineEnd))) + prefixWidth + size / 2
@@ -1572,6 +1636,7 @@ function layoutTextFrame(frame, obj)
   local textWidth, textHeight = fontString:GetStringWidth(), fontString:GetStringHeight()
   local width, height = textWidth + padding * 2, textHeight + padding * 2
   frame.display:SetSize(width, height)
+
   local align = getAlign(obj)
   local pivotX, pivotY = rotatePoint((ANCHOR_WIDTH_FACTOR[align] - 0.5) * textWidth, textHeight / 2, rotation)
   fontString:ClearAllPoints()
@@ -1580,6 +1645,7 @@ function layoutTextFrame(frame, obj)
   frame.background:SetRotation(rotation)
   frame.highlight:SetRotation(rotation)
   local right, top = width / 2, height / 2
+
   local innerRight, innerTop = right - 0.5, top - 0.5
   local edges = frame.selection.edges
   placeEdge(edges[1], frame.display, rotation, -right, innerTop, right, innerTop)
@@ -1587,6 +1653,7 @@ function layoutTextFrame(frame, obj)
   placeEdge(edges[3], frame.display, rotation, -innerRight, top, -innerRight, -top)
   placeEdge(edges[4], frame.display, rotation, innerRight, top, innerRight, -top)
   frame.textRotation = rotation
+
   local c, s = abs(cos(rotation)), abs(sin(rotation))
   frame:SetSize(width * c + height * s, width * s + height * c)
   local centerX = obj.d[1] * scale + (0.5 - ANCHOR_WIDTH_FACTOR[getAlign(obj)]) * textWidth

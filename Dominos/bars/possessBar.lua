@@ -1,19 +1,9 @@
 if not PossessActionBar then return end
 
---------------------------------------------------------------------------------
--- Possess bar
--- Handles the exit button for vehicles and taxis
---------------------------------------------------------------------------------
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 
--- missing APIs in classic
 local POSSESS_CANCEL_SLOT = POSSESS_CANCEL_SLOT or 2
-
---------------------------------------------------------------------------------
--- Button setup
---------------------------------------------------------------------------------
 
 local function possessButton_OnClick(self)
     self:SetChecked(false)
@@ -21,7 +11,6 @@ local function possessButton_OnClick(self)
     if UnitOnTaxi("player") then
         TaxiRequestEarlyLanding()
 
-        -- Show that the request for landing has been received.
         self.icon:SetDesaturated(true)
         self:SetChecked(true)
         self:Disable()
@@ -79,10 +68,6 @@ local function getOrCreatePossessButton(id)
 
     return button
 end
-
---------------------------------------------------------------------------------
--- Bar setup
---------------------------------------------------------------------------------
 
 local DominosPossessBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
@@ -165,12 +150,7 @@ function DominosPossessBar:Update()
     button:Enable()
 end
 
--- export
 Addon.PossessBar = DominosPossessBar
-
---------------------------------------------------------------------------------
--- Module
---------------------------------------------------------------------------------
 
 local PossessBarModule = Addon:NewModule('PossessBar', 'AceEvent-3.0')
 
@@ -198,7 +178,6 @@ function PossessBarModule:Unload()
     end
 end
 
--- disable the possess bar and the leave button
 function PossessBarModule:OnFirstLoad()
     self.Update = Addon:Debounce(self.Update, 0.01, self)
 

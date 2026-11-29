@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOffsetX, baseOffsetY, bagWidth, pixelMinWidth)
   local start = debugprofilestop()
@@ -76,7 +76,7 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
       layout:SetPoint("TOPLEFT", UIParent, "TOPRIGHT", 2000, 0)
       layout:Show()
       if layout.type == "category" then
-        layout:Flow(#layout.buttons) -- Anchor buttons in the right place
+        layout:Flow(#layout.buttons)
       end
     elseif layout.type == "divider" and prevLayout and prevLayout.type ~= "divider" and #prevLayout.section >= #layout.section then
       if prevLayout.type == "category" then
@@ -162,7 +162,7 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
     NewLine()
   end
 
-  for _, layout in ipairs(activeLayouts) do -- Ensure sections don't overflow when width is reduced
+  for _, layout in ipairs(activeLayouts) do
     if not layout.moveOffscreen and layout.type == "section" then
       layout:SetWidth(math.min(layout:GetWidth(), math.max(pixelMinWidth, maxWidth)))
     end

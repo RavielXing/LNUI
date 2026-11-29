@@ -1,6 +1,6 @@
 BuildEnv(...)
 
--- 浏览页大秘境、团队副本、PVP三个面板上那几行新过滤，以及专精过滤和队长评分，配置和判定都在这里，不碰界面。
+-- 浏览页大秘境、团队副本、PVP三个面板上那几行过滤，以及专精过滤和队长评分，配置和判定都在这里，不碰界面。
 -- 面板只负责改配置，过滤器（BrowseFilter.lua）调这里判。
 GroupFilter = {}
 
@@ -54,7 +54,7 @@ function GroupFilter.IsRatedPvpCategory(categoryId)
     return categoryId ~= nil and RATED_PVP_CATEGORY[categoryId] == true
 end
 
--- 这个分类归哪组新过滤管：地下城归大秘境面板，团队副本归团队副本面板，PvP四个分类（IsPvpCategory）归PVP面板，别的分类没有。
+-- 这个分类归哪组过滤管：地下城归大秘境面板，团队副本归团队副本面板，PvP四个分类（IsPvpCategory）归PVP面板，别的分类没有。
 function GroupFilter.ConfigKeyFor(categoryId)
     if categoryId == 2 then
         return GroupFilter.DUNGEON
@@ -69,7 +69,7 @@ local NO_TAKEOVER = {}
 local ALL_TAKEOVER = { TANK = true, HEALER = true, DAMAGER = true }
 local takeoverByMask = {}
 
--- 新面板上开着的人数区间接管同一个职责：返回{ TANK = true, ... }。主面板上“坦克”“治疗”“输出”三个开关
+-- 赛季面板上开着的人数区间接管同一个职责：返回{ TANK = true, ... }。主面板上“坦克”“治疗”“输出”三个开关
 -- 遇到被接管的那项就不参与判定、置灰，同一个量只在一处下结论。别的分类返回空表。
 -- PVP面板只要开着一行就三项全接管：PvP那套老判定把坦克和输出并成一个数（CheckPVPJobsFilter），拆不开按行接管。
 function GroupFilter.GetRoleTakeover(categoryId)

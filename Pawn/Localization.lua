@@ -1,13 +1,4 @@
-﻿-- Pawn by Vger-Azjol-Nerub
--- www.vgermods.com
--- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
--- See Readme.md for more information.
-
---
--- English resources
-------------------------------------------------------------
-
-
+﻿
 local function PawnUseThisLocalization()
 PawnLocal =
 {
@@ -68,12 +59,12 @@ PawnLocal =
 	["Usage"] = [=[
 Pawn by Vger-Azjol-Nerub
 www.vgermods.com
- 
+
 /pawn -- show or hide the Pawn UI
 /pawn debug [ on | off ] -- spam debug messages to the console
 /pawn backup -- backup all of your scales to scale tags
 /pawn compare [ left | right ] ItemID | ItemLink -- compare items
- 
+
 For more information on customizing Pawn, please see the help file (Readme.md) that comes with the mod.
 ]=],
 	["ValueCalculationMessage"] = "   %g %s x %g each = %g",
@@ -287,12 +278,9 @@ For example, if it's "175", then Pawn will show gems that are appropriate for us
 		["HelpTab"] = "Getting started",
 		["HelpText"] = [=[Pawn helps you find your best gear and identify upgrades that you come across.
 
-
 When you earn quest rewards or dungeon loot that may be better than your current equipment, Pawn will let you know with a green arrow icon.
 
     |cff8ec3e6Fire:|r  |TInterface\AddOns\Pawn\Textures\UpgradeArrow:0|t |cff00ff00+10% upgrade|r
-
-
 
 |cff8ec3e6Try out these features once you get used to the basics:|r
 
@@ -785,6 +773,5 @@ PawnLocal.Specs =
 
 end
 
--- Initiate self-destruct sequence.
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

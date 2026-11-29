@@ -11,6 +11,7 @@ MDT.presetTextSpellCategories = {
 }
 
 MDT.presetTextSpells = {
+
   { id = 2825, name = "Bloodlust", class = "SHAMAN", category = "groupcd" },
   { id = 32182, name = "Heroism", class = "SHAMAN", category = "groupcd" },
   { id = 80353, name = "Time Warp", class = "MAGE", category = "groupcd" },
@@ -43,6 +44,7 @@ MDT.presetTextSpells = {
   { id = 20707, name = "Soulstone", class = "WARLOCK", category = "groupcd" },
   { id = 111771, name = "Demonic Gateway", class = "WARLOCK", category = "groupcd" },
   { id = 97462, name = "Rallying Cry", class = "WARRIOR", category = "groupcd" },
+
   { id = 102342, name = "Ironbark", class = "DRUID", category = "external" },
   { id = 29166, name = "Innervate", class = "DRUID", category = "external" },
   { id = 357170, name = "Time Dilation", class = "EVOKER", category = "external" },
@@ -62,6 +64,7 @@ MDT.presetTextSpells = {
   { id = 73325, name = "Leap of Faith", class = "PRIEST", category = "external" },
   { id = 3411, name = "Intervene", class = "WARRIOR", category = "external" },
   { id = 1244088, name = "Interpose", class = "WARRIOR", category = "external" },
+
   { id = 48707, name = "Anti-Magic Shell", class = "DEATHKNIGHT", category = "defensive" },
   { id = 48792, name = "Icebound Fortitude", class = "DEATHKNIGHT", category = "defensive" },
   { id = 55233, name = "Vampiric Blood", class = "DEATHKNIGHT", category = "defensive" },
@@ -114,6 +117,7 @@ MDT.presetTextSpells = {
   { id = 23920, name = "Spell Reflection", class = "WARRIOR", category = "defensive" },
   { id = 2565, name = "Shield Block", class = "WARRIOR", category = "defensive" },
   { id = 190456, name = "Ignore Pain", class = "WARRIOR", category = "defensive" },
+
   { id = 221562, name = "Asphyxiate", class = "DEATHKNIGHT", category = "cc" },
   { id = 207167, name = "Blinding Sleet", class = "DEATHKNIGHT", category = "cc" },
   { id = 108199, name = "Gorefiend's Grasp", class = "DEATHKNIGHT", category = "cc" },
@@ -181,6 +185,7 @@ MDT.presetTextSpells = {
   { id = 107570, name = "Storm Bolt", class = "WARRIOR", category = "cc" },
   { id = 5246, name = "Intimidating Shout", class = "WARRIOR", category = "cc" },
   { id = 12323, name = "Piercing Howl", class = "WARRIOR", category = "cc" },
+
   { id = 47528, name = "Mind Freeze", class = "DEATHKNIGHT", category = "interrupt" },
   { id = 183752, name = "Disrupt", class = "DEMONHUNTER", category = "interrupt" },
   { id = 106839, name = "Skull Bash", class = "DRUID", category = "interrupt" },
@@ -199,6 +204,7 @@ MDT.presetTextSpells = {
   { id = 89766, name = "Axe Toss", class = "WARLOCK", category = "interrupt" },
   { id = 6552, name = "Pummel", class = "WARRIOR", category = "interrupt" },
   { id = 386071, name = "Disrupting Shout", class = "WARRIOR", category = "interrupt" },
+
   { id = 278326, name = "Consume Magic", class = "DEMONHUNTER", category = "dispel" },
   { id = 88423, name = "Nature's Cure", class = "DRUID", category = "dispel" },
   { id = 2782, name = "Remove Corruption", class = "DRUID", category = "dispel" },

@@ -22,23 +22,21 @@ local function getCrossAxisInsets(frame, barSize, barAlign)
 		return 0, total
 	elseif( barAlign == "END" ) then
 		return total, 0
-	else -- CENTER
+	else
 		return total / 2, total / 2
 	end
 end
 
 function IncHeal:OnEnable(frame)
 	frame.incHeal = frame.incHeal or ShadowUF.Units:CreateBar(frame)
-	-- First enable can precede any layout pass, the first PositionBar still has to anchor
+
 	frame.incHeal.anchorsDirty = true
 
-	-- Create the shared calculator once per frame
 	if( not frame.healCalc ) then
 		frame.healCalc = CreateUnitHealPredictionCalculator()
-		frame.healCalc:SetHealAbsorbMode(1) -- Total: no cross-reduction between heals and heal absorbs
+		frame.healCalc:SetHealAbsorbMode(1)
 	end
 
-	-- All prediction events — shared calculator populated once per frame via GetTime() guard
 	frame:RegisterUnitEvent("UNIT_MAXHEALTH", self, "UpdateFrame")
 	frame:RegisterUnitEvent("UNIT_HEALTH", self, "UpdateFrame")
 	frame:RegisterUnitEvent("UNIT_HEAL_PREDICTION", self, "UpdateFrame")
@@ -55,7 +53,6 @@ function IncHeal:OnDisable(frame)
 	self:CancelSafetyTicker(frame)
 end
 
--- Populate the shared calculator — called once per frame across all 3 modules
 function IncHeal:PopulateCalculator(frame)
 	local calc = frame.healCalc
 	if( not calc ) then return false end
@@ -76,8 +73,6 @@ function IncHeal:PopulateCalculator(frame)
 	return true
 end
 
--- Safety ticker: forces periodic recalculation while any prediction bar is visible.
--- Catches stale data when WoW events don't fire (e.g. HoT expiry out of combat).
 function IncHeal:EnsureSafetyTicker(frame)
 	if( frame.healSafetyTicker ) then return end
 	frame.healSafetyTicker = C_Timer.NewTicker(0.5, function()
@@ -87,7 +82,7 @@ function IncHeal:EnsureSafetyTicker(frame)
 			return
 		end
 		frame.healCalcTime = nil
-		-- The poll stands in for an event so the bars ease toward the refreshed amount instead of snapping
+
 		local m = ShadowUF.modules
 		if( frame.incHeal and frame.incHeal.total ) then m.incHeal:UpdateFrame(frame, "SAFETY_TICK") end
 		if( frame.healAbsorb and frame.healAbsorb.total ) then m.healAbsorb:UpdateFrame(frame, "SAFETY_TICK") end
@@ -107,11 +102,10 @@ end
 
 function IncHeal:OnLayoutApplied(frame)
 	local bar = frame[self.frameKey]
-	-- Set before the visibility early-return so a later visibility flip still re-anchors, incAbsorb/healAbsorb inherit this and key off their own frameKey
+
 	if( bar ) then bar.anchorsDirty = true end
 	if( not frame.visibility[self.frameKey] or not frame.visibility.healthBar ) then return end
 
-	-- Reset state
 	bar.total = nil
 
 	local barSize = ShadowUF.db.profile.units[frame.unitType][self.frameKey].barSize or 1.0
@@ -131,7 +125,6 @@ function IncHeal:OnLayoutApplied(frame)
 	local anchorMode = ShadowUF.db.profile.units[frame.unitType][self.frameKey].anchorMode or "healthBar"
 	local cap = ShadowUF.db.profile.units[frame.unitType][self.frameKey].cap or 1.30
 
-	-- Set frame level for healthBar mode (depends on health bar transparency)
 	if( anchorMode == "healthBar" ) then
 		if( ( ShadowUF.db.profile.units[frame.unitType].healthBar.invert and ShadowUF.db.profile.bars.backgroundAlpha == 0 ) or ( not ShadowUF.db.profile.units[frame.unitType].healthBar.invert and ShadowUF.db.profile.bars.alpha == 1 ) ) then
 			bar:SetFrameLevel(frame.topFrameLevel + 5 - self.frameLevelMod)
@@ -140,7 +133,6 @@ function IncHeal:OnLayoutApplied(frame)
 		end
 	end
 
-	-- Pre-create and configure overflow elements for healthBarOverflow mode
 	if( anchorMode == "healthBarOverflow" ) then
 		local overflowKey = self.frameKey .. "Overflow"
 		if( not frame[overflowKey] ) then
@@ -154,7 +146,6 @@ function IncHeal:OnLayoutApplied(frame)
 			frame[clipKey] = clip
 		end
 
-		-- Static properties (only change on layout, not per-update)
 		local overflowBar = frame[overflowKey]
 		overflowBar:SetStatusBarTexture(ShadowUF.Layout.mediaPath.statusbar)
 		overflowBar:SetStatusBarColor(ShadowUF.db.profile.healthColors[self.colorKey].r,
@@ -167,7 +158,6 @@ function IncHeal:OnLayoutApplied(frame)
 	end
 end
 
--- Bar toggles (cast bar, class bars, totems) resize the health bar through PositionWidgets without a layout pass, the numeric cropper geometry has to follow
 function IncHeal:OnLayoutWidgets(frame)
 	local bar = frame[self.frameKey]
 	if( not bar ) then return end
@@ -179,8 +169,6 @@ function IncHeal:PositionBar(frame, incAmount, maxHealth, event)
 	local bar = frame[self.frameKey]
 	local calc = frame.healCalc
 
-	-- The bar never hides, an empty amount sits at zero and draws nothing, which is all the secret path can do anyway
-	-- The plain test only gates the safety ticker, health values are integers so a sub-1 residual is never a real heal
 	local tracking = true
 	if( calc and not calc:HasSecretValues() and ( incAmount < 1 or maxHealth <= 0 ) ) then
 		tracking = false
@@ -212,16 +200,15 @@ function IncHeal:PositionBar(frame, incAmount, maxHealth, event)
 	end
 end
 
--- Overlay mode: reverse fill overlay on the health texture
 function IncHeal:PositionBarOverlayMode(frame, bar, incAmount, maxHealth, interpolation)
-	-- anchors sit on the health texture object and track the fill on their own
+
 	if( bar.anchorsDirty ) then
-		-- Hide cropper and overflow if they exist
+
 		if( bar.cropper ) then bar.cropper:Hide() end
 		if( frame[self.frameKey .. "Overflow"] ) then frame[self.frameKey .. "Overflow"]:Hide() end
 		if( frame[self.frameKey .. "OverflowClip"] ) then frame[self.frameKey .. "OverflowClip"]:Hide() end
 		local healthTexture = frame.healthBar:GetStatusBarTexture()
-		-- Keep anchorsDirty set so the next update retries the anchor pass
+
 		if( not healthTexture ) then bar:Hide(); return end
 
 		bar:SetParent(frame.healthBar)
@@ -247,21 +234,18 @@ function IncHeal:PositionBarOverlayMode(frame, bar, incAmount, maxHealth, interp
 	bar:SetValue(incAmount, interpolation)
 end
 
--- Health bar with overflow: forward fill for missing health, reverse overlay for overflow
 function IncHeal:PositionBarHealthOverflowMode(frame, bar, incAmount, maxHealth, interpolation)
 	if( bar.anchorsDirty ) then
 		local healthTexture = frame.healthBar:GetStatusBarTexture()
-		-- Keep anchorsDirty set so the next update retries the anchor pass
+
 		if( not healthTexture ) then bar:Hide(); return end
 
 		local cfg = ShadowUF.db.profile.units[frame.unitType][self.frameKey]
 		local startInset, endInset = getCrossAxisInsets(frame, cfg.barSize, cfg.barAlign)
 
-		-- === FORWARD BAR (standard healthBar cap=1.0) ===
 		bar:SetParent(frame.healthBar)
 		bar:SetReverseFill(frame.healthBar:GetReverseFill())
 
-		-- Create cropper if needed (caps forward fill to frame bounds)
 		local cropper = ensureCropper(bar, frame.healthBar)
 		cropper:Show()
 		cropper:SetFrameLevel(frame.topFrameLevel + 5 - self.frameLevelMod)
@@ -291,7 +275,6 @@ function IncHeal:PositionBarHealthOverflowMode(frame, bar, incAmount, maxHealth,
 			cropper:SetPoint("LEFT", frame.healthBar, "LEFT", startInset, 0)
 		end
 
-		-- Bar fills inside cropper (forward direction, capped at frame edge)
 		bar:SetParent(cropper)
 		bar:ClearAllPoints()
 		if( frame.healthBar:GetOrientation() == "HORIZONTAL" ) then
@@ -314,11 +297,10 @@ function IncHeal:PositionBarHealthOverflowMode(frame, bar, incAmount, maxHealth,
 			bar:SetPoint("RIGHT", cropper, "RIGHT", 0, 0)
 		end
 
-		-- === OVERFLOW BAR geometry (reverse fill clipped to health texture zone) ===
 		local overflowBar = frame[self.frameKey .. "Overflow"]
 		local clipFrame = frame[self.frameKey .. "OverflowClip"]
 		if( overflowBar and clipFrame ) then
-			-- ClipFrame covers only the health texture zone
+
 			clipFrame:ClearAllPoints()
 			if( frame.healthBar:GetOrientation() == "HORIZONTAL" ) then
 				clipFrame:SetPoint("TOPLEFT", healthTexture, "TOPLEFT", 0, -startInset)
@@ -330,7 +312,6 @@ function IncHeal:PositionBarHealthOverflowMode(frame, bar, incAmount, maxHealth,
 			clipFrame:SetFrameLevel(frame.topFrameLevel + 5 - self.frameLevelMod)
 			clipFrame:Show()
 
-			-- Overflow bar: clipped to health zone (static setup done in OnLayoutApplied)
 			overflowBar:SetParent(clipFrame)
 			overflowBar:ClearAllPoints()
 			if( frame.healthBar:GetOrientation() == "HORIZONTAL" ) then
@@ -345,7 +326,6 @@ function IncHeal:PositionBarHealthOverflowMode(frame, bar, incAmount, maxHealth,
 		bar.anchorsDirty = nil
 	end
 
-	-- SetMinMaxValues/SetValue accept secrets natively
 	bar:SetMinMaxValues(0, maxHealth, interpolation)
 	bar:SetValue(incAmount, interpolation)
 
@@ -355,14 +335,13 @@ function IncHeal:PositionBarHealthOverflowMode(frame, bar, incAmount, maxHealth,
 
 	overflowBar:SetMinMaxValues(0, maxHealth, interpolation)
 	overflowBar:SetValue(incAmount, interpolation)
-	-- The other anchor modes hide it in their anchor pass, so it is re-shown here without a layout pass
+
 	overflowBar:Show()
 end
 
--- Frame anchor mode: fill from chosen frame edge, real values
 function IncHeal:PositionBarFrameMode(frame, bar, incAmount, maxHealth, interpolation)
 	if( bar.anchorsDirty ) then
-		-- Hide cropper and overflow if they exist
+
 		if( bar.cropper ) then bar.cropper:Hide() end
 		if( frame[self.frameKey .. "Overflow"] ) then frame[self.frameKey .. "Overflow"]:Hide() end
 		if( frame[self.frameKey .. "OverflowClip"] ) then frame[self.frameKey .. "OverflowClip"]:Hide() end
@@ -386,18 +365,15 @@ function IncHeal:PositionBarFrameMode(frame, bar, incAmount, maxHealth, interpol
 		bar.anchorsDirty = nil
 	end
 
-	-- Real values — secrets accepted natively by SetMinMaxValues/SetValue
 	bar:SetMinMaxValues(0, maxHealth, interpolation)
 	bar:SetValue(incAmount, interpolation)
 end
 
--- Health bar anchor mode: forward fill from health edge with cropper cap
 function IncHeal:PositionBarHealthMode(frame, bar, incAmount, maxHealth, interpolation)
 	if( bar.anchorsDirty ) then
 		bar:ClearAllPoints()
 		bar:SetReverseFill(frame.healthBar:GetReverseFill())
 
-		-- Hide overflow elements if they exist
 		if( frame[self.frameKey .. "Overflow"] ) then frame[self.frameKey .. "Overflow"]:Hide() end
 		if( frame[self.frameKey .. "OverflowClip"] ) then frame[self.frameKey .. "OverflowClip"]:Hide() end
 
@@ -405,7 +381,7 @@ function IncHeal:PositionBarHealthMode(frame, bar, incAmount, maxHealth, interpo
 		local cap = cfg.cap or 1.30
 		local startInset, endInset = getCrossAxisInsets(frame, cfg.barSize, cfg.barAlign)
 		local healthTexture = frame.healthBar:GetStatusBarTexture()
-		-- Keep anchorsDirty set so the next update retries the anchor pass
+
 		if( not healthTexture ) then
 			bar:Hide()
 			return
@@ -481,7 +457,6 @@ function IncHeal:PositionBarHealthMode(frame, bar, incAmount, maxHealth, interpo
 		bar.anchorsDirty = nil
 	end
 
-	-- SetMinMaxValues/SetValue accept secrets natively (AllowedWhenTainted)
 	bar:SetMinMaxValues(0, maxHealth, interpolation)
 	bar:SetValue(incAmount, interpolation)
 end
@@ -499,7 +474,6 @@ function IncHeal:UpdateFrame(frame, event)
 	local amount = calc:GetTotalIncomingHeals()
 	local maxHealth = calc:GetMaximumHealth()
 
-	-- Stack heal absorbs into incoming heals for healthBar/healthBarOverflow modes
 	local anchorMode = ShadowUF.db.profile.units[frame.unitType][self.frameKey].anchorMode or "healthBar"
 	if( anchorMode ~= "overlay" and frame.visibility.healAbsorb and not calc:HasSecretValues() ) then
 		amount = amount + calc:GetTotalHealAbsorbs()

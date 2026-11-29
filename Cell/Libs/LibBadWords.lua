@@ -1,3 +1,4 @@
+
 local MAJOR, MINOR = "LibBadWords", 1
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end

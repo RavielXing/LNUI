@@ -1,6 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
   <Script file="common.lua"/>
-  <!-- Eastern Kingdoms -->
+
   <Script file="zones\eastern_kingdoms\arathi_highlands.lua"/>
   <Script file="zones\eastern_kingdoms\badlands.lua"/>
   <Script file="zones\eastern_kingdoms\blasted_lands.lua"/>
@@ -25,7 +25,7 @@
   <Script file="zones\eastern_kingdoms\westfall.lua"/>
   <Script file="zones\eastern_kingdoms\wetlands.lua"/>
   <Script file="zones\eastern_kingdoms\zul_gurub.lua"/>
-  <!-- Kalimdor -->
+
   <Script file="zones\kalimdor\ashenvale.lua"/>
   <Script file="zones\kalimdor\azshara.lua"/>
   <Script file="zones\kalimdor\azuremyst_isle_exodar.lua"/>
@@ -48,6 +48,6 @@
   <Script file="zones\kalimdor\thousand_needles.lua"/>
   <Script file="zones\kalimdor\ungoro_crater.lua"/>
   <Script file="zones\kalimdor\winterspring.lua"/>
-  <!-- -->
+
   <Script file="zones\skyriding_races.lua"/>
 </Ui>

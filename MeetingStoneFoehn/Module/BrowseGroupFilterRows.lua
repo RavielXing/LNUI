@@ -1,20 +1,21 @@
--- 赛季和职业面板上的新过滤行：人数区间、嗜血/逃兵勾选、队长评分框，以及重置、嗜血红字、主面板职责开关的接管置灰。
+-- 大秘境、团本、PVP面板上的过滤行：人数区间、嗜血/逃兵勾选、队长评分框，以及重置、嗜血红字、主面板职责开关的接管置灰。
 -- 只定义BrowsePanel的方法；面板骨架在BrowseSeasonPanel.lua。
 BuildEnv(...)
 
 local BrowsePanel = Addon:GetModule('BrowsePanel')
+local Profile = Addon:GetModule('Profile')
 
 -- 跟BrowseSeasonPanel.lua共用的尺寸，在那边定（BrowsePanel.SeasonLayout），这里取成局部。
 local Layout = BrowsePanel.SeasonLayout
 local CONTENT_MARGIN = Layout.CONTENT_MARGIN
-local DUNGEON_COLUMN_WIDTH = Layout.DUNGEON_COLUMN_WIDTH
+local DUNGEON_EXTRA_LEFT = Layout.DUNGEON_EXTRA_LEFT
 local CHECK_TEXT_LEFT = Layout.CHECK_TEXT_LEFT
 
--- 新过滤行的行距：行高22，留4的空。
+-- 过滤行的行距：行高22，留4的空。
 local EXTRA_ROW_HEIGHT = 26
 
--- 三个面板上的新过滤行。人数三行都有；嗜血、逃兵、队长大秘境评分只在大秘境，队长PVP评分只在PVP。团本的BOSS过滤不是这种行，见BuildRaidBossBlock。
--- “过滤已拒绝队伍”在通用过滤面板上（BrowsePanel.lua），这两个面板没有。
+-- 三个面板上的过滤行。人数三行都有；同职过滤、嗜血、逃兵、队长大秘境评分只在大秘境，队长PVP评分只在PVP。团本的BOSS过滤不是这种行，见BuildRaidBossBlock。
+-- “过滤已拒绝队伍”在通用过滤面板上（BrowsePanel.lua），这几个面板没有。
 -- 跟着面板一起建（大秘境名单到了整个面板重建时也重建），值都从存档读，重建不丢。
 -- 这些行不进FilterChecks：团队副本模式下FilterChecks整个藏掉，这些行由各自的extra框管显隐。
 local ROLE_ROW_TEXT = { tank = L['坦克人数'], healer = L['治疗人数'], damage = L['输出人数'] }
@@ -57,7 +58,8 @@ local function AddRangeRow(self, extra, key, field, text, maxValue, tooltip)
     return row
 end
 
-local function AddCheckRow(self, extra, text, checked, onChanged, tooltip)
+-- 勾选行。onChanged拿到新的勾选状态，写存档、刷列表都归它（各行的存档和刷新路子不一样，见BuildDungeonExtra）。
+local function AddCheckRow(extra, text, checked, onChanged, tooltip)
     local box = Addon:GetClass('CheckBox'):New(extra)
     box:SetHeight(20)
     box:SetPoint('TOPLEFT', 0, -#extra.rows * EXTRA_ROW_HEIGHT - 1)
@@ -70,7 +72,6 @@ local function AddCheckRow(self, extra, text, checked, onChanged, tooltip)
     box.Check:SetTooltip(text, tooltip)
     box:SetCallback('OnChanged', function(b)
         onChanged(b.Check:GetChecked() and true or false)
-        self:OnGroupFilterChanged()
     end)
     table.insert(extra.rows, box)
     return box
@@ -167,21 +168,28 @@ local function AddScoreBox(self, extra, key, text)
     extra:SetHeight(#extra.rows * EXTRA_ROW_HEIGHT + SCORE_BOX_HEIGHT)
 end
 
--- 大秘境面板右边那列，从副本列右边开始。
+-- 大秘境面板右边那列，从副本列右边隔COLUMN_GAP开始，顶边跟正选/反向那行对齐（右列没有这一行，从内容顶开始用满那块空）。
 function BrowsePanel:BuildDungeonExtra()
     local panel = self.SeasonFilterPanel
     local extra = CreateFrame('Frame', nil, panel.Inset)
     extra.rows = {}
-    extra:SetPoint('TOPLEFT', CONTENT_MARGIN + DUNGEON_COLUMN_WIDTH, -CONTENT_MARGIN)
+    extra:SetPoint('TOPLEFT', DUNGEON_EXTRA_LEFT, -CONTENT_MARGIN)
     extra:SetPoint('TOPRIGHT', -CONTENT_MARGIN, -CONTENT_MARGIN)
     AddRoleRows(self, extra, GroupFilter.DUNGEON, 5)
+    -- 同职过滤是账号级开关（存档根FILTER_JOB），不在GroupFilter那组配置里，面板重置也不动它。
+    -- 写Profile会发MEETINGSTONE_EXTRA_CHANGED，列表由BrowsePanel收了去刷，这里不再刷一遍。
+    extra.JobRow = AddCheckRow(extra, L['同职过滤'], Profile:GetExtra('FILTER_JOB'), function(checked)
+        Profile:SetExtra('FILTER_JOB', checked)
+    end, format(L['五人副本时，隐藏已有同职责%s的队伍'], UnitClass('player')))
     local config = GroupFilter.GetConfig(GroupFilter.DUNGEON)
-    extra.LustRow = AddCheckRow(self, extra, L['过滤无嗜血/英勇队伍'], config.lustOn, function(checked)
+    extra.LustRow = AddCheckRow(extra, L['过滤无嗜血/英勇队伍'], config.lustOn, function(checked)
         GroupFilter.GetConfig(GroupFilter.DUNGEON).lustOn = checked
+        self:OnGroupFilterChanged()
     end, L['按成员职业判断（萨满、法师、猎人、唤魔师），不代表一定开得出。成员读不到时不隐藏。'])
     -- 逃兵这行没有职业互斥，不需要嗜血那种标红。
-    extra.LeaverRow = AddCheckRow(self, extra, L['过滤有逃兵队伍'], config.leaverOn, function(checked)
+    extra.LeaverRow = AddCheckRow(extra, L['过滤有逃兵队伍'], config.leaverOn, function(checked)
         GroupFilter.GetConfig(GroupFilter.DUNGEON).leaverOn = checked
+        self:OnGroupFilterChanged()
     end, L['队里有人带逃兵标记（暴雪的逃跑者）就不显示，跟“特殊”列那个图标同一个判断。只管地下城；成员读不到时不隐藏。'])
     FinishExtra(extra)
     AddScoreBox(self, extra, GroupFilter.DUNGEON, L['队长大秘境评分'])
@@ -291,7 +299,7 @@ function BrowsePanel:UpdateLustWarning()
         L['按成员职业判断（萨满、法师、猎人、唤魔师），不代表一定开得出。成员读不到时不隐藏。'])
 end
 
--- 主面板“坦克”“治疗”“输出”三个开关：当前分类的新面板上开着同一职责的人数区间时置灰，
+-- 主面板“坦克”“治疗”“输出”三个开关：当前分类的赛季面板上开着同一职责的人数区间时置灰，
 -- 判定也不算它们（CheckJobsFilter的takeover），存档里的勾选不动。三项都被接管时“多选-或”没有作用对象，也置灰。
 local TAKEOVER_SWITCHES = {
     { role = 'TANK', db = 'FILTER_TANK', field = 'tank' },

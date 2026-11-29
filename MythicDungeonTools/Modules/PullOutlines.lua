@@ -2,6 +2,7 @@ local _, MDT = ...
 local tinsert, tremove = table.insert, table.remove
 
 local DIM = 0.4
+
 local TOP_SUBLEVEL = 7
 
 function MDT:PullTone(r, g, b, bright)
@@ -10,48 +11,38 @@ function MDT:PullTone(r, g, b, bright)
   return r + (fill[1] - r) * DIM, g + (fill[2] - g) * DIM, b + (fill[3] - b) * DIM
 end
 
-local function is_lower_left(a, b)
-  if a[1] < b[1] then return true end
-  if a[1] > b[1] then return false end
-  if a[2] < b[2] then return true end
-  if a[2] > b[2] then return true end
-  return false
+local function cross(o, a, b)
+  return (a[1] - o[1]) * (b[2] - o[2]) - (a[2] - o[2]) * (b[1] - o[1])
 end
 
-local function is_left_of(a, b, c)
-  local u1 = b[1] - a[1]
-  local v1 = b[2] - a[2]
-  local u2 = c[1] - a[1]
-  local v2 = c[2] - a[2]
-  return u1 * v2 - v1 * u2 < 0
+local function by_x_then_y(a, b)
+  if a[1] ~= b[1] then return a[1] < b[1] end
+  return a[2] < b[2]
 end
 
 local function convex_hull(pts)
   if not pts or #pts == 0 then return end
-  local lower_left = 1
-  for i = 2, #pts do
-    if not pts[i][1] or not pts[lower_left][1] then return end
-    if is_lower_left(pts[i], pts[lower_left]) then lower_left = i end
+  local sorted = {}
+  for i, p in ipairs(pts) do
+    if not p[1] or not p[2] then return end
+    sorted[i] = p
   end
+  table.sort(sorted, by_x_then_y)
+  local n = #sorted
+  if n < 3 then return sorted end
 
   local hull = {}
-  local final = 1
-  local tries = 0
-  repeat
-    table.insert(hull, lower_left)
-    final = 1
-    for j = 2, #pts do
-      if lower_left == final or is_left_of(pts[lower_left], pts[final], pts[j]) then final = j end
-    end
-    lower_left = final
-    tries = tries + 1
-  until final == hull[1] or tries > 100
-
-  local hullpts = {}
-  for _, index in ipairs(hull) do
-    table.insert(hullpts, pts[index])
+  for i = 1, n do
+    while #hull >= 2 and cross(hull[#hull - 1], hull[#hull], sorted[i]) <= 0 do hull[#hull] = nil end
+    hull[#hull + 1] = sorted[i]
   end
-  return hullpts
+  local lowerSize = #hull + 1
+  for i = n - 1, 1, -1 do
+    while #hull >= lowerSize and cross(hull[#hull - 1], hull[#hull], sorted[i]) <= 0 do hull[#hull] = nil end
+    hull[#hull + 1] = sorted[i]
+  end
+  hull[#hull] = nil
+  return hull
 end
 
 local function centroid(pts)
@@ -189,6 +180,7 @@ function MDT:DrawHull(vertices, pullColor, pullIdx)
   local sizeMultiplier = 0.8
   local hull = convex_hull(vertices)
   if hull then
+
     hull = expand_polygon(hull, 30)
     hull = convex_hull(hull)
     if not hull then return end
@@ -196,6 +188,7 @@ function MDT:DrawHull(vertices, pullColor, pullIdx)
       local a = hull[i]
       local b = hull[1]
       if i ~= #hull then b = hull[i + 1] end
+
       MDT:DrawHullLine(a[1], a[2], b[1], b[2], sizeMultiplier * 3 * (MDT.scaleMultiplier[MDT:GetDB().currentDungeonIdx] or 1), pullColor, isCurrent,
         true, pullIdx % 15 - 8, 1, pullIdx)
     end
@@ -232,9 +225,11 @@ local function getPullsToDraw(newPulls)
   end
 
   for pullIdx, pull in pairs(newPulls) do
+
     if not previousPulls[pullIdx] then
       changedPulls[pullIdx] = pull
     else
+
       local changed = false
       for enemyIdx, clones in pairs(pull) do
         if type(enemyIdx) == "number" then
@@ -261,13 +256,16 @@ local function getPullsToDraw(newPulls)
       if changed then
         changedPulls[pullIdx] = pull
       end
+
     end
   end
 
   for pullIdx, pull in pairs(previousPulls) do
+
     if not newPulls[pullIdx] then
       removedPulls[pullIdx] = true
     else
+
       for enemyIdx, clones in pairs(pull) do
         if type(enemyIdx) == "number" then
           if newPulls[pullIdx][enemyIdx] then
@@ -298,6 +296,7 @@ end
 function MDT:DrawAllHulls(pulls, force)
   MDT:CancelAsync("DrawAllHulls")
   MDT:Async(function()
+
     local preset = MDT:GetCurrentPreset()
     pulls = pulls or preset.value.pulls
     local pullsToDraw, removedPulls
@@ -324,6 +323,7 @@ function MDT:DrawAllHulls(pulls, force)
       outlines[pullIdx] = MDT:DrawHull(vertices, { r = r, g = g, b = b, a = 1 }, pullIdx)
       coroutine.yield()
     end
+
     MDT:PlacePullLabels(pulls, outlines)
     previousPulls = CopyTable(pulls)
   end, "DrawAllHulls", true)
@@ -334,9 +334,11 @@ function MDT:FindClosestPull(x, y)
   local blips = MDT:GetDungeonEnemyBlips()
   local vertices, hull, center
   local centers = {}
+
   for pullIdx, p in pairs(preset.value.pulls) do
     vertices = getPullVertices(p, blips)
     hull = convex_hull(vertices)
+
     if hull and hull[#hull] then
       if #hull > 2 then
         center = centroid(hull)
@@ -354,6 +356,7 @@ function MDT:FindClosestPull(x, y)
       end
     end
   end
+
   local centerDist = math.huge
   local centerIndex
   for k, center in pairs(centers) do

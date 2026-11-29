@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -578,7 +578,7 @@ L["FILTERS"] = "過濾器"
 L["FIXED"] = "固定"
 L["FIXED_BORDERED"] = "固定邊框"
 L["FIXED_COLOR"] = "固定顏色"
---[[Translation missing --]]
+
 L["FLAGGED"] = "Flagged"
 L["FLASHING"] = "閃爍"
 L["FOCUS"] = "焦點"
@@ -594,9 +594,9 @@ L["FRIENDS_LIST"] = "好友列表"
 L["FROM_YOU"] = "來自你"
 L["GENERAL"] = "一般"
 L["GLOBAL_SCALE"] = "全局縮放"
---[[Translation missing --]]
+
 L["GROUP"] = "Group"
---[[Translation missing --]]
+
 L["GROUPED"] = "Grouped"
 L["GUARDIANS"] = "守衛"
 L["GUILD"] = "公會"
@@ -722,7 +722,7 @@ L["PURGEABLE"] = "可淨化"
 L["PURGEABLE_COLOR"] = "可淨化顏色"
 L["PVP"] = "PvP"
 L["PVP_FLAG_CARRIER"] = "PvP持旗者"
---[[Translation missing --]]
+
 L["PVP_FLAGGED"] = "PvP Flagged"
 L["QUEST"] = "任務"
 L["QUEST_OBJECTIVE"] = "任務目標"
@@ -736,7 +736,7 @@ L["RARITY"] = "稀有性"
 L["RAW"] = "原始數據"
 L["REACTION"] = "陣營"
 L["READY"] = "就緒"
---[[Translation missing --]]
+
 L["RECENT_PLAYER"] = "Recent Player"
 L["REGIONS"] = "區域"
 L["RESTING"] = "休息"
@@ -751,7 +751,7 @@ L["SCALED"] = "縮放"
 L["SCREEN_BOTTOM_INSET"] = "螢幕底部嵌入"
 L["SCREEN_TOP_INSET"] = "螢幕頂部嵌入"
 L["SHOW_ALL"] = "全部顯示"
---[[Translation missing --]]
+
 L["SHOW_FIRST_NAME_ONLY"] = "Show first name only"
 L["SHOW_FRACTIONS"] = "顯示陣營"
 L["SHOW_FRIENDLY_IN_INSTANCES"] = "在副本中顯示友方"
@@ -760,7 +760,7 @@ L["SHOW_LONG_DURATION_AURAS"] = "顯示持續時間較長的光環"
 L["SHOW_MODIFIERS_BRACKETS_EXAMPLES"] = "顯示修飾符 (R/B/+/-)"
 L["SHOW_NAMEPLATES_ONLY_IF_NEEDED"] = "只在需要時顯示名條"
 L["SHOW_ON_INTERRUPT"] = "打斷時顯示"
---[[Translation missing --]]
+
 L["SHOW_ONLY_FOR_PVP_FLAGGED"] = "Show only for PvP flagged"
 L["SHOW_ONLY_IN_OPEN_WORLD"] = "只在開放世界中顯示"
 L["SHOW_OUTLINE"] = "顯示描線"
@@ -843,7 +843,7 @@ L["VISUAL"] = "視覺"
 L["WARNING"] = "警告"
 L["WHAT_TO_EXPORT"] = "要匯出什麼？"
 L["WHEN_ALL_APPLIED"] = "當全部應用時"
---[[Translation missing --]]
+
 L["WHEN_MISSING"] = "When missing"
 L["WHEN_NONE_APPLIED"] = "當都沒應用時"
 L["WIDTH"] = "寬度"
@@ -851,7 +851,6 @@ L["WIDTH_RESTRICTION"] = "寬度限制"
 L["WORLD"] = "世界"
 L["WORLD_BOSS"] = "世界首領"
 L["X_AURAS"] = "%d 光環"
-
 
 local L = Locales.zhCN
 L["ABBREVIATE_LARGE_VALUES"] = "缩写大数值"
@@ -993,7 +992,7 @@ L["FILTERS"] = "过滤器"
 L["FIXED"] = "固定"
 L["FIXED_BORDERED"] = "固定边框"
 L["FIXED_COLOR"] = "固定颜色"
---[[Translation missing --]]
+
 L["FLAGGED"] = "Flagged"
 L["FLASHING"] = "闪烁"
 L["FOCUS"] = "焦点"
@@ -1009,9 +1008,9 @@ L["FRIENDS_LIST"] = "好友列表"
 L["FROM_YOU"] = "来自你"
 L["GENERAL"] = "设置"
 L["GLOBAL_SCALE"] = "全局缩放"
---[[Translation missing --]]
+
 L["GROUP"] = "Group"
---[[Translation missing --]]
+
 L["GROUPED"] = "Grouped"
 L["GUARDIANS"] = "守护者"
 L["GUILD"] = "公会"
@@ -1137,7 +1136,7 @@ L["PURGEABLE"] = "可驱散"
 L["PURGEABLE_COLOR"] = "可驱散颜色"
 L["PVP"] = "PvP"
 L["PVP_FLAG_CARRIER"] = "PvP 持旗者"
---[[Translation missing --]]
+
 L["PVP_FLAGGED"] = "PvP Flagged"
 L["QUEST"] = "任务"
 L["QUEST_OBJECTIVE"] = "任务目标"
@@ -1151,7 +1150,7 @@ L["RARITY"] = "稀有程度"
 L["RAW"] = "原始数值"
 L["REACTION"] = "阵营"
 L["READY"] = "就绪"
---[[Translation missing --]]
+
 L["RECENT_PLAYER"] = "Recent Player"
 L["REGIONS"] = "区域"
 L["RESTING"] = "休息"
@@ -1166,7 +1165,7 @@ L["SCALED"] = "缩放数值"
 L["SCREEN_BOTTOM_INSET"] = "屏幕底部内边距"
 L["SCREEN_TOP_INSET"] = "屏幕顶部内边距"
 L["SHOW_ALL"] = "显示全部"
---[[Translation missing --]]
+
 L["SHOW_FIRST_NAME_ONLY"] = "Show first name only"
 L["SHOW_FRACTIONS"] = "显示小数"
 L["SHOW_FRIENDLY_IN_INSTANCES"] = "在副本中显示友方姓名板"
@@ -1175,7 +1174,7 @@ L["SHOW_LONG_DURATION_AURAS"] = "显示持续时间较长的光环"
 L["SHOW_MODIFIERS_BRACKETS_EXAMPLES"] = "显示修饰符（R/B/+/-）"
 L["SHOW_NAMEPLATES_ONLY_IF_NEEDED"] = "仅在需要时显示姓名板"
 L["SHOW_ON_INTERRUPT"] = "打断时显示"
---[[Translation missing --]]
+
 L["SHOW_ONLY_FOR_PVP_FLAGGED"] = "Show only for PvP flagged"
 L["SHOW_ONLY_IN_OPEN_WORLD"] = "仅在世界显示"
 L["SHOW_OUTLINE"] = "显示轮廓"
@@ -1258,7 +1257,7 @@ L["VISUAL"] = "外观"
 L["WARNING"] = "警告"
 L["WHAT_TO_EXPORT"] = "需要导出什么？"
 L["WHEN_ALL_APPLIED"] = "全部生效时"
---[[Translation missing --]]
+
 L["WHEN_MISSING"] = "When missing"
 L["WHEN_NONE_APPLIED"] = "均未生效时"
 L["WIDTH"] = "宽度"

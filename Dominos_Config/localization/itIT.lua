@@ -1,4 +1,3 @@
---[[Dominos Config Localization - Italian]]
 
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'itIT')
 if not L then return end
@@ -41,16 +40,11 @@ L.State_CTRLSHIFT = CTRL_KEY_TEXT .. '-' .. SHIFT_KEY_TEXT
 L.State_CTRLALT = CTRL_KEY_TEXT .. '-ALT'
 L.State_CTRLALTSHIFT = CTRL_KEY_TEXT .. '-ALT-' .. SHIFT_KEY_TEXT
 
---totems
 L.ShowTotems = 'Mostra i Totem'
 L.ShowTotemRecall = 'Mostra Richiamo'
 
---extra bar
 L.ExtraBarShowBlizzardTexture = 'Mostra Texture di Blizzard'
 
---general settings panel
-
---profile settings panel
 L.ResetProfile = 'Reset del Profilo...'
 L.CopyProfile = 'Copia il Profilo...'
 L.Width = 'Larghezza'

@@ -1,3 +1,4 @@
+
 local Cell = select(2, ...)
 _G.Cell = Cell
 
@@ -24,6 +25,11 @@ Cell.MIN_INDICATORS_VERSION = 275
 Cell.MIN_DEBUFFS_VERSION = 275
 Cell.MIN_QUICKASSIST_VERSION = 275
 
+-- fix from MiliUI: 原本看的是全域 debugMode，整個套組沒有人設它，所有 F.Debug 都是死的。
+-- 改接除錯主控台（Modules/General/DebugConsole.lua）的「其他」分類。
+-- 有明確歸屬的呼叫點直接寫 F.Log("<分類>", ...)；table 參數只記 "<table>"，不再 dump；
+-- 不再執行 function 參數。
+-- F.Log 先放一支空的佔位，主控台那支檔案載入後會蓋掉；萬一它沒載入，呼叫點也不會因此報錯。
 function F.Log() end
 
 function F.Debug(...)
@@ -84,7 +90,7 @@ function F.UpdateLayout(layoutGroupType)
 end
 
 local bgMaxPlayers = {
-    [2197] = 40,
+    [2197] = 40, -- 科尔拉克的复仇
 }
 
 local instanceType
@@ -445,6 +451,9 @@ function eventFrame:ADDON_LOADED(arg1)
 
             local specs = {}
             if Cell.isForever then
+                -- fix from MiliUI: 永恆（WoW Forever）沒有專精，GetNumSpecializationsForClassID 這個全域也
+                -- 不存在（Blizzard_DeprecatedSpecialization 不載入）；唯一的「專精」key 是負的 classID，
+                -- 見 UpdateSpecVars
                 tinsert(specs, -Cell.vars.playerClassID)
             else
                 local specID
@@ -469,6 +478,9 @@ function eventFrame:ADDON_LOADED(arg1)
                 end
             end
         end
+        -- fix from MiliUI: 永恆（WoW Forever）的「專精」key 是負的 classID（見 UpdateSpecVars）。在正式服
+        -- 建立、被玩家複製到永恆 WTF 的 CellDB 沒有這個 key，「每個專精獨立設定檔」一開就會對 nil 迭代；
+        -- 這裡補成跟首次啟動一樣的預設（選目標／開選單＋復活術）。
         if Cell.isForever then
             local cc = CellDB["clickCastings"][Cell.vars.playerClass]
             local key = -Cell.vars.playerClassID
@@ -755,6 +767,13 @@ function eventFrame:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
 end
 
 local function UpdateSpecVars()
+    -- fix from MiliUI: 永恆（WoW Forever）沒有專精系統。playerSpecID 是整支 Cell 的存檔 key（點擊施法的
+    -- 分專精設定檔、快速協助、快速施法、版面自動切換），要一個登入當下就拿得到、永遠不變、而且不會跟
+    -- 別的職業撞的數字 → 用負的 classID（正式服的 specID 都是正數，不會撞；CellDB 是整個帳號共用的，
+    -- 快速協助直接拿 specID 當 key，所以不能用 0 這種跨職業共用的值）。名稱／圖示顯示「沒有專精」；
+    -- 角色只信隊伍指派的 UnitGroupRolesAssigned，沒指派就當 DAMAGER —— 主天賦樹推不出可靠的角色
+    -- （德魯伊第三棵在 1.x 是恢復、正式服是守護者），而且全域 GetSpecialization 在永恆是 nil
+    -- （Blizzard_DeprecatedSpecialization 不載入）。指派變了由 PLAYER_ROLES_ASSIGNED 再跑一次。
     if Cell.isForever then
         Cell.vars.playerSpecID = -Cell.vars.playerClassID
         Cell.vars.playerSpecName = L["No Spec"]
@@ -778,7 +797,14 @@ function eventFrame:PLAYER_LOGIN()
     eventFrame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
     eventFrame:RegisterEvent("UI_SCALE_CHANGED")
     if Cell.isForever then
+        -- fix from MiliUI: 永恆沒有專精，playerSpecRole 來自隊伍指派（見 UpdateSpecVars），指派變了要重算
         eventFrame:RegisterEvent("PLAYER_ROLES_ASSIGNED")
+        -- ⚠ 這裡不要主動呼叫 eventFrame:ACTIVE_TALENT_GROUP_CHANGED()。它會當場 Fire("SpecChanged") →
+        -- PreUpdateLayout → F.UpdateLayout，而這個時間點 Cell.vars.groupType／playerNameShort 都還沒設
+        -- （在下面才設），UpdateIndicators 拿 nil 當 activeLayouts 的 key 直接報錯，PLAYER_LOGIN 後半整段
+        -- 跟著不跑（2026-11-05 永恆實機：UnitButton「table index is nil」＋ Nicknames 連鎖報錯）。
+        -- 第一次 UpdateSpecVars 由下面那行無條件的 UpdateSpecVars() 負責（永恆給 playerSpecID = -classID），
+        -- 接著 GROUP_ROSTER_UPDATE(true) 照正式服的順序排版面，不需要另外補事件。
     end
 
     Cell.vars.playerNameShort = GetUnitName("player")
@@ -866,6 +892,10 @@ function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
 
     local spec
     if Cell.isForever then
+        -- fix from MiliUI: 永恆（WoW Forever）沒有專精。全域 GetSpecialization 是 nil
+        -- （Blizzard_DeprecatedSpecialization 不載入），C_SpecializationInfo 版回的是主天賦樹索引、
+        -- 沒點天賦時是 nil；這裡只拿它當「有沒有變」的訊號，nil 收成 0 讓第一次一定跟 prevSpec 不同，
+        -- UpdateSpecVars 才會跑
         local CSI = C_SpecializationInfo
         spec = (CSI and CSI.GetSpecialization and CSI.GetSpecialization()) or 0
     else
@@ -894,9 +924,12 @@ function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
     end
 end
 
+-- fix from MiliUI: 永恆（WoW Forever）專用（PLAYER_LOGIN 只在永恆註冊）。隊伍裡的角色指派變了，
+-- playerSpecRole 跟著變，版面自動切換（依角色）才會換到對的版面。
 function eventFrame:PLAYER_ROLES_ASSIGNED()
     if not Cell.isForever then return end
     if InCombatLockdown() then
+        -- 脫戰後走 ACTIVE_TALENT_GROUP_CHANGED 那條重算；prevSpec 清掉它才會真的跑 UpdateSpecVars
         prevSpec = nil
         checkSpecFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
@@ -928,9 +961,11 @@ function SlashCmdList.CELL(msg, editbox)
         F.FirstRun()
 
     elseif command == "debug" then
+        -- fix from MiliUI: 除錯主控台
         F.ToggleDebugConsole()
 
     elseif command == "aura" then
+        -- fix from MiliUI: 光環容器除錯工具，/cab 的正式入口（/cab 保留當簡寫）
         SlashCmdList["CELLAURACONTAINER"](rawRest)
 
     elseif command == "rescale" then

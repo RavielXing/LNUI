@@ -24,7 +24,7 @@ Addon.Config = { --默认config
 	["MinimapIconAngle"] = 345,
 	["OutputFramePos"] = {"RIGHT", true, "RIGHT", -20, 0},
 	["SetWindowPos"] = {"CENTER", nil, "CENTER", -210, 0},
---	["PreventTrade"] = false,
+
 	["AltList"] = {},
 	["SelectName"] = nil,
 	["LogEverything"] = false,
@@ -48,7 +48,3 @@ Addon.DefaultIgnoreItems = {
 --注册Frames
 Addon.Frame = CreateFrame("Frame", AddonName .. "Frame")
 Addon.Frame:Hide()
---Addon.Panel = CreateFrame("Frame", AddonName .. "Panel")
---Addon.Panel:Hide()
---Addon.ScrollFrame = CreateFrame("ScrollFrame", nil, UIParent, "UIPanelScrollFrameTemplate")
---Addon.ScrollFrame:Hide()

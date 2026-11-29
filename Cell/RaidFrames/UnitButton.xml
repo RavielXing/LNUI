@@ -5,6 +5,7 @@
             <Attribute name="toggleForVehicle" type="boolean" value="true"/>
             <Attribute name="checkselfcast" type="boolean" value="false"/>
             <Attribute name="checkfocuscast" type="boolean" value="false"/>
+
         </Attributes>
         <Scripts>
             <OnLoad>

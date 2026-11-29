@@ -1,22 +1,12 @@
--- a labeled color swatch that opens blizzard's color picker. get and set take
--- RRGGBBAA hex. right or shift click sets nil, so the bar goes back to its own
--- color. def.hasAlpha false hides the opacity slider
---
--- colorWithCheck puts a check box (def.check get/set) before the swatch, like
--- sliderWithCheck. the swatch is dimmed while it's off, and keeps its color.
--- clicking its label flips the check, the swatch has its own clicks
 
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()
 
--- from the edge of the check box art to the inside of its box
 local SWATCH_INSET = 5
 
--- for a value that isn't a color. blizzard's WHITE_FONT_COLOR has no alpha
 local FALLBACK_COLOR = CreateColor(1, 1, 1, 1)
 
--- the picker is shared, so only one control has it at a time
 local pickerControl
 local pickerHasAlpha
 
@@ -48,19 +38,14 @@ local function refresh(control)
 
     control.synced = true
     control.value = value
-    -- colors made without an alpha have none
+
     local r, g, b, a = getColor(control):GetRGBA()
     control.Swatch.Color:SetColorTexture(r, g, b, a or 1)
 end
 
---------------------------------------------------------------------------------
--- Color picker
---------------------------------------------------------------------------------
-
 local function setPickedColor(r, g, b, a)
     local control = pickerControl
 
-    -- the control may have been given up while the picker was open
     if control and control.def then
         control.menu:SetValue(control.def, ParentAddon:GetHexFromColor(r, g, b, a))
     end
@@ -81,12 +66,9 @@ local function picker_OnCancel(previous)
     setPickedColor(previous.r, previous.g, previous.b, previous.a or 1)
 end
 
--- opacity is alpha on both mainline and classic, not 1 - alpha
 local function openPicker(control)
     local r, g, b, a = getColor(control):GetRGBA()
 
-    -- setting up fires swatchFunc before the opacity is set, with whatever
-    -- alpha the picker last had, so only listen once it's showing
     pickerControl = nil
     pickerHasAlpha = control.def.hasAlpha ~= false
 
@@ -114,17 +96,12 @@ local function closePicker(control)
     end
 end
 
--- someone else may open the picker after us
 ColorPickerFrame:HookScript('OnHide', function()
     pickerControl = nil
 end)
 
---------------------------------------------------------------------------------
--- Widget
---------------------------------------------------------------------------------
-
 local function control_OnEnter(control)
-    -- the bar may have changed since the menu last looked
+
     if control.def then
         refresh(control)
         Addon:ShowControlTooltip(control, L.ColorResetTip)
@@ -142,7 +119,6 @@ local function swatch_OnClick(swatch, button)
         return
     end
 
-    -- shift click stands in for right click, like on the drag frames
     if button == 'RightButton' or IsModifierKeyDown() then
         closePicker(control)
         control.menu:SetValue(control.def, nil)
@@ -160,7 +136,7 @@ local function swatch_OnLeave(swatch)
 end
 
 local function createSwatch(control)
-    -- the check box's art, so the two read as the same kind of control
+
     local swatch = CreateFrame('Button', nil, control)
     swatch:SetSize(30, 29)
     swatch:SetNormalAtlas('checkbox-minimal')
@@ -177,8 +153,6 @@ local function createSwatch(control)
     color:SetPoint('BOTTOMRIGHT', -SWATCH_INSET, SWATCH_INSET)
     swatch.Color = color
 
-    -- shows through see through colors, like the picker's own swatch. classic's
-    -- picker doesn't use the atlas, so it may not have it
     local checkers = swatch:CreateTexture(nil, 'ARTWORK', nil, 1)
     checkers:SetAllPoints(color)
 
@@ -186,8 +160,6 @@ local function createSwatch(control)
         checkers:SetColorTexture(1, 1, 1, 1)
     end
 
-    -- rounds the corners to fit the box, like action button icons. left square
-    -- where the atlas is missing
     local mask = swatch:CreateMaskTexture()
     mask:SetAllPoints(color)
 
@@ -199,7 +171,6 @@ local function createSwatch(control)
     return swatch
 end
 
--- the row is clickable like a check row, so hovering it lights the swatch
 local function hitbox_OnClick(hitbox, button)
     swatch_OnClick(hitbox.control.Swatch, button)
 end
@@ -218,7 +189,6 @@ local function hitbox_OnLeave(hitbox)
     control_OnLeave(control)
 end
 
--- laid out like a check row: swatch then label, or check, swatch, then label
 local function create(parent, withCheck)
     local control = CreateFrame('Frame', nil, parent, 'ResizeLayoutFrame')
     control.expand = true
@@ -236,7 +206,7 @@ local function create(parent, withCheck)
         checkbox:SetPoint('LEFT')
 
         swatch:SetPoint('LEFT', checkbox, 'RIGHT', 3, 0)
-        -- over the check's hitbox, which runs to the end of the label
+
         swatch:SetFrameLevel(control.Hitbox:GetFrameLevel() + 1)
     else
         swatch:SetPoint('LEFT')
@@ -275,7 +245,6 @@ local function bind(control)
 
     refresh(control)
 
-    -- a check calls this itself when it flips
     if not control.CheckButton then
         updateEnabled(control)
     end

@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 local inventorySlots = {
@@ -34,7 +34,6 @@ local inventorySlots = {
   "INVTYPE_BAG",
 }
 
--- Generate automatic categories
 local function GetAuto(category, everything)
   local searches, searchLabels, attachedItems = {}, {}, {}
   if category.auto == "equipment_sets" then
@@ -58,7 +57,7 @@ local function GetAuto(category, everything)
         local index = #searches + 1
         searches[index] = ""
         searchLabels[index] = n
-        attachedItems[index] = groupedItems[n] -- nil if no items
+        attachedItems[index] = groupedItems[n]
       end
     end
   elseif category.auto == "inventory_slots" then
@@ -110,7 +109,7 @@ local function GetAuto(category, everything)
     for _, groupPath in ipairs(TSM_API.GetGroupPaths({})) do
       local parts = {strsplit("`", groupPath)}
       if #parts > prevLevel then
-        -- Previous entry will be root of group
+
         attachedItems[#searches + 1] = attachedItems[#searches]
         attachedItems[#searches] = nil
         table.insert(searches, #searches, "__start")
@@ -125,7 +124,7 @@ local function GetAuto(category, everything)
       searches[index] = ""
       searchLabels[index] = parts[#parts]
       assert(searchLabels[index], #searches)
-      attachedItems[index] = groups[groupPath] -- nil if no items
+      attachedItems[index] = groups[groupPath]
       prevLevel = #parts
     end
     while prevLevel > 1 do
@@ -138,8 +137,6 @@ local function GetAuto(category, everything)
   return {searches = searches, searchLabels = searchLabels, attachedItems = attachedItems}
 end
 
--- Organise category data ready for display, including removing duplicate
--- searches with priority determining which gets kept.
 function addonTable.CategoryViews.ComposeCategories(everything, location)
   local allDetails = {}
 

@@ -1,3 +1,4 @@
+
 BuildEnv(...)
 
 Applicant = Addon:NewClass('Applicant', Object)
@@ -124,10 +125,11 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
 		local activeEntryInfo = C_LFGList.GetActiveEntryInfo()
 		activityID = activeEntryInfo and activeEntryInfo.activityIDs[1]
 	end
-
+	
 	local bestDungeonScoreForEntry = C_LFGList.GetApplicantDungeonScoreForListing(id, index, activityID);
 	local pvpRatingInfo = C_LFGList.GetApplicantPvpRatingInfoForListing(id, index, activityID);
-
+	
+	
     self:SetID(id)
     self:SetActivityID(activityId)
     self:SetStatus(status)

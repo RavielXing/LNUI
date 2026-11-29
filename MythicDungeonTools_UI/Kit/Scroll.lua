@@ -10,6 +10,7 @@ local ScrollbarMethods = {}
 
 function ScrollbarMethods:SetRange(viewH, contentH)
   self.kitViewH, self.kitContentH = math.max(1, viewH), math.max(1, contentH)
+
   local fits = contentH - viewH < 0.01
   self:SetShown(not fits)
   local trackH = self:GetHeight()
@@ -134,6 +135,7 @@ UI.Define({
     self.kitViewport:EnableMouseWheel(true)
     UI.Script(self.kitViewport, "OnMouseWheel", function(_, delta) self:SetOffset(self:GetOffset() - delta * WHEEL_STEP) end)
     UI.Script(self, "OnSizeChanged", function() self:kitUpdateRange() end)
+
     UI.Script(self, "OnShow", function() self:kitUpdateRange() end)
     UI.HookScript(self.content, "OnSizeChanged", function() self:kitUpdateRange() end)
   end,

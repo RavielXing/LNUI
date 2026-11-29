@@ -34,6 +34,7 @@ local function authorColor(createdBy)
 end
 
 function MDT:SidebarContext()
+
   db = db or MDT:GetDB()
   local dungeonIdx = db.currentDungeonIdx
   local preset = MDT:GetCurrentPreset()
@@ -325,7 +326,9 @@ local function onRouteReorder(keys, slot)
 end
 
 local function onHover(item, index, row)
+
   if item.kind ~= "pull" or MDT:IsEnemyDragging() then return end
+
   if not (IsControlKeyDown() and MDT:IsEnemyHoverCardShown()) then MDT:ShowPullCardBesideRow(row, item) end
   row:kitWatchPortraits(true)
   previewForces(item.cumulative)
@@ -335,6 +338,7 @@ end
 local function onHoverEnd(item, index, row)
   if item.kind ~= "pull" then return end
   row:kitWatchPortraits(false)
+
   if IsControlKeyDown() then MDT:HidePullCardBesideRow(row) else MDT:HidePullListCards(row) end
   previewForces(nil)
   MDT:PullClickAreaOnLeave()
@@ -381,6 +385,7 @@ end
 local function routeMenuItems(idx)
   local a = sidebar.state.header.actions
   local preset = db.presets[db.currentDungeonIdx][idx]
+
   local function run(action)
     return function()
       for index, candidate in ipairs(db.presets[db.currentDungeonIdx]) do
@@ -388,6 +393,7 @@ local function routeMenuItems(idx)
       end
     end
   end
+
   local canTakeOwnership = idx ~= 1 and not (a.liveActive and idx == a.livePresetIdx)
     and not Model.IsAuthoredBy(preset.createdBy, MDT:GetCurrentRouteAuthor())
   return {
@@ -415,6 +421,7 @@ function MDT:MakeSidebar(sidePanel)
   root:SetPoint("BOTTOMRIGHT", sidePanel, "BOTTOMRIGHT", -4, 30)
   local built = { root = root }
   root:Batch(function()
+
     local gap = Theme.Space("xs")
     local buttonWidth = math.floor((sidePanel:GetWidth() - 8 - gap * (ACTION_COUNT - 1)) / ACTION_COUNT)
     local top = UI.Row(root, { id = "top", height = TOP_HEIGHT, width = buttonWidth * (ACTION_COUNT - 1) + gap * (ACTION_COUNT - 2), valign = "center" })

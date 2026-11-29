@@ -966,6 +966,7 @@ local function CreatePane()
         LoadAttachDB()
     end)
 
+    --! translated as the MOUSE buttons ("左键" / "右键"), not as directions.
     sideDD = Cell.CreateDropdown(cchPane, 100)
     P.Point(sideDD, "TOPLEFT", sizeSlider, "TOPLEFT", 0, -97)
 
@@ -1101,6 +1102,8 @@ local function CreatePane()
     CreateLabelBox("left", 120, Glyph("mouse-left.png") .. L["Left Button"], sizeSlider, 0, -231)
     CreateLabelBox("right", 120, Glyph("mouse-right.png") .. L["Right Button"], sizeSlider, 140, -231)
     CreateLabelBox("middle", 120, Glyph("mouse-middle.png") .. L["Middle Button"], sizeSlider, 280, -231)
+
+    --! globals are a mix of cases and lengths ("Alt 鍵" next to "CTRL" next to "SHIFT"),
 
     CreateLabelBox("alt", 95, "Alt", sizeSlider, 0, -273)
     CreateLabelBox("ctrl", 95, "Ctrl", sizeSlider, 103, -273)

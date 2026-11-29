@@ -1,11 +1,5 @@
-------------------------------------------------------------
--- Core.lua
---
--- Abin
--- 2011/11/13
---
+
 -- 主体: 命名空间、默认值DEFAULTS与实现常量TUNING、法术书/专精查询包装、按钮开关查询、存档读写与迁移
-------------------------------------------------------------
 
 local type = type
 local pairs = pairs
@@ -188,7 +182,6 @@ function addon:IsButtonDisabled(key)
 	return not self:IsButtonEnabled(key)
 end
 
--- Data access
 local DATA_TABLES = { db = 1, chardb = 1, specdb = 1, enabledb = 1 }
 local function GetDataTable(dataType)
 	return DATA_TABLES[dataType] and addon[dataType]

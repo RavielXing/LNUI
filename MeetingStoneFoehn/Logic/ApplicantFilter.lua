@@ -53,7 +53,7 @@ function ApplicantFilter.GetSpecTable()
     end
     local t = {
         classes = {},       -- 按GetClassInfo顺序：{ classID, classFile, name, specs = { specID... }, specByName = { 专精名 → specID } }
-        specInfo = {},
+        specInfo = {},      -- specID → { classID, classFile, role, name }
         classByFile = {},   -- classFile → 上面classes里那一项
         roleSpecs = { TANK = {}, HEALER = {}, DAMAGER = {} },
     }

@@ -1,6 +1,3 @@
---------------------------------------------------------------------------------
--- Handles fading out frames when not moused over
---------------------------------------------------------------------------------
 
 local _, Addon = ...
 
@@ -71,5 +68,4 @@ function FadeManager:Remove(frame)
     end
 end
 
--- exports
 Addon.FadeManager = FadeManager

@@ -4,8 +4,10 @@ local UI = MDT.UI
 local Theme = UI.Theme
 
 local MAX_SIZE, STEPS_PER_SIZE = 4, 20
+
 local HALF = 60
 local WIDTH = 160
+
 local LEVEL = 110
 
 local function toSize(position)
@@ -24,6 +26,7 @@ local function createSlider(frame)
   local panel = UI.Stack(frame, { width = WIDTH, padding = "sm", background = "bg.panel", border = "border.strong" })
   panel:SetFrameStrata("HIGH")
   panel:SetFrameLevel(LEVEL)
+
   panel:EnableMouse(true)
   UI.Slider(panel, {
     id = "pullLabelSize", label = L["Pull label size"], min = 0, max = HALF * 2, step = 1,
@@ -34,6 +37,7 @@ local function createSlider(frame)
       local size = toSize(position)
       if size == db.devPullLabelSize then return end
       db.devPullLabelSize = size
+
       MDT:DrawAllHulls()
     end,
   })

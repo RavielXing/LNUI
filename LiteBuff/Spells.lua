@@ -1,11 +1,5 @@
-------------------------------------------------------------
--- Spells.lua
---
--- Abin
--- 2011/11/13
---
+
 -- 法术/光环/单位查询: 法术名缓存、冲突列表、光环剩余时间、形态、队伍
-------------------------------------------------------------
 
 local type = type
 local tinsert = tinsert
@@ -33,7 +27,6 @@ end
 
 local _, addon = ...
 
--- Cache for spell name -> spell ID conversion
 local spellNameToIdCache = {}
 addon._spellNameToIdCache = spellNameToIdCache
 local CACHE_MAX_SIZE = addon.TUNING.spellCacheMax
@@ -54,7 +47,6 @@ local function RememberSpellName(name, id)
 	end
 end
 
--- Player spells
 local LPS = _G["LibPlayerSpells-1.0"]
 function addon:PlayerHasSpell(spell)
 	return LPS:PlayerHasSpell(spell)
@@ -68,7 +60,6 @@ function addon:PlayerHasGlyph(glyph)
 	return LPS:PlayerHasGlyph(glyph)
 end
 
--- Builds a spell list using given spell id and conflicts list
 local LAG = _G["LibBuffGroups-1.0"]
 function addon:BuildSpellList(spellList, spellId, group, ...)
 	if not spellId then return end
@@ -85,10 +76,8 @@ function addon:BuildSpellList(spellList, spellId, group, ...)
 		tinsert(spellList, data)
 	end
 
-	-- Cache name -> ID
 	RememberSpellName(spellName, spellId)
 
-	-- Build conflicts list
 	local conflicts = {}
 	local conflictsById = {}
 	local conflictsCount = 0
@@ -229,7 +218,6 @@ function addon:GetUnitBuffTimer(unit, buff, mine)
 		return
 	end
 
-	-- Fast path: GetPlayerAuraBySpellID for player unit
 	if unit == "player" then
 		local aura = C_UnitAuras.GetPlayerAuraBySpellID(spellID)
 		if aura then

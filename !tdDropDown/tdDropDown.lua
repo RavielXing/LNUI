@@ -136,7 +136,7 @@ local function AddToList(list, text)
 end
 
 local function GetEditBoxText(editbox)
-	local text = editbox:GetText()
+	local text = editbox.GetText and editbox:GetText()
 	if not text then return end
 	text = Trim(text)
 	if text == "" or PLACEHOLDER[text:lower()] then return end
@@ -147,10 +147,11 @@ local function tdDropDown_HeaderClick(self)
 	local owner = self.owner
 	local list = GetProfile(owner.profile)
 	local pos = FindInList(list, self.value)
+	local textbox = owner.textbox or owner.editbox
 
 	if pos then
 		table.remove(list, pos)
-		owner.editbox:SetText("")
+		textbox:SetText("")
 	else
 		AddToList(list, self.value)
 	end
@@ -158,7 +159,8 @@ end
 
 local function tdDropDown_ButtonClick(self)
 	local owner = self.owner
-	owner.editbox:SetText(self.value)
+	local textbox = owner.textbox or owner.editbox
+	textbox:SetText(self.value)
 	if type(owner.click) == "function" then
 		owner.click()
 	end
@@ -173,7 +175,7 @@ local function tdDropDown_Initialize(dropdown, level)
 	local list = GetProfile(dropdown.profile)
 	local count = #list
 	local page = PageSize()
-	local text = GetEditBoxText(dropdown.editbox)
+	local text = GetEditBoxText(dropdown.textbox or dropdown.editbox)
 
 	if level == 1 then
 		if text then
@@ -289,12 +291,26 @@ local function MoveEditBox(editbox)
 	end
 end
 
+local function ResolveTextBox(frame)
+	if frame:GetObjectType() == "EditBox" then return frame end
+
+	-- SearchBar 的 SearchBox 可能是包着 EditBox 的容器，取里面真正的输入框
+	for _, child in ipairs({ frame:GetChildren() }) do
+		if child:GetObjectType() == "EditBox" then
+			return child
+		end
+	end
+end
+
 local function CreateDropDown(profile, short, move, click, over, short_hook)
 	if not profile then return false end
 
 	local editbox = GetObjectByPath(ALIAS[profile] or profile)
 	if not editbox then return false end
 	if editbox.tdDropDown then return true end
+
+	local textbox = ResolveTextBox(editbox)
+	if not textbox then return false end
 
 	GetProfile(profile)
 
@@ -323,6 +339,7 @@ local function CreateDropDown(profile, short, move, click, over, short_hook)
 	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
 	dropdown.editbox = editbox
+	dropdown.textbox = textbox
 	dropdown.profile = profile
 	dropdown.click = click
 	button.dropdown = dropdown
@@ -334,7 +351,7 @@ local function CreateDropDown(profile, short, move, click, over, short_hook)
 			local width = owner.editbox:GetWidth() or 0
 			LibDD:ToggleDropDownMenu(1, nil, owner, self, -width, 0)
 		else
-			owner.editbox:SetText("")
+			(owner.textbox or owner.editbox):SetText("")
 		end
 	end)
 

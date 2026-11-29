@@ -1,11 +1,4 @@
-﻿--[[
-	Localization.lua
-		Translations for Dominos
-	by ZealZany
-	Russian
-	Updated: StingerSoft
---]]
-
+﻿
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'ruRU')
 if not L then return end
 
@@ -35,7 +28,6 @@ L.ShowTooltips = 'Показать подсказки'
 L.StickyBars = 'Липкие панели'
 L.ShowMinimapButton = 'Показать иконку на миникарте'
 
---totems
 L.ShowTotems = 'Показать тотемы'
 L.ShowTotemRecall = 'Показать пересоздание'
 L.Width = 'Ширина'

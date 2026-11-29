@@ -1,20 +1,8 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 Baganator.API.RegisterJunkPlugin(NONE, "none", function()
   return false
 end)
-
---[[addonTable.Utilities.OnAddonLoaded("Peddler", function()
-  if not PeddlerAPI then
-    return
-  end
-
-  Baganator.API.RegisterJunkPlugin(addonTable.Locales.PEDDLER, "peddler", function(bagID, slotID)
-    local itemID, uniqueItemID, isSoulbound = PeddlerAPI.getUniqueItemID(bagID, slotID)
-
-    return uniqueItemID and PeddlerAPI.itemIsToBeSold(itemID, uniqueItemID, isSoulbound)
-  end)
-end)]]
 
 addonTable.Utilities.OnAddonLoaded("SellJunk", function()
   Baganator.API.RegisterJunkPlugin(addonTable.Locales.SELLJUNK, "selljunk", function(bagID, slotID, _, itemLink)

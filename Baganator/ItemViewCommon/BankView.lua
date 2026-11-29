@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 BaganatorItemViewCommonBankViewMixin = {}
 
@@ -160,7 +160,7 @@ function BaganatorItemViewCommonBankViewMixin:OnShow()
       end
     end
     Select()
-    C_Timer.After(0, Select) -- Necessary because if the tabs were only shown this frame they won't select properly
+    C_Timer.After(0, Select)
   end
 end
 
@@ -209,18 +209,17 @@ function BaganatorItemViewCommonBankViewMixin:UpdateView()
   end
 
   self.ButtonsManager:ClearButtons()
-  self.ButtonsManager:SetGamepadDown(self.SearchWidget.SearchBox)
-  self.ButtonsManager:AddButton("topRight", "customise")
-  self.ButtonsManager:AddButton("topRight", "sort", function(_, button)
-    self.currentTab:CombineStacksAndSort(button == "RightButton")
-  end, function()
-    return self.currentTab.isLive and not self.currentTab.isLocked
-  end)
   self.ButtonsManager:AddButton("topRight", "transfer", function(_, button)
     self:Transfer()
   end, function()
     return self.currentTab.isLive
   end)
+  self.ButtonsManager:AddButton("topRight", "sort", function(_, button)
+    self.currentTab:CombineStacksAndSort(button == "RightButton")
+  end, function()
+    return self.currentTab.isLive and not self.currentTab.isLocked
+  end)
+  self.ButtonsManager:AddButton("topRight", "customise")
 
   local sideSpacing = addonTable.Utilities.GetSpacing()
 
@@ -244,20 +243,10 @@ function BaganatorItemViewCommonBankViewMixin:GetBankType()
   return self.currentTab and self.currentTab.bankType
 end
 
-
-function BaganatorItemViewCommonBankViewMixin:OnTabFinished(firstButton, lastButton)
+function BaganatorItemViewCommonBankViewMixin:OnTabFinished()
   self.ButtonsManager:Arrange()
 
   self:SetSize(self.currentTab:GetSize())
-
-  self.SearchWidget:LinkDown(firstButton)
-
-  if self.showing then
-    C_Timer.After(0, function()
-      addonTable.Gamepad.SetTargetButton(self, firstButton)
-    end)
-    self.showing = false
-  end
 
   if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
     addonTable.Utilities.DebugOutput("bank", debugprofilestop() - self.start)

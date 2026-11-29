@@ -1,6 +1,3 @@
-------------------------------------------------------------
--- GroupAura.lua
-------------------------------------------------------------
 
 local UnitExists = UnitExists
 local UnitIsConnected = UnitIsConnected
@@ -57,7 +54,7 @@ local function Button_GetBuffStatus(self, unit)
 		cache.unknown = (cache.unknown or 0) + 1
 	else
 		cache.miss = 1
-		self.missings[unit] = true  -- Store unit ID, not formatted string
+		self.missings[unit] = true
 	end
 end
 
@@ -98,7 +95,6 @@ local function Button_OnUpdateTimer(self)
 	return status, cache.expires
 end
 
--- Names are formatted only here, on-demand
 local function Button_AddGroupTooltip(self, tooltip)
 	local status = self.status
 	if status == "U" then

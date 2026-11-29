@@ -1,9 +1,5 @@
-------------------------------------------------------------
--- Curse.lua
---
+
 -- 沐风
--- 2025/8/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "WARLOCK" then return end
 
@@ -44,9 +40,7 @@ local button = addon:CreateActionButton("WARLOCKCurses", "诅咒", nil, 60, "DUA
 button:SetFlyProtect()
 button:SetScrollable(spellList, "spell1")
 
-
 function button:OnSpellUpdate()
 	RegisterCurseByList()
 	button:SetScrollable(spellList, "spell1")
 end
-

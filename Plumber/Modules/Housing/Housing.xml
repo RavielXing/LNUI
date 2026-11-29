@@ -3,7 +3,7 @@
 	<Script file="DecorDB.lua"/>
 
 	<Script file="ModelScaleReference.lua"/>
-	<!--Script file="CatalogSearch.lua"/--> <!--Disabled-->
+
 	<Script file="Housing_ActionButton.lua"/>
 	<Script file="Housing_Macro.lua"/>
 	<Script file="ItemAcquiredAlert.lua"/>
@@ -149,7 +149,6 @@
 	</Frame>
 
 	<Frame name="PlumberHouseListFrameTemplate" toplevel="true" parent="UIParent" movable="true" enableMouse="true" registerForDrag="LeftButton" hyperlinksEnabled="true" hidden="true" virtual="true">
-		<!-- Copy almost the entire code from Blizzard because ShowUIPanel combat restriction from modifying the original frame -->
 
 		<Size x="400" y="200"/>
 		<Anchors>
@@ -215,9 +214,4 @@
 		</Frames>
 	</Frame>
 
-	<!--Actor name="PlumberHousingDecorActorTemplate" mixin="PlumberHousingDecorActorMixin" virtual="true">
-		<Scripts>
-			<OnModelLoaded method="OnModelLoaded"/>
-		</Scripts>
-	</Actor-->
 </Ui>

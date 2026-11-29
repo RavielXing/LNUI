@@ -1,3 +1,4 @@
+
 local CLOSE_AFTER_CLICK = true;
 local GRID_LAYOUT = true;
 local MAX_BUTTON_PER_ROW = 4;

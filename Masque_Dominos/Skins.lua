@@ -1,33 +1,13 @@
---[[
-
-	This file is part of 'Masque: Dominos', an add-on for World of Warcraft. For bug reports,
-	documentation and license information, please visit https://github.com/SFX-WoW/Masque_Dominos.
-
-	* File...: Skins.lua
-	* Author.: StormFX, Tuller
-
-	Dominos Skin
-
-]]
 
 local Masque = LibStub and LibStub("Masque", true)
 if not Masque then return end
 
 local _, Core = ...
 
-----------------------------------------
--- Internal
----
-
 local L = Core.Locale
-
-----------------------------------------
--- Locals
----
 
 local API_VERSION = 120100
 
--- Skin Info
 local Authors = {"StormFX", "Tuller"}
 local Version = "12.1.6"
 local Websites = {
@@ -37,23 +17,17 @@ local Websites = {
 	"https://www.wowinterface.com/downloads/info26455",
 }
 
-----------------------------------------
--- Dominos
----
-
 Masque:AddSkin("Dominos", {
 	API_VERSION = API_VERSION,
 	Shape = "Modern",
 	Template = "Blizzard Classic",
 
-	-- [ Info ]
 	Authors = Authors,
 	Description = L["A port of the original Dominos skin for Masque."],
 	Discord = "https://discord.gg/7MTWRgDzz8",
 	Version = Version,
 	Websites = Websites,
 
-	-- [ Skin ]
 	Icon = {
 		Backpack = [[Interface\Icons\INV_Misc_Bag_08]],
 		TexCoords = {0.06, 0.94, 0.06, 0.94},
@@ -65,7 +39,7 @@ Masque:AddSkin("Dominos", {
 		Height = 66,
 		UseStates = true,
 	},
-	-- [ AutoCastOverlay ]
+
 	AutoCast_Frame = {
 		Width = 37,
 		Height = 37,
@@ -97,7 +71,7 @@ Masque:AddSkin("Dominos", {
 			OffsetY = 0.5,
 		},
 	},
-	-- [ Cooldown ]
+
 	Cooldown = {
 		Texture = [[Interface\AddOns\Masque\Textures\Square\Mask]],
 		EdgeTexture = [[Interface\AddOns\Masque\Textures\Modern\Edge]],
@@ -111,7 +85,7 @@ Masque:AddSkin("Dominos", {
 		Width = 34,
 		Height = 34,
 	},
-	-- [ SpellAlert ]
+
 	SpellAlert = {
 		Width = 44,
 		Height = 44,

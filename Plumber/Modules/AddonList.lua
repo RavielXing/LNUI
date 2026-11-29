@@ -1,3 +1,4 @@
+
 local _, addon = ...
 
 local GetAddOnInfo = C_AddOns.GetAddOnInfo;

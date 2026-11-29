@@ -11,7 +11,6 @@
     <!-- 紧随API.lua加载，加载期代码依赖它先定义 -->
     <Script file="Logic\SeasonDungeons.lua"/>
     <Script file="Logic\FriendCache.lua"/>
-    <Script file="AppData.lua"/>
     <Script file="MenuTableAPI.lua"/>
     <Script file="Main.lua"/>
     <Script file="Profile.lua"/>

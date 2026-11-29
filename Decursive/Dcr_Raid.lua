@@ -1,37 +1,8 @@
---[[
-    This file is part of Decursive.
-
-    Decursive (v 2.9.0-RC5) add-on for World of Warcraft UI
-    Copyright (C) 2006-2026 John Wellesz (Decursive AT 2072productions.com) ( http://www.2072productions.com/to/decursive.php )
-
-    Decursive is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    Decursive is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with Decursive.  If not, see <https://www.gnu.org/licenses/>.
-
-
-    Decursive is inspired from the original "Decursive v1.9.4" by Patrick Bohnet (Quu).
-    The original "Decursive 1.9.4" is in public domain ( www.quutar.com )
-
-    Decursive is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY.
-
-    This file was last updated on 2026-09-06T17:24:10Z
---]]
--------------------------------------------------------------------------------
 
 local addonName, T = ...;
--- big ugly scary fatal error message display function {{{
+
 if not T._FatalError then
--- the beautiful error popup : {{{ -
+
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
     button1 = "OK",
@@ -43,10 +14,10 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     hideOnEscape = 1,
     showAlert = 1,
     preferredIndex = 3,
-    }; -- }}}
+    };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
--- }}}
+
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_Events.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_Events.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
@@ -55,7 +26,6 @@ end
 T._LoadedFiles["Dcr_Raid.lua"] = false;
 
 local D = T.Dcr;
-
 
 local L     = D.L;
 local LC    = D.LC;
@@ -95,11 +65,6 @@ local setmetatable          = _G.setmetatable;
 local rawget                = _G.rawget;
 local GetTime               = _G.GetTime;
 local canaccessvalue        = _G.canaccessvalue or function(_) return true; end
--------------------------------------------------------------------------------
-
--- GROUP STATUS UPDATE, these functions update the UNIT table to scan
--------------------------------------------------------------------------------
-
 
 DC.ClassNumToLName = {
     [11]        = LC[DC.CLASS_DRUID],
@@ -137,10 +102,9 @@ DC.ClassNumToUName = {
 
 DC.ClassUNameToNum = D:tReverse(DC.ClassNumToUName);
 
-
 do
 
-    local _; -- a local dummy trash variable
+    local _;
     local D = D;
 
     local MAX_RAID_MEMBERS = _G.MAX_RAID_MEMBERS;
@@ -152,7 +116,6 @@ do
     local Status;
     local TestMode;
 
-    -- define some mock function to make testing easier
     local function _UnitExists (unit)
         if not TestMode then
             return UnitExists(unit);
@@ -250,30 +213,17 @@ do
 
         local guidAccessible = canaccessvalue(GUID)
 
-        --[=[@alpha@
-        --if not guidAccessible then
-            -- fails on high restrictions (secretMapRestrictionsForced while dueling but not in real combat in a real dungeon during an encounter...)
-            -- setting this debug report generation so we can test if this can really happen in normal game conditions
-          --  D:AddDebugText("could not access guid for unit:" .. unit)
-          -- ok it does happen in normal game conditions:
-          --          4225.1120 (tr:'Dcr_Delayed_MFsDisplay_Update' ca:'false' icl:'false' rs:'Ma:1' h28_w29-43fps-Manaforge Oméga): could not access guid for unit:raid1
-        --end
-        --@end-alpha@]=]
-
-		-- this GUID cache was there to map CLEU to unit ids... so it's not really useful in Midnight (I need to check this though)
         self[unit] = guidAccessible and GUID or unit;
         GUIDToUnit[self[unit]] = unit;
 
         return self[unit];
     end };
 
-
     local GUIDToUnit_ScannedAll = false;
     local Lookforpets = true;
     local GUIDToUnit_mt = { __index = function(self, GUID)
-        -- {{{
 
-        GUID = GUID ~= "player" and GUID or DC.MyGUID -- hack for the player entry in the populate lists GUI
+        GUID = GUID ~= "player" and GUID or DC.MyGUID
 
         if GUIDToUnit_ScannedAll and GUID ~= DC.MyGUID then
             self[GUID] = false;
@@ -287,7 +237,6 @@ do
         end
 
         local unit = false;
-
 
         if GUID == DC.MyGUID then
             unit = "player";
@@ -316,7 +265,7 @@ do
                 end
             end
         else
-            -- we are in a raid
+
             local foundmembers = 0;
             local RaidGUID;
             for i=1, MAX_RAID_MEMBERS do
@@ -351,12 +300,10 @@ do
 
         return self[GUID];
     end };
-    --}}}
-
 
     local IPL;
     local ISL;
-    local function IsInSkipList (GUID, group, classNum, role) -- {{{
+    local function IsInSkipList (GUID, group, classNum, role)
         if (   ISL[GUID]
             or ISL[group]
             or ISL[classNum]
@@ -365,8 +312,7 @@ do
         end
 
         return false;
-    end -- }}}
-
+    end
 
     local function a_isBefore_b(a, b)
 
@@ -382,7 +328,6 @@ do
 
     end
 
-
     local uaVSub;
     local UIa, UIb;
     local min = math.min;
@@ -393,21 +338,15 @@ do
     end
 
     local UnitInfo = {};
-    local CurrentGroup = 0; -- the group we are in
+    local CurrentGroup = 0;
     local function isUnitBeforeUnit(ua, ub)
-        -- pet
-        -- humans are > to pets in WoW...
+
         uaVSub = a_isBefore_b(UnitInfo[ub].isPet, UnitInfo[ua].isPet);
 
         if uaVSub ~= nil then
             return uaVSub;
         end
 
-        -- Priority list
-        -- note that there is no notion of precedence between groups, class and
-        -- roles and unfortunately specific GUIDs. As soon as a unit is part of
-        -- several criteria the criteria with the lowest position will take
-        -- precedence over the other, including GUID.
         UIa = UnitInfo[ua]; UIb = UnitInfo[ub];
 
         uaVSub = a_isBefore_b(
@@ -424,24 +363,16 @@ do
             )
         );
 
-        --[==[@debug@
-        if ua == "player" or ub == "player" then
-            D:Debug("xx", ua, D:tAsString(UIa), ub, D:tAsString(UIb), uaVSub, "GUID comp:", IPL[UIa.GUID], IPL[UIb.GUID])
-        end
-        --@end-debug@]==]
-
         if uaVSub ~= nil then
             return uaVSub;
         end
 
-        -- default group
         uaVSub = a_isBefore_b(UnitInfo[ua].group and (UnitInfo[ua].group + 8 - CurrentGroup) % 8 or nil, UnitInfo[ub].group and (UnitInfo[ub].group + 8 - CurrentGroup) % 8 or nil);
 
         if uaVSub ~= nil then
             return uaVSub;
         end
 
-         -- default id
         uaVSub = a_isBefore_b(UnitInfo[ua].RaidID, UnitInfo[ub].RaidID);
 
         if uaVSub ~= nil then
@@ -477,7 +408,7 @@ do
         t_insert(SortingTable, unit);
 
         UnitInfo[unit] = {
-            ["class"]  = DC.ClassUNameToNum[_UnitClass2(unit) or DC.CLASS_WARRIOR]; -- issue #46: sometimes nil is returned on pets right after joining a group
+            ["class"]  = DC.ClassUNameToNum[_UnitClass2(unit) or DC.CLASS_WARRIOR];
             ["GUID"]   = GUID;
             ["group"]  = group;
             ["RaidID"] = id;
@@ -485,31 +416,21 @@ do
             ["role"]   = not isPet and _UnitGroupRolesAssigned(unit) or "NONE";
         }
 
-        --[==[@debug@
-        for k, v in pairs(UnitInfo[unit]) do
-            if not canaccessvalue(v) then
-                D:Debug("XXXXXXXXXXXXXXXXXXXXXXXXXXXX ", k, " is secret for unit: ", unit)
-            end
-        end
-        --@end-debug@]==]
-
     end
 
     local function setInternalList(inList, outList)
         for i, ListEntry in ipairs(inList) do
 
-            -- first add GUIDs present in our raid group
             if (type(ListEntry) == "string") then
                 if GUIDToUnit[ListEntry] then
                     outList[ListEntry ~= "player" and ListEntry or DC.MyGUID] = i;
                 end
 
             elseif ListEntry > 0 then
-                -- > 0 == groups and classes
 
                 outList[ListEntry] = i;
             else
-                -- < 0 == roles
+
                 outList[roles[-ListEntry]] = i;
             end
         end
@@ -517,8 +438,8 @@ do
 
     local RaidRosterCache = {};
 
-    function D:GetUnitArray() --{{{
-        -- if the groups composition did not change
+    function D:GetUnitArray()
+
         if not self.Groups_datas_are_invalid or DC.MyGUID == "NONE" then
             return;
         end
@@ -527,13 +448,10 @@ do
         local pGUID;
         local unit;
 
-        -- These are used in local functions
         Status   = self.Status;
         local myGUID  = DC.MyGUID;
 
-
-        -- clear all the arrays
-        Status.InternalPrioList         = {}; -- these lists contains only units currently present
+        Status.InternalPrioList         = {};
         IPL                             = Status.InternalPrioList;
         Status.InternalSkipList         = {};
         ISL                             = Status.InternalSkipList;
@@ -542,7 +460,6 @@ do
         Status.Unit_Array_UnitToGUID    = {};
         UnitInfo                        = {};
 
-        -- test mode was disabled
         if TestMode ~= Status.TestLayout then
             FakeGroups                  = {};
             FakeGroupsAttribution       = {};
@@ -556,35 +473,30 @@ do
 
         self:Debug ("|cFFFF44FF-->|r Updating Units Array, test mode:", D.Status.TestLayout, D.Status.TestLayoutUNum, Raidnum);
 
-        UnitToGUID = setmetatable(UnitToGUID, UnitToGUID_mt); -- we could simply erase this one to prevent garbage
-        GUIDToUnit = setmetatable(GUIDToUnit, GUIDToUnit_mt); -- this one cannot be erased (memory leak due to GUID...)
+        UnitToGUID = setmetatable(UnitToGUID, UnitToGUID_mt);
+        GUIDToUnit = setmetatable(GUIDToUnit, GUIDToUnit_mt);
         GUIDToUnit_ScannedAll = false;
 
-        -- ############### PARSE PRIO AND SKIP LIST ###############
-        Lookforpets = false; -- ignore pet while checking existing names
+        Lookforpets = false;
 
-        -- First clean and load the prioritylist (remove missing units)
         setInternalList(self.profile.PriorityList, IPL);
 
-        -- Get a cleaned skip list
         setInternalList(self.profile.SkipList, ISL);
 
         Lookforpets = true;
 
-        -- if we are not in a raid but in a party
         if Raidnum == 0 then
-            CurrentGroup = 1; -- this is used to compute the default priorities
+            CurrentGroup = 1;
             if not IsInSkipList(myGUID, false, DC.ClassUNameToNum[DC.MyClass], _UnitGroupRolesAssigned("player")) then
                 addUnit("player", 0, myGUID, 1)
             end
 
-            -- add the party members and their pets... if they exist
             for i = 1, 4 do
                 unit = "party"..i;
 
                 if _UnitExists(unit) then
 
-                    pGUID = UnitToGUID[unit] or unit; -- at logon sometimes GUID is nil...
+                    pGUID = UnitToGUID[unit] or unit;
 
                     if not IsInSkipList(pGUID, nil, DC.ClassUNameToNum[(_UnitClass2(unit))], _UnitGroupRolesAssigned(unit)) then
 
@@ -603,23 +515,21 @@ do
             end
         end
 
-        if Raidnum > 0 then -- if we are in a raid
+        if Raidnum > 0 then
             CurrentGroup = 0;
             local rName, rGroup, rClass, GUID;
-            local caheID = 1; -- make an ordered table
+            local caheID = 1;
             local excluded = 0;
             local playerPrio = 900;
 
-            -- Cache the raid roster info eliminating useless info and already listed members
             for i = 1, MAX_RAID_MEMBERS do
                 rName, _, rGroup, _, _, rClass = _GetRaidRosterInfo(i);
                 unit = "raid"..i;
                 GUID =  UnitToGUID[unit];
 
-                -- add all except member to skip
                 if not IsInSkipList(GUID, rGroup, DC.ClassUNameToNum[rClass], _UnitGroupRolesAssigned(unit)) then
 
-                    if (rName) then -- (at log-in GetRaidRosterInfo() returns garbage)
+                    if (rName) then
 
                         if (not RaidRosterCache[caheID]) then
                             RaidRosterCache[caheID] = {};
@@ -636,34 +546,28 @@ do
                     excluded = excluded + 1;
                 end
 
-                -- find our group (a whole iteration is required, raid info are not ordered) -- wrong, the player is always the last now but never trust Blizzard...
-                if CurrentGroup == 0 and GUID == myGUID then -- anyway they do the same thing in PlayerFrame.lua...
+                if CurrentGroup == 0 and GUID == myGUID then
                     CurrentGroup = rGroup;
                 end
 
-                if caheID + excluded > Raidnum then -- we found all the units
+                if caheID + excluded > Raidnum then
                     RaidRosterCache[caheID] = false;
                     break;
                 end
             end
 
             if TestMode and CurrentGroup == 0 then
-                CurrentGroup = random(1,8); -- XXX tofix
+                CurrentGroup = random(1,8);
             end
-
-            -- Add the player to the main list if needed
 
             addUnit("player", 0, myGUID, CurrentGroup)
 
-            -- Now we have a cache without the units we want to skip
             local TempID;
             for _, raidMember in ipairs(RaidRosterCache) do
 
                 if not raidMember then break; end;
 
-                -- put each raid member in our sorting table
                 addUnit("raid"..raidMember.rIndex, raidMember.rIndex, raidMember.rGUID, raidMember.rGroup)
-
 
                 if self.profile.Scan_Pets then
                     unit = "raidpet"..raidMember.rIndex;
@@ -672,7 +576,6 @@ do
 
                         pGUID = UnitToGUID[unit] or unit;
 
-                        -- add it only if not already in (could be the player pet...)
                         addUnit(unit, raidMember.rIndex, pGUID, raidMember.rGroup, true);
                     end
 
@@ -680,17 +583,15 @@ do
 
             end
 
-        end -- END if we are in a raid
+        end
 
-        -- add our own pet
         if self.profile.Scan_Pets and _UnitExists("pet") then
             addUnit("pet", 0, UnitToGUID["pet"] or "pet", CurrentGroup, true)
         end
 
-        -- There is a focus and its not hostile in the first place
         if UnitExists("focus") and (not UnitCanAttack("focus", "player") or UnitIsFriend("focus", "player")) then
             pGUID = UnitToGUID["focus"]
-            -- the unit is not registered somewhere else yet
+
             addUnit("focus", 41, pGUID, nil);
         end
 
@@ -702,32 +603,14 @@ do
 
         UnitToGUID = {};
         GUIDToUnit = {};
-        D.Status.GroupUpdatedOn = D:NiceTime(); -- It's used in UNIT_AURA event handler to trigger a rescan if the array is found inacurate
+        D.Status.GroupUpdatedOn = D:NiceTime();
 
         self:Debug ("|cFFFF44FF-->|r Update complete!", Status.UnitNum);
 
         D:Schedule_MN_SoundsRegistration()
 
-        --[==[@debug@
-        D:Debug("Current group:", CurrentGroup, D:tAsString(IPL));
-        D:Debug("Source priority list:", #self.profile.PriorityList, D:tAsString(self.profile.PriorityList));
-        for i, unit in ipairs(Status.Unit_Array) do
-            unit = Status.Unit_Array[i];
-            if DC.ClassNumToUName[UnitInfo[unit].class] then
-                D:Debug(D:ColorTextNA(unit, D:GetClassHexColor(DC.ClassNumToUName[UnitInfo[unit].class])), DC.ClassNumToUName[UnitInfo[unit].class], UnitInfo[unit].group and "g"..UnitInfo[unit].group or nil, "i"..UnitInfo[unit].RaidID, UnitInfo[unit].role);
-            else
-                self:AddDebugText("issue #46 debug:", unit, UnitInfo[unit].class, "_UC: ",  _UnitClass2(unit));
-            end
-        end
-        --@end-debug@]==]
     end
 
 end
 
-
--------------------------------------------------------------------------------
 T._LoadedFiles["Dcr_Raid.lua"] = "2.9.0-RC5";
-
--- "Your God is dead and no one cares"
--- "If there is a Hell I'll see you there"
--- NIN

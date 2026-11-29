@@ -49,6 +49,7 @@ function MDT:HandleChatLink(link, text)
     local sender = link:sub(21, string.len(link))
     local name, realm = string.match(sender, "(.*)+(.*)")
     sender = name.."-"..realm
+
     local playerName, playerRealm = UnitFullName("player")
     playerName = playerName.."-"..playerRealm
     if sender == playerName then
@@ -71,6 +72,7 @@ function MDT:HandleChatLink(link, text)
       printIncompleteRouteMessage(sender)
       return
     end
+
     local displayName = text and text:match("%[(.-)%]")
     sender = name.."-"..realm
     local preset = MDT.transmissionCache[sender] and MDT.transmissionCache[sender][displayName]
@@ -91,6 +93,7 @@ function MDT:HandleChatLink(link, text)
 end
 
 function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
+
   local name, realm = UnitFullName(sender)
   if not name then return end
   if not realm or string.len(realm) < 3 then
@@ -112,6 +115,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     local presetName = preset.text
     local dungeon = MDT:GetDungeonName(preset.value.currentDungeonIdx, true)
     if not dungeon then
+
       local knownDungeon = MDT.knownDungeons[preset.value.currentDungeonIdx]
       if knownDungeon then
         local displayName = knownDungeon..": "..presetName
@@ -123,6 +127,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     local displayName = dungeon..": "..presetName
     MDT.transmissionCache[fullName] = MDT.transmissionCache[fullName] or {}
     MDT.transmissionCache[fullName][displayName] = preset
+
     if MDT.liveSessionActive and MDT.liveSessionAcceptingPreset and preset.uid == MDT.livePresetUID then
       MDT:ImportPreset(preset, true)
       MDT.liveSessionAcceptingPreset = false
@@ -258,6 +263,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
       local changedObjects = MDT:StringToTable(message)
       if changedObjects and type(changedObjects) == "table" then
         for objIdx, obj in pairs(changedObjects) do
+
           if not MDT:ApplyPresetTextUpdate(preset.objects[objIdx], obj) then
             preset.objects[objIdx] = obj
           end
@@ -280,6 +286,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
   if prefix == MDT.liveSessionPrefixes.note then
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
+
       local action, noteIdx, text, y = string.match(message, "^(%a+):(%d+):(.*):([^:]*)$")
       noteIdx = tonumber(noteIdx)
       local obj = noteIdx and preset.objects and preset.objects[noteIdx]
@@ -359,6 +366,7 @@ local function reportShareError(context, message)
     end
     record(pcall(func, ...))
   end
+
   probe("Player name (ok, name, realm)", UnitFullName, "player")
   probe("Time at failure", GetTime)
   probe("Player exists", UnitExists, "player")
@@ -387,6 +395,7 @@ local function updateSendingProgress(userArgs, bytesSent, bytesToSend, didSend, 
   MDT.main_frame.SendingStatusBar:Show()
   MDT.main_frame.SendingStatusBar:SetValue(bytesSent / bytesToSend)
   MDT.main_frame.SendingStatusBar.value:SetText(string.format(L["Sending: %.1f"], bytesSent / bytesToSend * 100).."%")
+
   if bytesSent == bytesToSend then
     local distribution = userArgs[1]
     local preset = userArgs[2]
@@ -394,6 +403,7 @@ local function updateSendingProgress(userArgs, bytesSent, bytesToSend, didSend, 
     MDT.transmissionBusy = nil
     MDT:RefreshSidebar()
     MDT.main_frame.SendingStatusBar:Hide()
+
     if didSend ~= false and not silent and preset then
       local prefix = "[MDT_v2: "
       local dungeon = MDT:GetDungeonName(preset.value.currentDungeonIdx, true)
@@ -414,6 +424,7 @@ local function updateSendingProgress(userArgs, bytesSent, bytesToSend, didSend, 
 
       local fullName = name.."+"..realm
       local message = prefix..fullName.." - "..dungeon..": "..presetName.."]"
+
       C_Timer.After(0.5, function()
         context.stage = "SendChatMessage"
         xpcall(function() C_ChatInfo.SendChatMessage(message, distribution) end,
@@ -449,6 +460,7 @@ end
 function MDT:SetUniqueID(preset)
   if not preset.uid then
     local newUid = MDT:GenerateUniqueID(11)
+
     local inUse = false
     local presets = MDT:GetDB().presets
     for _, dungeon in pairs(presets) do
@@ -490,9 +502,11 @@ function MDT:SendToGroup(distribution, silent, preset)
     preset = preset or MDT:GetCurrentPreset()
     context.presetName = diagnosticValue(preset.text)
     context.dungeonIndex = diagnosticValue(preset.value.currentDungeonIdx)
+
     MDT:SetUniqueID(preset)
     MDT:EnsurePresetCreatedBy(preset)
     context.presetUID = diagnosticValue(preset.uid)
+
     local db = MDT:GetDB()
     preset.difficulty = db.currentDifficulty
     local export = MDT:TableToString(preset)

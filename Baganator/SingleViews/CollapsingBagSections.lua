@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 function addonTable.SingleViews.GetCollapsingBagDetails(character, section, indexes, slotsCount, offset)
   offset = offset or 1

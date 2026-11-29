@@ -97,7 +97,7 @@ function CurrentActivity:GetCreateArguments(autoAccept)
 	};
     return createData	
 end
-
+  
 -- 当前挂牌的缓存
 -- 当前活动只在挂牌变化时才变，但申请者列表每行重画都要取一次，每次重建对象、再解一遍备注太亏，所以按版本号缓存一份。
 -- 这里不收事件，作废由收挂牌事件的那几处调InvalidateActive：创建面板（挂牌变动、受限解除、数据锁解除）和最近玩友（挂牌变动）。

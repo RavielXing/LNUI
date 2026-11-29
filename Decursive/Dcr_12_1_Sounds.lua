@@ -1,26 +1,10 @@
---[[
-    This file is part of Decursive.
-
-    Decursive add-on for World of Warcraft UI
-    Copyright (C) 2006-2026 John Wellesz
-
-    WoW 12.1 current-season dispel spell classifications are based on the
-    GPLv3 DispelDB from Zhaohu's Decursive, Copyright (C) 2026 Randy Lorfing.
-
-    Decursive is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
---]]
 
 local addonName, T = ...
 local D = T.Dcr
 local DC = T._C
 
-
--- big ugly scary fatal error message display function {{{
 if not T._FatalError then
-    -- the beautiful error popup : {{{ -
+
     StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
         text = "|cFFFF0000Decursive Error:|r\n%s",
         button1 = "OK",
@@ -32,12 +16,11 @@ if not T._FatalError then
         hideOnEscape = 1,
         showAlert = 1,
         preferredIndex = 3,
-    }; -- }}}
+    };
     T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
--- }}}
 
-if not T._LoadedFiles or not T._LoadedFiles["Dcr_DebuffsFrame.xml"] or not T._LoadedFiles["Dcr_DebuffsFrame.lua"] then -- XML are loaded even if LUA syntax errors exixts
+if not T._LoadedFiles or not T._LoadedFiles["Dcr_DebuffsFrame.xml"] or not T._LoadedFiles["Dcr_DebuffsFrame.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_DebuffsFrame.xml or Dcr_DebuffsFrame.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
     return;
@@ -50,19 +33,16 @@ function D:Schedule_MN_SoundsRegistration(delay)
     end
 end
 
-
 if not DC.RESTRICTED_AURAS or not C_UnitAuras or type(C_UnitAuras.AddAuraSound) ~= "function" then
     return
 end
 
 local DoesSpellExist = C_Spell.DoesSpellExist
 
--- AddAuraSound requires an exact public spell ID (no API to register a sound by type...).
--- Blizzard handles the per unit detection and playback after registration.
 local SPELLS_BY_TYPE = {}
 
 if not DC.FOREVER then
-    -- These are the actionable dispels in the current (~2026-10-01) 12.1 dungeon rotation and raid.
+
     SPELLS_BY_TYPE = {
         [DC.MAGIC] = D:filterSeq({
             1294569, 1217633, 1228198, 1201554, 1235549, 1239860, 1259365,
@@ -75,7 +55,7 @@ if not DC.FOREVER then
             1226031, 1289258, 1263971, 267273, 271564, 1298104, 1306763,
             263957, 272699, 273563, 1308100, 1308148, 267027,
             1301800, 1306906,
-            11918 -- poison from an Elwyn forest spider I use for my tests...
+            11918
         }, DoesSpellExist),
         [DC.DISEASE] = D:filterSeq({
             1296069, 1302867, 1245456, 267763, 269686,
@@ -99,7 +79,7 @@ else
         }, DoesSpellExist),
         [DC.DISEASE] = D:filterSeq({
         }, DoesSpellExist),
-        [DC.CURSE] = D:filterSeq({ -- all Curses from Forever as of 2026-11-16 (Thanks to Vinny, the author of the Luna Unit Frames Plus add-on)
+        [DC.CURSE] = D:filterSeq({
             603, 702, 704, 980, 1010, 1014, 1108, 1714, 2943, 3105, 3237, 3360, 3387, 4060,
             4974, 5137, 5271, 5884, 6205, 6217, 6909, 6922, 6946, 7038, 7039, 7040, 7041, 7042,
             7043, 7044, 7045, 7046, 7047, 7048, 7049, 7050, 7051, 7053, 7054, 7057, 7068, 7098,
@@ -122,7 +102,6 @@ else
     }
 end
 
-
 local allSpells = {}
 
 for k, s in pairs(SPELLS_BY_TYPE) do
@@ -130,7 +109,6 @@ for k, s in pairs(SPELLS_BY_TYPE) do
         allSpells[id] = k
     end
 end
-
 
 local expectedCount = (
         #SPELLS_BY_TYPE[DC.MAGIC]
@@ -197,7 +175,6 @@ local soundRegCache = setmetatable({}, {
 
 local cacheMissCount = 0
 
--- sound file id caching mechanism to shorten the registration keys
 local nextSoundId = 1
 local soundIds = setmetatable({}, {
     __index = function(t, key)
@@ -218,7 +195,7 @@ local function buildDesiredRegistrations()
 
     D:Debug("|cFF00FF0012.1 aura sounds registered:|r Building registration map...")
     local curingSpells = D.Status.CuringSpells
-    local cureOrder = D:GetCureOrderTable() -- key are types, values are positive number when type is enabled, false when not
+    local cureOrder = D:GetCureOrderTable()
     local soundFile = D.profile.SoundFile or DC.AfflictionSound
 
     local soundId = soundIds[soundFile]
@@ -250,7 +227,6 @@ local function buildDesiredRegistrations()
     return desired
 end
 
-
 function D:Refresh12_1AuraSounds()
     if D:AurasRestricted() then
         D:Debug("|cFFFF0000Sound registration not possible while auras are restricted... rescheduling in 5s|r")
@@ -262,28 +238,19 @@ function D:Refresh12_1AuraSounds()
     local trigger = Enum.UnitAuraSoundTrigger and Enum.UnitAuraSoundTrigger.Added or 0
     local addedCount = 0
     local addedImportant = "not-tracked"
-    --[==[@debug@
-    local addedImportant = 0
-    --@end-debug@]==]
+
     local removedCount = 0
     local errorCount = 0
 
-
     D:Debug("|cFF00FF0012.1 aura sounds registered:|r Updating registrations...")
 
-    -- Add replacements first so a failed refresh never removes the last
-    -- working registration.
     for key, soundInfo in pairs(desired) do
         if not handles[key] then
             local ok, handle = pcall(C_UnitAuras.AddAuraSound, trigger, soundInfo)
             if ok and handle then
                 handles[key] = handle
                 addedCount = addedCount + 1
-                --[==[@debug@
-                if C_Spell.IsSpellImportant(soundInfo.spellID) then
-                    addedImportant = addedImportant + 1
-                end
-                --@end-debug@]==]
+
             else
                 errorCount = errorCount + 1
             end
@@ -309,6 +276,5 @@ function D:Refresh12_1AuraSounds()
     D:Debug("|cFF00FF0012.1 aura sounds registered:|r", handleCount, ", Added:", addedCount, ", Important added:", addedImportant, ", Removed:", removedCount, ", CacheMiss:", cacheMissCount, ", Errors:", errorCount)
     return true
 end
-
 
 T._LoadedFiles["Dcr_12_1_Sounds.lua"] = "2.9.0-RC5";

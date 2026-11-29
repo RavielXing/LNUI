@@ -193,7 +193,7 @@ local APPLICANT_LIST_HEADER = {
                     return NONE, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
                 end
             end
-
+          
             local pvPRating = applicant:GetPvPRating()
             if issecretvalue(pvPRating) then pvPRating = nil end
             return pvPRating or '-'
@@ -347,6 +347,7 @@ function ApplicantPanel:OnInitialize()
             end
         end)
     end
+
 
     self.ApplicantList = ApplicantList
 
@@ -579,7 +580,7 @@ local function _SortApplicants(applicant1, applicant2)
     end
     return applicant1:GetIndex() < applicant2:GetIndex()
 end
-
+  
 -- secret值不能比较或拼接，读到就换成普通值。
 local function SafeValue(value, fallback)
     if value == nil or issecretvalue(value) then

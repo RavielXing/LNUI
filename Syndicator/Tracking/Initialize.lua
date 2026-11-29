@@ -1,4 +1,4 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 local function AddItemCheck()
@@ -146,20 +146,17 @@ local function SetupTooltips()
         local _, itemLink = TooltipUtil.GetDisplayedItem(tooltip)
 
         local info = tooltip.processingInfo
-        -- not info checked because some weird tooltips are missing it (probably
-        -- from addon old-style tooltip scans)
+
         if not info or info.excludeLines then
           return
         end
 
-        -- Fix to get recipes to show the inventory data for the recipe when
-        -- tooltip shown via a hyperlink
         if info and info.getterName == "GetHyperlink" then
           local _, newItemLink = C_Item.GetItemInfo(info.getterArgs[1])
           if newItemLink ~= nil then
             itemLink = newItemLink
           end
-        -- Auction house
+
         elseif info and info.getterName == "GetItemKey" then
           local itemID = info.getterArgs[1]
           local _, newItemLink = C_Item.GetItemInfo(itemID)
@@ -224,10 +221,10 @@ local function SetupTooltips()
     if GameTooltip.SetCurrencyByID then
       hooksecurefunc(GameTooltip, "SetCurrencyByID", AddToCurrencyTooltip)
     end
-    if ItemRefTooltip.SetCurrencyByID then -- Doesn't currently exist on classic
+    if ItemRefTooltip.SetCurrencyByID then
       hooksecurefunc(ItemRefTooltip, "SetCurrencyByID", AddToCurrencyTooltip)
     end
-    -- Fix enchant crafting reagent tooltips on Era/SoD
+
     if GameTooltip.SetCraftItem then
       hooksecurefunc(GameTooltip, "SetCraftItem", function(_, recipeIndex, reagentIndex)
         if AddItemCheck() then
@@ -242,7 +239,7 @@ local function SetupTooltips()
       if not AddItemCheck() or not addonTable.ItemSummaries then
         return
       end
-      -- Reconstitute item link from tooltip arguments
+
       local name = C_PetJournal.GetPetInfoBySpeciesID(speciesID)
       local itemString = "battlepet"
       for _, part in ipairs({speciesID, level, breedQuality, maxHealth, power, speed}) do
@@ -267,8 +264,7 @@ end
 
 function addonTable.Tracking.Initialize()
   local frame = CreateFrame("Frame")
-  -- We initialize everything at PLAYER_LOGIN because character normalized
-  -- realm name is only available at this point
+
   frame:RegisterEvent("PLAYER_LOGIN")
   frame:SetScript("OnEvent", function()
     frame:UnregisterEvent("PLAYER_LOGIN")

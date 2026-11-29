@@ -184,7 +184,7 @@
 			</Layer>
 		</Layers>
 	</Frame>
-	
+
 	<Frame name="RSExplorerRareInfoTemplate" inherits="RSExplorerRareInfoBaseFrameTemplate" virtual="true">
 		<Layers>
 			<Layer level="BORDER" textureSubLevel="3">

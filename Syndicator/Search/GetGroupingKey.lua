@@ -1,4 +1,4 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 local stackable = {}
@@ -17,7 +17,7 @@ function addonTable.Search.GetGroupingKey(item, callback)
       callback(lower .. "_" .. tostring(item.itemID))
     else
       local linkParts = {strsplit(":", item.itemLink)}
-      -- Remove uniqueID, linkLevel, specializationID, modifiersMask, itemContext
+
       for i = 9, 13 do
         linkParts[i] = ""
       end

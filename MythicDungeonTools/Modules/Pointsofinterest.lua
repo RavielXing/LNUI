@@ -395,6 +395,7 @@ local function POI_SetOptions(frame, type, poi)
     }
     frame.Texture:SetVertexColor(botOptions[poi.botType].color.r, botOptions[poi.botType].color.g,
       botOptions[poi.botType].color.b, botOptions[poi.botType].color.a)
+
     frame.HighlightTexture:SetVertexColor(botOptions[poi.botType].color.r, botOptions[poi.botType].color.g,
       botOptions[poi.botType].color.b, botOptions[poi.botType].color.a)
 
@@ -1105,7 +1106,9 @@ local function POI_SetOptions(frame, type, poi)
     local formattedDescription
     if info.description then
       local localizedDescription = L[info.description]
+
       local _, count = localizedDescription:gsub("%%s", "")
+
       local args = {}
       for i = 1, count do
         args[i] = "\n"
@@ -1124,6 +1127,7 @@ local function POI_SetOptions(frame, type, poi)
         end
       end
       if formattedDescription then
+
         if info.spellId then
           MDTTooltip:AddLine(" ", 1, 1, 1, true)
         end
@@ -1207,6 +1211,7 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       local title = info.name and (L[info.name] or info.name) or ""
       if poi.index then
+
         if title:find("%d", 1, true) then
           title = title:format(poi.index)
         else
@@ -1215,6 +1220,7 @@ local function POI_SetOptions(frame, type, poi)
       end
       if info.spellId then
         MDTTooltip:SetSpellByID(info.spellId)
+
         local titleLine = _G[MDTTooltip:GetName().."TextLeft1"]
         if poi.index and titleLine and titleLine:GetText() then
           titleLine:SetText(titleLine:GetText().." "..poi.index)

@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local customisers = {}
@@ -456,7 +456,7 @@ function addonTable.CustomiseDialog.GetStyleDropdown(parent)
           menu:Close()
           addonTable.Dialogs.ShowConfirm(addonTable.Locales.CONFIRM_DELETE_STYLE_X:format(entry.label), YES, NO, function()
             addonTable.Config.Get(addonTable.Config.Options.DESIGNS)[entry.value] = nil
-            ---@type table
+
             local assignments = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)
             for _, a in ipairs(assignments) do
               if a.style == entry.value then

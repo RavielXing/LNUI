@@ -1,7 +1,3 @@
---------------------------------------------------------------------------------
--- Overlay UI Help Dialog
--- Shows information about how to configure bars in configuration mode
---------------------------------------------------------------------------------
 
 local _, Addon = ...
 local L = LibStub("AceLocale-3.0"):GetLocale(Addon:GetParent():GetName())
@@ -67,7 +63,6 @@ function HelpDialog:OnLoad(owner)
     label:SetPoint("LEFT", checkbox, "RIGHT", 4, 0)
     label:SetText(L.ShowAlignmentGrid)
 
-    -- let clicks on the label reach the check box
     checkbox:SetHitRectInsets(0, -(label:GetStringWidth() + 4), 0, 0)
 
     local slider = CreateFrame("Frame", nil, row, "MinimalSliderWithSteppersTemplate")
@@ -112,12 +107,11 @@ function HelpDialog:OnLoad(owner)
         end
     end
 
-    -- the slider's own buttons and thumb are children, so hook each
     for _, region in ipairs({ slider, slider.Slider, slider.Back, slider.Forward }) do
         region:HookScript('OnEnter', function() showTooltip(slider) end)
         region:HookScript('OnLeave', function() hideTooltip(slider) end)
     end
-    
+
     self:Show()
 end
 
@@ -128,9 +122,5 @@ end
 function HelpDialog:OnDragStop()
     self:StopMovingOrSizing()
 end
-
---------------------------------------------------------------------------------
--- exports
---------------------------------------------------------------------------------
 
 Addon.HelpDialog = HelpDialog

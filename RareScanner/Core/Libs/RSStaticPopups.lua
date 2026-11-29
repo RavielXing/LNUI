@@ -1,26 +1,17 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
 local LibDialog = LibStub("LibDialog-1.0RS")
 
--- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSCollectionsDB = private.ImportLib("RareScannerCollectionsDB")
 
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSRoute = private.ImportLib("RareScannerRoute")
-
----============================================================================
--- Start filtering by collections
----============================================================================
 
 LibDialog:Register(RSConstants.EXPLORER_FILTERING_DIALOG, {
 	text = string.format(AL["EXPLORER_FILTERING_DIALOG"], AL["EXPLORER_FILTERS"], AL["EXPLORER_FILTER_COLLECTIONS"], AL["EXPLORER_FILTER_MOUNTS"], AL["EXPLORER_FILTER_TOYS"]),
@@ -45,10 +36,6 @@ LibDialog:Register(RSConstants.EXPLORER_FILTERING_DIALOG, {
     },          
 })
 
----============================================================================
--- Apply collections filters to loot displayed
----============================================================================
-
 LibDialog:Register(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS, {
 	text = AL["APPLY_COLLECTIONS_LOOT_FILTERS"],
 	no_close_button = true,
@@ -57,43 +44,43 @@ LibDialog:Register(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS, {
             text = YES,
             on_click = function(self, mouseButton, down)
 				RSConfigDB.SetFilteringByExplorerResults(true); 
-				
+
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_MOUNTS]) then
 					RSConfigDB.SetShowingMissingMounts(true)
 				else
 					RSConfigDB.SetShowingMissingMounts(false)
 				end
-				
+
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_PETS]) then
 					RSConfigDB.SetShowingMissingPets(true)
 				else
 					RSConfigDB.SetShowingMissingPets(false)
 				end
-				
+
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_TOYS]) then
 					RSConfigDB.SetShowingMissingToys(true)
 				else
 					RSConfigDB.SetShowingMissingToys(false)
 				end
-				
+
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_APPEARANCES]) then
 					RSConfigDB.SetShowingMissingAppearances(true)
 				else
 					RSConfigDB.SetShowingMissingAppearances(false)
 				end
-				
+
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_CLASS_APPEARANCES]) then
 					RSConfigDB.SetShowingMissingClassAppearances(true)
 				else
 					RSConfigDB.SetShowingMissingClassAppearances(false)
 				end
-				
+
 				if (self.data.filters[RSConstants.EXPLORER_FILTER_DROP_DRAKEWATCHER]) then
 					RSConfigDB.SetShowingMissingDrakewatcher(true)
 				else
 					RSConfigDB.SetShowingMissingDrakewatcher(false)
 				end
-				
+
 				for groupKey, _ in pairs(RSCollectionsDB.GetItemGroups()) do
 					if (self.data.filters[string.format(RSConstants.EXPLORER_FILTER_DROP_CUSTOM, groupKey)]) then
 						RSConfigDB.SetShowingCustomItems(groupKey, true)
@@ -101,7 +88,7 @@ LibDialog:Register(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS, {
 						RSConfigDB.SetShowingCustomItems(groupKey, false)
 					end
 				end
-				
+
 				RSLogger:PrintMessage(AL["LOG_LOOT_FILTERS_APPLIED"])
             end,
         },
@@ -113,10 +100,6 @@ LibDialog:Register(RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS, {
         },
     },          
 })
-
----============================================================================
--- Scan not done
----============================================================================
 
 LibDialog:Register(RSConstants.EXPLORER_SCAN_NOT_DONE, {
 	text = AL["EXPLORER_SCAN_NOT_DONE"],
@@ -136,10 +119,6 @@ LibDialog:Register(RSConstants.EXPLORER_SCAN_NOT_DONE, {
         },
     },          
 })
-
----============================================================================
--- Explorer custom loot messages
----============================================================================
 
 LibDialog:Register(RSConstants.ITEM_LIST_VALIDATION_ERROR, {
 	text = AL["EXPLORER_CUSTOM_ITEMS_LIST_VALIDATION"],
@@ -172,10 +151,6 @@ LibDialog:Register(RSConstants.DELETE_GROUP_CONFIRMATION, {
         },
     },          
 })
-
----============================================================================
--- Reset rare navigation route confirmation
----============================================================================
 
 LibDialog:Register(RSConstants.RESET_ROUTE_CONFIRMATION, {
 	text = AL["MAP_MENU_RESET_ROUTE_CONFIRMATION"],

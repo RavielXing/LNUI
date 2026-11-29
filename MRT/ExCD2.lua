@@ -11693,7 +11693,7 @@ module.db.AllSpells = {
 							hpB4 = 0
 						end
 						local val = 1 - hpB4 / maxHP
-	
+
 						line:SetCD((line.cd or 0) * (1 - val * 0.6))
 					end
 				end
@@ -14043,7 +14043,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var204596[sourceName] or 0)) > 0.1 then
 					spell389718_var204596[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][204596]
 					if line then
 						line:ReduceCD(5)
@@ -14054,7 +14054,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var204596[sourceName] or 0)) > 0.1 then
 					spell389718_var204596[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][204596]
 					if line then
 						line:ReduceCD(5)
@@ -14071,7 +14071,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var207684[sourceName] or 0)) > 0.1 then
 					spell389718_var207684[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][207684]
 					if line then
 						line:ReduceCD(5)
@@ -14082,7 +14082,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var207684[sourceName] or 0)) > 0.1 then
 					spell389718_var207684[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][207684]
 					if line then
 						line:ReduceCD(5)
@@ -14099,7 +14099,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var202137[sourceName] or 0)) > 0.1 then
 					spell389718_var202137[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][202137]
 					if line then
 						line:ReduceCD(5)
@@ -14110,7 +14110,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var202137[sourceName] or 0)) > 0.1 then
 					spell389718_var202137[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][202137]
 					if line then
 						line:ReduceCD(5)
@@ -14161,7 +14161,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var202138[sourceName] or 0)) > 0.1 then
 					spell389718_var202138[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][202138]
 					if line then
 						line:ReduceCD(5)
@@ -14172,7 +14172,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var202138[sourceName] or 0)) > 0.1 then
 					spell389718_var202138[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][202138]
 					if line then
 						line:ReduceCD(5)
@@ -14192,7 +14192,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var390163[sourceName] or 0)) > 0.1 then
 					spell389718_var390163[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][390163]
 					if line then
 						line:ReduceCD(5)
@@ -14203,7 +14203,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var390163[sourceName] or 0)) > 0.1 then
 					spell389718_var390163[sourceName] = timestamp
-					
+
 					local line = CDList[sourceName][390163]
 					if line then
 						line:ReduceCD(5)

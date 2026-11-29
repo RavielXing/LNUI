@@ -1,13 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-  <!-- Template for a simple input box -->
+
   <Frame name="AuctionatorConfigurationNumericInput" mixin="AuctionatorConfigNumericInputMixin"  inherits="AuctionatorConfigurationTooltip" virtual="true">
-    <!--
-      <KeyValues>
-        <KeyValue key="labelText" value="" type="string"/>
-        <KeyValue key="tooltipTitleText" value="" type="string"/>
-        <KeyValue key="tooltipText" value="" type="string"/>
-      </KeyValues>
-    -->
+
     <Size y="40" />
     <Scripts>
       <OnLoad method="OnLoad"/>

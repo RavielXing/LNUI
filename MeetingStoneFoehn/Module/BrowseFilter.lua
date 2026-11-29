@@ -8,6 +8,16 @@ BuildEnv(...)
 local BrowsePanel = Addon:GetModule('BrowsePanel')
 local Profile = Addon:GetModule('Profile')
 
+-- 大秘境面板的副本勾选（BrowsePanel.SeasonFilter，有勾选才调）：正选只留勾上的组，反向（SeasonFilterExclude）藏勾上的组；
+-- 两种都只留大秘境队伍（服务端那边同样按难度位收窄，见ServerFilter.Build）。
+local function SeasonDungeonPasses(activity)
+    local checked = BrowsePanel.SeasonFilter[activity:GetGroupID()]
+    if BrowsePanel.SeasonFilterExclude then
+        checked = not checked
+    end
+    return checked and activity:IsMythicPlusActivity()
+end
+
 -- 同职、坦克/治疗/输出这几项的判断。ROLE_FILTERS要在存档库建好以后才取得到，所以在加载门里现建。
 local function CreateRoleChecks()
     -- 职责过滤
@@ -15,8 +25,8 @@ local function CreateRoleChecks()
     -- Run()在存档库建好以后才跑，取得到。同职过滤（FILTER_JOB）还是账号共用，照旧读存档根。
     local ROLE_FILTERS = Profile:GetRoleFilters()
     -- 同职过滤拿玩家自己的职责去比，别写死'DAMAGER'：那样治疗和坦克勾了会把同职业输出的队也一起藏掉。
-    -- takeover是新面板上开着人数区间的职责（GroupFilter.GetRoleTakeover）：那几项主面板的开关不参与，
-    -- 人数由新面板判，同一个量只在一处下结论。“多选-或”只在剩下的旧开关之间起作用。
+    -- takeover是赛季面板上开着人数区间的职责（GroupFilter.GetRoleTakeover）：那几项主面板的开关不参与，
+    -- 人数由面板判，同一个量只在一处下结论。“多选-或”只在剩下的主面板职责开关之间起作用。
     local NO_TAKEOVER = {}
     -- 自己的职业和职责一轮之内不会变，按过滤轮次记一份（BrowsePanel:RoundValue），同职过滤开着时每轮只读一次。
     local function ComputeMyClass()
@@ -157,7 +167,7 @@ local function InstallActivityFilter()
             return false
         end
         -- 副本勾选、团本难度勾选、BOSS过滤也不靠成员计数，计数读不到时照样判。
-        if categoryId == 2 and BrowsePanel.SeasonFilter and (not BrowsePanel.SeasonFilter[activity:GetGroupID()] or not activity:IsMythicPlusActivity()) then
+        if categoryId == 2 and BrowsePanel.SeasonFilter and not SeasonDungeonPasses(activity) then
             return false
         end
         if categoryId == 3 then

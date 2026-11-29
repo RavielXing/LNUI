@@ -1,4 +1,4 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 addonTable.Config = {}
@@ -38,7 +38,7 @@ addonTable.Config.Defaults = {
   [addonTable.Config.Options.SHOW_CHARACTER_RACE_ICONS] = true,
   [addonTable.Config.Options.SHOW_BLANK_LINE_BEFORE_INVENTORY] = false,
   [addonTable.Config.Options.SHOW_TOTAL_LINE_AFTER_CHARACTERS] = false,
-  [addonTable.Config.Options.AUCTION_VALUE_SOURCE] = "", -- "auctionator" ,"oribos-region", "oribos-realm", "tradeskillmaster-dbrecent", etc.
+  [addonTable.Config.Options.AUCTION_VALUE_SOURCE] = "",
   [addonTable.Config.Options.NO_AUCTION_VALUE_SOURCE] = false,
 
   [addonTable.Config.Options.DEBUG] = false,
@@ -103,7 +103,7 @@ function addonTable.Config.InitializeData()
 end
 
 function addonTable.Config.Get(name)
-  -- This is ONLY if a config is asked for before variables are loaded
+
   if SYNDICATOR_CONFIG == nil then
     return addonTable.Config.Defaults[name]
   else

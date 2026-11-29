@@ -6,7 +6,7 @@
 
         T._LoadedFiles["load.xml"] = false;
         T._CatchAllErrors = "locals...";
-        
+
     </Script>
 
     <Script file="enUS.lua"/>

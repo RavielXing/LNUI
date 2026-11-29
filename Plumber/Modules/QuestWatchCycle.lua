@@ -1,3 +1,4 @@
+
 local _, addon = ...
 
 local function CompareQuestWatchInfos(info1, info2)

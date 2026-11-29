@@ -6,6 +6,7 @@ local Tooltip = {}
 UI.Tooltip = Tooltip
 
 local frame = CreateFrame("GameTooltip", "MDTTooltip", UI.Root, "GameTooltipTemplate")
+
 local function useRootScale(tooltip)
   tooltip:SetIgnoreParentScale(false)
   tooltip:SetScale(1)
@@ -27,6 +28,7 @@ local function applyFonts(tooltip)
     end
   end
 end
+
 local FRAME_LEVEL = 100
 local show = frame.Show
 function frame:Show()

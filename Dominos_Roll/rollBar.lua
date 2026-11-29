@@ -1,16 +1,7 @@
 if not GroupLootContainer then return end
 
---------------------------------------------------------------------------------
--- Roll
--- A bar for moving the Group Loot frames
---------------------------------------------------------------------------------
-
 local Dominos = LibStub("AceAddon-3.0"):GetAddon("Dominos")
 local L = LibStub('AceLocale-3.0'):GetLocale('Dominos')
-
---------------------------------------------------------------------------------
--- bar
---------------------------------------------------------------------------------
 
 local RollBar = Dominos:CreateClass('Frame', Dominos.Frame)
 
@@ -51,10 +42,6 @@ function RollBar:RepositionChildFrame()
 	GroupLootContainer:ClearAllPoints()
 	GroupLootContainer:SetPoint('BOTTOM', self)
 end
-
---------------------------------------------------------------------------------
--- module
---------------------------------------------------------------------------------
 
 local RollBarModule = Dominos:NewModule('Roll')
 local bar

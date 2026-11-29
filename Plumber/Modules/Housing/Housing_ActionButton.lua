@@ -1,3 +1,4 @@
+
 local _, addon = ...
 local Housing = addon.Housing;
 

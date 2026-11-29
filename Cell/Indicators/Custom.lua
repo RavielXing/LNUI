@@ -105,6 +105,7 @@ function I.CreateIndicator(parent, indicatorTable)
     local isIconish  = ctype == "icon" or ctype == "icons"
     local isEffectish = ctype == "block" or ctype == "text" or ctype == "bar" or ctype == "bars"
         or ctype == "color" or ctype == "border" or ctype == "rect" or ctype == "texture"
+    -- A buff bar's 設置進度條最大值 cannot be honoured on the container path: the engine
 
     if (ctype == "bar" or ctype == "bars") and indicatorTable["auraType"] == "buff"
         and I.AttachBuffContainer and Cell.AuraDisplay and Cell.AuraDisplay.IsSupported() then
@@ -127,7 +128,7 @@ function I.CreateIndicator(parent, indicatorTable)
             end
             return ids
         end, isMulti and (indicatorTable["num"] or 3) or 1,
-        true, customStyle)
+        true, customStyle) -- ring/fill colour comes from the indicator's own 顏色 setting
     end
 
     return indicator

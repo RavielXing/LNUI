@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local IsNeutral = addonTable.Display.Utilities.IsNeutralUnit
@@ -216,7 +216,7 @@ end
 
 function addonTable.Display.DesignForContextMixin:GetAssignedDesign(unit)
   if not self.unitsListening[unit] then
-    self.unitStates[unit] = GenerateState(unit) -- Necessary to trigger registration
+    self.unitStates[unit] = GenerateState(unit)
     self.unitsListening[unit] = {}
   end
   if not self.unitStates[unit] then

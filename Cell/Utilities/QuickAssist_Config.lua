@@ -8,56 +8,56 @@ local LCG = Cell.MiliUIGlow
 
 local defaultOffensiveBuffs = {
     ["DEATHKNIGHT"] = {
-        47568,
+        47568, -- Empower Rune Weapon, 符文武器增效
     },
     ["DEMONHUNTER"] = {
     },
     ["DRUID"] = {
-        102543,
-        102560,
+        102543, -- Incarnation: Avatar of Ashamane, 化身：阿莎曼之灵
+        102560, -- Incarnation: Chosen of Elune, 化身：艾露恩之眷
     },
     ["EVOKER"] = {
-        375087,
+        375087, -- Dragonrage, 狂龙之怒
     },
     ["HUNTER"] = {
-        288613,
-        360952,
-        359844,
+        288613, -- Trueshot, 百发百中
+        360952, -- Coordinated Assault, 协同进攻
+        359844, -- Call of the Wild, 荒野的召唤
     },
     ["MAGE"] = {
-        12472,
-        365362,
+        12472, -- Icy Veins, 冰冷血脉
+        365362, -- Arcane Surge, 奥术涌动
     },
     ["MONK"] = {
     },
     ["PALADIN"] = {
-        31884,
-        231895,
+        31884, -- Avenging Wrath, 复仇之怒
+        231895, -- Crusade, 征伐
     },
     ["PRIEST"] = {
-        194249,
+        194249, -- Voidform, 虚空形态
     },
     ["ROGUE"] = {
-        121471,
-        13750,
+        121471, -- Shadow Blades, 暗影之刃
+        13750, -- Adrenaline Rush, 冲动
     },
     ["SHAMAN"] = {
-        333957,
+        333957, -- Feral Spirit, 野性狼魂
     },
     ["WARLOCK"] = {
     },
     ["WARRIOR"] = {
-        107574,
+        107574, -- Avatar, 天神下凡
     },
 }
 
 local defaultOffensiveCasts = {
     ["DEATHKNIGHT"] = {
-        "49206:25",
-        "42650:30",
+        "49206:25", -- Summon Gargoyle, 召唤石像鬼
+        "42650:30", -- Army of the Dead, 亡者大军
     },
     ["DEMONHUNTER"] = {
-        "191427:20",
+        "191427:20", -- Metamorphosis, 恶魔变形
     },
     ["DRUID"] = {
     },
@@ -66,25 +66,25 @@ local defaultOffensiveCasts = {
     ["HUNTER"] = {
     },
     ["MAGE"] = {
-        "190319:12",
+        "190319:12", -- Combustion, 燃烧
     },
     ["MONK"] = {
-        "123904:20",
+        "123904:20", -- Invoke Xuen, the White Tiger, 白虎下凡
     },
     ["PALADIN"] = {
     },
     ["PRIEST"] = {
     },
     ["ROGUE"] = {
-        "360194:16",
+        "360194:16", -- Deathmark, 死亡印记
     },
     ["SHAMAN"] = {
-        "192249:30",
+        "192249:30", -- Storm Elemental, 风暴元素
     },
     ["WARLOCK"] = {
-        "1122:30",
-        "205180:20",
-        "265187:15",
+        "1122:30", -- Summon Infernal, 召唤地狱火
+        "205180:20", -- Summon Darkglare, 召唤黑眼
+        "265187:15", -- Summon Demonic Tyrant, 召唤恶魔暴君
     },
     ["WARRIOR"] = {
     },
@@ -105,105 +105,105 @@ local defaultSpecFilter = {
     {
         "DEATHKNIGHT",
         {
-            {250, true},
-            {251, true},
-            {252, true},
+            {250, true}, -- Blood 鲜血
+            {251, true}, -- Frost 冰霜
+            {252, true}, -- Unholy 邪恶
         },
     },
     {
         "DEMONHUNTER",
         {
-            {581, true},
-            {577, true},
+            {581, true}, -- Vengeance 复仇
+            {577, true}, -- Havoc 浩劫
         },
     },
     {
         "DRUID",
         {
-            {104, true},
-            {105, true},
-            {103, true},
-            {102, true},
+            {104, true}, -- Guardian 守护
+            {105, true}, -- Restoration 恢复
+            {103, true}, -- Feral 野性
+            {102, true}, -- Balance 平衡
         },
     },
     {
         "EVOKER",
         {
-            {1468, true},
-            {1467, true},
-            {1473, true},
+            {1468, true}, -- Preservation 恩护
+            {1467, true}, -- Devastation 湮灭
+            {1473, true}, -- Augmentation 增辉
         },
     },
     {
         "HUNTER",
         {
-            {255, true},
-            {253, true},
-            {254, true},
+            {255, true}, -- Survival 生存
+            {253, true}, -- Beast Mastery 野兽控制
+            {254, true}, -- Marksmanship 射击
         },
     },
     {
         "MAGE",
         {
-            {62, true},
-            {63, true},
-            {64, true},
+            {62, true}, -- Arcane 奥术
+            {63, true}, -- Fire 火焰
+            {64, true}, -- Frost 冰霜
         },
     },
     {
         "MONK",
         {
-            {268, true},
-            {270, true},
-            {269, true},
+            {268, true}, -- Brewmaster 酒仙
+            {270, true}, -- Mistweaver 织雾
+            {269, true}, -- Windwalker 踏风
         },
     },
     {
         "PALADIN",
         {
-            {66, true},
-            {65, true},
-            {70, true},
+            {66, true}, -- Protection 防护
+            {65, true}, -- Holy 神圣
+            {70, true}, -- Retribution 惩戒
         },
     },
     {
         "PRIEST",
         {
-            {256, true},
-            {257, true},
-            {258, true},
+            {256, true}, -- Discipline 戒律
+            {257, true}, -- Holy 神圣
+            {258, true}, -- Shadow 暗影
         },
     },
     {
         "ROGUE",
         {
-            {259, true},
-            {260, true},
-            {261, true},
+            {259, true}, -- Assassination 奇袭
+            {260, true}, -- Combat 狂徒
+            {261, true}, -- Subtlety 敏锐
         },
     },
     {
         "SHAMAN",
         {
-            {264, true},
-            {263, true},
-            {262, true},
+            {264, true}, -- Restoration 恢复
+            {263, true}, -- Enhancement 增强
+            {262, true}, -- Elemental 元素
         },
     },
     {
         "WARLOCK",
         {
-            {265, true},
-            {266, true},
-            {267, true},
+            {265, true}, -- Affliction 痛苦
+            {266, true}, -- Demonology 恶魔
+            {267, true}, -- Destruction 毁灭
         },
     },
     {
         "WARRIOR",
         {
-            {73, true},
-            {71, true},
-            {72, true},
+            {73, true}, -- Protection 防护
+            {71, true}, -- Arms 武器
+            {72, true}, -- Fury 狂怒
         },
     },
 }

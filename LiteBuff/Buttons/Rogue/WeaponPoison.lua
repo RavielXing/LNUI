@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- WeaponPoison.lua
---
--- Abin
--- 2011/11/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "ROGUE" then return end
 
@@ -45,7 +39,6 @@ button1:SetAttribute("type2", "cancelaura")
 button1:SetFlyProtect("type1", "spell", "type2", "cancelaura")
 button1.OnTooltipRightText = PoisonRightTooltip
 -- 不要加RequireSpell(315584): 2级技能名字不一样, 技能书按名字但IsSpellKnown用真实ID
---button1:SetScrollable(spellList1)
 
 --伤害性毒药
 local spellIDs1 = {

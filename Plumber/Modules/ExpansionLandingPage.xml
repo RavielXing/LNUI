@@ -13,7 +13,7 @@
 		</Layers>
 		<SwipeTexture file="Interface\PVPFrame\pvpqueue-sidebar-honorbar-fill"/>
 		<KeyValues>
-			<KeyValue key="noCooldownCount" value="true" type="boolean"/> <!--OmniCC-->
+			<KeyValue key="noCooldownCount" value="true" type="boolean"/> 
 		</KeyValues>
 	</Cooldown>
 </Ui>

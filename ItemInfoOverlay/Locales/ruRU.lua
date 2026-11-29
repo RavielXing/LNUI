@@ -97,6 +97,7 @@ L["equipmentSummary.statIcon.title"] = "Отображать иконки хар
 L["equipmentSummary.statIcon.tooltip"] = "Отображать иконки вторичных характеристик в обзоре"
 L["equipmentSummary.title"] = "Обзор экипировки"
 L["equipmentSummary.title.fontSize"] = "Размер шрифта заголовка"
+L["item.uniqueness.embellished"] = "Украшение"--lnui
 L["itemInfoOverlay.bonding.boe"] = "BoE"
 L["itemInfoOverlay.bonding.btw"] = "ПкО"
 L["itemInfoOverlay.bonding.wue"] = "ПкО"

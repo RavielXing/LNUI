@@ -1,11 +1,5 @@
-------------------------------------------------------------
--- Events.lua
---
--- Abin
--- 2011/11/13
---
+
 -- 主框与事件分发: 事件节流池、通知按钮、专精切换、法术变动回调
-------------------------------------------------------------
 
 local type = type
 local pairs = pairs
@@ -129,10 +123,6 @@ function spellFire:OnSpellsChanged()
 	-- 塞进节流池合并, 0.2秒内只全量刷一遍, 不在事件里立即重算
 	methodPool.OnSpellUpdate = 1
 end
-
---------------------------------------------
--- Addon main frame
---------------------------------------------
 
 local frame = CreateFrame("Frame", "LiteBuffFrame", UIParent, "SecureFrameTemplate")
 addon.frame = frame

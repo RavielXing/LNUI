@@ -273,6 +273,7 @@ function Model.RouteGroups(ctx)
         isCurrent = idx == ctx.presetIdx,
         isLive = ctx.liveActive and preset.uid ~= nil and preset.uid == ctx.livePresetUID,
       }
+
       local mine = ctx.customRouteOrder or idx == 1 or not createdBy or Model.IsAuthoredBy(createdBy, ctx.player)
       local group = entry.isLive and groups.live or mine and groups.routes or others
       group[#group + 1] = entry

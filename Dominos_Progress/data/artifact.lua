@@ -11,7 +11,6 @@ else
 	end
 end
 
----@class ArtifactProvider : DataProvider
 local ArtifactPower = {
 	colorKeys = { 'artifact' }
 }
@@ -31,7 +30,6 @@ function ArtifactPower:GetLabel()
 	return ARTIFACT_POWER
 end
 
--- ArtifactTickMixin:OnEnter, for the whole bar instead of just the tick
 function ArtifactPower:SetupTooltip(tooltip)
 	if not (self:IsActive() and ARTIFACT_POWER_TOOLTIP_TITLE and ArtifactBarGetNumArtifactTraitsPurchasableFromXP) then
 		Addon.DataProvider.SetupTooltip(self, tooltip)

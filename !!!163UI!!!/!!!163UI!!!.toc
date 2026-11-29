@@ -10,7 +10,7 @@
 ## Author: warbaby(爱不易)
 ## SavedVariables: U1DBG, UI163ConflictDB
 ## SavedVariablesPerCharacter: U1DB
-## Version: v20261119
+## Version: v20261128
 
 RunFirst.lua
 
@@ -52,3 +52,4 @@ PluginCore\SharedMedia.lua
 ..\!!!Libs\LibItemUpgradeInfo-1.0\Core.lua
 PluginCore\InventoryLevel.lua
 PluginCore\ConflictNotice.lua
+PluginCore\!MapTooltipTaintFix.lua

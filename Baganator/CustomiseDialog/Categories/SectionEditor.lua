@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 BaganatorCustomiseDialogCategoriesSectionEditorMixin = {}
 
@@ -121,7 +121,7 @@ function BaganatorCustomiseDialogCategoriesSectionEditorMixin:OnLoad()
     if settingName == addonTable.Config.Options.CATEGORY_DISPLAY_ORDER then
       local sections = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_SECTIONS)
       if sections[self.currentSection] == nil then
-        self:Disable() -- Necessary to work around edit box not losing focus in classic era
+        self:Disable()
         self:Return()
       end
     end

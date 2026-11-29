@@ -5,10 +5,13 @@ local twipe, tinsert = table.wipe, table.insert
 
 local timer
 local requestTimer
+
 function MDT:LiveSession_Enable()
   if self.liveSessionActive then return end
   self.liveSessionActive = true
+
   self:LiveSession_RequestSession()
+
   self:SetUniqueID(self:GetCurrentPreset())
   self:EnsurePresetCreatedBy(self:GetCurrentPreset())
   self.livePresetUID = self:GetCurrentPreset().uid
@@ -64,6 +67,7 @@ function MDT:LiveSession_NotifyEnabled()
     local uid = self.livePresetUID
     MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.enabled, uid, distribution, nil, "ALERT")
   end
+
 end
 
 function MDT:LiveSession_RequestSession()
@@ -82,6 +86,7 @@ function MDT:LiveSession_SessionFound(fullName, uid)
   if (not self.liveSessionAcceptingPreset) and fullNamePlayer ~= fullName then
     if timer then timer:Cancel() end
     self.liveSessionAcceptingPreset = true
+
     requestTimer = C_Timer.NewTimer(0.5, function()
       if self.liveSessionActiveSessions[1][1] ~= fullNamePlayer then
         self.main_frame.SendingStatusBar:Show()
@@ -106,6 +111,7 @@ function MDT:LiveSession_SessionFound(fullName, uid)
       end
     end)
   end
+
   tinsert(self.liveSessionActiveSessions, { fullName, uid })
 end
 
@@ -116,6 +122,7 @@ function MDT:LiveSession_RequestPreset(fullName)
 end
 
 function MDT:LiveSession_SendPing(x, y, sublevel)
+
   if self:GetCurrentPreset().uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
     if distribution then

@@ -181,3 +181,65 @@ do
 		move = true,
 	})
 end
+
+do
+	-- 专业技能页的配方搜索框
+	tdCreateDropDown({
+		profile = "ProfessionsFrame.CraftingPage.RecipeList.SearchBox",
+		event = "ADDON_LOADED",
+		short = true,
+		func = function() return true end,
+	})
+end
+
+do
+	-- NPC 处「发布制造订单」界面，属于 Blizzard_ProfessionsCustomerOrders
+	local PATH = "ProfessionsCustomerOrdersFrame.BrowseOrders.SearchBar.SearchBox"
+
+	-- 选中记录后立即搜索，和拍卖行一致
+	local function StartSearch()
+		local frame = _G.ProfessionsCustomerOrdersFrame
+		local bar = frame and frame.BrowseOrders and frame.BrowseOrders.SearchBar
+		if not bar then return end
+
+		if bar.StartSearch then
+			bar:StartSearch()
+			return
+		end
+
+		-- 没有 StartSearch 时退化为模拟回车
+		local box = bar.SearchBox
+		local handler = box and box.GetScript and box:GetScript("OnEnterPressed")
+		if handler then
+			handler(box)
+		end
+	end
+
+	tdCreateDropDown({
+		profile = PATH,
+		event = "ADDON_LOADED",
+		short = true,
+		click = StartSearch,
+		func = function() return true end,
+	})
+
+	-- 界面按需创建，对话打开后短时间补挂几次
+	local ticker
+	local function Poll()
+		if ticker then return end
+
+		local left = 40
+		ticker = C_Timer.NewTicker(0.5, function(t)
+			left = left - 1
+			if tdCreateDropDownDirect(PATH, true, nil, StartSearch) or left <= 0 then
+				t:Cancel()
+				ticker = nil
+			end
+		end)
+	end
+
+	local watcher = CreateFrame("Frame")
+	watcher:RegisterEvent("GOSSIP_SHOW")
+	watcher:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
+	watcher:SetScript("OnEvent", Poll)
+end

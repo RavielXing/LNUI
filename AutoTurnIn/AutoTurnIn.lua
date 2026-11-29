@@ -1235,7 +1235,11 @@ function AutoTurnIn:HideHintTooltip()
 end
 
 function AutoTurnIn:ShowIgnoreButton(frame)
-	questNPCName = UnitName("target")
+	local npcName = UnitName("target")
+	if npcName and issecretvalue and issecretvalue(npcName) then
+		npcName = nil
+	end
+	questNPCName = npcName--lnui
 
 	local GlobalFrame = nil
 	if (frame == "quest") then
@@ -1248,9 +1252,13 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 	end
 
 	if (not self.IgnoreButton[frame]) then
-		-- 挂到 QuestFrame/GossipFrame 下面，靠父框体的显隐直接同步关闭，不做任何 hook
+		-- 不再挂到 QuestFrame/GossipFrame 下面：从插件上下文给这两个受保护框体建子框，会连它们一起标成
+		-- AutoTurnIn，之后任务详情/任务奖励那套 UIWidget 容器在脏执行里创建、进了全局池，地图任务
+		-- 提示复用同一个容器时就在 Blizzard_UIWidgetTemplateTextWithState/ItemDisplay 里对 secret
+		-- 数值做算术炸掉（"execution tainted by 'AutoTurnIn'"）。改成挂 UIParent，只用锚点贴住框体，
+		-- 显隐交给下面的 frameWatcher 轮询同步。
 		self.IgnoreButton[frame] = CreateFrame("CheckButton", "NPCIgnoreButton" .. frame,
-												GlobalFrame,
+												UIParent,
 												ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
 		_G["NPCIgnoreButton" .. frame.."Text"]:SetText((GetLocale()=="zhCN" and "自动交接: " or "自動交接: ") .. L["ignorenpc"])--lnui
 		self.IgnoreButton[frame]:SetFrameStrata("DIALOG")
@@ -1261,9 +1269,14 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 
 	local IgnoreButton = self.IgnoreButton[frame]
 	IgnoreButton:SetPoint("TOPLEFT", GlobalFrame, "TOPLEFT", 55, -18)
+	-- 父框体已经不是 QuestFrame 了，层序要按 QUEST 框体自己的层级算，否则会被框体贴图压住
+	local frameStrata = GlobalFrame:GetFrameStrata()
+	if type(frameStrata) == "string" and not (issecretvalue and issecretvalue(frameStrata)) then
+		IgnoreButton:SetFrameStrata(frameStrata)
+	end
 	local frameLevel = GlobalFrame:GetFrameLevel()
 	if type(frameLevel) == "number" and not (issecretvalue and issecretvalue(frameLevel)) then
-		IgnoreButton:SetFrameLevel(frameLevel + 3)
+		IgnoreButton:SetFrameLevel(frameLevel + 20)
 	end
 	IgnoreButton:SetChecked(not not AutoTurnIn:IsIgnoredNPC())
 	IgnoreButton:Show()
@@ -1431,11 +1444,6 @@ function AutoTurnIn:ShowOptions(args)
 	local arg2 = AutoTurnIn:GetArgs(args, 2)
 	if arg1 == nil or arg1 == "" then
 		LibStub("AceConfigDialog-3.0"):Open(self.optionCategory)
-	end
-
-	if arg1 == "taint" then
-		pcall(C_CVar.SetCVar, "taintLog", "2")
-		self:Print("taintLog 已设为 2，复现后把 Logs\\taint.log 发我")
 	end
 
 	if arg1 == "on" and not db.enabled then

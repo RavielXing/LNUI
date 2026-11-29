@@ -33,4 +33,3 @@ L["please type value"] = "請輸入\"%s\"數值 (%d-%d):"
 L["hide toolbar"] = "隱藏快捷列"
 L["show toolbar"] = "顯示快捷列"
 L["reset toolbar"] = "重置快捷列"
-

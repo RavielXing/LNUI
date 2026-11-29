@@ -1,11 +1,11 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 BaganatorItemViewCommonBankViewCharacterViewMixin = {}
 
 function BaganatorItemViewCommonBankViewCharacterViewMixin:OnLoad()
-  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
-  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
+  addonTable.Utilities.AddBagSortManager(self)
+  addonTable.Utilities.AddBagTransferManager(self)
 
   addonTable.Utilities.AddScrollBar(self)
 

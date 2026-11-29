@@ -1,3 +1,4 @@
+
 local _, addon = ...
 
 local MAPID_EMRALD_DREAM = 2200;

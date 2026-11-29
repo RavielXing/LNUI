@@ -1,14 +1,5 @@
-------------------------------------------------------------
--- Pets.lua
---
--- Abin
--- 2011/11/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
-
-
-
 
 local GetSpellTexture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
 
@@ -190,7 +181,6 @@ function button:OnTick()
 		self:UpdateTimer()
 	end
 end
-
 
 function button:OnSpellUpdate()
 	-- 射击专精没学1223323不显示; 其余还要过RequireSpell(883)那一关, 不能无条件Show

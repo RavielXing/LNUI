@@ -36,4 +36,3 @@ L["reset toolbar"] = "重置快捷条"
 
 L["create new"] = "创建套装方案"
 L["tooltip replace"] = "<ALT点击左键替换此套方案>"
-

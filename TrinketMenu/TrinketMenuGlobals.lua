@@ -57,8 +57,6 @@ function BackdropTemplatePolyfillMixin:OnBackdropSizeChanged()
 end
 
 function BackdropTemplatePolyfillMixin:ApplyBackdrop()
-	-- The SetBackdrop call will implicitly reset the background and border
-	-- texture vertex colors to white, consistent across all client versions.
 
 	self:SetBackdrop(self.backdropInfo)
 end
@@ -69,8 +67,6 @@ function BackdropTemplatePolyfillMixin:ClearBackdrop()
 end
 
 function BackdropTemplatePolyfillMixin:GetEdgeSize()
-	-- The below will indeed error if there's no backdrop assigned this is
-	-- consistent with how it works on 9.x clients.
 
 	return self.backdropInfo.edgeSize or 39
 end
@@ -80,17 +76,15 @@ function BackdropTemplatePolyfillMixin:HasBackdropInfo(backdropInfo)
 end
 
 function BackdropTemplatePolyfillMixin:SetBorderBlendMode()
-	-- The pre-9.x API doesn't support setting blend modes for backdrop
-	-- borders, so this is a no-op that just exists in case we ever assume
-	-- it exists.
+
 end
 
 function BackdropTemplatePolyfillMixin:SetupPieceVisuals()
-	-- Deliberate no-op as backdrop internals are handled C-side pre-9.x.
+
 end
 
 function BackdropTemplatePolyfillMixin:SetupTextureCoordinates()
-	-- Deliberate no-op as texture coordinates are handled C-side pre-9.x.
+
 end
 
 TrinketMenuBackdropTemplateMixin = CreateFromMixins(BackdropTemplateMixin or BackdropTemplatePolyfillMixin)

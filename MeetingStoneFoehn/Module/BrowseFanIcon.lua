@@ -171,11 +171,10 @@ end
 -- 再判一遍的话，名字没读全的行会把整队再读一次，补判次数（RETRY_DELAYS）也会一次画行就用掉两次。
 local judgedActivity, judgedFan
 
--- 自己、队伍、已申请、金牌、银牌的标记排在粉丝前面：这几种行图标列沿用原图标，不亮灯，悬停也不出粉丝提示。
+-- 自己、队伍、已申请的标记排在粉丝前面：这几种行图标列沿用原图标，不亮灯，悬停也不出粉丝提示。
 -- 三处共用这一份，灯、图标、提示认的是同一批行。
 local function OutranksFan(activity)
     return activity:IsSelf() or activity:IsInActivity() or activity:IsApplication()
-        or activity:IsGoldLeader() or activity:IsSilverLeader()
 end
 
 -- 这一行算不算“亮老农标记的行”：图标列那套判断（不可用、先让位的几种）在这里也走一遍，
@@ -192,7 +191,7 @@ local function IsFanRow(activity)
     return HasLaonongFan(activity) == true
 end
 
--- 包装图标列的iconHandler：粉丝图标高于好友，低于自己、队伍、已申请、金牌、银牌。
+-- 包装图标列的iconHandler：粉丝图标高于好友，低于自己、队伍、已申请。
 local function WrapIconColumn()
     local iconColumn = BrowsePanel.ActivityList:GetColumn('@')
     local oldIconHandler = iconColumn.iconHandler
@@ -200,7 +199,7 @@ local function WrapIconColumn()
         judgedActivity, judgedFan = activity, false
         if activity:IsUnusable() then return end
 
-        -- 自己、队伍、已申请、金牌、银牌沿用原图标。
+        -- 自己、队伍、已申请沿用原图标。
         if OutranksFan(activity) then
             return oldIconHandler(activity)
         end
@@ -216,8 +215,7 @@ local function WrapIconColumn()
     end
 end
 
--- 粉丝图标的tooltip。核心在同一个事件上挂了金银牌导师的tooltip，一个事件名只能存一个回调，
--- 所以先把原回调取出来，在新回调里接着调。
+-- 粉丝图标的tooltip。一个事件名只能存一个回调，先取原回调、有就接着调，避免把别人挂的顶掉。
 local function HookFanTooltip(ActivityList)
     local origGridEnter = ActivityList:GetCallback('OnGridEnter_@')
     ActivityList:SetCallback('OnGridEnter_@', function(view, button, activity)

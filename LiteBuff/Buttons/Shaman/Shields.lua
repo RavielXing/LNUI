@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- Shields.lua
---
--- Abin
--- 2011/11/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
@@ -23,8 +17,6 @@ end
 button:SetFlyProtect("type1", "spell", "type2", "spell")
 RegisterShieldByList()
 
-
 function button:OnSpellUpdate()
 	RegisterShieldByList()
 end
-

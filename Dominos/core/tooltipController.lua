@@ -1,11 +1,7 @@
---------------------------------------------------------------------------------
--- Handles securely overriding tooltips
---------------------------------------------------------------------------------
 
 local _, Addon = ...
 local TooltipsModule = Addon:NewModule('Tooltips')
 
--- converts a truthy value to true/false
 local function tobool(value)
 	if value then
 		return true
@@ -31,7 +27,6 @@ function TooltipsModule:OnInitialize()
 
     RegisterStateDriver(self.header, 'combat', '[combat]1;nil')
 
-    -- keybound support
     local kb = LibStub('LibKeyBound-1.0')
 
     kb.RegisterCallback(
@@ -57,9 +52,7 @@ function TooltipsModule:OnEnable()
 end
 
 function TooltipsModule:Register(frame)
-    -- track and reapply the IsMouseEnabled on the frame
-    -- for some reason, wrapping the OnEnter handler of the frame causes
-    -- the frame to have mouse support enabled (at least as of 9.0.1)
+
     local mouseEnabled = frame:IsMouseEnabled()
 
     self.header:WrapScript(frame, 'OnEnter', frame_OnEnter)

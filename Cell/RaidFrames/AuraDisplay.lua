@@ -22,6 +22,14 @@ local function SameUnit(a, b)
     return same == true
 end
 
+-- 容器時間線  ->  /cell aura inspect 印出來
+
+-- 卡住的光環很少見，而且 /reload 就清掉了，所以平常就記，發作時才有前因可看。
+-- 只記容器自己的生命週期：建置、換單位、顯示／隱藏、身分閘、重讀（彈跳）。
+-- 不記 UNIT_AURA —— 量太大，光環內容在秘密視窗裡也讀不到；容器的增量更新本來就會處理
+-- 移除，會卡幾乎都是「該重讀的時候沒重讀」，那正是這條線記的東西。
+-- 參數一律先 tostring，再擋秘密值：格式化秘密值會直接報錯。
+
 local TRACE_MAX = 30
 local function TraceArg(v)
     if issecretvalue(v) then return "(秘密)" end
@@ -222,6 +230,7 @@ local function BuildRecordsRaw(opts)
         records[#records + 1] = {
             key = "bossrole", filter = "HARMFUL",
             candidateFilters = { isBossOrRoleAura = true, maxDuration = limit },
+            -- 首領技能驚嘆號: every icon this group creates wears the corner badge. The group
 
             badge = opts.bossBadge == true or nil,
         }
@@ -341,6 +350,10 @@ end
 local ApplyFont = ACC.ApplyFont
 local BindDispelTexture = ACC.BindDispelTexture
 
+-- cfg.borderColor overrides the last two (custom indicators with their own 顏色 setting),
+
+-- cfg.fixedRing (the per-indicator 邊框顏色 = custom) overrides the first one as well: the
+
 local BUFF_GREEN  = { 0, 0.55, 0.15, 1 }
 
 local SPENT_COLOR = { 0, 0, 0, 1 }
@@ -351,6 +364,7 @@ local EFFECT_SLOT_STYLES = {
     rect    = true,
     texture = true,
     bar     = true,
+    -- NOT here: bars (進度條組). It draws the same bar per aura, but as a FLOW of one-row
 
 }
 AD.EFFECT_SLOT_STYLES = EFFECT_SLOT_STYLES
@@ -727,6 +741,12 @@ local function BuildEffectTexture(handle, button, cfg)
     tex:SetVertexColor(r, g, b, a)
 end
 
+-- Bar (進度條) custom style, buff only. The manual bar is a Lua OnUpdate countdown
+
+-- Not carried over: 設置進度條最大值. The engine owns the bar's min/max (the aura's full
+
+-- bars (進度條組, 2026-10-15) draws the same bar once per aura: not a slot but a flow of
+
 local function BuildEffectBar(handle, button, cfg)
     local holder = button.dfEffHolder
     if not holder then
@@ -787,6 +807,10 @@ local EFFECT_BUILDERS = {
     bar     = BuildEffectBar,
     bars    = BuildEffectBar,
 }
+
+-- GLOW  (the indicator's 發光 option, on the container path)
+
+-- glowTiming (every container-backed indicator with a 發光 section: custom buff icon /
 
 local GLOW_LEVEL = 8
 
@@ -963,6 +987,8 @@ local function StyleButton(handle, button)
         return
     end
 
+    -- fontstrings. ⚠ No Lua-timed recolour (剩X秒變紅/到期閃光): remaining duration is secret.
+
     if cfg.customStyle == "block" or cfg.customStyle == "text" then
         local base = button:GetFrameLevel()
         local col = cfg.borderColor
@@ -1031,6 +1057,7 @@ local function StyleButton(handle, button)
         return
     end
 
+    -- "文字被擋在後面" ghost.
     local base = button:GetFrameLevel()
 
     local ring = cfg.borderColor
@@ -1151,9 +1178,13 @@ local function StyleButton(handle, button)
     button.dfStackHolder:SetFrameLevel(base + 7)
     ApplyFont(button.dfStack, button.dfStackHolder, cfg.stackFont)
 
+    -- ---- boss badge (首領技能驚嘆號) -------------------------------------------
+
     if button._adBadge then
         ACC.StyleBossBadge(button.dfDurHolder, button.dfDurHolder, math.min(size, sizeH), handle.frame)
     end
+
+    -- ---- dispel badge (可驅散加號) ----------------------------------------------
 
     local dispelTypes = cfg.dispelBadge
     if type(dispelTypes) == "table" and next(dispelTypes) and not button._adNoDispelBadge then
@@ -1543,6 +1574,7 @@ local function Build(handle, why)
     if not okU then handle._errors[#handle._errors + 1] = "SetUnit: " .. tostring(errU) end
 
     handle._recordInfo = {}
+    -- 原始 filter 字串，給 inspect 拿去對照單位身上實際的光環
     handle._recordFilters = {}
     for _, rec in ipairs(records) do
         handle._recordFilters[#handle._recordFilters + 1] = {
@@ -1598,6 +1630,7 @@ do
     AD._pending = {}
     AD.FLUSH_BUDGET_MS = 8
 
+    -- fix from MiliUI: 只寫進除錯主控台（/cell debug 的光環分類），不再印聊天框
     local function ReportMin()
         local v = CellDB and tonumber(CellDB["auraQueueReportMin"])
         return v or 0
@@ -1670,6 +1703,7 @@ do
             for why, c in pairs(whys) do list[#list + 1] = {why, c} end
             table.sort(list, function(a, b) return a[2] > b[2] end)
             for i, e in ipairs(list) do list[i] = e[1] .. " " .. e[2] end
+            -- fix from MiliUI: 這是自動回報、不是玩家下的指令，只進除錯主控台，不洗聊天框
             F.Log("aura", ("脫戰時佇列 %d 筆：%s"):format(n, table.concat(list, "、")))
         end
         restyleList = nil
@@ -2357,6 +2391,8 @@ do
 
     AD.SETTLE_ENABLED = true
 
+    -- If a post-fight icon then sticks while 戰後補彈 keeps counting, the claim is
+
     AD.SETTLE_CHEAP = false
     local SETTLE_DELAY = 1
     local SETTLE_THROTTLE = 3
@@ -2364,6 +2400,7 @@ do
 
     local settleQueued, settleLast, settleTicker = nil, 0, nil
 
+    -- suppressed the pass -- `跳過` in /cab stats counts exactly that, so widen it then.
     local sawSecret = false
 
     local function AurasSecret()
@@ -2559,6 +2596,7 @@ local function StepTest()
     end
 end
 
+-- 玩家自己下的 /cab 指令：照舊印聊天框，同時進除錯主控台的光環分類
 local function p(...)
     print("|cff33ff99[Cell 光環]|r", ...)
     F.Log("aura", ...)
@@ -2729,6 +2767,8 @@ local function PrintManualIcons(unitToken, truthIcons)
     end
 end
 
+-- print as "(秘密)"). The filter string is evaluated, candidateFilters are not: there is no
+
 local function ScanAuras(unit, filter)
     local out = {}
     if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return out, "API 不存在" end
@@ -2801,6 +2841,8 @@ function AD.Inspect(unitToken)
             for _, ri in ipairs(h._recordInfo or {}) do p("    record:", (ri:gsub("|", "||"))) end
             if h._recordInfo and #h._recordInfo == 0 then p("    record: (none -- container shows nothing)") end
 
+            -- 卡住判定：畫面上亮著幾顆 vs 這些 filter 字串在單位身上實際對得到幾顆。
+            -- candidateFilters 只會再刪，不會加，所以「亮的 > 對得到的」就一定有殘影。
             local c = h.container
             local function q(fn, ...)
                 if not c or type(c[fn]) ~= "function" then return "?" end
@@ -2858,6 +2900,7 @@ function AD.Inspect(unitToken)
                 p(("    ⚠⚠ 卡住：亮著 %d 顆，但 filter 對得到的只有 %d 顆 —— 多出來的是殘影。先別 reload，把整段貼出來；/cell aura gate 可以手動解")
                     :format(lit, expect))
             end
+            -- 時間線只印有東西亮著的列，不然一個按鈕十幾個容器會把聊天框洗掉
             if h._trace and (lit > 0 or unknown > 0 or stuck) then
                 p("    時間線（舊→新）：")
                 local head = h._traceHead or 0
@@ -3310,6 +3353,7 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
     elseif cmd == "ghosts" then
         AD.Ghosts()
     elseif cmd == "inspect" then
+        -- 沒給單位就查目標（要查的通常是「畫面上那個人」），沒有目標才退回自己
         AD.Inspect(arg and strtrim(arg) ~= "" and strtrim(arg)
             or (UnitExists("target") and "target" or "player"))
     elseif cmd == "overdraw" then
@@ -3328,6 +3372,8 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
         p(("身分閘：已重新掃描並強制重讀 %d 個容器%s"):format(n,
             InCombatLockdown() and "（戰鬥中只能標記，離開戰鬥後補跑）" or ""))
     elseif cmd == "spell" then
+        -- 法術旗標分析視窗（AuraSpellInspector.lua）：arg 可以是 ID、名稱或法術連結，
+        -- 空白就開一個空的視窗。視窗不在（檔案沒載入）才退回下面的一行版。
         if Cell.AuraSpellInspector then
             Cell.AuraSpellInspector.Show(arg)
             return

@@ -1,4 +1,4 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 addonTable.Tooltips = {}
@@ -65,8 +65,6 @@ function addonTable.Tooltips.AddItemLines(tooltip, summaries, itemLink)
   end
   local tooltipInfo = summaries:GetTooltipInfo(key, connectedRealmsOnly, factionOnly)
 
-  -- Remove any equipped information from the tooltip if the option is disabled
-  -- (and remove the character if it has none of the items not equipped)
   if not addonTable.Config.Get("show_equipped_items_in_tooltips") then
     for _, char in ipairs(tooltipInfo.characters) do
       char.equipped = 0
@@ -103,7 +101,6 @@ function addonTable.Tooltips.AddItemLines(tooltip, summaries, itemLink)
     return
   end
 
-  -- Used to ease adding to battle pet tooltip which doesn't have AddDoubleLine
   local function AddDoubleLine(left, right, ...)
     if tooltip.AddDoubleLine then
       tooltip:AddDoubleLine(left, right, ...)
@@ -125,7 +122,7 @@ function addonTable.Tooltips.AddItemLines(tooltip, summaries, itemLink)
     seenRealms[s.realmNormalized] = true
   end
   totals = totals + tooltipInfo.warband[1]
-  seenRealms[RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() and addonTable.Utilities.GetRegionalRulesetName() or GetNormalizedRealmName() or ""] = true -- ensure realm name is shown for a different realm
+  seenRealms[RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() and addonTable.Utilities.GetRegionalRulesetName() or GetNormalizedRealmName() or ""] = true
 
   local realmCount = 0
   for realm in pairs(seenRealms) do
@@ -252,9 +249,9 @@ function addonTable.Tooltips.AddCurrencyLines(tooltip, currencyID)
     quantity = quantity + s.quantity
     seenRealms[s.realmNormalized] = true
   end
-  seenRealms[GetNormalizedRealmName() or ""] = true -- ensure realm name is shown for a different realm
+  seenRealms[GetNormalizedRealmName() or ""] = true
 
-  if quantity == 0 then -- nothing to show
+  if quantity == 0 then
     return
   end
 

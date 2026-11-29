@@ -1,14 +1,10 @@
--- A dialog for picking where a bar pages to for a state. Hovering a cell
--- highlights the addresses the bar would show from there, clicking saves it.
---
--- It edits one control of a context menu at a time: Addon:ShowPagePicker(row)
 
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()
 
 local COLORS = {
-    -- hovered runs, by start status
+
     valid = { 1, 0.82, 0, 0.5 },
     partial = { 1, 0.5, 0, 0.5 },
     invalid = { 1, 0.1, 0.1, 0.5 },
@@ -20,10 +16,6 @@ local HEIGHT = 480
 local MIN_HEIGHT = 200
 
 local Picker
-
---------------------------------------------------------------------------------
--- State
---------------------------------------------------------------------------------
 
 local function getBar()
     return Picker.row.menu.owner
@@ -37,8 +29,6 @@ local function inRun(address, first, length)
     return first and address >= first and address < first + length
 end
 
--- whether the bar can start at an address: 'valid', 'invalid', or 'partial'
--- when the run crosses addresses that can't hold actions
 local function getStartStatus(address)
     local AddressMap = ParentAddon.AddressMap
     local last = address + getBar():NumButtons() - 1
@@ -66,10 +56,6 @@ local function setOffset(offset)
     Addon:RefreshControl(Picker.row)
     Picker.Grid:UpdateColors()
 end
-
---------------------------------------------------------------------------------
--- Grid hooks
---------------------------------------------------------------------------------
 
 local function grid_GetCellColor(_, cell)
     if not Picker.row then
@@ -111,14 +97,9 @@ local function grid_OnCellClick(_, cell)
     end
 end
 
---------------------------------------------------------------------------------
--- Dialog
---------------------------------------------------------------------------------
-
 local function createPicker()
     local frame = Addon:CreateActionSlotDialog('DominosPagePicker', nil, HEIGHT, MIN_HEIGHT)
 
-    -- parented to a context menu, which lays out its children
     frame.ignoreInLayout = true
 
     local grid = frame.Grid
@@ -144,7 +125,6 @@ local function createPicker()
     return frame
 end
 
--- opens the picker for a page picker control of a context menu
 function Addon:ShowPagePicker(row)
     if InCombatLockdown() then
         return
@@ -154,10 +134,8 @@ function Addon:ShowPagePicker(row)
     Picker.row = row
     clearHover()
 
-    -- "Action Bar 1: Cat Form"
     Picker:SetTitle(L.BarState:format(row.menu.owner:GetDisplayName(), row.Label:GetText()))
 
-    -- parented to the menu, so it closes with it
     Picker:SetParent(row.menu)
     Picker:SetFrameStrata('DIALOG')
     Picker:ClearAllPoints()
@@ -166,12 +144,10 @@ function Addon:ShowPagePicker(row)
 
     Picker.Grid:Refresh()
 
-    -- the selection, else where the bar rests
     local offset = getOffset() or getBar():GetBaseOffset()
     Picker.Grid:ScrollToAddress(offset + 1)
 end
 
--- closes the picker, if it's editing this control
 function Addon:HidePagePicker(row)
     if Picker and Picker.row == row then
         Picker:Hide()

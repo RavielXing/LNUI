@@ -33,7 +33,6 @@ function AuctionatorConfigRadioButtonGroupMixin:SetupRadioButtons()
     size = size + (child:GetHeight() or 20)
   end
 
-  -- 8 is for bottom padding
   self:SetHeight(size + 8)
 end
 

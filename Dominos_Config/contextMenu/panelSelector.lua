@@ -6,7 +6,6 @@ local BUTTON_MIN_WIDTH = 64
 local BUTTON_HEIGHT = 24
 local BUTTON_TEXT_PADDING = 12
 
--- extends the sidebar art up through the menu's top padding to the dialog border
 local TOP_INSET = 18
 
 local function selectButton_OnClick(self)
@@ -79,7 +78,6 @@ function PanelSelectorMixin:AddPanel(id, name)
 
 	self.buttons[index] = button
 
-	-- size every button to fit the longest label
 	local width = math.ceil(button:GetFontString():GetStringWidth()) + BUTTON_TEXT_PADDING
 
 	if width > (self.buttonWidth or BUTTON_MIN_WIDTH) then

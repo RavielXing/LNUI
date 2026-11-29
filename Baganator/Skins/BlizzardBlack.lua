@@ -1,7 +1,6 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
--- Modified to remove portrait in top left
 local layout = {
   disableSharpening = true,
   TopLeftCorner = { layer = "OVERLAY", atlas = "UI-Frame-Metal-CornerTopLeft", x = -13, y = 16, },

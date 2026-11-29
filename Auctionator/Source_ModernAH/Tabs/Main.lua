@@ -4,14 +4,6 @@ Auctionator.Tabs.State = {
   knownTabs = {}
 }
 
--- details = {
---  name, -> string
---  textLabel, -> string
---  tabTemplate, -> string
---  tabHeader, -> string
---  displayModeKey, -> string
---  tabOrder -> number
--- }
 function Auctionator.Tabs.Register(details)
   table.insert(Auctionator.Tabs.State.knownTabs, details)
 end

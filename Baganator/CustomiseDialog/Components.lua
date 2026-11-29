@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacing, callback)
@@ -118,6 +118,10 @@ function addonTable.CustomiseDialog.Components.GetSlider(parent, label, min, max
     return holder.Slider:Enable()
   end
 
+  function holder:SetEnabled(state)
+    return holder.Slider:SetEnabled(state)
+  end
+
   addonTable.Skins.AddFrame("Slider", holder.Slider)
 
   holder:SetScript("OnMouseWheel", function(_, delta)
@@ -133,7 +137,7 @@ function addonTable.CustomiseDialog.GetDraggable(callback, movedCallback)
   local frame = CreateFrame("Frame", nil, UIParent)
   frame:SetSize(80, 20)
   frame.background = frame:CreateTexture(nil, "OVERLAY", nil)
-  --frame.background:SetColorTexture(0.5, 0, 0.5, 0.5)
+
   frame.background:SetAtlas("auctionhouse-nav-button-highlight")
   frame.background:SetAllPoints()
   frame.text = frame:CreateFontString(nil, nil, "GameFontNormal")
@@ -216,7 +220,6 @@ function addonTable.CustomiseDialog.GetDropdown(parent)
   return dropdown
 end
 
--- Dropdown for selecting and storing an option
 function addonTable.CustomiseDialog.GetBasicDropdown(parent)
   local frame = CreateFrame("Frame", nil, parent)
   local dropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
@@ -243,7 +246,7 @@ function addonTable.CustomiseDialog.GetBasicDropdown(parent)
   end
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
-    -- don't need to do anything as dropdown's onshow handles this
+
   end
   frame.Label = label
   frame.DropDown = dropdown

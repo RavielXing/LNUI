@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 addonTable.ItemViewCommon.BankContainerTabSlotsMixin = {}
@@ -88,7 +88,6 @@ function addonTable.ItemViewCommon.BankContainerTabSlotsMixin:Update(character, 
         slot:SetID(index)
         slot:SetItemDetails(info)
         slot:SetItemButtonCount(C_Container.GetContainerNumFreeSlots(self.indexes[index]))
-        slot.extendedFrame:Hide()
         slot:EnableMouse(true)
       else
         slot = self.buyPool:Acquire()
@@ -105,7 +104,6 @@ function addonTable.ItemViewCommon.BankContainerTabSlotsMixin:Update(character, 
     end
   end
 
-  -- Show cached bag slots when viewing cached bags for other characters
   if not isLive then
     local showCached = addonTable.Config.Get(self.config)
     for index = 2, #containerInfo[self.mode] do

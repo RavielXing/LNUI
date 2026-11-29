@@ -1,11 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Frame name="AuctionatorConfigurationTitleFrame" mixin="AuctionatorConfigurationTitleFrameMixin" virtual="true">
-    <!--
-      <KeyValues>
-        <KeyValue key="titleText" value="" type="string" />
-        <KeyValue key="subTitleText" value="" type="string"/>
-      </KeyValues>
-    -->
+
     <Size y="60" />
     <Scripts>
       <OnLoad method="OnLoad" />

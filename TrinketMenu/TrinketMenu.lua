@@ -1,4 +1,3 @@
---[[ TrinketMenu 12.0.5 ]]--
 
 TrinketMenu = { }
 
@@ -9,78 +8,69 @@ local IsClassic = WOW_PROJECT_ID >= WOW_PROJECT_CLASSIC
 local IsVanillaClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 
--- ids required to support engineering bags
-TrinketMenu.BAG = 0 -- 13th return of GetItemInfo on a normal bag
-TrinketMenu.ENGINEERING_BAG = 4 -- 13th return of GetItemInfo on an engineering bag
-TrinketMenu.TRADE_GOODS = 7 -- 12th return of GetItemInfo on most engineered trinkets
-TrinketMenu.DEVICES = 3 -- 13th return of GetItemInfo on most engineered trinkets
-TrinketMenu.REQUIRES_ENGINEERING = UNIT_SKINNABLE_BOLTS -- from tooltip when GetItemInfo ambiguous
+TrinketMenu.BAG = 0
+TrinketMenu.ENGINEERING_BAG = 4
+TrinketMenu.TRADE_GOODS = 7
+TrinketMenu.DEVICES = 3
+TrinketMenu.REQUIRES_ENGINEERING = UNIT_SKINNABLE_BOLTS
 
 function TrinketMenu.LoadDefaults()
 	TrinketMenuOptions = TrinketMenuOptions or {
-		IconPos = - 100,				-- angle of initial minimap icon position
-		ShowIcon = "ON",				-- whether to show the minimap button
-		SquareMinimap = "OFF",			-- whether the minimap is square instead of circular
-		CooldownCount = "OFF",			-- whether to display numerical cooldown counters
-		CooldownCountBlizzard = "ON",	-- whether to display numerical blizzard cooldown counters
-		CooldownCountOmniCC = "ON",		-- whether to display numerical omnicc cooldown counters
-		LargeCooldown = "ON",			-- whether cooldown numbers are large or small
-		TooltipFollow = "OFF",			-- whether tooltips follow the mouse
-		KeepOpen = "OFF",				-- whether menu hides after use
-		KeepDocked = "ON",				-- whether to keep menu docked at all times
-		Notify = "OFF",					-- whether a message appears when a trinket is ready
-		DisableToggle = "OFF",			-- whether minimap button toggles trinkets
-		NotifyUsedOnly = "OFF",			-- whether notify happens only on trinkets used
-		NotifyChatAlso = "OFF",			-- whether to send notify to chat also
-		Locked = "OFF",					-- whether windows can be moved/scaled/rotated
-		ShowTooltips = "ON",			-- whether to display tooltips at all
-		NotifyThirty = "OFF",			-- whether to notify cooldowns at 30 seconds instead of 0
-		MenuOnShift = "OFF",			-- whether menu requires Shift to display
-		TinyTooltips = "OFF",			-- whether tooltips display only name and cooldown
-		SetColumns = "OFF",				-- whether number of columns in menu is chosen automatically
-		Columns = 4,					-- if SetColumns "ON", number of columns before menu wraps
-		ShowHotKeys = "OFF",			-- whether hotkeys show on trinkets
-		StopOnSwap = "OFF",				-- whether to stop auto queue on all manual swaps
-		--RedRange = "OFF",				-- whether to monitor and red out out of range trinkets
-		HidePetBattle = "ON",			-- whether to hide the trinkets while in a pet battle
-		MenuOnRight = "OFF"				-- whether to open menu with right-click
+		IconPos = - 100,
+		ShowIcon = "ON",
+		SquareMinimap = "OFF",
+		CooldownCount = "OFF",
+		CooldownCountBlizzard = "ON",
+		CooldownCountOmniCC = "ON",
+		LargeCooldown = "ON",
+		TooltipFollow = "OFF",
+		KeepOpen = "OFF",
+		KeepDocked = "ON",
+		Notify = "OFF",
+		DisableToggle = "OFF",
+		NotifyUsedOnly = "OFF",
+		NotifyChatAlso = "OFF",
+		Locked = "OFF",
+		ShowTooltips = "ON",
+		NotifyThirty = "OFF",
+		MenuOnShift = "OFF",
+		TinyTooltips = "OFF",
+		SetColumns = "OFF",
+		Columns = 4,
+		ShowHotKeys = "OFF",
+		StopOnSwap = "OFF",
+
+		HidePetBattle = "ON",
+		MenuOnRight = "OFF"
 	}
 	TrinketMenuPerOptions = TrinketMenuPerOptions or {
-		MainDock = "BOTTOMRIGHT",		-- corner of main window docked to
-		MenuDock = "BOTTOMLEFT",		-- corner menu window is docked from
-		MainOrient = "HORIZONTAL",		-- direction of main window
-		MenuOrient = "VERTICAL",		-- direction of menu window
-		XPos = 400,						-- left edge of main window
-		YPos = 400,						-- top edge of main window
-		MainScale = 1,					-- scaling of main window
-		MenuScale = 1,					-- scaling of menu window
-		Visible = "ON",					-- whether to display the trinkets
-		FirstUse = true,				-- whether this is the first time this user has used the mod
-		ItemsUsed = { },				-- table of trinkets used and their cooldown status
-		Alpha = 1,						-- alpha of both windows
-		Hidden = { }					-- table of trinkets hidden
+		MainDock = "BOTTOMRIGHT",
+		MenuDock = "BOTTOMLEFT",
+		MainOrient = "HORIZONTAL",
+		MenuOrient = "VERTICAL",
+		XPos = 400,
+		YPos = 400,
+		MainScale = 1,
+		MenuScale = 1,
+		Visible = "ON",
+		FirstUse = true,
+		ItemsUsed = { },
+		Alpha = 1,
+		Hidden = { }
 	}
 end
-
---[[ Misc Variables ]]--
 
 TrinketMenu_Version = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)("TrinketMenu", "Version")
 BINDING_HEADER_TRINKETMENU = "TrinketMenu"
 setglobal("BINDING_NAME_CLICK TrinketMenu_Trinket0:LeftButton", "使用上方饰品")
 setglobal("BINDING_NAME_CLICK TrinketMenu_Trinket1:LeftButton", "使用下方饰品")
 
-TrinketMenu.MaxTrinkets = 30 -- add more to TrinketMenu_MenuFrame if this changes
-TrinketMenu.BaggedTrinkets = { } -- indexed by number, 1-30 of trinkets in the menu
-TrinketMenu.NumberOfTrinkets = 0 -- number of trinkets in the menu
-TrinketMenu.CombatQueue = { } -- [0] or [1] = name of trinket queued for slot 0 or 1
+TrinketMenu.MaxTrinkets = 30
+TrinketMenu.BaggedTrinkets = { }
+TrinketMenu.NumberOfTrinkets = 0
+TrinketMenu.CombatQueue = { }
 TrinketMenu.Corners = {"TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT"}
 
---[[ Local functions ]]--
-
--- dock-dependant offset and directions: MainDock..MenuDock
--- x/yoff   = offset MenuFrame is positioned to MainFrame
--- x/ydir   = direction trinkets are added to menu
--- x/ystart = starting offset when building a menu, relativePoint MenuDock
 if IsRetail then
 	TrinketMenu.DockStats = {
 		["TOPRIGHTTOPLEFT"] =			{ xoff = -7, yoff = 0, xdir = 1, ydir = - 1, xstart = 4, ystart = -4 },
@@ -105,7 +95,6 @@ else
 	}
 end
 
--- returns offset and direction depending on current docking. ie: TrinketMenu.DockInfo("xoff")
 function TrinketMenu.DockInfo(arg1)
 	local anchor = TrinketMenuPerOptions.MainDock..TrinketMenuPerOptions.MenuDock
 	if TrinketMenu.DockStats[anchor] and arg1 and TrinketMenu.DockStats[anchor][arg1] then
@@ -115,7 +104,6 @@ function TrinketMenu.DockInfo(arg1)
 	end
 end
 
--- hide the docking markers
 function TrinketMenu.ClearDocking()
 	for i = 1, 4 do
 		_G["TrinketMenu_MainDock_"..TrinketMenu.Corners[i]]:Hide()
@@ -123,12 +111,10 @@ function TrinketMenu.ClearDocking()
 	end
 end
 
--- returns true if the two values are close to each other
 function TrinketMenu.Near(arg1, arg2)
 	return (math.max(arg1, arg2) - math.min(arg1, arg2)) < 15
 end
 
--- moves the MenuFrame to the dock position against MainFrame
 function TrinketMenu.DockWindows()
 	TrinketMenu.ClearDocking()
 	if TrinketMenuOptions.KeepDocked == "ON" then
@@ -140,7 +126,6 @@ function TrinketMenu.DockWindows()
 	end
 end
 
--- displays windows vertically or horizontally
 function TrinketMenu.OrientWindows()
 	if TrinketMenuPerOptions.MainOrient == "HORIZONTAL" then
 		if IsRetail then
@@ -221,14 +206,13 @@ else
 	end
 end
 
--- scan inventory and build MenuFrame
 function TrinketMenu.BuildMenu()
 	if not IsShiftKeyDown() and TrinketMenuOptions.MenuOnShift == "ON" then
 		return
 	end
 	local trinketIndex = 1
 	local _, itemLink, itemID, itemName, equipSlot, itemTexture
-	-- go through bags and gather trinkets into .BaggedTrinkets
+
 	for i = 0, 4 do
 		for j = 1, TrinketMenu.GetContainerNumSlots(i) do
 			itemLink = TrinketMenu.GetContainerItemLink(i, j)
@@ -251,10 +235,10 @@ function TrinketMenu.BuildMenu()
 	end
 	TrinketMenu.NumberOfTrinkets = math.min(trinketIndex - 1, TrinketMenu.MaxTrinkets)
 	if TrinketMenu.NumberOfTrinkets < 1 then
-		-- user has no bagged trinkets :(
+
 		TrinketMenu_MenuFrame:Hide()
 	else
-		-- display trinkets outward from docking point
+
 		local col, row, xpos, ypos = 0, 0, TrinketMenu.DockInfo("xstart"), TrinketMenu.DockInfo("ystart")
 		local max_cols = 1
 		if TrinketMenu.NumberOfTrinkets > 24 then
@@ -323,7 +307,7 @@ end
 
 function TrinketMenu.Initialize()
 	local options = TrinketMenuOptions
-	-- set skin
+
 	if (Masque and not TrinketMenu.MasqueGroup) then
 		local group = Masque:Group("TrinketMenu")
 		TrinketMenu.MasqueGroup = group
@@ -334,31 +318,31 @@ function TrinketMenu.Initialize()
 			group:AddButton(_G["TrinketMenu_Menu"..i])
 		end
 	end
-	options.KeepDocked = options.KeepDocked or "ON" -- new option for 2.1
-	options.Notify = options.Notify or "OFF" -- 2.1
-	options.DisableToggle = options.DisableToggle or "OFF" -- new option for 2.2
-	options.NotifyUsedOnly = options.NotifyUsedOnly or "OFF" -- 2.2
-	options.NotifyChatAlso = options.NotifyChatAlso or "OFF" -- 2.2
-	options.ShowTooltips = options.ShowTooltips or "ON" -- 2.3
-	options.NotifyThirty = options.NotifyThirty or "OFF" -- 2.5
-	options.SquareMinimap = options.SquareMinimap or "OFF" -- 2.6
-	options.MenuOnShift = options.MenuOnShift or "OFF" -- 2.6
-	options.TinyTooltips = options.TinyTooltips or "OFF" -- 3.0
-	options.SetColumns = options.SetColumns or "OFF" -- 3.0
-	options.Columns = options.Columns or 4 -- 3.0
-	options.CooldownCount = options.CooldownCount or "OFF" -- 3.0
-	options.LargeCooldown = options.LargeCooldown or "OFF" -- 3.0
-	options.ShowHotKeys = options.ShowHotKeys or "OFF" -- 3.0
-	TrinketMenuPerOptions.ItemsUsed = TrinketMenuPerOptions.ItemsUsed or { } -- 3.0
-	options.StopOnSwap = options.StopOnSwap or "OFF" -- 3.2
-	options.HideOnLoad = options.HideOnLoad or "OFF" -- 3.4
-	--options.RedRange = options.RedRange or "OFF" -- 3.54
-	options.HidePetBattle = options.HidePetBattle or "ON" -- 6.0.3
-	options.CooldownCountBlizzard = options.CooldownCountBlizzard or "ON" -- 11.1.6
-	options.CooldownCountOmniCC = options.CooldownCountOmniCC or "ON" -- 11.1.6
-	TrinketMenuPerOptions.Alpha = TrinketMenuPerOptions.Alpha or 1 -- 3.5
+	options.KeepDocked = options.KeepDocked or "ON"
+	options.Notify = options.Notify or "OFF"
+	options.DisableToggle = options.DisableToggle or "OFF"
+	options.NotifyUsedOnly = options.NotifyUsedOnly or "OFF"
+	options.NotifyChatAlso = options.NotifyChatAlso or "OFF"
+	options.ShowTooltips = options.ShowTooltips or "ON"
+	options.NotifyThirty = options.NotifyThirty or "OFF"
+	options.SquareMinimap = options.SquareMinimap or "OFF"
+	options.MenuOnShift = options.MenuOnShift or "OFF"
+	options.TinyTooltips = options.TinyTooltips or "OFF"
+	options.SetColumns = options.SetColumns or "OFF"
+	options.Columns = options.Columns or 4
+	options.CooldownCount = options.CooldownCount or "OFF"
+	options.LargeCooldown = options.LargeCooldown or "OFF"
+	options.ShowHotKeys = options.ShowHotKeys or "OFF"
+	TrinketMenuPerOptions.ItemsUsed = TrinketMenuPerOptions.ItemsUsed or { }
+	options.StopOnSwap = options.StopOnSwap or "OFF"
+	options.HideOnLoad = options.HideOnLoad or "OFF"
+
+	options.HidePetBattle = options.HidePetBattle or "ON"
+	options.CooldownCountBlizzard = options.CooldownCountBlizzard or "ON"
+	options.CooldownCountOmniCC = options.CooldownCountOmniCC or "ON"
+	TrinketMenuPerOptions.Alpha = TrinketMenuPerOptions.Alpha or 1
 	TrinketMenuPerOptions.Hidden = TrinketMenuPerOptions.Hidden or { }
-	options.MenuOnRight = options.MenuOnRight or "OFF" -- 3.61
+	options.MenuOnRight = options.MenuOnRight or "OFF"
 	if TrinketMenuPerOptions.XPos and TrinketMenuPerOptions.YPos then
 		TrinketMenu_MainFrame:ClearAllPoints()
 		TrinketMenu_MainFrame:SetPoint("TOPLEFT", "UIParent", "BOTTOMLEFT", TrinketMenuPerOptions.XPos, TrinketMenuPerOptions.YPos)
@@ -375,7 +359,7 @@ function TrinketMenu.Initialize()
 	TrinketMenu_Trinket0:SetAttribute("slot", 13)
 	TrinketMenu_Trinket1:SetAttribute("slot", 14)
 	if TrinketMenu.QueueInit then
-		-- alt has a special purpose if queue installed
+
 		TrinketMenu_Trinket0:SetAttribute("alt-slot*", ATTRIBUTE_NOOP)
 		TrinketMenu_Trinket1:SetAttribute("alt-slot*", ATTRIBUTE_NOOP)
 	end
@@ -389,7 +373,7 @@ function TrinketMenu.Initialize()
 	TrinketMenu.CreateTimer("TooltipUpdate", TrinketMenu.TooltipUpdate, 1, 1)
 	TrinketMenu.CreateTimer("CooldownUpdate", TrinketMenu.CooldownUpdate, 1, 1)
 	TrinketMenu.CreateTimer("QueueUpdate", TrinketMenu.QueueUpdate, 1, 1)
-	--TrinketMenu.CreateTimer("RedRange", TrinketMenu.RedRangeUpdate, .33, 1)
+
 	hooksecurefunc("UseInventoryItem", TrinketMenu.UseInventoryItem)
 	hooksecurefunc("UseAction", TrinketMenu.UseAction)
 	TrinketMenu.InitOptions()
@@ -440,12 +424,11 @@ function TrinketMenu.Initialize()
 		end
 	end
 	TrinketMenu.QueueUpdate()
-	--TrinketMenu.StartTimer("QueueUpdate")
-	--TrinketMenu.ReflectRedRange()
+
 	if TrinketMenuPerOptions.Visible == "ON" and (GetInventoryItemLink("player", 13) or GetInventoryItemLink("player", 14)) then
 		TrinketMenu_MainFrame:Show()
 	end
-	-- fix for OmniCC
+
 	TrinketMenu_MainFrame:SetFrameLevel(1)
 	TrinketMenu_MenuFrame:SetFrameLevel(1)
 	TrinketMenu_Trinket0:SetFrameLevel(2)
@@ -464,7 +447,6 @@ function TrinketMenu.ReflectMenuOnRight()
 	TrinketMenu_Trinket1:SetAttribute("slot2", TrinketMenuOptions.MenuOnRight == "ON" and ATTRIBUTE_NOOP or nil)
 end
 
--- returns true if the player is really dead or ghost, not merely FD
 function TrinketMenu.IsPlayerReallyDead()
 	if IsVanillaClassic then
 		return UnitIsDeadOrGhost("player") and not UnitIsFeignDeath("player")
@@ -507,8 +489,6 @@ function TrinketMenu.FindItem(item, includeInventory)
 		end
 	end
 end
-
---[[ Frame Scripts ]]--
 
 function TrinketMenu.OnLoad(self)
 	self:OnBackdropLoaded()
@@ -714,8 +694,6 @@ function TrinketMenu.ResetSettings()
 	StaticPopup_Show("TRINKETMENURESET")
 end
 
---[[ Window Movement ]]--
-
 function TrinketMenu.MainFrame_OnMouseUp(self)
 	if InCombatLockdown() then
 		return
@@ -743,8 +721,6 @@ function TrinketMenu.MainFrame_OnMouseDown(self)
 		self:StartMoving()
 	end
 end
-
---[[ Timers ]]
 
 function TrinketMenu.InitTimers()
 	TrinketMenu.TimerPool = { }
@@ -817,8 +793,6 @@ function TrinketMenu.TimerDebug()
 	end
 end
 
---[[ OnClicks ]]
-
 -- lnui: 12.x 不一定存在 ChatFrame1EditBox 全局，退化到 ChatFrame 的 editBox
 local function GetChatEditBox()
 	return _G.ChatFrame1EditBox or (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox)
@@ -846,7 +820,7 @@ function TrinketMenu.MainTrinket_OnClick(self, button, down)
 			TrinketMenuQueue.Enabled[which] = true
 		end
 		TrinketMenu.ReflectQueueEnabled()
-		-- toggle queue
+
 		TrinketMenu.UpdateCombatQueue()
 		TrinketMenu.QueueUpdate()
 	else
@@ -874,8 +848,8 @@ function TrinketMenu.MenuTrinket_OnClick(self, button, down)
 		local slot = (button == "LeftButton") and 13 or 14
 		if TrinketMenu.QueueInit then
 			local _, _, canCooldown = TrinketMenu.GetContainerItemCooldown(TrinketMenu.BaggedTrinkets[self:GetID()].bag, TrinketMenu.BaggedTrinkets[self:GetID()].slot)
-			if canCooldown == 0 or TrinketMenuOptions.StopOnSwap == "ON" then -- if incoming trinket can't go on cooldown
-				TrinketMenuQueue.Enabled[slot - 13] = nil -- turn off autoqueue
+			if canCooldown == 0 or TrinketMenuOptions.StopOnSwap == "ON" then
+				TrinketMenuQueue.Enabled[slot - 13] = nil
 				TrinketMenu.ReflectQueueEnabled()
 			end
 		end
@@ -885,8 +859,6 @@ function TrinketMenu.MenuTrinket_OnClick(self, button, down)
 		end
 	end
 end
-
---[[ Docking ]]
 
 function TrinketMenu.MenuFrame_OnMouseDown(button)
 	if InCombatLockdown() then
@@ -972,8 +944,6 @@ function TrinketMenu.MenuMouseover()
 	end
 end
 
---[[ Cooldowns ]]
-
 function TrinketMenu.UpdateWornCooldowns(maybeGlobal)
 	local start, duration, enable = GetInventoryItemCooldown("player", 13)
 	CooldownFrame_Set(TrinketMenu_Trinket0Cooldown, start, duration, enable)
@@ -993,20 +963,18 @@ function TrinketMenu.UpdateMenuCooldowns()
 	TrinketMenu.WriteMenuCooldowns()
 end
 
---[[ Item use ]]
-
 function TrinketMenu.ReflectTrinketUse(slot)
 	_G["TrinketMenu_Trinket"..(slot - 13)]:SetChecked(true)
 	TrinketMenu.StartTimer("UpdateWornTrinkets")
 	local _, _, id = string.find(GetInventoryItemLink("player", slot) or "", "item:(%d+)")
 	id = tonumber(id)
 	if id then
-		TrinketMenuPerOptions.ItemsUsed[id] = 0 -- 0 is an indeterminate state, cooldown will figure if it's worth watching
+		TrinketMenuPerOptions.ItemsUsed[id] = 0
 	end
 end
 
 function TrinketMenu.UseInventoryItem(slot)
-	slot = tonumber(slot) -- /use 13-14
+	slot = tonumber(slot)
 	if (slot == 13 or slot == 14) and not MerchantFrame:IsVisible() then
 		TrinketMenu.ReflectTrinketUse(slot)
 	end
@@ -1026,8 +994,6 @@ function TrinketMenu.UseAction(slot)
 		end
 	end
 end
-
---[[ Tooltips ]]
 
 function TrinketMenu.WornTrinketTooltip(self)
 	if TrinketMenuOptions.ShowTooltips == "OFF" then
@@ -1071,7 +1037,6 @@ function TrinketMenu.AnchorTooltip(self)
 	end
 end
 
--- updates the tooltip created in the functions above
 function TrinketMenu.TooltipUpdate()
 	if TrinketMenu.TooltipType then
 		local cooldown
@@ -1083,13 +1048,13 @@ function TrinketMenu.TooltipUpdate()
 			GameTooltip:SetInventoryItem("player", TrinketMenu.TooltipSlot)
 			cooldown = GetInventoryItemCooldown("player", TrinketMenu.TooltipSlot)
 		end
-		TrinketMenu.ShrinkTooltip(TrinketMenu.TooltipOwner) -- if TinyTooltips on, shrink it
+		TrinketMenu.ShrinkTooltip(TrinketMenu.TooltipOwner)
 		if TrinketMenu.TooltipType == "INVENTORY" and TrinketMenu.TooltipBag then
 			GameTooltip:AddLine("已排队: "..TrinketMenu.TooltipBag)
 		end
 		GameTooltip:Show()
 		if cooldown == 0 then
-			-- stop updates if this trinket has no cooldown
+
 			TrinketMenu.TooltipType = nil
 			TrinketMenu.StopTimer("TooltipUpdate")
 		end
@@ -1097,7 +1062,6 @@ function TrinketMenu.TooltipUpdate()
 
 end
 
--- normal tooltip for options
 function TrinketMenu.OnTooltip(self, line1, line2)
 	if TrinketMenuOptions.ShowTooltips == "ON" then
 		TrinketMenu.AnchorTooltip(self)
@@ -1121,7 +1085,6 @@ function TrinketMenu.OnTooltip(self, line1, line2)
 	end
 end
 
--- strip format reordering in global strings
 TrinketMenu.ITEM_SPELL_CHARGES = string.gsub(ITEM_SPELL_CHARGES, "%%%d%$d", "%%d")
 TrinketMenu.COOLDOWN_REMAINING = string.gsub(COOLDOWN_REMAINING, "%%%a", ".+")
 
@@ -1153,7 +1116,6 @@ function TrinketMenu.ShrinkTooltip(owner)
 	end
 end
 
--- returns true if the item at bag(,slot) is an engineered trinket
 function TrinketMenu.IsEngineered(bag, slot)
 	local item = slot and TrinketMenu.GetContainerItemLink(bag, slot) or GetInventoryItemLink("player", bag)
 	if item then
@@ -1173,12 +1135,11 @@ function TrinketMenu.IsEngineered(bag, slot)
 	end
 end
 
--- returns bag,slot of a free bag space, if one found.  engineering true if only looking for an engineering bag
 function TrinketMenu.FindSpace(engineering)
 	local bagType
 	for i = 4, 0, -1 do
 		if i == 0 then
-			bagType = TrinketMenu.BAG -- backpack is always a normal bag
+			bagType = TrinketMenu.BAG
 		else
 			local bagLink = GetInventoryItemLink("player", C_Container.ContainerIDToInventoryID(i))
 			bagType = bagLink and (select(13, C_Item.GetItemInfo(bagLink)))
@@ -1193,16 +1154,14 @@ function TrinketMenu.FindSpace(engineering)
 	end
 end
 
---[[ Combat Queue ]]
-
 function TrinketMenu.EquipTrinketByName(name, slot)
 	if not name then
 		return
 	end
 	if UnitAffectingCombat("player") or TrinketMenu.IsPlayerReallyDead() or (IsRetail and C_PetBattles.IsInBattle() or false) then
-		-- queue trinket
+
 		local queue = TrinketMenu.CombatQueue
-		local which = slot - 13 -- 0 or 1
+		local which = slot - 13
 		if queue[which] == name then
 			queue[which] = nil
 		elseif queue[1 - which] == name then
@@ -1216,14 +1175,14 @@ function TrinketMenu.EquipTrinketByName(name, slot)
 		if itemBag and itemSlot then
 			local itemInfo = TrinketMenu.GetContainerItemInfo(itemBag, itemSlot)
 			if itemInfo and not itemInfo.isLocked and not IsInventoryItemLocked(slot) then
-				-- neither container item nor inventory item locked, perform swap
-				local directSwap = true -- assume a direct swap will happen
+
+				local directSwap = true
 				if itemBag > 0 then
 					local bagLink = GetInventoryItemLink("player", C_Container.ContainerIDToInventoryID(itemBag))
 					if bagLink and (select(13, C_Item.GetItemInfo(bagLink))) == TrinketMenu.ENGINEERING_BAG then
-						-- incoming trinket is in an engineering bag
+
 						if not TrinketMenu.IsEngineered(slot) then
-							-- outgoing trinket can't go inside it
+
 							local freeBag, freeSlot = TrinketMenu.FindSpace()
 							if freeBag then
 								PickupInventoryItem(slot)
@@ -1235,10 +1194,10 @@ function TrinketMenu.EquipTrinketByName(name, slot)
 						end
 					end
 				elseif TrinketMenu.IsEngineered(slot) and not TrinketMenu.IsEngineered(itemBag, itemSlot) then
-					-- outgoing trinket is engineered, incoming trinket is not
+
 					local freeBag, freeSlot = TrinketMenu.FindSpace(true)
 					if freeBag then
-						-- move outgoing trinket to engineering bag, equip incoming trinket
+
 						PickupInventoryItem(slot)
 						TrinketMenu.PickupContainerItem(freeBag, freeSlot)
 						TrinketMenu.PickupContainerItem(itemBag, itemSlot)
@@ -1251,7 +1210,7 @@ function TrinketMenu.EquipTrinketByName(name, slot)
 					PickupInventoryItem(slot)
 				end
 				_G["TrinketMenu_Trinket"..(slot - 13).."Icon"]:SetDesaturated(true)
-				TrinketMenu.StartTimer("UpdateWornTrinkets") -- in case it's not equipped (stunned, etc)
+				TrinketMenu.StartTimer("UpdateWornTrinkets")
 			end
 		end
 	end
@@ -1280,24 +1239,22 @@ function TrinketMenu.UpdateCombatQueue()
 	end
 end
 
---[[ Notify ]]
-
 function TrinketMenu.Notify(msg)
 	PlaySound(4146)
-	if MikSBT then -- send via MSBT if it exists
+	if MikSBT then
 		MikSBT.DisplayMessage(msg, "Notification", true, 255, 0, 0, nil, nil, nil, nil)
-	elseif SCT_Display then -- send via SCT if it exists
+	elseif SCT_Display then
 		SCT_Display(msg, {r = .2, g = .7, b = .9})
-	elseif Parrot then -- send via Parrot if it exists
+	elseif Parrot then
 		Parrot:ShowMessage(msg, "Notification", true, 255, 0, 0, nil, nil, nil, nil)
-	elseif xCT and xCT3 then -- send via xCT if it exists
+	elseif xCT and xCT3 then
 		xCT3:AddMessage(msg, 255, 0, 0)
-	elseif xCT_Plus then -- send via xCT+ if it exists
+	elseif xCT_Plus then
 		xCT_Plus:AddMessage("general", msg, {1, 0, 0})
-	elseif SHOW_COMBAT_TEXT == "1" and CombatText_AddMessage then -- or default UI's SCT
+	elseif SHOW_COMBAT_TEXT == "1" and CombatText_AddMessage then
 		CombatText_AddMessage(msg, CombatText_StandardScroll, .2, .7, .9)
 	else
-		-- send vis UIErrorsFrame if neither SCT exists
+
 		UIErrorsFrame:AddMessage(msg, .2, .7, .9, 1, UIERRORS_HOLD_TIME)
 	end
 	if TrinketMenuOptions.NotifyChatAlso == "ON" then
@@ -1311,15 +1268,15 @@ function TrinketMenu.CooldownUpdate()
 	for i in pairs(TrinketMenuPerOptions.ItemsUsed) do
 		start, duration = TrinketMenu.GetItemCooldown(i)
 		if start and TrinketMenuPerOptions.ItemsUsed[i] < 3 then
-			TrinketMenuPerOptions.ItemsUsed[i] = TrinketMenuPerOptions.ItemsUsed[i] + 1 -- count for 3 seconds before seeing if this is a real cooldown
+			TrinketMenuPerOptions.ItemsUsed[i] = TrinketMenuPerOptions.ItemsUsed[i] + 1
 		elseif start then
 			if start > 0 then
 				remain = duration - (GetTime() - start)
 				if TrinketMenuPerOptions.ItemsUsed[i] < 5 then
 					if remain > 29 then
-						TrinketMenuPerOptions.ItemsUsed[i] = 30 -- first actual cooldown greater than 30 seconds, tag it for 30+0 notify
+						TrinketMenuPerOptions.ItemsUsed[i] = 30
 					elseif remain > 5 then
-						TrinketMenuPerOptions.ItemsUsed[i] = 5 -- first actual cooldown less than 30 but greater than 5, tag for 0 notify
+						TrinketMenuPerOptions.ItemsUsed[i] = 5
 					end
 				end
 			end
@@ -1330,7 +1287,7 @@ function TrinketMenu.CooldownUpdate()
 						TrinketMenu.Notify(name.." 即将就绪！")
 					end
 				end
-				TrinketMenuPerOptions.ItemsUsed[i] = 5 -- tag for just 0 notify now
+				TrinketMenuPerOptions.ItemsUsed[i] = 5
 			elseif TrinketMenuPerOptions.ItemsUsed[i] == 5 and start == 0 then
 				if TrinketMenuOptions.Notify == "ON" then
 					name = C_Item.GetItemInfo(i)
@@ -1350,7 +1307,7 @@ function TrinketMenu.CooldownUpdate()
 			TrinketMenuPerOptions.ItemsUsed[k] = nil
 		end
 	end
-	-- update cooldown numbers
+
 	if TrinketMenuOptions.CooldownCount == "ON" then
 		if TrinketMenu_MainFrame:IsVisible() then
 			TrinketMenu.WriteWornCooldowns()
@@ -1388,7 +1345,7 @@ function TrinketMenu.WriteCooldown(where, start, duration)
 	if start == 0 or TrinketMenuOptions.CooldownCount == "OFF" then
 		where:SetText("")
 	elseif cooldown < 3 and where:GetText() == "" then
-		-- this is a global cooldown. don't display it. not accurate but at least not annoying
+
 	else
 		where:SetText((cooldown < 60 and math.floor(cooldown + .5).." s") or (cooldown < 3600 and math.ceil(cooldown / 60).." m") or math.ceil(cooldown / 3600).." h")
 	end
@@ -1413,8 +1370,6 @@ function TrinketMenu.ReflectAlpha()
 	TrinketMenu_MenuFrame:SetAlpha(TrinketMenuPerOptions.Alpha)
 end
 
---[[ Key bindings ]]
-
 function TrinketMenu.KeyBindingsChanged()
 	if TrinketMenuOptions.ShowHotKeys == "ON" then
 		local key
@@ -1427,27 +1382,3 @@ function TrinketMenu.KeyBindingsChanged()
 		TrinketMenu_Trinket1HotKey:SetText("")
 	end
 end
-
---[[ Monitor Range ]]
-
---[[function TrinketMenu.ReflectRedRange()
-	if TrinketMenuOptions.RedRange == "ON" then
-		TrinketMenu.StartTimer("RedRange")
-	else
-		TrinketMenu.StopTimer("RedRange")
-		TrinketMenu_Trinket0Icon:SetVertexColor(1, 1, 1)
-		TrinketMenu_Trinket1Icon:SetVertexColor(1, 1, 1)
-	end
-end
-
-function TrinketMenu.RedRangeUpdate()
-	local item
-	for i = 13, 14 do
-		item = GetInventoryItemLink("player", i)
-		if item and C_Item.IsItemInRange(item, "target") == 0 then
-			_G["TrinketMenu_Trinket"..(i - 13).."Icon"]:SetVertexColor(1, .3, .3)
-		else
-			_G["TrinketMenu_Trinket"..(i - 13).."Icon"]:SetVertexColor(1, 1, 1)
-		end
-	end
-end]]

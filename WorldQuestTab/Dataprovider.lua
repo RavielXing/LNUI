@@ -365,7 +365,8 @@ end
 function QuestInfoMixin:SetAsWaypoint()
 	local x, y = WQT_Utils:GetQuestMapLocation(self, self.mapID);
 	local wayPoint = UiMapPoint.CreateFromCoordinates(self.mapID, x, y);
-	C_Map.SetUserWaypoint(wayPoint);
+	-- lnui: 设本图标记会牵动超级追踪与追踪器重排，统一走 securecall，避免把插件 taint 带进去。
+	WQT_Utils:SecureCall(C_Map.SetUserWaypoint, wayPoint);
 end
 
 function QuestInfoMixin:GetFirstNoneAzeriteType()

@@ -1,7 +1,7 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 function addonTable.Transfers.AddToMail(toMove)
-  if InCombatLockdown() then -- Transfers may not work during combat due to Blizzard restrictions
+  if InCombatLockdown() then
     return
   end
 
@@ -10,7 +10,6 @@ function addonTable.Transfers.AddToMail(toMove)
   local missing = false
   local attachmentIndex = 1
 
-  -- Move items if possible
   for _, item in ipairs(toMove) do
     while select(2, GetSendMailItem(attachmentIndex)) do
       attachmentIndex = attachmentIndex + 1

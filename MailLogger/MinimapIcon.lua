@@ -18,7 +18,7 @@ local LDB = Addon.LDB
 local LDBIcon = Addon.LDBIcon
 
 if LDB and LDBIcon then
-	-- LDB Minimap button 
+
 	function MinimapIcon:InitBroker()
 		local texture = "Interface\\MINIMAP\\TRACKING\\Mailbox"
 		MinimapIcon.Broker = LDB:NewDataObject("MailLogger", {
@@ -91,7 +91,7 @@ if LDB and LDBIcon then
 		GameTooltip:AddLine(L["|cFF00FF00Shift+Right|r to Restore Minimap Icon Position"])
 		GameTooltip:Show()
 	end	
-	-- LDB END ]]--
+
 else
 	-- 環形移動小地圖按鈕
 	function Addon:UpdatePosition(pos)
@@ -128,28 +128,27 @@ else
 
 		b:SetFrameStrata("HIGH")
 		b:SetToplevel(true)
-		if b.SetFixedFrameStrata then -- Classic support
+		if b.SetFixedFrameStrata then
 			b:SetFixedFrameStrata(true)
 		end
 		b:SetFrameLevel(8)
-		if b.SetFixedFrameLevel then -- Classic support
+		if b.SetFixedFrameLevel then
 			b:SetFixedFrameLevel(true)
 		end
 		b:SetSize(31, 31)
-		b:SetHighlightTexture(136477) --"Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"
+		b:SetHighlightTexture(136477)
 		b.overlay = b:CreateTexture(nil, "OVERLAY")
 		b.overlay:SetSize(53, 53)
-		b.overlay:SetTexture(136430) --"Interface\\Minimap\\MiniMap-TrackingBorder"
+		b.overlay:SetTexture(136430)
 		b.overlay:SetPoint("TOPLEFT")
 		b.background = b:CreateTexture(nil, "BACKGROUND")
 		b.background:SetSize(20, 20)
-		b.background:SetTexture(136467) --"Interface\\Minimap\\UI-Minimap-Background"
+		b.background:SetTexture(136467)
 		b.background:SetPoint("TOPLEFT", 7, -5)
 		b.icon = b:CreateTexture(nil, "ARTWORK")
 		b.icon:SetSize(17, 17)
 		b.icon:SetTexture("Interface\\MINIMAP\\TRACKING\\Mailbox")
 		b.icon:SetPoint("TOPLEFT", 7, -6)
-
 
 		b:EnableMouse(true)
 		b:SetMovable(true)

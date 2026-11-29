@@ -1,13 +1,10 @@
--- old saved settings to the current format, once per version across every
--- profile. anything an old bar got from a fallback is written out, so
--- upgrading never changes how a bar looks
+
 local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local LSM = LibStub('LibSharedMedia-3.0')
 
 local DB_VERSION = 3
 
--- the old border was the dialog edge, with the fill this far inside it
 local OLD_BORDER = 'Blizzard Dialog'
 local OLD_BORDER_SIZE = 16
 local OLD_BORDER_MARGIN = 5
@@ -16,16 +13,14 @@ local OLD_CAST_ID = 'cast'
 local OLD_CAST_WIDTH = 240
 local OLD_CAST_HEIGHT = 32
 local OLD_CAST_FONT = 'Friz Quadrata TT'
--- what the old OnLoadSettings nil guard wrote
+
 local OLD_CAST_DISPLAY = { icon = false, time = true, border = true, latency = true }
 
--- one bar per timer, before they became one bar
 local OLD_MIRROR_IDS = { 'mirrorTimer1', 'mirrorTimer2', 'mirrorTimer3' }
 local MIRROR_ID = 'mirror'
 local OLD_MIRROR_WIDTH = 200
 local OLD_MIRROR_HEIGHT = 20
 
--- stacked like the old bars, spaced like blizzard's
 local MIRROR_ORIENTATION = 'VERTICAL'
 local MIRROR_SPACING = 11
 
@@ -35,8 +30,6 @@ local function profiles()
     return pairs(type(sv) == 'table' and type(sv.profiles) == 'table' and sv.profiles or {})
 end
 
--- the border becomes a check and a media key, set either way so turning it on
--- brings back the old one. returns how far inside it the fill sat
 local function upgradeBorder(sets, hasBorder)
     sets.showBorder = hasBorder and true or false
     sets.border = OLD_BORDER
@@ -49,8 +42,6 @@ local function upgradeBorder(sets, hasBorder)
     return 0
 end
 
--- the old size took in the padding and the border's margin, the new one is
--- just the fill
 local function upgradeSize(sets, oldWidth, oldHeight, margin)
     local padW = sets.padW or 0
     local padH = sets.padH or padW
@@ -61,11 +52,6 @@ local function upgradeSize(sets, oldWidth, oldHeight, margin)
     sets.h = nil
 end
 
---------------------------------------------------------------------------------
--- Cast bar
---------------------------------------------------------------------------------
-
--- showTime marks ones already done
 local function upgradeCastBar(sets)
     if sets.showTime ~= nil then
         return
@@ -73,7 +59,6 @@ local function upgradeCastBar(sets)
 
     local display = sets.display or OLD_CAST_DISPLAY
 
-    -- the cast bar always showed its label
     sets.showLabel = true
     sets.showIcon = display.icon and true or false
     sets.showTime = display.time and true or false
@@ -84,7 +69,6 @@ local function upgradeCastBar(sets)
     local margin = upgradeBorder(sets, display.border)
     upgradeSize(sets, OLD_CAST_WIDTH, OLD_CAST_HEIGHT, margin)
 
-    -- 'blizzard' was never an lsm key, it fell back to Blizzard
     if sets.texture == nil or sets.texture == 'blizzard' then
         sets.texture = 'Blizzard'
     end
@@ -93,15 +77,9 @@ local function upgradeCastBar(sets)
         sets.font = OLD_CAST_FONT
     end
 
-    -- nil read as off
     sets.useSpellReactionColors = sets.useSpellReactionColors and true or false
 end
 
---------------------------------------------------------------------------------
--- Mirror timers
---------------------------------------------------------------------------------
-
--- legacy anchors are "<id><point>" strings, like "mirrorTimer1TL"
 local function getAnchoredId(anchor)
     if type(anchor) == 'table' then
         if anchor.relFrameGroup == nil or anchor.relFrameGroup == 'Dominos' then
@@ -118,11 +96,9 @@ local function isOldMirrorAnchor(anchor)
     return id ~= nil and tContains(OLD_MIRROR_IDS, id)
 end
 
--- the first old bar's look and position, as the new bar's
 local function upgradeMirrorTimer(sets)
     local display = sets.display or {}
 
-    -- the old label toggle never did anything
     sets.showLabel = true
     sets.showTime = display.time and true or false
     sets.display = nil
@@ -141,7 +117,6 @@ local function upgradeMirrorTimer(sets)
     sets.orientation = MIRROR_ORIENTATION
     sets.spacing = MIRROR_SPACING
 
-    -- would be anchored to itself now
     if isOldMirrorAnchor(sets.anchor) then
         sets.anchor = nil
     end
@@ -149,7 +124,6 @@ local function upgradeMirrorTimer(sets)
     return sets
 end
 
--- anything anchored to an old bar follows the new one
 local function upgradeMirrorTimers(frames)
     local oldSets = frames[OLD_MIRROR_IDS[1]]
 
@@ -174,11 +148,6 @@ local function upgradeMirrorTimers(frames)
     end
 end
 
---------------------------------------------------------------------------------
--- Upgrade
---------------------------------------------------------------------------------
-
--- version 2 bars had no check: None hid the border and Solid was the flat one
 local function upgradeShowBorder(sets)
     if type(sets) ~= 'table' or sets.showBorder ~= nil then
         return
@@ -216,7 +185,6 @@ local function upgrade(oldVersion)
     end
 end
 
--- both modules call this from OnFirstLoad, before any bar reads its settings
 local upgraded = false
 
 function Addon:UpgradeSettings()

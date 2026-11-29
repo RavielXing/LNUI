@@ -37,10 +37,11 @@ end
 
 -- 这一刻该下推什么。返回的表每次新建，只在发搜索、过滤条件变了的时候算，不在列表刷新路径上。
 -- activityId：下拉框选的具体活动（搜索框不是它的全名时调用方给nil，见BrowsePanel的SearchSig）。
--- raidFilter：团本面板勾的活动（活动ID→true），seasonFilter：大秘境面板勾的副本（活动组ID→true/false），没勾都是nil。
+-- raidFilter：团本面板勾的活动（活动ID→true），seasonFilter：大秘境面板勾的副本（活动组ID→true/false），没勾都是nil；
+-- seasonExclude：大秘境面板选的是反向（勾上的不要）。
 -- score：底栏“过滤队长0分队伍”存的分数下限，关着是false/nil。
 -- roleFilters：底栏职责开关（Profile:GetRoleFilters），takeover：大秘境面板上开着人数区间的职责（GroupFilter.GetRoleTakeover）。
-function ServerFilter.Build(categoryId, activityId, raidFilter, seasonFilter, score, roleFilters, takeover)
+function ServerFilter.Build(categoryId, activityId, raidFilter, seasonFilter, seasonExclude, score, roleFilters, takeover)
     local push = {
         categoryId = categoryId,
         minimumRating = 0,
@@ -57,8 +58,10 @@ function ServerFilter.Build(categoryId, activityId, raidFilter, seasonFilter, sc
     end
     -- 大秘境副本勾选按活动组挡，暴雪advancedFilter.activities收的也是活动组ID，跟上面的活动ID别混。
     -- 全勾也传：客户端挡的是“不在勾选里的组”，全勾时非本赛季的副本照样被挡，传上去正好一致。
+    -- 反向推不了组：activities只收“要哪些组”。拿赛季名单减掉勾上的倒是能凑出来，但那份名单可能是手写兜底
+    -- （GetCurrentSeasonDungeons），对不上服务端时会把该显示的组砍掉，所以反向只推难度位，组靠客户端挡。
     if categoryId == DUNGEON_CATEGORY then
-        push.groups = CheckedKeys(seasonFilter)
+        push.groups = not seasonExclude and CheckedKeys(seasonFilter) or nil
         -- 大秘境面板开着时客户端按IsMythicPlusActivity挡非大秘境队伍；服务端用难度位一起收窄，
         -- 否则普通/英雄/M0的队伍会先占掉名额再被客户端藏掉。
         push.mythicPlus = seasonFilter ~= nil
@@ -150,7 +153,7 @@ local function HasExtra(old, new)
     return false
 end
 
--- 新条件放不放进了旧条件砍掉的队伍。放宽了，服务端那份旧结果补不回来，得重搜；收窄或没变，客户端过滤就够了。
+-- 新条件放不放进了旧条件砍掉的队伍（放宽）。两个参数倒过来就是问收窄：浏览页两头都比（BrowsePanel的PushChanged）。
 -- 换了分类不算：换分类的地方自己会搜。
 function ServerFilter.IsWider(old, new)
     if not old or old.categoryId ~= new.categoryId then

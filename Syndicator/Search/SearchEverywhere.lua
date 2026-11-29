@@ -1,10 +1,10 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 local cache = {}
 
 local function CacheCharacter(character, callback)
-  local waiting = 5 -- bags, bank, mail, equipped+containerInfo, void
+  local waiting = 5
 
   local function finishCheck(sourceType, results)
     for _, r in ipairs(results) do
@@ -366,7 +366,7 @@ local function GetLink(source, searchTerm, text)
   else
     return text
   end
-  -- Modify item link so it doesn't break the addon link
+
   local moddedLink = source.itemLink:gsub(":", "("):gsub("%|",")")
   local moddedTerm = searchTerm:gsub(":", "(")
   return "|Haddon:SyndicatorSearch:" .. moddedTerm .. ":" .. mode .. ":" .. source[mode] .. ":" .. source.container .. ":" .. moddedLink .. "|h" .. "[" .. text .. "]" .. "|h"
@@ -412,7 +412,7 @@ end
 EventRegistry:RegisterCallback("SetItemRef", function(_, link)
     local linkType, addonName, searchText, mode, entity, container, itemLink = strsplit(":", link)
     if linkType == "addon" and addonName == "SyndicatorSearch" then
-      -- Revert changes to item link to make it fit in the addon link
+
       itemLink = itemLink:gsub("%(", ":"):gsub("%)", "|")
       searchText = searchText:gsub("%(", ":")
       addonTable.ShowItemLocationCallback(mode, entity, container, itemLink, searchText)
@@ -441,9 +441,9 @@ function addonTable.Search.SearchEverywhereAndPrintResults(searchTerm)
     end)
   end)
 end
--- Compatibility
+
 Syndicator.Search.RunMegaSearchAndPrintResults = addonTable.Search.SearchEverywhereAndPrintResults
--- Exposed
+
 Syndicator.Search.SearchEverywhereAndPrintResults = addonTable.Search.SearchEverywhereAndPrintResults
 Syndicator.Search.RequestSearchEverywhereResults = addonTable.Search.RequestSearchEverywhereResults
 Syndicator.Search.CombineSearchEverywhereResults = addonTable.Search.CombineSearchEverywhereResults

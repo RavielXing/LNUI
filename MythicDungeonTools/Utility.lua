@@ -81,6 +81,7 @@ end
 
 U.GetGroupMembers = function()
   local groupMembers = {}
+
   for unit in getGroupMembers(false, false) do
     local name = UnitName(unit)
     if name then
@@ -108,6 +109,7 @@ end
 function U.TableToString(tbl)
   local result = "{"
   for k, v in pairs(tbl) do
+
     if type(k) == "string" then
       result = result.."[\""..k.."\"]".."="
     end
@@ -121,6 +123,7 @@ function U.TableToString(tbl)
     end
     result = result..","
   end
+
   if result ~= "" then
     result = result:sub(1, result:len() - 1)
   end

@@ -240,6 +240,7 @@ local function UpdateHeader(header, layout, which)
         end
 
         if not which or which == "header" or which == "main-size" or which == "groupFilter" then
+            -- 确保按钮在“一定程度上”对齐
             header:SetAttribute("minWidth", P.Scale(width))
             header:SetAttribute("minHeight", P.Scale(height))
 

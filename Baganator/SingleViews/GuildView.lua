@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 local PopupMode = {
@@ -17,6 +17,17 @@ function BaganatorSingleViewGuildViewMixin:OnLoad()
   addonTable.Utilities.AddScrollBar(self)
 
   self.Anchor = addonTable.ItemViewCommon.GetAnchorSetter(self, addonTable.Config.Options.GUILD_VIEW_POSITION)
+
+  self.ButtonsManager = addonTable.Utilities.InitFrameWithMixin(self, addonTable.ItemViewCommon.ButtonsMixin)
+
+  self.ButtonsManager:AddButton(self.ToggleTabLogsButton)
+  self.ButtonsManager:AddButton(self.ToggleGoldLogsButton)
+  self.ButtonsManager:AddButton(self.ToggleTabTextButton)
+
+  self.ButtonsManager:AddButton("topRight", "transfer", function()
+    self:Transfer()
+  end, function() return self.wouldShowTransferButton end)
+  self.ButtonsManager:AddButton("topRight", "customise")
 
   self.tabsPool = addonTable.ItemViewCommon.GetSideTabButtonPool(self)
   self.currentTab = addonTable.Config.Get(addonTable.Config.Options.GUILD_CURRENT_TAB)
@@ -90,11 +101,7 @@ function BaganatorSingleViewGuildViewMixin:OnLoad()
     "PLAYER_REGEN_ENABLED",
   })
 
-  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
-
-  self.AllButtons = {}
-  tAppendAll(self.AllButtons, self.AllFixedButtons)
-  tAppendAll(self.AllButtons, self.LiveButtons)
+  addonTable.Utilities.AddBagTransferManager(self)
 
   addonTable.Skins.AddFrame("ButtonFrame", self, {"guild"})
   addonTable.Skins.AddFrame("Button", self.DepositButton)
@@ -116,8 +123,7 @@ function BaganatorSingleViewGuildViewMixin:OnEvent(eventName, ...)
       end
       GuildBankFrame:SetParent(hiddenFrame)
       self.lastGuild = Syndicator.API.GetCurrentGuild()
-      -- Special case, classic, where Blizzard still opens the Guild Bank UI
-      -- even if there's no guild
+
       if self.lastGuild == nil then
         addonTable.Dialogs.ShowAcknowledge(ERR_GUILD_PLAYER_NOT_IN_GUILD)
         CloseGuildBankFrame()
@@ -156,7 +162,7 @@ function BaganatorSingleViewGuildViewMixin:OnEvent(eventName, ...)
 end
 
 function BaganatorSingleViewGuildViewMixin:OnShow()
-  -- Parent change to avoid ugly overlapping elements with main frame
+
   self.LogsFrame:SetParent(UIParent)
   self.TabTextFrame:SetParent(UIParent)
 end
@@ -210,8 +216,6 @@ function BaganatorSingleViewGuildViewMixin:ApplySearch(text)
   if text == "" then
     return
   end
-
-  -- Highlight tabs with items that match
 
   local guildData = Syndicator.API.GetGuild(self.lastGuild)
 
@@ -287,12 +291,11 @@ function BaganatorSingleViewGuildViewMixin:UpdateTabs(guildData)
     tabScaleFactor = 40
   end
   local tabScale = math.min(1, addonTable.Config.Get(addonTable.Config.Options.BAG_ICON_SIZE) / tabScaleFactor)
-  -- Prevent regenerating the tabs if the base info hasn't changed since last
-  -- time. This avoids failed clicks on the tabs if done quickly.
+
   if
-    -- Need to add/remove the purchase tab button
+
     ((not self.isLive and not self.purchaseTabAdded) or (self.isLive and (self.purchaseTabAdded or not IsGuildLeader() or GetNumGuildBankTabs() >= MAX_BUY_GUILDBANK_TABS))) and
-    -- Changed tab visual data (name, icon or visibility)
+
     self.lastTabData and guildData and tCompare(guildData.bank, self.lastTabData, 2) then
     for _, tab in ipairs(self.Tabs) do
       tab:SetScale(tabScale)
@@ -439,7 +442,7 @@ function BaganatorSingleViewGuildViewMixin:SetCurrentTab(index)
   self:HighlightCurrentTab()
 
   if self.isLive then
-    -- Query the first guild bank tab if we're using the unified view
+
     SetCurrentGuildBankTab(math.max(1, self.currentTab))
     QueryGuildBankTab(math.max(1, self.currentTab))
     if GuildBankPopupFrame:IsShown() then
@@ -578,7 +581,7 @@ function BaganatorSingleViewGuildViewMixin:UpdateForGuild(guild, isLive)
 
     self.wouldShowTransferButton = remainingWithdrawals == -1 or remainingWithdrawals > 0
     self.LogsFrame:ApplyTabTitle()
-  else -- not live
+  else
     self.wouldShowTransferButton = false
     self.ItemsTransferInfo:SetText("")
     self.GoldTransferInfo:SetText("")
@@ -590,7 +593,6 @@ function BaganatorSingleViewGuildViewMixin:UpdateForGuild(guild, isLive)
 
     self.LogsFrame:Hide()
   end
-  self.TransferButton:SetShown(self.wouldShowTransferButton)
 
   self.SearchWidget:SetShown(addonTable.Config.Get(addonTable.Config.Options.SHOW_SEARCH_BOX) and active:IsShown())
   self.NotVisitedText:SetShown(not active:IsShown() and (not guildData or not guildData.details.visited))
@@ -619,7 +621,7 @@ function BaganatorSingleViewGuildViewMixin:UpdateForGuild(guild, isLive)
     self:UpdateScroll(44 + searchSpacing + detailsHeight, self:GetScale())
   end
 
-  self.ButtonVisibility:Update()
+  self.ButtonsManager:Arrange()
 
   self.refreshState = {}
 
@@ -728,7 +730,7 @@ function BaganatorGuildLogsTemplateMixin:OnLoad()
   addonTable.Skins.AddFrame("ButtonFrame", self)
   addonTable.Skins.AddFrame("TrimScrollBar", self.ScrollBar)
 
-  self.parentName = self:GetParent():GetName() -- as the parent changes
+  self.parentName = self:GetParent():GetName()
 end
 
 function BaganatorGuildLogsTemplateMixin:OnShow()
@@ -780,7 +782,6 @@ function BaganatorGuildLogsTemplateMixin:ApplyTab()
     return
   end
 
-  -- Code for logs copied from Blizzard lua dumps and modified
 	local tab = GetCurrentGuildBankTab();
 	local numTransactions = GetNumGuildBankTransactions(tab);
 
@@ -817,7 +818,7 @@ end
 
 function BaganatorGuildLogsTemplateMixin:ApplyMoney()
   self.showing = PopupMode.Money
-  -- Code for logs copied from Blizzard lua dumps and modified
+
   local numTransactions = GetNumGuildBankMoneyTransactions();
   local msg = ""
   for i=numTransactions, 1, -1 do
@@ -873,7 +874,7 @@ function BaganatorGuildTabTextTemplateMixin:OnLoad()
   addonTable.Skins.AddFrame("EditBox", self.TextContainer:GetEditBox())
   addonTable.Skins.AddFrame("TrimScrollBar", self.ScrollBar)
 
-  self.parentName = self:GetParent():GetName() -- as the parent changes
+  self.parentName = self:GetParent():GetName()
 end
 
 function BaganatorGuildTabTextTemplateMixin:OnShow()

@@ -5,7 +5,7 @@ local TimerBarMenu = Addon.TimerBarMenu
 
 MirrorTimerBar.contextMenu = Dominos.Frame.contextMenu:Extend {
     TimerBarMenu.SizeControls,
-    -- drop downs before sliders, like the other panels
+
     {
         insert = 'General',
         at = 'start',

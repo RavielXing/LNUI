@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 local folderMarker
@@ -366,7 +366,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
     draggable.sectionValues = {}
     if index ~= nil then
       table.remove(categoryOrder.elements, index)
-      if value:match("^_") then -- section
+      if value:match("^_") then
         local level = 1
         while level ~= 0 and #categoryOrder.elements > 0 do
           local tmp = categoryOrder.elements[index]
@@ -395,7 +395,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
   dropdown.OnEntryClicked = function(_, option)
     if option.value == "_" then
       addonTable.CallbackRegistry:TriggerEvent("EditCategorySection", (option.value:match("^_(.*)")))
-      local newOption = categoryOrder.dataProviderElements[1] -- Assumes that the section editor will put it as the first item
+      local newOption = categoryOrder.dataProviderElements[1]
       Pickup(newOption.value, newOption.label, 1)
     elseif option.value == addonTable.CategoryViews.Constants.DividerName then
       Pickup(option.value, addonTable.CategoryViews.Constants.DividerLabel, nil)
@@ -403,7 +403,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
       Pickup(option.value, option.label, tIndexOf(categoryOrder.elements, option.value))
     else
       addonTable.CallbackRegistry:TriggerEvent("EditCategory", option.value)
-      local newOption = categoryOrder.dataProviderElements[1] -- Assumes that the category editor will put it as the first item
+      local newOption = categoryOrder.dataProviderElements[1]
       Pickup(newOption.value, newOption.label, 1)
     end
   end

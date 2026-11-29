@@ -41,7 +41,7 @@ local function LineColor(r, g, b)
 end
 
 -- 不套深色九宫格：GameTooltip模板的OnHide每次都会把底板重置回默认布局
-
+-- （GameTooltip_OnHide → SharedTooltip_SetBackdropStyle(self, nil)），
 -- 只在构造时套一次的话，只有第一次显示是深色，之后又变回默认，前后不一致。
 function Tooltip:Constructor()
     self.separators = {}

@@ -1,11 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-<!-- Template for a radio button with label -->
+
   <Frame name="AuctionatorConfigurationRadioButtonGroup" mixin="AuctionatorConfigRadioButtonGroupMixin" virtual="true">
-    <!--
-      <KeyValues>
-        <KeyValue key="subHeadingText" value="" type="string"/>
-      </KeyValues>
-    -->
+
     <Scripts>
       <OnLoad method="InitializeRadioButtonGroup"/>
     </Scripts>

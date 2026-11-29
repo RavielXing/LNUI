@@ -896,14 +896,6 @@ function WQT_Utils:RegisterExternalSettings(key, defaults)
 	return WQT_Profiles:RegisterExternalSettings(key, defaults);
 end
 
--- lnui: securecall 可用性探测（用一个已知安全的 C 函数试探一次）
-local secureCallReady = false;
-do
-	if (type(securecall) == "function" and C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID) then
-		secureCallReady = pcall(securecall, C_SuperTrack.GetSuperTrackedQuestID);
-	end
-end
-
 local secureCallWarned = false;
 
 -- lnui: 12.1.5 污染（taint）规避专用入口。
@@ -911,13 +903,14 @@ local secureCallWarned = false;
 -- lnui: 一律经 securecall 在安全上下文里执行。这样事件派发与 ObjectiveTracker 模块的 MarkDirty
 -- lnui: 不会带上传插件的 taint，ScenarioObjectiveTracker:LayoutContents() 里的 ShouldShowMawBuffs()
 -- lnui: 才不会报 “Auras cannot be accessed when secret while tainted”（wowuibugs#882）。
--- lnui: 若 securecall 不可用（极少数客户端/兼容环境），退回普通调用，保证功能不丢失。
+-- lnui: 只在客户端根本没有 securecall 时才退回普通调用；securecall 内部报错直接放弃本次操作，
+-- lnui: 不再用带 taint 的调用重试，否则等于把 taint 重新灌回追踪器。
 function WQT_Utils:SecureCall(func, ...)
 	if (type(func) ~= "function") then
 		return;
 	end
 
-	if (not secureCallReady) then
+	if (type(securecall) ~= "function") then
 		return func(...);
 	end
 

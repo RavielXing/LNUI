@@ -573,8 +573,6 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
     tooltip:Show()
 end
 
-local FACTION_STRINGS = { [0] = '|cff00ff00' .. FACTION_HORDE .. '|r', [1] = '|cff00ff00' .. FACTION_ALLIANCE .. '|r' }
-
 -- 申请人
 function MainPanel:OpenApplicantTooltip(applicant)
     local GameTooltip = self.GameTooltip

@@ -1,4 +1,6 @@
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local IsForever = Data.IsForever
 local L = Data.L
@@ -116,6 +118,7 @@ local function attachToPlayerButton(playerButton)
   frame.PriorityIcon = frame:CreateTexture(nil, "BORDER", nil, 3)
   frame.PriorityIcon:SetAllPoints()
   frame.Cooldown = BattleGroundEnemies.MyCreateCooldown(frame)
+
   if frame.Cooldown.SetUseAuraDisplayTime then
     frame.Cooldown:SetUseAuraDisplayTime(true)
   end
@@ -130,6 +133,7 @@ local function attachToPlayerButton(playerButton)
     if self.LiveCCContainer or (playerButton.PlayerDetails and playerButton.PlayerDetails.isFakePlayer) then
       return
     end
+
     if not AuraContainerSortMethod or not AuraContainerSortDirection then
       return
     end
@@ -203,6 +207,7 @@ local function attachToPlayerButton(playerButton)
     end
 
     if self.LiveCCUnit ~= nextUnit or self.LiveCCEnabled ~= shouldEnable then
+
       container:SetEnabled(false)
       container:SetUnit(nextUnit)
       self.LiveCCUnit = nextUnit
@@ -211,6 +216,7 @@ local function attachToPlayerButton(playerButton)
         container:SetEnabled(true)
       end
     elseif shouldEnable and forceRefresh then
+
       container:UpdateAllAuras()
     end
   end
@@ -273,6 +279,7 @@ local function attachToPlayerButton(playerButton)
     if true then
       return
     end
+
     local numPoints = self:GetNumPoints()
     local highestLevel = 0
     for i = 1, numPoints do

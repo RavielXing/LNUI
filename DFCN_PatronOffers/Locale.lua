@@ -88,6 +88,8 @@ if locale == "zhCN" then
 	L["Tip_AutoUseFinishing"] = "|cff88ff88启用本功能后：\n\n当检测到订单中客人提供的材料总价≥%s时，将自动在成品材料槽位使用 %s %s\n\n|cffa0a0a0*本功能依赖Auctionator\n*限成品材料槽已解锁订单\n*仅在DFPO自动宏中生效|r"
 	L["Tip_CreateDFPOMacro"] = "|cff88ff88创建或更新全自动宏：\n\nDFPO全自动宏包括：一键制造订单宏、一键使用物品宏、一键使用幻化宏三个子功能，可根据需要编辑DFPO宏自行删减相关功能。"
 	L["Tip_DeselectCheckbox"] = "|cFFFF0000取消选择|r\n\n该订单不在购物助手显示\n/dfpo auto全自宏不会处理"
+	L["Tip_LockWindow"] = "当前为|cff33ff33解锁状态|r\n点击锁定窗口位置"
+	L["Tip_UnlockWindow"] = "当前为|cffff3333锁定状态|r\n点击解锁后拖拽移动窗口位置"
 	L["Tip_ActionBarPage"] = " (2-6)"
 	L["Msg_EquippedTrinket"] = "|T5747318:14:14|t|cff00ffff [提醒]|r 已自动装备对应版本配饰："
 	L["Msg_EquippedTool"] = "|T5747318:14:14|t|cff00ffff [提醒]|r 已自动装备对应版本专业工具："
@@ -173,6 +175,7 @@ if locale == "zhCN" then
 	L["Tip_EnableRecipeToolSwitch"] = "|cff88ff88启用本功能后：\n\n在配方详情页的「追踪配方」按钮下方增加以下开关：\n1、自动切换：选中配方时自动切换到充裕/产能/奇思工具\n2、自动专注：品质不满足下一级要求时自动激活专注\n3、自选材料：记住该配方的星级材料分配，选中时自动套用|r"
 	L["Auto Concentration"] = "自动专注："
 	L["Custom Materials"] = "自选材料："
+	L["Max Quality Concentration"] = "当前专注不足，无法制造最高品质"
 	L["Enabled"] = "|cff66DD66启用|r"
 elseif locale == "zhTW" then
 
@@ -262,6 +265,8 @@ elseif locale == "zhTW" then
 	L["Tip_AutoUseFinishing"] = "|cff88ff88啟用後：\n\n當客供材料總價≥%s時，自動在成品材料槽使用 %s %s\n\n|cffa0a0a0*需Auctionator\n*限成品材料槽已解鎖訂單\n*僅在DFPO自動巨集中生效|r"
 	L["Tip_CreateDFPOMacro"] = "|cff88ff88建立或更新全自動巨集：\n\nDFPO巨集含：一鍵製造、一鍵使用物品、一鍵使用幻化三個子功能，可自行編輯DFPO巨集增減功能。"
 	L["Tip_DeselectCheckbox"] = "|cFFFF0000取消選取|r\n\n此訂單不在購物助手顯示\n/dfpo auto不會處理"
+	L["Tip_LockWindow"] = "當前為|cff33ff33解鎖狀態|r\n點擊鎖定視窗位置"
+	L["Tip_UnlockWindow"] = "當前為|cffff3333鎖定狀態|r\n點擊解鎖後拖曳移動視窗位置"
 	L["Tip_ActionBarPage"] = " (2-6)"
 	L["Msg_EquippedTrinket"] = "|T5747318:14:14|t|cff00ffff [提醒]|r 已自動裝備對應版本飾品："
 	L["Msg_EquippedTool"] = "|T5747318:14:14|t|cff00ffff [提醒]|r 已自動裝備對應版本專業工具："
@@ -347,6 +352,7 @@ elseif locale == "zhTW" then
 	L["Tip_EnableRecipeToolSwitch"] = "|cff88ff88啟用本功能後：\n\n在配方詳情頁的「追蹤配方」按鈕下方增加以下開關：\n1、自動切換：選中配方時自動切換為精明/複數製造/精妙工具\n2、自動專注：品質未達下一階要求時自動啟用專注\n3、自選材料：記住該配方的星級材料分配，選中時自動套用|r"
 	L["Auto Concentration"] = "自動專注："
 	L["Custom Materials"] = "自選材料："
+	L["Max Quality Concentration"] = "當前專注不足，無法製造最高品質"
 	L["Enabled"] = "|cff66DD66啟用|r"
 else
 
@@ -436,6 +442,8 @@ else
 	L["Tip_AutoUseFinishing"] = "|cff88ff88When enabled:\n\nWhen guest mats ≥ %s, auto-use %s %s in finishing slot.\n\n|cffa0a0a0*Requires Auctionator\n*Finishing slot must be unlocked\n*Only works with DFPO auto-macro|r"
 	L["Tip_CreateDFPOMacro"] = "|cff88ff88Create or update the DFPO all-in-one macro:\n\nIncludes three sub-functions: craft orders, use items, use transmog. Edit the DFPO macro to add/remove features."
 	L["Tip_DeselectCheckbox"] = "|cFFFF0000Deselect|r\n\nOrder won't show in shopping helper\n/dfpo auto won't process it"
+	L["Tip_LockWindow"] = "Currently |cff33ff33unlocked|r\nClick to lock the window position"
+	L["Tip_UnlockWindow"] = "Currently |cffff3333locked|r\nClick to unlock, then drag to move the window"
 	L["Tip_ActionBarPage"] = " (2-6)"
 	L["Msg_EquippedTrinket"] = "|T5747318:14:14|t|cff00ffff [Notice]|r Auto-equipped version trinket: "
 	L["Msg_EquippedTool"] = "|T5747318:14:14|t|cff00ffff [Notice]|r Auto-equipped version tool: "
@@ -521,6 +529,7 @@ else
 	L["Tip_EnableRecipeToolSwitch"] = "|cff88ff88When enabled:\n\nAdds the following toggles below the Track Recipe checkbox:\n1. Auto Tool: switches to the Multicraft/Resourcefulness/Ingenuity tool when a recipe is selected\n2. Auto Concentration: activates Concentration when the craft falls short of the next quality tier\n3. Custom Materials: remembers the recipe's reagent quality choices and re-applies them when the recipe is selected|r"
 	L["Auto Concentration"] = "Auto Concentration: "
 	L["Custom Materials"] = "Custom Materials: "
+	L["Max Quality Concentration"] = "Not enough Concentration to craft at maximum quality"
 	L["Enabled"] = "|cff66DD66Enabled|r"
 end
 T.L = L

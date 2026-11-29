@@ -1,14 +1,8 @@
 local AddonName, Addon = ...
 local ActionButtons = CreateFrame('Frame', nil, nil, 'SecureHandlerAttributeTemplate')
 
--- constants
 local ACTION_BUTTON_NAME_TEMPLATE = AddonName .. "ActionButton%d"
 
---------------------------------------------------------------------------------
--- State
---------------------------------------------------------------------------------
-
--- global showgrid event reasons. Blizzard's 1 and 4 get filtered out
 ActionButtons.ShowGridReasons = {
     GAME_EVENT = 2,
 
@@ -16,18 +10,11 @@ ActionButtons.ShowGridReasons = {
     SHOW_EMPTY_BUTTONS_PER_BAR = 32
 }
 
--- states
--- [button] = action
 ActionButtons.buttons = {}
 ActionButtons:Execute([[ ActionButtons = table.new() ]])
 
---------------------------------------------------------------------------------
--- Event and Callback Handling
---------------------------------------------------------------------------------
-
--- once, when the action bars first load (usually login)
 function ActionButtons:Initialize()
-    -- register game events
+
     self:SetScript("OnEvent", function(f, event, ...) f[event](f, ...); end)
     self:RegisterEvent("ACTIONBAR_HIDEGRID")
     self:RegisterEvent("ACTIONBAR_SHOWGRID")
@@ -36,12 +23,10 @@ function ActionButtons:Initialize()
     self:RegisterEvent("PLAYER_ENTERING_WORLD")
     self:RegisterEvent("SPELLS_CHANGED")
 
-    -- addon callbacks
     Addon.RegisterCallback(self, "LAYOUT_LOADED")
     Addon.RegisterCallback(self, "SHOW_SPELL_ANIMATIONS_CHANGED")
     Addon.RegisterCallback(self, "SHOW_SPELL_GLOWS_CHANGED")
 
-    -- library callbacks
     local keybound = LibStub("LibKeyBound-1.0", true)
     if keybound then
         keybound.RegisterCallback(self, 'LIBKEYBOUND_ENABLED')
@@ -49,7 +34,6 @@ function ActionButtons:Initialize()
         self:SetShowGrid(keybound:IsShown(), self.ShowGridReasons.KEYBOUND_EVENT)
     end
 
-    -- secure methods
     self:SetAttributeNoHandler("SetShowGrid", [[
         local show, reason, force = ...
         local value = self:GetAttribute("showgrid") or 0
@@ -72,19 +56,12 @@ function ActionButtons:Initialize()
         end
     ]])
 
-    -- showgrid hack:
-    -- monitor ActionButton1's attribute changes to its showgrid attribute.
-    -- When it changes, update the controller's GAME_EVENT reason.
-    -- Propagate those changes to all the buttons managed by the controller.
-    -- This allows us to properly show and hide action buttons in combat
-    -- when the player is attempting to drag and drop abilities
     self:WrapScript(ActionButton1, "OnAttributeChanged", [[
         if name ~= "showgrid" then return end
 
         control:RunAttribute("SetShowGrid", value % 4 >= 2, 2)
     ]])
 
-    -- overlay glow hiding
     if ActionButtonSpellAlertManager then
         hooksecurefunc(ActionButtonSpellAlertManager, "ShowAlert", function(manager, button)
             if not self.buttons[button] or Addon:ShowingSpellGlows() then return end
@@ -110,7 +87,6 @@ function ActionButtons:Initialize()
         end)
     end
 
-    -- clear the main bar's always show buttons state, applied at login
     ActionButton1:SetAttribute("showgrid", 0)
 
     self.Initialize = nil
@@ -140,13 +116,10 @@ function ActionButtons:PLAYER_ENTERING_WORLD()
     self:ForAll("UpdateShown")
 end
 
--- force a visibility updates when spells changed (typically called when
--- switching talents)
 function ActionButtons:SPELLS_CHANGED()
     self:ForAll("UpdateShown")
 end
 
--- addon callbacks
 function ActionButtons:LIBKEYBOUND_ENABLED()
     self:SetShowGrid(true, self.ShowGridReasons.KEYBOUND_EVENT)
 end
@@ -175,12 +148,6 @@ function ActionButtons:OnActionChanged(buttonName, action)
     end
 end
 
---------------------------------------------------------------------------------
--- Action Button Construction
---------------------------------------------------------------------------------
-
--- keep track of the current action associated with a button. also drops
--- showgrid reasons that aren't ours (2, 16, 32)
 local ActionButton_AttributeChanged = [[
     if name == "action" then
         local prevValue = ActionButtons[self]
@@ -197,7 +164,6 @@ local ActionButton_AttributeChanged = [[
     end
 ]]
 
--- Blizzard's bars hide buttons past their Edit Mode button count. undo that
 local ActionButton_PreHide = [[
     if not self:IsShown() then
         return nil, "hidden"
@@ -208,14 +174,12 @@ local ActionButton_PostHide = [[
     self:RunAttribute("UpdateShown")
 ]]
 
--- update vis after potentially placing an action on the button
 local ActionButton_PostClick = [[
     if HasAction(self:GetAttribute("action")) then
         self:Show(true)
     end
 ]]
 
--- if we're dragging something onto a button, make sure to update vis afterwards
 local ActionButton_ReceiveDragBefore = [[
     if kind then
         return "message", kind
@@ -231,37 +195,37 @@ local ActionButton_ReceiveDragAfter = [[
 local function GetActionButtonName(id)
     if id <= 0 then
         return
-    -- 1
+
     elseif id <= 12  then
         if Addon:UsingBlizzardKeybindHandlers()  then
             return ('ActionButton%d'):format(id)
         end
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-    -- 2
+
     elseif id <= 24 then
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-    -- 3
+
     elseif id <= 36 then
         return ("MultiBarRightButton%d"):format(id - 24)
-    -- 4
+
     elseif id <= 48 then
         return ("MultiBarLeftButton%d"):format(id - 36)
-    -- 5
+
     elseif id <= 60 then
         return ("MultiBarBottomRightButton%d"):format(id - 48)
-    -- 6
+
     elseif id <= 72 then
         return ("MultiBarBottomLeftButton%d"):format(id - 60)
-    -- 7-11
+
     elseif id <= 132 then
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-    -- 12
+
     elseif id <= 144 then
         return ("MultiBar5Button%d"):format(id - 132)
-    -- 13
+
     elseif id <= 156 then
         return ("MultiBar6Button%d"):format(id - 144)
-    -- 14
+
     elseif id <= 168 then
         return ("MultiBar7Button%d"):format(id - 156)
     end
@@ -277,9 +241,6 @@ local function SafeMixin(button, trait)
     end
 end
 
---- @param id number
---- @param parent Frame
---- @param name string? defaults to the standard name for the id
 function ActionButtons:GetOrCreateActionButton(id, parent, name)
     if name == nil then
         name = GetActionButtonName(id)
@@ -292,50 +253,40 @@ function ActionButtons:GetOrCreateActionButton(id, parent, name)
     local button = _G[name]
     local created = false
 
-    -- button not found, create a new one
     if button == nil then
         button = CreateFrame("CheckButton", name, parent, "ActionBarButtonTemplate")
         button.isDominosButton = true
 
-        -- add custom methods
         SafeMixin(button, Addon.ActionButton)
 
-        -- initialize the button
         button:OnCreate(id)
         created = true
-    -- button found, but not yet registered, reuse
+
     elseif self.buttons[button] == nil then
-        -- add custom methods
+
         SafeMixin(button, Addon.ActionButton)
 
-        -- reset the id of a button to zero to avoid triggering the paging
-        -- logic of the standard UI
         button:SetParent(parent)
         button:SetID(0)
 
-        -- secure code reads .bar before the parent for useparent- attributes
         button.bar = nil
 
-        -- initialize the button
         button:OnCreate(id)
         created = true
     end
 
     if created then
-        -- add secure handlers
+
         self:WrapScript(button, "OnAttributeChanged", ActionButton_AttributeChanged)
         self:WrapScript(button, "PostClick", ActionButton_PostClick)
         self:WrapScript(button, "OnReceiveDrag", ActionButton_ReceiveDragBefore, ActionButton_ReceiveDragAfter)
 
-        -- blizzard buttons need some overrides for showgrid handling
-        -- and our custom buttons need some overrides for cast on keydown handling
         if button:UsesBlizzardBindings() then
             self:WrapScript(button, "OnHide", ActionButton_PreHide, ActionButton_PostHide)
         else
             self:AddCastOnKeyPressSupport(button)
         end
 
-        -- register the button with the controller
         self:SetFrameRef("add", button)
 
         self:Execute([[
@@ -349,8 +300,6 @@ function ActionButtons:GetOrCreateActionButton(id, parent, name)
     return button
 end
 
--- update the pushed state of our parent button when pressing and releasing
--- the button's hotkey
 local function bindButton_PreClick(self, _, down)
     local owner = self:GetParent()
 
@@ -374,11 +323,6 @@ local function bindButton_SetOverrideBindings(self, ...)
     end
 end
 
--- cast on keypress support is implemented by using a second hidden button
--- that mirrors all ofthe attributes of its parent button. This is to work
--- around inconsistent handling of drag and drop if we just use the
--- SecureActionButtonTemplate for buttons, as well as the OnClick handler
--- for action buttons only triggering actions on key release.
 function ActionButtons:AddCastOnKeyPressSupport(button)
     local bind = CreateFrame("Button", "$parentHotkey", button, "SecureActionButtonTemplate")
 
@@ -392,8 +336,6 @@ function ActionButtons:AddCastOnKeyPressSupport(button)
     bind:SetAttributeNoHandler("useparent-pressAndHoldAction", true)
     bind:SetAttributeNoHandler("useparent-unit", true)
 
-    -- needs the real frame. secure code can only store a handle, which the
-    -- click action can't use
     bind:SetAttributeNoHandler("clickbutton", button)
 
     bind:EnableMouseWheel()
@@ -403,8 +345,6 @@ function ActionButtons:AddCastOnKeyPressSupport(button)
 
     bind.SetOverrideBindings = bindButton_SetOverrideBindings
 
-    -- HOTKEY -> LeftButton. flyouts need their own button to open, so those
-    -- click the owner instead (type click + clickbutton)
     self:WrapScript(bind, "OnClick", [[
         if button == "HOTKEY" then
             if GetActionInfo(self:GetEffectiveAttribute("action")) == "flyout" then
@@ -424,10 +364,6 @@ function ActionButtons:AddCastOnKeyPressSupport(button)
     button.bind = bind
     button:UpdateOverrideBindings()
 end
-
---------------------------------------------------------------------------------
--- Configuration
---------------------------------------------------------------------------------
 
 function ActionButtons:SetShowGrid(show, reason, force)
     self:ForAll("SetShowGridInsecure", show, reason, force)
@@ -484,10 +420,6 @@ function ActionButtons:SetShowSpellAnimations(enable)
         end
     end
 end
-
---------------------------------------------------------------------------------
--- Collection Methods
---------------------------------------------------------------------------------
 
 function ActionButtons:ForAll(method, ...)
     for button in pairs(self.buttons) do

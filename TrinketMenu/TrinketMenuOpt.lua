@@ -1,4 +1,3 @@
---[[ TrinketMenuOpt.lua : Options and sort window for TrinketMenu ]]
 
 local _G, math, string, table = _G, math, string, table
 
@@ -68,8 +67,8 @@ function TrinketMenu.InitOptions()
 		TrinketMenu_OptFrame:SetHeight(356)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 50)
 	else
-		TrinketMenu_OptStopOnSwap:Hide() -- remove StopOnSwap option if queue not loaded
-		TrinketMenu_Tab1:Hide() -- hide options tab if it's only tab
+		TrinketMenu_OptStopOnSwap:Hide()
+		TrinketMenu_Tab1:Hide()
 		TrinketMenu_OptFrame:SetHeight(300)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 24)
 	end
@@ -96,8 +95,6 @@ function TrinketMenu.OptFrame_OnShow()
 		TrinketMenu.PopulateSort(TrinketMenu.CurrentlySorting)
 	end
 end
-
---[[ Minimap button ]]
 
 function TrinketMenu.MoveMinimapButton()
 	local xpos, ypos
@@ -153,8 +150,6 @@ function TrinketMenu.MinimapButton_OnClick(button)
 		end
 	end
 end
-
---[[ CheckButton ]]
 
 function TrinketMenu.ValidateChecks()
 	local check, button
@@ -319,8 +314,7 @@ function TrinketMenu.CheckButton_OnClick(self)
 		TrinketMenu.KeyBindingsChanged()
 	elseif self == TrinketMenu_OptShowIcon then
 		TrinketMenu.MoveMinimapButton()
-	--[[elseif self == TrinketMenu_OptRedRange then
-		TrinketMenu.ReflectRedRange()]]
+
 	elseif self == TrinketMenu_OptMenuOnRight then
 		TrinketMenu.ReflectMenuOnRight()
 	elseif self == TrinketMenu_OptNotify or self == TrinketMenu_OptNotifyThirty then
@@ -379,8 +373,6 @@ function TrinketMenu.SetCooldownFont(button)
 	end
 end
 
---[[ Titlebar buttons ]]
-
 function TrinketMenu.SmallButton_OnClick(self)
 	PlaySound(856)
 	if self == TrinketMenu_CloseButton then
@@ -391,8 +383,6 @@ function TrinketMenu.SmallButton_OnClick(self)
 		TrinketMenu.ReflectLock()
 	end
 end
-
---[[ Tabs ]]
 
 function TrinketMenu.Tab_OnClick(id)
 	PlaySound(825)

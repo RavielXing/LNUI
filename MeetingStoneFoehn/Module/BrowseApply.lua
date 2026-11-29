@@ -93,7 +93,8 @@ local function ApplicationActivityName(id)
     return '?'
 end
 
--- 满5条时双击：确认后取消剩余时间最短的那条，不自动连申。名额没空出来前再双击只提示。
+-- 满5条时双击：确认后取消剩余时间最短的那条，同一下接着申请双击的这支（ReplaceApplication）。
+-- 名额没空出来前再双击只提示（replacingApplicationId，10秒兜底，状态事件里清）。
 function BrowsePanel:OfferReplaceApplication(activity, reason)
     if not (C_LFGList.GetApplications and C_LFGList.CancelApplication) then
         Restriction:NotifyBlocked(reason)
@@ -128,25 +129,62 @@ function BrowsePanel:OfferReplaceApplication(activity, reason)
     end
     -- 框里写的是要取消的那条，不是双击的这支。
     local name = ApplicationActivityName(id)
-    UI:CallMessageDialog(format(L['申请已满，要取消剩余时间最短的一条吗？\n%s（还剩%s）\n取消后等名额空出来再双击申请。'],
+    UI:CallMessageDialog(format(L['申请已满，要取消剩余时间最短的一条，改申请这支队伍吗？\n%s（还剩%s）'],
         name, SecondsToTime(duration, false, false, 1)), function(accepted)
-        if not accepted then
-            return
+        if accepted then
+            self:ReplaceApplication(id, name, activity)
         end
-        -- 框开着的时候别的申请被拒或超时了，名额已经空出来，就别再多取消一条。
-        local _, numActive = C_LFGList.GetNumApplications()
-        if not issecretvalue(numActive) and type(numActive) == 'number' and numActive < MAX_LFG_LIST_APPLICATIONS then
-            System:Log(L['已经有空名额了，直接双击申请'])
-            return
-        end
-        local _, status, pending = C_LFGList.GetApplicationInfo(id)
-        if issecretvalue(status) or issecretvalue(pending) or status ~= 'applied' or pending then
-            System:Log(L['那条申请已经不在了'])
-            return
-        end
-        self.replacingApplicationId = id
-        self.replacingApplicationAt = GetTime()
-        C_LFGList.CancelApplication(id)
-        System:Log(format(L['已取消：%s'], name))
     end, 'replaceApplication')
+end
+
+-- 确认框点了确定（真点击：回调在对话框按钮的OnClick里，ApplyToGroup这一下能调）。
+-- 框开着的这段时间什么都可能变了，双击那串检查先重来一遍，哪步不过就一条都不取消；角色也按这一刻的。
+-- 检查都在取消之前做：取消发出去以后那条会挂着“取消中”的待定状态，再查自己的申请状态就过不去了。
+-- 顺序是先取消再申请，反过来就是第6条。取消要等服务端回话才真释放名额，服务端收不收紧跟着到的申请没有实证：
+-- 收下了就是一步换掉；收不下的话暴雪自己报错，那条照样取消了，等名额空出来再双击就是普通申请。所以结果只说“发出了”。
+function BrowsePanel:ReplaceApplication(id, name, activity)
+    local ok, why = self:CheckQuickApplyState()
+    if not ok then
+        Restriction:NotifyBlocked(why)
+        return
+    end
+    ok, why = self:CheckQuickApplyTarget(activity)
+    if not ok then
+        Restriction:NotifyBlocked(why)
+        return
+    end
+    local tank, healer, dps = BrowsePanel.GetQuickApplyRoles()
+    if not (tank or healer or dps) then
+        Restriction:NotifyBlocked(LFG_LIST_MUST_SELECT_ROLE)
+        return
+    end
+    local target = ApplicationActivityName(activity:GetID())
+    local _, numActive = C_LFGList.GetNumApplications()
+    if issecretvalue(numActive) or type(numActive) ~= 'number' then
+        Restriction:NotifyBlocked(L['读不到申请状态，稍后再试'])
+        return
+    end
+    -- 申请按钮那串（排着随机队列、不是队长、队伍超员、没有可用职责、有人掉线）框开着时也可能变了，哪条不过都别取消。
+    -- 满额带'max'的就是要替换的情形，放行；满额又不带'max'的（取消一条也申请不了）照样挡。
+    local usable, reason, code = self:CheckSignUpStatus(activity)
+    if not usable and code ~= 'max' then
+        Restriction:NotifyBlocked(reason)
+        return
+    end
+    -- 框开着的时候别的申请被拒或超时了，名额已经空出来：不取消，直接申请。
+    if numActive < MAX_LFG_LIST_APPLICATIONS then
+        self:SendQuickApply(activity, tank, healer, dps)
+        System:Log(format(L['有空名额了，已发出申请：%s'], target))
+        return
+    end
+    local _, status, pending = C_LFGList.GetApplicationInfo(id)
+    if issecretvalue(status) or issecretvalue(pending) or status ~= 'applied' or pending then
+        System:Log(L['那条申请已经不在了'])
+        return
+    end
+    self.replacingApplicationId = id
+    self.replacingApplicationAt = GetTime()
+    C_LFGList.CancelApplication(id)
+    self:SendQuickApply(activity, tank, healer, dps)
+    System:Log(format(L['已取消：%s，已发出申请：%s'], name, target))
 end

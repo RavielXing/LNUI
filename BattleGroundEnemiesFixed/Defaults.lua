@@ -1,3 +1,4 @@
+
 local Data = select(2, ...)
 
 local allieDefaults15man = {
@@ -460,9 +461,6 @@ Data.defaultSettings = {
 
     DisableRaidFramesInArena = true,
     DisableRaidFramesInBattleground = true,
-
-    ShowBGEInArena = true,
-    ShowBGEInBattleground = true,
 
     MyTarget_Color = { 1, 1, 1, 1 },
     MyTarget_BorderSize = 2,
@@ -987,6 +985,7 @@ Data.defaultSettings = {
 
       customPlayerCountConfigs = {
         ["**"] = enemyDefault15man,
+
       },
     },
 
@@ -1470,6 +1469,7 @@ Data.defaultSettings = {
 
     ButtonModules = {},
   },
+
   global = {
     PlayerHistory = {},
   },
@@ -1480,7 +1480,6 @@ Data.legacyProfileDefaults = {
   DisableArenaFramesInBattleground = false,
   DisableRaidFramesInArena = false,
   DisableRaidFramesInBattleground = false,
-  ShowBGEInArena = false,
   Enemies = {
     playerCountConfigs = {
       {

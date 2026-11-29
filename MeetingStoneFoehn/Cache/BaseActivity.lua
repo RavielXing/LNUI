@@ -1,3 +1,4 @@
+
 BuildEnv(...)
 
 BaseActivity = Addon:NewClass('BaseActivity', Object)
@@ -39,8 +40,4 @@ end
 
 function BaseActivity:IsUseHonorLevel()
     return IsUseHonorLevel(self:GetActivityID())
-end
-
-function BaseActivity:GetLeaderFullName()
-    return GetFullName(self:GetLeader())
 end

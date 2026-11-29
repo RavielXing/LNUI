@@ -60,24 +60,14 @@ function MirrorTimerModule:UpdateTimers()
     bar:UpdateTimers()
 end
 
----@param event string
----@param timerName string
----@param value number
----@param maxValue number
----@param scale number
----@param paused number
----@param timerLabel string
 function MirrorTimerModule:MIRROR_TIMER_START(event, timerName, value, maxValue, scale, paused, timerLabel)
     bar:StartTimer(timerName, value, maxValue, scale, paused, timerLabel)
 end
 
----@param timerName string
----@param paused number
 function MirrorTimerModule:MIRROR_TIMER_PAUSE(event, timerName, paused)
     bar:PauseTimer(timerName, paused)
 end
 
----@param timerName string
 function MirrorTimerModule:MIRROR_TIMER_STOP(event, timerName)
     bar:StopTimer(timerName)
 end

@@ -1,11 +1,5 @@
-------------------------------------------------------------
--- Main.lua
---
--- Abin
--- 2011/11/13
---
+
 -- 主体: 按钮模板(创建/属性/事件/状态更新), 通用渲染与提示
-------------------------------------------------------------
 
 local _, addon = ...
 -- 数值在Core.lua的addon.TUNING
@@ -598,10 +592,6 @@ function addon:RefreshLiteBuffs()
 	end
 end
 
-----------------------------------------------
--- Flag handlers
-----------------------------------------------
-
 local function NormalizeFlag(flag)
 	if type(flag) == "string" then
 		flag = strtrim(strupper(flag))
@@ -648,10 +638,6 @@ end
 function templates.GetRegisteredTemplate(flag)
 	return regTemplates[NormalizeFlag(flag)]
 end
-
-----------------------------------------------
--- Embeds simple templates
-----------------------------------------------
 
 local function Button_OnTooltipRightText(self, tooltip, _, spell)
 	if spell then

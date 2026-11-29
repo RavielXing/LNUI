@@ -47,8 +47,10 @@ applyScale()
 Root:RegisterEvent("UI_SCALE_CHANGED")
 Root:RegisterEvent("DISPLAY_SIZE_CHANGED")
 UI.Script(Root, "OnEvent", function()
+
   if not applyScale() then UI.Pixel.Refresh() end
 end)
+
 UI.Script(Root, "OnSizeChanged", function()
   if applyScale() then return end
   for _, fn in ipairs({ unpack(resizeListeners) }) do UI.Call(fn) end

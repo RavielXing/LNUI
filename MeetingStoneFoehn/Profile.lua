@@ -75,7 +75,7 @@ local function ResetOldSaves()
     end
 end
 
--- 存档根上的开关（DEFAULT_CONFIG.extra里不是表的那些：浏览页底下的FILTER_JOB和SCORE、IGNORE_TIPS_LOG、MODIFIER_BLOCK、
+-- 存档根上的开关（DEFAULT_CONFIG.extra里不是表的那些：大秘境面板的FILTER_JOB、浏览页底下的SCORE、IGNORE_TIPS_LOG、MODIFIER_BLOCK、
 -- HIDE_DECLINED、HIDE_DESCRIBED、HIDE_INITIAL_SPEC、AUTO_DECLINE_LOGIN_INVITE、JOINED_NOTICE、PIN_APPLIED_GROUP、LAONONG_MARQUEE）缺的默认值，在OnInitialize一次补齐，别等哪个面板先跑：
 -- HIDE_INITIAL_SPEC、JOINED_NOTICE、PIN_APPLIED_GROUP、LAONONG_MARQUEE默认是true，IGNORE_TIPS_LOG默认false；没补的时候读到nil都当成关，但补的时候要写对。是表的那几项（过滤配置）走GetExtraConfig。
 local function FillExtraDefaults()
@@ -88,8 +88,8 @@ local function FillExtraDefaults()
 end
 
 -- 提示框队员名字拆成地下城、团本两个开关：老开关开着两个都开，关着（或没有）就不写，让各自的默认值生效。
--- 判“新开关写没写过”不能看值：AceDB建库时把默认值rawset进了global（copyDefaults），rawget也拿到false。
--- 所以另记一个标记，它不在默认表里，写进去就一直留在存档里；有标记就不再搬，玩家之后关掉新开关不会被老开关打开。
+-- 判“拆分后的开关写没写过”不能看值：AceDB建库时把默认值rawset进了global（copyDefaults），rawget也拿到false。
+-- 所以另记一个标记，它不在默认表里，写进去就一直留在存档里；有标记就不再搬，玩家之后关掉拆分后的开关不会被老开关打开。
 local MEMBER_NAME_SPLIT_KEY = 'memberNameInTooltipSplit'
 local function SplitMemberNameOption(global)
     if global[MEMBER_NAME_SPLIT_KEY] then
@@ -302,6 +302,7 @@ end
 -- 语言筛选、portal（大区门户）、脏话过滤都是玩家自己的客户端设置，插件不碰：
 -- 搜索时照读玩家那份语言筛选（见LfgService:Search），不替他改。
 
+
 -- 按挂牌记住的自动邀请开关；没记过返回nil，调用方沿用当前开关。
 function Profile:GetActivityAutoInvite(key)
     if type(key) ~= 'string' then
@@ -471,6 +472,7 @@ function Profile:SaveLastVersion()
     self.gdb.global.version = ADDON_VERSION
     self.cdb.profile.version = ADDON_VERSION
 end
+
 
 function Profile:GetFilters(categoryId)
     return self.gdb.global.filters[categoryId] or {}

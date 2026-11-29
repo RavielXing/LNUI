@@ -57,7 +57,7 @@ local WAR_MODE_MARK = '|A:pvptalents-warmode-swords:14:14|a '
 local LEAVER_MARK = '|A:groupfinder-icon-leaver:16:16|a'
 
 -- 状态图标列
--- 状态图标要问好几个暴雪接口（自己、同队、在申请、金银团长、好友），每帧每行都问一遍太亏。
+-- 状态图标要问好几个暴雪接口（自己、同队、在申请、好友），每帧每行都问一遍太亏。
 -- 队伍自身没变（revision）且组队和好友状态没变（generation）就直接用上次的结果。
 local statusIconCache = setmetatable({}, {__mode = 'k'})
 
@@ -70,10 +70,6 @@ local function ComputeStatusIcon(activity)
         return [[Interface\AddOns\MeetingStoneFoehn\Media\Icons]], 0.375, 0.5, 0, 1
     elseif activity:IsApplication() then
         return [[Interface\AddOns\MeetingStoneFoehn\Media\Icons]], 0.5, 0.625, 0, 1
-    elseif activity:IsGoldLeader() then
-        return [[Interface\AddOns\MeetingStoneFoehn\Media\GlodLeaderIcon]], 0.0, 1.0, 0, 1
-    elseif activity:IsSilverLeader() then
-        return [[Interface\AddOns\MeetingStoneFoehn\Media\SilverLeaderIcon]], 0.0, 1.0, 0, 1
     elseif activity:IsAnyFriend() then
         return [[Interface\AddOns\MeetingStoneFoehn\Media\Icons]], 0, 0.125, 0, 1
     end
@@ -462,21 +458,7 @@ local function InitActivityListCallbacks(self, ActivityList)
     ActivityList:SetCallback('OnItemMenu', function(_, itemButton, activity)
         self:ToggleActivityMenu(itemButton, activity)
     end)
-    ActivityList:SetCallback('OnGridEnter_@', function(_, button, activity)
-        if not (activity:IsSelf() or
-                activity:IsInActivity() or
-                activity:IsApplication()) then
-            if activity:IsGoldLeader() then
-                GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
-                GameTooltip:SetText(L['金牌导师'], 1.0, 1.0, 1.0)
-                GameTooltip:Show()
-            elseif activity:IsSilverLeader() then
-                GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
-                GameTooltip:SetText(L['银牌导师'], 1.0, 1.0, 1.0)
-                GameTooltip:Show()
-            end
-        end
-    end)
+    -- 图标列自己不弹提示；老农粉丝那行提示由BrowseFanIcon挂OnGridEnter_@，离开时这里统一收。
     ActivityList:SetCallback('OnGridLeave_@', GameTooltip_Hide)
     -- 逃兵图标单独给一行提示；指着特殊列时先压掉整行提示框，离开这一格再排回去。
     ActivityList:SetCallback('OnGridEnter_Special', function(_, cell, activity)
@@ -945,13 +927,6 @@ local function CreateFooter(self)
             GameTooltip:AddLine(format(
                 [[|TInterface\AddOns\MeetingStoneFoehn\Media\Icons:20:20:0:0:256:32:128:160:0:32|t %s]],
                 L['申请中活动']), 1, 1, 1)
-            local title = format(
-                [[|TInterface\AddOns\MeetingStoneFoehn\Media\GlodLeaderIcon:20:20:0:0:128:128:0:128:0:128|t %s]], -- 宽：高：左：右：上：下
-                L['金牌导师'])
-            GameTooltip:AddLine(title, 1, 1, 1)
-            GameTooltip:AddLine(format(
-                [[|TInterface\AddOns\MeetingStoneFoehn\Media\SilverLeaderIcon:20:20:0:0:128:128:0:128:0:128|t %s]],
-                L['银牌导师']), 1, 1, 1)
             GameTooltip:AddLine(format([[|TInterface\AddOns\MeetingStoneFoehn\Media\Icons:20:20:0:0:256:32:0:32:0:32|t %s]],
                 L['好友或公会成员参与的活动']), 1, 1, 1)
             -- 没装整合包时粉丝整套关着（FanList.Enabled），这行也不列。
@@ -1025,9 +1000,11 @@ function BrowsePanel:OnInitialize()
     local AdvFilterPanel, ResetFilterButton = CreateAdvFilterPanel(self, ActivityList)
     local RefreshButton, AdvButton = CreateToolbarButtons(self)
 
+
     -- 双击加入的开关在设置页“其他”，账号存档；这里只把值读进内存，并同步旧存档键（别的分叉还在读MEETINGSTONE_UI_E_POINTS.QuickJoin）。
     self:SetQuickJoin(Profile:GetGlobalOption('quickJoin') == true)
     self:InitAutoJoin()
+
 
     local ActivityTotals = CreateFooter(self)
 
@@ -1085,6 +1062,8 @@ end
 function BrowsePanel:OnHide()
     self:ReleaseSearchBox()
     MainPanel.leaverTooltipCell = nil
+    -- 退避期间改过过滤的那笔（见OnRefreshTimer）不留到下次打开：面板关着时冷却结束不闪，重开也不补。
+    self.throttleFilterHint = nil
 end
 
 -- 事件
@@ -1210,6 +1189,7 @@ function BrowsePanel:MEETINGSTONE_OPEN()
     -- 打开面板是玩家点的（见MainPanel的OnShow）。哪个事件回调中途出错、把“不在点击里”的标记留住了的话，这里清掉，
     -- 不然之后的搜索全被当成不能发。
     self.outsideInput = nil
+    self.filterHinting = nil
     -- 2秒冷却的计时器万一因为什么原因没回来，重开面板就强制解锁。
     -- 被节流的退避冷却不解：关开一次面板就解锁等于绕过退避，它最长60秒（一般到不了，见THROTTLE_COOLDOWNS），会按时回来。
     if not self.throttleCooldown then
@@ -1234,7 +1214,7 @@ end
 
 -- 活动总数和受限提示
 
--- 右下角活动总数那行：受限时在后面挂一句黄字，不新增控件、不动布局。用短文案，分数过滤挪到底栏后空间不够。
+-- 右下角活动总数那行：受限时在后面挂一句黄字，不另加控件、不动布局。用短文案，分数过滤挪到底栏后空间不够。
 function BrowsePanel:UpdateActivityTotals()
     if Restriction:IsRestricted() then
         self.ActivityTotals:SetFormattedText(L['活动总数：%d/%d'] .. '  |cffffd200%s|r',
@@ -1260,10 +1240,27 @@ function BrowsePanel:UpdateFilteredHint()
     self.FilteredBlocker:SetShown(show)
 end
 
+-- 记成想搜（searchWanted）。这一下是过滤提示（FilterHint）记上的、之前没别人记过，另记归属filterWanted，
+-- 改回已搜的那份时只撤这一份（UndoFilterHint）；别的来源（菜单没到、面板没开、受限、在途排着、超时）一记就归它们，过滤撤不掉。
+function BrowsePanel:MarkSearchWanted()
+    if not self.filterHinting then
+        self.filterWanted = nil
+    elseif not self.searchWanted then
+        self.filterWanted = true
+    end
+    self.searchWanted = true
+end
+
 -- 想搜但这次发不出去（不在点击/按键里，或客户端拦下了）：记成想搜，刷新按钮闪起来，不弹字。
 -- 玩家点刷新、换分类、回车、重开面板时照常搜，搜出去就停（Search）。
+-- 闪的归属跟想搜一样分开记（filterFlash）：过滤提示点亮的才归过滤，按钮已经在为别的原因闪就不归。
 function BrowsePanel:NeedSearchInput()
-    self.searchWanted = true
+    if not self.filterHinting then
+        self.filterFlash = nil
+    elseif not self.searchNeedsInput then
+        self.filterFlash = true
+    end
+    self:MarkSearchWanted()
     self.searchNeedsInput = true
     self.RefreshButton:SetFlashing(true)
 end
@@ -1291,8 +1288,10 @@ function BrowsePanel:MEETINGSTONE_RESTRICTION_CHANGED(_, restricted)
         -- 结果被跳过时LfgService记了skippedFullList，离开受限会按当前选择补搜（下面else那段）；
         -- 排着的那次再记成searchWanted，结果连跳过都没等到的话，下次打开面板时补。
         if self:ClearSearchInFlight() then
-            self.searchWanted = true
+            self:MarkSearchWanted()
         end
+        -- 受限时冷却结束也不闪（见OnRefreshTimer），退避期间记的那笔直接作废。
+        self.throttleFilterHint = nil
         self.SearchingBlocker:Hide()
         self:UpdateRestrictionHint()
     else
@@ -1334,6 +1333,9 @@ function BrowsePanel:CheckSignUpStatus(activity, noCheckActivity)
         return false, LFG_LIST_APP_UNEMPOWERED
     elseif IsInGroup(LE_PARTY_CATEGORY_HOME) and C_LFGList.IsCurrentlyApplying() then
         return false, LFG_LIST_APP_CURRENTLY_APPLYING
+    elseif issecretvalue(numActiveApplications) then
+        -- 读不到就不比，按申请状态未知处理（跟满额替换、建队失败原因两处读同一个数时一致）。
+        return false, L['读不到申请状态，稍后再试']
     elseif numActiveApplications >= MAX_LFG_LIST_APPLICATIONS then
         -- 第三个返回值让双击走“替换最早申请”，别处只认前两个。
         -- 下面几项有一项不过的话，取消一条也还是申请不了，不给这个码，免得玩家白取消一条。
@@ -1375,6 +1377,8 @@ function BrowsePanel:LFG_LIST_APPLICATION_STATUS_UPDATED()
         self:UpdateSignUpButton(self.ActivityList:GetSelectedItem())
     end
 end
+
+
 
 -- 暴雪的LFGListApplicationDialog_Show一上来就拿GetSearchResultInfo(id).activityIDs[1]去比较：
 -- 表没了（队伍撤了）或受限场景里是secret，由插件调起的这段执行就报错、申请框打不开。先自己读一遍，读不到就提示，不调它。
@@ -1420,6 +1424,8 @@ local function GetQuickApplyRoles()
         (lfgHealer and availHealer) and true or false,
         (lfgDPS and availDPS) and true or false
 end
+-- 满额替换（BrowseApply.lua）点确定时也按这一刻的职责发。
+BrowsePanel.GetQuickApplyRoles = GetQuickApplyRoles
 
 -- 这一条队伍本身能不能申请。读的是当下的搜索结果，不是列表里那份可能过期的缓存。
 -- 读不到（撤牌、受限）就当不能申请：宁可让用户再点一次，也别把申请发到一个看不清的队伍上。
@@ -1545,6 +1551,9 @@ function BrowsePanel:QuickApply(activity)
 end
 
 -- 搜索
+-- 搜出去以后刷新按钮灰多少秒（本地冷却，下面说的“2秒冷却”就是它）。
+local REFRESH_COOLDOWN = 2
+
 function BrowsePanel:DoSearch()
     -- 先别急着显示“搜索中”：Search()有几条提前返回的路径（在集合里、本帧搜过、下拉框没选、面板不可见），
     -- 不会真的发起搜索，也就收不到结果事件，遮罩会一直挂着转圈。所以让它返回有没有发起，发起了才显示。
@@ -1553,7 +1562,7 @@ function BrowsePanel:DoSearch()
         -- 菜单还没到、面板没开着，这两种是这次想搜却发不出去：记下来，菜单到了或面板打开时补一次。
         -- 别的原因不记：在集合里和本帧搜过，马上或刚刚就有一次真搜索；受限时补了也是白搜。
         if reason == 'menu' or reason == 'hidden' then
-            self.searchWanted = true
+            self:MarkSearchWanted()
         end
         -- 这次没发起，但上一次可能还在路上，那样遮罩得留着、按钮也别放开，不然结果没回来遮罩就没了，刷新按钮也能连点。
         -- 判据只认“上一次真发起过且还没收到结果”：提前返回的路径不产生结果事件，靠事件清标志会永远等不到。
@@ -1575,7 +1584,7 @@ function BrowsePanel:DoSearch()
     -- 被节流的失败事件也是同步派发的，可能在发的那一下就回来、已经挂上了退避冷却，别拿2秒盖掉它。
     if not self.throttleCooldown then
         self:CancelTimer(self.disableRefreshTimer)
-        self.disableRefreshTimer = self:ScheduleTimer('OnRefreshTimer', 2)
+        self.disableRefreshTimer = self:ScheduleTimer('OnRefreshTimer', REFRESH_COOLDOWN)
     end
     return true
 end
@@ -1593,8 +1602,8 @@ end
 
 -- 发出搜索后等结果的最长时间，见OnSearchTimeout。
 local SEARCH_TIMEOUT = 10
--- 过滤放宽后等多久才补搜：连着勾选、取消只在停手后发一次。
-local WIDEN_SEARCH_DELAY = 0.5
+-- 过滤条件变了以后多少秒里不再动作：连着勾选、取消，只在头一下和停手后各看一次，中间只做本地过滤。
+local FILTER_COOLDOWN = 1
 
 -- 返回true表示这次真的发起了搜索，调用方靠它决定要不要显示“搜索中”。没发起时第二个返回值是原因：
 -- set（在集合里）、frame（本帧搜过）、restricted（受限）、throttled（被节流后的冷却还没完）、
@@ -1623,7 +1632,7 @@ end
 -- 勾一下过滤不该把任务搜索作废。
 function BrowsePanel:GetServerFilter(activityItem, activityId)
     local categoryId = activityItem.categoryId
-    return ServerFilter.Build(categoryId, activityId, self.RaidFilter, self.SeasonFilter,
+    return ServerFilter.Build(categoryId, activityId, self.RaidFilter, self.SeasonFilter, self.SeasonFilterExclude,
         MEETINGSTONE_UI_DB.SCORE, Profile:GetRoleFilters(), GroupFilter.GetRoleTakeover(categoryId))
 end
 
@@ -1646,7 +1655,8 @@ function BrowsePanel:Search()
         return Skip(self, 'restricted')
     end
     -- 被节流后的冷却期里谁来搜都不发（换分类、回车、重开面板），发了只会接着被节流、冷却越拉越长。
-    -- 不记成想搜：冷却完不自动续搜，刷新按钮亮了玩家自己点。
+    -- 不记成想搜、当场也不闪（按钮灰着）：冷却完不自动续搜，刷新按钮亮了玩家自己点。
+    -- 这期间改过过滤的，ServerFilterChanged另记一笔，冷却结束时只让按钮闪一下（见OnRefreshTimer）。
     if self.throttleCooldown then
         return Skip(self, 'throttled')
     end
@@ -1687,6 +1697,8 @@ function BrowsePanel:Search()
         return Skip(self, 'input')
     end
     self.searchQueued = nil
+    -- 被拦时要退回去的“最后一次真搜”（见LfgService:Search返回false那段）。
+    local prevSig, prevPush, prevPushKey = self.lastSearchSig, self.sentPush, self.sentPushKey
     self.lastSearchSig = sig
     self.sentPush = push
     self.shownPush = push
@@ -1699,16 +1711,26 @@ function BrowsePanel:Search()
     Profile:SetLastSearchCode(searchCode)
     if not LfgService:Search(categoryId, baseFilter, activityId, ServerFilter.Args(push)) then
         -- 客户端拦下了，这次没发出去，也不会有结果事件：在途的账当场撤掉，遮罩不挂、刷新按钮不用等10秒看门狗。
+        -- “最后一次真搜”退回上一次（改回已搜那份撤闪按它认，见IsAtSentPush）；shownPush不退，它记的是当前过滤，本来就是这份。
+        self.lastSearchSig, self.sentPush, self.sentPushKey = prevSig, prevPush, prevPushKey
         self:ClearSearchInFlight()
         self:NeedSearchInput()
         return Skip(self, 'blocked')
     end
     -- 搜索历史只记真发出去的。
     Profile:SaveSearchHistory(searchCode)
+    -- 真搜出去了，退避期间改过过滤的那笔不用再提示。
+    self.throttleFilterHint = nil
+    -- 过滤冷却里真搜过一次：到点该跟这次比，不然刚按新条件搜完又闪。
+    if self.filterCooldownTimer then
+        self.filterCooldownBase = push
+    end
     if self.searchNeedsInput then
         self.searchNeedsInput = nil
         self.RefreshButton:SetFlashing(false)
     end
+    self.filterFlash = nil
+    self.filterWanted = nil
     self:UpdateFilters()
 
     self.searchedInFrame = true
@@ -1757,6 +1779,8 @@ function BrowsePanel:AdoptExternalSearch(code, quest)
         self.searchNeedsInput = nil
         self.RefreshButton:SetFlashing(false)
     end
+    self.filterFlash = nil
+    self.filterWanted = nil
     -- 任务只记在内存里（不进存档）；签名跟着记，之后选择一变就作废（见GetQuestSearch、Search）。
     self:SetQuestSearch(quest and {
         questID = quest.questID,
@@ -1801,10 +1825,29 @@ function BrowsePanel:GetQuestSearch()
     return quest
 end
 
+-- 2秒本地冷却和被节流的退避冷却共用这个定时器。
+-- 退避期间改过过滤（throttleFilterHint，ServerFilterChanged记的）：冷却结束时现在的下推跟最后一次真搜的那份不一样，
+-- 面板开着、不受限，就让刷新按钮闪一下。只闪：定时器里不能搜（见Search），也不记成想搜，玩家点了刷新才按新条件搜。
+-- 改回了已搜的那份、面板关着、受限都不闪；这笔不管闪没闪都在这里清掉，一个退避期最多闪一次。
+-- 这一闪算过滤引起的（filterFlash），之后改回已搜的那份照样撤（UndoFilterHint）；按钮本来就在为别的原因闪就不归过滤。
 function BrowsePanel:OnRefreshTimer()
+    local hint = self.throttleCooldown and self.throttleFilterHint
     self.disableRefreshTimer = nil
     self.throttleCooldown = nil
+    self.throttleFilterHint = nil
     self.RefreshButton:Enable()
+    if not hint or not MainPanel:IsVisible() or Restriction:IsRestricted() then
+        return
+    end
+    local push = self:GetCurrentPush()
+    if push and not self:IsAtSentPush(push) then
+        -- 记searchNeedsInput只为了真搜出去时把闪停掉（见Search），不记searchWanted：不会因为这一闪去自动搜。
+        if not self.searchNeedsInput then
+            self.filterFlash = true
+        end
+        self.searchNeedsInput = true
+        self.RefreshButton:SetFlashing(true)
+    end
 end
 
 -- 被节流了：按连着被节流的次数挂退避冷却，借用2秒冷却那个计时器，刷新按钮上的倒计时照样读它。
@@ -1850,33 +1893,106 @@ function BrowsePanel:OnSearchTimeout()
     end
 end
 
--- 过滤条件变了（勾选、开关、面板重置），调用方已经让本地过滤刷过，界面上马上就少了该少的人；这里只管要不要补搜。
--- 收窄或没变不搜：服务端那份结果比现在要的宽，本地过滤已经够了，等玩家自己刷新时再按新参数搜。
--- 放宽了才补搜一次：跟“上一次过滤生效时的参数”比（shownPush），而不是跟最后一次真发出的搜比——收窄那次没搜时，
--- sentPush还是更宽的旧参数，拿它比会把“从英雄放宽到英雄+普通”当成没收窄，玩家看到的放宽就永远不补搜。
-function BrowsePanel:ServerFilterChanged()
-    self:CancelTimer(self.widenTimer)
+-- 按下拉框和搜索框现在的选择算出的下推参数；下拉框还没选上（菜单没到）返回nil。
+function BrowsePanel:GetCurrentPush()
     local item = self.ActivityDropdown:GetItem()
     if not item or not item.categoryId then
-        return
+        return nil
     end
     local _, activityId = SearchSig(self, item)
-    local push = self:GetServerFilter(item, activityId)
-    local wider = self.shownPush ~= nil and ServerFilter.IsWider(self.shownPush, push)
-    self.shownPush = push
-    if wider then
-        self.widenTimer = self:ScheduleTimer('CheckWidenedFilter', WIDEN_SEARCH_DELAY)
-    end
+    return self:GetServerFilter(item, activityId)
 end
 
--- 定时器里不能当场搜（见Search）：放宽了就记成想搜、刷新按钮闪，旧结果按新条件本地过滤后先留着。
-function BrowsePanel:CheckWidenedFilter()
-    self.widenTimer = nil
-    local item = self.ActivityDropdown:GetItem()
-    if not item or not item.categoryId then
+-- 这组下推是不是跟最后一次真搜出去的那份（sentPush，在途的也算）完全一样：按ServerFilter.Key比，含分类。
+-- 没有sentPush（还没搜过、接过来的是暴雪那次不带下推参数的任务搜索）一律算不一样。
+function BrowsePanel:IsAtSentPush(push)
+    return self.sentPush ~= nil and ServerFilter.Key(push) == self.sentPushKey
+end
+
+-- 过滤变化的提示：跟DoSearchOutsideInput一样（不真搜，只记想搜、刷新按钮闪），这一下记上的闪和想搜归到过滤名下（见NeedSearchInput）。
+function BrowsePanel:FilterHint()
+    self.filterHinting = true
+    self:DoSearchOutsideInput()
+    self.filterHinting = nil
+end
+
+-- 过滤改回了最后一次真搜的那份（IsAtSentPush）：撤掉过滤引起的提示，返回true；不是就什么都不动，返回false。
+-- 只撤归过滤的那几样：闪（filterFlash）、想搜（filterWanted）、退避期间那笔（throttleFilterHint）；别的来源记的闪和想搜不动。
+-- 在途的就是这份时，过滤变化排上的“回来再搜”也销掉（跟Search里排队的判据一样）。不取消在途搜索，不动sentPush/shownPush。
+function BrowsePanel:UndoFilterHint(push)
+    if not self:IsAtSentPush(push) then
+        return false
+    end
+    self.throttleFilterHint = nil
+    if self.filterFlash then
+        self.filterFlash = nil
+        self.searchNeedsInput = nil
+        self.RefreshButton:SetFlashing(false)
+    end
+    if self.filterWanted then
+        self.filterWanted = nil
+        self.searchWanted = nil
+    end
+    if self.searchPending and self.searchQueued then
+        local item = self.ActivityDropdown:GetItem()
+        if item and SearchSig(self, item) == self.lastSearchSig then
+            self.searchQueued = nil
+        end
+    end
+    return true
+end
+
+-- 两次下推是不是筛的不一样了：放宽、收窄、有宽有窄都算；同一组参数、换了分类不算（换分类的地方自己会搜）。
+local function PushChanged(old, new)
+    return ServerFilter.IsWider(old, new) or ServerFilter.IsWider(new, old)
+end
+
+-- 过滤条件变了（勾选、开关、面板重置），调用方已经让本地过滤刷过，列表马上就是新条件的样子；这里只管提示刷新。
+-- 放宽了，服务端那份旧结果补不回被砍掉的队伍；收窄了，旧结果是超集、列表没错，但不是按新条件搜的那份。
+-- 两种都走DoSearchOutsideInput：这条路从不真搜，只记成想搜、刷新按钮闪，玩家点了刷新才按新条件搜。
+-- 比的是“上一次过滤生效时的参数”（shownPush），不是最后一次真发出的搜：收窄那次没搜时sentPush还是更宽的旧参数，
+-- 拿它比会把“从英雄放宽到英雄+普通”当成没变，放宽就永远不提示。
+-- 头一下有变化就提示并开FILTER_COOLDOWN秒冷却，基准另记一份（filterCooldownBase）；冷却里只记shownPush、不再提示，
+-- 到点再比一次（OnFilterCooldown）。参数没变的不提示也不开冷却；没有shownPush（还没搜过、刚接过任务搜索）时这一下只记基准，从下一次变化起才比。
+--
+-- 被节流的退避冷却里（throttleCooldown）这一下搜不出去、按钮灰着也不闪（见Search）：参数变了就记一笔throttleFilterHint，
+-- 冷却结束时再看要不要闪（OnRefreshTimer）。
+-- 改回了最后一次真搜的那份（sentPush）：撤掉过滤引起的闪和想搜、退避期间那笔（UndoFilterHint），不再提示也不开冷却。
+function BrowsePanel:ServerFilterChanged()
+    local push = self:GetCurrentPush()
+    if not push then
         return
     end
-    self:DoSearchOutsideInput()
+    local shown = self.shownPush
+    self.shownPush = push
+    if self:UndoFilterHint(push) then
+        return
+    end
+    if self.throttleCooldown and shown and PushChanged(shown, push) then
+        self.throttleFilterHint = true
+    end
+    if self.filterCooldownTimer or not shown or not PushChanged(shown, push) then
+        return
+    end
+    self.filterCooldownBase = push
+    self.filterCooldownTimer = self:ScheduleTimer('OnFilterCooldown', FILTER_COOLDOWN)
+    self:FilterHint()
+end
+
+-- 冷却到点：现在的参数跟冷却开始时（冷却里真搜过就是搜的那次）比，宽了、窄了都再提示一次，没变或换了分类不动。
+-- 已经改回最后一次真搜的那份就不提示（冷却里来回一次，到点不再闪）。
+-- 定时器里不能当场搜（见Search），FilterHint只记想搜、刷新按钮闪。
+function BrowsePanel:OnFilterCooldown()
+    local base = self.filterCooldownBase
+    self.filterCooldownTimer = nil
+    self.filterCooldownBase = nil
+    local push = self.shownPush
+    if not push or self:UndoFilterHint(push) then
+        return
+    end
+    if base and PushChanged(base, push) then
+        self:FilterHint()
+    end
 end
 
 function BrowsePanel:GetCurrentActivity()
@@ -1952,6 +2068,8 @@ function BrowsePanel:GetFilters()
     end
     return filters
 end
+
+
 
 -- 对外接口
 -- 给外部（整合包这类宿主、皮肤、排障脚本）直接拿模块用。这个接口一直有，算对外接口，别删。

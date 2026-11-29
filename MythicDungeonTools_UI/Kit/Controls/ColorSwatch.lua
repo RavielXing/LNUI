@@ -5,6 +5,7 @@ local Theme, Fonts = UI.Theme, UI.Fonts
 local INSET = 4
 
 local Methods = {}
+
 function Methods:GetColor() return self.kitProps.color end
 
 local function paintSwatch(self)

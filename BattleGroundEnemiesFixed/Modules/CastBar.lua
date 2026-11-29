@@ -1,4 +1,6 @@
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local IsTestmodeActive = BattleGroundEnemies.IsTestmodeActive
@@ -21,11 +23,18 @@ local math_random = math.random
 local PREVIEW_FALLBACK_ICON = "Interface/Icons/INV_Misc_QuestionMark"
 local PREVIEW_CAST_DURATION = 2.5
 local PREVIEW_CAST_CYCLE = PREVIEW_CAST_DURATION + 0.5
-local previewStageFraction = PREVIEW_CAST_DURATION / (4 * PREVIEW_CAST_CYCLE)
 local previewCasts = {
   { spellID = 118, name = "Polymorph", notInterruptible = false },
   { spellID = 118, name = "Polymorph", notInterruptible = true },
-  {
+}
+
+if
+  DoesTemplateExist("CastingBarFrameStagePipTemplate")
+  and DoesTemplateExist("CastingBarFrameStagePipFXTemplate")
+  and DoesTemplateExist("CastingBarFrameStageTierTemplate")
+then
+  local previewStageFraction = PREVIEW_CAST_DURATION / (4 * PREVIEW_CAST_CYCLE)
+  previewCasts[#previewCasts + 1] = {
     spellID = 357208,
     name = "Fire Breath",
     notInterruptible = false,
@@ -36,13 +45,15 @@ local previewCasts = {
       previewStageFraction,
       1 - 4 * previewStageFraction,
     },
-  },
-}
+  }
+end
 
 local CAST_BAR_LABEL_HEIGHT = 12
 
 local templates = {
+
   Normal = { name = "CastingBarFrameTemplate", width = 208, height = 11 },
+
   Small = { name = "SmallCastingBarFrameTemplate", width = 150, height = 10 },
   Arena = DoesTemplateExist("ArenaCastingBarFrameTemplate") and { name = "ArenaCastingBarFrameTemplate" },
 }
@@ -58,6 +69,8 @@ local defaultSettings = {
   ActivePoints = 1,
   Style = "Small",
   Scale = 1,
+  EnableIcon = true,
+  IconScale = 1,
 }
 
 local options = function()
@@ -75,6 +88,25 @@ local options = function()
       max = 2,
       step = 0.05,
       order = 2,
+    },
+    IconRowBreak = {
+      type = "description",
+      name = "",
+      width = "full",
+      order = 3,
+    },
+    EnableIcon = {
+      type = "toggle",
+      name = "Enable Icon",
+      order = 4,
+    },
+    IconScale = {
+      type = "range",
+      name = "Icon Scale",
+      min = 0.1,
+      max = 2,
+      step = 0.05,
+      order = 5,
     },
   }
 end
@@ -117,6 +149,7 @@ local directUnitTokens = {
 }
 
 local function isCastBarUnit(unit)
+
   return unit
     and (
       directUnitTokens[unit]
@@ -131,14 +164,22 @@ local function configureCastBarIcon(bar, style, isEnemy)
   local iconPoint = isEnemy and "RIGHT" or "LEFT"
   local barPoint = isEnemy and "LEFT" or "RIGHT"
   local gap = style == "Small" and 2 or 5
-  bar.Icon:ClearAllPoints()
-  bar.Icon:SetPoint(iconPoint, bar.TextBorder or bar, barPoint, isEnemy and -gap or gap, 0)
-  bar.Icon:Show()
+  local icon = bar.Icon
+  bar.iconWidth, bar.iconHeight = icon:GetSize()
+  icon:ClearAllPoints()
+  icon:SetPoint(iconPoint, bar.TextBorder or bar, barPoint, isEnemy and -gap or gap, 0)
+end
+
+local function applyCastBarIconSettings(bar, config)
+  local icon = bar.Icon
+  icon:SetSize(bar.iconWidth * config.IconScale, bar.iconHeight * config.IconScale)
+  icon:SetShown(config.EnableIcon)
 end
 
 local function createCastBarDisplay(parent, style)
   local template = templates[style]
   local bar = CreateFrame("StatusBar", nil, parent, template.name)
+
   bar:SetScript("OnEvent", nil)
   bar:SetScript("OnUpdate", nil)
   bar:SetScript("OnShow", nil)
@@ -186,6 +227,7 @@ local function applyCastBarAppearance(bar, direction, text, texture, notInterrup
   local atlas = direction == StatusBarTimerDirection.RemainingTime and "ui-castingbar-filling-channel"
     or "ui-castingbar-filling-standard"
   fill:SetAtlas(atlas)
+
   if type(notInterruptible) ~= "boolean" then
     notInterruptible = false
   end
@@ -528,6 +570,7 @@ local function applyCastBarSettings(self)
   end
   applyCastBarStyle(self, self.config.Style)
   self:SetScale(self.config.Scale)
+  applyCastBarIconSettings(self.CastBar, self.config)
   local playerButton = self.playerButton
   if
     IsTestmodeActive(BattleGroundEnemies)

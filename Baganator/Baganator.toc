@@ -8,7 +8,7 @@
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## ExcludeLoadGameType: wowhack
-## Version: 868
+## Version: 870
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
@@ -74,8 +74,6 @@ ItemViewCommon\CurrencyBar.lua
 ItemViewCommon\CurrencyBar.xml
 ItemViewCommon\CurrencyPanel.lua
 ItemViewCommon\CurrencyBlizzardTracking.lua
-ItemViewCommon\ButtonVisibility.lua
-ItemViewCommon\ButtonVisibility.xml
 ItemViewCommon\OpenClose.lua
 ItemViewCommon\BackpackView.lua
 ItemViewCommon\BackpackView.xml

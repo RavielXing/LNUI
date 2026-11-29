@@ -1,3 +1,4 @@
+-- PartyKeystoneFrame.lua
 -- 浏览页刷新按钮左边的“队友钥石”按钮：悬停出GameTooltip，左键发自己的钥匙，右键同步队友。
 -- 数据全由PartyKeystone给，这里只管显示；别的钥石插件的框一概不碰。
 BuildEnv(...)

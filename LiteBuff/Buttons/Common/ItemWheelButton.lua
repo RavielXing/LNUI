@@ -1,11 +1,7 @@
-------------------------------------------------------------
--- ItemWheelButton.lua
+
 -- 滚轮切换物品的按钮核心：可用列表、按物品ID记选择、滚轮、计数、tooltip、扫描分发
 -- 每项有一个主物品，可带一个备选物品(食物的丰盛版)：
 -- 主备有一个有货就算可用；左键和图标优先主物品，右键优先备选
-------------------------------------------------------------
-
-
 
 local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 
@@ -233,7 +229,6 @@ local function Button_OnEnable(self)
     end
 end
 
--- cfg:
 -- entries:全部条目, 顺序就是滚轮顺序
 -- Ids(entry):返回主物品ID, 备选物品ID(没有就不返回)
 -- dual:右键也绑物品(type2/item2)

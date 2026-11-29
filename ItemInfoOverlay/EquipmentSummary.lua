@@ -781,7 +781,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
 
             for id, data in pairs(itemUnique) do
                 local num = data[1]
-                local setName = data[2]
+                local setName = data[2] or Utils.GetUniquenessCategoryName(id)--lnui
                 local maxNum = data[3]
                 if setName then
                     text = text..format("    %s (%s)\n", setName, (maxNum and num.."/"..maxNum) or num)

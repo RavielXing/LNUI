@@ -27,7 +27,7 @@ function AuctionatorFullScanFrameMixin:InitiateScan()
     self:RegisterForEvents()
     Auctionator.Utilities.Message(AUCTIONATOR_L_STARTING_FULL_SCAN_REPLICATE)
     C_AuctionHouse.ReplicateItems()
-    -- 10% complete after making the replicate request
+
     Auctionator.EventBus:Fire(self, Auctionator.FullScan.Events.ScanProgress, 0.1)
   else
     Auctionator.Utilities.Message(self:NextScanMessage())
@@ -69,7 +69,7 @@ function AuctionatorFullScanFrameMixin:UnregisterForEvents()
 end
 
 function AuctionatorFullScanFrameMixin:CacheScanData()
-  -- 20% complete after server response
+
   Auctionator.EventBus:Fire(self, Auctionator.FullScan.Events.ScanProgress, 0.2)
 
   self:ResetData()
@@ -82,7 +82,6 @@ function AuctionatorFullScanFrameMixin:CacheScanData()
   )
 end
 
--- LoadItemData copied from Baganator code
 local pendingItems = {}
 local itemFrame = CreateFrame("Frame")
 itemFrame.elapsed = 0
@@ -130,7 +129,6 @@ function AuctionatorFullScanFrameMixin:ProcessBatch(startIndex, stepSize, limit)
     return
   end
 
-  -- 20-100% complete when 0-100% through caching the scan
   Auctionator.EventBus:Fire(self,
     Auctionator.FullScan.Events.ScanProgress,
     0.2 + startIndex/limit*0.8
@@ -145,9 +143,6 @@ function AuctionatorFullScanFrameMixin:ProcessBatch(startIndex, stepSize, limit)
     local timeLeft = C_AuctionHouse.GetReplicateItemTimeLeft(i)
     local index = i
 
-    -- Glitch in Blizzard APIs sometimes items with no item data are returned
-    -- Workaround is to ignore them and filter out the nils after the scan is
-    -- finished.
     if not C_Item.DoesItemExistByID(info[17]) then
       self.waitingForData = self.waitingForData - 1
       if self.waitingForData == 0 then
@@ -222,7 +217,7 @@ local function GetInfo(replicateInfo, itemLink)
   local buyoutPrice = replicateInfo[10]
   local effectivePrice = buyoutPrice / count
   local available = replicateInfo[3]
-    
+
   return effectivePrice, available
 end
 
@@ -237,8 +232,6 @@ local function MergeInfo(scanData, dbKeysMapping, callback)
     for i = index, math.min(index + PROCESS_STEP, #scanData) do
       local effectivePrice, available = GetInfo(scanData[i].replicateInfo)
 
-      -- available > 0 check just in case Blizzard returns 0 available it
-      -- occasionally does on retail and breaking the effectivePrice from GetInfo
       if available > 0 and effectivePrice ~= 0 then
         for _, dbKey in ipairs(dbKeysMapping[i]) do
           if allInfo[dbKey] == nil then
@@ -265,7 +258,6 @@ function AuctionatorFullScanFrameMixin:EndProcessing()
   local fixedScanData = {}
   local fixedDbKeysMapping = {}
 
-  -- Removes the nil holes for items that have item data missing
   for i = 1, #self.scanData do
     if self.scanData[i] ~= nil then
       table.insert(fixedScanData, self.scanData[i])

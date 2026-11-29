@@ -12,7 +12,6 @@ local TEXTURE_DOWN = [[Interface\Buttons\UI-CheckBox-Down]]
 local TEXTURE_CHECK = [[Interface\Buttons\UI-CheckBox-Check]]
 local TEXTURE_CHECK_DISABLED = [[Interface\Buttons\UI-CheckBox-Check-Disabled]]
 local TEXTURE_HIGHLIGHT = [[Interface\Buttons\UI-CheckBox-Highlight]]
-local TEXTURE_WHITE = [[Interface\Buttons\WHITE8X8]]
 
 function CheckBox:Constructor()
     self:SetSize(BOX_SIZE, BOX_SIZE)

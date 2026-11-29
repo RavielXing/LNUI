@@ -408,6 +408,7 @@ function SettingPanel:OnInitialize()
     UI:Embed(self, 'Owner')
     MainPanel:RegisterPanel(L['设置'], self, 3)
 
+
     local order
     do
         local index = 0
@@ -466,6 +467,7 @@ function SettingPanel:OnInitialize()
     -- 渲染在OptionPanelNative.lua；页底的重载说明用同一个星号，传过去，不在那边再定义一份。
     self:BuildNativeOptions(options, RELOAD_MARK)
 end
+
 
 function SettingPanel:OnEnable()
 end

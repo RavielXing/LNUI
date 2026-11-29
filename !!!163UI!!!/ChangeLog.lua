@@ -46,7 +46,22 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月25日更新内容][624版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月29日更新内容][625版]：|r
+1.下拉菜单增强(!tdDropDown)升级到20261127
+|cff959697  -- 新增支持“发布制造订单”界面|r
+2.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261127
+|cff959697  -- 新增“搜索物品”功能|r
+3.老农聊天条(LNuiChat)升级到20261126
+4.背包增强插件(Baganator)升级到870
+5.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.9
+6.Cell团队框架(Cell)升级到319_MiliUI
+7.全职业天赋汇总(MurlokExport) 升级到20261128.061129
+8.大米路线规划(MythicDungeonTools)升级到6.3.35
+9.便捷小工具插件(Plumber)升级到1.9.7-g
+10.老农插件中心(!!!163UI!!!)升级到20261128
+11.集合石(MeetingStoneFoehn)升级到2.2.0
+
+|cff19CCF9[2026年11月25日更新内容][624版]：|r
 1.老农聊天条(LNuiChat)升级到20261125
 |cff959697  -- 新增频道绑定快捷键功能|r
 2.拍卖小助手(Auctionator)升级到353

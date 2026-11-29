@@ -1,10 +1,5 @@
 if not (MultiCastActionBarFrame and UnitClassBase('player') == 'SHAMAN') then return end
 
---------------------------------------------------------------------------------
--- Totem art
--- pieces of blizzard's UI-TotemBar texture
---------------------------------------------------------------------------------
-
 local _, Addon = ...
 
 local TotemArt = {
@@ -14,7 +9,6 @@ local TotemArt = {
     FLYOUT_CAP_LENGTH = 20,
     FLYOUT_CAP_INSET = 10,
 
-    -- as drawn pointing up. the close button is the same size
     ARROW_WIDTH = 28,
     ARROW_HEIGHT = 18,
 
@@ -26,7 +20,6 @@ local ARROW_HIGHLIGHT_HEIGHT = 11
 local FILE_WIDTH = 128
 local FILE_HEIGHT = 256
 
--- texcoords from the pixel box in the file
 local function fromPixels(left, right, top, bottom)
     return { left / FILE_WIDTH, right / FILE_WIDTH, top / FILE_HEIGHT, bottom / FILE_HEIGHT }
 end
@@ -38,18 +31,6 @@ local function getPixelSize(texCoords)
     return width, height
 end
 
---- @class TotemTexCoords
---- @field empty? number[] behind an empty slot
---- @field ring? number[] element colored frame over a button
---- @field arrow? number[] the open button, pointing up
---- @field cap? number[] flyout far end
---- @field body? number[] flyout stretch between the cap and the arrow
---- @field close? number[] flyout close button, pointing back at the totem
-
---- pixel boxes as left, right, top, bottom, by totem slot. spell is summon and
---- recall (its arrow shows before any slot is hovered), highlight is for the
---- arrow and close buttons
---- @type table<number|'spell'|'highlight', TotemTexCoords>
 local TEXCOORDS = {
     [EARTH_TOTEM_SLOT] = {
         empty = fromPixels(66, 96, 3, 33),
@@ -93,12 +74,6 @@ local TEXCOORDS = {
     },
 }
 
---------------------------------------------------------------------------------
--- Turning
--- the art points up. for each direction, which of left, right, top, bottom
--- goes in each SetTexCoord argument (ul, ll, ur, lr x and y)
---------------------------------------------------------------------------------
-
 local TEXCOORD_ORDER = {
     UP = { 1, 3, 1, 4, 2, 3, 2, 4 },
     DOWN = { 2, 4, 2, 3, 1, 4, 1, 3 },
@@ -137,10 +112,6 @@ function TotemArt:IsSideways(direction)
     return direction == 'LEFT' or direction == 'RIGHT'
 end
 
---------------------------------------------------------------------------------
--- Buttons
---------------------------------------------------------------------------------
-
 function TotemArt:SetEmptySlotArt(texture, slot)
     setArt(texture, 'UP', TEXCOORDS[slot].empty)
 end
@@ -161,7 +132,6 @@ function TotemArt:AddSlotRing(button, slot)
     local ring = button:CreateTexture(nil, 'OVERLAY')
     local texCoords = TEXCOORDS[slot or 'spell'].ring
 
-    -- not all 34x34, water's is a pixel shorter
     ring:SetSize(getPixelSize(texCoords))
     ring:SetPoint('CENTER')
 
@@ -191,5 +161,4 @@ function TotemArt:SetFlyoutArt(cap, body, slot, direction)
     setArt(body, direction, TEXCOORDS[slot].body)
 end
 
--- export
 Addon.TotemArt = TotemArt

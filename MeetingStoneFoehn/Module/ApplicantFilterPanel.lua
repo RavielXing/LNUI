@@ -28,11 +28,6 @@ local function CreateRadio(parent, text)
     radio:GetCheckedTexture():SetTexCoord(0.25, 0.5, 0, 1)
     radio:SetHighlightTexture([[Interface\Buttons\UI-RadioButton]], 'ADD')
     radio:GetHighlightTexture():SetTexCoord(0.5, 0.75, 0, 1)
-    if false then
-        radio:GetNormalTexture():SetVertexColor(0.45, 0.45, 0.5, 1)
-        radio:GetCheckedTexture():SetVertexColor(1, 0.82, 0, 1)
-        radio:GetHighlightTexture():SetVertexColor(1, 1, 1, 0.08)
-    end
 
     local label = radio:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
     label:SetPoint('LEFT', radio, 'RIGHT', 3, 0)
@@ -58,14 +53,33 @@ local function PlaceSeparator(line, y)
 end
 ApplicantFilterPanel.PlaceSeparator = PlaceSeparator
 
-local function CreateSeparator(parent, y)
+local function NewLine(parent)
     local line = parent:CreateTexture(nil, 'ARTWORK')
     line:SetColorTexture(1, 1, 1, 0.15)
+    return line
+end
+
+local function CreateSeparator(parent, y)
+    local line = NewLine(parent)
     line:SetHeight(1)
     PlaceSeparator(line, y)
     return line
 end
 ApplicantFilterPanel.CreateSeparator = CreateSeparator
+
+-- 竖线，颜色粗细跟横线一样，浏览页大秘境面板两列中间那条用。x是线左边离父级左边多远，top、bottom是两头离父级顶边多远（往下是负数）。
+local function PlaceVerticalSeparator(line, x, top, bottom)
+    line:ClearAllPoints()
+    line:SetPoint('TOPLEFT', x, top)
+    line:SetPoint('BOTTOMLEFT', line:GetParent(), 'TOPLEFT', x, bottom)
+end
+ApplicantFilterPanel.PlaceVerticalSeparator = PlaceVerticalSeparator
+
+function ApplicantFilterPanel.CreateVerticalSeparator(parent)
+    local line = NewLine(parent)
+    line:SetWidth(1)
+    return line
+end
 
 -- 分数框：只收数字，回车或失去焦点时才写进配置。
 local function CreateScoreBox(parent)

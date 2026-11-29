@@ -13,5 +13,5 @@
   <Script file="zones\visions.lua"/>
   <Script file="zones\voldun.lua"/>
   <Script file="zones\zuldazar.lua"/>
-  <!-- <Script file="zones\operation_mechagon.lua"/> -->
+
 </Ui>

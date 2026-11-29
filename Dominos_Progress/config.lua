@@ -2,8 +2,6 @@ local _, Addon = ...
 local Dominos = LibStub("AceAddon-3.0"):GetAddon("Dominos")
 local ConfigVersion = 4
 
----@class ProgressConfig
----@field db table
 local Config = {}
 
 Config.COLOR_KEYS = {
@@ -26,10 +24,6 @@ Config.DEFAULT_COLORS = {
 	gold_realm = 'FFF1BAFF'
 }
 
---------------------------------------------------------------------------------
--- Setup
---------------------------------------------------------------------------------
-
 function Config:Init()
 	local db = Dominos.db:RegisterNamespace("ProgressBars", self:GetDefaults())
 	local dbVersion = db.global.version or 1
@@ -41,10 +35,6 @@ function Config:Init()
 
 	self.db = db
 end
-
---------------------------------------------------------------------------------
--- Defaults
---------------------------------------------------------------------------------
 
 function Config:GetDefaults()
 	return {
@@ -64,12 +54,6 @@ function Config:GetDefaults()
 	}
 end
 
---------------------------------------------------------------------------------
--- Bar modes
---------------------------------------------------------------------------------
-
----@param barId string
----@param mode string
 function Config:SetBarMode(barId, mode)
 	local barSettings = self.db.char.bars[barId]
 
@@ -82,15 +66,9 @@ function Config:SetBarMode(barId, mode)
 	end
 end
 
----@param barId string
----@return string?
 function Config:GetBarMode(barId)
 	return self.db.char.bars[barId].mode
 end
-
---------------------------------------------------------------------------------
--- General
---------------------------------------------------------------------------------
 
 function Config:SetOneBarMode(enable)
 	self.db.profile.one_bar = enable and true
@@ -108,11 +86,6 @@ function Config:SkipInactiveModes()
 	return self.db.profile.skip_inactive_modes
 end
 
---------------------------------------------------------------------------------
--- Gold goal
---------------------------------------------------------------------------------
-
----@return number gold 0 for no goal
 function Config:GoldGoal()
 	return self.db.profile.gold_goal
 end
@@ -121,15 +94,6 @@ function Config:SetGoldGoal(value)
 	self.db.profile.gold_goal = value or 0
 end
 
---------------------------------------------------------------------------------
--- Colors
---------------------------------------------------------------------------------
-
----@param key ColorKey
----@param r number
----@param g number
----@param b number
----@param a number?
 function Config:SetColor(key, r, g, b, a)
 	self.db.profile.colors[key] = Dominos:GetHexFromColor(r, g, b, a)
 end
@@ -140,23 +104,15 @@ function Config:ResetColors()
 	end
 end
 
----@param key ColorKey
----@return boolean
 function Config:HasCustomColor(key)
 	return self.db.profile.colors[key] ~= self.DEFAULT_COLORS[key]
 end
 
----@param key ColorKey
----@return ColorMixin
 function Config:GetColor(key)
 	return (
 		Dominos:GetColorFromHex(self.db.profile.colors[key])
 		or Dominos:GetColorFromHex(self.DEFAULT_COLORS[key])
 	)
 end
-
---------------------------------------------------------------------------------
--- Exports
---------------------------------------------------------------------------------
 
 Addon.Config = Config

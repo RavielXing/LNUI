@@ -47,7 +47,7 @@
 			</OnLeave>
 		</Scripts>
 	</CheckButton>
-	<!-- Minimap button -->
+
 	<Button name = "TrinketMenu_IconFrame" frameStrata = "MEDIUM" parent = "Minimap" enableMouse = "true" movable = "true" toplevel = "true" hidden = "false">
 		<Size>
 			<AbsDimension x = "32" y = "32"/>
@@ -323,15 +323,7 @@
 							</Anchor>
 						</Anchors>
 					</CheckButton>
-					<!--<CheckButton name = "TrinketMenu_OptRedRange" inherits = "TrinketMenu_CheckButtonTemplate">
-						<Anchors>
-							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptStopOnSwap" relativePoint = "BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x = "0" y = "4"/>
-								</Offset>
-							</Anchor>
-						</Anchors>
-					</CheckButton>-->
+
 					<CheckButton name = "TrinketMenu_OptHidePetBattle" inherits = "TrinketMenu_CheckButtonTemplate">
 						<Anchors>
 							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptStopOnSwap" relativePoint = "BOTTOMLEFT">

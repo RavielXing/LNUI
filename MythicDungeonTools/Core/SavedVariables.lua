@@ -7,6 +7,7 @@ local defaultSavedVars = {
     scale = 1,
     nonFullscreenScale = 1.4,
     uiScale = 1,
+    scaleChooserShown = false,
     useForcesCount = false,
     preciseForcesPercent = false,
     showPullButtonHealth = false,
@@ -107,6 +108,7 @@ local function validateWindowSettings()
   elseif db.nonFullscreenScale < minNonFullscreenScale then
     db.nonFullscreenScale = minNonFullscreenScale
   end
+
   if not (anchorPoints[db.anchorFrom] and anchorPoints[db.anchorTo]) then
     db.anchorFrom, db.anchorTo = defaults.anchorFrom, defaults.anchorTo
     db.xoffset, db.yoffset = defaults.xoffset, defaults.yoffset
@@ -151,6 +153,7 @@ end
 
 function MDT:InitializeSavedVariables()
   if db then return db end
+
   MythicDungeonToolsDB.profileKeys = nil
   db = MythicDungeonToolsDB.global
   copyDefaults(db, defaultSavedVars.global)

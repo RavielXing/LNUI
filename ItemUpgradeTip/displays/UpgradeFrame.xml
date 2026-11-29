@@ -52,7 +52,7 @@
             </Frame>
 
             <Button name="$parentCloseButton" parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors"/>
-                    
+
             <Frame parentKey="MythicPlusFrame" inherits="ItemUpgradeTipMythicPlusDisplayTemplate" parentArray="Views">
                 <KeyValues>
                     <KeyValue key="displayMode" value="MythicPlus" type="string" />
@@ -72,7 +72,7 @@
                     <Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="BOTTOMRIGHT" x="-20" y="50" />
                 </Anchors>
             </Frame>
-                    
+
             <Frame parentKey="BountifulDelvesFrame" inherits="ItemUpgradeTipBountifulDelvesDisplayTemplate" parentArray="Views">
                 <KeyValues>
                     <KeyValue key="displayMode" value="BountifulDelves" type="string" />

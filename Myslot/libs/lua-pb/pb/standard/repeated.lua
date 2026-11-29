@@ -1,4 +1,3 @@
--- Copyright (c) 2011, Robert G. Jakabosky <bobby@sharedrealm.com> All rights reserved.
 
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
@@ -24,13 +23,13 @@ local function new_message_repeated(field)
 	mt.__index = mt
 	setmetatable(mt,{
 	__call = function(mt, data)
-		-- check if data is already a repeated object of the right type.
+
 		if data and data[repeated_tag] == field then return data end
-		-- create new repeated object
+
 		local self = setmetatable({}, mt)
-		-- return now if data is nil
+
 		if not data then return self end
-		-- copy data to new repeated object.
+
 		for i=1,#data do
 			self[i] = new(data[i])
 		end
@@ -63,12 +62,12 @@ local function new_message_repeated(field)
 		local idx = #self
 		for i=1,#src do
 			local msg2 = src[i]
-			-- create new message
+
 			local val = new()
-			-- append new message
+
 			idx = idx + 1
 			self[idx] = val
-			-- merge into new message.
+
 			val:MergeFrom(msg2)
 		end
 	end
@@ -90,13 +89,13 @@ local function new_basic_repeated(field)
 	mt.__index = mt
 	setmetatable(mt,{
 	__call = function(mt, data)
-		-- check if data is already a repeated object of the right type.
+
 		if data and data[repeated_tag] == field then return data end
-		-- create new repeated object
+
 		local self = setmetatable({}, mt)
-		-- return now if data is nil
+
 		if not data then return self end
-		-- copy data to new repeated object.
+
 		for i=1,#data do
 			self[i] = data[i]
 		end
@@ -110,7 +109,7 @@ local function new_basic_repeated(field)
 	end
 
 	function mt:IsInitialized()
-		-- repeated basic type fields are always valid.
+
 		return true
 	end
 
@@ -123,7 +122,7 @@ local function new_basic_repeated(field)
 	function mt:MergeFrom(src)
 		local idx = #self
 		for i=1,#src do
-			-- append new values to end of current repeated
+
 			idx = idx + 1
 			self[idx] = src[i]
 		end
@@ -137,8 +136,6 @@ local function new_basic_repeated(field)
 	return mt
 end
 
---module(...)
-
 function _M.new(field)
 	if field.is_message then
 		return new_message_repeated(field)
@@ -147,4 +144,3 @@ function _M.new(field)
 	end
 	return new_basic_repeated(field)
 end
-

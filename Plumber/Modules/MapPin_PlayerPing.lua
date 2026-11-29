@@ -1,3 +1,4 @@
+
 local _, addon = ...
 local PinController = addon.MapPinController;
 local WorldMapFrame = WorldMapFrame;

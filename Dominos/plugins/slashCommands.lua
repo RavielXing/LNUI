@@ -1,4 +1,3 @@
--- slash commands
 
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -9,7 +8,6 @@ local function printCommand(cmd, desc)
     print((' - |cFF33FF99%s|r: %s'):format(cmd, desc))
 end
 
--- "8x12", "8 x 12" or "8 12": returns the bar count and length
 local function parseBarSize(text)
     text = text or ''
 

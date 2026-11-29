@@ -59,6 +59,7 @@ function IconSelectorPopupFrameTemplateMixin:SetIconFromMouse()
 			if ( cursorType == "item" ) then
 				icon = GetItemInfo and select(10, GetItemInfo(ID)) or C_Item and C_Item.GetItemInfo and select(10, C_Item.GetItemInfo(ID));
 			elseif ( cursorType == "spell" ) then
+
 				local spellID = select(4, GetCursorInfo());
 				icon = GetSpellInfo and select(3, GetSpellInfo(spellID)) or C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spellID) and C_Spell.GetSpellInfo(spellID).iconID;
 			elseif ( cursorType == "mount" ) then

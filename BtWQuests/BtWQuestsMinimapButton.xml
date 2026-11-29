@@ -56,10 +56,10 @@
 				if BtWQuests_Settings.minimapAngle == nil and BtWQuests_Settings.minimapX ~= nil then
 					local px,py = BtWQuests_Settings.minimapX, BtWQuests_Settings.minimapY;
 					local mx,my = Minimap:GetCenter();
-					
+
 					local scale = Minimap:GetEffectiveScale();
 					px, py = px / scale, py / scale;
-					
+
 					local angle = deg(atan2(py - my, px - mx));
 					BtWQuests_Settings.minimapAngle = angle;
 					BtWQuestsMinimapButton_Reposition(angle);

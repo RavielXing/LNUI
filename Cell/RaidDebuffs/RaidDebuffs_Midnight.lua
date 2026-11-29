@@ -1,3 +1,4 @@
+
 local Cell = select(2, ...)
 local F = Cell.funcs
 
@@ -353,7 +354,7 @@ local debuffs = {
             1214038,
             1243905,
             1214081,
-            "474407",
+            "474407", -- Arcane Empowerment (track by ID: zhTW name "秘法活化" collides with player buff 1254550)
             1214089,
         },
         [2661] = {

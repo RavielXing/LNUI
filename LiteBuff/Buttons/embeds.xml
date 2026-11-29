@@ -39,7 +39,7 @@
 	<Script file="Monk\Teleport.lua"/>
 	<Script file="Monk\Portal.lua"/>
 	<Script file="Monk\Statues.lua"/>
-	
+
 	<Script file="Shaman\Totem.lua"/>
 	<Script file="Shaman\GroupAura.lua"/>
 	<Script file="Shaman\WaterWalk.lua"/>

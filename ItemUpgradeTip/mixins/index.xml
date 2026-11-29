@@ -14,19 +14,19 @@
     <Script file="templates/StringCell.lua" />
 
     <Script file="tabs/info/InfoMixin.lua" />
-    
+
     <Script file="tabs/mythicPlus/MythicPlusMixin.lua" />
     <Script file="tabs/mythicPlus/MythicPlusRowMixin.lua" />
-    
+
     <Script file="tabs/delves/DelvesMixin.lua" />
     <Script file="tabs/delves/DelvesRowMixin.lua" />
-    
+
     <Script file="tabs/raid/RaidMixin.lua" />
     <Script file="tabs/raid/RaidRowMixin.lua" />
-    
+
     <Script file="tabs/upgrade/UpgradeMixin.lua" />
     <Script file="tabs/upgrade/UpgradeRowMixin.lua" />
-    
+
     <Script file="tabs/crafting/CraftingMixin.lua" />
     <Script file="tabs/crafting/CraftingRowMixin.lua" />
 </Ui>

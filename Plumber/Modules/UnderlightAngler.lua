@@ -1,3 +1,4 @@
+
 local _, addon = ...
 local GetArtifactItemID = C_ArtifactUI.GetArtifactItemID;
 

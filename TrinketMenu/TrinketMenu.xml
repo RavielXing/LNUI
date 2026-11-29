@@ -1,12 +1,12 @@
 <Ui xmlns = "http://www.blizzard.com/wow/ui/" xmlns:xsi = "http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation = "http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
-	<!-- Backdrop Template -->
+
 	<Frame name = "TrinketMenuBackdropTemplate" mixin = "TrinketMenuBackdropTemplateMixin" virtual = "true">
 		<Scripts>
 			<OnLoad method = "OnBackdropLoaded"/>
 			<OnSizeChanged method = "OnBackdropSizeChanged"/>
 		</Scripts>
 	</Frame>
-	<!-- Worn trinkets template -->
+
 	<CheckButton name = "TrinketMenuMainTrinketTemplate" inherits = "ActionButtonTemplate,SecureActionButtonTemplate" virtual = "true">
 		<Scripts>
 			<OnLoad>
@@ -34,7 +34,7 @@
 			</OnLeave>
 		</Scripts>
 	</CheckButton>
-	<!-- Menu trinkets template -->
+
 	<CheckButton name = "TrinketMenuMenuTrinketTemplate" inherits = "ActionButtonTemplate" virtual = "true">
 		<Scripts>
 			<OnLoad>
@@ -65,7 +65,7 @@
 			</OnLeave>
 		</Scripts>
 	</CheckButton>
-	<!-- Cooldown time text template -->
+
 	<Frame name = "TrinketMenuTimeTemplate" enableMouse = "false" virtual = "true">
 		<Size>
 			<AbsDimension x = "36" y = "12"/>
@@ -79,7 +79,7 @@
 			</Layer>
 		</Layers>
 	</Frame>
-	<!-- Combat queue inset template -->
+
 	<Frame name = "TrinketMenuQueueTemplate" enableMouse = "false" virtual = "true">
 		<Size>
 			<AbsDimension x = "18" y = "18"/>
@@ -97,7 +97,7 @@
 			</Layer>
 		</Layers>
 	</Frame>
-	<!-- MainFrame: Equipped Trinkets -->
+
 	<Frame name = "TrinketMenu_MainFrame" toplevel = "true" frameStrata = "BACKGROUND" enableMouse = "true" movable = "true" parent = "UIParent" hidden = "true" inherits = "TrinketMenuBackdropTemplate">
 		<Size>
 			<AbsDimension x = "92" y = "52" />
@@ -231,7 +231,7 @@
 			</OnHide>
 		</Scripts>
 	</Frame>
-	<!-- MenuFrame: Bagged Trinkets -->
+
 	<Frame name = "TrinketMenu_MenuFrame" toplevel = "true" frameStrata = "MEDIUM" enableMouse = "true" movable = "true" parent = "UIParent" hidden = "true" clampedToScreen = "true" inherits = "TrinketMenuBackdropTemplate">
 		<Size>
 			<AbsDimension x = "52" y = "92" />
@@ -359,7 +359,7 @@
 			</OnMouseUp>
 		</Scripts>
 	</Frame>
-	<!-- OnUpdate to process all timers -->
+
 	<Frame name = "TrinketMenu_TimersFrame" hidden = "true">
 		<Scripts>
 			<OnUpdate>
@@ -367,7 +367,7 @@
 			</OnUpdate>
 		</Scripts>
 	</Frame>
-	<!-- Hidden GameTooltip for tooltip scanning -->
+
 	<GameTooltip name = "TrinketMenu_TooltipScan" inherits = "GameTooltipTemplate" hidden = "true">
 		<Scripts>
 			<OnLoad>

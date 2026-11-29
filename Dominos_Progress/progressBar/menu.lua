@@ -2,10 +2,6 @@ local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local ProgressBar = Addon.ProgressBar
 
---------------------------------------------------------------------------------
--- Context menu
---------------------------------------------------------------------------------
-
 local function choices(prefix, ...)
 	local items = {}
 	for i = 1, select('#', ...) do
@@ -93,7 +89,7 @@ ProgressBar.contextMenu = Dominos.Frame.contextMenu:Extend {
 				get = 'ShowingBorder',
 				set = 'SetShowBorder'
 			},
-			-- the default entry is the stock look
+
 			{
 				type = 'texture',
 				name = 'Texture',

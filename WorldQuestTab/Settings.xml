@@ -31,7 +31,7 @@
 					</Anchors>
 				</Texture>
 			</Layer>
-			
+
 			<Layer level="ARTWORK">
 				<FontString parentKey="Label" inherits="GameFontHighlightMedium" maxLines="1" justifyH="CENTER" justifyV="MIDDLE">
 					<Size y="24"/>
@@ -41,7 +41,7 @@
 					</Anchors>
 				</FontString>
 			</Layer>
-			
+
 			<Layer level="HIGHLIGHT">
 				<Texture parentKey="HighlightLeft" atlas="Section_Expand_glowing_Left" useAtlasSize="true" alpha="0.7">
 					<Anchors>
@@ -67,7 +67,7 @@
 			<OnMouseUp method="OnMouseUp" />
 		</Scripts>
 	</Button>
-	
+
 	<Button name="WQT_SettingSubCategoryTemplate" virtual="true">
 		<Mixins>
 			<Mixin key="mixins.WQT_SettingsCategoryMixin" source="local"/>
@@ -164,7 +164,7 @@
 			<OnLoad method="OnLoad"/>
 		</Scripts>
 	</Frame>
-	
+
 	<Frame name="WQT_SettingsBaseTemplate" virtual="true">
 		<Mixins>
 			<Mixin key="mixins.WQT_SettingsBaseMixin" source="local"/>
@@ -269,7 +269,7 @@
 			</OnClick>
 		</Scripts>
 	</Button>
-	
+
 	<Frame name="WQT_SettingSliderTemplate" inherits="WQT_SettingsBaseTemplate" virtual="true">
 		<Mixins>
 			<Mixin key="mixins.WQT_SettingsSliderMixin" source="local"/>
@@ -312,12 +312,12 @@
 				</Scripts>
 			</EditBox>
 		</Frames>
-		
+
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 		</Scripts>
 	</Frame>
-	
+
 	<Frame name="WQT_SettingTextTemplate" virtual="true">
 		<Mixins>
 			<Mixin key="mixins.WQT_SettingsTextMixin" source="local"/>
@@ -342,7 +342,7 @@
 			</Layer>
 		</Layers>
 	</Frame>
-	
+
 	<Button name="WQT_SettingColorTemplate" inherits="WQT_SettingsBaseTemplate, BaseLayoutFrameTemplate" virtual="true">
 		<Mixins>
 				<Mixin key="mixins.WQT_SettingsColorMixin" source="local"/>
@@ -361,7 +361,7 @@
 					<KeyValue key="layoutIndex" value="1" type="number"/>
 					<KeyValue key="align" value="center" type="string"/>
 				</KeyValues>
-				
+
 				<Layers>
 					<Layer level="ARTWORK">
 						<Texture parentKey="Color" atlas="LootBanner-IconGlow">
@@ -395,14 +395,14 @@
 					</Anchors>
 				</HighlightTexture>
 			</Button>
-			
+
 			<Button parentKey="ResetButton" inherits="UIMenuButtonStretchTemplate" motionScriptsWhileDisabled="true" hidden="true">
 				<Size x="26" y="26"/>
 				<KeyValues>
 					<KeyValue key="layoutIndex" value="4" type="number"/>
 					<KeyValue key="align" value="center" type="string"/>
 				</KeyValues>
-				
+
 				<Layers>
 					<Layer level="ARTWORK">
 						<Texture parentKey="Icon" atlas="soulbinds_tree_undo" alpha="0.75">
@@ -449,7 +449,7 @@
 				</HighlightTexture>
 			</Button>
 		</Frames>
-		
+
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString parentKey="Label" inherits="GameFontNormal" maxLines="1" justifyH="LEFT">
@@ -468,7 +468,7 @@
 				</FontString>	
 			</Layer>
 		</Layers>
-		
+
 		<Frames>
 			<Button parentKey="ExampleRing" hidden="true">
 				<Size x="25" y="25" />
@@ -491,7 +491,7 @@
 				</Frames>
 			</Button>
 		</Frames>
-		
+
 		<Scripts>
 			<OnClick>
 				self:StartPicking();
@@ -499,7 +499,7 @@
 			</OnClick>	
 		</Scripts>
 	</Button>
-	
+
 	<Frame name="WQT_SettingDropDownTemplate" inherits="WQT_SettingsBaseTemplate" virtual="true">
 		<Mixins>
 			<Mixin key="mixins.WQT_SettingsDropDownMixin" source="local"/>
@@ -585,7 +585,7 @@
 			<OnLoad method="OnLoad"/>
 		</Scripts>
 	</Frame>
-	
+
 	<Frame name="WQT_SettingConfirmButtonTemplate" inherits="WQT_SettingsBaseTemplate, BaseLayoutFrameTemplate" virtual="true">
 		<Mixins>
 				<Mixin key="mixins.WQT_SettingsConfirmButtonMixin" source="local"/>
@@ -652,7 +652,7 @@
 			<OnLoad method="OnLoad"/>
 		</Scripts>
 	</Frame>
-	
+
 	<Frame name="WQT_SettingTextInputTemplate" inherits="WQT_SettingsBaseTemplate" virtual="true">
 		<Mixins>
 			<Mixin key="mixins.WQT_SettingsTextInputMixin" source="local"/>

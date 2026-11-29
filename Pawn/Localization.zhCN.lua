@@ -1,12 +1,4 @@
-﻿-- Pawn by Vger-Azjol-Nerub
--- www.vgermods.com
--- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
--- See Readme.md for more information.
-
---
--- Chinese (Simplified) resources
-------------------------------------------------------------
-
+﻿
 local function PawnUseThisLocalization()
 PawnLocal =
 {
@@ -66,11 +58,11 @@ PawnLocal =
 	["UnusableStatMessage"] = "   -- %s 为无用的, 所以停止.",
 	["Usage"] = [=[Pawn 作者： Vger-Azjol-Nerub
 网址：www.vgermods.com
- 
+
 /pawn -- 显示或隐藏Pawn的界面
 /pawn debug [ on | off ] -- 调试信息
 /pawn backup -- 备份你的所有属性权重项目数据
- 
+
 想查看更多关于Pawn的信息，请查看Pawn插件文件夹里的(Readme.md) 文件。]=],
 	["ValueCalculationMessage"] = "   %g %s x %g each = %g",
 	["VisibleScalesHeader"] = "%s的属性权重",
@@ -713,8 +705,6 @@ PawnLocal.TooltipParsing = {
 	["WeaponDamageShadowExact"] = "^# 点暗影伤害$",
 }
 
--- Special case: wands use different text on Classic.
--- So, patch things up here.
 if VgerCore.IsClassic or VgerCore.IsForever or VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
 
 	local TooltipParsing_Classic =
@@ -853,6 +843,5 @@ PawnLocal.Specs =
 
 end
 
--- Initiate self-destruct sequence.
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 BaganatorCustomiseDialogCategoriesEditorMixin = {}
 
@@ -473,6 +473,8 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:SetState(value)
     self.HelpButton:Disable()
     self.Blocker:Show()
     self.ExportButton:Disable()
+    self.PrioritySlider:SetEnabled(not category.noPriority)
+    self.PrioritySlider:SetAlpha(category.noPriority and disabledAlpha or 1)
   end
   self.LocationsDropDown:GenerateMenu()
   self.HiddenCheckBox:SetChecked(addonTable.Config.Get(addonTable.Config.Options.CATEGORY_HIDDEN)[value])
@@ -644,7 +646,7 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsEditor()
       local itemID = tonumber(itemIDString)
       local details = "i:" .. itemID
       for _, mods in pairs(categoryMods) do
-        -- Remove the item from any categories its already in
+
         if mods.addedItems then
           mods.addedItems[details] = nil
         end
@@ -788,7 +790,7 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsGrid(container)
 
   local cachedItemButtonCounter = 0
   local function GetCachedItemButton()
-    -- Use cached item buttons from cached layout views
+
     if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
       return CreateFrame("ItemButton", nil, container, "BaganatorRetailCachedItemButtonTemplate")
     else

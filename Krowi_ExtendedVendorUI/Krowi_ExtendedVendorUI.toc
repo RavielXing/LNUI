@@ -7,9 +7,9 @@
 ## Category: 商业
 ## Category-zhCN: 商业
 ## Category-zhTW: 商業
-## Notes: Widens the merchant window to 4 columns x 5 rows, showing 20 items per page. Adds an "Only show" filter (Pets / Mounts / Toys / Appearances / Illusions / Recipes / Housing). No library dependency.
-## Notes-zhCN: 加宽商人界面，一页显示 20 件商品（默认 3 列 × 5 行）。新增"仅显示"筛选：宠物/坐骑/玩具/外观/幻象/配方/住宅装饰。无需任何库依赖，直接可用。
-## Version: 20261104
+## Notes: Widens the merchant window to 4 columns x 5 rows, showing 20 items per page. Adds an "Only show" filter (Pets / Mounts / Toys / Appearances / Illusions / Recipes / Housing). Adds a bottom search box: matching items are highlighted, the rest are greyed out. No library dependency.
+## Notes-zhCN: 加宽商人界面，一页显示 20 件商品（默认 3 列 × 5 行）。新增"仅显示"筛选：宠物/坐骑/玩具/外观/幻象/配方/住宅装饰。底部新增物品搜索框：命中的物品高亮，其余置灰。无需任何库依赖，直接可用。
+## Version: 20261127
 ## Author: Krowi_ExtendedVendorUI (originally Extended Vendor UI)
 ## SavedVariables: Krowi_ExtendedVendorUIDB
 ## AllowLoadGameType: mainline

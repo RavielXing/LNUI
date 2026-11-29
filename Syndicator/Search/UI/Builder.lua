@@ -1,4 +1,4 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 local function GetKeywordGroups()
@@ -81,7 +81,7 @@ local TermType = {
   ItemLevelEquals = 6,
   AuctionValueLess = 7,
   AuctionValueMore = 8,
-  --AuctionValueRange = 5,
+
   AuctionValueEquals = 9,
 }
 
@@ -119,8 +119,7 @@ local function GetComponent(text)
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueLess, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
   elseif text:match("^>%d+[gsc]$") then
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueMore, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
-  --[[elseif text:match("^%d+%-%d+$") then
-    return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueRange, {tonumber(text:match("^%d+")), tonumber(text:match("%d+$"))})]]
+
   elseif text:match("^=?%d+[gsc]$") then
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueEquals, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
   elseif text ~= "(" and text ~= ")" then
@@ -140,17 +139,16 @@ local function GetByIndex(root, index)
   end
 end
 
--- Convert a search term into the flattest possible tree of ComponentMixin[s]
 local function ProcessTerms(rawText)
   local tokens = {}
 
   do
-    rawText = rawText:gsub("^%s*(.-)%s*$", "%1") -- remove surrounding whitespace
-    -- Slightly changed parser from Search/CheckItem.lua
+    rawText = rawText:gsub("^%s*(.-)%s*$", "%1")
+
     local index = 1
     rawText = rawText:gsub("||", "|")
     while index < #rawText do
-      -- Find operators and any surrounding whitespace
+
       local opIndexStart, opIndexEnd, op = rawText:find("%s*([%~%&%|%(%)%!])%s*", index)
       if op then
         local lead = rawText:sub(index, opIndexStart - 1)
@@ -171,14 +169,14 @@ local function ProcessTerms(rawText)
 
   local root = GetComponent("|")
   local current = root
-  local index = {} --- Used to track level of nested position in tree
+  local index = {}
 
-  if #tokens == 1 and tokens[1] == "" then -- Nothing in the search term
+  if #tokens == 1 and tokens[1] == "" then
     return root
   end
 
   for _, t in ipairs(tokens) do
-    -- Unwrap any NOT, if they've had a component assigned
+
     while current.subType == OperatorType.Not and #current.value > 0 do
       table.remove(index)
       current = GetByIndex(root, index)
@@ -189,7 +187,7 @@ local function ProcessTerms(rawText)
 
     local c = GetComponent(t)
     if t == "(" then
-      -- Generic ANY for brackets, will get replaced later if needed
+
       c = GetComponent("|")
       c.brackets = true
       table.insert(current.value, c)
@@ -199,7 +197,7 @@ local function ProcessTerms(rawText)
       table.remove(index)
       current = GetByIndex(root, index)
     elseif t == "!" then
-      -- Start the NOT (only contains one component)
+
       if current == root and #root.value == 0 then
         root = c
       else
@@ -208,7 +206,7 @@ local function ProcessTerms(rawText)
       end
       current = c
     elseif t == "|" then
-      -- Replace the root with the current operator if there's no difference
+
       if current.subType == OperatorType.All and #current.value <= 1 then
         c.value = current.value
         c.brackets = current.brackets
@@ -221,7 +219,7 @@ local function ProcessTerms(rawText)
           root = c
         end
         current = c
-      -- Apply tighter binding of "&" over "|"
+
       elseif current.subType ~= OperatorType.Any then
         if #index == 0 then
           c.value = {root}
@@ -237,7 +235,7 @@ local function ProcessTerms(rawText)
         end
       end
     elseif t == "&" then
-      -- Replace the root with the current operator if there's no difference
+
       if current.subType == OperatorType.Any and #current.value <= 1 then
         c.value = current.value
         c.brackets = current.brackets
@@ -250,13 +248,13 @@ local function ProcessTerms(rawText)
           root = c
         end
         current = c
-      -- Apply looser binding of "&" over "|"
+
       elseif current.subType == OperatorType.Any then
         table.insert(c.value, table.remove(current.value))
         table.insert(current.value, c)
         table.insert(index, #current.value)
         current = c
-      -- Apply tighter binding of "&" over "|"
+
       elseif current.subType == OperatorType.Not then
         if #index == 0 then
           c.value = {root}
@@ -843,12 +841,12 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
   component.addingPosition = nil
 
   local index = self.index
-  self.Menu:Hide() -- Prevent menu generation
+  self.Menu:Hide()
   self.Menu:SetupMenu(function(_, rootDescription)
     rootDescription:CreateTitle(REPLACE)
     GetKeywordMenu(rootDescription, index, self.callbackRegistry, "Swap")
     rootDescription:CreateDivider()
-    ---@diagnostic disable-next-line: missing-parameter
+
     local wrapButton = rootDescription:CreateButton(addonTable.Locales.WRAP_WITH)
     GetOperatorMenu(wrapButton, index, self.callbackRegistry, "Wrap")
     rootDescription:CreateDivider()
@@ -869,7 +867,7 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
       self:SetAlpha(1)
     end)
   end)
-  self.Menu:Show() -- Restore menu generation for when clicked
+  self.Menu:Show()
 end
 
 local OperatorButtonMixin = {}
@@ -894,7 +892,7 @@ function OperatorButtonMixin:OnLoad()
 
   self.AddButton = CreateFrame("Button", nil, self, "UIPanelButtonTemplate")
   self.AddButton:SetSize(26, 24)
-  self.AddButton:SetFrameLevel(10000) -- Place above any input boxes
+  self.AddButton:SetFrameLevel(10000)
   self.AddButton.Icon = self.AddButton:CreateTexture(nil, "ARTWORK")
   self.AddButton.Icon:SetAtlas("Garr_Building-AddFollowerPlus")
   self.AddButton.Icon:SetSize(19, 19)
@@ -981,7 +979,7 @@ function OperatorButtonMixin:OnLoad()
   self.AddContextMenu = CreateFrame("DropdownButton", nil, self)
   self.AddContextMenu:SetAllPoints(self.AddButton)
   self.AddContextMenu:SetFrameStrata("LOW")
-  self.AddContextMenu:Hide() -- Prevent menu generation
+  self.AddContextMenu:Hide()
   self.AddContextMenu:SetupMenu(function(_, rootDescription)
     if self.index == nil then
       return
@@ -1010,7 +1008,7 @@ function OperatorButtonMixin:OnLoad()
       end
     end
   end)
-  self.AddContextMenu:Show() -- Restore menu generation for when clicked
+  self.AddContextMenu:Show()
   self.AddContextMenu:RegisterCallback("OnMenuClose", function()
     if not self.AddInput:IsVisible() then
       return
@@ -1155,12 +1153,12 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
   self.component.isAdding = false
 
   local index = self.index
-  self.Menu:Hide() -- Prevent menu generation
+  self.Menu:Hide()
   self.Menu:SetupMenu(function(_, rootDescription)
     rootDescription:CreateTitle(REPLACE)
     GetOperatorMenu(rootDescription, index, self.callbackRegistry, "Swap")
     rootDescription:CreateDivider()
-    ---@diagnostic disable-next-line: missing-parameter
+
     local wrapButton = rootDescription:CreateButton(addonTable.Locales.WRAP_WITH)
     GetOperatorMenu(wrapButton, index, self.callbackRegistry, "Wrap")
     if self.component.value[1] and (#index > 0 or self.component.value[1].type == RootType.Operator) then
@@ -1185,7 +1183,7 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
       self:SetAlpha(1)
     end)
   end)
-  self.Menu:Show() -- Restore menu generation for when clicked
+  self.Menu:Show()
 
   self:Resize()
 end
@@ -1430,7 +1428,6 @@ function Syndicator.Search.GetSearchBuilder(parent)
   return frame
 end
 
--- holder enforces the bounds of the search widget, should have height 30px
 function Syndicator.Search.GetSearchBuilderScrollable(holder, skinner)
   local scrollBox = CreateFrame("Frame", nil, holder, "WowScrollBox")
   local view = CreateScrollBoxLinearView()

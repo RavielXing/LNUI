@@ -1,3 +1,5 @@
+-- LfgService.lua
+
 BuildEnv(...)
 
 LfgService = Addon:NewModule('LfgService', 'AceEvent-3.0', 'AceBucket-3.0', 'AceHook-3.0')
@@ -301,7 +303,7 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     self.inSearch = false
     local applications = C_LFGList.GetApplications()
 
-    self.activityApps = self.activityApps or {}
+    self.activityApps = self.activityApps or {} --abyui 9.1.5 applications also in SearchResults
     table.wipe(self.activityApps)
 
     for _, id in ipairs(applications) do
@@ -470,6 +472,7 @@ function LfgService:Search(categoryId, baseFilter, activityId, advancedFilter, a
     if categoryId == 2 then
         filterVal = 1
     end
+
 
     local languages = C_LFGList.GetLanguageSearchFilter();
     self.searchBlocked = nil

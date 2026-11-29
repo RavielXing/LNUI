@@ -1,37 +1,8 @@
---[[
-    This file is part of Decursive.
-
-    Decursive (v 2.9.0-RC5) add-on for World of Warcraft UI
-    Copyright (C) 2006-2026 John Wellesz (Decursive AT 2072productions.com) ( http://www.2072productions.com/to/decursive.php )
-
-    Decursive is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    Decursive is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with Decursive.  If not, see <https://www.gnu.org/licenses/>.
-
-
-    Decursive is inspired from the original "Decursive v1.9.4" by Patrick Bohnet (Quu).
-    The original "Decursive 1.9.4" is in public domain ( www.quutar.com )
-
-    Decursive is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY.
-
-    This file was last updated on 2026-08-22T18:15:32Z
---]]
--------------------------------------------------------------------------------
 
 local addonName, T = ...;
--- big ugly scary fatal error message display function {{{
+
 if not T._FatalError then
--- the beautiful error popup : {{{ -
+
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
     button1 = "OK",
@@ -43,10 +14,10 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     hideOnEscape = 1,
     showAlert = 1,
     preferredIndex = 3,
-    }; -- }}}
+    };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
--- }}}
+
 if not T._LoadedFiles or not T._LoadedFiles["DCR_init.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (DCR_init.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
@@ -64,7 +35,6 @@ local icon    = LibStub("LibDBIcon-1.0");
 T._CatchAllErrors = 'LibQTip';
 local LibQTip = LibStub('LibQTip-1.0');
 
-
 T._CatchAllErrors = 'LibDataBroker';
 local LDB = LibStub("LibDataBroker-1.1"):NewDataObject("Decursive", {
         type = "launcher",
@@ -80,15 +50,10 @@ local LDB = LibStub("LibDataBroker-1.1"):NewDataObject("Decursive", {
 
 T._CatchAllErrors = false;
 
-
-
-
 local function ShowToolTip (frame)
     if not D.DcrFullyInitialized then
         return;
     end
-
-    --D:Debug("ShowToolTip called");
 
     local HeadFont = D:CreateLQTHFonts();
 
@@ -98,27 +63,19 @@ local function ShowToolTip (frame)
     tooltip:SetHeaderFont(HeadFont);
 
     local x, y;
-    -- 1
+
     x, y = tooltip:AddLine();
     tooltip:SetCell(x,y,'Decursive', HeadFont,"CENTER",2);
 
-    -- 2
-    --tooltip:AddLine(    ("|cFF00FF00%s|r: "):format(D.L["HLP_RIGHTCLICK"]),
-      --                      D.L["STR_OPTIONS"]);
-
-    -- 3
     tooltip:AddLine(    ("|cFF00FF00%s-%s|r: "):format(D.L["ALT"],      D.L["HLP_RIGHTCLICK"]),
                             D.L["BINDING_NAME_DCRSHOWOPTION"]);
 
-    -- 4
     tooltip:AddLine(    ("|cFF00FF00%s-%s|r: "):format(D.L["CTRL"],     D.L["HLP_LEFTCLICK"]),
                             D.L["BINDING_NAME_DCRPRSHOW"]);
 
-    -- 5
     tooltip:AddLine(    ("|cFF00FF00%s-%s|r: "):format(D.L["SHIFT"],    D.L["HLP_LEFTCLICK"]),
                             D.L["BINDING_NAME_DCRSKSHOW"]);
 
-    -- 6
     tooltip:AddLine(    ("|cFF00FF00%s-%s|r: " ):format(D.L["SHIFT"],   D.L["HLP_RIGHTCLICK"]),
                             D.L["BINDING_NAME_DCRSHOW"]);
 
@@ -153,10 +110,8 @@ local function ShowToolTip (frame)
         end
     end
 
-    -- Use smart anchoring code to anchor the tooltip to our frame
     tooltip:SmartAnchorTo(frame)
 
-    -- Show it
     tooltip:Show()
 
 end
@@ -169,10 +124,7 @@ LDB.OnLeave = function(frame)
     LibQTip:Release(frame.tooltip)
     frame.tooltip = nil
 
-    --D:Debug("Releasing tooltip");
 end
-
-
 
 function D:SetIcon (icon)
     LDB.icon = icon;

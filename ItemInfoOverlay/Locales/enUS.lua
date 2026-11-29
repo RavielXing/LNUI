@@ -127,6 +127,7 @@ L["equipmentSummary.style.transparent"] = "Transparent"
 L["equipmentSummary.title"] = "Equipment Summary"
 L["equipmentSummary.title.font"] = "Title Font"
 L["equipmentSummary.title.fontSize"] = "Title Font Size"
+L["item.uniqueness.embellished"] = "Embellished"--lnui
 L["itemInfoOverlay.bonding.boe"] = "BoE"
 L["itemInfoOverlay.bonding.btw"] = "BtW"
 L["itemInfoOverlay.bonding.wue"] = "WuE"

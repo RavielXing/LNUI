@@ -1,3 +1,4 @@
+
 local _, addon = ...
 
 local ALERT_MESSAGE = ERR_LFG_PROPOSAL_FAILED;

@@ -1,9 +1,3 @@
-------------------------------------------------------------
--- Portal.lua
---
--- Abin
--- 2012/1/25
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "MONK" then return end
 
@@ -46,4 +40,3 @@ button:HookMethod("OnEnterWorld", ApplySpell2)
 function button:OnSpellUpdate()
 	ApplySpell2()
 end
-

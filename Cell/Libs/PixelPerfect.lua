@@ -1,3 +1,4 @@
+
 local _, addon = ...
 addon.pixelPerfectFuncs = {}
 

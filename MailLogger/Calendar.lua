@@ -32,7 +32,7 @@ end
 function Addon:GetAvailableDate(IsFirst)
     AvailableDate = {}
     local filterName = Addon.Config.OnlyThisCharacter and Addon.Config.SelectName or nil
-    
+
     if #TradeLog > 0 then
         local lastValidYear, lastValidMonth, lastValidDay
         for i = 1, #TradeLog do
@@ -52,7 +52,7 @@ function Addon:GetAvailableDate(IsFirst)
                 end
             end
         end
-        
+
         if IsFirst then
             if lastValidYear then
                 Addon.SetYear, Addon.SetMonth, Addon.SetDay = lastValidYear, lastValidMonth, lastValidDay
@@ -90,7 +90,6 @@ function Addon:RefreshCalendar()
         end
     end
 end
-
 
 -- 創建日期按鈕
 local function CreateDateButton(index)

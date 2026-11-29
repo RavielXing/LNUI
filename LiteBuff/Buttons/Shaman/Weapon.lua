@@ -1,9 +1,5 @@
-------------------------------------------------------------
--- Weapon.lua
---
+
 -- 沐风
--- 2025/8/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
@@ -35,8 +31,6 @@ end
 button:SetFlyProtect("type1", "spell", "type2", "spell")
 RegisterWeaponByList()
 
-
 function button:OnSpellUpdate()
 	RegisterWeaponByList()
 end
-

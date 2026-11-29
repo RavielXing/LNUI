@@ -1,9 +1,5 @@
-------------------------------------------------------------
--- Totem.lua
---
+
 -- 沐风
--- 2025/8/13
-------------------------------------------------------------
 
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
 
@@ -49,4 +45,3 @@ function button:OnSpellUpdate()
 	RegisterTotemByList()
 	button:SetScrollable(spellList, "spell1")
 end
-

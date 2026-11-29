@@ -1,3 +1,4 @@
+
 BuildEnv(...)
 
 CreatePanel = Addon:NewModule(CreateFrame('Frame', nil, ManagerPanel), 'CreatePanel', 'AceEvent-3.0')
@@ -88,6 +89,7 @@ local function CreateViewBoard(self, panelWidth)
         end)
     end
 
+    --- frames
     local InfoWidget = CreateFrame('Frame', nil, ViewBoardWidget) do
         InfoWidget:SetPoint('TOPLEFT')
         InfoWidget:SetSize(panelWidth, 120)
@@ -260,6 +262,7 @@ local function CreateActivityOptions(self, panelWidth)
         end)
     end
 
+    --- options
     local ActivityOptions = UI:GetClass('TitleWidget'):New(CreateWidget) do
         ActivityOptions:SetPoint('TOPLEFT')
         ActivityOptions:SetSize(panelWidth, 96)
@@ -370,7 +373,7 @@ local function CreateTitleArea(self, CreateWidget, ActivityOptions)
 end
 
 local function CreateVoiceItemLevel(self, CreateWidget, panelWidth)
-
+    --- voice and item level
     local VoiceItemLevelWidget = UI:GetClass('TitleWidget'):New(CreateWidget) do
         VoiceItemLevelWidget:SetPoint('BOTTOMLEFT')
         VoiceItemLevelWidget:SetSize(panelWidth, 100)
@@ -450,7 +453,7 @@ local function CreateVoiceItemLevel(self, CreateWidget, panelWidth)
         UI:Embed(PrivateGroup, 'Tooltip')
         PrivateGroup:SetTooltip(LFG_LIST_PRIVATE_TOOLTIP)
     end
-
+	
 	local CrossFactionGroup = CreateFrame('CheckButton', nil, VoiceItemLevelWidget) do
         CrossFactionGroup:SetSize(22, 22)
         CrossFactionGroup:SetNormalTexture([[Interface\Buttons\UI-CheckBox-Up]])
@@ -465,7 +468,7 @@ local function CreateVoiceItemLevel(self, CreateWidget, panelWidth)
         CrossFactionGroup:SetNormalFontObject('GameFontHighlightSmall')
         CrossFactionGroup:SetHighlightFontObject('GameFontNormalSmall')
         CrossFactionGroup:SetDisabledFontObject('GameFontDisableSmall')
-
+		
 		local _, localizedFaction = UnitFactionGroup("player");		
         CrossFactionGroup:SetText(LFG_LIST_CROSS_FACTION:format(localizedFaction));
 		UI:Embed(CrossFactionGroup, 'Tooltip')
@@ -661,7 +664,7 @@ function CreatePanel:OnInitialize()
 	else
 		shortlang = 'CN'
 	end
-
+	
     local line = UI:GetClass('VerticalLine'):New(self) do
         line:SetPoint('TOPLEFT', self, 'TOPRIGHT', -3, 5)
         line:SetPoint('BOTTOMLEFT', self, 'BOTTOMRIGHT', -3, -5)
@@ -675,6 +678,8 @@ function CreatePanel:OnInitialize()
     local AutoInvite, StopAt, StopAtBox, StopAtLabel = CreateAutoInviteRow(self)
     local DisbandButton, CreateButton = CreateSummaryAndButtons(self, CreateWidget, TitleWidget, VoiceItemLevelWidget)
 
+
+    
     self.TitleBox = TitleBox
     self.QuestBanner = QuestBanner
     -- 标题框在暴雪页上的显示属性（单行、单行边框、提示字竖着居中），交还时照这个改回去。
@@ -838,14 +843,14 @@ function CreatePanel:UpdateControlState()
     self.KeystoneButton:SetEnabled(isLeader and not isCreated)
 
     self.PrivateGroup:SetEnabled(editable)
-
+		
 	self.CrossFactionGroup:SetEnabled(editable)    
-
+	
 	-- 任务、战场、自定义不能跨阵营：勾上“仅限本阵营”并禁用。
 	if activityItem then
 		local activityInfo = C_LFGList.GetActivityInfoTable(activityItem.activityId);
 		local categoryId = activityInfo and activityInfo.categoryID;	
-
+	
 		if categoryId == 6 or categoryId == 1 or categoryId == 8 then
 			self.CrossFactionGroup:SetChecked(true)
 			self.CrossFactionGroup:SetEnabled(false)
@@ -891,10 +896,10 @@ function CreatePanel:UpdateValueRanges(activityItem)
 	end
 	-- 某一档没数据时GetPersonalRatedInfo返回nil，直接塞给SetMinMaxValues会报错，走API.lua按0算的那个。
 	if IsRatedPvpActivity(activityItem and activityItem.activityId) then
-		if activityItem.activityId == 6 then
+		if activityItem.activityId == 6 then -- 2v2
 			self.Score:SetMinMaxValues(0, GetPlayerBracketPvPRating(1))
 		end
-		if activityItem.activityId == 7 then
+		if activityItem.activityId == 7 then -- 3v3
 			self.Score:SetMinMaxValues(0, GetPlayerBracketPvPRating(2))
 		end
 		if activityItem.activityId == 19 then -- 评级战场
@@ -911,13 +916,13 @@ function CreatePanel:InitProfile()
     end
 	local activityInfo = C_LFGList.GetActivityInfoTable(activityItem.activityId);
 	local categoryId = activityInfo and activityInfo.categoryID;	
-
+	
 	if categoryId ~= 6 and categoryId ~= 1 and categoryId ~= 8 then
 		-- 除了任务、战场、自定义，默认跨阵营。
 		self.CrossFactionGroup:SetChecked(false)
 		self.CrossFactionGroup:SetEnabled(true)
 	end
-
+	
     local activityId = activityItem.activityId
 
     local profile, voice = Profile:GetActivityProfile(activityItem.text, activityId)
@@ -1106,11 +1111,13 @@ function CreatePanel:CreateActivity()
 	if IsMythicPlusActivity(activityItem and activityItem.activityId) then
 		mScore = self.Score:GetNumber()
 	end
-
+	
 	if IsRatedPvpActivity(activityItem and activityItem.activityId) then
 		pScore = self.Score:GetNumber()
 	end
-
+	
+	
+	
     local activity = CurrentActivity:FromAddon({
         ActivityID = activityItem.activityId,
         QuestID = quest and quest.questID,
@@ -1330,7 +1337,7 @@ function CreatePanel:UpdateActivity()
     self.ActivityType:SetValue(activity:GetCode())
     self.GeneralPlaystyle:SetValue(activity:GetGeneralPlaystyle())
     self.ItemLevel:SetText(activity:GetItemLevel())
-
+	  
 	-- 大秘境分数0也是真值，写成a or b的话PvP挂牌的分数永远轮不到。
 	local score
 	if IsRatedPvpActivity(activity:GetActivityID()) then
@@ -1396,7 +1403,7 @@ function CreatePanel:UpdateActivityView()
 			local categoryInfo = C_LFGList.GetLfgCategoryInfo(categoryID);
 			separateRecommended = categoryInfo and categoryInfo.separateRecommended
 		end
-
+		
 		if separateRecommended and filters and bit.band(filters, Enum.LFGListFilter.Recommended) ~= 0 then
 			atlasName = 'groupfinder-background-'..(LFG_LIST_CATEGORY_TEXTURES[categoryID] or 'raids')..'-'..LFG_LIST_PER_EXPANSION_TEXTURES[LFGListUtil_GetCurrentExpansion()]
 		elseif separateRecommended and filters and bit.band(filters, Enum.LFGListFilter.NotRecommended) ~= 0 then

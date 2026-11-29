@@ -337,6 +337,10 @@ L["hide icon animation"] = "隱藏圖示動畫"
 L["Hide in Combat"] = "戰鬥中隱藏"
 L["Hide Placeholder Frames"] = "隱藏佔位框"
 L["Hide Raid Manager"] = "隱藏團隊管理員面板"
+L["Show Ping Marker"] = "顯示指示標記"
+L["Ping Marker Duration"] = "指示標記顯示秒數"
+L["Shows the ping marker on a pinged group member's frame"] = "隊友被 ping 時，在他的框上顯示 ping 標記"
+L["Blizzard's hidden raid frames keep running in the background while this is on"] = "開啟時，被隱藏的遊戲內建團隊框架會在背景持續運作"
 L["Hide Self"] = "隱藏自己"
 L["Hide tooltips for units"] = "隱藏單位的浮動提示資訊"
 L["hideDamager"] = "隱藏傷害輸出"
@@ -803,12 +807,15 @@ L["You can move it in Preview mode"] = "可以在 \"預覽\" 模式中移動它"
 L["You can't do that while in combat."] = "你不可以在戰鬥中這麼做。"
 L["You don't have permission to do this"] = "你沒有權限這樣做"
 
+-- fix from MiliUI: 分享按鈕不再自己開聊天輸入框
 L["Open the chat edit box first (press Enter), then click Share."] = "請先按 Enter 打開聊天輸入框，再按分享。"
 
+-- fix from MiliUI: 最大生命值降低
 L["Max Health Reduction"] = "最大生命值降低"
 L["Debuffs that lower maximum health, e.g. some dungeon trash."] = "把最大生命值壓低的減益效果，例如部分地城小怪。"
 L["The bar shortens by that share; the lost part takes this color."] = "血條會照比例縮短，少掉的那段畫成這個顏色。"
 
+-- fix from MiliUI: 除錯主控台
 L["Debug Console"] = "除錯主控台"
 L["Select All"] = "全選"
 L["Group"] = "群組"
@@ -821,6 +828,7 @@ L["toggle the debug console"] = "開關除錯主控台"
 L["aura display diagnostics (inspect, gate, test...)"] = "光環顯示除錯工具（inspect、gate、test…）"
 L["show this command list"] = "顯示這份指令清單"
 
+-- fix from MiliUI: 光環倒數的時間格式
 L["Duration Text Format"] = "持續時間文字格式"
 L["Minutes (%s)"] = "分鐘（%s）"
 L["Minutes:Seconds (%s)"] = "分:秒（%s）"

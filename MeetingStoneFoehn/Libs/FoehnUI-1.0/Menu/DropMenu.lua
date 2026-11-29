@@ -1,8 +1,8 @@
 -- 弹出菜单（下拉框的菜单、右键菜单）。一级菜单带着自己的各级子菜单（chain[1]是自己，chain[n]是第n级），
 -- 子菜单第一次用到时才建。样式两种：'MENU'是提示框那种细边（右键菜单），不写是对话框那种粗边（下拉框）。
-
+--
 -- 菜单表每一项的字段（都可选）：
-
+--   text、value、checkable、isNotRadio、checked、disabled、isTitle、isSeparator、hidden、fontObject
 --   hasArrow + menuTable：二级菜单（悬停展开）
 --   func(主人, 这一项, 菜单, 勾选态)：点了调；带confirm就先弹询问框（confirmInput给输入框宽度时弹输入框），
 --     确认后按弹窗的回调格式调func(是否确定, 输入的字, 主人, 这一项)；confirmKey、confirmDefault、confirmMaxBytes照传给弹窗

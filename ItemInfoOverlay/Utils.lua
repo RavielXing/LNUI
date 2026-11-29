@@ -517,13 +517,49 @@ local PRELOAD_UNIQUENESS_LINKS = {
 
 local UNIQUENESS_NAMES = {}
 
+-- 装备唯一分类名称兜底 (分类ID -> 本地化键)
+-- API 返回的分类名依赖物品数据已缓存, 客户端未缓存时为空;
+-- 预载链接只在登录时执行一次, 失败后不会再重试, 导致双唯一物品整条统计被跳过
+-- 512 = 美化 (Embellished, 分类上限 2)
+local UNIQUENESS_CATEGORY_NAME_KEYS = {
+    [512] = "item.uniqueness.embellished",--lnui
+}
+
+function Utils.GetUniquenessCategoryName(categoryID)--lnui
+    local name = UNIQUENESS_NAMES[categoryID]
+    if not name then
+        local key = UNIQUENESS_CATEGORY_NAME_KEYS[categoryID]
+        if key then
+            name = ItemInfoOverlay.Locale[key]
+        end
+    end
+    return name
+end
+
 function Utils.GetItemUniquenessByID(itemInfo)
     local id = C_Item.GetItemIDForItemInfo(itemInfo)
-    if DOUBLE_UNIQUENESS_DATABASE[id] and UNIQUENESS_NAMES[DOUBLE_UNIQUENESS_DATABASE[id][2]] then
-        return true, UNIQUENESS_NAMES[DOUBLE_UNIQUENESS_DATABASE[id][2]], DOUBLE_UNIQUENESS_DATABASE[id][1], DOUBLE_UNIQUENESS_DATABASE[id][2]
-    else
-        return C_Item.GetItemUniquenessByID(itemInfo)
+
+    if not id and type(itemInfo) == "string" then
+        -- 物品数据未缓存时 GetItemIDForItemInfo 可能返回空, 直接从链接解析
+        id = tonumber(itemInfo:match("item:(%d+)"))
     end
+
+    local doubleUniqueness = DOUBLE_UNIQUENESS_DATABASE[id]
+
+    if doubleUniqueness then
+        -- 双唯一物品: API 只能返回其中一个分类, 按数据库强制归类
+        -- 分类名缺失时用本地化名称兜底, 不再依赖 API 名称是否已预载--lnui
+        return true, Utils.GetUniquenessCategoryName(doubleUniqueness[2]), doubleUniqueness[1], doubleUniqueness[2]
+    end
+
+    local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = C_Item.GetItemUniquenessByID(itemInfo)
+
+    -- 顺带缓存分类名, 供双唯一物品等场景使用--lnui
+    if limitCategoryID and limitCategoryName then
+        UNIQUENESS_NAMES[limitCategoryID] = limitCategoryName
+    end
+
+    return isUnique, limitCategoryName, limitCategoryCount, limitCategoryID
 end
 
 function Utils.ItemCanEnchant(itemLevel, itemEquipLoc)

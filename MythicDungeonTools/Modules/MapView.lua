@@ -107,6 +107,7 @@ end
 
 function MDT:OnPan(cursorX, cursorY)
   local scrollFrame = MDTScrollFrame
+
   if scrollFrame.panning and not IsMouseButtonDown() then scrollFrame.panning = false end
   local scale = MDTMapPanelFrame:GetScale() / 1.5
   local deltaX = (scrollFrame.cursorX - cursorX) / scale
@@ -384,9 +385,11 @@ MDT.OnMouseUp = function(self, button)
 end
 
 function MDT:PingMap(x, y)
+
 end
 
 function MDT:SetPingOffsets(mapScale)
+
 end
 
 function MDT:SetCurrentSubLevel(sublevel)
@@ -411,6 +414,7 @@ function MDT:MakeMapTexture(frame)
     frame.scrollFrame = CreateFrame("ScrollFrame", "MDTScrollFrame", frame)
     frame.scrollFrame:ClearAllPoints()
     frame.scrollFrame:SetSize(sizex * db.scale, sizey * db.scale)
+
     frame.scrollFrame:SetAllPoints(frame)
 
     frame.scrollFrame:EnableMouseWheel(true)
@@ -445,12 +449,14 @@ function MDT:MakeMapTexture(frame)
       frame.mapPanelFrame = CreateFrame("frame", "MDTMapPanelFrame", nil)
       frame.mapPanelFrame:ClearAllPoints()
       frame.mapPanelFrame:SetSize(sizex * db.scale, sizey * db.scale)
+
       frame.mapPanelFrame:SetAllPoints(frame)
     end
 
     for i = 1, 12 do
       frame["mapPanelTile"..i] = frame.mapPanelFrame:CreateTexture("MDTmapPanelTile"..i, "BACKGROUND", nil, 0)
       frame["mapPanelTile"..i]:SetDrawLayer(canvasDrawLayer, 0)
+
       frame["mapPanelTile"..i]:SetSize(frame:GetWidth() / 4 + (5 * db.scale), frame:GetWidth() / 4 + (5 * db.scale))
     end
     frame.mapPanelTile1:SetPoint("TOPLEFT", frame.mapPanelFrame, "TOPLEFT", 0, 0)
@@ -473,10 +479,13 @@ function MDT:MakeMapTexture(frame)
         tile:SetDrawLayer(canvasDrawLayer, 5)
         tile:SetSize(frame:GetWidth() / 15, frame:GetWidth() / 15)
         if i == 1 and j == 1 then
+
           tile:SetPoint("TOPLEFT", frame.mapPanelFrame, "TOPLEFT", 0, 0)
         elseif j == 1 then
+
           tile:SetPoint("TOPLEFT", frame["largeMapPanelTile"..(i - 1)..j], "BOTTOMLEFT", 0, 0)
         else
+
           tile:SetPoint("TOPLEFT", frame["largeMapPanelTile"..i..(j - 1)], "TOPRIGHT", 0, 0)
         end
         tile:SetColorTexture(i / 10, j / 10, 0, 1)
@@ -598,11 +607,13 @@ function MDT:UpdateToDungeon(dungeonIdx, ignoreUpdateMap, init)
   MDT:CloseEnemyInfo()
   if not ignoreUpdateMap then MDT:UpdateMap() end
   MDT:ZoomMapToDefault()
+
   if db.currentPreset[db.currentDungeonIdx] == 1 then MDT:ColorPull() end
   MDT:RefreshSidebar()
 end
 
 MDT.zoneIdToDungeonIdx = {}
+
 local dungeonLocationsByZone = {}
 local autoSelectedZoneId
 
@@ -674,6 +685,7 @@ function MDT:CheckCurrentZone(init)
   if C_ChallengeMode.IsChallengeModeActive() then return end
   local dungeonIdx, zoneId, isSubzoneMatch = MDT:GetDungeonIdxForCurrentLocation()
   if not dungeonIdx or zoneId == autoSelectedZoneId then return end
+
   local isLatestSeason = tContains(MDT.dungeonSelectionToIndex[1] or {}, dungeonIdx)
   if not isSubzoneMatch and isWorldZone(zoneId) and not isLatestSeason then return end
   autoSelectedZoneId = zoneId
@@ -682,6 +694,7 @@ function MDT:CheckCurrentZone(init)
 end
 
 function MDT:SetMapSublevel(pull)
+
   local shouldResetZoom = false
   local lastSubLevel
   for enemyIdx, clones in pairs(db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.pulls[

@@ -129,6 +129,7 @@ L["equipmentSummary.style.transparent"] = "透明"
 L["equipmentSummary.title"] = "装备总览"
 L["equipmentSummary.title.font"] = "标题字体"
 L["equipmentSummary.title.fontSize"] = "标题文字大小"
+L["item.uniqueness.embellished"] = "美化"--lnui
 L["itemInfoOverlay.bonding.boe"] = "装绑"
 L["itemInfoOverlay.bonding.btw"] = "战团"
 L["itemInfoOverlay.bonding.wue"] = "战团"

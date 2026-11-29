@@ -1,4 +1,4 @@
----@class addonTableBaganator
+
 local addonTable = select(2, ...)
 
 local callback
@@ -146,7 +146,7 @@ function addonTable.CategoryViews.GetSectionButtonPool(parent)
       if button == "LeftButton" then
         local sectionToggled = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_SECTION_TOGGLED)
         sectionToggled[self.source] = not sectionToggled[self.source]
-        if IsShiftKeyDown() then -- Expand/collapse all children if Shift+Clicked
+        if IsShiftKeyDown() then
           local displayOrder = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER)
           local level = 0
           for i = tIndexOf(displayOrder, "_" .. self.source) + 1, #displayOrder do
@@ -222,7 +222,7 @@ function addonTable.CategoryViews.GetSectionButtonPool(parent)
             for _, button in ipairs(layout.buttons) do
               if button.BGR and button.BGR.matchesSearch and (button.BGR.contextMatch == nil or button.BGR.contextMatch) then
                 self.fadeAnimation:Play()
-                return -- done
+                return
               end
             end
           end

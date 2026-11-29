@@ -1,20 +1,3 @@
---[[
-	Localization.fr.lua
-		Translations for Dominos
-
-	French
---]]
--- French version (by Kubik of Vol'Jin) 2009-10-23
--- � = \195\160
--- � = \195\162
--- � = \195\167
--- � = \195\168
--- � = \195\169
--- � = \195\170
--- � = \195\174
--- � = \195\175
--- � = \195\180
--- � = \195\187
 
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'frFR')
 if not L then return end

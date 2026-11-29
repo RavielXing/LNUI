@@ -24,7 +24,6 @@ function AuctionatorEventBusMixin:Register(listener, eventNames)
   return self
 end
 
--- Assumes events have been registered exactly once
 function AuctionatorEventBusMixin:Unregister(listener, eventNames)
   for _, eventName in ipairs(eventNames) do
     local index = tIndexOf(self.registeredListeners[eventName], listener)

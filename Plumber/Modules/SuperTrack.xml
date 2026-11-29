@@ -6,13 +6,13 @@
 		<Size x="100" y="100"/>
 		<Layers>
 			<Layer level="BACKGROUND">
-				<Texture parentKey="Icon"> <!-- atlas="Navigation-Tracked-Icon" useAtlasSize="true" -->
+				<Texture parentKey="Icon"> 
 					<Size x="32" y="32"/>
 					<Anchors>
 						<Anchor point="CENTER"/>
 					</Anchors>
 				</Texture>
-				<Texture parentKey="Arrow"> <!-- useAtlasSize="true" hidden="true" -->
+				<Texture parentKey="Arrow"> 
 					<Size x="28" y="28"/>
 					<Anchors>
 						<Anchor point="CENTER" x="0" y="60"/>
@@ -33,7 +33,7 @@
 				</FontString>
 				<FontString parentKey="ETAText" inherits="GameFontNormalSmall" justifyH="CENTER" justifyV="TOP" hidden="true">
 					<Size x="0" y="0"/>
-					<!--Color r="1" g="1" b="1"/-->
+
 					<Anchors>
 						<Anchor point="TOP" relativeKey="$parent.DistanceText" relativePoint="BOTTOM" x="0" y="-2"/>
 					</Anchors>

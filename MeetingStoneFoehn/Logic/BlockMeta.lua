@@ -6,7 +6,7 @@ BuildEnv(...)
 -- 玩家自己填的备注在nt，按名字存（{ 名字 = 备注 }），不跟着下标走：名单插队、删人、归一重排都不会让备注错位，
 -- 老版本只认n/tm/kd，降级回去加人不会把备注挤歪。没写过备注的人不占地方，老存档没有nt就是没人写过。
 -- 跟名单同在IGNORE_LIST里：恢复全部默认设置保留整个IGNORE_LIST，备注跟着留。
--- 读名字一律走forEachName（遍历表），别写list.n[i]，按数字下标读拿不到。
+-- 读名字一律走orderedEntries（遍历表），别写list.n[i]，按数字下标读拿不到。
 -- DelBlocks是例外：它按下标重建整张表，靠fastListOK先确认数组是密的。
 -- 开头的BuildEnv别删：L只在插件命名空间里，跑在_G里一读L就报错，同一回调后面的动作全被打断。
 
@@ -100,15 +100,6 @@ local function entryAt(index)
         return nil
     end
     return e.name, e.index
-end
-
--- 下标用来取同一条的tm和kd。
-local function forEachName(fn)
-    local ordered = orderedEntries()
-    for i = 1, #ordered do
-        fn(ordered[i].name, ordered[i].index)
-    end
-    return #ordered
 end
 
 -- 时间记到分钟，压成yymmddhhmm十位，面板显示的那串能拼回来。
@@ -399,7 +390,7 @@ local function LogBlockResult(self, isNew, what, name)
 end
 
 -- set = {名字 = true}，面板一次可能勾掉一大片。
--- 直接按下标读n/tm/kd，别走forEachName：快照里的旧下标拿去查新数组会串行错位。
+-- 直接按下标读n/tm/kd，别走orderedEntries：快照里的旧下标拿去查新数组会串行错位。
 local function DelBlocks(self, set)
     local list = listOf()
     local names = type(list.n) == 'table' and list.n

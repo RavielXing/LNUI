@@ -1,7 +1,5 @@
 -- 主面板：窗口本体和左上角那颗眼睛按钮。三套tooltip在Tooltips.lua，方法还挂在MainPanel上。
 -- 顶上一串local是常用全局函数的别名，省得每次查_G。
-local math_floor = math.floor
-local math_min = math.min
 local pcall = pcall
 local format = format
 local tostring = tostring
@@ -159,6 +157,7 @@ function MainPanel:OnInitialize()
     PVEFrame:UnregisterEvent('AJ_PVE_LFG_ACTION')
     PVEFrame:UnregisterEvent('AJ_PVP_LFG_ACTION')
 
+
     self.GameTooltip = UI:GetClass('Tooltip'):New(self)
 end
 
@@ -186,3 +185,4 @@ function MainPanel:AJ_PVE_LFG_ACTION()
     Addon:ShowModule('MainPanel')
     MainPanel:SelectPanel(BrowsePanel)
 end
+
