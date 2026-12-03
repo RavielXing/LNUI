@@ -1,4 +1,3 @@
-
 local AddonName, Addon = ...
 
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -305,7 +304,6 @@ function ActionBar:ApplyPaging()
 end
 
 function ActionBar:LoadStateController()
-
     self:Execute(('PageLength = %d'):format(NUM_ACTIONBAR_BUTTONS))
 
     self:SetAttribute('_onstate-page', [[ self:RunAttribute('UpdateState') ]])
@@ -338,7 +336,6 @@ function ActionBar:UpdateOverrideBar()
 end
 
 function ActionBar:IsOverrideBar()
-
     return Addon.db.profile.possessBar == self.id
 end
 

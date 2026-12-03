@@ -2,7 +2,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/..\FrameXML\UI.xsd">
 
   <Script file="RSNavigationMixin.lua"/>
-
+  
   <Frame name="RSRightNavTemplate" mixin="RSNavigationMixin" virtual="true">
 		<Size>
 			<AbsDimension x="32" y="32"/>
@@ -39,7 +39,7 @@
 			<OnMouseDown method="OnNextMouseDown"/>
 		</Scripts>
 	</Frame>
-
+  
 	<Frame name="RSLeftNavTemplate" mixin="RSNavigationMixin" virtual="true">
 		<Size>
 			<AbsDimension x="32" y="32"/>
@@ -75,5 +75,5 @@
 			<OnMouseDown method="OnPreviousMouseDown"/>
 		</Scripts>
 	</Frame>
-
+  
 </Ui>

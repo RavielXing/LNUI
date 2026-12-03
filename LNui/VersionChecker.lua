@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 625
+    local version = 627
     local minVersion = 1.0
 
     local function InitDB()
@@ -244,20 +244,28 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年11月29日更新内容][625版]：|r
-1.下拉菜单增强(!tdDropDown)升级到20261127
-|cff959697  -- 新增支持“发布制造订单”界面|r
-2.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261127
-|cff959697  -- 新增“搜索物品”功能|r
-3.老农聊天条(LNuiChat)升级到20261126
-4.背包增强插件(Baganator)升级到870
-5.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.9
-6.Cell团队框架(Cell)升级到319_MiliUI
-7.全职业天赋汇总(MurlokExport) 升级到20261128.061129
-8.大米路线规划(MythicDungeonTools)升级到6.3.35
-9.便捷小工具插件(Plumber)升级到1.9.7-g
-10.老农插件中心(!!!163UI!!!)升级到20261128
-11.集合石(MeetingStoneFoehn)升级到2.2.0
+        content:SetText([[|cff19CCF9[2026年12月3日更新内容][627版]：|r
+1.拍卖小助手(Auctionator)升级到358
+2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.10
+3.幻化装备提示(CanIMogIt)升级到12.1.5-3
+4.Cell团队框架(Cell)升级到321_MiliUI
+5.冷却管理器(Coolinator)升级到179
+6.多米诺动作条(Dominos)升级到12.1.2
+7.坐骑收集增强(MountJournalEnhanced)升级到2.57.0
+8.全职业天赋汇总(MurlokExport) 升级到20261202.195908
+9.装备比较评分(Pawn)升级到2.14.11
+10.姓名板助手(Platynator)升级到552
+11.任务导航线(WaypointUI)升级到1.7.6
+12.任务指南(BtWQuests)升级到2.71.0
+13.地图标记(HandyNotes)各模块升级到177
+14.大米战利品查询(KeystoneLoot)升级到2.19.2
+15.背包物品同步(Syndicator)升级到294
+16.游戏界面移动(BlizzMove)升级到3.8.9
+17.集合石(MeetingStoneFoehn)升级到2.2.2
+18.稀有精英探测(RareScanner)升级到12.1.7.1
+19.属性统计提示(StatDiminishing)升级到1.10
+20.家宅装饰清单，HousingCodex替换HomeBound
+|cff959697  -- Interface\AddOns里，如有 HomeBound 文件夹，请删除|r
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

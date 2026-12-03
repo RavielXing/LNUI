@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r Platynator
-## Title-zhCN:|cff19CCF9[LNui][界面]|r 姓名板助手
-## Title-zhTW:|cff19CCF9[LNui][界面]|r 姓名板助手
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Platynator
+## Title-zhCN:|cff19CCF9[老农整合包]|r 姓名板助手
+## Title-zhTW:|cff19CCF9[老農整合包]|r 姓名板助手
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Platynator\Assets\logo.tga
-## Category: 界面
-## Category-zhCN: 界面
-## Category-zhTW: 界面
-## Version: 550
+## Category: 界面增强
+## Category-zhCN: 界面增强
+## Category-zhTW: 介面增強
+## Version: 552
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
@@ -76,6 +76,7 @@ Display/RaidMarker.lua
 Display/PvPMarker.lua
 Display/FactionMarker.lua
 Display/BossMarker.lua
+Display/ClassMarker.lua
 Display/Widgets.lua
 
 API/Main.lua
@@ -84,11 +85,16 @@ Design.lua
 Assets.lua
 AssetsLegacy.lua
 
+Designer/WidgetsConfiguration.lua
+Designer/ColorsConfiguration.lua
+Designer/AddWidgetsList.lua
+Designer/GenerateOptions.lua
+Designer/GenerateWidgets.lua
+Designer/CreateFixedWidgets.lua
+Designer/UpdateWidgetPoints.lua
+Designer/Main.lua
+
 CustomiseDialog/Components.lua
-CustomiseDialog/ColorsConfiguration.lua
-CustomiseDialog/AddWidgetsList.lua
-CustomiseDialog/WidgetsConfiguration.lua
-CustomiseDialog/Designer.lua
 CustomiseDialog/ImportDialog.lua
 CustomiseDialog/ImportExport.lua
 CustomiseDialog/StyleSelection.lua

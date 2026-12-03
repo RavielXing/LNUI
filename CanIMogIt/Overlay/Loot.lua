@@ -1,3 +1,4 @@
+
 function LootFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -32,6 +33,7 @@ local LOOT_ITEM_PUSHED_MULTIPLE_PATTERN = LOOT_ITEM_PUSHED_SELF_MULTIPLE:gsub("%
 local PLAYER_NAME = UnitName("player")
 
 local function ChatMessageLootEvent(event, message, _, _, _, target)
+
     if event ~= "CHAT_MSG_LOOT" then return end
     if not target then return end
     local player_name = strsplit("-", target)

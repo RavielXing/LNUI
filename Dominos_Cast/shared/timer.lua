@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 local LSM = LibStub('LibSharedMedia-3.0')
 local TimerBorder = Addon.TimerBorder
@@ -32,7 +31,6 @@ local function roundToPixels(region, ...)
 end
 
 function TimerMixin:CreateParts()
-
     self:SetMouseMotionEnabled(false)
     self:SetMouseClickEnabled(false)
 
@@ -57,7 +55,6 @@ function TimerMixin:CreateParts()
     self.background = background
 
     local borderEdge = CreateFrame('Frame', nil, content, 'BackdropTemplate')
-
     borderEdge:SetFrameLevel(fill:GetFrameLevel() + 2)
     self.borderEdge = borderEdge
 

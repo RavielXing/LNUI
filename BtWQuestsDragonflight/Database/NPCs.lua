@@ -1,3 +1,4 @@
+
 BtWQuestsDatabase:AddNPCsTable({
     [2846] = {
         name = "Blixrez Goodstitch",

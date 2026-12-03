@@ -11,17 +11,11 @@ local function HasFlag(state, flag)
 end
 
 local DRAG_FRAME_STATE = {
-
     DEFAULT = 0,
-
     HIDDEN = 1,
-
     FOCUSED = 2,
-
     ANCHORED = 4,
-
     PREVIEW = 8,
-
     KEYBOARD_MOVEMENT = 16
 }
 
@@ -38,7 +32,6 @@ local FRAME_STRATA_LEVELS = {
 local BACKGROUND_OPACITY = 0.5
 
 local BACKGROUND_COLORS = {
-
     [DRAG_FRAME_STATE.DEFAULT] = CreateColor(0.067, 0.251, 0.475, BACKGROUND_OPACITY),
 
     [DRAG_FRAME_STATE.ANCHORED] = CreateColor(0.027, 0.11, 0.204, BACKGROUND_OPACITY),
@@ -52,7 +45,6 @@ local BACKGROUND_COLORS = {
 
 setmetatable(BACKGROUND_COLORS, {
     __index = function(t, k)
-
         if HasFlag(k, DRAG_FRAME_STATE.PREVIEW) then
             return t[DRAG_FRAME_STATE.PREVIEW]
         end
@@ -78,7 +70,6 @@ local BORDER_THICKNESS = 2
 local BORDER_OPACITY = 0.8
 
 local BORDER_COLORS = {
-
     [DRAG_FRAME_STATE.DEFAULT] = CreateColor(0.067, 0.455, 0.475, BACKGROUND_OPACITY),
 
     [DRAG_FRAME_STATE.FOCUSED] = CreateColor(0.102, 0.706, 0.737, BORDER_OPACITY)
@@ -86,7 +77,6 @@ local BORDER_COLORS = {
 
 setmetatable(BORDER_COLORS, {
     __index = function(t, k)
-
         if HasFlag(k, DRAG_FRAME_STATE.FOCUSED) then
             return t[DRAG_FRAME_STATE.FOCUSED]
         end
@@ -123,7 +113,6 @@ function DragFrame:Create(parent)
 end
 
 function DragFrame:OnLoad(parent)
-
     self.frame  = CreateFrame('Button', nil, parent)
     self.frame:EnableKeyboard(false)
     self.frame:Hide()
@@ -238,7 +227,6 @@ function DragFrame:OnKeyDown(key)
         elseif IsKeyInSet(key, GetBindingKey('MOVEBACKWARD')) then
             self:NudgeFrame(0, -KEYBOARD_MOVEMENT_INCREMENT)
             handled = true
-
         elseif IsKeyInSet(key, GetBindingKey('STRAFELEFT'), GetBindingKey('TURNLEFT')) then
             self:NudgeFrame(-KEYBOARD_MOVEMENT_INCREMENT, 0)
             handled = true

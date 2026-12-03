@@ -1,5 +1,4 @@
-﻿
-local VgerCoreThisVersion = 1.24
+﻿local VgerCoreThisVersion = 1.25
 
 local InitializeOrUpgrade = (not VgerCore) or (not VgerCore.Version) or (VgerCore.Version < VgerCoreThisVersion)
 
@@ -31,6 +30,7 @@ VgerCore.IsWarWithinOrLater = BuildNumber >= 110000
 VgerCore.IsMidnight = BuildNumber >= 120000 and BuildNumber < 130000
 VgerCore.IsMidnightOrLater = BuildNumber >= 120000
 
+VgerCore.SecretRestrictions = VgerCore.IsMidnightOrLater or VgerCore.IsForever
 VgerCore.DeathKnightsExist = VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists or VgerCore.IsDraenorOrLater
 VgerCore.MonksExist = VgerCore.IsMists or VgerCore.IsDraenorOrLater
 VgerCore.DemonHuntersExist = VgerCore.IsLegionOrLater
@@ -132,7 +132,6 @@ function VgerCore.BigMessage(Text)
 end
 
 function VgerCore.Assert(Condition, Message)
-
 	if not Condition then VgerCore.Fail(Message) end
 end
 
@@ -207,7 +206,6 @@ function VgerCore.ExecuteChatCommand(Command)
 end
 
 function VgerCore.RunMacro(MacroName)
-
 	local _, _, Script, _ = GetMacroInfo(MacroName)
 	if not Script then return false end
 
@@ -309,14 +307,12 @@ function VgerCore.ThrottleDelayCore(Duration, Immediate, Func, arg1)
 	end
 	local Throttled = function()
 		if (not Immediate) or (ThrottleUntil ~= nil and GetTime() < ThrottleUntil) then
-
 			if not WasThrottled then
 				if ThrottleUntil == nil then ThrottleUntil = GetTime() + Duration end
 				C_Timer.After(Duration, TimerCallback)
 				WasThrottled = true
 			end
 		else
-
 			ThrottleUntil = GetTime() + Duration
 			Func()
 		end

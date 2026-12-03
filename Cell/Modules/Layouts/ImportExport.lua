@@ -220,6 +220,9 @@ function F.ShowLayoutExportFrame(layoutName, layoutTable)
     textArea.eb:SetFocus(true)
 end
 
+---@param layoutString string
+---@param overwriteExisting boolean whether to overwrite existing layout with the same name
+---@return boolean success
 function Cell.ImportLayout(layoutString, overwriteExisting)
     local version, name, data = string.match(layoutString, "^!CELL:(%d+):LAYOUT:(.+)!(.+)$")
     version = tonumber(version)

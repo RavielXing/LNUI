@@ -134,13 +134,17 @@ function ApplicantFilterPanel:Create()
     end
 
     local panel = CreateFrame('Frame', nil, ManagerPanel, 'SimplePanelTemplate')
-    panel:SetPoint('TOPLEFT', MainPanel, 'TOPRIGHT', 0, -5)
+    -- SimplePanelTemplate 的边比主窗低一截，上沿补3才跟主窗上边框齐；只锚上边，高度变了只动底边。
+    panel:SetPoint('TOPLEFT', MainPanel, 'TOPRIGHT', 0, 3)
     panel:SetFrameLevel(ManagerPanel:GetFrameLevel() + 20)
     panel:EnableMouse(true)
     panel:Hide()
 
     local closeButton = CreateFrame('Button', nil, panel, 'UIPanelCloseButton')
     closeButton:SetPoint('TOPRIGHT', 0, -1)
+    -- 模板里边框（NineSlice）写死500层、关闭按钮510层。面板建出来以后又往上抬了将近20层，已经建好的边框跟着抬过了510，
+    -- 后建的关闭按钮还是510，就被边框压住一角。按边框实际的层数放到它上面一层。
+    closeButton:SetFrameLevel(panel.NineSlice:GetFrameLevel() + 1)
 
     local title = panel:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
     title:SetPoint('TOPLEFT', 5, -10)

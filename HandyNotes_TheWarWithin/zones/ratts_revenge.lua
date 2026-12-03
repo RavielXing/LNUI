@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -58,6 +59,34 @@ local theWardensCourt = ns.maps[710] or
 local vaultOfTheWardens = ns.maps[711] or
                               Map({id = 711, settings = false, secret = true})
 
+local wakingShores = ns.maps[2022] or Map({id = 2022, settings = false})
+local valdrakken = ns.maps[2112] or Map({id = 2112, settings = false})
+local forbiddenReach = ns.maps[2151] or Map({id = 2151, settings = false})
+
+local suramar = ns.maps[680] or Map({id = 680, settings = false})
+
+local suramarRoute = {
+    82506740, 72406380, 71756560, 67705815, 66005825, 64705760, 62605455,
+    56405060, 52204980, 46405060, 41405200, 36904610, 35904785, 33904935,
+    32604680, 26605080, 24205560, 23205760, 22606500
+}
+local azsunaRoute = {
+    67101730, 66601840, 66601980, 66002100, 66202180, 65402320, 65002400,
+    63402980, 63203280, 59003680, 58003800, 58203860, 58604160, 58404180,
+    57804280
+}
+
+local SetFocus = Map.SetFocus
+function Map:SetFocus(node, coord, state, hover)
+    SetFocus(self, node, coord, state, hover)
+    if hover then return end
+    if self == suramar and coord == 82506740 then
+        SetFocus(azsuna, azsuna.nodes[57804280], 57804280, state, false)
+    elseif self == azsuna and coord == 57804280 then
+        SetFocus(suramar, suramar.nodes[82506740], 82506740, state, false)
+    end
+end
+
 local TORCH = ns.requirement.Toy(208092)
 
 local RattsRevenge = Class('RattsRevenge', Node, {
@@ -65,6 +94,21 @@ local RattsRevenge = Class('RattsRevenge', Node, {
     scale = 2,
     group = ns.groups.RATTS_REVENGE
 })
+
+function RattsRevenge:IsCompleted()
+    if self.achievement then
+        local completed = select(4, GetAchievementInfo(self.achievement))
+        return completed and true or false
+    end
+    return Node.IsCompleted(self)
+end
+
+function RattsRevenge.getters:rlabel()
+    if not self.quest and not self.achievement and
+        not rawget(self, 'IsCompleted') then return nil end
+    if not self:IsCompleted() then return Red(L['incomplete']) end
+    return Green(L['completed'])
+end
 
 ungoroCrater.nodes[44550798] = RattsRevenge({
     label = '{item:228941}',
@@ -78,17 +122,17 @@ dornogal.nodes[55022896] = RattsRevenge({
     label = '{npc:230042}',
     note = L['carefully_penned_note'],
     quest = 84684,
-    rewards = {Item({item = 228934, bag = true})},
-    rlabel = Gray('1/5')
+    rlabel = Gray('1/5'),
+    rewards = {Item({item = 228934, bag = true})}
 })
 
 azjKahet.nodes[69339332] = RattsRevenge({
     label = '{item:228935}',
     note = L['unfinished_note'],
-    pois = {Entrance({68789326})},
     quest = 84684,
+    rlabel = Gray('2/5'),
     rewards = {Item({item = 228935, bag = true})},
-    rlabel = Gray('2/5')
+    pois = {Entrance({68789326})}
 })
 
 cityOfThreads.nodes[31502076] = RattsRevenge({
@@ -96,26 +140,26 @@ cityOfThreads.nodes[31502076] = RattsRevenge({
     note = L['hastily_scrawled_note'],
     parent = azjKahet,
     quest = 84684,
-    rewards = {Item({item = 228936, bag = true})},
-    rlabel = Gray('3/5')
+    rlabel = Gray('3/5'),
+    rewards = {Item({item = 228936, bag = true})}
 })
 
 hallowfall.nodes[50728663] = RattsRevenge({
     label = '{item:228937}',
     note = L['water_resistant_note'],
-    pois = {Entrance({49048542})},
     quest = 84684,
+    rlabel = Gray('4/5'),
     rewards = {Item({item = 228937, bag = true})},
-    rlabel = Gray('4/5')
+    pois = {Entrance({49048542})}
 })
 
 azjKahet.nodes[56381746] = RattsRevenge({
     label = '{item:228938}',
     note = L['peculiar_gem_note'],
-    pois = {Entrance({55121888})},
     quest = 84684,
+    rlabel = Gray('5/5'),
     rewards = {Item({item = 228938, bag = true})},
-    rlabel = Gray('5/5')
+    pois = {Entrance({55121888})}
 })
 
 deadwindPass.nodes[46766907] = RattsRevenge({
@@ -234,8 +278,8 @@ karazhanCatacombs.nodes[51187830] = RattsRevenge({
     label = L['astral_soup_label'],
     note = L['astral_rewards_note'],
     quest = HATE_QUESTS,
-    rewards = {Item({item = 228965, bag = true})},
-    rlabel = Gray('1/2')
+    rlabel = Gray('1/2'),
+    rewards = {Item({item = 228965, bag = true})}
 })
 
 karazhanCatacombs.nodes[48187996] = RattsRevenge({
@@ -243,9 +287,9 @@ karazhanCatacombs.nodes[48187996] = RattsRevenge({
     label = L['astral_chest_label'],
     note = L['astral_rewards_note'],
     quest = HATE_QUESTS,
-    rewards = {Toy({item = 228966})},
     requires = ns.requirement.Item(228965),
-    rlabel = Gray('2/2')
+    rlabel = Gray('2/2'),
+    rewards = {Toy({item = 228966})}
 })
 
 local PieceOfHate = Class('PieceOfHate', Item, {item = 228967})
@@ -262,8 +306,8 @@ for num, machine in ipairs(CODE_MACHINES) do
         note = machine.note,
         quest = machine.quest,
         requires = ns.requirement.Spell(463749),
-        rewards = {PieceOfHate()},
-        rlabel = Gray(num .. '/9')
+        rlabel = Gray(num .. '/9'),
+        rewards = {PieceOfHate()}
     })
 end
 
@@ -272,8 +316,8 @@ local SlotMachine = Class('SlotMachine', RattsRevenge, {
     label = L['slot_machine_label'],
     quest = 84786,
     requires = ns.requirement.Spell(463749),
-    rewards = {PieceOfHate()},
-    rlabel = Gray('9/9')
+    rlabel = Gray('9/9'),
+    rewards = {PieceOfHate()}
 })
 
 function SlotMachine.getters:note()
@@ -326,6 +370,8 @@ ohn.nodes[84402500] = RattsRevenge({
 azsuna.nodes[65604880] = RattsRevenge({
     label = '{npc:91079}',
     note = format(L['vashti_note'], C_CurrencyInfo.GetCoinTextureString(5000000)),
+    quest = 84780,
+    rewards = {Item({item = 228987, bag = true})},
     pois = {
         POI({66002220}),
         Path({
@@ -333,9 +379,7 @@ azsuna.nodes[65604880] = RattsRevenge({
             63202980, 63403120, 63403320, 64203500, 65203640, 65603680,
             66203940, 66404040, 66604300, 66604500, 66404660, 65804820, 65604880
         })
-    },
-    quest = 84780,
-    rewards = {Item({item = 228987, bag = true})}
+    }
 })
 
 westernPlaguelands.nodes[52048304] = RattsRevenge({
@@ -348,9 +392,9 @@ local JeremyFeasel = Class('JeremyFeasel', RattsRevenge, {
     label = '{npc:232048}',
     location = L['zarhym_note'],
     parent = 554,
-    pois = {Entrance({43074129})},
     quest = 84781,
-    rewards = {Item({item = 228995, quest = 84781})}
+    rewards = {Item({item = 228995, quest = 84781})},
+    pois = {Entrance({43074129})}
 })
 
 function JeremyFeasel.getters:note()
@@ -481,9 +525,9 @@ azsuna.nodes[45978406] = OwlOfTheWatchers()
 theWardensCourt.nodes[18907747] = RattsRevenge({
     label = '{item:229046}',
     note = L['sentry_statue_note'],
-    pois = {Entrance({21807747})},
     quest = 84823,
-    rewards = {Item({item = 229046, bag = true})}
+    rewards = {Item({item = 229046, bag = true})},
+    pois = {Entrance({21807747})}
 })
 
 vaultOfTheWardens.nodes[60694836] = RattsRevenge({
@@ -625,7 +669,6 @@ end
 azjKahet.nodes[56151797] = RattsRevenge({
     label = L['decryption_console_label'],
     note = L['ak_decryption_console_note'],
-    pois = {Entrance({55121888})},
     quest = 84854,
     questDeps = 84837,
     requires = {
@@ -635,7 +678,89 @@ azjKahet.nodes[56151797] = RattsRevenge({
     rewards = {
         Achievement({id = 40967, oneline = true}),
         Mount({item = 229348, id = 1943})
+    },
+    pois = {Entrance({55121888})}
+})
+
+wakingShores.nodes[66207020] = RattsRevenge({
+    label = '{npc:182086}',
+    note = L['oddsight_hek_note'],
+    quest = 93688,
+    requires = ns.requirement.Item(200638),
+    rewards = {Item({item = 260522})},
+    pois = {
+        POI({
+            19403630,
+            label = '{npc:197531}',
+            icon = 970822,
+            scale = 2.5
+        })
     }
+})
+
+valdrakken.nodes[40007820] = RattsRevenge({
+    label = '{npc:197973}',
+    note = L['oddsight_papa_note'],
+    quest = 93688,
+    requires = ns.requirement.Item(260522),
+    rewards = {Item({item = 260532})}
+})
+
+forbiddenReach.nodes[29804750] = RattsRevenge({
+    label = '{npc:184166}',
+    note = L['multiple_spawns'] .. '\n\n' .. L['oddsight_tono_note'],
+    quest = 93688,
+    requires = ns.requirement.Item(260532),
+    rewards = {Item({item = 260533})},
+    pois = {
+        POI({
+            35304070, 37402320, 41303800, 54404640, 54605540, 62706140,
+            63905070, 73903760
+        })
+    }
+})
+
+hallowfall.nodes[33205460] = RattsRevenge({
+    label = '{npc:255888}',
+    note = L['radiant_singer_note'],
+    quest = 93764,
+    achievement = 61516,
+    requires = ns.requirement.Item(260533),
+    rewards = {Achievement({id = 61516, oneline = true})}
+})
+
+suramar.nodes[82506740] = RattsRevenge({
+    label = L['felcyclist_lily_label'],
+    note = L['felcyclist_lily_note'],
+    quest = 93765,
+    requires = TORCH,
+    pois = {Path(suramarRoute)}
+})
+
+azsuna.nodes[57804280] = RattsRevenge({
+    label = '{npc:88097}',
+    note = L['felcyclist_golk_note'],
+    quest = 93765,
+    rewards = {
+        Item({item = 262559}),
+        Item({item = 262432})
+    },
+    pois = {Path(azsunaRoute)}
+})
+
+karazhanCatacombs.nodes[68502090] = RattsRevenge({
+    label = L['felcyclist_footlocker_label'],
+    note = L['felcyclist_footlocker_note'],
+    requires = {
+        ns.requirement.Spell(1266536),
+        ns.requirement.Spell(463749),
+        ns.requirement.Item(262559)
+    },
+    rewards = {Item({item = 262561})},
+    IsCompleted = function(self)
+        if ns.PlayerHasItem(262561) then return true end
+        return Node.IsCompleted(self)
+    end
 })
 
 local function getOrbCoordinates()
@@ -648,23 +773,27 @@ end
 
 local OrbNode = Class('OrbNode', RattsRevenge)
 
-function OrbNode.getters:rlabel()
-    if not self.quest then return Red(L['incomplete']) end
+function OrbNode:IsOrbCompleted()
+    if self.achievement then
+        local completed = select(4, GetAchievementInfo(self.achievement))
+        return completed and true or false
+    end
+    if not self.quest then return false end
     for i, quest in ipairs(self.quest) do
         if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
-            return Red(L['incomplete'])
+            return false
         end
     end
+    return true
+end
+
+function OrbNode.getters:rlabel()
+    if not self:IsOrbCompleted() then return Red(L['incomplete']) end
     return Green(L['completed'])
 end
 
 function OrbNode.getters:icon()
-    if not self.quest then return 'peg_rd' end
-    for i, quest in ipairs(self.quest) do
-        if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
-            return 'peg_rd'
-        end
-    end
+    if not self:IsOrbCompleted() then return 'peg_rd' end
     return 'peg_gn'
 end
 
@@ -724,6 +853,28 @@ local ORBS = {
             Achievement({id = 40967, oneline = true}),
             Mount({item = 229348, id = 1943})
         }
+    },
+    [9] = {
+        label = L['orb_10_label'],
+        note = L['orb_10_note'],
+        quest = 93688,
+        rewards = {Item({item = 260533})}
+    },
+    [8] = {
+        label = L['orb_11_label'],
+        note = L['orb_11_note'],
+        quest = 93764,
+        achievement = 61516,
+        rewards = {Achievement({id = 61516, oneline = true})}
+    },
+    [7] = {
+        label = L['orb_12_label'],
+        note = L['orb_12_note'],
+        quest = 93765,
+        rewards = {
+            Item({item = 262559}),
+            Item({item = 262432})
+        }
     }
 }
 
@@ -736,9 +887,10 @@ for i = 1, 12 do
             label = orb.label,
             minimap = false,
             note = orb.note,
-            pois = {POI({poi}), Path({coordinates, poi})},
             quest = orb.quest,
-            rewards = orb.rewards or nil
+            achievement = orb.achievement,
+            rewards = orb.rewards or nil,
+            pois = {POI({poi}), Path({coordinates, poi})}
         })
     end
 end

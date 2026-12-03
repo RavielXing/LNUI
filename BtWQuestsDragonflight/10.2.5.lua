@@ -46,7 +46,7 @@ Database:AddChain(Chain.SeedsOfRenewal, {
             id = 187678,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -54,7 +54,7 @@ Database:AddChain(Chain.SeedsOfRenewal, {
             id = 78643,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -62,7 +62,7 @@ Database:AddChain(Chain.SeedsOfRenewal, {
             id = 78863,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
@@ -134,7 +134,7 @@ Database:AddChain(Chain.GilneasReclamation, {
             },
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -154,7 +154,7 @@ Database:AddChain(Chain.GilneasReclamation, {
             },
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -162,14 +162,14 @@ Database:AddChain(Chain.GilneasReclamation, {
             id = 78180,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 78181,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -177,7 +177,7 @@ Database:AddChain(Chain.GilneasReclamation, {
             id = 78182,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -185,14 +185,14 @@ Database:AddChain(Chain.GilneasReclamation, {
             id = 78184,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 78183,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -200,7 +200,7 @@ Database:AddChain(Chain.GilneasReclamation, {
             id = 78185,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -208,14 +208,14 @@ Database:AddChain(Chain.GilneasReclamation, {
             id = 78187,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 78186,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -223,7 +223,7 @@ Database:AddChain(Chain.GilneasReclamation, {
             id = 78188,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -231,7 +231,7 @@ Database:AddChain(Chain.GilneasReclamation, {
             id = 78189,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -279,7 +279,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 405593,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -287,7 +287,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 77325,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -296,7 +296,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             embed = true,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
@@ -304,7 +304,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = BtWQuests.Constant.Chain.Dragonflight.Embed02,
             embed = true,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -312,7 +312,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 77327,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -320,7 +320,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 76217,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -328,7 +328,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 76241,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -336,7 +336,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 76242,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -344,7 +344,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 77328,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -352,7 +352,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 79223,
             x = 0,
             connections = {
-                1, 2, 3, 4,
+                1, 2, 3, 4, 
             },
         },
         {
@@ -361,7 +361,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             embed = true,
             x = -3,
             connections = {
-                4,
+                4, 
             },
         },
         {
@@ -369,7 +369,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = BtWQuests.Constant.Chain.Dragonflight.Embed05,
             embed = true,
             connections = {
-                3,
+                3, 
             },
         },
         {
@@ -377,7 +377,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = BtWQuests.Constant.Chain.Dragonflight.Embed03,
             embed = true,
             connections = {
-                2,
+                2, 
             },
         },
         {
@@ -385,7 +385,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = BtWQuests.Constant.Chain.Dragonflight.Embed06,
             embed = true,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -393,7 +393,7 @@ Database:AddChain(Chain.AzerothianArchives, {
             id = 79231,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -432,7 +432,7 @@ Database:AddChain(Chain.Embed01, {
             id = 208355,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -440,7 +440,7 @@ Database:AddChain(Chain.Embed01, {
             id = 77231,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -448,7 +448,7 @@ Database:AddChain(Chain.Embed01, {
             id = 77166,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -456,7 +456,7 @@ Database:AddChain(Chain.Embed01, {
             id = 77176,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -464,7 +464,7 @@ Database:AddChain(Chain.Embed01, {
             id = 77434,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -472,7 +472,7 @@ Database:AddChain(Chain.Embed01, {
             id = 75729,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -480,7 +480,7 @@ Database:AddChain(Chain.Embed01, {
             id = 75867,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -519,7 +519,7 @@ Database:AddChain(Chain.Embed02, {
             id = 208614,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -527,7 +527,7 @@ Database:AddChain(Chain.Embed02, {
             id = 77267,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -535,7 +535,7 @@ Database:AddChain(Chain.Embed02, {
             id = 78762,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -543,7 +543,7 @@ Database:AddChain(Chain.Embed02, {
             id = 77268,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -551,7 +551,7 @@ Database:AddChain(Chain.Embed02, {
             id = 77433,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -560,7 +560,7 @@ Database:AddChain(Chain.Embed02, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -568,7 +568,7 @@ Database:AddChain(Chain.Embed02, {
             id = 75518,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -607,7 +607,7 @@ Database:AddChain(Chain.Embed03, {
             id = 208614,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -615,7 +615,7 @@ Database:AddChain(Chain.Embed03, {
             id = 77486,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -624,7 +624,7 @@ Database:AddChain(Chain.Embed03, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -632,7 +632,7 @@ Database:AddChain(Chain.Embed03, {
             id = 76032,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -671,7 +671,7 @@ Database:AddChain(Chain.Embed04, {
             id = 208614,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -679,7 +679,7 @@ Database:AddChain(Chain.Embed04, {
             id = 77487,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -688,7 +688,7 @@ Database:AddChain(Chain.Embed04, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -696,7 +696,7 @@ Database:AddChain(Chain.Embed04, {
             id = 77151,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -735,7 +735,7 @@ Database:AddChain(Chain.Embed05, {
             id = 208355,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -743,7 +743,7 @@ Database:AddChain(Chain.Embed05, {
             id = 77483,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -751,7 +751,7 @@ Database:AddChain(Chain.Embed05, {
             id = 76448,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -759,7 +759,7 @@ Database:AddChain(Chain.Embed05, {
             id = 76557,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -798,7 +798,7 @@ Database:AddChain(Chain.Embed06, {
             id = 208355,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -806,7 +806,7 @@ Database:AddChain(Chain.Embed06, {
             id = 77484,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -814,7 +814,7 @@ Database:AddChain(Chain.Embed06, {
             id = 76564,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -822,7 +822,7 @@ Database:AddChain(Chain.Embed06, {
             id = 76576,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {

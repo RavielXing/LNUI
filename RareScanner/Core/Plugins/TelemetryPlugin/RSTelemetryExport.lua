@@ -1,13 +1,25 @@
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSTelemetryExport = private.NewLib("RareScannerTelemetryExport")
 
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
+-- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
+local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
 local RSLogger = private.ImportLib("RareScannerLogger")
+
+---============================================================================
+-- Export of the telemetry, to be uploaded to the portal. Format (one item per line):
+--   RSTELEMETRY,<format version>,<addon version>,<game build>,<region> (GetCurrentRegion: 1 US, 2 KR, 3 EU, 4 TW, 5 CN)
+--   S,npcID,spawnTime,deathTime,mapID,gap,shard,offline,live,sender,game
+--   K,npcID,shard,timestamp,mapID,game
+-- The text is compressed (deflate) and encoded in Base64, so it can be copied as one string
+---============================================================================
 
 local function GetAddonVersion()
 	local version = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "0"
@@ -18,10 +30,8 @@ local function GetSampleLine(npcID, sample)
 	return string.format("S,%d,%d,%s,%s,%d,%s,%s,%d,%s,%s", npcID, sample.spawnTime, sample.deathTime or "", sample.mapID or "", sample.gap and 1 or 0, sample.shard or "", sample.offline or "", sample.live and 1 or 0, sample.sender or "", RSConstants.TELEMETRY_GAME)
 end
 
-local function GetKillLine(kill)
-	return string.format("K,%d,%s,%d,%s,%s", kill.npcID, kill.shardID, kill.timestamp, kill.mapID or "", RSConstants.TELEMETRY_GAME)
-end
-
+--- Returns the text of the export and the number of samples.
+-- If there are too many lines the newest samples go first. The kills are not exported: with the obfuscated GUIDs they can't be paired
 function RSTelemetryExport.BuildText()
 	local samples = {}
 	for npcID, npcData in pairs(RSTelemetryDB.GetAllTelemetryNpcs()) do
@@ -39,16 +49,8 @@ function RSTelemetryExport.BuildText()
 		return a.npcID < b.npcID
 	end)
 
-	local kills = RSTelemetryDB.IsGuidTimeReliable() and RSTelemetryDB.GetAllKills() or {}
-	table.sort(kills, function(a, b)
-		if (a.timestamp ~= b.timestamp) then
-			return a.timestamp > b.timestamp
-		end
-		return a.npcID < b.npcID
-	end)
-
-	local lines = { string.format("RSTELEMETRY,%d,%s,%d", RSConstants.TELEMETRY_EXPORT_VERSION, GetAddonVersion(), select(4, GetBuildInfo()) or 0) }
-	local samplesCount, killsCount = 0, 0
+	local lines = { string.format("RSTELEMETRY,%d,%s,%d,%d", RSConstants.TELEMETRY_EXPORT_VERSION, GetAddonVersion(), select(4, GetBuildInfo()) or 0, GetCurrentRegion() or 0) }
+	local samplesCount = 0
 	for _, item in ipairs(samples) do
 		if (#lines > RSConstants.TELEMETRY_EXPORT_MAX_LINES) then
 			break
@@ -58,18 +60,10 @@ function RSTelemetryExport.BuildText()
 		samplesCount = samplesCount + 1
 	end
 
-	for _, kill in ipairs(kills) do
-		if (#lines > RSConstants.TELEMETRY_EXPORT_MAX_LINES) then
-			break
-		end
-
-		table.insert(lines, GetKillLine(kill))
-		killsCount = killsCount + 1
-	end
-
-	return table.concat(lines, "\n"), samplesCount, killsCount
+	return table.concat(lines, "\n"), samplesCount
 end
 
+--- Compresses and encodes the text. Returns nil if it can't be done
 function RSTelemetryExport.Encode(text)
 	local isCompressed, compressedText = pcall(C_EncodingUtil.CompressString, text, Enum.CompressionMethod.Deflate)
 	if (not isCompressed or not compressedText) then
@@ -83,6 +77,10 @@ function RSTelemetryExport.Encode(text)
 
 	return encodedText
 end
+
+---============================================================================
+-- Window with the text to copy
+---============================================================================
 
 local exportFrame
 
@@ -109,6 +107,7 @@ local function CreateExportFrame()
 	frame.PortalHelp:SetPoint("TOPLEFT", 14, -52)
 	frame.PortalHelp:SetText(AL["TELEMETRY_EXPORT_PORTAL"])
 
+	-- The addons can't open the browser, so the link is selected with a click to be copied
 	frame.PortalUrl = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 	frame.PortalUrl:SetAutoFocus(false)
 	frame.PortalUrl:SetHeight(20)
@@ -132,6 +131,7 @@ local function CreateExportFrame()
 	frame.TextArea:SetPoint("BOTTOMRIGHT", -14, 34)
 	frame.TextArea.CharCount:Hide()
 
+	-- The text can't be edited, but it can be selected and copied
 	local editBox = frame.TextArea.EditBox
 	editBox:SetMaxLetters(0)
 	editBox:HookScript("OnTextChanged", function(self, isUserInput)
@@ -141,6 +141,7 @@ local function CreateExportFrame()
 		end
 	end)
 
+	-- With the focus in the text box the first ESC would only take the focus out
 	editBox:HookScript("OnEscapePressed", function()
 		frame:Hide()
 	end)
@@ -153,8 +154,8 @@ local function CreateExportFrame()
 end
 
 function RSTelemetryExport.ShowWindow()
-	local text, samplesCount, killsCount = RSTelemetryExport.BuildText()
-	if (samplesCount == 0 and killsCount == 0) then
+	local text, samplesCount = RSTelemetryExport.BuildText()
+	if (samplesCount == 0) then
 		RSLogger:PrintTelemetryMessage(AL["TELEMETRY_EXPORT_NO_DATA"])
 		return
 	end
@@ -170,9 +171,89 @@ function RSTelemetryExport.ShowWindow()
 	end
 
 	exportFrame.exportedText = encodedText
-	exportFrame.Summary:SetText(string.format(AL["TELEMETRY_EXPORT_SUMMARY"], samplesCount, killsCount))
+	exportFrame.Summary:SetText(string.format(AL["TELEMETRY_EXPORT_SUMMARY"], samplesCount, 0))
 	exportFrame.TextArea.EditBox:SetText(encodedText)
 	exportFrame:Show()
 	exportFrame.TextArea.EditBox:SetFocus()
 	exportFrame.TextArea.EditBox:HighlightText()
+end
+
+---============================================================================
+-- Invitation to upload the data
+---============================================================================
+
+local invitationFrame
+
+local function CreateInvitationFrame()
+	local frame = CreateFrame("Frame", "RareScannerTelemetryInvitationFrame", UIParent, "BasicFrameTemplateWithInset")
+	frame:SetWidth(440)
+	frame:SetPoint("CENTER", 0, 120)
+	frame:SetFrameStrata("DIALOG")
+	frame:SetMovable(true)
+	frame:EnableMouse(true)
+	frame:RegisterForDrag("LeftButton")
+	frame:SetScript("OnDragStart", frame.StartMoving)
+	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+	frame.TitleText:SetText(AL["TELEMETRY_INVITATION_TITLE"])
+	tinsert(UISpecialFrames, frame:GetName())
+
+	frame.Text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	frame.Text:SetPoint("TOPLEFT", 16, -34)
+	frame.Text:SetWidth(408)
+	frame.Text:SetJustifyH("LEFT")
+	frame.Text:SetText(AL["TELEMETRY_INVITATION_TEXT"])
+	frame:SetHeight(frame.Text:GetStringHeight() + 90)
+
+	frame.AcceptButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	frame.AcceptButton:SetSize(140, 24)
+	frame.AcceptButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -6, 14)
+	frame.AcceptButton:SetText(AL["TELEMETRY_INVITATION_ACCEPT"])
+	frame.AcceptButton:SetScript("OnClick", function()
+		frame:Hide()
+		RSTelemetryExport.ShowWindow()
+	end)
+
+	frame.CancelButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	frame.CancelButton:SetSize(140, 24)
+	frame.CancelButton:SetPoint("BOTTOMLEFT", frame, "BOTTOM", 6, 14)
+	frame.CancelButton:SetText(CANCEL)
+	frame.CancelButton:SetScript("OnClick", function()
+		frame:Hide()
+	end)
+
+	frame:Hide()
+	return frame
+end
+
+--- True if there are samples from before the live mode (not live): the player collected them with an old version of the addon
+local function HasLegacySamples()
+	for _, npcData in pairs(RSTelemetryDB.GetAllTelemetryNpcs()) do
+		for _, sample in ipairs(npcData.samples) do
+			if (not sample.live and not RSTelemetryDB.IsObfuscatedGuidSample(sample)) then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+--- Once per account, when the player enters the world for the first time with this version, invites the player to upload the data
+-- collected before the live mode. It is only shown if the telemetry is enabled and there are such samples (a player that
+-- installs the addon later has none), and it is not asked again in any case
+function RSTelemetryExport.ShowInvitation()
+	if (private.dbglobal.telemetryInvitationShown) then
+		return
+	end
+
+	private.dbglobal.telemetryInvitationShown = true
+
+	if (not RSConfigDB.IsTelemetryEnabled() or not HasLegacySamples()) then
+		return
+	end
+
+	if (not invitationFrame) then
+		invitationFrame = CreateInvitationFrame()
+	end
+	invitationFrame:Show()
 end

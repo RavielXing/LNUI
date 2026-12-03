@@ -1,4 +1,6 @@
-local lib, oldminor = LibStub:NewLibrary('Krowi_WorldMapButtons-1.4', 11);
+---@diagnostic disable: undefined-global
+
+local lib, oldminor = LibStub:NewLibrary('Krowi_WorldMapButtons-1.4', 10);
 
 if not lib then
 	return;
@@ -7,31 +9,23 @@ end
 local version = (GetBuildInfo());
 local major = string.match(version, "(%d+)%.(%d+)%.(%d+)(%w?)");
 major = tonumber(major);
-lib.IsForever = major <= 3 and WorldMapTrackingPinButtonMixin ~= nil;
-lib.HasNoOverlay = major <= 3 and not lib.IsForever;
-lib.IsMainline = major >= 11 or lib.IsForever;
+lib.HasNoOverlay = major <= 3;
+lib.IsMainline = major >= 11;
 
-if lib.IsForever then
-	lib.AnchorPoint, lib.XOffset, lib.YOffset = "TOPLEFT", 3, 0;
-else
-	lib.AnchorPoint, lib.XOffset, lib.YOffset = "TOPRIGHT", 4, -2;
-end
+lib.XOffset, lib.YOffset = 4, -2;
 
 function lib:SetOffsets(xOffset, yOffset)
 	self.XOffset = xOffset or self.XOffset;
 	self.YOffset = yOffset or self.YOffset;
 end
 
-local function SetButtonPoint(button, xOffset, yOffset)
-	button:ClearAllPoints();
-	button:SetPoint(lib.AnchorPoint, button.relativeFrame, lib.AnchorPoint == "TOPLEFT" and xOffset or -xOffset, yOffset);
-end
-
 function lib.SetPoints()
 	local xOffset, yOffset = lib.XOffset, lib.YOffset;
 	for _, button in next, lib.Buttons do
 		if button:IsShown() then
-			SetButtonPoint(button, xOffset, yOffset);
+			if button.isKrowiButton then
+				button:SetPoint("TOPRIGHT", button.relativeFrame, -xOffset, yOffset);
+			end
 			if lib.IsMainline then
 				yOffset = yOffset - 32;
 			else
@@ -41,10 +35,6 @@ function lib.SetPoints()
 	end
 end
 
-local function IsTrackingOptionsButton(f)
-	return WorldMapTrackingOptionsButtonMixin and f.OnLoad == WorldMapTrackingOptionsButtonMixin.OnLoad;
-end
-
 local function HookDefaultButtons()
 	if WorldMapFrame.overlayFrames == nil then
 		lib.HookedDefaultButtons = true;
@@ -52,7 +42,7 @@ local function HookDefaultButtons()
 	end
 
 	for _, f in next, WorldMapFrame.overlayFrames do
-		if not lib.IsForever and IsTrackingOptionsButton(f) then
+		if WorldMapTrackingOptionsButtonMixin and f.OnLoad == WorldMapTrackingOptionsButtonMixin.OnLoad then
 			tinsert(lib.Buttons, f);
 		end
 		if WorldMapTrackingPinButtonMixin and f.OnLoad == WorldMapTrackingPinButtonMixin.OnLoad then
@@ -63,16 +53,25 @@ local function HookDefaultButtons()
 	lib.HookedDefaultButtons = true;
 end
 
+local function PatchWrathClassic()
+	if lib.HasNoOverlay and WorldMapFrame.RefreshOverlayFrames == nil then
+		WorldMapFrame.RefreshOverlayFrames = function()
+		end
+	end
+
+	PatchWrathClassic = function() end;
+end
+
 local function AddButton(button)
-	local xOffset, yOffset = lib.XOffset, lib.YOffset;
+	local xOffset, yOffset;
 	if lib.IsMainline then
-		yOffset = yOffset - #lib.Buttons * 32;
+		yOffset = lib.YOffset - #lib.Buttons * 32;
 	else
-		xOffset = xOffset + #lib.Buttons * 32;
+		xOffset = lib.XOffset + #lib.Buttons * 32;
 	end
 	button.relativeFrame = WorldMapFrame:GetCanvasContainer();
-	SetButtonPoint(button, xOffset, yOffset);
-	hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+	button:SetPoint("TOPRIGHT", button.relativeFrame, lib.IsMainline and -lib.XOffset or -xOffset, lib.IsMainline and yOffset or lib.YOffset);
+	hooksecurefunc(WorldMapFrame, lib.HasNoOverlay and "OnMapChanged" or "RefreshOverlayFrames", function()
 		button:Refresh();
 		lib.SetPoints();
 	end);
@@ -82,7 +81,7 @@ local function AddButton(button)
 	return button;
 end
 
-function lib:Add(templateName, templateType)
+function lib:Add(templateName, templateType, parentOverride)
 	if self.Buttons == nil then
 		self.Buttons = {};
 	end
@@ -91,7 +90,10 @@ function lib:Add(templateName, templateType)
 		HookDefaultButtons();
 	end
 
-	local button = CreateFrame(templateType, "Krowi_WorldMapButtons" .. (#self.Buttons + 1), lib.HasNoOverlay and WorldMapFrame.ScrollContainer or WorldMapFrame, templateName);
+	PatchWrathClassic();
+
+	local button = CreateFrame(templateType, "Krowi_WorldMapButtons" .. (#self.Buttons + 1), parentOverride or (lib.HasNoOverlay and WorldMapFrame.ScrollContainer or WorldMapFrame), templateName);
+	button.isKrowiButton = true;
 
 	if lib.HasNoOverlay then
 		button:SetFrameStrata("TOOLTIP");
@@ -113,14 +115,14 @@ if oldminor and oldminor == 3 then
 	end
 end
 
-if oldminor and oldminor < 11 and lib.IsForever and lib.Buttons then
-	for i = #lib.Buttons, 1, -1 do
-		local button = lib.Buttons[i];
-		if IsTrackingOptionsButton(button) then
-			tremove(lib.Buttons, i);
-		elseif button:GetParent() == WorldMapFrame.ScrollContainer then
-			button:SetParent(WorldMapFrame);
-			button:SetFrameStrata("HIGH");
+if oldminor and oldminor < 10 then
+	if lib.Buttons then
+		for _, button in next, lib.Buttons do
+			local isOptionsButton = WorldMapTrackingOptionsButtonMixin and button.OnLoad == WorldMapTrackingOptionsButtonMixin.OnLoad;
+			local isPinButton = WorldMapTrackingPinButtonMixin and button.OnLoad == WorldMapTrackingPinButtonMixin.OnLoad;
+			if not isOptionsButton and not isPinButton then
+				button.isKrowiButton = true;
+			end
 		end
 	end
 end

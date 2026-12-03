@@ -290,7 +290,6 @@ if not PawnMrRobotScaleProviderOptions.LastAdded then PawnMrRobotScaleProviderOp
 
 local _, Class = UnitClass("player")
 if PawnMrRobotScaleProviderOptions.LastClass ~= nil and Class ~= PawnMrRobotScaleProviderOptions.LastClass then
-
 	PawnSetAllScaleProviderScalesVisible(ScaleProviderName, false)
 	PawnMrRobotScaleProviderOptions.LastAdded = 0
 end

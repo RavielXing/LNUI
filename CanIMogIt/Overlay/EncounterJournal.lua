@@ -1,3 +1,4 @@
+
 function EncounterJournalFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -26,6 +27,7 @@ end
 local encounterJournalLoaded = false
 
 local function SetupEncounterJournalHooks()
+
     if encounterJournalLoaded then return end
     encounterJournalLoaded = true
 
@@ -56,6 +58,7 @@ C_Timer.After(5, function()
 end)
 
 local function EncounterJournalOverlayEvents(event, ...)
+
     local _, loaded = C_AddOns.IsAddOnLoaded("Blizzard_EncounterJournal")
     if loaded and not encounterJournalLoaded then
         SetupEncounterJournalHooks()

@@ -50,6 +50,7 @@ ADDON.DB.Tradable = {
 [1768] = true,
 [1799] = true,
 [2158] = true,
+[2250] = true,
 [2255] = true,
 [2634] = true,
 [2700] = true,

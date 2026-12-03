@@ -505,7 +505,7 @@ function getIDType(petID,forJournal)
             return "species"
         end
     elseif idType=="string" then
-        if petID:match("^BattlePet%-%x%-%x%x%x%x%x%x%x%x%x%x%x%x$") then
+        if petID:match("^BattlePet%-") then
             return "pet"
         elseif petID:match("battlepet:%d+:%d+:%d+:%d+:%d+:%d+") then
             return "link"

@@ -1,19 +1,24 @@
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner other addons integration services
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 local RSButtonHandler = private.ImportLib("RareScannerButtonHandler")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 
+-- Navigation cache
 local navigationCache = {}
 local currentIndex = 1
 
 RSNavigationMixin = { };
 
 function RSNavigationMixin:OnLoad()
-
+-- Nothing to do
 end
 
 function RSNavigationMixin:OnNextEnter()
@@ -57,9 +62,9 @@ function RSNavigationMixin:EnablePreviousButton()
 end
 
 function RSNavigationMixin:AddNext(mapID, x, y, name, atlasName, objectGUID)
-
+	-- Skip if already in the pool in the last position
 	local lastVignetteInfo = navigationCache[#navigationCache]
-
+	
 	local vignetteInfo = {}
 	vignetteInfo.mapID = mapID
 	vignetteInfo.x = x
@@ -67,18 +72,20 @@ function RSNavigationMixin:AddNext(mapID, x, y, name, atlasName, objectGUID)
 	vignetteInfo.name = name
 	vignetteInfo.atlasName = atlasName
 	vignetteInfo.objectGUID = objectGUID
-
+	
 	if (not lastVignetteInfo or lastVignetteInfo.objectGUID ~= objectGUID) then
 		table.insert(navigationCache, vignetteInfo)
 	end
-
+	
 	self.ShowAnim:Play();
 
+	-- If its not locking then we have to keep moving the index to the last position
 	if (not private.db.display.navigationLockEntity) then
 		currentIndex = #navigationCache
 
+		-- Refresh waypoint
 		RSWaypoints.AddAutomaticWaypoint(mapID, x, y, name)
-
+	-- If the navigation cache only contains one item, adds waypoint
 	elseif (#navigationCache == 1) then
 		RSWaypoints.AddAutomaticWaypoint(mapID, x, y, name)
 	end
@@ -104,8 +111,10 @@ function RSNavigationMixin:Navigate()
 		return
 	end
 
+	-- Refresh button
 	RSButtonHandler.AddAlert(self:GetParent(), vignetteInfo, true)
 
+	-- Adds waypoint
 	RSWaypoints.AddAutomaticWaypoint(vignetteInfo.mapID, vignetteInfo.x, vignetteInfo.y, vignetteInfo.name)
 end
 

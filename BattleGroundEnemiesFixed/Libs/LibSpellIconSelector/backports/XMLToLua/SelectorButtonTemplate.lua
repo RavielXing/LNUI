@@ -42,3 +42,4 @@ Data.Templates.ApplyToButton = function(button)
 
 	return button
 end
+

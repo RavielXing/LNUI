@@ -981,9 +981,41 @@ function Module:ADDON_LOADED(AddOnName)
     if AddOnName == "Blizzard_InspectUI" then
         IIOEquipmentSummaryInspectFrame:UpdateAppearance()
 
-        hooksecurefunc("InspectPaperDollFrame_UpdateButtons", function ()
+        -- InspectPaperDollFrame_UpdateButtons 在 12.x 已被移除, 改为挂钩装备栏按钮的刷新
+        local function RefreshInspectSummary()
+            if not (InspectFrame and InspectFrame.unit) then
+                return
+            end
             IIOEquipmentSummaryInspectFrame:SetUnit(InspectFrame.unit)
             UpdateSummaryPoints()
+        end
+
+        local inspectSummaryTimer
+        local function ScheduleInspectSummaryRefresh()
+            if inspectSummaryTimer then
+                return
+            end
+            inspectSummaryTimer = C_Timer.NewTimer(0.05, function()
+                inspectSummaryTimer = nil
+                if InspectFrame and InspectFrame:IsShown() then
+                    RefreshInspectSummary()
+                end
+            end)
+        end
+
+        if type(_G.InspectPaperDollItemSlotButton_Update) == "function" then
+            hooksecurefunc("InspectPaperDollItemSlotButton_Update", ScheduleInspectSummaryRefresh)
+        elseif type(_G.InspectPaperDollFrame_UpdateButtons) == "function" then
+            hooksecurefunc("InspectPaperDollFrame_UpdateButtons", ScheduleInspectSummaryRefresh)
+        end
+
+        InspectFrame:HookScript("OnShow", function()
+            RefreshInspectSummary()
+            C_Timer.After(0.2, function()
+                if InspectFrame:IsShown() then
+                    RefreshInspectSummary()
+                end
+            end)
         end)
 
         hooksecurefunc(InspectFrame, "Hide", function ()

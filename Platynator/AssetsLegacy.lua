@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local legacyMode = addonTable.Assets.Mode

@@ -1,14 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r Masque_Dominos
-## Title-zhCN:|cff19CCF9[LNui][界面]|r 按钮美化-Dominos皮肤
-## Title-zhTW:|cff19CCF9[LNui][界面]|r 按鈕美化-Dominos皮膚
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Masque_Dominos
+## Title-zhCN:|cff19CCF9[老农整合包]|r 按钮美化-Dominos皮肤
+## Title-zhTW:|cff19CCF9[老農整合包]|r 按鈕美化-Dominos皮膚
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Masque\Textures\Icon
 ## Dependencies: Masque
 ## DefaultState: Disabled
-## Category: 界面
-## Category-zhCN: 界面
-## Category-zhTW: 界面
+## Category: 界面增强
+## Category-zhCN: 界面增强
+## Category-zhTW: 介面增強
 ## Author: StormFX, Tuller
 ## Version: 12.1.5
 ## OptionalDeps: Masque

@@ -1,3 +1,4 @@
+
 local env = select(2, ...)
 WaypointUIAPI = WaypointUIAPI or {}
 

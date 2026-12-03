@@ -9,6 +9,11 @@ end
 local Class = LibStub('FoehnClass-1.0')
 
 local type, pairs, select, error, tostring = type, pairs, select, error, tostring
+local exp = math.exp
+
+-- 滚轮平滑：剩下的距离每秒按e^(-GLIDE_RATE*t)缩，18是0.1秒走完83%、0.2秒走完97%；差半像素以内直接到位。
+local GLIDE_RATE = 18
+local GLIDE_SNAP = 0.5
 
 UI.classes = UI.classes or {}
 UI.mixins = UI.mixins or {}
@@ -75,6 +80,15 @@ function UI:GetClass(name)
         error(('FoehnUI: no class named "%s"'):format(tostring(name)), 2)
     end
     return class
+end
+
+-- 平滑滚动的一帧：从from往to挪一截，挪多少只看这帧过了多久，帧率高低手感一样。到位时第二个返回值是true。
+function UI:Glide(from, to, elapsed)
+    local left = to - from
+    if left < GLIDE_SNAP and left > -GLIDE_SNAP then
+        return to, true
+    end
+    return from + left * (1 - exp(-GLIDE_RATE * elapsed)), false
 end
 
 -- 拖尺寸：玩家按住主窗右下角拖的那段时间里，窗口每帧都在变尺寸。这期间各控件只挪几何（框的大小、列宽），

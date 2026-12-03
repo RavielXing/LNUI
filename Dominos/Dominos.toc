@@ -1,17 +1,17 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r Dominos
-## Title-zhCN:|cff19CCF9[LNui][界面]|r 多米诺动作条
-## Title-zhTW:|cff19CCF9[LNui][界面]|r 多米諾動作條
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Dominos
+## Title-zhCN:|cff19CCF9[老农整合包]|r 多米诺动作条
+## Title-zhTW:|cff19CCF9[老農整合包]|r 多米諾動作條
 ## X-Vendor: LNui
 ## IconTexture: Interface/AddOns/Dominos/Dominos
 ## DefaultState: Disabled
-## Category: 界面
-## Category-zhCN: 界面
-## Category-zhTW: 界面
+## Category: 界面增强
+## Category-zhCN: 界面增强
+## Category-zhTW: 介面增強
 ## Notes: A main actionbar replacement
 ## Notes-zhCN: 一种动作条替换方案
 ## Author: Tuller
-## Version: 12.1.0
+## Version: 12.1.2
 ## X-Website: https://github.com/tullamods/Dominos
 ## SavedVariables: DominosDB
 ## LoadSavedVariablesFirst: 1

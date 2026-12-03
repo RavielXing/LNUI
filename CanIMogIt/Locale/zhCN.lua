@@ -66,5 +66,7 @@ L["Updating appearances database."] = "更新外观数据库中"
 L["Verbose Text"] = "详细提示"
 L["We need to update our database. This may freeze the game for a few seconds."] = "我们需要更新数据库。处理期间可能会导致游戏会失去响应一段时间。"
 
+
+
 CanIMogIt:RegisterLocale("zhCN", L)
 L = nil

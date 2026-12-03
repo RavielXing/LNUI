@@ -1,4 +1,4 @@
-
+<!-- FullScan directory manifest -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Script file="Events.lua" />
 

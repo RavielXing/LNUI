@@ -8,6 +8,7 @@ local NATIVE_BORDER_ATLAS = 'UI-HUD-ExperienceBar-Frame'
 local NATIVE_BACKGROUND_ATLAS = 'UI-HUD-ExperienceBar-Background'
 local NATIVE_DIVIDER_ATLAS = 'ui-hud-experiencebar-divider'
 local NATIVE_FONT = 'TextStatusBarText'
+local MIN_DIVIDER_WIDTH = 1
 
 local PLAIN_TEXTURE = [[Interface\TargetingFrame\UI-StatusBar]]
 
@@ -77,11 +78,9 @@ function ProgressBar:GetDefaults()
 		point = 'BOTTOM',
 		width = 560,
 		height = 12,
-
 		numButtons = 20,
 		padW = 2,
 		padH = 2,
-
 		display = { border = true },
 		displayLayer = 'BACKGROUND',
 		textFormat = 'valueMaxPercent',
@@ -90,7 +89,6 @@ function ProgressBar:GetDefaults()
 		showText = true,
 		abbreviateNumbers = false,
 		showTooltip = true,
-
 		lockMode = true
 	}
 end
@@ -174,7 +172,6 @@ function ProgressBar:OnCreate()
 	local borderInfo = HAS_BORDER_ART and C_Texture.GetAtlasInfo(NATIVE_BORDER_ATLAS)
 
 	if borderInfo then
-
 		local capWidth = borderInfo.height
 		local capHeight = math.floor((borderInfo.height - 1) / 2)
 
@@ -222,7 +219,6 @@ function ProgressBar:OnMediaRegistered(mediaType, key)
 end
 
 function ProgressBar:Refresh()
-
 	if self:UsesAutoHide() and self:GetDisplayConditions() ~= self.displayConditions then
 		self:UpdateDisplayConditions()
 	end
@@ -280,7 +276,6 @@ function ProgressBar:GetAutoMode()
 end
 
 function ProgressBar:HasActiveMode()
-
 	if not self.modes then
 		return false
 	end
@@ -511,12 +506,7 @@ end
 function ProgressBar:GetSegmentMetrics()
 	local pixel = PixelUtil.GetPixelToUIUnitFactor() / self:GetEffectiveScale()
 	local count = self:GetSegmentCount()
-
-	local divW = self:GetDividerWidth()
-	if divW > 0 then
-		divW = math.max(snapToPixel(divW, pixel), pixel)
-	end
-
+	local divW = math.max(snapToPixel(self:GetDividerWidth(), pixel), pixel)
 	local segW = (self:GetDesiredWidth() - (count - 1) * divW) / count
 	return segW, divW, pixel
 end
@@ -527,7 +517,7 @@ function ProgressBar:SetDividerWidth(width)
 end
 
 function ProgressBar:GetDividerWidth()
-	return math.max(self.sets.spacing or 0, 0)
+	return math.max(self.sets.spacing or MIN_DIVIDER_WIDTH, MIN_DIVIDER_WIDTH)
 end
 
 function ProgressBar:HasBorderArt()

@@ -286,7 +286,6 @@ function MenuBarModule:DetachButtons()
 end
 
 function MenuBarModule:OnFirstLoad()
-
     local perf = MainMenuMicroButton and MainMenuMicroButton.MainMenuBarPerformanceBar
     if perf then
         perf:ClearAllPoints()

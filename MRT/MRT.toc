@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][团队]|r MRT
-## Title-zhCN:|cff19CCF9[LNui][团队]|r 团长工具
-## Title-zhTW:|cff19CCF9[LNui][團隊]|r 團長工具
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r MRT
+## Title-zhCN:|cff19CCF9[老农整合包]|r 团长工具
+## Title-zhTW:|cff19CCF9[老農整合包]|r 團長工具
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\MRT\media\MiniMap.tga
 ## DefaultState: Disabled
-## Category: 团队
-## Category-zhCN: 团队
-## Category-zhTW: 團隊
+## Category: 团队副本
+## Category-zhCN: 团队副本
+## Category-zhTW: 團隊副本
 ## Author: ykiigor
 ## Notes: Method Raid Tools
 ## SavedVariables: VMRT

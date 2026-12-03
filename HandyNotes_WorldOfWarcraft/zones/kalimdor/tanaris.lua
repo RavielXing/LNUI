@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
@@ -25,20 +26,6 @@ map.nodes[38605300] = Rare({
             40605840, 38405780, 38005600, 38605300, 39605060, 41204980,
             42605280, 43205540
         })
-    }
-})
-
-map.nodes[64601980] = Rare({
-    id = 44722,
-    rewards = {
-        Transmog({item = 9915, type = L['cloth']})
-    }
-})
-
-map.nodes[40802920] = Rare({
-    id = 8199,
-    rewards = {
-        Transmog({item = 9951, type = L['cloak']})
     }
 })
 

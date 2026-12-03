@@ -60,3 +60,4 @@ L["SHIFT + %s to reset the position."] = "SHIFT + %s 重置位置。"
 L["This addon makes the Blizzard windows movable."] = "此插件使 Blizzard 默认窗口可移动。"
 L["To temporarily move a window just %s the window and drag it to where you want it for the current game session."] = "要临时移动窗口，只需 %s 窗口并将其拖动到所需位置（仅本次游戏有效）。"
 L["Version:"] = "版本："
+

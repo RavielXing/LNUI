@@ -3119,6 +3119,7 @@ function F.Revise()
         CellDB["general"]["alwaysUpdateAuras"] = CellDB["general"]["alwaysUpdateBuffs"] or CellDB["general"]["alwaysUpdateDebuffs"]
     end
 
+
     -- r241-release
     if CellDB["revise"] and dbRevision < 241 then
         if type(CellDB["nicknames"]["blacklist"]) ~= "table" then

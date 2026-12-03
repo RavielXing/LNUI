@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][管理]|r SavedInstances
-## Title-zhCN:|cff19CCF9[LNui][管理]|r 角色进度查询
-## Title-zhTW:|cff19CCF9[LNui][管理]|r 角色進度查詢
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r SavedInstances
+## Title-zhCN:|cff19CCF9[老农整合包]|r 角色进度查询
+## Title-zhTW:|cff19CCF9[老農整合包]|r 角色進度查詢
 ## X-Vendor: LNui
 ## IconTexTure: Interface\AddOns\SavedInstances\Media\Icon.tga
 ## DefaultState: Disabled
-## Category: 管理
-## Category-zhCN: 管理
-## Category-zhTW: 管理
+## Category: 管理工具
+## Category-zhCN: 管理工具
+## Category-zhTW: 管理工具
 ## Notes: Tracks Raid, Instance, World Boss lockouts for all your characters, daily/weekly quests, currencies, trade cooldowns, and more!
 ## Notes-ruRU: Отслеживает прогресс в рейдах и подземельях, также блокировки мировых боссов для всех Ваших персонажей, а также ежедневные/еженедельные задания, валюту и многое другое!
 ## Author: oscarucb and the Saved Instances Community

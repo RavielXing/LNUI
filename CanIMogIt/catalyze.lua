@@ -1,3 +1,4 @@
+
 local function DisplayCatalyzeTooltip(tooltip, itemLocation)
     if C_Item.DoesItemExist(itemLocation) then
         if C_Item.IsItemConvertibleAndValidForPlayer(itemLocation) then

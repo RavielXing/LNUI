@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -13,8 +14,7 @@ local map = ns.Map({id = 199, settings = true})
 map.nodes[42004260] = Rare({
     id = 5863,
     rewards = {
-        Transmog({item = 1539, type = L['staff']}),
-        Transmog({item = 6564, type = L['cloak']})
+        Transmog({item = 1539, type = L['staff']})
     },
     pois = {POI({42003780, 44204200})}
 })
@@ -25,6 +25,15 @@ map.nodes[47808860] = Rare({
     rewards = {
         Transmog({item = 4785, type = L['cloth']})
     }
+})
+
+map.nodes[46408740] = Rare({
+    id = 5847,
+    faction = 'Horde',
+    rewards = {
+        Transmog({item = 2035, type = L['1h_sword']})
+    },
+    pois = {POI({46408760, 47008860, 47208840})}
 })
 
 map.nodes[47805160] = Safari.Adder({

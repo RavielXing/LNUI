@@ -4,7 +4,6 @@ local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 local ActionBarsModule = Addon:NewModule('ActionBars', 'AceEvent-3.0')
 
 local function hideBlizzardActionBars()
-
     local keepButtonTables = Addon:UsingBlizzardKeybindHandlers()
 
     local bars = {

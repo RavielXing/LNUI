@@ -296,6 +296,7 @@ target:SetAttribute("_onclick", [[
     menu:CallMethod("Save", index, "target")
 ]])
 
+-- NOTE: no EVENT for this kind of targets， use OnUpdate
 targettarget = Cell.CreateButton(menu, L["Target of Target"], "transparent-accent", {20, 20}, true, false, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
 P.Point(targettarget, "TOPLEFT", target, "BOTTOMLEFT")
 P.Point(targettarget, "TOPRIGHT", target, "BOTTOMRIGHT")
@@ -447,7 +448,7 @@ function unittarget:SetUnit(index, target)
             Cell.unitButtons.spotlight[index]:SetAttribute("updateOnTargetChanged", true)
         else
             unitId = unitId.."target"
-
+            -- NOTE: no EVENT for this kind of targets， use OnUpdate
             Cell.unitButtons.spotlight[index]:SetAttribute("refreshOnUpdate", true)
             Cell.unitButtons.spotlight[index]:SetAttribute("updateOnTargetChanged", nil)
         end

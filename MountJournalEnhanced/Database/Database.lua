@@ -3,21 +3,34 @@ local _, ADDON = ...
 ADDON.DB = {}
 
 local build = select(4, GetBuildInfo())
-if build < 120105 then
-    ADDON.DB.Recent = {
-        ["minID"] = 3011,
-        ["blacklist"] = {3033,3036,2781},
-        ["whitelist"] = {2652,2781,2821,2839,2980,3002,3003,3004},
-    }
-else
+if build < 120107 then
     ADDON.DB.Recent = {
         ["minID"] = 3137,
         ["blacklist"] = {},
         ["whitelist"] = {2649, 2698, 2981,3034, 3066, 2781},
     }
+else
+    ADDON.DB.Recent = {
+        ["minID"] = 3161,
+        ["blacklist"] = {},
+        ["whitelist"] = {2187,2481,2494,2521,2927,2581,3000,3133,3134,3135,3136},
+    }
 end
 
 ADDON.DB.Source = {
+    ["Talebound"] = {
+        [448849] = true,
+        [1217340] = true,
+        [1218014] = true,
+        [1226531] = true,
+        [1235820] = true,
+        [1282274] = true,
+        [1296315] = true,
+        [1313280] = true,
+        [1313284] = true,
+        [1313363] = true,
+    },
+
     ["Drop"] = {
 
         [61294] = true,
@@ -444,7 +457,7 @@ ADDON.DB.Source = {
         [1218307] = true,
         [1263635] = { 2658, 23 },
         [1265784] = { 2662, 23 },
-        [1300776] = { 2880, 1 },
+        [1300776] = { 2880, 23 },
 
         [25953] = true,
         [26054] = true,
@@ -1388,6 +1401,7 @@ ADDON.DB.Source = {
 
         ["Feast of Winter Veil"] = {
             [191314] = true,
+            [1321944] = true,
         },
     },
 

@@ -6,6 +6,8 @@
 		</KeyValues>
 		<Size x="122" y="25"/>
 		<Frames>
+			<!--This button template is not typically intended to be used as a filter button, but because an instance
+			exists in the trading post, this reset button was added.-->
 			<Button parentKey="ResetButton" inherits="UIResetButtonTemplate" hidden="true">
 				<Anchors>
 					<Anchor point="CENTER" relativePoint="TOPRIGHT" x="-3" y="-5"/>
@@ -38,6 +40,7 @@
 		</Layers>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<!--OnShow attempts to generate the menu description if one was not ready.-->
 			<OnShow method="OnShow"/>
 			<OnMouseDown method="OnMouseDown"/>
 			<OnMouseUp method="OnMouseUp"/>
@@ -48,6 +51,7 @@
 		</Scripts>
 	</DropdownButton>
 
+	<!--Accompanies the style of WowStyle2Dropdown-->
 	<Button name="KSLStyle2IconButtonTemplate" mixin="KSLStyle2IconButtonMixin" virtual="true">
 		<Size x="26" y="25"/>
 		<Layers>

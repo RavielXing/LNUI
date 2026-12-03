@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -10,31 +11,20 @@ local POI = ns.poi.POI
 
 local map = ns.Map({id = 14, settings = true})
 
+function map:CanDisplay(node, coord, minimap)
+
+    if ns.IsInstance(node, ns.node.Rare) and
+        not C_QuestLog.IsQuestFlaggedCompleted(52781) then return false end
+
+    return ns.Map.CanDisplay(self, node, coord, minimap)
+end
+
 map.nodes[68606660] = Rare({
     id = 2606,
     rewards = {
         Transmog({item = 2622, type = L['cloth']}),
         Transmog({item = 5257, type = L['cloak']})
     }
-})
-
-map.nodes[14198693] = Rare({
-    id = 2779,
-    location = L['in_water'],
-    rewards = {
-        Transmog({item = 7484, type = L['leather']}),
-        Transmog({item = 9878, type = L['cloth']})
-    }
-})
-
-map.nodes[30096133] = Rare({
-    id = 51067,
-    rewards = {Transmog({item = 6611, type = L['cloth']})}
-})
-
-map.nodes[56055698] = Rare({
-    id = 50940,
-    rewards = {Transmog({item = 9796, type = L['cloth']})}
 })
 
 map.nodes[24104470] = Rare({
@@ -56,13 +46,6 @@ map.nodes[79602960] = Rare({
         Transmog({item = 5742, type = L['dagger']})
     },
     pois = {POI({78263678})}
-})
-
-map.nodes[62808100] = Rare({
-    id = 2605,
-    location = L['in_cave'],
-    rewards = {Transmog({item = 9904, type = L['mail']})},
-    pois = {POI({63287765})}
 })
 
 map.nodes[16006560] = Safari.Cat({pois = {POI({16006560, 18406760})}})

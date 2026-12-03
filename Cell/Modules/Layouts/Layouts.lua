@@ -1,10 +1,10 @@
 local _, Cell = ...
 local L = Cell.L
-
+---@type CellFuncs
 local F = Cell.funcs
-
+---@type CellUnitButtonFuncs
 local B = Cell.bFuncs
-
+---@type PixelPerfectFuncs
 local P = Cell.pixelPerfectFuncs
 
 local layoutsTab = Cell.CreateFrame("CellOptionsFrame_LayoutsTab", Cell.frames.optionsFrame, nil, nil, true)

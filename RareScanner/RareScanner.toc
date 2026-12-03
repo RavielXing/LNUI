@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][地图]|r RareScanner
-## Title-zhCN:|cff19CCF9[LNui][地图]|r 稀有精英探测
-## Title-zhTW:|cff19CCF9[LNui][地圖]|r 稀有精英探測
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r RareScanner
+## Title-zhCN:|cff19CCF9[老农整合包]|r 稀有精英探测
+## Title-zhTW:|cff19CCF9[老農整合包]|r 稀有精英探測
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\RareScanner\Media\Icons\OriginalSkull
 ## DefaultState: Disabled
-## Category: 地图
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
+## Category: 地图任务
+## Category-zhCN: 地图任务
+## Category-zhTW: 地圖任務
 ## Notes: Minimap scanner. Warns you visually with a button and a miniature and plays a sound everytime a rare NPC, treasure/chest or event shows up in your minimap
 ## Notes-esES: Escaner del minimapa. Avisa con un mensaje, una miniatura y reproduce un sonido cada vez que un NPC raro, tesoro o evento aparece en tu minimapa.
 ## Notes-esMX: Escaner del minimapa. Avisa con un mensaje, una miniatura y reproduce un sonido cada vez que un NPC raro, tesoro o evento aparece en tu minimapa.
@@ -20,11 +20,11 @@
 ## Notes-itIT: Scanner Minimappa. Crea un avviso sonoro e grafico riportante una miniatura e un pulsante ogniqualvolta un PNG, tesoro, cassa o evento apparirà sulla minimappa
 ## Notes-frFR: Scanner Minimap. Vous avertit visuellement grâce à un bouton et une miniature et émet un son chaque fois qu'un PNJ, un trésor ou un événement rare apparaît dans votre minimap
 ## Author: maqjav, Maciza-Tyrande
-## Version: 12.1.5.8
+## Version: 12.1.7.1
 ## SavedVariables: RareScannerDB
 ## X-Category: Achievements, Map, Miscellaneous
 ## X-Credits: maqjav, Maciza-Tyrande
-## X-Date: Nov. 23, 2026
+## X-Date: Dec. 3, 2026
 ## X-Email: maqjav@gmail.com
 ## X-License: All Rights Reserved
 ## X-Localizations: enUS, deDE, esES, esMX, frFR, ruRU, itIT, ptBR, koKR, zhCN, zhTW

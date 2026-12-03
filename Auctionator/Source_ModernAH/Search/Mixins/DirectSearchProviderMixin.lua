@@ -109,7 +109,7 @@ end
 
 function AuctionatorDirectSearchProviderMixin:ProcessSearchResults(addedResults)
   Auctionator.Debug.Message("AuctionatorDirectSearchProviderMixin:ProcessSearchResults()")
-
+  
   if not self.registeredForEvents then
     self.registeredForEvents = true
     Auctionator.EventBus:Register(self, INTERNAL_SEARCH_EVENTS)

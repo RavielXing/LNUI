@@ -1,4 +1,3 @@
-local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local AddonName, KeystoneLoot = ...;
 
 KeystoneLoot.Keystone = {}
@@ -70,6 +69,7 @@ local function GetBestSpecForItems(items, classId, lootTable, lootSpecId, favoSp
                 bestPoolSize = poolSize;
                 bestSpec = specId;
             elseif (poolSize == bestPoolSize and bestSpec and specId == favoSpecId) then
+
                 bestSpec = favoSpecId;
             end
         end
@@ -226,6 +226,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         if (item) then
             local dropSpecs = item.classes[classId];
             if (not dropSpecs) then
+
             elseif (#dropSpecs == numSpecs) then
                 allSpecItems[itemId] = { itemId = itemId, icon = icon };
             else
@@ -277,6 +278,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
                         end
 
                         if (bIsSubsetOfA and specIdA > specIdB and specIdB ~= lootSpecId) then
+
                         else
                             toRemove[specIdA] = true;
                         end

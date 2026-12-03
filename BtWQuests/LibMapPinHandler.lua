@@ -1,3 +1,4 @@
+
 if LibMapPinHandler then
     return
 end
@@ -9,12 +10,14 @@ local function CanvasCallback(canvas, callback)
 end
 
 local LibMapPinHandlerMixin = {}
+
 LibMapPinHandlerMixin.OnShow = MapCanvasMixin.OnShow
 LibMapPinHandlerMixin.OnHide = MapCanvasMixin.OnHide
 LibMapPinHandlerMixin.RefreshAllDataProviders = MapCanvasMixin.RefreshAllDataProviders
 LibMapPinHandlerMixin.CallMethodOnPinsAndDataProviders = MapCanvasMixin.CallMethodOnPinsAndDataProviders
 LibMapPinHandlerMixin.ReapplyPinFrameLevels = MapCanvasMixin.ReapplyPinFrameLevels
 LibMapPinHandlerMixin.SetGlobalPinScale = MapCanvasMixin.SetGlobalPinScale
+
 LibMapPinHandlerMixin.AddDataProvider = MapCanvasMixin.AddDataProvider
 LibMapPinHandlerMixin.SetPinTemplateType = MapCanvasMixin.SetPinTemplateType
 LibMapPinHandlerMixin.EnumeratePinsByTemplate = MapCanvasMixin.EnumeratePinsByTemplate

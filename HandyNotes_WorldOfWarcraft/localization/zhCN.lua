@@ -16,7 +16,6 @@ L['in_crypt'] = '在墓穴中。'
 L['shovelphlange_location'] = '在奥达曼的入口/洞穴区域。'
 L['lower_floor'] = '在底层。'
 L['bl_rare_note'] = '{location:诅咒之地} 的所有稀有怪物都有可能掉落 {item:8244} 或 {item:10593}，可以在 {npc:7363} 处兑换物品。'
-L['takk_note'] = '字面意思是从一个点跳到另一个点（逆时针方向）'
 
 L['zg_unlock_note_01'] = '1. {dot:Blue} 从 {location:血之祭坛} 下方 {npc:52148} 充满幽灵的房间里收集 {item:203735}。'
 L['zg_unlock_note_02'] = '2. 击败至少两个首领，这样 {npc:52148} 就可以加入战斗。\n\n{npc:52059} 可以掉落 {item:68824}\n{npc:52151} 可以掉落 {item:68823}。'

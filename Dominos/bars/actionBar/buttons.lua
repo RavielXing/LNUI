@@ -14,7 +14,6 @@ ActionButtons.buttons = {}
 ActionButtons:Execute([[ ActionButtons = table.new() ]])
 
 function ActionButtons:Initialize()
-
     self:SetScript("OnEvent", function(f, event, ...) f[event](f, ...); end)
     self:RegisterEvent("ACTIONBAR_HIDEGRID")
     self:RegisterEvent("ACTIONBAR_SHOWGRID")
@@ -195,37 +194,27 @@ local ActionButton_ReceiveDragAfter = [[
 local function GetActionButtonName(id)
     if id <= 0 then
         return
-
     elseif id <= 12  then
         if Addon:UsingBlizzardKeybindHandlers()  then
             return ('ActionButton%d'):format(id)
         end
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-
     elseif id <= 24 then
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-
     elseif id <= 36 then
         return ("MultiBarRightButton%d"):format(id - 24)
-
     elseif id <= 48 then
         return ("MultiBarLeftButton%d"):format(id - 36)
-
     elseif id <= 60 then
         return ("MultiBarBottomRightButton%d"):format(id - 48)
-
     elseif id <= 72 then
         return ("MultiBarBottomLeftButton%d"):format(id - 60)
-
     elseif id <= 132 then
         return ACTION_BUTTON_NAME_TEMPLATE:format(id)
-
     elseif id <= 144 then
         return ("MultiBar5Button%d"):format(id - 132)
-
     elseif id <= 156 then
         return ("MultiBar6Button%d"):format(id - 144)
-
     elseif id <= 168 then
         return ("MultiBar7Button%d"):format(id - 156)
     end
@@ -261,9 +250,7 @@ function ActionButtons:GetOrCreateActionButton(id, parent, name)
 
         button:OnCreate(id)
         created = true
-
     elseif self.buttons[button] == nil then
-
         SafeMixin(button, Addon.ActionButton)
 
         button:SetParent(parent)
@@ -276,7 +263,6 @@ function ActionButtons:GetOrCreateActionButton(id, parent, name)
     end
 
     if created then
-
         self:WrapScript(button, "OnAttributeChanged", ActionButton_AttributeChanged)
         self:WrapScript(button, "PostClick", ActionButton_PostClick)
         self:WrapScript(button, "OnReceiveDrag", ActionButton_ReceiveDragBefore, ActionButton_ReceiveDragAfter)

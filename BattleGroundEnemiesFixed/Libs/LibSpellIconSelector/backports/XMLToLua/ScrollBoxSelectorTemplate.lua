@@ -19,3 +19,4 @@ Data.Templates.ScrollBoxSelectorTemplate = function(parent)
 	frame:SetScript("OnShow", frame.OnShow)
 	return frame
 end
+

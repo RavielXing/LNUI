@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][管理]|r Myslot
-## Title-zhCN:|cff19CCF9[LNui][管理]|r 技能栏保存
-## Title-zhTW:|cff19CCF9[LNui][管理]|r 技能欄保存
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Myslot
+## Title-zhCN:|cff19CCF9[老农整合包]|r 技能栏保存
+## Title-zhTW:|cff19CCF9[老農整合包]|r 技能欄保存
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Myslot\Myslot.blp
 ## DefaultState: Disabled
-## Category: 管理
-## Category-zhCN: 管理
-## Category-zhTW: 管理
+## Category: 管理工具
+## Category-zhCN: 管理工具
+## Category-zhTW: 管理工具
 ## X-Curse-Project-ID: 48863
 ## X-Wago-ID: BKpq0BGE
 ## Notes: Myslot is for transferring settings between accounts. Feedback farmer1992@gmail.com

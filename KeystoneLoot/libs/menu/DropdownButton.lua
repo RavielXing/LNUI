@@ -35,7 +35,7 @@ local function CollectSelectionData(menuDescription)
 		if (nextRadio == nil) and (firstSelected ~= nil) and (not selected) and isRadio and description:CanSelect() then
 			nextRadio = description;
 		end
-
+	
 		if isRadio and selected and (firstSelected == nil)then
 			firstSelected = description;
 		end
@@ -110,7 +110,7 @@ function KSLDropdownButtonMixin:OpenMenu()
 		return;
 	end
 
-	local menu = KSLMenu.GetManager():OpenMenu(self, self.menuDescription, self.menuAnchor);
+	local menu = KSLMenu.GetManager():OpenMenu(self, self.menuDescription, self.menuAnchor); 
 	self.menu = menu;
 	if menu then
 		menu:SetClosedCallback(self.onMenuClosedCallback);
@@ -206,7 +206,7 @@ end
 function KSLDropdownButtonMixin:SetupMenu(generator)
 	assert(type(generator) == "function", "KSLDropdownButtonMixin:SetupMenu(generator): argument is not a function.");
 	self.menuGenerator = generator;
-
+		
 	if self:IsShown() then
 		self:GenerateMenu();
 	end
@@ -248,6 +248,7 @@ function KSLDropdownButtonMixin:SignalUpdate()
 end
 
 function KSLDropdownButtonMixin:OnMenuResponse(menu, description)
+
 	if self.shouldRegenerateOnResponse then
 		self:GenerateMenu();
 	else
@@ -360,6 +361,7 @@ function KSLDropdownButtonProxyMixin:OnLeave(...)
 end
 
 function KSLDropdownButtonProxyMixin:OnMouseDown(...)
+
 	KSLDropdownButtonMixin.OnMouseDown_Intrinsic(self:GetRouteSibling(), select(2, ...));
 end
 

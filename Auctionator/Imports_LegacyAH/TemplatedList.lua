@@ -88,7 +88,7 @@ function AuctionatorRetailImportTemplatedListMixin:CheckListInitialization()
 
 	self:InitializeList();
 	self:InitializeElements();
-
+	
 	self.isInitialized = true;
 end
 
@@ -188,7 +188,7 @@ function AuctionatorRetailImportTemplatedListMixin:RefreshListDisplay()
 
 	local numResults = self.getNumResultsFunction();
 	local lastDisplayedOffset = self:DisplayList(numResults);
-
+	
 	self:UpdatedSelectedHighlight();
 
 	if self.refreshCallback ~= nil then
@@ -213,7 +213,7 @@ function AuctionatorRetailImportTemplatedListMixin:DisplayList(numResults)
 			elementFrame:Hide();
 		end
 	end
-
+	
 	return lastDisplayedOffset;
 end
 

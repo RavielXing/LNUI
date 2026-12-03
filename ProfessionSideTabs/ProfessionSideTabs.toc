@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r Profession Side Tabs
-## Title-zhCN:|cff19CCF9[LNui][界面]|r 专业分页标签 
-## Title-zhTW:|cff19CCF9[LNui][界面]|r 專業分頁標簽 
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Profession Side Tabs
+## Title-zhCN:|cff19CCF9[老农整合包]|r 专业分页标签 
+## Title-zhTW:|cff19CCF9[老農整合包]|r 專業分頁標簽 
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\ABILITY_MONK_PATHOFMISTS
-## Category: 界面
-## Category-zhCN: 界面
-## Category-zhTW: 界面
+## Category: 界面增强
+## Category-zhCN: 界面增强
+## Category-zhTW: 介面增強
 ## Notes: Adds tabs to the right side of the professions window to switch between professions. command: /pst ?
 ## Author: BlueRaven
 ## Version: 1.0.2

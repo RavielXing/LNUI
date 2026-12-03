@@ -336,17 +336,22 @@ local function FormatRangeValue(value)
     return string.format('%.1f', value)
 end
 
--- 输入框里的字 -> 能设的值：解析不出来返回nil；夹到上下限，按步长取整（1.46→1.5，0.2→0.5，9→2.0）。
-local function ParseRangeInput(text, low, high, step)
-    local value = tonumber((tostring(text or ''):gsub('^%s+', ''):gsub('%s+$', '')))
-    if not value or value ~= value then
-        return nil
-    end
+-- 按步长取整、夹到上下限（1.46→1.5，0.2→0.5，9→2.0）。滑条拖动是连续的，写设置、显示的数都先过这里。
+local function SnapRangeValue(value, low, high, step)
     if step and step > 0 then
         value = low + math.floor((value - low) / step + 0.5) * step
         value = tonumber(string.format('%.4f', value))
     end
     return math.min(high, math.max(low, value))
+end
+
+-- 输入框里的字 -> 能设的值：解析不出来返回nil。
+local function ParseRangeInput(text, low, high, step)
+    local value = tonumber((tostring(text or ''):gsub('^%s+', ''):gsub('%s+$', '')))
+    if not value or value ~= value then
+        return nil
+    end
+    return SnapRangeValue(value, low, high, step)
 end
 
 function SettingPanel:AddNativeRange(option, path, key, y)
@@ -360,7 +365,8 @@ function SettingPanel:AddNativeRange(option, path, key, y)
         self.nativeSliderIndex = (self.nativeSliderIndex or 0) + 1
         local sliderName = 'MeetingStoneSettingSlider' .. self.nativeSliderIndex
         local s = CreateFrame('Slider', sliderName, content, 'UISliderTemplateWithLabels')
-        s:SetObeyStepOnDrag(true)
+        -- 拖动时滑块连续跟手；值按步长取整以后才写设置、显示，松手时滑块落到那一档上。
+        s:SetObeyStepOnDrag(false)
         s.labelText = _G[sliderName .. 'Text']
         s.lowText = _G[sliderName .. 'Low']
         s.highText = _G[sliderName .. 'High']
@@ -407,8 +413,21 @@ function SettingPanel:AddNativeRange(option, path, key, y)
             end
         end)
         s.inputBox = input
+        s:SetScript('OnMouseUp', function()
+            local value = s.snapped
+            if value and math.abs(s:GetValue() - value) > 1e-6 then
+                s:SetValue(value)
+            end
+        end)
 
-        s:SetScript('OnValueChanged', function(_, value)
+        s:SetScript('OnValueChanged', function(_, raw)
+            local low, high = s:GetMinMaxValues()
+            local value = SnapRangeValue(raw, low, high, s.step)
+            -- 同一档里拖来拖去不算变。
+            if value == s.snapped then
+                return
+            end
+            s.snapped = value
             -- 重排时程序设值也会进这里，那不是玩家拖的，不写设置。
             if not s.syncing then
                 self:OptionSet(path, value)
@@ -429,6 +448,7 @@ function SettingPanel:AddNativeRange(option, path, key, y)
     slider:SetValueStep(option.step or 1)
     slider:SetValue(self:OptionValue(path) or option.min or 0)
     slider.syncing = nil
+    slider.snapped = SnapRangeValue(slider:GetValue(), option.min or 0, option.max or 1, option.step)
     slider.valueText:SetText(FormatRangeValue(slider:GetValue()))
     if not slider.inputBox:HasFocus() then
         slider.inputBox:SetText(FormatRangeValue(slider:GetValue()))
@@ -807,6 +827,44 @@ function SettingPanel:RefreshNativeKeyBar()
     bar.button:SetEnabled(not self:OptionFlag(bar.path, 'disabled'))
 end
 
+-- 设置页滚轮：一格24像素，跟列表一样平滑滑过去（UI:Glide）。拖滚动条、点箭头照旧当场到位；
+-- 滑的途中滑块被别人动过（玩家拖、点箭头、重排设值），没滑完的那段就不要了。
+local SETTING_WHEEL_STEP = 24
+
+-- glideAt是滑到的位置（带小数），滑块上只放取整后的像素（glideSet），比对它判断滑块有没有被别人动过。
+local function GlideSettingScroll(scroll, elapsed)
+    local bar = scroll.ScrollBar
+    if math.abs(bar:GetValue() - scroll.glideSet) > 0.5 then
+        scroll.glideTarget = nil
+        scroll:SetScript('OnUpdate', nil)
+        return
+    end
+    local at, done = UI:Glide(scroll.glideAt, scroll.glideTarget, elapsed)
+    scroll.glideAt = at
+    scroll.glideSet = math.floor(at + 0.5)
+    bar:SetValue(scroll.glideSet)
+    if done then
+        scroll.glideTarget = nil
+        scroll:SetScript('OnUpdate', nil)
+    end
+end
+
+local function OnSettingWheel(scroll, delta)
+    local bar = scroll.ScrollBar
+    if not bar then
+        return
+    end
+    local low, high = bar:GetMinMaxValues()
+    local target = (scroll.glideTarget or bar:GetValue()) - delta * SETTING_WHEEL_STEP
+    target = math.min(high, math.max(low, target))
+    if not scroll.glideTarget then
+        scroll.glideAt = bar:GetValue()
+        scroll.glideSet = scroll.glideAt
+    end
+    scroll.glideTarget = target
+    scroll:SetScript('OnUpdate', GlideSettingScroll)
+end
+
 function SettingPanel:BuildNativeOptions(options, reloadMark)
     self.options = options
     self.nativeCategories = {
@@ -901,12 +959,7 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
     content:SetPoint('TOPLEFT')
     content:SetSize(100, 1)
     scroll:SetScrollChild(content)
-    scroll:SetScript('OnMouseWheel', function(_, delta)
-        local bar = scroll.ScrollBar
-        if bar then
-            bar:SetValue(bar:GetValue() - delta * 24)
-        end
-    end)
+    scroll:SetScript('OnMouseWheel', OnSettingWheel)
     -- 开着设置页拖主窗时每帧都来：重建设置项太重，等松手再排一次。
     local function Relayout()
         if self:IsVisible() then

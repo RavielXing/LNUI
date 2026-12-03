@@ -90,7 +90,6 @@ function TalkingHeadBarModule:Unload()
 end
 
 function TalkingHeadBarModule:OnFirstLoad()
-
     TalkingHeadFrame.ignoreFramePositionManager = true
 
     hooksecurefunc(TalkingHeadFrame, 'PlayCurrent', function()

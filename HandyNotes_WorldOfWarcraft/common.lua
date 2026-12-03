@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -131,13 +132,12 @@ ns.hook.Vignette({
 ns.hook.Vignette({vignetteID = 6520, rewards = AnniversaryDoomwalkerDrops})
 
 local NightmareSharedDrops = {
+    Transmog({item = 150411, slot = L['cloak']}),
     Transmog({item = 150429, slot = L['dagger']}),
     Transmog({item = 150412, slot = L['1h_mace']}),
     Transmog({item = 150393, slot = L['1h_sword']}),
     Transmog({item = 150403, slot = L['crossbow']}),
-    Transmog({item = 150408, slot = L['staff']}),
-    Transmog({item = 150411, slot = L['cloak']}),
-    Transmog({item = 150383, slot = L['staff']})
+    Transmog({item = 150408, slot = L['staff']})
 }
 
 local function NightmareDrops(drops)

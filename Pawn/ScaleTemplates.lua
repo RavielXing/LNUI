@@ -36,7 +36,6 @@ function PawnGetStatValuesForTemplate(Template, NoStats)
 				["MasteryRating"] = 1,
 				["ExpertiseRating"] = 1,
 				["SpellPenetration"] = 1,
-
 				["Ap"] = 0.5,
 				["Rap"] = 0.4,
 				["FeralAp"] = 0.5,
@@ -664,16 +663,13 @@ PawnNeverUsableStats =
 }
 
 if VgerCore.IsClassic or VgerCore.IsForever then
-
 	tinsert(PawnNeverUsableStats[7], "IsOffHand")
 end
 
 if VgerCore.IsClassic or VgerCore.IsBurningCrusade then
-
 	tinsert(PawnNeverUsableStats[4], "IsAxe")
 end
 
 if VgerCore.IsShadowlands or VgerCore.IsDragonflight or VgerCore.IsWarWithin then
-
 	tinsert(PawnNeverUsableStats[12], "IsDagger")
 end

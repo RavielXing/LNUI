@@ -101,7 +101,6 @@ local function registerDropdown(name, source)
 
         if withCheck then
             local checkbox = Addon:AddControlCheck(control, label, updateEnabled)
-
             checkbox:SetPoint('LEFT', -control.leftPadding, 0)
             label:SetWidth(120 - checkbox:GetWidth() - 3 + control.leftPadding)
             height = math.max(height, checkbox:GetHeight())
@@ -181,7 +180,6 @@ local function registerDropdown(name, source)
         elseif control:IsShown() then
             refresh(control)
         else
-
             control.synced = true
             control.value = getValue(control)
         end
@@ -239,7 +237,6 @@ local function mediaItems(mediaType)
         local names = {}
 
         for _, name in ipairs(LSM:List(mediaType)) do
-
             local isNone = name == 'None' or LSM:Fetch(mediaType, name) == ''
 
             if not (default and isNone) then
@@ -288,7 +285,6 @@ registerDropdown('border', {
 registerDropdown('font', {
     items = mediaItems('font'),
     getValue = validMedia('font'),
-
     initItem = function(button, fontID)
         local font = fontID and fontObjects[fontID]
 

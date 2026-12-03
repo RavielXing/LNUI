@@ -1,3 +1,4 @@
+
 local _, ns = ...
 
 local GetFactionInfoByID = GetFactionInfoByID or function(factionID)

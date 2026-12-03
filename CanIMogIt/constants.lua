@@ -1,3 +1,4 @@
+
 local L = CanIMogIt.L
 
 CanIMogIt.KNOWN_ICON = "|TInterface\\Addons\\CanIMogIt\\Icons\\KNOWN:0|t "
@@ -157,6 +158,7 @@ CanIMogIt.NUM_BANK_ITEMS = 112
 
 CanIMogIt.NUM_ENCOUNTER_JOURNAL_ENCOUNTER_LOOT_FRAMES = 10
 CanIMogIt.NUM_MAIL_INBOX_ITEMS = 7
+
 CanIMogIt.NUM_GROUP_LOOT_FRAMES = 4
 
 CanIMogIt.BLIZZARD_RED = "|cffff1919"

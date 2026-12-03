@@ -1,3 +1,4 @@
+
 CanIMogIt.eventFrame = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate");
 CanIMogIt.eventFrame:SetPoint("BOTTOMLEFT", UIParent, "TOPLEFT", 0, 0);
 CanIMogIt.eventFrame:SetSize(1, 1);
@@ -54,16 +55,20 @@ for i, event in pairs(EVENTS) do
 end
 
 local ifNotBusyLimit = .008
+
 local ifNotBusyEvents = {}
 
 local loadingScreenEnabled = true
+
 local loadingScreenEvents = {
     ["PLAYER_LOGIN"] = true,
     ["ADDON_LOADED"] = true,
 }
 
 local function RunIfNotBusy(func, ...)
+
     local args = {...}
+
     table.insert(ifNotBusyEvents, {func, args})
 end
 
@@ -92,6 +97,7 @@ CanIMogIt.eventFrame.eventFunctions = {}
 CanIMogIt.eventFrame.smartEventFunctions = {}
 
 function CanIMogIt.eventFrame:AddSmartEvent(func, events)
+
     for i, event in ipairs(events) do
         if not CanIMogIt.eventFrame.smartEventFunctions[event] then
             CanIMogIt.eventFrame.smartEventFunctions[event] = {}
@@ -101,6 +107,7 @@ function CanIMogIt.eventFrame:AddSmartEvent(func, events)
 end
 
 local function RunSmartEvent(event, ...)
+
     for i, func in ipairs(CanIMogIt.eventFrame.smartEventFunctions[event]) do
         RunIfNotBusy(func, event, ...)
     end

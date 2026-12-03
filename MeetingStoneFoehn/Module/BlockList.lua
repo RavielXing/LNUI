@@ -20,7 +20,7 @@ local function GetRowNote(row)
 end
 
 -- 用户备注那一格：点了弹输入框改备注，指着显示完整备注。整格自己接鼠标，不转给行：
--- 默认的格子点一下会先点行（DataGridViewGridItem:OnClick → 行选中），这一格不该动行的选中和勾选。
+-- 默认的格子点一下会先点行（FoehnUI列表Cell.lua的Cell:OnClick → 行选中），这一格不该动行的选中和勾选。
 -- 高亮照默认格子的做法（指着时行亮），行上的“这是哪个人”从grid.blockRow取，每次画行时记上（formatHandler）。
 local function NoteGridOnClick(grid, button)
     local row = grid.blockRow

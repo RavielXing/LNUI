@@ -1,4 +1,6 @@
+
 local function BlackMarketFrame_OnUpdate(self)
+
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
         self.CIMIIconTexture:SetShown(false)
@@ -23,6 +25,7 @@ end
 local blackMarketLoaded = false
 
 local function AddToBlackMarketFrames()
+
     local blackMarketButtons = _G["BlackMarketFrame"].ScrollBox:GetFrames()
     for i = 1, #blackMarketButtons do
         local frame = blackMarketButtons[i]
@@ -37,6 +40,7 @@ local function AddToBlackMarketFrames()
 end
 
 local function OnBlackMarketShow(event, ...)
+
     if event ~= "BLACK_MARKET_OPEN" then return end
     if blackMarketLoaded then return end
 
@@ -45,6 +49,7 @@ end
 CanIMogIt.eventFrame:AddSmartEvent(OnBlackMarketShow, {"BLACK_MARKET_OPEN"})
 
 local function OnBlackMarketUpdate(event, ...)
+
     if event ~= "BLACK_MARKET_ITEM_UPDATE" then return end
     if not blackMarketLoaded then return end
 
@@ -52,3 +57,4 @@ local function OnBlackMarketUpdate(event, ...)
 end
 CanIMogIt.eventFrame:AddSmartEvent(OnBlackMarketUpdate, {"BLACK_MARKET_ITEM_UPDATE"})
 CanIMogIt:RegisterMessage("OptionUpdate", function () OnBlackMarketUpdate("BLACK_MARKET_ITEM_UPDATE") end)
+

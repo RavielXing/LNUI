@@ -51,7 +51,8 @@ local function CreatePanelFrame(self)
     do
         UI:Embed(panel, 'Refresh')
 
-        panel:SetPoint('TOPLEFT', MainPanel, 'TOPRIGHT', 0, -30)
+        -- 上沿跟主窗上边框齐，补3；三种模式只改高宽，只锚上边，切模式只动底边。名单晚到整块重建时也走这里。
+        panel:SetPoint('TOPLEFT', MainPanel, 'TOPRIGHT', 0, 3)
         panel:SetFrameLevel(self.ActivityList:GetFrameLevel() + 5)
         panel:EnableMouse(true)
 

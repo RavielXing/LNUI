@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map

@@ -8,7 +8,7 @@ local L = BtWQuests.L
 local EXPANSION_ID = BtWQuests.Constant.Expansions.Dragonflight
 local Chain = BtWQuests.Constant.Chain.Dragonflight
 local LEVEL_RANGE = {70, 70}
-
+    
 Chain.DawnOfTheInfinite = 100010
 Chain.ForsakenHeritageArmor = 100011
 Chain.NightElfHeritageArmor = 100012
@@ -43,7 +43,7 @@ Database:AddChain(Chain.DawnOfTheInfinite, {
             id = 187669,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -51,7 +51,7 @@ Database:AddChain(Chain.DawnOfTheInfinite, {
             id = 76140,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -59,7 +59,7 @@ Database:AddChain(Chain.DawnOfTheInfinite, {
             id = 76141,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -67,7 +67,7 @@ Database:AddChain(Chain.DawnOfTheInfinite, {
             id = 76142,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -75,7 +75,7 @@ Database:AddChain(Chain.DawnOfTheInfinite, {
             id = 76143,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -83,7 +83,7 @@ Database:AddChain(Chain.DawnOfTheInfinite, {
             id = 76144,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -131,7 +131,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 186091,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -139,7 +139,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 76530,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -147,7 +147,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72854,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -155,7 +155,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72855,
             x = 0,
             connections = {
-                1, 2, 3,
+                1, 2, 3, 
             },
         },
         {
@@ -163,21 +163,21 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72856,
             x = -2,
             connections = {
-                3, 4,
+                3, 4, 
             },
         },
         {
             type = "quest",
             id = 72857,
             connections = {
-                2, 3,
+                2, 3, 
             },
         },
         {
             type = "quest",
             id = 72858,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -185,14 +185,14 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72859,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 72860,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -200,7 +200,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72861,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -208,7 +208,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72862,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -216,7 +216,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72863,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -224,7 +224,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72864,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -232,7 +232,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72865,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -240,7 +240,7 @@ Database:AddChain(Chain.ForsakenHeritageArmor, {
             id = 72866,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -283,7 +283,7 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 405958,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -291,7 +291,7 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 75890,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -299,7 +299,7 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 75891,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -307,7 +307,7 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 76194,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -315,14 +315,14 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 76195,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 76196,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -330,7 +330,7 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 76203,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -338,7 +338,7 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 76197,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -346,14 +346,14 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 76205,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 76206,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -361,7 +361,7 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 76207,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -369,7 +369,7 @@ Database:AddChain(Chain.NightElfHeritageArmor, {
             id = 76212,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {

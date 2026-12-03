@@ -50,12 +50,14 @@ function CanIMogIt.cache:DeleteBindDataValue(itemLink, bag, slot)
         self.data["bindData"][CanIMogIt.BindData.CalculateKey(itemLink, bag, slot)] = nil
     end
     if itemLink then
+
         self.data["bindData"][CanIMogIt:CalculateKey(itemLink)] = nil
     end
 end
 
 function CanIMogIt.cache:RemoveItem(itemLink)
     self.data["source"][CanIMogIt:CalculateKey(itemLink)] = nil
+
     self:ClearSetData()
 end
 

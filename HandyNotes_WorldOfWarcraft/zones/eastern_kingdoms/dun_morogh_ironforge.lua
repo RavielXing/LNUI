@@ -1,7 +1,9 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
 local Rare = ns.node.Rare
+local RareElite = ns.node.RareElite
 local Safari = ns.node.Safari
 
 local Transmog = ns.reward.Transmog
@@ -12,10 +14,19 @@ local map = ns.Map({id = 27, settings = true})
 local ironforge = ns.Map({id = 87, settings = true})
 local new_tinkertown = ns.Map({id = 469, settings = true})
 local coldridge_valley = ns.Map({id = 427, settings = true})
+local grizzled_den = ns.Map({id = 29})
 
 map.nodes[67805880] = Rare({
     id = 1130,
     rewards = {Transmog({item = 2069, type = L['leather']})}
+})
+
+grizzled_den.nodes[31202640] = RareElite({
+    id = 1271,
+    rewards = {
+        Transmog({item = 2899, type = L['leather']})
+    },
+    parent = {id = map.id, location = L['in_cave'], pois = {POI({49335208})}}
 })
 
 new_tinkertown.nodes[40804520] = Rare({
@@ -46,7 +57,7 @@ new_tinkertown.nodes[29806660] = Rare({
     }
 })
 
-ns.Map({id = 29}).nodes[32245270] = Rare({
+grizzled_den.nodes[32245270] = Rare({
     id = 1137,
     rewards = {
         Transmog({item = 3008, type = L['cloak']}),

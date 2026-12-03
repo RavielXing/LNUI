@@ -12,6 +12,14 @@ SlashCmdList["REMATCH"] = function(msg)
         return
     end
 
+    if msg=="refresh" then
+        --lnui 手动重建宠物列表，并输出手册与 Rematch 实际取到的数量，方便排查列表空白
+        rematch.roster:Update()
+        rematch.petsPanel:Update()
+        rematch.utils:Write(format("Rematch: 手册 %d 只 / 列表 %d 只", C_PetJournal.GetNumPets(), rematch.roster:GetNumPets()))
+        return
+    end
+
     if rematch.loadTeam:LoadTeamByName(msg) then
         return
     end

@@ -18,14 +18,12 @@ local function upgradeColors(db)
 	}
 
 	for _, profile in profiles(db.sv) do
-
 		local colors = profile.colors
 		if type(colors) == "table" then
 			for key, color in pairs(colors) do
 				local default = oldDefaultColors[key]
 
 				if type(color) == "table" and default then
-
 					local c = {}
 					for i = 1, 4 do
 						c[i] = color[i] or default[i]
@@ -59,7 +57,6 @@ local function textFormatFromDisplay(display)
 end
 
 local function upgradeBarSettings(sets)
-
 	sets.smoothFill = nil
 
 	if sets.textFormat ~= nil then

@@ -1,11 +1,9 @@
-
 local _, Addon = ...
 local LSM = LibStub('LibSharedMedia-3.0')
 
 local TimerBorder = {}
 
 local FLAT_BORDER_FILE = [[Interface\Buttons\WHITE8X8]]
-
 local FLAT_BORDER_COLOR = CreateColor(0, 0, 0, 1)
 local ART_BORDER_COLOR = CreateColor(1, 1, 1, 1)
 
@@ -24,7 +22,6 @@ local function getEdgeFile(borderID)
 end
 
 function TimerBorder:GetOutset(borderID, size)
-
     if not getEdgeFile(borderID) then
         return size
     end

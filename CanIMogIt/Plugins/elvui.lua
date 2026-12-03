@@ -1,3 +1,4 @@
+
 if C_AddOns.IsAddOnLoaded("ElvUI") then
 
     function ElvUI_CIMIUpdateIcon(self)
@@ -13,6 +14,7 @@ if C_AddOns.IsAddOnLoaded("ElvUI") then
 
     function CIMI_ElvUIAddFrame(event)
         if event ~= "PLAYER_LOGIN" and event ~= "BANKFRAME_OPENED" and not CanIMogIt.Events[event] then return end
+
         for i=0,NUM_CONTAINER_FRAMES do
             for j=1,CanIMogIt.MAX_CONTAINER_ITEMS do
                 local frame = _G["ElvUI_ContainerFrameBag"..i.."Slot"..j]
@@ -23,6 +25,7 @@ if C_AddOns.IsAddOnLoaded("ElvUI") then
         end
 
         local function AddToBankFrames()
+
         end
 
         C_Timer.After(.5, function() AddToBankFrames() end)
@@ -32,6 +35,7 @@ if C_AddOns.IsAddOnLoaded("ElvUI") then
     CanIMogIt.eventFrame:AddSmartEvent(CIMI_ElvUIAddFrame, {"PLAYER_LOGIN", "BANKFRAME_OPENED"})
 
     function CIMI_ElvUIUpdate()
+
         for i=0,NUM_CONTAINER_FRAMES do
             for j=1,CanIMogIt.MAX_CONTAINER_ITEMS do
                 local frame = _G["ElvUI_ContainerFrameBag"..i.."Slot"..j]
@@ -43,6 +47,7 @@ if C_AddOns.IsAddOnLoaded("ElvUI") then
     end
 
     function CIMI_ElvUIEvents(event)
+
         if not CanIMogIt.Events[event] then return end
         CIMI_ElvUIUpdate()
     end

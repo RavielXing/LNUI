@@ -2,7 +2,6 @@
 local _, Addon = ...
 
 local function row_OnEnter(row)
-
     if row.def then
         Addon:RefreshControl(row)
     end

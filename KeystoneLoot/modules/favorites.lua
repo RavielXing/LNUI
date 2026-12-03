@@ -360,6 +360,7 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
         end
 
         if (KeystoneLoot.CatalystDatabase[itemId]) then
+
             for index = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classId) do
                 local resolvedSpecId = GetSpecializationInfoForClassID(classId, index);
                 self:Add(sourceId, resolvedSpecId, itemId, tier, bonusIds, gems, enchant, characterKey);
@@ -370,6 +371,7 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
 
         local item = KeystoneLoot.ItemDatabase[itemId];
         if (item and item.classes[classId]) then
+
             for _, resolvedSpecId in ipairs(item.classes[classId]) do
                 self:Add(sourceId, resolvedSpecId, itemId, tier, bonusIds, gems, enchant, characterKey);
             end
@@ -423,6 +425,7 @@ function Favorites:Remove(itemId, specId, characterKey)
     local removed = false;
 
     if (specId == 0) then
+
         for _, sourceData in pairs(favorites[characterKey]) do
             for _, specData in pairs(sourceData) do
                 if (specData[itemId]) then
@@ -432,6 +435,7 @@ function Favorites:Remove(itemId, specId, characterKey)
             end
         end
     else
+
         for _, sourceData in pairs(favorites[characterKey]) do
             if (sourceData[specId] and sourceData[specId][itemId]) then
                 sourceData[specId][itemId] = nil;
@@ -442,6 +446,7 @@ function Favorites:Remove(itemId, specId, characterKey)
     end
 
     if (removed) then
+
         DB:Set("favorites", favorites);
 
         FireEvent("FAVORITE_REMOVED", characterKey, itemId, specId);
@@ -787,6 +792,7 @@ function Favorites:Export(characterKey)
 
     for _, sourceData in pairs(favorites[characterKey]) do
         for specId, specData in pairs(sourceData) do
+
             local specKey = tostring(specId);
 
             for itemId, itemInfo in pairs(specData) do

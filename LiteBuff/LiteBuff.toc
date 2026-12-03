@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r LiteBuff
-## Title-zhCN:|cff19CCF9[LNui][界面]|r 智能快捷按钮
-## Title-zhTW:|cff19CCF9[LNui][界面]|r 智能快捷按鈕
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r LiteBuff
+## Title-zhCN:|cff19CCF9[老农整合包]|r 智能快捷按钮
+## Title-zhTW:|cff19CCF9[老農整合包]|r 智能快捷按鈕
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\LiteBuff\LiteBuff
-## Category: 界面
-## Category-zhCN: 界面
-## Category-zhTW: 界面
+## Category: 界面增强
+## Category-zhCN: 界面增强
+## Category-zhTW: 介面增強
 ## Notes-zhCN: 针对每个职业配置的快捷施法条
 ## Version: 20261124
 ## Author: Abin, 沐风

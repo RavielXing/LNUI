@@ -4,9 +4,9 @@ local AD = {}
 Cell.AuraDisplay = AD
 
 local ACC = Cell.AuraContainerCore
-
+---@type CellFuncs
 local F = Cell.funcs
-
+---@type CellIndicatorFuncs
 local I = Cell.iFuncs
 
 local pcall, ipairs, pairs, next, tinsert = pcall, ipairs, pairs, next, tinsert

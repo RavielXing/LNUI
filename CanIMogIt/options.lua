@@ -1,3 +1,4 @@
+
 local _G = _G
 local L = CanIMogIt.L
 
@@ -272,6 +273,7 @@ local function DrawLabel(parent, element)
     label:SetJustifyH("LEFT")
 
     if element.size then
+
         local fontPath = "GameFontHighlight"
         if element.size < 12 then
             fontPath = "GameFontHighlightSmall"
@@ -294,6 +296,7 @@ local function DrawLabel(parent, element)
 end
 
 local function DrawSlider(parent, element)
+
     print("DrawSlider not yet implemented for: " .. (element.label or "unnamed slider"))
 end
 
@@ -414,6 +417,7 @@ function DrawBox(parent, element)
     end
 
     if element.outline then
+
         local borderColor = {r = 0.5, g = 0.5, b = 0.5, a = 1}
         local borderWidth = 1
 
@@ -490,6 +494,7 @@ function DrawElement(parent, element)
 end
 
 local function createOptionsMenu()
+
     DrawElement(CanIMogIt.frame, options_ui)
     changesSavedText()
 end
@@ -501,6 +506,7 @@ function CanIMogIt.MarkAsInitialized()
 end
 
 function CanIMogIt.frame.Init()
+
     if initializedFlag then return end
 
     if (not CanIMogItOptions) then
@@ -551,6 +557,7 @@ Can I Mog It? help:
 end
 
 function CanIMogIt:SlashCommands(input)
+
     if input == "" then
         self:OpenOptionsMenu()
     elseif input == 'debug' then

@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][地图]|r HandyNotes: DungeonLocations
-## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图标记-副本入口
-## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-副本入口
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r HandyNotes: DungeonLocations
+## Title-zhCN:|cff19CCF9[老农整合包]|r 地图标记-副本入口
+## Title-zhTW:|cff19CCF9[老農整合包]|r 地圖標記-副本入口
 ## X-Vendor: LNui
 ## IconTexture: 409545
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
-## Category: 地图
+## Category-zhCN: 地图任务
+## Category-zhTW: 地圖任務
+## Category: 地图任务
 ## Version: 3.0.0
 ## Notes: Shows locations of old and new world dungeon and raid entrances
 ## Notes-esES: Muestra las ubicaciones de las entradas de bandas y mazmorras del viejo y nuevo mundo.

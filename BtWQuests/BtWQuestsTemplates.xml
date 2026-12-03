@@ -43,7 +43,7 @@
 		<Size x="232" y="416"/>
 		<TexCoords left="0.0" right="0.20703125" top="0.2734375" bottom="0.41015625"/>
 	</Texture>
-
+	
 	<Texture name="UI-BtWQuests-ExpansionSmallButton-Base" file="Interface\Addons\BtWQuests\UI-Expansion" virtual="true">
 		<Size x="232" y="416"/>
 		<TexCoords left="0.0" right="0.20703125" top="0.41015625" bottom="0.48828125"/>
@@ -91,13 +91,13 @@
 		<Size x="753" y="10"/>
 		<TexCoords left="0.0" right="0.7353515625" top="0.46875" bottom="0.5078125"/>
 	</Texture>
-
+	
 	<GameTooltip name="BtWQuestsTooltipTemplate" inherits="GameTooltipTemplate" mixin="BtWQuestsTooltipMixin" virtual="true">
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 		</Scripts>
 	</GameTooltip>
-
+	
 	<Button name="BtWQuestsSearchResultTemplate" mixin="BtWQuestsSearchResultMixin" parentArray="Results" virtual="true">
 		<Layers>
 			<Layer level="OVERLAY">
@@ -400,6 +400,9 @@
 							</Layer>
 						</Layers>
 						<Scripts>
+							<!-- <OnLoad function="BtWQuestsSearchBoxSearchProgressBar_OnLoad"/>
+							<OnShow function="BtWQuestsSearchBoxSearchProgressBar_OnShow"/>
+							<OnHide function="BtWQuestsSearchBoxSearchProgressBar_OnHide"/> -->
 						</Scripts>
 						<BarTexture file="Interface\TargetingFrame\UI-StatusBar"/>
 					</StatusBar>
@@ -598,9 +601,11 @@
 					</OnClick>
 					<OnEnter>
 						_G[self:GetName().."SwatchBg"]:SetVertexColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
+						<!-- UIDropDownMenu_StopCounting(self:GetParent():GetParent()); -->
 					</OnEnter>
 					<OnLeave>
 						_G[self:GetName().."SwatchBg"]:SetVertexColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b);
+						<!-- UIDropDownMenu_StartCounting(self:GetParent():GetParent()); -->
 					</OnLeave>
 				</Scripts>
 				<NormalTexture parentKey="NormalTexture" file="Interface\ChatFrame\ChatFrameColorSwatch"/>
@@ -621,10 +626,12 @@
 					<OnEnter>
 						self.texture:SetAlpha(1.0);
 						self:GetParent().Highlight:Show();
+						<!-- UIDropDownMenu_StopCounting(self:GetParent():GetParent()); -->
 					</OnEnter>
 					<OnLeave>
 						self.texture:SetAlpha(0);
 						self:GetParent().Highlight:Hide();
+						<!-- UIDropDownMenu_StartCounting(self:GetParent():GetParent()); -->
 					</OnLeave>
 					<OnMouseDown>
 						self.texture:SetPoint("TOPLEFT", 1, -1);
@@ -639,6 +646,21 @@
 					</OnClick>
 				</Scripts>
 			</Button>
+			<!--Button parentKey="InvisibleButton" hidden="true">
+				<Anchors>
+					<Anchor point="TOPLEFT"/>
+					<Anchor point="BOTTOMLEFT"/>
+					<Anchor point="RIGHT" relativeKey="$parent.ColorSwatch" relativePoint="LEFT">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnEnter function="UIDropDownMenuButtonInvisibleButton_OnEnter"/>
+					<OnLeave function="UIDropDownMenuButtonInvisibleButton_OnLeave"/>
+				</Scripts>
+			</Button-->
 		</Frames>
 		<Scripts>
 			<OnLoad>
@@ -662,7 +684,7 @@
 						GameTooltip_AddNewbieTip(self, self.tooltipTitle, 1.0, 1.0, 1.0, self.tooltipText, 1);
 					end
 				end
-
+							
 				if ( self.mouseOverIcon ~= nil ) then
 					self.Icon:SetTexture(self.mouseOverIcon);
 					self.Icon:Show();
@@ -672,7 +694,7 @@
 				self.DeleteButton.texture:SetAlpha(0)
 				self.Highlight:Hide();
 				GameTooltip:Hide();
-
+							
 				if ( self.mouseOverIcon ~= nil ) then
 					if ( self.icon ~= nil ) then
 						self.Icon:SetTexture(self.icon);
@@ -853,7 +875,7 @@
 			</OnHide>
 		</Scripts>
 	</Frame>
-
+    
 	<Frame name="BtWQuestsNavBarDropDownTemplate" mixin="BtWQuestsNavBarDropDownMenuMixin" inherits="BtWQuestsDropDownTemplate" virtual="true"/>
 	<Button name="BtWQuestsNavBarButtonTemplate" mixin="BtWQuestsNavBarButtonMixin" motionScriptsWhileDisabled="true" virtual="true">
 		<Size x="80" y="30"/>
@@ -1018,6 +1040,7 @@
 			<OnLoad method="OnShow"/>
 		</Scripts>
 	</Frame>
+	
 
 	<Frame name="BtWQuestsLineTemplate" virtual="true">
 		<Layers>
@@ -1046,7 +1069,7 @@
                     </OnFinished>
                 </Scripts>
 			</AnimationGroup>
-
+            
 			<AnimationGroup parentKey="ActiveToCompleteAnim">
 				<LineScale childKey="Active" smoothing="IN" duration=".75" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.001" toScaleY="1">
 					<Origin point="RIGHT"/>
@@ -1085,7 +1108,7 @@
 			</AnimationGroup>
 		</Animations>
 	</Frame>
-
+    
 	<Button name="BtWQuestsChainItemTemplate" mixin="BtWQuestsChainItemMixin" virtual="true">
 		<Size x="174" y="48"/>
 		<Layers>
@@ -1117,12 +1140,12 @@
             <Layer level="ARTWORK" textureSubLevel="-2">
                 <Texture parentKey="HeroicTexture" file="Interface\Minimap\UI-DungeonDifficulty-Button" hidden="true">
                     <Size>
-                        <AbsDimension x="64" y="40"/>
+                        <AbsDimension x="64" y="40"/><!-- x="64" y="46"-->
                     </Size>							
                     <Anchors>
-                        <Anchor point="TOPRIGHT" x="13" y="-6"/>
+                        <Anchor point="TOPRIGHT" x="13" y="-6"/><!-- x="13" y="2"-->
                     </Anchors>							
-                    <TexCoords left="0.0" right="0.25" top="0.1203125" bottom="0.4140625"/>
+                    <TexCoords left="0.0" right="0.25" top="0.1203125" bottom="0.4140625"/><!-- top="0.0703125" bottom="0.4140625"-->
                 </Texture>
                 <Texture parentKey="MythicTexture" file="Interface\Minimap\UI-DungeonDifficulty-Button" hidden="true">
                     <Size>
@@ -1131,7 +1154,7 @@
                     <Anchors>
                         <Anchor point="TOPRIGHT" x="13" y="-6"/>
                     </Anchors>							
-                    <TexCoords left="0.25" right="0.5" top="0.1203125" bottom="0.4140625"/>
+                    <TexCoords left="0.25" right="0.5" top="0.1203125" bottom="0.4140625"/><!-- top="0.0703125" bottom="0.4140625"-->
                 </Texture>
             </Layer>
 			<Layer level="ARTWORK" textureSubLevel="1">
@@ -1241,7 +1264,7 @@
 			<OnHide method="OnDragStop"/>
 		</Scripts>
 	</ScrollFrame>
-
+    
 	<Button name="BtWQuestsCategoryHeaderTemplate" mixin="BtWQuestsCategoryHeaderMixin" hidden="true" virtual="true">
 		<Size x="753" y="25"/>
 		<Layers>
@@ -1413,7 +1436,7 @@
 					</OnEnter>
 					<OnLeave>
 						self.texture:SetAlpha(0.0)
-
+						
 						local frame = self:GetParent():GetParent():GetParent():GetParent():GetParent();
 						local item = self:GetParent().item
 						local character = frame:GetCharacter()
@@ -1450,6 +1473,11 @@
 						<Anchor point="TOPLEFT" x="6" y="-6"/>
 						<Anchor point="BOTTOMRIGHT" x="-6" y="6"/>
 					</Anchors>
+					<!-- <Anchors>
+						<Anchor point="TOPLEFT" x="1" y="-1"/>
+						<Anchor point="BOTTOMRIGHT" x="0" y="1"/>
+					</Anchors>
+					<TexCoords left="0" right="0.68359375" top="0" bottom="0.7421875"/> -->
 				</Texture>
 			</Layer>
 			<Layer level="OVERLAY">
@@ -1516,7 +1544,7 @@
 					<OnEnter>
     					self:GetParent().Tick:SetAlpha(0)
 						self.texture:SetAlpha(1.0)
-
+						
 						local frame = self:GetParent():GetParent():GetParent():GetParent():GetParent();
 						local item = self:GetParent().item
 						local character = frame:GetCharacter()
@@ -1532,7 +1560,7 @@
 					<OnLeave>
     					self:GetParent().Tick:SetAlpha(0)
 						self.texture:SetAlpha(0.0)
-
+						
 						local frame = self:GetParent():GetParent():GetParent():GetParent():GetParent();
 						local item = self:GetParent().item
 						local character = frame:GetCharacter()
@@ -1599,7 +1627,7 @@
 
 	<ScrollFrame name="BtWQuestsCategoryTemplate" mixin="BtWQuestsCategoryMixin" inherits="UIPanelScrollFrameCodeTemplate" enableMouse="true" virtual="true">
 	</ScrollFrame>
-
+	
 	<Button name="BtWQuestsMediumButtonTemplate" virtual="true">
 		<Size x="212" y="70"/>
 		<NormalTexture inherits="UI-BtWQuests-ExpansionMediumButton-Base"/>

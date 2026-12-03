@@ -48,19 +48,27 @@ function rematch.roster:Update()
         return
     end
     rematch.roster:StartUpdatingRoster()
-    local isAnyFilterUsed = rematch.roster:IsAnyFilterUsed()
 
-    if isAnyFilterUsed then
-        rematch.roster:ExpandJournal()
+    --lnui 12.1.7 起宠物手册可能在登录时带着一份空过滤器状态打开，
+    --lnui 此时 C_PetJournal.GetNumPets() 返回 0，Rematch 列表就是一片空白（且不报错）。
+    --lnui 所以每次取数前都先展开手册，取到完整列表后再还原。
+    rematch.roster:ExpandJournal()
+    local numPets = C_PetJournal.GetNumPets()
+    if numPets == 0 then
+        --lnui 过滤器本身失效时，强制恢复默认过滤再取一次
+        if C_PetJournal.SetDefaultFilters then
+            C_PetJournal.SetDefaultFilters()
+        end
+        C_PetJournal.ClearSearchFilter()
+        numPets = C_PetJournal.GetNumPets()
     end
+
     uniqueOwnedCount = 0
     wipe(allPets)
     wipe(allSpecies)
     for speciesID,petIDs in pairs(speciesPetIDs) do
         wipe(petIDs)
     end
-
-    local numPets = C_PetJournal.GetNumPets()
 
     for i=1,numPets do
         local petID,speciesID = C_PetJournal.GetPetInfoByIndex(i)
@@ -78,9 +86,7 @@ function rematch.roster:Update()
     for speciesID in pairs(speciesPetIDs) do
         tinsert(allSpecies,speciesID)
     end
-    if isAnyFilterUsed then
-        rematch.roster:RestoreJournal()
-    end
+    rematch.roster:RestoreJournal()
 
     rematch.filters:ForceUpdate()
     rematch.timer:Start(0,rematch.roster.FinishUpdatingRoster)

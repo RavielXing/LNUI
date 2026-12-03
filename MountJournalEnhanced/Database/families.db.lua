@@ -18,6 +18,7 @@ ADDON.DB.Family = {
 [1570] = true,
 [1571] = true,
 [1595] = true,
+[3135] = true,
 },
 },
 ["Arachnids"] = {
@@ -431,6 +432,7 @@ ADDON.DB.Family = {
 [1387] = true,
 [1388] = true,
 [1389] = true,
+[3134] = true,
 },
 ["Hounds"] = {
 [606] = true,
@@ -504,6 +506,7 @@ ADDON.DB.Family = {
 [1393] = true,
 [1841] = true,
 [2815] = true,
+[3136] = true,
 },
 },
 ["Cats"] = {
@@ -627,6 +630,7 @@ ADDON.DB.Family = {
 ["Crabs"] = {
 [1238] = true,
 [1574] = true,
+[2981] = true,
 [3131] = true,
 },
 ["Demons"] = {
@@ -755,6 +759,13 @@ ADDON.DB.Family = {
 [1183] = true,
 [2339] = true,
 [2587] = true,
+[3176] = true,
+},
+["Stegodon"] = {
+[3161] = true,
+[3162] = true,
+[3163] = true,
+[3164] = true,
 },
 },
 ["Dragonhawks"] = {
@@ -853,6 +864,7 @@ ADDON.DB.Family = {
 [2647] = true,
 [2936] = true,
 [2948] = true,
+[3133] = true,
 [3152] = true,
 },
 ["Grand Drakes"] = {
@@ -1975,6 +1987,7 @@ ADDON.DB.Family = {
 [3017] = true,
 [3018] = true,
 [3119] = true,
+[3172] = true,
 },
 ["Carpets"] = {
 [279] = true,
@@ -2155,6 +2168,7 @@ ADDON.DB.Family = {
 [1532] = true,
 [2802] = true,
 [2832] = true,
+[3000] = true,
 },
 ["Rockets"] = {
 [211] = true,

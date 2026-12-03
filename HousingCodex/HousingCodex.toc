@@ -1,0 +1,105 @@
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r HousingCodex
+## Title-zhCN:|cff19CCF9[老农整合包]|r 家宅装饰清单
+## Title-zhTW:|cff19CCF9[老農整合包]|r 家宅裝飾清單
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\HousingCodex\HC
+## Category: 物品装备
+## Category-zhCN: 物品装备
+## Category-zhTW: 物品裝備
+## DefaultState: Disabled
+## Notes: Decor discovery and inspection addon for WoW Housing
+## Notes-deDE: Addon zur Entdeckung und Ansicht von Dekorationen für WoW-Behausungen
+## Notes-frFR: Extension de découverte et d'inspection des décorations pour WoW Logement
+## Notes-ruRU: Аддон для поиска и просмотра предметов декора жилищ WoW
+## Notes-zhCN: 魔兽世界住宅装饰发现和查看插件
+## Author: Daev
+## Version: 3.6.14
+## SavedVariables: HousingCodexDB
+## AddonCompartmentFunc: HousingCodex_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: HousingCodex_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: HousingCodex_OnAddonCompartmentLeave
+## OptionalDeps: Blizzard_POIButton, TomTom
+## X-Curse-Project-ID: 1444752
+
+# Core modules (load order matters)
+Core\Init.lua
+Core\ContextMenu.lua
+Core\SavedVars.lua
+Core\Visibility.lua
+Core\PlacementBudget.lua
+Core\Fonts.lua
+
+# Localization (before UI — enUS base loads first, then locale overrides)
+Core\Localization.lua
+Locales\enUS.lua
+Locales\zhCN.lua
+
+# Data layer
+Core\Data.lua
+Core\DecorPatchData.lua
+Core\Index.lua
+Core\CollectionHistory.lua
+Core\ZoneIndex.lua
+Core\QuestData.lua
+Core\QuestIdOverrides.lua
+Core\QuestIndex.lua
+Core\AchievementData.lua
+Core\AchievementIndex.lua
+Core\VendorData.lua
+Core\VendorIndex.lua
+Core\VendorMapIndex.lua
+Core\DropData.lua
+Core\DropIndex.lua
+Core\PvPIndex.lua
+Core\RenownData.lua
+Core\RenownIndex.lua
+Core\CraftingData.lua
+Core\CraftingIndex.lua
+Core\ProgressIndex.lua
+Core\WhatsNewData.lua
+Core\TreasureHuntData.lua
+Core\Waypoints.lua
+Core\TreasureHuntWaypoints.lua
+Core\LDB.lua
+Core\EndeavorsData.lua
+
+# UI modules
+UI\Animations.lua
+UI\MainFrame.lua
+UI\Tabs.lua
+UI\SearchBox.lua
+UI\Filters.lua
+UI\FilterBar.lua
+UI\Categories.lua
+UI\Grid.lua
+UI\TabBase.lua
+UI\QuestsTab.lua
+UI\AchievementsTab.lua
+UI\VendorsTab.lua
+UI\VendorMapPins.xml
+UI\VendorMapPins.lua
+UI\WorldMapButton.xml
+UI\WorldMapButton.lua
+UI\ZoneOverlay.lua
+UI\DropsTab.lua
+UI\PvPTab.lua
+UI\RenownTab.lua
+UI\ProfessionsTab.lua
+UI\ProgressTab.lua
+UI\WhatsNewFrame.lua
+UI\ItemButtonOverlay.xml
+UI\MerchantOverlay.lua
+UI\ContainerOverlay.lua
+UI\VendorTooltipOverlay.lua
+UI\EndeavorsPanel.lua
+
+# Preview
+Preview\PreviewFrame.lua
+
+# Wishlist
+Wishlist\WishlistFrame.lua
+
+# Settings
+Settings\HiddenItemsFrame.lua
+Settings\SettingsPanel.lua

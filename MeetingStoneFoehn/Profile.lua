@@ -9,7 +9,7 @@ Profile = Addon:NewModule('Profile', 'AceEvent-3.0')
 -- 账号那两份（MEETINGSTONE_UI_DB、MEETINGSTONE_UI_E_POINTS）和角色那份（MEETINGSTONE_CHARACTER_DB）各记各的标记：
 -- 角色存档每个角色一份，第一次登录哪个角色，就重置哪个角色的。
 local SAVE_VERSION = 1
--- 建主窗时要先知道这次加载会不会整份重置（MainPanel在文件作用域选模板）。
+-- 对外留着的只读常量：仓库里没人读，外部插件可能按这个名字取，不删。
 Profile.SAVE_VERSION = SAVE_VERSION
 -- 屏蔽名单要留着。IGNORE_LIST是现在的格式；filters是更老的格式，NormBlockList会把它并进IGNORE_LIST再删掉，
 -- 这里先删了它，还没归一过的老名单就丢了。关注名单（FOLLOW_LIST，FollowList.lua）跟屏蔽名单一样是玩家攒的名单，也留着。

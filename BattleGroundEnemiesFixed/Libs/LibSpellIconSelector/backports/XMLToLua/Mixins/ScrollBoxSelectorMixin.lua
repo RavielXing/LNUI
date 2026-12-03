@@ -21,7 +21,6 @@ function BackportedScrollBoxSelectorMixin:Init()
 	end
 
 	local templateType, buttonTemplate = self:GetButtonTemplate();
-
 	view:SetElementInitializer(templateType, buttonTemplate, InitializeGridSelectorScrollButton);
 
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view);

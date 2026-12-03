@@ -51,7 +51,7 @@
     <Include file="..\..\BtWQuests\CfgBtWQuests.lua"/>
     <Include file="..\..\WaypointUI\CfgWaypointUI.lua"/>
     <Include file="..\..\Plumber\CfgPlumber.lua"/>
-    <Include file="..\..\HomeBound\CfgHomeBound.lua"/>
+    <Include file="..\..\HousingCodex\CfgHousingCodex.lua"/>
     <Include file="..\..\Platynator\CfgPlatynator.lua"/>	
     <Include file="..\..\DFCN_PatronOffers\CfgDFCN_PatronOffers.lua"/>
     <Include file="..\..\TipTac\CfgTipTac.lua"/>

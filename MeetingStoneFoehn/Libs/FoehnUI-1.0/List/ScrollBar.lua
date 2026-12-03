@@ -1,4 +1,5 @@
--- 列表的竖滚动条。方向只有一个：玩家拖滑块、点上下箭头让值变了，告诉列表滚到第几行（list:ScrollToRow）。
+-- 列表的竖滚动条。方向只有一个：玩家拖滑块、点上下箭头让值变了，告诉列表（list:OnScrollBarValue）。
+-- 值的单位由列表定：浏览页那种表格按像素（拖动时内容连续跟手），短列表按行。
 -- 列表要改滚动条（数据变了、范围变了、滚轮滚了）只走Sync，Sync期间值变了也不回调列表，所以不会出现
 -- "列表设滚动条→滚动条回调列表→列表再刷新"这种重入。
 local UI = LibStub('FoehnUI-1.0')
@@ -17,7 +18,7 @@ local function OnValueChanged(self, value)
     self.current = value
     self:UpdateArrows()
     if not self.syncing then
-        self.list:ScrollToRow(value)
+        self.list:OnScrollBarValue(value)
     end
 end
 
@@ -55,6 +56,18 @@ function ScrollBar:Sync(low, high, value)
     self.syncing = nil
     -- 值没变时滑块不发OnValueChanged，记下的值和箭头状态在这里补齐。
     self.low, self.high, self.current = low, high, value
+    self:UpdateArrows()
+end
+
+-- 只挪滑块（平滑滚动时每帧跟着内容走）：范围没变，不重设。
+function ScrollBar:SyncValue(value)
+    if value == self.current then
+        return
+    end
+    self.syncing = true
+    self:SetValue(value)
+    self.syncing = nil
+    self.current = value
     self:UpdateArrows()
 end
 

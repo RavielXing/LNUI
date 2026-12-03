@@ -1,3 +1,4 @@
+
 CreateFrame("Frame", "KeystoneLootFrame", UIParent, "KeystoneLootFrameTemplate");
 CreateFrame("Button", "KeystoneLootMinimapButton", Minimap, "KeystoneLootMinimapButtonTemplate");
 CreateFrame("Frame", "KeystoneLootReminderFrame", UIParent, "KeystoneLootReminderFrameTemplate");

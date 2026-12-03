@@ -1,4 +1,4 @@
-local BlizzMoveAPI = _G.BlizzMoveAPI
+local BlizzMoveAPI = _G.BlizzMoveAPI ---@diagnostic disable-line: undefined-field
 if not BlizzMoveAPI then return; end
 
 local v = BlizzMoveAPI.Versions;
@@ -140,6 +140,7 @@ BlizzMoveAPI:RegisterFrames({
         Versions = {
             [v.Mainline] = true,
         },
+
         SilenceCompatabilityWarnings = true,
         SubFrames = {
             ["ContainerFrame1.TitleContainer"] = {
@@ -603,6 +604,7 @@ BlizzMoveAPI:RegisterAddOnFrames({
             Versions = {
                 [v.Classic] = { Min = 30000 },
             },
+
             SilenceCompatabilityWarnings = true,
         },
     },

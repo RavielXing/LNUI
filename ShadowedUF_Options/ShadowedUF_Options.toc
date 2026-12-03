@@ -1,14 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r ShadowedUF_Options
-## Title-zhCN:|cff19CCF9[LNui][界面]|r SUF头像增强-设置
-## Title-zhTW:|cff19CCF9[LNui][界面]|r SUF頭像增強-設置
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r ShadowedUF_Options
+## Title-zhCN:|cff19CCF9[老农整合包]|r SUF头像增强-设置
+## Title-zhTW:|cff19CCF9[老農整合包]|r SUF頭像增強-設置
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\ShadowedUnitFrames\media\textures\suf
 ## DefaultState: Disabled
 ## Dependencies: ShadowedUnitFrames
-## Category: 界面
-## Category-zhCN: 界面
-## Category-zhTW: 界面
+## Category: 界面增强
+## Category-zhCN: 界面增强
+## Category-zhTW: 介面增強
 ## Notes: Configuration for Shadowed Unit Frames.
 ## Author: Shadowed
 ## LoadOnDemand: true

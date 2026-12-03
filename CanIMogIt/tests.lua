@@ -1,3 +1,4 @@
+
 CanIMogIt.Tests = {}
 
 local testsAdele = {
@@ -261,6 +262,7 @@ function CanIMogIt.Tests:EnableSkipTimer()
     local threshold = 0.05
 
     CanIMogIt.Tests.frame:SetScript("OnUpdate", function(self, elapsed)
+
         local currentTime = GetTime()
 
         local deltaTime = currentTime - lastTime

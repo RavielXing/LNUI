@@ -38,7 +38,6 @@ local function refresh(control)
 
     control.synced = true
     control.value = value
-
     local r, g, b, a = getColor(control):GetRGBA()
     control.Swatch.Color:SetColorTexture(r, g, b, a or 1)
 end
@@ -101,7 +100,6 @@ ColorPickerFrame:HookScript('OnHide', function()
 end)
 
 local function control_OnEnter(control)
-
     if control.def then
         refresh(control)
         Addon:ShowControlTooltip(control, L.ColorResetTip)
@@ -136,7 +134,6 @@ local function swatch_OnLeave(swatch)
 end
 
 local function createSwatch(control)
-
     local swatch = CreateFrame('Button', nil, control)
     swatch:SetSize(30, 29)
     swatch:SetNormalAtlas('checkbox-minimal')
@@ -206,7 +203,6 @@ local function create(parent, withCheck)
         checkbox:SetPoint('LEFT')
 
         swatch:SetPoint('LEFT', checkbox, 'RIGHT', 3, 0)
-
         swatch:SetFrameLevel(control.Hitbox:GetFrameLevel() + 1)
     else
         swatch:SetPoint('LEFT')

@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 local LSM = LibStub('LibSharedMedia-3.0')
 
@@ -7,11 +6,9 @@ local CastTimer = {}
 local SPARK_ATLAS = 'ui-castingbar-pip'
 local SPARK_WIDTH = 6
 local SPARK_ALPHA = 0.6
-
 local SPARK_HEIGHT_RATIO = 1.6
 
 local BAND_UNLIT_ALPHA = 0.5
-
 local BAND_GAP = 2
 
 local STAGE_COLORS = C_CurveUtil.CreateColorCurve()
@@ -58,7 +55,6 @@ function CastTimer:Create(container)
     timer.bands = {}
 
     timer.failedDuration = C_DurationUtil.CreateDuration()
-
     timer.timeBinding = C_DurationUtil.CreateDurationTextBinding()
     timer.timeBinding:SetFontString(timer.time)
     timer.timeBinding:SetFormatter(TIME_FORMATTER)

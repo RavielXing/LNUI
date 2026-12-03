@@ -46,7 +46,30 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年11月29日更新内容][625版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月3日更新内容][627版]：|r
+1.拍卖小助手(Auctionator)升级到358
+2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.10
+3.幻化装备提示(CanIMogIt)升级到12.1.5-3
+4.Cell团队框架(Cell)升级到321_MiliUI
+5.冷却管理器(Coolinator)升级到179
+6.多米诺动作条(Dominos)升级到12.1.2
+7.坐骑收集增强(MountJournalEnhanced)升级到2.57.0
+8.全职业天赋汇总(MurlokExport) 升级到20261202.195908
+9.装备比较评分(Pawn)升级到2.14.11
+10.姓名板助手(Platynator)升级到552
+11.任务导航线(WaypointUI)升级到1.7.6
+12.任务指南(BtWQuests)升级到2.71.0
+13.地图标记(HandyNotes)各模块升级到177
+14.大米战利品查询(KeystoneLoot)升级到2.19.2
+15.背包物品同步(Syndicator)升级到294
+16.游戏界面移动(BlizzMove)升级到3.8.9
+17.集合石(MeetingStoneFoehn)升级到2.2.2
+18.稀有精英探测(RareScanner)升级到12.1.7.1
+19.属性统计提示(StatDiminishing)升级到1.10
+20.家宅装饰清单，HousingCodex替换HomeBound
+|cff959697  -- Interface\AddOns里，如有 HomeBound 文件夹，请删除|r
+
+|cff19CCF9[2026年11月29日更新内容][625、626版]：|r
 1.下拉菜单增强(!tdDropDown)升级到20261127
 |cff959697  -- 新增支持“发布制造订单”界面|r
 2.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261127

@@ -1,18 +1,18 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][物品]|r KeystoneLoot
-## Title-zhCN:|cff19CCF9[LNui][物品]|r 大米战利品查询
-## Title-zhTW:|cff19CCF9[LNui][物品]|r 大米戰利品查詢
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r KeystoneLoot
+## Title-zhCN:|cff19CCF9[老农整合包]|r 大米战利品查询
+## Title-zhTW:|cff19CCF9[老農整合包]|r 大米戰利品查詢
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Relics_Hourglass_02
 ## DefaultState: Disabled
-## Category: 物品
-## Category-zhCN: 物品
-## Category-zhTW: 物品
+## Category: 物品装备
+## Category-zhCN: 物品装备
+## Category-zhTW: 物品裝備
 ## Notes: Shows the items from the mythic plus instances in a compact overview
 ## Notes-ruRU: Отображает уровни предметов из подземелий М+
 ## Author: Selina Ruesch
 ## X-Email: selina.ruesch@gmail.com
-## Version: 2.19.1
+## Version: 2.19.2
 ## OptionalDeps: LibStub, EllesmereUI
 ## SavedVariables: KeystoneLootDB
 ## SavedVariablesPerCharacter: KeystoneLootCharDB

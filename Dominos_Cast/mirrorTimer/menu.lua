@@ -5,7 +5,6 @@ local TimerBarMenu = Addon.TimerBarMenu
 
 MirrorTimerBar.contextMenu = Dominos.Frame.contextMenu:Extend {
     TimerBarMenu.SizeControls,
-
     {
         insert = 'General',
         at = 'start',

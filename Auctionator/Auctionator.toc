@@ -1,14 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][物品]|r Auctionator
-## Title-zhCN:|cff19CCF9[LNui][物品]|r 拍卖助手
-## Title-zhTW:|cff19CCF9[LNui][物品]|r 拍賣助手
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Auctionator
+## Title-zhCN:|cff19CCF9[老农整合包]|r 拍卖助手
+## Title-zhTW:|cff19CCF9[老農整合包]|r 拍賣助手
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Auctionator\Images\Logo
 ## DefaultState: Disabled
-## Category: 物品
-## Category-zhCN: 物品
-## Category-zhTW: 物品
-## Version: 353
+## Category: 物品装备
+## Category-zhCN: 物品装备
+## Category-zhTW: 物品裝備
+## Version: 358
 ## Author: plusmouse, Borjamacare
 ## X-Website: https://www.curseforge.com/wow/addons/auctionator
 ## X-Category: Auction/Economy

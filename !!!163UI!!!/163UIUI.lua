@@ -1950,7 +1950,9 @@ function U1_CreateMinimapButton()
             end
         end,
     })
-    U1DB.minimapPos = U1DB.minimapPos or 191
+    if U1DB.minimapPos == nil then
+        U1DB.minimapPos = 200  --lnui，小地图圆钮在环上的角度，数值越大越往下（0=右 90=上 180=左 270=下），每+10约下移26像素；仅在无存档值时作为默认值
+    end
     LibStub("LibDBIcon-1.0"):Register("U1MMB", ldb, U1DB);
     CoreUICreateFlash(LibDBIcon10_U1MMB, "Interface\\UnitPowerBarAlt\\Generic1Party_Circular_Flash");
 

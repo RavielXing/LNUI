@@ -1,6 +1,5 @@
 
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
@@ -100,7 +99,6 @@ function trinket:AttachToPlayerButton(playerButton)
     self:DisplayTrinket(spellId, Data.TrinketData[spellId].itemID)
     if Data.TrinketData[spellId].cd then
       local trinketCD = Data.TrinketData[spellId].cd or 0
-
       if playerButton.PlayerDetails.PlayerRoleNumber == 1 and trinketCD == 120 then
         trinketCD = 90
       end
@@ -139,11 +137,9 @@ function trinket:AttachToPlayerButton(playerButton)
     if not itemIdSecret and itemID and itemID ~= 0 then
       texture = GetItemIconByID(itemID)
     elseif spellIdSecret or spellId then
-
       local _, spellTextureNoOverride = GetSpellTexture(spellId)
       texture = spellTextureNoOverride
     end
-
     if not texture then
       local fallback = GetSpellTexture(208683)
       texture = fallback
@@ -192,12 +188,10 @@ function trinket:AttachToPlayerButton(playerButton)
   end
 
   function frame:ArenaOpponentHidden()
-
     self:Reset()
   end
 
   function frame:ApplyAllSettings()
-
     local _, instanceType = IsInInstance()
     if instanceType == "pvp" then
       self:Hide()

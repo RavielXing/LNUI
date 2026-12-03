@@ -1,4 +1,4 @@
-
+-- Locale
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "enUS", true, true);
 
@@ -3805,6 +3805,9 @@ AL["TELEMETRY_EXPORT_NO_DATA"] = "There is no telemetry data to export."
 AL["TELEMETRY_EXPORT_PORTAL"] = "Telemetry portal (click to select):"
 AL["TELEMETRY_EXPORT_SUMMARY"] = "%d samples and %d kills"
 AL["TELEMETRY_EXPORT_TITLE"] = "RareScanner telemetry export"
+AL["TELEMETRY_INVITATION_ACCEPT"] = "Do it now"
+AL["TELEMETRY_INVITATION_TEXT"] = "Since patch 12.1.7, collecting respawn data has become much more difficult, so the data you have collected over the past few months is very valuable.\n\nWe would really appreciate it if you uploaded it to the telemetry portal so it can be used to improve respawn timers.\n\nIf you don't want to do it now, you can do it later with the command /rs telemetry export.\n\nThank you very much for your collaboration!"
+AL["TELEMETRY_INVITATION_TITLE"] = "RareScanner telemetry"
 AL["TELEMETRY_LAST_RESPAWN"] = "Last respawn measured: %s"
 AL["TELEMETRY_LEARNED_SCHEDULE"] = "Learned schedule: minutes %s of every hour (server time)"
 AL["TELEMETRY_NEXT_RESPAWN"] = "Next estimated respawn: in %s (%s server time)"
@@ -3857,13 +3860,14 @@ AL["CONTAINERS_ALLIANCE_CHESTS"] = "Alliance Chest"
 AL["CONTAINER_105578"] = "Horde Chest"
 AL["NOTE_14426"] = "Up on the mountains."
 
+	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "Class Halls";
-		[9998] = "Darkmoon Island";
-		[9997] = "Dungeons/Scenarios";
-		[9996] = "Raids";
-		[9995] = "Unknown";
-		[9994] = "Expedition islands";
-		[9993] = "Delves";
+		[9999] = "Class Halls"; --Class Halls
+		[9998] = "Darkmoon Island"; --Darkmoon Island
+		[9997] = "Dungeons/Scenarios"; --Dungeons/Scenarios
+		[9996] = "Raids"; --Raids
+		[9995] = "Unknown"; --Unknown
+		[9994] = "Expedition islands"; --Expedition islands
+		[9993] = "Delves"; --Delves
 	}
 end

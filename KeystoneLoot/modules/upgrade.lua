@@ -1,4 +1,3 @@
-local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local AddonName, KeystoneLoot = ...;
 
 KeystoneLoot.Upgrade = {};
@@ -24,6 +23,7 @@ local ITEM_LEVEL_BONUS_IDS = {
 };
 
 local BLACKLIST_ITEMS = {
+
 };
 
 local TRACK_LABELS = {
@@ -148,6 +148,7 @@ function Upgrade:GetCurrentTrack()
 end
 
 function Upgrade:BuildItemLink(itemId)
+
     if (not self:IsUpgradeable(itemId)) then
         return string.format("item:%d", itemId);
     end
@@ -194,6 +195,7 @@ function Upgrade:BuildItemLink(itemId)
             if (upgrade.bonusId) then
                 table.insert(bonusIds, upgrade.bonusId);
             end
+
     end
 
     local specialItemId = itemId;

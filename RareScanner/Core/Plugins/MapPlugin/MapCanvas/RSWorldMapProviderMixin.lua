@@ -1,4 +1,6 @@
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -29,7 +31,7 @@ function RSWorldMapProviderMixin:RemoveAllData()
 end
 
 function RSWorldMapProviderMixin:RefreshAllData(fromOnShow)
-
+	
 end
 
 function RSWorldMapProviderMixin:SetBounty(bountyQuestID, bountyFactionID, bountyFrameType)

@@ -1,3 +1,4 @@
+
 if C_AddOns.IsAddOnLoaded("LiteBag") then
 
     LiteBag_RegisterHook('LiteBagItemButton_Update', function (button)

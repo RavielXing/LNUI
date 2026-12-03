@@ -114,6 +114,10 @@ P.Height(loadingBar, 1)
 P.Point(loadingBar, "BOTTOMLEFT", options, 1, 1)
 P.Point(loadingBar, "BOTTOMRIGHT", options, -1, 1)
 
+--@debug@
+
+--@end-debug@
+
 local fadingIn, fadedIn, fadingOut, fadedOut
 menuFrame.fadeIn = menuFrame:CreateAnimationGroup()
 menuFrame.fadeIn.alpha = menuFrame.fadeIn:CreateAnimation("alpha")

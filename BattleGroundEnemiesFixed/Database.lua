@@ -104,7 +104,6 @@ local function restoreStoredProfiles(profiles, defaults)
   for _, profile in pairs(profiles) do
     if type(profile) == "table" then
       UpgradeProfile(profile)
-
       applyProfileDefaults(profile, aceDefaults)
       applyProfileDefaults(profile, defaults)
     end
@@ -133,7 +132,6 @@ function Database:Initialize(addon)
   end
 
   copyDefaults({ profiles = {}, profileKeys = {}, global = {} }, saved)
-
   if type(saved.profileDefaults) ~= "table" then
     saved.profileDefaults = CopyTable(existingInstall and legacyProfileDefaults or newInstallProfileDefaults)
   end

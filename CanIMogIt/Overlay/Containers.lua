@@ -1,3 +1,4 @@
+
 local containerFrameContainer = nil
 local combinedBagsContainerFrame = nil
 local bankFramePanel = nil
@@ -5,10 +6,12 @@ local bankFramePanel = nil
 local useCombinedBags = false
 
 function DebugPrintFullName(frame)
+
     local name = ""
     if frame:GetParent() then
         name = DebugPrintFullName(frame:GetParent())
     end
+
     name = name .. "."
     if frame.GetName and frame:GetName() then
         name = name .. frame:GetName()
@@ -44,6 +47,7 @@ function ContainerFrame_CIMIUpdateIcon(cimiFrame)
 end
 
 function BankFrame_CIMIUpdateIcon(self)
+
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
         self.CIMIIconTexture:SetShown(false)
@@ -125,9 +129,11 @@ end
 
 local function UpdateContainerFrames(event, elapsed)
     if useCombinedBags then
+
         if combinedBagsContainerFrame == nil then combinedBagsContainerFrame = _G["ContainerFrameCombinedBags"] end
         if combinedBagsContainerFrame:IsVisible() then UpdateCombinedBags() end
     else
+
         if containerFrameContainer == nil then containerFrameContainer = _G["ContainerFrameContainer"] end
         if containerFrameContainer:IsVisible() then UpdateBags() end
     end
@@ -140,6 +146,7 @@ hooksecurefunc("ToggleBag", UpdateContainerFrames)
 hooksecurefunc("OpenAllBags", UpdateContainerFrames)
 hooksecurefunc("CloseAllBags", UpdateContainerFrames)
 hooksecurefunc("ToggleAllBags", UpdateContainerFrames)
+
 hooksecurefunc(_G["BankFrame"].BankPanel, "SelectTab", UpdateContainerFrames)
 
 local containerFrameEvents = {

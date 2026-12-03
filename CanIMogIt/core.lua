@@ -1,3 +1,4 @@
+
 CanIMogIt = LibStub("AceAddon-3.0"):NewAddon("CanIMogIt", "AceConsole-3.0", "AceEvent-3.0")
 
 CanIMogIt.Print = CanIMogIt.Print
@@ -34,6 +35,7 @@ end
 CanIMogIt.messageFunctions = {}
 
 function CanIMogIt:RegisterMessage(message, func)
+
     if not CanIMogIt.messageFunctions[message] then
         CanIMogIt.messageFunctions[message] = {}
     end
@@ -41,6 +43,7 @@ function CanIMogIt:RegisterMessage(message, func)
 end
 
 function CanIMogIt:SendMessage(message)
+
     if CanIMogIt.messageFunctions[message] == nil then return end
     for i, func in ipairs(CanIMogIt.messageFunctions[message]) do
         func(message)

@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -263,6 +264,23 @@ local barTextureNoForegroundColor = {
     },
   }
 }
+local pipIndex = {
+  label = addonTable.Locales.GENERAL,
+  entries = {
+    {
+      label = addonTable.Locales.INDEX,
+      kind = "slider",
+      min = 1, max = 10,
+      valuePattern = "%d",
+      setter = function(details, value)
+        details.index = value
+      end,
+      getter = function(details)
+        return details.index
+      end,
+    },
+  }
+}
 local classBarThresholds = {
   label = addonTable.Locales.THRESHOLDS,
   entries = {
@@ -436,10 +454,12 @@ local activeAbilityOptions = {
         return {
           addonTable.Locales.NOTHING,
           addonTable.Locales.DESATURATE,
+          addonTable.Locales.COLOR_TINT,
           addonTable.Locales.HIDE,
         }, {
             "none",
             "desaturate",
+            "tint",
             "hide",
           }
       end,
@@ -457,10 +477,12 @@ local activeAbilityOptions = {
         return {
           addonTable.Locales.NOTHING,
           addonTable.Locales.DESATURATE,
+          addonTable.Locales.COLOR_TINT,
           addonTable.Locales.HIDE,
         }, {
             "none",
             "desaturate",
+            "tint",
             "hide",
           }
       end,
@@ -478,6 +500,7 @@ local activeAbilityOptions = {
         return {
           addonTable.Locales.NOTHING,
           addonTable.Locales.DESATURATE,
+          addonTable.Locales.COLOR_TINT,
           addonTable.Locales.HIDE,
           addonTable.Locales.PIXEL_GLOW,
           addonTable.Locales.MARCHING_ANTS_GLOW,
@@ -486,6 +509,7 @@ local activeAbilityOptions = {
         }, {
           "none",
           "desaturate",
+          "tint",
           "hide",
           "glow-pixel",
           "glow-marching-ants",
@@ -498,6 +522,16 @@ local activeAbilityOptions = {
       end,
       getter = function(details)
         return details.whenReady
+      end,
+    },
+    {
+      label = addonTable.Locales.TINT_COLOR,
+      kind = "colorPicker",
+      setter = function(details, value)
+        details.tintColor = value
+      end,
+      getter = function(details)
+        return details.tintColor
       end,
     },
     {
@@ -605,7 +639,19 @@ local auraGeneralSelf = {
       getter = function(details)
         return details.playerSourced
       end,
-    }
+    },
+    {
+      label = addonTable.Locales.INDEX,
+      kind = "slider",
+      min = 1, max = 10,
+      valuePattern = "%d",
+      setter = function(details, value)
+        details.index = value
+      end,
+      getter = function(details)
+        return details.index
+      end,
+    },
   },
 }
 
@@ -776,7 +822,6 @@ addonTable.Designer.WidgetConfiguration = {
                 return details.whenInactive
               end,
             },
-            { kind = "spacer" },
             {
               label = addonTable.Locales.GLOW_COLOR,
               kind = "colorPicker",
@@ -845,12 +890,106 @@ addonTable.Designer.WidgetConfiguration = {
                   addonTable.Locales.MARCHING_ANTS_GLOW,
                   addonTable.Locales.STATIC_GLOW,
                   addonTable.Locales.DESATURATE,
+                  addonTable.Locales.COLOR_TINT,
                 }, {
                   "none",
                   "glow-pixel",
                   "glow-marching-ants",
                   "glow-static",
                   "desaturate",
+                  "tint",
+                }
+              end,
+              setter = function(details, value)
+                details.whenInactive = value
+              end,
+              getter = function(details)
+                return details.whenInactive
+              end,
+            },
+            { kind = "spacer" },
+            {
+              label = addonTable.Locales.TINT_COLOR,
+              kind = "colorPicker",
+              setter = function(details, value)
+                details.tintColor = value
+              end,
+              getter = function(details)
+                return details.tintColor
+              end,
+            },
+            {
+              label = addonTable.Locales.GLOW_COLOR,
+              kind = "colorPicker",
+              setter = function(details, value)
+                details.glowColor = value
+              end,
+              getter = function(details)
+                return details.glowColor
+              end,
+            },
+            {
+              label = addonTable.Locales.REVERSE_GLOW,
+              kind = "checkbox",
+              setter = function(details, value)
+                details.glowReverse = value
+              end,
+              getter = function(details)
+                return details.glowReverse
+              end,
+            },
+          },
+        },
+      }
+    },
+    ["weaponEnchant"] = {
+      ["*"] = {
+        iconTexts,
+        iconCooldown,
+        {
+          label = addonTable.Locales.ACTIVE,
+          entries = {
+            {
+              label = addonTable.Locales.WHEN_ACTIVE,
+              kind = "dropdown",
+              getInitData = function(details)
+                return {
+                  addonTable.Locales.NONE,
+                  addonTable.Locales.DESATURATE,
+                  addonTable.Locales.HIDE,
+                }, {
+                  "none",
+                  "desaturate",
+                  "hide",
+                }
+              end,
+              setter = function(details, value)
+                details.whenActive = value
+              end,
+              getter = function(details)
+                return details.whenActive
+              end,
+            },
+            {
+              label = addonTable.Locales.WHEN_INACTIVE,
+              kind = "dropdown",
+              getInitData = function(details)
+                return {
+                  addonTable.Locales.NOTHING,
+                  addonTable.Locales.DESATURATE,
+                  addonTable.Locales.HIDE,
+                  addonTable.Locales.PIXEL_GLOW,
+                  addonTable.Locales.MARCHING_ANTS_GLOW,
+                  addonTable.Locales.FLASH_GLOW,
+                  addonTable.Locales.STATIC_GLOW,
+                }, {
+                  "none",
+                  "desaturate",
+                  "hide",
+                  "glow-pixel",
+                  "glow-marching-ants",
+                  "glow-flash",
+                  "glow-static",
                 }
               end,
               setter = function(details, value)
@@ -1217,30 +1356,37 @@ addonTable.Designer.WidgetConfiguration = {
 
       },
       ["holy-power"] = {
+        pipIndex,
         pipBarTextures,
 
       },
       ["combo-points"] = {
+        pipIndex,
         comboPipBarTextures,
 
       },
       ["soul-shards"] = {
+        pipIndex,
         pipBarTextures,
 
       },
       ["essence"] = {
+        pipIndex,
         pipBarTextures,
 
       },
       ["chi"] = {
+        pipIndex,
         pipBarTextures,
 
       },
       ["maelstrom-weapon"] = {
+        pipIndex,
         pipBarTextures,
 
       },
       ["arcane-charges"] = {
+        pipIndex,
         pipBarTextures,
 
       },

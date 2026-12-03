@@ -1,6 +1,7 @@
 function CanIMogIt:IsItemPet(itemLink)
     local itemID = CanIMogIt:GetItemID(itemLink)
     if itemID == nil then
+
         if string.find(itemLink, "battlepet:") then
             return true
         end
@@ -28,6 +29,7 @@ function CanIMogIt:PlayerKnowsPet(itemLink)
 end
 
 function CanIMogIt:CalculatePetText(itemLink)
+
     if not CanIMogItOptions["showPetItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end

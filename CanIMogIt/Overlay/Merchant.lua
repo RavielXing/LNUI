@@ -1,3 +1,4 @@
+
 local buttons = {}
 
 function MerchantFrame_CIMIUpdateIcon(self)
@@ -67,7 +68,7 @@ local function HookOverlayMerchant(event)
     if _G["MerchantFrame"] then
         _G["MerchantFrame"]:HookScript("OnMouseWheel", CIMI_UpdateMerchantFrame)
     end
-
+    
     if _G["MerchantFrameTab1"] then
         _G["MerchantFrameTab1"]:HookScript("OnClick", CIMI_UpdateMerchantFrame)
     end
@@ -83,7 +84,6 @@ CanIMogIt:RegisterMessage("OptionUpdate", CIMI_UpdateMerchantFrame)
 CanIMogIt:RegisterMessage("ResetCache", CIMI_UpdateMerchantFrame)
 
 -- 兼容"商人界面扩展"(Krowi_ExtendedVendorUI) --lnui
-
 function CanIMogIt_UpdateCustomSlots()
     for i = 1, 42 do
         local slot = _G["ExtendVendorItem" .. i]

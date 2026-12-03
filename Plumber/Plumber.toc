@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][管理]|r Plumber
-## Title-zhCN:|cff19CCF9[LNui][管理]|r 便捷小工具插件
-## Title-zhTW:|cff19CCF9[LNui][管理]|r 便捷小工具插件
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Plumber
+## Title-zhCN:|cff19CCF9[老农整合包]|r 便捷小工具插件
+## Title-zhTW:|cff19CCF9[老農整合包]|r 便捷小工具插件
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Plumber\Art\Logo\PlumberLogo64
-## Category: 管理
-## Category-zhCN: 管理
-## Category-zhTW: 管理
+## Category: 管理工具
+## Category-zhCN: 管理工具
+## Category-zhTW: 管理工具
 ## Version: 1.9.7 g
 ## Notes: Provides a variety of quality-of-life features.|n|nOpen Settings with Slash Command:|n/plumber
 ## Notes-zhCN: 提供多种便捷功能。|n|n使用此命令打开设置界面|n/plumber

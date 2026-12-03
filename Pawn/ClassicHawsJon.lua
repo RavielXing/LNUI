@@ -1,7 +1,7 @@
 ﻿
 local ScaleProviderName = "Classic"
 
-PawnClassicLastUpdatedVersion = 2.1402
+PawnClassicLastUpdatedVersion = 2.1410
 
 function PawnClassicScaleProvider_AddScales()
 
@@ -14,7 +14,7 @@ function PawnClassicScaleProvider_AddScales()
 		SpellCritRatingPer = 8
 		HasteRatingPer = 8.03
 		SpellHasteRatingPer = 8.03
-		ExpertiseRatingPer = 2.34483
+		ExpertiseRatingPer = 9.37931
 		ArmorPenetrationPer = 3.75
 		SpellPenetrationPer = 1
 		DefenseRatingPer = 1.5
@@ -1372,14 +1372,12 @@ function PawnClassicScaleProvider_AddScales()
 
 	local _, Class = UnitClass("player")
 	if PawnClassicScaleProviderOptions.LastClass ~= nil and Class ~= PawnClassicScaleProviderOptions.LastClass then
-
 		PawnSetAllScaleProviderScalesVisible(ScaleProviderName, false)
 		PawnClassicScaleProviderOptions.LastAdded = 0
 	end
 	PawnClassicScaleProviderOptions.LastClass = Class
 
 	if VgerCore.IsClassic or VgerCore.IsForever or VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm then
-
 		if PawnClassicScaleProviderOptions.LastAdded < 2 or (Class == "DEATHKNIGHT" and PawnClassicScaleProviderOptions.LastAdded < 3) then
 			PawnSetAllScaleProviderScalesVisible(ScaleProviderName, false)
 			if PawnGetVisibleScaleCount() == 0 then

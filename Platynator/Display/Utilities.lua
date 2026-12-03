@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.Display.Utilities = {}
@@ -105,9 +105,9 @@ local interruptMap
 if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
   interruptMap = {
     ["DEATHKNIGHT"] = {47528},
-    ["WARRIOR"] = {1672, 1671, 72, 6552},
+    ["WARRIOR"] = {1672,  1671, 72, 6552},
     ["WARLOCK"] = {19647, 89766},
-    ["SHAMAN"] = {57994, 49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
+    ["SHAMAN"] = {57994,  49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
     ["ROGUE"] = {1769, 1768, 1767, 1766},
     ["PRIEST"] = {15487},
     ["PALADIN"] = {31935, 96231},
@@ -493,9 +493,23 @@ do
     local allFilters = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)
     if not allFilters[specializationID] then
       allFilters[specializationID] = {
-        buffs = { include = {}, exclude = {} },
-        debuffs = { include = {}, exclude = {} },
+        buffs = { include = {}, exclude = {}, includeAllPlayers = {} },
+        debuffs = { include = {}, exclude = {}, includeAllPlayers = {} },
       }
+    end
+
+    if not allFilters.buffs then
+      allFilters.buffs = { include = {}, exclude = {}, includeAllPlayers = {} }
+      allFilters.debuffs = { include = {}, exclude = {}, includeAllPlayers = {} }
+    end
+
+    if not allFilters[specializationID].buffs.includeAllPlayers then
+      allFilters[specializationID].buffs.includeAllPlayers = {}
+      allFilters[specializationID].debuffs.includeAllPlayers = {}
+    end
+
+    if not allFilters.crowdControl.includeAllPlayers then
+      allFilters.crowdControl.includeAllPlayers = {}
     end
 
     local allHighlights = addonTable.Config.Get(addonTable.Config.Options.AURA_HIGHLIGHTS)

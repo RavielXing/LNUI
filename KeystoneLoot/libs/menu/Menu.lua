@@ -53,6 +53,7 @@ EventRegistry:RegisterCallback("UIEditor.EditorVisibilityChanged", function(o, s
 end);
 
 do
+
 	local event = "GLOBAL_MOUSE_DOWN";
 
 	local function HandlesGlobalMouseEvent(focus, buttonName)
@@ -838,6 +839,7 @@ do
 		local response = nil;
 		local willRespond = self.responder ~= nil;
 		if willRespond then
+
 			local descriptionResponse = securecallfunction(SecureGetDefaultResponse, self, menuInputContext, menuInputButtonName);
 			if descriptionResponse then
 				response = descriptionResponse;
@@ -903,6 +905,7 @@ local function MeasureExtents(regions)
 end
 
 local function CallInitializers(frame, menu, compositor)
+
 	local templateInfo = MenuElementFactory:GetTemplateInfoCache():GetTemplateInfo(frame.frameTemplateOrFrameType);
 	if templateInfo then
 		frame:SetSize(templateInfo.width, templateInfo.height);
@@ -916,6 +919,7 @@ local function CallInitializers(frame, menu, compositor)
 	local menuProxy = menu:ToProxy();
 
 	description:GetInitializers():ExecuteRange(function(index, initializer)
+
 		local w, h = initializer(frame, descriptionProxy, menuProxy);
 		if w and h then
 			width, height = w, h;
@@ -923,6 +927,7 @@ local function CallInitializers(frame, menu, compositor)
 	end);
 
 	if (not width) or (not height) then
+
 		if not compositor then
 			compositor = menu.elementCompositors:GetValue(frame);
 		end
@@ -940,6 +945,7 @@ local function CallInitializers(frame, menu, compositor)
 		height = Round(height);
 		frame:SetSize(width, height);
 	else
+
 	end
 
 	description:GetFinalInitializer():CallFunctionIfSet(frame, descriptionProxy, menuProxy);
@@ -1067,6 +1073,7 @@ function KSLMenuMixin:ToDebugString()
 end
 
 function KSLMenuMixin:Open(menuDescription, onElementMouseDown, onElementEnter, onElementLeave)
+
 	self.onElementMouseDown = onElementMouseDown;
 	self.onElementEnter = onElementEnter;
 	self.onElementLeave = onElementLeave;
@@ -1092,6 +1099,7 @@ local function AutoCalculateColumnsAndRows(count)
 end
 
 local function TransformColumnsAndRows(count, columns, rows, maxRows)
+
 	if maxRows and rows > maxRows then
 		columns = math.ceil(count / maxRows);
 		rows = math.ceil(count / columns);
@@ -1192,6 +1200,7 @@ function KSLMenuMixin:PerformLayout()
 
 	if minimumWidth > 0 then
 		assert(minimumWidth <= (((maximumWidth > 0) and maximumWidth) or math.huge), "Menu minimum width cannot be greater than maximum width.");
+
 		local interior = minimumWidth - (left + right);
 		if (childWidth * finalColumns) < interior then
 			childWidth = math.max(interior / finalColumns, childMaxWidth);
@@ -1332,6 +1341,7 @@ do
 		local menuFrame = self:ToProxy();
 		local l, r, t, b = RegionUtil.GetBounds(menuFrame);
 		if not l or not r or not t or not b then
+
 			return;
 		end
 
@@ -1360,6 +1370,7 @@ do
 				local flipped = false;
 				local point, relativeKey, relativePoint, x, y = menuFrame:GetPoint(index);
 				local asContextMenu = menuFrame.asContextMenu;
+
 				if (not asContextMenu) and overflowHorizontal then
 					if ShouldFlipHorizontally(point, relativePoint) then
 						FlipPoint(menuFrame, point, relativeKey, relativePoint, -x, y);
@@ -1369,6 +1380,7 @@ do
 
 				if (not flipped) and overflowVertical then
 					if asContextMenu then
+
 						menuFrame:ClearPoint(point);
 						local flipPoint = GetContextMenuFlipVerticalPoint(point);
 						menuFrame:SetPoint(flipPoint, relativeKey, relativePoint, x, y);
@@ -1385,6 +1397,7 @@ end
 
 local function ReinitializeFrame(self, frame, isCompositorEnabled)
 	local compositor;
+
 	if isCompositorEnabled then
 		compositor = self.elementCompositors:GetValue(frame);
 		if compositor then
@@ -1799,6 +1812,7 @@ function KSLMenuManagerMixin:AcquireMenu(params)
 	local menuDescription = params.menuDescription;
 
 	local proxy = securecallfunction(AcquireMenuFrame, self);
+
 	proxy:SetID(1000);
 
 	proxy:ClearScrollLayout();
@@ -1852,6 +1866,7 @@ function KSLMenuManagerMixin:AcquireMenu(params)
 end
 
 local function ExecuteMenuReponseCallbacks(menu, description)
+
 	description:GetMenuResponseCallbacks():ExecuteRange(function(index, onMenuResponse)
 		onMenuResponse(menu, description:ToProxy());
 	end);
@@ -1891,6 +1906,7 @@ function KSLMenuManagerMixin:AttributeRespond(menu, description, response)
 	local parentMenu = menu.parentMenu;
 
 	if (response == nil) or (response == KSLMenuResponse.CloseAll) then
+
 		local canCloseMenus = not description:HasElements();
 		if not canCloseMenus then
 			canCloseMenus = description:IsSubmenuDeactivated() or securecallfunction(CanSubmenuProxyRespond, description);
@@ -1903,10 +1919,12 @@ function KSLMenuManagerMixin:AttributeRespond(menu, description, response)
 	elseif response == KSLMenuResponse.Close then
 		self:CloseMenu(menu);
 	elseif response == KSLMenuResponse.Refresh then
+
 		securecallfunction(SecureReinitializeAll, menu);
 
 		securecallfunction(SecureReinitializeChildMenus, description);
 	elseif response == KSLMenuResponse.Open then
+
 	end
 
 	if canReinitializeHierarchy and parentMenu then
@@ -2001,6 +2019,7 @@ end
 
 function KSLMenuManagerMixin:GenerateMenuInternal(params)
 	local menuDescription = params.menuDescription;
+
 	if not menuDescription:HasElements() then
 		return nil;
 	end
@@ -2020,6 +2039,7 @@ function KSLMenuManagerMixin:GenerateMenuInternal(params)
 	menuPositionFunc(menu:ToProxy());
 
 	local function OnMouseDown(frame)
+
 		self:ProcessMouseEventLeaveData();
 		self:ClearMouseEventData();
 
@@ -2104,6 +2124,7 @@ function KSLMenuManagerMixin:DisableScrollableRegions(menu)
 end
 
 function KSLMenuManagerMixin:OpenMenuInternal(params)
+
 	self:CloseMenus();
 
 	local RootMenuLevel = 1;

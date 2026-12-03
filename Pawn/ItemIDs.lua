@@ -1,9 +1,7 @@
 
 PawnNeverShowUpgradesFor =
 {
-
 	[203460] = true,
-
 	[228411] = true,
 }
 

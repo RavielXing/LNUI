@@ -1,7 +1,6 @@
 BuildEnv(...)
 
 -- 浏览页借用暴雪预创建队伍页的搜索框：我们自己的候选框、借用期间接管的几个脚本，以及借和还。
-local WHITE8X8 = [[Interface\Buttons\WHITE8X8]]
 local SEARCH_PIECES = { 'Left', 'Right', 'Middle' }
 
 local function SetSearchBoxHeight(box, height)

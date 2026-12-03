@@ -1,3 +1,4 @@
+
 if C_AddOns.IsAddOnLoaded("AdiBags") then
 
     function AdiBagsItemButton_CIMIUpdateIcon(self)
@@ -13,6 +14,7 @@ if C_AddOns.IsAddOnLoaded("AdiBags") then
 
     function CIMI_AdiBagsAddFrame(event, addonName)
         if event ~= "PLAYER_LOGIN" and event ~= "BANKFRAME_OPENED" and not CanIMogIt.Events[event] then return end
+
         for i=1,600 do
             local frame = _G["AdiBagsItemButton"..i]
             if frame then
@@ -24,9 +26,11 @@ if C_AddOns.IsAddOnLoaded("AdiBags") then
 
     function CIMI_AdiBagsEvents(self, event, ...)
         if not CanIMogIt.Events[event] then return end
+
         for i=1,600 do
             local frame = _G["AdiBagsItemButton"..i]
             if frame then
+
                 C_Timer.After(.5, function() AdiBagsItemButton_CIMIUpdateIcon(frame.CanIMogItOverlay) end)
             end
         end

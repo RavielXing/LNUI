@@ -1,3 +1,4 @@
+
 if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
 
     function CargBagsNivaya_CIMIUpdateIcon(self)
@@ -13,6 +14,7 @@ if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
 
     function CIMI_CargBagsNivayaAddFrame(event, addonName)
         local function LoadFrames()
+
             for i=0,NUM_CONTAINER_FRAMES do
                 for j=1,CanIMogIt.MAX_CONTAINER_ITEMS do
                     local frame = _G["NivayaSlot"..(i*CanIMogIt.MAX_CONTAINER_ITEMS+j)]
@@ -30,6 +32,7 @@ if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
     CanIMogIt.eventFrame:AddSmartEvent(CIMI_CargBagsNivayaAddFrame, CanIMogIt.EventsList)
 
     function CIMI_CargBagsNivayaUpdate(self, event, ...)
+
         for i=0,NUM_CONTAINER_FRAMES do
             for j=1,CanIMogIt.MAX_CONTAINER_ITEMS do
                 local frame = _G["NivayaSlot"..(i*CanIMogIt.MAX_CONTAINER_ITEMS+j)]
@@ -41,6 +44,7 @@ if C_AddOns.IsAddOnLoaded("cargBags_Nivaya") then
     end
 
     function CIMI_CargBagsNivayaEvents(event)
+
         if not CanIMogIt.Events[event] then return end
         CIMI_CargBagsNivayaUpdate()
     end

@@ -1,10 +1,11 @@
+
 local function ArrayContains(a, item)
     for i=1,#a do
         if a[i] == item then
             return true
         end
     end
-
+    
     return false
 end
 
@@ -16,37 +17,37 @@ local GetQuestsActive
 if C_QuestLog and C_QuestLog.GetNumQuestLogEntries then
     function GetQuestsActive(tbl)
         local tbl = tbl or {};
-
+    
         local numEntries = C_QuestLog.GetNumQuestLogEntries()
         for i=1,numEntries do
             local info = C_QuestLog.GetInfo(i);
             if info.questID ~= nil and info.questID ~= 0 then
                 tbl[info.questID] = {};
-
+    
                 for objective=1,GetNumQuestLeaderBoards(i) do
                     tbl[info.questID][objective] = {GetQuestLogLeaderBoard(objective, i)};
                 end
             end
         end
-
+        
         return tbl;
     end
 else
     function GetQuestsActive(tbl)
         local tbl = tbl or {};
-
+    
         local numEntries = GetNumQuestLogEntries()
         for i=1,numEntries do
             local questID = select(8, GetQuestLogTitle(i));
             if questID ~= nil and questID ~= 0 then
                 tbl[questID] = {};
-
+    
                 for objective=1,GetNumQuestLeaderBoards(i) do
                     tbl[questID][objective] = {GetQuestLogLeaderBoard(objective, i)};
                 end
             end
         end
-
+        
         return tbl;
     end
 end
@@ -56,7 +57,7 @@ local GetQuestsCompleted = GetQuestsCompleted or function (tbl)
     for _,questID in ipairs(C_QuestLog.GetAllCompletedQuestIDs()) do
         tbl[questID] = true
     end
-
+    
     return tbl;
 end
 local GetNumFactions = C_Reputation and C_Reputation.GetNumFactions or GetNumFactions;
@@ -477,7 +478,7 @@ end
 function BtWQuestsCharactersCharacterMixin:GetAchievementInfo(achievementID)
     local id, name, points, completed, month, day, year, description,
     flags, icon, rewardText, isGuild, wasEarnedByMe, earnedBy = GetAchievementInfo(achievementID);
-
+    
     if self.t.achievements then
         local data = self.t.achievements[achievementID];
         if data ~= nil then
@@ -497,7 +498,7 @@ end
 function BtWQuestsCharactersCharacterMixin:GetAchievementCriteriaInfo(achievementID, criteriaIndex)
     local criteriaString, criteriaType, completed, quantity, reqQuantity,
     charName, flags, assetID, quantityString, criteriaID, eligible = GetAchievementCriteriaInfo(achievementID, criteriaIndex);
-
+    
     if self.t.achievements then
         local data = self.t.achievements[achievementID];
         if data ~= nil then
@@ -526,7 +527,7 @@ end
 function BtWQuestsCharactersCharacterMixin:GetAchievementCriteriaInfoByID(achievementID, criteriaID)
     local criteriaString, criteriaType, completed, quantity, reqQuantity,
     charName, flags, assetID, quantityString, criteriaID, eligible = GetAchievementCriteriaInfoByID(achievementID, criteriaID);
-
+    
     if self.t.achievements then
         local data = self.t.achievements[achievementID];
         if data ~= nil then
@@ -561,6 +562,7 @@ function BtWQuestsCharactersCharacterMixin:IsWarModeDesired()
     return self.t.warMode or false;
 end
 function BtWQuestsCharactersCharacterMixin:GetWarModeRewardBonus()
+
     if self:IsFaction(select(2, UnitFactionGroup("player"))) then
         return C_PvP.GetWarModeRewardBonus()
     else
@@ -717,7 +719,7 @@ local gemXpByID = {
 if not TooltipDataProcessor or not TooltipDataProcessor.AddTooltipPostCall then
     xpTooltip:SetScript("OnTooltipSetItem", function (self)
         local itemName, itemLink = self:GetItem();
-
+    
         for i=1,15 do
             local text = _G[self:GetName().."TextLeft"..i];
             if text and text:IsShown() then
@@ -726,7 +728,7 @@ if not TooltipDataProcessor or not TooltipDataProcessor.AddTooltipPostCall then
                 if not percent then
                     percent = string.match(text, "^Equip: Experience gained from killing monsters and completing quests increased by ([%d]+)%%.$");
                 end
-
+    
                 if percent then
                     itemXpCache[itemLink] = tonumber(percent) * 0.01;
                     break
@@ -833,6 +835,7 @@ local function BtWQuestsCharactersUpdateMap()
     BtWQuests_CharactersMap = {}
     for i=#BtWQuests_Characters,1,-1 do
         local character = BtWQuests_Characters[i]
+
         if not character.name or not character.realm then
             BtWQuests_Characters[i] = nil
         else
@@ -909,6 +912,7 @@ function BtWQuestsCharacters:GetCharacter(name, realm)
         elseif key == "-warband" then
             BtWQuestsCharactersMap[key] = BtWQuests_CreateWarband(BtWQuests_CharactersMap[playerKey])
         elseif playerKey == key then
+
             if not BtWQuests_CharactersMap[key] then
                 BtWQuests_CharactersMap[key] = {}
                 table.insert(BtWQuests_Characters, BtWQuests_CharactersMap[key])
@@ -946,7 +950,7 @@ function BtWQuestsCharacters:GetPlayer()
         if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
             name = name .. " " .. surname
         end
-
+        
         return self:GetCharacter(name, GetRealmName())
     end
 end
@@ -962,6 +966,7 @@ local function GetFactions(tbl)
     wipe(tbl);
     local numEntries = GetNumFactions();
     for i=1,numEntries do
+
         local factionData = GetFactionDataByIndex(i);
         if factionData and factionData.factionID ~= nil then
             local data = temp[factionData.factionID] or {};
@@ -976,7 +981,7 @@ local function GetFactions(tbl)
             data.barMin = factionData.currentReactionThreshold;
             data.barMax = factionData.nextReactionThreshold;
             data.barValue = factionData.currentStanding;
-
+            
             tbl[factionData.factionID] = data;
         end
     end
@@ -1011,7 +1016,7 @@ local function GetAchievementCriterias(tbl, achievementID)
             data.criteriaString = criteriaString;
             data.completed = completed;
             data.criteriaID = criteriaID;
-
+            
             tbl[i] = data;
         end
     end
@@ -1039,9 +1044,9 @@ local function GetAchievements(tbl, achievements)
             data.completed = completed;
             data.rewardText = rewardText;
             data.wasEarnedByMe = wasEarnedByMe;
-
+            
             data.criterias = GetAchievementCriterias(data.criterias, achievementID);
-
+            
             tbl[achievementID] = data;
         end
     end
@@ -1094,7 +1099,7 @@ local function GetSkills(tbl)
 
             data.level = level;
             data.maxLevel = maxLevel;
-
+            
             tbl[skillID] = data;
         end
     end
@@ -1144,7 +1149,7 @@ function BtWQuestsCharacters:OnEvent(event, ...)
 
         wipe(character.questsActive)
         wipe(character.questsCompleted)
-
+        
         character.questsActive = GetQuestsActive(character.questsActive);
         character.questsCompleted = GetQuestsCompleted(character.questsCompleted);
     end
@@ -1167,7 +1172,7 @@ function BtWQuestsCharacters:OnEvent(event, ...)
         character.class = select(3, UnitClass("player"));
         character.race = select(2, UnitRace("player"));
         character.level = UnitLevel("player") or character.level;
-
+        
         character.reputations = GetFactions(character.reputations);
         character.friendships = GetFriendships(character.friendships, self.friendships or {});
         character.currencies = GetCurrencies(character.currencies, self.currencies or {});

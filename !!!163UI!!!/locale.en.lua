@@ -231,7 +231,7 @@ L["Save"] = true
 L["New profile name: "] = true
 L["Change profile name: "] = true
 
-L["|cffcd1a1c【爱不易】|r- "] =  "|cff19CCF9[老农整合包-|cFFFFFF00625|r版]|r- "
+L["|cffcd1a1c【爱不易】|r- "] =  "|cff19CCF9[老农整合包-|cFFFFFF00627|r版]|r- "
 
 L["Shared Profile"] = true
 L["Apply to All Visible Characters"] = true

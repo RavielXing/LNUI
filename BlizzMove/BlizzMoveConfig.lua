@@ -8,13 +8,16 @@ local StaticPopup_Show = StaticPopup_Show;
 local IsControlKeyDown = IsControlKeyDown;
 
 local name, ns = ...;
+---@class BlizzMove
 local BlizzMove = LibStub("AceAddon-3.0"):GetAddon(name);
 if not BlizzMove then return; end
 
 local L = ns.L;
 
+---@type BlizzMoveAPI
 local BlizzMoveAPI = _G.BlizzMoveAPI;
 
+---@class BlizzMoveConfig
 local Config = {};
 BlizzMove.Config = Config;
 
@@ -309,10 +312,12 @@ function Config:Initialize()
     StaticPopupDialogs["BlizzMoveURLDialog"] = {
         text = L["CTRL-C to copy"],
         button1 = CLOSE,
+
         OnShow = function(dialog, data)
             local function HidePopup()
                 dialog:Hide();
             end
+
             local editBox = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox;
             editBox:SetScript('OnEscapePressed', HidePopup);
             editBox:SetScript('OnEnterPressed', HidePopup);

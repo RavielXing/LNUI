@@ -362,8 +362,10 @@ function BtWQuestsChainViewMixin:OnDrag()
 end
 function BtWQuestsChainViewMixin:GetZoom()
     return 1
+
 end
 function BtWQuestsChainViewMixin:SetZoom(value)
+
 end
 function BtWQuestsChainViewMixin:SetCharacter(name, realm)
     if type(name) == "string" then
@@ -389,6 +391,7 @@ function BtWQuestsChainViewMixin:GetHideSpoilers()
     return self.hideSpoilers
 end
 function BtWQuestsChainViewMixin:SelectFromLink(...)
+
 end
 function BtWQuestsChainViewMixin:SetChain(chainID, scrollTo, zoom)
     self.chainID = chainID
@@ -456,6 +459,7 @@ function BtWQuestsChainViewMixin:SetChain(chainID, scrollTo, zoom)
     self:UpdateScrollChildRect()
     if type(scrollTo) == "table" and scrollTo.type == "coords" then
         local scale = self:GetZoom()
+
         self:SetVerticalScroll(scrollTo.y / scale)
     elseif scrollTo ~= false then
         if self.scrollToButton == nil then
@@ -621,6 +625,7 @@ function BtWQuestsChainViewMixin:AddButtons(chainID, xOffset, yOffset, asideOver
                         if itemButton.status == "complete" then
                             lineContainer.Complete:Show()
                         elseif itemButton.status == "active" then
+
                         end
 
                         lineContainer.connection = connectionButton
@@ -1018,6 +1023,7 @@ function BtWQuestsDropDownMenuMixin:SetDropDownWidth(width, padding)
 	else
 		self.Text:SetWidth(width - defaultPadding);
 	end
+
 end
 function BtWQuestsDropDownMenuMixin:SetText(text)
 	self.Text:SetText(text)
@@ -1096,6 +1102,7 @@ function BtWQuestsDropDownMenuMixin:GetButtonWidth(button)
         width = normalText:GetWidth() + 40;
 
         if ( button.icon ) then
+
             width = width + 10;
         end
     else
@@ -1125,6 +1132,7 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
     button:SetWidth(listFrame:GetWidth() - 30)
 
 	button:SetDisabledFontObject(GameFontDisableSmallLeft);
+
 	button:Enable();
 
 	if ( info.notClickable ) then
@@ -1139,6 +1147,7 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 
 	if ( info.disabled ) then
 		button:Disable();
+
 		info.colorCode = nil;
 	end
 
@@ -1147,6 +1156,7 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 	end
 
 	if ( info.text ) then
+
 		if ( info.colorCode ) then
 			button:SetText(info.colorCode..info.text.."|r");
 		else
@@ -1345,6 +1355,7 @@ function BtWQuestsDropDownMenuMixin:AddButton(info)
 	button.minWidth = info.minWidth;
 
 	local width = max(self:GetButtonWidth(button), info.minWidth or 0);
+
 	if ( width > listFrame.maxWidth ) then
 		listFrame.maxWidth = width;
     end
@@ -1366,6 +1377,7 @@ function BtWQuestsDropDownMenuMixin:Open(anchorName, xOffset, yOffset)
     CloseDropDownMenus()
 
     local list = self:GetListFrame()
+
     local uiScale;
     local uiParentScale = UIParent:GetScale();
     if GetCVar("useUIScale") == "1" then
@@ -1382,6 +1394,7 @@ function BtWQuestsDropDownMenuMixin:Open(anchorName, xOffset, yOffset)
     local point, relativeTo, relativePoint
 
     if ( not anchorName ) then
+
         if ( self.xOffset ) then
             xOffset = self.xOffset;
         end
@@ -1414,6 +1427,7 @@ function BtWQuestsDropDownMenuMixin:Open(anchorName, xOffset, yOffset)
         xOffset = cursorX + xOffset;
         yOffset = cursorY + yOffset;
     else
+
         if ( self.xOffset ) then
             xOffset = self.xOffset;
         end
@@ -1541,6 +1555,7 @@ function BtWQuestsCharacterDropDownMixin:Initialize()
     else
         info.text = RAID_CLASS_COLORS[select(2,UnitClass("player"))]:WrapTextInColorCode(player .. " (" .. UnitLevel("player") .. ")")
     end
+
     info.value = player
     info.func = Select
     info.checked = player == current
@@ -1554,6 +1569,7 @@ function BtWQuestsCharacterDropDownMixin:Initialize()
     for _,character,data in BtWQuestsCharacters:ipairs() do
         if character ~= player then
             info.text = RAID_CLASS_COLORS[data:GetClassString()]:WrapTextInColorCode(character .. " (" .. data:GetLevel() .. ")")
+
             info.value = character
             info.func = Select
             info.checked = character == current
@@ -1697,6 +1713,7 @@ if not IsUnitOnQuest then
         return IsUnitOnQuestByQuestID(questID, unit)
     end
 end
+
 function BtWQuestsTooltipMixin:SetActiveQuest(id, character)
     local id = tonumber(id)
 
@@ -1759,6 +1776,7 @@ function BtWQuestsTooltipMixin:SetActiveQuest(id, character)
 	local partyMembersOnQuest = 0;
     for i=1, GetNumSubgroupMembers() do
         if IsUnitOnQuest("party"..i, i) then
+
 			self:AddLine(" ");
 			self:AddLine(PARTY_QUEST_STATUS_ON);
 
@@ -1773,6 +1791,7 @@ function BtWQuestsTooltipMixin:SetActiveQuest(id, character)
     self:OnSetQuest()
     self:Show()
 end
+
 function BtWQuestsTooltipMixin:SetQuest(id, character)
     local id = tonumber(id)
 
@@ -1802,6 +1821,7 @@ function BtWQuestsTooltipMixin:SetQuest(id, character)
 
     for i=1, GetNumSubgroupMembers() do
         if IsUnitOnQuest("party"..i, i) then
+
 			self:AddLine(" ");
 			self:AddLine(PARTY_QUEST_STATUS_ON);
 
@@ -1893,6 +1913,7 @@ function BtWQuestsSearchBoxMixin:SetSearch(query)
     end
     wipe(self.results);
     BtWQuestsDatabase:Search(self.results, query, self:GetCharacter())
+
 end
 function BtWQuestsSearchBoxMixin:ClearSearch()
     self.query = nil
@@ -1988,6 +2009,7 @@ function BtWQuestsSearchBoxMixin:OnFocusGained()
         if resultsFrame then
             resultsFrame:Hide()
         end
+
         previewFrame:UpdateResults(self.query, self.results)
     end
 end
@@ -2022,6 +2044,7 @@ function BtWQuestsSearchPreviewMixin:UpdateResults(query, results)
     self:Show()
 
     self.ShowAllResults:Hide();
+
     if numResults > BTWQUESTS_NUM_SEARCH_PREVIEWS then
         self.ShowAllResults.text:SetText(string.format(ENCOUNTER_JOURNAL_SHOW_SEARCH_RESULTS, numResults));
         self.ShowAllResults:Show();
@@ -2085,8 +2108,10 @@ function BtWQuestsSearchPreviewMixin:SetSelection(selectedIndex)
     if numShown == 0 then
         selectedIndex = 1;
     elseif selectedIndex > numShown then
+
         selectedIndex = 1;
     elseif selectedIndex < 1 then
+
         selectedIndex = numShown;
     end
 

@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local auraFormatter, _auraPlainFormatter = addonTable.Display.Utilities.GetAuraNumericFormatter()

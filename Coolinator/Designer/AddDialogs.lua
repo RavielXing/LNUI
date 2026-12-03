@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function Announce()
@@ -92,7 +93,7 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
       GameTooltip:Hide()
     end)
   end
-
+  
   frame.scrollBox = CreateFrame("Frame", nil, container, "WowScrollBoxList")
   frame.scrollBox:SetPoint("TOPLEFT", 0, offsetY)
   frame.scrollBox:SetPoint("BOTTOMRIGHT", -10, 0)
@@ -245,6 +246,30 @@ function addonTable.Designer.GetEquipmentDialog()
     return addonTable.Designer.GetActiveEquipment(addonTable.Designer.GetCurrent())
   end, Kind.Equipment)
   dialog:SetTitle(addonTable.Locales.CHOOSE_EQUIPMENT)
+
+  return dialog
+end
+
+function addonTable.Designer.GetWeaponImbuesDialog()
+  local all = addonTable.Constants.Imbues
+  local dialog = GetSpellIconDialog(function()
+    return all
+  end, function()
+    return {}
+  end, Kind.Spell)
+  dialog:SetTitle(addonTable.Locales.CHOOSE_IMBUE)
+
+  return dialog
+end
+
+function addonTable.Designer.GetWeaponOilsDialog()
+  local all = addonTable.Constants.WeaponOils
+  local dialog = GetSpellIconDialog(function()
+    return all
+  end, function()
+    return {}
+  end, Kind.Item)
+  dialog:SetTitle(addonTable.Locales.CHOOSE_IMBUE)
 
   return dialog
 end

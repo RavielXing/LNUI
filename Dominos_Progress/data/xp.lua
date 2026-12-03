@@ -137,7 +137,6 @@ function Experience:GetNativeTextures()
 end
 
 function Experience:IsActive()
-
 	if IsPlayerAtEffectiveMaxLevel and IsPlayerAtEffectiveMaxLevel() then
 		return false
 	end

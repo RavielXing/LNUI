@@ -21,7 +21,6 @@ local function updateEnabled(widget)
     end
 
     if cover then
-
         cover:SetFrameLevel(widget:GetFrameLevel() + 20)
         cover:SetShown(not enabled)
     end

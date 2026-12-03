@@ -18,7 +18,7 @@ function Auctionator.Search.Filters.CraftedLevelMixin:Init(filterTracker, browse
   self.browseResult = browseResult
   self.limits = limits
   self.filterTracker = filterTracker
-
+  
   self:TryComplete()
 end
 

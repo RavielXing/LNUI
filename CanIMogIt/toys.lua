@@ -14,6 +14,7 @@ function CanIMogIt:PlayerKnowsToy(itemLink)
 end
 
 function CanIMogIt:CalculateToyText(itemLink)
+
     if not CanIMogItOptions["showToyItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end

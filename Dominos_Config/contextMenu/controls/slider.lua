@@ -105,7 +105,6 @@ end
 
 local function step(control, direction)
     if control.def then
-
         local value = control.value + direction * (control.def.step or 1)
 
         trySetValue(control, tonumber(format('%.4f', value)), IsShiftKeyDown())
@@ -242,7 +241,6 @@ local function createHeader(control, withCheck)
 
     if not withCheck then
         label:SetJustifyV('BOTTOM')
-
         label:SetText('X')
         label:SetHeight(label:GetStringHeight())
         label:SetPoint('TOPLEFT', 2, -4)
@@ -256,7 +254,6 @@ local function createHeader(control, withCheck)
     checkbox:SetPoint('TOPLEFT')
 
     control.ValueInput = createInput(control)
-
     control.ValueInput:SetPoint('RIGHT', control, 'TOPRIGHT', -4, -checkbox:GetHeight() / 2)
 
     label:SetPoint('RIGHT', control.ValueInput, 'LEFT', -4, 0)
@@ -312,7 +309,6 @@ local function release(control)
 end
 
 local function getEditBox(control)
-
     if not isEnabled(control) then
         return nil
     end

@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -23,7 +24,11 @@ map.nodes[67802560] = Rare({
 map.nodes[36406720] = RareElite({
     id = 108715,
     location = L['in_water'],
-    rewards = {Toy({item = 138415})}
+    rewards = {Toy({item = 138415})},
+    IsEnabled = function(self)
+        if not ns.IsCalendarEventActive(398) then return false end
+        return RareElite.IsEnabled(self)
+    end
 })
 
 map.nodes[43604920] = Rare({

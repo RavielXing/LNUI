@@ -1,4 +1,4 @@
-
+-- Locale
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "zhCN", false);
 
@@ -14,6 +14,7 @@ AL["AUTO_HIDE_BUTTON"] = "自动隐藏按钮与微缩模型"
 AL["AUTO_HIDE_BUTTON_DESC"] = "在选定的时间（以秒为单位）过后自动隐藏按钮与微缩模型。如果选择0秒，按钮与微缩模型不会自动隐藏。"
 AL["AUTOHIDE_BUTTON_INSTANCES"] = "进入副本时自动隐藏按钮"
 AL["AUTOHIDE_BUTTON_INSTANCES_DESC"] = "启用时，进入副本（如团队副本、地下城、战场等）时如果按钮和微缩模型在显示状态，它将自动隐藏。"
+AL["BLACKMAW_HOLD_INSIDE"] = "{area:16554} - 内部"
 AL["BLACKROCK_DEPTHS_ENTRANCE"] = "{area:1584} - 入口"
 AL["CHANNEL_AMBIENCE"] = "环境音"
 AL["CHANNEL_DIALOG"] = "对话"
@@ -1732,6 +1733,7 @@ AL["CUSTOM_NPC_VALIDATION_NUMBER"] = "输入的值必须是数字。"
 AL["CUSTOM_NPCS"] = "自定义 NPC"
 AL["CYPHER_CONSOLE"] = "密文控制台"
 AL["CYPHER_CONSOLE_ENTRANCE"] = "[密文控制台]入口"
+AL["DALARAN_SEWER"] = "{area:16560} - 下水道"
 AL["DATABASE_HARD_RESET"] = "因为资料片更新以及 RareScanner 的大更新导致数据库变更，需要重置数据库避免数据不一致。我们对带来的不便深感抱歉。"
 AL["DEADMINES_ENTRANCE"] = "{area:1581} - 入口"
 AL["DELVES"] = "地下堡"
@@ -1878,12 +1880,14 @@ AL["EXPLORER_FILTER_FILTERED"] = "显示已过滤实体"
 AL["EXPLORER_FILTER_IGNORE_COLLECTIBLES"] = "忽略缺失的收藏品"
 AL["EXPLORER_FILTER_MOUNTS"] = "掉落未收集坐骑"
 AL["EXPLORER_FILTER_NOT_FAVOURITES"] = "显示未收藏"
+AL["EXPLORER_FILTER_NOT_WANTED"] = "显示非心愿"
 AL["EXPLORER_FILTER_PETS"] = "掉落未收集宠物"
 AL["EXPLORER_FILTER_STATE"] = "状态"
 AL["EXPLORER_FILTER_TOYS"] = "掉落未收集玩具"
 AL["EXPLORER_FILTER_TYPE"] = "类型"
 AL["EXPLORER_FILTER_TYPE_CONTAINER"] = "宝箱"
 AL["EXPLORER_FILTER_TYPE_NPC"] = "稀有 NPC"
+AL["EXPLORER_FILTER_WANTED"] = "显示心愿"
 AL["EXPLORER_FILTER_WITHOUT_COLLECTIBLES"] = "显示不缺失收藏的实体"
 AL["EXPLORER_FILTERING"] = "过滤实体"
 AL["EXPLORER_FILTERING_CONTAINERS"] = "正在分析要过滤的宝箱..."
@@ -1893,6 +1897,9 @@ AL["EXPLORER_FILTERING_NPCS"] = "正在分析要过滤的 NPC..."
 AL["EXPLORER_FILTERS"] = "过滤"
 AL["EXPLORER_FOUND_CONTAINERS"] = "找到 %s 个未收集的宝箱..."
 AL["EXPLORER_FOUND_NPCS"] = "找到 %s 个缺少收集的 NPC..."
+AL["EXPLORER_HELP_CUSTOM"] = "可选：如需搜索其他物品（例如专业配方），请将其 ID 添加到组中，然后按回车。"
+AL["EXPLORER_HELP_SUBTITLE"] = "查找会掉落你缺失的收藏品的稀有怪和宝箱"
+AL["EXPLORER_HELP_TITLE"] = "RareScanner 浏览器"
 AL["EXPLORER_HIDE_LOOT"] = "隐藏战利品列表"
 AL["EXPLORER_LOCK_CURRENT_ZONE"] = "锁定玩家区域"
 AL["EXPLORER_LOCK_CURRENT_ZONE_DESC"] = "选项启用后，当打开浏览器时，将始终自动选择玩家的当前区域（如果可用）。"
@@ -1930,6 +1937,42 @@ AL["EXPLORER_SCAN_REQUIRED"] = "检测到新版本数据库，需要新的扫描
 AL["EXPLORER_SHOW_LOOT"] = "显示战利品列表"
 AL["EXPLORER_START_SCAN"] = "开始扫描"
 AL["EXPLORER_TOYS"] = "未收集玩具"
+AL["EXPLORER_WANTED_ADD_DESC"] = "标记为心愿（最多 %d 个稀有）。如果启用心愿稀有，其他玩家找到它时会通知你。"
+AL["EXPLORER_WANTED_BUTTON_DESC"] = "打开心愿稀有追踪系统的设置：分享你想找的稀有列表，并帮助其他玩家找到他们想找的稀有。"
+AL["EXPLORER_WANTED_DESC"] = [=[使用此系统后，其他玩家找到你正在寻找的稀有 NPC 时会提醒你。
+
+在稀有列表中使用心形图标，最多可将 %d 个稀有标记为心愿。你的列表会与公会、队伍以及他们一起游戏的玩家共享。
+
+|cffffd100启用后，你也会成为队长：如果你找到了其他玩家想要的稀有，系统会逐一通知他们，第一个接受的人会加入你的队伍一起击杀。|r
+
+如果你找到的稀有也在你自己的心愿列表中，则不会通知任何人。
+
+拥有你列表的玩家还可以询问你所在的地图，以判断你是否能及时赶到某个稀有。只会共享地图信息。
+
+|cff80ff80此系统依赖所有参与者的善意。队长会与他们可能不认识的玩家分享稀有，因此请保持友善并表达感谢：在击杀前商量好战利品或驯服归属，不要利用他人的邀请，完成后主动离开队伍，除非队长另有安排。|r
+
+此功能禁用时不会共享任何信息。]=]
+AL["EXPLORER_WANTED_ENABLE"] = "启用心愿稀有追踪"
+AL["EXPLORER_WANTED_ENABLE_DESC"] = [=[启用此系统后，你标记为心愿的稀有会与公会、队伍以及他们一起游戏的玩家共享，其他玩家找到其中之一时会提醒你。
+
+你也会担任队长：当你找到其他玩家正在寻找的稀有，系统会自动通知他们，以便他们加入你的队伍一起击杀。
+
+如果你没有标记任何心愿稀有，你仍会担任队长。你不会索取任何东西，只是在帮助其他玩家找到他们想要的稀有。]=]
+AL["EXPLORER_WANTED_FULL"] = "你最多只能有 %d 个心愿稀有。请先移除一个再添加。"
+AL["EXPLORER_WANTED_HOST_UNWANTED"] = "作为队长：发送无人心仪的稀有警报（仅限同一地图内的玩家）"
+AL["EXPLORER_WANTED_HOST_UNWANTED_DESC"] = [=[当你找到某个稀有，而你所知道的玩家都没有把它加入心愿列表时，该稀有会发送给那些选择接收「无人心仪」稀有警报、且与稀有处于同一地图的玩家。如果这些人都不在该地图，则不会通知任何人。有人想要的稀有始终会通知，无论是否启用此选项。
+
+如果禁用此选项，你也无法接收这类警报。]=]
+AL["EXPLORER_WANTED_NOTIFY_OTHER_MAP"] = "作为接收方：即使我在其他地图，也通知我心愿稀有的警报"
+AL["EXPLORER_WANTED_NOTIFY_OTHER_MAP_DESC"] = [=[如果禁用此选项，你只会收到所在地图内发现的稀有警报。此选项仅适用于你心愿列表中的稀有：无人心仪稀有的警报只有在队长与你处于同一地图时才会送达。
+
+即使启用此选项，与稀有处于同一地图的玩家仍会优先收到警报，因为他们会比你更早赶到。]=]
+AL["EXPLORER_WANTED_NOTIFY_UNWANTED"] = "作为接收方：接收无人心仪稀有的警报（仅来自同一地图的玩家）"
+AL["EXPLORER_WANTED_NOTIFY_UNWANTED_DESC"] = [=[接收其他玩家发现的、无人正在寻找的稀有警报，前提是队长与你处于同一地图。如果你想了解任何稀有，即使没有标记为心愿，也可以启用此选项。正在寻找该稀有的玩家始终会优先收到警报。
+
+仅当你作为队长也发送这类警报时可用。]=]
+AL["EXPLORER_WANTED_REMOVE_DESC"] = "从心愿稀有中移除"
+AL["EXPLORER_WANTED_TITLE"] = "心愿稀有追踪系统"
 AL["FILTER"] = "NPC 过滤"
 AL["FILTER_CONTINENT"] = "大陆/类型"
 AL["FILTER_CONTINENT_DESC"] = "大陆或类型名称"
@@ -1959,6 +2002,7 @@ AL["FILTERS_UNFILTER_ALL_DESC"] = "取消筛选列表中显示的所有实体。
 AL["FLASH_WINDOWS_TASKBAR"] = "在 Windows 任务栏中突出显示魔兽世界"
 AL["FLASH_WINDOWS_TASKBAR_DESC"] = "启用后，当游戏在后台运行时插件检测到实体，魔兽世界图标就会在 Windows 任务栏中闪烁。"
 AL["GENERAL_OPTIONS"] = "一般选项"
+AL["GNOMEREGAN_ENTRANCE"] = "{area:721} - 入口"
 AL["GUIDE_ABUSE_OF_POWER"] = "滥用力量"
 AL["GUIDE_ANIMA_CONDUCTOR"] = "心能导流器"
 AL["GUIDE_BOUNDING_SHROOM"] = "反弹菇"
@@ -2052,6 +2096,11 @@ AL["LOOT_MAX_ITEMS_DESC"] = "设置战利品栏的最大物品显示数量。"
 AL["LOOT_MIN_QUALITY"] = "最低战利品品质"
 AL["LOOT_MIN_QUALITY_DESC"] = "设置战利品栏的最低物品品质"
 AL["LOOT_OPTIONS"] = "战利品选项"
+AL["LOOT_ORDER"] = "战利品排序"
+AL["LOOT_ORDER_DESC"] = "设置鼠标提示和战利品栏中战利品的显示顺序。"
+AL["LOOT_ORDER_DROP_CHANCE"] = "按掉落率"
+AL["LOOT_ORDER_QUALITY"] = "按品质"
+AL["LOOT_ORDER_UPGRADE"] = "按升级"
 AL["LOOT_OTHER_FILTERS"] = "其他过滤器"
 AL["LOOT_OTHER_FILTERS_DESC"] = "其他过滤器"
 AL["LOOT_PANEL_OPTIONS"] = "战利品栏选项"
@@ -2362,6 +2411,7 @@ AL["NOTE_131735"] = "他是一个中立NPC。击杀他之后会出现一只小�
 AL["NOTE_135448"] = "仅在史诗难度下出现。你需要找到[被遗弃的监狱钥匙]（刷新在附近家具顶部）来打开有骷髅的监舍。进入后穿过墙上的洞进入一个有桶的房间，点击桶召唤稀有 NPC。"
 AL["NOTE_135497"] = "仅在米露恩发放日常任务[来自诺达希尔的援助]时有效。当你在做这个日常任务时，点击树底下的蘑菇有几率召唤该 NPC。"
 AL["NOTE_140474"] = "你需要收集20个[深渊碎片]（世界掉落）。收集齐20个之后点击合成[让人厌恶的深渊精华]，在坐标73.23处（瀑布后面）使用它。它会指引你去一个可以召唤稀有 NPC 的矿洞（矿洞入口坐标46.36）。进入矿洞后，到达坐标59.54将找到一个深渊标志并使用新物品来召唤稀有 NPC。"
+AL["NOTE_14426"] = "在山上。"
 AL["NOTE_149847"] = "你靠近他时他会告诉你一个他讨厌的颜色，你要到坐标63.41被染成这个颜色，然后回来找他，他就会攻击你。"
 AL["NOTE_149886"] = "他只会在你刚进入皇家图书馆时出现一次。这是对漫威的斯坦·李的致敬。"
 AL["NOTE_149887"] = "他只会在你刚进入这个房子时出现一次。这是对漫威的斯坦·李的致敬。"
@@ -3270,6 +3320,7 @@ AL["NOTE_408707"] = "在树枝上，位于树顶。"
 AL["NOTE_408720"] = "您需要达到 [梦境守望者] 名望11才能找到它。"
 AL["NOTE_409222"] = "你需要与 1x[乌索尔印记] 互动召唤熊灵。需要在增益效果激活期间（1 分钟）到达宝藏并与其互动。"
 AL["NOTE_409222_1"] = "[乌索尔印记]"
+AL["NOTE_409692"] = "在 {area:718} 的入口处。离开地下城后向右转，你会在两根柱子旁找到它。你可以在探索器中看到这个宝藏。"
 AL["NOTE_409700"] = "在高塔顶部的房子里。"
 AL["NOTE_410299"] = "在墓穴的最底层，右侧角落。"
 AL["NOTE_410434"] = "在山洞里。"
@@ -3284,6 +3335,7 @@ AL["NOTE_411067"] = "在一个山洞里。与1x[戈德林的印记]互动来召�
 AL["NOTE_411067_1"] = "[戈德林的印记]"
 AL["NOTE_411171"] = "在建筑内。"
 AL["NOTE_411176"] = "在帐篷里。"
+AL["NOTE_423901"] = "在[生锈的笼子]内。理论上钥匙由附近 NPC 掉落；不过有报告称在 Forever 中它们不会掉落钥匙。"
 AL["NOTE_433733"] = "你需要一把[被遗忘的钥匙]才能打开它。你可以在同一个洞穴中的[埋藏的宝藏]中得到钥匙。"
 AL["NOTE_437211"] = "洞穴中飞着一只[星佑微光萤]，顺着地面上的标记走，直到获得5x[星芒微光]，即可获得[微光明照]，并看到宝藏。"
 AL["NOTE_441606"] = "飞得高点，寻找大石头上的小洞。很容易错过。"
@@ -3811,6 +3863,31 @@ AL["TRACKING_SYSTEMS"] = "追踪系统"
 AL["UNKNOWN"] = "未知"
 AL["UNKNOWN_TARGET"] = "未知目标"
 AL["WAILING_CAVERNS_ENTRANCE"] = "{area:718} - 入口"
+AL["WANTED_HOST_MOVED"] = "|cffff5555当 %s 加入你的队伍时，游戏将你切换到了他的位面：%s 已不在你的位面上。该玩家在一小时内不会再被邀请。|r"
+AL["WANTED_HOST_NOBODY"] = "|TInterface/AddOns/RareScanner/Media/Textures/WantedHeartOff:14|t 你列表中的玩家都无法前来击杀 %s。快去吧！"
+AL["WANTED_HOST_WAIT"] = "|TInterface/AddOns/RareScanner/Media/Textures/WantedHeartOn:14|t 你列表中有玩家想要 %s。攻击前稍等片刻，他们可能会加入你的队伍。"
+AL["WANTED_POPUP_CLICK"] = "点击接受邀请"
+AL["WANTED_POPUP_COMBAT_HINT"] = "|cffffff00你正在战斗中：离开战斗后会显示接受邀请的按钮。此警报发出后你有 %d 秒时间。|r"
+AL["WANTED_POPUP_DEAD"] = "死亡状态下无法接受邀请。如果你能及时复活，请再次点击。"
+AL["WANTED_POPUP_DECLINED_DEAD"] = "|cffff5555由于你已死亡，队长的邀请已被拒绝。队长会通知其他玩家。|r"
+AL["WANTED_POPUP_DESC"] = "有玩家在 %s 找到了它。如果你认为自己能及时赶到，请点击按钮接受邀请。否则请关闭或忽略，让其他玩家加入。"
+AL["WANTED_POPUP_HOST_MOVED"] = "|cffff5555游戏没有将你切换到队长的位面，而是将队长切换到了你的位面，所以稀有已不在那里。你这一小时的位面切换次数似乎已经用尽。|r"
+AL["WANTED_POPUP_MAP_PIN"] = "地图标记"
+AL["WANTED_POPUP_NO_MOVES"] = "你这一小时的位面切换次数几乎已用尽。如果游戏拒绝切换你，可能会把队长移离稀有。你可以在 %s 后再次请求。"
+AL["WANTED_POPUP_NO_MOVES_SHORT"] = "位面切换次数已用尽"
+AL["WANTED_POPUP_NO_REPLY"] = "队长尚未回复你的请求。"
+AL["WANTED_POPUP_NOT_INVITED"] = "未被邀请"
+AL["WANTED_POPUP_REJECTION_GROUP_FULL"] = "|cffff5555队长的队伍已满。|r"
+AL["WANTED_POPUP_REJECTION_HOST_MOVED"] = "|cffff5555游戏将队长切换到了另一个位面：稀有已不在他的位面上。|r"
+AL["WANTED_POPUP_REJECTION_NO_MOVES"] = "|cffff5555你这一小时的位面切换次数几乎已用尽。如果游戏拒绝切换你，可能会把队长切换到你的位面，因此队长不会邀请你。|r"
+AL["WANTED_POPUP_REJECTION_NOT_LEADER"] = "|cffff5555队长现在无法邀请你。|r"
+AL["WANTED_POPUP_REJECTION_UNKNOWN"] = "|cffff5555队长无法邀请你。|r"
+AL["WANTED_POPUP_REQUEST_SENT"] = "已发送邀请请求，正在等待回复。"
+AL["WANTED_POPUP_SEND_ERROR"] = "当前无法发送请求，请稍后再试。"
+AL["WANTED_POPUP_TITLE"] = "发现心愿稀有！"
+AL["WANTED_POPUP_TITLE_UNWANTED"] = "发现稀有！"
+AL["WANTED_POPUP_UNWANTED_HINT"] = "|cffaaaaaa你收到此警报是因为你启用了无人心仪稀有的警报。|r"
+AL["WANTED_POPUP_WAITING"] = "等待中……（%d 秒）"
 AL["WAYPOINTUI_WAYPOINTS"] = "WaypointUI 路径点"
 AL["ZONE_1332"] = "%s（战争前线）"
 AL["ZONE_1527"] = "%s（争霸艾泽拉斯突袭）"
@@ -3827,13 +3904,14 @@ AL["ZONE_943"] = "%s（战争前线）"
 AL["ZONES_FILTER"] = "地区过滤器"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "输入地区名称过滤以下列表"
 
+	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "职业大厅";
-		[9998] = "暗月岛";
-		[9997] = "副本/场景战役";
-		[9996] = "团队副本";
-		[9995] = "未知";
-		[9994] = "海岛探险";
-		[9993] = "地下堡";
+		[9999] = "职业大厅"; --Class Halls
+		[9998] = "暗月岛"; --Darkmoon Island
+		[9997] = "副本/场景战役"; --Dungeons/Scenarios
+		[9996] = "团队副本"; --Raids
+		[9995] = "未知"; --Unknown
+		[9994] = "海岛探险"; --Expedition islands
+		[9993] = "地下堡"; --Delves
 	}
 end

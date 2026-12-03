@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 function addonTable.Designer.GenerateEditable(callback)
@@ -56,7 +57,7 @@ function addonTable.Designer.GetActiveAbilities(design)
   elseif design.kind == "icon" and design.resource.kind == "ability" then
     result[C_Spell.GetBaseSpell(design.resource.spellID)] = true
   end
-
+  
   return result
 end
 
@@ -69,7 +70,7 @@ function addonTable.Designer.GetActiveAbilityCharges(design)
   elseif design.kind == "bar" and design.resource.kind == "abilityCharge" then
     result[C_Spell.GetBaseSpell(design.resource.spellID)] = true
   end
-
+  
   return result
 end
 
@@ -160,10 +161,12 @@ function addonTable.Designer.GetLabel(details)
     end
   elseif details.kind == "icon" then
     label = label .. " - " .. addonTable.Constants.IconResourceLabelMap[details.resource.kind]
-    if details.resource.kind == "aura" or details.resource.kind == "ability" or details.resource.kind == "auraMissing" then
-      label = label .. ": " .. ((C_Spell.GetSpellName(details.resource.spellID) .. " (" .. details.resource.spellID .. ")") or details.resource.spellID)
-    elseif details.resource.kind == "item" then
-      label = label .. ": " .. ((C_Item.GetItemNameByID(details.resource.itemID) .. " (" .. details.resource.itemID .. ")") or details.resource.itemID)
+    if details.resource.kind == "aura" or details.resource.kind == "ability" or details.resource.kind == "auraMissing" or (details.resource.kind == "weaponEnchant" and details.resource.spellID) then
+      local name = C_Spell.GetSpellName(details.resource.spellID)
+      label = label .. ": " .. (name and (name .. " (" .. details.resource.spellID .. ")") or details.resource.spellID)
+    elseif details.resource.kind == "item" or (details.resource.kind == "weaponEnchant" and details.resource.itemID) then
+      local name = C_Item.GetItemNameByID(details.resource.itemID)
+      label = label .. ": " .. (name and (name .. " (" .. details.resource.itemID .. ")") or details.resource.itemID)
     elseif details.resource.kind == "equipment" then
       label = label .. ": " .. C_Item.GetItemInventorySlotInfo(details.resource.equipmentSlot)
     end

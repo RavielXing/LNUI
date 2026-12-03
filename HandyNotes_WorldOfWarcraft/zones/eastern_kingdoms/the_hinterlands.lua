@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -14,9 +15,7 @@ local map = ns.Map({id = 26, settings = true})
 
 map.nodes[64808160] = Rare({
     id = 8217,
-    rewards = {
-        Transmog({item = 17050, type = L['cloth']})
-    }
+    rewards = {Transmog({item = 17050, type = L['cloth']})}
 })
 
 map.nodes[63602800] = ns.node.AnniversaryBoss({
@@ -29,13 +28,12 @@ map.nodes[63602800] = ns.node.AnniversaryBoss({
         Transmog({item = 150400, type = L['mail']}),
         Transmog({item = 150402, type = L['plate']}),
         Spacer(), Section(L['shared_drops']),
+        Transmog({item = 150411, type = L['cloak']}),
         Transmog({item = 150429, type = L['dagger']}),
         Transmog({item = 150412, type = L['1h_mace']}),
         Transmog({item = 150393, type = L['1h_sword']}),
         Transmog({item = 150403, type = L['crossbow']}),
-        Transmog({item = 150408, type = L['staff']}),
-        Transmog({item = 150411, type = L['cloak']}),
-        Transmog({item = 150383, type = L['staff']})
+        Transmog({item = 150408, type = L['staff']})
     }
 })
 

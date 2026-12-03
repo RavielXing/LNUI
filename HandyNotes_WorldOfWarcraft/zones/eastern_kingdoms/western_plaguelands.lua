@@ -1,33 +1,11 @@
+
 local ADDON_NAME, ns = ...
-local L = ns.locale
 
-local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
-local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
 local map = ns.Map({id = 22, settings = true})
-
-map.nodes[66205560] = Rare({
-    id = 50931,
-    rewards = {Transmog({item = 7418, slot = L['mail']})}
-})
-
-map.nodes[35805260] = Rare({
-    id = 50809,
-    rewards = {
-        Transmog({item = 7454, slot = L['mail']}),
-        Transmog({item = 7440, slot = L['leather']}),
-        Transmog({item = 9875, slot = L['cloth']})
-    }
-})
-
-map.nodes[62414723] = Rare({
-    id = 51031,
-    rewards = {Transmog({item = 9848, slot = L['cloth']})}
-})
 
 map.nodes[49807780] = Safari.BlackRat({
     pois = {POI({47206760, 49807780, 52607880})}

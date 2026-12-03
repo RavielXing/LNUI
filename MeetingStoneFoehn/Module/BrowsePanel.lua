@@ -158,6 +158,9 @@ local function ComputeOwnFaction()
     return UnitFactionGroup('player') == 'Alliance' and 1 or 0
 end
 
+-- 双击申请开关的当前值。文件局部：只有本文件读写，别写进共享命名空间。
+local Private_EnableQuickJoin
+
 -- 设置页的双击申请开关：立刻生效，并把旧存档键同步过去（别的分叉还在读MEETINGSTONE_UI_E_POINTS.QuickJoin）。
 function BrowsePanel:SetQuickJoin(enabled)
     Private_EnableQuickJoin = enabled == true
@@ -697,7 +700,8 @@ local function CreateAdvFilterPanel(self, ActivityList)
         -- 宽度260：最长那行“过滤所有包含初始职业的队伍”13个字，按一字15~16像素是195~208，字从勾选框右边24处起，
         -- 前面还有Inset比面板窄的10、框离Inset左边的10，240宽会截字。右边锚点不用动，过滤框跟着Inset变宽。
         AdvFilterPanel:SetSize(260, 400)
-        AdvFilterPanel:SetPoint('TOPLEFT', MainPanel, 'TOPRIGHT', -2, -30)
+        -- 上沿跟主窗上边框齐，跟另外几个右侧面板一样补3；左沿也跟它们一样贴着主窗右边，不压主窗边框。
+        AdvFilterPanel:SetPoint('TOPLEFT', MainPanel, 'TOPRIGHT', 0, 3)
         AdvFilterPanel:SetFrameLevel(ActivityList:GetFrameLevel() + 5)
         AdvFilterPanel:EnableMouse(true)
         AdvFilterPanel:Hide()
@@ -1079,7 +1083,7 @@ function BrowsePanel:OnEnable()
     self:UpdateFilters()
 end
 
--- 首领战/PvP对局里收到的那轮结果是残缺的（LfgService记了skippedFullList），聊天锁解除时要按当前选择补搜一次。
+-- 首领战/PvP对局里到的整轮结果被LfgService跳过了（记了skippedFullList，列表冻在锁前），聊天锁解除时要按当前选择补搜一次。
 -- 这是事件回调，不能当场搜（见Search），面板开着就记成想搜、让刷新按钮闪；面板关着LfgService已经记脏，下次打开时重搜。
 -- 锁里没搜过就什么都不做；大秘境解除那条消息已经处理过的，标记也清了，这里不会再触发第二次。
 function BrowsePanel:MEETINGSTONE_LFG_DATALOCK_RELEASED()
@@ -1087,6 +1091,13 @@ function BrowsePanel:MEETINGSTONE_LFG_DATALOCK_RELEASED()
         return
     end
     LfgService.skippedFullList = nil
+    -- 锁里挂上的“游戏限制了”那句要摘掉，不然补搜出结果了提示还盖在列表上。
+    if self.restrictionBlockerShown then
+        self.restrictionBlockerShown = nil
+        self.NoResultBlocker:Hide()
+        self.NoResultBlocker.Button:Show()
+        self.NoResultBlocker.Label:SetText(LFG_LIST_NO_RESULTS_FOUND)
+    end
     if MainPanel:IsVisible() then
         self:DoSearchOutsideInput()
     end
@@ -1166,8 +1177,8 @@ function BrowsePanel:MEETINGSTONE_ACTIVITIES_RESULT_RECEIVED(event, isFailed, re
 
     local resultCount = LfgService:GetActivityCount()
 
-    if Restriction:IsRestricted() and resultCount == 0 then
-        -- 受限期间整轮结果被跳过，这时候说“没有找到队伍”是误导。
+    if (Restriction:IsRestricted() or Restriction:IsDataLocked()) and resultCount == 0 then
+        -- 受限/首领战锁里整轮结果被跳过，这时候说“没有找到队伍”是误导。
         self:ShowRestrictionBlocker()
     else
         self.restrictionBlockerShown = nil

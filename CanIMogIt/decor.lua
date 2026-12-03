@@ -1,3 +1,4 @@
+
 function CanIMogIt:IsItemDecor(itemLink)
     local catalogEntryInfo = C_HousingCatalog.GetCatalogEntryInfoByItem(itemLink)
     if catalogEntryInfo and catalogEntryInfo.entryID and catalogEntryInfo.entryID.entryType == 1 then
@@ -15,6 +16,7 @@ function CanIMogIt:PlayerOwnsDecor(itemLink)
 end
 
 function CanIMogIt:CalculateDecorText(itemLink)
+
     if not CanIMogItOptions["showDecorItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end

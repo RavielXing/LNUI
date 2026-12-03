@@ -1,14 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][战斗]|r RangeDisplay_Options
-## Title-zhCN:|cff19CCF9[LNui][战斗]|r 距离提示-设置
-## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 距離提示-設置
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r RangeDisplay_Options
+## Title-zhCN:|cff19CCF9[老农整合包]|r 距离提示-设置
+## Title-zhTW:|cff19CCF9[老農整合包]|r 距離提示-設置
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 ## DefaultState: Disabled
 ## Dependencies: RangeDisplay
-## Category: 战斗
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
+## Category: 战斗界面
+## Category-zhCN: 战斗界面
+## Category-zhTW: 戰鬥介面
 ## Author: mitch0
 ## Version: v6.3.7
 ## Notes: Configuration options for RangeDisplay

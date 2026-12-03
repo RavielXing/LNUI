@@ -1,3 +1,4 @@
+
 local function addDoubleLine(tooltip, left_text, right_text)
     tooltip:AddDoubleLine(left_text, right_text)
 end
@@ -47,6 +48,7 @@ local function printDebug(tooltip, itemLink, tooltipData)
             addLine(tooltip, '--------')
             return
         end
+
         addLine(tooltip, 'No ItemID found. Is this a Keystone or Battle Pet?')
         addLine(tooltip, '--------')
         return
@@ -174,6 +176,7 @@ local function printDebug(tooltip, itemLink, tooltipData)
 
     local calculatedTooltipText, unmodified = CanIMogIt:CalculateTooltipText(itemLink, nil, nil, tooltipData)
     if calculatedTooltipText ~= nil then
+
         for key, value in pairs(CanIMogIt) do
             if type(value) == "string" and value == unmodified then
                 addDoubleLine(tooltip, "Matching Constant:", key)
@@ -198,11 +201,13 @@ CanIMogIt.HookableTooltips = {
 }
 
 local function tooltipCleared(tooltip)
+
     tooltip.CIMI_tooltipWritten = false
     VVDebugPrint(tooltip, "OnTooltipCleared")
 end
 
 local function addToTooltip(tooltip, itemLink, tooltipData)
+
     if not CanIMogIt.HookableTooltips[SafeGetName(tooltip)] then return end
     if tooltip.CIMI_tooltipWritten then return end
     if not itemLink then return end
@@ -251,6 +256,7 @@ local function addToTooltip(tooltip, itemLink, tooltipData)
 end
 
 local function CanIMogIt_AttachItemTooltip(tooltip, tooltipData)
+
     if tooltip.GetItem == nil then return end
     local link = select(2, tooltip:GetItem())
     if link then

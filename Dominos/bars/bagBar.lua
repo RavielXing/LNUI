@@ -415,7 +415,6 @@ function BagBarModule:RegisterKeyRingButton()
     end
 
     if Addon:IsGameType("vanilla", "tbc") then
-
         KeyRingButton:Hide()
 
         local keyring = CreateFrame('CheckButton', AddonName .. 'KeyRingButton', UIParent, 'ItemButtonTemplate')

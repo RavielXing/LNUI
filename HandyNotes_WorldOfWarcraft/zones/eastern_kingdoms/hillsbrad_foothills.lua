@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -19,24 +20,11 @@ map.nodes[43603880] = Rare({
     }
 })
 
-map.nodes[56295470] = Rare({
-    id = 51022,
-    location = L['in_water'],
-    rewards = {Transmog({item = 6578, type = L['mail']})}
-})
-
-map.nodes[51808680] = Rare({
-    id = 50967,
-    rewards = {Transmog({item = 9805, type = L['cloak']})}
-})
-
 map.nodes[63168567] = Rare({
     id = 14275,
     faction = 'Horde',
     note = L['lower_floor'],
-    rewards = {
-        Transmog({item = 3053, type = L['mail']})
-    }
+    rewards = {Transmog({item = 3053, type = L['mail']})}
 })
 
 map.nodes[49401840] = Rare({
@@ -47,11 +35,6 @@ map.nodes[49401840] = Rare({
         Transmog({item = 4810, type = L['leather']}),
         Transmog({item = 1678, type = L['mail']})
     }
-})
-
-map.nodes[46807600] = Rare({
-    id = 50955,
-    rewards = {Transmog({item = 6578, type = L['mail']})}
 })
 
 map.nodes[60604480] = Safari.HugeToad({

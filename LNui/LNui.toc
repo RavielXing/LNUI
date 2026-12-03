@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][管理]|r LNui
-## Title-zhCN:|cff19CCF9[LNui][管理]|r 老农工具箱
-## Title-zhTW:|cff19CCF9[LNui][管理]|r 老农工具箱
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r LNui
+## Title-zhCN:|cff19CCF9[老农整合包]|r 老农工具箱
+## Title-zhTW:|cff19CCF9[老農整合包]|r 老农工具箱
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\!!!163UI!!!\Textures\UI2-icon
-## Category: 管理
-## Category-zhCN: 管理
-## Category-zhTW: 管理
+## Category: 管理工具
+## Category-zhCN: 管理工具
+## Category-zhTW: 管理工具
 ## Author: warbaby(爱不易), 雪白的黑牛（老农整合包）
 ## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, LNuiVersionCheckerDB
 ## Version: v20261125

@@ -1,14 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][PVP]|r BattleGroundEnemiesFixed
-## Title-zhCN:|cff19CCF9[LNui][PVP]|r PVP战场框体
-## Title-zhTW:|cff19CCF9[LNui][PVP]|r PVP戰場框體
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r BattleGroundEnemiesFixed
+## Title-zhCN:|cff19CCF9[老农整合包]|r PVP战场框体
+## Title-zhTW:|cff19CCF9[老農整合包]|r PVP戰場框體
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Gizmo_Poltryiser_01
 ## DefaultState: Disabled
-## Category: PVP
-## Category-zhCN: PVP
-## Category-zhTW: PVP
-## Version: 12.1.5.9
+## Category: PVP相关
+## Category-zhCN: PVP相关
+## Category-zhTW: PVP相關
+## Version: 12.1.5.10
 ## Author: RBGDEV
 ## Notes: Credit to BattleGroundEnemies for the original code, author: Bullsei
 ## SavedVariables: BattleGroundEnemiesDB

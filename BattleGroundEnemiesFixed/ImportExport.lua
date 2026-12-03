@@ -1,8 +1,6 @@
 
 local AddonName = ...
-
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local UpgradeProfile = Data.UpgradeProfile
@@ -15,7 +13,6 @@ local MergeTable = MergeTable
 
 local frameShown
 function BattleGroundEnemies:CreateAceGUIImportExportFrame(mode)
-
   local frame = AceGUI:Create("Frame")
   frame:EnableResize(false)
   frame:SetTitle("Example Frame")
@@ -89,7 +86,6 @@ function BattleGroundEnemies:ImportExportFrameSetupForMode(mode, exportString)
   self.ImportExportFrame = BattleGroundEnemies:CreateAceGUIImportExportFrame(mode)
 
   self.ImportExportFrame:SetTitle(AddonName .. ": " .. mode)
-
   if mode == "Import" then
     self.ImportExportFrame.EditBox:SetLabel(L.InsertExportedStringHere)
     self.ImportExportFrame.EditBox:SetText("")

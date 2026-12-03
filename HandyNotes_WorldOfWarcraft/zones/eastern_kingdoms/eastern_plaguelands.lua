@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -21,51 +22,6 @@ map.nodes[33604680] = Rare({
             34424596, 33914642, 33394685, 33254750, 33234817, 33724863
         })
     }
-})
-
-map.nodes[36026203] = Rare({
-    id = 10817,
-    rewards = {Transmog({item = 7479, type = L['leather']})}
-})
-
-map.nodes[35652135] = Rare({
-    id = 10819,
-    rewards = {Transmog({item = 9970, type = L['plate']})}
-})
-
-map.nodes[47392128] = Rare({
-    id = 10824,
-    rewards = {
-        Transmog({item = 7544, type = L['cloak']}),
-        Transmog({item = 7531, type = L['leather']}),
-        Transmog({item = 7469, type = L['cloth']})
-    }
-})
-
-map.nodes[23497857] = Rare({
-    id = 51053,
-    note = L['in_crypt'],
-    rewards = {Transmog({item = 7468, type = L['cloth']})}
-})
-
-map.nodes[39405560] = Rare({
-    id = 50779,
-    rewards = {Transmog({item = 9919, type = L['cloak']})}
-})
-
-map.nodes[64141211] = Rare({
-    id = 10823,
-    rewards = {Transmog({item = 10089, type = L['plate']})}
-})
-
-map.nodes[79003900] = Rare({
-    id = 10821,
-    rewards = {Transmog({item = 9928, type = L['mail']})}
-})
-
-map.nodes[55206860] = Rare({
-    id = 1843,
-    rewards = {Transmog({item = 7544, type = L['cloak']})}
 })
 
 map.nodes[45602780] = Safari.Bat({

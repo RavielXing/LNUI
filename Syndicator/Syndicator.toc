@@ -1,15 +1,15 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][物品]|r Syndicator
-## Title-zhCN:|cff19CCF9[LNui][物品]|r 背包物品同步
-## Title-zhTW:|cff19CCF9[LNui][物品]|r 背包物品同步
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Syndicator
+## Title-zhCN:|cff19CCF9[老农整合包]|r 背包物品同步
+## Title-zhTW:|cff19CCF9[老農整合包]|r 背包物品同步
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Syndicator\Assets\logo.tga
 ## Dependencies: Baganator
-## Category: 物品
-## Category-zhCN: 物品
-## Category-zhTW: 物品
+## Category: 物品装备
+## Category-zhCN: 物品装备
+## Category-zhTW: 物品裝備
 ## ExcludeLoadGameType: wowhack
-## Version: 293
+## Version: 294
 ## Author: plusmouse
 ## SavedVariables: SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
 

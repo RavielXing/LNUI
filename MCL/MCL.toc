@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r Mount Collection Log
-## Title-zhCN:|cff19CCF9[LNui][界面]|r 坐骑收集日志
-## Title-zhTW:|cff19CCF9[LNui][界面]|r 坐騎收集日誌
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Mount Collection Log
+## Title-zhCN:|cff19CCF9[老农整合包]|r 坐骑收集日志
+## Title-zhTW:|cff19CCF9[老農整合包]|r 坐騎收集日誌
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\MCL\mcl-logo-32
-## Category: 界面
-## Category-zhCN: 界面
-## Category-zhTW: 界面
+## Category: 界面增强
+## Category-zhCN: 界面增强
+## Category-zhTW: 介面增強
 ## DefaultState: Disabled
 ## Notes: A tool used to log collected mounts in a similar way to Simple Armory.
 ## Notes-zhTW: 一個用於記錄坐騎收集的工具，類似於Simple Armory。

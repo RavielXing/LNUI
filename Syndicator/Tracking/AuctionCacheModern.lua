@@ -1,4 +1,4 @@
-
+---@class addonTableSyndicator
 local addonTable = select(2, ...)
 
 if addonTable.Constants.IsLegacyAH then
@@ -215,16 +215,6 @@ function SyndicatorAuctionCacheModernMixin:OnEvent(eventName, ...)
   elseif eventName == "AUCTION_HOUSE_AUCTION_CREATED" then
     local auctionID = ...
     self:ProcessAuctionCreated(auctionID)
-
-  elseif eventName == "AUCTION_HOUSE_NEW_RESULTS_RECEIVED" then
-    local itemKey = ...
-    if itemKey == nil then
-      return
-    end
-
-    C_Timer.After(0, function()
-      self:ProcessPostedItemsQueue(itemKey)
-    end)
 
   elseif eventName == "AUCTION_HOUSE_AUCTIONS_EXPIRED" or eventName == "AUCTION_CANCELED" then
 

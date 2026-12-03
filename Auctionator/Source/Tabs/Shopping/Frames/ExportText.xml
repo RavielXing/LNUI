@@ -38,6 +38,7 @@
         </Anchors>
       </Frame>
 
+      <!-- Action Buttons -->
       <Button parentKey="Close" inherits="UIPanelDynamicResizeButtonTemplate" text="AUCTIONATOR_L_CLOSE">
         <Anchors>
           <Anchor point="TOPRIGHT" relativeKey="$parent.Inset" relativePoint="BOTTOMRIGHT" y="-3"/>

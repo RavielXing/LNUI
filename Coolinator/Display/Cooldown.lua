@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local offsetSize = addonTable.Constants.nativeSize - 4
@@ -195,9 +196,9 @@ function addonTable.Display.CooldownMixin:Setup(details)
   end
 
   self.BaseCooldown:SetDrawSwipe(details.showSwipe)
+  self.BaseCooldown:SetCountdownFormatter(addonTable.Display.GetDurationFormatter(details.texts.cooldown.showFractions))
   self.ChargesCooldown:SetDrawEdge(details.showSwipe)
-  self.BaseCooldown:SetCountdownFormatter(addonTable.Display.GetDurationFormatter(details.texts.cooldown.showFractions))
-  self.BaseCooldown:SetCountdownFormatter(addonTable.Display.GetDurationFormatter(details.texts.cooldown.showFractions))
+  self.ChargesCooldown:SetCountdownFormatter(addonTable.Display.GetDurationFormatter(details.texts.cooldown.showFractions))
 
   self:UpdateBindingText()
   self:Style()
@@ -230,8 +231,12 @@ function addonTable.Display.CooldownMixin:ApplyVisual(visual)
   self:Show()
   self.Glow:Hide()
   self.Icon:SetDesaturated(false)
+  self.Icon:SetVertexColor(1,1,1)
   if visual == "desaturate" then
     self.Icon:SetDesaturated(true)
+  elseif visual == "tint" then
+    local color = self.details.tintColor
+    self.NotUsable:SetVertexColor(color.r, color.g, color.b, color.a)
   elseif visual == "hide" then
     self:Hide()
   elseif visual ~= "none" then

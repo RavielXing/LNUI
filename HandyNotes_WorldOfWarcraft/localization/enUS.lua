@@ -16,7 +16,6 @@ L['in_crypt'] = 'In the Crypt.'
 L['shovelphlange_location'] = 'In the entrance/cave area to Uldaman.'
 L['lower_floor'] = 'On the lower floor.'
 L['bl_rare_note'] = 'All rares in {location:Blasted Lands} can drop either {item:8244} or {item:10593} which you can exchange for items at {npc:7363}.'
-L['takk_note'] = 'Literally Leaps from Spot to Spot (Counterclockwise)'
 
 L['zg_unlock_note_01'] = '1. {dot:Blue} Collect the {item:203735} from the ghost-filled room below {npc:52148} in the {location:Altar of Blood}.'
 L['zg_unlock_note_02'] = '2. Defeat at least two bosses so that {npc:52148} can be engaged in combat.\n\n{npc:52059} can drop {item:68824}\n{npc:52151} can drop {item:68823}.'

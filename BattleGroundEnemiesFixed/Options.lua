@@ -1,8 +1,9 @@
 
 local AddonName = ...
-
 local Data = select(2, ...)
-local SupportsArena = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
+local SupportsArena = Data.SupportsArena
+local IsBurningCrusade = Data.IsBurningCrusade
+local HasBattlegroundDR = Data.IsClassicEra or Data.IsBurningCrusade
 local CreateProfileOptions = Data.CreateProfileOptions
 local print = Data.print
 local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
@@ -220,12 +221,10 @@ end
 local function validateAnchor(playerType, moduleName, relativeFrame)
   local players = BattleGroundEnemies[playerType].Players
   if players then
-
     for playerName, playerButton in pairs(players) do
       local anchor = playerButton:GetAnchor(relativeFrame)
       local isDependant = BattleGroundEnemies:IsFrameDependentOnFrame(anchor, playerButton[moduleName])
       if isDependant then
-
         BattleGroundEnemies:Information(
           "You can't anchor this module's frame to this frame because this would result in looped frame anchoring because the frame or one of the frame that this frame is dependant on are already attached to this module."
         )
@@ -233,10 +232,8 @@ local function validateAnchor(playerType, moduleName, relativeFrame)
       else
         return true
       end
-
     end
   end
-
   BattleGroundEnemies:Information(
     "There are currently no players for the selected option available. You can start the testmode to add some players. Otherwise your selected frame can't be validated and there might be frame looping issues, therefore your selected frame is not saved to avoid this issue."
   )
@@ -427,7 +424,6 @@ function Data.SetOption(location, option, ...)
   else
     value = ...
   end
-
   location[option[#option]] = value
   BattleGroundEnemies:ApplyAllSettingsDebounce()
 
@@ -530,7 +526,6 @@ local FontOutlines = {
   [""] = L.None,
   ["OUTLINE"] = L.Normal,
   ["THICKOUTLINE"] = L.Thick,
-
   ["MONOCHROME"] = L.Monochrome,
   ["OUTLINE, MONOCHROME"] = L.MonochromeOutline,
   ["THICKOUTLINE, MONOCHROME"] = L.MonochromeThickOutline,
@@ -633,7 +628,6 @@ function Data.AddNormalTextSettings(location, defaults, withOutline, withShadow)
 end
 
 function Data.AddCooldownSettings(location, withOutline, withVerticalAlign, withShadow)
-
   local args = {
     FontSize = {
       type = "range",
@@ -654,7 +648,6 @@ function Data.AddCooldownSettings(location, withOutline, withVerticalAlign, with
       values = JustifyVValues,
       order = 2,
     }
-
     args.AlignmentSpacer = {
       type = "description",
       name = " ",
@@ -695,10 +688,11 @@ function BattleGroundEnemies:AddModulesSettings(location, playerCountConfigDefau
 
     local hiddenForAllies = playerType == "Allies" and moduleName == "DRTracking"
     if not hiddenForAllies and condidtionFunc(moduleFrame) and not moduleFrame.flags.HiddenFromPerPlayerCountUI then
-
-      local disabledInBracket = (moduleName == "DRTracking" or moduleName == "Trinket")
-        and location.minPlayerCount
-        and location.minPlayerCount > 5
+      local opponentSpecModule = IsBurningCrusade and moduleName == "SpecName"
+      local arenaModule = moduleName == "Trinket"
+        or (moduleName == "DRTracking" and not HasBattlegroundDR)
+        or opponentSpecModule
+      local disabledInBracket = arenaModule and location.minPlayerCount and location.minPlayerCount > 5
 
       temp[moduleName] = {
         type = "group",
@@ -711,7 +705,9 @@ function BattleGroundEnemies:AddModulesSettings(location, playerCountConfigDefau
           return Data.SetOption(locationn, option, ...)
         end,
         disabled = function()
-          return disabledInBracket or not BattleGroundEnemies:IsModuleEnabledOnThisExpansion(moduleName)
+          return disabledInBracket
+            or (opponentSpecModule and playerType == "Allies")
+            or not BattleGroundEnemies:IsModuleEnabledOnThisExpansion(moduleName, playerType)
         end,
         childGroups = "tab",
         args = {
@@ -864,7 +860,6 @@ local function addBracketDisabledCondition(options, isBracketDisabled)
     local hasCondition = type(disabled) == "function" or disabled == false
     if hasCondition or option.args then
       option = CopyTable(option, true)
-
       if type(disabled) == "function" then
         option.disabled = function(info)
           return isBracketDisabled() or disabled(info)
@@ -897,14 +892,12 @@ local function addEnemyAndAllySettings(self, mainFrame)
     set = function(option, ...)
       return Data.SetOption(location, option, ...)
     end,
-
     order = 1,
     args = {
       Enabled = {
         type = "toggle",
         name = ENABLE,
         order = 1,
-
         confirm = function()
           return L.ReloadRequired
         end,
@@ -920,7 +913,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
         get = function(option)
           return Data.GetOption(location, option)
         end,
-
         confirm = function()
           return L.ReloadRequired
         end,
@@ -1023,7 +1015,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
             disabled = function()
               return not location.RangeIndicator_Enabled
             end,
-
             values = function()
               local checkers
               if playerType == "Enemies" then
@@ -1047,7 +1038,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
             disabled = function()
               return not location.RangeIndicator_Enabled
             end,
-
             values = function()
               local checkers
               if playerType == "Enemies" then
@@ -1099,7 +1089,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
         name = KEY_BINDINGS,
         desc = L.KeybindSettings_Desc .. " " .. L.NotAvailableInCombat,
         disabled = InCombatLockdown,
-
         order = 8,
         args = {
           Reset = {
@@ -1303,7 +1292,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
           type = "toggle",
           name = ENABLE,
           order = 1,
-
           confirm = function()
             return L.ReloadRequired
           end,
@@ -1312,7 +1300,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
             ReloadUI()
           end,
         },
-
         CopySettings = {
           type = "select",
           name = L.CopySettings,
@@ -1342,7 +1329,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
           get = function()
             return ""
           end,
-
           set = function(option, value)
             overWriteSettigsKeepPlayerCount(
               thisPlayerCountConfigs,
@@ -1465,7 +1451,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
           type = "group",
           name = L.MainFrameSettings,
           desc = L.MainFrameSettings_Desc:format(L[playerType == "Enemies" and "enemies" or "allies"]),
-
           order = 6,
           args = {
             Position = {
@@ -1513,7 +1498,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
         ButtonSettings = {
           type = "group",
           name = L.Button,
-
           order = 7,
           args = {
             Reset = {
@@ -1730,11 +1714,9 @@ function BattleGroundEnemies:SetupOptions()
             max = 40,
             step = 1,
             get = function()
-
               return self.Testmode.PlayerCountTestmode
             end,
             set = function(option, value)
-
               self:TestModePlayerCountChanged(value)
             end,
             order = 1,

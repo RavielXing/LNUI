@@ -1,12 +1,12 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local legacy = {}
 
 local function ProcessSpells(kind)
   local settings
-  if kind == "crowdControl" then
-    settings = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS).crowdControl
+  if kind == "crowdControl" or addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS_GLOBAL) then
+    settings = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)[kind]
   else
     settings = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)[addonTable.Display.Utilities.GetSpecializationID()][kind]
   end
@@ -214,6 +214,7 @@ function addonTable.Display.AurasManagerMixin:OnEvent(_, _, refreshData)
       if stored then
         self.auraData[auraInstanceID] = nil
 
+        ---@type number[]
         local list = self[stored.kind]
         local index = tIndexOf(list, auraInstanceID)
         if index then

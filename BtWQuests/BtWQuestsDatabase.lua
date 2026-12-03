@@ -16,6 +16,7 @@ local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded;
 
 local LE_EXPANSION_LEVEL_CURRENT = LE_EXPANSION_LEVEL_CURRENT or 0;
 
+--@REMOVE AFTER 9.0
 local GetLogIndexForQuestID = C_QuestLog and C_QuestLog.GetLogIndexForQuestID or GetQuestLogIndexByID
 local GetQuestWatchType = C_QuestLog.GetQuestWatchType or function (questID)
     return IsQuestWatched(GetLogIndexForQuestID(questID)) and 0 or nil
@@ -722,7 +723,7 @@ function DataMixin:Visible(character)
     if self.visible ~= nil then
         return self.database:EvalRequirement(self.visible, self, character);
     end
-
+    
     return true;
 end
 function DataMixin:IsAvailable(character)
@@ -847,7 +848,7 @@ else
         if self.link == nil then
             self.link = format("\124cffffff00\124Hquest:%d:%d\124h[%s]\124h\124r", self:GetID(), self:GetContentTuningID(), self:GetName())
         end
-
+    
         return self.link
     end
 end
@@ -963,6 +964,7 @@ end
 function ChainMixin:GetNumItems()
     return #self.items
 end
+
 function ChainMixin:IsIgnored(character)
     return character:IsChainIgnored(self:GetID())
 end
@@ -1194,7 +1196,7 @@ function CategoryMixin:GetItemList(character, noHeaders, filterCompleted, filter
         for _,item in ipairs(pinned) do
             table.insert(results, item)
         end
-
+        
         if not noHeaders then
             table.insert(results, self.database:CreateItem(-1, {type = "header", name = ""}, self, self))
         end
@@ -1308,6 +1310,7 @@ function ExpansionMixin:GetImage()
 
     return self.image.texture, unpack(self.image.texCoords)
 end
+
 function ExpansionMixin:GetMajorItems(character)
     local actives, available, upcoming = {}, {}, {}
 
@@ -1637,25 +1640,25 @@ function ItemMixin:GetConnection(database, item, index, character, overrideConne
         if index == nil or connections == nil or connections[index] == nil then
             return nil;
         end
-
+    
         local connection = tostring(connections[index]);
         local match = string.gmatch(connection, "[^%.]+");
         local result = overrideChain:GetItem(tonumber(match()), character);
         for value in match do
             result = result:GetItem(tonumber(value), character);
         end
-
+        
         while result and result:GetType() == "chain" and result:IsEmbed() do
             result = result:GetItem(1, character);
         end
-
+    
         return result;
     else
         local connections = item.connections;
         if index == nil or connections == nil or connections[index] == nil then
             return nil;
         end
-
+    
         local connection = tostring(connections[index]);
         local match = string.gmatch(connection, "[^%.]+");
         local result = self:GetRoot(database, item):GetItem(item.index + tonumber(match()), character);
@@ -1666,7 +1669,7 @@ function ItemMixin:GetConnection(database, item, index, character, overrideConne
         while result and result:GetType() == "chain" and result:IsEmbed() do
             result = result:GetItem(1, character);
         end
-
+    
         return result;
     end
 end
@@ -1724,7 +1727,7 @@ function TargetItemMixin:Visible(database, item, character, showAll)
     if not showAll and item.lowPriority then
         return false
     end
-
+    
     if item.visible ~= nil then
         return ItemMixin.Visible(self, database, item, character);
     end
@@ -1845,6 +1848,7 @@ end
 local HeaderItemMixin = CreateFromMixins(ItemMixin);
 
 local QuestItemMixin = CreateFromMixins(TargetItemMixin);
+
 function QuestItemMixin:IsCompleted(database, item, character, ...)
     if item.completed ~= nil then
         return ItemMixin.IsCompleted(self, database, item, character)
@@ -1896,7 +1900,7 @@ function QuestItemMixin:OnClick(database, item, character, button, frame, toolti
 
         return
     end
-
+    
     if questLogIndex and questLogIndex ~= 0 then
         if BtWQuestsFrame:SelectFromLink(self:GetLink(database, item)) then
             return
@@ -2243,7 +2247,7 @@ function RaceItemMixin:GetName(database, item, character, variation)
             name = table.concat(names, ", ")
         end
     end
-
+    
     return name or ""
 end
 function RaceItemMixin:IsCompleted(database, item, character)
@@ -2277,7 +2281,7 @@ function ClassItemMixin:GetName(database, item, character, variation)
             name = table.concat(names, ", ")
         end
     end
-
+    
     return name or ""
 end
 function ClassItemMixin:IsCompleted(database, item, character)
@@ -2298,7 +2302,7 @@ function FactionItemMixin:GetName(database, item, character, variation)
     elseif item.id == "Alliance" then
         name = FACTION_ALLIANCE
     end
-
+    
     return name
 end
 function FactionItemMixin:IsCompleted(database, item, character)
@@ -2320,6 +2324,7 @@ function ReputationItemMixin:GetName(database, item, character, variation)
     if item.standing == nil then
         if item.amount ~= nil then
             local amount = item.amount
+
             name = string.format(L["REPUTATION_WITH"], amount, factionName)
         elseif variation == "reward" or variation == "prerequisite" then
             name = string.format(L["BTWQUESTS_PREFIX"], L["BTWQUESTS_FACTION"], factionName)
@@ -2329,7 +2334,7 @@ function ReputationItemMixin:GetName(database, item, character, variation)
     else
         local gender = character:GetSex()
         local standingText = getglobal("FACTION_STANDING_LABEL" .. item.standing .. (gender == 3 and "_FEMALE" or ""))
-
+        
         if item.amount ~= nil then
             name = string.format(name or L["BTWQUESTS_REPUTATION_AMOUNT_STANDING"], item.amount, standingText, factionName)
         else
@@ -2355,7 +2360,7 @@ end
 function ReputationItemMixin:IsCompleted(database, item, character)
     local function Callback(id, item, character)
         local factionName, standing, barMin, _, value = character:GetFactionInfoByID(item.id)
-
+        
         if standing == nil then
             return false
         elseif item.amount ~= nil then
@@ -2387,12 +2392,12 @@ function FriendshipItemMixin:IsActive(database, item, character)
     if item.active ~= nil then
         return database:EvalRequirement(item.active, self, character, true);
     end
-
+    
     return true
 end
 function FriendshipItemMixin:IsCompleted(database, item, character)
     local factionInfo = character:GetFriendshipReputation(item.id)
-
+    
     return (factionInfo and factionInfo.standing or 0) >= item.amount
 end
 
@@ -2572,7 +2577,7 @@ function PetItemMixin:GetName(database, item, character, variation)
     if item.name then
         return ItemMixin.GetName(self, database, item, character);
     end
-
+    
     local id = self:GetID(database, item)
     local name = C_PetJournal.GetPetInfoBySpeciesID(id) or ""
     if variation == "reward" or variation == "prerequisite" then
@@ -2592,7 +2597,7 @@ function MountItemMixin:GetName(database, item, character, variation)
     if item.name then
         return ItemMixin.GetName(self, database, item, character);
     end
-
+    
     local id = self:GetID(database, item)
     local name = C_MountJournal.GetMountInfoByID(id) or ""
     if variation == "reward" then
@@ -2610,7 +2615,7 @@ function ToyItemMixin:GetName(database, item, character, variation)
     if item.name then
         return ItemMixin.GetName(self, database, item, character);
     end
-
+    
     local name = select(2, C_ToyBox.GetToyInfo(item.id or item.ids[1])) or ""
     if variation == "reward" then
         return format(L["BTWQUESTS_PREFIX"], L["BTWQUESTS_TOY"], name)
@@ -2645,7 +2650,7 @@ function ProfessionItemMixin:GetName(database, item, character, variation)
     if item.name then
         return ItemMixin.GetName(self, database, item, character);
     end
-
+    
     local id = self:GetID(database, item)
     local name = C_TradeSkillUI.GetTradeSkillDisplayName(id)
     if item.level then
@@ -2676,7 +2681,7 @@ function ItemItemMixin:GetName(database, item, character, variation)
     if item.name then
         return ItemMixin.GetName(self, database, item, character);
     end
-
+    
     local id = self:GetID(database, item);
     local name = GetItemInfo(id);
     if variation == "reward" then
@@ -2696,7 +2701,7 @@ function EquippedItemMixin:GetName(database, item, character, variation)
     if item.name then
         return ItemMixin.GetName(self, database, item, character);
     end
-
+    
     local id = self:GetID(database, item);
     local name = GetItemInfo(id);
     return string.format(L["BTWQUESTS_EQUIP"], name or L["UNKNOWN"]);
@@ -2812,7 +2817,7 @@ function AdventureJournalItemMixin:GetName(database, item, character)
             return adventureItem.buttonText
         end
     end
-
+    
     if item.fallbackName then
         return database:EvalText(item.fallbackName, item, character);
     end
@@ -2998,7 +3003,7 @@ function Database:IsItemValidForCharacter(item, character)
     if item.restrictions ~= nil and not self:EvalRequirement(item.restrictions, item, character) then
         return false;
     end
-
+    
     return true;
 end
 function Database:FilterItems(items, character, tbl)
@@ -3016,6 +3021,7 @@ function Database:FilterItems(items, character, tbl)
     end
     return tbl
 end
+
 function Database:EvalRequirement(requirement, item, character, one)
     if type(requirement) == "boolean" then
         return requirement
@@ -3039,18 +3045,18 @@ function Database:EvalRequirement(requirement, item, character, one)
                     return one
                 end
             end
-
+            
             return not one
         else
             return self:EvalItemRequirement(requirement, character)
         end
     end
-
+    
     assert(requirement == nil, "Invalid requirement type " .. type(requirement))
 end
 function Database:EvalItemRequirement(item, character)
     local item = GetVariation(self, item, character)
-
+    
     if item.type == "quest" then
         local ids = item.ids or {item.id}
         local amount = 0
@@ -3109,7 +3115,7 @@ function Database:EvalText(text, item, character)
             result = self:EvalItemName(text, character)
         end
     end
-
+    
     return result ~= nil and tostring(result) or nil;
 end
 function Database:EvalItemName(item, character)
@@ -3129,7 +3135,7 @@ function Database:EvalItemName(item, character)
 
         return item:GetName();
     end
-
+    
     assert(self.ItemTypes[item.type] ~= nil, format("Unknown type %s", item.type));
     return self.ItemTypes[item.type]:GetName(self, item, character);
 end
@@ -3244,6 +3250,7 @@ function Database:GetBestExpansionForCharacter(character)
     if self:HasExpansion(expansion) then
         return expansion
     end
+
     for variance = 1,GetNumExpansions()-1 do
         if expansion+variance < GetNumExpansions() and self:HasExpansion(expansion+variance) then
             return expansion+variance
@@ -3285,12 +3292,12 @@ function Database:GetCategoryName(id)
     if not id then
         return nil;
     end
-
+    
     local item = self:GetCategoryByID(id);
     if not item then
         return nil;
     end
-
+    
     return item:GetName();
 end
 function Database:LoadCategory(id)
@@ -3330,12 +3337,12 @@ function Database:GetChainName(id)
     if not id then
         return nil;
     end
-
+    
     local item = self:GetChainByID(id);
     if not item then
         return nil;
     end
-
+    
     return item:GetName();
 end
 function Database:LoadChain(id)
@@ -3362,12 +3369,12 @@ function Database:GetQuestName(id)
     if not id then
         return nil;
     end
-
+    
     local quest = self:GetQuestByID(id);
     if not quest then
         return nil;
     end
-
+    
     return quest:GetName();
 end
 
@@ -3382,7 +3389,7 @@ function Database:AddQuestItems(id, t, replace)
     if self.QuestIDToItem[id] == nil or replace then
         self.QuestIDToItem[id] = {}
     end
-
+    
     for _,v in ipairs(t) do
         self:AddQuestItem(id, v)
     end
@@ -3403,7 +3410,7 @@ function Database:AddQuestItemsForOtherChain(chainID, otherChain, replace)
                     id = chainID,
                     restrictions = subitem.restrictions
                 }
-
+    
                 local ids = subitem.ids or {subitem.id}
                 for _,id in ipairs(ids) do
                     self:AddQuestItem(id, target, replace)
@@ -3443,7 +3450,7 @@ function Database:AddQuestItemsForChain(chainID, replace)
                         id = chainID,
                         restrictions = subitem.restrictions
                     }
-
+        
                     local ids = subitem.ids or {subitem.id}
                     for _,id in ipairs(ids) do
                         self:AddQuestItem(id, target, replace)
@@ -3458,7 +3465,7 @@ function Database:AddQuestItemsForChain(chainID, replace)
                         id = chainID,
                         restrictions = variation.restrictions or item.restrictions
                     }
-
+        
                     local ids = variation.ids or {variation.id}
                     for _,id in ipairs(ids) do
                         self:AddQuestItem(id, target, replace)
@@ -3485,7 +3492,7 @@ end
 function Database:GetQuestItem(questID, character)
     questID = tonumber(questID)
     local item = self.QuestIDToItem[questID]
-
+    
     if item == nil then
         return nil
     end
@@ -3515,12 +3522,12 @@ function Database:GetMissionName(id)
     if not id then
         return nil;
     end
-
+    
     local item = self:GetMissionByID(id);
     if not item then
         return nil;
     end
-
+    
     return item:GetName();
 end
 
@@ -3558,10 +3565,13 @@ function Database:AddSearchBucket(key, t)
     local u = self.buckets[key]
     for _,v in ipairs(t) do
         u[#u+1] = v
+
     end
 end
+
 function Database:AddSearchBuckets(t)
     self.buckets[#self.buckets+1] = t
+
 end
 function Database:SearchScore(a, b)
     local startChar, endChar = b:find(a)
@@ -3630,7 +3640,7 @@ function Database:Search(tbl, query, character)
     if prefixlist == nil then
         return results
     end
-
+    
     local item
     for i=1,#prefixlist do
         item = prefixlist[i]
@@ -3642,20 +3652,21 @@ function Database:Search(tbl, query, character)
     local keyword, result
     for k=1,#keywords do
         keyword = keywords[k]
+
         for item in pairs(results) do
             if item.keywords == nil and item.name ~= nil then
                 item.keywords = gsub(lower(item.name), "[,.?:;!'\"%-%(%)]", "")
             end
             if type(item.keywords) == "string" then
                 local keywords = item.keywords
-
+                
                 result = {};
                 for keyword in gmatch(keywords, "[^%s]+") do
                     wipe(keywordCharacters)
                     for character in gmatch(keyword, "[\32-\127\192-\247][\128-\191]*") do
                         keywordCharacters[#keywordCharacters + 1] = character
                     end
-
+    
                     for i=1,#keywordCharacters do
                         for j=#keywordCharacters,i,-1 do
                             local word = table.concat(keywordCharacters, "", i, j)
@@ -3663,7 +3674,7 @@ function Database:Search(tbl, query, character)
                         end
                     end
                 end
-
+                
                 item.keywords = result;
             end
 
@@ -3707,7 +3718,7 @@ function Database:AddMap(id, t, replace)
                 if self.MapIDToItem[id][1] == nil then
                     self.MapIDToItem[id] = {self.MapIDToItem[id]}
                 end
-
+                    
                 table.insert(self.MapIDToItem[id], t)
             end
         else
@@ -3727,11 +3738,11 @@ function Database:AddMapRecursive(id, t, force, replace)
 end
 function Database:GetMapItemByID(mapID, character)
     local item = self.MapIDToItem[mapID]
-
+    
     if item == nil then
         return nil
     end
-
+    
     if item[1] ~= nil then
         for i = 1, #item do
             if self:IsItemValidForCharacter(item[i], character) then
@@ -3774,7 +3785,7 @@ function Database:AddContinentItems(id, t)
     end
 
     for _,item in ipairs(t) do
-        if item.type == "chain" then
+        if item.type == "chain" then 
             assert(self:GetChainByID(item.id) ~= nil, string.format("Chain %d doesnt exist", item.id))
         end
         table.insert(self.Continents[id], item)
@@ -3797,7 +3808,7 @@ function Database:GetAvailableMapItems(mapID, character)
             assert(chain ~= nil, string.format("Missing chain %d on map %d within continent %d", item.id, mapID, continentID))
             if chain:IsValidForCharacter(character) and not chain:IsCompleted(character) and (chain:IsAvailable(character) or chain:IsActive(character)) then
                 local item = chain:GetNextItem(character)
-
+                
                 if item and not item:IsActive(character) then
                     local source = item:GetSource(character)
                     if source ~= nil then
@@ -3805,13 +3816,17 @@ function Database:GetAvailableMapItems(mapID, character)
                         if coords ~= nil then
                             local x, y = coords:GetXY()
                             if x >= 0 and x <= 1 and y >= 0 and y <= 1 then
-                                table.insert(result, {
-                                    chainID = chain:GetID(),
-                                    chainName = chain:GetName(),
-                                    itemName = item:GetName(character),
-                                    x = x,
-                                    y = y,
-                                })
+                                local level = item:GetLevel()
+                                if not C_Minimap.IsFilteredOut(Enum.MinimapTrackingFilter.TrivialQuests) or level + 5 >= character:GetLevel() then
+                                    table.insert(result, {
+                                        chainID = chain:GetID(),
+                                        chainName = chain:GetName(),
+                                        itemName = item:GetName(character),
+                                        itemLevel = level,
+                                        x = x,
+                                        y = y,
+                                    })
+                                end
                             end
                         end
                     end

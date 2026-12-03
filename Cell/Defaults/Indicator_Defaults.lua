@@ -1,8 +1,8 @@
 local _, Cell = ...
 local L = Cell.L
-
+---@type CellFuncs
 local F = Cell.funcs
-
+---@class CellUnitButtonFuncs
 local I = Cell.iFuncs
 
 function I.GetIndicatorName(t)

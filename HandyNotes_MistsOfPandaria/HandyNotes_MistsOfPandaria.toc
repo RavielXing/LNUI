@@ -1,14 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][地图]|r Handynotes_Pandaria
-## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图标记-熊猫人之谜
-## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-熊貓人之謎
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Handynotes_Pandaria
+## Title-zhCN:|cff19CCF9[老农整合包]|r 地图标记-熊猫人之谜
+## Title-zhTW:|cff19CCF9[老農整合包]|r 地圖標記-熊貓人之謎
 ## X-Vendor: LNui
 ## IconTexture: 630786
 ## DefaultState: Disabled
-## Category: 地图
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
-## Version: 173
+## Category: 地图任务
+## Category-zhCN: 地图任务
+## Category-zhTW: 地圖任務
+## Version: 177
 ## Notes: Mists of Pandaria Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

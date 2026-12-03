@@ -39,6 +39,7 @@
         </Anchors>
       </Frame>
 
+      <!-- Action Buttons -->
       <Button parentKey="Dock" inherits="UIPanelButtonTemplate">
         <Size x="32" y="22"/>
         <Anchors>

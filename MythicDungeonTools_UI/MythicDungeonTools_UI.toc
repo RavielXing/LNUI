@@ -1,14 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][团队|r Mythic Dungeon Tools (MDT) - UI
-## Title-zhCN:|cff19CCF9[LNui][团队]|r 大米路线规划界面
-## Title-zhTW:|cff19CCF9[LNui][團隊]|r 大米路線規劃界面
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Mythic Dungeon Tools (MDT) - UI
+## Title-zhCN:|cff19CCF9[老农整合包]|r 大米路线规划界面
+## Title-zhTW:|cff19CCF9[老農整合包]|r 大米路線規劃界面
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\MythicDungeonTools\Textures\MDTFull
 ## DefaultState: Disabled
 ## Dependencies: MythicDungeonTools
-## Category: 团队
-## Category-zhCN: 团队
-## Category-zhTW: 團隊
+## Category: 团队副本
+## Category-zhCN: 团队副本
+## Category-zhTW: 團隊副本
 ## Author: Nnoggie
 ## Version: 6.3.35
 ## Notes: Load-on-demand interface for Mythic Dungeon Tools

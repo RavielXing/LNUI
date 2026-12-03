@@ -96,7 +96,7 @@ ADDON.Events:RegisterFrameEventAndCallback("PLAYER_ENTERING_WORLD", function(_, 
 end, "init")
 
 EventRegistry:RegisterCallback("MountJournal.OnShow", function()
-    if CollectionsJournal.selectedTab == COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS and not ADDON.initialized then
+    if CollectionsJournal_GetTab(CollectionsJournal) == COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS and not ADDON.initialized then
         InitUI()
         ADDON.initialized = true
         C_Timer.After(0, function()
@@ -118,7 +118,7 @@ EventRegistry:RegisterCallback("MountJournal.OnShow", function()
     end
 end, ADDON_NAME)
 
--- [LNui][修复] 兼容"游戏内中途启用插件（不重载界面）"的场景
+-- LNui，兼容"游戏内中途启用插件（不重载界面）"的场景
 if not loggedIn and IsLoggedIn() then
     C_Timer.After(0, function()
         if not loggedIn and IsLoggedIn() then

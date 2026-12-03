@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 
 local Class = ns.Class
@@ -9,6 +10,8 @@ local Red = ns.status.Red
 local White = ns.color.White
 
 local function Icon(icon) return '|T' .. icon .. ':0:0:1:-1|t ' end
+
+-- in zhCN’s built-in font, ARHei.ttf, the glyph of U+2022 <bullet> is missing.
 
 local bullet = (GetLocale() == 'zhCN' and '·' or '•')
 

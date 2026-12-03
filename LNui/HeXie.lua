@@ -426,3 +426,14 @@ do
         end)
     end
 end
+
+--lnui，隐藏小地图活动按钮
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_ENTERING_WORLD")
+f:SetScript("OnEvent", function()
+    local btn = MinimapBackdrop and MinimapBackdrop.ExternalEventURLButton
+    if btn then
+        btn:Hide()
+        btn:SetScript("OnShow", function(s) s:Hide() end)
+    end
+end)

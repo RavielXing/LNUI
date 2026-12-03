@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -63,6 +64,23 @@ local iconTexts = {
   cooldown = {
     anchor = {},
     scale = 1.40,
+    color = GetColor("FFFFFF"),
+    visible = true,
+    showFractions = false,
+    widthLimit = 0.9,
+  }
+}
+local enchantTexts = {
+  count = {
+    anchor = {"BOTTOMRIGHT", 18, -18},
+    scale = 1,
+    color = GetColor("ffffff"),
+    visible = true,
+    widthLimit = 0.8,
+  },
+  cooldown = {
+    anchor = {},
+    scale = 1.20,
     color = GetColor("FFFFFF"),
     visible = true,
     showFractions = false,
@@ -273,6 +291,7 @@ addonTable.Designer.Defaults = {
     kind = "icon",
     style = "blizzard",
     resource = {kind = "aura", spellID = 0},
+    index = 1,
     height = 1, scale = 1, alpha = 1,
     texts = iconTexts,
     showSwipe = true,
@@ -290,11 +309,13 @@ addonTable.Designer.Defaults = {
     kind = "icon",
     style = "blizzard",
     resource = {kind = "auraMissing", spellID = 0},
+    index = 1,
     height = 1, scale = 1, alpha = 1,
     swipeColor = GetColor("000000", 0.8),
     showIcon = true,
     whenInactive = "none",
     whenActive = "hide",
+    tintColor = GetColor("6868ff", 0.5),
     glowColor = GetColor("ffe114"),
     playerSourced  = true,
   },
@@ -310,6 +331,7 @@ addonTable.Designer.Defaults = {
     showIcon = true,
     whenCooldown = "desaturate",
     whenReady = "none",
+    tintColor = GetColor("6868ff", 0.5),
     glowColor = GetColor("ffe114"),
   },
   ItemIcon = {
@@ -324,6 +346,7 @@ addonTable.Designer.Defaults = {
     showIcon = true,
     whenCooldown = "desaturate",
     whenReady = "none",
+    tintColor = GetColor("6868ff", 0.5),
     glowColor = GetColor("ffe114"),
   },
   EquipmentIcon = {
@@ -338,11 +361,27 @@ addonTable.Designer.Defaults = {
     showIcon = true,
     whenCooldown = "desaturate",
     whenReady = "none",
+    tintColor = GetColor("6868ff", 0.5),
+    glowColor = GetColor("ffe114"),
+  },
+  WeaponEnchantIcon = {
+    kind = "icon",
+    style = "blizzard",
+    resource = {kind = "weaponEnchant", spellID = nil, itemID = nil},
+    height = 1, scale = 1, alpha = 1,
+    texts = enchantTexts,
+    showSwipe = true,
+    swipeColor = GetColor("000000", 0.8),
+    reverse = true,
+    showIcon = true,
+    whenActive = "none",
+    whenInactive = "hide",
     glowColor = GetColor("ffe114"),
   },
   AuraBar = {
     kind = "bar",
     resource = {kind = "aura", spellID = 0},
+    index = 1,
     width = 1,
     height = 1,
     scale = 1.5,
@@ -394,6 +433,7 @@ addonTable.Designer.Defaults = {
   AuraStacksBar = {
     kind = "bar",
     resource = {kind = "auraStacks", spellID = 0},
+    index = 1,
     width = 1,
     height = 1,
     scale = 1.5,

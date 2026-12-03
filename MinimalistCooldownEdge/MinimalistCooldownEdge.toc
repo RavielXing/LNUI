@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][战斗]|r MinimalistCooldownEdge
-## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能冷却计时
-## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r MinimalistCooldownEdge
+## Title-zhCN:|cff19CCF9[老农整合包]|r 技能冷却计时
+## Title-zhTW:|cff19CCF9[老農整合包]|r 技能冷卻計時
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\MinimalistCooldownEdge\Assets\Textures\MinimalistCooldownEdge
-## Category: 战斗
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
+## Category: 战斗界面
+## Category-zhCN: 战斗界面
+## Category-zhTW: 戰鬥介面
 ## AllowLoadGameType: mainline, camelot
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas

@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][战斗]|r TargetNameplateIndicator 
-## Title-zhCN:|cff19CCF9[LNui][战斗]|r 目标姓名板标记
-## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 目標姓名板標記
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r TargetNameplateIndicator 
+## Title-zhCN:|cff19CCF9[老农整合包]|r 目标姓名板标记
+## Title-zhTW:|cff19CCF9[老農整合包]|r 目標姓名板標記
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Ability_Hunter_MarkedForDeath
 ## DefaultState: Disabled
-## Category: 战斗
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
+## Category: 战斗界面
+## Category-zhCN: 战斗界面
+## Category-zhTW: 戰鬥介面
 ## Notes: Puts a texture on the nameplates of your target, mouseover and focus to make them stand out.
 ## Author: Choonster
 ## Version: 1.67

@@ -12,6 +12,7 @@ L["Are you sure you want to reset permanently stored scales? This will reload th
 L["BlizzMove: The frame you just moved (%s) is probably in a broken state, possibly because of other addons."] = "移動暴雪視窗 BlizzMove: 您剛剛移動的框架 (％s) 可能處於損壞狀態，可能是由於其他插件造成的。"
 L["Clear"] = "清空"
 L["Clear the search filter."] = "清空搜尋過濾方式。"
+
 L["Click to copy PayPal link."] = "Click to copy PayPal link."
 L["Copy the text from the popup window, and report it to the addon author."] = "複製彈出視窗中的文字，然後回報給插件作者。"
 L["Copy the text from this popup window, and report it to the addon author."] = "複製這個彈出視窗中的文字，然後回報給插件作者。"
@@ -24,6 +25,7 @@ L["DeModal is loaded, this addon is known to cause issues, consider replacing it
 L["Detached windows can be moved and resized independently from the parent."] = "分離的視窗可以獨立移動和調整大小，不受父視窗影響。"
 L["Do not remember"] = "不要記住"
 L["Enable the Blizzmove_Debug plugin, to find more debugging information."] = "啟用 Blizzmove_Debug 外掛套件，取得更多除錯資訊。"
+
 L["Failed to make frame movable:"] = "Failed to make frame movable:"
 L["Filter"] = "過濾方式"
 L["Found bad anchor connections, copy the popup window contents to analyze them."] = "發現錯誤的對齊點連結，請複製彈出視窗的內容進行分析。"
@@ -37,6 +39,7 @@ L["Global Config"] = "整體設定"
 L["How should frame positions be remembered?"] = "要如何記憶框架位置?"
 L["How should frame scales be remembered?"] = "要如何記憶框架縮放大小?"
 L["If enabled BlizzMove requires to hold SHIFT to move frames."] = "啟用時，需要按住 SHIFT 才能移動框架。"
+
 L["If you like this addon and want to support its development, consider donating:"] = "If you like this addon and want to support its development, consider donating:"
 L["In Session"] = "本次登入期間"
 L["In Session, until you reload"] = "本次登入期間，直到重新載入介面"
@@ -60,3 +63,4 @@ L["SHIFT + %s to reset the position."] = "SHIFT + %s 重置位置。"
 L["This addon makes the Blizzard windows movable."] = "此插件讓遊戲內建視窗可以移動。"
 L["To temporarily move a window just %s the window and drag it to where you want it for the current game session."] = "要暫時移動視窗，只需 %s 該視窗並拖曳到想要的位置，只對此次遊戲登入期間有效。"
 L["Version:"] = "版本:"
+

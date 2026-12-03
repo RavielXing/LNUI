@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][地图]|r BtWQuests: Midnight
-## Title-zhCN:|cff19CCF9[LNui][地图]|r 至暗至夜任务
-## Title-zhTW:|cff19CCF9[LNui][地圖]|r 至暗之夜任務
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r BtWQuests: Midnight
+## Title-zhCN:|cff19CCF9[老农整合包]|r 至暗至夜任务
+## Title-zhTW:|cff19CCF9[老農整合包]|r 至暗之夜任務
 ## X-Vendor: LNui
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 ## Dependencies: BtWQuests
-## Category: 地图
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
+## Category: 地图任务
+## Category-zhCN: 地图任务
+## Category-zhTW: 地圖任務
 ## Version: 3.1
 ## Notes: Midnight quest data for BtWQuests
 ## Author: Breen

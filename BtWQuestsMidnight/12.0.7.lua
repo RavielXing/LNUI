@@ -61,7 +61,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             },
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -69,7 +69,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92895,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -77,7 +77,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92899,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -85,7 +85,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92900,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -93,7 +93,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92901,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -101,7 +101,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92904,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -109,7 +109,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92907,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -117,7 +117,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92955,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -125,14 +125,14 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92957,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 92958,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -140,7 +140,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92952,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -148,14 +148,14 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92953,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 92951,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -163,7 +163,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92954,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -171,7 +171,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 93010,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -179,7 +179,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 93011,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -220,7 +220,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
         id = 92520,
     },
     items = {
-
+        
      }
 })
 Database:AddChain(Chain.GhostsOfThePast, {
@@ -350,7 +350,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
         id = 88710,
     },
     items = {
-
+        
     }
 })
 BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
@@ -358,4 +358,5 @@ BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
         type = "chain",
         id = Chain.LegacyOfTheAmani,
     },
+
 })

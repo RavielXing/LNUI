@@ -273,7 +273,7 @@
 			</Frame>
 		</Frames>
 	</Frame>
-
+	
 	<Button name="RSExplorerCustomLootItemTemplate" virtual="true">
 		<Size x="32" y="32" />
 		<Layers>

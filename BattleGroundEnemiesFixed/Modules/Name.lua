@@ -1,6 +1,5 @@
 
 local BattleGroundEnemies = BattleGroundEnemies
-
 local Data = select(2, ...)
 
 local L = Data.L
@@ -78,7 +77,6 @@ local name = BattleGroundEnemies:NewButtonModule({
 })
 
 local function convertCyrillicName(playerName)
-
   if not playerName:find("[\208-\211]") then
     return playerName
   end
@@ -146,7 +144,6 @@ function name:AttachToPlayerButton(playerButton)
       return
     end
     local config = self.config
-
     self.fs:ApplyFontStringSettings(config.Text)
     self.fs:SetMaxLines(1)
     self.fs:SetWordWrap(false)

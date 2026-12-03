@@ -1,5 +1,12 @@
 ﻿<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ../../../BlizzardInterfaceCode/Interface/FrameXML/UI.xsd">
 
+	<!--
+		Pawn by Vger-Azjol-Nerub
+		See Readme.md for more information.
+		www.vgermods.com
+	-->
+	
+	<!-- Standard Pawn fonts -->
 	<Font name="PawnFontBlue" inherits="GameFontNormal" virtual="true">
 		<Color r ="0.56" g="0.76" b="0.90" />
 	</Font>
@@ -17,10 +24,12 @@
 		<Color r ="0.75" g="0.75" b="0.75" />
 	</Font>
 
+	<!-- Standard Pawn dialog template -->	
 	<Frame name="PawnUIDialogTemplate" virtual="true" parent="UIParent" frameStrata="FULLSCREEN_DIALOG" hidden="true" enableMouse="true">
 	 	<Anchors><Anchor point="CENTER" relativeTo="UIParent" relativePoint="CENTER" /></Anchors>
 	</Frame>
 
+	<!-- Standard Pawn large frame tab template -->
 	<Frame name="PawnUITabPageTemplate" virtual="true" hidden="true">
 		<Anchors>
 			<Anchor point="TOPLEFT">
@@ -29,7 +38,8 @@
 			<Anchor point="BOTTOMRIGHT" />
 		</Anchors>
 	</Frame>
-
+	
+	<!-- Standard Pawn button with a tooltip template -->
 	<Button name="PawnUIButtonTemplate" inherits="UIPanelButtonTemplate" virtual="true">
 		<Scripts>
 			<OnEnter function="PawnUIFrame_TooltipOn" />
@@ -42,6 +52,7 @@
 		<NormalFont style="GameFontHighlight"/>
 	</Button>
 
+	<!-- Standard Pawn options checkbox templates -->
 	<CheckButton name="PawnUICheckboxTemplate" inherits="UICheckButtonTemplate" virtual="true">
 		<Size><AbsDimension x="25" y="25" /></Size>
 		<HitRectInsets><AbsInset left="0" right="-225" top="0" bottom="0"/></HitRectInsets>
@@ -60,6 +71,7 @@
 		</Scripts>
 	</CheckButton>
 
+	<!-- Label for standard Pawn options checkbox -->
 	<FontString name="PawnUICheckboxLabelTemplate" inherits="GameFontNormal" virtual="true" justifyH="LEFT" justifyV="MIDDLE">
 		<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="0" /></Offset></Anchor></Anchors>
 		<Size><AbsDimension x="250" y="25" /></Size>
@@ -69,6 +81,7 @@
 		<Size><AbsDimension x="160" y="20" /></Size>
 	</FontString>
 
+	<!-- Standard Pawn options radio button template -->
 	<CheckButton name="PawnUIRadioButtonTemplate" inherits="UIRadioButtonTemplate" virtual="true">
 		<Size><AbsDimension x="15" y="15" /></Size>
 		<HitRectInsets><AbsInset left="0" right="-200" top="0" bottom="0"/></HitRectInsets>
@@ -78,11 +91,13 @@
 		</Scripts>
 	</CheckButton>
 
+	<!-- Label for standard Pawn options radio button-->
 	<FontString name="PawnUIRadioButtonLabelTemplate" inherits="GameFontNormalSmall" virtual="true" justifyH="LEFT" justifyV="MIDDLE">
 		<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="0" /></Offset></Anchor></Anchors>
 		<Size><AbsDimension x="225" y="15" /></Size>
 	</FontString>
 
+	<!-- Pawn list item templates -->
 	<Button name="PawnUIFrame_Generic_ItemTemplate" virtual="true">
 		<ButtonText name="$parentText" justifyH="LEFT" setAllPoints="true" />
 		<NormalFont style="GameFontHighlight" />
@@ -101,14 +116,15 @@
 			<OnClick function="PawnUIFrame_ScaleSelector_OnClick" />
 		</Scripts>
 	</Button>
-
+	
 	<Button name="PawnUIFrame_StatsList_ItemTemplate" virtual="true" inherits="PawnUIFrame_Generic_ItemTemplate">
 		<Size><AbsDimension x="230" y="16" /></Size>
 		<Scripts>
 			<OnClick>PawnUIFrame_StatsList_OnClick(self:GetID())</OnClick>
 		</Scripts>
 	</Button>
-
+	
+	<!-- Pawn inventory window button template -->
 	<Button name="PawnUI_InventoryButtonTemplate" virtual="true" hidden="false" inherits="UIPanelButtonTemplate">
 		<Size><AbsDimension x="48" y="24" /></Size>
 		<NormalTexture file="Interface\AddOns\Pawn\Textures\PawnButton">
@@ -125,6 +141,7 @@
 		</HighlightTexture>
 	</Button>
 
+	<!-- A big clear button template -->
 	<Button name="PawnUIClearButtonTemplate" virtual="true">
 		<Size x="260" y="60" />
 		<NormalTexture parentKey="NormalTexture" file="Interface\PVPFrame\PvPMegaQueue">
@@ -156,7 +173,8 @@
 			<OnLeave function="PawnUIFrame_TooltipOff" />
 		</Scripts>
 	</Button>
-
+	
+	<!-- A stat line on the Compare tab -->
 	<Frame name="PawnUICompareStatLineTemplate" virtual="true">
 		<Size><AbsDimension x="460" y="20" /></Size>
 		<Layers>
@@ -184,7 +202,7 @@
 			</Layer>
 		</Layers>
 	</Frame>
-
+	
 	<Frame name="PawnUICompareStatLineHeaderTemplate" virtual="true">
 		<Size><AbsDimension x="460" y="20" /></Size>
 		<Layers>
@@ -196,7 +214,8 @@
 			</Layer>
 		</Layers>
 	</Frame>
-
+	
+	<!-- An item shortcut on the Compare tab -->
 	<Button name="PawnUICompareItemShortcutTemplate" hidden="true" virtual="true">
 		<Size><AbsDimension x="37" y="37" /></Size>
 		<NormalTexture name="$parentNormalTexture" />
@@ -208,7 +227,8 @@
 			<OnLeave function="PawnUICompareItemShortcut_TooltipOff" />
 		</Scripts>
 	</Button>
-
+	
+	<!-- A gem line in the gems list -->
 	<Button name="PawnUIGemLineTemplate" virtual="true">
 		<Size><AbsDimension x="515" y="17" /></Size>
 		<HighlightTexture file="Interface\QuestFrame\UI-QuestLogTitleHighlight" alphaMode="ADD">
@@ -244,22 +264,25 @@
 			</Layer>
 		</Layers>
 	</Button>
-
+	
+	<!-- Pawn's item scanning tooltip -->
 	<GameTooltip name="PawnPrivateTooltip1" inherits="GameTooltipTemplate">
 		<Scripts>
 			<OnLoad>self:SetOwner(UIParent, "ANCHOR_NONE")</OnLoad>
 		</Scripts>
 	</GameTooltip>
-
+	
+	<!-- The Pawn button on the inventory window -->
 	<Button name="PawnUI_InventoryPawnButton" parent="PaperDollFrame" inherits="PawnUI_InventoryButtonTemplate">
-		<Anchors><Anchor point="BOTTOMRIGHT" relativeTo="PaperDollFrame" /></Anchors>
+		<Anchors><Anchor point="BOTTOMRIGHT" relativeTo="PaperDollFrame" /></Anchors><!-- Offsets defined in PawnUI_InventoryPawnButton_Move -->
 		<Scripts>
 			<OnEnter function="PawnUI_InventoryPawnButton_OnEnter" />
 			<OnLeave function="PawnUIFrame_TooltipOff" />
 			<OnClick function="PawnUIShow" />
 		</Scripts>
 	</Button>
-
+	
+	<!-- The Pawn button on the inspect window -->
 	<Button name="PawnUI_InspectPawnButtonTemplate" virtual="true" inherits="PawnUI_InventoryButtonTemplate">
 		<Anchors><Anchor point="BOTTOMRIGHT" relativeTo="InspectPaperDollFrame" /></Anchors>
 		<Scripts>
@@ -268,7 +291,8 @@
 			<OnClick function="PawnUIShow" />
 		</Scripts>
 	</Button>
-
+	
+	<!-- The Pawn button on the socketing window -->
 	<Button name="PawnUI_SocketingPawnButtonTemplate" virtual="true" inherits="PawnUI_InventoryButtonTemplate">
 		<Anchors><Anchor point="TOPRIGHT" relativeTo="ItemSocketingFrame" /></Anchors>
 		<Scripts>
@@ -277,7 +301,8 @@
 			<OnClick function="PawnUI_SocketingPawnButton_OnClick" />
 		</Scripts>
 	</Button>
-
+	
+	<!-- Pawn tooltips that look like glowy hint boxes -->
 	<GameTooltip name="PawnUI_HintTooltip_PointsUp" virtual="true" inherits="GlowBoxTemplate, GameTooltipTemplate">
 		<Frames>
 			<Frame>
@@ -316,6 +341,7 @@
 		</Scripts>
 	</GameTooltip>
 
+	<!-- Pawn loot upgrade advisor -->
 	<Button name="PawnLootUpgradeAdvisor" inherits="GlowBoxTemplate" enableMouse="true" virtual="true">
 		<Size x="260" y="100"/>
 		<Anchors>
@@ -359,6 +385,7 @@
 		<Size><AbsDimension x="40" y="40" /></Size>
 	</Texture>
 
+	<!-- Pawn quest advisor -->
 	<Texture name="PawnUI_QuestAdvisorTexture" file="Interface\AddOns\Pawn\Textures\UpgradeArrowBig" virtual="true" hidden="true">
 		<Anchors><Anchor point="BOTTOMLEFT"><Offset><AbsDimension x="15" y="-5" /></Offset></Anchor></Anchors>
 		<Size><AbsDimension x="30" y="30" /></Size>
@@ -368,6 +395,7 @@
 		<Size><AbsDimension x="18" y="18" /></Size>
 	</Texture>
 
+	<!-- The main Pawn configuration UI -->
 	<Frame name="PawnUIFrame" toplevel="true" parent="UIParent" hidden="true" movable="true" enableMouse="true">
 	 	<Anchors><Anchor point="CENTER" relativeTo="UIParent" relativePoint="CENTER" /></Anchors>
 		<Size><AbsDimension x="800" y="525" /></Size>
@@ -377,7 +405,8 @@
 			<Button name="PawnUIFrame_TinyCloseButton" hidden="false" inherits="UIPanelCloseButton">
 				<Anchors><Anchor point="TOPRIGHT"><Offset><AbsDimension x="-13" y="-13" /></Offset></Anchor></Anchors>
 			</Button>
-
+			
+			<!-- The header tab -->
 			<Frame enableMouse="true">
 				<Size><AbsDimension x="600" y="50" /></Size>
 				<Anchors>
@@ -401,7 +430,8 @@
 					<OnDragStop>PawnUIFrame:StopMovingOrSizing()</OnDragStop>
 				</Scripts>
 			</Frame>
-
+			
+			<!-- The scale selector -->
 			<Frame name="PawnUIScaleSelector" enableMouse="true" hidden="true">
 				<Size><AbsDimension x="200" y="500" /></Size>
 				<Anchors>
@@ -409,9 +439,10 @@
 				</Anchors>
 
 				<Layers>
-
+					
+					<!-- Scale selector: art layer -->
 					<Layer level="ARTWORK">
-
+						
 						<FontString inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" wordwrap="false" text="PawnUIFrame_ScaleSelector_Header_Text">
 							<Anchors><Anchor point="TOPLEFT" x="15" y="-15" /></Anchors>
 							<Size><AbsDimension x="170" y="15" /></Size>
@@ -422,7 +453,7 @@
 						</Texture>
 
 					</Layer>
-
+					
 				</Layers>
 
 				<Frames>
@@ -434,6 +465,7 @@
 							<Frame name="PawnUIScaleSelectorScrollContent">
 								<Anchors><Anchor point="TOPLEFT" /></Anchors>
 								<Size><AbsDimension x="162" y="10" /></Size>
+								<!-- Content added dynamically, and size updated dynamically -->
 
 								<Frames>
 
@@ -473,11 +505,12 @@
 							</Frame>
 						</ScrollChild>
 					</ScrollFrame>
-
+					
 				</Frames>
-
+				
 			</Frame>
 
+			<!-- The scale selector replacement in Automatic mode -->
 			<Frame name="PawnUIScaleSelectorAuto" enableMouse="true" hidden="true">
 				<Size><AbsDimension x="200" y="500" /></Size>
 				<Anchors>
@@ -485,9 +518,10 @@
 				</Anchors>
 
 				<Layers>
-
+					
+					<!-- Scale selector: art layer -->
 					<Layer level="ARTWORK">
-
+						
 						<FontString text="PawnUIFrame_ScaleSelector_ShowingSuggestionsFor_Text" inherits="GameFontHighlight" justifyH="CENTER" justifyV="BOTTOM">
 							<Anchors><Anchor point="TOPLEFT" x="25" y="-130" /></Anchors>
 							<Size><AbsDimension x="150" y="30" /></Size>
@@ -504,10 +538,11 @@
 						</FontString>
 
 					</Layer>
-
+					
 				</Layers>
 			</Frame>
 
+			<!-- The scale selector replacement in incompatible mode -->
 			<Frame name="PawnUIScaleSelectorIncompatible" hidden="true">
 				<Size><AbsDimension x="200" y="500" /></Size>
 				<Anchors>
@@ -515,19 +550,21 @@
 				</Anchors>
 
 				<Layers>
-
+					
+					<!-- Scale selector: art layer -->
 					<Layer level="ARTWORK">
-
+						
 						<Texture file="Interface\DialogFrame\UI-Dialog-Icon-AlertNew">
 							<Anchors><Anchor point="TOPLEFT" x="70" y="-170" /></Anchors>
 							<Size><AbsDimension x="60" y="60" /></Size>
 						</Texture>
 
 					</Layer>
-
+					
 				</Layers>
 			</Frame>
-
+			
+			<!-- The Scale tab -->
 			<Frame name="PawnUIScalesTabPage" hidden="true" inherits="PawnUITabPageTemplate">
 				<Frames>
 
@@ -539,33 +576,36 @@
 
 						<Layers>
 							<Layer level="ARTWORK">
-
-								<FontString inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_ScalesWelcomeLabel_Text">
+								
+								<FontString inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_ScalesWelcomeLabel_Text"><!-- Scales are sets of stats and values that are used to assign point values to items. -->
 									<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-30"/></Offset></Anchor></Anchors>
 									<Size><AbsDimension x="550" y="40" /></Size>
 								</FontString>
-
-								<FontString name="PawnUIFrame_ScaleNameLabel" inherits="GameFontHighlightLarge" justifyH="LEFT" wordwrap="false">
+								
+								<!-- Scale settings area -->
+								<FontString name="PawnUIFrame_ScaleNameLabel" inherits="GameFontHighlightLarge" justifyH="LEFT" wordwrap="false"><!-- Name of scale -->
 									<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-70"/></Offset></Anchor></Anchors>
 									<Size><AbsDimension x="500" y="20" /></Size>
 								</FontString>
-
-								<FontString name="PawnUIFrame_ScaleColorSwatch_Label" inherits="GameFontNormal" justifyH="LEFT" justifyV="MIDDLE" text="PawnUIFrame_ScaleColorSwatch_Label_Text">
+								
+								<FontString name="PawnUIFrame_ScaleColorSwatch_Label" inherits="GameFontNormal" justifyH="LEFT" justifyV="MIDDLE" text="PawnUIFrame_ScaleColorSwatch_Label_Text"><!-- Change color -->
 									<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="320" y="-100"/></Offset></Anchor></Anchors>
 									<Size><AbsDimension x="150" y="25" /></Size>
 								</FontString>
 
-								<FontString name="PawnUIFrame_ScaleTypeLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="MIDDLE">
+								<FontString name="PawnUIFrame_ScaleTypeLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="MIDDLE"><!-- You can change this scale from the Values tab. -->
 									<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="65" y="-130"/></Offset></Anchor></Anchors>
 									<Size><AbsDimension x="500" y="20" /></Size>
 								</FontString>
-
-								<FontString inherits="GameFontHighlightLarge" justifyH="LEFT" wordwrap="false" text="PawnUIFrame_ScaleSettingsShareHeader_Text">
+								
+								<!-- Share area -->
+								<FontString inherits="GameFontHighlightLarge" justifyH="LEFT" wordwrap="false" text="PawnUIFrame_ScaleSettingsShareHeader_Text"><!-- Share your scales -->
 									<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-190"/></Offset></Anchor></Anchors>
 									<Size><AbsDimension x="500" y="20" /></Size>
 								</FontString>
 
-								<FontString inherits="GameFontHighlightLarge" justifyH="LEFT" wordwrap="false" text="PawnUIFrame_ScaleSettingsNewHeader_Text">
+								<!-- New scale area -->
+								<FontString inherits="GameFontHighlightLarge" justifyH="LEFT" wordwrap="false" text="PawnUIFrame_ScaleSettingsNewHeader_Text"><!-- Create a new scale -->
 									<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-255"/></Offset></Anchor></Anchors>
 									<Size><AbsDimension x="500" y="20" /></Size>
 								</FontString>
@@ -589,6 +629,7 @@
 						</Layers>
 						<Frames>
 
+							<!-- Scale settings area -->
 							<Button name="PawnUIFrame_RenameScaleButton" inherits="PawnUIButtonTemplate" text="PawnUIFrame_RenameScaleButton_Text">
 								<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="60" y="-100" /></Offset></Anchor></Anchors>
 								<Size><AbsDimension x="90" y="25" /></Size>
@@ -636,7 +677,8 @@
 								</Layer></Layers>
 								<Scripts><OnClick function="PawnUIFrame_ShowScaleCheck_OnClick" /></Scripts>
 							</CheckButton>
-
+							
+							<!-- Share area -->
 							<Button name="PawnUIFrame_ImportScaleButton" inherits="PawnUIButtonTemplate" text="PawnUIFrame_ImportScaleButton_Text">
 								<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="60" y="-220" /></Offset></Anchor></Anchors>
 								<Size><AbsDimension x="90" y="25" /></Size>
@@ -653,6 +695,7 @@
 								</Scripts>
 							</Button>
 
+							<!-- New scale area -->
 							<Button name="PawnUIFrame_CopyScaleButton" inherits="PawnUIButtonTemplate" text="PawnUIFrame_CopyScaleButton_Text">
 								<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="60" y="-285" /></Offset></Anchor></Anchors>
 								<Size><AbsDimension x="90" y="25" /></Size>
@@ -764,37 +807,43 @@
 						PawnUI_ScalesTab_Refresh()
 					</OnShow>
 				</Scripts>
-
+				
 			</Frame>
-
+				
+			<!-- The Values tab -->
 			<Frame name="PawnUIValuesTabPage" hidden="true" inherits="PawnUITabPageTemplate">
-
+				
+				<!-- Values tab: art layer -->
 				<Layers>
 					<Layer level="ARTWORK">
 
+						<!-- Header area -->
 						<FontString name="PawnUIFrame_ValuesWelcomeLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-30"/></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="550" y="55" /></Size>
 						</FontString>
 
-						<FontString name="PawnUIFrame_DescriptionLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_DescriptionLabel_Text">
+						<!-- Stat editing area -->
+						<FontString name="PawnUIFrame_DescriptionLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_DescriptionLabel_Text"><!-- The primary stat, Stamina. -->
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="305" y="-105"/></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="250" y="120" /></Size>
 						</FontString>
-						<FontString name="PawnUIFrame_StatNameLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_StatNameLabel_Text">
+						<FontString name="PawnUIFrame_StatNameLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_StatNameLabel_Text"><!-- 1 Stamina is worth: -->
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="305" y="-230"/></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="250" y="20" /></Size>
 						</FontString>
-						<FontString name="PawnUIFrame_StatValueLabel" inherits="ChatFontNormal" justifyH="LEFT" justifyV="MIDDLE">
+						<FontString name="PawnUIFrame_StatValueLabel" inherits="ChatFontNormal" justifyH="LEFT" justifyV="MIDDLE"><!-- 1.234 -->
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="325" y="-255"/></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="140" y="25" /></Size>
 						</FontString>
-
+						
 					</Layer>
 				</Layers>
 
+				<!-- Values tab: UI elements -->
 				<Frames>
 
+					<!-- Stats list -->
 					<Frame>
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-80" /></Offset></Anchor></Anchors>
 						<Size><AbsDimension x="263" y="336" /></Size>
@@ -896,6 +945,7 @@
 						<Anchors><Anchor point="TOPLEFT" relativeTo="PawnUIFrame_StatsList_Item19" relativePoint="BOTTOMLEFT" /></Anchors>
 					</Button>
 
+					<!-- Description and editing area -->
 					<EditBox name="PawnUIFrame_StatValueBox" inherits="InputBoxTemplate" hidden="false">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="325" y="-255"/></Offset></Anchor></Anchors>
 						<Size><AbsDimension x="140" y="25" /></Size>
@@ -903,7 +953,7 @@
 							<OnTextChanged function="PawnUIFrame_StatValueBox_OnTextChanged" />
 						</Scripts>
 					</EditBox>
-
+					
 					<Button name="PawnUIFrame_ClearValueButton" inherits="PawnUIButtonTemplate" text="PawnUIFrame_ClearValueButton_Text">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="475" y="-255" /></Offset></Anchor></Anchors>
 						<Size><AbsDimension x="90" y="25" /></Size>
@@ -911,7 +961,7 @@
 							<OnClick function="PawnUIFrame_ClearValueButton_OnClick" />
 						</Scripts>
 					</Button>
-
+					
 					<CheckButton name="PawnUIFrame_IgnoreStatCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="325" y="-290" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -937,25 +987,30 @@
 					</CheckButton>
 
 				</Frames>
-
+				
 				<Scripts>
 					<OnShow>
 						PawnUI_ValuesTab_Refresh()
 						PawnUIFrame_StatsList_SelectStat(0)
 					</OnShow>
 				</Scripts>
-
+						
 			</Frame>
-
+			
+			<!-- The Compare tab -->
 			<Frame name="PawnUICompareTabPage" hidden="true" inherits="PawnUITabPageTemplate">
 				<Layers>
 
 					<Layer level="OVERLAY">
-
+						
+						<!-- The item header area -->
+						
 						<Texture file="Interface\AddOns\Pawn\Textures\HorizontalBar">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="10" y="-69" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="580" y="1" /></Size>
 						</Texture>
+
+						<!-- The total score row -->
 
 						<FontString name="PawnUICompareItemScoreDifference1" inherits="GameFontRed" justifyH="CENTER" justifyV="MIDDLE">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="60" y="-374" /></Offset></Anchor></Anchors>
@@ -981,7 +1036,7 @@
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="460" y="-390" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="80" y="16" /></Size>
 						</FontString>
-
+						
 						<Texture name="PawnUICompareItemScoreArrow1" file="Interface\AddOns\Pawn\Textures\UpgradeArrowBig">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="205" y="-380" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="40" y="40" /></Size>
@@ -992,11 +1047,14 @@
 							<Size><AbsDimension x="40" y="40" /></Size>
 							<TexCoords left="0" top="0" right=".5" bottom=".5" />
 						</Texture>
-
+						
 					</Layer>
-
+					
+					<!-- Compare tab: art layer -->
 					<Layer level="ARTWORK">
 
+						<!-- The item header area -->
+						
 						<FontString name="PawnUICompareItemName1" inherits="GameFontNormalLarge" justifyH="LEFT" justifyV="MIDDLE">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="65" y="-23" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="170" y="37" /></Size>
@@ -1005,10 +1063,12 @@
 							<Anchors><Anchor point="TOPRIGHT"><Offset><AbsDimension x="-65" y="-23" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="170" y="37" /></Size>
 						</FontString>
-						<FontString inherits="PawnFontSilverLarge" justifyH="CENTER" justifyV="MIDDLE" text="PawnUIFrame_VersusHeader_Text">
+						<FontString inherits="PawnFontSilverLarge" justifyH="CENTER" justifyV="MIDDLE" text="PawnUIFrame_VersusHeader_Text"><!-- —vs.— -->
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="225" y="-33" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="150" y="20" /></Size>
 						</FontString>
+						
+						<!-- The total score row -->
 
 						<Texture name="PawnUICompareItemScoreHighlight1" file="Interface\AddOns\Pawn\Textures\CompareBarLeft">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="10" y="-371" /></Offset></Anchor></Anchors>
@@ -1020,7 +1080,8 @@
 							<Size><AbsDimension x="295" y="40" /></Size>
 							<TexCoords left="0" top="0" right="1" bottom="0.5625" />
 						</Texture>
-
+						
+						<!-- The item shortcuts row -->
 						<FontString inherits="PawnFontSilverTiny" justifyH="LEFT" justifyV="MIDDLE" text="PawnUIFrame_ClearItemsButton_Label">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-415" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="37" y="10" /></Size>
@@ -1033,11 +1094,11 @@
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="150" y="-415" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="77" y="10" /></Size>
 						</FontString>
-
+						
 					</Layer>
 
 					<Layer level="BORDER">
-
+						
 						<Texture file="Interface\AddOns\Pawn\Textures\CompareBar">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="10" y="-371" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="590" y="40" /></Size>
@@ -1048,22 +1109,26 @@
 							<Size><AbsDimension x="590" y="10" /></Size>
 							<TexCoords left="0" top="0.5625" right="1" bottom="0.78125" />
 						</Texture>
-
+						
 					</Layer>
 
 					<Layer level="BACKGROUND">
-
+						
 						<Texture file="Interface\AddOns\Pawn\Textures\CompareBanner">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="210" y="-69" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="180" y="390" /></Size>
 						</Texture>
-
+						
 					</Layer>
 
 				</Layers>
-
+				
+				<!-- Compare tab: frames -->
+				
 				<Frames>
-
+				
+					<!-- The item header area -->
+					
 					<Button name="PawnUICompareItemIcon1">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-23" /></Offset></Anchor></Anchors>
 						<Size><AbsDimension x="37" y="37" /></Size>
@@ -1103,15 +1168,17 @@
 							<OnLeave function="PawnUICompareItemIcon_TooltipOff" />
 						</Scripts>
 					</Button>
+					
+					<!-- The stat list area -->
 
 					<ScrollFrame name="PawnUICompareScrollFrame" inherits="UIPanelScrollFrameTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="70" y="-72" /></Offset></Anchor></Anchors>
 						<Size><AbsDimension x="485" y="298" /></Size>
 						<ScrollChild>
-							<Frame name="PawnUICompareScrollContent">
+							<Frame name="PawnUICompareScrollContent"><!-- WAS: frameStrata="HIGH" -->
 								<Anchors><Anchor point="TOPLEFT" /></Anchors>
 								<Size><AbsDimension x="465" y="100" /></Size>
-
+								<!-- Content is added dynamically, and size is updated dynamically as well. -->
 							</Frame>
 						</ScrollChild>
 					</ScrollFrame>
@@ -1128,6 +1195,8 @@
 							</Layer>
 						</Layers>
 					</Frame>
+					
+					<!-- The item shortcuts row -->
 
 					<Button name="PawnUIFrame_CompareSwapButton" inherits="PawnUIButtonTemplate" text="PawnUIFrame_CompareSwapButton_Text">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="250" y="-430" /></Offset></Anchor></Anchors>
@@ -1153,34 +1222,37 @@
 							<OnLeave function="PawnUIFrame_TooltipOff" />
 						</Scripts>
 					</Button>
-
+				
 					<Button name="PawnUICompareItemShortcut1" id="1" inherits="PawnUICompareItemShortcutTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="65" y="-427" /></Offset></Anchor></Anchors>
 					</Button>
 					<Button name="PawnUICompareItemShortcut2" id="2" inherits="PawnUICompareItemShortcutTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="105" y="-427" /></Offset></Anchor></Anchors>
 					</Button>
-
+				
 					<Button name="PawnUICompareItemShortcut3" id="3" inherits="PawnUICompareItemShortcutTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="150" y="-427" /></Offset></Anchor></Anchors>
 					</Button>
 					<Button name="PawnUICompareItemShortcut4" id="4" inherits="PawnUICompareItemShortcutTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="190" y="-427" /></Offset></Anchor></Anchors>
 					</Button>
-
+				
 				</Frames>
-
+				
 				<Scripts>
 					<OnShow>PawnUI_CompareTab_Refresh()</OnShow>
 				</Scripts>
-
+					
 			</Frame>
-
+			
+			<!-- The Gems tab -->
 			<Frame name="PawnUIGemsTabPage" hidden="true" inherits="PawnUITabPageTemplate">
 				<Layers>
 
+					<!-- Gems tab: art layer -->
 					<Layer level="ARTWORK">
-
+						
+						<!-- The header area -->
 						<FontString name="PawnUIFrame_GemsHeaderLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_GemsHeaderLabel_Text">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-30" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="550" y="15" /></Size>
@@ -1198,9 +1270,12 @@
 					</Layer>
 
 				</Layers>
-
+				
+				<!-- Gems tab: UI elements -->
 				<Frames>
-
+					
+					<!-- The header area -->
+					
 					<CheckButton name="PawnUIFrame_BestGemsRadio" inherits="PawnUIRadioButtonTemplate" checked="true">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="50" y="-50" /></Offset></Anchor></Anchors>
 						<HitRectInsets><AbsInset left="0" right="-275" top="0" bottom="0"/></HitRectInsets>
@@ -1230,15 +1305,17 @@
 							<OnTextChanged function="PawnUIFrame_GemQualityLevelBox_OnTextChanged" />
 						</Scripts>
 					</EditBox>
+					
+					<!-- The scrolling gem list -->
 
 					<ScrollFrame name="PawnUIGemScrollFrame" inherits="UIPanelScrollFrameTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-98" /></Offset></Anchor></Anchors>
 						<Size><AbsDimension x="535" y="329" /></Size>
 						<ScrollChild>
-							<Frame name="PawnUIGemScrollContent">
+							<Frame name="PawnUIGemScrollContent"><!-- WAS: frameStrata="HIGH" -->
 								<Anchors><Anchor point="TOPLEFT" /></Anchors>
 								<Size><AbsDimension x="465" y="100" /></Size>
-
+								<!-- Content is added dynamically, and size is updated dynamically as well. -->
 							</Frame>
 						</ScrollChild>
 					</ScrollFrame>
@@ -1248,12 +1325,14 @@
 				<Scripts>
 					<OnShow>PawnUI_InitGemsTab()</OnShow>
 				</Scripts>
-
+					
 			</Frame>
 
+			<!-- The Options tab -->
 			<Frame name="PawnUIOptionsTabPage" hidden="true" inherits="PawnUITabPageTemplate">
 				<Layers>
 
+					<!-- Options tab: art layer -->
 					<Layer level="ARTWORK">
 
 						<FontString name="PawnUIFrame_OptionsHeaderLabel" inherits="GameFontNormal" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_OptionsHeaderLabel_Text">
@@ -1299,8 +1378,10 @@
 					</Layer>
 				</Layers>
 
+				<!-- Options tab: UI elements -->
 				<Frames>
 
+					<!-- Tooltip options -->
 					<CheckButton name="PawnUIFrame_EnchantedValuesCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-85" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1363,6 +1444,8 @@
 						<Scripts><OnClick>PawnUIFrame_TooltipUpgradeList_SetSelection(false, false)</OnClick></Scripts>
 					</CheckButton>
 
+					<!-- Upgrade options -->
+					
 					<CheckButton name="PawnUIFrame_IgnoreGemsWhileLevelingCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-340" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1394,6 +1477,8 @@
 						<Scripts><OnClick function="PawnUIFrame_ShowItemLevelUpgradesCheck_OnClick" /></Scripts>
 					</CheckButton>
 
+					<!-- Advisor options -->
+					
 					<CheckButton name="PawnUIFrame_ShowBagUpgradeAdvisorCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="300" y="-85" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1401,7 +1486,7 @@
 						</Layer></Layers>
 						<Scripts><OnClick function="PawnUIFrame_ShowBagUpgradeAdvisorCheck_OnClick" /></Scripts>
 					</CheckButton>
-
+					
 					<CheckButton name="PawnUIFrame_ShowLootUpgradeAdvisorCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="300" y="-110" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1409,7 +1494,7 @@
 						</Layer></Layers>
 						<Scripts><OnClick function="PawnUIFrame_ShowLootUpgradeAdvisorCheck_OnClick" /></Scripts>
 					</CheckButton>
-
+					
 					<CheckButton name="PawnUIFrame_ShowQuestUpgradeAdvisorCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="300" y="-135" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1417,7 +1502,7 @@
 						</Layer></Layers>
 						<Scripts><OnClick function="PawnUIFrame_ShowQuestUpgradeAdvisorCheck_OnClick" /></Scripts>
 					</CheckButton>
-
+					
 					<CheckButton name="PawnUIFrame_ShowSocketingAdvisorCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="300" y="-160" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1425,7 +1510,7 @@
 						</Layer></Layers>
 						<Scripts><OnClick function="PawnUIFrame_ShowSocketingAdvisorCheck_OnClick" /></Scripts>
 					</CheckButton>
-
+					
 					<CheckButton name="PawnUIFrame_ShowReforgingAdvisorCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="300" y="-185" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1433,7 +1518,9 @@
 						</Layer></Layers>
 						<Scripts><OnClick function="PawnUIFrame_ShowReforgingAdvisorCheck_OnClick" /></Scripts>
 					</CheckButton>
-
+					
+					<!-- Other options -->
+					
 					<CheckButton name="PawnUIFrame_DebugCheck" inherits="PawnUICheckboxTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="300" y="-260" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1441,7 +1528,7 @@
 						</Layer></Layers>
 						<Scripts><OnClick function="PawnUIFrame_DebugCheck_OnClick" /></Scripts>
 					</CheckButton>
-
+					
 					<CheckButton name="PawnUIFrame_ButtonRightRadio" inherits="PawnUIRadioButtonTemplate">
 						<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="325" y="-310" /></Offset></Anchor></Anchors>
 						<Layers><Layer level="ARTWORK">
@@ -1485,17 +1572,19 @@
 				</Scripts>
 
 			</Frame>
-
+			
+			<!-- The About tab -->
 			<Frame name="PawnUIAboutTabPage" hidden="true" inherits="PawnUITabPageTemplate">
 				<Layers>
 
+					<!-- About tab: art layer -->
 					<Layer level="ARTWORK">
 
 						<Texture file="Interface\AddOns\Pawn\Textures\PawnLogo">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="-30" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="128" y="64" /></Size>
 						</Texture>
-
+						
 						<FontString name="PawnUIFrame_AboutHeaderLabel" inherits="GameFontNormal" justifyH="LEFT" text="PawnUIFrame_AboutHeaderLabel_Text">
 							<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="175" y="-35" /></Offset></Anchor></Anchors>
 							<Size><AbsDimension x="300" y="20" /></Size>
@@ -1527,17 +1616,19 @@
 						</FontString>
 
 					</Layer>
-
+					
 				</Layers>
-
+				
 				<Scripts>
 					<OnShow function="PawnUIAboutTabPage_OnShow" />
 				</Scripts>
 			</Frame>
-
+			
+			<!-- The Help tab -->
 			<Frame name="PawnUIHelpTabPage" hidden="true" inherits="PawnUITabPageTemplate">
 				<Layers>
 
+					<!-- Help tab: art layer -->
 					<Layer level="ARTWORK">
 
 						<FontString name="PawnUIFrame_GettingStartedLabel" inherits="GameFontHighlight" justifyH="LEFT" justifyV="TOP" text="PawnUIFrame_GettingStartedLabel_Text">
@@ -1546,13 +1637,15 @@
 						</FontString>
 
 					</Layer>
-
+					
 				</Layers>
 			</Frame>
 
+			<!-- Incompatibility warning -->
 			<Frame name="PawnUIIncompatibleTabPage" hidden="true" inherits="PawnUITabPageTemplate">
 				<Layers>
 
+					<!-- Incompatibility warning: art layer -->
 					<Layer level="ARTWORK">
 
 						<FontString name="PawnUIFrame_IncompatibiltyLabel" inherits="GameFontHighlight" justifyH="LEFT" justifyV="TOP">
@@ -1561,7 +1654,7 @@
 						</FontString>
 
 					</Layer>
-
+					
 				</Layers>
 			</Frame>
 
@@ -1610,12 +1703,14 @@
 			<OnMouseUp>self:StopMovingOrSizing()</OnMouseUp>
 			<OnDragStop>self:StopMovingOrSizing()</OnDragStop>
 		</Scripts>
-
+		
 	</Frame>
-
+	
+	<!-- Pawn's options page in Interface Options -->
 	<Frame name="PawnInterfaceOptionsFrame" inherits="PawnUITabPageTemplate">
 		<Size><AbsDimension x="500" y="409" /></Size>
 
+		<!-- Art layer -->
 		<Layers>
 			<Layer level="ARTWORK">
 
@@ -1623,7 +1718,7 @@
 					<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="10" y="-10" /></Offset></Anchor></Anchors>
 					<Size><AbsDimension x="128" y="64" /></Size>
 				</Texture>
-
+				
 				<FontString name="PawnInterfaceOptionsFrame_AboutHeaderLabel" inherits="GameFontNormal" justifyH="LEFT" text="PawnUIFrame_AboutHeaderLabel_Text">
 					<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="150" y="-10" /></Offset></Anchor></Anchors>
 					<Size><AbsDimension x="300" y="20" /></Size>
@@ -1649,8 +1744,9 @@
 			</Layer>
 		</Layers>
 
+		<!-- Controls -->
 		<Frames>
-
+			
 			<Button name="PawnInterfaceOptionsFrame_PawnButton" inherits="PawnUI_InventoryButtonTemplate">
 				<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="40" y="-155" /></Offset></Anchor></Anchors>
 				<Scripts>
@@ -1664,16 +1760,18 @@
 			</Button>
 
 		</Frames>
-
+		
 		<Scripts>
 			<OnLoad function="PawnInterfaceOptionsFrame_OnLoad" />
 		</Scripts>
-
+	
 	</Frame>
-
+	
+	<!-- Generic dialogs for asking for a string -->
 	<Frame name="PawnUIStringDialogSingleLine" inherits="PawnUIDialogTemplate">
 	 	<Size><AbsDimension x="350" y="155" /></Size>
 
+		<!-- The art layer -->
 		<Layers>
 			<Layer level="ARTWORK">
 
@@ -1685,8 +1783,10 @@
 			</Layer>
 		</Layers>
 
+		<!-- The UI elements -->
 		<Frames>
 
+			<!-- Main frame buttons and such -->
 			<EditBox parentKey="TextBox" inherits="InputBoxTemplate" hidden="false">
 				<Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="50" y="-75" /></Offset></Anchor></Anchors>
 				<Size><AbsDimension x="250" y="25" /></Size>
@@ -1696,7 +1796,7 @@
 					<OnEscapePressed function="PawnUIStringDialog_CancelButton_OnClick" />
 				</Scripts>
 			</EditBox>
-
+			
 			<Button parentKey="OKButton" hidden="false" inherits="UIPanelButtonTemplate">
 				<Anchors><Anchor point="BOTTOMRIGHT"><Offset><AbsDimension x="-125" y="20" /></Offset></Anchor></Anchors>
 				<Size><AbsDimension x="95" y="25" /></Size>
@@ -1704,7 +1804,7 @@
 					<OnClick function="PawnUIStringDialog_OKButton_OnClick" />
 				</Scripts>
 			</Button>
-
+			
 			<Button parentKey="CancelButton" hidden="false" inherits="UIPanelButtonTemplate">
 				<Anchors><Anchor point="BOTTOMRIGHT"><Offset><AbsDimension x="-20" y="20" /></Offset></Anchor></Anchors>
 				<Size><AbsDimension x="95" y="25" /></Size>
@@ -1712,7 +1812,7 @@
 					<OnClick function="PawnUIStringDialog_CancelButton_OnClick" />
 				</Scripts>
 			</Button>
-
+			
 		</Frames>
 
 		<Scripts>
@@ -1731,10 +1831,11 @@
 		</Scripts>
 
 	</Frame>
-
+	
 	<Frame name="PawnUIStringDialogMultiLine" inherits="PawnUIDialogTemplate">
 	 	<Size><AbsDimension x="350" y="230" /></Size>
 
+		<!-- The art layer -->
 		<Layers>
 			<Layer level="ARTWORK">
 
@@ -1746,7 +1847,10 @@
 			</Layer>
 		</Layers>
 
+		<!-- The UI elements -->
 		<Frames>
+
+			<!-- Main frame buttons and such -->
 
 			<ScrollFrame name="PawnUIStringDialogMultiLine_Scroller" inherits="UIPanelScrollFrameTemplate">
 				<Anchors>
@@ -1794,7 +1898,7 @@
 					<OnClick function="PawnUIStringDialog_OKButton_OnClick" />
 				</Scripts>
 			</Button>
-
+			
 			<Button parentKey="CancelButton" hidden="false" inherits="UIPanelButtonTemplate">
 				<Anchors><Anchor point="BOTTOMRIGHT"><Offset><AbsDimension x="-20" y="20" /></Offset></Anchor></Anchors>
 				<Size><AbsDimension x="95" y="25" /></Size>
@@ -1802,9 +1906,9 @@
 					<OnClick function="PawnUIStringDialog_CancelButton_OnClick" />
 				</Scripts>
 			</Button>
-
+			
 		</Frames>
-
+		
 		<Scripts>
 			<OnLoad>
 				tinsert(UISpecialFrames, self:GetName()) -- closes when you press Escape
@@ -1823,5 +1927,5 @@
 			</OnLoad>
 		</Scripts>
 	</Frame>
-
+	
 </Ui>

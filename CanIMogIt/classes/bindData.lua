@@ -1,3 +1,4 @@
+
 CanIMogIt.BindData = {}
 CanIMogIt.BindData.__index = CanIMogIt.BindData
 
@@ -17,6 +18,7 @@ function CanIMogIt.BindData:new(itemLink, bag, slot, tooltipData)
     this.slot = slot
     this.tooltipData = tooltipData
     this.type = this:CalculateType()
+
     if this.type == nil then return nil end
     return this
 end
@@ -43,6 +45,7 @@ function CanIMogIt.BindData.CalculateKey(itemLink, bag, slot, tooltipData)
 end
 
 function CanIMogIt.BindData:CalculateType()
+
     if CanIMogIt:IsItemPet(self.itemLink) then
         return CanIMogIt.BindTypes.Consumable
     end

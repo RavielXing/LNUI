@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -18,13 +19,11 @@ local Whitherlimb = Class('whitherlimb', Rare, {
         Transmog({item = 31270, type = L['wand']}),
         Transmog({item = 31269, type = L['1h_mace']}),
         Transmog({item = 31268, type = L['1h_axe']})
-    }
+    },
+    pois = {POI({40344988, 29268891, 35788914})}
 })
 
 map.nodes[34314754] = Whitherlimb()
-map.nodes[40344988] = Whitherlimb()
-map.nodes[29268891] = Whitherlimb()
-map.nodes[35788914] = Whitherlimb()
 
 map.nodes[44003860] = Safari.Larva({
     pois = {

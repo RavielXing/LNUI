@@ -7,3 +7,4 @@ function Auctionator.Utilities.ReverseArray(array)
 
   return result
 end
+

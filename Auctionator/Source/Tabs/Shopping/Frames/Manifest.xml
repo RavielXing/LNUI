@@ -1,4 +1,4 @@
-
+<!-- Tabs/Shopping/Frames directory manifest -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Include file="Item.xml"/>
   <Include file="ExportText.xml"/>

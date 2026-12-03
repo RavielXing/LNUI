@@ -1,3 +1,4 @@
+
 if C_AddOns.IsAddOnLoaded("Bagnon") then
 
     function BagnonItemButton_CIMIUpdateIcon(self)
@@ -13,9 +14,11 @@ if C_AddOns.IsAddOnLoaded("Bagnon") then
 
         local itemLink = self:GetParent():GetItem()
         if not itemLink then
+
             itemLink = self:GetParent():GetInfo().link
         end
         local cached = self:GetParent().info.cached
+
         if itemLink or cached or self:GetParent().__name == "BagnonGuildItem" then
             CIMI_SetIcon(self, BagnonItemButton_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
         else

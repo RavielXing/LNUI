@@ -985,7 +985,6 @@ Data.defaultSettings = {
 
       customPlayerCountConfigs = {
         ["**"] = enemyDefault15man,
-
       },
     },
 
@@ -1469,7 +1468,6 @@ Data.defaultSettings = {
 
     ButtonModules = {},
   },
-
   global = {
     PlayerHistory = {},
   },

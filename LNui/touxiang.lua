@@ -2246,6 +2246,117 @@ local function GetPowerValues(unit)
     return nil, nil, powerType
 end
 
+--lnui 玩家头像第三条法力条（替换能量条）不显示百分比和数值
+local function GetPlayerAlternatePowerBar()
+    local bar = _G.AlternatePowerBar
+    if bar then
+        return bar
+    end
+    local area = PlayerFrameAlternatePowerBarArea
+    if not area and PlayerFrame and PlayerFrame.PlayerFrameContent then
+        local main = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain
+        area = main and main.AlternatePowerBarArea
+    end
+    if not area then
+        return nil
+    end
+    for child in area:EnumerateChildren() do
+        if child:IsObjectType("StatusBar") then
+            return child
+        end
+    end
+    return nil
+end
+
+local hideAlternateManaText = nil
+
+local function IsAlternateManaTextHidden()
+    if hideAlternateManaText == nil then
+        if U1GetCfgValue then
+            hideAlternateManaText = U1GetCfgValue("LNui", "touxiang/hideAlternateManaText", true) == true
+        else
+            hideAlternateManaText = true
+        end
+    end
+    return hideAlternateManaText
+end
+
+local function GetAlternatePowerBarTexts(bar)
+    local texts = {}
+    if not bar then
+        return texts
+    end
+    texts[1] = bar.TextString
+    texts[2] = bar.LeftText
+    texts[3] = bar.RightText
+    local barName = bar.GetName and bar:GetName()
+    if barName then
+        texts[#texts + 1] = _G[barName .. "Text"]
+    end
+    return texts
+end
+
+local function HideAlternatePowerBarText(bar)
+    local texts = GetAlternatePowerBarTexts(bar)
+    for i = 1, #texts do
+        local text = texts[i]
+        if text and text.SetText then
+            if GetSafeText(text) then
+                text:SetText("")
+            end
+            if text.SetAlpha and text:GetAlpha() ~= 0 then
+                text:SetAlpha(0)
+            end
+        end
+    end
+end
+
+local function RestoreAlternatePowerBarText(bar)
+    local texts = GetAlternatePowerBarTexts(bar)
+    local restored = false
+    for i = 1, #texts do
+        local text = texts[i]
+        if text and text.SetAlpha and text:GetAlpha() == 0 then
+            text:SetAlpha(1)
+            restored = true
+        end
+    end
+    if restored and type(bar.UpdateTextString) == "function" then
+        bar:UpdateTextString()
+    end
+end
+
+local function TrimAlternatePowerBarText(bar)
+    if not bar or not bar.isEnabled then
+        return
+    end
+    if bar.powerType == 0 and IsAlternateManaTextHidden() then
+        HideAlternatePowerBarText(bar)
+    else
+        RestoreAlternatePowerBarText(bar)
+    end
+end
+
+local function HookPlayerAlternatePowerBar()
+    local bar = GetPlayerAlternatePowerBar()
+    if not bar or bar._touxiangPowerTextHooked then
+        return
+    end
+    bar._touxiangPowerTextHooked = true
+    bar:HookScript("OnUpdate", TrimAlternatePowerBarText)
+    bar:HookScript("OnShow", TrimAlternatePowerBarText)
+end
+
+--lnui 设置面板切换后立即生效
+function LNui_RefreshAlternateManaText()
+    hideAlternateManaText = nil
+    IsAlternateManaTextHidden()
+    local bar = GetPlayerAlternatePowerBar()
+    if bar then
+        TrimAlternatePowerBarText(bar)
+    end
+end
+
 local function GetUnitHealthPercent(statusBar, unit)
     local current, max = GetHealthValues(unit)
     local ok, percent = pcall(function()
@@ -2500,6 +2611,7 @@ healthTextFrame:SetScript("OnEvent", function(self, event, unit)
             HookPowerBar(playerManaBar, "player")
             UpdatePowerText(playerManaBar)
         end
+        HookPlayerAlternatePowerBar()
 
     elseif event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" or event == "UNIT_POWER_UPDATE" then
         if unit == "target" then
@@ -2565,6 +2677,7 @@ initFrame:SetScript("OnEvent", function(self, event)
         ApplyFontToAllFrames()
         SetupPartyFrameText()
         SetupBossFrames()
+        HookPlayerAlternatePowerBar()
     end)
 
     initFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")

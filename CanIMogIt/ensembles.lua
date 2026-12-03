@@ -10,6 +10,7 @@ function CanIMogIt:IsItemEnsemble(itemLink)
 end
 
 function CanIMogIt:EnsembleItemsKnown(itemLink)
+
     local itemID = CanIMogIt:GetItemID(itemLink)
     if itemID == nil then return 0, 0 end
     local setID = C_Item.GetItemLearnTransmogSet(itemID)
@@ -18,10 +19,13 @@ function CanIMogIt:EnsembleItemsKnown(itemLink)
     local knownAppearancesCount = 0
     local totalAppearancesCount = 0
     local knownSourcesCount = 0
+
     local knownAppearances = {}
+
     local totalAppearances = {}
     if setSources == nil then return 0, 0 end
     for _, source in ipairs(setSources) do
+
         local sourceID = source.itemModifiedAppearanceID
         if C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(sourceID) then
             knownSourcesCount = knownSourcesCount + 1
@@ -31,6 +35,7 @@ function CanIMogIt:EnsembleItemsKnown(itemLink)
         local playerKnowsTransmog = CanIMogIt:PlayerKnowsTransmogFromItem(sourceItemLink)
             or CanIMogIt:PlayerKnowsTransmog(sourceItemLink)
         local itemSubClass = "unknown"
+
         if CanIMogIt:IsItemArmor(itemLink) then
             itemSubClass = CanIMogIt:GetItemSubClassName(sourceItemLink) or "unknown"
         end
@@ -48,6 +53,7 @@ function CanIMogIt:EnsembleItemsKnown(itemLink)
 end
 
 function CanIMogIt:CalculateEnsembleText(itemLink)
+
     if not CanIMogItOptions["showEnsembleItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end

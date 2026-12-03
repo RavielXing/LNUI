@@ -162,7 +162,7 @@ end
 
 function AuctionatorDirectSearchProviderMixin:ProcessSearchResults(pageResults)
   Auctionator.Debug.Message("AuctionatorDirectSearchProviderMixin:ProcessSearchResults()")
-
+  
   for _, entry in ipairs(pageResults) do
 
     local itemID = entry.info[Auctionator.Constants.AuctionItemInfo.ItemID]

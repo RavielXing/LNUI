@@ -1,4 +1,3 @@
----修复地图报错
 local customTooltip = CreateFrame("GameTooltip", "MapTooltipTaintFix_GameTooltip", UIParent, "GameTooltipTemplate");
 do
     customTooltip.supportsItemComparison = true;
@@ -36,7 +35,7 @@ local function AddFloorLocationLine(tooltip, floorLocation, aboveString, belowSt
         tooltip:AddLine(aboveString, 0.5, 0.5, 0.5, true);
     end
 end
--- copied verbatim to avoid overriding the fenv of the original global function
+
 local function adjustedGameTooltipAddQuest(self)
     local questID = self.questID;
     if ( not HaveQuestData(questID) ) then
@@ -149,7 +148,6 @@ local function adjustedGameTooltipAddQuest(self)
         end
     end
 
-
     if not widgetSetAdded and widgetSetID then
         GameTooltip_AddWidgetSet(GameTooltip, widgetSetID);
     end
@@ -158,12 +156,12 @@ local function adjustedGameTooltipAddQuest(self)
 end
 
 local hooked = {};
---- @param pin BaseMapPoiPinTemplate
+
 hooksecurefunc(WorldMapFrame, 'RegisterPin', function(_, pin)
     RunNextFrame(function()
         if hooked[pin] then return; end
         hooked[pin] = true;
-        -- hooking OnLeave enables mouse scripts, so we restore whatever was set before
+
         local clickEnabled, motionEnabled = pin:IsMouseClickEnabled(), pin:IsMouseMotionEnabled();
         pin:HookScript("OnLeave", function() customTooltip:Hide(); end);
         pin:SetMouseClickEnabled(clickEnabled);
@@ -186,7 +184,6 @@ setfenv(CallingPOI_OnEnter, tooltipEnv);
 setfenv(TaskPOI_OnEnter, tooltipEnv);
 setfenv(VignettePinMixin.OnMouseEnter, tooltipEnv);
 
--- add compatibility for addons that directly insert e.g. AreaPOI data into the GameTooltip
 hooksecurefunc(GameTooltip, "AddLine", function(tt, ...)
     if customTooltip:GetOwner() and not GameTooltip:GetOwner() then
         customTooltip:AddLine(...);

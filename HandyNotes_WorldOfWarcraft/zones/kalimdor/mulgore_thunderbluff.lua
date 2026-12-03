@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -6,6 +7,8 @@ local Map = ns.Map
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
 
+local Section = ns.reward.Section
+local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
 
 local Path = ns.poi.Path
@@ -30,11 +33,10 @@ map.nodes[45604720] = Rare({
 map.nodes[55582442] = Rare({
     id = 5807,
     rewards = {
-        Transmog({item = 68746, type = L['cloak']}),
-        Transmog({item = 68745, type = L['leather']}),
         Transmog({item = 17922, type = L['leather']}),
-        Transmog({item = 68743, type = L['cloak']}),
-        Transmog({item = 68744, type = L['cloak']})
+        Spacer(), Section(L['shared_drops']),
+        Transmog({item = 68745, type = L['leather']}),
+        Transmog({item = 68746, type = L['cloak']})
     },
     pois = {
         Path({
@@ -51,12 +53,13 @@ local Hatelash = Class('Hatelash', Rare, {
     fgroup = 'hatelash',
     rewards = {
         Transmog({item = 4772, type = L['cloak']}),
+        Spacer(), Section(L['shared_drops']),
         Transmog({item = 68756, type = L['cloak']})
-    }
+    },
+    pois = {POI({53001180})}
 })
 
 map.nodes[32602400] = Hatelash()
-map.nodes[53001180] = Hatelash()
 
 map.nodes[45404440] = Safari.GazelleFawn({
     pois = {

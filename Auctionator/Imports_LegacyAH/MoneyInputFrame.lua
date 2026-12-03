@@ -36,7 +36,7 @@ function AuctionatorRetailImportMoneyInputFrame_GetCopper(moneyFrame)
 	local copper = moneyFrame.copper:GetText();
 	local silver = moneyFrame.silver:GetText();
 	local gold = moneyFrame.gold:GetText();
-
+	
 	if ( copper ~= "" ) then
 		totalCopper = totalCopper + copper;
 	end
@@ -243,7 +243,7 @@ AuctionatorRetailImportLargeMoneyInputBoxMixin = {};
 
 function AuctionatorRetailImportLargeMoneyInputBoxMixin:OnLoad()
 	self:SetFontObject("ChatFontNormal");
-
+	
 	if self.iconAtlas then
 		self.Icon:SetAtlas(self.iconAtlas);
 	end
@@ -272,7 +272,7 @@ function AuctionatorRetailImportLargeMoneyInputFrameMixin:OnLoad()
 		self.CopperBox:Hide();
 		self.SilverBox:ClearAllPoints();
 		self.SilverBox:SetPoint("RIGHT", self.CopperBox, "RIGHT");
-
+	
 		self.GoldBox.nextEditBox = self.SilverBox;
 		self.SilverBox.previousEditBox = self.GoldBox;
 		self.SilverBox.nextEditBox = self.nextEditBox;

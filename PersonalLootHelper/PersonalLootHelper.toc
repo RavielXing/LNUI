@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][物品]|r Personal Loot Helper
-## Title-zhCN:|cff19CCF9[LNui][物品]|r 求装备助手
-## Title-zhTW:|cff19CCF9[LNui][物品]|r 求裝備助手
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Personal Loot Helper
+## Title-zhCN:|cff19CCF9[老农整合包]|r 求装备助手
+## Title-zhTW:|cff19CCF9[老農整合包]|r 求裝備助手
 ## X-Vendor: LNui
 ## IconTexture: Interface\Cursor\pickup
 ## DefaultState: Disabled
-## Category: 物品
-## Category-zhCN: 物品
-## Category-zhTW: 物品
+## Category: 物品装备
+## Category-zhCN: 物品装备
+## Category-zhTW: 物品裝備
 ## Version: v2.48
 ## SavedVariables: PLH_META, PLH_PREFS, PLH_STATS
 ## Notes: Simplifies trading of personal loot with other group members.

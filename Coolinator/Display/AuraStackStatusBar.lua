@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -43,7 +44,7 @@ function addonTable.Display.AuraStacksBaseMixin:OnLoad()
     auraButton.statusBar:SetPoint("RIGHT", auraButton.foreground)
 
     auraButton:SetPoint("CENTER", self)
-
+    
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(auraButton, true)
   end
 

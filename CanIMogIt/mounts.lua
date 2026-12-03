@@ -16,6 +16,7 @@ function CanIMogIt:PlayerKnowsMount(itemLink)
 end
 
 function CanIMogIt:CalculateMountText(itemLink)
+
     if not CanIMogItOptions["showMountItems"] then
         return CanIMogIt.NOT_TRANSMOGABLE, CanIMogIt.NOT_TRANSMOGABLE
     end

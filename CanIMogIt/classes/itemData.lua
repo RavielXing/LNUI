@@ -1,3 +1,4 @@
+
 CanIMogIt.ItemData = {}
 CanIMogIt.ItemData.__index = CanIMogIt.ItemData
 
@@ -50,6 +51,7 @@ function CanIMogIt.ItemData.FromItemLink(itemLink)
     if isItemEnsemble == nil then return end
     local isItemDecor = CanIMogIt:IsItemDecor(itemLink)
     if isItemDecor == nil then return end
+
     local isItemEquippable = not isItemPet and CanIMogIt:IsEquippable(itemLink) or false
     if isItemEquippable == nil then return end
     return CanIMogIt.ItemData:new(itemLink, isTransmogable, isItemMount, isItemToy, isItemPet, isItemEnsemble, isItemDecor, isItemEquippable)

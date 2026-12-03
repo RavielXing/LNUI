@@ -1,3 +1,4 @@
+
 BtWQuestsDatabase:AddObjectsTable({
     [504349] = {
         name = "Cracked Holokey",

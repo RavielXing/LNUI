@@ -1,3 +1,4 @@
+
 BtWQuestsDatabase:AddObjectsTable({
     [411756] = {
         name = "Fallen Earthen",

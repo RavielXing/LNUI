@@ -1,12 +1,12 @@
-﻿## Interface: 120105,120107,16001
-## Title:|cff19CCF9[LNui][聊天]|r LNuiChat
-## Title-zhCN:|cff19CCF9[LNui][聊天]|r 老农聊天条
-## Title-zhTW:|cff19CCF9[LNui][聊天]|r 老農聊天條
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r LNuiChat
+## Title-zhCN:|cff19CCF9[老农整合包]|r 老农聊天条
+## Title-zhTW:|cff19CCF9[老農整合包]|r 老農聊天條
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\LNuiChat\Media\LNuiChat
-## Category: 聊天
-## Category-zhCN: 聊天
-## Category-zhTW: 聊天
+## Category: 聊天交流
+## Category-zhCN: 聊天交流
+## Category-zhTW: 聊天交流
 ## Notes: 聊天频道快捷条，请通过 ESC -> 选项 -> 插件 -> LNuiChat 打开设置。
 ## Notes-zhTW: 聊天頻道快捷條，請透過 ESC -> 選項 -> 插件 -> LNuiChat 開啟設定。
 ## Author: 雪白的黑牛（老农整合包）

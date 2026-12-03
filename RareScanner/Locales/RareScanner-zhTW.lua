@@ -1,4 +1,4 @@
-
+-- Locale
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "zhTW", false);
 
@@ -2113,6 +2113,9 @@ AL["SOUND_RELOAD_DESC"] = "重新載入界面。 如果您在載入游戲後將�
 AL["SOUND_VOLUME"] = "音量"
 AL["SOUND_VOLUME_DESC"] = "設置音效的音量等級"
 AL["STOLEN_ANIMA_VESSEL"] = "失竊的靈魄容器"
+AL["TELEMETRY_INVITATION_ACCEPT"] = "現在上傳"
+AL["TELEMETRY_INVITATION_TEXT"] = "自 12.1.7 版本起，收集重生資料變得非常困難，因此您這幾個月收集的資料非常寶貴。\n\n如果您能將這些資料上傳到遙測入口網站，我們將不勝感激，這樣就能利用它們來優化重生時間。\n\n如果您現在不想上傳，可以稍後使用指令 /rs telemetry export 來完成。\n\n非常感謝您的協作！"
+AL["TELEMETRY_INVITATION_TITLE"] = "RareScanner 遙測"
 AL["TEST"] = "開始測試"
 AL["TEST_DESC"] = "按下按鈕以顯示通知範例，將面板拖曳到你想要擺放的合適位置。"
 AL["TOC_NOTES"] = "小地圖掃描器。當稀有NPC、寶藏/寶箱或事件出現在您的小地圖上時，使用一個按鈕與縮小的模型用視覺化的方式提醒您並播放聲音。"
@@ -2141,13 +2144,14 @@ AL["ZONE_943"] = "%s（戰爭前線）"
 AL["ZONES_FILTER"] = "過濾區域"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "輸入區域名稱來過濾下方的清單"
 
+	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "職業大廳";
-		[9998] = "暗月島";
-		[9997] = "地城/事件";
-		[9996] = "團隊";
-		[9995] = "未知";
-		[9994] = "海嶼探險";
-		[9993] = "Delves";
+		[9999] = "職業大廳"; --Class Halls
+		[9998] = "暗月島"; --Darkmoon Island
+		[9997] = "地城/事件"; --Dungeons/Scenarios
+		[9996] = "團隊"; --Raids
+		[9995] = "未知"; --Unknown
+		[9994] = "海嶼探險"; --Expedition islands
+		[9993] = "Delves"; --Delves
 	}
 end

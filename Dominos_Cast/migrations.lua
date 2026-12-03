@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local LSM = LibStub('LibSharedMedia-3.0')
@@ -13,7 +12,6 @@ local OLD_CAST_ID = 'cast'
 local OLD_CAST_WIDTH = 240
 local OLD_CAST_HEIGHT = 32
 local OLD_CAST_FONT = 'Friz Quadrata TT'
-
 local OLD_CAST_DISPLAY = { icon = false, time = true, border = true, latency = true }
 
 local OLD_MIRROR_IDS = { 'mirrorTimer1', 'mirrorTimer2', 'mirrorTimer3' }

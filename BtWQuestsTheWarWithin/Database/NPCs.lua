@@ -1,3 +1,4 @@
+
 BtWQuestsDatabase:AddNPCsTable({
     [20448] = {
         name = "Commander Ameer",

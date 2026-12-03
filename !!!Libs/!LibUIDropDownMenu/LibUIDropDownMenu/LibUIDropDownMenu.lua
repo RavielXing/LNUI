@@ -1,6 +1,6 @@
+
 local MAJOR_VERSION = "LibUIDropDownMenu-4.0"
 local MINOR_VERSION = 90146
-
 local envTable = GetCurrentEnvironment();
 
 local tonumber, type, table, string = _G.tonumber, _G.type, _G.table, _G.string
@@ -506,7 +506,6 @@ local function creatre_DropDownList(name, parent)
 			lib:UIDropDownMenu_StartCounting(self)
 		end
 	end)
-
 	f:SetScript("OnUpdate", function(self, elapsed)
 		if ( self.shouldRefresh ) then
 			lib:UIDropDownMenu_RefreshDropDownSize(self);
@@ -701,7 +700,7 @@ local function create_DropDownButtons()
 end
 
 do
-	if lib then
+	if lib then 
 		create_DropDownButtons()
 	end
 end
@@ -1112,7 +1111,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		end
 	end
 
-	if not info.notCheckable then
+	if not info.notCheckable then 
 		local check = envTable[listFrameName.."Button"..index.."Check"];
 		local uncheck = envTable[listFrameName.."Button"..index.."UnCheck"];
 		if ( info.disabled ) then
@@ -1222,9 +1221,10 @@ function lib:UIDropDownMenu_AddButton(info, level)
 			frame = listFrame.customFrames[frameIndex];
 			height = height + frame:GetPreferredEntryHeight();
 		end
+
 		listFrame:SetHeight(height);
 	else
-		listFrame:SetHeight((index * L_UIDROPDOWNMENU_BUTTON_HEIGHT) + (L_UIDROPDOWNMENU_BORDER_HEIGHT * 2));
+		listFrame:SetHeight((index * L_UIDROPDOWNMENU_BUTTON_HEIGHT) + (L_UIDROPDOWNMENU_BORDER_HEIGHT * 2));	
 	end
 
 	return button;
@@ -1308,7 +1308,7 @@ end
 
 function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 	local maxWidth = 0;
-	local somethingChecked = nil;
+	local somethingChecked = nil; 
 	if ( not dropdownLevel ) then
 		dropdownLevel = L_UIDROPDOWNMENU_MENU_LEVEL;
 	end
@@ -1456,7 +1456,6 @@ function lib:UIDropDownMenu_GetSelectedID(frame)
 		if ( not selectedName and not selectedValue ) then
 			return nil;
 		end
-
 		local listFrame = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL];
 		for i=1, listFrame.numButtons do
 			local button = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL.."Button"..i];
@@ -1711,6 +1710,11 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 				listFrame.isCounting = 1;
 			end
 		end
+
+		if (L_USE_MAINLINE_API and SmartNavigation) then
+			SmartNavigation:OnDropDownShown(listFrame);
+		end
+
 		return true;
 	end
 end
@@ -1763,8 +1767,8 @@ end
 
 do
 	if lib and (L_USE_MAINLINE_API) then
-		hooksecurefunc("UIDropDownMenu_HandleGlobalMouseEvent", function(button, event)
-			lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event)
+		hooksecurefunc("UIDropDownMenu_HandleGlobalMouseEvent", function(button, event) 
+			lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event) 
 		end)
 
 	end
@@ -1894,7 +1898,7 @@ function lib:UIDropDownMenuButton_OpenColorPicker(self, button)
 	if (L_USE_MAINLINE_API or isProgressionClassic) then
 		ColorPickerFrame:SetupColorPickerAndShow(button);
 	else
-		lib:OpenColorPicker(button);
+		lib:OpenColorPicker(button); 
 	end
 end
 
@@ -2158,3 +2162,4 @@ end
 function lib:EasyMenu_Initialize( frame, level, menuList )
 	easyMenu_Initialize( frame, level, menuList )
 end
+

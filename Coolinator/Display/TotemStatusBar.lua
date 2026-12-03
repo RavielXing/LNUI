@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.Display.TotemStatusBarMixin = CreateFromMixins(addonTable.Display.BaseDurationStatusBarMixin)
@@ -39,7 +40,7 @@ end
 
 function addonTable.Display.TotemStatusBarMixin:UpdateTotem()
   local spellIDToIndex = addonTable.Display.GetTotems()
-  local index = spellIDToIndex[self.spellID]
+  local index = spellIDToIndex[self.spellID] and spellIDToIndex[self.spellID][self.details.index]
   local duration = index and GetTotemDuration(index)
   if not duration then
     return

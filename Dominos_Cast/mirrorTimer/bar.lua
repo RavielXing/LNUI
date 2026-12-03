@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local L = LibStub('AceLocale-3.0'):GetLocale('Dominos-CastBar')

@@ -1,15 +1,15 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][物品]|r Can I Mog It?
-## Title-zhCN:|cff19CCF9[LNui][物品]|r 幻化装备提示
-## Title-zhTW:|cff19CCF9[LNui][物品]|r 幻化裝備提示
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Can I Mog It?
+## Title-zhCN:|cff19CCF9[老农整合包]|r 幻化装备提示
+## Title-zhTW:|cff19CCF9[老農整合包]|r 幻化裝備提示
 ## X-Vendor: LNui
 ## IconTexture: Interface\Addons\CanIMogIt\Icons\KNOWN
 ## DefaultState: Disabled
-## Category: 战团藏品
-## Category-zhCN: 战团藏品
-## Category-zhTW: 戰隊收藏
+## Category: 物品装备
+## Category-zhCN: 物品装备
+## Category-zhTW: 物品裝備
 ## Author: RoseTwiddler/TorelTwiddler, Ami Yuy, gewoonnico
-## Version: 12.1.5-1
+## Version: 12.1.5-3
 ## Notes: Adds tooltips to items showing if you have learned a transmog appearance.
 ## Notes-deDE: Fügt Gegenständen Tooltips hinzu, ob eine Transmogrifikationsvorlage bereits bekannt ist. 
 ## Notes-esES: Añade a la descripción del objeto si se conoce la apariencia.

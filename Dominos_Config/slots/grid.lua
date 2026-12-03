@@ -81,7 +81,6 @@ local function buildElements(rowLength)
                     end
                 end
             else
-
                 for address = region.address, region.address + region.size - 1, rowLength do
                     addLabel(ParentAddon.AddressMap:GetName(address))
                     addCells(address, math.min(rowLength, region.address + region.size - address))

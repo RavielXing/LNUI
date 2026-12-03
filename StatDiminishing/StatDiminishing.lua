@@ -1,5 +1,27 @@
 local ADDON_NAME = ...
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function PaletteRGB(hex)
 	hex = type(hex) == "string" and hex:match("^#?(%x%x%x%x%x%x)$")
 	if not hex then return 1, 1, 1 end
@@ -7,21 +29,22 @@ local function PaletteRGB(hex)
 end
 
 local ATTR_PALETTE = {
-	primary     = "FFA100",
-	stamina     = "FFFFFF",
-	armor       = "B3B3B3",
-	crit        = "FF3D53",
-	haste       = "85FF02",
-	mastery     = "0B92FF",
-	versatility = "5DE8FF",
-	leech       = "C41E3A",
-	avoidance   = "71FFC9",
-	speed       = "FFE949",
-	block       = "FF8800",
-	parry       = "FF0000",
-	dodge       = "71FFC9",
-	movespeed   = "FFE949",
+	primary     = "FFA100",	
+	stamina     = "FFFFFF",	
+	armor       = "B3B3B3",	
+	crit        = "FF3D53",	
+	haste       = "85FF02",	
+	mastery     = "0B92FF",	
+	versatility = "5DE8FF",	
+	leech       = "C41E3A",	
+	avoidance   = "71FFC9",	
+	speed       = "FFE949",	
+	block       = "FF8800",	
+	parry       = "FF0000",	
+	dodge       = "71FFC9",	
+	movespeed   = "FFE949",	
 }
+
 
 local function AttrRow(id, on, mode)
 	local hex = ATTR_PALETTE[id]
@@ -31,34 +54,38 @@ local function AttrRow(id, on, mode)
 end
 
 local DEFAULTS = {
-	enabled = true,
-	paneSpeed = true,
-	speedModule = false,
+	enabled = true,				
+	paneSpeed = true,			
+	speedModule = false,		
 	hud = {
-		show = true,
-		move = true,
-		glide = true,
-		scale = 1.2,
-		r = 1, g = 0.5, b = 0,
-		outline = true,
-		point = "CENTER",
+		show = true,			
+		move = true,			
+		glide = true,			
+		scale = 1.2,			
+		r = 1, g = 0.5, b = 0,	
+		outline = true,			
+		point = "CENTER",		
 		relPoint = "CENTER",
 		x = 0,
 		y = -170,
+		
 		locked = true,
 	},
-	attrModule = false,
-	specMode = "shared",
+	attrModule = false,		
+	specMode = "shared",	
+	
+	
 	attrHud = {
-		showDr = false,
-		scale = 1.2,
-		bgAlpha = 0,
-		outline = true,
-		locked = true,
-		point = "CENTER",
+		showDr = false,			
+		scale = 1.2,			
+		bgAlpha = 0,			
+		outline = true,			
+		locked = true,			
+		point = "CENTER",		
 		relPoint = "CENTER",
 		x = 280,
 		y = 0,
+		
 		rows = {
 			AttrRow("primary",      true,   "value"),
 			AttrRow("stamina",      false,  "value"),
@@ -77,6 +104,9 @@ local DEFAULTS = {
 		},
 	},
 }
+
+
+
 
 local L
 if GetLocale() == "zhCN" then
@@ -106,8 +136,8 @@ if GetLocale() == "zhCN" then
 		hudLocked   = "锁定位置(取消勾选后就能直接拖)",
 		hudReset    = "重置位置",
 		openConfig  = "打开设置",
-		close       = "关闭",
 		attrOn      = "启用属性悬浮窗",
+		attrHudName = "属性悬浮窗",
 		attrShowDr  = "显示递减档位",
 		sectionAttrList = "显示属性",
 		attrPickOwned = "一键选择当前非0属性",
@@ -167,8 +197,8 @@ elseif GetLocale() == "zhTW" then
 		hudLocked   = "鎖定位置(取消勾選後就能直接拖)",
 		hudReset    = "重設位置",
 		openConfig  = "開啟設定",
-		close       = "關閉",
 		attrOn      = "啟用屬性浮動視窗",
+		attrHudName = "屬性浮動視窗",
 		attrShowDr  = "顯示遞減檔位",
 		sectionAttrList = "顯示屬性",
 		attrPickOwned = "一鍵選擇目前非0屬性",
@@ -228,8 +258,8 @@ else
 		hudLocked   = "Lock position (uncheck to drag)",
 		hudReset    = "Reset position",
 		openConfig  = "Open settings",
-		close       = "Close",
 		attrOn      = "Enable stat window",
+		attrHudName = "Stat window",
 		attrShowDr  = "Show DR bracket",
 		sectionAttrList = "Stats",
 		attrPickOwned = "Select non-zero stats",
@@ -264,6 +294,12 @@ else
 	}
 end
 
+
+
+
+
+
+
 local function CopyTable(source)
 	local copy = {}
 	for key, value in pairs(source) do
@@ -272,12 +308,15 @@ local function CopyTable(source)
 	return copy
 end
 
+
+
 local savedLoaded = false
 local checkedDB
 
 local MigrateCharDB
 do
 	local CHAR_SCHEMA = 1
+	
 	local MIGRATE_KEYS = { "enabled", "speedModule", "paneSpeed", "hud", "attrModule", "attrHud" }
 
 	MigrateCharDB = function(db)
@@ -297,10 +336,19 @@ do
 	end
 end
 
+
+
+
+
+
+
+
+
 local PaintAttrPalette
 do
 	local PALETTE_SCHEMA = 2
 
+	
 	local OLD_PALETTE = {
 		primary     = "FF7C0A",
 		stamina     = "FFFFFF",
@@ -318,11 +366,13 @@ do
 		movespeed   = "66FF00",
 	}
 
+	
 	local function SameColor(row, r, g, b)
 		if type(row.r) ~= "number" or type(row.g) ~= "number" or type(row.b) ~= "number" then return false end
 		return math.abs(row.r - r) < 0.002 and math.abs(row.g - g) < 0.002 and math.abs(row.b - b) < 0.002
 	end
 
+	
 	local function PaintRows(rows, scheme)
 		if type(rows) ~= "table" then return end
 		for _, row in ipairs(rows) do
@@ -342,6 +392,8 @@ do
 		end
 	end
 
+	
+	
 	PaintAttrPalette = function(db)
 		local scheme = db.palette
 		if type(scheme) == "number" and scheme >= PALETTE_SCHEMA then return end
@@ -364,6 +416,7 @@ local function DB()
 		db = {}
 		StatDiminishingCharDB = db
 	end
+	
 	if savedLoaded and db ~= checkedDB then
 		MigrateCharDB(db)
 		PaintAttrPalette(db)
@@ -372,10 +425,12 @@ local function DB()
 	return db
 end
 
+
 local function OnSavedLoaded()
 	savedLoaded = true
 	DB()
 end
+
 
 do
 	local store = CreateFrame("Frame")
@@ -401,11 +456,20 @@ local function Enabled()
 	return GetOpt("enabled") and true or false
 end
 
+
 local function IsSecret(value)
 	return issecretvalue and issecretvalue(value) or false
 end
 
+
+
 local RowOnEnter
+
+
+
+
+
+
 
 local BRACKETS_TERT = {
 	{ size = 10,   penalty = 0 },
@@ -456,9 +520,16 @@ for _, statId in ipairs(STAT_ORDER) do
 	end
 end
 
+
+
+
+
+
+
 local barHolder = nil
 local barFill = nil
 local barShownTooltips = {}
+
 local shownStatId
 
 local function GetBarHolder()
@@ -488,6 +559,7 @@ local function HideBar()
 	if barHolder then barHolder:Hide() end
 end
 
+
 local function PenaltyColor(penalty)
 	if penalty < 0.05 then return 0, 1, 0 end
 	if penalty < 0.15 then return 1, 1, 0 end
@@ -496,13 +568,17 @@ local function PenaltyColor(penalty)
 	return 1, 0.15, 0.15
 end
 
+
 local function FindDrLine(tooltip)
 	for i = 1, tooltip:NumLines() do
 		local left = _G["GameTooltipTextLeft"..i]
 		local text = left and left:GetText()
+		
 		if text and not IsSecret(text) and text == L.drBracket then return i end
 	end
 end
+
+
 
 local function SetBarFill(bracketRating, bracketMax, r, g, b)
 	local fill = GetBarFill()
@@ -522,6 +598,7 @@ local function ShowInfo(tooltip, bracketRating, bracketMax, pctLabel, bracketPen
 		tooltip:AddLine(" ")
 		drLineIndex = tooltip:NumLines() - 1
 	else
+		
 		local left = _G["GameTooltipTextLeft"..drLineIndex]
 		local right = _G["GameTooltipTextRight"..drLineIndex]
 		if left then left:SetTextColor(r, g, b) end
@@ -540,11 +617,13 @@ local function ShowInfo(tooltip, bracketRating, bracketMax, pctLabel, bracketPen
 
 	local holder = GetBarHolder()
 	holder:ClearAllPoints()
+	
 	holder:SetPoint("LEFT", blankLine, "LEFT", 0, -1)
 	holder:SetPoint("RIGHT", tooltip, "RIGHT", -14, 0)
 	SetBarFill(bracketRating, bracketMax, r, g, b)
 	holder:Show()
 end
+
 
 local function ClearBar()
 	barShownTooltips[GameTooltip] = nil
@@ -560,6 +639,8 @@ local function GetTrueRating(statId)
 	end
 	local info = STATS[statId]
 	local brackets = info.tert and BRACKETS_TERT or BRACKETS
+	
+	
 	local bonus = GetCombatRatingBonusForCombatRatingValue and GetCombatRatingBonusForCombatRatingValue(statId, 1)
 	if not bonus or IsSecret(bonus) or bonus == 0 then return end
 	local conv = 1 / bonus
@@ -583,10 +664,12 @@ local function GetTrueRating(statId)
 		end
 	end
 
+	
 	if not bracketIndex then return end
 	trueRating = math.floor(0.5 + 100 * trueRating) / 100
 	local pctLabel = bracketPenalty > 0 and string.format(L.pctLabelFmt, bracketPenalty * 100) or L.pctLabel0
 
+	
 	return trueRating, bracketRating, bracketMax, pctLabel, bracketPenalty, bracketIndex
 end
 
@@ -597,17 +680,23 @@ local function IsBadSource(tooltip)
 	return name:find("Merchant") or name:find("Profession") or name:find("Container") or name:find("Bank")
 end
 
+
 local function IsOwnPaneRow(owner)
 	return RowOnEnter and owner.onEnterFunc == RowOnEnter
 end
 
+
 local function IsStatRow(owner)
+	
 	return (owner.onEnterFunc or owner.tooltip or owner.tooltip2) and true or false
 end
 
 local function StartsWith(text, prefix)
 	return text:sub(1, #prefix) == prefix
 end
+
+
+
 
 local function FindStatId(skipId)
 	local text = GameTooltipTextLeft1 and GameTooltipTextLeft1:GetText()
@@ -626,12 +715,19 @@ local function FindStatId(skipId)
 	end
 end
 
+
 local function ApplyStat(tooltip, statId)
 	local trueRating, bracketRating, bracketMax, pctLabel, bracketPenalty = GetTrueRating(statId)
 	if trueRating then
 		ShowInfo(tooltip, bracketRating, bracketMax, pctLabel, bracketPenalty)
 	end
 end
+
+
+
+
+
+
 
 local STAT_SETTERS = {
 	PaperDollFrame_SetCritChance  = CR_CRIT_SPELL,
@@ -643,8 +739,10 @@ local STAT_SETTERS = {
 	PaperDollFrame_SetSpeed       = CR_SPEED,
 }
 
+
 local expect, expectNext, claimed = {}, {}, {}
 local probeHooks, probeUpdates = 0, 0
+
 
 local function IsReleased(frame)
 	local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
@@ -653,8 +751,11 @@ local function IsReleased(frame)
 	return ok and not active
 end
 
+
 local function HookStatFrames()
 	if probeHooks > 0 or type(PaperDollFrame_UpdateStats) ~= "function" then return end
+	
+	
 	if type(PaperDollFrame_SetLabelAndText) == "function" then
 		hooksecurefunc("PaperDollFrame_SetLabelAndText", function(statFrame) expectNext[statFrame] = nil end)
 	end
@@ -665,6 +766,7 @@ local function HookStatFrames()
 		end
 	end
 	hooksecurefunc("PaperDollFrame_UpdateStats", function()
+		
 		expect, expectNext = expectNext, wipe(expect)
 		wipe(claimed)
 		for frame, statId in pairs(expect) do
@@ -679,6 +781,10 @@ local function HookStatFrames()
 	probeHooks = probeHooks + 1
 end
 HookStatFrames()
+
+
+
+
 
 local function ResolveStatId(tooltip, skipId)
 	local owner = tooltip:GetOwner()
@@ -696,6 +802,10 @@ local function ResolveStatId(tooltip, skipId)
 	return statId
 end
 
+
+
+
+
 local probe = {}
 
 local function ResetProbe()
@@ -703,6 +813,7 @@ local function ResetProbe()
 	probe.lastMiss, probe.lastStray = nil, nil
 end
 ResetProbe()
+
 
 local function ProbeLine1()
 	local text = GameTooltipTextLeft1 and GameTooltipTextLeft1:GetText()
@@ -716,6 +827,7 @@ local function ProbeRecord(tooltip, skipId)
 	local owner = tooltip:GetOwner()
 	if not owner then return end
 	local expected = expect[owner]
+	
 	local statId
 	if not IsOwnPaneRow(owner) and not IsBadSource(tooltip) and IsStatRow(owner) then
 		statId = FindStatId(skipId)
@@ -730,10 +842,12 @@ local function ProbeRecord(tooltip, skipId)
 		if statId == expected then
 			probe.agree = probe.agree + 1
 		elseif expected ~= skipId then
+			
 			probe.miss = probe.miss + 1
 			probe.lastMiss = format("want=%d got=%s line1=%s", expected, tostring(statId), ProbeLine1())
 		end
 	elseif probeUpdates > 0 then
+		
 		probe.stray = probe.stray + 1
 		local name = owner.GetName and owner:GetName()
 		probe.lastStray = format("got=%d owner=%s line1=%s", statId, tostring(name), ProbeLine1())
@@ -778,8 +892,10 @@ local function ProcessTooltip(tooltip, skipId)
 		shownStatId = statId
 		ApplyStat(tooltip, statId)
 	end
+	
 	pcall(ProbeRecord, tooltip, skipId)
 end
+
 
 GameTooltip:HookScript("OnShow", function(tooltip) ProcessTooltip(tooltip, CR_MASTERY) end)
 if TooltipDataProcessor and Enum.TooltipDataType and Enum.TooltipDataType.Spell then
@@ -788,15 +904,17 @@ if TooltipDataProcessor and Enum.TooltipDataType and Enum.TooltipDataType.Spell 
 	end)
 end
 
+
 local function RefreshDrInfo()
 	if not Enabled() then
 		HideBar()
 		return
 	end
 	if not GameTooltip:IsShown() then return end
-	if not barShownTooltips[GameTooltip] then return end
+	if not barShownTooltips[GameTooltip] then return end 
 	if not FindDrLine(GameTooltip) then return end
 
+	
 	if shownStatId then
 		ApplyStat(GameTooltip, shownStatId)
 	end
@@ -805,12 +923,14 @@ end
 do
 	local events = CreateFrame("Frame")
 	events:RegisterEvent("COMBAT_RATING_UPDATE")
+	
 	events:RegisterUnitEvent("UNIT_STATS", "player")
 	events:RegisterEvent("PLAYER_LEVEL_UP")
 	events:SetScript("OnEvent", function(_, event)
 		RefreshDrInfo()
 	end)
 end
+
 
 function StatDiminishing_SetEnabled(on)
 	SetOpt("enabled", on and true or false)
@@ -819,6 +939,7 @@ function StatDiminishing_SetEnabled(on)
 	elseif GameTooltip:IsShown() then
 		RefreshDrInfo()
 	end
+	
 	if StatDiminishing_RefreshFeatures then StatDiminishing_RefreshFeatures() end
 end
 
@@ -843,13 +964,22 @@ SlashCmdList["STATDIMINISHING"] = function(msg)
 	end
 end
 
+
+
+
+
+
+
+
 local BASE_SPEED = BASE_MOVEMENT_SPEED or 7
+
 
 local SPEED_PERCENT_1 = {
 	breakpointData = {
 		{ breakpoint = 0, abbreviation = "%", significandDivisor = 0.006999, fractionDivisor = 10, abbreviationIsGlobal = false },
 	},
 }
+
 local SPEED_PERCENT_0 = {
 	breakpointData = {
 		{ breakpoint = 0, abbreviation = "%", significandDivisor = 1, fractionDivisor = 1, abbreviationIsGlobal = false },
@@ -872,6 +1002,7 @@ function StatDiminishing_SetSpeedOpt(key, value)
 	db.hud[key] = value
 end
 
+
 function StatDiminishing_IsSpeedOn()
 	return GetOpt("speedModule") and true or false
 end
@@ -881,9 +1012,11 @@ function StatDiminishing_SetSpeedOn(on)
 	StatDiminishing_RefreshFeatures()
 end
 
+
 function StatDiminishing_IsSpeedRunning()
 	return StatDiminishing_IsSpeedOn() and Enabled()
 end
+
 
 local function SpeedText(value, opts, toPercent)
 	if IsSecret(value) then
@@ -894,6 +1027,11 @@ local function SpeedText(value, opts, toPercent)
 	if toPercent then return format("%.1f%%", value / BASE_SPEED * 100) end
 	return format("%.0f%%", value)
 end
+
+
+
+
+
 
 local hud = CreateFrame("Frame", "StatDiminishingSpeedHud", UIParent)
 hud:SetSize(HUD_WIDTH, HUD_HEIGHT)
@@ -912,11 +1050,15 @@ FONT_SIZE = FONT_SIZE or 12
 
 local TEXT_GAP, OUTLINE_SHIFT
 do
+	
 	local measure = content:CreateFontString(nil, "BACKGROUND")
 	measure:SetFont(FONT_PATH, FONT_SIZE, "")
 	measure:SetText("   ")
 	TEXT_GAP = measure:GetStringWidth()
 
+	
+	
+	
 	measure:SetText("移动")
 	measure:SetFont(FONT_PATH, FONT_SIZE, "")
 	local plainWidth = measure:GetStringWidth()
@@ -925,6 +1067,8 @@ do
 	if OUTLINE_SHIFT <= 0 then OUTLINE_SHIFT = 0.4 end
 	measure:SetText("")
 end
+
+
 
 local function NewText(previous)
 	local text = content:CreateFontString(nil, "OVERLAY")
@@ -948,6 +1092,7 @@ local glideValue = NewText(glideLabel)
 local allTexts = { moveLabel, moveValue, glideLabel, glideValue }
 local outlineOn = true
 
+
 local function ApplyColor()
 	local r, g, b = StatDiminishing_GetSpeedOpt("r"), StatDiminishing_GetSpeedOpt("g"), StatDiminishing_GetSpeedOpt("b")
 	for _, text in ipairs(allTexts) do
@@ -956,7 +1101,9 @@ local function ApplyColor()
 	end
 end
 
+
 local function ApplyStyle()
+	
 	local shift = tonumber(StatDiminishing_GetSpeedOpt("outlineShift")) or OUTLINE_SHIFT
 	outlineOn = StatDiminishing_GetSpeedOpt("outline") and true or false
 	ApplyColor()
@@ -975,15 +1122,18 @@ local function SetTextShown(text, shown)
 	text.outline:SetShown(shown and outlineOn)
 end
 
+
 local function ApplyPosition()
 	hud:ClearAllPoints()
 	hud:SetPoint(StatDiminishing_GetSpeedOpt("point"), UIParent, StatDiminishing_GetSpeedOpt("relPoint"),
 		StatDiminishing_GetSpeedOpt("x"), StatDiminishing_GetSpeedOpt("y"))
 end
 
+
 local function ApplyScale()
 	content:SetScale(StatDiminishing_GetSpeedOpt("scale"))
 end
+
 
 local ApplyLocked
 do
@@ -1007,6 +1157,16 @@ do
 	end
 end
 
+
+
+local function SaveSpeedPosition(point, relPoint, x, y)
+	StatDiminishing_SetSpeedOpt("point", point)
+	StatDiminishing_SetSpeedOpt("relPoint", relPoint)
+	StatDiminishing_SetSpeedOpt("x", x)
+	StatDiminishing_SetSpeedOpt("y", y)
+end
+
+
 content:RegisterForDrag("LeftButton")
 
 content:SetScript("OnDragStart", function()
@@ -1018,12 +1178,10 @@ content:SetScript("OnDragStop", function()
 	hud:StopMovingOrSizing()
 	local point, _, relPoint, x, y = hud:GetPoint()
 	if point then
-		StatDiminishing_SetSpeedOpt("point", point)
-		StatDiminishing_SetSpeedOpt("relPoint", relPoint)
-		StatDiminishing_SetSpeedOpt("x", x)
-		StatDiminishing_SetSpeedOpt("y", y)
+		SaveSpeedPosition(point, relPoint, x, y)
 	end
 end)
+
 
 local currentLine
 local function UpdateSpeedHud()
@@ -1038,6 +1196,7 @@ local function UpdateSpeedHud()
 		isGliding, _, forwardSpeed = C_PlayerInfo.GetGlidingInfo()
 	end
 
+	
 	local gliding = false
 	if not IsSecret(isGliding) then
 		gliding = isGliding and true or false
@@ -1073,6 +1232,8 @@ local function UpdateSpeedHud()
 	end
 end
 
+
+
 do
 	local ticker = CreateFrame("Frame")
 	local elapsed = 0
@@ -1083,6 +1244,7 @@ do
 		UpdateSpeedHud()
 	end)
 end
+
 
 local function RedrawSpeedHud()
 	currentLine = nil
@@ -1098,7 +1260,13 @@ function StatDiminishing_RefreshSpeedHud()
 	UpdateSpeedHud()
 end
 
+
+
+
+
+
 local ROW_STAT = "DSM_MOVESPEED"
+
 
 RowOnEnter = function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -1112,11 +1280,13 @@ local function RowUpdate(statFrame, unit)
 		statFrame:Hide()
 		return
 	end
+	
 	PaperDollFrame_SetLabelAndText(statFrame, L.move, SpeedText(select(2, GetUnitSpeed(unit)), SPEED_PERCENT_1, true), false, 0)
 	statFrame.onEnterFunc = RowOnEnter
 	statFrame.UpdateTooltip = RowOnEnter
 	statFrame:Show()
 end
+
 
 local function RegisterPaneStat()
 	if type(PAPERDOLL_STATINFO) ~= "table" then return false end
@@ -1141,6 +1311,7 @@ local function GetEnhancementStats()
 	end
 end
 
+
 local function SyncPaneRow()
 	local stats = GetEnhancementStats()
 	if not stats then return false end
@@ -1162,6 +1333,8 @@ local function SyncPaneRow()
 	return false
 end
 
+
+
 local paneDirty = false
 local function RefreshStatsPane()
 	if not (PaperDollFrame_UpdateStats and CharacterStatsPane and CharacterStatsPane.statsFramePool) then return end
@@ -1170,6 +1343,7 @@ local function RefreshStatsPane()
 		paneDirty = true
 		return
 	end
+	
 	if GetUnitSpeed then
 		local _, runSpeed = GetUnitSpeed("player")
 		if IsSecret(runSpeed) then
@@ -1197,9 +1371,11 @@ function StatDiminishing_SetPaneSpeed(on)
 	end
 end
 
+
 function StatDiminishing_RefreshFeatures()
 	if SyncPaneRow() then RefreshStatsPane() end
 	StatDiminishing_RefreshSpeedHud()
+	
 	if StatDiminishing_RefreshAttrHud then StatDiminishing_RefreshAttrHud() end
 	if StatDiminishing_UpdateOptionsGating then StatDiminishing_UpdateOptionsGating() end
 end
@@ -1215,14 +1391,18 @@ do
 		if event == "PLAYER_LOGIN" then
 			StatDiminishing_RefreshSpeedHud()
 		elseif event == "ADDON_LOADED" then
+			
 			if arg1 == ADDON_NAME then
+				
 				OnSavedLoaded()
 				StatDiminishing_RefreshSpeedHud()
 			end
 		elseif event == "PLAYER_IS_GLIDING_CHANGED" then
+			
 			UpdateSpeedHud()
 			return
 		elseif event == "PLAYER_REGEN_ENABLED" then
+			
 			if paneDirty then
 				paneDirty = false
 				RefreshStatsPane()
@@ -1233,8 +1413,21 @@ do
 	end)
 end
 
+
+
+
+
+
+
+
+
 local ATTR_PAD, ATTR_GAP = 8, 14
 local ATTR_LINE_H = FONT_SIZE + 4
+
+
+
+
+
 
 local activeSpecID, primaryIndex, activeRole
 local function UpdateActiveSpec()
@@ -1247,6 +1440,7 @@ local function UpdateActiveSpec()
 	if not IsSecret(index) and type(index) == "number" then
 		primaryIndex = index
 	end
+	
 	local count = GetNumSpecializations and GetNumSpecializations() or 0
 	if IsSecret(specID) or IsSecret(count) or type(specID) ~= "number" or type(count) ~= "number" then return end
 	if specID > 0 and spec >= 1 and spec <= count then
@@ -1254,6 +1448,8 @@ local function UpdateActiveSpec()
 		if not IsSecret(role) and type(role) == "string" then activeRole = role end
 	end
 end
+
+
 
 local critSource, critSchool = "melee", 2
 local function CritPercent()
@@ -1282,6 +1478,8 @@ local function CritPercent()
 	return melee
 end
 
+
+
 local function VersatilityPercent()
 	local fromRating = GetCombatRatingBonus(CR_VERSATILITY_DAMAGE_DONE)
 	local extra = GetVersatilityBonus(CR_VERSATILITY_DAMAGE_DONE)
@@ -1299,6 +1497,10 @@ end
 
 local MODES_ALL = { "value", "pct", "both" }
 local MODES_VALUE = { "value" }
+
+
+
+
 
 local ATTR_DEFS = {
 	primary = { name = function()
@@ -1336,12 +1538,21 @@ local ATTR_DEFS = {
 	dodge = { name = function() return STAT_DODGE or L.attrDodge end,
 		value = RatingGetter(CR_DODGE), pct = GetDodgeChance, modes = MODES_ALL, pick = "tankPct" },
 	movespeed = { name = function() return L.move end,
+		
 		value = RunSpeed, pct = RunSpeed, modes = MODES_ALL, speed = true, noPick = true },
 }
 for _, def in pairs(ATTR_DEFS) do
 	def.modeSet = {}
 	for _, mode in ipairs(def.modes) do def.modeSet[mode] = true end
 end
+
+
+
+
+
+
+
+
 
 local function NormalizeRows(saved, base)
 	local baseRows = {}
@@ -1370,6 +1581,7 @@ local function NormalizeRows(saved, base)
 	return rows
 end
 
+
 local function NormalizeAttr(saved)
 	if type(saved) ~= "table" then return CopyTable(DEFAULTS.attrHud) end
 	for key, value in pairs(DEFAULTS.attrHud) do
@@ -1378,6 +1590,7 @@ local function NormalizeAttr(saved)
 	saved.rows = NormalizeRows(saved.rows, DEFAULTS.attrHud.rows)
 	return saved
 end
+
 
 local NormalizeStyle
 do
@@ -1414,6 +1627,7 @@ local function IsPerSpec()
 	return GetOpt("specMode") == "perSpec"
 end
 
+
 local function SpecShown(specID)
 	if not specID then return true end
 	local specs = DB().specs
@@ -1432,6 +1646,7 @@ local function SpecEntry(specID)
 	return entry
 end
 
+
 local SpecStyle
 do
 	local styleChecked = setmetatable({}, { __mode = "k" })
@@ -1448,6 +1663,7 @@ do
 	end
 end
 
+
 local function StyleFor(specID)
 	if specID and IsPerSpec() then return SpecStyle(specID) end
 	return AttrDB()
@@ -1457,11 +1673,13 @@ local function ActiveStyle()
 	return StyleFor(activeSpecID)
 end
 
+
 local function SpecCount()
 	local count = GetNumSpecializations and GetNumSpecializations() or 0
 	if IsSecret(count) or type(count) ~= "number" then return 0 end
 	return count
 end
+
 
 local function SpecInfo(index)
 	local info = C_SpecializationInfo
@@ -1470,6 +1688,8 @@ local function SpecInfo(index)
 	if IsSecret(specID) or type(specID) ~= "number" or specID <= 0 then return end
 	return specID, name, icon
 end
+
+
 
 local function SetSpecMode(mode)
 	if mode == "perSpec" then
@@ -1505,12 +1725,16 @@ attrContent:SetBackdrop({
 	tile = false, edgeSize = 12,
 	insets = { left = 2, right = 2, top = 2, bottom = 2 },
 })
-attrContent:RegisterForDrag("LeftButton")
+
+attrContent:SetBackdropBorderColor(1, 1, 1, 0)
+
 
 local attrMeasure = attrContent:CreateFontString(nil, "BACKGROUND")
 attrMeasure:Hide()
 
+
 local attrLines = {}
+
 local attrShown = {}
 
 local function GetAttrLine(index)
@@ -1527,6 +1751,7 @@ local function GetAttrLine(index)
 	end
 	return line
 end
+
 
 local function SampleText(def, mode, showDr)
 	local value = def.speed and "88.8" or (def.big and "8,888,888" or "88,888")
@@ -1551,6 +1776,7 @@ local function ApplyAttrLocked()
 	attrContent:EnableMouse(not locked)
 end
 
+
 local function ApplyAttrLook()
 	local style = ActiveStyle()
 	attrContent:SetScale(style.scale)
@@ -1558,11 +1784,11 @@ local function ApplyAttrLook()
 	ApplyAttrLocked()
 end
 
+attrContent:RegisterForDrag("LeftButton")
 attrContent:SetScript("OnDragStart", function()
 	if AttrDB().locked then return end
 	attrHud:StartMoving()
 end)
-
 attrContent:SetScript("OnDragStop", function()
 	attrHud:StopMovingOrSizing()
 	local point, _, relPoint, x, y = attrHud:GetPoint()
@@ -1571,6 +1797,7 @@ attrContent:SetScript("OnDragStop", function()
 		a.point, a.relPoint, a.x, a.y = point, relPoint, x, y
 	end
 end)
+
 
 local function DrSuffix(def)
 	local trueRating, _, _, _, penalty, bracketIndex = GetTrueRating(def.cr)
@@ -1592,6 +1819,7 @@ local function PercentText(def, pct, partial)
 	if partial then return format("%.2f%%*", pct) end
 	return format("%.2f%%", pct)
 end
+
 
 local function UpdateAttrLine(line)
 	local item = line.item
@@ -1629,9 +1857,12 @@ local function UpdateAttrHud()
 	end
 end
 
+
+
 local function LayoutAttrHud()
 	local style = ActiveStyle()
 	wipe(attrShown)
+	
 	if IsAttrRunning() and SpecShown(activeSpecID) then
 		for _, row in ipairs(style.rows) do
 			local def = ATTR_DEFS[row.id]
@@ -1681,6 +1912,7 @@ local function LayoutAttrHud()
 	attrHud:Show()
 end
 
+
 do
 	local attrElapsed = 0
 	attrHud:SetScript("OnUpdate", function(_, delta)
@@ -1690,6 +1922,8 @@ do
 		UpdateAttrHud()
 	end)
 end
+
+
 
 function StatDiminishing_RefreshAttrHud()
 	LayoutAttrHud()
@@ -1701,6 +1935,7 @@ function StatDiminishing_SetAttrOn(on)
 	if StatDiminishing_UpdateOptionsGating then StatDiminishing_UpdateOptionsGating() end
 end
 
+
 local OnSpecSwitched
 
 do
@@ -1709,13 +1944,17 @@ do
 	attrEvents:RegisterEvent("PLAYER_LOGIN")
 	attrEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
 	attrEvents:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player")
+	
 	attrEvents:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
+	
 	attrEvents:RegisterEvent("PLAYER_LEVEL_UP")
 	attrEvents:SetScript("OnEvent", function(_, event, arg1)
 		if event == "ADDON_LOADED" then
+			
 			if arg1 ~= ADDON_NAME then return end
 			OnSavedLoaded()
 		end
+		
 		if event == "ADDON_LOADED" or event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
 			ApplyAttrPosition()
 		end
@@ -1726,24 +1965,261 @@ do
 	end)
 end
 
+
+
+
+
+
+
+
+
+
+
+do
+	local movers = {
+		{ frame = hud, cover = content, title = L.sectionHud, save = SaveSpeedPosition },
+		{ frame = attrHud, cover = attrContent, title = L.attrHudName, save = function(point, relPoint, x, y)
+			local a = AttrDB()
+			a.point, a.relPoint, a.x, a.y = point, relPoint, x, y
+		end },
+	}
+	local editing = false
+	local dialog
+	
+	local blizzardLook
+
+	local function HasTemplate(name)
+		return C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo(name) ~= nil
+	end
+
+	local function UseBlizzardLook()
+		if blizzardLook == nil then
+			local mixin = EditModeSystemSelectionMixin
+			blizzardLook = HasTemplate("EditModeSystemSelectionTemplate") and type(mixin) == "table"
+				and type(mixin.ShowHighlighted) == "function" and type(mixin.ShowSelected) == "function"
+				and type(mixin.ShowEditInstructions) == "function"
+		end
+		return blizzardLook
+	end
+
+	
+	local function EditModeShown()
+		local manager = EditModeManagerFrame
+		if not (manager and manager:IsShown()) then return false end
+		if type(manager.IsEditModeActive) ~= "function" then return false end
+		return manager:IsEditModeActive() and true or false
+	end
+
+	
+	local function SetLook(sel, state)
+		if sel.blizzard then
+			if state == "selected" then sel:ShowSelected() else sel:ShowHighlighted() end
+		else
+			sel.fill:SetColorTexture(0.25, 0.6, 1, state == "selected" and 0.45 or 0.25)
+		end
+	end
+
+	local OpenDialog
+
+	local function StopDrag(sel)
+		if not sel.moving then return end
+		sel.moving = false
+		local frame = sel.mover.frame
+		frame:StopMovingOrSizing()
+		local point, _, relPoint, x, y = frame:GetPoint()
+		if point and type(x) == "number" and type(y) == "number" then
+			sel.mover.save(point, relPoint, x, y)
+		end
+	end
+
+	
+	
+	local function CreateSelection(mover)
+		local sel
+		if UseBlizzardLook() then
+			sel = CreateFrame("Frame", nil, mover.frame, "EditModeSystemSelectionTemplate")
+			sel.blizzard = true
+			
+			sel.system = { GetSystemName = function() return mover.title end }
+		else
+			sel = CreateFrame("Frame", nil, mover.frame)
+			sel:SetFrameLevel(mover.frame:GetFrameLevel() + 20)
+			sel:EnableMouse(true)
+			sel:RegisterForDrag("LeftButton")
+			sel.fill = sel:CreateTexture(nil, "OVERLAY")
+			sel.fill:SetAllPoints(sel)
+			local label = sel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+			label:SetPoint("CENTER", sel, "CENTER", 0, 0)
+			label:SetText(mover.title)
+		end
+		sel.mover = mover
+		sel:SetAllPoints(mover.cover)
+		sel:SetScript("OnMouseDown", function(self, button)
+			if button == "LeftButton" then self.dragged = false end
+		end)
+		sel:SetScript("OnDragStart", function(self)
+			self.dragged = true
+			self.moving = true
+			mover.frame:StartMoving()
+		end)
+		sel:SetScript("OnDragStop", StopDrag)
+		sel:SetScript("OnMouseUp", function(self, button)
+			if button ~= "LeftButton" or self.dragged then return end
+			if self:IsMouseOver() then OpenDialog(mover) end
+		end)
+		sel:SetScript("OnEnter", function(self)
+			if self.blizzard then self:ShowEditInstructions(true) end
+		end)
+		sel:SetScript("OnLeave", function(self)
+			if self.blizzard then self:ShowEditInstructions(false) end
+		end)
+		
+		sel:SetScript("OnHide", function(self)
+			StopDrag(self)
+			if dialog and dialog.owner == mover then dialog:Hide() end
+		end)
+		mover.sel = sel
+		return sel
+	end
+
+	local function CreateDialog()
+		local blizzardBorder = HasTemplate("DialogBorderTranslucentTemplate")
+		local d = CreateFrame("Frame", "StatDiminishingEditModeDialog", UIParent, not blizzardBorder and "BackdropTemplate" or nil)
+		d:SetSize(240, 100)
+		d:SetFrameStrata("DIALOG")
+		d:SetClampedToScreen(true)
+		d:EnableMouse(true)
+		d:Hide()
+		
+		if blizzardBorder then
+			local border = CreateFrame("Frame", nil, d, "DialogBorderTranslucentTemplate")
+			border:SetAllPoints(d)
+		else
+			d:SetBackdrop({
+				bgFile = "Interface\\Buttons\\WHITE8X8",
+				edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+				edgeSize = 24,
+				insets = { left = 6, right = 6, top = 6, bottom = 6 },
+			})
+			d:SetBackdropColor(0, 0, 0, 0.8)
+		end
+		d.title = d:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
+		d.title:SetPoint("TOP", d, "TOP", 0, -15)
+		local close = CreateFrame("Button", nil, d, "UIPanelCloseButton")
+		close:SetPoint("TOPRIGHT", d, "TOPRIGHT", 0, 0)
+		local open = CreateFrame("Button", nil, d, "UIPanelButtonTemplate")
+		open:SetText(L.openConfig)
+		open:SetSize(math.max(140, (open:GetTextWidth() or 0) + 32), 24)
+		open:SetPoint("BOTTOM", d, "BOTTOM", 0, 20)
+		open:SetScript("OnClick", function()
+			d:Hide()
+			if StatDiminishing_OpenConfig then StatDiminishing_OpenConfig() end
+		end)
+		d.open = open
+		
+		d:SetScript("OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
+		d:SetScript("OnHide", function(self)
+			self:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+			local owner = self.owner
+			self.owner = nil
+			if editing and owner and owner.sel then SetLook(owner.sel, "idle") end
+		end)
+		d:SetScript("OnEvent", function(self)
+			if self:IsMouseOver() then return end
+			local owner = self.owner
+			if owner and owner.sel and owner.sel:IsMouseOver() then return end
+			self:Hide()
+		end)
+		return d
+	end
+
+	OpenDialog = function(mover)
+		if not editing then return end
+		dialog = dialog or CreateDialog()
+		if dialog:IsShown() then dialog:Hide() end
+		dialog.owner = mover
+		dialog.title:SetText(mover.title)
+		for _, other in ipairs(movers) do
+			if other.sel then SetLook(other.sel, other == mover and "selected" or "idle") end
+		end
+		
+		local sel = mover.sel
+		local x = sel:GetCenter()
+		local width = UIParent:GetWidth()
+		dialog:ClearAllPoints()
+		if type(x) == "number" and type(width) == "number" and x > width / 2 then
+			dialog:SetPoint("RIGHT", sel, "LEFT", -8, 0)
+		else
+			dialog:SetPoint("LEFT", sel, "RIGHT", 8, 0)
+		end
+		dialog:Show()
+	end
+
+	local function Sync()
+		local on = EditModeShown()
+		if on == editing then return end
+		editing = on
+		for _, mover in ipairs(movers) do
+			if on then
+				local sel = mover.sel or CreateSelection(mover)
+				SetLook(sel, "idle")
+				sel:Show()
+			elseif mover.sel then
+				mover.sel:Hide()
+			end
+		end
+		if not on and dialog then dialog:Hide() end
+	end
+
+	
+	
+	local hooked = false
+	local function OnEditModeNotice()
+		if not hooked and EditModeManagerFrame then
+			hooked = true
+			EditModeManagerFrame:HookScript("OnShow", Sync)
+			EditModeManagerFrame:HookScript("OnHide", Sync)
+		end
+		Sync()
+	end
+
+	if EventRegistry and EventRegistry.RegisterCallback then
+		EventRegistry:RegisterCallback("EditMode.Enter", OnEditModeNotice, movers)
+		EventRegistry:RegisterCallback("EditMode.Exit", OnEditModeNotice, movers)
+	end
+end
+
+
+
+
+
+
+
 local frame = CreateFrame("Frame", "StatDiminishingOptionsFrame", UIParent, "BackdropTemplate")
+
 frame:SetSize(860, 724)
 frame:SetPoint("CENTER")
 frame:SetFrameStrata("DIALOG")
 frame:SetToplevel(true)
 frame:SetClampedToScreen(true)
+
 frame:SetMovable(true)
 frame:EnableMouse(true)
-frame:RegisterForDrag("LeftButton")
-frame:SetScript("OnDragStart", frame.StartMoving)
-frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+
 frame:SetBackdrop({
 	bgFile = "Interface\\Buttons\\WHITE8X8",
 	edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
 	edgeSize = 32,
-	insets = { left = 11, right = 12, top = 12, bottom = 11 },
+	insets = { left = 11, right = 11, top = 12, bottom = 11 },
 })
 frame:SetBackdropColor(0.1, 0.1, 0.1, 1)
+
+do
+	local borderFill = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+	borderFill:SetPoint("TOPLEFT", frame, "TOPLEFT", 6, -6)
+	borderFill:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -6, 6)
+	borderFill:SetColorTexture(0.1, 0.1, 0.1, 1)
+end
 frame:Hide()
 tinsert(UISpecialFrames, "StatDiminishingOptionsFrame")
 
@@ -1752,20 +2228,43 @@ do
 	title:SetPoint("TOP", 0, -16)
 	title:SetText(L.title)
 
+	
+	
+	local titleBar = CreateFrame("Frame", nil, frame)
+	titleBar:SetPoint("TOPLEFT", frame, "TOPLEFT", 12, -6)
+	titleBar:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", -40, -46)
+	titleBar:EnableMouse(true)
+	titleBar:RegisterForDrag("LeftButton")
+	titleBar:SetScript("OnDragStart", function() frame:StartMoving() end)
+	titleBar:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
+
 	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", -6, -6)
+	close:SetFrameLevel(titleBar:GetFrameLevel() + 2)
 
-	local divider = frame:CreateTexture(nil, "ARTWORK")
-	divider:SetColorTexture(1, 1, 1, 0.12)
+	
+	local function Divider()
+		local texture = frame:CreateTexture(nil, "ARTWORK")
+		texture:SetColorTexture(1, 1, 1, 0.12)
+		return texture
+	end
+	local divider = Divider()
 	divider:SetWidth(1)
-	divider:SetPoint("TOP", frame, "TOPLEFT", 432, -50)
+	divider:SetPoint("TOP", frame, "TOPLEFT", 432, -46)
 	divider:SetPoint("BOTTOM", frame, "BOTTOMLEFT", 432, 50)
+	local titleLine = Divider()
+	titleLine:SetHeight(1)
+	titleLine:SetPoint("TOPLEFT", frame, "TOPLEFT", 26, -46)
+	titleLine:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -26, -46)
 end
 
 local refreshers = {}
 local gated = {}
+
 local columns = { left = { x = 26 }, right = { x = 460 } }
 local column = columns.left
+
+
 
 local function Gate(level, row, interactive)
 	tinsert(gated, { level = level, row = row, widget = interactive })
@@ -1788,6 +2287,7 @@ local function UpdateGated()
 		end
 	end
 end
+
 
 function StatDiminishing_UpdateOptionsGating()
 	UpdateGated()
@@ -1821,6 +2321,7 @@ local function SetupCheckTextures(check)
 	check:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight", "ADD")
 	check:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
 end
+
 
 local function MakeCheck(text, getter, setter, level, maxHit)
 	local row = NextRow()
@@ -1883,6 +2384,8 @@ local function MakeSlider(text, min, max, decimals, getter, setter, formatText, 
 		updating = false
 	end)
 end
+
+
 
 local function OpenColorPicker(oldR, oldG, oldB, apply)
 	if not (ColorPickerFrame and ColorPickerFrame.SetupColorPickerAndShow) then return end
@@ -2012,12 +2515,18 @@ do
 	end)
 end
 
+
+
+
 column = columns.right
+
+
 
 local editSpecID
 local function EditStyle()
 	return StyleFor(editSpecID)
 end
+
 
 local function RefreshPanel()
 	for _, refresh in ipairs(refreshers) do
@@ -2026,16 +2535,23 @@ local function RefreshPanel()
 	UpdateGated()
 end
 
+
 MakeCheck(L.attrOn, IsAttrOn, function(value)
 	StatDiminishing_SetAttrOn(value)
 	UpdateGated()
 end, nil, 120)
+
 MakeCheck(L.attrShowDr, function()
 	return EditStyle().showDr
 end, function(value)
 	EditStyle().showDr = value
 	StatDiminishing_RefreshAttrHud()
 end, "attr", 120)
+
+
+
+
+
 
 do
 	local SPEC_BLOCK_W, SPEC_TITLE_H, SPEC_BTN_H, SPEC_BTN_GAP = 222, 18, 22, 2
@@ -2084,6 +2600,7 @@ do
 		name:SetWordWrap(false)
 		button.name = name
 
+		
 		button:SetScript("OnClick", function(self)
 			if not self.specID then return end
 			editSpecID = self.specID
@@ -2137,6 +2654,7 @@ do
 	end)
 	Gate("attr", nil, specUnify)
 
+	
 	local function RefreshSpecBlock()
 		local count = math.min(SpecCount(), #specButtons)
 		local grid = count == 4
@@ -2174,6 +2692,7 @@ do
 	end
 	tinsert(refreshers, RefreshSpecBlock)
 
+	
 	OnSpecSwitched = function()
 		if not frame:IsShown() then return end
 		editSpecID = activeSpecID
@@ -2181,14 +2700,20 @@ do
 	end
 end
 
+
 do
 	local spacer = NextRow()
 	spacer:SetHeight(54)
 end
 
+
 local ATTR_ROW_H, ATTR_ROWS_VISIBLE = 24, 9
 local attrListWidgets = {}
 local RefreshAttrList
+
+
+
+
 
 do
 	local row = Section(L.sectionAttrList, "attr")
@@ -2223,10 +2748,12 @@ do
 	local pick = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
 	pick:SetText(L.attrPickOwned)
 	pick:SetSize(math.max(110, (pick:GetTextWidth() or 0) + 24), 22)
+	
 	pick:SetPoint("RIGHT", row, "LEFT", 370, 0)
 	pick:SetScript("OnClick", PickOwned)
 	Gate("attr", nil, pick)
 end
+
 
 local function KnownRowSlots()
 	local slots = {}
@@ -2264,12 +2791,155 @@ do
 	child:SetSize(346, ATTR_ROW_H * #DEFAULTS.attrHud.rows)
 	scroll:SetScrollChild(child)
 
+	
+	
+	
+	
+	
+	
+	local drag = {}
+	local BeginRowDrag
+	local dragOwner = CreateFrame("Frame", nil, holder)
+
+	local ghost = CreateFrame("Frame", nil, frame)
+	ghost:SetSize(346, ATTR_ROW_H)
+	ghost:SetFrameStrata("TOOLTIP")
+	ghost:EnableMouse(false)
+	ghost:SetAlpha(0.6)
+	ghost:Hide()
+	local ghostBg = ghost:CreateTexture(nil, "BACKGROUND")
+	ghostBg:SetAllPoints(ghost)
+	ghostBg:SetColorTexture(0.2, 0.2, 0.2, 0.9)
+	
+	local ghostSwatch = ghost:CreateTexture(nil, "ARTWORK")
+	ghostSwatch:SetSize(14, 14)
+	ghostSwatch:SetPoint("LEFT", ghost, "LEFT", 26, 0)
+	local ghostName = ghost:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	ghostName:SetPoint("LEFT", ghostSwatch, "RIGHT", 8, 0)
+	ghostName:SetWidth(104)
+	ghostName:SetJustifyH("LEFT")
+	ghostName:SetWordWrap(false)
+
+	
+	local gapLine = CreateFrame("Frame", nil, child)
+	gapLine:SetSize(346, 2)
+	gapLine:SetFrameLevel(child:GetFrameLevel() + 20)
+	gapLine:EnableMouse(false)
+	gapLine:Hide()
+	local gapTexture = gapLine:CreateTexture(nil, "OVERLAY")
+	gapTexture:SetAllPoints(gapLine)
+	gapTexture:SetColorTexture(0.2, 0.6, 1, 1)
+
+	
+	local function CursorInList(x, y)
+		local left, right, top, bottom = holder:GetLeft(), holder:GetRight(), holder:GetTop(), holder:GetBottom()
+		return left and x >= left and x <= right and y <= top and y >= bottom
+	end
+
+	
+	
+	
+	local function CursorInListSpace()
+		local x, y = GetCursorPosition()
+		local scale = child:GetEffectiveScale()
+		if type(scale) ~= "number" or scale <= 0 then scale = 1 end
+		return x / scale, y / scale
+	end
+
+	local function DragUpdate()
+		local x, y = CursorInListSpace()
+		ghost:ClearAllPoints()
+		ghost:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x - drag.dx, y - drag.dy)
+		
+		local gap
+		local top = child:GetTop()
+		if top and CursorInList(x, y) then
+			gap = math.floor((top - y) / ATTR_ROW_H + 0.5)
+			if gap < 0 then gap = 0 elseif gap > drag.count then gap = drag.count end
+		end
+		if gap ~= drag.gap then
+			drag.gap = gap
+			if gap then
+				gapLine:ClearAllPoints()
+				gapLine:SetPoint("TOPLEFT", child, "TOPLEFT", 0, math.min(0, 1 - gap * ATTR_ROW_H))
+				gapLine:Show()
+			else
+				gapLine:Hide()
+			end
+		end
+	end
+
+	
+	local function EndRowDrag(commit)
+		if not drag.entry then return end
+		
+		if commit then DragUpdate() end
+		local entry, gap, style = drag.entry, drag.gap, drag.style
+		drag.entry, drag.gap, drag.style, drag.owner = nil, nil, nil, nil
+		dragOwner:SetScript("OnUpdate", nil)
+		ghost:Hide()
+		gapLine:Hide()
+		local moved
+		if commit and gap and style == EditStyle() and IsAttrRunning() then
+			local rows = style.rows
+			local slots = KnownRowSlots()
+			local known, from = {}, nil
+			for k, i in ipairs(slots) do
+				known[k] = rows[i]
+				if rows[i] == entry then from = k end
+			end
+			
+			if from and gap + 1 ~= from then
+				tremove(known, from)
+				tinsert(known, gap + 1, entry)
+				for k, i in ipairs(slots) do rows[i] = known[k] end
+				moved = true
+			end
+		end
+		RefreshAttrList()
+		if moved then StatDiminishing_RefreshAttrHud() end
+	end
+
+	BeginRowDrag = function(widget)
+		local entry = widget.entry
+		if drag.entry or not entry or not IsAttrRunning() then return end
+		local row = widget.row
+		
+		if row.InterceptStartDrag and not row:InterceptStartDrag(dragOwner) then return end
+		local x, y = CursorInListSpace()
+		drag.dx = x - (row:GetLeft() or 0)
+		drag.dy = y - (row:GetTop() or 0)
+		drag.entry, drag.style, drag.gap = entry, EditStyle(), nil
+		drag.count = #KnownRowSlots() - 1
+		drag.owner = not row.InterceptStartDrag and row or nil
+		ghostSwatch:SetColorTexture(entry.r, entry.g, entry.b, 1)
+		ghostName:SetText(widget.name:GetText())
+		ghost:Show()
+		RefreshAttrList()
+		DragUpdate()
+		dragOwner:SetScript("OnUpdate", function()
+			
+			if not IsMouseButtonDown("LeftButton") then
+				EndRowDrag(true)
+			else
+				DragUpdate()
+			end
+		end)
+	end
+	dragOwner:SetScript("OnDragStop", function() EndRowDrag(true) end)
+	frame:HookScript("OnHide", function() EndRowDrag(false) end)
+
 	for index = 1, #DEFAULTS.attrHud.rows do
 		local widget = {}
 		local row = CreateFrame("Frame", nil, child)
 		row:SetSize(346, ATTR_ROW_H)
 		row:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(index - 1) * ATTR_ROW_H)
 		widget.row = row
+		
+		row:EnableMouse(true)
+		row:RegisterForDrag("LeftButton")
+		row:SetScript("OnDragStart", function() BeginRowDrag(widget) end)
+		row:SetScript("OnDragStop", function() EndRowDrag(true) end)
 
 		local check = CreateFrame("CheckButton", nil, row)
 		widget.check = check
@@ -2308,6 +2978,7 @@ do
 		name:SetWordWrap(false)
 		widget.name = name
 
+		
 		local fixedMode = row:CreateFontString(nil, "ARTWORK", "GameFontDisable")
 		fixedMode:SetPoint("LEFT", row, "LEFT", 168, 0)
 		fixedMode:SetText(L.modeValue)
@@ -2342,6 +3013,16 @@ do
 			button:SetPushedTexture(base .. "Down")
 			button:SetDisabledTexture(base .. "Disabled")
 			button:SetHighlightTexture(base .. "Highlight", "ADD")
+			
+			
+			
+			for _, texture in ipairs({ button:GetNormalTexture(), button:GetPushedTexture(),
+				button:GetDisabledTexture(), button:GetHighlightTexture() }) do
+				texture:SetTexCoord(0.20, 0.80, 0.25, 0.75)
+				texture:ClearAllPoints()
+				texture:SetSize(20, 18)
+				texture:SetPoint("CENTER", button, "CENTER", 0, 0)
+			end
 			return button
 		end
 		widget.up = Arrow("Up", 270)
@@ -2352,15 +3033,29 @@ do
 		attrListWidgets[index] = widget
 	end
 
+	
 	RefreshAttrList = function()
 		local rows = EditStyle().rows
 		local slots = KnownRowSlots()
 		child:SetHeight(math.max(1, #slots) * ATTR_ROW_H)
+		local skip = drag.entry
+		local count, shift = #slots, 0
+		for _, i in ipairs(slots) do
+			if rows[i] == skip then count = count - 1 end
+		end
 		for index, widget in ipairs(attrListWidgets) do
-			local slot = slots[index]
+			local slot = slots[index + shift]
+			if slot and rows[slot] == skip then
+				shift = shift + 1
+				slot = slots[index + shift]
+			end
 			local entry = slot and rows[slot]
 			widget.entry = entry
-			if entry then
+			if not entry and widget.row == drag.owner then
+				
+				widget.row:SetAlpha(0)
+			elseif entry then
+				widget.row:SetAlpha(1)
 				local def = ATTR_DEFS[entry.id]
 				widget.row:Show()
 				widget.check:SetChecked(entry.on)
@@ -2371,7 +3066,7 @@ do
 				widget.dropdown:SetShown(not single)
 				if not single then widget.dropdown:GenerateMenu() end
 				widget.up:SetEnabled(index > 1)
-				widget.down:SetEnabled(index < #slots)
+				widget.down:SetEnabled(index < count)
 			else
 				widget.row:Hide()
 			end
@@ -2401,6 +3096,7 @@ do
 	end
 	SmallButton(L.attrAllOn, 0, function() SetAll(true) end)
 	SmallButton(L.attrAllOff, 110, function() SetAll(false) end)
+	
 	local armed = 0
 	local reset
 	reset = SmallButton(L.attrReset, 220, function()
@@ -2425,6 +3121,15 @@ do
 	end)
 end
 
+
+
+
+
+
+
+
+
+
 do
 	local function ClassColorRGB()
 		local _, classFile = UnitClass("player")
@@ -2435,10 +3140,12 @@ do
 			if not color then color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile] end
 		end
 		local r, g, b = color and color.r, color and color.g, color and color.b
+		
 		if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return 1, 1, 1 end
 		return r, g, b
 	end
 
+	
 	local function PaintRows(rows, r, g, b)
 		if type(rows) ~= "table" then return end
 		for _, row in ipairs(rows) do
@@ -2448,8 +3155,10 @@ do
 
 	local function PaintColor(r, g, b)
 		if IsPerSpec() then
+			
 			PaintRows(EditStyle().rows, r, g, b)
 		else
+			
 			PaintRows(AttrDB().rows, r, g, b)
 			local specs = DB().specs
 			if type(specs) == "table" then
@@ -2461,16 +3170,19 @@ do
 			end
 		end
 
+		
 		RefreshAttrList()
 		StatDiminishing_RefreshAttrHud()
 	end
 
 	local row = NextRow()
+	
 	Gate("attr", row)
 	local label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	label:SetPoint("LEFT", row, "LEFT", 4, 0)
 	label:SetText(L.attrFontColor)
 
+	
 	local function ColorButton(text, tip, apply, previous, gap)
 		local button = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
 		button:SetText(text)
@@ -2496,12 +3208,14 @@ do
 		PaintColor(1, 1, 1)
 	end, classButton, 8)
 
+	
 	local width = math.max(classButton:GetWidth() or 0, whiteButton:GetWidth() or 0)
 	classButton:SetWidth(width)
 	whiteButton:SetWidth(width)
 end
 
 Section(L.sectionAttrLook, "attr")
+
 MakeSlider(L.hudScale, 0.5, 2, 2, function()
 	return EditStyle().scale
 end, function(value)
@@ -2545,14 +3259,7 @@ do
 end
 
 do
-	local closeButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-	closeButton:SetSize(100, 22)
-	closeButton:SetPoint("BOTTOMRIGHT", -24, 16)
-	closeButton:SetText(L.close)
-	closeButton:SetScript("OnClick", function() frame:Hide() end)
-end
-
-do
+	
 	local function FitToScreen()
 		local screen = UIParent:GetHeight()
 		if type(screen) ~= "number" or screen <= 0 then return end
@@ -2564,8 +3271,11 @@ do
 		RefreshPanel()
 		FitToScreen()
 		frame:Show()
+		
+		frame:Raise()
 	end
 end
+
 
 function StatDiminishing_ToggleConfig()
 	if frame:IsShown() then
@@ -2574,6 +3284,12 @@ function StatDiminishing_ToggleConfig()
 		StatDiminishing_OpenConfig()
 	end
 end
+
+
+
+
+
+
 
 local function RegisterBlizzardOptions()
 	if not (Settings and Settings.RegisterCanvasLayoutCategory) then return false end

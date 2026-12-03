@@ -1,11 +1,11 @@
 
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
-local isMopClassic = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
-local DRList = isMopClassic and LibStub("DRList-1.0")
-local GetSpellTexture = isMopClassic and C_Spell.GetSpellTexture
+local HasBattlegroundDR = Data.IsClassicEra or Data.IsBurningCrusade
+local UsesCombatLogDR = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC or Data.IsClassicEra or Data.IsBurningCrusade
+local DRList = UsesCombatLogDR and LibStub("DRList-1.0")
+local GetSpellTexture = UsesCombatLogDR and C_Spell.GetSpellTexture
 local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 local GetArenaOpponentIndex = BattleGroundEnemies.GetArenaOpponentIndex
 local MyCreateFontString = BattleGroundEnemies.MyCreateFontString
@@ -16,11 +16,10 @@ local CreateFrame = CreateFrame
 local BackdropTemplateMixin = BackdropTemplateMixin
 local GetTime = GetTime
 
-local hasSpellDiminishAPI = not isMopClassic and C_SpellDiminish and C_SpellDiminish.GetSpellDiminishCategoryInfo
-local hasSpellDiminishEnums = not isMopClassic and Enum and Enum.SpellDiminishCategory
+local hasSpellDiminishAPI = not UsesCombatLogDR and C_SpellDiminish and C_SpellDiminish.GetSpellDiminishCategoryInfo
+local hasSpellDiminishEnums = not UsesCombatLogDR and Enum and Enum.SpellDiminishCategory
 
 local categoryEnumToKey = {}
-
 local categoryKeyToInfo = {}
 
 local fallbackCategoryData = {
@@ -47,7 +46,6 @@ if hasSpellDiminishEnums then
   }
   for _, entry in ipairs(enumTable) do
     categoryEnumToKey[entry.enum] = entry.key
-
     local info = hasSpellDiminishAPI and C_SpellDiminish.GetSpellDiminishCategoryInfo(entry.enum)
     if info then
       categoryKeyToInfo[entry.key] = {
@@ -62,7 +60,6 @@ end
 for _, fb in ipairs(fallbackCategoryData) do
   if not categoryKeyToInfo[fb.key] then
     categoryEnumToKey[fb.enum] = fb.key
-
     categoryKeyToInfo[fb.key] = {
       name = fb.name,
       icon = nil,
@@ -84,27 +81,27 @@ local locTypeToDRCategory = {
   DISARM = "disarm",
 }
 
-local mopDRCategories, mopDRPreview
+local classicDRCategories, classicDRPreview
 local function getCategoryKey(category)
   return category == "incapacitate" and "incap" or category
 end
 
-if isMopClassic then
-  mopDRCategories, mopDRPreview = {}, {}
+if UsesCombatLogDR then
+  classicDRCategories, classicDRPreview = {}, {}
   for category, name in pairs(DRList:GetCategories()) do
     if category ~= "taunt" and category ~= "knockback" then
-      mopDRCategories[getCategoryKey(category)] = name
+      classicDRCategories[getCategoryKey(category)] = name
     end
   end
 
   for _, spellID in ipairs({ 118, 408, 5782, 339 }) do
     local category = DRList:GetCategoryBySpellID(spellID)
-    mopDRPreview[getCategoryKey(category)] = GetSpellTexture(spellID)
+    classicDRPreview[getCategoryKey(category)] = GetSpellTexture(spellID)
   end
 end
 
-local filterListValues = isMopClassic and mopDRCategories or {}
-if not isMopClassic then
+local filterListValues = UsesCombatLogDR and classicDRCategories or {}
+if not UsesCombatLogDR then
   for key, info in pairs(categoryKeyToInfo) do
     filterListValues[key] = info.name
   end
@@ -213,7 +210,6 @@ local options = function(location)
       order = 5,
       args = (function()
         local args = Data.AddCooldownSettings(location.Cooldown)
-
         args.ShowDRCountSpacer = {
           type = "description",
           name = " ",
@@ -223,7 +219,7 @@ local options = function(location)
         args.ShowDRCount = {
           type = "toggle",
           name = L.DrTracking_ShowDRCount,
-          desc = not isMopClassic and L.DrTracking_ShowDRCount_Desc or nil,
+          desc = not UsesCombatLogDR and L.DrTracking_ShowDRCount_Desc or nil,
           width = "full",
           order = 5,
         }
@@ -233,13 +229,13 @@ local options = function(location)
   }
 end
 
-local maxApplications = isMopClassic and 3 or 2
+local maxApplications = UsesCombatLogDR and 3 or 2
 local dRstates = {
   [1] = { 0, 1, 0, 1 },
   [2] = { 1, 0, 0, 1 },
 }
 
-if isMopClassic then
+if UsesCombatLogDR then
   dRstates[3] = dRstates[2]
   dRstates[2] = { 1, 0.75, 0, 1 }
 end
@@ -294,7 +290,7 @@ local dRTracking = BattleGroundEnemies:NewButtonModule({
   options = options,
   generalOptions = generalOptions,
   events = {
-    isMopClassic and "ClassicDiminishingReturnsUpdated" or "DiminishStateUpdated",
+    UsesCombatLogDR and "ClassicDiminishingReturnsUpdated" or "DiminishStateUpdated",
     "UnitDied",
     "PeriodicUpdate",
     "OnTestmodeEnabled",
@@ -305,7 +301,7 @@ local dRTracking = BattleGroundEnemies:NewButtonModule({
   attachSettingsToButton = false,
 })
 
-if isMopClassic then
+if UsesCombatLogDR then
   local function findPlayerButton(addon, guid, name)
     if not name or not guid or not guid:find("^Player%-") then
       return
@@ -320,13 +316,23 @@ if isMopClassic then
 
   local function dispatchCategory(button, category, spellID, event)
     local key = getCategoryKey(category)
-    if mopDRCategories[key] then
+    if classicDRCategories[key] then
       button:DispatchEvent("ClassicDiminishingReturnsUpdated", key, DRList:GetResetTime(category), spellID, event)
     end
   end
 
+  local function hasEnabledDR(mainframe)
+    return mainframe:ShouldBeEnabled() and mainframe.playerCountConfig.ButtonModules.DRTracking.Enabled
+  end
+
+  local function shouldTrackCombatLog(addon)
+    return addon.enabled
+      and not addon:IsTestmodeActive()
+      and (hasEnabledDR(addon.Enemies) or hasEnabledDR(addon.Allies))
+  end
+
   local function dispatchCombatLog(addon)
-    if not addon.enabled or addon:IsTestmodeActive() then
+    if not shouldTrackCombatLog(addon) then
       return
     end
     local _, event, _, _, _, sourceFlags, _, guid, name, _, _, spellID, _, _, auraType = CombatLogGetCurrentEventInfo()
@@ -357,20 +363,20 @@ if isMopClassic then
     end
   end
 
-  local frame = CreateFrame("Frame")
-  frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-  frame:SetScript("OnEvent", function(self, event)
-    if event == "PLAYER_ENTERING_WORLD" then
-      local _, instanceType = IsInInstance()
-      if instanceType == "pvp" or instanceType == "arena" then
-        self:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-      else
-        self:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-      end
-    else
-      dispatchCombatLog(BattleGroundEnemies)
-    end
+  local combatLogEvent = "COMBAT_LOG_EVENT_UNFILTERED"
+  dRTracking:SetScript("OnEvent", function()
+    dispatchCombatLog(BattleGroundEnemies)
   end)
+
+  function Data.UpdateCombatLogDRRegistration()
+    local shouldRegister = shouldTrackCombatLog(BattleGroundEnemies) and BattleGroundEnemies:IsInPvPInstance()
+    local registered = dRTracking:IsEventRegistered(combatLogEvent)
+    if shouldRegister and not registered then
+      dRTracking:RegisterEvent(combatLogEvent)
+    elseif registered and not shouldRegister then
+      dRTracking:UnregisterEvent(combatLogEvent)
+    end
+  end
 end
 
 local arenaDrBorderPieces = {
@@ -495,7 +501,6 @@ local function createNewDrFrame(playerButton, container)
   drFrame.ApplyChildFrameSettings = function(self)
     self.Cooldown:ApplyCooldownSettings(container.config.Cooldown, true, { 0, 0, 0, 0.5 })
     self:SetDisplayType()
-
     if self.input and self.input.arenaSource then
       applyArenaDrFrameSettings(self)
       copyArenaDrDisplay(self, self.input.arenaSource)
@@ -610,9 +615,7 @@ local function pollLoCForUnit(container, unitToken)
           local input = container:FindInputByAttribute("drCat", catKey)
 
           if not container.locActiveCategories[catKey] then
-
             if not input then
-
               container:NewInput({
                 drCat = catKey,
                 status = 1,
@@ -622,17 +625,14 @@ local function pollLoCForUnit(container, unitToken)
               })
               container:Display()
             else
-
               if input.status < 2 then
                 input.status = input.status + 1
                 input.startTime = GetTime()
                 input.duration = 16
-
                 container:Display()
               end
             end
           end
-
         end
       end
     end
@@ -670,7 +670,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     else
       self:SetAlpha(0)
     end
-
     self:Show()
   end
 
@@ -745,7 +744,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     end
 
     if isImmune then
-
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -753,7 +751,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     elseif showCountdown then
-
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -761,7 +758,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     else
-
       if input and inputIdx then
         self:RemoveFromInput(inputIdx)
         self:Display()
@@ -773,7 +769,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
   end
 
   function container:PeriodicUpdate(unitID)
-    if isMopClassic or unitID == "player" then
+    if UsesCombatLogDR or unitID == "player" then
       return
     end
     if (IsRetail and GetArenaOpponentIndex(playerButton)) then
@@ -782,7 +778,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     if self.diminishEventReceived then
       return
     end
-
     if BattleGroundEnemies.states.real.isInBattleground then
       return
     end
@@ -832,8 +827,8 @@ function dRTracking:AttachToPlayerButton(playerButton)
     self:Reset()
   end
 
-  local testIcons = isMopClassic and mopDRPreview or {}
-  if not isMopClassic then
+  local testIcons = UsesCombatLogDR and classicDRPreview or {}
+  if not UsesCombatLogDR then
     for key, info in pairs(categoryKeyToInfo) do
       testIcons[key] = info.icon
     end
@@ -860,7 +855,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     if not playerButton.PlayerIsEnemy then
       return
     end
-    if (BattleGroundEnemies.Testmode.PlayerCountTestmode or 5) > 5 then
+    if not HasBattlegroundDR and (BattleGroundEnemies.Testmode.PlayerCountTestmode or 5) > 5 then
       if #self.inputs > 0 then
         self:Reset()
       end
@@ -876,7 +871,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
     local catKey = testCategories[math.random(1, #testCategories)]
     local input, inputIdx = self:FindInputByAttribute("drCat", catKey)
     if input then
-
       if input.status >= maxApplications then
         if inputIdx then
           self:RemoveFromInput(inputIdx)
@@ -887,7 +881,6 @@ function dRTracking:AttachToPlayerButton(playerButton)
         input.duration = 16
       end
     else
-
       if #self.inputs < TEST_MAX_ICONS then
         self:NewInput({
           drCat = catKey,

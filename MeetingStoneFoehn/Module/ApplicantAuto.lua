@@ -118,6 +118,52 @@ local function ListingMaxPlayers(activity)
     return numAllowed
 end
 
+-- “任务”分类（GROUP_FINDER_CATEGORY 1，创建页选具体任务活动就在这个分类下）。
+local QUEST_CATEGORY = 1
+
+-- 是不是任务挂牌：带questID的（任务追踪栏找组、浏览页“按任务建队”），或者活动本身在“任务”分类里
+-- （创建页手动选的具体任务活动，挂牌不带questID）。两种挂牌的上限都是40，但队伍还是小队时，
+-- 小队占满5人那一下服务端就按“人数到上限”撤牌（351.回复 §1），所以都要在小队满5之前转团。
+-- 读到secret按不是算（不比较）。
+local function IsQuestListing(activity)
+    if not activity then
+        return false
+    end
+    if activity.GetQuestID and activity:GetQuestID() ~= nil then
+        return true
+    end
+    local activityID = activity:GetActivityID()
+    if not activityID or issecretvalue(activityID) then
+        return false
+    end
+    local info = GetActivityInfo(activityID)
+    if not info or (type(canaccesstable) == 'function' and not canaccesstable(info)) then
+        return false
+    end
+    local category = info.categoryID
+    return not issecretvalue(category) and category == QUEST_CATEGORY
+end
+
+-- 任务挂牌（上限大于5）、还在小队里：占位最多到几人就得先转团。普通挂牌小队能满5，任务挂牌只能到4
+-- （第5个的邀请要等转好团再发）。不是任务挂牌、已经是团队、眼下转不了团（单人、受限、任务同步、官方不允许）返回nil：
+-- 转不了就照普通队伍走，压着第5个也没用。战斗不算“转不了”：压着，脱战再转。
+-- 手动邀请（ApplicantPanel:Invite）、自动邀请、创建面板（重挂前转团）都用它，判据只放这一处。
+function ApplicantAuto:QuestPartyLimit(activity)
+    activity = activity or CurrentActivity:GetActive()
+    if self:PartyConvertible(true) and self:IsBigQuestListing(activity) then
+        return MAX_PARTY_MEMBERS
+    end
+end
+
+-- 任务挂牌且上限大于5（小队装不下，得是团队才能到上限）。activity可以是当前挂牌，也可以是创建面板正要挂的那份。
+function ApplicantAuto:IsBigQuestListing(activity)
+    if not IsQuestListing(activity) then
+        return false
+    end
+    local numAllowed = ListingMaxPlayers(activity)
+    return numAllowed ~= nil and numAllowed > MAX_PARTY_MEMBERS + 1
+end
+
 -- 挂牌开着暴雪自己的“自动接受”（服务端有人申请就直接拉进队）。读不到（secret）按没开算。
 local function NativeAutoAccept()
     local entry = C_LFGList.GetActiveEntryInfo()
@@ -202,10 +248,12 @@ function ApplicantAuto:UpdateAutoInvite()
     -- 挂牌开着暴雪“自动接受”：服务端自己拉人，集合石再邀就是两边一起拉，[N]人停止、过滤、任务队先转团再邀都管不住。
     -- 这时集合石不发邀请，只按5人规则帮着转团（占位把暴雪在路上的人也算上），并提示用户点一下就能接管；
     -- 接管＝创建/更新活动、勾“自动邀请”时把自动接受关掉（CreatePanel），改挂牌是受限操作，只能在点击里做。
+    -- 任务挂牌占位到4就转（服务端拉的人不归我们压，只能更早转），普通挂牌到5。
     if NativeAutoAccept() then
         self:NotifyNativeAutoAccept()
+        local partyCap = self:QuestPartyLimit(activity) or MAX_PARTY_MEMBERS + 1
         if not keepParty and not IsInRaid(LE_PARTY_CATEGORY_HOME) and numAllowed > MAX_PARTY_MEMBERS + 1
-            and ApplicantPanel:GroupSize() + numInvited + NativePendingMembers() >= MAX_PARTY_MEMBERS + 1 then
+            and ApplicantPanel:GroupSize() + numInvited + NativePendingMembers() >= partyCap then
             self:ConvertToRaid()
         end
         return
@@ -227,10 +275,10 @@ function ApplicantAuto:UpdateAutoInvite()
         partyFree = MAX_PARTY_MEMBERS + 1 - ApplicantPanel:GroupSize() - numInvited - pendingCount
     end
     local wantRaid = false
-    -- 任务队 4 人 + 第 5 个时先转团再邀，避免第 5 个人填满挂牌；普通队伍仍按第 5 个人填满后转团。
-    -- 战斗里忽略“战斗”这一条，仍然压着第 5 个，脱战后补转；转不了（任务同步等）就照普通队伍邀。
-    local questGroup = not keepParty and inParty and numAllowed > MAX_PARTY_MEMBERS + 1
-        and activity.GetQuestID and activity:GetQuestID() ~= nil and self:CanConvertToRaid(true)
+    -- 任务挂牌（带questID的、或“任务”分类里的活动）：会让小队占满5人的邀请先压着，先转团再邀；
+    -- 占位到4就转（队里有人用聊天邀人、暴雪拉人也来不及填满小队）。普通队伍仍按第5个人填满后转团。
+    -- 战斗里忽略“战斗”这一条，仍然压着第5个，脱战后补转；转不了（任务同步等）就照普通队伍邀。
+    local questGroup = not keepParty and self:QuestPartyLimit(activity) ~= nil
 
     local sent = 0
     for _, id in ipairs(applicants) do
@@ -260,10 +308,10 @@ function ApplicantAuto:UpdateAutoInvite()
         end
     end
 
-    -- 小队满5就转团。
-    -- 牌子上限不超过5人（地下城/任务）的不转，那种牌子占位到5时上面已经因为没空位返回了。
+    -- 小队满5就转团；任务挂牌占位到4就转（partyFree只剩1）。
+    -- 牌子上限不超过5人（地下城等）的不转，那种牌子占位到5时上面已经因为没空位返回了。
     if not keepParty and inParty and numAllowed > MAX_PARTY_MEMBERS + 1
-        and (wantRaid or partyFree <= 0) then
+        and (wantRaid or partyFree <= 0 or (questGroup and partyFree <= 1)) then
         self:ConvertToRaid()
     end
 
@@ -353,6 +401,12 @@ function ApplicantAuto:CanConvertToRaid(ignoreCombat)
     if not category or NO_AUTO_CONVERT_CATEGORY[category] then
         return false
     end
+    return self:PartyConvertible(ignoreCombat)
+end
+
+-- 不看挂牌，只看队伍眼下能不能转成团队：在小队里、不受限、官方允许、没开任务同步；ignoreCombat为假时战斗中也算不能。
+-- 创建面板重挂前转团时还没有挂牌，用的就是这一半。
+function ApplicantAuto:PartyConvertible(ignoreCombat)
     if not ignoreCombat and InCombatLockdown and InCombatLockdown() then
         return false
     end
@@ -360,6 +414,7 @@ function ApplicantAuto:CanConvertToRaid(ignoreCombat)
         and not Restriction:IsRestricted()
         and C_PartyInfo.AllowedToDoPartyConversion and C_PartyInfo.AllowedToDoPartyConversion(true)
         and not (C_QuestSession and C_QuestSession.Exists())
+        and true or false
 end
 
 -- 小队满5或有人塞不进小队时转团。不弹框、不提示，转不成就等下一次。

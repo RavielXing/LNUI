@@ -5,7 +5,6 @@ if PawnLocal.ThousandsSeparator == "NBSP" then PawnLocal.ThousandsSeparator = "\
 local Key, Value
 local NumberExpandedPattern = "(-?[%%d%%., ]+)"
 if LARGE_NUMBER_SEPERATOR == "-" then
-
 	NumberExpandedPattern = "(-?[%%d%%., %-]+)"
 end
 for Key, Value in pairs(L) do
@@ -25,8 +24,8 @@ PawnKillLines =
 	"^ \n$",
 	" %(%d+/%d+%)$",
 	"（%d+/%d+）$",
+	"^|cffffd100If equipped:",
 }
-
 if MI_LightBlue and MI_TXT_DROPPED_BY then
 	tinsert(PawnKillLines, "^" .. MI_LightBlue .. MI_TXT_DROPPED_BY)
 end
@@ -48,7 +47,6 @@ PawnNormalizationRegexes =
 
 PawnRegexes =
 {
-
 	{L.HaventCollectedAppearance},
 	{"^" .. PawnGameConstantUnwrapped(SELL_PRICE) .. ":"},
 	{PawnGameConstant(ITEM_QUALITY0_DESC)},

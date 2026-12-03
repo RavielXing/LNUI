@@ -1,9 +1,9 @@
-
+---@class Cell
 local Cell = select(2, ...)
 local L = Cell.L
-
+---@class CellFuncs
 local F = Cell.funcs
-
+---@type CellIndicatorFuncs
 local I = Cell.iFuncs
 
 Cell.vars.playerFaction = UnitFactionGroup("player")
@@ -1220,7 +1220,7 @@ end
 -- 參數：
 --   curve      既有的 ColorCurve 物件（會先 ClearPoints 再重填）
 --   mode       barColor[1] / lossColor[1]。threshold1/2/3 走三段, 其餘一律整條同色
-
+--   c          colorThresholds / colorThresholdsLoss：{c1, c2, c3, lowBound, highBound, gradient}
 --              （第 6 欄 true ＝漸層。F.ColorThreshold 的參數名 useThresholdColor 語意是反的）
 --   cr,cg,cb   threshold 模式下是該單位的職業色（明文）；其餘模式下就是整條的顏色
 --   isLoss     損失血量那條。threshold2/3 的職業色在 loss 是落在低段, 在 bar 是落在高段

@@ -141,7 +141,6 @@ local function bind(control)
 end
 
 local function release(control)
-
     control.EditBoxFrame:GetEditBox():ClearFocus()
     Addon:HideControlTooltip(control)
 

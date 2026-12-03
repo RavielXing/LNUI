@@ -1,5 +1,5 @@
 <Ui>
-
+  <!--XXX: Modified InputBoxTemplate as the LargeInputBoxTemplate textures don't exist in BCC -->
 	<EditBox name="AuctionatorRetailImportLargeInputBoxTemplate" inherits="InputBoxScriptTemplate" virtual="true">
     <Scripts>
       <OnTabPressed function="AuctionatorRetailImportEditBox_OnTabPressed"/>

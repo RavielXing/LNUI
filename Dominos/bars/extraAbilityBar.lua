@@ -123,7 +123,6 @@ function ExtraAbilityBarModule:OnFirstLoad()
     if ExtraAbilityContainer then
         self:ClaimExtraAbilityContainer()
     else
-
         ExtraActionBarFrame.ignoreFramePositionManager = true
     end
 
@@ -149,7 +148,6 @@ function ExtraAbilityBarModule:ClaimExtraAbilityContainer()
 end
 
 function ExtraAbilityBarModule:ClaimZoneAbilityFrame()
-
     if ZoneAbilityFrame.UpdateDisplayedZoneAbilities then
         hooksecurefunc(ZoneAbilityFrame, 'UpdateDisplayedZoneAbilities', function()
             if bar and not bar:ShowingBlizzardTexture() then

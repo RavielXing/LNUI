@@ -1,24 +1,31 @@
+
 local function GetAuctionHouseItemLink(auctionHouseButton)
+
     local rowData = auctionHouseButton.rowData
     if rowData then
         if rowData.appearanceLink then
+
             local sourceID = string.match(rowData.appearanceLink, ".*transmogappearance:?(%d*)|.*")
             if sourceID then
                 return CanIMogIt:GetItemLinkFromSourceID(sourceID)
             else
+
                 return
             end
         elseif rowData.itemKey.battlePetSpeciesID ~= 0 then
+
             local name = C_PetJournal.GetPetInfoBySpeciesID(rowData.itemKey.battlePetSpeciesID)
             if name == nil then return end
             local petID = C_PetJournal.FindPetIDByName(name)
             if petID == nil then return end
             return "|Hbattlepet:".. petID .."|h"
         else
+
             local itemKey = rowData.itemKey
             return "|Hitem:".. itemKey.itemID .."|h"
         end
     else
+
         return
     end
 end
@@ -35,6 +42,7 @@ function AuctionHouseFrame_CIMIUpdateIcon(self)
     local itemLink = GetAuctionHouseItemLink(button)
 
     if itemLink == nil then
+
         CIMI_SetIcon(self, AuctionHouseFrame_CIMIUpdateIcon, CanIMogIt.CANNOT_DETERMINE, CanIMogIt.CANNOT_DETERMINE)
     else
         CIMI_SetIcon(self, AuctionHouseFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
@@ -42,6 +50,7 @@ function AuctionHouseFrame_CIMIUpdateIcon(self)
 end
 
 function AuctionHouseFrame_CIMIOnValueChanged(_, elapsed)
+
     if not CanIMogIt.FrameShouldUpdate("AuctionHouseOverlay", elapsed or 1) then return end
     local scrollBox = _G["AuctionHouseFrame"].BrowseResultsFrame.ItemList.ScrollBox
     local buttons = scrollBox:GetFrames()

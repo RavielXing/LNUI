@@ -1,5 +1,7 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
+---@type Frame
 addonTable.Display.GlowMixin = {}
 
 function addonTable.Display.GlowMixin:OnLoad()

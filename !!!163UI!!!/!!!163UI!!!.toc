@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][管理]|r !!!163UI!!!
-## Title-zhCN:|cff19CCF9[LNui][管理]|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r
-## Title-zhTW:|cff19CCF9[LNui][管理]|r |cff19CCF9老|cffffb300農|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r !!!163UI!!!
+## Title-zhCN:|cff19CCF9[老农整合包]|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r
+## Title-zhTW:|cff19CCF9[老農整合包]|r |cff19CCF9老|cffffb300農|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\!!!163UI!!!\Textures\UI2-logo
-## Category: 管理
-## Category-zhCN: 管理
-## Category-zhTW: 管理
+## Category: 管理工具
+## Category-zhCN: 管理工具
+## Category-zhTW: 管理工具
 ## Author: warbaby(爱不易)
 ## SavedVariables: U1DBG, UI163ConflictDB
 ## SavedVariablesPerCharacter: U1DB

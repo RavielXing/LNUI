@@ -1,14 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][地图]|r Wrath of the Lich King
-## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图标记- 巫妖王之怒
-## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記- 巫妖王之怒
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Wrath of the Lich King
+## Title-zhCN:|cff19CCF9[老农整合包]|r 地图标记- 巫妖王之怒
+## Title-zhTW:|cff19CCF9[老農整合包]|r 地圖標記- 巫妖王之怒
 ## X-Vendor: LNui
 ## IconTexture: 630787
 ## DefaultState: Disabled
-## Category: 地图
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
-## Version: 173
+## Category: 地图任务
+## Category-zhCN: 地图任务
+## Category-zhTW: 地圖任務
+## Version: 177
 ## Notes: Wrath of the Lich King Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

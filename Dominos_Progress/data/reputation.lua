@@ -55,7 +55,6 @@ if not GetWatchedFactionInfo then
 end
 
 local Reputation = {
-
 	tintsStockArt = Dominos:IsGameType("forever")
 }
 

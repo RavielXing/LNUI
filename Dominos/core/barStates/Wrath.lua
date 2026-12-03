@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 Addon.BarStates:LoadClass{

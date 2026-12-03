@@ -1,14 +1,14 @@
-﻿## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][物品]|r Pawn
-## Title-zhCN:|cff19CCF9[LNui][物品]|r 装备比较评分
-## Title-zhTW:|cff19CCF9[LNui][物品]|r 裝備比較評分
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Pawn
+## Title-zhCN:|cff19CCF9[老农整合包]|r 装备比较评分
+## Title-zhTW:|cff19CCF9[老農整合包]|r 裝備比較評分
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Pawn\Textures\PawnIcon
 ## DefaultState: Disabled
-## Category: 物品
-## Category-zhCN: 物品
-## Category-zhTW: 物品
-## Version: 2.14.8
+## Category: 物品装备
+## Category-zhCN: 物品装备
+## Category-zhTW: 物品裝備
+## Version: 2.14.11
 ## Notes: Pawn helps you compare items and find upgrades.
 ## OptionalDependencies: Ace3, ArkInventoryRules, AtlasLoot, EQCompare, EquipCompare, LinkWrangler, MobInfo2, MultiTips, Outfitter
 ## SavedVariables: PawnCommon

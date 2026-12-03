@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -340,6 +341,7 @@ tws.nodes[54572038] = SecretsOfAzeroth({
         77282,
         78201
     },
+    questAny = true,
     questDeps = 77521,
     playerHasItem = {208135},
     rewards = {

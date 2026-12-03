@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -25,33 +26,29 @@ local Vultros = Class('vultros', Rare, {
     fgroup = 'vultros',
     rewards = {
         Transmog({item = 115348, type = L['cloak']}),
-        Transmog({item = 115349, type = L['dagger']}),
-        Transmog({item = 68743, type = L['cloak']})
-    }
+        Transmog({item = 115349, type = L['dagger']})
+    },
+    pois = {POI({54602460, 49602780, 49003520, 56403520})}
 })
 
 map.nodes[57601940] = Vultros()
-map.nodes[54602460] = Vultros()
-map.nodes[49602780] = Vultros()
-map.nodes[49003520] = Vultros()
-map.nodes[56403520] = Vultros()
 
 local Marisa = Class('marisa', Rare, {
     id = 599,
     fgroup = 'marisa',
+    location = '{map:55}',
     rewards = {
         Transmog({item = 4660, type = L['cloth']}),
         Transmog({item = 3019, type = L['cloth']})
-    }
+    },
+    pois = {POI({37605640, 56047070})}
 })
 
-deadmines.nodes[52805460] = Marisa({parent = map.id})
-deadmines.nodes[37605640] = Marisa()
-deadmines.nodes[56047070] = Marisa()
+deadmines.nodes[52805460] = Marisa({parent = {id = map.id, pois = {}}})
 
 map.nodes[42607660] = Rare({
     id = 596,
-    note = 'in deadmines',
+    location = '{map:55}',
     rewards = {
         Transmog({item = 3902, type = L['staff']}),
         Transmog({item = 1933, type = L['staff']})
@@ -97,26 +94,18 @@ local Reaper = Class('Reaper', Rare, {
     id = 573,
     fgroup = 'reaper',
     rewards = {
-        Transmog({item = 4434, type = L['cloth']}),
-        Transmog({item = 6267, type = L['cloth']}),
-        Transmog({item = 6269, type = L['leather']}),
-        Transmog({item = 6337, type = L['mail']})
-    }
+        Transmog({item = 4434, type = L['cloth']})
+    },
+    pois = {POI({44403520, 55003180, 63206040})}
 })
 
 map.nodes[38805160] = Reaper()
-map.nodes[44403520] = Reaper()
-map.nodes[55003180] = Reaper()
-map.nodes[63206040] = Reaper()
 
 map.nodes[28877465] = Rare({
     id = 520,
     rewards = {
         Transmog({item = 6179, type = L['cloak']}),
-        Transmog({item = 2235, type = L['dagger']}),
-        Transmog({item = 9786, type = L['cloak']}),
-        Transmog({item = 9763, type = L['mail']}),
-        Transmog({item = 9756, type = L['leather']})
+        Transmog({item = 2235, type = L['dagger']})
     },
     pois = {
         ns.poi.Path({

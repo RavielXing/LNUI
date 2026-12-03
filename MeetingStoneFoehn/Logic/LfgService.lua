@@ -23,6 +23,8 @@ function LfgService:OnInitialize()
     self.pendingUpdates = {}
     -- 搜索在途时到的单条更新先记在这，见LFG_LIST_SEARCH_RESULT_UPDATED_BUCKET。
     self.deferredUpdates = {}
+    -- 聊天锁里（首领战）到的单条更新先记在这，锁解除时补读，见OnDataLockReleased。
+    self.lockedUpdates = {}
     -- 最近一次收下的整轮结果里有哪些ID（含申请），单条更新靠它判断一条不在列表里的队伍该不该补进来。
     self.roundResultIds = {}
 
@@ -60,10 +62,61 @@ function LfgService:OnInitialize()
     self:RegisterEvent('PLAYER_ENTERING_WORLD', 'BumpGroupGeneration')
     self:RegisterEvent('FRIENDLIST_UPDATE', 'BumpGroupGeneration')
     self:RegisterEvent('BN_FRIEND_LIST_SIZE_CHANGED', 'BumpGroupGeneration')
+
+    -- 自己队伍的partyGUID（见IsOwnParty）。进组/组建带新GUID，离组清掉。
+    self:RegisterEvent('GROUP_JOINED', 'OnOwnPartyChanged')
+    self:RegisterEvent('GROUP_FORMED', 'OnOwnPartyChanged')
+    self:RegisterEvent('GROUP_LEFT', 'OnOwnPartyChanged')
+
+    self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED', 'OnDataLockReleased')
 end
 
 function LfgService:BumpGroupGeneration()
     self.groupGeneration = (self.groupGeneration or 0) + 1
+end
+
+-- 自己队伍的partyGUID：受限地图（地下城/团本的通讯限制、首领战、大秘境）里队长名、UnitIsUnit、UnitInRaid都可能是secret，
+-- 按名字认不出“自己开的/自己在的队”；搜索结果的partyGUID官方标了NeverSecret，拿它跟自己队伍的GUID比，唯一到那一支队。
+-- 两个来源分开存，谁对上都算：
+--   eventGUID：GROUP_JOINED/GROUP_FORMED带的（只认家园队伍分类），离组清；
+--   learnedGUID：能判出来时学的，搜索结果hasSelf读到true、或按名字（非secret）判出自己/同队的那条结果的partyGUID。
+-- 换队（进组/组建/离组）两份一起作废，学的那份只在跟新GUID相同时留着；/reload后两份都是空的，等下一次能判出来时再学。
+-- 只比字符串，不建表、不问暴雪，过滤和排序热路径上每次两次比较。
+function LfgService:OnOwnPartyChanged(event, category, partyGUID)
+    if category ~= nil and (issecretvalue(category) or category ~= LE_PARTY_CATEGORY_HOME) then
+        return
+    end
+    if issecretvalue(partyGUID) or type(partyGUID) ~= 'string' or partyGUID == '' then
+        partyGUID = nil
+    end
+    if event == 'GROUP_LEFT' then
+        self.eventGUID, self.learnedGUID = nil, nil
+    else
+        self.eventGUID = partyGUID
+        if self.learnedGUID ~= partyGUID then
+            self.learnedGUID = nil
+        end
+    end
+    self:BumpGroupGeneration()
+end
+
+function LfgService:IsOwnParty(guid)
+    return guid ~= nil and (guid == self.eventGUID or guid == self.learnedGUID)
+end
+
+-- guid是搜索结果的partyGUID（Activity:Update只存非secret的非空串）。
+function LfgService:LearnOwnParty(guid)
+    if guid and guid ~= self.learnedGUID then
+        self.learnedGUID = guid
+    end
+end
+
+-- hasSelf读到false、GUID却是学来的那份：学的那份过时了（多半是离组事件没来），丢掉，别把旧队一直当自己。
+-- 进组事件带的那份不动：那是暴雪当场给的。
+function LfgService:ForgetOwnParty(guid)
+    if guid and guid == self.learnedGUID then
+        self.learnedGUID = nil
+    end
 end
 
 -- 只认对方拒绝（declined），跟GroupFilter.IsDeclinedHidden同一口径；满员、撤牌被拒不算。
@@ -184,7 +237,7 @@ function LfgService:UpdateActivity(id)
                 self.perf.rosterSkip = self.perf.rosterSkip + 1
             end
             -- 只要这次读到了、成员版本号没换，就可能是同职业同职责换人。
-            -- 不能只在 shown=false 时记：这次同时改了标题/评分/申请状态的话，shown 为真也照样没有换号。
+            -- 不能只在shown=false时记：这次同时改了标题/评分/申请状态的话，shown 为真也照样没有换号。
             if activity:GetRosterVersion() == oldRoster then
                 self.rosterSuspects[activity] = true
             end
@@ -193,11 +246,14 @@ function LfgService:UpdateActivity(id)
             self.perf.removed = self.perf.removed + 1
             self:RemoveActivity(id)
         elseif itemLevelWasValid and not activity:IsItemLevelValid()
-            and not (activity:IsApplication() and not activity:IsApplicationFinished()) then
+            and not (activity:IsApplication() and not activity:IsApplicationFinished())
+            and not activity:IsSelf() and not activity:IsInActivity() then
             -- 队伍把装等要求提到了自己之上：服务端下一轮就不会再给它（手动刷新后它就不在了），这里提前拿掉，
             -- 跟刷新后的样子一致。记成已删除，这一轮里它后面的更新不会再把它加回来。
             -- 只认“从够变成不够”：本来就不够、却在整轮结果里的队伍（PvP装等口径不同之类）保持原样。
             -- 正在申请的不动，申请状态还要显示。
+            -- 自己开的、自己在的队也不动：队长提了要求、或自己换装掉了装等，这支队还是自己的队，不是“申请不了的别人的队”；
+            -- 拿掉了自己的队就从列表里消失。下次整轮搜索服务端给不给是服务端的事，这里不提前替它拿。
             self.perf.removed = self.perf.removed + 1
             self:RemoveActivity(id)
         elseif shown then
@@ -273,13 +329,23 @@ end
 -- reason只有失败事件才有，收到结果时是nil。
 function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     -- 大秘境里队伍信息是secret，整轮都不收，列表冻在上一次的样子，离开后再重搜（见Restriction.lua）。
-    -- 其他场景放开，个别读不到的字段由Activity自己按secret判断跳过。
     if Restriction:IsRestricted() then
         self.skippedFullList = true
         -- 离开受限时面板关着就不会补搜，记成脏的，下次打开面板时MEETINGSTONE_OPEN会重搜。
         self.dirty = true
         -- 这轮结果不收了，搜索也就不算还在进行。
         self:AbortSearch()
+        return
+    end
+
+    -- 首领战/PvP对局里的聊天锁：这轮的活动ID、队长名都是secret，新行一条都建不起来，
+    -- 收下去只会把上一轮清空（自己的队也跟着没）。冻住列表，锁解除时按skippedFullList补搜；
+    -- 结果消息照发，不然界面上那次搜索一直转圈（大秘境那边有受限提示兜着，这里没有）。
+    if Restriction:IsDataLocked() then
+        self.skippedFullList = true
+        self.dirty = true
+        self:AbortSearch()
+        self:SendMessage('MEETINGSTONE_ACTIVITIES_RESULT_RECEIVED', event == 'LFG_LIST_SEARCH_FAILED', reason)
         return
     end
 
@@ -291,6 +357,7 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     -- 上一轮攒下的待更新项作废，搜索在途时记下的也一样：整轮重建会按现在的状态全部重读。
     table.wipe(self.pendingUpdates)
     table.wipe(self.deferredUpdates)
+    table.wipe(self.lockedUpdates)
     if self.drainFrame then
         self.drainFrame:Hide()
     end
@@ -330,15 +397,8 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
         end
     end
 
-    -- 聊天锁里（首领战、PvP对局）收到的这轮是残缺的：读不到的新队伍被丢掉，池里的旧对象停在旧值。
-    -- 跟大秘境里一样记skippedFullList，锁解除时浏览页按当前选择补搜一次；面板关着就记脏，下次打开时重搜。
-    -- 锁外收全了就销掉，之后的锁解除不凭空再搜。
-    if Restriction:IsDataLocked() then
-        self.skippedFullList = true
-        self.dirty = true
-    else
-        self.skippedFullList = nil
-    end
+    -- 走到这里就是锁外收全了一轮（锁里那轮在上面整轮跳过、记了skippedFullList）：销掉，之后的锁解除不凭空再搜。
+    self.skippedFullList = nil
 
     self:SendMessage('MEETINGSTONE_ACTIVITIES_COUNT_UPDATED', self:GetActivityCount())
     self:SendMessage('MEETINGSTONE_ACTIVITIES_RESULT_RECEIVED', event == 'LFG_LIST_SEARCH_FAILED', reason)
@@ -346,6 +406,15 @@ end
 
 function LfgService:LFG_LIST_SEARCH_RESULT_UPDATED_BUCKET(results)
     if Restriction:IsRestricted() then
+        return
+    end
+    -- 锁里单条更新读到的也是残缺数据（队长名变nil），整轮都冻了，单条也别动；但要记下来，锁解除时补读。
+    -- 这个分桶也接申请状态变化（被拒、受邀、超时），丢了的话锁里没搜过就没有整轮重建兜着，行上一直停在旧状态。
+    if Restriction:IsDataLocked() then
+        local locked = self.lockedUpdates
+        for id in pairs(results) do
+            locked[id] = true
+        end
         return
     end
     -- 搜索进行中先记下不处理：结果收完会整轮重建，到时作废；搜索被放弃时没有重建，由AbortSearch补刷。
@@ -377,8 +446,18 @@ function LfgService:StartUpdateDrain()
         frame:Hide()
         self.drainFrame = frame
         frame:SetScript('OnUpdate', function()
-            -- 进了大秘境就停手，剩下的等出来后再按新结果重来。
+            -- 进了大秘境就停手，剩下的等出来后按新结果重来。
             if Restriction:IsRestricted() then
+                table.wipe(self.pendingUpdates)
+                frame:Hide()
+                return
+            end
+            -- 聊天锁开了（首领战）也停手，没处理的挪去锁里那份，解锁后补读（见OnDataLockReleased）。
+            if Restriction:IsDataLocked() then
+                local locked = self.lockedUpdates
+                for id in pairs(self.pendingUpdates) do
+                    locked[id] = true
+                end
                 table.wipe(self.pendingUpdates)
                 frame:Hide()
                 return
@@ -404,6 +483,23 @@ function LfgService:StartUpdateDrain()
     end
     if not frame:IsShown() then
         frame:Show()
+    end
+end
+
+-- 聊天锁解除（Restriction只在大秘境没冻着时发）：锁里攒下的单条更新按现在的数据补读一遍。
+-- 搜索在途就并进在途那份，结果到了整轮重建会作废它们，被放弃时AbortSearch补刷。
+function LfgService:OnDataLockReleased()
+    local locked = self.lockedUpdates
+    if next(locked) == nil then
+        return
+    end
+    local target = self.inSearch and self.deferredUpdates or self.pendingUpdates
+    for id in pairs(locked) do
+        target[id] = true
+    end
+    table.wipe(locked)
+    if not self.inSearch then
+        self:StartUpdateDrain()
     end
 end
 

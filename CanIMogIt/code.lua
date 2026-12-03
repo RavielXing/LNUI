@@ -1,3 +1,4 @@
+
 local L = CanIMogIt.L
 
 CanIMogIt.DressUpModel = CreateFrame('DressUpModel')
@@ -142,8 +143,10 @@ local unknownTexts = {
 
 local exceptionItems = {
     [HEAD] = {
+
         [133320] = CanIMogIt.NOT_TRANSMOGABLE,
         [112450] = CanIMogIt.NOT_TRANSMOGABLE,
+
     },
     [SHOULDER] = {
         [119556] = CanIMogIt.NOT_TRANSMOGABLE,
@@ -178,6 +181,7 @@ local exceptionItems = {
         [162809] = CanIMogIt.NOT_TRANSMOGABLE,
     },
     [CLOAK] = {
+
         [112462] = CanIMogIt.NOT_TRANSMOGABLE,
     },
     [WEAPON] = {},
@@ -189,12 +193,15 @@ local exceptionItems = {
     [WEAPON_OFF_HAND] = {},
     [HOLDABLE] = {},
     [TABARD] = {
+
     },
 }
 
 CanIMogIt.Utils = {}
 
 function CanIMogIt.Utils.pairsByKeys (t, f)
+
+    -- Why is it not a built in function? ¯\_(ツ)_/¯
     local a = {}
     for n in pairs(t) do table.insert(a, n) end
         table.sort(a, f)
@@ -209,6 +216,7 @@ function CanIMogIt.Utils.pairsByKeys (t, f)
 end
 
 function CanIMogIt.Utils.copyTable (t)
+
     if type(t) ~= "table" then return t end
     local target = {}
     for k, v in pairs(t) do target[k] = v end
@@ -216,6 +224,8 @@ function CanIMogIt.Utils.copyTable (t)
 end
 
 function CanIMogIt.Utils.spairs(t, order)
+
+    -- Again, why is this not a built in function? ¯\_(ツ)_/¯
 
     local keys = {}
     for k in pairs(t) do keys[#keys+1] = k end
@@ -236,6 +246,7 @@ function CanIMogIt.Utils.spairs(t, order)
 end
 
 function CanIMogIt.Utils.strsplit(delimiter, text)
+
     local list = {}
     local pos = 1
     if string.find("", delimiter, 1) then
@@ -255,12 +266,15 @@ function CanIMogIt.Utils.strsplit(delimiter, text)
 end
 
 function CanIMogIt.Utils.tablelength(T)
+
+    -- ¯\_(ツ)_/¯
     local count = 0
     for _ in pairs(T) do count = count + 1 end
     return count
 end
 
 function CanIMogIt.Utils.GetKeys(T)
+
     local result = {}
     for key, _ in pairs(T) do
         table.insert(result, key)
@@ -269,6 +283,7 @@ function CanIMogIt.Utils.GetKeys(T)
 end
 
 function CIMI_GetVariantSets(setID)
+
     local variantSets = C_TransmogSets.GetVariantSets(setID)
     if type(variantSets) == "table" then
         return variantSets
@@ -277,8 +292,10 @@ function CIMI_GetVariantSets(setID)
 end
 
 function CanIMogIt:GetSets()
+
     C_TransmogCollection.ClearSearch(APPEARANCES_SETS_TAB)
     for i, set in pairs(C_TransmogSets.GetAllSets()) do
+
         for i, sourceID in pairs(C_TransmogSets.GetAllSourceIDs(set.setID)) do
             CanIMogIt:SetsDBAddSetItem(set, sourceID)
         end
@@ -291,6 +308,7 @@ function CanIMogIt:GetSets()
 end
 
 function CanIMogIt.GetRatio(setID)
+
     local have = 0
     local total = 0
     for _, appearance in pairs(C_TransmogSets.GetSetPrimaryAppearances(setID)) do
@@ -313,6 +331,7 @@ function CanIMogIt.GetRatioTextColor(have, total)
 end
 
 function CanIMogIt.GetRatioText(setID)
+
     local have, total = CanIMogIt.GetRatio(setID)
 
     local ratioText = CanIMogIt.GetRatioTextColor(have, total)
@@ -321,6 +340,7 @@ function CanIMogIt.GetRatioText(setID)
 end
 
 function CanIMogIt:GetSetClass(set)
+
     local playerSex = UnitSex("player")
     local className
     if playerSex == 2 then
@@ -334,6 +354,7 @@ end
 local classSetIDs = nil
 
 function CanIMogIt:CalculateSetsText(itemLink)
+
     local sourceID = CanIMogIt:GetSourceID(itemLink)
     if not sourceID then return end
     local setID = CanIMogIt:SetsDBGetSetFromSourceID(sourceID)
@@ -370,10 +391,12 @@ function CanIMogIt:CalculateSetsText(itemLink)
     elseif set.description then
         secondLineText = CanIMogIt.BLIZZARD_GREEN .. set.description .. " "
     end
+
     return CanIMogIt.WHITE .. set.name, secondLineText .. ratioText
 end
 
 function CanIMogIt:GetSetsText(itemLink)
+
     local line1, line2;
     if CanIMogIt.cache:GetSetsInfoTextValue(itemLink) then
         line1, line2 = unpack(CanIMogIt.cache:GetSetsInfoTextValue(itemLink))
@@ -395,6 +418,7 @@ function CanIMogIt.SortSets(t, a, b)
 end
 
 function CanIMogIt.GetVariantSets(setID)
+
     local variantSets = {C_TransmogSets.GetSetInfo(setID)}
     for i, variantSet in pairs(CIMI_GetVariantSets(setID)) do
         variantSets[#variantSets+1] = variantSet
@@ -403,6 +427,7 @@ function CanIMogIt.GetVariantSets(setID)
 end
 
 function CanIMogIt.GetVariantSetsTexts(variantSets)
+
     local variantSetsTexts = {}
 
     for i, variantSet in CanIMogIt.Utils.spairs(variantSets, CanIMogIt.SortSets) do
@@ -415,6 +440,14 @@ function CanIMogIt.GetVariantSetsTexts(variantSets)
 end
 
 function CanIMogIt:CalculateSetsVariantText(setID)
+    --[[
+        Given a setID, calculate the sum of all known sources for this set
+        and it's variants.
+
+        We are assuming that there are never more than 8 variants for a set.
+        If there are, we'll have to modify this to add a third row I guess?
+        Or maybe change it entirely. ¯\_(ツ)_/¯
+    ]]
 
     local variantSets = CanIMogIt.GetVariantSets(setID)
 
@@ -425,13 +458,16 @@ function CanIMogIt:CalculateSetsVariantText(setID)
     local grid = {}
 
     for i = 1, numVariants do
+
         local row = i > 4 and i - 4 or i
+
         local col = i > 4 and 1 or 2
         grid[row] = grid[row] or {}
         grid[row][col] = variantsTexts[i]
     end
 
     for i = 1, 4-(8-numVariants) do
+
         grid[i+(8-numVariants)][1] = grid[i][1]
         grid[i][1] = " "
     end
@@ -448,6 +484,7 @@ function CanIMogIt:CalculateSetsVariantText(setID)
 end
 
 function CanIMogIt:GetSetsVariantText(setID)
+
     if not setID then return end
     local line1;
     if CanIMogIt.cache:GetSetsSumRatioTextValue(setID) then
@@ -463,12 +500,15 @@ function CanIMogIt:GetSetsVariantText(setID)
 end
 
 function CanIMogIt:ResetCache()
+
     CanIMogIt.cache:Clear()
     CanIMogIt:SendMessage("ResetCache")
+
     CanIMogIt.eventFrame:ItemOverlayEvents("BAG_UPDATE_DELAYED")
 end
 
 function CanIMogIt:CalculateSourceLocationText(itemLink)
+
     local output = ""
 
     local appearanceID = CanIMogIt:GetAppearanceID(itemLink)
@@ -565,6 +605,7 @@ function CanIMogIt:IsItemKeystone(itemLink)
 end
 
 function CanIMogIt:IsReadyForCalculations(itemLink)
+
     if C_Item.GetItemInfo(itemLink)
         or CanIMogIt:IsItemKeystone(itemLink)
         or CanIMogIt:IsItemPet(itemLink) then
@@ -625,6 +666,7 @@ function CanIMogIt:IsAppearanceUsable(itemLink)
 end
 
 function CanIMogIt:IsValidAppearanceForCharacter(itemLink)
+
     if CanIMogIt:IsAppearanceUsable(itemLink) then
         return true
     else
@@ -646,6 +688,7 @@ function CanIMogIt:GetItemClassRestrictions(itemLink)
 end
 
 function CanIMogIt:GetExceptionText(itemLink)
+
     local itemID = CanIMogIt:GetItemID(itemLink)
     local slotName = CanIMogIt:GetItemSlotName(itemLink)
     if slotName == nil then return end
@@ -656,12 +699,14 @@ function CanIMogIt:GetExceptionText(itemLink)
 end
 
 function CanIMogIt:IsEquippable(itemLink)
+
     local slotName = CanIMogIt:GetItemSlotName(itemLink)
     if slotName == nil then return end
     return slotName ~= "" and slotName ~= NONEQUIP and slotName ~= BAG
 end
 
 local function OldGetSourceID(itemLink)
+
     local itemID, _, _, slotName = C_Item.GetItemInfoInstant(itemLink)
     local slots = inventorySlotsMap[slotName]
 
@@ -679,8 +724,10 @@ local function OldGetSourceID(itemLink)
         if transmogInfo and
             transmogInfo.appearanceID ~= nil and
             transmogInfo.appearanceID ~= 0 then
+
             local sourceID = transmogInfo.appearanceID
             if not CanIMogIt:IsSourceIDFromItemLink(sourceID, itemLink) then
+
                 return
             end
             CanIMogIt.cache:SetDressUpModelSource(itemLink, sourceID)
@@ -699,6 +746,7 @@ function CanIMogIt:GetSourceID(itemLink)
 end
 
 function CanIMogIt:IsSourceIDFromItemLink(sourceID, itemLink)
+
     local sourceInfo = C_TransmogCollection.GetAppearanceSourceInfo(sourceID)
     if not sourceInfo then return false end
     local sourceItemLink = sourceInfo.itemLink
@@ -711,11 +759,13 @@ function CanIMogIt:DoItemIDsMatch(itemLinkA, itemLinkB)
 end
 
 function CanIMogIt:GetAppearanceID(itemLink)
+
     local sourceID = CanIMogIt:GetSourceID(itemLink)
     return CanIMogIt:GetAppearanceIDFromSourceID(sourceID), sourceID
 end
 
 function CanIMogIt:GetAppearanceIDFromSourceID(sourceID)
+
     if sourceID ~= nil then
         local appearanceInfo = C_TransmogCollection.GetAppearanceSourceInfo(sourceID)
         return appearanceInfo.itemAppearanceID
@@ -723,6 +773,7 @@ function CanIMogIt:GetAppearanceIDFromSourceID(sourceID)
 end
 
 function CanIMogIt:PlayerKnowsTransmog(itemLink)
+
     if itemLink == nil then return end
     local appearanceID = CanIMogIt:GetAppearanceID(itemLink)
     if appearanceID == nil then return false end
@@ -745,6 +796,7 @@ function CanIMogIt:PlayerKnowsTransmog(itemLink)
 end
 
 function CanIMogIt:PlayerKnowsTransmogFromItem(itemLink)
+
     local slotName = CanIMogIt:GetItemSlotName(itemLink)
     if slotName == TABARD then
         local itemID = CanIMogIt:GetItemID(itemLink)
@@ -760,6 +812,7 @@ function CanIMogIt:PlayerKnowsTransmogFromItem(itemLink)
 end
 
 function CanIMogIt:CharacterCanLearnTransmog(itemLink)
+
     local sourceID = CanIMogIt:GetSourceID(itemLink)
     if sourceID == nil then return end
     if select(2, C_TransmogCollection.PlayerCanCollectSource(sourceID)) then
@@ -784,6 +837,7 @@ function CanIMogIt:IsTransmogable(itemLink)
     end
 
     if CanIMogIt:IsItemPet(itemLink) or CanIMogIt:IsItemKeystone(itemLink) then
+
         return false
     end
 
@@ -801,14 +855,17 @@ function CanIMogIt:IsTransmogable(itemLink)
 end
 
 function CanIMogIt:TextIsKnown(text)
+
     return knownTexts[text] or false
 end
 
 function CanIMogIt:TextIsUnknown(unmodifiedText)
+
     return unknownTexts[unmodifiedText] or false
 end
 
 function CanIMogIt:PreLogicOptionsContinue(itemData)
+
     local mountCheck = CanIMogItOptions["showMountItems"] and itemData.isItemMount
     local toyCheck = CanIMogItOptions["showToyItems"] and itemData.isItemToy
     local petCheck = CanIMogItOptions["showPetItems"] and itemData.isItemPet
@@ -816,6 +873,7 @@ function CanIMogIt:PreLogicOptionsContinue(itemData)
     local decorCheck = CanIMogItOptions["showDecorItems"] and itemData.isItemDecor
 
     if CanIMogItOptions["showEquippableOnly"] and not itemData.isItemEquippable then
+
         if not (mountCheck or toyCheck or petCheck or ensembleCheck or decorCheck) then
             return false
         end
@@ -827,6 +885,7 @@ end
 function CanIMogIt:PostLogicOptionsText(text, unmodifiedText)
 
     if CanIMogItOptions["showUnknownOnly"] and not CanIMogIt:TextIsUnknown(unmodifiedText) then
+
         return "", ""
     end
 
@@ -834,6 +893,7 @@ function CanIMogIt:PostLogicOptionsText(text, unmodifiedText)
             and (unmodifiedText == CanIMogIt.NOT_TRANSMOGABLE
             or unmodifiedText == CanIMogIt.NOT_TRANSMOGABLE_BOE
             or unmodifiedText == CanIMogIt.NOT_TRANSMOGABLE_WARBOUND) then
+
         return "", ""
     end
 
@@ -845,6 +905,7 @@ function CanIMogIt:PostLogicOptionsText(text, unmodifiedText)
 end
 
 function CanIMogIt:GetAppearanceData(itemLink)
+
     local appData
 
     appData = CanIMogIt.cache:GetAppearanceDataValue(itemLink)
@@ -860,6 +921,7 @@ function CanIMogIt:GetAppearanceData(itemLink)
 end
 
 function CanIMogIt:GetItemData(itemLink)
+
     local itemData
 
     itemData = CanIMogIt.cache:GetItemDataValue(itemLink)
@@ -875,6 +937,7 @@ function CanIMogIt:GetItemData(itemLink)
 end
 
 function CanIMogIt:GetBindData(itemLink, bag, slot, tooltipData)
+
     local bindData
 
     bindData = CanIMogIt.cache:GetBindDataValue(itemLink, bag, slot)
@@ -906,6 +969,7 @@ function CanIMogIt:CalculateKey(itemLink)
 end
 
 function CanIMogIt:CalculateTooltipText(itemLink, bag, slot, tooltipData)
+
     local exception_text = CanIMogIt:GetExceptionText(itemLink)
     if exception_text then
         return exception_text, exception_text
@@ -927,23 +991,32 @@ function CanIMogIt:CalculateTooltipText(itemLink, bag, slot, tooltipData)
         if appData == nil then return end
         text, unmodifiedText = appData:CalculateBindStateText(bindData)
     elseif itemData.type == CanIMogIt.ItemTypes.Mount then
+
         text, unmodifiedText = CanIMogIt:CalculateMountText(itemLink)
     elseif itemData.type == CanIMogIt.ItemTypes.Toy then
+
         text, unmodifiedText = CanIMogIt:CalculateToyText(itemLink)
     elseif itemData.type == CanIMogIt.ItemTypes.Pet then
+
         text, unmodifiedText = CanIMogIt:CalculatePetText(itemLink)
     elseif itemData.type == CanIMogIt.ItemTypes.Ensemble then
+
         text, unmodifiedText = CanIMogIt:CalculateEnsembleText(itemLink)
     elseif itemData.type == CanIMogIt.ItemTypes.Decor then
+
         text, unmodifiedText = CanIMogIt:CalculateDecorText(itemLink)
     else
+
         if bindData.type == CanIMogIt.BindTypes.Warbound then
+
             text = CanIMogIt.NOT_TRANSMOGABLE_WARBOUND
             unmodifiedText = CanIMogIt.NOT_TRANSMOGABLE_WARBOUND
         elseif bindData.type == CanIMogIt.BindTypes.Soulbound then
+
             text = CanIMogIt.NOT_TRANSMOGABLE
             unmodifiedText = CanIMogIt.NOT_TRANSMOGABLE
         else
+
             text = CanIMogIt.NOT_TRANSMOGABLE_BOE
             unmodifiedText = CanIMogIt.NOT_TRANSMOGABLE_BOE
         end
@@ -954,12 +1027,14 @@ end
 local foundAnItemFromBags = false
 
 function CanIMogIt:GetTooltipText(itemLink, bag, slot, tooltipData)
+
     if bag and slot then
         itemLink = C_Container.GetContainerItemLink(bag, slot)
         if not itemLink then
             if foundAnItemFromBags then
                 return "", ""
             else
+
                 return nil
             end
         else
@@ -982,6 +1057,7 @@ function CanIMogIt:GetTooltipText(itemLink, bag, slot, tooltipData)
 end
 
 function CanIMogIt:GetIconText(itemLink, bag, slot)
+
     local text, unmodifiedText = CanIMogIt:GetTooltipText(itemLink, bag, slot)
     local icon
     if text ~= "" and text ~= nil then

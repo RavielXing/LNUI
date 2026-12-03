@@ -1,3 +1,4 @@
+
 local lib = LibStub:NewLibrary("LibEditModeOverride-1.0", 10)
 
 if not lib then return end

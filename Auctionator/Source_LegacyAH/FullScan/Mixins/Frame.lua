@@ -191,7 +191,7 @@ local function GetInfo(auctionInfo)
   local available = auctionInfo[3]
   local buyoutPrice = auctionInfo[10]
   local effectivePrice = buyoutPrice / available
-
+    
   return math.ceil(effectivePrice), available
 end
 

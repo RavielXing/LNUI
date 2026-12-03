@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 function addonTable.Display.Initialize()
@@ -17,10 +17,10 @@ function addonTable.Display.Initialize()
   manager:OnLoad()
 end
 
+---@class PlatynatorDisplayManager: Frame
 addonTable.Display.ManagerMixin = {}
 function addonTable.Display.ManagerMixin:OnLoad()
   self.styleIndex = 0
-  self.clickRegionPool = CreateFramePool("Frame")
 
   self.preallocatedDisplaysByIndex = {}
   self.preallocatedDisplays = {}
@@ -699,7 +699,7 @@ end
 
 function addonTable.Display.ManagerMixin:GetBaseOffset(unit)
   local offset = self.baseOffsetFriendly
-  if not UnitIsFriend("player", unit) and UnitReaction(unit, "player") ~= 4 then
+  if not UnitIsFriend("player", unit) and UnitReaction(unit, "player") ~= 4  then
     offset = self.baseOffsetEnemy
   end
   return offset

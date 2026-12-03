@@ -127,6 +127,16 @@ function Activity:GetMemberRoles()
     return Addon.FanList.GetMembers(self) or {}
 end
 
+-- 客户端顶替队伍名/说明的占位串（普通字符串，不是secret，issecretvalue拦不住），本地化下也拿全局串比：
+--   UNKNOWNOBJECT：读不到时客户端塞的（zhCN是“未知目标”，enUS是“Unknown”）；
+--   CENSORED_LFG_GROUP_NAME：暴雪自己界面给被举报队伍显示的那句（zhCN是“被标记的队伍”）。
+local PLACEHOLDER_UNKNOWN = rawget(_G, 'UNKNOWNOBJECT')
+local PLACEHOLDER_CENSORED = rawget(_G, 'CENSORED_LFG_GROUP_NAME')
+
+local function IsPlaceholder(text)
+    return text ~= nil and (text == PLACEHOLDER_UNKNOWN or text == PLACEHOLDER_CENSORED)
+end
+
 -- 战争模式标记（“活动类型”列的剑图标、提示框那行）在地下堡（121）、地下城（2）、团本（3）里不出：副本里不分战争模式相位。
 -- 两处都走这一个判断，别只改一处。分类读不到按“不是这三类”走（照旧显示），免得误藏。
 local NO_WAR_MODE_MARK_CATEGORY = { [121] = true, [2] = true, [3] = true }
@@ -249,7 +259,7 @@ local function SameScoreInfo(old, new)
         and old.bestRunLevel == new.bestRunLevel
 end
 
--- 两张成员计数表（GetSearchResultMemberCounts）一样不一样。表里有 classesByRole 这种嵌套表，
+-- 两张成员计数表（GetSearchResultMemberCounts）一样不一样。表里有classesByRole这种嵌套表，
 -- 暴雪每次现建，按引用比会永远算“变了”；逐层按值比。不建表、不拼串。
 -- 表或值是secret、或者有一边没有，就当不一样（宁可多刷一次）。
 local function SameCounts(old, new)
@@ -329,7 +339,8 @@ function Activity:Update()
     local comment = info.comment
     -- 标题被暴雪隐藏：只记“藏没藏”，原文不显示。字段可能是secret，读不到就保持上次的值。
     local censored = info.censored
-    if issecretvalue(censored) then
+    local censoredSecret = issecretvalue(censored)
+    if censoredSecret then
         censored = self:IsTitleHidden()
     else
         censored = censored == true
@@ -388,6 +399,27 @@ function Activity:Update()
     -- 读不到就按类型清掉：文本清成nil，计数和评分清成0，布尔清成false。跟Applicant:Constructor一样。
     if issecretvalue(title) then title = nil end
     if issecretvalue(comment) then comment = nil end
+    -- 锁里（首领战、PvP对局）客户端把读不到的标题和说明换成占位串，censored自己也变secret，认不出真假。
+    -- 这一轮不覆盖，保留上次的真名：整列变成占位串比留旧名更容易误导，锁解除后下一轮会刷成真名。
+    if censoredSecret then
+        title, comment = self:GetSummary(), self:GetComment()
+    elseif IsPlaceholder(title) then
+        -- censored读得到、名字却是占位串（首领战刚结束、地图还限制通讯时见过）：有旧名留旧名。
+        -- 没有旧名时：暴雪的“被标记”那句按已隐藏显示；“未知目标”照原样留着——enUS是“Unknown”，可能真有队伍叫这个，别标成被举报。
+        local oldTitle = self:GetSummary()
+        if oldTitle ~= nil then
+            title = oldTitle
+            if IsPlaceholder(comment) then
+                comment = self:GetComment()
+            end
+        elseif title == PLACEHOLDER_CENSORED then
+            title = nil
+            if IsPlaceholder(comment) then
+                comment = nil
+            end
+            censored = true
+        end
+    end
     if issecretvalue(voiceChat) then voiceChat = nil end
     if issecretvalue(iLvl) then iLvl = 0 end
     if issecretvalue(honorLevel) then honorLevel = 0 end
@@ -409,6 +441,16 @@ function Activity:Update()
     -- 队伍的GUID只给“被拒按队伍记”用（GroupFilter.IsDeclinedHidden）。同一条结果它不会变，读不到就留着上次的。
     if not issecretvalue(partyGUID) and type(partyGUID) == 'string' and partyGUID ~= '' then
         self.partyGUID = partyGUID
+    end
+    -- hasSelf：这支队里有没有自己（暴雪给的）。只拿来记/纠正自己队伍的GUID（LfgService:IsOwnParty），不存进对象：
+    -- 受限里它可能是secret，存了就是一份会过时的旧值。读到true记下这条的GUID；读到false而GUID是学来的那份，那份过时了。
+    local hasSelf = info.hasSelf
+    if not issecretvalue(hasSelf) and self.partyGUID then
+        if hasSelf == true then
+            LfgService:LearnOwnParty(self.partyGUID)
+        elseif hasSelf == false then
+            LfgService:ForgetOwnParty(self.partyGUID)
+        end
     end
 
     if not activityId then
@@ -566,7 +608,7 @@ function Activity:BaseSortHandler()
     return self._baseSortValue
 end
 
--- 浏览列表的置顶档（DataGridView:MakeSortPin来取）：正在申请的是0，钉在最上面一块，不管按哪列排、升序降序；
+-- 浏览列表的置顶档（FoehnUI列表Model.lua的ReadPin来取）：正在申请的是0，钉在最上面一块，不管按哪列排、升序降序；
 -- 其余都是1。就是状态档0那一批（见StatusSortValue），现算，不另存、不另读暴雪。
 function Activity:GetSortPin()
     return self:IsApplication() and not self:IsApplicationFinished() and 0 or 1
@@ -600,12 +642,59 @@ function Activity:UpdateSortValue()
     )
 end
 
-function Activity:IsInActivity()
-    return self:GetLeader() and IsInGroup(LE_PARTY_CATEGORY_HOME) and (UnitInRaid(self:GetLeader()) or UnitInParty(self:GetLeader()))
+-- 12.1.5的接口文档：UnitIsUnit标了SecretWhenUnitComparisonRestricted、UnitInRaid标了SecretWhenUnitIdentityRestricted，
+-- 在插件受限地图上返回值可能是secret，对secret判真假会报错（排序、过滤、图标都拿这两个判真假）。
+-- 两个判断都先按队长名判（跟以前一样）；名字读不到（受限里leaderName是secret，Update清成nil）或者判出来是secret，
+-- 才退到按partyGUID认（LfgService:IsOwnParty，GUID官方标NeverSecret，唯一到那一支队，同活动的别的队对不上）。
+-- 按名字判出“是”的那条顺手把它的GUID记成自己队伍的（LearnOwnParty），进了受限以后靠它认。
+-- 正常场景名字和两个Unit接口都读得到，走不到后半段，结果跟以前一样。
+local function Known(value)
+    if issecretvalue(value) then
+        return false
+    end
+    return value
 end
 
+-- 自己的队伍（自己开的、或自己在别人队里）：按GUID认。
+local function IsOwnPartyListing(self)
+    return LfgService:IsOwnParty(self.partyGUID)
+end
+
+function Activity:IsInActivity()
+    if not IsInGroup(LE_PARTY_CATEGORY_HOME) then
+        return false
+    end
+    local leader = self:GetLeader()
+    if leader then
+        local inRaid, inParty = UnitInRaid(leader), UnitInParty(leader)
+        local raidSecret, partySecret = issecretvalue(inRaid), issecretvalue(inParty)
+        if (not raidSecret and inRaid) or (not partySecret and inParty) then
+            LfgService:LearnOwnParty(self.partyGUID)
+            return true
+        end
+        if not raidSecret and not partySecret then
+            return false
+        end
+    end
+    return IsOwnPartyListing(self)
+end
+
+-- 自己开的：按GUID认出是自己的队伍以后，还得是自己当队长（没组队的单人挂牌也算）。
+-- UnitIsGroupLeader标了SecretWhenUnitIdentityRestricted，按定义只有非玩家控制、又不在队里的单位才secret，'player'不会；照样过一遍Known。
 function Activity:IsSelf()
-    return self:GetLeader() and UnitIsUnit(self:GetLeader(), 'player')
+    local leader = self:GetLeader()
+    if leader then
+        local isSelf = UnitIsUnit(leader, 'player')
+        if not issecretvalue(isSelf) then
+            if isSelf then
+                LfgService:LearnOwnParty(self.partyGUID)
+            end
+            return isSelf
+        end
+    end
+    return IsOwnPartyListing(self)
+        and (not IsInGroup(LE_PARTY_CATEGORY_HOME) or Known(UnitIsGroupLeader('player')))
+        and true or false
 end
 
 -- 高级过滤那几项。Boss击杀数在团队副本面板（GroupFilter.BossPasses），队长大秘境评分在大秘境面板。

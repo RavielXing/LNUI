@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local L = ns.locale
 
@@ -23,8 +24,7 @@ map.nodes[69802920] = Rare({
     location = L['in_cave'],
     rewards = {
         Transmog({item = 6198, type = L['leather']}),
-        Transmog({item = 4463, type = L['cloth']}),
-        ns.reward.Pet({item = 48124, id = 238})
+        Transmog({item = 4463, type = L['cloth']})
     },
     pois = {POI({69503560})}
 })

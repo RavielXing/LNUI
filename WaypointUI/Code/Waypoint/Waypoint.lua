@@ -989,7 +989,7 @@ local function PlayWaypointShowAudio()
         end
     end
 
-    Sound.PlaySound("Main", soundID)
+    SharedUtil:PlayWaypointSound("Main", soundID)
 end
 
 local function PlayPinpointShowAudio()
@@ -1002,7 +1002,7 @@ local function PlayPinpointShowAudio()
         end
     end
 
-    Sound.PlaySound("Main", soundID)
+    SharedUtil:PlayWaypointSound("Main", soundID)
 end
 
 do

@@ -1,13 +1,14 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][物品]|r TrinketMenu
-## Title-zhCN:|cff19CCF9[LNui][物品]|r 饰品管理
-## Title-zhTW:|cff19CCF9[LNui][物品]|r 飾品管理
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r TrinketMenu
+## Title-zhCN:|cff19CCF9[老农整合包]|r 饰品管理
+## Title-zhTW:|cff19CCF9[老農整合包]|r 飾品管理
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Jewelry_Talisman_13
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Category-zhCN: 物品
-## Category-zhTW: 物品
+## Category: 物品装备
+## Category-zhCN: 物品装备
+## Category-zhTW: 物品裝備
 ## Version: 12.0.6
 ## Author: Gello, Resike, Icewitts
 ## Notes: A lightweight addon that simplifies trinket management with an easy-to-use interface for quickly swapping and auto-rotating your trinkets.

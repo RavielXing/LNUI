@@ -5,6 +5,7 @@ local DB = KeystoneLoot.DB;
 local L = KeystoneLoot.L;
 
 local function OnTooltipSetItem(Tooltip)
+
     if (Tooltip ~= GameTooltip and Tooltip ~= ItemRefTooltip) then
         return;
     end

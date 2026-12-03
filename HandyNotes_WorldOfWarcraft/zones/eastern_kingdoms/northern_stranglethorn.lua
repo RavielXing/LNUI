@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 
 local Safari = ns.node.Safari

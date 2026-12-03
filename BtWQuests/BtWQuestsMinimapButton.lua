@@ -1,6 +1,7 @@
 local ADDON_NAME = ...
 
 local GetCursorPosition = GetCursorPosition;
+
 local cos, sin = math.cos, math.sin;
 local min, max = math.min, math.max;
 local deg, rad = math.deg, math.rad;
@@ -10,6 +11,7 @@ local atan2 = math.atan2;
 local L = BtWQuests.L;
 
 local minimapShapes = {
+
 	["ROUND"] 					= { true,  true,  true,  true},
 	["SQUARE"] 					= {false, false, false, false},
 	["CORNER-TOPLEFT"] 			= {false, false, false,  true},

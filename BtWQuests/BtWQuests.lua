@@ -132,6 +132,7 @@ local Settings = SettingsCreate({
         key = "showMapPins",
         onChange = function (_, id, value)
             if value then
+
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -146,6 +147,7 @@ local Settings = SettingsCreate({
         key = "showMapPOIs",
         onChange = function (_, id, value)
             if value then
+
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -161,6 +163,7 @@ local Settings = SettingsCreate({
         key = "showMapTurnIns",
         onChange = function (_, id, value)
             if value then
+
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -700,6 +703,7 @@ function BtWQuestsMixin:DisplayItemList(items, scrollTo)
 
     if type(scrollTo) == "table" and scrollTo.type == "coords" then
         questSelect.Scroll:UpdateScrollChildRect()
+
         questSelect.Scroll:SetVerticalScroll(scrollTo.y)
     elseif scrollTo ~= false then
         if scrollToButton then
@@ -814,7 +818,7 @@ function BtWQuestsMixin:OnLoad()
         self:RegisterEvent("QUEST_SESSION_JOINED")
         self:RegisterEvent("QUEST_SESSION_LEFT")
     end
-
+    
     self:RegisterEvent("MODIFIER_STATE_CHANGED")
 
     if self.TitleContainer then
@@ -830,16 +834,18 @@ function BtWQuestsMixin:OnLoad()
 
     if self.NineSlice then
         if select(4, GetBuildInfo()) >= 100000 or select(4, GetBuildInfo()) < 20000 then
+
             self.NavBack:SetFrameLevel(510)
             self.NavForward:SetFrameLevel(510)
             self.NavHere:SetFrameLevel(510)
             self.OptionsButton:SetFrameLevel(510)
             self.CharacterDropDown:SetFrameLevel(510)
         elseif self.NineSlice.TopLeftCorner then
+
             self.NineSlice.TopLeftCorner:SetTexture("Interface\\Addons\\BtWQuests\\UI-Frame-Metal")
             self.NineSlice.TopLeftCorner:SetWidth(196)
             self.NineSlice.TopLeftCorner:SetTexCoord(0, 0.3828125, 0, 0.2578125)
-
+    
             self.NineSlice.TopRightCorner:SetTexture("Interface\\Addons\\BtWQuests\\UI-Frame-Metal")
             self.NineSlice.TopRightCorner:SetTexCoord(0, 0.51171875, 0.2578125, 0.515625)
             self.NineSlice.TopRightCorner:SetWidth(262)
@@ -936,7 +942,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
                 if expansion then
                     expansion:Load()
                 else
-                    print(format(L["BTWQUESTS_NO_EXPANSION_ERROR"], "BtWQuests: The War Within"))
+                    print(format(L["BTWQUESTS_NO_EXPANSION_ERROR"], "BtWQuests: Midnight"))
                 end
             end
 
@@ -960,8 +966,6 @@ function BtWQuestsMixin:OnEvent(event, ...)
                     onChange = function(_, id, value)
                         if value then
                             LoadAddOn("BtWQuestsEditor")
-                        elseif BtWQuestsEditor then
-                            ReloadUI()
                         end
                     end
                 }
@@ -988,12 +992,14 @@ function BtWQuestsMixin:OnEvent(event, ...)
             self:UpdateHereButton()
         end
     elseif event == "QUEST_SESSION_JOINED" or event == "QUEST_SESSION_LEFT" then
+
         if self:GetCharacter():IsPlayer() then
             self.Character = nil;
             self:GetCharacter();
         end
     elseif event == "MODIFIER_STATE_CHANGED" then
         if ... == "LSHIFT" or ... == "RSHIFT" then
+
             local chain = self.Chain
             if chain:IsShown() and BtWQuests.Settings.showChainTooltip then
                 chain.Tooltip:SetOwner(chain, "ANCHOR_PRESERVE")
@@ -1006,6 +1012,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
                 if button.OnEnter then
                     button:OnEnter()
                 end
+
             end
         end
     end

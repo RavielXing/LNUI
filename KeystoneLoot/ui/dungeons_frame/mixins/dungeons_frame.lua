@@ -58,6 +58,7 @@ function KeystoneLootDungeonsFrameMixin:RefreshSize()
 end
 
 function KeystoneLootDungeonsFrameMixin:OnShow()
+
     for Frame in self.entryPool:EnumerateActive() do
         Frame.TeleportButton:UpdateCooldown();
     end

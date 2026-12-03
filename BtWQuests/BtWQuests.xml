@@ -8,7 +8,7 @@
 		<Size x="22" y="33"/>
 		<TexCoords left="0.625" right="0.796875" top="0.0078125" bottom="0.265625"/>
 	</Texture>
-
+	
 	<Frame name="BarDropDownMenuTemplate" mixin="BtWQuestsDropDownMenuMixin" virtual="true">
 		<Size>
 			<AbsDimension x="144" y="32"/>
@@ -237,7 +237,7 @@
 					<OnLoad method="OnLoad"/>
 				</Scripts>
 			</Frame>
-
+            
 			<Frame parentKey="navBar" inherits="BtWQuestsNavBarTemplate">
 				<Size x="500" y="34"/>
 				<Anchors>
@@ -407,7 +407,7 @@
                             </OnMouseUp>
                         </Scripts>
 					</ScrollFrame>
-
+					
 					<GameTooltip name="BtWQuestsFrameChainTooltip" parentKey="Tooltip" inherits="BtWQuestsTooltipTemplate" frameStrata="MEDIUM">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" x="5" y="-3"/>

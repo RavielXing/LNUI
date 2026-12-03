@@ -1,6 +1,5 @@
 
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local IsTestmodeActive = BattleGroundEnemies.IsTestmodeActive
@@ -51,9 +50,7 @@ end
 local CAST_BAR_LABEL_HEIGHT = 12
 
 local templates = {
-
   Normal = { name = "CastingBarFrameTemplate", width = 208, height = 11 },
-
   Small = { name = "SmallCastingBarFrameTemplate", width = 150, height = 10 },
   Arena = DoesTemplateExist("ArenaCastingBarFrameTemplate") and { name = "ArenaCastingBarFrameTemplate" },
 }
@@ -149,7 +146,6 @@ local directUnitTokens = {
 }
 
 local function isCastBarUnit(unit)
-
   return unit
     and (
       directUnitTokens[unit]
@@ -179,7 +175,6 @@ end
 local function createCastBarDisplay(parent, style)
   local template = templates[style]
   local bar = CreateFrame("StatusBar", nil, parent, template.name)
-
   bar:SetScript("OnEvent", nil)
   bar:SetScript("OnUpdate", nil)
   bar:SetScript("OnShow", nil)
@@ -227,7 +222,6 @@ local function applyCastBarAppearance(bar, direction, text, texture, notInterrup
   local atlas = direction == StatusBarTimerDirection.RemainingTime and "ui-castingbar-filling-channel"
     or "ui-castingbar-filling-standard"
   fill:SetAtlas(atlas)
-
   if type(notInterruptible) ~= "boolean" then
     notInterruptible = false
   end

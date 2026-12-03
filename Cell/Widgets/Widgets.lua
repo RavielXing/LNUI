@@ -1,10 +1,10 @@
 local addonName = ...
-
+---@class Cell
 local Cell = select(2, ...)
 local L = Cell.L
-
+---@type CellFuncs
 local F = Cell.funcs
-
+---@type PixelPerfectFuncs
 local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
 

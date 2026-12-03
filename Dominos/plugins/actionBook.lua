@@ -3,9 +3,7 @@ local _, Addon = ...
 local ActionBook = Addon:NewModule('ActionBook')
 
 local SPELLBOOKS = {
-
     { addon = 'Blizzard_PlayerSpells', frame = 'PlayerSpellsFrame', tab = 'SpellBookFrame' },
-
     { frame = 'SpellBookFrame' }
 }
 

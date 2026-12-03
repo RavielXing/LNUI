@@ -1,20 +1,58 @@
+--- **LibAboutPanel-2.0** either creates an "About" panel in your AddOn's
+-- Interface/AddOns frame or within said AddOn's options table
+-- The word //About// will be localized, among other things, automatically
+-- API includes:
+-- * **CreateAboutPanel** which works like Ackis' LibAboutPanel
+-- * **AboutOptionsTable** which embeds the panel within AceConfig-3.0 options table
+--
+-- @usage
+-- function MyAddOn:OnInitialize()
+--     local options = {
+--         name = "MyAddOn",
+--         type = "group",
+--         args = {
+--             enableAddOn = {
+--                 order = 10,
+--                 name = ENABLE, -- use Blizzard's global string
+--                 type = "toggle",
+--                 get = function() return self.db.profile.enableAddOn end,
+--                 set = function(info, value)
+--                     self.db.profile.enableAddOn = value
+--                     if value then
+--                         self:OnEnable()
+--                     else
+--                         self:OnDisable()
+--                     end
+--                 end
+--             }
+--         }
+--     }
+--     -- support for LibAboutPanel-2.0
+--     options.args.aboutTab = self:AboutOptionsTable("MyAddOn")
+--     options.args.aboutTab.order = -1 -- -1 means "put it last"
 
-local MAJOR, MINOR = "LibAboutPanel-2.0RS", 111
+--    -- Register your options with AceConfigRegistry
+--    LibStub("AceConfig-3.0"):RegisterOptionsTable("MyAddOn", options)
+-- end
+
+local MAJOR, MINOR = "LibAboutPanel-2.0RS", 111 -- MINOR incremented manually
 assert(LibStub, MAJOR .. " requires LibStub")
 local AboutPanel = LibStub:NewLibrary(MAJOR, MINOR)
-if not AboutPanel then return end
+if not AboutPanel then return end  -- no upgrade necessary
 
-AboutPanel.embeds = AboutPanel.embeds or {}
-AboutPanel.aboutTable = AboutPanel.aboutTable or {}
+AboutPanel.embeds = AboutPanel.embeds or {} -- table containing objects AboutPanel is embedded in.
+AboutPanel.aboutTable = AboutPanel.aboutTable or {} -- tables for
 AboutPanel.aboutFrame = AboutPanel.aboutFrame or {}
 
+-- Lua APIs
 local setmetatable, tostring, rawset, pairs, pcall = setmetatable, tostring, rawset, pairs, pcall
-
+-- WoW APIs
 local GetLocale, CreateFrame = GetLocale, CreateFrame
 local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
 
 local GameTooltip = CreateFrame("GameTooltip", "LibAboutPanelTooltip", UIParent, "GameTooltipTemplate")
 
+-- localization ---------------------------------
 local L = setmetatable({}, {
 	__index = function(tab, key)
 		local value = tostring(key)
@@ -54,7 +92,7 @@ elseif locale == "deDE" then
 	L["Email"] = "E-Mail"
 	L["License"] = "Lizenz"
 	L["Localizations"] = "Lokalisierungen"
-
+	--[[Translation missing --]]
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "Repository"
 	L["Version"] = "Version"
@@ -72,7 +110,7 @@ elseif locale == "esES" or locale == "esMX" then
 	L["Email"] = "Email"
 	L["License"] = "Licencia"
 	L["Localizations"] = "Idiomas"
-
+	--[[Translation missing --]]
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "Repositorio"
 	L["Version"] = "Versión"
@@ -107,7 +145,7 @@ elseif locale == "itIT" then
 	L["Email"] = "E-mail"
 	L["License"] = "Licenza"
 	L["Localizations"] = "Localizzazioni"
-
+	--[[Translation missing --]]
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "Deposito"
 	L["Version"] = "Versione"
@@ -125,7 +163,7 @@ elseif locale == "koKR" then
 	L["Email"] = "전자 우편"
 	L["License"] = "라이센스"
 	L["Localizations"] = "현지화"
-
+	--[[Translation missing --]]
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "리포지토리"
 	L["Version"] = "버전"
@@ -143,7 +181,7 @@ elseif locale == "ptBR" then
 	L["Email"] = "E-mail"
 	L["License"] = "Licença"
 	L["Localizations"] = "Localizações"
-
+	--[[Translation missing --]]
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "Repositório"
 	L["Version"] = "Versão"
@@ -178,7 +216,7 @@ elseif locale == "zhCN" then
 	L["Email"] = "电子邮件"
 	L["License"] = "许可"
 	L["Localizations"] = "本地化"
-
+	--[[Translation missing --]]
 	L["on the %s realm"] = "on the %s realm"
 	L["Repository"] = "知识库"
 	L["Version"] = "版本"
@@ -202,6 +240,7 @@ elseif locale == "zhTW" then
 	L["Website"] = "網站"
 end
 
+-- handy fuction to create Title Case -----------
 local function TitleCase(str)
 	str = str:gsub("(%a)(%a+)", function(a, b) return a:upper()..b:lower() end)
 	return str
@@ -265,9 +304,11 @@ local function GetVersion(addon)
 	version = version:gsub("%.?%$Rev: (%d+) %$", " -rev.".."%1")
 	version = version:gsub("%.?%$LastChangedRevision: (%d+) %$", " -rev.".."%1")
 
-	version = version:gsub("r2", L["Repository"])
-	version = version:gsub("wowi:revision", L["Repository"])
+	-- replace repository keywords
+	version = version:gsub("r2", L["Repository"]) -- Curse
+	version = version:gsub("wowi:revision", L["Repository"]) -- WoWInterface
 
+	-- replace Curseforge/Wowace repository keywords
 	version = version:gsub("@.+", L["Developer Build"])
 
 	local revision = GetAddOnMetadata(addon, "X-Project-Revision")
@@ -332,6 +373,7 @@ local function GetEmail(addon)
 	return "|cff77ccff"..GetAddOnMetadata(addon, "X-Email")
 end
 
+-- LibAboutPanel stuff --------------------------
 local editbox = CreateFrame("EditBox", nil, nil, "InputBoxTemplate")
 editbox:Hide()
 editbox:SetFontObject("GameFontHighlightSmall")
@@ -362,8 +404,19 @@ local function ShowTooltip(self)
 	GameTooltip:SetText(L["Click and press Ctrl-C to copy"])
 end
 
+--- Create a new About panel
+-- @name //addon//:CreateAboutPanel
+-- @paramsig AddOn[, parent]
+-- @param AddOn name of which you are attaching the panel. String
+-- @param parent AddOn name in Interface Options. String or nil
+-- If parent is provided, panel will be under [+]
+-- otherwise the panel will be a normal AddOn category
+-- @return frame To do as you wish
+-- @usage local aboutFrame = MyAddOn:CreateAboutPanel("MyAddOn", "MyAddOn")
+-- -- OR
+-- MyAddOn:CreateAboutPanel("MyAddOn", "MyAddOn")
 function AboutPanel:CreateAboutPanel(addon, parent)
-	addon = addon:gsub(" ", "")
+	addon = addon:gsub(" ", "") -- Remove spaces from AddOn because GetMetadata doesn't like those
 	local addon = parent or addon
 	local frame = AboutPanel.aboutFrame[addon]
 
@@ -443,12 +496,12 @@ function AboutPanel:CreateAboutPanel(addon, parent)
 		frame.OnCommit = frame.okay;
 		frame.OnDefault = frame.default;
 		frame.OnRefresh = frame.refresh;
-
+		
 		local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 		local BlizOptionsIDMap = AceConfigDialog.BlizOptionsIDMap			
 		local category = Settings.RegisterCanvasLayoutCategory(frame, frame.name)
 		BlizOptionsIDMap[frame.name] = category.ID
-
+				
 		Settings.RegisterAddOnCategory(category);		
 		AboutPanel.aboutFrame[addon] = frame
 	end
@@ -456,9 +509,19 @@ function AboutPanel:CreateAboutPanel(addon, parent)
 	return frame
 end
 
+--- Creates a table of an AddOn's ToC fields
+-- see http://www.wowace.com/addons/ace3/pages/api/ace-config-3-0/
+-- @name //addon//:AboutOptionsTable
+-- @param AddOn name string whose ToC you want parsed
+-- @return aboutTable suitable for use with AceConfig-3.0
+-- @usage -- assuming options is your top-level table
+-- local options = {} -- put your regular stuff here
+-- options.args.aboutTable = MyAddOn:AboutOptionsTable("MyAddOn")
+-- options.args.aboutTable.order = -1 -- use any number in the hierarchy. -1 means "put it last"
+-- LibStub("AceConfig-3.0"):RegisterOptionsTable("MyAddOn", options)
 function AboutPanel:AboutOptionsTable(addon)
 	assert(LibStub("AceConfig-3.0"), "LibAboutPanel-2.0: API 'AboutOptionsTable' requires AceConfig-3.0", 2)
-	addon = addon:gsub(" ", "")
+	addon = addon:gsub(" ", "") -- Remove spaces from AddOn because GetMetadata doesn't like those
 	local Table = AboutPanel.aboutTable[addon]
 	if not Table then
 		Table = {
@@ -575,11 +638,23 @@ function AboutPanel:AboutOptionsTable(addon)
 	return Table
 end
 
+-- ---------------------------------------------------------------------
+-- Embed handling
+
 local mixins = {
 	"CreateAboutPanel",
 	"AboutOptionsTable"
 }
 
+-- AboutPanel AceConsole into the target object making the functions from the mixins list available on target:..
+-- So you can call LibStub("LibAboutPanel-2.0"):Embed(myAddOn)
+-- @param target AddOn table in which to embed
+-- @usage
+-- local addonname, AddOn = ...
+-- LibStub("LibAboutPanel-2.0"):Embed(AddOn)
+-- -- **OR**, if using Ace3
+-- -- you do not explicitly call :Embed
+-- local MyAddOn = LibStub("AceAddon-3.0"):NewAddon("MyAddOn", "LibAboutPanel-2.0")
 function AboutPanel:Embed(target)
 	for k, v in pairs(mixins) do
 		target[v] = self[v]
@@ -588,6 +663,7 @@ function AboutPanel:Embed(target)
 	return target
 end
 
+--- Upgrade our old embeded
 for addon in pairs(AboutPanel.embeds) do
 	AboutPanel:Embed(addon)
 end

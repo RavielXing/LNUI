@@ -139,6 +139,7 @@ function KSLMenuTemplates.RecurseSetupFontString(frame)
 
 			if originalSetTextColor then
 				fontString.SetTextColor = function(self, r, g, b, a)
+
 					if not IsRGBAEqualToColor(r, g, b, a, autoEnableTextColors[false]) then
 						autoEnableTextColors[true] = CreateColor(r, g, b, a);
 					end
@@ -598,6 +599,7 @@ function KSLDropdownSelectionTextMixin:UpdateToMenuSelections(menuDescription, c
 end
 
 function KSLDropdownSelectionTextMixin:OnShow()
+
 	self:GenerateMenu();
 end
 

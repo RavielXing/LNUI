@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][地图]|r Mapster
-## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图增强
-## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖增強
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Mapster
+## Title-zhCN:|cff19CCF9[老农整合包]|r 地图增强
+## Title-zhTW:|cff19CCF9[老農整合包]|r 地圖增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\WorldMap\UI-World-Icon
-## Category: 地图
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
+## Category: 地图任务
+## Category-zhCN: 地图任务
+## Category-zhTW: 地圖任務
 ## Notes: Simple Map Mod
 ## Notes-zhCN: 简单实用的地图模块
 ## Notes-frFR: Simples modifications de la carte.

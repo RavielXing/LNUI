@@ -99,7 +99,7 @@ local function InstallActivityFilter()
     local CheckJobsFilter, CheckPVPJobsFilter = CreateRoleChecks()
 
     -- 组合过滤器
-    -- 过滤器是单槽位（Filter.lua的RegisterFilter直接self.filter = method），直接注册会把核心那个（阵营判断+activity:Match）整个顶掉。
+    -- 过滤器是单槽位（FoehnUI列表Model.lua的RegisterFilter直接self.filter = fn），直接注册会把核心那个（阵营判断+activity:Match）整个顶掉。
     -- 核心在面板初始化时就注册好了，这里取一次原函数存着就够。
     local origActivityFilter = BrowsePanel.ActivityList.GetFilter and BrowsePanel.ActivityList:GetFilter()
         or BrowsePanel.ActivityList.filter
@@ -110,7 +110,9 @@ local function InstallActivityFilter()
     BrowsePanel.ActivityList:RegisterFilter(function(activity, ...)
         local leader = activity:GetLeader()
         if leader == nil then
-            return false
+            -- 队长名读不到（受限里leaderName是secret，Activity:Update清成nil）：别的队判不了屏蔽名单，照旧藏；
+            -- 自己开的、自己在的队按队伍GUID认得出来（Activity:IsSelf/IsInActivity后半段），照样放行，跟下面免过滤一个意思。
+            return activity:IsSelf() or activity:IsInActivity() or false
         end
         -- 正在进行的申请（申请着、受邀待回，跟置顶档0同一批）不吃屏蔽名单和“隐藏已拒绝”：拉黑以前申请的、被拒后又申请的，都照常显示。
         -- 只认“进行中”，不能拿IsApplication()：被拒的队它也是真，那样“隐藏已拒绝”就整个没用了。申请一结束（被拒、取消、超时）就恢复照判。

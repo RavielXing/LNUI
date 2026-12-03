@@ -1,12 +1,12 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][战斗]|r 163UI_CombatTimer
-## Title-zhCN:|cff19CCF9[LNui][战斗]|r 战斗计时
-## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 戰鬥計時
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r 163UI_CombatTimer
+## Title-zhCN:|cff19CCF9[老农整合包]|r 战斗计时
+## Title-zhTW:|cff19CCF9[老農整合包]|r 戰鬥計時
 ## X-Vendor: LNui
 ## IconTexture: 133005
-## Category: 战斗
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
+## Category: 战斗界面
+## Category-zhCN: 战斗界面
+## Category-zhTW: 戰鬥介面
 ## Author: 桂花猫猫-暗影之月
 ## Version: v20261119
 

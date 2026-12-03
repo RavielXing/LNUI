@@ -134,6 +134,17 @@ U1RegisterAddon("LNui", {
             tip = LOCALE_zhCN and "说明`将玩家、目标、小队、宠物框架的2D平面头像替换为实时3D模型，单位不可见时自动回退2D头像。" or "說明`將玩家、目標、小隊、寵物框架的2D平面頭像替換為實時3D模型，單位不可見時自動回退2D頭像。",
         },
         {
+            var = "hideAlternateManaText",
+            default = true,
+            text = LOCALE_zhCN and "隐藏萨满、小德、暗牧法力数值" or "隱藏薩滿、小德、暗牧法力數值",
+            callback = function(cfg, v, loading)
+                if not loading and LNui_RefreshAlternateManaText then
+                    LNui_RefreshAlternateManaText()
+                end
+            end,
+            tip = LOCALE_zhCN and "说明`玩家头像出现第三条替换能量条时（萨满、平衡德、暗牧），隐藏该法力条的百分比和数值；法师等只有血量和法力条的职业不受影响。" or "說明`玩家頭像出現第三條替換能量條時（薩滿、平衡德、暗牧），隱藏該法力條的百分比和數值；法師等只有血量和法力條的職業不受影響。",
+        },
+        {
             var = "hidePlayerHitNumber",
             default = true,
             text = LOCALE_zhCN and "隐藏玩家头像伤害治疗数字" or "隱藏玩家頭像傷害治療數字",

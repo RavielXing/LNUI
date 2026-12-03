@@ -217,7 +217,7 @@ local function GetInfo(replicateInfo, itemLink)
   local buyoutPrice = replicateInfo[10]
   local effectivePrice = buyoutPrice / count
   local available = replicateInfo[3]
-
+    
   return effectivePrice, available
 end
 

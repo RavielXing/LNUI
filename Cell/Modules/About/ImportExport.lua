@@ -466,6 +466,10 @@ function F.ShowExportFrame()
     P.Height(importExportFrame, 230)
 end
 
+---@param profileString string
+---@param profileName string? not used for now
+---@param ignoredIndicesExternal table?
+---@return boolean success
 function Cell.ImportProfile(profileString, profileName, ignoredIndicesExternal)
     imported = nil
     local version, data = string.match(profileString, "^!CELL:(%d+):ALL!(.+)$")

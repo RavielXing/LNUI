@@ -1,3 +1,4 @@
+
 local L = BtWQuests.L
 L["ACCOUNT_BOUND_SETTINGS"] = "Account-Bound settings"
 L["ALLIANCE_ZONES"] = "Alliance Zones"

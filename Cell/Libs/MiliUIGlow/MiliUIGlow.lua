@@ -1579,7 +1579,7 @@ end
 
 --  style ＝ "halo" 光暈（一圈柔光呼吸）｜"sweep" 流光（一道亮帶橫掃過整條）｜"pulse" 脈衝（光圈一波一波往外擴）
 --          （清單在 lib.BarGlowStyles；不認得的當 halo）
-
+--  color ＝ { r, g, b, a }
 --  opts  ＝ { edgeFile ＝ 柔邊貼圖（八格 backdrop edge 排法、白底、內緣不透明外緣透明；消費者自己帶一張，
 --                        這包不帶圖檔——路徑跟著插件資料夾走）,
 --             width／height ＝ host 的大小（流光的位移量、各款的粗細都從這裡算；**不讀 host 的幾何**）,

@@ -761,12 +761,13 @@ function ApplicantPanel:Invite(id, numMembers)
     if issecretvalue(numInvited) then numInvited = 0 end
 
     -- 会超出小队：自动邀请开着时直接转团再邀（ApplicantAuto:ConvertForInvite），关着照旧弹暴雪的转团框。
+    -- 任务挂牌（上限40）还在小队时，会让小队占满5人的这一下就得先转：小队满5服务端就按“人数到上限”撤牌（351.回复 §1）。
     -- 战斗中两条都不走：转团框是插件弹的，点“邀请”时ConfirmConvertToRaid跑在插件染过的调用链里，战斗中照样被拦。
-    if not IsInRaid(LE_PARTY_CATEGORY_HOME) and
-        GroupSize() + numMembers + numInvited > MAX_PARTY_MEMBERS + 1 and InCombatLockdown() then
+    local partyCap = ApplicantAuto:QuestPartyLimit() or MAX_PARTY_MEMBERS + 1
+    local overParty = not IsInRaid(LE_PARTY_CATEGORY_HOME) and GroupSize() + numMembers + numInvited > partyCap
+    if overParty and InCombatLockdown() then
         Restriction:NotifyBlocked(ERR_NOT_IN_COMBAT)
-    elseif not IsInRaid(LE_PARTY_CATEGORY_HOME) and
-        GroupSize() + numMembers + numInvited > MAX_PARTY_MEMBERS + 1 and not ApplicantAuto:ConvertForInvite() then
+    elseif overParty and not ApplicantAuto:ConvertForInvite() then
         local dialog = StaticPopup_Show('LFG_LIST_INVITING_CONVERT_TO_RAID')
         if dialog then
             dialog.data = id

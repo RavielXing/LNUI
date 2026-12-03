@@ -289,7 +289,6 @@ function TotemBar:AttachSpellButton(button, buttonInfo)
         button:SetPaged(self:IsPaged())
 
         if button:IsPaged() then
-
             local mouseEnabled = button:IsMouseEnabled()
 
             self:WrapScript(button, 'OnMouseWheel', summonButton_OnMouseWheel)

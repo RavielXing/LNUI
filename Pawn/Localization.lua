@@ -59,12 +59,12 @@ PawnLocal =
 	["Usage"] = [=[
 Pawn by Vger-Azjol-Nerub
 www.vgermods.com
-
+ 
 /pawn -- show or hide the Pawn UI
 /pawn debug [ on | off ] -- spam debug messages to the console
 /pawn backup -- backup all of your scales to scale tags
 /pawn compare [ left | right ] ItemID | ItemLink -- compare items
-
+ 
 For more information on customizing Pawn, please see the help file (Readme.md) that comes with the mod.
 ]=],
 	["ValueCalculationMessage"] = "   %g %s x %g each = %g",
@@ -259,7 +259,9 @@ For more information on customizing Pawn, please see the help file (Readme.md) t
 		["CompareVersus"] = "—vs.—",
 		["CompareWelcomeRight"] = [=[Drop an item in this box.
 
-You can compare it versus what you already have using the icons in the lower-left corner, or you can drop a different item in the box on the left.]=],
+Compare it to what you already have using the icons in the lower-left, or drop a different item in the other box.
+
+You can also use a key binding to put items here.]=],
 		["CompareYourBest"] = "Your best",
 		["GemsColorHeader"] = "%s gems",
 		["GemsHeader"] = "Gems for %s",
@@ -278,9 +280,12 @@ For example, if it's "175", then Pawn will show gems that are appropriate for us
 		["HelpTab"] = "Getting started",
 		["HelpText"] = [=[Pawn helps you find your best gear and identify upgrades that you come across.
 
+
 When you earn quest rewards or dungeon loot that may be better than your current equipment, Pawn will let you know with a green arrow icon.
 
     |cff8ec3e6Fire:|r  |TInterface\AddOns\Pawn\Textures\UpgradeArrow:0|t |cff00ff00+10% upgrade|r
+
+
 
 |cff8ec3e6Try out these features once you get used to the basics:|r
 

@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 addonTable.Config = {}
 
@@ -28,8 +28,9 @@ local settings = {
   SIMPLIFIED_ASSIGNED_FALLBACK = {key = "simplified_assigned_fallback", default = "_deer_simplified"},
 
   AURA_FILTERS = {key = "aura_filters", default = {crowdControl = {include = {}, exclude = {}}}},
+  AURA_FILTERS_GLOBAL = {key = "aura_filters_global", default = false, refresh = {addonTable.Constants.RefreshReason.Design}},
   AURA_DEDUPLICATE = {key = "aura_deduplicate", default = {["DEATHKNIGHT"] = {55078}}},
-  AURA_HIGHLIGHTS = {key = "aura_highlights", default = {}},
+  AURA_HIGHLIGHTS = {key = "aura_highlights", default = { }},
 
   TARGET_SCALE = {key = "target_scale", default = 1.2, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
   CAST_SCALE = {key = "cast_scale", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},

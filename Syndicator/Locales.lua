@@ -377,6 +377,7 @@ L["WARBAND_LOWER"] = "戰隊"
 L["WRAP_WITH"] = "包裹"
 L["X_CHARACTERS_SHOWN"] = "%s 角色顯示"
 
+
 local L = Locales.zhCN
 L["ALL_CHARACTERS_COLON"] = "全部角色："
 L["ALL_TOOLTIP_TEXT"] = "所有条件均需匹配"
@@ -493,8 +494,7 @@ L["KEYWORD_SET_BONUS"] = "套装奖励"
 L["KEYWORD_SOCKET"] = "插槽"
 L["KEYWORD_SOCKETED"] = "已插宝石"
 L["KEYWORD_SOULBOUND"] = "灵魂绑定"
-
-L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_SPELL_REAGENT"] = "施法材料"
 L["KEYWORD_STACKABLE"] = "可堆叠"
 L["KEYWORD_STACKS"] = "堆叠"
 L["KEYWORD_STAFF"] = "法杖"

@@ -1,7 +1,15 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-
+  <!-- Template for money input with label -->
   <Frame name="AuctionatorConfigurationMoneyInputAlternate" mixin="AuctionatorConfigMoneyInputMixin" inherits="AuctionatorConfigurationTooltip" virtual="true">
-
+    <!--
+      <KeyValues>
+        Number is in copper, but will round to next lowest silver since copper not used in AH
+        <KeyValue key="value" value="0" type="number"/>
+        <KeyValue key="labelText" value="" type="string"/>
+        <KeyValue key="tooltipTitleText" value="" type="string"/>
+        <KeyValue key="tooltipText" value="" type="string"/>
+      </KeyValues>
+    -->
     <Size y="7"/>
     <Scripts>
       <OnLoad method="OnLoad"/>

@@ -86,7 +86,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             },
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -94,7 +94,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92895,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -102,7 +102,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92899,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -110,7 +110,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92900,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -118,7 +118,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92901,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -126,7 +126,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92904,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -134,7 +134,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92907,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -142,7 +142,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92955,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -150,14 +150,14 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92957,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 92958,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -165,7 +165,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92952,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -173,14 +173,14 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92953,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 92951,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -188,7 +188,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 92954,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -196,7 +196,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 93010,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -204,7 +204,7 @@ Database:AddChain(Chain.LegacyOfTheAmani, {
             id = 93011,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -265,7 +265,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             },
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -273,7 +273,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 92916,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -281,14 +281,14 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 92917,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 92919,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -296,7 +296,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 93265,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -304,7 +304,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 92921,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -312,14 +312,14 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 93263,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 93266,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -327,7 +327,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 92920,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -335,7 +335,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 92924,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -343,7 +343,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 95804,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -351,14 +351,14 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 93019,
             x = -1,
             connections = {
-                2, 3,
+                2, 3, 
             },
         },
         {
             type = "quest",
             id = 95564,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -366,14 +366,14 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 93018,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 93022,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -381,7 +381,7 @@ Database:AddChain(Chain.AnIslandOfFangs, {
             id = 93023,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -434,7 +434,7 @@ Database:AddChain(Chain.GhostsOfThePast, {
             id = 258859,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -442,7 +442,7 @@ Database:AddChain(Chain.GhostsOfThePast, {
             id = 93454,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -450,7 +450,7 @@ Database:AddChain(Chain.GhostsOfThePast, {
             id = 92925,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -458,7 +458,7 @@ Database:AddChain(Chain.GhostsOfThePast, {
             id = 92927,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -466,14 +466,14 @@ Database:AddChain(Chain.GhostsOfThePast, {
             id = 92928,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 92929,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -531,7 +531,7 @@ Database:AddChain(Chain.OriginalSin, {
             id = 253827,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -539,7 +539,7 @@ Database:AddChain(Chain.OriginalSin, {
             id = 92931,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -547,14 +547,14 @@ Database:AddChain(Chain.OriginalSin, {
             id = 92932,
             x = -1,
             connections = {
-                2, 3,
+                2, 3, 
             },
         },
         {
             type = "quest",
             id = 92933,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -562,14 +562,14 @@ Database:AddChain(Chain.OriginalSin, {
             id = 92938,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 93063,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -577,7 +577,7 @@ Database:AddChain(Chain.OriginalSin, {
             id = 93064,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -585,14 +585,14 @@ Database:AddChain(Chain.OriginalSin, {
             id = 92934,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 92935,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -600,7 +600,7 @@ Database:AddChain(Chain.OriginalSin, {
             id = 92936,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -663,7 +663,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
             id = 253827,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -671,7 +671,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
             id = 93417,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -679,7 +679,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
             id = 93419,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -687,7 +687,7 @@ Database:AddChain(Chain.TheBattleForAtalUtek, {
             id = 93418,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -750,7 +750,7 @@ Database:AddChain(Chain.TheCallOfTheVoid, {
         id = 88710,
     },
     items = {
-
+        
     }
 })
 
@@ -781,7 +781,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
             id = 263327,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -789,7 +789,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
             id = 93387,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -797,14 +797,14 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
             id = 93388,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 93389,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -812,7 +812,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
             id = 93390,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -820,7 +820,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
             id = 93391,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -828,7 +828,7 @@ Database:AddChain(Chain.StrangeFriendsInOddPlaces, {
             id = 93392,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -870,7 +870,7 @@ Database:AddChain(Chain.TokkasCrew, {
             id = 258755,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -878,7 +878,7 @@ Database:AddChain(Chain.TokkasCrew, {
             id = 96110,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -886,7 +886,7 @@ Database:AddChain(Chain.TokkasCrew, {
             id = 98343,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -907,7 +907,7 @@ Database:AddChain(Chain.TokkasCrew, {
             },
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -957,7 +957,7 @@ Database:AddChain(Chain.AncientAnthropology, {
             },
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -965,7 +965,7 @@ Database:AddChain(Chain.AncientAnthropology, {
             id = 96469,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1002,7 +1002,7 @@ Database:AddChain(Chain.BoneDeep, {
             id = 257298,
             x = 0,
             connections = {
-                1, 2, 3,
+                1, 2, 3, 
             },
         },
         {
@@ -1010,21 +1010,21 @@ Database:AddChain(Chain.BoneDeep, {
             id = 94031,
             x = -2,
             connections = {
-                3,
+                3, 
             },
         },
         {
             type = "quest",
             id = 94035,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 94036,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1061,7 +1061,7 @@ Database:AddChain(Chain.TheHonoredMedjai, {
             id = 641565,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1069,7 +1069,7 @@ Database:AddChain(Chain.TheHonoredMedjai, {
             id = 95521,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1077,7 +1077,7 @@ Database:AddChain(Chain.TheHonoredMedjai, {
             id = 95522,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -1085,14 +1085,14 @@ Database:AddChain(Chain.TheHonoredMedjai, {
             id = 95523,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 95524,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1100,7 +1100,7 @@ Database:AddChain(Chain.TheHonoredMedjai, {
             id = 95954,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1137,7 +1137,7 @@ Database:AddChain(Chain.DontBeAfrayed, {
             id = 258068,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1145,7 +1145,7 @@ Database:AddChain(Chain.DontBeAfrayed, {
             id = 93841,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -1153,14 +1153,14 @@ Database:AddChain(Chain.DontBeAfrayed, {
             id = 93842,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 93843,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1168,7 +1168,7 @@ Database:AddChain(Chain.DontBeAfrayed, {
             id = 93849,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1176,7 +1176,7 @@ Database:AddChain(Chain.DontBeAfrayed, {
             id = 93851,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1213,7 +1213,7 @@ Database:AddChain(Chain.ABondOfBrothers, {
             id = 258717,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1221,7 +1221,7 @@ Database:AddChain(Chain.ABondOfBrothers, {
             id = 94936,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1229,7 +1229,7 @@ Database:AddChain(Chain.ABondOfBrothers, {
             id = 94937,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1266,7 +1266,7 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
             id = 257091,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1274,7 +1274,7 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
             id = 93449,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -1282,14 +1282,14 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
             id = 93199,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 93229,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1297,7 +1297,7 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
             id = 93576,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1305,7 +1305,7 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
             id = 94447,
             x = 0,
             connections = {
-                1, 2, 3,
+                1, 2, 3, 
             },
         },
         {
@@ -1313,21 +1313,21 @@ Database:AddChain(Chain.TheTroublesOfMlurkkrMire, {
             id = 93233,
             x = -2,
             connections = {
-                3,
+                3, 
             },
         },
         {
             type = "quest",
             id = 93339,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 93239,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1364,7 +1364,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 263618,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1372,7 +1372,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96089,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1380,7 +1380,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96090,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1388,7 +1388,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96091,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1396,7 +1396,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96092,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1404,7 +1404,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96093,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1412,7 +1412,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96094,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -1420,14 +1420,14 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96095,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
             type = "quest",
             id = 96096,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1435,7 +1435,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96097,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1443,7 +1443,7 @@ Database:AddChain(Chain.SomethinBadInside, {
             id = 96098,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1480,7 +1480,7 @@ Database:AddChain(Chain.LivingLegend, {
             id = 265476,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1488,7 +1488,7 @@ Database:AddChain(Chain.LivingLegend, {
             id = 96523,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1496,7 +1496,7 @@ Database:AddChain(Chain.LivingLegend, {
             id = 96539,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1504,7 +1504,7 @@ Database:AddChain(Chain.LivingLegend, {
             id = 96540,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1512,7 +1512,7 @@ Database:AddChain(Chain.LivingLegend, {
             id = 96541,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1520,7 +1520,7 @@ Database:AddChain(Chain.LivingLegend, {
             id = 96543,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1528,7 +1528,7 @@ Database:AddChain(Chain.LivingLegend, {
             id = 96544,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1536,7 +1536,7 @@ Database:AddChain(Chain.LivingLegend, {
             id = 96545,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1586,7 +1586,7 @@ Database:AddChain(Chain.TheMonstersMother, {
             },
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1594,7 +1594,7 @@ Database:AddChain(Chain.TheMonstersMother, {
             id = 96450,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1602,7 +1602,7 @@ Database:AddChain(Chain.TheMonstersMother, {
             id = 96451,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1610,7 +1610,7 @@ Database:AddChain(Chain.TheMonstersMother, {
             id = 96457,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1651,7 +1651,7 @@ Database:AddChain(Chain.Chain01, {
             id = 271885,
             x = 0,
             connections = {
-                1,
+                1, 
             },
         },
         {
@@ -1659,7 +1659,7 @@ Database:AddChain(Chain.Chain01, {
             id = 98388,
             x = 0,
             connections = {
-                1, 2,
+                1, 2, 
             },
         },
         {
@@ -1667,7 +1667,7 @@ Database:AddChain(Chain.Chain01, {
             id = 97640,
             x = -1,
             connections = {
-                2,
+                2, 
             },
         },
         {
@@ -1732,6 +1732,12 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TheBattleForAtalUtek,
         },
+--[==[@debug@
+        {
+            type = "chain",
+            id = Chain.TheCallOfTheVoid,
+        },
+--@end-debug@]==]
         {
             type = "chain",
             id = Chain.StrangeFriendsInOddPlaces,
@@ -1780,6 +1786,20 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.Chain01,
         },
+--[==[@debug@
+        {
+            type = "chain",
+            id = Chain.OtherAlliance,
+        },
+        {
+            type = "chain",
+            id = Chain.OtherHorde,
+        },
+        {
+            type = "chain",
+            id = Chain.OtherBoth,
+        },
+--@end-debug@]==]
     },
 })
 
@@ -1792,3 +1812,4 @@ Database:AddMapRecursive(MAP_ID, {
     type = "category",
     id = CATEGORY_ID,
 })
+

@@ -1,3 +1,4 @@
+
 CIMIScanTooltip = {}
 
 local function IsColorValRed(colorVal)
@@ -16,6 +17,7 @@ local function getBeforeAfter(rootString)
 end
 
 local function partOf(input, rootString)
+
     local before, after = getBeforeAfter(rootString)
     local cleanBefore, count = input:gsub(before, "")
     if before and count == 0 then return false end
@@ -25,6 +27,7 @@ local function partOf(input, rootString)
 end
 
 function CIMIScanTooltip:GetRedText(itemLink)
+
     local redTexts = {}
     local tooltipData = C_TooltipInfo.GetItemByID(CanIMogIt:GetItemID(itemLink))
     for i, line in pairs(tooltipData.lines) do
@@ -47,12 +50,14 @@ function CIMIScanTooltip:GetRedText(itemLink)
 end
 
 local function GetClassesText(text)
+
     if text then
         return partOf(text, ITEM_CLASSES_ALLOWED)
     end
 end
 
 function CIMIScanTooltip:GetClassesRequired(itemLink)
+
     local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
     for i, line in pairs(tooltipData.lines) do
         local req_classes = GetClassesText(line.leftText)
@@ -63,6 +68,7 @@ function CIMIScanTooltip:GetClassesRequired(itemLink)
 end
 
 function CIMIScanTooltip:IsItemSoulbound(itemLink, bag, slot, tooltipData)
+
     if bag and slot then
         return C_Container.GetContainerItemInfo(bag, slot).isBound
     end
@@ -89,6 +95,7 @@ local accountBoundTexts = {
 }
 
 function CIMIScanTooltip:IsItemWarbound(itemLink, bag, slot, tooltipData)
+
     if not tooltipData then
         if bag and slot then
             tooltipData = C_TooltipInfo.GetBagItem(bag, slot)

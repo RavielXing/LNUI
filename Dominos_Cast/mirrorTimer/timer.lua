@@ -1,4 +1,3 @@
-
 local _, Addon = ...
 
 local MirrorTimer = {}
@@ -19,7 +18,6 @@ end
 function MirrorTimer:Setup(timerName, value, maxValue, scale, paused, timerLabel)
     self.timerName = timerName
     self.maxValue = maxValue / 1000
-
     self.countdown = scale < 0
 
     self.label:SetText(timerLabel)

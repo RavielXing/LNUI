@@ -129,8 +129,12 @@ function MenuList:GetOffset()
     return self.offset
 end
 
--- 滚动条拖动、点箭头时调。
 function MenuList:ScrollToRow(row)
+    self:SetOffset(row)
+end
+
+-- 滚动条拖动、点箭头时调。短列表的滚动条按行走，不做平滑：条目少、一页就几行，按行翻就是它该有的样子。
+function MenuList:OnScrollBarValue(row)
     self:SetOffset(row)
 end
 

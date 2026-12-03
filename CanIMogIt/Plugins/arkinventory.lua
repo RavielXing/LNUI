@@ -1,3 +1,4 @@
+
 local function AddArkInventoryHooks()
     local ArkInventory = _G["ArkInventory"]
 
@@ -18,6 +19,7 @@ local function AddArkInventoryHooks()
             if i and i.h then
                 itemLink = i.h
             end
+
             bag = nil
             slot = nil
         end
@@ -25,6 +27,7 @@ local function AddArkInventoryHooks()
     end
 
     function CIMI_ArkInventoryAddFrame(frame,loc_id)
+
         C_Timer.After(.1, function() CIMI_AddToFrame(frame, ArkInventoryItemButton_CIMIUpdateIcon) end)
     end
 
@@ -39,6 +42,7 @@ local function AddArkInventoryHooks()
             if loc_id == ArkInventory.Const.Location.Bank then
                 C_Timer.After(.1, function() ArkInventoryItemButton_CIMIUpdateIcon(frame.CanIMogItOverlay) end)
             elseif loc_id == ArkInventory.Const.Location.Vault then
+
                 C_Timer.After(.2, function() ArkInventoryItemButton_CIMIUpdateIcon(frame.CanIMogItOverlay) end)
             else
                 ArkInventoryItemButton_CIMIUpdateIcon(frame.CanIMogItOverlay)
@@ -55,6 +59,7 @@ local function AddArkInventoryHooks()
     CanIMogIt:RegisterMessage("ResetCache", CIMI_ArkInventoryUpdate)
 
     function CIMI_ArkInventoryEvents(self, event)
+
         if not CanIMogIt.Events[event] then return end
         CIMI_ArkInventoryUpdate()
     end
@@ -62,6 +67,7 @@ local function AddArkInventoryHooks()
 end
 
 local function CheckAndLoadArkInventory()
+
     local _, _, _, loadable, _ = C_AddOns.GetAddOnInfo("ArkInventory")
     if not loadable then return end
 

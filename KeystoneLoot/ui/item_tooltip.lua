@@ -6,6 +6,7 @@ local Query = KeystoneLoot.Query;
 local Character = KeystoneLoot.Character;
 
 local function GetSourceInfo(itemId)
+
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return;
     end
@@ -44,6 +45,7 @@ local function GetSourceInfo(itemId)
 end
 
 local function OnTooltipSetItem(Tooltip)
+
     if (Tooltip ~= GameTooltip and Tooltip ~= ItemRefTooltip) then
         return;
     end

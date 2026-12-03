@@ -95,6 +95,10 @@ function Row:OnEnter()
             texture:Show()
         end
     end
+    -- 平滑滑行途中先不建提示框，停下由引擎补一次（U-1 c）。
+    if self.ownerList and self.ownerList.drawTop then
+        return
+    end
     self:FireHandler('OnItemEnter')
 end
 
@@ -120,7 +124,7 @@ end
 -- 引擎每次摆完行调：让业务按数据把格子画一遍。鼠标正停在这一行上时，数据换了提示框也要跟着换。
 function Row:FireFormat()
     self:FireHandler('OnItemFormatted')
-    if self.isEntered then
+    if self.isEntered and not (self.ownerList and self.ownerList.drawTop) then
         self:FireHandler('OnItemEnter')
     end
 end

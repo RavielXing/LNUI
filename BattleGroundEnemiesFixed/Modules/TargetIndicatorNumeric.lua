@@ -1,6 +1,5 @@
 
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 
@@ -74,7 +73,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
   playerButton.TargetIndicatorNumeric = BattleGroundEnemies.MyCreateFontString(playerButton)
 
   function playerButton.TargetIndicatorNumeric:UpdateTargetIndicators()
-
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end
@@ -82,7 +80,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
     local enemyTargets = 0
 
     if playerButton.UnitIDs and playerButton.UnitIDs.TargetedByEnemy then
-
       local stale
       for sourceButton in pairs(playerButton.UnitIDs.TargetedByEnemy) do
         if sourceButton.Target ~= playerButton then
@@ -133,7 +130,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
   end
 
   playerButton.TargetIndicatorNumeric.Reset = function(self)
-
     if not self:GetFont() then
       return
     end

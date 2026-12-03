@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -1144,6 +1144,11 @@ function addonTable.Display.GetAuraHighlight(frame, parent)
   frame.UpdateAuras = UpdateAuras
 end
 
+local markersUsingLSM = {
+  ["class"] = {key = "classicon", default = "MM: Cartoon", validator = function(details)
+    return type(details.rows) == "number" and type(details.columns) == "number" and details.columns * details.rows >= 13
+  end, width = 150/8, height = 150/8},
+}
 function addonTable.Display.GetMarker(frame, parent)
   frame = frame or CreateFrame("Frame", nil, parent or UIParent)
 
@@ -1153,8 +1158,19 @@ function addonTable.Display.GetMarker(frame, parent)
 
   function frame:Init(details)
     frame.details = details
+    frame.assetDetails = nil
 
-    local markerDetails = addonTable.Assets.Markers[details.asset]
+    local markerDetails
+    local lsmInfo = markersUsingLSM[details.kind]
+    if lsmInfo then
+      markerDetails = LSM:Fetch(lsmInfo.key, details.asset, true)
+      if not markerDetails or not lsmInfo.validator(markerDetails) then
+        markerDetails = LSM:Fetch(lsmInfo.key, lsmInfo.default)
+      end
+      frame.assetDetails = markerDetails
+    else
+      markerDetails = addonTable.Assets.Markers[details.asset]
+    end
 
     frame.marker:SetTexture(markerDetails.file)
     if details.color then
@@ -1181,6 +1197,8 @@ function addonTable.Display.GetMarker(frame, parent)
       Mixin(frame, addonTable.Display.FactionMarkerMixin)
     elseif details.kind == "boss" then
       Mixin(frame, addonTable.Display.BossMarkerMixin)
+    elseif details.kind == "class" then
+      Mixin(frame, addonTable.Display.ClassIconMarkerMixin)
     else
       assert(false)
     end
@@ -1201,7 +1219,13 @@ function addonTable.Display.GetMarker(frame, parent)
 
   function frame:ApplySize()
     local details = frame.details
-    local markerDetails = addonTable.Assets.Markers[details.asset]
+    local markerDetails
+    local lsmInfo = markersUsingLSM[details.kind]
+    if lsmInfo then
+      markerDetails = lsmInfo
+    else
+      markerDetails = addonTable.Assets.Markers[details.asset]
+    end
     SmartSize(frame, markerDetails.width * details.scale, markerDetails.height * details.scale)
   end
 
@@ -1434,80 +1458,35 @@ function addonTable.Display.GetWidgets(design, parent, isEditor)
 
   local pools = isEditor and editorPools or livePools
 
-  for index, barDetails in ipairs(design.bars) do
-    local w = pools[barDetails.kind .. "Bars"]:Acquire()
-    poolType[w] = barDetails.kind .. "Bars"
-    w:SetParent(parent)
-    w:Show()
-    w:SetFrameStrata("MEDIUM")
-    w.frameLevel = layerStep * barDetails.layer + index * 10
-    w:Init(barDetails)
-    w.kind = "bars"
-    w.kindIndex = index
-    table.insert(widgets, w)
-  end
+  for _, kindDetails in ipairs(addonTable.Constants.WidgetsInitializationOrder) do
+    local key, capitalized = kindDetails[1], kindDetails[2]
+    for index, details in ipairs(design[key]) do
+      local w
+      if pools[details.kind .. capitalized] then
+        w = pools[details.kind .. capitalized]:Acquire()
+        poolType[w] = details.kind .. capitalized
+      else
+        w = pools[key]:Acquire()
+        poolType[w] = key
+      end
 
-  for index, textDetails in ipairs(design.texts) do
-    local w = pools.texts:Acquire()
-    poolType[w] = "texts"
-    w:SetParent(parent)
-    w:Show()
-    w:SetFrameStrata("MEDIUM")
-    w.frameLevel = layerStep * textDetails.layer + index * 10
-    w:Init(textDetails)
-    w.kind = "texts"
-    w.kindIndex = index
-    table.insert(widgets, w)
-  end
-
-  for index, highlightDetails in ipairs(design.highlights) do
-    local w
-    if pools[highlightDetails.kind .. "Highlights"] then
-      w = pools[highlightDetails.kind .. "Highlights"]:Acquire()
-      poolType[w] = highlightDetails.kind .. "Highlights"
-    else
-      w = pools.highlights:Acquire()
-      poolType[w] = "highlights"
+      w:SetParent(parent)
+      w:Show()
+      w:SetFrameStrata("MEDIUM")
+      w.frameLevel = layerStep * details.layer + index * 10
+      w:Init(details)
+      w.kind = key
+      w.kindIndex = index
+      w.attachments = nil
+      table.insert(widgets, w)
     end
-    w:SetParent(parent)
-    w:Show()
-    w:SetFrameStrata("MEDIUM")
-    w.frameLevel = layerStep * highlightDetails.layer + index * 10
-    w:Init(highlightDetails)
-    w.kind = "highlights"
-    w.kindIndex = index
-    table.insert(widgets, w)
-  end
-
-  for index, specialDetails in ipairs(design.specialBars) do
-    local w = pools[specialDetails.kind .. "SpecialBars"]:Acquire()
-    poolType[w] = specialDetails.kind .. "SpecialBars"
-    w:SetParent(parent)
-    w:Show()
-    w:SetFrameStrata("MEDIUM")
-    w.frameLevel = layerStep * specialDetails.layer + index * 10
-    w:Init(specialDetails)
-    w.kind = "specialBars"
-    w.kindIndex = index
-    table.insert(widgets, w)
-  end
-
-  for index, markerDetails in ipairs(design.markers) do
-    local w = pools.markers:Acquire()
-    poolType[w] = "markers"
-    w:SetParent(parent)
-    w:Show()
-    w:SetFrameStrata("MEDIUM")
-    w.frameLevel = layerStep * markerDetails.layer + index * 10
-    w:Init(markerDetails)
-    w.kind = "markers"
-    w.kindIndex = index
-    table.insert(widgets, w)
   end
 
   for _, w in ipairs(widgets) do
-    if addonTable.Constants.IsPixelPerfectPlus and (not addonTable.Utilities.IsChangesRestricted() or not w.auras) then
-      PixelUtil.SetRoundLayoutToNearestPixelRecursively(w, true)
+    if addonTable.Constants.IsPixelPerfectPlus then
+      if not addonTable.Utilities.IsChangesRestricted() or not w.auras then
+        PixelUtil.SetRoundLayoutToNearestPixelRecursively(w, true)
+      end
     else
       w.pixelPerfectRequired = nil
       w:SetScript("OnShow", function()

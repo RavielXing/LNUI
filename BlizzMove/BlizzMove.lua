@@ -29,6 +29,7 @@ local abs = abs;
 local GetMouseFoci = GetMouseFoci;
 
 local name, ns = ...;
+
 local BlizzMove = LibStub("AceAddon-3.0"):NewAddon(name, "AceConsole-3.0", "NumyAceEvent-3.0", "AceHook-3.0");
 if not BlizzMove then return; end
 
@@ -56,11 +57,17 @@ BlizzMove.Versions = {
 if table.freeze then table.freeze(BlizzMove.Versions) end
 
 BlizzMove.Frames = {};
+
 BlizzMove.FrameData = {};
+
 BlizzMove.FrameRegistry = {};
+
 BlizzMove.MoveHandles = {};
+
 BlizzMove.CombatLockdownQueue = {};
+
 BlizzMove.CurrentMouseoverFrames = {};
+
 BlizzMove.SessionScales = {}
 
 BlizzMove.FakeUIParent = CreateFrame("Frame", "BlizzMove_FakeUIParent", nil, "SecureFrameTemplate");
@@ -69,6 +76,9 @@ BlizzMove.FakeUIParent:SetAllPoints(UIParent);
 local MAX_SCALE = 2.5;
 local MIN_SCALE = 0.3;
 
+--[==[@debug@
+_G['BlizzMove'] = BlizzMove;
+--@end-debug@]==]
 do
     function BlizzMove:DebugPrint(...)
         if self.DB and self.DB.DebugPrints then self:Print("Debug message:\n", ...); end
@@ -515,6 +525,7 @@ local GetFramePoints;
 local SetFramePoints;
 local ignoreSetPointHook = false;
 do
+
     function GetFramePoints(frame)
         local numPoints = frame:GetNumPoints();
 
@@ -554,7 +565,8 @@ do
 
             EnableAddOn('BlizzMove_Debug', UnitName('player'));
             local loaded = LoadAddOn('BlizzMove_Debug');
-            local DebugModule = loaded and BlizzMove:GetModule('Debug');
+
+            local DebugModule = loaded and BlizzMove:GetModule('Debug'); ---@diagnostic disable-line: assign-type-mismatch
             if (not DebugModule) then
                 error(sharedText .. ' ' .. L['Enable the Blizzmove_Debug plugin, to find more debugging information.']);
                 return;
@@ -733,6 +745,7 @@ do
             local parentScale = GetFrameScale(frameData.storage.frameParent);
             newScale = frameData.ManuallyScaleWithParent and frameScale or (frameScale / parentScale);
         elseif frameData.ManuallyScaleWithParent then
+
             local parentScale = GetFrameScale(frameData.storage.frameParent);
             newScale = parentScale;
         end
@@ -1019,6 +1032,7 @@ end
 
 do
     local captureFrame
+
     function BlizzMove:InitMouseWheelCaptureFrame()
         captureFrame = CreateFrame("Frame");
         captureFrame:SetPoint("TOPLEFT", nil);
@@ -1029,6 +1043,7 @@ do
         captureFrame:RegisterEvent("MODIFIER_STATE_CHANGED")
         captureFrame:SetScript("OnMouseWheel", function(_, delta)
             for _, frame in ipairs(GetMouseFoci()) do
+
                 local frameData = self.FrameData[frame];
 
                 if frameData and not (frameData.IgnoreMouse or frameData.IgnoreMouseWheel) and self.CurrentMouseoverFrames[frame] then
@@ -1038,6 +1053,9 @@ do
                 end
             end
 
+            --[==[@debug@
+            self:Print('dev debug print: no frame found?? :-(');
+            --@end-debug@]==]
         end);
         captureFrame:SetFrameStrata("TOOLTIP");
         captureFrame:SetFrameLevel(9999);
@@ -1049,10 +1067,12 @@ do
     function BlizzMove:CheckMouseWheelCapture()
         captureFrame:EnableMouseWheel(false);
         if not IsControlKeyDown() or not next(self.CurrentMouseoverFrames) or not next(GetMouseFoci()) then
+
             return;
         end
 
         for _, frame in ipairs(GetMouseFoci()) do
+
             local frameData = self.FrameData[frame];
             local shouldHandleMouseWheel = frameData and not (frameData.IgnoreMouse or frameData.IgnoreMouseWheel);
             if
@@ -1063,6 +1083,7 @@ do
                     or (not self.MoveHandles[frame] and (frame:IsMouseWheelEnabled() or frame:IsMouseClickEnabled()))
                 )
             then
+
                 return;
             end
 
@@ -1078,6 +1099,7 @@ end
 local OnSetPoint;
 local OnSizeUpdate;
 do
+
     function OnSetPoint(frame)
         if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
 
@@ -1142,6 +1164,7 @@ do
 end
 
 do
+
     local function hookScript(frame, script, handler)
         if (frame:HasScript(script)) then
             BlizzMove:SecureHookScript(frame, script, handler);
@@ -1155,8 +1178,12 @@ do
         end
     end
 
+    ---@param frame Frame
+    ---@param parent Frame
+    ---@return PanelDragBarTemplate
     local function MakeMoveHandle(frame, parent)
         BlizzMove:DebugPrint('Making move handle for', BlizzMove:GetFrameName(frame), 'parent:', BlizzMove:GetFrameName(parent));
+
         local handle = CreateFrame('Frame', nil, parent, 'PanelDragBarTemplate');
         handle:SetParent(frame);
         handle:SetAllPoints(frame);
@@ -1171,18 +1198,22 @@ do
         return handle;
     end
 
+    ---@param frame Frame
+    ---@param frameData BlizzMove_FrameData
     local function MakeMoveHandles(frame, frameData)
         if frameData.moveHandles then
             for _, handle in pairs(frameData.moveHandles) do
+
                 handle:SetScript("OnEvent", nil);
                 handle:SetScript("OnUpdate", nil);
                 handle:Hide();
                 BlizzMove.MoveHandles[handle] = nil;
             end
         end
-        frameData.moveHandles = {};
+        frameData.moveHandles = {}; ---@diagnostic disable-line: inject-field
         local parentData = frameData;
         while parentData.parentData do
+
             parentData = parentData.parentData;
         end
 
@@ -1208,9 +1239,10 @@ do
             frameData.storage.frameName = frameName;
             frameData.storage.addOnName = addOnName;
             frameData.storage.frameParent = frameParent;
-            BlizzMove.FrameData[frame] = frameData;
+            BlizzMove.FrameData[frame] = frameData; ---@diagnostic disable-line: assign-type-mismatch
         end
         if frame and frameData.storage and frameData.storage.hooked then
+
             frameData.storage.disabled = false;
 
             frame:SetMovable(true);
@@ -1251,7 +1283,7 @@ do
             addOnName = addOnName,
         };
 
-        BlizzMove.FrameData[frame] = frameData;
+        BlizzMove.FrameData[frame] = frameData; ---@diagnostic disable-line: assign-type-mismatch
 
         frame:SetMovable(true);
         if not frameData.IgnoreClamping then
@@ -1290,6 +1322,7 @@ do
         end
 
         if frameData.ForcePosition or (not frameData.IgnoreMouse and not frameData.NonDraggable) then
+
             BlizzMove:SecureHook(frame, "SetPoint", OnSetPoint);
         end
         BlizzMove:SecureHook(frame, "SetWidth", OnSizeUpdate);
@@ -1321,6 +1354,7 @@ do
 
         if frameData.moveHandles then
             for _, handle in pairs(frameData.moveHandles) do
+
                 handle:SetScript("OnEvent", nil);
                 handle:SetScript("OnUpdate", nil);
                 handle:Hide();
@@ -1514,6 +1548,7 @@ do
         self.initialized = true;
 
         _G.BlizzMoveDB = _G.BlizzMoveDB or {};
+
         self.DB = _G.BlizzMoveDB;
         self:InitDefaults();
 
@@ -1544,6 +1579,7 @@ do
             if linkType == 'addon' and addOnName == 'blizzmoveCopy' then
                 self.Config:ShowURLPopup(linkData)
             elseif linkType == 'addon' and addOnName == 'blizzmoveMuteWarning' and linkData then
+                ---@diagnostic disable-next-line: assign-type-mismatch
                 self.DB.mutedCompatWarnings[linkData] = date('%Y%m%d');
                 self:Print(L['Muted warning for %s']:format(linkData));
             end
@@ -1574,7 +1610,8 @@ do
         then
             EnableAddOn('BlizzMove_Debug', UnitName('player'));
             local loaded = LoadAddOn('BlizzMove_Debug');
-            local DebugModule = loaded and BlizzMove:GetModule('Debug');
+
+            local DebugModule = loaded and BlizzMove:GetModule('Debug'); ---@diagnostic disable-line: assign-type-mismatch
             if (not DebugModule) then
                 self:Print('Could not load BlizzMove_Debug plugin');
 
@@ -1582,6 +1619,7 @@ do
             end
 
             if arg1 == commands.dumpDebugInfo then
+
                 DebugModule:DumpAllData(arg2 ~= '1');
             elseif arg1 == commands.dumpChangedCVars then
                 DebugModule:DumpCVars({ changedOnly = true, pastableFormat = true });
@@ -1652,6 +1690,7 @@ do
     end
 
     function BlizzMove:ApplyAddOnSpecificFixes(addOnName)
+
         if addOnName == "Blizzard_Collections" then
             local checkbox = _G.WardrobeTransmogFrame and _G.WardrobeTransmogFrame.ToggleSecondaryAppearanceCheckbox;
             if checkbox then
@@ -1660,9 +1699,11 @@ do
                 checkbox.Label:SetPoint("RIGHT", checkbox, "RIGHT", 160, 1);
             end
         end
+
         if addOnName == "Blizzard_EncounterJournal" and _G.EncounterJournalTooltip then
             EncounterJournalTooltip:HookScript("OnHide", function() EncounterJournalTooltip:ClearAllPoints() end);
         end
+
         if addOnName == "Blizzard_Communities" and _G.CommunitiesFrame.NotificationSettingsDialog then
             local dialog = _G.CommunitiesFrame.NotificationSettingsDialog;
             if dialog then
@@ -1670,6 +1711,7 @@ do
                 dialog:SetAllPoints();
             end
         end
+
         if addOnName == "Blizzard_PlayerChoice" and _G.PlayerChoiceFrame then
             local function startStopMoving(frame)
                 if InCombatLockdown() and frame:IsProtected() then
@@ -1708,6 +1750,7 @@ do
         end
 
         if addOnName == self.name then
+
             if _G.BattlefieldFrame and _G.PVPParentFrame then
                 _G.BattlefieldFrame:SetParent(_G.PVPParentFrame);
                 _G.BattlefieldFrame:ClearAllPoints();
@@ -1715,6 +1758,7 @@ do
             end
 
             if self.interfaceVersion >= 100000 then
+
                 local skipHook = false
                 self:SecureHook(ContainerFrameSettingsManager, "GetBagsShown", function()
                     if skipHook then return end
@@ -1727,6 +1771,7 @@ do
                 end);
             end
             if self.interfaceVersion >= 120000 then
+
                 TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.SellPrice, function(tooltip, lineData)
                     tooltip:AddLine(SELL_PRICE .. ': ' .. GetMoneyString(lineData.price), WHITE_FONT_COLOR:GetRGB());
                     return true;
@@ -1740,6 +1785,7 @@ do
             ['MoveAny'] = L['MoveAny is loaded, some users reported this breaks moving frames. If you encounter this issue yourself, try disabling MoveAny.'],
             ['DeModal'] = L['DeModal is loaded, this addon is known to cause issues, consider replacing it with %s instead.']:format('|cff71d5ff|Haddon:blizzmoveCopy:https://www.curseforge.com/wow/addons/no-auto-close|h[NoAutoClose]|h|r'),
         };
+
         if warnings[addOnName] and (not self.DB.mutedCompatWarnings[addOnName] or self.DB.mutedCompatWarnings[addOnName] < (GetServerTime() - (3 * 31 * 24 * 3600))) then
             self:Print(warnings[addOnName], ' |cff71d5ff|Haddon:blizzmoveMuteWarning:' .. addOnName .. '|h[' .. L['Mute this warning'] .. ']|h|r');
         end

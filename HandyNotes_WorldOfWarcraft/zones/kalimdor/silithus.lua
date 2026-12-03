@@ -1,79 +1,12 @@
+
 local ADDON_NAME, ns = ...
-local L = ns.locale
 
-local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
-local Transmog = ns.reward.Transmog
 
 local POI = ns.poi.POI
 
 local map = ns.Map({id = 81, settings = true})
 local fallenkingdom = ns.Map({id = 327, settings = true})
-
-map.nodes[67806680] = Rare({
-    id = 50743,
-    location = L['in_cave'],
-    rewards = {
-        Transmog({item = 10212, type = L['cloak']}),
-        Transmog({item = 10234, type = L['mail']})
-    }
-})
-
-map.nodes[44001720] = Rare({
-    id = 50742,
-    rewards = {
-        Transmog({item = 10277, type = L['plate']}),
-        Transmog({item = 10145, type = L['leather']}),
-        Transmog({item = 10188, type = L['leather']})
-    }
-})
-
-map.nodes[54602660] = Rare({
-    id = 50744,
-    location = L['in_cave'],
-    rewards = {
-        Transmog({item = 10104, type = L['cloth']}),
-        Transmog({item = 10156, type = L['mail']}),
-        Transmog({item = 10159, type = L['cloak']})
-    }
-})
-
-map.nodes[63608880] = Rare({
-    id = 50746,
-    location = L['in_cave'],
-    rewards = {
-        Transmog({item = 10145, type = L['leather']}),
-        Transmog({item = 10147, type = L['leather']})
-    }
-})
-
-map.nodes[42605660] = Rare({
-    id = 50745,
-    location = L['in_cave'],
-    rewards = {
-        Transmog({item = 10277, type = L['plate']}),
-        Transmog({item = 10216, type = L['cloth']})
-    }
-})
-
-map.nodes[33005340] = Rare({
-    id = 50897,
-    rewards = {
-        Transmog({item = 10282, type = L['plate']}),
-        Transmog({item = 10109, type = L['leather']})
-    }
-})
-
-map.nodes[12345678] = Rare({
-    id = 14474,
-    location = L['in_cave'],
-    rewards = {
-        Transmog({item = 10057, type = L['cloth']}),
-        Transmog({item = 10234, type = L['mail']})
-    },
-    pois = {POI({32005000, 29705800})}
-})
 
 map.nodes[51804700] = Safari.Beetle({
     pois = {

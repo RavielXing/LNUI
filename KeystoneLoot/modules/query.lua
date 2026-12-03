@@ -1,4 +1,3 @@
-local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local AddonName, KeystoneLoot = ...;
 
 KeystoneLoot.Query = {};
@@ -452,6 +451,7 @@ function Query:GetWeaponType(itemId)
 end
 
 function Query:GetItemSource(itemId)
+
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return "catalyst";
     end

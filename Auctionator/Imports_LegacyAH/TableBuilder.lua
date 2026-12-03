@@ -283,7 +283,7 @@ function AuctionatorRetailImportTableBuilderMixin:Arrange()
 			local cell = column:ConstructCell(row, row.rowData, columnIndex);
 			table.insert(row.cells, cell);
 		end
-
+	
 		self:ArrangeCells(row);
 	end
 end
@@ -345,9 +345,9 @@ function AuctionatorRetailImportTableBuilderMixin:ArrangeCells(row)
 	cell:SetParent(row);
 	cell:SetHeight(height);
 	local leftCellPadding, rightCellPadding = column:GetCellPadding();
-
+	
 	self:ArrangeHorizontally(cell, row, column:GetCellWidth(), "TOPLEFT", "TOPLEFT", "BOTTOMLEFT", "BOTTOMLEFT", leftMargin + leftCellPadding);
-
+	
 	local previousCell = cell;
 	local previousRightCellPadding = rightCellPadding;
 	for columnIndex = 2, #columns do

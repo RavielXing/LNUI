@@ -89,7 +89,6 @@ ProgressBar.contextMenu = Dominos.Frame.contextMenu:Extend {
 				get = 'ShowingBorder',
 				set = 'SetShowBorder'
 			},
-
 			{
 				type = 'texture',
 				name = 'Texture',

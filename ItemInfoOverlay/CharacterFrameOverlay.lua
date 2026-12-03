@@ -730,9 +730,48 @@ function Module:ADDON_LOADED(AddOnName)
 
         InspectModelFrame.ItemLevelOverlay:SetPoint("BOTTOM", InspectModelFrame, "BOTTOM", 0, 20)
 
-        hooksecurefunc("InspectPaperDollFrame_UpdateButtons", function ()
-            InspectModelFrame.ItemLevelOverlay:SetText(STAT_AVERAGE_ITEM_LEVEL..": "..C_PaperDollInfo.GetInspectItemLevel(InspectFrame.unit))
+        -- InspectPaperDollFrame_UpdateButtons 在 12.x 已被移除, 改为挂钩装备栏按钮的刷新
+        local function RefreshInspectOverlay()
+            if not (InspectFrame and InspectFrame.unit) then
+                return
+            end
+            local itemLevel = C_PaperDollInfo.GetInspectItemLevel(InspectFrame.unit)
+            if itemLevel and itemLevel > 0 then
+                InspectModelFrame.ItemLevelOverlay:SetText(STAT_AVERAGE_ITEM_LEVEL..": "..itemLevel)
+            else
+                InspectModelFrame.ItemLevelOverlay:SetText("")
+            end
             Module:UpdateAllInspectSlot()
+        end
+
+        -- 18个栏位会逐个触发刷新, 合并为一次延迟刷新
+        local inspectRefreshTimer
+        local function ScheduleInspectRefresh()
+            if inspectRefreshTimer then
+                return
+            end
+            inspectRefreshTimer = C_Timer.NewTimer(0.05, function()
+                inspectRefreshTimer = nil
+                if InspectFrame and InspectFrame:IsShown() then
+                    RefreshInspectOverlay()
+                end
+            end)
+        end
+
+        if type(_G.InspectPaperDollItemSlotButton_Update) == "function" then
+            hooksecurefunc("InspectPaperDollItemSlotButton_Update", ScheduleInspectRefresh)
+        elseif type(_G.InspectPaperDollFrame_UpdateButtons) == "function" then
+            hooksecurefunc("InspectPaperDollFrame_UpdateButtons", ScheduleInspectRefresh)
+        end
+
+        -- 打开观察界面时立即刷新, 并延后补刷一次(观察数据可能延迟到达)
+        InspectFrame:HookScript("OnShow", function()
+            RefreshInspectOverlay()
+            C_Timer.After(0.2, function()
+                if InspectFrame:IsShown() then
+                    RefreshInspectOverlay()
+                end
+            end)
         end)
     end
 end

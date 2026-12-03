@@ -1,3 +1,4 @@
+
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
@@ -19,12 +20,11 @@ local Lupos = Class('lupos', Rare, {
     rewards = {
         Transmog({item = 3018, type = L['cloak']}),
         Transmog({item = 3227, type = L['staff']})
-    }
+    },
+    pois = {POI({59592049, 71602300})}
 })
 
 map.nodes[66202080] = Lupos()
-map.nodes[59592049] = Lupos()
-map.nodes[71602300] = Lupos()
 
 map.nodes[07923371] = Rare({
     id = 45811,
@@ -75,11 +75,10 @@ local Lord_Malathrom = Class('lord_malathrom', Rare, {
     location = L['in_crypt'],
     fgroup = 'malathrom',
     rewards = {Transmog({item = 4462, type = L['cloak']})},
-    pois = {POI({23573520})}
+    pois = {POI({23573520, 20402700})}
 })
 
 map.nodes[24203440] = Lord_Malathrom()
-map.nodes[20402700] = Lord_Malathrom()
 
 map.nodes[74207800] = Rare({
     id = 534,
@@ -100,13 +99,12 @@ map.nodes[46304000] = ns.node.AnniversaryBoss({
         Transmog({item = 150406, type = L['mail']}),
         Transmog({item = 150410, type = L['plate']}),
         Spacer(), Section(L['shared_drops']),
+        Transmog({item = 150411, type = L['cloak']}),
         Transmog({item = 150429, type = L['dagger']}),
         Transmog({item = 150412, type = L['1h_mace']}),
         Transmog({item = 150393, type = L['1h_sword']}),
         Transmog({item = 150403, type = L['crossbow']}),
-        Transmog({item = 150408, type = L['staff']}),
-        Transmog({item = 150411, type = L['cloak']}),
-        Transmog({item = 150383, type = L['staff']})
+        Transmog({item = 150408, type = L['staff']})
     }
 })
 

@@ -1,10 +1,13 @@
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSTelemetry = private.NewLib("RareScannerTelemetry")
 
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
+-- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
@@ -18,12 +21,16 @@ local RSRoutines = private.ImportLib("RareScannerRoutines")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
+---============================================================================
+-- Validation & Status
+---============================================================================
+
 local heartbeat = nil
 local wasInGroup = nil
 
 function RSTelemetry.InitializeComm()
 	if (RSConfigDB.IsTelemetryEnabled()) then
-
+		-- The time that the player is offline is needed to know which respawns are reliable
 		RSTelemetryDB.RegisterLogin()
 		if (not heartbeat) then
 			heartbeat = C_Timer.NewTicker(RSConstants.TELEMETRY_HEARTBEAT_SECONDS, RSTelemetryDB.UpdateLastOnline)
@@ -34,23 +41,28 @@ function RSTelemetry.InitializeComm()
 end
 
 function RSTelemetry.OnLogout()
-
+	-- The option can't be read here: AceDB removes the default values of the profile when the game closes
 	if (heartbeat) then
 		RSTelemetryDB.UpdateLastOnline()
 	end
 end
 
+--- The player has changed of zone (a reload doesn't count)
 function RSTelemetry.OnZoneChanged(isReloadingUi)
-	if (not isReloadingUi and RSConfigDB.IsTelemetryEnabled() and not RSTelemetryDB.IsGuidTimeReliable()) then
+	if (not isReloadingUi and RSConfigDB.IsTelemetryEnabled()) then
 		RSTelemetryDB.MarkZoneChange()
 	end
 end
 
 function RSTelemetry.OnGroupRosterUpdate()
 	if (RSConfigDB.IsTelemetryEnabled()) then
-
+		-- Joining or leaving a group can move the player to another layer: until SHARD_TRANSFER is proven to cover
+		-- it, it is marked to be safe (the first call only saves the state)
 		local isInGroup = IsInGroup() or IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
 		if (wasInGroup ~= nil and wasInGroup ~= isInGroup) then
+			if (RSConstants.DEBUG_MODE) then
+				RSLogger:PrintTelemetryDebugMessage(isInGroup and "Entrada en grupo" or "Salida de grupo")
+			end
 			RSTelemetry.OnZoneChanged(false)
 		end
 		wasInGroup = isInGroup
@@ -88,32 +100,39 @@ local function IsNpcOnlyInInstances(npcID, npcInfo)
 	return npcsOnlyInInstances[npcID]
 end
 
+--- Checks whether a NPC is supported by the addon for telemetry tracking
 function RSTelemetry.IsNpcSupported(npcID)
 	if (not npcID) then
 		return false
 	end
 
+	-- Must exist in RareScanner's internal database
 	local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 	if (not npcInfo) then
 		return false
 	end
 
+	-- Custom NPCs of the player are not tracked
 	if (npcInfo.custom) then
 		return false
 	end
 
+	-- The rares of instances don't have a respawn time
 	if (IsNpcOnlyInInstances(npcID, npcInfo)) then
 		return false
 	end
 
+	-- NPCs that stop being rare after the first kill have no respawn
 	if (npcInfo.reset == false) then
 		return false
 	end
 
+	-- NPCs that are summoned manually have no respawn timer, and the final ones are already known
 	if (RSNpcDB.IsNpcManualEvent(npcID) or RSNpcDB.IsNpcSpawnFinal(npcID)) then
 		return false
 	end
 
+	-- Skip ignored NPC vignettes and friendly NPCs
 	if (RSUtils.Contains(RSConstants.IGNORED_VIGNETTES_NPCS, npcID) or RSUtils.Contains(RSConstants.IGNORED_FRIENDLY_NPCS, npcID)) then
 		return false
 	end
@@ -121,19 +140,16 @@ function RSTelemetry.IsNpcSupported(npcID)
 	return true
 end
 
-local function StartMeasure()
-	return RSConstants.DEBUG_MODE and debugprofilestop() or nil
-end
+---============================================================================
+-- External Callbacks & Hooks
+---============================================================================
 
-local function EndMeasure(statPrefix, startTime)
-	if (startTime) then
-		local microseconds = math.floor((debugprofilestop() - startTime) * 1000)
-		RSTelemetryDB.IncreaseStat(statPrefix.."Count")
-		RSTelemetryDB.IncreaseStat(statPrefix.."TotalMicros", microseconds)
-		RSTelemetryDB.MaxStat(statPrefix.."MaxMicros", microseconds)
-	end
-end
+---============================================================================
+-- Hooks
+---============================================================================
 
+-- An error in the telemetry must never break the rest of the addon (the hooks are called in the middle of the detection
+-- of the rares), so they run protected. If one fails too many times, they stop until the next reload
 local hookErrorCount = 0
 
 local function RunHook(func, ...)
@@ -154,12 +170,14 @@ local function OnEntityFound(npcID, vignetteInfo, mapID)
 		return
 	end
 
+	-- The statistics (debug mode) tell where each detection stops
 	RSTelemetryDB.IncreaseStat("sightings")
 	if (not RSConstants.IsNpcAtlas(vignetteInfo.atlasName) or not RSTelemetry.IsNpcSupported(npcID)) then
 		RSTelemetryDB.IncreaseStat("sightingsNotSupported")
 		return
 	end
 
+	-- A secret value is checked first, because it can't be used in a condition
 	local guid = vignetteInfo.objectGUID
 	if (issecretvalue(guid) or not guid) then
 		guid = vignetteInfo.vignetteGUID
@@ -167,20 +185,18 @@ local function OnEntityFound(npcID, vignetteInfo, mapID)
 	RSTelemetryEngine.RecordSighting(npcID, guid, mapID)
 end
 
+-- Called for every tracking system (vignettes, nameplates, mouseover...)
 function RSTelemetry.OnEntityFound(npcID, vignetteInfo, mapID)
-	local startTime = StartMeasure()
 	RunHook(OnEntityFound, npcID, vignetteInfo, mapID)
-	EndMeasure("found", startTime)
 end
 
+-- Called for every creature seen around the player, to know in which shard he is
 function RSTelemetry.OnCreatureSeen(guid)
 	if (not RSConfigDB.IsTelemetryEnabled()) then
 		return
 	end
 
-	local startTime = StartMeasure()
 	RunHook(RSTelemetryEngine.UpdateCurrentShard, guid)
-	EndMeasure("seen", startTime)
 end
 
 local recentDeadGuids = {}
@@ -195,6 +211,7 @@ local function OnEntityDied(npcID, guid)
 		return
 	end
 
+	-- Deduplicate death events by unit GUID
 	if (recentDeadGuids[guid]) then
 		RSTelemetryDB.IncreaseStat("deathsRepeated")
 		return
@@ -205,9 +222,7 @@ local function OnEntityDied(npcID, guid)
 end
 
 function RSTelemetry.OnEntityDied(npcID, guid)
-	local startTime = StartMeasure()
 	RunHook(OnEntityDied, npcID, guid)
-	EndMeasure("died", startTime)
 end
 
 function RSTelemetry.GetEstimatedRespawn(npcID)
@@ -215,6 +230,7 @@ function RSTelemetry.GetEstimatedRespawn(npcID)
 		return nil
 	end
 
+	-- It is called by the tooltips, so an error must not reach them
 	local isOk, estimate = pcall(RSTelemetryEngine.GetEstimatedRespawn, npcID)
 	if (not isOk) then
 		RSTelemetryDB.IncreaseStat("estimateErrors")
@@ -224,6 +240,10 @@ function RSTelemetry.GetEstimatedRespawn(npcID)
 
 	return estimate
 end
+
+---============================================================================
+-- Reports via chat / slash command
+---============================================================================
 
 local function FormatDuration(seconds)
 	if (not seconds) then
@@ -294,7 +314,7 @@ local function PrintNpcReport(npcID)
 	if (est.samples > 0) then
 		RSLogger:PrintTelemetryMessage(string.format(AL["TELEMETRY_SAMPLES"], Value(est.samples), Value(est.respawnSamples)))
 		if (est.respawnSamples > 0) then
-
+			-- The observed values are shown, even if the database has its own range
 			if (est.isExactRespawn and not est.hasStaticConfig) then
 				RSLogger:PrintTelemetryMessage(string.format(AL["TELEMETRY_EXACT_LEARNED"], Value(FormatDuration(est.minRespawn))))
 			elseif (est.observedMinRespawn == est.observedMaxRespawn) then
@@ -308,6 +328,10 @@ local function PrintNpcReport(npcID)
 		RSLogger:PrintTelemetryMessage(AL["TELEMETRY_NOT_ENOUGH_SAMPLES"])
 	end
 end
+
+---============================================================================
+-- Development only (DEBUG_MODE): these reports are printed in the chat window of the telemetry
+---============================================================================
 
 local function PrintStats()
 	local stats, sendersCount = RSTelemetryDB.GetStats()
@@ -342,6 +366,7 @@ end
 
 local SIMULATED_NPCS_COUNT = 3
 
+--- Simulates the answer of another player with samples of the first supported NPCs
 local function SimulateSync()
 	local npcIDs = {}
 	for npcID in pairs(RSNpcDB.GetAllInternalNpcInfo()) do
@@ -363,6 +388,7 @@ local function ClearSimulatedSync()
 	RSLogger:PrintTelemetryDebugMessage(string.format("Borradas %d muestras simuladas.", removedCount))
 end
 
+--- Cleans the data saved and, in debug mode, prepares the lines proposed for NPC_SPAWN_INFO
 function RSTelemetry.CreateMaintenanceRoutine()
 	local maintenanceRoutine = RSRoutines.LoopRoutineNew()
 	maintenanceRoutine:Init(
@@ -402,6 +428,7 @@ local function RequestSync()
 	end
 end
 
+-- The reports for development are only available in debug mode
 local DEBUG_REPORTS = {
 	[RSConstants.CMD_TELEMETRY_STATS] = PrintStats,
 	[RSConstants.CMD_TELEMETRY_STATS_RESET] = function()

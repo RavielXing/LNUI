@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][聊天]|r WindChatFilte
-## Title-zhCN:|cff19CCF9[LNui][聊天]|r 聊天过滤器
-## Title-zhTW:|cff19CCF9[LNui][聊天]|r 聊天過濾器
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r WindChatFilte
+## Title-zhCN:|cff19CCF9[老农整合包]|r 聊天过滤器
+## Title-zhTW:|cff19CCF9[老農整合包]|r 聊天過濾器
 ## X-Vendor: LNui
 ## IconTexture: Interface\Addons\WindChatFilter\Media\Icons\icon
 ## DefaultState: Disabled
-## Category: 聊天
-## Category-zhCN: 聊天
-## Category-zhTW: 聊天
+## Category: 聊天交流
+## Category-zhCN: 聊天交流
+## Category-zhTW: 聊天交流
 ## Author: fang2hou
 ## Version: 1.8.0
 ## Notes: An addon aimed to filter some chat messages in game.

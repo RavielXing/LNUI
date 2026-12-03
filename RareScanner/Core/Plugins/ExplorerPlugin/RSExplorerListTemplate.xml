@@ -234,6 +234,7 @@
 		</HighlightTexture>
 	</Button>
 
+	<!-- Drop chance range row used inside the loot filters menu -->
 	<Frame name="RSExplorerLootChanceFilterTemplate" virtual="true">
 		<Size x="230" y="24" />
 		<Layers>

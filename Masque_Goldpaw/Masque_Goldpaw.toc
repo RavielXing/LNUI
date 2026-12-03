@@ -1,13 +1,13 @@
-## Interface: 120105,120107
-## Title:|cff19CCF9[LNui][界面]|r Masque_Goldpaw
-## Title-zhCN:|cff19CCF9[LNui][界面]|r 按钮美化-皮肤
-## Title-zhTW:|cff19CCF9[LNui][界面]|r 按鈕美化-皮膚
+## Interface: 120107
+## Title:|cff19CCF9[老农整合包]|r Masque_Goldpaw
+## Title-zhCN:|cff19CCF9[老农整合包]|r 按钮美化-皮肤
+## Title-zhTW:|cff19CCF9[老農整合包]|r 按鈕美化-皮膚
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Masque\Textures\Icon
 ## Dependencies: Masque
-## Category: 界面
-## Category-zhCN: 界面
-## Category-zhTW: 界面
+## Category: 界面增强
+## Category-zhCN: 界面增强
+## Category-zhTW: 介面增強
 ## Version: 1.0.9-Release
 ## Author: Lars "Goldpaw" Norberg
 ## Notes: Various Masque skins to match |cffff7d0aGoldpaw's UI|r.|n|n|cff4488ffPayPal|r|cffffffff:|r |n|cffffffffwww.paypal.me/GoldpawsStuff|r|n|n|cff4488ffPatreon|r|cffffffff:|r |n|cffffffffwww.patreon.com/GoldpawsStuff|r

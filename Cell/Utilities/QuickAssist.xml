@@ -4,7 +4,9 @@
         <Attributes>
             <Attribute name="checkselfcast" type="boolean" value="false"/>
             <Attribute name="checkfocuscast" type="boolean" value="false"/>
-
+            <!-- <Attribute name="toggleForVehicle" type="boolean" value="true"/> -->
+            <!-- <Attribute name="ping-receiver" type="boolean" value="true"/> -->
+            <!-- <Attribute name="allowVehicleTarget" type="boolean" value="true"/> -->
         </Attributes>
         <Scripts>
             <OnLoad>
