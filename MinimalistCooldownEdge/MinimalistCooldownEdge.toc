@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r MinimalistCooldownEdge
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 技能冷却计时
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 技能冷卻計時
@@ -10,11 +10,13 @@
 ## AllowLoadGameType: mainline, camelot
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas
-## Version: 4.7.5
+## Version: 4.7.7
 ## X-Curse-Project-ID: 1443896
 ## SavedVariables: MinimalistCooldownEdgeDB_v2
 ## OptionalDeps: LibSharedMedia-3.0, Bartender4, ElvUI, HealerCC, MiniAuras, sArena_Reloaded, TellMeWhen, ForeverAuras, ShinyAuras, MyDRs, CooldownManagerCentered, mUI, BetterBlizzFrames, BetterBlizzPlates, Shackled
 
+
+# Libraries
 ClientCompat.lua
 
 # Locales

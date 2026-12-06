@@ -1,10 +1,49 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local _, Data = ...
 
 local BattleGroundEnemies = BattleGroundEnemies
 local addonLocale = Data.L
 local UnitClass = UnitClass
 local strlenutf8 = _G.strlenutf8
+
 
 local L = {
 	choose = "Existing Profiles",
@@ -230,6 +269,8 @@ elseif LOCALE == "ptBR" then
 	L["reset_sub"] = "Resetar o perfil atual ao padrão"
 	L["transfer_desc"] = "Importe um perfil ou exporte o atual."
 end
+
+
 
 local function getProfileList(db, commonProfiles, excludeCurrent)
   local profiles = {}

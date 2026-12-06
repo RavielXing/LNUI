@@ -46,7 +46,22 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月3日更新内容][627版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月6日更新内容][628版]：|r
+1.新增新年限定版Logo
+2.客人订单助手(DFCN_PatronOffers)升级到1.100
+3.库文件(!!!Libs)升级到20261205
+4.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7
+5.冷却管理器(Coolinator)升级到185
+6.大米战利品查询(KeystoneLoot)升级到2.19.3
+7.坐骑收集日志(MCL)升级到3.14.6
+8.全职业天赋汇总(MurlokExport) 升级到20261205.055545
+9.装备比较评分(Pawn)升级到2.14.12
+10.姓名板助手(Platynator)升级到553
+11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.7
+12.老农工具箱(LNui)升级到20261206
+13.家宅装饰清单(HousingCodex)升级到3.6.15
+
+|cff19CCF9[2026年12月3日更新内容][627版]：|r
 1.拍卖小助手(Auctionator)升级到358
 2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.10
 3.幻化装备提示(CanIMogIt)升级到12.1.5-3

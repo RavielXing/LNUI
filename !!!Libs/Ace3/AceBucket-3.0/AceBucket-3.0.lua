@@ -1,12 +1,52 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local MAJOR, MINOR = "AceBucket-3.0", 4
 local AceBucket, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceBucket then return end
+if not AceBucket then return end 
 
 AceBucket.buckets = AceBucket.buckets or {}
 AceBucket.embeds = AceBucket.embeds or {}
 
+
 local AceEvent, AceTimer
+
 
 local tconcat = table.concat
 local type, next, pairs, select = type, next, pairs, select
@@ -14,6 +54,9 @@ local tonumber, tostring, rawset = tonumber, tostring, rawset
 local assert, loadstring, error = assert, loadstring, error
 
 local bucketCache = setmetatable({}, {__mode='k'})
+
+
+
 
 local xpcall = xpcall
 
@@ -27,9 +70,13 @@ local function safecall(func, ...)
 	end
 end
 
+
+
+
 local function FireBucket(bucket)
 	local received = bucket.received
 
+	
 	if next(received) ~= nil then
 		local callback = bucket.callback
 		if type(callback) == "string" then
@@ -42,11 +89,16 @@ local function FireBucket(bucket)
 			received[k] = nil
 		end
 
+		
 		bucket.timer = AceTimer.ScheduleTimer(bucket, FireBucket, bucket.interval, bucket)
-	else
+	else 
 		bucket.timer = nil
 	end
 end
+
+
+
+
 
 local function BucketHandler(self, event, arg1)
 	if arg1 == nil then
@@ -55,13 +107,20 @@ local function BucketHandler(self, event, arg1)
 
 	self.received[arg1] = (self.received[arg1] or 0) + 1
 
+	
 	if not self.timer then
 		self.timer = AceTimer.ScheduleTimer(self, FireBucket, self.interval, self)
 	end
 end
 
-local function RegisterBucket(self, event, interval, callback, isMessage)
 
+
+
+
+
+
+local function RegisterBucket(self, event, interval, callback, isMessage)
+	
 	if not AceEvent or not AceTimer then
 		AceEvent = LibStub:GetLibrary("AceEvent-3.0", true)
 		AceTimer = LibStub:GetLibrary("AceTimer-3.0", true)
@@ -106,13 +165,39 @@ local function RegisterBucket(self, event, interval, callback, isMessage)
 	return handle
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
 function AceBucket:RegisterBucketEvent(event, interval, callback)
 	return RegisterBucket(self, event, interval, callback, false)
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
 function AceBucket:RegisterBucketMessage(message, interval, callback)
 	return RegisterBucket(self, message, interval, callback, true)
 end
+
+
 
 function AceBucket:UnregisterBucket(handle)
 	local bucket = AceBucket.buckets[handle]
@@ -120,6 +205,7 @@ function AceBucket:UnregisterBucket(handle)
 		AceEvent.UnregisterAllEvents(bucket)
 		AceEvent.UnregisterAllMessages(bucket)
 
+		
 		for k in pairs(bucket.received) do
 			bucket.received[k] = nil
 		end
@@ -130,13 +216,14 @@ function AceBucket:UnregisterBucket(handle)
 		end
 
 		AceBucket.buckets[handle] = nil
-
+		
 		bucketCache[bucket] = true
 	end
 end
 
-function AceBucket:UnregisterAllBuckets()
 
+function AceBucket:UnregisterAllBuckets()
+	
 	for handle, bucket in pairs(AceBucket.buckets) do
 		if bucket.object == self then
 			AceBucket.UnregisterBucket(self, handle)
@@ -144,12 +231,17 @@ function AceBucket:UnregisterAllBuckets()
 	end
 end
 
+
+
+
 local mixins = {
 	"RegisterBucketEvent",
 	"RegisterBucketMessage",
 	"UnregisterBucket",
 	"UnregisterAllBuckets",
 }
+
+
 
 function AceBucket:Embed( target )
 	for _, v in pairs( mixins ) do

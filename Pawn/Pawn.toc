@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r Pawn
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 装备比较评分
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 裝備比較評分
@@ -8,17 +8,18 @@
 ## Category: 物品装备
 ## Category-zhCN: 物品装备
 ## Category-zhTW: 物品裝備
-## Version: 2.14.11
+## Version: 2.14.12
 ## Notes: Pawn helps you compare items and find upgrades.
 ## OptionalDependencies: Ace3, ArkInventoryRules, AtlasLoot, EQCompare, EquipCompare, LinkWrangler, MobInfo2, MultiTips, Outfitter
 ## SavedVariables: PawnCommon
 ## SavedVariablesPerCharacter: PawnOptions, PawnMrRobotScaleProviderOptions, PawnClassicScaleProviderOptions
 ## AddonCompartmentFunc: PawnUIShow
+
 ## X-Wago-ID: R4N2k46L
 
-VgerCore\VgerCore.lua
+PawnCore.lua
 
-Core.lua
+Localization.Core.lua
 Localization.lua [AllowLoadTextLocale enUS]
 Localization.zhCN.lua [AllowLoadTextLocale zhCN]
 Localization.zhTW.lua [AllowLoadTextLocale zhTW]

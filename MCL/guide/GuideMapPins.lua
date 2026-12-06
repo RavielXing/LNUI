@@ -1,3 +1,13 @@
+
+
+
+
+
+
+
+
+
+
 local _, MCLcore = ...
 local L = MCLcore.L or {}
 local Guide = MCL_GUIDE
@@ -5,12 +15,18 @@ local Guide = MCL_GUIDE
 Guide.MapPins = Guide.MapPins or {}
 local Pins = Guide.MapPins
 
-Pins.activeWaypoint = nil
-Pins.dataPins = {}
+
+Pins.activeWaypoint = nil    
+Pins.dataPins = {}           
+
 
 function Pins:PinMount(mountData)
     if not mountData or not mountData.coords then return end
 
+    
+    
+    
+    
     local currentMap = Guide:GetCurrentMapID()
     local best, bestFallback = nil, nil
 
@@ -35,15 +51,18 @@ function Pins:PinMount(mountData)
     best = best or bestFallback
 
     if not best then
-
+        
         print("|cFF1FB7EBMCL|r " .. string.format(L["Guide: No exact coordinates available for %s"], mountData.mountName or mountData.name))
         return
     end
 
+    
     local mapPoint = UiMapPoint.CreateFromCoordinates(best.m, best.x / 100, best.y / 100)
     C_Map.SetUserWaypoint(mapPoint)
     C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-
+    
+    
+    
     C_Timer.After(0, function()
         C_Map.SetUserWaypoint(mapPoint)
         C_SuperTrack.SetSuperTrackedUserWaypoint(true)
@@ -57,9 +76,11 @@ function Pins:PinMount(mountData)
         name    = mountData.mountName or mountData.name,
     }
 
+    
     local npcInfo = best.n and (" — " .. best.n) or ""
     print("|cFF1FB7EBMCL|r " .. string.format(L["Guide: Waypoint set for %s%s at %s"], mountData.mountName or mountData.name, npcInfo, string.format("%.1f, %.1f", best.x, best.y)))
 end
+
 
 function Pins:ClearWaypoint()
     if self.activeWaypoint then
@@ -68,11 +89,15 @@ function Pins:ClearWaypoint()
     end
 end
 
+
+
+
 Pins._sectionCache = nil
 
 function Pins:GetSectionInfo(journalMountID)
     if not journalMountID then return nil, nil end
 
+    
     if not self._sectionCache then
         self._sectionCache = {}
         if MCLcore and MCLcore.sectionNames then
@@ -85,12 +110,12 @@ function Pins:GetSectionInfo(journalMountID)
                                 if type(rawId) == "string" and rawId:sub(1, 1) == "m" then
                                     resolved = tonumber(rawId:sub(2))
                                 elseif type(rawId) == "number" then
-
+                                    
                                     local ok, name = pcall(C_MountJournal.GetMountInfoByID, rawId)
                                     if ok and name then
                                         resolved = rawId
                                     else
-
+                                        
                                         local mid = C_MountJournal.GetMountFromItem(rawId)
                                         if mid and mid ~= 0 then
                                             resolved = mid
@@ -121,9 +146,23 @@ function Pins:GetSectionInfo(journalMountID)
     return nil, nil
 end
 
+
+
+
+
+
+
+
+
 local MINI_CARD_WIDTH = 320
 local miniCardFrame = nil
-local miniCardLines = {}
+local miniCardLines = {}   
+
+
+
+
+
+
 
 local COLOR_COLLECTED   = { 0.30, 1.00, 0.30 }
 local COLOR_UNCOLLECTED = { 1.00, 0.40, 0.40 }
@@ -156,6 +195,10 @@ local function RefreshCardPalette()
 end
 RefreshCardPalette()
 
+
+
+
+
 local pinNotesCache = nil
 
 local function BuildPinNotesCache()
@@ -163,19 +206,19 @@ local function BuildPinNotesCache()
     pinNotesCache = { byMountID = {}, byKey = {} }
     if not MCLcore or not MCLcore.mountNotes then return end
     for ref, note in pairs(MCLcore.mountNotes) do
-        if not note or note == "" then
+        if not note or note == "" then 
         else
-
+            
             local numRef = (type(ref) == "number") and ref or tonumber(ref)
             if numRef then
                 pinNotesCache.byKey[numRef] = note
             end
-
+            
             local jid = nil
             if type(ref) == "string" and string.sub(ref, 1, 1) == "m" then
                 jid = tonumber(string.sub(ref, 2))
             elseif numRef then
-
+                
                 local ok, mid = pcall(C_MountJournal.GetMountFromItem, numRef)
                 if ok and mid and mid ~= 0 then
                     jid = mid
@@ -188,18 +231,22 @@ local function BuildPinNotesCache()
     end
 end
 
+
 local function GetPinMountNote(data)
     BuildPinNotesCache()
     if not pinNotesCache then return nil end
 
+    
     if data.mountID and pinNotesCache.byMountID[data.mountID] then
         return pinNotesCache.byMountID[data.mountID]
     end
 
+    
     if data.itemId and pinNotesCache.byKey[data.itemId] then
         return pinNotesCache.byKey[data.itemId]
     end
 
+    
     if data.spellId and pinNotesCache.byKey[data.spellId] then
         return pinNotesCache.byKey[data.spellId]
     end
@@ -207,13 +254,14 @@ local function GetPinMountNote(data)
     return nil
 end
 
+
 local function CleanNoteText(text)
     if not text then return nil end
-
+    
     text = text:gsub("%{%{npc:%d+,([^}]+)%}%}", "%1")
-
+    
     text = text:gsub("%{%{m:(%d+),%s*([%d%.]+),%s*([%d%.]+)%}%}", function(mapId, x, y)
-
+        
         local mapInfo = C_Map.GetMapInfo(tonumber(mapId))
         local zoneName = mapInfo and mapInfo.name
         if zoneName then
@@ -221,9 +269,9 @@ local function CleanNoteText(text)
         end
         return "(" .. x .. ", " .. y .. ")"
     end)
-
+    
     text = text:gsub("%{%{m:%d+,([^}]+)%}%}", "%1")
-
+    
     text = text:gsub("%{%{item:(%d+)%}%}", function(id)
         local itemName = C_Item.GetItemInfo(tonumber(id))
         if itemName then return "[" .. itemName .. "]" end
@@ -231,6 +279,7 @@ local function CleanNoteText(text)
     end)
     return text
 end
+
 
 local function FormatGold(copperAmount)
     if not copperAmount or copperAmount <= 0 then return nil end
@@ -243,6 +292,7 @@ local function FormatGold(copperAmount)
         return tostring(copperAmount) .. "c"
     end
 end
+
 
 local function GetMiniCard()
     if miniCardFrame then return miniCardFrame end
@@ -263,33 +313,39 @@ local function GetMiniCard()
     f:SetBackdropColor(MCL_SHADE("SURFACE_SUNKEN", 0.96))
     f:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT_DIM", 0.80))
 
+    
     f.accent = f:CreateTexture(nil, "OVERLAY")
     f.accent:SetHeight(1)
     f.accent:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
     f.accent:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -1)
     f.accent:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.60))
 
+    
     f.headerBg = f:CreateTexture(nil, "BACKGROUND", nil, 1)
     f.headerBg:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -2)
     f.headerBg:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -2)
     f.headerBg:SetHeight(36)
     f.headerBg:SetColorTexture(MCL_SHADE("SURFACE_WINDOW", 0.98))
 
+    
     f.mountIcon = f:CreateTexture(nil, "ARTWORK")
     f.mountIcon:SetSize(28, 28)
     f.mountIcon:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -6)
 
+    
     f.mountName = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     f.mountName:SetPoint("LEFT", f.mountIcon, "RIGHT", 8, 1)
     f.mountName:SetPoint("RIGHT", f, "RIGHT", -80, 0)
     f.mountName:SetJustifyH("LEFT")
     f.mountName:SetWordWrap(false)
 
+    
     f.collectedBadge = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.collectedBadge:SetPoint("RIGHT", f, "RIGHT", -8, 0)
     f.collectedBadge:SetPoint("TOP", f, "TOP", 0, -6)
     f.collectedBadge:SetJustifyH("RIGHT")
 
+    
     f.headerSep = f:CreateTexture(nil, "OVERLAY")
     f.headerSep:SetHeight(1)
     f.headerSep:SetPoint("TOPLEFT", f, "TOPLEFT", 6, -38)
@@ -298,11 +354,13 @@ local function GetMiniCard()
 
     f.contentStartY = -42
 
+    
     f.separators = {}
 
     miniCardFrame = f
     return f
 end
+
 
 local function AcquireLine(card, index)
     if miniCardLines[index] then
@@ -322,6 +380,7 @@ local function HideLinesFrom(startIdx)
     end
 end
 
+
 local function AddInfoRow(card, lineIdx, yOff, label, value, labelColor, valueColor)
     local fs = AcquireLine(card, lineIdx)
     fs:ClearAllPoints()
@@ -334,6 +393,7 @@ local function AddInfoRow(card, lineIdx, yOff, label, value, labelColor, valueCo
     return lineIdx + 1, yOff - h - 2
 end
 
+
 local function AddTextLine(card, lineIdx, yOff, text, color, indent)
     local fs = AcquireLine(card, lineIdx)
     fs:ClearAllPoints()
@@ -344,6 +404,7 @@ local function AddTextLine(card, lineIdx, yOff, text, color, indent)
     local h = math.max(fs:GetStringHeight(), 12)
     return lineIdx + 1, yOff - h - 2
 end
+
 
 local function AddDivider(card, yOff, sepIndex)
     if not card.separators[sepIndex] then
@@ -366,10 +427,16 @@ local function HideDividersFrom(startIdx)
     end
 end
 
+
+
 local ShowStepMarkers, ReleaseStepMarkers, GetStepMarkerRects
 
-local function PopulateMiniCard(card, data, waypoint)
 
+local function PopulateMiniCard(card, data, waypoint)
+    
+    
+    
+    
     RefreshCardPalette()
     card:SetBackdropColor(MCL_SHADE("SURFACE_SUNKEN", 0.96))
     card:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT_DIM", 0.80))
@@ -377,6 +444,7 @@ local function PopulateMiniCard(card, data, waypoint)
     card.headerBg:SetColorTexture(MCL_SHADE("SURFACE_WINDOW", 0.98))
     card.headerSep:SetColorTexture(COLOR_SEPARATOR[1], COLOR_SEPARATOR[2], COLOR_SEPARATOR[3], 0.50)
 
+    
     if data.icon then
         card.mountIcon:SetTexture(data.icon)
         card.mountIcon:SetDesaturated(data.isCollected == true)
@@ -395,10 +463,11 @@ local function PopulateMiniCard(card, data, waypoint)
     end
     card.collectedBadge:Show()
 
-    local li  = 1
+    local li  = 1   
     local y   = card.contentStartY
-    local sep = 1
+    local sep = 1   
 
+    
     local apiDesc, apiSource
     if data.mountID then
         local _, description, source = C_MountJournal.GetMountInfoExtraByID(data.mountID)
@@ -411,15 +480,18 @@ local function PopulateMiniCard(card, data, waypoint)
         y = y - 2
     end
 
+    
     if apiDesc then
         y = AddDivider(card, y, sep); sep = sep + 1
     end
 
+    
     local methodText = Guide:GetMethodText(data.method)
     if methodText and methodText ~= "Unknown" then
         li, y = AddInfoRow(card, li, y, L["Source"], methodText, COLOR_LABEL, COLOR_METHOD)
     end
 
+    
     if data.chance then
         local chanceText = "1/" .. tostring(data.chance)
         if data.chance <= 20 then
@@ -428,10 +500,12 @@ local function PopulateMiniCard(card, data, waypoint)
         li, y = AddInfoRow(card, li, y, L["Drop Chance"], chanceText, COLOR_LABEL, COLOR_VALUE)
     end
 
+    
     if data.lockBossName then
         li, y = AddInfoRow(card, li, y, L["Boss"], data.lockBossName, COLOR_LABEL, COLOR_GOLD)
     end
 
+    
     if data.instanceDifficulties then
         local diffText = Guide:GetDifficultyText(data.instanceDifficulties)
         if diffText then
@@ -439,6 +513,9 @@ local function PopulateMiniCard(card, data, waypoint)
         end
     end
 
+    
+    
+    
     local npcName = waypoint and waypoint.n
     if not npcName and data.coords then
         for _, wp in ipairs(data.coords) do
@@ -452,6 +529,9 @@ local function PopulateMiniCard(card, data, waypoint)
         li, y = AddInfoRow(card, li, y, L["NPC"], npcName, COLOR_LABEL, COLOR_VALUE)
     end
 
+    
+    
+    
     local wpSpent, doneToday = Guide:GetWaypointState(waypoint)
     if doneToday then
         li, y = AddInfoRow(card, li, y, L["Status"], L["Already defeated today"], COLOR_LABEL, COLOR_ACH_DONE)
@@ -459,6 +539,7 @@ local function PopulateMiniCard(card, data, waypoint)
         li, y = AddInfoRow(card, li, y, L["Status"], L["Already looted"], COLOR_LABEL, COLOR_ACH_DONE)
     end
 
+    
     if data.itemId then
         local itemName, itemLink = C_Item.GetItemInfo(data.itemId)
         if itemName then
@@ -466,6 +547,7 @@ local function PopulateMiniCard(card, data, waypoint)
         end
     end
 
+    
     if data.rep then
         local repInfo = data.rep
         local label = repInfo.renown and L["Renown"] or L["Reputation"]
@@ -480,6 +562,7 @@ local function PopulateMiniCard(card, data, waypoint)
         li, y = AddInfoRow(card, li, y, label, text, COLOR_LABEL, COLOR_REP)
     end
 
+    
     if data.vendorInfo then
         local vi = data.vendorInfo
         if vi[1] and type(vi[1]) == "table" then vi = vi[1] end
@@ -490,6 +573,7 @@ local function PopulateMiniCard(card, data, waypoint)
         li, y = AddInfoRow(card, li, y, L["Vendor"], vendorText, COLOR_LABEL, { 0.80, 0.70, 1.00 })
     end
 
+    
     if data.spellId and MCL_GUIDE_CURRENCY_DATA then
         local costData = MCL_GUIDE_CURRENCY_DATA[data.spellId]
         if costData then
@@ -518,6 +602,7 @@ local function PopulateMiniCard(card, data, waypoint)
         end
     end
 
+    
     if data.achievementId then
         local _, achName, _, achCompleted = GetAchievementInfo(data.achievementId)
         if achName then
@@ -527,6 +612,7 @@ local function PopulateMiniCard(card, data, waypoint)
         end
     end
 
+    
     if data.questInfo then
         local qi = data.questInfo
         local questText = qi.quest or L["Quest"]
@@ -536,10 +622,12 @@ local function PopulateMiniCard(card, data, waypoint)
         li, y = AddInfoRow(card, li, y, L["Quest"], questText, COLOR_LABEL, COLOR_QUEST)
     end
 
+    
     if data.blackMarket then
         li, y = AddInfoRow(card, li, y, L["BMAH"], L["Available on Black Market AH"], COLOR_LABEL, COLOR_BMAH)
     end
 
+    
     local sec, cat = Pins:GetSectionInfo(data.mountID)
     if sec then
         local origin = L[sec]
@@ -547,6 +635,9 @@ local function PopulateMiniCard(card, data, waypoint)
         li, y = AddInfoRow(card, li, y, L["Origin"], origin, COLOR_LABEL, COLOR_ORIGIN)
     end
 
+    
+    
+    
     if waypoint and waypoint.steps and #waypoint.steps > 0 then
         y = AddDivider(card, y, sep); sep = sep + 1
         li, y = AddTextLine(card, li, y, L["Extra Steps:"], COLOR_SECTION_HDR, 10)
@@ -561,21 +652,24 @@ local function PopulateMiniCard(card, data, waypoint)
         li, y = AddTextLine(card, li, y, L["Left-click for a step-by-step tracker."], COLOR_HINT, 14)
     end
 
+    
     local note = GetPinMountNote(data)
     if note then
         y = AddDivider(card, y, sep); sep = sep + 1
 
         li, y = AddTextLine(card, li, y, L["How to Get:"], COLOR_SECTION_HDR, 10)
 
+        
         local cleanNote = CleanNoteText(note)
         if cleanNote then
             cleanNote = cleanNote:gsub("^\n+", "")
             cleanNote = cleanNote:gsub("\n\n+", "\n\n")
         end
 
+        
         local MAX_NOTE_LEN = 500
         if cleanNote and #cleanNote > MAX_NOTE_LEN then
-
+            
             local cutPoint = cleanNote:find("%.", MAX_NOTE_LEN - 60)
             if cutPoint and cutPoint <= MAX_NOTE_LEN + 20 then
                 cleanNote = cleanNote:sub(1, cutPoint) .. " ..."
@@ -585,7 +679,7 @@ local function PopulateMiniCard(card, data, waypoint)
         end
 
         if cleanNote and cleanNote ~= "" then
-
+            
             local paragraphs = {}
             for para in (cleanNote .. "\n"):gmatch("([^\n]+)\n") do
                 local trimmed = para:match("^%s*(.-)%s*$")
@@ -594,19 +688,20 @@ local function PopulateMiniCard(card, data, waypoint)
                 end
             end
             if #paragraphs == 0 then
-
+                
                 li, y = AddTextLine(card, li, y, cleanNote, COLOR_NOTE, 14)
             else
                 for i, para in ipairs(paragraphs) do
                     li, y = AddTextLine(card, li, y, para, COLOR_NOTE, 14)
                     if i < #paragraphs then
-                        y = y - 3
+                        y = y - 3  
                     end
                 end
             end
         end
     end
 
+    
     do
         local debugParts = {}
         if data.mountID then table.insert(debugParts, L["Mount"] .. ": " .. tostring(data.mountID)) end
@@ -617,19 +712,29 @@ local function PopulateMiniCard(card, data, waypoint)
         end
     end
 
+    
     y = AddDivider(card, y, sep); sep = sep + 1
     li, y = AddTextLine(card, li, y, L["Click to set waypoint | Right-click for mount card"], COLOR_HINT, 10)
-
+    
     if data.coords and #data.coords > 1 then
         li, y = AddTextLine(card, li, y, L["Shift-click to route the whole set"], COLOR_HINT, 10)
     end
 
+    
     HideLinesFrom(li)
     HideDividersFrom(sep)
 
+    
     local totalHeight = math.abs(y) + 10
     card:SetHeight(math.max(totalHeight, 60))
 end
+
+
+
+
+
+
+
 
 local CARD_GAP = 5
 local CARD_ANCHORS = {
@@ -651,7 +756,7 @@ local function PositionMiniCard(card, pinFrame)
 
     local pl, pb = pinFrame:GetLeft(), pinFrame:GetBottom()
     if not pl or not pb then
-
+        
         card:SetPoint("BOTTOMLEFT", pinFrame, "TOPRIGHT", CARD_GAP, -CARD_GAP)
         return
     end
@@ -672,9 +777,10 @@ local function PositionMiniCard(card, pinFrame)
 
     local best, bestScore
     for _, a in ipairs(CARD_ANCHORS) do
-
+        
         local l = (a.xs > 0) and (pR + gap) or (pL - gap - cw)
-
+        
+        
         local b = (a.ys < 0) and (pT - gap) or (pB + gap - ch)
         local r, t = l + cw, b + ch
 
@@ -684,7 +790,8 @@ local function PositionMiniCard(card, pinFrame)
                 score = score + RectOverlap(l, b, r, t, m.l, m.b, m.r, m.t)
             end
         end
-
+        
+        
         score = score + ((cw * ch) - RectOverlap(l, b, r, t, 0, 0, sw, sh)) * 2
 
         if not bestScore or score < bestScore then
@@ -701,7 +808,7 @@ end
 local function ShowMiniCard(pinFrame, data, waypoint)
     local card = GetMiniCard()
     PopulateMiniCard(card, data, waypoint)
-
+    
     if ShowStepMarkers then ShowStepMarkers(waypoint) end
     PositionMiniCard(card, pinFrame)
     card:Show()
@@ -714,9 +821,14 @@ local function HideMiniCard()
     if ReleaseStepMarkers then ReleaseStepMarkers() end
 end
 
+
+
+
+
+
 local PIN_SIZE = 26
 local PIN_STYLES = {
-
+    
     NPC              = { PIN_SIZE, 0.64, 0.21, 0.93, L["Rare"],     0.78, 0.43, 1.00 },
     BOSS             = { PIN_SIZE, 0.90, 0.49, 0.13, L["Boss"],     1.00, 0.65, 0.20 },
     ZONE             = { PIN_SIZE, 0.64, 0.21, 0.93, L["Zone"],     0.78, 0.43, 1.00 },
@@ -737,31 +849,36 @@ local PIN_STYLES = {
 }
 local DEFAULT_STYLE  = { PIN_SIZE, 0.50, 0.50, 0.50, "",       0.60, 0.60, 0.60 }
 
-local SLIDE_DURATION      = 0.18
-local SLIDE_DISTANCE_MULT = 1.4
 
-local CLUSTER_OVERLAP_MULT = 1.5
-local SPREAD_RADIUS_MULT   = 2.2
+local SLIDE_DURATION      = 0.18   
+local SLIDE_DISTANCE_MULT = 1.4    
+
+
+local CLUSTER_OVERLAP_MULT = 1.5   
+local SPREAD_RADIUS_MULT   = 2.2   
+
 
 local FindClusterPins, SpreadCluster, CollapseCluster, CollapseClusterImmediate
-local spreadCluster = {}
+local spreadCluster = {}           
 local spreadActive  = false
 local clusterCollapseTimer = nil
-local COLLAPSE_DIST_MULT   = 4.0
+local COLLAPSE_DIST_MULT   = 4.0   
 
-local collapseAnchorPin = nil
+
+local collapseAnchorPin = nil      
 local collapseThreshMult = COLLAPSE_DIST_MULT
-local singleSlidePin = nil
+local singleSlidePin = nil         
 local distanceWatcher = CreateFrame("Frame")
 distanceWatcher:Hide()
 distanceWatcher:SetScript("OnUpdate", function()
     local anchor = collapseAnchorPin
     if not anchor or not anchor:IsShown() then
-
+        
         anchor = singleSlidePin
     end
     if not anchor then distanceWatcher:Hide() return end
 
+    
     local pinScale = anchor:GetEffectiveScale()
     local pcx, pcy = anchor:GetCenter()
     if not pcx then distanceWatcher:Hide() return end
@@ -771,6 +888,7 @@ distanceWatcher:SetScript("OnUpdate", function()
     local threshold = pinW * collapseThreshMult
     local threshSq = threshold * threshold
 
+    
     local cx, cy = GetCursorPosition()
     local dx = cx - screenCX
     local dy = cy - screenCY
@@ -787,7 +905,22 @@ distanceWatcher:SetScript("OnUpdate", function()
     end
 end)
 
-local FALLBACK_WQ_LEVEL = 2400
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local FALLBACK_WQ_LEVEL = 2400   
 local function CanvasLevel(canvas, offset)
     local wq
     local map = WorldMapFrame
@@ -800,6 +933,7 @@ local function CanvasLevel(canvas, offset)
     end
     return (wq or FALLBACK_WQ_LEVEL) - 5 + offset
 end
+
 
 local pinPool = {}
 local activePins = {}
@@ -818,11 +952,15 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
     self.mountData = mountData
     self.waypoint  = waypoint
 
+    
+    
     if not self.visual then
         self.visual = CreateFrame("Button", nil, self)
         self.visual:EnableMouse(false)
         self.visual:RegisterForClicks("LeftButtonUp", "RightButtonDown")
-
+        
+        
+        
         if self.visual.SetPropagateMouseClicks then
             self.visual:SetPropagateMouseClicks(false)
         end
@@ -833,7 +971,7 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
     self:SetScript("OnUpdate", nil)
     self._slidOut = false
     self._inCluster = false
-    self:EnableMouse(true)
+    self:EnableMouse(true)                
     self.visual:EnableMouse(false)
     self.visual:SetScript("OnEnter", nil)
     self.visual:SetScript("OnLeave", nil)
@@ -841,7 +979,7 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
 
     local style = PIN_STYLES[mountData.method]
     if not style then
-
+        
         if mountData.rep then
             style = PIN_STYLES["Reputation"]
         elseif mountData.vendorInfo then
@@ -852,11 +990,13 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
     local scale = MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.mapPinScale or 2.0
     local pinSize = math.floor(style[1] * scale + 0.5)
 
+    
     self:SetSize(pinSize, pinSize)
     self.visual:SetSize(pinSize, pinSize)
     self.visual:ClearAllPoints()
     self.visual:SetPoint("CENTER")
 
+    
     local bdr = math.max(2, math.floor(1.5 * scale + 0.5))
     if not self.borderTop then
         self.borderTop    = self.visual:CreateTexture(nil, "OVERLAY")
@@ -894,6 +1034,7 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
     self.borderLeft:SetVertexColor(br, bg, bb)
     self.borderRight:SetVertexColor(br, bg, bb)
 
+    
     if not self.icon then
         self.icon = self.visual:CreateTexture(nil, "ARTWORK")
     end
@@ -907,6 +1048,7 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
         self.icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     end
 
+    
     if not self.badge then
         self.badge = self.visual:CreateFontString(nil, "OVERLAY")
         self.badge:SetPoint("BOTTOM", self.visual, "BOTTOM", 0, -2)
@@ -923,13 +1065,18 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
         self.badge:Hide()
     end
 
+    
+    
+    
+    
     if not self.guideStar then
         self.guideStar = self.visual:CreateTexture(nil, "OVERLAY", nil, 2)
     end
     local hasSteps = waypoint and waypoint.steps and #waypoint.steps > 0
         and MCL_GUIDE_SETTINGS.showGuideStar ~= false
     if hasSteps then
-
+        
+        
         local starSize = math.max(24, math.floor(pinSize * 0.90 + 0.5))
         self.guideStar:ClearAllPoints()
         self.guideStar:SetPoint("CENTER", self.visual, "TOPRIGHT", -3, -3)
@@ -942,6 +1089,12 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
         self.guideStar:Hide()
     end
 
+    
+    
+    
+    
+    
+    
     local spent, doneToday = Guide:GetWaypointState(waypoint)
     if mountData.isCollected or doneToday or spent then
         self.icon:SetDesaturated(true)
@@ -963,6 +1116,7 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
         self.guideStar:SetAlpha(1.0)
     end
 
+    
     local dotSize = math.max(6, math.floor(6 * scale + 0.5))
     if not self.dot then
         self.dot = self:CreateTexture(nil, "ARTWORK")
@@ -972,14 +1126,15 @@ function MCL_GuidePinMixin:OnAcquired(mountData, waypoint)
     self.dot:SetColorTexture(br, bg, bb, 0.9)
     self.dot:Hide()
 
+    
     if not self.line then
         self.line = self:CreateLine(nil, "BACKGROUND")
         self.line:SetThickness(2)
     end
     self.line:SetColorTexture(br, bg, bb, 0.45)
     self.line:ClearAllPoints()
-    self.line:SetStartPoint("CENTER", self)
-    self.line:SetEndPoint("CENTER", self.visual)
+    self.line:SetStartPoint("CENTER", self)          
+    self.line:SetEndPoint("CENTER", self.visual)     
     self.line:Hide()
 end
 
@@ -1004,6 +1159,9 @@ function MCL_GuidePinMixin:OnReleased()
     if self.guideStar then self.guideStar:Hide() end
 end
 
+
+
+
 local function HasOtherPinsUnderneath(self)
     local scale = self:GetEffectiveScale()
     local cx, cy = self:GetCenter()
@@ -1020,7 +1178,7 @@ local function HasOtherPinsUnderneath(self)
         if child ~= self and not child.mountData
            and child:IsShown() and child:IsMouseEnabled() then
             local cw, ch = child:GetWidth(), child:GetHeight()
-
+            
             if cw < 100 and ch < 100 then
                 local cs = child:GetEffectiveScale()
                 local ccx, ccy = child:GetCenter()
@@ -1042,6 +1200,7 @@ end
 function MCL_GuidePinMixin:OnMouseEnter()
     if not self.mountData then return end
 
+    
     if self._singleSlide or self._inCluster then
         if clusterCollapseTimer then
             clusterCollapseTimer:Cancel()
@@ -1050,24 +1209,28 @@ function MCL_GuidePinMixin:OnMouseEnter()
         return
     end
 
+    
     if clusterCollapseTimer then
         clusterCollapseTimer:Cancel()
         clusterCollapseTimer = nil
     end
 
+    
     if spreadActive then
         CollapseClusterImmediate()
     end
 
+    
     local cluster = FindClusterPins(self)
 
     if #cluster <= 1 then
-
+        
         if not HasOtherPinsUnderneath(self) then
             ShowMiniCard(self, self.mountData, self.waypoint)
             return
         end
 
+        
         self._singleSlide = true
         singleSlidePin = self
         self.visual:EnableMouse(true)
@@ -1081,15 +1244,16 @@ function MCL_GuidePinMixin:OnMouseEnter()
             self:OnClick(button)
         end)
 
+        
         collapseAnchorPin = self
         distanceWatcher:Show()
 
         self:SlideVisual(-1, 0, self:GetWidth() * SLIDE_DISTANCE_MULT, function()
-
+            
             self:EnableMouse(false)
         end)
     else
-
+        
         SpreadCluster(cluster, self)
     end
 end
@@ -1098,12 +1262,12 @@ function MCL_GuidePinMixin:OnMouseLeave()
     HideMiniCard()
 
     if self._inCluster then
-
+        
         return
     end
 
     if self._singleSlide then
-
+        
         return
     end
 
@@ -1124,6 +1288,7 @@ function MCL_GuidePinMixin:ResetSingleSlide()
     self:SlideVisualBack()
 end
 
+
 function MCL_GuidePinMixin:SlideVisual(dx, dy, dist, onComplete)
     if self._slidOut then return end
     self._slidOut = true
@@ -1139,7 +1304,7 @@ function MCL_GuidePinMixin:SlideVisual(dx, dy, dist, onComplete)
     self:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
         local t = math.min(elapsed / SLIDE_DURATION, 1)
-        t = 1 - (1 - t) * (1 - t)
+        t = 1 - (1 - t) * (1 - t)  
 
         local offset = dist * t
         vis:ClearAllPoints()
@@ -1170,7 +1335,7 @@ function MCL_GuidePinMixin:SlideVisualBack()
     self:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
         local t = math.min(elapsed / SLIDE_DURATION, 1)
-        t = t * t
+        t = t * t  
 
         local offset = startDist * (1 - t)
         vis:ClearAllPoints()
@@ -1185,6 +1350,8 @@ function MCL_GuidePinMixin:SlideVisualBack()
         end
     end)
 end
+
+
 
 FindClusterPins = function(hoveredPin)
     local hx, hy = hoveredPin._canvasX, hoveredPin._canvasY
@@ -1214,18 +1381,23 @@ SpreadCluster = function(cluster, triggerPin)
     local refPin  = cluster[1]
     local dist    = refPin:GetWidth() * SPREAD_RADIUS_MULT
 
+    
     collapseAnchorPin = refPin
     distanceWatcher:Show()
 
+    
     for i, pin in ipairs(cluster) do
         pin._inCluster = true
         spreadCluster[#spreadCluster + 1] = pin
 
+        
         pin:EnableMouse(false)
 
+        
         pin.visual:EnableMouse(true)
         pin.visual:SetFrameLevel(pin:GetFrameLevel() + 1)
 
+        
         pin.visual:SetScript("OnEnter", function()
             if clusterCollapseTimer then
                 clusterCollapseTimer:Cancel()
@@ -1240,12 +1412,14 @@ SpreadCluster = function(cluster, triggerPin)
             pin:OnClick(button)
         end)
 
+        
         local angle = (math.pi / 2) + (math.pi * (i - 1)) / math.max(n - 1, 1)
         local dx = math.cos(angle)
         local dy = math.sin(angle)
         pin:SlideVisual(dx, dy, dist)
     end
 
+    
     if triggerPin and triggerPin.visual and triggerPin.mountData then
         ShowMiniCard(triggerPin.visual, triggerPin.mountData, triggerPin.waypoint)
     end
@@ -1297,7 +1471,7 @@ function MCL_GuidePinMixin:OnClick(button)
     if not self.mountData then return end
     if button == "RightButton" then
         HideMiniCard()
-
+        
         if Guide.MapPanel and Guide.MapPanel.ShowMountCard then
             Guide.MapPanel:ShowMountCard(self.mountData)
         elseif MCLcore and MCLcore.MountCard and MCLcore.MountCard.Show then
@@ -1316,7 +1490,9 @@ function MCL_GuidePinMixin:OnClick(button)
             end
         end
     else
-
+        
+        
+        
         if IsShiftKeyDown() and Guide.StepTracker
            and self.mountData.coords and #self.mountData.coords > 1 then
             if Guide.StepTracker:ShowRoute(self.mountData) then
@@ -1325,6 +1501,9 @@ function MCL_GuidePinMixin:OnClick(button)
             end
         end
 
+        
+        
+        
         local wp = self.waypoint
         if wp and wp.steps and #wp.steps > 0 and Guide.StepTracker then
             if Guide.StepTracker:Show(self.mountData, wp) then
@@ -1336,13 +1515,17 @@ function MCL_GuidePinMixin:OnClick(button)
     end
 end
 
+
 local dataProvider = nil
+
+
+
 
 local ZOOM_DAMPING = 0.25
 
 local function ReleasePins()
     HideMiniCard()
-
+    
     if spreadActive then
         CollapseClusterImmediate()
     end
@@ -1376,6 +1559,7 @@ local function AcquirePin(canvas)
     if not pin then
         pin = CreateFrame("Button", nil, canvas)
 
+        
         for k, v in pairs(MCL_GuidePinMixin) do
             pin[k] = v
         end
@@ -1386,14 +1570,31 @@ local function AcquirePin(canvas)
         pin:SetScript("OnLeave", pin.OnMouseLeave)
         pin:SetScript("OnClick", pin.OnClick)
 
+        
+        
+        
+        
+        
+        
+        
     end
-
+    
+    
     pin:SetFrameStrata(canvas:GetFrameStrata())
     pin:SetFrameLevel(CanvasLevel(canvas, 2))
     pin:Show()
     table.insert(activePins, pin)
     return pin
 end
+
+
+
+
+
+
+
+
+
 
 local function GetPinScaleCompensation(canvas)
     local canvasScale = canvas and canvas:GetScale() or 1
@@ -1402,9 +1603,16 @@ local function GetPinScaleCompensation(canvas)
     return 1 / (canvasScale ^ exponent)
 end
 
+
+
+
+
+
+
+
 local stepMarkerPool    = {}
 local activeStepMarkers = {}
-local STEP_MARKER_COLOR = { 0.95, 0.75, 0.20 }
+local STEP_MARKER_COLOR = { 0.95, 0.75, 0.20 }   
 
 ReleaseStepMarkers = function()
     for _, mk in ipairs(activeStepMarkers) do
@@ -1414,6 +1622,8 @@ ReleaseStepMarkers = function()
     end
     wipe(activeStepMarkers)
 end
+
+
 
 GetStepMarkerRects = function()
     if #activeStepMarkers == 0 then return nil end
@@ -1461,11 +1671,13 @@ local function AcquireStepMarker(canvas)
     end
     mk:SetParent(canvas)
     mk:SetFrameStrata(canvas:GetFrameStrata())
-    mk:SetFrameLevel(CanvasLevel(canvas, 1))
+    mk:SetFrameLevel(CanvasLevel(canvas, 1))   
     mk:Show()
     table.insert(activeStepMarkers, mk)
     return mk
 end
+
+
 
 local function CollectStepSpots(steps)
     if not steps then return nil end
@@ -1506,7 +1718,8 @@ ShowStepMarkers = function(waypoint)
     local lblSize = math.max(8, math.floor(7 * scale + 0.5))
 
     for _, sp in ipairs(spots) do
-
+        
+        
         if sp.x and sp.y and (sp.m or waypoint.m) == mapID then
             local mk = AcquireStepMarker(canvas)
             mk:SetSize(size, size)
@@ -1524,6 +1737,7 @@ ShowStepMarkers = function(waypoint)
     end
 end
 
+
 local function UpdatePinScales()
     local canvas = activePins[1] and activePins[1]:GetParent()
                    or activeStepMarkers[1] and activeStepMarkers[1]:GetParent()
@@ -1531,7 +1745,8 @@ local function UpdatePinScales()
     local comp = GetPinScaleCompensation(canvas)
     for _, pin in ipairs(activePins) do
         pin:SetScale(comp)
-
+        
+        
         pin:ClearAllPoints()
         pin:SetPoint("CENTER", canvas, "TOPLEFT",
             pin._canvasX / comp, pin._canvasY / comp)
@@ -1544,8 +1759,23 @@ local function UpdatePinScales()
     end
 end
 
+
+
+
+
 local routeLines = {}
 local routeLayer = nil
+
+
+
+
+
+
+
+
+
+
+
 
 local function GetRouteLayer(canvas)
     if not routeLayer then
@@ -1605,10 +1835,13 @@ local function DrawRoutePath(canvas, mapID, canvasWidth, canvasHeight, scaleComp
     local layer = GetRouteLayer(canvas)
 
     local drawn = 0
-
+    
+    
     for i = 1, #stops do
         local a, b = stops[i], stops[i + 1] or stops[1]
-
+        
+        
+        
         if a and b and a.m == mapID and b.m == mapID
             and a.x and a.y and b.x and b.y then
             drawn = drawn + 1
@@ -1619,6 +1852,11 @@ local function DrawRoutePath(canvas, mapID, canvasWidth, canvasHeight, scaleComp
             line:SetEndPoint("TOPLEFT", layer,
                 (b.x / 100) * canvasWidth, -(b.y / 100) * canvasHeight)
 
+            
+            
+            
+            
+            
             line:SetThickness(2.5 * scaleComp)
 
             local walked = arrived and a.wp and arrived[a.wp]
@@ -1642,6 +1880,12 @@ local function DrawRoutePath(canvas, mapID, canvasWidth, canvasHeight, scaleComp
     end
 end
 
+
+
+
+
+
+
 function Pins:RefreshRoutePath()
     if not Guide.ready then return end
     if not WorldMapFrame or not WorldMapFrame:IsShown() then return end
@@ -1655,9 +1899,12 @@ function Pins:RefreshRoutePath()
                   GetPinScaleCompensation(canvas))
 end
 
+
 function Pins:RouteDebug()
     print("|cFF1FB7EBMCL|r route path:")
 
+    
+    
     local Tracker = Guide.StepTracker
     if Tracker and Tracker.DebugState then
         local mode, shown, count, index = Tracker:DebugState()
@@ -1667,8 +1914,12 @@ function Pins:RouteDebug()
         print("  window: |cFFFF6666StepTracker not loaded|r")
     end
 
+    
     self:RefreshRoutePath()
 
+    
+    
+    
     if Tracker and Tracker.GetRoute then
         local stops = Tracker:GetRoute()
         if stops then
@@ -1702,20 +1953,28 @@ function Pins:RouteDebug()
     end
 end
 
+
 local function PlacePin(canvas, rec, fx, fy, canvasWidth, canvasHeight, scaleComp, wp)
     local pin = AcquirePin(canvas)
     pin:OnAcquired(rec, wp)
 
+    
     pin:SetScale(scaleComp)
 
+    
     local px = fx * canvasWidth
     local py = -fy * canvasHeight
     pin._canvasX = px
     pin._canvasY = py
 
+    
+    
     pin:SetPoint("CENTER", canvas, "TOPLEFT",
         px / scaleComp, py / scaleComp)
 end
+
+
+
 
 local function IsRarePin(rec)
     if rec.method == "NPC" then return true end
@@ -1726,6 +1985,7 @@ local function IsRarePin(rec)
     end
     return false
 end
+
 
 function Pins:RefreshPins()
     if not Guide.ready then return end
@@ -1748,31 +2008,40 @@ function Pins:RefreshPins()
 
     local showChildren = MCL_GUIDE_SETTINGS.showChildMapPins
 
+    
+    
     local childMapSet = {}
     for _, childID in ipairs(Guide:GetAllChildMapIDs(mapID)) do
         childMapSet[childID] = true
     end
 
+    
+    
+    
+    
     local aliasMapSet = {}
     for _, aliasID in ipairs(Guide:GetMapAliases(mapID)) do
         aliasMapSet[aliasID] = true
     end
 
+    
     local mounts = Guide:GetMountsForZone(mapID, showChildren)
     for _, rec in ipairs(mounts) do
-
+        
+        
         if IsRarePin(rec) and MCL_GUIDE_SETTINGS.showRarePins == false then
-
+            
         elseif rec.coords then
             for _, wp in ipairs(rec.coords) do
-
+                
+                
                 if wp.x and wp.y and Guide:IsWaypointActive(wp) then
                     if wp.m == mapID or aliasMapSet[wp.m] then
-
+                        
                         PlacePin(canvas, rec, wp.x / 100, wp.y / 100,
                                  canvasWidth, canvasHeight, scaleComp, wp)
                     elseif childMapSet[wp.m] then
-
+                        
                         local continentID, worldPos = C_Map.GetWorldPosFromMapPos(wp.m,
                             CreateVector2D(wp.x / 100, wp.y / 100))
                         if continentID and worldPos then
@@ -1791,8 +2060,10 @@ function Pins:RefreshPins()
         end
     end
 
+    
     DrawRoutePath(canvas, mapID, canvasWidth, canvasHeight, scaleComp)
 end
+
 
 local function ResyncCollectedAndRefresh()
     if MCLcore and MCLcore.MountCache and MCLcore.MountCache.InvalidateCollected then
@@ -1804,19 +2075,23 @@ local function ResyncCollectedAndRefresh()
     end
 end
 
+
 local hookFrame = CreateFrame("Frame")
 hookFrame:RegisterEvent("PLAYER_LOGIN")
 hookFrame:RegisterEvent("NEW_MOUNT_ADDED")
 hookFrame:RegisterEvent("QUEST_TURNED_IN")
 hookFrame:SetScript("OnEvent", function(_, event)
     if event == "NEW_MOUNT_ADDED" then
-
+        
+        
         C_Timer.After(0.1, ResyncCollectedAndRefresh)
         return
     end
 
     if event == "QUEST_TURNED_IN" then
-
+        
+        
+        
         if WorldMapFrame and WorldMapFrame:IsShown() then
             C_Timer.After(0.2, function()
                 Pins:RefreshPins()
@@ -1828,8 +2103,14 @@ hookFrame:SetScript("OnEvent", function(_, event)
         return
     end
 
+    
+    
+    
+    
+    
     C_Timer.After(6, ResyncCollectedAndRefresh)
 
+    
     if WorldMapFrame then
         hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
             C_Timer.After(0.1, function()
@@ -1846,12 +2127,13 @@ hookFrame:SetScript("OnEvent", function(_, event)
         WorldMapFrame:HookScript("OnHide", function()
             HideMiniCard()
             ReleasePins()
-
+            
             if MCLcore and MCLcore.MountCard and MCLcore.MountCard.Hide then
                 MCLcore.MountCard.Hide()
             end
         end)
 
+        
         local canvas = WorldMapFrame:GetCanvas()
         if canvas then
             hooksecurefunc(canvas, "SetScale", function()

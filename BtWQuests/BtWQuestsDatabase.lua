@@ -16,7 +16,7 @@ local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded;
 
 local LE_EXPANSION_LEVEL_CURRENT = LE_EXPANSION_LEVEL_CURRENT or 0;
 
---@REMOVE AFTER 9.0
+
 local GetLogIndexForQuestID = C_QuestLog and C_QuestLog.GetLogIndexForQuestID or GetQuestLogIndexByID
 local GetQuestWatchType = C_QuestLog.GetQuestWatchType or function (questID)
     return IsQuestWatched(GetLogIndexForQuestID(questID)) and 0 or nil

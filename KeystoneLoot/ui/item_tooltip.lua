@@ -6,11 +6,12 @@ local Query = KeystoneLoot.Query;
 local Character = KeystoneLoot.Character;
 
 local function GetSourceInfo(itemId)
-
+    
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return;
     end
 
+    
     for _, dungeon in ipairs(Query:GetDungeons()) do
         for _, lootItemId in ipairs(dungeon.lootTable) do
             if (lootItemId == itemId) then
@@ -24,6 +25,7 @@ local function GetSourceInfo(itemId)
         end
     end
 
+    
     for _, raid in ipairs(Query:GetRaids()) do
         for _, boss in ipairs(raid.bossList) do
             for _, lootTable in pairs(boss.lootTable) do
@@ -45,11 +47,12 @@ local function GetSourceInfo(itemId)
 end
 
 local function OnTooltipSetItem(Tooltip)
-
+    
     if (Tooltip ~= GameTooltip and Tooltip ~= ItemRefTooltip) then
         return;
     end
 
+    
     if (not DB:Get("settings.favoriteTooltip")) then
         return;
     end
@@ -58,6 +61,7 @@ local function OnTooltipSetItem(Tooltip)
         return;
     end
 
+    
     local _, itemLink = Tooltip:GetItem();
     if (not itemLink) then
         return;
@@ -68,6 +72,7 @@ local function OnTooltipSetItem(Tooltip)
         return;
     end
 
+    
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return;
     end
@@ -103,6 +108,7 @@ local function OnTooltipSetItem(Tooltip)
         sourceName = "|A:questlog-questtypeicon-raid:16:16:0:0|a " .. string.format("%s - %s", sourceInfo.name, sourceInfo.bossName);
     end
 
+    
     local _, _, _, _, _, _, _, currentInstanceId = GetInstanceInfo();
     local inCorrectInstance = currentInstanceId == sourceInfo.instanceId;
 
@@ -122,5 +128,6 @@ local function OnTooltipSetItem(Tooltip)
 
     Tooltip:Show();
 end
+
 
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnTooltipSetItem);

@@ -1,7 +1,7 @@
---[[
-    Housing Codex - VendorMapPins.lua
-    World map vendor pin provider and pin behavior
-]]
+
+
+
+
 
 local _, addon = ...
 
@@ -12,13 +12,13 @@ local TEMPLATE_NAME = "HousingCodexVendorPinTemplate"
 local WORLD_MAP_ADDON_NAME = "Blizzard_WorldMap"
 local VENDOR_PIN_TEXTURE = "Interface\\AddOns\\HousingCodex\\HC64"
 
--- Module-level rect cache: map coordinate projections are static geometry,
--- so cache persists across refreshes of the same target map.
+
+
 local pinRectCache = {}
 local pinRectCacheMapID = nil
 
--- Suffix for a missing-item tooltip line. Promo takes precedence over locked: if the
--- item isn't currently sellable, the achievement gate is academic, so avoid stacking both tags.
+
+
 function addon:GetVendorMissingItemSuffix(entry)
     local L = addon.L
     if entry.promotional then
@@ -49,7 +49,7 @@ end
 local TOOLTIP_LIST_INDENT = "    "
 local TOOLTIP_LIST_BULLET = "- "
 
--- Tooltip color objects (modern GameTooltip helpers)
+
 local COLOR_GOLD = CreateColor(1, 0.82, 0, 1)
 local COLOR_LIGHT_GRAY = CreateColor(0.85, 0.85, 0.85, 1)
 local COLOR_MEDIUM_GRAY = CreateColor(0.7, 0.7, 0.7, 1)
@@ -63,10 +63,10 @@ local VENDOR_AREA_POI_STYLE_INFO = {
     atlasName = "UI-EventPoi-Horn-big",
 }
 
--- Vendors inside sub-areas with no separate uiMapId: override display coords to entrance
+
 local PIN_COORD_OVERRIDES = {
-    [255114] = { x = 58, y = 51 },  -- Maku (The Den, Harandar)
-    [258540] = { x = 53, y = 51 },  -- Hawli (The Den, Harandar)
+    [255114] = { x = 58, y = 51 },  
+    [258540] = { x = 53, y = 51 },  
 }
 
 local function IsSupportedVendorMapType(mapType)
@@ -105,10 +105,10 @@ local function GetProjectedCoordinates(vendorData, vendorMapID, targetMapID, cac
     return left + ((vendorData.x / 100) * width), top + ((vendorData.y / 100) * height)
 end
 
--- A pin is "incomplete" (and thus worth showing) when the player still has items to
--- collect. Always-available stock is the primary signal; for the edge case of a vendor
--- with ONLY promo items (no always-available) the promo gap still keeps the pin visible
--- so the player can see the vendor exists and visit during the active promo cycle.
+
+
+
+
 local function IsIncompleteProgress(owned, total, promoOwned, promoTotal)
     if total > 0 then
         return owned < total
@@ -150,9 +150,9 @@ local function AddClusterVendor(cluster, vendorData, owned, total, x, y, promoOw
         faction = vendorData.faction,
         owned = owned,
         total = total,
-        -- Carry promo split through so the cluster tooltip can render a meaningful
-        -- line for promo-only vendors (total == 0). Always-available totals add to
-        -- cluster totals above; promo is per-vendor only — not aggregated cluster-wide.
+        
+        
+        
         promoOwned = promoOwned or 0,
         promoTotal = promoTotal or 0,
     }
@@ -182,14 +182,14 @@ local function BuildPinEntriesForMap(mapID, mapType)
     local clustersBySubzone = isZone and {} or nil
     local seenNpcIds = {}
 
-    -- Invalidate rect cache on map change (static geometry, safe to persist within same map)
+    
     if pinRectCacheMapID ~= mapID then
         wipe(pinRectCache)
         pinRectCacheMapID = mapID
     end
 
     local vendorsByMapID = addon:GetAllVendorMapVendors()
-    -- For non-continent views, direct lookup: index pre-includes sub-zone vendors via rootMapID
+    
     local vendorBuckets
     if isContinent then
         vendorBuckets = vendorsByMapID
@@ -204,16 +204,16 @@ local function BuildPinEntriesForMap(mapID, mapType)
             local sourceMapID = vendorData.uiMapId
             local dedupKey = vendorData.npcId .. ":" .. (sourceMapID or 0)
             if not seenNpcIds[dedupKey] then
-                -- Resolve map rect once per unique source map
+                
                 if sourceMapID and not pinRectCache[sourceMapID] then
                     if sourceMapID == mapID then
-                        pinRectCache[sourceMapID] = true  -- identity: no projection needed
+                        pinRectCache[sourceMapID] = true  
                     else
                         local left, right, top, bottom = C_Map.GetMapRectOnMap(sourceMapID, mapID)
                         if left and right and top and bottom then
                             pinRectCache[sourceMapID] = {left, right, top, bottom}
                         else
-                            pinRectCache[sourceMapID] = false  -- invalid: skip projection
+                            pinRectCache[sourceMapID] = false  
                         end
                     end
                 end
@@ -458,8 +458,8 @@ function HousingCodexVendorPinMixin:DisableInheritedMotionScriptsWarning()
 end
 
 function HousingCodexVendorPinMixin:CheckMouseButtonPassthrough()
-    -- Right-button passthrough is static and declared by the XML template.
-    -- Avoid the inherited runtime calls to the restricted setter.
+    
+    
 end
 
 function HousingCodexVendorPinMixin:OnLoad()
@@ -562,7 +562,7 @@ function HousingCodexVendorPinMixin:OnMouseEnter()
             local name = addon:GetLocalizedNPCName(vendor.npcId, vendor.npcName) or L["VENDOR_UNKNOWN"]
             local vendorEntry
             if (vendor.total or 0) == 0 and (vendor.promoTotal or 0) > 0 then
-                -- Promo-only vendor: the (0/0) form is meaningless, surface the promo state.
+                
                 vendorEntry = string.format(L["VENDOR_PIN_VENDOR_ENTRY_PROMO_ONLY"], name, vendor.promoOwned or 0, vendor.promoTotal)
             else
                 vendorEntry = string.format(L["VENDOR_PIN_VENDOR_ENTRY"], name, vendor.owned, vendor.total)
@@ -596,8 +596,8 @@ function HousingCodexVendorPinMixin:OnMouseEnter()
     local progressColor = GetProgressColor(owned, total)
     GameTooltip_AddColoredLine(tooltip, string.format(L["VENDOR_PIN_COLLECTED"], owned, total), progressColor)
     if promoTotal and promoTotal > 0 then
-        -- Promo line is always muted regardless of completion ratio — rotation is
-        -- out of the player's control, so the color doesn't carry progress signal.
+        
+        
         GameTooltip_AddColoredLine(tooltip, string.format(L["VENDOR_PIN_PROMO"], promoOwned, promoTotal), COLOR_MEDIUM_GRAY)
     end
     GameTooltip_AddBlankLineToTooltip(tooltip)
@@ -695,11 +695,11 @@ local function RegisterProvider()
     addon.vendorMapProvider = provider
     providerRegistered = true
 
-    -- Custom frame levels removed: InsertFrameLevelBelow/Above modifies
-    -- WorldMapFrame's internal PinFrameLevelsManager from addon context, which
-    -- taints WorldMapFrame and causes secret value crashes in Blizzard's AreaPOI
-    -- tooltip widget code (WoWUIBugs #811). Pins use PIN_FRAME_LEVEL_AREA_POI
-    -- via the fallback in "PIN_FRAME_LEVEL_AREA_POI".
+    
+    
+    
+    
+    
 end
 
 local function OnWorldMapAddonLoaded(loadedAddon)

@@ -1,11 +1,21 @@
+
+
+
+
 local Type, Version = "Keybinding", 27
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local pairs = pairs
+
 
 local IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown = IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown
 local CreateFrame, UIParent = CreateFrame, UIParent
+
+
+
+
 
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
@@ -99,6 +109,9 @@ local function Keybinding_OnMouseWheel(frame, direction)
 	Keybinding_OnKeyDown(frame, button)
 end
 
+
+
+
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetWidth(200)
@@ -111,6 +124,8 @@ local methods = {
 		self.button:EnableMouseWheel(false)
 		self.button:EnableGamePadButton(false)
 	end,
+
+	
 
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
@@ -152,6 +167,10 @@ local methods = {
 		end
 	end,
 }
+
+
+
+
 
 local ControlBackdrop  = {
 	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",

@@ -1,8 +1,8 @@
 
 BuildEnv(...)
 
--- English. Only written when the client locale is enUS; anything not translated here
--- falls back to the default table (Simplified Chinese).
+
+
 -- 键就是简中原文（或zhCN.lua里的命名键）；商城、积分那些HTML页面是国服内容，没有翻。
 local L = NewLocaleTable('enUS')
 if not L then return end

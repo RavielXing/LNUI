@@ -1,5 +1,5 @@
 
----@class Cell
+
 local Cell = select(2, ...)
 local F = Cell.funcs
 

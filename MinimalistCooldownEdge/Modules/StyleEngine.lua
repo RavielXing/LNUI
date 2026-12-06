@@ -1,3 +1,10 @@
+
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -39,14 +46,18 @@ local NESTED_UNIT_TOKEN_KEYS = {
     "unit",
 }
 
+
 local frameState = addon.frameState
 local fontState = addon.fontState
 local hookedFontStrings = setmetatable({}, addon.weakMeta)
 
 local fitSourceSizes = setmetatable({}, addon.weakMeta)
 
+
 local Registry, DurationColor, Classifier
 local GetParentSafe
+
+
 
 local styleKeyCache = {}
 
@@ -70,6 +81,11 @@ function StyleEngine:OnEnable()
     DurationColor = MCE:GetModule("DurationColorController")
     Classifier = MCE:GetModule("Classifier")
 end
+
+
+
+
+
 
 StyleEngine.IsSecretValue = addon.IsSecretValue
 StyleEngine.CanAccessAllValues = addon.CanAccessAllValues
@@ -117,6 +133,10 @@ local function IsUsableFontString(region)
         and not MCE:IsForbiddenCached(region)
 end
 
+
+
+
+
 function StyleEngine:GetFrameState(frame)
     local s = frameState[frame]
     if not s then
@@ -134,6 +154,10 @@ function StyleEngine:GetFontState(region)
     end
     return s
 end
+
+
+
+
 
 local IsNearlyEqual = addon.IsNearlyEqual
 local IsSameSwipeColor = addon.IsSameSwipeColor
@@ -193,6 +217,10 @@ local function RestoreCountdownThresholdState(cdFrame, fs)
     fs.originalCountdownMillisecondsThreshold = nil
 end
 
+
+
+
+
 local function ExtractUnitToken(unit)
     local directToken = MCE:GetNonSecretString(unit)
     if directToken then
@@ -229,6 +257,11 @@ function StyleEngine:GetFrameAuraInstanceID(frame)
     end
     return nil
 end
+
+
+
+
+
 
 function StyleEngine:GetFrameAuraInstanceIDValue(frame)
     if not frame then return nil end
@@ -337,6 +370,10 @@ function StyleEngine:IsCooldownManagerChargeDisplay(cdFrame, parent)
     return maxCharges and maxCharges > 1 or false
 end
 
+
+
+
+
 function StyleEngine:GetActionIDFromButton(parent)
     if not parent then return nil end
     local calculateAction = MCE:SafeTableGet(parent, "CalculateAction")
@@ -410,6 +447,10 @@ function StyleEngine:IsAssistedCombatActionCooldown(cdFrame)
     fs.assistedCombatAction = ok and isAssisted == true or false
     return fs.assistedCombatAction
 end
+
+
+
+
 
 local MAX_OWNER_SCAN_DEPTH = STYLER_CONSTANTS.MaxCooldownOwnerScanDepth
 
@@ -503,6 +544,10 @@ function StyleEngine:ResolveCooldownContext(cdFrame, forceRefresh)
     return fs
 end
 
+
+
+
+
 function StyleEngine:GetSwipeShadeAlpha(config)
     local alphaPercent = config and config.swipeAlpha
     if type(alphaPercent) ~= "number" then
@@ -529,6 +574,10 @@ function StyleEngine:ResetSwipeColor(cdFrame)
     fs.suppressSwipe = nil
     fs.swipeColor = nil
 end
+
+
+
+
 
 local function RestoreMiniAurasSwipeColor(cdFrame, fs)
     if not fs or not fs.swipeColor then return end
@@ -618,7 +667,14 @@ function StyleEngine:GetDesiredEdgeColor(cdFrame)
     return nil
 end
 
+
+
+
+
 local textRegionScratch = {}
+
+
+
 
 GetParentSafe = function(region)
     local getParent = MCE:SafeTableGet(region, "GetParent")
@@ -653,6 +709,16 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
 
     local state = frameState[cdFrame]
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     if state and state.miniAurasNativeDurationText == true then
         local regionCount = 0
 
@@ -692,6 +758,9 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
             end
         end
 
+        
+        
+        
         if IsUsableFontString(countdownText) then
             textRegionScratch[1] = countdownText
             for i = 2, #textRegionScratch do
@@ -706,6 +775,12 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
         return textRegionScratch, 0
     end
 
+    
+    
+    
+    
+    
+    
     if Registry and Registry:GetCategory(cdFrame) == CATEGORY.Shackled then
         local durationText = state and state.shackledDurationText
         if not IsUsableFontString(durationText) then
@@ -728,6 +803,9 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
         return textRegionScratch, 0
     end
 
+    
+    
+    
     if Registry and Registry:GetCategory(cdFrame) == CATEGORY.MyDRs then
         local getMyDRsCountdown = MCE:SafeTableGet(cdFrame, "GetCountdownFontString")
         if type(getMyDRsCountdown) == "function" then
@@ -747,6 +825,9 @@ function StyleEngine:GetCooldownTextRegions(cdFrame)
         return textRegionScratch, 0
     end
 
+    
+    
+    
     local miniAurasCountdownText = MCE:SafeTableGet(cdFrame, "MiniAurasFontString")
     if IsUsableFontString(miniAurasCountdownText) then
         textRegionScratch[1] = miniAurasCountdownText
@@ -837,6 +918,10 @@ function StyleEngine:SetCooldownTextRegionsVisible(cdFrame, visible)
     end
 end
 
+
+
+
+
 function StyleEngine:ApplyRGBAColorToCooldownRegions(cdFrame, r, g, b, a)
     local textRegions, textRegionCount = self:GetCachedCooldownTextRegions(cdFrame)
     if textRegionCount == 0 then return false end
@@ -847,7 +932,9 @@ function StyleEngine:ApplyRGBAColorToCooldownRegions(cdFrame, r, g, b, a)
     for i = 1, textRegionCount do
         local region = textRegions[i]
         if region and not MCE:IsForbiddenCached(region) then
-
+            
+            
+            
             pcall(region.SetTextColor, region, r, g, b, a)
         end
     end
@@ -868,6 +955,10 @@ function StyleEngine:ResetCountdownTextColor(cdFrame, config)
     if not tc then return false end
     return self:ApplyTextColorToCooldownRegions(cdFrame, tc)
 end
+
+
+
+
 
 local function EnsureFontStringSetFontHook(region)
     local fs = fontState[region]
@@ -1016,7 +1107,8 @@ function StyleEngine:ApplyFontStringStyle(region, relativeFrame, fontPath, fontS
 
     if drawLayer and region.SetDrawLayer then
         if state.drawLayer ~= drawLayer or state.drawLayerSubLevel ~= drawLayerSubLevel then
-
+            
+            
             if pcall(region.SetDrawLayer, region, drawLayer, drawLayerSubLevel) then
                 state.drawLayer = drawLayer
                 state.drawLayerSubLevel = drawLayerSubLevel
@@ -1024,6 +1116,10 @@ function StyleEngine:ApplyFontStringStyle(region, relativeFrame, fontPath, fontS
         end
     end
 end
+
+
+
+
 
 local function ResolveCountRegion(container)
     if not container or MCE:IsForbiddenCached(container) then return nil end
@@ -1057,6 +1153,10 @@ local function GetStackCountRegion(cdFrame, category)
             cachedParent ~= false and cachedParent or nil
     end
 
+    
+    
+    
+    
     if category == CATEGORY.MiniAuras
        and state and IsUsableFontString(state.miniAurasStackText) then
         return state.miniAurasStackText, cdFrame
@@ -1064,7 +1164,9 @@ local function GetStackCountRegion(cdFrame, category)
 
     if category == CATEGORY.Unitframe
        and state and IsUsableFontString(state.unitFrameCount) then
-
+        
+        
+        
         return state.unitFrameCount, cdFrame
     end
 
@@ -1148,7 +1250,8 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
     if config.hideStackText then
         if not fs.stackCountHidden then
             countRegion:SetAlpha(0)
-
+            
+            
             if not isCustomUnitFrameAura then
                 countRegion:Hide()
             end
@@ -1167,7 +1270,8 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
         end
         fs.stackCountHidden = nil
     elseif isCustomUnitFrameAura then
-
+        
+        
         countRegion:SetAlpha(1)
     end
 
@@ -1188,6 +1292,8 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
         countRegion:Show()
     end
 
+    
+    
     local enforceStackFont = category == CATEGORY.MiniAuras
 
     self:ApplyFontStringStyle(
@@ -1206,6 +1312,10 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
         fs.actionbarStackStyleApplied = true
     end
 end
+
+
+
+
 
 function StyleEngine:GetCooldownFontSize(cdFrame, category, config, subtype)
     if category == CATEGORY.MiniAuras then
@@ -1239,6 +1349,10 @@ function StyleEngine:GetCooldownFontSize(cdFrame, category, config, subtype)
 
     return config.fontSize
 end
+
+
+
+
 
 local function GetProviderTimerOption(cdFrame, category, optionKey)
     local adapter = Registry and Registry:GetAdapter(category) or nil
@@ -1282,6 +1396,8 @@ function StyleEngine:GetDesiredHideCountdownNumbers(cdFrame, category, config, i
         return hideNums
     end
 
+    
+    
     if category == CATEGORY.MyDRs and not hideNums then
         local adapter = Registry and Registry:GetAdapter(CATEGORY.MyDRs) or nil
         local getter = adapter and adapter.IsCountdownTextEnabled or nil
@@ -1317,6 +1433,10 @@ function StyleEngine:GetDesiredHideCountdownNumbers(cdFrame, category, config, i
 
     return hideNums
 end
+
+
+
+
 
 local function GetMiniAurasHideSwipeSetting(config, subtype)
     if subtype == MINIAURAS_FRAME_TYPE.CC then
@@ -1358,7 +1478,8 @@ function StyleEngine:GetDesiredDrawSwipe(cdFrame, category, config, isChargeCool
 end
 
 function StyleEngine:GetDesiredEdgeEnabled(cdFrame, category, config, subtype)
-
+    
+    
     if category == CATEGORY.Actionbar then
         local parent = GetParentSafe(cdFrame)
         if self:IsChargeCooldownFrame(cdFrame, parent) then
@@ -1376,6 +1497,10 @@ function StyleEngine:GetDesiredEdgeEnabled(cdFrame, category, config, subtype)
     return true
 end
 
+
+
+
+
 function StyleEngine:IsUnitFrameLargeAura(cdFrame)
     local trackedState = frameState[cdFrame]
     if trackedState and trackedState.unitFrameAuraIsMine ~= nil then
@@ -1383,7 +1508,9 @@ function StyleEngine:IsUnitFrameLargeAura(cdFrame)
     end
 
     local fs = self:ResolveCooldownContext(cdFrame)
-
+    
+    
+    
     if not fs.hasAuraNamedAncestor then
         local category = Registry and Registry:GetCategory(cdFrame)
         if category ~= CATEGORY.Unitframe then
@@ -1424,21 +1551,28 @@ function StyleEngine:IsUnitFrameLargeAura(cdFrame)
     return isLargeAura
 end
 
+
+
+
+
 function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     if MCE:IsForbiddenCached(cdFrame) then return end
 
+    
     local trackedState = frameState[cdFrame]
     if not (trackedState and trackedState.allowBlacklisted == true)
        and Classifier and Classifier:IsBlacklisted(cdFrame) then
         return
     end
 
+    
     local category = forcedCategory
     if not category then
         category = Registry and Registry:GetCategory(cdFrame)
     end
     if not category then return end
 
+    
     local subtype = Registry and Registry:GetSubtype(cdFrame) or nil
     if forcedCategory == CATEGORY.Nameplate and subtype then
         if subtype == MINIAURAS_FRAME_TYPE.CC or subtype == MINIAURAS_FRAME_TYPE.RaidFrameAura
@@ -1449,6 +1583,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
+    
     if not (MCE.db and MCE.db.profile and MCE.db.profile.categories) then return end
 
     local config = MCE.db.profile.categories[category]
@@ -1461,6 +1596,8 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         return
     end
 
+    
+    
     local isAssistedCombat = (category == CATEGORY.Actionbar and self:IsAssistedCombatActionCooldown(cdFrame))
 
     local fs = self:GetFrameState(cdFrame)
@@ -1469,18 +1606,20 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     local isChargeCooldown = self:IsChargeCooldownFrame(cdFrame, parent)
     local hasActiveCharge = isChargeCooldown and self:IsMainCooldownWithActiveChargeCooldown(cdFrame)
 
+    
     local wantSwipe = self:GetDesiredDrawSwipe(cdFrame, category, config, isChargeCooldown, hasActiveCharge, subtype)
     if wantSwipe ~= nil and cdFrame.SetDrawSwipe then
         if fs.drawSwipe ~= wantSwipe then
             fs.suppressSwipeDraw = true
-            pcall(cdFrame.SetDrawSwipe, cdFrame, wantSwipe)
+            local ok = pcall(cdFrame.SetDrawSwipe, cdFrame, wantSwipe)
             fs.suppressSwipeDraw = nil
-            fs.drawSwipe = wantSwipe
+            if ok then fs.drawSwipe = wantSwipe end
         end
     elseif category == CATEGORY.TellMeWhen then
         fs.drawSwipe = nil
     end
 
+    
     if (category == CATEGORY.Actionbar or category == CATEGORY.MyDRs
         or category == CATEGORY.Shackled) and cdFrame.SetReverse then
         local wantReverse = config.reverseSwipe == true
@@ -1492,6 +1631,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
+    
     local wantEdge = self:GetDesiredEdgeEnabled(cdFrame, category, config, subtype)
     if wantEdge ~= nil and cdFrame.SetDrawEdge then
         if fs.edge ~= wantEdge then
@@ -1531,6 +1671,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.edgeColor = nil
     end
 
+    
     local isMasqueManaged = IsMasqueManagedCooldown(cdFrame)
     local isMUIManaged = IsMUIStyledCooldown(cdFrame)
     if cdFrame.SetSwipeColor and not isMasqueManaged and not isMUIManaged then
@@ -1541,11 +1682,13 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
             local r, g, b, a = 0, 0, 0, self:GetSwipeShadeAlpha(config)
             if not IsSameSwipeColor(fs.swipeColor, r, g, b, a) then
                 fs.suppressSwipe = true
-                pcall(cdFrame.SetSwipeColor, cdFrame, r, g, b, a)
+                local ok = pcall(cdFrame.SetSwipeColor, cdFrame, r, g, b, a)
                 fs.suppressSwipe = nil
-                local sc = fs.swipeColor or {}
-                sc.r, sc.g, sc.b, sc.a = r, g, b, a
-                fs.swipeColor = sc
+                if ok then
+                    local sc = fs.swipeColor or {}
+                    sc.r, sc.g, sc.b, sc.a = r, g, b, a
+                    fs.swipeColor = sc
+                end
             end
         else
             self:ResetSwipeColor(cdFrame)
@@ -1554,6 +1697,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.swipeColor = nil
     end
 
+    
     local hideNums
     local miniAurasWantTextHidden
     if cdFrame.SetHideCountdownNumbers then
@@ -1569,7 +1713,8 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                 pcall(setAlpha, holder, requestedHideNums and 0 or 1)
                 fs.unitFrameDurationTextHidden = requestedHideNums
             end
-
+            
+            
             hideNums = true
         elseif category == CATEGORY.MiniAuras
                and fs.miniAurasNativeDurationText == true
@@ -1580,10 +1725,13 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                 SetMiniAurasDurationTextAlpha(fs, requestedHideNums and 0 or 1)
                 fs.miniAurasDurationTextHidden = requestedHideNums
             end
-
+            
+            
             hideNums = true
         elseif category == CATEGORY.Shackled then
-
+            
+            
+            
             local durationText = fs.shackledDurationText
             if IsUsableFontString(durationText) then
                 local wantHidden = requestedHideNums == true
@@ -1592,21 +1740,25 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                     fs.shackledDurationTextHidden = wantHidden
                 end
             end
-
+            
+            
+            
+            
             hideNums = true
         else
             hideNums = requestedHideNums
         end
         if hideNums ~= nil and fs.hideNums ~= hideNums then
             fs.suppressHideNums = true
-            pcall(cdFrame.SetHideCountdownNumbers, cdFrame, hideNums)
+            local ok = pcall(cdFrame.SetHideCountdownNumbers, cdFrame, hideNums)
             fs.suppressHideNums = nil
-            fs.hideNums = hideNums
+            if ok then fs.hideNums = hideNums end
         elseif hideNums == nil and (category == CATEGORY.TellMeWhen or category == CATEGORY.ForeverAuras) then
             fs.hideNums = nil
         end
     end
 
+    
     local styleKey
     if category == CATEGORY.CooldownManager
        or category == CATEGORY.MiniAuras
@@ -1632,6 +1784,8 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
 
     if needsFullRestyle then fs.styledCat = styleKey end
 
+    
+    
     if category ~= CATEGORY.Actionbar
        or needsFullRestyle
        or needsDeferredTextRefresh
@@ -1639,6 +1793,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         self:StyleStackCount(cdFrame, config, category)
     end
 
+    
     if isAssistedCombat then
         if not fs.assistedCombatTextHidden then
             self:SetCooldownTextRegionsVisible(cdFrame, false)
@@ -1651,6 +1806,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.assistedCombatTextHidden = nil
     end
 
+    
     addon.WatchTextFit(cdFrame, config.fitTextToFrame == true, QueueFittedCooldown)
     if needsFullRestyle or textRegionsChanged or needsDeferredTextRefresh then
         fs.appliedTextColor = nil
@@ -1658,13 +1814,19 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         local resolvedFont = MCE.ResolveFontPath(config.font)
         local fontSize = self:GetCooldownFontSize(cdFrame, category, config, subtype)
         local preserveFontSize = (category == CATEGORY.HealerCC)
-
+        
+        
+        
+        
         local raiseText = category == CATEGORY.Actionbar
             or category == CATEGORY.Unitframe
             or category == CATEGORY.Nameplate
         local textLayer = raiseText and STYLER_CONSTANTS.CooldownTextLayer or nil
         local textSubLevel = raiseText and STYLER_CONSTANTS.CooldownTextSubLevel or nil
 
+        
+        
+        
         local enforceFont = (category == CATEGORY.SArena
             or category == CATEGORY.MiniAuras
             or category == CATEGORY.HealerCC
@@ -1672,7 +1834,10 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
             or (category == CATEGORY.Unitframe and fs.unitFrameCustomAura == true))
         local cooldownTextColor = fs.unitFrameNativeDurationText == true
             and nil or config.textColor
-
+        
+        
+        
+        
         local enforceMiniAurasColor = category == CATEGORY.MiniAuras
             and fs.miniAurasNativeDurationText == true
             and cooldownTextColor ~= nil
@@ -1684,7 +1849,9 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                and type(region.SetScale) == "function" then
                 pcall(region.SetScale, region, 1)
             end
-
+            
+            
+            
             local isMiniAurasDurationText = region == fs.miniAurasDurationText
             local regionColor = isMiniAurasDurationText and nil or cooldownTextColor
             local regionEnforceColor = enforceMiniAurasColor
@@ -1705,6 +1872,15 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
     if miniAurasWantTextHidden ~= nil then
         local regions, regionCount = self:GetCachedCooldownTextRegions(cdFrame)
         fs.miniAurasSuppressDurationTextAlpha = true
@@ -1715,7 +1891,9 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
                 if miniAurasWantTextHidden then
                     pcall(region.SetAlpha, region, 0)
                     pcall(region.Hide, region)
-
+                    
+                    
+                    
                     pcall(region.SetDrawLayer, region, "BACKGROUND", -8)
                     fontStyleState.drawLayer = nil
                     fontStyleState.suppressSetTextColor = true
@@ -1736,6 +1914,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         fs.miniAurasTextRegionsHidden = miniAurasWantTextHidden
     end
 
+    
     local profile = MCE.db and MCE.db.profile
     if profile and cdFrame.SetCountdownAbbrevThreshold then
         CaptureCountdownThresholdState(cdFrame, fs)
@@ -1758,10 +1937,15 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
+    
     if DurationColor then
         DurationColor:RefreshTrackedDurationColor(cdFrame, category, config)
     end
 end
+
+
+
+
 
 function StyleEngine:WipeState()
     local preservedUnitFrameState = {}
@@ -1796,7 +1980,9 @@ function StyleEngine:WipeState()
                 requestedHideCountdownNumbers = state.miniAurasRequestedHideCountdownNumbers,
                 nativeDurationTextReady = state.miniAurasNativeDurationTextReady,
                 stackText = state.miniAurasStackText,
-
+                
+                
+                
                 textRegionsHidden = state.miniAurasTextRegionsHidden,
                 textRegions = state.textRegions,
             }
@@ -1806,10 +1992,19 @@ function StyleEngine:WipeState()
     wipe(frameState)
     wipe(fontState)
 
+    
+    
+    
+    
+    
+    
+    
     for i = 1, #preservedClaims do
         frameState[preservedClaims[i]] = { allowBlacklisted = true }
     end
 
+    
+    
     for i = 1, #preservedUnitFrameState do
         local preserved = preservedUnitFrameState[i]
         frameState[preserved.cooldown] = {

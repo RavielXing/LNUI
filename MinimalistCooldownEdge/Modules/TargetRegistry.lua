@@ -1,3 +1,9 @@
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -8,14 +14,20 @@ local weakMeta = addon.weakMeta
 local frameState = addon.frameState
 local INTERNAL_VISUAL_COOLDOWN_KEY = "MCEPlayerAuraVisualOnly"
 
+
 local entries = setmetatable({}, weakMeta)
+
+
 
 local negativeOwnership = setmetatable({}, weakMeta)
 local ownershipGeneration = 1
 
+
 local categoryIndex = {}
 
+
 local adapters = {}
+
 
 local adapterOrder = {}
 
@@ -85,6 +97,7 @@ local function ReadOwnershipState(cooldown)
     return entries[cooldown], negativeOwnership[cooldown]
 end
 
+
 for _, cat in pairs(C.Categories) do
     EnsureCategorySet(cat)
 end
@@ -98,6 +111,9 @@ function Registry:Register(cooldown, category, subtype)
 
     negativeOwnership[cooldown] = nil
 
+    
+    
+    
     InvalidateActionbarStructure(cooldown, category)
 
     local existing = entries[cooldown]
@@ -210,6 +226,8 @@ function Registry:GetAdapter(category)
 
     return categoryAdapters[#categoryAdapters]
 end
+
+
 
 function Registry:TryClaim(cooldown)
     if not MCE:CanUseFrameAsTableKey(cooldown) then return nil end

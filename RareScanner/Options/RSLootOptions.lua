@@ -1,6 +1,6 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -10,25 +10,25 @@ local LibDialog = LibStub("LibDialog-1.0RS")
 
 local RSLootOptions = private.NewLib("RareScannerLootOptions")
 
--- RareScanner database libraries
+
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSCollectionsDB  = private.ImportLib("RareScannerCollectionsDB")
 
--- RareScanner internal libraries
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSLogger = private.ImportLib("RareScannerLogger")
 
--- RareScanner service libraries
+
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSMap = private.ImportLib("RareScannerMap")
 
 local options
 
------------------------------------------------------------------------
--- Item qualities
------------------------------------------------------------------------
+
+
+
 
 private.ITEM_QUALITY = {
 	[Enum.ItemQuality.Poor] = ITEM_QUALITY0_DESC,
@@ -41,7 +41,7 @@ private.ITEM_QUALITY = {
 	[Enum.ItemQuality.Heirloom] = ITEM_QUALITY7_DESC,
 }
 
--- Same qualities with the color of each one (used by the dropdowns)
+
 local function GetColoredItemQualities()
 	local qualities = {}
 	for quality, name in pairs(private.ITEM_QUALITY) do
@@ -51,37 +51,37 @@ local function GetColoredItemQualities()
 	return qualities
 end
 
------------------------------------------------------------------------
--- Item classes
------------------------------------------------------------------------
 
-local SPEAR_ID = 17 --CHECK (none uses it)
+
+
+
+local SPEAR_ID = 17 
 
 private.ITEM_CLASSES = {
-	[Enum.ItemClass.Consumable] = { 0, 1, 2, 3, 5, 7, 8, 9 }, --consumables
-	[Enum.ItemClass.Container] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, --bags
-	[Enum.ItemClass.Weapon] = { Enum.ItemWeaponSubclass.Axe1H, Enum.ItemWeaponSubclass.Axe2H, Enum.ItemWeaponSubclass.Bows, Enum.ItemWeaponSubclass.Guns, Enum.ItemWeaponSubclass.Mace1H, Enum.ItemWeaponSubclass.Mace2H, Enum.ItemWeaponSubclass.Polearm, Enum.ItemWeaponSubclass.Sword1H, Enum.ItemWeaponSubclass.Sword2H, Enum.ItemWeaponSubclass.Warglaive, Enum.ItemWeaponSubclass.Staff, Enum.ItemWeaponSubclass.Bearclaw, Enum.ItemWeaponSubclass.Catclaw, Enum.ItemWeaponSubclass.Unarmed, Enum.ItemWeaponSubclass.Generic, Enum.ItemWeaponSubclass.Dagger, Enum.ItemWeaponSubclass.Thrown, SPEAR_ID, Enum.ItemWeaponSubclass.Crossbow, Enum.ItemWeaponSubclass.Wand, Enum.ItemWeaponSubclass.Fishingpole }, --weapons
-	[Enum.ItemClass.Gem] = { Enum.ItemGemSubclass.Intellect, Enum.ItemGemSubclass.Agility, Enum.ItemGemSubclass.Strength, Enum.ItemGemSubclass.Stamina, Enum.ItemGemSubclass.Spirit, Enum.ItemGemSubclass.Criticalstrike, Enum.ItemGemSubclass.Mastery, Enum.ItemGemSubclass.Haste, Enum.ItemGemSubclass.Versatility, 9, Enum.ItemGemSubclass.Multiplestats, Enum.ItemGemSubclass.Artifactrelic }, --gemes
-	[Enum.ItemClass.Armor] = { Enum.ItemArmorSubclass.Generic, Enum.ItemArmorSubclass.Cloth, Enum.ItemArmorSubclass.Leather, Enum.ItemArmorSubclass.Mail, Enum.ItemArmorSubclass.Plate, Enum.ItemArmorSubclass.Cosmetic, Enum.ItemArmorSubclass.Shield, Enum.ItemArmorSubclass.Libram, Enum.ItemArmorSubclass.Idol, Enum.ItemArmorSubclass.Totem, Enum.ItemArmorSubclass.Sigil, Enum.ItemArmorSubclass.Relic }, --armor
-	[Enum.ItemClass.Reagent] = { 0, 1 }, --consumable
-	[Enum.ItemClass.Projectile] = { 2, 3 }, --projectile
-	[Enum.ItemClass.Tradegoods] = { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 }, --tradeables
-	[Enum.ItemClass.ItemEnhancement] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 }, --object improvements
-	[Enum.ItemClass.Recipe] = { Enum.ItemRecipeSubclass.Book, Enum.ItemRecipeSubclass.Leatherworking, Enum.ItemRecipeSubclass.Tailoring, Enum.ItemRecipeSubclass.Engineering, Enum.ItemRecipeSubclass.Blacksmithing, Enum.ItemRecipeSubclass.Cooking, Enum.ItemRecipeSubclass.Alchemy, Enum.ItemRecipeSubclass.FirstAid, Enum.ItemRecipeSubclass.Enchanting, Enum.ItemRecipeSubclass.Fishing, Enum.ItemRecipeSubclass.Jewelcrafting, Enum.ItemRecipeSubclass.Inscription }, --recipes
-	-- [10] = { }, --money (obsolete)
-	-- [Enum.ItemClass.Quiver] = { 0 }, --quiver  (obsolete)
-	[Enum.ItemClass.Questitem] = { 0 }, --quests
-	[Enum.ItemClass.Key] = { 0, 1 }, --keys
-	-- [14] = { }, --permanent (obsolete)
-	[Enum.ItemClass.Miscellaneous] = { Enum.ItemMiscellaneousSubclass.Junk, Enum.ItemMiscellaneousSubclass.Reagent, Enum.ItemMiscellaneousSubclass.CompanionPet, Enum.ItemMiscellaneousSubclass.Holiday, Enum.ItemMiscellaneousSubclass.Other, Enum.ItemMiscellaneousSubclass.Mount }, --miscellaneous
-	--[Enum.ItemClass.Glyph] = { 0 }, --glyphs
-	[Enum.ItemClass.Battlepet] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }, --battle pets
-	--[Enum.ItemClass.WowToken] = { 0 }, --wow token
+	[Enum.ItemClass.Consumable] = { 0, 1, 2, 3, 5, 7, 8, 9 }, 
+	[Enum.ItemClass.Container] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, 
+	[Enum.ItemClass.Weapon] = { Enum.ItemWeaponSubclass.Axe1H, Enum.ItemWeaponSubclass.Axe2H, Enum.ItemWeaponSubclass.Bows, Enum.ItemWeaponSubclass.Guns, Enum.ItemWeaponSubclass.Mace1H, Enum.ItemWeaponSubclass.Mace2H, Enum.ItemWeaponSubclass.Polearm, Enum.ItemWeaponSubclass.Sword1H, Enum.ItemWeaponSubclass.Sword2H, Enum.ItemWeaponSubclass.Warglaive, Enum.ItemWeaponSubclass.Staff, Enum.ItemWeaponSubclass.Bearclaw, Enum.ItemWeaponSubclass.Catclaw, Enum.ItemWeaponSubclass.Unarmed, Enum.ItemWeaponSubclass.Generic, Enum.ItemWeaponSubclass.Dagger, Enum.ItemWeaponSubclass.Thrown, SPEAR_ID, Enum.ItemWeaponSubclass.Crossbow, Enum.ItemWeaponSubclass.Wand, Enum.ItemWeaponSubclass.Fishingpole }, 
+	[Enum.ItemClass.Gem] = { Enum.ItemGemSubclass.Intellect, Enum.ItemGemSubclass.Agility, Enum.ItemGemSubclass.Strength, Enum.ItemGemSubclass.Stamina, Enum.ItemGemSubclass.Spirit, Enum.ItemGemSubclass.Criticalstrike, Enum.ItemGemSubclass.Mastery, Enum.ItemGemSubclass.Haste, Enum.ItemGemSubclass.Versatility, 9, Enum.ItemGemSubclass.Multiplestats, Enum.ItemGemSubclass.Artifactrelic }, 
+	[Enum.ItemClass.Armor] = { Enum.ItemArmorSubclass.Generic, Enum.ItemArmorSubclass.Cloth, Enum.ItemArmorSubclass.Leather, Enum.ItemArmorSubclass.Mail, Enum.ItemArmorSubclass.Plate, Enum.ItemArmorSubclass.Cosmetic, Enum.ItemArmorSubclass.Shield, Enum.ItemArmorSubclass.Libram, Enum.ItemArmorSubclass.Idol, Enum.ItemArmorSubclass.Totem, Enum.ItemArmorSubclass.Sigil, Enum.ItemArmorSubclass.Relic }, 
+	[Enum.ItemClass.Reagent] = { 0, 1 }, 
+	[Enum.ItemClass.Projectile] = { 2, 3 }, 
+	[Enum.ItemClass.Tradegoods] = { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 }, 
+	[Enum.ItemClass.ItemEnhancement] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 }, 
+	[Enum.ItemClass.Recipe] = { Enum.ItemRecipeSubclass.Book, Enum.ItemRecipeSubclass.Leatherworking, Enum.ItemRecipeSubclass.Tailoring, Enum.ItemRecipeSubclass.Engineering, Enum.ItemRecipeSubclass.Blacksmithing, Enum.ItemRecipeSubclass.Cooking, Enum.ItemRecipeSubclass.Alchemy, Enum.ItemRecipeSubclass.FirstAid, Enum.ItemRecipeSubclass.Enchanting, Enum.ItemRecipeSubclass.Fishing, Enum.ItemRecipeSubclass.Jewelcrafting, Enum.ItemRecipeSubclass.Inscription }, 
+	
+	
+	[Enum.ItemClass.Questitem] = { 0 }, 
+	[Enum.ItemClass.Key] = { 0, 1 }, 
+	
+	[Enum.ItemClass.Miscellaneous] = { Enum.ItemMiscellaneousSubclass.Junk, Enum.ItemMiscellaneousSubclass.Reagent, Enum.ItemMiscellaneousSubclass.CompanionPet, Enum.ItemMiscellaneousSubclass.Holiday, Enum.ItemMiscellaneousSubclass.Other, Enum.ItemMiscellaneousSubclass.Mount }, 
+	
+	[Enum.ItemClass.Battlepet] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }, 
+	
 }
 
------------------------------------------------------------------------
--- Functions
------------------------------------------------------------------------
+
+
+
 
 local main_categories
 
@@ -104,7 +104,7 @@ local function LoadSubcategoryCombo(mainClassID)
 	end
 end
 
--- Drop chance inputs: empty means no limit, otherwise a number between 0 and 100 (dot or comma as decimal separator)
+
 local CHANCE_PATTERN = "^%d*[%.,]?%d*$"
 
 local function ParseChance(value)
@@ -119,7 +119,7 @@ local function GetChanceText(chance)
 	return chance and tostring(chance) or ""
 end
 
--- Returns true if valid, or the error message to show
+
 local function ValidateChance(value, otherChance, isMin)
 	if (value == "") then
 		return true
@@ -141,7 +141,7 @@ local function ValidateChance(value, otherChance, isMin)
 	return true
 end
 
--- Items filtered individually (from the explorer, the tooltips or this panel) matching the search
+
 local function GetFilteredItems()
 	local items = {}
 	local search = private.loot_individual_filter_input
@@ -152,7 +152,7 @@ local function GetFilteredItems()
 				items[itemID] = string.format("|T%s:16|t %s", icon or 134400, itemLink)
 			end
 		else
-			-- Not cached yet, it will be shown the next time the panel is refreshed
+			
 			C_Item.RequestLoadItemDataByID(itemID)
 			if (not search or search == "") then
 				items[itemID] = string.format("[%s]", itemID)
@@ -163,9 +163,9 @@ local function GetFilteredItems()
 	return items
 end
 
------------------------------------------------------------------------
--- Options tab: Display
------------------------------------------------------------------------
+
+
+
 
 local customLine = "custom_%s_line"
 
@@ -464,7 +464,7 @@ function RSLootOptions.GetLootOptions()
 									desc = AL["LOOT_MAIN_CATEGORY"],
 									values = GetMainCategories(),
 									get = function(_, key)
-										-- initialize
+										
 										if (not private.loot_main_category_ID) then
 											private.loot_main_category_ID = 0
 											LoadSubcategoryCombo(private.loot_main_category_ID)
@@ -475,7 +475,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, key, value)
 										private.loot_main_category_ID = key
 		
-										-- load subcategory combo
+										
 										LoadSubcategoryCombo(key)
 									end,
 									width = "normal",
@@ -658,7 +658,7 @@ function RSLootOptions.GetLootOptions()
 		}
 	end
 		
-	-- Load custom item filters
+	
 	for groupKey, groupName in pairs(RSCollectionsDB.GetItemGroups()) do
 		options.args.filters.args[string.format(customLine, groupKey)] = {
 			order = customItemsPosition,

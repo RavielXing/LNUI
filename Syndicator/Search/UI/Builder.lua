@@ -1,4 +1,4 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 local function GetKeywordGroups()
@@ -846,7 +846,7 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     rootDescription:CreateTitle(REPLACE)
     GetKeywordMenu(rootDescription, index, self.callbackRegistry, "Swap")
     rootDescription:CreateDivider()
-    ---@diagnostic disable-next-line: missing-parameter
+    
     local wrapButton = rootDescription:CreateButton(addonTable.Locales.WRAP_WITH)
     GetOperatorMenu(wrapButton, index, self.callbackRegistry, "Wrap")
     rootDescription:CreateDivider()
@@ -1158,7 +1158,7 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
     rootDescription:CreateTitle(REPLACE)
     GetOperatorMenu(rootDescription, index, self.callbackRegistry, "Swap")
     rootDescription:CreateDivider()
-    ---@diagnostic disable-next-line: missing-parameter
+    
     local wrapButton = rootDescription:CreateButton(addonTable.Locales.WRAP_WITH)
     GetOperatorMenu(wrapButton, index, self.callbackRegistry, "Wrap")
     if self.component.value[1] and (#index > 0 or self.component.value[1].type == RootType.Operator) then

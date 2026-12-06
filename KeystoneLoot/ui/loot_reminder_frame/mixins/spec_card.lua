@@ -4,6 +4,7 @@ local Character               = KeystoneLoot.Character;
 local DB                      = KeystoneLoot.DB;
 local L                       = KeystoneLoot.L;
 
+
 local SPEC_THUMBNAILS         = {
     [62] = "mage-arcane",
     [63] = "mage-fire",

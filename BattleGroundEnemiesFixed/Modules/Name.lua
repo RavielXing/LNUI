@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local BattleGroundEnemies = BattleGroundEnemies
+
 local Data = select(2, ...)
 
 local L = Data.L
@@ -77,6 +84,7 @@ local name = BattleGroundEnemies:NewButtonModule({
 })
 
 local function convertCyrillicName(playerName)
+  
   if not playerName:find("[\208-\211]") then
     return playerName
   end
@@ -108,6 +116,9 @@ function name:AttachToPlayerButton(playerButton)
       return
     end
 
+    
+    
+    
     local playerDetails = playerButton.PlayerDetails
     local secretName = playerDetails.SecretDisplayName
     if playerDetails.PlayerName == playerDetails.PlayerArenaUnitID and type(secretName) ~= "nil" then
@@ -121,6 +132,10 @@ function name:AttachToPlayerButton(playerButton)
       return
     end
 
+    
+    
+    
+    
     local context = self.config.ShowRealmnames and "none" or "short"
     local ok, resolvedName
     if Ambiguate then
@@ -144,12 +159,14 @@ function name:AttachToPlayerButton(playerButton)
       return
     end
     local config = self.config
+    
     self.fs:ApplyFontStringSettings(config.Text)
     self.fs:SetMaxLines(1)
     self.fs:SetWordWrap(false)
     self:SetName()
   end
 
+  
   container.SetTextColor = function(self, ...)
     self.fs:SetTextColor(...)
   end

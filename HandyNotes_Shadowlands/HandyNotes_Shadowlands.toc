@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r DBM-Party-Shadowlands
 ## Title-zhCN:|cff19CCF9[老农整合包]|r DBM-队伍 (暗影国度)
 ## Title-zhTW:|cff19CCF9[老農整合包]|r DBM-隊伍 (暗影國度)

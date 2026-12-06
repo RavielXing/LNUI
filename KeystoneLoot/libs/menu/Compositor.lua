@@ -4,12 +4,17 @@ local frameFactory = CreateFrameFactory();
 local function PoolReset(pool, region, new)
 	region:SetToDefaults();
 
+	
 	region:Hide();
 end
 
 local function TemplatePoolReset(pool, region, new, template)
 	PoolReset(pool, region, new);
 
+	
+	
+	
+	
 	local cache = frameFactory:GetTemplateInfoCache();
 	local templateInfo = cache:GetTemplateInfo(template);
 	local width, height = templateInfo.width, templateInfo.height;
@@ -25,17 +30,25 @@ local function AcquireFrame(compositor, parent, frameTypeOrTemplate, resetFunc)
 	local frame, new = frameFactory:Create(parent, frameTypeOrTemplate, resetFunc);
 	table.insert(compositor.attachments, frame);
 
+	
 	frame:SetParent(parent);
-
+	
+	
 	frame:SetFrameStrata(parent:GetFrameStrata());
 	frame:Show();
 
 	return frame;
 end
 
+
+
+
+
 local function SetRegionToDefaults(region)
 	region:SetToDefaults();
 
+	
+	
 	region:SetSize(1,1);
 end
 
@@ -131,6 +144,7 @@ do
 	{
 	};
 
+	
 	local frameRedirectFunctions = 
 	{
 		["NewTicker"] = NewTicker,
@@ -148,6 +162,11 @@ do
 	{
 		"SetFont",
 	});
+
+	
+
+
+
 
 	local frameDisallowedFunctions = tInvert(
 	{
@@ -169,6 +188,10 @@ do
 
 	defaultConfigurationTbl = CreateConfigurationTbl(SetFrameToDefaults, frameFactory, frameDisallowedFunctions, frameRedirectFunctions);
 	
+	
+
+
+
 	SetupConfigurationTbl("Texture", SetTextureToDefaults, texturePool, regionDisallowedFunctions, regionRedirectFunctions);
 	SetupConfigurationTbl("FontString", SetFontStringToDefaults, fontStringPool, fontStringDisallowedFunctions, regionRedirectFunctions);
 	SetupConfigurationTbl("Frame", SetFrameToDefaults, frameFactory, frameDisallowedFunctions, frameRedirectFunctions);
@@ -214,6 +237,11 @@ local function ConfigureMetatable(compositor, region)
 	local disallowedFunctions = configTbl.disallowedFunctions;
 	local redirectFunctions = configTbl.redirectFunctions;
 
+	
+
+
+
+
 	local values = {};
 
 	local metatable = 
@@ -226,30 +254,43 @@ local function ConfigureMetatable(compositor, region)
 				end
 			end
 
+			
+
+
+
 			local value = values[key];
 			if value ~= nil then
 				return value;
 			end
 			
+			
+
+
+
+
 			local originalValue = rawget(region, key);
 			if originalValue ~= nil then
 				rawset(values, key, originalValue);
 				return originalValue;
 			end
 
+			
 			return originalMetatable.__index[key];
 		end,
 
 		__newindex = values,
 	};
 
+	
 	for key, func in pairs(redirectFunctions) do
 		values[key] = function(...)
-
+			
+			
 			return func(compositor, ...);
 		end;
 	end
 
+	
 	setmetatable(region, metatable);
 
 	table.insert(compositor.replacedMetatables, region);
@@ -260,7 +301,25 @@ end
 KSLCompositorMixin = {};
 
 do 
+	
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
 	function KSLCompositorMixin:Init(target)
 		self.replacedMetatables = {};
 		self.attachments = {};
@@ -268,6 +327,12 @@ do
 	
 		ConfigureMetatable(self, target);
 
+		
+
+
+
+
+		
 	end
 end
 
@@ -300,6 +365,10 @@ function KSLCompositorMixin:CreateWithPool(parent, pool, defaultFunc, configFunc
 
 	region:SetParent(parent);
 
+	
+
+
+
 	Configure(self, region, parent);
 
 	region:Show();
@@ -321,8 +390,17 @@ function KSLCompositorMixin:AttachFrame(parent, frameType)
 	return frame;
 end
 
-function KSLCompositorMixin:AttachTemplate(parent, template)
 
+
+
+
+
+
+function KSLCompositorMixin:AttachTemplate(parent, template)
+	
+	
+	
+	
 	local function Reset(pool, region, new)
 		TemplatePoolReset(pool, region, new, template);
 	end

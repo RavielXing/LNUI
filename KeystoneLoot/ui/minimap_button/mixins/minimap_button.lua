@@ -3,6 +3,7 @@ local AddonName, KeystoneLoot = ...;
 local DB = KeystoneLoot.DB;
 local L = KeystoneLoot.L;
 
+
 local MINIMAP_SHAPES = {
     ["ROUND"]                 = { true, true, true, true },
     ["SQUARE"]                = { false, false, false, false },
@@ -71,6 +72,7 @@ function KeystoneLootMinimapButtonMixin:Init()
         funcOnLeave         = function() self:OnLeave(); end,
     });
 
+    
     if (LibStub) then
         local dataObject = {
             label   = AddonName,
@@ -96,12 +98,14 @@ function KeystoneLootMinimapButtonMixin:Init()
                 LDBIcon:Hide(AddonName);
             end
 
+            
             self:SetParent(UIParent);
             self:Hide();
             return;
         end
     end
 
+    
     DB:AddObserver("settings.minimap.enabled", function(enabled)
         self:SetShown(enabled);
     end);

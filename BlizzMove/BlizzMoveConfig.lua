@@ -8,16 +8,16 @@ local StaticPopup_Show = StaticPopup_Show;
 local IsControlKeyDown = IsControlKeyDown;
 
 local name, ns = ...;
----@class BlizzMove
+
 local BlizzMove = LibStub("AceAddon-3.0"):GetAddon(name);
 if not BlizzMove then return; end
 
 local L = ns.L;
 
----@type BlizzMoveAPI
+
 local BlizzMoveAPI = _G.BlizzMoveAPI;
 
----@class BlizzMoveConfig
+
 local Config = {};
 BlizzMove.Config = Config;
 

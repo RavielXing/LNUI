@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local legacy = {}
@@ -214,7 +214,7 @@ function addonTable.Display.AurasManagerMixin:OnEvent(_, _, refreshData)
       if stored then
         self.auraData[auraInstanceID] = nil
 
-        ---@type number[]
+        
         local list = self[stored.kind]
         local index = tIndexOf(list, auraInstanceID)
         if index then
@@ -291,7 +291,7 @@ function addonTable.Display.AurasManagerMixin:SetCrowdControlCallback(callback)
 end
 
 function addonTable.Display.AurasManagerMixin:ReleaseSlots()
-
+  
 end
 
 legacy.crowdControlSpells = {
@@ -379,6 +379,8 @@ legacy.crowdControlSpells = {
 [117405] = true,
 [236077] = true,
 
+
+
 [9005] = true,
 [9823] = true,
 [9827] = true,
@@ -411,6 +413,8 @@ legacy.crowdControlSpells = {
 [6798] = true,
 [8983] = true,
 
+
+
 [5782] = true,
 [6213] = true,
 [6215] = true,
@@ -426,16 +430,19 @@ legacy.crowdControlSpells = {
 [710] = true,
 [18647] = true,
 
-[5246] = true,
-[12809] = true,
 
-[7922] = true,
+[5246] = true, 
+[12809] = true, 
+
+[7922] = true, 
 
 [20253] = true,
 [20614] = true,
 [20615] = true,
 [25273] = true,
 [25274] = true,
+
+
 
 [118] = true,
 [12824] = true,
@@ -459,6 +466,8 @@ legacy.crowdControlSpells = {
 [42949] = true,
 [42950] = true,
 
+
+
 [6770] = true,
 [2070] = true,
 [11297] = true,
@@ -473,6 +482,8 @@ legacy.crowdControlSpells = {
 
 [1833] = true,
 
+
+
 [8122] = true,
 [8124] = true,
 [10888] = true,
@@ -480,12 +491,16 @@ legacy.crowdControlSpells = {
 
 [25596] = true,
 
+
+
 [853] = true,
 [5588] = true,
 [5589] = true,
 [10308] = true,
 
 [20066] = true,
+
+
 
 [1499] = true,
 [14310] = true,
@@ -504,9 +519,9 @@ legacy.blacklistedBuffs = {
 }
 
 legacy.whitelistedDebuffs = {
-  [257284] = true,
-  [121253] = true,
-  [123725] = true,
-  [325153] = true,
-  [445584] = true,
+  [257284] = true, 
+  [121253] = true, 
+  [123725] = true, 
+  [325153] = true, 
+  [445584] = true, 
 }

@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local GetOtherTanks = addonTable.Display.Utilities.GetOtherTanks
@@ -17,20 +17,22 @@ local function IsInCombatWith(unit)
   return UnitAffectingCombat(unit) and
     (
       UnitIsFriend("player", unit)
-
+        
         and IsDirectPlayerControlled(unit) or
 
       addonTable.Cache:Get(unit, "threat").situation ~= nil or
 
+      
       (
         UnitPlayerOrPetInParty(unit .. "target") or
         IsInRaid() and UnitPlayerOrPetInRaid(unit .. "target")
       ) or
       InPvEInstance() and not IsInGroup() and UnitPlayerControlled(unit .. "target") or
-
+      
       not InInstanceOrParty() and IsPet(unit .. "target")
     )
 end
+
 
 if not C_Secrets.HasSecretRestrictions() then
   local frame = CreateFrame("Frame")
@@ -74,7 +76,7 @@ local getter = {
     else
       new, state = {cast = {UnitCastingInfo(unit)}, channel = {UnitChannelInfo(unit)}, interrupted = nil}, true
     end
-
+    
     if oldState and oldState.interrupted and math.ceil(GetTime()*1000) - math.floor(oldState.interrupted.time) < addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) * 1000 and next(new.cast) == nil and next(new.channel) == nil then
       new.interrupted = oldState.interrupted
     end
@@ -138,6 +140,7 @@ local getter = {
       absolute = 0,
       absorbs = 0,
       maxWithAbsorbs = 0,
+      maxHealth = 0,
       markerAlpha = 1,
     }
     if not UnitIsDeadOrGhost(unit) then
@@ -149,6 +152,7 @@ local getter = {
       result.markerAlpha = healthCalculator:EvaluateCurrentHealthPercent(healthCurve)
       healthCalculator:SetMaximumHealthMode(Enum.UnitMaximumHealthMode.Default)
       result.percent = healthCalculator:EvaluateCurrentHealthPercent(CurveConstants.ScaleTo100)
+      result.maxHealth = healthCalculator:GetMaximumHealth()
     end
     return result, true
   end,
@@ -196,9 +200,19 @@ function addonTable.Display.CacheMixin:OnLoad()
   self.registeredCallbacks = {}
 
   self.monitoring = {
+    
+
+
+
+
 
   }
   self.state = {
+    
+
+
+
+
 
   }
   self.monitoringOrder = {}
@@ -246,7 +260,7 @@ end
 
 function addonTable.Display.CacheMixin:RemoveUnit(unit, removed)
   self.monitoring[unit] = nil
-  if removed then
+  if removed then 
     self.state[unit] = nil
   end
   self.registeredCallbacks[unit] = nil
@@ -302,7 +316,7 @@ function addonTable.Display.CacheMixin:UpdateMouseover()
         self.MouseoverMonitor:Cancel()
         self.MouseoverMonitor = nil
         self:UpdateMouseover()
-        if IsMouseButtonDown() then
+        if IsMouseButtonDown() then 
           self:RegisterEvent("GLOBAL_MOUSE_UP")
         end
       end

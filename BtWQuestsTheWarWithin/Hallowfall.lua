@@ -2530,28 +2530,28 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain27,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TempChain21,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain22,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     },
 })
 
@@ -2586,83 +2586,83 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.MemoriesOfTheSky)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain19)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain27)
 
---[==[@debug@
-Database:AddContinentItems(CONTINENT_ID, {
-    {
-        type = "chain",
-        id = Chain.LightToVelhansClaim,
-    },
-    {
-        type = "chain",
-        id = Chain.ThePriory,
-    },
-    {
-        type = "chain",
-        id = Chain.StrikingSteel,
-    },
-    {
-        type = "chain",
-        id = Chain.LostInTheDarkness,
-    },
-    {
-        type = "chain",
-        id = Chain.TheSkysTheLimit,
-    },
-    {
-        type = "chain",
-        id = Chain.CrushingDepths,
-    },
-    {
-        type = "chain",
-        id = Chain.TheLastMageOfHallowfall,
-    },
-    {
-        type = "chain",
-        id = Chain.TheWeightOfDuty,
-    },
-    {
-        type = "chain",
-        id = Chain.ApartForPurpose,
-    },
-    {
-        type = "chain",
-        id = Chain.RestAtLast,
-    },
-    {
-        type = "chain",
-        id = Chain.AnOrphansDilemma,
-    },
-    {
-        type = "chain",
-        id = Chain.TheMysteriousChef,
-    },
-    {
-        type = "chain",
-        id = Chain.WhatGrowsInTheDark,
-    },
-    {
-        type = "chain",
-        id = Chain.SuspiciousMinds,
-    },
-    {
-        type = "chain",
-        id = Chain.MemoriesOfTheSky,
-    },
-    {
-        type = "chain",
-        id = Chain.TempChain19,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherAlliance,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherHorde,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherBoth,
-    },
-})
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

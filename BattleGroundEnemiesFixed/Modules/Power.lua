@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local LSM = LibStub("LibSharedMedia-3.0")
 local L = Data.L
@@ -50,6 +57,7 @@ end
 
 local function getPresetPowerToken(class, specData)
   local classData = Data.Classes[class]
+  
   if not classData or class == "DRUID" then
     return
   end
@@ -87,6 +95,7 @@ local function updateLivePower(bar, playerButton, unitID, fillOnly)
   if not powerType then
     return
   end
+  
   if bar.isHunter then
     powerType, powerToken = HunterPowerType, HunterPowerToken
   end
@@ -101,6 +110,7 @@ local function updateLivePower(bar, playerButton, unitID, fillOnly)
 
   local powerPercent = UnitPowerPercent(unitID, powerType)
   if type(powerPercent) ~= "nil" then
+    
     bar:SetValue(powerPercent)
   end
 end
@@ -189,6 +199,7 @@ end
 if SupportsArena then
   power:RegisterEvent("ARENA_OPPONENT_UPDATE")
   power:SetScript("OnEvent", function(_, _, unitID)
+    
     After(0, function()
       refreshArenaPowerVisibility(unitID)
     end)
@@ -199,6 +210,7 @@ function power:AttachToPlayerButton(playerButton)
   playerButton.Power = CreateFrame("StatusBar", nil, playerButton)
   playerButton.Power:SetMinMaxValues(0, 1)
 
+  
   playerButton.Power.Background = playerButton.Power:CreateTexture(nil, "BACKGROUND", nil, 2)
   playerButton.Power.Background:SetAllPoints()
   playerButton.Power.Background:SetTexture("Interface/Buttons/WHITE8X8")

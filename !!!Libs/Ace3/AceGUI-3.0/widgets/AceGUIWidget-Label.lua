@@ -1,10 +1,20 @@
+
+
+
+
 local Type, Version = "Label", 29
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local max, select, pairs = math.max, select, pairs
 
+
 local CreateFrame, UIParent = CreateFrame, UIParent
+
+
+
+
 
 local function UpdateImageAnchor(self)
 	if self.resizing then return end
@@ -20,14 +30,14 @@ local function UpdateImageAnchor(self)
 	if self.imageshown then
 		local imagewidth = image:GetWidth()
 		if (width - imagewidth) < 200 or (label:GetText() or "") == "" then
-
+			
 			image:SetPoint("TOP")
 			label:SetPoint("TOP", image, "BOTTOM")
 			label:SetPoint("LEFT")
 			label:SetWidth(width)
 			height = image:GetHeight() + label:GetStringHeight()
 		else
-
+			
 			image:SetPoint("TOPLEFT")
 			if image:GetHeight() > label:GetStringHeight() then
 				label:SetPoint("LEFT", image, "RIGHT", 4, 0)
@@ -38,12 +48,13 @@ local function UpdateImageAnchor(self)
 			height = max(image:GetHeight(), label:GetStringHeight())
 		end
 	else
-
+		
 		label:SetPoint("TOPLEFT")
 		label:SetWidth(width)
 		height = label:GetStringHeight()
 	end
 
+	
 	if not height or height == 0 then
 		height = 1
 	end
@@ -54,11 +65,14 @@ local function UpdateImageAnchor(self)
 	self.resizing = nil
 end
 
+
+
+
 local methods = {
 	["OnAcquire"] = function(self)
-
+		
 		self.resizing = true
-
+		
 		self:SetWidth(200)
 		self:SetText()
 		self:SetImage(nil)
@@ -68,10 +82,13 @@ local methods = {
 		self:SetJustifyH("LEFT")
 		self:SetJustifyV("TOP")
 
+		
 		self.resizing = nil
-
+		
 		UpdateImageAnchor(self)
 	end,
+
+	
 
 	["OnWidthSet"] = function(self, width)
 		UpdateImageAnchor(self)
@@ -142,6 +159,9 @@ local methods = {
 	end,
 }
 
+
+
+
 local function Constructor()
 	local frame = CreateFrame("Frame", nil, UIParent)
 	frame:Hide()
@@ -149,6 +169,7 @@ local function Constructor()
 	local label = frame:CreateFontString(nil, "BACKGROUND", "GameFontHighlightSmall")
 	local image = frame:CreateTexture(nil, "BACKGROUND")
 
+	
 	local widget = {
 		label = label,
 		image = image,

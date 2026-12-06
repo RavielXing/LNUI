@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -1031,7 +1031,7 @@ local function MigrateSettingsv2()
 end
 
 local function MigrateSettingsv3()
-
+  
 end
 
 local function MigrateSettingsv4()
@@ -1055,7 +1055,7 @@ local function MigrateSettingsv5()
 end
 
 local function MigrateSettingsv6()
-
+  
 end
 
 local function MigrateSettingsv7()

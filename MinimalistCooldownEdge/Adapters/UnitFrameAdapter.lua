@@ -1,3 +1,13 @@
+
+
+
+
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -35,6 +45,9 @@ local CUSTOM_GROUPS = {
         maxCount = 16, size = 17, friendlyIndex = 4, hostileIndex = 2,
     },
 }
+
+
+
 
 for _, group in ipairs(CUSTOM_GROUPS) do
     group.friendlyLayout = {
@@ -92,6 +105,8 @@ local FALLBACK_UNIT_TOKENS = {
     pet = true,
 }
 local UNIT_TOKEN_KEYS = { "unitid", "unitID", "unitToken", "displayedUnit", "unit" }
+
+
 
 local function IsMiniAurasFrame(frame)
     local name = MCE:GetFrameName(frame)
@@ -263,6 +278,8 @@ local function SyncTrackedCooldownState(cooldown, meta)
         frameState[cooldown] = state
     end
 
+    
+    
     state.allowBlacklisted = true
     state.unitFrameCustomAura = true
     state.unitFrameManagedAura = meta.managedByMiniCE == true
@@ -380,6 +397,9 @@ local function GetButtonLargeAuraState(button, style)
     return nil
 end
 
+
+
+
 local function ScanAuraContainer(container)
     if not MCE:CanUseFrameAsTableKey(container) then return end
 
@@ -442,6 +462,8 @@ local function AddUniformAsset(map, asset)
         map[dispelType] = { asset = asset }
     end
 end
+
+
 
 local function InitializeAuraBorder(button, icon, harmful, auraSize)
     local textureStyles = Enum and Enum.CustomAuraButtonDispelTypeTextureStyle
@@ -527,6 +549,9 @@ local function InitializeCustomAuraButton(_, button, group)
     }
     EnsureNativeDurationText(button, cooldown, meta)
 
+    
+    
+    
     MarkTrackedCooldown(cooldown, meta)
 
     button:SetApplicationCount(count)
@@ -534,6 +559,7 @@ local function InitializeCustomAuraButton(_, button, group)
     meta.nativeDurationTextReady = meta.nativeDurationText == true
     SyncTrackedCooldownState(cooldown, meta)
 
+    
     local styleEngine = MCE:GetModule("StyleEngine", true)
     if styleEngine then
         styleEngine:ApplyStyle(cooldown, CATEGORY.Unitframe)
@@ -697,6 +723,8 @@ local function RestoreNativeContainer(host)
     SafeCall(host.native, "SetEnabled", host.nativeWasEnabled ~= false)
     SafeCall(host.native, "Show")
 
+    
+    
     host.nativeSuppressed = nil
     host.nativeSuppressionDirty = nil
     SafeCall(host.root, "ConfigureAuraContainer")
@@ -726,6 +754,8 @@ local function ActivateHost(host)
     host.container:Show()
     host.active = true
 
+    
+    
     RefreshHostData(host)
     return true
 end
@@ -803,7 +833,7 @@ local function EnsureHost(host)
         end
     end
     if not nativeEnabled then
-
+        
         return false
     end
 
@@ -835,10 +865,14 @@ local function EnsureHost(host)
     container:SetFlowLayoutPadding(0, 0, 0, 0)
     container:SetFlowLayoutMaximumLineSize(122)
 
+    
+    
+    
     SeedCastBarAnchor(host)
 
     for _, group in ipairs(CUSTOM_GROUPS) do
-
+        
+        
         container:AddAuraGroup(group.key, groupFilters[group.key], {
             maxFrameCount = group.maxCount,
             layout = group.friendlyLayout,
@@ -853,6 +887,13 @@ local function EnsureHost(host)
     UpdateRegenEventRegistration()
     return true
 end
+
+
+
+
+
+
+
 
 local CASTBAR_ANCHOR_X = 18
 local CASTBAR_ANCHOR_Y = -5
@@ -875,7 +916,7 @@ local function IsCastBarRepositionEnabled()
 end
 
 local function ApplyCastBarPoint(spellBar, point, relativeTo, relativePoint, x, y)
-
+    
     if type(spellBar.ClearPointsOffset) == "function" then
         spellBar:ClearPointsOffset()
     end
@@ -889,6 +930,7 @@ local function TryCastBarPoint(host, spellBar, point, relativeTo, relativePoint,
     castBarAnchoring[host.name] = nil
     return ok
 end
+
 
 local function GetBlizzardCastBarBase(root)
     local smallSize = GetAccessibleBoolean(MCE:SafeTableGet(root, "smallSize")) == true
@@ -932,6 +974,8 @@ local function ReleaseCastBar(host)
     TryCastBarPoint(host, spellBar, "TOPLEFT", root, "BOTTOMLEFT", x, y)
 end
 
+
+
 local function CanAnchorCastBarTo(spellBar, container)
     local aspect = Enum and Enum.ForbiddenAspect
         and Enum.ForbiddenAspect.UntrustedLayoutScriptExecution
@@ -954,6 +998,8 @@ end
 AnchorCastBar = function(host)
     if castBarAnchoring[host.name] then return end
 
+    
+    
     if not IsCastBarRepositionEnabled()
        or not host.created or not host.active or not host.container
        or host.appliedBuffsOnTop then
@@ -971,6 +1017,8 @@ AnchorCastBar = function(host)
     TryCastBarPoint(host, spellBar, "TOPLEFT", host.container, "BOTTOMLEFT",
         CASTBAR_ANCHOR_X, CASTBAR_ANCHOR_Y)
 end
+
+
 
 local function HookCastBar(host)
     local spellBar = GetSpellBar(host)
@@ -1043,6 +1091,9 @@ local function HookBlizzardRoot(host)
             if not Adapter:IsEnabled() or host.restoringNative then return end
             if not IsUnitFrameCategoryEnabled() then return end
 
+            
+            
+            
             if host.active and host.nativeSuppressed then
                 host.nativeSuppressionDirty = true
             end
@@ -1147,6 +1198,8 @@ function Adapter:Rebuild()
         return
     end
 
+    
+    
     RegisterKnownTrackedCooldowns()
 
     for _, definition in ipairs(HOST_DEFINITIONS) do
@@ -1314,7 +1367,9 @@ do
 
                 local meta = trackedCooldownMeta[cooldown]
                 if meta and meta.managedByMiniCE then
-
+                    
+                    
+                    
                     return
                 end
 
@@ -1338,6 +1393,8 @@ do
                 end
                 MarkTrackedCooldown(cooldown, meta)
 
+                
+                
                 if not hookedCustomAuraButtons[button]
                    and type(MCE:SafeTableGet(button, "SetSize")) == "function" then
                     local sizeHooked = pcall(hooksecurefunc, button, "SetSize", function(_, width)

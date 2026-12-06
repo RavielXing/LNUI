@@ -1,17 +1,17 @@
----@class Cell
+
 local Cell = select(2, ...)
 _G.Cell = Cell
 
----@class Cell
----@field defaults table
----@field frames table
----@field vars table
----@field snippetVars table
----@field funcs CellFuncs
----@field iFuncs CellIndicatorFuncs
----@field bFuncs CellUnitButtonFuncs
----@field uFuncs CellUtilityFuncs
----@field animations CellAnimations
+
+
+
+
+
+
+
+
+
+
 
 Cell.defaults = {}
 Cell.frames = {}
@@ -23,10 +23,10 @@ Cell.bFuncs = {}
 Cell.uFuncs = {}
 Cell.animations = {}
 
----@class CellFuncs
+
 local F = Cell.funcs
 local I = Cell.iFuncs
----@type PixelPerfectFuncs
+
 local P = Cell.pixelPerfectFuncs
 local L = Cell.L
 

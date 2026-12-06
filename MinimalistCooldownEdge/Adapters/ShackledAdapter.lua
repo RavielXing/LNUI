@@ -1,3 +1,16 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -11,6 +24,12 @@ local SHACKLED = C.Adapter.Shackled
 
 local Registry
 
+
+
+
+
+
+
 local function GetShackledIcon(cooldown)
     local icon = GetParentSafe(cooldown)
     if not icon then return nil end
@@ -23,10 +42,17 @@ local function GetShackledIcon(cooldown)
     return icon
 end
 
+
+
+
+
 function Adapter:OnEnable()
     Registry = MCE:GetModule("TargetRegistry")
     Registry:RegisterAdapter(CATEGORY.Shackled, self)
 end
+
+
+
 
 function Adapter:Rebuild()
     if not MCE:IsShackledAvailable() then return end
@@ -55,6 +81,10 @@ function Adapter:TryClaim(cooldown)
 
     return CATEGORY.Shackled
 end
+
+
+
+
 
 function Adapter:ResolveDurationText(cooldown)
     local icon = GetShackledIcon(cooldown)

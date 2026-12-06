@@ -1,4 +1,4 @@
-local BlizzMoveAPI = _G.BlizzMoveAPI ---@diagnostic disable-line: undefined-field
+local BlizzMoveAPI = _G.BlizzMoveAPI 
 if not BlizzMoveAPI then return; end
 
 local v = BlizzMoveAPI.Versions;

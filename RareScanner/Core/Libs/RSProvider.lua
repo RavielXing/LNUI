@@ -1,6 +1,6 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -14,7 +14,7 @@ local providers = {}
 function RSProvider.DropDataProvider(provider)
 	if (provider) then
 		WorldMapFrame:RemoveDataProvider(provider)
-		provider:OnHide() --fixes https://legacy.curseforge.com/wow/addons/rarescanner/issues/339
+		provider:OnHide() 
 	end
 end
 

@@ -1,7 +1,7 @@
---[[
-    Housing Codex - Index.lua
-    Search and filter indexes for fast queries
-]]
+
+
+
+
 
 local _, addon = ...
 
@@ -34,8 +34,8 @@ local function AddToIndex(index, key, recordID)
     index[key][recordID] = true
 end
 
--- Strip WoW escape sequences (colors, hyperlinks, textures, newlines) from sourceText
--- NOTE: tostring() required because C_StringUtil.StripHyperlinks returns stringView type
+
+
 local function StripSourceMarkup(text)
     if C_StringUtil and C_StringUtil.StripHyperlinks then
         return tostring(C_StringUtil.StripHyperlinks(text, false, false, true, false, false))
@@ -53,7 +53,7 @@ function addon:BuildCollectedIndex()
 
     wipe(self.indexes.collected)
 
-    -- Build collected index from records
+    
     for recordID, record in pairs(self.decorRecords) do
         if record.isCollected then
             self.indexes.collected[recordID] = true
@@ -102,19 +102,19 @@ function addon:BuildWordIndex()
         IndexRecord(recordID, record)
     end
 
-    -- Also index hidden-catalog items resolved via ResolveRecord (fallbackRecords).
-    -- Skip `false` sentinels (negative cache for confirmed-unresolvable recordIDs).
+    
+    
     for recordID, record in pairs(self.fallbackRecords) do
         if record ~= false then
             IndexRecord(recordID, record)
         end
     end
 
-    -- Vendor NPC name tokens: typing a vendor name in Decor search surfaces every
-    -- decor they sell (not just items whose sourceText happens to name them).
-    -- VendorIndex registers an eager DATA_LOADED handler that builds the vendor
-    -- index and invalidates byWordIndexBuilt, so the flag is always set by the
-    -- time BuildWordIndex runs — whether on first load or /hc retry.
+    
+    
+    
+    
+    
     if self.vendorIndexBuilt then
         for _, vendorEntry in pairs(self.vendorIndex) do
             if vendorEntry.npcName and vendorEntry.decorIds then
@@ -126,8 +126,8 @@ function addon:BuildWordIndex()
         end
     end
 
-    -- Reputation/friendship faction tokens: Decor search should understand the
-    -- gated source name as well as the merchant NPC that physically sells it.
+    
+    
     if self.GetRenownSourcesForDecor then
         if not self.renownIndexBuilt then self:BuildRenownIndex() end
         for decorId, sources in pairs(self.renownSourcesByDecorID or {}) do
@@ -170,7 +170,7 @@ function addon:SearchByText(searchText)
 
     local words = {}
 
-    -- Extract search words
+    
     for word in string.gmatch(searchLower, "%w+") do
         if #word >= 2 then
             table.insert(words, word)
@@ -181,9 +181,9 @@ function addon:SearchByText(searchText)
         return self:GetAllRecordIDs()
     end
 
-    -- Find records matching ALL words (AND logic)
-    -- Always use partial matching for first word to ensure consistent results
-    -- (exact match would skip partial scan, causing "dalaran" to find fewer than "dalara")
+    
+    
+    
     local firstWord = words[1]
     local candidates = {}
     for indexWord, recordIDs in pairs(self.indexes.byWord) do
@@ -196,8 +196,8 @@ function addon:SearchByText(searchText)
 
     if not next(candidates) then return results end
 
-    -- Filter by remaining words
-    -- Cache cleaned sourceText per record to avoid repeated StripHyperlinks calls
+    
+    
     local cleanedSourceCache = {}
     local function getCleanedSource(record)
         if not record.sourceText or record.sourceText == "" then return nil end
@@ -215,12 +215,12 @@ function addon:SearchByText(searchText)
             local word = words[i]
             local found = false
 
-            -- Check exact match in word index
+            
             if self.indexes.byWord[word] and self.indexes.byWord[word][recordID] then
                 found = true
             else
-                -- Check partial match in name and sourceText.
-                -- Use GetRecord so fallbackRecords (hidden-catalog items) are covered.
+                
+                
                 local record = self:GetRecord(recordID)
                 if record then
                     if record.name and string.find(self:NormalizeSearchText(record.name), word, 1, true) then
@@ -248,9 +248,9 @@ function addon:SearchByText(searchText)
     return results
 end
 
---------------------------------------------------------------------------------
--- Public: Source Classification
---------------------------------------------------------------------------------
+
+
+
 
 local function MarkSourceSet(target, decorId)
     local id = tonumber(decorId)
@@ -284,8 +284,8 @@ function addon:GetRecordSourceKind(recordID)
     local id = tonumber(recordID)
     if not id then return "OTHER" end
 
-    -- The achievement that awards a vendor-gated decor is where its first copy comes
-    -- from; the vendor only sells extra copies once it is earned.
+    
+    
     if not self.achievementIndexBuilt and self.BuildAchievementIndex then
         self:BuildAchievementIndex()
     end
@@ -320,7 +320,7 @@ function addon:GetRecordSourceKind(recordID)
     return "OTHER"
 end
 
--- Event Handlers
+
 addon:RegisterInternalEvent("DATA_LOADED", function()
     addon.recordSourceSetsBuilt = false
     addon:BuildCollectedIndex()

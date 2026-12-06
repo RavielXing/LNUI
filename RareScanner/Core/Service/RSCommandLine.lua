@@ -1,23 +1,23 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
 local RSCommandLine = private.NewLib("RareScannerCommandLine")
 
--- Locales
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
--- RareScanner database libraries
+
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner internal libraries
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSLogger = private.ImportLib("RareScannerLogger")
 
--- RareScanner services
+
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
 local RSCustomNpcs = private.ImportLib("RareScannerCustomNpcs")
@@ -26,9 +26,9 @@ local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSRoute = private.ImportLib("RareScannerRoute")
 local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 
----============================================================================
--- Command line options
----============================================================================
+
+
+
 
 local RARESCANNER_CMD = "rarescanner"
 local RARESCANNERS_CMD = "rs"
@@ -71,7 +71,7 @@ function RSCommandLine.PrintHelp()
 	if (RSConfigDB.IsTelemetryEnabled()) then
 		PrintHelpSection("CMD_HELP_SECTION_TELEMETRY")
 
-		-- The options for development are only shown in debug mode
+		
 		local arguments = "[npcID|"..RSConstants.CMD_TELEMETRY_EXPORT.."]"
 		if (RSConstants.DEBUG_MODE) then
 			arguments = "[npcID|"..RSConstants.CMD_TELEMETRY_EXPORT.."|"..RSConstants.CMD_TELEMETRY_STATS.."|"..RSConstants.CMD_TELEMETRY_STATS_RESET.."|"..RSConstants.CMD_TELEMETRY_PROPOSALS.."|"..RSConstants.CMD_TELEMETRY_SIMSYNC.."|"..RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR.."|"..RSConstants.CMD_TELEMETRY_SYNC.."]"
@@ -141,7 +141,7 @@ function RSCommandLine.SlashCommand(command, ...)
 						end
 					end
 					
-					-- Refresh the options panel
+					
 					private.refreshCustomNpcs = true
 					LibStub("AceConfigRegistry-3.0"):NotifyChange("RareScanner Custom NPCs")
 				end

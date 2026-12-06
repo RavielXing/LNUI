@@ -25,7 +25,7 @@ function ManagerPanel:OnInitialize()
 
     MainPanel:RegisterPanel(L['管理活动'], self, 5, 70)
 
-    -- frames
+    
     local FullBlocker = Addon:GetClass('Cover'):New(self) do
         FullBlocker:SetPoint('TOPLEFT', -3, 3)
         FullBlocker:SetPoint('BOTTOMRIGHT', 3, -3)

@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r AbyTeamStats
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 团员信息统计
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 團員信息統計

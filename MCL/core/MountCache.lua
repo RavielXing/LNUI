@@ -1,21 +1,32 @@
+
+
+
+
+
+
+
 local _, MCLcore = ...
 
 MCLcore.MountCache = {}
 local Cache = MCLcore.MountCache
 
-local itemToMount = {}
-local mountInfo   = {}
-local spellToMount = {}
+
+local itemToMount = {}   
+local mountInfo   = {}   
+local spellToMount = {}  
 
 local cacheHits  = 0
 local cacheMisses = 0
+
+
+
 
 function Cache:GetMountFromItem(itemID)
     if itemID == nil then return nil end
 
     local cached = itemToMount[itemID]
     if cached ~= nil then
-
+        
         cacheHits = cacheHits + 1
         return cached ~= false and cached or nil
     end
@@ -25,6 +36,9 @@ function Cache:GetMountFromItem(itemID)
     itemToMount[itemID] = mountID or false
     return mountID
 end
+
+
+
 
 function Cache:GetMountFromSpell(spellID)
     if spellID == nil then return nil end
@@ -41,6 +55,10 @@ function Cache:GetMountFromSpell(spellID)
     spellToMount[spellID] = mountID or false
     return mountID
 end
+
+
+
+
 
 function Cache:GetMountInfo(journalID)
     if journalID == nil or journalID == 0 then return nil end
@@ -70,9 +88,13 @@ function Cache:GetMountInfo(journalID)
     return name, spellID, icon, isCollected, isFactionSpecific, faction, journalID
 end
 
+
+
+
 function Cache:IsMountCollected(journalID)
     if journalID == nil or journalID == 0 then return false end
 
+    
     local numID = tonumber(journalID)
     if numID and numID < 0 then return false end
 
@@ -82,13 +104,19 @@ function Cache:IsMountCollected(journalID)
         return cached.isCollected
     end
 
+    
     local name, _, _, isCollected = self:GetMountInfo(journalID)
     if not name then return false end
     return isCollected
 end
 
-function Cache:InvalidateCollected()
 
+
+
+
+
+function Cache:InvalidateCollected()
+    
     for id, info in pairs(mountInfo) do
         local ok, _, _, _, _, _, _, _, _, _, _, isCollected =
             pcall(C_MountJournal.GetMountInfoByID, id)
@@ -106,6 +134,9 @@ function Cache:InvalidateAll()
     cacheMisses = 0
 end
 
+
+
+
 function Cache:GetStats()
     local infoCount = 0
     for _ in pairs(mountInfo) do infoCount = infoCount + 1 end
@@ -119,6 +150,9 @@ function Cache:GetStats()
     }
 end
 
+
+
+
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("NEW_MOUNT_ADDED")
 eventFrame:RegisterEvent("MOUNT_JOURNAL_SEARCH_UPDATED")
@@ -127,9 +161,15 @@ eventFrame:SetScript("OnEvent", function(_, event, isInitialLogin, isReloadingUi
     if event == "NEW_MOUNT_ADDED" then
         Cache:InvalidateCollected()
     elseif event == "PLAYER_ENTERING_WORLD" and (isInitialLogin or isReloadingUi) then
-
+        
+        
+        
+        
+        
+        
         Cache:InvalidateCollected()
         C_Timer.After(5, function() Cache:InvalidateCollected() end)
     end
-
+    
+    
 end)

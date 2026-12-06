@@ -1,17 +1,31 @@
+
+
+
+
+
+
+
+
+
+
+
+
 local MAJOR,MINOR = "AceConsole-3.0", 7
 
 local AceConsole, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceConsole then return end
+if not AceConsole then return end 
 
-AceConsole.embeds = AceConsole.embeds or {}
-AceConsole.commands = AceConsole.commands or {}
-AceConsole.weakcommands = AceConsole.weakcommands or {}
+AceConsole.embeds = AceConsole.embeds or {} 
+AceConsole.commands = AceConsole.commands or {} 
+AceConsole.weakcommands = AceConsole.weakcommands or {} 
+
 
 local tconcat, tostring, select = table.concat, tostring, select
 local type, pairs, error = type, pairs, error
 local format, strfind, strsub = string.format, string.find, string.sub
 local max = math.max
+
 
 local _G = _G
 
@@ -29,28 +43,45 @@ local function Print(self,frame,...)
 	frame:AddMessage( tconcat(tmp," ",1,n) )
 end
 
+
+
+
+
 function AceConsole:Print(...)
 	local frame = ...
-	if type(frame) == "table" and frame.AddMessage then
+	if type(frame) == "table" and frame.AddMessage then	
 		return Print(self, frame, select(2,...))
 	else
 		return Print(self, DEFAULT_CHAT_FRAME, ...)
 	end
 end
 
+
+
+
+
+
+
 function AceConsole:Printf(...)
 	local frame = ...
-	if type(frame) == "table" and frame.AddMessage then
+	if type(frame) == "table" and frame.AddMessage then	
 		return Print(self, frame, format(select(2,...)))
 	else
 		return Print(self, DEFAULT_CHAT_FRAME, format(...))
 	end
 end
 
+
+
+
+
+
+
+
 function AceConsole:RegisterChatCommand( command, func, persist )
 	if type(command)~="string" then error([[Usage: AceConsole:RegisterChatCommand( "command", func[, persist ]): 'command' - expected a string]], 2) end
 
-	if persist==nil then persist=true end
+	if persist==nil then persist=true end	
 
 	local name = "ACECONSOLE_"..command:upper()
 
@@ -63,13 +94,15 @@ function AceConsole:RegisterChatCommand( command, func, persist )
 	end
 	_G["SLASH_"..name.."1"] = "/"..command:lower()
 	AceConsole.commands[command] = name
-
+	
 	if not persist then
 		if not AceConsole.weakcommands[self] then AceConsole.weakcommands[self] = {} end
 		AceConsole.weakcommands[self][command] = func
 	end
 	return true
 end
+
+
 
 function AceConsole:UnregisterChatCommand( command )
 	local name = AceConsole.commands[command]
@@ -81,7 +114,10 @@ function AceConsole:UnregisterChatCommand( command )
 	end
 end
 
+
+
 function AceConsole:IterateChatCommands() return pairs(AceConsole.commands) end
+
 
 local function nils(n, ...)
 	if n>1 then
@@ -93,14 +129,23 @@ local function nils(n, ...)
 	end
 end
 
+
+
+
+
+
+
+
+
 function AceConsole:GetArgs(str, numargs, startpos)
 	numargs = numargs or 1
 	startpos = max(startpos or 1, 1)
 
 	local pos=startpos
 
+	
 	pos = strfind(str, "[^ ]", pos)
-	if not pos then
+	if not pos then	
 		return nils(numargs, 1e9)
 	end
 
@@ -108,6 +153,7 @@ function AceConsole:GetArgs(str, numargs, startpos)
 		return pos
 	end
 
+	
 	local delim_or_pipe
 	local ch = strsub(str, pos, pos)
 	if ch=='"' then
@@ -123,38 +169,43 @@ function AceConsole:GetArgs(str, numargs, startpos)
 	startpos = pos
 
 	while true do
-
+		
 		local _
 		pos,_,ch = strfind(str, delim_or_pipe, pos)
 
 		if not pos then break end
 
 		if ch=="|" then
+			
 
 			if strsub(str,pos,pos+1)=="|H" then
-
-				pos=strfind(str, "|h", pos+2)
+				
+				pos=strfind(str, "|h", pos+2)	
 				if not pos then break end
 
-				pos=strfind(str, "|h", pos+2)
+				pos=strfind(str, "|h", pos+2)	
 				if not pos then break end
 			elseif strsub(str,pos, pos+1) == "|T" then
-
+				
 				pos=strfind(str, "|t", pos+2)
 				if not pos then break end
 			end
 
-			pos=pos+2
+			pos=pos+2 
 
 		else
-
+			
 			return strsub(str, startpos, pos-1), AceConsole:GetArgs(str, numargs-1, pos+1)
 		end
 
 	end
 
+	
 	return strsub(str, startpos), nils(numargs-1, 1e9)
 end
+
+
+
 
 local mixins = {
 	"Print",
@@ -163,6 +214,8 @@ local mixins = {
 	"UnregisterChatCommand",
 	"GetArgs",
 }
+
+
 
 function AceConsole:Embed( target )
 	for k, v in pairs( mixins ) do
@@ -175,7 +228,7 @@ end
 function AceConsole:OnEmbedEnable( target )
 	if AceConsole.weakcommands[target] then
 		for command, func in pairs( AceConsole.weakcommands[target] ) do
-			target:RegisterChatCommand( command, func, false, true )
+			target:RegisterChatCommand( command, func, false, true ) 
 		end
 	end
 end
@@ -183,7 +236,7 @@ end
 function AceConsole:OnEmbedDisable( target )
 	if AceConsole.weakcommands[target] then
 		for command, func in pairs( AceConsole.weakcommands[target] ) do
-			target:UnregisterChatCommand( command )
+			target:UnregisterChatCommand( command ) 
 		end
 	end
 end

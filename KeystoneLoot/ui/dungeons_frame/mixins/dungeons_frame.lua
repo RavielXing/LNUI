@@ -28,7 +28,7 @@ function KeystoneLootDungeonsFrameMixin:Init()
     DB:AddObserver("ui.selectedTab", OnChanged);
     DB:AddObserver("settings.highlighting.*", OnChanged);
     DB:AddObserver("settings.hideOtherItems", OnChanged);
-    DB:AddObserver("settings.wideMode", OnChanged);
+    DB:AddObserver("settings.windowWidth", OnChanged);
     DB:AddObserver("settings.multiSlotFilter", OnChanged);
     DB:AddObserver("settings.slotName", OnChanged);
     DB:AddObserver("voidcore", function()
@@ -58,7 +58,7 @@ function KeystoneLootDungeonsFrameMixin:RefreshSize()
 end
 
 function KeystoneLootDungeonsFrameMixin:OnShow()
-
+    
     for Frame in self.entryPool:EnumerateActive() do
         Frame.TeleportButton:UpdateCooldown();
     end
@@ -67,11 +67,11 @@ end
 function KeystoneLootDungeonsFrameMixin:Refresh()
     self.entryPool:ReleaseAll();
 
-    self:SetWidth(DB:Get("settings.wideMode") and 728 or 500);
+    self:SetWidth(DB:Get("settings.windowWidth"));
 
     local height = 0;
-    height = height + 60;
-    height = height + 4;
+    height = height + 60; 
+    height = height + 4;  
 
     local dungeons = Query:GetDungeons();
     local numDungeons = #dungeons;
@@ -81,15 +81,15 @@ function KeystoneLootDungeonsFrameMixin:Refresh()
         local isLastEntry = index == numDungeons;
         local lootTable = Query:GetDungeonItems(dungeon.challengeModeId);
 
-        height = height + (not isLastEntry and 54 or 53);
+        height = height + (not isLastEntry and 54 or 53); 
 
         local Frame = self.entryPool:Acquire();
         Frame:Init(index, dungeon, lootTable, isLastEntry);
         Frame:Show();
     end
 
-    height = height + 4;
-    height = height + 24;
+    height = height + 4;  
+    height = height + 24; 
 
     self:SetHeight(height);
     self.Container:Layout();

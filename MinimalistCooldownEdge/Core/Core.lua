@@ -1,3 +1,5 @@
+
+
 local addonName, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):NewAddon(addon, C.Addon.AceName,
@@ -5,6 +7,7 @@ local MCE = LibStub("AceAddon-3.0"):NewAddon(addon, C.Addon.AceName,
 local L = LibStub("AceLocale-3.0"):GetLocale(C.Addon.AceName)
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
+
 
 local pcall = pcall
 local select = select
@@ -25,10 +28,28 @@ local RELOAD_PROMPT_POPUP_ID = "MCE_ReloadPrompt"
 
 MCE.Constants = C
 
+
 local weakMeta = { __mode = "k" }
 addon.weakMeta = weakMeta
 addon.frameState = setmetatable({}, weakMeta)
 addon.fontState = setmetatable({}, weakMeta)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local driver = CreateFrame("Frame", "MinimalistCooldownEdgeDriver")
 driver:Hide()
@@ -39,6 +60,8 @@ do
     local tremove = table.remove
     local GetTime = GetTime
 
+    
+    
     local pendingTasks, pendingCount = {}, 0
     local spareTasks = {}
     local delayedTasks = {}
@@ -51,6 +74,8 @@ do
         },
     }
 
+    
+    
     local function Run(fn)
         xpcall(fn, geterrorhandler())
     end
@@ -91,6 +116,8 @@ do
                 end
             end
 
+            
+            
             for i = tickerCount, 1, -1 do
                 if tickers[i].cancelled then tremove(tickers, i) end
             end
@@ -101,12 +128,15 @@ do
         end
     end)
 
+    
     function addon.RunNextFrame(fn)
         pendingCount = pendingCount + 1
         pendingTasks[pendingCount] = fn
         driver:Show()
     end
 
+    
+    
     function addon.RunAfter(delay, fn)
         if not delay or delay <= 0 then
             addon.RunNextFrame(fn)
@@ -119,6 +149,7 @@ do
         return task
     end
 
+    
     function addon.NewTicker(interval, fn)
         local ticker = setmetatable({ interval = interval, elapsed = 0, fn = fn }, handleMeta)
         tickers[#tickers + 1] = ticker
@@ -126,6 +157,9 @@ do
         return ticker
     end
 end
+
+
+
 
 function addon.IsSecretValue(value)
     local ok, result = pcall(issecretvalue, value)
@@ -196,6 +230,13 @@ local function QueryAddonLoaded(addonName)
     return C_AddOns.IsAddOnLoaded(addonName) == true
 end
 
+
+
+
+
+
+
+
 local function checkForbidden(frame)
     return frame:IsForbidden()
 end
@@ -229,6 +270,11 @@ function MCE:IsForbidden(frame)
     local ok, val = pcall(checkForbidden, frame)
     return not ok or val
 end
+
+
+
+
+
 
 function addon.GetParentSafe(frame)
     if not frame then return nil end
@@ -355,6 +401,9 @@ function MCE:IsLossOfControlCooldown(cooldown)
     return overlay == cooldown
 end
 
+
+
+
 local frameState = addon.frameState
 
 function MCE:IsForbiddenCached(frame)
@@ -371,6 +420,12 @@ function MCE:IsForbiddenCached(frame)
     end
     return result
 end
+
+
+
+
+
+
 
 local lossOfControlCache = setmetatable({}, weakMeta)
 
@@ -390,6 +445,8 @@ function MCE:IsLossOfControlCooldownCached(cooldown)
     local cachedOk, cached = pcall(getTableValue, lossOfControlCache, cooldown)
     if cachedOk and cached ~= nil then return cached end
 
+    
+    
     if not self:CanUseFrameAsTableKey(cooldown) then return false end
 
     local result = self:IsLossOfControlCooldown(cooldown)
@@ -397,10 +454,12 @@ function MCE:IsLossOfControlCooldownCached(cooldown)
     return result
 end
 
+
 function MCE.NormalizeFontStyle(style)
     if not style or style == C.Style.FontStyles.None then return "" end
     return style
 end
+
 
 function MCE.ResolveFontPath(fontPath)
     if fontPath == C.Style.Fonts.GameDefault then
@@ -820,6 +879,10 @@ function MCE:EnsureOptionsCloseHooks()
     self.optionsCloseHooksInstalled = true
 end
 
+
+
+
+
 local function CategoryDefaults(categoryKey, enabled, fontSize)
     local defaults = C.Defaults.Category
     local allowThresholdColors = C.Defaults.AllowThresholdColorsByCategory[categoryKey] == true
@@ -1203,6 +1266,8 @@ local function EnsureMiniAurasConfig(config)
         return CopyTable(miniAurasDefaults)
     end
 
+    
+    
     config.allowThresholdColors = nil
 
     if type(config.raidFrameAuraFontSize) ~= "number" then
@@ -1228,6 +1293,8 @@ local function EnsureMiniAurasConfig(config)
         config.swipeAlpha = C.Defaults.MiniAuras.SwipeAlpha
     end
 
+    
+    
     config.healerWarningTextColor = nil
 
     return config
@@ -1240,9 +1307,15 @@ sArenaDefaults.trinketRacialFontSize = C.Defaults.SArena.TrinketRacialFontSize
 
 local tellMeWhenDefaults = CategoryDefaults(C.Categories.TellMeWhen, false, C.Defaults.TellMeWhen.FontSize)
 
+
+
 local myDRsDefaults = CategoryDefaults(C.Categories.MyDRs, false, C.Defaults.MyDRs.FontSize)
 myDRsDefaults.swipeAlpha = C.Defaults.MyDRs.SwipeAlpha
 myDRsDefaults.reverseSwipe = C.Defaults.MyDRs.ReverseSwipe
+
+
+
+
 
 local shackledDefaults = CategoryDefaults(C.Categories.Shackled, false, C.Defaults.Shackled.FontSize)
 shackledDefaults.swipeAlpha = C.Defaults.Shackled.SwipeAlpha
@@ -1309,6 +1382,9 @@ function MCE:UpgradeProfile()
         profile.categories = CopyTable(self.defaults.profile.categories)
     end
 
+    
+    
+    
     local legacyMiniCCConfig = rawget(profile.categories, "minicc")
     if type(legacyMiniCCConfig) == "table"
         and rawget(profile.categories, C.Categories.MiniAuras) == nil then
@@ -1357,6 +1433,10 @@ function MCE:ADDON_LOADED(_, loadedAddonName)
         self:HandleBetterBlizzPlatesNameplateConflict()
     end
 end
+
+
+
+
 
 function MCE:OnInitialize()
     self:RegisterEvent("ADDON_LOADED")
@@ -1429,6 +1509,7 @@ function MCE:SlashCommand(input)
 
     AceConfigDialog:Open(addonName)
 end
+
 
 function MCE:CancelDebouncedOptionRefresh()
     local pending = self.pendingOptionRefresh

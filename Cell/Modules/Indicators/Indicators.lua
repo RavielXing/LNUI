@@ -1,12 +1,12 @@
 local _, Cell = ...
 local L = Cell.L
----@type CellFuncs
+
 local F = Cell.funcs
----@type CellUnitButtonFuncs
+
 local B = Cell.bFuncs
----@type CellIndicatorFuncs
+
 local I = Cell.iFuncs
----@type PixelPerfectFuncs
+
 local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
 

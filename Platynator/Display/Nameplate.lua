@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.NameplateMixin = {}
@@ -46,8 +46,9 @@ function addonTable.Display.NameplateMixin:OnLoad()
   end
 end
 
-function addonTable.Display.NameplateMixin:OnSizeChanged()
 
+function addonTable.Display.NameplateMixin:OnSizeChanged()
+  
   self.sizeChangeCount = 0
   self:SetScript("OnUpdate", function()
     self.sizeChangeCount = self.sizeChangeCount + 1
@@ -58,8 +59,10 @@ function addonTable.Display.NameplateMixin:OnSizeChanged()
   end)
 end
 
-function addonTable.Display.NameplateMixin:ShouldNotSize()
 
+
+function addonTable.Display.NameplateMixin:ShouldNotSize()
+  
   if not self.unit then
     return true
   end
@@ -161,6 +164,7 @@ function addonTable.Display.NameplateMixin:Install(nameplate, offsetY)
     end
   end
 
+  
   self:ApplyPixelPerfectSizing()
   addonTable.Display.LayerWidgets(self.widgets)
   self:SetScript("OnUpdate", nil)
@@ -226,6 +230,7 @@ function addonTable.Display.NameplateMixin:SetUnit(unit)
       addonTable.Display.SetUnitUpdateLegacyAuras(self, self.unit)
     end
     self.AurasManager:SetUnit(self.unit)
+
 
     self:UpdateCastingState(addonTable.Cache:Get(self.unit, "cast"))
     addonTable.Cache:RegisterCallback(self.unit, "cast", function(state)
@@ -367,7 +372,7 @@ cvarMonitor:SetScript("OnEvent", function()
 end)
 
 function addonTable.Display.NameplateMixin:UpdateSoftInteract()
-
+  
   local hasCursorTexture = false
   if ((doEnemyIcon and UnitIsUnit(self.interactUnit, "softenemy")) or
     (doFriendIcon and UnitIsUnit(self.interactUnit, "softfriend")) or

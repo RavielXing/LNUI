@@ -69,12 +69,13 @@ local function GetBestSpecForItems(items, classId, lootTable, lootSpecId, favoSp
                 bestPoolSize = poolSize;
                 bestSpec = specId;
             elseif (poolSize == bestPoolSize and bestSpec and specId == favoSpecId) then
-
+                
                 bestSpec = favoSpecId;
             end
         end
     end
 
+    
     if (bestSpec == favoSpecId and eligibleSpecs[lootSpecId]) then
         return nil;
     end
@@ -202,6 +203,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
     local classId = Character:GetCurrentClassId();
     local numSpecs = GetNumSpecializations();
 
+    
     local specHasFavorite = {};
     for i = 1, numSpecs do
         local specId = GetSpecializationInfo(i);
@@ -210,6 +212,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
     end
 
+    
     local favoriteItems = {};
     for specId in pairs(specHasFavorite) do
         for itemId in pairs(sourceFavorites[specId]) do
@@ -219,6 +222,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
     end
 
+    
     local rawItemList = {};
     local allSpecItems = {};
     for itemId, icon in pairs(favoriteItems) do
@@ -226,7 +230,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         if (item) then
             local dropSpecs = item.classes[classId];
             if (not dropSpecs) then
-
+                
             elseif (#dropSpecs == numSpecs) then
                 allSpecItems[itemId] = { itemId = itemId, icon = icon };
             else
@@ -240,8 +244,11 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
     end
 
+    
     local lootSpecId = Character:GetLootSpecId()
 
+    
+    
     local toRemove = {};
     for specIdA, itemsA in pairs(rawItemList) do
         if (specIdA ~= lootSpecId) then
@@ -278,7 +285,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
                         end
 
                         if (bIsSubsetOfA and specIdA > specIdB and specIdB ~= lootSpecId) then
-
+                            
                         else
                             toRemove[specIdA] = true;
                         end
@@ -292,6 +299,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         rawItemList[specId] = nil;
     end
 
+    
     local dungeonLootTable = nil;
     for _, dungeon in ipairs(Query:GetDungeons()) do
         if (dungeon.challengeModeId == challengeModeId) then
@@ -300,6 +308,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
     end
 
+    
     if (not next(rawItemList)) then
         if (not next(allSpecItems) or not dungeonLootTable) then
             return {}, allSpecItems;
@@ -339,6 +348,8 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         }, allSpecItems;
     end
 
+    
+    
     local itemList = {};
 
     for favoSpecId, items in pairs(rawItemList) do
@@ -360,6 +371,7 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         };
     end
 
+    
     local needsReminder = false;
 
     for _, entry in pairs(itemList) do

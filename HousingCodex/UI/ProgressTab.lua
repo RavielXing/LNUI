@@ -1,15 +1,15 @@
---[[
-    Housing Codex - ProgressTab.lua
-    Collection progress dashboard with click navigation to source tabs.
-    Sidebar summary panel + two-column layout with StatusBar progress fills.
-]]
+
+
+
+
+
 
 local _, addon = ...
 
 local CONSTS = addon.CONSTANTS
 local COLORS = CONSTS.COLORS
 
--- Layout constants
+
 local SIDEBAR_WIDTH = CONSTS.SIDEBAR_WIDTH
 local SECTION_PADDING = 16
 local ROW_HEIGHT = 28
@@ -100,7 +100,7 @@ local function GetVisiblePlacementBudgetSnapshot(plotInfo, context, snapshot)
     return snapshot
 end
 
--- Override: gray for <100%, green at 100%
+
 function ProgressTab:GetProgressColor(percent)
     if percent == 100 then
         return COLORS.PROGRESS_COMPLETE
@@ -108,9 +108,9 @@ function ProgressTab:GetProgressColor(percent)
     return COLORS.TEXT_TERTIARY
 end
 
---------------------------------------------------------------------------------
--- Main Frame
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:Create(parent)
     if self.frame then return end
@@ -139,7 +139,7 @@ function ProgressTab:CreateSidebarPanel(parent)
     panel:Hide()
     self.sidePanel = panel
 
-    -- Background (matches sidebar)
+    
     local bg = panel:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.04, 0.04, 0.06, 0.98)
@@ -236,7 +236,7 @@ function ProgressTab:CreateSidebarPanel(parent)
         ProgressTab:UpdateSidebarScrollbar()
     end)
 
-    -- Right border separator
+    
     local border = panel:CreateTexture(nil, "ARTWORK")
     border:SetWidth(1)
     border:SetPoint("TOPRIGHT", 0, 0)
@@ -300,11 +300,11 @@ function ProgressTab:Show()
     self.frame:Show()
     if self.sidePanel then self.sidePanel:Show() end
 
-    -- Collapse preview BEFORE RefreshDisplay so columns are sized for full-width content area
+    
     addon.MainFrame:CollapsePreview()
 
-    -- A hidden ownership refresh can run before the preview collapses. Rebuild
-    -- once at the full content width when that ordering changed the layout.
+    
+    
     if not skipRefresh or previewWasExpanded then
         self:RefreshDisplay()
     end
@@ -314,7 +314,7 @@ function ProgressTab:Hide()
     if self.frame then self.frame:Hide() end
     if self.sidePanel then self.sidePanel:Hide() end
 
-    -- Restore preview when leaving Progress tab (but not when MainFrame is closing)
+    
     if addon.MainFrame:IsShown() then
         addon.MainFrame:RestorePreview()
     end
@@ -324,9 +324,9 @@ function ProgressTab:IsShown()
     return self.frame and self.frame:IsShown()
 end
 
---------------------------------------------------------------------------------
--- Scroll Frame
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:CreateScrollFrame(parent)
     local TRACK_WIDTH = 6
@@ -341,7 +341,7 @@ function ProgressTab:CreateScrollFrame(parent)
     scrollFrame:SetScrollChild(scrollChild)
     self.scrollChild = scrollChild
 
-    -- Thin modern scrollbar (track + thumb)
+    
     local track = CreateFrame("Frame", nil, parent)
     track:SetWidth(TRACK_WIDTH)
     track:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", 4, 0)
@@ -377,7 +377,7 @@ function ProgressTab:CreateScrollFrame(parent)
         thumb:SetPoint("TOP", track, "TOP", 0, -math.floor(pct * maxTravel))
     end
 
-    -- Mouse wheel
+    
     scrollFrame:EnableMouseWheel(true)
     scrollFrame:SetScript("OnMouseWheel", function(sf, delta)
         local range = sf:GetVerticalScrollRange()
@@ -386,7 +386,7 @@ function ProgressTab:CreateScrollFrame(parent)
         sf:SetVerticalScroll(math.max(0, math.min(range, sf:GetVerticalScroll() - delta * step)))
     end)
 
-    -- Thumb drag
+    
     thumb:EnableMouse(true)
     local function ThumbOnUpdate(t)
         if not t.dragging then return end
@@ -417,7 +417,7 @@ function ProgressTab:CreateScrollFrame(parent)
         t:SetScript("OnUpdate", nil)
     end)
 
-    -- Track click to page-scroll
+    
     track:SetScript("OnMouseDown", function(t, button)
         if button ~= "LeftButton" then return end
         local range = scrollFrame:GetVerticalScrollRange()
@@ -431,11 +431,11 @@ function ProgressTab:CreateScrollFrame(parent)
         scrollFrame:SetVerticalScroll(math.max(0, math.min(range, pct * range)))
     end)
 
-    -- Sync scrollbar with scroll position
+    
     scrollFrame:SetScript("OnVerticalScroll", UpdateScrollbar)
     scrollFrame:SetScript("OnScrollRangeChanged", UpdateScrollbar)
 
-    -- Responsive resize with short debounce
+    
     scrollFrame:SetScript("OnSizeChanged", function(sf, width)
         scrollChild:SetWidth(width)
         UpdateScrollbar()
@@ -451,9 +451,9 @@ function ProgressTab:CreateScrollFrame(parent)
     end)
 end
 
---------------------------------------------------------------------------------
--- Display Building
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:RefreshDisplay(preserveScroll)
     addon:CountDebug("rebuild", "ProgressTab")
@@ -527,8 +527,8 @@ function ProgressTab:BuildDashboard(preserveScroll)
     local savedScroll = preserveScroll and self.scrollFrame:GetVerticalScroll() or 0
     self:ClearDashboard()
 
-    -- Reset scroll to top on context changes (tab switch, first show);
-    -- preserve position on ownership refreshes, resizes, and data reloads
+    
+    
     if not preserveScroll then
         self.scrollFrame:SetVerticalScroll(0)
     end
@@ -542,7 +542,7 @@ function ProgressTab:BuildDashboard(preserveScroll)
 
     local columnWidth = math.floor((contentWidth - COLUMN_GAP) / 2)
 
-    -- Left column: By Source + Most Progressed + Quest/PvP/Achievement categories
+    
     local leftY = self:BuildSourceSection(0, columnWidth, 0)
     leftY = leftY - SECTION_PADDING
     leftY = self:BuildAlmostThereSection(leftY, columnWidth, 0)
@@ -567,7 +567,7 @@ function ProgressTab:BuildDashboard(preserveScroll)
     end
     leftY = AddSection(leftY, 0, "achievementCat", L["PROGRESS_ACHIEVEMENT_CATEGORIES"], displayData, self.achievementCatRows)
 
-    -- Right column: Professions + Vendor Expansions + Renown Expansions
+    
     local rightX = columnWidth + COLUMN_GAP
     local rightY = self:BuildProfessionsSection(0, columnWidth, rightX)
     rightY = AddSection(rightY, rightX, "vendorExp", L["PROGRESS_VENDOR_EXPANSIONS"], addon:GetProgressByExpansion("VENDORS"), self.vendorExpRows)
@@ -577,7 +577,7 @@ function ProgressTab:BuildDashboard(preserveScroll)
     local totalHeight = math.max(math.abs(leftY), math.abs(rightY))
     self.scrollChild:SetHeight(totalHeight + SECTION_PADDING)
 
-    -- Restore scroll position (deferred to next frame so layout has recalculated range)
+    
     if savedScroll > 0 then
         C_Timer.After(0, function()
             if ProgressTab:IsShown() then
@@ -588,9 +588,9 @@ function ProgressTab:BuildDashboard(preserveScroll)
     end
 end
 
---------------------------------------------------------------------------------
--- Sidebar Summary
---------------------------------------------------------------------------------
+
+
+
 
 local function CreateSidebarText(parent, fontObject, size, justify)
     local fs = addon:CreateFontString(parent, "OVERLAY", fontObject or "GameFontNormal")
@@ -774,12 +774,12 @@ function ProgressTab:BuildBudgetRows(elements, panel, yOffset, budget)
 
     local function GetStablePlotIdentityKey(plotID, plotInfo)
         if type(plotInfo) == "table" then
-            -- No plotID >= 0 sentinel guard here on purpose. This is a READ
-            -- path: it must reproduce whatever key was stored so legacy rows
-            -- still resolve their snapshots. The sentinel is rejected where
-            -- keys are minted (IsValidPlotID in Core/PlacementBudget.lua);
-            -- rejecting it here instead makes saved budgets silently vanish,
-            -- and matches that file's deliberately permissive IsValidKnownPlot.
+            
+            
+            
+            
+            
+            
             if type(plotInfo.plotID) == "number"
                 and plotInfo.neighborhoodGUID ~= nil and plotInfo.neighborhoodGUID ~= "" then
                 return "neighborhood:" .. tostring(plotInfo.neighborhoodGUID) .. ":plot:" .. tostring(math.floor(plotInfo.plotID))
@@ -1122,8 +1122,8 @@ function ProgressTab:BuildBudgetRows(elements, panel, yOffset, budget)
             return true
         end
 
-        -- Read/compare path: no sentinel guard, same reasoning as
-        -- GetStablePlotIdentityKey above.
+        
+        
         if currentPlotID and type(plotInfo.plotID) == "number"
             and plotInfo.neighborhoodGUID ~= nil and plotInfo.neighborhoodGUID ~= "" then
             local plotKey = "neighborhood:" .. tostring(plotInfo.neighborhoodGUID) .. ":plot:" .. tostring(math.floor(plotInfo.plotID))
@@ -1429,9 +1429,9 @@ function ProgressTab:BuildSidebarSummary()
     self.sideScrollFrame:SetVerticalScroll(math.max(0, math.min(range, self.sideScrollFrame:GetVerticalScroll())))
     self:UpdateSidebarScrollbar()
 end
---------------------------------------------------------------------------------
--- Section Header Helper
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:GetOrCreateSectionHeader(key)
     if self[key] then return self[key] end
@@ -1454,9 +1454,9 @@ function ProgressTab:PlaceSectionHeader(key, text, yOffset, xOffset)
     return yOffset - 24
 end
 
---------------------------------------------------------------------------------
--- Progress Row Helper (with StatusBar)
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:GetOrCreateProgressRow(pool, index)
     if pool[index] then return pool[index] end
@@ -1469,7 +1469,7 @@ function ProgressTab:GetOrCreateProgressRow(pool, index)
     bg:SetColorTexture(0.10, 0.10, 0.13, 0.6)
     row.bg = bg
 
-    -- StatusBar (fills behind text)
+    
     local bar = CreateFrame("StatusBar", nil, row)
     bar:SetAllPoints()
     bar:SetMinMaxValues(0, 100)
@@ -1477,7 +1477,7 @@ function ProgressTab:GetOrCreateProgressRow(pool, index)
     bar:SetFrameLevel(row:GetFrameLevel() + 1)
     row.bar = bar
 
-    -- Label and progressText are children of BAR (not row) so they render above the fill
+    
     local label = addon:CreateFontString(bar, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", 8, 0)
     label:SetJustifyH("LEFT")
@@ -1504,7 +1504,7 @@ function ProgressTab:SetupProgressRow(row, data, yOffset, rowWidth, onClick, xOf
     local displayLabel = data.displayLabel
         or (data.professionName and addon:GetLocalizedProfessionName(data.professionName))
         or L[data.labelKey] or data.labelKey
-    -- For "Most Progressed" rows, suffix with source kind
+    
     if data.sourceLabel then
         displayLabel = displayLabel .. "  |cFF888888(" .. data.sourceLabel .. ")|r"
     end
@@ -1522,7 +1522,7 @@ function ProgressTab:SetupProgressRow(row, data, yOffset, rowWidth, onClick, xOf
     local progressColor = self:GetProgressColor(data.percent)
     row.progressText:SetTextColor(unpack(progressColor))
 
-    -- StatusBar fill with subtle color
+    
     row.bar:SetValue(data.percent)
     row.bar:SetStatusBarColor(progressColor[1], progressColor[2], progressColor[3], 0.25)
 
@@ -1537,9 +1537,9 @@ function ProgressTab:SetupProgressRow(row, data, yOffset, rowWidth, onClick, xOf
     row:Show()
 end
 
---------------------------------------------------------------------------------
--- By Source Section
---------------------------------------------------------------------------------
+
+
+
 
 local function GetCompletionFilter(data)
     return (data.owned == data.total and data.total > 0) and "complete" or "incomplete"
@@ -1581,11 +1581,11 @@ function ProgressTab:BuildSourceSection(yOffset, columnWidth, xOffset)
                 addon.Filters:ResetAllFilters({ preserveGlobalVisibility = true })
                 addon.Tabs:SelectTab("DECOR")
             elseif data.targetTabKey == "DECOR_PROMO" then
-                -- Reset first so the landing view is a clean "just promo items",
-                -- not an intersection with any stale search text / other filters
-                -- left active on the Decor tab. Then enable promo-only and switch
-                -- tabs — SelectTab fires TAB_CHANGED synchronously which triggers
-                -- RunSearchNow, and by that point showPromoOnly is already true.
+                
+                
+                
+                
+                
                 addon.Filters:ResetAllFilters({ preserveGlobalVisibility = true })
                 addon.Filters:SetPromoOnly(true)
                 addon.Tabs:SelectTab("DECOR")
@@ -1598,9 +1598,9 @@ function ProgressTab:BuildSourceSection(yOffset, columnWidth, xOffset)
     return yOffset
 end
 
---------------------------------------------------------------------------------
--- Professions Section
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:BuildProfessionsSection(yOffset, columnWidth, xOffset)
     local L = addon.L
@@ -1625,9 +1625,9 @@ function ProgressTab:BuildProfessionsSection(yOffset, columnWidth, xOffset)
     return yOffset
 end
 
---------------------------------------------------------------------------------
--- Expansion / Category Section
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:BuildExpansionSection(yOffset, columnWidth, headerKey, headerText, expansionData, rowPool, xOffset)
     yOffset = self:PlaceSectionHeader(headerKey .. "Header", headerText, yOffset, xOffset)
@@ -1643,9 +1643,9 @@ function ProgressTab:BuildExpansionSection(yOffset, columnWidth, headerKey, head
     return yOffset
 end
 
---------------------------------------------------------------------------------
--- Most Progressed Section
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:BuildAlmostThereSection(yOffset, columnWidth, xOffset)
     local L = addon.L
@@ -1660,7 +1660,7 @@ function ProgressTab:BuildAlmostThereSection(yOffset, columnWidth, xOffset)
                                     or data.labelKey == "VENDORS_UNKNOWN_EXPANSION")
         local sourceLabelKey = SOURCE_LABEL_KEYS[data.sourceKind] or "PROGRESS_SOURCE_VENDORS"
 
-        -- Resolve display label for types that need special handling
+        
         local resolvedLabel
         if data.categoryId then
             resolvedLabel = addon:GetCategoryName(data.categoryId) or L["UNKNOWN"]
@@ -1688,9 +1688,9 @@ function ProgressTab:BuildAlmostThereSection(yOffset, columnWidth, xOffset)
     return yOffset
 end
 
---------------------------------------------------------------------------------
--- Click Navigation
---------------------------------------------------------------------------------
+
+
+
 
 function ProgressTab:NavigateToDetail(data)
     local filter = GetCompletionFilter(data)
@@ -1715,9 +1715,9 @@ function ProgressTab:NavigateToProfession(professionName, filter)
     NavigateToSourceTab(addon.ProfessionsTab, "PROFESSIONS", professionName, filter)
 end
 
---------------------------------------------------------------------------------
--- Event Handlers
---------------------------------------------------------------------------------
+
+
+
 
 ProgressTab:RegisterTabVisibility("PROGRESS")
 

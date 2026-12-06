@@ -1,4 +1,10 @@
 
+
+
+
+
+
+
 local Data = select(2, ...)
 
 local allieDefaults15man = {
@@ -222,6 +228,8 @@ local allieDefaults15man = {
 
   Framescale = 1,
 
+  
+  
 }
 
 local enemyDefault15man = {
@@ -446,6 +454,8 @@ local enemyDefault15man = {
   Framescale = 1,
 }
 
+
+
 Data.defaultSettings = {
   profile = {
     Locked = false,
@@ -511,7 +521,7 @@ Data.defaultSettings = {
       CustomPlayerCountConfigsEnabled = false,
 
       RangeIndicator_Enabled = true,
-      RangeIndicator_Range = 40,
+      RangeIndicator_Range = 40, 
       RangeIndicator_Range_InCombat = 30,
       RangeIndicator_Range_OutOfCombat = 40,
       RangeIndicator_Alpha = 0.35,
@@ -754,6 +764,8 @@ Data.defaultSettings = {
 
           Framescale = 1,
 
+          
+          
         },
         enemyDefault15man,
         {
@@ -985,6 +997,8 @@ Data.defaultSettings = {
 
       customPlayerCountConfigs = {
         ["**"] = enemyDefault15man,
+        
+        
       },
     },
 
@@ -994,7 +1008,7 @@ Data.defaultSettings = {
       CustomPlayerCountConfigsEnabled = false,
 
       RangeIndicator_Enabled = true,
-      RangeIndicator_Range = 40,
+      RangeIndicator_Range = 40, 
       RangeIndicator_Range_InCombat = 40,
       RangeIndicator_Range_OutOfCombat = 40,
       RangeIndicator_Alpha = 0.55,
@@ -1235,6 +1249,8 @@ Data.defaultSettings = {
 
           Framescale = 1,
 
+          
+          
         },
         allieDefaults15man,
         {
@@ -1462,16 +1478,20 @@ Data.defaultSettings = {
         },
       },
       customPlayerCountConfigs = {
-        ["**"] = allieDefaults15man,
+        ["**"] = allieDefaults15man, 
       },
     },
 
     ButtonModules = {},
   },
+  
+  
+  
   global = {
     PlayerHistory = {},
   },
 }
+
 
 Data.legacyProfileDefaults = {
   DisableArenaFramesInArena = false,
@@ -1512,7 +1532,12 @@ Data.legacyProfileDefaults = {
   },
 }
 
+
 Data.newInstallProfileDefaults = {
+  DisableArenaFramesInArena = false,
+  DisableArenaFramesInBattleground = false,
+  DisableRaidFramesInArena = false,
+  DisableRaidFramesInBattleground = false,
   Allies = {
     playerCountConfigs = {
       { Enabled = false, Position_X = 180, Position_Y = 590 },

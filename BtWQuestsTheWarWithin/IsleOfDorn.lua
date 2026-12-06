@@ -2302,24 +2302,24 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain32,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TempChain22,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     },
 })
 
@@ -2353,63 +2353,63 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain30)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain31)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain32)
 
---[==[@debug@
-Database:AddContinentItems(CONTINENT_ID, {
-    {
-        type = "chain",
-        id = Chain.SporesOfDread,
-    },
-    {
-        type = "chain",
-        id = Chain.BehindClosedDoors,
-    },
-    {
-        type = "chain",
-        id = Chain.SevenSoldiers,
-    },
-    {
-        type = "chain",
-        id = Chain.LostLordOfTheStorm,
-    },
-    {
-        type = "chain",
-        id = Chain.HopeAnAnomaly,
-    },
-    {
-        type = "chain",
-        id = Chain.TheHermit,
-    },
-    {
-        type = "chain",
-        id = Chain.ATitanicExpedition,
-    },
-    {
-        type = "chain",
-        id = Chain.RememberMeEarthen,
-    },
-    {
-        type = "chain",
-        id = Chain.BrotherhoodInTheSkolzgalWood,
-    },
-    {
-        type = "chain",
-        id = Chain.AllOreNothing,
-    },
-    {
-        type = "chain",
-        id = Chain.TempChain14,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherAlliance,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherHorde,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherBoth,
-    },
-})
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

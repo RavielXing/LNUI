@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -169,7 +169,7 @@ local function BarTextsv13(group)
       color = GetColor("cfcfcf"),
       visible = true,
       widthLimit = 0.6,
-      display = {"elapsed", "duration"},
+      display = {"elapsed", "duration"}, 
     },
     duration = {
       anchor = {"RIGHT", -8, 0},
@@ -486,6 +486,130 @@ local function Iconsv33(group)
   end
 end
 
+local function ClassCostOverlayv34(group)
+  local compatible = {
+    ["rage"] = true,
+    ["energy"] = true,
+    ["mana"] = true,
+    ["runic-power"] = true,
+    ["fury"] = true,
+    ["focus"] = true,
+    ["insanity"] = true,
+    ["lunar-power"] = true,
+    ["maelstrom"] = true,
+    ["astral-power"] = true,
+  }
+  for i = #group.entries, 1, -1 do
+    local entry = group.entries[i]
+    if entry.kind == "group" or entry.kind == "stack" then
+      ClassCostOverlayv34(entry)
+    elseif entry.kind == "bar" and entry.resource.kind == "class" and compatible[entry.resource.resource] then
+      entry.costOverlay = entry.costOverlay or {
+        color = {r = 0.2, g = 0.2, b = 0.2, a = 0.6},
+        show = true,
+      }
+    end
+  end
+end
+
+local function ClassTicksOverlayv35(group)
+  local compatible = {
+    ["rage"] = true,
+    ["energy"] = true,
+    ["mana"] = true,
+    ["runic-power"] = true,
+    ["fury"] = true,
+    ["focus"] = true,
+    ["insanity"] = true,
+    ["lunar-power"] = true,
+    ["maelstrom"] = true,
+    ["astral-power"] = true,
+  }
+  for i = #group.entries, 1, -1 do
+    local entry = group.entries[i]
+    if entry.kind == "group" or entry.kind == "stack" then
+      ClassTicksOverlayv35(entry)
+    elseif entry.kind == "bar" and entry.resource.kind == "class" and compatible[entry.resource.resource] then
+      local borderColor = CopyTable(entry.border.color)
+      borderColor.a = 0.8
+      entry.resource.ticks = {
+        {spellID = nil},
+        {spellID = nil},
+        {spellID = nil},
+      }
+      entry.ticksOverlay = {
+        {
+          show = false,
+          color = CopyTable(borderColor),
+          width = 2,
+        },
+        {
+          show = false,
+          color = CopyTable(borderColor),
+          width = 2,
+        },
+        {
+          show = false,
+          color = CopyTable(borderColor),
+          width = 2,
+        },
+      }
+    end
+  end
+end
+
+local function ClassThresholdsMorev36(group)
+  local compatible = {
+    ["rage"] = true,
+    ["energy"] = true,
+    ["mana"] = true,
+    ["runic-power"] = true,
+    ["fury"] = true,
+    ["focus"] = true,
+    ["insanity"] = true,
+    ["lunar-power"] = true,
+    ["maelstrom"] = true,
+    ["astral-power"] = true,
+  }
+  for i = #group.entries, 1, -1 do
+    local entry = group.entries[i]
+    if entry.kind == "group" or entry.kind == "stack" then
+      ClassThresholdsMorev36(entry)
+    elseif entry.kind == "bar" and entry.resource.kind == "class" and compatible[entry.resource.resource] then
+      while #entry.thresholdColors < 6 do
+        table.insert(entry.thresholdColors, {limit = 1, color = GetColor("FFFFFF")})
+      end
+    end
+  end
+end
+
+local function MissingVisibilityv37(group)
+  for i = #group.entries, 1, -1 do
+    local entry = group.entries[i]
+    if entry.kind == "group" then
+      entry.visibility = entry.visibility or {}
+    end
+    if entry.kind == "group" or entry.kind == "stack" then
+      MissingVisibilityv37(entry)
+    end
+  end
+end
+
+local function FixScalev38(group)
+  if not group.actionBars and group.kind ~= "stack" then
+    return
+  end
+  for i = #group.entries, 1, -1 do
+    local entry = group.entries[i]
+    if entry.kind == "icon" or entry.kind == "stack" then
+      entry.scale = 1
+    end
+    if entry.kind == "stack" then
+      FixScalev38(entry)
+    end
+  end
+end
+
 local steps = {
   AddAlignment,
   addonTable.Core.RemoveDeadGroups,
@@ -528,6 +652,13 @@ local steps = {
   Iconsv33,
   Iconsv33,
   IndexMissingv32,
+  ClassCostOverlayv34,
+  ClassTicksOverlayv35,
+  ClassThresholdsMorev36,
+  MissingVisibilityv37,
+  ClassCostOverlayv34,
+  FixScalev38,
+  FixScalev38,
 }
 addonTable.Constants.CurrentLayoutVersion = #steps
 
@@ -545,10 +676,27 @@ end
 
 function addonTable.Core.MigrateSettings()
   addonTable.Core.AutoGenerateLayout()
+  addonTable.Core.AutoGenerateActionBarsLayout()
 
   for specID, specDetails in pairs(addonTable.Config.Get(addonTable.Config.Options.DESIGNS)) do
     for label, design in pairs(specDetails) do
       addonTable.Core.UpgradeDesign(design)
+    end
+  end
+
+  for specID, specDetails in pairs(addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS)) do
+    for label, design in pairs(specDetails) do
+      local group = CopyTable(addonTable.Designer.Defaults.Group)
+      group.version = design.version
+      group.actionBars = true
+      for _, details in pairs(design.mapping.ability) do
+        table.insert(group.entries, details)
+      end
+      for _, details in pairs(design.mapping.item) do
+        table.insert(group.entries, details)
+      end
+      addonTable.Core.UpgradeDesign(group)
+      design.version = group.version
     end
   end
 
@@ -564,6 +712,9 @@ function addonTable.Core.MigrateSettings()
     presets.migrated = 2
   end
   local presetsGrouped = addonTable.Core.GetPresetsGrouped(presets)
+  if presetsGrouped.version < 48 then
+    presets["icon"]["aura"]["ACTION_BAR"].scale = 1
+  end
   addonTable.Core.UpgradeDesign(presetsGrouped)
   presets.version = presetsGrouped.version
 end

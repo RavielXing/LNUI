@@ -1,10 +1,18 @@
+
+
+
 local Type, Version = "Icon", 22
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local select, pairs, print = select, pairs, print
 
+
 local CreateFrame, UIParent = CreateFrame, UIParent
+
+
+
 
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
@@ -19,6 +27,9 @@ local function Button_OnClick(frame, button)
 	AceGUI:ClearFocus()
 end
 
+
+
+
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetHeight(110)
@@ -28,6 +39,8 @@ local methods = {
 		self:SetImageSize(64, 64)
 		self:SetDisabled(false)
 	end,
+
+	
 
 	["SetLabel"] = function(self, text)
 		if text and text ~= "" then
@@ -62,7 +75,7 @@ local methods = {
 	["SetImageSize"] = function(self, width, height)
 		self.image:SetWidth(width)
 		self.image:SetHeight(height)
-
+		
 		if self.label:IsShown() then
 			self:SetHeight(height + 25)
 		else
@@ -83,6 +96,9 @@ local methods = {
 		end
 	end
 }
+
+
+
 
 local function Constructor()
 	local frame = CreateFrame("Button", nil, UIParent)
@@ -107,7 +123,7 @@ local function Constructor()
 
 	local highlight = frame:CreateTexture(nil, "HIGHLIGHT")
 	highlight:SetAllPoints(image)
-	highlight:SetTexture(136580)
+	highlight:SetTexture(136580) 
 	highlight:SetTexCoord(0, 1, 0.23, 0.77)
 	highlight:SetBlendMode("ADD")
 

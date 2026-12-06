@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local legacyMode = addonTable.Assets.Mode
@@ -48,6 +48,7 @@ addonTable.Assets.BarBordersSlicedLegacy = {
   ["blizzard-cast-bar"] = "Platy: Blizzard Cast Bar",
   ["blizzard-classic"] = "Platy: Blizzard Classic",
 }
+
 
 addonTable.Assets.BarBordersLegacy = {
   ["tall/transparent"] = {mode = legacyMode.Percent200, tag = "transparent"},

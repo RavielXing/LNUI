@@ -1,3 +1,6 @@
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -52,7 +55,8 @@ function Adapter:Rebuild()
     local saved = _G.ForeverAurasSaved
     local displays = type(saved) == "table" and saved.displays
     if not api or type(displays) ~= "table" then return end
-
+    
+    
     for id in pairs(displays) do
         if not addon.IsSecretValue(id) and type(id) == "string" then
             RegisterRegion(api, id)
@@ -72,10 +76,12 @@ end
 
 function Adapter:GetTimerOption(cooldown, option)
     if option == "hideCountdownNumbers" then
-
+        
+        
+        
         local hidden = PublicField(cooldown, "faHideNumbers")
         if type(hidden) == "boolean" then return hidden end
     end
-
+    
     return nil
 end

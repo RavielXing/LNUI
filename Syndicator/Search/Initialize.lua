@@ -1,4 +1,4 @@
----@class addonTableSyndicator
+
 local addonTable = select(2, ...)
 
 function addonTable.Search.Initialize()

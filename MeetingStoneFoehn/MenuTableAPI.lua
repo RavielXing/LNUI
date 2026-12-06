@@ -12,7 +12,7 @@ local activityCodeCaches
 
 do
     local function f()
-        return { --
+        return { 
             [ACTIVITY_FILTER_BROWSE] = {},
             [ACTIVITY_FILTER_CREATE] = {},
             [ACTIVITY_FILTER_OTHER] = {},
@@ -425,7 +425,7 @@ local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
 end
 
 -- 合并分类（PvP那几个桶按开关并成一项）
-local PACKED_CATEGORYS = { --
+local PACKED_CATEGORYS = { 
     ['PvP'] = {4, 7, 8, 9, key = 'packedPvp'},
 }
 

@@ -30,6 +30,7 @@ do
 	end
 end
 
+
 KSLMenuUtil = {};
 
 local function TraverseMenu(elementDescription, op, condition)
@@ -137,8 +138,15 @@ function KSLMenuUtil.CreateRootMenuDescription(menuMixin)
 	return elementDescription;
 end
 
-local function SecureGetMenuMixin(ownerRegion)
 
+
+
+
+
+
+local function SecureGetMenuMixin(ownerRegion)
+	
+	
 	return ownerRegion.menuMixin or KSLMenuVariants.GetDefaultContextMenuMixin();
 end
 
@@ -159,6 +167,9 @@ function KSLMenuUtil.CreateContextMenu(ownerRegion, generator, ...)
 
 	return menu;
 end
+
+
+
 
 function KSLMenuUtil.SetElementText(elementDescription, text)
 	elementDescription.text = text;
@@ -198,34 +209,48 @@ function KSLMenuUtil.CreateTitle(text, color)
 end
 
 function KSLMenuUtil.CreateButton(text, callback, data)
-
+	
+	
 	local elementDescription = KSLMenuTemplates.CreateButton(text, callback, data);
 	return ConfigureTextButton(text, elementDescription);
 end
 
 function KSLMenuUtil.CreateCheckbox(text, isSelected, setSelected, data)
-
+	
+	
+	
 	local elementDescription = KSLMenuTemplates.CreateCheckbox(text, isSelected, setSelected, data);
 	return ConfigureTextButton(text, elementDescription);
 end
 
 function KSLMenuUtil.CreateRadio(text, isSelected, setSelected, data)
-
+	
+	
+	
 	local elementDescription = KSLMenuTemplates.CreateRadio(text, isSelected, setSelected, data);
 	return ConfigureTextButton(text, elementDescription);
 end
 
-function KSLMenuUtil.CreateHighlightRadio(text, isSelected, setSelected, data, onEnter)
 
+function KSLMenuUtil.CreateHighlightRadio(text, isSelected, setSelected, data, onEnter)
+	
+	
+	
 	local elementDescription = KSLMenuTemplates.CreateHighlightRadio(text, isSelected, setSelected, data, onEnter);
 	return ConfigureTextButton(text, elementDescription);
 end
 
 function KSLMenuUtil.CreateColorSwatch(text, callback, colorInfo)
-
+	
+	
+	
 	local elementDescription = KSLMenuTemplates.CreateColorSwatch(text, callback, colorInfo);
 	return ConfigureTextButton(text, elementDescription);
 end
+
+
+
+
 
 KSLMenuUtil.CreateDivider = KSLMenuTemplates.CreateDivider;
 KSLMenuUtil.CreateSpacer = KSLMenuTemplates.CreateSpacer;
@@ -302,6 +327,12 @@ function KSLMenuUtilPrivate.GetUtilities()
 	return KSLMenuUtilPrivate.Utilities;
 end
 
+
+
+
+
+
+
 function KSLMenuUtil.CreateButtonMenu(dropdown, ...)
 	local function Inserter(text, onClick, data)
 		return KSLMenuUtil.CreateButton(text, onClick, data);
@@ -317,6 +348,10 @@ function KSLMenuUtil.CreateButtonContextMenu(ownerRegion, ...)
 	return CreateContextMenuUsingInserter(ownerRegion, Inserter, ...);
 end
 
+
+
+
+
 function KSLMenuUtil.CreateCheckboxMenu(dropdown, isSelected, setSelected, ...)
 	local function Inserter(text, data)
 		return KSLMenuUtil.CreateCheckbox(text, isSelected, setSelected, data);
@@ -331,6 +366,10 @@ function KSLMenuUtil.CreateCheckboxContextMenu(ownerRegion, isSelected, setSelec
 	end
 	return CreateContextMenuUsingInserter(ownerRegion, Inserter, ...);
 end
+
+
+
+
 
 function KSLMenuUtil.CreateRadioMenu(dropdown, isSelected, setSelected, ...)
 	local function Inserter(text, data)

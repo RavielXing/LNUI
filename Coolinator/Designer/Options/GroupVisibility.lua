@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 local visibilityCriteria = {
@@ -363,7 +363,7 @@ local function GetCustomOptions(parent)
     actionLabel:SetPoint("RIGHT", frame.actionDropdown, "LEFT", -10, 0)
 
     function frame:SetState(index)
-      frame.index = index
+      frame.index = index 
       local visibility = container.details.visibility
       frame.shiftUp:SetShown(index > 1)
       frame.shiftDown:SetShown(index < #visibility)

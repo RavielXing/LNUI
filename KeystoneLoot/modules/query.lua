@@ -173,6 +173,7 @@ end
 function Query:GetDungeonItems(challengeModeId)
     local slotId, slotIds = GetSlotFilter();
 
+    
     if (slotId == -1) then
         local results = KeystoneLoot.Favorites:GetList(challengeModeId, GetFavoritesListSpecId());
         table.sort(results, SortResultFavorites);
@@ -266,6 +267,7 @@ end
 function Query:GetRaidItems(bossId)
     local slotId, slotIds = GetSlotFilter();
 
+    
     if (slotId == -1) then
         local results = KeystoneLoot.Favorites:GetList(bossId, GetFavoritesListSpecId());
         table.sort(results, SortResultFavorites);
@@ -394,6 +396,7 @@ function Query:GetCatalystItems()
     local classId = DB:Get("filters.classId");
     local slotId, slotIds = GetSlotFilter();
 
+    
     if (slotId == -1) then
         local results = KeystoneLoot.Favorites:GetList("catalyst", GetFavoritesListSpecId());
         table.sort(results, SortResultFavorites);
@@ -418,6 +421,7 @@ end
 function Query:GetCustomItems()
     local slotId = GetSlotFilter();
 
+    
     if (slotId == -1) then
         local results = KeystoneLoot.Favorites:GetList("custom", GetFavoritesListSpecId());
         table.sort(results, SortResultFavorites);
@@ -451,15 +455,17 @@ function Query:GetWeaponType(itemId)
 end
 
 function Query:GetItemSource(itemId)
-
+    
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return "catalyst";
     end
 
+    
     if (not self:GetItemInfo(itemId)) then
         return "custom";
     end
 
+    
     for _, dungeon in ipairs(self:GetDungeons()) do
         for _, lootItemId in ipairs(dungeon.lootTable) do
             if (lootItemId == itemId) then
@@ -468,6 +474,7 @@ function Query:GetItemSource(itemId)
         end
     end
 
+    
     for _, raid in ipairs(self:GetRaids()) do
         for _, boss in ipairs(raid.bossList) do
             for _, lootTable in pairs(boss.lootTable) do

@@ -1,6 +1,10 @@
+
+
 local AceGUI = LibStub("AceGUI-3.0")
 
+
 local select, assert = select, assert
+
 
 local PlaySound = PlaySound
 local CreateFrame = CreateFrame
@@ -27,8 +31,16 @@ local function fixstrata(strata, parent, ...)
 	end
 end
 
-local ItemBase = {
 
+
+
+
+
+
+local ItemBase = {
+	
+	
+	
 	version = 2000,
 	counter = 0,
 }
@@ -57,10 +69,12 @@ function ItemBase.Frame_OnLeave(this)
 	end
 end
 
+
 function ItemBase.OnAcquire(self)
 	self.frame:SetToplevel(true)
 	self.frame:SetFrameStrata("FULLSCREEN_DIALOG")
 end
+
 
 function ItemBase.OnRelease(self)
 	self:SetDisabled(false)
@@ -69,6 +83,9 @@ function ItemBase.OnRelease(self)
 	self.frame:ClearAllPoints()
 	self.frame:Hide()
 end
+
+
+
 
 function ItemBase.SetPullout(self, pullout)
 	self.pullout = pullout
@@ -79,25 +96,31 @@ function ItemBase.SetPullout(self, pullout)
 	fixlevels(pullout.itemFrame, pullout.itemFrame:GetChildren())
 end
 
+
 function ItemBase.SetText(self, text)
 	self.text:SetText(text or "")
 end
+
 
 function ItemBase.GetText(self)
 	return self.text:GetText()
 end
 
+
 function ItemBase.SetPoint(self, ...)
 	self.frame:SetPoint(...)
 end
+
 
 function ItemBase.Show(self)
 	self.frame:Show()
 end
 
+
 function ItemBase.Hide(self)
 	self.frame:Hide()
 end
+
 
 function ItemBase.SetDisabled(self, disabled)
 	self.disabled = disabled
@@ -110,16 +133,22 @@ function ItemBase.SetDisabled(self, disabled)
 	end
 end
 
+
+
+
 function ItemBase.SetOnLeave(self, func)
 	self.specialOnLeave = func
 end
+
+
+
 
 function ItemBase.SetOnEnter(self, func)
 	self.specialOnEnter = func
 end
 
 function ItemBase.Create(type)
-
+	
 	local count = AceGUI:GetNextWidgetNum(type)
 	local frame = CreateFrame("Button", "AceGUI30DropDownItem"..count)
 	local self = {}
@@ -140,7 +169,7 @@ function ItemBase.Create(type)
 	self.text = text
 
 	local highlight = frame:CreateTexture(nil, "OVERLAY")
-	highlight:SetTexture(136810)
+	highlight:SetTexture(136810) 
 	highlight:SetBlendMode("ADD")
 	highlight:SetHeight(14)
 	highlight:ClearAllPoints()
@@ -153,7 +182,7 @@ function ItemBase.Create(type)
 	check:SetWidth(16)
 	check:SetHeight(16)
 	check:SetPoint("LEFT",frame,"LEFT",3,-1)
-	check:SetTexture(130751)
+	check:SetTexture(130751) 
 	check:Hide()
 	self.check = check
 
@@ -161,7 +190,7 @@ function ItemBase.Create(type)
 	sub:SetWidth(16)
 	sub:SetHeight(16)
 	sub:SetPoint("RIGHT",frame,"RIGHT",-3,-1)
-	sub:SetTexture(130940)
+	sub:SetTexture(130940) 
 	sub:Hide()
 	self.sub = sub
 
@@ -186,10 +215,34 @@ function ItemBase.Create(type)
 	return self
 end
 
+
 local IBLib = LibStub:NewLibrary("AceGUI-3.0-DropDown-ItemBase", ItemBase.version)
 if IBLib then
 	IBLib.GetItemBase = function() return ItemBase end
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 do
 	local widgetType = "Dropdown-Item-Header"
@@ -213,6 +266,7 @@ do
 		end
 	end
 
+	
 	local function SetDisabled(self, disabled)
 		ItemBase.SetDisabled(self, disabled)
 		if not disabled then
@@ -236,6 +290,8 @@ do
 
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
 end
+
+
 
 do
 	local widgetType = "Dropdown-Item-Execute"
@@ -262,6 +318,9 @@ do
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
 end
 
+
+
+
 do
 	local widgetType = "Dropdown-Item-Toggle"
 	local widgetVersion = 4
@@ -284,19 +343,21 @@ do
 		if self.disabled then return end
 		self.value = not self.value
 		if self.value then
-			PlaySound(856)
+			PlaySound(856) 
 		else
-			PlaySound(857)
+			PlaySound(857) 
 		end
 		UpdateToggle(self)
 		self:Fire("OnValueChanged", self.value)
 	end
 
+	
 	local function SetValue(self, value)
 		self.value = value
 		UpdateToggle(self)
 	end
 
+	
 	local function GetValue(self)
 		return self.value
 	end
@@ -316,6 +377,9 @@ do
 
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
 end
+
+
+
 
 do
 	local widgetType = "Dropdown-Item-Menu"
@@ -343,11 +407,13 @@ do
 		end
 	end
 
+	
 	local function SetMenu(self, menu)
 		assert(menu.type == "Dropdown-Pullout")
 		self.submenu = menu
 	end
 
+	
 	local function CloseMenu(self)
 		self.submenu:Close()
 	end
@@ -370,10 +436,13 @@ do
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
 end
 
+
+
 do
 	local widgetType = "Dropdown-Item-Separator"
 	local widgetVersion = 2
 
+	
 	local function SetDisabled(self, disabled)
 		ItemBase.SetDisabled(self, disabled)
 		self.useHighlight = false

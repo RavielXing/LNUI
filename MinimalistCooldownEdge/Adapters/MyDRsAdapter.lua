@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -13,6 +21,10 @@ local MYDRS = C.Adapter.MyDRs
 
 local Registry
 local updateConfigHookInstalled = false
+
+
+
+
 
 local function GetParentSafe(frame)
     local getParent = MCE:SafeTableGet(frame, "GetParent")
@@ -37,6 +49,14 @@ local function GetMyDRsProfile()
     return type(profile) == "table" and profile or nil
 end
 
+
+
+
+
+
+
+
+
 local function InstallUpdateConfigHook()
     if updateConfigHookInstalled then return end
 
@@ -50,6 +70,10 @@ local function InstallUpdateConfigHook()
         MCE:RequestDebouncedOptionRefresh(false)
     end)
 end
+
+
+
+
 
 local function RegisterIconButton(button)
     if not IsMyDRsIconButton(button) then return end
@@ -70,6 +94,7 @@ function Adapter:Rebuild()
 
     InstallUpdateConfigHook()
 
+    
     local container = MCE:SafeTableGet(_G, MYDRS.ContainerName)
     local iconsContainer = container and MCE:SafeTableGet(container, "iconsContainer") or nil
     local framesByCategory = iconsContainer
@@ -82,6 +107,8 @@ function Adapter:Rebuild()
         return
     end
 
+    
+    
     for index = 1, MYDRS.MaxIconIndex do
         RegisterIconButton(MCE:SafeTableGet(_G, MYDRS.IconButtonPrefix .. index))
     end
@@ -97,6 +124,8 @@ function Adapter:TryClaim(cooldown)
     InstallUpdateConfigHook()
     return CATEGORY.MyDRs
 end
+
+
 
 function Adapter:IsCountdownTextEnabled()
     local profile = GetMyDRsProfile()

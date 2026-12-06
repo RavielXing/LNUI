@@ -1,6 +1,6 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -8,24 +8,24 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSCustomNpcs = private.NewLib("RareScannerCustomNpcs")
 
--- RareScanner database libraries
+
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSCollectionsDB = private.ImportLib("RareScannerCollectionsDB")
 
--- RareScanner general libraries
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTooltipScanners = private.ImportLib("RareScannerTooltipScanners")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
 
--- RareScanner service libraries
+
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 
------------------------------------------------------------------------
--- Functions to delete custom NPCs
------------------------------------------------------------------------
+
+
+
 
 function RSCustomNpcs.GetGroupKey(group)
 	return "GROUP"..group
@@ -48,7 +48,7 @@ function RSCustomNpcs.DeleteCustomNpc(npcID, options)
 		RSExplorerFrame:Refresh()
 	end
 	
-	-- Update options panel
+	
 	if (options) then
 		local groupKey = RSCustomNpcs.GetGroupKey(npcInfo.group or RSConstants.DEFAULT_GROUP)
 		local npcKey = RSCustomNpcs.GetNpcKey(npcID)
@@ -56,20 +56,20 @@ function RSCustomNpcs.DeleteCustomNpc(npcID, options)
 		private.options_cnpcs[groupKey][npcKey] = nil
 		options.args[groupKey].args[npcKey] = nil
 		
-		-- If the group is empty also delete it
+		
 		if (RSUtils.GetTableLength(private.options_cnpcs[groupKey]) == 0) then
 			options.args[groupKey] = nil
 			private.options_cnpcs[groupKey] = nil
 		end
 	end
 	
-	-- Update minimap
+	
 	RSMinimap.HideIcon(tonumber(npcID))
 end
 
------------------------------------------------------------------------
--- Functions to import
------------------------------------------------------------------------
+
+
+
 
 local function AddLineError(errorLine, string, errorMessage)
 	if (RSUtils.GetTableLength(errorLine) == 0) then
@@ -82,19 +82,19 @@ end
 function RSCustomNpcs.ImportNpcs(text, options, callback)
 	local output = {}
 	
-	-- Skips if text is empty
+	
 	if (not text or strtrim(text) == '') then
 		callback(output)
 		return
 	end
 	
-	-- Splits lines	
+	
 	local lines = {}
 	for s in text:gmatch("[^\r\n]+") do
 		tinsert(lines, s)
 	end
 	
-	-- Process each line
+	
 	local skiplableNumLines = 0
 	local importRoutine = RSRoutines.LoopIndexRoutineNew()
 	importRoutine:Init(
@@ -102,17 +102,17 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 		function(context, index)
 			local s = strtrim(lines[index])
 			
-			-- Ignore if it starts with #
+			
 			if (not RSUtils.StartsWith(s, "#")) then
 				local npcErrorLines = {}
 				local newNpcInfo = {}
 				newNpcInfo.zones = {}
 				newNpcInfo.items = {}
 				
-				-- Extracts params
+				
 				local npcID, mapCoordsString, lootString, displayID, groupName = strsplit(" ", s, 5)
 				
-				-- Validate NPCID
+				
 				local npcIDcorrect = false
 				if (not npcID or strtrim(npcID) == '') then
 					AddLineError(npcErrorLines, s, AL["CUSTOM_NPC_ERROR1_NPCID"])
@@ -124,15 +124,15 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 					npcIDcorrect = true
 				end
 				
-				-- Validate MAP_COORDS
+				
 				if (mapCoordsString) then
-					-- Skip if asterisk
+					
 					if (strtrim(mapCoordsString) ~= '*') then
-						-- Validate each set of MAPID:COORDS
+						
 						for mapIdCoords in string.gmatch(mapCoordsString, '([^|]+)') do
 							local mapIDcorrect = false
 							
-							-- Validate MAPID
+							
 							local mapID, coords = strsplit(":", mapIdCoords, 2)
 							if (not mapID or strtrim(mapID) == '') then
 								AddLineError(npcErrorLines, s, AL["CUSTOM_NPC_ERROR1_MAPID"])
@@ -155,7 +155,7 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 								end
 							end
 							
-							-- Validate COORDS
+							
 							if (coords) then
 								for coord in string.gmatch(coords, '([^,]+)') do
 									local x, y = strsplit("-", coord, 2)
@@ -191,11 +191,11 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 					newNpcInfo.zones[RSConstants.ALL_ZONES_CUSTOM_NPC] = {}
 				end
 				
-				-- Validate LOOT
+				
 				if (lootString) then
-					-- Skip if asterisk
+					
 					if (strtrim(lootString) ~= '*') then
-						-- Validate each ITEMID
+						
 						for itemID in string.gmatch(lootString, '([^,]+)') do
 							if (not itemID or strtrim(itemID) == '') then
 								AddLineError(npcErrorLines, s, AL["CUSTOM_NPC_ERROR1_ITEMID"])
@@ -208,9 +208,9 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 					end
 				end
 				
-				-- Validate DISPLAYID
+				
 				if (displayID) then
-					-- Skip if asterisk
+					
 					if (strtrim(displayID) ~= '*') then
 						if (tonumber(displayID) == nil or RSUtils.Contains(displayID,"%.")) then
 							AddLineError(npcErrorLines, s, string.format(AL["CUSTOM_NPC_ERROR1_DISPLAYID"], displayID))
@@ -220,20 +220,20 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 					end
 				end
 				
-				-- Validate GROUP
+				
 				if (groupName) then
-					-- Skip if asterisk
+					
 					if (strtrim(groupName) ~= '*') then
 						if (strlen(strtrim(groupName)) > 20) then
 							AddLineError(npcErrorLines, s, string.format(AL["CUSTOM_NPC_ERROR1_GROUP"], groupName))
 						else
-							-- Reuse if exists
+							
 							newNpcInfo.group = RSNpcDB.GetCustomNpcGroupByValue(groupName)
 						end
 					else
 						newNpcInfo.group = RSConstants.DEFAULT_GROUP
 						
-						-- Adds default group if it was removed
+						
 						if (not RSNpcDB.GetCustomNpcGroupByKey(RSConstants.DEFAULT_GROUP)) then
 							RSNpcDB.SetCustomNpcGroupByKey(RSConstants.DEFAULT_GROUP, AL["CUSTOM_NPC_GROUP_DEFAULT"])
 						end
@@ -241,13 +241,13 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 				else
 					newNpcInfo.group = RSConstants.DEFAULT_GROUP
 					
-					-- Adds default group if it was removed
+					
 					if (not RSNpcDB.GetCustomNpcGroupByKey(RSConstants.DEFAULT_GROUP)) then
 						RSNpcDB.SetCustomNpcGroupByKey(RSConstants.DEFAULT_GROUP, AL["CUSTOM_NPC_GROUP_DEFAULT"])
 					end
 				end
 				
-				-- Check if NPC exists
+				
 				if (npcIDcorrect) then
 					RSTooltipScanners.ScanNpcName(npcID, function(npcName)
 						if (not npcName) then
@@ -255,17 +255,17 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 						end
 
 						if (RSUtils.GetTableLength(npcErrorLines) == 0) then
-							-- Deletes just in case it already exists
+							
 							if (options) then
 								RSCustomNpcs.DeleteCustomNpc(npcID, options)
 							end
 							
-							-- If the group doesn't exist, create it first
+							
 							if (not newNpcInfo.group and not RSNpcDB.GetCustomNpcGroupByValue(groupName)) then
 								newNpcInfo.group = RSNpcDB.AddCustomNpcGroup(groupName)
 							end
 			
-							-- Inserts again
+							
 							RSNpcDB.SetCustomNpcInfo(npcID, newNpcInfo)
 							
 							if (RSUtils.GetTableLength(newNpcInfo.items) > 0) then
@@ -293,7 +293,7 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 			end
 		end, 
 		function(context)
-			-- If all lines skipable call callback	
+			
 			if (skiplableNumLines == #lines) then
 				callback()
 			end
@@ -303,9 +303,9 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 	importRoutine:Run()
 end
 
------------------------------------------------------------------------
--- Functions to export
------------------------------------------------------------------------
+
+
+
 
 local function ExportGroupString(npcID)
 	local npcInfo = RSNpcDB.GetCustomNpcInfo(tonumber(npcID))
@@ -384,16 +384,16 @@ end
 function RSCustomNpcs.ExportCustomNpc(npcID)
 	local npcInfo = RSNpcDB.GetCustomNpcInfo(tonumber(npcID))
 	
-	-- Export map/coords
+	
 	local mapString = ExportMapCoordsString(npcID)
 	
-	-- Export loot
+	
 	local lootString = ExportLootString(npcID)
 	
-	-- Export displayID
+	
 	local displayIdString = ExportDisplayIdString(npcID)
 	
-	-- Export group
+	
 	local groupString = ExportGroupString(npcID)
 	
 	local text = {}

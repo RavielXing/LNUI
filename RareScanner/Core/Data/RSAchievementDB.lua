@@ -1,21 +1,21 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local ADDON_NAME, private = ...
 
 local RSAchievementDB = private.NewLib("RareScannerAchievementDB")
 
--- RareScanner database libraries
+
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 
--- RareScanner internal libraries
+
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
 
----============================================================================
--- Achievements database
----============================================================================
+
+
+
 
 local cachedAchievements = {}
 local cachedCompletedAchievement = {}
@@ -53,12 +53,12 @@ local function IsAchievementCompleted(achievementID, entityID, questIDs, criteri
 		return false
 	end
 	
-	-- Check if the assetID is the questID instead of the entityID
+	
 	if (not cachedCompletedAchievement[achievementID] and questIDs) then
 		for _, questID in ipairs(questIDs) do
 			if (cachedAchievements[achievementID][questID]) then
 				return false
-			-- Check the if the quest is completed because some container achievements dont have criteria and this is the only way we can control if its completed
+			
 			elseif (isContainer and not C_QuestLog.IsQuestFlaggedCompletedOnAccount(questID)) then
 				return false
 			end

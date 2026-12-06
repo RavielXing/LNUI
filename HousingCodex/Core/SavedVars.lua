@@ -1,3 +1,8 @@
+
+
+
+
+
 local _, addon = ...
 
 local CURRENT_DB_VERSION = 9
@@ -28,12 +33,12 @@ local defaults = {
     framePosition = { point = "TOPLEFT", relativePoint = "TOPLEFT", xOfs = 100, yOfs = -100 },
     frameSize = { width = 912, height = 800 },
     preview = {
-        width = 500,
+        width = 500,     
     },
     browser = {
         lastTab = "DECOR",
         tileSize = 168,
-        sortType = 0,
+        sortType = 0,  
         filters = {
             showCollected = true,
             showUncollected = true,
@@ -41,46 +46,46 @@ local defaults = {
             showWishlistOnly = false,
             showPlacedOnly = false,
             hideShopItems = false,
-            currencyFilter = {},
+            currencyFilter = {},  
             indoors = true,
             outdoors = true,
             dyeable = false,
             firstAcquisition = false,
-            tagFilters = {},
+            tagFilters = {},  
         },
         quests = {
             selectedQuestID = nil,
-            selectedRecordID = nil,
+            selectedRecordID = nil,   
             selectedExpansionKey = nil,
-            completionFilter = "all",
-            expandedZones = {},
+            completionFilter = "all",  
+            expandedZones = {},       
         },
         achievements = {
             selectedCategory = nil,
             selectedAchievementID = nil,
-            selectedRecordID = nil,
-            completionFilter = "all",
+            selectedRecordID = nil,   
+            completionFilter = "all",  
         },
         renown = {
             selectedExpansion = nil,
-            completionFilter = "all",
+            completionFilter = "all",  
         },
         drops = {
             selectedCategory = nil,
-            completionFilter = "all",
+            completionFilter = "all",  
         },
         pvp = {
             selectedCategory = nil,
-            completionFilter = "all",
+            completionFilter = "all",  
         },
         vendors = {
             selectedExpansionKey = nil,
-            completionFilter = "all",
-            currencyFilter = {},
+            completionFilter = "all",  
+            currencyFilter = {},        
             expandedZones = {},
         },
         professions = {
-            completionFilter = "all",
+            completionFilter = "all",  
         },
     },
     whatsNew = {
@@ -127,10 +132,10 @@ local defaults = {
         onlyShowLearnedSilvermoonProfessionVendors = true,
     },
     wishlistUI = {
-        tileSize = 152,
-        position = nil,
-        size = { width = 1200, height = 940 },
-        groupBySource = false,
+        tileSize = 152,      
+        position = nil,      
+        size = { width = 1200, height = 940 },  
+        groupBySource = false, 
     },
     endeavors = {
         enabled = true,
@@ -145,15 +150,20 @@ local defaults = {
 }
 
 local function MigrateDB(db)
+    
     if db.version < 2 then
+        
         if db.preview then
             db.preview.position = nil
             db.preview.height = nil
+            
             db.preview.width = 400
         end
         db.version = 2
     end
 
+    
+    
     if db.version < 3 then
         local width = db.preview and db.preview.width
         if width == 400 or width == 600 then
@@ -162,9 +172,11 @@ local function MigrateDB(db)
         db.version = 3
     end
 
+    
     if db.version < 4 then
         local pos = db.framePosition
 
+        
         if pos and not pos.point then
             pos.point = "CENTER"
         end
@@ -174,9 +186,11 @@ local function MigrateDB(db)
             local screenW = GetScreenWidth()
             local screenH = GetScreenHeight()
 
+            
             local centerX = (screenW / 2) + (pos.xOfs or 0)
             local centerY = (screenH / 2) + (pos.yOfs or 0)
 
+            
             local topLeftX = centerX - (size.width / 2)
             local topLeftY = centerY + (size.height / 2)
 
@@ -190,6 +204,7 @@ local function MigrateDB(db)
         db.version = 4
     end
 
+    
     if db.version < 5 then
         if db.settings then
             if db.settings.ldbShowText == false then
@@ -202,6 +217,7 @@ local function MigrateDB(db)
         db.version = 5
     end
 
+    
     if db.version < 6 then
         if db.endeavors then
             db.endeavors.scale = "normal"
@@ -209,16 +225,22 @@ local function MigrateDB(db)
         db.version = 6
     end
 
+    
     if db.version < 7 then
-        db.characters = nil
+        db.characters = nil  
         db.version = 7
     end
 
+    
+    
+    
     if db.version < 8 then
         ApplyLocaleFontDefault(db, { zhCN = true })
         db.version = 8
     end
 
+    
+    
     if db.version < 9 then
         ApplyLocaleFontDefault(db, V9_SYSTEM_FONT_DEFAULTS)
         db.version = 9
@@ -226,6 +248,8 @@ local function MigrateDB(db)
 
     return db
 end
+
+
 
 local function SanitizeDB(db)
     db.options = nil
@@ -265,22 +289,27 @@ function addon:InitializeDB()
         HousingCodexDB = CopyTable(defaults)
         ApplyLocaleFontDefault(HousingCodexDB)
     else
+        
         if type(HousingCodexDB.version) ~= "number" then
             HousingCodexDB.version = 0
         end
 
+        
         if HousingCodexDB.version < CURRENT_DB_VERSION then
             HousingCodexDB = MigrateDB(HousingCodexDB)
         end
 
+        
         self:MergeDefaults(HousingCodexDB, defaults)
     end
 
+    
     SanitizeDB(HousingCodexDB)
 
     self.db = HousingCodexDB
     self:Debug("Database initialized (version " .. self.db.version .. ")")
 end
+
 
 function addon:SaveFramePosition(frame, dbKey)
     if not frame or not dbKey then return end
@@ -308,6 +337,7 @@ function addon:RestoreFramePosition(frame, dbKey)
     frame:SetPoint(pos.point, UIParent, pos.relativePoint, pos.xOfs, pos.yOfs)
     return true
 end
+
 
 function addon:IsWishlisted(recordID)
     return self.db.wishlist[recordID] == true

@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r HousingCodex
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 家宅装饰清单
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 家宅裝飾清單
@@ -14,7 +14,7 @@
 ## Notes-ruRU: Аддон для поиска и просмотра предметов декора жилищ WoW
 ## Notes-zhCN: 魔兽世界住宅装饰发现和查看插件
 ## Author: Daev
-## Version: 3.6.14
+## Version: 3.6.15
 ## SavedVariables: HousingCodexDB
 ## AddonCompartmentFunc: HousingCodex_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: HousingCodex_OnAddonCompartmentEnter

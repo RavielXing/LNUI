@@ -190,7 +190,8 @@ if L then
     L["Mists of Pandaria Remix"] = "熊猫人之谜重置版"
     L["Midnight"] = "至暗之夜"
     L["Haranir"] = "哈籁尼尔"
-
+    
+    
     L["Ctrl + Right Click to pin uncollected mounts"] = "Ctrl + 右键 标记/取消标记坐骑"
     L["Mount Collection Log Settings"] = "Mount Collection Log 设置"
     L["Main Window Options"] = "主界面选项"
@@ -252,7 +253,8 @@ if L then
     L["Window Scale"] = "窗口缩放"
     L["If enabled, the mount card will automatically appear when hovering over mounts."] = "启用后，鼠标悬停在坐骑上时会自动显示坐骑卡片。"
     L["Pin Instructions Text"] = "|cffFF8800|TInterface\\GossipFrame\\AvailableQuestIcon:0:0:0:0:32:32:0:32:0:32|t Ctrl + 右键|r 收藏/取消收藏坐骑"
-
+    
+    
     L["Settings"] = "设置"
     L["Theme"] = "主题"
     L["Display Options"] = "显示选项"
@@ -292,6 +294,7 @@ if L then
     L["mounts collected"] = "坐骑已收集"
     L["Legendary!"] = "传说！"
 
+    
     L["Source:"] = "来源："
     L["Drop Rate:"] = "掉落率："
     L["NPC:"] = "NPC："
@@ -300,12 +303,14 @@ if L then
     L["Attempts:"] = "尝试次数："
     L["Faction:"] = "阵营："
 
+    
     L["Current Zone"] = "当前区域"
     L["Waypoint"] = "路径点"
     L["collected"] = "已收集"
     L["Attempts"] = "尝试次数"
     L["No drop mounts found for this zone."] = "未找到此区域的Rarity坐骑。"
 
+    
     L["Zone Alert"] = "区域提醒"
     L["Zone Alert Toast"] = "区域提醒"
     L["more"] = "更多"
@@ -315,6 +320,7 @@ if L then
     L["Data for Azeroth"] = "Data for Azeroth"
     L["Copy your Data for Azeroth profile link"] = "复制你的 Data for Azeroth 个人主页链接"
 
+    
     L["Future Trading Post"] = "未来商栈"
     L["Midnight Pre-Patch"] = "至暗之夜前夕"
     L["Sections"] = "分类"
@@ -330,6 +336,7 @@ if L then
     L["Achievement:"] = "成就："
     L["|cff00CCFFMount Collection Log Commands:\n|cffFF0000Show:|cffFFFFFF Shows your mount collection log\n|cffFF0000Icon:|cffFFFFFF Toggles the minimap icon\n|cffFF0000Config:|cffFFFFFF Opens the settings\n|cffFF0000Cleanup:|cffFFFFFF Cleans up invalid pinned mounts\n|cffFF0000Help:|cffFFFFFF Shows commands"] = "|cff00CCFF坐骑收集日志命令:\n|cffFF0000Show:|cffFFFFFF 显示你的坐骑收集日志\n|cffFF0000Icon:|cffFFFFFF 切换小地图按钮\n|cffFF0000Config:|cffFFFFFF 打开设置选项\n|cffFF0000Cleanup:|cffFFFFFF 清理无效的标记坐骑\n|cffFF0000Help:|cffFFFFFF 显示命令"
 
+    
     L["Sort:"] = "排序："
     L["Default"] = "默认"
     L["Name A-Z"] = "名称 A-Z"
@@ -342,6 +349,7 @@ if L then
     L["Currently hiding collected mounts.\nClick to show all mounts."] = "当前隐藏已收集的坐骑。\n点击以显示所有坐骑。"
     L["Currently showing all mounts.\nClick to hide collected mounts."] = "当前显示所有坐骑。\n点击以隐藏已收集的坐骑。"
 
+    
     L["Report Issue"] = "问题反馈"
     L["Report a missing or incorrect mount"] = "反馈缺少或不正确的坐骑"
     L["Report"] = "反馈"
@@ -351,10 +359,12 @@ if L then
     L["Click to copy Wowhead URL"] = "点击复制 Wowhead 链接"
     L["Click to copy"] = "点击复制"
 
+    
     L["Reputation Mounts"] = "声望坐骑"
     L["Can Afford"] = "可购买"
     L["Only show mounts you have the currency/gold to purchase right now."] = "只显示你目前有足够货币/金币购买的坐骑。"
 
+    
     L["About MCL"] = "关于 MCL"
     L["Version:"] = "版本："
     L["Data Disclaimer"] = "数据声明"
@@ -365,6 +375,7 @@ if L then
     L["CREDITS_BODY"] = "由 |cFF1FB7EBCamyam|r 开发\n\n数据来源：Wowhead、wago.tools 及社区贡献。\n感谢所有提交修正和反馈的玩家！"
     L["LibSharedMedia not available"] = "LibSharedMedia 不可用"
 
+    
     L["%s\nwants to compare mount collections."] = "%s\n想要比较坐骑收藏。"
     L["Auto-declining in %ds"] = "将在 %d 秒后自动拒绝"
     L["Select a player to compare with:"] = "选择要比较的玩家："
@@ -382,6 +393,7 @@ if L then
     L["%s declined the compare request."] = "%s 拒绝了比较请求。"
     L["%s did not respond.\nThey may not have the compare feature."] = "%s 没有响应。\n对方可能没有比较功能。"
 
+    
     L["Mount information not available"] = "坐骑信息不可用"
     L["Instructions"] = "说明"
     L["Collapse Instructions"] = "收起说明"
@@ -396,6 +408,7 @@ if L then
     L["LMB: rotate | RMB: pan | Scroll: zoom | MMB: reset"] = "左键：旋转 | 右键：平移 | 滚轮：缩放 | 中键：重置"
     L["3D Model not available"] = "3D 模型不可用"
 
+    
     L["MCL Zone Mounts"] = "MCL 区域坐骑"
     L["Open the World Map to a zone."] = "打开世界地图到某个区域。"
     L["No mounts found for this zone."] = "未找到此区域的坐骑。"
@@ -404,9 +417,11 @@ if L then
     L["Collapse"] = "收起"
     L["MCL - Mount Details"] = "MCL  -  坐骑详情"
 
+    
     L["Collected"] = "已收集"
     L["Not Collected"] = "未收集"
 
+    
     L["MCL Guide"] = "MCL 指南"
     L["%s mount(s) in zone"] = "%s 个区域坐骑"
     L["Click to collapse"] = "点击以收起"
@@ -428,6 +443,8 @@ if L then
     L["ON"] = "开"
     L["OFF"] = "关"
 
+
+    
     L["No affordable mounts found. Uncheck 'Can Afford' to see all unlocked mounts."] = "未找到可购买的坐骑。取消勾选「可购买」以查看所有解锁的坐骑。"
     L["No unlocked uncollected reputation mounts found."] = "未找到解锁且未收集的声望坐骑。"
     L["%d unlocked uncollected"] = "%d 个已解锁未收集"
@@ -444,6 +461,7 @@ if L then
     L["%d result"] = "%d 个结果"
     L["%d results"] = "%d 个结果"
 
+    
     L["Compare"] = "比较"
     L["Compare Collections"] = "比较收藏"
     L["Compare your mount collection with a party or raid member"] = "与队伍或团队成员比较你的坐骑收藏"
@@ -457,6 +475,7 @@ if L then
     L["Waiting for %s to respond"] = "等待 %s 响应"
     L["Receiving data from %s (%s)"] = "正在接收来自 %s 的数据 (%s)"
 
+    
     L["Ctrl+C:"] = "Ctrl+C："
     L["Mount off requires a target"] = "坐骑对比需要一个目标"
     L["Click to view achievement"] = "点击查看成就"
@@ -466,10 +485,12 @@ if L then
     L["(Done)"] = "（已完成）"
     L["(Completed)"] = "（已完成）"
 
+    
     L["Mount Collection – Party Check"] = "坐骑收藏 – 队伍检查"
     L["No other MCL users responded."] = "没有其他 MCL 用户响应。"
     L["Scanning group for MCL users..."] = "正在扫描队伍中的 MCL 用户..."
 
+    
     L["MCL_HELP_HEADER"] = "坐骑收藏记录指令："
     L["MCL_HELP_SHOW"] = "显示你的坐骑收藏记录"
     L["MCL_HELP_ICON"] = "切换小地图图标"
@@ -480,10 +501,12 @@ if L then
     L["MCL_HELP_HELP"] = "显示指令"
     L["MCL_SEARCH_FOUND"] = "找到 '%s' 位于 %s > %s"
 
+    
     L["[MCL] Mount data not fully loaded"] = "[MCL] 坐骑数据尚未完全加载"
     L["Try reloading UI or restarting game"] = "请尝试重载界面或重启游戏"
     L["[MCL] Mount data not available"] = "[MCL] 坐骑数据不可用"
 
+    
     L["MCL  -  %s"] = "MCL  -  %s"
     L["Left-click: Open mount details"] = "左键：查看坐骑详情"
     L["Right-click: Set waypoint"] = "右键：设置路径点"
@@ -492,6 +515,7 @@ if L then
     L["MCL_GUIDE_PANEL_ENABLED"] = "面板已启用——打开地图即可查看。"
     L["MCL_GUIDE_PANEL_HIDDEN"] = "面板已隐藏。"
 
+    
     L["Source"] = "来源"
     L["Drop Chance"] = "掉落几率"
     L["(rare!)"] = "（稀有！）"
@@ -578,6 +602,7 @@ if L then
     L["Spell"] = "法术"
     L["Item"] = "物品"
 
+    
     L["Hated"] = "仇恨"
     L["Hostile"] = "敌对"
     L["Unfriendly"] = "不友善"
@@ -598,6 +623,7 @@ if L then
     L["Renown:"] = "名望："
     L["Reputation:"] = "声望："
 
+    
     L["Rare / NPC Drop"] = "稀有怪/NPC掉落"
     L["Boss Drop"] = "首领掉落"
     L["Zone Drop"] = "区域掉落"
@@ -634,6 +660,7 @@ if L then
     L["%s Reward"] = "%s奖励"
     L["Item %d"] = "物品 %d"
 
+    
     L["Heroic"] = "英雄"
     L["Normal"] = "普通"
     L["Mythic"] = "史诗"
@@ -641,6 +668,7 @@ if L then
     L["Mythic+"] = "史诗+"
     L["TW Raid"] = "时光漫游团队"
 
+    
     L["Dragon Isles"] = "龙岛"
     L["Khaz Algar"] = "卡兹阿尔加"
     L["Kul Tiras / Zandalar"] = "库尔提拉斯 / 赞达拉"
@@ -655,11 +683,15 @@ if L then
     L["Promotional"] = "促销"
     L["Various"] = "各地"
 
+    
     L["Gold"] = "金币"
     L["Conquest"] = "征服点数"
     L["Residual Memories"] = "残余记忆"
     L["Currency"] = "货币"
 
+
+
+    
     L["Bonus Rewards"] = "额外奖励"
     L["January"] = "1月"
     L["February"] = "2月"

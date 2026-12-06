@@ -23,7 +23,7 @@ local ITEM_LEVEL_BONUS_IDS = {
 };
 
 local BLACKLIST_ITEMS = {
-
+    
 };
 
 local TRACK_LABELS = {
@@ -148,21 +148,24 @@ function Upgrade:GetCurrentTrack()
 end
 
 function Upgrade:BuildItemLink(itemId)
-
+    
     if (not self:IsUpgradeable(itemId)) then
         return string.format("item:%d", itemId);
     end
 
+    
     local _, _, baseItemLevel = C_Item.GetDetailedItemLevelInfo(itemId);
     if (not baseItemLevel) then
         return string.format("item:%d", itemId);
     end
 
+    
     local upgrade = self:GetCurrentTrack();
     if (not upgrade) then
         return string.format("item:%d", itemId);
     end
 
+    
     local slotId = DB:Get("filters.slotId");
     local specId = DB:Get("filters.specId");
     local classId = Character:GetCurrentClassId();
@@ -175,8 +178,10 @@ function Upgrade:BuildItemLink(itemId)
         specId = Character:GetCurrentSpecId();
     end
 
+    
     local bonusIds = {};
 
+    
     local storedBonusIds = Favorites:GetBonusIds(itemId, specId);
     if (storedBonusIds) then
         for _, id in ipairs(storedBonusIds) do
@@ -185,19 +190,35 @@ function Upgrade:BuildItemLink(itemId)
     end
 
     if (Query:GetItemSource(itemId) ~= "custom") then
+        
+        
+        
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+            
             local levelDiff    = upgrade.ilvl - baseItemLevel;
             local levelBonusId = ITEM_LEVEL_BONUS_IDS[levelDiff];
             if (levelBonusId) then
                 table.insert(bonusIds, levelBonusId);
             end
 
+            
             if (upgrade.bonusId) then
                 table.insert(bonusIds, upgrade.bonusId);
             end
-
+        
     end
 
+    
     local specialItemId = itemId;
     local catalystItem = KeystoneLoot.CatalystDatabase[itemId];
     if (catalystItem) then
@@ -209,8 +230,10 @@ function Upgrade:BuildItemLink(itemId)
         table.insert(bonusIds, specialItem.bonusId);
     end
 
+    
     table.insert(bonusIds, 1674);
 
+    
     local enchant = Favorites:GetEnchant(itemId, specId) or "";
     local gems    = Favorites:GetGems(itemId, specId);
     local gem1    = gems and gems[1] or "";
@@ -219,6 +242,7 @@ function Upgrade:BuildItemLink(itemId)
     local gem4    = gems and gems[4] or "";
     local extras  = string.format("%s:%s:%s:%s:%s", enchant, gem1, gem2, gem3, gem4);
 
+    
     local _, _, _, itemEquipLoc = C_Item.GetItemInfoInstant(itemId);
     if (
             gem1 == "" and gem2 == "" and gem3 == "" and gem4 == ""
@@ -226,6 +250,7 @@ function Upgrade:BuildItemLink(itemId)
         table.insert(bonusIds, 13534);
     end
 
+    
     local playerLevel = UnitLevel("player");
     local numBonusIds = #bonusIds;
     local bonusString = table.concat(bonusIds, ":");

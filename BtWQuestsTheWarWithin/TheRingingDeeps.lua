@@ -2717,60 +2717,60 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.FrolickingInTheFetidGrotto,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TempChain21,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain22,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain24,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain27,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain30,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain31,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain32,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain33,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain34,
-        },
-        {
-            type = "chain",
-            id = Chain.TempChain35,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     },
 })
 
@@ -2803,79 +2803,79 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain13)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TiredOfRest)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.FrolickingInTheFetidGrotto)
 
---[==[@debug@
-Database:AddContinentItems(CONTINENT_ID, {
-    {
-        type = "chain",
-        id = Chain.TheCaretakerOfBrunwinsTerrace,
-    },
-    {
-        type = "chain",
-        id = Chain.BrokenTools,
-    },
-    {
-        type = "chain",
-        id = Chain.RoutineMaintenance,
-    },
-    {
-        type = "chain",
-        id = Chain.DeadInTheDen,
-    },
-    {
-        type = "chain",
-        id = Chain.EnvenomedInvasion,
-    },
-    {
-        type = "chain",
-        id = Chain.Fearbreaker,
-    },
-    {
-        type = "chain",
-        id = Chain.IntoTheFog,
-    },
-    {
-        type = "chain",
-        id = Chain.Magmanificence,
-    },
-    {
-        type = "chain",
-        id = Chain.KoboldCultureAndIntegration,
-    },
-    {
-        type = "chain",
-        id = Chain.RampageAtNibelgazMine,
-    },
-    {
-        type = "chain",
-        id = Chain.AbysmalExtraction,
-    },
-    {
-        type = "chain",
-        id = Chain.RevengeInTheRumblingWastes,
-    },
-    {
-        type = "chain",
-        id = Chain.TempChain13,
-    },
-    {
-        type = "chain",
-        id = Chain.TiredOfRest,
-    },
-    {
-        type = "chain",
-        id = Chain.FrolickingInTheFetidGrotto,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherAlliance,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherHorde,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherBoth,
-    },
-})
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

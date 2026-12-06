@@ -1,16 +1,27 @@
+
+
+
+
 local Type, Version = "TabGroup", 39
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local pairs, ipairs, assert, type, wipe = pairs, ipairs, assert, type, table.wipe
+
 
 local PlaySound = PlaySound
 local CreateFrame, UIParent = CreateFrame, UIParent
 local _G = _G
 
+
 local widths = {}
 local rowwidths = {}
 local rowends = {}
+
+
+
+
 
 local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, maxWidth, absoluteTextSize)
 	local tabName = tab:GetName();
@@ -30,7 +41,7 @@ local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, ma
 		tabText:SetWidth(0);
 		textWidth = tabText:GetWidth();
 	end
-
+	
 	if ( absoluteSize ) then
 		if ( absoluteSize < sideWidths) then
 			width = 1;
@@ -41,13 +52,13 @@ local function PanelTemplates_TabResize(tab, padding, absoluteSize, minWidth, ma
 		end
 		tabText:SetWidth(width);
 	else
-
+		
 		if ( padding ) then
 			width = textWidth + padding;
 		else
 			width = textWidth + 24;
 		end
-
+		
 		if ( maxWidth and width > maxWidth ) then
 			if ( padding ) then
 				width = maxWidth + padding;
@@ -87,7 +98,7 @@ local function PanelTemplates_DeselectTab(tab)
 	left:Show();
 	middle:Show();
 	right:Show();
-
+	
 	tab:Enable();
 	local text = tab.Text or _G[name.."Text"];
 	text:SetPoint("CENTER", tab, "CENTER", (tab.deselectedTextX or 0), (tab.deselectedTextY or 2));
@@ -109,7 +120,7 @@ local function PanelTemplates_SelectTab(tab)
 	left:Hide();
 	middle:Hide();
 	right:Hide();
-
+	
 	tab:Disable();
 	tab:SetDisabledFontObject(GameFontHighlightSmall);
 	local text = tab.Text or _G[name.."Text"];
@@ -135,10 +146,10 @@ local function PanelTemplates_SetDisabledTabState(tab)
 	left:Show();
 	middle:Show();
 	right:Show();
-
+	
 	tab:Disable();
 	tab.text = tab:GetText();
-
+	
 	tab:SetDisabledFontObject(GameFontDisableSmall);
 	local leftDisabled = tab.LeftDisabled or _G[name.."LeftDisabled"];
 	local middleDisabled = tab.MiddleDisabled or _G[name.."MiddleDisabled"];
@@ -180,9 +191,12 @@ local function BuildTabsOnUpdate(frame)
 	frame:SetScript("OnUpdate", nil)
 end
 
+
+
+
 local function Tab_OnClick(frame)
 	if not (frame.selected or frame.disabled) then
-		PlaySound(841)
+		PlaySound(841) 
 		frame.obj:SelectTab(frame.value)
 	end
 end
@@ -200,6 +214,9 @@ end
 local function Tab_OnShow(frame)
 	_G[frame:GetName().."HighlightTexture"]:SetWidth(frame:GetTextWidth() + 30)
 end
+
+
+
 
 local methods = {
 	["OnAcquire"] = function(self)
@@ -276,7 +293,7 @@ local methods = {
 		tab.obj = self
 		tab.id = id
 
-		tab.text = tab.Text
+		tab.text = tab.Text 
 		tab.text:ClearAllPoints()
 		tab.text:SetPoint("LEFT", 14, -3)
 		tab.text:SetPoint("RIGHT", -12, -3)
@@ -331,6 +348,7 @@ local methods = {
 		self:BuildTabs()
 	end,
 
+
 	["BuildTabs"] = function(self)
 		local hastitle = (self.titletext:GetText() and self.titletext:GetText() ~= "")
 		local tablist = self.tablist
@@ -344,6 +362,7 @@ local methods = {
 		wipe(rowwidths)
 		wipe(rowends)
 
+		
 		for i, v in ipairs(tablist) do
 			local tab = tabs[i]
 			if not tab then
@@ -356,36 +375,38 @@ local methods = {
 			tab:SetDisabled(v.disabled)
 			tab.value = v.value
 
-			widths[i] = tab:GetWidth() - 6
+			widths[i] = tab:GetWidth() - 6 
 		end
 
 		for i = (#tablist)+1, #tabs, 1 do
 			tabs[i]:Hide()
 		end
 
+		
 		local numtabs = #tablist
 		local numrows = 1
 		local usedwidth = 0
 
 		for i = 1, #tablist do
-
+			
 			if usedwidth ~= 0 and (width - usedwidth - widths[i]) < 0 then
-				rowwidths[numrows] = usedwidth + 10
+				rowwidths[numrows] = usedwidth + 10 
 				rowends[numrows] = i - 1
 				numrows = numrows + 1
 				usedwidth = 0
 			end
 			usedwidth = usedwidth + widths[i]
 		end
-		rowwidths[numrows] = usedwidth + 10
+		rowwidths[numrows] = usedwidth + 10 
 		rowends[numrows] = #tablist
 
+		
 		if numrows > 1 then
-
+			
 			if rowends[numrows-1] == numtabs-1 then
-
+				
 				if (numrows == 2 and rowends[numrows-1] > 2) or (rowends[numrows] - rowends[numrows-1] > 2) then
-
+					
 					if (rowwidths[numrows] + widths[numtabs-1]) <= width then
 						rowends[numrows-1] = rowends[numrows-1] - 1
 						rowwidths[numrows] = rowwidths[numrows] + widths[numtabs-1]
@@ -395,6 +416,7 @@ local methods = {
 			end
 		end
 
+		
 		local starttab = 1
 		for row, endtab in ipairs(rowends) do
 			local first = true
@@ -409,6 +431,10 @@ local methods = {
 				end
 			end
 
+			
+			
+			
+			
 			local padding = 0
 			if not (numrows == 1 and rowwidths[1] < width*0.75 - 18) then
 				padding = (width - rowwidths[row]) / (endtab - starttab+1)
@@ -451,6 +477,9 @@ local methods = {
 		self:SetHeight((height or 0) + (self.borderoffset + 23))
 	end
 }
+
+
+
 
 local PaneBackdrop  = {
 	bgFile = "Interface\\ChatFrame\\ChatFrameBackground",

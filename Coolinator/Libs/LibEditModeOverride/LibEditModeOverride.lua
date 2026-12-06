@@ -1,4 +1,5 @@
 
+
 local lib = LibStub:NewLibrary("LibEditModeOverride-1.0", 10)
 
 if not lib then return end
@@ -16,7 +17,7 @@ local layoutInfo
 local reconciledLayouts = false
 
 local function GetSystemByID(systemID, systemIndex)
-
+  
   for _, system in pairs(layoutInfo.layouts[layoutInfo.activeLayout].systems) do
     if system.system == systemID and system.systemIndex == systemIndex then
       return system
@@ -78,6 +79,7 @@ end
 function lib:HasEditModeSettings(frame)
   return GetSystemByFrame(frame) ~= nil
 end
+
 
 function lib:SetFrameSetting(frame, setting, value)
   assert(lib:CanEditActiveLayout(), EDIT_ERROR)
@@ -186,7 +188,7 @@ function lib:SaveOnly()
     C_EditMode.SetActiveLayout(layoutInfo.activeLayout)
     activeLayoutPending = false
   end
-  reconciledLayouts = true
+  reconciledLayouts = true 
 end
 
 function lib:ApplyChanges()
@@ -213,7 +215,7 @@ function lib:AddLayout(layoutType, layoutName)
   assert(layoutName and layoutName ~= "", "Non-empty string required")
   assert(not lib:DoesLayoutExist(layoutName), "Layout should not already exist")
 
-  local newLayout = CopyTable(layoutInfo.layouts[1])
+  local newLayout = CopyTable(layoutInfo.layouts[1]) 
 
   newLayout.layoutType = layoutType
   newLayout.layoutName = layoutName

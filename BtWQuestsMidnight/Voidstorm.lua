@@ -2205,20 +2205,20 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.AMorePotentFoe,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     },
 })
 

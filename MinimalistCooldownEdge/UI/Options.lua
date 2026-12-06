@@ -5,10 +5,12 @@ local L = LibStub("AceLocale-3.0"):GetLocale(C.Addon.AceName)
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 
+
 local format = string.format
 local sort = table.sort
 local tconcat = table.concat
 local strtrim = strtrim
+
 
 local addonVersion = C_AddOns.GetAddOnMetadata(addonName, "Version")
     or C.Addon.VersionFallback
@@ -17,11 +19,18 @@ local function GetLibSharedMedia()
     return LibStub("LibSharedMedia-3.0", true)
 end
 
+
+
+
 local FONT_OPTIONS_BASE = C.FontOptionsBase
+
 
 local FONT_DISPLAY_OVERRIDES = {
     [C.Style.Fonts.GameDefault] = L["Game Default"],
 }
+
+
+
 
 local function GetFontOptions()
     local opts = {}
@@ -30,7 +39,7 @@ local function GetFontOptions()
 
     if LSM then
         for name, path in pairs(LSM:HashTable("font")) do
-
+            
             if not opts[path] and not usedNames[name:lower()] then
                 opts[path] = name
                 usedNames[name:lower()] = true
@@ -38,6 +47,7 @@ local function GetFontOptions()
         end
     end
 
+    
     for path, label in pairs(FONT_OPTIONS_BASE) do
         local displayLabel = FONT_DISPLAY_OVERRIDES[path] or label
         if not opts[path] and not usedNames[displayLabel:lower()] then
@@ -45,7 +55,7 @@ local function GetFontOptions()
             usedNames[displayLabel:lower()] = true
         end
     end
-
+    
     return opts
 end
 
@@ -69,6 +79,11 @@ local ANCHOR_OPTIONS = {
 }
 
 local PLAYER_AURA_TYPE = C.PlayerAuraTypes
+
+
+
+
+
 
 local function CatGet(key, field, fallback)
     return function()
@@ -105,6 +120,7 @@ local OWNERSHIP_CATEGORIES = {
     [C.Categories.Shackled] = true,
 }
 
+
 local function CatSet(key, field)
     return function(_, val)
         MCE.db.profile.categories[key][field] = val
@@ -112,6 +128,7 @@ local function CatSet(key, field)
         AceConfigRegistry:NotifyChange(addonName)
     end
 end
+
 
 local function CatRangeSet(key, field)
     return function(_, val)
@@ -152,12 +169,14 @@ local function BuildCategoryDescription(desc)
     return "|cff9fb3c8" .. desc .. "|r"
 end
 
+
 local function CatColorGet(key, field)
     return function()
         local c = MCE.db.profile.categories[key][field]
         return c.r, c.g, c.b, c.a
     end
 end
+
 
 local function CatColorSet(key, field)
     return function(_, r, g, b, a)
@@ -872,6 +891,10 @@ local function BuildPlayerAuraTypeOptions(typeKey, title, order)
     }
 end
 
+
+
+
+
 local function CreateCategoryOptions(order, name, key, desc)
     local isUnitframe = (key == C.Categories.Unitframe)
     local isNameplate = (key == C.Categories.Nameplate)
@@ -891,7 +914,9 @@ local function CreateCategoryOptions(order, name, key, desc)
     local allowsThresholdColors = not isMiniAuras and not isNameplate
     local allowThresholdColorsGet = allowsThresholdColors
         and CatGet(key, "allowThresholdColors", GetAllowThresholdDefault(key)) or nil
-
+    
+    
+    
     local reverseSwipeDefault
     if isMyDRs then
         reverseSwipeDefault = C.Defaults.MyDRs.ReverseSwipe
@@ -915,7 +940,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                 or (isTellMeWhen and not MCE:IsTellMeWhenAvailable())
                 or (isForeverAuras and not MCE:IsForeverAurasAvailable())
         end,
-
+        
         name = function()
             if not MCE.db or not MCE.db.profile then return name end
             local enabled = MCE.db.profile.categories[key].enabled
@@ -928,7 +953,7 @@ local function CreateCategoryOptions(order, name, key, desc)
         end,
         order = order,
         args = {
-
+            
             enableGroup = {
                 type = "group", name = "", inline = true, order = 1,
                 args = {
@@ -1143,6 +1168,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                 },
             } or nil,
 
+            
             typography = (not isPlayerAura) and {
                 type = "group", name = "|cffffd100" .. L["Typography (Cooldown Numbers)"] .. "|r",
                 inline = true, order = 10, disabled = disabledFn,
@@ -1425,7 +1451,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "trinketRacialFontSize", 18),
                         set = CatRangeSet(key, "trinketRacialFontSize"),
                     } or nil,
-
+                    
                     posHeaderTopSpacing = SectionSpacer(5.95),
                     posHeader = { type = "header", name = L["Positioning"], order = 6 },
                     posHeaderBottomSpacing = SectionSpacer(6.05),
@@ -1450,7 +1476,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                     },
                 },
             } or nil,
-
+            
             swipeEdge = (not isPlayerAura) and {
                 type = "group", name = "|cffffd100"
                     .. (isTellMeWhen and L["Swipe Edge"] or L["Swipe Animation"]) .. "|r",
@@ -1501,6 +1527,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                 },
             } or nil,
 
+            
             stackGroup = (isStackCategory and not isPlayerAura) and {
                 type = "group", name = "|cffffd100" .. L["Stack Counters / Charges"] .. "|r",
                 inline = true, order = 30, disabled = disabledFn,
@@ -1515,7 +1542,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "stackEnabled"),
                         set = CatSet(key, "stackEnabled"),
                     },
-
+                    
                     headerStyleTopSpacing = SectionSpacer(9.95, stackHiddenFn),
                     headerStyle = { type = "header", name = L["Style"], order = 10, hidden = stackHiddenFn },
                     headerStyleBottomSpacing = SectionSpacer(10.05, stackHiddenFn),
@@ -1544,7 +1571,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         set = CatColorSet(key, "stackColor"),
                         hidden = stackHiddenFn,
                     },
-
+                    
                     headerPosTopSpacing = SectionSpacer(19.95, stackHiddenFn),
                     headerPos = { type = "header", name = L["Positioning"], order = 20, hidden = stackHiddenFn },
                     headerPosBottomSpacing = SectionSpacer(20.05, stackHiddenFn),
@@ -1569,6 +1596,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                 },
             } or nil,
 
+            
             maintenance = {
                 type = "group", name = "|cff999999" .. L["Maintenance"] .. "|r",
                 inline = true, order = 100,
@@ -1638,9 +1666,14 @@ local function CreatePartyRaidRetiredOptions(order, name)
     }
 end
 
+
+
+
+
 function MCE:GetOptions()
     local profileOpts = LibStub("AceDBOptions-3.0"):GetOptionsTable(MCE.db)
-
+    
+    
     profileOpts.order = 1000
     profileOpts.args = profileOpts.args or {}
     profileOpts.args.importExport = BuildProfileImportExportOptions(50)
@@ -1649,7 +1682,7 @@ function MCE:GetOptions()
         type = "group",
         name = C.Chat.Prefix,
         args = {
-
+            
             general = {
                 type = "group", name = L["General"], order = 1,
                 args = {
@@ -1672,7 +1705,7 @@ function MCE:GetOptions()
                         get = function() return MCE.db.profile.showLoginMessages ~= false end,
                         set = function(_, value) MCE.db.profile.showLoginMessages = value end,
                     },
-
+                    
                     quickToggles = {
                         type = "group", name = "|cffffd100" .. L["Enable categories styling"] .. "|r",
                         inline = true, order = 1,
@@ -1924,7 +1957,7 @@ function MCE:GetOptions()
                                 type = "header", name = L["Advanced Threshold Settings"], order = 40,
                                 hidden = DurationColorsDisabled,
                             },
-                            defaultHeaderSpacing = SectionSpacer(40.05, DurationColorsDisabled),
+                            defaultHeaderSpacing = SectionSpacer(40.05, DurationColorsDisabled),                            
                             defaultDurationColor = {
                                 type = "color", order = 41, width = 1.3,
                                 name = L["Beyond Thresholds Color"],
@@ -2010,6 +2043,7 @@ function MCE:GetOptions()
                 },
             },
 
+            
             [C.Categories.Actionbar] = CreateCategoryOptions(2, L["Action Bars"], C.Categories.Actionbar,
                 L["ACTIONBAR_DESC"]),
             [C.Categories.Nameplate] = CreateCategoryOptions(3, L["Nameplates"], C.Categories.Nameplate,
@@ -2126,6 +2160,7 @@ function MCE:GetOptions()
                 },
             },
 
+            
             profiles = profileOpts,
         },
     }

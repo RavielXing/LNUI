@@ -1,6 +1,14 @@
 
+
+
+
+
+
+
 local AddonName = ...
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local UpgradeProfile = Data.UpgradeProfile
@@ -13,6 +21,7 @@ local MergeTable = MergeTable
 
 local frameShown
 function BattleGroundEnemies:CreateAceGUIImportExportFrame(mode)
+  
   local frame = AceGUI:Create("Frame")
   frame:EnableResize(false)
   frame:SetTitle("Example Frame")
@@ -29,6 +38,7 @@ function BattleGroundEnemies:CreateAceGUIImportExportFrame(mode)
   end)
   frame:SetLayout("Flow")
 
+  
   local editbox = AceGUI:Create("MultiLineEditBox")
   editbox:SetFullWidth(true)
   editbox:SetHeight(380)
@@ -49,6 +59,7 @@ function BattleGroundEnemies:CreateAceGUIImportExportFrame(mode)
       frame.ImportButton:SetDisabled(true)
     end)
 
+    
     local importButton = AceGUI:Create("Button")
     importButton:SetWidth(200)
     importButton:SetDisabled(true)
@@ -66,6 +77,11 @@ function BattleGroundEnemies:CreateAceGUIImportExportFrame(mode)
         UpgradeProfile(data)
         MergeTable(BattleGroundEnemies.db.profile, data)
 
+        
+        
+        
+        
+        
         ReloadUI()
       end
       frame:Hide()
@@ -86,6 +102,7 @@ function BattleGroundEnemies:ImportExportFrameSetupForMode(mode, exportString)
   self.ImportExportFrame = BattleGroundEnemies:CreateAceGUIImportExportFrame(mode)
 
   self.ImportExportFrame:SetTitle(AddonName .. ": " .. mode)
+  
   if mode == "Import" then
     self.ImportExportFrame.EditBox:SetLabel(L.InsertExportedStringHere)
     self.ImportExportFrame.EditBox:SetText("")

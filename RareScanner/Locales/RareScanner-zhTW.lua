@@ -1,4 +1,4 @@
--- Locale
+
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "zhTW", false);
 
@@ -2144,14 +2144,14 @@ AL["ZONE_943"] = "%s（戰爭前線）"
 AL["ZONES_FILTER"] = "過濾區域"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "輸入區域名稱來過濾下方的清單"
 
-	-- CONTINENT names
+	
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "職業大廳"; --Class Halls
-		[9998] = "暗月島"; --Darkmoon Island
-		[9997] = "地城/事件"; --Dungeons/Scenarios
-		[9996] = "團隊"; --Raids
-		[9995] = "未知"; --Unknown
-		[9994] = "海嶼探險"; --Expedition islands
-		[9993] = "Delves"; --Delves
+		[9999] = "職業大廳"; 
+		[9998] = "暗月島"; 
+		[9997] = "地城/事件"; 
+		[9996] = "團隊"; 
+		[9995] = "未知"; 
+		[9994] = "海嶼探險"; 
+		[9993] = "Delves"; 
 	}
 end

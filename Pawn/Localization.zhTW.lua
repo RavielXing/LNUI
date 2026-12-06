@@ -1,4 +1,12 @@
 ﻿
+
+
+
+
+
+
+
+
 local function PawnUseThisLocalization()
 PawnLocal =
 {
@@ -27,7 +35,6 @@ PawnLocal =
 	["LootUpgradeAdvisorHeader"] = "點擊來同你的物品比較。|n",
 	["LootUpgradeAdvisorHeaderMany"] = "|TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t 對 %d 權重來說這件物品是個提升.點擊來與你的物品進行比較.",
 	["MissocketWorthwhileMessage"] = "   -- 但是這最好只用  %s 寶石:",
-	["NeedNewerVgerCoreMessage"] = "Pawn 需要一个新版本的 VgerCore. 請使用Pawn内置的VgerCore",
 	["NewScaleDuplicateName"] = "這個名字已存在.  重新為你的權重命名:",
 	["NewScaleEnterName"] = "為你的權重命名:",
 	["NewScaleNoQuotes"] = "權重不能有 \" 在他的名字中.  重新為你的權重命名:",
@@ -87,6 +94,7 @@ PawnLocal =
 		["DominationSocketInfo"] = "平均統治碎片的套接字值。",
 		["DpsInfo"] = [=[每秒武器傷害。
 若你想為不同武器的DPS估值, 請看 "特定武器屬性" 部份]=],
+		
 		["ExpertiseInfo"] = "Expertise. Negates your enemy's chances to dodge and parry.",
 		["FeralApInfo"] = "Feral Attack Power.  Increases the damage of druid attacks when in feral forms.  Does not include attack power gained from strength and agility.",
 		["FireResistInfo"] = "Fire Resistance.  Reduces the damage taken from fire-based attacks.",
@@ -120,6 +128,7 @@ PawnLocal =
 		["PlateInfo"] = "此物若為鎧甲，則增計多少分數。",
 		["PvPPowerInfo"] = "PvP能量. 使你的能力，給其他玩家（但不包括生物）造成更多的傷害，並在某些PVP的情況下，你的治療法術治療其他玩家。",
 		["RapInfo"] = "Ranged Attack Power.  Increases the damage of ranged physical attacks.  Does not include attack power gained from agility.",
+		
 		["ResilienceInfo"] = "Resilience. Reduces the chance that you'll be critically hit, and decreases the damage of critical hits that you do take.",
 		["ShadowResistInfo"] = "Shadow Resistance.  Reduces the damage taken from shadow-based attacks.",
 		["ShadowSpellDamageInfo"] = "Shadow damage.  Increases the damage dealt by your shadow spells.",
@@ -136,6 +145,7 @@ PawnLocal =
 		["SpellCritInfo"] = "Spell critical strike.  Increases the chance that your spells will hit with increased potency.",
 		["SpellDamageInfo"] = "Spell damage.  Increases the damage dealt by your offensive spells.",
 		["SpellHitInfo"] = "Spell Hit.  Increases the chance that your damaging spells hit the target, especially bosses.",
+		
 		["SpellPenetrationInfo"] = "Spell Penetration. Negates an enemy's resistances to your spells.",
 		["SpellPowerInfo"] = "",
 		["SpiritInfo"] = "Spirit.  Affects your out-of-combat mana regeneration.",
@@ -579,6 +589,7 @@ PawnLocal.TooltipParsing = {
 	["HasteCombined"] = "^	裝備：使你的攻擊速度和施法速度提高#%%。$",
 	["HasteRating"] = "^裝備: 提高#點加速。$",
 	["HasteRating2"] = "^UNUSED$",
+	
 	["HasteRatingShort"] = "^%+?# Haste Rating$",
 	["HaventCollectedAppearance"] = "^你還沒收集到這個外觀$",
 	["Healing"] = "^%+# 治療法術$",
@@ -725,7 +736,9 @@ PawnLocal.TooltipParsing = {
 	["WeaponDamageShadowExact"] = "^#點暗影傷害$",
 }
 
-if VgerCore.IsClassic or VgerCore.IsForever then
+
+
+if PawnCore.IsClassic or PawnCore.IsForever then
 
 	local TooltipParsing_Classic =
 	{
@@ -753,7 +766,7 @@ if VgerCore.IsClassic or VgerCore.IsForever then
 	end
 end
 
-if VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
+if PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
 
 	local TooltipParsing_BurningCrusade =
 	{
@@ -787,7 +800,7 @@ if VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or Vger
 	end
 end
 
-if VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
+if PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
 
 	local TooltipParsing_Wrath =
 	{
@@ -813,7 +826,7 @@ if VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
 	end
 end
 
-if VgerCore.IsForever then
+if PawnCore.IsForever then
 
 	local TooltipParsing_Forever =
 	{
@@ -914,6 +927,7 @@ PawnLocal.Specs =
 }
 
 end
+
 
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

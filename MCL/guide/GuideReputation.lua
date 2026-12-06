@@ -1,9 +1,21 @@
+
+
+
+
+
+
+
+
+
+
+
 local Guide = MCL_GUIDE
 local _, MCLcore = ...
 local L = MCLcore.L or {}
 
 Guide.Reputation = Guide.Reputation or {}
 local Rep = Guide.Reputation
+
 
 local STANDING_LABELS = {
     [1] = L["Hated"],
@@ -16,9 +28,11 @@ local STANDING_LABELS = {
     [8] = L["Exalted"],
 }
 
+
 function Rep:GetFactionStanding(factionId)
     if not factionId then return nil end
 
+    
     if C_Reputation and C_Reputation.GetFactionDataByID then
         local data = C_Reputation.GetFactionDataByID(factionId)
         if data then
@@ -33,6 +47,7 @@ function Rep:GetFactionStanding(factionId)
         end
     end
 
+    
     if GetFactionInfoByID then
         local name, _, standingId, barMin, barMax, barValue = GetFactionInfoByID(factionId)
         if name then
@@ -50,6 +65,7 @@ function Rep:GetFactionStanding(factionId)
     return nil
 end
 
+
 function Rep:GetFriendshipRank(factionId)
     if not factionId then return nil end
 
@@ -60,7 +76,7 @@ function Rep:GetFriendshipRank(factionId)
                           and C_GossipInfo.GetFriendshipReputationRanks(factionId)
             return {
                 name          = info.name or "",
-                standing      = info.standing or "",
+                standing      = info.standing or "",   
                 currentLevel  = ranks and ranks.currentLevel or 0,
                 maxLevel      = ranks and ranks.maxLevel or 0,
             }
@@ -70,9 +86,11 @@ function Rep:GetFriendshipRank(factionId)
     return nil
 end
 
+
 function Rep:GetRenownLevel(factionId)
     if not factionId then return nil end
 
+    
     if C_MajorFactions and C_MajorFactions.GetMajorFactionData then
         local data = C_MajorFactions.GetMajorFactionData(factionId)
         if data then
@@ -85,6 +103,7 @@ function Rep:GetRenownLevel(factionId)
         end
     end
 
+    
     if C_Reputation and C_Reputation.IsMajorFaction and C_Reputation.IsMajorFaction(factionId) then
         if C_MajorFactions and C_MajorFactions.GetMajorFactionData then
             local data = C_MajorFactions.GetMajorFactionData(factionId)
@@ -102,6 +121,7 @@ function Rep:GetRenownLevel(factionId)
     return nil
 end
 
+
 local STANDING_IDS = {
     Hated      = 1,
     Hostile    = 2,
@@ -112,6 +132,8 @@ local STANDING_IDS = {
     Revered    = 7,
     Exalted    = 8,
 }
+
+
 
 function Rep:GetStandingText(repInfo)
     if not repInfo or not repInfo.factionId then return nil end
@@ -139,9 +161,9 @@ function Rep:GetStandingText(repInfo)
             local required = repInfo.level or 0
             local color
             if current >= required then
-                color = "|cFF00FF00"
+                color = "|cFF00FF00"   
             else
-                color = "|cFFFF4444"
+                color = "|cFFFF4444"   
             end
             return color .. L["Renown"] .. " " .. current .. "/" .. required .. "|r"
         end
@@ -149,7 +171,7 @@ function Rep:GetStandingText(repInfo)
         local data = self:GetFactionStanding(repInfo.factionId)
         if data then
             local current = data.standingId or 0
-
+            
             local required = repInfo.level
             if not required and repInfo.levelName then
                 required = STANDING_IDS[repInfo.levelName] or 8
@@ -174,15 +196,20 @@ function Rep:GetStandingText(repInfo)
     return "|cFFAAAAAA" .. L["not discovered"] .. "|r"
 end
 
+
+
+
+
+
 local function resolveRepInfo(raw)
     if not raw then return nil end
-
+    
     if raw.factionId then return raw end
-
+    
     if type(raw) ~= "table" or #raw == 0 then return nil end
     if #raw == 1 then return raw[1] end
 
-    local playerFaction = UnitFactionGroup("player")
+    local playerFaction = UnitFactionGroup("player")  
     local neutral = nil
     for _, entry in ipairs(raw) do
         if entry.faction and entry.faction == playerFaction then
@@ -195,10 +222,13 @@ local function resolveRepInfo(raw)
     return neutral or raw[1]
 end
 
+
+
 function Rep:GetTooltipBlock(spellId)
     if not MCL_GUIDE_SETTINGS.showRepInTooltip then return nil end
     if not spellId then return nil end
 
+    
     local repInfo
     local mount = Guide.mountLookup and Guide.mountLookup[spellId]
     if mount and mount.rep then
@@ -232,6 +262,7 @@ function Rep:GetTooltipBlock(spellId)
         table.insert(lines, "  |cFF888888" .. repInfo.note .. "|r")
     end
 
+    
     local fid = repInfo.factionId
     local vi = nil
     if fid and MCL_GUIDE_REP_VENDORS and MCL_GUIDE_REP_VENDORS[fid] then
@@ -254,15 +285,19 @@ function Rep:GetTooltipBlock(spellId)
     return table.concat(lines, "\n")
 end
 
+
+
+
 local hookFrame = CreateFrame("Frame")
 hookFrame:RegisterEvent("PLAYER_LOGIN")
 hookFrame:SetScript("OnEvent", function()
     C_Timer.After(5, function()
-
+        
         MCL_GUIDE_GET_REP_TOOLTIP = function(spellId)
             return Rep:GetTooltipBlock(spellId)
         end
 
+        
         MCL_GUIDE_GET_REP_INFO = function(spellId)
             if not spellId then return nil end
 
@@ -283,6 +318,7 @@ hookFrame:SetScript("OnEvent", function()
                 note         = repInfo.note,
             }
 
+            
             local fid = repInfo.factionId
             if fid and MCL_GUIDE_REP_VENDORS and MCL_GUIDE_REP_VENDORS[fid] then
                 local vi = MCL_GUIDE_REP_VENDORS[fid]
@@ -327,7 +363,7 @@ hookFrame:SetScript("OnEvent", function()
                     result.currentText  = L["Renown"] .. " " .. current
                     result.requiredText = L["Renown"] .. " " .. required
                     result.isMet        = current >= required
-
+                    
                     result.progressCur = math.min(current, required)
                     result.progressMax = required
                 else
@@ -355,13 +391,15 @@ hookFrame:SetScript("OnEvent", function()
                     result.requiredText = repInfo.levelName or STANDING_LABELS[reqId] or L["Exalted"]
                     result.isMet = (data.standingId or 0) >= reqId
 
+                    
+                    
                     local curStanding = data.standingId or 1
                     local partial = 0
                     if data.max and data.max > 0 then
                         partial = data.current / data.max
                     end
                     result.progressCur = math.min(curStanding - 1 + partial, reqId - 1)
-                    result.progressMax = reqId - 1
+                    result.progressMax = reqId - 1  
                 else
                     result.currentText  = L["Not discovered"]
                     result.requiredText = repInfo.levelName or L["Exalted"]

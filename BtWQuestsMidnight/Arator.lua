@@ -430,20 +430,20 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.RegretsOfThePast,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     },
 })
 

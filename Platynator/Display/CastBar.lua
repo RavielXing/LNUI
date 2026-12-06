@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.CastBarMixin = {}
@@ -6,11 +6,11 @@ addonTable.Display.CastBarMixin = {}
 local GetInterruptSpell = addonTable.Display.Utilities.GetInterruptSpellPriority
 
 function addonTable.Display.CastBarMixin:PostInit()
-  if self.details.background.applyColor then
+  if self.details.background.applyColor then 
     self.modColors = addonTable.Display.Utilities.TintAutoColors(self.details.autoColors, self.details.background.color)
   end
 
-  self.showInterruptMarker = self.interruptMarker.active
+  self.showInterruptMarker = self.interruptMarker.active and not addonTable.Constants.IsMidnightNext
 end
 
 function addonTable.Display.CastBarMixin:SetUnit(unit)

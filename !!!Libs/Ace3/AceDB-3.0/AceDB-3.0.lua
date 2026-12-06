@@ -1,11 +1,56 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local ACEDB_MAJOR, ACEDB_MINOR = "AceDB-3.0", 40
 local AceDB = LibStub:NewLibrary(ACEDB_MAJOR, ACEDB_MINOR)
 
-if not AceDB then return end
+if not AceDB then return end 
+
 
 local type, pairs, next, error = type, pairs, next, error
 local setmetatable, rawset, rawget = setmetatable, rawset, rawget
 local strlenutf8 = strlenutf8
+
 
 local _G = _G
 
@@ -17,12 +62,17 @@ local CallbackDummy = { Fire = function() end }
 
 local DBObjectLib = {}
 
+
+
+
+
+
 local function copyTable(src, dest)
 	if type(dest) ~= "table" then dest = {} end
 	if type(src) == "table" then
 		for k,v in pairs(src) do
 			if type(v) == "table" then
-
+				
 				v = copyTable(v, dest[k])
 			end
 			dest[k] = v
@@ -31,14 +81,20 @@ local function copyTable(src, dest)
 	return dest
 end
 
-local function copyDefaults(dest, src)
 
+
+
+
+
+local function copyDefaults(dest, src)
+	
+	
 	for k, v in pairs(src) do
 		if k == "*" or k == "**" then
 			if type(v) == "table" then
-
+				
 				local mt = {
-
+					
 					__index = function(t,k2)
 							if k2 == nil then return nil end
 							local tbl = {}
@@ -48,14 +104,14 @@ local function copyDefaults(dest, src)
 						end,
 				}
 				setmetatable(dest, mt)
-
+				
 				for dk, dv in pairs(dest) do
 					if not rawget(src, dk) and type(dv) == "table" then
 						copyDefaults(dv, v)
 					end
 				end
 			else
-
+				
 				local mt = {__index = function(t,k2) return k2~=nil and v or nil end}
 				setmetatable(dest, mt)
 			end
@@ -75,31 +131,32 @@ local function copyDefaults(dest, src)
 	end
 end
 
+
 local function removeDefaults(db, defaults, blocker)
-
+	
 	setmetatable(db, nil)
-
+	
 	for k,v in pairs(defaults) do
 		if k == "*" or k == "**" then
 			if type(v) == "table" then
-
+				
 				for key, value in pairs(db) do
 					if type(value) == "table" then
-
+						
 						if defaults[key] == nil and (not blocker or blocker[key] == nil) then
 							removeDefaults(value, v)
-
+							
 							if next(value) == nil then
 								db[key] = nil
 							end
-
+						
 						elseif k == "**" then
 							removeDefaults(value, v, defaults[key])
 						end
 					end
 				end
 			elseif k == "*" then
-
+				
 				for key, value in pairs(db) do
 					if defaults[key] == nil and v == value then
 						db[key] = nil
@@ -107,19 +164,20 @@ local function removeDefaults(db, defaults, blocker)
 				end
 			end
 		elseif type(v) == "table" and type(db[k]) == "table" then
-
+			
 			removeDefaults(db[k], v, blocker and blocker[k])
 			if next(db[k]) == nil then
 				db[k] = nil
 			end
 		else
-
+			
 			if db[k] == defaults[k] and (not blocker or blocker[k] == nil) then
 				db[k] = nil
 			end
 		end
 	end
 end
+
 
 local function initSection(db, section, svstore, key, defaults)
 	local sv = rawget(db, "sv")
@@ -141,6 +199,7 @@ local function initSection(db, section, svstore, key, defaults)
 	return tableCreated, tbl
 end
 
+
 local dbmt = {
 	__index = function(t, section)
 			local keys = rawget(t, "keys")
@@ -152,7 +211,7 @@ local dbmt = {
 				if section == "profile" then
 					local new = initSection(t, section, "profiles", key, defaults)
 					if new then
-
+						
 						t.callbacks:Fire("OnNewProfile", t, key)
 					end
 				elseif section == "profiles" then
@@ -224,22 +283,26 @@ do
 
 	local regionTable = { "US", "KR", "EU", "TW", "CN" }
 	local regionName = GetCurrentRegionName()
-	if regionName and regionName == "" then regionName = nil end
+	if regionName and regionName == "" then regionName = nil end 
 	local regionKey = regionTable[GetCurrentRegion()] or regionName or "TR"
 
 	factionrealmKey = factionKey .. " - " .. realmKey
 	factionrealmregionKey = factionrealmKey .. " - " .. regionKey
 end
 
-local function initdb(sv, defaults, defaultProfile, olddb, parent)
 
+local function initdb(sv, defaults, defaultProfile, olddb, parent)
+	
+
+	
 	if defaultProfile == true then defaultProfile = "Default" end
 
 	local profileKey
 	if not parent then
-
+		
 		if not sv.profileKeys then sv.profileKeys = {} end
 
+		
 		if sv.profileKeys[charKey] then
 			if type(sv.profileKeys[charKey]) ~= "string" then
 				sv.profileKeys[charKey] = defaultProfile or charKey
@@ -251,16 +314,22 @@ local function initdb(sv, defaults, defaultProfile, olddb, parent)
 			end
 		end
 
+		
 		profileKey = sv.profileKeys[charKey] or defaultProfile or charKey
 
+		
 		sv.profileKeys[charKey] = profileKey
 	else
-
+		
 		profileKey = parent.keys.profile or defaultProfile or charKey
 
+		
 		sv.profileKeys = nil
 	end
 
+	
+	
+	
 	local keyTbl= {
 		["char"] = charKey,
 		["realm"] = realmKey,
@@ -277,39 +346,50 @@ local function initdb(sv, defaults, defaultProfile, olddb, parent)
 
 	validateDefaults(defaults, keyTbl, 1)
 
+	
+	
 	if olddb then
 		for k,v in pairs(olddb) do if not preserve_keys[k] then olddb[k] = nil end end
 	end
 
+	
 	local db = setmetatable(olddb or {}, dbmt)
 
 	if not rawget(db, "callbacks") then
-
+		
 		if not CallbackHandler then CallbackHandler = LibStub:GetLibrary("CallbackHandler-1.0", true) end
 		db.callbacks = CallbackHandler and CallbackHandler:New(db) or CallbackDummy
 	end
+
+	
+	
 
 	if not parent then
 		for name, func in pairs(DBObjectLib) do
 			db[name] = func
 		end
 	else
-
+		
 		db.RegisterDefaults = DBObjectLib.RegisterDefaults
 		db.ResetProfile = DBObjectLib.ResetProfile
 	end
 
+	
 	db.profiles = sv.profiles
 	db.keys = keyTbl
 	db.sv = sv
-
+	
 	db.defaults = defaults
 	db.parent = parent
 
+	
 	AceDB.db_registry[db] = true
 
 	return db
 end
+
+
+
 
 local function logoutHandler(frame, event)
 	if event == "PLAYER_LOGOUT" then
@@ -317,10 +397,12 @@ local function logoutHandler(frame, event)
 			db.callbacks:Fire("OnDatabaseShutdown", db)
 			db:RegisterDefaults(nil)
 
+			
 			local sv = rawget(db, "sv")
 			for section in pairs(rawget(db, "keys")) do
 				if rawget(sv, section) then
-
+					
+					
 					if section ~= "global" and (section ~= "profiles" or rawget(db, "parent")) then
 						for key in pairs(sv[section]) do
 							if not next(sv[section][key]) then
@@ -335,16 +417,19 @@ local function logoutHandler(frame, event)
 			end
 		end
 
+		
+		
 		for db in pairs(AceDB.db_registry) do
 			local sv = rawget(db, "sv")
 			local namespaces = rawget(sv, "namespaces")
 			if namespaces then
 				for name in pairs(namespaces) do
-
+					
 					if namespaces[name].profiles and not next(namespaces[name].profiles) then
 						namespaces[name].profiles = nil
 					end
 
+					
 					if not next(namespaces[name]) then
 						namespaces[name] = nil
 					end
@@ -357,6 +442,14 @@ end
 AceDB.frame:RegisterEvent("PLAYER_LOGOUT")
 AceDB.frame:SetScript("OnEvent", logoutHandler)
 
+
+
+
+
+
+
+
+
 function DBObjectLib:RegisterDefaults(defaults)
 	if defaults and type(defaults) ~= "table" then
 		error(("Usage: AceDBObject:RegisterDefaults(defaults): 'defaults' - table or nil expected, got %q."):format(type(defaults)), 2)
@@ -364,6 +457,7 @@ function DBObjectLib:RegisterDefaults(defaults)
 
 	validateDefaults(defaults, self.keys)
 
+	
 	if self.defaults then
 		for section,key in pairs(self.keys) do
 			if self.defaults[section] and rawget(self, section) then
@@ -372,8 +466,10 @@ function DBObjectLib:RegisterDefaults(defaults)
 		end
 	end
 
+	
 	self.defaults = defaults
 
+	
 	if defaults then
 		for section,key in pairs(self.keys) do
 			if defaults[section] and rawget(self, section) then
@@ -382,6 +478,9 @@ function DBObjectLib:RegisterDefaults(defaults)
 		end
 	end
 end
+
+
+
 
 function DBObjectLib:SetProfile(name)
 	if type(name) ~= "string" then
@@ -393,39 +492,49 @@ function DBObjectLib:SetProfile(name)
 		end
 	end
 
+	
 	if name == self.keys.profile then return end
 
 	local oldProfile = self.profile
 	local defaults = self.defaults and self.defaults.profile
 
+	
 	self.callbacks:Fire("OnProfileShutdown", self)
 
 	if oldProfile and defaults then
-
+		
 		removeDefaults(oldProfile, defaults)
 	end
 
 	self.profile = nil
 	self.keys["profile"] = name
 
+	
+	
 	if self.sv.profileKeys then
 		self.sv.profileKeys[charKey] = name
 	end
 
+	
 	if self.children then
 		for _, db in pairs(self.children) do
 			DBObjectLib.SetProfile(db, name)
 		end
 	end
 
+	
 	self.callbacks:Fire("OnProfileChanged", self, name)
 end
+
+
+
 
 function DBObjectLib:GetProfiles(tbl)
 	if tbl and type(tbl) ~= "table" then
 		error(("Usage: AceDBObject:GetProfiles(tbl): 'tbl' - table or nil expected, got %q."):format(type(tbl)), 2)
 	end
 
+	
 	if tbl then
 		for k,v in pairs(tbl) do tbl[k] = nil end
 	else
@@ -441,6 +550,7 @@ function DBObjectLib:GetProfiles(tbl)
 		if curProfile and profileKey == curProfile then curProfile = nil end
 	end
 
+	
 	if curProfile then
 		i = i + 1
 		tbl[i] = curProfile
@@ -449,9 +559,13 @@ function DBObjectLib:GetProfiles(tbl)
 	return tbl, i
 end
 
+
 function DBObjectLib:GetCurrentProfile()
 	return self.keys.profile
 end
+
+
+
 
 function DBObjectLib:DeleteProfile(name, silent)
 	if type(name) ~= "string" then
@@ -468,22 +582,25 @@ function DBObjectLib:DeleteProfile(name, silent)
 
 	self.profiles[name] = nil
 
+	
 	if self.children then
 		for _, db in pairs(self.children) do
 			DBObjectLib.DeleteProfile(db, name, true)
 		end
 	end
 
+	
 	if self.sv.namespaces then
 		for nsname, data in pairs(self.sv.namespaces) do
 			if self.children and self.children[nsname] then
-
+				
 			elseif data.profiles then
 				data.profiles[name] = nil
 			end
 		end
 	end
 
+	
 	if self.sv.profileKeys then
 		for key, profile in pairs(self.sv.profileKeys) do
 			if profile == name then
@@ -492,8 +609,13 @@ function DBObjectLib:DeleteProfile(name, silent)
 		end
 	end
 
+	
 	self.callbacks:Fire("OnProfileDeleted", self, name)
 end
+
+
+
+
 
 function DBObjectLib:CopyProfile(name, silent)
 	if type(name) ~= "string" then
@@ -508,6 +630,7 @@ function DBObjectLib:CopyProfile(name, silent)
 		error(("Cannot copy profile %q as it does not exist."):format(name), 2)
 	end
 
+	
 	DBObjectLib.ResetProfile(self, nil, true)
 
 	local profile = self.profile
@@ -515,27 +638,33 @@ function DBObjectLib:CopyProfile(name, silent)
 
 	copyTable(source, profile)
 
+	
 	if self.children then
 		for _, db in pairs(self.children) do
 			DBObjectLib.CopyProfile(db, name, true)
 		end
 	end
 
+	
 	if self.sv.namespaces then
 		for nsname, data in pairs(self.sv.namespaces) do
 			if self.children and self.children[nsname] then
-
+				
 			elseif data.profiles then
-
+				
 				data.profiles[self.keys.profile] = {}
-
+				
 				copyTable(data.profiles[name], data.profiles[self.keys.profile])
 			end
 		end
 	end
 
+	
 	self.callbacks:Fire("OnProfileCopied", self, name)
 end
+
+
+
 
 function DBObjectLib:ResetProfile(noChildren, noCallbacks)
 	local profile = self.profile
@@ -549,27 +678,33 @@ function DBObjectLib:ResetProfile(noChildren, noCallbacks)
 		copyDefaults(profile, defaults)
 	end
 
+	
 	if self.children and not noChildren then
 		for _, db in pairs(self.children) do
 			DBObjectLib.ResetProfile(db, nil, noCallbacks)
 		end
 	end
 
+	
 	if self.sv.namespaces and not noChildren then
 		for nsname, data in pairs(self.sv.namespaces) do
 			if self.children and self.children[nsname] then
-
+				
 			elseif data.profiles then
-
+				
 				data.profiles[self.keys.profile] = nil
 			end
 		end
 	end
 
+	
 	if not noCallbacks then
 		self.callbacks:Fire("OnProfileReset", self)
 	end
 end
+
+
+
 
 function DBObjectLib:ResetDB(defaultProfile)
 	if defaultProfile and type(defaultProfile) ~= "string" and defaultProfile ~= true then
@@ -583,6 +718,7 @@ function DBObjectLib:ResetDB(defaultProfile)
 
 	initdb(sv, self.defaults, defaultProfile, self)
 
+	
 	if self.children then
 		if not sv.namespaces then sv.namespaces = {} end
 		for name, db in pairs(self.children) do
@@ -591,12 +727,18 @@ function DBObjectLib:ResetDB(defaultProfile)
 		end
 	end
 
+	
 	self.callbacks:Fire("OnDatabaseReset", self)
-
+	
 	self.callbacks:Fire("OnProfileChanged", self, self.keys["profile"])
 
 	return self
 end
+
+
+
+
+
 
 function DBObjectLib:RegisterNamespace(name, defaults)
 	if type(name) ~= "string" then
@@ -622,6 +764,12 @@ function DBObjectLib:RegisterNamespace(name, defaults)
 	return newDB
 end
 
+
+
+
+
+
+
 function DBObjectLib:GetNamespace(name, silent)
 	if type(name) ~= "string" then
 		error(("Usage: AceDBObject:GetNamespace(name): 'name' - string expected, got %q."):format(type(name)), 2)
@@ -632,6 +780,28 @@ function DBObjectLib:GetNamespace(name, silent)
 	if not self.children then self.children = {} end
 	return self.children[name]
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function AceDB:New(tbl, defaults, defaultProfile)
 	if type(tbl) == "string" then
@@ -664,6 +834,7 @@ function AceDB:New(tbl, defaults, defaultProfile)
 
 	return initdb(tbl, defaults, defaultProfile)
 end
+
 
 for db in pairs(AceDB.db_registry) do
 	if not db.parent then

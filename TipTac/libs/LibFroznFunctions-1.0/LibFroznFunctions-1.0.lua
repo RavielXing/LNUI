@@ -2678,7 +2678,11 @@ end
 function LibFroznFunctions:GetTooltipInfo(functionName, ...)
 
 	if (C_TooltipInfo) and (type(C_TooltipInfo[functionName]) == "function") then
-		local tooltipData = C_TooltipInfo[functionName](...);
+		local success, tooltipData = pcall(C_TooltipInfo[functionName], ...);
+
+		if (not success) then
+			return nil;
+		end
 
 		return tooltipData;
 	end

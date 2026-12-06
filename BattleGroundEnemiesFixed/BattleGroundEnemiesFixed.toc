@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r BattleGroundEnemiesFixed
 ## Title-zhCN:|cff19CCF9[老农整合包]|r PVP战场框体
 ## Title-zhTW:|cff19CCF9[老農整合包]|r PVP戰場框體
@@ -8,7 +8,7 @@
 ## Category: PVP相关
 ## Category-zhCN: PVP相关
 ## Category-zhTW: PVP相關
-## Version: 12.1.5.10
+## Version: 12.1.7
 ## Author: RBGDEV
 ## Notes: Credit to BattleGroundEnemies for the original code, author: Bullsei
 ## SavedVariables: BattleGroundEnemiesDB

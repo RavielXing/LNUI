@@ -7,21 +7,21 @@ local DB = KeystoneLoot.DB;
 local Query = KeystoneLoot.Query;
 local Character = KeystoneLoot.Character;
 
-local itemChest;
+local itemChest; 
 
 local OTHER_SLOT = 14;
 
 local MIRROR_ITEMS = {
-    [249806] = 260235
+    [249806] = 260235 
 };
 
 local EXCLUDED_ITEMS = {
-    [151299] = true,
-    [260235] = true,
-    [258045] = true,
-    [281227] = true,
-    [275937] = true,
-    [275938] = true,
+    [151299] = true, 
+    [260235] = true, 
+    [258045] = true, 
+    [281227] = true, 
+    [275937] = true, 
+    [275938] = true, 
 };
 
 local function MatchesSpec(item, classId, specId)
@@ -162,6 +162,7 @@ function Voidcore:OnBonusRoll(itemId)
         return;
     end
 
+    
     local candidates = self:GetSourceItems(chestItemId, Character:GetLootSpecId());
 
     for _, candidateId in ipairs(candidates) do

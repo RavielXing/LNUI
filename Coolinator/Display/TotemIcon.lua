@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.TotemIconMixin = {}
@@ -84,7 +84,7 @@ function addonTable.Display.TotemIconMixin:UpdateTotem()
     return
   end
   self:Show()
-  local _, _, _, _, icon, spellID = GetTotemInfo(index)
+  local _, _, _, _, icon, _, spellID = GetTotemInfo(index)
   self.overrideTooltip = spellID
   self.Icon:SetTexture(icon)
   self.BaseCooldown:SetCooldownFromDurationObject(duration)

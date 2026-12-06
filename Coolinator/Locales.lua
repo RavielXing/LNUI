@@ -1,3 +1,4 @@
+
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -5,7 +6,7 @@ local Locales = {
   zhCN = {},
 }
 
-COOLINATOR_LOCALES = Locales
+addonTable.AllLocales = Locales
 
 local L = Locales.enUS
 
@@ -110,6 +111,7 @@ L["MAIN_HAND"] = "Main Hand"
 L["OFF_HAND"] = "Off Hand"
 L["RANGED"] = "Ranged"
 L["INSERT"] = "Insert"
+L["REPLACE"] = "Replace"
 L["CHOOSE_AURA"] = "Choose Aura"
 L["CHOOSE_ABILITY"] = "Choose Ability"
 L["CHOOSE_POTION_EFFECT"] = "Choose Potion Effect"
@@ -135,6 +137,8 @@ L["GROW_FROM"] = "Grow from"
 L["STYLE"] = "Style"
 L["BLIZZARD"] = "Blizzard"
 L["SQUARE"] = "Square"
+L["ACTION_BAR_BLIZZARD"] = "Action Bar (Blizzard)"
+L["ACTION_BAR_SQUARE"] = "Action Bar (Square)"
 L["REVERSE"] = "Reverse"
 L["SWIPE_COLOR"] = "Swipe color"
 L["CENTER_HORIZONTAL"] = "Center Horizontal"
@@ -205,7 +209,9 @@ L["TOTAL"] = "Total"
 L["USE_PERCENTAGE"] = "Use percentage"
 L["NOTHING"] = "Nothing"
 L["DESATURATE"] = "Desaturate"
+L["COLOR_TINT"] = "Color tint"
 L["HIDE"] = "Hide"
+L["TINT_COLOR"] = "Tint color"
 L["WHEN_ON_COOLDOWN"] = "When on cooldown"
 L["WHEN_READY"] = "When ready"
 L["WHEN_MISSING_RESOURCES"] = "When missing resources"
@@ -226,6 +232,11 @@ L["ROTATE"] = "Rotate"
 L["ONLY_SHOW_FOR_AURAS_FROM_YOU"] = "Only show for auras from you"
 L["SHOW_HARMFUL_TYPE_BORDER"] = "Show harmful type border"
 L["INDEX"] = "Index"
+L["COST_OVERLAY_COLOR"] = "Cost overlay color"
+L["SELECT"] = "Select"
+L["TICKS"] = "Ticks"
+L["SPELL_COST_X"] = "Spell cost %d"
+L["STACK_COSTS"] = "Stack costs"
 
 L["SETTING_CHANGED_THAT_REQUIRES_A_RELOAD"] = "Setting changed that requires a reload."
 
@@ -269,6 +280,7 @@ L["ESSENTIAL"] = "Essential"
 L["DEFAULT"] = "Default"
 L["UTILITY"] = "Utility"
 L["AURAS"] = "Auras"
+L["AURA_STACKS"] = "Aura Stacks"
 L["PRESET"] = "Preset"
 L["AURA_BARS"] = "Auras Bars"
 L["CREATE_PRESET"] = "Create Preset"
@@ -311,6 +323,12 @@ L["HIDE"] = "Hide"
 L["FADE"] = "Fade"
 L["SHAPESHIFT"] = "Shapeshift"
 
+L["ACTION_BAR"] = "Action Bar"
+L["ACTION_BAR_WIDGETS"] = "Action bar widgets"
+L["CURRENTLY_ASSIGNED_AURA"] = "<Currently Assigned Aura>"
+
+L["COOLINATOR_AURA_CHANGES_DIDNT_APPLY"] = "Coolinator aura changes didn't apply (in combat)"
+
 L["THANKS_FOR_USING_COOLINATOR_DONATE"] = "Thanks for using Coolinator. Consider donating to support development"
 
 local L = Locales.zhTW
@@ -324,6 +342,7 @@ L["ADD"] = "新增"
 L["ADD_ID"] = "新增 ID"
 L["ALIGN_X"] = "對齊%s"
 L["ALIGNMENT"] = "對齊方式"
+
 L["APPLICATIONS"] = "Applications"
 L["ARCANE_FLURRY"] = "秘法亂舞"
 L["ARE_YOU_SURE_CLEAR_ANCHORS"] = "確認要清除定位點嗎？"
@@ -356,8 +375,11 @@ L["CENTER"] = "置中"
 L["CENTER_HORIZONTAL"] = "水平置中"
 L["CENTER_VERTICAL"] = "垂直置中"
 L["CHANNELING"] = "引導中"
+
 L["CHARGED_BORDER_COLOR"] = "Charged border color"
+
 L["CHARGED_FOREGROUND_COLOR"] = "Charged foreground color"
+
 L["CHARGES"] = "Charges"
 L["CHOOSE_A_NEW_DESIGN_NAME"] = "輸入新設計名稱"
 L["CHOOSE_ABILITY"] = "選擇技能"
@@ -430,7 +452,9 @@ L["GLOW_COLOR"] = "發光顏色"
 L["GROUP"] = "群組"
 L["GROW_FROM"] = "增長方向"
 L["HAS_TARGET"] = "有目標時"
+
 L["HAS_TARGET_ASSIST"] = "Has Target (Assist)"
+
 L["HAS_TARGET_ATTACK"] = "Has Target (Attack)"
 L["HEIGHT"] = "高度"
 L["HIDE"] = "隱藏"
@@ -463,6 +487,7 @@ L["MAELSTROM_WEAPON"] = "漩渦武器"
 L["MAIN_HAND"] = "主手"
 L["MAKE_NEW"] = "新建"
 L["MARCHING_ANTS_GLOW"] = "虛線發光"
+
 L["MAX"] = "Max"
 L["MISSING_DESIGN_X"] = "\"%s\" 設計不存在"
 L["MOUNT"] = "坐騎"
@@ -472,12 +497,16 @@ L["NEW_DESIGN"] = "新設計"
 L["NEW_PROFILE_BLANK"] = "新設定（空白）"
 L["NEW_PROFILE_CLONE"] = "新設定（複製目前）"
 L["NO_TARGET"] = "無目標"
+
 L["NO_TARGET_ASSIST"] = "No Target (Assist)"
+
 L["NO_TARGET_ATTACK"] = "No Target (Attack)"
 L["NONE"] = "無"
 L["NONE_SET"] = "未設定"
+
 L["NOTHING"] = "Nothing"
 L["NOTHING_IN_SLOT"] = "格子為空"
+
 L["NUMBER_PAD_X"] = "N%s"
 L["OFF_HAND"] = "副手"
 L["OFF_MOUNT"] = "不在坐騎上"
@@ -499,7 +528,9 @@ L["PROFILE"] = "設定檔"
 L["PROFILES"] = "設定檔"
 L["PVP"] = "PvP"
 L["RAID"] = "團隊副本"
+
 L["RANGE_CHECKING"] = "Range checking"
+
 L["RANGED"] = "Ranged"
 L["READY_BORDER_COLOR"] = "準備就緒的邊框顏色"
 L["READY_FOREGROUND_COLOR"] = "準備就緒的前景顏色"
@@ -510,6 +541,7 @@ L["RESTED"] = "休息狀態"
 L["REVERSE"] = "反轉"
 L["REVERSE_GLOW"] = "反向發光"
 L["RIGHT"] = "右"
+
 L["ROTATE"] = "Rotate"
 L["SAFE"] = "安全"
 L["SAFE_COLOR"] = "安全顏色"
@@ -524,6 +556,7 @@ L["SHOW_GCD_SWIPE"] = "顯示公共冷卻動畫"
 L["SHOW_ICON"] = "顯示圖示"
 L["SHOW_KEYBINDINGS"] = "顯示快捷鍵"
 L["SHOW_OUTLINE"] = "顯示邊框"
+
 L["SHOW_PANDEMIC"] = "Show pandemic"
 L["SHOW_SHADOW"] = "顯示陰影"
 L["SHOW_SWIPE"] = "顯示過渡動畫"
@@ -540,6 +573,7 @@ L["SLASH_REGEN_HELP"] = "在目前角色上套用你的設計重新開始"
 L["SLASH_RESET"] = "重置"
 L["SLASH_RESET_HELP"] = "重置所有 Coolinator 的設定檔，然後重新載入。"
 L["SLASH_UNKNOWN_COMMAND"] = "未知指令 '%s'"
+
 L["SPACER"] = "Spacer"
 L["SPEC_MISMATCH_IN_BLIZZARD_CDM"] = "暴雪冷卻管理器中的專精資料不符"
 L["SPELL_RANK"] = "法術等級"
@@ -550,6 +584,7 @@ L["STACKS_PIPS"] = "疊層 (點狀)"
 L["START"] = "起始"
 L["STATIC_GLOW"] = "靜態發光"
 L["STYLE"] = "樣式"
+
 L["SWING"] = "Swing"
 L["SWIPE_COLOR"] = "過渡動畫顏色"
 L["TARGET"] = "目標"
@@ -588,6 +623,7 @@ L["WHEN_READY"] = "準備就緒時"
 L["WIDTH"] = "寬度"
 L["WIDTH_RESTRICTION"] = "寬度限制"
 L["WORLD"] = "世界"
+
 
 local L = Locales.zhCN
 L["ABILITY"] = "技能"

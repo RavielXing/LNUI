@@ -49,6 +49,7 @@ function KeystoneLootEntryFrameMixin:Init(index, instance, lootTable, isLastEntr
     self.Background:SetShown(index % 2 == 0);
     self.Divider:SetShown(not isLastEntry);
 
+    
     if (#lootTable == 0) then
         self.Text:SetTextColor(GRAY_FONT_COLOR:GetRGB());
         self.Text:SetAlpha(0.8);
@@ -61,13 +62,14 @@ function KeystoneLootEntryFrameMixin:Init(index, instance, lootTable, isLastEntr
         self.DungeonBG:SetDesaturated(false);
     end
 
-    local wideMode = DB:Get("settings.wideMode");
-    local numSlots = wideMode and 12 or 6;
+    local width = DB:Get("settings.windowWidth");
+    local numSlots = 6 + (width - 500) / 38;
 
-    self:SetWidth(wideMode and 714 or 486);
-    self.IconScrollBox:SetWidth(wideMode and 458 or 230);
-    self.Divider:SetWidth(wideMode and 688 or 460);
+    self:SetWidth(width - 14);
+    self.IconScrollBox:SetWidth(width - 270);
+    self.Divider:SetWidth(width - 40);
 
+    
     local dataProvider = CreateDataProvider();
     for i = #lootTable, numSlots - 1 do
         table.insert(lootTable, { itemId = 0 });

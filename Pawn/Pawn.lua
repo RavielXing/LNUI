@@ -1,18 +1,31 @@
 ﻿
-PawnVersion = 2.1411
 
-local PawnVgerCoreVersionRequired = 1.24
+
+
+
+
+
+
+
+PawnVersion = 2.1412
+
+
+
+
 
 local PawnEpsilon = 0.0000000001
 local PawnInfinity = 1.79769313E308
 
+
 local PawnIsInitialized
+
+
 
 local PawnIncompatibilitiesDetected =
 {
 	Count = 0,
 	ShownWarning = false,
-	AddOns = { },
+	AddOns = { }, 
 }
 
 local PawnIncompatibleAddons =
@@ -20,37 +33,58 @@ local PawnIncompatibleAddons =
 	["ClassCodex"] = "Class Codex",
 	["CombatNumbersSeparator"] = "Combat Numbers Separator",
 	["FreeUI"] = "FreeUI",
-	["SpellPowerCoefficients"] = "SpellPowerCoefficients",
 }
+
 
 PawnPrivateTooltipName = "PawnPrivateTooltip1"
 
+
+
+
+
+
 local PawnItemCache
-local PawnItemCacheMaxSize = 300
-local PawnItemCacheCanAssumeComplete = VgerCore.IsForever or VgerCore.IsDraenorOrLater
+local PawnItemCacheMaxSize = 300 
+local PawnItemCacheCanAssumeComplete = PawnCore.IsForever or PawnCore.IsDraenorOrLater
 
 local PawnScaleTotals = { }
+
+
+
+
+
+
+
 
 PawnScaleBestGems = { }
 
 PawnPlayerFullName = nil
 
+
 local PawnEnchantedAnnotationFormat, PawnUnenchantedAnnotationFormat, PawnNoValueAnnotationFormat
+
+
+
 
 PawnScaleProviders = { }
 local PawnScaleProvidersInitialized
 
+
+
 local PawnThirdPartyBags = { }
 PawnIsAThirdPartyBagRegistered = false
+
+
 
 local PawnThirdPartyTooltips = { }
 PawnIsAThirdPartyTooltipRegistered = false
 
+
 local PawnCurrentScaleVersion = 1
 
-local PawnTooltipAnnotation = " " .. PawnDiamondTexture
+local PawnTooltipAnnotation = " " .. PawnDiamondTexture 
 
-local PawnScaleColorDarkFactor = 0.75
+local PawnScaleColorDarkFactor = 0.75 
 
 PawnButtonPositionHidden = 0
 PawnButtonPositionLeft = 1
@@ -61,7 +95,8 @@ PawnImportScaleResultAlreadyExists = 2
 PawnImportScaleResultTagError = 3
 
 PawnIgnoreStatValue = -1000000
-PawnBigUpgradeThreshold = 100
+PawnBigUpgradeThreshold = 100 
+
 
 local PawnItemEquipLocToSlot1 =
 {
@@ -89,7 +124,8 @@ local PawnItemEquipLocToSlot1 =
 	INVTYPE_HOLDABLE = 17,
 	INVTYPE_TABARD = 19,
 }
-if VgerCore.RangedSlotExists then
+
+if PawnCore.RangedSlotExists then
 	PawnItemEquipLocToSlot1.INVTYPE_RANGED = 18
 	PawnItemEquipLocToSlot1.INVTYPE_RANGEDRIGHT = 18
 	PawnItemEquipLocToSlot1.INVTYPE_RELIC = 18
@@ -103,7 +139,7 @@ local PawnItemEquipLocToSlot2 =
 }
 
 local PawnReforgeableStats = { "CritRating", "DodgeRating", "ExpertiseRating", "HasteRating", "HitRating", "MasteryRating", "ParryRating", "Spirit" }
-local PawnStatFriendlyNames =
+local PawnStatFriendlyNames = 
 {
 	["CritRating"] = ITEM_MOD_CRIT_RATING_SHORT,
 	["DodgeRating"] = ITEM_MOD_DODGE_RATING_SHORT,
@@ -115,10 +151,18 @@ local PawnStatFriendlyNames =
 	["Spirit"] = ITEM_MOD_SPIRIT_SHORT,
 }
 
+
+
 local PercentageHackLocale = GetLocale()
-local NeedsPercentageHack = VgerCore.IsForever and (PercentageHackLocale == "deDE" or PercentageHackLocale == "esES" or PercentageHackLocale == "ptBR")
+local NeedsPercentageHack = PawnCore.IsForever and (PercentageHackLocale == "deDE" or PercentageHackLocale == "esES" or PercentageHackLocale == "ptBR")
+
 
 local _
+
+
+
+
+
 
 function PawnOnEvent(Event, arg1, arg2, ...)
 	if Event == "UNIT_INVENTORY_CHANGED" and arg1 == "player" then
@@ -143,6 +187,7 @@ function PawnOnEvent(Event, arg1, arg2, ...)
 	end
 end
 
+
 local function PawnSetTooltipBorderColor(Tooltip, r, g, b, a)
 	local Fallback = true
 	if PawnIsAThirdPartyTooltipRegistered then
@@ -160,17 +205,14 @@ local function PawnSetTooltipBorderColor(Tooltip, r, g, b, a)
 	end
 end
 
+
 function PawnInitialize()
+	
 	if PawnIsInitialized then return end
 
 	local _
 
-	if (not VgerCore) or (not VgerCore.Version) or (VgerCore.Version < PawnVgerCoreVersionRequired) then
-		if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cfffe8460" .. PawnLocal.NeedNewerVgerCoreMessage) end
-		SetBasicMessageDialogText(PawnLocal.NeedNewerVgerCoreMessage)
-		return
-	end
-
+	
 	local CurrentLocale = GetLocale()
 	local CurrentLocaleIsSupported
 	local LanguageList = PawnLocalizedLanguages
@@ -181,20 +223,26 @@ function PawnInitialize()
 		end
 	end
 	if not CurrentLocaleIsSupported then
+		
 		local WrongLocaleMessage = "Sorry, this version of Pawn is for English, French, German, Italian, Korean, Portuguese, Russian, Spanish, Simplified Chinese, and Traditional Chinese only."
-		VgerCore.Message(VgerCore.Color.Salmon .. WrongLocaleMessage)
+		PawnCore.Message(PawnCore.Color.Salmon .. WrongLocaleMessage)
 		SetBasicMessageDialogText(WrongLocaleMessage)
 	end
 
+	
 	SLASH_PAWN1 = "/pawn"
 	SlashCmdList["PAWN"] = PawnCommand
 
+	
+	
 	PawnInitializeOptions()
 
-	PawnSetDefaultKeybindings()
-
+	
 	PawnUI_InventoryPawnButton_Move()
 
+	
+
+	
 	hooksecurefunc("DeleteCursorItem",
 		function()
 			PawnOnItemLost(PawnLastCursorItemLink)
@@ -204,7 +252,11 @@ function PawnInitialize()
 			if Index == 0 then PawnOnItemLost(PawnLastCursorItemLink) end
 		end)
 
-	if not (VgerCore.IsBattleOrLater or VgerCore.IsForever) then
+	
+	
+	if not (PawnCore.IsBattleOrLater or PawnCore.IsForever) then
+		
+		
 		hooksecurefunc(GameTooltip, "SetAuctionItem", function(_, ...) PawnUpdateTooltip("GameTooltip", "SetAuctionItem", ...) end)
 		hooksecurefunc(GameTooltip, "SetAuctionSellItem", function(_, ...) PawnUpdateTooltip("GameTooltip", "SetAuctionSellItem", ...) end)
 	end
@@ -214,12 +266,15 @@ function PawnInitialize()
 	hooksecurefunc(GameTooltip, "SetBagItem", function() PawnUpdateTooltip("GameTooltip", "SetBagItem") end)
 	hooksecurefunc(GameTooltip, "SetBuybackItem", function() PawnUpdateTooltip("GameTooltip", "SetBuybackItem") end)
 	if GameTooltip.SetExistingSocketGem then
+		
 		hooksecurefunc(GameTooltip, "SetExistingSocketGem", function() PawnUpdateTooltip("GameTooltip", "SetExistingSocketGem") end)
 	end
 	if GameTooltip.SetGuildBankItem then
+		
 		hooksecurefunc(GameTooltip, "SetGuildBankItem", function() PawnUpdateTooltip("GameTooltip", "SetGuildBankItem") end)
 	end
 	if GameTooltip.SetHeirloomByItemID then
+		
 		hooksecurefunc(GameTooltip, "SetHeirloomByItemID", function() PawnUpdateTooltip("GameTooltip", "SetHeirloomByItemID") end)
 	end
 	hooksecurefunc(GameTooltip, "SetHyperlink", function(_, ...) PawnUpdateTooltip("GameTooltip", "SetHyperlink", ...) end)
@@ -233,6 +288,7 @@ function PawnInitialize()
 	hooksecurefunc(GameTooltip, "SetQuestLogItem", function() PawnUpdateTooltip("GameTooltip", "SetQuestLogItem") end)
 	hooksecurefunc(GameTooltip, "SetSendMailItem", function() PawnUpdateTooltip("GameTooltip", "SetSendMailItem") end)
 	if GameTooltip.SetSocketGem then
+		
 		hooksecurefunc(GameTooltip, "SetSocketGem", function() PawnUpdateTooltip("GameTooltip", "SetSocketGem") end)
 	end
 	hooksecurefunc(GameTooltip, "SetTradePlayerItem", function() PawnUpdateTooltip("GameTooltip", "SetTradePlayerItem") end)
@@ -266,8 +322,12 @@ function PawnInitialize()
 	hooksecurefunc(GameTooltip, "Hide",
 		function()
 			PawnLastHoveredItem = nil
+			
+			
 			if PawnCommon.ColorTooltipBorder then PawnSetTooltipBorderColor(GameTooltip, 1, 1, 1) end
 		end)
+
+	
 
 	hooksecurefunc("EmbeddedItemTooltip_SetItemByQuestReward",
 		function(self, QuestLogIndex, QuestID, ...)
@@ -275,16 +335,19 @@ function PawnInitialize()
 				local ItemName, ItemTexture = GetQuestLogRewardInfo(QuestLogIndex, QuestID)
 				if ItemName and ItemTexture then
 					PawnUpdateTooltip(self.Tooltip:GetName(), "SetQuestLogItem", "reward", QuestLogIndex, QuestID, ...)
-					self.Tooltip:Show()
+					self.Tooltip:Show() 
 				end
 			else
+				
 				local _, ItemLink = self.Tooltip:GetItem()
 				PawnLastHoveredItem = ItemLink
 			end
 		end)
 
+	
 	hooksecurefunc(ItemRefTooltip, "SetHyperlink",
 		function(_, ItemLink, ...)
+			
 			PawnAttachIconToTooltip(ItemRefTooltip, false, ItemLink)
 			if PawnGetHyperlinkType(ItemLink) ~= "item" then return end
 			PawnUpdateTooltip("ItemRefTooltip", "SetHyperlink", ItemLink, ...)
@@ -302,6 +365,7 @@ function PawnInitialize()
 			end
 		end)
 
+	
 	local LootRollClickHandler =
 		function(object, button)
 			if button == "RightButton" then
@@ -318,12 +382,17 @@ function PawnInitialize()
 	GroupLootFrame3:HookScript("OnShow", PawnUI_GroupLootFrame_OnShow)
 	GroupLootFrame4:HookScript("OnShow", PawnUI_GroupLootFrame_OnShow)
 
+	
+	
+	
 	if LootHistoryFrame then
 		hooksecurefunc("LootHistoryFrame_UpdateItemFrame", PawnUI_LootHistoryFrame_UpdateItemFrame)
 	end
 
+	
 	hooksecurefunc("LootWonAlertFrame_SetUp", PawnUI_LootWonAlertFrame_SetUp)
 
+	
 	if ShoppingTooltip1.SetCompareItem then
 		hooksecurefunc(ShoppingTooltip1, "SetCompareItem",
 			function()
@@ -349,6 +418,7 @@ function PawnInitialize()
 			end)
 	end
 
+	
 	if ShoppingTooltip1.ProcessInfo then
 		hooksecurefunc(ShoppingTooltip1, "ProcessInfo", function()
 			local _, ItemLink = TooltipUtil.GetDisplayedItem(ShoppingTooltip1)
@@ -360,82 +430,101 @@ function PawnInitialize()
 		end)
 	end
 
+	
 	if MultiTips then
-		VgerCore.HookInsecureFunction(ItemRefTooltip2, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ItemRefTooltip2", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ItemRefTooltip2, false, ItemLink) end)
-		VgerCore.HookInsecureFunction(ItemRefTooltip3, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ItemRefTooltip3", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ItemRefTooltip3, false, ItemLink) end)
-		VgerCore.HookInsecureFunction(ItemRefTooltip4, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ItemRefTooltip4", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ItemRefTooltip4, false, ItemLink) end)
-		VgerCore.HookInsecureFunction(ItemRefTooltip5, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ItemRefTooltip5", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ItemRefTooltip5, false, ItemLink) end)
+		PawnCore.HookInsecureFunction(ItemRefTooltip2, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ItemRefTooltip2", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ItemRefTooltip2, false, ItemLink) end)
+		PawnCore.HookInsecureFunction(ItemRefTooltip3, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ItemRefTooltip3", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ItemRefTooltip3, false, ItemLink) end)
+		PawnCore.HookInsecureFunction(ItemRefTooltip4, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ItemRefTooltip4", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ItemRefTooltip4, false, ItemLink) end)
+		PawnCore.HookInsecureFunction(ItemRefTooltip5, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ItemRefTooltip5", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ItemRefTooltip5, false, ItemLink) end)
 	end
 
+	
 	if ComparisonTooltip1 then
-		if ComparisonTooltip1.SetHyperlinkCompareItem then VgerCore.HookInsecureFunction(ComparisonTooltip1, "SetHyperlinkCompareItem", function(_, ItemLink) PawnUpdateTooltip("ComparisonTooltip1", "SetHyperlinkCompareItem", ItemLink) PawnAttachIconToTooltip(ComparisonTooltip1, true) end) end
-		if ComparisonTooltip1.SetInventoryItem then VgerCore.HookInsecureFunction(ComparisonTooltip1, "SetInventoryItem", function() PawnUpdateTooltip("ComparisonTooltip1", "SetInventoryItem") PawnAttachIconToTooltip(ComparisonTooltip1, true) end) end
-		if ComparisonTooltip1.SetHyperlink then VgerCore.HookInsecureFunction(ComparisonTooltip1, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ComparisonTooltip1", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ComparisonTooltip1, true) end) end
+		if ComparisonTooltip1.SetHyperlinkCompareItem then PawnCore.HookInsecureFunction(ComparisonTooltip1, "SetHyperlinkCompareItem", function(_, ItemLink) PawnUpdateTooltip("ComparisonTooltip1", "SetHyperlinkCompareItem", ItemLink) PawnAttachIconToTooltip(ComparisonTooltip1, true) end) end
+		if ComparisonTooltip1.SetInventoryItem then PawnCore.HookInsecureFunction(ComparisonTooltip1, "SetInventoryItem", function() PawnUpdateTooltip("ComparisonTooltip1", "SetInventoryItem") PawnAttachIconToTooltip(ComparisonTooltip1, true) end) end 
+		if ComparisonTooltip1.SetHyperlink then PawnCore.HookInsecureFunction(ComparisonTooltip1, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ComparisonTooltip1", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ComparisonTooltip1, true) end) end 
 	end
 	if ComparisonTooltip2 then
-		if ComparisonTooltip2.SetHyperlinkCompareItem then VgerCore.HookInsecureFunction(ComparisonTooltip2, "SetHyperlinkCompareItem", function(_, ItemLink) PawnUpdateTooltip("ComparisonTooltip2", "SetHyperlinkCompareItem", ItemLink) PawnAttachIconToTooltip(ComparisonTooltip2, true) end) end
-		if ComparisonTooltip2.SetInventoryItem then VgerCore.HookInsecureFunction(ComparisonTooltip2, "SetInventoryItem", function() PawnUpdateTooltip("ComparisonTooltip2", "SetInventoryItem") PawnAttachIconToTooltip(ComparisonTooltip2, true) end) end
-		if ComparisonTooltip2.SetHyperlink then VgerCore.HookInsecureFunction(ComparisonTooltip2, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ComparisonTooltip2", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ComparisonTooltip2, true) end) end
+		if ComparisonTooltip2.SetHyperlinkCompareItem then PawnCore.HookInsecureFunction(ComparisonTooltip2, "SetHyperlinkCompareItem", function(_, ItemLink) PawnUpdateTooltip("ComparisonTooltip2", "SetHyperlinkCompareItem", ItemLink) PawnAttachIconToTooltip(ComparisonTooltip2, true) end) end
+		if ComparisonTooltip2.SetInventoryItem then PawnCore.HookInsecureFunction(ComparisonTooltip2, "SetInventoryItem", function() PawnUpdateTooltip("ComparisonTooltip2", "SetInventoryItem") PawnAttachIconToTooltip(ComparisonTooltip2, true) end) end 
+		if ComparisonTooltip2.SetHyperlink then PawnCore.HookInsecureFunction(ComparisonTooltip2, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("ComparisonTooltip2", "SetHyperlink", ItemLink) PawnAttachIconToTooltip(ComparisonTooltip2, true) end) end 
 	end
 
+	
 	if Outfitter and Outfitter._ExtendedCompareTooltip then
-		VgerCore.HookInsecureFunction(Outfitter._ExtendedCompareTooltip, "AddShoppingLink", function(self, _, _, pLink, ...) PawnUpdateTooltip("OutfitterCompareTooltip" .. self.NumTooltipsShown, "SetHyperlink", pLink) end)
+		PawnCore.HookInsecureFunction(Outfitter._ExtendedCompareTooltip, "AddShoppingLink", function(self, _, _, pLink, ...) PawnUpdateTooltip("OutfitterCompareTooltip" .. self.NumTooltipsShown, "SetHyperlink", pLink) end)
 	end
 
+	
 	if AtlasLootTooltip then
-		VgerCore.HookInsecureFunction(AtlasLootTooltip, "SetHyperlink", function(_, ...) PawnUpdateTooltip("AtlasLootTooltip", "SetHyperlink", ...) end)
-		VgerCore.HookInsecureFunction(AtlasLootTooltip, "SetItemByID", function() PawnUpdateTooltip("AtlasLootTooltip", "SetItemByID") end)
+		PawnCore.HookInsecureFunction(AtlasLootTooltip, "SetHyperlink", function(_, ...) PawnUpdateTooltip("AtlasLootTooltip", "SetHyperlink", ...) end)
+		PawnCore.HookInsecureFunction(AtlasLootTooltip, "SetItemByID", function() PawnUpdateTooltip("AtlasLootTooltip", "SetItemByID") end)
 	end
 
+	
 	if LinkWrangler and LinkWrangler.RegisterCallback then
 		LinkWrangler.RegisterCallback("Pawn", PawnLinkWranglerOnTooltip, "refresh")
 		LinkWrangler.RegisterCallback("Pawn", PawnLinkWranglerOnTooltip, "refreshcomp")
 	end
 
+	
 	if ArkInventoryRules then
 		local arkInventoryModule = ArkInventoryRules:NewModule("Pawn")
 		ArkInventoryRules.Register(arkInventoryModule, "PAWNUPGRADE", ArkInventoryRulePawnUpgrade)
 		ArkInventoryRules.Register(arkInventoryModule, "PAWNNOTUPGRADE", ArkInventoryRulePawnNotUpgrade)
 	end
 
+	
 	if AceConfigDialogTooltip then
-		VgerCore.HookInsecureFunction(AceConfigDialogTooltip, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("AceConfigDialogTooltip", "SetHyperlink", ItemLink) end)
+		PawnCore.HookInsecureFunction(AceConfigDialogTooltip, "SetHyperlink", function(_, ItemLink) PawnUpdateTooltip("AceConfigDialogTooltip", "SetHyperlink", ItemLink) end)
 	end
 
+	
 	if PawnBags then
 		PawnBags:Initialize()
 	end
 
+	
 	if C_TradeSkillUI and C_TradeSkillUI.SetTooltipRecipeResultItem then
 		hooksecurefunc(C_TradeSkillUI, "SetTooltipRecipeResultItem", function() PawnUpdateTooltip("GameTooltip", "C_TradeSkillUI.SetTooltipRecipeResultItem") end)
 	end
 
+	
 	PawnIsInitialized = true
 
+	
 	if C_AddOns.IsAddOnLoaded("Blizzard_ArtifactUI") then PawnOnAddonLoaded("Blizzard_ArtifactUI") end
 	if C_AddOns.IsAddOnLoaded("Blizzard_EncounterJournal") then PawnOnAddonLoaded("Blizzard_EncounterJournal") end
 	if C_AddOns.IsAddOnLoaded("Blizzard_InspectUI") then PawnOnAddonLoaded("Blizzard_InspectUI") end
 	if C_AddOns.IsAddOnLoaded("Blizzard_ItemSocketingUI") then PawnOnAddonLoaded("Blizzard_ItemSocketingUI") end
 	if C_AddOns.IsAddOnLoaded("Blizzard_ReforgingUI") then PawnOnAddonLoaded("Blizzard_ReforgingUI") end
+	
 	for IncompatibleAddonName, _ in pairs(PawnIncompatibleAddons) do
 		if C_AddOns.IsAddOnLoaded(IncompatibleAddonName) then PawnOnAddonLoaded(IncompatibleAddonName) end
 	end
 
+	
 	PawnInitializePlugins()
 
+	
 	for ScaleName, _ in pairs(PawnCommon.Scales) do
 		PawnCorrectScaleErrors(ScaleName)
 	end
 
-	if not (GetLocale() == "frFR" and not VgerCore.IsDraenorOrLater) then
+	
+	if not (GetLocale() == "frFR" and not PawnCore.IsDraenorOrLater) then
+		
 		if (LARGE_NUMBER_SEPERATOR and PawnLocal.ThousandsSeparator ~= LARGE_NUMBER_SEPERATOR) or
 		(DECIMAL_SEPERATOR and PawnLocal.DecimalSeparator ~= DECIMAL_SEPERATOR) then
-			VgerCore.Fail("Pawn may provide incorrect advice due to a potential addon conflict: Pawn is not compatible with Combat Numbers Separator, Titan Panel Artifact Power, or other addons that change the way that numbers appear. Or, if you're seeing this right after a patch, please let Vger know you're seeing it on WoW " .. GetLocale() .. " " .. GetBuildInfo() .. ".")
+			PawnCore.Fail("Pawn may provide incorrect advice due to a potential addon conflict: Pawn is not compatible with Combat Numbers Separator, Titan Panel Artifact Power, or other addons that change the way that numbers appear. Or, if you're seeing this right after a patch, please let Vger know you're seeing it on WoW " .. GetLocale() .. " " .. GetBuildInfo() .. ".")
 		end
 	end
 
+	
 	PawnOnSpecChanged()
 
+	
+	
 	for ScaleName, _ in pairs(PawnCommon.Scales) do
 		PawnRecalculateScaleTotal(ScaleName)
 	end
@@ -443,13 +532,19 @@ function PawnInitialize()
 end
 
 function PawnOnLogout()
+	
 	PawnUnitializePlugins()
+	
 	if (not PawnCommon.ShowUpgradesOnTooltips) and (not PawnCommon.ShowLootUpgradeAdvisor) and (not PawnCommon.ShowQuestUpgradeAdvisor) then
+		
 		PawnInvalidateBestItems()
 	else
 		for _, Scale in pairs(PawnCommon.Scales) do
 			local CharacterOptions = Scale.PerCharacterOptions[PawnPlayerFullName]
 			if CharacterOptions and not CharacterOptions.Visible then
+				
+				
+				
 				Scale.PerCharacterOptions[PawnPlayerFullName] = nil
 			end
 		end
@@ -457,23 +552,32 @@ function PawnOnLogout()
 end
 
 function PawnOnAddonLoaded(AddonName)
+	
 	if not PawnIsInitialized then return end
 
 	if AddonName == "Blizzard_InspectUI" then
+		
 		PawnUI_InspectPawnButton_Attach()
 	elseif AddonName == "Blizzard_ItemSocketingUI" then
+		
 		PawnUI_SocketingPawnButton_Attach()
 	elseif AddonName == "Blizzard_ReforgingUI" then
+		
 		PawnUI_ReforgingAdvisor_Initialize()
 	elseif AddonName == "Blizzard_ArtifactUI" then
+		
 		PawnUI_HookArtifactUI()
 	elseif AddonName == "Blizzard_EncounterJournal" then
+		
 		PawnUI_HookEncounterJournal()
 	elseif PawnIncompatibleAddons[AddonName] then
+		
 		if AddonName == "ClassCodex" then
-			if VgerCore.IsForever then
+			if PawnCore.IsForever then
+				
 				return
 			elseif ClassCodexDB and ClassCodexDB.showTooltipBadges == false then
+				
 				return
 			end
 			tinsert(PawnIncompatibilitiesDetected.AddOns, { Name = PawnIncompatibleAddons[AddonName], Fix = "To fix it, go to Class Codex's options, in the Tooltips section, and uncheck Stat Priority Ranks. Then /reload." } )
@@ -488,26 +592,40 @@ function PawnOnAddonLoaded(AddonName)
 	end
 end
 
+
 function PawnResetOptions()
 	PawnCommon = nil
 	PawnOptions = nil
 	PawnInitializeOptions()
 end
 
+
+
 function PawnInitializeOptions()
 	local _
 
+	
 	if not PawnCommon then PawnCommon = {} end
 	if not PawnOptions then PawnOptions = {} end
 
+	
 	local FirstName, LastNameOrRealm = UnitName("player")
 	if LastNameOrRealm then
+		
 		PawnPlayerFullName = FirstName .. " " .. LastNameOrRealm
 	else
+		
 		PawnPlayerFullName = FirstName .. "-" .. GetRealmName()
 	end
+	
+	
 	PawnOptions.LastPlayerFullName = PawnPlayerFullName
 
+	
+	
+	
+	
+	
 	PawnMigrateSetting("Debug", false)
 	PawnMigrateSetting("Digits", 1)
 	PawnMigrateSetting("ShowItemID", false)
@@ -515,23 +633,33 @@ function PawnInitializeOptions()
 	PawnMigrateSetting("ButtonPosition", PawnButtonPositionLeft)--lnui
 	PawnMigrateSetting("ShowTooltipIcons", true)
 
+	
 	if PawnCommon.ShowUpgradesOnTooltips == nil then PawnCommon.ShowUpgradesOnTooltips = true end
 	if PawnCommon.ShowValuesForUpgradesOnly == nil then PawnCommon.ShowValuesForUpgradesOnly = true end
 	if PawnCommon.ColorTooltipBorder == nil then PawnCommon.ColorTooltipBorder = true end
 	if PawnCommon.ShowUpgradeAdvisors ~= nil then
+		
 		if PawnCommon.ShowLootUpgradeAdvisor == nil then PawnCommon.ShowLootUpgradeAdvisor = PawnCommon.ShowUpgradeAdvisors end
 		if PawnCommon.ShowQuestUpgradeAdvisor == nil then PawnCommon.ShowQuestUpgradeAdvisor = PawnCommon.ShowUpgradeAdvisors end
 		PawnCommon.ShowUpgradeAdvisors = nil
 	else
+		
 		if PawnCommon.ShowLootUpgradeAdvisor == nil then PawnCommon.ShowLootUpgradeAdvisor = true end
 		if PawnCommon.ShowQuestUpgradeAdvisor == nil then PawnCommon.ShowQuestUpgradeAdvisor = true end
 	end
 	if PawnCommon.ShowSocketingAdvisor == nil then PawnCommon.ShowSocketingAdvisor = true end
 
+	
 	if not PawnCommon.Scales then PawnCommon.Scales = {} end
 	if PawnOptions.Scales then
+		
 		for ScaleName, Scale in pairs(PawnOptions.Scales) do
 			if PawnCommon.Scales[ScaleName] then
+				
+				
+				
+				
+				
 				ScaleName = ScaleName .. " (" .. UnitName("player") .. ")"
 				local ScaleNameBase = ScaleName .. " ("
 				local i = 0
@@ -541,6 +669,7 @@ function PawnInitializeOptions()
 				end
 			end
 
+			
 			PawnCommon.Scales[ScaleName] = Scale
 			Scale.PerCharacterOptions = { }
 			Scale.PerCharacterOptions[PawnPlayerFullName] = { }
@@ -551,8 +680,10 @@ function PawnInitializeOptions()
 			Scale.Hidden = nil
 		end
 	end
+	
 	PawnOptions.Scales = nil
 
+	
 	PawnOptions.ShowItemLevel = nil
 	PawnOptions.ShownGettingStarted = nil
 	PawnOptions.NormalizationFactor = nil
@@ -561,68 +692,88 @@ function PawnInitializeOptions()
 	PawnCommon.ShowBoth1HAnd2HUpgrades = nil
 	PawnCommon.ShowSpace = nil
 
+	
 	local ScalesToDelete = { }
 	for ScaleName, Scale in pairs(PawnCommon.Scales) do
 		if Scale.Provider == "PawnPlaceholder" or Scale.Provider == "Starter" or Scale.Provider == "Wowhead" then tinsert(ScalesToDelete, ScaleName) end
 	end
 	for _, ScaleName in pairs(ScalesToDelete) do
 		PawnCommon.Scales[ScaleName] = nil
-		PawnRecalculateScaleTotal(ScaleName)
+		PawnRecalculateScaleTotal(ScaleName) 
 	end
 
+	
 	if not PawnCommon.LastVersion then PawnCommon.LastVersion = 0 end
 	if not PawnOptions.LastVersion then PawnOptions.LastVersion = 0 end
 	if PawnCommon.LastVersion < 1.9 then
+		
 		PawnCommon.IgnoreGemsWhileLeveling = true
 	end
 	if PawnCommon.LastVersion < 2.0000 then
+		
 		PawnCommon.ShowSpecIcons = true
 	end
 	if PawnOptions.LastVersion < 2.0219 then
+		
 		PawnOptions.Artifacts = nil
 	end
 	if PawnOptions.LastVersion < 2.0227 then
+		
 		PawnCommon.ShowRelicUpgrades = false
 	end
 	if PawnCommon.LastVersion < 2.0232 then
+		
 		PawnCommon.DebugCache = nil
 	end
 	if PawnCommon.LastVersion < 2.0244 then
-		if VgerCore.IsLegionOrLater then
+		
+		if PawnCore.IsLegionOrLater then
 			PawnCommon.ShowItemLevelUpgrades = true
 		else
 			PawnCommon.ShowItemLevelUpgrades = false
 		end
 	end
 	if PawnCommon.LastVersion < 2.0403 then
+		
+		
 		PawnInvalidateBestItems()
 	end
 	if PawnOptions.LastVersion < 2.0400 then
+		
+		
 		PawnClearBestItemLevelData()
 	end
-	if PawnCommon.LastVersion < 2.0402 and VgerCore.DeathKnightsExist then
+	if PawnCommon.LastVersion < 2.0402 and PawnCore.DeathKnightsExist then
+		
+		
 		local FrostDK = PawnCommon.Scales["\"MrRobot\":DEATHKNIGHT2"]
 		if FrostDK then FrostDK.DoNotShow2HUpgrades = false end
 	end
-	if PawnCommon.LastVersion < 2.0902 and VgerCore.ReforgingExists then
+	if PawnCommon.LastVersion < 2.0902 and PawnCore.ReforgingExists then
+		
 		PawnCommon.ShowReforgingAdvisor = true
 	end
 	if PawnCommon.LastVersion < 2.1300 then
-		if VgerCore.SpecsExist then
+		
+		if PawnCore.SpecsExist then
 			PawnCommon.ShowBagUpgradeAdvisor = true
 		end
 	end
 	if PawnCommon.LastVersion < 2.1405 then
+		
 		PawnCommon.ShowCompatErrors = true
 	end
-	if (VgerCore.IsDraenorOrLater and PawnCommon.LastVersion < PawnMrRobotLastUpdatedVersion) or
-		((VgerCore.IsClassic or VgerCore.IsForever or VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists) and PawnCommon.LastVersion < PawnClassicLastUpdatedVersion) then
+	if (PawnCore.IsDraenorOrLater and PawnCommon.LastVersion < PawnMrRobotLastUpdatedVersion) or
+		((PawnCore.IsClassic or PawnCore.IsForever or PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists) and PawnCommon.LastVersion < PawnClassicLastUpdatedVersion) then
+		
 		PawnInvalidateBestItems()
 	end
 	PawnCommon.LastVersion = PawnVersion
 	PawnOptions.LastVersion = PawnVersion
 
-	if VgerCore.SpecsExist then
+	
+	if PawnCore.SpecsExist then
+		
 		if not PawnOptions.AutoSelectScalesEnabledOnce then
 			PawnOptions.AutoSelectScales = true
 			PawnOptions.AutoSelectScalesEnabledOnce = true
@@ -632,9 +783,12 @@ function PawnInitializeOptions()
 		PawnOptions.AutoSelectScales = false
 	end
 
+	
 	PawnRecreateAnnotationFormats()
 
 end
+
+
 
 function PawnMigrateSetting(SettingName, Default)
 	if PawnCommon[SettingName] ~= nil then
@@ -649,40 +803,54 @@ function PawnMigrateSetting(SettingName, Default)
 	PawnCommon[SettingName] = Default
 end
 
-function PawnSetDefaultKeybindings()
-	if not VgerCore.IsForever and not VgerCore.IsDraenorOrLater then return end
 
-	if not PawnCommon then VgerCore.Fail("Can't set keybindings until Pawn starts to initialize.") return end
+function PawnSetDefaultKeybindings()
+	
+	
+	if not PawnCommon then PawnCore.Fail("Can't set keybindings until Pawn starts to initialize.") return end
+
+	
+	if not PawnCore.IsForever and not PawnCore.IsDraenorOrLater then return end
 
 	if PawnOptions.LastKeybindingsSet == nil then PawnOptions.LastKeybindingsSet = 0 end
 	local BindingsWereSet = false
 
+	
 	if PawnOptions.LastKeybindingsSet < 1 then
 		BindingsWereSet = PawnSetKeybindingIfAvailable(PAWN_TOGGLE_UI_DEFAULT_KEY, "PAWN_TOGGLE_UI") or BindingsWereSet
 		BindingsWereSet = PawnSetKeybindingIfAvailable(PAWN_COMPARE_LEFT_DEFAULT_KEY, "PAWN_COMPARE_LEFT") or BindingsWereSet
 		BindingsWereSet = PawnSetKeybindingIfAvailable(PAWN_COMPARE_RIGHT_DEFAULT_KEY, "PAWN_COMPARE_RIGHT") or BindingsWereSet
 	end
 
+	
 	if BindingsWereSet then
 		local CurrentBindingSet = GetCurrentBindingSet()
 		if CurrentBindingSet == 1 or CurrentBindingSet == 2 then
 			SaveBindings(CurrentBindingSet)
+			
+			
 			PawnOptions.LastKeybindingsSet = 1
 		elseif CurrentBindingSet ~= 0 then
+			
 			-- VgerCore.Fail("GetCurrentBindingSet() returned unexpected value: " .. tostring(CurrentBindingSet))--lnui
 		end
 	end
 end
 
+
 function PawnSetKeybindingIfAvailable(Key, Binding)
-	local ExistingBinding = GetBindingAction(Key, true)
+	
+	local ExistingBinding = GetBindingAction(Key, true) 
 	if not ExistingBinding or ExistingBinding == "" then
+		
 		SetBinding(Key, Binding)
 		return true
 	else
+		
 		return false
 	end
 end
+
 
 function PawnGetEmptyScale()
 	return
@@ -692,12 +860,13 @@ function PawnGetEmptyScale()
 	}
 end
 
+
 function PawnGetDefaultScale(ClassID, SpecID, NoStats)
 	local _
 	if ClassID == nil then
 		_, _, ClassID = UnitClass("player")
 	end
-	if not VgerCore.SpecsExist then
+	if not PawnCore.SpecsExist then
 		SpecID = nil
 	elseif SpecID == nil then
 		SpecID = GetSpecialization()
@@ -713,6 +882,7 @@ function PawnGetDefaultScale(ClassID, SpecID, NoStats)
 	}
 end
 
+
 function PawnLinkWranglerOnTooltip(Tooltip, ItemLink)
 	if not PawnIsInitialized then return end
 	if not Tooltip then return end
@@ -720,51 +890,74 @@ function PawnLinkWranglerOnTooltip(Tooltip, ItemLink)
 	PawnAttachIconToTooltip(Tooltip, false, ItemLink)
 end
 
+
 function GetPawnStatusForArkInventoryRule(...)
-	if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
 
 	local Info = ArkInventoryRules.Object.info
 	if not Info or ArkInventoryRules.Object.class ~= "item" then return false end
 
+	
 	local ItemLink = Info.h
 	return PawnIsItemDefinitivelyAnUpgrade(ItemLink, true)
 end
 
 function ArkInventoryRulePawnUpgrade(...)
+	
+	
 	return GetPawnStatusForArkInventoryRule(...) == true
 end
 
 function ArkInventoryRulePawnNotUpgrade(...)
+	
+	
 	return GetPawnStatusForArkInventoryRule(...) == false
 end
 
-function PawnIsItemDefinitivelyAnUpgrade(ItemLink, CheckLevel)
 
-	if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return nil end
+
+
+
+
+
+
+function PawnIsItemDefinitivelyAnUpgrade(ItemLink, CheckLevel)
+	
+
+	if not PawnIsInitialized then PawnCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return nil end
 
 	local _, _, _, _, MinLevel = C_Item.GetItemInfo(ItemLink)
 
+	
 	if MinLevel == nil then return nil end
 
+	
+	
 	if CheckLevel and UnitLevel("player") < MinLevel then return nil end
 
 	if PawnCanItemHaveStats(ItemLink) then
 		local Item = PawnGetItemData(ItemLink)
+		
 		if Item == nil or Item.Link == nil then return nil end
 		local UpgradeInfo, ItemLevelIncrease = PawnIsItemAnUpgrade(Item)
+		
 		return UpgradeInfo ~= nil or (PawnCommon.ShowItemLevelUpgrades and ItemLevelIncrease ~= nil)
 	elseif PawnCommon.ShowRelicUpgrades and PawnCanItemBeArtifactUpgrade(ItemLink) then
+		
 		return PawnGetRelicUpgradeInfo(ItemLink) ~= nil
 	else
+		
 		return nil
 	end
 end
 
+
 function PawnDebugMessage(Message)
 	if PawnCommon.Debug then
-		VgerCore.Message(Message)
+		PawnCore.Message(Message)
 	end
 end
+
 
 function PawnCommand(Command)
 	if Command == "" then
@@ -795,17 +988,22 @@ function PawnCommand(Command)
 		if strsub(Command, 9, 13) == "left " then
 			local SplitIndex = strfind(Command, " right ", 13, true)
 			if SplitIndex and SplitIndex + 7 < strlen(Command) then
+				
 				ItemLink1 = strsub(Command, 14, SplitIndex - 1)
 				ItemLink2 = strsub(Command, SplitIndex + 7)
 			else
+				
 				ItemLink1 = strsub(Command, 14)
 			end
 		elseif strsub(Command, 9, 14) == "right " then
+			
 			ItemLink2 = strsub(Command, 15)
 		elseif strsub(Command, 9, 13) == "both " then
+			
 			ItemLink1 = strsub(Command, 14)
 			ItemLink2 = ItemLink1
 		else
+			
 			ItemLink2 = strsub(Command, 9)
 		end
 		if ItemLink1 and strlen(ItemLink1) == 0 then ItemLink1 = nil end
@@ -828,9 +1026,9 @@ function PawnCommand(Command)
 				end
 			end
 		else
-			VgerCore.Message("Usage: /pawn compare [ left ItemID | ItemLink [ right ]] ItemID | ItemLink")
-			VgerCore.Message("  /pawn compare 16795")
-			VgerCore.Message("  /pawn compare left item:16795:0:0")
+			PawnCore.Message("Usage: /pawn compare [ left ItemID | ItemLink [ right ]] ItemID | ItemLink")
+			PawnCore.Message("  /pawn compare 16795")
+			PawnCore.Message("  /pawn compare left item:16795:0:0")
 			VgerCore.Message("  /pawn compare left |Hitem:16795|h[Arcanist Crown]|h right 16914")--lnui
 		end
 	else
@@ -838,26 +1036,33 @@ function PawnCommand(Command)
 	end
 end
 
+
 function PawnUsage()
-	VgerCore.Message(" ")
-	VgerCore.MultilineMessage(PawnLocal.Usage)
-	VgerCore.Message(" ")
+	PawnCore.Message(" ")
+	PawnCore.MultilineMessage(PawnLocal.Usage)
+	PawnCore.Message(" ")
 end
 
+
 function PawnGetEmptyCachedItem(NewItemLink, NewItemName, NewNumLines)
+	
 	return { Name = NewItemName, NumLines = NewNumLines, UnknownLines = {}, Link = NewItemLink }
 end
 
+
 function PawnGetCachedItem(ItemLink, ItemName, NumLines)
+	
 	if (not PawnItemCache) or (#PawnItemCache == 0) then return end
+	
 	if PawnCommon.Debug then return end
 
+	
 	for _, CachedItem in pairs(PawnItemCache) do
 		if (not NumLines) or (NumLines == CachedItem.NumLines) then
 			if ItemLink and CachedItem.Link then
 				if ItemLink == CachedItem.Link then
 					if PawnCommon.DebugCache then
-						VgerCore.Message(VgerCore.Color.Green .. "    Found item in cache!")
+						PawnCore.Message(PawnCore.Color.Green .. "    Found item in cache!")
 					end
 					return CachedItem
 				end
@@ -865,27 +1070,32 @@ function PawnGetCachedItem(ItemLink, ItemName, NumLines)
 		end
 	end
 	if PawnCommon.DebugCache then
-		VgerCore.Message(VgerCore.Color.Salmon .. "    Item " .. tostring(ItemName) .." was not in the cache.")
+		PawnCore.Message(PawnCore.Color.Salmon .. "    Item " .. tostring(ItemName) .." was not in the cache.")
 	end
 end
 
+
 function PawnUncacheItem(CachedItem)
+	
 	if PawnCommon.Debug or CachedItem == nil or PawnItemCache == nil then return end
 
-	local Index = VgerCore.IndexOf(PawnItemCache, CachedItem)
+	local Index = PawnCore.IndexOf(PawnItemCache, CachedItem)
 	if Index then
 		tremove(PawnItemCache, Index)
 		if PawnCommon.DebugCache then
-			VgerCore.Message("Successfully removed " .. tostring(CachedItem.Link) .. " from the cache.")
+			PawnCore.Message("Successfully removed " .. tostring(CachedItem.Link) .. " from the cache.")
 		end
 	else
-		VgerCore.Fail("Failed to uncache " .. tostring(CachedItem.Link) .. " because we didn't find it in the cache.")
+		PawnCore.Fail("Failed to uncache " .. tostring(CachedItem.Link) .. " because we didn't find it in the cache.")
 	end
 end
 
+
 function PawnCacheItem(CachedItem)
+	
 	if PawnCommon.Debug then return end
 
+	
 	if PawnItemCacheMaxSize <= 0 then return end
 	if not PawnItemCache then PawnItemCache = {} end
 	tinsert(PawnItemCache, CachedItem)
@@ -894,17 +1104,23 @@ function PawnCacheItem(CachedItem)
 	end
 end
 
+
 function PawnClearCache()
 	PawnItemCache = nil
+	
 	PawnClearCacheValuesOnly()
 end
 
+
 function PawnClearCacheValuesOnly()
+	
 	if PawnItemCache then
 		for _, CachedItem in pairs(PawnItemCache) do
 			CachedItem.Values = nil
 		end
 	end
+	
+	
 	local GemCaches = { PawnGemQualityLevels, PawnMetaGemQualityLevels, PawnCogwheelQualityLevels, PawnCrystalOfFearQualityLevels }
 	for _, GemCache in pairs(GemCaches) do
 		for _, GemQualityData in pairs(GemCache) do
@@ -913,21 +1129,29 @@ function PawnClearCacheValuesOnly()
 			end
 		end
 	end
+	
 	if PawnUI_ClearCacheValues then PawnUI_ClearCacheValues() end
 end
 
+
+
 function PawnResetTooltips()
+	
 	PawnClearCacheValuesOnly()
+	
+	
 	PawnResetTooltip("ItemRefTooltip")
-	PawnResetTooltip("ItemRefTooltip2")
-	PawnResetTooltip("ItemRefTooltip3")
-	PawnResetTooltip("ItemRefTooltip4")
-	PawnResetTooltip("ItemRefTooltip5")
-	PawnResetTooltip("ComparisonTooltip1")
-	PawnResetTooltip("ComparisonTooltip2")
-	PawnResetTooltip("AtlasLootTooltip")
+	PawnResetTooltip("ItemRefTooltip2") 
+	PawnResetTooltip("ItemRefTooltip3") 
+	PawnResetTooltip("ItemRefTooltip4") 
+	PawnResetTooltip("ItemRefTooltip5") 
+	PawnResetTooltip("ComparisonTooltip1") 
+	PawnResetTooltip("ComparisonTooltip2") 
+	PawnResetTooltip("AtlasLootTooltip") 
+	
 	if LootHistoryFrame then LootHistoryFrame_FullUpdate(LootHistoryFrame) end
 end
+
 
 function PawnResetTooltip(TooltipName)
 	local Tooltip = _G[TooltipName]
@@ -942,6 +1166,8 @@ function PawnResetTooltip(TooltipName)
 	return true
 end
 
+
+
 function PawnResetBags()
 	if PawnBags then PawnBags:RefreshAll() end
 	if PawnIsAThirdPartyBagRegistered then
@@ -951,30 +1177,35 @@ function PawnResetBags()
 	end
 end
 
+
 function PawnRecalculateScaleTotal(ScaleName)
 	local _
 
+	
 	local ThisScale = PawnCommon.Scales[ScaleName]
 	local ThisScaleValues
 	if ThisScale then ThisScaleValues = ThisScale.Values end
 	if not ThisScaleValues then
+		
 		PawnScaleTotals[ScaleName] = nil
 		PawnScaleBestGems[ScaleName] = nil
 		return
 	end
 
+	
 	local Total = 0
 	for StatName, Value in pairs(ThisScaleValues) do
 		if Value and Value > 0 then
 			if StatName ~= "PrismaticSocket" then
 				Total = Total + Value
 			else
-				VgerCore.Fail("Socket values should always be zero, but " .. StatName .. " is " .. Value .. ".")
+				PawnCore.Fail("Socket values should always be zero, but " .. StatName .. " is " .. Value .. ".")
 			end
 		end
 	end
 	PawnScaleTotals[ScaleName] = Total
 
+	
 	if not PawnScaleBestGems[ScaleName] then
 		PawnScaleBestGems[ScaleName] =
 		{
@@ -1002,16 +1233,17 @@ function PawnRecalculateScaleTotal(ScaleName)
 			local GemData = QualityLevelData[2]
 
 			if PawnCommon.Debug then
-				VgerCore.Message("")
-				VgerCore.Message("GEMS FOR ITEM LEVEL " .. tostring(ItemLevel))
-				VgerCore.Message("")
+				PawnCore.Message("")
+				PawnCore.Message("GEMS FOR ITEM LEVEL " .. tostring(ItemLevel))
+				PawnCore.Message("")
 			end
 
 			local BestPrismatic
 			BestPrismatic, ThisScaleBestGems.PrismaticSocket[ItemLevel] = PawnFindBestGems(ScaleName, GemData)
 			ThisScaleBestGems.PrismaticSocketValue[ItemLevel] = BestPrismatic
 
-			if VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
+			
+			if PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
 				local BestRed
 				BestRed, ThisScaleBestGems.RedSocket[ItemLevel] = PawnFindBestGems(ScaleName, GemData, true, false, false)
 				ThisScaleBestGems.RedSocketValue[ItemLevel] = BestRed
@@ -1027,15 +1259,16 @@ function PawnRecalculateScaleTotal(ScaleName)
 		end
 	end
 
-	if VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
+	
+	if PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
 		for _, QualityLevelData in pairs(PawnMetaGemQualityLevels) do
 			local ItemLevel = QualityLevelData[1]
 			local GemData = QualityLevelData[2]
 
 			if PawnCommon.Debug then
-				VgerCore.Message("")
-				VgerCore.Message("META GEMS FOR ITEM LEVEL " .. tostring(ItemLevel))
-				VgerCore.Message("")
+				PawnCore.Message("")
+				PawnCore.Message("META GEMS FOR ITEM LEVEL " .. tostring(ItemLevel))
+				PawnCore.Message("")
 			end
 
 			local BestMeta
@@ -1044,15 +1277,16 @@ function PawnRecalculateScaleTotal(ScaleName)
 		end
 	end
 
-	if VgerCore.IsCataclysm or VgerCore.IsMists then
+	
+	if PawnCore.IsCataclysm or PawnCore.IsMists then
 		for _, QualityLevelData in pairs(PawnCogwheelQualityLevels) do
 			local ItemLevel = QualityLevelData[1]
 			local GemData = QualityLevelData[2]
 
 			if PawnCommon.Debug then
-				VgerCore.Message("")
-				VgerCore.Message("COGWHEELS FOR ITEM LEVEL " .. tostring(ItemLevel))
-				VgerCore.Message("")
+				PawnCore.Message("")
+				PawnCore.Message("COGWHEELS FOR ITEM LEVEL " .. tostring(ItemLevel))
+				PawnCore.Message("")
 			end
 
 			local BestCogwheel
@@ -1061,15 +1295,16 @@ function PawnRecalculateScaleTotal(ScaleName)
 		end
 	end
 
-	if VgerCore.IsMists then
+	
+	if PawnCore.IsMists then
 		for _, QualityLevelData in pairs(PawnCrystalOfFearQualityLevels) do
 			local ItemLevel = QualityLevelData[1]
 			local GemData = QualityLevelData[2]
 
 			if PawnCommon.Debug then
-				VgerCore.Message("")
-				VgerCore.Message("CRYSTALS OF FEAR FOR ITEM LEVEL " .. tostring(ItemLevel))
-				VgerCore.Message("")
+				PawnCore.Message("")
+				PawnCore.Message("CRYSTALS OF FEAR FOR ITEM LEVEL " .. tostring(ItemLevel))
+				PawnCore.Message("")
 			end
 
 			local BestShaTouched
@@ -1080,7 +1315,10 @@ function PawnRecalculateScaleTotal(ScaleName)
 
 end
 
+
 function PawnRecreateAnnotationFormats()
+	
+	
 	PawnNoValueAnnotationFormat = "%s%s:"
 	PawnUnenchantedAnnotationFormat = PawnNoValueAnnotationFormat .. "  %." .. PawnCommon.Digits .. "f"
 	PawnEnchantedAnnotationFormat = PawnUnenchantedAnnotationFormat .. "  %s(%." .. PawnCommon.Digits .. "f " .. PawnLocal.BaseValueWord .. ")"
@@ -1089,49 +1327,66 @@ end
 local function PawnCheckItemTypeCore(ItemLink, AllowEquippable, AllowStatGems, AllowRelics)
 	local _, _, _, InvType, _, ItemClassID, ItemSubClassID = C_Item.GetItemInfoInstant(ItemLink)
 	if (InvType == nil or InvType == "") then
+		
 		return
 			(AllowStatGems and ItemClassID == LE_ITEM_CLASS_GEM and ItemSubClassID ~= LE_ITEM_GEM_ARTIFACTRELIC) or
 			(AllowRelics and ItemClassID == LE_ITEM_CLASS_GEM and ItemSubClassID == LE_ITEM_GEM_ARTIFACTRELIC)
-	elseif ((not VgerCore.RangedSlotExists) and (InvType == "INVTYPE_RELIC" or InvType == "INVTYPE_THROWN")) or InvType == "INVTYPE_TABARD" or InvType == "INVTYPE_BAG" or InvType == "INVTYPE_BODY" then
+	elseif ((not PawnCore.RangedSlotExists) and (InvType == "INVTYPE_RELIC" or InvType == "INVTYPE_THROWN")) or InvType == "INVTYPE_TABARD" or InvType == "INVTYPE_BAG" or InvType == "INVTYPE_BODY" then
+		
+		
 		return false
 	end
+	
 	return AllowEquippable
 end
 
 function PawnCanItemHaveStats(ItemLink)
-	return PawnCheckItemTypeCore(ItemLink, true, true, false)
+	return PawnCheckItemTypeCore(ItemLink, true, true, false) 
 end
 
 function PawnCanItemBeArtifactUpgrade(ItemLink)
-	return PawnCheckItemTypeCore(ItemLink, false, false, true)
+	return PawnCheckItemTypeCore(ItemLink, false, false, true) 
 end
 
 function PawnCanItemHaveUpgradeArrow(ItemLink)
 	return PawnCheckItemTypeCore(ItemLink, true, true, true)
 end
 
+
+
 function PawnGetItemData(ItemLink)
 	if not ItemLink then return end
 
+	
 	if PawnGetHyperlinkType(ItemLink) ~= "item" then return end
 
 	if PawnCommon.DebugCache then
-		VgerCore.Message("  Getting item data for " .. ItemLink)
-		VgerCore.Message("    because: " .. debugstack(2, 1, 0))
+		PawnCore.Message("  Getting item data for " .. ItemLink)
+		PawnCore.Message("    because: " .. debugstack(2, 1, 0))
 	end
 
+	
+	
 	if not PawnCanItemHaveStats(ItemLink) then return end
 
+	
+	
+	
 	local ItemID, _, _, InvType, ItemTexture = C_Item.GetItemInfoInstant(ItemLink)
 	local ItemName, NewItemLink, ItemRarity, ItemLevel = C_Item.GetItemInfo(ItemLink)
 	if NewItemLink then
 		ItemLink = NewItemLink
 	else
+		
+		
+		
 	end
 
+	
 	local CachedItem = PawnGetCachedItem(ItemLink, ItemName)
 	if not CachedItem and not NewItemLink then
-		if PawnCommon.DebugCache then VgerCore.Message("Pawn debug cache: PawnGetItemData is bailing out because it didn't get item data in time for " .. ItemLink) end
+		
+		if PawnCommon.DebugCache then PawnCore.Message("Pawn debug cache: PawnGetItemData is bailing out because it didn't get item data in time for " .. ItemLink) end
 		return
 	end
 	if CachedItem and CachedItem.Values then
@@ -1139,15 +1394,19 @@ function PawnGetItemData(ItemLink)
 			return CachedItem
 		end
 	end
+	
 	local Item
 	if PawnItemCacheCanAssumeComplete then
 		Item = CachedItem
 	end
+	
+	
 
+	
 	if not Item then
 		Item = PawnGetEmptyCachedItem(ItemLink, ItemName)
 		Item.Rarity = ItemRarity
-		Item.Level = C_Item.GetDetailedItemLevelInfo(ItemLink) or ItemLevel
+		Item.Level = C_Item.GetDetailedItemLevelInfo(ItemLink) or ItemLevel 
 		Item.ID = ItemID
 		if InvType ~= "" then Item.InvType = InvType end
 		Item.Texture = ItemTexture
@@ -1156,12 +1415,16 @@ function PawnGetItemData(ItemLink)
 			PawnDebugMessage("====================")
 			local IDs = PawnGetItemIDsForDisplay(ItemLink)
 			if IDs then
-				PawnDebugMessage(ItemLink .. VgerCore.Color.Green .. " (" .. tostring(IDs) .. VgerCore.Color.Green .. ")")
+				PawnDebugMessage(ItemLink .. PawnCore.Color.Green .. " (" .. tostring(IDs) .. PawnCore.Color.Green .. ")")
 			else
 				PawnDebugMessage(ItemLink)
 			end
 		end
 
+		
+
+		
+		
 		local Tooltip = _G[PawnPrivateTooltipName]
 		Tooltip:ClearLines()
 		Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
@@ -1169,29 +1432,33 @@ function PawnGetItemData(ItemLink)
 		Item.NumLines = Tooltip:NumLines()
 
 		if CachedItem and CachedItem.Values and Item.NumLines == CachedItem.NumLines then
+			
 			if PawnCommon.DebugCache then
-				VgerCore.Message(VgerCore.Color.Green .. "    Cached item and this tooltip both had " .. Item.NumLines .. " lines, so using cached item")
+				PawnCore.Message(PawnCore.Color.Green .. "    Cached item and this tooltip both had " .. Item.NumLines .. " lines, so using cached item")
 			end
 			return CachedItem
 		end
 
 		PawnFixStupidTooltipFormatting(PawnPrivateTooltipName)
 		Item.Stats, Item.SocketBonusStats, Item.UnknownLines, Item.PrettyLink = PawnGetStatsFromTooltip(PawnPrivateTooltipName, true)
+		
 
 		if CachedItem then
 			if Item.NumLines ~= CachedItem.NumLines then
+				
 				PawnUncacheItem(CachedItem)
 				if PawnCommon.DebugCache then
-					VgerCore.Message(VgerCore.Color.Salmon .. "    Tooltip has " .. Item.NumLines .. " lines but cached line had " .. CachedItem.NumLines .. ", so removing old item from cache")
+					PawnCore.Message(PawnCore.Color.Salmon .. "    Tooltip has " .. Item.NumLines .. " lines but cached line had " .. CachedItem.NumLines .. ", so removing old item from cache")
 				end
 			end
 		else
 			if PawnCommon.DebugCache then
-				VgerCore.Message("    Tooltip has " .. Item.NumLines .. " lines")
+				PawnCore.Message("    Tooltip has " .. Item.NumLines .. " lines")
 			end
 		end
 
 		if Item.Stats and Item.Stats.ItemLevel then
+			
 			if Item.Level ~= Item.Stats.ItemLevel then
 				PawnDebugMessage(format(ITEM_LEVEL, Item.Level) .. " -> " .. Item.Stats.ItemLevel)
 			end
@@ -1199,7 +1466,8 @@ function PawnGetItemData(ItemLink)
 			Item.Stats.ItemLevel = nil
 		end
 
-		if (not VgerCore.RangedSlotExists) and (InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT") then
+		if (not PawnCore.RangedSlotExists) and (InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT") then
+			
 			if Item.Stats and Item.Stats.IsWand then
 				InvType = "INVTYPE_WEAPONMAINHAND"
 			else
@@ -1207,19 +1475,27 @@ function PawnGetItemData(ItemLink)
 			end
 			Item.InvType = InvType
 		elseif InvType == "INVTYPE_ROBE" then
+			
 			InvType = "INVTYPE_CHEST"
 			Item.InvType = InvType
 		end
 
+		
+		
 		local UnenchantedItemLink = PawnUnenchantItemLink(ItemLink)
 		if UnenchantedItemLink then
 			PawnDebugMessage(" ")
 			PawnDebugMessage(PawnLocal.UnenchantedStatsHeader)
+			
 			Item.UnenchantedStats, Item.UnenchantedSocketBonusStats = PawnGetStatsForItemLink(UnenchantedItemLink, true)
 			if not Item.UnenchantedStats then
 				PawnDebugMessage(PawnLocal.FailedToGetUnenchantedItemMessage)
 			end
 		else
+			
+			
+			
+			
 			local TableCopy = {}
 			if Item.Stats then
 				for StatName, Value in pairs(Item.Stats) do
@@ -1236,16 +1512,21 @@ function PawnGetItemData(ItemLink)
 			Item.UnenchantedSocketBonusStats = TableCopy
 		end
 
+		
+		
 		if Item.UnenchantedStats and Item.Stats and Item.UnenchantedStats.MetaSocketEffect and not Item.Stats.MetaSocketEffect and not Item.Stats.MetaSocket then
 			PawnDebugMessage("")
 			PawnDebugMessage("Copying meta socket effect (" .. Item.UnenchantedStats.MetaSocketEffect .. ") from base to current.")
 			Item.Stats.MetaSocketEffect = Item.UnenchantedStats.MetaSocketEffect
 		end
 
-		if VgerCore.IsMists and Item.UnenchantedStats and PawnWrathionUpgradeableItems[Item.ID] then
+		
+		
+		if PawnCore.IsMists and Item.UnenchantedStats and PawnWrathionUpgradeableItems[Item.ID] then
 			PawnAddStatToTable(Item.UnenchantedStats, "PrismaticSocket", 1)
 		end
 
+		
 		if Item.Stats and (Item.Stats.PrismaticSocket or Item.Stats.RedSocket or Item.Stats.YellowSocket or Item.Stats.BlueSocket or Item.Stats.MetaSocket) then
 			PawnDebugMessage("")
 			PawnDebugMessage("Counting empty sockets as 0 for current value.")
@@ -1262,13 +1543,20 @@ function PawnGetItemData(ItemLink)
 			Item.Stats.ShaTouchedSocket = nil
 		end
 
+		
+		
+		
+		
 		if Item.UnenchantedStats == nil or next(Item.UnenchantedStats) == nil then
 			if PawnCommon.DebugCache then
-				VgerCore.Message("Not caching because the item didn't have any stats: " .. tostring(ItemLink))
+				
+				
+				PawnCore.Message("Not caching because the item didn't have any stats: " .. tostring(ItemLink))
 			end
 			return
 		end
 
+		
 		if Item.InvType == "INVTYPE_HOLDABLE" then
 			if Item.Stats then
 				Item.Stats.IsOffHand = nil
@@ -1280,6 +1568,7 @@ function PawnGetItemData(ItemLink)
 			end
 		end
 
+		
 		Item.CanEquip = true
 		if Item.Stats then
 			local _, _, ClassID = UnitClass("player")
@@ -1291,20 +1580,27 @@ function PawnGetItemData(ItemLink)
 			end
 		end
 
+		
 		PawnCacheItem(Item)
-	end
+	end 
 
+	
 	PawnRecalculateItemValuesIfNecessary(Item)
 
 	return Item
 end
 
+
+
+
 function PawnGetGemData(GemData)
+	
 	if GemData.Item then return GemData.Item end
 
 	local ItemID = GemData.ID
 	local ItemName, ItemLink, ItemRarity, ItemLevel, _, _, _, _, _, ItemTexture = C_Item.GetItemInfo(ItemID)
 	if ItemLink == nil or ItemName == nil then
+		
 		ItemLink = format(PawnLocal.GenericGemLink, ItemID, ItemID)
 		ItemName = format(PawnLocal.GenericGemName, ItemID)
 	end
@@ -1314,18 +1610,21 @@ function PawnGetGemData(GemData)
 	Item.Level = C_Item.GetDetailedItemLevelInfo(ItemLink) or ItemLevel
 	Item.Texture = ItemTexture
 	Item.UnenchantedStats = GemData.Stats or { }
-	PawnRecalculateItemValuesIfNecessary(Item, true)
+	PawnRecalculateItemValuesIfNecessary(Item, true) 
 
+	
 	GemData.Item = Item
 	return Item
 end
 
 function PawnGetItemLinkFromTooltipNameAndMethod(TooltipName, MethodName, Param1, ...)
-	VgerCore.Assert(TooltipName, "TooltipName must be non-null!")
-	VgerCore.Assert(MethodName, "MethodName must be non-null!")
+	PawnCore.Assert(TooltipName, "TooltipName must be non-null!")
+	PawnCore.Assert(MethodName, "MethodName must be non-null!")
 	if (not TooltipName) or (not MethodName) then return end
 
 	if (MethodName == "SetHyperlink") and Param1 then
+		
+		
 		return Param1
 	end
 
@@ -1342,9 +1641,11 @@ function PawnGetItemLinkFromTooltip(Tooltip)
 		local _, ItemLink = TooltipUtil.GetDisplayedItem(Tooltip)
 		return ItemLink
 	else
-		VgerCore.Fail("Pawn doesn't know how to get the item from " .. tostring(Tooltip:GetName()) .. ".")
+		PawnCore.Fail("Pawn doesn't know how to get the item from " .. tostring(Tooltip:GetName()) .. ".")
 	end
 end
+
+
 
 function PawnGetItemDataFromTooltip(TooltipName, MethodName, Param1, ...)
 	local ItemName, ItemNameLineNumber = PawnGetItemNameFromTooltip(TooltipName)
@@ -1356,24 +1657,33 @@ function PawnGetItemDataFromTooltip(TooltipName, MethodName, Param1, ...)
 	if Item and Item.Values then
 		return Item
 	end
+	
 
+	
 	if not Item then
 		Item = PawnGetEmptyCachedItem(ItemLink, ItemName, ItemNumLines)
 		PawnDebugMessage(" ")
 		PawnDebugMessage("====================")
-		PawnDebugMessage(VgerCore.Color.Green .. ItemName)
+		PawnDebugMessage(PawnCore.Color.Green .. ItemName)
 
+		
 		PawnFixStupidTooltipFormatting(TooltipName)
 		Item.Stats, Item.SocketBonusStats, Item.UnknownLines = PawnGetStatsFromTooltip(TooltipName, true)
 		PawnDebugMessage(PawnLocal.FailedToGetItemLinkMessage)
 
+		
 		PawnCacheItem(Item)
 	end
 
+	
 	PawnRecalculateItemValuesIfNecessary(Item)
 
 	return Item
 end
+
+
+
+
 
 function PawnGetItemDataForInventorySlot(Slot, Unenchanted, UnitName)
 	if UnitName == nil then UnitName = "player" end
@@ -1385,6 +1695,7 @@ function PawnGetItemDataForInventorySlot(Slot, Unenchanted, UnitName)
 	end
 	local Item = PawnGetItemData(ItemLink)
 
+	
 	if Slot == INVSLOT_OFFHAND and Item and Item.Rarity == 6 then
 		local MainHandLink = GetInventoryItemLink("player", INVSLOT_MAINHAND)
 		if MainHandLink then
@@ -1395,8 +1706,17 @@ function PawnGetItemDataForInventorySlot(Slot, Unenchanted, UnitName)
 	return Item, true
 end
 
+
+
+
+
+
+
 function PawnRecalculateItemValuesIfNecessary(Item, NoNormalization)
+	
+	
 	if not Item.Values then
+		
 		Item.Values = PawnGetAllItemValues(Item.Stats, Item.Level, Item.SocketBonusStats, Item.UnenchantedStats, Item.UnenchantedSocketBonusStats, true, NoNormalization)
 
 		PawnDebugMessage(" ")
@@ -1405,11 +1725,14 @@ function PawnRecalculateItemValuesIfNecessary(Item, NoNormalization)
 	return Item.Values
 end
 
+
 function PawnGetSingleValueFromItem(Item, ScaleName)
 	if PawnIsScaleVisible(ScaleName) then
+		
 		local ValuesTable = PawnRecalculateItemValuesIfNecessary(Item)
 		if not ValuesTable then return end
 
+		
 		local Count = #ValuesTable
 		for i = 1, Count do
 			local Value = ValuesTable[i]
@@ -1418,9 +1741,11 @@ function PawnGetSingleValueFromItem(Item, ScaleName)
 			end
 		end
 
+		
 		return 0, 0
 	end
 
+	
 	local Value, UnenchantedValue
 	Value = PawnGetItemValue(Item.Stats, Item.Level, Item.SocketBonusStats, ScaleName, false, false, true)
 	UnenchantedValue = PawnGetItemValue(Item.UnenchantedStats, Item.Level, Item.UnenchantedSocketBonusStats, ScaleName, false, false, false)
@@ -1432,49 +1757,61 @@ local ItemLevelSearchPattern2 = "^" .. gsub(ITEM_LEVEL_PLUS, "%%d%+", "(%%d+)%%+
 
 local TooltipUpdateCounter = 0
 
+
 function PawnUpdateTooltip(TooltipName, MethodName, Param1, ...)
 	if not PawnCommon.Scales then return end
 	if PawnIsIncompatible() then return end
 
 	local Tooltip = _G[TooltipName]
 	if not Tooltip then
-		VgerCore.Fail("Pawn was trying to update the tooltip named " .. tostring(TooltipName) .. " but it doesn't exist, probably due to either an error when logging in, or a conflict with another addon.")
+		PawnCore.Fail("Pawn was trying to update the tooltip named " .. tostring(TooltipName) .. " but it doesn't exist, probably due to either an error when logging in, or a conflict with another addon.")
 		return
 	end
 
+	
 	local ItemLink = PawnGetItemLinkFromTooltipNameAndMethod(TooltipName, MethodName, Param1, ...)
 
 	if PawnCommon.DebugCache then
 		TooltipUpdateCounter = TooltipUpdateCounter + 1
-		VgerCore.Message("==========")
-		VgerCore.Message("[" .. TooltipUpdateCounter .. "] Updating " .. TooltipName .. " (" .. Tooltip:NumLines() .. " lines): " .. (ItemLink or "(no item link)"))
+		PawnCore.Message("==========")
+		PawnCore.Message("[" .. TooltipUpdateCounter .. "] Updating " .. TooltipName .. " (" .. Tooltip:NumLines() .. " lines): " .. (ItemLink or "(no item link)"))
 	end
 
+	
 	local Item, IsRelic
 	if ItemLink then
 		if PawnCanItemBeArtifactUpgrade(ItemLink) then
+			
 			IsRelic = true
 		else
+			
 			Item = PawnGetItemData(ItemLink)
 		end
 	else
+		
 		Item = PawnGetItemDataFromTooltip(TooltipName, MethodName, Param1, ...)
 	end
 
+	
 	local UpgradeInfo, ItemLevelIncrease, BestItemFor, SecondBestItemFor, NeedsEnhancements
 
 	if Item then
+		
 		if PawnCommon.ShowUpgradesOnTooltips then UpgradeInfo, ItemLevelIncrease, BestItemFor, SecondBestItemFor, NeedsEnhancements = PawnIsItemAnUpgrade(Item) end
 
-		if ItemLink and TooltipName == "GameTooltip" or TooltipName == "AtlasLootTooltip" or TooltipName == "GameTooltipTooltip" then
+		
+		
+		if ItemLink and TooltipName == "GameTooltip" or TooltipName == "AtlasLootTooltip" or TooltipName == "GameTooltipTooltip" then 
 			PawnLastHoveredItem = Item.Link
 		end
 	elseif IsRelic then
+		
 		if not PawnIsHoveringSocketedRelic then
 			if PawnCommon.ShowRelicUpgrades then UpgradeInfo = PawnGetRelicUpgradeInfo(ItemLink) end
 		end
 	end
 
+	
 	if
 		(Item and not PawnCommon.ShowValuesForUpgradesOnly and Item.Values and #Item.Values > 0) or
 		(Item and PawnCommon.ShowUpgradesOnTooltips and (UpgradeInfo or BestItemFor or SecondBestItemFor))
@@ -1485,6 +1822,7 @@ function PawnUpdateTooltip(TooltipName, MethodName, Param1, ...)
 	local TooltipWasUpdated
 
 	if Item then
+		
 		PawnAddValuesToTooltip(Tooltip, Item.Values, UpgradeInfo, BestItemFor, SecondBestItemFor, NeedsEnhancements)
 
 		local Annotated
@@ -1492,60 +1830,80 @@ function PawnUpdateTooltip(TooltipName, MethodName, Param1, ...)
 			Annotated = PawnAnnotateTooltipLines(TooltipName, Item.UnknownLines)
 		end
 
+		
 		if ItemLevelIncrease and PawnCommon.ShowItemLevelUpgrades then
+			
 			local AnnotatedItemLevel
 			for i = 2, 5 do
 				local LeftLine = _G[TooltipName .. "TextLeft" .. i]
 				if LeftLine then
 					local LeftLineText = LeftLine:GetText()
-					if issecretvalue and issecretvalue(LeftLineText) then break end
+					if issecretvalue and issecretvalue(LeftLineText) then break end 
 					if LeftLineText and LeftLineText ~= "" and (strfind(LeftLineText, ItemLevelSearchPattern1) or strfind(LeftLineText, ItemLevelSearchPattern2)) then
+						
 						AnnotatedItemLevel = true
 						LeftLine:SetText(LeftLineText .. "  |TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t|cff00ff00+" .. ItemLevelIncrease)
 					end
 				end
 			end
 			if not AnnotatedItemLevel then
-				PawnAddTooltipLine(Tooltip, PawnLocal.ItemLevelTooltipLine .. ":  |TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t|cff00ff00+" .. ItemLevelIncrease, VgerCore.Color.OrangeR, VgerCore.Color.OrangeG, VgerCore.Color.OrangeB)
+				
+				PawnAddTooltipLine(Tooltip, PawnLocal.ItemLevelTooltipLine .. ":  |TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t|cff00ff00+" .. ItemLevelIncrease, PawnCore.Color.OrangeR, PawnCore.Color.OrangeG, PawnCore.Color.OrangeB)
 			end
 			TooltipWasUpdated = true
 		end
 
 		TooltipWasUpdated = true
 	elseif IsRelic then
+		
 		PawnAddRelicUpgradesToTooltip(TooltipName, UpgradeInfo)
 		TooltipWasUpdated = true
 	end
 
+	
 	if PawnCommon.ColorTooltipBorder then
 		if UpgradeInfo or (ItemLevelIncrease and PawnCommon.ShowItemLevelUpgrades) then PawnSetTooltipBorderColor(Tooltip, 0, 1, 0) else PawnSetTooltipBorderColor(Tooltip, 1, 1, 1) end
 	end
 
+	
 	if PawnCommon.ShowItemID and ItemLink then
 		local IDs = PawnGetItemIDsForDisplay(ItemLink)
 		if IDs then
-			PawnAddTooltipLine(Tooltip, PawnLocal.ItemIDTooltipLine .. ":  " .. IDs, VgerCore.Color.OrangeR, VgerCore.Color.OrangeG, VgerCore.Color.OrangeB)
+			PawnAddTooltipLine(Tooltip, PawnLocal.ItemIDTooltipLine .. ":  " .. IDs, PawnCore.Color.OrangeR, PawnCore.Color.OrangeG, PawnCore.Color.OrangeB)
 			TooltipWasUpdated = true
 		end
 	end
 
 	if PawnCommon.DebugCache then
-		PawnAddTooltipLine(Tooltip, "[Pawn update #" .. TooltipUpdateCounter .. "]", VgerCore.Color.BlueR, VgerCore.Color.BlueG, VgerCore.Color.BlueB)
+		PawnAddTooltipLine(Tooltip, "[Pawn update #" .. TooltipUpdateCounter .. "]", PawnCore.Color.BlueR, PawnCore.Color.BlueG, PawnCore.Color.BlueB)
 	end
 
+	
 	if TooltipWasUpdated then Tooltip:Show() end
 
 	if Item and PawnCommon.DebugDoubleTooltips and TooltipName == "GameTooltip" then
-		VgerCore.Message("===== Annotating " .. TooltipName .. " for " .. tostring(Item.Name) .. ": =====")
-		VgerCore.Message(debugstack(5))
+		PawnCore.Message("===== Annotating " .. TooltipName .. " for " .. tostring(Item.Name) .. ": =====")
+		PawnCore.Message(debugstack(5))
 	end
 end
+
+
+
+
+
+
+
+
+
+
+
+
 
 function PawnGetAllItemValues(Item, ItemLevel, SocketBonus, UnenchantedItem, UnenchantedItemSocketBonus, DebugMessages, NoNormalization)
 	local ItemValues = {}
 	for ScaleName, _ in pairs(PawnCommon.Scales) do
 		local ShowScale = PawnIsScaleVisible(ScaleName)
-		if ShowScale then
+		if ShowScale then 
 			if ShowScale and DebugMessages then
 				PawnDebugMessage(" ")
 				PawnDebugMessage(PawnGetScaleLocalizedName(ScaleName) .. " --------------------")
@@ -1563,6 +1921,7 @@ function PawnGetAllItemValues(Item, ItemLevel, SocketBonus, UnenchantedItem, Une
 				Value = PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, ShowScale and DebugMessages and PawnCommon.ShowEnchanted, NoNormalization, true)
 			end
 
+			
 			if Value == nil then Value = 0 end
 			if UnenchantedValue == nil then UnenchantedValue = 0 end
 			if Value > 0 or UnenchantedValue > 0 then
@@ -1571,34 +1930,48 @@ function PawnGetAllItemValues(Item, ItemLevel, SocketBonus, UnenchantedItem, Une
 		end
 	end
 
+	
 	sort(ItemValues, PawnItemValueCompare)
 	return ItemValues
 end
 
+
+
+
+
+
+
+
+
 function PawnAddValuesToTooltip(Tooltip, ItemValues, UpgradeInfo, BestItemFor, SecondBestItemFor, NeedsEnhancements, OnlyFirstValue)
+	
 	if type(Tooltip) ~= "table" then
-		VgerCore.Fail("Tooltip must be a valid tooltip, not '" .. type(Tooltip) .. "'.")
+		PawnCore.Fail("Tooltip must be a valid tooltip, not '" .. type(Tooltip) .. "'.")
 		return
 	end
 	if not ItemValues then return end
 
+	
 	local _, _, ClassID = UnitClass("player")
 	for _, Entry in pairs(ItemValues) do
 		local ScaleName, Value, UnenchantedValue, LocalizedName = Entry[1], Entry[2], Entry[3], Entry[4]
 		local Scale = PawnCommon.Scales[ScaleName]
-		VgerCore.Assert(Scale ~= nil, "Scale name in item value list doesn't exist!")
+		PawnCore.Assert(Scale ~= nil, "Scale name in item value list doesn't exist!")
 
 		if PawnIsScaleVisible(ScaleName) then
+			
 			if OnlyFirstValue then
 				UnenchantedValue = 0
 			else
 				if not PawnCommon.ShowEnchanted then Value = 0 end
 			end
 
+			
 			if Scale.ClassID == ClassID and Scale.SpecID and Scale.Provider then
 				local _, LocalizedSpecName = PawnGetSpecializationInfoForClassID(ClassID, Scale.SpecID)
 				LocalizedName = LocalizedSpecName
 			end
+			
 			if PawnCommon.ShowSpecIcons and Scale.IconTexturePath then
 				LocalizedName = "|T" .. Scale.IconTexturePath .. ":0|t " .. LocalizedName
 			end
@@ -1617,12 +1990,14 @@ function PawnAddValuesToTooltip(Tooltip, ItemValues, UpgradeInfo, BestItemFor, S
 				TooltipText = format(PawnUnenchantedAnnotationFormat, TextColor, LocalizedName, tostring(UnenchantedValue))
 			end
 
+			
 			if TooltipText then
 				WasUpgradeOrBest = false
 				if UpgradeInfo then
 					for _, ThisUpgrade in pairs(UpgradeInfo) do
 						if ThisUpgrade.ScaleName == ScaleName then
-							if ThisUpgrade.PercentUpgrade >= PawnBigUpgradeThreshold then
+							if ThisUpgrade.PercentUpgrade >= PawnBigUpgradeThreshold then 
+								
 								TooltipText = format(PawnLocal.TooltipBigUpgradeAnnotation, TooltipText, "")
 							elseif NeedsEnhancements then
 								TooltipText = format(PawnLocal.TooltipUpgradeNeedsEnhancementsAnnotation, TooltipText, 100 * ThisUpgrade.PercentUpgrade, "")
@@ -1659,17 +2034,26 @@ end
 
 function PawnAddTooltipLine(Tooltip, Text, r, g, b)
 	if not Text then return end
-	VgerCore.Assert(Tooltip, "PawnAddTooltipLine: Tooltip must not be nil")
+	PawnCore.Assert(Tooltip, "PawnAddTooltipLine: Tooltip must not be nil")
 
+	
 	if PawnCommon.AlignNumbersRight then
-		local Pos = VgerCore.StringFindReverse(Text, ": ")
-		local Left = strsub(Text, 0, Pos - 1)
-		local Right = (strbyte(Text) == 124 and strsub(Text, 0, 10) or "") .. strsub(Text, Pos + 3)
+		local Pos = PawnCore.StringFindReverse(Text, ": ") 
+		local Left = strsub(Text, 0, Pos - 1) 
+		local Right = (strbyte(Text) == 124 and strsub(Text, 0, 10) or "") .. strsub(Text, Pos + 3) 
 		Tooltip:AddDoubleLine(Left, Right, r, g, b)
 	else
 		Tooltip:AddLine(Text, r, g, b)
 	end
 end
+
+
+
+
+
+
+
+
 
 function PawnGetInventoryItemValues(UnitName)
 	local Total = {}
@@ -1677,32 +2061,43 @@ function PawnGetInventoryItemValues(UnitName)
 	local _
 	local MainHandArtifactLevel
 	for Slot = 1, 18 do
-		if Slot ~= 4 then
+		if Slot ~= 4 then 
 			local ItemID = GetInventoryItemID(UnitName, Slot)
 			local Item = PawnGetItemDataForInventorySlot(Slot, false, UnitName)
 			if Item then
 				ItemValues = PawnGetAllItemValues(Item.Stats, Item.Level, Item.SocketBonusStats)
+				
+				
+				
 				local ThisItemLevel = Item.Level
 				if not ThisItemLevel then
+					
 					return
 				end
 				if Slot == 16 then
 					local _, _, _, _, _, _, _, _, InvType = C_Item.GetItemInfo(GetInventoryItemLink(UnitName, Slot))
 					if (InvType == "INVTYPE_2HWEAPON" or InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT") and GetInventoryItemID(UnitName, 17) == nil then
+						
 						ThisItemLevel = ThisItemLevel * 2
 					end
 					if Item.Rarity == 6 then MainHandArtifactLevel = Item.Level end
 				elseif Slot == 17 and MainHandArtifactLevel then
+					
+					
+					
 					ThisItemLevel = MainHandArtifactLevel
 				end
 				if ThisItemLevel then
 					TotalItemLevel = TotalItemLevel + ThisItemLevel
 				end
+				
 				for _, Entry in pairs(ItemValues) do
 					local ScaleName, Value = Entry[1], Entry[2]
-					PawnAddStatToTable(Total, ScaleName, Value)
+					PawnAddStatToTable(Total, ScaleName, Value) 
 				end
-			elseif Slot == 13 or Slot == 14 or (VgerCore.RangedSlotExists and Slot == 18) then
+			elseif Slot == 13 or Slot == 14 or (PawnCore.RangedSlotExists and Slot == 18) then
+				
+				
 				local ItemLink = GetInventoryItemLink(UnitName, Slot)
 				if ItemLink then
 					local ThisItemLevel = C_Item.GetDetailedItemLevelInfo(ItemLink)
@@ -1711,6 +2106,9 @@ function PawnGetInventoryItemValues(UnitName)
 					end
 				end
 			elseif ItemID then
+				
+				
+				
 				while Slot <= 18 do
 					Item = PawnGetItemDataForInventorySlot(Slot, false, UnitName)
 					Slot = Slot + 1
@@ -1719,6 +2117,7 @@ function PawnGetInventoryItemValues(UnitName)
 			end
 		end
 	end
+	
 	local TotalValues = {}
 	local Count = 0
 	for ScaleName, Value in pairs(Total) do
@@ -1726,9 +2125,13 @@ function PawnGetInventoryItemValues(UnitName)
 		Count = Count + 1
 	end
 	sort(TotalValues, PawnItemValueCompare)
-	TotalItemLevel = math.floor(TotalItemLevel / (VgerCore.RangedSlotExists and 17 or 16) + .05)
+	
+	TotalItemLevel = math.floor(TotalItemLevel / (PawnCore.RangedSlotExists and 17 or 16) + .05)
 	return TotalValues, Count, TotalItemLevel
 end
+
+
+
 
 function PawnFixStupidTooltipFormatting(TooltipName)
 	local Tooltip = _G[TooltipName]
@@ -1738,34 +2141,47 @@ function PawnFixStupidTooltipFormatting(TooltipName)
 		local Text = LeftLine:GetText()
 		local Updated = false
 		if (not issecretvalue or not issecretvalue(Text)) and Text and strfind(Text, "\n", 1, true) ~= 1 then
+			
 			if strfind(Text, "|cffffffff", 1, true) == 1 then
 				Text = strsub(Text, 11)
 				LeftLine:SetTextColor(1, 1, 1)
 				Updated = true
 			end
+			
 			if (strlen(Text) > 2) and (strbyte(Text, -1) == 10) then
 				Text = strsub(Text, 1, -4)
 				Updated = true
 			end
+			
 			if strfind(Text, "|r", strlen(Text) - 1, true) then
 				Text = strsub(Text, 1, -3)
 				Updated = true
 			end
+			
 			if Updated then
+				
 				LeftLine:SetText(Text)
+				
 			end
 		end
 	end
 end
 
+
+
+
+
+
+
 function PawnGetStatsFromTooltipWithMethod(TooltipName, DebugMessages, MethodName, ...)
 	if not TooltipName or not MethodName then
-		VgerCore.Fail("PawnGetStatsFromTooltipWithMethod requires a valid tooltip name and method name.")
+		PawnCore.Fail("PawnGetStatsFromTooltipWithMethod requires a valid tooltip name and method name.")
 		return
 	end
 	local Tooltip = _G[TooltipName]
-	Tooltip:ClearLines()
+	Tooltip:ClearLines() 
 	if TooltipName == PawnPrivateTooltipName then
+		
 		Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
 	end
 	local Method = Tooltip[MethodName]
@@ -1774,47 +2190,77 @@ function PawnGetStatsFromTooltipWithMethod(TooltipName, DebugMessages, MethodNam
 	return PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 end
 
+
+
+
+
+
 function PawnGetStatsForItemID(ItemID, DebugMessages)
 	if not ItemID then
-		VgerCore.Fail("PawnGetStatsForItemID requires a valid item ID.")
+		PawnCore.Fail("PawnGetStatsForItemID requires a valid item ID.")
 		return
 	end
 	return PawnGetStatsForItemLink("item:" .. ItemID, DebugMessages)
 end
 
+
+
+
+
+
 function PawnGetStatsForItemLink(ItemLink, DebugMessages)
 	if not ItemLink then
-		VgerCore.Fail("PawnGetStatsForItemLink requires a valid item link.")
+		PawnCore.Fail("PawnGetStatsForItemLink requires a valid item link.")
 		return
 	end
+	
 	if PawnGetHyperlinkType(ItemLink) ~= "item" then return end
 
 	local Tooltip = _G[PawnPrivateTooltipName]
-	Tooltip:ClearLines()
+	Tooltip:ClearLines() 
 	Tooltip:SetHyperlink(ItemLink)
 	PawnFixStupidTooltipFormatting(PawnPrivateTooltipName)
 	return PawnGetStatsFromTooltip(PawnPrivateTooltipName, DebugMessages)
 end
 
+
+
+
+
+
+
 function PawnGetStatsForInventorySlot(Slot, DebugMessages, UnitName)
 	if type(Slot) ~= "number" then
-		VgerCore.Fail("PawnGetStatsForInventorySlot requires a valid slot number.  Did you mean to use GetInventorySlotInfo to get a number?")
+		PawnCore.Fail("PawnGetStatsForInventorySlot requires a valid slot number.  Did you mean to use GetInventorySlotInfo to get a number?")
 		return
 	end
 	if not UnitName then UnitName = "player" end
 	return PawnGetStatsFromTooltipWithMethod(PawnPrivateTooltipName, DebugMessages, "SetInventoryItem", UnitName, Slot)
 end
 
+
+
+
+
+
+
+
+
+
+
+
 function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 	local Tooltip = _G[TooltipName]
 	if DebugMessages == nil then DebugMessages = true end
 
+	
 	local ItemName, ItemNameLineNumber = PawnGetItemNameFromTooltip(TooltipName)
 	if (not ItemName) or (not ItemNameLineNumber) then
-		if PawnCommon.DebugCache then VgerCore.Message("Pawn debug cache: PawnGetStatsFromTooltip exiting because the item in " .. TooltipName .. " had no name") end
+		if PawnCommon.DebugCache then PawnCore.Message("Pawn debug cache: PawnGetStatsFromTooltip exiting because the item in " .. TooltipName .. " had no name") end
 		return
 	end
 
+	
 	local Stats, SocketBonusStats, UnknownLines = {}, {}, {}
 	local HadUnknown = false
 	local ItemHasSocketBonus = false
@@ -1827,13 +2273,17 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 		local LeftLineText = LeftLine:GetText()
 		if (issecretvalue and issecretvalue(LeftLineText)) or not LeftLineText then break end
 
+		
 		local IsKillLine = false
+		
+		
 		if i > ItemNameLineNumber + 2 and strfind(LeftLineText, "|cFFE6CC80", 1, true) == 1 then
 			IsKillLine = true
 		end
 		if not IsKillLine then
 			for _, ThisKillLine in pairs(PawnKillLines) do
 				if strfind(LeftLineText, ThisKillLine) then
+					
 					IsKillLine = true
 					break
 				end
@@ -1857,23 +2307,25 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 				IgnoreErrors = true
 			end
 
+			
 			if LookForNBSP then
 				CurrentParseText = gsub(CurrentParseText, "\194\160", " ")
 			end
 
 			local ThisLineIsSocketBonus = false
 			if Side == 1 and strfind(CurrentParseText, PawnLocal.TooltipParsing.SocketBonusPrefix, 1, true) then
+				
 				ThisLineIsSocketBonus = true
 				ItemHasSocketBonus = true
 				if LeftLine.GetTextColor then
-					SocketBonusIsValid = (LeftLine:GetTextColor() == 0)
+					SocketBonusIsValid = (LeftLine:GetTextColor() == 0) 
 					if SocketBonusIsValid then
 						PawnDebugMessage("  Socket bonus (valid):")
 					else
 						PawnDebugMessage("  Socket bonus (invalid):")
 					end
 				else
-					PawnDebugMessage(VgerCore.Color.Blue .. "  Socket bonus (not sure if valid):")
+					PawnDebugMessage(PawnCore.Color.Blue .. "  Socket bonus (not sure if valid):")
 					SocketBonusIsValid = true
 				end
 				CurrentParseText = strsub(CurrentParseText, strlen(PawnLocal.TooltipParsing.SocketBonusPrefix) + 1)
@@ -1887,24 +2339,32 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 			end
 
             if Understood and not UnderstoodAnyLinesYet then
+                
+                
                 UnderstoodAnyLinesYet = true
                 HadUnknown = false
                 UnknownLines = {}
             end
 
 			if not Understood then
+				
 
+				
 				local IgnoreLine = false
 				for _, ThisPrefix in pairs(PawnSeparatorIgnorePrefixes) do
 					if strfind(CurrentParseText, ThisPrefix, 1, true) == 1 then
+						
 						IgnoreLine = true
-						if CurrentDebugMessages then PawnDebugMessage(VgerCore.Color.Blue .. format(PawnLocal.DidntUnderstandMessage, PawnEscapeString(CurrentParseText))) end
+						if CurrentDebugMessages then PawnDebugMessage(PawnCore.Color.Blue .. format(PawnLocal.DidntUnderstandMessage, PawnEscapeString(CurrentParseText))) end
 						if not Understood and not IgnoreErrors then HadUnknown = true UnknownLines[CurrentParseText] = 1 end
 						break
 					end
 				end
 
+				
 				if not IgnoreLine then
+					
+					
 					Understood = true
 
 					local Pos = 1
@@ -1916,6 +2376,7 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 						for _, ThisSeparator in pairs(PawnSeparators) do
 							NextPos = strfind(CurrentParseText, ThisSeparator, Pos, false)
 							if NextPos then
+								
 								InnerStatLine = strsub(CurrentParseText, Pos, NextPos - 1)
 								if ThisLineIsSocketBonus then
 									InnerUnderstood = PawnLookForSingleStat(RegexTable, SocketBonusStats, InnerStatLine, CurrentDebugMessages)
@@ -1923,15 +2384,20 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 									InnerUnderstood = PawnLookForSingleStat(RegexTable, Stats, InnerStatLine, CurrentDebugMessages)
 								end
 								if not InnerUnderstood then
+									
 									Understood = false
-									if CurrentDebugMessages then PawnDebugMessage(VgerCore.Color.Blue .. format(PawnLocal.DidntUnderstandMessage, PawnEscapeString(InnerStatLine))) end
+									if CurrentDebugMessages then PawnDebugMessage(PawnCore.Color.Blue .. format(PawnLocal.DidntUnderstandMessage, PawnEscapeString(InnerStatLine))) end
 									if not Understood and not IgnoreErrors then HadUnknown = true UnknownLines[InnerStatLine] = 1 end
 								end
+								
 								Pos = NextPos + strlen(ThisSeparator)
 								break
-							end
-						end
+							end 
+							
+						end 
 						if (Pos > 1) and (not NextPos) then
+							
+							
 							InnerStatLine = strsub(CurrentParseText, Pos)
 							if ThisLineIsSocketBonus then
 								InnerUnderstood = PawnLookForSingleStat(RegexTable, SocketBonusStats, InnerStatLine, CurrentDebugMessages)
@@ -1939,40 +2405,53 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 								InnerUnderstood = PawnLookForSingleStat(RegexTable, Stats, InnerStatLine, CurrentDebugMessages)
 							end
 							if not InnerUnderstood then
+								
 								Understood = false
-								if CurrentDebugMessages then PawnDebugMessage(VgerCore.Color.Blue .. format(PawnLocal.DidntUnderstandMessage, PawnEscapeString(InnerStatLine))) end
+								if CurrentDebugMessages then PawnDebugMessage(PawnCore.Color.Blue .. format(PawnLocal.DidntUnderstandMessage, PawnEscapeString(InnerStatLine))) end
 								if not Understood and not IgnoreErrors then HadUnknown = true UnknownLines[InnerStatLine] = 1 end
 							end
 							break
 						elseif not NextPos then
+							
 							Understood = false
-							if CurrentDebugMessages then PawnDebugMessage(VgerCore.Color.Blue .. format(PawnLocal.DidntUnderstandMessage, PawnEscapeString(CurrentParseText))) end
+							if CurrentDebugMessages then PawnDebugMessage(PawnCore.Color.Blue .. format(PawnLocal.DidntUnderstandMessage, PawnEscapeString(CurrentParseText))) end
 							if not Understood and not IgnoreErrors then HadUnknown = true UnknownLines[CurrentParseText] = 1 end
 							break
 						end
-					end
-				end
+						
+					end 
+				end 
 			end
 		end
 	end
 
+	
+
 	if Stats["IsRanged"] and Stats["IsRanged"] > 1 then
+		
+		
 		Stats["IsRanged"] = 1
 	end
 
-	if VgerCore.IsCataclysm or VgerCore.IsMists or VgerCore.IsDraenor then
+	if PawnCore.IsCataclysm or PawnCore.IsMists or PawnCore.IsDraenor then
 		if Stats["Rap"] then
+			
+			
 			PawnAddStatToTable(Stats, "Ap", Stats["Rap"])
 			Stats["Rap"] = nil
 		end
 	end
 
 	if Stats["IsMainHand"] or Stats["IsOneHand"] or Stats["IsOffHand"] or Stats["IsTwoHand"] or Stats["IsRanged"] then
+		
+		
 		local Min = Stats["MinDamage"]
 		if not Min then Min = 0 end
 		local Max = Stats["MaxDamage"]
 		if not Max then Max = 0 end
 		if (Min > 0 or Max > 0) and Stats["Speed"] then
+			
+			
 			PawnAddStatToTable(Stats, "Dps", (Min + Max) / Stats["Speed"] / 2)
 		else
 			local WeaponStats = 0
@@ -1993,9 +2472,13 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 	end
 
 	if Stats["IsShield"] then
+		
 		Stats["IsOffHand"] = nil
 	end
 	if Stats["IsOffHand"] and Stats["Dps"] then
+		
+		
+		
 		PawnAddStatToTable(Stats, "OffHandDps", Stats["Dps"])
 		PawnAddStatToTable(Stats, "OffHandSpeed", Stats["Speed"])
 		PawnAddStatToTable(Stats, "OffHandMinDamage", Stats["MinDamage"])
@@ -2018,6 +2501,7 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 		PawnAddStatToTable(Stats, "TwoHandMinDamage", Stats["MinDamage"])
 		PawnAddStatToTable(Stats, "TwoHandMaxDamage", Stats["MaxDamage"])
 		PawnAddStatToTable(Stats, "IsMelee", 1)
+		
 		PawnAddStatToTable(Stats, "Is2HAxe", Stats["IsAxe"])
 		Stats["IsAxe"] = nil
 		PawnAddStatToTable(Stats, "Is2HMace", Stats["IsMace"])
@@ -2029,7 +2513,7 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 	end
 
 	if Stats["IsMelee"] and Stats["IsRanged"] then
-		VgerCore.Fail("Pawn determined that " .. ItemName .. " is both a melee and a ranged weapon (" .. GetLocale() .. " " .. GetBuildInfo() .. ").")
+		PawnCore.Fail("Pawn determined that " .. ItemName .. " is both a melee and a ranged weapon (" .. GetLocale() .. " " .. GetBuildInfo() .. ").")
 	end
 
 	if Stats["IsMelee"] then
@@ -2039,6 +2523,7 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 		PawnAddStatToTable(Stats, "MeleeMaxDamage", Stats["MaxDamage"])
 		Stats["IsMelee"] = nil
 
+		
 		local FeralAp = PawnGetFeralAp(Stats["Dps"])
 		if FeralAp and FeralAp > 0 then PawnAddStatToTable(Stats, "FeralAp", FeralAp) end
 	end
@@ -2052,48 +2537,75 @@ function PawnGetStatsFromTooltip(TooltipName, DebugMessages)
 	end
 
 	if Stats["MetaSocket"] then
+		
+		
 		PawnAddStatToTable(Stats, "MetaSocketEffect", Stats["MetaSocket"])
 	end
 
+	
 	if ItemHasSocketBonus then
 		if SocketBonusIsValid then
+			
 			PawnDebugMessage("   (Including socket bonus stats because requirements were met)")
 			PawnAddStatsToTable(Stats, SocketBonusStats)
 			SocketBonusStats = {}
 		else
+			
 			if Stats["PrismaticSocket"] or Stats["RedSocket"] or Stats["YellowSocket"] or Stats["BlueSocket"] or Stats["MetaSocket"] or Stats["CogwheelSocket"] or Stats["ShaTouchedSocket"] then
+				
 				PawnDebugMessage("   (Socket bonus requirements could potentially be met)")
 			else
+				
+				
 				PawnDebugMessage("   (Ignoring socket bonus stats since the requirements were not met)")
 				SocketBonusStats = {}
 			end
 		end
 	end
 
+	
 	local PrettyLink = PawnGetItemLinkFromTooltip(Tooltip)
 	if not HadUnknown then UnknownLines = nil end
 	return Stats, SocketBonusStats, UnknownLines, PrettyLink
 end
 
+
+
+
+
+
+
+
+
 function PawnLookForSingleStat(RegexTable, Stats, ThisString, DebugMessages)
+	
+	
 	ThisString = strtrim(ThisString)
 	local Count
 	for _, Entry in pairs(PawnNormalizationRegexes) do
+		
 		local Regex, Replacement = unpack(Entry)
+		
 		ThisString, Count = gsub(ThisString, Regex, Replacement, 1)
+		
 	end
 
+	
 	local Props, Matches = PawnFindStringInRegexTable(ThisString, RegexTable)
 	if not Props then
+		
 		return false
 	else
+		
+		
 		local Index = 2
 		while true do
 			local Stat, Number, Source = Props[Index], tonumber(Props[Index + 1]), Props[Index + 2]
-			if not Stat then break end
+			if not Stat then break end 
 			if not Number then Number = 1 end
 
 			if Source == PawnMultipleStatsExtract or Source == PawnSingleStatMultiplier or Source == nil then
+				
 				local MatchIndex
 				if Source == PawnMultipleStatsExtract then
 					MatchIndex = math.abs(Number)
@@ -2102,29 +2614,42 @@ function PawnLookForSingleStat(RegexTable, Stats, ThisString, DebugMessages)
 				end
 				local ExtractedValue = Matches[MatchIndex]
 				if not ExtractedValue then
-					VgerCore.Fail("Didn't extract a value for " .. Stat .. ".  Is the translation missing a # (" .. GetLocale() .. " " .. GetBuildInfo() .. ")?")
+					PawnCore.Fail("Didn't extract a value for " .. Stat .. ".  Is the translation missing a # (" .. GetLocale() .. " " .. GetBuildInfo() .. ")?")
 					ExtractedValue = 0
 				end
+				
+				
+				
 				local IsPercentage = NeedsPercentageHack and strfind(Props[1], ")%%", 1, true)
 				if Stat ~= "Speed" and not IsPercentage and (PawnLocal.ThousandsSeparator ~= "" or (PawnLocal.ThousandsSeparator == PawnLocal.DecimalSeparator)) then
+					
+					
+					
+					
 					ExtractedValue = gsub(ExtractedValue, "%" .. PawnLocal.ThousandsSeparator, "")
 				end
 				if PawnLocal.DecimalSeparator ~= "." then
+					
+					
+					
 					ExtractedValue = gsub(ExtractedValue, PawnLocal.DecimalSeparator, ".")
 				end
 				if Stat == "Speed" then
+					
+					
 					ExtractedValue = gsub(ExtractedValue, ",", ".")
 				end
-				ExtractedValue = tonumber(ExtractedValue)
+				ExtractedValue = tonumber(ExtractedValue) 
 				if Number < 0 then ExtractedValue = -ExtractedValue end
 				if Source == PawnSingleStatMultiplier then ExtractedValue = ExtractedValue * Number end
 				if DebugMessages then PawnDebugMessage(format(PawnLocal.FoundStatMessage, ExtractedValue, Stat)) end
 				PawnAddStatToTable(Stats, Stat, ExtractedValue)
 			elseif Source == PawnMultipleStatsFixed then
+				
 				if DebugMessages then PawnDebugMessage(format(PawnLocal.FoundStatMessage, Number, Stat)) end
 				PawnAddStatToTable(Stats, Stat, Number)
 			else
-				VgerCore.Fail("Incorrect source value of '" .. Source .. "' for regex: " .. Props[1])
+				PawnCore.Fail("Incorrect source value of '" .. Source .. "' for regex: " .. Props[1])
 			end
 
 			Index = Index + 3
@@ -2134,12 +2659,21 @@ function PawnLookForSingleStat(RegexTable, Stats, ThisString, DebugMessages)
 	return true
 end
 
+
+
+
+
+
+
+
 function PawnGetItemNameFromTooltip(TooltipName)
+	
 	local TooltipTopLine = _G[TooltipName .. "TextLeft1"]
 	if not TooltipTopLine then return end
 	local ItemName = TooltipTopLine:GetText()
 	if (issecretvalue and issecretvalue(ItemName)) or not ItemName or ItemName == "" or ItemName == RETRIEVING_ITEM_INFO then return end
 
+	
 	if ItemName == CURRENTLY_EQUIPPED then
 		ItemNameLineNumber = 2
 		TooltipTopLine = _G[TooltipName .. "TextLeft2"]
@@ -2151,7 +2685,11 @@ function PawnGetItemNameFromTooltip(TooltipName)
 	return ItemName, 1
 end
 
+
+
+
 function PawnAnnotateTooltipLines(TooltipName, Lines)
+	
 	if not PawnCommon.ShowAsterisks then return end
 
 	if not Lines then return false end
@@ -2163,6 +2701,15 @@ function PawnAnnotateTooltipLines(TooltipName, Lines)
 		if LeftLine then
 			local LeftLineText = LeftLine:GetText()
 			if (not issecretvalue or not issecretvalue(LeftLineText)) and Lines[LeftLineText] then
+				
+				
+				
+				
+				
+				
+				
+				
+				
 				LeftLine:SetText(LeftLineText .. PawnTooltipAnnotation)
 				Annotated = true
 			end
@@ -2170,6 +2717,8 @@ function PawnAnnotateTooltipLines(TooltipName, Lines)
 	end
 	return Annotated
 end
+
+
 
 function PawnAddStatToTable(Stats, Stat, Amount)
 	if not Amount or Amount == 0 then return end
@@ -2180,9 +2729,10 @@ function PawnAddStatToTable(Stats, Stat, Amount)
 	end
 end
 
+
 function PawnAddStatsToTable(Dest, Source)
 	if not Dest then
-		VgerCore.Fail("PawnAddStatsToTable requires a destination table!")
+		PawnCore.Fail("PawnAddStatsToTable requires a destination table!")
 		return
 	end
 	if not Source then return end
@@ -2190,6 +2740,15 @@ function PawnAddStatsToTable(Dest, Source)
 		PawnAddStatToTable(Dest, Stat, Quantity)
 	end
 end
+
+
+
+
+
+
+
+
+
 
 function PawnFindStringInRegexTable(String, RegexTable)
 	if (String == nil) or (String == "") or (String == " ") then return {}, {} end
@@ -2202,13 +2761,28 @@ function PawnFindStringInRegexTable(String, RegexTable)
 	return nil, nil
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages, NoNormalization, NoReforging)
+	
 	if (not Item) or (not ScaleName) then return end
 	local ScaleOptions = PawnCommon.Scales[ScaleName]
 	if not ScaleOptions then return end
 	local ScaleValues = ScaleOptions.Values
 	if not ScaleValues then return end
 
+	
 	local Total = 0
 	local TotalSocketValue = 0
 	local ProperSocketValue = 0
@@ -2217,7 +2791,8 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 	local ThisValue
 	for Stat, Quantity in pairs(Item) do
 		ThisValue = ScaleValues[Stat]
-		if VgerCore.IsBattleOrLater then
+		if PawnCore.IsBattleOrLater then
+			
 			if Stat == "Ap" then
 				local StrengthValue = ScaleValues["Strength"] or 0
 				local AgilityValue = ScaleValues["Agility"] or 0
@@ -2229,12 +2804,14 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 				ThisValue = ScaleValues[Stat]
 			end
 		end
+		
 		if ThisValue and ThisValue <= PawnIgnoreStatValue then
 			Total = 0
 			IsUnusable = true
 			if DebugMessages then PawnDebugMessage(format(PawnLocal.UnusableStatMessage, Stat)) end
 			break
 		end
+		
 		if
 			Stat ~= "PrismaticSocket" and
 			Stat ~= "RedSocket" and
@@ -2246,6 +2823,7 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 			Stat ~= "ShaTouchedSocket"
 		then
 			if ThisValue then
+				
 				if ScaleValues.SpeedBaseline and (
 					Stat == "Speed" or
 					Stat == "MeleeSpeed" or
@@ -2255,6 +2833,7 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 					Stat == "TwoHandSpeed" or
 					Stat == "RangedSpeed"
 				) then
+					
 					Quantity = Quantity - ScaleValues.SpeedBaseline
 				end
 				Total = Total + Quantity * ThisValue
@@ -2269,6 +2848,7 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 
 			local ShouldIncludeSockets = (not PawnCommon.IgnoreGemsWhileLeveling) or (ItemLevel ~= nil and ItemLevel >= PawnMinimumItemLevelToConsiderGems)
 
+			
 			if ShouldIncludeSockets and (
 				Item.PrismaticSocket or
 				Item.RedSocket or
@@ -2302,10 +2882,12 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 
 				local BasicSocketsCount = (Item.PrismaticSocket or 0) + (Item.RedSocket or 0) + (Item.YellowSocket or 0) + (Item.BlueSocket or 0)
 
+				
 				local BestGemName = PawnGetGemListString(ScaleName, true, ItemLevel, "Prismatic")
 				local BestGemValue = ThisScaleBestGems["PrismaticSocketValue"][GemQualityLevel] or 0
 				local MissocketedValue = BasicSocketsCount * BestGemValue
 
+				
 				if SocketBonus then
 					for Stat, Quantity in pairs(SocketBonus) do
 						ThisValue = ScaleValues[Stat]
@@ -2321,7 +2903,7 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 						SocketValue("YellowSocket", GemQualityLevel) +
 						SocketValue("BlueSocket", GemQualityLevel) +
 						SocketBonusValue
-				end
+				end 
 
 				if MissocketedValue > ProperSocketValue then
 					if DebugMessages then PawnDebugMessage(string.format(PawnLocal.MissocketWorthwhileMessage, BestGemName)) end
@@ -2331,6 +2913,7 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 					TotalSocketValue = ProperSocketValue
 				end
 
+				
 				TotalSocketValue = TotalSocketValue + SocketValue("MetaSocket", MetaGemQualityLevel)
 				ThisValue = ScaleValues.MetaSocketEffect
 				if ThisValue then
@@ -2342,18 +2925,23 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 					end
 				end
 
+				
 				TotalSocketValue = TotalSocketValue + SocketValue("CogwheelSocket", CogwheelQualityLevel)
 
+				
 				TotalSocketValue = TotalSocketValue + SocketValue("ShaTouchedSocket", CrystalOfFearQualityLevel)
 
 				Total = Total + TotalSocketValue
-			end
+			end 
 
 		else
-			VgerCore.Assert(NoNormalization, "Item value calculation will be incomplete because we don't have best gem data and thus can't calculate values for sockets. /console scriptErrors 1 can help discover why.")
+			
+			
+			PawnCore.Assert(NoNormalization, "Item value calculation will be incomplete because we don't have best gem data and thus can't calculate values for sockets. /console scriptErrors 1 can help discover why.")
 		end
 	end
 
+	
 	if (not IsUnusable) and (not NoNormalization) and PawnScaleTotals[ScaleName] and PawnScaleTotals[ScaleName] > 0 then
 		if ScaleOptions.NormalizationFactor and ScaleOptions.NormalizationFactor > 0 then
 			if DebugMessages then PawnDebugMessage(format(PawnLocal.NormalizationMessage, PawnScaleTotals[ScaleName])) end
@@ -2361,7 +2949,8 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 		end
 	end
 
-	if VgerCore.ReforgingExists then
+	
+	if PawnCore.ReforgingExists then
 		if (not IsUnusable) and (not NoReforging) and (ItemLevel and ItemLevel >= 200) then
 			local ReforgePotential = PawnFindOptimalReforgingCore(ScaleName, ScaleOptions, ScaleValues, Item, true)
 			if ReforgePotential and ReforgePotential > 0 then
@@ -2375,6 +2964,9 @@ function PawnGetItemValue(Item, ItemLevel, SocketBonus, ScaleName, DebugMessages
 
 	return Total, TotalSocketValue, SocketBonusValue
 end
+
+
+
 
 function PawnGetGemListString(ScaleName, ListAll, ItemLevel, Color)
 	Color = Color or "Prismatic"
@@ -2405,11 +2997,14 @@ function PawnGetGemListString(ScaleName, ListAll, ItemLevel, Color)
 			if GemList then return GemList end
 		end
 		if #GemTable == 1 then
+			
+			
 			local Item = PawnGetGemData(GemTable[1])
 			if Item and Item.Name then
 				return Item.Name
 			end
 		elseif #GemTable == 2 then
+			
 			local Item = PawnGetGemData(GemTable[1])
 			if Item and Item.Name then
 				local ItemName1 = Item.Name
@@ -2419,39 +3014,57 @@ function PawnGetGemListString(ScaleName, ListAll, ItemLevel, Color)
 				end
 			end
 		elseif Color == "Red" or Color == "Yellow" or Color == "Blue" then
+			
 			return _G[strupper(Color) .. "_GEM"], true
 		end
 	end
 
+	
 	return "?", true
 end
 
+
 function PawnGetHyperlinkTarget(Hyperlink)
+	
 	local _, _, Target = strfind(Hyperlink, "^|c%x%x%x%x%x%x%x%x|H(.-)|")
 	if not Target then
+		
 		_, _, Target = strfind(Hyperlink, "^|cn[^:]+:|H(.-)|")
 	end
 	if not Target then
+		
 		_, _, Target = strfind(Hyperlink, "^|H(.-)|")
 	end
+	
 	if not Target then Target = Hyperlink end
 	return Target
 end
+
+
 
 function PawnGetHyperlinkType(Hyperlink)
 	local _, _, LinkType = strfind(PawnGetHyperlinkTarget(Hyperlink), "^(.-):")
 	return LinkType
 end
 
+
 function PawnGetItemIDFromLink(ItemLink)
 	local Pos, _, ItemID = strfind(PawnGetHyperlinkTarget(ItemLink), "^item:(%-?%d+):?")
 	if Pos then return tonumber(ItemID) else return nil end
 end
 
+
+
+
 function PawnUnenchantItemLink(ItemLink, EvenIfNotEnchanted)
+	
+	
+	
+	
 	local Target = PawnGetHyperlinkTarget(ItemLink)
 	local Pos, _, ItemID, EnchantID, GemID1, GemID2, GemID3, GemID4, EverythingElse = strfind(Target, "^item:(%-?%d+):?(%d*):?(%d*):?(%d*):?(%d*):?(%d*):?(.*)")
 
+	
 	if not Pos then return nil end
 
 	if
@@ -2462,15 +3075,18 @@ function PawnUnenchantItemLink(ItemLink, EvenIfNotEnchanted)
 		(GemID3 ~= "0" and GemID3 ~= "" and GemID3 ~= nil) or
 		(GemID4 ~= "0" and GemID4 ~= "" and GemID4 ~= nil)
 	then
+		
 		if EverythingElse then
 			return "item:" .. ItemID .. "::::::" .. EverythingElse
 		else
 			return "item:" .. ItemID
 		end
 	else
+		
 		return nil
 	end
 end
+
 
 function PawnGetItemIDsForDisplay(ItemLink, Formatted)
 	local Pos, _, ItemID, MoreInfo = strfind(ItemLink, "^|cn[^:]+:|Hitem:(%-?%d+)([^|]+)|")
@@ -2483,12 +3099,14 @@ function PawnGetItemIDsForDisplay(ItemLink, Formatted)
 	end
 
 	if MoreInfo then
+		
 		Pos = strlen(MoreInfo)
 		while Pos >= 1 and strsub(MoreInfo, Pos, Pos) == ":" do Pos = Pos - 1 end
 		MoreInfo = strsub(MoreInfo, 1, Pos)
 		Pos = strlen(MoreInfo)
 		while Pos >= 2 and strsub(MoreInfo, Pos - 1, Pos) == ":0" do Pos = Pos - 2 end
 		MoreInfo = strsub(MoreInfo, 1, Pos)
+		
 		local ColonsAndLevel = "::::::::" .. UnitLevel("player")
 		Pos = strlen(MoreInfo) - strlen(ColonsAndLevel)
 		if strsub(MoreInfo, Pos) == ColonsAndLevel then MoreInfo = strsub(MoreInfo, 1, Pos) end
@@ -2498,7 +3116,7 @@ function PawnGetItemIDsForDisplay(ItemLink, Formatted)
 
 	if MoreInfo and MoreInfo ~= "" then
 		if Formatted then
-			return ItemID .. VgerCore.Color.Silver .. MoreInfo .. "|r"
+			return ItemID .. PawnCore.Color.Silver .. MoreInfo .. "|r"
 		else
 			return "item:" .. ItemID .. MoreInfo
 		end
@@ -2511,12 +3129,20 @@ function PawnGetItemIDsForDisplay(ItemLink, Formatted)
 	end
 end
 
+
+
+
+
+
+
 function PawnParseScaleTag(ScaleTag)
+	
 	local Pos, _, Version, Name, ValuesString = strfind(ScaleTag, "^%s*%(%s*Pawn%s*:%s*v(%d+)%s*:%s*\"([^\"]+)\"%s*:%s*(.+)%s*%)%s*$")
 	Version = tonumber(Version)
 	if (not Pos) or (not Version) or (not Name) or (Name == "") or (not ValuesString) or (ValuesString == "") then return end
 	if Version > PawnCurrentScaleVersion then return end
 
+	
 	local Values = {}
 	local SpecID
 	local function SplitStatValuePair(Pair)
@@ -2524,7 +3150,7 @@ function PawnParseScaleTag(ScaleTag)
 		if Stat == "Class" then
 			Value = PawnGetClassIDFromName(Value)
 		elseif Stat == "Spec" then
-			SpecID = Value
+			SpecID = Value 
 		elseif Value == "X" or Value == "x" then
 			Value = PawnIgnoreStatValue
 		else
@@ -2534,11 +3160,13 @@ function PawnParseScaleTag(ScaleTag)
 			Values[Stat] = Value
 		end
 	end
+	
 	gsub(ValuesString .. ",", "[^,]*,", SplitStatValuePair)
 	if SpecID and Values.Class then
 		Values.Spec = PawnGetSpecIDFromName(Values.Class, SpecID)
 	end
 
+	
 	return Name, Values
 end
 
@@ -2583,15 +3211,18 @@ local SpecIDToEnglishNameMap =
 	[13] = { [1] = "Devastation", [2] = "Preservation", [3] = "Augmentation" },
 }
 
+
 function PawnGetClassIDFromName(Name)
 	local ClassID = ClassNameToIDMap[string.upper(Name)]
 	if ClassID then return ClassID end
 
+	
 	ClassID = tonumber(Name)
-	if ClassID and ClassIDToEnglishNameMap[ClassID] then return ClassID end
+	if ClassID and ClassIDToEnglishNameMap[ClassID] then return ClassID end 
 
 	return nil
 end
+
 
 function PawnGetSpecIDFromName(ClassID, Name)
 	local SpecTable = SpecNameToIDMap[ClassID]
@@ -2599,21 +3230,25 @@ function PawnGetSpecIDFromName(ClassID, Name)
 	local SpecID = SpecTable[string.upper(Name)]
 	if SpecID then return SpecID end
 
+	
 	SpecID = tonumber(Name)
-	if SpecID and SpecIDToEnglishNameMap[ClassID][SpecID] then return SpecID end
+	if SpecID and SpecIDToEnglishNameMap[ClassID][SpecID] then return SpecID end 
 
 	return nil
 end
 
+
 function PawnGetEnglishClassNameFromID(ClassID)
 	return ClassIDToEnglishNameMap[ClassID]
 end
+
 
 function PawnGetEnglishSpecNameFromID(ClassID, SpecID)
 	local SpecTable = SpecIDToEnglishNameMap[ClassID]
 	if not SpecTable then return end
 	return SpecTable[SpecID]
 end
+
 
 function PawnCorrectScaleErrors(ScaleName)
 	local ThisScaleOptions = PawnCommon.Scales[ScaleName]
@@ -2624,13 +3259,17 @@ function PawnCorrectScaleErrors(ScaleName)
 		ThisScaleOptions.Values = ThisScale
 	end
 
+	
 	ThisScaleOptions.UpgradesFollowSpecialization = nil
 
+	
 	if ThisScaleOptions.PerCharacterOptions == nil then ThisScaleOptions.PerCharacterOptions = {} end
 	if ThisScaleOptions.PerCharacterOptions[PawnPlayerFullName] == nil then ThisScaleOptions.PerCharacterOptions[PawnPlayerFullName] = {} end
 
+	
 	PawnReplaceStat(ThisScale, "Resilience", "ResilienceRating")
 
+	
 	PawnReplaceStat(ThisScale, "MeleeDPS", "MeleeDps")
 	PawnReplaceStat(ThisScale, "RangedDPS", "RangedDps")
 	PawnReplaceStat(ThisScale, "MainHandDPS", "MainHandDps")
@@ -2638,6 +3277,7 @@ function PawnCorrectScaleErrors(ScaleName)
 	PawnReplaceStat(ThisScale, "OneHandDPS", "OneHandDps")
 	PawnReplaceStat(ThisScale, "TwoHandDPS", "TwoHandDps")
 
+	
 	ThisScaleOptions.SmartGemSocketing = nil
 	ThisScaleOptions.SmartMetaGemSocketing = nil
 	ThisScaleOptions.GemQualityLevel = nil
@@ -2652,53 +3292,64 @@ function PawnCorrectScaleErrors(ScaleName)
 	ThisScale.ColorlessSocket = nil
 	ThisScale.MetaSocket = nil
 
+	
 	ThisScale.Mana = nil
 	ThisScale.Health = nil
 	ThisScale.BaseArmor = nil
 	ThisScale.BonusArmor = nil
 	ThisScale.Multistrike = nil
 
-	if not (VgerCore.IsClassic or VgerCore.IsForever or VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm) then
+	
+	if not (PawnCore.IsClassic or PawnCore.IsForever or PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm) then
 		ThisScale.SpellPenetration = nil
 		ThisScale.IsRelic = nil
 	end
-	if not (VgerCore.IsClassic or VgerCore.IsForever or VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists) then
+	if not (PawnCore.IsClassic or PawnCore.IsForever or PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists) then
 		ThisScale.ExpertiseRating = nil
 		ThisScale.HitRating = nil
 		ThisScale.SpellHitRating = nil
 	end
-	if not (VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists) then
+	if not (PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists) then
 		ThisScale.ResilienceRating = nil
 	end
-	if not (VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists or VgerCore.IsDraenor) then
+	if not (PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists or PawnCore.IsDraenor) then
 		ThisScale.SpellPower = nil
 	end
 
+	
 	if ThisScale.Stamina == PawnIgnoreStatValue then ThisScale.Stamina = nil end
 	if ThisScale.Strength == PawnIgnoreStatValue then ThisScale.Strength = nil end
 	if ThisScale.Agility == PawnIgnoreStatValue then ThisScale.Agility = nil end
 	if ThisScale.Intellect == PawnIgnoreStatValue then ThisScale.Intellect = nil end
 
+	
+	
 	if ThisScaleOptions.Role == true or ThisScaleOptions.Role == false then ThisScaleOptions.Role = nil end
 
+	
 	ThisScale.Corruption = nil
 
+	
 	ThisScale.DominationSocket = nil
 
-	if VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists or VgerCore.IsDraenorOrLater then
+	
+	
+	if PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists or PawnCore.IsDraenorOrLater then
 		PawnCombineStats(ThisScale, "SpellPower", "SpellDamage")
 		PawnCombineStats(ThisScale, "SpellPower", "Healing")
 	end
-	if VgerCore.IsForever or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists or VgerCore.IsDraenorOrLater then
+	if PawnCore.IsForever or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists or PawnCore.IsDraenorOrLater then
 		PawnCombineStats(ThisScale, "HitRating", "SpellHitRating")
 		PawnCombineStats(ThisScale, "CritRating", "SpellCritRating")
 		PawnCombineStats(ThisScale, "HasteRating", "SpellHasteRating")
 	end
 
-	if VgerCore.IsCataclysm or VgerCore.IsMists or VgerCore.IsDraenorOrLater then
+	
+	if PawnCore.IsCataclysm or PawnCore.IsMists or PawnCore.IsDraenorOrLater then
 		PawnCombineStats(ThisScale, "Ap", "Rap")
 	end
 end
+
 
 function PawnReplaceStat(ThisScale, OldStat, NewStat)
 	if ThisScale[OldStat] then
@@ -2707,35 +3358,60 @@ function PawnReplaceStat(ThisScale, OldStat, NewStat)
 	end
 end
 
+
+
 function PawnCombineStats(ThisScale, PrimaryStat, SecondaryStat)
 	if ThisScale[SecondaryStat] then
 		if ThisScale[PrimaryStat] and ThisScale[PrimaryStat] > ThisScale[SecondaryStat] then
+			
 		else
+			
 			ThisScale[PrimaryStat] = ThisScale[SecondaryStat]
 		end
+		
 		ThisScale[SecondaryStat] = nil
 	end
 end
+
+
+
+
+
+
+
+
+
+
+
+
 
 function PawnToggleTooltipIcons()
 	PawnAttachIconToTooltip(ItemRefTooltip)
 	PawnAttachIconToTooltip(ShoppingTooltip1, true)
 	PawnAttachIconToTooltip(ShoppingTooltip2, true)
 
+	
 	PawnAttachIconToTooltip(ItemRefTooltip2)
 	PawnAttachIconToTooltip(ItemRefTooltip3)
 	PawnAttachIconToTooltip(ItemRefTooltip4)
 	PawnAttachIconToTooltip(ItemRefTooltip5)
 
+	
 	PawnAttachIconToTooltip(ComparisonTooltip1, true)
 	PawnAttachIconToTooltip(ComparisonTooltip2, true)
 end
 
+
+
+
 function PawnAttachIconToTooltip(Tooltip, AttachAbove, ItemLink)
+	
 	if not Tooltip then return end
 
+	
 	local TextureName
 	if PawnCommon.ShowTooltipIcons then
+		
 		if not ItemLink then
 			ItemLink = PawnGetItemLinkFromTooltip(Tooltip)
 		end
@@ -2744,6 +3420,8 @@ function PawnAttachIconToTooltip(Tooltip, AttachAbove, ItemLink)
 		end
 	end
 
+	
+	
 	local IconFrame = Tooltip.PawnIconFrame
 	if not TextureName then
 		if IconFrame then
@@ -2754,6 +3432,7 @@ function PawnAttachIconToTooltip(Tooltip, AttachAbove, ItemLink)
 		return
 	end
 
+	
 	if not IconFrame then
 		IconFrame = CreateFrame("Frame", nil, Tooltip)
 		Tooltip.PawnIconFrame = IconFrame
@@ -2765,9 +3444,11 @@ function PawnAttachIconToTooltip(Tooltip, AttachAbove, ItemLink)
 		IconTexture:SetAllPoints(IconFrame)
 		IconFrame.PawnIconTexture = IconTexture
 	else
+		
 		IconFrame.PawnIconTexture:SetTexture(TextureName)
 	end
 
+	
 	if AttachAbove then
 		IconFrame:SetPoint("BOTTOMLEFT", Tooltip, "TOPLEFT", 2, -2)
 	else
@@ -2778,30 +3459,42 @@ function PawnAttachIconToTooltip(Tooltip, AttachAbove, ItemLink)
 	return IconFrame
 end
 
+
 function PawnHideTooltipIcon(TooltipName)
+	
 	local Tooltip = _G[TooltipName]
 	if not Tooltip then return end
 
+	
 	local IconFrame = Tooltip.PawnIconFrame
 	if not IconFrame then return end
 
+	
 	IconFrame:Hide()
 	IconFrame.PawnIconTexture = nil
 	Tooltip.PawnIconFrame = nil
 end
 
+
+
 function PawnColoredStringCompare(a, b)
 	return strlower(strsub(a, 11)) < strlower(strsub(b, 11))
 end
+
 
 function PawnItemValueCompare(a, b)
 	return strlower(a[4]) < strlower(b[4])
 end
 
+
+
 function PawnGetSlotsForItemType(ItemEquipLoc)
 	if (not ItemEquipLoc) or (ItemEquipLoc == "") then return end
 	return PawnItemEquipLocToSlot1[ItemEquipLoc], PawnItemEquipLocToSlot2[ItemEquipLoc]
 end
+
+
+
 
 function PawnGetGemQualityForItem(GemQualityLevels, ItemLevel)
 	if not GemQualityLevels or #GemQualityLevels == 0 then return nil end
@@ -2816,9 +3509,13 @@ function PawnGetGemQualityForItem(GemQualityLevels, ItemLevel)
 	return GemLevel
 end
 
+
 function PawnGetFeralAp(Dps)
 
-	if not VgerCore.IsWrath then return 0 end
+	
+	
+	
+	if not PawnCore.IsWrath then return 0 end
 
 	if not Dps then return 0 end
 	local FeralAp = math.floor((Dps - 54.8) * 14)
@@ -2830,10 +3527,20 @@ function PawnGetFeralAp(Dps)
 
 end
 
+
+
+
+
+
+
+
+
+
 function PawnFindBestGems(ScaleName, GemTable, RedOnly, YellowOnly, BlueOnly)
 	local BestScore = 0
 	local BestItems = { }
 
+	
 	local ThisGem
 	for _, GemData in pairs(GemTable) do
 		ThisGem = PawnGetGemData(GemData)
@@ -2841,116 +3548,165 @@ function PawnFindBestGems(ScaleName, GemTable, RedOnly, YellowOnly, BlueOnly)
 			if ((not RedOnly) or GemData.R) and ((not YellowOnly) or GemData.Y) and ((not BlueOnly) or GemData.B) then
 				local ThisValue = PawnGetItemValue(ThisGem.UnenchantedStats, ThisGem.Level, nil, ScaleName, false, true, true)
 				if ThisValue and ThisValue > BestScore then
+					
 					BestScore = ThisValue
 					wipe(BestItems)
 					tinsert(BestItems, ThisGem)
 				elseif ThisValue and ThisValue == BestScore then
+					
 					tinsert(BestItems, ThisGem)
 				end
 			end
 		else
-			VgerCore.Fail("Failed to get information about gem " .. GemData.ID)
+			PawnCore.Fail("Failed to get information about gem " .. GemData.ID)
 		end
 	end
 
+	
 	sort(BestItems, PawnItemComparer)
 
+	
 	if PawnCommon.Debug then
-		VgerCore.Message("=== Best gems for " .. PawnGetScaleLocalizedName(ScaleName) .. ": ===")
+		PawnCore.Message("=== Best gems for " .. PawnGetScaleLocalizedName(ScaleName) .. ": ===")
 		for _, ThisGemDbg in pairs(BestItems) do
-			VgerCore.Message("  " .. ThisGemDbg.Link)
+			PawnCore.Message("  " .. ThisGemDbg.Link)
 		end
-		VgerCore.Message(" --> Score: " .. tostring(BestScore))
+		PawnCore.Message(" --> Score: " .. tostring(BestScore))
 	end
 
+	
 	return BestScore, BestItems
 
 end
 
+
+
+
 function PawnRefreshCachedItem(Item)
 	if not Item then
-		VgerCore.Fail("PawnRefreshCachedItem requires an item table.")
+		PawnCore.Fail("PawnRefreshCachedItem requires an item table.")
 		return false
 	end
 
+	
 	local ItemName, _, _, _, _, _, _, _, _, ItemTexture = C_Item.GetItemInfo(Item.ID)
 	if not ItemName then
+		
 		return false
 	end
 
+	
 	Item.Name = ItemName
 	Item.Texture = ItemTexture
 	return true
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function PawnIsItemAnUpgrade(Item, DoNotRescan)
 
+	
 	if Item and type(Item) ~= "table" then
-		VgerCore.Fail("Item must be a table of item stats, not '" .. type(Item) .. "'.")
+		PawnCore.Fail("Item must be a table of item stats, not '" .. type(Item) .. "'.")
 		return
 	end
+	
 	local CompareUsingItemLevelOnly = (Item.Rarity == 6)
 	local InvType = Item.InvType
-	if not InvType or InvType == "" or InvType == "INVTYPE_BAG" or InvType == "INVTYPE_QUIVER" or InvType == "INVTYPE_TABARD" or InvType == "INVTYPE_BODY" or ((not VgerCore.RangedSlotExists) and (InvType == "INVTYPE_THROWN" or InvType == "INVTYPE_AMMO" or InvType == "INVTYPE_RELIC")) then return nil end
+	if not InvType or InvType == "" or InvType == "INVTYPE_BAG" or InvType == "INVTYPE_QUIVER" or InvType == "INVTYPE_TABARD" or InvType == "INVTYPE_BODY" or ((not PawnCore.RangedSlotExists) and (InvType == "INVTYPE_THROWN" or InvType == "INVTYPE_AMMO" or InvType == "INVTYPE_RELIC")) then return nil end
 	local SkipScoreBasedUpgrades = InvType == "INVTYPE_TRINKET" or PawnGetSlotsForItemType(InvType) == nil
 	local UnenchantedItemLink, NeedsEnhancements = PawnUnenchantItemLink(Item.Link, true)
-	VgerCore.Assert(UnenchantedItemLink ~= nil, "PawnIsItemAnUpgrade failed to get an item link for item " .. tostring(Item.ID))
+	PawnCore.Assert(UnenchantedItemLink ~= nil, "PawnIsItemAnUpgrade failed to get an item link for item " .. tostring(Item.ID))
 
 	if InvType == "INVTYPE_WEAPON" or InvType == "INVTYPE_WEAPONMAINHAND" or InvType == "INVTYPE_WEAPONOFFHAND" or InvType == "INVTYPE_SHIELD" or InvType == "INVTYPE_HOLDABLE" or InvType == "INVTYPE_2HWEAPON" or InvType == "INVTYPE_RANGED" then
+		
+		
 		local MainWeaponLink = GetInventoryItemLink("player", INVSLOT_MAINHAND) or GetInventoryItemLink("player", INVSLOT_OFFHAND)
 		if MainWeaponLink then
 			local MainWeapon = PawnGetItemData(MainWeaponLink)
 			if MainWeapon then
 				if MainWeapon.Rarity == 6 then
+					
 					if InvType == "INVTYPE_WEAPON" or InvType == "INVTYPE_WEAPONMAINHAND" or InvType == "INVTYPE_WEAPONOFFHAND" or InvType == "INVTYPE_SHIELD" or InvType == "INVTYPE_HOLDABLE" or InvType == "INVTYPE_2HWEAPON" then
+						
 						if Item.Rarity == 6 then
 							SkipScoreBasedUpgrades = true
 						end
+						
 						CompareUsingItemLevelOnly = true
 					end
 				elseif MainWeapon.InvType == "INVTYPE_2HWEAPON" then
+					
 					if InvType == "INVTYPE_WEAPON" or InvType == "INVTYPE_WEAPONMAINHAND" or InvType == "INVTYPE_WEAPONOFFHAND" or InvType == "INVTYPE_SHIELD" or InvType == "INVTYPE_HOLDABLE" then SkipScoreBasedUpgrades = true end
 				else
+					
 					if InvType == "INVTYPE_2HWEAPON" then SkipScoreBasedUpgrades = true end
 				end
 			end
 		end
-	end
+	end 
 
 	local _
 	local UpgradeTable, BestItemTable, SecondBestItemTable
 	if not SkipScoreBasedUpgrades then
 		for ScaleName, Scale in pairs(PawnCommon.Scales) do
-			InvType = Item.InvType
+			InvType = Item.InvType 
 
 			if PawnIsScaleVisible(ScaleName) and not
 				(Scale.DoNotShow1HUpgrades and (InvType == "INVTYPE_WEAPON" or InvType == "INVTYPE_WEAPONMAINHAND" or InvType == "INVTYPE_WEAPONOFFHAND" or InvType == "INVTYPE_SHIELD" or InvType == "INVTYPE_HOLDABLE")) and not
 				(Scale.DoNotShow2HUpgrades and InvType == "INVTYPE_2HWEAPON") and
 				(PawnIsArmorBestTypeForPlayer(Item))
 			then
+				
 				local CharacterOptions = Scale.PerCharacterOptions[PawnPlayerFullName]
 				if not CharacterOptions then
-					VgerCore.Fail("PerCharacterOptions should be initialized before using PawnIsItemAnUpgrade.")
+					PawnCore.Fail("PerCharacterOptions should be initialized before using PawnIsItemAnUpgrade.")
 					return nil
 				end
 				if PawnOptions.UpgradeTracking and not CharacterOptions.BestItems then
 					if DoNotRescan then return nil end
+					
 					PawnFindBestItems(ScaleName)
 				end
 
 				local InvType2
 				local TwoSlotsForThisItemType = (InvType == "INVTYPE_FINGER")
 				if InvType == "INVTYPE_WEAPON" then
+					
+					
 					if PawnOptions.UpgradeTracking then InvType = "INVTYPE_WEAPONMAINHAND" end
 					if Scale.Values.IsOffHand == nil or Scale.Values.IsOffHand > PawnIgnoreStatValue then
+						
+						
 						if PawnOptions.UpgradeTracking then InvType2 = "INVTYPE_WEAPONOFFHAND" end
 						TwoSlotsForThisItemType = true
 					end
 				elseif InvType == "INVTYPE_ROBE" then
+					
 					InvType = "INVTYPE_CHEST"
 				elseif InvType == "INVTYPE_SHIELD" or InvType == "INVTYPE_HOLDABLE" then
+					
 					InvType = "INVTYPE_WEAPONOFFHAND"
 				end
+				
+				
+				
+				
+				
 				local ThisValue
 				local NewTableEntry
 
@@ -2959,18 +3715,19 @@ function PawnIsItemAnUpgrade(Item, DoNotRescan)
 					if PawnOptions.UpgradeTracking and not CompareUsingItemLevelOnly then
 						BestData = CharacterOptions.BestItems[InvType]
 					else
+						
 						local Slot1, Slot2, Item1, Item2, SlotHadItem1, SlotHadItem2, ItemLink1, ItemLink2, Value1, Value2
 						Slot1 = PawnItemEquipLocToSlot1[InvType]
 						if Slot1 then Item1, SlotHadItem1 = PawnGetItemDataForInventorySlot(Slot1, true) end
-						if SlotHadItem1 and not Item1 then return end
+						if SlotHadItem1 and not Item1 then return end 
 						if Item1 then ItemLink1 = PawnUnenchantItemLink(Item1.Link, true) end
-						if not TwoSlotsForThisItemType and ItemLink1 and UnenchantedItemLink == ItemLink1 then return end
-						if TwoSlotsForThisItemType then Slot2 = PawnItemEquipLocToSlot2[InvType] end
+						if not TwoSlotsForThisItemType and ItemLink1 and UnenchantedItemLink == ItemLink1 then return end 
+						if TwoSlotsForThisItemType then Slot2 = PawnItemEquipLocToSlot2[InvType] end 
 						if Slot2 then Item2, SlotHadItem2 = PawnGetItemDataForInventorySlot(Slot2, true) end
-						if SlotHadItem2 and not Item2 then return end
+						if SlotHadItem2 and not Item2 then return end 
 						if Item2 then ItemLink2 = PawnUnenchantItemLink(Item2.Link, true) end
 						if not TwoSlotsForThisItemType and Item2 and ItemLink2 and UnenchantedItemLink == PawnUnenchantItemLink(Item2.Link, true) then return end
-						VgerCore.Assert(Value1 == nil and Value2 == nil, "Where's the value coming from?")
+						PawnCore.Assert(Value1 == nil and Value2 == nil, "Where's the value coming from?")
 						if CompareUsingItemLevelOnly then
 							if Item1 then Value1 = Item1.Level end
 							if Item2 then Value2 = Item2.Level end
@@ -2998,14 +3755,20 @@ function PawnIsItemAnUpgrade(Item, DoNotRescan)
 								BestData = { Value2, ItemLink2, PawnGetMaxLevelItemIsUsefulHeirloom(Item2), Value1, ItemLink1, PawnGetMaxLevelItemIsUsefulHeirloom(Item1) }
 							end
 						elseif TwoSlotsForThisItemType then
+							
 						elseif Value1 and not Value2 then
 							BestData = { Value1, ItemLink1, PawnGetMaxLevelItemIsUsefulHeirloom(Item1) }
 						elseif Value2 and not Value1 then
 							BestData = { Value2, ItemLink2, PawnGetMaxLevelItemIsUsefulHeirloom(Item2) }
 						end
-					end
+					end 
 
 					if BestData then
+						
+						
+						
+						
+						
 						local BestValue, BestItem
 						if BestData[4] == nil or BestData[4] == 0 then
 							BestValue = BestData[1]
@@ -3024,16 +3787,23 @@ function PawnIsItemAnUpgrade(Item, DoNotRescan)
 							end
 
 							if UnenchantedItemLink == BestData[2] and not (Item.InvType == "INVTYPE_WEAPON" and InvType == "INVTYPE_WEAPONOFFHAND") then
+								
+								
+								
 								NewTableEntry = nil
 								if BestItemTable == nil then BestItemTable = { [ScaleName] = true } else BestItemTable[ScaleName] = true end
 								break
 							elseif UnenchantedItemLink == BestData[5] or UnenchantedItemLink == BestData[2] then
+								
 								NewTableEntry = nil
 								if SecondBestItemTable == nil then SecondBestItemTable = { [ScaleName] = true } else SecondBestItemTable[ScaleName] = true end
 								break
 							elseif TwoSlotsForThisItemType and BestData[4] == nil then
+								
 								NewTableEntry = { ScaleName = ScaleName, LocalizedScaleName = Scale.LocalizedName or ScaleName, PercentUpgrade = PawnBigUpgradeThreshold }
 							elseif ThisValue > BestValue * 1.005 then
+								
+								
 								local Difference = ThisValue - BestValue
 								local PercentUpgrade
 								if CompareUsingItemLevelOnly then
@@ -3041,9 +3811,10 @@ function PawnIsItemAnUpgrade(Item, DoNotRescan)
 										PercentUpgrade = PawnBigUpgradeThreshold
 									end
 								else
-									PercentUpgrade = Difference / (BestValue + PawnEpsilon)
+									PercentUpgrade = Difference / (BestValue + PawnEpsilon) 
 								end
 								if NewTableEntry then
+									
 									if PercentUpgrade > NewTableEntry.PercentUpgrade then
 										NewTableEntry.PercentUpgrade = PercentUpgrade
 										NewTableEntry.ExistingItemLink = BestItem
@@ -3056,24 +3827,27 @@ function PawnIsItemAnUpgrade(Item, DoNotRescan)
 							end
 						end
 					else
+						
+						
 						if not ThisValue then _, ThisValue = PawnGetSingleValueFromItem(Item, ScaleName) end
 						if ThisValue and ThisValue > 0 then
 							NewTableEntry = { ScaleName = ScaleName, LocalizedScaleName = Scale.LocalizedName or ScaleName, PercentUpgrade = PawnBigUpgradeThreshold }
 						end
 					end
 
+					
 					InvType = InvType2
 					InvType2 = nil
-				end
+				end 
 
 				if NewTableEntry then
 					if not UpgradeTable then UpgradeTable = { } end
 					tinsert(UpgradeTable, NewTableEntry)
 				end
 
-			end
-		end
-	end
+			end 
+		end 
+	end 
 
 	if UpgradeTable then sort(UpgradeTable, PawnLocalizedScaleNameComparer) end
 
@@ -3082,8 +3856,29 @@ function PawnIsItemAnUpgrade(Item, DoNotRescan)
 		ItemLevelIncrease = PawnIsItemAnItemLevelUpgrade(Item)
 	end
 
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
 	return UpgradeTable, ItemLevelIncrease, BestItemTable, SecondBestItemTable, NeedsEnhancements
 end
+
 
 function PawnLocalizedScaleNameComparer(a, b)
 	if not b then return a end
@@ -3091,22 +3886,25 @@ function PawnLocalizedScaleNameComparer(a, b)
 	return strlower(a.LocalizedScaleName) < strlower(b.LocalizedScaleName)
 end
 
+
 function PawnInvalidateBestItems()
 	for ScaleName, _ in pairs(PawnCommon.Scales) do
 		PawnInvalidateBestItemsForScale(ScaleName)
 	end
 end
 
+
 function PawnInvalidateBestItemsForScale(ScaleName)
 	local Scale = PawnCommon.Scales[ScaleName]
 	if not Scale then
-		VgerCore.Fail("PawnInvalidateBestItemsForScale: ScaleName must be the name of an existing scale.")
+		PawnCore.Fail("PawnInvalidateBestItemsForScale: ScaleName must be the name of an existing scale.")
 		return
 	end
 	for _, CharacterOptions in pairs(Scale.PerCharacterOptions) do
 		CharacterOptions.BestItems = nil
 	end
 end
+
 
 function PawnCheckInventoryForUpgrades()
 	for ScaleName, _ in pairs(PawnCommon.Scales) do
@@ -3117,37 +3915,57 @@ function PawnCheckInventoryForUpgrades()
 	end
 end
 
+
+
+
 function PawnFindBestItems(ScaleName, InventoryOnly)
 	local Scale = PawnCommon.Scales[ScaleName]
 	if not Scale then
-		VgerCore.Fail("PawnFindBestItems: ScaleName must be the name of an existing scale.")
+		PawnCore.Fail("PawnFindBestItems: ScaleName must be the name of an existing scale.")
 		return
 	end
 	local CharacterOptions = Scale.PerCharacterOptions[PawnPlayerFullName]
 	if not CharacterOptions then
-		VgerCore.Fail("PerCharacterOptions should be initialized before using PawnFindBestItems on that scale.")
+		PawnCore.Fail("PerCharacterOptions should be initialized before using PawnFindBestItems on that scale.")
 		return
 	end
 
 	if not CharacterOptions.Visible then
+		
+		
 		CharacterOptions.BestItems = nil
 		return
 	end
 
+	
 	if not PawnOptions.UpgradeTracking then return end
 
 	local OldCacheSize = PawnItemCacheMaxSize
-	PawnItemCacheMaxSize = 1000
+	PawnItemCacheMaxSize = 1000 
 
+	
+	
 	local BestItems = CharacterOptions.BestItems
 	if not BestItems then
 		BestItems = { }
-		InventoryOnly = false
+		InventoryOnly = false 
 		CharacterOptions.BestItems = BestItems
 	end
+	
+	
+	
 
+
+	
+	
+	
 	local function CheckItem(ScaleNameIn, BestItemsIn, Item, PreviousItemLink)
+		
+		
 		if not Item then return end
+		
+		
+		
 		if Item.Rarity == 6 then return end
 		local InvType = Item.InvType
 		if not InvType or InvType == "" or InvType == "INVTYPE_TRINKET" or InvType == "INVTYPE_BAG" or InvType == "INVTYPE_QUIVER" or InvType == "INVTYPE_TABARD" or InvType == "INVTYPE_BODY" then return end
@@ -3155,23 +3973,28 @@ function PawnFindBestItems(ScaleName, InventoryOnly)
 		if Value <= 0 then return end
 		if PawnNeverShowUpgradesFor[Item.ID] then return end
 		local UnenchantedItemLink = PawnUnenchantItemLink(Item.Link, true)
-		VgerCore.Assert(UnenchantedItemLink ~= nil, "PawnFindBestItems's CheckItem lambda failed to get an item link for item " .. tostring(Item.ID))
+		PawnCore.Assert(UnenchantedItemLink ~= nil, "PawnFindBestItems's CheckItem lambda failed to get an item link for item " .. tostring(Item.ID))
 
+		
 		if InvType == "INVTYPE_SHIELD" or InvType == "INVTYPE_HOLDABLE" then
 			InvType = "INVTYPE_WEAPONOFFHAND"
 		elseif InvType == "INVTYPE_ROBE" then
 			InvType = "INVTYPE_CHEST"
-		elseif ((not VgerCore.RangedSlotExists) and (InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT")) then
+		elseif ((not PawnCore.RangedSlotExists) and (InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT")) then
+			
 			InvType = "INVTYPE_WEAPONMAINHAND"
 		end
 
+		
 		local BestOfType = BestItemsIn[InvType]
 		if BestOfType == nil or BestOfType[1] == nil or Value > (BestOfType[1] + PawnEpsilon) then
+			
 			if BestOfType == nil then
 				BestOfType = { }
 				BestItemsIn[InvType] = BestOfType
 			end
 			if InvType == "INVTYPE_FINGER" or InvType == "INVTYPE_WEAPON" then
+				
 				BestOfType[4] = BestOfType[1]
 				BestOfType[5] = BestOfType[2]
 				BestOfType[6] = BestOfType[3]
@@ -3181,10 +4004,17 @@ function PawnFindBestItems(ScaleName, InventoryOnly)
 			BestOfType[3] = PawnGetMaxLevelItemIsUsefulHeirloom(Item)
 			return true
 		elseif
+			
 			(InvType == "INVTYPE_FINGER" or InvType == "INVTYPE_WEAPON") and
+			
+			
 			(BestOfType[4] == nil or Value > (BestOfType[4] + PawnEpsilon)) and
+			
+			
+			
 			(UnenchantedItemLink == PreviousItemLink or UnenchantedItemLink ~= BestOfType[2])
 		then
+			
 			BestOfType[4] = Value
 			BestOfType[5] = UnenchantedItemLink
 			BestOfType[6] = PawnGetMaxLevelItemIsUsefulHeirloom(Item)
@@ -3192,9 +4022,11 @@ function PawnFindBestItems(ScaleName, InventoryOnly)
 		end
 		return false
 	end
+	
 
+	
 	local PreviousItemLink
-	for Slot = 1, 18 do if Slot ~= 4 and Slot ~= 13 and Slot ~= 14 then
+	for Slot = 1, 18 do if Slot ~= 4 and Slot ~= 13 and Slot ~= 14 then 
 		local Item = PawnGetItemDataForInventorySlot(Slot, true, "player")
 		if Item then
 			CheckItem(ScaleName, BestItems, Item, PreviousItemLink)
@@ -3202,7 +4034,8 @@ function PawnFindBestItems(ScaleName, InventoryOnly)
 		end
 	end end
 
-	if not InventoryOnly and VgerCore.EquipmentSetsExist then
+	
+	if not InventoryOnly and PawnCore.EquipmentSetsExist then
 		for _, i in pairs(C_EquipmentSet.GetEquipmentSetIDs()) do
 			local _, _, EquipmentSetID = C_EquipmentSet.GetEquipmentSetInfo(i)
 			local ItemLocations = C_EquipmentSet.GetItemLocations(EquipmentSetID)
@@ -3210,13 +4043,17 @@ function PawnFindBestItems(ScaleName, InventoryOnly)
 			for Slot = 1, 18 do if Slot ~= 4 and Slot ~= 13 and Slot ~= 14 then
 				local Location = ItemLocations[Slot]
 				if Location and Location > 1 then
+					
 					local ItemLink
 					local LocationData
 					if EquipmentManager_GetLocationData then
+						
 						LocationData = EquipmentManager_GetLocationData(Location)
 					else
+						
 						LocationData = {}
-						if VgerCore.IsWrath then
+						if PawnCore.IsWrath then
+							
 							LocationData.isPlayer, LocationData.isBank, LocationData.isBags, _, LocationData.slot, LocationData.bag = EquipmentManager_UnpackLocation(Location)
 						else
 							LocationData.isPlayer, LocationData.isBank, LocationData.isBags, LocationData.slot, LocationData.bag = EquipmentManager_UnpackLocation(Location)
@@ -3224,7 +4061,7 @@ function PawnFindBestItems(ScaleName, InventoryOnly)
 					end
 					if LocationData.isPlayer then
 						ItemLink = GetInventoryItemLink("player", LocationData.slot)
-					else
+					else 
 						if C_Container and C_Container.GetContainerItemLink then
 							ItemLink = C_Container.GetContainerItemLink(LocationData.bag, LocationData.slot)
 						else
@@ -3232,6 +4069,7 @@ function PawnFindBestItems(ScaleName, InventoryOnly)
 						end
 					end
 
+					
 					if ItemLink then
 						local Item = PawnGetItemData(PawnUnenchantItemLink(ItemLink, true))
 						CheckItem(ScaleName, BestItems, Item, PreviousItemLink)
@@ -3243,16 +4081,40 @@ function PawnFindBestItems(ScaleName, InventoryOnly)
 		end
 	end
 
+	
+	
 	PawnAssignOneHandedBestItems(Scale, BestItems)
 
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
 	PawnItemCacheMaxSize = OldCacheSize
 end
 
+
 function PawnAssignOneHandedBestItems(Scale, BestItems)
+	
 	local BestMH, BestOH, Best1H, SecondBest1H = 0, 0, 0, 0
 	if BestItems.INVTYPE_WEAPONMAINHAND then BestMH = BestItems.INVTYPE_WEAPONMAINHAND[1] or 0 end
 	if BestItems.INVTYPE_WEAPONOFFHAND then BestOH = BestItems.INVTYPE_WEAPONOFFHAND[1] or 0 end
 	if BestItems.INVTYPE_WEAPON then
+		
+		
+		
 		if BestItems.INVTYPE_WEAPONMAINHAND and BestItems.INVTYPE_WEAPONMAINHAND[2] == BestItems.INVTYPE_WEAPON[2] then
 			BestItems.INVTYPE_WEAPON[1] = BestItems.INVTYPE_WEAPON[4]
 			BestItems.INVTYPE_WEAPON[2] = BestItems.INVTYPE_WEAPON[5]
@@ -3282,12 +4144,17 @@ function PawnAssignOneHandedBestItems(Scale, BestItems)
 		SecondBest1H = BestItems.INVTYPE_WEAPON[4] or 0
 	end
 
+	
+	
+	
 	local CanUseOH = (Scale.Values.IsOffHand == nil or Scale.Values.IsOffHand > PawnIgnoreStatValue)
+	
 	if		CanUseOH and
 			(Best1H + SecondBest1H) >= (Best1H + BestOH) and
 			(Best1H + SecondBest1H) >= (BestMH + Best1H) and
 			(Best1H + SecondBest1H) >= (BestMH + BestOH)
 	then
+		
 		if BestItems.INVTYPE_WEAPON and BestItems.INVTYPE_WEAPON[1] then
 			BestItems.INVTYPE_WEAPONMAINHAND = { BestItems.INVTYPE_WEAPON[1], BestItems.INVTYPE_WEAPON[2], BestItems.INVTYPE_WEAPON[3] }
 		else
@@ -3305,6 +4172,7 @@ function PawnAssignOneHandedBestItems(Scale, BestItems)
 		or ((not CanUseOH) and
 			(Best1H + BestOH) >= (BestMH + BestOH))
 	then
+		
 		if BestItems.INVTYPE_WEAPON and BestItems.INVTYPE_WEAPON[1] then
 			BestItems.INVTYPE_WEAPONMAINHAND = { BestItems.INVTYPE_WEAPON[1], BestItems.INVTYPE_WEAPON[2], BestItems.INVTYPE_WEAPON[3] }
 		else
@@ -3315,15 +4183,18 @@ function PawnAssignOneHandedBestItems(Scale, BestItems)
 			(BestMH + Best1H) >= (Best1H + BestOH) and
 			(BestMH + Best1H) >= (BestMH + BestOH)
 	then
+		
 		if BestItems.INVTYPE_WEAPON and BestItems.INVTYPE_WEAPON[1] then
 			BestItems.INVTYPE_WEAPONOFFHAND = { BestItems.INVTYPE_WEAPON[1], BestItems.INVTYPE_WEAPON[2], BestItems.INVTYPE_WEAPON[3] }
 		else
 			BestItems.INVTYPE_WEAPONOFFHAND = nil
 		end
 	else
+		
 	end
 	BestItems.INVTYPE_WEAPON = nil
 end
+
 
 function PawnItemComparer(a, b)
 	if not b then return a end
@@ -3331,26 +4202,33 @@ function PawnItemComparer(a, b)
 	return a.Name < b.Name
 end
 
-PawnOnInventoryChanged = VgerCore.Throttle(.250, function()
+
+PawnOnInventoryChanged = PawnCore.Throttle(.250, function()
+	
 	if not PawnIsInitialized then return end
 	if not PawnScaleProvidersInitialized then return end
+	
+	
 	if InCombatLockdown() then return end
 
 	PawnCheckInventoryForUpgrades()
 	PawnResetBags()
 end)
 
+
+
 function PawnOnItemLost(ItemLink)
 	if not ItemLink then return end
 	ItemLink = PawnUnenchantItemLink(ItemLink, true)
-	if not ItemLink then return end
+	if not ItemLink then return end 
 	local _, _, _, _, _, _, _, _, InvType = C_Item.GetItemInfo(ItemLink)
 	if not InvType or InvType == "" or InvType == "INVTYPE_TRINKET" or InvType == "INVTYPE_BAG" or InvType == "INVTYPE_QUIVER" or InvType == "INVTYPE_TABARD" or InvType == "INVTYPE_BODY" then return end
 	if InvType == "INVTYPE_SHIELD" or InvType == "INVTYPE_HOLDABLE" then
 		InvType = "INVTYPE_WEAPONOFFHAND"
 	elseif InvType == "INVTYPE_ROBE" then
 		InvType = "INVTYPE_CHEST"
-	elseif ((not VgerCore.RangedSlotExists) and (InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT")) then
+	elseif ((not PawnCore.RangedSlotExists) and (InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT")) then
+		
 		InvType = "INVTYPE_WEAPONMAINHAND"
 	end
 	local InvType2
@@ -3366,6 +4244,7 @@ function PawnOnItemLost(ItemLink)
 			local BestItems = CharacterOptions.BestItems
 			if BestItems then
 				local RemovedItem = false
+				
 				local ItemsForSlot = BestItems[InvType]
 				if ItemsForSlot and (ItemsForSlot[2] == ItemLink or ItemsForSlot[5] == ItemLink) then
 					RemovedItem = true
@@ -3375,7 +4254,9 @@ function PawnOnItemLost(ItemLink)
 						RemovedItem = true
 					end
 				end
+				
 				if RemovedItem then
+					
 					CharacterOptions.BestItems = nil
 					RemovedFromAnyScale = true
 				end
@@ -3389,12 +4270,13 @@ function PawnOnItemLost(ItemLink)
 	for Slot = 1, 18 do
 		if PawnOptions.ItemLevels[Slot] and PawnOptions.ItemLevels[Slot].Link == ItemLink then
 			if PawnCommon.ShowSlotDebugInfo then
-				VgerCore.Message(ItemLink .. " was destroyed but it was your best in slot " .. Slot .. ", so clearing.")
+				PawnCore.Message(ItemLink .. " was destroyed but it was your best in slot " .. Slot .. ", so clearing.")
 			end
 			PawnOptions.ItemLevels[Slot] = nil
 		end
 	end
 end
+
 
 function PawnOnItemLocked(arg1, arg2)
 	local ItemLink
@@ -3414,6 +4296,17 @@ function PawnOnItemLocked(arg1, arg2)
 	end
 end
 
+
+
+
+
+
+
+
+
+
+
+
 function PawnFindInterestingItems(List)
 	local HighestValue, HighestValueInfo = 0, nil
 	local DoNotVendor
@@ -3424,11 +4317,16 @@ function PawnFindInterestingItems(List)
 		end
 		local UpgradeInfo, ItemLevelIncrease = PawnIsItemAnUpgrade(Info.Item)
 		if Info.Usable and (UpgradeInfo or (PawnCommon.ShowItemLevelUpgrades and ItemLevelIncrease)) then
+			
 			Info.Result = "upgrade"
+			
 			if Info.RewardType == "choice" then DoNotVendor = true end
 		elseif Info.RewardType == "choice" and (Info.Item.InvType == "INVTYPE_TRINKET" or (Info.Item.ID and (IsArtifactRelicItem and IsArtifactRelicItem(Info.Item.ID)))) then
+			
 			DoNotVendor = true
 		elseif (not DoNotVendor) and Info.RewardType == "choice" then
+			
+			
 			if Info.Item.Link then
 				local _, _, _, _, _, _, _, _, _, _, Value = C_Item.GetItemInfo(Info.Item.Link)
 				if Value and Value > HighestValue then
@@ -3446,13 +4344,18 @@ function PawnFindInterestingItems(List)
 	return List
 end
 
+
+
 function PawnIsArmorBestTypeForPlayer(Item)
 	local Stats = Item.UnenchantedStats
 	if not Stats then return false end
+	
 	if (not Stats.IsCloth) and (not Stats.IsLeather) and (not Stats.IsMail) and (not Stats.IsPlate) then return true end
+	
 	local Level = UnitLevel("player")
 	local IsLevelForBestArmorType = Level >= PawnBestArmorMinimumLevel
 	local IsLevelForSpecialization = PawnArmorSpecializationLevel ~= nil and Level >= PawnArmorSpecializationLevel
+	
 	local _, Class = UnitClass("player")
 	if Class == "MAGE" or Class == "PRIEST" or Class == "WARLOCK" then
 		if Stats.IsCloth then return true else return false end
@@ -3483,11 +4386,24 @@ function PawnIsArmorBestTypeForPlayer(Item)
 			return true
 		end
 	end
-	VgerCore.Fail("Tell Vger that PawnIsArmorBestTypeForPlayer needs to be updated for " .. tostring(Class) .. ".")
+	PawnCore.Fail("Tell Vger that PawnIsArmorBestTypeForPlayer needs to be updated for " .. tostring(Class) .. ".")
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
 function PawnFindOptimalReforging(Item, ScaleName, NoInstructions)
-	if not VgerCore.ReforgingExists then return end
+	if not PawnCore.ReforgingExists then return end
+	
 	if not Item.Level or Item.Level < 200 then return end
 	local InvType = Item.InvType
 	if InvType == "nil" or InvType == "" or InvType == "INVTYPE_TABARD" or InvType == "INVTYPE_BAG" then return end
@@ -3500,20 +4416,26 @@ function PawnFindOptimalReforging(Item, ScaleName, NoInstructions)
 	return PawnFindOptimalReforgingCore(ScaleName, Scale, Values, Stats, NoInstructions)
 end
 
+
+
 function PawnFindOptimalReforgingCore(ScaleName, Scale, Values, Stats, NoInstructions)
+	
 	local ReforgeTo
 	if not NoInstructions then ReforgeTo = { } end
 	local BestValue = 0
 	for _, Stat in pairs(PawnReforgeableStats) do
 		if not Stats[Stat] then
 			local Value = Values[Stat]
+			
 			if Value and Value > BestValue then
+				
 				if not NoInstructions then
 					wipe(ReforgeTo)
 					tinsert(ReforgeTo, PawnStatFriendlyNames[Stat])
 				end
 				BestValue = Value
 			elseif Value == BestValue then
+				
 				if not NoInstructions then
 					tinsert(ReforgeTo, PawnStatFriendlyNames[Stat])
 				end
@@ -3527,13 +4449,14 @@ function PawnFindOptimalReforgingCore(ScaleName, Scale, Values, Stats, NoInstruc
 			return 0
 		end
 	end
-
+	
+	
 	local ReforgeFrom = { }	
 	local BestReforgeDelta = 0
 	local SuggestedCappedStat = false
 	for _, Stat in pairs(PawnReforgeableStats) do
 		local Value = Values[Stat]
-		if not Value or Value < 0 then Value = 0 end
+		if not Value or Value < 0 then Value = 0 end 
 		local Quantity = Stats[Stat]
 		if Quantity and Value < BestValue then
 			if Quantity then
@@ -3541,6 +4464,7 @@ function PawnFindOptimalReforgingCore(ScaleName, Scale, Values, Stats, NoInstruc
 				if ReforgeQuantity > 0 then
 					local StatDelta = ReforgeQuantity * (BestValue - Value)
 					if StatDelta > BestReforgeDelta then
+						
 						if not NoInstructions then
 							SuggestedCappedStat = (Stat == "HitRating" or Stat == "ExpertiseRating")
 							wipe(ReforgeFrom)
@@ -3548,6 +4472,7 @@ function PawnFindOptimalReforgingCore(ScaleName, Scale, Values, Stats, NoInstruc
 						end
 						BestReforgeDelta = StatDelta
 					elseif StatDelta == BestReforgeDelta then
+						
 						if not NoInstructions then
 							SuggestedCappedStat = SuggestedCappedStat or (Stat == "HitRating" or Stat == "ExpertiseRating")
 							tinsert(ReforgeFrom, format("%d %s", ReforgeQuantity, PawnStatFriendlyNames[Stat]))
@@ -3565,10 +4490,12 @@ function PawnFindOptimalReforgingCore(ScaleName, Scale, Values, Stats, NoInstruc
 		end
 	end
 
+	
 	if Scale.NormalizationFactor and Scale.NormalizationFactor > 0 and PawnScaleTotals[ScaleName] then
 		BestReforgeDelta = Scale.NormalizationFactor * BestReforgeDelta / PawnScaleTotals[ScaleName]
 	end
 
+	
 	local ReforgeString
 	if not NoInstructions then
 		ReforgeString = format(PawnLocal.UI.ReforgeInstructions, PawnConcatenateWithConjunction(ReforgeFrom, PawnLocal.Or), PawnConcatenateWithConjunction(ReforgeTo, PawnLocal.Or))
@@ -3576,6 +4503,7 @@ function PawnFindOptimalReforgingCore(ScaleName, Scale, Values, Stats, NoInstruc
 
 	return BestReforgeDelta, ReforgeString, SuggestedCappedStat
 end
+
 
 function PawnConcatenateWithConjunction(Table, Conjunction)
 	local Size = #Table
@@ -3601,10 +4529,19 @@ function PawnConcatenateWithConjunction(Table, Conjunction)
 	end
 end
 
+
+
+
 function PawnGetMaxLevelItemIsUsefulHeirloom(Item)
 	if Item.Rarity == 6 then
+		
 		return 49
+	
+	
+	
+	
 	else
+		
 		return 0
 	end
 end
@@ -3616,14 +4553,20 @@ end
 function PawnOnSpecChanged()
 	if not PawnIsReady() then return end
 
+	
 	if not PawnOptions.AutoSelectScales then return end
 
 	local _, _, ClassID = UnitClass("player")
 	local SpecID = GetSpecialization and GetSpecialization() or GetPrimaryTalentTree()
+	
 	if SpecID == nil or SpecID == 5 then
 		SpecID = PawnNewbieSpec[ClassID]
 	end
 
+	
+	
+	
+	
 	local LastEnabledScaleName, MadeChanges
 	for ScaleName, Scale in pairs(PawnCommon.Scales) do
 		local IsVisible = PawnIsScaleVisible(ScaleName)
@@ -3641,11 +4584,12 @@ function PawnOnSpecChanged()
 		end
 	end
 	if MadeChanges then
+		
 		PawnClearCache()
 		PawnInvalidateBestItems()
 		PawnResetBags()
 
-		PawnUICurrentScale = nil
+		PawnUICurrentScale = nil 
 		PawnUIFrame_ScaleSelector_Refresh()
 		PawnUI_SelectScale(PawnUICurrentScale)
 	end
@@ -3659,6 +4603,8 @@ function PawnEnableAllScalesForClass()
 	PawnUIFrame_ScaleSelector_Refresh()
 end
 
+
+
 function PawnFindScaleForSpec(ClassID, SpecID)
 	if not ClassID then return nil end
 
@@ -3669,11 +4615,17 @@ function PawnFindScaleForSpec(ClassID, SpecID)
 	return nil
 end
 
+
 function PawnOnArtifactUpdated()
+	
 	if not PawnOptions then return nil end
 
+	
 	local ArtifactItemID, _, ArtifactName = C_ArtifactUI.GetArtifactInfo()
 	if not ArtifactItemID then return end
+	
+	
+	
 	ArtifactName = C_ArtifactUI.GetArtifactArtInfo().titleName or ArtifactName
 
 	local Artifacts = PawnOptions.Artifacts
@@ -3695,6 +4647,7 @@ function PawnOnArtifactUpdated()
 		local LockedReason = C_ArtifactUI.GetRelicLockedReason(RelicIndex)
 
 		if LockedReason == nil then
+			
 			local ThisRelic = ThisArtifact.Relics[RelicIndex]
 			if not ThisRelic then
 				ThisRelic = {}
@@ -3702,15 +4655,24 @@ function PawnOnArtifactUpdated()
 			end
 			ThisRelic.Type = C_ArtifactUI.GetRelicSlotType(RelicIndex)
 			if ThisRelicItemLink then
+				
 				local RelicItemLevel = PawnGetItemLevelIncreaseProvidedByRelic(ThisRelicItemLink)
 				ThisRelic.ItemLevel = RelicItemLevel
 			end
+			
+			
 		else
+			
 			ThisArtifact.Relics[RelicIndex] = nil
 		end
 
 	end
 end
+
+
+
+
+
 
 local PawnTempRelicTable = {}
 function PawnGetItemLevelIncreaseProvidedByRelic(ItemLink)
@@ -3718,8 +4680,10 @@ function PawnGetItemLevelIncreaseProvidedByRelic(ItemLink)
 	wipe(Parts)
 
 	PawnGetItemLinkParts(ItemLink, Parts)
+	
 	local NumParts = #Parts
 	if NumParts >= 14 then
+		
 		local NumBonusIDs = Parts[13]
 		local ScalingLevelIndex = 13 + NumBonusIDs + 1
 		if NumParts >= ScalingLevelIndex then
@@ -3728,6 +4692,7 @@ function PawnGetItemLevelIncreaseProvidedByRelic(ItemLink)
 				Parts[9] = ScalingLevel
 				ItemLink = PawnGetItemLinkFromParts(Parts)
 			else
+				
 				-- VgerCore.Assert(ScalingLevel == 0, "Relic level adjustment may have done the wrong thing: changing from " .. tostring(Parts[9]) .. " to " .. tostring(ScalingLevel) .. " due to NumBonusIDs = " .. NumBonusIDs)--lnui
 			end
 		end
@@ -3756,10 +4721,10 @@ function PawnGetItemLinkFromParts(Parts)
 end
 
 function PawnPrintArtifactDebugInfo()
-	VgerCore.Message(" ")
-	VgerCore.Message("Pawn knows about these artifacts:")
+	PawnCore.Message(" ")
+	PawnCore.Message("Pawn knows about these artifacts:")
 	for _, Artifact in pairs(PawnOptions.Artifacts) do
-		VgerCore.Message(ITEM_QUALITY_COLORS[LE_ITEM_QUALITY_ARTIFACT].hex .. Artifact.Name .. "|r:")
+		PawnCore.Message(ITEM_QUALITY_COLORS[LE_ITEM_QUALITY_ARTIFACT].hex .. Artifact.Name .. "|r:")
 		for RelicIndex = 1, 3 do
 			local ThisRelic = Artifact.Relics[RelicIndex]
 			if ThisRelic then
@@ -3769,13 +4734,14 @@ function PawnPrintArtifactDebugInfo()
 				else
 					ContentsString = ContentsString .. "empty"
 				end
-				VgerCore.Message(ContentsString)
+				PawnCore.Message(ContentsString)
 			end
 		end
 	end
 end
 
 function PawnGetRelicUpgradeInfo(RelicItemLink)
+	
 	if not PawnOptions.Artifacts then return end
 
 	local RelicItemID = C_Item.GetItemInfoInstant(RelicItemLink)
@@ -3789,17 +4755,18 @@ function PawnGetRelicUpgradeInfo(RelicItemLink)
 		local BestRelicItemLevelUpgrade = 0
 		for RelicIndex, SlottedRelic in pairs(Artifact.Relics) do
 			if PawnCommon.Debug then
-				VgerCore.Message(Artifact.Name .. " slot " .. RelicIndex .. ": " .. SlottedRelic.Type .. " +" .. tostring(SlottedRelic.ItemLevel))
+				PawnCore.Message(Artifact.Name .. " slot " .. RelicIndex .. ": " .. SlottedRelic.Type .. " +" .. tostring(SlottedRelic.ItemLevel))
 			end
 			if RelicType == SlottedRelic.Type then
 				local ThisRelicItemLevelUpgrade = RelicItemLevel - (SlottedRelic.ItemLevel or 0)
 				if PawnCommon.Debug then
-					VgerCore.Message("   Increase found: " .. ThisRelicItemLevelUpgrade)
+					PawnCore.Message("   Increase found: " .. ThisRelicItemLevelUpgrade)
 				end
 				if ThisRelicItemLevelUpgrade > BestRelicItemLevelUpgrade then BestRelicItemLevelUpgrade = ThisRelicItemLevelUpgrade end
 			end
 		end
 		if BestRelicItemLevelUpgrade > 0 then
+			
 			if not UpgradeInfo then UpgradeInfo = {} end
 			UpgradeInfo[Artifact.Name] = { ItemLevelIncrease = BestRelicItemLevelUpgrade }
 		end
@@ -3812,7 +4779,7 @@ function PawnAddRelicUpgradesToTooltip(TooltipName, UpgradeInfo)
 	if not UpgradeInfo then return end
 	local Tooltip = _G[TooltipName]
 	if not Tooltip then
-		VgerCore.Fail("Unable to update tooltip " .. tostring(TooltipName) .. " with relic upgrade info because we couldn't find it")
+		PawnCore.Fail("Unable to update tooltip " .. tostring(TooltipName) .. " with relic upgrade info because we couldn't find it")
 		return
 	end
 
@@ -3836,6 +4803,19 @@ function PawnAddRelicUpgradesToTooltip(TooltipName, UpgradeInfo)
 end
 
 function PawnAddItemToLevelTracker(Item)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 
 	if not Item then
 		return
@@ -3849,41 +4829,52 @@ function PawnAddItemToLevelTracker(Item)
 		PawnOptions.ItemLevels = {}
 	end
 
+	
 	local Known1 = PawnOptions.ItemLevels[Slot1]
 	if Known1 and Item.Link == Known1.Link then return end
 	local Known2 = PawnOptions.ItemLevels[Slot2]
 	if Known2 and Item.Link == Known2.Link then return end
 
+	
 	local PutNewItemInSlot
 	if not Known1 then
+		
 		PutNewItemInSlot = Slot1
 	elseif Item.Level > Known1.Level then
+		
+		
 		local BumpSlot = Known1.AlsoFitsIn
 		if BumpSlot and (PawnOptions.ItemLevels[BumpSlot] == nil or Known1.Level > PawnOptions.ItemLevels[BumpSlot].Level) then
+			
 			if PawnCommon.ShowSlotDebugInfo then
-				VgerCore.Message("Bumping " .. Known1.Link .. " down from slot " .. Slot1 .. " to " .. Known1.AlsoFitsIn .. ".")
+				PawnCore.Message("Bumping " .. Known1.Link .. " down from slot " .. Slot1 .. " to " .. Known1.AlsoFitsIn .. ".")
 			end
 			PawnOptions.ItemLevels[BumpSlot] = Known1
 			PawnOptions.ItemLevels[BumpSlot].AlsoFitsIn = Slot1
 		end
+		
 		PutNewItemInSlot = Slot1
 	elseif Slot2 and not Known2 then
 		PutNewItemInSlot = Slot2
 	elseif Slot2 and Item.Level > Known2.Level then
+		
+		
 		local BumpSlot = Known2.AlsoFitsIn
 		if BumpSlot and (PawnOptions.ItemLevels[BumpSlot] == nil or Known2.Level > PawnOptions.ItemLevels[BumpSlot].Level) then
+			
 			if PawnCommon.ShowSlotDebugInfo then
-				VgerCore.Message("Bumping " .. Known2.Link .. " up from slot " .. Slot2 .. " to " .. Known2.AlsoFitsIn .. ".")
+				PawnCore.Message("Bumping " .. Known2.Link .. " up from slot " .. Slot2 .. " to " .. Known2.AlsoFitsIn .. ".")
 			end
 			PawnOptions.ItemLevels[BumpSlot] = Known2
 			PawnOptions.ItemLevels[BumpSlot].AlsoFitsIn = Slot2
 		end
+		
 		PutNewItemInSlot = Slot2
 	end
 
 	if PutNewItemInSlot then
 		if PawnCommon.ShowSlotDebugInfo then
-			VgerCore.Message(Item.Link .. " is now your best item in slot " .. PutNewItemInSlot .. ".")
+			PawnCore.Message(Item.Link .. " is now your best item in slot " .. PutNewItemInSlot .. ".")
 		end
 		local AlsoFitsIn
 		if PutNewItemInSlot == Slot1 and Slot2 ~= nil then
@@ -3907,8 +4898,9 @@ function PawnShowSlotDebugInfo()
 			BestItemsDebugInfo = BestItemsDebugInfo .. tostring(PawnOptions.ItemLevels[Slot].Link) .. "=" .. PawnOptions.ItemLevels[Slot].Level .. " "
 		end
 	end
-	VgerCore.Message(BestItemsDebugInfo)
+	PawnCore.Message(BestItemsDebugInfo)
 end
+
 
 function PawnIsItemAnItemLevelUpgrade(Item)
 	if not Item or not Item.Level or not PawnOptions.ItemLevels then return end
@@ -3917,6 +4909,7 @@ function PawnIsItemAnItemLevelUpgrade(Item)
 	local Slot1, Slot2 = PawnGetSlotsForItemType(Item.InvType)
 
 	if (Slot1 and PawnOptions.ItemLevels[Slot1] and Item.Link == PawnOptions.ItemLevels[Slot1].Link) or (Slot2 and PawnOptions.ItemLevels[Slot2] and Item.Link == PawnOptions.ItemLevels[Slot2].Link) then
+		
 		return
 	end
 
@@ -3930,11 +4923,17 @@ function PawnIsItemAnItemLevelUpgrade(Item)
 	return Difference
 end
 
+
+
+
 function PawnIsPlayingWith(TargetName, TargetRealm)
+	
 	if UnitName("player") == TargetName then return false end
 
+	
 	local IsOnTargetRealm = GetRealmName() == TargetRealm
 
+	
 	if IsInRaid() then
 	   local TargetNameAndRealm = IsOnTargetRealm and TargetName or (TargetName .. "-" .. TargetRealm)
 	   for i = 1, GetNumGroupMembers() do
@@ -3948,50 +4947,65 @@ function PawnIsPlayingWith(TargetName, TargetRealm)
 	   end
 	end
 
+	
 	return false
 
  end
 
+ 
+ 
  function PawnShowPlayingWithVgerEasterEgg(Test)
+	
 	local UnitID
 	if Test then
 		UnitID = "player"
 	else
-		if not VgerCore.IsMidnightOrLater then return end
+		if not PawnCore.IsMidnightOrLater then return end
 		if PawnCommon.HasPlayedWithVger then return end
 		local Show
 		Show, UnitID = PawnIsPlayingWith("Vger", "Azjol-Nerub")
 		if not Show then return end
 	end
 
+	
+
 	TalkingHeadFrame:Reset("Hello! I created your favorite addon Pawn. Looks like we're playing together, so feel free to say hi, and have a great day!", "Vger")
 	TalkingHeadFrame.MainFrame.Model:SetUnit(UnitID)
 	TalkingHeadFrame:FadeinFrames()
 	TalkingHeadFrame:Show()
 	TalkingHeadFrame.MainFrame.Model:RefreshCamera()
-	Model_ApplyUICamera(TalkingHeadFrame.MainFrame.Model, 105)
-	TalkingHeadFrame.MainFrame.Model:SetAnimation(60)
-	PlaySoundFile(1884981, "DIALOG")
+	Model_ApplyUICamera(TalkingHeadFrame.MainFrame.Model, 105) 
+	TalkingHeadFrame.MainFrame.Model:SetAnimation(60) 
+	PlaySoundFile(1884981, "DIALOG") 
 
 	C_Timer.After(15, function() TalkingHeadFrame:FadeoutFrames() end)
 
+	
 	PawnCommon.HasPlayedWithVger = true
 end
+
+
+
+
+
 
 function PawnIsReady()
 	return PawnIsInitialized
 end
 
+
 function PawnResetScales()
 	return PawnResetScalesCore(true, false)
 end
+
 
 function PawnResetProviderScales()
 	return PawnResetScalesCore(false, true)
 end
 
+
 function PawnResetScalesCore(ResetCustomScales, ResetProviderScales)
-	if not PawnIsInitialized then VgerCore.Fail("Can't reset scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't reset scales until Pawn is initialized") return end
 
 	local ScalesToRemove = {}
 	for ScaleName, Scale in pairs(PawnCommon.Scales) do
@@ -4004,14 +5018,15 @@ function PawnResetScalesCore(ResetCustomScales, ResetProviderScales)
 	return true
 end
 
+
 function PawnAddEmptyScale(ScaleName)
-	if not PawnIsInitialized then VgerCore.Fail("Can't add scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't add scales until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: PawnAddEmptyScale(\"ScaleName\")")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: PawnAddEmptyScale(\"ScaleName\")")
 		return false
 	elseif PawnCommon.Scales[ScaleName] then
-		VgerCore.Fail("ScaleName cannot be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName cannot be the name of an existing scale, and is case-sensitive.")
 		return false
 	end
 
@@ -4022,14 +5037,16 @@ function PawnAddEmptyScale(ScaleName)
 	return true
 end
 
+
+
 function PawnAddDefaultScale(ScaleName, ClassID, SpecID)
-	if not PawnIsInitialized then VgerCore.Fail("Can't add scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't add scales until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: PawnAddDefaultScale(\"ScaleName\")")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: PawnAddDefaultScale(\"ScaleName\")")
 		return false
 	elseif PawnCommon.Scales[ScaleName] then
-		VgerCore.Fail("ScaleName cannot be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName cannot be the name of an existing scale, and is case-sensitive.")
 		return false
 	end
 
@@ -4041,17 +5058,18 @@ function PawnAddDefaultScale(ScaleName, ClassID, SpecID)
 	return true
 end
 
+
 function PawnDeleteScale(ScaleName)
-	if not PawnIsInitialized then VgerCore.Fail("Can't delete scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't delete scales until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: PawnDeleteScale(\"ScaleName\")")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: PawnDeleteScale(\"ScaleName\")")
 		return false
 	elseif not PawnCommon.Scales[ScaleName] then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return false
 	elseif PawnScaleIsReadOnly(ScaleName) then
-		VgerCore.Fail("ScaleName cannot be the name of a read-only scale.")
+		PawnCore.Fail("ScaleName cannot be the name of a read-only scale.")
 		return false
 	end
 
@@ -4061,23 +5079,24 @@ function PawnDeleteScale(ScaleName)
 	return true
 end
 
+
 function PawnRenameScale(OldScaleName, NewScaleName)
-	if not PawnIsInitialized then VgerCore.Fail("Can't rename scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't rename scales until Pawn is initialized") return end
 
 	if (not OldScaleName) or (OldScaleName == "") or (not NewScaleName) or (NewScaleName == "") then
-		VgerCore.Fail("OldScaleName and NewScaleName cannot be empty.  Usage: PawnRenameScale(\"OldScaleName\", \"NewScaleName\")")
+		PawnCore.Fail("OldScaleName and NewScaleName cannot be empty.  Usage: PawnRenameScale(\"OldScaleName\", \"NewScaleName\")")
 		return false
 	elseif OldScaleName == NewScaleName then
-		VgerCore.Fail("OldScaleName and NewScaleName cannot be the same.")
+		PawnCore.Fail("OldScaleName and NewScaleName cannot be the same.")
 		return false
 	elseif not PawnCommon.Scales[OldScaleName] then
-		VgerCore.Fail("OldScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("OldScaleName must be the name of an existing scale, and is case-sensitive.")
 		return false
 	elseif PawnCommon.Scales[NewScaleName] then
-		VgerCore.Fail("NewScaleName cannot be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("NewScaleName cannot be the name of an existing scale, and is case-sensitive.")
 		return false
 	elseif PawnScaleIsReadOnly(OldScaleName) then
-		VgerCore.Fail("OldScaleName cannot be the name of a read-only scale.")
+		PawnCore.Fail("OldScaleName cannot be the name of a read-only scale.")
 		return false
 	end
 
@@ -4089,23 +5108,25 @@ function PawnRenameScale(OldScaleName, NewScaleName)
 	return true
 end
 
+
 function PawnDuplicateScale(OldScaleName, NewScaleName)
-	if not PawnIsInitialized then VgerCore.Fail("Can't duplicate scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't duplicate scales until Pawn is initialized") return end
 
 	if (not OldScaleName) or (OldScaleName == "") or (not NewScaleName) or (NewScaleName == "") then
-		VgerCore.Fail("OldScaleName and NewScaleName cannot be empty.  Usage: PawnDuplicateScale(\"OldScaleName\", \"NewScaleName\")")
+		PawnCore.Fail("OldScaleName and NewScaleName cannot be empty.  Usage: PawnDuplicateScale(\"OldScaleName\", \"NewScaleName\")")
 		return false
 	elseif OldScaleName == NewScaleName then
-		VgerCore.Fail("OldScaleName and NewScaleName cannot be the same.")
+		PawnCore.Fail("OldScaleName and NewScaleName cannot be the same.")
 		return false
 	elseif not PawnCommon.Scales[OldScaleName] then
-		VgerCore.Fail("OldScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("OldScaleName must be the name of an existing scale, and is case-sensitive.")
 		return false
 	elseif PawnCommon.Scales[NewScaleName] then
-		VgerCore.Fail("NewScaleName cannot be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("NewScaleName cannot be the name of an existing scale, and is case-sensitive.")
 		return false
 	end
 
+	
 	PawnCommon.Scales[NewScaleName] = {}
 	PawnCommon.Scales[NewScaleName].Color = PawnCommon.Scales[OldScaleName].Color
 	PawnCommon.Scales[NewScaleName].Role = PawnCommon.Scales[OldScaleName].Role
@@ -4122,30 +5143,33 @@ function PawnDuplicateScale(OldScaleName, NewScaleName)
 		NewScale[StatName] = Value
 	end
 
+	
 	PawnRecalculateScaleTotal(NewScaleName)
 	PawnResetTooltips()
 	return true
 end
 
+
 function PawnGetStatValue(ScaleName, StatName)
-	if not PawnIsInitialized then VgerCore.Fail("Can't get a stat value until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't get a stat value until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") or (not StatName) or (StatName == "") then
-		VgerCore.Fail("ScaleName and StatName cannot be empty.  Usage: x = PawnGetStatValue(\"ScaleName\", \"StatName\")")
+		PawnCore.Fail("ScaleName and StatName cannot be empty.  Usage: x = PawnGetStatValue(\"ScaleName\", \"StatName\")")
 		return nil
 	elseif not PawnCommon.Scales[ScaleName] then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return nil
 	end
 
 	return PawnCommon.Scales[ScaleName].Values[StatName]
 end
 
+
 function PawnDoesScaleExist(ScaleName)
-	if not PawnIsInitialized then VgerCore.Fail("Can't check scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't check scales until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: x = PawnDoesScaleExist(\"ScaleName\")")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: x = PawnDoesScaleExist(\"ScaleName\")")
 		return false
 	end
 
@@ -4156,42 +5180,52 @@ function PawnDoesScaleExist(ScaleName)
 	end
 end
 
+
+
 function PawnGetAllStatValues(ScaleName)
-	if not PawnIsInitialized then VgerCore.Fail("Can't get scale info until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't get scale info until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: x = PawnGetAllStatValues(\"ScaleName\")")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: x = PawnGetAllStatValues(\"ScaleName\")")
 		return nil
 	elseif not PawnCommon.Scales[ScaleName] then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return nil
 	end
 
+	
+	
+	
+	
+	
 	return PawnCommon.Scales[ScaleName].Values
 end
 
+
+
 function PawnSetStatValue(ScaleName, StatName, Value)
-	if not PawnIsInitialized then VgerCore.Fail("Can't change scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't change scales until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") or (not StatName) or (StatName == "") then
-		VgerCore.Fail("ScaleName and StatName cannot be empty.  Usage: PawnSetStatValue(\"ScaleName\", \"StatName\", Value)")
+		PawnCore.Fail("ScaleName and StatName cannot be empty.  Usage: PawnSetStatValue(\"ScaleName\", \"StatName\", Value)")
 		return false
 	elseif not PawnCommon.Scales[ScaleName] then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return false
 	elseif PawnScaleIsReadOnly(ScaleName) then
-		VgerCore.Fail("ScaleName cannot be the name of a read-only scale.")
+		PawnCore.Fail("ScaleName cannot be the name of a read-only scale.")
 		return false
 	end
 
 	if Value == 0 then Value = nil end
 	PawnCommon.Scales[ScaleName].Values[StatName] = Value
-	PawnRecalculateScaleTotal(ScaleName)
+	PawnRecalculateScaleTotal(ScaleName) 
 	PawnInvalidateBestItemsForScale(ScaleName)
 	PawnResetTooltips()
 	PawnResetBags()
 	return true
 end
+
 
 function PawnGetVisibleScaleCount()
 	local Count = 0
@@ -4204,21 +5238,33 @@ function PawnGetVisibleScaleCount()
 	return Count
 end
 
+
+
+
 function PawnGetAllScales()
-	if not PawnIsInitialized then VgerCore.Fail("Can't get scale list until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't get scale list until Pawn is initialized") return end
 
 	local TableCopy = {}
 	for ScaleName, Scale in pairs(PawnCommon.Scales) do
 		if (not Scale.Provider) or (Scale.ProviderActive) then
+			
 			tinsert(TableCopy, ScaleName)
 		end
 	end
-	sort(TableCopy, VgerCore.CaseInsensitiveComparer)
+	sort(TableCopy, PawnCore.CaseInsensitiveComparer)
 	return TableCopy
 end
 
+
+
+
+
+
+
+
+
 function PawnGetAllScalesEx()
-	if not PawnIsInitialized then VgerCore.Fail("Can't get scale list until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't get scale list until Pawn is initialized") return end
 
 	local TableCopy = {}
 	local ActiveScalesHeader = format(PawnLocal.VisibleScalesHeader, UnitName("player"))
@@ -4239,7 +5285,10 @@ function PawnGetAllScalesEx()
 			ScaleData.Header = PawnLocal.HiddenScalesHeader
 		end
 		if (not Scale.Provider) or (Scale.ProviderActive) then
+			
 			tinsert(TableCopy, ScaleData)
+		
+		
 		end
 	end
 	sort(TableCopy, PawnGetAllScalesExComparer)
@@ -4247,17 +5296,21 @@ function PawnGetAllScalesEx()
 	return TableCopy
 end
 
+
 function PawnGetAllScalesExComparer(a, b)
 	if not b then return a end
 	if not a then return b end
+	
 	local AVisible = a.IsVisible
 	local BVisible = b.IsVisible
 	if AVisible and not BVisible then return true end
 	if BVisible and not AVisible then return false end
+	
 	local AIsProvider = a.IsProvider
 	local BIsProvider = b.IsProvider
 	if AIsProvider and not BIsProvider then return false end
 	if BIsProvider and not AIsProvider then return true end
+	
 	if AIsProvider or BIsProvider then
 		local AProvider = PawnGetProviderNameFromScale(a.Name)
 		local BProvider = PawnGetProviderNameFromScale(b.Name)
@@ -4265,42 +5318,50 @@ function PawnGetAllScalesExComparer(a, b)
 			return strlower(PawnGetProviderLocalizedName(AProvider)) < strlower(PawnGetProviderLocalizedName(BProvider))
 		end
 	end
+	
 	return strlower(a.LocalizedName) < strlower(b.LocalizedName)
 end
 
+
 function PawnSetScaleNormalizationFactor(ScaleName, Value)
-	if not PawnIsInitialized then VgerCore.Fail("Can't alter scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't alter scales until Pawn is initialized") return end
 
 	local Scale = PawnCommon.Scales[ScaleName]
 	if not ScaleName or ScaleName == "" or not Scale then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return false
 	elseif PawnScaleIsReadOnly(ScaleName) then
-		VgerCore.Fail("Can't change a read-only scale.")
+		PawnCore.Fail("Can't change a read-only scale.")
 		return false
 	end
 
 	if Value == true then Value = 1 elseif Value == 0 or Value == false then Value = nil end
 	Scale.NormalizationFactor = Value
-	PawnInvalidateBestItemsForScale(PawnUICurrentScale)
+	PawnInvalidateBestItemsForScale(PawnUICurrentScale) 
 	PawnResetTooltips()
 	return true
 end
 
+
+
+
+
+
 function PawnGetScaleTag(ScaleName)
-	if not PawnIsInitialized then VgerCore.Fail("Can't export scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't export scales until Pawn is initialized") return end
 
 	local Scale = PawnCommon.Scales[ScaleName]
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: PawnGetScaleTag(\"ScaleName\")")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: PawnGetScaleTag(\"ScaleName\")")
 		return
 	elseif not Scale then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return
 	elseif not Scale.Values then
 		return
 	end
 
+	
 	local ScaleFriendlyName = PawnGetScaleLocalizedName(ScaleName)
 	local ScaleTag = "( Pawn: v" .. PawnCurrentScaleVersion .. ": \"" .. ScaleFriendlyName .. "\": "
 	local AddComma = false
@@ -4316,6 +5377,7 @@ function PawnGetScaleTag(ScaleName)
 	for StatName, Value in pairs(Scale.Values) do
 		local IncludeThis = (Value and Value ~= 0)
 		if IncludeThis and TemplateStats and Value == TemplateStats[StatName] then
+			
 			IncludeThis = false
 		end
 		if IncludeThis then
@@ -4335,14 +5397,23 @@ function PawnGetScaleTag(ScaleName)
 	return ScaleTag
 end
 
+
+
+
+
+
+
+
 function PawnImportScale(ScaleTag, Overwrite)
-	if not PawnIsInitialized then VgerCore.Fail("Can't import scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't import scales until Pawn is initialized") return end
 
 	local ScaleName, Values = PawnParseScaleTag(ScaleTag)
 	if not ScaleName then
+		
 		return PawnImportScaleResultTagError
 	end
 
+	
 	local UnlocalizedClassName, IconTexturePath, Role
 	local ClassID = Values.Class
 	Values.Class = nil
@@ -4351,20 +5422,26 @@ function PawnImportScale(ScaleTag, Overwrite)
 	Values.Spec = nil
 	if SpecID and not ClassID then
 		SpecID = nil
-	elseif SpecID and (not VgerCore.SpecsExist) then
+	elseif SpecID and (not PawnCore.SpecsExist) then
 		SpecID = nil
 	end
 	if SpecID then _, _, _, IconTexturePath, Role = PawnGetSpecializationInfoForClassID(ClassID, SpecID) end
 
 	local AlreadyExists = PawnCommon.Scales[ScaleName] ~= nil
 	if AlreadyExists and (PawnScaleIsReadOnly(ScaleName) or not Overwrite) then
+		
+		
 		return PawnImportScaleResultAlreadyExists, ScaleName
 	end
 
+	
+	
+
 	if not AlreadyExists then
-		if ClassID and (SpecID or not VgerCore.SpecsExist) then
+		if ClassID and (SpecID or not PawnCore.SpecsExist) then
 			PawnCommon.Scales[ScaleName] = PawnGetDefaultScale(ClassID, SpecID, true)
 			local Color = strsub(RAID_CLASS_COLORS[UnlocalizedClassName].colorStr, 3)
+			
 			if ClassID == 6 then Color = "ff4d6b" end
 			PawnCommon.Scales[ScaleName].Color = Color
 		else
@@ -4379,6 +5456,7 @@ function PawnImportScale(ScaleTag, Overwrite)
 	NewScale.IconTexturePath = IconTexturePath
 	NewScale.Role = Role
 
+	
 	for StatName, Value in pairs(Values) do
 		NewScale.Values[StatName] = Value
 	end
@@ -4391,20 +5469,24 @@ function PawnImportScale(ScaleTag, Overwrite)
 	return PawnImportScaleResultSuccess, ScaleName
 end
 
+
 function PawnSetAllScaleProviderScalesVisible(ProviderInternalName, Visible)
-	if not PawnIsInitialized then VgerCore.Fail("Can't show or hide providers until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't show or hide providers until Pawn is initialized") return end
 
 	if (not PawnPlayerFullName) then
-		VgerCore.Fail("PawnSetAllScaleProviderScalesVisible failed because Pawn didn't know your character's name yet.")
+		PawnCore.Fail("PawnSetAllScaleProviderScalesVisible failed because Pawn didn't know your character's name yet.")
 		return nil
 	end
 	if (not ProviderInternalName) or (ProviderInternalName == "") then
-		VgerCore.Fail("ProviderInternalName cannot be empty.  Usage: PawnSetAllScaleProviderScalesVisible(\"ProviderInternalName\", Visible)")
+		PawnCore.Fail("ProviderInternalName cannot be empty.  Usage: PawnSetAllScaleProviderScalesVisible(\"ProviderInternalName\", Visible)")
 		return nil
 	end
 
+	
+	
 	local ScaleNamePrefix = PawnGetProviderScaleName(ProviderInternalName, "")
 
+	
 	for ScaleName, Scale in pairs(PawnCommon.Scales) do
 		if strfind(ScaleName, ScaleNamePrefix, 1, true) == 1 then
 			if Scale.PerCharacterOptions == nil then Scale.PerCharacterOptions = {} end
@@ -4417,10 +5499,11 @@ function PawnSetAllScaleProviderScalesVisible(ProviderInternalName, Visible)
 	return true
 end
 
+
 function PawnSetAutoSelectScales(Enable)
-	VgerCore.Assert(Enable ~= nil, "Enable parameter must be true or false.")
-	if (Enable and not VgerCore.SpecsExist) then
-		VgerCore.Fail("Automatic mode can't be enabled in this version of the game.")
+	PawnCore.Assert(Enable ~= nil, "Enable parameter must be true or false.")
+	if (Enable and not PawnCore.SpecsExist) then
+		PawnCore.Fail("Automatic mode can't be enabled in this version of the game.")
 		return
 	end
 	if PawnOptions.AutoSelectScales == Enable then return end
@@ -4433,14 +5516,15 @@ function PawnSetAutoSelectScales(Enable)
 	end
 end
 
+
 function PawnSetScaleVisible(ScaleName, Visible)
-	if not PawnIsInitialized then VgerCore.Fail("Can't show and hide scales until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't show and hide scales until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: PawnSetScaleVisible(\"ScaleName\", Visible)")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: PawnSetScaleVisible(\"ScaleName\", Visible)")
 		return nil
 	elseif not PawnCommon.Scales[ScaleName] then
-		VgerCore.Fail("ScaleName (" .. tostring(ScaleName) .. ") must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName (" .. tostring(ScaleName) .. ") must be the name of an existing scale, and is case-sensitive.")
 		return nil
 	end
 
@@ -4455,74 +5539,81 @@ function PawnSetScaleVisible(ScaleName, Visible)
 	return true
 end
 
+
 function PawnIsScaleVisible(ScaleName)
-	if not PawnCommon then VgerCore.Fail("Can't check scale visibility until Pawn is initialized") return end
+	if not PawnCommon then PawnCore.Fail("Can't check scale visibility until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: x = PawnIsScaleVisible(\"ScaleName\")")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: x = PawnIsScaleVisible(\"ScaleName\")")
 		return nil
 	elseif not PawnCommon.Scales[ScaleName] then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return nil
 	end
 
 	local Scale = PawnCommon.Scales[ScaleName]
 	if Scale.PerCharacterOptions == nil then
-		VgerCore.Fail("All per-character options for " .. ScaleName .. " were missing.")
+		PawnCore.Fail("All per-character options for " .. ScaleName .. " were missing.")
 		return false
 	end
 	if Scale.PerCharacterOptions[PawnPlayerFullName] == nil then return false end
 	return Scale.PerCharacterOptions[PawnPlayerFullName].Visible
 end
 
+
+
 function PawnGetScaleColor(ScaleName, Unenchanted)
-	if not PawnIsInitialized then VgerCore.Fail("Can't get scale colors until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't get scale colors until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: rrggbb = PawnGetScaleColor(\"ScaleName\", Unenchanted)")
-		return VgerCore.Color.Blue
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: rrggbb = PawnGetScaleColor(\"ScaleName\", Unenchanted)")
+		return PawnCore.Color.Blue
 	end
 	local Scale = PawnCommon.Scales[ScaleName]
 	if not Scale then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
-		return VgerCore.Color.Blue
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		return PawnCore.Color.Blue
 	end
 
 	if Unenchanted then
 		if Scale.UnenchantedColor and strlen(Scale.UnenchantedColor) == 6 then return "|cff" .. Scale.UnenchantedColor end
-		return VgerCore.Color.DarkBlue
+		return PawnCore.Color.DarkBlue
 	else
 		if Scale.Color and strlen(Scale.Color) == 6 then return "|cff" .. Scale.Color end
-		return VgerCore.Color.Blue
+		return PawnCore.Color.Blue
 	end
 end
 
+
+
 function PawnSetScaleColor(ScaleName, HexColor)
-	if not PawnIsInitialized then VgerCore.Fail("Can't change scale colors until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't change scale colors until Pawn is initialized") return end
 
 	if (not ScaleName) or (ScaleName == "") then
-		VgerCore.Fail("ScaleName cannot be empty.  Usage: PawnGetScaleColor(\"ScaleName\", \"rrggbb\")")
+		PawnCore.Fail("ScaleName cannot be empty.  Usage: PawnGetScaleColor(\"ScaleName\", \"rrggbb\")")
 		return nil
 	end
 	local Scale = PawnCommon.Scales[ScaleName]
 	if not Scale then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return nil
 	end
 	if HexColor and strlen(HexColor) ~= 6 then
-		VgerCore.Fail("HexColor must be a six-digit hexadecimal color code, such as '66c0ff'.")
+		PawnCore.Fail("HexColor must be a six-digit hexadecimal color code, such as '66c0ff'.")
 		return nil
 	end
 
 	if HexColor then
-		local r, g, b = VgerCore.HexToRGB(HexColor)
+		local r, g, b = PawnCore.HexToRGB(HexColor)
 		Scale.Color = HexColor
-		Scale.UnenchantedColor = VgerCore.RGBToHex(r * PawnScaleColorDarkFactor, g * PawnScaleColorDarkFactor, b * PawnScaleColorDarkFactor)
+		Scale.UnenchantedColor = PawnCore.RGBToHex(r * PawnScaleColorDarkFactor, g * PawnScaleColorDarkFactor, b * PawnScaleColorDarkFactor)
 	else
 		Scale.Color = nil
 		Scale.UnenchantedColor = nil
 	end
 end
+
+
 
 function PawnGetWeaponSetForStat(StatName)
 	if StatName == "IsAxe" or StatName == "IsDagger" or StatName == "IsFist" or StatName == "IsMace" or StatName == "IsSword" or StatName == "IsWarglaive" or StatName == "IsOffHand" or StatName == "IsFrill" then
@@ -4534,16 +5625,17 @@ function PawnGetWeaponSetForStat(StatName)
 	end
 end
 
+
 function PawnGetShowUpgradesForWeapons(ScaleName, WeaponSet)
-	if not PawnIsInitialized then VgerCore.Fail("Can't change upgrade settings until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't change upgrade settings until Pawn is initialized") return end
 
 	local Scale = PawnCommon.Scales[ScaleName]
 	if (not ScaleName) or (ScaleName == "") or not Scale then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return nil
 	end
 	if WeaponSet ~= 1 and WeaponSet ~= 2 then
-		VgerCore.Fail("WeaponSet must be 1 or 2.")
+		PawnCore.Fail("WeaponSet must be 1 or 2.")
 		return nil
 	end
 
@@ -4554,16 +5646,17 @@ function PawnGetShowUpgradesForWeapons(ScaleName, WeaponSet)
 	end
 end
 
+
 function PawnSetShowUpgradesForWeapons(ScaleName, WeaponSet, ShowUpgrades)
-	if not PawnIsInitialized then VgerCore.Fail("Can't change weapon upgrade settings until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't change weapon upgrade settings until Pawn is initialized") return end
 
 	local Scale = PawnCommon.Scales[ScaleName]
 	if (not ScaleName) or (ScaleName == "") or not Scale then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return nil
 	end
 	if WeaponSet ~= 1 and WeaponSet ~= 2 then
-		VgerCore.Fail("WeaponSet must be 1 or 2.")
+		PawnCore.Fail("WeaponSet must be 1 or 2.")
 		return nil
 	end
 
@@ -4577,6 +5670,7 @@ function PawnSetShowUpgradesForWeapons(ScaleName, WeaponSet, ShowUpgrades)
 	PawnResetBags()
 end
 
+
 function PawnSetUpgradeTracking(Enabled)
 	if PawnOptions.UpgradeTracking == Enabled then return end
 
@@ -4586,15 +5680,17 @@ function PawnSetUpgradeTracking(Enabled)
 	PawnResetBags()
 end
 
+
 function PawnScaleIsReadOnly(ScaleName)
-	if not PawnCommon then VgerCore.Fail("Can't check scale read-only status until Pawn is initialized") return end
+	if not PawnCommon then PawnCore.Fail("Can't check scale read-only status until Pawn is initialized") return end
 
 	local Scale = PawnCommon.Scales[ScaleName]
 	return Scale and Scale.Provider ~= nil
 end
 
+
 function PawnGetScaleLocalizedName(ScaleName)
-	if not PawnCommon then VgerCore.Fail("Can't get scale names until Pawn is initialized") return end
+	if not PawnCommon then PawnCore.Fail("Can't get scale names until Pawn is initialized") return end
 
 	local Scale = PawnCommon.Scales[ScaleName]
 	if Scale and Scale.LocalizedName then
@@ -4604,7 +5700,9 @@ function PawnGetScaleLocalizedName(ScaleName)
 	end
 end
 
+
 function PawnUnitializePlugins()
+	
 	for _, Scale in pairs(PawnCommon.Scales) do
 		if Scale.Provider then
 			Scale.ProviderActive = nil
@@ -4613,71 +5711,95 @@ function PawnUnitializePlugins()
 		end
 	end
 
+	
 	PawnScaleProviders = nil
 end
 
+
 function PawnInitializePlugins()
+	
+	
 	if PawnScaleProvidersInitialized then return end
 	PawnScaleProvidersInitialized = true
 
+	
+	
 	for _, Provider in pairs(PawnScaleProviders) do
 		if Provider.Function then
+			
+			
 			Provider.Function()
 			Provider.Function = nil
 		end
 	end
 end
 
+
+
+
+
+
 function PawnAddPluginScaleProvider(ProviderInternalName, LocalizedName, Function)
+	
 	if PawnScaleProviders[ProviderInternalName] then return end
 
 	if strfind(ProviderInternalName, "\"") then
-		VgerCore.Fail("Pawn scale providers cannot include double quotes ('\"') in their name.")
+		PawnCore.Fail("Pawn scale providers cannot include double quotes ('\"') in their name.")
 		return
 	end
 
 	if PawnScaleProvidersInitialized then
+		
 		PawnScaleProviders[ProviderInternalName] = { Name = LocalizedName }
 		Function()
 	else
-		VgerCore.Assert(Function, "Scale provider \"" .. LocalizedName .. "\" was registered but won't initialize properly because no initialization function was specified.")
+		
+		PawnCore.Assert(Function, "Scale provider \"" .. LocalizedName .. "\" was registered but won't initialize properly because no initialization function was specified.")
 		PawnScaleProviders[ProviderInternalName] = { Name = LocalizedName, Function = Function }
 	end
 end
+
 
 function PawnGetProviderScaleName(ProviderInternalName, ScaleInternalName)
 	return "\"" .. ProviderInternalName .. "\":" .. ScaleInternalName
 end
 
-function PawnGetProviderNameFromScale(ScaleInternalName)
-	if not ScaleInternalName or strbyte(ScaleInternalName) ~= 34 then return ScaleInternalName end
 
+function PawnGetProviderNameFromScale(ScaleInternalName)
+	
+	if not ScaleInternalName or strbyte(ScaleInternalName) ~= 34 then return ScaleInternalName end 
+
+	
 	local Pos = strfind(ScaleInternalName, "\"", 2, true)
 	if not Pos then
-		VgerCore.Fail("Didn't understand the provider name in the scale " .. tostring(ScaleInternalName) .. ".")
+		PawnCore.Fail("Didn't understand the provider name in the scale " .. tostring(ScaleInternalName) .. ".")
 		return ScaleInternalName
 	end
 	return strsub(ScaleInternalName, 2, Pos - 1)
 end
 
+
 function PawnGetProviderLocalizedName(ProviderInternalName)
 	local Provider = PawnScaleProviders[ProviderInternalName]
 	if not Provider then
-		VgerCore.Fail("Pawn scale provider \"" .. tostring(ProviderInternalName) .. " is not registered yet so we can't get its display name.")
+		PawnCore.Fail("Pawn scale provider \"" .. tostring(ProviderInternalName) .. " is not registered yet so we can't get its display name.")
 		return ProviderInternalName
 	end
 
 	return Provider.Name
 end
 
+
+
 function PawnAddPluginScale(ProviderInternalName, ScaleInternalName, LocalizedName, Color, Values, NormalizationFactor, WeaponSetToHideUpgradesFor)
 	if not PawnScaleProviders[ProviderInternalName] then
-		VgerCore.Fail("A scale provider with that name is not registered.  Use PawnAddPluginScaleProvider first.")
+		PawnCore.Fail("A scale provider with that name is not registered.  Use PawnAddPluginScaleProvider first.")
 		return
 	end
 
-	if not PawnCommon then VgerCore.Fail("Can't add plugin scales until Pawn starts to initialize.") return end
+	if not PawnCommon then PawnCore.Fail("Can't add plugin scales until Pawn starts to initialize.") return end
 
+	
 	local ScaleFullName = PawnGetProviderScaleName(ProviderInternalName, ScaleInternalName)
 	local NewScale
 	if PawnCommon.Scales[ScaleFullName] then
@@ -4690,6 +5812,7 @@ function PawnAddPluginScale(ProviderInternalName, ScaleInternalName, LocalizedNa
 	NewScale.LocalizedName = LocalizedName
 	NewScale.Header = PawnScaleProviders[ProviderInternalName].Name
 	NewScale.NormalizationFactor = NormalizationFactor
+	
 	for StatName, Value in pairs(Values) do
 		if Value == 0 then Values[StatName] = nil end
 	end
@@ -4700,16 +5823,17 @@ function PawnAddPluginScale(ProviderInternalName, ScaleInternalName, LocalizedNa
 	if NewScale.DoNotShow1HUpgrades == nil then NewScale.DoNotShow1HUpgrades = (WeaponSetToHideUpgradesFor == 1) end
 	if NewScale.DoNotShow2HUpgrades == nil then NewScale.DoNotShow2HUpgrades = (WeaponSetToHideUpgradesFor == 2) end
 
-	if not NewScale.Color then PawnSetScaleColor(ScaleFullName, Color) end
+	if not NewScale.Color then PawnSetScaleColor(ScaleFullName, Color) end 
 end
+
 
 function PawnAddPluginScaleFromTemplate(ProviderInternalName, ClassID, SpecID, Stats, NormalizationFactor)
 	if not PawnScaleProviders[ProviderInternalName] then
-		VgerCore.Fail("A scale provider with that name is not registered.  Use PawnAddPluginScaleProvider first.")
+		PawnCore.Fail("A scale provider with that name is not registered.  Use PawnAddPluginScaleProvider first.")
 		return
 	end
 
-	if not PawnCommon then VgerCore.Fail("Can't add plugin scales until Pawn starts to initialize.") return end
+	if not PawnCommon then PawnCore.Fail("Can't add plugin scales until Pawn starts to initialize.") return end
 
 	local LocalizedClassName, UnlocalizedClassName = PawnGetClassInfo(ClassID)
 	local _, LocalizedSpecName, IconTexturePath, Role
@@ -4718,8 +5842,9 @@ function PawnAddPluginScaleFromTemplate(ProviderInternalName, ClassID, SpecID, S
 	end
 
 	local Template = PawnFindScaleTemplate(ClassID, SpecID)
-	if not Template then VgerCore.Fail("Can't add this plugin scale because the class " .. tostring(LocalizedClassName) .. " ID " .. tostring(ClassID) .. " and/or spec " .. tostring(LocalizedSpecName) .. " ID " .. tostring(SpecID) .. " wasn't found.") return end
+	if not Template then PawnCore.Fail("Can't add this plugin scale because the class " .. tostring(LocalizedClassName) .. " ID " .. tostring(ClassID) .. " and/or spec " .. tostring(LocalizedSpecName) .. " ID " .. tostring(SpecID) .. " wasn't found.") return end
 
+	
 	local ScaleValues = PawnGetStatValuesForTemplate(Template)
 	if Stats then
 		for StatName, _ in pairs(Stats) do
@@ -4729,13 +5854,16 @@ function PawnAddPluginScaleFromTemplate(ProviderInternalName, ClassID, SpecID, S
 
 	local Color
 	if RAID_CLASS_COLORS[UnlocalizedClassName].colorStr then
+		
 		Color = strsub(RAID_CLASS_COLORS[UnlocalizedClassName].colorStr, 3)
 	else
-		VgerCore.Fail("An addon changed the class color for " .. UnlocalizedClassName .. " but didn't finish the job. That class will show up in the wrong color in Pawn.")
+		PawnCore.Fail("An addon changed the class color for " .. UnlocalizedClassName .. " but didn't finish the job. That class will show up in the wrong color in Pawn.")
 	end
+	
 	if ClassID == 6 then Color = "ff4d6b" end
 	if ClassID == 13 then Color = "8cc2b7" end
 
+	
 	local ScaleInternalName = UnlocalizedClassName .. (SpecID or "")
 	local LocalizedScaleName = LocalizedSpecName and (LocalizedClassName .. ": " .. LocalizedSpecName) or LocalizedClassName
 	PawnAddPluginScale(
@@ -4748,6 +5876,7 @@ function PawnAddPluginScaleFromTemplate(ProviderInternalName, ClassID, SpecID, S
 		Template.HideUpgrades
 	)
 
+	
 	local NewScale = PawnCommon.Scales[PawnGetProviderScaleName(ProviderInternalName, ScaleInternalName)]
 	if not NewScale then return end
 
@@ -4758,6 +5887,8 @@ function PawnAddPluginScaleFromTemplate(ProviderInternalName, ClassID, SpecID, S
 
 	return NewScale
 end
+
+
 
 function PawnGetClassInfo(ClassID)
 	if GetClassInfo then return GetClassInfo(ClassID) end
@@ -4782,44 +5913,74 @@ function PawnGetClassInfo(ClassID)
 	elseif ClassID == 11 then
 		UnlocalizedClassName = "DRUID"
 	else
-		VgerCore.Fail("Unknown class ID: " .. tostring(ClassID))
+		PawnCore.Fail("Unknown class ID: " .. tostring(ClassID))
 	end
 
 	return LOCALIZED_CLASS_NAMES_MALE[UnlocalizedClassName], UnlocalizedClassName
 end
 
-if not VgerCore.SpecsExist then
-	if VgerCore.IsClassic or VgerCore.IsForever or VgerCore.IsBurningCrusade or VgerCore.IsWrath then
+if not PawnCore.SpecsExist then
+	
+	if PawnCore.IsClassic or PawnCore.IsForever or PawnCore.IsBurningCrusade or PawnCore.IsWrath then
 		PawnLocal.Specs[11][3].Name = PawnLocal.Specs[11][2].Name .. " (" .. TANK .. ")"
 		PawnLocal.Specs[11][2].Name = PawnLocal.Specs[11][2].Name .. " (" .. DAMAGER .. ")"
 	end
+	
 	PawnLocal.Specs[4][2].Name = COMBAT
 end
 
+
+
 function PawnGetSpecializationInfoForClassID(ClassID, SpecID)
-	if GetSpecializationInfoForClassID and VgerCore.SpecsExist then return GetSpecializationInfoForClassID(ClassID, SpecID) end
+	if GetSpecializationInfoForClassID and PawnCore.SpecsExist then return GetSpecializationInfoForClassID(ClassID, SpecID) end
 
 	local SpecInfo = PawnLocal.Specs[ClassID][SpecID]
+	
 	return nil, SpecInfo.Name, nil, nil, SpecInfo.Role
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function PawnGetBestItemLink(ScaleName, InvType, Index, DoNotRescan)
-	if not PawnIsInitialized then VgerCore.Fail("Can't get best item lists until Pawn is initialized") return nil end
+	if not PawnIsInitialized then PawnCore.Fail("Can't get best item lists until Pawn is initialized") return nil end
 	if not InvType or InvType == "" or InvType == "INVTYPE_TRINKET" or InvType == "INVTYPE_BAG" or InvType == "INVTYPE_QUIVER" or InvType == "INVTYPE_TABARD" or InvType == "INVTYPE_BODY" then return nil end
 
 	Index = Index or 1
 	if Index ~= 1 and Index ~= 2 then
-		VgerCore.Fail("Index must be 1 or 2.")
+		PawnCore.Fail("Index must be 1 or 2.")
 		return nil
 	end
 	local Scale = PawnCommon.Scales[ScaleName]
 	if not Scale then
-		VgerCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
+		PawnCore.Fail("ScaleName must be the name of an existing scale, and is case-sensitive.")
 		return nil
 	end
 	local CharacterOptions = Scale.PerCharacterOptions[PawnPlayerFullName]
 	if not CharacterOptions then
-		VgerCore.Fail("This method can't be used if per-character options haven't been set up for this scale yet.")
+		PawnCore.Fail("This method can't be used if per-character options haven't been set up for this scale yet.")
 		return nil
 	end
 	local BestItems = CharacterOptions.BestItems
@@ -4835,7 +5996,8 @@ function PawnGetBestItemLink(ScaleName, InvType, Index, DoNotRescan)
 		InvType = "INVTYPE_WEAPONOFFHAND"
 	elseif InvType == "INVTYPE_ROBE" then
 		InvType = "INVTYPE_CHEST"
-	elseif ((not VgerCore.RangedSlotExists) and (InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT")) then
+	elseif ((not PawnCore.RangedSlotExists) and (InvType == "INVTYPE_RANGED" or InvType == "INVTYPE_RANGEDRIGHT")) then
+		
 		InvType = "INVTYPE_WEAPONMAINHAND"
 	end
 	local BestData = BestItems[InvType]
@@ -4844,12 +6006,26 @@ function PawnGetBestItemLink(ScaleName, InvType, Index, DoNotRescan)
 	return BestData[3 * Index - 1]
 end
 
+
+
 function PawnIsItemIDAnUpgrade(ItemID)
-	if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
 	local Item = PawnGetItemData("item:" .. ItemID)
 	if not Item then return end
 	return PawnIsItemAnUpgrade(Item)
 end
+
+
+
+
+
+
+
+
+
+
+
+
 
 local function BudgetThrottle(Func, Budget, Period)
 	local PeriodEndsAt = 0
@@ -4857,9 +6033,11 @@ local function BudgetThrottle(Func, Budget, Period)
 	local Throttled = function(...)
 		local Now = GetTimePreciseSec()
 		if Now >= PeriodEndsAt then
+			
 			PeriodEndsAt = Now + Period
 			RemainingBudget = Budget
 		elseif RemainingBudget <= 0 then
+			
 			return nil
 		end
 		local AllReturns = {Func(...)}
@@ -4870,9 +6048,12 @@ local function BudgetThrottle(Func, Budget, Period)
 	return Throttled
 end
 
+
 function PawnShouldItemLinkHaveUpgradeArrowUnbudgeted(ItemLink, CheckLevel)
-	if not PawnIsInitialized then VgerCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
+	if not PawnIsInitialized then PawnCore.Fail("Can't check to see if items are upgrades until Pawn is initialized") return end
 	if not ItemLink then return end
+
+	
 
 	local _, _, _, _, MinLevel = C_Item.GetItemInfo(ItemLink)
 	if MinLevel == nil then return nil end
@@ -4880,14 +6061,14 @@ function PawnShouldItemLinkHaveUpgradeArrowUnbudgeted(ItemLink, CheckLevel)
 	if PawnCanItemHaveStats(ItemLink) then
 		local Item = PawnGetItemData(ItemLink)
 		if not Item then return false end
-		if Item.Link == nil then return nil end
+		if Item.Link == nil then return nil end 
 		if PawnOptions.DebugBagArrows then
 			local UpgradeInfo, _, _, _, _ = PawnIsItemAnUpgrade(Item)
 			if UpgradeInfo ~= nil then
-				if PawnOptions.DebugBagArrows then VgerCore.Message("Found upgrade for " .. ItemLink) end
+				if PawnOptions.DebugBagArrows then PawnCore.Message("Found upgrade for " .. ItemLink) end
 				for i = 1, #UpgradeInfo do
 					local u = UpgradeInfo[i]
-					if PawnOptions.DebugBagArrows then VgerCore.Message("  " .. u.LocalizedScaleName .. ": +" .. u.PercentUpgrade .. "% vs. " .. tostring(u.ExistingItemLink)) end
+					if PawnOptions.DebugBagArrows then PawnCore.Message("  " .. u.LocalizedScaleName .. ": +" .. u.PercentUpgrade .. "% vs. " .. tostring(u.ExistingItemLink)) end
 				end
 			end
 			return UpgradeInfo ~= nil
@@ -4898,11 +6079,20 @@ function PawnShouldItemLinkHaveUpgradeArrowUnbudgeted(ItemLink, CheckLevel)
 	elseif PawnCommon.ShowRelicUpgrades and PawnCanItemBeArtifactUpgrade(ItemLink) then
 		return PawnGetRelicUpgradeInfo(ItemLink) ~= nil
 	else
-		return false
+		return false 
 	end
 end
 
+
+
+
+
+
+
+
+
 PawnShouldItemLinkHaveUpgradeArrow = BudgetThrottle(PawnShouldItemLinkHaveUpgradeArrowUnbudgeted, 2 / 60 / 4, 1 / 4)
+
 
 function PawnClearBestItemLevelData()
 	PawnOptions.ItemLevels = nil
@@ -4911,53 +6101,68 @@ function PawnClearBestItemLevelData()
 	end
 end
 
+
+
+
+
+
 function PawnRegisterThirdPartyBag(AddonName, Overrides)
-	if not AddonName then VgerCore.Fail("AddonName can't be empty.") return end
+	if not AddonName then PawnCore.Fail("AddonName can't be empty.") return end
 	if Overrides == nil then Overrides = {} end
-	if type(Overrides) ~= "table" then VgerCore.Fail("Overrides must be a table of override functions.") return end
-	if PawnThirdPartyBags[AddonName] then VgerCore.Fail("You can only register the third-party bag addon \"" .. tostring(AddonName) .. "\" once.") return end
+	if type(Overrides) ~= "table" then PawnCore.Fail("Overrides must be a table of override functions.") return end
+	if PawnThirdPartyBags[AddonName] then PawnCore.Fail("You can only register the third-party bag addon \"" .. tostring(AddonName) .. "\" once.") return end
 
 	PawnThirdPartyBags[AddonName] = Overrides
 	PawnIsAThirdPartyBagRegistered = true
 end
 
+
 function PawnUnregisterThirdPartyBag(AddonName)
-	if not AddonName then VgerCore.Fail("AddonName can't be empty.") return end
+	if not AddonName then PawnCore.Fail("AddonName can't be empty.") return end
 	PawnThirdPartyBags[AddonName] = nil
 	PawnIsAThirdPartyBagRegistered = #PawnThirdPartyBags > 0
 end
 
+
+
+
+
+
 function PawnRegisterThirdPartyTooltip(AddonName, Overrides)
-	if not AddonName then VgerCore.Fail("AddonName can't be empty.") return end
+	if not AddonName then PawnCore.Fail("AddonName can't be empty.") return end
 	if Overrides == nil then Overrides = {} end
-	if type(Overrides) ~= "table" then VgerCore.Fail("Overrides must be a table of override functions.") return end
-	if PawnThirdPartyTooltips[AddonName] then VgerCore.Fail("You can only register the third-party tooltip addon \"" .. tostring(AddonName) .. "\" once.") return end
+	if type(Overrides) ~= "table" then PawnCore.Fail("Overrides must be a table of override functions.") return end
+	if PawnThirdPartyTooltips[AddonName] then PawnCore.Fail("You can only register the third-party tooltip addon \"" .. tostring(AddonName) .. "\" once.") return end
 
 	PawnThirdPartyTooltips[AddonName] = Overrides
 	PawnIsAThirdPartyTooltipRegistered = true
 end
 
+
 function PawnUnregisterThirdPartyTooltip(AddonName)
-	if not AddonName then VgerCore.Fail("AddonName can't be empty.") return end
+	if not AddonName then PawnCore.Fail("AddonName can't be empty.") return end
 	PawnThirdPartyTooltips[AddonName] = nil
 	PawnIsAThirdPartyTooltipRegistered = #PawnThirdPartyTooltips > 0
 end
 
+
 function PawnGetIncompatibilityInfo()
 	if PawnCommon.ShowCompatErrors and PawnIncompatibilitiesDetected.Count > 0 then
-		return VgerCore.DeepCopy(PawnIncompatibilitiesDetected)
+		return PawnCore.DeepCopy(PawnIncompatibilitiesDetected)
 	else
 		return nil
 	end
 end
 
+
 function PawnIsIncompatible()
 	return (PawnCommon.ShowCompatErrors and PawnIncompatibilitiesDetected.Count > 0) or nil
 end
 
+
 function PawnUIShow()
 	if not PawnIsInitialized or not PawnUIFrame then
-		VgerCore.Fail("There was an error loading Pawn and its UI is not ready. /console scriptErrors 1 can help you see why.")
+		PawnCore.Fail("There was an error loading Pawn and its UI is not ready. /console scriptErrors 1 can help you see why.")
 		return
 	end
 	if PawnUIFrame:IsShown() then

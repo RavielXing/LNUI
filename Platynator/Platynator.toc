@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r Platynator
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 姓名板助手
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 姓名板助手
@@ -7,11 +7,12 @@
 ## Category: 界面增强
 ## Category-zhCN: 界面增强
 ## Category-zhTW: 介面增強
-## Version: 552
+## Version: 553
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
 ## AddonCompartmentFunc: Platynator_AddonCompartmentCallback
+
 
 Locales.lua
 

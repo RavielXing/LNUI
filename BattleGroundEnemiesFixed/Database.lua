@@ -1,4 +1,9 @@
 
+
+
+
+
+
 local _, Data = ...
 
 local _G = _G
@@ -71,6 +76,7 @@ local function getProfileKeys()
   local name, surname = UnitNameUnmodified("player")
   local realm, character
 
+  
   if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
     character = surname and name .. " " .. tostring(surname) or name
     if C_GameRules.IsGameRuleActive(Enum.GameRule.HardcoreRuleset) then
@@ -104,6 +110,7 @@ local function restoreStoredProfiles(profiles, defaults)
   for _, profile in pairs(profiles) do
     if type(profile) == "table" then
       UpgradeProfile(profile)
+      
       applyProfileDefaults(profile, aceDefaults)
       applyProfileDefaults(profile, defaults)
     end
@@ -132,6 +139,7 @@ function Database:Initialize(addon)
   end
 
   copyDefaults({ profiles = {}, profileKeys = {}, global = {} }, saved)
+  
   if type(saved.profileDefaults) ~= "table" then
     saved.profileDefaults = CopyTable(existingInstall and legacyProfileDefaults or newInstallProfileDefaults)
   end

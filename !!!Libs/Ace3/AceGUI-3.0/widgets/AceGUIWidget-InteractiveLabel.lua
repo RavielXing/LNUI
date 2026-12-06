@@ -1,8 +1,15 @@
+
+
+
 local Type, Version = "InteractiveLabel", 21
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local select, pairs = select, pairs
+
+
+
 
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
@@ -17,6 +24,9 @@ local function Label_OnClick(frame, button)
 	AceGUI:ClearFocus()
 end
 
+
+
+
 local methods = {
 	["OnAcquire"] = function(self)
 		self:LabelOnAcquire()
@@ -24,6 +34,8 @@ local methods = {
 		self:SetHighlightTexCoord()
 		self:SetDisabled(false)
 	end,
+
+	
 
 	["SetHighlight"] = function(self, ...)
 		self.highlight:SetTexture(...)
@@ -50,8 +62,11 @@ local methods = {
 	end
 }
 
-local function Constructor()
 
+
+
+local function Constructor()
+	
 	local label = AceGUI:Create("Label")
 
 	local frame = label.frame
@@ -76,3 +91,4 @@ local function Constructor()
 end
 
 AceGUI:RegisterWidgetType(Type, Constructor, Version)
+

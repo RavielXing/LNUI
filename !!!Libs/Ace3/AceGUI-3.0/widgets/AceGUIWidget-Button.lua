@@ -1,15 +1,24 @@
+
+
+
+
 local Type, Version = "Button", 24
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local pairs = pairs
+
 
 local _G = _G
 local PlaySound, CreateFrame, UIParent = PlaySound, CreateFrame, UIParent
 
+
+
+
 local function Button_OnClick(frame, ...)
 	AceGUI:ClearFocus()
-	PlaySound(852)
+	PlaySound(852) 
 	frame.obj:Fire("OnClick", ...)
 end
 
@@ -21,15 +30,20 @@ local function Control_OnLeave(frame)
 	frame.obj:Fire("OnLeave")
 end
 
+
+
+
 local methods = {
 	["OnAcquire"] = function(self)
-
+		
 		self:SetHeight(24)
 		self:SetWidth(200)
 		self:SetDisabled(false)
 		self:SetAutoWidth(false)
 		self:SetText()
 	end,
+
+	
 
 	["SetText"] = function(self, text)
 		self.text:SetText(text)
@@ -54,6 +68,9 @@ local methods = {
 		end
 	end
 }
+
+
+
 
 local function Constructor()
 	local name = "AceGUI30Button" .. AceGUI:GetNextWidgetNum(Type)

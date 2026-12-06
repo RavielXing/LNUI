@@ -2,11 +2,11 @@ local addonName, core = ...
 
 local GORLOC_CONSUMABLES_URL = "https://www.curseforge.com/wow/addons/gorloc-consumables"
 
--- Release notes, shown once after an update, keyed by the TOC's ## Version. A version
--- without an entry shows nothing, so a fix release goes out without a popup.
--- text: the global string with the notes. image (optional): a file in Artwork/, its size as
--- shown, and texCoord to crop it, since a texture's size must be a power of two. The file name
--- has no dots: the path goes without its extension, and the game would take ".0" for one.
+
+
+
+
+
 local ReleaseNotes = {
 	["1.7.0"] = {
 		text = "MURLOKEXPORT_WHATSNEW_1_7_0",
@@ -14,7 +14,7 @@ local ReleaseNotes = {
 	}
 }
 
--- On the first time MurlokExport opens in a version, that version's notes.
+
 function core:ShowWhatsNew()
 	local version = C_AddOns.GetAddOnMetadata(addonName, "Version")
 	if MurlokExportConfig.WhatsNewSeen == version then
@@ -38,7 +38,7 @@ function MurlokExportWhatsNewMixin:OnLoad()
 	gorloc.Text:SetText(MURLOKEXPORT_WHATSNEW_GORLOC)
 	gorloc.Hint:SetText(MURLOKEXPORT_WHATSNEW_COPY_HINT)
 	gorloc.Copy:SetText(MURLOKEXPORT_WHATSNEW_COPY)
-	-- the game cannot write to the clipboard: select the link for the player to copy
+	
 	gorloc.Copy:SetScript("OnClick", function()
 		gorloc.Link:SetFocus()
 		gorloc.Link:HighlightText()
@@ -46,7 +46,7 @@ function MurlokExportWhatsNewMixin:OnLoad()
 	end)
 	gorloc.Link:SetText(GORLOC_CONSUMABLES_URL)
 	gorloc.Link:SetCursorPosition(0)
-	-- read-only: typing puts the link back
+	
 	gorloc.Link:HookScript("OnTextChanged", function(editBox, userInput)
 		if userInput then
 			editBox:SetText(GORLOC_CONSUMABLES_URL)
@@ -55,8 +55,8 @@ function MurlokExportWhatsNewMixin:OnLoad()
 	end)
 end
 
--- The image goes below the notes, the Gorloc Consumables link below that, and the link only
--- while Gorloc Consumables is not installed.
+
+
 function MurlokExportWhatsNewMixin:ShowNotes(version, release)
 	self.Heading:SetText(format(MURLOKEXPORT_WHATSNEW_TITLE, version))
 	self.Notes:SetText(_G[release.text])
@@ -66,7 +66,7 @@ function MurlokExportWhatsNewMixin:ShowNotes(version, release)
 	self.Image:SetShown(image ~= nil)
 	if image then
 		self.Image:SetTexture(core:Artwork(image.file))
-		-- a texture without anchors in XML fills its parent: clear that before placing it
+		
 		self.Image:ClearAllPoints()
 		self.Image:SetPoint("TOP", self.Notes, "BOTTOM", 0, -12)
 		self.Image:SetSize(image.width, image.height)

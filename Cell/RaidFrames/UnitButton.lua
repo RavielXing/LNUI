@@ -1,14 +1,14 @@
 local _, Cell = ...
 
----@type CellFuncs
+
 local F = Cell.funcs
----@class CellUnitButtonFuncs
+
 local B = Cell.bFuncs
----@type CellIndicatorFuncs
+
 local I = Cell.iFuncs
----@type PixelPerfectFuncs
+
 local P = Cell.pixelPerfectFuncs
----@type CellAnimations
+
 local A = Cell.animations
 local LGI = LibStub:GetLibrary("LibGroupInfo")
 
@@ -89,13 +89,13 @@ local function ResolveBarInterp()
     return barInterp
 end
 
--- Maps health percent â†’ alpha so we can evaluate secret health% without comparisons
+
 local fadeOutHealthCurve
 local fadeOutHealthCurve_threshold
 local fadeOutHealthCurve_alpha
 
--- health% < threshold â†’ alpha 1.0 (fully visible, needs healing)
--- health% >= threshold â†’ outOfRangeAlpha (faded out, healthy enough)
+
+
 local function RebuildFadeOutHealthCurve()
     if not Cell.isMidnight or not C_CurveUtil then return end
     local threshold = CELL_FADE_OUT_HEALTH_PERCENT
@@ -1415,7 +1415,7 @@ local function HandleDebuff(self, auraInfo)
         end
 
         if F.IsAuraNonSecret(auraInfo) then
-            -- resurrections: å›¾è…¾å¤ç”Ÿ/å¤ç”Ÿ
+            
             if spellId == 255234 or spellId == 225080 then
 
                 self._debuffs.resurrectionFound = true
@@ -1755,7 +1755,7 @@ UnitButton_UpdateAuras = function(self, updateInfo)
                         self._debuffs_cache[aura.auraInstanceID] = aura
                     end
                 end
-                -- Secret missing auras are silently dropped â€” they'll be
+                
 
             end
         end
@@ -2356,7 +2356,7 @@ local function UnitButton_UpdateHealthMax(self)
 
     if Cell.isMidnight and self.widgets.healthCalculator then
 
-        -- SetMinMaxSmoothedValue is a Lua mixin that does arithmetic (Clamp) â€” fails on secrets.
+        
 
         local maxHealth = self.widgets.healthCalculator:GetMaximumHealth()
         self.widgets.healthBar:SetMinMaxValues(0, maxHealth)
@@ -2421,7 +2421,7 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
             if fadeOutHealthCurve and self.states.inRange and not self.states.secretRange then
 
                 local targetAlpha = self.widgets.healthCalculator:EvaluateCurrentHealthPercent(fadeOutHealthCurve)
-                -- targetAlpha is a secret value â€” SetAlpha accepts secrets on Midnight
+                
                 self:SetAlpha(targetAlpha)
             end
         end
@@ -3455,7 +3455,7 @@ local function UnitButton_RegisterEvents(self)
 
     RegisterUnitScopedEvents(self)
 
-    --! OnShowæ—¶ç«‹å³æ‰§è¡Œï¼Œä½†UpdateIndicatorså¯èƒ½å¹¶æœªæ‰§è¡Œå®Œæ¯•ï¼Œå¯¼è‡´åœ¨ResetCustomIndicatorsè¿‡ç¨‹ä¸­æŒ‡ç¤ºå™¨å‘ç”Ÿå˜åŒ–ï¼Œè¿›è€ŒæŠ¥é”™
+    
     local success, result = pcall(UnitButton_UpdateAll, self)
     if not success then
         F.Log("error", "UnitButton_UpdateAll |cffff0000FAILED:|r", self:GetName(), result)
@@ -3801,7 +3801,7 @@ local function UnitButton_OnTick(self)
 
                 self.__unitGuid = guid
 
-                -- Can't use a secret as a table key â€” only store non-secret GUIDs
+                
                 if not self.isSpotlight then
                     if not (Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(guid)) then
                         Cell.vars.guids[guid] = self.states.unit

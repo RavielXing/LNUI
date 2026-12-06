@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 addonTable.Assets.RenderMode = {
@@ -9,13 +9,13 @@ addonTable.Assets.RenderMode = {
 
 addonTable.Assets.Mode = {
   Special = -1,
-  Percent50 = 50,
-  Percent75 = 75,
-  Percent100 = 100,
-  Percent125 = 125,
-  Percent150 = 150,
-  Percent175 = 175,
-  Percent200 = 200,
+  Percent50 = 50, 
+  Percent75 = 75, 
+  Percent100 = 100, 
+  Percent125 = 125, 
+  Percent150 = 150, 
+  Percent175 = 175, 
+  Percent200 = 200, 
 }
 
 addonTable.Assets.BarBordersSize = {

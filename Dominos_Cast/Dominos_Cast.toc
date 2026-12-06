@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r Dominos_Cast
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 多米诺动作条-施法条
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 多米諾動作條-施法條

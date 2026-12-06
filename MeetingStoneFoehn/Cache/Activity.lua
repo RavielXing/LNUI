@@ -355,7 +355,7 @@ function Activity:Update()
     local isDelisted = info.isDelisted
     local leader = info.leaderName
     local numMembers = info.numMembers
-    -- 9.1
+    
     local leaderOverallDungeonScore = info.leaderOverallDungeonScore
     -- 当前副本评分子表跟别的字段一样在出口清洗：表或mapScore、finishedSuccess、bestRunLevel里有secret，
     -- 或者mapScore不是数字，整张当读不到（nil），提示框走“无信息”那行。
@@ -371,7 +371,7 @@ function Activity:Update()
         end
     end
 
-	-- 9.1.5
+	
 	-- 队长PvP评分子表照上面那张一样清洗：表或第1项是secret（首领战/PvP对局里会）就当读不到，评分留0。
 	-- 直接取下标会报错，这一轮后面的队伍都收不进来。rating本身是secret的，下面跟别的字段一起清。
 	local leaderPvpRatingInfo = info.leaderPvpRatingInfo

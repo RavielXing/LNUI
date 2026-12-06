@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r SpellAlertTimer(SAT)
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 法术警报上计时
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 法術警報上計時

@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -19,7 +27,7 @@ local MINIAURAS_PREFIX = CLASSIFIER_CONSTANTS.MiniAurasNamePrefix
 local NP_PATTERNS = CLASSIFIER_CONSTANTS.NameplatePatterns
 local UF_PATTERNS = CLASSIFIER_CONSTANTS.UnitFramePatterns
 local MINIAURAS_MODULE_TO_FRAME_TYPE = {
-
+    
     ["Crowd Control"] = MINIAURAS_FRAME_TYPE.CC,
     ["Important Auras"] = MINIAURAS_FRAME_TYPE.Overlay,
     ["Healer Crowd Control"] = MINIAURAS_FRAME_TYPE.Overlay,
@@ -60,6 +68,10 @@ local durationTextHookInstalled = false
 local applicationCountHookInstalled = false
 local customAuraButtonAPI
 local InstallNativeDurationTextHooks
+
+
+
+
 
 local function IsMiniAurasNamedFrame(frame)
     local name = MCE:GetFrameName(frame)
@@ -106,6 +118,10 @@ local function GetFrameUnit(frame)
         or ExtractUnitToken(frame.unitToken) or ExtractUnitToken(frame.displayedUnit)
 end
 
+
+
+
+
 local function GetMiniAurasPointRelativeFrame(frame)
     if not frame or not frame.GetPoint then return nil end
     local ok, _, relativeTo = pcall(frame.GetPoint, frame, 1)
@@ -115,7 +131,7 @@ end
 
 local function ReadMiniAurasModule(frame)
     if not frame then return nil end
-
+    
     local moduleName = MCE:SafeTableGet(frame, "MiniCCModule")
     if type(moduleName) == "string" and moduleName ~= "" then
         return moduleName
@@ -132,6 +148,8 @@ local function IsMiniAurasContainer(frame)
         and (strfind(name, LEGACY_CONTAINER_PREFIX, 1, true) == 1
             or strfind(name, AURA_CONTAINER_PREFIX, 1, true) == 1)
 end
+
+
 
 local function GetMiniAurasContainerAndAnchor(cooldown)
     local frame = cooldown
@@ -156,13 +174,20 @@ local function ResolveMiniAurasFrameTypeFromAnchor(anchor)
     return MINIAURAS_ANCHOR_TO_FRAME_TYPE[anchorName]
 end
 
-local function ResolveMiniAurasFrameType(cooldown)
 
+
+
+
+local function ResolveMiniAurasFrameType(cooldown)
+    
     if not IsMiniAurasNamedFrame(cooldown) then return nil end
 
     local container, anchor = GetMiniAurasContainerAndAnchor(cooldown)
     if not container then return nil end
 
+    
+    
+    
     local moduleName = ReadMiniAurasModule(container)
         or ReadMiniAurasModule(anchor)
         or ReadMiniAurasModule(cooldown)
@@ -173,6 +198,7 @@ local function ResolveMiniAurasFrameType(cooldown)
         return moduleFrameType
     end
 
+    
     if anchor then
         local anchorName  = MCE:GetFrameName(anchor) or ""
         local anchorObjT  = anchor.GetObjectType and anchor:GetObjectType() or ""
@@ -184,11 +210,14 @@ local function ResolveMiniAurasFrameType(cooldown)
         end
     end
 
+    
+    
     local anchorFrameType = ResolveMiniAurasFrameTypeFromAnchor(anchor)
     if anchorFrameType then
         return anchorFrameType
     end
 
+    
     local relativeTo = GetMiniAurasPointRelativeFrame(container)
     if relativeTo then
         local relativeName = MCE:GetFrameName(relativeTo) or ""
@@ -269,6 +298,9 @@ local function EnsureDurationTextAlphaHook(cooldown, durationText)
     end
 end
 
+
+
+
 local function ApplyCapturedDurationText(cooldown, durationText)
     if not cooldown or not IsObjectTypeSafe(durationText, "FontString") then return end
 
@@ -286,6 +318,9 @@ local function ApplyCapturedDurationText(cooldown, durationText)
     RefreshCapturedDurationText(cooldown)
 end
 
+
+
+
 local function ResolveCooldownForButton(button)
     local cooldown = trackedAuraButtons[button]
     if cooldown then return cooldown end
@@ -301,6 +336,9 @@ end
 local function CaptureNativeDurationText(button, durationText)
     ApplyCapturedDurationText(ResolveCooldownForButton(button), durationText)
 end
+
+
+
 
 local function ApplyCapturedStackText(cooldown, countRegion)
     if not cooldown or not IsObjectTypeSafe(countRegion, "FontString") then return end
@@ -332,8 +370,16 @@ local function ReadAccessibleBoolean(object, methodName)
     return value
 end
 
-local function FindExistingButtonTextRegions(cooldown, button)
 
+
+
+
+
+local function FindExistingButtonTextRegions(cooldown, button)
+    
+    
+    
+    
     if not button
        or type(MCE:SafeTableGet(button, "SetDurationText")) ~= "function" then
         return nil, nil
@@ -344,7 +390,9 @@ local function FindExistingButtonTextRegions(cooldown, button)
         local ok, boundCooldown = pcall(getDurationCooldown, button)
         if ok and boundCooldown then
             local sameOk, isSame = pcall(function() return boundCooldown == cooldown end)
-
+            
+            
+            
             if sameOk and not isSame then return nil, nil end
         end
     end
@@ -368,7 +416,9 @@ local function FindExistingButtonTextRegions(cooldown, button)
                             if MCE:SafeTableGet(region, "MiniAurasFace") ~= nil then
                                 stackText = stackText or region
                             elseif durationText and durationText ~= region then
-
+                                
+                                
+                                
                                 ambiguous = true
                             else
                                 durationText = region
@@ -393,6 +443,8 @@ local function RecoverExistingButtonTextRegions(cooldown, button)
 
     local durationText, stackText = FindExistingButtonTextRegions(cooldown, button)
 
+    
+    
     if stackText then
         ApplyCapturedStackText(cooldown, stackText)
     end
@@ -419,6 +471,26 @@ local function TrackNativeAuraButton(button, cooldown)
     MarkTrackedCooldown(cooldown, frameType, button)
     RecoverExistingButtonTextRegions(cooldown, button)
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local COOLDOWN_PREFIXES = { LEGACY_COOLDOWN_PREFIX, AURA_COOLDOWN_PREFIX }
 local discoveryResumeID = { 0, 0 }
@@ -452,6 +524,8 @@ local function ClaimNamedCooldown(cooldown, queueStyle)
     MarkTrackedCooldown(cooldown, frameType, button)
     RecoverExistingButtonTextRegions(cooldown, button)
 
+    
+    
     if queueStyle then
         local batchProcessor = MCE:GetModule("BatchProcessor", true)
         if batchProcessor then
@@ -480,7 +554,8 @@ RunDiscoveryPass = function(deferred)
             local cooldown = MCE:SafeTableGet(_G, prefix .. frameID)
             if cooldown then
                 discoveryMisses = 0
-
+                
+                
                 if frameID > discoveryResumeID[discoveryPrefixIndex] then
                     discoveryResumeID[discoveryPrefixIndex] = frameID
                 end
@@ -503,13 +578,20 @@ end
 function Adapter:Rebuild()
     for cooldown, claimedFrameType in pairs(trackedCooldowns) do
         if cooldown and not MCE:IsForbidden(cooldown) then
-
+            
+            
+            
             local frameType = claimedFrameType ~= true and claimedFrameType
                 or ResolveMiniAurasFrameType(cooldown)
             if frameType then
                 trackedCooldowns[cooldown] = frameType
                 Registry:Register(cooldown, CATEGORY.MiniAuras, frameType)
 
+                
+                
+                
+                
+                
                 local state = frameState[cooldown]
                 if state and (state.miniAurasDurationText == nil
                               or state.miniAurasStackText == nil) then
@@ -539,6 +621,10 @@ function Adapter:TryClaim(cooldown)
     end
     return nil
 end
+
+
+
+
 
 local function TryStyleDuringInitialization(cooldown, requestedHide)
     if initializationStyling[cooldown] or not MCE:IsMiniAurasAvailable() then return end
@@ -628,7 +714,10 @@ local function InstallInitializationHook()
     end
 
     hooksecurefunc(cooldownAPI, "SetHideCountdownNumbers", function(cooldown, hide)
-
+        
+        
+        
+        
         if not MCE:IsMiniAurasAvailable() then return end
         if IsMiniAurasNamedFrame(cooldown) then
             TryStyleDuringInitialization(cooldown, hide)
@@ -643,5 +732,8 @@ function Adapter:OnEnable()
     self:Rebuild()
     InstallInitializationHook()
 end
+
+
+
 
 InstallInitializationHook()

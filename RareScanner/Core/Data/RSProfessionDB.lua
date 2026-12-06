@@ -1,14 +1,14 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local ADDON_NAME, private = ...
 
 local RSProfessionDB = private.NewLib("RareScannerProfessionDB")
 
 
----============================================================================
--- Professions
----============================================================================
+
+
+
 
 local function HasProffesion(index, prof)
 	if (index and prof) then

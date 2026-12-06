@@ -8,13 +8,25 @@ KSLMenuConstants =
 	PrintSecure = false;
 };
 
+
+
+
+
+
+
 KSLMenuResponse = 
 {
-	Open = 1,
-	Refresh = 2,
-	Close = 3,
-	CloseAll = 4,
+	Open = 1, 
+	Refresh = 2, 
+	Close = 3, 
+	CloseAll = 4, 
 };
+
+
+
+
+
+
 
 KSLMenuInputContext =
 {

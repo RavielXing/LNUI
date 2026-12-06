@@ -1,3 +1,10 @@
+
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -21,6 +28,10 @@ local GetParentSafe = addon.GetParentSafe
 for _, parentName in ipairs(BLACKLIST_PARENT_NAMES) do
     blacklistParentNameLookup[parentName] = true
 end
+
+
+
+
 
 function Classifier:IsBlacklisted(frame, knownFrameName)
     if not frame then return false end

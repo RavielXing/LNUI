@@ -1,8 +1,13 @@
+
+
+
+
+
 local LibStub = LibStub
 local gui = LibStub("AceGUI-3.0")
 local reg = LibStub("AceConfigRegistry-3.0")
 
-local MAJOR, MINOR = "AceConfigDialog-3.0", 93
+local MAJOR, MINOR = "AceConfigDialog-3.0", 94
 local AceConfigDialog, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceConfigDialog then return end
@@ -16,6 +21,7 @@ AceConfigDialog.frame.apps = AceConfigDialog.frame.apps or {}
 AceConfigDialog.frame.closing = AceConfigDialog.frame.closing or {}
 AceConfigDialog.frame.closeAllOverride = AceConfigDialog.frame.closeAllOverride or {}
 
+
 local tinsert, tsort, tremove, wipe = table.insert, table.sort, table.remove, table.wipe
 local strmatch, format = string.match, string.format
 local error = error
@@ -24,6 +30,9 @@ local tostring, tonumber = tostring, tonumber
 local math_min, math_max, math_floor = math.min, math.max, math.floor
 
 local emptyTbl = {}
+
+
+
 
 local xpcall = xpcall
 
@@ -39,18 +48,37 @@ end
 
 local width_multiplier = 170
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local new, del, copy
 
 do
 	local pool = setmetatable({},{__mode="k"})
 	function new()
-
+		
 		local t = next(pool)
 		if t then
 			pool[t] = nil
 			return t
 		else
-
+			
 			return {}
 		end
 	end
@@ -62,12 +90,19 @@ do
 		return c
 	end
 	function del(t)
-
+		
 		wipe(t)
 		pool[t] = true
 	end
 
+
+
+
+
+
+
 end
+
 
 local function pickfirstset(...)
   for i=1,select("#",...) do
@@ -76,6 +111,7 @@ local function pickfirstset(...)
     end
   end
 end
+
 
 local function GetSubOption(group, key)
 	if group.plugins then
@@ -89,6 +125,9 @@ local function GetSubOption(group, key)
 	return group.args[key]
 end
 
+
+
+
 local isInherited = {
 	set = true,
 	get = true,
@@ -98,6 +137,7 @@ local isInherited = {
 	disabled = true,
 	hidden = true
 }
+
 
 local stringIsLiteral = {
 	name = true,
@@ -110,6 +150,7 @@ local stringIsLiteral = {
 	tooltipHyperlink = true
 }
 
+
 local allIsLiteral = {
 	type = true,
 	descStyle = true,
@@ -117,10 +158,15 @@ local allIsLiteral = {
 	imageHeight = true,
 }
 
-local function GetOptionsMemberValue(membername, option, options, path, appName, ...)
 
+
+
+local function GetOptionsMemberValue(membername, option, options, path, appName, ...)
+	
 	local inherits = isInherited[membername]
 
+
+	
 	local member
 
 	if inherits then
@@ -138,10 +184,11 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 		member = option[membername]
 	end
 
+	
 	if ( not allIsLiteral[membername] ) and ( type(member) == "function" or ((not stringIsLiteral[membername]) and type(member) == "string") ) then
-
+		
 		local info = new()
-
+		
 		local group = options
 		local handler = group.handler
 
@@ -162,12 +209,12 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 		info.uiName = MAJOR
 
 		local a, b, c ,d
-
+		
 		if type(member) == "function" then
-
+			
 			a,b,c,d = member(info, ...)
 		else
-
+			
 			if handler and handler[member] then
 				a,b,c,d = handler[member](handler, info, ...)
 			else
@@ -177,10 +224,55 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 		del(info)
 		return a,b,c,d
 	else
-
+		
 		return member
 	end
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local tempOrders
 local tempNames
@@ -209,6 +301,11 @@ local function compareOptions(a,b)
 	end
 	return OrderA < OrderB
 end
+
+
+
+
+
 
 local function BuildSortedOptionsTable(group, keySort, opts, options, path, appName)
 	tempOrders = new()
@@ -297,6 +394,10 @@ local function CleanUserData(widget, event)
 	end
 end
 
+
+
+
+
 function AceConfigDialog:GetStatusTable(appName, path)
 	local status = self.Status
 
@@ -323,8 +424,13 @@ function AceConfigDialog:GetStatusTable(appName, path)
 	return status.status
 end
 
+
+
+
+
 function AceConfigDialog:SelectGroup(appName, ...)
 	local path = new()
+
 
 	local app = reg:GetOptionsTable(appName)
 	if not app then
@@ -344,30 +450,32 @@ function AceConfigDialog:SelectGroup(appName, ...)
 		local key = select(n, ...)
 
 		if group.childGroups == "tab" or group.childGroups == "select" then
-
+			
 			status.selected = key
-
+			
 			treevalue = nil
 		else
-
+			
 			if treevalue then
-
+				
 				treevalue = treevalue.."\001"..key
 			else
-
+				
 				treevalue = key
 				if not status.groups then
 					status.groups = {}
 				end
-
+				
 				treestatus = status
 			end
-
+			
+			
 			treestatus.selected = treevalue
 			treestatus.groups[treevalue] = true
 
 		end
 
+		
 		group = GetSubOption(group, key)
 		if not group then
 			break
@@ -385,7 +493,7 @@ function AceConfigDialog:SelectGroup(appName, ...)
 end
 
 local function OptionOnMouseOver(widget, event)
-
+	
 	local user = widget:GetUserDataTable()
 	local opt = user.option
 	local options = user.options
@@ -444,9 +552,9 @@ do
 		frame:Hide()
 		frame:SetPoint("CENTER", UIParent, "CENTER")
 		frame:SetSize(400, 72)
-		frame:EnableMouse(true)
+		frame:EnableMouse(true) 
 		frame:SetFrameStrata("TOOLTIP")
-		frame:SetFrameLevel(100)
+		frame:SetFrameLevel(100) 
 		frame:SetScript("OnKeyDown", function(self, key)
 			if key == "ESCAPE" then
 				if not InCombatLockdown() then
@@ -454,7 +562,7 @@ do
 				end
 				if self.cancel:IsShown() then
 					self.cancel:Click()
-				else
+				else 
 					self:Hide()
 				end
 			elseif not InCombatLockdown() then
@@ -477,11 +585,11 @@ do
 			button:SetSize(128, 21)
 			button:SetNormalFontObject(GameFontNormal)
 			button:SetHighlightFontObject(GameFontHighlight)
-			button:SetNormalTexture(130763)
+			button:SetNormalTexture(130763) 
 			button:GetNormalTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
-			button:SetPushedTexture(130761)
+			button:SetPushedTexture(130761) 
 			button:GetPushedTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
-			button:SetHighlightTexture(130762)
+			button:SetHighlightTexture(130762) 
 			button:GetHighlightTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
 			button:SetText(newText)
 			return button
@@ -510,7 +618,7 @@ local function confirmPopup(appName, rootframe, basepath, info, message, func, .
 	local t = {...}
 	local tCount = select("#", ...)
 	frame.accept:SetScript("OnClick", function(self)
-		safecall(func, unpack(t, 1, tCount))
+		safecall(func, unpack(t, 1, tCount)) 
 		AceConfigDialog:Open(appName, rootframe, unpack(basepath or emptyTbl))
 		frame:Hide()
 		self:SetScript("OnClick", nil)
@@ -530,7 +638,10 @@ local function validationErrorPopup(message)
 	local frame = AceConfigDialog.popup
 	frame:Show()
 	frame.text:SetText(message)
-
+	
+	
+	
+	
 	local height = 61 + frame.text:GetHeight()
 	frame:SetHeight(height)
 
@@ -544,7 +655,8 @@ local function validationErrorPopup(message)
 end
 
 local function ActivateControl(widget, event, ...)
-
+	
+	
 	local user = widget:GetUserDataTable()
 	local option = user.option
 	local options = user.options
@@ -557,7 +669,8 @@ local function ActivateControl(widget, event, ...)
 	local handler
 	local confirm
 	local validate
-
+	
+	
 	if group[funcname] ~= nil then
 		func =  group[funcname]
 	end
@@ -638,18 +751,19 @@ local function ActivateControl(widget, event, ...)
 			end
 		end
 
+		
 		if user.rootframe.SetStatusText then
 			user.rootframe:SetStatusText(validated)
 		else
 			validationErrorPopup(validated)
 		end
-		PlaySound(882)
+		PlaySound(882) 
 		del(info)
 		return true
 	else
 
 		local confirmText = option.confirmText
-
+		
 		if type(confirm) == "string" then
 			if handler and handler[confirm] then
 				success, confirm = safecall(handler[confirm], handler, info, ...)
@@ -672,6 +786,7 @@ local function ActivateControl(widget, event, ...)
 			end
 		end
 
+		
 		if type(confirm) == "boolean" then
 			if confirm then
 				if not confirmText then
@@ -704,11 +819,12 @@ local function ActivateControl(widget, event, ...)
 				elseif type(func) == "function" then
 					confirmPopup(user.appName, rootframe, basepath, info, confirmText, func, info, ...)
 				end
-
+				
 				return
 			end
 		end
 
+		
 		if type(func) == "string" then
 			if handler and handler[func] then
 				safecall(handler[func],handler, info, ...)
@@ -719,9 +835,11 @@ local function ActivateControl(widget, event, ...)
 			safecall(func,info, ...)
 		end
 
+
+
 		local iscustom = user.rootframe:GetUserData("iscustom")
 		local basepath = user.rootframe:GetUserData("basepath") or emptyTbl
-
+		
 		if option.type == "color" then
 			if event == "OnValueConfirmed" then
 
@@ -739,7 +857,7 @@ local function ActivateControl(widget, event, ...)
 					AceConfigDialog:Open(user.appName, unpack(basepath))
 				end
 			end
-
+		
 		elseif option.type == "multiselect" then
 			user.valuechanged = true
 		else
@@ -768,6 +886,8 @@ local function ActivateSlider(widget, event, value)
 	end
 	ActivateControl(widget,event,value)
 end
+
+
 
 local function ActivateMultiControl(widget, event, ...)
 	ActivateControl(widget, event, widget:GetUserData("value"), ...)
@@ -801,7 +921,7 @@ local function FrameOnClose(widget, event)
 end
 
 local function CheckOptionHidden(option, options, path, appName)
-
+	
 	local hidden = pickfirstset(option.dialogHidden,option.guiHidden)
 	if hidden ~= nil then
 		return hidden
@@ -811,7 +931,7 @@ local function CheckOptionHidden(option, options, path, appName)
 end
 
 local function CheckOptionDisabled(option, options, path, appName)
-
+	
 	local disabled = pickfirstset(option.dialogDisabled,option.guiDisabled)
 	if disabled ~= nil then
 		return disabled
@@ -819,6 +939,35 @@ local function CheckOptionDisabled(option, options, path, appName)
 
 	return GetOptionsMemberValue("disabled", option, options, path, appName)
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local function BuildSelect(group, options, path, appName)
 	local groups = new()
@@ -931,6 +1080,7 @@ local function InjectInfo(control, options, option, path, rootframe, appName)
 	control:SetCallback("OnLeave", OptionOnMouseLeave)
 	control:SetCallback("OnEnter", OptionOnMouseOver)
 
+	
 	if control.SetCustomData and option.arg then
 		safecall(control.SetCustomData, control, option.arg)
 	end
@@ -951,8 +1101,27 @@ local function CreateControl(userControlType, fallbackControlType)
 end
 
 local function sortTblAsStrings(x,y)
-	return tostring(x) < tostring(y)
+	return tostring(x) < tostring(y) 
 end
+
+local function IsOptionReadOnly(options, path)
+	local set = options.set
+	local group = options
+	for i = 1, #path do
+		group = GetSubOption(group, path[i])
+		if group.set ~= nil then
+			set = group.set
+		end
+	end
+	return set == false
+end
+
+
+
+
+
+
+
 
 local function FeedOptions(appName, options,container,rootframe,path,group,inline)
 	local keySort = new()
@@ -969,7 +1138,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 		if not hidden then
 			if v.type == "group" then
 				if inline or pickfirstset(v.dialogInline,v.guiInline,v.inline, false) then
-
+					
 					local GroupContainer
 					if name and name ~= "" then
 						GroupContainer = gui:Create("InlineGroup")
@@ -984,7 +1153,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 					FeedOptions(appName,options,GroupContainer,rootframe,path,v,true)
 				end
 			else
-
+				
 				local control
 
 				if v.type == "execute" then
@@ -1026,7 +1195,18 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						control:SetNumLines(tonumber(v.multiline) or 4)
 					end
 					control:SetLabel(name)
-					control:SetCallback("OnEnterPressed",ActivateControl)
+					if IsOptionReadOnly(options, path) then
+						if control.SetReadOnly then
+							control:SetReadOnly(true)
+						end
+					elseif v.setOnChange then
+						if control.DisableButton then
+							control:DisableButton(true)
+						end
+						control:SetCallback("OnTextChanged", ActivateControl)
+					else
+						control:SetCallback("OnEnterPressed",ActivateControl)
+					end
 					local text = GetOptionsMemberValue("get",v, options, path, appName)
 					if type(text) ~= "string" then
 						text = ""
@@ -1170,7 +1350,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						else
 							control:SetWidth(width_multiplier)
 						end
-
+						
 						for s = 1, #valuesort do
 							local key = valuesort[s]
 							local value = GetOptionsMemberValue("get",v, options, path, appName, key)
@@ -1212,6 +1392,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						control:ResumeLayout()
 						control:DoLayout()
 
+
 					end
 
 					del(valuesort)
@@ -1244,7 +1425,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						control:SetFontObject(GameFontHighlight)
 					elseif fontSize == "large" then
 						control:SetFontObject(GameFontHighlightLarge)
-					else
+					else 
 						control:SetFontObject(GameFontHighlightSmall)
 					end
 
@@ -1275,6 +1456,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 					control.width = not controlWidth and "fill"
 				end
 
+				
 				if control then
 					if control.width ~= "fill" then
 						local width = GetOptionsMemberValue("width",v,options,path,appName)
@@ -1317,6 +1499,7 @@ local function BuildPath(path, ...)
 		tinsert(path, (select(i,...)))
 	end
 end
+
 
 local function TreeOnButtonEnter(widget, event, uniquevalue, button)
 	local user = widget:GetUserDataTable()
@@ -1362,6 +1545,7 @@ end
 local function TreeOnButtonLeave(widget, event, value, button)
 	AceConfigDialog.tooltip:Hide()
 end
+
 
 local function GroupExists(appName, options, path, uniquevalue)
 	if not uniquevalue then return false end
@@ -1412,11 +1596,30 @@ local function GroupSelected(widget, event, uniquevalue)
 	del(feedpath)
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isRoot)
 	local group = options
-
+	
 	local inline
 	local grouptype, parenttype = options.childGroups, "none"
+
 
 	for i = 1, #path do
 		local v = path[i]
@@ -1430,6 +1633,7 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 		parenttype = "tree"
 	end
 
+	
 	local hasChildGroups
 	for k, v in pairs(group.args) do
 		if v.type == "group" and not pickfirstset(v.dialogInline,v.guiInline,v.inline, false) and not CheckOptionHidden(v, options, path, appName) then
@@ -1449,6 +1653,7 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 	container:SetLayout("flow")
 	local scroll
 
+	
 	if (not (hasChildGroups and not inline)) or (grouptype ~= "tab" and grouptype ~= "select" and (parenttype == "tree" and not isRoot)) then
 		if container.type ~= "InlineGroup" and container.type ~= "SimpleGroup" then
 			scroll = gui:Create("ScrollFrame")
@@ -1530,6 +1735,8 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 
 			container:AddChild(selectGroup)
 
+		
+		
 		elseif (parenttype ~= "tree") or isRoot then
 			local tree = gui:Create("TreeGroup")
 			InjectInfo(tree, options, group, path, rootframe, appName)
@@ -1566,6 +1773,7 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 end
 
 local old_CloseSpecialWindows
+
 
 local function RefreshOnUpdate(this)
 	for appName in pairs(this.closing) do
@@ -1610,9 +1818,11 @@ local function RefreshOnUpdate(this)
 	this:SetScript("OnUpdate", nil)
 end
 
+
 if AceConfigDialog.frame:GetScript("OnUpdate") then
 	AceConfigDialog.frame:SetScript("OnUpdate", RefreshOnUpdate)
 end
+
 
 function AceConfigDialog:CloseAll()
 	AceConfigDialog.frame.closeAll = true
@@ -1622,6 +1832,8 @@ function AceConfigDialog:CloseAll()
 	end
 end
 
+
+
 function AceConfigDialog:Close(appName)
 	if self.OpenFrames[appName] then
 		AceConfigDialog.frame.closing[appName] = true
@@ -1630,12 +1842,17 @@ function AceConfigDialog:Close(appName)
 	end
 end
 
+
 function AceConfigDialog:ConfigTableChanged(event, appName)
 	AceConfigDialog.frame.apps[appName] = true
 	AceConfigDialog.frame:SetScript("OnUpdate", RefreshOnUpdate)
 end
 
 reg.RegisterCallback(AceConfigDialog, "ConfigTableChange", "ConfigTableChanged")
+
+
+
+
 
 function AceConfigDialog:SetDefaultSize(appName, width, height)
 	local status = AceConfigDialog:GetStatusTable(appName)
@@ -1644,6 +1861,13 @@ function AceConfigDialog:SetDefaultSize(appName, width, height)
 		status.height = height
 	end
 end
+
+
+
+
+
+
+
 
 function AceConfigDialog:Open(appName, container, ...)
 	if not old_CloseSpecialWindows then
@@ -1664,6 +1888,8 @@ function AceConfigDialog:Open(appName, container, ...)
 	local path = new()
 	local name = GetOptionsMemberValue("name", options, options, path, appName)
 
+	
+	
 	if type(container) == "string" then
 		tinsert(path, container)
 		container = nil
@@ -1680,6 +1906,7 @@ function AceConfigDialog:Open(appName, container, ...)
 		name = format("%s - %s", name, GetOptionsMemberValue("name", option, options, path, appName))
 	end
 
+	
 	if container then
 		f = container
 		f:ReleaseChildren()
@@ -1726,10 +1953,11 @@ function AceConfigDialog:Open(appName, container, ...)
 	del(path)
 
 	if AceConfigDialog.frame.closeAll then
-
+		
 		AceConfigDialog.frame.closeAllOverride[appName] = true
 	end
 end
+
 
 if oldminor and oldminor < 39 and AceConfigDialog.BlizOptions then
 	local old = AceConfigDialog.BlizOptions
@@ -1756,6 +1984,24 @@ local function ClearBlizPanel(widget, event)
 	AceConfigDialog.frame.closing[appName] = true
 	AceConfigDialog.frame:SetScript("OnUpdate", RefreshOnUpdate)
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function AceConfigDialog:AddToBlizOptions(appName, name, parent, ...)
 	local BlizOptions = AceConfigDialog.BlizOptions
@@ -1802,7 +2048,8 @@ function AceConfigDialog:AddToBlizOptions(appName, name, parent, ...)
 
 			local category = Settings.RegisterCanvasLayoutCategory(group.frame, categoryName)
 			if not (C_SettingsUtil and C_SettingsUtil.OpenSettingsPanel) then
-
+				
+				
 				category.ID = categoryName
 			end
 			group:SetName(category.ID)

@@ -1,4 +1,4 @@
--- PartyKeystone.lua
+
 -- 队友钥石：旁听小队里三套现成的钥石协议（LibKS、RTKKey、AngryKeystones），只取“哪个副本、几层”。
 -- 不hook、不读别的插件的函数/框/存档，只收发自己注册过的前缀；LibKS、RTKKey按协议回自己的钥匙，AK只收不回。
 BuildEnv(...)

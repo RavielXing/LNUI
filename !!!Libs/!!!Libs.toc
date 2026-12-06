@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r !!!Libs
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 通用库
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 通用庫
@@ -10,7 +10,7 @@
 ## OptionalDeps: !!!163UI!!!
 ## Author: warbaby(爱不易)
 ## AceAddon-3.0 AceEvent-3.0 LibDBIcon-1.0和163UI中不同, 需要和原始zip文件比較(但Ace3去掉了xml)
-## Version: v20261121
+## Version: v20261205
 
 Ace3.xml
 Libs.xml

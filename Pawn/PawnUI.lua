@@ -1,12 +1,28 @@
 ﻿
+
+
+
+
+
+
+
+
+
+
+
+
+
 PawnUICurrentScale = nil
 PawnUICurrentTabNumber = nil
 PawnUICurrentListIndex = 0
 PawnUICurrentStatIndex = 0
 
+
 local PawnUIStringDialog
 
+
 local PawnUIComparisonItems = {}
+
 local PawnUIShortcutItems = {}
 
 local PawnUIGemQualityLevel
@@ -16,38 +32,53 @@ local PawnUIIsShowingNoneWarning = false
 local PawnUITotalComparisonLines = 0
 local PawnUITotalGemLines = 0
 
+
 local PawnQuestAdvisorOverlays = {}
+
 
 local StandardGemsUnavailable = nil
 
+
 local _
 
-local PawnUIScaleSelectorNoneWarningHeight = 80
-local PawnUIScaleLineHeight = 16
-local PawnUIScaleSelectorPaddingBottom = 5
 
-local PawnUIStatsListHeight = 20
-local PawnUIStatsListItemHeight = 16
 
-local PawnUIComparisonLineHeight = 20
-local PawnUIComparisonAreaPaddingBottom = 10
 
-local PawnUIGemLineHeight = 17
-local PawnUIGemAreaPaddingBottom = 0
+
+local PawnUIScaleSelectorNoneWarningHeight = 80 
+local PawnUIScaleLineHeight = 16 
+local PawnUIScaleSelectorPaddingBottom = 5 
+
+local PawnUIStatsListHeight = 20 
+local PawnUIStatsListItemHeight = 16 
+
+local PawnUIComparisonLineHeight = 20 
+local PawnUIComparisonAreaPaddingBottom = 10 
+
+local PawnUIGemLineHeight = 17 
+local PawnUIGemAreaPaddingBottom = 0 
 
 local PawnUIFrameNeedsScaleSelector = { true, true, true, true, false, false, false }
 
+
+
+
+
+
+
 function PawnUI_InventoryPawnButton_Move()
 
-	if VgerCore.IsForever and PaperDollItemsFrame then
+	if PawnCore.IsForever and PaperDollItemsFrame then
+		
 		PawnUI_InventoryPawnButton:SetParent(PaperDollItemsFrame)
 	end
 
 	if PawnCommon.ButtonPosition == PawnButtonPositionRight then
 		PawnUI_InventoryPawnButton:ClearAllPoints()
-		if VgerCore.IsForever then
+		if PawnCore.IsForever then
 			PawnUI_InventoryPawnButton:SetPoint("TOPRIGHT", "CharacterTrinket1Slot", "BOTTOMRIGHT", 4, -18)
-		elseif VgerCore.IsCataclysm or VgerCore.IsMists or PaperDollFrame.ExpandButton then
+		elseif PawnCore.IsCataclysm or PawnCore.IsMists or PaperDollFrame.ExpandButton then
+			
 			PawnUI_InventoryPawnButton:SetPoint("TOPRIGHT", "CharacterTrinket1Slot", "BOTTOMRIGHT", -25, -8)
 		else
 			PawnUI_InventoryPawnButton:SetPoint("TOPRIGHT", "CharacterTrinket1Slot", "BOTTOMRIGHT", -1, -8)
@@ -55,7 +86,8 @@ function PawnUI_InventoryPawnButton_Move()
 		PawnUI_InventoryPawnButton:Show()
 		if PawnUI_InspectPawnButton then
 			PawnUI_InspectPawnButton:ClearAllPoints()
-			if VgerCore.IsWarWithinOrLater then
+			if PawnCore.IsWarWithinOrLater then
+				
 				PawnUI_InspectPawnButton:SetPoint("TOPLEFT", "InspectWristSlot", "BOTTOMLEFT", 1, -8)
 			else
 				PawnUI_InspectPawnButton:SetPoint("TOPRIGHT", "InspectTrinket1Slot", "BOTTOMRIGHT", -1, -8)
@@ -69,7 +101,7 @@ function PawnUI_InventoryPawnButton_Move()
 		end
 	elseif PawnCommon.ButtonPosition == PawnButtonPositionLeft then
 		PawnUI_InventoryPawnButton:ClearAllPoints()
-		if VgerCore.IsForever then
+		if PawnCore.IsForever then
 			PawnUI_InventoryPawnButton:SetPoint("TOPLEFT", "CharacterWristSlot", "BOTTOMLEFT", -6, -18)
 		else
 			PawnUI_InventoryPawnButton:SetPoint("TOPLEFT", "CharacterWristSlot", "BOTTOMLEFT", 1, -8)
@@ -97,15 +129,18 @@ function PawnUI_InventoryPawnButton_Move()
 end
 
 function PawnUI_InventoryPawnButton_OnEnter(this)
+	
 	GameTooltip:ClearLines()
 	GameTooltip:SetOwner(this, "ANCHOR_BOTTOMRIGHT")
 	GameTooltip:AddLine("Pawn", 1, 1, 1, 1)
 	GameTooltip:AddLine(PawnLocal.UI.InventoryButtonTooltip, nil, nil, nil, 1)
 
+	
 	if not PawnCommon.ShowValuesForUpgradesOnly then
 		PawnUI_AddInventoryTotalsToTooltip(GameTooltip, "player")
 	end
 
+	
 	GameTooltip:Show()
 end
 
@@ -113,6 +148,7 @@ function PawnUI_InspectPawnButton_OnEnter(this)
 	GameTooltip:ClearLines()
 	GameTooltip:SetOwner(this, "ANCHOR_BOTTOMRIGHT")
 	GameTooltip:AddLine("Pawn", 1, 1, 1, 1)
+	
 	PawnUI_AddInventoryTotalsToTooltip(GameTooltip, INSPECTED_UNIT or "target")
 	GameTooltip:Show()
 end
@@ -123,10 +159,12 @@ function PawnUI_SocketingPawnButton_OnEnter(this)
 	GameTooltip:AddLine("Pawn", 1, 1, 1, 1)
 	GameTooltip:AddLine(PawnLocal.UI.SocketingAdvisorButtonTooltip)
 
+	
 	GameTooltip:Show()
 end
 
 function PawnUI_SocketingPawnButton_OnClick(this)
+	
 	local _, ItemLink = ItemSocketingDescription:GetItem()
 	local Item = PawnGetItemData(ItemLink)
 	local ItemLevel = Item and Item.Level
@@ -134,10 +172,12 @@ function PawnUI_SocketingPawnButton_OnClick(this)
 		_, _, _, ItemLevel = C_Item.GetItemInfo(ItemLink)
 	end
 	PawnUI_SetGemQualityLevel(ItemLevel)
+	
 	PawnUIShowTab(PawnUIGemsTabPage, true)
 end
 
 function PawnUI_AddInventoryTotalsToTooltip(Tooltip, Unit)
+	
 	local ItemValues, Count, AverageItemLevel = PawnGetInventoryItemValues(Unit)
 	if not PawnCommon.ShowValuesForUpgradesOnly then
 		if Count and Count > 0 then
@@ -146,17 +186,19 @@ function PawnUI_AddInventoryTotalsToTooltip(Tooltip, Unit)
 			PawnAddValuesToTooltip(Tooltip, ItemValues, nil, nil, nil, nil, true)
 		end
 	end
-	if AverageItemLevel and AverageItemLevel > 0 and (not VgerCore.IsShadowlandsOrLater or Unit ~= "player") then
+	
+	
+	if AverageItemLevel and AverageItemLevel > 0 and (not PawnCore.IsShadowlandsOrLater or Unit ~= "player") then
 		if PawnCommon.AlignNumbersRight then
-			Tooltip:AddDoubleLine(PawnLocal.AverageItemLevelIgnoringRarityTooltipLine,  AverageItemLevel, VgerCore.Color.OrangeR, VgerCore.Color.OrangeG, VgerCore.Color.OrangeB, VgerCore.Color.OrangeR, VgerCore.Color.OrangeG, VgerCore.Color.OrangeB)
+			Tooltip:AddDoubleLine(PawnLocal.AverageItemLevelIgnoringRarityTooltipLine,  AverageItemLevel, PawnCore.Color.OrangeR, PawnCore.Color.OrangeG, PawnCore.Color.OrangeB, PawnCore.Color.OrangeR, PawnCore.Color.OrangeG, PawnCore.Color.OrangeB)
 		else
-			Tooltip:AddLine(PawnLocal.AverageItemLevelIgnoringRarityTooltipLine .. ":  " .. AverageItemLevel, VgerCore.Color.OrangeR, VgerCore.Color.OrangeG, VgerCore.Color.OrangeB)
+			Tooltip:AddLine(PawnLocal.AverageItemLevelIgnoringRarityTooltipLine .. ":  " .. AverageItemLevel, PawnCore.Color.OrangeR, PawnCore.Color.OrangeG, PawnCore.Color.OrangeB)
 		end
 	end
 end
 
 function PawnUI_InspectPawnButton_Attach()
-	VgerCore.Assert(InspectPaperDollFrame ~= nil, "InspectPaperDollFrame should be loaded by now!")
+	PawnCore.Assert(InspectPaperDollFrame ~= nil, "InspectPaperDollFrame should be loaded by now!")
 	CreateFrame("Button", "PawnUI_InspectPawnButton", InspectPaperDollFrame, "PawnUI_InspectPawnButtonTemplate")
 	PawnUI_InspectPawnButton:SetParent(InspectPaperDollFrame)
 	PawnUI_InventoryPawnButton_Move()
@@ -166,11 +208,13 @@ function PawnUI_SocketingPawnButton_Attach()
 	PawnUI_EnsureLoaded()
 	if StandardGemsUnavailable then return end
 
-	VgerCore.Assert(ItemSocketingFrame ~= nil, "ItemSocketingFrame should be loaded by now!")
+	
+	PawnCore.Assert(ItemSocketingFrame ~= nil, "ItemSocketingFrame should be loaded by now!")
 	CreateFrame("Button", "PawnUI_SocketingPawnButton", ItemSocketingFrame, "PawnUI_SocketingPawnButtonTemplate")
 	PawnUI_SocketingPawnButton:SetParent(ItemSocketingFrame)
 	PawnUI_InventoryPawnButton_Move()
 
+	
 	hooksecurefunc(ItemSocketingDescription, "SetSocketedItem", PawnUI_OnSocketUpdate)
 end
 
@@ -182,9 +226,13 @@ function PawnUI_HookArtifactUI()
 		OriginalOnRelicSlotMouseEnter(...)
 		PawnIsHoveringSocketedRelic = false
 	end
+	
 end
 
 function PawnUI_HookEncounterJournal()
+	
+	
+	
 	if EncounterJournal_SetTooltipWithCompare then
 		hooksecurefunc("EncounterJournal_SetTooltipWithCompare", function(Tooltip, ItemLink)
 			if Tooltip ~= GameTooltip then return end
@@ -193,7 +241,12 @@ function PawnUI_HookEncounterJournal()
 	end
 end
 
+
+
+
+
 function PawnUIFrame_ScaleSelector_Refresh()
+	
 	for i = 1, PawnUITotalScaleLines do
 		local LineName = "PawnUIScaleLine" .. i
 		local Line = getglobal(LineName)
@@ -202,6 +255,7 @@ function PawnUIFrame_ScaleSelector_Refresh()
 	end
 	PawnUITotalScaleLines = 0
 
+	
 	local ScaleList = PawnGetAllScalesEx()
 	PawnUIIsShowingNoneWarning = true
 	for _, ScaleData in pairs(ScaleList) do
@@ -221,18 +275,23 @@ function PawnUIFrame_ScaleSelector_Refresh()
 		local ScaleName = ScaleData.Name
 		if ScaleName == PawnUICurrentScale then NewSelectedScale = ScaleName end
 		if not FirstScale then FirstScale = ScaleName end
+		
 		if ScaleData.Header ~= LastHeader then
 			LastHeader = ScaleData.Header
 			PawnUIFrame_ScaleSelector_AddHeaderLine(LastHeader)
 		end
+		
 		PawnUIFrame_ScaleSelector_AddScaleLine(ScaleName, ScaleData.LocalizedName, ScaleData.IsVisible)
 	end
 
 	PawnUIScaleSelectorScrollContent:SetHeight(PawnUIScaleLineHeight + PawnUIScaleLineHeight * PawnUITotalScaleLines + PawnUIScaleSelectorPaddingBottom)
 
+	
+	
 	PawnUICurrentScale = NewSelectedScale or FirstScale or PawnLocal.NoScale
 	PawnUI_HighlightCurrentScale()
 
+	
 	PawnUIUpdateHeader()
 	PawnUIFrame_ShowScaleCheck_Update()
 	PawnUIFrame_ScaleSelector_UpdateAuto()
@@ -275,6 +334,7 @@ end
 
 function PawnUIFrame_ScaleSelector_OnClick(self)
 	local ScaleName = self.ScaleName
+	
 	if IsShiftKeyDown() then
 		PawnSetScaleVisible(ScaleName, not PawnIsScaleVisible(ScaleName))
 		PawnUIFrame_ScaleSelector_Refresh()
@@ -282,12 +342,16 @@ function PawnUIFrame_ScaleSelector_OnClick(self)
 	PawnUI_SelectScale(ScaleName)
 end
 
+
 function PawnUI_SelectScale(ScaleName)
+	
 	PawnUIStringDialogSingleLine:Hide()
 	PawnUIStringDialogMultiLine:Hide()
 	HideUIPanel(ColorPickerFrame)
+	
 	PawnUICurrentScale = ScaleName
 	PawnUI_HighlightCurrentScale()
+	
 	PawnUIFrame_ShowScaleCheck_Update()
 	PawnUIUpdateHeader()
 	PawnUIFrame_ScaleSelector_UpdateAuto()
@@ -319,6 +383,10 @@ function PawnUI_HighlightCurrentScale()
 	end
 end
 
+
+
+
+
 function PawnUI_ScalesTab_Refresh()
 	PawnUIFrame_ScaleColorSwatch_Update()
 
@@ -344,6 +412,10 @@ function PawnUI_ScalesTab_Refresh()
 	end
 	PawnUI_ScalesTab_SelectFrame()
 end
+
+
+
+
 
 function PawnUI_ValuesTab_Refresh()
 	PawnUIFrame_StatsList_Update()
@@ -377,6 +449,7 @@ function PawnUIFrame_NewScaleButton_OnClick()
 end
 
 function PawnUIFrame_NewScale_OnOK(NewScaleName)
+	
 	if NewScaleName == PawnLocal.NoScale then
 		PawnUIGetString(PawnLocal.NewScaleEnterName, "", PawnUIFrame_NewScale_OnOK)
 		return
@@ -387,6 +460,7 @@ function PawnUIFrame_NewScale_OnOK(NewScaleName)
 		return
 	end
 
+	
 	PawnAddEmptyScale(NewScaleName)
 	PawnUIFrame_ScaleSelector_Refresh()
 	PawnUI_SelectScale(NewScaleName)
@@ -398,6 +472,7 @@ function PawnUIFrame_NewScaleFromDefaultsButton_OnClick()
 end
 
 function PawnUIFrame_NewScaleFromDefaults_OnOK(NewScaleName)
+	
 	if NewScaleName == PawnLocal.NoScale then
 		PawnUIGetString(PawnLocal.NewScaleEnterName, "", PawnUIFrame_NewScaleFromDefaults_OnOK)
 		return
@@ -408,6 +483,7 @@ function PawnUIFrame_NewScaleFromDefaults_OnOK(NewScaleName)
 		return
 	end
 
+	
 	PawnAddDefaultScale(NewScaleName)
 	PawnUIFrame_ScaleSelector_Refresh()
 	PawnUI_SelectScale(NewScaleName)
@@ -426,6 +502,8 @@ function PawnUIFrame_CopyScaleButton_OnClick()
 	PawnUIGetString(format(PawnLocal.CopyScaleEnterName, PawnGetScaleLocalizedName(PawnUICurrentScale)), "", PawnUIFrame_CopyScale_OnOK)
 end
 
+
+
 function PawnUIExportScale(ScaleName)
 	local ScaleTag = PawnGetScaleTag(ScaleName)
 	if ScaleTag then
@@ -435,6 +513,7 @@ function PawnUIExportScale(ScaleName)
 		return false
 	end
 end
+
 
 function PawnUIExportAllScales()
 	local ScaleTags, ScaleName, Scale
@@ -450,14 +529,19 @@ function PawnUIExportAllScales()
 	end
 end
 
+
+
 function PawnUIImportScale()
 	PawnUIGetString(PawnLocal.ImportScaleMessage, "", PawnUIImportScaleCallback, nil, true)
 end
 
+
 function PawnUIImportScaleCallback(ScaleTag)
-	local Status, ScaleName = PawnImportScale(ScaleTag, true)
+	
+	local Status, ScaleName = PawnImportScale(ScaleTag, true) 
 	if Status == PawnImportScaleResultSuccess then
 		if PawnUIFrame_ScaleSelector_Refresh then
+			
 			PawnUIFrame_ScaleSelector_Refresh()
 			PawnUI_SelectScale(ScaleName)
 			PawnUISwitchToTab(PawnUIValuesTabPage)
@@ -465,21 +549,25 @@ function PawnUIImportScaleCallback(ScaleTag)
 		return
 	end
 
+	
 	if Status == PawnImportScaleResultAlreadyExists then
-		VgerCore.Message(VgerCore.Color.Salmon .. format(PawnLocal.ImportScaleAlreadyExistsMessage, ScaleName))
+		PawnCore.Message(PawnCore.Color.Salmon .. format(PawnLocal.ImportScaleAlreadyExistsMessage, ScaleName))
 		return
 	end
 	if Status == PawnImportScaleResultTagError then
+		
 		PawnUIGetString(PawnLocal.ImportScaleTagErrorMessage, "", PawnUIImportScaleCallback, nil, true)
 		return
 	end
 
-	VgerCore.Fail("Unexpected PawnImportScaleResult value: " .. tostring(Status))
+	PawnCore.Fail("Unexpected PawnImportScaleResult value: " .. tostring(Status))
 end
 
 function PawnUIFrame_RenameScale_OnOK(NewScaleName)
+	
 	if NewScaleName == PawnUICurrentScale then return end
 
+	
 	if NewScaleName == PawnLocal.NoScale then
 		PawnUIGetString(format(PawnLocal.RenameScaleEnterName, PawnUICurrentScale), PawnUICurrentScale, PawnUIFrame_RenameScale_OnOK)
 		return
@@ -490,12 +578,14 @@ function PawnUIFrame_RenameScale_OnOK(NewScaleName)
 		return
 	end
 
+	
 	PawnRenameScale(PawnUICurrentScale, NewScaleName)
 	PawnUIFrame_ScaleSelector_Refresh()
 	PawnUI_SelectScale(NewScaleName)
 end
 
 function PawnUIFrame_CopyScale_OnOK(NewScaleName)
+	
 	if NewScaleName == PawnLocal.NoScale then
 		PawnUIGetString(PawnLocal.CopyScaleEnterName, "", PawnUIFrame_CopyScale_OnOK)
 		return
@@ -506,6 +596,7 @@ function PawnUIFrame_CopyScale_OnOK(NewScaleName)
 		return
 	end
 
+	
 	PawnDuplicateScale(PawnUICurrentScale, NewScaleName)
 	if PawnScaleIsReadOnly(PawnUICurrentScale) then PawnSetScaleVisible(PawnUICurrentScale, false) end
 	PawnUIFrame_ScaleSelector_Refresh()
@@ -515,6 +606,7 @@ end
 
 function PawnUIFrame_DeleteScaleButton_OnClick()
 	if IsShiftKeyDown() then
+		
 		PawnUIFrame_DeleteScaleButton_OnOK(DELETE_ITEM_CONFIRM_STRING)
 	else
 		PawnUIGetString(format(PawnLocal.DeleteScaleConfirmation, PawnUICurrentScale, DELETE_ITEM_CONFIRM_STRING), "", PawnUIFrame_DeleteScaleButton_OnOK, nil, false, DELETE_ITEM_CONFIRM_STRING)
@@ -529,7 +621,7 @@ function PawnUIFrame_DeleteScaleButton_OnOK(ConfirmationText)
 end
 
 function PawnUI_ScalesTab_SelectFrame()
-	if not VgerCore.SpecsExist then
+	if not PawnCore.SpecsExist then
 		PawnUIFrame_AutoSelectScalesOnButton:Hide()
 		PawnUIFrame_AutoSelectScalesOffButton.SelectedTexture:Show()
 		PawnUIScalesTab_AutoFrame:Hide()
@@ -562,9 +654,11 @@ end
 function PawnUIFrame_StatsList_Update()
 	if not PawnStats then return end
 
-	FauxScrollFrame_Update(PawnUIFrame_StatsList, #PawnStats, PawnUIStatsListHeight, PawnUIStatsListItemHeight)
+	
+	FauxScrollFrame_Update(PawnUIFrame_StatsList, #PawnStats, PawnUIStatsListHeight, PawnUIStatsListItemHeight) 
 	local Offset = FauxScrollFrame_GetOffset(PawnUIFrame_StatsList)
 
+	
 	local ThisScale
 	if PawnUICurrentScale ~= PawnLocal.NoScale then ThisScale = PawnGetAllStatValues(PawnUICurrentScale) end
 	local i
@@ -573,9 +667,11 @@ function PawnUIFrame_StatsList_Update()
 		PawnUIFrame_StatsList_UpdateStatItem(i, Index, ThisScale)
 	end
 
+	
 	PawnUIFrame_StatsList_MoveHighlight()
 
 end
+
 
 function PawnUIFrame_StatsList_UpdateStat(Index)
 	local Offset = FauxScrollFrame_GetOffset(PawnUIFrame_StatsList)
@@ -585,6 +681,7 @@ function PawnUIFrame_StatsList_UpdateStat(Index)
 	PawnUIFrame_StatsList_UpdateStatItem(i, Index, PawnGetAllStatValues(PawnUICurrentScale))
 end
 
+
 function PawnUIFrame_StatsList_UpdateStatItem(i, Index, ThisScale)
 	local Title = PawnStats[Index][1]
 	local ThisStat = PawnStats[Index][2]
@@ -592,10 +689,13 @@ function PawnUIFrame_StatsList_UpdateStatItem(i, Index, ThisScale)
 
 	if Index <= #PawnStats then
 		if not ThisStat then
+			
 			Line:SetText(Title)
 			Line:Disable()
 		elseif ThisScale and ThisScale[ThisStat] then
+			
 			if ThisScale[ThisStat] <= PawnIgnoreStatValue then
+				
 				Line:SetText("  " .. Title .. " " .. PawnLocal.Unusable)
 				Line:SetNormalFontObject("PawnFontSilver")
 			else
@@ -604,6 +704,7 @@ function PawnUIFrame_StatsList_UpdateStatItem(i, Index, ThisScale)
 			end
 			Line:Enable()
 		else
+			
 			Line:SetText("  " .. Title)
 			Line:SetNormalFontObject("PawnFontSilver")
 			Line:Enable()
@@ -614,13 +715,16 @@ function PawnUIFrame_StatsList_UpdateStatItem(i, Index, ThisScale)
 	end
 end
 
+
 function PawnUIFrame_StatsList_MoveHighlight()
+	
 	if not PawnUICurrentStatIndex or PawnUICurrentStatIndex == 0 then
 		PawnUICurrentListIndex = 0
 		PawnUIFrame_StatsList_HighlightFrame:Hide()
 		return
 	end
 
+	
 	local Offset = FauxScrollFrame_GetOffset(PawnUIFrame_StatsList)
 	local i = PawnUICurrentStatIndex - Offset
 	if i <= 0 or i > PawnUIStatsListHeight then
@@ -629,11 +733,13 @@ function PawnUIFrame_StatsList_MoveHighlight()
 		return
 	end
 
+	
 	PawnUICurrentListIndex = i
 	PawnUIFrame_StatsList_HighlightFrame:ClearAllPoints()
 	PawnUIFrame_StatsList_HighlightFrame:SetPoint("TOPLEFT", "PawnUIFrame_StatsList_Item" .. i, "TOPLEFT", 0, 0)
 	PawnUIFrame_StatsList_HighlightFrame:Show()
 end
+
 
 function PawnUIFrame_StatsList_OnClick(i)
 	if not i or i <= 0 or i > PawnUIStatsListHeight then return end
@@ -645,27 +751,34 @@ function PawnUIFrame_StatsList_OnClick(i)
 end
 
 function PawnUIFrame_StatsList_SelectStat(Index)
+	
 	if not Index or Index < 0 or Index > #PawnStats then
 		Index = 0
 	end
 
+	
 	local Title, ThisStat, ThisDescription, ThisPrompt
 	if Index > 0 then
 		Title = PawnStats[Index][1]
 		ThisStat = PawnStats[Index][2]
 		if ThisStat then
+			
 		else
+			
 			Index = 0
 		end
 	end
 	PawnUICurrentStatIndex = Index
 
+	
 	PawnUIFrame_StatsList_MoveHighlight()
 
+	
 	local ThisScale
 	local ThisScaleIsReadOnly = PawnScaleIsReadOnly(PawnUICurrentScale)
 	if PawnUICurrentScale ~= PawnLocal.NoScale then ThisScale = PawnGetAllStatValues(PawnUICurrentScale) end
 	if Index > 0 and ThisScale then
+		
 		local ThisStatIsIgnored = ThisScale[ThisStat] and ThisScale[ThisStat] <= PawnIgnoreStatValue
 		ThisDescription = PawnStats[Index][3]
 		PawnUIFrame_DescriptionLabel:SetText(ThisDescription)
@@ -700,14 +813,17 @@ function PawnUIFrame_StatsList_SelectStat(Index)
 		PawnUIFrame_IgnoreStatCheck:SetChecked(ThisStatIsIgnored)
 		local TypeOfStat = PawnStats[Index][4]
 		if (not ThisScaleIsReadOnly) and (TypeOfStat ~= PawnStatUnignorable) then
+			
 			PawnUIFrame_IgnoreStatCheck_Label:SetText(TypeOfStat == PawnStatItemType and PawnLocal.UI.ValuesIgnoreItemType or PawnLocal.UI.ValuesIgnoreStat)
 			PawnUIFrame_IgnoreStatCheck:Show()
 			PawnUIFrame_IgnoreStatCheck:Enable()
 		elseif ThisScaleIsReadOnly and (ThisStatIsIgnored) then
+			
 			PawnUIFrame_IgnoreStatCheck_Label:SetText(TypeOfStat == PawnStatItemType and PawnLocal.UI.ValuesIgnoreItemType or PawnLocal.UI.ValuesIgnoreStat)
 			PawnUIFrame_IgnoreStatCheck:Show()
 			PawnUIFrame_IgnoreStatCheck:Disable()
 		else
+			
 			PawnUIFrame_IgnoreStatCheck:Hide()
 			PawnUIFrame_IgnoreStatCheck:Disable()
 		end
@@ -724,6 +840,7 @@ function PawnUIFrame_StatsList_SelectStat(Index)
 			PawnUIFrame_NoUpgradesCheck:Show()
 		end
 	elseif PawnUICurrentScale == PawnLocal.NoScale then
+		
 		PawnUIFrame_DescriptionLabel:SetText(PawnLocal.NoScalesDescription)
 		PawnUIFrame_StatNameLabel:Hide()
 		PawnUIFrame_StatValueBox:Hide()
@@ -732,6 +849,7 @@ function PawnUIFrame_StatsList_SelectStat(Index)
 		PawnUIFrame_IgnoreStatCheck:Hide()
 		PawnUIFrame_NoUpgradesCheck:Hide()
 	else
+		
 		PawnUIFrame_DescriptionLabel:SetText(PawnLocal.NoStatDescription)
 		PawnUIFrame_StatNameLabel:Hide()
 		PawnUIFrame_StatValueBox:Hide()
@@ -765,7 +883,7 @@ end
 
 function PawnUIFrame_NoUpgradesCheck_OnClick()
 	local WeaponSet = PawnGetWeaponSetForStat(PawnStats[PawnUICurrentStatIndex][2])
-	if not WeaponSet then VgerCore.Fail("Couldn't find the weapon set to enable or disable.") return end
+	if not WeaponSet then PawnCore.Fail("Couldn't find the weapon set to enable or disable.") return end
 
 	PawnSetShowUpgradesForWeapons(PawnUICurrentScale, WeaponSet, not PawnUIFrame_NoUpgradesCheck:GetChecked())
 end
@@ -795,6 +913,7 @@ function PawnUIFrame_StatValueBox_OnTextChanged()
 		PawnUIFrame_IgnoreStatCheck:SetChecked(false)
 	end
 
+	
 	if PawnUIFrame_StatValueBox.SettingValue then
 		PawnUIFrame_StatValueBox.SettingValue = false
 		return
@@ -809,9 +928,9 @@ end
 
 function PawnUIFrame_GetCurrentScaleColor()
 	local r, g, b
-	if PawnUICurrentScale and PawnUICurrentScale ~= PawnLocal.NoScale then r, g, b = VgerCore.HexToRGB(PawnCommon.Scales[PawnUICurrentScale].Color) end
+	if PawnUICurrentScale and PawnUICurrentScale ~= PawnLocal.NoScale then r, g, b = PawnCore.HexToRGB(PawnCommon.Scales[PawnUICurrentScale].Color) end
 	if not r then
-		r, g, b = VgerCore.Color.BlueR, VgerCore.Color.BlueG, VgerCore.Color.BlueB
+		r, g, b = PawnCore.Color.BlueR, PawnCore.Color.BlueG, PawnCore.Color.BlueB
 	end
 	return r, g, b
 end
@@ -824,8 +943,10 @@ function PawnUIFrame_ScaleColorSwatch_OnClick()
 	info.cancelFunc = PawnUIFrame_ScaleColorSwatch_OnCancel
 
 	 if ColorPickerFrame.SetupColorPickerAndShow then
+		
 		ColorPickerFrame:SetupColorPickerAndShow(info)
 	 else
+		
 		ColorPickerFrame.func = info.swatchFunc
 		ColorPickerFrame.cancelFunc = info.cancelFunc
 		ColorPickerFrame.previousValues = { r  = info.r, g = info.g, b = info.b }
@@ -843,15 +964,17 @@ end
 function PawnUIFrame_ScaleColorSwatch_OnCancel()
 	local r, g, b
 	if ColorPickerFrame.GetPreviousValues then
+		
 		r, g, b = ColorPickerFrame:GetPreviousValues()
 	else
+		
 		r, g, b = ColorPicker_GetPreviousValues()
 	end
 	PawnUIFrame_ScaleColorSwatch_SetColor(r, g, b)
 end
 
 function PawnUIFrame_ScaleColorSwatch_SetColor(r, g, b)
-	PawnSetScaleColor(PawnUICurrentScale, VgerCore.RGBToHex(r, g, b))
+	PawnSetScaleColor(PawnUICurrentScale, PawnCore.RGBToHex(r, g, b))
 	PawnUI_ScalesTab_Refresh()
 	PawnResetTooltips()
 end
@@ -892,18 +1015,27 @@ function PawnUIFrame_NormalizeValuesCheck_OnClick()
 	end
 end
 
+
+
+
+
+
 local PawnUI_CompareTabInitialized
 function PawnUI_InitCompareTab()
+	
 	if PawnUI_CompareTabInitialized then return end
 	PawnUI_CompareTabInitialized = true
 
+	
 	PawnUI_ClearCompareItems()
 end
 
 function PawnUI_CompareTab_Refresh()
 	PawnUI_InitCompareTab()
 
+	
 	PawnUI_CompareItems()
+	
 	local Item = PawnUIComparisonItems[2]
 	local ItemEquipLoc, _
 	if Item then _, _, _, _, _, _, _, _, ItemEquipLoc = C_Item.GetItemInfo(Item.Link) end
@@ -911,35 +1043,45 @@ function PawnUI_CompareTab_Refresh()
 	PawnUI_SetShortcutBestItem(4, ItemEquipLoc)
 end
 
+
 function PawnUI_ClearCacheValues()
 	if PawnUIComparisonItems[1] then PawnUIComparisonItems[1].Values = nil end
 	if PawnUIComparisonItems[2] then PawnUIComparisonItems[2].Values = nil end
 end
 
+
+
+
 function PawnUI_SetCompareItem(Index, ItemLink)
 	PawnUI_InitCompareTab()
 	if Index ~= 1 and Index ~= 2 then
-		VgerCore.Fail("Index must be 1 or 2.")
+		PawnCore.Fail("Index must be 1 or 2.")
 		return
 	end
 
+	
 	local Item
 	if ItemLink then
+		
 		if type(ItemLink) == "table" then
 			Item = ItemLink
 			ItemLink = Item.Link
 			if not ItemLink then
-				VgerCore.Fail("Second parameter must be an item link or item data from PawnGetItemData.")
+				PawnCore.Fail("Second parameter must be an item link or item data from PawnGetItemData.")
 				return
 			end
 		elseif type(ItemLink) == "number" or tonumber(ItemLink) ~= nil then
 			ItemLink = "item:" .. ItemLink
 			Item = PawnGetItemData(ItemLink)
+			
 			if not Item then return end
 		else
+			
 			if PawnGetHyperlinkType(ItemLink) ~= "item" then return end
+			
 			ItemLink = PawnUnenchantItemLink(ItemLink, true)
 			Item = PawnGetItemData(ItemLink)
+			
 			if not Item then return end
 		end
 	end
@@ -953,10 +1095,13 @@ function PawnUI_SetCompareItem(Index, ItemLink)
 		ItemRarity = 0
 	end
 
+	
 	if ItemLink and SlotID1 == nil and SlotID2 == nil then return end
 
+	
 	PawnUIComparisonItems[Index] = Item
 
+	
 	local Label = getglobal("PawnUICompareItemName" .. Index)
 	local Texture = getglobal("PawnUICompareItemIcon" .. Index .. "NormalTexture")
 	Label:SetText(ItemName)
@@ -964,6 +1109,7 @@ function PawnUI_SetCompareItem(Index, ItemLink)
 	if Color then Label:SetVertexColor(Color.r, Color.g, Color.b) end
 	Texture:SetTexture(ItemTexture)
 
+	
 	if ItemLink then
 		local OtherIndex
 		if Index == 1 then OtherIndex = 2 else OtherIndex = 1 end
@@ -980,6 +1126,8 @@ function PawnUI_SetCompareItem(Index, ItemLink)
 		end
 	end
 
+	
+	
 	if Index == 2 then
 		PawnUI_SetShortcutItemForSlot(1, SlotID1)
 		PawnUI_SetShortcutItemForSlot(2, SlotID2)
@@ -987,27 +1135,37 @@ function PawnUI_SetCompareItem(Index, ItemLink)
 		PawnUI_SetShortcutBestItem(4, ItemEquipLoc)
 	end
 
+	
 	PawnUI_CompareItems()
 
+	
 	return true
 end
 
+
 function PawnUI_SetCompareItemAndShow(Index, ItemLink)
+	
 	local Success = PawnUI_SetCompareItem(Index, ItemLink)
 	if Success then
+		
 		PawnUI_AutoCompare()
 
+		
 		PawnUIShowTab(PawnUICompareTabPage)
 	end
 
 	return Success
 end
 
+
+
 function PawnUI_AutoCompare()
 	if PawnUIComparisonItems[2] and not PawnUIComparisonItems[1] then
+		
 		local UpgradeInfo = PawnIsItemAnUpgrade(PawnUIComparisonItems[2])
 		local ShortcutToUse
 		if UpgradeInfo and #UpgradeInfo == 1 and UpgradeInfo[1].PercentUpgrade then
+			
 			PawnUI_SelectScale(UpgradeInfo[1].ScaleName)
 			if PawnUIShortcutItems[3] then
 				ShortcutToUse = PawnUIShortcutItems[3]
@@ -1015,25 +1173,32 @@ function PawnUI_AutoCompare()
 				ShortcutToUse = PawnUIShortcutItems[4]
 			end
 		end
+		
 		if ShortcutToUse == nil and (PawnUIShortcutItems[1] or PawnUIShortcutItems[2]) then
+			
+			
 			ShortcutToUse = PawnUIShortcutItems[1]
 			if (not PawnUIShortcutItems[1]) or (PawnUIShortcutItems[2] and (PawnUIShortcutItems[1].Link == PawnUIComparisonItems[2].Link)) then
 				ShortcutToUse = PawnUIShortcutItems[2]
 			end
 		end
+		
 		if ShortcutToUse and ShortcutToUse.Link ~= PawnUIComparisonItems[2].Link then
 			PawnUI_SetCompareItem(1, ShortcutToUse)
 		end
 	end
 end
 
+
 function PawnUI_SetCompareFromHover(Index)
 	PawnUI_SetCompareItemAndShow(Index, PawnLastHoveredItem)
 end
 
+
+
 function PawnUI_SetShortcutItemForSlot(ShortcutIndex, Slot)
 	if ShortcutIndex ~= 1 and ShortcutIndex ~= 2 then
-		VgerCore.Fail("ShortcutIndex must be 1 or 2.")
+		PawnCore.Fail("ShortcutIndex must be 1 or 2.")
 		return
 	end
 
@@ -1045,12 +1210,15 @@ function PawnUI_SetShortcutItemForSlot(ShortcutIndex, Slot)
 	PawnUI_SetShortcutButtonItem(ShortcutIndex)
 end
 
+
+
 function PawnUI_SetShortcutBestItem(ShortcutIndex, InvType)
 	if ShortcutIndex ~= 3 and ShortcutIndex ~= 4 then
-		VgerCore.Fail("ShortcutIndex must be 3 or 4.")
+		PawnCore.Fail("ShortcutIndex must be 3 or 4.")
 		return
 	end
 
+	
 	local BestItemLink = PawnGetBestItemLink(PawnUICurrentScale, InvType, ShortcutIndex - 2)
 	if BestItemLink then
 		PawnUIShortcutItems[ShortcutIndex] = PawnGetItemData(BestItemLink)
@@ -1064,6 +1232,7 @@ function PawnUI_SetShortcutButtonItem(ShortcutIndex)
 	local ButtonName = "PawnUICompareItemShortcut" .. ShortcutIndex
 	local ShortcutButton = getglobal(ButtonName)
 
+	
 	local Item = PawnUIShortcutItems[ShortcutIndex]
 	if Item then
 		local Texture = getglobal(ButtonName .. "NormalTexture")
@@ -1074,6 +1243,7 @@ function PawnUI_SetShortcutButtonItem(ShortcutIndex)
 		ShortcutButton:Hide()
 	end
 
+	
 	if ShortcutIndex == 1 or ShortcutIndex == 2 then
 		if PawnUIShortcutItems[1] or PawnUIShortcutItems[2] then
 			PawnUIFrame_EquippedItemsHeader:Show()
@@ -1089,20 +1259,26 @@ function PawnUI_SetShortcutButtonItem(ShortcutIndex)
 	end
 end
 
+
 function PawnUI_ClearCompareItems()
 	PawnUI_SetCompareItem(1, nil)
 	PawnUI_SetCompareItem(2, nil)
 end
 
+
 function PawnUI_SwapCompareItems()
 	local Item1, Item2 = PawnUIComparisonItems[1], PawnUIComparisonItems[2]
 	if SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) else PlaySound("igMainMenuOptionCheckBoxOn") end
+	
 	PawnUI_SetCompareItem(2, nil)
 	PawnUI_SetCompareItem(1, Item2)
 	PawnUI_SetCompareItem(2, Item1)
 end
 
+
+
 function PawnUI_CompareItems(IsAutomatedRefresh)
+	
 	PawnUICompareItemScore1:SetText("")
 	PawnUICompareItemScore2:SetText("")
 	PawnUICompareItemScoreDifference1:SetText("")
@@ -1116,13 +1292,16 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 	PawnUIFrame_CompareSwapButton:Hide()
 	PawnUI_DeleteComparisonLines()
 
+	
 	PawnUI_EnsureLoaded()
 	if (not PawnUICurrentScale) or (PawnUICurrentScale == PawnLocal.NoScale) then return end
 
+	
 	local Item1, Item2 = PawnUIComparisonItems[1], PawnUIComparisonItems[2]
 	if Item1 or Item2 then PawnUIFrame_CompareSwapButton:Show() end
 	if (not Item1) or (not Item2) then return end
 
+	
 	local ItemStats1 = Item1.UnenchantedStats
 	local ItemSocketBonusStats1 = Item1.UnenchantedSocketBonusStats
 	local ItemStats2 = Item2.UnenchantedStats
@@ -1130,6 +1309,9 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 	local ThisScale = PawnCommon.Scales[PawnUICurrentScale]
 	local ThisScaleValues = ThisScale.Values
 
+	
+	
+	
 	if (not ItemStats1) or (not ItemStats2) then return end
 	local CurrentItemStats1, CurrentItemStats2 = ItemStats1, ItemStats2
 
@@ -1138,25 +1320,31 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 	local i = 1
 	for i = 1, StatCount do
 		local ThisStatInfo = PawnStats[i]
-		VgerCore.Assert(ThisStatInfo, "Failed to find stat info at PawnStats[" .. i .. "]")
+		PawnCore.Assert(ThisStatInfo, "Failed to find stat info at PawnStats[" .. i .. "]")
 		local Title, StatName = ThisStatInfo[1], ThisStatInfo[2]
 
+		
 		if StatName and StatName ~= "MetaSocketEffect" then
+			
 			local StatValue = ThisScaleValues[StatName]
 			local Stats1, Stats2 = CurrentItemStats1[StatName], CurrentItemStats2[StatName]
 			if StatValue and StatValue > PawnIgnoreStatValue and (Stats1 or Stats2) then
+				
 				if LastFoundHeader then
 					PawnUI_AddComparisonHeaderLine(LastFoundHeader)
 					LastFoundHeader = nil
 				end
+				
 				local StatNameAndValue = Title .. " @ " .. format("%g", StatValue)
 				PawnUI_AddComparisonStatLineNumbers(StatNameAndValue, Stats1, Stats2)
 			end
 		else
+			
 			LastFoundHeader = Title
 		end
 	end
 
+	
 	LastFoundHeader = PawnLocal.UI.CompareSocketsHeader
 
 	local AddSockets = function(Stat, FriendlyName)
@@ -1169,7 +1357,7 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 				PawnUI_AddComparisonHeaderLine(LastFoundHeader)
 				LastFoundHeader = nil
 			end
-			PawnUI_AddComparisonStatLineNumbers(FriendlyName, HasSockets1, HasSockets2, false)
+			PawnUI_AddComparisonStatLineNumbers(FriendlyName, HasSockets1, HasSockets2, false) 
 		end
 	end
 
@@ -1183,7 +1371,7 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 
 	local _, TotalSocketValue1, SocketBonusValue1 = PawnGetItemValue(ItemStats1, Item1.Level, ItemSocketBonusStats1, PawnUICurrentScale, false, true)
 	local _, TotalSocketValue2, SocketBonusValue2 = PawnGetItemValue(ItemStats2, Item2.Level, ItemSocketBonusStats2, PawnUICurrentScale, false, true)
-	if TotalSocketValue1 and SocketBonusValue1 then TotalSocketValue1 = TotalSocketValue1 - SocketBonusValue1 end
+	if TotalSocketValue1 and SocketBonusValue1 then TotalSocketValue1 = TotalSocketValue1 - SocketBonusValue1 end 
 	if TotalSocketValue2 and SocketBonusValue2 then TotalSocketValue2 = TotalSocketValue2 - SocketBonusValue2 end
 
 	if not TotalSocketValue1 or TotalSocketValue1 <= 0 then TotalSocketValue1 = nil end
@@ -1193,7 +1381,7 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 			PawnUI_AddComparisonHeaderLine(LastFoundHeader)
 			LastFoundHeader = nil
 		end
-		PawnUI_AddComparisonStatLineNumbers(PawnLocal.UI.CompareGemTotalValue, TotalSocketValue1, TotalSocketValue2, false)
+		PawnUI_AddComparisonStatLineNumbers(PawnLocal.UI.CompareGemTotalValue, TotalSocketValue1, TotalSocketValue2, false) 
 	end
 	if not SocketBonusValue1 or SocketBonusValue1 <= 0 then SocketBonusValue1 = nil end
 	if not SocketBonusValue2 or SocketBonusValue2 <= 0 then SocketBonusValue2 = nil end
@@ -1202,11 +1390,13 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 			PawnUI_AddComparisonHeaderLine(LastFoundHeader)
 			LastFoundHeader = nil
 		end
-		PawnUI_AddComparisonStatLineNumbers(PawnLocal.UI.CompareSocketBonus, SocketBonusValue1, SocketBonusValue2, false)
+		PawnUI_AddComparisonStatLineNumbers(PawnLocal.UI.CompareSocketBonus, SocketBonusValue1, SocketBonusValue2, false) 
 	end
 
+	
 	LastFoundHeader = PawnLocal.UI.CompareOtherHeader
 
+	
 	local Level1, Level2 = Item1.Level, Item2.Level
 	if not Level1 or Level1 <= 1 then Level1 = nil end
 	if not Level2 or Level2 <= 1 then Level2 = nil end
@@ -1215,9 +1405,10 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 			PawnUI_AddComparisonHeaderLine(LastFoundHeader)
 			LastFoundHeader = nil
 		end
-		PawnUI_AddComparisonStatLineNumbers(PawnLocal.ItemLevelTooltipLine, Level1, Level2, false)
+		PawnUI_AddComparisonStatLineNumbers(PawnLocal.ItemLevelTooltipLine, Level1, Level2, false) 
 	end
 
+	
 	local ReforgePotential1 = PawnFindOptimalReforging(Item1, PawnUICurrentScale, true)
 	if ReforgePotential1 and ReforgePotential1 <= 0 then ReforgePotential1 = nil end
 	local ReforgePotential2 = PawnFindOptimalReforging(Item2, PawnUICurrentScale, true)
@@ -1232,6 +1423,7 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 		PawnUI_AddComparisonStatLineStrings(REFORGED, ReforgePotential1, ReforgePotential2)
 	end
 
+	
 	local Asterisk1, Asterisk2
 	if Item1.UnknownLines then Asterisk1 = YES end
 	if Item2.UnknownLines then Asterisk2 = YES end
@@ -1243,17 +1435,19 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 		PawnUI_AddComparisonStatLineStrings(PawnLocal.UI.CompareSpecialEffects .. " " .. PawnDiamondTexture, Asterisk1, Asterisk2)
 	end
 
+	
 	PawnUI_RefreshCompareScrollFrame()
 
+	
 	local ValueFormat = "%." .. PawnCommon.Digits .. "f"
-	local r, g, b = VgerCore.HexToRGB(PawnCommon.Scales[PawnUICurrentScale].Color)
-	if not r then r, g, b = VgerCore.Color.BlueR, VgerCore.Color.BlueG, VgerCore.Color.BlueB end
+	local r, g, b = PawnCore.HexToRGB(PawnCommon.Scales[PawnUICurrentScale].Color)
+	if not r then r, g, b = PawnCore.Color.BlueR, PawnCore.Color.BlueG, PawnCore.Color.BlueB end
 	local _, Value1 = PawnGetSingleValueFromItem(Item1, PawnUICurrentScale)
 	local _, Value2 = PawnGetSingleValueFromItem(Item2, PawnUICurrentScale)
 	local Value1String, Value2String
 	if Value1 then
 		if Value1 >= 1000 then
-			Value1String = VgerCore.FormatCompactDecimal(Value1)
+			Value1String = PawnCore.FormatCompactDecimal(Value1)
 		else
 			Value1String = format(ValueFormat, Value1)
 		end
@@ -1262,7 +1456,7 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 	end
 	if Value2 then
 		if Value2 >= 1000 then
-			Value2String = VgerCore.FormatCompactDecimal(Value2)
+			Value2String = PawnCore.FormatCompactDecimal(Value2)
 		else
 			Value2String = format(ValueFormat, Value2)
 		end
@@ -1273,10 +1467,10 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 		PawnUICompareItemScore1:SetText(Value1String)
 		PawnUICompareItemScore1:SetVertexColor(r, g, b)
 		if Value1 > Value2 and Value2 > 0 then
-			PawnUICompareItemScoreDifference1:SetText("(+" .. VgerCore.FormatCompactDecimal(Value1 - Value2) .. ")")
+			PawnUICompareItemScoreDifference1:SetText("(+" .. PawnCore.FormatCompactDecimal(Value1 - Value2) .. ")")
 			local Increase = (Value1 - Value2) / Value2
 			if Increase < PawnBigUpgradeThreshold then
-				PawnUICompareItemScorePercentDifference1:SetText(format("(+%s%%)", VgerCore.FormatInteger(Increase * 100)))
+				PawnUICompareItemScorePercentDifference1:SetText(format("(+%s%%)", PawnCore.FormatInteger(Increase * 100)))
 			end
 			PawnUICompareItemScoreHighlight1:Show()
 			PawnUICompareItemScoreArrow1:Show()
@@ -1286,17 +1480,19 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 		PawnUICompareItemScore2:SetText(Value2String)
 		PawnUICompareItemScore2:SetVertexColor(r, g, b)
 		if Value2 > Value1 and Value1 > 0 then
-			PawnUICompareItemScoreDifference2:SetText("(+" .. VgerCore.FormatCompactDecimal(Value2 - Value1) .. ")")
+			PawnUICompareItemScoreDifference2:SetText("(+" .. PawnCore.FormatCompactDecimal(Value2 - Value1) .. ")")
 			local Increase = (Value2 - Value1) / Value1
 			if Increase < PawnBigUpgradeThreshold then
-				PawnUICompareItemScorePercentDifference2:SetText(format("(+%s%%)", VgerCore.FormatInteger(Increase * 100)))
+				PawnUICompareItemScorePercentDifference2:SetText(format("(+%s%%)", PawnCore.FormatInteger(Increase * 100)))
 			end
 			PawnUICompareItemScoreHighlight2:Show()
 			PawnUICompareItemScoreArrow2:Show()
 		end
 	end
 
-	if not IsAutomatedRefresh and (VgerCore.IsClassic or VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm) then
+	
+	
+	if not IsAutomatedRefresh and (PawnCore.IsClassic or PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm) then
 		local AutomatedRefresh = function()
 			if PawnUIComparisonItems[1] then PawnUIComparisonItems[1] = PawnGetItemData(PawnUIComparisonItems[1].Link) end
 			if PawnUIComparisonItems[2] then PawnUIComparisonItems[2] = PawnGetItemData(PawnUIComparisonItems[2].Link) end
@@ -1306,6 +1502,7 @@ function PawnUI_CompareItems(IsAutomatedRefresh)
 		C_Timer.After(1.0, AutomatedRefresh)
 	end
 end
+
 
 function PawnUI_DeleteComparisonLines()
 	for i = 1, PawnUITotalComparisonLines do
@@ -1323,6 +1520,7 @@ function PawnUI_DeleteComparisonLines()
 	PawnUI_RefreshCompareScrollFrame()
 end
 
+
 function PawnUI_AddComparisonStatLineStrings(StatNameAndValue, Quantity1, Quantity2, Difference1, Difference2)
 	local Line, LineName = PawnUI_AddComparisonLineCore("PawnUICompareStatLineTemplate")
 	getglobal(LineName .. "Name"):SetText(StatNameAndValue)
@@ -1333,24 +1531,27 @@ function PawnUI_AddComparisonStatLineStrings(StatNameAndValue, Quantity1, Quanti
 	Line:Show()
 end
 
-function PawnUI_AddComparisonStatLineNumbers(StatNameAndValue, Quantity1, Quantity2, ShowDifference)
-	if ShowDifference == nil then ShowDifference = true end
 
-	local QuantityString1 = VgerCore.FormatCompactDecimal(Quantity1)
-	local QuantityString2 = VgerCore.FormatCompactDecimal(Quantity2)
+
+function PawnUI_AddComparisonStatLineNumbers(StatNameAndValue, Quantity1, Quantity2, ShowDifference)
+	if ShowDifference == nil then ShowDifference = true end 
+
+	local QuantityString1 = PawnCore.FormatCompactDecimal(Quantity1)
+	local QuantityString2 = PawnCore.FormatCompactDecimal(Quantity2)
 	local Difference1, Difference2
 	if not Quantity1 then Quantity1 = 0 end
 	if not Quantity2 then Quantity2 = 0 end
 	if ShowDifference then
 		if Quantity1 > Quantity2 then
-			Difference1 = "(+" .. VgerCore.FormatCompactDecimal(Quantity1 - Quantity2) .. ")"
+			Difference1 = "(+" .. PawnCore.FormatCompactDecimal(Quantity1 - Quantity2) .. ")"
 		elseif Quantity2 > Quantity1 then
-			Difference2 = "(+" .. VgerCore.FormatCompactDecimal(Quantity2 - Quantity1) .. ")"
+			Difference2 = "(+" .. PawnCore.FormatCompactDecimal(Quantity2 - Quantity1) .. ")"
 		end
 	end
 
 	PawnUI_AddComparisonStatLineStrings(StatNameAndValue, QuantityString1, QuantityString2, Difference1, Difference2)
 end
+
 
 function PawnUI_AddComparisonHeaderLine(HeaderText)
 	local Line, LineName = PawnUI_AddComparisonLineCore("PawnUICompareStatLineHeaderTemplate")
@@ -1359,6 +1560,12 @@ function PawnUI_AddComparisonHeaderLine(HeaderText)
 	Line:Show()
 end
 
+
+
+
+
+
+
 function PawnUI_AddComparisonLineCore(Template)
 	PawnUITotalComparisonLines = PawnUITotalComparisonLines + 1
 	local LineName = "PawnUICompareStatLine" .. PawnUITotalComparisonLines
@@ -1366,6 +1573,8 @@ function PawnUI_AddComparisonLineCore(Template)
 	Line:SetPoint("TOPLEFT", PawnUICompareScrollContent, "TOPLEFT", 0, -PawnUIComparisonLineHeight * (PawnUITotalComparisonLines - 1))
 	return Line, LineName
 end
+
+
 
 function PawnUI_RefreshCompareScrollFrame()
 	PawnUICompareScrollContent:SetHeight(PawnUIComparisonLineHeight * PawnUITotalComparisonLines + PawnUIComparisonAreaPaddingBottom)
@@ -1378,6 +1587,7 @@ function PawnUI_RefreshCompareScrollFrame()
 	end
 end
 
+
 function PawnUILinkItemInChat(Item)
 	if not Item then return end
 	local EditBox = DEFAULT_CHAT_FRAME.editBox
@@ -1388,9 +1598,10 @@ function PawnUILinkItemInChat(Item)
 		end
 		EditBox:Insert(Item.Link)
 	else
-		VgerCore.Fail("Can't insert item link into chat because the edit box was not found.")
+		PawnCore.Fail("Can't insert item link into chat because the edit box was not found.")
 	end
 end
+
 
 function PawnUIGetAllTextForItem(Item)
 	if not Item then return end
@@ -1403,11 +1614,11 @@ function PawnUIGetAllTextForItem(Item)
 		end
 	elseif type(Item) == "string" then
 		ItemLink = Item
-		PawnGetItemData(ItemLink)
+		PawnGetItemData(ItemLink) 
 		Item = nil
 	end
 	local Tooltip = _G[PawnPrivateTooltipName]
-	VgerCore.Assert(Tooltip, "Failed to find the private tooltip.")
+	PawnCore.Assert(Tooltip, "Failed to find the private tooltip.")
 
 	Tooltip:ClearLines()
 	Tooltip:SetHyperlink(ItemLink)
@@ -1430,7 +1641,7 @@ function PawnUIGetAllTextForItem(Item)
 	if DisplayIDs then
 		AllText = AllText .. "\n" .. GetBuildInfo() .. " " .. GetLocale() .. "\n/pawn compare " .. DisplayIDs
 	else
-		VgerCore.Fail("Failed to find the item IDs in " .. PawnEscapeString(ItemLink))
+		PawnCore.Fail("Failed to find the item IDs in " .. PawnEscapeString(ItemLink))
 	end
 
 	local ItemName
@@ -1441,16 +1652,22 @@ function PawnUIGetAllTextForItem(Item)
 	end
 	PawnUIShowCopyableString(ItemName, AllText, nil, true)
 
+	
+	
+	
 end
+
 
 function PawnUICompareItemIcon_OnClick(Index)
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 
+	
 	if IsModifiedClick("CHATLINK") then
 		PawnUILinkItemInChat(PawnUIComparisonItems[Index])
 		return
 	end
 
+	
 	local InfoType, Info1, Info2 = GetCursorInfo()
 	if InfoType == "item" then
 		ClearCursor()
@@ -1459,6 +1676,7 @@ function PawnUICompareItemIcon_OnClick(Index)
 		return
 	end
 
+	
 	if InfoType == "merchant" then
 		ClearCursor()
 		local ItemLink = GetMerchantItemLink(Info1)
@@ -1468,6 +1686,7 @@ function PawnUICompareItemIcon_OnClick(Index)
 		return
 	end
 
+	
 	if PawnUIComparisonItems[Index] and IsAltKeyDown() then
 		PawnUIGetAllTextForItem(PawnUIComparisonItems[Index])
 		return
@@ -1475,7 +1694,9 @@ function PawnUICompareItemIcon_OnClick(Index)
 
 end
 
+
 function PawnUICompareItemIcon_TooltipOn(Index)
+	
 	local Item = PawnUIComparisonItems[Index]
 	if Item then
 		if Index == 1 then
@@ -1487,23 +1708,28 @@ function PawnUICompareItemIcon_TooltipOn(Index)
 	end
 end
 
+
 function PawnUICompareItemIcon_TooltipOff()
 	GameTooltip:Hide()
 end
+
 
 function PawnUICompareItemShortcut_OnClick(self, Button)
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 	local ShortcutIndex = self:GetID()
 
+	
 	if IsModifiedClick("CHATLINK") then
 		PawnUILinkItemInChat(PawnUIShortcutItems[ShortcutIndex])
 		return
 	end
 
+	
 	local Index = 1
 	if Button == "RightButton" then Index = 2 end
 	PawnUI_SetCompareItem(Index, PawnUIShortcutItems[ShortcutIndex])
 end
+
 
 function PawnUICompareItemShortcut_TooltipOn(self)
 	local ShortcutIndex = self:GetID()
@@ -1515,13 +1741,20 @@ function PawnUICompareItemShortcut_TooltipOn(self)
 	end
 end
 
+
 function PawnUICompareItemShortcut_TooltipOff()
 	GameTooltip:Hide()
 end
 
+
+
+
+
 function PawnUI_InitGemsTab()
+	
 	PawnUI_ShowBestGems()
 end
+
 
 function PawnUI_SetGemQualityLevel(GemQualityLevel)
 	if GemQualityLevel then
@@ -1532,11 +1765,14 @@ function PawnUI_SetGemQualityLevel(GemQualityLevel)
 end
 
 function PawnUI_ShowBestGems()
+	
 	PawnUI_DeleteGemLines()
+	
 	if not PawnUICurrentScale or PawnUICurrentScale == PawnLocal.NoScale then return end
 
+	
 	if not PawnScaleBestGems[PawnUICurrentScale] then
-		VgerCore.Fail("Failed to build a gem list because no best-gem data was available for this scale.")
+		PawnCore.Fail("Failed to build a gem list because no best-gem data was available for this scale.")
 		return
 	end
 
@@ -1545,7 +1781,8 @@ function PawnUI_ShowBestGems()
 	local GemQualityLevel = PawnGetGemQualityForItem(PawnGemQualityLevels, PawnUIGemQualityLevel)
 	if GemQualityLevel then
 
-		if VgerCore.IsBurningCrusade or VgerCore.IsWrath or VgerCore.IsCataclysm or VgerCore.IsMists then
+		if PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
+			
 			if #(PawnScaleBestGems[PawnUICurrentScale].RedSocket[GemQualityLevel]) > 0 then
 				PawnUI_AddGemHeaderLine(format(PawnLocal.UI.GemsColorHeader, RED_GEM))
 				for _, GemData in pairs(PawnScaleBestGems[PawnUICurrentScale].RedSocket[GemQualityLevel]) do
@@ -1568,6 +1805,7 @@ function PawnUI_ShowBestGems()
 				ShownGems = true
 			end
 		else
+			
 			if #(PawnScaleBestGems[PawnUICurrentScale].PrismaticSocket[GemQualityLevel]) > 0 then
 				for _, GemData in pairs(PawnScaleBestGems[PawnUICurrentScale].PrismaticSocket[GemQualityLevel]) do
 					PawnUI_AddGemLine(GemData.Name, GemData.Texture, GemData.ID)
@@ -1602,6 +1840,7 @@ end
 function PawnUIFrame_GemQualityLevelBox_OnTextChanged()
 	PawnUIGemQualityLevel = tonumber(PawnUIFrame_GemQualityLevelBox:GetText())
 	if PawnUIGemQualityLevel then
+		
 		PawnUIFrame_BestGemsRadio:SetChecked(false)
 		PawnUIFrame_GemsForItemLevelRadio:SetChecked(true)
 	else
@@ -1610,6 +1849,7 @@ function PawnUIFrame_GemQualityLevelBox_OnTextChanged()
 	end
 	PawnUI_ShowBestGems()
 end
+
 
 function PawnUI_DeleteGemLines()
 	for i = 1, PawnUITotalGemLines do
@@ -1625,10 +1865,13 @@ function PawnUI_DeleteGemLines()
 	PawnUI_RefreshGemScrollFrame()
 end
 
+
 function PawnUI_AddGemLine(GemName, Icon, ItemID)
 	local Line, LineName = PawnUI_AddGemLineCore("PawnUIGemLineTemplate")
 	Line:SetID(ItemID)
 
+	
+	
 	local Item = PawnGetItemData("item:" .. ItemID)
 	if Item and Item.Name then
 		GemName = Item.Name
@@ -1640,11 +1883,18 @@ function PawnUI_AddGemLine(GemName, Icon, ItemID)
 	Line:Show()
 end
 
+
 function PawnUI_AddGemHeaderLine(Text)
 	local Line, LineName = PawnUI_AddGemLineCore("PawnUIGemHeaderLineTemplate")
 	getglobal(LineName .. "Name"):SetText(Text)
 	Line:Show()
 end
+
+
+
+
+
+
 
 function PawnUI_AddGemLineCore(Template)
 	PawnUITotalGemLines = PawnUITotalGemLines + 1
@@ -1654,9 +1904,12 @@ function PawnUI_AddGemLineCore(Template)
 	return Line, LineName
 end
 
+
+
 function PawnUI_RefreshGemScrollFrame()
 	PawnUIGemScrollContent:SetHeight(PawnUIGemLineHeight * PawnUITotalGemLines + PawnUIGemAreaPaddingBottom)
 end
+
 
 function PawnUIFrame_GemList_OnEnter(self)
 	GameTooltip:SetOwner(self, "ANCHOR_LEFT")
@@ -1664,12 +1917,15 @@ function PawnUIFrame_GemList_OnEnter(self)
 	PawnUIFrame_GemList_UpdateInfo(self)
 end
 
+
 function PawnUIFrame_GemList_OnLeave(self)
 	GameTooltip:Hide()
 	PawnUIFrame_GemList_UpdateInfo(self)
 end
 
+
 function PawnUIFrame_GemList_UpdateInfo(self)
+	
 	local Icon = getglobal(tostring(self:GetName()) .. "Icon")
 	if Icon and not Icon:GetTexture() then
 		local Label = getglobal(tostring(self:GetName()) .. "Name")
@@ -1681,14 +1937,22 @@ function PawnUIFrame_GemList_UpdateInfo(self)
 	end
 end
 
+
 function PawnUIFrame_GemList_OnClick(self)
+	
 	if IsModifiedClick("CHATLINK") then
 		PawnUILinkItemInChat(PawnGetItemData("item:" .. tostring(self:GetID())))
 		return
 	end
 end
 
+
+
+
+
+
 function PawnUIOptionsTabPage_OnShow()
+	
 	PawnUIFrame_ShowItemIDsCheck:SetChecked(PawnCommon.ShowItemID)
 	PawnUIFrame_ShowIconsCheck:SetChecked(PawnCommon.ShowTooltipIcons)
 	PawnUIFrame_ShowSpecIconsCheck:SetChecked(PawnCommon.ShowSpecIcons)
@@ -1697,9 +1961,11 @@ function PawnUIOptionsTabPage_OnShow()
 	PawnUIFrame_ColorTooltipBorderCheck:SetChecked(PawnCommon.ColorTooltipBorder)
 	PawnUIFrame_EnchantedValuesCheck:SetChecked(PawnCommon.ShowEnchanted)
 
+	
 	PawnUIFrame_IgnoreGemsWhileLevelingCheck:SetChecked(PawnCommon.IgnoreGemsWhileLeveling)
 	PawnUIFrame_UpgradeTrackingList_UpdateSelection()
 
+	
 	if PawnBags then
 		PawnUIFrame_ShowBagUpgradeAdvisorCheck:SetChecked(PawnBags:IsEnabled())
 	else
@@ -1711,6 +1977,7 @@ function PawnUIOptionsTabPage_OnShow()
 	PawnUIFrame_ShowReforgingAdvisorCheck:SetChecked(PawnCommon.ShowReforgingAdvisor)
 	PawnUIFrame_ShowItemLevelUpgradesCheck:SetChecked(PawnCommon.ShowItemLevelUpgrades)
 
+	
 	PawnUIFrame_DebugCheck:SetChecked(PawnCommon.Debug)
 	PawnUIFrame_ButtonPositionList_UpdateSelection()
 end
@@ -1833,23 +2100,32 @@ function PawnUIFrame_ButtonPositionList_UpdateSelection()
 	PawnUIFrame_ButtonOffRadio:SetChecked(PawnCommon.ButtonPosition == PawnButtonPositionHidden)
 end
 
+
+
+
+
 function PawnUIAboutTabPage_OnShow()
 	local Version = C_AddOns.GetAddOnMetadata("Pawn", "Version")
 	if Version then
 		PawnUIFrame_AboutVersionLabel:SetText(format(PawnUIFrame_AboutVersionLabel_Text, Version))
 	end
-	if not VgerCore.IsDraenorOrLater then
+	if not PawnCore.IsDraenorOrLater then
+		
 		PawnUIFrame_MrRobotLogo:Hide()
 		PawnUIFrame_MrRobotLabel:SetPoint("TOPLEFT", 25, -210)
-		if VgerCore.IsMists then
+		if PawnCore.IsMists then
 			PawnUIFrame_MrRobotLabel:SetText("Special thanks to Wowhead for providing the stat weights used in the starter scales.")
-		elseif VgerCore.IsCataclysm then
+		elseif PawnCore.IsCataclysm then
 			PawnUIFrame_MrRobotLabel:SetText("Default stat weights are based on the work of the WoWSims team. You can get more accurate, customized stat weights for your character by using the simulator at wowsims.github.io.")
 		else
 			PawnUIFrame_MrRobotLabel:SetText("Special thanks to HawsJon for collecting the stat weights used in the starter scales.")
 		end
 	end
 end
+
+
+
+
 
 function PawnUI_OnSocketUpdate()
 	if PawnSocketingTooltip then PawnSocketingTooltip:Hide() end
@@ -1858,16 +2134,18 @@ function PawnUI_OnSocketUpdate()
 	if not PawnCommon.ShowSocketingAdvisor then return end
 	if PawnIsIncompatible() then return end
 
+	
 	local _, ItemLink = ItemSocketingDescription:GetItem()
 	if strfind(ItemLink, "item:167555") then
+		
 		return
 	end
 	local Item = PawnGetItemData(ItemLink)
 	if not Item or not Item.Values then
-		VgerCore.Fail("Failed to update the socketing UI because we didn't know what item was in it.")
+		PawnCore.Fail("Failed to update the socketing UI because we didn't know what item was in it.")
 		return
 	end
-	if not Item.UnenchantedStats then return end
+	if not Item.UnenchantedStats then return end 
 
 	local ItemStats = Item.UnenchantedStats
 	local SocketCount = 0
@@ -1876,22 +2154,25 @@ function PawnUI_OnSocketUpdate()
 		+ (ItemStats.YellowSocket or 0)
 		+ (ItemStats.BlueSocket or 0)
 		+ (ItemStats.CogwheelSocket or 0)
+	
+	
 	if SocketCount == 0 then return end
 
+	
 	CreateFrame("GameTooltip", "PawnSocketingTooltip", ItemSocketingFrame, "PawnUI_HintTooltip_PointsUp")
 	PawnSocketingTooltip:SetOwner(ItemSocketingFrame, "ANCHOR_NONE")
 	PawnSocketingTooltip:SetPoint("TOPLEFT", ItemSocketingFrame, "BOTTOMLEFT", 6, -6)
 	local ShouldIncludeSockets = (not PawnCommon.IgnoreGemsWhileLeveling) or (Item.Level ~= nil and Item.Level >= PawnMinimumItemLevelToConsiderGems)
 	PawnSocketingTooltip:SetText(PawnLocal.UI.SocketingAdvisorHeader, 1, 1, 1)
 	if not ShouldIncludeSockets then
-		PawnSocketingTooltip:AddLine(PawnLocal.UI.SocketingAdvisorIgnoreThisItem, VgerCore.Color.BlueR, VgerCore.Color.BlueG, VgerCore.Color.BlueB)
+		PawnSocketingTooltip:AddLine(PawnLocal.UI.SocketingAdvisorIgnoreThisItem, PawnCore.Color.BlueR, PawnCore.Color.BlueG, PawnCore.Color.BlueB)
 	end
 
 	for _, Entry in pairs(Item.Values) do
 		local ScaleName = Entry[1]
 		if PawnIsScaleVisible(ScaleName) then
 			local Scale = PawnCommon.Scales[ScaleName]
-			local TextColor = VgerCore.Color.Blue
+			local TextColor = PawnCore.Color.Blue
 			if Scale.Color and strlen(Scale.Color) == 6 then TextColor = "|cff" .. Scale.Color end
 
 			local _, _, SocketBonusValue = PawnGetItemValue(Item.UnenchantedStats, Item.Level, Item.UnenchantedSocketBonusStats, ScaleName, false, true)
@@ -1919,11 +2200,15 @@ function PawnUI_OnSocketUpdate()
 					if GemListString then GemListString = GemListString .. ", " .. ThisColorGemList else GemListString = ThisColorGemList end
 				end
 			else
+				
+				
+				
 				GemListString, IsVague = PawnGetGemListString(ScaleName, PawnOptions.AutoSelectScales, Item.Level, "Prismatic")
 				if IsVague then GemListString = PawnLocal.GemListMany end
 			end
 			if GemListString then
 				if PawnOptions.AutoSelectScales then
+					
 					PawnSocketingTooltip:AddLine(GemListString, 1, 1, 1)
 				else
 					local TooltipText = TextColor .. PawnGetScaleLocalizedName(ScaleName) .. ":  |r" .. GemListString
@@ -1934,19 +2219,26 @@ function PawnUI_OnSocketUpdate()
 		end
 	end
 
+	
 	PawnSocketingTooltip:Show()
 end
+
+
+
+
 
 function PawnUI_ReforgingAdvisor_Initialize()
 	hooksecurefunc("ReforgingFrame_Update", PawnUI_OnReforgingUpdate)
 end
 
 function PawnUI_OnReforgingUpdate()
+	
 	if PawnReforgingTooltip then PawnReforgingTooltip:Hide() end
 
 	if not PawnCommon.ShowReforgingAdvisor then return end
 	if PawnIsIncompatible() then return end
 
+	
 	local Tooltip = _G[PawnPrivateTooltipName]
 	Tooltip:ClearLines()
 	Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
@@ -1956,19 +2248,21 @@ function PawnUI_OnReforgingUpdate()
 
 	local Item = PawnGetItemData(ItemLink)
 	if not Item or not Item.Values then
-		VgerCore.Fail("Failed to update the reforging UI because we didn't know what item was in it.")
+		PawnCore.Fail("Failed to update the reforging UI because we didn't know what item was in it.")
 		return
 	end
-	if not Item.UnenchantedStats then return end
-	local IsUpgradeNotTracked = (Item.InvType == "INVTYPE_TRINKET")
+	if not Item.UnenchantedStats then return end 
+	local IsUpgradeNotTracked = (Item.InvType == "INVTYPE_TRINKET") 
 	local UpgradeInfo, BestItemFor, SecondBestItemFor = PawnIsItemAnUpgrade(Item)
 
+	
 	local InstructionsList = { }
 	local SuggestedAnyCappedStats
 	for ScaleName, _ in pairs(PawnCommon.Scales) do
 		if PawnIsScaleVisible(ScaleName) then
 			local StatDelta, Instructions, SuggestedCappedStat = PawnFindOptimalReforging(Item, ScaleName)
 			if StatDelta == nil then
+				
 				return
 			end
 			SuggestedAnyCappedStats = SuggestedAnyCappedStats or SuggestedCappedStat
@@ -1976,8 +2270,11 @@ function PawnUI_OnReforgingUpdate()
 			local LocalizedName = PawnGetScaleLocalizedName(ScaleName)
 			local Color = ""
 			if IsUpgradeNotTracked then
+				
 			elseif (BestItemFor and BestItemFor[ScaleName]) or (SecondBestItemFor and SecondBestItemFor[ScaleName]) then
+				
 			elseif UpgradeInfo then
+				
 				local WasUpgrade = nil
 				for _, UpgradeData in pairs(UpgradeInfo) do
 					if UpgradeData[1] == ScaleName then
@@ -1985,9 +2282,10 @@ function PawnUI_OnReforgingUpdate()
 						break
 					end
 				end
-				if not WasUpgrade then Color = VgerCore.Color.Grey end
+				if not WasUpgrade then Color = PawnCore.Color.Grey end
 			else
-				Color = VgerCore.Color.Grey
+				
+				Color = PawnCore.Color.Grey
 			end
 
 			tinsert(InstructionsList, format("%s%s:|r  %s%s", TextColor, LocalizedName, Color, Instructions))
@@ -1995,6 +2293,7 @@ function PawnUI_OnReforgingUpdate()
 	end
 	sort(InstructionsList, PawnColoredStringCompare)
 
+	
 	if not PawnReforgingTooltip then CreateFrame("GameTooltip", "PawnReforgingTooltip", ReforgingFrame, "PawnUI_HintTooltip_PointsUp") end
 	PawnReforgingTooltip:SetOwner(ReforgingFrame, "ANCHOR_NONE")
 	PawnReforgingTooltip:SetPoint("TOPLEFT", ReforgingFrame, "BOTTOMLEFT", 12, -12)
@@ -2005,15 +2304,21 @@ function PawnUI_OnReforgingUpdate()
 	end
 
 	if SuggestedAnyCappedStats then
-		PawnReforgingTooltip:AddLine(PawnLocal.ReforgeCappedStatWarning, VgerCore.Color.BlueR, VgerCore.Color.BlueG, VgerCore.Color.BlueB)
+		PawnReforgingTooltip:AddLine(PawnLocal.ReforgeCappedStatWarning, PawnCore.Color.BlueR, PawnCore.Color.BlueG, PawnCore.Color.BlueB)
 	end
 
+	
 	PawnReforgingTooltip:Show()
 end
+
+
+
+
 
 function PawnUI_LootUpgradeAdvisor_OnLoad(self)
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 8)
 
+	
 	local Arrow = self.arrow.Arrow or self.arrow.arrow or _G[self.arrow:GetName() .. "Arrow"]
 	local Glow = self.arrow.Glow or self.arrow.glow or _G[self.arrow:GetName() .. "Glow"]
 
@@ -2031,20 +2336,23 @@ function PawnUI_GroupLootFrame_OnShow(self)
 	if PawnIsIncompatible() then return end
 	LootAdvisor.ItemLink = nil
 
+	
 	local RollID = self.rollID
 	local ItemLink = GetLootRollItemLink(RollID)
 	LootAdvisor.ItemLink = ItemLink
 	if not ItemLink then LootAdvisor:Hide() return end
 
+	
 	local IsUpgrade = false
 	if PawnCanItemHaveStats(ItemLink) then
 		local Item = PawnGetItemData(ItemLink)
 		if Item then
 			local UpgradeInfo = PawnIsItemAnUpgrade(Item)
 			if UpgradeInfo then
+				
 				local NumUpgrades = #UpgradeInfo
-				local ShowOldItems = (NumUpgrades == 1)
-				local ShowScaleNames = (NumUpgrades <= 3)
+				local ShowOldItems = (NumUpgrades == 1) 
+				local ShowScaleNames = (NumUpgrades <= 3) 
 				local UpgradeText
 				if ShowScaleNames then
 					UpgradeText = PawnLocal.LootUpgradeAdvisorHeader
@@ -2067,6 +2375,7 @@ function PawnUI_GroupLootFrame_OnShow(self)
 							if ShowOldItems and ThisUpgradeData.ExistingItemLink then
 								local ExistingItemName, _, Quality = C_Item.GetItemInfo(ThisUpgradeData.ExistingItemLink)
 								if ExistingItemName then
+									
 									local _, _, _, QualityColor =  C_Item.GetItemQualityColor(Quality)
 									ThisText = format(PawnLocal.TooltipVersusLine, ThisText, QualityColor, ExistingItemName)
 								end
@@ -2075,6 +2384,7 @@ function PawnUI_GroupLootFrame_OnShow(self)
 						end
 					end
 				else
+					
 					UpgradeText = format(PawnLocal.LootUpgradeAdvisorHeaderMany, NumUpgrades)
 				end
 
@@ -2114,17 +2424,23 @@ function PawnUI_LootUpgradeAdvisor_OnClick(self)
 end
 
 function PawnUI_LootHistoryFrame_UpdateItemFrame(self, ItemFrame, ...)
+	
+	
+	
 	local RollID, ItemLink = C_LootHistory.GetItem(ItemFrame.itemIdx)
 	if ItemLink == nil then return end
 
+	
 	local IsUpgrade = PawnCommon.ShowLootUpgradeAdvisor and PawnShouldItemLinkHaveUpgradeArrowUnbudgeted(ItemLink, false)
 	if IsUpgrade then
+		
 		if not ItemFrame.PawnLootAdvisorArrow then
 			ItemFrame.PawnLootAdvisorArrow = ItemFrame:CreateTexture(nil, "OVERLAY", "PawnUI_LootAdvisorTexture")
 			ItemFrame.PawnLootAdvisorArrow:SetTexCoord(0, .5, 0, .5)
 		end
 		ItemFrame.PawnLootAdvisorArrow:Show()
 	else
+		
 		if ItemFrame.PawnLootAdvisorArrow then
 			ItemFrame.PawnLootAdvisorArrow:Hide()
 		end
@@ -2132,14 +2448,17 @@ function PawnUI_LootHistoryFrame_UpdateItemFrame(self, ItemFrame, ...)
 end
 
 function PawnUI_LootWonAlertFrame_SetUp(self, ItemLink, ...)
+	
 	if self.PawnLootAdvisorArrow then
 		self.PawnLootAdvisorArrow:Hide()
 	end
 
+	
 	if ItemLink == nil then return end
 	local IsUpgrade = PawnCommon.ShowLootUpgradeAdvisor and PawnShouldItemLinkHaveUpgradeArrowUnbudgeted(ItemLink, false)
 
 	if IsUpgrade then
+		
 		if not self.PawnLootAdvisorArrow then
 			self.PawnLootAdvisorArrow = self:CreateTexture(nil, "OVERLAY", "PawnUI_LootWonAdvisorTexture")
 			self.PawnLootAdvisorArrow:SetTexCoord(0, .5, 0, .5)
@@ -2148,11 +2467,19 @@ function PawnUI_LootWonAlertFrame_SetUp(self, ItemLink, ...)
 	end
 end
 
+
+
+
+
+
 function PawnUI_OnQuestInfo_Display(template)
 	if not PawnCommon or not PawnPlayerFullName then return end
 	if PawnIsIncompatible() then return end
-	VgerCore.Assert(QuestInfoFrame, "QuestInfoFrame should exist by the time that PawnUI_OnQuestInfo_Display is called.")
+	PawnCore.Assert(QuestInfoFrame, "QuestInfoFrame should exist by the time that PawnUI_OnQuestInfo_Display is called.")
 
+	
+	
+	
 	local i = 1
 	while template.elements[i] do
 		if template.elements[i] == QuestInfo_ShowRewards then PawnUI_OnQuestInfo_ShowRewards() return end
@@ -2160,7 +2487,9 @@ function PawnUI_OnQuestInfo_Display(template)
 	end
 end
 
+
 function PawnUI_OnQuestInfo_ShowRewards()
+	
 	for _, Overlay in pairs(PawnQuestAdvisorOverlays) do
 		Overlay:Hide()
 	end
@@ -2168,9 +2497,10 @@ function PawnUI_OnQuestInfo_ShowRewards()
 	if not PawnCommon.ShowQuestUpgradeAdvisor then return end
 	if PawnIsIncompatible() then return end
 
+	
 	local QuestID
 	if C_QuestLog.GetSelectedQuest then QuestID = C_QuestLog.GetSelectedQuest() end
-	local IsInMap = VgerCore.IsLegionOrLater and WorldMapFrame:IsShown()
+	local IsInMap = PawnCore.IsLegionOrLater and WorldMapFrame:IsShown() 
 	local StaticRewards, RewardChoices
 	local SetQuestRewardFunctionName, GetRewardInfoFunction, GetChoiceInfoFunction
 	if QuestInfoFrame.questLog then
@@ -2186,27 +2516,33 @@ function PawnUI_OnQuestInfo_ShowRewards()
 		GetRewardInfoFunction = function(Index) return GetQuestItemInfo("reward", Index) end
 		GetChoiceInfoFunction = function(Index) return GetQuestItemInfo("choice", Index) end
 	end
+	
 	if StaticRewards + RewardChoices == 0 then return end
 	if not QuestInfo_GetRewardButton(QuestInfoFrame.rewardsFrame, 1) then
-		VgerCore.Fail("Failed to annotate quest info because we couldn't find the reward button.  (Is a quest log mod interfering with Pawn?)")
+		PawnCore.Fail("Failed to annotate quest info because we couldn't find the reward button.  (Is a quest log mod interfering with Pawn?)")
 		return
 	end
 
+	
 	local QuestRewards = { }
 	local Tooltip = _G[PawnPrivateTooltipName]
 	for i = 1, StaticRewards do
+		
+		
 		local ItemName, _, _, _, Usable, ItemID = GetRewardInfoFunction(i)
 		Tooltip[SetQuestRewardFunctionName](Tooltip, "reward", i)
 		local _, ItemLink = Tooltip:GetItem()
-		if VgerCore.IsMists and ItemName and ItemLink and ItemName ~= strsub(ItemLink, (strfind(ItemLink, "%[") or 0) + 1, (strfind(ItemLink, "%[") or 0) + strlen(ItemName)) then
-			VgerCore.Message("Pawn thinks static reward #" .. i .. " is:\n" .. tostring(ItemName) .. " " .. tostring(ItemID or "") .. "\n" .. tostring(ItemLink) .. " " .. PawnGetItemIDsForDisplay(ItemLink))
+		
+		
+		if PawnCore.IsMists and ItemName and ItemLink and ItemName ~= strsub(ItemLink, (strfind(ItemLink, "%[") or 0) + 1, (strfind(ItemLink, "%[") or 0) + strlen(ItemName)) then
+			PawnCore.Message("Pawn thinks static reward #" .. i .. " is:\n" .. tostring(ItemName) .. " " .. tostring(ItemID or "") .. "\n" .. tostring(ItemLink) .. " " .. PawnGetItemIDsForDisplay(ItemLink))
 			Tooltip:ClearLines()
 			Tooltip[SetQuestRewardFunctionName](Tooltip, "reward", i)
 			_, ItemLink = Tooltip:GetItem()
 			if ItemName == strsub(ItemLink, (strfind(ItemLink, "%[") or 0) + 1, (strfind(ItemLink, "%[") or 0) + strlen(ItemName)) then
-				VgerCore.Message(VgerCore.Color.Green .. "WRONG ITEM but Pawn worked around the problem")
+				PawnCore.Message(PawnCore.Color.Green .. "WRONG ITEM but Pawn worked around the problem")
 			else
-				VgerCore.Message(VgerCore.Color.Salmon .. "WRONG ITEM and unable to work around it")
+				PawnCore.Message(PawnCore.Color.Salmon .. "WRONG ITEM and unable to work around it")
 			end
 		end
 		local Item = PawnGetItemData(ItemLink)
@@ -2214,21 +2550,27 @@ function PawnUI_OnQuestInfo_ShowRewards()
 		if Item then
 			tinsert(QuestRewards, { Item = Item, RewardType = "reward", Usable = Usable, Index = i + RewardChoices })
 		else
+			
+			
+			
+			
 		end
 	end
 	for i = 1, RewardChoices do
 		local ItemName, _, _, _, Usable, ItemID = GetChoiceInfoFunction(i)
 		Tooltip[SetQuestRewardFunctionName](Tooltip, "choice", i)
 		local _, ItemLink = Tooltip:GetItem()
-		if VgerCore.IsMists and ItemName and ItemLink and ItemName ~= strsub(ItemLink, (strfind(ItemLink, "%[") or 0) + 1, (strfind(ItemLink, "%[") or 0) + strlen(ItemName)) then
-			VgerCore.Message("Pawn thinks choice reward #" .. i .. " is:\n" .. tostring(ItemName) .. " " .. tostring(ItemID or "") .. "\n" .. tostring(ItemLink) .. " " .. PawnGetItemIDsForDisplay(ItemLink))
+		
+		
+		if PawnCore.IsMists and ItemName and ItemLink and ItemName ~= strsub(ItemLink, (strfind(ItemLink, "%[") or 0) + 1, (strfind(ItemLink, "%[") or 0) + strlen(ItemName)) then
+			PawnCore.Message("Pawn thinks choice reward #" .. i .. " is:\n" .. tostring(ItemName) .. " " .. tostring(ItemID or "") .. "\n" .. tostring(ItemLink) .. " " .. PawnGetItemIDsForDisplay(ItemLink))
 			Tooltip:ClearLines()
 			Tooltip[SetQuestRewardFunctionName](Tooltip, "choice", i)
 			_, ItemLink = Tooltip:GetItem()
 			if ItemName == strsub(ItemLink, (strfind(ItemLink, "%[") or 0) + 1, (strfind(ItemLink, "%[") or 0) + strlen(ItemName)) then
-				VgerCore.Message(VgerCore.Color.Green .. "WRONG ITEM but Pawn worked around the problem")
+				PawnCore.Message(PawnCore.Color.Green .. "WRONG ITEM but Pawn worked around the problem")
 			else
-				VgerCore.Message(VgerCore.Color.Salmon .. "WRONG ITEM and unable to work around it")
+				PawnCore.Message(PawnCore.Color.Salmon .. "WRONG ITEM and unable to work around it")
 			end
 		end
 		local Item = PawnGetItemData(ItemLink)
@@ -2236,10 +2578,13 @@ function PawnUI_OnQuestInfo_ShowRewards()
 		if Item then
 			tinsert(QuestRewards, { Item = Item, RewardType = "choice", Usable = Usable, Index = i })
 		else
+			
+			
 			return
 		end
 	end
 
+	
 	PawnFindInterestingItems(QuestRewards)
 
 	for _, Reward in pairs(QuestRewards) do
@@ -2253,6 +2598,7 @@ function PawnUI_OnQuestInfo_ShowRewards()
 				else
 					Overlay = ItemButton:CreateTexture(nil, "OVERLAY", "PawnUI_QuestAdvisorTexture")
 				end
+				
 				Overlay:SetDrawLayer("OVERLAY", 7)
 
 				PawnQuestAdvisorOverlays[ItemButton] = Overlay
@@ -2265,7 +2611,7 @@ function PawnUI_OnQuestInfo_ShowRewards()
 				Overlay:SetTexture("Interface\\AddOns\\Pawn\\Textures\\UpgradeArrowBig")
 				Overlay:SetTexCoord(0, .5, .5, 1)
 				Overlay:Show()
-			elseif Reward.Result == "trinket" then
+			elseif Reward.Result == "trinket" then 
 				Overlay:SetTexture("Interface\\AddOns\\Pawn\\Textures\\UpgradeArrowBig")
 				Overlay:SetTexCoord(.5, 1, .5, 1)
 				Overlay:Show()
@@ -2273,6 +2619,10 @@ function PawnUI_OnQuestInfo_ShowRewards()
 		end
 	end
 end
+
+
+
+
 
 function PawnInterfaceOptionsFrame_OnLoad()
 	if Settings and Settings.RegisterCanvasLayoutCategory then
@@ -2284,14 +2634,22 @@ function PawnInterfaceOptionsFrame_OnLoad()
 	end
 end
 
+
+
+
+
+
+
 function PawnUIRegisterRightClickOnLoad(self)
 	self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 end
 
+
+
 function PawnUICreateTabs()
 	local TabCount = #PawnUITabList
 	local TabTemplate
-	if VgerCore.IsDragonflightOrLater or VgerCore.IsForever then
+	if PawnCore.IsDragonflightOrLater or PawnCore.IsForever then
 		TabTemplate = "PanelTabButtonTemplate"
 	else
 		TabTemplate = "CharacterFrameTabButtonTemplate"
@@ -2319,10 +2677,11 @@ function PawnUITab_OnClick(self)
 	PawnUISwitchToTab(PawnUITabList[TabNumber])
 end
 
+
 function PawnUISwitchToTab(Tab)
 	local TabCount = #PawnUITabList
 	if not Tab then
-		VgerCore.Fail("You must specify a valid Pawn tab.")
+		PawnCore.Fail("You must specify a valid Pawn tab.")
 		return
 	end
 	PawnUI_EnsureLoaded()
@@ -2330,6 +2689,7 @@ function PawnUISwitchToTab(Tab)
 	local IncompatibilityDetails = PawnGetIncompatibilityInfo()
 	if IncompatibilityDetails then Tab = nil end
 
+	
 	local TabNumber
 	for i = 1, TabCount do
 		local ThisTab = PawnUITabList[i]
@@ -2340,10 +2700,13 @@ function PawnUISwitchToTab(Tab)
 			ThisTab:Hide()
 		end
 	end
-	VgerCore.Assert(TabNumber or IncompatibilityDetails, "Oh noes, we couldn't find that tab.")
+	PawnCore.Assert(TabNumber or IncompatibilityDetails, "Oh noes, we couldn't find that tab.")
 	local ReloadingSameTab = (TabNumber == PawnUICurrentTabNumber)
 	PawnUICurrentTabNumber = TabNumber
 
+	
+	
+	
 	if PawnUIFrameNeedsScaleSelector[PawnUICurrentTabNumber] then
 		if PawnOptions.AutoSelectScales then
 			PawnUIScaleSelectorAuto:Show()
@@ -2357,8 +2720,10 @@ function PawnUISwitchToTab(Tab)
 		PawnUIScaleSelectorAuto:Hide()
 	end
 
+	
 	PawnUIUpdateHeader()
 
+	
 	if IncompatibilityDetails then
 		PawnUIScaleSelectorIncompatible:Show()
 		PawnUIIncompatibleTabPage:Show()
@@ -2366,7 +2731,7 @@ function PawnUISwitchToTab(Tab)
 		local ErrorText = "The following addons are preventing Pawn from working:\n\n"
 
 		for _, AddOn in pairs(IncompatibilityDetails.AddOns) do
-			ErrorText = ErrorText .. VgerCore.Color.Salmon .. AddOn.Name .. VgerCore.Color.Reset .. "\n"
+			ErrorText = ErrorText .. PawnCore.Color.Salmon .. AddOn.Name .. PawnCore.Color.Reset .. "\n"
 			if AddOn.Fix then
 				ErrorText = ErrorText .. AddOn.Fix
 			else
@@ -2375,9 +2740,9 @@ function PawnUISwitchToTab(Tab)
 			ErrorText = ErrorText .. "\n\n"
 		end
 
-		ErrorText = ErrorText .. VgerCore.Color.Silver .. "Addon conflicts aren't intentional; it's just how addons work. Pawn can't give you accurate advice until these are resolved.\n\n" .. VgerCore.Color.Reset
+		ErrorText = ErrorText .. PawnCore.Color.Silver .. "Addon conflicts aren't intentional; it's just how addons work. Pawn can't give you accurate advice until these are resolved.\n\n" .. PawnCore.Color.Reset
 
-		ErrorText = ErrorText .. VgerCore.Color.Silver .. "You're using Pawn " .. C_AddOns.GetAddOnMetadata("Pawn", "Version") .. " on WoW " .. GetBuildInfo() .. " " .. GetLocale() .. "." .. VgerCore.Color.Reset
+		ErrorText = ErrorText .. PawnCore.Color.Silver .. "You're using Pawn " .. C_AddOns.GetAddOnMetadata("Pawn", "Version") .. " on WoW " .. GetBuildInfo() .. " " .. GetLocale() .. "." .. PawnCore.Color.Reset
 
 		PawnUIFrame_IncompatibiltyLabel:SetText(ErrorText)
 
@@ -2388,12 +2753,15 @@ function PawnUISwitchToTab(Tab)
 		return
 	end
 
+	
 	if ReloadingSameTab then return end
 
+	
 	PawnUIStringDialogSingleLine:Hide()
 	PawnUIStringDialogMultiLine:Hide()
 	ColorPickerFrame:Hide()
 
+	
 	PanelTemplates_SetTab(PawnUIFrame, TabNumber)
 end
 
@@ -2411,6 +2779,8 @@ function PawnUIUpdateHeader()
 	PawnUIHeader:SetText(format(PawnUIHeaders[PawnUICurrentTabNumber], ColoredName))
 end
 
+
+
 function PawnUIShowTab(Tab, Toggle)
 	if not PawnUIFrame:IsShown() then
 		PawnUIShow()
@@ -2427,25 +2797,28 @@ function PawnUIShowTab(Tab, Toggle)
 	end
 end
 
+
 function PawnUI_EnsureLoaded()
 	if not PawnUIOpenedYet then
 		PawnUIOpenedYet = true
-		StandardGemsUnavailable = not not (VgerCore.IsClassic or VgerCore.IsForever or (PlayerGetTimerunningSeasonID and PlayerGetTimerunningSeasonID()))
+		StandardGemsUnavailable = not not (PawnCore.IsClassic or PawnCore.IsForever or (PlayerGetTimerunningSeasonID and PlayerGetTimerunningSeasonID()))
 		PawnUIFrame_ScaleSelector_Refresh()
 		PawnUIFrame_ShowScaleCheck_Label:SetText(format(PawnUIFrame_ShowScaleCheck_Label_Text, UnitName("player")))
 		if StandardGemsUnavailable then
+			
+			
 			PawnUIFrameTab4:Hide()
 			PawnUIFrame_IgnoreGemsWhileLevelingCheck:Hide()
 			PawnUIFrame_ShowSocketingAdvisorCheck:Hide()
 		end
-		if not VgerCore.HasSpecs then
+		if not PawnCore.HasSpecs then
 			PawnUIFrame_ShowSpecIconsCheck:Hide()
 		end
-		if not VgerCore.ReforgingExists then
+		if not PawnCore.ReforgingExists then
 			PawnUIFrame_ShowReforgingAdvisorCheck:Hide()
 		end
 		if not PawnCommon then
-			VgerCore.Fail("Pawn UI OnShow handler was called before PawnCommon was initialized.")
+			PawnCore.Fail("Pawn UI OnShow handler was called before PawnCommon was initialized.")
 			PawnUISwitchToTab(PawnUIHelpTabPage)
 		elseif not PawnCommon.ShownGettingStarted then
 			PawnCommon.ShownGettingStarted = true
@@ -2455,6 +2828,11 @@ function PawnUI_EnsureLoaded()
 		end
 	end
 end
+
+
+
+
+
 
 function PawnUIFrame_TooltipOn(self)
 	local TooltipText = getglobal(self:GetName() .. "_Tooltip")
@@ -2478,18 +2856,31 @@ function PawnUIFrame_TooltipOn(self)
 	end
 end
 
+
 function PawnUIFrame_TooltipOff()
 	GameTooltip:Hide()
 end
+
+
+
+
+
+
+
+
 
 function PawnUIGetString(Prompt, DefaultValue, OKCallbackFunction, CancelCallbackFunction, IsMultiLine, RequiredText)
 	PawnUIGetStringCore(Prompt, DefaultValue, true, OKCallbackFunction, CancelCallbackFunction, IsMultiLine, RequiredText)
 end
 
+
+
+
 function PawnUIShowCopyableString(Prompt, Value, CallbackFunction, IsMultiLine)
 	PawnUIGetStringCore(Prompt, Value, false, CallbackFunction, nil, IsMultiLine)
 	PawnUIStringDialog.TextBox:HighlightText()
 end
+
 
 function PawnUIGetStringCore(Prompt, DefaultValue, Cancelable, OKCallbackFunction, CancelCallbackFunction, IsMultiLine, RequiredText)
 	if PawnUIStringDialog and PawnUIStringDialog:IsVisible() then
@@ -2503,7 +2894,7 @@ function PawnUIGetStringCore(Prompt, DefaultValue, Cancelable, OKCallbackFunctio
 
 	PawnUIStringDialog.RequiredText = RequiredText
 	PawnUIStringDialog.PromptText:SetText(Prompt)
-	PawnUIStringDialog.TextBox:SetText("")
+	PawnUIStringDialog.TextBox:SetText("") 
 	PawnUIStringDialog.TextBox:SetText(DefaultValue)
 
 	if Cancelable then
@@ -2520,6 +2911,7 @@ function PawnUIGetStringCore(Prompt, DefaultValue, Cancelable, OKCallbackFunctio
 	PawnUIStringDialog:Show()
 	PawnUIStringDialog.TextBox:SetFocus()
 end
+
 
 function PawnUIGetStringCancel()
 	if not PawnUIStringDialog or not PawnUIStringDialog:IsVisible() then return end
@@ -2546,5 +2938,9 @@ function PawnUIStringDialog_TextBox_OnTextChanged()
 		PawnUIStringDialog.OKButton:Disable()
 	end
 end
+
+
+
+
 
 hooksecurefunc("QuestInfo_Display", PawnUI_OnQuestInfo_Display)

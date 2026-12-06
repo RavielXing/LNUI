@@ -14,6 +14,8 @@ for order, entry in ipairs(KeystoneLoot.TrackStrings) do
 end
 
 local trackIds = {};
+local pendingItemIds = {};
+
 
 local function GetEquippedCount(itemId)
     local count = 0;
@@ -38,6 +40,7 @@ end
 function Owned:GetLocations(itemId)
     local equipped = GetEquippedCount(itemId);
 
+    
     local carried = C_Item.GetItemCount(itemId);
     local withBank = C_Item.GetItemCount(itemId, true);
     local bags = carried - equipped;
@@ -88,6 +91,7 @@ local function AddLocation(target, location)
     end
 
     if (not C_Item.IsItemDataCached(location)) then
+        pendingItemIds[itemId] = true;
         C_Item.RequestLoadItemData(location);
         return;
     end
@@ -129,6 +133,16 @@ function Owned:RefreshTracks()
     for itemId, trackId in pairs(bankTracks) do
         AddTrack(trackIds, itemId, trackId);
     end
+end
+
+function Owned:OnItemDataLoaded(itemId, success)
+    if (not pendingItemIds[itemId]) then
+        return false;
+    end
+
+    pendingItemIds[itemId] = nil;
+
+    return success;
 end
 
 function Owned:HasTrack(itemId)

@@ -1,5 +1,15 @@
+
+
+
+
+
+
+
+
+
 BINDING_HEADER_ACE3 = "Ace3"
 BINDING_NAME_RELOADUI = "ReloadUI"
+
 
 local gui = LibStub("AceGUI-3.0")
 local reg = LibStub("AceConfigRegistry-3.0")
@@ -31,6 +41,7 @@ local function ConfigSelected(widget, event, value)
 end
 
 local old_CloseSpecialWindows
+
 
 function Ace3:Open()
 	if not old_CloseSpecialWindows then

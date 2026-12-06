@@ -1,5 +1,6 @@
 local AddonName, Data = ...
 
+
 Data.Templates = Data.Templates or {}
 
 Data.Mixins = Data.Mixins or {}
@@ -34,6 +35,7 @@ end
 function SelectorMixin:IsSelected(selectionIndex)
 	return selectionIndex == self.selectedIndex;
 end
+
 
 function SelectorMixin:SetSelectedCallback(callback)
 	self.selectedCallback = callback;
@@ -74,6 +76,7 @@ function SelectorMixin:GetButtonTemplate()
 	return self.templateType, self.buttonTemplate;
 end
 
+
 function SelectorMixin:SetSetupCallback(setupCallback)
 	self.setupCallback = setupCallback;
 end
@@ -84,7 +87,7 @@ end
 
 function SelectorMixin:RunSetup(button, selectionIndex)
 
-	button = Data.Templates.ApplyToButton(button)
+	button = Data.Templates.ApplyToButton(button) 
 	button:Init(self);
 
 	button:SetSelectionIndex(selectionIndex);
@@ -94,9 +97,11 @@ function SelectorMixin:RunSetup(button, selectionIndex)
 	end
 end
 
+
 function SelectorMixin:EnumerateButtons()
 	return nil;
 end
+
 
 function SelectorMixin:UpdateSelections()
 end

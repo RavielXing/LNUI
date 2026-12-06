@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r Coolinator
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 冷却管理器
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 冷卻管理器
@@ -8,7 +8,7 @@
 ## Category: 战斗界面
 ## Category-zhCN: 战斗界面
 ## Category-zhTW: 戰鬥介面
-## Version: 179
+## Version: 185
 ## Author: plusmouse
 ## OptionalDeps: Masque
 ## SavedVariables: COOLINATOR_CONFIG
@@ -77,6 +77,8 @@ Display/BaseLayout.lua
 Display/LayoutShared.lua
 Display/LayoutNext.lua
 
+Display/ActionBars.lua
+
 Assets.lua
 
 CustomiseDialog/Components.lua
@@ -89,6 +91,7 @@ Designer/Components.lua
 Designer/Defaults.lua
 Designer/AddDialogs.lua
 Designer/Layout.lua
+Designer/ActionBars.lua
 Designer/WidgetConfiguration.lua
 
 Designer/Options/Utilities.lua

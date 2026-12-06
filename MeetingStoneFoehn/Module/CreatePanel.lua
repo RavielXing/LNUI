@@ -89,7 +89,7 @@ local function CreateViewBoard(self, panelWidth)
         end)
     end
 
-    --- frames
+    
     local InfoWidget = CreateFrame('Frame', nil, ViewBoardWidget) do
         InfoWidget:SetPoint('TOPLEFT')
         InfoWidget:SetSize(panelWidth, 120)
@@ -262,7 +262,7 @@ local function CreateActivityOptions(self, panelWidth)
         end)
     end
 
-    --- options
+    
     local ActivityOptions = UI:GetClass('TitleWidget'):New(CreateWidget) do
         ActivityOptions:SetPoint('TOPLEFT')
         ActivityOptions:SetSize(panelWidth, 96)
@@ -373,7 +373,7 @@ local function CreateTitleArea(self, CreateWidget, ActivityOptions)
 end
 
 local function CreateVoiceItemLevel(self, CreateWidget, panelWidth)
-    --- voice and item level
+    
     local VoiceItemLevelWidget = UI:GetClass('TitleWidget'):New(CreateWidget) do
         VoiceItemLevelWidget:SetPoint('BOTTOMLEFT')
         VoiceItemLevelWidget:SetSize(panelWidth, 100)
@@ -1005,10 +1005,10 @@ function CreatePanel:UpdateValueRanges(activityItem)
 	end
 	-- 某一档没数据时GetPersonalRatedInfo返回nil，直接塞给SetMinMaxValues会报错，走API.lua按0算的那个。
 	if IsRatedPvpActivity(activityItem and activityItem.activityId) then
-		if activityItem.activityId == 6 then -- 2v2
+		if activityItem.activityId == 6 then 
 			self.Score:SetMinMaxValues(0, GetPlayerBracketPvPRating(1))
 		end
-		if activityItem.activityId == 7 then -- 3v3
+		if activityItem.activityId == 7 then 
 			self.Score:SetMinMaxValues(0, GetPlayerBracketPvPRating(2))
 		end
 		if activityItem.activityId == 19 then -- 评级战场

@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local AddonName = ...
+
 local Data = select(2, ...)
 local SupportsArena = Data.SupportsArena
 local IsBurningCrusade = Data.IsBurningCrusade
@@ -17,7 +24,7 @@ local LRC = LibStub:GetLibrary("LibRangeCheck-3.0")
 local function GetAllModuleAnchors(moduleName)
   local moduleAnchors = {}
   for moduleNamee, moduleFrame in pairs(BattleGroundEnemies.ButtonModules) do
-    if moduleName ~= moduleNamee then
+    if moduleName ~= moduleNamee then 
       moduleAnchors[moduleNamee] = moduleFrame.localizedModuleName
     end
   end
@@ -71,11 +78,36 @@ local addResetFunctionForgroup = function(dbLocation, defaults, ignoreChildGroup
   return func
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function sortByMinPlayerCount(playerCountConfigs)
   table.sort(playerCountConfigs, function(playerCountConfigA, playerCountConfigB)
     return playerCountConfigA.minPlayerCount < playerCountConfigB.minPlayerCount
   end)
 end
+
+
+
+
+
+
 
 local function isValidPlayerCountRange(playerCountConfigs, isCustom, inputs, profileToIgnore)
   local min = inputs.MinPlayerCount
@@ -111,6 +143,8 @@ local function isValidPlayerCountRange(playerCountConfigs, isCustom, inputs, pro
   return true
 end
 
+
+
 local function GetAllModuleFrames()
   local t = {}
   for moduleNamee, moduleFrame in pairs(BattleGroundEnemies.ButtonModules) do
@@ -118,6 +152,11 @@ local function GetAllModuleFrames()
   end
   return t
 end
+
+
+
+
+
 
 local function isInSameHorizontal(Point1, Point2)
   local p1 = (Point1.Point:match("(TOP)")) or (Point1.Point:match("(BOTTOM)")) or false
@@ -130,6 +169,10 @@ local function isInSameHorizontal(Point1, Point2)
     return true
   end
 end
+
+
+
+
 
 local function isInSameVertical(Point1, Point2)
   local p1 = (Point1.Point:match("(LEFT)")) or (Point1.Point:match("(RIGHT)")) or false
@@ -218,13 +261,17 @@ function BattleGroundEnemies:ModuleFrameNeedsWidth(moduleFrame, config)
   return BattleGroundEnemies:FrameNeedsWidth(activePoints[1], activePoints[2])
 end
 
+
 local function validateAnchor(playerType, moduleName, relativeFrame)
   local players = BattleGroundEnemies[playerType].Players
   if players then
+    
+    
     for playerName, playerButton in pairs(players) do
       local anchor = playerButton:GetAnchor(relativeFrame)
       local isDependant = BattleGroundEnemies:IsFrameDependentOnFrame(anchor, playerButton[moduleName])
       if isDependant then
+        
         BattleGroundEnemies:Information(
           "You can't anchor this module's frame to this frame because this would result in looped frame anchoring because the frame or one of the frame that this frame is dependant on are already attached to this module."
         )
@@ -232,13 +279,23 @@ local function validateAnchor(playerType, moduleName, relativeFrame)
       else
         return true
       end
+      
     end
   end
+  
+  
+  
   BattleGroundEnemies:Information(
     "There are currently no players for the selected option available. You can start the testmode to add some players. Otherwise your selected frame can't be validated and there might be frame looping issues, therefore your selected frame is not saved to avoid this issue."
   )
   return false
 end
+
+
+
+
+
+
 
 function Data.AddPositionSetting(location, moduleName, moduleFrame, playerType)
   moduleFrame = moduleFrame
@@ -322,7 +379,7 @@ function Data.AddPositionSetting(location, moduleName, moduleFrame, playerType)
               location.ActivePoints = i - 1
               BattleGroundEnemies:NotifyChange()
             end,
-            disabled = i ~= numPoints or i == 1,
+            disabled = i ~= numPoints or i == 1, 
             width = "full",
             order = 6,
           },
@@ -331,6 +388,28 @@ function Data.AddPositionSetting(location, moduleName, moduleFrame, playerType)
     end
   end
 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+  
+  
   temp.WidthGroup = {
     type = "group",
     name = L.Width,
@@ -406,6 +485,13 @@ function Data.AddPositionSetting(location, moduleName, moduleFrame, playerType)
   return temp
 end
 
+
+
+
+
+
+
+
 local CopyTable = CopyTable
 
 function Data.GetOption(location, option)
@@ -420,13 +506,16 @@ end
 function Data.SetOption(location, option, ...)
   local value
   if option.type == "color" then
-    value = { ... }
+    value = { ... } 
   else
     value = ...
   end
+  
+  
   location[option[#option]] = value
   BattleGroundEnemies:ApplyAllSettingsDebounce()
 
+  
 end
 
 function Data.AddVerticalSpacing(order)
@@ -526,10 +615,17 @@ local FontOutlines = {
   [""] = L.None,
   ["OUTLINE"] = L.Normal,
   ["THICKOUTLINE"] = L.Thick,
+  
+  
   ["MONOCHROME"] = L.Monochrome,
   ["OUTLINE, MONOCHROME"] = L.MonochromeOutline,
   ["THICKOUTLINE, MONOCHROME"] = L.MonochromeThickOutline,
 }
+
+
+
+
+
 
 function Data.AddFontShadowSettings(location, order)
   local function shadowDisabled()
@@ -628,6 +724,11 @@ function Data.AddNormalTextSettings(location, defaults, withOutline, withShadow)
 end
 
 function Data.AddCooldownSettings(location, withOutline, withVerticalAlign, withShadow)
+  
+  
+  
+  
+  
   local args = {
     FontSize = {
       type = "range",
@@ -648,6 +749,11 @@ function Data.AddCooldownSettings(location, withOutline, withVerticalAlign, with
       values = JustifyVValues,
       order = 2,
     }
+    
+    
+    
+    
+    
     args.AlignmentSpacer = {
       type = "description",
       name = " ",
@@ -860,6 +966,7 @@ local function addBracketDisabledCondition(options, isBracketDisabled)
     local hasCondition = type(disabled) == "function" or disabled == false
     if hasCondition or option.args then
       option = CopyTable(option, true)
+      
       if type(disabled) == "function" then
         option.disabled = function(info)
           return isBracketDisabled() or disabled(info)
@@ -892,12 +999,17 @@ local function addEnemyAndAllySettings(self, mainFrame)
     set = function(option, ...)
       return Data.SetOption(location, option, ...)
     end,
+    
     order = 1,
     args = {
       Enabled = {
         type = "toggle",
         name = ENABLE,
         order = 1,
+        
+        
+        
+        
         confirm = function()
           return L.ReloadRequired
         end,
@@ -913,6 +1025,11 @@ local function addEnemyAndAllySettings(self, mainFrame)
         get = function(option)
           return Data.GetOption(location, option)
         end,
+        
+        
+        
+        
+        
         confirm = function()
           return L.ReloadRequired
         end,
@@ -1015,6 +1132,12 @@ local function addEnemyAndAllySettings(self, mainFrame)
             disabled = function()
               return not location.RangeIndicator_Enabled
             end,
+            
+            
+            
+            
+            
+            
             values = function()
               local checkers
               if playerType == "Enemies" then
@@ -1038,6 +1161,12 @@ local function addEnemyAndAllySettings(self, mainFrame)
             disabled = function()
               return not location.RangeIndicator_Enabled
             end,
+            
+            
+            
+            
+            
+            
             values = function()
               local checkers
               if playerType == "Enemies" then
@@ -1089,6 +1218,7 @@ local function addEnemyAndAllySettings(self, mainFrame)
         name = KEY_BINDINGS,
         desc = L.KeybindSettings_Desc .. " " .. L.NotAvailableInCombat,
         disabled = InCombatLockdown,
+        
         order = 8,
         args = {
           Reset = {
@@ -1218,6 +1348,7 @@ local function addEnemyAndAllySettings(self, mainFrame)
   if BattleGroundEnemies.db.profile[playerType].CustomPlayerCountConfigsEnabled then
     isCustomProfileEnabled = true
     thisPlayerCountConfigs = customPlayerCountConfigs
+    
 
     for i = 1, #customPlayerCountConfigs do
       table.insert(allDbLocations, customPlayerCountConfigs[i])
@@ -1292,6 +1423,7 @@ local function addEnemyAndAllySettings(self, mainFrame)
           type = "toggle",
           name = ENABLE,
           order = 1,
+          
           confirm = function()
             return L.ReloadRequired
           end,
@@ -1300,6 +1432,7 @@ local function addEnemyAndAllySettings(self, mainFrame)
             ReloadUI()
           end,
         },
+        
         CopySettings = {
           type = "select",
           name = L.CopySettings,
@@ -1329,6 +1462,11 @@ local function addEnemyAndAllySettings(self, mainFrame)
           get = function()
             return ""
           end,
+          
+          
+          
+          
+          
           set = function(option, value)
             overWriteSettigsKeepPlayerCount(
               thisPlayerCountConfigs,
@@ -1451,6 +1589,7 @@ local function addEnemyAndAllySettings(self, mainFrame)
           type = "group",
           name = L.MainFrameSettings,
           desc = L.MainFrameSettings_Desc:format(L[playerType == "Enemies" and "enemies" or "allies"]),
+          
           order = 6,
           args = {
             Position = {
@@ -1498,6 +1637,7 @@ local function addEnemyAndAllySettings(self, mainFrame)
         ButtonSettings = {
           type = "group",
           name = L.Button,
+          
           order = 7,
           args = {
             Reset = {
@@ -1714,9 +1854,13 @@ function BattleGroundEnemies:SetupOptions()
             max = 40,
             step = 1,
             get = function()
+              
+              
               return self.Testmode.PlayerCountTestmode
             end,
             set = function(option, value)
+              
+              
               self:TestModePlayerCountChanged(value)
             end,
             order = 1,
@@ -1742,7 +1886,39 @@ function BattleGroundEnemies:SetupOptions()
             func = self.ToggleTestmodeOnUpdate,
             order = 3,
           },
+          
+          
+          
+          
+          
+          
+          
+          
 
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+
+          
+          
+          
         },
       },
       GeneralSettings = {
@@ -2071,11 +2247,86 @@ function BattleGroundEnemies:SetupOptions()
         args = addEnemyAndAllySettings(self, self.Allies),
       },
 
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
     },
   }
 
   AceConfigRegistry:RegisterOptionsTable("BattleGroundEnemiesFixed", self.options)
 
+  
   self.options.args.profiles = CreateProfileOptions(self.db)
   self.options.args.profiles.order = 7
   self.options.args.profiles.disabled = InCombatLockdown

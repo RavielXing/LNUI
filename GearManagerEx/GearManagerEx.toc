@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r GearManagerEx
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 一键换装
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 一鍵換裝

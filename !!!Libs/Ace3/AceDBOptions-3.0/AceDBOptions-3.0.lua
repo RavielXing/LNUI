@@ -1,14 +1,24 @@
+
+
+
+
 local ACEDBO_MAJOR, ACEDBO_MINOR = "AceDBOptions-3.0", 17
 local AceDBOptions = LibStub:NewLibrary(ACEDBO_MAJOR, ACEDBO_MINOR)
 
-if not AceDBOptions then return end
+if not AceDBOptions then return end 
+
 
 local pairs, next = pairs, next
+
 
 local UnitClass = UnitClass
 
 AceDBOptions.optionTables = AceDBOptions.optionTables or {}
 AceDBOptions.handlers = AceDBOptions.handlers or {}
+
+
+
+
 
 local L = {
 	choose = "Existing Profiles",
@@ -228,9 +238,16 @@ end
 local defaultProfiles
 local tmpprofiles = {}
 
+
+
+
+
+
+
 local function getProfileList(db, common, nocurrent)
 	local profiles = {}
 
+	
 	local currentProfile = db:GetCurrentProfile()
 	for i,v in pairs(db:GetProfiles(tmpprofiles)) do
 		if not (nocurrent and v == currentProfile) then
@@ -238,6 +255,7 @@ local function getProfileList(db, common, nocurrent)
 		end
 	end
 
+	
 	for k,v in pairs(defaultProfiles) do
 		if (common or profiles[k]) and not (nocurrent and k == currentProfile) then
 			profiles[k] = v
@@ -247,19 +265,36 @@ local function getProfileList(db, common, nocurrent)
 	return profiles
 end
 
+
+
+
+
 local OptionsHandlerPrototype = {}
+
 
 function OptionsHandlerPrototype:Reset()
 	self.db:ResetProfile()
 end
 
+
 function OptionsHandlerPrototype:SetProfile(info, value)
 	self.db:SetProfile(value)
 end
 
+
 function OptionsHandlerPrototype:GetCurrentProfile()
 	return self.db:GetCurrentProfile()
 end
+
+
+
+
+
+
+
+
+
+
 
 function OptionsHandlerPrototype:ListProfiles(info)
 	local arg = info.arg
@@ -268,7 +303,7 @@ function OptionsHandlerPrototype:ListProfiles(info)
 		profiles = getProfileList(self.db, true, nil)
 	elseif arg == "nocurrent" then
 		profiles = getProfileList(self.db, nil, true)
-	elseif arg == "both" then
+	elseif arg == "both" then 
 		profiles = getProfileList(self.db, (not self.noDefaultProfiles) and true, true)
 	else
 		profiles = getProfileList(self.db)
@@ -282,13 +317,16 @@ function OptionsHandlerPrototype:HasNoProfiles(info)
 	return ((not next(profiles)) and true or false)
 end
 
+
 function OptionsHandlerPrototype:CopyProfile(info, value)
 	self.db:CopyProfile(value)
 end
 
+
 function OptionsHandlerPrototype:DeleteProfile(info, value)
 	self.db:DeleteProfile(value)
 end
+
 
 local function generateDefaultProfiles(db)
 	defaultProfiles = {
@@ -298,6 +336,7 @@ local function generateDefaultProfiles(db)
 		[db.keys.class] = UnitClass("player")
 	}
 end
+
 
 local function getOptionsHandler(db, noDefaultProfiles)
 	if not defaultProfiles then
@@ -313,6 +352,9 @@ local function getOptionsHandler(db, noDefaultProfiles)
 	AceDBOptions.handlers[db] = handler
 	return handler
 end
+
+
+
 
 local strlenutf8 = strlenutf8
 local optionsTable = {
@@ -410,6 +452,12 @@ local optionsTable = {
 	},
 }
 
+
+
+
+
+
+
 function AceDBOptions:GetOptionsTable(db, noDefaultProfiles)
 	local tbl = AceDBOptions.optionTables[db] or {
 			type = "group",
@@ -423,6 +471,7 @@ function AceDBOptions:GetOptionsTable(db, noDefaultProfiles)
 	AceDBOptions.optionTables[db] = tbl
 	return tbl
 end
+
 
 for db,tbl in pairs(AceDBOptions.optionTables) do
 	tbl.handler = getOptionsHandler(db)

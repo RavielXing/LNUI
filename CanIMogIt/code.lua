@@ -201,7 +201,7 @@ CanIMogIt.Utils = {}
 
 function CanIMogIt.Utils.pairsByKeys (t, f)
 
-    -- Why is it not a built in function? ¯\_(ツ)_/¯
+    
     local a = {}
     for n in pairs(t) do table.insert(a, n) end
         table.sort(a, f)
@@ -225,7 +225,7 @@ end
 
 function CanIMogIt.Utils.spairs(t, order)
 
-    -- Again, why is this not a built in function? ¯\_(ツ)_/¯
+    
 
     local keys = {}
     for k in pairs(t) do keys[#keys+1] = k end
@@ -267,7 +267,7 @@ end
 
 function CanIMogIt.Utils.tablelength(T)
 
-    -- ¯\_(ツ)_/¯
+    
     local count = 0
     for _ in pairs(T) do count = count + 1 end
     return count
@@ -440,14 +440,14 @@ function CanIMogIt.GetVariantSetsTexts(variantSets)
 end
 
 function CanIMogIt:CalculateSetsVariantText(setID)
-    --[[
-        Given a setID, calculate the sum of all known sources for this set
-        and it's variants.
+    
 
-        We are assuming that there are never more than 8 variants for a set.
-        If there are, we'll have to modify this to add a third row I guess?
-        Or maybe change it entirely. ¯\_(ツ)_/¯
-    ]]
+
+
+
+
+
+
 
     local variantSets = CanIMogIt.GetVariantSets(setID)
 

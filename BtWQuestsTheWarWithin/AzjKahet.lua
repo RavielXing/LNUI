@@ -2697,20 +2697,20 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain29,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     },
 })
 
@@ -2759,79 +2759,79 @@ BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain26)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain28)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.TempChain29)
 
---[==[@debug@
-Database:AddContinentItems(CONTINENT_ID, {
-    {
-        type = "chain",
-        id = Chain.RakUshSwarmery,
-    },
-    {
-        type = "chain",
-        id = Chain.PillarnestVosh,
-    },
-    {
-        type = "chain",
-        id = Chain.GutterWork,
-    },
-    {
-        type = "chain",
-        id = Chain.MelodyOfMadness,
-    },
-    {
-        type = "chain",
-        id = Chain.PawnsAndPuppetry,
-    },
-    {
-        type = "chain",
-        id = Chain.TheWormlands,
-    },
-    {
-        type = "chain",
-        id = Chain.HagglingWithMmarl,
-    },
-    {
-        type = "chain",
-        id = Chain.TheSecondFront,
-    },
-    {
-        type = "chain",
-        id = Chain.MrSunflowersTherapy,
-    },
-    {
-        type = "chain",
-        id = Chain.TheWildCamp,
-    },
-    {
-        type = "chain",
-        id = Chain.PillarnestOfHorrors,
-    },
-    {
-        type = "chain",
-        id = Chain.SubterfugeInSilk,
-    },
-    {
-        type = "chain",
-        id = Chain.SilkenWard,
-    },
-    {
-        type = "chain",
-        id = Chain.GrieveWeave,
-    },
-    {
-        type = "chain",
-        id = Chain.AllGoodThings,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherAlliance,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherHorde,
-    },
-    {
-        type = "chain",
-        id = Chain.OtherBoth,
-    },
-})
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

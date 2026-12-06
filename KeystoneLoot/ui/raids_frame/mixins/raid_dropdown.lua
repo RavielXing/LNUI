@@ -7,10 +7,12 @@ KeystoneLootRaidDropdownMixin = CreateFromMixins(KSLDropdownButtonMixin);
 function KeystoneLootRaidDropdownMixin:Init(raids)
     self.selectedIndex = 1;
 
+    
     local raid = raids[self.selectedIndex];
     local raidName = EJ_GetInstanceInfo(raid.journalInstanceId);
     self:SetText(raidName);
 
+    
     local function IsSelected(index)
         return self.selectedIndex == index;
     end

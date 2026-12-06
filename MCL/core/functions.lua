@@ -1,5 +1,10 @@
 local MCL, MCLcore = ...;
 
+
+
+
+
+
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetItemIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
 
@@ -14,16 +19,31 @@ MCLcore.overviewFrames = {}
 MCLcore.mountFrames = {}
 MCLcore.mountCheck = {}
 MCLcore.addon_name = L["MCL | Mount Collection Log"]
-MCLcore.pinnedMountsChanged = false
+MCLcore.pinnedMountsChanged = false  
+
 
 function MCL_functions:getFaction()
-
+    
+    
+    
 	if UnitFactionGroup("player") == "Alliance" then
-		return "Horde"
+		return "Horde" 
 	else
-		return "Alliance"
+		return "Alliance" 
 	end
 end
+
+
+
+
+
+
+
+
+
+
+
+
 
 local function GetMountInfoByIDChecked(mount_Id)
     local mountName, spellID, icon, _, _, _, _, isFactionSpecific, faction, _, isCollected, mountID, _ = C_MountJournal.GetMountInfoByID(mount_Id)
@@ -36,7 +56,7 @@ local function IsMountFactionSpecific(id)
     if string.sub(id, 1, 1) == "m" then
         mount_Id = string.sub(id, 2, -1)
     else
-
+        
         if MCLcore.itemToMountCache and MCLcore.itemToMountCache[id] then
             mount_Id = MCLcore.itemToMountCache[id]
         else
@@ -47,20 +67,26 @@ local function IsMountFactionSpecific(id)
         end
     end
 
+    
     local ok, faction, isFactionSpecific = pcall(GetMountInfoByIDChecked, mount_Id)
 
+    
     if not ok then
         return nil, nil
-    else
-        return faction, isFactionSpecific
     end
+    
+    local locked = MCLcore.factionLockedMounts and MCLcore.factionLockedMounts[tonumber(mount_Id)]
+    if locked ~= nil then
+        return locked, true
+    end
+    return faction, isFactionSpecific
 end
 
 MCLcore.Function.IsMountFactionSpecific = IsMountFactionSpecific
 
 function MCL_functions:resetToDefault(setting)
     if setting == nil then
-        MCL_SETTINGS = {}
+        MCL_SETTINGS = {}        
         MCL_SETTINGS.unobtainable = false
         MCL_SETTINGS.hideCollectedMounts = false
     end
@@ -125,13 +151,16 @@ if MCL_SETTINGS == nil then
     MCLcore.Function:resetToDefault()
 end
 
+
 if MCL_SETTINGS.mountsPerRow == nil then
     MCL_SETTINGS.mountsPerRow = 12
 end
 
+
 if MCL_SETTINGS.enableMountCardHover == nil then
     MCL_SETTINGS.enableMountCardHover = true
 end
+
 
 if MCL_SETTINGS.enableCollectedToast == nil then
     MCL_SETTINGS.enableCollectedToast = true
@@ -152,6 +181,7 @@ if MCL_SETTINGS.enableSectionCompleteSound == nil then
     MCL_SETTINGS.enableSectionCompleteSound = true
 end
 
+
 if MCL_SETTINGS.uiScale == nil then
     MCL_SETTINGS.uiScale = 1
 end
@@ -171,6 +201,7 @@ if MCL_SETTINGS.artStyleChosen == nil then
     MCL_SETTINGS.artStyleChosen = true --lnui
 end
 
+
 function MCL_functions:TableMounts(id, frame, section, category)
     local mount = {
         id = id,
@@ -181,8 +212,10 @@ function MCL_functions:TableMounts(id, frame, section, category)
     table.insert(MCLcore.mounts, mount)
 end
 
+
+
 function MCL_functions:ShowEditBox(text)
-    KethoEditBox_Show(text)
+    KethoEditBox_Show(text)  
 end
 function KethoEditBox_Show(text)
     if not KethoEditBox then
@@ -200,6 +233,7 @@ function KethoEditBox_Show(text)
         f:SetBackdropColor(unpack(MCL_COLORS.SURFACE_PANEL))
         f:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT_DIM", 0.8))
 
+        
         f:SetMovable(true)
         f:SetClampedToScreen(true)
         f:EnableMouse(true)
@@ -210,11 +244,13 @@ function KethoEditBox_Show(text)
         end)
         f:SetScript("OnMouseUp", f.StopMovingOrSizing)
 
+        
         local copyLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         copyLabel:SetPoint("LEFT", f, "LEFT", 10, 0)
         copyLabel:SetText(L["Ctrl+C:"])
         copyLabel:SetTextColor(unpack(MCL_COLORS.TEXT_MUTED))
 
+        
         local eb = CreateFrame("EditBox", "KethoEditBoxEditBox", f)
         eb:SetPoint("LEFT", copyLabel, "RIGHT", 6, 0)
         eb:SetPoint("RIGHT", f, "RIGHT", -30, 0)
@@ -223,6 +259,7 @@ function KethoEditBox_Show(text)
         eb:SetAutoFocus(false)
         eb:SetScript("OnEscapePressed", function() f:Hide() end)
 
+        
         local closeBtn = CreateFrame("Button", nil, f)
         closeBtn:SetSize(16, 16)
         closeBtn:SetPoint("RIGHT", f, "RIGHT", -6, 0)
@@ -287,15 +324,25 @@ function MCL_functions:compareLink()
         KethoEditBox_Show(L["Mount off requires a target"])
         return
     end
-
+    
     local string = "https://wow-mcl.herokuapp.com/?realma="..region.."."..realmName.."&charactera="..playerName.."&realmb="..region.."."..targetRealm.."&characterb="..targetName
-
+    
     KethoEditBox_Show(string)
 end
 
+
+
+
+
+
+
+
+
+
+
 local function SectionHasAnythingForChar(section)
     local cats = section.mounts and section.mounts.categories
-    if type(cats) ~= "table" then return true end
+    if type(cats) ~= "table" then return true end   
     local journalReady = C_MountJournal.GetNumMounts
         and (C_MountJournal.GetNumMounts() or 0) > 0
     local playerFaction = UnitFactionGroup("player")
@@ -315,29 +362,49 @@ local function SectionHasAnythingForChar(section)
             sawAny = true
         end
     end
-
+    
+    
     if sawAny then return false end
     return nil
 end
 
 function MCL_functions:initSections()
+    
+    
+    
 
     local faction = MCL_functions:getFaction()
     MCLcore.sections = {}
 
     for i, v in ipairs(MCLcore.sectionNames) do
-
+        
+        
         if v.name ~= faction and SectionHasAnythingForChar(v) ~= false then
             table.insert(MCLcore.sections, v)
         end
     end
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     local nav = MCLcore.MCL_MF_Nav
     local reusable = nav and nav.IsObjectType and nav:IsObjectType("Frame")
         and nav:GetParent() == MCLcore.MCL_MF
 
     if not reusable then
-
+        
+        
         if nav and nav.Hide then
             nav:Hide()
             nav:ClearAllPoints()
@@ -346,27 +413,38 @@ function MCL_functions:initSections()
         MCLcore.MCL_MF_Nav = MCLcore.Frames:createNavFrame(MCLcore.MCL_MF, MCLcore.L["Sections"])
     end
 
+    
     if not MCLcore.overview or not MCLcore.overview:IsObjectType("Frame") then
-
+        
         local curWidth = MCLcore.Frames:GetCurrentFrameDimensions()
         MCLcore.overview = CreateFrame("Frame", nil, MCL_mainFrame.ScrollChild, "BackdropTemplate")
-        MCLcore.overview:SetSize(curWidth - 40, 550)
-        MCLcore.overview:SetPoint("TOPLEFT", MCL_mainFrame.ScrollChild, "TOPLEFT", 10, 0)
+        MCLcore.overview:SetSize(curWidth - 40, 550)  
+        MCLcore.overview:SetPoint("TOPLEFT", MCL_mainFrame.ScrollChild, "TOPLEFT", 10, 0)  
         MCLcore.overview:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))
     end
-
+    
     MCLcore.Frames:createOverviewCategory(MCLcore.sections, MCLcore.overview)
 
-    local tabFrames, numTabs = MCLcore.Frames:SetTabs()
+    local tabFrames, numTabs = MCLcore.Frames:SetTabs() 
 
     MCLcore.sectionFrames = {}
     for i=1, numTabs do
-
+        
         if tabFrames and tabFrames[i] then
             table.insert(MCLcore.sectionFrames, tabFrames[i])
         end
-    end
+    end    
 end
+
+
+
+
+
+
+
+
+
+
 
 function MCL_functions:AuditJournal()
     local numJournal = C_MountJournal.GetNumMounts and C_MountJournal.GetNumMounts() or 0
@@ -422,9 +500,9 @@ function MCL_functions:GetCollectedMounts()
                     faction = "Horde"
                 end
             end
-            if (isFactionSpecific == false) or (isFactionSpecific == true and faction == UnitFactionGroup("player")) then
+            if (isFactionSpecific == false) or (isFactionSpecific == true and faction == UnitFactionGroup("player")) then                     
                 table.insert(mounts, mountID)
-            end
+            end   
         end
     end
 end
@@ -438,6 +516,7 @@ function MCL_functions:CreateBorder(frame, side)
 	l:SetEndPoint("TOP"..side)
     return frame
 end
+
 
 function MCL_functions:CreateFullBorder(self)
     if not self.borders then
@@ -477,7 +556,7 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
     local lastLeftClick = 0
     frame:SetScript("OnMouseDown", function(self, button)
         if button == 'RightButton' and IsAltKeyDown() and MCL_SETTINGS and MCL_SETTINGS.enableHiddenMounts then
-
+            
             MCLcore.Function:ToggleHidden(mountID, frame)
             return
         end
@@ -485,11 +564,12 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
             if button == 'LeftButton' then
                 DressUpMount(mountID)
             elseif button == 'RightButton' then
-
+                
+                
                 if not MCL_PINNED then
                     MCL_PINNED = {}
                 end
-
+                
                 local pin = false
                 local pin_count = #MCL_PINNED
                 for i=1, pin_count do
@@ -505,15 +585,17 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                     end
                     table.remove(MCL_PINNED, pin)
                     MCLcore.Function:RebuildPinnedLookup()
-
+                    
+                    
                     MCLcore.pinnedMountsChanged = true
-
+                    
+                    
                     MCLcore.Function:UpdateAllPinIcons(mountID)
 
                     if isPin then
-
+                        
                         if MCLcore.pinnedFrame then
-
+                            
                             if MCLcore.mountFrames[1] then
                                 for _, oldFrame in ipairs(MCLcore.mountFrames[1]) do
                                     if oldFrame and oldFrame:GetParent() then
@@ -522,7 +604,8 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                                     end
                                 end
                             end
-
+                            
+                            
                             local children = {MCLcore.pinnedFrame:GetChildren()}
                             for _, child in ipairs(children) do
                                 if child and child:IsObjectType("Button") and child.mountID then
@@ -530,24 +613,26 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                                     child:SetParent(nil)
                                 end
                             end
-
+                            
                             MCLcore.mountFrames[1] = {}
-
+                            
+                            
                             MCLcore.Function:CleanupInvalidPinnedMounts()
-
+                            
+                            
                             local overflow, mountFrame = MCLcore.Function:CreateMountsForCategory(MCL_PINNED, MCLcore.pinnedFrame, 30, MCLcore.pinnedTab, true, true)
                             MCLcore.mountFrames[1] = mountFrame
                         end
                     else
                         local index = 0
-
+                        
                         if not MCLcore.mountFrames[1] then
                             MCLcore.mountFrames[1] = {}
                         end
                         for k,v in pairs(MCLcore.mountFrames[1]) do
                             index = index + 1
                             if tostring(v.mountID) == tostring(mountID) then
-                                MCLcore.mountFrames[1][index]:Hide()
+                                MCLcore.mountFrames[1][index]:Hide()                                
                                 table.remove(MCLcore.mountFrames[1],  index)
                                 for kk,vv in ipairs(MCLcore.mountFrames[1]) do
                                     if kk == 1 then
@@ -557,19 +642,22 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                                         vv:SetParent(MCLcore.mountFrames[1][kk-1])
                                         vv:Show()
                                     end
-                                end
+                                end                                
                             end
                         end
-
+                        
+                        
                         if MCL_frames and MCL_frames.RefreshLayout then
-
+                            
                             local isPinnedTabActive = false
                             if MCLcore.currentlySelectedTab and MCLcore.currentlySelectedTab.section and MCLcore.currentlySelectedTab.section.name == "Pinned" then
                                 isPinnedTabActive = true
                             end
-
+                            
+                            
                             MCLcore.Frames:RefreshLayout()
-
+                            
+                            
                             if isPinnedTabActive and MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.tabs then
                                 for _, tab in ipairs(MCLcore.MCL_MF_Nav.tabs) do
                                     if tab.section and tab.section.name == "Pinned" then
@@ -580,7 +668,7 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                             end
                         end
                     end
-                else
+                else	                            
                     if frame.pin then
                         frame.pin:SetAlpha(1)
                     end
@@ -595,23 +683,27 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                         MCL_PINNED[pin_count+1] = t
                     end
                     MCLcore.Function:RebuildPinnedLookup()
-
+                    
+                    
                     MCLcore.pinnedMountsChanged = true
-
+                    
                     MCLcore.Function:CreatePinnedMount(mountID, frame.category, frame.section)
-
+                    
                     MCLcore.Function:UpdateAllPinIcons(mountID)
 
+                    
                     C_Timer.After(0.1, function()
                         if MCL_frames and MCL_frames.SetTabs then
-
+                            
                             local isPinnedTabActive = false
                             if MCLcore.currentlySelectedTab and MCLcore.currentlySelectedTab.section and MCLcore.currentlySelectedTab.section.name == "Pinned" then
                                 isPinnedTabActive = true
                             end
-
+                            
+                            
                             MCLcore.Frames:SetTabs()
-
+                            
+                            
                             if isPinnedTabActive and MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.tabs then
                                 for _, tab in ipairs(MCLcore.MCL_MF_Nav.tabs) do
                                     if tab.section and tab.section.name == "Pinned" then
@@ -624,10 +716,10 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                     end)
 
                 end
-            end
+            end               
         elseif button=='LeftButton' then
             if IsShiftKeyDown() then
-
+                
                 if itemLink and ChatEdit_GetActiveWindow() then
                     ChatEdit_InsertLink(itemLink)
                 elseif spellID then
@@ -637,7 +729,7 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                     end
                 end
             else
-
+                
                 local now = GetTime()
                 if (now - lastLeftClick) < 0.3 then
                     if IsMountCollected(mountID) then
@@ -646,9 +738,9 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                     lastLeftClick = 0
                 else
                     lastLeftClick = now
-
+                    
                     if isSteadyFlight and not isPin then
-                        if frame.pop and frame.pop:IsShown() then
+                        if frame.pop and frame.pop:IsShown() then 
                             frame.pop:Hide()
                         elseif frame.pop then
                             frame.pop:Show()
@@ -657,7 +749,7 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
                 end
             end
         elseif button == 'RightButton' and not IsControlKeyDown() then
-
+            
             if MCLcore and MCLcore.MountCard then
                 local mountData = {
                     mountID = mountID,
@@ -670,13 +762,14 @@ function MCL_functions:SetMouseClickFunctionality(frame, mountID, mountName, ite
             end
         end
         if button == 'MiddleButton' then
-
+            
             if IsMountCollected(mountID) then
                 CastSpellByName(mountName);
             end
         end
     end)
 end
+
 
 local function AddOriginTooltipLine(frame, isPinned)
     if isPinned and frame.section and frame.category then
@@ -696,6 +789,21 @@ local function AddOriginTooltipLine(frame, isPinned)
     end
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function ShowItemTooltip(frame, itemId)
     local _, link = GetItemInfo(itemId)
     if link then
@@ -707,23 +815,24 @@ local function ShowItemTooltip(frame, itemId)
 end
 
 function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
-
+	
     if string.sub(id, 1, 1) == "m" then
         id = string.sub(id, 2, -1)
         local mountName, spellID, icon, _, _, _, _, isFactionSpecific, faction, _, isCollected, mountID, isSteadyFlight = C_MountJournal.GetMountInfoByID(id)
 
         frame:HookScript("OnEnter", function()
-
+            
             local function isSourceDataReady()
                 local _, description, source, _, mountTypeID, _, _, _, _ = C_MountJournal.GetMountInfoExtraByID(id)
                 return source and source ~= ""
             end
-
+            
+            
             if isSourceDataReady() then
                 GameTooltip:SetOwner(frame, "ANCHOR_TOPLEFT")
                 if (spellID) then
                     GameTooltip:SetSpellByID(spellID)
-
+                    
                     local _, description, source, _, mountTypeID, _, _, _, _ = C_MountJournal.GetMountInfoExtraByID(id)
                     GameTooltip:AddLine(source)
                     AddOriginTooltipLine(frame, pin)
@@ -731,15 +840,16 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                     frame:SetHyperlinksEnabled(true)
                 end
             else
-
-                C_MountJournal.GetMountInfoByID(id)
-
+                
+                C_MountJournal.GetMountInfoByID(id) 
+                
                 C_Timer.After(0.15, function()
-
+                    
                     if frame:IsMouseOver() then
                         local _, description, source, _, mountTypeID, _, _, _, _ = C_MountJournal.GetMountInfoExtraByID(id)
                         local sourceText = source and source ~= "" and source or nil
-
+                        
+                        
                         if not sourceText then
                             if frame.section and frame.category then
                                 if frame.section ~= "Unknown" and frame.category ~= "Unknown" then
@@ -752,7 +862,7 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                             end
                         end
                         sourceText = sourceText or L["Unknown"]
-
+                        
                         GameTooltip:SetOwner(frame, "ANCHOR_TOPLEFT")
                         if (spellID) then
                             GameTooltip:SetSpellByID(spellID)
@@ -764,7 +874,8 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                     end
                 end)
             end
-
+            
+            
             if MCLcore and MCLcore.MountCard and MCL_SETTINGS.enableMountCardHover then
                 local mountData = {
                     mountID = mountID,
@@ -773,19 +884,19 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                     category = frame.category,
                     section = frame.section
                 }
-                MCLcore.MountCard.ShowOnHover(mountData, frame, 0.2)
+                MCLcore.MountCard.ShowOnHover(mountData, frame, 0.2)  
             end
         end)
         frame:HookScript("OnLeave", function()
             GameTooltip:Hide()
-
+            
         end)
-        MCLcore.Function:SetMouseClickFunctionality(frame, mountID, mountName, itemLink, spellID, isSteadyFlight, pin)
+        MCLcore.Function:SetMouseClickFunctionality(frame, mountID, mountName, itemLink, spellID, isSteadyFlight, pin)  
     else
         local item, itemLink = GetItemInfo(id);
         if dragonriding then
             frame:HookScript("OnEnter", function()
-
+                
                 local function isDragonridingSourceReady()
                     local mountID = MCLcore.itemToMountCache and MCLcore.itemToMountCache[id] or C_MountJournal.GetMountFromItem(id)
                     if mountID then
@@ -795,11 +906,11 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                     end
                     return false, nil
                 end
-
+                
                 local isReady, mountID = isDragonridingSourceReady()
-
+                
                 if isReady then
-
+                    
                     GameTooltip:SetOwner(frame, "ANCHOR_TOPLEFT")
                     if (id) then
                         GameTooltip:SetItemByID(id)
@@ -810,25 +921,26 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                         frame:SetHyperlinksEnabled(true)
                     end
                 else
-
+                    
                     if mountID then
-                        C_MountJournal.GetMountInfoByID(mountID)
+                        C_MountJournal.GetMountInfoByID(mountID) 
                     end
-
+                    
                     C_Timer.After(0.15, function()
-
+                        
                         if frame:IsMouseOver() then
                             local retryMountID = MCLcore.itemToMountCache and MCLcore.itemToMountCache[id] or C_MountJournal.GetMountFromItem(id)
                             if retryMountID and MCLcore.itemToMountCache then MCLcore.itemToMountCache[id] = retryMountID end
                             local sourceText = nil
-
+                            
                             if retryMountID then
                                 local _, description, source, _, mountTypeID, _, _, _, _ = C_MountJournal.GetMountInfoExtraByID(retryMountID)
                                 if source and source ~= "" then
                                     sourceText = source
                                 end
                             end
-
+                            
+                            
                             if not sourceText then
                                 if frame.section and frame.category then
                                     if frame.section ~= "Unknown" and frame.category ~= "Unknown" then
@@ -840,12 +952,13 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                                     end
                                 end
                             end
-
+                            
+                            
                             if not sourceText and frame.source then
                                 sourceText = frame.source
                             end
                             sourceText = sourceText or L["Unknown"]
-
+                            
                             GameTooltip:SetOwner(frame, "ANCHOR_TOPLEFT")
                             if (id) then
                                 GameTooltip:SetItemByID(id)
@@ -857,7 +970,8 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                         end
                     end)
                 end
-
+                
+                
                 if MCLcore and MCLcore.MountCard and MCL_SETTINGS.enableMountCardHover then
                     local mountData = {
                         mountID = id,
@@ -866,23 +980,24 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                         category = frame.category,
                         section = frame.section
                     }
-                    MCLcore.MountCard.ShowOnHover(mountData, frame, 0.2)
+                    MCLcore.MountCard.ShowOnHover(mountData, frame, 0.2)  
                 end
             end)
             frame:HookScript("OnLeave", function()
                 GameTooltip:Hide()
-
+                
             end)
 
         else
             local mountID = (MCLcore.itemToMountCache and MCLcore.itemToMountCache[id]) or C_MountJournal.GetMountFromItem(id)
             if mountID and MCLcore.itemToMountCache then MCLcore.itemToMountCache[id] = mountID end
             local mountName, spellID, icon, _, _, _, _, isFactionSpecific, faction, _, isCollected, mountID, isSteadyFlight = C_MountJournal.GetMountInfoByID(mountID)
-
+        
+            
             if not mountID and type(id) == "number" and id < 0 then
                 local originalItemId = -id
                 local itemName, itemLink = GetItemInfo(originalItemId)
-
+                
                 frame:HookScript("OnEnter", function()
                     GameTooltip:SetOwner(frame, "ANCHOR_TOP")
                     if itemLink then
@@ -902,16 +1017,16 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                 end)
                 return
             end
-
+            
             frame:HookScript("OnEnter", function()
-
+                
                 local function isItemMountSourceReady()
                     local _, description, source, _, mountTypeID, _, _, _, _ = C_MountJournal.GetMountInfoExtraByID(mountID)
                     return source and source ~= ""
                 end
-
+                
                 if isItemMountSourceReady() then
-
+                    
                     GameTooltip:SetOwner(frame, "ANCHOR_TOP")
                     ShowItemTooltip(frame, id)
                     local _, description, source, _, mountTypeID, _, _, _, _ = C_MountJournal.GetMountInfoExtraByID(mountID)
@@ -919,15 +1034,16 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                     AddOriginTooltipLine(frame, pin)
                     GameTooltip:Show()
                 else
-
-                    C_MountJournal.GetMountInfoByID(mountID)
-
+                    
+                    C_MountJournal.GetMountInfoByID(mountID) 
+                    
                     C_Timer.After(0.15, function()
-
+                        
                         if frame:IsMouseOver() then
                             local _, description, source, _, mountTypeID, _, _, _, _ = C_MountJournal.GetMountInfoExtraByID(mountID)
                             local sourceText = source and source ~= "" and source or nil
-
+                            
+                            
                             if not sourceText then
                                 if frame.section and frame.category then
                                     if frame.section ~= "Unknown" and frame.category ~= "Unknown" then
@@ -940,7 +1056,7 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                                 end
                             end
                             sourceText = sourceText or L["Unknown"]
-
+                            
                             GameTooltip:SetOwner(frame, "ANCHOR_TOP")
                             ShowItemTooltip(frame, id)
                             GameTooltip:AddLine(sourceText)
@@ -949,7 +1065,8 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                         end
                     end)
                 end
-
+                
+                
                 if MCLcore and MCLcore.MountCard and mountID and MCL_SETTINGS.enableMountCardHover then
                     local mountData = {
                         mountID = mountID,
@@ -958,18 +1075,19 @@ function MCL_functions:LinkMountItem(id, frame, pin, dragonriding)
                         category = frame.category,
                         section = frame.section
                     }
-                    MCLcore.MountCard.ShowOnHover(mountData, frame, 0.2)
+                    MCLcore.MountCard.ShowOnHover(mountData, frame, 0.2)  
                 end
             end)
             frame:HookScript("OnLeave", function()
                 GameTooltip:Hide()
-
+                
             end)
             MCLcore.Function:SetMouseClickFunctionality(frame, mountID, mountName, itemLink, _, isSteadyFlight, pin)
         end
     end
-
+     
 end
+
 
 function MCL_functions:CompareMountJournal()
     local mounts = {}
@@ -988,6 +1106,8 @@ function MCL_functions:CompareMountJournal()
         end
     end
 end
+
+
 
 local pinnedLookup = nil
 
@@ -1021,44 +1141,54 @@ function MCL_functions:CleanupInvalidPinnedMounts()
         MCL_PINNED = {}
         return
     end
-
+    
     local validPinnedMounts = {}
     local removedCount = 0
-
+    
     for k, v in pairs(MCL_PINNED) do
         if v and v.mountID then
             local mountId = v.mountID
             local mount_Id = nil
-
+            
+            
             if string.sub(tostring(mountId), 1, 1) == "m" then
                 mount_Id = tonumber(string.sub(tostring(mountId), 2, -1))
             else
                 mount_Id = tonumber(mountId)
             end
-
+            
+            
             if mount_Id then
                 local mountName, spellID, icon = C_MountJournal.GetMountInfoByID(mount_Id)
-
+                
                 if mountName and mountName ~= "" then
-
+                    
                     table.insert(validPinnedMounts, v)
                 else
-
+                    
                     removedCount = removedCount + 1
                 end
             else
-
+                
                 removedCount = removedCount + 1
             end
         else
-
+            
             removedCount = removedCount + 1
         end
     end
-
+    
+    
     MCL_PINNED = validPinnedMounts
     self:RebuildPinnedLookup()
 end
+
+
+
+
+
+
+
 
 local hiddenLookup = nil
 
@@ -1074,7 +1204,7 @@ function MCL_functions:RebuildHiddenLookup()
 end
 
 function MCL_functions:CheckIfHidden(mountID)
-
+    
     if not (MCL_SETTINGS and MCL_SETTINGS.enableHiddenMounts) then
         return false, nil
     end
@@ -1091,6 +1221,8 @@ function MCL_functions:CheckIfHidden(mountID)
     return false, nil
 end
 
+
+
 function MCL_functions:ToggleHidden(mountID, frame)
     if not MCL_HIDDEN then MCL_HIDDEN = {} end
     local key = "m" .. mountID
@@ -1098,7 +1230,7 @@ function MCL_functions:ToggleHidden(mountID, frame)
     if isHidden then
         table.remove(MCL_HIDDEN, idx)
     else
-
+        
         local isPinned, pIdx = self:CheckIfPinned(key)
         if isPinned and pIdx then
             table.remove(MCL_PINNED, pIdx)
@@ -1113,17 +1245,24 @@ function MCL_functions:ToggleHidden(mountID, frame)
     end
     self:RebuildHiddenLookup()
     MCLcore.hiddenMountsChanged = true
-
+    
     if self.CalculateSectionStats then self:CalculateSectionStats() end
     if MCLcore.Frames and MCLcore.Frames.RefreshLayout then
         MCLcore.Frames:RefreshLayout()
     end
 end
 
+
+
+
+
+
 function MCL_functions:SetCategoryHidden(mountIDs, sectionName, categoryName, hidden)
     if type(mountIDs) ~= "table" or #mountIDs == 0 then return 0 end
     if not MCL_HIDDEN then MCL_HIDDEN = {} end
 
+    
+    
     if hidden and MCL_SETTINGS then
         MCL_SETTINGS.enableHiddenMounts = true
     end
@@ -1133,14 +1272,15 @@ function MCL_functions:SetCategoryHidden(mountIDs, sectionName, categoryName, hi
 
     local changed = 0
     if hidden then
-
+        
+        
         local already = {}
         for _, v in pairs(MCL_HIDDEN) do
             if v and v.mountID then already[v.mountID] = true end
         end
         for key in pairs(wanted) do
             if not already[key] then
-
+                
                 local isPinned, pIdx = self:CheckIfPinned(key)
                 if isPinned and pIdx then
                     table.remove(MCL_PINNED, pIdx)
@@ -1173,6 +1313,8 @@ function MCL_functions:SetCategoryHidden(mountIDs, sectionName, categoryName, hi
     return changed
 end
 
+
+
 function MCL_functions:UnhideAll()
     local n = MCL_HIDDEN and #MCL_HIDDEN or 0
     MCL_HIDDEN = {}
@@ -1185,13 +1327,13 @@ function MCL_functions:UnhideAll()
 end
 
 function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, tab, skip_total, pin)
-
+    
     if pin and set == MCL_PINNED then
         MCLcore.Function:CleanupInvalidPinnedMounts()
-
+        
         set = MCL_PINNED
     end
-
+    
     local category = relativeFrame
     local previous_frame = relativeFrame
     local count = 0
@@ -1200,21 +1342,22 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
     local mountFrames = {}
     local val
     local mountName, spellID, icon, _, _, sourceType, _, isFactionSpecific, faction, _, isCollected, mountID, sourceText, isSteadyFlight
-    local invalidMounts = {}
+    local invalidMounts = {}  
 
     for kk,vv in pairs(set) do
         local mount_Id
-        local shouldProcessMount = true
-
+        local shouldProcessMount = true  
+        
         if pin then
             val = vv.mountID
         else
             val = vv
         end
 
+        
         if pin then
             val = vv.mountID
-
+            
             if string.sub(tostring(val), 1, 1) == "m" then
                 mount_Id = tonumber(string.sub(tostring(val), 2, -1))
             else
@@ -1224,21 +1367,21 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
             val = vv
             mount_Id = MCLcore.Function:GetMountID(val)
         end
-
+        
         if not mount_Id then
-
+            
             table.insert(invalidMounts, {id = val, context = "CreateMountsForCategory"})
             shouldProcessMount = false
         end
 
         if shouldProcessMount then
             local success = false
-
+            
             if string.sub(tostring(val), 1, 1) == "m" then
-
+                
                 mountName, spellID, icon, _, _, sourceType, _, isFactionSpecific, faction, _, isCollected, mountID, isSteadyFlight = C_MountJournal.GetMountInfoByID(mount_Id)
                 if mountName then
-
+                    
                     local _, description, source = C_MountJournal.GetMountInfoExtraByID(mount_Id)
                     sourceText = source or L["Unknown"]
                     success = true
@@ -1247,7 +1390,8 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
                     shouldProcessMount = false
                 end
             else
-
+                
+                
                 if not mount_Id then
                     if MCLcore.itemToMountCache and MCLcore.itemToMountCache[val] then
                         mount_Id = MCLcore.itemToMountCache[val]
@@ -1261,7 +1405,7 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
                 if mount_Id then
                     mountName, spellID, icon, _, _, sourceType, _, isFactionSpecific, faction, _, isCollected, mountID, isSteadyFlight = C_MountJournal.GetMountInfoByID(mount_Id)
                     if mountName then
-
+                        
                         local _, description, source = C_MountJournal.GetMountInfoExtraByID(mount_Id)
                         sourceText = source or L["Unknown"]
                         success = true
@@ -1285,21 +1429,22 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
                     faction = "Alliance"
                 end
             end
-
+            
+            
             local shouldHideCollected = false
             local factionAllowed = true
-
+            
             if not pin then
-
+                
                 shouldHideCollected = MCL_SETTINGS.hideCollectedMounts and IsMountCollected(mount_Id)
                 factionAllowed = (faction_specific == false) or (faction_specific == true and faction == UnitFactionGroup("player"))
             end
-
+            
             if not shouldHideCollected and factionAllowed then
                 local mountsPerRow = MCL_SETTINGS.mountsPerRow or 12
                 if count == mountsPerRow then
                     overflow = overflow + frame_size + 10
-                end
+                end            
                 local frame = CreateFrame("Button", nil, relativeFrame, "BackdropTemplate");
                 frame:SetWidth(frame_size);
                 frame:SetHeight(frame_size);
@@ -1317,6 +1462,7 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
                 frame.pin:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -2, -2)
                 frame.pin:SetAlpha(0)
 
+                
                 if pin and vv.category and vv.section then
                     frame.category = vv.category
                     frame.section = vv.section
@@ -1342,18 +1488,18 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
                 else
                     frame.tex:SetTexture(GetItemIcon(val))
                 end
-
+        
                 frame.tex:SetVertexColor(MCL_SHADE("TEXT_BODY", 0.3));
 
                 frame.mountID = mount_Id
-                frame.itemID = val
+                frame.itemID = val            
 
                 local pin_check = MCLcore.Function:CheckIfPinned("m"..frame.mountID)
                 if pin_check == true then
                     frame.pin:SetAlpha(1)
                 else
                     frame.pin:SetAlpha(0)
-                end
+                end              
 
                 if pin then
                     local y = 30
@@ -1361,61 +1507,74 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
                         y = 0
                     end
 
+                    
                     frame.mountName = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
                     frame.mountName:SetPoint("TOPLEFT", frame, "TOPLEFT", 46, -8)
                     frame.mountName:SetText(mountName)
-
+                    
+                    
                     frame.sectionLine = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
                     frame.sectionLine:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -30, -8)
                     frame.sectionLine:SetText(L[vv.section])
 
+                    
                     frame.categoryLine = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
                     frame.categoryLine:SetPoint("TOPRIGHT", frame.sectionLine, "BOTTOMRIGHT", 0, -2)
                     frame.categoryLine:SetText(L[vv.category])
-
+                    
+                    
                     frame.acquisitionLine = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
                     frame.acquisitionLine:SetPoint("TOPLEFT", frame.mountName, "BOTTOMLEFT", 0, -4)
                     frame.acquisitionLine:SetText(sourceText or L["Unknown"])
                     frame.acquisitionLine:SetJustifyH("LEFT")
                     frame.acquisitionLine:SetWordWrap(true)
                     frame.acquisitionLine:SetWidth(600)
-
+                    
+                    
                     frame:SetBackdrop({
                         bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
                         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
                         edgeSize = 16,
                         insets = { left = 4, right = 4, top = 4, bottom = 4 }
                     })
-
+                    
+                    
                     frame.border = frame:CreateLine(nil, "BACKGROUND", nil, 0)
                     frame.border:SetThickness(1)
                     frame.border:SetColorTexture(MCL_SHADE("BORDER_STRONG", 0.5))
                     frame.border:SetStartPoint("BOTTOMLEFT", 4, 4)
                     frame.border:SetEndPoint("BOTTOMRIGHT", -4, 4)
-
+                    
+                    
+                    
+                    
+                    
+                    
+                    
                     local rowWidth = (category and category:GetWidth() or 0) - 20
                     if rowWidth < 400 then rowWidth = 815 end
                     frame:SetWidth(rowWidth)
                     frame:SetHeight(75)
-
+                    
                     local positionRelativeTo = previous_frame
                     local isFirstFrame = (previous_frame == category)
-
+                    
                     C_Timer.After(0, function()
                         local mountNameHeight = frame.mountName:GetStringHeight()
                         local acquisitionHeight = frame.acquisitionLine:GetStringHeight()
-
+                        
                         local contentHeight = 8 + mountNameHeight + 4 + acquisitionHeight + 20
                         local finalHeight = math.max(contentHeight, 75)
                         frame:SetHeight(finalHeight)
-
+                        
                         if isFirstFrame then
                             frame:SetPoint("BOTTOMLEFT", positionRelativeTo, "BOTTOMLEFT", 10, -finalHeight + 20)
                         else
                             frame:SetPoint("BOTTOMLEFT", positionRelativeTo, "BOTTOMLEFT", 0, -finalHeight - 10)
                         end
                     end)
-
+                    
+                    
                     if IsMountCollected(mount_Id) then
                         frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUCCESS))
                         frame:SetBackdropColor(MCL_SHADE("SURFACE_SUCCESS", 0.15))
@@ -1430,14 +1589,15 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
 
                     frame.pin:SetSize(20, 20)
                     frame.pin:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -8)
-
+                    
+                    
                     frame:SetScript("OnEnter", function(self)
                         self:SetBackdropColor(MCL_SHADE("HIGHLIGHT_WHITE", 0.1))
                         if self.mountName then
                             self.mountName:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
                         end
                     end)
-
+                    
                     frame:SetScript("OnLeave", function(self)
                         if IsMountCollected(mount_Id) then
                             self:SetBackdropColor(MCL_SHADE("SURFACE_SUCCESS", 0.15))
@@ -1455,13 +1615,13 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
                     previous_frame = frame
                 elseif count == (MCL_SETTINGS.mountsPerRow or 12) then
                     frame:SetPoint("BOTTOMLEFT", first_frame, "BOTTOMLEFT", 0, -overflow);
-                    count = 0
+                    count = 0           
                 elseif relativeFrame == category then
                     frame:SetPoint("BOTTOMLEFT", category, "BOTTOMLEFT", 10, -35);
                     first_frame = frame
                 else
                     frame:SetPoint("RIGHT", relativeFrame, "RIGHT", frame_size+10, 0);
-                end
+                end          
 
                 MCLcore.Function:LinkMountItem(val, frame, pin)
 
@@ -1474,47 +1634,53 @@ function MCL_functions:CreateMountsForCategory(set, relativeFrame, frame_size, t
                     end
                 end
                 table.insert(mountFrames, frame)
-            end
-        end
+            end  
+        end  
     end
-
+        
     return overflow, mountFrames
 end
+
 
 function MCL_functions:CreatePinnedMount(mount_Id, category, section)
 
     local frame_size = 30
     local mountFrames = {}
-
+    
+    
     if not MCLcore.mountFrames[1] then
         MCLcore.mountFrames[1] = {}
     end
-
+    
     local total_pinned = #MCLcore.mountFrames[1]
     if total_pinned == 0 then
-
+        
         if not MCL_PINNED then
             MCL_PINNED = {}
         end
-
+        
+        
         MCLcore.Function:CleanupInvalidPinnedMounts()
-
+        
         local overflow, mountFrame = MCLcore.Function:CreateMountsForCategory(MCL_PINNED, MCLcore.pinnedFrame, 30, MCLcore.pinnedTab, true, true)
         MCLcore.mountFrames[1] = mountFrame
     else
         local relativeFrame = MCLcore.mountFrames[1][total_pinned]
 
         local mountName, spellID, icon, _, _, sourceType, _, isFactionSpecific, faction, _, isCollected, mountID, _ = C_MountJournal.GetMountInfoByID(mount_Id)
-
+        
+        
         local _, _, sourceText = C_MountJournal.GetMountInfoExtraByID(mount_Id)
         sourceText = sourceText or L["Unknown"]
 
+        
         local frame = CreateFrame("Button", nil, MCLcore.pinnedFrame, "BackdropTemplate");
         frame:SetWidth(frame_size);
         frame:SetHeight(frame_size);
         frame:SetBackdrop({
-
-            bgFile = [[Interface\Buttons\WHITE8x8]],
+            
+            
+            bgFile = [[Interface\Buttons\WHITE8x8]],    
         })
 
         frame.pin = frame:CreateTexture(nil, "OVERLAY")
@@ -1524,97 +1690,110 @@ function MCL_functions:CreatePinnedMount(mount_Id, category, section)
         frame.pin:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -2, -2)
         frame.pin:SetAlpha(1)
 
+        
         frame.tex = frame:CreateTexture()
         frame.tex:SetSize(frame_size, frame_size)
-        frame.tex:SetPoint("LEFT", frame, "LEFT", 8, 0)
+        frame.tex:SetPoint("LEFT", frame, "LEFT", 8, 0)  
         local mountName, spellID, icon, _, _, _, _, isFactionSpecific, faction, _, isCollected, mountID, _ = C_MountJournal.GetMountInfoByID(mount_Id)
         frame.tex:SetTexture(icon)
 
-        frame.tex:SetVertexColor(MCL_SHADE("TEXT_BODY", 0.3));
+        frame.tex:SetVertexColor(MCL_SHADE("TEXT_BODY", 0.3));        
 
         frame.category = category
         frame.section = section
 
+        
         frame.mountName = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-        frame.mountName:SetPoint("TOPLEFT", frame, "TOPLEFT", 46, -8)
+        frame.mountName:SetPoint("TOPLEFT", frame, "TOPLEFT", 46, -8)  
         frame.mountName:SetText(mountName)
-
+        
+        
         frame.sectionLine = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        frame.sectionLine:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -30, -8)
+        frame.sectionLine:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -30, -8)  
         frame.sectionLine:SetText(L[section])
 
+        
         frame.categoryLine = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        frame.categoryLine:SetPoint("TOPRIGHT", frame.sectionLine, "BOTTOMRIGHT", 0, -2)
+        frame.categoryLine:SetPoint("TOPRIGHT", frame.sectionLine, "BOTTOMRIGHT", 0, -2)  
         frame.categoryLine:SetText(L[category])
-
+        
+        
         frame.acquisitionLine = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         frame.acquisitionLine:SetPoint("TOPLEFT", frame.mountName, "BOTTOMLEFT", 0, -4)
-        frame.acquisitionLine:SetText(sourceText or L["Unknown"])
+        frame.acquisitionLine:SetText(sourceText or L["Unknown"])  
         frame.acquisitionLine:SetJustifyH("LEFT")
-        frame.acquisitionLine:SetWordWrap(true)
-        frame.acquisitionLine:SetWidth(600)
+        frame.acquisitionLine:SetWordWrap(true)  
+        frame.acquisitionLine:SetWidth(600)  
 
+        
         frame:SetBackdrop({
             bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
             edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
             edgeSize = 16,
             insets = { left = 4, right = 4, top = 4, bottom = 4 }
         })
-
+        
+        
         frame.border = frame:CreateLine(nil, "BACKGROUND", nil, 0)
         frame.border:SetThickness(1)
         frame.border:SetColorTexture(MCL_SHADE("BORDER_STRONG", 0.5))
         frame.border:SetStartPoint("BOTTOMLEFT", 4, 4)
         frame.border:SetEndPoint("BOTTOMRIGHT", -4, 4)
-
-        frame:SetWidth(800)
-
-        frame:SetHeight(75)
-
+        
+        frame:SetWidth(800)  
+        
+        
+        frame:SetHeight(75)  
+        
+        
         C_Timer.After(0, function()
-
+            
             local mountNameHeight = frame.mountName:GetStringHeight()
             local acquisitionHeight = frame.acquisitionLine:GetStringHeight()
-
-            local contentHeight = 8 +
-                                mountNameHeight + 4 +
-                                acquisitionHeight +
-                                20
-
-            local finalHeight = math.max(contentHeight, 75)
-
+            
+            local contentHeight = 8 + 
+                                mountNameHeight + 4 + 
+                                acquisitionHeight + 
+                                20  
+            
+            local finalHeight = math.max(contentHeight, 75)  
+            
             frame:SetHeight(finalHeight)
-
-            frame:SetPoint("BOTTOMLEFT", relativeFrame, "BOTTOMLEFT", 0, -finalHeight - 10)
+            
+            
+            frame:SetPoint("BOTTOMLEFT", relativeFrame, "BOTTOMLEFT", 0, -finalHeight - 10)  
         end)
-
+        
+        
         if IsMountCollected(mount_Id) then
-
-            frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUCCESS))
-            frame:SetBackdropColor(MCL_SHADE("SURFACE_SUCCESS", 0.15))
-            frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_NONE))
-            frame.mountName:SetTextColor(unpack(MCLcore.C.COLORS.STATUS_HIGH))
+            
+            frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUCCESS))  
+            frame:SetBackdropColor(MCL_SHADE("SURFACE_SUCCESS", 0.15))       
+            frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_NONE))          
+            frame.mountName:SetTextColor(unpack(MCLcore.C.COLORS.STATUS_HIGH))         
         else
-
-            frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_DANGER))
-            frame:SetBackdropColor(MCL_SHADE("SURFACE_DANGER", 0.15))
-            frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_DIM))
-            frame.mountName:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
+            
+            frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_DANGER))  
+            frame:SetBackdropColor(MCL_SHADE("SURFACE_DANGER", 0.15))     
+            frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_DIM))      
+            frame.mountName:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))       
         end
 
-        frame.pin:SetSize(20, 20)
+        
+        frame.pin:SetSize(20, 20)  
         frame.pin:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -8)
         frame.pin:SetAlpha(0)
 
+        
         frame:SetScript("OnEnter", function(self)
-            self:SetBackdropColor(MCL_SHADE("HIGHLIGHT_WHITE", 0.1))
+            self:SetBackdropColor(MCL_SHADE("HIGHLIGHT_WHITE", 0.1))  
             if self.mountName then
-                self.mountName:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
+                self.mountName:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))  
             end
         end)
-
+        
         frame:SetScript("OnLeave", function(self)
-
+            
             if IsMountCollected(mount_Id) then
                 self:SetBackdropColor(MCL_SHADE("SURFACE_SUCCESS", 0.15))
                 if self.mountName then
@@ -1633,46 +1812,51 @@ function MCL_functions:CreatePinnedMount(mount_Id, category, section)
         MCLcore.Function:LinkMountItem("m"..tostring(mount_Id), frame, true)
 
         table.insert(MCLcore.mountFrames[1], frame)
-
+  
     end
 end
 
+
 function MCL_functions:ForceLoadMountData(itemId)
-
+    
     local itemName, itemLink = GetItemInfo(itemId)
-
+    
+    
     if not itemName then
-
+        
         C_Item.RequestLoadItemDataByID(itemId)
-
+        
         C_Timer.After(0.1, function()
             local retryItemName = GetItemInfo(itemId)
             if retryItemName then
-
+                
                 C_MountJournal.GetMountFromItem(itemId)
             end
         end)
         return false, "Item data not cached yet"
     end
-
+    
+    
     local mountId = C_MountJournal.GetMountFromItem(itemId)
-
+    
     if not mountId then
-
+        
+        
         return false, "No mount associated with item"
     end
-
+    
+    
     local mountName, spellID, icon = C_MountJournal.GetMountInfoByID(mountId)
-
+    
     if not mountName then
-
+        
         C_MountJournal.ClearSearchFilters()
         C_Timer.After(0.1, function()
             local retryMountName = C_MountJournal.GetMountInfoByID(mountId)
         end)
         return false, "Mount data not available yet"
     end
-
+    
     return true, {
         mountId = mountId,
         mountName = mountName,
@@ -1683,40 +1867,42 @@ function MCL_functions:ForceLoadMountData(itemId)
     }
 end
 
+
 function MCL_functions:GetMountIDWithForceLoad(id)
     local mount_Id
     local inputType = type(id)
     local isStringWithM = (inputType == "string" and string.sub(tostring(id), 1, 1) == "m")
     local isNumber = (inputType == "number")
-
+    
     if isStringWithM then
         mount_Id = tonumber(string.sub(tostring(id), 2, -1))
     elseif isNumber and id > 100000 then
-
+        
         local success, result = MCLcore.Function:ForceLoadMountData(id)
         if success then
             mount_Id = result.mountId
         else
-
+            
             mount_Id = C_MountJournal.GetMountFromItem(id)
         end
     elseif isNumber and id < 10000 then
-
+        
+        
         local mountName = C_MountJournal.GetMountInfoByID(id)
         if mountName then
             mount_Id = id
         else
-
+            
             local success, result = MCLcore.Function:ForceLoadMountData(id)
             if success then
                 mount_Id = result.mountId
             else
-
+                
                 mount_Id = C_MountJournal.GetMountFromItem(id)
             end
         end
     else
-
+        
         local success, result = MCLcore.Function:ForceLoadMountData(id)
         if success then
             mount_Id = result.mountId
@@ -1724,13 +1910,15 @@ function MCL_functions:GetMountIDWithForceLoad(id)
             mount_Id = C_MountJournal.GetMountFromItem(id)
         end
     end
-
+    
     return mount_Id
 end
 
-function MCL_functions:GetMountID(id)
-    local problematicItemIds = {8563, 8595}
 
+function MCL_functions:GetMountID(id)
+    local problematicItemIds = {8563, 8595}  
+    
+    
     if type(id) == "number" then
         for _, problematicId in ipairs(problematicItemIds) do
             if id == problematicId then
@@ -1738,13 +1926,21 @@ function MCL_functions:GetMountID(id)
                 if mount_Id then
                     return mount_Id
                 else
-
+                    
+                    
+                    
                     return -id
                 end
             end
         end
     end
-
+    
+    
+    
+    
+    
+    
+    
     local mount_Id
     local inputType = type(id)
     local isStringWithM = (inputType == "string" and string.sub(tostring(id), 1, 1) == "m")
@@ -1754,22 +1950,31 @@ function MCL_functions:GetMountID(id)
     end
 
     if inputType == "number" then
-
+        
+        
+        
+        
+        
+        
         if MCLcore.itemToMountCache and MCLcore.itemToMountCache[id] then
             return MCLcore.itemToMountCache[id]
         end
-
+        
+        
+        
         if MCLcore.MountCache then
             local name = MCLcore.MountCache:GetMountInfo(id)
             if name then return id end
 
+            
             mount_Id = MCLcore.MountCache:GetMountFromItem(id)
 
+            
             if not mount_Id or mount_Id == 0 then
                 mount_Id = MCLcore.MountCache:GetMountFromSpell(id)
             end
         else
-
+            
             local ok, mountName = pcall(C_MountJournal.GetMountInfoByID, id)
             if ok and mountName then return id end
 
@@ -1779,12 +1984,13 @@ function MCL_functions:GetMountID(id)
                 mount_Id = C_MountJournal.GetMountFromSpell(id)
             end
         end
-
+        
+        
         if mount_Id and mount_Id ~= 0 and MCLcore.itemToMountCache then
             MCLcore.itemToMountCache[id] = mount_Id
         end
     else
-
+        
         if MCLcore.MountCache then
             mount_Id = MCLcore.MountCache:GetMountFromItem(id)
         else
@@ -1795,8 +2001,10 @@ function MCL_functions:GetMountID(id)
     return mount_Id
 end
 
-function MCL_functions:IsMountCollected(id)
 
+
+function MCL_functions:IsMountCollected(id)
+    
     local numericId = tonumber(id)
     if numericId and numericId < 0 then
         return false
@@ -1804,11 +2012,11 @@ function MCL_functions:IsMountCollected(id)
     if not id or id == 0 then
         return false
     end
-
+    
     if MCLcore.MountCache then
         return MCLcore.MountCache:IsMountCollected(id)
     end
-
+    
     local success, mountName, spellID, icon, _, _, _, _, isFactionSpecific, faction, _, isCollected, mountID = pcall(C_MountJournal.GetMountInfoByID, id)
     if not success or not mountName then
         return false
@@ -1816,9 +2024,11 @@ function MCL_functions:IsMountCollected(id)
     return isCollected or false
 end
 
+
 function IsMountCollected(id)
     return MCLcore.Function:IsMountCollected(id)
 end
+
 
 function MCL_functions:UpdateBackground(frame)
     local pinned, pin = MCLcore.Function:CheckIfPinned("m"..tostring(frame.mountID))
@@ -1830,33 +2040,37 @@ function MCL_functions:UpdateBackground(frame)
     frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_NONE))
 end
 
+
 function UpdateBackground(frame)
     return MCLcore.Function:UpdateBackground(frame)
 end
+
+
 
 function MCL_functions:UpdateProgressBar(frame, total, collected)
     if MCLcore.Widgets then
         return MCLcore.Widgets:UpdateProgressBar(frame, total, collected)
     end
-
+    
     return UpdateProgressBar(frame, total, collected)
 end
+
 
 function UpdateProgressBar(frame, total, collected)
     if not frame then
         return
-    end
-
+    end    
+    
     if total == nil and collected == nil then
         return frame
     else
         if total == 0 then
-
+            
             if MCLcore.Anim then MCLcore.Anim:Cancel(frame, "barvalue") end
             frame.val = nil
             frame:SetValue(0)
             frame.Text:SetText("0/0 (0%)")
-            frame:SetStatusBarColor(0.3, 0.3, 0.3)
+            frame:SetStatusBarColor(0.3, 0.3, 0.3)  
             return frame
         end
         local previousPct = frame.val
@@ -1866,6 +2080,8 @@ function UpdateProgressBar(frame, total, collected)
         frame.Text:SetText(collected.."/"..total.." ("..math.floor(pct).."%)")
         frame.val = pct
 
+        
+        
         if MCLcore.Anim and previousPct ~= nil and MCLcore.Anim:CanAnimateBar(frame) then
             MCLcore.Anim:BarTo(frame, pct)
             if pct > previousPct + 0.01 then
@@ -1876,35 +2092,36 @@ function UpdateProgressBar(frame, total, collected)
             frame:SetValue(pct)
         end
     end
-
+    
     if frame.val == nil then
         return frame
     end
-
+    
     if not MCL_SETTINGS or not MCL_SETTINGS.progressColors then
-
+        
         if frame.val < 33 then
-            frame:SetStatusBarColor(1, 0, 0)
+            frame:SetStatusBarColor(1, 0, 0) 
         elseif frame.val < 66 then
-            frame:SetStatusBarColor(1, 0.65, 0)
+            frame:SetStatusBarColor(1, 0.65, 0) 
         elseif frame.val < 100 then
-            frame:SetStatusBarColor(0, 1, 0)
+            frame:SetStatusBarColor(0, 1, 0) 
         else
-            frame:SetStatusBarColor(0, 0.5, 1)
+            frame:SetStatusBarColor(0, 0.5, 1) 
         end
         return frame
     end
-
+    
     if frame.val < 33 then
-        frame:SetStatusBarColor(MCL_SETTINGS.progressColors.low.r, MCL_SETTINGS.progressColors.low.g, MCL_SETTINGS.progressColors.low.b)
+        frame:SetStatusBarColor(MCL_SETTINGS.progressColors.low.r, MCL_SETTINGS.progressColors.low.g, MCL_SETTINGS.progressColors.low.b) 
     elseif frame.val < 66 then
-        frame:SetStatusBarColor(MCL_SETTINGS.progressColors.medium.r, MCL_SETTINGS.progressColors.medium.g, MCL_SETTINGS.progressColors.medium.b)
+        frame:SetStatusBarColor(MCL_SETTINGS.progressColors.medium.r, MCL_SETTINGS.progressColors.medium.g, MCL_SETTINGS.progressColors.medium.b) 
     elseif frame.val < 100 then
-        frame:SetStatusBarColor(MCL_SETTINGS.progressColors.high.r, MCL_SETTINGS.progressColors.high.g, MCL_SETTINGS.progressColors.high.b)
+        frame:SetStatusBarColor(MCL_SETTINGS.progressColors.high.r, MCL_SETTINGS.progressColors.high.g, MCL_SETTINGS.progressColors.high.b) 
     elseif frame.val == 100 then
-        frame:SetStatusBarColor(MCL_SETTINGS.progressColors.complete.r, MCL_SETTINGS.progressColors.complete.g, MCL_SETTINGS.progressColors.complete.b)
+        frame:SetStatusBarColor(MCL_SETTINGS.progressColors.complete.r, MCL_SETTINGS.progressColors.complete.g, MCL_SETTINGS.progressColors.complete.b) 
     end
-
+    
+    
     local textureToUse
     if MCLcore.Widgets then
         textureToUse = MCLcore.Widgets:GetStatusBarTexture()
@@ -1917,20 +2134,22 @@ function UpdateProgressBar(frame, total, collected)
             end
         end
     end
-
+    
+    
     frame:SetStatusBarTexture(textureToUse)
     local texture = frame:GetStatusBarTexture()
     if texture then
         texture:SetHorizTile(false)
         texture:SetVertTile(false)
     end
-
+    
     return frame
 end
 
 function MCL_functions:UpdateProgressBarColor(frame)
 	frame:SetStatusBarColor(0, 0.5, 0.9)
 end
+
 
 function UpdateProgressBarColor(frame)
 	return MCLcore.Function:UpdateProgressBarColor(frame)
@@ -1945,14 +2164,14 @@ end
 local function IsMountPinned(id)
     for k,v in pairs(MCLcore.mountFrames[1]) do
         if v.mountID == id then
-            return true
+            return true 
         end
     end
 end
 
 local function UpdatePin(frame)
     if not frame.pin then
-        return
+        return  
     end
     local pinned, pin = MCLcore.Function:CheckIfPinned("m"..tostring(frame.mountID))
     if pinned == true then
@@ -1960,7 +2179,8 @@ local function UpdatePin(frame)
     else
         frame.pin:SetAlpha(0)
     end
-end
+end   
+
 
 function MCL_functions:UpdateCollection()
     clearOverviewStats()
@@ -1970,6 +2190,7 @@ function MCL_functions:UpdateCollection()
     MCLcore.total = 0
     MCLcore.collected = 0
 
+    
     for k, v in pairs(MCLcore.mounts) do
         local mountID = v.id
         MCLcore.total = MCLcore.total + 1
@@ -1977,13 +2198,15 @@ function MCL_functions:UpdateCollection()
             table.insert(MCLcore.mountCheck, mountID)
             UpdateBackground(v.frame)
             MCLcore.collected = MCLcore.collected + 1
-
+            
+            
             UpdatePin(v.frame)
         else
             UpdatePin(v.frame)
         end
     end
 
+    
     for k, v in pairs(MCLcore.stats) do
         local section_total = 0
         local section_collected = 0
@@ -2003,7 +2226,7 @@ function MCL_functions:UpdateCollection()
                             if string.sub(vvv, 1, 1) == "m" then
                                 mountID = tonumber(string.sub(vvv, 2, -1))
                             else
-
+                                
                                 if MCLcore.itemToMountCache and MCLcore.itemToMountCache[vvv] then
                                     mountID = MCLcore.itemToMountCache[vvv]
                                 else
@@ -2016,7 +2239,7 @@ function MCL_functions:UpdateCollection()
                             if mountID then
                                 local isCollected = IsMountCollected(mountID)
                                 if isCollected == nil then
-                                    C_Item.RequestLoadItemDataByID(vvv)
+                                    C_Item.RequestLoadItemDataByID(vvv) 
                                 end
                                 total = total + 1
                                 if isCollected then
@@ -2050,10 +2273,12 @@ function MCL_functions:UpdateCollection()
         end
     end
 
+    
     if MCLcore.total < 0 then
         MCLcore.total = 0
     end
-
+    
+    
     if MCLcore.overview and MCLcore.overview.pBar then
         MCLcore.overview.pBar = UpdateProgressBar(MCLcore.overview.pBar, MCLcore.total, MCLcore.collected)
     end
@@ -2064,14 +2289,15 @@ function MCL_functions:updateFromSettings(setting, val)
         if setting == "texture" then
             v:SetStatusBarTexture(MCLcore.media:Fetch("statusbar", MCL_SETTINGS.statusBarTexture))
         elseif setting == "progressColor" then
-
+            
             if v.total and v.collected then
                 v = UpdateProgressBar(v, v.total, v.collected)
             end
         end
     end
     if setting == "opacity" then
-
+        
+        
         local Surface = MCLcore.C.Surface
         if MCL_mainFrame and MCL_mainFrame.SetBackdropColor then
             MCL_mainFrame:SetBackdropColor(Surface("SURFACE_1"))
@@ -2091,7 +2317,7 @@ function MCL_functions:updateFromSettings(setting, val)
                 if val == true then
                     v.frame:GetParent():Hide()
                     v.frame.unobtainable = true
-                else
+                else 
                     v.frame.unobtainable = false
                     v.frame:GetParent():Show()
                 end
@@ -2100,8 +2326,13 @@ function MCL_functions:updateFromSettings(setting, val)
     end
 end
 
+
+
+
+
 function MCL_functions:test()
 end
+
 
 local MCL_MM = LibStub("AceAddon-3.0"):NewAddon("MCL_MM", "AceConsole-3.0")
 local MCL_LDB = LibStub("LibDataBroker-1.1"):NewDataObject("MCL!", {
@@ -2113,17 +2344,20 @@ OnTooltipShow = function(tooltip)
     tooltip:AddLine(L["Mount Collection Log"], 1, 1, 1)
     tooltip:Show()
 end,
-OnClick = function(_, button)
-	MCLcore.Main:Toggle()
+OnClick = function(_, button) 
+	MCLcore.Main:Toggle() 
 end,
 })
 local icon = LibStub("LibDBIcon-1.0")
+
 
 MCLcore.minimapAddon = MCL_MM
 MCLcore.minimapIcon  = icon
 
 function MCL_MM:OnInitialize()
-
+    
+    
+    
     MCL_SETTINGS = MCL_SETTINGS or {}
 
     if not MCL_SETTINGS.minimap then
@@ -2141,6 +2375,7 @@ function MCL_MM:OnInitialize()
         MCL_SETTINGS.minimap = migrated
     end
 
+    
     self.db = { profile = { minimap = MCL_SETTINGS.minimap } }
 
     if icon and type(icon.Register) == "function" then
@@ -2161,6 +2396,7 @@ function MCL_functions:MCL_MM()
 	MCL_MM:MCL_MM()
 end
 
+
 function MCL_functions:updateFromDefaults(setting)
     MCLcore.Function:resetToDefault(setting)
     MCLcore.Function:updateFromSettings("opacity")
@@ -2171,14 +2407,14 @@ end
 
 function MCL_functions:CalculateSectionStats()
     MCLcore.stats = {}
-
+    
     for _, section in ipairs(MCLcore.sections or {}) do
         local sectionTotal = 0
         local sectionCollected = 0
-
+        
         if section.mounts and section.mounts.categories then
             for categoryName, categoryData in pairs(section.mounts.categories) do
-
+                
                 local mountList = {}
                 if categoryData.mounts then
                     for _, mount in ipairs(categoryData.mounts) do
@@ -2190,11 +2426,11 @@ function MCL_functions:CalculateSectionStats()
                         table.insert(mountList, mount)
                     end
                 end
-
+                
                 for _, mountId in ipairs(mountList) do
                     local mount_Id = MCLcore.Function:GetMountID(mountId)
                     if mount_Id then
-
+                        
                         local faction, faction_specific = MCLcore.Function.IsMountFactionSpecific(mountId)
                         local playerFaction = UnitFactionGroup("player")
                         local allowed = false
@@ -2204,7 +2440,8 @@ function MCL_functions:CalculateSectionStats()
                             if faction == 0 then faction = "Horde" elseif faction == 1 then faction = "Alliance" end
                             allowed = (faction == playerFaction)
                         end
-
+                        
+                        
                         if allowed and not MCLcore.Function:CheckIfHidden("m" .. mount_Id) then
                             sectionTotal = sectionTotal + 1
                             if IsMountCollected(mount_Id) then
@@ -2215,7 +2452,7 @@ function MCL_functions:CalculateSectionStats()
                 end
             end
         end
-
+        
         MCLcore.stats[section.name] = {
             total = sectionTotal,
             collected = sectionCollected
@@ -2223,9 +2460,11 @@ function MCL_functions:CalculateSectionStats()
     end
 end
 
+
 function MCL_functions:UpdateAllPinIcons(mountID)
     local isPinned = MCLcore.Function:CheckIfPinned("m"..mountID)
-
+    
+    
     for k, v in pairs(MCLcore.mounts) do
         if v.frame and v.frame.pin and tostring(v.id) == tostring(mountID) then
             if isPinned then
@@ -2235,7 +2474,8 @@ function MCL_functions:UpdateAllPinIcons(mountID)
             end
         end
     end
-
+    
+    
     if MCLcore.mountFrames[1] then
         for k, v in pairs(MCLcore.mountFrames[1]) do
             if v.pin and tostring(v.mountID) == tostring(mountID) then
@@ -2250,28 +2490,28 @@ function MCL_functions:UpdateAllPinIcons(mountID)
 end
 
 function MCL_functions:UpdatePinnedMountStyling(mountID)
-
+    
     if not MCLcore.mountFrames[1] then
         return
     end
-
+    
     for k, frame in pairs(MCLcore.mountFrames[1]) do
         if frame.mountID and tostring(frame.mountID) == tostring(mountID) then
             if IsMountCollected(mountID) then
-
-                frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUCCESS))
-                frame:SetBackdropColor(MCL_SHADE("SURFACE_SUCCESS", 0.15))
-                frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_NONE))
+                
+                frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUCCESS))  
+                frame:SetBackdropColor(MCL_SHADE("SURFACE_SUCCESS", 0.15))       
+                frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_NONE))          
                 if frame.mountName then
-                    frame.mountName:SetTextColor(unpack(MCLcore.C.COLORS.STATUS_HIGH))
+                    frame.mountName:SetTextColor(unpack(MCLcore.C.COLORS.STATUS_HIGH))     
                 end
             else
-
-                frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_DANGER))
-                frame:SetBackdropColor(MCL_SHADE("SURFACE_DANGER", 0.15))
-                frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_DIM))
+                
+                frame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_DANGER))  
+                frame:SetBackdropColor(MCL_SHADE("SURFACE_DANGER", 0.15))     
+                frame.tex:SetVertexColor(unpack(MCL_COLORS.TINT_DIM))      
                 if frame.mountName then
-                    frame.mountName:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
+                    frame.mountName:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))   
                 end
             end
             break
@@ -2279,11 +2519,13 @@ function MCL_functions:UpdatePinnedMountStyling(mountID)
     end
 end
 
+
 function MCL_functions:CheckAndRefreshAfterPinnedChanges(newSectionName)
-
+    
     if MCLcore.pinnedMountsChanged and newSectionName ~= "Pinned" then
-        MCLcore.pinnedMountsChanged = false
-
+        MCLcore.pinnedMountsChanged = false  
+        
+        
         C_Timer.After(0.1, function()
             if MCL_frames and MCL_frames.RefreshLayout then
                 MCL_frames:RefreshLayout()
@@ -2294,19 +2536,21 @@ function MCL_functions:CheckAndRefreshAfterPinnedChanges(newSectionName)
     end
 end
 
+
 function MCL_functions:DebugMountLoading(id, context)
     local mount_Id = nil
     local mountName = nil
     local errorInfo = {}
-
+    
+    
     errorInfo.originalId = id
     errorInfo.context = context or "Unknown"
-
+    
     if string.sub(tostring(id), 1, 1) == "m" then
         mount_Id = tonumber(string.sub(tostring(id), 2, -1))
         errorInfo.type = "Mount ID"
         errorInfo.processedId = mount_Id
-
+        
         if mount_Id then
             local success, mountName, spellID, icon = pcall(C_MountJournal.GetMountInfoByID, mount_Id)
             if success and mountName then
@@ -2322,10 +2566,11 @@ function MCL_functions:DebugMountLoading(id, context)
     else
         errorInfo.type = "Item ID"
         errorInfo.processedId = id
-
+        
+        
         local itemName = GetItemInfo(id)
         if not itemName then
-
+            
             C_Item.RequestLoadItemDataByID(id)
             C_Timer.After(0.5, function()
                 local retryItemName = GetItemInfo(id)
@@ -2336,7 +2581,7 @@ function MCL_functions:DebugMountLoading(id, context)
             errorInfo.status = "Item Not Found"
             errorInfo.error = "Item does not exist or not cached"
         else
-
+            
             mount_Id = C_MountJournal.GetMountFromItem(id)
             if mount_Id then
                 local success, mountName, spellID, icon = pcall(C_MountJournal.GetMountInfoByID, mount_Id)
@@ -2354,34 +2599,36 @@ function MCL_functions:DebugMountLoading(id, context)
             end
         end
     end
-
+    
+    
     if errorInfo.status ~= "Valid" then
-        print(string.format("|cffFF0000[MCL Debug]|r %s: %s (Original: %s, Type: %s, Context: %s)",
-            errorInfo.status,
-            errorInfo.error or "Unknown error",
-            tostring(errorInfo.originalId),
-            errorInfo.type,
+        print(string.format("|cffFF0000[MCL Debug]|r %s: %s (Original: %s, Type: %s, Context: %s)", 
+            errorInfo.status, 
+            errorInfo.error or "Unknown error", 
+            tostring(errorInfo.originalId), 
+            errorInfo.type, 
             errorInfo.context))
         return false, errorInfo
     end
-
+    
     return true, {originalId = id, mountId = mount_Id, mountName = mountName}
 end
+
 
 function MCL_functions:GetMountIDSafe(id, context)
     local success, isValid, data = pcall(function()
         return MCLcore.Function:DebugMountLoading(id, context)
     end)
-
+    
     if not success then
         print(string.format("|cffFF0000[MCL Debug]|r Critical error processing mount %s: %s", tostring(id), tostring(isValid)))
         return nil
     end
-
+    
     if isValid and data and data.mountId then
         return data.mountId
     else
-
+        
         return nil
     end
 end

@@ -16,6 +16,7 @@ function GetKSLStyle1ArrowButtonState(button)
 	return "common-dropdown-a-button-disabled";
 end
 
+
 function GetKSLStyle1ArrowButtonShadowlessState(button)
 	if button:IsEnabled() then
 		if button:IsDownOver() then

@@ -35,6 +35,7 @@ Data.Templates.IconSelectorPopupFrameTemplate = function(parent)
 	backgroundTexture:SetPoint("CENTER", 0, -1)
 	backgroundTexture:SetTexCoord(0.140625, 0.84375, 0.140625, 0.84375)
 
+
 	selectedIconButton.SelectedTexture = selectedIconButton:CreateTexture(nil, "OVERLAY")
 	selectedIconButton.SelectedTexture:SetBlendMode("ADD")
 	selectedIconButton.SelectedTexture:SetTexture("Interface\\Buttons\\CheckButtonHilight")
@@ -48,6 +49,7 @@ Data.Templates.IconSelectorPopupFrameTemplate = function(parent)
 	selectedIconButton.Icon:SetSize(36, 36)
 	selectedIconButton.Icon:SetPoint("CENTER", 0, -1)
 
+
 	selectedIconButton.Highlight = selectedIconButton:GetHighlightTexture()
 	if not selectedIconButton.Highlight then
 		selectedIconButton.Highlight = selectedIconButton:SetHighlightTexture(0)
@@ -56,6 +58,7 @@ Data.Templates.IconSelectorPopupFrameTemplate = function(parent)
 
 	selectedIconButton.Highlight:SetBlendMode("ADD")
 	selectedIconButton.Highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+
 
 	selectionIconArea.SelectedIconButton = selectedIconButton
 	local selectedIconText = CreateFrame("frame", nil, selectionIconArea, "VerticalLayoutFrame")
@@ -125,12 +128,22 @@ Data.Templates.IconSelectorPopupFrameTemplate = function(parent)
 	iconSelectorPopupNameRight:SetTexCoord(0.90625, 1.0, 0, 1.0)
 	iconSelectorEditBox.IconSelectorPopupNameRight = iconSelectorPopupNameRight
 
+
 	iconSelectorEditBox:SetScript("OnTextChanged", iconSelectorEditBox.OnTextChanged)
 	iconSelectorEditBox:SetScript("OnEscapePressed", iconSelectorEditBox.OnEscapePressed)
 	iconSelectorEditBox:SetScript("OnEnterPressed", iconSelectorEditBox.OnEnterPressed)
 	borderBox.IconSelectorEditBox = iconSelectorEditBox
 
 	frame.BorderBox = borderBox
+
+	
+	
+	
+	
+	
+
+
+
 
 	frame.IconSelector = Data.Templates.ScrollBoxSelectorTemplate(frame)
 	frame.IconSelector:SetFrameStrata("HIGH")

@@ -1,8 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local _, MCLcore = ...
 local C = MCLcore.C
 
-local MODERN = {
 
+
+
+local MODERN = {
+    
     SURFACE_SUNKEN        = { 0.055, 0.058, 0.070, 1    },
     SURFACE_WINDOW        = { 0.078, 0.082, 0.098, 1    },
     SURFACE_PANEL         = { 0.105, 0.110, 0.130, 0.95 },
@@ -19,6 +51,7 @@ local MODERN = {
     HIGHLIGHT_WHITE       = { 1,     1,     1,     0.08 },
     TRANSPARENT           = { 0,     0,     0,     0    },
 
+    
     BORDER_SUBTLE         = { 0.20, 0.20, 0.25, 0.6 },
     BORDER_DEFAULT        = { 0.25, 0.25, 0.30, 0.8 },
     BORDER_STRONG         = { 0.40, 0.40, 0.45, 1   },
@@ -31,6 +64,7 @@ local MODERN = {
     BORDER_HOVER          = { 0.52, 0.82, 1.00, 1   },
     DIVIDER               = { 0.15, 0.25, 0.40, 0.9 },
 
+    
     TEXT_PRIMARY          = { 1.00, 1.00, 1.00, 1 },
     TEXT_BODY             = { 0.70, 0.78, 0.88, 1 },
     TEXT_MUTED            = { 0.50, 0.55, 0.65, 1 },
@@ -43,16 +77,24 @@ local MODERN = {
     TEXT_GOLD             = { 1.00, 0.82, 0.00, 1 },
     TEXT_HIGHLIGHT        = { 0.90, 0.90, 0.20, 1 },
     TEXT_INVERSE          = { 0.00, 0.00, 0.00, 1 },
-    TEXT_LABEL            = { 0.55, 0.65, 0.75, 1 },
-    TEXT_VALUE            = { 0.85, 0.85, 0.85, 1 },
+    TEXT_LABEL            = { 0.55, 0.65, 0.75, 1 },   
+    TEXT_VALUE            = { 0.85, 0.85, 0.85, 1 },   
 
+    
     TINT_NONE             = { 1.00, 1.00, 1.00, 1   },
     TINT_DIM              = { 0.60, 0.60, 0.60, 0.8 },
     TINT_ACCENT           = { 0.40, 0.78, 0.95, 1   },
 }
 
-local FOREVER = {
 
+
+
+
+
+
+
+local FOREVER = {
+    
     SURFACE_SUNKEN        = { 0.040, 0.030, 0.020, 1    },
     SURFACE_WINDOW        = { 0.075, 0.058, 0.038, 1    },
     SURFACE_PANEL         = { 0.110, 0.085, 0.055, 0.95 },
@@ -69,6 +111,14 @@ local FOREVER = {
     HIGHLIGHT_WHITE       = { 1.000, 0.900, 0.700, 0.08 },
     TRANSPARENT           = { 0,     0,     0,     0    },
 
+    
+    
+    
+    
+    
+    
+    
+    
     BORDER_SUBTLE         = { 0.300, 0.225, 0.150, 0.7 },
     BORDER_DEFAULT        = { 0.440, 0.330, 0.220, 0.9 },
     BORDER_STRONG         = { 0.560, 0.425, 0.285, 1   },
@@ -79,9 +129,11 @@ local FOREVER = {
     BORDER_DANGER         = { 0.800, 0.250, 0.200, 0.8 },
     BORDER_GOLD           = { 1.000, 0.820, 0.000, 0.9 },
     BORDER_HOVER          = { 1.000, 0.820, 0.000, 1   },
-
+    
+    
     DIVIDER               = { 0.560, 0.425, 0.285, 0.75 },
 
+    
     TEXT_PRIMARY          = { 1.000, 1.000, 1.000, 1 },
     TEXT_BODY             = { 0.920, 0.870, 0.760, 1 },
     TEXT_MUTED            = { 0.660, 0.590, 0.460, 1 },
@@ -97,10 +149,17 @@ local FOREVER = {
     TEXT_LABEL            = { 1.000, 0.820, 0.000, 1 },
     TEXT_VALUE            = { 1.000, 1.000, 1.000, 1 },
 
+    
     TINT_NONE             = { 1.000, 1.000, 1.000, 1   },
     TINT_DIM              = { 0.650, 0.580, 0.460, 0.8 },
     TINT_ACCENT           = { 1.000, 0.820, 0.000, 1   },
 }
+
+
+
+
+
+
 
 local WHITE8x8 = "Interface\\Buttons\\WHITE8x8"
 
@@ -130,6 +189,18 @@ local FOREVER_BACKDROP = {
     },
     INSET = { left = 4, right = 4, top = 4, bottom = 4 },
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 local LEGACY = {
     ACCENT                = "TEXT_ACCENT",
@@ -179,6 +250,9 @@ end
 withLegacy(MODERN)
 withLegacy(FOREVER)
 
+
+
+
 C.THEMES = {
     modern = {
         key      = "modern",
@@ -196,7 +270,11 @@ C.THEMES = {
     },
 }
 
+
 C.THEME_ORDER = { "modern", "forever" }
+
+
+
 
 function C.DefaultThemeKey()
     if C.IsForever and C.IsForever() then return "forever" end
@@ -212,6 +290,10 @@ end
 function C.ActiveTheme()
     return C.THEMES[C.ActiveThemeKey()] or C.THEMES.modern
 end
+
+
+
+
 
 local function refill(dest, src)
     for k in pairs(dest) do dest[k] = nil end
@@ -236,7 +318,7 @@ function C.ApplyTheme(key)
 
     C.BACKDROP = C.BACKDROP or {}
     refill(C.BACKDROP, theme.backdrop)
-
+    
     C.BACKDROP.TOOLTIP = {
         bgFile   = WHITE8x8,
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -249,12 +331,24 @@ function C.ApplyTheme(key)
     return theme
 end
 
+
+
+
+
+
+
+
+
 MCL_COLORS = C.COLORS
+
+
 
 function MCL_SHADE(token, alpha)
     local c = MCL_COLORS[token] or MCL_COLORS.TEXT_BODY
     return c[1], c[2], c[3], alpha
 end
+
+
 
 function MCL_HEX(token)
     local c = MCL_COLORS[token] or MCL_COLORS.TEXT_BODY
@@ -263,5 +357,8 @@ function MCL_HEX(token)
         math.floor(c[2] * 255 + 0.5),
         math.floor(c[3] * 255 + 0.5))
 end
+
+
+
 
 C.ApplyTheme(C.DefaultThemeKey())

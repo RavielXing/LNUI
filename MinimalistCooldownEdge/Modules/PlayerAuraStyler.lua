@@ -1,3 +1,5 @@
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -198,6 +200,8 @@ local function RestoreFontStringState(region)
     end
 end
 
+
+
 local function ComparePoint(currentPoint, currentRelativeTo, currentRelativePoint, currentOffsetX, currentOffsetY,
                             point, relativeTo, relativePoint, offsetX, offsetY)
     if IsSecretValue(currentPoint)
@@ -268,7 +272,7 @@ local function ApplyFontStringStyle(region, relativeFrame, fontPath, fontSize, f
         relativePoint = relativePoint or point
         if not IsSamePoint(region, point, relativeFrame, relativePoint, offsetX or 0, offsetY or 0) then
             local previousChangingPoint = region.changingPoint
-
+            
             region.changingPoint = true
             pcall(region.ClearAllPoints, region)
             pcall(region.SetPoint, region, point, relativeFrame, relativePoint, offsetX or 0, offsetY or 0)
@@ -276,6 +280,8 @@ local function ApplyFontStringStyle(region, relativeFrame, fontPath, fontSize, f
         end
     end
 end
+
+
 
 local function GetPlayerFrameUnit()
     local unit = PlayerFrame and PlayerFrame.unit
@@ -311,6 +317,10 @@ local function GetAuraInstanceID(button)
         return nil
     end
 
+    
+    
+    
+    
     local ok, auraData = pcall(C_UnitAuras.GetAuraDataByIndex, GetButtonUnit(button), info.index, filter)
     if ok and type(auraData) == "table" then
         return MCE:SafeTableGet(auraData, "auraInstanceID")
@@ -551,6 +561,7 @@ local function GetSwipeSignature(button)
         return nil
     end
 
+    
     local ok, signature = pcall(BuildSwipeSignature, info)
 
     return ok and signature or nil
@@ -581,6 +592,7 @@ local function SyncSwipeCooldown(button, config)
     local drawSwipe = config.drawSwipe ~= false
     local edgeEnabled = config.edgeEnabled == true
 
+    
     if cooldown.MCELastDrawSwipe ~= drawSwipe
         or cooldown.MCELastEdgeEnabled ~= edgeEnabled
         or cooldown.MCELastEdgeScale ~= config.edgeScale
@@ -824,7 +836,8 @@ function PlayerAuraStyler:StyleAuraButton(button)
 end
 
 local function HookButton(button)
-
+    
+    
     if hookedButtons[button] or not IsPlayerAuraButton(button) then
         return
     end
@@ -855,7 +868,10 @@ local function HookButton(button)
 end
 
 local function ForEachKnownAuraButton(callback)
-
+    
+    
+    
+    
     local function ScanAuraFrames(auraFrames, auraType)
         if type(auraFrames) ~= "table" then return end
 
@@ -896,7 +912,21 @@ function PlayerAuraStyler:HookKnownButtons()
     ForEachKnownAuraButton(HookButton)
 end
 
+
+
+
+
+
+
+
+
+
+
+
 local ELVUI_AURA_HEADER_NAMES = { "ElvUIPlayerBuffs", "ElvUIPlayerDebuffs" }
+
+
+
 
 local ELVUI_EDGE_TEXTURE = "Interface\\Cooldown\\edge"
 
@@ -1005,6 +1035,7 @@ local function ResetElvUISwipe(cooldown)
         return
     end
 
+    
     if cooldown.SetDrawSwipe then
         pcall(cooldown.SetDrawSwipe, cooldown, false)
     end
@@ -1079,6 +1110,8 @@ StyleElvUIAuraButton = function(button)
     local styleConfig = GetAuraStyleConfig(config, auraType)
     elvuiManagedButtons[button] = true
 
+    
+    
     ApplyElvUISwipe(cooldown, styleConfig)
 
     if styleConfig.hideCountdownNumbers then
@@ -1098,12 +1131,16 @@ StyleElvUIAuraButton = function(button)
 
     local fontString = GetCooldownCountdownFontString(cooldown)
     if not fontString then
-
+        
+        
         return false
     end
 
     fontString:SetAlpha(1)
 
+    
+    
+    
     ApplyFontStringStyle(
         fontString,
         cooldown,
@@ -1123,7 +1160,8 @@ end
 
 local function StyleElvUIAuraButtonSoon(button)
     if not StyleElvUIAuraButton(button) then
-
+        
+        
         RunAfter(0.05, function()
             StyleElvUIAuraButton(button)
         end)
@@ -1131,7 +1169,7 @@ local function StyleElvUIAuraButtonSoon(button)
 end
 
 local function GetElvUIAurasModule()
-
+    
     local engine = _G.ElvUI
     local E = type(engine) == "table" and engine[1] or nil
     if type(E) ~= "table" then
@@ -1151,6 +1189,8 @@ local function InstallElvUIAurasHooks()
         return
     end
 
+    
+    
     hooksecurefunc(A, "UpdateButton", function(_, button)
         if button and button.cooldown then
             StyleElvUIAuraButtonSoon(button)
@@ -1218,6 +1258,8 @@ function PlayerAuraStyler:ScheduleForceUpdate()
     end)
 end
 
+
+
 local function StyleKnownAuraButton(button)
     PlayerAuraStyler:StyleAuraButton(button)
 end
@@ -1228,6 +1270,10 @@ function PlayerAuraStyler:ForceUpdateAll()
     local config = GetConfig()
     local enabled = IsConfigEnabled(config)
 
+    
+    
+    
+    
     if enabled or next(managedButtons) then
         self:HookKnownButtons()
 
@@ -1256,7 +1302,12 @@ function PlayerAuraStyler:PLAYER_ENTERING_WORLD()
 end
 
 function PlayerAuraStyler:UNIT_AURA(unit)
-
+    
+    
+    
+    
+    
+    
     if type(unit) ~= "string" or IsSecretValue(unit) then
         local now = GetTime()
         if now - lastSecretAuraRefresh < SECRET_AURA_REFRESH_INTERVAL then

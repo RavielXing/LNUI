@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local LSM = LibStub("LibSharedMedia-3.0")
 local L = Data.L
@@ -145,6 +152,8 @@ local healthBar = BattleGroundEnemies:NewButtonModule({
   generalOptions = generalOptions,
   events = { "UpdateHealth", "ArenaOpponentShown", "ArenaOpponentHidden" },
   flags = {
+    
+    
     HiddenFromPerPlayerCountUI = true,
   },
   enabledInThisExpansion = true,
@@ -160,7 +169,7 @@ local healthBarText = BattleGroundEnemies:NewButtonModule({
   events = { "UpdateHealth" },
   enabledInThisExpansion = true,
   attachSettingsToButton = false,
-  order = 1.1,
+  order = 1.1, 
 })
 
 function healthBar:AttachToPlayerButton(playerButton)
@@ -169,6 +178,7 @@ function healthBar:AttachToPlayerButton(playerButton)
   playerButton.healthBar:SetValue(1)
   playerButton.healthBar:SetClipsChildren(true)
 
+  
   playerButton.powerBarUsedHeight = 0
 
   if CreateUnitHealPredictionCalculator then
@@ -236,6 +246,10 @@ function healthBar:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.healthBar:UpdateHealth(unitID, health, healthMissing, healthPercent, maxHealth)
+    
+    
+    
+    
     if not health and unitID then
       health = UnitHealth(unitID)
     end
@@ -243,6 +257,8 @@ function healthBar:AttachToPlayerButton(playerButton)
       maxHealth = UnitHealthMax(unitID)
     end
 
+    
+    
     if playerButton.isDead then
       if not self._rangeSetAt then
         self:SetMinMaxValues(0, maxHealth or 1)
@@ -254,10 +270,23 @@ function healthBar:AttachToPlayerButton(playerButton)
       return
     end
 
+    
+    
     if not health or not maxHealth then
       return
     end
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     if self._rangeDirty or self._rangeBasisTok ~= unitID or not self._rangeSetAt then
       self:SetMinMaxValues(0, maxHealth)
       self._rangeDirty = nil
@@ -274,6 +303,16 @@ function healthBar:AttachToPlayerButton(playerButton)
       local mainTex = self:GetStatusBarTexture()
       local barWidth = self:GetWidth()
 
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
       local _, playerHeal, otherHeal, _ = calc:GetIncomingHeals()
       if not self.predictionAnchorsSet then
         playerButton.myHealPrediction:SetPoint("TOPLEFT", mainTex, "TOPRIGHT", 0, 0)
@@ -289,6 +328,9 @@ function healthBar:AttachToPlayerButton(playerButton)
         self.predictionAnchorsSet = true
       end
 
+      
+      
+      
       if self.cachedBarWidth ~= barWidth then
         playerButton.myHealPrediction:SetWidth(barWidth)
         playerButton.otherHealPrediction:SetWidth(barWidth)
@@ -324,9 +366,17 @@ function healthBar:AttachToPlayerButton(playerButton)
     end
   end
 
+  
+  
+  
+  
+  
+  
   function playerButton.healthBar:Reset()
     self:SetMinMaxValues(0, 1)
     self:SetValue(1)
+    
+    
     self._rangeBasisTok = nil
     self._rangeSetAt = nil
     self._rangeDirty = nil
@@ -359,6 +409,10 @@ function healthBar:AttachToPlayerButton(playerButton)
     end
     local config = self.config
     self:SetStatusBarTexture(LSM:Fetch("statusbar", config.Texture))
+    
+    
+    
+    
     self.predictionAnchorsSet = nil
     self.Background:SetVertexColor(unpack(config.Background))
     if not config.HealthPrediction_Enabled then
@@ -393,7 +447,7 @@ end
 function healthBarText:AttachToPlayerButton(playerButton)
   local container = CreateFrame("Frame", nil, playerButton)
   container:SetSize(60, 20)
-  container:SetFrameLevel(playerButton:GetFrameLevel() + 20)
+  container:SetFrameLevel(playerButton:GetFrameLevel() + 20) 
 
   container.fs = BattleGroundEnemies.MyCreateFontString(container)
   container.fs:SetWordWrap(false)
@@ -421,6 +475,13 @@ function healthBarText:AttachToPlayerButton(playerButton)
       return
     end
 
+    
+    
+    
+    
+    
+    
+    
     if
       BattleGroundEnemies:IsTestmodeActive()
       and not (playerButton.PlayerDetails and playerButton.PlayerDetails.isFakePlayer)
@@ -433,10 +494,44 @@ function healthBarText:AttachToPlayerButton(playerButton)
       end
     end
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     if not health or not maxHealth then
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
       return
     end
 
+    
+    
+    
+    
+    
     local _, _ = pcall(function()
       if config.HealthTextType == "health" then
         self.fs:SetText(AbbreviateNumbers(health))
@@ -452,6 +547,21 @@ function healthBarText:AttachToPlayerButton(playerButton)
       end
     end)
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
   end
 
   function container:UpdateHealth(unitID, health, healthMissing, healthPercent, maxHealth)
@@ -464,12 +574,15 @@ function healthBarText:AttachToPlayerButton(playerButton)
     end
     local config = self.config
 
+    
     if config.UseButtonWidthAsWidth == nil then
       config.UseButtonWidthAsWidth = true
     end
 
+    
     local oldBarConfig = playerButton.healthBar and playerButton.healthBar.config
     if oldBarConfig and oldBarConfig.HealthText and not self.hasMigrated then
+      
       if config.FontSize == healthTextDefaultSettings.FontSize then
         Mixin(config, oldBarConfig.HealthText)
         self.hasMigrated = true
@@ -527,6 +640,17 @@ function healthBarText:AttachToPlayerButton(playerButton)
     self:UpdateHealthText(nil, nil, nil, nil, nil)
   end
 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   function container:Reset()
     self.fs:Hide()
     if self.fs:GetFont() then

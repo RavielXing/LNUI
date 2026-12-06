@@ -1,4 +1,9 @@
 
+
+
+
+
+
 local AddonName, KeystoneLoot = ...;
 
 local Favorites = KeystoneLoot.Favorites;
@@ -179,7 +184,7 @@ for _, addon in ipairs({ "Bagnon", "Bagnonium" }) do
 end
 
 EventUtil.ContinueOnAddOnLoaded("Baggins", function()
-    hooksecurefunc(Baggins, "UpdateItemButton", function(_, _, Button, bag)
+    hooksecurefunc(LibStub("AceAddon-3.0"):GetAddon("Baggins"), "UpdateItemButton", function(_, _, Button, bag)
         UpdateByContainerSlot(Button, bag, Button:GetID());
     end);
 end);

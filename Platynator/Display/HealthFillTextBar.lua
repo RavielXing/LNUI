@@ -1,14 +1,15 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.HealthFillTextBarMixin = {}
 
 function addonTable.Display.HealthFillTextBarMixin:PostInit()
-  if self.details.background.applyColor then
+  if self.details.background.applyColor then 
     self.modColors = addonTable.Display.Utilities.TintAutoColors(self.details.autoColors, self.details.background.color)
   end
 
   self.animate = self.details.animate and Enum.StatusBarInterpolation.ExponentialEaseOut or Enum.StatusBarInterpolation.Immediate
+  self.showAbsorbs = self.details.absorb.applyColor
 end
 
 function addonTable.Display.HealthFillTextBarMixin:SetUnit(unit)
@@ -19,6 +20,7 @@ function addonTable.Display.HealthFillTextBarMixin:SetUnit(unit)
     self:SaveName()
     self:SetText(self.defaultText)
 
+    
     local animate = self.animate
     self.animate = nil
     self:UpdateHealth(addonTable.Cache:Get(self.unit, "health"))
@@ -74,7 +76,7 @@ function addonTable.Display.HealthFillTextBarMixin:SetColor(...)
 end
 
 function addonTable.Display.HealthFillTextBarMixin:UpdateHealth(state)
-  self.statusBar:SetMinMaxValues(0, state.maxWithAbsorbs)
+  self.statusBar:SetMinMaxValues(0, self.showAbsorbs and state.maxWithAbsorbs or state.maxHealth)
 
   self.statusBarAbsorb:SetMinMaxValues(0, state.maxWithAbsorbs)
 

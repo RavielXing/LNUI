@@ -1,14 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local CTL_VERSION = 32
 
 local _G = _G
 
 if _G.ChatThrottleLib then
 	if _G.ChatThrottleLib.version >= CTL_VERSION then
-
+		
 		return
 	elseif not _G.ChatThrottleLib.securelyHooked then
 		print("ChatThrottleLib: Warning: There's an ANCIENT ChatThrottleLib.lua (pre-wow 2.0, <v16) in an addon somewhere. Get the addon updated or copy in a newer ChatThrottleLib.lua (>=v16) in it!")
-
+		
+		
 		_G.SendChatMessage = _G.ChatThrottleLib.ORIG_SendChatMessage
 		if _G.ChatThrottleLib.ORIG_SendAddonMessage then
 			_G.SendAddonMessage = _G.ChatThrottleLib.ORIG_SendAddonMessage
@@ -22,17 +48,22 @@ if not _G.ChatThrottleLib then
 	_G.ChatThrottleLib = {}
 end
 
-ChatThrottleLib = _G.ChatThrottleLib
+ChatThrottleLib = _G.ChatThrottleLib  
 local ChatThrottleLib = _G.ChatThrottleLib
 
 ChatThrottleLib.version = CTL_VERSION
 
-ChatThrottleLib.MAX_CPS = 800
-ChatThrottleLib.MSG_OVERHEAD = 40
 
-ChatThrottleLib.BURST = 4000
 
-ChatThrottleLib.MIN_FPS = 20
+
+
+ChatThrottleLib.MAX_CPS = 800			  
+ChatThrottleLib.MSG_OVERHEAD = 40		
+
+ChatThrottleLib.BURST = 4000				
+
+ChatThrottleLib.MIN_FPS = 20				
+
 
 local setmetatable = setmetatable
 local table_remove = table.remove
@@ -45,6 +76,10 @@ local strlen = string.len
 local GetFramerate = GetFramerate
 local unpack,type,pairs,wipe = unpack,type,pairs,table.wipe
 
+
+
+
+
 local Ring = {}
 local RingMeta = { __index = Ring }
 
@@ -54,7 +89,7 @@ function Ring:New()
 	return ret
 end
 
-function Ring:Add(obj)
+function Ring:Add(obj)	
 	if self.pos then
 		obj.prev = self.pos.prev
 		obj.prev.next = obj
@@ -78,21 +113,31 @@ function Ring:Remove(obj)
 	end
 end
 
-local function Ring_Link(self, other)
-	if not self.pos then
 
+
+
+local function Ring_Link(self, other)  
+	if not self.pos then
+		
 		self.pos = other.pos
 		other.pos = nil
 	elseif other.pos then
-
+		
 		self.pos.prev.next, other.pos.prev.next = other.pos, self.pos
-
+		
 		self.pos.prev, other.pos.prev = other.pos.prev, self.pos.prev
 		other.pos = nil
 	end
 end
 
-ChatThrottleLib.PipeBin = nil
+
+
+
+
+
+
+
+ChatThrottleLib.PipeBin = nil 
 local PipeBin = setmetatable({}, {__mode="k"})
 
 local function DelPipe(pipe)
@@ -109,12 +154,18 @@ local function NewPipe()
 	return {}
 end
 
-ChatThrottleLib.MsgBin = nil
+
+
+
+
+
+
+ChatThrottleLib.MsgBin = nil 
 local MsgBin = setmetatable({}, {__mode="k"})
 
 local function DelMsg(msg)
 	msg[1] = nil
-
+	
 	MsgBin[msg] = true
 end
 
@@ -127,8 +178,15 @@ local function NewMsg()
 	return {}
 end
 
+
+
+
+
+
+
 function ChatThrottleLib:Init()
 
+	
 	if not self.Prio then
 		self.Prio = {}
 		self.Prio["ALERT"] = { ByName = {}, Ring = Ring:New(), avail = 0 }
@@ -137,39 +195,43 @@ function ChatThrottleLib:Init()
 	end
 
 	if not self.BlockedQueuesDelay then
-
+		
 		for _, Prio in pairs(self.Prio) do
 			Prio.Blocked = Ring:New()
 		end
 	end
 
+	
 	for _, Prio in pairs(self.Prio) do
 		Prio.nTotalSent = Prio.nTotalSent or 0
 	end
 
 	if not self.avail then
-		self.avail = 0
+		self.avail = 0 
 	end
 	if not self.nTotalSent then
-		self.nTotalSent = 0
+		self.nTotalSent = 0 
 	end
 
+
+	
 	if not self.Frame then
 		self.Frame = CreateFrame("Frame")
 		self.Frame:Hide()
 	end
 	self.Frame:SetScript("OnUpdate", self.OnUpdate)
-	self.Frame:SetScript("OnEvent", self.OnEvent)
+	self.Frame:SetScript("OnEvent", self.OnEvent)	
 	self.Frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 	self.OnUpdateDelay = 0
 	self.BlockedQueuesDelay = 0
 	self.LastAvailUpdate = GetTime()
-	self.HardThrottlingBeginTime = GetTime()
+	self.HardThrottlingBeginTime = GetTime()	
 
+	
 	if not self.securelyHooked then
-
+		
 		self.securelyHooked = true
-
+		
 		if _G.C_ChatInfo and _G.C_ChatInfo.SendChatMessage then
 			hooksecurefunc(_G.C_ChatInfo, "SendChatMessage", function(...)
 				return ChatThrottleLib.Hook_SendChatMessage(...)
@@ -179,12 +241,13 @@ function ChatThrottleLib:Init()
 				return ChatThrottleLib.Hook_SendChatMessage(...)
 			end)
 		end
-
+		
 		hooksecurefunc(_G.C_ChatInfo, "SendAddonMessage", function(...)
 			return ChatThrottleLib.Hook_SendAddonMessage(...)
 		end)
 	end
 
+	
 	if not self.securelyHookedLogged then
 		self.securelyHookedLogged = true
 		hooksecurefunc(_G.C_ChatInfo, "SendAddonMessageLogged", function(...)
@@ -192,6 +255,7 @@ function ChatThrottleLib:Init()
 		end)
 	end
 
+	
 	if not self.securelyHookedBNGameData then
 		self.securelyHookedBNGameData = true
 		if _G.C_BattleNet and _G.C_BattleNet.SendGameData then
@@ -208,6 +272,10 @@ function ChatThrottleLib:Init()
 	self.nBypass = 0
 end
 
+
+
+
+
 local bMyTraffic = false
 
 function ChatThrottleLib.Hook_SendChatMessage(text, chattype, language, destination, ...)
@@ -218,7 +286,7 @@ function ChatThrottleLib.Hook_SendChatMessage(text, chattype, language, destinat
 	local self = ChatThrottleLib
 	local size = strlen(tostring(text or "")) + strlen(tostring(destination or "")) + self.MSG_OVERHEAD
 	self.avail = self.avail - size
-	self.nBypass = self.nBypass + size
+	self.nBypass = self.nBypass + size	
 end
 function ChatThrottleLib.Hook_SendAddonMessage(prefix, text, chattype, destination, ...)
 	if issecretvalue and (issecretvalue(text) or issecretvalue(destination)) then return end
@@ -229,7 +297,7 @@ function ChatThrottleLib.Hook_SendAddonMessage(prefix, text, chattype, destinati
 	local size = tostring(text or ""):len() + tostring(prefix or ""):len();
 	size = size + tostring(destination or ""):len() + self.MSG_OVERHEAD
 	self.avail = self.avail - size
-	self.nBypass = self.nBypass + size
+	self.nBypass = self.nBypass + size	
 end
 function ChatThrottleLib.Hook_SendAddonMessageLogged(prefix, text, chattype, destination, ...)
 	ChatThrottleLib.Hook_SendAddonMessage(prefix, text, chattype, destination, ...)
@@ -238,6 +306,12 @@ function ChatThrottleLib.Hook_BNSendGameData(destination, prefix, text)
 	ChatThrottleLib.Hook_SendAddonMessage(prefix, text, "WHISPER", destination)
 end
 
+
+
+
+
+
+
 function ChatThrottleLib:UpdateAvail()
 	local now = GetTime()
 	local MAX_CPS = self.MAX_CPS;
@@ -245,24 +319,32 @@ function ChatThrottleLib:UpdateAvail()
 	local avail = self.avail
 
 	if now - self.HardThrottlingBeginTime < 5 then
-
+		
 		avail = math_min(avail + (newavail*0.1), MAX_CPS*0.5)
 		self.bChoking = true
-	elseif GetFramerate() < self.MIN_FPS then
+	elseif GetFramerate() < self.MIN_FPS then		
 		avail = math_min(MAX_CPS, avail + newavail*0.5)
-		self.bChoking = true
+		self.bChoking = true		
 	else
 		avail = math_min(self.BURST, avail + newavail)
 		self.bChoking = false
 	end
 
-	avail = math_max(avail, 0-(MAX_CPS*2))
+	avail = math_max(avail, 0-(MAX_CPS*2))	
 
 	self.avail = avail
 	self.LastAvailUpdate = now
 
 	return avail
 end
+
+
+
+
+
+
+
+
 
 local SendAddonMessageResult = Enum.SendAddonMessageResult or {
 	Success = 0,
@@ -276,9 +358,12 @@ local function MapToSendResult(ok, ...)
 	local result
 
 	if not ok then
-
+		
 		result = SendAddonMessageResult.GeneralError
 	else
+		
+		
+		
 
 		result = select(-1, true, ...)
 
@@ -295,6 +380,7 @@ end
 local function IsThrottledSendResult(result)
 	return result == SendAddonMessageResult.AddonMessageThrottle
 end
+
 
 local function CallErrorHandler(...)
 	return geterrorhandler()(...)
@@ -315,15 +401,15 @@ function ChatThrottleLib:Despool(Prio)
 		local sendResult = PerformSend(msg.f, unpack(msg, 1, msg.n))
 
 		if IsThrottledSendResult(sendResult) then
-
+			
 			Prio.Ring:Remove(pipe)
 			Prio.Blocked:Add(pipe)
 		else
-
+			
 			table_remove(pipe, 1)
 			DelMsg(msg)
 
-			if not pipe[1] then
+			if not pipe[1] then  
 				Prio.Ring:Remove(pipe)
 				Prio.ByName[pipe.name] = nil
 				DelPipe(pipe)
@@ -331,12 +417,14 @@ function ChatThrottleLib:Despool(Prio)
 				ring.pos = ring.pos.next
 			end
 
+			
 			local didSend = (sendResult == SendAddonMessageResult.Success)
 			if didSend then
 				Prio.avail = Prio.avail - msg.nSize
 				Prio.nTotalSent = Prio.nTotalSent + msg.nSize
 			end
 
+			
 			if msg.callbackFn then
 				securecallfunction(msg.callbackFn, msg.callbackArg, didSend, sendResult)
 			end
@@ -344,14 +432,16 @@ function ChatThrottleLib:Despool(Prio)
 	end
 end
 
-function ChatThrottleLib.OnEvent(this,event)
 
+function ChatThrottleLib.OnEvent(this,event)
+	
 	local self = ChatThrottleLib
 	if event == "PLAYER_ENTERING_WORLD" then
-		self.HardThrottlingBeginTime = GetTime()
+		self.HardThrottlingBeginTime = GetTime()	
 		self.avail = 0
 	end
 end
+
 
 function ChatThrottleLib.OnUpdate(this,delay)
 	local self = ChatThrottleLib
@@ -366,9 +456,10 @@ function ChatThrottleLib.OnUpdate(this,delay)
 	self:UpdateAvail()
 
 	if self.avail < 0  then
-		return
+		return 
 	end
 
+	
 	if self.BlockedQueuesDelay >= 0.35 then
 		for _, Prio in pairs(self.Prio) do
 			Ring_Link(Prio.Ring, Prio.Blocked)
@@ -377,6 +468,10 @@ function ChatThrottleLib.OnUpdate(this,delay)
 		self.BlockedQueuesDelay = 0
 	end
 
+	
+	
+	
+	
 	local nSendablePrios = 0
 	local nBlockedPrios = 0
 
@@ -387,16 +482,19 @@ function ChatThrottleLib.OnUpdate(this,delay)
 			nBlockedPrios = nBlockedPrios + 1
 		end
 
+		
 		if not Prio.Ring.pos then
 			self.avail = self.avail + Prio.avail
 			Prio.avail = 0
 		end
 	end
 
+	
 	self.avail = math_min(self.avail, self.BURST)
 
+	
 	if nSendablePrios == 0 then
-
+		
 		if nBlockedPrios == 0 then
 			self.bQueueing = false
 			self.Frame:Hide()
@@ -405,6 +503,7 @@ function ChatThrottleLib.OnUpdate(this,delay)
 		return
 	end
 
+	
 	local avail = self.avail / nSendablePrios
 	self.avail = 0
 
@@ -415,6 +514,12 @@ function ChatThrottleLib.OnUpdate(this,delay)
 		end
 	end
 end
+
+
+
+
+
+
 
 function ChatThrottleLib:Enqueue(prioname, pipename, msg)
 	local Prio = self.Prio[prioname]
@@ -448,6 +553,7 @@ function ChatThrottleLib:SendChatMessage(prio, prefix,   text, chattype, languag
 
 	nSize = nSize + self.MSG_OVERHEAD
 
+	
 	if not self.bQueueing and nSize < self:UpdateAvail() then
 		local sendResult = PerformSend(_G.C_ChatInfo.SendChatMessage or _G.SendChatMessage, text, chattype, language, destination)
 
@@ -467,6 +573,7 @@ function ChatThrottleLib:SendChatMessage(prio, prefix,   text, chattype, languag
 		end
 	end
 
+	
 	local msg = NewMsg()
 	msg.f = _G.C_ChatInfo.SendChatMessage or _G.SendChatMessage
 	msg[1] = text
@@ -481,9 +588,11 @@ function ChatThrottleLib:SendChatMessage(prio, prefix,   text, chattype, languag
 	self:Enqueue(prio, queueName or prefix, msg)
 end
 
+
 local function SendAddonMessageInternal(self, sendFunction, prio, prefix, text, chattype, target, queueName, callbackFn, callbackArg)
 	local nSize = #text + self.MSG_OVERHEAD
 
+	
 	if not self.bQueueing and nSize < self:UpdateAvail() then
 		local sendResult = PerformSend(sendFunction, prefix, text, chattype, target)
 
@@ -503,6 +612,7 @@ local function SendAddonMessageInternal(self, sendFunction, prio, prefix, text, 
 		end
 	end
 
+	
 	local msg = NewMsg()
 	msg.f = sendFunction
 	msg[1] = prefix
@@ -517,6 +627,7 @@ local function SendAddonMessageInternal(self, sendFunction, prio, prefix, text, 
 	self:Enqueue(prio, queueName or prefix, msg)
 end
 
+
 function ChatThrottleLib:SendAddonMessage(prio, prefix, text, chattype, target, queueName, callbackFn, callbackArg)
 	if not self or not prio or not prefix or not text or not chattype or not self.Prio[prio] then
 		error('Usage: ChatThrottleLib:SendAddonMessage("{BULK||NORMAL||ALERT}", "prefix", "text", "chattype"[, "target"])', 2)
@@ -529,6 +640,7 @@ function ChatThrottleLib:SendAddonMessage(prio, prefix, text, chattype, target, 
 	local sendFunction = _G.C_ChatInfo.SendAddonMessage
 	SendAddonMessageInternal(self, sendFunction, prio, prefix, text, chattype, target, queueName, callbackFn, callbackArg)
 end
+
 
 function ChatThrottleLib:SendAddonMessageLogged(prio, prefix, text, chattype, target, queueName, callbackFn, callbackArg)
 	if not self or not prio or not prefix or not text or not chattype or not self.Prio[prio] then
@@ -549,6 +661,14 @@ local function BNSendGameDataReordered(prefix, text, _, gameAccountID)
 end
 
 function ChatThrottleLib:BNSendGameData(prio, prefix, text, chattype, gameAccountID, queueName, callbackFn, callbackArg)
+	
+	
+	
+	
+	
+	
+	
+	
 
 	if not self or not prio or not prefix or not text or not gameAccountID or not chattype or not self.Prio[prio] then
 		error('Usage: ChatThrottleLib:BNSendGameData("{BULK||NORMAL||ALERT}", "prefix", "text", "chattype", gameAccountID)', 2)
@@ -564,4 +684,20 @@ function ChatThrottleLib:BNSendGameData(prio, prefix, text, chattype, gameAccoun
 	SendAddonMessageInternal(self, sendFunction, prio, prefix, text, chattype, gameAccountID, queueName, callbackFn, callbackArg)
 end
 
+
+
+
+
 ChatThrottleLib:Init()
+
+
+
+
+
+
+
+
+
+
+
+

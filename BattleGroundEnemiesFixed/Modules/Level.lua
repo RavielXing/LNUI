@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local MaxLevel = GetMaxPlayerLevel()
@@ -80,7 +87,7 @@ function level:AttachToPlayerButton(playerButton)
 
   container.DisplayLevel = function(self)
     if not self.config.OnlyShowIfNotMaxLevel or (playerButton.PlayerLevel and playerButton.PlayerLevel < MaxLevel) then
-      self.fs:SetText(MaxLevel - 1)
+      self.fs:SetText(MaxLevel - 1) 
       self.fs:SetWidth(0)
       self.fs:SetText(playerButton.PlayerLevel)
     else
@@ -88,6 +95,7 @@ function level:AttachToPlayerButton(playerButton)
     end
   end
 
+  
   container.UnitIdUpdate = function(self, unitID)
     if unitID then
       self:SetLevel(UnitLevel(unitID))
@@ -115,7 +123,7 @@ function level:AttachToPlayerButton(playerButton)
     end
     if playerDetails.PlayerLevel then
       self:SetLevel(playerDetails.PlayerLevel)
-    end
+    end 
     self:DisplayLevel()
   end
 

@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local function GetCommonOptions(parent)
@@ -99,7 +99,7 @@ local function GetCommonOptions(parent)
     addonTable.Config.Set(addonTable.Config.Options.SHOW_FRIENDLY_IN_INSTANCES, value)
     addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", {
       [addonTable.Constants.RefreshReason.ShowBehaviour] = true,
-
+      
     })
   end)
   friendlyInInstancesDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
@@ -196,6 +196,7 @@ local function GetCommonOptions(parent)
     "bottom",
   })
   table.insert(allFrames, placeNameplatesAtDropdown)
+
 
   local castInterruptedTimeoutSlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.CAST_INTERRUPTED_TIMEOUT, 0, 50, function(value) return ("%.1fs"):format(value/10) end, function(value)
     addonTable.Config.Set(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT, value / 10)

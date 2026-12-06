@@ -33,7 +33,7 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
                 -- 同申请人右键的密语：先用新接口，旧名只在暴雪兼容层里有。
                 (ChatFrameUtil and ChatFrameUtil.SendTell or ChatFrame_SendTell)(activity:GetLeader())
             end,
-            disabled = not activity:GetLeader(), -- or not activity:IsApplication(),
+            disabled = not activity:GetLeader(), 
             tooltipTitle = not activity:IsApplication() and WHISPER,
             tooltipText = not activity:IsApplication() and LFG_LIST_MUST_SIGN_UP_TO_WHISPER,
             tooltipOnButton = true,
@@ -93,7 +93,7 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
             tooltipOnButton = true,
             tooltipWhileDisabled = true,
             func = function()
-                local title = activity:GetSummary() -- or activity:GetComment()
+                local title = activity:GetSummary() 
                 -- 拿不到标题就别往下走：secret会被清成nil，nil当表键会直接报“table index is nil”。
                 -- 判空和提示都在Profile:BlockTitle里，Shift+左键走同一条路。
                 if not title or title == '' then

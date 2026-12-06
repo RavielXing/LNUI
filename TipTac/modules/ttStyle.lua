@@ -952,7 +952,7 @@ function ttStyle:OnUnitTipStyle(TT_CacheForFrames, tip, currentDisplayParams, fi
 			end
 		end
 
-		if (unitRecord.isBattlePetCompanion) then
+		if (unitRecord.isBattlePetCompanion) and (unitTooltipData) then
 			for i = 2, min(#unitTooltipData.lines, 4) do
 				local gttLineText = unitTooltipData.lines[i].leftText;
 

@@ -1,9 +1,29 @@
-local MAJOR, MINOR = "AceTimer-3.0", 17
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local MAJOR, MINOR = "AceTimer-3.0", 17 
 local AceTimer, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceTimer then return end
-AceTimer.activeTimers = AceTimer.activeTimers or {}
-local activeTimers = AceTimer.activeTimers
+if not AceTimer then return end 
+AceTimer.activeTimers = AceTimer.activeTimers or {} 
+local activeTimers = AceTimer.activeTimers 
+
 
 local type, unpack, next, error, select = type, unpack, next, error, select
 
@@ -11,7 +31,7 @@ local GetTime, C_TimerAfter = GetTime, C_Timer.After
 
 local function new(self, loop, func, delay, ...)
 	if delay < 0.01 then
-		delay = 0.01
+		delay = 0.01 
 	end
 
 	local timer = {
@@ -26,20 +46,23 @@ local function new(self, loop, func, delay, ...)
 
 	activeTimers[timer] = timer
 
+	
 	timer.callback = function()
 		if not timer.cancelled then
 			if type(timer.func) == "string" then
-
+				
+				
 				timer.object[timer.func](timer.object, unpack(timer, 1, timer.argsCount))
 			else
 				timer.func(unpack(timer, 1, timer.argsCount))
 			end
 
 			if timer.looping and not timer.cancelled then
-
+				
+				
 				local time = GetTime()
 				local ndelay = timer.delay - (time - timer.ends)
-
+				
 				if ndelay < 0.01 then ndelay = 0.01 end
 				C_TimerAfter(ndelay, timer.callback)
 				timer.ends = time + ndelay
@@ -52,6 +75,21 @@ local function new(self, loop, func, delay, ...)
 	C_TimerAfter(delay, timer.callback)
 	return timer
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function AceTimer:ScheduleTimer(func, delay, ...)
 	if not func or not delay then
@@ -67,6 +105,27 @@ function AceTimer:ScheduleTimer(func, delay, ...)
 	return new(self, nil, func, delay, ...)
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function AceTimer:ScheduleRepeatingTimer(func, delay, ...)
 	if not func or not delay then
 		error(MAJOR..": ScheduleRepeatingTimer(callback, delay, args...): 'callback' and 'delay' must have set values.", 2)
@@ -81,6 +140,10 @@ function AceTimer:ScheduleRepeatingTimer(func, delay, ...)
 	return new(self, true, func, delay, ...)
 end
 
+
+
+
+
 function AceTimer:CancelTimer(id)
 	local timer = activeTimers[id]
 
@@ -93,6 +156,7 @@ function AceTimer:CancelTimer(id)
 	end
 end
 
+
 function AceTimer:CancelAllTimers()
 	for k,v in next, activeTimers do
 		if v.object == self then
@@ -100,6 +164,10 @@ function AceTimer:CancelAllTimers()
 		end
 	end
 end
+
+
+
+
 
 function AceTimer:TimeLeft(id)
 	local timer = activeTimers[id]
@@ -110,12 +178,17 @@ function AceTimer:TimeLeft(id)
 	end
 end
 
-if oldminor and oldminor < 10 then
 
+
+
+
+
+if oldminor and oldminor < 10 then
+	
 	AceTimer.frame:SetScript("OnUpdate", nil)
 	AceTimer.frame:SetScript("OnEvent", nil)
 	AceTimer.frame:UnregisterAllEvents()
-
+	
 	for object,timers in next, AceTimer.selfs do
 		for handle,timer in next, timers do
 			if type(timer) == "table" and timer.callback then
@@ -125,7 +198,7 @@ if oldminor and oldminor < 10 then
 				else
 					newTimer = AceTimer.ScheduleTimer(timer.object, timer.callback, timer.when - GetTime(), timer.arg)
 				end
-
+				
 				activeTimers[newTimer] = nil
 				activeTimers[handle] = newTimer
 				newTimer.handle = handle
@@ -136,16 +209,16 @@ if oldminor and oldminor < 10 then
 	AceTimer.hash = nil
 	AceTimer.debug = nil
 elseif oldminor and oldminor < 17 then
-
+	
 	AceTimer.inactiveTimers = nil
 	AceTimer.frame = nil
 	local oldTimers = AceTimer.activeTimers
-
+	
 	AceTimer.activeTimers = {}
 	activeTimers = AceTimer.activeTimers
 	for handle, timer in next, oldTimers do
 		local newTimer
-
+		
 		local duration, elapsed = timer:GetDuration(), timer:GetElapsed()
 		timer:GetParent():Stop()
 		if timer.looping then
@@ -153,12 +226,13 @@ elseif oldminor and oldminor < 17 then
 		else
 			newTimer = AceTimer.ScheduleTimer(timer.object, timer.func, duration - elapsed, unpack(timer.args, 1, timer.argsCount))
 		end
-
+		
 		activeTimers[newTimer] = nil
 		activeTimers[handle] = newTimer
 		newTimer.handle = handle
 	end
 
+	
 	if oldminor < 13 and AceTimer.hashCompatTable then
 		for handle, id in next, AceTimer.hashCompatTable do
 			local t = activeTimers[id]
@@ -171,6 +245,9 @@ elseif oldminor and oldminor < 17 then
 		AceTimer.hashCompatTable = nil
 	end
 end
+
+
+
 
 AceTimer.embeds = AceTimer.embeds or {}
 
@@ -187,6 +264,10 @@ function AceTimer:Embed(target)
 	end
 	return target
 end
+
+
+
+
 
 function AceTimer:OnEmbedDisable(target)
 	target:CancelAllTimers()

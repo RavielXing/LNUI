@@ -1,4 +1,19 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 PawnBags = {}
 local _
 
@@ -11,7 +26,7 @@ local PawnBagsRefreshCounter = 1
 local ButtonsNeedingUpdate = {}
 local NumberOfButtonsNeedingUpdate = 0
 
-local RetryButtonsNeedingUpdate, UpdateItemButtonUpgradeIcon
+local RetryButtonsNeedingUpdate, UpdateItemButtonUpgradeIcon 
 function RetryButtonsNeedingUpdate()
 	if NumberOfButtonsNeedingUpdate == 0 then return end
 
@@ -33,17 +48,21 @@ function UpdateItemButtonUpgradeIcon(self)
 	if PawnCommon.ShowBagUpgradeAdvisor then
 		ItemInfo = C_Container.GetContainerItemInfo(self.GetBagID and self:GetBagID() or self:GetParent():GetID(), self:GetID())
 		if not ItemInfo or not ItemInfo.stackCount then
+			
 			IsUpgrade = false
 			self.PawnLastCheckedRefresh = nil
 			self.PawnLastCheckedItemLink = nil
 		elseif not ItemInfo.hyperlink then
+			
 			IsUpgrade = nil
 			self.PawnLastCheckedRefresh = nil
 			self.PawnLastCheckedItemLink = nil
 		else
+			
 			if self.PawnLastCheckedRefresh == PawnBagsRefreshCounter and self.PawnLastCheckedItemLink == ItemInfo.hyperlink then return end
 
-			IsUpgrade = PawnShouldItemLinkHaveUpgradeArrow(ItemInfo.hyperlink, true)
+			
+			IsUpgrade = PawnShouldItemLinkHaveUpgradeArrow(ItemInfo.hyperlink, true) 
 			if IsUpgrade ~= nil then
 				self.PawnLastCheckedRefresh = PawnBagsRefreshCounter
 				self.PawnLastCheckedItemLink = ItemInfo.hyperlink
@@ -83,6 +102,8 @@ local function UpdateContainerFrameUpgradeIcons(self)
 	end
 end
 
+
+
 function PawnBags:Initialize()
 	if not PawnCommon.ShowBagUpgradeAdvisor then return false end
 	if PawnIsAThirdPartyBagRegistered then return false end
@@ -90,6 +111,7 @@ function PawnBags:Initialize()
 
 	if IsModernBags then
 		hooksecurefunc(ContainerFrameMixin, "UpdateItems", UpdateContainerFrameUpgradeIcons)
+		
 		hooksecurefunc(ContainerFrameCombinedBags, "UpdateItems", UpdateContainerFrameUpgradeIcons)
 		for i = 1, NumberOfContainerFrames do
 			local Bag = _G["ContainerFrame" .. i]
@@ -101,6 +123,7 @@ function PawnBags:Initialize()
 	IsInitialized = true
 	return true
 end
+
 
 function PawnBags:RefreshAll()
 	PawnBags:Initialize()
@@ -115,11 +138,14 @@ function PawnBags:RefreshAll()
 	end
 end
 
+
 function PawnBags:IsEnabled()
 	return not not PawnCommon.ShowBagUpgradeAdvisor
 end
 
+
 function PawnBags:SetEnabled(Enabled)
+	
 	if ((not not Enabled) == (not not PawnCommon.ShowBagUpgradeAdvisor)) then return end
 
 	PawnCommon.ShowBagUpgradeAdvisor = not not Enabled

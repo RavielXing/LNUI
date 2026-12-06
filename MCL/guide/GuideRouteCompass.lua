@@ -1,14 +1,41 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
 local _, MCLcore = ...
 local Guide = MCL_GUIDE
 
 Guide.RouteCompass = Guide.RouteCompass or {}
 local Compass = Guide.RouteCompass
 
-local UPDATE_INTERVAL = 0.1
-local EDGE_INSET      = 9
-local INNER_GAP       = 14
+local UPDATE_INTERVAL = 0.1   
+local EDGE_INSET      = 9     
+local INNER_GAP       = 14    
 
 local frame, line, tip, ticker
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local mapScaleFor, mapScaleX, mapScaleY = nil, 1, 1
 
@@ -30,8 +57,8 @@ end
 local function MapScale(map)
     if mapScaleFor == map then return mapScaleX, mapScaleY end
 
-    local across = Separation(map, 0.4, 0.5, 0.6, 0.5)
-    local down   = Separation(map, 0.5, 0.4, 0.5, 0.6)
+    local across = Separation(map, 0.4, 0.5, 0.6, 0.5)   
+    local down   = Separation(map, 0.5, 0.4, 0.5, 0.6)   
     if across and down and across > 0 and down > 0 then
         mapScaleX, mapScaleY = across, down
     else
@@ -54,12 +81,14 @@ local function DirectionTo(stop)
 
     local tx, ty = stop.x / 100, stop.y / 100
 
+    
+    
     local sx, sy = MapScale(map)
     local vx = (tx - px) * sx
     local vy = -(ty - py) * sy
 
     local len = math.sqrt(vx * vx + vy * vy)
-
+    
     if len < 0.0005 then return nil end
     vx, vy = vx / len, vy / len
 
@@ -74,6 +103,7 @@ local function DirectionTo(stop)
     return vx, vy
 end
 
+
 local function Build()
     if frame then return frame end
 
@@ -87,6 +117,8 @@ local function Build()
     line:SetThickness(2.5)
     line:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.85))
 
+    
+    
     tip = frame:CreateTexture(nil, "OVERLAY")
     tip:SetSize(6, 6)
     tip:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 1))
@@ -113,6 +145,7 @@ local function Update()
     frame:Show()
 end
 
+
 function Compass:Start()
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.showMinimapRoute == false then
         self:Stop()
@@ -131,6 +164,8 @@ function Compass:Stop()
     end
     if frame then frame:Hide() end
 end
+
+
 
 function Compass:Refresh()
     local Tracker = Guide.StepTracker

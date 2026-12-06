@@ -1965,7 +1965,7 @@ end
 -- 拿它比会把“从英雄放宽到英雄+普通”当成没变，放宽就永远不提示。
 -- 头一下有变化就提示并开FILTER_COOLDOWN秒冷却，基准另记一份（filterCooldownBase）；冷却里只记shownPush、不再提示，
 -- 到点再比一次（OnFilterCooldown）。参数没变的不提示也不开冷却；没有shownPush（还没搜过、刚接过任务搜索）时这一下只记基准，从下一次变化起才比。
---
+
 -- 被节流的退避冷却里（throttleCooldown）这一下搜不出去、按钮灰着也不闪（见Search）：参数变了就记一笔throttleFilterHint，
 -- 冷却结束时再看要不要闪（OnRefreshTimer）。
 -- 改回了最后一次真搜的那份（sentPush）：撤掉过滤引起的闪和想搜、退避期间那笔（UndoFilterHint），不再提示也不开冷却。

@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r Handynotes_Pandaria
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 地图标记-熊猫人之谜
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 地圖標記-熊貓人之謎

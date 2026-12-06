@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -32,6 +40,10 @@ local hookBlacklistParentNameLookup = {}
 for _, parentName in ipairs(BLACKLIST_PARENT_NAMES) do
     hookBlacklistParentNameLookup[parentName] = true
 end
+
+
+
+
 
 local IsSecretValue = addon.IsSecretValue
 local CanAccessAllValues = addon.CanAccessAllValues
@@ -93,8 +105,15 @@ local function IsUnmanagedAuraClaimRetryPending(cooldown, now)
     return type(retryAt) == "number" and retryAt > (now or GetTime())
 end
 
+
+
+
+
 local IsNearlyEqual = addon.IsNearlyEqual
 local IsSameSwipeColor = addon.IsSameSwipeColor
+
+
+
 
 local function ShouldRestoreValue(saved, incoming)
     return saved ~= nil and saved ~= incoming
@@ -116,6 +135,10 @@ local IsMUIStyledCooldown = addon.IsMUIStyledCooldown
 local function IsLossOfControlCooldown(cooldown)
     return MCE:IsLossOfControlCooldownCached(cooldown)
 end
+
+
+
+
 
 local hooksInstalled = false
 local cooldownHookAPI
@@ -171,7 +194,9 @@ end
 
 local function IsAuraRetryCategory(category, cooldown)
     if category == CATEGORY.Unitframe then
-
+        
+        
+        
         return not IsManagedUnitFrameAura(cooldown)
     end
     if category == CATEGORY.Nameplate then
@@ -381,7 +406,9 @@ local function ProcessClaimedCooldownUpdate(cooldown, category, inputKind, value
     end
 
     if category == CATEGORY.Unitframe and IsManagedUnitFrameAura(cooldown) then
-
+        
+        
+        
         return
     end
 
@@ -457,12 +484,18 @@ local function ProcessCooldownUpdate(cooldown, inputKind, value1, value2, value3
         return
     end
 
+    
+    
+    
     MarkUnmanagedAuraClaimRetry(cooldown, UNMANAGED_AURA_RETRY_INTERVAL)
     ScheduleAuraRetry(cooldown, false)
 end
 
 local function ProcessCooldownClear(cooldown)
-
+    
+    
+    
+    
     if IsRestrictedCooldown(cooldown) or not EnsureDependencies() then return end
     ClearUnmanagedAuraClaimRetry(cooldown)
     DurationColor:ClearTrackedDurationColor(cooldown)
@@ -473,6 +506,10 @@ function HookBridge:SetupHooks()
 
     local cooldownAPI = GetCooldownHookAPI()
     if not cooldownAPI then return end
+
+    
+    
+    
 
     if type(cooldownAPI.SetCooldown) == "function" then
         hooksecurefunc(cooldownAPI, "SetCooldown", function(cooldown, startTime, duration, modRate)
@@ -506,6 +543,13 @@ function HookBridge:SetupHooks()
             ProcessCooldownClear(cooldown)
         end)
     end
+
+    
+    
+    
+    
+    
+    
 
     if type(cooldownAPI.SetDrawEdge) == "function" then
         hooksecurefunc(cooldownAPI, "SetDrawEdge", function(cooldown, enabled)
@@ -561,7 +605,7 @@ function HookBridge:SetupHooks()
                or not CanAccessAllValues(r, g, b, a) then
                 return
             end
-
+            
             if fs.bt4Supported and type(a) == "number" and a == 0 then return end
             if not fs.swipeColor or IsSameSwipeColor(fs.swipeColor, r, g, b, a) then return end
             fs.suppressSwipe = true
@@ -575,7 +619,12 @@ function HookBridge:SetupHooks()
             local fs = GetTrackedFrameState(cooldown)
             if not fs or fs.suppressHideNums then return end
             if fs.hideNums == nil then return end
-
+            
+            
+            
+            
+            
+            
             local ok, shouldRestore = pcall(ShouldRestoreValue, fs.hideNums, hide)
             if ok and not shouldRestore then return end
             fs.suppressHideNums = true
@@ -612,7 +661,7 @@ function HookBridge:SetupHooks()
         hooksecurefunc(cooldownAPI, "SetDrawSwipe", function(cooldown, enabled)
             local fs = GetTrackedFrameState(cooldown)
             if not fs or fs.suppressSwipeDraw then return end
-
+            
             local ok, shouldRestore = pcall(ShouldRestoreValue, fs.drawSwipe, enabled)
             if not ok or not shouldRestore then return end
             fs.suppressSwipeDraw = true
@@ -625,7 +674,7 @@ function HookBridge:SetupHooks()
         hooksecurefunc(cooldownAPI, "SetReverse", function(cooldown, reverse)
             local fs = GetTrackedFrameState(cooldown)
             if not fs or fs.suppressReverseSwipe then return end
-
+            
             local ok, shouldRestore = pcall(ShouldRestoreValue, fs.reverseSwipe, reverse)
             if not ok or not shouldRestore then return end
             fs.suppressReverseSwipe = true
@@ -644,6 +693,10 @@ end
 function HookBridge:HandleCooldownClear(cooldown)
     ProcessCooldownClear(cooldown)
 end
+
+
+
+
 
 function HookBridge:OnEnable()
     EnsureDependencies()

@@ -1,16 +1,16 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
--- Locales
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 
----============================================================================
--- Addon compartiment
----============================================================================
+
+
+
 
 local tooltip
 

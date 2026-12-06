@@ -96,11 +96,11 @@ function TalentImportButtonMixin:OnClick()
 	ClassTalentLoadoutImportDialog.ImportControl:SetText(UIMurlokExport.TraitsTreeFrame.traits.importText)
 	ClassTalentLoadoutImportDialog.NameControl:SetText("ME_" .. mode .. "_" .. date("%Y-%m-%dT%H:%M"))
 
-	-- 	-- fix Blizzards casting bar bug
-	-- 	PlayerSpellsFrame.TalentsFrame.enableCommitEndFlash = false
-	-- 	PlayerSpellsFrame.TalentsFrame.enableCommitSpinner = false
-	-- 	PlayerSpellsFrame.TalentsFrame.enableCommitCastBar = false
-	-- 	PlayerSpellsFrame.TalentsFrame:ImportLoadout(self.talentBox.EditBox:GetText(), "ME_" .. mode .. date("%Y-%m-%dT%H:%M"))
+	
+	
+	
+	
+	
 end
 
 PvPTraitsButtonMixin = {}
@@ -172,21 +172,21 @@ function TraitsFrameMixin:ShouldInstantiateNode(nodeId, nodeInfo)
 end
 
 local CLASS_OFFSETS = {
-    [1] = { x = 30, y = 31, }, -- Warrior
-    [2] = { x = -60, y = -29, }, -- Paladin
-    [3] = { x = 0, y = -29, }, -- Hunter
-    [4] = { x = 30, y = -29, }, -- Rogue
-    [5] = { x = -30, y = -29, }, -- Priest
-    [6] = { x = 0, y = 1, }, -- DK
-    [7] = { x = 0, y = 1, }, -- Shaman
-    [8] = { x = 30, y = -29, }, -- Mage
-    [9] = { x = 0, y = 1, }, -- Warlock
-    [10] = { x = 0, y = -29, }, -- Monk
-    [11] = { x = 30, y = -29, }, -- Druid
-    [12] = { x = 30, y = -29, }, -- Demon Hunter
-    [13] = { x = 30, y = -29, }, -- Evoker
+    [1] = { x = 30, y = 31, }, 
+    [2] = { x = -60, y = -29, }, 
+    [3] = { x = 0, y = -29, }, 
+    [4] = { x = 30, y = -29, }, 
+    [5] = { x = -30, y = -29, }, 
+    [6] = { x = 0, y = 1, }, 
+    [7] = { x = 0, y = 1, }, 
+    [8] = { x = 30, y = -29, }, 
+    [9] = { x = 0, y = 1, }, 
+    [10] = { x = 0, y = -29, }, 
+    [11] = { x = 30, y = -29, }, 
+    [12] = { x = 30, y = -29, }, 
+    [13] = { x = 30, y = -29, }, 
 }
--- taken from ClassTalentTalentsTabTemplate XML
+
 local BASE_PAN_OFFSET_X = 4
 local BASE_PAN_OFFSET_Y = -30
 
@@ -197,7 +197,7 @@ end
 
 local function GetGridLineFromCoordinate(start, spacing, halfwayEnabled, coordinate)
     local bucketSpacing = halfwayEnabled and (spacing / 4) or (spacing / 2)
-    -- breaks out at 25, which is well above the expected max
+    
     for testLine = 1, 25, (halfwayEnabled and 0.5 or 1) do
         local bucketStart = (start - spacing) + (spacing * testLine) - bucketSpacing
         local bucketEnd = bucketStart + (bucketSpacing * 2)
@@ -239,7 +239,7 @@ local function GetNodeGridPosition(configId, classId, nodeInfo)
             col = subTreeColOffset + (GetGridLineFromCoordinate(colStart, subTreeColSpacing, halfColEnabled, rawX) or 0)
 
             local rowStart = topCenterPosY
-            local rowSpacing = 2400 / 4 -- 2400 is generally the height of a sub tree, 4 is number of "gaps" between 5 rows
+            local rowSpacing = 2400 / 4 
             local halfRowEnabled = false
             row = GetGridLineFromCoordinate(rowStart, rowSpacing, halfRowEnabled, rawY) or 0
         end
@@ -278,9 +278,9 @@ local function CompareTrait(previewMode, spendValue, spendValueCompare, rankColo
 		elseif spendValue > (spendValueCompare or 0) then
 			compareText = INCREASE_STAT_COLOR:GenerateHexColorMarkup() .. '≠|r' .. rankColorCompare .. (spendValueCompare or 0) .. "|r"
 			state = TalentButtonUtil.BaseVisualState.Selectable
-		-- else
-		-- 	compareText = INCREASE_STAT_COLOR:GenerateHexColorMarkup() .. '=|r' .. rankColorCompare .. (spendValueCompare or 0) .. "|r"
-		-- 	state = TalentButtonUtil.BaseVisualState.Selectable
+		
+		
+		
 		end
 	end
 	return previewMode and compareText or '', state
@@ -446,7 +446,7 @@ function TraitsFrameMixin:LoadTalentTreeInternal()
 					elseif #button.nodeInfo.entryIDs == 2 and i == 2 and (firstSpendValue > 0 or firstSpendValueCompare > 0 or trait.count > 0 or (trait.countCompare or 0) > 0) then
 						local firstCompareText, firstState = CompareTrait(self.previewMode, firstSpendValue, firstSpendValueCompare, firstRankColorCompare)
 						local compareText, state = CompareTrait(self.previewMode, trait.count, trait.countCompare, core:GetRankColor(trait.rankCompare or 2))
-						local separator = "||" --self.previewMode and "\r\n" or 
+						local separator = "||" 
 						TalentButtonUtil.SetSpendText(button, firstRankColor .. firstSpendValue .. "|r" .. firstCompareText .. separator .. core:GetRankColor(trait.rank) .. trait.count .. "|r" .. compareText)
 						button:SetVisualState(TalentButtonUtil.BaseVisualState.Normal)
 						if firstState ~= TalentButtonUtil.BaseVisualState.Normal and state == TalentButtonUtil.BaseVisualState.Normal then
@@ -496,7 +496,7 @@ function TraitsFrameMixin:OnHide()
 end
 
 function TraitsFrameMixin:OnUpdate()
-	-- 1.4.0: suppress TalentFrameBaseMixin.OnUpdate() to prevent reset of talent buttons
+	
 	self:SetScript("OnUpdate", nil)
 	for button, isDirty in pairs(self.buttonsWithDirtyEdges) do
 		if isDirty then
@@ -506,8 +506,8 @@ function TraitsFrameMixin:OnUpdate()
 end
 
 function TraitsFrameMixin:OnEvent(event, ...)
-	-- 1.3.0: commented out. resets all talent buttons in ME if any talent is changed
-	-- TalentFrameBaseMixin.OnEvent(self, event, ...)
+	
+	
 end
 
 function TraitsFrameMixin:ReleaseAllTalentButtons()

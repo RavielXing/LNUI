@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r TipTacTalents
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 鼠标提示-天赋专精
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 鼠標提示-天賦專精

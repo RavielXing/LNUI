@@ -1,3 +1,13 @@
+
+
+
+
+
+
+
+
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -13,6 +23,9 @@ local frameState = addon.frameState
 
 local Registry
 local providerAvailable = false
+
+
+
 
 local bt4ButtonSet = setmetatable({}, addon.weakMeta)
 
@@ -95,18 +108,21 @@ function Adapter:TryClaim(cooldown)
     end
 
     local parent = cooldown.GetParent and cooldown:GetParent() or nil
-
+    
     if not parent or MCE:IsForbidden(parent) then return nil end
-
+    
     if MCE:IsLossOfControlCooldown(cooldown) then
         return nil
     end
 
+    
     if bt4ButtonSet[parent] then
         RegisterButton(parent)
         return CATEGORY.Actionbar
     end
 
+    
+    
     local name = MCE:GetFrameName(parent) or ""
     if type(name) == "string" and strfind(name, BT4.ButtonPrefix, 1, true) == 1 then
         RegisterButton(parent)

@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r LNui
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 老农工具箱
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 老农工具箱
@@ -8,8 +8,8 @@
 ## Category-zhCN: 管理工具
 ## Category-zhTW: 管理工具
 ## Author: warbaby(爱不易), 雪白的黑牛（老农整合包）
-## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, LNuiVersionCheckerDB
-## Version: v20261125
+## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, LNuiVersionCheckerDB, LNuiDaojishiDB
+## Version: v20261206
 
 VersionChecker.lua
 touxiang.lua

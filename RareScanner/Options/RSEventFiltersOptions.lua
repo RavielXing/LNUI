@@ -1,6 +1,6 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -9,33 +9,33 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSEventFiltersOptions = private.NewLib("RareScannerEventFiltersOptions")
 
--- RareScanner database libraries
+
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
 
--- RareScanner internal libraries
+
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
 
--- RareScanner service libraries
+
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSMap = private.ImportLib("RareScannerMap")
 
 local options
 
------------------------------------------------------------------------
--- Filters types
------------------------------------------------------------------------
+
+
+
 
 local FILTERS_TYPE = {}
 FILTERS_TYPE[RSConstants.ENTITY_FILTER_ALL] = AL["FILTER_TYPE_ALL"];
 FILTERS_TYPE[RSConstants.ENTITY_FILTER_WORLDMAP] = AL["FILTER_TYPE_WORLDMAP"];
 FILTERS_TYPE[RSConstants.ENTITY_FILTER_ALERTS] = AL["FILTER_TYPE_ALERTS"];
 
------------------------------------------------------------------------
--- Functions
------------------------------------------------------------------------
+
+
+
 
 local continent_map_ids
 
@@ -80,16 +80,16 @@ local filterLine = "line_%s_filter"
 local filterTypeLine = "line_%s_filtertype"
 
 local function ResetResults()
-	-- Remove current results
+	
 	for eventID, _ in pairs (events) do
 		options.args[string.format(filterLine, eventID)] = nil
 		options.args[string.format(filterTypeLine, eventID)] = nil
 	end
 	
-	-- Remove current events
+	
 	events = {}
 	
-	-- Resets order
+	
 	currentOrder = 6
 end
 
@@ -157,7 +157,7 @@ local function SearchEventByZoneID(mapID, eventName, isContinentZone)
 	end
 	
 	if (not isContinentZone) then
-		-- Sort list by name
+		
 		for _, eventID in ipairs (RSUtils.GetSortedKeysByValue(events, function(a, b) return a < b end)) do
 			AddEvent(events[eventID], eventID)
 		end
@@ -171,21 +171,21 @@ local function SearchEventByContinentID(continentID, eventName)
 		local continent = RSMapDB.GetContinents()[continentID]
 		if (continent and continent.zones) then
 			for _, zoneID in ipairs(continent.zones) do
-				-- filter checkboxes
+				
 				SearchEventByZoneID(zoneID, eventName, true)
 			end
 		end
 	
-		-- Sort list by name
+		
 		for _, eventID in ipairs (RSUtils.GetSortedKeysByValue(events, function(a, b) return a < b end)) do
 			AddEvent(events[eventID], eventID)
 		end
 	end
 end
 
------------------------------------------------------------------------
--- Options tab: Events filters
------------------------------------------------------------------------
+
+
+
 
 function RSEventFiltersOptions.GetEventFiltersOptions()
 	if (not options) then	
@@ -204,7 +204,7 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 					set = function(_, value)
 						private.filter_events_input = value
 						
-						-- search
+						
 						if (private.filter_events_subzones) then
 							if (not value or string.len(value) < 3) then
 								SearchEventByZoneID(private.filter_events_subzones, value)
@@ -227,7 +227,7 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 						return RSUtils.GetSortedKeysByValue(options.args.continents.values, function(a, b) return a < b end)
 					end,
 					get = function(_, key)
-						-- initialize
+						
 						if (not private.filter_events_continents) then
 							private.filter_events_continents = RSConstants.CURRENT_MAP_ID
 						end
@@ -237,10 +237,10 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 					set = function(_, key, value)
 						private.filter_events_continents = key
 
-						-- load subzones combo
+						
 						LoadSubmapCombo(key)
 
-						-- autoselect first element and search
+						
 						if (RSUtils.GetTableLength(options.args.subzones.values) > 0) then
 							local sortedKeys = RSUtils.GetSortedKeysByValue(options.args.subzones.values, function(a, b) return a < b end)
 							for _, zoneID in pairs(sortedKeys) do
@@ -262,7 +262,7 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 						return RSUtils.GetSortedKeysByValue(options.args.subzones.values, function(a, b) return a < b end)
 					end,
 					get = function(_, key)
-						-- initialize
+						
 						if (not private.filter_events_subzones) then
 							private.filter_events_subzones = RSConstants.CURRENT_SUBMAP_ID
 						end
@@ -272,7 +272,7 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 					set = function(_, key, value)
 						private.filter_events_subzones = key
 
-						-- search
+						
 						SearchEventByZoneID(key, private.filter_events_input)
 					end,
 					width = 1.925,
@@ -288,9 +288,9 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 						options.args.subzones.values = {}
 						private.filter_events_subzones = RSConstants.CURRENT_SUBMAP_ID
 						private.filter_events_continents = RSConstants.CURRENT_MAP_ID
-						-- load subzones combo
+						
 						LoadSubmapCombo(RSConstants.CURRENT_MAP_ID)
-						-- search
+						
 						SearchEventByZoneID(RSConstants.CURRENT_SUBMAP_ID)
 					end,
 					width = 0.5,
@@ -345,10 +345,10 @@ function RSEventFiltersOptions.GetEventFiltersOptions()
 			},
 		}
 		
-		-- load submaps combo
+		
 		LoadSubmapCombo(RSConstants.CURRENT_MAP_ID)
 
-		-- launch first search zone filters
+		
 		SearchEventByZoneID(RSConstants.CURRENT_SUBMAP_ID)
 	end
 

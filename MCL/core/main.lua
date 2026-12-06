@@ -1,8 +1,19 @@
+
+
+
 local MCL, MCLcore = ...;
+
+
+
+
+
 
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
 local L = MCLcore.L or {}
+
+
+
 
 MCLcore.Main = {};
 local MCL_Load = MCLcore.Main;
@@ -10,8 +21,14 @@ local init_load = true
 local load_check = 0
 local region = GetCVar('portal')
 
+
+
+
+
+
 MCLcore.itemToMountCache = MCLcore.itemToMountCache or {}
-MCLcore.unresolvedMounts = MCLcore.unresolvedMounts or {}
+MCLcore.unresolvedMounts = MCLcore.unresolvedMounts or {}  
+
 
 local function CollectAllItemIDs()
     local ids = {}
@@ -36,13 +53,15 @@ local function CollectAllItemIDs()
     return ids
 end
 
-local allItemIDs
+
+local allItemIDs  
 local function PreWarmAllItems()
     allItemIDs = CollectAllItemIDs()
     for itemID in pairs(allItemIDs) do
         C_Item.RequestLoadItemDataByID(itemID)
     end
 end
+
 
 local function ResolveItemCache()
     if not allItemIDs then return 0, 0 end
@@ -57,7 +76,7 @@ local function ResolveItemCache()
                 resolved = resolved + 1
             else
                 pending = pending + 1
-
+                
                 C_Item.RequestLoadItemDataByID(itemID)
             end
         end
@@ -65,11 +84,12 @@ local function ResolveItemCache()
     return resolved, pending
 end
 
+
 local mountInit = {
     attempts = 0,
-    maxAttempts = 40,
+    maxAttempts = 40,          
     stableChecks = 0,
-    requiredStableChecks = 2,
+    requiredStableChecks = 2,   
     lastCount = 0,
     lastIDsHash = nil,
     initialized = false,
@@ -77,7 +97,7 @@ local mountInit = {
 
 local function HashIDs(ids)
     if not ids then return 0 end
-    table.sort(ids)
+    table.sort(ids) 
     local acc = 0
     for i=1,#ids do
         acc = (acc * 33 + ids[i]) % 2147483647
@@ -88,7 +108,7 @@ end
 local function IsMountAPIPartiallyReady()
     local ids = C_MountJournal.GetMountIDs()
     if not ids or #ids == 0 then return false end
-
+    
     local testId = ids[1]
     local name, spellID = C_MountJournal.GetMountInfoByID(testId)
     return (name ~= nil and spellID ~= nil)
@@ -113,22 +133,22 @@ local function PollMountJournalReadiness(callback)
         mountInit.lastIDsHash = hash
 
         if mountInit.stableChecks >= mountInit.requiredStableChecks then
-
+            
             local resolved, pending = ResolveItemCache()
             if pending == 0 or mountInit.attempts >= 15 then
-
+                
                 mountInit.initialized = true
                 if callback then callback(true) end
                 return
             end
-
-            mountInit.stableChecks = mountInit.requiredStableChecks
+            
+            mountInit.stableChecks = mountInit.requiredStableChecks  
         end
     end
 
     if mountInit.attempts >= mountInit.maxAttempts then
-
-        ResolveItemCache()
+        
+        ResolveItemCache()  
         mountInit.initialized = true
         if callback then callback(false) end
         return
@@ -136,6 +156,12 @@ local function PollMountJournalReadiness(callback)
 
     C_Timer.After(1, function() PollMountJournalReadiness(callback) end)
 end
+
+
+
+
+
+
 
 local function IsRegionalFiltered(id)
     if MCLcore.regionalFilter[region] ~= nil then
@@ -167,13 +193,16 @@ local function CountMounts()
     return count
 end
 
+
 MCL_OnAddonCompartmentClick = function()
     MCL_Load:Toggle()
 end
 
+
 local totalMountCount = CountMounts()
 
-local debugMode = false
+
+local debugMode = false 
 local invalidMounts = {}
 local validMounts = {}
 
@@ -181,12 +210,13 @@ local function InitMounts()
     load_check = 0
     totalMountCount = 0
     MCLcore.unresolvedMounts = {}
-
+    
+    
     if debugMode then
         invalidMounts = {}
         validMounts = {}
     end
-
+    
     for _, section in pairs(MCLcore.mountList) do
         for _, field in pairs(section) do
             if (type(field) == "table") then
@@ -195,7 +225,8 @@ local function InitMounts()
                         if not IsRegionalFiltered(mountEntry) then
                             if not string.match(mountEntry, "^m") then
                                 totalMountCount = totalMountCount + 1
-
+                                
+                                
                                 local mountID = MCLcore.itemToMountCache[mountEntry]
                                 if not mountID then
                                     C_Item.RequestLoadItemDataByID(mountEntry)
@@ -204,7 +235,9 @@ local function InitMounts()
                                         MCLcore.itemToMountCache[mountEntry] = mountID
                                     end
                                 end
-
+                                
+                                
+                                
                                 load_check = load_check + 1
                                 if mountID then
                                     if debugMode then
@@ -221,7 +254,7 @@ local function InitMounts()
                                     end
                                 end
                             else
-
+                                
                                 totalMountCount = totalMountCount + 1
                                 load_check = load_check + 1
                                 if debugMode then
@@ -234,31 +267,43 @@ local function InitMounts()
                                     end
                                 end
                             end
-                        end
+                        end                                     
                     end
                 end
             end
         end
     end
-
+    
+    
     if debugMode then
-
+        
+        
     end
 end
 
+
+
+
+
 MCLcore.dataLoaded = false
 
-function MCL_Load:PreLoad()
+function MCL_Load:PreLoad()      
     if load_check >= totalMountCount then
         MCLcore.dataLoaded = true
         return true
-    else
-        InitMounts()
+    else   
+        InitMounts()         
         return false
     end
 end
 
+
 local MAX_INIT_RETRIES = 3
+
+
+
+
+
 
 local loadingFrame
 local loadingTicker
@@ -328,31 +373,39 @@ function MCL_Load:HideLoadingIndicator()
     if loadingFrame then loadingFrame:Hide() end
 end
 
+
 function MCL_Load:Init(force, showOnComplete)
     local function proceed()
         local retries = 0
         local repeatCheck
         repeatCheck = function()
             if MCL_Load:PreLoad() then
-
+                
                 if MCLcore.MCL_MF == nil then
-
+                    
                     if not MCLcore.Frames then
                         return false
                     end
-
+                    
+                    
                     if not MCLcore.Frames or not MCLcore.Frames.CreateMainFrame then
-
+                        
                         return false
                     end
-
+                    
                     MCLcore.MCL_MF = MCLcore.Frames:CreateMainFrame()
                     MCLcore.MCL_MF:SetShown(false)
-
+                    
+                    
                     if MCLcore.Function and MCLcore.Function.initSections then
-
+                        
                         local validationPassed = true
-
+                        
+                        
+                        
+                        
+                        
+                        
                         if type(MCL_DB) ~= "table" then
                             if MCL_DB ~= nil then
                             -- print("MCL: Corrupted database detected, resetting...")--lnui
@@ -360,88 +413,114 @@ function MCL_Load:Init(force, showOnComplete)
                             MCL_DB = {}
                             validationPassed = false
                         end
-
+                        
                         if type(MOUNTLIST) ~= "table" then
                             if MOUNTLIST ~= nil then
-
+                                
                             end
                             MOUNTLIST = {}
                             validationPassed = false
                         end
-
+                        
                         if type(MCL_PINNED) ~= "table" then
                             if MCL_PINNED ~= nil then
-
+                                
                             end
                             MCL_PINNED = {}
                             validationPassed = false
                         end
-
+                        
                         if type(MCL_SETTINGS) ~= "table" then
                             if MCL_SETTINGS ~= nil then
-
+                                
                             end
                             MCL_SETTINGS = {}
                             validationPassed = false
                         end
-
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         local success = pcall(MCLcore.Function.initSections, MCLcore.Function)
                         if not success then
                             retries = retries + 1
                             if retries < MAX_INIT_RETRIES then
                                 C_Timer.After(1, repeatCheck)
                             else
-
+                                
+                                
+                                
+                                
                                 MCL_Load:HideLoadingIndicator()
                             end
                             return false
                         end
                     else
-
+                        
                     end
-
+                    
+                    
                     if MCLcore.Function and MCLcore.Function.CleanupInvalidPinnedMounts then
                         MCLcore.Function:CleanupInvalidPinnedMounts()
                     end
                 end
-
+                
+                
                 if MCLcore.Function and MCLcore.Function.UpdateCollection then
                     MCLcore.Function:UpdateCollection()
                 end
-
+                
+                
                 if showOnComplete and MCLcore.MCL_MF then
                     MCLcore.Frames:OpenMainFrame()
                 end
 
                 MCL_Load:HideLoadingIndicator()
 
+                
                 if MCLcore.Toast and MCLcore.Toast.ShowReady then
                     MCLcore.Toast:ShowReady()
                 end
 
-                init_load = false
+                init_load = false 
             else
                 retries = retries + 1
                 if retries < MAX_INIT_RETRIES then
-
+                    
                     C_Timer.After(1, repeatCheck)
                 else
                     MCL_Load:HideLoadingIndicator()
                 end
             end
         end
-
+        
+        
         if force then
             load_check = 0
             MCLcore.dataLoaded = false
         end
-
+        
+        
         if not MCLcore.dataLoaded then
             init_load = true
             repeatCheck()
         end
     end
 
+    
     if not mountInit.initialized then
         PollMountJournalReadiness(function(stable)
             proceed()
@@ -451,19 +530,22 @@ function MCL_Load:Init(force, showOnComplete)
     end
 end
 
-function MCL_Load:Toggle()
 
+function MCL_Load:Toggle()
+    
     if MCLcore.dataLoaded == false then
         MCL_Load:ShowLoadingIndicator()
-        MCL_Load:Init(false, true)
+        MCL_Load:Init(false, true) 
         return
     end
     if MCLcore.MCL_MF == nil then
-
+        
+        
         MCL_Load:ShowLoadingIndicator()
         return
     else
-
+        
+        
         if MCLcore.MCL_MF:IsShown() then
             MCLcore.Frames:CloseMainFrame()
         else
@@ -475,17 +557,34 @@ end
 local f = CreateFrame("Frame")
 local login = true
 
+
+
+
+
 local function EnsureCollectionsLoaded()
     if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
         local ok = pcall(C_AddOns.LoadAddOn, "Blizzard_Collections")
         if not ok then
-
+            
             C_Timer.After(2, EnsureCollectionsLoaded)
             return false
         end
     end
     return true
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 MCLcore.lastBlockedAction = nil
 
@@ -500,13 +599,16 @@ blockWatcher:SetScript("OnEvent", function(_, event, addon, func)
 end)
 
 local function ClearMountFilters()
-
+    
+    
+    
+    
     if C_AddOns and C_AddOns.IsAddOnLoaded
        and not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
         return
     end
     if C_MountJournal.SetCollectedFilterSetting then
-
+        
         pcall(C_MountJournal.SetCollectedFilterSetting, LE_MOUNT_JOURNAL_FILTER_COLLECTED, true)
         pcall(C_MountJournal.SetCollectedFilterSetting, LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED, true)
     end
@@ -521,32 +623,64 @@ local function ClearMountFilters()
     end
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local started = false
 
 local function startMCL()
     if started then return end
     started = true
 
+        
+        
+        
+        
         if MCLcore.C and MCLcore.C.ApplyTheme then
             MCL_SETTINGS = MCL_SETTINGS or {}
             MCLcore.C.ApplyTheme(MCLcore.C.ActiveThemeKey())
         end
 
+        
         if MCLcore.StylePicker then
             MCLcore.StylePicker:MaybePromptOnLogin()
         end
-
+        
+        
         EnsureCollectionsLoaded()
         ClearMountFilters()
-
+        
+        
         PreWarmAllItems()
-
+        
+        
         MCL_Load:Init()
-
+        
+        
         if MCLcore.InitializeSearch then
             MCLcore.InitializeSearch()
         end
-
+        
+        
         if MCLcore.MountCard then
             MCLcore.MountCard:CreateMountCard()
         end
@@ -556,7 +690,10 @@ local function onevent(self, event, arg1, ...)
     if event == "ADDON_LOADED" and MCL == arg1 then
         f:UnregisterEvent("ADDON_LOADED")
         login = nil
-
+        
+        
+        
+        
         if IsLoggedIn and IsLoggedIn() then
             startMCL()
         end
@@ -567,26 +704,33 @@ local function onevent(self, event, arg1, ...)
     end
 end
 
+
+
+
+
+
+
 local deferredResolver = CreateFrame("Frame")
 local deferredTicks = 0
-local MAX_DEFERRED_TICKS = 40
+local MAX_DEFERRED_TICKS = 40   
 local deferredRunning = false
 
 local function RunDeferredResolver()
     if deferredRunning then return end
     deferredRunning = true
     deferredTicks = 0
-
+    
     local function tick()
         deferredTicks = deferredTicks + 1
         if not MCLcore.dataLoaded then
-
+            
             if deferredTicks < MAX_DEFERRED_TICKS then
                 C_Timer.After(3, tick)
             end
             return
         end
-
+        
+        
         local newlyResolved = 0
         if MCLcore.unresolvedMounts then
             for itemID, info in pairs(MCLcore.unresolvedMounts) do
@@ -596,7 +740,7 @@ local function RunDeferredResolver()
                     if mountID then
                         MCLcore.itemToMountCache[itemID] = mountID
                     else
-
+                        
                         C_Item.RequestLoadItemDataByID(itemID)
                     end
                 end
@@ -606,21 +750,24 @@ local function RunDeferredResolver()
                 end
             end
         end
-
+        
         if newlyResolved > 0 then
-
+            
             if MCLcore.Function and MCLcore.Function.initSections and MCLcore.MCL_MF then
                 local currentTabName = nil
                 if MCLcore.currentlySelectedTab and MCLcore.currentlySelectedTab.section then
                     currentTabName = MCLcore.currentlySelectedTab.section.name
                 end
-
+                
+                
                 pcall(MCLcore.Function.initSections, MCLcore.Function)
-
+                
+                
                 if MCLcore.Function.UpdateCollection then
                     pcall(MCLcore.Function.UpdateCollection, MCLcore.Function)
                 end
-
+                
+                
                 if currentTabName and MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.tabs then
                     for _, tab in ipairs(MCLcore.MCL_MF_Nav.tabs) do
                         if tab.section and tab.section.name == currentTabName then
@@ -634,38 +781,44 @@ local function RunDeferredResolver()
                 end
             end
         elseif MCLcore.Function and MCLcore.Function.UpdateCollection then
-
+            
+            
             pcall(MCLcore.Function.UpdateCollection, MCLcore.Function)
         end
-
+        
+        
         local stillPending = 0
         if MCLcore.unresolvedMounts then
             for _ in pairs(MCLcore.unresolvedMounts) do
                 stillPending = stillPending + 1
             end
         end
-
+        
+        
         if stillPending > 0 and deferredTicks < MAX_DEFERRED_TICKS then
             C_Timer.After(3, tick)
         else
             deferredRunning = false
         end
     end
-
+    
+    
     C_Timer.After(5, tick)
 end
+
 
 local itemListener = CreateFrame("Frame")
 itemListener:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 itemListener:SetScript("OnEvent", function(_, _, itemID)
-
+    
     if itemID and not MCLcore.itemToMountCache[itemID] then
         local mountID = C_MountJournal.GetMountFromItem(itemID)
         if mountID then
             MCLcore.itemToMountCache[itemID] = mountID
         end
     end
-
+    
+    
     if MCLcore.unresolvedMounts and not deferredRunning then
         local hasUnresolved = false
         for _ in pairs(MCLcore.unresolvedMounts) do
@@ -678,9 +831,11 @@ itemListener:SetScript("OnEvent", function(_, _, itemID)
     end
 end)
 
+
 f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", onevent)
+
 
 hooksecurefunc(MCL_Load, "Init", function()
     C_Timer.After(8, function()

@@ -76,9 +76,9 @@ BlizzMove.FakeUIParent:SetAllPoints(UIParent);
 local MAX_SCALE = 2.5;
 local MIN_SCALE = 0.3;
 
---[==[@debug@
-_G['BlizzMove'] = BlizzMove;
---@end-debug@]==]
+
+
+
 do
     function BlizzMove:DebugPrint(...)
         if self.DB and self.DB.DebugPrints then self:Print("Debug message:\n", ...); end
@@ -566,7 +566,7 @@ do
             EnableAddOn('BlizzMove_Debug', UnitName('player'));
             local loaded = LoadAddOn('BlizzMove_Debug');
 
-            local DebugModule = loaded and BlizzMove:GetModule('Debug'); ---@diagnostic disable-line: assign-type-mismatch
+            local DebugModule = loaded and BlizzMove:GetModule('Debug'); 
             if (not DebugModule) then
                 error(sharedText .. ' ' .. L['Enable the Blizzmove_Debug plugin, to find more debugging information.']);
                 return;
@@ -1053,9 +1053,9 @@ do
                 end
             end
 
-            --[==[@debug@
-            self:Print('dev debug print: no frame found?? :-(');
-            --@end-debug@]==]
+            
+
+
         end);
         captureFrame:SetFrameStrata("TOOLTIP");
         captureFrame:SetFrameLevel(9999);
@@ -1178,9 +1178,9 @@ do
         end
     end
 
-    ---@param frame Frame
-    ---@param parent Frame
-    ---@return PanelDragBarTemplate
+    
+    
+    
     local function MakeMoveHandle(frame, parent)
         BlizzMove:DebugPrint('Making move handle for', BlizzMove:GetFrameName(frame), 'parent:', BlizzMove:GetFrameName(parent));
 
@@ -1198,8 +1198,8 @@ do
         return handle;
     end
 
-    ---@param frame Frame
-    ---@param frameData BlizzMove_FrameData
+    
+    
     local function MakeMoveHandles(frame, frameData)
         if frameData.moveHandles then
             for _, handle in pairs(frameData.moveHandles) do
@@ -1210,7 +1210,7 @@ do
                 BlizzMove.MoveHandles[handle] = nil;
             end
         end
-        frameData.moveHandles = {}; ---@diagnostic disable-line: inject-field
+        frameData.moveHandles = {}; 
         local parentData = frameData;
         while parentData.parentData do
 
@@ -1239,7 +1239,7 @@ do
             frameData.storage.frameName = frameName;
             frameData.storage.addOnName = addOnName;
             frameData.storage.frameParent = frameParent;
-            BlizzMove.FrameData[frame] = frameData; ---@diagnostic disable-line: assign-type-mismatch
+            BlizzMove.FrameData[frame] = frameData; 
         end
         if frame and frameData.storage and frameData.storage.hooked then
 
@@ -1283,7 +1283,7 @@ do
             addOnName = addOnName,
         };
 
-        BlizzMove.FrameData[frame] = frameData; ---@diagnostic disable-line: assign-type-mismatch
+        BlizzMove.FrameData[frame] = frameData; 
 
         frame:SetMovable(true);
         if not frameData.IgnoreClamping then
@@ -1579,7 +1579,7 @@ do
             if linkType == 'addon' and addOnName == 'blizzmoveCopy' then
                 self.Config:ShowURLPopup(linkData)
             elseif linkType == 'addon' and addOnName == 'blizzmoveMuteWarning' and linkData then
-                ---@diagnostic disable-next-line: assign-type-mismatch
+                
                 self.DB.mutedCompatWarnings[linkData] = date('%Y%m%d');
                 self:Print(L['Muted warning for %s']:format(linkData));
             end
@@ -1611,7 +1611,7 @@ do
             EnableAddOn('BlizzMove_Debug', UnitName('player'));
             local loaded = LoadAddOn('BlizzMove_Debug');
 
-            local DebugModule = loaded and BlizzMove:GetModule('Debug'); ---@diagnostic disable-line: assign-type-mismatch
+            local DebugModule = loaded and BlizzMove:GetModule('Debug'); 
             if (not DebugModule) then
                 self:Print('Could not load BlizzMove_Debug plugin');
 

@@ -1,13 +1,37 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local _, MCLcore = ...
 
 MCLcore.Anim = {}
 local A = MCLcore.Anim
+
+
+
+
+
+
 
 function A:IsEnabled()
     if not MCL_SETTINGS then return true end
     if MCL_SETTINGS.enableAnimations == nil then return true end
     return MCL_SETTINGS.enableAnimations and true or false
 end
+
+
+
 
 local Ease = {
     linear   = function(t) return t end,
@@ -27,7 +51,7 @@ local Ease = {
         local u = -2 * t + 2
         return 1 - (u * u * u) / 2
     end,
-
+    
     outBack  = function(t)
         local c1, c3 = 1.70158, 2.70158
         local u = t - 1
@@ -35,6 +59,9 @@ local Ease = {
     end,
 }
 A.Ease = Ease
+
+
+
 
 local driver = CreateFrame("Frame", "MCL_AnimDriver")
 local activeTweens = {}
@@ -53,9 +80,12 @@ local function driverOnUpdate(_, elapsed)
         return
     end
 
+    
     for i = liveCount, 1, -1 do
         local tw = activeTweens[i]
-
+        
+        
+        
         if not tw then break end
         local dead = tw.cancelled
 
@@ -70,6 +100,8 @@ local function driverOnUpdate(_, elapsed)
                 out[n] = from[n] + (to[n] - from[n]) * k
             end
 
+            
+            
             local ok = pcall(tw.setter, tw.owner, out[1], out[2], out[3], out[4])
             if not ok or t >= 1 then
                 dead = true
@@ -92,12 +124,23 @@ local function driverOnUpdate(_, elapsed)
     end
 end
 
+
+
+
+
+
+
+
+
+
+
 function A:Tween(owner, name, duration, from, to, setter, ease, onDone)
     if not owner or not setter then return end
 
     local n = #to
     if n == 0 then return end
 
+    
     self:Cancel(owner, name)
 
     if not self:IsEnabled() or not duration or duration <= 0 then
@@ -142,7 +185,15 @@ function A:Cancel(owner, name)
     end
 end
 
+
+
+
 local GROUP_KEYS = { "__mclPop", "__mclPulse", "__mclSweep", "__mclEnter" }
+
+
+
+
+
 
 local REGION_KEYS = { "text", "icon", "tex" }
 
@@ -173,6 +224,9 @@ function A:Release(owner)
     end
 end
 
+
+
+
 function A:StopAll()
     for i = liveCount, 1, -1 do
         local tw = activeTweens[i]
@@ -185,6 +239,9 @@ function A:StopAll()
     liveCount = 0
     driver:SetScript("OnUpdate", nil)
 end
+
+
+
 
 local function setBackdropColor(f, r, g, b, a)
     f:SetBackdropColor(r, g, b, a)
@@ -234,6 +291,19 @@ function A:VertexColor(texture, to, duration, ease)
     tweenColor(texture, "vertex", texture.GetVertexColor, setVertexColor, to, duration, ease)
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 function A:GlideTo(frame, spec, duration, ease)
     if not (frame and spec) then return end
     local d = duration or DEFAULT_HOVER_TIME
@@ -247,6 +317,9 @@ function A:GlideTo(frame, spec, duration, ease)
     end
 end
 
+
+
+
 local function ensureGroup(frame, key)
     local group = frame[key]
     if group then
@@ -257,6 +330,31 @@ local function ensureGroup(frame, key)
     frame[key] = group
     return group, true
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function A:EnterFrom(frame, dx, dy, duration)
     if not frame then return end
@@ -298,6 +396,8 @@ function A:EnterFrom(frame, dx, dy, duration)
     group:Play()
 end
 
+
+
 function A:PopIn(frame, delay, duration)
     if not frame then return end
     if not self:IsEnabled() then
@@ -324,9 +424,20 @@ function A:PopIn(frame, delay, duration)
     group:Play()
 end
 
+
+
+
+
+
+
 local function setBarValue(bar, v)
     bar:SetValue(v)
 end
+
+
+
+
+
 
 function A:CanAnimateBar(bar)
     if not self:IsEnabled() then return false end
@@ -349,6 +460,8 @@ function A:BarTo(bar, value, duration, onDone)
     self:Tween(bar, "barvalue", duration or 0.45, { current }, { value },
         setBarValue, "outCubic", onDone)
 end
+
+
 
 function A:BarSweep(bar, duration)
     if not bar or not self:IsEnabled() then return end

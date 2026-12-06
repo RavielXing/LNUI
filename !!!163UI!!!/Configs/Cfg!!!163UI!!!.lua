@@ -201,12 +201,12 @@ U1RegisterAddon("!!!163UI!!!", {
         end,
     },
 
-    U1CfgMakeCVarOption(LOCALE_zhCN and U1_NEW_ICON.."简易原汁原味" or U1_NEW_ICON.."簡易原汁原味", "overrideArchive", 1, {
-        tip = LOCALE_zhCN and "说明`通过设置变量达到简易反和谐的目的，没有任何风险。可以和谐大部分模型，比如坟包会替换成白骨，技能图标似乎不会变化。``\n如果开启后卡蓝条或无法进入游戏，请删除WTF\\Config.wtf``|cffff0000设置后必须重启游戏才能生效。|r" or "說明`通過設置變量達到簡易反和諧的目的，沒有任何風險。可以和諧大部分模型，比如墳包會替換成白骨，技能圖標似乎不會變化。``\n如果開啟後卡藍條或無法進入遊戲，請刪除WTF\\Config.wtf``|cffff0000設置後必須重啟遊戲才能生效。|r",
-        confirm = LOCALE_zhCN and "注意：如果开启后|cffff7777无法进入游戏|r，请删除WTF\\Config.wtf文件即可恢复（或只移除其中的overrideArchive条目）\n\n请确认，然后关闭游戏重新进入。" or "註意：如果開啟後|cffff7777無法進入遊戲|r，請刪除WTF\\Config.wtf文件即可恢復（或只移除其中的overrideArchive條目）\n\n請確認，然後關閉遊戲重新進入。",
-        getvalue = function() return not GetCVarBool("overrideArchive") end,
-        callback = function(cfg, v, loading) SetCVar("overrideArchive", v and "0" or "1") end,
-    }),
+    -- U1CfgMakeCVarOption(LOCALE_zhCN and U1_NEW_ICON.."简易原汁原味" or U1_NEW_ICON.."簡易原汁原味", "overrideArchive", 1, {
+        -- tip = LOCALE_zhCN and "说明`通过设置变量达到简易反和谐的目的，没有任何风险。可以和谐大部分模型，比如坟包会替换成白骨，技能图标似乎不会变化。``\n如果开启后卡蓝条或无法进入游戏，请删除WTF\\Config.wtf``|cffff0000设置后必须重启游戏才能生效。|r" or "說明`通過設置變量達到簡易反和諧的目的，沒有任何風險。可以和諧大部分模型，比如墳包會替換成白骨，技能圖標似乎不會變化。``\n如果開啟後卡藍條或無法進入遊戲，請刪除WTF\\Config.wtf``|cffff0000設置後必須重啟遊戲才能生效。|r",
+        -- confirm = LOCALE_zhCN and "注意：如果开启后|cffff7777无法进入游戏|r，请删除WTF\\Config.wtf文件即可恢复（或只移除其中的overrideArchive条目）\n\n请确认，然后关闭游戏重新进入。" or "註意：如果開啟後|cffff7777無法進入遊戲|r，請刪除WTF\\Config.wtf文件即可恢復（或只移除其中的overrideArchive條目）\n\n請確認，然後關閉遊戲重新進入。",
+        
+        
+    
 
     { text = LOCALE_zhCN and "伤害数字大小" or "傷害數字大小", tip = LOCALE_zhCN and "说明`数字越大，字体越大" or "說明`數字越大，字體越大",  var = "WorldTextScale_v2", type = "spin", range = {1, 4, 0.5}, default = 1, callback = function(cfg, v, loading) if loading then v = U1MigrateMoreOptionsValue(cfg, v) end SetCVar("WorldTextScale_v2", v or 1.0) end, },
 

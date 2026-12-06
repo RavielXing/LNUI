@@ -1732,12 +1732,12 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TheBattleForAtalUtek,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TheCallOfTheVoid,
-        },
---@end-debug@]==]
+
+
+
+
+
+
         {
             type = "chain",
             id = Chain.StrangeFriendsInOddPlaces,
@@ -1786,20 +1786,20 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.Chain01,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     },
 })
 

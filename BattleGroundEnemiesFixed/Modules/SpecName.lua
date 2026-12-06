@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local BattleGroundEnemies = BattleGroundEnemies
+
 local Data = select(2, ...)
 
 local L = Data.L
@@ -108,6 +115,7 @@ local sharedSpecs = LibSpec and {}
 local getForeverSharedSpecName
 
 if IsForever then
+  
   local classTreeIDs = {
     DRUID = 1089,
     HUNTER = 1091,
@@ -237,6 +245,7 @@ local function receiveSharedSpec(specID, _, _, playerName)
   end
   sharedSpecs[name] = spec
 
+  
   local db = BattleGroundEnemies.db
   local history = db and db.global and db.global.PlayerHistory and db.global.PlayerHistory[name]
   if history and type(history.guid) == "string" and not issecretvalue(history.guid) then
@@ -269,6 +278,7 @@ if LibSpec then
     wipe(sharedSpecs)
   end
 end
+
 
 local friendlySpecs = {}
 local inspectQueue = {}
@@ -452,6 +462,7 @@ function specName:GetBurningCrusadeArenaSpec(playerButton)
   end
 end
 
+
 function specName:GetCurrentSpec(playerButton)
   local details = playerButton.PlayerDetails
   if IsTestmodeActive(BattleGroundEnemies) then
@@ -598,6 +609,16 @@ if IsRetail or isMopClassic then
   end)
 end
 
+
+
+
+
+
+
+
+
+
+
 local measureFontString
 function BattleGroundEnemies:GetSpecNameReservedHeight(playerCountConfig, playerType, playerButton)
   if IsBurningCrusade and (not self.states.real.isInArena or playerType == self.consts.PlayerTypes.Allies) then
@@ -627,7 +648,7 @@ function BattleGroundEnemies:GetSpecNameReservedHeight(playerCountConfig, player
   end
 
   if not fontPath then
-    return fontSize
+    return fontSize 
   end
 
   if not measureFontString then
@@ -643,6 +664,16 @@ function BattleGroundEnemies:GetSpecNameReservedHeight(playerCountConfig, player
   return height
 end
 
+
+
+
+
+
+
+
+
+
+
 function BattleGroundEnemies:GetNameSpecNameYAdjust(playerCountConfig, playerButton)
   local reserved = self:GetSpecNameReservedHeight(playerCountConfig, playerButton.PlayerType, playerButton)
   if reserved == 0 then
@@ -651,6 +682,8 @@ function BattleGroundEnemies:GetNameSpecNameYAdjust(playerCountConfig, playerBut
   local specConfig = playerCountConfig and playerCountConfig.ButtonModules and playerCountConfig.ButtonModules.SpecName
   local points = specConfig and specConfig.Points
   local specOffsetY = (points and points[1] and points[1].OffsetY) or 0
+  
+  
   return reserved / 4 - specOffsetY / 2 - 1
 end
 
@@ -683,6 +716,14 @@ function specName:AttachToPlayerButton(playerButton)
       return
     end
 
+    
+    
+    
+    
+    
+    
+    
+    
     local spec = playerButton.PlayerDetails.PlayerSpecNameScoreboard
     local specType = type(spec)
     if specType == "nil" or specType == "boolean" then

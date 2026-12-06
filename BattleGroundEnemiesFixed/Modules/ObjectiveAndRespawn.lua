@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local BattleGroundEnemies = BattleGroundEnemies
+
 
 local Data = select(2, ...)
 local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
@@ -24,7 +31,7 @@ local defaultSettings = {
   },
   Cooldown = {
     FontSize = 15,
-    FontOutline = "OUTLINE",
+    FontOutline = "OUTLINE", 
     JustifyV = "MIDDLE",
     EnableShadow = true,
     ShadowColor = { 0, 0, 0, 0.8 },
@@ -33,7 +40,7 @@ local defaultSettings = {
   },
   Text = {
     FontSize = 15,
-    FontOutline = "OUTLINE",
+    FontOutline = "OUTLINE", 
     EnableShadow = true,
     ShadowColor = { 0, 0, 0, 0.8 },
     ShadowOffsetX = 1,
@@ -74,20 +81,34 @@ local options = function(location)
   }
 end
 
+
+
+
+
+
+
+
+
+
 local function IsFlagBG(mapId)
-  return mapId == 92
-    or mapId == 1460
-    or mapId == 206
-    or mapId == 1339
-    or mapId == 112
-    or mapId == 1956
-    or mapId == 397
-    or mapId == 2345
+  return mapId == 92 
+    or mapId == 1460 
+    or mapId == 206 
+    or mapId == 1339 
+    or mapId == 112 
+    or mapId == 1956 
+    or mapId == 397 
+    or mapId == 2345 
 end
 
 local function IsOrbBG(mapId)
-  return mapId == 417
+  return mapId == 417 
 end
+
+
+
+
+
 
 local function GetCarrierButton(unitID)
   local currentMapping = BattleGroundEnemies.ArenaIDToPlayerButton[unitID]
@@ -99,6 +120,8 @@ local function GetCarrierButton(unitID)
   local matchedButton = BattleGroundEnemies.Enemies.Players[playerName]
     or BattleGroundEnemies.Allies.Players[playerName]
 
+  
+  
   if not matchedButton then
     return nil
   end
@@ -107,6 +130,8 @@ local function GetCarrierButton(unitID)
     return matchedButton
   end
 
+  
+  
   if currentMapping then
     currentMapping:UpdateEnemyUnitID("Arena", false)
     currentMapping:DispatchEvent("ArenaOpponentHidden")
@@ -121,6 +146,8 @@ local function GetCarrierButton(unitID)
   return matchedButton
 end
 
+
+
 local isCheckingOrbs = false
 local function CheckAllOrbs()
   if isCheckingOrbs then
@@ -129,7 +156,19 @@ local function CheckAllOrbs()
   isCheckingOrbs = true
 
   local ok, err = pcall(function()
+    
+    
+    
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
     for i = 1, 4 do
       local unitID = "arena" .. i
       if UnitExists(unitID) then
@@ -152,6 +191,7 @@ local function CheckAllOrbs()
   end
 end
 
+
 local isCheckingFlags = false
 local function CheckAllFlags()
   if isCheckingFlags then
@@ -160,7 +200,17 @@ local function CheckAllFlags()
   isCheckingFlags = true
 
   local ok, err = pcall(function()
+    
+    
+    
 
+    
+    
+    
+    
+    
+    
+    
     for i = 1, 2 do
       local unitID = "arena" .. i
       if UnitExists(unitID) then
@@ -183,23 +233,72 @@ local function CheckAllFlags()
   end
 end
 
+
+
+
 local ReplayPersistedCarriers
+
+
+
 
 function BattleGroundEnemies:RefreshObjectiveCarriers()
   CheckAllOrbs()
   CheckAllFlags()
 
+  
+  
+  
+  
+  
+  
   if ReplayPersistedCarriers then
     ReplayPersistedCarriers()
   end
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local chatFlagCarriers = {}
+
+
+
 local chatOrbCarriers = {}
 
+
+
+
+
+
+
+
+
+
+
+
+
 local pendingReplay = false
-local MAX_REPLAY_ATTEMPTS = 20
+local MAX_REPLAY_ATTEMPTS = 20 
 local replayAttempts = 0
+
+
+
 
 local function PersistChatCarriers()
   local db = BattleGroundEnemies.db
@@ -229,14 +328,32 @@ local orbColorToArenaIndex = {
   Orange = 4,
 }
 
+
+
+
+
+
 local ORB_COLOR_CODE_PATTERN = "|c%x%x%x%x%x%x%x%x"
 
+
+
+
+
+
+
+
+
 local flagFactionToArenaIndex = {
-  Alliance = 1,
-  Horde = 2,
+  Alliance = 1, 
+  Horde = 2, 
 }
 
 local function GetButtonForCarrier(name)
+  
+  
+  
+  
+  
   if not name then
     return nil
   end
@@ -244,18 +361,65 @@ local function GetButtonForCarrier(name)
   return BattleGroundEnemies.Enemies.Players[key] or BattleGroundEnemies.Allies.Players[key]
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function SharedObjectiveArenaSlot(name)
   local btn = GetButtonForCarrier(name)
   if not btn then
     return nil
   end
   local carrierFaction = btn.PlayerIsEnemy and BattleGroundEnemies.EnemyFaction or BattleGroundEnemies.AllyFaction
-  return (carrierFaction == 0) and 2 or 1
+  return (carrierFaction == 0) and 2 or 1 
 end
+
+
+
+
+
 
 local function BindChatCarrierToArenaSlot(name, arenaIndex)
   local newButton = GetButtonForCarrier(name)
   if not newButton then
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     return false
   end
 
@@ -263,14 +427,19 @@ local function BindChatCarrierToArenaSlot(name, arenaIndex)
   local prevButton = BattleGroundEnemies.ArenaIDToPlayerButton[arenaToken]
 
   if prevButton == newButton then
+    
+    
     newButton:ArenaOpponentShown(arenaToken)
     return true
   end
 
+  
+  
   if prevButton then
     prevButton:UpdateEnemyUnitID("Arena", false)
     prevButton:DispatchEvent("ArenaOpponentHidden")
   end
+  
   local oldArena = newButton.UnitIDs and newButton.UnitIDs.Arena
   if oldArena and oldArena ~= arenaToken then
     BattleGroundEnemies.ArenaIDToPlayerButton[oldArena] = nil
@@ -279,6 +448,16 @@ local function BindChatCarrierToArenaSlot(name, arenaIndex)
   newButton:ArenaOpponentShown(arenaToken)
   return true
 end
+
+
+
+
+
+
+
+
+
+
 
 local function replaySavedSlot(name, arenaIndex, dropEntry)
   if not UnitName("arena" .. arenaIndex) then
@@ -315,6 +494,10 @@ ReplayPersistedCarriers = function()
   end
 end
 
+
+
+
+
 local function UnbindChatCarrier(name, arenaIndex)
   local button = GetButtonForCarrier(name)
   if not button then
@@ -330,12 +513,14 @@ local function UnbindChatCarrier(name, arenaIndex)
   end
 end
 
+
 local function ClearAllChatFlagCarriers()
   for name, arenaIndex in pairs(chatFlagCarriers) do
     UnbindChatCarrier(name, arenaIndex)
   end
   wipe(chatFlagCarriers)
 end
+
 
 local function ClearAllChatOrbCarriers()
   for arenaIndex, name in pairs(chatOrbCarriers) do
@@ -352,8 +537,24 @@ local function HandleObjectiveChatMessage(msg)
     return
   end
 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  
   local pickedUpBy = msg:match("picked up by (.+)%!")
   if pickedUpBy then
+    
+    
     local faction = msg:match("The (%a+) [Ff]lag was picked up")
     local arenaIndex = faction and flagFactionToArenaIndex[faction]
     if arenaIndex and BindChatCarrierToArenaSlot(pickedUpBy, arenaIndex) then
@@ -362,6 +563,16 @@ local function HandleObjectiveChatMessage(msg)
     return
   end
 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   local crystalCarrier = msg:match("^(.-) has taken the crystal!")
   if crystalCarrier then
     local slot = SharedObjectiveArenaSlot(crystalCarrier)
@@ -371,6 +582,15 @@ local function HandleObjectiveChatMessage(msg)
     return
   end
 
+  
+  
+  
+  
+  
+  
+  
+  
+  
   local eotsFlagCarrier = msg:match("^(.-) has taken the flag")
   if eotsFlagCarrier then
     local slot = SharedObjectiveArenaSlot(eotsFlagCarrier)
@@ -380,6 +600,7 @@ local function HandleObjectiveChatMessage(msg)
     return
   end
 
+  
   local droppedBy = msg:match("dropped by (.+)%!")
   if droppedBy then
     local arenaIndex = chatFlagCarriers[droppedBy]
@@ -388,7 +609,15 @@ local function HandleObjectiveChatMessage(msg)
     return
   end
 
+  
+  
+  
+  
+  
+  
   local orbCarrierName = msg:match("^(.-) has taken the")
+  
+  
   local orbColor = msg:match("the " .. ORB_COLOR_CODE_PATTERN .. "(%a+)|r orb")
   if orbCarrierName and orbColor then
     local arenaIndex = orbColorToArenaIndex[orbColor]
@@ -404,10 +633,20 @@ local function HandleObjectiveChatMessage(msg)
     end
   end
 
+  
+  
+  
+  
+  
   if msg:find("captured the") or msg:find("returned to its base by") or msg:find("placed at their bases") then
     ClearAllChatFlagCarriers()
     return
   end
+  
+  
+  
+  
+  
   if msg:find("The flag has been reset") then
     local states = BattleGroundEnemies:GetActiveStates()
     local mapId = states and states.currentMapId
@@ -423,31 +662,76 @@ local function HandleObjectiveChatMessage(msg)
   end
 end
 
-local STACK_NUM_SLOTS = 4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local STACK_NUM_SLOTS = 4 
+
+
 
 local stackConfig = {
-  [417] = { mode = "orb", increment = 30, interval = 15 },
-  [1339] = { mode = "flag", interval = isMopClassic and 60 or 30, blitzInterval = 15 },
-  [206] = { mode = "flag", interval = isMopClassic and 60 or 30, blitzInterval = 15 },
+  [417] = { mode = "orb", increment = 30, interval = 15 }, 
+  [1339] = { mode = "flag", interval = isMopClassic and 60 or 30, blitzInterval = 15 }, 
+  [206] = { mode = "flag", interval = isMopClassic and 60 or 30, blitzInterval = 15 }, 
 }
 
 if isMopClassic then
   stackConfig[92] = stackConfig[1339]
 end
 
+
+
+
 local STACK_ORB_COLOR_TO_INDEX = { Blue = 1, Purple = 2, Green = 3, Orange = 4 }
+
+
 
 local STACK_FLAG_WIDGET = 1640
 
-local stackCfg
+local stackCfg 
 local stackMapId
-local stackPickup = {}
-local stackAssaultStart
-local stackAllyHasFlag, stackHordeHasFlag = false, false
-local stackFlagInterval
-local stackFlagIntervalSaved = false
+local stackPickup = {} 
+local stackAssaultStart 
+local stackAllyHasFlag, stackHordeHasFlag = false, false 
+local stackFlagInterval 
+local stackFlagIntervalSaved = false 
+
+
+
+
+
 local stackStateTrusted = false
 local stackTicker
+
 
 local function GetStackSV()
   local db = BattleGroundEnemies.db
@@ -471,11 +755,19 @@ local function StackSaveState()
   saved.mapId = stackMapId or 0
   saved.assault = stackAssaultStart or 0
   saved.interval = stackFlagInterval or 0
+  
+  
   saved.written = time()
   for i = 1, STACK_NUM_SLOTS do
     saved.pickup[i] = stackPickup[i] or 0
   end
 end
+
+
+
+
+
+
 
 local function StackRestoreState(mapId)
   local saved = GetStackSV()
@@ -492,12 +784,16 @@ local function StackRestoreState(mapId)
     return false
   end
   local now = time()
+  
   local function valid(t)
     local elapsed = now - t
     return t > 0 and elapsed >= 0 and elapsed <= matchDuration + 5
   end
   if saved.assault and valid(saved.assault) then
     stackAssaultStart = saved.assault
+    
+    
+    
     if saved.interval and saved.interval > 0 then
       stackFlagInterval = saved.interval
       stackFlagIntervalSaved = true
@@ -519,6 +815,8 @@ local function StackValue(idx)
     return nil
   end
   if stackCfg.mode == "flag" then
+    
+    
     if not stackAssaultStart then
       return nil
     end
@@ -535,15 +833,25 @@ local function StackValue(idx)
   return stackCfg.increment + math.floor((time() - t) / stackCfg.interval) * stackCfg.increment
 end
 
+
+
+
+
+
 local function PaintStackSlot(idx)
   local button = BattleGroundEnemies.ArenaIDToPlayerButton and BattleGroundEnemies.ArenaIDToPlayerButton["arena" .. idx]
   local f = button and button.ObjectiveAndRespawn
   if not (f and f.AuraText) then
     return
   end
+  
+  
+  
   if not f.AuraText:GetFont() then
     return
   end
+  
+  
   if f.ActiveRespawnTimer then
     return
   end
@@ -561,11 +869,16 @@ local function PaintStackSlot(idx)
   end
 end
 
+
+
 local function RefreshStackTexts()
   for i = 1, STACK_NUM_SLOTS do
     PaintStackSlot(i)
   end
 end
+
+
+
 
 local function MaybeStartStackAssault()
   if stackStateTrusted and stackAllyHasFlag and stackHordeHasFlag and not stackAssaultStart then
@@ -573,6 +886,9 @@ local function MaybeStartStackAssault()
     StackSaveState()
   end
 end
+
+
+
 
 local function ResetStackAssault()
   stackAssaultStart = nil
@@ -584,11 +900,14 @@ end
 
 local function StackOnFlagChat(event, message)
   if event == "CHAT_MSG_BG_SYSTEM_NEUTRAL" then
+    
     if message:find("placed at their bases") or message:find("wins") then
       ResetStackAssault()
     end
     return
   end
+  
+  
   local allianceChannel = event == "CHAT_MSG_BG_SYSTEM_ALLIANCE"
   if message:find("picked up by") then
     if allianceChannel then
@@ -598,6 +917,7 @@ local function StackOnFlagChat(event, message)
     end
     MaybeStartStackAssault()
   elseif message:find("dropped by") then
+    
     if allianceChannel then
       stackHordeHasFlag = false
     else
@@ -609,6 +929,9 @@ local function StackOnFlagChat(event, message)
     else
       stackAllyHasFlag = false
     end
+    
+    
+    
     if not stackAllyHasFlag and not stackHordeHasFlag then
       ResetStackAssault()
     end
@@ -619,6 +942,7 @@ end
 
 local function StackOnOrbChat(event, message)
   if event == "CHAT_MSG_BG_SYSTEM_NEUTRAL" then
+    
     if message:find("wins") then
       for i = 1, STACK_NUM_SLOTS do
         stackPickup[i] = nil
@@ -628,6 +952,9 @@ local function StackOnOrbChat(event, message)
     end
     return
   end
+  
+  
+  
   local coded = message:match("the (" .. ORB_COLOR_CODE_PATTERN .. "%a+|r) orb")
   if coded then
     local color = coded:gsub(ORB_COLOR_CODE_PATTERN, ""):gsub("|r", "")
@@ -639,6 +966,8 @@ local function StackOnOrbChat(event, message)
     end
   end
 end
+
+
 
 local function StacksOnChat(event, message)
   if not stackCfg or type(message) ~= "string" then
@@ -654,6 +983,9 @@ local function StacksOnChat(event, message)
   end
 end
 
+
+
+
 local function StacksOnArenaCleared(idx)
   if not stackCfg or stackCfg.mode ~= "orb" or idx > STACK_NUM_SLOTS then
     return
@@ -664,6 +996,11 @@ local function StacksOnArenaCleared(idx)
     PaintStackSlot(idx)
   end
 end
+
+
+
+
+
 
 local function StacksOnArenaSeen(idx)
   if not stackCfg or stackCfg.mode ~= "orb" or idx > STACK_NUM_SLOTS then
@@ -676,11 +1013,14 @@ local function StacksOnArenaSeen(idx)
   end
 end
 
+
 local function IsStackBlitzMatch()
   local maxPlayers = select(5, GetInstanceInfo()) or 0
   local isSolo = C_PvP and C_PvP.IsSoloRBG and C_PvP.IsSoloRBG() == true
   return maxPlayers < 10 and GetNumGroupMembers() <= 8 and isSolo
 end
+
+
 
 local function SeedStackHeldFlags()
   stackAllyHasFlag, stackHordeHasFlag = false, false
@@ -704,6 +1044,11 @@ local function SeedStackHeldFlags()
   end
 end
 
+
+
+
+
+
 local function ResolveStackFlagInterval(token)
   if stackMapId ~= token or not stackCfg or stackFlagIntervalSaved then
     return
@@ -717,6 +1062,9 @@ local function ResolveStackFlagInterval(token)
   stackFlagInterval = (IsStackBlitzMatch() and stackCfg.blitzInterval) or stackCfg.interval
   StackSaveState()
 end
+
+
+
 
 local function StopStackTracking()
   stackCfg = nil
@@ -736,6 +1084,9 @@ local function StopStackTracking()
   RefreshStackTexts()
 end
 
+
+
+
 local function StartStackTracking(mapId, restore)
   stackMapId = mapId
   stackCfg = stackConfig[mapId]
@@ -746,16 +1097,26 @@ local function StartStackTracking(mapId, restore)
   stackAllyHasFlag, stackHordeHasFlag = false, false
   stackFlagIntervalSaved = false
   stackStateTrusted = false
-  stackFlagInterval = stackCfg.interval
+  stackFlagInterval = stackCfg.interval 
   local restoredThisMatch = false
   if restore then
     restoredThisMatch = StackRestoreState(mapId)
   end
   if stackCfg.mode == "flag" then
+    
+    
+    
+    
+    
+    
+    
     SeedStackHeldFlags()
     stackStateTrusted = restoredThisMatch or (not stackAllyHasFlag and not stackHordeHasFlag)
     ResolveStackFlagInterval(mapId)
   else
+    
+    
+    
     for i = 1, STACK_NUM_SLOTS do
       if not stackPickup[i] and UnitExists("arena" .. i) then
         stackPickup[i] = time()
@@ -769,8 +1130,12 @@ local function StartStackTracking(mapId, restore)
   RefreshStackTexts()
 end
 
+
+
 local STACK_MAX_MAP_RETRIES = 10
 local STACK_MAP_RETRY_INTERVAL = 0.5
+
+
 
 local function StacksCheckZone(restore, retryCount)
   local mapId = C_Map.GetBestMapForUnit("player")
@@ -784,6 +1149,9 @@ local function StacksCheckZone(restore, retryCount)
     return
   end
   if stackConfig[mapId] then
+    
+    
+    
     if stackMapId ~= mapId or not restore then
       StartStackTracking(mapId, restore)
     end
@@ -791,6 +1159,8 @@ local function StacksCheckZone(restore, retryCount)
     StopStackTracking()
   end
 end
+
+
 
 local objectiveEventFrame = CreateFrame("Frame")
 objectiveEventFrame:RegisterEvent("UPDATE_UI_WIDGET")
@@ -804,8 +1174,19 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
   if event == "PLAYER_ENTERING_WORLD" then
     local isInitialLogin, isReloadingUi = ...
 
+    
+    
+    
+    
+    
     StacksCheckZone(isInitialLogin or isReloadingUi)
 
+    
+    
+    
+    
+    
+    
     for _, side in ipairs({ BattleGroundEnemies.Allies, BattleGroundEnemies.Enemies }) do
       local list = side and side.PlayerList
       if list then
@@ -817,6 +1198,13 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
       end
     end
 
+    
+    
+    
+    
+    
+    
+    
     local db = BattleGroundEnemies.db
     local saved = db and db.global and db.global.ObjectiveCarriers
     local liveMapId = C_Map.GetBestMapForUnit("player")
@@ -843,6 +1231,8 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
       pendingReplay = next(chatFlagCarriers) ~= nil or next(chatOrbCarriers) ~= nil
       replayAttempts = 0
     else
+      
+      
       wipe(chatFlagCarriers)
       wipe(chatOrbCarriers)
       pendingReplay = false
@@ -853,6 +1243,8 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
     end
     return
   end
+  
+  
   if not BattleGroundEnemies:IsInPvPInstance() then
     return
   end
@@ -862,6 +1254,22 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
       return
     end
     local id = widgetInfo.widgetID
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     if id == 1683 then
       C_Timer.After(0.1, function()
         if not next(chatOrbCarriers) then
@@ -876,6 +1284,18 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
       end)
     end
   elseif event == "UNIT_CLASSIFICATION_CHANGED" then
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     local mapId = BattleGroundEnemies:GetActiveStates() and BattleGroundEnemies:GetActiveStates().currentMapId
     C_Timer.After(0.1, function()
       if IsOrbBG(mapId) and not next(chatOrbCarriers) then
@@ -886,12 +1306,21 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
       end
     end)
   elseif event == "ARENA_OPPONENT_UPDATE" then
+    
+    
+    
+    
+    
+    
     local unitToken, updateReason = ...
     if unitToken and updateReason == "cleared" then
       local arenaIndex = tonumber(string.match(unitToken, "^arena(%d+)$"))
       if arenaIndex then
+        
+        
         StacksOnArenaCleared(arenaIndex)
 
+        
         local orbCarrier = chatOrbCarriers[arenaIndex]
         if orbCarrier then
           UnbindChatCarrier(orbCarrier, arenaIndex)
@@ -905,6 +1334,13 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
         end
         PersistChatCarriers()
 
+        
+        
+        
+        
+        
+        
+        
         local btn = BattleGroundEnemies.ArenaIDToPlayerButton[unitToken]
         if btn then
           BattleGroundEnemies.ArenaIDToPlayerButton[unitToken] = nil
@@ -916,11 +1352,17 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
         end
       end
     elseif unitToken and updateReason == "seen" then
+      
+      
+      
+      
+      
       local arenaIndex = tonumber(string.match(unitToken, "^arena(%d+)$"))
       if arenaIndex then
         StacksOnArenaSeen(arenaIndex)
       end
     end
+    
     local mapId = BattleGroundEnemies:GetActiveStates() and BattleGroundEnemies:GetActiveStates().currentMapId
     C_Timer.After(0.1, function()
       if IsOrbBG(mapId) and not next(chatOrbCarriers) then
@@ -936,7 +1378,13 @@ objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
     or event == "CHAT_MSG_BG_SYSTEM_HORDE"
   then
     HandleObjectiveChatMessage(...)
+    
+    
+    
     PersistChatCarriers()
+    
+    
+    
     StacksOnChat(event, ...)
   end
 end)
@@ -976,6 +1424,7 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
   end)
   frame:Hide()
 
+  
   frame:RegisterEvent("UPDATE_UI_WIDGET")
   frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 
@@ -999,6 +1448,10 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
   end)
 
   frame.AuraText = BattleGroundEnemies.MyCreateFontString(frame)
+  
+  
+  
+  
   frame.AuraText:SetPoint("CENTER", frame, "CENTER")
   frame.AuraText:SetJustifyH("CENTER")
   frame.AuraText:SetJustifyV("MIDDLE")
@@ -1008,8 +1461,11 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
   frame.Cooldown:Hide()
 
   frame.Cooldown:SetScript("OnCooldownDone", function()
+    
     if playerButton.isDead then
       playerButton:PlayerIsAlive()
+      
+      
       playerButton:UpdateHealth(nil, 1, 0, 100, 1)
     end
   end)
@@ -1021,13 +1477,25 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
       self:HideText()
     end
     self.ActiveRespawnTimer = false
-    self.Cooldown:Clear()
+    self.Cooldown:Clear() 
+    
+    
+    
+    
+    
+    
+    
     if self.Cooldown.Text then
       self.Cooldown.Text:SetText("")
     end
   end
 
   function frame:HideText()
+    
+    
+    
+    
+    
     if self.AuraText:GetFont() then
       self.AuraText:SetText("")
     end
@@ -1042,9 +1510,32 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
     self.AuraText:ApplyFontStringSettings(conf.Text)
     self.Cooldown:ApplyCooldownSettings(conf.Cooldown, true, { 0, 0, 0, 0.75 })
 
+    
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
   end
 
   function frame:UnitRevived()
+    
+    
+    
     local states = BattleGroundEnemies:GetActiveStates()
     local arenaToken = playerButton.UnitIDs and playerButton.UnitIDs.Arena
     if
@@ -1059,6 +1550,21 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
   end
 
   function frame:UnitDied()
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     local states = BattleGroundEnemies:GetActiveStates()
     local arenaToken = playerButton.UnitIDs and playerButton.UnitIDs.Arena
     if
@@ -1070,19 +1576,21 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
       return
     end
 
+    
     self:Show()
-    self:SetFrameLevel(playerButton:GetFrameLevel() + 10)
-    self.Icon:SetTexture(GetSpellTexture(8326))
+    self:SetFrameLevel(playerButton:GetFrameLevel() + 10) 
+    self.Icon:SetTexture(GetSpellTexture(8326)) 
     self:HideText()
     self.ActiveRespawnTimer = true
 
-    local respawnTime = 26
+    
+    local respawnTime = 26 
     if IsCataClassic then
-      respawnTime = 45
+      respawnTime = 45 
     else
       if states.isSoloRBG then
-        if states.currentMapId ~= 2345 then
-          respawnTime = 16
+        if states.currentMapId ~= 2345 then 
+          respawnTime = 16 
         end
       end
     end
@@ -1092,6 +1600,16 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
   function frame:ArenaOpponentShown(eventArenaToken)
     self:HideText()
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     local arenaToken = (playerButton.UnitIDs and playerButton.UnitIDs.Arena) or eventArenaToken
     if not arenaToken then
       return
@@ -1102,34 +1620,78 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
     end
 
     local states = BattleGroundEnemies:GetActiveStates()
+    
+    
+    
+    
+    
+    
     local battlegroundBuffs = BattleGroundEnemies:GetBattlegroundAuras()
 
     local spellId
     if IsOrbBG(states.currentMapId) and battlegroundBuffs then
+      
       spellId = battlegroundBuffs[arenaIndex - 1]
     elseif IsFlagBG(states.currentMapId) and battlegroundBuffs then
+      
+      
+      
       spellId = battlegroundBuffs[arenaIndex - 1]
     end
 
+    
+    
+    
+    
     if spellId and not self.ActiveRespawnTimer then
       self.Icon:SetTexture(GetSpellTexture(spellId))
       self:Show()
     end
 
+    
+    
+    
+    
+    
     PaintStackSlot(arenaIndex)
   end
 
   function frame:ArenaOpponentHidden()
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     self:Reset()
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     if playerButton.isDead then
       self:UnitDied()
     end
   end
 
   function frame:PLAYER_ENTERING_WORLD()
+    
     local states = BattleGroundEnemies:GetActiveStates()
+    
+    
+    
     if
       states.currentMapId == 206
       or states.currentMapId == 92
@@ -1142,6 +1704,13 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
     then
       CheckAllFlags()
 
+      
+      
+      
+      
+      
+      
+      
       if not self.FlagTicker then
         self.FlagTicker = C_Timer.NewTicker(1, function()
           if not next(chatFlagCarriers) then
@@ -1150,8 +1719,12 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
         end)
       end
     elseif states.currentMapId == 417 then
+      
       CheckAllOrbs()
 
+      
+      
+      
       if not self.OrbTicker then
         self.OrbTicker = C_Timer.NewTicker(1, function()
           if not next(chatOrbCarriers) then
@@ -1160,6 +1733,7 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
         end)
       end
     else
+      
       if self.OrbTicker then
         self.OrbTicker:Cancel()
         self.OrbTicker = nil
@@ -1178,6 +1752,18 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
 
     local widgetID = widgetInfo.widgetID
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     if widgetID == 1640 or widgetID == 1672 then
       if not next(chatFlagCarriers) then
         CheckAllFlags()
@@ -1189,11 +1775,17 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
     end
   end
 
-  local testObjectiveSpells = { 23333, 23335, 8326, 121164 }
+  
+  
+  
+  
+  
+  
+  local testObjectiveSpells = { 23333, 23335, 8326, 121164 } 
   local testObjectiveStackText = {
-    [23333] = "15",
-    [23335] = "15",
-    [121164] = "60%",
+    [23333] = "15", 
+    [23335] = "15", 
+    [121164] = "60%", 
   }
 
   function frame:OnTestmodeEnabled()
@@ -1209,7 +1801,14 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
     if not self.testmodeEnabled then
       self.testmodeEnabled = true
     end
+    
+    
+    
+    
+    
+    
     self:Reset()
+    
     local roll = math.random(1, 5)
     if roll >= 4 then
       return

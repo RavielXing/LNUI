@@ -1,16 +1,24 @@
-local Type, Version = "EditBox", 29
+
+
+
+local Type, Version = "EditBox", 30
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local tostring, pairs = tostring, pairs
+
 
 local PlaySound = PlaySound
 local GetCursorInfo, ClearCursor = GetCursorInfo, ClearCursor
 local CreateFrame, UIParent = CreateFrame, UIParent
 local _G = _G
 
-if not AceGUIEditBoxInsertLink then
 
+
+
+if not AceGUIEditBoxInsertLink then
+	
 	if ChatFrameUtil and ChatFrameUtil.InsertLink then
 		hooksecurefunc(ChatFrameUtil, "InsertLink", function(...) return _G.AceGUIEditBoxInsertLink(...) end)
 	elseif ChatEdit_InsertLink then
@@ -40,6 +48,9 @@ local function HideButton(self)
 	self.editbox:SetTextInsets(0, 0, 3, 3)
 end
 
+
+
+
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
 end
@@ -59,16 +70,21 @@ end
 
 local function EditBox_OnEnterPressed(frame)
 	local self = frame.obj
+	if self.readOnly then
+		frame:ClearFocus()
+		return
+	end
 	local value = frame:GetText()
 	local cancel = self:Fire("OnEnterPressed", value)
 	if not cancel then
-		PlaySound(856)
+		PlaySound(856) 
 		HideButton(self)
 	end
 end
 
 local function EditBox_OnReceiveDrag(frame)
 	local self = frame.obj
+	if self.readOnly then return end
 	local type, id, info, extra = GetCursorInfo()
 	local name
 	if type == "item" then
@@ -95,6 +111,11 @@ local function EditBox_OnTextChanged(frame)
 	local self = frame.obj
 	local value = frame:GetText()
 	if tostring(value) ~= tostring(self.lasttext) then
+		if self.readOnly then
+			frame:SetText(self.lasttext or "")
+			frame:HighlightText()
+			return
+		end
 		self:Fire("OnTextChanged", value)
 		self.lasttext = value
 		ShowButton(self)
@@ -103,6 +124,9 @@ end
 
 local function EditBox_OnFocusGained(frame)
 	AceGUI:SetFocus(frame.obj)
+	if frame.obj.readOnly then
+		frame:HighlightText()
+	end
 end
 
 local function Button_OnClick(frame)
@@ -111,9 +135,13 @@ local function Button_OnClick(frame)
 	EditBox_OnEnterPressed(editbox)
 end
 
+
+
+
 local methods = {
 	["OnAcquire"] = function(self)
-
+		
+		self.readOnly = nil
 		self:SetWidth(200)
 		self:SetDisabled(false)
 		self:SetLabel()
@@ -174,6 +202,13 @@ local methods = {
 		end
 	end,
 
+	["SetReadOnly"] = function(self, readOnly)
+		self.readOnly = readOnly and true or nil
+		if readOnly then
+			self:DisableButton(true)
+		end
+	end,
+
 	["SetMaxLetters"] = function (self, num)
 		self.editbox:SetMaxLetters(num or 0)
 	end,
@@ -194,6 +229,9 @@ local methods = {
 		self.editbox:HighlightText(from, to)
 	end
 }
+
+
+
 
 local function Constructor()
 	local num  = AceGUI:GetNextWidgetNum(Type)

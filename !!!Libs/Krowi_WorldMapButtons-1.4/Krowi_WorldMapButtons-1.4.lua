@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 local lib, oldminor = LibStub:NewLibrary('Krowi_WorldMapButtons-1.4', 10);
 

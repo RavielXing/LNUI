@@ -1,3 +1,6 @@
+
+
+
 local _, MCLcore = ...;
 
 MCLcore.sectionNames = {}
@@ -788,7 +791,7 @@ MCLcore.mountList[14] = {
 		},
 		TimeWalking = {
 			name = "Timewalking",
-			mounts = {129923, 129922, 87775, 167894, 167895, 133543, 188674, 187595, 231374, 224398, 224399, 234730, 232624, 205208, 234721, 234716, 234740, 238739, 245694, 245695, 257513, 257514, 257516, 257511, 258515, 259463, 258884, 192778, 210140},
+			mounts = {129923, 129922, 87775, 167894, 167895, 133543, 188674, 187595, 231374, 224398, 224399, 234730, 232624, 205208, 234721, 234716, 234740, 238739, 245694, 245695, 257513, 257514, 257516, 257511, 258515, 259463, 258884, 192778, 210140, 182083, 258488, 287513},
 			mountID = {}
 		},
 		WinterVeil = {
@@ -1201,6 +1204,11 @@ MCLcore.mountList[20] = {
 			mounts = {274650, 274649, 275664},
 			mountID = {}
 		},
+		Talebound = {
+			name = "Talebound",
+			mounts = {268362, 282272, 238900, 282278, 282271, 243597, 235554, 235659, 223284, 275255},
+			mountID = {}
+		},
 		Treasure = {
 			name = "Treasures",
 			mounts = {252017, 257223, 257444, 257446, 256423, "m2912"},
@@ -1446,6 +1454,11 @@ MCLcore.mountList[21] = {
 			mounts = {250928, 282648, 282649, 250926},
 			mountID = {}
 		},
+		Dec2026 = {
+			name = "December 2026",
+			mounts = {250105, 248994},
+			mountID = {}
+		},
 		BonusRewards = {
 			name = "Bonus Rewards",
 			mounts = {211085, 263451},
@@ -1453,7 +1466,7 @@ MCLcore.mountList[21] = {
 		},
 		TradingPostTBA = {
 			name = "Future Trading Post",
-			mounts = {"m1595", 226044, 235554, 235557, 235659, 238902, 238901, 238968, 238900, 243593, 243597, 243590, 243592, 247791, 246919, 247794, 247722, 247720, 246917, 246920, 250108, 250106, 250927, 250105, 260896, 262707, 260894, 262706, 263449, 263450, 260895, 262708},
+			mounts = {"m1595", 226044, 235557, 238902, 238901, 238968, 243593, 243590, 243592, 247791, 246919, 247794, 247722, 247720, 246917, 246920, 250108, 250106, 250927, 260896, 262707, 260894, 262706, 263449, 263450, 260895, 262708},
 			mountID = {}
 		},
 	}
@@ -1564,6 +1577,21 @@ MCLcore.mountList[25] = {
 		BlizzardStore = {
 			name = "Blizzard Store",
 			mounts = {275756},
+			mountID = {}
+		},
+	}
+}
+MCLcore.mountList[26] = {
+	name = "Patch 12.1.7",
+	categories = {
+		Talebound = {
+			name = "Talebound",
+			mounts = {268362, 282272, 238900, 282278, 282271, 243597, 235554, 235659, 223284, 275255},
+			mountID = {}
+		},
+		Timewalking = {
+			name = "Timewalking",
+			mounts = {287513},
 			mountID = {}
 		},
 	}
@@ -1714,12 +1742,18 @@ MCLcore.sectionNames[24] = {
 	isExpansion = false,
 }
 
+
+
+
+
+
 local _, _, _, tocVersion = GetBuildInfo()
 local whatsNew = {
 	{ toc = 120005, name = "12.0.5 - What's New?", list = 22 },
 	{ toc = 120007, name = "12.0.7 - What's New?", list = 23 },
 	{ toc = 120100, name = "12.1 - What's New?", list = 24 },
 	{ toc = 120105, name = "12.1.5 - What's New?", list = 25 },
+	{ toc = 120107, name = "12.1.7 - What's New?", list = 26 },
 }
 
 local current
@@ -1742,6 +1776,18 @@ end
 MCLcore.regionalFilter = {
 	['CN'] = {210077},
 	['KR'] = {210077},
+}
+
+
+
+
+
+
+MCLcore.factionLockedMounts = {
+	[1230] = 0, 
+	[1231] = 1, 
+	[638] = 0, 
+	[639] = 1, 
 }
 
 MCLcore.mountNotes = {
@@ -2059,8 +2105,8 @@ MCLcore.mountNotes = {
 	[166539] = "Reward from the Glory of the Dazar'alor Raider achievement. Requires completing all boss-specific achievements in Battle of Dazar'alor.",
 	[166705] = "Drops from {{npc:158041,N'Zoth the Corruptor}} in Ny'alotha, the Waking City on Mythic difficulty. Very low drop rate (~1%). Was 100% during current content. Also available on the Black Market Auction House. {{m:1530,15.0,55.0}}",
 	[166745] = "Purchased from {{npc:142692,Captain Klarisa}} (Alliance) or {{npc:142693,Captain Zen'taga}} (Horde) for 1,000 Seafarer's Dubloons. Dubloons are earned from Island Expeditions.",
-	[167167] = "Purchased from {{npc:154140,Artisan Okata}} in Nazjatar for 150 Prismatic Manapearls. Requires Revered with Waveblade Ankoan. Alliance only.",
-	[167170] = "Purchased from {{npc:154169,Finder Palta}} in Nazjatar for 150 Prismatic Manapearls. Requires Revered with The Unshackled. Horde only.",
+	[167167] = "Purchased from {{npc:154140,Artisan Okata}} in Nazjatar for 250 Prismatic Manapearls. Requires Exalted with Waveblade Ankoan, an Alliance-only reputation, so only Alliance characters can buy it.",
+	[167170] = "Purchased from Finder Pruc in Nazjatar for 250 Prismatic Manapearls. Requires Exalted with The Unshackled, a Horde-only reputation, so only Horde characters can buy it.",
 	[167171] = "Reward from the Glory of the Eternal Raider achievement. Requires completing all boss-specific achievements in The Eternal Palace raid.",
 	[167751] = "Crafted through the Paint Vial system in Mechagon. Collect 8 different color Paint Vials from Mechagon rares and treasures, then apply them to the Junkyard Tinkering crafting station with a Blueprint: Mechanocat. Paint Vials drop from specific Mechagon rares at ~5-10% rates.",
 	[167894] = "Sold by Kronnus in Warspear (Horde) or Tempra in Stormshield (Alliance) for 5,000 Timewarped Badges during Warlords of Draenor Timewalking. Ground mount.",
@@ -2076,12 +2122,12 @@ MCLcore.mountNotes = {
 	[168829] = "Purchased from {{npc:150716,Stolen Royal Vendorbot}} in Mechagon for 524,288g. Requires Exalted with Rustbolt Resistance. Price fluctuates based on Pascal running.",
 	[168830] = "Drops from {{npc:144838,King Mechagon}} in Operation: Mechagon dungeon on Hard Mode. Approximately 1-2% drop rate. Hard Mode requires not pressing any red buttons throughout the dungeon. {{m:1462,72.0,36.9}}",
 	[169162] = "Reward from the Battle for Azeroth Pathfinder, Part Two achievement. Requires completing Part One (exploration, rep, story) plus the Mechagon and Nazjatar exploration achievements.",
-	[169163] = "Drops from {{npc:152681,Prince Typhonus}} or {{npc:152682,Prince Vortran}} in Nazjatar at approximately 1-3% drop rate. These are summoned rares in the murloc area.",
+	[169163] = "Drops from {{npc:152290,Soundless}}, a rare in the Coral Forest of Nazjatar, at roughly a 0.5% drop rate. Soundless floats on top of the tall coral pillars and has seven spawn points, all pinned on the map. It respawns on a long, irregular timer, so check every spot. Flying makes the pillars much easier to reach.",
 	[169194] = "Reward from the Undersea Usurper achievement. Requires completing a large number of Nazjatar achievements including exploration, combat, and quest-related tasks.",
 	[169198] = "Drops from the Waveblade Ankoan (Alliance) or Unshackled (Horde) Paragon reputation cache at approximately 3-5% drop rate. Continue earning rep past Exalted for paragon caches by doing Nazjatar world quests and dailies.",
 	[169199] = "Reward from completing the quest Friends in Need in Nazjatar. Requires completing the full Nazjatar introductory campaign and befriending all three Nazjatar bodyguards.",
 	[169200] = "Reward from completing the quest Snapdragon Apprentice in Nazjatar. Requires reaching Rank 3 with a Nazjatar bodyguard (Alliance: Hunter Akana, Farseer Ori, or Bladesman Inowari; Horde: Neri Sharpfin, Vim Brineheart, or Poen Gillbrack).",
-	[169201] = "Drops from various rares in Nazjatar at a very low drop rate. Can drop from {{npc:152712,Blindlight}} {{m:1355,37.0,13.4}} or other Nazjatar rares. Very rare zone-wide drop.",
+	[169201] = "Not a drop. {{npc:65090,Fabious}} surfaces from the water walls around Nazjatar at one of four spots (west, north, south and south-east, all pinned on the map) roughly every 2-8 hours. Take a selfie with him in the shot using the S.E.L.F.I.E. Camera or S.E.L.F.I.E. Camera MkII and the mount goes straight into your bags. A normal screenshot will not work, and it can take a few selfies.",
 	[169202] = "Purchased from {{npc:152084,Mrrl}} in Nazjatar through a secret murloc trading chain. Requires buying and trading specific items between Mrrl's murloc vendors in the correct sequence. Stock rotates daily. Use an addon like MrrlHelper to track the correct trade sequence.",
 	[169203] = "Purchased from {{npc:153512,Finder Palta}} (Horde) or {{npc:151310,Artisan Okata}} (Alliance) in Nazjatar for 150 Prismatic Manapearls. Requires Revered with The Unshackled or Waveblade Ankoan.",
 	[170069] = "Reward from raising the Honeyback Hive reputation to Revered in {{m:942,Stormsong Valley}} (Alliance only). Start at {{m:942,69.0,64.0}} by finding Barry the Bee. Feed jelly to the hive daily. Farming thin and royal jelly from mobs and flowers speeds up the process significantly.",
@@ -2383,7 +2429,7 @@ MCLcore.mountNotes = {
 	[234730] = "Sold by Kiatke for 5,000 Timewarped Badges during Cataclysm Timewalking. Flying mount.",
 	[234740] = "Sold by Mistweaver Xia on the Timeless Isle for 5,000 Timewarped Badges during Mists of Pandaria Timewalking.",
 	[235515] = "Reward from the A Farewell to Arms achievement. This is the BFA expansion meta-achievement requiring completion of a large number of BFA content achievements.",
-	[235554] = "Datamined for the Trading Post (Patch 11.1.0). Not yet offered in any monthly rotation.",
+	[235554] = "Purchased from Nib in Quillgrave for 3,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7. Datamined for the Trading Post earlier but never offered there.",
 	[235555] = "Trading Post (April 2025) for 575 Trader's Tender.",
 	[235556] = "Trading Post (April 2025) for 575 Trader's Tender.",
 	[235557] = "Datamined for the Trading Post (Patch 11.1.0). Not yet offered in any monthly rotation.",
@@ -2392,7 +2438,7 @@ MCLcore.mountNotes = {
 	[235650] = "Trading Post (March 2025) for 700 Trader's Tender.",
 	[235657] = "Trading Post (March 2025) for 700 Trader's Tender.",
 	[235658] = "Drops from Heart-Shaped Box (Apothecary Hummel kill) during Love is in the Air. Extremely rare drop. Once per day per character. Run on all eligible alts daily.",
-	[235659] = "Datamined for the Trading Post (Patch 11.1.0). Not yet offered in any monthly rotation.",
+	[235659] = "Purchased from Nib in Quillgrave for 3,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7. Datamined for the Trading Post earlier but never offered there.",
 	[235662] = "Trading Post (April 2025) for 325 Trader's Tender.",
 	[235700] = "In the Trade District, find the first note near the well (right of the mini-boss) to learn if the recipe is Cooked or Uncooked. \nAfter the boss, check the second note at the top of the stairs for the required food. \nIf Raw: use the ingredient as-is (Fresh Fillet, Chopped Mycobloom, Spiced Meat Stock, or Portioned Steak).\nIf Cooked: use the cooked version (Fresh Fillet → Skewered Fillet, Portioned Steak → Unseasoned Field Steak). \nAdd the correct food to the bowl right of the stairs, then click \"Rattle the Bowl.\"\nKill the gryphon that spawns and loot the mount.",
 	[235705] = "Collect 4 horseshoes in the Stormwind Horrific Vision (requires 1+ mask equipped) and use the forge to summon a rare that drops the mount. Queue in Dornogal — must be a Stormwind week.\n\nHorseshoes: \n56, 56 (Cathedral planter)\n52, 82.5 (Mage Quarter) \n61.5, 75.5 (Trade District bank)\n75.5, 58 (Old Town)\nForge: 63, 37 (Dwarven District)\nKill the spawned rare to loot the mount.",
@@ -2402,7 +2448,7 @@ MCLcore.mountNotes = {
 	[236960] = "Drops from Chrome King Gallywix in Liberation of Undermine on Mythic difficulty only. Was 100% during TWW Season 2, now approximately 1%. Also available on the Black Market Auction House.",
 	[238739] = "Sold by any Timewalking vendor for 5,000 Timewarped Badges. Available during any Timewalking event. Flying mount.",
 	[238897] = "Trading Post (May 2025) for 550 Trader's Tender.",
-	[238900] = "Datamined for the Trading Post (Patch 11.1.5). Not yet offered in any monthly rotation.",
+	[238900] = "Purchased from Nib in Quillgrave for 2,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7. Datamined for the Trading Post earlier but never offered there.",
 	[238901] = "Datamined for the Trading Post (Patch 11.1.5). Not yet offered in any monthly rotation.",
 	[238902] = "Datamined for the Trading Post (Patch 11.1.5). Not yet offered in any monthly rotation.",
 	[238941] = "Trading Post (June 2025 and June 2026) for 700 Trader's Tender.",
@@ -2416,7 +2462,7 @@ MCLcore.mountNotes = {
 	[243593] = "Datamined for the Trading Post (Patch 11.1.7). Not yet offered in any monthly rotation.",
 	[243594] = "Trading Post Traveler's Log reward (July 2025). Earned by completing the monthly activities bar.",
 	[243596] = "Trading Post (July 2025 and July 2026) for 575 Trader's Tender.",
-	[243597] = "Datamined for the Trading Post (Patch 11.1.7). Not yet offered in any monthly rotation.",
+	[243597] = "Purchased from Nib in Quillgrave for 3,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7. Datamined for the Trading Post earlier but never offered there.",
 	[245694] = "Sold by Churbro in Boralus / Dazar'alor for 5,000 Timewarped Badges during Battle for Azeroth Timewalking. Ground mount.",
 	[245695] = "Sold by Churbro in Boralus / Dazar'alor for 5,000 Timewarped Badges during Battle for Azeroth Timewalking. Ground mount.",
 	[245936] = "Trading Post (July 2025) for 325 Trader's Tender.",
@@ -2436,8 +2482,8 @@ MCLcore.mountNotes = {
 	[247794] = "Datamined for the Trading Post (Patch 11.2.0). Not yet offered in any monthly rotation.",
 	[247795] = "Trading Post (September 2025 and September 2026) for 325 Trader's Tender.",
 	[248761] = "Drops from Keg-Shaped Treasure Chest (Coren Direbrew kill) during Brewfest. Very low drop rate (~0.4%). Once per day per character. Run on all eligible alts daily.",
-	[248994] = "Trading Post (December 2025) for 500 Trader's Tender.",
-	[250105] = "Datamined for the Trading Post (Patch 11.2.5). Not yet offered in any monthly rotation.",
+	[248994] = "Trading Post (December 2025 and December 2026) for 500 Trader's Tender.",
+	[250105] = "Trading Post (December 2026) for 500 Trader's Tender.",
 	[250106] = "Datamined for the Trading Post (Patch 11.2.5). Not yet offered in any monthly rotation.",
 	[250108] = "Datamined for the Trading Post (Patch 11.2.5). Not yet offered in any monthly rotation.",
 	[250191] = "Legion Remix reward. Also offered on the Trading Post (October 2026) for 700 Trader's Tender.",
@@ -2467,7 +2513,7 @@ MCLcore.mountNotes = {
 	[257516] = "Reward from the achievement Master of the Turbulent Timeways IV, or selectable from Ta'readon's Mount Voucher. Complete Turbulent Timeways meta achievements.",
 	[258515] = "Sold by Collector Ta'steld in Oribos for 5,000 Timewarped Badges during Shadowlands Timewalking. Flying mount.",
 	[259227] = "Requires Rank 6",
-	[258884] = "Reward from the achievement \"Master of the Turbulent Timeways V.\" Earned through Timewalking (Turbulent Timeways).",
+	[258884] = "Sold by any Timewalking vendor for 5,000 Timewarped Badges. Originally the reward from the achievement \"Master of the Turbulent Timeways V.\"",
 	[259238] = "Requires Rank 8",
 	[259463] = "Sold by Collector Ta'steld in Oribos for 5,000 Timewarped Badges during Shadowlands Timewalking. Ground mount.",
 	[260231] = "Drops from the final boss of Magisters' Terrace (Midnight). Low drop rate.",
@@ -2547,6 +2593,15 @@ MCLcore.mountNotes = {
 	[282648] = "Trading Post (November 2026) for 500 Trader's Tender.",
 	[282649] = "Trading Post Traveler's Log reward (November 2026). Earned by completing the monthly activities bar.",
 	[283363] = "Reward from the achievement \"Let Me Solo Him: Kindo'jan\": defeat Kindo'jan in the Labyrinth on Tier 11 with no other players in your party, during Midnight Season 2.",
+	[268362] = "Purchased from Nib in Quillgrave for 2,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7.",
+	[282272] = "Purchased from Nib in Quillgrave for 2,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7.",
+	[282278] = "Purchased from Nib in Quillgrave for 2,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7.",
+	[282271] = "Purchased from Nib in Quillgrave for 2,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7.",
+	[223284] = "Purchased from Nib in Quillgrave for 3,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7.",
+	[275255] = "Purchased from Nib in Quillgrave for 4,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7.",
+	[287513] = "Reward from the achievement \"Master of the Turbulent Timeways VI.\" Gain Mastery of Timeways in any 4 weeks of Turbulent Timeways VI, which runs from December 1, 2026 to January 26, 2027.",
+	[182083] = "Sold by Collector Ta'steld in Oribos for 5,000 Timewarped Badges during Shadowlands Timewalking.",
+	[258488] = "Sold by Collector Ta'steld in Oribos for 5,000 Timewarped Badges during Shadowlands Timewalking.",
 	["m1046"] = "Paladin only. Automatically learned by Dark Iron Dwarf Paladins. Alliance.",
 	["m1047"] = "Paladin only. Automatically learned by Dwarf Paladins. Alliance.",
 	["m1445"] = "You must solo the entire dungeon Plaguefall on Heroic or Mythic difficulty. {{m:1536,22.2,41.4}}\nAfter defeating the last boss, backtrack to the Domina Venomblade boss arena.\nThe Slime Serpent appears in the pool on the side.",

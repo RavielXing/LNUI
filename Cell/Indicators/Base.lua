@@ -1,10 +1,10 @@
 local _, Cell = ...
 local L = Cell.L
----@type CellFuncs
+
 local F = Cell.funcs
----@class CellIndicatorFuncs
+
 local I = Cell.iFuncs
----@type PixelPerfectFuncs
+
 local P = Cell.pixelPerfectFuncs
 
 local LCG = Cell.MiliUIGlow
@@ -361,21 +361,21 @@ local function Shared_SetCooldownStyle(frame, style, noIcon)
     end
 end
 
----@type function
+
 local ButtonGlow_Start = LCG.ButtonGlow_Start
----@type function
+
 local ButtonGlow_Stop = LCG.ButtonGlow_Stop
----@type function
+
 local PixelGlow_Start = LCG.PixelGlow_Start
----@type function
+
 local PixelGlow_Stop = LCG.PixelGlow_Stop
----@type function
+
 local AutoCastGlow_Start = LCG.AutoCastGlow_Start
----@type function
+
 local AutoCastGlow_Stop = LCG.AutoCastGlow_Stop
----@type function
+
 local ProcGlow_Start = LCG.ProcGlow_Start
----@type function
+
 local ProcGlow_Stop = LCG.ProcGlow_Stop
 
 local StartGlow = {

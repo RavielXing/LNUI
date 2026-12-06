@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 local function GenerateDialog()
@@ -79,4 +79,8 @@ addonTable.CallbackRegistry:RegisterCallback("Designer.Close", function()
 
   isOpen = false
   dialog:Hide()
+
+  if addonTable.Utilities.IsAurasRestricted() then
+    UIErrorsFrame:AddMessage(addonTable.Locales.COOLINATOR_AURA_CHANGES_DIDNT_APPLY, 1.0, 0.1, 0.1, 1.0)
+  end
 end)

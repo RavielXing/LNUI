@@ -1,5 +1,5 @@
 local _, Cell = ...
----@class CellFuncs
+
 local F = Cell.funcs
 local B = Cell.bFuncs
 local P = Cell.pixelPerfectFuncs

@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r Mythic Dungeon Tools (MDT)
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 大米路线规划
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 大米路線規劃

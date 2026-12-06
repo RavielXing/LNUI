@@ -1,7 +1,7 @@
---[[
-    Housing Codex - ProfessionsTab.lua
-    Crafting sources tab with Profession > Item layout.
-]]
+
+
+
+
 
 local _, addon = ...
 
@@ -56,9 +56,9 @@ local function BuildSkillText(craft)
     return addon:GetLocalizedProfessionName(craft.professionName) or addon.L["UNKNOWN"]
 end
 
--- craft.recipeSource is a scraped English entity name (NPC, item, or drop source).
--- Display always goes through addon:GetLocalizedSourceName, which falls back to the
--- raw English name when a locale file has no override for it.
+
+
+
 local function BuildRecipeSourceText(craft)
     if not craft.recipeSource or craft.recipeSource == "" then return nil end
     local sourceName = addon:GetLocalizedSourceName(craft.recipeSource)
@@ -89,8 +89,8 @@ local function CraftMatchesSearch(craft, searchText, record)
         return true
     end
 
-    -- Match the raw English source as well as the localized display text, so a
-    -- non-English client can search either spelling.
+    
+    
     if craft.recipeSource and craft.recipeSource ~= "" then
         if addon:NormalizeSearchText(craft.recipeSource):find(searchText, 1, true) then
             return true
@@ -121,7 +121,7 @@ local function CraftMatchesActiveFilters(craft, filter, searchText)
     return CraftPassesCompletionFilter(craft, filter, record) and CraftMatchesSearch(craft, searchText, record)
 end
 
--- Evaluate craft visibility once per refresh; two-level table avoids string allocation per entry
+
 local function BuildCraftVisibilityCache(filter, searchText)
     local cache = {}
     for _, professionInfo in ipairs(addon:GetSortedProfessions()) do
@@ -237,9 +237,9 @@ ProfessionsTab.selectedDecorId = nil
 ProfessionsTab.toolbarLayout = nil
 ProfessionsTab.filterContainer = nil
 
---------------------------------------------------------------------------------
--- Main Frame
---------------------------------------------------------------------------------
+
+
+
 
 function ProfessionsTab:Create(parent)
     if self.frame then return end
@@ -269,7 +269,7 @@ function ProfessionsTab:Show()
 
     self.frame:Show()
 
-    -- Skip default rebuild when navigating from Progress
+    
     if self.pendingNavigation then
         self.pendingNavigation = nil
         return
@@ -277,7 +277,7 @@ function ProfessionsTab:Show()
 
     local db = GetProfessionsDB()
 
-    -- Restore persisted profession
+    
     self.selectedProfession = db and db.selectedProfession
 
     self:SetCompletionFilter((db and db.completionFilter) or "all", skipRefresh)
@@ -294,9 +294,9 @@ function ProfessionsTab:IsShown()
     return self.frame and self.frame:IsShown()
 end
 
---------------------------------------------------------------------------------
--- Toolbar
---------------------------------------------------------------------------------
+
+
+
 
 function ProfessionsTab:CreateToolbar(parent)
     self:CreateStandardToolbar(parent, {
@@ -326,9 +326,9 @@ function ProfessionsTab:OnSearchTextChanged(_)
     self:RefreshDisplay()
 end
 
---------------------------------------------------------------------------------
--- Profession Panel (Left Column)
---------------------------------------------------------------------------------
+
+
+
 
 function ProfessionsTab:CreateProfessionPanel(parent)
     self:CreateHierarchyPanel(parent, {
@@ -420,9 +420,9 @@ function ProfessionsTab:NavigateFromProgress(professionName, filter)
     if professionName then self:SelectProfession(professionName) end
 end
 
---------------------------------------------------------------------------------
--- Craft Panel (Right Side)
---------------------------------------------------------------------------------
+
+
+
 
 function ProfessionsTab:CreateCraftPanel(parent)
     local panel = CreateFrame("Frame", nil, parent)
@@ -577,9 +577,9 @@ function ProfessionsTab:SetupCraftRow(frame, craft)
 
 end
 
---------------------------------------------------------------------------------
--- Display Building
---------------------------------------------------------------------------------
+
+
+
 
 local function FindProfessionInList(elements, professionName)
     for _, elem in ipairs(elements) do
@@ -621,7 +621,7 @@ function ProfessionsTab:BuildProfessionDisplay(visCache)
         self.professionDataProvider:InsertTable(professionElements)
     end
 
-    -- Keep selection when still visible; otherwise auto-select first visible profession.
+    
     local firstProfession = professionElements[1] and professionElements[1].professionName
     if not self.selectedProfession and firstProfession then
         self:SelectProfession(firstProfession)
@@ -684,9 +684,9 @@ function ProfessionsTab:RefreshDisplay()
     end
 end
 
---------------------------------------------------------------------------------
--- Empty States
---------------------------------------------------------------------------------
+
+
+
 
 function ProfessionsTab:CreateEmptyStates()
     self.emptyState = addon:CreateEmptyStateFrame(
@@ -717,9 +717,9 @@ function ProfessionsTab:UpdateEmptyStates()
     if self.craftScrollBar then self.craftScrollBar:SetShown(showCraftList) end
 end
 
---------------------------------------------------------------------------------
--- Event Handlers
---------------------------------------------------------------------------------
+
+
+
 
 ProfessionsTab:RegisterTabVisibility("PROFESSIONS")
 

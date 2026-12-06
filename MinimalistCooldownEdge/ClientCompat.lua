@@ -1,3 +1,4 @@
+
 local addonName, ns = ...
 local Client = {}
 ns.ClientCompat = Client
@@ -18,6 +19,7 @@ function Client.RegisterEvent(frame, event, ...)
     frame:RegisterEvent(event, ...)
     return true
 end
+
 
 function Client.GetDiagnostics()
     local version, build, date, interface = GetBuildInfo()

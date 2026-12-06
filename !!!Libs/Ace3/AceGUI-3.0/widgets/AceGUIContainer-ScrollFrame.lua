@@ -1,16 +1,28 @@
+
+
+
+
 local Type, Version = "ScrollFrame", 26
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local pairs, assert, type = pairs, assert, type
 local min, max, floor = math.min, math.max, math.floor
 
+
 local CreateFrame, UIParent = CreateFrame, UIParent
+
+
+
 
 local function FixScrollOnUpdate(frame)
 	frame:SetScript("OnUpdate", nil)
 	frame.obj:FixScroll()
 end
+
+
+
 
 local function ScrollFrame_OnMouseWheel(frame, value)
 	frame.obj:MoveScroll(value)
@@ -23,6 +35,9 @@ end
 local function ScrollBar_OnScrollValueChanged(frame, value)
 	frame.obj:SetScroll(value)
 end
+
+
+
 
 local methods = {
 	["OnAcquire"] = function(self)
@@ -79,7 +94,8 @@ local methods = {
 		local status = self.status or self.localstatus
 		local height, viewheight = self.scrollframe:GetHeight(), self.content:GetHeight()
 		local offset = status.offset or 0
-
+		
+		
 		if viewheight < height + 2 then
 			if self.scrollBarShown then
 				self.scrollBarShown = nil
@@ -118,8 +134,10 @@ local methods = {
 	["LayoutFinished"] = function(self, width, height)
 		self.content:SetHeight(height or 0 + 20)
 
+		
 		self:FixScroll()
 
+		
 		self.scrollframe:SetScript("OnUpdate", FixScrollOnUpdate)
 	end,
 
@@ -143,6 +161,8 @@ local methods = {
 	end
 }
 
+
+
 local function Constructor()
 	local frame = CreateFrame("Frame", nil, UIParent)
 	local num = AceGUI:GetNextWidgetNum(Type)
@@ -162,13 +182,14 @@ local function Constructor()
 	scrollbar:SetValue(0)
 	scrollbar:SetWidth(16)
 	scrollbar:Hide()
-
+	
 	scrollbar:SetScript("OnValueChanged", ScrollBar_OnScrollValueChanged)
 
 	local scrollbg = scrollbar:CreateTexture(nil, "BACKGROUND")
 	scrollbg:SetAllPoints(scrollbar)
 	scrollbg:SetColorTexture(0, 0, 0, 0.4)
 
+	
 	local content = CreateFrame("Frame", nil, scrollframe)
 	content:SetPoint("TOPLEFT")
 	content:SetPoint("TOPRIGHT")

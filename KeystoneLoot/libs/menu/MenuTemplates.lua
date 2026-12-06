@@ -2,9 +2,14 @@ local SetPropagateMouseMotion = function(frame, propagate)
 	frame:SetPropagateMouseMotion(propagate);
 end;
 
+
 local SetPropagateMouseMotionDelegate = SetPropagateMouseMotion;
 
 KSLMenuTemplates = {};
+
+
+
+
 
 local function DebugShouldPrint()
 	return KSLMenuConstants.PrintSecure;
@@ -46,6 +51,10 @@ local function GetButtonSoundKit(description)
 	return KSLMenuVariants.GetButtonSoundKit();
 end
 
+
+
+
+
 local function ButtonFinalInitializer(button, description, menu)
 	KSLMenuTemplates.RecurseSetupFontString(button);
 
@@ -71,6 +80,7 @@ local function OnButtonClick(button, buttonName)
 
 	description:Pick(KSLMenuInputContext.MouseButton, buttonName);
 
+	
 end
 
 local function ShowHighlight(button, description)
@@ -93,8 +103,16 @@ local function ButtonInitializer(button, description, menu)
 
 	KSLMenuVariants.CreateHighlight(button);
 
+	
+
+
+
 	button.OnEnter = OnButtonEnter;
 	button.OnLeave = OnButtonLeave;
+
+	
+
+
 
 	if button:IsMouseMotionFocus() then
 		ShowHighlight(button, description);
@@ -119,6 +137,17 @@ local function CreateButtonDescription(data)
 end
 
 function KSLMenuTemplates.RecurseSetupFontString(frame)
+	
+
+
+
+
+
+	
+
+
+
+
 
 	local function TrySetupFontString(region)
 		if region:IsObjectType("FontString") then
@@ -129,6 +158,9 @@ function KSLMenuTemplates.RecurseSetupFontString(frame)
 				[false] = DISABLED_FONT_COLOR,
 			};
 
+			
+			
+			
 			local originalSetTextColor;
 			local mt = getmetatable(fontString);
 			if type(mt.__index) == "function" then
@@ -139,7 +171,9 @@ function KSLMenuTemplates.RecurseSetupFontString(frame)
 
 			if originalSetTextColor then
 				fontString.SetTextColor = function(self, r, g, b, a)
-
+					
+					
+					
 					if not IsRGBAEqualToColor(r, g, b, a, autoEnableTextColors[false]) then
 						autoEnableTextColors[true] = CreateColor(r, g, b, a);
 					end
@@ -215,11 +249,16 @@ function KSLMenuTemplates.CreateButton(text, callback, data)
 	return elementDescription;
 end
 
+
+
+
+
 function KSLMenuTemplates.CreateSelectionTextures(frame, isSelected, data, unselectedAtlas, selectedAtlas)
 	local leftTexture1 = frame:AttachTexture();
 	frame.leftTexture1 = leftTexture1;
 	leftTexture1:SetAtlas(unselectedAtlas, TextureKitConstants.UseAtlasSize);
 
+	
 	local leftTexture2 = nil;
 	if isSelected(data) then
 		leftTexture2 = frame:AttachTexture();
@@ -300,6 +339,9 @@ function KSLMenuTemplates.CreateHighlightRadio(text, isSelected, onSelect, data,
 			description:Pick(KSLMenuInputContext.MouseButton, buttonName);
 		end);
 
+		
+		
+		
 		button.Text:Show();
 		button.Text:SetTextToFit(text);
 		button.Text:SetWidth(button.Text:GetWidth() + 10);
@@ -373,9 +415,10 @@ do
 
 	function KSLMenuTemplates.AttachAutoHideButton(parent, textureName)
 		local button = parent:AttachTemplate("KSLMenuAutoHideButtonTemplate");
-		button:SetFrameStrata(parent:GetFrameStrata());
+		button:SetFrameStrata(parent:GetFrameStrata()); 
 		button:Hide();
 
+		
 		SetPropagateMouseMotionDelegate(button, true);
 
 		button:SetScript("OnLeave", OnAutoHideButtonLeave);
@@ -401,8 +444,9 @@ end
 
 function KSLMenuTemplates.AttachBasicButton(parent, width, height)
 	local button = parent:AttachFrame("Button");
-	button:SetFrameStrata(parent:GetFrameStrata());
+	button:SetFrameStrata(parent:GetFrameStrata()); 
 
+	
 	button:Show();
 
 	SetPropagateMouseMotionDelegate(button, true);
@@ -519,6 +563,11 @@ function KSLDropdownTextMixin:UpdateToMenuSelections(menuDescription, currentSel
 	self:UpdateText();
 end
 
+
+
+
+
+
 KSLDropdownSelectionTextMixin = CreateFromMixins(KSLDropdownTextMixin);
 
 local function DefaultSelectionTranslator(selection)
@@ -599,7 +648,8 @@ function KSLDropdownSelectionTextMixin:UpdateToMenuSelections(menuDescription, c
 end
 
 function KSLDropdownSelectionTextMixin:OnShow()
-
+	
+	
 	self:GenerateMenu();
 end
 
@@ -635,6 +685,8 @@ function KSLDropdownSelectionTextMixin:OnLeave()
 	KSLMenuUtil.HideTooltip(self);
 end
 
+
+
 KSLDropdownFilterBehaviorMixin = {};
 
 function KSLDropdownFilterBehaviorMixin:OnLoad()
@@ -653,13 +705,16 @@ function KSLDropdownFilterBehaviorMixin:OnShow()
 	self:ValidateResetState();
 end
 
+
 function KSLDropdownFilterBehaviorMixin:SetDefaultCallback(callback)
 	self.defaultCallback = callback;
 end
 
+
 function KSLDropdownFilterBehaviorMixin:SetIsDefaultCallback(callback)
 	self.isDefaultCallback = callback;
 end
+
 
 function KSLDropdownFilterBehaviorMixin:SetUpdateCallback(callback)
 	self.notifyUpdateCallback = callback;
@@ -681,10 +736,12 @@ function KSLDropdownFilterBehaviorMixin:ValidateResetState()
 	end
 end
 
+
 function KSLDropdownFilterBehaviorMixin:OnMenuResponse(menu, description)
 	self:ValidateResetState();
 	self:NotifyUpdate(description);
 end
+
 
 function KSLDropdownFilterBehaviorMixin:OnMenuAssigned()
 	self:ValidateResetState();
@@ -720,6 +777,10 @@ function KSLStyle1DropdownMixin:OnButtonStateChanged()
 
 	self.Arrow:SetAtlas(self:GetArrowAtlas(), TextureKitConstants.UseAtlasSize);
 end
+
+
+
+
 
 KSLStyle1FilterDropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, KSLDropdownTextMixin, KSLFilterButtonMixin);
 
@@ -771,6 +832,11 @@ function KSLStyle1FilterDropdownMixin:OnDisable()
 
 	self.Text:SetFontObject(self.disableFontObject);
 end
+
+
+
+
+
 
 KSLStyle2DropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, KSLDropdownSelectionTextMixin, KSLFilterButtonMixin);
 
@@ -876,6 +942,7 @@ do
 	end
 end
 
+
 KSLRandomColorStyleMenuMixin = CreateFromMixins(KSLMenuStyleMixin);
 
 function KSLRandomColorStyleMenuMixin:Generate()
@@ -918,6 +985,7 @@ do
 		return inset;
 	end
 end
+
 
 KSLStyle2IconButtonMixin = CreateFromMixins(ButtonStateBehaviorMixin);
 

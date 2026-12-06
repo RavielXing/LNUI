@@ -1,3 +1,15 @@
+
+
+
+
+
+
+
+
+
+
+
+
 local _, MCLcore = ...
 local L = MCLcore.L or {}
 local Guide = MCL_GUIDE
@@ -5,11 +17,13 @@ local Guide = MCL_GUIDE
 Guide.ZonePanel = Guide.ZonePanel or {}
 local Panel = Guide.ZonePanel
 
+
 local ICON_SIZE    = 34
 local ICON_PAD     = 3
-local STRIDE       = ICON_SIZE + ICON_PAD
+local STRIDE       = ICON_SIZE + ICON_PAD   
 local TAB_SIZE     = 24
 local COLOR_HEADER = { r = 0.12, g = 0.72, b = 0.92 }
+
 
 local FLYOUT_ORDER = { "DOWN", "UP", "RIGHT", "LEFT" }
 local FLYOUT_ARROWS = {
@@ -22,12 +36,15 @@ local FLYOUT_ARROWS = {
 local panelExpanded = true
 local scrollOffset  = 0
 
+
 local iconPool    = {}
 local activeIcons = {}
 local mountList   = {}
 
+
 local pinToggleButton
 local rareToggleButton
+
 
 local function GetFlyout()
     return MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.zonePanelFlyout or "DOWN"
@@ -61,12 +78,14 @@ local function AcquireIcon(parent)
         btn.tex:SetAllPoints()
         btn.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
+        
         btn.check = btn:CreateTexture(nil, "OVERLAY")
         btn.check:SetSize(14, 14)
         btn.check:SetPoint("BOTTOMRIGHT", 2, -2)
         btn.check:SetAtlas("Tracker-Check")
         btn.check:Hide()
 
+        
         btn.hl = btn:CreateTexture(nil, "HIGHLIGHT")
         btn.hl:SetAllPoints()
         btn.hl:SetColorTexture(MCL_SHADE("HIGHLIGHT_WHITE", 0.25))
@@ -80,10 +99,10 @@ local function AcquireIcon(parent)
         btn:SetScript("OnClick", function(self)
             if not self.mountData then return end
             if IsControlKeyDown() then
-
+                
                 DressUpMount(self.mountData.mountID)
             else
-
+                
                 if Guide.MapPins then
                     Guide.MapPins:PinMount(self.mountData)
                 end
@@ -109,6 +128,7 @@ local function ReleaseAllIcons()
         activeIcons[i] = nil
     end
 end
+
 
 local panelFrame, tabButton
 
@@ -184,6 +204,7 @@ local function TogglePanel()
     end
 end
 
+
 local function AnchorPanelToTab()
     if not panelFrame or not tabButton then return end
     panelFrame:ClearAllPoints()
@@ -198,13 +219,15 @@ local function AnchorPanelToTab()
         panelFrame:SetPoint("TOPRIGHT", tabButton, "TOPLEFT", -4, 0)
     end
 
+    
+    
     if pinToggleButton then
         pinToggleButton:ClearAllPoints()
         if dir == "DOWN" or dir == "UP" then
-
+            
             pinToggleButton:SetPoint("LEFT", tabButton, "RIGHT", 2, 0)
         else
-
+            
             pinToggleButton:SetPoint("TOP", tabButton, "BOTTOM", 0, -2)
         end
     end
@@ -218,6 +241,7 @@ local function AnchorPanelToTab()
     end
 end
 
+
 local function ApplyTabAnchor()
     if not tabButton then return end
     local anchor = WorldMapFrame.ScrollContainer or WorldMapFrame
@@ -230,35 +254,38 @@ local function ApplyTabAnchor()
     end
 end
 
+
 local function SaveTabAnchor()
     if not tabButton then return end
     local anchor = WorldMapFrame.ScrollContainer or WorldMapFrame
-
+    
     local aL, aB, aW, aH = anchor:GetRect()
     local tL, tB, tW, tH = tabButton:GetRect()
     if not aL or not tL then return end
 
+    
     local relX = (tL - aL) / aW
     local relY = (tB - aB) / aH
 
+    
     local point, offX, offY
     if relX < 0.5 and relY >= 0.5 then
-
+        
         point = "TOPLEFT"
         offX = tL - aL
         offY = (tB + tH) - (aB + aH)
     elseif relX >= 0.5 and relY >= 0.5 then
-
+        
         point = "TOPRIGHT"
         offX = (tL + tW) - (aL + aW)
         offY = (tB + tH) - (aB + aH)
     elseif relX < 0.5 and relY < 0.5 then
-
+        
         point = "BOTTOMLEFT"
         offX = tL - aL
         offY = tB - aB
     else
-
+        
         point = "BOTTOMRIGHT"
         offX = (tL + tW) - (aL + aW)
         offY = tB - aB
@@ -273,6 +300,7 @@ local function GetPanelFrame()
 
     local anchor = WorldMapFrame.ScrollContainer or WorldMapFrame
 
+    
     tabButton = CreateFrame("Button", "MCL_GuideTab", WorldMapFrame, "BackdropTemplate")
     tabButton:SetSize(TAB_SIZE, TAB_SIZE)
     tabButton:SetFrameStrata("HIGH")
@@ -291,8 +319,10 @@ local function GetPanelFrame()
     tabButton.arrow:SetText(GetArrowText())
     tabButton.arrow:SetTextColor(COLOR_HEADER.r, COLOR_HEADER.g, COLOR_HEADER.b)
 
+    
     ApplyTabAnchor()
 
+    
     tabButton:SetMovable(true)
     tabButton:SetClampedToScreen(true)
     tabButton:RegisterForDrag("LeftButton")
@@ -308,11 +338,12 @@ local function GetPanelFrame()
             self:StopMovingOrSizing()
             self._dragging = false
             SaveTabAnchor()
-            ApplyTabAnchor()
+            ApplyTabAnchor()   
             AnchorPanelToTab()
         end
     end)
 
+    
     tabButton:SetScript("OnClick", function(self, button)
         if IsAltKeyDown() then
             local newDir = CycleFlyout()
@@ -346,6 +377,7 @@ local function GetPanelFrame()
     end)
     tabButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    
     pinToggleButton = CreateFrame("Button", nil, WorldMapFrame, "BackdropTemplate")
     pinToggleButton:SetSize(TAB_SIZE, TAB_SIZE)
     pinToggleButton:SetFrameStrata("HIGH")
@@ -395,6 +427,9 @@ local function GetPanelFrame()
     end)
     pinToggleButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    
+    
+    
     rareToggleButton = CreateFrame("Button", nil, WorldMapFrame, "BackdropTemplate")
     rareToggleButton:SetSize(TAB_SIZE, TAB_SIZE)
     rareToggleButton:SetFrameStrata("HIGH")
@@ -424,7 +459,7 @@ local function GetPanelFrame()
     rareToggleButton.icon = rareToggleButton:CreateTexture(nil, "ARTWORK")
     rareToggleButton.icon:SetPoint("CENTER")
     rareToggleButton.icon:SetSize(TAB_SIZE - 8, TAB_SIZE - 8)
-
+    
     if not rareToggleButton.icon:SetAtlas("VignetteKill") then
         rareToggleButton.icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
     end
@@ -447,6 +482,7 @@ local function GetPanelFrame()
     end)
     rareToggleButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    
     panelFrame = CreateFrame("Frame", "MCL_GuideZonePanel", WorldMapFrame)
     panelFrame:SetSize(ICON_SIZE, ICON_SIZE)
     panelFrame:SetFrameStrata("HIGH")
@@ -460,12 +496,14 @@ local function GetPanelFrame()
     return panelFrame
 end
 
+
 function Panel:ShowIconTooltip(btn)
     local data = btn.mountData
     if not data then return end
 
     GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
 
+    
     local usedBlizzard = false
     if data.itemId then
         GameTooltip:SetItemByID(data.itemId)
@@ -475,11 +513,13 @@ function Panel:ShowIconTooltip(btn)
         usedBlizzard = true
     end
 
+    
     if not usedBlizzard or GameTooltip:NumLines() == 0 then
         GameTooltip:ClearLines()
         GameTooltip:AddLine(data.mountName or data.name, 1, 1, 1)
     end
 
+    
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(MCL_HEX("TEXT_ACCENT") .. L["--- MCL Guide ---"] .. "|r")
 
@@ -519,6 +559,7 @@ function Panel:ShowIconTooltip(btn)
         GameTooltip:AddLine(label .. ": " .. text, 0.6, 0.8, 1.0)
     end
 
+    
     if data.vendorInfo then
         local vi = data.vendorInfo
         local vendorText = vi.npc or L["Vendor"]
@@ -541,6 +582,7 @@ function Panel:ShowIconTooltip(btn)
         GameTooltip:AddLine(L["Black Market AH:"] .. " |cFF00FF00" .. L["Yes"] .. "|r", 0.8, 0.8, 0.8)
     end
 
+    
     if Guide.MapPins then
         local sec, cat = Guide.MapPins:GetSectionInfo(data.mountID)
         if sec then
@@ -553,7 +595,7 @@ function Panel:ShowIconTooltip(btn)
     local hasCoords = false
     if data.coords then
         for _, wp in ipairs(data.coords) do
-
+            
             if wp.x and wp.y and Guide:IsWaypointActive(wp) then hasCoords = true; break end
         end
     end
@@ -565,6 +607,7 @@ function Panel:ShowIconTooltip(btn)
 
     GameTooltip:Show()
 end
+
 
 function Panel:Refresh()
     if not Guide.ready then return end
@@ -594,6 +637,7 @@ function Panel:Refresh()
             if parentInfo then zoneName = zoneName .. " (" .. parentInfo.name .. ")" end
         end
 
+        
         local filtered = {}
         for _, rec in ipairs(mountList) do
             if not (rec.isCollected == true) then
@@ -620,6 +664,7 @@ function Panel:Refresh()
         if rareToggleButton then rareToggleButton:Hide() end
     end
 end
+
 
 function Panel:OnMapShow()
     if MCL_GUIDE_SETTINGS.showZonePanel then
@@ -654,10 +699,12 @@ hookFrame:SetScript("OnEvent", function()
     end)
 end)
 
+
 SLASH_MCLGUIDE1 = "/mclguide"
 SLASH_MCLGUIDE2 = "/mcg"
 SlashCmdList["MCLGUIDE"] = function(msg)
-
+    
+    
     local raw = (msg or ""):trim()
     msg = raw:lower()
 

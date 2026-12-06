@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.SwingBarMixin = CreateFromMixins(addonTable.Display.BaseDurationStatusBarMixin)
@@ -38,6 +38,8 @@ function addonTable.Display.SwingBarMixin:Setup(details)
 
   self.TextsContainer.Name:SetText(addonTable.Constants.BarSwingResourceMap[details.resource.weapon])
 
+	
+
   self:UpdateForDuration()
   self:UpdateForRange()
 end
@@ -56,5 +58,5 @@ function addonTable.Display.SwingBarMixin:UpdateForDuration()
 end
 
 function addonTable.Display.SwingBarMixin:UpdateForRange()
-
+  
 end

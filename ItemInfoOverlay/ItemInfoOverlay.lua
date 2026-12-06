@@ -777,6 +777,123 @@ hooksecurefunc("EquipmentFlyout_UpdateItems", function()
     end
 end)
 
+-- 专业界面: 制造业页面的专业工具/配饰装备栏 (Prof0ToolSlot 等, 装备栏位 20~28)
+-- 12.1.7 起这批装备栏不再经过插件已挂钩的路径刷新, 因此改为在装备栏重绘时
+-- 直接按栏位读取物品, 不再依赖暴雪界面内部的调用链
+do
+    local OVERLAY_TYPE = "Professions"
+
+    local function IsProfessionSlot(button)
+        local page = ProfessionsFrame and ProfessionsFrame.CraftingPage
+        return page and page.InventorySlots and tContains(page.InventorySlots, button)
+    end
+
+    local function GetProfessionOverlay(button)
+        local overlay = button.ItemInfoOverlay
+        if overlay and overlay.type ~= OVERLAY_TYPE then
+            -- 通用钩子可能已创建了无类型的浮层, 释放后按专业界面的类型重建
+            Module:ReleaseItemInfoOverlay(button)
+        end
+
+        return Utils.GetItemInfoOverlay(button, OVERLAY_TYPE)
+    end
+
+    local function UpdateProfessionSlot(button)
+        if not Module:GetConfig("frames.other") then
+            Utils.GetItemInfoOverlay(button, false)
+            return
+        end
+
+        -- 优先使用暴雪界面设置的栏位编号, XML 中的 slotID 作兜底
+        local slotID = button:GetID()
+        if not slotID or slotID <= 0 then
+            slotID = button.slotID
+        end
+
+        local itemLink = slotID and GetInventoryItemLink("player", slotID)
+        if not itemLink then
+            Module:ReleaseItemInfoOverlay(button)
+            return
+        end
+
+        local overlay = GetProfessionOverlay(button)
+        local itemLocation = ItemLocation:CreateFromEquipmentSlot(slotID)
+        if itemLocation:IsValid() then
+            overlay:SetItemFromLocation(itemLocation)
+        else
+            overlay:SetItemFromLink(itemLink)
+        end
+    end
+
+    local function UpdateProfessionSlots(page)
+        if not page or not page.InventorySlots then
+            return
+        end
+
+        for _, button in ipairs(page.InventorySlots) do
+            if button:IsShown() then
+                UpdateProfessionSlot(button)
+            end
+        end
+    end
+
+    -- 切换专业、穿上/取下工具与配饰、页面显示时, 装备栏都会重绘并走到这里
+    if PaperDollItemSlotButton_Update then
+        hooksecurefunc("PaperDollItemSlotButton_Update", function(button)
+            if IsProfessionSlot(button) then
+                UpdateProfessionSlot(button)
+            end
+        end)
+    end
+
+    -- 切换专业时装备栏的显隐会重新配置, 显示出来的栏位补一次刷新
+    local watcher = CreateFrame("Frame")
+    watcher:RegisterEvent("ADDON_LOADED")
+    watcher:SetScript("OnEvent", function(_, _, addonName)
+        if addonName ~= "Blizzard_Professions" then
+            return
+        end
+        watcher:UnregisterEvent("ADDON_LOADED")
+
+        if ProfessionsCraftingPageMixin then
+            hooksecurefunc(ProfessionsCraftingPageMixin, "ConfigureInventorySlots", function(page)
+                UpdateProfessionSlots(page)
+            end)
+        end
+    end)
+
+    -- 诊断命令: /iioprof 输出专业装备栏的栏位与浮层状态
+    SLASH_IIOPROF1 = "/iioprof"
+    SlashCmdList["IIOPROF"] = function()
+        local page = ProfessionsFrame and ProfessionsFrame.CraftingPage
+        if not page or not page.InventorySlots then
+            print("|cff00ff98[IIO-PROF]|r 专业界面未打开")
+            return
+        end
+
+        for index, button in ipairs(page.InventorySlots) do
+            local slotID = button:GetID()
+            if not slotID or slotID <= 0 then
+                slotID = button.slotID
+            end
+
+            local itemLink = slotID and GetInventoryItemLink("player", slotID)
+            local overlay = button.ItemInfoOverlay
+            print(("|cff00ff98[IIO-PROF]|r #%d %s id=%s slotID=%s shown=%s link=%s overlay=%s type=%s overlayShown=%s"):format(
+                index,
+                tostring(button:GetName()),
+                tostring(button:GetID()),
+                tostring(button.slotID),
+                tostring(button:IsShown()),
+                itemLink and "Y" or "N",
+                tostring(overlay),
+                (type(overlay) == "table" and tostring(overlay.type)) or "-",
+                (type(overlay) == "table" and tostring(overlay:IsShown())) or "-"
+            ))
+        end
+    end
+end
+
 -- 商人界面
 hooksecurefunc("MerchantFrameItem_UpdateQuality", function(button, link, isBound)
     if not Module:GetConfig("frames.blizzard.merchant") then

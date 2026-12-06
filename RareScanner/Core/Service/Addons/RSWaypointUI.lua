@@ -1,20 +1,20 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local ADDON_NAME, private = ...
 
 local RSWaypointUI = private.NewLib("RareScannerWaypointUI")
 
--- RareScanner database libraries
+
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
--- RareScanner general libraries
+
 local RSUtils = private.ImportLib("RareScannerUtils")
 
----============================================================================
--- WaypointUI integration
----============================================================================
+
+
+
 
 local waypointui_waypoint
 
@@ -62,7 +62,7 @@ function RSWaypointUI.AddAutomaticWaypoint(mapID, x, y, name)
 end
 
 function RSWaypointUI.AddWaypoint(mapID, x, y, name)
-	-- Ingame waypoints
+	
 	if (not RSConfigDB.IsWaypointUISupportEnabled()) then
 		return
 	end

@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 Platynator.API = {}
@@ -10,6 +10,7 @@ addonTable.API.TextOverrides = {
 }
 
 local frame
+
 
 function Platynator.API.SetUnitTextOverride(unit, name, guild)
   addonTable.API.TextOverrides.isActive = true

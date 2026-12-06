@@ -1,10 +1,19 @@
+
+
+
+
 local Type, Version = "DropdownGroup", 23
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local assert, pairs, type = assert, pairs, type
 
+
 local CreateFrame = CreateFrame
+
+
+
 
 local function SelectedGroup(self, event, value)
 	local group = self.parentgroup
@@ -12,6 +21,9 @@ local function SelectedGroup(self, event, value)
 	status.selected = value
 	self.parentgroup:Fire("OnGroupSelected", value)
 end
+
+
+
 
 local methods = {
 	["OnAcquire"] = function(self)
@@ -83,6 +95,9 @@ local methods = {
 	end
 }
 
+
+
+
 local PaneBackdrop  = {
 	bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
 	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -117,6 +132,7 @@ local function Constructor()
 	border:SetBackdropColor(0.1,0.1,0.1,0.5)
 	border:SetBackdropBorderColor(0.4,0.4,0.4)
 
+	
 	local content = CreateFrame("Frame", nil, border)
 	content:SetPoint("TOPLEFT", 10, -10)
 	content:SetPoint("BOTTOMRIGHT", -10, 10)

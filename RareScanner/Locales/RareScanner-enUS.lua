@@ -1,4 +1,4 @@
--- Locale
+
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "enUS", true, true);
 
@@ -3860,14 +3860,14 @@ AL["CONTAINERS_ALLIANCE_CHESTS"] = "Alliance Chest"
 AL["CONTAINER_105578"] = "Horde Chest"
 AL["NOTE_14426"] = "Up on the mountains."
 
-	-- CONTINENT names
+	
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "Class Halls"; --Class Halls
-		[9998] = "Darkmoon Island"; --Darkmoon Island
-		[9997] = "Dungeons/Scenarios"; --Dungeons/Scenarios
-		[9996] = "Raids"; --Raids
-		[9995] = "Unknown"; --Unknown
-		[9994] = "Expedition islands"; --Expedition islands
-		[9993] = "Delves"; --Delves
+		[9999] = "Class Halls"; 
+		[9998] = "Darkmoon Island"; 
+		[9997] = "Dungeons/Scenarios"; 
+		[9996] = "Raids"; 
+		[9995] = "Unknown"; 
+		[9994] = "Expedition islands"; 
+		[9993] = "Delves"; 
 	}
 end

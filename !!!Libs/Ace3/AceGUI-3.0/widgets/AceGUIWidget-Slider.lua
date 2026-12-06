@@ -1,12 +1,21 @@
+
+
+
+
 local Type, Version = "Slider", 24
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+
 local min, max, floor = math.min, math.max, math.floor
 local tonumber, pairs = tonumber, pairs
 
+
 local PlaySound = PlaySound
 local CreateFrame, UIParent = CreateFrame, UIParent
+
+
+
 
 local function UpdateText(self)
 	local value = self.value or 0
@@ -27,6 +36,9 @@ local function UpdateLabels(self)
 		self.hightext:SetText(max_value)
 	end
 end
+
+
+
 
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
@@ -91,7 +103,7 @@ local function EditBox_OnEnterPressed(frame)
 	end
 
 	if value then
-		PlaySound(856)
+		PlaySound(856) 
 		self.slider:SetValue(value)
 		self:Fire("OnMouseUp", value)
 	end
@@ -105,6 +117,9 @@ local function EditBox_OnLeave(frame)
 	frame:SetBackdropBorderColor(0.3, 0.3, 0.3, 0.8)
 end
 
+
+
+
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetWidth(200)
@@ -116,6 +131,8 @@ local methods = {
 		self.slider:EnableMouseWheel(false)
 	end,
 
+	
+
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
 		if disabled then
@@ -123,7 +140,7 @@ local methods = {
 			self.label:SetTextColor(.5, .5, .5)
 			self.hightext:SetTextColor(.5, .5, .5)
 			self.lowtext:SetTextColor(.5, .5, .5)
-
+			
 			self.editbox:SetTextColor(.5, .5, .5)
 			self.editbox:EnableMouse(false)
 			self.editbox:ClearFocus()
@@ -132,7 +149,7 @@ local methods = {
 			self.label:SetTextColor(1, .82, 0)
 			self.hightext:SetTextColor(1, 1, 1)
 			self.lowtext:SetTextColor(1, 1, 1)
-
+			
 			self.editbox:SetTextColor(1, 1, 1)
 			self.editbox:EnableMouse(true)
 		end
@@ -175,6 +192,9 @@ local methods = {
 		UpdateText(self)
 	end
 }
+
+
+
 
 local SliderBackdrop  = {
 	bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
@@ -253,7 +273,7 @@ local function Constructor()
 		widget[method] = func
 	end
 	slider.obj, editbox.obj = widget, widget
-	C_Timer.After(0.3, function() editbox:SetText(" ") UpdateText(widget) end)
+	C_Timer.After(0.3, function() editbox:SetText(" ") UpdateText(widget) end) 
 
 	return AceGUI:RegisterAsWidget(widget)
 end

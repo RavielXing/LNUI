@@ -1,3 +1,31 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local _, MCLcore = ...
 local L = MCLcore.L or {}
 local Guide = MCL_GUIDE
@@ -5,7 +33,8 @@ local Guide = MCL_GUIDE
 Guide.StepTracker = Guide.StepTracker or {}
 local Tracker = Guide.StepTracker
 
-local WIDTH          = 340
+
+local WIDTH          = 340   
 local MIN_WIDTH      = 260
 local MAX_WIDTH      = 720
 local PAD            = 8
@@ -15,6 +44,14 @@ local NAV_H          = 24
 local PROGRESS_H     = 16
 local ROW_GAP        = 4
 local GUTTER_W       = 20
+
+
+
+
+
+
+
+
 
 local C_BAND_DONE    = { 0.105, 0.150, 0.115 }
 local C_EDGE_DONE    = { 0.30, 0.68, 0.38 }
@@ -45,26 +82,30 @@ RefreshPalette()
 
 local STAR = "|A:PetJournal-FavoritesIcon:12:12|a"
 
+
 local frame       = nil
 local rows        = {}
-local mode        = nil
+local mode        = nil    
 
-local activeSteps = nil
-local activeWp    = nil
-local activeMount = nil
-local activeName  = nil
-local manualDone  = {}
-local trackedStep = nil
 
-local routeMount  = nil
-local routeStops  = nil
-local routeTotal  = 0
-local routeIndex  = 1
-local arrived     = {}
-local routePlan   = nil
+local activeSteps = nil    
+local activeWp    = nil    
+local activeMount = nil    
+local activeName  = nil    
+local manualDone  = {}     
+local trackedStep = nil    
+
+
+local routeMount  = nil    
+local routeStops  = nil    
+local routeTotal  = 0      
+local routeIndex  = 1      
+local arrived     = {}     
+local routePlan   = nil    
 local arriveTicker = nil
-local routeTracked = nil
-local routeReturn = nil
+local routeTracked = nil   
+local routeReturn = nil    
+
 
 local function HasItem(step)
     if not step.item then return false end
@@ -81,6 +122,9 @@ local function HasAura(step)
     return false
 end
 
+
+
+
 local function HasQuest(step)
     if not step.quest then return false end
     local quests = type(step.quest) == "table" and step.quest or { step.quest }
@@ -90,11 +134,16 @@ local function HasQuest(step)
     return false
 end
 
+
+
 local function IsStepDone(index, step, allDone)
     if allDone then return true end
     if manualDone[index] then return true end
     return HasItem(step) or HasAura(step) or HasQuest(step)
 end
+
+
+
 
 local function EvaluateSteps()
     if not activeSteps then return nil end
@@ -113,7 +162,7 @@ local function EvaluateSteps()
     for i = 1, lastDone do
         if not done[i] then
             done[i] = true
-            manualDone[i] = true
+            manualDone[i] = true    
         end
     end
 
@@ -125,7 +174,16 @@ local function EvaluateSteps()
     return done, current, allDone
 end
 
+
+
+
+
+
+
 local mapStretch = 1
+
+
+
 
 local function Probe(mapID, x1, y1, x2, y2)
     local ok1, _, a = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(x1, y1))
@@ -155,6 +213,17 @@ local function Dist(ax, ay, bx, by)
     return math.sqrt(dx * dx + dy * dy)
 end
 
+
+
+
+
+
+
+
+
+
+
+
 local function TwoOptLoop(path)
     local n = #path
     if n < 4 then return path end
@@ -167,7 +236,8 @@ local function TwoOptLoop(path)
         for i = 1, n - 1 do
             local a = path[i == 1 and n or i - 1]
             for j = i + 1, n do
-
+                
+                
                 if not (i == 1 and j == n) then
                     local b = path[j == n and 1 or j + 1]
                     local before = Dist(a.x, a.y, path[i].x, path[i].y)
@@ -190,6 +260,9 @@ local function TwoOptLoop(path)
     return path
 end
 
+
+
+
 local function RotateToNearest(path, x, y)
     if not x or not y or #path < 2 then return path end
 
@@ -209,12 +282,17 @@ local function RotateToNearest(path, x, y)
     return path
 end
 
+
+
+
 local function BuildRoute(mountData)
     local pool, total = {}, 0
     for _, wp in ipairs(mountData.coords or {}) do
         if wp.x and wp.y then
             total = total + 1
-
+            
+            
+            
             local spent, doneToday = Guide:GetWaypointState(wp)
             if not spent and not doneToday then
                 pool[#pool + 1] = {
@@ -230,6 +308,8 @@ local function BuildRoute(mountData)
     end
     if #pool == 0 then return {}, total end
 
+    
+    
     local currentMap = Guide:GetCurrentMapID()
     local byMap, order = {}, {}
     for _, s in ipairs(pool) do
@@ -254,7 +334,8 @@ local function BuildRoute(mountData)
         local stops = byMap[m]
         local cx, cy = px, py
         if not cx then
-
+            
+            
             local best = stops[1]
             for _, s in ipairs(stops) do
                 if s.x < best.x then best = s end
@@ -262,6 +343,7 @@ local function BuildRoute(mountData)
             cx, cy = best.x, best.y
         end
 
+        
         local startX, startY = cx, cy
         SetMapStretch(m)
 
@@ -281,15 +363,17 @@ local function BuildRoute(mountData)
         RotateToNearest(leg, startX, startY)
         for _, stop in ipairs(leg) do route[#route + 1] = stop end
 
-        px, py = nil, nil
+        px, py = nil, nil   
     end
 
     return route, total
 end
 
+
 local function SetWaypoint(mapID, x, y)
     if not mapID or not x or not y then return false end
 
+    
     if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(mapID) then
         return false
     end
@@ -298,6 +382,9 @@ local function SetWaypoint(mapID, x, y)
     C_Map.SetUserWaypoint(point)
     C_SuperTrack.SetSuperTrackedUserWaypoint(true)
 
+    
+    
+    
     C_Timer.After(0, function()
         C_Map.SetUserWaypoint(point)
         C_SuperTrack.SetSuperTrackedUserWaypoint(true)
@@ -319,7 +406,15 @@ local function SetWaypointToStop(stop)
     return SetWaypoint(stop.m, stop.x, stop.y)
 end
 
+
+
+
+
 local ARRIVE_YARDS = 40
+
+
+
+
 
 local function AtStop(stop)
     if not stop then return false end
@@ -338,6 +433,9 @@ local function AtStop(stop)
     return math.abs(px * 100 - stop.x) <= 1.0 and math.abs(py * 100 - stop.y) <= 1.0
 end
 
+
+
+
 local function NextUnvisited(from)
     for i = from, #(routeStops or {}) do
         local stop = routeStops[i]
@@ -346,15 +444,20 @@ local function NextUnvisited(from)
     return nil
 end
 
+
+
 local function RedrawMap()
     if Guide.MapPins and Guide.MapPins.RefreshRoutePath then
         Guide.MapPins:RefreshRoutePath()
     end
-
+    
     if Guide.RouteCompass and Guide.RouteCompass.Refresh then
         Guide.RouteCompass:Refresh()
     end
 end
+
+
+
 
 local function ReleaseRows()
     for _, row in ipairs(rows) do
@@ -385,11 +488,15 @@ local function AcquireRow(index)
     row.hl:SetColorTexture(MCL_SHADE("HIGHLIGHT_WHITE", 0.06))
     row.hl:Hide()
 
+    
     row.accent = row:CreateTexture(nil, "ARTWORK")
     row.accent:SetPoint("TOPLEFT")
     row.accent:SetPoint("BOTTOMLEFT")
     row.accent:SetWidth(3)
 
+    
+    
+    
     row.gutter = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     row.gutter:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -5)
     row.gutter:SetWidth(GUTTER_W - 4)
@@ -434,7 +541,8 @@ local function AcquireRow(index)
         if self.kind == "route" then
             if button == "RightButton" then
                 if self.stop and self.stop.hasSteps then
-
+                    
+                    
                     local back = routeMount
                     Tracker:Show(routeMount, self.stop.wp)
                     routeReturn = back
@@ -457,6 +565,7 @@ local function AcquireRow(index)
     return row
 end
 
+
 local function LayoutRow(row, yOff, state, number, heading, detail)
     local band, edge, headColor, gutColor
     if state == "done" then
@@ -470,6 +579,7 @@ local function LayoutRow(row, yOff, state, number, heading, detail)
     row.band:SetColorTexture(band[1], band[2], band[3], 1)
     row.accent:SetColorTexture(edge[1], edge[2], edge[3], 1)
 
+    
     row.gutter:SetText(state == "done" and "|A:common-icon-checkmark:10:10|a" or (number .. "."))
     row.gutter:SetTextColor(unpack(gutColor))
 
@@ -492,12 +602,14 @@ local function LayoutRow(row, yOff, state, number, heading, detail)
 
     row:SetHeight(total)
     row:ClearAllPoints()
-
+    
+    
     row:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, yOff)
     row:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, yOff)
     row:Show()
     return total
 end
+
 
 local function SavePosition()
     if not frame then return end
@@ -522,7 +634,8 @@ local function GetFrame()
     RefreshPalette()
 
     local f = CreateFrame("Frame", "MCL_GuideStepTracker", UIParent, "BackdropTemplate")
-
+    
+    
     f:SetFrameStrata("FULLSCREEN_DIALOG")
     f:SetFrameLevel(700)
     f:SetToplevel(true)
@@ -530,7 +643,9 @@ local function GetFrame()
     f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:SetResizable(true)
-
+    
+    
+    
     if f.SetResizeBounds then
         f:SetResizeBounds(MIN_WIDTH, 80, MAX_WIDTH, 2000)
     end
@@ -551,6 +666,10 @@ local function GetFrame()
     f:SetBackdropColor(unpack(C_WINDOW_BG))
     f:SetBackdropBorderColor(unpack(C_WINDOW_EDGE))
 
+    
+    
+    
+    
     f.grip = CreateFrame("Button", nil, f)
     f.grip:SetPoint("RIGHT", f, "RIGHT", -1, 0)
     f.grip:SetSize(8, 44)
@@ -569,7 +688,9 @@ local function GetFrame()
             self:GetParent().gripMark:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.75))
         end
     end)
-
+    
+    
+    
     f.grip:RegisterForDrag("LeftButton")
     f.grip:SetScript("OnDragStart", function(self)
         self.sizing = true
@@ -581,10 +702,12 @@ local function GetFrame()
         parent:StopMovingOrSizing()
         MCL_GUIDE_SETTINGS.guideWindowWidth = math.floor(parent:GetWidth() + 0.5)
         parent.gripMark:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.75))
-
+        
+        
         Tracker:Refresh()
     end)
 
+    
     f.headerBg = f:CreateTexture(nil, "BACKGROUND")
     f.headerBg:SetPoint("TOPLEFT", 1, -1)
     f.headerBg:SetPoint("TOPRIGHT", -1, -1)
@@ -596,13 +719,16 @@ local function GetFrame()
     f.brand:SetText("M C L   G U I D E")
     f.brand:SetTextColor(unpack(C_TITLE))
 
-    f.close = MakeStripButton(f, "\195\151", 20)
+    
+    
+    f.close = MakeStripButton(f, "\195\151", 20)   
     f.close:SetPoint("TOPRIGHT", -6, -5)
     f.close.label:SetTextColor(unpack(C_MUTED))
     f.close:SetScript("OnEnter", function(s) s.label:SetTextColor(unpack(MCL_COLORS.TEXT_DANGER)) end)
     f.close:SetScript("OnLeave", function(s) s.label:SetTextColor(unpack(C_MUTED)) end)
     f.close:SetScript("OnClick", function() Tracker:Hide() end)
 
+    
     f.back = MakeStripButton(f, "<", 22)
     f.back:SetPoint("TOPLEFT", 5, -4)
     f.back:SetScript("OnClick", function()
@@ -616,6 +742,7 @@ local function GetFrame()
     f.back:SetScript("OnLeave", function() GameTooltip:Hide() end)
     f.back:Hide()
 
+    
     f.subBg = f:CreateTexture(nil, "BACKGROUND")
     f.subBg:SetPoint("TOPLEFT", 1, -(HEADER_H + 1))
     f.subBg:SetPoint("TOPRIGHT", -1, -(HEADER_H + 1))
@@ -627,6 +754,8 @@ local function GetFrame()
     f.icon:SetPoint("LEFT", f.subBg, "LEFT", PAD, 0)
     f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
+    
+    
     f.status = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.status:SetPoint("RIGHT", f.subBg, "RIGHT", -PAD, 0)
     f.status:SetJustifyH("RIGHT")
@@ -639,12 +768,15 @@ local function GetFrame()
     f.subtitle:SetWordWrap(false)
     f.subtitle:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
 
+    
     f.navBg = f:CreateTexture(nil, "BACKGROUND")
     f.navBg:SetPoint("TOPLEFT", 1, -(HEADER_H + SUBTITLE_H + 1))
     f.navBg:SetPoint("TOPRIGHT", -1, -(HEADER_H + SUBTITLE_H + 1))
     f.navBg:SetHeight(NAV_H)
     f.navBg:SetColorTexture(unpack(MCL_COLORS.SURFACE_WINDOW))
 
+    
+    
     f.prev = MakeStripButton(f, "<", 22)
     f.prev:SetPoint("LEFT", f.navBg, "LEFT", PAD, 0)
     f.prev:SetScript("OnClick", function()
@@ -662,6 +794,7 @@ local function GetFrame()
     f.position:SetJustifyH("LEFT")
     f.position:SetTextColor(unpack(C_MUTED))
 
+    
     f.progress = CreateFrame("StatusBar", nil, f)
     f.progress:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
     f.progress:GetStatusBarTexture():SetHorizTile(false)
@@ -693,6 +826,7 @@ local function GetFrame()
     return f
 end
 
+
 function Tracker:SetScale(scale)
     scale = math.max(0.5, math.min(scale or 1.0, 2.0))
     MCL_GUIDE_SETTINGS.guideWindowScale = scale
@@ -714,6 +848,8 @@ function Tracker:ResetPosition()
     end
 end
 
+
+
 local function ShowNavStrip(show)
     local f = frame
     f.navBg:SetShown(show)
@@ -725,6 +861,8 @@ end
 local function ContentTop(navShown)
     return -(HEADER_H + SUBTITLE_H + (navShown and NAV_H or 0) + ROW_GAP + 2)
 end
+
+
 
 local function SetSubtitle(mountData, suffix)
     local f = frame
@@ -759,6 +897,7 @@ local function SetProgress(done, total)
     end
 end
 
+
 local function RefreshSteps()
     local done, current, allDone = EvaluateSteps()
     if not done then return end
@@ -784,6 +923,8 @@ local function RefreshSteps()
 
         local state = done[i] and "done" or (i == current and "current" or "pending")
 
+        
+        
         local detail
         if step.n and step.x and step.y then
             detail = string.format("%s  (%.1f, %.1f)", step.n, step.x, step.y)
@@ -799,6 +940,9 @@ local function RefreshSteps()
         y = y - LayoutRow(row, y, state, i, step.t or "", detail) - ROW_GAP
     end
 
+    
+    
+    
     if current and trackedStep and trackedStep ~= current and done[trackedStep] then
         SetWaypointToStep(current, activeSteps[current])
     end
@@ -806,6 +950,8 @@ local function RefreshSteps()
     SetProgress(doneCount, #activeSteps)
     f:SetHeight(math.abs(y) + PROGRESS_H + PAD * 2)
 end
+
+
 
 local function OutstandingKey(mountData)
     local keys = {}
@@ -821,6 +967,10 @@ local function OutstandingKey(mountData)
     return table.concat(keys, "|")
 end
 
+
+
+
+
 local announcedDry = {}
 
 local function MountCollected(mountData)
@@ -830,6 +980,7 @@ local function MountCollected(mountData)
     local _, _, _, _, _, _, _, _, _, _, collected = C_MountJournal.GetMountInfoByID(mountID)
     return collected and true or false
 end
+
 
 local function TimeToReset()
     local secs
@@ -845,6 +996,8 @@ local function TimeToReset()
     return SecondsToTime(secs, true), secs
 end
 
+
+
 local function AnnounceDry(mountData, pretty)
     local key = mountData and (mountData.spellId or mountData.name)
     if not key or announcedDry[key] then return end
@@ -859,14 +1012,24 @@ local function AnnounceDry(mountData, pretty)
     end
 end
 
-local function RefreshRoute()
 
+
+
+local function RefreshRoute()
+    
+    
+    
+    
+    
+    
     local key = OutstandingKey(routeMount)
     if key ~= routePlan or not routeStops then
         local wasOn = routeStops and routeStops[routeIndex] and routeStops[routeIndex].wp
         routeStops, routeTotal = BuildRoute(routeMount)
         routePlan = key
 
+        
+        
         routeIndex = 1
         if wasOn then
             for i, stop in ipairs(routeStops) do
@@ -882,6 +1045,7 @@ local function RefreshRoute()
     local remaining = #routeStops
     routeIndex = math.max(1, math.min(routeIndex, math.max(remaining, 1)))
 
+    
     if remaining > 0 and routeStops[routeIndex]
         and arrived[routeStops[routeIndex].wp] then
         routeIndex = NextUnvisited(routeIndex) or NextUnvisited(1) or routeIndex
@@ -906,6 +1070,8 @@ local function RefreshRoute()
     local y = ContentTop(remaining > 1)
     local stop = routeStops[routeIndex]
 
+    
+    
     if remaining == 0 and not gotIt then
         local row = AcquireRow(1)
         row.kind, row.index, row.step, row.stop = nil, nil, nil, nil
@@ -937,6 +1103,10 @@ local function RefreshRoute()
     f:SetHeight(math.abs(y) + PROGRESS_H + PAD * 2)
 end
 
+
+
+
+
 local mapRedrawPending = false
 local function RedrawMapSoon()
     if mapRedrawPending then return end
@@ -961,11 +1131,13 @@ function Tracker:Refresh()
     end
 end
 
+
 function Tracker:Show(mountData, waypoint)
     if not waypoint or not waypoint.steps or #waypoint.steps == 0 then return false end
 
     local f = GetFrame()
 
+    
     if activeWp ~= waypoint then
         wipe(manualDone)
         trackedStep = nil
@@ -981,11 +1153,15 @@ function Tracker:Show(mountData, waypoint)
     f:Show()
     RefreshSteps()
 
+    
     local _, current = EvaluateSteps()
     if current then SetWaypointToStep(current, activeSteps[current]) end
 
     return true
 end
+
+
+
 
 local function StartArriveWatch()
     if arriveTicker then return end
@@ -999,6 +1175,8 @@ local function StartArriveWatch()
         local stop = routeStops and routeStops[routeIndex]
         if not stop or not AtStop(stop) then return end
 
+        
+        
         arrived[stop.wp] = true
         local nextIndex = NextUnvisited(routeIndex + 1) or NextUnvisited(1)
         if nextIndex and nextIndex ~= routeIndex then
@@ -1056,6 +1234,9 @@ function Tracker:IsShown()
     return frame and frame:IsShown()
 end
 
+
+
+
 function Tracker:DebugState()
     return mode, (frame and frame:IsShown()) and true or false,
            routeStops and #routeStops or 0, routeIndex
@@ -1065,6 +1246,10 @@ function Tracker:GetRoute()
     if mode ~= "route" or not (frame and frame:IsShown()) then return nil end
     return routeStops, routeIndex, arrived
 end
+
+
+
+
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("BAG_UPDATE_DELAYED")

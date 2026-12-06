@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 
@@ -91,9 +98,12 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
       return
     end
     symbol:SetSize(config.IconWidth, config.IconHeight)
-    symbol:SetPoint("TOP", math.floor(index / 2) * (index % 2 == 0 and -config.IconSpacing or config.IconSpacing), 0)
+    symbol:SetPoint("TOP", math.floor(index / 2) * (index % 2 == 0 and -config.IconSpacing or config.IconSpacing), 0) 
   end
 
+  
+  
+  
   playerButton.TargetIndicatorSymbolic.RenderSymbols = function(self, colorList)
     local i = 1
     for _, classColor in ipairs(colorList) do
@@ -102,8 +112,8 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
         indicator =
           CreateFrame("frame", nil, playerButton.TargetIndicatorSymbolic, BackdropTemplateMixin and "BackdropTemplate")
         indicator:SetBackdrop({
-          bgFile = "Interface/Buttons/WHITE8X8",
-          edgeFile = "Interface/Buttons/WHITE8X8",
+          bgFile = "Interface/Buttons/WHITE8X8", 
+          edgeFile = "Interface/Buttons/WHITE8X8", 
           edgeSize = 1,
         })
         indicator:SetBackdropBorderColor(0, 0, 0, 1)
@@ -118,17 +128,23 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
       i = i + 1
     end
 
-    while self.Symbols[i] do
+    while self.Symbols[i] do 
       self.Symbols[i]:Hide()
       i = i + 1
     end
   end
 
   function playerButton.TargetIndicatorSymbolic:UpdateTargetIndicators()
+    
+    
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end
 
+    
+    
+    
+    
     local stale
     local colorList = {}
     for sourceButton in pairs(playerButton.UnitIDs.TargetedByEnemy) do
@@ -148,6 +164,9 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
     self:RenderSymbols(colorList)
   end
 
+  
+  
+  
   function playerButton.TargetIndicatorSymbolic:OnTestmodeEnabled()
     self.testmodeEnabled = true
   end

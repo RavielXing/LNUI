@@ -142,6 +142,7 @@ function Character:GetAllCharacters(includeHidden)
         end
     end
 
+    
     table.sort(characters, function(a, b)
         if (a.classId == b.classId) then
             return a.name < b.name;
@@ -158,6 +159,7 @@ function Character:Delete(characterKey)
         return false;
     end
 
+    
     if (characterKey == self:GetKey()) then
         return false;
     end
@@ -167,6 +169,7 @@ function Character:Delete(characterKey)
     if (favorites and favorites[characterKey]) then
         favorites[characterKey] = nil;
 
+        
         DB:Set("favorites", favorites);
 
         return true;

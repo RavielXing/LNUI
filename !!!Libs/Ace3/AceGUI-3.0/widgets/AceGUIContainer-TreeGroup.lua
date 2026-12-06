@@ -1,12 +1,19 @@
+
+
+
+
 local Type, Version = "TreeGroup", 49
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
+
 
 local next, pairs, ipairs, assert, type = next, pairs, ipairs, assert, type
 local math_min, math_max, floor = math.min, math.max, math.floor
 local select, tremove, unpack, tconcat = select, table.remove, unpack, table.concat
 
+
 local CreateFrame, UIParent = CreateFrame, UIParent
+
 
 local new, del
 do
@@ -30,6 +37,9 @@ end
 
 local DEFAULT_TREE_WIDTH = 175
 local DEFAULT_TREE_SIZABLE = true
+
+
+
 
 local function GetButtonUniqueValue(line)
 	local parent = line.parent
@@ -95,11 +105,11 @@ local function UpdateButton(button, treeline, selected, canExpand, isExpanded)
 
 	if canExpand then
 		if not isExpanded then
-			toggle:SetNormalTexture(130838)
-			toggle:SetPushedTexture(130836)
+			toggle:SetNormalTexture(130838) 
+			toggle:SetPushedTexture(130836) 
 		else
-			toggle:SetNormalTexture(130821)
-			toggle:SetPushedTexture(130820)
+			toggle:SetNormalTexture(130821) 
+			toggle:SetPushedTexture(130820) 
 		end
 		toggle:Show()
 	else
@@ -141,6 +151,7 @@ local function addLine(self, v, tree, level, parent)
 	return line
 end
 
+
 local function FirstFrameUpdate(frame)
 	local self = frame.obj
 	frame:SetScript("OnUpdate", nil)
@@ -155,6 +166,9 @@ local function BuildUniqueValue(...)
 		return (...).."\001"..BuildUniqueValue(select(2,...))
 	end
 end
+
+
+
 
 local function Expand_OnClick(frame)
 	local button = frame.button
@@ -251,9 +265,9 @@ local function Dragger_OnMouseUp(frame)
 	local self = treeframe.obj
 	local treeframeParent = treeframe:GetParent()
 	treeframe:StopMovingOrSizing()
-
+	
 	treeframe:SetUserPlaced(false)
-
+	
 	treeframe:SetHeight(0)
 	treeframe:ClearAllPoints()
 	treeframe:SetPoint("TOPLEFT", treeframeParent, "TOPLEFT",0,0)
@@ -263,11 +277,14 @@ local function Dragger_OnMouseUp(frame)
 	status.treewidth = treeframe:GetWidth()
 
 	treeframe.obj:Fire("OnTreeResize",treeframe:GetWidth())
-
+	
 	treeframe.obj:OnWidthSet(status.fullwidth)
-
+	
 	treeframe.obj:DoLayout()
 end
+
+
+
 
 local methods = {
 	["OnAcquire"] = function(self)
@@ -316,7 +333,7 @@ local methods = {
 		button.toggle.button = button
 		button.toggle:SetScript("OnClick",Expand_OnClick)
 
-		button.text:SetHeight(14)
+		button.text:SetHeight(14) 
 
 		return button
 	end,
@@ -340,6 +357,7 @@ local methods = {
 		self:RefreshTree()
 	end,
 
+	
 	["SetTree"] = function(self, tree, filter)
 		self.filter = filter
 		if tree then
@@ -378,14 +396,14 @@ local methods = {
 		end
 
 		if not self.tree then return end
-
+		
 		local status = self.status or self.localstatus
 		local groupstatus = status.groups
 		local tree = self.tree
 
 		local treeframe = self.treeframe
 
-		status.scrollToSelection = status.scrollToSelection or scrollToSelection
+		status.scrollToSelection = status.scrollToSelection or scrollToSelection	
 
 		self:BuildLevel(tree, 1)
 
@@ -405,35 +423,35 @@ local methods = {
 		status.scrollToSelection = nil
 
 		if numlines <= maxlines then
-
+			
 			status.scrollvalue = 0
 			self:ShowScroll(false)
 			first, last = 1, numlines
 		else
 			self:ShowScroll(true)
-
+			
 			self.noupdate = true
 			self.scrollbar:SetMinMaxValues(0, numlines - maxlines)
-
+			
 			if numlines - status.scrollvalue < maxlines then
 				status.scrollvalue = numlines - maxlines
 			end
 			self.noupdate = nil
 			first, last = status.scrollvalue+1, status.scrollvalue + maxlines
-
+			
 			if scrollToSelection and status.selected then
 				local show
-				for i,line in ipairs(lines) do
+				for i,line in ipairs(lines) do	
 					if line.uniquevalue==status.selected then
 						show=i
 					end
 				end
 				if not show then
-
+					
 				elseif show>=first and show<=last then
-
+					
 				else
-
+					
 					if show<first then
 						status.scrollvalue = show-1
 					else
@@ -477,6 +495,7 @@ local methods = {
 			buttonnum = buttonnum + 1
 		end
 
+		
 		for i = buttonnum, #buttons do
 			buttons[i]:Hide()
 		end
@@ -580,6 +599,7 @@ local methods = {
 		status.treewidth = treewidth
 		status.treesizable = resizable
 
+		
 		if status.fullwidth then
 			self:OnWidthSet(status.fullwidth)
 		end
@@ -595,6 +615,9 @@ local methods = {
 		self:SetHeight((height or 0) + 20)
 	end
 }
+
+
+
 
 local PaneBackdrop  = {
 	bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
@@ -623,7 +646,7 @@ local function Constructor()
 	treeframe:SetBackdropColor(0.1, 0.1, 0.1, 0.5)
 	treeframe:SetBackdropBorderColor(0.4, 0.4, 0.4)
 	treeframe:SetResizable(true)
-	if treeframe.SetResizeBounds then
+	if treeframe.SetResizeBounds then 
 		treeframe:SetResizeBounds(100, 1, 400, 1600)
 	else
 		treeframe:SetMinResize(100, 1)
@@ -665,6 +688,7 @@ local function Constructor()
 	border:SetBackdropColor(0.1, 0.1, 0.1, 0.5)
 	border:SetBackdropBorderColor(0.4, 0.4, 0.4)
 
+	
 	local content = CreateFrame("Frame", nil, border)
 	content:SetPoint("TOPLEFT", 10, -10)
 	content:SetPoint("BOTTOMRIGHT", -10, 10)

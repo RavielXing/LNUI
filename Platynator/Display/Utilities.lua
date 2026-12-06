@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.Utilities = {}
@@ -135,37 +135,38 @@ else
 end
 
 local executeMap = {
-
+  
   [5331] = 0.2,
-
-  [163201] = 0.2,
-  [5308] = 0.2,
-  [281001] = 0.35,
-  [206315] = 0.35,
-
+  
+  [163201] = 0.2, 
+  [5308] = 0.2, 
+  [281001] = 0.35, 
+  [206315] = 0.35, 
+  
   [322109] = 0.15,
-
+  
   [32379] = 0.2,
-  [392507] = 0.35,
-
+  [392507] = 0.35, 
+  
   [343294] = 0.35,
-
+  
   [328085] = 0.35,
+  
+  [388667] = 0.2, 
+  [17877] = 0.2, 
+  [234876] = 0.35, 
 
-  [388667] = 0.2,
-  [17877] = 0.2,
-  [234876] = 0.35,
-
+  
   [20658] = 0.2,
   [20661] = 0.2,
   [20662] = 0.2,
-
+  
   [53351] = 0.2,
   [61005] = 0.2,
   [61006] = 0.2,
-
+  
   [115080] = 0.1,
-
+  
   [24275] = 0.2,
   [24274] = 0.2,
   [24239] = 0.2,
@@ -175,7 +176,7 @@ local executeMap = {
 }
 
 if addonTable.Constants.IsRetail then
-  executeMap[2948] = 0.3
+  executeMap[2948] = 0.3 
 end
 
 local sootheSpells = {
@@ -184,6 +185,7 @@ local sootheSpells = {
   19801,
   5938,
 
+  
   28730, 25046, 202719, 129597, 80483, 69179, 155145, 50613, 232633
 }
 
@@ -419,7 +421,7 @@ do
   local GetPlayerRole
   if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
     GetPlayerRole = function()
-
+      
       local form = GetShapeshiftForm()
       if (playerClass == "WARRIOR" and form == 2) or (playerClass == "DRUID" and form == 1) then
         return roleType.Tank
@@ -479,6 +481,8 @@ do
     end
     local newHarmChecker = RangeCheck:GetHarmMaxChecker(addonTable.Display.Utilities.GetRangedLimit() or RangeCheck.MeleeRange)
     local newHarmMeleeChecker = RangeCheck:GetHarmMaxChecker(RangeCheck.MeleeRange)
+
+    
 
     if newHarmChecker or not isPEW and not newHarmChecker or not harmChecker then
       harmChecker = newHarmChecker or function() return false end
@@ -867,14 +871,14 @@ do
   local showEnergy = true
 
   local encountersForNoEnergy = {
-
-    [3073] = true,
-    [3074] = true,
-
-    [3212] = true,
-    [3213] = true,
-
-    [1698] = true,
+    
+    [3073] = true, 
+    [3074] = true, 
+    
+    [3212] = true, 
+    [3213] = true, 
+    
+    [1698] = true, 
   }
 
   local encounterTracker = CreateFrame("Frame")
@@ -968,6 +972,7 @@ do
   local instanceTracker = CreateFrame("Frame")
   instanceTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
   instanceTracker:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+  instanceTracker:RegisterEvent("GROUP_ROSTER_UPDATE")
   instanceTracker:RegisterEvent("INSTANCE_GROUP_SIZE_CHANGED")
   instanceTracker:SetScript("OnEvent", function(_, event)
     inInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, delve = true, pvp = true})

@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -213,9 +213,10 @@ function addonTable.Designer.GetDesignerForCustomise(parent)
     snappingAmount = snappingAmount or 3
     local snapped = true
     local iteration = 0
-
+    
+    
     while snapped and
-
+      
       iteration < 200
       do
 
@@ -227,7 +228,7 @@ function addonTable.Designer.GetDesignerForCustomise(parent)
         snapX, snapY, xLock, yLock = addonTable.Designer.UpdateWidgetPoints(preview, w, snappingAmount, offsets[indexIndex].x, offsets[indexIndex].y)
         local o = offsets[indexIndex]
         if math.abs(snapX) >= pixelStep/2 and not o.xLock or math.abs(snapY) >= pixelStep/2 and not o.yLock then
-
+          
           o.xLock = o.xLock or xLock
           o.yLock = o.yLock or yLock
           if o.xLock then
@@ -304,6 +305,7 @@ function addonTable.Designer.GetDesignerForCustomise(parent)
         local design = addonTable.CustomiseDialog.GetCurrentDesign()
         table.remove(design[kind], tIndexOf(design[kind], details))
 
+        
         local keys = GetKeysArray(hiddenIndexes)
         hiddenIndexes = {}
         for _, k in ipairs(keys) do
@@ -500,6 +502,7 @@ function addonTable.Designer.GetDesignerForCustomise(parent)
           if w.details == autoSelectedDetails then
             selectionIndexes = {index}
 
+            
             local keys = GetKeysArray(hiddenIndexes)
             hiddenIndexes = {}
             for _, k in ipairs(keys) do
@@ -523,6 +526,7 @@ function addonTable.Designer.GetDesignerForCustomise(parent)
   table.insert(allFrames, previewInset)
 
   local settingsFrames = {}
+
 
   if C_Secrets and C_Secrets.HasSecretRestrictions() then
     local noAurasInCombat = CreateFrame("Frame")

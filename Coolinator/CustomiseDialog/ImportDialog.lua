@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 local dialogsBySkin = {}
@@ -92,6 +92,11 @@ function addonTable.CustomiseDialog.ShowImportDialog(callback)
     dialog:SetScript("OnHide", function()
       PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE)
     end)
+
+    
+    
+    
+    
 
     dialog.editBox = editBox
     dialogsBySkin[currentSkinKey] = dialog

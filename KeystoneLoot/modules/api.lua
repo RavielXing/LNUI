@@ -1,5 +1,6 @@
 local AddonName, KeystoneLoot = ...;
 
+
 KeystoneLoot.API              = {};
 KeystoneLoot.APIInternal      = {};
 
@@ -191,13 +192,16 @@ function Internal.Fire(event, ...)
     end
 end
 
+
 function API:GetVersion()
     return API_VERSION, C_AddOns.GetAddOnMetadata(AddonName, "Version");
 end
 
+
 function API:IsReady()
     return isReady;
 end
+
 
 function API:GetTierName(tier)
     tier = ToTier(tier);
@@ -209,6 +213,7 @@ function API:GetTierName(tier)
     return Favorites:GetTierName(tier);
 end
 
+
 function API:GetTierTexture(tier)
     tier = ToTier(tier);
 
@@ -218,6 +223,7 @@ function API:GetTierTexture(tier)
 
     return Favorites:GetTierIcon(tier);
 end
+
 
 function API:IsTierValidForItem(tier, itemId)
     tier = ToTier(tier);
@@ -229,6 +235,8 @@ function API:IsTierValidForItem(tier, itemId)
 
     return Favorites:IsTierAllowedForItem(tier, itemId);
 end
+
+
 
 function API:GetTiers(itemId)
     if (itemId ~= nil) then
@@ -252,9 +260,11 @@ function API:GetTiers(itemId)
     return tiers;
 end
 
+
 function API:GetCurrentCharacterKey()
     return Character:GetKey();
 end
+
 
 function API:GetSelectedCharacterKey()
     if (not isReady) then
@@ -264,6 +274,7 @@ function API:GetSelectedCharacterKey()
     return Character:GetSelectedKey();
 end
 
+
 function API:GetCharacters(includeHidden)
     if (not isReady) then
         return {};
@@ -272,6 +283,7 @@ function API:GetCharacters(includeHidden)
     return Character:GetAllCharacters(includeHidden);
 end
 
+
 function API:ParseCharacterKey(characterKey)
     if (type(characterKey) ~= "string") then
         return nil;
@@ -279,6 +291,7 @@ function API:ParseCharacterKey(characterKey)
 
     return Character:ParseKey(characterKey);
 end
+
 
 function API:GetFavorites(characterKey)
     characterKey = ToCharacterKey(characterKey);
@@ -307,6 +320,7 @@ function API:GetFavorites(characterKey)
     return entries;
 end
 
+
 function API:GetFavoritesBySpec(specId, characterKey)
     specId = ToSpecId(specId);
     characterKey = ToCharacterKey(characterKey);
@@ -334,6 +348,7 @@ function API:GetFavoritesBySpec(specId, characterKey)
 
     return entries;
 end
+
 
 function API:GetFavorite(itemId, specId, characterKey)
     itemId = ToItemId(itemId);
@@ -370,15 +385,18 @@ function API:GetFavorite(itemId, specId, characterKey)
     return bestEntry;
 end
 
+
 function API:IsFavorite(itemId, specId, characterKey)
     return self:GetFavorite(itemId, specId, characterKey) ~= nil;
 end
+
 
 function API:GetTier(itemId, specId, characterKey)
     local entry = self:GetFavorite(itemId, specId, characterKey);
 
     return entry and entry.tier or 0;
 end
+
 
 function API:GetItemSpecs(itemId, characterKey)
     itemId = ToItemId(itemId);
@@ -410,6 +428,7 @@ function API:GetItemSpecs(itemId, characterKey)
     return specs;
 end
 
+
 function API:GetItemSource(itemId)
     itemId = ToItemId(itemId);
 
@@ -419,6 +438,7 @@ function API:GetItemSource(itemId)
 
     return Query:GetItemSource(itemId);
 end
+
 
 function API:GetSourceInfo(sourceId)
     if (sourceId == "catalyst" or sourceId == "custom") then
@@ -458,6 +478,8 @@ function API:GetSourceInfo(sourceId)
 
     return nil;
 end
+
+
 
 function API:GetItemInfo(itemId)
     itemId = ToItemId(itemId);
@@ -509,6 +531,8 @@ function API:GetItemInfo(itemId)
     };
 end
 
+
+
 function API:AddFavorite(itemId, specId, tier, options)
     itemId = ToItemId(itemId);
     specId = ToSpecId(specId, true);
@@ -541,6 +565,7 @@ function API:AddFavorite(itemId, specId, tier, options)
         return false;
     end
 
+    
     if (specId ~= 0 and not isValid) then
         return false;
     end
@@ -554,6 +579,7 @@ function API:AddFavorite(itemId, specId, tier, options)
 
     return success;
 end
+
 
 function API:RemoveFavorite(itemId, specId, characterKey)
     itemId = ToItemId(itemId);
@@ -572,6 +598,7 @@ function API:RemoveFavorite(itemId, specId, characterKey)
 
     return success;
 end
+
 
 function API:SetTier(itemId, specId, tier, characterKey)
     itemId = ToItemId(itemId);
@@ -592,6 +619,7 @@ function API:SetTier(itemId, specId, tier, characterKey)
     return success;
 end
 
+
 function API:Export(characterKey)
     characterKey = ToCharacterKey(characterKey);
 
@@ -601,12 +629,14 @@ function API:Export(characterKey)
 
     local exportString = Favorites:Export(characterKey);
 
+    
     if (type(exportString) ~= "string" or not string.match(exportString, "^KeystoneLoot:v%d+,")) then
         return nil;
     end
 
     return exportString;
 end
+
 
 function API:Import(importString, overwrite, characterKey)
     characterKey = ToCharacterKey(characterKey);
@@ -627,6 +657,7 @@ function API:Import(importString, overwrite, characterKey)
 
     return success, result, skippedSpecs, importedSpecId;
 end
+
 
 function API:RegisterCallback(event, callback, owner)
     if (type(event) ~= "string" or not API.Event[event]) then

@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 addonTable.Display.BaseLayoutManagerMixin = {}
@@ -44,7 +44,7 @@ function addonTable.Display.BaseLayoutManagerMixin:GetStack(details)
   local wrapper = self.pools.stack:Acquire()
   wrapper:Show()
   wrapper:SetAlpha(1)
-  wrapper:SetScale(1)
+  wrapper:SetScale(details.scale)
   wrapper:Setup(details)
   local width, height = 0, 0
   for index, entry in ipairs(details.entries) do
@@ -57,7 +57,7 @@ function addonTable.Display.BaseLayoutManagerMixin:GetStack(details)
         icon:SetPoint("CENTER", wrapper)
         width = math.max(width, entry.scale * offsetSize)
         height = math.max(height, entry.scale * offsetSize)
-        icon:SetFrameLevel(self:GetFrameLevel() + 10 * (index - 1) + 1)
+        icon:SetFrameLevel(wrapper:GetFrameLevel() + 10 * (index - 1) + 1)
         table.insert(wrapper.children, icon)
       end
     elseif entry.kind == "bar" then
@@ -66,7 +66,7 @@ function addonTable.Display.BaseLayoutManagerMixin:GetStack(details)
         bar:SetParent(wrapper)
         bar:SetAlpha(entry.alpha)
         bar:SetPoint("BOTTOM", wrapper)
-        bar:SetFrameLevel(self:GetFrameLevel() + 10 * (index - 1) + 1)
+        bar:SetFrameLevel(wrapper:GetFrameLevel() + 10 * (index - 1) + 1)
         table.insert(wrapper.children, bar)
       end
     end
@@ -231,7 +231,7 @@ function addonTable.Display.BaseLayoutManagerMixin:ArrangeGroup(wrapper, details
     wrapper:SetSize(finalWidth, finalHeight)
     wrapper:SetDefaultSize(finalWidth, finalHeight)
 
-  else
+  else 
     if not addonTable.Utilities.IsAurasRestricted() then
       PixelUtil.SetRoundLayoutToNearestPixelRecursively(wrapper, true)
     end

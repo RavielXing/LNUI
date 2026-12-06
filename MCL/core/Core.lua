@@ -1,41 +1,52 @@
 local _, MCLcore = ...;
 local L = MCLcore.L or {}
 
+
+
+
+
+
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+
+
 
 local function InitializeSearch()
     if not MCLcore.Search then
-
+        
         MCLcore.Search = {}
 
+        
         MCLcore.Search.searchResults = {}
         MCLcore.Search.currentSearchTerm = ""
         MCLcore.Search.isSearchActive = false
 
+        
         function MCLcore.Search:PerformSearch(searchTerm)
             if not searchTerm or searchTerm == "" then
                 self:ClearSearch()
                 return
             end
-
+            
+            
             searchTerm = searchTerm:gsub("^%s*(.-)%s*$", "%1")
             if searchTerm == "" then
                 self:ClearSearch()
                 return
             end
-
+            
             self.currentSearchTerm = searchTerm:lower()
             self.isSearchActive = true
             self.searchResults = {}
-
+            
+            
             for sectionIndex, section in ipairs(MCLcore.sectionNames) do
                 if section.mounts then
-
+                    
                     local categories = section.mounts.categories or section.mounts
                     if categories then
                         for categoryName, categoryData in pairs(categories) do
                             if type(categoryData) == "table" then
-
+                                
                                 local mountList = {}
                                 if categoryData.mounts then
                                     for _, mount in ipairs(categoryData.mounts) do
@@ -47,26 +58,29 @@ local function InitializeSearch()
                                         table.insert(mountList, mount)
                                     end
                                 end
-
+                                
                                 for _, mountId in ipairs(mountList) do
                                     local mount_Id = MCLcore.Function:GetMountID(mountId)
                                     if mount_Id then
                                         local mountName, spellID, icon = C_MountJournal.GetMountInfoByID(mount_Id)
                                         local isCollected = IsMountCollected(mount_Id)
-
+                                        
+                                        
                                         if MCL_SETTINGS.hideCollectedMounts and isCollected then
-
+                                            
                                         else
-
+                                            
                                             local matchFound = false
                                             local matchedName = nil
                                             local searchTerm = self.currentSearchTerm
-
+                                            
+                                            
                                             if mountName and mountName:lower():find(searchTerm, 1, true) then
                                                 matchFound = true
                                                 matchedName = mountName
                                             end
-
+                                            
+                                            
                                             if not matchFound and type(mountId) == "number" then
                                                 local itemName = GetItemInfo(mountId)
                                                 if itemName and itemName:lower():find(searchTerm, 1, true) then
@@ -74,7 +88,7 @@ local function InitializeSearch()
                                                     matchedName = itemName
                                                 end
                                             end
-
+                                            
                                             if matchFound then
                                                 table.insert(self.searchResults, {
                                                     mountId = mountId,
@@ -96,17 +110,21 @@ local function InitializeSearch()
                     end
                 end
             end
-
+            
+            
             self:DisplaySearchResults()
         end        function MCLcore.Search:ClearSearch()
             self.currentSearchTerm = ""
             self.isSearchActive = false
             self.searchResults = {}
-
+            
+            
             self:ClearHighlighting()
-
+            
+            
             self:HideSearchDropdown()
-
+            
+            
             if MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.searchBox then
                 MCLcore.MCL_MF_Nav.searchBox:SetText("")
                 if MCLcore.MCL_MF_Nav.searchPlaceholder then
@@ -119,11 +137,14 @@ local function InitializeSearch()
             self.currentSearchTerm = ""
             self.isSearchActive = false
             self.searchResults = {}
-
+            
+            
             self:ClearHighlighting()
-
+            
+            
             self:HideSearchDropdown()
-
+            
+            
             if MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.searchBox then
                 MCLcore.MCL_MF_Nav.searchBox:SetText("")
                 if MCLcore.MCL_MF_Nav.searchPlaceholder then
@@ -134,6 +155,7 @@ local function InitializeSearch()
         function MCLcore.Search:DisplaySearchResults()
             if not MCL_mainFrame then return end
 
+            
             self:ShowSearchDropdown()
         end
 
@@ -147,9 +169,10 @@ local function InitializeSearch()
             local nav = MCLcore.MCL_MF_Nav
             if not nav or not nav.searchContainer then return end
 
+            
             if not MCLcore.searchDropdown then
                 local dd = CreateFrame("Frame", "MCLSearchDropdown", UIParent, "BackdropTemplate")
-                dd:SetFrameStrata("TOOLTIP")
+                dd:SetFrameStrata("TOOLTIP")  
                 dd:SetFrameLevel(200)
                 dd:SetClampedToScreen(true)
                 dd:SetBackdrop({
@@ -160,14 +183,16 @@ local function InitializeSearch()
                 dd:SetBackdropColor(MCLcore.C.Surface("SURFACE_2"))
                 dd:SetBackdropBorderColor(unpack(MCLcore.C.COLORS.BORDER_DEFAULT))
 
+                
                 dd.scroll = CreateFrame("ScrollFrame", nil, dd, "UIPanelScrollFrameTemplate")
                 dd.scroll:SetPoint("TOPLEFT", dd, "TOPLEFT", 6, -6)
                 dd.scroll:SetPoint("BOTTOMRIGHT", dd, "BOTTOMRIGHT", -24, 6)
 
                 dd.scrollChild = CreateFrame("Frame", nil, dd.scroll)
-                dd.scrollChild:SetWidth(1)
+                dd.scrollChild:SetWidth(1) 
                 dd.scroll:SetScrollChild(dd.scrollChild)
 
+                
                 dd.scroll.ScrollBar:SetPoint("TOPLEFT", dd.scroll, "TOPRIGHT", 2, -16)
                 dd.scroll.ScrollBar:SetPoint("BOTTOMLEFT", dd.scroll, "BOTTOMRIGHT", 2, 16)
 
@@ -176,14 +201,16 @@ local function InitializeSearch()
 
             local dd = MCLcore.searchDropdown
 
+            
             dd:ClearAllPoints()
             dd:SetPoint("TOPLEFT", nav.searchContainer, "BOTTOMLEFT", 0, -2)
-
+            
             local ddWidth = 400
             local maxHeight = 420
             dd:SetSize(ddWidth, maxHeight)
             dd.scrollChild:SetWidth(ddWidth - 30)
 
+            
             if dd.rows then
                 for _, row in ipairs(dd.rows) do
                     row:Hide()
@@ -193,10 +220,12 @@ local function InitializeSearch()
             end
             dd.rows = {}
 
+            
             if dd.moreText then
                 dd.moreText:Hide()
             end
 
+            
             local headerHeight = 20
             if not dd.header then
                 dd.header = dd.scrollChild:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -216,9 +245,10 @@ local function InitializeSearch()
 
             header:SetText(#self.searchResults == 1 and string.format(L["%d result"], #self.searchResults) or string.format(L["%d results"], #self.searchResults))
 
+            
             local rowHeight = 24
             local yOffset = -(headerHeight + 4)
-            local maxResults = 50
+            local maxResults = 50  
 
             for i, result in ipairs(self.searchResults) do
                 if i > maxResults then break end
@@ -227,10 +257,11 @@ local function InitializeSearch()
                 row:SetSize(ddWidth - 32, rowHeight)
                 row:SetPoint("TOPLEFT", dd.scrollChild, "TOPLEFT", 2, yOffset)
 
+                
                 row:SetBackdrop({
                     bgFile = "Interface\\Buttons\\WHITE8x8",
                 })
-                row:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))
+                row:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))  
                 row:SetScript("OnEnter", function(self)
                     self:SetBackdropColor(unpack(MCLcore.C.COLORS.SURFACE_RAISED))
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -241,6 +272,8 @@ local function InitializeSearch()
                     end
                     GameTooltip:Show()
 
+                    
+                    
                     if MCLcore and MCLcore.MountCard and MCL_SETTINGS and MCL_SETTINGS.enableMountCardHover then
                         MCLcore.MountCard.ShowOnHover({
                             mountID  = result.mountID,
@@ -256,6 +289,7 @@ local function InitializeSearch()
                     GameTooltip:Hide()
                 end)
 
+                
                 row:SetScript("OnClick", function(_, button)
                     if button == "LeftButton" then
                         dd:Hide()
@@ -264,6 +298,7 @@ local function InitializeSearch()
                 end)
                 row:EnableMouse(true)
 
+                
                 local icon = row:CreateTexture(nil, "ARTWORK")
                 icon:SetSize(rowHeight - 4, rowHeight - 4)
                 icon:SetPoint("LEFT", row, "LEFT", 4, 0)
@@ -273,6 +308,7 @@ local function InitializeSearch()
                     icon:SetAlpha(0.6)
                 end
 
+                
                 local nameText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
                 nameText:SetPoint("LEFT", icon, "RIGHT", 6, 0)
                 nameText:SetWidth(ddWidth - 180)
@@ -286,6 +322,7 @@ local function InitializeSearch()
                     nameText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
                 end
 
+                
                 local sourceText = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
                 sourceText:SetPoint("RIGHT", row, "RIGHT", -4, 0)
                 sourceText:SetJustifyH("RIGHT")
@@ -296,6 +333,7 @@ local function InitializeSearch()
                 end
                 sourceText:SetText(shortSource)
 
+                
                 if result.isCollected then
                     local dot = row:CreateTexture(nil, "OVERLAY")
                     dot:SetSize(8, 8)
@@ -307,6 +345,7 @@ local function InitializeSearch()
                 yOffset = yOffset - rowHeight
             end
 
+            
             if #self.searchResults > maxResults then
                 if not dd.moreText then
                     dd.moreText = dd.scrollChild:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -319,67 +358,81 @@ local function InitializeSearch()
                 yOffset = yOffset - 20
             end
 
+            
             local contentHeight = math.abs(yOffset) + 8
             dd.scrollChild:SetHeight(contentHeight)
             dd:SetHeight(math.min(contentHeight + 14, maxHeight))
             dd:Show()
         end
         function MCLcore.Search:NavigateToMount(result)
-
+            
             local targetSection = result.section
-
+            
+            
             self.currentSearchTerm = ""
             self.isSearchActive = false
             self.searchResults = {}
-
+            
+            
             self:ClearHighlighting()
-
+            
+            
             self:DestroySearchResultsFrame()
-
+            
+            
             if MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.searchBox then
                 MCLcore.MCL_MF_Nav.searchBox:SetText("")
                 if MCLcore.MCL_MF_Nav.searchPlaceholder then
                     MCLcore.MCL_MF_Nav.searchPlaceholder:Show()
                 end
             end
-
+            
+            
             self.previouslySelectedTab = nil
-
+            
+            
             if MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.tabs then
                 for i, tab in ipairs(MCLcore.MCL_MF_Nav.tabs) do
                     if tab.section and tab.section.name == targetSection then
-
+                        
+                        
                         if MCLcore.HideAllTabContents then
                             MCLcore.HideAllTabContents()
                         end
 
+                        
+                        
+                        
                         if MCLcore.Frames and MCLcore.Frames.ApplyTabSelection then
                             MCLcore.Frames:ApplyTabSelection(tab, MCLcore.MCL_MF_Nav.tabs)
                         end
                         if tab.content and MCL_mainFrame.ScrollFrame then
-
+                            
                             MCL_mainFrame.ScrollFrame:SetScrollChild(MCL_mainFrame.ScrollChild)
                             tab.content:Show()
                             MCL_mainFrame.ScrollFrame:SetVerticalScroll(0)
                         end
-
+                        
                         MCLcore.currentlySelectedTab = tab
                         break
                     end
                 end
             end
-
+            
+            
             MCLcore.Search.highlightMountId = result.mountId
-
+            
+            
             C_Timer.After(0.1, function()
                 MCLcore.Search:HighlightMount(result.mountId)
             end)
-
+            
+            
             print("|cff00CCFFMount Collection Log:|r " .. string.format(L["MCL_SEARCH_FOUND"], result.mountName, L[result.section] or result.section, L[result.category] or result.category))
         end
 
         function MCLcore.Search:ClearHighlighting()
-
+            
             if MCLcore.highlightedMountFrame then
                 if MCLcore.highlightedMountFrame.originalBorderColor then
                     MCLcore.highlightedMountFrame:SetBackdropBorderColor(
@@ -402,12 +455,14 @@ local function InitializeSearch()
         end
 
         function MCLcore.Search:HighlightMount(mountId)
-
+            
             self:ClearHighlighting()
-
+            
+            
             local currentContent = MCL_mainFrame.ScrollFrame:GetScrollChild()
             if not currentContent then return end
-
+            
+            
             local function FindMountFrame(parent)
                 for i = 1, parent:GetNumChildren() do
                     local child = select(i, parent:GetChildren())
@@ -418,20 +473,22 @@ local function InitializeSearch()
                             return child
                         end
                     end
-
+                    
                     local found = FindMountFrame(child)
                     if found then return found end
                 end
             end
-
+            
             local mountFrame = FindMountFrame(currentContent)
             if mountFrame then
-
+                
                 local r, g, b, a = mountFrame:GetBackdropBorderColor()
                 mountFrame.originalBorderColor = {r, g, b, a}
-
+                
+                
                 MCLcore.highlightedMountFrame = mountFrame
-
+                
+                
                 if not mountFrame.searchGlowFrame then
                     mountFrame.searchGlowFrame = CreateFrame("Frame", nil, mountFrame)
                     mountFrame.searchGlowFrame:SetAllPoints(mountFrame)
@@ -441,21 +498,23 @@ local function InitializeSearch()
                     mountFrame.searchGlowFrame.tex:SetColorTexture(MCL_SHADE("BORDER_GOLD", 0.5))
                 end
                 mountFrame.searchGlowFrame:Show()
-
+                
+                
                 local pulseCount = 0
                 local pulseTimer = C_Timer.NewTicker(0.35, function()
                     pulseCount = pulseCount + 1
                     if pulseCount % 2 == 1 then
-                        mountFrame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_BRIGHT))
+                        mountFrame:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_BRIGHT))  
                         if mountFrame.searchGlowFrame then mountFrame.searchGlowFrame.tex:SetAlpha(0.5) end
                     else
-                        mountFrame:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 1))
+                        mountFrame:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 1))  
                         if mountFrame.searchGlowFrame then mountFrame.searchGlowFrame.tex:SetAlpha(0.15) end
                     end
                 end)
-
+                
                 mountFrame.highlightTimer = pulseTimer
-
+                
+                
                 local function StopHighlight(srcFrame)
                     if mountFrame.highlightTimer then
                         mountFrame.highlightTimer:Cancel()
@@ -473,13 +532,15 @@ local function InitializeSearch()
                     end
                     MCLcore.highlightedMountFrame = nil
                 end
-
+                
+                
                 local origOnEnter = mountFrame:GetScript("OnEnter")
                 mountFrame:SetScript("OnEnter", function(self, ...)
                     StopHighlight(self)
                     if origOnEnter then origOnEnter(self, ...) end
                 end)
-
+                
+                
                 for i = 1, mountFrame:GetNumChildren() do
                     local child = select(i, mountFrame:GetChildren())
                     if child and child:IsObjectType("Button") and child.mountID then
@@ -491,44 +552,51 @@ local function InitializeSearch()
                         break
                     end
                 end
-
+                
+                
                 local frameTop = currentContent:GetTop()
                 local frameBottom = currentContent:GetBottom()
                 local mountTop = mountFrame:GetTop()
                 local mountBottom = mountFrame:GetBottom()
-
+                
                 if frameTop and frameBottom and mountTop and mountBottom then
                     local scrollFrame = MCL_mainFrame.ScrollFrame
                     local scrollTop = scrollFrame:GetTop()
                     local scrollBottom = scrollFrame:GetBottom()
-
+                    
+                    
                     if mountTop > scrollTop or mountBottom < scrollBottom then
-
+                        
                         local scrollHeight = scrollFrame:GetVerticalScrollRange()
                         local contentHeight = frameTop - frameBottom
                         local mountCenter = (mountTop + mountBottom) / 2
                         local targetScroll = (frameTop - mountCenter) / contentHeight * scrollHeight
-
+                        
+                        
                         targetScroll = math.max(0, math.min(targetScroll, scrollHeight))
                         scrollFrame:SetVerticalScroll(targetScroll)
                     end
                 end
             end
         end
-
+        
         function MCLcore.Search:RecreateSearchResultsFrame()
-
+            
         end
-
+        
         function MCLcore.Search:DestroySearchResultsFrame()
-
+            
             self:HideSearchDropdown()
         end
     end
 end
 
+
 MCLcore = MCLcore or {}
 MCLcore.InitializeSearch = InitializeSearch
+
+
+
 
 SLASH_MCL1 = "/mcl";
 
@@ -556,12 +624,13 @@ SlashCmdList["MCL"] = function(msg)
     elseif cmd == "config" or cmd == "settings" then
         MCLcore.Frames:openSettings();
     elseif cmd == "audit" then
-
+        
         if MCLcore.Function and MCLcore.Function.AuditJournal then
             MCLcore.Function:AuditJournal()
         end
     elseif cmd == "blocked" then
-
+        
+        
         local b = MCLcore.lastBlockedAction
         if b then
             print("|cff00CCFF[MCL]|r Last blocked action: |cffFF6060" .. b.event
@@ -601,20 +670,21 @@ SlashCmdList["MCL"] = function(msg)
         else
             local arg = cmd:sub(9):match("^%s*(.-)%s*$") or ""
             if arg == "" then
-
+                
                 MCLcore.Compare:ScanGroup()
             elseif arg == "clear" or arg == "off" or arg == "stop" then
                 MCLcore.Compare:Deactivate()
             else
-
+                
                 MCLcore.Compare:RequestCollection(arg)
             end
         end
     elseif cmd == "testmount" then
-
-        local testId = 230
+        
+        local testId = 230  
         local mountName, spellID, icon = C_MountJournal.GetMountInfoByID(testId)
-
+            
+        
         if MCL_PINNED and #MCL_PINNED > 0 then
             local firstPinned = MCL_PINNED[1]
             if firstPinned and firstPinned.mountID then

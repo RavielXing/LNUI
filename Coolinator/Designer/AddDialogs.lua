@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 local function Announce()
@@ -69,6 +69,7 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
       local number = Evaluate()
       if number then
         frame.callback(number)
+        frame:Hide()
       end
     end)
     local function ShowTooltip(self)

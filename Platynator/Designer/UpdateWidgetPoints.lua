@@ -1,4 +1,4 @@
----@class addonTablePlatynator
+
 local addonTable = select(2, ...)
 
 local pixelStep = 0.5
@@ -60,6 +60,9 @@ function addonTable.Designer.UpdateWidgetPoints(preview, w, snapping, offsetX, o
     snapY = RoundPixel(y) - y
   end
 
+  
+  
+  
   return snapX, snapY, xLock, yLock
 end
-
+

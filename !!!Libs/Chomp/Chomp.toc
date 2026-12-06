@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Interface-Wrath: 30401
 ## Interface-TBC: 20504
 ## Interface-Vanilla: 11403

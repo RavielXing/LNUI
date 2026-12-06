@@ -1,18 +1,31 @@
+
+
+
+
+
 local _, MCLcore = ...
 local L = MCLcore.L or {}
 
 MCLcore.PartyCheck= {}
 local PartyCheck = MCLcore.PartyCheck
 
+
 local PREFIX = "MCL_PARTY"
 
-local MSG_REQUEST  = "REQ"
-local MSG_RESPONSE = "RSP"
+
+local MSG_REQUEST  = "REQ"   
+local MSG_RESPONSE = "RSP"   
+
 
 local pendingRequest   = false
-local requestTimeout   = 8
-local responses        = {}
+local requestTimeout   = 8        
+local responses        = {}       
 local timerHandle      = nil
+
+
+
+
+
 
 local function GetGroupChannel()
     if IsInRaid() then
@@ -22,6 +35,7 @@ local function GetGroupChannel()
     end
     return nil
 end
+
 
 local function GetMyFullName()
     local name, realm = UnitFullName("player")
@@ -34,6 +48,7 @@ local function GetMyFullName()
     return name
 end
 
+
 local function ShortName(fullName)
     if not fullName then return "?" end
     local myRealm = GetNormalizedRealmName()
@@ -44,14 +59,16 @@ local function ShortName(fullName)
     return fullName
 end
 
-local function GetMyMountCounts()
 
+local function GetMyMountCounts()
+    
     local collected = MCLcore.collected or 0
     local total     = MCLcore.total or 0
     if total > 0 then
         return collected, total
     end
 
+    
     if MCLcore.stats then
         for _, sectionData in pairs(MCLcore.stats) do
             if type(sectionData) == "table" then
@@ -66,6 +83,7 @@ local function GetMyMountCounts()
         end
     end
 
+    
     if MCLcore.mountList then
         local region = GetCVar("portal")
         for _, section in pairs(MCLcore.mountList) do
@@ -74,7 +92,7 @@ local function GetMyMountCounts()
                 for fieldKey, field in pairs(categories) do
                     if type(field) == "table" and field.mounts then
                         for _, mountEntry in pairs(field.mounts) do
-
+                            
                             local mountID
                             local entryStr = tostring(mountEntry)
                             if entryStr:sub(1, 1) == "m" then
@@ -98,6 +116,7 @@ local function GetMyMountCounts()
         end
     end
 
+    
     local mountIDs = C_MountJournal.GetMountIDs()
     if mountIDs then
         total = #mountIDs
@@ -113,6 +132,10 @@ local function GetMyMountCounts()
     return collected, total
 end
 
+
+
+
+
 local function PrintHeader()
     print("|cff00CCFF[MCL]|r |cFFFFFFFF" .. L["Mount Collection – Party Check"] .. "|r")
 end
@@ -125,6 +148,7 @@ local function PrintResults()
         return
     end
 
+    
     local sorted = {}
     for name, data in pairs(responses) do
         table.insert(sorted, { name = name, collected = data.collected, total = data.total })
@@ -136,7 +160,7 @@ local function PrintResults()
         if entry.total > 0 then
             pct = math.floor((entry.collected / entry.total) * 100)
         end
-
+        
         local colour
         if pct >= 75 then
             colour = "|cFF00FF00"
@@ -150,6 +174,11 @@ local function PrintResults()
     end
 end
 
+
+
+
+
+
 function PartyCheck:SendRequest()
     local channel = GetGroupChannel()
     if not channel then
@@ -157,16 +186,20 @@ function PartyCheck:SendRequest()
         return
     end
 
+    
     pendingRequest = true
     responses = {}
 
+    
     local myCollected, myTotal = GetMyMountCounts()
     responses[GetMyFullName()] = { collected = myCollected, total = myTotal }
 
+    
     C_ChatInfo.SendAddonMessage(PREFIX, MSG_REQUEST, channel)
 
     print("|cff00CCFF[MCL]|r " .. L["Scanning group for MCL users..."])
 
+    
     if timerHandle then
         timerHandle:Cancel()
     end
@@ -177,11 +210,15 @@ function PartyCheck:SendRequest()
     end)
 end
 
+
+
+
+
 local function OnAddonMessage(prefix, message, distribution, sender)
     if prefix ~= PREFIX then return end
 
     if message == MSG_REQUEST then
-
+        
         local channel = GetGroupChannel()
         if not channel then return end
         local collected, total = GetMyMountCounts()
@@ -189,13 +226,17 @@ local function OnAddonMessage(prefix, message, distribution, sender)
         C_ChatInfo.SendAddonMessage(PREFIX, payload, channel)
 
     elseif message:sub(1, #MSG_RESPONSE) == MSG_RESPONSE and pendingRequest then
-
+        
         local _, colStr, totStr = strsplit("|", message)
         local collected = tonumber(colStr) or 0
         local total     = tonumber(totStr) or 0
         responses[sender] = { collected = collected, total = total }
     end
 end
+
+
+
+
 
 local eventFrame = CreateFrame("Frame")
 C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)

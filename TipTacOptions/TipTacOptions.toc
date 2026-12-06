@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r TipTacOptions
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 鼠标提示-配置选项
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 鼠標提示-配置選項

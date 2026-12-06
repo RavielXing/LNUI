@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 function addonTable.Designer.Options.GenerateOptions(parent, yOffset, xOffset, entries)
@@ -59,6 +59,8 @@ function addonTable.Designer.Options.GenerateOptions(parent, yOffset, xOffset, e
       frame = addonTable.Designer.Options.GetPresets(parent)
     elseif e.kind == "groupVisibility" then
       frame = addonTable.Designer.Options.GetGroupVisibility(parent)
+    elseif e.kind == "selector" then
+      frame = addonTable.CustomiseDialog.Components.GetSelector(parent, e.label, 28 + xOffset, e.formatter, Setter, e.callback)
     end
 
     if frame then

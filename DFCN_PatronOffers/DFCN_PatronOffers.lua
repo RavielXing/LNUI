@@ -84,17 +84,39 @@ local function SilentPrint(...)
 	print(...)
 end
 
-local function SkinElvUI(frame)
+local function GetEUIWSkin()
+	if not (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("EllesmereUIBlizzardSkin")) then return end
+	local EUI = _G.EllesmereUI
+	local EUI_ns = EUI and EUI._ModuleNS and EUI._ModuleNS.EllesmereUIBlizzardSkin
+	local WSkin = EUI_ns and EUI_ns.WSkin
+	if WSkin and WSkin.Button and WSkin.Checkbox and WSkin.EditBox then
+		return WSkin
+	end
+end
+local function SkinFrame(frame, keepIcon)
 	if not frame then return end
 	local E = _G.ElvUI and unpack(_G.ElvUI)
-	if not E or not E.Skins then return end
+	if E and E.Skins then
+		local objType = frame:GetObjectType()
+		if objType == "CheckButton" and E.Skins.HandleCheckBox then
+			E.Skins:HandleCheckBox(frame)
+		elseif objType == "Button" and E.Skins.HandleButton then
+			E.Skins:HandleButton(frame)
+		elseif objType == "EditBox" and E.Skins.HandleEditBox then
+			E.Skins:HandleEditBox(frame)
+		end
+		return
+	end
+	if keepIcon then return end
+	local WSkin = GetEUIWSkin()
+	if not WSkin then return end
 	local objType = frame:GetObjectType()
-	if objType == "CheckButton" and E.Skins.HandleCheckBox then
-		E.Skins:HandleCheckBox(frame)
-	elseif objType == "Button" and E.Skins.HandleButton then
-		E.Skins:HandleButton(frame)
-	elseif objType == "EditBox" and E.Skins.HandleEditBox then
-		E.Skins:HandleEditBox(frame)
+	if objType == "CheckButton" then
+		pcall(WSkin.Checkbox, frame)
+	elseif objType == "Button" then
+		pcall(WSkin.Button, frame)
+	elseif objType == "EditBox" then
+		pcall(WSkin.EditBox, frame)
 	end
 end
 
@@ -2023,7 +2045,7 @@ do
 		end)
 		filterDropdownPanel:HookScript("OnShow", function(self)
 			for _, child in ipairs({self:GetChildren()}) do
-				SkinElvUI(child)
+				SkinFrame(child)
 			end
 		end)
 		local function updateFilterAndResync()
@@ -2774,6 +2796,11 @@ do
 				E.Skins:HandleButton(createMacroButton)
 				return true
 			end
+			local WSkin = GetEUIWSkin()
+			if WSkin then
+				pcall(WSkin.Button, createMacroButton)
+				return true
+			end
 		end
 		local f = CreateFrame("Frame")
 		f.elapsed = 0
@@ -3053,9 +3080,9 @@ do
 		rewardValuePanel:SetScript("OnShow", function(self)
 			RefreshRewardValuePanel()
 			for _, child in ipairs({self:GetChildren()}) do
-				SkinElvUI(child)
+				SkinFrame(child)
 				for _, c in ipairs({child:GetChildren()}) do
-					SkinElvUI(c)
+					SkinFrame(c, c == child.icon)
 				end
 			end
 			self:RegisterEvent("GLOBAL_MOUSE_DOWN")
@@ -4099,7 +4126,7 @@ local function confOrderRow(s, oi, i, _cause)
 	local rr, rrw, sm, ni = s.reagents, s.reagentsW, oi.recipeSchematic, 1
 	for i = 1, #sm.reagentSlotSchematics do
 		local rss = sm.reagentSlotSchematics[i]
-		if rss.required and not rss.cover then
+		if rss.required and not rss.cover and ni <= 8 then
 			local firstReagent = rss.reagents and rss.reagents[1]
 			if firstReagent then
 				local rs = rr[ni] or Acquire("IconButton", wr)
@@ -4141,14 +4168,29 @@ local function confOrderRow(s, oi, i, _cause)
 	for i = 1, #sm.reagentSlotSchematics do
 		local rss = sm.reagentSlotSchematics[i]
 		if rss.required and not rss.cover then
-			local firstReagent = DFPO_GetBestDisplayReagent(rss.reagents, oi)
-			if firstReagent then
-				local rs = rr[ni] or Acquire("IconButton", wr)
-				if rs and rs.root then
-					rs.root:SetPoint("TOPLEFT", s.mainIcon.root, "TOPRIGHT", 4 + 36 * (ni - 1), -18)
-					rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
-					confIconButton(rs, firstReagent, rss.quantityRequired, rss.reagents)
-					lastIcon = rs.root
+			local mixEntries = oi.optimalMix and oi.optimalMix.slots and oi.optimalMix.slots[rss.slotIndex]
+			if mixEntries then
+				for _, entry in ipairs(mixEntries) do
+					if ni > 8 then break end
+					local rs = rr[ni] or Acquire("IconButton", wr)
+					if rs and rs.root then
+						rs.root:SetPoint("TOPLEFT", s.mainIcon.root, "TOPRIGHT", 4 + 36 * (ni - 1), -18)
+						rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
+						confIconButton(rs, entry, entry.quantity, rss.reagents)
+						lastIcon = rs.root
+					end
+				end
+			end
+			if not mixEntries then
+				local firstReagent = DFPO_GetBestDisplayReagent(rss.reagents, oi)
+				if firstReagent and ni <= 8 then
+					local rs = rr[ni] or Acquire("IconButton", wr)
+					if rs and rs.root then
+						rs.root:SetPoint("TOPLEFT", s.mainIcon.root, "TOPRIGHT", 4 + 36 * (ni - 1), -18)
+						rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
+						confIconButton(rs, firstReagent, rss.quantityRequired, rss.reagents)
+						lastIcon = rs.root
+					end
 				end
 			end
 		end
@@ -4441,7 +4483,7 @@ do
 				activeFilters = DFCN_PatronOffersDB.filters
 			end
 			RefreshHeaderFilterTexts(activeFilters)
-
+			
 			ui.lastShownProfId = currentProfId
 			C_Timer.After(0.1, function()
 				syncOrderList("profession-changed")
@@ -4470,6 +4512,25 @@ do
 		bf.FavoritesSearchButton:SetShown(bshow)
 		ui.root:SetShown(show)
 	end)
+	local function RestoreOrderTabsAnchor()
+		if not (C_AddOns and C_AddOns.IsAddOnLoaded) then return end
+		if not C_AddOns.IsAddOnLoaded("EllesmereUI") and not C_AddOns.IsAddOnLoaded("EllesmereUIBlizzardSkin") then return end
+		local bf = ProfessionsFrame and ProfessionsFrame.OrdersPage and ProfessionsFrame.OrdersPage.BrowseFrame
+		local tab, list = bf and bf.PublicOrdersButton, bf and bf.OrderList
+		if not tab or not list then return end
+		tab:ClearAllPoints()
+		tab:SetPoint("BOTTOMLEFT", list, "TOPLEFT", -120, 0)
+	end
+	local orderTabFixBusy = false
+	local orderTabAnchor = ProfessionsFrame and ProfessionsFrame.OrdersPage and ProfessionsFrame.OrdersPage.BrowseFrame and ProfessionsFrame.OrdersPage.BrowseFrame.PublicOrdersButton
+	if orderTabAnchor then
+		hooksecurefunc(orderTabAnchor, "SetPoint", function()
+			if orderTabFixBusy then return end
+			orderTabFixBusy = true
+			pcall(RestoreOrderTabsAnchor)
+			orderTabFixBusy = false
+		end)
+	end
 	function ui.cycleSortOrder(hid, reverse)
 		if ui.sortBy ~= hid then
 			ui.sortBy, ui.sortAsc = hid, not reverse
@@ -4910,6 +4971,10 @@ do
 				if fs then fs:SetTextColor(1, 0, 0, 1) end
 			end)
 		else
+			local WSkin = GetEUIWSkin()
+			if WSkin then
+				pcall(WSkin.Button, OrderMultiButton)
+			end
 			OrderMultiButton:SetNormalFontObject(GameFontNormalMed3)
 			OrderMultiButton:SetHighlightFontObject(GameFontHighlightMedium)
 			OrderMultiButton:SetDisabledFontObject(GameFontDisableMed3)
@@ -5983,6 +6048,83 @@ function T.UpdateSummaryWindow()
 			local maxSlots = 8
 			for _, slot in ipairs(orderInfo.recipeSchematic.reagentSlotSchematics) do
 				if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover and slotIndex <= maxSlots then
+				local mixEntries = orderInfo.optimalMix and orderInfo.optimalMix.slots and orderInfo.optimalMix.slots[slot.slotIndex]
+				if mixEntries then
+					for _, entry in ipairs(mixEntries) do
+						local playerHasQuantity = GetReagentCount(entry.itemID, entry.quality)
+						local missingQuantity = entry.quantity - playerHasQuantity
+						if missingQuantity > 0 and slotIndex <= maxSlots then
+							local reagentFrame = row.reagents[slotIndex]
+							if not reagentFrame then
+								reagentFrame = Acquire("IconButton", row)
+								reagentFrame.root:SetSize(28, 28)
+								reagentFrame.root:SetPoint("TOPLEFT", row.mainIcon.root, "TOPRIGHT", 4 + 30 * (slotIndex - 1), -18)
+								row.reagents[slotIndex] = reagentFrame
+							else
+								reagentFrame.root:Show()
+							end
+							confIconButton(reagentFrame, {itemID = entry.itemID}, entry.quantity)
+							local atlas = GetItemQualityAtlas(entry.itemID)
+							if atlas then
+								if not reagentFrame.qualityTex then
+									reagentFrame.qualityTex = reagentFrame.root:CreateTexture(nil, "OVERLAY")
+									reagentFrame.qualityTex:SetSize(20, 20)
+									reagentFrame.qualityTex:SetPoint("TOPLEFT", reagentFrame.root, "TOPLEFT", -5, 5)
+								end
+								reagentFrame.qualityTex:SetAtlas(atlas, false)
+								reagentFrame.qualityTex:Show()
+							elseif reagentFrame.qualityTex then
+								reagentFrame.qualityTex:Hide()
+							end
+							if reagentFrame.count then
+								reagentFrame.count:SetFont(reagentFrame.count:GetFont(), 14, "OUTLINE")
+								reagentFrame.count:SetPoint("BOTTOMRIGHT", -2, 1)
+								reagentFrame.count:SetText(missingQuantity)
+								reagentFrame.count:SetTextColor(1, 0.15, 0)
+							end
+							if reagentFrame.icon then
+								reagentFrame.icon:SetVertexColor(0.7, 0.7, 0.7)
+							end
+							reagentFrame.root:SetScript("OnEnter", function(self)
+								GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+								local itemLink = select(2, C_Item.GetItemInfo(entry.itemID)) or L"Unknown Item"
+								local plainName = itemLink:gsub("%[", ""):gsub("%]", "")
+								local price = CalculateItemValue(entry.itemID)
+								local vendorPrice = nil
+								if HasAuctionator() and Auctionator.API.v1.GetVendorPriceByItemID then
+									vendorPrice = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", entry.itemID)
+								end
+								if vendorPrice and vendorPrice > 0 then
+									GameTooltip:SetText(L"Missing Materials (Vendor)")
+									GameTooltip:AddLine(" ")
+									GameTooltip:AddLine(string.format(L"Need to buy %d x %s", missingQuantity, plainName), 1, 1, 1)
+									GameTooltip:AddLine(string.format(L"Need %d total, you have %d", entry.quantity, playerHasQuantity), 0.7, 0.7, 0.7)
+									GameTooltip:AddLine(" ")
+									GameTooltip:AddLine(string.format(L"NPC Price: %s", SafeGetMoneyString(vendorPrice, true)), 1, 1, 1)
+								else
+									GameTooltip:SetText(L"Missing Materials")
+									GameTooltip:AddLine(" ")
+									GameTooltip:AddLine(string.format(L"Need to buy %d x %s", missingQuantity, plainName), 1, 1, 1)
+									GameTooltip:AddLine(string.format(L"Need %d total, you have %d", entry.quantity, playerHasQuantity), 0.7, 0.7, 0.7)
+									if price then
+										GameTooltip:AddLine(" ")
+										if price == 0 and not HasAuctionator() then
+											GameTooltip:AddLine(L"Current Price: " .. L"Install Auctionator for prices", 1, 1, 1)
+										else
+											GameTooltip:AddLine(string.format(L"Current Price: %s", SafeGetMoneyString(price, true)), 1, 1, 1)
+										end
+									end
+								end
+								GameTooltip:Show()
+							end)
+							reagentFrame.root:SetScript("OnLeave", function()
+								GameTooltip:Hide()
+							end)
+							lastIcon = reagentFrame.root
+							slotIndex = slotIndex + 1
+						end
+					end
+				end
 				local cheapestItemID, cheapestPrice, cheapestQuality = GetLowestCostReagentInfo(slot.reagents)
 				if DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff and orderInfo and orderInfo._needsBetterMats then
 					local bestReagent = DFPO_GetBestDisplayReagent(slot.reagents, orderInfo)
@@ -5991,7 +6133,7 @@ function T.UpdateSummaryWindow()
 						cheapestQuality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(bestReagent.itemID) or 1
 					end
 				end
-				if cheapestItemID then
+				if not mixEntries and cheapestItemID then
 						local requiredQuantity = slot.quantityRequired
 						local playerHasQuantity = GetReagentCount(cheapestItemID, cheapestQuality)
 						if playerHasQuantity < requiredQuantity then
@@ -7352,7 +7494,7 @@ do
 					cb:SetPoint("RIGHT", autoText, "LEFT", 2, 0)
 					valText:SetText(L"Disabled")
 					valText:EnableMouse(true)
-					SkinElvUI(cb)
+					SkinFrame(cb)
 					cb:SetScript("OnClick", function(cbSelf)
 						local ri = self:GetRecipeInfo()
 						if not ri then return end
@@ -7395,7 +7537,7 @@ do
 					concCB:SetPoint("RIGHT", concText, "LEFT", 2, 0)
 					concVal:SetText(L"Disabled")
 					concVal:EnableMouse(true)
-					SkinElvUI(concCB)
+					SkinFrame(concCB)
 					local function ToggleConcRow(enable)
 						local ri = self:GetRecipeInfo()
 						if not ri then return end
@@ -7438,7 +7580,7 @@ do
 					matCB:SetPoint("RIGHT", matText, "LEFT", 2, 0)
 					matVal:SetText(L"Disabled")
 					matVal:EnableMouse(true)
-					SkinElvUI(matCB)
+					SkinFrame(matCB)
 					local function ToggleMatRow(enable)
 						local ri = self:GetRecipeInfo()
 						if not ri then return end
@@ -7593,6 +7735,11 @@ do
 		if not page or not page.SchematicForm then return end
 		local createButton, createAllButton = page.CreateButton, page.CreateAllButton
 		if not createButton or not createAllButton then return end
+		if not page.dfpoMotionFix then
+			page.dfpoMotionFix = true
+			createButton:SetMotionScriptsWhileDisabled(true)
+			createAllButton:SetMotionScriptsWhileDisabled(true)
+		end
 		if IsQualityGateBlocked(page) then
 			page.dfpoQualityGate = true
 			if createButton:IsEnabled() then
@@ -8397,7 +8544,7 @@ local function DFPO_CreateSpecQuickButtons(specPage)
 	plus5:SetScript("OnClick", function()
 		DFPO_PurchaseRanks(specPage, 5)
 	end)
-	SkinElvUI(plus5)
+	SkinFrame(plus5)
 	local all = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
 	all:SetSize(52, 22)
 	all:SetText(LOCALE_zhCN and "+全部" or "+全部")--lnui
@@ -8405,7 +8552,7 @@ local function DFPO_CreateSpecQuickButtons(specPage)
 	all:SetScript("OnClick", function()
 		DFPO_PurchaseAllRanks(specPage)
 	end)
-	SkinElvUI(all)
+	SkinFrame(all)
 	detailed.DFPOPlus5Button = plus5
 	detailed.DFPOAllButton = all
 	DFPO_UpdateSpecQuickButtons(specPage)
@@ -8845,10 +8992,17 @@ mailFrame:SetScript("OnEvent", function()
 		if orderInfo.recipeSchematic then
 			for _, slot in ipairs(orderInfo.recipeSchematic.reagentSlotSchematics) do
 				if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover then
-					local cheapestItemID, _, _ = GetLowestCostReagentInfo(slot.reagents)
-					if cheapestItemID then
-						local required = slot.quantityRequired
-						totalDemand[cheapestItemID] = (totalDemand[cheapestItemID] or 0) + required
+					local mixEntries = orderInfo.optimalMix and orderInfo.optimalMix.slots and orderInfo.optimalMix.slots[slot.slotIndex]
+					if mixEntries then
+						for _, entry in ipairs(mixEntries) do
+							totalDemand[entry.itemID] = (totalDemand[entry.itemID] or 0) + entry.quantity
+						end
+					else
+						local cheapestItemID, _, _ = GetLowestCostReagentInfo(slot.reagents)
+						if cheapestItemID then
+							local required = slot.quantityRequired
+							totalDemand[cheapestItemID] = (totalDemand[cheapestItemID] or 0) + required
+						end
 					end
 				end
 			end

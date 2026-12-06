@@ -1,4 +1,10 @@
 
+
+
+
+
+
+
 local Data = select(2, ...)
 
 Data.Helpers = {}
@@ -10,6 +16,24 @@ local tostringall = tostringall
 Data.print = function(...)
   DEFAULT_CHAT_FRAME:AddMessage(strjoin(" ", tostringall(...)))
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Data.Helpers.permgen = function(inputArr)
   local result = {}
@@ -36,6 +60,10 @@ Data.Helpers.permgen = function(inputArr)
   return result
 end
 
+
+
+
+
 function Data.Helpers.AreOverlappingRanges(rangeA, rangeB)
   if rangeA.min > rangeB.max then
     return false
@@ -46,6 +74,10 @@ function Data.Helpers.AreOverlappingRanges(rangeA, rangeB)
 
   return true
 end
+
+
+
+
 
 function Data.Helpers.NumberIsInRange(number, range)
   if number < range.min then

@@ -19,7 +19,7 @@ end
 function KeystoneLootRaidBlockMixin:SetRaid(raid)
     self.entryPool:ReleaseAll();
 
-    self:SetWidth(DB:Get("settings.wideMode") and 728 or 500);
+    self:SetWidth(DB:Get("settings.windowWidth"));
 
     local numBosses = #raid.bossList;
 
@@ -34,11 +34,11 @@ function KeystoneLootRaidBlockMixin:SetRaid(raid)
     end
 
     local height = 0;
-    height = height + 4;
-    height = height + 4;
-    height = height + (numBosses * 54) - 1;
-    height = height + 4;
-    height = height + 24;
+    height = height + 4;                    
+    height = height + 4;                    
+    height = height + (numBosses * 54) - 1; 
+    height = height + 4;                    
+    height = height + 24;                   
 
     self:SetHeight(height);
     self.Container:Layout();

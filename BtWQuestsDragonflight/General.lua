@@ -771,16 +771,16 @@ if not IsAddOnLoaded("BtWQuestsDragonflightPrologue") then
     })
 end
 BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
---[==[@debug@
-    {
-        type = "chain",
-        id = Chain.DragonIslesEmissary,
-    },
-    {
-        type = "chain",
-        id = Chain.TheMotherOathstone,
-    },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
     {
         type = "chain",
         id = Chain.TheSparkOfIngenuity,

@@ -1,8 +1,8 @@
---[[
-    Housing Codex - TabBase.lua
-    Shared mixin for all browse tabs (toolbar, hierarchy panels, selection helpers,
-    and the Category > Source > Decor framework used by DropsTab/PvPTab)
-]]
+
+
+
+
+
 
 local _, addon = ...
 
@@ -12,7 +12,7 @@ local TabBaseMixin = addon.TabBaseMixin
 local CONSTS = addon.CONSTANTS
 local COLORS = CONSTS.COLORS
 
--- Create once per recycled item row; callers update visibility on every bind.
+
 function TabBaseMixin:CreateItemSearchMatchIndicator(row)
     local style = CONSTS.ITEM_SEARCH_MATCH
     local indicator = row:CreateTexture(nil, "OVERLAY")
@@ -24,17 +24,17 @@ function TabBaseMixin:CreateItemSearchMatchIndicator(row)
     row.searchMatchIndicator = indicator
 end
 
---------------------------------------------------------------------------------
--- Wishlist Star Helper
---------------------------------------------------------------------------------
 
--- Update wishlist star visibility and position (shared across hierarchy tabs)
--- @param frame: Row frame with .wishlistStar and .label elements
--- @param isWishlisted: boolean
+
+
+
+
+
+
 function TabBaseMixin:UpdateWishlistStar(frame, isWishlisted)
     if not frame or not frame.wishlistStar or not frame.label then return end
-    -- Rows are recycled without an element resetter: kill any in-flight
-    -- twinkle burst before the star is re-bound to different content
+    
+    
     addon:StopStarTwinkle(frame)
     frame.wishlistStar:SetShown(isWishlisted)
     if isWishlisted then
@@ -43,41 +43,41 @@ function TabBaseMixin:UpdateWishlistStar(frame, isWishlisted)
     end
 end
 
---------------------------------------------------------------------------------
--- Progress Color Helper
---------------------------------------------------------------------------------
 
--- Get progress text color based on percentage
--- @param percent: 0-100 percentage value
--- @param useAltDim: If true, use dimmer gray for low values (zones vs expansions)
--- @return color table {r, g, b, a}
+
+
+
+
+
+
+
 function TabBaseMixin:GetProgressColor(percent, useAltDim)
     if percent == 100 then
-        return COLORS.PROGRESS_COMPLETE        -- Green
+        return COLORS.PROGRESS_COMPLETE        
     elseif percent >= 91 then
-        return COLORS.PROGRESS_NEAR_COMPLETE   -- Yellow-green
+        return COLORS.PROGRESS_NEAR_COMPLETE   
     elseif percent >= 66 then
-        return COLORS.GOLD                     -- Gold/yellow
+        return COLORS.GOLD                     
     elseif percent >= 34 then
-        return COLORS.PROGRESS_MID             -- Muted tan
+        return COLORS.PROGRESS_MID             
     else
-        return useAltDim and COLORS.PROGRESS_LOW_DIM or COLORS.TEXT_TERTIARY  -- Gray
+        return useAltDim and COLORS.PROGRESS_LOW_DIM or COLORS.TEXT_TERTIARY  
     end
 end
 
---------------------------------------------------------------------------------
--- Hierarchy Panel Factory
---------------------------------------------------------------------------------
 
--- Create a left-panel hierarchy selector (expansion, category, profession panels).
--- Handles frame, background, right border, scroll container, ScrollBox, view, and DataProvider.
--- @param parent: Parent frame to attach the panel to
--- @param config: Table with fields:
---   panelKey       (string)   self key to store the panel (e.g. "expansionPanel")
---   scrollBoxKey   (string)   self key to store the ScrollBox (e.g. "expansionScrollBox")
---   dataProviderKey(string)   self key to store the DataProvider (e.g. "expansionDataProvider")
---   elementExtent  (number)   row height in pixels (default: CONSTS.HIERARCHY_HEADER_HEIGHT)
---   setupFn        (function) element initializer: function(frame, elementData)
+
+
+
+
+
+
+
+
+
+
+
+
 function TabBaseMixin:CreateHierarchyPanel(parent, config)
     local panel = CreateFrame("Frame", nil, parent)
     panel:SetPoint("TOPLEFT", self.toolbar, "BOTTOMLEFT", -CONSTS.SIDEBAR_WIDTH, 0)
@@ -116,13 +116,13 @@ function TabBaseMixin:CreateHierarchyPanel(parent, config)
     return panel
 end
 
---------------------------------------------------------------------------------
--- Selection Button State Helper
---------------------------------------------------------------------------------
 
--- Apply visual state to hierarchy panel selection buttons (expansions, categories, professions)
--- @param frame: Button frame with .bg, .selectionBorder, .label elements
--- @param isSelected: boolean
+
+
+
+
+
+
 function TabBaseMixin:ApplySelectionButtonState(frame, isSelected)
     if isSelected then
         frame.bg:SetColorTexture(unpack(COLORS.PANEL_HOVER))
@@ -135,15 +135,15 @@ function TabBaseMixin:ApplySelectionButtonState(frame, isSelected)
     end
 end
 
--- Apply selection visuals across a left-column panel and play the gold-bar
--- "stretch & settle" between the previous and new row. Animates only when both
--- rows are currently visible (off-screen rows snap — also avoids drawing the
--- transient bar outside the panel, since ScrollBox does not clip children).
--- @param scrollBox: the panel's WowScrollBoxList
--- @param keyField: key field present on row frames (e.g. "category", "expansionKey")
--- @param prevKey, newKey: previous and new selection keys
--- @param getSelectedKey: function() -> current key; re-read when the bar lands
---   so a selection change mid-animation reveals the right row's border
+
+
+
+
+
+
+
+
+
 function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, newKey, getSelectedKey)
     if not scrollBox then return end
 
@@ -159,8 +159,8 @@ function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, new
 
     if prevKey == nil or prevKey == newKey or not prevFrame or not newFrame then return end
 
-    -- Coordinates relative to the rows' shared parent (the scroll target),
-    -- so the bar moves with scrolled content
+    
+    
     local target = newFrame:GetParent()
     if not target then return end
     local targetTop = target:GetTop()
@@ -172,7 +172,7 @@ function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, new
         return
     end
 
-    -- The static gold border stays hidden while the transient bar travels
+    
     if newFrame.selectionBorder then
         newFrame.selectionBorder:Hide()
     end
@@ -190,15 +190,15 @@ function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, new
         end)
 end
 
---------------------------------------------------------------------------------
--- Standard Toolbar Factory
---------------------------------------------------------------------------------
 
--- Create a standard toolbar with search box and completion filter buttons.
--- Browse tabs share an identical toolbar layout; only L-key prefixes differ.
--- @param parent: Parent frame
--- @param config: { searchPlaceholderKey, filterPrefix }
---   filterPrefix: e.g. "VENDORS" → uses L["VENDORS_FILTER_ALL"], L["VENDORS_FILTER_INCOMPLETE"], L["VENDORS_FILTER_COMPLETE"]
+
+
+
+
+
+
+
+
 function TabBaseMixin:CreateStandardToolbar(parent, config)
     local L = addon.L
 
@@ -254,12 +254,12 @@ function TabBaseMixin:CreateStandardToolbar(parent, config)
     end)
 end
 
---------------------------------------------------------------------------------
--- Responsive Toolbar Layout
---------------------------------------------------------------------------------
 
--- Update toolbar element visibility based on available width
--- Delegates to shared addon helper, stores layout state on tab
+
+
+
+
+
 function TabBaseMixin:UpdateToolbarLayout(toolbarWidth)
     local newLayout = addon:UpdateSimpleToolbarLayout(
         self.toolbarLayout, toolbarWidth, self.searchBox, self.filterContainer
@@ -270,13 +270,13 @@ function TabBaseMixin:UpdateToolbarLayout(toolbarWidth)
     end
 end
 
---------------------------------------------------------------------------------
--- Search Box Debounce Wiring
---------------------------------------------------------------------------------
 
--- Wire up debounced search behavior for a SearchBoxTemplate EditBox.
--- Calls self:OnSearchTextChanged(text) after INPUT_DEBOUNCE delay.
--- Clear button bypasses debounce for immediate feedback.
+
+
+
+
+
+
 function TabBaseMixin:WireSearchBox(searchBox)
     local searchDebounceTimer
     searchBox:HookScript("OnTextChanged", function(box, userInput)
@@ -303,12 +303,12 @@ function TabBaseMixin:WireSearchBox(searchBox)
     searchBox:SetScript("OnEscapePressed", function(box) box:ClearFocus() end)
 end
 
---------------------------------------------------------------------------------
--- Ownership Refresh Helper
---------------------------------------------------------------------------------
 
--- Register debounced RECORD_OWNERSHIP_UPDATED handler for a tab
--- @param refreshFn: function to call when ownership changes affect this tab
+
+
+
+
+
 function TabBaseMixin:RegisterOwnershipRefresh(refreshFn)
     local ownershipRefreshTimer = nil
     self.ownershipRefreshFn = refreshFn
@@ -335,12 +335,12 @@ function TabBaseMixin:RegisterOwnershipRefresh(refreshFn)
     end)
 end
 
---------------------------------------------------------------------------------
--- Tab Visibility Helper
---------------------------------------------------------------------------------
 
--- Register TAB_CHANGED handler to show/hide this tab frame
--- @param tabKey: string matching the tab's key (e.g., "QUESTS", "VENDORS")
+
+
+
+
+
 function TabBaseMixin:RegisterTabVisibility(tabKey)
     addon:RegisterInternalEvent("TAB_CHANGED", function(activeKey)
         if activeKey == tabKey then
@@ -359,24 +359,24 @@ function TabBaseMixin:RegisterTabVisibility(tabKey)
     end)
 end
 
---------------------------------------------------------------------------------
--- Selection Preview Suppression
---------------------------------------------------------------------------------
 
--- A committed selection is user state and survives view changes (search, filter,
--- collapsed groups), but the preview is blanked while the list has nothing to show.
--- These two halves own that handoff and must stay paired: the empty-state pass arms
--- the suppression, the following display rebuild consumes it. See the selection
--- ownership rule in .claude/rules/tabs.md.
 
--- Blank the preview for an empty result set, remembering to restore it if the tab
--- still holds a selection. Always fires RECORD_SELECTED(nil), even when already
--- suppressed: the preview is global, so a sibling tab may have populated it while this
--- one was hidden, and re-entering an empty list must blank it again. hasRestorable only
--- decides whether the preview is remembered for later restoration.
--- @param hasRestorable: true when the tab holds a selected record to restore. Pass the
---        record, not the parent source ID — arming without a record would let the next
---        rebuild consume the suppression while firing nothing, stranding the selection.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TabBaseMixin:SuppressPreviewWhileEmpty(hasRestorable)
     if hasRestorable then
         self.selectionPreviewSuppressed = true
@@ -384,14 +384,14 @@ function TabBaseMixin:SuppressPreviewWhileEmpty(hasRestorable)
     addon:FireEvent("RECORD_SELECTED", nil)
 end
 
--- Re-fire the preview for a preserved selection once the list has rows again.
--- No-op unless a previous empty result set suppressed it.
--- Pass the tab's currently selected record, read at call time — tabs name that field
--- differently (selectedRecordID, selectedDecorId, ...), and reading it live rather
--- than snapshotting it at suppression time is what keeps a long-armed flag from
--- restoring a selection the user has since replaced.
--- @param hasElements: true when the rebuilt list is non-empty
--- @param recordID: the tab's selected decor/record ID, or nil for no selection
+
+
+
+
+
+
+
+
 function TabBaseMixin:RestoreSuppressedPreview(hasElements, recordID)
     if not self.selectionPreviewSuppressed or not hasElements then return end
     self.selectionPreviewSuppressed = nil
@@ -401,14 +401,14 @@ function TabBaseMixin:RestoreSuppressedPreview(hasElements, recordID)
     end
 end
 
---------------------------------------------------------------------------------
--- Source-Category Tab Framework
--- Shared lifecycle, panels, selection, and display-building for tabs that use
--- a Category > Source > Decor hierarchy (DropsTab, PvPTab).
--- Tabs opt-in by setting self.cfg before relying on these methods.
--- Tabs MUST override SetupSourceRow. May override SourceMatchesSearch,
--- SourcePassesCompletionFilter.
---------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
 
 local SOURCE_ROW_BASE_HEIGHT = CONSTS.SOURCE_ROW_BASE_HEIGHT
 local DECOR_ROW_HEIGHT = CONSTS.DECOR_ROW_HEIGHT
@@ -417,17 +417,17 @@ local CATEGORY_ICON_SIZE = 20
 local ICON_CROP_COORDS = CONSTS.ICON_CROP_COORDS
 local VALID_FILTERS = { all = true, incomplete = true, complete = true }
 
---------------------------------------------------------------------------------
--- DB Accessor
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:GetDB()
     return addon.db and addon.db.browser and addon.db.browser[self.cfg.dbKey]
 end
 
---------------------------------------------------------------------------------
--- Lifecycle
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:Create(parent)
     if self.frame then return end
@@ -482,9 +482,9 @@ function TabBaseMixin:IsShown()
     return self.frame and self.frame:IsShown()
 end
 
---------------------------------------------------------------------------------
--- Toolbar (delegates to existing CreateStandardToolbar)
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:CreateToolbar(parent)
     self:CreateStandardToolbar(parent, {
@@ -527,9 +527,9 @@ function TabBaseMixin:OnSearchTextChanged(_)
     self:RefreshDisplay()
 end
 
---------------------------------------------------------------------------------
--- Category Panel (Left Column)
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:CreateCategoryPanel(parent)
     self:CreateHierarchyPanel(parent, {
@@ -642,9 +642,9 @@ function TabBaseMixin:SelectCategory(category)
     self:UpdateEmptyStates()
 end
 
---------------------------------------------------------------------------------
--- Source Panel (Right Side)
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:CreateSourcePanel(parent)
     local panel = CreateFrame("Frame", nil, parent)
@@ -781,9 +781,9 @@ function TabBaseMixin:ResetSourceFrame(frame)
     end
 end
 
---------------------------------------------------------------------------------
--- Selection Helpers
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:UpdateSourceSelectionVisual(frame, isSelected)
     if not frame then return end
@@ -868,9 +868,9 @@ function TabBaseMixin:RestoreSelectionOnLeave()
     addon:FireEvent("RECORD_SELECTED", self.selectedDecorId)
 end
 
---------------------------------------------------------------------------------
--- Decor Rows (inside source frames)
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:SetupDecorRows(frame, decorIds)
     for i, decorId in ipairs(decorIds) do
@@ -999,9 +999,9 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
     end
 end
 
---------------------------------------------------------------------------------
--- Search/Filter (default implementations — override per tab if needed)
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:SourceMatchesSearch(sourceData, searchText, category)
     if searchText == "" then return true end
@@ -1098,13 +1098,13 @@ function TabBaseMixin:GetVisibleSourceElement(sourceData, category, filter, sear
     return nil
 end
 
---------------------------------------------------------------------------------
--- Display Building
---
--- Searches, completion filters, and visibility changes only hide rows. They do
--- not rewrite the committed category/source/decor selection. Explicit category
--- clicks continue to clear the source selection in SelectCategory.
---------------------------------------------------------------------------------
+
+
+
+
+
+
+
 
 function TabBaseMixin:BuildCategoryDisplay(visCache)
     if not self.categoryScrollBox or not self.categoryDataProvider then return false end
@@ -1157,9 +1157,9 @@ function TabBaseMixin:BuildSourceDisplay(visCache)
         return false
     end
 
-    -- Drops searches span all source categories. When the committed category has
-    -- no match, render the first matching category without changing saved/user
-    -- selection; clearing the search restores the committed category.
+    
+    
+    
     if searchText ~= "" and self.cfg.searchFallbackToVisibleCategory and not HasVisibleSource(category) then
         for _, candidateCategory in ipairs(self.cfg.getSortedCategories()) do
             if HasVisibleSource(candidateCategory) then
@@ -1210,9 +1210,9 @@ addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
     end
 end)
 
---------------------------------------------------------------------------------
--- Empty States
---------------------------------------------------------------------------------
+
+
+
 
 function TabBaseMixin:GetActiveSearchText()
     return addon:NormalizeSearchText(self.searchBox and self.searchBox:GetText() or "")

@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 function addonTable.Designer.Options.Announce()
@@ -97,7 +97,7 @@ local function GenerateKindOptions(parent, options)
       local wrapper = wrappersPool:Acquire()
       wrapper.button = tabsPool:Acquire()
       wrapper.button:SetText(entry.label)
-      wrapper.button:GetScript("OnShow")(wrapper.button)
+      wrapper.button:GetScript("OnShow")(wrapper.button) 
       wrapper.button:Show()
       wrapper:SetAllPoints()
       wrapper.children = {entry}
@@ -120,7 +120,7 @@ local function GenerateKindOptions(parent, options)
           local wrapper = wrappersPool:Acquire()
           wrapper.button = tabsPool:Acquire()
           wrapper.button:SetText(entry.label)
-          wrapper.button:GetScript("OnShow")(wrapper.button)
+          wrapper.button:GetScript("OnShow")(wrapper.button) 
           wrapper.button:Show()
           wrapper:SetAllPoints()
           wrapper.children = {entry}
@@ -144,7 +144,7 @@ local function GenerateKindOptions(parent, options)
             local wrapper = wrappersPool:Acquire()
             wrapper.button = tabsPool:Acquire()
             wrapper.button:SetText(entry.label)
-            wrapper.button:GetScript("OnShow")(wrapper.button)
+            wrapper.button:GetScript("OnShow")(wrapper.button) 
             wrapper.button:Show()
             wrapper:SetAllPoints()
             wrapper.children = {entry}
@@ -249,7 +249,7 @@ function addonTable.Designer.GenerateOptionsFromDetails(detailsList)
 
   local frame = addonTable.CustomiseDialog.Components.GetContentFrame(
     "CoolinatorDesignerOptionsDialog" .. addonTable.Config.Get(addonTable.Config.Options.CURRENT_SKIN),
-    600, 550
+    600, 590
   )
   frame:ClearAllPoints()
   frame:SetPoint("TOPLEFT", 10, -10)

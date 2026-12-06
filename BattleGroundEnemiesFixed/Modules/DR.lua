@@ -1,5 +1,12 @@
 
+
+
+
+
+
+
 local Data = select(2, ...)
+
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local HasBattlegroundDR = Data.IsClassicEra or Data.IsBurningCrusade
@@ -16,11 +23,20 @@ local CreateFrame = CreateFrame
 local BackdropTemplateMixin = BackdropTemplateMixin
 local GetTime = GetTime
 
+
+
+
+
+
+
 local hasSpellDiminishAPI = not UsesCombatLogDR and C_SpellDiminish and C_SpellDiminish.GetSpellDiminishCategoryInfo
 local hasSpellDiminishEnums = not UsesCombatLogDR and Enum and Enum.SpellDiminishCategory
 
+
 local categoryEnumToKey = {}
-local categoryKeyToInfo = {}
+
+local categoryKeyToInfo = {} 
+
 
 local fallbackCategoryData = {
   { key = "root", name = "Root", enum = 0 },
@@ -46,6 +62,8 @@ if hasSpellDiminishEnums then
   }
   for _, entry in ipairs(enumTable) do
     categoryEnumToKey[entry.enum] = entry.key
+    
+    
     local info = hasSpellDiminishAPI and C_SpellDiminish.GetSpellDiminishCategoryInfo(entry.enum)
     if info then
       categoryKeyToInfo[entry.key] = {
@@ -57,25 +75,35 @@ if hasSpellDiminishEnums then
   end
 end
 
+
 for _, fb in ipairs(fallbackCategoryData) do
   if not categoryKeyToInfo[fb.key] then
     categoryEnumToKey[fb.enum] = fb.key
+    
     categoryKeyToInfo[fb.key] = {
       name = fb.name,
-      icon = nil,
+      icon = nil, 
       category = fb.enum,
     }
   end
 end
 
+
+
+
+
+
+
+
+
 local locTypeToDRCategory = {
-  STUN = "incap",
-  STUN_MECHANIC = "stun",
-  FEAR = "incap",
-  FEAR_MECHANIC = "disorient",
+  STUN = "incap", 
+  STUN_MECHANIC = "stun", 
+  FEAR = "incap", 
+  FEAR_MECHANIC = "disorient", 
   CHARM = "disorient",
-  PACIFYSILENCE = "disorient",
-  CONFUSE = "incap",
+  PACIFYSILENCE = "disorient", 
+  CONFUSE = "incap", 
   ROOT = "root",
   SILENCE = "silence",
   DISARM = "disarm",
@@ -100,12 +128,17 @@ if UsesCombatLogDR then
   end
 end
 
+
 local filterListValues = UsesCombatLogDR and classicDRCategories or {}
 if not UsesCombatLogDR then
   for key, info in pairs(categoryKeyToInfo) do
     filterListValues[key] = info.name
   end
 end
+
+
+
+
 
 local generalDefaults = {
   Filtering_Enabled = false,
@@ -210,6 +243,7 @@ local options = function(location)
       order = 5,
       args = (function()
         local args = Data.AddCooldownSettings(location.Cooldown)
+        
         args.ShowDRCountSpacer = {
           type = "description",
           name = " ",
@@ -229,10 +263,14 @@ local options = function(location)
   }
 end
 
+
+
+
+
 local maxApplications = UsesCombatLogDR and 3 or 2
 local dRstates = {
-  [1] = { 0, 1, 0, 1 },
-  [2] = { 1, 0, 0, 1 },
+  [1] = { 0, 1, 0, 1 }, 
+  [2] = { 1, 0, 0, 1 }, 
 }
 
 if UsesCombatLogDR then
@@ -277,6 +315,10 @@ local function drFrameUpdateStatusText(drFrame)
   updateStatusCounter(drFrame, status)
 end
 
+
+
+
+
 local flags = {
   HasDynamicSize = true,
 }
@@ -300,6 +342,10 @@ local dRTracking = BattleGroundEnemies:NewButtonModule({
   enabledInThisExpansion = true,
   attachSettingsToButton = false,
 })
+
+
+
+
 
 if UsesCombatLogDR then
   local function findPlayerButton(addon, guid, name)
@@ -501,6 +547,7 @@ local function createNewDrFrame(playerButton, container)
   drFrame.ApplyChildFrameSettings = function(self)
     self.Cooldown:ApplyCooldownSettings(container.config.Cooldown, true, { 0, 0, 0, 0.5 })
     self:SetDisplayType()
+    
     if self.input and self.input.arenaSource then
       applyArenaDrFrameSettings(self)
       copyArenaDrDisplay(self, self.input.arenaSource)
@@ -535,6 +582,7 @@ local function createNewDrFrame(playerButton, container)
   drFrame.Icon = drFrame:CreateTexture(nil, "BORDER", nil, -1)
   drFrame.Icon:SetAllPoints()
 
+  
   drFrame.StatusBG = CreateFrame("Frame", nil, drFrame, BackdropTemplateMixin and "BackdropTemplate")
   drFrame.StatusBG:SetBackdrop({ bgFile = "Interface/Buttons/WHITE8X8" })
   drFrame.StatusBG:SetBackdropColor(0, 0, 0, 0.8)
@@ -566,6 +614,7 @@ local function setupDrFrame(container, drFrame, drDetails)
   end
   drFrame:SetStatus()
 
+  
   local icon
   local catInfo = categoryKeyToInfo[drDetails.drCat]
   if catInfo and catInfo.icon then
@@ -575,6 +624,8 @@ local function setupDrFrame(container, drFrame, drDetails)
   end
   drFrame.Icon:SetTexture(icon)
 
+  
+  
   if drDetails.activeAuras and next(drDetails.activeAuras) then
     drFrame.Cooldown:Clear()
     drFrame.Cooldown:Hide()
@@ -587,11 +638,16 @@ local function setupDrFrame(container, drFrame, drDetails)
   end
 end
 
+
+
+
+
 local function pollLoCForUnit(container, unitToken)
   if not C_LossOfControl or not C_LossOfControl.GetActiveLossOfControlDataByUnit then
     return
   end
 
+  
   container.locActiveCategories = container.locActiveCategories or {}
   local seenThisPoll = {}
   local index = 1
@@ -605,17 +661,23 @@ local function pollLoCForUnit(container, unitToken)
       break
     end
 
+    
+    
     if data.spellID then
       local catKey = data.locType and not issecretvalue(data.locType) and locTypeToDRCategory[data.locType]
       if catKey and not seenThisPoll[catKey] then
         seenThisPoll[catKey] = true
 
+        
         local config = container.config
         if config and (not config.Filtering_Enabled or config.Filtering_Filterlist[catKey]) then
           local input = container:FindInputByAttribute("drCat", catKey)
 
           if not container.locActiveCategories[catKey] then
+            
             if not input then
+              
+              
               container:NewInput({
                 drCat = catKey,
                 status = 1,
@@ -625,22 +687,37 @@ local function pollLoCForUnit(container, unitToken)
               })
               container:Display()
             else
+              
               if input.status < 2 then
                 input.status = input.status + 1
                 input.startTime = GetTime()
                 input.duration = 16
+                
                 container:Display()
               end
             end
           end
+          
         end
       end
     end
     index = index + 1
   end
 
+  
+  
+  
+  
+  
+  
+
+  
   container.locActiveCategories = seenThisPoll
 end
+
+
+
+
 
 function dRTracking:AttachToPlayerButton(playerButton)
   local container = BattleGroundEnemies:NewContainer(playerButton, createNewDrFrame, setupDrFrame)
@@ -670,6 +747,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     else
       self:SetAlpha(0)
     end
+    
     self:Show()
   end
 
@@ -705,15 +783,23 @@ function dRTracking:AttachToPlayerButton(playerButton)
     self:UpdateArenaDisplay()
   end
 
+  
   container.diminishEventReceived = false
   container.locFallbackActive = false
   container.locPollElapsed = 0
 
+  
+  
+  
+  
   function container:DiminishStateUpdated(_, stateInfo)
     if not self.config or (IsRetail and GetArenaOpponentIndex(playerButton)) then
       return
     end
 
+    
+    
+    
     local category = stateInfo.category
     if issecretvalue and issecretvalue(category) then
       return
@@ -726,12 +812,15 @@ function dRTracking:AttachToPlayerButton(playerButton)
 
     self.diminishEventReceived = true
 
+    
     if self.config.Filtering_Enabled and not self.config.Filtering_Filterlist[catKey] then
       return
     end
 
     local input, inputIdx = self:FindInputByAttribute("drCat", catKey)
 
+    
+    
     local isImmune = stateInfo.isImmune
     local showCountdown = stateInfo.showCountdown
     if issecretvalue then
@@ -744,6 +833,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     end
 
     if isImmune then
+      
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -751,6 +841,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     elseif showCountdown then
+      
       if not input then
         input = self:NewInput({ drCat = catKey })
       end
@@ -758,6 +849,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
       input.startTime = stateInfo.startTime
       input.duration = stateInfo.duration
     else
+      
       if input and inputIdx then
         self:RemoveFromInput(inputIdx)
         self:Display()
@@ -768,6 +860,9 @@ function dRTracking:AttachToPlayerButton(playerButton)
     self:Display()
   end
 
+  
+  
+  
   function container:PeriodicUpdate(unitID)
     if UsesCombatLogDR or unitID == "player" then
       return
@@ -778,6 +873,10 @@ function dRTracking:AttachToPlayerButton(playerButton)
     if self.diminishEventReceived then
       return
     end
+    
+    
+    
+    
     if BattleGroundEnemies.states.real.isInBattleground then
       return
     end
@@ -785,6 +884,8 @@ function dRTracking:AttachToPlayerButton(playerButton)
     pollLoCForUnit(self, unitID)
   end
 
+  
+  
   function container:ClassicDiminishingReturnsUpdated(category, resetTime, spellID, event)
     if not self.Enabled or not self.config then
       return
@@ -823,10 +924,16 @@ function dRTracking:AttachToPlayerButton(playerButton)
     self:Display()
   end
 
+  
+  
   function container:UnitDied()
     self:Reset()
   end
 
+  
+  
+  
+  
   local testIcons = UsesCombatLogDR and classicDRPreview or {}
   if not UsesCombatLogDR then
     for key, info in pairs(categoryKeyToInfo) do
@@ -838,7 +945,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
     testCategories[#testCategories + 1] = key
   end
 
-  local TEST_MAX_ICONS = 3
+  local TEST_MAX_ICONS = 3 
 
   function container:OnTestmodeEnabled()
     self:Disable()
@@ -868,9 +975,11 @@ function dRTracking:AttachToPlayerButton(playerButton)
       return
     end
 
+    
     local catKey = testCategories[math.random(1, #testCategories)]
     local input, inputIdx = self:FindInputByAttribute("drCat", catKey)
     if input then
+      
       if input.status >= maxApplications then
         if inputIdx then
           self:RemoveFromInput(inputIdx)
@@ -881,6 +990,7 @@ function dRTracking:AttachToPlayerButton(playerButton)
         input.duration = 16
       end
     else
+      
       if #self.inputs < TEST_MAX_ICONS then
         self:NewInput({
           drCat = catKey,
@@ -894,6 +1004,9 @@ function dRTracking:AttachToPlayerButton(playerButton)
     self:Display()
   end
 
+  
+  
+  
   function container:ApplyAllSettings()
     if not self.config then
       return

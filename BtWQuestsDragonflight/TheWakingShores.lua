@@ -2942,24 +2942,24 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain47,
         },
---[==[@debug@
-        {
-            type = "chain",
-            id = Chain.TempChain37,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherAlliance,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherHorde,
-        },
-        {
-            type = "chain",
-            id = Chain.OtherBoth,
-        },
---@end-debug@]==]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     },
 })
 
@@ -3050,10 +3050,10 @@ Database:AddContinentItems(CONTINENT_ID, {
         type = "chain",
         id = Chain.TempChain47,
     },
---[==[@debug@
-    {
-        type = "chain",
-        id = Chain.TempChain13,
-    },
---@end-debug@]==]
+
+
+
+
+
+
 })

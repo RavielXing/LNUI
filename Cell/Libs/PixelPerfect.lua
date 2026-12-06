@@ -22,7 +22,7 @@ end
 
 local Clamp = Clamp
 
----@class PixelPerfectFuncs
+
 local P = addon.pixelPerfectFuncs
 
 function P.GetResolution()
@@ -66,18 +66,18 @@ end
 
 local scale = 1
 local mult = 1
----@deprecated
+
 function P.SetRelativeScale(s)
     mult = 1 / s
     scale = s
 end
 
----@deprecated
+
 function P.GetEffectiveScale()
     return P.GetPixelPerfectScale() / mult
 end
 
----@deprecated
+
 function P.SetEffectiveScale(frame)
     frame:SetScale(P.GetEffectiveScale())
 end

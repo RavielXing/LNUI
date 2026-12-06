@@ -1,17 +1,17 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
+
+
+
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
--- RareScanner libraries
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTextTags = private.ImportLib("RareScannerTextTags")
 
--- RareScanner database libraries
+
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
@@ -20,13 +20,13 @@ local RSAchievementDB =  private.ImportLib("RareScannerAchievementDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
 local RSMapDB =  private.ImportLib("RareScannerMapDB")
 
--- RareScanner service libraries
+
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSProvider = private.ImportLib("RareScannerProvider")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSRoute = private.ImportLib("RareScannerRoute")
 
--- Locales
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
 RSWorldMapButtonMixin = CreateFromMixins(WowStyle2IconButtonMixin);
@@ -84,7 +84,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 
 		local mapID = self:GetParent():GetMapID();
 
-		-- Rare NPCs
+		
 		local npcsSubmenu =	rootDescription:CreateButton("|T"..RSConstants.NORMAL_NPC_TEXTURE..":18:18:::::0:32:0:32|t "..AL["MAP_MENU_RARE_NPCS"]);		
     	npcsSubmenu:CreateTitle(AL["MAP_MENU_SHOW"])
 		npcsSubmenu:CreateCheckbox(AL["MAP_MENU_SHOW_RARE_NPCS"], function() return RSConfigDB.IsShowingNpcs() end, 
@@ -96,7 +96,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 
-		-- Show Rare NPCs
+		
     	local npcsLastSeen = npcsSubmenu:CreateCheckbox("|T"..RSConstants.NORMAL_NPC_TEXTURE..":18:18:::::0:32:0:32|t "..AL["MAP_MENU_DISABLE_LAST_SEEN_FILTER"], 
     		function() return not RSConfigDB.IsMaxSeenTimeFilterEnabled() end, 
 			function()
@@ -244,7 +244,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			npcRenown:SetEnabled(function() return RSConfigDB.IsShowingNpcs() end)
 		end
 		
-		-- Routes
+		
 		local npcIDsWithNames = RSNpcDB.GetActiveNpcIDsWithNamesByMapID(mapID)
 		local numNpcs = RSUtils.GetTableLength(npcIDsWithNames)
 		local inInstance = IsInInstance()
@@ -283,7 +283,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end)
 		end
 
-		-- Filter NPCs
+		
 		if (numNpcs > 0) then
 			npcsSubmenu:CreateDivider()
 			npcsSubmenu:CreateTitle(AL["MAP_MENU_FILTER"])
@@ -303,7 +303,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			npcsFilterSubmenu:SetScrollMode(500)
 			npcsFilterSubmenu:CreateTitle(AL["MAP_MENU_FILTER_DESELECT"])
 			
-			-- Select/deselect all
+			
 			local npcDesSel = npcsFilterSubmenu:CreateButton(AL["MAP_MENU_FILTER_ALL"])
 			npcDesSel:SetResponder(function(data, menuInputData, menu)
 	    		local anySelected = true
@@ -327,7 +327,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				return MenuResponse.Refresh;
 			end)
 			
-			-- Select/deselect by group
+			
 		    if (RSUtils.GetTableLength(groups) > 0) then
 				for _, group in ipairs(groups) do
 			    	local npcDesSelGroup = npcsFilterSubmenu:CreateButton(string.format(AL["MAP_MENU_FILTER_ALL_GROUP"], RSNpcDB.GetCustomNpcGroupByKey(group))) 
@@ -407,7 +407,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end
 		end
 		
-		-- Containers
+		
 	    local containersSubmenu = rootDescription:CreateButton("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\OriginalChest:18:18:::::0:32:0:32|t "..AL["MAP_MENU_CONTAINERS"])
     	containersSubmenu:CreateTitle(AL["MAP_MENU_SHOW"])
     	containersSubmenu:CreateCheckbox(AL["MAP_MENU_SHOW_CONTAINERS"], function() return RSConfigDB.IsShowingContainers() end, 
@@ -419,7 +419,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 			
-		-- Show Containers
+		
     	local containersLastSeen = containersSubmenu:CreateCheckbox("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\OriginalChest:18:18:::::0:32:0:32|t "..AL["MAP_MENU_DISABLE_LAST_SEEN_CONTAINER_FILTER"], 
     		function() return not RSConfigDB.IsMaxSeenTimeContainerFilterEnabled() end, 
 			function()
@@ -535,7 +535,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			containerRenown:SetEnabled(function() return RSConfigDB.IsShowingContainers() end)
 		end
 
-		-- Filter Containers
+		
 		local containerIDsWithNames = RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID)
 		if (RSUtils.GetTableLength(containerIDsWithNames) > 0) then
 			containersSubmenu:CreateDivider()
@@ -643,7 +643,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end
 		end
 		
-		-- Events
+		
 	    local eventsSubmenu = rootDescription:CreateButton("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\OriginalStar:18:18:::::0:32:0:32|t "..AL["MAP_MENU_EVENTS"])
     	eventsSubmenu:CreateTitle(AL["MAP_MENU_SHOW"])
     	eventsSubmenu:CreateCheckbox(AL["MAP_MENU_SHOW_EVENTS"], function() return RSConfigDB.IsShowingEvents() end, 
@@ -655,7 +655,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 		
-		-- Show events
+		
     	local eventsLastSeen = eventsSubmenu:CreateCheckbox("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\OriginalStar:18:18:::::0:32:0:32|t "..AL["MAP_MENU_DISABLE_LAST_SEEN_EVENT_FILTER"], 
     		function() return not RSConfigDB.IsMaxSeenTimeEventFilterEnabled() end, 
 			function()
@@ -689,7 +689,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end)
 		eventsNotDiscovered:SetEnabled(function() return RSConfigDB.IsShowingEvents() end)
 		
-		-- Filter Events
+		
 		local eventIDsWithNames = RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, false)
 		if (RSUtils.GetTableLength(eventIDsWithNames) > 0) then
 			eventsSubmenu:CreateDivider()
@@ -760,7 +760,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end
 		end
 	    
-	    -- Others
+	    
 	   	local othersSubmenu = rootDescription:CreateButton("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\DragonGlyphSmall:18:18:::::0:32:0:32|t "..AL["MAP_MENU_OTHERS"])
 	   	othersSubmenu:CreateCheckbox("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\DragonGlyphSmall:18:18:::::0:32:0:32|t "..AL["MAP_MENU_SHOW_DRAGON_GLYPHS"], 
 	   		function() return RSConfigDB.IsShowingDragonGlyphs() end, 
@@ -772,7 +772,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 			
-		-- Not discovered old expansions
+		
 	 	rootDescription:CreateCheckbox(AL["MAP_MENU_SHOW_NOT_DISCOVERED_OLD"], 
 	    	function() return RSConfigDB.IsShowingOldNotDiscoveredMapIcons() end,
 	    	function() 
@@ -783,10 +783,10 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 			
-		-- Filter zone
+		
 		local mapIDsWithNames = RSMapDB.GetActiveMapIDsWithNamesByMapID(mapID, true)
 
-		-- Filtering a map filters every map inside it
+		
 		local function SetMapFiltered(filteredMapID, filtered)
 			local filteredMapIDs = RSMapDB.GetSubMapIDs(filteredMapID)
 			tinsert(filteredMapIDs, filteredMapID)
@@ -835,6 +835,6 @@ function RSWorldMapButtonMixin:SetupMenu()
 		end
 	end);
 	
-	-- Avoids reconstructing if no changes
+	
 	self.mapID = self:GetParent():GetMapID()
 end

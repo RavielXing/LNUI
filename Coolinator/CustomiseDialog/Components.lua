@@ -1,4 +1,4 @@
----@class addonTableCoolinator
+
 local addonTable = select(2, ...)
 
 addonTable.CustomiseDialog.Components = {}
@@ -103,7 +103,7 @@ function addonTable.CustomiseDialog.Components.GetBasicDropdown(parent, labelTex
   end
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
-
+    
   end
   frame.Label = label
   frame.DropDown = dropdown
@@ -216,7 +216,7 @@ function addonTable.CustomiseDialog.Components.GetColorSwatch(parent, callback)
       colorSwatch.currentColor = {r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil}
       colorSwatch:SetColorRGB(1, 1, 1)
       callback({r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil})
-
+      
       colorSwatch:GetScript("OnLeave")(colorSwatch)
       colorSwatch:GetScript("OnEnter")(colorSwatch)
       colorSwatch.pendingColor = nil
@@ -327,4 +327,39 @@ function addonTable.CustomiseDialog.Components.GetContentFrame(name, width, heig
   addonTable.Skins.AddFrame("ButtonFrame", frame)
 
   return frame
+end
+
+function addonTable.CustomiseDialog.Components.GetSelector(parent, label, spacing, formatter, setter, callback)
+  local holder = CreateFrame("Frame", nil, parent)
+  holder:SetPoint("LEFT", 30, 0)
+  holder:SetPoint("RIGHT", 30, 0)
+
+  holder.Label = holder:CreateFontString(nil, nil, "GameFontHighlight")
+  holder.Label:SetText(label)
+  holder.Label:SetPoint("RIGHT", holder, "CENTER", -52 - spacing, 0)
+
+  holder.Button = CreateFrame("Button", nil, holder, "UIPanelDynamicResizeButtonTemplate")
+  holder.Button:SetText(addonTable.Locales.SELECT)
+  holder.Button:SetPoint("LEFT", holder, "CENTER", -36 - spacing, 0)
+  DynamicResizeButton_Resize(holder.Button)
+
+  addonTable.Skins.AddFrame("Button", holder.Button)
+
+  holder.Value = holder:CreateFontString(nil, nil, "GameFontHighlight")
+  holder.Value:SetText(label)
+  holder.Value:SetPoint("LEFT", holder.Button, "RIGHT", 10, 0)
+
+  holder:SetHeight(40)
+
+  local currentValue
+  function holder:SetValue(value)
+    currentValue = value
+    holder.Value:SetText(formatter(value))
+  end
+
+  holder.Button:SetScript("OnClick", function()
+    callback(currentValue)
+  end)
+
+  return holder
 end

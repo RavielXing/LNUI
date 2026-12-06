@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r CooldownDone
 ## Title-zhCN:|cff19CCF9[老农整合包]|r CD就绪
 ## Title-zhTW:|cff19CCF9[老農整合包]|r CD就緒

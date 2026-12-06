@@ -1,3 +1,5 @@
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -155,6 +157,11 @@ function Adapter:TryClaim(cooldown)
         return CATEGORY.Actionbar, subtype
     end
 
+    
+    
+    
+    
+    
     if (isCooldownMember or isChargeCooldownMember) and family then
         RegisterButton(parent, subtype)
         return CATEGORY.Actionbar, subtype

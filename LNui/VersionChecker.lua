@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 627
+    local version = 628
     local minVersion = 1.0
 
     local function InitDB()
@@ -244,28 +244,20 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年12月3日更新内容][627版]：|r
-1.拍卖小助手(Auctionator)升级到358
-2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.10
-3.幻化装备提示(CanIMogIt)升级到12.1.5-3
-4.Cell团队框架(Cell)升级到321_MiliUI
-5.冷却管理器(Coolinator)升级到179
-6.多米诺动作条(Dominos)升级到12.1.2
-7.坐骑收集增强(MountJournalEnhanced)升级到2.57.0
-8.全职业天赋汇总(MurlokExport) 升级到20261202.195908
-9.装备比较评分(Pawn)升级到2.14.11
-10.姓名板助手(Platynator)升级到552
-11.任务导航线(WaypointUI)升级到1.7.6
-12.任务指南(BtWQuests)升级到2.71.0
-13.地图标记(HandyNotes)各模块升级到177
-14.大米战利品查询(KeystoneLoot)升级到2.19.2
-15.背包物品同步(Syndicator)升级到294
-16.游戏界面移动(BlizzMove)升级到3.8.9
-17.集合石(MeetingStoneFoehn)升级到2.2.2
-18.稀有精英探测(RareScanner)升级到12.1.7.1
-19.属性统计提示(StatDiminishing)升级到1.10
-20.家宅装饰清单，HousingCodex替换HomeBound
-|cff959697  -- Interface\AddOns里，如有 HomeBound 文件夹，请删除|r
+        content:SetText([[|cff19CCF9[2026年12月6日更新内容][628版]：|r
+1.新增新年限定版Logo
+2.客人订单助手(DFCN_PatronOffers)升级到1.100
+3.库文件(!!!Libs)升级到20261205
+4.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7
+5.冷却管理器(Coolinator)升级到185
+6.大米战利品查询(KeystoneLoot)升级到2.19.3
+7.坐骑收集日志(MCL)升级到3.14.6
+8.全职业天赋汇总(MurlokExport) 升级到20261205.055545
+9.装备比较评分(Pawn)升级到2.14.12
+10.姓名板助手(Platynator)升级到553
+11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.7
+12.老农工具箱(LNui)升级到20261206
+13.家宅装饰清单(HousingCodex)升级到3.6.15
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

@@ -1,3 +1,5 @@
+
+
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
@@ -61,12 +63,15 @@ local function MatchesViewerPrefix(name, viewerName)
         and name:sub(1, #viewerName) == viewerName
 end
 
+
 local function DetermineViewerType(name)
     if MatchesViewerPrefix(name, VIEWER_PATTERNS.Essential) then return VIEWER_TYPE.Essential end
     if MatchesViewerPrefix(name, VIEWER_PATTERNS.Utility) then return VIEWER_TYPE.Utility end
     if MatchesViewerPrefix(name, VIEWER_PATTERNS.BuffIcon) then return VIEWER_TYPE.BuffIcon end
     return nil
 end
+
+
 
 local function ResolveViewerType(cooldown)
     local current = cooldown
@@ -81,6 +86,7 @@ local function ResolveViewerType(cooldown)
         current = current.GetParent and current:GetParent() or nil
     end
 
+    
     local parent = cooldown.GetParent and cooldown:GetParent() or nil
     if parent and parent.Applications and parent.Applications.Applications then
         return VIEWER_TYPE.BuffIcon
@@ -155,7 +161,7 @@ local function QueueBuffIconOwnerResync(owner)
 end
 
 local function ShouldHookBuffIconOwnerStateChanges()
-
+    
     return MCE:IsCooldownManagerCenteredAvailable()
 end
 

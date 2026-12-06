@@ -1,16 +1,16 @@
---[[
-    Housing Codex - DropIndex.lua
-    Drop-to-decor index building and hierarchy management.
-    Data is flat: category → list of sources (no zone/expansion hierarchy).
-    WowDB provides source names (boss names, event names) but not NPC IDs or zones.
-]]
+
+
+
+
+
+
 
 local _, addon = ...
 local L = addon.L
 local SOURCE_PREFIX_COLOR = addon.CONSTANTS.SOURCE_PREFIX_COLOR
 local COLOR_RESET = addon.CONSTANTS.COLOR_RESET
 
--- Source category display info
+
 local SOURCE_CATEGORY_INFO = {
     ["drop"] = {
         icon = "Interface\\Icons\\INV_Misc_Bag_10_Blue",
@@ -47,8 +47,8 @@ local SOURCE_TEXT_PRIORITY = {
     ["shop"] = 5,
 }
 
--- Runtime data structures
--- dropHierarchy[category] = { sources = { { sourceName, sourceCategory, decorIds } } }
+
+
 addon.dropHierarchy = {}
 addon.dropIndexBuilt = false
 addon.dropSourceLookupBuilt = false
@@ -72,9 +72,9 @@ local function FormatDropSourceText(category, sourceName)
     return displayName
 end
 
--- Build a flat decorId → localized source-name reverse lookup from DropSourceData.
--- Runs eagerly on DATA_LOADED so ResolveRecord can backfill sourceText on hidden items
--- even before the DropsTab/ProgressTab hierarchy is ever built.
+
+
+
 function addon:BuildDropSourceLookup()
     if not self.DropSourceData then return end
     if self.dropSourceLookupBuilt then return end
@@ -169,12 +169,12 @@ function addon:BuildDropIndex()
             decorCount = decorCount + #entry.decorIds
         end
 
-        -- Sort sources alphabetically within each category
+        
         table.sort(self.dropHierarchy[category].sources, function(a, b)
             return (addon:GetLocalizedSourceName(a.sourceName) or "") < (addon:GetLocalizedSourceName(b.sourceName) or "")
         end)
 
-        -- Remove empty categories after filtering
+        
         if #self.dropHierarchy[category].sources == 0 then
             self.dropHierarchy[category] = nil
         end
@@ -261,9 +261,9 @@ function addon:GetDropCount()
     return count
 end
 
---------------------------------------------------------------------------------
--- Event Handlers
---------------------------------------------------------------------------------
+
+
+
 
 addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function()
     wipe(addon.dropCategoryProgressCache)
@@ -276,11 +276,11 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
     addon:EnrichDropSourceText()
 end)
 
--- Build reverse lookup at module parse time so ResolveRecord can backfill hidden-item
--- sourceText from the very first tab render — including races where the saved tab is
--- PvP/Vendors and the user opens /hc within the PLAYER_ENTERING_WORLD 0.5s window
--- before LoadData fires. DropSourceData is static and loaded by DropData.lua, which
--- precedes DropIndex.lua in the .toc.
+
+
+
+
+
 if addon.DropSourceData then
     addon:BuildDropSourceLookup()
 end

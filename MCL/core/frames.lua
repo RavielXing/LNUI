@@ -16,14 +16,30 @@ local ApplyType = C.ApplyType
 MCLcore.nav_width = 180
 local nav_width = MCLcore.nav_width
 
+
 local main_frame_width = 900
 local main_frame_height = 600
 
-local NAV_TOP_OFFSET = 70
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local NAV_TOP_OFFSET = 70   
 local NAV_BOTTOM_PAD = 12
-local NAV_GRID_GAP   = 10
+local NAV_GRID_GAP   = 10   
 
 local NAV_FULL = { itemH = C.DIMS.NAV_ITEM_H, gap = C.DIMS.NAV_ITEM_GAP, iconSize = 36, iconPad = 8 }
+
 
 local NAV_MIN  = { itemH = 20, gap = 1, iconSize = 24, iconPad = 3 }
 
@@ -32,6 +48,9 @@ local function NavRequiredHeight(m, itemCount, gridRows)
          + gridRows * (m.iconSize + m.iconPad)
          + (gridRows > 0 and NAV_GRID_GAP or 0)
 end
+
+
+
 
 local function NavMetricsFor(itemH, columns, gridRows)
     local span = NAV_FULL.itemH - NAV_MIN.itemH
@@ -54,6 +73,7 @@ function MCL_frames:ComputeNavMetrics(itemCount, expansionCount)
     local available = (frameHeight or 600) - NAV_TOP_OFFSET - NAV_BOTTOM_PAD
     expansionCount = expansionCount or 0
 
+    
     local function bestFor(columns)
         local gridRows = math.ceil(expansionCount / columns)
         for itemH = NAV_FULL.itemH, NAV_MIN.itemH, -1 do
@@ -65,6 +85,10 @@ function MCL_frames:ComputeNavMetrics(itemCount, expansionCount)
         return nil
     end
 
+    
+    
+    
+    
     local NAV_COMFORT_H = 26
     local best = bestFor(3)
     if not best or best.itemH < NAV_COMFORT_H then
@@ -74,13 +98,17 @@ function MCL_frames:ComputeNavMetrics(itemCount, expansionCount)
         end
     end
 
+    
+    
     if not best then
         best = NavMetricsFor(NAV_MIN.itemH, 4, math.ceil(expansionCount / 4))
     end
     return best
 end
 
+
 local SORT_MODES
+
 
 local function ResolveMountSortInfo(mountId)
     local mount_Id = MCLcore.Function and MCLcore.Function.GetMountID and MCLcore.Function:GetMountID(mountId)
@@ -92,9 +120,10 @@ local function ResolveMountSortInfo(mountId)
     return mountName or tostring(mountId), collected or false
 end
 
+
 local function SortMountList(list, mode)
     if not mode or mode == "default" or not list or #list < 2 then return end
-
+    
     local cache = {}
     for i, id in ipairs(list) do
         local name, collected = ResolveMountSortInfo(id)
@@ -114,7 +143,7 @@ local function SortMountList(list, mode)
         end
         return a.idx < b.idx
     end)
-
+    
     local sorted = {}
     for _, entry in ipairs(cache) do
         table.insert(sorted, list[entry.idx])
@@ -136,18 +165,24 @@ SORT_MODES = {
     { key = "uncollected", label = L["Uncollected First"] },
 }
 
+
+
+
+
 local function ReleaseFrameChildren(frame)
     if not frame then return end
     local children = {frame:GetChildren()}
     for _, child in ipairs(children) do
-        ReleaseFrameChildren(child)
-
+        ReleaseFrameChildren(child) 
+        
+        
         if MCLcore.Anim then
             MCLcore.Anim:Release(child)
         end
         child:Hide()
         child:ClearAllPoints()
-
+        
+        
         for _, script in ipairs({"OnClick","OnEnter","OnLeave","OnMouseDown","OnMouseUp"}) do
             pcall(child.SetScript, child, script, nil)
         end
@@ -155,26 +190,28 @@ local function ReleaseFrameChildren(frame)
     end
 end
 
+
 local function ThrottledFrameCreation(categoryData, callback)
     if not categoryData or type(categoryData) ~= "table" then
         return
     end
-
+    
+    
     local dataArray = {}
     for k, v in pairs(categoryData) do
         if type(v) == "table" then
             table.insert(dataArray, {key = k, data = v})
         end
     end
-
+    
     if #dataArray == 0 then
         return
     end
-
+    
     local index = 1
-    local batchSize = 5
-    local batchDelay = 0.02
-
+    local batchSize = 5  
+    local batchDelay = 0.02  
+    
     local function processNextBatch()
         local processed = 0
         while index <= #dataArray and processed < batchSize do
@@ -185,21 +222,32 @@ local function ThrottledFrameCreation(categoryData, callback)
             index = index + 1
             processed = processed + 1
         end
-
+        
         if index <= #dataArray then
             C_Timer.After(batchDelay, processNextBatch)
         end
     end
-
+    
     processNextBatch()
 end
+
+
+
+
+
+
+
+
+
+
 
 local function MountHoverBorder()
     return MCL_COLORS.BORDER_HOVER or MCL_COLORS.BORDER_ACCENT_BRIGHT
 end
 
 local function AttachMountHover(backdropFrame, mountFrame)
-
+    
+    
     mountFrame:SetScript("OnEnter", function()
         backdropFrame:SetBackdropBorderColor(unpack(MountHoverBorder()))
     end)
@@ -210,8 +258,9 @@ local function AttachMountHover(backdropFrame, mountFrame)
     end)
 end
 
-local function ThrottledMountCreation(mountList, categoryFrame, config, callback)
 
+local function ThrottledMountCreation(mountList, categoryFrame, config, callback)
+    
     local function isDebugCategory()
         if not (MCL_SETTINGS and MCL_SETTINGS.debugRender) then
             return false
@@ -229,13 +278,15 @@ local function ThrottledMountCreation(mountList, categoryFrame, config, callback
         if callback then callback() end
         return
     end
-
+    
+    
     if not categoryFrame or not config then
         print("MCL Error: Invalid parameters passed to ThrottledMountCreation")
         if callback then callback() end
         return
     end
-
+    
+    
     local requiredConfigFields = {"maxDisplayMounts", "mountsPerRow", "mountSize", "actualSpacing", "rowSpacing", "mountStartX", "mountStartY"}
     for _, field in ipairs(requiredConfigFields) do
         if not config[field] then
@@ -244,41 +295,43 @@ local function ThrottledMountCreation(mountList, categoryFrame, config, callback
             return
         end
     end
-
+    
     local index = 1
     local displayedIndex = 0
-    local batchSize = 20
-    local batchDelay = 0.05
+    local batchSize = 20  
+    local batchDelay = 0.05  
     local processedCount = 0
-    local maxMounts = 2000
-
+    local maxMounts = 2000  
+    
     local function processNextBatch()
         local processed = 0
         local startIndex = index
-
+        
         while index <= #mountList and processed < batchSize and processedCount < maxMounts do
             local mountId = mountList[index]
             local shouldProcess = true
             local skipReason = nil
-
+            
+            
             if not mountId or (type(mountId) ~= "number" and type(mountId) ~= "string") then
                 print("MCL Warning: Invalid mount ID at index " .. index .. ": " .. tostring(mountId))
                 shouldProcess = false
                 skipReason = "invalid mountId type"
             end
-
+            
             local mount_Id = nil
             if shouldProcess then
                 mount_Id = MCLcore.Function and MCLcore.Function.GetMountID and MCLcore.Function:GetMountID(mountId)
-
+                
+                
                 if not mount_Id or type(mount_Id) ~= "number" or mount_Id <= 0 then
                     shouldProcess = false
                     skipReason = "GetMountID returned nil/invalid"
                 end
             end
-
+            
             if shouldProcess then
-
+                
                 local allowed = false
                 if MCLcore.Function and MCLcore.Function.IsMountFactionSpecific then
                     local faction, faction_specific = MCLcore.Function.IsMountFactionSpecific(mountId)
@@ -290,9 +343,9 @@ local function ThrottledMountCreation(mountList, categoryFrame, config, callback
                         allowed = (faction == playerFaction)
                     end
                 else
-                    allowed = true
+                    allowed = true  
                 end
-
+                
                 if allowed and not (mount_Id and MCL_SETTINGS.hideCollectedMounts and IsMountCollected(mount_Id)) then
                 displayedIndex = displayedIndex + 1
                 if displayedIndex <= config.maxDisplayMounts then
@@ -307,45 +360,50 @@ local function ThrottledMountCreation(mountList, categoryFrame, config, callback
                             config.maxDisplayMounts
                         ))
                     end
-
+                    
                     local success, error = pcall(function()
                         local col = ((displayedIndex-1) % config.mountsPerRow)
                         local row = math.floor((displayedIndex-1) / config.mountsPerRow)
-
+                        
                         local iconX = config.mountStartX + col * (config.mountSize + config.actualSpacing)
                         local iconY = config.mountStartY - row * (config.mountSize + config.rowSpacing)
-
+                        
+                        
                         local backdropSize = config.mountSize + 2
                         local backdropFrame = CreateFrame("Frame", nil, categoryFrame, "BackdropTemplate")
                         backdropFrame:SetSize(backdropSize, backdropSize)
                         backdropFrame:SetPoint("TOPLEFT", categoryFrame, "TOPLEFT", iconX - 1, iconY + 1)
                         backdropFrame.mountID = mountId
-
+                        
+                        
+                        
                         backdropFrame.__mclRevealIndex = displayedIndex
-
+                        
+                        
                         local mountFrame = CreateFrame("Button", nil, backdropFrame)
                         mountFrame:SetSize(config.mountSize, config.mountSize)
                         mountFrame:SetPoint("CENTER", backdropFrame, "CENTER", 0, 0)
                         mountFrame.mountID = mountId
                         mountFrame.category = config.categoryName
                         mountFrame.section = config.sectionName
-
+                        
+                        
                         if mount_Id and type(mount_Id) == "number" and mount_Id > 0 then
                             local mountName, spellID, icon = C_MountJournal.GetMountInfoByID(mount_Id)
                             if icon then
                                 mountFrame.tex = mountFrame:CreateTexture(nil, "ARTWORK")
                                 mountFrame.tex:SetAllPoints(mountFrame)
                                 mountFrame.tex:SetTexture(icon)
-
+                                
                                 mountFrame.pin = mountFrame:CreateTexture(nil, "OVERLAY")
                                 mountFrame.pin:SetWidth(16)
                                 mountFrame.pin:SetHeight(16)
                                 mountFrame.pin:SetTexture("Interface\\AddOns\\MCL\\icons\\pin.blp")
                                 mountFrame.pin:SetPoint("TOPRIGHT", mountFrame, "TOPRIGHT", 6, 6)
-
+                                
                                 local pin_check = MCLcore.Function and MCLcore.Function.CheckIfPinned and MCLcore.Function:CheckIfPinned("m"..mount_Id)
                                 mountFrame.pin:SetAlpha(pin_check and 1 or 0)
-
+                                
                                 backdropFrame:SetBackdrop({
                                     bgFile = "Interface\\Buttons\\WHITE8x8",
                                     edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -359,7 +417,9 @@ local function ThrottledMountCreation(mountList, categoryFrame, config, callback
                                     backdropFrame.restBg     = { 0.12, 0.18, 0.12, 0.5 }
                                     backdropFrame.restBorder = { 0.25, 0.65, 0.25, 0.8 }
                                 else
-
+                                    
+                                    
+                                    
                                     mountFrame.tex:SetDesaturated(true)
                                     mountFrame.tex:SetVertexColor(MCL_SHADE("TINT_DIM", 0.85))
                                     backdropFrame.restBg     = { 0.078, 0.082, 0.098, 0.5 }
@@ -368,6 +428,11 @@ local function ThrottledMountCreation(mountList, categoryFrame, config, callback
                                 backdropFrame:SetBackdropColor(unpack(backdropFrame.restBg))
                                 backdropFrame:SetBackdropBorderColor(unpack(backdropFrame.restBorder))
 
+                                
+                                
+                                
+                                
+                                
                                 AttachMountHover(backdropFrame, mountFrame)
 
                                 if MCLcore.Function and MCLcore.Function.LinkMountItem then
@@ -376,13 +441,13 @@ local function ThrottledMountCreation(mountList, categoryFrame, config, callback
                             end
                         end
                     end)
-
+                    
                     if not success then
                         print("MCL Error creating mount frame for ID " .. tostring(mountId) .. ": " .. tostring(error))
                     end
                 end
             end
-            end
+            end 
 
                 if debugCategory and (not shouldProcess) then
                     print(string.format(
@@ -391,28 +456,44 @@ local function ThrottledMountCreation(mountList, categoryFrame, config, callback
                         tostring(skipReason or "filtered")
                     ))
                 end
-
+            
             index = index + 1
             processed = processed + 1
             processedCount = processedCount + 1
         end
-
+        
+        
         if processedCount >= maxMounts then
             print("MCL Warning: Reached maximum mount processing limit (" .. maxMounts .. "), stopping to prevent performance issues")
             if callback then callback() end
             return
         end
-
+        
+        
         if index <= #mountList then
             C_Timer.After(batchDelay, processNextBatch)
         else
-
+            
             if callback then callback() end
         end
     end
-
+    
     processNextBatch()
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local NAV_TOKENS = {
     normal   = { bg = "SURFACE_RAISED",   border = "BORDER_SUBTLE", text = "TEXT_BODY" },
@@ -430,6 +511,9 @@ local function RefreshNavState()
     end
 end
 RefreshNavState()
+
+
+
 
 local function NavGlide(button, stateName)
     local state = NAV_STATE[stateName]
@@ -463,17 +547,31 @@ local function StyleNavButton(button, isExpansionIcon)
     end
 end
 
+
 local function ScrollFrame_OnMouseWheel(self, delta)
 	local newValue = self:GetVerticalScroll() - (delta * 50);
-
+	
 	if (newValue < 0) then
 		newValue = 0;
 	elseif (newValue > self:GetVerticalScrollRange()) then
 		newValue = self:GetVerticalScrollRange();
 	end
-
+	
 	self:SetVerticalScroll(newValue);
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function MCL_frames:ApplyTabSelection(tab, tabs)
 	tabs = tabs or (MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.tabs)
@@ -490,9 +588,11 @@ function MCL_frames:ApplyTabSelection(tab, tabs)
 end
 
 function MCL_frames:openSettings()
-
+	
+	
+	
 	MCL_frames:OpenMainFrame()
-
+	
 	local navFrame = MCLcore.MCL_MF_Nav
 	if navFrame and navFrame.tabs then
 		for _, tab in ipairs(navFrame.tabs) do
@@ -512,33 +612,66 @@ function MCL_frames:openSettings()
 	end
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 function MCL_frames:CloseMainFrame()
     local frame = MCLcore.MCL_MF or MCL_mainFrame
     if not frame or not frame:IsShown() then return end
-
+    
     frame:Hide()
 end
 
-local REVEAL_STEP   = 0.014
-local REVEAL_CAP    = 0.45
-local REVEAL_BUDGET = 96
+
+
+
+
+
+
+
+
+
+
+
+
+local REVEAL_STEP   = 0.014   
+local REVEAL_CAP    = 0.45    
+local REVEAL_BUDGET = 96      
 
 function MCL_frames:RevealGrid(content)
     if not content then return end
 
+    
+    
     if content.__mclRevealed then return end
     content.__mclRevealed = true
 
     local anim = MCLcore.Anim
     local window = MCLcore.MCL_MF
-
+    
+    
+    
     local canAnimate = anim and anim:IsEnabled() and window and window:IsShown()
     if not canAnimate then return end
 
     local revealed = {}
     local index = 0
     for _, categoryFrame in ipairs({ content:GetChildren() }) do
-
+        
+        
+        
+        
+        
         if categoryFrame:IsShown() then
             for _, child in ipairs({ categoryFrame:GetChildren() }) do
                 if child.__mclRevealIndex and child:IsShown() then
@@ -554,6 +687,9 @@ function MCL_frames:RevealGrid(content)
 
     if #revealed == 0 then return end
 
+    
+    
+    
     C_Timer.After(REVEAL_CAP + 0.4, function()
         for _, child in ipairs(revealed) do
             if child.SetAlpha then child:SetAlpha(1) end
@@ -561,10 +697,25 @@ function MCL_frames:RevealGrid(content)
     end)
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
 function MCL_frames:MoveNavSelector(tab, attempt)
     local nav = MCLcore.MCL_MF_Nav
     if not (nav and tab) then return end
-
+    
+    
+    
+    
     attempt = (attempt or 0) + 1
     if attempt > 8 then return end
 
@@ -579,7 +730,8 @@ function MCL_frames:MoveNavSelector(tab, attempt)
 
     local navLeft, navTop = nav:GetLeft(), nav:GetTop()
     local tabLeft, tabTop = tab:GetLeft(), tab:GetTop()
-
+    
+    
     if not (navLeft and navTop and tabLeft and tabTop) then
         C_Timer.After(0, function()
             if MCLcore.currentlySelectedTab == tab then
@@ -589,6 +741,9 @@ function MCL_frames:MoveNavSelector(tab, attempt)
         return
     end
 
+    
+    
+    
     local toX = math.max(0, tabLeft - navLeft - 3)
     local toY = tabTop - navTop
     local toH = tab:GetHeight()
@@ -623,6 +778,8 @@ function MCL_frames:HideNavSelector()
     marker:Hide()
 end
 
+
+
 function MCL_frames:OpenMainFrame()
     local frame = MCLcore.MCL_MF or MCL_mainFrame
     if not frame then return end
@@ -630,7 +787,7 @@ function MCL_frames:OpenMainFrame()
 end
 
 function MCL_frames:CreateMainFrame()
-
+    
     RefreshNavState()
     MCL_mainFrame = CreateFrame("Frame", "MCLFrame", UIParent, "MCLCleanFrameTemplate");
     MCL_mainFrame:SetBackdrop({
@@ -638,17 +795,27 @@ function MCL_frames:CreateMainFrame()
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = MCL_PixelEdge(MCL_mainFrame),
     })
-
+    
+    
+    
+    
     MCL_mainFrame:SetBackdropColor(Surface("SURFACE_1"))
     MCL_mainFrame:SetBackdropBorderColor(unpack(COLORS.BORDER_STRONG))
-
+    
+    
+    
+    
     local HEADER_HEIGHT = 34
-
+    
+    
     MCL_mainFrame.headerBar = CreateFrame("Frame", nil, MCL_mainFrame, "BackdropTemplate")
     MCL_mainFrame.headerBar:SetPoint("TOPLEFT", MCL_mainFrame, "TOPLEFT", 0, 0)
     MCL_mainFrame.headerBar:SetPoint("TOPRIGHT", MCL_mainFrame, "TOPRIGHT", 0, 0)
     MCL_mainFrame.headerBar:SetHeight(HEADER_HEIGHT)
-
+    
+    
+    
+    
     MCL_mainFrame.headerBar:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -658,27 +825,32 @@ function MCL_frames:CreateMainFrame()
     MCL_mainFrame.headerBar:SetBackdropBorderColor(unpack(COLORS.BORDER_STRONG))
     MCL_mainFrame.headerBar:SetFrameLevel(MCL_mainFrame:GetFrameLevel() + 3)
 
+    
     MCL_mainFrame.headerAccent = MCL_mainFrame.headerBar:CreateTexture(nil, "OVERLAY")
     MCL_mainFrame.headerAccent:SetHeight(1)
     MCL_mainFrame.headerAccent:SetPoint("BOTTOMLEFT", MCL_mainFrame.headerBar, "BOTTOMLEFT", 0, 0)
     MCL_mainFrame.headerAccent:SetPoint("BOTTOMRIGHT", MCL_mainFrame.headerBar, "BOTTOMRIGHT", 0, 0)
     MCL_mainFrame.headerAccent:SetColorTexture(unpack(COLORS.ACCENT_RULE))
-
+    
+    
     MCL_mainFrame.headerBar:EnableMouse(true)
     MCL_mainFrame.headerBar:RegisterForDrag("LeftButton")
     MCL_mainFrame.headerBar:SetScript("OnDragStart", function() MCL_mainFrame:StartMoving() end)
     MCL_mainFrame.headerBar:SetScript("OnDragStop", function() MCL_mainFrame:StopMovingOrSizing() end)
-
+    
+    
     MCL_mainFrame.title = MCL_mainFrame.headerBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     MCL_mainFrame.title:SetPoint("LEFT", MCL_mainFrame.headerBar, "LEFT", 10, 0)
     MCL_mainFrame.title:SetText(L["Mount Collection Log"])
     MCL_mainFrame.title:SetTextColor(unpack(COLORS.ACCENT))
-
+    
+    
     ApplyType(MCL_mainFrame.title, C.TYPE.DISPLAY, true)
-
+    
+    
     local TBAR_BTN_HEIGHT = 20
     local TBAR_BTN_PADDING = 5
-
+    
     local function CreateHeaderButton(parent, width, labelText, tooltipTitle, tooltipBody, onClick)
         local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
         btn:SetSize(width, TBAR_BTN_HEIGHT)
@@ -688,7 +860,10 @@ function MCL_frames:CreateMainFrame()
             edgeSize = MCL_PixelEdge(btn),
             insets = { left = 1, right = 1, top = 1, bottom = 1 },
         })
-
+        
+        
+        
+        
         btn.stateNormal = {
             bg     = MCL_COLORS.SURFACE_RAISED,
             border = MCL_COLORS.BORDER_DEFAULT,
@@ -727,20 +902,24 @@ function MCL_frames:CreateMainFrame()
 
         return btn
     end
-
+    
+    
     MCL_mainFrame.customClose = CreateHeaderButton(
         MCL_mainFrame.headerBar, 22, "X",
         nil, nil,
         function() MCL_frames:CloseMainFrame() end
     )
     MCL_mainFrame.customClose:SetPoint("RIGHT", MCL_mainFrame.headerBar, "RIGHT", -TBAR_BTN_PADDING, 0)
-
+    
+    
+    
     MCL_mainFrame.customClose.stateHover = {
         bg     = { MCL_SHADE("BORDER_DANGER", 1) },
         border = MCL_COLORS.TEXT_DANGER,
         text   = MCL_COLORS.TEXT_PRIMARY,
     }
-
+    
+    
     MCL_mainFrame.refresh = CreateHeaderButton(
         MCL_mainFrame.headerBar, 22, "",
         L["Refresh Layout"], L["Refreshes the mount collection display"],
@@ -751,7 +930,7 @@ function MCL_frames:CreateMainFrame()
         end
     )
     MCL_mainFrame.refresh:SetPoint("RIGHT", MCL_mainFrame.customClose, "LEFT", -3, 0)
-
+    
     MCL_mainFrame.refresh.text:Hide()
     MCL_mainFrame.refresh.icon = MCL_mainFrame.refresh:CreateTexture(nil, "OVERLAY")
     MCL_mainFrame.refresh.icon:SetSize(12, 12)
@@ -759,14 +938,24 @@ function MCL_frames:CreateMainFrame()
     MCL_mainFrame.refresh.icon:SetTexture("Interface\\Buttons\\UI-RefreshButton")
     MCL_mainFrame.refresh.icon:SetDesaturated(true)
     MCL_mainFrame.refresh.icon:SetVertexColor(unpack(MCL_COLORS.TINT_ACCENT))
-
+    
+    
     MCL_mainFrame.refresh.stateNormal.icon = MCL_COLORS.TEXT_BODY
     MCL_mainFrame.refresh.stateHover.icon  = MCL_COLORS.TEXT_ACCENT_BRIGHT
-
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     local headerAnchor = MCL_mainFrame.refresh
 
     if not (MCLcore.C and MCLcore.C.IsForever and MCLcore.C.IsForever()) then
-
+        
         MCL_mainFrame.sa = CreateHeaderButton(
             MCL_mainFrame.headerBar, 30, "SA",
             L["Simple Armory"],
@@ -779,6 +968,7 @@ function MCL_frames:CreateMainFrame()
         )
         MCL_mainFrame.sa:SetPoint("RIGHT", MCL_mainFrame.refresh, "LEFT", -3, 0)
 
+        
         MCL_mainFrame.dfa = CreateHeaderButton(
             MCL_mainFrame.headerBar, 30, "DFA",
             L["Data for Azeroth"],
@@ -794,6 +984,7 @@ function MCL_frames:CreateMainFrame()
         headerAnchor = MCL_mainFrame.dfa
     end
 
+    
     MCL_mainFrame.report = CreateHeaderButton(
         MCL_mainFrame.headerBar, 22, "",
         L["Report Issue"],
@@ -805,7 +996,7 @@ function MCL_frames:CreateMainFrame()
         end
     )
     MCL_mainFrame.report:SetPoint("RIGHT", headerAnchor, "LEFT", -3, 0)
-
+    
     MCL_mainFrame.report.text:Hide()
     MCL_mainFrame.report.icon = MCL_mainFrame.report:CreateTexture(nil, "OVERLAY")
     MCL_mainFrame.report.icon:SetSize(12, 12)
@@ -817,6 +1008,7 @@ function MCL_frames:CreateMainFrame()
     MCL_mainFrame.report.stateHover.border = MCL_COLORS.TEXT_DANGER
     MCL_mainFrame.report.stateHover.icon   = MCL_COLORS.TEXT_DANGER
 
+    
     MCL_mainFrame.compare = CreateHeaderButton(
         MCL_mainFrame.headerBar, 60, L["Compare"],
         L["Compare Collections"],
@@ -829,13 +1021,16 @@ function MCL_frames:CreateMainFrame()
     )
     MCL_mainFrame.compare:SetPoint("RIGHT", MCL_mainFrame.report, "LEFT", -3, 0)
 
-	MCL_mainFrame:SetSize(main_frame_width, main_frame_height);
+
+	
+	MCL_mainFrame:SetSize(main_frame_width, main_frame_height); 
 	MCL_mainFrame:ClearAllPoints()
-	MCL_mainFrame:SetPoint("CENTER", UIParent, "CENTER");
+	MCL_mainFrame:SetPoint("CENTER", UIParent, "CENTER"); 
 	MCL_mainFrame:Show()
 	MCL_mainFrame:SetHyperlinksEnabled(true)
 	MCL_mainFrame:SetScript("OnHyperlinkClick", ChatFrame_OnHyperlinkShow)
-
+	
+	
 	MCL_frames:RestoreFrameSize()
 
 	MCL_mainFrame:SetMovable(true)
@@ -843,14 +1038,20 @@ function MCL_frames:CreateMainFrame()
 	MCL_mainFrame:RegisterForDrag("LeftButton")
 	MCL_mainFrame:SetScript("OnDragStart", MCL_mainFrame.StartMoving)
 	MCL_mainFrame:SetScript("OnDragStop", MCL_mainFrame.StopMovingOrSizing)
-
+	
+	
 	MCL_mainFrame:SetResizable(true)
-	MCL_mainFrame:SetResizeBounds(900, 600, 1600, 1000)
-
+	MCL_mainFrame:SetResizeBounds(900, 600, 1600, 1000)  
+	
+	
 	MCL_mainFrame.resizeGrip = CreateFrame("Button", nil, MCL_mainFrame)
 	MCL_mainFrame.resizeGrip:SetSize(16, 16)
 	MCL_mainFrame.resizeGrip:SetPoint("BOTTOMRIGHT", MCL_mainFrame, "BOTTOMRIGHT", -2, 2)
-
+	
+	
+	
+	
+	
 	MCL_mainFrame.resizeGrip.dots = {}
 	for row = 1, 3 do
 		for col = 1, row do
@@ -878,37 +1079,44 @@ function MCL_frames:CreateMainFrame()
 	end)
 	MCL_mainFrame.resizeGrip:SetScript("OnMouseUp", function(self)
 		MCL_mainFrame:StopMovingOrSizing()
-
+		
 		MCL_frames:SaveFrameSize()
 		MCL_frames:RefreshLayout()
-	end)
-
+	end)    
+    
+    
 	MCL_mainFrame.ScrollFrame = CreateFrame("ScrollFrame", nil, MCL_mainFrame, "MinimalScrollFrameTemplate");
-
+	
     MCL_mainFrame.ScrollFrame:ClearAllPoints()
     MCL_mainFrame.ScrollFrame:SetPoint("TOPLEFT", MCL_mainFrame, "TOPLEFT", 10, -44)
     MCL_mainFrame.ScrollFrame:SetPoint("BOTTOMRIGHT", MCL_mainFrame, "BOTTOMRIGHT", -10, 10)
 	MCL_mainFrame.ScrollFrame:SetClipsChildren(true);
 	MCL_mainFrame.ScrollFrame:SetScript("OnMouseWheel", ScrollFrame_OnMouseWheel);
 	MCL_mainFrame.ScrollFrame:EnableMouse(true)
-
+    
+	
 	MCL_mainFrame.ScrollFrame.ScrollBar:ClearAllPoints();
 	MCL_mainFrame.ScrollFrame.ScrollBar:SetPoint("TOPLEFT", MCL_mainFrame.ScrollFrame, "TOPRIGHT", 2, -2);
 	MCL_mainFrame.ScrollFrame.ScrollBar:SetPoint("BOTTOMRIGHT", MCL_mainFrame.ScrollFrame, "BOTTOMRIGHT", 6, 2);
 	MCL_mainFrame.ScrollFrame.ScrollBar:SetWidth(6)
 
+	
 	local scrollThumb = MCL_mainFrame.ScrollFrame.ScrollBar:GetThumbTexture()
 	if scrollThumb then
-
+		
+		
+		
+		
 		scrollThumb:SetColorTexture(unpack(MCL_COLORS.SURFACE_ACCENT_STRONG))
 		scrollThumb:SetWidth(6)
 	end
-
+	
 	local scrollUp = MCL_mainFrame.ScrollFrame.ScrollBar.ScrollUpButton or MCL_mainFrame.ScrollFrame.ScrollBar.Back
 	local scrollDown = MCL_mainFrame.ScrollFrame.ScrollBar.ScrollDownButton or MCL_mainFrame.ScrollFrame.ScrollBar.Forward
 	if scrollUp then scrollUp:Hide() end
 	if scrollDown then scrollDown:Hide() end
 
+    
     if not MCL_mainFrame.ScrollChild then
         local actualWidth, actualHeight = MCL_frames:GetCurrentFrameDimensions()
         MCL_mainFrame.ScrollChild = CreateFrame("Frame", nil, MCL_mainFrame.ScrollFrame)
@@ -918,8 +1126,26 @@ function MCL_frames:CreateMainFrame()
 
 	MCL_mainFrame:SetFrameStrata("HIGH")
 
+    
+    
+    
     C.ApplyUIScale()
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     local function ArmEscape()
         if InCombatLockdown() then return false end
         MCL_mainFrame:EnableKeyboard(true)
@@ -940,7 +1166,9 @@ function MCL_frames:CreateMainFrame()
 
     MCL_mainFrame:SetScript("OnKeyDown", function(self, key)
         if key == "ESCAPE" then
-
+            
+            
+            
             if not InCombatLockdown() then
                 self:SetPropagateKeyboardInput(false)
             end
@@ -949,9 +1177,10 @@ function MCL_frames:CreateMainFrame()
             self:SetPropagateKeyboardInput(true)
         end
     end)
-
+    
     MCL_mainFrame:SetScript("OnShow", function(self)
-
+        
+        
         if not InCombatLockdown() then
             self:SetPropagateKeyboardInput(true)
         end
@@ -959,31 +1188,33 @@ function MCL_frames:CreateMainFrame()
             MCLcore.MCL_MF_Nav:Show()
         end
     end)
-
+    
+    
     MCL_mainFrame:SetScript("OnHide", function()
         if MCLcore.MCL_MF_Nav then
             MCLcore.MCL_MF_Nav:Hide()
         end
-
+        
         if MCLcore.Search and MCLcore.Search.HideSearchDropdown then
             MCLcore.Search:HideSearchDropdown()
         end
-
+        
         if MCL_MountCard and MCL_MountCard:IsShown() then
             MCL_MountCard:Hide()
         end
     end)
-
+    
     return MCL_mainFrame
 end
 
-local function Tab_OnClick(self)
 
+local function Tab_OnClick(self)
+	
 	if MCLcore.Function and MCLcore.Function.CheckAndRefreshAfterPinnedChanges then
 		local newSectionName = self.section and self.section.name or "Unknown"
 		MCLcore.Function:CheckAndRefreshAfterPinnedChanges(newSectionName)
 	end
-
+	
 	PanelTemplates_SetTab(self:GetParent(), self:GetID());
 
 	local scrollChild = MCL_mainFrame.ScrollFrame:GetScrollChild();
@@ -996,6 +1227,8 @@ local function Tab_OnClick(self)
 	MCL_mainFrame.ScrollFrame:SetVerticalScroll(0);
 end
 
+
+
 function MCLcore:BuildSectionsOrdered()
     local pinned, overview, hidden, expansions, others = nil, nil, nil, {}, {}
     local playerFaction = UnitFactionGroup("player")
@@ -1006,9 +1239,9 @@ function MCLcore:BuildSectionsOrdered()
         elseif v.name == "Hidden" then
             hidden = v
         elseif v.name == "Horde" and playerFaction == "Alliance" then
-
+            
         elseif v.name == "Alliance" and playerFaction == "Horde" then
-
+            
         elseif v.name == "Overview" then
             overview = v
         elseif v.isExpansion then
@@ -1027,11 +1260,14 @@ function MCLcore:BuildSectionsOrdered()
 end
 
 function MCL_frames:SetTabs()
-
+    
+    
+    
     MCLcore.rebuilding = true
-
+    
     MCL_frames:HideNavSelector()
 
+    
     if MCLcore.Function and MCLcore.Function.UpdateCollection then
         MCLcore.Function:UpdateCollection()
     end
@@ -1041,7 +1277,8 @@ function MCL_frames:SetTabs()
     if MCLcore.Function and MCLcore.Function.CalculateSectionStats then
         MCLcore.Function:CalculateSectionStats()
     end
-
+    
+    
     if MCLcore.overviewFrames then
         local grandTotal = 0
         local grandCollected = 0
@@ -1050,7 +1287,7 @@ function MCL_frames:SetTabs()
             local sectionName = overviewFrame.name
             local pBar = overviewFrame.frame
             local sectionStats = MCLcore.stats and MCLcore.stats[sectionName]
-
+            
             if sectionStats and sectionStats.collected and sectionStats.total then
                 UpdateProgressBar(pBar, sectionStats.total, sectionStats.collected)
                 grandTotal     = grandTotal     + sectionStats.total
@@ -1058,6 +1295,7 @@ function MCL_frames:SetTabs()
             end
         end
 
+        
         if MCLcore.overviewTotalBar then
             UpdateProgressBar(MCLcore.overviewTotalBar, grandTotal, grandCollected)
         end
@@ -1075,12 +1313,13 @@ function MCL_frames:SetTabs()
 
     local tabFrame = MCLcore.MCL_MF_Nav
 
+    
     if not tabFrame.tabs then
         tabFrame.tabs = {}
     end
 
     local sections = MCLcore.sectionsOrdered or MCLcore.sections
-
+    
     local overviewSection, pinnedSection, hiddenSection, expansionSections, otherSections = nil, nil, nil, {}, {}
     for _, v in ipairs(sections) do
         if v.name == "Overview" then
@@ -1096,20 +1335,23 @@ function MCL_frames:SetTabs()
         end
     end
 
+    
+    
+    
     local navItemCount = (overviewSection and 1 or 0)
         + #otherSections
         + (pinnedSection and 1 or 0)
         + ((hiddenSection and MCL_SETTINGS and MCL_SETTINGS.enableHiddenMounts) and 1 or 0)
-        + 2
+        + 2  
     local NAV = MCL_frames:ComputeNavMetrics(navItemCount, #expansionSections)
 
     if tabFrame.tabs then
         for _, tab in ipairs(tabFrame.tabs) do
-
+            
             if tab.content then
                 ReleaseFrameChildren(tab.content)
                 tab.content:Hide()
-
+                
                 if tab.content ~= MCLcore.overview then
                     tab.content:ClearAllPoints()
                     tab.content:SetParent(nil)
@@ -1124,21 +1366,22 @@ function MCL_frames:SetTabs()
     end
     tabFrame.tabs = {}
     MCLcore.sectionFrames = {}
-
+    
     MCLcore.statusBarFrames = {}
 
-    local navYOffset = -NAV_TOP_OFFSET
+    local navYOffset = -NAV_TOP_OFFSET  
     local tabIndex = 1
     local selectedTab = nil
 
     local function HideAllTabContents()
-
+        
         for _, t in ipairs(tabFrame.tabs) do
-            if t.content then
-                t.content:Hide()
+            if t.content then 
+                t.content:Hide() 
             end
         end
-
+        
+        
         if MCLcore.sectionFrames then
             for _, contentFrame in ipairs(MCLcore.sectionFrames) do
                 if contentFrame and contentFrame.Hide then
@@ -1146,26 +1389,30 @@ function MCL_frames:SetTabs()
                 end
             end
         end
-
+        
+        
         if MCLcore.overview then
             MCLcore.overview:Hide()
         end
-
+        
+        
         if MCLcore.Search and MCLcore.Search.DestroySearchResultsFrame then
             MCLcore.Search:DestroySearchResultsFrame()
         end
     end
-
+    
+    
     MCLcore.HideAllTabContents = HideAllTabContents
     local function SelectTab(tab)
-
+        
         if MCLcore.Function and MCLcore.Function.CheckAndRefreshAfterPinnedChanges then
             local newSectionName = tab.section and tab.section.name or "Unknown"
             MCLcore.Function:CheckAndRefreshAfterPinnedChanges(newSectionName)
         end
-
+        
         HideAllTabContents()
-
+        
+        
         if MCLcore.Search then
             MCLcore.Search:HideSearchDropdown()
             MCLcore.Search.isSearchActive = false
@@ -1173,7 +1420,7 @@ function MCL_frames:SetTabs()
             if MCLcore.Search.ClearHighlighting then
                 MCLcore.Search:ClearHighlighting()
             end
-
+            
             if MCLcore.MCL_MF_Nav and MCLcore.MCL_MF_Nav.searchBox then
                 MCLcore.MCL_MF_Nav.searchBox:SetText("")
                 if MCLcore.MCL_MF_Nav.searchPlaceholder then
@@ -1181,16 +1428,23 @@ function MCL_frames:SetTabs()
                 end
             end
         end
-
+        
         MCL_frames:ApplyTabSelection(tab, tabFrame.tabs)
 
+        
         if MCL_mainFrame.ScrollChild then
             MCL_mainFrame.ScrollFrame:SetScrollChild(MCL_mainFrame.ScrollChild)
         end
-
+        
+        
         if tab.content then
             tab.content:Show()
-
+            
+            
+            
+            
+            
+            
             if MCLcore.Anim then
                 MCLcore.Anim:EnterFrom(tab.content, 0, -6, 0.16)
             end
@@ -1198,22 +1452,23 @@ function MCL_frames:SetTabs()
         end
 
         MCL_mainFrame.ScrollFrame:SetVerticalScroll(0)
-
+        
         MCLcore.currentlySelectedTab = tab
     end
 
+    
     if overviewSection then
         local tab = CreateFrame("Button", nil, tabFrame, "BackdropTemplate")
-        tab:SetSize(nav_width + 8, NAV.itemH)
+        tab:SetSize(nav_width + 8, NAV.itemH)  
         tab:SetPoint("TOPLEFT", tabFrame, "TOPLEFT", 1, navYOffset)
-        StyleNavButton(tab, false)
+        StyleNavButton(tab, false)  
         tab.text = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         tab.text:SetPoint("LEFT", 10, 0)
         tab.text:SetText(L[overviewSection.name] or overviewSection.name)
         tab.section = overviewSection
         tab.content = MCLcore.overview
         if tab.content then
-
+            
             tab.content:ClearAllPoints()
             tab.content:SetParent(MCL_mainFrame.ScrollChild)
             local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
@@ -1229,7 +1484,7 @@ function MCL_frames:SetTabs()
         tab:SetFrameLevel(100)
         tab:Show()
         table.insert(tabFrame.tabs, tab)
-
+        
         if MCLcore.MCL_MF_Nav and not MCLcore.MCL_MF_Nav.tabs then
             MCLcore.MCL_MF_Nav.tabs = {}
         end
@@ -1240,32 +1495,34 @@ function MCL_frames:SetTabs()
         tabIndex = tabIndex + 1
         navYOffset = navYOffset - NAV.stride
         selectedTab = tab
-
+        
         MCLcore.currentlySelectedTab = tab
     end
-
+    
     local gridCols, iconSize, iconPad = NAV.gridCols, NAV.iconSize, NAV.iconPad
     local gridStartY = navYOffset
-
+    
+    
     local totalGridWidth = gridCols * iconSize + (gridCols - 1) * iconPad
-    local navFrameWidth = nav_width + 10
-    local gridStartX = (navFrameWidth - totalGridWidth) / 2
-
+    local navFrameWidth = nav_width + 10  
+    local gridStartX = (navFrameWidth - totalGridWidth) / 2  
+    
     for i, v in ipairs(expansionSections) do
         local col = ((i-1) % gridCols)
         local row = math.floor((i-1) / gridCols)
         local btn = CreateFrame("Button", nil, tabFrame, "BackdropTemplate")
         btn:SetSize(iconSize, iconSize)
         btn:SetPoint("TOPLEFT", tabFrame, "TOPLEFT", gridStartX + col * (iconSize + iconPad), gridStartY - row * (iconSize + iconPad))
-        StyleNavButton(btn, true)
+        StyleNavButton(btn, true)  
         btn.icon = btn:CreateTexture(nil, "ARTWORK")
         btn.icon:SetAllPoints(btn)
         btn.icon:SetTexture(v.icon)
         btn.section = v
-
+        
         local btnStats = MCLcore.stats and MCLcore.stats[v.name]
         if btnStats and btnStats.collected and btnStats.total and btnStats.collected >= btnStats.total and btnStats.total > 0 then
-
+            
+            
             local tickSize = math.max(10, math.floor(iconSize * 0.4))
             btn.checkmark = btn:CreateTexture(nil, "OVERLAY")
             btn.checkmark:SetSize(tickSize, tickSize)
@@ -1274,9 +1531,9 @@ function MCL_frames:SetTabs()
             btn.checkmark:SetDesaturated(true)
             btn.checkmark:SetVertexColor(unpack(COLORS.STATUS_HIGH))
         end
-
+        
         btn:SetScript("OnEnter", function(self)
-
+            
             if MCLcore.currentlySelectedTab ~= self then
                 NavGlide(self, "hover")
             end
@@ -1296,7 +1553,7 @@ function MCL_frames:SetTabs()
             GameTooltip:Hide()
         end)
         btn.content = MCLcore.Frames:createContentFrame(MCL_mainFrame.ScrollChild, v.name, v.icon)
-
+        
         if v.mounts then
             local cats = v.mounts.categories or v.mounts
             if v.name == "Trading Post" then
@@ -1314,7 +1571,7 @@ function MCL_frames:SetTabs()
         btn:SetFrameLevel(100)
         btn:Show()
         table.insert(tabFrame.tabs, btn)
-
+        
         if MCLcore.MCL_MF_Nav then
             table.insert(MCLcore.MCL_MF_Nav.tabs, btn)
         end
@@ -1322,39 +1579,40 @@ function MCL_frames:SetTabs()
         tabIndex = tabIndex + 1
     end
     navYOffset = gridStartY - math.ceil(#expansionSections / gridCols) * (iconSize + iconPad) - NAV_GRID_GAP
-
+    
     for _, v in ipairs(otherSections) do
         local tab = CreateFrame("Button", nil, tabFrame, "BackdropTemplate")
-        tab:SetSize(nav_width + 8, NAV.itemH)
+        tab:SetSize(nav_width + 8, NAV.itemH)  
         tab:SetPoint("TOPLEFT", tabFrame, "TOPLEFT", 1, navYOffset)
-        StyleNavButton(tab, false)
+        StyleNavButton(tab, false)  
         tab.text = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         tab.text:SetPoint("LEFT", 10, 0)
         local displayName = L[v.name] or v.name
         tab.text:SetText(displayName)
-
+        
         tab.checkmark = tab:CreateTexture(nil, "OVERLAY")
         tab.checkmark:SetSize(12, 12)
         tab.checkmark:SetPoint("RIGHT", tab, "RIGHT", -6, 0)
         tab.checkmark:SetTexture(C.TEXTURES.CHECKBOX)
         tab.checkmark:SetDesaturated(true)
         tab.checkmark:SetVertexColor(unpack(COLORS.STATUS_HIGH))
-        tab.checkmark:Hide()
+        tab.checkmark:Hide()  
 
+        
         tab.countText = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         tab.countText:SetPoint("RIGHT", tab.checkmark, "LEFT", -2, 0)
         tab.countText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
         local sectionStats = MCLcore.stats and MCLcore.stats[v.name]
         if sectionStats and sectionStats.collected and sectionStats.total then
             tab.countText:SetText(string.format("%d/%d", sectionStats.collected, sectionStats.total))
-
+            
             if sectionStats.collected >= sectionStats.total and sectionStats.total > 0 then
                 tab.checkmark:Show()
             end
         end
         tab.section = v
         tab.content = MCLcore.Frames:createContentFrame(MCL_mainFrame.ScrollChild, v.name, v.icon)
-
+        
         if v.mounts then
             local cats = v.mounts.categories or v.mounts
             if v.name == "Trading Post" then
@@ -1372,7 +1630,7 @@ function MCL_frames:SetTabs()
         tab:SetFrameLevel(100)
         tab:Show()
         table.insert(tabFrame.tabs, tab)
-
+        
         if MCLcore.MCL_MF_Nav then
             table.insert(MCLcore.MCL_MF_Nav.tabs, tab)
         end
@@ -1380,17 +1638,17 @@ function MCL_frames:SetTabs()
         tabIndex = tabIndex + 1
         navYOffset = navYOffset - NAV.stride
     end
-
+    
     if pinnedSection then
         local tab = CreateFrame("Button", nil, tabFrame, "BackdropTemplate")
-        tab:SetSize(nav_width + 8, NAV.itemH)
+        tab:SetSize(nav_width + 8, NAV.itemH)  
         tab:SetPoint("TOPLEFT", tabFrame, "TOPLEFT", 1, navYOffset)
-        StyleNavButton(tab, false)
+        StyleNavButton(tab, false)  
         tab.text = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         tab.text:SetPoint("LEFT", 10, 0)
         local pinnedLabel = L[pinnedSection.name] or pinnedSection.name
         tab.text:SetText(pinnedLabel)
-
+        
         tab.checkmark = tab:CreateTexture(nil, "OVERLAY")
         tab.checkmark:SetSize(12, 12)
         tab.checkmark:SetPoint("RIGHT", tab, "RIGHT", -6, 0)
@@ -1399,6 +1657,7 @@ function MCL_frames:SetTabs()
         tab.checkmark:SetVertexColor(unpack(COLORS.STATUS_HIGH))
         tab.checkmark:Hide()
 
+        
         tab.countText = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         tab.countText:SetPoint("RIGHT", tab.checkmark, "LEFT", -2, 0)
         tab.countText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
@@ -1408,30 +1667,34 @@ function MCL_frames:SetTabs()
         end
         tab.section = pinnedSection
         tab.content = MCLcore.Frames:createContentFrame(MCL_mainFrame.ScrollChild, pinnedSection.name, pinnedSection.icon)
-
+                
+        
         MCLcore.pinnedFrame = tab.content
         MCLcore.pinnedTab = tab
-
+        
+        
+        
         if not MCL_PINNED then
             MCL_PINNED = {}
         end
-
+        
+        
         if MCLcore.Function and MCLcore.Function.CleanupInvalidPinnedMounts then
             MCLcore.Function:CleanupInvalidPinnedMounts()
         end
-
+        
         if MCL_PINNED and next(MCL_PINNED) then
-
+            
             if MCLcore.mountFrames[1] then
                 MCLcore.mountFrames[1] = {}
             end
-
+            
             if MCLcore.Function and MCLcore.Function.CreateMountsForCategory then
                 local overflow, mountFrame = MCLcore.Function:CreateMountsForCategory(MCL_PINNED, MCLcore.pinnedFrame, 30, MCLcore.pinnedTab, true, true)
                 MCLcore.mountFrames[1] = mountFrame
             end
         end
-
+        
         tab.content:Hide()
         tab:SetScript("OnClick", function(self)
             SelectTab(self)
@@ -1441,7 +1704,7 @@ function MCL_frames:SetTabs()
         tab:SetFrameLevel(100)
         tab:Show()
         table.insert(tabFrame.tabs, tab)
-
+        
         if MCLcore.MCL_MF_Nav then
             table.insert(MCLcore.MCL_MF_Nav.tabs, tab)
         end
@@ -1450,6 +1713,7 @@ function MCL_frames:SetTabs()
         navYOffset = navYOffset - NAV.stride
     end
 
+    
     if hiddenSection and MCL_SETTINGS and MCL_SETTINGS.enableHiddenMounts then
         local tab = CreateFrame("Button", nil, tabFrame, "BackdropTemplate")
         tab:SetSize(nav_width + 8, NAV.itemH)
@@ -1476,6 +1740,7 @@ function MCL_frames:SetTabs()
         tab.section = hiddenSection
         tab.content = MCLcore.Frames:createContentFrame(MCL_mainFrame.ScrollChild, hiddenSection.name, hiddenSection.icon)
 
+        
         MCLcore.hiddenFrame = tab.content
         MCLcore.hiddenTab = tab
 
@@ -1509,11 +1774,12 @@ function MCL_frames:SetTabs()
         navYOffset = navYOffset - NAV.stride
     end
 
+    
     do
         local tab = CreateFrame("Button", nil, tabFrame, "BackdropTemplate")
-        tab:SetSize(nav_width + 8, NAV.itemH)
+        tab:SetSize(nav_width + 8, NAV.itemH)  
         tab:SetPoint("TOPLEFT", tabFrame, "TOPLEFT", 1, navYOffset)
-        StyleNavButton(tab, false)
+        StyleNavButton(tab, false)  
         tab.text = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         tab.text:SetPoint("LEFT", 10, 0)
         tab.text:SetText(L["Settings"])
@@ -1528,7 +1794,7 @@ function MCL_frames:SetTabs()
         tab:SetFrameLevel(100)
         tab:Show()
         table.insert(tabFrame.tabs, tab)
-
+        
         if MCLcore.MCL_MF_Nav then
             table.insert(MCLcore.MCL_MF_Nav.tabs, tab)
         end
@@ -1537,6 +1803,7 @@ function MCL_frames:SetTabs()
         navYOffset = navYOffset - NAV.stride
     end
 
+    
     do
         local tab = CreateFrame("Button", nil, tabFrame, "BackdropTemplate")
         local aboutText = L["About"]
@@ -1564,14 +1831,20 @@ function MCL_frames:SetTabs()
         tabIndex = tabIndex + 1
         navYOffset = navYOffset - NAV.stride
     end
-
+    
+    
+    
+    
+    
+    
     local labelSize = (NAV.itemH <= 24) and C.TYPE.CAPTION or C.TYPE.BODY
     for _, t in ipairs(tabFrame.tabs) do
         if t.text then ApplyType(t.text, labelSize) end
         if t.countText then ApplyType(t.countText, C.TYPE.CAPTION) end
         if not t.__mclHoverWired then
             t.__mclHoverWired = true
-
+            
+            
             StyleNavButton(t, t.icon ~= nil)
             t:HookScript("OnEnter", function(self)
                 if MCLcore.currentlySelectedTab ~= self then
@@ -1588,6 +1861,7 @@ function MCL_frames:SetTabs()
 
     MCLcore.rebuilding = nil
 
+    
     if selectedTab then
         SelectTab(selectedTab)
     elseif tabFrame.tabs[1] then
@@ -1596,16 +1870,19 @@ function MCL_frames:SetTabs()
     return MCLcore.sectionFrames, #tabFrame.tabs
 end
 
+
 function MCL_frames:createNavFrame(relativeFrame, title)
     local frame = CreateFrame("Frame", "Nav", relativeFrame, "BackdropTemplate");
     frame:SetWidth(nav_width + 10)
-
+    
+    
     local _, currentHeight = MCL_frames:GetCurrentFrameDimensions()
     frame:SetHeight(currentHeight)
-
+    
     frame:ClearAllPoints()
     frame:SetPoint("TOPRIGHT", relativeFrame, "TOPLEFT", 1, 0)
-
+    
+    
     if frame.SetBackdrop then
         frame:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -1615,12 +1892,15 @@ function MCL_frames:createNavFrame(relativeFrame, title)
         frame:SetBackdropColor(Surface("SURFACE_0"))
         frame:SetBackdropBorderColor(unpack(COLORS.BORDER_STRONG))
     end
-
+    
+    
     frame.headerBar = CreateFrame("Frame", nil, frame, "BackdropTemplate")
     frame.headerBar:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-    frame.headerBar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 1, 0)
+    frame.headerBar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 1, 0)  
     frame.headerBar:SetHeight(34)
-
+    
+    
+    
     frame.headerBar:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -1628,20 +1908,22 @@ function MCL_frames:createNavFrame(relativeFrame, title)
     })
     frame.headerBar:SetBackdropColor(Surface("CHROME_BAR"))
     frame.headerBar:SetBackdropBorderColor(unpack(COLORS.BORDER_STRONG))
-    frame.headerBar:SetFrameLevel(frame:GetFrameLevel() + 5)
-
+    frame.headerBar:SetFrameLevel(frame:GetFrameLevel() + 5)  
+    
     frame.title = frame.headerBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     frame.title:SetPoint("CENTER", frame.headerBar, "CENTER", 0, 0)
     frame.title:SetText(title or "")
     frame.title:SetTextColor(unpack(COLORS.ACCENT))
     ApplyType(frame.title, C.TYPE.HEADING, true)
-
+    
+    
     frame.titleAccent = frame.headerBar:CreateTexture(nil, "OVERLAY")
     frame.titleAccent:SetHeight(1)
     frame.titleAccent:SetPoint("BOTTOMLEFT", frame.headerBar, "BOTTOMLEFT", 0, 0)
     frame.titleAccent:SetPoint("BOTTOMRIGHT", frame.headerBar, "BOTTOMRIGHT", 0, 0)
     frame.titleAccent:SetColorTexture(unpack(COLORS.ACCENT_RULE))
-
+    
+    
     frame.searchContainer = CreateFrame("Frame", nil, frame, "BackdropTemplate")
     frame.searchContainer:SetHeight(26)
     frame.searchContainer:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -38)
@@ -1655,12 +1937,14 @@ function MCL_frames:createNavFrame(relativeFrame, title)
     frame.searchContainer:SetBackdropColor(unpack(COLORS.SURFACE_3))
     frame.searchContainer:SetBackdropBorderColor(unpack(COLORS.BORDER_DEFAULT))
 
+    
     frame.searchIcon = frame.searchContainer:CreateTexture(nil, "OVERLAY")
     frame.searchIcon:SetSize(14, 14)
     frame.searchIcon:SetPoint("LEFT", frame.searchContainer, "LEFT", 6, 0)
     frame.searchIcon:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
     frame.searchIcon:SetVertexColor(unpack(COLORS.TEXT_MUTED))
 
+    
     frame.searchBox = CreateFrame("EditBox", nil, frame.searchContainer)
     frame.searchBox:SetHeight(20)
     frame.searchBox:SetPoint("LEFT", frame.searchIcon, "RIGHT", 3, 0)
@@ -1672,7 +1956,7 @@ function MCL_frames:createNavFrame(relativeFrame, title)
     frame.searchBox:EnableMouse(true)
     frame.searchBox:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
-
+        
         if self.searchTimer then
             self.searchTimer:Cancel()
             self.searchTimer = nil
@@ -1692,7 +1976,7 @@ function MCL_frames:createNavFrame(relativeFrame, title)
     frame.searchBox:SetScript("OnTextChanged", function(self, userInput)
         if userInput then
             local text = self:GetText()
-
+            
             if self.searchTimer then
                 self.searchTimer:Cancel()
                 self.searchTimer = nil
@@ -1703,23 +1987,25 @@ function MCL_frames:createNavFrame(relativeFrame, title)
                 MCLcore.Search.searchResults = {}
                 if frame.searchPlaceholder then frame.searchPlaceholder:Show() end
             elseif #text >= 2 then
-
+                
                 self.searchTimer = C_Timer.NewTimer(0.3, function()
                     self.searchTimer = nil
                     MCLcore.Search:PerformSearch(text)
                 end)
             else
-
+                
                 MCLcore.Search:HideSearchDropdown()
             end
         end
     end)
 
+    
     frame.searchPlaceholder = frame.searchContainer:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     frame.searchPlaceholder:SetPoint("LEFT", frame.searchIcon, "RIGHT", 5, 0)
     frame.searchPlaceholder:SetText(L["Search mounts..."])
     frame.searchPlaceholder:SetTextColor(unpack(COLORS.TEXT_DISABLED))
 
+    
     frame.searchBox:SetScript("OnEditFocusGained", function(self)
         frame.searchPlaceholder:Hide()
         MCLcore.Anim:BorderColor(frame.searchContainer, COLORS.BORDER_ACCENT, 0.12)
@@ -1732,12 +2018,15 @@ function MCL_frames:createNavFrame(relativeFrame, title)
         MCLcore.Anim:BorderColor(frame.searchContainer, COLORS.BORDER_DEFAULT, 0.16, "inOutQuad")
         MCLcore.Anim:VertexColor(frame.searchIcon, COLORS.TEXT_MUTED, 0.16, "inOutQuad")
     end)
-
+    
+    
     frame.clearButton = CreateFrame("Button", nil, frame.searchContainer)
     frame.clearButton:SetSize(16, 16)
     frame.clearButton:SetPoint("RIGHT", frame.searchContainer, "RIGHT", -3, 0)
     frame.clearButton:SetNormalTexture("Interface\\FriendsFrame\\ClearBroadcastIcon")
-
+    
+    
+    
     local clearTex = frame.clearButton:GetNormalTexture()
     if clearTex then
         clearTex:SetDesaturated(true)
@@ -1759,23 +2048,39 @@ function MCL_frames:createNavFrame(relativeFrame, title)
         MCLcore.Anim:VertexColor(self:GetNormalTexture(), COLORS.TEXT_MUTED, 0.16, "inOutQuad")
         GameTooltip:Hide()
     end)
-
+    
+    
     frame:SetFrameStrata("HIGH")
     frame:Show()
-
+    
     return frame;
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function MCL_frames:createContentFrame(relativeFrame, title, sectionIcon)
-
+    
     local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
-    local availableWidth = currentWidth - 40
-
+    local availableWidth = currentWidth - 40  
+    
     local frame = CreateFrame("Frame", nil, relativeFrame, "BackdropTemplate")
-    frame:SetWidth(availableWidth)
-    frame:SetHeight(50)
-    frame:SetPoint("TOPLEFT", relativeFrame, "TOPLEFT", 10, 0)
-
+    frame:SetWidth(availableWidth)  
+    frame:SetHeight(50)  
+    frame:SetPoint("TOPLEFT", relativeFrame, "TOPLEFT", 10, 0)  
+    
+    
     if title == "Search Results" then
         frame:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -1785,32 +2090,35 @@ function MCL_frames:createContentFrame(relativeFrame, title, sectionIcon)
         frame:SetBackdropColor(Surface("SURFACE_2"))
         frame:SetBackdropBorderColor(unpack(COLORS.BORDER_SUBTLE))
     else
-        frame:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))
+        frame:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))  
     end
-
+    
+    
     local titleAnchorX = 0
     if sectionIcon then
-        titleAnchorX = 24
+        titleAnchorX = 24  
     end
-
+    
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", titleAnchorX, -10)
-    frame.title:SetText(L[title])
+    frame.title:SetText(L[title]) 
     frame.title:SetTextColor(unpack(COLORS.ACCENT))
     ApplyType(frame.title, C.TYPE.DISPLAY, true)
-
+    
+    
     if sectionIcon then
         frame.sectionIcon = frame:CreateTexture(nil, "ARTWORK")
         frame.sectionIcon:SetSize(20, 20)
         frame.sectionIcon:SetPoint("RIGHT", frame.title, "LEFT", -4, 0)
         frame.sectionIcon:SetTexture(sectionIcon)
     end
-    frame.name = title
+    frame.name = title 
 
+    
     if title == "Pinned" or title == "Hidden" then
         local instructionsFrame = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-        instructionsFrame:SetSize(availableWidth - 30, 20)
-        instructionsFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 10, -30)
+        instructionsFrame:SetSize(availableWidth - 30, 20)  
+        instructionsFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 10, -30)  
         instructionsFrame:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",
             edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -1818,21 +2126,33 @@ function MCL_frames:createContentFrame(relativeFrame, title, sectionIcon)
         })
         instructionsFrame:SetBackdropColor(Surface("SURFACE_2", 0.7))
         instructionsFrame:SetBackdropBorderColor(unpack(COLORS.ACCENT_RULE))
-
+        
+        
         local instructionsText = instructionsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         instructionsText:SetPoint("LEFT", instructionsFrame, "LEFT", 10, 0)
-
+        
         instructionsText:SetText(title == "Hidden" and L["Hide Instructions Text"] or L["Pin Instructions Text"])
         instructionsText:SetTextColor(unpack(COLORS.TEXT_BODY))
-
-        frame:SetHeight(85)
+        
+        
+        frame:SetHeight(85)  
     end
 
+    
+    
+    
+    
+    
+    
+    
+
+    
     if title ~= "Overview" and title ~= "Pinned" and title ~= "Settings" then
         if not MCL_SETTINGS.mountSortMode then
             MCL_SETTINGS.mountSortMode = "default"
         end
 
+        
         local sortLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         sortLabel:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -15, -10)
         sortLabel:SetText(L["Sort:"])
@@ -1851,7 +2171,7 @@ function MCL_frames:createContentFrame(relativeFrame, title, sectionIcon)
 
         sortBtn.text = sortBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         sortBtn.text:SetPoint("CENTER")
-
+        
         local currentLabel = "Default"
         for _, m in ipairs(SORT_MODES) do
             if m.key == MCL_SETTINGS.mountSortMode then
@@ -1869,7 +2189,7 @@ function MCL_frames:createContentFrame(relativeFrame, title, sectionIcon)
             NavGlide(self, "normal")
         end)
         sortBtn:SetScript("OnClick", function(self)
-
+            
             local curIdx = 1
             for i, m in ipairs(SORT_MODES) do
                 if m.key == MCL_SETTINGS.mountSortMode then
@@ -1880,7 +2200,7 @@ function MCL_frames:createContentFrame(relativeFrame, title, sectionIcon)
             curIdx = (curIdx % #SORT_MODES) + 1
             MCL_SETTINGS.mountSortMode = SORT_MODES[curIdx].key
             self.text:SetText(SORT_MODES[curIdx].label)
-
+            
             C_Timer.After(0.05, function()
                 if MCLcore.Frames and MCLcore.Frames.RefreshLayout then
                     MCLcore.Frames:RefreshLayout()
@@ -1888,6 +2208,7 @@ function MCL_frames:createContentFrame(relativeFrame, title, sectionIcon)
             end)
         end)
 
+        
         local filterBtn = CreateFrame("Button", nil, frame, "BackdropTemplate")
         filterBtn:SetSize(130, 20)
         filterBtn:SetPoint("RIGHT", sortBtn, "LEFT", -12, 0)
@@ -1949,6 +2270,10 @@ function MCL_frames:createContentFrame(relativeFrame, title, sectionIcon)
     return frame
 end
 
+
+
+
+
 function MCL_frames:createZoneDropsFrame(relativeFrame)
     local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
     local availableWidth   = currentWidth - 40
@@ -1960,27 +2285,33 @@ function MCL_frames:createZoneDropsFrame(relativeFrame)
     frame:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))
     frame.name = "Current Zone"
 
+    
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", 24, -10)
     frame.title:SetText(L["Current Zone"])
     frame.title:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
 
+    
     frame.mapIcon = frame:CreateTexture(nil, "ARTWORK")
     frame.mapIcon:SetSize(20, 20)
     frame.mapIcon:SetPoint("RIGHT", frame.title, "LEFT", -4, 0)
     frame.mapIcon:SetTexture("Interface\\Minimap\\Tracking\\None")
 
+    
     frame.zoneLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.zoneLabel:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -4)
     frame.zoneLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
 
+    
     frame.mountContainer = CreateFrame("Frame", nil, frame)
     frame.mountContainer:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -55)
     frame.mountContainer:SetWidth(availableWidth)
-    frame.mountContainer:SetHeight(1)
+    frame.mountContainer:SetHeight(1) 
 
+    
     MCLcore._zoneDropsFrame = frame
 
+    
     local zoneWatcher = CreateFrame("Frame")
     zoneWatcher:RegisterEvent("ZONE_CHANGED_NEW_AREA")
     zoneWatcher:RegisterEvent("ZONE_CHANGED")
@@ -1994,12 +2325,15 @@ function MCL_frames:createZoneDropsFrame(relativeFrame)
     return frame
 end
 
+
+
+
 function MCL_frames:RefreshZoneDrops()
     local frame = MCLcore._zoneDropsFrame
     if not frame then return end
 
     local container = frame.mountContainer
-
+    
     if container.rows then
         for _, row in ipairs(container.rows) do
             row:Hide()
@@ -2008,22 +2342,24 @@ function MCL_frames:RefreshZoneDrops()
     end
     container.rows = {}
 
+    
     local mapID = C_Map.GetBestMapForUnit("player")
     local mapInfo = mapID and C_Map.GetMapInfo(mapID)
     local zoneName = mapInfo and mapInfo.name or "Unknown"
     frame.zoneLabel:SetText(zoneName)
 
+    
     local guideZones = MCL_GUIDE and MCL_GUIDE.zoneMounts
     local spellIds = guideZones and guideZones[mapID]
     if not spellIds or #spellIds == 0 then
-
+        
         if mapInfo and mapInfo.parentMapID and mapInfo.parentMapID > 0 then
             spellIds = guideZones and guideZones[mapInfo.parentMapID]
         end
     end
 
     if not spellIds or #spellIds == 0 then
-
+        
         local noData = container:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         noData:SetPoint("TOPLEFT", container, "TOPLEFT", 15, 0)
         noData:SetText(L["No drop mounts found for this zone."])
@@ -2036,6 +2372,7 @@ function MCL_frames:RefreshZoneDrops()
         return
     end
 
+    
     local guideLookup = MCL_GUIDE and MCL_GUIDE.mountLookup or {}
     local sorted = {}
     for _, sid in ipairs(spellIds) do
@@ -2057,11 +2394,11 @@ function MCL_frames:RefreshZoneDrops()
     for _, info in ipairs(sorted) do
         local mountID = info.mountID
         if not mountID then
-
+            
         else
             local mountName, spellID, icon, _, _, _, _, _, _, _, isCollected = C_MountJournal.GetMountInfoByID(mountID)
             if mountName then
-
+                
                 local show = true
                 if MCL_SETTINGS.hideCollectedMounts and isCollected then
                     show = false
@@ -2091,6 +2428,7 @@ function MCL_frames:RefreshZoneDrops()
                         row:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUBTLE))
                     end
 
+                    
                     row.icon = row:CreateTexture(nil, "ARTWORK")
                     row.icon:SetSize(32, 32)
                     row.icon:SetPoint("LEFT", row, "LEFT", 6, 0)
@@ -2099,6 +2437,7 @@ function MCL_frames:RefreshZoneDrops()
                         row.icon:SetVertexColor(MCL_SHADE("TINT_DIM", 0.9))
                     end
 
+                    
                     if isCollected then
                         row.check = row:CreateTexture(nil, "OVERLAY")
                         row.check:SetSize(14, 14)
@@ -2108,6 +2447,7 @@ function MCL_frames:RefreshZoneDrops()
                         row.check:SetVertexColor(unpack(COLORS.STATUS_HIGH))
                     end
 
+                    
                     row.nameText = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
                     row.nameText:SetPoint("LEFT", row.icon, "RIGHT", 8, 4)
                     row.nameText:SetText(mountName)
@@ -2117,12 +2457,14 @@ function MCL_frames:RefreshZoneDrops()
                         row.nameText:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
                     end
 
+                    
                     row.sourceText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
                     row.sourceText:SetPoint("TOPLEFT", row.nameText, "BOTTOMLEFT", 0, -1)
                     local methodText = (MCL_GUIDE and MCL_GUIDE.GetMethodText) and MCL_GUIDE:GetMethodText(info.method) or info.method or "Unknown"
                     row.sourceText:SetText(methodText)
                     row.sourceText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
 
+                    
                     if info.chance and info.chance > 0 then
                         local pct = 100 / info.chance
                         local r, g, b
@@ -2142,6 +2484,7 @@ function MCL_frames:RefreshZoneDrops()
                         row.chanceText:SetTextColor(r, g, b, 1)
                     end
 
+                    
                     local npcName = info.lockBossName or (info.coords and info.coords[1] and info.coords[1].n)
                     if npcName then
                         row.npcText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -2150,6 +2493,7 @@ function MCL_frames:RefreshZoneDrops()
                         row.npcText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
                     end
 
+                    
                     if info.coords then
                         local bestCoord
                         for _, c in ipairs(info.coords) do
@@ -2172,16 +2516,17 @@ function MCL_frames:RefreshZoneDrops()
                         end
                     end
 
+                    
                     row:SetScript("OnEnter", function(self)
                         self:SetBackdropColor(unpack(MCL_COLORS.SURFACE_HOVER))
                         self:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT))
-
+                        
                         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                         if spellID then
                             GameTooltip:SetSpellByID(spellID)
                         end
                         GameTooltip:Show()
-
+                        
                         if MCLcore and MCLcore.MountCard and MCL_SETTINGS.enableMountCardHover then
                             local mountData = {
                                 mountID = mountID,
@@ -2230,16 +2575,21 @@ function MCL_frames:RefreshZoneDrops()
         end
     end
 
+    
     local totalInZone = uncollectedCount + collectedCount
     if totalInZone > 0 then
         frame.zoneLabel:SetText(string.format("%s  —  %d/%d " .. (L["collected"]),
             zoneName, collectedCount, totalInZone))
     end
 
+    
     local totalHeight = math.abs(yOffset) + 70
     frame:SetHeight(math.max(totalHeight, 100))
     container:SetHeight(math.abs(yOffset) + 10)
 end
+
+
+
 
 function MCL_frames:createRepFilterFrame(relativeFrame)
     local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
@@ -2252,20 +2602,24 @@ function MCL_frames:createRepFilterFrame(relativeFrame)
     frame:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))
     frame.name = "Reputation"
 
+    
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", 24, -10)
     frame.title:SetText(L["Reputation Mounts"])
     frame.title:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
 
+    
     frame.repIcon = frame:CreateTexture(nil, "ARTWORK")
     frame.repIcon:SetSize(20, 20)
     frame.repIcon:SetPoint("RIGHT", frame.title, "LEFT", -4, 0)
     frame.repIcon:SetTexture("Interface\\Icons\\Achievement_Reputation_08")
 
+    
     frame.subLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.subLabel:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -4)
     frame.subLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
 
+    
     frame.canAfford = false
     frame.affordCheck = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
     frame.affordCheck:SetSize(24, 24)
@@ -2287,6 +2641,7 @@ function MCL_frames:createRepFilterFrame(relativeFrame)
     end)
     frame.affordCheck:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    
     frame.mountContainer = CreateFrame("Frame", nil, frame)
     frame.mountContainer:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -55)
     frame.mountContainer:SetWidth(availableWidth)
@@ -2296,12 +2651,16 @@ function MCL_frames:createRepFilterFrame(relativeFrame)
     return frame
 end
 
+
+
+
+
 function MCL_frames:RefreshRepFilter()
     local frame = MCLcore._repFilterFrame
     if not frame then return end
 
     local container = frame.mountContainer
-
+    
     if container.rows then
         for _, row in ipairs(container.rows) do
             row:Hide()
@@ -2310,13 +2669,14 @@ function MCL_frames:RefreshRepFilter()
         end
     end
     container.rows = {}
-
+    
     if container._noDataText then
         container._noDataText:Hide()
         container._noDataText:SetText("")
         container._noDataText = nil
     end
 
+    
     if not MCL_GUIDE_REP_DATA then
         local noData = container:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         noData:SetPoint("TOPLEFT", container, "TOPLEFT", 15, 0)
@@ -2330,6 +2690,7 @@ function MCL_frames:RefreshRepFilter()
         return
     end
 
+    
     local STANDING_IDS = {
         Hated = 1, Hostile = 2, Unfriendly = 3, Neutral = 4,
         Friendly = 5, Honored = 6, Revered = 7, Exalted = 8,
@@ -2339,6 +2700,7 @@ function MCL_frames:RefreshRepFilter()
         [5]="Friendly",[6]="Honored",[7]="Revered",[8]="Exalted",
     }
 
+    
     local function GetRepStatus(repInfo)
         if not repInfo or not repInfo.factionId then return nil end
         local result = {
@@ -2384,9 +2746,10 @@ function MCL_frames:RefreshRepFilter()
         return result
     end
 
+    
     local function CanAffordMount(spellId)
         local costs = MCL_GUIDE_CURRENCY_DATA and MCL_GUIDE_CURRENCY_DATA[spellId]
-
+        
         if not costs and MCL_GUIDE_DATA and MCL_GUIDE_DATA.mounts and MCL_GUIDE_DATA.mounts[spellId] then
             local itemId = MCL_GUIDE_DATA.mounts[spellId].itemId
             if itemId then
@@ -2399,11 +2762,11 @@ function MCL_frames:RefreshRepFilter()
                 costs = MCL_GUIDE_CURRENCY_DATA[guideEntry.itemId]
             end
         end
-        if not costs then return true end
+        if not costs then return true end  
         for _, cost in ipairs(costs) do
             if cost.type == "gold" then
                 local playerGold = GetMoney() or 0
-                local needed = (cost.amount or 0) * 10000
+                local needed = (cost.amount or 0) * 10000  
                 if playerGold < needed then return false end
             elseif cost.type == "currency" then
                 if C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo then
@@ -2422,6 +2785,7 @@ function MCL_frames:RefreshRepFilter()
         return true
     end
 
+    
     local mounts = {}
     local playerFaction = UnitFactionGroup("player")
     for spellId, repInfo in pairs(MCL_GUIDE_REP_DATA) do
@@ -2438,7 +2802,7 @@ function MCL_frames:RefreshRepFilter()
                 if show then
                     local repStatus = GetRepStatus(repInfo)
                     local isMet = repStatus and repStatus.isMet or false
-
+                    
                     if isMet and not isCollected then
                         table.insert(mounts, {
                             spellId     = spellId,
@@ -2458,6 +2822,7 @@ function MCL_frames:RefreshRepFilter()
         end
     end
 
+    
     table.sort(mounts, function(a, b)
         if a.factionName ~= b.factionName then
             return a.factionName < b.factionName
@@ -2472,11 +2837,11 @@ function MCL_frames:RefreshRepFilter()
     local lastFaction = nil
 
     for _, m in ipairs(mounts) do
-
+        
         if frame.canAfford and not m.canAfford then
-
+            
         else
-
+            
             if m.factionName ~= lastFaction then
                 lastFaction = m.factionName
                 local header = CreateFrame("Frame", nil, container)
@@ -2499,6 +2864,7 @@ function MCL_frames:RefreshRepFilter()
                 yOffset = yOffset - 30
             end
 
+            
             local row = CreateFrame("Button", nil, container, "BackdropTemplate")
             row:SetSize(rowWidth, 44)
             row:SetPoint("TOPLEFT", container, "TOPLEFT", 10, yOffset)
@@ -2510,17 +2876,20 @@ function MCL_frames:RefreshRepFilter()
             row:SetBackdropColor(MCL_SHADE("SURFACE_WINDOW", 0.8))
             row:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUBTLE))
 
+            
             row.icon = row:CreateTexture(nil, "ARTWORK")
             row.icon:SetSize(32, 32)
             row.icon:SetPoint("LEFT", row, "LEFT", 6, 0)
             row.icon:SetTexture(m.icon)
             row.icon:SetVertexColor(MCL_SHADE("TINT_DIM", 0.9))
 
+            
             row.nameText = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
             row.nameText:SetPoint("LEFT", row.icon, "RIGHT", 8, 4)
             row.nameText:SetText(m.mountName)
             row.nameText:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
 
+            
             local reqLabel
             if m.isRenown then
                 reqLabel = L["Renown"] .. " " .. (m.repInfo.level or "?")
@@ -2532,6 +2901,7 @@ function MCL_frames:RefreshRepFilter()
             row.reqText:SetText(m.factionName .. " — " .. reqLabel)
             row.reqText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
 
+            
             local costs = MCL_GUIDE_CURRENCY_DATA and MCL_GUIDE_CURRENCY_DATA[m.spellId]
             if costs then
                 local costParts = {}
@@ -2561,6 +2931,7 @@ function MCL_frames:RefreshRepFilter()
                 end
             end
 
+            
             local spellId = m.spellId
             local mountID = m.mountID
             local mountName = m.mountName
@@ -2600,6 +2971,7 @@ function MCL_frames:RefreshRepFilter()
         end
     end
 
+    
     local totalUnlocked = #mounts
     frame.subLabel:SetText(string.format(L["%d unlocked uncollected"], totalUnlocked) ..
         (frame.canAfford and string.format("  —  " .. L["%d affordable"], shownCount) or ""))
@@ -2619,10 +2991,14 @@ function MCL_frames:RefreshRepFilter()
         table.insert(container.rows, dummyRow)
     end
 
+    
     local totalHeight = math.abs(yOffset) + 70
     frame:SetHeight(math.max(totalHeight, 100))
     container:SetHeight(math.abs(yOffset) + 10)
 end
+
+
+
 
 function MCL_frames:createAboutFrame(relativeFrame)
     local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
@@ -2635,6 +3011,7 @@ function MCL_frames:createAboutFrame(relativeFrame)
     frame:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))
     frame.name = "About"
 
+    
     local function createCard(parent, title, yOffset, height)
         local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
         card:SetWidth(availableWidth)
@@ -2669,6 +3046,7 @@ function MCL_frames:createAboutFrame(relativeFrame)
         return card
     end
 
+    
     local function createLinkRow(parent, yOff, label, url)
         local row = CreateFrame("Frame", nil, parent)
         row:SetHeight(22)
@@ -2708,6 +3086,7 @@ function MCL_frames:createAboutFrame(relativeFrame)
 
     local yOffset = -10
 
+    
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", 24, yOffset)
     frame.title:SetText(L["About MCL"])
@@ -2718,6 +3097,7 @@ function MCL_frames:createAboutFrame(relativeFrame)
     frame.aboutIcon:SetPoint("RIGHT", frame.title, "LEFT", -4, 0)
     frame.aboutIcon:SetTexture("Interface\\AddOns\\MCL\\mcl-logo-32")
 
+    
     local versionText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     versionText:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -4)
     versionText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
@@ -2726,6 +3106,9 @@ function MCL_frames:createAboutFrame(relativeFrame)
 
     yOffset = -50
 
+    
+    
+    
     local disclaimerCard = createCard(frame, L["Data Disclaimer"], yOffset, 150)
 
     local disclaimerText = L["DATA_DISCLAIMER"]
@@ -2754,6 +3137,9 @@ function MCL_frames:createAboutFrame(relativeFrame)
     disclaimerCard:SetHeight(math.abs(textY) + 10)
     yOffset = yOffset - disclaimerCard:GetHeight() - 12
 
+    
+    
+    
     local helpCard = createCard(frame, L["Help Improve MCL"], yOffset, 180)
 
     local helpText = L["HELP_IMPROVE_BODY"]
@@ -2781,9 +3167,11 @@ function MCL_frames:createAboutFrame(relativeFrame)
 
     textY = textY - 8
 
+    
     createLinkRow(helpCard, textY, "|cFF5865F2\226\151\143|r  Discord:", "https://discord.gg/ak2gma8enk")
     textY = textY - 26
 
+    
     createLinkRow(helpCard, textY, "|cFFF16436\226\151\143|r  CurseForge:", "https://www.curseforge.com/wow/addons/mount-collection-log-mcl")
     textY = textY - 26
 
@@ -2792,6 +3180,9 @@ function MCL_frames:createAboutFrame(relativeFrame)
     helpCard:SetHeight(math.abs(textY) + 10)
     yOffset = yOffset - helpCard:GetHeight() - 12
 
+    
+    
+    
     local creditsCard = createCard(frame, L["Credits"], yOffset, 100)
 
     local creditsText = L["CREDITS_BODY"]
@@ -2820,33 +3211,40 @@ function MCL_frames:createAboutFrame(relativeFrame)
     creditsCard:SetHeight(math.abs(textY) + 10)
     yOffset = yOffset - creditsCard:GetHeight() - 12
 
+    
     frame:SetHeight(math.abs(yOffset) + 20)
 
     return frame
 end
 
+
 function MCL_frames:createSettingsFrame(relativeFrame)
-
+    
     local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
-    local availableWidth = currentWidth - 40
-
+    local availableWidth = currentWidth - 40  
+    
     local frame = CreateFrame("Frame", nil, relativeFrame, "BackdropTemplate")
     frame:SetWidth(availableWidth)
     frame:SetHeight(750)
     frame:SetPoint("TOPLEFT", relativeFrame, "TOPLEFT", 10, 0)
     frame:SetBackdropColor(unpack(MCL_COLORS.TRANSPARENT))
-
+    
+    
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", 24, -10)
     frame.title:SetText(L["Settings"])
     frame.title:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
     frame.name = "Settings"
-
+    
+    
     frame.sectionIcon = frame:CreateTexture(nil, "ARTWORK")
     frame.sectionIcon:SetSize(20, 20)
     frame.sectionIcon:SetPoint("RIGHT", frame.title, "LEFT", -4, 0)
     frame.sectionIcon:SetTexture("Interface\\AddOns\\MCL\\icons\\settings.blp")
-
+    
+    
+    
+    
     local function createCard(parent, title, yOffset, height)
         local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
         card:SetWidth(availableWidth)
@@ -2859,45 +3257,51 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         })
         card:SetBackdropColor(MCL_SHADE("SURFACE_SUNKEN", 0.9))
         card:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUBTLE))
-
+        
+        
         local header = CreateFrame("Frame", nil, card, "BackdropTemplate")
         header:SetPoint("TOPLEFT", card, "TOPLEFT", 1, -1)
         header:SetPoint("TOPRIGHT", card, "TOPRIGHT", -1, -1)
         header:SetHeight(26)
         header:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
         header:SetBackdropColor(unpack(MCL_COLORS.SURFACE_WINDOW))
-
+        
         local headerText = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         headerText:SetPoint("LEFT", header, "LEFT", 10, 0)
         headerText:SetText(title)
         headerText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
+        
+        
         local accent = card:CreateTexture(nil, "ARTWORK")
         accent:SetHeight(1)
         accent:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
         accent:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, 0)
         accent:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.3))
-
+        
         return card
     end
-
+    
+    
+    
+    
     local function styleCheckbox(checkbox)
         checkbox:SetNormalTexture("")
         checkbox:SetPushedTexture("")
         checkbox:SetHighlightTexture("")
         checkbox:SetCheckedTexture("")
-
+        
         local bg = checkbox:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
         bg:SetColorTexture(MCL_SHADE("SURFACE_WINDOW", 0.8))
-
+        
         local border = CreateFrame("Frame", nil, checkbox, "BackdropTemplate")
         border:SetPoint("TOPLEFT", -1, 1)
         border:SetPoint("BOTTOMRIGHT", 1, -1)
         border:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = MCL_PixelEdge(border) })
         border:SetBackdropBorderColor(MCL_SHADE("BORDER_DEFAULT", 1))
         checkbox.borderFrame = border
-
+        
+        
         local check = checkbox:CreateTexture(nil, "OVERLAY")
         check:SetSize(14, 14)
         check:SetPoint("CENTER")
@@ -2906,7 +3310,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         check:SetVertexColor(unpack(MCL_COLORS.TINT_ACCENT))
         check:Hide()
         checkbox.checkMark = check
-
+        
         local function updateVisuals()
             if checkbox:GetChecked() then
                 bg:SetColorTexture(unpack(MCL_COLORS.SURFACE_ACCENT_STRONG))
@@ -2918,7 +3322,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
                 check:Hide()
             end
         end
-
+        
         checkbox:SetScript("OnClick", function(self)
             updateVisuals()
             if self.originalOnClick then self.originalOnClick(self) end
@@ -2929,11 +3333,14 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         checkbox:SetScript("OnLeave", function(self)
             updateVisuals()
         end)
-
+        
         updateVisuals()
         return updateVisuals
     end
-
+    
+    
+    
+    
     local function styleSlider(slider, showInputBox, isPercentage)
         local thumb = slider:GetThumbTexture()
         if thumb then
@@ -2941,27 +3348,30 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             thumb:SetSize(12, 16)
             thumb:SetVertexColor(unpack(MCL_COLORS.TINT_ACCENT))
         end
-
+        
         slider:EnableMouse(true)
         slider:EnableMouseWheel(true)
-
+        
+        
         local trackBg = slider:CreateTexture(nil, "BACKGROUND")
         trackBg:SetColorTexture(unpack(MCL_COLORS.SURFACE_WINDOW))
         trackBg:SetHeight(4)
         trackBg:SetPoint("LEFT", slider, "LEFT", 10, 0)
         trackBg:SetPoint("RIGHT", slider, "RIGHT", -10, 0)
-
+        
+        
         local trackBorder = CreateFrame("Frame", nil, slider, "BackdropTemplate")
         trackBorder:SetPoint("TOPLEFT", trackBg, "TOPLEFT", -1, 1)
         trackBorder:SetPoint("BOTTOMRIGHT", trackBg, "BOTTOMRIGHT", 1, -1)
         trackBorder:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = MCL_PixelEdge(trackBorder) })
         trackBorder:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUBTLE))
-
+        
+        
         local progress = slider:CreateTexture(nil, "ARTWORK")
         progress:SetColorTexture(MCL_SHADE("SURFACE_ACCENT_STRONG", 0.8))
         progress:SetHeight(4)
         progress:SetPoint("LEFT", trackBg, "LEFT")
-
+        
         local function updateProgress()
             local value = slider:GetValue()
             local min, max = slider:GetMinMaxValues()
@@ -2972,7 +3382,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
                 progress:SetWidth(w)
             end
         end
-
+        
+        
         if showInputBox then
             local inputBox = CreateFrame("EditBox", nil, slider:GetParent(), "BackdropTemplate")
             inputBox:SetSize(50, 22)
@@ -2989,7 +3400,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             inputBox:SetJustifyH("CENTER")
             inputBox:SetAutoFocus(false)
             inputBox:SetNumeric(true)
-
+            
             local function getDisplayValue(v)
                 return isPercentage and tostring(math.floor(v * 100)) or tostring(math.floor(v))
             end
@@ -2998,7 +3409,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
                 if not n then return nil end
                 return isPercentage and n / 100 or n
             end
-
+            
             inputBox:SetText(getDisplayValue(slider:GetValue()))
             inputBox:SetScript("OnEnterPressed", function(self)
                 local sv = getSliderValue(self:GetText())
@@ -3015,15 +3426,16 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             inputBox:SetScript("OnEditFocusLost", function(self)
                 self:SetText(getDisplayValue(slider:GetValue()))
             end)
-
+            
+            
             inputBox:SetScript("OnEditFocusGained", function(self)
                 self:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT))
             end)
-
+            
             slider.inputBox = inputBox
             slider.getDisplayValue = getDisplayValue
         end
-
+        
         slider:SetScript("OnValueChanged", function(self, value)
             updateProgress()
             if self.inputBox and self.getDisplayValue then
@@ -3036,12 +3448,18 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             local mn, mx = self:GetMinMaxValues()
             self:SetValue(math.max(mn, math.min(mx, self:GetValue() + delta * step)))
         end)
-
+        
         updateProgress()
     end
-
+    
     local yPos = -45
 
+    
+    
+    
+    
+    
+    
     local styleCard = createCard(frame, L["Art Style"], yPos, 90)
 
     local styleNow = styleCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -3090,10 +3508,16 @@ function MCL_frames:createSettingsFrame(relativeFrame)
 
     yPos = yPos - 100
 
+    
+    
+    
+    
+    
     local displayCard = createCard(frame, L["Display Options"], yPos, 350)
-
+    
     local displayY = -34
-
+    
+    
     local hideCheck = CreateFrame("CheckButton", nil, displayCard)
     hideCheck:SetSize(18, 18)
     hideCheck:SetPoint("TOPLEFT", displayCard, "TOPLEFT", 12, displayY)
@@ -3105,7 +3529,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     hideLabel:SetText(L["Hide Collected Mounts"])
     hideLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     displayY = displayY - 30
-
+    
+    
     local unobtCheck = CreateFrame("CheckButton", nil, displayCard)
     unobtCheck:SetSize(18, 18)
     unobtCheck:SetPoint("TOPLEFT", displayCard, "TOPLEFT", 12, displayY)
@@ -3117,7 +3542,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     unobtLabel:SetText(L["Show Unobtainable Mounts"])
     unobtLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     displayY = displayY - 30
-
+    
+    
     local hoverCheck = CreateFrame("CheckButton", nil, displayCard)
     hoverCheck:SetSize(18, 18)
     hoverCheck:SetPoint("TOPLEFT", displayCard, "TOPLEFT", 12, displayY)
@@ -3130,13 +3556,18 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     hoverLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     displayY = displayY - 30
 
+    
+    
+    
+    
+    
     local animCheck = CreateFrame("CheckButton", nil, displayCard)
     animCheck:SetSize(18, 18)
     animCheck:SetPoint("TOPLEFT", displayCard, "TOPLEFT", 12, displayY)
     animCheck:SetChecked(not (MCL_SETTINGS.enableAnimations == false))
     animCheck.originalOnClick = function(self)
         MCL_SETTINGS.enableAnimations = self:GetChecked()
-
+        
         if not MCL_SETTINGS.enableAnimations and MCLcore.Anim then
             MCLcore.Anim:StopAll()
         end
@@ -3148,13 +3579,15 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     animLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     displayY = displayY - 30
 
+    
     local readyCheck = CreateFrame("CheckButton", nil, displayCard)
     readyCheck:SetSize(18, 18)
     readyCheck:SetPoint("TOPLEFT", displayCard, "TOPLEFT", 12, displayY)
     readyCheck:SetChecked(MCL_SETTINGS.showReadyToast and true or false)
     readyCheck.originalOnClick = function(self)
         MCL_SETTINGS.showReadyToast = self:GetChecked() and true or false
-
+        
+        
         if MCL_SETTINGS.showReadyToast and MCLcore.Toast and MCLcore.Toast.ShowReady then
             MCLcore.Toast:ShowReady()
         end
@@ -3166,6 +3599,12 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     readyLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     displayY = displayY - 34
 
+    
+    
+    
+    
+    
+    
     local scaleLabel = displayCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     scaleLabel:SetPoint("TOPLEFT", displayCard, "TOPLEFT", 12, displayY)
     scaleLabel:SetText((L["Window Scale"]) .. ": "
@@ -3192,6 +3631,12 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     scaleMaxLabel:SetText(math.floor(C.UI_SCALE_MAX * 100) .. "%")
     scaleMaxLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
 
+    
+    
+    
+    
+    
+    
     local function ApplyPendingScale()
         local pending = uiScaleSlider.pendingScale
         if not pending then return end
@@ -3217,6 +3662,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
 
     displayY = displayY - 76
 
+    
     local mmIcon = MCLcore.minimapIcon
     local mmAddon = MCLcore.minimapAddon
     local minimapCheck = CreateFrame("CheckButton", nil, displayCard)
@@ -3240,6 +3686,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     minimapLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     displayY = displayY - 30
 
+    
     local totalBarCheck = CreateFrame("CheckButton", nil, displayCard)
     totalBarCheck:SetSize(18, 18)
     totalBarCheck:SetPoint("TOPLEFT", displayCard, "TOPLEFT", 12, displayY)
@@ -3260,13 +3707,14 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     totalBarLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     displayY = displayY - 30
 
+    
     local hiddenCheck = CreateFrame("CheckButton", nil, displayCard)
     hiddenCheck:SetSize(18, 18)
     hiddenCheck:SetPoint("TOPLEFT", displayCard, "TOPLEFT", 12, displayY)
     hiddenCheck:SetChecked(MCL_SETTINGS.enableHiddenMounts or false)
     hiddenCheck.originalOnClick = function(self)
         MCL_SETTINGS.enableHiddenMounts = self:GetChecked()
-
+        
         C_Timer.After(0, function()
             if MCLcore.Frames and MCLcore.Frames.RefreshLayout then
                 MCLcore.Frames:RefreshLayout()
@@ -3280,14 +3728,17 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     hiddenSettingLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
 
     yPos = yPos - 360
-
+    
+    
+    
+    
     local layoutCard = createCard(frame, L["Layout Options"], yPos, 120)
-
+    
     local mountsLabel = layoutCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     mountsLabel:SetPoint("TOPLEFT", layoutCard, "TOPLEFT", 12, -34)
     mountsLabel:SetText((L["Mounts Per Row"]) .. ": " .. (MCL_SETTINGS.mountsPerRow or 12))
     mountsLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
-
+    
     local mountsSlider = CreateFrame("Slider", nil, layoutCard)
     mountsSlider:SetPoint("TOPLEFT", layoutCard, "TOPLEFT", 12, -58)
     mountsSlider:SetOrientation("HORIZONTAL")
@@ -3298,7 +3749,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     mountsSlider:SetObeyStepOnDrag(true)
     mountsSlider:SetWidth(200)
     mountsSlider:SetHeight(20)
-
+    
+    
     local mprMin = layoutCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     mprMin:SetPoint("LEFT", mountsSlider, "LEFT", 0, -15)
     mprMin:SetText("6")
@@ -3307,7 +3759,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     mprMax:SetPoint("RIGHT", mountsSlider, "RIGHT", 0, -15)
     mprMax:SetText("24")
     mprMax:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
+    
     mountsSlider.originalOnValueChanged = function(self, value)
         MCL_SETTINGS.mountsPerRow = math.floor(value)
         mountsLabel:SetText((L["Mounts Per Row"]) .. ": " .. MCL_SETTINGS.mountsPerRow)
@@ -3319,22 +3771,27 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         self.reloadNote:Show()
     end
     styleSlider(mountsSlider, true)
-
+    
     yPos = yPos - 130
-
+    
+    
+    
+    
     local progressCard = createCard(frame, L["Progress Bar Options"], yPos, 240)
-
+    
+    
     if not MCLcore.media then
         local success, media = pcall(LibStub, "LibSharedMedia-3.0")
         if success and media then MCLcore.media = media end
     end
-
+    
     if MCLcore.media then
         local texLabel = progressCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         texLabel:SetPoint("TOPLEFT", progressCard, "TOPLEFT", 12, -34)
         texLabel:SetText(L["Progress Bar Texture"])
         texLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
-
+        
+        
         local ddBtn = CreateFrame("Button", nil, progressCard, "BackdropTemplate")
         ddBtn:SetSize(220, 30)
         ddBtn:SetPoint("TOPLEFT", progressCard, "TOPLEFT", 12, -54)
@@ -3345,30 +3802,35 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         })
         ddBtn:SetBackdropColor(MCL_SHADE("SURFACE_WINDOW", 0.9))
         ddBtn:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUBTLE))
-
+        
+        
         local ddPreview = ddBtn:CreateTexture(nil, "ARTWORK")
         ddPreview:SetSize(190, 14)
         ddPreview:SetPoint("LEFT", ddBtn, "LEFT", 8, 0)
-
+        
         local ddText = ddBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         ddText:SetPoint("CENTER", ddPreview, "CENTER")
         ddText:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
-
+        
+        
         local ddShadow = ddBtn:CreateFontString(nil, "BACKGROUND", "GameFontHighlightSmall")
         ddShadow:SetPoint("CENTER", ddPreview, "CENTER", 1, -1)
         ddShadow:SetTextColor(MCL_SHADE("TEXT_INVERSE", 0.8))
-
+        
+        
         local ddArrow = ddBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         ddArrow:SetPoint("RIGHT", ddBtn, "RIGHT", -8, 0)
-        ddArrow:SetText("\226\150\188")
+        ddArrow:SetText("\226\150\188")  
         ddArrow:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
+        
+        
         local curTex = MCL_SETTINGS.statusBarTexture or "Blizzard"
         ddText:SetText(curTex)
         ddShadow:SetText(curTex)
         local curFile = MCLcore.media:Fetch("statusbar", curTex)
         if curFile then ddPreview:SetTexture(curFile) end
-
+        
+        
         local ddList = CreateFrame("Frame", nil, progressCard, "BackdropTemplate")
         ddList:SetSize(220, 250)
         ddList:SetPoint("TOPLEFT", ddBtn, "BOTTOMLEFT", 0, -2)
@@ -3381,27 +3843,27 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         ddList:SetBackdropBorderColor(MCL_SHADE("BORDER_SUBTLE", 0.8))
         ddList:SetFrameStrata("DIALOG")
         ddList:Hide()
-
+        
         local ddScroll = CreateFrame("ScrollFrame", nil, ddList)
         ddScroll:SetSize(200, 230)
         ddScroll:SetPoint("TOPLEFT", ddList, "TOPLEFT", 10, -10)
-
+        
         local ddScrollChild = CreateFrame("Frame", nil, ddScroll)
         ddScroll:SetScrollChild(ddScrollChild)
-
+        
         local textures = MCLcore.media:List("statusbar") or {}
         table.sort(textures)
-
+        
         local btnHeight = 28
         ddScrollChild:SetSize(200, math.max(#textures * btnHeight + 10, 230))
-
+        
         ddScroll:EnableMouseWheel(true)
         ddScroll:SetScript("OnMouseWheel", function(self, delta)
             local cur = self:GetVerticalScroll()
             local maxS = math.max(0, ddScrollChild:GetHeight() - self:GetHeight())
             self:SetVerticalScroll(math.max(0, math.min(maxS, cur - delta * 30)))
         end)
-
+        
         local texBtns = {}
         for i, tName in ipairs(textures) do
             local btn = CreateFrame("Button", nil, ddScrollChild, "BackdropTemplate")
@@ -3409,23 +3871,23 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             btn:SetPoint("TOPLEFT", ddScrollChild, "TOPLEFT", 5, -(i-1) * btnHeight - 5)
             btn:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background" })
             btn:SetBackdropColor(MCL_SHADE("SURFACE_WINDOW", 0.3))
-
+            
             local prev = btn:CreateTexture(nil, "ARTWORK")
             prev:SetSize(170, 16)
             prev:SetPoint("CENTER")
             local tFile = MCLcore.media:Fetch("statusbar", tName)
             if tFile then prev:SetTexture(tFile) end
-
+            
             local nText = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             nText:SetPoint("CENTER", prev, "CENTER")
             nText:SetText(tName)
             nText:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
-
+            
             local nShadow = btn:CreateFontString(nil, "BACKGROUND", "GameFontHighlightSmall")
             nShadow:SetPoint("CENTER", prev, "CENTER", 1, -1)
             nShadow:SetText(tName)
             nShadow:SetTextColor(MCL_SHADE("TEXT_INVERSE", 0.8))
-
+            
             btn:SetScript("OnEnter", function(self) self:SetBackdropColor(MCL_SHADE("SURFACE_ACCENT_STRONG", 0.6)) end)
             btn:SetScript("OnLeave", function(self)
                 self:SetBackdropColor(MCL_SETTINGS.statusBarTexture == tName and 0.15 or 0.08, MCL_SETTINGS.statusBarTexture == tName and 0.3 or 0.08, MCL_SETTINGS.statusBarTexture == tName and 0.5 or 0.1, MCL_SETTINGS.statusBarTexture == tName and 0.5 or 0.3)
@@ -3443,7 +3905,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             table.insert(texBtns, btn)
             if MCL_SETTINGS.statusBarTexture == tName then btn:SetBackdropColor(MCL_SHADE("SURFACE_ACCENT_STRONG", 0.5)) end
         end
-
+        
         ddBtn:SetScript("OnClick", function() if ddList:IsShown() then ddList:Hide() else ddList:Show() end end)
         ddBtn:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT)) end)
         ddBtn:SetScript("OnLeave", function(self) self:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUBTLE)) end)
@@ -3454,15 +3916,19 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         texNote:SetText(L["LibSharedMedia not available"])
         texNote:SetTextColor(unpack(MCL_COLORS.TEXT_DANGER))
     end
-
+    
+    
+    
+    
     local colorLabel = progressCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     colorLabel:SetPoint("TOPLEFT", progressCard, "TOPLEFT", 12, -100)
     colorLabel:SetText(L["Progress Colors"])
     colorLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
-
+    
+    
     local function createColorSwatch(parent, xOff, yOff, colorKey, labelText)
         local c = MCL_SETTINGS.progressColors[colorKey]
-
+        
         local swatch = CreateFrame("Button", nil, parent, "BackdropTemplate")
         swatch:SetSize(22, 22)
         swatch:SetPoint("TOPLEFT", parent, "TOPLEFT", xOff, yOff)
@@ -3473,12 +3939,12 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         })
         swatch:SetBackdropColor(c.r, c.g, c.b, 1)
         swatch:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_STRONG))
-
+        
         local lbl = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         lbl:SetPoint("LEFT", swatch, "RIGHT", 6, 0)
         lbl:SetText(labelText)
         lbl:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
+        
         swatch:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 1)) end)
         swatch:SetScript("OnLeave", function(self) self:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_STRONG)) end)
         swatch:SetScript("OnClick", function()
@@ -3504,16 +3970,17 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             }
             ColorPickerFrame:SetupColorPickerAndShow(info)
         end)
-
+        
         return swatch
     end
-
+    
     local swatchY = -120
     local sw1 = createColorSwatch(progressCard,  12, swatchY, "low",      L["< 33%"])
     local sw2 = createColorSwatch(progressCard, 110, swatchY, "medium",   L["< 66%"])
     local sw3 = createColorSwatch(progressCard, 208, swatchY, "high",     L["< 100%"])
     local sw4 = createColorSwatch(progressCard, 306, swatchY, "complete", L["100%"])
-
+    
+    
     local resetColorsBtn = CreateFrame("Button", nil, progressCard, "BackdropTemplate")
     resetColorsBtn:SetSize(100, 22)
     resetColorsBtn:SetPoint("TOPLEFT", progressCard, "TOPLEFT", 12, swatchY - 34)
@@ -3536,14 +4003,15 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     end)
     resetColorsBtn:SetScript("OnClick", function()
         MCLcore.Function:updateFromDefaults("Colors")
-
+        
         local cols = MCL_SETTINGS.progressColors
         sw1:SetBackdropColor(cols.low.r, cols.low.g, cols.low.b, 1)
         sw2:SetBackdropColor(cols.medium.r, cols.medium.g, cols.medium.b, 1)
         sw3:SetBackdropColor(cols.high.r, cols.high.g, cols.high.b, 1)
         sw4:SetBackdropColor(cols.complete.r, cols.complete.g, cols.complete.b, 1)
     end)
-
+    
+    
     local resetTexBtn = CreateFrame("Button", nil, progressCard, "BackdropTemplate")
     resetTexBtn:SetSize(110, 22)
     resetTexBtn:SetPoint("LEFT", resetColorsBtn, "RIGHT", 8, 0)
@@ -3567,17 +4035,20 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     resetTexBtn:SetScript("OnClick", function()
         MCLcore.Function:updateFromDefaults("Texture")
     end)
-
+    
     yPos = yPos - 250
-
+    
+    
+    
+    
     local opacityCard = createCard(frame, L["Window Opacity"], yPos, 110)
-
+    
     local opacityValue = MCL_SETTINGS.opacity or 0.94
     local opacityLabel = opacityCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     opacityLabel:SetPoint("TOPLEFT", opacityCard, "TOPLEFT", 12, -34)
     opacityLabel:SetText((L["Opacity"]) .. ": " .. math.floor(opacityValue * 100) .. "%")
     opacityLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
-
+    
     local opacitySlider = CreateFrame("Slider", nil, opacityCard)
     opacitySlider:SetPoint("TOPLEFT", opacityCard, "TOPLEFT", 12, -56)
     opacitySlider:SetOrientation("HORIZONTAL")
@@ -3588,36 +4059,38 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     opacitySlider:SetObeyStepOnDrag(true)
     opacitySlider:SetWidth(200)
     opacitySlider:SetHeight(20)
-
+    
+    
     local opMin = opacityCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     opMin:SetPoint("LEFT", opacitySlider, "LEFT", 0, -15)
     opMin:SetText("10%"); opMin:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
     local opMax = opacityCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     opMax:SetPoint("RIGHT", opacitySlider, "RIGHT", 0, -15)
     opMax:SetText("100%"); opMax:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
+    
     opacitySlider.originalOnValueChanged = function(self, value)
         MCL_SETTINGS.opacity = value
         opacityLabel:SetText((L["Opacity"]) .. ": " .. math.floor(value * 100) .. "%")
-
+        
         if MCL_mainFrame and MCL_mainFrame.SetBackdropColor then
             MCL_mainFrame:SetBackdropColor(MCL_SHADE("SURFACE_PANEL", value))
         end
-
+        
         if MCL_mainFrame and MCL_mainFrame.headerBar then
             MCL_mainFrame.headerBar:SetBackdropColor(MCL_SHADE("SURFACE_WINDOW", value))
         end
-
+        
         if MCLcore.MCL_MF_Nav then
             MCLcore.MCL_MF_Nav:SetBackdropColor(MCL_SHADE("SURFACE_SUNKEN", value))
-
+            
             if MCLcore.MCL_MF_Nav.headerBar then
                 MCLcore.MCL_MF_Nav.headerBar:SetBackdropColor(MCL_SHADE("SURFACE_WINDOW", value))
             end
         end
     end
     styleSlider(opacitySlider, true, true)
-
+    
+    
     local resetOpBtn = CreateFrame("Button", nil, opacityCard, "BackdropTemplate")
     resetOpBtn:SetSize(110, 22)
     resetOpBtn:SetPoint("LEFT", opacitySlider, "RIGHT", 80, 0)
@@ -3644,15 +4117,19 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         opacitySlider:SetValue(def)
         opacityLabel:SetText((L["Opacity"]) .. ": " .. math.floor(def * 100) .. "%")
     end)
-
+    
     yPos = yPos - 120
-
+    
+    
+    
+    
     local toastCardHeight = (MCL_GUIDE_DATA and MCL_GUIDE_DATA.zones) and 400 or 350
     local toastCard = createCard(frame, L["Collection Toast"], yPos, toastCardHeight)
-
+    
     local toastY = -34
-    local toastXInput, toastYInput
-
+    local toastXInput, toastYInput  
+    
+    
     local function addToastCheckbox(parent, yOff, settingKey, labelKey, labelColor, defaultOn)
         if defaultOn == nil then defaultOn = true end
         local cb = CreateFrame("CheckButton", nil, parent)
@@ -3667,47 +4144,52 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         lbl:SetTextColor(unpack(labelColor or {0.7, 0.78, 0.88, 1}))
         return cb
     end
-
+    
+    
     local mountHeader = toastCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     mountHeader:SetPoint("TOPLEFT", toastCard, "TOPLEFT", 12, toastY)
     mountHeader:SetText("|cFF33AAEE" .. (L["Mount Collected"]) .. "|r")
     toastY = toastY - 20
-
+    
     addToastCheckbox(toastCard, toastY, "enableCollectedToast", "Collection Toast", {0.7, 0.78, 0.88, 1})
     toastY = toastY - 24
     addToastCheckbox(toastCard, toastY, "enableCollectedSound", "Toast Sound", {0.7, 0.78, 0.88, 1})
     toastY = toastY - 30
-
+    
+    
     local catHeader = toastCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     catHeader:SetPoint("TOPLEFT", toastCard, "TOPLEFT", 12, toastY)
     catHeader:SetText("|cFFAA55FF" .. (L["Category Complete"]) .. "|r")
     toastY = toastY - 20
-
+    
     addToastCheckbox(toastCard, toastY, "enableCategoryCompleteToast", "Category Complete Toast", {0.7, 0.78, 0.88, 1})
     toastY = toastY - 24
     addToastCheckbox(toastCard, toastY, "enableCategoryCompleteSound", "Category Complete Sound", {0.7, 0.78, 0.88, 1})
     toastY = toastY - 30
-
+    
+    
     local secHeader = toastCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     secHeader:SetPoint("TOPLEFT", toastCard, "TOPLEFT", 12, toastY)
     secHeader:SetText("|cFFFF8800" .. (L["Section Complete"]) .. "|r")
     toastY = toastY - 20
-
+    
     addToastCheckbox(toastCard, toastY, "enableSectionCompleteToast", "Section Complete Toast", {0.7, 0.78, 0.88, 1})
     toastY = toastY - 24
     addToastCheckbox(toastCard, toastY, "enableSectionCompleteSound", "Section Complete Sound", {0.7, 0.78, 0.88, 1})
     toastY = toastY - 30
-
+    
+    
     if MCL_GUIDE_DATA and MCL_GUIDE_DATA.zones then
         local zoneHeader = toastCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         zoneHeader:SetPoint("TOPLEFT", toastCard, "TOPLEFT", 12, toastY)
         zoneHeader:SetText("|cFF33CCAA" .. (L["Zone Alert"]) .. "|r")
         toastY = toastY - 20
-
+        
         addToastCheckbox(toastCard, toastY, "enableZoneToast", "Zone Alert Toast", {0.7, 0.78, 0.88, 1}, false)
         toastY = toastY - 30
     end
-
+    
+    
     local unlockBtn = CreateFrame("Button", nil, toastCard, "BackdropTemplate")
     unlockBtn:SetSize(160, 26)
     unlockBtn:SetPoint("TOPLEFT", toastCard, "TOPLEFT", 12, toastY)
@@ -3718,12 +4200,12 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     })
     unlockBtn:SetBackdropColor(unpack(MCL_COLORS.SURFACE_ACCENT))
     unlockBtn:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_DIM))
-
+    
     local unlockText = unlockBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     unlockText:SetPoint("CENTER")
     unlockText:SetText(L["Unlock Toast Position"])
     unlockText:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
+    
     unlockBtn:SetScript("OnEnter", function(self)
         self:SetBackdropColor(unpack(MCL_COLORS.SURFACE_ACCENT_STRONG))
         self:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 1))
@@ -3743,7 +4225,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
                 unlockText:SetText(L["Unlock Toast Position"])
                 unlockBtn:SetBackdropColor(unpack(MCL_COLORS.SURFACE_ACCENT))
                 unlockBtn:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_DIM))
-
+                
                 if toastXInput and toastYInput and MCLcore.Toast.GetPosition then
                     local cx, cy = MCLcore.Toast:GetPosition()
                     toastXInput:SetText(tostring(math.floor(cx)))
@@ -3752,7 +4234,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             end
         end
     end)
-
+    
+    
     local resetPosBtn = CreateFrame("Button", nil, toastCard, "BackdropTemplate")
     resetPosBtn:SetSize(100, 26)
     resetPosBtn:SetPoint("LEFT", unlockBtn, "RIGHT", 8, 0)
@@ -3782,26 +4265,29 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             if toastYInput then toastYInput:SetText("-120") end
         end
     end)
-
+    
     toastY = toastY - 36
-
+    
+    
     local coordLabel = toastCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     coordLabel:SetPoint("TOPLEFT", toastCard, "TOPLEFT", 12, toastY)
     coordLabel:SetText(L["Toast Position"])
     coordLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     toastY = toastY - 22
-
+    
+    
     local curX, curY = 0, -120
     if MCLcore.Toast and MCLcore.Toast.GetPosition then
         curX, curY = MCLcore.Toast:GetPosition()
     end
-
+    
+    
     local function createCoordInput(parent, labelText, defaultVal, yOff)
         local lbl = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         lbl:SetPoint("TOPLEFT", parent, "TOPLEFT", 12, yOff)
         lbl:SetText(labelText)
         lbl:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
+        
         local input = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
         input:SetSize(60, 22)
         input:SetPoint("LEFT", lbl, "RIGHT", 6, 0)
@@ -3817,17 +4303,17 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         input:SetJustifyH("CENTER")
         input:SetAutoFocus(false)
         input:SetText(tostring(math.floor(defaultVal)))
-
+        
         input:SetScript("OnEnter", function(self)
             self:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT))
         end)
         input:SetScript("OnLeave", function(self)
             self:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_SUBTLE))
         end)
-
+        
         return input
     end
-
+    
     toastXInput = createCoordInput(toastCard, "X:", curX, toastY)
     toastYInput = createCoordInput(toastCard, "Y:", curY, toastY)
     toastYInput:ClearAllPoints()
@@ -3836,7 +4322,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     yLbl:SetText("Y:")
     yLbl:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
     toastYInput:SetPoint("LEFT", yLbl, "RIGHT", 6, 0)
-
+    
+    
     local applyBtn = CreateFrame("Button", nil, toastCard, "BackdropTemplate")
     applyBtn:SetSize(60, 22)
     applyBtn:SetPoint("LEFT", toastYInput, "RIGHT", 12, 0)
@@ -3866,7 +4353,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             MCLcore.Toast:SetPosition(x, y)
         end
     end)
-
+    
+    
     local function onEnterPressed(self)
         if MCLcore.Toast then
             local x = tonumber(toastXInput:GetText()) or 0
@@ -3879,14 +4367,18 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     toastYInput:SetScript("OnEnterPressed", onEnterPressed)
     toastXInput:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     toastYInput:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-
+    
     yPos = yPos - (toastCardHeight + 20)
-
+    
+    
+    
+    
     if MCL_GUIDE_DATA and MCL_GUIDE_DATA.zones then
         local pinCard = createCard(frame, L["Map Pin Options"], yPos, 290)
-
+        
         local pinY = -34
-
+        
+        
         local showPinsCheck = CreateFrame("CheckButton", nil, pinCard)
         showPinsCheck:SetSize(18, 18)
         showPinsCheck:SetPoint("TOPLEFT", pinCard, "TOPLEFT", 12, pinY)
@@ -3903,7 +4395,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         showPinsLabel:SetText(L["Show Map Icons"])
         showPinsLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         pinY = pinY - 30
-
+        
+        
         local showPanelCheck = CreateFrame("CheckButton", nil, pinCard)
         showPanelCheck:SetSize(18, 18)
         showPanelCheck:SetPoint("TOPLEFT", pinCard, "TOPLEFT", 12, pinY)
@@ -3925,6 +4418,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         showPanelLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         pinY = pinY - 30
 
+        
         local showLegendCheck = CreateFrame("CheckButton", nil, pinCard)
         showLegendCheck:SetSize(18, 18)
         showLegendCheck:SetPoint("TOPLEFT", pinCard, "TOPLEFT", 12, pinY)
@@ -3942,6 +4436,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         showLegendLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         pinY = pinY - 30
 
+        
         local showChildCheck = CreateFrame("CheckButton", nil, pinCard)
         showChildCheck:SetSize(18, 18)
         showChildCheck:SetPoint("TOPLEFT", pinCard, "TOPLEFT", 12, pinY)
@@ -3961,7 +4456,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         showChildLabel:SetText(L["Show Child-Map Mounts"])
         showChildLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         pinY = pinY - 30
-
+        
+        
         local rarePinsCheck = CreateFrame("CheckButton", nil, pinCard)
         rarePinsCheck:SetSize(18, 18)
         rarePinsCheck:SetPoint("TOPLEFT", pinCard, "TOPLEFT", 12, pinY)
@@ -3979,6 +4475,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         rarePinsLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         pinY = pinY - 30
 
+        
         local starCheck = CreateFrame("CheckButton", nil, pinCard)
         starCheck:SetSize(18, 18)
         starCheck:SetPoint("TOPLEFT", pinCard, "TOPLEFT", 12, pinY)
@@ -3996,13 +4493,14 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         starLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         pinY = pinY - 30
 
+        
         local pinScaleValue = (MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.mapPinScale) or 2.0
         local mapPinSizePrefix = L["Map Pin Size:"]
         local pinLabel = pinCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         pinLabel:SetPoint("TOPLEFT", pinCard, "TOPLEFT", 12, pinY)
         pinLabel:SetText(mapPinSizePrefix .. " " .. string.format("%.1fx", pinScaleValue))
         pinLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
-
+        
         local pinSlider = CreateFrame("Slider", nil, pinCard)
         pinSlider:SetPoint("TOPLEFT", pinCard, "TOPLEFT", 12, pinY - 22)
         pinSlider:SetOrientation("HORIZONTAL")
@@ -4013,21 +4511,21 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         pinSlider:SetObeyStepOnDrag(true)
         pinSlider:SetWidth(200)
         pinSlider:SetHeight(20)
-
+        
         local pinMin = pinCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         pinMin:SetPoint("LEFT", pinSlider, "LEFT", 0, -15)
         pinMin:SetText("0.5x"); pinMin:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
         local pinMax = pinCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         pinMax:SetPoint("RIGHT", pinSlider, "RIGHT", 0, -15)
         pinMax:SetText("4.0x"); pinMax:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
+        
         pinSlider.originalOnValueChanged = function(self, value)
-            value = math.floor(value * 10 + 0.5) / 10
+            value = math.floor(value * 10 + 0.5) / 10  
             if MCL_GUIDE_SETTINGS then
                 MCL_GUIDE_SETTINGS.mapPinScale = value
             end
             pinLabel:SetText(mapPinSizePrefix .. " " .. string.format("%.1fx", value))
-
+            
             if MCL_GUIDE and MCL_GUIDE.MapPins and MCL_GUIDE.MapPins.RefreshPins then
                 MCL_GUIDE.MapPins:RefreshPins()
             end
@@ -4037,11 +4535,15 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         yPos = yPos - 300
     end
 
+    
+    
+    
     do
         local guideCardHeight = 260
         local guideCard = createCard(frame, L["Guide Window"], yPos, guideCardHeight)
         local gY = -34
 
+        
         local markersCheck = CreateFrame("CheckButton", nil, guideCard)
         markersCheck:SetSize(18, 18)
         markersCheck:SetPoint("TOPLEFT", guideCard, "TOPLEFT", 12, gY)
@@ -4056,6 +4558,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         markersLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         gY = gY - 30
 
+        
         local autoAdvCheck = CreateFrame("CheckButton", nil, guideCard)
         autoAdvCheck:SetSize(18, 18)
         autoAdvCheck:SetPoint("TOPLEFT", guideCard, "TOPLEFT", 12, gY)
@@ -4070,6 +4573,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         autoAdvLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         gY = gY - 30
 
+        
         local routePathCheck = CreateFrame("CheckButton", nil, guideCard)
         routePathCheck:SetSize(18, 18)
         routePathCheck:SetPoint("TOPLEFT", guideCard, "TOPLEFT", 12, gY)
@@ -4087,6 +4591,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         routePathLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         gY = gY - 30
 
+        
         local miniRouteCheck = CreateFrame("CheckButton", nil, guideCard)
         miniRouteCheck:SetSize(18, 18)
         miniRouteCheck:SetPoint("TOPLEFT", guideCard, "TOPLEFT", 12, gY)
@@ -4104,6 +4609,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         miniRouteLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         gY = gY - 30
 
+        
         local guideScale = (MCL_GUIDE and MCL_GUIDE.StepTracker and MCL_GUIDE.StepTracker:GetScale())
             or (MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.guideWindowScale) or 1.0
         local guidePrefix = L["Window Size:"]
@@ -4169,11 +4675,15 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         yPos = yPos - (guideCardHeight + 10)
     end
 
+    
+    
+    
     do
         local alertCardHeight = 290
         local alertCard = createCard(frame, L["Rare Mount Alerts"], yPos, alertCardHeight)
         local aY = -34
 
+        
         local alertCheck = CreateFrame("CheckButton", nil, alertCard)
         alertCheck:SetSize(18, 18)
         alertCheck:SetPoint("TOPLEFT", alertCard, "TOPLEFT", 12, aY)
@@ -4192,6 +4702,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         alertLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         aY = aY - 30
 
+        
         local alertSoundCheck = CreateFrame("CheckButton", nil, alertCard)
         alertSoundCheck:SetSize(18, 18)
         alertSoundCheck:SetPoint("TOPLEFT", alertCard, "TOPLEFT", 12, aY)
@@ -4199,7 +4710,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         alertSoundCheck.originalOnClick = function(self)
             MCL_GUIDE_SETTINGS.rareAlertSound = self:GetChecked()
             if self:GetChecked() and MCL_GUIDE and MCL_GUIDE.RareAlert then
-                MCL_GUIDE.RareAlert:PlayCue()
+                MCL_GUIDE.RareAlert:PlayCue()   
             end
         end
         styleCheckbox(alertSoundCheck)
@@ -4208,6 +4719,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         alertSoundLabel:SetText(L["Play a sound"])
         alertSoundLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
 
+        
         local soundBtn = CreateFrame("Button", nil, alertCard, "BackdropTemplate")
         soundBtn:SetSize(150, 22)
         soundBtn:SetPoint("LEFT", alertSoundLabel, "RIGHT", 10, 0)
@@ -4247,10 +4759,13 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         end)
         aY = aY - 30
 
+        
         local ignoredLabel = alertCard:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         ignoredLabel:SetPoint("TOPLEFT", alertCard, "TOPLEFT", 12, aY - 4)
         ignoredLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
 
+        
+        
         local ignoredNames = alertCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         ignoredNames:SetPoint("TOPLEFT", alertCard, "TOPLEFT", 12, aY - 22)
         ignoredNames:SetWidth(300)
@@ -4268,6 +4783,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
                 return
             end
 
+            
+            
             local shown = {}
             for i = 1, math.min(#list, 6) do shown[i] = list[i] end
             local text = table.concat(shown, ", ")
@@ -4278,6 +4795,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         end
         RefreshIgnoredText()
 
+        
+        
         if MCL_GUIDE and MCL_GUIDE.RareAlert then
             MCL_GUIDE.RareAlert.OnIgnoreChanged = RefreshIgnoredText
         end
@@ -4315,6 +4834,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         end)
         aY = aY - 62
 
+        
         local clearWpCheck = CreateFrame("CheckButton", nil, alertCard)
         clearWpCheck:SetSize(18, 18)
         clearWpCheck:SetPoint("TOPLEFT", alertCard, "TOPLEFT", 12, aY)
@@ -4329,6 +4849,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         clearWpLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
         aY = aY - 30
 
+        
         local alertScale = (MCL_GUIDE and MCL_GUIDE.RareAlert and MCL_GUIDE.RareAlert:GetScale())
             or (MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareAlertScale) or 0.7
         local scalePrefix = L["Alert Size:"]
@@ -4356,7 +4877,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         scaleMax:SetText("1.5x"); scaleMax:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
 
         scaleSlider.originalOnValueChanged = function(self, value)
-            value = math.floor(value * 20 + 0.5) / 20
+            value = math.floor(value * 20 + 0.5) / 20   
             if MCL_GUIDE and MCL_GUIDE.RareAlert then
                 value = MCL_GUIDE.RareAlert:SetScale(value)
             elseif MCL_GUIDE_SETTINGS then
@@ -4367,6 +4888,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         styleSlider(scaleSlider, false)
         aY = aY - 62
 
+        
         local moveBtn = CreateFrame("Button", nil, alertCard, "BackdropTemplate")
         moveBtn:SetSize(130, 26)
         moveBtn:SetPoint("TOPLEFT", alertCard, "TOPLEFT", 12, aY)
@@ -4429,17 +4951,22 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             end
         end)
 
+        
+        
         yPos = yPos - (alertCardHeight + 10)
     end
 
+    
+    
+    
     local resetCard = createCard(frame, L["Danger Zone"], yPos, 60)
-
+    
     local dangerAccent = resetCard:CreateTexture(nil, "ARTWORK", nil, 2)
     dangerAccent:SetHeight(1)
     dangerAccent:SetPoint("TOPLEFT", resetCard, "TOPLEFT", 1, -27)
     dangerAccent:SetPoint("TOPRIGHT", resetCard, "TOPRIGHT", -1, -27)
     dangerAccent:SetColorTexture(MCL_SHADE("SURFACE_DANGER", 0.5))
-
+    
     local resetBtn = CreateFrame("Button", nil, resetCard, "BackdropTemplate")
     resetBtn:SetSize(130, 26)
     resetBtn:SetPoint("TOPLEFT", resetCard, "TOPLEFT", 12, -32)
@@ -4450,12 +4977,12 @@ function MCL_frames:createSettingsFrame(relativeFrame)
     })
     resetBtn:SetBackdropColor(MCL_SHADE("SURFACE_DANGER", 0.7))
     resetBtn:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_DANGER))
-
+    
     local resetText = resetBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     resetText:SetPoint("CENTER")
     resetText:SetText(L["Reset Settings"])
     resetText:SetTextColor(unpack(MCL_COLORS.TEXT_DANGER))
-
+    
     resetBtn:SetScript("OnEnter", function(self)
         self:SetBackdropColor(unpack(MCL_COLORS.SURFACE_DANGER))
         self:SetBackdropBorderColor(MCL_SHADE("BORDER_DANGER", 1))
@@ -4467,7 +4994,8 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         resetText:SetTextColor(unpack(MCL_COLORS.TEXT_DANGER))
     end)
     resetBtn:SetScript("OnClick", function() StaticPopup_Show("MCL_RESET_SETTINGS") end)
-
+    
+    
     StaticPopupDialogs["MCL_RESET_SETTINGS"] = {
         text = L["Are you sure you want to reset all MCL settings?"],
         button1 = L["YES"],
@@ -4498,26 +5026,39 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         OnAccept = function() ReloadUI() end,
         timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
     }
-
+    
     return frame
 end
+
 
 function MCL_frames:createOverviewCategory(set, relativeFrame)
     if not set or not relativeFrame then
         return
     end
 
+    
+    
+    
+    
+    
+    
+    
+    
     ReleaseFrameChildren(relativeFrame)
     MCLcore.overviewFrames = {}
     MCLcore.overviewTotalBar = nil
 
+    
     local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
-    local contentWidth = currentWidth - 40
-    local availableWidth = contentWidth - 20
-    local columnSpacing = 25
+    local contentWidth = currentWidth - 40   
+    local availableWidth = contentWidth - 20 
+    local columnSpacing = 25  
     local numColumns = 2
     local columnWidth = math.floor((availableWidth - columnSpacing * (numColumns - 1)) / numColumns)
 
+    
+    
+    
     local grandTotal = 0
     local grandCollected = 0
     for _, v in pairs(set) do
@@ -4533,7 +5074,7 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
     local hideTotalBar = MCL_SETTINGS and MCL_SETTINGS.hideTotalMounts
 
     if not hideTotalBar then
-
+        
         local totalFrame = CreateFrame("Frame", nil, relativeFrame, "BackdropTemplate")
         totalFrame:SetHeight(56)
         totalFrame:SetPoint("TOPLEFT", relativeFrame, "TOPLEFT", 10, -10)
@@ -4546,12 +5087,14 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
         totalFrame:SetBackdropColor(Surface("SURFACE_2"))
         totalFrame:SetBackdropBorderColor(unpack(COLORS.BORDER_ACCENT))
 
+        
         local totalTitle = totalFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         totalTitle:SetPoint("TOPLEFT", totalFrame, "TOPLEFT", 8, -6)
         totalTitle:SetText(L["Total Mounts"])
         totalTitle:SetTextColor(unpack(COLORS.ACCENT_BRIGHT))
         ApplyType(totalTitle, C.TYPE.HEADING, true)
 
+        
         local totalCount = totalFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         totalCount:SetPoint("TOPRIGHT", totalFrame, "TOPRIGHT", -8, -8)
         if grandTotal > 0 then
@@ -4561,6 +5104,7 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
             totalCount:SetText("|cff8888880 / 0|r")
         end
 
+        
         local totalBarContainer = CreateFrame("Frame", nil, totalFrame)
         totalBarContainer:SetHeight(18)
         totalBarContainer:SetPoint("TOPLEFT", totalFrame, "TOPLEFT", 8, -28)
@@ -4572,6 +5116,7 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
             collected = grandCollected,
         })
 
+        
         MCLcore.overviewTotalBar   = totalBar
         MCLcore.overviewTotalCount = totalCount
     else
@@ -4580,25 +5125,32 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
     end
     MCLcore.overviewTotalGrand = { total = grandTotal, collected = grandCollected }
 
-    local leftColumnX = 10
+    
+    
+    
+    local leftColumnX = 10  
     local rightColumnX = leftColumnX + columnWidth + columnSpacing
-
-    local leftColumnY = hideTotalBar and -10 or -76
+    
+    local leftColumnY = hideTotalBar and -10 or -76  
     local rightColumnY = leftColumnY
     local sectionIndex = 0
 
+    
     for k, v in pairs(set) do
         if (v.name ~= "Overview") and (v.name ~= "Pinned") and (not v.hiddenFromOverview) then
             sectionIndex = sectionIndex + 1
-
+            
+            
             local isLeftColumn = (sectionIndex % 2 == 1)
             local xPos = isLeftColumn and leftColumnX or rightColumnX
             local yPos = isLeftColumn and leftColumnY or rightColumnY
-
+            
+            
             local sectionStats = MCLcore.stats and MCLcore.stats[v.name]
             local totalMounts = (sectionStats and sectionStats.total) or 0
             local collectedMounts = (sectionStats and sectionStats.collected) or 0
-
+            
+            
             local sectionFrame = CreateFrame("Frame", nil, relativeFrame, "BackdropTemplate")
             sectionFrame:SetWidth(columnWidth)
             sectionFrame:SetHeight(52)
@@ -4611,47 +5163,53 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
             sectionFrame:SetBackdropColor(Surface("SURFACE_2"))
             sectionFrame:SetBackdropBorderColor(unpack(COLORS.BORDER_SUBTLE))
 
+            
             local iconXOffset = 5
             if v.icon then
                 sectionFrame.icon = sectionFrame:CreateTexture(nil, "ARTWORK")
                 sectionFrame.icon:SetSize(16, 16)
                 sectionFrame.icon:SetPoint("TOPLEFT", sectionFrame, "TOPLEFT", 6, -4)
                 sectionFrame.icon:SetTexture(v.icon)
-                iconXOffset = 26
+                iconXOffset = 26  
             end
 
+            
             sectionFrame.title = sectionFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
             sectionFrame.title:SetPoint("TOPLEFT", sectionFrame, "TOPLEFT", iconXOffset, -4)
             sectionFrame.title:SetText(L[v.name] or v.name)
             sectionFrame.title:SetTextColor(unpack(COLORS.TEXT_BODY))
             ApplyType(sectionFrame.title, C.TYPE.SUBHEAD)
-
+            
+            
             local progressContainer = CreateFrame("Frame", nil, sectionFrame)
             progressContainer:SetWidth(columnWidth - 14)
             progressContainer:SetHeight(18)
             progressContainer:SetPoint("TOPLEFT", sectionFrame, "TOPLEFT", 6, -22)
-
+            
+            
             local pBar = MCLcore.Widgets:CreateProgressBar({
                 parent    = progressContainer,
                 total     = totalMounts,
                 collected = collectedMounts,
             })
-
+            
+            
             pBar:HookScript("OnEnter", function()
-
+                
                 local r, g, b, a = pBar:GetStatusBarColor()
                 pBar.originalR = r
                 pBar.originalG = g
                 pBar.originalB = b
-
+                
+                
                 pBar:SetStatusBarColor(unpack(COLORS.ACCENT_BRIGHT))
             end)
             pBar:HookScript("OnLeave", function()
-
+                
                 if pBar.originalR and pBar.originalG and pBar.originalB then
                     pBar:SetStatusBarColor(pBar.originalR, pBar.originalG, pBar.originalB)
                 else
-
+                    
                     if totalMounts > 0 then
                         local percentage = (collectedMounts / totalMounts) * 100
                         if percentage < 33 then
@@ -4668,7 +5226,8 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
                     end
                 end
             end)
-
+            
+            
             if v.name == "Unobtainable" then
                 pBar.unobtainable = MCL_SETTINGS.unobtainable
                 if MCL_SETTINGS.unobtainable == true then
@@ -4676,20 +5235,21 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
                 end
             end
 
+            
             pBar:SetScript("OnMouseDown", function(self, button)
                 if button == 'LeftButton' then
-
+                    
                     local navFrame = MCLcore.MCL_MF_Nav
                     if navFrame and navFrame.tabs then
                         for _, tab in ipairs(navFrame.tabs) do
                             if tab.section and tab.section.name == v.name then
-
+                                
                                 for _, t in ipairs(navFrame.tabs) do
                                     if t.content then t.content:Hide() end
                                 end
                                 MCL_frames:ApplyTabSelection(tab, navFrame.tabs)
                                 if MCL_mainFrame and MCL_mainFrame.ScrollFrame then
-
+                                    
                                     MCL_mainFrame.ScrollFrame:SetScrollChild(MCL_mainFrame.ScrollChild)
                                     if tab.content then
                                         tab.content:Show()
@@ -4702,16 +5262,19 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
                     end
                 end
             end)
-
+            
+            
             local t = {
-                name = v.name,
+                name = v.name, 
                 frame = pBar
             }
-
+            
+            
             if not MCLcore.overviewFrames then
                 MCLcore.overviewFrames = {}
             end
-
+            
+            
             local alreadyExists = false
             for _, existingFrame in ipairs(MCLcore.overviewFrames) do
                 if existingFrame.name == v.name then
@@ -4719,43 +5282,52 @@ function MCL_frames:createOverviewCategory(set, relativeFrame)
                     break
                 end
             end
-
+            
             if not alreadyExists then
                 table.insert(MCLcore.overviewFrames, t)
             end
-
+            
+            
             if isLeftColumn then
-                leftColumnY = leftColumnY - 58
+                leftColumnY = leftColumnY - 58  
             else
                 rightColumnY = rightColumnY - 58
             end
         end
     end
-
+    
+    
     local maxY = math.min(leftColumnY, rightColumnY)
-    local requiredHeight = math.abs(maxY) + 40
+    local requiredHeight = math.abs(maxY) + 40  
     relativeFrame:SetHeight(requiredHeight)
 end
+
+
+
+
+
 
 function MCL_frames:createCategoryFrame(set, relativeFrame, sectionName)
     if not set then
         return
     end
 
+    
     local hasData = false
     for k, v in pairs(set) do
         hasData = true
         break
     end
-
+    
     if not hasData then
         return
     end
 
+    
     local debugCounter = 0
-    local maxIterations = 10000
-    local maxCategories = 50
-
+    local maxIterations = 10000  
+    local maxCategories = 50     
+    
     local function safeLoopCheck(operation)
         debugCounter = debugCounter + 1
         if debugCounter > maxIterations then
@@ -4763,19 +5335,21 @@ function MCL_frames:createCategoryFrame(set, relativeFrame, sectionName)
         end
     end
 
+    
     local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
-    local availableWidth = currentWidth - 40
-    local columnSpacing = 25
+    local availableWidth = currentWidth - 40  
+    local columnSpacing = 25  
     local numColumns = 2
     local columnWidth = math.floor((availableWidth - columnSpacing * (numColumns - 1)) / numColumns)
-
+    
     local leftColumnX = 0
     local rightColumnX = leftColumnX + columnWidth + columnSpacing
-
+    
     local leftColumnY = -50
     local rightColumnY = -50
     local categoryIndex = 0
 
+    
 local sortedCategoryNames = {}
 for k, v in pairs(set) do
     safeLoopCheck("building category list")
@@ -4783,6 +5357,7 @@ for k, v in pairs(set) do
         table.insert(sortedCategoryNames, k)
     end
 end
+
 
 if #sortedCategoryNames > maxCategories then
     print("MCL Warning: Too many categories (" .. #sortedCategoryNames .. "), limiting to " .. maxCategories)
@@ -4795,6 +5370,8 @@ end
 
 table.sort(sortedCategoryNames)
 
+
+
 if sectionName == "Trading Post" then
     local monthOrder = {Jan=1, Feb=2, Mar=3, Apr=4, May=5, Jun=6, Jul=7, Aug=8, Sep=9, Oct=10, Nov=11, Dec=12}
     local function parseDateKey(key)
@@ -4805,16 +5382,16 @@ if sectionName == "Trading Post" then
         return nil
     end
     table.sort(sortedCategoryNames, function(a, b)
-
+        
         if a == "CurrentTradingPost" then return true end
         if b == "CurrentTradingPost" then return false end
-
+        
         local aSpecial = (a == "TradingPostTBA" or a == "BonusRewards")
         local bSpecial = (b == "TradingPostTBA" or b == "BonusRewards")
         if aSpecial and not bSpecial then return false end
         if bSpecial and not aSpecial then return true end
         if aSpecial and bSpecial then return a < b end
-
+        
         local aDate = parseDateKey(a)
         local bDate = parseDateKey(b)
         if aDate and bDate then return aDate > bDate end
@@ -4824,16 +5401,23 @@ if sectionName == "Trading Post" then
     end)
 end
 
+
 if not MCL_SETTINGS.collapsedCategories then
     MCL_SETTINGS.collapsedCategories = {}
 end
+
+
 
 if not MCL_SETTINGS.hiddenCategories then
     MCL_SETTINGS.hiddenCategories = {}
 end
 
+
 local categoryFramesList = {}
 local COLLAPSED_HEIGHT = 30
+
+
+
 
 local EYE_ATLAS_SHOWN = "UI_Editor_Eye_Icon"
 local EYE_TEXTURE_HIDDEN = "Interface\\AddOns\\MCL\\icons\\unobtainable.blp"
@@ -4845,18 +5429,27 @@ local categoryIndex = 0
 for _, categoryName in ipairs(sortedCategoryNames) do
     safeLoopCheck("processing category: " .. tostring(categoryName))
     local categoryData = set[categoryName]
-
+    
     local totalMounts = 0
     local collectedMounts = 0
-    local displayedMounts = 0
-
+    local displayedMounts = 0  
+    
+    
+    
+    
+    
     local oppositeFactionMounts = 0
     local unknownFactionMounts = 0
-
+    
+    
+    
+    
+    
     local notInJournalMounts = 0
     local journalReady = C_MountJournal.GetNumMounts
         and (C_MountJournal.GetNumMounts() or 0) > 0 or false
-
+    
+    
     local mountList = {}
     if categoryData.mounts then
         for _, mount in ipairs(categoryData.mounts) do
@@ -4869,11 +5462,15 @@ for _, categoryName in ipairs(sortedCategoryNames) do
         end
     end
 
+    
+    
     local fullMountList = {}
     for _, mount in ipairs(mountList) do
         fullMountList[#fullMountList + 1] = mount
     end
 
+    
+    
     if MCLcore.Function.CheckIfHidden then
         local visibleList = {}
         for _, mount in ipairs(mountList) do
@@ -4889,7 +5486,7 @@ for _, categoryName in ipairs(sortedCategoryNames) do
         safeLoopCheck("counting mounts in category: " .. tostring(categoryName))
         local mount_Id = MCLcore.Function:GetMountID(mountId)
         if mount_Id then
-
+            
             local faction, faction_specific = MCLcore.Function.IsMountFactionSpecific(mountId)
             local playerFaction = UnitFactionGroup("player")
             local allowed = false
@@ -4915,78 +5512,103 @@ for _, categoryName in ipairs(sortedCategoryNames) do
                 if not (MCL_SETTINGS.hideCollectedMounts and isCollected) then
                     displayedMounts = displayedMounts + 1
                 end
-
+                
             end
         end
     end
 
+    
+    
+    
+    
+    
+    
+    
+    
     local onlyOtherFaction = (totalMounts == 0
                               and (oppositeFactionMounts + notInJournalMounts) > 0
                               and unknownFactionMounts == 0)
 
     if MCL_SETTINGS.hideCollectedMounts and totalMounts > 0 and displayedMounts == 0 then
-
+        
     elseif onlyOtherFaction then
-
+        
     else
 
+    
     SortMountList(mountList, MCL_SETTINGS.mountSortMode)
 
+    
+    
+    
+    
     local eyeKey = (sectionName or "Unknown") .. ":" .. (categoryData.name or categoryName)
     local eyeHidden = MCL_SETTINGS.hiddenCategories
         and MCL_SETTINGS.hiddenCategories[eyeKey] and true or false
 
     if #mountList > 0 or eyeHidden then
         categoryIndex = categoryIndex + 1
-
+        
         local isLeftColumn = (categoryIndex % 2 == 1)
         local xPos = isLeftColumn and leftColumnX or rightColumnX
         local yPos = isLeftColumn and leftColumnY or rightColumnY
-
-        local categoryPadding = 20
+        
+        
+        local categoryPadding = 20  
         local availableMountWidth = columnWidth - categoryPadding
-
-        local mountsPerRow = MCL_SETTINGS.mountsPerRow or 12
-
+        
+        
+        local mountsPerRow = MCL_SETTINGS.mountsPerRow or 12  
+        
         mountsPerRow = math.max(6, math.min(mountsPerRow, 24))
-
-        local desiredSpacing = 4
-        local minMountSize = 24
-        local maxMountSize = 48
-
+        
+        
+        local desiredSpacing = 4  
+        local minMountSize = 24  
+        local maxMountSize = 48  
+        
+        
         local totalSpacingWidth = desiredSpacing * (mountsPerRow - 1)
         local availableForMounts = availableMountWidth - totalSpacingWidth
         local mountSize = math.floor(availableForMounts / mountsPerRow)
-
+        
+        
         while mountSize < minMountSize and mountsPerRow > 6 do
             mountsPerRow = mountsPerRow - 1
             totalSpacingWidth = desiredSpacing * (mountsPerRow - 1)
             availableForMounts = availableMountWidth - totalSpacingWidth
             mountSize = math.floor(availableForMounts / mountsPerRow)
         end
-
+        
+        
         mountSize = math.max(minMountSize, math.min(mountSize, maxMountSize))
-
+        
+        
         local actualMountWidth = mountSize * mountsPerRow
         local actualSpacing = mountsPerRow > 1 and math.floor((availableMountWidth - actualMountWidth) / (mountsPerRow - 1)) or 0
-        actualSpacing = math.max(3, actualSpacing)
-
+        actualSpacing = math.max(3, actualSpacing)  
+        
+        
+        
+        
         local mountCountForLayout = displayedMounts
         if mountCountForLayout == 0 and #mountList > 0 then
             mountCountForLayout = math.min(#mountList, mountsPerRow)
         end
         local numRows = math.ceil(mountCountForLayout / mountsPerRow)
-        local baseHeight = 80
-        local rowSpacing = 4
-        local rowHeight = mountSize + rowSpacing
-        local categoryHeight = baseHeight + (numRows * rowHeight) + 10
-
+        local baseHeight = 80  
+        local rowSpacing = 4  
+        local rowHeight = mountSize + rowSpacing  
+        local categoryHeight = baseHeight + (numRows * rowHeight) + 10  
+        
+        
         local categoryFrame = CreateFrame("Frame", nil, relativeFrame, "BackdropTemplate")
 
         categoryFrame:SetWidth(columnWidth)
-        categoryFrame:SetHeight(categoryHeight)
+        categoryFrame:SetHeight(categoryHeight)  
         categoryFrame:SetPoint("TOPLEFT", relativeFrame, "TOPLEFT", xPos, yPos)
-
+        
+        
         categoryFrame:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",
             edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -4995,23 +5617,26 @@ for _, categoryName in ipairs(sortedCategoryNames) do
         categoryFrame:SetBackdropColor(Surface("SURFACE_2"))
         categoryFrame:SetBackdropBorderColor(unpack(COLORS.BORDER_SUBTLE))
 
+        
         categoryFrame.title = categoryFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-
+        
         ApplyType(categoryFrame.title, C.TYPE.SUBHEAD)
-
+        
         categoryFrame.title:SetPoint("TOPLEFT", categoryFrame, "TOPLEFT", 27, -8)
         categoryFrame.title:SetText(L[categoryData.name] or L[categoryName] or categoryData.name or categoryName)
         categoryFrame.title:SetTextColor(unpack(COLORS.TEXT_BODY))
 
+        
         local collapseKey = (sectionName or "Unknown") .. ":" .. (categoryData.name or categoryName)
         categoryFrame.collapseKey = collapseKey
         categoryFrame.expandedHeight = categoryHeight
         categoryFrame.isCollapsed = MCL_SETTINGS.collapsedCategories[collapseKey] or false
         categoryFrame.columnIndex = categoryIndex
 
+        
         categoryFrame.toggleBtn = CreateFrame("Frame", nil, categoryFrame, "BackdropTemplate")
         categoryFrame.toggleBtn:SetSize(16, 16)
-
+        
         categoryFrame.toggleBtn:SetPoint("TOPLEFT", categoryFrame, "TOPLEFT", 9, -6)
         categoryFrame.toggleBtn:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -5027,14 +5652,21 @@ for _, categoryName in ipairs(sortedCategoryNames) do
         if categoryFrame.isCollapsed then
             categoryFrame.toggleLabel:SetText("+")
         else
-            categoryFrame.toggleLabel:SetText("\226\136\146")
+            categoryFrame.toggleLabel:SetText("\226\136\146")  
         end
 
+        
+        
+        
+        
+        
+        
         categoryFrame.hideKey = collapseKey
         categoryFrame.eyeBtn = CreateFrame("Button", nil, categoryFrame)
         categoryFrame.eyeBtn:SetSize(16, 16)
         categoryFrame.eyeBtn:SetPoint("TOPRIGHT", categoryFrame, "TOPRIGHT", -9, -6)
-
+        
+        
         categoryFrame.eyeBtn:SetFrameLevel(categoryFrame:GetFrameLevel() + 6)
         categoryFrame.eyeIcon = categoryFrame.eyeBtn:CreateTexture(nil, "ARTWORK")
         categoryFrame.eyeIcon:SetAllPoints()
@@ -5047,7 +5679,9 @@ for _, categoryName in ipairs(sortedCategoryNames) do
                 cf.eyeIcon:SetDesaturated(false)
                 cf.eyeIcon:SetAlpha(1)
             else
-
+                
+                
+                
                 if C_Texture and C_Texture.GetAtlasInfo
                     and C_Texture.GetAtlasInfo(EYE_ATLAS_SHOWN) then
                     cf.eyeIcon:SetAtlas(EYE_ATLAS_SHOWN)
@@ -5064,7 +5698,8 @@ for _, categoryName in ipairs(sortedCategoryNames) do
 
         categoryFrame.eyeBtn:SetScript("OnClick", function()
             local hide = not categoryFrame.mapHidden
-
+            
+            
             SetCategoryMapHidden(categoryFrame, hide)
 
             local ids = {}
@@ -5075,6 +5710,7 @@ for _, categoryName in ipairs(sortedCategoryNames) do
             MCLcore.Function:SetCategoryHidden(ids, sectionName,
                 categoryData.name or categoryName, hide)
 
+            
             if MCL_GUIDE and MCL_GUIDE.MapPins and MCL_GUIDE.MapPins.RefreshPins then
                 MCL_GUIDE.MapPins:RefreshPins()
             end
@@ -5092,12 +5728,22 @@ for _, categoryName in ipairs(sortedCategoryNames) do
             GameTooltip:Hide()
         end)
 
+        
         categoryFrame.titleBtn = CreateFrame("Button", nil, categoryFrame)
         categoryFrame.titleBtn:SetPoint("TOPLEFT", categoryFrame, "TOPLEFT", 0, 0)
         categoryFrame.titleBtn:SetPoint("TOPRIGHT", categoryFrame, "TOPRIGHT", 0, 0)
         categoryFrame.titleBtn:SetHeight(28)
         categoryFrame.titleBtn:SetFrameLevel(categoryFrame:GetFrameLevel() + 5)
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
         local function SetCardHover(on)
             if categoryFrame.__mclHover == on then return end
             categoryFrame.__mclHover = on
@@ -5142,8 +5788,11 @@ for _, categoryName in ipairs(sortedCategoryNames) do
         categoryFrame.titleBtn:SetScript("OnEnter", WatchCardHover)
         categoryFrame.titleBtn:SetScript("OnLeave", WatchCardHover)
 
+        
         table.insert(categoryFramesList, categoryFrame)
-
+        
+        
+        
         local effectiveHeight = categoryFrame.isCollapsed and COLLAPSED_HEIGHT or categoryHeight
         if isLeftColumn then
             leftColumnY = leftColumnY - (effectiveHeight + 8)
@@ -5151,54 +5800,69 @@ for _, categoryName in ipairs(sortedCategoryNames) do
             rightColumnY = rightColumnY - (effectiveHeight + 8)
         end
 
+        
         local progressContainer = CreateFrame("Frame", nil, categoryFrame)
         progressContainer:SetHeight(18)
-
+        
+        
         progressContainer:SetPoint("TOPLEFT", categoryFrame, "TOPLEFT", 9, -30)
         progressContainer:SetPoint("TOPRIGHT", categoryFrame, "TOPRIGHT", -10, -30)
         categoryFrame.progressContainer = progressContainer
-
+        
+        
         local pBar = MCLcore.Widgets:CreateProgressBar({
             parent    = progressContainer,
             total     = totalMounts,
             collected = collectedMounts,
         })
-
-        local mountStartY = -60
-
-        local categoryPadding = 20
+        
+        
+        local mountStartY = -60  
+        
+        
+        local categoryPadding = 20  
         local availableMountWidth = columnWidth - categoryPadding
-
-        local mountsPerRow = MCL_SETTINGS.mountsPerRow or 12
-
+        
+        
+        local mountsPerRow = MCL_SETTINGS.mountsPerRow or 12  
+        
         mountsPerRow = math.max(6, math.min(mountsPerRow, 24))
-
-        local desiredSpacing = 4
-        local minMountSize = 24
-        local maxMountSize = 48
-
+        
+        
+        local desiredSpacing = 4  
+        local minMountSize = 24  
+        local maxMountSize = 48  
+        
+        
         local totalSpacingWidth = desiredSpacing * (mountsPerRow - 1)
         local availableForMounts = availableMountWidth - totalSpacingWidth
         local mountSize = math.floor(availableForMounts / mountsPerRow)
-
+        
+        
         while mountSize < minMountSize and mountsPerRow > 6 do
             mountsPerRow = mountsPerRow - 1
             totalSpacingWidth = desiredSpacing * (mountsPerRow - 1)
             availableForMounts = availableMountWidth - totalSpacingWidth
             mountSize = math.floor(availableForMounts / mountsPerRow)
         end
-
+        
+        
         mountSize = math.max(minMountSize, math.min(mountSize, maxMountSize))
-
+        
+        
         local actualMountWidth = mountSize * mountsPerRow
         local actualSpacing = mountsPerRow > 1 and math.floor((availableMountWidth - actualMountWidth) / (mountsPerRow - 1)) or 0
-        actualSpacing = math.max(3, actualSpacing)
-
-        local rowSpacing = 4
-
+        actualSpacing = math.max(3, actualSpacing)  
+        
+        
+        local rowSpacing = 4  
+        
+        
+        
         local maxDisplayMounts = #mountList
         local mountStartX = 10
-
+        
+        
         local mountConfig = {
             maxDisplayMounts = maxDisplayMounts,
             mountsPerRow = mountsPerRow,
@@ -5210,20 +5874,23 @@ for _, categoryName in ipairs(sortedCategoryNames) do
             categoryName = categoryData.name or categoryName,
             sectionName = sectionName or "Unknown"
         }
-
+        
+        
         ThrottledMountCreation(mountList, categoryFrame, mountConfig, function() end)
 
+        
         categoryFrame.inlineCount = categoryFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         categoryFrame.inlineCount:SetPoint("LEFT", categoryFrame.title, "RIGHT", 6, 0)
         categoryFrame.inlineCount:SetText(string.format("|cff888888(%d/%d)|r", collectedMounts, totalMounts))
         categoryFrame.inlineCount:SetTextColor(unpack(MCL_COLORS.TEXT_MUTED))
 
+        
         local function SetCategoryCollapsed(cf, collapsed)
             cf.isCollapsed = collapsed
             if collapsed then
                 cf:SetHeight(COLLAPSED_HEIGHT)
                 cf.toggleLabel:SetText("+")
-
+                
                 for _, child in ipairs({cf:GetChildren()}) do
                     if child ~= cf.titleBtn and child ~= cf.toggleBtn
                         and child ~= cf.eyeBtn then
@@ -5232,8 +5899,8 @@ for _, categoryName in ipairs(sortedCategoryNames) do
                 end
             else
                 cf:SetHeight(cf.expandedHeight)
-                cf.toggleLabel:SetText("\226\136\146")
-
+                cf.toggleLabel:SetText("\226\136\146")  
+                
                 for _, child in ipairs({cf:GetChildren()}) do
                     child:Show()
                 end
@@ -5245,11 +5912,12 @@ for _, categoryName in ipairs(sortedCategoryNames) do
             SetCategoryCollapsed(categoryFrame, true)
         end
 
+        
         categoryFrame.titleBtn:SetScript("OnClick", function()
             local newState = not categoryFrame.isCollapsed
             MCL_SETTINGS.collapsedCategories[categoryFrame.collapseKey] = newState or nil
             SetCategoryCollapsed(categoryFrame, newState)
-
+            
             local leftY = -50
             local rightY = -50
             for idx, cf in ipairs(categoryFramesList) do
@@ -5265,23 +5933,29 @@ for _, categoryName in ipairs(sortedCategoryNames) do
                     rightY = rightY - (h + 8)
                 end
             end
-
+            
             local maxY = math.min(leftY, rightY)
             relativeFrame:SetHeight(math.abs(maxY) + 20)
         end)
-
+        
     end
-    end
+    end 
 end
-
+    
+    
     local maxY = math.min(leftColumnY, rightColumnY)
-    local requiredHeight = math.abs(maxY) + 20
+    local requiredHeight = math.abs(maxY) + 20  
     relativeFrame:SetHeight(requiredHeight)
 end
+
+
+
+
 
 function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
     if not set then return end
 
+    
     local monthOrder = {Jan=1, Feb=2, Mar=3, Apr=4, May=5, Jun=6, Jul=7, Aug=8, Sep=9, Oct=10, Nov=11, Dec=12}
     local function parseDateKey(key)
         local mon, year = key:match("^(%a+)(%d+)$")
@@ -5314,10 +5988,12 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
         return a < b
     end)
 
+    
     if not MCL_SETTINGS.collapsedCategories then
         MCL_SETTINGS.collapsedCategories = {}
     end
 
+    
     local currentWidth, _ = MCL_frames:GetCurrentFrameDimensions()
     local rowWidth = currentWidth - 40
     local yOffset = -50
@@ -5328,8 +6004,9 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
     local MOUNT_AREA_START = 280
     local ROW_COLLAPSED_HEIGHT = 28
     local allRowFrames = {}
-    local layoutOrder = {}
+    local layoutOrder = {}  
 
+    
     local function getYear(key)
         local _, year = key:match("^(%a+)(%d+)$")
         return year and tonumber(year) or nil
@@ -5340,6 +6017,7 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
     for _, categoryName in ipairs(sortedKeys) do
         local categoryData = set[categoryName]
 
+        
         local thisYear = getYear(categoryName)
         local isDateCategory = (thisYear ~= nil)
         if isDateCategory and thisYear ~= lastYear then
@@ -5361,6 +6039,7 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
             yOffset = yOffset - 26
         end
 
+        
         local mountList = {}
         if categoryData.mounts then
             for _, m in ipairs(categoryData.mounts) do table.insert(mountList, m) end
@@ -5369,6 +6048,7 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
             for _, m in ipairs(categoryData.mountID) do table.insert(mountList, m) end
         end
 
+        
         if MCLcore.Function.CheckIfHidden then
             local visibleList = {}
             for _, m in ipairs(mountList) do
@@ -5401,12 +6081,21 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
             end
         end
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
         local nothingToShow = (displayedMounts == 0 and #mountList == 0)
         local allCollectedAndHidden =
             MCL_SETTINGS.hideCollectedMounts and totalMounts > 0 and displayedMounts == 0
 
         if nothingToShow or allCollectedAndHidden then
-
+            
         else
 
         SortMountList(mountList, MCL_SETTINGS.mountSortMode)
@@ -5416,11 +6105,13 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
             mountCountForLayout = #mountList
         end
 
+        
         local mountsPerRow = math.floor((rowWidth - MOUNT_AREA_START - 10) / (MOUNT_SIZE + MOUNT_SPACING))
         mountsPerRow = math.max(2, mountsPerRow)
         local numRows = math.ceil(mountCountForLayout / mountsPerRow)
         local expandedHeight = math.max(ROW_COLLAPSED_HEIGHT, 10 + numRows * (MOUNT_SIZE + MOUNT_SPACING) + 6)
 
+        
         local collapseKey = (sectionName or "Trading Post") .. ":" .. (categoryData.name or categoryName)
         local isCollapsed = MCL_SETTINGS.collapsedCategories[collapseKey] or false
 
@@ -5440,6 +6131,7 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
         row.expandedHeight = expandedHeight
         row.isCollapsed = isCollapsed
 
+        
         row.toggleBtn = CreateFrame("Frame", nil, row, "BackdropTemplate")
         row.toggleBtn:SetSize(14, 14)
         row.toggleBtn:SetPoint("LEFT", row, "LEFT", 4, 0)
@@ -5456,11 +6148,12 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
         row.toggleLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
         row.toggleLabel:SetText(isCollapsed and "+" or "\226\136\146")
 
+        
         row.title = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         row.title:SetPoint("LEFT", row, "LEFT", 22, 0)
         row.title:SetWidth(LABEL_WIDTH - 26)
         row.title:SetJustifyH("LEFT")
-
+        
         local displayName = categoryData.name or categoryName
         local month, year = (displayName):match("^(%a+)%s+(%d+)$")
         if month and year and L[month] then
@@ -5471,10 +6164,12 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
         row.title:SetText(displayName)
         row.title:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
 
+        
         row.inlineCount = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         row.inlineCount:SetPoint("LEFT", row.title, "RIGHT", 4, 0)
         row.inlineCount:SetText(string.format("|cff888888(%d/%d)|r", collectedMounts, totalMounts))
 
+        
         if totalMounts > 0 then
             local pipWidth = 60
             local pipHeight = 4
@@ -5505,6 +6200,7 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
             row.pip = pip
         end
 
+        
         local mountGridHeight = numRows * (MOUNT_SIZE + MOUNT_SPACING)
         local mountStartX = MOUNT_AREA_START
         local mountStartY = -math.max(4, (expandedHeight - mountGridHeight) / 2)
@@ -5521,6 +6217,7 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
         }
         ThrottledMountCreation(mountList, row, mountConfig, function() end)
 
+        
         local function SetRowCollapsed(r, collapsed)
             r.isCollapsed = collapsed
             r:SetHeight(collapsed and ROW_COLLAPSED_HEIGHT or r.expandedHeight)
@@ -5534,6 +6231,7 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
 
         if isCollapsed then SetRowCollapsed(row, true) end
 
+        
         row.titleBtn = CreateFrame("Button", nil, row)
         row.titleBtn:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
         row.titleBtn:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
@@ -5555,14 +6253,16 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
         table.insert(allRowFrames, row)
         table.insert(layoutOrder, {type = "row", frame = row})
 
+        
         local effectiveH = isCollapsed and ROW_COLLAPSED_HEIGHT or expandedHeight
         yOffset = yOffset - (effectiveH + ROW_PADDING)
 
+        
         row.titleBtn:SetScript("OnClick", function()
             local newState = not row.isCollapsed
             MCL_SETTINGS.collapsedCategories[row.collapseKey] = newState or nil
             SetRowCollapsed(row, newState)
-
+            
             local y = -50
             for _, entry in ipairs(layoutOrder) do
                 entry.frame:ClearAllPoints()
@@ -5577,11 +6277,12 @@ function MCL_frames:createTimelineCategoryFrame(set, relativeFrame, sectionName)
             relativeFrame:SetHeight(math.abs(y) + 20)
         end)
 
-        end
+        end 
     end
 
     relativeFrame:SetHeight(math.abs(yOffset) + 20)
 end
+
 
 function MCL_frames:GetCurrentFrameDimensions()
     if MCL_mainFrame then
@@ -5589,12 +6290,14 @@ function MCL_frames:GetCurrentFrameDimensions()
         local height = MCL_mainFrame:GetHeight()
         return width, height
     end
-    return main_frame_width, main_frame_height
+    return main_frame_width, main_frame_height  
 end
+
 
 function MCL_frames:RefreshLayout()
     if not MCL_mainFrame then return end
-
+    
+    
     local selectedTabName = nil
     local navFrame = MCLcore.MCL_MF_Nav
     if navFrame and navFrame.tabs then
@@ -5605,53 +6308,67 @@ function MCL_frames:RefreshLayout()
             end
         end
     end
-
+    
+    
     if MCLcore.Search and MCLcore.Search.HideSearchDropdown then
         MCLcore.Search:HideSearchDropdown()
     end
-
+    
+    
     MCL_mainFrame.ScrollFrame:ClearAllPoints()
     MCL_mainFrame.ScrollFrame:SetPoint("TOPLEFT", MCL_mainFrame, "TOPLEFT", 10, -44)
     MCL_mainFrame.ScrollFrame:SetPoint("BOTTOMRIGHT", MCL_mainFrame, "BOTTOMRIGHT", -10, 10)
-
+    
+    
     if MCL_mainFrame.ScrollChild then
         local currentWidth, currentHeight = MCL_frames:GetCurrentFrameDimensions()
         MCL_mainFrame.ScrollChild:SetSize(currentWidth - 20, currentHeight)
     end
-
+    
+    
     if MCLcore.MCL_MF_Nav then
         local _, currentHeight = MCL_frames:GetCurrentFrameDimensions()
         MCLcore.MCL_MF_Nav:SetHeight(currentHeight)
     end
-
+    
+    
     if MCL_frames.SetTabs then
         MCL_frames:SetTabs()
-
+        
+        
+        
+        
+        
         if MCLcore.overview then
-
+            
             ReleaseFrameChildren(MCLcore.overview)
-
+            
+            
             if MCLcore.overviewFrames then
                 MCLcore.overviewFrames = {}
             end
             MCLcore.overviewTotalBar   = nil
             MCLcore.overviewTotalCount = nil
-
+            
+            
             if MCLcore.sections and MCL_frames.createOverviewCategory then
                 MCL_frames:createOverviewCategory(MCLcore.sections, MCLcore.overview)
             end
         end
-
+        
+        
         if selectedTabName and navFrame and navFrame.tabs then
             for _, tab in ipairs(navFrame.tabs) do
                 if tab.section and tab.section.name == selectedTabName then
-
+                    
+                    
+                    
                     for _, t in ipairs(navFrame.tabs) do
                         if t.content then t.content:Hide() end
                     end
                     MCL_frames:ApplyTabSelection(tab, navFrame.tabs)
                     if MCL_mainFrame and MCL_mainFrame.ScrollFrame then
-
+                        
                         MCL_mainFrame.ScrollFrame:SetScrollChild(MCL_mainFrame.ScrollChild)
                         if tab.content then
                             tab.content:Show()
@@ -5663,33 +6380,43 @@ function MCL_frames:RefreshLayout()
             end
         end
     end
-
+    
+    
     if MCLcore.MountCard and MCLcore.MountCard.Resize then
         MCLcore.MountCard.Resize()
     end
-
-    collectgarbage("collect")
+    
+    collectgarbage("collect")    
 end
+
+
+
 
 function MCL_frames:SaveFrameSize()
     if MCL_mainFrame and MCL_SETTINGS then
         MCL_SETTINGS.frameWidth = MCL_mainFrame:GetWidth()
         MCL_SETTINGS.frameHeight = MCL_mainFrame:GetHeight()
-
+        
+        
         if MCLcore.MountCard and MCLcore.MountCard.Resize then
             MCLcore.MountCard.Resize()
         end
     end
 end
 
+
 function MCL_frames:RestoreFrameSize()
     if MCL_mainFrame and MCL_SETTINGS then
         local width = MCL_SETTINGS.frameWidth or main_frame_width
         local height = MCL_SETTINGS.frameHeight or main_frame_height
 
+        
+        
+        
         width  = math.max(900, math.min(width, 1600))
         height = math.max(600, math.min(height, 1000))
 
         MCL_mainFrame:SetSize(width, height)
     end
 end
+

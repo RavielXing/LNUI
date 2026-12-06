@@ -235,7 +235,7 @@ local function AddSpecLinesToTooltip(itemId)
     elseif (numSpecs == 2) then
         line = string.format(FOR_OR_SPECIALIZATIONS, specNames[1], specNames[2]);
     else
-
+        
         line = string.format(FOR_SPECIALIZATION, table.concat(specNames, " / "));
     end
 
@@ -530,7 +530,7 @@ function KeystoneLootLootIconButtonMixin:OnClick()
     end
 
     if (IsModifierKeyDown()) then
-
+        
         local _, itemLink = C_Item.GetItemInfo(Upgrade:BuildItemLink(self.itemId));
         HandleModifiedItemClick(itemLink);
         return;

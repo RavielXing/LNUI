@@ -1,3 +1,28 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local _, MCLcore = ...;
 
 MCLcore.sectionNames = {}
@@ -212,6 +237,8 @@ MCLcore.sectionNames[11] = {
 	isExpansion = false,
 }
 
+
+
 MCLcore.regionalFilter = {}
 
 MCLcore.mountNotes = {
@@ -248,3 +275,45 @@ MCLcore.mountNotes = {
 	["m3111"] = "From the Skyborne Heroic Pack, Skyborne Epic Pack, the limited-time Warcraft Forever Collection, or the Forever Collector's Edition. Requires level 60 and Journeyman Riding.",
 	["m3130"] = "From the Skyborne Epic Pack, the limited-time Warcraft Forever Collection, or the Forever Collector's Edition. Requires level 40 and Apprentice Riding.",
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

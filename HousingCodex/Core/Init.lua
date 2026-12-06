@@ -1,7 +1,7 @@
---[[
-    Housing Codex - Init.lua
-    Addon namespace initialization, event systems, and core setup
-]]
+
+
+
+
 
 local ADDON_NAME, addon = ...
 
@@ -9,79 +9,79 @@ local CONTENT_TRACKING_TYPE = Enum and Enum.ContentTrackingType
 local CONTENT_TRACKING_ERROR = Enum and Enum.ContentTrackingError
 local CONTENT_TRACKING_STOP_TYPE = Enum and Enum.ContentTrackingStopType
 
--- Export addon table globally for other files and debugging
+
 HousingCodex = addon
 
--- Version info (read from TOC at runtime - single source of truth)
+
 addon.version = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "unknown"
 
--- Localization table (populated by Locales/*.lua)
+
 addon.L = {}
 
--- Data state
+
 addon.dataLoaded = false
 addon.dataLoadFailed = false
 addon.decorRecords = {}
 
--- Constants
+
 addon.CONSTANTS = {
-    -- Grid system
+    
     GRID_OUTER_PAD = 6,
     GRID_CELL_GAP = 4,
     DEFAULT_TILE_SIZE = 168,
     MIN_TILE_SIZE = 64,
     MAX_TILE_SIZE = 350,
 
-    -- Frame dimensions
+    
     DEFAULT_FRAME_WIDTH = 912,
     DEFAULT_FRAME_HEIGHT = 800,
     MIN_FRAME_WIDTH = 400,
     MIN_FRAME_HEIGHT = 400,
-    PREVIEW_DEFAULT_WIDTH = 500,  -- Fixed docked preview width
+    PREVIEW_DEFAULT_WIDTH = 500,  
 
-    -- Layout
+    
     SIDEBAR_WIDTH = 167,
     HEADER_HEIGHT = 32,
 
-    -- Horizontal tabs (in title bar)
+    
     HTAB_ICON_SIZE = 18,
     HTAB_HEIGHT = 26,
     HTAB_GAP = 4,
-    HTAB_PADDING_X = 10,  -- Horizontal padding inside tab
+    HTAB_PADDING_X = 10,  
 
-    -- Category navigation
+    
     CATEGORY_BUTTON_HEIGHT = 32,
     CATEGORY_ICON_SIZE = 20,
     CATEGORY_PADDING = 8,
 
-    -- Icon display
-    ICON_CROP_COORDS = { 0.08, 0.92, 0.08, 0.92 },  -- Standard WoW icon border crop
+    
+    ICON_CROP_COORDS = { 0.08, 0.92, 0.08, 0.92 },  
 
-    -- Wishlist star badge
-    WISHLIST_STAR_SIZE_GRID = 20,     -- Star size on grid tiles
-    WISHLIST_STAR_SIZE_PREVIEW = 24,  -- Star button size in preview details
-    WISHLIST_STAR_SIZE_HIERARCHY = 14, -- Small star for hierarchy rows (quests/achievements)
+    
+    WISHLIST_STAR_SIZE_GRID = 20,     
+    WISHLIST_STAR_SIZE_PREVIEW = 24,  
+    WISHLIST_STAR_SIZE_HIERARCHY = 14, 
 
-    -- Grid tile icon anchor insets (shared by SetupTileFrame/SetupTileDisplay
-    -- and the hover-zoom animation in UI/Animations.lua)
+    
+    
     TILE_ICON_INSETS = { LEFT = 6, TOP = 6, RIGHT = 6, BOTTOM = 20 },
 
-    -- Hierarchy layout (QuestsTab, AchievementsTab)
-    HIERARCHY_PADDING = 8,              -- Padding for quest/achievement hierarchies
-    HIERARCHY_ROW_HEIGHT = 26,          -- Quest/achievement row height
-    HIERARCHY_HEADER_HEIGHT = 32,       -- Expansion/zone/category header height
-    HIERARCHY_PANEL_WIDTH = 198,        -- Left panel width (expansions/categories)
-    SELECTION_BORDER_WIDTH = 3,         -- Gold selection bar used by hierarchy rows
-    SOURCE_ROW_BASE_HEIGHT = 32,        -- Tier B source header height
-    DECOR_ROW_HEIGHT = 24,              -- Tier B nested decor row height
-    ITEM_SEARCH_MATCH = {              -- Vendors/Renown item-name matches
+    
+    HIERARCHY_PADDING = 8,              
+    HIERARCHY_ROW_HEIGHT = 26,          
+    HIERARCHY_HEADER_HEIGHT = 32,       
+    HIERARCHY_PANEL_WIDTH = 198,        
+    SELECTION_BORDER_WIDTH = 3,         
+    SOURCE_ROW_BASE_HEIGHT = 32,        
+    DECOR_ROW_HEIGHT = 24,              
+    ITEM_SEARCH_MATCH = {              
         ATLAS = "common-icon-forwardarrow",
         SIZE = 20,
         GUTTER = 24,
         COLOR = { 64 / 255, 1, 64 / 255, 1 },
     },
 
-    -- Colors (DaevTools palette)
+    
     COLORS = {
         GOLD = { 1, 0.82, 0, 1 },
         GOLD_DIM = { 0.8, 0.66, 0, 1 },
@@ -101,70 +101,70 @@ addon.CONSTANTS = {
         WARNING_ORANGE = { 0.8, 0.4, 0.19, 1 },
         BORDER = { 0.3, 0.3, 0.3, 1 },
 
-        -- Progress indicators (hierarchy tabs)
-        PROGRESS_COMPLETE = { 0.2, 1, 0.2, 1 },     -- Green for 100%
-        PROGRESS_NEAR_COMPLETE = { 0.6, 0.9, 0.1, 1 }, -- Yellow-green for 91-99%
-        PROGRESS_MID = { 0.75, 0.65, 0.35, 1 },     -- Muted tan for 34-65%
-        PROGRESS_LOW_DIM = { 0.6, 0.6, 0.6, 1 },    -- Dimmer gray for 0-33%
+        
+        PROGRESS_COMPLETE = { 0.2, 1, 0.2, 1 },     
+        PROGRESS_NEAR_COMPLETE = { 0.6, 0.9, 0.1, 1 }, 
+        PROGRESS_MID = { 0.75, 0.65, 0.35, 1 },     
+        PROGRESS_LOW_DIM = { 0.6, 0.6, 0.6, 1 },    
 
-        -- Panel backgrounds (hierarchy panels)
+        
         PANEL_NORMAL = { 0.14, 0.14, 0.16, 0.9 },
         PANEL_HOVER = { 0.19, 0.19, 0.21, 1 },
-        PANEL_NORMAL_ALT = { 0.12, 0.12, 0.14, 0.95 },  -- Zone/darker variant
+        PANEL_NORMAL_ALT = { 0.12, 0.12, 0.14, 0.95 },  
         PANEL_HOVER_ALT = { 0.16, 0.16, 0.18, 1 },
 
-        -- Row backgrounds
+        
         ROW_BG = { 0.08, 0.08, 0.10, 0.9 },
         ROW_BG_SOLID = { 0.08, 0.08, 0.10, 1 },
 
-        -- Source/vendor name gold (intentionally dimmer than GOLD)
+        
         SOURCE_NAME_GOLD = { 0.92, 0.76, 0, 1 },
 
-        -- Selection state
+        
         ROW_SELECTED = { 0.20, 0.20, 0.22, 1 },
     },
 
-    -- Content tracking (Blizzard enums resolved at load time)
+    
     TRACKING_TYPE_DECOR = CONTENT_TRACKING_TYPE and CONTENT_TRACKING_TYPE.Decor,
     TRACKING_TYPE_ACHIEVEMENT = CONTENT_TRACKING_TYPE and CONTENT_TRACKING_TYPE.Achievement,
     TRACKING_ERROR_MAX = CONTENT_TRACKING_ERROR and CONTENT_TRACKING_ERROR.MaxTracked,
     TRACKING_ERROR_UNTRACKABLE = CONTENT_TRACKING_ERROR and CONTENT_TRACKING_ERROR.Untrackable,
     TRACKING_ERROR_ALREADY_TRACKED = CONTENT_TRACKING_ERROR and CONTENT_TRACKING_ERROR.AlreadyTracked,
     TRACKING_STOP_MANUAL = CONTENT_TRACKING_STOP_TYPE and CONTENT_TRACKING_STOP_TYPE.Manual,
-    WAYPOINT_MATCH_EPSILON = 0.0001, -- Tolerance for comparing waypoint coordinates
+    WAYPOINT_MATCH_EPSILON = 0.0001, 
     WAYPOINT_OWNER_GENERIC = "generic",
     WAYPOINT_OWNER_TREASURE_HUNT = "treasure-hunt",
     WAYPOINT_OWNER_VENDOR_TRACKING = "vendor-tracking",
     VENDOR_CURRENCY_GOLD_KEY = "__gold",
     PVP_ACHIEVEMENT_CATEGORY_ID = 95,
 
-    -- Housing sizes (Enum.HousingCatalogEntrySize values → localization keys)
-    -- Use these instead of magic numbers for patch-proof code
+    
+    
     HOUSING_SIZE_KEYS = {
-        [0] = nil,             -- Enum.HousingCatalogEntrySize.None
-        [65] = "SIZE_TINY",    -- Enum.HousingCatalogEntrySize.Tiny
-        [66] = "SIZE_SMALL",   -- Enum.HousingCatalogEntrySize.Small
-        [67] = "SIZE_MEDIUM",  -- Enum.HousingCatalogEntrySize.Medium
-        [68] = "SIZE_LARGE",   -- Enum.HousingCatalogEntrySize.Large
-        [69] = "SIZE_HUGE",    -- Enum.HousingCatalogEntrySize.Huge
+        [0] = nil,             
+        [65] = "SIZE_TINY",    
+        [66] = "SIZE_SMALL",   
+        [67] = "SIZE_MEDIUM",  
+        [68] = "SIZE_LARGE",   
+        [69] = "SIZE_HUGE",    
     },
 
-    -- Sort types (native = HousingCatalogSearcher, client-side >= CUSTOM_SORT_THRESHOLD)
+    
     CUSTOM_SORT_THRESHOLD = 100,
-    SORT_NATIVE_NEWEST = 0,    -- Enum.HousingCatalogSortType.DateAdded
-    SORT_NATIVE_ALPHA = 1,     -- Enum.HousingCatalogSortType.Alphabetical
-    SORT_CLIENT_SIZE = 100,    -- Client-side: by size (Huge → None)
-    SORT_CLIENT_QUANTITY = 101, -- Client-side: by quantity owned
-    SORT_CLIENT_PLACED = 102,   -- Client-side: by quantity placed
+    SORT_NATIVE_NEWEST = 0,    
+    SORT_NATIVE_ALPHA = 1,     
+    SORT_CLIENT_SIZE = 100,    
+    SORT_CLIENT_QUANTITY = 101, 
+    SORT_CLIENT_PLACED = 102,   
 
-    -- Catalog entry types the addon models (HousingCatalogConstantsDocumentation: Decor = 1, Room = 2)
+    
     DECOR_ENTRY_TYPE = Enum.HousingCatalogEntryType and Enum.HousingCatalogEntryType.Decor or 1,
     ROOM_ENTRY_TYPE = Enum.HousingCatalogEntryType and Enum.HousingCatalogEntryType.Room or 2,
 
-    -- Category navigation
+    
     BUILTIN_ALL_CATEGORY_ID = Constants.HousingCatalogConsts.HOUSING_CATALOG_ALL_CATEGORY_ID,
 
-    -- Camera constants (WoW globals with correct fallback values per API)
+    
     CAMERA = {
         TRANSITION_IMMEDIATE = CAMERA_TRANSITION_TYPE_IMMEDIATE or 1,
         MODIFICATION_DISCARD = CAMERA_MODIFICATION_TYPE_DISCARD or 1,
@@ -174,15 +174,15 @@ addon.CONSTANTS = {
         ORBIT_MOUSE_ZOOM = ORBIT_CAMERA_MOUSE_MODE_ZOOM or 6,
         ORBIT_MOUSE_PAN_HORIZONTAL = ORBIT_CAMERA_MOUSE_PAN_HORIZONTAL or 7,
         ORBIT_MOUSE_PAN_VERTICAL = ORBIT_CAMERA_MOUSE_PAN_VERTICAL or 8,
-        PREVIEW_MIN_ZOOM_SCALE = 0.5, -- Medium zoom-in boost (50% of scene minimum distance)
-        ROTATION_SPEED = 0.5, -- Auto-rotation (radians/sec, ~12.5s full rotation)
-        ZOOM_STEP = 0.02, -- Wheel zoom per notch (2%, 50 steps for full range)
+        PREVIEW_MIN_ZOOM_SCALE = 0.5, 
+        ROTATION_SPEED = 0.5, 
+        ZOOM_STEP = 0.02, 
     },
 
-    -- Scene presets by Enum.HousingCatalogEntrySize values (0, 65-69)
-    -- record.size uses these actual enum values, not 0-5 indices
+    
+    
     SCENE_PRESETS = {
-        [0]  = Enum.HousingCatalogEntryModelScenePresets.DecorDefault,   -- None
+        [0]  = Enum.HousingCatalogEntryModelScenePresets.DecorDefault,   
         [65] = Enum.HousingCatalogEntryModelScenePresets.DecorTiny,
         [66] = Enum.HousingCatalogEntryModelScenePresets.DecorSmall,
         [67] = Enum.HousingCatalogEntryModelScenePresets.DecorMedium,
@@ -190,9 +190,9 @@ addon.CONSTANTS = {
         [69] = Enum.HousingCatalogEntryModelScenePresets.DecorHuge,
     },
     DEFAULT_SCENE_ID = Enum.HousingCatalogEntryModelScenePresets.DecorDefault,
-    MODEL_SCENE_ID = 1317,  -- HOUSING_CATALOG_DECOR_MODELSCENEID_DEFAULT
+    MODEL_SCENE_ID = 1317,  
 
-    -- Button styling
+    
     TOGGLE_BUTTON_BACKDROP = {
         bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -200,7 +200,7 @@ addon.CONSTANTS = {
         insets = { left = 2, right = 2, top = 2, bottom = 2 }
     },
 
-    -- Tooltip-style popup backdrop (URL popup, dev report popup)
+    
     POPUP_BACKDROP = {
         bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
@@ -208,28 +208,28 @@ addon.CONSTANTS = {
         insets = { left = 4, right = 4, top = 4, bottom = 4 }
     },
 
-    -- Inline colour codes for "<label>: <name>" source text (vendor/drop indexes, preview details)
+    
     SOURCE_PREFIX_COLOR = "|cffeac100",
     COLOR_RESET = "|r",
 
-    -- Action button styling (same style as Collected/Uncollected filters)
+    
     ACTION_BUTTON = {
         MIN_WIDTH = 50,
-        PADDING_H = 12,  -- 6px each side
+        PADDING_H = 12,  
         HEIGHT = 20,
         SPACING = 4,
-        -- Colors
+        
         COLOR_NORMAL = { 0.15, 0.15, 0.18, 0.9 },
         COLOR_HOVER = { 0.2, 0.2, 0.24, 1 },
         COLOR_ACTIVE = { 0.25, 0.22, 0.1, 1 },
         COLOR_TEXT_NORMAL = { 0.7, 0.7, 0.7, 1 },
-        COLOR_TEXT_ACTIVE = { 1, 0.82, 0, 1 },  -- Gold
+        COLOR_TEXT_ACTIVE = { 1, 0.82, 0, 1 },  
         COLOR_BORDER_NORMAL = { 0.3, 0.3, 0.3, 1 },
         COLOR_BORDER_ACTIVE = { 0.6, 0.5, 0.1, 1 },
     },
 
-    -- Expansion sort order (higher = newer = appears first in UI)
-    -- Shared across QuestIndex, VendorIndex, and any future hierarchy modules
+    
+    
     EXPANSION_ORDER = {
         ["EXPANSION_CLASSIC"] = 1,
         ["EXPANSION_TBC"] = 2,
@@ -245,26 +245,26 @@ addon.CONSTANTS = {
         ["EXPANSION_MIDNIGHT"] = 12,
     },
 
-    -- Debounce timing
+    
     TIMER = {
-        INPUT_DEBOUNCE = 0.15,            -- User input debounce (slider, resize)
-        SEARCH_DEBOUNCE = 0.2,           -- Search input debounce (heavier API call)
-        OWNERSHIP_REFRESH_DEBOUNCE = 0.1, -- Collection state change coalescing
-        QUEST_REFRESH_DEBOUNCE = 0.1,     -- Quest event coalescing (completion + cache invalidation)
-        STORAGE_UPDATE_DEBOUNCE = 0.5,    -- Housing storage event coalescing
-        HISTORY_DEBOUNCE = 2.0,           -- Collection-history snapshot coalescing
-        BUDGET_CAPTURE_DEBOUNCE = 0.05,   -- Coalesce bursts before the first placement-budget retry
+        INPUT_DEBOUNCE = 0.15,            
+        SEARCH_DEBOUNCE = 0.2,           
+        OWNERSHIP_REFRESH_DEBOUNCE = 0.1, 
+        QUEST_REFRESH_DEBOUNCE = 0.1,     
+        STORAGE_UPDATE_DEBOUNCE = 0.5,    
+        HISTORY_DEBOUNCE = 2.0,           
+        BUDGET_CAPTURE_DEBOUNCE = 0.05,   
         BUDGET_CAPTURE_RETRY_SHORT = 0.25,
         BUDGET_CAPTURE_RETRY_LONG = 1.0,
         BUDGET_CURRENT_HOUSE_INFO_TIMEOUT = 1.0,
         BUDGET_OWNED_LIST_RETRY_DELAY = 1.0,
         BUDGET_OWNED_LIST_MAX_RETRIES = 2,
         BUDGET_OWNED_LIST_FALLBACK_DELAY = 10.0,
-        ITEM_LINK_LOAD_TIMEOUT = 2.0,     -- Fall back to plain text when item data never loads
-        ITEM_COST_NAME_REFRESH_DEBOUNCE = 0.1, -- Coalesce item-cost name loads before a list refresh
+        ITEM_LINK_LOAD_TIMEOUT = 2.0,     
+        ITEM_COST_NAME_REFRESH_DEBOUNCE = 0.1, 
     },
 
-    -- Progress sidebar additions
+    
     PLACEMENT_BUDGET_WARN_THRESHOLD = 0.8,
     PLACEMENT_BUDGET_WARN_COLOR = { 1.0, 0.55, 0.1, 1 },
     COLLECTION_HISTORY_BAR_MAX_H = 24,
@@ -273,7 +273,7 @@ addon.CONSTANTS = {
     COLLECTION_HISTORY_RETENTION_DAYS = 30,
     WISHLIST_GROUP_HEADER_H = 24,
 
-    -- What's New / Welcome popup
+    
     WHATSNEW = {
         WIDTH = 680,
         HEIGHT = 460,
@@ -291,37 +291,37 @@ addon.CONSTANTS = {
         MAX_DISMISS_COUNT = 2,
     },
 
-    -- Endeavors panel
+    
     ENDEAVORS = {
         PANEL_WIDTH = 100,
-        PANEL_WIDTH_EXPANDED = 210,   -- Width when tasks are visible (+10% from 190)
-        TASK_FADE_TIMEOUT = 1200,     -- 20 minutes
+        PANEL_WIDTH_EXPANDED = 210,   
+        TASK_FADE_TIMEOUT = 1200,     
         MAX_VISIBLE_TASKS = 3,
-        FADE_CHECK_INTERVAL = 5,      -- seconds
+        FADE_CHECK_INTERVAL = 5,      
         ZONE_CHECK_DEBOUNCE = 0.3,
         UPDATE_DEBOUNCE = 0.15,
         XP_BAR_HEIGHT = 6,
         ENDEAVOR_BAR_HEIGHT = 6,
         TITLE_BAR_HEIGHT = 20,
         TASK_ROW_HEIGHT = 16,
-        TITLE_HIDE_DELAY = 2,         -- seconds before title bar fades out (mouseover)
-        TITLE_HIDE_DELAY_LOGIN = 6,   -- seconds before first auto-hide at login
-        TITLE_FADE_IN = 0.15,         -- seconds for fade-in animation
-        TITLE_FADE_OUT = 0.3,         -- seconds for fade-out animation
-        WIDTH_ANIM_DURATION = 0.3,    -- seconds for width tween animation
-        BAR_LAYOUT_DURATION = 0.35,   -- seconds for stacked ↔ inline bar animation
-        TASK_COLLAPSE_DELAY = 60,  -- seconds of no task progress before collapsing task section visually
-        INITIATIVE_POLL_INTERVAL = 10, -- seconds between initiative data re-requests (progress detection)
-        TYPEWRITER_CHAR_DELAY = 0.03,  -- seconds per character for task name typewriter animation
+        TITLE_HIDE_DELAY = 2,         
+        TITLE_HIDE_DELAY_LOGIN = 6,   
+        TITLE_FADE_IN = 0.15,         
+        TITLE_FADE_OUT = 0.3,         
+        WIDTH_ANIM_DURATION = 0.3,    
+        BAR_LAYOUT_DURATION = 0.35,   
+        TASK_COLLAPSE_DELAY = 60,  
+        INITIATIVE_POLL_INTERVAL = 10, 
+        TYPEWRITER_CHAR_DELAY = 0.03,  
         COMMUNITY_COUPON_CURRENCY_ID = 3363,
     },
 
-    -- NPC crafting sources (not player professions — no tab navigation)
+    
     NPC_CRAFTING_SOURCES = {
         ["Junkyard Tinkering"] = true,
     },
 
-    -- Vendor world map pins
+    
     VENDOR_PIN = {
         SIZE = 22,
         SCALE_FACTOR = 1,
@@ -332,19 +332,19 @@ addon.CONSTANTS = {
     },
 }
 
--- Panels (Endeavors frames, Hidden Items list, Welcome feature cards) reuse the button backdrop.
--- SetBackdrop keeps a reference to the table it is given, so treat shared backdrop tables as
--- immutable: to vary one frame, CopyTable() the backdrop and edit the copy before SetBackdrop.
+
+
+
 addon.CONSTANTS.PANEL_BACKDROP = addon.CONSTANTS.TOGGLE_BUTTON_BACKDROP
 
 function addon.IsRoomRecord(record)
     return record ~= nil and record.entryType == addon.CONSTANTS.ROOM_ENTRY_TYPE
 end
 
--- Internal Event System
+
 addon.internalEvents = {}
 
--- Event name constants (use these instead of string literals to catch typos at load time)
+
 addon.Events = {
     DATA_LOADED                     = "DATA_LOADED",
     DATA_LOAD_STARTED               = "DATA_LOAD_STARTED",
@@ -372,7 +372,7 @@ addon.Events = {
     ENDEAVORS_HOUSE_LEVEL_UPDATED   = "ENDEAVORS_HOUSE_LEVEL_UPDATED",
     ENDEAVORS_INITIATIVE_UPDATED    = "ENDEAVORS_INITIATIVE_UPDATED",
     ENDEAVORS_TASK_COMPLETED        = "ENDEAVORS_TASK_COMPLETED",
-    ITEM_COST_NAME_LOADED           = "ITEM_COST_NAME_LOADED",  -- (itemID) an item-cost name became readable
+    ITEM_COST_NAME_LOADED           = "ITEM_COST_NAME_LOADED",  
 }
 
 function addon:RegisterInternalEvent(event, callback)
@@ -392,7 +392,7 @@ function addon:UnregisterInternalEvent(event, callback)
     end
 end
 
--- Event trace log (ring buffer for post-hoc debugging, recorded when debugMode is on)
+
 local TRACE_MAX = 100
 addon.traceLog = {}
 addon.traceLogCursor = 0
@@ -451,9 +451,9 @@ function addon:ClearTraceLog()
     self:Print(self.L["EVENT_TRACE_LOG_CLEARED"])
 end
 
--- Dispatch a callback list with snapshot isolation (safe for self-unregister during dispatch)
+
 local function DispatchCallbacks(callbacks, ...)
-    -- Fast path: single listener needs no snapshot allocation
+    
     if #callbacks == 1 then
         xpcall(callbacks[1], CallErrorHandler, ...)
         return
@@ -474,7 +474,7 @@ function addon:FireEvent(event, ...)
     DispatchCallbacks(callbacks, ...)
 end
 
--- WoW Event System
+
 addon.eventFrame = CreateFrame("Frame")
 addon.wowEventCallbacks = {}
 
@@ -507,7 +507,7 @@ addon.eventFrame:SetScript("OnEvent", function(_, event, ...)
     DispatchCallbacks(callbacks, ...)
 end)
 
--- Utility Functions
+
 function addon:Print(msg)
     print("|cFFFFD100Housing Codex:|r " .. tostring(msg))
 end
@@ -527,9 +527,9 @@ end
 local function GetVendorDecorCostSource(vendorData, decorId)
     if not vendorData then return nil end
 
-    -- Aggregated vendor entries retain only a reference to the canonical
-    -- generated source row for each decor cost. This avoids copying every
-    -- component into a second normalized runtime representation.
+    
+    
+    
     local costSource = vendorData.decorCostSources and vendorData.decorCostSources[decorId]
     if costSource then
         vendorData = costSource
@@ -567,8 +567,8 @@ function addon:GetVendorDecorCostDetails(vendorData, decorId)
     vendorData = GetVendorDecorCostSource(vendorData, decorId)
     if not vendorData then return nil, nil, false, nil end
 
-    -- Generated VendorData intentionally remains compact. Runtime aggregate
-    -- entries point back to these canonical fields instead of copying them.
+    
+    
     local detail = vendorData.itemCostDetails and vendorData.itemCostDetails[decorId]
     local components = detail and detail.components
     if components and components[1] then
@@ -665,7 +665,7 @@ function addon:GetDecorLink(recordID, callback)
     local fallback = string.format("|cFFFFD100[%s]|r", record and record.name or addon.L["UNKNOWN"])
     local itemID = record and record.itemID
 
-    -- ContinueOnItemLoad raises for an item that does not exist
+    
     if type(itemID) ~= "number" or itemID == 0 or not C_Item.DoesItemExistByID(itemID) then
         callback(fallback)
         return
@@ -682,7 +682,7 @@ function addon:GetDecorLink(recordID, callback)
     item:ContinueOnItemLoad(function()
         Finish(item:GetItemLink())
     end)
-    -- A failed load drops the continuation silently; answer with the fallback instead
+    
     if not done then
         C_Timer.After(self.CONSTANTS.TIMER.ITEM_LINK_LOAD_TIMEOUT, function()
             Finish(nil)
@@ -700,7 +700,7 @@ function addon:Debug(...)
     end
 end
 
--- Debug instrumentation counters (only tracked when debug mode is on)
+
 addon.debugCounters = {}
 
 function addon:CountDebug(category, key)
@@ -761,14 +761,14 @@ function addon:PrintTraceLog()
     end
 end
 
--- Resets a background texture to a solid color mode (clears gradients)
+
 function addon:ResetBackgroundTexture(bg)
     if not bg then return end
     bg:SetTexture("Interface\\Buttons\\WHITE8x8")
     bg:SetGradient("HORIZONTAL", CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 1))
 end
 
--- Helper to create a centered empty-state frame with optional description
+
 function addon:CreateEmptyStateFrame(parent, messageKey, descKey, descWidth)
     local L = self.L
     local frame = CreateFrame("Frame", nil, parent)
@@ -796,7 +796,7 @@ function addon:CreateEmptyStateFrame(parent, messageKey, descKey, descWidth)
     return frame
 end
 
--- Helper to print content tracking results with standard error handling
+
 function addon:PrintTrackingResult(errorCode, startedKey, failedKey, maxKey, alreadyKey)
     local L = self.L
     if errorCode == nil then
@@ -823,10 +823,10 @@ local SEARCH_PUNCTUATION_REPLACEMENTS = {
     ["−"] = "-",
 }
 
--- Canonicalize punctuation commonly introduced by websites, chat, and rich text.
--- Both query and candidate text must pass through this helper before comparison.
--- Double quotes are dropped after canonicalization so nicknamed NPCs ("Yen" Malone)
--- match a plain query (yen malone).
+
+
+
+
 function addon:NormalizeSearchText(text)
     local normalized = tostring(text or "")
     for source, replacement in pairs(SEARCH_PUNCTUATION_REPLACEMENTS) do
@@ -844,8 +844,8 @@ function addon.HasValidCoordinates(data)
     return type(data.x) == "number" and type(data.y) == "number"
 end
 
--- IsShown() can return a secret value on frames carrying the Shown aspect.
--- Treat that state as not safely visible instead of comparing or reusing it.
+
+
 function addon.IsFrameShown(targetFrame)
     if not targetFrame or type(targetFrame.IsShown) ~= "function" then
         return false
@@ -859,12 +859,12 @@ function addon.IsFrameShown(targetFrame)
     return shown == true
 end
 
--- Creates a text-based action button (same style as Collected/Uncollected filters)
--- @param parent: Parent frame
--- @param label: Button text
--- @param onClick: Function called when button clicked
--- @param onTooltip: Optional function(btn) to show custom tooltip on hover
--- @return button: The button frame with SetActive(bool), SetEnabled(bool) methods
+
+
+
+
+
+
 function addon:CreateActionButton(parent, label, onClick, onTooltip)
     local AB = self.CONSTANTS.ACTION_BUTTON
     local BACKDROP = self.CONSTANTS.TOGGLE_BUTTON_BACKDROP
@@ -875,11 +875,11 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
     btn.isActive = false
     btn.isEnabled = true
 
-    -- Create text first to measure width
+    
     local text = self:CreateFontString(btn, "OVERLAY", "GameFontNormal")
     text:SetText(label)
 
-    -- Calculate width from text, respecting minimum
+    
     local textWidth = text:GetStringWidth()
     local btnWidth = math.max(AB.MIN_WIDTH, textWidth + AB.PADDING_H)
     btn:SetSize(btnWidth, AB.HEIGHT)
@@ -887,13 +887,13 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
     text:SetPoint("CENTER")
     btn.text = text
 
-    -- Update visuals based on active/enabled state
+    
     local function UpdateVisuals()
         if not btn.isEnabled then
-            -- Disabled state: dimmed appearance with darker text
+            
             btn:SetBackdropColor(0.1, 0.1, 0.1, 0.6)
             btn:SetBackdropBorderColor(0.2, 0.2, 0.2, 0.6)
-            btn.text:SetTextColor(0.35, 0.35, 0.35, 1)  -- Darker than TEXT_DISABLED
+            btn.text:SetTextColor(0.35, 0.35, 0.35, 1)  
         elseif btn.isActive then
             btn:SetBackdropColor(unpack(AB.COLOR_ACTIVE))
             btn:SetBackdropBorderColor(unpack(AB.COLOR_BORDER_ACTIVE))
@@ -905,19 +905,19 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
         end
     end
 
-    -- Set active state (e.g., "currently tracking")
+    
     function btn:SetActive(active)
         self.isActive = active
         UpdateVisuals()
     end
 
-    -- Set enabled state (e.g., "item is trackable")
+    
     function btn:SetEnabled(enabled)
         self.isEnabled = enabled
         UpdateVisuals()
     end
 
-    -- Update button text and resize to fit
+    
     function btn:SetText(newLabel)
         self.text:SetText(newLabel)
         local newWidth = math.max(AB.MIN_WIDTH, self.text:GetStringWidth() + AB.PADDING_H)
@@ -948,15 +948,15 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
     return btn
 end
 
--- ============================================================================
--- Shared Wishlist Star Button (used by PreviewFrame and WishlistFrame)
--- ============================================================================
+
+
+
 
 local STAR_COLOR_EMPTY = { 0.4, 0.4, 0.4, 1 }
 local STAR_COLOR_HOVER = { 0.7, 0.7, 0.7, 1 }
 
--- Creates an interactive wishlist star toggle button.
--- owner must have .currentRecordID field and :UpdateWishlistButton() method.
+
+
 function addon:CreateWishlistStarButton(parent, owner)
     local STAR_SIZE = self.CONSTANTS.WISHLIST_STAR_SIZE_PREVIEW
     local GOLD = self.CONSTANTS.COLORS.GOLD
@@ -1016,15 +1016,15 @@ function addon:CreateWishlistStarButton(parent, owner)
     return btn
 end
 
--- ============================================================================
--- Shared Action Row (used by PreviewFrame and WishlistFrame)
--- ============================================================================
 
--- Applies track button visual state (enabled, active, label).
--- @param btn: Button created by addon:CreateActionButton
--- @param enabled: Whether tracking is available
--- @param isTracking: Whether currently tracking
--- @param isVendor: Use vendor-specific labels (VENDORS_ACTION_TRACK/UNTRACK)
+
+
+
+
+
+
+
+
 function addon:ApplyTrackButtonState(btn, enabled, isTracking, isVendor)
     local L = self.L
     local trackKey = isVendor and "VENDORS_ACTION_TRACK" or "ACTION_TRACK"
@@ -1034,7 +1034,7 @@ function addon:ApplyTrackButtonState(btn, enabled, isTracking, isVendor)
     btn:SetText(enabled and isTracking and L[untrackKey] or L[trackKey])
 end
 
--- Shows a standard track/untrack tooltip on an action button.
+
 function addon:ShowTrackTooltip(btn, title, description, r, g, b)
     GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
     GameTooltip:SetText(title)
@@ -1042,10 +1042,10 @@ function addon:ShowTrackTooltip(btn, title, description, r, g, b)
     GameTooltip:Show()
 end
 
--- Creates the wishlist/track/link action row used by Preview and Wishlist panels.
--- owner must implement: OnTrackButtonClick(), ShowTrackButtonTooltip(btn),
---   OnLinkButtonClick(), OnLinkButtonRightClick(), ShowLinkButtonTooltip(btn)
--- owner receives fields: actionsRow, wishlistButton, trackButton, linkButton
+
+
+
+
 function addon:CreateActionsRow(owner, parent, anchorElement, gap, rightPad)
     local AB = self.CONSTANTS.ACTION_BUTTON
     local L = self.L
@@ -1056,12 +1056,12 @@ function addon:CreateActionsRow(owner, parent, anchorElement, gap, rightPad)
     actionsRow:SetPoint("RIGHT", parent, "RIGHT", -(rightPad or 8), 0)
     owner.actionsRow = actionsRow
 
-    -- Wishlist star button (first in row)
+    
     local wishlistBtn = self:CreateWishlistStarButton(actionsRow, owner)
     wishlistBtn:SetPoint("LEFT", actionsRow, "LEFT", 0, 0)
     owner.wishlistButton = wishlistBtn
 
-    -- Track/Untrack button
+    
     local trackBtn = self:CreateActionButton(
         actionsRow,
         L["ACTION_TRACK"],
@@ -1071,7 +1071,7 @@ function addon:CreateActionsRow(owner, parent, anchorElement, gap, rightPad)
     trackBtn:SetPoint("LEFT", wishlistBtn, "RIGHT", AB.SPACING + 4, 0)
     owner.trackButton = trackBtn
 
-    -- Link to Chat button (left-click: chat link, right-click: Wowhead URL)
+    
     local linkBtn = self:CreateActionButton(
         actionsRow,
         L["ACTION_LINK"],
@@ -1089,12 +1089,12 @@ function addon:CreateActionsRow(owner, parent, anchorElement, gap, rightPad)
     owner.linkButton = linkBtn
 end
 
--- ============================================================================
--- Shared Grid Sizing Helpers (used by Grid and WishlistFrame)
--- ============================================================================
 
--- Attaches debounced OnValueChanged to a tile-size slider.
--- owner must have :SetTileSize(value) method.
+
+
+
+
+
 function addon:AttachTileSizeSlider(slider, valueText, owner)
     slider:SetScript("OnValueChanged", function(sliderFrame, value)
         value = math.floor(value)
@@ -1109,8 +1109,8 @@ function addon:AttachTileSizeSlider(slider, valueText, owner)
     end)
 end
 
--- Attaches debounced OnSizeChanged to a grid container.
--- owner must have .scrollBox, .view, and .resizeTimer fields.
+
+
 function addon:AttachGridResizeHandler(container, owner)
     container:SetScript("OnSizeChanged", function()
         if owner.resizeTimer then owner.resizeTimer:Cancel() end
@@ -1127,8 +1127,8 @@ function addon:AttachGridResizeHandler(container, owner)
     end)
 end
 
--- Applies tile size change to a grid view (cancel resize timer, update tile metrics, rebuild).
--- owner must have .tileSize, .view, .scrollBox, and .resizeTimer fields.
+
+
 function addon:ApplyTileSizeToView(owner)
     if not owner.view or not owner.scrollBox then return end
 
@@ -1147,7 +1147,7 @@ function addon:MergeDefaults(target, defaults)
     for key, value in pairs(defaults) do
         if type(value) == "table" then
             if type(target[key]) ~= "table" then
-                -- nil or type mismatch: replace with empty table
+                
                 target[key] = {}
             end
             self:MergeDefaults(target[key], value)
@@ -1157,7 +1157,7 @@ function addon:MergeDefaults(target, defaults)
     end
 end
 
--- Shared tile backdrop (used by Grid and WishlistFrame)
+
 addon.TILE_BACKDROP = {
     bgFile = "Interface\\Buttons\\WHITE8x8",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -1165,11 +1165,11 @@ addon.TILE_BACKDROP = {
     insets = { left = 2, right = 2, top = 2, bottom = 2 }
 }
 
--- Shared tile setup: creates icon, placed count, quantity, and wishlist star
--- Used by Grid.lua and WishlistFrame.lua to eliminate code duplication
--- @param tile: The tile frame (BackdropTemplate)
--- @param tileSize: Size of the tile
--- @param onLeaveCallback: Function(tile) called on mouse leave (for custom behavior)
+
+
+
+
+
 function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     local COLORS = self.CONSTANTS.COLORS
     local WISHLIST_STAR_SIZE = self.CONSTANTS.WISHLIST_STAR_SIZE_GRID
@@ -1180,17 +1180,17 @@ function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     tile:SetBackdropColor(0.06, 0.06, 0.08, 1)
     tile:SetBackdropBorderColor(unpack(COLORS.BORDER))
 
-    -- Icon fills most of tile, leaving room for quantity at bottom
+    
     local insets = self.CONSTANTS.TILE_ICON_INSETS
     local icon = tile:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOPLEFT", insets.LEFT, -insets.TOP)
     icon:SetPoint("BOTTOMRIGHT", -insets.RIGHT, insets.BOTTOM)
     tile.icon = icon
 
-    -- ModelScene created lazily on first use (see element initializer)
-    -- Most items use 2D icons; only ~10% are model-only
+    
+    
 
-    -- Placed count at bottom right (green)
+    
     local placed = self:CreateFontString(tile, "OVERLAY", "GameFontHighlight")
     placed:SetPoint("BOTTOMRIGHT", -4, 3)
     placed:SetTextColor(0.4, 0.8, 0.4, 1)
@@ -1198,14 +1198,14 @@ function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     placed:Hide()
     tile.placed = placed
 
-    -- Quantity text at bottom right (subdued) - anchored dynamically
+    
     local qty = self:CreateFontString(tile, "OVERLAY", "GameFontHighlight")
     qty:SetPoint("BOTTOMRIGHT", -4, 3)
     qty:SetTextColor(unpack(COLORS.TEXT_DISABLED))
     self:SetFontSize(qty, 13, "OUTLINE")
     tile.quantity = qty
 
-    -- Wishlist star badge (top-right corner)
+    
     local wishlistStar = tile:CreateTexture(nil, "OVERLAY")
     wishlistStar:SetSize(WISHLIST_STAR_SIZE, WISHLIST_STAR_SIZE)
     wishlistStar:SetPoint("TOPRIGHT", -2, -2)
@@ -1214,7 +1214,7 @@ function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     wishlistStar:Hide()
     tile.wishlistStar = wishlistStar
 
-    -- Promo badge (bottom-left corner, orange text, no background)
+    
     local promoBadge = self:CreateFontString(tile, "OVERLAY", "GameFontHighlight")
     promoBadge:SetPoint("BOTTOMLEFT", 4, 3)
     promoBadge:SetTextColor(1.0, 0.6, 0.2, 1.0)
@@ -1223,7 +1223,7 @@ function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     promoBadge:Hide()
     tile.promoBadge = promoBadge
 
-    -- OnLeave handler (OnEnter is set per-element in initializer)
+    
     tile:SetScript("OnLeave", function(t)
         addon:StopTileIconZoom(t)
         if onLeaveCallback then
@@ -1232,20 +1232,20 @@ function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     end)
 end
 
--- ModelScene constants for tile 3D preview
+
 local TILE_MODEL_SCENE_ID = addon.CONSTANTS.MODEL_SCENE_ID
 local TILE_MODEL_ACTOR_TAG = "decor"
 
--- Sets up a tile to display either a 3D model or 2D icon based on record data.
--- Creates ModelScene lazily on first use (most items use icons).
--- @param tile: The tile frame (must have .icon, optionally .modelScene)
--- @param record: The decor record (from addon:GetRecord)
--- @param cameraModType: Camera modification type (MAINTAIN or DISCARD)
+
+
+
+
+
 function addon:SetupTileDisplay(tile, record, cameraModType)
     local useModelScene = record and record.isModelOnly and record.modelAsset
 
     if useModelScene then
-        -- Lazy create ModelScene on first use
+        
         if not tile.modelScene then
             local insets = addon.CONSTANTS.TILE_ICON_INSETS
             local modelScene = CreateFrame("ModelScene", nil, tile, "NonInteractableModelSceneMixinTemplate")
@@ -1275,14 +1275,14 @@ function addon:SetupTileDisplay(tile, record, cameraModType)
             end
         end
 
-        -- Fallback: model/actor failed, show icon instead
+        
         if tile.modelScene then tile.modelScene:Hide() end
         tile.icon:SetTexture(record.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
         tile.icon:Show()
         return false
     end
 
-    -- Show 2D icon (texture or atlas)
+    
     if tile.modelScene then tile.modelScene:Hide() end
 
     if record and record.iconType == "atlas" then
@@ -1296,7 +1296,7 @@ function addon:SetupTileDisplay(tile, record, cameraModType)
     return true
 end
 
--- Shared Keybind Helpers (used by SettingsPanel)
+
 addon.BINDING_ACTION = "HOUSINGCODEX_TOGGLE"
 
 addon.MODIFIER_KEYS = {
@@ -1315,7 +1315,7 @@ function addon.GetKeybindDisplayText()
     return text
 end
 
--- Slash Commands
+
 SLASH_HOUSINGCODEX1 = "/hc"
 SLASH_HOUSINGCODEX2 = "/hcodex"
 SLASH_HOUSINGCODEX3 = "/housingcodex"
@@ -1591,7 +1591,7 @@ function addon:RunDevPatchMissingReport()
     self:ShowDevReportPopup(table.concat(lines, "\n"))
 end
 
--- Debug: inspect a record by partial name match
+
 function addon:RunDevInspect(searchName)
     local L = self.L
     if not self.dataLoaded then
@@ -1606,7 +1606,7 @@ function addon:RunDevInspect(searchName)
             self:Print("  modelAssetPresent: " .. tostring(record.modelAsset ~= nil))
             self:Print("  isModelOnly: " .. tostring(record.isModelOnly))
             self:Print("  modelAsset: " .. tostring(record.modelAsset))
-            -- Also get raw info from API
+            
             local entryType = record.entryType
             local rawRecordID = record.recordID
             local info = self.GetCatalogEntryInfoByRecordID(entryType, rawRecordID)
@@ -1614,7 +1614,7 @@ function addon:RunDevInspect(searchName)
                 self:Print("  RAW iconTexture: " .. tostring(info.iconTexture) .. " (type: " .. type(info.iconTexture) .. ")")
                 self:Print("  RAW iconAtlas: " .. tostring(info.iconAtlas) .. " (type: " .. type(info.iconAtlas) .. ")")
                 self:Print("  RAW asset: " .. tostring(info.asset))
-                -- Try GetDecorIcon
+                
                 local decorIcon = C_HousingDecor and C_HousingDecor.GetDecorIcon and C_HousingDecor.GetDecorIcon(recordID)
                 self:Print("  GetDecorIcon: " .. tostring(decorIcon) .. " (type: " .. type(decorIcon) .. ")")
             end
@@ -1670,8 +1670,8 @@ SlashCmdList["HOUSINGCODEX"] = function(msg)
         end
     elseif cmd == "version" or cmd == "ver" then
         addon:Print(string.format(L["VERSION_FORMAT"], addon.version))
-        -- Prints the load codes. A lookup the client rejected in the last build, or ownership
-        -- still unresolved since one did, asks for a bug report; skipped rows alone are a note.
+        
+        
         if addon:HasCatalogLookupErrors() then
             addon:Print(string.format(L["LOAD_DIAGNOSTICS"], addon:GetLoadDiagnosticsText()))
         elseif addon:HasCatalogBuildSkips() then
@@ -1698,47 +1698,47 @@ SlashCmdList["HOUSINGCODEX"] = function(msg)
     end
 end
 
--- Helper: Calculate completion progress color (orange at 0% -> green at 100%)
--- Used by QuestsTab and AchievementsTab for category/expansion completion percentages
--- @param percent: 0-100 percentage value
--- @return r, g, b, a color values
+
+
+
+
 function addon:GetCompletionProgressColor(percent)
     local t = percent / 100
-    local r = 0.8 - (0.4 * t)   -- 0.8 -> 0.4
-    local g = 0.5 + (0.25 * t)  -- 0.5 -> 0.75
-    local b = 0.2 + (0.15 * t)  -- 0.2 -> 0.35
+    local r = 0.8 - (0.4 * t)   
+    local g = 0.5 + (0.25 * t)  
+    local b = 0.2 + (0.15 * t)  
     return r, g, b, 1
 end
 
--- Helper: Update simple toolbar layout (search + filter container)
--- Used by QuestsTab, AchievementsTab, VendorsTab for responsive toolbar
--- Search box shrinks first, then hides; filter hides at narrower widths
--- Returns the new layout string, or nil if unchanged
+
+
+
+
 local SEARCH_MAX_WIDTH = 250
 local SEARCH_MIN_WIDTH = 80
-local FILTER_WIDTH_ESTIMATE = 180  -- Approximate width of filter buttons + padding
+local FILTER_WIDTH_ESTIMATE = 180  
 
 function addon:UpdateSimpleToolbarLayout(currentLayout, toolbarWidth, searchBox, filterContainer)
-    local paddingAndOffset = 60  -- GRID_OUTER_PAD + 40 + extra spacing
+    local paddingAndOffset = 60  
 
-    -- Determine layout and search width
+    
     local newLayout
     local searchWidth = SEARCH_MAX_WIDTH
     local showFilter = true
 
-    -- Calculate available width assuming filter is shown
+    
     local availableWithFilter = toolbarWidth - paddingAndOffset - FILTER_WIDTH_ESTIMATE
 
     if availableWithFilter >= SEARCH_MAX_WIDTH then
-        -- Full width search box fits with filter
+        
         newLayout = "full"
         searchWidth = SEARCH_MAX_WIDTH
     elseif availableWithFilter >= SEARCH_MIN_WIDTH then
-        -- Shrink search box, keep filter
+        
         newLayout = "full"
         searchWidth = availableWithFilter
     else
-        -- Hide filter to make room for search
+        
         showFilter = false
         local availableWithoutFilter = toolbarWidth - paddingAndOffset
 
@@ -1749,12 +1749,12 @@ function addon:UpdateSimpleToolbarLayout(currentLayout, toolbarWidth, searchBox,
             newLayout = "noFilter"
             searchWidth = availableWithoutFilter
         else
-            -- Too narrow, hide search too
+            
             newLayout = "minimal"
         end
     end
 
-    -- Update search box width and visibility
+    
     if searchBox then
         if newLayout == "minimal" then
             searchBox:Hide()
@@ -1764,24 +1764,24 @@ function addon:UpdateSimpleToolbarLayout(currentLayout, toolbarWidth, searchBox,
         end
     end
 
-    -- Update filter visibility
+    
     if filterContainer then filterContainer:SetShown(showFilter) end
 
     if currentLayout == newLayout then return nil end
     return newLayout
 end
 
--- Helper: Generate Wowhead URL for a decor item
--- Used by PreviewFrame and WishlistFrame for link sharing
+
+
 function addon:CreateWowheadURL(record)
     local slug = record.name:lower()
-    slug = slug:gsub("%s+", "-")        -- spaces to hyphens
-    slug = slug:gsub("[^%w%-]", "")     -- remove non-alphanumeric except hyphens
-    slug = slug:gsub("%-+", "-")        -- collapse multiple hyphens
+    slug = slug:gsub("%s+", "-")        
+    slug = slug:gsub("[^%w%-]", "")     
+    slug = slug:gsub("%-+", "-")        
     return string.format("https://www.wowhead.com/decor/%s-%d", slug, record.recordID)
 end
 
--- Shared URL popup for Wowhead link copy (lazy init, reused across frames)
+
 addon.urlPopup = nil
 
 function addon:CreateURLPopup()
@@ -1798,13 +1798,13 @@ function addon:CreateURLPopup()
     popup:EnableMouse(true)
     tinsert(UISpecialFrames, "HousingCodexURLPopup")
 
-    -- Close button (top-right)
+    
     local closeBtn = CreateFrame("Button", nil, popup, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", popup, "TOPRIGHT", 2, 2)
     closeBtn:SetSize(20, 20)
     closeBtn:SetScript("OnClick", function() popup:Hide() end)
 
-    -- URL edit box
+    
     local editBox = CreateFrame("EditBox", nil, popup)
     editBox:SetPoint("TOPLEFT", 10, -10)
     editBox:SetPoint("RIGHT", closeBtn, "LEFT", -4, 0)
@@ -1825,7 +1825,7 @@ function addon:CreateURLPopup()
     return popup
 end
 
--- Show URL popup anchored to a button
+
 function addon:ShowURLPopup(url, anchorButton)
     if InCombatLockdown() then
         self:Print(self.L["COMBAT_LOCKDOWN_MESSAGE"])
@@ -1839,7 +1839,7 @@ function addon:ShowURLPopup(url, anchorButton)
     popup:Show()
 end
 
--- Shared action: insert item link into chat (real hyperlink when itemID exists)
+
 function addon:InsertItemChatLink(recordID)
     local record = recordID and self:GetRecord(recordID)
     if not record then return end
@@ -1855,14 +1855,14 @@ function addon:InsertItemChatLink(recordID)
     end)
 end
 
--- Shared action: open Wowhead URL popup for item
+
 function addon:OpenItemWowheadURL(recordID, anchorFrame)
     local record = recordID and self:GetRecord(recordID)
     if not record then return end
     self:ShowURLPopup(self:CreateWowheadURL(record), anchorFrame)
 end
 
--- Shared action: show link button tooltip
+
 function addon:ShowActionLinkTooltip(btn)
     GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
     GameTooltip:SetText(self.L["ACTION_LINK"])
@@ -1871,7 +1871,7 @@ function addon:ShowActionLinkTooltip(btn)
     GameTooltip:Show()
 end
 
--- Shared overlay helpers (used by MerchantOverlay and ContainerOverlay)
+
 addon.SHADOW_COLOR = { 0, 0, 0, 0.7 }
 addon.CHECKMARK_SHADOW_COLOR = { 0, 0, 0, 0.45 }
 addon.OWNED_CHECKMARK_COLOR = { 0, 1, 0, 1 }
@@ -1900,8 +1900,8 @@ end
 function addon.IsDecorOwned(catalogInfo)
     if type(catalogInfo) ~= "table" then return false end
     if addon.IsInfoCollected and addon.IsInfoCollected(catalogInfo) then return true end
-    -- Fallback: GetCatalogEntryInfoByItem may report zero ownership fields before housing
-    -- ownership data fully loads; cross-reference addon's pre-loaded records by recordID.
+    
+    
     local recordID = catalogInfo.recordID
     if recordID then
         if addon.indexes and addon.indexes.collected and addon.indexes.collected[recordID] then return true end
@@ -1911,7 +1911,7 @@ function addon.IsDecorOwned(catalogInfo)
     return false
 end
 
--- Helper: set texture icon (handles atlas vs texture path)
+
 function addon:SetIcon(texture, icon, iconType)
     if not icon then return end
     if iconType == "atlas" then
@@ -1921,11 +1921,11 @@ function addon:SetIcon(texture, icon, iconType)
     end
 end
 
--- Addon Initialization
+
 local function OnAddonLoaded(loadedAddon)
     if loadedAddon ~= ADDON_NAME then return end
 
-    -- Initialize SavedVariables (done by SavedVars.lua if loaded, fallback here)
+    
     if addon.InitializeDB then
         addon:InitializeDB()
     else
@@ -1933,7 +1933,7 @@ local function OnAddonLoaded(loadedAddon)
         addon.db = HousingCodexDB
     end
 
-    -- Initialize minimap button and Settings panel early (they don't need housing data)
+    
     if addon.LDB then addon.LDB:Initialize() end
     if addon.Settings then addon.Settings:Initialize() end
 
@@ -1950,7 +1950,7 @@ addon:RegisterWoWEvent("PLAYER_ENTERING_WORLD", function()
     end)
 end)
 
--- Category cache invalidation (fires internal events for Categories.lua and Data.lua)
+
 addon:RegisterWoWEvent("HOUSING_CATALOG_CATEGORY_UPDATED", function(categoryID)
     addon:FireEvent("CATEGORY_CACHE_INVALIDATED", categoryID)
 end)
